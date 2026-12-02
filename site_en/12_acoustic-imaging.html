@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 12 · Acoustic Imaging & Noise Diagnostics · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -716,7 +716,7 @@ b_i&=\mathbb{E}[|y_i|^2]\\
 &=\vec w_i^H\mathbb{E}[\vec x\vec x^H]\vec w_i\\
 &=\vec w_i^H\mathbf R\vec w_i.
 \end{aligned}\tag{12-7}$$</p>
-<p>Dimensions $(1 \times M)(M \times M)(M \times 1)$ contract to a scalar. Because full $\mathbf R \succeq 0$ is Hermitian positive semidefinite, $b_i$ is theoretically real and non-negative (taking the real part removes $10^{-16}$ roundoff). Noticeable imaginary parts or negative values signal either an upstream CSM error or intentional diagonal removal (§12.6).</p>
+<p>The product $(1 \times M)(M \times M)(M \times 1)$ gives a scalar. For a Hermitian cross-spectral matrix $\mathbf R$, the quadratic form $b_i$ equals its conjugate and is real. If its imaginary part exceeds roundoff at the scale of the matrix and weights, check conjugate symmetry and the conjugation of the weights. A full CSM is also positive semidefinite, so $b_i\ge 0$. Diagonal removal (§12.6) preserves Hermitian symmetry but can make the matrix indefinite, allowing negative real scan values.</p>
 <p>To align scan output with reference-point source strength, this chapter defaults to <strong>unit-matched-response weights</strong>, ensuring unit noiseless readout for a unit source at node $i$:</p>
 <p>$$\begin{aligned}
 \vec w_i&=\frac{\vec a_i}{\vec a_i^H\vec a_i},\\
@@ -1138,7 +1138,8 @@ S(q_1,q_2)&=\left(q_1+\frac{q_2}{4}-1\right)^2+\left(\frac{q_1}{4}+q_2\right)^2.
 <span id="sec-36" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-8">12.8 How CLEAN-SC Strips Spatially Coherent Components Iteratively</h2>
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f6de3ba882" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6b4e9a1e13">Scan Peaks and Their Spatially Coherent Channel Structure</h3>
 <p>DAMAS and scan-domain NNLS treat the ideal free-field PSF matrix $\mathbf P$ as exact. Classical <strong>PSF-CLEAN</strong> (adapted from Högbom's radio-astronomy CLEAN) likewise acts on the scalar dirty map $\vec b$: each pass locates peak $B$ at node $p$ and subtracts a scaled theoretical PSF column $\phi B\mathbf P_{:,p}$ from $\vec b$.</p>
-<p>Whenever weak reflections, mild sensor gain/phase errors, or flow refraction shift empirical sidelobes away from free-field $\mathbf P_{:,p}$, PSF-CLEAN leaves residual sidelobes that later passes mistake for phantom sources. Sijtsma's <strong>CLEAN-SC</strong> instead operates directly on the measured CSM $\mathbf D$: it extracts <strong>the actual channel vector $\vec h$ spatially coherent with peak $p$</strong> and strips its rank-one matrix contribution (<a href="https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content">Sijtsma 2007, §§2.4, 4.6</a>). Empirical sidelobes therefore cancel even under modest propagation mismatch, at the cost that coherent reflections or closely overlapping neighbors are stripped along with the peak; gross geometric errors still require model fixes because peak search relies on $\vec w_i$.</p>
+<p>Weak reflections, sensor gain or phase errors, and refraction by flow can shift the measured sidelobes away from the free-field prediction $\mathbf P_{:,p}$. PSF-CLEAN may then leave sidelobes that later iterations identify as extra sources.</p>
+<p><strong>CLEAN-SC</strong> estimates the channel vector $\vec h$ that is spatially coherent with peak $p$ from the measured CSM $\mathbf D$ and subtracts its rank-one contribution. This can suppress the measured sidelobes under modest propagation mismatch. A coherent reflection or a neighboring source with an overlapping response can also be removed. Large geometry errors still affect peak selection through the scan weights $\vec w_i$. <a href="https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content">Sijtsma 2007, §§2.4, 4.6</a>.</p>
 <p>Begin with the <strong>full CSM</strong> (diagonal retained). Let $\mathbf D$ denote the current residual CSM (initialized at $\mathbf D^{(0)} = \hat{\mathbf R}$), find the maximum grid index $p$ with peak $B = \vec w_p^H\mathbf D\vec w_p > 0$, choose loop gain $0 \lt  \phi \le 1$, and denote the rank-one coherent matrix by $\mathbf G_{\mathrm{sc}}$ (distinct from the $J \times J$ Gram matrix $\mathbf G$ in §12.7). One pass takes four lines:</p>
 <p>$$\begin{aligned}
 B&=\vec w_p^H\mathbf D\vec w_p,\\

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 1 章 · 问题定义与双耳启示 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -493,7 +493,8 @@ $$</p>
 <p>商用微机电系统（MEMS）硅麦绝大多数属于<strong>声压型传声器（pressure microphone）</strong>。它的振膜背面是密闭背腔（仅留微小静压平衡孔），正面感受单点标量声压随时间的变化。只要封装尺寸远小于声波波长，声压型传声器对四面八方的声波几乎等灵敏，呈现<strong>全向（omnidirectional）</strong>响应；正因单颗硅麦不挑方向，设备才需要把多颗硅麦拉开间距组成阵列，靠后续处理合成空间指向性。</p>
 <p>另一类<strong>声压梯度型传声器（pressure-gradient microphone）</strong>允许声波同时到达振膜前后两面，驱动力正比于振膜两侧的声压差。当声波以与振膜法线夹角 $\theta$ 入射时，前后声程差为 $\Delta x\cos\theta$，在远小于波长时对应的压差满足 $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$——这同时解释了它天然的 $\cos\theta$“8 字形”双向指向与低频随频率 $f$ 滚降的特性。将声压与声压梯度分量按比例叠加，还可制成单振膜心形或超心形话筒；但物理差分结构易受气流喷麦、风噪与近讲效应影响，在紧凑消费电子阵列中远不如全向 MEMS 硅麦普及。</p>
 <p><strong>2. 灵敏度标定、数字满刻度换算与声学过载点（AOP）</strong></p>
-<p>声学上以人耳听阈 $p_0 = 20\ \mu\mathrm{Pa}$ 作为 $0\ \mathrm{dB\ SPL}$ 基准。利用刚学过的幅度分贝公式，有效声压 $1\ \mathrm{Pa}$ 恰好对应 $20\log_{10}(1 / 20\times 10^{-6}) \approx 93.98\ \mathrm{dB\ SPL}$，工程惯例记为 $94\ \mathrm{dB\ SPL}$。模拟麦克风通常以 $\mathrm{dBV/Pa}$ 标称灵敏度，而数字 PDM 或 $\mathrm{I^2S}$ 硅麦则直接给出在 $94\ \mathrm{dB\ SPL}$、$1\ \mathrm{kHz}$ 下的数字满刻度电平（$\mathrm{dBFS}$）。</p>
+<p>声学上以人耳听阈 $p_0 = 20\ \mu\mathrm{Pa}$ 作为 $0\ \mathrm{dB\ SPL}$ 基准。利用刚学过的幅度分贝公式，有效声压 $1\ \mathrm{Pa}$ 恰好对应 $20\log_{10}\!\left(\frac{1\,\mathrm{Pa}}{20\times10^{-6}\,\mathrm{Pa}}\right) \approx 93.98\ \mathrm{dB\ SPL}$，工程惯例记为 $94\ \mathrm{dB\ SPL}$。</p>
+<p>模拟麦克风通常以 $\mathrm{dBV/Pa}$ 标称灵敏度，而数字 PDM 或 $\mathrm{I^2S}$ 硅麦则直接给出在 $94\ \mathrm{dB\ SPL}$、$1\ \mathrm{kHz}$ 下的数字满刻度电平（$\mathrm{dBFS}$）。</p>
 <p>数字音频中，<strong>$0\ \mathrm{dBFS}$ 是数字表示所能容纳的最大不削波天花板</strong>，所有低于满幅的正常信号电平因此均为负数。例如一颗标称 $-26\ \mathrm{dBFS}\ @\ 94\ \mathrm{dB\ SPL}$ 的数字硅麦，在 $94\ \mathrm{dB\ SPL}$ 校准音下距削波还留有 $26\ \mathrm{dB}$ 的数字余量。设硅麦标称灵敏度为 $S_{\mathrm{dBFS}}$，则线性范围内任意声压级 $L_{\mathrm{SPL}}$ 与数字电平 $L_{\mathrm{dBFS}}$ 的换算关系为</p>
 <p>$$
 L_{\mathrm{dBFS}} = L_{\mathrm{SPL}} - 94 + S_{\mathrm{dBFS}}, \qquad
@@ -674,7 +675,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>读这张表时，最容易混淆的是 WNG 里的“白”。单通道信号处理常说的“时间白噪声”是指各频率功率谱平坦；而 WNG 要求的则是<strong>空间白（spatially white）</strong>，即对齐目标之后，不同麦克风之间的噪声互不相关且方差相等。</p>
-<p>这两者是完全不同的维度。把一段频谱平坦的时间白噪声原样复制四份送进四个通道，四路噪声在空间上 $100\%$ 相关，求平均降不了任何噪声；反过来，四只麦克风各自独立的低频电路热噪声虽然频谱不平坦，但彼此统计独立、方差相同，在每个频点上都满足空间白假设。</p>
+<p>这两者是完全不同的维度。把一段频谱平坦的时间白噪声原样复制四份送进四个通道，四路噪声在空间上 $100\%$ 相关，求平均降不了任何噪声；反过来，四路独立的低频闪烁噪声可以随频率改变功率。若四路在每个频点上的功率谱密度也都相等，逐频协方差便是单位阵的标量倍数。仅知道四路全频带总方差相等，还无法判断某一频点是否满足空间白假设。</p>
 <p>由此回头看<a href="#sec-1-1-6">§1.1.6</a>的结论就会格外清晰：在等幅对齐与单位目标响应下，任何线性波束器的 WNG 都不超过阵元数 $M$，而延迟求和（等权平均）恰好达到这一上界。在室内环境中，晚期混响常近似为各向同性弥散场，可用 DI 衡量对其的抑制能力；但正如第 5 章（<a href="05_beamforming.html#sec-5-3">§5.3</a>、<a href="05_beamforming.html#sec-5-4">§5.4</a>）将展示的，小孔径超指向波束为了拉高 DI 而采用大幅值正负相减权重时，WNG 会急剧跌成负数（即放大自噪声）。</p>
 <p>此外，空调风声或房间混响往往在相邻麦克风间存在空间相关性，仿真时不能简单给各路加独立白噪声，而要依据合法的跨通道相关性构造噪声。练习 <a href="#e01-01">E01-01</a> 将用初等配方法导出四麦等相关系数的物理下界 $\rho \ge -1/3$，基于空间协方差矩阵的完整着色推导见<a href="02_basics-signal-model.html#sec-2-5-2">第 2 章 §2.5.2</a>与<a href="00_math-foundations.html#sec-0-2-5">第 0 章 §0.2.5</a>。关于远场麦克风阵列服务于语音识别的系统综述，可延伸阅读 Kumatani、McDonough 与 Raj 的经典论文 <a href="https://doi.org/10.1109/MSP.2012.2205285">《Microphone Array Processing for Distant Speech Recognition》（IEEE SPM，2012）</a>。</p>
 <span id="sec-u-1d5f9c4fa9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-2">1.2 双耳听觉的三类定位线索</h2>
@@ -695,7 +696,7 @@ $$</p>
 </ol>
 <p>将直线段 $a\sin\theta$ 与球面弧长 $a\theta$ 相加，得总路程差 $\Delta d = a(\theta + \sin\theta)$；除以声速 $c$ 并按奇对称推广到前半平面 $-\pi/2 \le \theta \le \pi/2$，就得到 Woodworth 球头时差公式：</p>
 <p>$$
-\tau_{\mathrm{球头}}(\theta)
+\tau_{\mathrm{sphere}}(\theta)
 = \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-5}
 $$</p>
 <p>手算式(1-5)时留意单位统一：$a$ 取米（$\mathrm{m}$）、$c$ 取米每秒（$\mathrm{m/s}$），括号内单独出现的 $\theta$ <strong>必须先换算成弧度（$\mathrm{rad}$）</strong>，这样 $a\theta$ 才是弧长，除出结果的单位才是秒（$\mathrm{s}$）。</p>
@@ -705,7 +706,7 @@ $$</p>
 <p><strong>正右方极值（$\theta = 90^\circ = \pi/2\ \mathrm{rad}$）</strong>：此时 $\sin(\pi/2)=1$，波前平推一个半径 $a$ 再绕行四分之一圆周 $\frac{\pi}{2}a$，得</p>
 <p>$$
     \begin{aligned}
-    \tau_{\mathrm{球头}}(90^\circ)
+    \tau_{\mathrm{sphere}}(90^\circ)
     &= \frac{0.0875}{343}\left(\frac{\pi}{2}+1\right) \\
     &\approx 0.000655815\ \mathrm{s} \approx 656\ \mu\mathrm{s}.
     \end{aligned}
@@ -717,7 +718,7 @@ $$</p>
 </ul>
 <p>如果拿掉头部，只在空气里留两只相距 $d = 2a = 17.5\ \mathrm{cm}$ 的无遮挡点麦克风，球面弧长 $a\theta$ 变成另一段直线投影 $a\sin\theta$，得到自由场双点时差公式：</p>
 <p>$$
-\tau_{\mathrm{双点}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-6}
+\tau_{\mathrm{free}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-6}
 $$</p>
 <p>代入 $2a = 0.175\ \mathrm{m}$ 和 $\theta = 90^\circ$，自由场最大时差只有 $0.175 / 343 \approx 510\ \mu\mathrm{s}$，比球头绕射少约 $146\ \mu\mathrm{s}$。而在正前方小角度下，一阶近似 $\sin\theta \approx \theta$ 使式(1-5)与式(1-6)都退化为 $\frac{2a}{c}\theta$，这正是图 1(b) 两线在 $0^\circ$ 附近贴合、越往两侧分叉越大的原因。</p>
 <p>还需说明 Woodworth 公式的适用边界：它是波长远小于头尺寸时的高频射线近似（小角度极限约为 $\frac{2a}{c}\sin\theta$）。当频率进入长波散射区，即波数 $\kappa = 2\pi f/c$ 满足 $\kappa a = 2\pi f a / c \ll 1$（成人头大致对应 $f \lesssim 500\ \mathrm{Hz}$），Kuhn（<em>JASA</em>，1977）由刚性球波散射展开证明，低频有效双耳时差收敛于</p>
@@ -952,7 +953,7 @@ $$</p>
 <p><strong>参考答案</strong>：对任意窗长 $N$，将两路平均序列 $\bigl(v_1[n]+v_2[n]\bigr)/2$ 逐点平方求和再除以 $N$，得到精确代数恒等式：</p>
 <p>$$
 \begin{aligned}
-P_{\mathrm{平均}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
+P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
 C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
 \end{aligned} \tag{1-8}
 $$</p>
@@ -991,7 +992,7 @@ $$</p>
 <p><a id="e01-05"></a></p>
 <h3 id="sec-u-7c4b67ce5c">E01-05：差一个采样点，为什么高频损失更大</h3>
 <p>设采样率 $f_s = 16000\ \mathrm{Hz}$，两路无噪等幅正弦目标信号分别为 $s[n]$ 和晚到 1 个采样点的 $s[n-1]$（残余未对齐时差 $1/f_s = 62.5\ \mu\mathrm{s}$）。若不做时延补偿直接将两路等权平均，分别计算频率 $f = 1\ \mathrm{kHz}$ 和 $f = 4\ \mathrm{kHz}$ 时目标幅度与均方功率的变化。</p>
-<p><strong>参考答案</strong>：记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$（单位：$\mathrm{rad}/\text{样本}$），令单频余弦目标为 $s[n] = \cos(\Omega_{\mathrm{d}} n)$。利用余弦和差化积恒等式，代入 $\alpha = \Omega_{\mathrm{d}} n$ 与 $\beta = \Omega_{\mathrm{d}}(n-1)$ 的半角差 $\frac{\pi f}{f_s}$ 和半角和 $\Omega_{\mathrm{d}}(n - 0.5)$，直接平均输出化简为</p>
+<p><strong>参考答案</strong>：记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$（单位：$\mathrm{rad/sample}$），令单频余弦目标为 $s[n] = \cos(\Omega_{\mathrm{d}} n)$。利用余弦和差化积恒等式，代入 $\alpha = \Omega_{\mathrm{d}} n$ 与 $\beta = \Omega_{\mathrm{d}}(n-1)$ 的半角差 $\frac{\pi f}{f_s}$ 和半角和 $\Omega_{\mathrm{d}}(n - 0.5)$，直接平均输出化简为</p>
 <p>$$
 \begin{aligned}
 y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)

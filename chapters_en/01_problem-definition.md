@@ -10,7 +10,11 @@ Starting from far-field voice interaction in a living room, this chapter first c
 
 After completing this chapter, you will be able to distinguish volume scaling, mean-square power, centered variance, and component-wise SNR; compare omnidirectional pressure microphones against directional pressure-gradient microphones while calculating dBFS–SPL conversions and Acoustic Overload Point (AOP); derive the ideal 4-mic averaging gain and interpret the three standard array-gain metrics; see why A-weighted ($\mathrm{dB(A)}$) datasheet ratings hide low-frequency self-noise; and separate geometric propagation formulas from human psychoacoustic discrimination thresholds.
 
+<a name="sec-1-1"></a>
+
 ### 1.1 Task Definitions and Ideal Array Gains
+
+<a name="sec-1-1-1"></a>
 
 #### 1.1.1 The Distant-Speech Problem in a Living Room
 
@@ -31,6 +35,8 @@ Tracing the numbered boxes in Figure 90 connects each disturbance directly to it
 Confronted with this mixture, a single microphone records only scalar pressure at one spatial point, collapsing every direction irreversibly into one waveform. Humans converse comfortably at noisy gatherings largely because our two ears sit apart in space. Inspired by this, machines use **an array of synchronously sampled microphones** observing the sound field across distinct positions, so arrival times, attenuation, and scattering vary systematically with direction (whether a wavefront at 3 meters acts as a flat plane wave depends jointly on aperture and wavelength, quantified in [§2.2](02_basics-signal-model.md#sec-2-2)).
 
 We stress **synchronous sampling** because spatial arrival-time cues are tiny. Sound travels in room-temperature air at roughly $343\ \mathrm{m/s}$, covering $2.14\ \mathrm{cm}$ in just $62.5\ \mu\mathrm{s}$—exactly 1 sample period at $16\ \mathrm{kHz}$. Only when all microphones share one sampling clock do sample offsets reflect true propagation differences; uncalibrated clock skew or buffer slips inject fake delays that bias direction estimates and can cancel high-frequency target speech upon summation (Exercise [E01-05](#e01-05) calculates how even a 1-sample offset penalizes high frequencies).
+
+<a name="sec-1-1-2"></a>
 
 #### 1.1.2 Three Spatial Processing Tasks
 
@@ -53,6 +59,8 @@ In practice, localization and tracking frequently supply real-time steering angl
 Purely directional filtering also faces clear physical limits. If the target talker and a loud television lie along the same line of sight from the array, both produce nearly identical delays and cannot be separated by far-field bearing alone. Moreover, every finite array acts like a flashlight beam with nonzero angular width (the mainlobe beamwidth of [§2.6](02_basics-signal-model.md#sec-2-6)), so interferers sitting very close to the target angle still leak partially into the output.
 
 Removing the device's own loudspeaker echo, attenuating late room reverberation tails, and separating co-directional overlapping talkers rely on playback-referenced **Acoustic Echo Cancellation (AEC)**, cross-frame linear prediction dereverberation, and speech separation—covered in Chapters 6–8.
+
+<a name="sec-1-1-3"></a>
 
 #### 1.1.3 Distinguishing Loudness, Power, and Signal-to-Noise Ratio First
 
@@ -105,6 +113,8 @@ A quick numerical check locks in intuition: suppose one microphone has $P_s=1$ a
 
 Conversely, turning the volume knob down by half multiplies both target and noise amplitudes by $0.5$, shrinking both powers to $0.25$. The audio sounds $6.02\ \mathrm{dB}$ quieter, yet $\mathrm{SNR}=0.25/0.25=1$ ($0\ \mathrm{dB}$) has not changed at all. In real recordings where only the mixture $x[n]=s[n]+v[n]$ is observed, total power $P_x$ alone cannot uniquely separate $P_s$ and $P_v$ (dissected in Exercise [E01-07](#e01-07)).
 
+<a name="sec-1-1-4"></a>
+
 #### 1.1.4 Physical Characteristics of Microphones and the Human Speech Band
 
 With power and decibels in hand, we can read single-sensor physics, datasheet decibel ratings, and human speech frequency bands cleanly.
@@ -117,7 +127,7 @@ A **pressure-gradient microphone** exposes both faces of the diaphragm to the so
 
 **2. Sensitivity calibration, digital full-scale conversion, and Acoustic Overload Point (AOP)**
 
-Acoustics defines $0\ \mathrm{dB\ SPL}$ at the human hearing threshold $p_0 = 20\ \mu\mathrm{Pa}$. Using the amplitude decibel rule just introduced, $1\ \mathrm{Pa}$ RMS equals $20\log_{10}(1/20\times 10^{-6}) \approx 93.98\ \mathrm{dB\ SPL}$ (conventionally $94\ \mathrm{dB\ SPL}$). Analog microphones specify sensitivity in $\mathrm{dBV/Pa}$, whereas digital PDM or $\mathrm{I^2S}$ MEMS capsules specify output in decibels relative to digital full scale ($\mathrm{dBFS}$) at $94\ \mathrm{dB\ SPL}$ and $1\ \mathrm{kHz}$.
+Acoustics defines $0\ \mathrm{dB\ SPL}$ at the human hearing threshold $p_0 = 20\ \mu\mathrm{Pa}$. Using the amplitude decibel rule just introduced, $1\ \mathrm{Pa}$ RMS equals $20\log_{10}\!\left(\frac{1\,\mathrm{Pa}}{20\times10^{-6}\,\mathrm{Pa}}\right) \approx 93.98\ \mathrm{dB\ SPL}$ (conventionally $94\ \mathrm{dB\ SPL}$). Analog microphones specify sensitivity in $\mathrm{dBV/Pa}$, whereas digital PDM or $\mathrm{I^2S}$ MEMS capsules specify output in decibels relative to digital full scale ($\mathrm{dBFS}$) at $94\ \mathrm{dB\ SPL}$ and $1\ \mathrm{kHz}$.
 
 In digital audio, **$0\ \mathrm{dBFS}$ is the digital clipping ceiling**—the largest representable amplitude without overload—so every normal unclipped level below full scale is negative. A typical rating of $-26\ \mathrm{dBFS}\ @\ 94\ \mathrm{dB\ SPL}$ therefore leaves $26\ \mathrm{dB}$ of digital headroom above $94\ \mathrm{dB\ SPL}$ before clipping. For nominal sensitivity $S_{\mathrm{dBFS}}$, acoustic $L_{\mathrm{SPL}}$ maps linearly to digital $L_{\mathrm{dBFS}}$ via
 
@@ -136,6 +146,8 @@ Examples throughout this book center on $16\ \mathrm{kHz}$ sampling and represen
 
 By Nyquist's sampling theorem, legacy narrowband telephony uses $8\ \mathrm{kHz}$ (up to $4\ \mathrm{kHz}$), smart speakers and speech recognition standardize on $16\ \mathrm{kHz}$ wideband sampling (up to $8\ \mathrm{kHz}$, our primary benchmark), and conferencing, spatial audio, and hear-through wearables commonly use $48\ \mathrm{kHz}$ fullband sampling.
 
+<a name="sec-1-1-5"></a>
+
 #### 1.1.5 Datasheet dBA SNR Ratings and the Low-Frequency Self-Noise Trap
 
 Commercial silicon MEMS datasheets usually quote a single headline number such as $\mathrm{SNR} = 65\ \mathrm{dB(A)}$. Its numerator fixes a $1\ \mathrm{kHz}$, $94\ \mathrm{dB\ SPL}$ ($1\ \mathrm{Pa}$ RMS) reference tone, while its denominator weights the sensor's anechoic self-noise power spectral density by the IEC 61672-1 **A-weighting** curve before integrating across $20\ \mathrm{Hz}$–$20\ \mathrm{kHz}$.
@@ -152,6 +164,8 @@ Modeled on quiet-listening human equal-loudness contours referenced to $0\ \math
 | $2500\ \mathrm{Hz}$ | $+1.27\ \mathrm{dB}$ | $1.339883$ | $\approx 134\%$ |
 
 For single-microphone human listening, A-weighting roughly tracks perceived hiss. Once capsules enter a compact differential or superdirective array, however, subtracting adjacent channels attenuates low-frequency target speech sharply, requiring strong low-frequency equalization to restore flat speech response—which dramatically boosts hidden low-frequency $1/f$ self-noise and can even invert single-mic rankings. For compact arrays, request unweighted self-noise PSD curves from the vendor rather than relying on $\mathrm{dB(A)}$ alone; quantitative $1/f^3$ differential noise budgets are derived in [Chapter 3 Worked Example 3-1](03_array-geometry.md#sec-3-1-2) and [Chapter 5 §5.3.1](05_beamforming.md#sec-5-3-1), and Exercise [E01-11](#e01-11) works out the reversal in full.
+
+<a name="sec-1-1-6"></a>
 
 #### 1.1.6 From Summation to Averaging: How Four Microphones Deliver 6 dB
 
@@ -233,6 +247,8 @@ Moving $-\frac{1}{M}$ to the left side establishes $\sum_{m=1}^{M}w_m^2 \ge \fra
 
 **Failure boundary**: The $10\log_{10}M$ gain relies simultaneously on exact delay alignment, equal-variance uncorrelated noise, and non-opposing weights. Breaking any one assumption—a 1-sample offset ([E01-05](#e01-05)), correlated noise ([E01-01](#e01-01)), or opposing weights like $(2,-1)$ ([E01-09](#e01-09))—reduces the gain sharply or turns it negative.
 
+<a name="sec-1-1-7"></a>
+
 #### 1.1.7 Three Classes of Array Gain and White Noise Gain
 
 The $10\log_{10}M$ benchmark just derived applies to one specific noise model: mutually uncorrelated equal-variance noise across sensors. Because real acoustic fields vary widely, engineers evaluate arrays with three distinct yardsticks:
@@ -245,11 +261,13 @@ The $10\log_{10}M$ benchmark just derived applies to one specific noise model: m
 
 The most common point of confusion in this table is the word "white" in WNG. In single-channel DSP, "temporally white noise" means a flat power spectrum across frequencies; **White Noise Gain (WNG)** instead means **spatially white** noise—after target alignment, noises across distinct microphones are mutually uncorrelated with equal variance.
 
-These are orthogonal properties. Copying one spectrally flat white-noise clip identically into four channels makes the noise $100\%$ spatially coherent, so averaging removes zero noise. Conversely, independent low-frequency $1/f$ circuit noises across four matched sensors are spectrally colored yet satisfy the spatially white assumption bin by bin.
+These are orthogonal properties. Copying one spectrally flat white-noise clip identically into four channels makes the noise $100\%$ spatially coherent, so averaging removes zero noise. Conversely, four independent flicker-noise signals may all be colored. If all four channels have the same spectral density at each frequency, their covariance at that frequency is a scalar multiple of the identity. Equal broadband variances alone do not establish this condition.
 
 Looking back at [§1.1.6](#sec-1-1-6), under equal-amplitude aligned targets and unit target gain, no linear beamformer can exceed linear WNG $M$, and equal delay-and-sum hits that ceiling exactly. Indoors, late reverberation is often modeled as an isotropic diffuse field whose attenuation is tracked by DI; as Chapter 5 ([§5.3](05_beamforming.md#sec-5-3)–[§5.4](05_beamforming.md#sec-5-4)) shows, pushing low-frequency DI high on a compact aperture uses strong opposing subtraction that drives $\mathrm{WNG}_{\mathrm{dB}}$ negative and amplifies self-noise.
 
 Moreover, ambient airflow and room reverberation exhibit spatial correlation across nearby sensors, so realistic simulations cannot simply inject independent noise into every channel. Exercise [E01-01](#e01-01) derives the exact physical lower bound $\rho \ge -1/3$ for four-channel equicorrelated noise via elementary algebra, while full matrix-based spatial noise coloring is developed in [Chapter 2 §2.5.2](02_basics-signal-model.md#sec-2-5-2) and [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5). For a classic survey connecting far-field microphone arrays to speech recognition, see Kumatani, McDonough, and Raj, ["Microphone Array Processing for Distant Speech Recognition" (*IEEE SPM*, 2012)](https://doi.org/10.1109/MSP.2012.2205285).
+
+<a name="sec-1-2"></a>
 
 ### 1.2 Three Binaural Localization Cues in Human Hearing
 
@@ -262,6 +280,8 @@ Read Figure 1 from `(a) → (b) → (c)` to move from geometric acoustics to fre
 - **Panel `(a)` Top-down geometry and Woodworth path decomposition**: The center circle views a rigid spherical head centered at $O$, with blue dots at left ear $L$ and right ear $R$. The vertical dashed line marks straight ahead ($+y$, $0^\circ$) with clockwise rightward angles positive (example source at $\theta=+30^\circ$, red arrow $\vec u$ toward the source, parallel blue incoming waves). Sound strikes right ear $R$ first, then covers the orange tangent segment $a\sin\theta$ upstream of grazing tangent point $T$ plus the purple creeping arc $a\theta$ to reach left ear $L$ ($\mathrm{ITD}=t_L-t_R>0$), while head shadowing lowers high-frequency level at $L$ ($\mathrm{ILD}$).
 - **Panel `(b)` Theoretical ITD curves under two geometric models**: Plotting delay $t_L - t_R$ ($\mu\mathrm{s}$) versus azimuth $\theta \in [-90^\circ, +90^\circ]$ for head radius $a=8.75\ \mathrm{cm}$ and $c=343\ \mathrm{m/s}$, compare the rigid-sphere creeping-ray curve (solid blue) against an unobstructed $17.5\ \mathrm{cm}$ two-point free-field pair (dashed orange). Near $0^\circ$ both overlap linearly at roughly $9\ \mu\mathrm{s}$ per $1^\circ$; toward $\pm 90^\circ$ the free-field sine levels off near $510\ \mu\mathrm{s}$, whereas creeping diffraction climbs to $\approx 656\ \mu\mathrm{s}$; odd symmetry gives negative ITD for left-side sources ($\theta<0^\circ$).
 - **Panel `(c)` Log-frequency Duplex Theory and pinna-cue band diagram**: Spanning $100\ \mathrm{Hz}$ to $16\ \mathrm{kHz}$ on a logarithmic frequency axis, four horizontal bars show where each cue operates: **fine-structure ITD** dominates below $1.4\ \mathrm{kHz}$, handing off across a $1.4\text{--}1.5\ \mathrm{kHz}$ transition zone to **head-shadowing ILD ($>1.5\ \mathrm{kHz}$)** (with near-field low-frequency ILDs also possible); **envelope ITD** provides high-frequency lateral cues on modulated carriers; and the bottom purple bar highlights the **$5\text{--}12\ \mathrm{kHz}$ pinna spectral-notch band** resolving front–back and elevation ambiguity (Figure 91 below).
+
+<a name="sec-1-2-1"></a>
 
 #### 1.2.1 Interaural Time Difference: Getting the Geometric Model Right
 
@@ -311,6 +331,8 @@ $$
 
 which exceeds the small-angle ray limit by a factor of $3/2$ ($1.5\times$), reaching $\approx 765\ \mu\mathrm{s}$ at $90^\circ$ versus $656\ \mu\mathrm{s}$ for Woodworth and $510\ \mu\mathrm{s}$ for free-field points (spherical-scattering computation appears in [Chapter 3 Exercise E03-17](03_array-geometry.md#e03-17); transitional frequencies and ear offsets are analyzed in [Aaronson and Hartmann, 2014](https://doi.org/10.1121/1.4861243)).
 
+<a name="sec-1-2-2"></a>
+
 #### 1.2.2 Level Differences, Fine Structure, and Envelopes Must Be Evaluated Separately
 
 Beyond arrival timing, loudness also differs across the ears. **Interaural Level Difference (ILD)** measures the sound-pressure-level difference between right and left ears. At mid-to-high frequencies where wavelength is shorter than head diameter, the head casts an acoustic shadow over the far ear; at low frequencies where waves diffract effortlessly around the skull, ILD shrinks. Far-field binaural ILD therefore comes mainly from frequency-dependent head shadowing rather than tiny free-field distance spreading across $17.5\ \mathrm{cm}$.
@@ -344,11 +366,15 @@ Check the numbers on a continuous $f = 2\ \mathrm{kHz}$ tone of period $T = 1/20
 
 Machine arrays therefore counter spatial aliasing via tighter sensor spacing, wideband multi-frequency phase fusion, or non-uniform spacing ([§2.6](02_basics-signal-model.md#sec-2-6), [§3.2](03_array-geometry.md#sec-3-2), and [Exercise E04-16](04_doa-estimation.md#e04-16)). Keep in mind that enclosure scattering or sensor filtering adds extra phase shift, so observed IPD cannot simply be divided by $2\pi f$ to infer geometric delay (Exercise [E01-10](#e01-10) and [§2.3](02_basics-signal-model.md#sec-2-3)).
 
+<a name="sec-1-2-3"></a>
+
 #### 1.2.3 Direction-Dependent Spectra and Head-Related Transfer Functions
 
 Relying solely on left–right ITD and ILD creates ambiguity not only on the median plane ($\theta=0^\circ$, where $\mathrm{ITD}=\mathrm{ILD}=0$), but also at any lateral angle $\theta\ne 0^\circ$ along a **cone of confusion**: every direction on a circular cone coaxial with the interaural axis yields the exact same ITD and nearly the same ILD on a symmetric head.
 
-How do humans resolve front from back and up from down on that cone? Ridges and cavities of the outer ear (pinna) plus head-and-torso reflections introduce tiny direction-dependent multipath interferences that boost some bands into **spectral peaks** and cancel others into **spectral notches**, stamping a directional "spectral fingerprint" onto broadband sound. Classic studies show median-plane elevation cues rely primarily on pinna spectral features across $4\text{--}16\ \mathrm{kHz}$, especially concha-reflection notches whose center frequency rises with elevation (Hebrank and Wright, 1974; Blauert, 1997). Figure 91 contrasts the 3D cone of confusion with elevation-dependent pinna spectral notches (on narrow screens, click [open Figure 91 full resolution](../figures_en/fig91_cone_of_confusion_pinna.png)):
+How do listeners distinguish front from back and up from down on the same cone? Ridges and cavities in the outer ear, together with reflections from the head and torso, change the sound spectrum with direction. Some bands add constructively and form **spectral peaks**. Others cancel and form **spectral notches**.
+
+In the median plane, important elevation cues come from pinna features at $4\text{--}16\ \mathrm{kHz}$. In particular, the center frequency of a notch caused by a concha reflection rises with elevation (Hebrank and Wright, 1974; Blauert, 1997). Figure 91 shows this frequency shift alongside the three-dimensional cone of confusion. [Open Figure 91 at full resolution](../figures_en/fig91_cone_of_confusion_pinna.png).
 
 ![Figure 91: Binaural cone of confusion and pinna spectral elevation cues](../figures_en/fig91_cone_of_confusion_pinna.png)
 
@@ -359,6 +385,8 @@ Acoustics packages this complete spatial filter into the **Head-Related Transfer
 Spectral localization carries a natural identifiability challenge: the ear's received spectrum equals **source spectrum multiplied by directional transfer function**. If energy dips near $6\ \mathrm{kHz}$, did a pinna notch cut it or did the source emit little energy there? A single pure tone probes only one frequency line and hides spectral shape; broadband sources let the system inspect cross-frequency contours or take right-to-left complex ratios to cancel unknown shared source spectra (Exercise [E01-10](#e01-10) contrasts bin-wise complex ratios with source-dependent broadband ILD).
 
 The 3D spherical coordinate frames, AES69 (SOFA) elevation angles, and spherical-harmonic colatitude conversions used for measured HRTF databases are consolidated in [Chapter 3 §3.1](03_array-geometry.md#sec-3-1) (for a review of human sound localization, see [Middlebrooks and Green, 1991](https://doi.org/10.1146/annurev.ps.42.020191.001031)).
+
+<a name="sec-1-2-4"></a>
 
 #### 1.2.4 Mapping Binaural Cues onto Machine Microphone Arrays
 
@@ -379,6 +407,8 @@ A clear principle emerges from this table: **physical array geometry and enclosu
 Before choosing an algorithm, also ask whether the output feeds a machine recognizer or human ears. Speech recognizers typically accept a single mono stream, whereas hearing aids and smart glasses must deliver stereo left and right signals. Sending one identical mono beamformer stream to both earbuds forces their non-zero spectral ratio to $1$ ($\mathrm{ILD}=0\ \mathrm{dB}$, $\mathrm{IPD}=0$), erasing left–right localization cues (though preserved monaural notches can still suggest median-plane elevation).
 
 Cue-preserving binaural beamforming is developed in [Chapter 5 §5.5](05_beamforming.md#sec-5-5), while irregular-array Binaural Signal Matching (BSM), cross-modal own-voice fusion, and sub-millisecond hear-through latency limits are derived in [Chapter 14 §14.5](14_spatial-wearable-arrays.md#sec-14-5). Next, Chapter 2 translates propagation delays into the rigorous array signal model used across the entire book.
+
+<a name="sec-1-3"></a>
 
 ### 1.3 Chapter Exercises
 

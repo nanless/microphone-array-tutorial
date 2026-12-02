@@ -26,6 +26,14 @@ def _validate_real_scalar(value: object, name: str) -> float:
     return scalar
 
 
+def _power_ratio_db(numerator: float, denominator: float) -> float:
+    # The ratio of the significands stays in [0.5, 2] even when the linear
+    # power ratio is outside binary64. Both inputs must be strictly positive.
+    num_m, num_exp = math.frexp(numerator)
+    den_m, den_exp = math.frexp(denominator)
+    return 10.0 * (math.log10(num_m / den_m) + (num_exp - den_exp) * math.log10(2.0))
+
+
 def _stage_record(
     name: str,
     target_power: float,
@@ -39,7 +47,7 @@ def _stage_record(
     if disturbance <= 0.0 or not math.isfinite(disturbance):
         raise ValueError(f"{name} total disturbance power must be positive and finite")
     sinr_linear = target_power / disturbance
-    sinr_db = 10.0 * math.log10(sinr_linear)
+    sinr_db = _power_ratio_db(target_power, disturbance)
     components = {
         "echo": echo_power,
         "late_reverb": reverb_power,
@@ -53,7 +61,7 @@ def _stage_record(
         "late_reverb_power": reverb_power,
         "sensor_noise_power": sensor_noise_power,
         "total_disturbance_power": disturbance,
-        "sinr_linear": sinr_linear,
+        "sinr_linear": sinr_linear if 0.0 < sinr_linear < math.inf else None,
         "sinr_db": sinr_db,
         "dominant_bottleneck": dominant,
         "dominant_share": components[dominant] / disturbance,
@@ -76,7 +84,12 @@ def cascade_bottleneck_budget(
     wrong_mvdr_diffuse_factor: float = 0.50,
     full_mvdr_factor: float = 0.25,
 ) -> dict[str, object]:
-    """Compute exact 3-stage cascade SINR attribution (E17-13)."""
+    """Compute the 3-stage cascade SINR attribution (E17-13).
+
+    A positive SINR outside binary64's linear range is reported in dB with
+    sinr_linear=None. Zero input echo or reverb gives an unbounded raw SER or
+    DRR, encoded as None alongside the corresponding zero input power.
+    """
     p_s = _validate_real_scalar(target_power, "target_power")
     p_echo = _validate_real_scalar(echo_power, "echo_power")
     p_rev = _validate_real_scalar(late_reverb_power, "late_reverb_power")
@@ -152,9 +165,9 @@ def cascade_bottleneck_budget(
             "echo_power": p_echo,
             "late_reverb_power": p_rev,
             "sensor_noise_power": p_v,
-            "raw_ser_db": 10.0 * math.log10(p_s / p_echo) if p_echo > 0.0 else math.inf,
-            "raw_drr_db": 10.0 * math.log10(p_s / p_rev) if p_rev > 0.0 else math.inf,
-            "raw_snr_db": 10.0 * math.log10(p_s / p_v),
+            "raw_ser_db": _power_ratio_db(p_s, p_echo) if p_echo > 0.0 else None,
+            "raw_drr_db": _power_ratio_db(p_s, p_rev) if p_rev > 0.0 else None,
+            "raw_snr_db": _power_ratio_db(p_s, p_v),
             "aec_erle_db": erle_db,
             "wpe_reverb_retention": wpe_ret,
             "wrong_mvdr_diffuse_factor": wrong_bf,

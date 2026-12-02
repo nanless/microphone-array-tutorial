@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -550,7 +550,7 @@ h_{mn}[\tau]s_n[t-\tau]+v_m[t].
 \end{aligned}\tag{8-1}$$</p>
 <p>其中 $\tau$ 为离散延迟采样索引，$L_h$ 为有限冲激响应（Finite Impulse Response，FIR）模型的抽头长度，$h_{mn}[\tau]$ 表示从第 $n$ 个声源到第 $m$ 支麦克风的声学传递冲激响应。根据同时发声的源数 $N$ 与可用麦克风通道数 $M$ 的大小关系，分离问题呈现三种代数结构：</p>
 <ul>
-<li><strong>正定（确定）混合（$N=M$）</strong>：声源数与麦克风数相等，混合矩阵为方阵。需要注意，若两说话人站在同一方向，方阵仍会秩亏不可逆。这是标准方阵辅助函数型独立向量分析（AuxIVA）与独立低秩矩阵分析（ILRMA）的典型工作区间。</li>
+<li><strong>确定混合（$N=M$）</strong>：声源数与麦克风数相等，混合矩阵为方阵；各源的传递列线性独立时才能求逆。例如在理想远场平面波模型中，方向相同的两个源具有成比例的导向列，无法靠空间逆矩阵分开。近场的距离衰减或不同反射路径会改变这些列。标准方阵辅助函数型独立向量分析（AuxIVA）与独立低秩矩阵分析（ILRMA）在确定混合下工作。</li>
 <li><strong>超定混合（$N\lt M$）</strong>：麦克风多于目标声源，多余的空间自由度可用于压制背景弥散噪声（如后文的 OverIVA 或掩码 MVDR 波束形成）。实践中应避免盲目用主成分分析（PCA）按总能量截断通道，以免强噪声下把弱目标说话人一并滤除。</li>
 <li><strong>欠定混合（$N>M$）</strong>：说话人多于麦克风，极端特例是单麦克风 $M=1$（没有跨通道空间相位线索）。此时不存在线性方阵逆把所有声源完全解混，需要借助多通道非负矩阵分解（MNMF）的满秩空间协方差、时频稀疏掩码或深度神经网络的语音先验。</li>
 </ul>
@@ -587,7 +587,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <p>在多麦克风系统里，声源定位、波束形成与语音分离共享同一套空间协方差语言（详见<a href="05_beamforming.html#sec-5-9">第 5 章 §5.9</a> 式(5-25)）。初学者刚接触“时频掩码（time-frequency mask）”时，最容易混淆两件事：一是掩码究竟乘在什么对象上，二是实数掩码与复数掩码的能力差别。</p>
 <p>读到“时频掩码（mask）”时，先看清它究竟乘在什么对象上：</p>
 <ol>
-<li><strong>单通道谱直接掩蔽</strong>：用掩码逐点乘以参考麦复谱 $M(f,t)X_r(f,t)$ 后做逆 STFT。实数掩码只能缩放幅度，复数掩码才能同时修正相位。</li>
+<li><strong>单通道谱直接掩蔽</strong>：用掩码逐点乘以参考麦复谱 $M(f,t)X_r(f,t)$ 后做逆 STFT。非负实数掩码沿原射线缩放；负实数掩码还可翻转 $\pi$ 相位。复数掩码能给非零混合谱施加任意角度的旋转。</li>
 <li><strong>多通道协方差统计加权</strong>：用非负实数掩码 $\gamma(f,t)\ge 0$ 作为快照可信度权重累加外积 $\sum_t\gamma(f,t)\vec X(f,t)\vec X^H(f,t)$。它不直接改波形相位，而是通过塑造目标与干扰 SCM 来求解线性波束形成权重 $\vec w(f)$。</li>
 <li><strong>波束后单通道后置掩蔽（post-masking）</strong>：在多通道线性波束输出的单路复谱上再乘一层谱增益，压低残余漏音。</li>
 </ol>
@@ -618,7 +618,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <td><strong>PSM</strong></td>
 <td>相位敏感掩码</td>
 <td>$(-\infty,\infty)$</td>
-<td>实数最优投影：向混合相量直线作正交投影，仍不能旋转相位</td>
+<td>实数最优投影：向混合相量所在的整条直线作正交投影，负系数对应反相</td>
 </tr>
 <tr>
 <td><strong>cIRM</strong></td>
@@ -687,7 +687,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 \begin{bmatrix}0.4&3.1\\2.8&0.6\end{bmatrix}.
 $$</p>
 <p>枚举 $2!=2$ 种排列：顺排 $\pi=(1,2)$（主对角线之和）总损失为 $0.4+0.6=1.0$；反排 $\pi=(2,1)$（副对角线之和）总损失为 $3.1+2.8=5.9$。因为 $1.0\lt 5.9$，顺排胜出，本步训练损失取 $\mathcal L_{\mathrm{PIT}}=1.0$。</p>
-<p>式(8-5)的反向传播按<strong>活动排列分支</strong>执行：当最小损失对应的排列 $\pi^\star$ 唯一且成对损失可微时，局部梯度就沿胜出配对 $(\hat s_n,s_{\pi^\star(n)})$ 传回输出头。若多个排列恰好并列，目标在并列点不可微，程序须约定选一条分支或合并规则；由于若干损失的逐点最小值一般非凸（例如 $\min(x,-x)=-|x|$），这属于自动微分规则而非凸次梯度保证。</p>
+<p>式(8-5)的反向传播按<strong>活动排列分支</strong>执行：当最小损失对应的排列 $\pi^\star$ 唯一且成对损失可微时，局部梯度就沿胜出配对 $(\hat s_n,s_{\pi^\star(n)})$ 传回输出头。若多个排列并列且分支梯度不同，目标在该点不可微，程序须约定选支或合并规则。若梯度相同，一阶导数仍可存在。例如两条参考均为零，两个估计为 $u,v$，任一排列的平方误差和都是 $u^2+v^2$；由于若干损失的逐点最小值一般非凸（例如 $\min(x,-x)=-|x|$），这属于自动微分规则而非凸次梯度保证。</p>
 <p>理解了排列分支开关，就能看清为什么早期逐帧独立 PIT 听感不佳，必须升级为<strong>整句级置换不变训练（utterance-level PIT，uPIT）</strong>：</p>
 <ul>
 <li><strong>逐帧 PIT 的跳变风险</strong>：若每帧独立选最小排列，在清辅音、停顿或能量接近的过渡帧上，两套排列代价非常接近，开关 $\pi^\star$ 容易在相邻帧来回跳变，同一声道上一秒男声、下一秒女声。</li>
@@ -699,7 +699,7 @@ $$</p>
 <p>本章的三类语音分离模块全部接在图 22 的 <strong><code>X_wpe</code>（去混响后的多通道 STFT 流）</strong>之后，遵循两条简明的系统原则：</p>
 <ol>
 <li><strong>先去混响，再做空间分离</strong>：MIMO-WPE 削弱跨帧晚期拖尾后，窄带混合近似式(8-2)更准确，各声源的空间方向特征也更集中。因为逐通道去混响会轻微改变通道间传递比，下游波束宜从数据协方差中自适应估计相对传递函数，而不硬套自由场导向矢量。</li>
-<li><strong>线性空间处理居前，非线性单通道居后</strong>：单通道非线性降噪或增益压缩会逐点扭曲幅值与相位，放在阵列处理之前会破坏跨麦相位差，因此统一安排在分离之后的各条独立语音流末尾。</li>
+<li><strong>在线性空间处理之后安排单路增强</strong>：波形域非线性或复掩码可能改变麦间相位差；逐时频点的正实数增益保留相位，却仍可能改变麦间幅度比。例如两路复谱为 $(1,2\mathrm{j})$，各自除以 $1+|X_m|$ 后为 $(1/2,2\mathrm{j}/3)$，相位差仍为 $\pi/2$，幅度比从 $2$ 变为 $4/3$。把逐路增强放到分离输出之后，可使空间处理使用压缩前的跨麦统计。</li>
 </ol>
 <p>下表先以直观视角概览本章三条路线在图 22 中的接口位置（更细致的尺度恢复、协方差防错与滑窗边界检查汇总在 §8.7 工程清单）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -950,7 +950,7 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 <p>ILRMA 每轮交替更新空间解混器与 NMF 因子：</p>
 <ul>
 <li><strong>固定 $\lambda_{nft}$ 更新 $\mathbf W_f$</strong>：将式(8-11)整体除以 $T$ 后，关于 $\mathbf W_f$ 的结构与 AuxIVA 辅助函数同构；区别仅在于逆方差权重 $1/\lambda_{nft}$ 同时随频点 $f$ 与帧 $t$ 变化，只需将式(8-8)或式(8-9)中的 $1/r_n(t)$ 换成 $1/\lambda_{nft}$，即可直接复用 IP 或 ISS。</li>
-<li><strong>固定 $\mathbf W_f$ 更新 $\mathbf B_n$ 与 $\mathbf H_n$</strong>：记当前输出功率 $P_{nft}=|y_{nft}|^2$。完整的板仓—斋藤（Itakura–Saito，IS）散度为 $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$（见<a href="18_appendix-advanced-math.html#sec-18-5-1">附录 C §18.5.1 式(18-12)</a>）；固定观测 $P$ 时末尾常数 $-\ln P-1$ 不影响寻优，故最小化式(8-11)的谱项严格等价于按源最小化 IS 散度。</li>
+<li><strong>固定 $\mathbf W_f$ 更新 $\mathbf B_n$ 与 $\mathbf H_n$</strong>：记当前输出功率 $P_{nft}=|y_{nft}|^2$。完整的板仓—斋藤（Itakura–Saito，IS）散度为 $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$（见<a href="18_appendix-advanced-math.html#sec-18-5-1">附录 C §18.5.1 式(18-12)</a>）；当 $P>0,\lambda>0$ 且固定观测时，末尾常数 $-\ln P-1$ 不影响寻优，故最小化式(8-11)的谱项严格等价于按源最小化 IS 散度。在 $P=0$ 的频格，复高斯谱项为有限的 $\ln\lambda$，而 IS 散度发散；有精确零值时可以直接优化式(8-11)，也可以说明对观测功率使用的正地板及其影响。</li>
 </ul>
 <p>IS 散度在音频建模中尤为宝贵，因为它具备<strong>尺度不变性</strong>：对任意正倍数 $c>0$ 恒有 $D_{\mathrm{IS}}(cP\|c\lambda)=D_{\mathrm{IS}}(P\|\lambda)$。这使得能量相差数十分贝的高频弱清辅音与低频强元音享有同等相对拟合权重，不会像欧氏均方误差那样被强低频彻底淹没。其逐元素乘性更新法则为：</p>
 <p>$$\begin{aligned}
@@ -970,8 +970,8 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 <li>执行时应<strong>先更新 $\mathbf B_n$，立即重算 $\mathbf\Lambda_n=\mathbf B_n\mathbf H_n$ 并刷新 $\mathbf U_n,\mathbf D_n$，再更新 $\mathbf H_n$</strong>（手算一步见练习 <a href="#e08-13">E08-13</a>）。</li>
 </ul>
 <p><strong>为什么式(8-12)的乘性因子外面套了一层平方根号 $\sqrt{\cdot}$？</strong></p>
-<p>IS 散度 $P/\lambda+\ln\lambda$ 由一凸（$1/\lambda$）一凹（$\ln\lambda$）两项拉锯构成。以单个时频点上只有 $K=2$ 个谱基的情形为例，旧预测功率为 $\lambda^{\mathrm{old}}=B_1^{\mathrm{old}}H_1+B_2^{\mathrm{old}}H_2$。</p>
-<p>定义两者的正占比权重 $\phi_1=B_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$、$\phi_2=B_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$（满足 $\phi_1+\phi_2=1$），就能把求和拆成凸组合 $B_1H_1+B_2H_2=\phi_1\frac{B_1H_1}{\phi_1}+\phi_2\frac{B_2H_2}{\phi_2}$，让琴生（Jensen）不等式把两个未知数彻底分开。</p>
+<p>固定正观测后，高斯谱项 $P/\lambda+\ln\lambda$ 由一凸（$1/\lambda$）一凹（$\ln\lambda$）两项拉锯构成。以单个时频点上只有 $K=2$ 个谱基的情形为例，旧预测功率为 $\lambda^{\mathrm{old}}=B_1^{\mathrm{old}}H_1+B_2^{\mathrm{old}}H_2$。</p>
+<p>取两个谱基的当前贡献均严格为正，定义其占比权重 $\phi_1=B_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$、$\phi_2=B_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$（满足 $\phi_1+\phi_2=1$），就能把求和拆成凸组合 $B_1H_1+B_2H_2=\phi_1\frac{B_1H_1}{\phi_1}+\phi_2\frac{B_2H_2}{\phi_2}$，让琴生（Jensen）不等式把两个未知数彻底分开。</p>
 <p>下面省略源号 $n$、固定 $\mathbf H$，记旧预测 $\lambda_{ft}^{\mathrm{old}}=\sum_{\ell=1}^K B_{f\ell}^{\mathrm{old}}H_{\ell t}>0$ 与凸权重 $\phi_{f\ell t}=B_{f\ell}^{\mathrm{old}}H_{\ell t}/\lambda_{ft}^{\mathrm{old}}$（满足 $\sum_{\ell=1}^K\phi_{f\ell t}=1$），分三步推导 $\mathbf B$ 的开方更新：</p>
 <ol>
 <li>
@@ -1435,10 +1435,10 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <ul>
 <li><strong>REVERB</strong>：基于 WSJCAM0 语音，仿真集设 $0.25/0.5/0.7\ \mathrm{s}$ 三档 $T_{60}$，另含 MC-WSJ-AV 实录集，分 $8$ 麦、$2$ 麦与单麦赛道；比较时需注明通道数、识别后端与绝对/相对 WER 变化。</li>
 <li><strong>CHiME-5 与 CHiME-6</strong>：部署 $6$ 台四麦 Kinect 设备（共 $24$ 个远场通道，不要缩写为“$6$ 麦阵列”），$4$ 名参与者另佩戴双耳近讲麦（共 $8$ 通道，仅作转写与同步参考，并非无串音真值）。<a href="https://www.chimechallenge.org/challenges/chime5/overview">CHiME-5</a> 评测集不提供双耳通道；时钟重对齐的 <a href="https://www.chimechallenge.org/challenges/chime6/track2_data">CHiME-6 Track 2 规则</a>限定评测集双耳麦仅用于同步，不得用于日志、增强或识别。</li>
-<li><strong>WHAMR!</strong>：在 WSJ0-2mix 与 WHAM! 噪声上叠加合成 RIR，低、中、高三档 $T_{60}$ 分别为 $0.1\text{～}0.3\ \mathrm{s}$、$0.2\text{～}0.6\ \mathrm{s}$、$0.4\text{～}1.0\ \mathrm{s}$，提供 $8/16\ \mathrm{kHz}$ 与 <code>min</code>/<code>max</code> 版本，汇报时需写明目标是去混响干声还是保留混响源图像（见 <a href="https://doi.org/10.1109/ICASSP40776.2020.9053327">WHAMR! 论文 §2 与表 1</a>）。</li>
+<li><strong>WHAMR!</strong>：在 WSJ0-2mix 与 WHAM! 噪声上叠加合成 RIR，低、中、高三档 $T_{60}$ 分别为 $0.1$～$0.3\ \mathrm{s}$、$0.2$～$0.6\ \mathrm{s}$、$0.4$～$1.0\ \mathrm{s}$，提供 $8/16\ \mathrm{kHz}$ 与 <code>min</code>/<code>max</code> 版本，汇报时需写明目标是去混响干声还是保留混响源图像（见 <a href="https://doi.org/10.1109/ICASSP40776.2020.9053327">WHAMR! 论文 §2 与表 1</a>）。</li>
 <li><strong>WSJ0-2mix / 3mix</strong>：早期标准沙盒，双人集含 $30\ \mathrm{h}$ 训练、$10\ \mathrm{h}$ 验证与 $5\ \mathrm{h}$ 测试，默认 $8\ \mathrm{kHz}$（见 <a href="https://www.merl.com/publications/TR2016-003">Hershey 等，2016，§3.1</a>），通过 <a href="https://shadow.merl.com/research/highlights/deep-clustering">MERL 脚本</a>结合 <a href="https://catalog.ldc.upenn.edu/LDC93S6A">LDC93S6A</a> 合成。</li>
 <li><strong>LibriMix</strong>：开源规模更大，分 <code>clean</code>/<code>noisy</code>、<code>train-100</code>/<code>train-360</code>、<code>8/16 kHz</code> 与 <code>min/max</code> 组合，并衍生低重叠的 <code>SparseLibriMix</code>（见 <a href="https://arxiv.org/abs/2005.11262">LibriMix 预印本</a>与<a href="https://github.com/JorisCos/LibriMix">生成仓库</a>）。</li>
-<li><strong>LibriCSS</strong>：面向连续会议长流评测，共 $10\ \mathrm{h}$（$60$ 段 $10\ \mathrm{min}$ 会话），按重叠率分 <code>0S</code>、<code>0L</code>、<code>10%</code>、<code>20%</code>、<code>30%</code>、<code>40%</code> 六档，专门检验滑窗拼接与单人段防切碎（见 <a href="https://doi.org/10.1109/ICASSP40776.2020.9053426">LibriCSS 论文</a>）。</li>
+<li><strong>LibriCSS</strong>：面向连续会议长流评测，共 $10\ \mathrm{h}$（$10$ 个约一小时的会话，每个会话含 $6$ 个约十分钟的子会话，共 $60$ 个子会话），按重叠率分 <code>0S</code>、<code>0L</code>、<code>10%</code>、<code>20%</code>、<code>30%</code>、<code>40%</code> 六档，专门检验滑窗拼接与单人段防切碎（见 <a href="https://doi.org/10.1109/ICASSP40776.2020.9053426">LibriCSS 论文</a>）。</li>
 </ul>
 <span id="sec-8-1-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-6">8.6 时频掩码、深度模型与连续语音分离</h2>
 <p>前两节的 BSS 与 GSS 都不需要大规模监督语料预训练，但在单麦克风（$M=1$）或高度重叠场景下，引入深度神经网络学到的语音先验往往能大幅突破线性空间自由度的上限。本节先讲清时频掩码的几何天花板与四代深度分离网络演进，再把短句分离器升级为面向长会议的<strong>连续语音分离（CSS）</strong>与输出一致性投影，最后简述声纹与文本条件提取。</p>
@@ -1498,7 +1498,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 \implies\quad m^\star
 &=\frac{\operatorname{Re}(S_n X_{\mathrm{ref}}^*)}{|X_{\mathrm{ref}}|^2}.
 \end{aligned}$$</p>
-<p>即便放开实数上界，乘以实数依然只能沿混合相量 $X_{\mathrm{ref}}$ 所在直线伸缩，无法旋转被干扰带偏的相位；各掩码的原始定义见 Wang 等（2014）、Erdogan 等（2015）与 Williamson 等（2016）。下面的图 55 用 $500\ \mathrm{Hz}$ 与 $1250\ \mathrm{Hz}$ 两个频点把三种掩码的幅相天花板画得一清二楚：</p>
+<p>即便放开实数上界，乘以实数依然只能沿混合相量 $X_{\mathrm{ref}}$ 所在直线伸缩，例如 $X_{\mathrm{ref}}=1,S_n=-1$ 时最优实系数为 $-1$，能精确反相；其他相位角的目标仍有垂直于直线的分量；各掩码的原始定义见 Wang 等（2014）、Erdogan 等（2015）与 Williamson 等（2016）。下面的图 55 用 $500\ \mathrm{Hz}$ 与 $1250\ \mathrm{Hz}$ 两个频点把三种掩码的幅相天花板画得一清二楚：</p>
 <p><img alt="图55：实数与复数掩码的幅相表示边界与稳态均方误差对比" src="../figures/fig55_mask_representation.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 55 时按上、下两排观察：</p>
 <ul>
@@ -1584,8 +1584,8 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <tbody>
 <tr>
 <td>算法固有帧延迟</td>
-<td>超短编码窗（约 $2\text{～}4\ \mathrm{ms}$），理论编码延迟极低</td>
-<td>受 STFT 分析/合成窗制约（帧长 $16\text{～}32\ \mathrm{ms}$、帧移 $4\text{～}16\ \mathrm{ms}$）</td>
+<td>超短编码窗（约 $2$～$4\ \mathrm{ms}$），理论编码延迟极低</td>
+<td>受 STFT 分析/合成窗制约（帧长 $16$～$32\ \mathrm{ms}$、帧移 $4$～$16\ \mathrm{ms}$）</td>
 </tr>
 <tr>
 <td>混响与谐波保真度</td>
@@ -1627,7 +1627,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <li><strong>滑窗分块与上下文边界</strong>：设定每个处理块长度（如 $1.2\ \mathrm{s}$ 或 $2.4\ \mathrm{s}$）、左侧历史上下文与右侧未来前瞻量。</li>
 <li><strong>互补重叠加权拼接</strong>：规定块移步长与重叠窗，使相邻块在重叠区的权重之和严格等于 $1$。</li>
 <li><strong>跨块输出槽位对齐（stitching）</strong>：利用重叠区波形相关性或声纹嵌入，消除各块独立推理导致的跨块槽位翻转。</li>
-<li><strong>单人段旁路防切碎准则</strong>：真实会议中约 $70\%\text{～}85\%$ 的有声段只有单人独白。清擦音（如 <code>/s/, /f/</code>）能量常比元音低约 $20\ \mathrm{dB}$；若硬跑双槽分离把清擦音错切进副槽，主槽 SI-SDR 虽近 $+20\ \mathrm{dB}$，丢掉辅音词尾却会抬高词错率。因此系统常监控次主槽能量比 $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$：一旦低于门限（如 $-18\ \mathrm{dB}$），便触发<strong>单人段旁路保护</strong>，合并双槽并静音副槽（定量算例见<a href="#e08-26">练习 E08-26</a>，系统联动见<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a> 与<a href="11_selection-guide.html#sec-11-2">第 11 章 §11.2</a>）。</li>
+<li><strong>单人段旁路防切碎准则</strong>：真实会议中约 $70\%$～$85\%$ 的有声段只有单人独白。清擦音（如 <code>/s/, /f/</code>）能量常比元音低约 $20\ \mathrm{dB}$；若硬跑双槽分离把清擦音错切进副槽，主槽 SI-SDR 虽近 $+20\ \mathrm{dB}$，丢掉辅音词尾却会抬高词错率。因此系统常监控次主槽能量比 $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$：一旦低于门限（如 $-18\ \mathrm{dB}$），便触发<strong>单人段旁路保护</strong>，合并双槽并静音副槽（定量算例见<a href="#e08-26">练习 E08-26</a>，系统联动见<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a> 与<a href="11_selection-guide.html#sec-11-2">第 11 章 §11.2</a>）。</li>
 </ol>
 <p>在线部署没有干净参考，最轻量的跨块对齐是比对相邻两块重叠区波形的相似度。记前一块第 $i$ 槽与当前块第 $j$ 槽在重叠区内的去均值列向量为 $\vec u_i,\vec v_j$，在两路能量高于静音门限时，计算绝对归一化互相关矩阵 $C_{ij}$ 并求最优排列 $\hat\pi$：</p>
 <p>$$\begin{aligned}
@@ -1650,13 +1650,13 @@ g_n&=\arg\min_{g\in\mathbb R}
 \hat s_n[t]&=\frac{\sum_b w_b[t]y_{bn}[t]}{\sum_b w_b[t]},\\
 \sum_b w_b[t]&>0.
 \end{aligned}\tag{8-32}$$</p>
-<p>相邻块采用互补线性斜坡窗时分母恒为 $1$。同时需算清流式等待账本：设两块分别覆盖 $[0,1.2)\ \mathrm{s}$ 与 $[0.8,2.0)\ \mathrm{s}$（重叠 $0.4\ \mathrm{s}$），虽然 $[0,0.8)\ \mathrm{s}$ 在 $1.2\ \mathrm{s}$ 即可交付，但重叠区 $[0.8,1.2)\ \mathrm{s}$ 必须等到第二块在 $2.0\ \mathrm{s}$ 收齐并算完拼接后才能输出，实际输入等待达 $0.8\text{～}1.2\ \mathrm{s}$（时序核查见<a href="10_engineering-practice.html#e10-17">第 10 章 E10-17</a>）。</p>
+<p>相邻块采用互补线性斜坡窗时分母恒为 $1$。同时需算清流式等待账本：设两块分别覆盖 $[0,1.2)\ \mathrm{s}$ 与 $[0.8,2.0)\ \mathrm{s}$（重叠 $0.4\ \mathrm{s}$），虽然 $[0,0.8)\ \mathrm{s}$ 在 $1.2\ \mathrm{s}$ 即可交付，但重叠区 $[0.8,1.2)\ \mathrm{s}$ 必须等到第二块在 $2.0\ \mathrm{s}$ 收齐并算完拼接后才能输出，实际输入等待达 $0.8$～$1.2\ \mathrm{s}$（时序核查见<a href="10_engineering-practice.html#e10-17">第 10 章 E10-17</a>）。</p>
 <p>下面的图 38 展示了式(8-31)与式(8-32)在受控双音实验上的实际拼接效果（完整手算与 $4$ 条试听 WAV 见<a href="#e08-16">练习 E08-16</a>）：</p>
 <p><img alt="图38：跨块槽位交换的重叠相关匹配与连续包络恢复" src="../figures/fig38_css_overlap.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>逐幅拆读图 38：</p>
 <ul>
 <li><strong>图 38(a) 重叠相关热力图</strong>：反对角线两项（$1.00$）远高于主对角线（$20/101\approx 0.198$），不看任何干净参考就识别出第 $2$ 块发生了槽位翻转，选定排列 <code>[1, 0]</code>。</li>
-<li><strong>图 38(b) 未关联硬拼</strong>：槽 $0$ 在灰色 $0.8\text{～}1.2\ \mathrm{s}$ 重叠区内 $250\ \mathrm{Hz}$ 主分量持续跌落，被 $625\ \mathrm{Hz}$ 干扰源彻底取代，全段 SI-SDR 跌至约 $-3.34\ \mathrm{dB}$。</li>
+<li><strong>图 38(b) 未关联硬拼</strong>：槽 $0$ 在灰色 $0.8$～$1.2\ \mathrm{s}$ 重叠区内 $250\ \mathrm{Hz}$ 主分量持续跌落，被 $625\ \mathrm{Hz}$ 干扰源彻底取代，全段 SI-SDR 跌至约 $-3.34\ \mathrm{dB}$。</li>
 <li><strong>图 38(c) 重叠关联拼接</strong>：交换对齐并交叉淡变后，槽 $0$ 在整个 $2\ \mathrm{s}$ 内稳稳锁住 $250\ \mathrm{Hz}$ 目标源，SI-SDR 恢复至 $+20.00\ \mathrm{dB}$。</li>
 </ul>
 <p>然而，<strong>排列对齐只是跨块拼接的第一步</strong>。设重叠区 $[0.8,1.2)\ \mathrm{s}$ 内的线性过渡进度为 $r=(t-0.8)/0.4\in[0,1]$（前块权重 $1-r$、后块权重 $r$）。如果第 $2$ 块输出顺序正确却带有 $-2$ 倍极性翻转与增益跳变，则未校正叠合幅度为 $(1-r)\cdot 1+r\cdot(-2)=1-3r$，在 $r=1/3$（约 $0.933\ \mathrm{s}$）处精确过零相消。</p>
@@ -1990,9 +1990,9 @@ J_2&=4\sqrt{2}+2\ln 2+2\ln 3\approx9.240373.
 <h3 id="sec-u-1c78bfb118">E08-14：欠定 MNMF 能写出三源，是否就能辨认三源？</h3>
 <p>在 $M=2$ 支麦克风、$N=3$ 个声源的欠定设定下，考察单个孤立时频点，设三源标量功率均为 $1$，比较以下两组正定源空间协方差模型：</p>
 <p>$$\begin{aligned}
-\text{甲： }{\mathbf R}_1&=\tfrac{1}{2}{\mathbf I}_2,\quad
+\text{甲: }{\mathbf R}_1&=\tfrac{1}{2}{\mathbf I}_2,\quad
 {\mathbf R}_2={\mathbf R}_3=\tfrac{1}{4}{\mathbf I}_2,\\
-\text{乙： }{\mathbf R}_1&=\operatorname{diag}(0.6,0.2),\\
+\text{乙: }{\mathbf R}_1&=\operatorname{diag}(0.6,0.2),\\
 {\mathbf R}_2&={\mathbf R}_3=\operatorname{diag}(0.2,0.4).
 \end{aligned}$$</p>
 <p><strong>参考答案</strong>：两组模型的混合总协方差均为 ${\mathbf R}_{xx}=\sum_{n=1}^3{\mathbf R}_n={\mathbf I}_2$，对应完全相同的复高斯观测分布 $\mathcal{CN}(\vec 0,{\mathbf I}_2)$，无论采集多少帧，单点对数似然均恒等而不可辨识。</p>
@@ -2041,7 +2041,7 @@ J_2&=4\sqrt{2}+2\ln 2+2\ln 3\approx9.240373.
 <p>合成两条时长 $2\ \mathrm{s}$、采样率 $16\ \mathrm{kHz}$（$32000$ 点）的正弦信号，频率为 $250\ \mathrm{Hz}$ 与 $625\ \mathrm{Hz}$，峰值幅度均为 $0.12$，首尾各加 $320$ 点平方正弦淡入淡出。构造带串音的模拟槽位 $v_1=s_1+0.1s_2$、$v_2=s_2+0.1s_1$：第 $1$ 块覆盖 $[0,19200)$，顺序为 $[v_1,v_2]$；第 $2$ 块覆盖 $[12800,32000)$，槽位翻转成 $[v_2,v_1]$。</p>
 <p><strong>参考答案</strong>：</p>
 <ol>
-<li><strong>仅凭重叠区关联排列</strong>：共享重叠区 $[12800,19200)$ 长 $6400$ 点（$0.8\text{～}1.2\ \mathrm{s}$），恰含两频率的整数个周期，故两正弦正交且等能量 $E$。各槽能量为 $1.01E$，跨槽内积为 $0.2E$，归一化互相关为 $20/101$，同槽相关为 $1$：</li>
+<li><strong>仅凭重叠区关联排列</strong>：共享重叠区 $[12800,19200)$ 长 $6400$ 点（$0.8$～$1.2\ \mathrm{s}$），恰含两频率的整数个周期，故两正弦正交且等能量 $E$。各槽能量为 $1.01E$，跨槽内积为 $0.2E$，归一化互相关为 $20/101$，同槽相关为 $1$：</li>
 </ol>
 <p>$${\mathbf C}=\begin{bmatrix}20/101&1\\1&20/101\end{bmatrix}.$$</p>
 <p>原顺序 <code>[0, 1]</code> 均值 $20/101$，交换顺序 <code>[1, 0]</code> 均值 $1$，匹配器不依赖任何干净参考便锁定 <code>[1, 0]</code>。</p>
@@ -2198,7 +2198,7 @@ J_\star&=\frac{1}{2}\Bigl[
 </tr>
 </tbody>
 </table></div>
-<p>放开实数上界解决了 $500\ \mathrm{Hz}$ 的幅度亏损，但 $1250\ \mathrm{Hz}$ 的实数乘子仍被锁在 $45^\circ$ 射线的垂足 $0.05+0.05\mathrm{j}$ 上，无法转到虚轴目标 $0.1\mathrm{j}$。若某频点发生 $X=0$ 而 $S_1\ne 0$，乘法复掩码也会发散，此时唯有直接回归复谱的网络能给出有限输出。</p>
+<p>放开实数上界解决了 $500\ \mathrm{Hz}$ 的幅度亏损，但 $1250\ \mathrm{Hz}$ 的实数乘子仍被锁在 $45^\circ$ 射线的垂足 $0.05+0.05\mathrm{j}$ 上，无法转到虚轴目标 $0.1\mathrm{j}$。若 $X=0$ 而 $S_1\ne0$，任意有限的逐点乘子乘 $X$ 都等于零。其他通道可提供额外信息：例如 $X_0=S_1+S_2=0$、$X_1=S_1-S_2=2$，按已知混合关系可求 $S_1=(X_0+X_1)/2=1$。直接输出复谱或波形的模型也可利用上下文估计该频点，精度取决于可用线索。</p>
 <ol start="2">
 <li><strong>解析时域均方误差与磁盘读回核验</strong>：稳态整数周期窗内，单频复相量误差 $\Delta S$ 贡献时域 MSE $=|\Delta S|^2/2$。目标功率 $P_s=0.01$，原混合误差 $0.0082$；有界实掩码两频点残留 $0.0032+0.0025=0.0057$；无界实掩码残留相位误差 $0.0025$；复数理想掩码解析 MSE 为 $0$。</li>
 </ol>

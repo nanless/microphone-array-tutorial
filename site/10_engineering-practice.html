@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 10 章 · 工程实现、评测与产业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -646,8 +646,8 @@ $$</p>
 <p>此外，还需把<strong>尾音保持（hangover）延迟</strong>与波形播放延迟严格分开：当说话人停声、短时能量跌落时，VAD 为了防止句尾清辅音或弱读音节被截断，会维持“有话”状态若干帧（如 $200\ \mathrm{ms}$）才发出句末截断事件。这 $200\ \mathrm{ms}$ 只会推迟“整句说完了”的端点事件时刻，并不会让此前连续送出的语音波形晚播放 $200\ \mathrm{ms}$。</p>
 <p><strong>典型产品延迟基线与转换器群延迟。</strong> 在为各模块切分上述五段预算前，还需先明确标准测点与硬件转换器的固有等待：</p>
 <ul>
-<li><strong>远端通信规划参考</strong>：<a href="https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.114-200305-I!!PDF-E&amp;lang=e&amp;type=items">ITU-T G.114（05/2003）</a> 给出的 $400\ \mathrm{ms}$ 是用户网络接口（UNI）之间单向传输时间的一般网络规划建议；对多数应用，口到耳单向延迟在 $150\ \mathrm{ms}$ 以下通常近似透明，但高交互场景在更小延迟下也会受影响。若某产品把口到耳总预算定为 $150\ \mathrm{ms}$，编解码、网络抖动缓冲与播放链路合计占去 $100\text{～}130\ \mathrm{ms}$，留给本机 AFE 的关键路径预算才是 $20\text{～}50\ \mathrm{ms}$。</li>
-<li><strong>耳戴式监听与通透模式</strong>：开放式助听器的延迟偏好随插入增益、佩戴泄漏与测试刺激变化，$5\text{～}10\ \mathrm{ms}$ 可作设计对比区间（参见 <a href="https://findresearcher.sdu.dk/ws/portalfiles/portal/211819810/Lelic_et_al_JASA2022.pdf">Lelic 等，2022 原实验</a>）；<a href="https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol8/pdf/CFR-2025-title21-vol8-sec800-30.pdf">2025 版 21 CFR 800.30</a> 对其定义的 OTC 气导助听器规定声学输入到输出处理延迟不超过 $15\ \mathrm{ms}$。对单位增益 TWS 通透模式，由<a href="14_spatial-wearable-arrays.html#sec-14-10">第 14 章式(14-27)</a> 可知，把主动与被动两路干涉的首陷波推到 $5\ \mathrm{kHz}$ 及以上需满足 $\tau\le 100\ \mu\mathrm{s}$；若项目选取 $0.5\text{～}1\ \mathrm{ms}$ 折中预算，则须按实测两路传递函数检查带内起伏。</li>
+<li><strong>远端通信规划参考</strong>：<a href="https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.114-200305-I!!PDF-E&amp;lang=e&amp;type=items">ITU-T G.114（05/2003）</a> 给出的 $400\ \mathrm{ms}$ 是用户网络接口（UNI）之间单向传输时间的一般网络规划建议；对多数应用，口到耳单向延迟在 $150\ \mathrm{ms}$ 以下通常近似透明，但高交互场景在更小延迟下也会受影响。若某产品把口到耳总预算定为 $150\ \mathrm{ms}$，编解码、网络抖动缓冲与播放链路合计占去 $100$～$130\ \mathrm{ms}$，留给本机 AFE 的关键路径预算才是 $20$～$50\ \mathrm{ms}$。</li>
+<li><strong>耳戴式监听与通透模式</strong>：开放式助听器的延迟偏好随插入增益、佩戴泄漏与测试刺激变化，$5$～$10\ \mathrm{ms}$ 可作设计对比区间（参见 <a href="https://findresearcher.sdu.dk/ws/portalfiles/portal/211819810/Lelic_et_al_JASA2022.pdf">Lelic 等，2022 原实验</a>）；<a href="https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol8/pdf/CFR-2025-title21-vol8-sec800-30.pdf">2025 版 21 CFR 800.30</a> 对其定义的 OTC 气导助听器规定声学输入到输出处理延迟不超过 $15\ \mathrm{ms}$。对单位增益 TWS 通透模式，由<a href="14_spatial-wearable-arrays.html#sec-14-10">第 14 章式(14-27)</a> 可知，把主动与被动两路干涉的首陷波推到 $5\ \mathrm{kHz}$ 及以上需满足 $\tau\le 100\ \mu\mathrm{s}$；若项目选取 $0.5$～$1\ \mathrm{ms}$ 折中预算，则须按实测两路传递函数检查带内起伏。</li>
 <li><strong>ADC/DAC 内部数字滤波群延迟</strong>：转换器延迟应按型号、采样率、滤波模式及适用频带逐项查表计入。例如 <a href="https://www.ti.com/lit/ds/symlink/tlv320adc6140.pdf">TI TLV320ADC6140 数据手册</a>在 $48/44.1\ \mathrm{kHz}$ 档给出线性相位、低延迟与超低延迟三种模式的群延迟，依次为 $17.1/f_s$、$7.7/f_s$ 与 $4.1/f_s$，对应有效带宽上限为 $0.454f_s$、$0.365f_s$ 与 $0.325f_s$（后两模式有群延迟起伏）；播放侧另需核查 DAC，例如 <a href="https://www.ti.com/lit/ds/symlink/pcm5102a.pdf">PCM510xA</a> 低延迟滤波模式为 $3.5/f_s$。</li>
 </ul>
 <p><strong>端到端硬件加算法延迟手算示例。</strong> 考察 $f_s=16\ \mathrm{kHz}$、$N=512$（$32\ \mathrm{ms}$）、帧移 $H=128$（$T_{\mathrm{hop}}=8.00\ \mathrm{ms}$）的对称 WOLA 前端：输入 DMA 乒乓半块对齐帧移，单帧计算耗时 $T_{\mathrm{comp}}=3.50\ \mathrm{ms}\lt T_{\mathrm{hop}}$，调度抖动忽略。下表对比<strong>异步上行交付</strong>（算完即送 ASR 或网络队列）与<strong>同步乒乓双缓冲回放</strong>（经同节拍 TX DMA 送 DAC）：</p>
@@ -727,9 +727,9 @@ $$</p>
 <p>在嵌入式与网关设备常用的 Linux 系统中，ALSA（Advanced Linux Sound Architecture）通过不同负错误码区分中断原因：<code>-EPIPE</code> 表示采集上溢或播放下溢，<code>-ESTRPIPE</code> 表示硬件因系统电源挂起（suspend，与前文 VAD 的“尾音保持”不同）而暂停，<code>-ENODEV</code> 表示物理声卡断开，部分虚拟回声参考设备在播放流尚未启动时会返回 <code>-ENODATA</code>。</p>
 <p>恢复逻辑需要按错误码分别处理（详见 <a href="https://www.alsa-project.org/alsa-doc/alsa-lib/pcm.html">ALSA PCM 官方文档</a>）：遇到电源挂起可先调用 <code>snd_pcm_resume</code> 唤醒硬件，不支持无缝唤醒时再回退至 <code>snd_pcm_prepare</code> 重置流状态；<code>-ENODATA</code> 则需等待播放端就绪，不在通用 <code>snd_pcm_recover</code> 覆盖范围内。</p>
 <p>更重要的是，“驱动恢复成功”并不等于物理时间轴连续无损。尽管 <a href="https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html">ALSA <code>snd_pcm_resume</code> 说明</a>指出成功唤醒可保留硬件缓冲内未读样本，但挂起期间独立设备的晶振仍在各自运转，跨设备时钟关系可能已经跳变。仅当硬件帧计数或单调时间戳确证缺失了 $N$ 个样本时才记录精确丢样数；若无法核算缺口长度，应如实标记未知并显式通知 AEC、SRC 与 WPE 重置或重对齐历史状态。</p>
-<p><strong>真机环回与驱动时间戳对照实测（MacBook Air）。</strong> 为直观验证驱动回调时间戳与真实声学环回偏移之间的对应关系，本书在 MacBook Air（<code>Mac17,3</code>）上通过 Core Audio 与 PortAudio 打开 $48\ \mathrm{kHz}$ 全双工流，以内置单麦采集、内置双扬声器外放同一扫频脉冲（脚本与日志归档于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/examples/macbook_audio_latency/README.md"><code>macbook_audio_latency</code> 说明</a>），分别实测了两条物理方向相反的延迟指标：</p>
+<p><strong>真机环回与驱动时间戳对照实测（MacBook Air）。</strong> 为直观验证驱动回调时间戳与真实声学环回偏移之间的对应关系，本书在 MacBook Air（<code>Mac17,3</code>）上通过 Core Audio 与 PortAudio 打开 $48\ \mathrm{kHz}$ 全双工流，从内置输入端点读取一个应用通道，向内置输出端点的两个通道提交同一扫频脉冲。应用日志只记录端点通道，物理换能器与通道的映射还需另行确认。根据<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/examples/macbook_audio_latency/README.md">实验脚本和归档日志</a>，可分别考察两个方向的延迟。</p>
 <ul>
-<li><strong>声学往返总偏移（播放缓冲 → 扬声器 → 空气 → 麦克风 → 采集缓冲）</strong>：在播放索引 $n_{\mathrm{out}}$ 注入 $20\ \mathrm{ms}$、$900\text{～}4500\ \mathrm{Hz}$ 线性扫频脉冲，对去均值录得片段做归一化互相关定位峰值 $n_{\mathrm{in}}$（无外放对照最大相关 $0.109$，有声试次最低相关 $0.659$）。在 $128$ 点回调下 $20$ 次偏移中位数为 $5103$ 点即 $106.31\ \mathrm{ms}$（重开同参数流测得 $105.60\ \mathrm{ms}$，反映流启动相位轻微波动）；在 $480$ 点回调下为 $5555$ 点即 $115.73\ \mathrm{ms}$。</li>
+<li><strong>声学往返总偏移（播放缓冲 → 扬声器 → 空气 → 麦克风 → 采集缓冲）</strong>：在播放索引 $n_{\mathrm{out}}$ 注入 $20\ \mathrm{ms}$、$900$～$4500\ \mathrm{Hz}$ 线性扫频脉冲，对去均值录得片段做归一化互相关定位峰值 $n_{\mathrm{in}}$（无外放对照最大相关 $0.109$，有声试次最低相关 $0.659$）。在 $128$ 点回调下 $20$ 次偏移中位数为 $5103$ 点即 $106.31\ \mathrm{ms}$（重开同参数流测得 $105.60\ \mathrm{ms}$，反映流启动相位轻微波动）；在 $480$ 点回调下为 $5555$ 点即 $115.73\ \mathrm{ms}$。</li>
 <li><strong>正向转发时间戳配对与增量缓冲核验（采集 → 软件延迟线 → 播放）</strong>：在同一条 $128$ 点双工流中，将首次录得的探测片段交替经由人为插入的 $60\ \mathrm{ms}$（$2880$ 点）与 $100\ \mathrm{ms}$（$4800$ 点）软件缓冲转发二次外放，对比两次回采的声学间隔与由硬件时间戳算出的正向 $\mathrm{ADC}\to\mathrm{DAC}$ 延迟：</li>
 </ul>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -756,8 +756,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>左列声学间隔比右列驱动时间戳估计大约 $92\ \mathrm{ms}$，属于两种测量口径间的固定偏置，尚不能单独归因为声程或某一缓冲。软件缓冲从 $60$ 增至 $100\ \mathrm{ms}$ 时，两列均同步增加约 $40\ \mathrm{ms}$，说明增量记账一致；由于固定偏置在相减中会抵消，因此仍需另行校准绝对延迟（四流共 $15\,314$ 次回调零 <code>xrun</code>，配对算术见练习 <a href="#e10-17">E10-17</a>）。</p>
-<p>在移动端（如 Android 手机、平板与车机）接入多麦克风阵列算法时，还需留意<strong>操作系统硬件抽象层（HAL）默认开启的暗中预处理</strong>。若 Android 应用选用通话预设 <code>MediaRecorder.AudioSource.VOICE_COMMUNICATION</code> 或挂载了厂商语音前处理的默认通路，HAL 会自动启用内置 AGC、降噪、高通滤波甚至平台 AEC，破坏阵元间原始到达相位差与线性回声路径，导致自研 MVDR 零陷失效、AEC 残差骤增。</p>
+<p>左列声学间隔比右列驱动时间戳估计大约 $92\ \mathrm{ms}$，属于本次两档测量中近似相同的偏置，尚不能单独归因为声程或某一缓冲。软件缓冲从 $60$ 增至 $100\ \mathrm{ms}$ 时，两列均同步增加约 $40\ \mathrm{ms}$，说明增量记账一致；由于固定偏置在相减中会抵消，因此仍需另行校准绝对延迟（四流共 $15\,314$ 次回调均未收到 PortAudio 上溢或下溢状态标志，配对算术见练习 <a href="#e10-17">E10-17</a>）。</p>
+<p>在 Android 手机上，应用选择的录音预设会影响能取得哪些阵列观测。系统根据机型和当前采集路由配置前处理。<code>VOICE_COMMUNICATION</code> 在设备支持时可使用回声消除或自动增益控制。若各通道增益、滤波相位或非线性处理不同，按原始阵列标定的波束权重或线性回声模型可能失配；各路施加相同的线性滤波时，非零频点上的通道间相位差仍保留。参见 <a href="https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_COMMUNICATION">Android 录音预设</a>和 <a href="https://source.android.com/docs/core/audio/implement-pre-processing">AOSP 路由配置</a>。</p>
 <p>另一方面，尽管按 Android 兼容性定义文档（CDD）要求，<code>VOICE_RECOGNITION</code> 预设应当默认关闭 AGC 与降噪（常作旧机型的次优回退源），它仍可能保留厂商面向单麦识别的均衡或预加重，并不等同于无修饰的原始多通道信号。在 Android 平台使用 C++ Oboe 或原生 AAudio 采集原始阵列信号时，建议按以下三步锁死通路：</p>
 <ol>
 <li>先查询系统属性 <code>AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED</code>，确认固件真正实现了直通源；</li>
@@ -855,7 +855,7 @@ $$</p>
 <p>器件手册上的裸麦典型值不能替代整机声学实测。外壳导音孔直径与长度、防尘防水网阻尼、泡棉密封漏气以及电源纹波耦合，都会显著改变各阵元的实际到达幅度与相位。</p>
 <p>声学过载点（AOP）定义为在规定频率与供电条件下，输出总谐波失真（THD）达到指定门限时的入射声压级。横向对比时应先对齐失真门限与频率口径：如 <a href="https://product.tdk.com/en/search/sw_piezo/mic/mems-mic/info?part_no=MMICT4078-00-908">TDK MMICT4078-00-908 规格</a>给出 $10\%\ \mathrm{THD}$ 下的 $135\ \mathrm{dB\ SPL}$ 与 $1\ \mathrm{kHz}$、$1\%\ \mathrm{THD}$ 下的 $130\ \mathrm{dB\ SPL}$；<a href="https://www.analog.com/en/resources/app-notes/an-1328.html">ADI AN-1328</a> 标明 ADMP411 在 $131\ \mathrm{dB\ SPL}$ 达 $10\%\ \mathrm{THD}$。</p>
 <p>一旦近距离拍手或大音量外放突破振膜与前置放大器的线性区，谐波失真在进入数字域之前就已产生。后续采用 24 位整型或 32 位浮点样本格式只能保留数字 DSP 中间运算的动态余量，既不能抬高麦克风物理 AOP，也无法修复模拟削波。</p>
-<p><strong>端到端模数（A/D）增益分配与动态范围预算。</strong> 硬件选型要把麦克风本底噪声（EIN）、模拟前置增益（PGA）、ADC 有效位数（ENOB）与近场打断过载点（AOP）放到同一声压标尺上核算。商用高信噪比 MEMS 麦的 $\mathrm{EIN}\approx 26\text{～}30\ \mathrm{dB(A)\ SPL}$（对应 $64\text{～}68\ \mathrm{dB}$ SNR），近场打断则要求 $\mathrm{AOP}\approx 120\text{～}130\ \mathrm{dB\ SPL}$ 不削波。核算动态跨度前应先统一计权与带宽口径。</p>
+<p><strong>端到端模数（A/D）增益分配与动态范围预算。</strong> 硬件选型要把麦克风本底噪声（EIN）、模拟前置增益（PGA）、ADC 有效位数（ENOB）与近场打断过载点（AOP）放到同一声压标尺上核算。商用高信噪比 MEMS 麦的 $\mathrm{EIN}\approx 26$～$30\ \mathrm{dB(A)\ SPL}$（对应 $64$～$68\ \mathrm{dB}$ SNR），近场打断则要求 $\mathrm{AOP}\approx 120$～$130\ \mathrm{dB\ SPL}$ 不削波。核算动态跨度前应先统一计权与带宽口径。</p>
 <p>另一方面，ADC 的有效位数 $\mathrm{ENOB}$ 由满幅正弦信纳比（SINAD）定义，沿用<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 式(0-4) 的满幅正弦量化信噪比口径，同时包含噪声与失真：</p>
 <p>$$\mathrm{SINAD}\approx 6.02\,\mathrm{ENOB}+1.76\ \mathrm{dB}.$$</p>
 <p>以 $\mathrm{ENOB}=14.5$ 为例，上式给出 $89.1\ \mathrm{dB}$ SINAD。仅在失真可忽略、计权与带宽一致时，把满幅对应到 $128\ \mathrm{dB\ SPL}$ 才对应约 $38.9\ \mathrm{dB\ SPL}$ 的等效噪声底。麦克风 A 计权 EIN 不能直接与未计权 ADC 指标相减；确定 PGA 增益与满幅余量前，应分别查清同口径的 ADC 噪声和 THD，名义 24 位接口本身并不自动代表低底噪。</p>
@@ -870,9 +870,9 @@ $$</p>
 <li><strong>长窄导音孔配较大死腔</strong>：若结构堆叠被迫取 $d=0.8\ \mathrm{mm}$、$L_{\mathrm{eff}}=5.0\ \mathrm{mm}$、$V=10\ \mathrm{mm}^3$，谐振频率会骤降至 $f_H\approx 5.47\ \mathrm{kHz}$，在语音清辅音核心频段内引入十余分贝的峰谷与剧烈相位反转。</li>
 </ul>
 <p>消费类户外与穿戴设备常在拾音孔加贴膨体聚四氟乙烯（ePTFE）防水透气膜。在亚波长集总模型中，透气膜与背腔气垫可等效为串联声阻 $R_a$、声质量 $M_a$ 与声顺 $C_a$，构成阻抗 $Z_a(\omega)=R_a+\mathrm{j}\omega M_a+1/(\mathrm{j}\omega C_a)$。</p>
-<p>防尘防水网膜的比声阻抗常跨数十至数百 $\mathrm{MKS\ Rayl}$（$\mathrm{Pa\cdot s/m}$）：过高 $R_a$ 或偏厚背胶会拉低高频灵敏度，批次间膜片张力与胶圈厚度的微小离散也会在 $3\text{～}4\ \mathrm{kHz}$ 以上引入数度至十余度的通道相移失配，削弱超指向与深零陷波束的鲁棒性。</p>
-<p>在自带大功率扬声器的智能音箱和会议机中，麦克风阵列还需通过软性电路板（FPC）、硅胶减震套或泡棉垫做机械隔振，并与扬声器后腔严格密封隔离。塑料、铝合金外壳或 PCB 中的固体弹性波速高达 $c_{\mathrm{solid}}\approx 2000\text{～}5000\ \mathrm{m/s}$，约为空气声速的 $6\text{～}15$ 倍，因此固体传导振动会早于空气直达声抵达麦克风，在 AEC 冲激响应主峰前方留下超前“前驱伪影（precursor）”及非线性共振。</p>
-<p>此外，MEMS 振膜本身存在非零机械加速度灵敏度，典型值为 $-100\text{～}-125\ \mathrm{dBV/g}$，等效约 $65\text{～}90\ \mathrm{dB\ SPL/g}$。即便物理堵住导音孔，壳体振动仍会经由机械加速度通道直接耦合出电学回声。</p>
+<p>防尘防水网膜的比声阻抗常跨数十至数百 $\mathrm{MKS\ Rayl}$（$\mathrm{Pa\cdot s/m}$）：过高 $R_a$ 或偏厚背胶会拉低高频灵敏度，批次间膜片张力与胶圈厚度的微小离散也会在 $3$～$4\ \mathrm{kHz}$ 以上引入数度至十余度的通道相移失配，削弱超指向与深零陷波束的鲁棒性。</p>
+<p>在自带大功率扬声器的智能音箱和会议机中，麦克风阵列还需通过软性电路板（FPC）、硅胶减震套或泡棉垫做机械隔振，并与扬声器后腔严格密封隔离。塑料、铝合金外壳或 PCB 中的固体弹性波速高达 $c_{\mathrm{solid}}\approx 2000$～$5000\ \mathrm{m/s}$，约为空气声速的 $6$～$15$ 倍，因此固体传导振动会早于空气直达声抵达麦克风，在 AEC 冲激响应主峰前方留下超前“前驱伪影（precursor）”及非线性共振。</p>
+<p>此外，MEMS 振膜本身存在非零机械加速度灵敏度，典型值为 $-100$～$-125\ \mathrm{dBV/g}$，等效约 $65$～$90\ \mathrm{dB\ SPL/g}$。即便物理堵住导音孔，壳体振动仍会经由机械加速度通道直接耦合出电学回声。</p>
 <p><strong>多麦克风数字音频总线选型。</strong> 在数字麦克风与主控芯片互连层面，工程中主要在脉冲密度调制（Pulse-Density Modulation，PDM）、芯片间音频总线（Inter-IC Sound，I²S）、时分复用总线（Time-Division Multiplexing，TDM）、MIPI SoundWire、汽车音频总线（Automotive Audio Bus，A²B）与外置通用串行总线音频类（USB Audio Class 2.0，UAC2）之间权衡：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
@@ -890,18 +890,18 @@ $$</p>
 <td>$2$ 线/对（<code>CLK</code> + <code>DATA</code>，双麦复用单数据线）</td>
 <td>每条数据线 $2$ 麦（上升/下降沿锁存）</td>
 <td>板内短距（$\lt 15\ \mathrm{cm}$）</td>
-<td>$1.024\text{～}3.072\ \mathrm{MHz}$ 位时钟；需主控侧 CIC 抽取，存在半周期边沿偏斜</td>
+<td>$1.024$～$3.072\ \mathrm{MHz}$ 位时钟；需主控侧 CIC 抽取，存在半周期边沿偏斜</td>
 </tr>
 <tr>
 <td><strong>I²S</strong></td>
-<td>$3\text{～}4$ 线（<code>BCLK</code>、<code>LRCLK</code>、<code>DATA</code>，可选 <code>MCLK</code>）</td>
+<td>$3$～$4$ 线（<code>BCLK</code>、<code>LRCLK</code>、<code>DATA</code>，可选 <code>MCLK</code>）</td>
 <td>每条数据线 $2$ 路 PCM</td>
 <td>板内短距（$\lt 20\ \mathrm{cm}$）</td>
 <td>字时钟直接等于 $f_s$，免抽取；扩展 $8$ 麦需多组并行 I²S 接口与大量引脚</td>
 </tr>
 <tr>
 <td><strong>TDM</strong></td>
-<td>$3\text{～}4$ 线（<code>BCLK</code>、<code>FSYNC</code>、<code>DATA</code>，可选 <code>MCLK</code>）</td>
+<td>$3$～$4$ 线（<code>BCLK</code>、<code>FSYNC</code>、<code>DATA</code>，可选 <code>MCLK</code>）</td>
 <td>单线 $4/8/16$ 路 PCM（如 TDM8）</td>
 <td>板内/短排线（$\lt 30\ \mathrm{cm}$）</td>
 <td>$48\ \mathrm{kHz}$ TDM8（$32\ \mathrm{bit}$ 槽宽）位时钟达 $12.288\ \mathrm{MHz}$，须防高频串扰与反射</td>
@@ -970,7 +970,7 @@ $$</p>
 </ul>
 </li>
 <li>
-<p><strong>高频量化噪声折回抑制与通带滚降</strong>：设数字麦内部 $\Sigma\Delta$ 调制器阶数为 $L_{\Sigma\Delta}$（常见四阶调制器 $L_{\Sigma\Delta}=4$），其整形后的量化噪声功率谱以每倍频程 $6L_{\Sigma\Delta}=24\ \mathrm{dB}$ 向高频陡升，因此 CIC 阶数通常需满足 $N\ge L_{\Sigma\Delta}+1$，或先用 $\mathrm{Sinc}^4$ 降到 $2f_s\text{～}4f_s$ 再接陡峭半带 FIR 低通，防止高频噪声折回音频带。</p>
+<p><strong>高频量化噪声折回抑制与通带滚降</strong>：设数字麦内部 $\Sigma\Delta$ 调制器阶数为 $L_{\Sigma\Delta}$（常见四阶调制器 $L_{\Sigma\Delta}=4$），其整形后的量化噪声功率谱以每倍频程 $6L_{\Sigma\Delta}=24\ \mathrm{dB}$ 向高频陡升，因此 CIC 阶数通常需满足 $N\ge L_{\Sigma\Delta}+1$，或先用 $\mathrm{Sinc}^4$ 降到 $2f_s$～$4f_s$ 再接陡峭半带 FIR 低通，防止高频噪声折回音频带。</p>
 <p>单级大倍数 CIC 在通带边缘滚降明显：以 $f_s=16\ \mathrm{kHz}$、$R=64$、$M=1$（$1.024\ \mathrm{MHz}$）为例，$f=7\ \mathrm{kHz}$ 处单阶增益约 $0.7136$（$-2.930\ \mathrm{dB}$），四阶累积滚降达 <strong>$-11.72\ \mathrm{dB}$</strong>。因此工业外设多先用首级 CIC 降到 $2f_s$ 或 $4f_s$，再接补偿 FIR 与去直流；例如 $3.072\ \mathrm{MHz}$ 下取 $R_1=16$ 时，$7\ \mathrm{kHz}$ 仅滚降 $-0.0757\ \mathrm{dB}$，群延迟 $\tau_g=9.766\ \mu\mathrm{s}$。</p>
 </li>
 <li>
@@ -1089,7 +1089,7 @@ $$</p>
 <p>在线运行时，每个输出点外层仅需 $P=3$ 次乘加即可平滑追踪连续 SRO 漂移。<strong>失效边界</strong>：多项式分数延迟只负责精确内插，若目标采样率低于源采样率，仍须先用截止频率低于 $\min(f_d,f_s)/2$ 的抗混叠低通滤除带外高频（见练习 <a href="#e10-19">E10-19</a>）。</p>
 <p>工程接入成熟开源 SRC 库时，建议先核对<strong>比率定义方向、未消费余量与尾部排空（drain）</strong>三项接口约定：</p>
 <ul>
-<li><strong><code>libsamplerate</code>（<code>src_process</code>）</strong>：比率定义为<strong>“输出采样率 / 输入采样率”</strong>（见 <a href="https://libsndfile.github.io/libsamplerate/api_full.html">官方 API 文档</a>）。设备偏快 $100\ \mathrm{ppm}$ 时应传 $1/1.0001\approx 0.99990001$，并把每次未消费完的尾部输入留到下一块开头。在两段已知频偏测试中，前 $5\ \mathrm{s}$ 为 $+100\ \mathrm{ppm}$、后 $5\ \mathrm{s}$ 跳变为 $+150\ \mathrm{ppm}$，在线更新比率把 $1\text{～}9\ \mathrm{s}$ 脉冲漂移从 $16$ 帧压至 $0$ 帧（详见<a href="research/03_industrial_deployment.html#libsamplerate-两段已知时钟漂移实跑">工业部署手册的 libsamplerate 专题</a>）。</li>
+<li><strong><code>libsamplerate</code>（<code>src_process</code>）</strong>：比率定义为<strong>“输出采样率 / 输入采样率”</strong>（见 <a href="https://libsndfile.github.io/libsamplerate/api_full.html">官方 API 文档</a>）。设备偏快 $100\ \mathrm{ppm}$ 时应传 $1/1.0001\approx 0.99990001$，并把每次未消费完的尾部输入留到下一块开头。在两段已知频偏测试中，前 $5\ \mathrm{s}$ 为 $+100\ \mathrm{ppm}$、后 $5\ \mathrm{s}$ 跳变为 $+150\ \mathrm{ppm}$，在线更新比率把 $1$～$9\ \mathrm{s}$ 脉冲漂移从 $16$ 帧压至 $0$ 帧（详见<a href="research/03_industrial_deployment.html#libsamplerate-两段已知时钟漂移实跑">工业部署手册的 libsamplerate 专题</a>）。</li>
 <li><strong>估计—插值闭环与缺口隔离</strong>：配套脚本 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/sro_closed_loop_demo.py"><code>sro_closed_loop_demo.py</code></a> 演示了 $2000\ \mathrm{Hz}$ 参考率、$+150\ \mathrm{ppm}$ 频偏、首样本迟到 $2\ \mathrm{ms}$ 且在索引 $12000$ 丢 $1$ 点的完整闭环。前 $2\ \mathrm{s}$ 回归精确分离出截距 $-2\ \mathrm{ms}$ 与式(10-6) 精确斜率 $150\ \mathrm{ppm}$，分块重采样将跨缺口的索引 $12002,12003$ 标为无效，缺口前后波形 MSE 分别从未校正的 $0.02869,0.02131$ 降至 $2.773\times 10^{-6}$ 与 $2.477\times 10^{-6}$。</li>
 <li><strong><code>libsoxr</code>（<code>soxr_set_io_ratio</code>）的比率方向相反</strong>：其可变比率定义为<strong>“输入采样率 / 输出采样率”</strong>（见 <a href="https://sourceforge.net/projects/soxr/">libsoxr</a> 示例 <code>examples/5-variable-rate.c</code>），同一偏快 $100\ \mathrm{ppm}$ 输入须传 $1.0001$，传反会使漂移加倍。实测 <code>libsoxr 0.1.3</code>（$48\ \mathrm{kHz}\to 16\ \mathrm{kHz}$）在在线更新比率并尾部排空后，扣除固定 $2$ 帧群延迟的残余漂移归零，且分块与整段输出逐点一致（详见<a href="research/03_industrial_deployment.html#libsoxr-固定比率可变比率渐变与输出延迟">工业部署手册的 libsoxr 专题</a>）。</li>
 </ul>
@@ -1122,7 +1122,7 @@ $$</p>
 <p><strong>研发型全向标定与量产下线（EOL）快速校准的分工。</strong> 消声室多角度转台标定适合在样机定型与换料验证阶段建立整机声学模型，但单机耗时数十分钟，无法直接搬上自动化量产线。工程落地通常将其拆成两套闭环规程：</p>
 <ol>
 <li><strong>研发期四步可追溯标定</strong>：先轻敲单孔核验物理声孔到软件通道序号的一一映射与同步时间戳；再在消声转台从多已知角度播放对数扫频，分离估计灵敏度、固定群延迟与声腔幅相响应；随后在<strong>未参与拟合的留出方向</strong>复测主瓣、旁瓣与 DOA 误差。此后凡更换防尘网、密封胶圈、麦料号或声腔结构件，均需重新标定。</li>
-<li><strong>产线 EOL 5～30 秒快测与黄金样机（Golden Unit）稽核</strong>：量产终检采用气动夹具与小型隔音耦合声学盒，单机 $5\text{～}30\ \mathrm{s}$ 内完成本底自噪声、宽带扫频灵敏度与极性、高频滚降（拦截导音孔溢胶或防水膜漏贴）及通道间幅相容差（如 $\pm 0.5\text{～}1.0\ \mathrm{dB}$）四步全检，并将逐通道微调参数与序列号（SN）烧录进板载存储。为防测试箱扬声器老化或密封圈磨损引发批量漂移，每班开机与定期间隔均需复测一台经声学校准的<strong>黄金样机</strong>，确认箱体传递函数漂移在 $\pm 0.3\text{～}0.5\ \mathrm{dB}$ 内才继续放行。</li>
+<li><strong>产线 EOL 5～30 秒快测与黄金样机（Golden Unit）稽核</strong>：量产终检采用气动夹具与小型隔音耦合声学盒，单机 $5$～$30\ \mathrm{s}$ 内完成本底自噪声、宽带扫频灵敏度与极性、高频滚降（拦截导音孔溢胶或防水膜漏贴）及通道间幅相容差（如 $\pm 0.5$～$1.0\ \mathrm{dB}$）四步全检，并将逐通道微调参数与序列号（SN）烧录进板载存储。为防测试箱扬声器老化或密封圈磨损引发批量漂移，每班开机与定期间隔均需复测一台经声学校准的<strong>黄金样机</strong>，确认箱体传递函数漂移在 $\pm 0.3$～$0.5\ \mathrm{dB}$ 内才继续放行。</li>
 </ol>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-3">10.3 NS、控制信号与唤醒分支</h2>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-1">10.3.1 单通道 NS 的方法和边界</h3>
@@ -1183,7 +1183,7 @@ $$</p>
 <p><strong>判别式神经降噪的“ASR 伪影悖论”与观测加回（Observation Adding，OA）。</strong> 面向听感优化的增强器接入自动语音识别（ASR）时，主观质量或分离指标提高并不必然带来词错误率（WER）下降。<a href="https://www.isca-archive.org/interspeech_2022/iwamoto22_interspeech.pdf">Iwamoto 等（Interspeech 2022）</a> 分析了这一现象：ASR 对背景噪声与非线性伪影的敏感度不同，频谱空洞和弱清辅音过削可能损害识别。</p>
 <p>一种无需重训的缓解手段是<strong>观测加回</strong>，把原始带噪观测 $y$ 按比例 $\alpha\in[0,1]$ 混回增强输出 $\hat s_{\mathrm{SE}}$：</p>
 <p>$$\hat s_{\mathrm{OA}}[n]=(1-\alpha)\,\hat s_{\mathrm{SE}}[n]+\alpha\,y[n].$$</p>
-<p>原论文写作 $\hat s_{\mathrm{SE}}+\omega y$，与上式相差整体增益 $1+\omega$，参数换算为 $\alpha=\omega/(1+\omega)$；文中真实数据取 $\omega=0.3\text{～}0.8$，对应 $\alpha\approx 0.231\text{～}0.444$。实际选比例应在目标增强器、ASR 与噪声条件下实测确定；同时服务通话与识别的终端可在波束之后分流，通话上行采用高降噪配置，ASR/KWS 支路则对比保守波束与 OA 混合输出。</p>
+<p>原论文写作 $\hat s_{\mathrm{SE}}+\omega y$，与上式相差整体增益 $1+\omega$，参数换算为 $\alpha=\omega/(1+\omega)$；文中真实数据取 $\omega=0.3$～$0.8$，对应 $\alpha\approx 0.231$～$0.444$。实际选比例应在目标增强器、ASR 与噪声条件下实测确定；同时服务通话与识别的终端可在波束之后分流，通话上行采用高降噪配置，ASR/KWS 支路则对比保守波束与 OA 混合输出。</p>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-2">10.3.2 功率谱减：一个频点怎样算到输出</h3>
 <p>为了把频域降噪的增益机制、相位保留与固有失真算清楚，先看最经典的功率谱减基线。设单通道观测为 $y[n]=s[n]+v[n]$，噪声 $v[n]$ 短时平稳且开头的帧集合 $\mathcal{N}$ 为纯噪声帧。用 $512$ 点周期 Hann 窗、$128$ 点帧移计算 STFT 复系数 $Y_{f,t}$，在 $\mathcal{N}$ 上对 $|Y_{f,\tau}|^2$ 求平均得到噪声功率谱估计 $D_f$。</p>
 <p>为什么从单帧带噪功率 $|Y|^2$ 里减去准确的平均噪声功率 $D_f$，仍无法逐点还原干净语音功率 $|S|^2$？省去下标，将复数和 $Y=S+V$ 的模平方展开：</p>
@@ -1307,7 +1307,7 @@ U=\sum_{n\in W}u_n^2,\\
 \end{gathered}
 \tag{10-15}
 $$</p>
-<p>在阶跃前 <code>[9600, 16000)</code>（$0.6\text{～}1.0\ \mathrm{s}$）与阶跃后 <code>[22400, 28800)</code>（$1.4\text{～}1.8\ \mathrm{s}$）两段 $6400$ 点稳态窗上（目标功率 $0.0104$），四路输出的误差分解如下。各路浮点与实际 16 位 PCM 总 MSE 在四位有效数字内一致（完整整数和见<a href="noise_audio/MANIFEST.json">噪声失配音频清单</a>）：</p>
+<p>在阶跃前 <code>[9600, 16000)</code>（$0.6$～$1.0\ \mathrm{s}$）与阶跃后 <code>[22400, 28800)</code>（$1.4$～$1.8\ \mathrm{s}$）两段 $6400$ 点稳态窗上（目标功率 $0.0104$），四路输出的误差分解如下。各路浮点与实际 16 位 PCM 总 MSE 在四位有效数字内一致（完整整数和见<a href="noise_audio/MANIFEST.json">噪声失配音频清单</a>）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="noise-readable-table">
 <thead>
 <tr>
@@ -1449,7 +1449,7 @@ e_k&=g_k-g_\star=e^{-k\Delta t/\tau_g}e_0.
 \end{aligned}
 \tag{10-18}
 $$</p>
-<p>不同 DSP 手册的攻击/释放时间定义可能不同：式(10-18)的 $\tau_g$ 采用一阶指数响应到达 $1-e^{-1}\approx 63.2\%$ 的定义，部分压限器手册则标注 $10\%\text{～}90\%$ 上升时间 $t_{10\text{–}90}=\tau_g\ln 9\approx 2.197\,\tau_g$（或 $0\text{～}99\%$ 对应 $\approx 4.6\,\tau_g$），跨文档搬运参数前应先换算口径。</p>
+<p>不同 DSP 手册的攻击/释放时间定义可能不同：式(10-18)的 $\tau_g$ 采用一阶指数响应到达 $1-e^{-1}\approx 63.2\%$ 的定义，部分压限器手册则标注 $10\%$～$90\%$ 上升时间 $t_{10\text{–}90}=\tau_g\ln 9\approx 2.197\,\tau_g$（或 $0$～$99\%$ 对应 $\approx 4.6\,\tau_g$），跨文档搬运参数前应先换算口径。</p>
 <p>第二，整块 AGC 天然付出 $1$ 个块长的因果等待——若块末突然出现大峰值，硬上限 $1/p_k$ 会把同一块开头原本正常的弱语音一并提前压低。</p>
 <p>图 40 与主音频清单 <code>agc_blocks</code> 组采用 $2\ \mathrm{s}$、$16\ \mathrm{kHz}$ 分段调幅 $500\ \mathrm{Hz}$ 正弦，幅度在 $0.525\ \mathrm{s}$ 从 $0.1$ 跳至 $0.9$、在 $0.8\ \mathrm{s}$ 跌至 $0.03$，设 $\tau_{\mathrm{att}}=20\ \mathrm{ms},\ \tau_{\mathrm{rel}}=200\ \mathrm{ms}$。下表对比了三种配置在三个特征窗内的输出/输入均方根比（手算见练习 <a href="#e10-20">E10-20</a>）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -1483,15 +1483,15 @@ $$</p>
 </tbody>
 </table></div>
 <p><img alt="图40 整块峰值 AGC 的分块、增益与输出对照" src="../figures/fig40_agc_blocks.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>如图 40(a)(b) 所示，支路 B（$100\ \mathrm{ms}$ 块，绿色虚线）的第 6 块覆盖 $[0.5,0.6)\ \mathrm{s}$ 并囊括 $0.525\ \mathrm{s}$ 突增，因此在尚未突增的 $0.50\text{～}0.52\ \mathrm{s}$ 就提前把增益压至 $0.9329$。</p>
-<p>支路 C 误将 $10\ \mathrm{ms}$ 系数照搬到 $100\ \mathrm{ms}$ 块，物理时间常数被拉慢 $10$ 倍，导致弱音恢复迟缓（$1.00\text{～}1.10\ \mathrm{s}$ 仅恢复至 $1.9500$）。请先调低音量试听四条音频（共同导出增益 $0.7$，完整状态见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">主音频清单</a>）：</p>
+<p>如图 40(a)(b) 所示，支路 B（$100\ \mathrm{ms}$ 块，绿色虚线）的第 6 块覆盖 $[0.5,0.6)\ \mathrm{s}$ 并囊括 $0.525\ \mathrm{s}$ 突增，因此在尚未突增的 $0.50$～$0.52\ \mathrm{s}$ 就提前把增益压至 $0.9329$。</p>
+<p>支路 C 误将 $10\ \mathrm{ms}$ 系数照搬到 $100\ \mathrm{ms}$ 块，物理时间常数被拉慢 $10$ 倍，导致弱音恢复迟缓（$1.00$～$1.10\ \mathrm{s}$ 仅恢复至 $1.9500$）。请先调低音量试听四条音频（共同导出增益 $0.7$，完整状态见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">主音频清单</a>）：</p>
 <ul>
 <li><a href="audio/agc_blocks_input.wav">合成输入</a><audio class="audio-sample" controls preload="none" aria-label="合成输入" src="audio/agc_blocks_input.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="audio/agc_blocks_10ms.wav">10 ms 块、按时间常数换算系数</a><audio class="audio-sample" controls preload="none" aria-label="10 ms 块、按时间常数换算系数" src="audio/agc_blocks_10ms.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="audio/agc_blocks_100ms.wav">100 ms 块、按时间常数换算系数</a><audio class="audio-sample" controls preload="none" aria-label="100 ms 块、按时间常数换算系数" src="audio/agc_blocks_100ms.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="audio/agc_blocks_100ms_wrong_alpha.wav">100 ms 块、错误复用短块系数</a><audio class="audio-sample" controls preload="none" aria-label="100 ms 块、错误复用短块系数" src="audio/agc_blocks_100ms_wrong_alpha.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
-<p>工业通信栈（如 WebRTC <code>AGC2</code> 与会议终端 DSP）普遍在<strong>对数分贝域</strong>设计静态压缩曲线，而不在线性域直接运行式(10-17)。原因有二：人耳响度感知近似对数律，分贝域一阶递推等价于线性幅度几何插值，跨越 $20\text{～}40\ \mathrm{dB}$ 动态范围更自然；同时，纯峰值反比法则在停顿期会把增益一路推向 $g_{\max}$ 放大底噪，开口时又骤然压低，形成<strong>增益喘息（pumping）</strong>。</p>
+<p>工业通信栈（如 WebRTC <code>AGC2</code> 与会议终端 DSP）普遍在<strong>对数分贝域</strong>设计静态压缩曲线，而不在线性域直接运行式(10-17)。原因有二：人耳响度感知近似对数律，分贝域一阶递推等价于线性幅度几何插值，跨越 $20$～$40\ \mathrm{dB}$ 动态范围更自然；同时，纯峰值反比法则在停顿期会把增益一路推向 $g_{\max}$ 放大底噪，开口时又骤然压低，形成<strong>增益喘息（pumping）</strong>。</p>
 <p>工业对数域 AGC 因此将输入短时电平 $L_{\mathrm{in}}$（$\mathrm{dBFS}$）划分为四个协同工作区：</p>
 <ol>
 <li><strong>底噪门限保持/扩展区（Noise Gate）</strong>：在 $L_{\mathrm{in}}\lt T_{\mathrm{gate}}$（如 $\lt -55\ \mathrm{dBFS}$）区间内，结合 VAD 概率在纯背景段冻结增益或压回 $0\ \mathrm{dB}$，从根源切断停顿期放大底噪的增益喘息；</li>
@@ -1507,7 +1507,7 @@ $$</p>
     \end{cases}
     $$</p>
 <p>其斜率在两个边界点 $T_{\mathrm{knee}}\pm W/2$ 处分别与 $1$ 和 $1/R$ 连续衔接；
-4. <strong>前瞻硬限幅区（Lookahead Limiter，逼近 $-1\ \mathrm{dBFS}$）</strong>：在链路末端串接 $1\text{～}5\ \mathrm{ms}$ 短前瞻限幅器拦截突发尖峰，让主包络控制保持平稳。</p>
+4. <strong>前瞻硬限幅区（Lookahead Limiter，逼近 $-1\ \mathrm{dBFS}$）</strong>：在链路末端串接 $1$～$5\ \mathrm{ms}$ 短前瞻限幅器拦截突发尖峰，让主包络控制保持平稳。</p>
 </li>
 </ol>
 <h3 id="sec-u-ac2d6fad98">采样峰值、真峰值与响度</h3>
@@ -1619,7 +1619,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>从上表可直观读出两点结构特征：线性 AEC（$11.14\ \mathrm{MMAC/s}$、$86.1\ \mathrm{KiB}$）与逐帧 MVDR/GEV（$13.36\ \mathrm{MMAC/s}$、$48.2\ \mathrm{KiB}$）合计占去逾八成算力与内存，单通道后滤波不到 $3\%$；利用 $4\times 4$ 厄米对称性（仅存 $4$ 实对角 $+6$ 复上三角，每矩阵 $64\ \mathrm{B}$），可将两座 SCM 内存从 $64.3\ \mathrm{KiB}$ 压半至 $32.1\ \mathrm{KiB}$。</p>
-<p>若把传统后滤波换成轻量神经模型（如 $64$ 单元双层 GRU），通常额外增加 $5\text{～}15\ \mathrm{MMAC/s}$ 与 $40\text{～}120\ \mathrm{KiB}$ 张量池。上板摸底时，应在同一芯片锁频下为每行补测<strong>最坏帧耗时、实测 RTF、栈/堆峰值与平均/峰值功率</strong>。</p>
+<p>若把传统后滤波换成轻量神经模型（如 $64$ 单元双层 GRU），通常额外增加 $5$～$15\ \mathrm{MMAC/s}$ 与 $40$～$120\ \mathrm{KiB}$ 张量池。上板摸底时，应在同一芯片锁频下为每行补测<strong>最坏帧耗时、实测 RTF、栈/堆峰值与平均/峰值功率</strong>。</p>
 <p>在电池供电设备（TWS 耳机、智能眼镜、电池门铃）上，算力最终落到瓦时能量账本。设电池标称电压 $V$（$\mathrm{V}$）、额定容量 $C_{\mathrm{Ah}}$（$\mathrm{Ah}$，$1\ \mathrm{Ah}=1000\ \mathrm{mAh}$），标称能量 $E=VC_{\mathrm{Ah}}$（$\mathrm{Wh}$），连续续航时间 $t$（$\mathrm{h}$）估算为</p>
 <p>$$
 t\approx\frac{E\,\eta}{P_{\text{avg}}}.
@@ -1628,7 +1628,7 @@ $$</p>
 <p>测点约定须前后一致：若 $P_{\text{avg}}$ 测在 PMIC/DC-DC <strong>负载输出端</strong>，$\eta\in(0,1)$ 应综合计入电池可用放电比例、DC-DC 效率与低温老化裕量；若功率仪直串<strong>电池正负极</strong>，转换损耗已含在 $P_{\text{avg}}$ 内，$\eta$ 只需计入电池可用容量比例。离开标称电压单报毫安时无法核算续航。</p>
 <p>这也是电池远场终端普遍采用<strong>两级级联唤醒架构</strong>的原因。算一笔直观功耗账：若主应用处理器（AP）开启四麦采集、AEC、波束与大尺寸前端功耗达 $P_{\mathrm{active}}=180\ \mathrm{mW}$，对于 $0.2\ \mathrm{Wh}$（$3.7\ \mathrm{V},54\ \mathrm{mAh}$）的眼镜或耳机电池（取 $\eta=0.85$，可用 $170\ \mathrm{mWh}$），全链常开不到 $1\ \mathrm{h}$（$0.94\ \mathrm{h}$）就会耗尽电量。两级架构将硬件拆为两域：</p>
 <ol>
-<li><strong>第一级常驻超低功耗域（Always-On Island）</strong>：主 AP 与其余三麦休眠断电，仅保留单麦与微瓦级协处理器运行轻量 VAD 和小型第一级唤醒（Stage-1 KWS），并在片上 SRAM 滚动维护 $500\text{～}800\ \mathrm{ms}$ 预卷缓存，整域常驻功耗仅 $P_{\mathrm{aon}}=1.5\ \mathrm{mW}$；</li>
+<li><strong>第一级常驻超低功耗域（Always-On Island）</strong>：主 AP 与其余三麦休眠断电，仅保留单麦与微瓦级协处理器运行轻量 VAD 和小型第一级唤醒（Stage-1 KWS），并在片上 SRAM 滚动维护 $500$～$800\ \mathrm{ms}$ 预卷缓存，整域常驻功耗仅 $P_{\mathrm{aon}}=1.5\ \mathrm{mW}$；</li>
 <li><strong>第二级按需全阵列核验与交互域</strong>：仅当第一级检出疑似唤醒词时，硬件中断唤醒主 AP 并给全阵列上电，先将 SRAM 预卷波形送入高精度第二级模型复核防误报，再接管多麦波束与流式 ASR。</li>
 </ol>
 <p>若全天真实唤醒加噪声误触发共让主域活跃 $d=2\%$ 时间（约 $28.8\ \mathrm{min/}$天，主域按增量功耗计），全天平均前端功耗立即降为</p>
@@ -1788,12 +1788,12 @@ $$</p>
 </table></div>
 <p>多说话人重叠转写中，词错误率（WER）的三类多流扩展——拼接最小排列词错误率（cpWER）、最优参考组合词错误率（ORC-WER）与说话人归属词错误率（sa-WER）——各自对应不同的排列与身份惩罚规则（详见<a href="11_selection-guide.html#sec-11-2">第 11 章 §11.2</a>），报告时不可混称“多路 WER”。同理，多目标追踪的经典 OSPA 逐帧做无标签匹配、不追踪跨帧身份，需同步汇报轨迹碎片数与身份切换次数。</p>
 <p>使用<a href="08_speech-separation.html#sec-8-5">第 8 章 §8.5</a> 式(8-25) 定义的 <strong>SI-SDR</strong> 评估波束或分离系统时，需留意两处工程陷阱：第一，尺度不变投影 $\alpha=\langle\hat{\vec s},\vec s\rangle/\|\vec s\|_2^2$ 会吸收任意非零缩放与反相，掩盖<strong>响度跳变或通道极性反相</strong>（如 $-2\vec s$ 仍得高分）。</p>
-<p>第二，单标量投影对微小样本时延极其敏感，哪怕 $1\text{～}2$ 个采样点的传播偏移或良性线性均衡都会令 SI-SDR 骤降；评测多麦与混响前端时宜改用卷积不变的 <strong>CI-SDR</strong>（<a href="08_speech-separation.html#sec-8-5">第 8 章 §8.5</a> 式(8-26)）或预先做固定时延对齐。</p>
+<p>第二，单标量投影对微小样本时延极其敏感，哪怕 $1$～$2$ 个采样点的传播偏移或良性线性均衡都会令 SI-SDR 骤降；评测多麦与混响前端时宜改用卷积不变的 <strong>CI-SDR</strong>（<a href="08_speech-separation.html#sec-8-5">第 8 章 §8.5</a> 式(8-26)）或预先做固定时延对齐。</p>
 <p>在全双工免提通信与降噪终端的实验室验收中，国际电信联盟（ITU-T）建立了一套环环相扣的标准协议矩阵，用来堵住单看 ERLE 或离线信噪比的漏洞：</p>
 <ol>
 <li>
 <p><strong>ITU-T P.340（免提终端传输特性与双讲分级）</strong>：如果音箱把非线性 RES/NLP 做成激进的半双工硬门控（远端一响就静音麦克风），单讲 ERLE 可轻易超过 $50\ \mathrm{dB}$，却会严重截断用户插话。</p>
-<p>依据 <a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-P.340-200005-S!!PDF-E&amp;type=items">ITU-T P.340（05/2000）§8.1 表 4 与 §8.2</a>，收发双讲附加衰减按单讲有效值电平 $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ 与双讲实测电平 $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ 定义为：</p>
+<p>本例按 2000 年版复算；产品验收需核对适用版本（<a href="https://www.itu.int/rec/T-REC-P.340/en">ITU 在行版本</a>）。依据 <a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-P.340-200005-S!!PDF-E&amp;type=items">ITU-T P.340（05/2000）§8.1 表 4 与 §8.2</a>，收发双讲附加衰减按单讲有效值电平 $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ 与双讲实测电平 $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ 定义为：</p>
 <p>$$
     \begin{aligned}
     A_{\mathrm{H,S,dt}}&=20\log_{10}(u_{\mathrm{S,st}}/u_{\mathrm{S,dt}}),\\
@@ -1878,10 +1878,10 @@ $$</p>
 <td>跨域排序稳健，但无参考模式仍难替代真实回声/双讲与 P.808 听测</td>
 </tr>
 <tr>
-<td>SIGMOS（ITU-T P.804）</td>
-<td>非侵入式无参考网络，报七维诊断分</td>
-<td>$48\ \mathrm{kHz}$ 全频带</td>
-<td>利于区分染色、断续与混响退化，仍受域偏移与幻觉盲区制约</td>
+<td><a href="https://github.com/microsoft/SIG-Challenge/tree/main/ICASSP2024/sigmos">微软 SigMOS（ICASSP 2024 版）</a></td>
+<td>根据与 <a href="https://www.itu.int/rec/T-REC-P.804/en">ITU-T P.804 主观听测</a>相关的标签预测七项分数</td>
+<td>$48\ \mathrm{kHz}$ 通信语音</td>
+<td>可用于筛查染色、断续和混响；训练域以外的预测需用真人听测核验</td>
 </tr>
 </tbody>
 </table></div>
@@ -1924,8 +1924,8 @@ D[n]&\approx a+b\frac{n}{f_s},\\
 \end{aligned}
 \tag{10-26}
 $$</p>
-<p>式(10-26)中 $E[n]$ 为时刻 $n$ 至末端 $L-1$ 的剩余声能，$D[n]$ 为相对初始总能量 $E[0]$ 的分贝衰减量（$D[0]=0\ \mathrm{dB}$）。在指数衰减直线段对 $t=n/f_s$ 拟合斜率 $b$（$\mathrm{dB/s}$），再用 $-60/b$ 外推混响时间；例如在 $0.1\text{～}0.3\ \mathrm{s}$ 区间从 $-5\ \mathrm{dB}$ 降至 $-25\ \mathrm{dB}$，对应斜率 $b=-100\ \mathrm{dB/s}$、$\widehat{T}_{60}=0.6\ \mathrm{s}$。</p>
-<p>应用式(10-26)需避开两处陷阱：第一，有限截断尾部会同时减小分母 $E[0]$ 及每一时刻的反向累积和，使 $D[n]$ 末端急坠而低估真实 $T_{60}$——例如对 $h[n]=2^{-n/2}$ 仅保留前 $4$ 点就会把混响时间低估逾 $23\%$（见练习 <a href="#e10-22">E10-22</a>），事后补零也无法找回丢失的反射能量。第二，直线拟合区间应选在直达声之后、本底噪声拐点或截尾急坠之前（如 $-5\text{～}-25\ \mathrm{dB}$），并在实验记录中写清设计 $T_{60}$、实测 $\widehat{T}_{60}$、三维坐标、种子与仿真库版本。</p>
+<p>式(10-26)中 $E[n]$ 为时刻 $n$ 至末端 $L-1$ 的剩余声能，$D[n]$ 为相对初始总能量 $E[0]$ 的分贝衰减量（$D[0]=0\ \mathrm{dB}$）。在指数衰减直线段对 $t=n/f_s$ 拟合斜率 $b$（$\mathrm{dB/s}$），再用 $-60/b$ 外推混响时间；例如在 $0.1$～$0.3\ \mathrm{s}$ 区间从 $-5\ \mathrm{dB}$ 降至 $-25\ \mathrm{dB}$，对应斜率 $b=-100\ \mathrm{dB/s}$、$\widehat{T}_{60}=0.6\ \mathrm{s}$。</p>
+<p>应用式(10-26)需避开两处陷阱：第一，有限截断尾部会同时减小分母 $E[0]$ 及每一时刻的反向累积和，使 $D[n]$ 末端急坠而低估真实 $T_{60}$——例如对 $h[n]=2^{-n/2}$ 仅保留前 $4$ 点就会把混响时间低估逾 $23\%$（见练习 <a href="#e10-22">E10-22</a>），事后补零也无法找回丢失的反射能量。第二，直线拟合区间应选在直达声之后、本底噪声拐点或截尾急坠之前（如 $-5$～$-25\ \mathrm{dB}$），并在实验记录中写清设计 $T_{60}$、实测 $\widehat{T}_{60}$、三维坐标、种子与仿真库版本。</p>
 <p>将 §10.3.2 的 MCRA 软控制递归、本节的有限尾部截断与 §10.4.3 的不可抢占阻塞并列观察（图 57），可以看到三类跨模块问题背后共同的数学结构——<strong>控制律或截断边界一旦偏离稳态假设，局部微差就会被递归或排队持续放大</strong>：</p>
 <p><img alt="图57 噪声递推门控、尾部截断与非抢占任务阻塞" src="../figures/fig57_engineering_limits.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>结合图 57 的三幅子图可完整对读三条边界（手算见练习 <a href="#e10-21">E10-21</a>～<a href="#e10-23">E10-23</a>）：图 57(a) 对比了高功率输入下不门控递归（升至 $4.904$）、MCRA 软更新（控在 $3.015$）与硬冻结的噪声底分叉；图 57(b) 对比了无限指数尾直线与四点截断曲线的末端急坠；图 57(c) 则用甘特图展示低优长任务 B（$15\ \mathrm{ms}$）把高优音频任务 A（截止期 $10\ \mathrm{ms}$）拖到 $16\ \mathrm{ms}$ 完工、逼近 $17\ \mathrm{ms}$ 理论上界的过程。</p>
@@ -2092,7 +2092,7 @@ $$</p>
 <h3 id="sec-u-a134fb8cdf">已知坏麦：同时选择观测、响应与协方差</h3>
 <p>在车载、户外机器人、手机与会议室长周期服役中，导音孔积灰受潮、手指遮挡或静电击穿导致某路 PDM 恒零/爆噪都是常见硬件故障。在进入波束重构公式前，先看设备如何在没有标准声源时在线盲诊断坏麦。工程守护进程通常交叉核验四项低算力判据：</p>
 <ol>
-<li><strong>长时对数有效值能量离群判据</strong>：在数秒滑动窗上比较各通道电平 $L_m(t)=10\log_{10}(\widehat{P}_m(t))$ 与全阵中位数。连续全零需先排除静音与链路配置再定位数字故障；中高频（$>3\ \mathrm{kHz}$）持续偏低 $15\text{～}25\ \mathrm{dB}$ 多对应堵孔或遮挡；静默期单路底噪高出 $20\ \mathrm{dB}$ 以上常指向前置击穿或局部风噪。</li>
+<li><strong>长时对数有效值能量离群判据</strong>：在数秒滑动窗上比较各通道电平 $L_m(t)=10\log_{10}(\widehat{P}_m(t))$ 与全阵中位数。连续全零需先排除静音与链路配置再定位数字故障；中高频（$>3\ \mathrm{kHz}$）持续偏低 $15$～$25\ \mathrm{dB}$ 多对应堵孔或遮挡；静默期单路底噪高出 $20\ \mathrm{dB}$ 以上常指向前置击穿或局部风噪。</li>
 <li><strong>削波比例与直流偏置漂移判据</strong>：持续监控各路削波率与滑动均值 $\widehat{\mu}_m$。MEMS 振膜受跌落冲击发生静电吸合或漏电时，常表现为单边硬削波或直流偏置大幅漂移。</li>
 <li>
 <p><strong>低频段跨通道幅度平方相干性（MSC）判据</strong>：对紧凑阵列，在相邻间距 $d$ 满足 $\kappa d=2\pi fd/c\ll 1$ 的低频段监测相邻通道的样本 MSC：</p>
@@ -2377,7 +2377,7 @@ $$</p>
 <p>若容量缩至 $2$ 帧，$t=40\ \mathrm{ms}$ 到达的第 4 帧会因队满被丢弃，第 5 帧排队等待、实际执行工作量、忙碌占空比及丢帧计数均会改变，需重跑完整队列递推。</p>
 <p><a id="e10-15"></a></p>
 <h3 id="sec-u-8870e0c29d">E10-15：预卷、触发帧和结束保持怎样拼成一个片段？</h3>
-<p>$16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续能量门限为 $0.08/0.03$，尾音保持（hangover）为 $2$ 帧，词首预卷缓存保留触发前最近的 $2$ 帧。编号 $0\text{～}9$ 的十帧均方能量依次为 $[0,0.01,0.04,0.09,0.04,0,0,0,0,0]$（每帧用对应常数幅度构造）。求逐帧 VAD 活动标志、最终切出的完整语音片段半开采样区间、触发事件可用时刻与结束事件可用时刻。</p>
+<p>$16\ \mathrm{kHz}$ 音频每帧 $160$ 点（$10\ \mathrm{ms}$），启动/继续能量门限为 $0.08/0.03$，尾音保持（hangover）为 $2$ 帧，词首预卷缓存保留触发前最近的 $2$ 帧。编号 $0$～$9$ 的十帧均方能量依次为 $[0,0.01,0.04,0.09,0.04,0,0,0,0,0]$（每帧用对应常数幅度构造）。求逐帧 VAD 活动标志、最终切出的完整语音片段半开采样区间、触发事件可用时刻与结束事件可用时刻。</p>
 <p><strong>参考答案</strong>：第 2 帧能量 $0.04$ 未达启动门限 $0.08$，保持静默；第 3 帧能量 $0.09$ 触发启动，第 4 帧 $0.04$ 维持活动，第 5、6 帧消耗两次尾音保持维持活动，第 7 帧正式关闭。十帧活动标志依次为 <code>[False, False, False, True, True, True, True, False, False, False]</code>。</p>
 <p>在第 3 帧触发瞬间，先从环形预卷缓存一次性取出历史帧 <code>1, 2</code>，再拼上触发帧 <code>3</code>（避免重复追加），顺次收录活动帧 <code>4, 5, 6</code>，最终输出帧序列 <code>[1, 2, 3, 4, 5, 6]</code>，对应半开采样区间 $[160,1120)$（总长 $60\ \mathrm{ms}$，右端在 $70\ \mathrm{ms}$）。</p>
 <p>第 3 帧收齐时刻 $40\ \mathrm{ms}$ 即可发出“语音开始”事件（历史预卷不引入未来等待），“语音结束”事件则须等第 7 帧在 $80\ \mathrm{ms}$ 收齐判停后发出（复算源码见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py"><code>tracking_time_exercises.py</code></a>）。</p>
@@ -2454,7 +2454,7 @@ $$</p>
 <ol>
 <li>
 <p><strong>单回调三时间戳记账</strong>：采集缓冲龄期为 $(5.015-5.000)\times 1000=15\ \mathrm{ms}$；播放缓冲排队提前量为 $(5.045-5.015)\times 1000=30\ \mathrm{ms}$；首样本 ADC→DAC 端到端延迟精确为 $(5.045-5.000)\times 1000=\mathbf{45\ \mathrm{ms}}$。</p>
-<p>回调内花掉的 $3\ \mathrm{ms}$ CPU 计算已包含在 $5.015\text{～}5.045\ \mathrm{s}$ 排队窗内，按期返回时不应重复累加为 $48\ \mathrm{ms}$；若工作线程推迟到下一次回调（晚 $10\ \mathrm{ms}$）才写入输出流，真实延迟才变为 $55\ \mathrm{ms}$（定义见 <a href="https://files.portaudio.com/docs/v19-doxydocs/structPaStreamCallbackTimeInfo.html">PortAudio <code>PaStreamCallbackTimeInfo</code> 文档</a>）。</p>
+<p>回调内花掉的 $3\ \mathrm{ms}$ CPU 计算已包含在 $5.015$～$5.045\ \mathrm{s}$ 排队窗内，按期返回时不应重复累加为 $48\ \mathrm{ms}$；若工作线程推迟到下一次回调（晚 $10\ \mathrm{ms}$）才写入输出流，真实延迟才变为 $55\ \mathrm{ms}$（定义见 <a href="https://files.portaudio.com/docs/v19-doxydocs/structPaStreamCallbackTimeInfo.html">PortAudio <code>PaStreamCallbackTimeInfo</code> 文档</a>）。</p>
 </li>
 <li>
 <p><strong>变长回调样本配对与上溢作废</strong>：
@@ -2731,7 +2731,7 @@ $$</p>
 <p><a id="e10-28"></a></p>
 <h3 id="sec-u-03c8a938bf">E10-28：P.340 双讲双工分级与 P.808 众包听测筛查</h3>
 <p>免提终端测试中发送与接收单讲有效值同为 $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$。三套候选方案单讲 ERLE 与双讲实测有效值 $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ 依次为：候选 A（$48\ \mathrm{dB}$，$0.04,0.20$）、候选 B（$35\ \mathrm{dB}$，$0.08,0.10$）、候选 C（$32\ \mathrm{dB}$，$0.16,0.18$）。</p>
-<p>随后将候选 C 的 $4$ 条样本送入 ITU-T P.808 众包听测：包含 $1$ 道口头指令要求打 $1$ 分的陷阱题，以及 $2$ 道黄金锚点题（净 $4.8$、退 $1.4$），放行条件为两题绝对偏差 $\le 1.0$ 且 $r_{\mathrm{clean}}>r_{\mathrm{deg}}$。六名受试者打分如下表，请完成 P.340 分级、P.808 筛查均分与客观指标盲区复核。</p>
+<p>用下表模拟 P.808 的众包质控。每名受试者对候选 C 的四条样本、一道口头指令要求打 $1$ 分的陷阱题及两道黄金锚点题，各投一张 $1$～$5$ 的整数票。黄金锚点由先前听测得到的平均分分别为 $4.8$ 和 $1.4$；本题要求两项绝对偏差均不超过 $1.0$，且 $r_{\mathrm{clean}}>r_{\mathrm{deg}}$。请完成 P.340 分档并计算筛查前后的均分。参见 <a href="https://www.itu.int/rec/T-REC-P.808-202106-I/en">P.808 附录 A 的五级量表</a>。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
 <tr>
@@ -2799,7 +2799,7 @@ $$</p>
 <span id="sec-10-12" class="anchor-alias" aria-hidden="true"></span><span id="sec-10-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-9">10.9 本章小结</h2>
 <ol>
 <li><strong>参考拓扑、无锁管线与采集直通</strong>：图 22 刻画的是模块间的线性度与统计依赖；线性 AEC 通常在混音、时变播放处理与音量之后、DAC 之前取参考，固定线性 EQ 与恒定增益则可并入等效回声路径。嵌入式 DMA 乒乓双缓冲与 SPSC 无锁环形队列（图 106）需落实缓存 <code>Invalidate</code>/<code>Clean</code> 或非缓存 SRAM 映射；Android 多麦采集宜显式锁定 <code>InputPreset::Unprocessed</code>，并区分 <code>VOICE_COMMUNICATION</code> 与 <code>VOICE_RECOGNITION</code> 的 CDD 前处理默认行为。</li>
-<li><strong>声学结构、PDM 位宽与跨晶振同步</strong>：导音孔与前腔须按亥姆霍兹公式把谐振推到语音频带之外，并联合核算 EIN–ADC–AOP 动态范围、低声阻 ePTFE 膜与机电隔振。PDM CIC 抽取须区分无符号 $\{0,1\}$（$17/25\ \mathrm{bit}$）与双极性补码 $\{-1,+1\}$（$18/26\ \mathrm{bit}$）累加位宽及半周期边沿偏斜；异步跨晶振系统（图 107(a)）分离初始截距、丢样缺口与真实斜率并用 Farrow/多相滤波器保持跨块分数相位，量产则以 $5\text{～}30\ \mathrm{s}$ EOL 声学盒加黄金样机把关。</li>
+<li><strong>声学结构、PDM 位宽与跨晶振同步</strong>：导音孔与前腔须按亥姆霍兹公式把谐振推到语音频带之外，并联合核算 EIN–ADC–AOP 动态范围、低声阻 ePTFE 膜与机电隔振。PDM CIC 抽取须区分无符号 $\{0,1\}$（$17/25\ \mathrm{bit}$）与双极性补码 $\{-1,+1\}$（$18/26\ \mathrm{bit}$）累加位宽及半周期边沿偏斜；异步跨晶振系统（图 107(a)）分离初始截距、丢样缺口与真实斜率并用 Farrow/多相滤波器保持跨块分数相位，量产则以 $5$～$30\ \mathrm{s}$ EOL 声学盒加黄金样机把关。</li>
 <li><strong>关键路径延迟、定点量化与模型部署</strong>：标准对称 WOLA 的稳态结构延迟等于整窗长 $N=H+(N-H)$，采用仅分析、重叠保留或短合成窗非对称窗口时才可降至 $M_s$ 直至 $H$（另加未来前瞻），多线程并行路径按 DAG 关键路径（图 24）记账。图 107(b) 对比了声学场景与 <code>Q1.15</code>/<code>Q1.31</code>/<code>FP32</code> 的动态范围，传统协方差可借块浮点（BFP）化解 16 位平方下溢，深度网络结合逐通道量化、QAT 与首尾 <code>W8A16</code> 混合精度保真；端侧部署须联算 <code>tensor arena</code> 并发 SRAM、暖机后尾延迟与两级唤醒续航。</li>
 <li><strong>多状态门控、混合降噪与分贝域 AGC</strong>：前端控制联合近端活动、远端参考历史能量与双讲状态，噪声谱更新采用 MCRA 软控制防止目标污染与阶跃滞后，工业 AGC 在分贝域结合噪声门限、软拐点压缩与前瞻限幅抑制增益喘息。</li>
 <li><strong>标准验收矩阵、开源对照与坏麦在线自愈</strong>：产品验收联动 ITU-T P.340 双讲分级（须同查双讲 TELR）、P.501 复合源信号、P.58/P.57 标准工装、P.835/P.808 听测（P.566 仅作辅助回归）与任务识别率，并以 §10.6.1 开源生产框架为逐层对照基准。现场故障麦联合能量离群、削波/直流、低频 MSC 与外放自检盲诊断，并同步收缩观测、导向矢量与协方差矩阵重算健康子阵波束。</li>

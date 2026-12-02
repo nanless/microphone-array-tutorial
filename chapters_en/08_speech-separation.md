@@ -12,6 +12,8 @@ We develop the theory along three complementary tracks: training-free classical 
 
 > **Scope and Reproducibility Note**: The teaching audio examples and hand-worked demos in this chapter use fixed-seed synthetic signals so that every derivation step and error metric can be checked by hand and reproduced identically on any CPU; real meeting-room performance additionally depends on room reverberation, array calibration, and the downstream ASR backend. All runnable scripts live in [`codes/chapters/ch08/`](../codes/chapters/ch08/) (including `reproduce_auxiva_reference.py`, `gss_teaching_demo.py`, and `chapter08_experiments.py`), while detailed upstream library audits, real-recording slices, and CLI recipes appear in the [Separation Source Research Notes](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md).
 
+<a name="sec-8-1"></a>
+
 ### 8.1 Multi-Speaker Speech Separation: The Cocktail Party Problem
 
 Whereas dereverberation removes temporal reflection tails coming from the same speaker, speech separation suppresses overlapping interference from competing speakers occupying the same time instant and frequency band. In real far-field meetings, both degradations occur together and must be suppressed jointly.
@@ -51,7 +53,7 @@ h_{mn}[\tau]s_n[t-\tau]+v_m[t].
 
 Here $\tau$ is the discrete lag index, $L_h$ is the finite impulse response (FIR) tap length, and $h_{mn}[\tau]$ is the acoustic impulse response from source $n$ to microphone $m$. Comparing the number of active sources $N$ with the microphone count $M$ divides separation into three algebraic regimes:
 
-- **Determined mixture ($N=M$)**: sources equal microphones, so the mixing matrix is square (note that two speakers standing in the exact same direction still make the matrix rank-deficient and non-invertible). This is the standard regime of square-matrix AuxIVA and ILRMA.
+- **Determined mixture ($N=M$)**: There are as many sources as microphones. The mixing matrix is square and invertible when its transfer columns are linearly independent. For instance, the ideal far-field plane-wave model gives proportional steering columns for two sources in the same direction. Near-field attenuation or different reflection paths can change those columns. Standard square-matrix AuxIVA and ILRMA operate in the determined setting.
 - **Overdetermined mixture ($N<M$)**: microphones outnumber target sources, providing extra spatial degrees of freedom to suppress diffuse background noise (as in OverIVA or mask-based MVDR). Avoid truncating channels blindly by total energy via PCA, which can discard a quieter target speaker when background noise is loud.
 - **Underdetermined mixture ($N>M$)**: speakers outnumber microphones, with single-channel separation ($M=1$, zero spatial phase cues) as the extreme case. No square linear inverse can separate all sources here; separation relies on full-rank spatial covariances (MNMF), sparse time-frequency masks, or learned neural speech priors.
 
@@ -104,7 +106,7 @@ In multi-microphone systems, source localization, beamforming, and speech separa
 
 Whenever you encounter a "time-frequency mask," first verify which quantity it multiplies:
 
-1. **Direct single-channel spectral masking**: multiplies the reference microphone complex spectrum $M(f,t)X_r(f,t)$ before inverse STFT. Real masks alter magnitude only; complex masks adjust both magnitude and phase.
+1. **Direct single-channel spectral masking**: multiplies the reference microphone complex spectrum $M(f,t)X_r(f,t)$ before inverse STFT. A nonnegative real multiplier scales along the original ray; a negative one also reverses phase by $\pi$. A complex mask can rotate a nonzero mixture coefficient by any angle.
 2. **Multichannel covariance weighting**: uses a nonnegative real mask $\gamma(f,t)\ge 0$ to weight outer products $\sum_t\gamma(f,t)\vec X(f,t)\vec X^H(f,t)$. It does not alter phases directly, instead shaping target and interference SCMs to solve linear beamforming weights $\vec w(f)$.
 3. **Post-beamforming single-channel masking**: multiplies a beamformer's single-channel complex output by an extra spectral gain to attenuate residual crosstalk.
 
@@ -114,7 +116,7 @@ When multiplying a reference-mic mixture spectrum $X(f,t)$ directly to recover t
 |---|---|---|---|
 | **IBM** | Ideal Binary Mask | $\{0,1\}$ | Hard gate: keep mixture bin where target dominates, zero out otherwise |
 | **IRM** | Ideal Ratio Mask | $[0,1]$ | Soft attenuation: shrink mixture magnitude by energy share while keeping mixture phase |
-| **PSM** | Phase-Sensitive Mask | $(-\infty,\infty)$ | Optimal real multiplier: orthogonal projection onto mixture ray, still unable to rotate phase |
+| **PSM** | Phase-Sensitive Mask | $(-\infty,\infty)$ | Optimal real multiplier: orthogonal projection onto the whole line through the mixture phasor, with a negative coefficient for a phase reversal |
 | **cIRM** | Complex Ideal Ratio Mask | $\mathbb{C}$ | Full complex freedom: scales magnitude and rotates phase jointly for exact recovery |
 
 **One-bin complex-phase check**: Suppose one TF bin has target $S_1=\mathrm{j}$ (positive imaginary axis), interferer $S_2=1$ (positive real axis), and mixture $X=1+\mathrm{j}$ (along the $45^\circ$ ray). Multiplying $X$ by *any* real number $m$ keeps $m(1+\mathrm{j})$ trapped on the $45^\circ$ line—at best reaching the foot $0.5+0.5\mathrm{j}$ (PSM $=1/2$), never rotating onto $\mathrm{j}$. Only the complex mask $M=S_1/X=\mathrm{j}/(1+\mathrm{j})=(1+\mathrm{j})/2$ scales length and rotates counterclockwise by $45^\circ$ to recover $\mathrm{j}$ exactly (see §8.6, Eq. (8-27) and Fig. 55).
@@ -163,7 +165,7 @@ $$
 
 Testing both permutations in $\mathcal S_2$: the identity pairing $\pi=(1,2)$ (main diagonal) sums to $0.4+0.6=1.0$, whereas the swapped pairing $\pi=(2,1)$ (anti-diagonal) sums to $3.1+2.8=5.9$. Since $1.0<5.9$, the identity pairing wins and $\mathcal L_{\mathrm{PIT}}=1.0$.
 
-Backpropagation through Eq. (8-5) follows the **active permutation branch**: when the minimizer $\pi^\star$ is unique and pairwise losses are differentiable, gradients route through $(\hat s_n,s_{\pi^\star(n)})$. At an exact tie, an implementation specifies tie-breaking or gradient averaging; because a pointwise minimum of losses is generally nonconvex (e.g., $\min(x,-x)=-|x|$), this is an automatic-differentiation rule rather than a convex subgradient guarantee.
+Backpropagation through Eq. (8-5) follows the **active permutation branch**: when the minimizer $\pi^\star$ is unique and pairwise losses are differentiable, gradients route through $(\hat s_n,s_{\pi^\star(n)})$. When tied branches have different gradients the loss is nondifferentiable and the implementation selects or averages branch gradients. Equal gradients can still give a derivative: with two zero references and estimates $u,v$, both squared-error branches equal $u^2+v^2$. Because a pointwise minimum of losses is generally nonconvex (e.g., $\min(x,-x)=-|x|$), this is an automatic-differentiation rule rather than a convex subgradient guarantee.
 
 This branch-switching mechanism explains why frame-level independent PIT sounded poor and had to evolve into **utterance-level PIT (uPIT)**:
 
@@ -172,6 +174,8 @@ This branch-switching mechanism explains why frame-level independent PIT sounded
 
 When Eq. (8-5) is strictly additive over $N\times N$ pairwise costs, the $O(N^3)$ Hungarian algorithm replaces $O(N!)$ brute-force enumeration for larger $N$ (see [Yu et al., ICASSP 2017](https://doi.org/10.1109/ICASSP.2017.7952154) and [Kolbæk et al., *IEEE/ACM TASLP*, 2017](https://doi.org/10.1109/TASLP.2017.2726762)). For transparency, our teaching function `pit_permutation()` enumerates permutations explicitly and caps $N\le 8$.
 
+<a name="sec-8-2"></a>
+
 ### 8.2 Ordering of Processing Modules
 
 The canonical full-duplex multi-microphone backbone shown in [Chapter 10, §10.1, Fig. 22](10_engineering-practice.md#sec-10-1) follows **Capture `X_raw` → Linear AEC → (port `X0`) → WPE Dereverberation → (port `X_wpe`) → Spatial Separation or Beamforming → Per-Stream Post-Processing (`RES/NLP+NS/AGC`) → `KWS/ASR`**. The algebraic rationale for placing linear AEC first, MIMO-WPE ahead of spatial processing, and nonlinear single-channel enhancement at the tail was derived in [Chapter 7, §7.6](07_wpe-dereverberation.md#sec-7-6).
@@ -179,7 +183,7 @@ The canonical full-duplex multi-microphone backbone shown in [Chapter 10, §10.1
 All three separation families in this chapter tap port **`X_wpe` (the dereverberated multichannel STFT stream)** in Fig. 22, governed by two clear system principles:
 
 1. **Dereverberate before spatial separation**: MIMO-WPE trims cross-frame late tails so that Eq. (8-2)'s narrowband model holds more closely and each source's directional signature sharpens. Because per-channel dereverberation slightly alters inter-channel ratios, downstream beamformers should estimate adaptive RTFs from data covariances rather than assuming free-field steering vectors.
-2. **Keep linear spatial filtering ahead of nonlinear single-channel modules**: Single-channel nonlinear denoising or compression distorts magnitude and phase point by point, which would corrupt inter-microphone phase cues if placed upstream; it therefore runs independently on each separated stream at the tail.
+2. **Apply per-stream enhancement after linear spatial processing**: Waveform nonlinearities and complex masks can change inter-microphone phase. A positive real gain at each time-frequency bin preserves phase but may change amplitude ratios. For example, dividing each component of $(1,2\mathrm{j})$ by $1+|X_m|$ gives $(1/2,2\mathrm{j}/3)$: phase difference remains $\pi/2$, while the amplitude ratio falls from $2$ to $4/3$. Applying independent gains after separation lets the spatial stage use the original inter-channel statistics.
 
 The compact table below maps all three Chapter 8 paradigms onto Fig. 22 (detailed anti-bug checks covering scale recovery, covariance accumulation, and chunk stitching are gathered in the §8.7 integration checklist):
 
@@ -190,6 +194,8 @@ The compact table below maps all three Chapter 8 paradigms onto Fig. 22 (detaile
 | Deep Separation & Long-Form Stitching (§8.6) | Multi-stream bypass tapping `X_wpe` | Predicts per-source masks, complex spectra, or waveforms neurally, optionally followed by sliding-window stitching and per-stream post-processing |
 
 When benchmarking module orderings, avoid ground-truth leakage traps that build oracle double-talk decisions from clean references (see the [Separation Source Research Notes](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md)). With the system interfaces anchored to `X_wpe`, §8.3 now develops training-free classical blind source separation step by step.
+
+<a name="sec-8-3"></a>
 
 ### 8.3 Classical Blind Source Separation: AuxIVA, ILRMA, MNMF, and TRINICON
 
@@ -473,7 +479,7 @@ As in Chapter 7 §7.2, DC and even-length Nyquist bins of real signals are stric
 Each ILRMA iteration alternates spatial and spectral updates:
 
 - **Fix $\lambda_{nft}$, update $\mathbf W_f$**: Dividing Eq. (8-11) by $T$ matches AuxIVA's quadratic auxiliary form verbatim, except that the inverse-variance weight $1/\lambda_{nft}$ now varies with both bin $f$ and frame $t$; substituting $1/r_n(t)\to 1/\lambda_{nft}$ lets us reuse IP (Eq. (8-8)) or ISS (Eq. (8-9)) directly.
-- **Fix $\mathbf W_f$, update $\mathbf B_n$ and $\mathbf H_n$**: Let $P_{nft}=|y_{nft}|^2$. The full Itakura–Saito (IS) divergence is $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$ ([Appendix C, §18.5.1, Eq. (18-12)](18_appendix-advanced-math.md#sec-18-5-1)); for fixed $P$, the constant offset $-\ln P-1$ drops out, so the spectral term separates per source into exact IS-divergence minimization.
+- **Fix $\mathbf W_f$, update $\mathbf B_n$ and $\mathbf H_n$**: Let $P_{nft}=|y_{nft}|^2$. The full Itakura–Saito (IS) divergence is $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$ ([Appendix C, §18.5.1, Eq. (18-12)](18_appendix-advanced-math.md#sec-18-5-1)); for fixed $P>0$ and $\lambda>0$, the finite constant offset $-\ln P-1$ drops out, so the spectral term separates per source into exact IS-divergence minimization. At $P=0$ the Gaussian term is the finite value $\ln\lambda$, whereas IS divergence diverges. With exact zeros one can optimize Eq. (8-11) directly, or specify a positive floor on the measured powers and report how it changes the objective.
 
 IS divergence is prized in audio because of **scale invariance**: $D_{\mathrm{IS}}(cP\|c\lambda)=D_{\mathrm{IS}}(P\|\lambda)$ for every $c>0$. Quiet high-frequency consonants receive the same relative fitting weight as loud low-frequency vowels rather than being drowned out as under Euclidean squared error. Its element-wise multiplicative update rules are:
 
@@ -492,7 +498,7 @@ $$\begin{aligned}
 
 **Why does Eq. (8-12) wrap the multiplicative ratio inside a square root $\sqrt{\cdot}$?**
 
-IS divergence $P/\lambda+\ln\lambda$ balances a convex pull ($1/\lambda$) against a concave pull ($\ln\lambda$). For $K=2$ bases at one bin with previous prediction $\lambda^{\mathrm{old}}=B_1^{\mathrm{old}}H_1+B_2^{\mathrm{old}}H_2$, define convex shares $\phi_1=B_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$ and $\phi_2=B_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$ ($\phi_1+\phi_2=1$). Writing $B_1H_1+B_2H_2=\phi_1\frac{B_1H_1}{\phi_1}+\phi_2\frac{B_2H_2}{\phi_2}$ lets Jensen's inequality decouple $B_1$ and $B_2$ cleanly.
+For a fixed positive observation the Gaussian term $P/\lambda+\ln\lambda$ balances a convex pull ($1/\lambda$) against a concave pull ($\ln\lambda$). For $K=2$ bases at one bin with previous prediction $\lambda^{\mathrm{old}}=B_1^{\mathrm{old}}H_1+B_2^{\mathrm{old}}H_2$, assume both component contributions are positive and define their convex shares $\phi_1=B_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$ and $\phi_2=B_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$ ($\phi_1+\phi_2=1$). Writing $B_1H_1+B_2H_2=\phi_1\frac{B_1H_1}{\phi_1}+\phi_2\frac{B_2H_2}{\phi_2}$ lets Jensen's inequality decouple $B_1$ and $B_2$ cleanly.
 
 Dropping source index $n$ and fixing $\mathbf H$, define $\lambda_{ft}^{\mathrm{old}}=\sum_{\ell=1}^K B_{f\ell}^{\mathrm{old}}H_{\ell t}>0$ and convex weights $\phi_{f\ell t}=B_{f\ell}^{\mathrm{old}}H_{\ell t}/\lambda_{ft}^{\mathrm{old}}$ ($\sum_{\ell=1}^K\phi_{f\ell t}=1$). Three explicit steps derive the $\mathbf B$ update:
 
@@ -685,6 +691,8 @@ To compare parameter counts and compute orders on one common specification, take
 - **MNMF** ($3$ sources, $2$ mics underdetermined): $129\times 3=387$ Hermitian $2\times 2$ spatial matrices plus three NMF pairs; without joint diagonalization, per-sweep compute scales as $O(FTM^3)$ with $O(FNM^2)$ spatial storage and $O(FNT)$ power storage ([Sawada et al., *IEEE TASLP*, 2013](https://doi.org/10.1109/TASL.2013.2239990)).
 - **TRINICON** (long time-domain filters): at $8\ \mathrm{kHz}$, $1024$-tap and $2048$-tap filters span $128\ \mathrm{ms}$ and $256\ \mathrm{ms}$ of room reflection memory respectively. The general higher-order framework appears in [Buchner et al. (ICASSP 2004)](https://www.buchner-net.com/publications.html), while `pyroomacoustics` implements the streamlined two-channel second-order special case of [Aichner et al. (2006)](https://www.buchner-net.com/lnt2006_19.pdf).
 
+<a name="sec-8-4"></a>
+
 ### 8.4 GSS: Activity Guidance, Spatial Clustering, and Beamforming
 
 Before stepping through the probability derivations of directional clustering, start with Figure 37 to get a clear birds-eye view of **Guided Source Separation (GSS)**. Once you remember the separation of duties—"middle layer determines direction, bottom layer preserves power"—every equation below falls neatly into place.
@@ -698,6 +706,8 @@ The four-tier layout of Figure 37 highlights the three data streams feeding GSS:
 - **Bottom tier and lower right (power-preserving SCMs and beamforming)**: the *unnormalized* complex spectra $\mathbf Y$ combine with the soft masks from the middle tier to accumulate target and interference SCMs `(F, M, M)`. Solving loaded MVDR weights `(F, M)` and applying them back to scale-preserved $\mathbf Y$ yields the target complex spectrum `(F, T)`.
 
 Scaling two frames radially from $[\vec e_1,\vec e_2]$ to $[\vec e_1,3\vec e_2]$ leaves their unit-sphere directions identical in the middle tier, yet changes the unnormalized raw-power SCM in the bottom tier from $\operatorname{diag}(1/2,1/2)$ to $\operatorname{diag}(1/2,9/2)$. Accordingly, unit vectors $\vec z$ belong strictly to mask estimation—use unnormalized $\vec Y\vec Y^H$ for beamformer covariances.
+
+<a name="sec-8-4-1"></a>
 
 #### 8.4.1 Inputs, Spatial Model, and Complete Processing Pipeline
 
@@ -737,6 +747,8 @@ Scaling two frames radially from $[\vec e_1,\vec e_2]$ to $[\vec e_1,3\vec e_2]$
 3. **Cascading**: The full pipeline runs **MIMO-WPE dereverberation → activity-guided cACGMM soft masks → mask-weighted raw-power target/interference SCMs → MVDR beamforming** ([Boeddeker et al., CHiME-5 2018, §3.3, Eqs. (9)–(12)](https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf)).
 
     When reproducing code, note the algebraic variant behind "MVDR": Eq. (9) of Boeddeker et al. uses the rank-unrestricted Souden trace-normalized formula ([Chapter 5, E05-11](05_beamforming.md#e05-11)), picks the best reference mic by estimated output SNR, and appends blind analytic normalization (BAN); its Eq. (10) divides SCMs by $T$, whereas Eq. (8-23) here divides by the mask sum. Our controlled two-mic pipeline in §8.4.5 fixes reference mic $1$ (`0` in 0-based code indexing) and extracts an RTF from the principal eigenvector of $\mathbf R_{\mathrm{tar}}$; avoid misattributing CHiME-5 Souden-MVDR + oracle-timestamp WERs to GEV or fully automatic diarization.
+
+<a name="sec-8-4-2"></a>
 
 #### 8.4.2 Activity-Constrained EM Iterations
 
@@ -849,6 +861,8 @@ $$\begin{aligned}
 
 Because the subtracted normalization term also depends on $\pi_j$, the ungated frame-average update $\pi_j\leftarrow\frac{1}{T}\sum_t\gamma_{jt}$ **does not guarantee monotonic ascent of Eq. (8-22)**. Exercise [E08-12](#e08-12) gives a three-frame counterexample where $\ell$ drops from $\ln 5$ to $\ln 3.4$ (note also that upstream GPU-GSS enables `bss_iterations_post=1` by default, lifting hard gating on the final pass; see the [Separation Source Notes](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#bss)).
 
+<a name="sec-8-4-3"></a>
+
 #### 8.4.3 Hand Calculation of Activity Gating and Misannotation Counterexamples
 
 Practice Eq. (8-19) on two frames. Ordering classes as "Speaker 1, Speaker 2, Background," fix $\vec\pi=[0.5,\ 0.3,\ 0.2]^\top$ and let directional densities on both frames be $[2,\ 1,\ 1]$.
@@ -864,6 +878,8 @@ On frame 1 only Speaker 1 talks ($a=[1,0,1]$): unnormalized scores are $[1,\ 0,\
 Diarization error breakdown (DER misses, false alarms, speaker confusion), joint spatial–spectral TS-VAD, and exclusive product gating appear in [Chapter 15, §§15.4–15.5](15_target-extraction-diarization.md#sec-15-4).
 
 This also explains why GSS expands each target utterance by a multi-second **context window** before and after the segment: if a target speaker stayed active ($a_1=1$) on every frame of a short crop, its activity pattern would be indistinguishable from the always-active background ($a_0=1$); adding surrounding silence breaks symmetry and locks cluster identities.
+
+<a name="sec-8-4-4"></a>
 
 #### 8.4.4 Covariances, Beamforming Weights, and Operating Boundaries
 
@@ -910,6 +926,8 @@ Checking outputs: $\vec w^H\vec Y_1=1$ and $\vec w^H\vec Y_2=0$, with mask-weigh
 
 **When principal-eigenvector RTF extraction breaks down**: Principal eigenvectors track true $\vec a$ only when $\mathbf R_{\mathrm{tar}}$ stays nearly rank-one ($\phi\vec a\vec a^H$). If mask leakage contaminates $\vec a=[1,1]^\top$ into $\mathbf R_{\mathrm{tar}}=\vec a\vec a^H+\operatorname{diag}(0,3)=\begin{bmatrix}1&1\\1&4\end{bmatrix}$, solving $(1-\lambda)(4-\lambda)-1=0$ gives largest eigenvalue $(5+\sqrt{13})/2\approx 4.3028$ and tilted eigenvector $\vec v=[1,\ (3+\sqrt{13})/2]^\top\approx[1,\ 3.3028]^\top$. Under $\mathbf R_{\mathrm{int}}=\mathbf I_2$, $\vec w=\vec v/\|\vec v\|_2^2$ yields true-target amplitude gain $\vec w^H\vec a=(1+3.3028)/(1+3.3028^2)\approx 0.3613$ (power gain $-8.84\ \mathrm{dB}$).
 
+<a name="sec-8-4-5"></a>
+
 #### 8.4.5 Runnable cACGMM–SCM–MVDR Controlled Pipeline
 
 [`codes/chapters/ch08/core/gss_teaching.py`](../codes/chapters/ch08/core/gss_teaching.py) implements a pure-NumPy `cACGMM → Masked SCM → 2-Mic MVDR` pipeline with low-energy gating (sub-threshold bins are assigned directly to the background class with posterior $1$ and all speaker posteriors $0$; the text indexes background as $j=0$, while the code places it in the last column `-1`, keeping raw outer products in the background SCM), $8$ regularized cACGMM iterations, and two-channel MVDR synthesis.
@@ -931,6 +949,8 @@ During execution, all-silent frames hold background posterior $1$ and non-degene
 - [Two-Mic Mixture](../codes/chapters/ch08/gss_audio/mixture.wav)
 - [Correct Activity Output](../codes/chapters/ch08/gss_audio/enhanced_correct.wav)
 - [Missed Activity Output](../codes/chapters/ch08/gss_audio/enhanced_missed.wav)
+
+<a name="sec-8-5"></a>
 
 ### 8.5 Separation Metrics and Dataset Conventions
 
@@ -1016,7 +1036,9 @@ Verify these dataset-specific rules before citing numbers:
 - **WHAMR!**: Adds synthetic RIRs in three $T_{60}$ tiers ($0.1$–$0.3\ \mathrm{s}$, $0.2$–$0.6\ \mathrm{s}$, $0.4$–$1.0\ \mathrm{s}$) at $8/16\ \mathrm{kHz}$ in `min`/`max` lengths; specify dereverberated dry target vs. reverberant source image ([WHAMR! §2, Table 1](https://doi.org/10.1109/ICASSP40776.2020.9053327)).
 - **WSJ0-2mix / 3mix**: Classic sandbox ($30\ \mathrm{h}$ train, $10\ \mathrm{h}$ dev, $5\ \mathrm{h}$ test at $8\ \mathrm{kHz}$; [Hershey et al., 2016, §3.1](https://www.merl.com/publications/TR2016-003)) built via [MERL scripts](https://shadow.merl.com/research/highlights/deep-clustering) on [LDC93S6A](https://catalog.ldc.upenn.edu/LDC93S6A).
 - **LibriMix**: Open-license scale (`clean`/`noisy`, `train-100`/`train-360`, $8/16\ \mathrm{kHz}$, `min`/`max`) plus low-overlap `SparseLibriMix` ([preprint](https://arxiv.org/abs/2005.11262); [repository](https://github.com/JorisCos/LibriMix)).
-- **LibriCSS**: $10\ \mathrm{h}$ ($60$ ten-minute sessions) across six overlap tiers (`0S`, `0L`, `10%`–`40%`) testing sliding-window stitching and single-speaker integrity ([LibriCSS paper](https://doi.org/10.1109/ICASSP40776.2020.9053426)).
+- **LibriCSS**: $10\ \mathrm{h}$ (ten roughly one-hour sessions with six ten-minute mini-sessions each, giving $60$ mini-sessions) across six overlap tiers (`0S`, `0L`, `10%`–`40%`) testing sliding-window stitching and single-speaker integrity ([LibriCSS paper](https://doi.org/10.1109/ICASSP40776.2020.9053426)).
+
+<a name="sec-8-6"></a>
 
 ### 8.6 Time-Frequency Masks, Deep Models, and Continuous Speech Separation
 
@@ -1051,7 +1073,7 @@ $$\begin{aligned}
 &=\frac{\operatorname{Re}(S_n X_{\mathrm{ref}}^*)}{|X_{\mathrm{ref}}|^2}.
 \end{aligned}$$
 
-Even unbounded real masks remain confined to the line along $X_{\mathrm{ref}}$ and cannot rotate corrupted phases (original definitions in Wang et al., 2014; Erdogan et al., 2015; Williamson et al., 2016). Figure 55 visualizes both magnitude and phase ceilings at $500\ \mathrm{Hz}$ and $1250\ \mathrm{Hz}$:
+Even unbounded real masks remain confined to the line along $X_{\mathrm{ref}}$. For $X_{\mathrm{ref}}=1,S_n=-1$, the optimal real mask $-1$ recovers the target exactly. A target off this line retains an orthogonal error (original definitions in Wang et al., 2014; Erdogan et al., 2015; Williamson et al., 2016). Figure 55 visualizes both magnitude and phase ceilings at $500\ \mathrm{Hz}$ and $1250\ \mathrm{Hz}$:
 
 ![Figure 55: Magnitude–phase representation boundaries of real vs. complex masks and steady-state MSE comparison](../figures_en/fig55_mask_representation.png)
 
@@ -1279,6 +1301,8 @@ When no voice enrollment exists and users wish to isolate arbitrary sound catego
 
 Conditioning operators, dual-state silent-target losses, audiovisual lip-sync gating, and system comparisons between modular (`TS-VAD → WPE + GSS → ASR`) and joint (`SOT`, `DiCoW`) meeting architectures are developed systematically in [Chapter 15](15_target-extraction-diarization.md).
 
+<a name="sec-8-7"></a>
+
 ### 8.7 Teaching Code and Source Reproduction
 
 #### Local Runnable Modules and Fallbacks
@@ -1314,6 +1338,8 @@ Two sharply contrasting two-mic instantaneous mixtures are tested: Group 1 uses 
 This controlled pair confirms §8.3's identifiability theory: despite Gaussian carriers, Group 1's **independent nonstationary envelopes** match AuxIVA's cross-frequency model, lifting mean SI-SDR by over $37\ \mathrm{dB}$ with RMS scale ratio $0.999$ after Eq. (8-17) projection back. Making the mixing matrix rows identical collapses rank to $1$ and triggers `LinAlgError` as expected.
 
 Conversely, Group 2 lacks cross-frame envelope variation, so $30$ identical IP sweeps gain only $0.14\ \mathrm{dB}$. When reverberation exceeds single-frame narrowband assumptions, beyond running MIMO-WPE first, multiframe full-rank spatial covariance analysis (mfFCA) stacks adjacent frames into a joint covariance model ([Sawada et al., *IEEE/ACM TASLP*, 2023](https://www.kecl.ntt.co.jp/icl/signal/sawada/mypaper/IEEEtaslp2023sawada.pdf); [mfFCA note](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#mffca)).
+
+<a name="sec-8-8"></a>
 
 ### 8.8 Exercises and Reproducible Solutions
 
@@ -1774,7 +1800,7 @@ Verify three TF mask ceilings in two steps:
 | Unbounded Real Mask $[0,\infty)$ | $5$ | $1/2$ | $[0.1,\;0.05+0.05\mathrm{j}]$ |
 | Complex Oracle Mask $\mathbb{C}$ | $5$ | $(1+\mathrm{j})/2$ | $[0.1,\;0.1\mathrm{j}]$ |
 
-   Removing the upper bound fixes $500\ \mathrm{Hz}$ attenuation, yet at $1250\ \mathrm{Hz}$ real scaling stays trapped at $0.05+0.05\mathrm{j}$ along the $45^\circ$ ray and cannot reach $0.1\mathrm{j}$. If $X=0$ while $S_1\ne 0$, multiplicative complex masks also diverge, leaving direct complex-spectrum regression as the only finite mapping.
+   Removing the upper bound fixes $500\ \mathrm{Hz}$ attenuation, yet at $1250\ \mathrm{Hz}$ real scaling stays trapped at $0.05+0.05\mathrm{j}$ along the $45^\circ$ ray and cannot reach $0.1\mathrm{j}$. If $X=0$ and $S_1\ne0$, any finite pointwise multiplier still gives zero. Other channels may resolve the ambiguity: with known mixing, $X_0=S_1+S_2=0$ and $X_1=S_1-S_2=2$ imply $S_1=(X_0+X_1)/2=1$. Models that directly output a spectrum or a waveform can also use context; their accuracy depends on the information available.
 
 2. **Analytic MSE and disk read-back**: Over the integer-period window, phasor error $\Delta S$ contributes MSE $|\Delta S|^2/2$. Target power is $P_s=0.01$ and mixture MSE is $0.0082$; bounded real masking leaves $0.0032+0.0025=0.0057$, unbounded real leaves phase error $0.0025$, and complex oracle masking gives $0$.
 

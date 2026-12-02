@@ -22,7 +22,7 @@ from html import escape, unescape
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, unquote, urlsplit, urlunsplit
 
 try:
     from scripts.build_markdown_helpers import (ALLOWED_LINK_SCHEMES, protect_code,
@@ -1406,6 +1406,21 @@ def local_link_target(href, source_path):
     return parsed, target
 
 
+def published_lab_url(parsed, target, *, page=None, english=False):
+    """The browser lab is an executable Pages asset shared by both editions."""
+    asset = "assets/readme/lab/array-lab.html"
+    if target != (ROOT / asset).resolve():
+        return None
+    query = parsed.query
+    if english and not any(key == "lang" for key, _ in parse_qsl(query, keep_blank_values=True)):
+        query = query + "&lang=en" if query else "lang=en"
+    if page is None:
+        return urlunsplit(("https", "nanless.github.io", "/microphone-array-tutorial/" + asset,
+                           query, parsed.fragment))
+    relative = os.path.relpath("../" + asset, Path(page).parent).replace(os.sep, "/")
+    return urlunsplit(("", "", relative, query, parsed.fragment))
+
+
 def repository_url(parsed, target):
     path = quote(target.relative_to(ROOT.resolve()).as_posix(), safe="/")
     base = urlsplit(REPOSITORY_BLOB_BASE)
@@ -1446,6 +1461,9 @@ def rewrite_site_links(html, source_path):
         parsed, target = local_link_target(href, source_path)
         if target is None:
             return href
+        lab = published_lab_url(parsed, target, page=current)
+        if lab is not None:
+            return lab
         if target in outputs:
             relative = os.path.relpath(outputs[target], Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))

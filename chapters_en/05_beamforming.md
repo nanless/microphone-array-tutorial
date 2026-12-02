@@ -6,6 +6,8 @@
 
 ## 5. Beamforming
 
+<a name="sec-5-1"></a>
+
 ### 5.1 Unified Problem Formulation
 
 Begin with a direct acoustic fact: the same spoken phrase arrives at different microphones at slightly different instants. Summing channels raw causes high-frequency components to cancel out of phase; compensating those propagation delays before summing aligns target speech from the desired direction constructively in phase, while interference and reflections from other angles remain unaligned and are attenuated. That is the physical essence of beamforming.
@@ -78,6 +80,8 @@ For example, at $f_s=16\ \mathrm{kHz}$ with $x_1[n]=s[n]$ and $x_2[n]=s[n-8]$, r
 
 Furthermore, oblique incidence generally produces fractional sample delays, so broadband time-domain pre-alignment relies on **fractional-delay FIR filters** (such as windowed $\operatorname{sinc}$ or Farrow polynomial interpolators) to avoid high-frequency cancellation from integer rounding or two-point linear interpolation (see [Chapter 2 E02-20](02_basics-signal-model.md#e02-20)). One may also synthesize **frequency-invariant (constant-beamwidth)** filterbanks across subbands (§5.4.2) to prevent off-axis spectral coloration.
 
+<a name="sec-5-2"></a>
+
 ### 5.2 Delay-and-Sum Beamformer (DSB): Aligning Everyone Before Singing in Unison
 
 Delay-and-Sum requires no online noise statistics; it aligns channel phases to desired steering vector $\vec a(\theta_0)$ and averages equally:
@@ -113,6 +117,8 @@ The $3.01\ \mathrm{dB}$ gain above requires **uncorrelated channel noise**. List
 - [Aligned Target Reference](../codes/chapters/ch05/audio/correlation_reference.wav) | [Single-Mic Noisy Observation](../codes/chapters/ch05/audio/correlation_single.wav) | [2-Mic Average, Independent Noise ($3.01\ \mathrm{dB}$ Reduction)](../codes/chapters/ch05/audio/correlation_independent.wav) | [2-Mic Average, Identical Noise ($0\ \mathrm{dB}$ Gain)](../codes/chapters/ch05/audio/correlation_common.wav)
 
 In summary, DSB attains the maximum possible WNG under accurate steering and spatially white noise with zero ill-conditioning risk and minimal compute, making it the universal fallback baseline. However, it becomes nearly omnidirectional at low frequencies where aperture is much smaller than wavelength, and cannot steer nulls at unknown strong interferers.
+
+<a name="sec-5-3"></a>
 
 ### 5.3 Superdirective Beamforming: The WNG–DI Trade-Off
 
@@ -170,6 +176,8 @@ Below $d=0.05\lambda$, DI is already saturated at $6.02\ \mathrm{dB}$, while eve
 - **Right panel `(b) 3D isotropic diffuse noise`**: DSB starts at just $0.02\ \mathrm{dB}$ at $100\ \mathrm{Hz}$, peaks around $8.20\ \mathrm{dB}$ near $4.27\ \mathrm{kHz}$, and dips from sidelobes; superdirective already reaches $8.62\ \mathrm{dB}$ at $100\ \mathrm{Hz}$, sustains a $>10.5\ \mathrm{dB}$ plateau across the $400$–$1500\ \mathrm{Hz}$ core speech band, and converges naturally to DSB at high frequencies.
 
 Before deployment, run four routine checks on computed weights: (i) $\mathrm{WNG}_{\mathrm{dB}}$ margin; (ii) $2$-norm condition number $\kappa_2=\lambda_{\max}/\lambda_{\min}$ of the inverted matrix; (iii) high-SPL peak headroom and clipping rate; (iv) Monte Carlo random amplitude/phase mismatch sweeps based on component tolerances to bound gain ripple and null drift.
+
+<a name="sec-5-3-1"></a>
 
 #### 5.3.1 Differential Microphone Arrays: From First-Order Cardioid to Higher-Order Designs
 
@@ -242,6 +250,8 @@ Four physical effects dominate real-world first-order DMA deployment:
 
     Cascading $N$-th-order differentials (e.g., second-order hypercardioid $Q_{\max}=9\leftrightarrow 9.54\ \mathrm{dB}$) shrinks unequalized low-frequency on-axis gain to $\mathcal O((\kappa d)^N)$, scaling equalized white-noise power as $(\lambda/d)^{2N}$ ($+6N\ \mathrm{dB/oct}$; see [Elko, 2004](https://doi.org/10.1007/1-4020-7769-6_2) and [Benesty and Chen, Springer, 2013](https://doi.org/10.1007/978-3-642-33753-6)). Practical compact arrays therefore split bands: first-order or DSB at very low frequencies, higher-order differential in midband, and conventional beamforming at high frequencies.
 
+<a name="sec-5-4"></a>
+
 ### 5.4 Minimum Variance Distortionless Response (MVDR and MPDR)
 
 The Minimum Variance Distortionless Response (MVDR / Capon) beamformer plugs the measured or estimated $M\times M$ noise-plus-interference spatial covariance $\mathbf R_{nn}=\mathbb{E}[\vec n\vec n^H]$ directly into the distortionless power-minimization problem:
@@ -256,7 +266,7 @@ Wirtinger calculus ([Chapter 0 §0.4.1](00_math-foundations.md#sec-0-4-1); geome
 
 Two rules clear up the most common points of confusion:
 
-- **Why write $2\operatorname{Re}[\lambda^*(1-\vec w^H\vec a)]=\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w)$?** A single complex term $\lambda(1-\vec w^H\vec a)$ is not real; adding its complex conjugate forces the Lagrangian $L(\vec w,\lambda)\in\mathbb R$ to stay real, encoding both $\operatorname{Re}(\vec w^H\vec a)=1$ and $\operatorname{Im}(\vec w^H\vec a)=0$ cleanly.
+- **Why write $2\operatorname{Re}[\lambda(1-\vec w^H\vec a)]=\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w)$?** A single complex term $\lambda(1-\vec w^H\vec a)$ is not real; adding its complex conjugate forces the Lagrangian $L(\vec w,\lambda)\in\mathbb R$ to stay real, encoding both $\operatorname{Re}(\vec w^H\vec a)=1$ and $\operatorname{Im}(\vec w^H\vec a)=0$ cleanly.
 - **Why is there NO factor of $2$ in $\partial(\vec w^H\mathbf R_{nn}\vec w)/\partial\vec w^*=\mathbf R_{nn}\vec w$?** Because $\vec w$ is held constant when differentiating with respect to $\vec w^*$, the quadratic form is merely *linear* in $\vec w^*$; in real coordinates, the factor of $2$ from $\partial(w_{\mathrm R}^2+w_{\mathrm I}^2)/\partial w_{\mathrm R}=2w_{\mathrm R}$ cancels against the $\tfrac{1}{2}$ inside $\partial/\partial w^*$. Likewise, $\partial(\vec w^H\vec a)/\partial\vec w^*=\vec a$ while $\partial(\vec a^H\vec w)/\partial\vec w^*=\vec 0$.
 
 **Lagrange-multiplier derivation**: Build real Lagrangian $L(\vec w,\lambda)$, set $\partial L/\partial\vec w^*=\vec 0$, and enforce $\vec w^H\vec a=1$ (writing positive real scalar $q=\vec a^H\mathbf R_{nn}^{-1}\vec a>0$):
@@ -411,7 +421,7 @@ $$\hat{\mathbf R}_{nn,\mathrm{load}}=\hat{\mathbf R}_{nn}+\alpha_{\mathrm{dl}}\,
 **How to read Figure 96**: The two panels connect MVDR's spatial geometry directly to diagonal loading:
 
 - **Left panel `(a) Noise whitening and weight rotation`**: In the original space, colored strong interference stretches the **noise spatial-covariance ellipse** along the interferer principal axis, and whitening $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$ compresses it back to an isotropic unit circle; $\vec w_{\mathrm{MVDR}}$ rotates away from the interferer axis in sensor space while keeping target projection, and its contragrediently transformed counterpart $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$ aligns collinearly with whitened steering $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$.
-- **Right panel `(b) Diagonal-loading continuum`**: Sweeping $\alpha_{\mathrm{dl}}\in[10^{-4},40]$ for an endfire $6$-mic ULA ($d=2.5\ \mathrm{cm}$, $f=1\ \mathrm{kHz}$, spherical diffuse field) bridges fragile superdirective MVDR on the left ($\mathrm{DI}\approx 12\ \mathrm{dB}$, $\mathrm{WNG}\approx -18\ \mathrm{dB}$) and robust DSB on the right ($\mathrm{WNG}\to 7.78\ \mathrm{dB}$, $\mathrm{DI}\approx 3\ \mathrm{dB}$). The shaded green practical-loading band ($\alpha_{\mathrm{dl}}\approx 0.05$–$0.6$) restores positive WNG headroom for a mild DI trade-off. Always evaluate resulting weights against the **unloaded physical covariance**.
+- **Right panel `(b) Diagonal-loading continuum`**: For a six-microphone endfire ULA ($d=2.5\ \mathrm{cm}$, $f=1\ \mathrm{kHz}$, spherical diffuse noise), the plotted sweep starts at $\alpha_{\mathrm{dl}}=10^{-4}$ with $\mathrm{DI}=11.86\ \mathrm{dB}$ and $\mathrm{WNG}=-18.30\ \mathrm{dB}$. At the right endpoint, $\alpha_{\mathrm{dl}}=40$, the response approaches DSB: WNG is $7.77\ \mathrm{dB}$ and DI is $3.10\ \mathrm{dB}$. In the shaded band (about $0.05$–$0.6$), WNG starts at $-0.04\ \mathrm{dB}$ at $0.05$ and crosses zero by $0.051$. Further loading improves WNG at the expense of some DI. Score the designed weights on the **unloaded physical covariances**, using independent equal-variance white noise for WNG and diffuse noise for DI.
 
 **Real multichannel room recording comparison (public LOCATA dataset).** Use [LOCATA dev](https://zenodo.org/records/3630471) Task 2 Recording 1, a $15$-mic $48\ \mathrm{kHz}$ DICIT recording where A is the target, B is the competing talker, and Mic $7$ is the reference. Optically measured loudspeaker and microphone positions give spherical-wave travel times.
 
@@ -450,6 +460,8 @@ To reproduce the comparison, extract `dev/task2/recording1/` from the [LOCATA de
 
 For overlap intervals where A and B speak together, see the [Chapter 9 experiment on the same recording](09_source-tracking.md#locata-dicit-front-end), which includes A's original playback waveform reference.
 
+<a name="sec-5-4-1"></a>
+
 #### 5.4.1 Robust Beamforming Methods
 
 **[★★ Intermediate Optional Reading; beginners may read §§5.5–5.6 first and return here]** This subsection and §5.4.2 use convex second-order cone optimization and subspace projections; on a first pass, feel free to jump ahead to §§5.5–5.6 for multi-constraint LCMV and adaptive GSC cancellation, then return here for robustness hardening.
@@ -458,7 +470,11 @@ Practical beamformer mismatch stems from four root causes: **A. steering-vector 
 
 1. **Worst-case norm-ball optimization (SOCP) and Robust Capon Beamforming (RCB)**: assuming true steering lies in Euclidean ball $\mathcal U=\{\vec a_0+\vec e:\|\vec e\|_2\le\epsilon\}$ around nominal $\vec a_0$, enforcing $|\vec w^H\vec a|\ge 1$ over all $\vec a\in\mathcal U$ ([Vorobyov, Gershman, and Luo, *IEEE TSP*, 2003](https://doi.org/10.1109/TSP.2002.806865)) converts into a convex SOCP in three steps:
 
-    First, the triangle and Cauchy–Schwarz inequalities give the exact worst-case magnitude lower bound over $\mathcal U$, attained by the anti-aligned worst perturbation $\vec e_{\mathrm{worst}}=-\epsilon\frac{\vec w^H\vec a_0}{|\vec w^H\vec a_0|}\frac{\vec w}{\|\vec w\|_2}$:
+    Write $z=\vec w^H\vec a_0$ for the nominal complex response. If $\vec w\ne\vec 0$, the possible changes $\vec w^H\vec e$ fill a disk of radius $\epsilon\|\vec w\|_2$.
+
+    For $z\ne 0$, moving toward the origin by $\rho=\min(|z|,\epsilon\|\vec w\|_2)$ attains the minimum magnitude; choose $\vec e=-(z/|z|)\rho\,\vec w/\|\vec w\|_2^2$.
+
+    If $z=0$ (including $\vec w=\vec 0$), the choice $\vec e=\vec 0$ attains zero. The worst-case response constraint is therefore:
 
     $$\begin{aligned}
     &\min_{\|\vec e\|_2\le\epsilon}|\vec w^H(\vec a_0+\vec e)|\\
@@ -485,6 +501,8 @@ The troubleshooting matrix below summarizes remedies; every tuning change should
 | Muffled / canceled voice after noisy segments | D. Target leakage | Improve VAD/SPP and noise estimation | Eigenspace projection / spectral reconstruction |
 | Ill-conditioned inverse with few snapshots | B. Estimation error | Relative diagonal loading + covariance smoothing | Reduce order or drop hard constraints |
 | Deeply negative low-frequency WNG, hissy floor | Intrinsic to superdirective | WNG floor constraint & band-split loading | Lower-order DMA |
+
+<a name="sec-5-4-2"></a>
 
 #### 5.4.2 Frequency-Invariant Beamforming (FIB) and Convex SOCP Synthesis
 
@@ -513,6 +531,8 @@ Eliminating off-axis coloration requires synthesizing a **Frequency-Invariant Be
     Introducing a scalar ceiling variable $t$ (known in optimization as an epigraph variable) rewrites "minimize the worst mismatch across all angles" as "lower the ceiling $t$ while keeping every angle's mismatch below $t$." Each per-angle bound $\lvert\vec w^H(f_k)\vec a(\theta,f_k)-B_{\mathrm{des}}(\theta)\rvert\le t$ and the norm bound $\lVert\vec w(f_k)\rVert_2\le 1/\sqrt{G_{\min}}$ become standard second-order cone constraints solvable to global optimality in polynomial time ([Appendix C §18.4.2](18_appendix-advanced-math.md#sec-18-4-2), sharing the same convex machinery as §5.4.1).
 
 Keep in mind the **low-frequency physical aperture limit**: effective aperture cannot exceed physical span $D$. Once $D/\lambda\lesssim 0.5$, the array cannot passively sustain a narrow target beamwidth $B_{\mathrm{des}}(\theta)$—forcing tight matching pushes the solver into §5.3's superdirective cancellation and WNG collapse. Below $D/\lambda\lesssim 0.5$, every feasible FIB must explicitly trade low-frequency beamwidth against WNG headroom.
+
+<a name="sec-5-5"></a>
 
 ### 5.5 Linearly Constrained Minimum Variance (LCMV): Multi-Constraint, Derivative Flatness, and Binaural Fidelity
 
@@ -605,6 +625,8 @@ $$\vec w_e^H\vec a=a_e,\qquad \vec w_e^H\vec b=\eta b_e\qquad (e\in\{\mathrm{L},
 
 Whenever $\eta>0$ and $b_{\mathrm{L}},b_{\mathrm{R}}\ne 0$, interference drops by $20\log_{10}(1/\eta)\ \mathrm{dB}$ while preserving right/left complex ratio $b_{\mathrm{R}}/b_{\mathrm{L}}$ identically (hand derivations and audio in [E05-18](#e05-18)–[E05-20](#e05-20); Binaural Signal Matching for irregular wearables in [Chapter 14 §§14.5–14.7](14_spatial-wearable-arrays.md#sec-14-5)). Under an MSE criterion, **Binaural MWF (BMWF)** and partial noise estimation (MWF-N; [Doclo et al., *Speech Communication*, 2007](https://hal.science/hal-00499178v1/document); [Cornelis et al., *IEEE TASLP*, 2010](https://doi.org/10.1109/TASL.2009.2028374)) similarly mix a fraction of reference-ear noise into the target term to balance noise reduction and spatiality.
 
+<a name="sec-5-5-1"></a>
+
 #### 5.5.1 Multichannel Wiener Filtering and the Rank-1 Target Model
 
 When mild target attenuation in noisy bins is acceptable for lower total error, the **Speech Distortion Weighted Multichannel Wiener Filter (SDW-MWF; [Doclo et al., *Speech Communication*, 2007](https://hal.science/hal-00499178v1/document))** avoids explicit steering vectors by using canonical unit selection vector $\vec e_r\in\mathbb R^{M\times 1}$ ($1$ in entry $r$, $0$ elsewhere) to target reference Mic $r$'s clean speech image $s_{\mathrm{ref}}=\vec e_r^H\vec s$.
@@ -647,6 +669,8 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
 
 Here $\xi_{\mathrm{out}}=\phi_s q$ is precisely the MVDR output a priori SNR, and $\mu\to 0^+$ smoothly drives $G_\mu\to 1$ back to distortionless MVDR. Whenever strong reverberation renders $\mathbf R_{ss}$ full-rank ($\operatorname{rank}(\mathbf R_{ss})>1$), both scalar factorization and rank-$1$ trace shortcuts break down and one must solve Eq. (5-13) directly (see [E05-11](#e05-11)).
 
+<a name="sec-5-5-2"></a>
+
 #### 5.5.2 Frost Beamformer: Time-Domain Constrained Updates
 
 When hardware latency budgets forbid long-window STFT framing, the **Frost algorithm ([Frost, *Proc. IEEE*, 1972](https://doi.org/10.1109/PROC.1972.8817))** solves time-domain LCMV online across $J$-tap FIR filters per channel. Using complex conjugation to unify real and complex baseband/subband forms, stack $M$ channels across $J$ tap instants into $\vec w[l],\vec x[l]\in\mathbb C^{MJ}$ with output $y[l]=\vec w^H[l]\vec x[l]$.
@@ -686,6 +710,8 @@ Single-step real and complex constraint checks appear in [E05-06](#e05-06). Fros
 | Adaptive algorithm | Projected LMS (step bounded by $2/\lambda_{\max}(\mathbf P\mathbf R_{xx}\mathbf P)$) | Lower branch freely plugs in NLMS, APA, or RLS |
 | Mismatch risk | Off-aligned target leaks into LMS | Target leaks into lower blocking branch, triggering self-cancellation |
 | Latency components | No STFT frame wait, but includes pre-alignment, FIR group delay, and DMA buffers | Frequency-domain version adds STFT window and hop latency |
+
+<a name="sec-5-6"></a>
 
 ### 5.6 Generalized Sidelobe Canceler (GSC): Adaptive Cancellation Under Constraints
 
@@ -764,6 +790,8 @@ $$\begin{aligned}
 
 Since $\mathbf B^H\mathbf R_{nn}\mathbf B\succ\mathbf 0$, $\vec\beta=\vec 0$, and full column rank of $\mathbf C$ forces $\vec\alpha=\vec 0$, so $[\mathbf C,\,\mathbf R_{nn}\mathbf B]$ is invertible and $\vec w_{\mathrm{GSC}}=\vec w_{\mathrm{LCMV}}$ identically. In the special case of a single distortionless constraint ($K_c=1$, $\mathbf C=\vec a$, $\vec f=1$), Eq. (5-11) reduces to Eq. (5-9), so a single-constraint full-nullspace GSC converges element for element to **MVDR**.
 
+<a name="sec-5-7"></a>
+
 ### 5.7 Post-Filtering
 
 Limited by sensor count and low-frequency aperture, spatial beamformers still leave residual diffuse noise, late reverberation, and sidelobe interference. **Post-filtering** follows the beamformer output, estimating residual noise power per time–frequency bin and applying a nonnegative real spectral gain. Three classical approaches stand out:
@@ -782,6 +810,8 @@ Limited by sensor count and low-frequency aperture, spatial beamformers still le
 - **McCowan diffuse-coherence correction ([McCowan and Bourlard, *IEEE TSAP*, 2003](https://doi.org/10.1109/TSA.2003.818212))**: because low-to-mid-frequency diffuse noise is positively correlated across adjacent mics, Zelinski underestimates it. McCowan introduces theoretical diffuse coherence $\Gamma_{ij}$ to separate correlated noise analytically; as $\Gamma_{ij}\to 1$ at very low frequencies, denominator $1-\Gamma_{ij}\to 0$ loses identifiability and requires flooring (closed-form solution and ill-conditioned amplification in [E05-07](#e05-07)).
 - **Log-Spectral Amplitude (LSA) and Optimally-Modified LSA (OM-LSA)**: matching human logarithmic loudness perception, [Ephraim and Malah (*IEEE TASSP*, 1985)](https://doi.org/10.1109/TASSP.1985.1164550) minimized log-magnitude MSE to derive LSA gain; [Cohen and Berdugo (*Signal Processing*, 2001)](https://israelcohen.com/wp-content/uploads/2018/05/sp_Nov2001.pdf) incorporated per-bin speech presence uncertainty to derive OM-LSA, sharply reducing musical noise (multichannel extension in [Habets and Cohen, *IWAENC*, 2006](https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/IWAENC2006_Habets.pdf)).
 
+<a name="sec-5-7-1"></a>
+
 #### 5.7.1 Per-Time-Frequency Speech Presence Probability (SPP) and MCRA
 
 Unlike binary frame-level VAD, **Speech Presence Probability (SPP)** assigns a continuous soft probability to every time–frequency bin $(k,\ell)$. In code, keep two probabilities distinct: $p_n(k,\ell)$ gating recursive noise-spectrum updates, and posterior $p_s(k,\ell)$ blending log-domain enhancement gains.
@@ -795,6 +825,8 @@ $$\begin{aligned}
 \end{aligned}\tag{5-20}$$
 
 Here $\alpha_d\in(0,1)$ is the base smoothing constant: during active speech ($p_n\to 1$), $\tilde\alpha_d\to 1$ freezes the noise template; in noise-only bins ($p_n\to 0$), $\tilde\alpha_d\to\alpha_d$ tracks new noise levels rapidly. **IMCRA ([Cohen, *IEEE TSAP*, 2003](https://israelcohen.com/wp-content/uploads/2018/05/SAP_Sep2003.pdf))** adds a two-pass coarse screen to sharpen weak speech-edge tracking. Frame-aligned $1-p_n(k,\ell)$ can also feed back to gate upstream GSC step sizes and MVDR noise-covariance updates.
+
+<a name="sec-5-7-2"></a>
 
 #### 5.7.2 Wiener, LSA, and OM-LSA Post-Filtering (with Figure 51)
 
@@ -848,6 +880,8 @@ To isolate probability blending purely, Figure 51 fixes $G_{H_1}=0.8$ and $G_{\m
 
 Right panel `(b)` contrasts Eq. (5-23)'s geometric blend (solid/dash-dot) against same-weight arithmetic blending $p_s G_{H_1}+(1-p_s)G_{\min}$ (dashed blue). By weighted AM–GM, geometric blending never exceeds arithmetic blending (strictly lower whenever $0<p_s<1$ and $G_{H_1}\ne G_{\min}$, merging at the endpoints), pulling low-to-mid-SNR transitions smoothly toward $G_{\min}$ to curb isolated noise spikes (in live OM-LSA, $G_{H_1}(\xi,\gamma)$ also adapts with $\gamma$).
 
+<a name="sec-5-7-3"></a>
+
 #### 5.7.3 Musical Noise and Three Tuning Parameters
 
 Large variance in short-time noise periodograms causes instantaneous per-bin gains to fluctuate wildly, leaving isolated narrowband spectral peaks that invert into harsh warbling tones called **musical noise**. Practical tuning balances three knobs:
@@ -865,9 +899,13 @@ Large variance in short-time noise periodograms causes instantaneous per-bin gai
 
 Multiplying a single time–frequency bin by real scalar $G$ does not alter that individual bin's narrowband SNR; however, assigning near-$1$ gain to high-SNR harmonics and near-$G_{\min}$ gain to noisy valleys substantially boosts overall broadband SNR integrated across frequency and time.
 
+<a name="sec-5-8"></a>
+
 ### 5.8 Spherical-Harmonics Domain Beamforming: Spherical Array Example
 
-**[★★★ Advanced / On-Demand; beginners may skip to §5.9 on a first pass]** This section covers 3D spherical-harmonics beamforming for spherical arrays; on a first read, feel free to skip ahead to §5.9 (neural mask-guided beamforming) and return when working with spherical arrays or Chapter 14 spatial wearables. Think of spherical harmonics simply as a **Fourier series on the sphere**: just as a periodic curve on a circle decomposes into sine and cosine waves of rising frequency, a sound-pressure pattern over a sphere decomposes into orthonormal surface modes of spatial order $l=0,1,2,\ldots$. Order $l=0$ is an omnidirectional monopole, $l=1$ comprises three dipoles along $x,y,z$, and higher orders $l$ resolve finer angular lobes.
+**[★★★ Advanced / On-Demand]** This section develops spherical-harmonic beamforming. On a first reading, you can continue to §5.9 and return here for spherical arrays or the wearable systems in Chapter 14.
+
+Spherical harmonics play the role of a **Fourier series on the sphere**. Just as sines and cosines describe a periodic curve, orthonormal surface modes describe a pressure pattern around a sphere. Order $l=0$ gives an omnidirectional monopole. Order $l=1$ has three dipole modes along $x,y,z$. Higher orders resolve finer angular structure.
 
 Linear and planar arrays suffer effective aperture foreshortening when steered toward endfire or high elevation, widening their mainlobe and introducing mirror ambiguity. Achieving full-sphere 3D steering with an identical beam shape at every solid angle is most naturally formulated by projecting spherical surface pressure onto the orthonormal basis of **Spherical Harmonics (SH)**.
 
@@ -950,15 +988,21 @@ The gain ceiling $1/(2\beta)$ follows directly from AM–GM ($|b_l|^2+\beta^2\ge
 
 One firm high-frequency boundary governs truncation: above $\kappa R>N$, unsampled harmonics of order $>N$ alias back into lower-order channels, degrading modal orthogonality and null depth. First-Order Ambisonics (FOA) ACN/SN3D conventions, A-to-B encoding, and head-tracked inverse rotation are detailed in [Chapter 14 §§14.2–14.4](14_spatial-wearable-arrays.md#sec-14-2).
 
+<a name="sec-5-9"></a>
+
 ### 5.9 Deep Neural Network (DNN) Beamforming
 
-Classical adaptive beamformers struggle most to estimate $\mathbf R_{nn}$ and $\mathbf R_{ss}$ stably under nonstationary strong noise and overlapping speech. **Mask-based statistical hybrid beamforming** trains a neural network to predict real nonnegative time–frequency masks $m_s(k,\ell), m_n(k,\ell)\in[0,1]$, then hands them to an analytical linear-algebra layer to solve for spatial weights—combining DNN time–frequency discrimination with distortionless, geometry-agnostic linear filtering.
+Classical adaptive beamformers struggle most to estimate $\mathbf R_{nn}$ and $\mathbf R_{ss}$ stably under nonstationary strong noise and overlapping speech. **Mask-based statistical hybrid beamforming** trains a neural network to predict real nonnegative time–frequency masks $m_s(k,\ell), m_n(k,\ell)\in[0,1]$, then uses those masks to weight multichannel snapshots. The resulting spatial covariances determine the beamformer weights.
+
+MVDR enforces unit response for a specified steering vector. If the actual target transfer function differs, the beamformer can attenuate the target.
 
 ![Figure 97 Neural time–frequency mask-guided analytical beamforming (hybrid architecture bridge)](../figures_en/fig97_mask_guided_beamforming.png)
 
 **How to read Figure 97**: The diagram separates two distinct paths. The upper blue dashed branch is a **nonlinear statistical side-path**: the network predicts target and noise masks $m_s(k,\ell), m_n(k,\ell)$ from multichannel STFT features $\vec x(k,\ell)$, accumulates spatial covariances $\hat{\mathbf R}_{ss}(k)$ and $\hat{\mathbf R}_{nn}(k)$, and solves analytically for complex weights $\vec w(k)$.
 
-The lower green solid branch is a **strictly linear filtering main path**: the raw multichannel complex spectrum passes untouched by any neural synthesis, taking only the linear inner product $\vec w^H\vec x$ followed by iSTFT to reconstruct $\hat s[n]$—preserving speech naturalness with zero nonlinear artifacts and strong downstream ASR compatibility.
+The lower green branch applies the estimated weights to the original multichannel complex spectrum and reconstructs the output estimate $\hat s[n]$ by inverse STFT. For fixed weights, $\vec w^H\vec x$ is linear in its input.
+
+When the masks are estimated from the recording, changing the input can also change the weights, so the complete system need not obey superposition. Evaluate target response, perceptual quality, and downstream recognition error on the same recordings.
 
 At fixed bin $k$, defining class $c\in\{s,n\}$ mask weight sum $W_c=\sum_\ell m_{c,\ell}$ and floor $\epsilon>0$, the batch mask-weighted Spatial Covariance Matrix (SCM) is
 
@@ -977,6 +1021,8 @@ $$\begin{aligned}
 \end{aligned}$$
 
 falling back smoothly to prior valid weights, DSB, or reference-mic passthrough whenever masks vanish or condition numbers spike.
+
+<a name="sec-5-9-1"></a>
 
 #### 5.9.1 Practical RTF Estimation (CS vs. CW) and Algebraic Unity of Mask-Based Beamformers
 
@@ -1101,6 +1147,8 @@ Figure 68 illustrates this cleanly on a noiseless $500\ \mathrm{Hz}+1500\ \mathr
 
 Whenever a reliable RTF $\vec a$ with $g=\vec w^H\vec a\ne 0$ is available, divide by conjugate $\vec w/g^*$ to lock zero-phase reference alignment. Likewise, Eq. (5-25) requires a scalar mask shared across all channels; applying per-channel square-root masks before covariance estimation alters inter-channel amplitude ratios and, if masks vary across frames, can raise the rank of the target covariance (see [E05-12](#e05-12)).
 
+<a name="sec-5-9-2"></a>
+
 #### 5.9.2 Executable Baselines and Deployment Checks
 
 This book's [`beamforming.py`](../codes/chapters/ch05/core/beamforming.py) provides pure-NumPy implementations of DSB, spherical coherence, relatively loaded superdirective/MVDR, LCMV, orthogonal-blocking GSC, and single-channel Wiener post-filtering. The module standardizes on $Y=\vec w^H\vec x$ and STFT layout `(channel, freq, frame)`—call `swapaxes(0, 1)` before interfacing with Chapter 8's `(freq, channel, frame)` layout—and uses `np.linalg.solve` throughout while rejecting singular or non-Hermitian inputs.
@@ -1112,6 +1160,8 @@ Before reusing third-party open-source beamforming libraries (interface summarie
 1. **BAN scaling and RTF normalization convention**: some open-source implementations omit the $/M$ factor inside Eq. (5-27)'s square root (shifting output amplitude by $\sqrt M$), and several RTF estimators do not divide by the reference channel internally—callers must normalize explicitly and guard against reference-channel notches;
 2. **Hard-coded rank-$1$ trace shortcut in SDW-MWF**: general full-rank targets require solving Eq. (5-13), $(\mathbf R_{ss}+\mu\mathbf R_{nn})\vec w=\mathbf R_{ss}\vec e_r$; substituting the rank-$1$ trace denominator $\mu+\operatorname{tr}(\mathbf R_{nn}^{-1}\mathbf R_{ss})$ produces systematic weight bias in reverberant full-rank fields ([E05-11](#e05-11) gives an exact counterexample);
 3. **Speech-enhancement waveform vs. acoustic-imaging power maps**: spherical-harmonic toolkits (`sound_field_analysis`, SAF) target modal encoding, acoustic-imaging packages (Chapter 12's Acoular DAMAS/CLEAN-SC) emit spatial sound-power heatmaps rather than playable enhanced speech, and real-time voice-call quantile noise trackers are lightweight approximations rather than full IMCRA/OM-LSA implementations.
+
+<a name="sec-5-10"></a>
 
 ### 5.10 Comprehensive Comparison of Beamforming Algorithms
 
@@ -1130,7 +1180,9 @@ The table below compares all ten representative beamforming methods across optim
 | Mask + MVDR/GEV | DNN masks $\to$ SCM $\to$ analytical solve | Multichannel STFT + masks | CW/Souden keep phase; GEV-BAN drifts | High batch latency; moderate causal streaming | Mask leakage, out-of-domain array shift | DNN inference + linear solve |
 | End-to-End Neural | Loss-driven complex spectrum / waveform | Labeled data & fixed geometry | Loss-driven, no hard guarantee | Modeled directly; set by lookahead frames | Cross-geometry generalization, NPU cost | Deep neural forward pass |
 
-**Three-tier engineering selection guide**: Tier 1 (DSB / Superdirective / DMA) is purely geometric with zero convergence latency, traded off by aperture and WNG headroom; Tier 2 (MVDR / LCMV / GSC / MWF / SDW-MWF) tracks unknown interference via online second-order statistics where preventing target leakage is the primary engineering constraint; Tier 3 (mask-hybrid / all-neural spectro-spatial filters) solves statistical estimation under nonstationary interference and overlapping talkers—industrial far-field ASR and conferencing still widely favor "causal mask + CW/Souden MVDR + WNG guard."
+A geometric design such as DSB, a fixed superdirective beam or a DMA needs no adaptation interval. Its useful range depends on the aperture and white-noise gain. MVDR, LCMV, GSC, MWF and SDW-MWF use second-order statistics to track interference. When estimating those statistics online, check for target leakage.
+
+With nonstationary interference or overlapping talkers, a learned mask can guide the statistical estimate, or a neural system can estimate the output directly. A practical far-field ASR or conferencing design combines a causal mask with CW or Souden MVDR and a white-noise-gain check.
 
 Referenced to Microphone $r$ ($\vec e_r$), linear beamformer **Noise Reduction** is defined as
 
@@ -1160,6 +1212,8 @@ P_{in}&=P_i+\|\vec w\|_2^2,\qquad
 
 These four rows distill the entire chapter's trade-offs: MVDR lifts output SINR by over $13\ \mathrm{dB}$ to $+2.76\ \mathrm{dB}$, yet its sharper mainlobe attenuates the $10^\circ$-mismatched target by $1.90\ \mathrm{dB}$; LCMV's hard null spends extra white-noise and target margin, yielding slightly lower output SINR ($2.66\ \mathrm{dB}$) than MVDR; loaded MVDR recovers higher WNG ($5.27\ \mathrm{dB}$) and gentler target loss ($-1.46\ \mathrm{dB}$) at the price of a shallower interferer null.
 
+<a name="sec-5-10-1"></a>
+
 #### 5.10.1 Further Reading: Kumatani et al.'s Far-Field Speech Array Survey
 
 A recommended deep dive is the survey by Kumatani, McDonough, and Raj (*IEEE SPM*, 2012, 29(6):127–140; [DOI](https://doi.org/10.1109/MSP.2012.2205285); [hosted PDF](https://course.ece.cmu.edu/~ece792/handouts/KumataniEtAl12.pdf)). Their Tables 4–5 report the fourth decoding pass after acoustic-model adaptation on room-playback TIMIT benchmarks ($T_{60}\approx 525\ \mathrm{ms}$, $37$ speakers, $3241$ words), vividly illustrating the physical conclusions of §§5.3 and 5.8.
@@ -1167,6 +1221,8 @@ A recommended deep dive is the survey by Kumatani, McDonough, and Raj (*IEEE SPM
 Specifically, a compact $8.4\ \mathrm{cm}$ diameter $32$-mic rigid Eigenmike using spherical-harmonic superdirective beamforming holds ASR Word Error Rate (WER) steady at $10.2\%$ ($28^\circ$) and $9.7\%$ ($68^\circ$), outperforming DSB on the same sphere ($12.0\%/13.5\%$). By contrast, a $1.26\ \mathrm{m}$ $64$-mic linear array achieves $9.3\%$ at $28^\circ$ but degrades to $12.8\%$ near endfire ($68^\circ$) due to projected aperture foreshortening. Bear in mind that objective front-end SNR gains do not automatically translate into lower back-end ASR WER—front-end and back-end should be co-validated.
 
 > **Chapter Summary**: DSB anchors the WNG ceiling $M$; superdirective arrays and DMAs trade WNG for low-frequency directivity subject to airtight matching; MVDR/MPDR, LCMV, Frost, and GSC solve constrained minimum variance across complementary structures while SDW-MWF unifies spatial and spectral MSE trade-offs; MCRA, LSA, and OM-LSA suppress residual background noise; rigid spherical harmonics unlock isotropic 3D steering; and mask-based statistical hybrids (CS/CW/Souden/GEV) plus all-neural spectro-spatial filters extend beamforming into strongly reverberant, nonstationary scenes. Evaluate every beamformer jointly on target distortion, $\mathrm{WNG}_{\mathrm{dB}}$, noise reduction, latency, and downstream task metrics.
+
+<a name="sec-5-11"></a>
 
 ### 5.11 Chapter Exercises
 

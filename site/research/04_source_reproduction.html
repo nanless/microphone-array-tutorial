@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>源码获取与独立复现记录 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -456,14 +456,15 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>在仓库根目录执行以下三条命令，即可完成核心代码、主音频清单与本地上游源码的只读核验：</p>
 <pre><code class="language-bash">.venv/bin/python -m unittest discover -s tests -p 'test_codes*.py' -v
 .venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py --check
-.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report tmp/source-verification.json
+.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify
 </code></pre>
+<p>已保存的 129 项核验记录中有 22 项稀疏选集不匹配，另有 1 项本地改动，遇到这些状态时最后一条命令返回非零。需要保存诊断时可按第 4 节示例另加 <code>--report</code> 并指定写入路径。</p>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="3-aligning-data-interfaces" class="anchor-alias" aria-hidden="true"></span><span id="3-对齐数据接口" class="anchor-alias" aria-hidden="true"></span><span id="5-required-fields-for-logging-reproduction-results" class="anchor-alias" aria-hidden="true"></span><span id="5-记录结果的必要字段" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2dd95e0690" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3ec1a7d79f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ae84a2099" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-96ac81c5a8" class="anchor-alias" aria-hidden="true"></span><span id="2-统一契约与核验约定" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-dc4f3bc5ff">2. 统一契约与核验约定</h2>
 <p>全书各章的上游契约审计脚本与音频生成器均复用 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/io_contracts.py"><code>io_contracts.py</code></a> 的同一套只读安全规则，后续章节不再逐一重复声明。</p>
 <blockquote>
 <p><strong>统一复现与只读核验约定</strong></p>
 <ol>
-<li><strong>默认只读输出</strong>：审计脚本不带 <code>--report</code> / <code>--output</code> 时仅向标准输出打印严格 JSON，不改动仓库内任何文件；显式传入 <code>--report</code> 时仅允许原子写入各自指定的 <code>*_current.json</code> 报告或仓库外的普通文件路径，历史归档报告保持原字节不变。</li>
+<li><strong>默认只读输出</strong>：审计脚本不带 <code>--report</code> / <code>--output</code> 时仅向标准输出打印严格 JSON，不改动仓库内任何文件；显式传入 <code>--report</code> 时仅允许原子写入各脚本指定的当前报告（路径见第 5 节，如第 2 章的 <code>upstream_model_contracts.json</code>）或仓库外的普通文件路径，历史归档报告保持原字节不变。</li>
 <li><strong>本地写前守卫</strong>：写报告与写音频前统一检查普通父目录链、禁止词法 <code>..</code>、符号链接、硬链接及非普通目标，严格拒绝重复 JSON 键、非有限浮点数与将布尔值当作数值参数。上述检查面向本地非并发流程，不宣称消除操作系统级并发竞态或保证断电持久性。</li>
 <li><strong>源码直编与身份分栏</strong>：执行上游 Python 源码时直接从已核验的原始字节在内存中编译执行，绕过已有 <code>.pyc</code> 缓存且不修改 <code>_downloads/</code>；报告中把“完整稀疏选集核验状态”与“本次实际载入的原源码/许可摘要”分栏登记，且获取工具报告中的 <code>execution: not_run</code> 仅代表获取工具本身不执行上游代码。</li>
 <li><strong>如实保留负面发现</strong>：上游原生异常、数值截断、无峰静音输出、编译可移植性失败以及可选依赖缺失均原样记录，不通过修改上游源码或删除失败用例来制造“全部通过”的假象。</li>
@@ -620,7 +621,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report tmp/source-verification.json
 .venv/bin/python codes/chapters/ch00/upstream/fetch_archives.py --verify --report tmp/archive-verification.json
 </code></pre>
-<p>当前 129 项锁表在离线 <code>--verify</code> 下的真实基线状态（见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json"><code>SOURCE_STATUS.json</code></a>）为：<strong>89 项 <code>source_verified</code></strong>、<strong>22 项历史稀疏规则不匹配（<code>source_selection_mismatch</code>）</strong>、<strong>17 项仅索引（<code>index_only</code>，因缺少明确开源许可或非商业限制不自动下载）</strong>，以及 <strong>1 项既有本地修改工作树失败</strong>（AEC Challenge 缓存）；<a href="../00_math-foundations.html">第 0 章</a>纯 NumPy 自包含，无外部锁项。</p>
+<p>129 项 Git 来源上次保存的离线 <code>--verify</code> 状态（见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json"><code>SOURCE_STATUS.json</code></a>）为：<strong>89 项 <code>source_verified</code></strong>、<strong>22 项历史稀疏规则不匹配（<code>source_selection_mismatch</code>）</strong>、<strong>17 项仅索引（<code>index_only</code>，因缺少明确开源许可或非商业限制不自动下载）</strong>，以及 <strong>1 项既有本地修改工作树失败</strong>（AEC Challenge 缓存）；<a href="../00_math-foundations.html">第 0 章</a>纯 NumPy 自包含，无外部锁项。</p>
 <p><a id="overview-source-entrypoints"></a></p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="10-two-source-entry-points-from-the-book-overview-synchronization-interfaces-and-meeting-scoring" class="anchor-alias" aria-hidden="true"></span><span id="10-导读的两个来源入口同步接口与会议评分" class="anchor-alias" aria-hidden="true"></span><span id="fetching-verification-and-current-ground-truth-status" class="anchor-alias" aria-hidden="true"></span><span id="libricss-why-the-scoring-protocol-is-part-of-system-input" class="anchor-alias" aria-hidden="true"></span><span id="libricss评分协议也是系统输入的一部分" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-103bf11b8a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3d34e59878" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a04e37fd68" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c3b689ad06" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c6545a4faa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d50665334b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dcf88e17a0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f318eaba50" class="anchor-alias" aria-hidden="true"></span><span id="wasn-separating-clock-drift-estimation-from-known-rate-resampling" class="anchor-alias" aria-hidden="true"></span><span id="wasn先区分估计时钟与按已知时钟重采样" class="anchor-alias" aria-hidden="true"></span><span id="获取核验与当前真实状态" class="anchor-alias" aria-hidden="true"></span><span id="41-导读推荐的两个核心源码入口wasn-与-libricss" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 导读推荐的两个核心源码入口：WASN 与 LibriCSS</h3>
 <ul>

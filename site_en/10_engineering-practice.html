@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 10 · Real-Time Systems, Evaluation & Deployment · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -726,7 +726,7 @@ $$</p>
 <p>On embedded and gateway Linux devices, ALSA (Advanced Linux Sound Architecture) distinguishes interruption causes via negative error codes: <code>-EPIPE</code> marks capture overrun or playback underrun, <code>-ESTRPIPE</code> marks hardware suspend (distinct from VAD hangover), <code>-ENODEV</code> marks device disconnect, and virtual echo-reference plugins may return <code>-ENODATA</code> before linked playback starts.</p>
 <p>Match recovery actions to the error code (<a href="https://www.alsa-project.org/alsa-doc/alsa-lib/pcm.html">official ALSA PCM documentation</a>): try <code>snd_pcm_resume</code> on <code>-ESTRPIPE</code> before falling back to <code>snd_pcm_prepare</code>, while waiting for playback readiness on <code>-ENODATA</code> outside <code>snd_pcm_recover</code>.</p>
 <p>Importantly, driver recovery does not guarantee a gapless physical timeline. Although <a href="https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html"><code>snd_pcm_resume</code></a> can preserve unread FIFO samples across suspend, independent crystal oscillators keep ticking so cross-device clock offsets can jump. Record an exact dropped-sample count only when hardware counters or monotonic timestamps verify $N$ lost samples; otherwise record the gap length as unknown (<code>null</code>) and explicitly trigger AEC, SRC, and WPE history realignment.</p>
-<p><strong>Real-hardware loopback and driver-timestamp benchmark (MacBook Air).</strong> To inspect how driver callback timestamps relate to physical acoustic loopback offsets, we opened a $48\ \mathrm{kHz}$ full-duplex Core Audio + PortAudio stream on a MacBook Air (<code>Mac17,3</code>), capturing with the built-in mono mic while playing the same chirp on the built-in stereo speakers (English guide in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md#macbook-audio-latency">MacBook Air latency notes</a>; immutable original capture archive in <code>codes/chapters/ch10/examples/macbook_audio_latency/</code>):</p>
+<p><strong>Real-hardware loopback and driver-timestamp benchmark (MacBook Air).</strong> To inspect how driver callback timestamps relate to physical acoustic loopback offsets, we opened a $48\ \mathrm{kHz}$ full-duplex Core Audio + PortAudio stream on a MacBook Air (<code>Mac17,3</code>), reading one application channel from the built-in input and submitting the same chirp to both channels on the built-in output. The logs do not identify the physical transducers serving those channels (English guide in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md#macbook-audio-latency">MacBook Air latency notes</a>; immutable original capture archive in <code>codes/chapters/ch10/examples/macbook_audio_latency/</code>):</p>
 <ul>
 <li><strong>Total acoustic round-trip offset (Playback Buffer → Speaker → Air → Mic → Capture Buffer)</strong>: injecting a $20\ \mathrm{ms}$, $900\text{--}4500\ \mathrm{Hz}$ linear chirp at playback index $n_{\mathrm{out}}$ and locating peak normalized cross-correlation $n_{\mathrm{in}}$ on the demeaned capture (muted max correlation $0.109$, active min $0.659$). Across $20$ trials at $128$-frame callbacks, the median offset was $5103$ samples ($106.31\ \mathrm{ms}$; reopening an identical stream gave $105.60\ \mathrm{ms}$); at $480$-frame callbacks, it was $5555$ samples ($115.73\ \mathrm{ms}$).</li>
 <li><strong>Forward-relay timestamp pairing and incremental buffer check (Capture → Software Delay Line → Playback)</strong>: on the same $128$-frame stream, we relayed the captured chirp back out through alternating $60\ \mathrm{ms}$ ($2880$ samples) and $100\ \mathrm{ms}$ ($4800$ samples) software delay lines, comparing double-echo acoustic spacing against forward $\mathrm{ADC}\to\mathrm{DAC}$ timestamp estimates:</li>
@@ -755,8 +755,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>The two definitions differ by about $92\ \mathrm{ms}$, reflecting a fixed offset between measurement conventions rather than isolating acoustic flight time alone. Increasing the software buffer from $60$ to $100\ \mathrm{ms}$ shifts both columns by about $40\ \mathrm{ms}$, confirming consistent incremental accounting while leaving fixed bias to be calibrated separately ($15{,}314$ total callbacks across four streams with zero <code>xrun</code>; arithmetic in Exercise <a href="#e10-17">E10-17</a>).</p>
-<p>On mobile platforms—especially Android phones, tablets, and automotive head units—watch closely for <strong>hidden preprocessing inside the OS Hardware Abstraction Layer (HAL)</strong>. Using the telephony preset <code>MediaRecorder.AudioSource.VOICE_COMMUNICATION</code> or a vendor-processed default route automatically activates built-in AGC, noise suppression, high-pass filtering, or platform AEC, distorting inter-mic phase differences and linear echo paths.</p>
+<p>The two definitions differ by about $92\ \mathrm{ms}$, showing a similar offset at the two settings in this run rather than isolating acoustic flight time alone. Increasing the software buffer from $60$ to $100\ \mathrm{ms}$ shifts both columns by about $40\ \mathrm{ms}$, confirming consistent incremental accounting while leaving fixed bias to be calibrated separately ($15{,}314$ total callbacks across four streams with no PortAudio overflow or underflow status flags reported; arithmetic in Exercise <a href="#e10-17">E10-17</a>).</p>
+<p>On Android, the audio policy manager maps a recording preset to a capture route and preprocessing effects according to the device configuration. <code>VOICE_COMMUNICATION</code> can use echo cancellation or automatic gain control when available. Channel-dependent gain, phase response or nonlinear processing can invalidate a calibrated beamformer or a linear echo-path model. Applying the same linear filter to every channel preserves relative phase where its response is nonzero. See the <a href="https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_COMMUNICATION">Android recording preset</a> and <a href="https://source.android.com/docs/core/audio/implement-pre-processing">AOSP capture configuration</a>.</p>
 <p>Although the Android Compatibility Definition Document (CDD) requires <code>VOICE_RECOGNITION</code> to disable AGC and noise suppression by default (making it a fallback on older devices), vendors may still keep mono-ASR equalization or pre-emphasis active. When capturing raw arrays via C++ Oboe or native AAudio on Android, lock down a clean path in three steps:</p>
 <ol>
 <li>Query <code>AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED</code> to confirm true unprocessed firmware support;</li>
@@ -1779,7 +1779,7 @@ $$</p>
 <ol>
 <li>
 <p><strong>ITU-T P.340 (Hands-free duplex classification)</strong>: Aggressive half-duplex RES/NLP that mutes the mic whenever far-end audio plays achieves $>50\ \mathrm{dB}$ single-talk ERLE while clipping user barge-in.</p>
-<p>ITU-T P.340 defines double-talk attenuation relative to nominal single-talk RMS $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ and double-talk levels $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ (<a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-P.340-200005-S!!PDF-E&amp;type=items">P.340 (05/2000), §8.1 Table 4 &amp; §8.2</a>):</p>
+<p>This example reproduces the May 2000 edition. For product acceptance, check the <a href="https://www.itu.int/rec/T-REC-P.340/en">applicable ITU edition</a>. That edition of P.340 defines double-talk attenuation relative to nominal single-talk RMS $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ and double-talk levels $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ (<a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-P.340-200005-S!!PDF-E&amp;type=items">P.340 (05/2000), §8.1 Table 4 &amp; §8.2</a>):</p>
 <p>$$
     \begin{aligned}
     A_{\mathrm{H,S,dt}}&=20\log_{10}(u_{\mathrm{S,st}}/u_{\mathrm{S,dt}}),\\
@@ -1864,10 +1864,10 @@ $$</p>
 <td>Strong cross-corpus ranking, yet still needs echo/double-talk &amp; P.808 checks</td>
 </tr>
 <tr>
-<td>SIGMOS (ITU-T P.804)</td>
-<td>Non-intrusive neural network, 7-D diagnostic scores</td>
-<td>$48\ \mathrm{kHz}$ fullband</td>
-<td>Pinpoints coloration, discontinuity, and reverb, yet remains subject to domain shift</td>
+<td><a href="https://github.com/microsoft/SIG-Challenge/tree/main/ICASSP2024/sigmos">Microsoft SigMOS (ICASSP 2024 release)</a></td>
+<td>Predicts seven score dimensions from labels related to the <a href="https://www.itu.int/rec/T-REC-P.804/en">ITU-T P.804 subjective method</a></td>
+<td>$48\ \mathrm{kHz}$ communication speech</td>
+<td>Screens for coloration, discontinuities and reverberation; validate predictions on unfamiliar conditions against listening tests</td>
 </tr>
 </tbody>
 </table></div>
@@ -2184,7 +2184,7 @@ $$</p>
 </table></div>
 <p>The bottom two rows expose a sharp evaluation trap: stale weights ($0.0050$ target loss + $0.0025$ noise) and subarray recomputation ($0$ target loss + $0.0075$ noise) produce <strong>nearly identical total MSE ($\approx 0.0075$) and NMSE ($\approx 1.50$)</strong>. Overall waveform MSE alone cannot tell "noisy but clear speech" from "speech completely canceled."</p>
 <p><img alt="Figure 73: Effective weights, target preservation, and waveforms after Channel 0 failure" src="../figures_en/fig73_channel_failure.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p>Figure 73 walks through all three views together: Panel (a) displays the effective channel weights after zeroing Channel 0 (stale weights keep opposite signs $-0.5/+0.5$ on Channels 1–2, while subarray recomputation aligns them to $+0.5/+0.5$); Panel (b) contrasts target preservation against total NMSE, showing identical $1.50$ NMSE with $0.00$ vs. $1.00$ target preservation; Panel (c) plots two $500\ \mathrm{Hz}$ cycles ($4\ \mathrm{ms}$), where the $500\ \mathrm{Hz}$ target disappears in stale weights (red dashed) and returns cleanly in phase after recomputation (green dash-dot).</p>
+<p>In Figure 73(a), after Channel 0 is zeroed, the original weights on Channels 1 and 2 remain $-0.5$ and $+0.5$. Recomputing the weights for the surviving subarray gives $+0.5$ on both channels. Panel (b) shows why NMSE alone cannot distinguish these outcomes: it is $1.50$ in both cases, while target preservation changes from $0.00$ to $1.00$. Panel (c) follows two cycles of the $500\ \mathrm{Hz}$ target over $4\ \mathrm{ms}$. The target vanishes with the original weights (red dashed) and reappears in phase with the recomputed weights (green dash-dot).</p>
 <p>Lower playback volume and audition the six companion WAVs:</p>
 <ul>
 <li><a href="../site/channel_audio/channel_reference.wav">Common target reference</a><audio class="audio-sample" controls preload="none" aria-label="Common target reference" src="../site/channel_audio/channel_reference.wav">Use the WAV link above to download.</audio></li>
@@ -2705,7 +2705,7 @@ $$</p>
 <p><a id="e10-28"></a></p>
 <span id="sec-u-03c8a938bf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b3d4e91d8b">E10-28: ITU-T P.340 Double-Talk Duplex Classification and ITU-T P.808 Crowdsourced Rater Screening</h3>
 <p>In hands-free testing with nominal single-talk RMS $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$, Candidates A, B, C achieve single-talk ERLEs of $48$, $35$, and $32\ \mathrm{dB}$ alongside double-talk RMS $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ of A $(0.04,0.20)$, B $(0.08,0.10)$, and C $(0.16,0.18)$.</p>
-<p>Candidate C's $4$ clips then enter ITU-T P.808 crowdsourced listening with $1$ trapping clip instructing score $1$ and $2$ gold clips (clean $4.8$, degraded $1.4$), requiring $|\Delta|\le 1.0$ on both gold clips and $r_{\mathrm{clean}}>r_{\mathrm{deg}}$. Six workers rate the clips below; perform P.340 classification, P.808 screened means, and objective blind-spot checks.</p>
+<p>Use the following synthetic ballots to examine P.808 screening. Each worker gives one integer vote from $1$ to $5$ for each of candidate C’s four clips, a trapping clip requesting a $1$, and two gold clips. Prior listeners gave the gold clips mean scores of $4.8$ and $1.4$. This exercise accepts both gold answers if their absolute deviations are at most $1.0$ and $r_{\mathrm{clean}}>r_{\mathrm{deg}}$. Classify the P.340 attenuation and compare the means before and after screening. See the <a href="https://www.itu.int/rec/T-REC-P.808-202106-I/en">five-category scale in P.808 Annex A</a>.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
 <tr>

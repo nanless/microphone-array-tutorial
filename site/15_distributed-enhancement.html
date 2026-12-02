@@ -2,7 +2,7 @@
 <link rel="canonical" href="13_distributed-enhancement.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 13 章 · 分布式麦克风协同增强 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1145,7 +1145,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 </tr>
 <tr>
 <td><strong>SRO 感知 DANSE</strong>（Didier 等，2023）</td>
-<td>追踪跨帧相干漂移估计频偏，在线拆分为逐频点分数相位旋转与整数帧移滑移（非频率平坦常数相移）</td>
+<td>用跨帧相干漂移估计频偏，通过整样本滑移和逐频点相位校正补偿</td>
 <td>假定几何近似静止且观测窗内 SRO 恒定；丢包与时钟跳变须另配门控保护（上游估计器见 §13.15）</td>
 </tr>
 <tr>
@@ -1406,7 +1406,7 @@ P_k[\ell]
 </tbody>
 </table></div>
 <p>选型时，稳态或温漂慢变场景可优先试 DWACD，强混响大跨度房间可选 DXCP-PhaT；而引用公开会议榜单时，不能把数据集名称直接等同于多设备盲 SRO 闭环收益。</p>
-<p><strong>WOLA-SRO 整帧滑移与分数频域相位补偿。</strong> 拿到频偏估计 $\varepsilon = (f_{s,q} - f_s)/f_s$ 后，WOLA 链路无需另架时域重采样器，可直接在缓冲读取与 STFT 频域内联合补偿。当远端采样时钟比本地快（$\varepsilon > 0$）时，在同一个物理帧起始时刻 $t_\ell = \ell H / f_s$，远端已经多采出了 $\delta(\ell) = \varepsilon\ell H$ 个样本。要把远端波形“追齐”到本地时刻，先在环形缓冲区里把读指针向前跨过整数部分 $m_\ell$，再在频域把剩下的不足半个样本的余量 $\Delta_\ell$ 继续向前微调——两步都往同一方向补足前移量，这正是下面“双正号”的物理来历。</p>
+<p><strong>WOLA-SRO 的整样本滑移与分数相位补偿。</strong> 设远端采样率为 $f_{s,q}=f_s(1+\varepsilon)$，两个设备在零时刻对齐。到本地第 $\ell$ 帧起点 $t_\ell=\ell H/f_s$，远端相对于本地多采了 $\delta(\ell)=\varepsilon\ell H$ 个样本。可以在缓冲区先移动最接近该偏移的整数样本数 $m_\ell$，再在频域补偿带正负号的余量 $\Delta_\ell$。</p>
 <p>在 §13.2 前向傅里叶核 $e^{-\mathrm{j}2\pi k r / N}$ 下，将一帧长度为 $N$ 的信号向左提前（读取更靠后的采样点 $r + \Delta$）等价于在频点 $k$ 上乘以正相位因子 $e^{+\mathrm{j}\frac{2\pi k}{N}\Delta}$；同时式(13-23)已表明，$\varepsilon > 0$ 时远端未补偿复谱带负相位滞后 $X_q[k,\ell] \approx X_1[k,\ell]\exp(-\mathrm{j}\frac{2\pi k}{N}\varepsilon\ell H)$。</p>
 <p>据此，将第 $\ell$ 帧的累积样本漂移 $\delta(\ell) = \varepsilon\ell H$ 拆成最近整数滑移 $m_\ell$ 与残余分数偏移 $\Delta_\ell$：</p>
 <p>$$\begin{aligned}
@@ -1416,7 +1416,8 @@ m_\ell
 &=\operatorname{round}\!\big(\delta(\ell)\big)\in\mathbb{Z},
 \qquad |\Delta_\ell|\le 0.5.
 \end{aligned}$$</p>
-<p>对应该物理帧的远端对齐样本位于 $x_q[\ell H + \delta(\ell) + r] = x_q[\ell H + m_\ell + r + \Delta_\ell]$（$r = 0, \ldots, N - 1$）。第一步将环形缓冲区读指针<strong>前移 $+m_\ell$ 点</strong>，取出整帧滑移序列 $x_q^{(\mathrm{slip})}[r] = x_q[\ell H + m_\ell + r]$。与真正对齐的序列相比，它仍相差索引前移 $+\Delta_\ell$，即 $x_q^{(\mathrm{true})}[r] = x_q^{(\mathrm{slip})}[r + \Delta_\ell]$。</p>
+<p>在帧内第 $r$ 个采样时刻，$r=0,\ldots,N-1$，精确的远端索引为 $(\ell H+r)(1+\varepsilon)=\ell H+r+m_\ell+\Delta_\ell+\varepsilon r$。其中 $\varepsilon r$ 是从本帧起点到该采样时刻又积累的漂移。</p>
+<p>如果一个窗内的漂移足够小，可把偏移固定为帧首的 $\delta(\ell)$，将远端索引近似为 $\ell H+r+m_\ell+\Delta_\ell$。先移动读指针 $+m_\ell$ 个样本，取出 $x_q^{(\mathrm{slip})}[r]=x_q[\ell H+m_\ell+r]$，再对这一帧近似施加分数移位 $+\Delta_\ell$。当 $r=0$ 时，上述索引近似与精确映射相同。</p>
 <p>第二步对第 $k$ 频点（$f_k = k f_s / N$）的复正弦分量代入时域前移 $r \mapsto r + \Delta_\ell$，直接导出频域相位补偿公式：</p>
 <p>$$\begin{aligned}
 x_q^{(\mathrm{slip})}[r+\Delta_\ell]
@@ -1433,7 +1434,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 </ul>
 <p>代入一组典型参数即可直观感受跳变与回拉：取 $f_s = 16\,\mathrm{kHz}$、$N = 512$、$H = 256$、$\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，考察 $k = 64$（$f_k = 2\,\mathrm{kHz}$）：第 $\ell = 10$ 帧累积漂移 $\delta(10) = 0.256$ 点，故 $m_{10} = 0$、$\Delta_{10} = +0.256$，频域乘以正相移 $+\frac{2\pi\cdot 64}{512}(+0.256) = +0.064\pi \approx +0.201\,\mathrm{rad}$（$+11.52^\circ$）。</p>
 <p>推进到第 $\ell = 20$ 帧时 $\delta(20) = 0.512$ 点，此时 $m_{20} = +1$（读指针前移跳过 $1$ 点），余量翻负为 $\Delta_{20} = -0.488$，频域相移自动转为 $-\,0.122\pi \approx -0.383\,\mathrm{rad}$（$-21.96^\circ$），把多跳的 $0.488$ 点顺滑拉回。</p>
-<p>这一频域近似依赖两项失效边界：一是单帧内总漂移满足 $|\varepsilon| N \ll 1$——例如 $\varepsilon = 100\,\mathrm{ppm}$、$N = 512$ 时 $|\varepsilon| N = 0.0512 \ll 1$，而 $|\varepsilon| N \gtrsim 0.5$ 时须退回时域加窗 sinc 或 Farrow 重采样；二是信号严格带限于 Nyquist 以下，因为对 $x[n] = (-1)^n$ 在 Nyquist 频点旋转后取实部会把幅度乘以 $\cos(\pi\Delta_\ell)$（$|\Delta_\ell| = 0.5$ 时归零），定量验证见 <a href="#e13-21">E13-21</a>。</p>
+<p>这一近似要求单帧内漂移满足 $|\varepsilon|N\ll1$。取 $N=512$、$\varepsilon=100\,\mathrm{ppm}$，窗末 $r=511$ 处漏计的漂移是 $0.0511$ 个样本。若帧内漂移超过相位误差预算，应使用逐样本重采样。信号还应严格带限于 Nyquist 频率以下。以 $x[n]=(-1)^n$ 为例，Nyquist 系数经旋转并取实部后，幅度乘以 $\cos(\pi\Delta_\ell)$；当 $|\Delta_\ell|=0.5$ 时，因 $\cos(\pi/2)=0$ 而完全消失。</p>
 <p>若系统除盲 DANSE 外还需跨节点定位或 DASF-LCMV 零陷控制，则需先完成<strong>节点几何自定位</strong>：常见方法包括多源 TDOA 距离约束的多维标度（MDS）反演，或利用三维扩散声场相干模型 $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$ 盲估节点间距 $d_{uv}$。下表对比了四类传输物理层的同步与丢包特征：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
@@ -1874,7 +1875,7 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <li>Bertrand, A. 等，IWAENC 2010（<a href="https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf">作者全文</a>）：§II-C 与 §III 讨论频域 SDW-MWF 接入加权重叠相加（WOLA）框架时的 $\sqrt{\text{Hann}}$ 窗重叠、指数协方差递推与在线实现细节。</li>
 <li>Szurley, J.、Bertrand, A. 与 Moonen, M.，<em>Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks</em>，<em>IEEE Transactions on Signal and Information Processing over Networks</em> 3(1), 130–144, 2017（<a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">技术报告 15-87</a>）：提出基于树形逐跳求和与发送端逆变换规范化 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ 的 TI-DANSE 算法及收敛证明。</li>
 <li>Serizel, R.、Moonen, M.、Van Dijk, B. 与 Wouters, J. (2014) 及 Hassani, A.、Bertrand, A. 与 Moonen, M.，<em>GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks</em>，2016（<a href="https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf">作者稿</a>）：系统推导噪声白化 GEVD 低秩目标协方差重构与顺序 GEVD-DANSE 收敛分析。</li>
-<li>Didier, P.、van Waterschoot, T.、Doclo, S. 与 Moonen, M.，<em>Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks</em>，<em>IEEE Open Journal of Signal Processing</em> 4, 71–79, 2023（<a href="https://arxiv.org/html/2211.02489v2">arXiv:2211.02489v2</a>）：将跨帧相干漂移 SRO 估计、逐频点线性相位补偿与整数帧移滑移融入在线 DANSE。</li>
+<li>Didier, P.、van Waterschoot, T.、Doclo, S. 与 Moonen, M.，<em>Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks</em>，<em>IEEE Open Journal of Signal Processing</em> 4, 71–79, 2023（<a href="https://arxiv.org/html/2211.02489v2">arXiv:2211.02489v2</a>）：将跨帧相干漂移 SRO 估计、逐频点线性相位补偿与整样本滑移融入在线 DANSE。</li>
 <li>Didier, P. 等，TI-GEVD-DANSE（EUSIPCO 2024，<a href="https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf">作者稿</a>）与 TI-DANSE$^+$（<a href="https://arxiv.org/html/2506.20001v1">2025 会议论文</a>；<a href="https://arxiv.org/html/2506.02797v2">2026 扩展稿</a>）：分别讨论树形 GEVD 的共享坐标规范化，以及根节点保留子树部分和、跨广播版本统计隔离与收敛加速。</li>
 <li>TI-dMWF（<a href="https://arxiv.org/html/2607.05561v1">2026 预印本</a>）：在全局源与严格局部源二分且互不相关的结构假设下，给出两趟树上传递的非迭代分布式 MWF 求解路线。</li>
 <li>Musluoglu, C. 与 Bertrand, A. (<em>Part I</em>) 及 Musluoglu, C.、Hovine, C. 与 Bertrand, A. (<em>Part II</em>)，<em>A Unified Algorithmic Framework for Distributed Adaptive Signal Fusion</em>，<em>IEEE Transactions on Signal Processing</em> 71, 1863–1878 &amp; 1879–1894, 2023；以及 Markovich-Golan, S.、Gannot, S. 与 Cohen, I.，<em>IEEE Transactions on Audio, Speech, and Language Processing</em> 21(2), 343–356, 2013（EUSIPCO 2012）：前者建立统一分布式 MWF、MVDR、GEVD 与约束 LCMV 的 DASF 子空间投影框架，后者提出全连接 WASN 中的分布式多约束 GSC/LCMV 架构。</li>

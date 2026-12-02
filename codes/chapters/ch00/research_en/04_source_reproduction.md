@@ -39,8 +39,10 @@ Run these three commands from the repository root to verify core code, the main 
 ```bash
 .venv/bin/python -m unittest discover -s tests -p 'test_codes*.py' -v
 .venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py --check
-.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report tmp/source-verification.json
+.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify
 ```
+
+The saved verification record includes 22 sparse-selection mismatches and one modified checkout among 129 projects. When these states are present, the last command exits with a nonzero status. To save a diagnostic report, add `--report` with an explicit destination as shown in section 4.
 
 ## 2. Shared Contract & Verification Conventions
 
@@ -48,7 +50,7 @@ All chapter upstream contract runners and audio generators share one read-only s
 
 > **Shared Reproduction & Read-Only Audit Conventions**
 >
-> 1. **Read-only by default**: Running an audit runner without `--report` / `--output` prints strict JSON to `stdout` without touching disk. Passing `--report` writes atomically only to that tool's designated `*_current.json` report or an ordinary file path outside the repository, keeping archival historical reports byte-identical.
+> 1. **Read-only by default**: Running an audit runner without `--report` / `--output` prints strict JSON to `stdout` without touching disk. Passing `--report` writes atomically only to the current report path designated by that tool (see section 5, including Chapter 2's `upstream_model_contracts.json`) or an ordinary file path outside the repository, keeping archival historical reports byte-identical.
 > 2. **Local pre-write guards**: Before writing reports or audio directories, tools verify regular parent chains, reject lexical `..`, symlinks, hardlinks, and non-regular destinations, and disallow duplicate JSON keys, non-finite floats, or booleans masquerading as numeric parameters. These bounded local checks do not claim immunity against concurrent OS filesystem races or power-loss durability.
 > 3. **Direct-source execution & split provenance**: Python upstream audits compile and execute verified raw source bytes directly in memory (bypassing pre-existing `.pyc` caches without mutating `_downloads/`). Reports log full sparse-selection status separately from the exact source and license files actually loaded, and `execution: not_run` in fetch reports strictly reflects that the fetcher itself never runs upstream code.
 > 4. **Honest negative findings**: Upstream exceptions, silent integer truncation, unidentifiable all-zero peaks, C portability bugs, and missing optional dependencies are logged verbatim rather than patched away to manufacture synthetic passes.
@@ -115,7 +117,7 @@ Official URLs, exact pinned commit revisions, license metadata, and sparse-check
 .venv/bin/python codes/chapters/ch00/upstream/fetch_archives.py --verify --report tmp/archive-verification.json
 ```
 
-The current offline `--verify` ground truth across all 129 entries (archived in [`SOURCE_STATUS.json`](../SOURCE_STATUS.json)) is **89 `source_verified`**, **22 legacy `source_selection_mismatch`**, **17 `index_only`** (missing explicit open-source license or non-commercial restrictions), and **1 locally modified worktree failure** (AEC Challenge checkout); [Chapter 0](../../../../chapters_en/00_math-foundations.md) is 100% pure-NumPy with zero external lock entries.
+The saved offline `--verify` results across all 129 Git entries (archived in [`SOURCE_STATUS.json`](../SOURCE_STATUS.json)) are **89 `source_verified`**, **22 legacy `source_selection_mismatch`**, **17 `index_only`** (missing explicit open-source license or non-commercial restrictions), and **1 locally modified worktree failure** (AEC Challenge checkout); [Chapter 0](../../../../chapters_en/00_math-foundations.md) is 100% pure-NumPy with zero external lock entries.
 
 <a id="overview-source-entrypoints"></a>
 

@@ -6,6 +6,8 @@
 
 ## Chapter 13: Distributed Microphone Collaborative Enhancement
 
+<a name="sec-13-1"></a>
+
 ### 13.1 Why Multiple Nodes Exchange Sound
 
 #### Define the Collaborative Output Objective First
@@ -53,6 +55,8 @@ Before continuing, review [Chapter 5, §5.5.1 on Multichannel Wiener Filtering (
 
 To establish geometric intuition for why a single broadcast channel can incur zero estimation loss, §§13.2–13.11 begin at a single frequency bin under synchronous sampling and exact population second-order statistics. Sections 13.12–13.15 then introduce low-rank subspace estimation, WOLA three-clock timing, bitrate and memory budgets, and SRO or packet-loss recovery.
 
+<a name="sec-13-2"></a>
+
 ### 13.2 Writing Local Observations and Node-Specific References Separately
 
 #### Partitioning the Global Observation Vector by Node
@@ -88,6 +92,8 @@ $$\begin{aligned}
 Here $\phi_s \ge 0$ is real, and $\mathbf R_{nn}, \mathbf R_{xx} \in \mathbb{C}^{M \times M}$ are Hermitian positive semidefinite. Uncalibrated digital audio uses dimensionless squared units, becoming $\mathrm{Pa}^2$ once pressure-calibrated (with $\vec a$ and $\vec w$ dimensionless). Changing FFT scaling requires rescaling $\mathbf R_{xx}$, cross-correlation vectors, and $\phi_{d_u}$ identically.
 
 Keep one finite-sample nuance in mind: outer-product average $\frac{1}{L}\sum_{\ell=1}^L \vec x_\ell\vec x_\ell^H$ is an uncentered sample second moment that differs slightly from a centered sample covariance whenever the finite sample mean is nonzero ([Appendix A, E16-02](16_appendix-symbols-math.md#e16-02)). Sections 13.3–13.11 use exact population moments, while §13.15 specifies integer-period steady-window averages on synthetic waveforms.
+
+<a name="sec-13-3"></a>
 
 ### 13.3 What Centralized MWF Actually Minimizes
 
@@ -134,6 +140,8 @@ In practical deployments where clean $d_u$ is unobserved, Voice Activity Detecti
 Equation (13-3) also matches unweighted MWF, i.e., the speech-distortion-weighted SDW-MWF of [Chapter 5](05_beamforming.md) at $\mu = 1$. When $\mathbf R_{nn} \succ 0$ and the target is rank one ($\mathbf R_{ss} = \phi_s\vec a\vec a^H$), distinct node penalties $\mu_u > 0$ keep every centralized optimal weight collinear with $\mathbf R_{nn}^{-1}\vec a$, altering only the scalar Wiener gain.
 
 For multi-source or higher-rank targets ($\operatorname{rank}(\mathbf R_{ss}) \ge 2$), optimal weights stay inside the shared noise-weighted target subspace but need not stay collinear, so distinct $\mu_u$ can rotate directions inside that subspace. Because the sequential convergence theorem in §13.10 requires $Q = S$ and maps all node costs onto a common reference target, sharing a subspace alone does not guarantee convergence when nodes use different $\mu_u$.
+
+<a name="sec-13-4"></a>
 
 ### 13.4 Reference Scale and Conjugation in the Rank-One Model
 
@@ -196,6 +204,8 @@ By Eq. (13-6), Node 2's optimal weight doubles and its absolute MSE $J_2^\star =
 
 Averaging unnormalized MSEs across nodes lets the loudest node dominate the score and distort rankings. In code, also verify complex $c_u$ conjugation: for $c_u = 1 + \mathrm{j}$, $\vec w_u^\star$ carries $c_u^* = 1 - \mathrm{j}$ so $(\vec w_u^\star)^H\vec x$ restores phase $1 + \mathrm{j}$ ([E13-01](#e13-01); [Chapter 5, E05-11](05_beamforming.md#e05-11)).
 
+<a name="sec-13-5"></a>
+
 ### 13.5 Compressed Covariance and Effective Global Weights
 
 #### Broadcast Streams Are Linear Combinations of Local Sensors
@@ -244,6 +254,8 @@ Watch the conjugation order closely: if remote node $v$ transmits scalar $z_v = 
 
 Normalizing compressed columns internally for conditioning ($\mathbf T'_u = \mathbf T_u\mathbf D$) rescales local coefficients to $\vec h'_u = \mathbf D^{-1}\vec h_u$ while leaving effective global weight $\mathbf T'_u\vec h'_u = \mathbf T_u\vec h_u$ and physical output completely invariant ([E13-02](#e13-02)).
 
+<a name="sec-13-6"></a>
+
 ### 13.6 Proving Task-Specific Losslessness of Fixed Compression
 
 #### Squared Error Yields a Directly Verifiable Subspace Criterion
@@ -278,6 +290,8 @@ Conversely, if $\vec w_u^\star \notin \operatorname{range}(\mathbf T_u)$, even a
 Whenever the literature refers to "lossless compression," keep its exact scope in view: Eq. (13-11) guarantees **zero LMMSE loss for target $d_u$ under fixed second-order statistics**.
 
 It neither reconstructs individual remote raw waveforms from a scalar stream nor stays lossless if a non-collinear talker enters or noise statistics shift. Under non-Gaussian noise or nonlinear neural enhancers, linear projection need not retain higher-order statistics either (under joint Gaussianity, LMMSE coincides with general MMSE). We therefore write "lossless for the specified LMMSE task."
+
+<a name="sec-13-7"></a>
 
 ### 13.7 Spatially White Noise Benchmark: Combining Two Remote Microphones into One Stream
 
@@ -345,6 +359,8 @@ $$\begin{aligned}
 
 The centralized 4-mic weight and MSE $2/13$ are recovered exactly. Per Eq. (13-11), Node 2's centralized block $[4, -1]^\top / 13 = \frac{2}{13}[2, -1/2]^\top$ is parallel to $\vec f_2$, and stays parallel when Node 2 targets $d_2 = 2s$ (absolute MSE $8/13$, NMSE $2/13$).
 
+<a name="sec-13-8"></a>
+
 ### 13.8 Correlated-Noise Counterexample: Useful Observations Outside the Target Direction
 
 #### Change Only the Noise Covariance, and the Old Broadcast Fails
@@ -395,6 +411,8 @@ $$\tilde{\mathbf R}_1=
 \end{bmatrix}.$$
 
 Solving gives $\vec h_1^\star = [25, 4, 1]^\top / 69$, lifting back to centralized $[25, 4, 11, -24]^\top / 69$ and MSE $8/69$ (pre-scaling the broadcast by $1/69$ scales the third receiving coefficient up by $69$, leaving $\vec w_{1,\mathrm{eff}}$ unchanged). How Node 2 discovers $[11, -24]^\top$ automatically leads directly to DANSE.
+
+<a name="sec-13-9"></a>
 
 ### 13.9 Sequential DANSE: Updating Local Estimation and Outbound Broadcast Together
 
@@ -478,6 +496,8 @@ Figure 65 compares six fixed weight schemes under §13.7 white noise and §13.8 
 
 - **Panel (a) Spatially uncorrelated noise**: Local 2-mic processing incurs high distortion ($16/81 \approx 0.198$) and noise ($20/81 \approx 0.247$) for NMSE $4/9 \approx 0.444$; 4-mic centralized processing drops NMSE to $2/13 \approx 0.154$ ($4/169$ distortion + $22/169$ noise), matched identically by scalar broadcast $2x_3 - \frac{1}{2}x_4$ per Eq. (13-11).
 - **Panel (b) Correlated noise**: Centralized processing exploits inter-node correlation down to $8/69 \approx 0.116$; keeping the stale white-noise broadcast forfeits the blocking reference and stalls at $2/13 \approx 0.154$, while adapted broadcast $11x_3 - 24x_4$ restores $8/69 \approx 0.116$ losslessly, with white PCM diamonds matching analytical bar tops throughout.
+
+<a name="sec-13-10"></a>
 
 ### 13.10 Convergence Guarantees Across Sequential, Simultaneous, Relaxed, and Asynchronous Updates
 
@@ -628,6 +648,8 @@ Do not confuse asynchronous parameter updates with unsynchronized ADC sample clo
 
 On real devices, finite-snapshot variance, talker motion, broadcast-switch coordinate jumps, VAD errors, diagonal loading, transport jitter, and quantization all compound on top of these trajectories and are examined in §§13.13–13.15.
 
+<a name="sec-13-11"></a>
+
 ### 13.11 Multiple Targets and Network Topologies: Broadcast Dimension Governs Retained Directions
 
 #### Two Targets Cannot Be Verified Through a Single Weight Vector
@@ -712,6 +734,8 @@ $$\begin{aligned}
 
 This block-diagonal initialization guarantees invertibility for $\sigma_0^2 > 0$ while matching the new diagonal blocks and zeroing cross-covariances so that $\tilde{\mathbf R}_{ss, u}^{\mathrm{new}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{new}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{new}}$ vanishes in the new block, forcing the new branch's receiving weights to exact zero at rejoin time with zero glitch on live outputs. Briefly raising the forgetting rate under Cholesky checks then lets genuine cross-node correlations accumulate smoothly so the rejoining node merges seamlessly into collaboration.
 
+<a name="sec-13-12"></a>
+
 ### 13.12 GEVD and Recent Extensions: Which Step Each Method Modifies
 
 #### Noise Whitening Turns the Noise Metric into a Euclidean Metric
@@ -794,7 +818,7 @@ Recent work extends DANSE across low-rank subspace estimation, clock-drift compe
 | Extension | Algorithmic Link Modified | Proof Scope and Practical Boundaries |
 |---|---|---|
 | **GEVD-DANSE** (Hassani et al., 2016) | Performs local whitened GEVD low-rank $\hat{\tilde{\mathbf R}}_{ss}$ reconstruction before updating weights | Sequential updates have strict proofs; simultaneous updates are shown empirically; under-estimating rank alters the target |
-| **SRO-aware DANSE** (Didier et al., 2023) | Tracks inter-frame coherence drift into per-bin linear phase slopes plus integer hop slips (not flat phase) | Assumes quasi-static geometry and constant SRO over the window; packet drops and clock steps require gating (§13.15) |
+| **SRO-aware DANSE** (Didier et al., 2023) | Estimates rate offsets from inter-frame coherence drift and compensates them with whole-sample slips and per-bin phase shifts | Assumes quasi-static geometry and constant SRO over the window; packet drops and clock steps require gating (§13.15) |
 | **TI-GEVD-DANSE** (Didier et al., 2024) | Embeds local GEVD inside tree summation with shared cross-node coordinate normalization to stabilize scale | Normalization must transform filters and covariances together; low-rank truncation differs from full-rank proofs |
 | **TI-DANSE$^+$** (Didier et al., 2025/2026) | Retains per-branch subtree partial sums at the root for faster convergence and isolates batch statistics per broadcast version | Root dimension grows with node degree; topology or root changes require batch-isolated covariance tracking |
 
@@ -867,6 +891,8 @@ Every latent target or interferer must be observed either by all nodes network-w
 
 Watch the physical limit: non-iterative computation still requires sample covariance accumulation and multi-hop latency, and any local interferer heard by two or three neighbors—not all nodes—breaks the dichotomy.
 
+<a name="sec-13-13"></a>
+
 ### 13.13 Finite WOLA: Covariance Update, Broadcast Update, and Waveform Activation Span Three Distinct Instants
 
 #### From Single-Bin Models to Bounded Time-Domain Waveforms
@@ -925,6 +951,8 @@ Translating matrix equations into streaming WOLA code requires attention to four
 3. **WOLA COLA normalization and boundary frames**: With $\sqrt{\text{Hann}}$ analysis and synthesis windows at $50\%$ hop, only the **periodic** (DFT-even) Hann window satisfies unit COLA sum ([Chapter 0, §0.2.4](00_math-foundations.md#sec-0-2-4)); symmetric windows without overlap division introduce steady ripple. Check loop bounds so the last full frame is kept, and configure diagonal loading for ill-conditioned channels ([Bertrand et al. IWAENC 2010](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)).
 4. **Aligned correlation and VAD gating slices**: In cross-frame clock-drift trackers such as Dynamic Weighted Average Coherence Drift (DWACD, §13.15), correlation slices and VAD gating windows must cover the exact same sample interval so trailing speech never lets a noise-only slice pass the gate.
 
+<a name="sec-13-14"></a>
+
 ### 13.14 Budgeting Communication Bitrate, Matrix Memory, and Solver Compute
 
 #### Declare the Transmitted Signal Representation First
@@ -968,6 +996,8 @@ Figure 66 tracks Sequential, Simultaneous ($\alpha = 1$), and half-step Relaxed 
 
 - **Panel (a) Worst-node live NMSE**: Solid blue (Sequential) starts at $0.190$ at Solve 3 and spikes to $\approx 0.438$ at Solve 4 (matched by red dashed Simultaneous after Round 1), illustrating §13.9's stale-receiving-weight mismatch before Sequential reaches the centralized floor $8/69 \approx 0.116$ in $16$ solves versus $28$ for Simultaneous and $78$ for $\alpha = 0.5$ Relaxed.
 - **Panel (b) Global relative residual (log scale)**: Tracks $\max_u \epsilon_u$ from Eq. (13-22) down to $10^{-8}$. This is an offline oracle diagnostic using known $\mathbf R_{xx}$ (online devices track step or output deltas instead, and relative speed varies with initialization and noise).
+
+<a name="sec-13-15"></a>
 
 ### 13.15 Audio, Sampling Rate Offset, and Packet Loss: Honest Scoring on Finite Recordings
 
@@ -1039,7 +1069,7 @@ Major blind SRO families and meeting benchmarks built around Eq. (13-23) compare
 
 Start with DWACD for gradual crystal drift or DXCP-PhaT under heavy reverberation, and never cite a meeting-challenge name alone as proof of closed-loop multi-device blind SRO performance.
 
-**WOLA-SRO integer hop slip and fractional phase rotation.** Given estimated $\varepsilon = (f_{s,q} - f_s)/f_s$, WOLA pipelines compensate cumulative drift without a separate time-domain resampler by pairing a buffer slip with a per-bin phase factor. When a remote clock runs faster than the local reference ($\varepsilon > 0$), by local frame start $t_\ell = \ell H / f_s$ it has already produced $\delta(\ell) = \varepsilon\ell H$ extra samples. Catching up to the aligned physical instant first jumps the circular-buffer read pointer forward by nearest integer $m_\ell$, then nudges the frame forward by residual fraction $\Delta_\ell \in [-0.5, 0.5]$ in the frequency domain—two forward advances in the same direction, which explains why both signs below are positive.
+**Whole-sample slips and fractional phase compensation in WOLA.** Let the remote sampling rate be $f_{s,q}=f_s(1+\varepsilon)$ and suppose the two devices start together. At the start of local frame $\ell$, time $t_\ell=\ell H/f_s$, the remote sample count differs by $\delta(\ell)=\varepsilon\ell H$. Move the buffer read pointer by the nearest whole-sample shift $m_\ell$, then compensate the signed remainder $\Delta_\ell$ in the frequency domain.
 
 Under §13.2's forward Fourier kernel $e^{-\mathrm{j}2\pi k r / N}$, advancing a length-$N$ frame in time (reading later index $r + \Delta$) multiplies bin $k$ by **positive** phase $e^{+\mathrm{j}\frac{2\pi k}{N}\Delta}$, whereas Eq. (13-23) showed that a faster remote clock ($\varepsilon > 0$) leaves an uncompensated negative phase lag $X_q[k,\ell] \approx X_1[k,\ell]\exp(-\mathrm{j}\frac{2\pi k}{N}\varepsilon\ell H)$. Accordingly, split frame $\ell$'s cumulative drift $\delta(\ell) = \varepsilon\ell H$ into integer slip $m_\ell$ and fractional residual $\Delta_\ell$:
 
@@ -1051,7 +1081,9 @@ m_\ell
 \qquad |\Delta_\ell|\le 0.5.
 \end{aligned}$$
 
-The physically aligned remote waveform sits at $x_q[\ell H + \delta(\ell) + r] = x_q[\ell H + m_\ell + r + \Delta_\ell]$ ($r = 0, \ldots, N - 1$). Step 1 advances the read pointer by **$+m_\ell$ samples**, extracting slipped frame $x_q^{(\mathrm{slip})}[r] = x_q[\ell H + m_\ell + r]$, which still trails the true instant by index advance $+\Delta_\ell$: $x_q^{(\mathrm{true})}[r] = x_q^{(\mathrm{slip})}[r + \Delta_\ell]$.
+At sample $r$ within the frame, $r=0,\ldots,N-1$, the exact remote index is $(\ell H+r)(1+\varepsilon)=\ell H+r+m_\ell+\Delta_\ell+\varepsilon r$. The term $\varepsilon r$ is the additional drift since the frame began.
+
+If drift within one window is small, hold the offset at its frame-start value $\delta(\ell)$ and approximate the remote index by $\ell H+r+m_\ell+\Delta_\ell$. Shift the read pointer by $+m_\ell$ samples to extract $x_q^{(\mathrm{slip})}[r]=x_q[\ell H+m_\ell+r]$, then approximate the remaining fractional shift $+\Delta_\ell$ on that frame. At $r=0$ the frame-start index agrees with the exact mapping.
 
 Step 2 applies the DFT time-advance property to bin $k$ ($f_k = k f_s / N$) for $r \mapsto r + \Delta_\ell$:
 
@@ -1073,7 +1105,7 @@ Plugging in $f_s = 16\,\mathrm{kHz}$, $N = 512$, $H = 256$, $\varepsilon = +100\
 
 At frame $\ell = 20$, $\delta(20) = 0.512$ triggers $m_{20} = +1$ (skipping $1$ sample forward) and flips the residual to $\Delta_{20} = -0.488$, turning the phase factor to $-0.122\pi \approx -0.383\,\mathrm{rad}$ ($-21.96^\circ$) to pull the overshoot smoothly back.
 
-This frequency-domain step obeys two limits: intra-frame drift must satisfy $|\varepsilon| N \ll 1$ (e.g., $0.0512$ at $100\,\mathrm{ppm}, N = 512$; switch to time-domain windowed-sinc or Farrow resampling when $|\varepsilon| N \gtrsim 0.5$), and signals must be strictly bandlimited below Nyquist since real-part Nyquist rotation scales $(-1)^n$ by $\cos(\pi\Delta_\ell)$ (zero at $|\Delta_\ell| = 0.5$; see [E13-21](#e13-21)).
+The frame-start approximation requires $|\varepsilon|N\ll1$. At $N=512$ and $\varepsilon=100\,\mathrm{ppm}$, the omitted drift at the last sample ($r=511$) is $0.0511$ samples. Use samplewise resampling when the within-frame drift exceeds the phase-error budget. The signal must also be bandlimited below Nyquist. For $x[n]=(-1)^n$, taking the real part of the rotated Nyquist coefficient scales its amplitude by $\cos(\pi\Delta_\ell)$. At $|\Delta_\ell|=0.5$ it disappears because $\cos(\pi/2)=0$.
 
 Systems requiring cross-node localization or DASF-LCMV nulls also perform **node geometry self-localization** via multi-source TDOA Multidimensional Scaling (MDS) or isotropic diffuse coherence $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$. Wireless physical layers differ sharply in jitter, sync, and loss:
 
@@ -1157,6 +1189,8 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 > Transport quantization, clock drift & packet drops: [Remote Scalar](../codes/chapters/ch13/distributed_audio/remote_scalar_white.wav) | [PCM16-Link Fused](../codes/chapters/ch13/distributed_audio/transport_pcm16_white.wav) | [Clock Misaligned](../codes/chapters/ch13/distributed_audio/clock_misaligned_white.wav) | [Linear SRC Corrected](../codes/chapters/ch13/distributed_audio/clock_linear_corrected_white.wav) | [Packet Zero-Fill](../codes/chapters/ch13/distributed_audio/packet_zerofill_white.wav) | [Packet Local Fallback](../codes/chapters/ch13/distributed_audio/packet_local_fallback_white.wav).
 >
 > Full synthesis recipes, three-tier error breakdowns, three-phone LibriWASN recordings, upstream DWACD slices, DUST packet traces, and UDP replay commands are archived in the [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md), [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md), and [Frontier & Verification Manual](../codes/chapters/ch00/research_en/06_frontier_and_verification.md).
+
+<a name="sec-13-16"></a>
 
 ### 13.16 Twenty-One Exercises: From Compression Directions to End-to-End System Verification
 
@@ -1492,6 +1526,8 @@ When silence breaks symmetry—Segment 1 active on frames $0$–$59$ (centroid $
 
 Under both burst regimes, ungated cross-PSD SNR plunges by $\approx 26\,\mathrm{dB}$, mean MSC collapses to $0.012$–$0.027$, and $20$-trial RMSE jumps to $207.7$–$223.2\,\mathrm{ppm}$. Jointly active gated two-window estimation keeps single-trial error under $0.35\,\mathrm{ppm}$ and $20$-trial RMSE within $0.13$–$0.27\,\mathrm{ppm}$ across all four regimes (verify via `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-21`).
 
+<a name="sec-13-17"></a>
+
 ### 13.17 Primary References and Further Reading
 
 The following references and technical specifications underpin this chapter's distributed compressed-subspace theory, topology-independent extensions, sampling-rate-offset compensation, and streaming implementation boundaries:
@@ -1500,7 +1536,7 @@ The following references and technical specifications underpin this chapter's di
 - Bertrand, A. et al., IWAENC 2010 ([author PDF](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)): §§II-C and III detail online WOLA framing ($\sqrt{\text{Hann}}$ overlap), exponential covariance updates, and frequency-domain SDW-MWF implementation details.
 - Szurley, J., Bertrand, A., & Moonen, M., *Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, *IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017 ([Technical Report 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): introduces TI-DANSE via tree-based in-network summation and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ with convergence proofs.
 - Serizel, R., Moonen, M., Van Dijk, B., & Wouters, J. (2014) and Hassani, A., Bertrand, A., & Moonen, M., *GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, 2016 ([author manuscript](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)): derive noise-whitened GEVD low-rank target covariance reconstruction and sequential GEVD-DANSE convergence analysis.
-- Didier, P., van Waterschoot, T., Doclo, S., & Moonen, M., *Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks*, *IEEE Open Journal of Signal Processing* 4, 71–79, 2023 ([arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)): integrates cross-frame coherence-drift SRO tracking, per-bin linear phase compensation, and integer hop-slip alignment into online DANSE.
+- Didier, P., van Waterschoot, T., Doclo, S., & Moonen, M., *Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks*, *IEEE Open Journal of Signal Processing* 4, 71–79, 2023 ([arXiv:2211.02489v2](https://arxiv.org/html/2211.02489v2)): integrates cross-frame coherence-drift SRO tracking, per-bin phase compensation, and whole-sample slips into online DANSE.
 - Didier, P. et al., TI-GEVD-DANSE (EUSIPCO 2024, [author manuscript](https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf)) and TI-DANSE$^+$ ([2025 conference paper](https://arxiv.org/html/2506.20001v1); [2026 extended preprint](https://arxiv.org/html/2506.02797v2)): develop shared coordinate normalization for tree-based GEVD and root partial-sum fusion with broadcast-versioned statistics isolation.
 - TI-dMWF ([2026 preprint](https://arxiv.org/html/2607.05561v1)): derives a non-iterative two-pass tree-based distributed MWF under a global versus strictly-local uncorrelated source dichotomy.
 - Musluoglu, C. & Bertrand, A. (*Part I*) and Musluoglu, C., Hovine, C., & Bertrand, A. (*Part II*), *A Unified Algorithmic Framework for Distributed Adaptive Signal Fusion*, *IEEE Transactions on Signal Processing* 71, 1863–1878 & 1879–1894, 2023; together with Markovich-Golan, S., Gannot, S., & Cohen, I., *IEEE Transactions on Audio, Speech, and Language Processing* 21(2), 343–356, 2013 (EUSIPCO 2012): unify distributed MWF, MVDR, GEVD, and constrained LCMV under the DASF projected-subspace framework and formulate distributed multi-constraint GSC/LCMV.

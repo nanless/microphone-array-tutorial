@@ -113,6 +113,24 @@ class ConditionalTSETests(unittest.TestCase):
 
 
 class DistanceBubbleTests(unittest.TestCase):
+    def test_fresnel_distance_preserves_extreme_representable_products(self):
+        self.assertEqual(distance_bubble.fresnel_distance(2.**-540, 2.**200, 1.), 2.**-879)
+        self.assertEqual(distance_bubble.fresnel_distance(2.**540, 2.**-200, 1.), 2.**881)
+        self.assertEqual(distance_bubble.fresnel_distance(0., 1., 1.), 0.)
+        with self.assertRaises(ValueError):
+            distance_bubble.fresnel_distance(2.**-600, 1., 1.)
+
+    def test_endfire_coincidence_and_resolvable_adjacent_source(self):
+        for sign in (-1, 1):
+            theta = sign * np.pi / 2
+            for mode in ('phase_only', 'relative_1_over_r', 'absolute_1_over_r'):
+                with self.assertRaisesRegex(ValueError, 'coincides'):
+                    distance_bubble.spherical_ula_steering([sign*.1], .1, theta, 1000., attenuation=mode)
+            r = np.nextafter(.1, 1.)
+            steering = distance_bubble.spherical_ula_steering([sign*.1], r, theta, 0.,
+                                                               attenuation='absolute_1_over_r')
+            self.assertEqual(steering[0], 1. / (r - .1))
+
     def test_fresnel_distance_and_closed_form_bubble_metrics(self):
         # c = 343 m/s, f = 3430 Hz -> lambda = 0.10 m exact
         self.assertAlmostEqual(distance_bubble.fresnel_distance(0.20, 3430.0, 343.0), 0.80, places=14)

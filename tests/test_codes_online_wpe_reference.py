@@ -1,10 +1,10 @@
-import importlib.metadata
 import hashlib
+import importlib.metadata
 from pathlib import Path
 import unittest
 
 from codes.chapters.ch07.examples.compare_online_wpe_reference import (
-    compare_locked_upstream,
+    NARA_WPE_VERSION,
     fixed_index_hand_calculation,
     state_lifetime_experiment,
 )
@@ -19,6 +19,13 @@ class TestOnlineWPEReference(unittest.TestCase):
         script = (root / "codes/chapters/ch07/examples/compare_online_wpe_reference.py").read_text()
         self.assertIn("../licenses/nara_wpe_MIT.txt", script)
         self.assertIn("Copyright (c) 2018 Communications Engineering Group, Paderborn University", script)
+
+    def test_optional_installed_version_matches_lock_even_without_source(self):
+        try:
+            version = importlib.metadata.version("nara-wpe")
+        except importlib.metadata.PackageNotFoundError:
+            self.skipTest("optional nara-wpe package is not installed")
+        self.assertEqual(version, NARA_WPE_VERSION, "installed nara-wpe differs from the locked version")
 
     def test_fixed_index_hand_calculation(self):
         result = fixed_index_hand_calculation()
@@ -40,17 +47,6 @@ class TestOnlineWPEReference(unittest.TestCase):
         self.assertEqual(result["continuous_vs_same_state_chunks_max_abs"], 0.0)
         self.assertEqual(result["first_changed_zero_based_frame_after_reset"], 24)
         self.assertGreater(result["continuous_vs_reset_max_abs"], 1.0)
-
-    def test_locked_upstream_when_available(self):
-        try:
-            version = importlib.metadata.version("nara-wpe")
-        except importlib.metadata.PackageNotFoundError:
-            self.skipTest("optional nara-wpe is not installed")
-        if version != "0.0.11":
-            self.skipTest(f"optional nara-wpe 0.0.11 not installed (found {version})")
-        result = compare_locked_upstream()
-        self.assertEqual(result["status"], "checked")
-        self.assertLess(result["adapted_numpy_vs_upstream_max_abs"], 1e-12)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,35 @@ from codes.chapters.ch08.examples import gss_teaching_demo as demo
 
 
 class NumericalSupportTests(unittest.TestCase):
+    def test_si_sdr_removes_dc_without_rounding_away_the_variation(self):
+        for pair in ([2.**53 - 1, 2.**53], [0.5, np.nextafter(0.5, 0.)],
+                     [-0.5, np.nextafter(-0.5, 0.)]):
+            with self.subTest(pair=pair):
+                # Two distinct samples always center to a multiple of [-1, 1].
+                self.assertAlmostEqual(si_sdr(pair, [0., 1.]), 120.)
+                self.assertAlmostEqual(si_sdr([0., 1.], pair), 120.)
+        # A four-sample noncollinear case has projection and residual powers
+        # in the ratio 49:50, unchanged by the large, exactly representable DC.
+        s = np.array([-1., -1., 1., 1.])
+        estimate = np.array([0., 0., 1., 6.])
+        self.assertAlmostEqual(si_sdr(estimate + 2.**52, s),
+                               10 * np.log10(49 / 50))
+        with self.assertRaises(ValueError):
+            si_sdr([0.5, 0.5], [0., 1.])
+
+    def test_si_sdr_extreme_floor_respects_exact_projection_geometry(self):
+        for epsilon in (1e-40, float(np.nextafter(0., 1.))):
+            cap = -10 * np.log10(epsilon)
+            self.assertAlmostEqual(si_sdr([0.1, 1.], [0., 1.], epsilon=epsilon), cap)
+            self.assertAlmostEqual(si_sdr([1., 1., -1., -1.], [1., -1., 2., -2.],
+                                          epsilon=epsilon), -cap)
+        # At zero DC and without centering, tiny angular error stays nonzero.
+        self.assertAlmostEqual(si_sdr([1., 2.**-60], [1., 0.], zero_mean=False,
+                                      epsilon=1e-45), 120 * np.log10(2.) * 10)
+        tiny = np.ldexp(np.sqrt(1.49), -537)
+        self.assertAlmostEqual(si_sdr([1., tiny], [0., 1.], zero_mean=False,
+                                      epsilon=float(np.nextafter(0., 1.))), 20 * np.log10(tiny))
+
     def test_scm_subnormal_cross_sum_survives_zero_weight_outlier(self):
         x = np.zeros((1, 2, 7))
         x[0, 0, 0] = x[0, 1, 1] = 1

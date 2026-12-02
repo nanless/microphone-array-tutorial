@@ -32,6 +32,8 @@ Common abbreviations used throughout this chapter are summarized below:
 
 To prevent cross-module ambiguity, `RTF` in this chapter stands exclusively for **Real-Time Factor**; the beamforming concept "target relative transfer function" is always written out in full.
 
+<a name="sec-10-1"></a>
+
 ### 10.1 Reference Pipeline and End-to-End Latency
 
 No single pipeline fits every industrial audio front end. Figure 22 presents a modular reference architecture designed to clarify physical dependencies among signal streams, the acoustic echo loop, and statistical estimators—not to require enabling every block on every product.
@@ -64,6 +66,8 @@ $$\sum_{m=1}^{M} w_m\,(h_m * x)[n] = \left(\sum_{m=1}^{M} w_m h_m\right) * x[n] 
 In that fixed-beam regime, `BF → AEC` collapses $M$ echo paths into one equivalent path $h_{\mathrm{eq}}$, requiring just one linear AEC instead of $M$ parallel channels and cutting AEC compute and state RAM by $M\times$. As soon as weights $w_m(t)$ switch across talker turns, steer adaptively, or pass through nonlinear spectral subtraction or AGC, however, $h_{\mathrm{eq}}(t)$ loses time-invariance and `BF → AEC` suffers audible **reconvergence echo bursts** on every turn.
 
 Adaptive front ends therefore pay the $M\times$ linear-AEC compute budget upfront (`AEC → BF`) so every per-mic path $h_m$ remains physically stationary, while deferring single-channel nonlinear RES/NLP until after beamforming. Ordering among WPE, beamforming, and single-channel post-filtering follows channel dimensionality: multichannel WPE exploits raw inter-mic diversity before beamforming, whereas single-channel WPE or joint neural networks sit wherever their input contracts specify.
+
+<a name="sec-10-1-1"></a>
 
 #### 10.1.1 Latency Cannot Be Estimated by Summing Every Module's Window or Runtime
 
@@ -151,6 +155,8 @@ Formal test reports should avoid reporting a bare "mean latency" alone. Include 
 
 Tabulate cold-start initialization (file loading, graph compilation, arena allocation, first-frame warm-up) separately from steady-state streaming, and state exact physical endpoints, power governors, and concurrent background load.
 
+<a name="sec-10-1-2"></a>
+
 #### 10.1.2 Real-Time Callback Deadlines and Lock-Free Data Transport
 
 Real-time audio backends—such as PortAudio, macOS/iOS Core Audio, Windows WASAPI, and embedded DMA interrupt service routines—fire callbacks on strict hardware clock ticks. The callback thread has one core obligation: finish sample transport and return before its period deadline.
@@ -185,7 +191,7 @@ Match recovery actions to the error code ([official ALSA PCM documentation](http
 
 Importantly, driver recovery does not guarantee a gapless physical timeline. Although [`snd_pcm_resume`](https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html) can preserve unread FIFO samples across suspend, independent crystal oscillators keep ticking so cross-device clock offsets can jump. Record an exact dropped-sample count only when hardware counters or monotonic timestamps verify $N$ lost samples; otherwise record the gap length as unknown (`null`) and explicitly trigger AEC, SRC, and WPE history realignment.
 
-**Real-hardware loopback and driver-timestamp benchmark (MacBook Air).** To inspect how driver callback timestamps relate to physical acoustic loopback offsets, we opened a $48\ \mathrm{kHz}$ full-duplex Core Audio + PortAudio stream on a MacBook Air (`Mac17,3`), capturing with the built-in mono mic while playing the same chirp on the built-in stereo speakers (English guide in [MacBook Air latency notes](../codes/chapters/README_EN.md#macbook-audio-latency); immutable original capture archive in `codes/chapters/ch10/examples/macbook_audio_latency/`):
+**Real-hardware loopback and driver-timestamp benchmark (MacBook Air).** To inspect how driver callback timestamps relate to physical acoustic loopback offsets, we opened a $48\ \mathrm{kHz}$ full-duplex Core Audio + PortAudio stream on a MacBook Air (`Mac17,3`), reading one application channel from the built-in input and submitting the same chirp to both channels on the built-in output. The logs do not identify the physical transducers serving those channels (English guide in [MacBook Air latency notes](../codes/chapters/README_EN.md#macbook-audio-latency); immutable original capture archive in `codes/chapters/ch10/examples/macbook_audio_latency/`):
 
 - **Total acoustic round-trip offset (Playback Buffer → Speaker → Air → Mic → Capture Buffer)**: injecting a $20\ \mathrm{ms}$, $900\text{--}4500\ \mathrm{Hz}$ linear chirp at playback index $n_{\mathrm{out}}$ and locating peak normalized cross-correlation $n_{\mathrm{in}}$ on the demeaned capture (muted max correlation $0.109$, active min $0.659$). Across $20$ trials at $128$-frame callbacks, the median offset was $5103$ samples ($106.31\ \mathrm{ms}$; reopening an identical stream gave $105.60\ \mathrm{ms}$); at $480$-frame callbacks, it was $5555$ samples ($115.73\ \mathrm{ms}$).
 - **Forward-relay timestamp pairing and incremental buffer check (Capture → Software Delay Line → Playback)**: on the same $128$-frame stream, we relayed the captured chirp back out through alternating $60\ \mathrm{ms}$ ($2880$ samples) and $100\ \mathrm{ms}$ ($4800$ samples) software delay lines, comparing double-echo acoustic spacing against forward $\mathrm{ADC}\to\mathrm{DAC}$ timestamp estimates:
@@ -195,9 +201,9 @@ Importantly, driver recovery does not guarantee a gapless physical timeline. Alt
 | $60\ \mathrm{ms}$ | 16 | $165.60\ \mathrm{ms}$ | $73.58\ \mathrm{ms}$ |
 | $100\ \mathrm{ms}$ | 16 | $205.60\ \mathrm{ms}$ | $113.58\ \mathrm{ms}$ |
 
-The two definitions differ by about $92\ \mathrm{ms}$, reflecting a fixed offset between measurement conventions rather than isolating acoustic flight time alone. Increasing the software buffer from $60$ to $100\ \mathrm{ms}$ shifts both columns by about $40\ \mathrm{ms}$, confirming consistent incremental accounting while leaving fixed bias to be calibrated separately ($15{,}314$ total callbacks across four streams with zero `xrun`; arithmetic in Exercise [E10-17](#e10-17)).
+The two definitions differ by about $92\ \mathrm{ms}$, showing a similar offset at the two settings in this run rather than isolating acoustic flight time alone. Increasing the software buffer from $60$ to $100\ \mathrm{ms}$ shifts both columns by about $40\ \mathrm{ms}$, confirming consistent incremental accounting while leaving fixed bias to be calibrated separately ($15{,}314$ total callbacks across four streams with no PortAudio overflow or underflow status flags reported; arithmetic in Exercise [E10-17](#e10-17)).
 
-On mobile platforms—especially Android phones, tablets, and automotive head units—watch closely for **hidden preprocessing inside the OS Hardware Abstraction Layer (HAL)**. Using the telephony preset `MediaRecorder.AudioSource.VOICE_COMMUNICATION` or a vendor-processed default route automatically activates built-in AGC, noise suppression, high-pass filtering, or platform AEC, distorting inter-mic phase differences and linear echo paths.
+On Android, the audio policy manager maps a recording preset to a capture route and preprocessing effects according to the device configuration. `VOICE_COMMUNICATION` can use echo cancellation or automatic gain control when available. Channel-dependent gain, phase response or nonlinear processing can invalidate a calibrated beamformer or a linear echo-path model. Applying the same linear filter to every channel preserves relative phase where its response is nonzero. See the [Android recording preset](https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_COMMUNICATION) and [AOSP capture configuration](https://source.android.com/docs/core/audio/implement-pre-processing).
 
 Although the Android Compatibility Definition Document (CDD) requires `VOICE_RECOGNITION` to disable AGC and noise suppression by default (making it a fallback on older devices), vendors may still keep mono-ASR equalization or pre-emphasis active. When capturing raw arrays via C++ Oboe or native AAudio on Android, lock down a clean path in three steps:
 
@@ -223,6 +229,8 @@ Combining data dependencies and real-time contracts yields the full-system integ
 Two interface contracts deserve extra care when reading the table above. First, keep GSS's three progressive objects strictly separate: diarization intervals constrain **soft TF masks**, soft masks weight unnormalized multichannel outer products into **target/interference SCMs**, and analytic beamformers solve **spatial filter weights** from those SCMs. Even when neural nets predict masks or SCMs directly, interface specs should state explicitly which object crosses the boundary.
 
 Second, maintain the **architectural split between linear AEC and nonlinear RES/NLP**: front-end linear AEC performs strictly linear per-channel subtraction before `MIMO-WPE → Beamforming` and forwards residual-echo PSD and coherence over a side-channel, while nonlinear RES/NLP runs *after* beamforming alongside NS/AGC (see [Chapter 6, §6.5](06_aec.md#sec-6-5) and [Chapter 7, §7.6](07_wpe-dereverberation.md#sec-7-6)) so per-channel nonlinear gains never corrupt inter-mic phase coherence.
+
+<a name="sec-10-2"></a>
 
 ### 10.2 Acoustic Pickup, Synchronization, and Gain Staging
 
@@ -322,6 +330,8 @@ $$
 3. **Half-clock-cycle edge skew on stereo PDM lines**: Multiplexing Left and Right mics onto one `PDM_DATA` wire latches them on rising vs. falling edges. When residual acoustic skew equals half a bit-clock period, $\Delta t_{\mathrm{PDM}}=1/(2f_{\mathrm{PDM}})$, we get $\Delta t_{\mathrm{PDM}}\approx 0.4883\ \mu\mathrm{s}$ at $1.024\ \mathrm{MHz}$ ($0.1675\ \mathrm{mm}$ path offset, $1.406^\circ$ phase skew at $8\ \mathrm{kHz}$).
 
     Even at $3.072\ \mathrm{MHz}$ ($\Delta t_{\mathrm{PDM}}\approx 162.76\ \mathrm{ns}$), uncompensated half-cycle skew on a $12\ \mathrm{mm}$ endfire cardioid pair shifts its $180^\circ$ rear null by over $5.5^\circ$ (Exercise [E10-27](#e10-27)); compensate this fixed group-delay offset in calibration if hardware de-skewing is disabled.
+
+<a name="sec-10-2-1"></a>
 
 #### 10.2.1 SRO: Separating Initial Offset from Sampling-Rate Offset
 
@@ -472,6 +482,8 @@ When pickup scales from one PCB array to wireless distributed nodes across confe
 2. **Dynamic ad-hoc geometry**: once a participant moves or rotates a pod, fixed steering vectors fail, motivating blind spatial covariance methods (mask-driven MVDR or DANSE).
 3. **Bandwidth-constrained fusion level**: streaming raw wideband audio maximizes coherent array gain at high bandwidth and sync cost, whereas single-node selection or ASR lattice fusion trades coherent nulling for clock tolerance and low bitrate. Include a regression test verifying that adding a distant low-SNR node never degrades performance below a clean close-talk node alone.
 
+<a name="sec-10-2-2"></a>
+
 #### 10.2.2 Gain Changes and AEC Stability
 
 Analog or digital gain jumps are the second major source of linear AEC instability. Check the schematic relative to the reference tap first: digital volume adjustments **upstream** of the reference tap scale reference and radiated sound equally, requiring no tap re-convergence; analog amp gain steps **downstream** of the tap or mic PGA steps alter the effective echo-path gain, requiring re-convergence or exact software tap rescaling.
@@ -505,7 +517,11 @@ High-$\mathrm{WNG}$ delay-and-sum tolerates a $2.1^\circ$ phase offset easily, w
 1. **Four-step traceable R&D calibration**: tap each port to verify physical-to-software channel mapping and sync timestamps; sweep known turntable angles to separate sensitivity, group delay, and cavity response; verify mainlobe, sidelobes, and DOA on **held-out angles**. Any mesh, gasket, mic part, or plastic change invalidates prior tables.
 2. **5–30 s factory EOL screening and Golden Unit checks**: pneumatic fixtures with compact coupler boxes screen self-noise, broadband sweep sensitivity and polarity, high-frequency roll-off (catching glue-clogged ports or missing membranes), and inter-channel tolerance (e.g., $\pm 0.5\text{--}1.0\ \mathrm{dB}$) in $5\text{--}30\ \mathrm{s}$, flashing trim tables and serial numbers into onboard storage. Re-test a calibrated **Golden Unit** every shift and periodically to keep test-box drift within $\pm 0.3\text{--}0.5\ \mathrm{dB}$.
 
+<a name="sec-10-3"></a>
+
 ### 10.3 Noise Suppression, Control Logic, and Wake-Word Branches
+
+<a name="sec-10-3-1"></a>
 
 #### 10.3.1 Single-Channel NS Methods and Operating Boundaries
 
@@ -535,6 +551,8 @@ One retraining-free mitigation is **Observation Adding**, blending raw noisy aud
 $$\hat s_{\mathrm{OA}}[n]=(1-\alpha)\,\hat s_{\mathrm{SE}}[n]+\alpha\,y[n].$$
 
 The paper writes $\hat s_{\mathrm{SE}}+\omega y$, differing by scale $1+\omega$ with $\alpha=\omega/(1+\omega)$ (its real-data $\omega=0.3\text{--}0.8$ maps to $\alpha\approx 0.231\text{--}0.444$). Tune $\alpha$ directly on the target enhancer, recognizer, and noise conditions; dual-purpose devices can split after beamforming, applying listening-oriented denoising for calls and comparing conservative beamforming versus OA for ASR/KWS.
+
+<a name="sec-10-3-2"></a>
 
 #### 10.3.2 Power Spectral Subtraction: Tracing One Bin from Input to Output
 
@@ -669,6 +687,8 @@ Verification command: `.venv/bin/python -m codes.chapters.ch10.examples.generate
 - [Target-polluted template output](../codes/chapters/ch10/noise_audio/noise_polluted.wav)
 - [Known-variance output](../codes/chapters/ch10/noise_audio/noise_known_variance.wav)
 
+<a name="sec-10-3-3"></a>
+
 #### 10.3.3 Front-End Control Logic Cannot Rely on a Single VAD Bit
 
 Front-end state control should combine **near-end voice activity, far-end playback reference energy (including filter delay-line history), and double-talk detection** into a multi-state gating matrix:
@@ -683,6 +703,8 @@ Front-end state control should combine **near-end voice activity, far-end playba
 In row 2 ("once reference tap history drains"), account for acoustic tail memory: for echo path $h=[1,0.5]$, even when current playback hits zero ($x[n]=0$), $x[n-1]=1$ still rings at $0.5$ in the mic while the regressor vector remains active (Chapter 6, Exercise [E06-16](06_aec.md#e06-16)). Likewise, WPE relies *on active speech* to learn dereverberation weights, so freezing WPE whenever VAD fires prevents it from adapting.
 
 Co-tune VAD hysteresis thresholds, **hangover** frames, and **pre-roll buffer** length to avoid clipping wake-word onsets. Decide whether KWS runs continuously or behind VAD using standby power vs. barge-in specs, reporting full "False Reject Rate (FRR) at fixed False Alarms per hour (FA/h)" curves.
+
+<a name="sec-10-3-4"></a>
 
 #### 10.3.4 Minimal Runnable Baselines for VAD and AGC
 
@@ -787,7 +809,11 @@ Integrating open-source control modules requires matching **supported frame size
 
 Feeding $10\ \mathrm{ms}$ ($160$-sample) callbacks into Silero VAD therefore needs an adapter buffer accumulating $512$ samples and stamping output probabilities onto that full $32\ \mathrm{ms}$ capture span. Bind recurrent hidden states 1-to-1 per audio stream—neither resetting every frame nor sharing one instance across concurrent streams ([Industrial Deployment Notes, §2](../codes/chapters/ch00/research_en/03_industrial_deployment.md#2-noise-suppression-voice-activity-detection-and-gain-control)).
 
+<a name="sec-10-4"></a>
+
 ### 10.4 Fixed-Point Quantization, Compute, and Power Budgets
+
+<a name="sec-10-4-1"></a>
 
 #### 10.4.1 From Floating-Point Prototypes to Target Silicon
 
@@ -841,6 +867,8 @@ Two quick checks on Eq. (10-19):
 - **Negative full-scale saturation**: $[-32768]\cdot[-32768]$ yields $A=2^{30}$ ($+1.0$), $q=32768$, clamped by $\operatorname{sat}_{16}$ to `32767`.
 
 When vectorizing via ARM Cortex-M / Neon SIMD, contiguous memory layout often matters more than peak MAC throughput. Check library rounding conventions too: [ARM CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP) (`arm_fir_q15.c`) uses a 64-bit accumulator (`q63_t`) but truncates on right-shift `>> 15` instead of $\operatorname{rne}$, differing legitimately by up to $1\ \mathrm{LSB}$. Test scalar and SIMD paths on impulses, full-scale saturation, and unaligned tail blocks.
+
+<a name="sec-10-4-2"></a>
 
 #### 10.4.2 Never Confuse MIPS, MAC/s, and Real-Time Factor (RTF)
 
@@ -909,6 +937,8 @@ $$
 
 over $35\times$ lower than running always on. Yet Stage-1 false triggers govern battery life directly: pushing duty cycle to $d=10\%$ raises average power to $19.5\ \mathrm{mW}$, cutting standby runtime by nearly three quarters; during loud self-playback, an active AEC wake path is also required for barge-in.
 
+<a name="sec-10-4-3"></a>
+
 #### 10.4.3 Unifying Throughput, Queuing Latency, Peak RAM, and Battery Runtime in One Ledger
 
 Average $\mathrm{RTF}<1$ often hides deadline misses caused by compute spikes. Our six-frame serial queue example (Exercise [E10-14](#e10-14)) unifies throughput, tail latency, RAM, and battery life: 4-channel $16\ \mathrm{kHz}$ `float32` delivers $160$-sample ($10\ \mathrm{ms}$) blocks every $10\ \mathrm{ms}$ to a non-preemptive worker with service times $[4,4,25,4,4,4]\ \mathrm{ms}$ (Frame 2 simulates a matrix-solve or cache-miss spike), total capacity $3$ frames (including executing frame), and a $10\ \mathrm{ms}$ relative deadline:
@@ -957,6 +987,8 @@ with queue wait $w_i$ and response time $\ell_i$. Frame 2 runs until $45\ \mathr
 2. **Bound multi-session thread contention and spin-wait draw**: Per the [ONNX Runtime threading guide](https://onnxruntime.ai/docs/performance/tune-performance/threading.html), `intra_op_num_threads` and `inter_op_num_threads` act independently; busy-spinning lowers single-model wake latency but starves real-time audio callbacks and spikes battery drain when VAD, separation, and ASR share few cores.
 3. **Distinguish `.tflite` Flash size from runtime SRAM**: As documented in [TensorFlow Lite Micro](https://github.com/tensorflow/tflite-micro) memory management docs, static `tensor arena` SRAM must simultaneously hold persistent RNN states, live layer activations, and `im2col`/FFT scratchpads alongside stacks and audio ring buffers in Eq. (10-24).
 
+<a name="sec-10-5"></a>
+
 ### 10.5 Evaluation Framework
 
 No single score can represent an entire audio front end. Production acceptance suites should span task recognition accuracy, conversational listening quality, spatial continuity, real-time resource bounds, and long soak tests:
@@ -979,7 +1011,7 @@ For laboratory certification of full-duplex hands-free and denoising terminals, 
 
 1. **ITU-T P.340 (Hands-free duplex classification)**: Aggressive half-duplex RES/NLP that mutes the mic whenever far-end audio plays achieves $>50\ \mathrm{dB}$ single-talk ERLE while clipping user barge-in.
 
-    ITU-T P.340 defines double-talk attenuation relative to nominal single-talk RMS $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ and double-talk levels $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ ([P.340 (05/2000), §8.1 Table 4 & §8.2](https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-P.340-200005-S!!PDF-E&type=items)):
+    This example reproduces the May 2000 edition. For product acceptance, check the [applicable ITU edition](https://www.itu.int/rec/T-REC-P.340/en). That edition of P.340 defines double-talk attenuation relative to nominal single-talk RMS $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ and double-talk levels $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ ([P.340 (05/2000), §8.1 Table 4 & §8.2](https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-P.340-200005-S!!PDF-E&type=items)):
 
     $$
     \begin{aligned}
@@ -1015,7 +1047,7 @@ Daily regression relies on open-source intrusive and non-intrusive scorers; ente
 | NISQA | Non-intrusive neural network, 4-D dimensions | WB communication | Sensitive to unseen codecs and far-field reverb; does not replace P.808 |
 | UTMOS | Non-intrusive SSL speech-representation MOS predictor | $16\ \mathrm{kHz}$ general | Emphasizes naturalness rather than lexical accuracy; pair with ASR WER |
 | SCOREQ (NeurIPS 2024) | No-reference & non-matching-reference triplet learning | $16\ \mathrm{kHz}$ cross-domain | Strong cross-corpus ranking, yet still needs echo/double-talk & P.808 checks |
-| SIGMOS (ITU-T P.804) | Non-intrusive neural network, 7-D diagnostic scores | $48\ \mathrm{kHz}$ fullband | Pinpoints coloration, discontinuity, and reverb, yet remains subject to domain shift |
+| [Microsoft SigMOS (ICASSP 2024 release)](https://github.com/microsoft/SIG-Challenge/tree/main/ICASSP2024/sigmos) | Predicts seven score dimensions from labels related to the [ITU-T P.804 subjective method](https://www.itu.int/rec/T-REC-P.804/en) | $48\ \mathrm{kHz}$ communication speech | Screens for coloration, discontinuities and reverberation; validate predictions on unfamiliar conditions against listening tests |
 
 Beyond script-level traps like `AECMOS` slice assumptions and `pystoi` silence sentinels, guard against **four universal blind spots**:
 
@@ -1023,6 +1055,8 @@ Beyond script-level traps like `AECMOS` slice assumptions and `pystoi` silence s
 - **Mono downmixing erases spatial cues**: Tools such as ViSQOL downmix multichannel files to mono, missing beam pointing errors, track jumps, and binaural ITD/ILD distortion.
 - **Blindness to generative phonetic hallucinations**: GAN, diffusion, or neural-codec enhancers at low SNR can score high `DNSMOS` while swapping consonants, worsening downstream ASR WER.
 - **Per-file peak normalization destroys attenuation ratios**: Lower volume when auditioning and apply **one shared fixed linear gain** across reference, noisy, and enhanced clips; normalizing each file individually restores a $-20\ \mathrm{dB}$ suppressed echo back to full scale ([Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
+
+<a name="sec-10-6"></a>
 
 ### 10.6 Datasets, Simulation, and Reproducibility
 
@@ -1074,11 +1108,15 @@ Placing §10.3.2's MCRA soft recursion, finite-tail RIR truncation, and §10.4.3
 
 Reading Fig. 57 connects all three exercises ([E10-21](#e10-21)–[E10-23](#e10-23)): Panel (a) contrasts ungated constant-$\alpha_d$ drift ($4.904$), MCRA soft gating ($3.015$), and hard freeze; Panel (b) contrasts the infinite-tail straight line against the 4-point truncated dive; Panel (c) shows low-priority $15\ \mathrm{ms}$ job B pushing $10\ \mathrm{ms}$-deadline audio Task A to $16\ \mathrm{ms}$ completion, approaching the $17\ \mathrm{ms}$ theoretical bound.
 
+<a name="sec-10-6-1"></a>
+
 #### 10.6.1 Using Open-Source Production Codebases as Engineering References
 
 Mature open-source projects provide concrete edge-case references across the stack: prototyping and real-time audio layers span WebRTC AEC3, PortAudio, `pyroomacoustics`, `nara-wpe`, and ONNX Runtime, while system and embedded layers cover Linux ALSA/PipeWire, `libsndfile`, streaming resamplers (`libsamplerate`, `libsoxr`, SpeexDSP), VAD/NS, DSP firmware (XMOS `lib_voice`, SOF), and MCU inference (CMSIS-NN, TFLite Micro). Each project covers only a specific slice of the pipeline—passing simulation or unit checks never substitutes for full-device benchmarking on target hardware.
 
 When reusing upstream code, verify two recurring boundaries: silicon-tied or non-code licenses (for example, commercial use of [XMOS `lib_voice`](https://github.com/xmos/lib_voice) is restricted to XMOS chips, and permissive code licenses do not cover model weights or corpora) and low-level I/O counting plus EOF draining (in [`libsndfile`](https://libsndfile.github.io/libsndfile/api.html), `sf_readf_*` counts multichannel frames while `sf_read_*` counts flattened scalar items). The full eight-layer source map, pinned revisions, and per-interface reproduction audits live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md), [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md), and [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json).
+
+<a name="sec-10-7"></a>
 
 ### 10.7 Staged Integration and Production Acceptance
 
@@ -1230,7 +1268,7 @@ The bottom two rows expose a sharp evaluation trap: stale weights ($0.0050$ targ
 
 ![Figure 73: Effective weights, target preservation, and waveforms after Channel 0 failure](../figures_en/fig73_channel_failure.png)
 
-Figure 73 walks through all three views together: Panel (a) displays the effective channel weights after zeroing Channel 0 (stale weights keep opposite signs $-0.5/+0.5$ on Channels 1–2, while subarray recomputation aligns them to $+0.5/+0.5$); Panel (b) contrasts target preservation against total NMSE, showing identical $1.50$ NMSE with $0.00$ vs. $1.00$ target preservation; Panel (c) plots two $500\ \mathrm{Hz}$ cycles ($4\ \mathrm{ms}$), where the $500\ \mathrm{Hz}$ target disappears in stale weights (red dashed) and returns cleanly in phase after recomputation (green dash-dot).
+In Figure 73(a), after Channel 0 is zeroed, the original weights on Channels 1 and 2 remain $-0.5$ and $+0.5$. Recomputing the weights for the surviving subarray gives $+0.5$ on both channels. Panel (b) shows why NMSE alone cannot distinguish these outcomes: it is $1.50$ in both cases, while target preservation changes from $0.00$ to $1.00$. Panel (c) follows two cycles of the $500\ \mathrm{Hz}$ target over $4\ \mathrm{ms}$. The target vanishes with the original weights (red dashed) and reappears in phase with the recomputed weights (green dash-dot).
 
 Lower playback volume and audition the six companion WAVs:
 
@@ -1244,6 +1282,8 @@ Lower playback volume and audition the six companion WAVs:
 Two software safeguards complete live subarray reconfiguration: first, bundle healthy index set $\mathcal{I}$, weights $\vec{w}_{\mathcal{I}}$, and WPE/GSS buffer shapes into **one versioned atomic snapshot** swapped cleanly at frame boundaries so audio threads never mix contracted inputs with stale weights.
 
 Second, if target relative transfer functions were normalized to a reference mic that failed, distinguish keeping $\vec{d}_{\mathcal{I}}=\mathbf{S}\vec{d}$ (unchanged output target scale) from re-normalizing to a new healthy reference mic (shifted scale/phase). If all mics fail ($K=0$), raise a fault and enter safe mute or bypass.
+
+<a name="sec-10-8"></a>
 
 ### 10.8 Exercises
 
@@ -1638,7 +1678,7 @@ At $20\ \mathrm{kHz}$, single-stage $3.072\ \mathrm{MHz},\ R_2=64$ droops even d
 
 In hands-free testing with nominal single-talk RMS $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$, Candidates A, B, C achieve single-talk ERLEs of $48$, $35$, and $32\ \mathrm{dB}$ alongside double-talk RMS $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ of A $(0.04,0.20)$, B $(0.08,0.10)$, and C $(0.16,0.18)$.
 
-Candidate C's $4$ clips then enter ITU-T P.808 crowdsourced listening with $1$ trapping clip instructing score $1$ and $2$ gold clips (clean $4.8$, degraded $1.4$), requiring $|\Delta|\le 1.0$ on both gold clips and $r_{\mathrm{clean}}>r_{\mathrm{deg}}$. Six workers rate the clips below; perform P.340 classification, P.808 screened means, and objective blind-spot checks.
+Use the following synthetic ballots to examine P.808 screening. Each worker gives one integer vote from $1$ to $5$ for each of candidate C’s four clips, a trapping clip requesting a $1$, and two gold clips. Prior listeners gave the gold clips mean scores of $4.8$ and $1.4$. This exercise accepts both gold answers if their absolute deviations are at most $1.0$ and $r_{\mathrm{clean}}>r_{\mathrm{deg}}$. Classify the P.340 attenuation and compare the means before and after screening. See the [five-category scale in P.808 Annex A](https://www.itu.int/rec/T-REC-P.808-202106-I/en).
 
 | Rater | Trapping Score | Gold Pair (Clean, Deg) | Candidate C Four-Clip Scores |
 |---|---:|---|---:|
@@ -1664,6 +1704,8 @@ $$
 $$
 
 3. **Orthogonal objective blind-spot checks**: With an extra $250\ \mathrm{ms}$ send buffer, full-reference `POLQA`/`ViSQOL v3` quality scores do not establish acceptable latency. Alignment can reduce the score impact of a fixed shift without guaranteeing a high score on every input; measure latency separately using hardware loopback; neural post-filter phonetic hallucinations can still earn high non-intrusive `DNSMOS`/`NISQA` scores—requiring downstream ASR WER verification.
+
+<a name="sec-10-9"></a>
 
 ### 10.9 Chapter Summary
 

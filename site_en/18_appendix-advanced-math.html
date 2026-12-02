@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 18 · Appendix C: Advanced Math Toolbox · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -675,7 +675,8 @@ H(z) &= \sum_{n=0}^{\infty} h[n]\,z^{-n},\\
 <li><strong>Asymmetric coprime</strong>: $H_1(z) = 1 - 2z^{-1}$ and $H_2(z) = 1 - 3z^{-1}$ (zeros $+2, +3$). Matching constant and $z^{-1}$ terms in $g_1(1-2z^{-1}) + g_2(1-3z^{-1}) = 1$ gives $g_1 + g_2 = 1$ and $2g_1 + 3g_2 = 0$, so $G_1 = 3$ and $G_2 = -2$.</li>
 <li><strong>Near-common-zero blow-up (failure boundary)</strong>: Changing $H_2$ to $1 - 2.01z^{-1}$ (zeros $+2$ and $+2.01$ nearly touching) produces $G_1 = 201$ and $G_2 = -200$—inverse gains jump $100\times$, amplifying sensor noise by over $40\ \mathrm{dB}$ (the algebraic reason Chapter 7's MINT requires regularization).</li>
 </ul>
-<p>In time-domain matrix form, Eq. (18-3) corresponds to full row rank of the multichannel <strong>Sylvester block matrix</strong> (matrix rank is defined in <a href="00_math-foundations.html#sec-0-2-5">Chapter 0 §0.2.5</a>; boundaries for $M = 2$ and $M \ge 3$ appear in <a href="07_wpe-dereverberation.html#sec-7-6">Chapter 7 §7.6</a>). In ULA Root-MUSIC, true far-field plane waves correspond to noise-subspace polynomial roots sitting on the <strong>unit circle</strong> $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$ ($\lvert z_k\rvert = 1$, <a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>), avoiding grid search.</p>
+<p>In time-domain matrix form, fixing the inverse filter lengths gives a multichannel <strong>Sylvester block matrix</strong>. Eq. (18-3) is solvable precisely when its unit impulse target lies in the column space. Full row rank is required to reach every possible target. For example, channels with coefficients $(1,1,1)$ and $(1,-1,-1)$ recover $(1,0,0)$ with a gain of $1/2$ on each channel, although the two columns span only two dimensions (matrix rank is defined in <a href="00_math-foundations.html#sec-0-2-5">Chapter 0 §0.2.5</a>; boundaries for $M = 2$ and $M \ge 3$ appear in <a href="07_wpe-dereverberation.html#sec-7-6">Chapter 7 §7.6</a>).</p>
+<p>In ULA Root-MUSIC, true far-field plane waves correspond to noise-subspace polynomial roots sitting on the <strong>unit circle</strong> $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$ ($\lvert z_k\rvert = 1$, <a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>), avoiding grid search.</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-2-3">18.2.3 Fractional Delay Ideal sinc Kernel and Two-Point Linear Interpolation Roll-Off</h3>
 <p>Beam steering and sampling-rate offset (SRO) compensation (<a href="10_engineering-practice.html#sec-10-2">Chapter 10 §10.2</a>, <a href="13_distributed-enhancement.html">Chapter 13</a>) often require non-integer delays $\tau = n_0 + \alpha$ with $\alpha \in (0, 1)$. Taking the inverse DTFT of the ideal delay response $e^{-\mathrm{j}\Omega_{\mathrm{d}}\tau}$ over $[-\pi, \pi]$ directly yields the infinite non-causal <strong>Shannon–Whittaker $\operatorname{sinc}$ kernel</strong>:</p>
 <p>$$\begin{aligned}
@@ -756,7 +757,7 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 \ge \sigma_{K+1},
 \end{aligned}$$</p>
 <p>which is achieved by $\mathbf B = \mathbf G_K$. By unitary invariance of the Frobenius norm, the truncated error satisfies $\|\mathbf G - \mathbf G_K\|_F^2 = \|\boldsymbol{\Sigma} - \boldsymbol{\Sigma}_K\|_F^2 = \sum_{i=K+1}^r \sigma_i^2$.</p>
-<p>On the $\sigma_1 = 3, \sigma_2 = 1$ $2\times 2$ toy matrix in <a href="00_math-foundations.html#sec-0-3-3">Chapter 0 §0.3.3</a>, the rank-1 approximation $\mathbf G_1 = 3\vec u_1\vec v_1^H$ achieves exact Frobenius and spectral error $\sigma_2 = 1$. Whenever $\sigma_K > \sigma_{K+1}$, the best rank-$K$ approximation is unique, supporting TLS-ESPRIT (<a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>) and low-rank subspace denoising.</p>
+<p>On the $\sigma_1 = 3, \sigma_2 = 1$ $2\times 2$ toy matrix in <a href="00_math-foundations.html#sec-0-3-3">Chapter 0 §0.3.3</a>, the rank-1 approximation $\mathbf G_1 = 3\vec u_1\vec v_1^H$ achieves exact Frobenius and spectral error $\sigma_2 = 1$. When $\sigma_K>\sigma_{K+1}$, the best rank-$K$ approximation is unique in the Frobenius norm. The spectral norm can admit ties. For $\mathbf G=\operatorname{diag}(3,1)$ and $\mathbf B=\operatorname{diag}(b,0)$, the spectral error is $\max(|3-b|,1)$, so every $2\le b\le4$ attains the minimum error of $1$. The truncated SVD supplies one minimizer and is used in TLS-ESPRIT (<a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>) and low-rank subspace denoising.</p>
 <p><strong>Total Least Squares (TLS) and Weyl / Davis–Kahan Subspace Perturbation Bounds</strong></p>
 <p>Ordinary least squares (OLS) assumes the design matrix $\mathbf A \in \mathbb{C}^{m\times n}$ ($m > n$) is noise-free and all errors sit in $\vec b$. In TLS-ESPRIT (<a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>), however, both subarray eigenbases carry finite-snapshot noise, causing OLS attenuation bias. <strong>Total Least Squares (TLS)</strong> seeks the smallest joint Frobenius perturbation to both $\mathbf A$ and $\vec b$ that makes the system consistent:</p>
 <p>$$\begin{aligned}
@@ -963,7 +964,7 @@ f(\vec q) &= f(\vec q^\star) + \vec g(\vec q^\star)^\top(\vec q - \vec q^\star) 
 &\ge f(\vec q^\star) + \vec g(\vec q^\star)^\top\vec q - \vec g(\vec q^\star)^\top\vec q^\star.
 \end{aligned}$$</p>
 <p>Complementary slackness forces $\vec g(\vec q^\star)^\top\vec q^\star = 0$, while $\vec g(\vec q^\star) \ge \vec 0$ and $\vec q \ge \vec 0$ ensure $\vec g(\vec q^\star)^\top\vec q \ge 0$, confirming $f(\vec q) \ge f(\vec q^\star)$ globally.</p>
-<p>Geometrically, Eq. (18-9) states that an inactive component pinned at $q_i^\star = 0$ is optimal whenever moving positive increases cost ($g_i \ge 0$), whereas every strictly positive active component ($q_j^\star > 0$) must have exact zero partial derivative ($g_j = 0$). Simply clipping negative entries of an unconstrained least-squares solution to zero violates this rule (see exercise <a href="00_math-foundations.html#e00-12">E00-12</a>).</p>
+<p>At a zero coordinate $q_i^\star=0$, only positive perturbations are feasible, so the one-sided derivative must be nonnegative ($g_i\ge0$). The objective can stay constant in this direction, as it does when column $i$ of $\mathbf P$ is zero. At a positive coordinate $q_j^\star>0$, both signs of a small perturbation are feasible, so $g_j=0$. Simply clipping negative entries of an unconstrained least-squares solution to zero can violate this rule (see exercise <a href="00_math-foundations.html#e00-12">E00-12</a>).</p>
 <p>For large non-negative linear systems $\mathbf A\vec q \approx \vec b$ ($A_{jj} > 0$), solving row $j$ with all other coordinates held fixed, clipping to $[0, \infty)$, and updating immediately gives <strong>projected Gauss–Seidel (coordinate descent)</strong>:</p>
 <p>$$\begin{aligned}
 q_j^{(k+1)} &= \max\!\biggl(0,\ \frac{1}{A_{jj}}\Bigl(b_j - \sum_{i \lt  j} A_{ji}q_i^{(k+1)}\\
@@ -1080,7 +1081,8 @@ w_i^{(t)} &= \frac{1}{\sqrt{\lvert x_i^{(t)}\rvert^2 + \delta^2}}.
 &\underbrace{\ge}_{\text{M-step}} \mathcal F\bigl(q^{(t)}, \theta^{(t)}\bigr)\\
 &\underbrace{=}_{\text{E-step tangency}} \ln p(\vec x; \theta^{(t)}).
 \end{aligned}$$</p>
-<p>In spectral non-negative matrix factorization (NMF / ILRMA, $\mathbf V \approx \mathbf W\mathbf H$ with non-negative entries), the scale-invariant discrepancy between observed power $v_{ft}$ and model variance $\hat v_{ft} = \sum_k W_{fk}H_{kt}$ is the <strong>Itakura–Saito (IS) divergence</strong> $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$. Comparing with the scalar Proper complex Gaussian NLL $\ln\hat v + v/\hat v$ in <a href="00_math-foundations.html#sec-0-5-1">Chapter 0 §0.5.1</a> Eq. (0-38) shows they differ only by $-\ln v - 1$, so minimizing IS divergence equals complex-Gaussian MLE.</p>
+<p>In spectral non-negative matrix factorization (NMF / ILRMA, $\mathbf V \approx \mathbf W\mathbf H$ with non-negative entries), the following finite-valued derivation assumes positive observed powers $v_{ft}$ and model variances $\hat v_{ft}$, with positive initialization of the participating factors. The scale-invariant discrepancy between observed power $v_{ft}$ and model variance $\hat v_{ft} = \sum_k W_{fk}H_{kt}$ is the <strong>Itakura–Saito (IS) divergence</strong> $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$.</p>
+<p>Comparing with the scalar proper complex Gaussian negative log-likelihood $\ln\hat v + v/\hat v$ in <a href="00_math-foundations.html#sec-0-5-1">Chapter 0 §0.5.1</a> Eq. (0-38) shows they differ only by $-\ln v - 1$, so minimizing IS divergence equals complex-Gaussian MLE. At $v=0$ and $\hat v>0$, the negative log-likelihood is still $\ln\hat v$, whereas the IS divergence tends to positive infinity. For zero-power observations one can use the Gaussian likelihood directly; flooring observed powers instead defines a criterion on the modified observations.</p>
 <p>Four MM steps derive the <strong>IS-NMF multiplicative update</strong> explicitly. Let $\hat v_{ft}^{(r)} = \sum_k W_{fk}H_{kt}^{(r)}$ and normalized weights $\alpha_{fkt} \triangleq \frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}}$ ($\sum_k \alpha_{fkt} = 1$):</p>
 <ol>
 <li><strong>Jensen upper bound on convex $1/\hat v_{ft}$</strong>: Since $u \mapsto 1/u$ is strictly convex on $(0, \infty)$, Eq. (18-9) gives $\frac{1}{\hat v_{ft}} = \frac{1}{\sum_k \alpha_{fkt}(W_{fk}H_{kt}/\alpha_{fkt})} \le \sum_k \frac{\alpha_{fkt}^2}{W_{fk}H_{kt}} = \sum_k \frac{W_{fk}(H_{kt}^{(r)})^2}{(\hat v_{ft}^{(r)})^2 H_{kt}}$;</li>
@@ -1161,7 +1163,7 @@ p_{\mathrm{Wilson}} &= \frac{1}{1 + z^2/n}\Biggl(\hat p + \frac{z^2}{2n}\\
 <hr />
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-18-6">18.6 Special Functions, Rigid-Sphere Boundaries, and Spherical Harmonics</h2>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-6-1">18.6.1 Cylindrical Bessel Functions $J_n(x)$, 2D Ring Diffuse Coherence, and Jacobi–Anger Expansion</h3>
-<p>When ambient noise arrives uniformly only inside the horizontal plane ($\vartheta = \pi/2$, $\alpha \in [0, 2\pi)$)—such as street traffic or crowd chatter at ear height—the spherical average collapses to the ring average $\gamma_{\mathrm{2D}}(f) = \frac{1}{2\pi}\int_0^{2\pi} e^{\mathrm{j}\kappa d\cos\alpha}\,\mathrm{d}\alpha$, which is the zeroth-order <strong>cylindrical Bessel function of the first kind</strong> $J_0(\kappa d)$.</p>
+<p>When ambient noise arrives uniformly only inside the horizontal plane ($\vartheta = \pi/2$, $\alpha \in [0, 2\pi)$)—such as street traffic or crowd chatter at ear height—let $d_{\parallel}=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}$ be the length of the microphone baseline projected onto that plane. For a nonzero projection, measure azimuth from the projected baseline. The spherical average collapses to the ring average $\gamma_{\mathrm{2D}}(f) = \frac{1}{2\pi}\int_0^{2\pi} e^{\mathrm{j}\kappa d_{\parallel}\cos\alpha}\,\mathrm{d}\alpha$, which is the zeroth-order <strong>cylindrical Bessel function of the first kind</strong> $J_0(\kappa d_{\parallel})$. With microphones at equal height, $d_{\parallel}$ is their physical spacing. A vertical baseline has $d_{\parallel}=0$, so every horizontal arrival has zero phase difference and the coherence is $1$.</p>
 <p>For any non-negative integer order $n \in \mathbb{Z}_{\ge 0}$, $J_n(x)$ is defined by its convergent power series, integral representation, and three-term recurrence (negative orders satisfy $J_{-n}(x) = (-1)^n J_n(x)$):</p>
 <p>$$\begin{aligned}
 J_n(x) &= \sum_{m=0}^{\infty}\frac{(-1)^m}{m!(n+m)!}\left(\frac{x}{2}\right)^{2m+n}\\
@@ -1199,7 +1201,7 @@ h_0^{(2)}(\kappa r)\,e^{+\mathrm{j}\omega t}
 \end{aligned}$$</p>
 <p>whose constant-phase spheres $\omega t - \kappa r = \text{const}$ expand outward at $r = c t$ while amplitude decays as $1/r$.</p>
 <p><strong>Spherical Bessel Wronskian Identity and Physical Intuition for Rigid-Sphere Null Elimination</strong></p>
-<p>Physically, why does an <strong>open sphere</strong> (microphones suspended in free air on a wireframe) develop deaf blind-spot frequencies, whereas mounting microphones on a solid <strong>rigid sphere</strong> eliminates every blind spot? An open sphere samples only the incident free field, so whenever the sphere diameter fits an integer number of half-wavelengths (such as $\kappa R = \pi$), the incident standing wave vanishes on the sphere. A solid rigid sphere forces zero normal particle velocity at the surface, launching a scattered outgoing wave in phase quadrature with the incident standing wave whose zeros never align with the incident zeros.</p>
+<p>On an open sphere, a radial null suppresses one spherical harmonic mode. Consider a unit-amplitude plane wave. Its pressure magnitude is $1$ at every point on the sphere. At $\kappa R=\pi$ its spherical average vanishes because $j_0(\pi)=0$, while its first-order radial factor is still $j_1(\pi)=1/\pi$. On a rigid sphere, the scattered field must enforce zero normal particle velocity at the surface. The following calculation shows that the resulting radial response of each mode has no exact zero at positive real frequencies. Inverting a small response can still amplify measurement noise.</p>
 <p>Now prove this rigorously via the Wronskian. Differentiating $j_0(x)$ and $y_0(x)$ by the quotient rule gives $j_0'(x) = \frac{x\cos x - \sin x}{x^2}$ and $y_0'(x) = \frac{x\sin x + \cos x}{x^2}$, confirming the zeroth-order Wronskian:</p>
 <p>$$\begin{aligned}
 W\{j_0, y_0\}(x) &= j_0(x)y_0'(x) - j_0'(x)y_0(x)\\
@@ -1253,8 +1255,8 @@ b_l^{\mathrm{rigid}}(\kappa R)
 <tr>
 <td>2D horizontal ring diffuse field</td>
 <td>Uniform independent waves over $2\pi$ ring</td>
-<td>$J_0(\kappa d) = J_0\!\left(\frac{2\pi fd}{c}\right)$</td>
-<td>$\kappa d \approx 2.4048$ (earlier than 3D $\operatorname{sinc}$)</td>
+<td>$J_0(\kappa d_{\parallel}) = J_0\!\left(\frac{2\pi fd_{\parallel}}{c}\right)$</td>
+<td>$\kappa d_{\parallel} \approx 2.4048$ (earlier than 3D $\operatorname{sinc}$)</td>
 </tr>
 <tr>
 <td>Open-sphere array radial mode</td>

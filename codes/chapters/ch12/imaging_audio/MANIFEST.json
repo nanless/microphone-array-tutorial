@@ -5,7 +5,7 @@
   "samples_per_channel": 48004,
   "common_export_gain": 1.0,
   "source_sha256": {
-    "codes/chapters/ch12/core/imaging.py": "3d5090527300d6ac601f212c485824ccb670ff584132c57590ebea68fdae857d",
+    "codes/chapters/ch12/core/imaging.py": "786aed143f6ea150085ca5b9d8fbaded4ecc458602e36ff8cdcc2f2c8655f543",
     "codes/chapters/ch12/core/imaging_audio.py": "3c6e3a90ddc62e62d1a5df946bacc0d95626d51b44b4da4c1de96bca20c2e444",
     "codes/chapters/ch12/examples/generate_imaging_audio.py": "861a1ce565502ce8dd4f58144968b250c8540408d52a6934d30f0d819e2334ad",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",

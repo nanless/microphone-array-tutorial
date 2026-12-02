@@ -6,6 +6,8 @@
 
 ## Chapter 17 · Appendix B: Learning Roadmap, Field Map, Debugging, Exercises, and Reproducibility
 
+<a name="sec-17-1"></a>
+
 ### 17.1 Graduate Study Roadmap
 
 If you are preparing for systematic research or engineering R&D in microphone array signal processing, there is no need to read every mathematical prerequisite up front. Start with the [15-Minute Quickstart Guide](00a_quickstart.md) for rapid hands-on intuition, then unlock **Gates 1A–2** on demand in [Chapter 0: Core Mathematical Foundations](00_math-foundations.md) to support the Chapters 1–11 core track.
@@ -28,6 +30,8 @@ Once comfortable with the main track, deepen your background with the classic li
     5. Measure processing latency, clock synchronization, and gain/phase calibration directly on multi-channel capture hardware; simulation metrics do not replace physical measurements.
 
 The four extended special topics target specialized domains and can be studied selectively after their prerequisites: [Extended Topic I: Acoustic Imaging](12_acoustic-imaging.md) after Chapters 2, 3, and 5; [Extended Topic II: Distributed Enhancement](13_distributed-enhancement.md) after Chapters 2, 5, and 10; [Extended Topic III: Spatial Capture and Wearable Arrays](14_spatial-wearable-arrays.md) after Chapters 1, 2, and 5; and [Extended Topic IV: Conditional Target Extraction and Multi-Channel Diarization](15_target-extraction-diarization.md) after Chapters 5, 8, 9, and 10.
+
+<a name="sec-17-2"></a>
 
 ### 17.2 Field Map: Textbooks, Conferences, Journals, and Challenges
 
@@ -61,8 +65,9 @@ This section surveys classic textbooks and monographs, public datasets and bench
 | **AEC Challenge (ICASSP)** | Mono plus near-/far-end reference pairs | Large-scale crowdsourced real-device captures + synthetic echo | Full-duplex acoustic echo cancellation and double-talk fidelity | CC-licensed; typically evaluated with subjective MOS and non-intrusive AECMOS |
 | **AMI Meeting Corpus** | 8-mic tabletop UCA + close-talking headset mics + AV | Real conference-room natural multi-party discussions | Far-field multi-channel ASR, separation, and speaker diarization | CC BY 4.0; canonical real-overlap meeting benchmark reporting sa-WER / cpWER / DER |
 | **AliMeeting / AISHELL-4** | 8-mic circular array (Mandarin meeting rooms) | Real multi-speaker Mandarin meeting recordings | Far-field multi-channel Mandarin ASR, overlap separation, and diarization | CC BY-SA 4.0 (baseline code mostly Apache-2.0; OpenSLR SLR111 / SLR119); high overlap ratios |
-| **CHiME-3–9** | 4–6 mic tablets, multiple 4-mic Kinects, heterogeneous devices, 360°/hearing-aid arrays | Real noisy, dinner-party, and meeting captures (with simulated subsets) | Far-field multi-channel ASR, DASR, multi-conversation transcription, and low-latency hearing aids | Edition-specific data agreements; CHiME-7/8/9 meeting recognition reports cpWER / tcpWER |
-| **NOTSOFAR-1** | Multi-device 7-mic tabletop arrays + close-talk | Real conference-room captures (CHiME-8 Task 2) | Distant multi-device ASR, separation, and diarization | CC BY 4.0; core benchmark for DiCoW and CHiME-8 DASR |
+| **CHiME-3–8** | Tablet arrays, Kinects, and heterogeneous devices | Noisy environments, dinner parties and meetings, with simulated subsets on some tracks | Distant multichannel ASR | Protocols vary by edition. [CHiME-8 Task 1 DASR](https://www.chimechallenge.org/challenges/chime8/task1/submission) pools word counts within each scenario and averages tcpWER equally across four scenarios |
+| **NOTSOFAR-1 (CHiME-8 Task 2)** | Multiple devices record each meeting, including single-channel devices, seven-channel arrays and close-talk references | Real meeting rooms | Each inference session uses one device: its single stream (SC) or the seven channels of the same array (MC). Close-talk recordings support annotation | CC BY 4.0. Average session tcpWER with equal weights; one session is one device recording one meeting. [Task rules](https://www.chimechallenge.org/challenges/chime8/task2/rules) |
+| **CHiME-9 MCoRec / ECHI** | Panoramic audiovisual input for MCoRec; one multichannel wearable for ECHI | Recorded conversations | Conversation transcription and clustering / low-latency hearing enhancement | [MCoRec](https://www.chimechallenge.org/challenges/chime9/task1/rules) averages $(\mathrm{WER}+1-F_1)/2$ over speakers, using each speaker’s conversation-clustering $F_1$. [ECHI](https://www.chimechallenge.org/challenges/chime9/task2/rules) ranks systems by listening tests on the sum of three enhanced streams |
 | **LibriCSS** | 7-mic circular tabletop array | Real conference-room re-recordings of LibriSpeech | Continuous Speech Separation (CSS, 0–40% overlap) | Official eval scripts MIT; audio re-recorded from CC BY 4.0 LibriSpeech (verify download bundle data terms separately); standard CSS benchmark in §8.6 and VarArray |
 | **SMS-WSJ** | 6-mic circular array (8 kHz) | WSJ0/WSJ1 + simulated RIR and white noise | Multi-channel reverberant separation and enhancement | Simulation scripts MIT; WSJ0/WSJ1 require LDC license (evaluated by ArrayDPS in §17.3) |
 | **REVERB Challenge** | 1 / 2 / 8-mic circular array | Measured meeting-room RIR simulations + real room captures | Single- / multi-channel dereverberation and far-field ASR | Observe licensing boundaries of underlying WSJCAM0 speech material |
@@ -72,7 +77,7 @@ This section surveys classic textbooks and monographs, public datasets and bench
 | **Spatial-LibriSpeech** | 19-mic spherical array & FOA (650+ hours) | Realistic multi-room architectural acoustic rendering | Spatial DOA, $T_{60}$/DRR estimation, and spatial enhancement | Custom Apple dataset `LICENSE` in `ml-spatial-librispeech` (base LibriSpeech is CC BY 4.0); includes geometry and acoustic ground truth |
 | **SonicSet** | Dynamic binaural and multi-mic array rendering | Moving-source simulation on Matterport3D / Habitat-sim | Moving-source 3D spatial audio understanding and separation | Open research terms via SonicSim; real architectural layouts |
 | **Ego4D / Project Aria** | Multi-mic head-worn glasses array + synchronized egocentric video & IMU | Real everyday egocentric multimodal recordings | Egocentric source localization, target extraction, and interaction understanding | Requires signing official research data license agreements; includes natural head turns and own-voice speech |
-| **STARSS23 (DCASE SELD)** | 4-mic tetrahedral FOA + 4-mic MIC + 360° video | Real indoor moving multi-event acoustic captures | Sound Event Localization and Detection (SELD) and distance estimation | MIT License (Zenodo 10.5281/zenodo.7880637); DCASE 2024 Task 3 retains this exact name |
+| **STARSS23 (DCASE SELD)** | Four-channel FOA or MIC from the same 32-channel Eigenmike, plus 360° video | Real indoor scenes with multiple active events | Sound event localization, detection and distance estimation | FOA contains encoded spherical-harmonic components. MIC contains signals from four physical sensors in a nearly tetrahedral geometry. MIT license. [DCASE 2024 Task 3](https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation) |
 | **URGENT Challenge** | Primarily mono (multi-rate, multi-degradation) | Multi-corpus real & synthetic degradations (reverb, clipping, bandwidth) | Universal Speech Enhancement (NeurIPS 2024 / Interspeech 2025 / ICASSP 2026) | Inherits component corpus licenses; included as a CHiME-10 track |
 
 **Core open-source software and libraries**. Verify current source licenses and pretrained model checkpoint terms independently before deployment:
@@ -127,6 +132,8 @@ Other landmark evaluations include the REVERB Dereverberation Challenge, the ICA
 | 2025–2026 | CHiME-9 tackles multi-session MCoRec and low-latency hearing-aid ECHI, followed in July 2026 by CHiME-10's three tasks; DCASE 2026 Task 3 pivots to semantic acoustic imaging and publishes results |
 
 When searching literature, note that the [DCASE 2024 Task 3 specification](https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation) retains the dataset name STARSS23—the corpus year suffix does not increment with the challenge edition year.
+
+<a name="sec-17-3"></a>
 
 ### 17.3 Snapshot of Research Frontiers (2024–)
 
@@ -236,6 +243,8 @@ Keep one distinction in mind: accepting arbitrary channel counts does not make n
 
 VarArray (Takuya Yoshioka et al., [ICASSP 2022](https://doi.org/10.1109/ICASSP43922.2022.9746876)) combines TAC blocks, Conformer sequence modeling, and IPD features for geometry-agnostic continuous speech separation, validating sa-WER on AMI meetings. When reproducing such pipelines, sketch the dataflow first, marking which stages depend on learned distributions, which aggregate across channels, and which enforce analytical constraints.
 
+<a name="sec-17-4"></a>
+
 ### 17.4 Common Pitfalls and Debugging Guide
 
 During hardware bring-up and algorithm reproduction, engineers routinely encounter "the code runs without crashing, yet metrics or audio quality look wrong." Below we first list the twelve most common foundational and real-time hardware-streaming symptoms in "Observed Symptom → Priority Diagnostic Order," followed by an extended troubleshooting table covering dereverberation, separation, tracking, acoustic imaging, distributed arrays, spatial/wearable audio, and conditional target extraction / diarization.
@@ -287,6 +296,8 @@ For dereverberation, multi-source separation, dynamic tracking, and the four ext
 | Distributed Array Enhancement | Multi-node fusion SNR worse than single-node local beam, or progressive comb filtering | Check inter-node SRO and block-start offsets destroying cross-device coherence first; check whether packet-drop gap windows inject zeros or stale statistics into covariances; in DANSE, verify cached receive weights reassemble immediately upon broadcast updates (Figs. 65–67) | §13.5–§13.15 |
 | Spatial Capture & Wearable Arrays (FOA / BSM / Cross-Modal / Hear-Through) | High-frequency omnidirectional sphere notches, hollow eyeglass treble, in-head background localization, outdoor wind roar, or metallic hear-through coloration | Check open-sphere $\kappa R=\pi$ nulls and spatial aliasing; switch to BSM-MagLS at high frequencies; tune BMVDR reference mix $\beta$ to restore IC; detect wind via low-frequency coherence drop and fuse occluded inner mic via MVDR (avoid unregularized high-frequency bone-mic inverse EQ); check the relative delay and gain/phase of electronic and direct sound; in the equal-gain, initially in-phase two-path model, $100\,\mu\mathrm{s}$ places the first cancellation zero at or above $5\,\mathrm{kHz}$ | [§14.2–§14.10](14_spatial-wearable-arrays.md#sec-14-2) |
 | Conditional Target Extraction & Diarization (TSE / Distance Bubble / TS-VAD / AV) | Bystander bleed during target silence, muffled solo fricatives, small-aperture bubble roar, meeting DER stuck $>25\%$, or AV front-end swallowing utterance-initial consonants | Enable Eq. (15-6) dual-state floor loss with target-silent training clips; enable Eq. (15-8) zero-overlap bypass; check Fresnel $r_F=2D^2/\lambda$ against $\mathrm{WNG}\propto d^4$ collapse; upgrade single-label clustering to multi-label spatial–spectral TS-VAD + Eq. (15-27) exclusive GSS masks; calibrate camera lag $\Delta t_{\mathrm{av}}$ and lip-occlusion fallback | [§15.2–§15.6](15_target-extraction-diarization.md#sec-15-2) |
+
+<a name="sec-17-5"></a>
 
 ### 17.5 Core Formula Quick-Reference Card
 
@@ -362,6 +373,8 @@ In update, $D_t^-(\vec{x})$ incorporates measurement set $Z_t$ via detection pro
 
 Suppose measurement set $Z_t=\{z_1\}$ arrives with cell detection probability $p_D=0.75$, likelihood $g_t(z_1\mid x)=0.5$, and clutter intensity $\kappa_t(z_1)=0.1$. Missed-detection retention equals $(1-0.75)\times0.8=0.2$; measurement numerator is $0.75\times 0.5\times 0.8=0.3$ over denominator $\eta_t(z_1)=0.1+0.3=0.4$, contributing $0.3/0.4=0.75$; summing gives posterior intensity $D_t=0.2+0.75=0.95$. This figure represents $0.95$ expected targets in the cell rather than a $95\%$ probability that $z_1$ is a true target.
 
+<a name="sec-17-6"></a>
+
 ### 17.6 Conceptual Questions and Exercises
 
 This section is organized into two parts: **Part 1 (`17.6.1`–`17.6.6`)** arranges 17 cross-chapter conceptual, analytical, and hands-on experimental problems (Problems 1–17) in chapter order; **Part 2 (`17.6.7`–`17.6.8` and `E17-03`–`E17-13`)** provides 13 quantitative verification and counterexample exercises (`E17-01`–`E17-13`) paired with executable scripts. Use the tiering guide below to select exercises on demand:
@@ -384,6 +397,8 @@ Hands-on problems map to the following plotting entry functions:
 | `fig_wng_di` | Superdirective WNG–DI trade-off across frequency | Problem 8 |
 | `fig_wpe` | WPE linear-prediction dereverberation comparison | Problem 11 |
 | `fig_tracking` | Particle-filter dynamic azimuth tracking | Problem 13 |
+
+<a name="sec-17-6-1"></a>
 
 #### 17.6.1 Fundamentals and Geometry: Problems 1–4 (Chapters 1–3)
 
@@ -411,7 +426,9 @@ Hands-on problems map to the following plotting entry functions:
 
 4. Inspect `fig_geometries` generating Fig. 8(e) (6-mic ring plus 1 center mic, 7 mics total). Hold the center mic and outer radius $r$ fixed while changing the outer ring to 7 uniformly spaced mics (8 mics total). What new information does the center microphone contribute?
 
-    **Hint**: The center element supplies both an azimuth-invariant phase/amplitude reference and 7 radial short baselines in the difference coarray. Note that "equal geometric distance $r$ from center to every outer sensor" does NOT mean an arbitrary plane wave arrives in phase between center and outer ring. Moreover, holding radius $r$ fixed, the 6-element even ring contains antipodal diameters of maximum physical aperture $2r$; switching to an odd 7-element ring spans at most three chords of length $2r\sin(3\pi/7)\approx1.950r < 2r$, and adding the center mic at distance $r$ does not widen outer aperture ([Chapter 3 Array Geometry](03_array-geometry.md#sec-3-1)).
+    **Hint**: The center element supplies both an azimuth-invariant phase/amplitude reference and 7 radial short baselines in the difference coarray. Note that "equal geometric distance $r$ from center to every outer sensor" does NOT mean an arbitrary plane wave arrives in phase between center and outer ring. Moreover, holding radius $r$ fixed, the 6-element even ring contains antipodal diameters of maximum physical aperture $2r$; in the odd seven-element ring the farthest pair is three sensor spacings apart around the ring. The single chord joining them measures $2r\sin(3\pi/7)\approx1.950r < 2r$. Adding the center microphone does not increase this aperture ([Chapter 3 Array Geometry](03_array-geometry.md#sec-3-1)).
+
+<a name="sec-17-6-2"></a>
 
 #### 17.6.2 Localization and Beamforming: Problems 5–8 (Chapters 4–5)
 
@@ -448,6 +465,8 @@ Hands-on problems map to the following plotting entry functions:
 8. `fig_wng_di()` (Fig. 15) plots diagonally loaded WNG and DI on a 6-mic uniform circular array without showing unloaded solutions or coherence condition numbers. Holding 6-mic UCA topology fixed, change circumradius (equal to adjacent chord length) from $4$ cm to $2$ cm and $8$ cm, compute 2-norm condition numbers of spherically isotropic coherence $\mathbf{\Gamma}$ across the identical frequency grid, and overlay unloaded superdirective curves wherever $\mathbf{\Gamma}$ is numerically invertible. Log the loading factor, singular frequencies, and WNG/DI, reporting genuine singularity cleanly rather than substituting pseudoinverses.
 
     **Key physical insight**: With wavenumber $\kappa=2\pi f/c$ (rad/m) and spacing $d$, at low frequencies $\kappa d\ll 1$ all sensors receive nearly identical phase so $\mathbf{\Gamma}$ approaches the rank-1 all-ones matrix and condition number explodes; unloaded superdirective weights assign huge opposing gains across adjacent mics to squeeze out directivity, driving WNG into deep negative-dB valleys (magnifying thermal self-noise and calibration errors). Enlarging aperture improves low-frequency conditioning while pulling high-frequency spatial aliasing downward, demanding full-band co-design.
+
+<a name="sec-17-6-3"></a>
 
 #### 17.6.3 Enhancement, Separation, and Tracking: Problems 9–13 (Chapters 6–9)
 
@@ -505,6 +524,8 @@ Hands-on problems map to the following plotting entry functions:
 
     **Hint**: Fig. 21(b) plots post-likelihood, pre-resampling `n_eff` with orange vertical lines marking resampling steps and purple crosses marking $\ge 5\%$ boundary reflection. Update generator and filter SDs together (changing only one tests model mismatch instead), and test across independent RNG seeds on a fixed measurement trace to quantify variance reduction with $N$.
 
+<a name="sec-17-6-4"></a>
+
 #### 17.6.4 Engineering Budgets and Architecture Selection: Problems 14–15
 
 **Chapter 10 (Engineering Practice)**
@@ -522,6 +543,8 @@ Hands-on problems map to the following plotting entry functions:
     **Hint**: Walk through §11.1's six requirement questions first: check cross-bus/ECU SRO risks (§10.2); evaluate whether pushing differential superdirectivity under heavy low-frequency cabin rumble collapses WNG and amplifies structure-borne vibration; verify multi-channel AEC loopback tap points downstream of head-unit EQ, upmixing, and power-amp limiters; and specify multi-tier always-on power gating (§10.4, §11.4).
 
 Furthermore, all four extended special topics include self-contained deterministic numerical and synthetic-audio exercise suites: [Extended Topic I](12_acoustic-imaging.md#sec-12-13) (`E12-01`–`E12-18`), [Extended Topic II](13_distributed-enhancement.md#sec-13-16) (`E13-01`–`E13-21`), [Extended Topic III](14_spatial-wearable-arrays.md#sec-14-11) (`E14-01`–`E14-16`), and [Extended Topic IV](15_target-extraction-diarization.md#sec-15-9) (`E15-01`–`E15-15`), served by `chapter12_exercises`–`chapter15_exercises` under `codes.chapters.ch12`–`ch15`.
+
+<a name="sec-17-6-5"></a>
 
 #### 17.6.5 Room Simulation: Inputs, Measurements, and Results for Problem 16
 
@@ -586,7 +609,7 @@ Baseline assets were generated in an isolated environment running `pyroomacousti
 
 ![Room simulation results across six source positions comparing 4-mic median DRR, T20-method reverberation time, and SRP-PHAT absolute azimuth error](../codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png)
 
-Reading across the six positions from left to right on this three-panel chart: the top panel plots 4-mic median DRR (dB), where `"Seeded Position 2"` ($1.973$ m) sits at unrounded $-0.00304$ dB right near the $0$ dB critical-distance boundary; the middle panel plots median reverberation time estimated by the $T_{20}$ method (s) against the dashed $0.6$ s Sabine input line, landing across $0.546$–$0.563$ s and showing why inverse-Sabine input targets do not replace measured RIR decay; the bottom panel plots $1^\circ$-grid SRP-PHAT absolute azimuth error (°).
+Each panel uses the same six positions from left to right. The top panel shows the median DRR across four microphones. At “Seeded Position 2” ($1.973$ m), its unrounded value is $-0.00304$ dB, close to the $0$ dB critical-distance boundary. The middle panel compares the $0.6$ s Sabine input (dashed line) with median reverberation times estimated from the simulated RIRs by the $T_{20}$ method ($0.546$–$0.563$ s). The bottom panel shows the absolute azimuth error of SRP-PHAT on a $1^\circ$ grid.
 
 **Problem 16: Image-order convergence spot-check, companion audio, and interpretation boundaries**
 
@@ -598,6 +621,8 @@ All 18 WAVs share one common export gain preserving true distance attenuation an
 
 Avoid over-extrapolating these six rows: moving from $1$ m to $2.5$ m along $\pm30^\circ$ lowers DRR while raising error from $1^\circ$ to $2^\circ$, yet simultaneously alters wall-reflection geometry and independent noise realizations; gain/phase mismatch, ambient noise, and 3D elevation are excluded.
 
+<a name="sec-17-6-6"></a>
+
 #### 17.6.6 Open-Source System Audit: Problem 17
 
 17. **(Research extension)** Select one CHiME-8 distant multi-speaker ASR system technical report (from the §17.3 references), draw its complete deployed front-end dataflow diagram, and map it module by module against Chapter 10 Fig. 22's reference front-end pipeline (see also Chapter 8 Fig. 37 for the GSS separation branch).
@@ -605,6 +630,8 @@ Avoid over-extrapolating these six rows: moving from $1$ m to $2.5$ m along $\pm
     Verify the presence and exact ordering of DOA localization, diarization, GSS/statistical beamforming, single-channel post-filtering, and pretrained ASR back-end (do not assume all top systems share a single template), identifying whether cross-array generalization stems from multi-geometry training data or analytical spatial clustering at inference.
 
 Below begins **Part 2 of this section (quantitative verification and counterexample exercises `E17-01`–`E17-13`)**: `E17-01` (`exercises_engineering.py`) and `E17-02` (`interpolation_exercise.py`) dissect audio normalization and fractional-delay distortion; `E17-03`–`E17-06`, `E17-08`, and `E17-10`–`E17-12` audit the room-acoustics and reverberation metric boundaries of Problem 16; and `E17-07`, `E17-09`, and `E17-13` cover reproduction evidence tiers, TAC channel symmetry, and full-chain cascaded fault attribution. Exercises `E17-03`–`E17-13` are verified jointly via `.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments`.
+
+<a name="sec-17-6-7"></a>
 
 #### 17.6.7 Supplementary Calculation: Peak Normalization in Listening Tests
 
@@ -623,6 +650,8 @@ Figure 30 uses $16$ kHz, $2$ s PCM16 synthetic fixtures—generated with shared 
 - **Subplot (a) Noise correlation limiting averaging gain**: With delay-aligned target speech and additive noise SD $0.07$ per mic, equal-weight two-mic averaging reduces output noise RMS as expected when channel noises are independent, yet yields zero noise reduction when both channels carry an identical correlated noise copy.
 - **Subplot (b) Target cancellation from inverted microphone polarity**: With target gains $+1$ and $-0.9$ ($500$–$510$ ms zoom), naive averaging without noticing Mic 2's inverted polarity cancels target amplitude down to $0.05\times$, whereas flipping Mic 2's sign restores $0.95\times$ immediately.
 - **Subplot (c) Noise blow-up from direct inversion of an ill-conditioned mixing matrix**: Directly inverting two known $2\times 2$ mixing matrices of condition numbers $3$ (well-conditioned) versus $199$ (ill-conditioned) under identical input sensor noise SD $0.003$ magnifies weak input noise dramatically in the ill-conditioned case. Bars show fixed-seed realizations rather than Monte Carlo expectations, and distinct physical setups are not ranked across subplots.
+
+<a name="sec-17-6-8"></a>
 
 #### 17.6.8 Fractional Delay: Why Amplitude Changes Even When Delay Is Exact
 
@@ -761,7 +790,7 @@ The extra offset comes from `pyroomacoustics`'s default $81$-tap symmetric windo
 
 In technical surveys or experimental reports, given three verification evidence packages A, B, and C of increasing depth (table below), define the strongest permissible claim each package supports and explain why earlier stages cannot be skipped.
 
-**Reference solution**: **Package A** verifies the official repository URL, full Git commit SHA, and license text without cloning or running code; **Package B** builds on A by checking out the pinned commit, setting up dependencies, compiling, and executing a single inference entry point on a short synthetic sequence without paper test sets or official scorers; **Package C** builds on B by lawfully acquiring model weights and evaluation corpora, aligning preprocessing, splits, hyperparameters, and official scoring scripts, and archiving per-utterance metrics, failure counts, hardware specs, and matched baseline runs:
+**Reference solution.** Package A records the official source URL, the complete commit identifier, and the license text. Package B also checks out and builds that revision with its dependencies, then runs one inference entry point on a short synthetic sequence. This establishes that the entry point ran in the recorded environment. Package C obtains the weights and evaluation corpus under their licenses. It matches the preprocessing, splits, hyperparameters, baselines, and official scorer, and archives per-utterance scores, failures, and hardware details for comparison with the paper.
 
 | Evidence Tier | Pinned Source & License | Local Build & Toy Forward Run | Matched Weights, Test Set, Scorer & Baselines | Strongest Permissible Claim in Technical Reports |
 |---|---|---|---|---|
@@ -1003,6 +1032,8 @@ Echo accounts for over $95\%$ of the initial interference. In the downstream-onl
 5. **MIMO-WPE protection delay & tap length (§7.2, §7.6)**: The exercise prompts a WPE check when $T_{60}>0.40\,\mathrm{s}$ and either DRR is below $0\,\mathrm{dB}$ or $\Delta$ is below two frames. Convert frame counts to time and check delay and filter length against the early reflections and late tail;
 6. **Overlapped diarization & target-exclusive gating (§8.4, §15.5)**: This exercise flags the diarization and separation stage when the overlap fraction is above $0.10$ and DER exceeds $20\%$. Compare single-label and multi-label outputs and inspect the overlap DER components. Multi-label spatial–spectral TS-VAD and Eq. (15-27) exclusive GSS masks aim to reduce contaminated overlap statistics; compare recognition, confusion, and misses on the same recording and scoring protocol.
 
+<a name="sec-17-7"></a>
+
 ### 17.7 Reproducibility Notes
 
 After cloning this repository and setting up your Python `.venv`, run the five grouped command workflows below according to your goal (on Windows shells, replace `.venv/bin/python` with `.venv\Scripts\python`):
@@ -1011,9 +1042,9 @@ After cloning this repository and setting up your Python `.venv`, run the five g
 |---|---|---|
 | **1. Environment & Core Tests** | `.venv/bin/python -m unittest discover -s tests` | Runs repository-wide algorithm-core, numerical-contract, and build-helper unit tests |
 | **2. Chapter & Cross-Chapter Exercises** | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises`<br>`.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines`<br>`.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments` | Verifies Ch. 0 math foundations, Ch. 10 baselines, cross-chapter checks, and Appendix B `E17-03`–`E17-13`; full per-chapter list in `codes/chapters/README_EN.md` |
-| **3. Figure & Audio Verification** | `.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py`<br>`.venv/bin/python scripts/make_figures.py`<br>`.venv/bin/python scripts/make_concept_figures.py` | Rebuilds synthetic audio manifests, data plots, and all 126 numbered figures (Parts 1–3 of `make_concept_figures.py` generate Figs. 88–126), with `--check` read-only asset audits; full script map in `scripts/README_EN.md` |
+| **3. Figure & Audio Verification** | `.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py`<br>`.venv/bin/python scripts/make_figures.py`<br>`.venv/bin/python scripts/make_concept_figures.py` | Examples for the main audio manifest, selected data plots, and conceptual figures 88–126. Other figures have their own scripts: `make_tse_figures.py` generates Figs. 80–83. See the [complete figure-to-script map](../scripts/README_EN.md). Use `--check` for read-only audio verification |
 | **4. Site & PDF Builds** | `.venv/bin/python scripts/make_figures_en.py`<br>`.venv/bin/python scripts/build_site.py && .venv/bin/python scripts/build_site_en.py`<br>`.venv/bin/python scripts/build_pdf.py && .venv/bin/python scripts/build_pdf_en.py` | Regenerates English figures, bilingual static websites, and bilingual print-ready PDFs |
-| **5. Portable Quality Gates (CI)** | `.venv/bin/python scripts/quality_check.py`<br>`.venv/bin/python scripts/quality_check_en.py` | Validates cross-chapter links, equation tags, exercise IDs, audio manifests, and bilingual parity |
+| **5. Portable CI checks** | `.venv/bin/python scripts/run_portable_ci.py --simulate-portable` | Updates the combined HTML and checks the committed sites, PDFs, audio manifests, figure reports and exercise catalog before running cross-chapter baselines and selected tests. The [CI workflow](../.github/workflows/ci.yml) also checks the lab and both home-page exports |
 
 Core cross-chapter teaching runners cover distinct deterministic contracts:
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 14 章 · 空间声场与可穿戴阵列 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1184,7 +1184,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &=\bigl|\hat p_e(\Omega_q)-m_{e,q}e^{\mathrm{j}\phi_q}\bigr|^2\\
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$</p>
-<p>当且仅当 $\phi_q = \angle\hat p_e(\Omega_q)$ 时取等号，此时式(14-17)精确化为加权幅度均方误差加正则项。尽管该问题关于 $\vec w_e$ 非凸，复用式(14-16)的正规矩阵 $\mathbf A = \mathbf G + \lambda\mathbf I_M$ 执行<strong>交替相位投影（Alternating Phase Projection）</strong>，算法简洁且保证目标单调不增：</p>
+<p>当目标幅度 $m_{e,q}$ 和合成幅度 $|\hat p_e(\Omega_q)|$ 均为正时，取等号要求两者相位相同，即 $\phi_q=\angle\hat p_e(\Omega_q)$（按 $2\pi$ 同余）。两种幅度中只要有一种为零，误差就与 $\phi_q$ 无关，可以保留上一步的相位。逐方向选取使误差最小的相位后，式(14-17)化为加权幅度均方误差加正则项。对于这个非凸问题，可复用式(14-16)的正规矩阵 $\mathbf A=\mathbf G+\lambda\mathbf I_M$，交替更新权重和相位。</p>
 <p>$$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
 \bigl(\vec m_e\odot e^{-\mathrm{j}\vec\phi^{(t)}}\bigr),\\
@@ -1194,10 +1194,10 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 \end{aligned}\tag{14-18}$$</p>
 <p>若某方向偶遇 $\vec w_e^{(t+1)H}\vec h(\Omega_q) = 0$，则保持上一轮相位 $\phi_q^{(t+1)} = \phi_q^{(t)}$ 不变。记式(14-17)目标简写为 $J(\vec w, \vec\phi)$，我们来分两步验证目标序列 $J^{(t)} = J(\vec w_e^{(t)}, \vec\phi^{(t)})$ 单调不增：</p>
 <ol>
-<li><strong>固定相位更新权重步</strong>：在 $\vec\phi^{(t)}$ 固定时，$J(\vec w_e, \vec\phi^{(t)})$ 是关于 $\vec w_e$ 的严格凸二次函数，式(14-18)第一式是其唯一全局极小点，故 $J(\vec w_e^{(t+1)}, \vec\phi^{(t)}) \le J^{(t)}$。</li>
+<li><strong>固定相位更新权重步</strong>：当 $\vec\phi^{(t)}$ 固定且正规矩阵 $\mathbf A$ 正定时，$J(\vec w_e,\vec\phi^{(t)})$ 是关于 $\vec w_e$ 的严格凸二次函数，式(14-18)第一式给出唯一极小点，因此 $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$。</li>
 <li><strong>固定权重投影相位步</strong>：在 $\vec w_e^{(t+1)}$ 固定时，正则项 $\lambda\|\vec w_e^{(t+1)}\|_2^2$ 不变，$Q$ 个方向彼此解耦；令 $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ 将每个方向的复误差压至最小下界 $(|\hat p| - m)^2$，故 $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$。</li>
 </ol>
-<p>将两步不等式串联，便得到 $J^{(t+1)} \le J^{(t)}$；又因目标函数恒非负（下界为 $0$），目标序列必然收敛。做一次极限自检：当 $\lambda = 0$ 且 $M = Q$、$\mathbf H$ 可逆时，单步即可精确拟合任意相位；当 $\lambda \to \infty$ 时，正则惩罚占主导，$\|\vec w_e\|_2 \to 0$。实现中正规矩阵 $\mathbf A$ 在循环外只需做一次 $M \times M$ Cholesky 分解，循环内每次仅需三角回代，计算开销很低。</p>
+<p>合并两步不等式可得 $J^{(t+1)}\le J^{(t)}$。目标非负，因此目标值序列收敛。当 $\lambda=0$、$M=Q$ 且 $\mathbf H$ 可逆时，一步权重更新就能拟合给定的目标相位；当 $\lambda\to\infty$ 时，正则项使 $\|\vec w_e\|_2\to0$。正规矩阵在迭代期间固定，可以在循环外做一次 Cholesky 分解。配套 NumPy 程序每轮分别对下三角因子及其共轭转置调用通用线性方程求解器；专用三角求解器可直接利用这些因子的结构。</p>
 <p>跨频点工程联调时，有两条常见实现路线：一是在各频点运行多轮式(14-18)交替投影，用相邻低一格频点的收敛相位作热启动；二是 Schörkhuber 等（2018）提出的非迭代<strong>逐频递推 MagLS</strong>，从低频 BSM-LS 过渡频点起，逐格向上借用前一频点合成相位 $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ 构造当前目标复响应，自然维持跨频相位连续。</p>
 <p>在动态头部追踪场景中，头追 BSM 按当前姿态逆旋转目标耳响应网格 $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ 并更新对应权重即可实现世界锁定渲染（Madmoni 等，2025）。无论采用迭代还是递推路线，都不应在相邻频点间任选相互独立的跳变相位：频域随机相位跳变经 IFFT 转为有限长时域 FIR 后，会诱发明显的<strong>非因果前振铃（Pre-ringing）与截断卷绕伪影</strong>，导出时域滤波核前需完成跨频相位连续化与全局群延迟对齐。</p>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b8a1742e5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e2ef560f47">锚点手算 14-2：双麦三方向 BSM-LS 正横零陷与 MagLS 一步恢复</h3>
@@ -1601,14 +1601,14 @@ m=0,1,2,\ldots
 <td>耳机端必须在片上把多麦波束与 §14.9 跨模态融合坍缩为单路单声道发送</td>
 </tr>
 <tr>
-<td><strong>BLE LE Audio</strong>（<code>CIS</code> / <code>BIS</code>）</td>
-<td>高效 <code>LC3</code>，支持 $8$～$48\ \mathrm{kHz}$、$7.5$/$10\ \mathrm{ms}$ 帧、$32$～$64\ \mathrm{kbps}$/路</td>
-<td><code>CIS</code> 同步双耳独立双向单播（辅以 <code>BIS</code> / <code>Auracast</code> 助听广播）</td>
-<td>约 $20$～$40\ \mathrm{ms}$ 预算内首次实现<strong>真双耳立体声上行</strong>与宽带下行并发</td>
+<td><strong>LE Audio</strong>（<code>CIS</code> / <code>BIS</code>）</td>
+<td>LC3 示例：$48\ \mathrm{kHz}$、$10\ \mathrm{ms}$、每帧 $100$ 字节，对应每声道 $80\ \mathrm{kbit/s}$</td>
+<td><code>CIS</code> 可承载协商的单向或双向单播音频流；<code>BIS</code> 用于广播</td>
+<td>双耳分别上行并同时下行，需要两耳和主机均支持并配置相应的源端与接收端音频流</td>
 </tr>
 </tbody>
 </table></div>
-<p>在 LE Audio <code>CIS</code> 双耳立体声上行链路中，跨耳相位精度仍需射频丢包隐藏（PLC）与亚微秒级跨耳时钟同步共同保障（参见<a href="10_engineering-practice.html#sec-10-2">第 10 章 §10.2</a>与<a href="13_distributed-enhancement.html">第 13 章</a>）。</p>
+<p>表中 LC3 示例取自蓝牙基础音频配置文件的 <code>48_2_1</code> 配置，每声道净码率为 $100\times8/0.010=80000\ \mathrm{bit/s}$。规范分别定义最大传输时延和呈现延迟；若要报告端到端延迟，还需在实际设备上从采样输入测到应用输出。双耳融合依赖两路麦克风之间的采样时差与采样率偏差，见<a href="10_engineering-practice.html#sec-10-2">第 10 章 §10.2</a>和<a href="13_distributed-enhancement.html">第 13 章</a>。<a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BAP_v1.0/out/en/index-en.html">Bluetooth SIG，BAP §4.4、表 4.1 与表 5.2</a>。</p>
 <span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 可复算代码入口、合成音频对照与练习（E14-01～E14-16）</h2>
 <blockquote>
 <p><strong>配套代码、合成试听音频与复现入口</strong>：本章纯 NumPy 算法核与 16 道练习入口位于 <code>codes/chapters/ch14/</code>（涵盖四面体编码、BSM-MagLS、跨模态融合与 $\max\text{-}r_E$/SOFA 核验），运行 <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> 与 <code>generate_wearable_audio --check</code> 即可只读复算全部习题并校验 $6$ 份 $16\,\mathrm{kHz}$ 确定性双音合成 WAV（供机制演示，非实测耳道或风洞录音；含 $4$～$5\,\mathrm{kHz}$ 纯音，佩戴耳机试听前请先调低音量）。</p>

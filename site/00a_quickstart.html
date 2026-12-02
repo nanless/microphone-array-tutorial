@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>入门前哨 · 15 分钟动手上手 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -354,10 +354,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-cc420cc624">入门前哨：15 分钟动手上手与学习路线指南</h1>
 <p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学基础前，不妨先花 15 分钟亲手跑一次阵列实验。初学者读多麦克风教材时最容易受挫，往往不是因为公式太难，而是在还没听见效果、也没跑通一行代码前，就先被成片的复数矩阵劝退了。</p>
-<p>本篇专为本科生、研一新生与刚切入音频前端的工程师编写，不堆砌定理推导，只帮你办妥四件轻松的小事：零安装听懂四麦如何选方向、5 分钟搭好本地纯 NumPy 环境、用约 28 行代码跑通两麦定位与降噪，并选定一条贴合自己时间预算的学习路线。</p>
+<p>本篇专为本科生、研一新生与刚切入音频前端的工程师编写，不堆砌定理推导，只帮你办妥四件轻松的小事：零安装听懂四麦如何选方向、5 分钟搭好本地纯 NumPy 环境、用一段代码跑通两麦定位与降噪，并选定一条贴合自己时间预算的学习路线。</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8296f2f2c0">1. 零安装体验与 5 分钟本地环境配置</h2>
-<p>打开命令行之前，先花 3 分钟体验仓库自带的零安装浏览器互动实验室。它完全在本地网页里实时合成四麦信号，不需要配置 Python，也无需申请麦克风权限。完整玩法见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">四麦互动实验室说明</a>，也可以直接双击打开本地网页<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/array-lab.html"><code>array-lab.html</code></a>。</p>
+<p>打开命令行之前，先花 3 分钟体验仓库自带的零安装浏览器互动实验室。它完全在本地网页里实时合成四麦信号，不需要配置 Python，也无需申请麦克风权限。可以<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">在线运行四麦实验室</a>。下载仓库后也可离线打开 <a href="../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a>，操作步骤见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">实验说明</a>。</p>
 <p>进入页面后，顺着下面两步边听边看采样点对齐动画，就能先摸清阵列处理的物理脉络：</p>
 <ol>
 <li><strong>听出方向选择</strong>：先听单支麦 <code>M1</code> 的原始拾音，再依次切换“对准左边 A”与“对准右边 B”。左边是持续的 <code>1000 / 3000 Hz</code> 乐音，右边是成对的 <code>3000 / 5000 Hz</code> 敲击音；仅仅补齐到达时间差再取平均，对侧高频干扰就会压低到单麦功率的 <code>0.01%</code> 以下。</li>
@@ -401,7 +401,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>接下来花 5 分钟配好本地 Python 环境。全书教学代码采用透明的纯 NumPy 写法，根目录 <code>requirements.txt</code> 只有 6 个轻量依赖（如 <code>numpy</code>、<code>matplotlib</code> 与文档工具），无需 GPU 或深度学习框架，普通笔记本 CPU 即可秒级跑完全部练习。</p>
-<p>在仓库根目录打开终端，运行下面 4 条命令建好独立虚拟环境并完成首次自检：</p>
+<p>在仓库根目录打开终端，确认所用解释器为 Python 3.12 或更高版本，再运行下面 4 条命令建好独立虚拟环境并完成首次自检：</p>
 <pre><code class="language-bash">python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -r requirements.txt
@@ -421,7 +421,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td><code>python3: command not found</code></td>
 <td>系统命令名为 <code>python</code> 或未加入路径</td>
-<td>先运行 <code>python --version</code> 确认版本不低于 <code>3.10</code>，再建环境</td>
+<td>先运行 <code>python --version</code> 确认版本不低于 <code>3.12</code>，再建环境</td>
 </tr>
 <tr>
 <td><code>No module named 'codes'</code></td>
@@ -443,7 +443,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>看到 JSON 顺利打印出来，说明本地环境已经完全就绪，可以马上进入第一个阵列实验了。</p>
 <hr />
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-9dbce4487b">2. 15 分钟第一个阵列实验：两麦延时求和与 GCC-PHAT</h2>
-<p>下面我们用大约 28 行纯 NumPy 代码，从零搭起一台“虚拟两麦阵列”，一次走通空间信号处理最核心的两步：<strong>先估计声源方向，再对齐相加降噪</strong>。</p>
+<p>下面我们用一段纯 NumPy 代码，从零搭起一台“虚拟两麦阵列”，一次走通空间信号处理最核心的两步：<strong>先估计声源方向，再对齐相加降噪</strong>。</p>
 <p>先看清物理几何，让后面打印出来的每一个数字都能心算对上：</p>
 <pre><code class="language-text">                      +y (正前方 broadside, theta = 0 deg)
                        ^
@@ -460,11 +460,11 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p>动手跑代码前，先用两步纸笔心算预判程序应该打印什么数字。第一步算 $30^\circ$ 时的理论到达时差（单位：$\mathrm{m} / (\mathrm{m/s}) = \mathrm{s}$）：</p>
 <p>$$
-\tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}\text{。}
+\tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}.
 $$</p>
 <p>第二步算对齐后等权平均的理论噪声下降量。目标信号在两通道完全对齐，平均后功率保持 $100\%$；两路方差同为 $\sigma^2$ 且互不相关的白噪声乘以权重 $1/2$ 再相加，输出噪声方差变为 $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$，因此功率意义下的理论 SNR 增量为：</p>
 <p>$$
-G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}\text{。}
+G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
 $$</p>
 <p>下面程序依次运行两个经典模块：第一步用<strong>广义互相关相位变换（Generalized Cross-Correlation with Phase Transform，GCC-PHAT）</strong>从含噪双通道里盲估到达时差 $\hat{\tau}_{12}$ 与方向角 $\hat{\theta}$；第二步用<strong>延迟求和波束形成（Delay-and-Sum Beamforming，DSB）</strong>把第 1 麦提前回拨 $-\hat{\tau}_{12}$ 与第 2 麦对齐再取平均，测算输出端 SNR 提升了多少分贝。</p>
 <p>将下面代码复制保存为 <code>first_array_lab.py</code>，在仓库根目录执行 <code>.venv/bin/python first_array_lab.py</code>：</p>
@@ -488,22 +488,25 @@ for deg in (0.0, 30.0):
     x1, x2 = s1 + v1, s2 + v2
     G = np.fft.rfft(x1, 2 * n) * np.fft.rfft(x2, 2 * n).conj()
     cc = np.fft.irfft(G / (np.abs(G) + 1e-12), 2 * n * up)
-    k = int(np.ceil((d / c) * fs * up))
+    k = int(np.floor((d / c) * fs * up))
     lags = np.arange(-k, k + 1)
     tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
     deg_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
-    y_sig = 0.5 * (delay(s1, -tau_hat) + s2)
-    y_noi = 0.5 * (delay(v1, -tau_hat) + v2)
+    correction = -tau_hat
+    y_sig = 0.5 * (delay(s1, correction) + s2)
+    y_noi = 0.5 * (delay(v1, correction) + v2)
+    target_db = 10 * np.log10(np.mean(y_sig**2) / np.mean(s2**2))
     snr_in = np.mean(s2**2) / (0.5 * (np.mean(v1**2) + np.mean(v2**2)))
     gain = 10 * np.log10((np.mean(y_sig**2) / np.mean(y_noi**2)) / snr_in)
     print(f&quot;theta={deg:4.1f} deg | true={tau*1e6:5.2f} us | &quot;
           f&quot;GCC-PHAT={tau_hat*1e6:5.2f} us ({deg_hat:4.1f} deg) | &quot;
-          f&quot;DSB gain={gain:+.2f} dB&quot;)
+          f&quot;DSB gain={gain:+.2f} dB | target={target_db:.5f} dB&quot;)
 </code></pre>
-<p>运行约 $0.1\ \mathrm{s}$ 后，终端会打印以下两行实测结果，与刚才的心算精确吻合：</p>
-<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB
-theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB
+<p>在上述参数和随机种子下，程序打印以下结果。末列给出目标分量相对单麦的功率变化：</p>
+<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB | target=0.00000 dB
+theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
 </code></pre>
+<p>程序只在 $|\tau|\le d/c$ 内的离散时差格点中搜峰，靠近端射时精度受格距限制。两路分量使用同一个补偿变量，便于同时撤掉补偿而保留原定位结果。</p>
 <p>如果你第一次见到 <code>rfft</code> 与 <code>irfft</code>，对照下面四行就能一眼看清整段代码的分工：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
@@ -539,8 +542,8 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 <p>对着这两行输出，先收下全书最核心的三点直觉——为什么两支麦克风合起来就更有效？</p>
 <ol>
 <li><strong>方向藏在时间差里，相位白化让时差峰更锐利</strong>：互谱 <code>G</code> 的相位随频率按 $-2\pi f\tau_{12}$ 线性倾斜。除以幅度 <code>|G|</code> 后只保留纯相位，各频点在真实时差处同相叠加出尖峰，既稳稳锁住正前方 <code>0.00 us</code>（<code>0.0 deg</code>），也在 $6\ \mathrm{dB}$ 噪声里精准找回 <code>58.59 us</code>（<code>30.2 deg</code>，恰是最接近 <code>58.31 us</code> 的格点）。</li>
-<li><strong>对齐相加保目标、半噪声，两麦理论收益为 $+3.01\ \mathrm{dB}$</strong>：第 1 麦回拨 $-\hat{\tau}_{12}$ 后，两路目标波形完全对齐，取平均后目标功率保持 $100\%$；两路独立等方差白噪声相加再除以 $2$，总噪声功率减为原来的一半。本例 $32000$ 点有限长度样本实测 <code>+2.99 dB</code> 与 <code>+3.02 dB</code>，与 $+3.01\ \mathrm{dB}$ 理论极限仅差 $\pm 0.02\ \mathrm{dB}$ 的统计起伏。</li>
-<li><strong>增益成立依赖“对齐”与“噪声不相关”两个前提</strong>：把下面四项单行小改动逐一试一遍，你会亲眼看到哪些条件一旦打破，阵列就会失效，从而瞬间明白后面各章为什么存在。</li>
+<li><strong>对齐相加保目标、半噪声，两麦理论收益为 $+3.01\ \mathrm{dB}$</strong>：按真实时差补偿时，两路目标完全对齐。用估计时差补偿时，$30^\circ$ 这组保留约 $99.9983\%$ 的目标功率，目标功率相对单麦约变化 $-0.00007\ \mathrm{dB}$；两路独立等方差白噪声相加再除以 $2$，总噪声功率减为原来的一半。本例 $32000$ 点有限长度样本实测 <code>+2.99 dB</code> 与 <code>+3.02 dB</code>，与 $+3.01\ \mathrm{dB}$ 理论极限仅差 $\pm 0.02\ \mathrm{dB}$ 的统计起伏。</li>
+<li><strong>增益成立依赖“对齐”与“噪声不相关”两个前提</strong>：把下表四种改动分别代入原脚本，观察哪些改变影响了时差估计，哪些改变影响了 SNR。</li>
 </ol>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
@@ -552,7 +555,7 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 </thead>
 <tbody>
 <tr>
-<td>$30^\circ$ 行把 <code>-tau_hat</code> 改为 <code>0.0</code></td>
+<td>$30^\circ$ 行把 <code>correction = -tau_hat</code> 改为 <code>correction = 0.0</code></td>
 <td>目标功率跌 <code>-2.69 dB</code>，SNR 增益降为 <code>+0.30 dB</code></td>
 <td>不对齐直接相加会抵消高频目标（<a href="01_problem-definition.html">第 1 章</a>）</td>
 </tr>

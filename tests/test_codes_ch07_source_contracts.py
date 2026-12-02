@@ -256,11 +256,29 @@ class CurrentReports(unittest.TestCase):
             self.assertEqual(record['first_nonfinite_output_resume_frame'], 2)
             if record['implementation'] == 'upstream':
                 self.assert_identity(record['source_identity'])
-                self.assertTrue(record['installed_identity']['clean_after'])
-                for row in record['installed_identity']['files'].values():
-                    self.assertEqual(contracts.sha(row['path']), row['sha256'])
+                installed = record['installed_identity']
+                self.assertTrue(installed['clean_after'])
+                self.assertEqual(installed['version'], '0.0.11')
+                originals = {'wpe.py': 'nara_wpe/wpe.py', '__init__.py': 'nara_wpe/__init__.py',
+                             'distribution_LICENSE': 'LICENSE'}
+                self.assertEqual(set(installed['files']), set(originals))
+                for name, original in originals.items():
+                    self.assertEqual(installed['files'][name]['sha256'],
+                                     record['source_identity']['used_files'][original]['sha256'])
             else:
                 self.assertIsNone(record['source_identity'])
+
+    def test_original_temporary_installation_bytes_when_available(self):
+        report = contracts.strict_json_loads(silence.CURRENT_REPORT.read_bytes())
+        records = [row for row in report['records'] if row['implementation'] == 'upstream']
+        self.assertEqual(len(records), 2)
+        roots = {Path(file['path']).parent.parent for record in records
+                 for file in record['installed_identity']['files'].values()}
+        if not any(root.exists() or root.is_symlink() for root in roots):
+            self.skipTest('original temporary nara-wpe installation is unavailable')
+        for record in records:
+            for file in record['installed_identity']['files'].values():
+                self.assertEqual(contracts.sha(file['path']), file['sha256'])
 
 
 if __name__ == '__main__':

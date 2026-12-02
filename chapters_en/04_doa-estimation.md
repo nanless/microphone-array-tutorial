@@ -27,6 +27,8 @@ Throughout this chapter, column vectors are denoted with arrows ($\vec a,\vec w,
 
 In addition, complex conjugate transpose is written $^H$, real transpose $^\top$, the imaginary unit upright $\mathrm{j}$, and expectation $\mathbb{E}[\cdot]$; $M$ denotes the number of microphone channels and $K$ the number of sources. Throughout the chapter, eigenvalues are ordered **descending** by default: $\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_M$. Whenever snapshot statistics, Hermitian eigendecomposition, or complex vector derivatives arise, cross-reference [Chapter 0 Mathematical Foundations](00_math-foundations.md#sec-0-6) and [Appendix A Mathematical Tools](16_appendix-symbols-math.md).
 
+<a name="sec-4-1"></a>
+
 ### 4.1 Overview: Four Algorithmic Families
 
 ```
@@ -57,6 +59,8 @@ When reading Figure 11, first distinguish the vertical-axis meanings of the uppe
 Comparing the two panels directly: without loading, Capon's vertical axis measures physical filtered output power (in dB; loaded scores also include a regularization term, explained in §4.5), whereas MUSIC pseudospectrum height reflects only degree of orthogonality rather than physical source power.
 
 Likewise, avoid determining the number of sources merely by counting spectral peaks—strong sidelobes, coherent reflections, or scarce snapshots can spawn false peaks or merge twin peaks into one. Subspace methods such as MUSIC and ESPRIT require estimating the independent signal dimension $K<M$ before localization ([§4.6.5](#sec-4-6-5) derives eigen-gap, AIC, and MDL criteria systematically), whereas dual-channel cross-correlation delay estimation needs no prior source count. We begin with the most fundamental two-microphone case.
+
+<a name="sec-4-2"></a>
 
 ### 4.2 GCC-PHAT: Aligning Two Recordings to Find the Best-Matching Shift
 
@@ -260,7 +264,9 @@ Taking $g_{\max}=1$ and $\delta=0.01$ compares their output magnitudes across fo
 | $0.001$ | $0.090909$ | $0.1$ | $0$ |
 | $0$ | $0$ | $0$ | $0$ |
 
-The second row $g=0.01=\delta$ separates their behavior cleanly: additive regularization halves the weight to $0.5$, denominator flooring preserves unit modulus $1$, and hard gating sets it to $0$. Moreover, one of the most elusive hardware faults in the field is **inverted channel polarity**: multiplying either channel by a positive gain leaves cross-spectral phase and positive peak position unchanged, whereas multiplying one channel by $-1$ flips the signed real correlation curve upside down, turning the true peak into a negative trough. Screen for polarity inversion and all-zero silence first (`gcc_phat` raises an explicit error on all-zero inputs rather than silently returning $0^\circ$).
+In the second row, $g=0.01=\delta$. Additive regularization gives a weight magnitude of $0.5$, a floor in the denominator preserves unit magnitude, and hard gating sets the weight to zero.
+
+A positive gain on either channel preserves the cross-spectral phase and the position of the positive correlation peak. Reversing one channel's polarity multiplies it by $-1$. The signed real correlation flips, so the true peak becomes a trough. Check polarity and silence before interpreting a direction. The function `gcc_phat` raises an error on all-zero input.
 
 #### From Delay Peak to Angle: Interpolation, 4-Mic Subsample Alignment, and Figure 12's Model
 
@@ -358,6 +364,8 @@ Note that $\hat\delta=\tau_{21}=-\tau_{12}$, and sensor spacing must stay below 
 Whenever sources have distinguishable attenuation–delay pairs and enough source-dominated bins, the histogram forms separate clusters, overcoming the "two mics, one source" bottleneck. Keep in mind that WDO alone does not guarantee distinct clusters (for instance, two sources sharing the same constant mixing ratio $2$ collapse into one cluster), and strong reverberation erodes time–frequency sparsity so clusters blur together.
 
 > A single microphone pair is easily misled by an isolated reflection spike at low DRR or under multiple sources. Section 4.3 introduces SRP-PHAT, projecting every microphone pair's full correlation curve onto a spatial grid for joint voting.
+
+<a name="sec-4-3"></a>
 
 ### 4.3 SRP-PHAT: Accumulating Spatial Response Across Microphone Pairs
 
@@ -461,6 +469,8 @@ With $1024$-sample windows and a $512$-sample hop, $20$ complete frames fall ins
 Pass $+34^\circ$ to the [recording comparison in Chapter 5 §5.4](05_beamforming.md#sec-5-4) and score it on another A-only excerpt and a B-only excerpt from the same recording. Because the scan estimates horizontal azimuth, that comparison also checks what happens when the beamformer uses measured source-to-microphone distances instead.
 
 > When direct-path TDOAs for every pair have already been reliably extracted and associated with a single source, we can switch to the algebraic two-stage geometric solvers of Section 4.4.
+
+<a name="sec-4-4"></a>
 
 ### 4.4 Geometric Solvers for Two-Stage Localization
 
@@ -665,6 +675,8 @@ At $4\ \mathrm{kHz}$, this induces $[+7.48^\circ,0^\circ,+8.27^\circ]$ of curvat
 
 > Two-stage geometric solvers require associating pairwise TDOAs to the same source beforehand, which suffers combinatorial blow-up under concurrent talkers. Section 4.5 returns to frequency-domain spatial covariance matrices to inspect multiple candidate sources simultaneously on a single angular spectrum.
 
+<a name="sec-4-5"></a>
+
 ### 4.5 Beam-Scanning Methods: Bartlett and Capon
 
 Beam-scanning methods form the $M\times M$ sample spatial covariance matrix $\hat{\mathbf R}_{xx}=\frac{1}{L}\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H$ from $L$ STFT snapshots $\vec x_\ell=\vec x(f_k,\ell)$ at a fixed narrowband bin $f_k$, steer a spatial filter across each candidate direction $\theta$, and record the output power spectrum (omitting the fixed bin argument $f_k$ below).
@@ -729,6 +741,8 @@ Capon widens the peak-to-valley ratio to $1.125/0.225=\mathbf{5.0}$ ($6.99\ \mat
 
 > When the source count $K$ is known or estimable, can we strip away the noise floor and exploit the geometric orthogonality between signal and noise subspaces directly? Section 4.6 develops subspace algorithms and source enumeration systematically.
 
+<a name="sec-4-6"></a>
+
 ### 4.6 Subspace Methods: MUSIC, ESPRIT, Wideband Focusing, and Source Enumeration
 
 Subspace methods orthogonally decompose the $M$-dimensional observation space into a $K$-dimensional **signal subspace** and an $(M-K)$-dimensional **noise subspace**; for complex inner-product spaces, orthogonal projection, and SVD background, see [Chapter 0 §0.3](00_math-foundations.md#sec-0-3).
@@ -736,6 +750,8 @@ Subspace methods orthogonally decompose the $M$-dimensional observation space in
 > **Reading Priority for Section 4.6**
 > - **Essential on first pass**: [§4.6.1](#sec-4-6-1) (MUSIC and coherent multipath spatial smoothing), the dedicated **root-MUSIC** subsection immediately following it, and [§4.6.5](#sec-4-6-5) (AIC and MDL source-count estimation), which build the core subspace mechanism and source-count prerequisite.
 > - **Read on demand for engineering and research**: [§4.6.2](#sec-4-6-2) (ESPRIT and UCA phase-mode), [§4.6.3](#sec-4-6-3) (wideband coherent subspace focusing), and [§4.6.4](#sec-4-6-4) (direct-path screening under strong reverberation); feel free to skim these on a first reading and return when tackling circular arrays or heavy reverberation.
+
+<a name="sec-4-6-1"></a>
 
 #### 4.6.1 MUSIC and Coherent Multipath Spatial Smoothing (FBSS)
 
@@ -897,7 +913,9 @@ f(z_0)&=0,\\
 
 Every noiseless true source is therefore a **double root** on $|z|=1$; under finite-snapshot noise, that double root splits along the same radial ray into a tight mirror pair $(\rho e^{\mathrm{j}\phi},\rho^{-1}e^{\mathrm{j}\phi})$.
 
-**Step 5 — Angle recovery and 3-mic sanity check**. Standard root-MUSIC selects the $K$ roots inside (or on) the unit circle $|z_k|\le 1$ closest to $|z|=1$, and recovers each DOA from its principal phase $\arg z_k\in(-\pi,\pi]$ (under $d\le\lambda/2$):
+**Step 5 — Angle recovery and 3-mic sanity check**. Retain the inside root from each conjugate-reciprocal pair and select the $K$ pairs closest to the unit circle. In the noiseless case, a double root on the circle represents one direction.
+
+For $d<\lambda/2$, the principal phase $\arg z_k\in(-\pi,\pi]$ uniquely determines the azimuth on $[-90^\circ,90^\circ]$. At $d=\lambda/2$, both endfire directions give $z=-1$; the half-open interval $(-90^\circ,90^\circ]$ represents them by the same endpoint $+90^\circ$:
 
 $$\hat\theta_k=\arcsin\!\left(\frac{\lambda}{2\pi d}\arg z_k\right).$$
 
@@ -906,6 +924,8 @@ Checking Worked Example 4-4's $M=3$ half-wavelength ULA with a $0^\circ$ source 
 > **Wideband incoherent combination (NormMUSIC and denominator aggregation)**: Because speech spans many bins, the simplest incoherent wideband extension normalizes each bin's pseudospectrum by its own peak before averaging (`NormMUSIC`), though normalizing flat pure-noise bins still injects a full-height floor. A more robust alternative aggregates noise-projection denominators directly across frequency, $P_{\mathrm{incoh}}(\theta)=\big[\sum_f\|\mathbf E_n^H(f)\vec a(f,\theta)\|_2^2\big]^{-1}$, avoiding boosting noisy bins; both benefit from high-SNR bin selection.
 
 **Reading jump cue**: If you are following the "Essential on first pass" route from the top of Section 4.6, you can jump directly to [§4.6.5 Source Count Estimation (AIC and MDL)](#sec-4-6-5) now to finish the source-count prerequisite $K$, and return to the advanced subspace methods in §§4.6.2–4.6.4 on demand.
+
+<a name="sec-4-6-2"></a>
 
 #### 4.6.2 Rotational Invariance Subspace Methods (LS/TLS-ESPRIT and UCA-ESPRIT) [★★ Advanced]
 
@@ -943,7 +963,9 @@ $$\begin{aligned}
 =\zeta_k(\mathbf T^{-1}\vec e_k).
 \end{aligned}$$
 
-Thus $\boldsymbol\Psi$ and $\mathbf D$ share the exact same $K$ complex eigenvalues $\zeta_1,\ldots,\zeta_K$ (even though $\boldsymbol\Psi$ is generally non-unitary under a non-orthogonal basis; see [E04-13](#e04-13)). Using the principal branch $\arg\hat\zeta_k\in(-\pi,\pi]$ requires $\Delta d\le\lambda/2$ to prevent spatial phase folding at wide angles; avoid taking $|\arg\hat\zeta_k|$, which collapses left and right angles, and negate the right-hand side of Eq. (4-21) if the two subarrays are swapped.
+Thus $\boldsymbol\Psi$ and $\mathbf D$ share the exact same $K$ complex eigenvalues $\zeta_1,\ldots,\zeta_K$ (even though $\boldsymbol\Psi$ is generally non-unitary under a non-orthogonal basis; see [E04-13](#e04-13)).
+
+Using the principal branch $\arg\hat\zeta_k\in(-\pi,\pi]$ distinguishes both endfire directions on the closed angular interval when $\Delta d<\lambda/2$; at $\Delta d=\lambda/2$ the two endpoints share phase $\pi$; avoid taking $|\arg\hat\zeta_k|$, which collapses left and right angles, and negate the right-hand side of Eq. (4-21) if the two subarrays are swapped.
 
 **Least-Squares (LS) vs. Total Least-Squares (TLS) ESPRIT**. Under finite noisy snapshots, both $\mathbf E_{s1}$ and $\mathbf E_{s2}$ are perturbed. LS-ESPRIT attributes all error to $\mathbf E_{s2}$ and minimizes $\|\mathbf E_{s2}-\mathbf E_{s1}\boldsymbol\Psi\|_F^2$, giving $\mathbf E_{s1}^{+}\mathbf E_{s2}$.
 
@@ -985,7 +1007,7 @@ b_n(\varphi)
 &=\mathbf B_{\mathrm{pm}}\vec a(\varphi)\\
 &\approx\big[e^{+\mathrm{j}N_m\varphi},\ldots,1,\ldots,e^{-\mathrm{j}N_m\varphi}\big]^\top,\\
 \tilde{\vec a}_2(\varphi)
-&=e^{-\mathrm{j}\varphi}\tilde{\vec a}_1(\varphi).
+&\approx e^{-\mathrm{j}\varphi}\tilde{\vec a}_1(\varphi).
 \end{aligned}\tag{4-23}$$
 
 Because $|J_\ell(\kappa r)|$ decays rapidly once $|\ell|>\kappa r$ (see [Appendix C §18.6.1](18_appendix-advanced-math.md#sec-18-6-1)), truncating to $|n|\le N_m$ under $M>2\kappa r+2$ suppresses leading circular aliasing $|J_{n\pm M}(\kappa r)|$ to negligible levels.
@@ -995,6 +1017,8 @@ Notice that radial equalization $\mathbf B_{\mathrm{pm}}$ is non-unitary: sensor
 Whiten under that mode noise covariance before extracting the signal subspace, then undo whitening back to original mode coordinates before applying Eq. (4-23); colored sensor noise requires its own covariance model. Even in a noiseless ideal case, a finite-element circular array retains residual circular aliasing error.
 
 Note that this derivation presents horizontal 1D radially equalized phase-mode ESPRIT; for 2D localization with unknown elevation, [Mathews and Zoltowski (*IEEE TSP*, 1994)](https://doi.org/10.1109/78.317861) exploit cylindrical Bessel recurrence identities in real beamspace to bypass inverting elevation-dependent $J_n(\kappa r\sin\vartheta)$. The hard boundary of open circular arrays is the set of singular zeros $J_n(\kappa r)=0$, which commercial smart speakers routinely eliminate using rigid cylindrical or spherical baffles (numerical verification and $M=8$ vs. $M=4$ aliasing contrast in [E04-22](#e04-22)).
+
+<a name="sec-4-6-3"></a>
 
 #### 4.6.3 Wideband Coherent Subspace Focusing (CSSM / RSS / WAVES / TOPS) [★★ Advanced]
 
@@ -1077,6 +1101,8 @@ Two classic evolutions extend wideband subspace aggregation further:
 
     This requires the wide-or-square dimension condition $(J-1)(M-K)\ge K$ ($J\ge 1+\lceil K/(M-K)\rceil$ bins) so $\mathbf D(\theta)$ has full row rank $K$ off-source; equivalently one may stack $\mathbf D^H(\theta)$ vertically, but not concatenate $\mathbf E_n^H(f_j)\mathbf U_j(\theta)$ horizontally. TOPS removes initial focusing bias while still relying on accurate source count $K$ and adequate single-bin SNR.
 
+<a name="sec-4-6-4"></a>
+
 #### 4.6.4 Direct-Path Screening Under Strong Reverberation (DPD / DP-RTF / CDR) [★★ Advanced]
 
 Rather than restoring collapsed rank, another effective reverberation strategy leverages speech time–frequency sparsity to **screen for clean bins dominated by direct sound before localizing**. First clarify a common misconception: **single-frequency rank $1$ or unit dual-mic coherence does not prove direct-path dominance.**
@@ -1115,6 +1141,8 @@ When direct sound $\vec a$ and a single strong reflection $\beta\vec b$ share a 
     \end{aligned}\tag{4-27}$$
 
     Checking exact rationals at $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, from which Eq. (4-27) recovers exact $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ and $w_{\mathrm{CDR}}=2/3$ (full derivation and checks in [E04-23](#e04-23)). As $f\to 0$, $\Gamma_n\to 1$ coincides with broadside plane-wave coherence and identifiability vanishes, setting the low-frequency boundary.
+
+<a name="sec-4-6-5"></a>
 
 #### 4.6.5 Source Count Estimation (AIC and MDL Information Criteria)
 
@@ -1216,6 +1244,8 @@ Spatially colored noise, coherent rank collapse (requiring spatial smoothing wit
 
 > From GCC and SRP to beam scanning and subspace methods, every estimator so far relied on explicit propagation physics or second-order covariance geometry. When snapshots are scarce or strong reverberation defies clean analytical models, Section 4.7 explores sparse reconstruction and learning-based localization.
 
+<a name="sec-4-7"></a>
+
 ### 4.7 Sparse Reconstruction and Learning-Based Localization
 
 All methods above build localization either on pointwise spatial scanning or on decomposing multi-snapshot sample covariances. When snapshots are extremely scarce—even down to a single frequency-domain snapshot—one can exploit the **sparsity prior** that only a tiny handful of directions are simultaneously active. Conversely, when strong room reverberation and nonstationary noise defy clean analytical models, one can train **deep localization networks** on direction-labeled data. This section covers both modern directions and practical engineering checks (near-field spherical wavefront curvature mismatch and inverse-range parameterization were developed in §4.4).
@@ -1300,7 +1330,11 @@ $$\begin{aligned}
 &\qquad\quad\theta_k\in[-90^\circ,90^\circ]\Bigr\}.
 \end{aligned}$$
 
-Keeping $\vec y$ for the noisy observation and $\vec x$ for the denoised signal, the Carathéodory–Vandermonde decomposition theorem and Schur complement reformulate single-snapshot denoising $\min_{\vec x}\frac{1}{2}\|\vec y-\vec x\|_2^2+\mu\|\vec x\|_{\mathcal A}$ on a fully observed $M$-element ULA exactly as a semidefinite program (SDP):
+Assume a fully observed $M$-element ULA with spacing $d=\lambda/2$. Over the visible half-space, the adjacent-sensor phase $\psi=2\pi(d/\lambda)\sin\theta$ spans $[-\pi,\pi]$, covering the whole unit circle with the same atom at the two endfire directions.
+
+For $d<\lambda/2$, the visible directions cover only an arc, which requires a [frequency-selective constraint](https://arxiv.org/abs/1605.02431).
+
+For the full circle, let $\vec y$ denote the noisy observation and $\vec x$ the denoised signal. The Carathéodory–Vandermonde decomposition gives the following semidefinite program (SDP) for $\min_{\vec x}\frac{1}{2}\|\vec y-\vec x\|_2^2+\mu\|\vec x\|_{\mathcal A}$:
 
 $$\begin{aligned}
 \min_{t\ge 0,\,\vec u,\,\vec x\in\mathbb C^M}\;
@@ -1312,7 +1346,11 @@ $$\begin{aligned}
 
 Here $\mathcal T(\vec u)$ is the $M\times M$ **Hermitian Toeplitz matrix** generated by first column $\vec u=[u_0,\ldots,u_{M-1}]^\top$—every diagonal parallel to the main diagonal is constant, obeying $[\mathcal T(\vec u)]_{mn}=u_{m-n}$ (with $u_{-r}=u_r^*$ and real diagonal $u_0\in\mathbb R$).
 
-The PSD constraint is equivalent to $\mathcal T(\vec u)\succeq\mathbf 0$ and $\vec x^H\mathcal T(\vec u)^{+}\vec x\le t$, whose optimal $\frac{1}{2}(t+\frac{1}{M}\operatorname{tr}\mathcal T(\vec u))$ equals $\|\vec x\|_{\mathcal A}$.
+Write $\mathbf T=\mathcal T(\vec u)$. The block matrix is positive semidefinite exactly when $\mathbf T\succeq\mathbf 0$, $\vec x$ belongs to the column space of $\mathbf T$, and $\vec x^H\mathbf T^{+}\vec x\le t$.
+
+For singular $\mathbf T$, the pseudoinverse drops any null-space component, so the condition $\mathbf T\mathbf T^+\vec x=\vec x$ must also be checked. For example, $\mathbf T=[0]$, $\vec x=[1]$, $t=0$ satisfy the scalar inequality, yet the block matrix has eigenvalue $-1$.
+
+With all three conditions, the minimum of $\frac{1}{2}(t+\operatorname{tr}(\mathbf T)/M)$ equals $\|\vec x\|_{\mathcal A}$.
 
 With only sensor subset $\Omega$ observed, retain a latent full-ULA vector $\vec x$ and replace the data term by $\frac12\|\vec y_\Omega-\mathbf P_\Omega\vec x\|_2^2$ (where $\mathbf P_\Omega$ selects observed rows) rather than subtracting a short vector from full-length $\vec x$. Once optimal $\mathcal T(\vec u^*)$ is found, Vandermonde decomposition or root-MUSIC / ESPRIT reads off the continuous angles directly.
 
@@ -1368,6 +1406,8 @@ Before deploying or integrating external libraries (such as `pyroomacoustics`, `
 3. **Active band and ambient sound speed**: Explicitly log sample rate, channel wiring order, temperature-dependent sound speed, active frequency band, grid step, and peak-prominence threshold;
 4. **External library version and interface alignment**: Before reusing external open-source localization packages, verify their version-specific conventions and geometry assumptions; interface differences and reproduction notes are summarized in [Spatial Processing & Tracking Research Manual](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md).
 
+<a name="sec-4-8"></a>
+
 ### 4.8 Comprehensive Comparison and Resolution Boundaries
 
 Having surveyed all four families, the table below compares them across inputs/outputs, source-count priors, model requirements, typical failure modes, and dominant computational cost:
@@ -1385,9 +1425,13 @@ Having surveyed all four families, the table below compares them across inputs/o
 
 **Evolutionary arc and engineering selection order**. Vertically, GCC $\to$ SRP evolves from single-pair hard peak picking to multi-pair spatial voting; Bartlett $\to$ Capon adds adaptive distortionless suppression to cut sidelobes; MUSIC and ESPRIT strip away the noise floor for super-resolution and eliminate scanning via rotational invariance; sparse and learning methods bring spatial sparsity or large-scale reverberation data priors.
 
-In engineering selection, step one is checking **physical observability** (aperture, GDOP/VDOP, spatial aliasing ceiling, and subsample precision); step two, when labeled data are absent or embedded compute is tight, is coarse-to-fine or accelerated **SRP-PHAT** as the robust baseline; only when element amplitude/phase calibration is tight, snapshots are plentiful, and source counts are controlled should Capon or subspace methods be enabled; deep localizers should beat analytical baselines on held-out cross-room test sets under identical evaluation protocols.
+First check what the array can resolve given its aperture, GDOP/VDOP, spatial aliasing limit and subsample timing precision. If labeled data or embedded compute are scarce, start with a coarse-to-fine or otherwise accelerated SRP-PHAT baseline.
+
+With reliable amplitude and phase calibration and enough snapshots, Capon can scan its spatial spectrum without a source-count parameter. MUSIC and ESPRIT additionally need a supplied or estimated signal-subspace dimension $K$. Evaluate a learned localizer against the analytical baseline using the same protocol in held-out rooms.
 
 **Online localization confidence and track-loss criteria**. When passing DOA estimates to a Chapter 9 tracker or Chapter 5 beamformer, production pipelines combine three diagnostics: (i) **peak prominence (peak-to-background ratio)**, such as $\max g/(\operatorname{median}|g|+10^{-12})$, keeping in mind that a single strong specular reflection can also yield high prominence; (ii) **frame-to-frame circular consistency**, computing shortest circular angular distance across the $\pm 180^\circ$ wrap seam; and (iii) **beam energy and VAD gating**, freezing angular updates during silence and signaling track release/reacquisition after sustained missing detections (see Figures 39 and 72 in Chapter 9).
+
+<a name="sec-4-8-1"></a>
 
 #### 4.8.1 Two-Source Resolution: Define Success First, Then Repeat Trials
 
@@ -1409,6 +1453,8 @@ All three spectra are evaluated on a $0.5^\circ$ grid over $[-60^\circ,60^\circ]
 At $20\ \mathrm{dB}$ and $400$ snapshots, narrowing separation to $8^\circ$ (smaller than the $\approx 14^\circ$ conventional mainlobe width of an $8$-element ULA) causes Bartlett to fail all $200$ times ($0\%$, $95\%$ Wilson interval $[0,1.9\%]$) due to mainlobe merging, while Capon and known-$K=2$ MUSIC score $200/200$ ($[98.1\%,100\%]$).
 
 Dropping to $0\ \mathrm{dB}$ and $64$ snapshots collapses Capon at $8^\circ$ to $0/200$ ($199$ localization errors, $1$ merged peak), introduces $3$ errors for Bartlett at $15^\circ$ ($197/200$), and leaves even oracle-$K=2$ MUSIC at just $99/200$ ($49.5\%$, $[42.6\%,56.4\%]$). Speaking of "super-resolution" without stating SNR, snapshot count, and source-count priors has no engineering meaning (single-factor ablation in [E04-08](#e04-08)).
+
+<a name="sec-4-8-2"></a>
 
 #### 4.8.2 Theoretical Precision Floors: Narrowband ULA and Wideband Knapp–Carter CRLB
 
@@ -1524,6 +1570,8 @@ $$\begin{aligned}
 \end{aligned}\tag{4-31}$$
 
 Comparing Eq. (4-30) and Eq. (4-31) clarifies both regimes: the narrowband ULA bound scales with squared frequency $(2\pi f d/c)^2$, whereas the broadband dual-channel bound integrates frequency-squared weighting (mean-square effective bandwidth) times the coherence SNR factor $|\gamma_{12}(f)|^2/(1-|\gamma_{12}(f)|^2)$ across the band, before mapping into angular variance via the geometric Jacobian Eq. (4-12). Always check whether a cited CRLB assumes a known deterministic waveform in single-channel noise or an unknown random source across two channels (hand calculation of local Fisher information for a known-waveform single-channel model appears in [E04-15](#e04-15)).
+
+<a name="sec-4-9"></a>
 
 ### 4.9 Chapter Exercises
 

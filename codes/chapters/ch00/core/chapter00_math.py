@@ -1900,9 +1900,39 @@ def complex_spherical_harmonic_ynm(
     alpha = _check_real_scalar(azimuth_rad, "azimuth_rad")
 
     m_abs = abs(m)
-    norm = math.sqrt(((2 * n + 1) / (4.0 * math.pi)) * (math.factorial(n - m_abs) / math.factorial(n + m_abs)))
-    pnm = float(associated_legendre_pnm(n, m_abs, math.cos(vartheta)))
-    y_pos = norm * pnm * complex(math.cos(m_abs * alpha), math.sin(m_abs * alpha))
+    # Recur on normalized harmonics. The unnormalized P_n^m and its factorial
+    # normalization can overflow and underflow even when their product is near 1.
+    cosine = math.cos(vartheta)
+    sine = 0.0 if vartheta == math.pi else math.sin(vartheta)
+    if m_abs and sine == 0.0:
+        return 0j
+    current = 1.0 / math.sqrt(4.0 * math.pi)
+    exponent = 0
+    sine_fraction, sine_exponent = math.frexp(sine)
+    for k in range(1, m_abs + 1):
+        current *= -sine_fraction * math.sqrt((2 * k + 1) / (2 * k))
+        current, shift = math.frexp(current)
+        exponent += sine_exponent + shift
+
+    # Keep a common binary scale for both previous terms. A tiny diagonal
+    # seed near a pole may grow back to a representable value at higher degree.
+    previous = 0.0
+    for l_idx in range(m_abs + 1, n + 1):
+        denominator = (l_idx - m_abs) * (l_idx + m_abs)
+        first = math.sqrt((4 * l_idx ** 2 - 1) / denominator)
+        if l_idx == m_abs + 1:
+            next_term = first * cosine * current
+        else:
+            second = math.sqrt((2 * l_idx + 1) * ((l_idx - 1) ** 2 - m_abs ** 2)
+                               / ((2 * l_idx - 3) * denominator))
+            next_term = first * cosine * current - second * previous
+        _, shift = math.frexp(max(abs(current), abs(next_term)))
+        previous = math.ldexp(current, -shift)
+        current = math.ldexp(next_term, -shift)
+        exponent += shift
+    magnitude = math.ldexp(current, exponent)
+    phase = m_abs * math.atan2(math.sin(alpha), math.cos(alpha))
+    y_pos = magnitude * complex(math.cos(phase), math.sin(phase))
     if m >= 0:
         return y_pos
     return ((-1) ** m_abs) * y_pos.conjugate()

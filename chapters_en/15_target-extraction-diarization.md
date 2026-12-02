@@ -6,6 +6,8 @@
 
 ## Chapter 15: Conditional Target Extraction, Multi-Channel Diarization, and Far-Field Multimodal Front-Ends
 
+<a name="sec-15-1"></a>
+
 ### 15.1 From Blind Separation to Clue-Driven Extraction: What Do We Actually Know About the Target?
 
 #### Slot Ambiguity in Blind Separation and the Paradigm Shift to Conditional Extraction
@@ -57,6 +59,8 @@ The abbreviations used throughout this chapter are summarized below for quick re
 | GSS | Guided Source Separation | Using speaker activity timestamps to constrain spatial mixture models and mask estimation, driving beamforming extraction |
 | SOT | Serialized Output Training | Concatenating overlapping multi-speaker transcripts ordered by speech onset via special speaker-change tokens for single-decoder output |
 | DiCoW | Diarization-Conditioned Whisper | Conditional transcription architecture injecting frame-level speaker activity masks directly into pretrained foundation encoder layers |
+
+<a name="sec-15-2"></a>
 
 ### 15.2 Conditional Feature Modulation and Singular Losses When the Target Is Absent
 
@@ -256,13 +260,15 @@ Figure 80 summarizes the quantitative behavior of all four conditional-extractio
 - **Subplot (c) Amplitude scale invariance when target is active**: Scaling factor $\alpha \in [0.2, 2.2]$ versus loss or relative error (dB). Solid blue ($-\mathrm{SI\text{-}SDR}$) stays flat at $-20.0\ \mathrm{dB}$. For $\hat{\vec s} = \alpha(\vec s_{\mathrm{ref}} + 0.1\vec v)$ with orthogonal equal-norm vectors, the dashed orange Normalized Mean Squared Error (NMSE) is $10\log_{10}(1.01\alpha^2 - 2\alpha + 1)$: setting its continuous derivative $2.02\alpha - 2 = 0$ locates the true minimum at $\alpha = 100/101$ (NMSE $= 1/101 \approx -20.04\ \mathrm{dB}$), whereas the displayed $0.05$-step grid hits its minimum sample at $\alpha = 1.0$ ($-20.0\ \mathrm{dB}$). Moving away from unity quickly inflates NMSE, crossing $0\ \mathrm{dB}$ at $\alpha = 2/1.01 \approx 1.98$ and reaching $+1.73\ \mathrm{dB}$ at $\alpha = 2.2$.
 - **Subplot (d) Zero-overlap bypass threshold**: Secondary-to-primary energy ratio $R_{21,\mathrm{dB}}$ (dB) versus secondary-slot state ($0$ merge bypass, $1$ keep separated) around the dashed red $-18\ \mathrm{dB}$ threshold. Solo fricative leakage ($-20\ \mathrm{dB}$, green circle) triggers merge recovery, while genuine two-speaker overlap ($-6.02\ \mathrm{dB}$, blue square) keeps dual-stream separation.
 
+<a name="sec-15-3"></a>
+
 ### 15.3 When Far-Field Angles Fail: Near-Field Spherical Waves and Acoustic Distance Bubbles
 
 #### Spherical-Wave Steering Vectors and the Fresnel Near-Field Range Criterion
 
 Imagine an open-plan desk or noisy café where a user speaks $r_1 = 0.40\ \mathrm{m}$ in front of a desktop or smart-glasses array, while a colleague talks loudly directly behind them at $r_2 = 4.00\ \mathrm{m}$. Both share broadside azimuth $\theta = 0^\circ$. Recalling [Chapter 5 §5.1](05_beamforming.md#sec-5-1), far-field plane-wave beamformers see only arrival angle $\theta$, so both steering vectors coincide and angular beamforming cannot reject the distant co-directional talker.
 
-The physical key is **Wavefront Curvature**: sound from $0.40\ \mathrm{m}$ arrives as a distinctly curved spherical wave, whereas sound from $4.00\ \mathrm{m}$ has flattened almost into a plane wave. Carving a spatial zone admitting only $r \le r_{\mathrm{bubble}}$ while rejecting more distant co-directional sources forms an **Acoustic Distance Bubble**. Wearable prototypes demonstrate this effect in [Sound Bubbles (*Nature Electronics* 2024)](https://doi.org/10.1038/s41928-024-01276-z) and cross-head synchronized [ClearBuds (MobiSys 2022)](https://doi.org/10.1145/3498361.3538933).
+Near-field **wavefront curvature** supplies a cue for distinguishing sources in the same direction. At a given frequency and aperture, a nearby source can produce measurable nonlinear path differences across the array. The three-microphone model below uses these differences to preserve a chosen near point while attenuating a distant source in the same direction. Wearable studies have tested two distinct tasks. Sound Bubbles used headset microphones and a neural network to select sounds within a programmable radius. ClearBuds used synchronized earbud microphones and a dual-channel network to enhance the wearer's own near-mouth speech. [Sound Bubbles, 2024](https://doi.org/10.1038/s41928-024-01276-z) and [ClearBuds, 2022](https://doi.org/10.1145/3498361.3538933).
 
 In [Chapter 0 §0.2.1](00_math-foundations.md#sec-0-2-1) and [Chapter 2 §2.2.2](02_basics-signal-model.md#sec-2-2-2) (with full 3D near-field steering in [Chapter 2 §2.7](02_basics-signal-model.md#sec-2-7)), the second-order spherical path expansion tested when curvature can be ignored; here we turn that boundary around and **exploit curvature to separate ranges along the same ray**. Place an $M$-element Uniform Linear Array (ULA) symmetrically along the $x$-axis with microphone $m$ at $(x_m, 0)$, center at $(0, 0)$, and total aperture $D = \max_m x_m - \min_m x_m$. Measuring azimuth $\theta \in [-\pi/2, \pi/2]$ from broadside $+y$ toward $+x$, a point source at $(r\sin\theta, r\cos\theta)$ lies at Euclidean distance $r_m(r, \theta)$ from microphone $m$:
 
@@ -394,7 +400,7 @@ Set speed of sound $c = 343\ \mathrm{m/s}$ and frequency $f = 3430\ \mathrm{Hz}$
     - Path difference falls to $\Delta r_1 = \sqrt{0.1604} - 0.40 \approx 0.500\ \mathrm{mm}$, leaving $\phi_1 \approx -1.80^\circ$.
     - Equation (15-17) gives $\mathrm{WNG} \approx 6.571 \times 10^{-4}$, i.e., **$\mathrm{WNG} = -31.82\ \mathrm{dB}$** ($\|\vec w\|_2 \approx 39.01$, amplifying thermal noise power by $1522\times$).
 
-**Takeaway and selection guidance**: A single $2\ \mathrm{cm}$ earbud stem cannot form a usable linear spherical-wave bubble at $0.4\ \mathrm{m}$–$1.0\ \mathrm{m}$. Wearables need cross-head binaural synchronization or full eyeglass-frame width ($D \approx 0.16\ \mathrm{m}$–$0.18\ \mathrm{m}$), switching to neural masking or interaural coherence filtering below $800\ \mathrm{Hz}$.
+The miniature three-microphone array has adjacent spacing $d=2\ \mathrm{cm}$ and full aperture $D=2d=4\ \mathrm{cm}$. At $3430\ \mathrm{Hz}$ and a target range of $0.40\ \mathrm{m}$, the weights needed for a unit near response and a far-field null amplify sensor noise substantially. For a glasses frame or binaural array, evaluate curvature and white-noise gain using the actual aperture, frequency band, and sensor noise before selecting the bands for distance filtering.
 
 #### Two-Tap Causal Real FIR Realization and Synthetic Audio Verification
 
@@ -458,8 +464,10 @@ Figure 81 unifies all four panels onto the companion synthetic-audio parameter s
 
 - **Subplot (a) Analytical sweep ($3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$)**: Source range $r \in [0.15, 5.0]\ \mathrm{m}$ versus power gain (dB). Dashed red (far-field DSB, $10\ \mathrm{cm}$) dips only slightly to $-3.3\ \mathrm{dB}$ ($-3.32\ \mathrm{dB}$) at $r = 0.15\ \mathrm{m}$ and stays flat at $0\ \mathrm{dB}$ in the far field; solid blue ($10\ \mathrm{cm}$ bubble) crosses $0\ \mathrm{dB}$ exactly at $r_1 = 0.40\ \mathrm{m}$ and drops to $-19.68\ \mathrm{dB}$ at $r_2 = 4.00\ \mathrm{m}$; dash-dotted orange ($2\ \mathrm{cm}$ regularized bubble) drops to $-2.00\ \mathrm{dB}$ at $r_1$ while losing both target gain and far-field roll-off.
 - **Subplot (b) Analytical sweep ($3200\ \mathrm{Hz}$): spacing vs. WNG collapse**: Inter-element spacing $d$ (cm) versus unregularized $\mathrm{WNG}$ (dB). The curve follows the steep $d^4$ drop against the $-10\ \mathrm{dB}$ reference line, contrasting $d = 10\ \mathrm{cm}$ ($-4.8\ \mathrm{dB}$, viable zone) against $d = 2\ \mathrm{cm}$ ($-32.4\ \mathrm{dB}$, severe noise amplification).
-- **Subplot (c) Audio verification ($3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$): dual-tone output magnitudes**: Grouped bars compare steady-window peak magnitudes of the $3200\ \mathrm{Hz}$ near-field target (blue) and $2500\ \mathrm{Hz}$ far interferer (hatched red) against the dashed input amplitude $0.16$. Far-field DSB yields $0.15$ and $0.16$ (interferer unattenuated); the $10\ \mathrm{cm}$ bubble preserves $0.16$ while cutting the interferer to $0.01$ (exact $0.0131$, $21.72\ \mathrm{dB}$ suppression); the $2\ \mathrm{cm}$ regularized bubble shrinks the target to $0.13$ while leaving $0.04$ interferer leakage.
+- **Subplot (c) Audio verification ($3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$): dual-tone output magnitudes**: Grouped bars compare steady-window peak magnitudes of the $3200\ \mathrm{Hz}$ near-field target (blue) and $2500\ \mathrm{Hz}$ far interferer (hatched red) against the dashed input amplitude $0.16$. Far-field DSB yields $0.15$ and $0.16$ (interferer unattenuated); the bubble with $d=10\ \mathrm{cm}$ spacing preserves $0.16$ while cutting the interferer to $0.01$ (exact $0.0131$, $21.72\ \mathrm{dB}$ suppression); the regularized bubble with $d=2\ \mathrm{cm}$ spacing shrinks the target to $0.13$ while leaving $0.04$ interferer leakage.
 - **Subplot (d) Audio verification ($3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$): reference error ratio**: Steady-window normalized error ratio $E_{\mathrm{PCM}} / P_{\mathrm{ref}}$ reads $1.22$ ($1.2226$) for far-field DSB, drops to $0.02$ ($0.0246$) for the $10\ \mathrm{cm}$ bubble, and climbs to $2.28$ ($2.2760$) for the $2\ \mathrm{cm}$ regularized bubble as target attenuation compounds amplified sensor noise.
+
+<a name="sec-15-4"></a>
 
 ### 15.4 Speaker Diarization Metrics and the Overlap Blind Spot of Hard Single-Label Clustering
 
@@ -521,7 +529,7 @@ $$\mathrm{DER}_{\mathrm{single}}
 
 Equation (15-24) establishes an architectural boundary: keeping the single-label-per-frame assumption makes it impossible to reduce the overlap miss floor regardless of voiceprint quality. Handling overlap requires multi-label outputs allowing multiple tracks to activate simultaneously, as in End-to-End Neural Diarization (EEND, [Fujita et al., Interspeech 2019](https://arxiv.org/abs/1909.06247)) and Target-Speaker VAD (TS-VAD, [Medennikov et al., Interspeech 2020](https://arxiv.org/abs/2005.07272)).
 
-Meetings carry no fixed ordering of "Speaker 1" versus "Speaker 2," so computing a fixed-order cross-entropy penalizes harmless slot swaps. Borrowing Permutation Invariant Training (PIT, [Chapter 8 §8.1](08_speech-separation.md#sec-8-1)), **EEND-PIT** evaluates all $K!$ slot permutations before backpropagating through the best match. When speaker count is unknown, **EEND-EDA** removes fixed output heads altogether: a sequence decoder places candidate **attractors** $\vec a_s$ like magnets in embedding space, scoring each frame via inner products and halting automatically via an existence probability gate.
+A meeting has no fixed speaker ordering. Assigning a speaker to a different output slot should give the same training score. As in [Chapter 8 §8.1](08_speech-separation.md#sec-8-1), **EEND-PIT** matches reference speakers to output slots to minimize total loss, then backpropagates through the selected match. For an unknown speaker count, **EEND-EDA** uses a sequence decoder to generate candidate speaker vectors called **attractors** $\vec a_s$. Their inner products with the frame embeddings $\vec e_t$ determine activity probabilities, and an existence probability determines when decoding stops.
 
 Using the logistic sigmoid $\sigma(z) = (1 + e^{-z})^{-1}$ ([Chapter 0 §0.5.1](00_math-foundations.md#sec-0-5-1)) and binary cross-entropy (BCE), start with the **EEND-PIT permutation-invariant BCE loss**. Define frame-wise binary cross-entropy between ground-truth activity $y \in \{0, 1\}$ and predicted probability $\hat y \in (0, 1)$:
 
@@ -540,7 +548,7 @@ A $K = 2, T = 2$ check illustrates permutation selection clearly: take solo trut
 - **Identity $\pi_1 = (1, 2)$**: Frame 1 incurs $-\ln 0.1 - \ln 0.1 \approx 4.605$ and Frame 2 incurs $-\ln 0.8 - \ln 0.9 \approx 0.329$, averaging $4.934 / 4 \approx 1.233$;
 - **Swapped $\pi_2 = (2, 1)$**: Frame 1 incurs $-2\ln 0.9 \approx 0.211$ and Frame 2 stays $0.329$, averaging $0.539 / 4 \approx 0.135$.
 
-EEND-PIT backpropagates solely through $\pi_2$ ($0.135$), ignoring slot swaps while cleanly supporting Frame 2 overlap. However, hard-wiring $K$ output heads caps maximum speakers (leaving at least one unmatched speaker when $K_{\mathrm{ref}} > K$) and suffers $\mathcal O(K!)$ permutation growth.
+The two-speaker example admits direct comparison of both permutations. Swapping the slots gives the smaller mean loss, about $0.135$. For more speakers, form the cost matrix $C_{kj}=\sum_{t=1}^T\mathrm{BCE}(y_{t,k},\hat y_{t,j})$. The minimization then reduces to $\min_\pi\sum_k C_{k,\pi(k)}$. Building the costs takes $O(TK^2)$ operations, and the Hungarian algorithm finds an exact assignment in $O(K^3)$. This reduction uses the additivity of the pairwise costs. The number of output slots still bounds how many simultaneous speakers can be represented: with three active speakers, two slots can label at most two of them. [Pairwise costs and optimal assignment](https://www.isca-archive.org/interspeech_2021/dovrat21_interspeech.pdf#page=2).
 
 To remove this fixed speaker cap, **EEND-EDA (Encoder–Decoder Attractors)** ([Horiguchi et al., IEEE/ACM TASLP 2022](https://doi.org/10.1109/TASLP.2022.3162080)) encodes the $D$-dimensional frame embeddings $\{\vec e_t\}_{t=1}^T \subset \mathbb{R}^D$ through a Long Short-Term Memory (LSTM) encoder into $(\vec h_0, \vec c_0) = \operatorname{LSTM}_{\mathrm{enc}}(\vec e_1, \ldots, \vec e_T)$, then steps an LSTM decoder with zero inputs to emit candidate attractors $\vec a_s \in \mathbb{R}^D$ ($s = 1, 2, \ldots$):
 
@@ -575,6 +583,8 @@ To overcome streaming latency and large speaker counts, modern online and multi-
 | **DiariZen** ([Han et al., ICASSP 2025](https://arxiv.org/abs/2409.09408)) | Weighted WavLM + Conformer powerset + Agglomerative Hierarchical Clustering (AHC) | High-accuracy offline/chunked long-meeting clustering | Strong noise robustness at higher self-supervised compute cost |
 
 Selection follows latency and compute budgets cleanly: live captioning favors cache-backed streaming architectures (`EEND-STB`, `EEND-GLA`, or `Streaming Sortformer`), whereas offline high-accuracy archiving benefits from powerset segmentation paired with self-supervised features (`pyannote` 3.0 or `DiariZen`).
+
+<a name="sec-15-5"></a>
 
 ### 15.5 Multi-Channel Target-Speaker Voice Activity Detection (TS-VAD) and the GSS Closed Loop
 
@@ -697,6 +707,8 @@ Figure 82 traces this six-frame overlapping meeting from diarization diagnosis t
 - **Subplot (c) TS-VAD posterior recovery on overlap frames**: Frame index $t \in \{0, \ldots, 5\}$ versus posterior $\gamma$. Voiceprint-only (dashed red) sags near $0.5$ on Frames $2, 3$, while joint spatial–spectral curves for Speaker 1 (solid blue) and Speaker 2 (dash-dotted green) stay above $0.83$ through the overlap.
 - **Subplot (d) GSS covariance gating weights (extracting Speaker 1)**: Comparing raw $\gamma_1$ (dotted purple) against target-exclusive $m_{\mathrm{tar}}$ (solid blue) shows overlap Frames $2, 3$ strongly attenuated so solo Frames $0, 1$ dominate target estimation, while $m_{\mathrm{int}}$ (dashed red) tracks Speaker 2 solo Frame $4$ and silence Frame $5$.
 
+<a name="sec-15-6"></a>
+
 ### 15.6 Far-Field Audio–Visual Multimodal Front-Ends: Heterogeneous Frame Rates, Pipeline Lag, and Lip Occlusion
 
 #### Physical Timeline Mapping Between Audio STFT Frames and Video Exposure Frames
@@ -768,6 +780,8 @@ Figure 83 brings audio–visual alignment, onset clipping, and occlusion confide
 - **Subplot (b) Word-initial consonant clipping from camera lag**: Lag $\Delta t_{\mathrm{av}}$ (ms) versus clipped percentage of the $128\ \mathrm{ms}$ onset, with the legend placed cleanly in the upper-left whitespace. Lags of $0, 40, 80, 120\ \mathrm{ms}$ clip $1, 4, 6, 8$ frames ($12.5\%, 50\%, 75\%, 100\%$); even zero lag includes cadence waiting.
 - **Subplot (c) Smooth confidence-gated fallback under lip occlusion**: Shaded blocks $\ell = 6$–$9$ simulate hand occlusion. Ungated $M_{\mathrm{av}}$ (dashed red) plunges to $0.04$, while gated $M_{\mathrm{fused}}$ (solid blue) tracks $\alpha_\ell$ (dotted purple) smoothly back into the $0.74$–$0.78$ range.
 
+<a name="sec-15-7"></a>
+
 ### 15.7 Multi-Party Meeting Transcription Architecture Selection: Cascaded Modular Pipelines vs. End-to-End Joint Modeling
 
 #### Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW)
@@ -837,10 +851,12 @@ Benchmark comparisons also require one fixed aggregation rule. On 160 single-cha
 
 When deploying Target Speaker Extraction (TSE), avoid mistaking clean studio enrollment scores for unconditional field reliability. Pure voiceprint clues exhibit four classic field degradations and countermeasures:
 
-1. **Lombard effect and physiological voiceprint drift**: Speaking in a $75\ \mathrm{dB(A)}$ subway or highway cabin raises vocal effort, pitch, and spectral tilt relative to quiet enrollment, and a cold can drop cosine similarity by $0.15$–$0.25$. Apply slow exponential moving-average template adaptation only on high-confidence solo wake segments, freezing updates during double-talk to prevent template contamination.
+1. **Noise and changes in vocal production.** Speech recorded during quiet enrollment can yield a different speaker-match score when the same person raises their voice or their nasal resonance changes. The shift depends on the embedding model, enrollment material, and recording conditions. Calibrate thresholds on the same speakers across these conditions. Update the enrollment template on high-confidence target-only segments to limit contamination by other speakers.
 2. **Same-gender close relatives or similar timbres**: Global embeddings alone can pull a similar-sounding bystander into target pauses. Anchor extraction jointly with the azimuth/range cone $(\hat\theta_0, \hat r_0)$ locked during the wake phrase.
 3. **Short backchannel cold-start**: Brief replies under $300\ \mathrm{ms}$ (e.g., `"yes"`, `"hmm"`) offer thin phonetic coverage. Carry prior beam steering through tracking hold mechanisms ([Chapter 9 §9.3](09_source-tracking.md#sec-9-3)), and track missed short words separately from wrong beam switches.
 4. **Enrollment crosstalk contamination and gated pooling**: Trailing pauses in hands-free enrollment often capture bystander interjections; energy-only VAD pooling blends both talkers into one dual-passband template. Gate enrollment frames with the target-exclusive mask of Eq. (15-27) prior to normalization (verified in [E15-14](#e15-14)).
+
+<a name="sec-15-8"></a>
 
 ### 15.8 Engineering Troubleshooting Checklist and Selection Decision Tree
 
@@ -865,6 +881,8 @@ Before locking down a front-end stack at project kickoff, check four design ques
 2. **Does available aperture $D$ cover target range $r_1$?** Check $r_F = 2D^2/\lambda$ via Eq. (15-12) at $1\ \mathrm{kHz}$ and $3\ \mathrm{kHz}$: linear spherical-wave bubbles work best with desktop bars, wide laptop bezels, or cross-head binaural spans ($D \ge 16\ \mathrm{cm}$) within $0.8\ \mathrm{m}$; single-earbud micro-apertures should rely on bone conduction or voiceprint conditioning.
 3. **Are cross-modal clocking and occlusion fallbacks in place?** Confirm that latency budgets tolerate camera pipeline buffering, and include the Eq. (15-32) confidence-gated fallback path (exact audio-only recovery at zero confidence, with partial-confidence gating verified on onset retention).
 4. **Does downstream require "listenable waveforms" or "text only"?** When human review or frozen single-speaker ASR sits downstream, prefer `TS-VAD + GSS` linear beamforming (still auditing residual leakage and artifacts); for text-only output under tight compute, evaluate chunked `SOT` or `DiCoW`.
+
+<a name="sec-15-9"></a>
 
 ### 15.9 Chapter Exercises (E15-01–E15-15)
 
@@ -1091,6 +1109,8 @@ At $10\vec h$, FiLM preserves a $34.97\ \mathrm{dB}$ swing (near the scale-invar
 | Partial occlusion down-weighting | $0.45$ | $0.30$ | $+0.80$ | $0.689974$ | Active (false-negative damped) |
 
 Setting $\ell_{\mathrm{AV}} = 2.0 - 4.0\,w_v = 0$ gives $w_v^\star = 0.50$ and $c_v^\star = 0.55$. Severe occlusion ($c_v = 0.25$) recovers exact audio-only performance ($0.880797$); partial occlusion ($c_v = 0.45$) holds $p_{\mathrm{AV}} \approx 0.689974 > 0.5$, though still below audio-only, so gating is not a universal non-degradation guarantee.
+
+<a name="sec-15-10"></a>
 
 ### 15.10 Primary References and Further Reading
 

@@ -21,7 +21,11 @@ This appendix collects the monograph's **Gate 3** advanced mathematical and sign
 
 ---
 
+<a name="sec-18-1"></a>
+
 ### 18.1 Multi-Frame 3D Coordinates, SO(3) Rigid Rotations, and Unit Quaternions
+
+<a name="sec-18-1-1"></a>
 
 #### 18.1.1 Four-Frame Spatial Coordinate Bridge
 
@@ -79,6 +83,8 @@ $$\begin{aligned}
 
 confirming exact agreement between both formulas (see [E00-01](00_math-foundations.md#e00-01) for an independent numerical verification).
 
+<a name="sec-18-1-2"></a>
+
 #### 18.1.2 SO(3) Rotation Matrices and Gimbal Lock
 
 Returning to the rigid-body attitude preview in [Chapter 0 §0.1.1](00_math-foundations.md#sec-0-1-1) Figure 88(b): with matrix multiplication, transposition, orthogonality, determinants, and Frobenius norms established in [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5), we can describe 3D rigid-body rotations cleanly using $3\times 3$ real matrices. In $\mathbf R\vec v = v_1\vec r_1 + v_2\vec r_2 + v_3\vec r_3$, **column $j$ of $\mathbf R$ is simply the rotated image of the $j$-th coordinate basis vector $\vec e_j$**.
@@ -134,6 +140,8 @@ $$\begin{aligned}
 \end{aligned}$$
 
 Independent yaw $\alpha$ and roll $\gamma$ collapse into a single difference angle $(\alpha - \gamma)$ because two rotation axes align, losing one rotational degree of freedom. Moreover, naive linear blending $(1-t)\mathbf R_0 + t\mathbf R_1$ breaks orthogonality and leaves $\mathrm{SO}(3)$.
+
+<a name="sec-18-1-3"></a>
 
 #### 18.1.3 Unit Quaternions, Rodrigues Formula, and SLERP Interpolation
 
@@ -213,7 +221,11 @@ For a full hand calculation verifying $\mathrm{SO}(3)$ non-commutativity and pas
 
 ---
 
+<a name="sec-18-2"></a>
+
 ### 18.2 Z-Domain Stability, Bézout Coprime Inversion, and Polyphase Filterbanks
+
+<a name="sec-18-2-1"></a>
 
 #### 18.2.1 Unilateral Z-Transform, Unit-Circle Poles/Zeros, and Minimum-Phase Criterion
 
@@ -255,6 +267,8 @@ Thus a causal IIR filter is stable if and only if **every pole lies strictly ins
 
 Because real room impulse responses almost always contain many zeros outside the unit circle, single-microphone causal inverse filtering cannot cleanly remove reverberation.
 
+<a name="sec-18-2-2"></a>
+
 #### 18.2.2 Multichannel Bézout Coprimeness Identity
 
 Recall integer coprimeness: because $3$ and $5$ share no common factor, integers $2$ and $-1$ satisfy $2\times 3 + (-1)\times 5 = 1$, whereas $4$ and $6$ share factor $2$ and can never combine into $1$. Polynomial **Bézout's identity** is the exact counterpart: given $M \ge 2$ room polynomials $H_1(z), \ldots, H_M(z)$ that share **no common zeros (coprime)**, finite FIR inverse filters $G_1(z), \ldots, G_M(z)$ exist to recover the direct speech exactly:
@@ -274,7 +288,11 @@ Compare three two-mic $2$-tap FIR pairs (none stably invertible alone) to see bo
 - **Asymmetric coprime**: $H_1(z) = 1 - 2z^{-1}$ and $H_2(z) = 1 - 3z^{-1}$ (zeros $+2, +3$). Matching constant and $z^{-1}$ terms in $g_1(1-2z^{-1}) + g_2(1-3z^{-1}) = 1$ gives $g_1 + g_2 = 1$ and $2g_1 + 3g_2 = 0$, so $G_1 = 3$ and $G_2 = -2$.
 - **Near-common-zero blow-up (failure boundary)**: Changing $H_2$ to $1 - 2.01z^{-1}$ (zeros $+2$ and $+2.01$ nearly touching) produces $G_1 = 201$ and $G_2 = -200$—inverse gains jump $100\times$, amplifying sensor noise by over $40\ \mathrm{dB}$ (the algebraic reason Chapter 7's MINT requires regularization).
 
-In time-domain matrix form, Eq. (18-3) corresponds to full row rank of the multichannel **Sylvester block matrix** (matrix rank is defined in [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5); boundaries for $M = 2$ and $M \ge 3$ appear in [Chapter 7 §7.6](07_wpe-dereverberation.md#sec-7-6)). In ULA Root-MUSIC, true far-field plane waves correspond to noise-subspace polynomial roots sitting on the **unit circle** $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$ ($\lvert z_k\rvert = 1$, [Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)), avoiding grid search.
+In time-domain matrix form, fixing the inverse filter lengths gives a multichannel **Sylvester block matrix**. Eq. (18-3) is solvable precisely when its unit impulse target lies in the column space. Full row rank is required to reach every possible target. For example, channels with coefficients $(1,1,1)$ and $(1,-1,-1)$ recover $(1,0,0)$ with a gain of $1/2$ on each channel, although the two columns span only two dimensions (matrix rank is defined in [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5); boundaries for $M = 2$ and $M \ge 3$ appear in [Chapter 7 §7.6](07_wpe-dereverberation.md#sec-7-6)).
+
+In ULA Root-MUSIC, true far-field plane waves correspond to noise-subspace polynomial roots sitting on the **unit circle** $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$ ($\lvert z_k\rvert = 1$, [Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)), avoiding grid search.
+
+<a name="sec-18-2-3"></a>
 
 #### 18.2.3 Fractional Delay Ideal sinc Kernel and Two-Point Linear Interpolation Roll-Off
 
@@ -320,6 +338,8 @@ $$\begin{aligned}
 
 It stays near $1$ at low frequencies, drops to $-3\ \mathrm{dB}$ at $f_s/4$ ($\Omega_{\mathrm{d}} = \pi/2$), and vanishes completely at Nyquist ($\Omega_{\mathrm{d}} = \pi$). Wideband high-fidelity fractional delays therefore use windowed $\operatorname{sinc}$ or higher-order Lagrange / Farrow filters ([Appendix B Figure 36](17_appendix-guide.md)).
 
+<a name="sec-18-2-4"></a>
+
 #### 18.2.4 Multirate Polyphase Decomposition and the Noble Identities
 
 In subband AEC ([Chapter 6 §6.6.1](06_aec.md#sec-6-6-1)) and digital PDM microphone decimation ([Chapter 10 §10.2](10_engineering-practice.md#sec-10-2)), filters sit next to integer decimators $(\downarrow D)$ ($y[k] = w[kD]$) or upsamplers $(\uparrow U)$ (inserting $U - 1$ zeros between samples). Verify the upsampler $z$-transform directly: since nonzero samples appear only at $n = kU$, $X_\uparrow(z) = \sum_{n=0}^{\infty} x_\uparrow[n]z^{-n} = \sum_{k=0}^{\infty} x[k]z^{-kU} = X(z^U)$.
@@ -357,7 +377,11 @@ When reading Figure 117, connect each panel to one core $z$-domain mechanism:
 
 ---
 
+<a name="sec-18-3"></a>
+
 ### 18.3 Advanced Matrix Tools: Low-Rank Truncation, Block Schur Complements, and Tensor Products
+
+<a name="sec-18-3-1"></a>
 
 #### 18.3.1 Best Low-Rank Approximation (Eckart–Young–Mirsky), TLS, and Subspace Perturbation Bounds
 
@@ -384,7 +408,7 @@ $$\begin{aligned}
 
 which is achieved by $\mathbf B = \mathbf G_K$. By unitary invariance of the Frobenius norm, the truncated error satisfies $\|\mathbf G - \mathbf G_K\|_F^2 = \|\boldsymbol{\Sigma} - \boldsymbol{\Sigma}_K\|_F^2 = \sum_{i=K+1}^r \sigma_i^2$.
 
-On the $\sigma_1 = 3, \sigma_2 = 1$ $2\times 2$ toy matrix in [Chapter 0 §0.3.3](00_math-foundations.md#sec-0-3-3), the rank-1 approximation $\mathbf G_1 = 3\vec u_1\vec v_1^H$ achieves exact Frobenius and spectral error $\sigma_2 = 1$. Whenever $\sigma_K > \sigma_{K+1}$, the best rank-$K$ approximation is unique, supporting TLS-ESPRIT ([Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)) and low-rank subspace denoising.
+On the $\sigma_1 = 3, \sigma_2 = 1$ $2\times 2$ toy matrix in [Chapter 0 §0.3.3](00_math-foundations.md#sec-0-3-3), the rank-1 approximation $\mathbf G_1 = 3\vec u_1\vec v_1^H$ achieves exact Frobenius and spectral error $\sigma_2 = 1$. When $\sigma_K>\sigma_{K+1}$, the best rank-$K$ approximation is unique in the Frobenius norm. The spectral norm can admit ties. For $\mathbf G=\operatorname{diag}(3,1)$ and $\mathbf B=\operatorname{diag}(b,0)$, the spectral error is $\max(|3-b|,1)$, so every $2\le b\le4$ attains the minimum error of $1$. The truncated SVD supplies one minimizer and is used in TLS-ESPRIT ([Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)) and low-rank subspace denoising.
 
 **Total Least Squares (TLS) and Weyl / Davis–Kahan Subspace Perturbation Bounds**
 
@@ -422,6 +446,8 @@ where $\mathbf U_s, \hat{\mathbf U}_s \in \mathbb{C}^{M\times K}$ are orthonorma
 Comparing wide and narrow gaps in $2\times 2$: perturbing $\mathbf R = \operatorname{diag}(5, 1)$ with $E_{12} = E_{21} = 0.5$ ($\|\mathbf E\|_2 = 0.5$) gives $\hat\lambda = [5.0616, 0.9384]$, $\Delta_{\mathrm{gap}} = 4.0616$, and actual rotation $\sin\Theta = 0.1222 \le 0.5/4.0616 = 0.1231$.
 
 Narrowing the true matrix to $\mathbf R = \operatorname{diag}(1.2, 1.0)$ under the identical perturbation shrinks $\Delta_{\mathrm{gap}}$ to $0.6099$ and drives $\sin\Theta$ up to $0.6340$ ($39.3^\circ$ tilt). Remember that a loose upper bound indicates risk rather than guaranteed subspace swapping—for example, adding $\mathbf E = \mathbf I_2$ to $\mathbf R = \operatorname{diag}(3, 1)$ gives $\|\mathbf E\|_2 = \Delta_{\mathrm{gap}} = 1$ yet leaves all eigenvectors completely unchanged.
+
+<a name="sec-18-3-2"></a>
 
 #### 18.3.2 Block LDU Factorization, Schur Complement Inversion, and Sylvester's Identity
 
@@ -470,6 +496,8 @@ $$\mathbf N = \begin{bmatrix}\mathbf I_M & -\mathbf U\\ \mathbf V & \mathbf I_K\
 Eliminating the top-left block gives $\det\mathbf N = \det(\mathbf I_M)\det(\mathbf I_K - \mathbf V\mathbf I_M^{-1}(-\mathbf U)) = \det(\mathbf I_K + \mathbf V\mathbf U)$; eliminating the bottom-right block gives $\det\mathbf N = \det(\mathbf I_K)\det(\mathbf I_M - (-\mathbf U)\mathbf I_K^{-1}\mathbf V) = \det(\mathbf I_M + \mathbf U\mathbf V)$, so both determinants coincide.
 
 Part (2) of exercise [E00-08](00_math-foundations.md#e00-08) provides a complete $3\times 3$ Hermitian hand check of the block Schur complement and Sylvester's determinant identity.
+
+<a name="sec-18-3-3"></a>
 
 #### 18.3.3 Column-Major Vectorization, Kronecker, Hadamard, and Khatri–Rao Products
 
@@ -548,7 +576,11 @@ For a full numerical check of all three tensor products and sparse-coarray apert
 
 ---
 
+<a name="sec-18-4"></a>
+
 ### 18.4 Matrix Complex Calculus, Convex Optimization (KKT/SOCP/MagLS/SDP), and MM Surrogates
+
+<a name="sec-18-4-1"></a>
 
 #### 18.4.1 Matrix Wirtinger Derivatives, Log-Determinants, and Burg Matrix Divergence
 
@@ -599,6 +631,8 @@ $$\begin{aligned}
 &\quad = \operatorname{tr}\!\Bigl(\bigl(\mathbf R^{-1} - \mathbf R^{-1}\hat{\mathbf R}\mathbf R^{-1}\bigr)\mathrm{d}\mathbf R\Bigr).
 \end{aligned}\tag{18-8}$$
 
+<a name="sec-18-4-2"></a>
+
 #### 18.4.2 Convex Sets, Jensen's Inequality, SOCP, and NNLS KKT Conditions
 
 **Convex Sets, Convex Functions, Jensen's Inequality, and SOCP / Pareto Geometry**
@@ -635,7 +669,7 @@ f(\vec q) &= f(\vec q^\star) + \vec g(\vec q^\star)^\top(\vec q - \vec q^\star) 
 
 Complementary slackness forces $\vec g(\vec q^\star)^\top\vec q^\star = 0$, while $\vec g(\vec q^\star) \ge \vec 0$ and $\vec q \ge \vec 0$ ensure $\vec g(\vec q^\star)^\top\vec q \ge 0$, confirming $f(\vec q) \ge f(\vec q^\star)$ globally.
 
-Geometrically, Eq. (18-9) states that an inactive component pinned at $q_i^\star = 0$ is optimal whenever moving positive increases cost ($g_i \ge 0$), whereas every strictly positive active component ($q_j^\star > 0$) must have exact zero partial derivative ($g_j = 0$). Simply clipping negative entries of an unconstrained least-squares solution to zero violates this rule (see exercise [E00-12](00_math-foundations.md#e00-12)).
+At a zero coordinate $q_i^\star=0$, only positive perturbations are feasible, so the one-sided derivative must be nonnegative ($g_i\ge0$). The objective can stay constant in this direction, as it does when column $i$ of $\mathbf P$ is zero. At a positive coordinate $q_j^\star>0$, both signs of a small perturbation are feasible, so $g_j=0$. Simply clipping negative entries of an unconstrained least-squares solution to zero can violate this rule (see exercise [E00-12](00_math-foundations.md#e00-12)).
 
 For large non-negative linear systems $\mathbf A\vec q \approx \vec b$ ($A_{jj} > 0$), solving row $j$ with all other coordinates held fixed, clipping to $[0, \infty)$, and updating immediately gives **projected Gauss–Seidel (coordinate descent)**:
 
@@ -645,6 +679,8 @@ q_j^{(k+1)} &= \max\!\biggl(0,\ \frac{1}{A_{jj}}\Bigl(b_j - \sum_{i < j} A_{ji}q
 \end{aligned}$$
 
 When $\mathbf A$ is a point-spread-function matrix, this is the forward sweep of acoustic-imaging DAMAS ([Chapter 12 §12.5 Eq. (12-12)](12_acoustic-imaging.md#sec-12-5)); when applied to the NNLS normal system $\mathbf A = \mathbf P^\top\mathbf P$ with right-hand side $\mathbf P^\top\vec b$, every step monotonically reduces the objective and converges to a point obeying Eq. (18-9).
+
+<a name="sec-18-4-3"></a>
 
 #### 18.4.3 Alternating Projections (MagLS), $\ell_1$ Soft-Thresholding, and Semidefinite Programming (SDP)
 
@@ -716,6 +752,8 @@ $$\begin{bmatrix}0.5 & 0 & 1\\ 0 & 0.25 & 1\\ 1 & 1 & t\end{bmatrix} \succeq \ma
 
 Its minimum eigenvalue is $0$ at $t = 6$ (tight boundary), $+0.0408 > 0$ at $t = 7$ (feasible), and $-0.0567 < 0$ at $t = 5$ (infeasible). Because interior-point SDP solvers scale rapidly with $M$, real-time arrays often prefer closed-form RCB or lightweight SOCP.
 
+<a name="sec-18-4-4"></a>
+
 #### 18.4.4 Majorization–Minimization (MM) and IRLS for Smooth $\ell_1$
 
 For tough objectives without closed-form stationary points—such as WPE time-varying variances, AuxIVA, or sparse imaging—**Majorization–Minimization (MM)** builds a simple surrogate bowl $Q(\vec x \mid \vec x^{(t)})$ resting snugly on top of $J(\vec x)$ at the current iterate $\vec x^{(t)}$, obeying **global majorization** $Q(\vec x \mid \vec x^{(t)}) \ge J(\vec x)$ for all $\vec x$ and **tangency** $Q(\vec x^{(t)} \mid \vec x^{(t)}) = J(\vec x^{(t)})$.
@@ -774,7 +812,11 @@ Exercise [E00-12](00_math-foundations.md#e00-12) verifies both NNLS complementar
 
 ---
 
+<a name="sec-18-5"></a>
+
 ### 18.5 Advanced Statistical Inference: EM/IS-NMF, Non-Gaussian Models, Particle Filtering, and Assignment
+
+<a name="sec-18-5-1"></a>
 
 #### 18.5.1 EM Algorithm, ELBO, KL / Itakura–Saito Divergences, and IS-NMF
 
@@ -803,7 +845,9 @@ $$\begin{aligned}
 &\underbrace{=}_{\text{E-step tangency}} \ln p(\vec x; \theta^{(t)}).
 \end{aligned}$$
 
-In spectral non-negative matrix factorization (NMF / ILRMA, $\mathbf V \approx \mathbf W\mathbf H$ with non-negative entries), the scale-invariant discrepancy between observed power $v_{ft}$ and model variance $\hat v_{ft} = \sum_k W_{fk}H_{kt}$ is the **Itakura–Saito (IS) divergence** $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$. Comparing with the scalar Proper complex Gaussian NLL $\ln\hat v + v/\hat v$ in [Chapter 0 §0.5.1](00_math-foundations.md#sec-0-5-1) Eq. (0-38) shows they differ only by $-\ln v - 1$, so minimizing IS divergence equals complex-Gaussian MLE.
+In spectral non-negative matrix factorization (NMF / ILRMA, $\mathbf V \approx \mathbf W\mathbf H$ with non-negative entries), the following finite-valued derivation assumes positive observed powers $v_{ft}$ and model variances $\hat v_{ft}$, with positive initialization of the participating factors. The scale-invariant discrepancy between observed power $v_{ft}$ and model variance $\hat v_{ft} = \sum_k W_{fk}H_{kt}$ is the **Itakura–Saito (IS) divergence** $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$.
+
+Comparing with the scalar proper complex Gaussian negative log-likelihood $\ln\hat v + v/\hat v$ in [Chapter 0 §0.5.1](00_math-foundations.md#sec-0-5-1) Eq. (0-38) shows they differ only by $-\ln v - 1$, so minimizing IS divergence equals complex-Gaussian MLE. At $v=0$ and $\hat v>0$, the negative log-likelihood is still $\ln\hat v$, whereas the IS divergence tends to positive infinity. For zero-power observations one can use the Gaussian likelihood directly; flooring observed powers instead defines a criterion on the modified observations.
 
 Four MM steps derive the **IS-NMF multiplicative update** explicitly. Let $\hat v_{ft}^{(r)} = \sum_k W_{fk}H_{kt}^{(r)}$ and normalized weights $\alpha_{fkt} \triangleq \frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}}$ ($\sum_k \alpha_{fkt} = 1$):
 
@@ -825,6 +869,8 @@ D_{\mathrm{IS}}(v \| \hat v) &= \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0
 &\quad \odot \left(\frac{\mathbf W^\top\bigl(\hat{\mathbf V}^{\odot(-2)} \odot \mathbf V\bigr)}{\mathbf W^\top\hat{\mathbf V}^{\odot(-1)}}\right)^{\odot(1/2)},\\
 \hat{\mathbf V} &\triangleq \mathbf W\mathbf H.
 \end{aligned}\tag{18-12}$$
+
+<a name="sec-18-5-2"></a>
 
 #### 18.5.2 Non-Gaussian Acoustic Priors, Discrete Markov Chains, and Particle Filtering (PF / PHD)
 
@@ -864,6 +910,8 @@ N_{\mathrm{eff}} &= \frac{1}{\sum_{i=1}^{N_p} \bigl(w_t^{(i)}\bigr)^2},\\
 \mathbb{E}\bigl[\lvert X_t \cap A\rvert\bigr] &= \int_A D_t(\vec x)\,\mathrm{d}\vec x.
 \end{aligned}\tag{18-14}$$
 
+<a name="sec-18-5-3"></a>
+
 #### 18.5.3 Permutation-Invariant Hungarian Optimal Assignment
 
 In multi-speaker PIT training ([Chapter 8 §8.6](08_speech-separation.md#sec-8-6)), DER evaluation ([Chapter 15 §15.4](15_target-extraction-diarization.md#sec-15-4)), and GNN track association ([Chapter 9 §9.3](09_source-tracking.md#sec-9-3)), given a $K\times K$ cost matrix $\mathbf C = [C_{ij}]$ (1-based math indices $1 \le i, j \le K$; subtract $1$ for Python 0-based arrays), we seek the minimum-cost bijection $\pi \in \mathcal S_K$ among all $K!$ permutations. Its linear-programming relaxation and dual potentials $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ satisfy **strong duality**:
@@ -885,6 +933,8 @@ $$\mathbf C = \begin{bmatrix}1 & 2\\ 2 & 8\end{bmatrix},\qquad
 
 Dual feasibility $u_i + v_j \le C_{ij}$ holds on all four entries ($1+0 \le 1$, $1+1 \le 2$, $2+0 \le 2$, $2+1 \le 8$), and selecting the zero-cost edges $(1\mapsto 2,\ 2\mapsto 1)$ gives total cost $2 + 2 = 4 = (1+2)+(0+1)$ (exercise [E00-15](00_math-foundations.md#e00-15) works a full $3\times 3$ dual certificate).
 
+<a name="sec-18-5-4"></a>
+
 #### 18.5.4 Statistical Confidence Intervals, Mahalanobis $\chi^2$ Gating, and Multiple-Testing Correction
 
 Outlier rejection in tracking ([Chapter 9 §9.2](09_source-tracking.md#sec-9-2)) and system-level acceptance testing ([Chapter 11 §11.5](11_selection-guide.md#sec-11-5)) require more than single point estimates; four statistical tools provide rigorous bounds:
@@ -904,11 +954,15 @@ p_{\mathrm{Wilson}} &= \frac{1}{1 + z^2/n}\Biggl(\hat p + \frac{z^2}{2n}\\
 
 ---
 
+<a name="sec-18-6"></a>
+
 ### 18.6 Special Functions, Rigid-Sphere Boundaries, and Spherical Harmonics
+
+<a name="sec-18-6-1"></a>
 
 #### 18.6.1 Cylindrical Bessel Functions $J_n(x)$, 2D Ring Diffuse Coherence, and Jacobi–Anger Expansion
 
-When ambient noise arrives uniformly only inside the horizontal plane ($\vartheta = \pi/2$, $\alpha \in [0, 2\pi)$)—such as street traffic or crowd chatter at ear height—the spherical average collapses to the ring average $\gamma_{\mathrm{2D}}(f) = \frac{1}{2\pi}\int_0^{2\pi} e^{\mathrm{j}\kappa d\cos\alpha}\,\mathrm{d}\alpha$, which is the zeroth-order **cylindrical Bessel function of the first kind** $J_0(\kappa d)$.
+When ambient noise arrives uniformly only inside the horizontal plane ($\vartheta = \pi/2$, $\alpha \in [0, 2\pi)$)—such as street traffic or crowd chatter at ear height—let $d_{\parallel}=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}$ be the length of the microphone baseline projected onto that plane. For a nonzero projection, measure azimuth from the projected baseline. The spherical average collapses to the ring average $\gamma_{\mathrm{2D}}(f) = \frac{1}{2\pi}\int_0^{2\pi} e^{\mathrm{j}\kappa d_{\parallel}\cos\alpha}\,\mathrm{d}\alpha$, which is the zeroth-order **cylindrical Bessel function of the first kind** $J_0(\kappa d_{\parallel})$. With microphones at equal height, $d_{\parallel}$ is their physical spacing. A vertical baseline has $d_{\parallel}=0$, so every horizontal arrival has zero phase difference and the coherence is $1$.
 
 For any non-negative integer order $n \in \mathbb{Z}_{\ge 0}$, $J_n(x)$ is defined by its convergent power series, integral representation, and three-term recurrence (negative orders satisfy $J_{-n}(x) = (-1)^n J_n(x)$):
 
@@ -930,6 +984,8 @@ $$e^{\mathrm{j}\kappa r\cos(\alpha - \alpha_s)}
 = \sum_{m=-\infty}^{\infty}\mathrm{j}^m\,J_m(\kappa r)\,e^{\mathrm{j}m(\alpha - \alpha_s)}.\tag{18-18}$$
 
 Above modal order $\lvert m\rvert > \lceil e\kappa r / 2\rceil$, $\lvert J_m(\kappa r)\rvert$ decays super-exponentially, allowing accurate finite-order circular harmonic truncation.
+
+<a name="sec-18-6-2"></a>
 
 #### 18.6.2 Helmholtz Equation, Spherical Bessel/Hankel Functions, and Rigid-Sphere Null Elimination
 
@@ -965,7 +1021,7 @@ whose constant-phase spheres $\omega t - \kappa r = \text{const}$ expand outward
 
 **Spherical Bessel Wronskian Identity and Physical Intuition for Rigid-Sphere Null Elimination**
 
-Physically, why does an **open sphere** (microphones suspended in free air on a wireframe) develop deaf blind-spot frequencies, whereas mounting microphones on a solid **rigid sphere** eliminates every blind spot? An open sphere samples only the incident free field, so whenever the sphere diameter fits an integer number of half-wavelengths (such as $\kappa R = \pi$), the incident standing wave vanishes on the sphere. A solid rigid sphere forces zero normal particle velocity at the surface, launching a scattered outgoing wave in phase quadrature with the incident standing wave whose zeros never align with the incident zeros.
+On an open sphere, a radial null suppresses one spherical harmonic mode. Consider a unit-amplitude plane wave. Its pressure magnitude is $1$ at every point on the sphere. At $\kappa R=\pi$ its spherical average vanishes because $j_0(\pi)=0$, while its first-order radial factor is still $j_1(\pi)=1/\pi$. On a rigid sphere, the scattered field must enforce zero normal particle velocity at the surface. The following calculation shows that the resulting radial response of each mode has no exact zero at positive real frequencies. Inverting a small response can still amplify measurement noise.
 
 Now prove this rigorously via the Wronskian. Differentiating $j_0(x)$ and $y_0(x)$ by the quotient rule gives $j_0'(x) = \frac{x\cos x - \sin x}{x^2}$ and $y_0'(x) = \frac{x\sin x + \cos x}{x^2}$, confirming the zeroth-order Wronskian:
 
@@ -1015,9 +1071,11 @@ whereas the open sphere collapses to machine zero ($4.90 \times 10^{-16}$; see e
 | Physical Field / Array Structure | Geometric Symmetry Assumption | Core Special-Function Expression | First Null or Characteristic Boundary |
 |---|---|---|---|
 | 3D isotropic spherical diffuse field | Uniform independent waves over $4\pi$ sr | $\frac{\sin(\kappa d)}{\kappa d} = \operatorname{sinc}\!\left(\frac{2fd}{c}\right)$ | $\kappa d = \pi$ (spacing $d = \lambda/2$) |
-| 2D horizontal ring diffuse field | Uniform independent waves over $2\pi$ ring | $J_0(\kappa d) = J_0\!\left(\frac{2\pi fd}{c}\right)$ | $\kappa d \approx 2.4048$ (earlier than 3D $\operatorname{sinc}$) |
+| 2D horizontal ring diffuse field | Uniform independent waves over $2\pi$ ring | $J_0(\kappa d_{\parallel}) = J_0\!\left(\frac{2\pi fd_{\parallel}}{c}\right)$ | $\kappa d_{\parallel} \approx 2.4048$ (earlier than 3D $\operatorname{sinc}$) |
 | Open-sphere array radial mode | Free-field sampling without scattering | $b_l^{\mathrm{open}}(\kappa R) = 4\pi\mathrm{j}^l j_l(\kappa R)$ | $l = 0$ hits standing-wave null at $\kappa R = \pi$ |
 | Rigid-sphere array radial mode | Zero normal velocity hard-sphere boundary | $\lvert b_l^{\mathrm{rigid}}(\kappa R)\rvert = \frac{4\pi}{(\kappa R)^2\lvert h_l^{(2)\prime}(\kappa R)\rvert}$ | Strictly zero-free on positive real axis (Wronskian) |
+
+<a name="sec-18-6-3"></a>
 
 #### 18.6.3 Legendre Polynomials, Real/Complex Spherical Harmonics, and Gauss–Legendre Quadrature
 

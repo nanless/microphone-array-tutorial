@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 
 from pypdf import PdfReader
 from scripts import build_pdf, build_site_en, quality_check
-from scripts.build_markdown_helpers import code_block_ranges, parsed_markdown_headings, shield_math
+from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues, parsed_markdown_headings, shield_math
 
 CHAPTERS_ZH = ROOT / "chapters"
 CHAPTERS_EN = ROOT / "chapters_en"
@@ -132,6 +132,9 @@ def check_paired_corpus(zh_dir: Path, en_dir: Path, label: str, errors: list[str
         zh_text = zh_path.read_text("utf-8")
         en_text = en_path.read_text("utf-8")
         rel = en_path.relative_to(ROOT)
+
+        if label == "chapters_en":
+            errors.extend(f"{rel}: {issue}" for issue in math_punctuation_issues(en_text))
 
         zh_heads = [lvl for lvl, _ in parsed_markdown_headings(zh_text)]
         en_heads = [lvl for lvl, _ in parsed_markdown_headings(en_text)]
@@ -309,6 +312,10 @@ def check_site_en(errors: list[str]) -> None:
                 atarget = (path.parent / unquote(aurl.path)).resolve()
                 if not atarget.is_file():
                     errors.append(f"site_en/{rel}: missing audio {audio_src}")
+        if rel == "index.html":
+            plot = "../assets/readme/cases/locata/levels-en.svg"
+            if not any(src == plot for src, _ in parser.images):
+                errors.append(f"English homepage missing the English LOCATA level plot: {plot}")
         for src, alt in parser.images:
             iurl = urlparse(src)
             if not iurl.scheme and not iurl.netloc:

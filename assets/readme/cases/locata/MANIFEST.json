@@ -1,7 +1,7 @@
 {
   "record": "https://zenodo.org/records/3630471",
   "source_sha256": {
-    "scripts/course_home/prepare_locata.py": "46c89d6d1e583225f7d8e03aaf5f51f9ad92d9e350c32f72b72697d0edad5b98",
+    "scripts/course_home/prepare_locata.py": "894a6caf66001c9b71186c98d67609a1f9e3e2bfd5ba3c72f3ce10e2c2582e06",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch02/core/spectral.py": "5ade0b101cc00615276b3b60c3659ece3e68ad614cd2cb2edeb568359f034059",
     "codes/chapters/ch03/core/geometry.py": "5a680848301358415f74647199a4c57b65086f0b2580f91706c912ad208d7bdb",
@@ -22,7 +22,8 @@
     "after.wav": "e89430875e32f03f26ef3ee1c59f25f7a03d2674797d6c4cf84d5d0545cbdd55",
     "mvdr.wav": "4a5c116f6614f0f03045da7a4693a4eeed769cd0f91a6725d7be991cd0eea3e9",
     "focus.wav": "77b400b026ff57b12b044d91b1ef84de3958abf89a1136ecc5fe535093dc9ba0",
-    "levels.svg": "0f6581cd1f71d9ed3545ebeefcddc0e194f46b018eb2bf51482ee9f54733ffd1"
+    "levels.svg": "1d7f2c137c10565f94cc9f6ace08438d077add436b045fe98e9d37e556dda83f",
+    "levels-en.svg": "2a4c92d2a3d05ac391a864b6dab8ef14a1105b99905332a6df7bab7bccf07aac"
   },
   "sample_rate": 48000,
   "samples": 302528,

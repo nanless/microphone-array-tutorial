@@ -2,7 +2,7 @@
 <link rel="canonical" href="14_spatial-wearable-arrays.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 14 · Spatial Sound Fields & Wearable Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1177,7 +1177,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &=\bigl|\hat p_e(\Omega_q)-m_{e,q}e^{\mathrm{j}\phi_q}\bigr|^2\\
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$</p>
-<p>with equality if and only if $\phi_q = \angle\hat p_e(\Omega_q)$, turning Eq. (14-17) into regularized weighted magnitude MSE. Although jointly non-convex, <strong>Alternating Phase Projection</strong> reuses $\mathbf A = \mathbf G + \lambda\mathbf I_M$ and guarantees monotonic descent:</p>
+<p>If both the target magnitude $m_{e,q}$ and the synthesized magnitude $|\hat p_e(\Omega_q)|$ are positive, equality requires the same phase, $\phi_q=\angle\hat p_e(\Omega_q)$ modulo $2\pi$. If either magnitude is zero, every phase gives the same error and the previous phase can be retained. Choosing a minimizing phase in each direction reduces Eq. (14-17) to weighted magnitude MSE plus the regularizer. Alternating updates of the weights and phases reuse the normal matrix $\mathbf A=\mathbf G+\lambda\mathbf I_M$ from Eq. (14-16).</p>
 <p>$$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
 \bigl(\vec m_e\odot e^{-\mathrm{j}\vec\phi^{(t)}}\bigr),\\
@@ -1187,10 +1187,10 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 \end{aligned}\tag{14-18}$$</p>
 <p>Whenever $\vec w_e^{(t+1)H}\vec h(\Omega_q) = 0$, retain the previous phase $\phi_q^{(t+1)} = \phi_q^{(t)}$. Writing $J^{(t)} = J(\vec w_e^{(t)}, \vec\phi^{(t)})$, monotonic descent follows in two steps:</p>
 <ol>
-<li><strong>Weight update (fixed $\vec\phi^{(t)}$)</strong>: $J(\vec w_e, \vec\phi^{(t)})$ is strictly convex quadratic in $\vec w_e$ and globally minimized by Line 1 of Eq. (14-18), so $J(\vec w_e^{(t+1)}, \vec\phi^{(t)}) \le J^{(t)}$.</li>
+<li><strong>Weight update at fixed phase.</strong> For fixed $\vec\phi^{(t)}$ and positive definite $\mathbf A$, the cost $J(\vec w_e,\vec\phi^{(t)})$ is strictly convex in $\vec w_e$. The first line of Eq. (14-18) gives the unique minimizer, so $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$.</li>
 <li><strong>Phase projection (fixed $\vec w_e^{(t+1)}$)</strong>: $\lambda\|\vec w_e^{(t+1)}\|_2^2$ stays constant and all $Q$ directions decouple; setting $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ achieves the lower bound $(|\hat p| - m)^2$ at every direction, so $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$.</li>
 </ol>
-<p>Chaining both inequalities proves $J^{(t+1)} \le J^{(t)}$; bounded below by $0$, $\{J^{(t)}\}$ converges. Sanity-checking limits: when $\lambda = 0$ and $M = Q$ with invertible $\mathbf H$, any phase target is matched in one step; as $\lambda \to \infty$, $\|\vec w_e\|_2 \to 0$. Factoring the $M \times M$ matrix $\mathbf A$ once via Cholesky outside the loop keeps each inner iteration cheap.</p>
+<p>Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values converge because they are bounded below by zero. When $\lambda=0$, $M=Q$, and $\mathbf H$ is invertible, one weight update matches the prescribed phases. As $\lambda\to\infty$, the penalty drives $\|\vec w_e\|_2$ to zero. The normal matrix stays fixed, so its Cholesky factorization can be computed once before iteration. The accompanying NumPy code calls a general linear solver on the lower triangular factor and on its conjugate transpose in each iteration. A dedicated triangular solver can exploit their structure directly.</p>
 <p>Across frequency bins, two practical workflows dominate: running Eq. (14-18) iteratively per bin (warm-started from the adjacent lower bin's converged phase), or using Schörkhuber et al.'s (2018) non-iterative <strong>recursive MagLS</strong>, which steps upward from the BSM-LS crossover bin by borrowing the prior bin's synthesized phase $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ to keep phase smooth across frequency.</p>
 <p>For dynamic head tracking, head-tracked BSM counter-rotates the target HRTF grid via $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ to keep sound images world-locked (Madmoni et al., 2025). Under either iterative or recursive workflows, avoid independent phase jumps across adjacent bins: random inter-bin discontinuities produce severe <strong>non-causal pre-ringing and wrap-around truncation artifacts</strong> after IFFT into finite-length FIR filters, so cross-frequency phase continuity and global group-delay alignment are required before time-domain export.</p>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b8a1742e5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2ef560f47" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b28d729e8e">Worked Calculation 14-2: Two-Mic Three-Direction BSM-LS Broadside Null vs. One-Step MagLS Recovery</h3>
@@ -1593,14 +1593,14 @@ m=0,1,2,\ldots
 <td>Earbud SoC must collapse beamforming and §14.9 fusion into a single mono stream on device</td>
 </tr>
 <tr>
-<td><strong>BLE LE Audio</strong> (<code>CIS</code> / <code>BIS</code>)</td>
-<td>High-efficiency <code>LC3</code> ($8$–$48\ \mathrm{kHz}$, $7.5$ or $10\ \mathrm{ms}$ frames, $32$–$64\ \mathrm{kbps}$/ch)</td>
-<td>Synchronized bidirectional <code>CIS</code> to left/right buds (plus <code>BIS</code> / <code>Auracast</code> broadcast)</td>
-<td>Enables <strong>true binaural stereo uplink</strong> + wideband downlink inside $\sim 20$–$40\ \mathrm{ms}$ wireless latency</td>
+<td><strong>LE Audio</strong> (<code>CIS</code> / <code>BIS</code>)</td>
+<td>Example LC3 setting: $48\ \mathrm{kHz}$, $10\ \mathrm{ms}$, $100$ octets per frame, or $80\ \mathrm{kbit/s}$ per channel</td>
+<td>A <code>CIS</code> carries negotiated one-way or bidirectional unicast audio streams; a <code>BIS</code> carries broadcast audio</td>
+<td>Concurrent uplinks from both earbuds and a downlink require the earbuds and host to support and configure the corresponding source and sink streams</td>
 </tr>
 </tbody>
 </table></div>
-<p>In LE Audio <code>CIS</code> binaural uplinks, preserving inter-ear phase accuracy still requires RF packet-loss concealment (PLC) and sub-microsecond inter-ear clock synchronization (<a href="10_engineering-practice.html#sec-10-2">Chapter 10, §10.2</a> &amp; <a href="13_distributed-enhancement.html">Chapter 13</a>).</p>
+<p>The LC3 example uses BAP configuration <code>48_2_1</code>. Its per-channel payload rate is $100\times8/0.010=80000\ \mathrm{bit/s}$. BAP defines maximum transport latency and presentation delay separately. Reporting end-to-end latency also requires measurements from capture input to application output on the device. Binaural fusion depends on the time and rate offsets between the two sampled channels, as discussed in <a href="10_engineering-practice.html#sec-10-2">Chapter 10, §10.2</a> and <a href="13_distributed-enhancement.html">Chapter 13</a>. <a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BAP_v1.0/out/en/index-en.html">Bluetooth SIG, BAP §4.4, Tables 4.1 and 5.2</a>.</p>
 <span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 Reproducible Code Entry Points, Synthetic Audio Comparisons, and Exercises (E14-01–E14-16)</h2>
 <blockquote>
 <p><strong>Companion Code, Synthetic Listening Audio, and Reproducibility</strong>: Pure-NumPy kernels and all 16 exercise runners reside under <code>codes/chapters/ch14/</code> (covering tetrahedral FOA, BSM-MagLS, cross-modal fusion, and $\max\text{-}r_E$/SOFA verification). Run <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> and <code>generate_wearable_audio --check</code> to reproduce exercises and audit $6$ deterministic $16\,\mathrm{kHz}$ dual-tone WAVs read-only (teaching mechanism benchmarks rather than real ear-canal or wind-tunnel recordings; lower headphone volume before listening because of $4$–$5\,\mathrm{kHz}$ pure tones).</p>

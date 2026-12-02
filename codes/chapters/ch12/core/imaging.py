@@ -8,6 +8,7 @@ No function imports data, writes files, or promises unique dense-grid inversion.
 """
 from __future__ import annotations
 
+from fractions import Fraction
 from functools import wraps
 from itertools import combinations
 import numpy as np
@@ -61,7 +62,9 @@ def _hermitian(value, *, positive=False):
     array = _matrix(value, 'CSM')
     if array.shape[0] != array.shape[1]:
         raise ValueError('CSM must be square')
-    scale = float(np.max(abs(array)))
+    # A finite complex entry can have a magnitude above float64's maximum.
+    # Its real and imaginary components still give a finite normalization.
+    scale = float(max(np.max(np.abs(array.real)), np.max(np.abs(array.imag))))
     if scale:
         normalized = _complex_real_scale(array, scale)
         if np.max(abs(normalized-normalized.conj().T)) > 1e-12:
@@ -158,7 +161,32 @@ def scan_power(csm, weights):
     w = _matrix(weights, 'weights')
     if w.shape[0] != r.shape[0]:
         raise ValueError('CSM/weight channel count differs')
+    # A term contains three real factors. Keep the vectorized path when
+    # their product has ample exponent headroom, including the channel sum.
+    for parts in (r.real, r.imag, w.real, w.imag):
+        magnitude = np.abs(parts)
+        if np.any(magnitude > 2.**300) or np.any((magnitude > 0) & (magnitude < 2.**-300)):
+            return np.array([_exact_scan_power(r, column) for column in w.T])
     return np.real(np.einsum('mg,mn,ng->g', w.conj(), r, w))
+
+
+def _exact_scan_power(csm, weights):
+    """Round the Hermitian form once when an intermediate may exceed float64."""
+    real = [Fraction(float(value)) for value in weights.real]
+    imag = [Fraction(float(value)) for value in weights.imag]
+    power = Fraction(0)
+    for m, (xm, ym) in enumerate(zip(real, imag)):
+        power += Fraction(float(csm[m, m].real)) * (xm*xm + ym*ym)
+        for n in range(m + 1, len(weights)):
+            coefficient = csm[m, n]
+            if coefficient != 0:
+                xn, yn = real[n], imag[n]
+                power += 2 * (Fraction(float(coefficient.real)) * (xm*xn + ym*yn)
+                              + Fraction(float(coefficient.imag)) * (ym*xn - xm*yn))
+    rounded = float(power)
+    if power and not rounded:
+        raise ValueError('nonzero scan power is below float64 range')
+    return rounded
 
 
 @_numeric

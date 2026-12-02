@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 7 · Dereverberation (WPE) · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1109,11 +1109,11 @@ J_\varepsilon(\mathbf G)
 <p>Figure 100 summarizes the causal cycle and forgetting-factor trade-off visually:</p>
 <ul>
 <li><strong>Figure 100(a) (Frame-causal loop)</strong>: Future frames $t+1,\dots$ remain strictly unseen; each frame runs ① predict $\vec e_t$ using prior $\mathbf G_{t-1}$ $\to$ ② compute gain $\vec k_t$ from $\mathbf R_{t-1}^{-1}$ and $\lambda_t$ $\to$ ③ update $\mathbf G_t$ and $\mathbf R_t^{-1}$ with forgetting factor $\alpha$.</li>
-<li><strong>Figure 100(b) (Forgetting-factor trade-off)</strong>: After a path jump near frame $250$, smaller $\alpha=0.980$ (orange solid) tracks quickly at higher steady-state mismatch ($\approx -14\ \mathrm{dB}$), whereas larger $\alpha=0.999$ (green dash-dot) reaches lower steady-state error ($\approx -27\ \mathrm{dB}$) but recovers slowly; $\alpha\approx 0.995$ (blue dashed) offers a practical compromise.</li>
+<li><strong>Figure 100(b) (illustrative exponential response)</strong>: Each curve starts at a prescribed floor $b=3.9(1-\alpha)/(1+\alpha)$. From frame $240$ onward the plot adds a unit jump decaying as $\alpha^{2(t-240)}$ and shows ten times the base-ten logarithm of the sum. For $\alpha=0.980,0.995,0.999$ the asymptotes are about $-14.05,-20.10,-27.10\ \mathrm{dB}$. The last curve is still at about $-13.37\ \mathrm{dB}$ at frame $1800$. Measured WPE tracking error additionally depends on the sound field, excitation and power estimates.</li>
 </ul>
 <p><strong>Long-silence failure boundary (two instability mechanisms) and anti-windup gating</strong>: During long silences or near-zero residuals, Eqs. (7-18) and (7-20) face two distinct blowup mechanisms:</p>
 <ol>
-<li><strong>Exponential inverse-matrix windup ($\vec q_t\approx\vec 0$)</strong>: When silence drives $\vec q_t\approx\vec 0$ and $\vec k_t\approx\vec 0$, line 2 of Eq. (7-20) drops its rank-1 downdate and leaves $\mathbf\Psi_t\approx\alpha^{-1}\mathbf\Psi_{t-1}$. At $\alpha=0.95$, $13838$ silent frames ($\approx 110\ \mathrm{s}$) overflow double precision to <code>Inf</code>/<code>NaN</code> (Exercise <a href="#e07-11">E07-11</a>); even at $\alpha=0.99$, an $8\ \mathrm{s}$ pause inflates $\mathbf\Psi_t$ by $2.32\times 10^4\times$, triggering a tens-of-dB pop on the opening syllable.</li>
+<li><strong>Exponential inverse-matrix windup ($\vec q_t\approx\vec 0$)</strong>: When silence drives $\vec q_t\approx\vec 0$ and $\vec k_t\approx\vec 0$, line 2 of Eq. (7-20) drops its rank-1 downdate and leaves $\mathbf\Psi_t\approx\alpha^{-1}\mathbf\Psi_{t-1}$. At $\alpha=0.95$, $13838$ silent frames ($\approx 110\ \mathrm{s}$) overflow double precision to <code>Inf</code>/<code>NaN</code> (Exercise <a href="#e07-11">E07-11</a>). With $\alpha=0.99$, $1000$ frames of zero history multiply the inverse matrix by about $2.32\times10^4$. If the history is still zero and the filter finite when the input resumes, the prediction is zero and the first output equals the input. Subsequent residuals depend on the returning samples and updated taps; <a href="#e07-20">E07-20</a> illustrates an overshoot for a specified nonzero regressor.</li>
 <li><strong>Near-zero variance blowup ($\lambda_t\to 0$)</strong>: Without a floor $\lambda_{\min}>0$ on silence or near-zero residuals, two failures strike simultaneously: $1/\lambda_t\to\infty$ injects a massive noise-outer-product spike into $\mathbf R_t$ in Eq. (7-18), while $\alpha\lambda_t\to 0$ collapses the regularizing term in the denominator of $\vec k_t$ in Eq. (7-20), leaving $\|\vec k_t\|\approx\|\mathbf\Psi_{t-1}\vec q_t\|/(\vec q_t^H\mathbf\Psi_{t-1}\vec q_t)\propto 1/\|\vec q_t\|$ so tiny regressors trigger huge tap jumps.</li>
 </ol>
 <p>Production online RLS-WPE therefore pairs <strong>causal variance flooring $\lambda_{\min}$</strong> (blocking Mechanism 2) with <strong>energy gating and convex diagonal pullback</strong> (blocking Mechanism 1; <a href="https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf">Drude et al., 2018, §4.2–§4.3</a>): when frame energy $e_t=|X_t|^2+\|\vec q_t\|_2^2$ drops below threshold $\tau_e$, keep advancing the circular buffer, skip $1/\alpha$ inflation, hold $\vec g_t=\vec g_{t-1}$, and pull $\mathbf\Psi_t$ convexly toward target inverse $\delta^{-1}\mathbf I_D$:</p>
@@ -1233,7 +1233,7 @@ u_{1,0}\\ u_{1,1}\\ u_{2,0}\\ u_{2,1}
 <p>The left two columns hold shifted copies of $h_1$, and the right two hold shifted copies of $h_2$. Note that Exercises <a href="#e07-16">E07-16</a>–<a href="#e07-17">E07-17</a> use sparse two-tap paths $h_m[n]=\delta[n]+a_m\delta[n-L]$ ($L=512$, physical degree $N_h=512$), which in decimated variable $\zeta_L=z^{-L}$ reduce algebraically to the exact $N_h=1,N_u=0$ $2\times 2$ block above. After stripping shared leading propagation zeros $\zeta^d$, two rank regimes emerge in $\zeta=z^{-1}$:</p>
 <ul>
 <li><strong>Two-microphone case ($M=2,\;N_u=N_h-1$)</strong>: By Bézout's identity, square $\mathcal{H}$ has full row rank if and only if $H_1(z)$ and $H_2(z)$ are <strong>coprime</strong> (no shared nonzero finite root $z_0$ where $H_1(z_0)=H_2(z_0)=0$) with leading and trailing taps not all zero;</li>
-<li><strong>Multi-microphone case ($M\ge 3$)</strong>: The lower bound on $N_u$ is necessary and holds generically, yet coprimeness alone does <strong>not</strong> guarantee full row rank at that minimum order. At $M=3,N_h=2$ ($N_u=0$), paths $H_1(z)=1+z^{-1}+z^{-2}$, $H_2(z)=2+2z^{-1}+3z^{-2}$, and $H_3(z)=3+3z^{-1}+5z^{-2}$ are strictly coprime, yet $\mathcal{H}=\begin{bmatrix}1&2&3\\1&2&3\\1&3&5\end{bmatrix}$ has two identical rows (rank $2\lt 3$) and no exact solution at $N_u=0$; guaranteeing exact inversion from coprimeness alone requires a larger order $N_u$ (<a href="https://doi.org/10.1109/29.1509">Miyoshi &amp; Kaneda, 1988, §III–IV</a>).</li>
+<li><strong>Multi-microphone case ($M\ge 3$)</strong>: The lower bound on $N_u$ is necessary and holds generically, yet coprimeness alone does <strong>not</strong> guarantee full row rank at that minimum order. At $M=3,N_h=2$ ($N_u=0$), paths $H_1(z)=1+z^{-1}+z^{-2}$, $H_2(z)=2+2z^{-1}+3z^{-2}$, and $H_3(z)=3+3z^{-1}+5z^{-2}$ are strictly coprime, yet $\mathcal{H}=\begin{bmatrix}1&2&3\\1&2&3\\1&3&5\end{bmatrix}$ has two identical rows (rank $2\lt 3$). At $N_u=0$ the targets for delays zero and one have unequal first two entries and cannot be reached. Delay two has an exact solution: $\vec u=(-2,1,0)^\top$ gives $-2H_1(z)+H_2(z)=z^{-2}$. For a specified delay, check whether its unit vector belongs to the column space. Realizing every allowed delay requires full row rank (<a href="https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf">Miyoshi and Kaneda, §§III–IV</a>).</li>
 </ul>
 <p>Physically, complementary microphones rescue frequencies where one channel hits an acoustic null. Yet real rooms impose two severe limits: first, at $4\ \mathrm{kHz}$ the acoustic wavelength is only $c/f\approx 8.6\ \mathrm{cm}$, so a $2\ \mathrm{cm}$ head turn shifts path phase by nearly $90^\circ$ and invalidates pre-measured RIRs; second, <strong>near-common zeros</strong> inflate inverse weights as $|a-b|^{-1}$, amplifying independent sensor noise by hundreds or thousands of times (quantified immediately below in Figure 54).</p>
 <p><strong>2. Cross-Relation (CR) Blind Identification and Its Twin in Stereo AEC</strong></p>
@@ -1256,7 +1256,7 @@ u_{1,0}\\ u_{1,1}\\ u_{2,0}\\ u_{2,1}
 <p><strong>Late spectral-variance suppression</strong> abandons phase cancellation altogether, estimating late diffuse-reverb power $\sigma_r^2(\tau,f)$ from $T_{60}$ and DRR and applying real Wiener-like gains (Lebart, Boucher &amp; Denbigh, 2001; <a href="https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf">Habets, Gannot &amp; Cohen, <em>IEEE SPL</em>, 2009, §II–V</a>; decay units below). It is lightweight, but real-only attenuation easily introduces musical noise when aggressive or leaves audible tails when conservative.</p>
 <p>Contrasting these precursors highlights WPE's sweet spot: requiring neither exact RIR identification like MINT nor phase-blind real gains like spectral subtraction, WPE exploits speech nonstationarity in the complex STFT domain to estimate a stable delayed predictor that subtracts late reverberation coherently.</p>
 <p><strong>Multichannel inverse-filter noise trade-off (Figure 54)</strong>: Following Part 1's exact inverse-filtering (MINT) derivation, zero target distortion and complete echo cancellation remain possible in theory, yet hit another wall—<strong>sensor-noise amplification near common zeros</strong>.</p>
-<p>On two sparse paths $h_1[n]=\delta[n]+a\delta[n-L]$ and $h_2[n]=\delta[n]+b\delta[n-L]$ with post-path noise variance $\sigma^2$ and direct constraint $u_1+u_2=1$, exact weights grow as $|a-b|^{-1}$ and noise gain $\|\vec u\|_2^2$ grows as $|a-b|^{-2}$. Adding SNR-matched regularization $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$ trades mild residual reflection for far lower total MSE (worked derivations and six WAVs in Exercises <a href="#e07-16">E07-16</a>–<a href="#e07-17">E07-17</a>).</p>
+<p>On two sparse paths $h_1[n]=\delta[n]+a\delta[n-L]$ and $h_2[n]=\delta[n]+b\delta[n-L]$ with post-path noise variance $\sigma^2$ and direct constraint $u_1+u_2=1$, exact weights grow as $|a-b|^{-1}$ and noise gain $\|\vec u\|_2^2$ grows as $|a-b|^{-2}$. Under this direct-gain constraint, $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$ minimizes total mean-square error from residual reflection and sensor noise. Other weights can improve on exact inversion: for the exercise parameters, $\varepsilon_{\mathrm{MINT}}=0,\;0.00005,\;0.0001$ gives total MSE of about $0.002451,\;0.000919,\;0.000817$, respectively (worked derivations and six WAVs in Exercises <a href="#e07-16">E07-16</a>–<a href="#e07-17">E07-17</a>).</p>
 <p><img alt="Figure 54: Inverse filtering and sensor-noise trade-off for two known sparse paths" src="../figures_en/fig54_mint_noise_tradeoff.png" onerror="this.alt+=' (figure missing)'" /></p>
 <p>Figure 54 makes this reflection-versus-noise trade-off visible across three panels:</p>
 <ul>
@@ -1458,7 +1458,7 @@ y_t=\vec w_\star^H(\vec x_t-\mathbf G^H\vec q_t).
 <li>Short sliding blocks and heavy background noise require more robust variance estimators;</li>
 <li>System-level formulations unify dereverberation and spatial beamforming inside joint objectives.</li>
 </ul>
-<p>Neural networks supply variances, masks, or learned priors to these analytical structures, provided comparisons align corpora, channel counts, causality, and latency. The table below summarizes three frontier threads and their practical boundaries:</p>
+<p>Neural networks supply variances, masks, or learned priors to these analytical structures, provided comparisons align corpora, channel counts, causality, and latency. The table below summarizes several research approaches and their practical boundaries:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
 <tr>
@@ -1482,15 +1482,21 @@ y_t=\vec w_\star^H(\vec x_t-\mathbf G^H\vec q_t).
 <td>Adds learned spectral priors rather than physical aperture; variance branch reads only the physical channel rather than Eq. (7-16) equal averaging</td>
 </tr>
 <tr>
-<td>Generative &amp; hybrid diffusion</td>
-<td>Stream.FM (<a href="https://doi.org/10.1109/TASLPRO.2026.3696215">Welker et al., <em>IEEE TASLPRO</em>, 2026</a>; <a href="https://arxiv.org/abs/2512.19442v3">arXiv v3</a>), DiffCBF (2024–2026)</td>
-<td>Conditional Flow Matching or score-based diffusion coupled with WPE/WPD; streaming latency down to $24$–$32\ \mathrm{ms}$</td>
-<td>Leads URGENT 2024/2025 blind tests on DNSMOS/NISQA/MOS, yet heavy reverb can trigger phonetic hallucinations and timbre drift</td>
+<td>Streaming generative restoration</td>
+<td>Stream.FM (<a href="https://doi.org/10.1109/TASLPRO.2026.3696215">Welker et al., 2026</a>, <a href="https://arxiv.org/html/2512.19442v3">author version §§IV-C, V-A</a>)</td>
+<td>Frame-causal conditional flow matching generates a restored signal</td>
+<td>The main model has $32\ \mathrm{ms}$ algorithmic and $48\ \mathrm{ms}$ total latency. The low-latency speech enhancement variant has $16\ \mathrm{ms}$ algorithmic and about $24\ \mathrm{ms}$ total latency.</td>
+</tr>
+<tr>
+<td>Diffusion with convolutional beamforming</td>
+<td>DiffCBF (<a href="https://eusipco2025.org/wp-content/uploads/pdfs/0000945.pdf">Kimura et al., EUSIPCO 2025, §V</a>)</td>
+<td>Multichannel convolutional beamforming separates streams and a diffusion model refines each stream iteratively</td>
+<td>The authors compared with DiffSep on simulated three-microphone, $8\ \mathrm{kHz}$ reverberant observations using WSJ0 speech and CHiME-3 noise. Inference assumes a supplied source count.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Row 3 highlights the central modern trade-off: when heavy reverberation smears plosives or weak syllables, strong generative speech priors reconstruct crisp high-frequency harmonics but can synthesize natural-sounding syllables whose phonemes disagree with the talker's actual words (<strong>phonetic hallucinations</strong>).</p>
-<p>For fidelity-critical back-ends such as ASR WER or speaker verification Equal Error Rate (EER), phase-preserving <strong>MIMO-WPE + beamforming</strong> remains more reliable than pure generative restoration. Decide up front whether the consumer is <strong>human conversational listening</strong> or <strong>machine recognition / biometrics</strong> before choosing a paradigm (source notes in the <a href="research/02_aec_wpe_separation.html#wpe">WPE Source Research Manual</a>).</p>
+<p>These studies evaluate different tasks. A streaming call requires separate algorithmic and total latency measurements. For multiple speakers, also check whether each stream retains the intended speaker’s words.</p>
+<p>For transcription or speaker verification, compare generative restoration with MIMO-WPE followed by beamforming on the same recordings. Report word error rate or equal error rate separately from listening scores. Implementation details are in the <a href="research/02_aec_wpe_separation.html#wpe">WPE source notes</a>.</p>
 <p>In summary, bound early-speech distortion on target data first when choosing $\Delta$, then select $K$ (or bandwise $K(f)$) from tail length and valid frame count; low-reverb conditions may safely bypass WPE. After completing the exercises below, multi-speaker speech separation follows in <a href="08_speech-separation.html">Chapter 8</a>.</p>
 <span id="sec-7-1-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-10">7.10 Common Mistakes and Exercises</h2>
 <span id="sec-u-cd501c681a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d849443d81">Five Common Mistakes</h3>
@@ -1518,7 +1524,7 @@ y_t=\vec w_\star^H(\vec x_t-\mathbf G^H\vec q_t).
 </li>
 <li>
 <p>What two statistical and numerical pitfalls confront online recursive WPE, and how should they be mitigated?</p>
-<p><strong>Answer</strong>: Small forgetting factor $\alpha$ inflates estimation variance, whereas large $\alpha$ drags stale paths after talker motion. In addition, RLS inverse recursion Eq. (7-20) inflates as $\alpha^{-t}$ during silence, causing severe first-syllable pops after just seconds of pause; enable Eq. (7-21) energy-gated freezing and convex pullback during pauses.</p>
+<p><strong>Answer</strong>: Small forgetting factor $\alpha$ inflates estimation variance, whereas large $\alpha$ drags stale paths after talker motion. In addition, RLS inverse recursion Eq. (7-20) inflates as $\alpha^{-t}$ during silence. For finite taps and a still-zero history, the first returning prediction is zero. Subsequent nonzero regressors can produce large gains and tap updates. Enable Eq. (7-21) energy-gated freezing and convex pullback during pauses.</p>
 </li>
 <li>
 <p>Can a neural network sit before, after, or inside WPE? On what basis?</p>
@@ -2140,14 +2146,14 @@ e[j]&=\sin^2(\pi j/127).
 <p><a id="e07-20"></a></p>
 <span id="sec-u-dd96602ac2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e2ced204da">E07-20: Exponential Inverse-Covariance Windup, First-Syllable Pop, and Convex Diagonal Pullback in Online RLS-WPE</h3>
 <p>Using $\mathbf\Psi_t=\mathbf R_t^{-1}$ from §7.4 Eqs. (7-20)–(7-21), initialize $\mathbf\Psi_0=\mathbf I_2$, $\vec g_0=[0.5,0]^\top$, and $\alpha=0.99$ (<code>E07-20</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/chapter07_experiments.py"><code>chapter07_experiments.py</code></a>).</p>
-<p>After $1000$ zero-silence frames ($8\ \mathrm{s}$ at $8\ \mathrm{ms}$ hop), speech resumes on frame $1001$ ($X_{1001}=1,\;\lambda_{1001}=1,\;\vec q_{1001}=[0.01,0]^\top$) and strong speech enters history on frame $1002$ ($X_{1002}=1,\;\vec q_{1002}=[1,0]^\top$). Compare opening-syllable residuals with and without Eq. (7-21) pullback, and verify two-step contraction from $\mathbf\Psi_0=\operatorname{diag}(4,2)$.</p>
+<p>This exercise supplies the regressors directly to probe the sensitivity of the recovering filter. For a waveform emerging from complete silence with a positive prediction delay, the first returning frame would have zero history. Here we inject a small nonzero history as a perturbation. After $1000$ zero-silence frames ($8\ \mathrm{s}$ at $8\ \mathrm{ms}$ hop), speech resumes on frame $1001$ ($X_{1001}=1,\;\lambda_{1001}=1,\;\vec q_{1001}=[0.01,0]^\top$) and frame $1002$ receives a separately specified input ($X_{1002}=1,\;\vec q_{1002}=[1,0]^\top$). Compare opening-syllable residuals with and without Eq. (7-21) pullback, and verify two-step contraction from $\mathbf\Psi_0=\operatorname{diag}(4,2)$.</p>
 <p><strong>Solution</strong>:</p>
 <ol>
 <li>
-<p><strong>Un-gated $8\ \mathrm{s}$ silence triggers a first-syllable overshoot</strong>: Dividing by $\alpha=0.99$ each frame inflates $\mathbf\Psi_{1000}$ to:</p>
+<p><strong>Overshoot with ungated silence and the specified nonzero regressor</strong>: Dividing by $\alpha=0.99$ each frame inflates $\mathbf\Psi_{1000}$ to:</p>
 <p>$$\mathbf\Psi_{1000}=0.99^{-1000}\mathbf I_2
     \approx 23\,163.565104\,\mathbf I_2.$$</p>
-<p>Frame-$1001$ residual looks benign ($E_{1001}^{\mathrm{prior}}=0.995$), yet inflated $\mathbf\Psi_{1000}$ pushes Kalman gain $k_1$ to $70.0576754$ and tap $g_1$ to $70.2073870$. On frame $1002$, active speech enters history and $E_{1002}^{\mathrm{prior}}=1-g_1\approx -69.2073870$ causes a $+36.80\ \mathrm{dB}$ transient pop.</p>
+<p>Frame-$1001$ residual looks benign ($E_{1001}^{\mathrm{prior}}=0.995$), yet inflated $\mathbf\Psi_{1000}$ pushes Kalman gain $k_1$ to $70.0576754$ and tap $g_1$ to $70.2073870$. With the specified regressor on frame $1002$, $E_{1002}^{\mathrm{prior}}=1-g_1\approx -69.2073870$ causes a $+36.80\ \mathrm{dB}$ transient pop.</p>
 </li>
 <li>
 <p><strong>Exact rational check of Eq. (7-21) gating and convex pullback</strong>:

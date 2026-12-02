@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 12 章 · 声学成像与噪声源诊断 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -716,7 +716,7 @@ b_i&=\mathbb{E}[|y_i|^2]\\
 &=\vec w_i^H\mathbb{E}[\vec x\vec x^H]\vec w_i\\
 &=\vec w_i^H\mathbf R\vec w_i.
 \end{aligned}\tag{12-7}$$</p>
-<p>矩阵乘法维度 $(1 \times M)(M \times M)(M \times 1)$ 缩并为一个标量。完整互谱矩阵 $\mathbf R$ 半正定，因此 $b_i$ 理论上是非负实数（浮点舍入残留的 $10^{-16}$ 级虚部直接取实部即可）。若出现明显虚部或负功率，说明上游互谱有误，或执行了 §12.6 将要介绍的对角删除操作。</p>
+<p>矩阵乘法 $(1 \times M)(M \times M)(M \times 1)$ 给出一个标量。互谱矩阵 $\mathbf R$ 为厄米矩阵时，二次型 $b_i$ 等于自己的共轭，因此是实数。若虚部相对于矩阵和权重的尺度明显超出舍入误差，先检查互谱的共轭对称性和权重的共轭方向。完整互谱矩阵还具有半正定性，故 $b_i\ge 0$。§12.6 的对角删除保留厄米性，却可能使矩阵不定，此时扫描值可以是负实数。</p>
 <p>为让扫描输出直接对齐参考点源强尺度，本章默认采用<strong>单位匹配响应权重</strong>（当第 $i$ 格单独存在单位源强且无噪时，扫描输出恰好为 $1$）：</p>
 <p>$$\begin{aligned}
 \vec w_i&=\frac{\vec a_i}{\vec a_i^H\vec a_i},\\
@@ -1140,7 +1140,8 @@ S(q_1,q_2)&=\left(q_1+\frac{q_2}{4}-1\right)^2+\left(\frac{q_1}{4}+q_2\right)^2.
 <span id="sec-36" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-12-8">12.8 CLEAN-SC如何逐次扣除相干成分</h2>
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f6de3ba882">峰值与其相干通道结构</h3>
 <p>DAMAS 与扫描域 NNLS 都把理论自由场 PSF 矩阵 $\mathbf P$ 当作已知真值。经典的<strong>PSF-CLEAN</strong>算法（源于射电天文 Högbom CLEAN）同样在标量脏图 $\vec b$ 上操作：每轮找出最大峰值 $B$ 后，从 $\vec b$ 中减去按比例缩放的理论 PSF 列 $\phi B \mathbf P_{:,p}$。</p>
-<p>一旦现场存在弱壁面反射、通道幅相微扰或流场折射，实测旁瓣就会偏离理想自由场 $\mathbf P_{:,p}$，PSF-CLEAN 扣不净的真实旁瓣残余极易被下一轮误判为伪声源。Sijtsma 提出的 <strong>CLEAN-SC</strong> 改在观测互谱矩阵 $\mathbf D$ 上操作：不依赖理论旁瓣，而是顺着当前峰值直接提取<strong>与该峰值空间完全相干的实际通道结构 $\vec h$</strong>，按秩一矩阵一并剥离（参见 <a href="https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content">Sijtsma 2007，§2.4、§4.6</a>）。这样即使存在轻度传播失配也能把真实旁瓣连根剥除，代价是与主峰强相干的镜面反射或紧邻串扰源会被一并剥走；寻找峰位仍依赖导向权重 $\vec w_i$，严重的几何误差仍需在建模阶段修正。</p>
+<p>弱反射、传感器增益或相位误差以及流场折射，都可能使实测旁瓣偏离自由场预测 $\mathbf P_{:,p}$。PSF-CLEAN 扣除预测的旁瓣后，残留的旁瓣可能在下一轮被识别为另一个声源。</p>
+<p><strong>CLEAN-SC</strong> 从实测互谱矩阵 $\mathbf D$ 中估计与峰值 $p$ 空间相干的通道向量 $\vec h$，并减去相应的秩一矩阵。传播模型轻度失配时，这样仍有可能压低实测旁瓣。相干反射或响应与该峰重叠的邻近声源也可能被一并扣除。若几何误差较大，扫描权重 $\vec w_i$ 本身就会影响峰位选择。<a href="https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content">Sijtsma 2007，§2.4、§4.6</a>。</p>
 <p>先在<strong>完整 CSM</strong>（保留主对角）下写出单轮更新。记当前残差互谱矩阵为 $\mathbf D$（初值 $\mathbf D^{(0)} = \hat{\mathbf R}$），扫全场找到最大峰下标 $p$ 与峰值 $B = \vec w_p^H\mathbf D\vec w_p > 0$，给定无量纲循环增益（loop gain）$0 \lt  \phi \le 1$，并记待剥离的秩一相干矩阵为 $\mathbf G_{\mathrm{sc}}$（与 §12.7 的 $J \times J$ 模板 Gram 矩阵 $\mathbf G$ 区分），单轮剥离仅四步：</p>
 <p>$$\begin{aligned}
 B&=\vec w_p^H\mathbf D\vec w_p,\\
@@ -1389,12 +1390,12 @@ Q_{\mathcal G,\mathcal B}
 <p>工程中最隐蔽的叠加误差来自<strong>镜头—阵心偏置与扫描深度误差引发的视差</strong>。设阵心在 $(0, 0, 0)$、镜头偏置在 $(b_{\mathrm{cam}}, 0, 0)$、真实源在 $(0, 0, z)$ 而扫描面误设为 $\zeta = \hat z$。由相似三角形，把声学重建点 $(0, 0, \hat z)$ 沿相机视线投影回真实表面 $\zeta = z$，横向视差偏移约为 $\Delta x_{\mathrm{par}} \approx b_{\mathrm{cam}}\lvert 1 - z/\hat z\rvert$（在假设扫描面上错位 $b_{\mathrm{cam}}\lvert\hat z/z - 1\rvert$）。</p>
 <p>例如 $b_{\mathrm{cam}} = 0.15\,\mathrm{m}$、$z = 1.0\,\mathrm{m}$、$\hat z = 1.2\,\mathrm{m}$ 时，斑点会偏离真实故障部件 $2.5\,\mathrm{cm}$（扫描面上 $3.0\,\mathrm{cm}$），容易把轴承异响误判到相邻螺栓。因此现场优先采用阵心同轴镜头并配合激光测距，或直接导入 CAD / 激光雷达（Light Detection and Ranging，LiDAR）三维点云网格。</p>
 <span id="sec-59" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b905da3ef2">超声工业检漏与局部放电声学相机</h3>
-<p>在压缩空气微漏、真空密封与高压开关柜局部放电（Partial Discharge）巡检中，故障声音在可听段常被车间背景噪声掩蔽，但在 $20\text{～}100\,\mathrm{kHz}$ 超声频段产生明显的湍流喷射声或电晕脉冲。手持超声声学相机使用宽带超声微机电系统（Micro-Electro-Mechanical Systems，MEMS）麦克风（典型采样率 $192\text{～}256\,\mathrm{kHz}$），在 $D \approx 15\text{～}20\,\mathrm{cm}$ 的紧凑孔径下依托极短波长获得高分辨力。</p>
+<p>在压缩空气微漏、真空密封与高压开关柜局部放电（Partial Discharge）巡检中，故障声音在可听段常被车间背景噪声掩蔽，但在 $20$～$100\,\mathrm{kHz}$ 超声频段产生明显的湍流喷射声或电晕脉冲。手持超声声学相机使用宽带超声微机电系统（Micro-Electro-Mechanical Systems，MEMS）麦克风（典型采样率 $192$～$256\,\mathrm{kHz}$），在 $D \approx 15$～$20\,\mathrm{cm}$ 的紧凑孔径下依托极短波长获得高分辨力。</p>
 <p>以 $f = 40\,\mathrm{kHz}$（$\lambda \approx 8.6\,\mathrm{mm}$）、$D = 0.18\,\mathrm{m}$ 为例，圆盘公式式(12-36)在 $z = 1.0\,\mathrm{m}$ 给出约 $5.8\,\mathrm{cm}$ 的横向尺度（同孔径在 $4\,\mathrm{kHz}$ 为 $58\,\mathrm{cm}$）。当测试距离很近（如 $z = 0.15\,\mathrm{m}$）时距径比不再满足近轴假设，应直接按真实阵元坐标和球面波模型计算 PSF。</p>
 <p>超声成像需额外处理两项高频物理约束：</p>
 <ul>
-<li><strong>大气声吸收衰减 $\alpha_{\mathrm{air}}(f)$</strong>：黏滞、热传导与 $\mathrm{O}_2/\mathrm{N}_2$ 分子弛豫（ISO 9613-1）使常温常湿下 $40\text{～}100\,\mathrm{kHz}$ 衰减可达约 $1\text{～}3\,\mathrm{dB/m}$ 以上。数米外定量估算泄漏率或源级时，应在式(12-2)球面扩散因子外补乘 $10^{-\alpha_{\mathrm{air}}(f) r_{mj}/20}$（$\alpha_{\mathrm{air}}$ 单位 $\mathrm{dB/m}$）。</li>
-<li><strong>亚厘米波长的空间混叠</strong>：$40\text{～}100\,\mathrm{kHz}$ 半波长仅 $1.7\text{～}4.3\,\mathrm{mm}$，小于 MEMS 封装尺寸，规则网格必出栅瓣。手持超声相机普遍采用 $64\text{～}128$ 阵元的非规则螺旋阵列打散栅瓣，并配合宽带多频平均（真源位置不动、旁瓣随频率游移）压低伪峰。</li>
+<li><strong>大气声吸收衰减 $\alpha_{\mathrm{air}}(f)$</strong>：黏滞、热传导与 $\mathrm{O}_2/\mathrm{N}_2$ 分子弛豫（ISO 9613-1）使常温常湿下 $40$～$100\,\mathrm{kHz}$ 衰减可达约 $1$～$3\,\mathrm{dB/m}$ 以上。数米外定量估算泄漏率或源级时，应在式(12-2)球面扩散因子外补乘 $10^{-\alpha_{\mathrm{air}}(f) r_{mj}/20}$（$\alpha_{\mathrm{air}}$ 单位 $\mathrm{dB/m}$）。</li>
+<li><strong>亚厘米波长的空间混叠</strong>：$40$～$100\,\mathrm{kHz}$ 半波长仅 $1.7$～$4.3\,\mathrm{mm}$，小于 MEMS 封装尺寸，规则网格必出栅瓣。手持超声相机普遍采用 $64$～$128$ 阵元的非规则螺旋阵列打散栅瓣，并配合宽带多频平均（真源位置不动、旁瓣随频率游移）压低伪峰。</li>
 </ul>
 <span id="sec-60" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-effad4cb99">Part B：免迭代锐化、进阶反演方法与开源接口验收</h3>
 <p>确认物理传播模型无误后，再按实时性、相干源、指向性与算力约束挑选进阶方法，并逐项核对开源库接口约定。</p>
@@ -1439,7 +1440,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <tr>
 <td>DAMAS2 / FFT-NNLS / FFT-RL（快速傅里叶 Richardson–Lucy）</td>
 <td>近似 PSF 空间平移不变，用二维 FFT 卷积与正则迭代替代稠密矩阵乘</td>
-<td>较原 DAMAS 提速 $10^2\text{～}10^3$ 倍（Dougherty 2005；Ehrenfried 与 Koop 2007）；大视角近场或三维深度变化下平移不变近似失真</td>
+<td>较原 DAMAS 提速 $10^2$～$10^3$ 倍（Dougherty 2005；Ehrenfried 与 Koop 2007）；大视角近场或三维深度变化下平移不变近似失真</td>
 </tr>
 <tr>
 <td>正交波束形成（Orthogonal Beamforming，OBF）</td>

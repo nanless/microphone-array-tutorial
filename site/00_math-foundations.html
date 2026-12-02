@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 0 章 · 全书数学基础与信号分析预备 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -482,19 +482,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>阵列处理的物理起点非常朴素：同一声源发出的声波到达不同位置的麦克风，走过的路程不一样长。路程差带来传播时间差，而时间差在单频正弦波上就表现为相位差。为了用几何语言准确描述路程差，先复习三维实向量的两个基本运算。</p>
 <p>给定两个三维实列向量 $\vec a = [a_1, a_2, a_3]^\top$ 与 $\vec b = [b_1, b_2, b_3]^\top$，其中上标 $^\top$ 表示把行与列互换的<strong>转置</strong>。它们的<strong>欧氏点积（内积）</strong>与<strong>欧氏二范数（长度）</strong>定义为：</p>
 <p>$$\begin{aligned}
-\vec a^\top\vec b &= a_1 b_1 + a_2 b_2 + a_3 b_3 = \|\vec a\|_2\|\vec b\|_2\cos\gamma\text{，}\\
-\|\vec a\|_2 &= \sqrt{\vec a^\top\vec a} = \sqrt{a_1^2 + a_2^2 + a_3^2}\text{，}
+\vec a^\top\vec b &= a_1 b_1 + a_2 b_2 + a_3 b_3 = \|\vec a\|_2\|\vec b\|_2\cos\gamma,\\
+\|\vec a\|_2 &= \sqrt{\vec a^\top\vec a} = \sqrt{a_1^2 + a_2^2 + a_3^2},
 \end{aligned}$$</p>
 <p>其中 $\gamma \in [0, \pi]$ 是两向量之间的空间夹角。当向量长度为 $1$（$\|\vec u\|_2 = 1$）时，称 $\vec u$ 为<strong>单位方向向量</strong>。任意位置向量 $\vec r$ 在方向 $\vec u$ 上的有向投影长度，就是点积 $\vec r^\top\vec u$。</p>
 <p>接下来看叠加正弦声波离不开的三组实三角恒等式。从两角和差公式 $\cos(\alpha\mp\beta) = \cos\alpha\cos\beta \pm \sin\alpha\sin\beta$ 与 $\sin(\alpha\mp\beta) = \sin\alpha\cos\beta \mp \cos\alpha\sin\beta$ 出发，将 $\cos(\alpha+\beta)$ 与 $\cos(\alpha-\beta)$ 分别相加、相减，再做变量代换 $A = \alpha + \beta$、$B = \alpha - \beta$（反解得 $\alpha = \frac{A+B}{2}$、$\beta = \frac{A-B}{2}$），就得到和差化积公式。</p>
 <p>再取 $\alpha = \beta = \delta/2$，把 $\cos\delta = \cos^2(\delta/2) - \sin^2(\delta/2)$ 结合 $\cos^2 + \sin^2 = 1$ 改写并移项，得到半角公式：</p>
 <p>$$\begin{aligned}
-\cos(\alpha \mp \beta) &= \cos\alpha\cos\beta \pm \sin\alpha\sin\beta\text{，}\\
-\sin(\alpha \mp \beta) &= \sin\alpha\cos\beta \mp \cos\alpha\sin\beta\text{，}\\
-\cos A + \cos B &= 2\cos\!\left(\frac{A+B}{2}\right)\cos\!\left(\frac{A-B}{2}\right)\text{，}\\
-\cos A - \cos B &= -2\sin\!\left(\frac{A+B}{2}\right)\sin\!\left(\frac{A-B}{2}\right)\text{，}\\
-1 - \cos\delta &= 2\sin^2\!\left(\frac{\delta}{2}\right)\text{，}\qquad
-1 + \cos\delta = 2\cos^2\!\left(\frac{\delta}{2}\right)\text{。}
+\cos(\alpha \mp \beta) &= \cos\alpha\cos\beta \pm \sin\alpha\sin\beta,\\
+\sin(\alpha \mp \beta) &= \sin\alpha\cos\beta \mp \cos\alpha\sin\beta,\\
+\cos A + \cos B &= 2\cos\!\left(\frac{A+B}{2}\right)\cos\!\left(\frac{A-B}{2}\right),\\
+\cos A - \cos B &= -2\sin\!\left(\frac{A+B}{2}\right)\sin\!\left(\frac{A-B}{2}\right),\\
+1 - \cos\delta &= 2\sin^2\!\left(\frac{\delta}{2}\right),\qquad
+1 + \cos\delta = 2\cos^2\!\left(\frac{\delta}{2}\right).
 \end{aligned}\tag{0-1}$$</p>
 <p>只靠实数三角式(0-1)，就能算明白最简单的双麦克风阵列如何“挑方向”。设两支麦克风收到的等幅单频声波相差相位 $\psi$，记为 $\cos(\omega t)$ 与 $\cos(\omega t - \psi)$（$\omega = 2\pi f$ 为连续角频率，单位 $\mathrm{rad/s}$）：</p>
 <ul>
@@ -509,11 +509,11 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 \cos\phi_{\mathrm{el}}\sin\theta_{\mathrm{book}}\\
 \cos\phi_{\mathrm{el}}\cos\theta_{\mathrm{book}}\\
 \sin\phi_{\mathrm{el}}
-\end{bmatrix}\text{，}\\
-\vec p &= r\vec u = \begin{bmatrix}x\\ y\\ z\end{bmatrix}\text{。}
+\end{bmatrix},\\
+\vec p &= r\vec u = \begin{bmatrix}x\\ y\\ z\end{bmatrix}.
 \end{aligned}$$</p>
 <p>当已知三维坐标 $\vec p = [x, y, z]^\top \neq \vec 0$ 需要反解角度时，先求距离 $r = \sqrt{x^2+y^2+z^2}$ 与俯仰角 $\phi_{\mathrm{el}} = \arcsin(z/r)$，再计算水平方位角。这里不能直接用普通单参数反正切 $\arctan(x/y)$，原因有两个：当 $y = 0$ 时会发生除零，且它只能输出 $(-\pi/2, \pi/2)$ 内的主值，无法区分第一象限 $(+1, +1)$ 与第三象限 $(-1, -1)$——两者商均为 $+1$，会丢失半个圆周。</p>
-<p>工程上统一使用双参数四象限函数 $\operatorname{atan2}(\text{对边}, \text{邻边})$，它分别检验分子与分母的正负号，将整圈方向完整映射到 $(-\pi, \pi]$。</p>
+<p>工程上统一使用双参数四象限函数 $\operatorname{atan2}(x,y)$，它分别检验分子与分母的正负号，将整圈方向完整映射到 $(-\pi, \pi]$。</p>
 <p>对本书默认系，由于 $x = r\cos\phi_{\mathrm{el}}\sin\theta_{\mathrm{book}}$ 充当对边、$y = r\cos\phi_{\mathrm{el}}\cos\theta_{\mathrm{book}}$ 充当邻边，反解公式为 $\theta_{\mathrm{book}} = \operatorname{atan2}(x, y)$（注意 $x$ 在前、$y$ 在后）。仅当声源位于正天顶或正地底（$\lvert z\rvert = r$，水平投影为零）时，方位角无唯一定义。</p>
 <p><img alt="图88：三维球面坐标系与刚体姿态旋转预览" src="../figures/fig88_spherical_coords_so3.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 88 时，可对照左右两幅子图：</p>
@@ -528,7 +528,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>$$\begin{aligned}
 \Delta L_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right)\\
 &= 10\log_{10}\!\left(\frac{\lvert A_2\rvert^2}{\lvert A_1\rvert^2}\right)\\
-&= 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right)\text{。}
+&= 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right).
 \end{aligned}\tag{0-2}$$</p>
 <p>先拿一个最直观的入门例子练手：若信号波形幅值减半（$\lvert A_2/A_1\rvert = 0.5$，对应功率降至四分之一 $P_2/P_1 = 0.25$），代入式(0-2)即可验证 $20\log_{10}(0.5) = 10\log_{10}(0.25) \approx -6.02\ \mathrm{dB}$。</p>
 <p>下表汇总阵列工程中最常用的分贝刻度：</p>
@@ -591,45 +591,46 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 &\operatorname{Var}(a_1 X_1 + a_2 X_2)\\
 &\quad = \mathbb{E}\!\Bigl[\bigl(a_1(X_1-\mu_1) + a_2(X_2-\mu_2)\bigr)^2\Bigr]\\
 &\quad = a_1^2\operatorname{Var}(X_1) + a_2^2\operatorname{Var}(X_2)\\
-&\qquad + 2a_1 a_2\operatorname{Cov}(X_1, X_2)\text{。}
+&\qquad + 2a_1 a_2\operatorname{Cov}(X_1, X_2).
 \end{aligned}$$</p>
 <p>现在把这个直觉推广到任意 $M$ 个实随机变量 $X_1, \ldots, X_M$ 与实常数权重 $a_1, \ldots, a_M$。将和的中心化误差 $\sum_{i=1}^M a_i(X_i - \mu_i)$ 展开平方并逐项取期望，同时把有限样本序列 $u[0], \ldots, u[N-1]$ 的总均方 $P_u = \frac{1}{N}\sum_{n=0}^{N-1} u[n]^2$ 拆成围绕样本均值 $\bar u = \frac{1}{N}\sum_{n=0}^{N-1} u[n]$ 的样本方差 $V_N = \frac{1}{N}\sum_{n=0}^{N-1}(u[n]-\bar u)^2$ 与直流功率 $\bar u^2$ 之和：</p>
 <p>$$\begin{aligned}
-\mathbb{E}\!\left[\sum_{i=1}^M a_i X_i\right] &= \sum_{i=1}^M a_i\,\mathbb{E}[X_i]\text{，}\\
+\mathbb{E}\!\left[\sum_{i=1}^M a_i X_i\right] &= \sum_{i=1}^M a_i\,\mathbb{E}[X_i],\\
 \operatorname{Var}\!\left(\sum_{i=1}^M a_i X_i\right)
 &= \sum_{i=1}^M a_i^2\operatorname{Var}(X_i)\\
-&\quad + 2\sum_{1\le i \lt  j\le M} a_i a_j\operatorname{Cov}(X_i, X_j)\text{，}\\
+&\quad + 2\sum_{1\le i \lt  j\le M} a_i a_j\operatorname{Cov}(X_i, X_j),\\
 \operatorname{Var}\!\left(\sum_{i=1}^M a_i X_i\right)
 &= \sum_{i=1}^M a_i^2\operatorname{Var}(X_i)\\
-&\qquad \text{（若两两不相关），}\\
-P_u &= V_N + \bar u^2\text{。}
+&\qquad \bigl(\operatorname{Cov}(X_i,X_j)=0,\ i\ne j\bigr),\\
+P_u &= V_N + \bar u^2.
 \end{aligned}\tag{0-3}$$</p>
 <p>验证末项均方分解 $P_u = V_N + \bar u^2$：把 $V_N = \frac{1}{N}\sum_{n=0}^{N-1}(u[n]^2 - 2\bar u\,u[n] + \bar u^2)$ 按求和线性拆开，得到 $P_u - 2\bar u\cdot\bar u + \bar u^2 = P_u - \bar u^2$，移项便可写为 $P_u = V_N + \bar u^2$。</p>
 <p>用 $4$ 点序列 $u = [3, 5, 3, 5]$ 核对：均值 $\bar u = 4$，总均方 $P_u = (9+25+9+25)/4 = 17$，去直流方差 $V_N = (1+1+1+1)/4 = 1$，恰好 $1 + 4^2 = 17$。如果在测量麦克风底噪时忘了去除直流偏置，就会把直流功率 $\bar u^2$ 误算进噪声起伏里。</p>
 <p>把式(0-2)与式(0-3)合在一起，就能把 $M$ 元阵列的白噪声信噪比增益算得明明白白。设 $M$ 支麦克风的目标信号已精确对齐、幅值均为 $1$，等权相加后目标幅值变为 $M$ 倍、功率变为 $M^2$ 倍，目标增益为 $20\log_{10}M = 10\log_{10}(M^2)$。</p>
 <p>同时，$M$ 路互不相关、方差同为 $\sigma^2$ 的白噪声相加时，式(0-3)中的交叉协方差项全部为零，总噪声方差按功率线性相加变为 $M\sigma^2$，噪声功率增益只有 $10\log_{10}M$。两者相减，白噪声信噪比净增益为 $10\log_{10}M$：例如 $M = 2$ 为 $+3.01\ \mathrm{dB}$，$M = 4$ 为 $+6.02\ \mathrm{dB}$（见练习 <code>E00-03</code>），$M = 8$ 为 $+9.03\ \mathrm{dB}$。</p>
 <p><strong>多帧分贝统计顺序陷阱（均值不等式证明）</strong></p>
-<p>评测多段语音的信噪比或回声抑制比（ERLE，见<a href="06_aec.html#sec-6-9">第 6 章 §6.9</a>）时，“先逐帧取分贝再平均”和“先汇总能量求平均再取分贝”给出的数值并不一样。用初等代数就能看清两者的大小关系。</p>
+<p>评测多段语音的信噪比或回声抑制比（ERLE，见<a href="06_aec.html#sec-6-9">第 6 章 §6.9</a>）时，“先逐帧取分贝再平均”和“先汇总能量求平均再取分贝”给出的数值并不一样。先看分母能量相等的情况，此时合并能量得到的比值等于各帧功率比的算术平均。</p>
 <p>对任意两个正功率比 $r_1, r_2 > 0$，由完全平方非负得到算术—几何均值不等式（AM–GM）：</p>
 <p>$$\begin{aligned}
 \bigl(\sqrt{r_1} - \sqrt{r_2}\bigr)^2 \ge 0
 &\;\Longleftrightarrow\; r_1 - 2\sqrt{r_1 r_2} + r_2 \ge 0\\
-&\;\Longleftrightarrow\; \sqrt{r_1 r_2} \le \frac{r_1 + r_2}{2}\text{。}
+&\;\Longleftrightarrow\; \sqrt{r_1 r_2} \le \frac{r_1 + r_2}{2}.
 \end{aligned}$$</p>
 <p>因为 $\log_{10}$ 严格递增，对不等式两边同时取 $10\log_{10}$，左端恰好化为两帧分贝的算术平均：</p>
 <p>$$\begin{aligned}
 \frac{1}{2}\bigl(10\log_{10}r_1 + 10\log_{10}r_2\bigr)
 &= 10\log_{10}\!\bigl(\sqrt{r_1 r_2}\bigr)\\
-&\le 10\log_{10}\!\left(\frac{r_1 + r_2}{2}\right)\text{，}
+&\le 10\log_{10}\!\left(\frac{r_1 + r_2}{2}\right),
 \end{aligned}$$</p>
-<p>当且仅当 $r_1 = r_2$ 时取等号（多于两帧的一般情形由 <a href="18_appendix-advanced-math.html#sec-18-4-2">附录 C §18.4.2</a> 的詹森不等式保证）。例如两帧分母能量相同、功率比分别为 $4$（$+6.02\ \mathrm{dB}$）与 $16$（$+12.04\ \mathrm{dB}$）：逐帧分贝均值对应几何均值 $\sqrt{64} = 8$，为 $+9.03\ \mathrm{dB}$；而汇总功率比均值 $(4+16)/2 = 10$ 对应 $+10.00\ \mathrm{dB}$。动态范围越大，两种统计口径的差距越悬殊（<code>E00-03</code> 给出功率比 $1$ 与 $99$ 相差逾 $7\ \mathrm{dB}$ 的对照算例）。</p>
+<p>当且仅当 $r_1 = r_2$ 时取等号（多于两帧的一般情形由 <a href="18_appendix-advanced-math.html#sec-18-4-2">附录 C §18.4.2</a> 的詹森不等式保证）。例如两帧分母能量相同、功率比分别为 $4$（$+6.02\ \mathrm{dB}$）与 $16$（$+12.04\ \mathrm{dB}$）：逐帧分贝均值对应几何均值 $\sqrt{64} = 8$，为 $+9.03\ \mathrm{dB}$；而汇总功率比均值 $(4+16)/2 = 10$ 对应 $+10.00\ \mathrm{dB}$。练习 E00-03 用相等的分母能量和功率比 $1$、$99$ 复算这一情形。</p>
+<p>若第 $i$ 帧分母能量为 $D_i>0$，功率比为 $r_i$，合并能量后的比值为 $\sum_i D_i r_i/\sum_i D_i$。例如上述两帧的分母分别为 $100$、$1$，合并结果为 $10\log_{10}(416/101)\approx6.15\ \mathrm{dB}$，低于逐帧分贝的等权均值 $9.03\ \mathrm{dB}$。要用均值不等式确定先后顺序，必须为两种平均使用同一组权重。</p>
 <p><strong>定点均匀量化噪声与 $\mathrm{SQNR} = 6.02B + 1.76\ \mathrm{dB}$</strong>（<a href="10_engineering-practice.html#sec-10-4">第 10 章 §10.4</a>）</p>
 <p>用 $B\ \mathrm{bit}$ 有符号均匀量化器覆盖满量程 $[-A, +A]$，共有 $2^B$ 个量化级，相邻台阶间隔为 $\Delta = \frac{2A}{2^B}$。当信号幅度远大于 $\Delta$ 且变化充分时，舍入误差 $e$ 近似均匀地落满单个量化区间 $[-\Delta/2, +\Delta/2]$。直接对区间做确定性均方积分，算出量化噪声平均功率：</p>
 <p>$$\begin{aligned}
 \sigma_e^2 &= \frac{1}{\Delta}\int_{-\Delta/2}^{\Delta/2} e^2\,\mathrm{d}e
 = \frac{1}{\Delta}\left[\frac{e^3}{3}\right]_{-\Delta/2}^{\Delta/2}\\
 &= \frac{1}{\Delta}\left(\frac{\Delta^3}{24} + \frac{\Delta^3}{24}\right)
-= \frac{\Delta^2}{12}\text{。}
+= \frac{\Delta^2}{12}.
 \end{aligned}$$</p>
 <p>满幅正弦波 $A\cos(\omega t)$ 在一个周期 $T_0 = 2\pi/\omega$ 内的平均功率，可由式(0-1)半角降幂公式 $\cos^2(\omega t) = \frac{1+\cos(2\omega t)}{2}$ 算得 $P_s = \frac{A^2}{T_0}\int_0^{T_0} \frac{1+\cos(2\omega t)}{2}\,\mathrm{d}t = \frac{A^2}{2}$（余弦项积分为零）。代入 $\Delta = 2A/2^B$ 求比值并取 $10\log_{10}$，得到经典量化信噪比公式：</p>
 <p>$$\begin{aligned}
@@ -637,7 +638,7 @@ P_u &= V_N + \bar u^2\text{。}
 &= 10\log_{10}\!\left(\frac{6A^2}{4A^2\cdot 2^{-2B}}\right)\\
 &= 10\log_{10}\!\left(\frac{3}{2}\cdot 2^{2B}\right)
 = 20B\log_{10}2 + 10\log_{10}(1.5)\\
-&\approx 6.02B + 1.76\ \mathrm{dB}\text{。}
+&\approx 6.02B + 1.76\ \mathrm{dB}.
 \end{aligned}\tag{0-4}$$</p>
 <p>每增加 $1\ \mathrm{bit}$ 字长约增加 $6.02\ \mathrm{dB}$ 动态范围（$16\ \mathrm{bit}$ 满幅正弦约 $98.1\ \mathrm{dB}$）。需要注意的是，自然人声的峰值与均方根之比（波峰因数）比正弦波高出约 $10$～$12\ \mathrm{dB}$，工程设计应按实际 RMS 电平预留防削波余量。</p>
 <blockquote>
@@ -655,7 +656,7 @@ P_u &= V_N + \bar u^2\text{。}
 &= \cos\phi_{\mathrm{el},1}\cos\phi_{\mathrm{el},2}\bigl(\sin\theta_1\sin\theta_2 + \cos\theta_1\cos\theta_2\bigr)\\
 &\quad + \sin\phi_{\mathrm{el},1}\sin\phi_{\mathrm{el},2}\\
 &= \sin\phi_{\mathrm{el},1}\sin\phi_{\mathrm{el},2}
-+ \cos\phi_{\mathrm{el},1}\cos\phi_{\mathrm{el},2}\cos(\theta_1 - \theta_2)\text{。}
++ \cos\phi_{\mathrm{el},1}\cos\phi_{\mathrm{el},2}\cos(\theta_1 - \theta_2).
 \end{aligned}\tag{0-5}$$</p>
 <p>检验两个边界极限：当两方向均位于水平面（$\phi_{\mathrm{el},1} = \phi_{\mathrm{el},2} = 0^\circ$）时，式(0-5)退化为 $\cos\gamma = \cos(\theta_1 - \theta_2)$，即水平夹角本身；当两方向重合时，$\cos\gamma = \sin^2\phi_{\mathrm{el}} + \cos^2\phi_{\mathrm{el}} = 1$，张角 $\gamma = 0$。</p>
 <p>接下来回答一个阵列物理中的关键问题：声源离阵列多远时，才能把球面波近似成平面波？设坐标原点位于阵列中心 $\vec 0$，声源位于 $\vec p = r\vec u$（$r = \|\vec p\|_2 > 0$），第 $m$ 支麦克风位于 $\vec r_m$（离原点径向偏距 $\rho_m = \|\vec r_m\|_2$）。将向量差 $\vec p - \vec r_m$ 的欧氏范数平方完整展开，得到精确传播距离 $r_m$：</p>
@@ -663,7 +664,7 @@ P_u &= V_N + \bar u^2\text{。}
 r_m &= \|\,r\vec u - \vec r_m\,\|_2
 = \sqrt{(r\vec u - \vec r_m)^\top(r\vec u - \vec r_m)}\\
 &= \sqrt{r^2\,\vec u^\top\vec u - 2r\,\vec r_m^\top\vec u + \vec r_m^\top\vec r_m}\\
-&= r\sqrt{1 - \frac{2\,\vec r_m^\top\vec u}{r} + \frac{\rho_m^2}{r^2}}\text{。}
+&= r\sqrt{1 - \frac{2\,\vec r_m^\top\vec u}{r} + \frac{\rho_m^2}{r^2}}.
 \end{aligned}\tag{0-6}$$</p>
 <p>当声源远大于阵列尺寸（$\rho_m / r \ll 1$）时，令无量纲小量 $\xi = -\frac{2\,\vec r_m^\top\vec u}{r} + \frac{\rho_m^2}{r^2}$。对函数 $f(\xi) = \sqrt{1 + \xi} = (1+\xi)^{1/2}$ 在 $\xi = 0$ 处做二阶泰勒展开 $f(\xi) = f(0) + f'(0)\xi + \frac{1}{2!}f''(0)\xi^2 + O(\xi^3)$。依次计算各阶导数：</p>
 <ul>
@@ -677,30 +678,30 @@ r_m &= \|\,r\vec u - \vec r_m\,\|_2
 &= \frac{4(\vec r_m^\top\vec u)^2}{r^2}
 - \frac{4(\vec r_m^\top\vec u)\rho_m^2}{r^3}
 + \frac{\rho_m^4}{r^4}\\
-&= \frac{4(\vec r_m^\top\vec u)^2}{r^2} + O\!\left(\frac{\rho_m^3}{r^3}\right)\text{。}
+&= \frac{4(\vec r_m^\top\vec u)^2}{r^2} + O\!\left(\frac{\rho_m^3}{r^3}\right).
 \end{aligned}$$</p>
 <p>将 $\xi$ 与 $\xi^2$ 代入相对原点的程差 $\Delta r_m = r_m - r = r\bigl(\frac{1}{2}\xi - \frac{1}{8}\xi^2 + O(\xi^3)\bigr)$。把括号外面的 $r$ 乘进每一项，括号内的 $O(\rho_m^3/r^3)$ 变为 $O(\rho_m^3/r^2)$，整理后得到<strong>二阶菲涅耳（Fresnel）程差展开式</strong>：</p>
 <p>$$\begin{aligned}
 \Delta r_m &= r_m - r
 = r\Biggl[\frac{1}{2}\left(-\frac{2\,\vec r_m^\top\vec u}{r} + \frac{\rho_m^2}{r^2}\right)\\
 &\quad - \frac{1}{8}\cdot\frac{4(\vec r_m^\top\vec u)^2}{r^2} + O\!\left(\frac{\rho_m^3}{r^3}\right)\Biggr]\\
-&= \underbrace{-\vec r_m^\top\vec u}_{\text{一阶远场平面波项 }\Delta r_{m,1}}\\
-&\quad + \underbrace{\frac{\|\vec r_m\|_2^2 - (\vec r_m^\top\vec u)^2}{2r}}_{\text{二阶球面波曲率项}}\\
-&\quad + O\!\left(\frac{\rho_m^3}{r^2}\right)\text{。}
+&= \underbrace{-\vec r_m^\top\vec u}_{\Delta r_{m,1}}\\
+&\quad + \underbrace{\frac{\|\vec r_m\|_2^2 - (\vec r_m^\top\vec u)^2}{2r}}_{\Delta r_{m,2}}\\
+&\quad + O\!\left(\frac{\rho_m^3}{r^2}\right).
 \end{aligned}\tag{0-7}$$</p>
 <p>检查量纲与几何含义：第一项 $-\vec r_m^\top\vec u$ 单位为米，与声源距离 $r$ 无关，对应平行入射的平面波；第二项分子是阵元偏距垂直于入射方向的分量平方，除以 $2r$ 后单位仍为米，当 $r \to \infty$ 时趋于零。</p>
 <p>以沿 $x$ 轴摆放的一维线阵为例，$\vec r_m = [x_m, 0, 0]^\top$，水平面声源（$\phi_{\mathrm{el}} = 0^\circ$）有 $\vec r_m^\top\vec u = x_m\sin\theta$，故二阶曲率项化为 $\frac{x_m^2(1 - \sin^2\theta)}{2r} = \frac{x_m^2\cos^2\theta}{2r}$。设阵列总孔径为 $D$，边缘阵元位于 $\lvert x_m\rvert \le D/2$，正横方向（$\cos\theta = 1$）曲率程差达到最大 $\Delta r_{\mathrm{curv},\max} = \frac{(D/2)^2}{2r} = \frac{D^2}{8r}$。</p>
 <p>单频声波每传播一个波长 $\lambda = c/f$，相位变化 $2\pi\ \mathrm{rad}$。工程上以边缘曲率相位误差不超过 $\pi/8\ \mathrm{rad}$（$22.5^\circ$）作为远场边界：</p>
 <p>$$\frac{2\pi}{\lambda}\cdot\frac{D^2}{8r} \le \frac{\pi}{8}
 \quad\Longleftrightarrow\quad
-r \ge r_{\mathrm{F}} \triangleq \frac{2D^2}{\lambda}\text{。}$$</p>
+r \ge r_{\mathrm{F}} \triangleq \frac{2D^2}{\lambda}.$$</p>
 <p>这正是<a href="02_basics-signal-model.html#sec-2-2">第 2 章 §2.2</a>的<strong>夫琅禾费（Fraunhofer）远场距离</strong>。在这个边界 $r = r_{\mathrm{F}}$ 上，若仍按远场平面波直接把长度为 $D$ 的均匀连续孔径在正横方向同相叠加，会损失多少幅度？用纯实数三角函数就能直接算出来。</p>
 <p>沿孔径 $x \in [-D/2, D/2]$，各点收到的余弦声波相对中心滞后曲率相位 $\Delta\phi(x) = \frac{2\pi}{\lambda}\frac{x^2}{2r_{\mathrm{F}}} = \frac{\pi}{2}(x/D)^2$（两端恰为 $\pi/8$）。按式(0-1)第一行，把 $\cos\bigl(\omega t - \Delta\phi(x)\bigr)$ 拆成 $\cos\bigl(\Delta\phi(x)\bigr)\cos(\omega t) + \sin\bigl(\Delta\phi(x)\bigr)\sin(\omega t)$。</p>
 <p>再做变量代换 $u = x/D \in [-1/2, 1/2]$ 沿孔径求平均，合成波变为 $C\cos(\omega t) + S\sin(\omega t)$，其中 $C = \int_{-1/2}^{1/2}\cos(\frac{\pi}{2}u^2)\,\mathrm{d}u \approx 0.9847$、$S = \int_{-1/2}^{1/2}\sin(\frac{\pi}{2}u^2)\,\mathrm{d}u \approx 0.1295$。正交余弦与正弦合成波的包络振幅等于 $\sqrt{C^2 + S^2}$，相对理想平面波的归一化幅度比为：</p>
 <p>$$\begin{aligned}
 G_{\mathrm{F}}^2 &= \left(\int_{-1/2}^{1/2}\cos\!\left(\frac{\pi}{2}u^2\right)\mathrm{d}u\right)^2\\
-&\quad + \left(\int_{-1/2}^{1/2}\sin\!\left(\frac{\pi}{2}u^2\right)\mathrm{d}u\right)^2\text{，}\\
-G_{\mathrm{F}} &= \sqrt{C^2 + S^2} \approx 0.9932\text{。}
+&\quad + \left(\int_{-1/2}^{1/2}\sin\!\left(\frac{\pi}{2}u^2\right)\mathrm{d}u\right)^2,\\
+G_{\mathrm{F}} &= \sqrt{C^2 + S^2} \approx 0.9932.
 \end{aligned}$$</p>
 <p>按 §0.1.2 式(0-2)换算为分贝，$20\log_{10}(0.9932) \approx -0.06\ \mathrm{dB}$，可见夫琅禾费边界处均匀连续孔径的幅度衰减仅约 $0.7\%$；大阵元密集线阵（$M \ge 8$）损耗低于 $0.1\ \mathrm{dB}$，而仅含 $3$～$4$ 支阵元的稀疏小线阵损耗约 $0.13$～$0.15\ \mathrm{dB}$。</p>
 <p><strong>锚点手算 0-1（默认单位向量、球面夹角与近场菲涅耳程差复算；<code>E00-01</code> 采用独立新参数）。</strong></p>
@@ -709,8 +710,8 @@ G_{\mathrm{F}} &= \sqrt{C^2 + S^2} \approx 0.9932\text{。}
 <p><strong>（1）默认单位向量与球面夹角</strong>：取本书默认系方向 $\theta_{\mathrm{book}} = 60^\circ$、$\phi_{\mathrm{el}} = 30^\circ$、距离 $r = 2.0\ \mathrm{m}$。代入 $\sin 30^\circ = \cos 60^\circ = 1/2$ 与 $\cos 30^\circ = \sin 60^\circ = \sqrt{3}/2$，按 §0.1.1 的本书默认单位方向向量公式算出：</p>
 <p>$$\begin{aligned}
     \vec u &= \begin{bmatrix}\frac{\sqrt{3}}{2}\cdot\frac{\sqrt{3}}{2}\\ \frac{\sqrt{3}}{2}\cdot\frac{1}{2}\\ \frac{1}{2}\end{bmatrix}\\
-    &= \begin{bmatrix}0.750000\\ 0.433013\\ 0.500000\end{bmatrix}\text{，}\\
-    \vec p &= 2\vec u = \begin{bmatrix}1.500000\\ 0.866025\\ 1.000000\end{bmatrix}\ \mathrm{m}\text{。}
+    &= \begin{bmatrix}0.750000\\ 0.433013\\ 0.500000\end{bmatrix},\\
+    \vec p &= 2\vec u = \begin{bmatrix}1.500000\\ 0.866025\\ 1.000000\end{bmatrix}\ \mathrm{m}.
     \end{aligned}$$</p>
 <p>再取第二方向 $(\theta_2, \phi_{\mathrm{el},2}) = (0^\circ, 30^\circ)$，代入式(0-5)球面余弦定理得 $\cos\gamma = \sin^2 30^\circ + \cos^2 30^\circ\cos 60^\circ = \frac{1}{4} + \frac{3}{4}\cdot\frac{1}{2} = \frac{5}{8} = 0.625$，故空间张角 $\gamma = \arccos(0.625) \approx 51.32^\circ$。</p>
 </li>
@@ -736,23 +737,23 @@ e^{\mathrm{j}\phi}
 &= 1 + \mathrm{j}\phi - \frac{\phi^2}{2!} - \mathrm{j}\frac{\phi^3}{3!} + \frac{\phi^4}{4!} + \cdots\\
 &= \left(1 - \frac{\phi^2}{2!} + \frac{\phi^4}{4!} - \cdots\right)\\
 &\quad + \mathrm{j}\left(\phi - \frac{\phi^3}{3!} + \frac{\phi^5}{5!} - \cdots\right)
-= \cos\phi + \mathrm{j}\sin\phi\text{。}
+= \cos\phi + \mathrm{j}\sin\phi.
 \end{aligned}$$</p>
 <p>也可以用微分方程复核：令 $g(\phi) = \cos\phi + \mathrm{j}\sin\phi$，求导得 $g'(\phi) = -\sin\phi + \mathrm{j}\cos\phi = \mathrm{j}g(\phi)$ 且 $g(0) = 1$，与 $e^{\mathrm{j}\phi}$ 完全一致。由此得到<strong>欧拉公式</strong>及极坐标乘除律：</p>
 <p>$$\begin{aligned}
-e^{\mathrm{j}\phi} &= \cos\phi + \mathrm{j}\sin\phi\text{，}\\
-\cos\phi &= \frac{e^{\mathrm{j}\phi} + e^{-\mathrm{j}\phi}}{2}\text{，}\qquad
-\sin\phi = \frac{e^{\mathrm{j}\phi} - e^{-\mathrm{j}\phi}}{2\mathrm{j}}\text{，}\\
+e^{\mathrm{j}\phi} &= \cos\phi + \mathrm{j}\sin\phi,\\
+\cos\phi &= \frac{e^{\mathrm{j}\phi} + e^{-\mathrm{j}\phi}}{2},\qquad
+\sin\phi = \frac{e^{\mathrm{j}\phi} - e^{-\mathrm{j}\phi}}{2\mathrm{j}},\\
 z_1 z_2 &= (\lvert z_1\rvert e^{\mathrm{j}\phi_1})(\lvert z_2\rvert e^{\mathrm{j}\phi_2})\\
-&= \lvert z_1\rvert\lvert z_2\rvert\,e^{\mathrm{j}(\phi_1+\phi_2)}\text{，}\\
-\frac{z_1}{z_2} &= \frac{\lvert z_1\rvert}{\lvert z_2\rvert}\,e^{\mathrm{j}(\phi_1-\phi_2)}\text{。}
+&= \lvert z_1\rvert\lvert z_2\rvert\,e^{\mathrm{j}(\phi_1+\phi_2)},\\
+\frac{z_1}{z_2} &= \frac{\lvert z_1\rvert}{\lvert z_2\rvert}\,e^{\mathrm{j}(\phi_1-\phi_2)}.
 \end{aligned}\tag{0-8}$$</p>
 <p><strong>实正弦波与复相量桥（从旋转箭头读出余弦波形）</strong></p>
 <p>声压在空气中是纯实数，为什么声学计算却普遍改用复数？因为任意同频实正弦波都能写成复平面上一根匀速逆时针旋转箭头在水平实轴上的投影：</p>
 <p>$$\begin{aligned}
 A\cos(\omega t + \phi)
 &= \operatorname{Re}\!\bigl\{A e^{\mathrm{j}(\omega t + \phi)}\bigr\}\\
-&= \operatorname{Re}\!\Bigl\{\underbrace{\bigl(A e^{\mathrm{j}\phi}\bigr)}_{\text{复相量 }Z}\,e^{\mathrm{j}\omega t}\Bigr\}\text{。}
+&= \operatorname{Re}\!\Bigl\{\underbrace{\bigl(A e^{\mathrm{j}\phi}\bigr)}_{Z}\,e^{\mathrm{j}\omega t}\Bigr\}.
 \end{aligned}$$</p>
 <p>这里 $Z = A e^{\mathrm{j}\phi}$ 称为<strong>复相量（phasor）</strong>，它把与时间无关的振幅 $A$ 和初相 $\phi$ 打包成一个静止复数；所有同频声波共享同一旋转因子 $e^{\mathrm{j}\omega t}$，因此叠加多路同频实声波只需先把对应复相量首尾相接相加，最后再取实部投影即可。</p>
 <p>看一个极小手算例：叠加 $\cos(\omega t) + \cos(\omega t - \pi/2)$。两路复相量分别为 $Z_1 = 1$ 与 $Z_2 = e^{-\mathrm{j}\pi/2} = -\mathrm{j}$，直接相加得合相量 $Z = 1 - \mathrm{j}$，其模长为 $\sqrt{1^2+(-1)^2} = \sqrt{2}$、辐角为 $-\pi/4$，故合波形为 $\sqrt{2}\cos(\omega t - \pi/4)$，全程无需翻查三角公式。</p>
@@ -769,13 +770,13 @@ A_M(u) &= \sum_{m=0}^{M-1} e^{-\mathrm{j}m u}
 = \frac{1 - e^{-\mathrm{j}M u}}{1 - e^{-\mathrm{j}u}}\\
 &= e^{-\mathrm{j}\frac{M-1}{2}u}\frac{e^{\mathrm{j}Mu/2} - e^{-\mathrm{j}Mu/2}}{e^{\mathrm{j}u/2} - e^{-\mathrm{j}u/2}}\\
 &= e^{-\mathrm{j}\frac{M-1}{2}u}\,\frac{2\mathrm{j}\sin(M u/2)}{2\mathrm{j}\sin(u/2)}\\
-&= e^{-\mathrm{j}\frac{M-1}{2}u}\,\frac{\sin(M u/2)}{\sin(u/2)}\qquad(u \neq 2k\pi)\text{。}
+&= e^{-\mathrm{j}\frac{M-1}{2}u}\,\frac{\sin(M u/2)}{\sin(u/2)}\qquad(u \neq 2k\pi).
 \end{aligned}\tag{0-9}$$</p>
 <p>做一次 $M = 2$ 的极限自检：代入式(0-9)得 $A_2(u) = e^{-\mathrm{j}u/2}\frac{\sin u}{\sin(u/2)} = 2\cos(u/2)e^{-\mathrm{j}u/2}$，模长恰为 $2\lvert\cos(u/2)\rvert$，与 §0.1.1 用实三角和差化积推出的双麦结果完全吻合。</p>
 <p>全书统一将等权延迟求和指向 $\theta_0$ 时、相邻两麦补偿后的残余空间相位差记为 $\psi = \kappa d(\sin\theta - \sin\theta_0) = \frac{2\pi d}{\lambda}(\sin\theta - \sin\theta_0)$，其中波数 $\kappa = 2\pi f/c = 2\pi/\lambda$（与<a href="02_basics-signal-model.html#sec-2-6-1">第 2 章 §2.6.1</a>、<a href="05_beamforming.html#sec-5-2">第 5 章式(5-5)</a>及<a href="16_appendix-symbols-math.html#sec-16-1">附录 A §16.1</a>一致）。把 $u = -\psi$ 代入式(0-9)，指数负号抵消，得到归一化均匀线阵复方向图：</p>
 <p>$$\begin{aligned}
 \frac{1}{M}A_M(-\psi) &= \frac{1}{M}\sum_{m=0}^{M-1} e^{+\mathrm{j}m\psi}\\
-&= e^{+\mathrm{j}\frac{M-1}{2}\psi}\frac{\sin(M\psi/2)}{M\sin(\psi/2)}\text{。}
+&= e^{+\mathrm{j}\frac{M-1}{2}\psi}\frac{\sin(M\psi/2)}{M\sin(\psi/2)}.
 \end{aligned}$$</p>
 <p>从式(0-9)可以直接读出阵列的三条基本物理规律：</p>
 <ul>
@@ -786,24 +787,24 @@ A_M(u) &= \sum_{m=0}^{M-1} e^{-\mathrm{j}m u}
 <p><strong>连续时间傅里叶变换（CTFT）、时移相位律与群延迟</strong></p>
 <p>对一般非单频的连续声波 $x(t)$，我们可以把它拆成无穷多个不同频率旋转相量的积分叠加。本书统一采用前向分析核 $e^{-\mathrm{j}2\pi f t}$ 与逆变换合成核 $e^{+\mathrm{j}2\pi f t}$，<strong>连续时间傅里叶变换（CTFT）</strong>及其逆变换定义为：</p>
 <p>$$\begin{aligned}
-X(f) &= \int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d}t\text{，}\\
-x(t) &= \int_{-\infty}^{\infty} X(f)\,e^{+\mathrm{j}2\pi f t}\,\mathrm{d}f\text{。}
+X(f) &= \int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d}t,\\
+x(t) &= \int_{-\infty}^{\infty} X(f)\,e^{+\mathrm{j}2\pi f t}\,\mathrm{d}f.
 \end{aligned}$$</p>
 <p>前向积分的直觉很朴素：把信号乘以反向旋转的 $e^{-\mathrm{j}2\pi f t}$，恰好把信号中频率为 $f$ 的那根旋转相量“反拧回静止”，再沿时间积分累积出它的复幅相 $X(f)$，而其余频率仍在打转，长期积分相互抵消。若信号经传播延迟 $\tau_0 > 0$ 变为 $y(t) = x(t - \tau_0)$，作积分变量代换 $u = t - \tau_0$（即 $t = u + \tau_0$，$\mathrm{d}t = \mathrm{d}u$）：</p>
 <p>$$\begin{aligned}
 Y(f) &= \int_{-\infty}^{\infty} x(t - \tau_0)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d}t\\
 &= \int_{-\infty}^{\infty} x(u)\,e^{-\mathrm{j}2\pi f(u + \tau_0)}\,\mathrm{d}u\\
 &= e^{-\mathrm{j}2\pi f\tau_0}\int_{-\infty}^{\infty} x(u)\,e^{-\mathrm{j}2\pi f u}\,\mathrm{d}u\\
-&= e^{-\mathrm{j}2\pi f\tau_0}\,X(f)\text{。}
+&= e^{-\mathrm{j}2\pi f\tau_0}\,X(f).
 \end{aligned}\tag{0-10}$$</p>
 <p>式(0-10)定下了全书的相位正负号基准：<strong>迟到 $\tau_0 > 0$ 的信号在正频率 $f > 0$ 处产生负相位滞后 $\phi(f) = -2\pi f\tau_0$</strong>。把式(0-7)远场一阶程差 $\Delta r_{m,1} = -\vec r_m^\top\vec u$ 换算为到达时延 $\tau_m = \Delta r_{m,1}/c = -\vec r_m^\top\vec u / c$，代入式(0-10)便得到全书统一的远场平面波导向矢量分量：</p>
-<p>$$a_m(\theta) = e^{-\mathrm{j}2\pi f\tau_m} = e^{+\mathrm{j}\kappa\vec r_m^\top\vec u} = e^{+\mathrm{j}\kappa x_m\sin\theta}\text{。}$$</p>
+<p>$$a_m(\theta) = e^{-\mathrm{j}2\pi f\tau_m} = e^{+\mathrm{j}\kappa\vec r_m^\top\vec u} = e^{+\mathrm{j}\kappa x_m\sin\theta}.$$</p>
 <p>以阵元坐标 $x_m = m d$（$m = 0, \ldots, M-1$）的均匀线阵为例，若对指向角 $\theta_0$ 取等权系数 $w_m = \frac{1}{M}e^{+\mathrm{j}\kappa m d\sin\theta_0}$，对其取复共轭 $w_m^* = \frac{1}{M}e^{-\mathrm{j}\kappa m d\sin\theta_0}$ 再与 $a_m(\theta)$ 逐麦相乘求和：</p>
 <p>$$\begin{aligned}
 &\sum_{m=0}^{M-1} w_m^* a_m(\theta)\\
 &\quad = \frac{1}{M}\sum_{m=0}^{M-1} e^{-\mathrm{j}\kappa m d\sin\theta_0}\,e^{+\mathrm{j}\kappa m d\sin\theta}\\
 &\quad = \frac{1}{M}\sum_{m=0}^{M-1} e^{+\mathrm{j}m\psi}
-= \frac{1}{M}A_M(-\psi)\text{，}
+= \frac{1}{M}A_M(-\psi),
 \end{aligned}$$</p>
 <p>正好还原式(0-9)：在目标方向 $\theta = \theta_0$ 处共轭相位精确抵消，§0.2.5 将把该共轭内积简记为 $\vec w^H\vec a(\theta)$。</p>
 <p>对一般相位响应 $\phi(f)$，为什么包络延迟取决于导数 $\mathrm{d}\phi/\mathrm{d}f$ 而非比值 $\phi/f$？取两束频率相近的余弦波 $f_1 = f_0 - \Delta f$ 与 $f_2 = f_0 + \Delta f$，在 $f_0$ 附近做一阶线性近似 $\phi(f_0 \pm \Delta f) \approx \phi_0 \pm \phi'_0\Delta f$，再套用式(0-1)和差化积公式：</p>
@@ -811,7 +812,7 @@ Y(f) &= \int_{-\infty}^{\infty} x(t - \tau_0)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{
 &\quad\cos\!\bigl(2\pi f_1 t + \phi(f_1)\bigr) + \cos\!\bigl(2\pi f_2 t + \phi(f_2)\bigr)\\
 &= 2\cos\!\bigl(2\pi\Delta f\,t + \phi'_0\Delta f\bigr)\cos\!\bigl(2\pi f_0 t + \phi_0\bigr)\\
 &= 2\cos\!\left(2\pi\Delta f\!\left(t + \frac{\phi'_0}{2\pi}\right)\right)\\
-&\quad \times \cos\!\left(2\pi f_0\!\left(t + \frac{\phi_0}{2\pi f_0}\right)\right)\text{。}
+&\quad \times \cos\!\left(2\pi f_0\!\left(t + \frac{\phi_0}{2\pi f_0}\right)\right).
 \end{aligned}$$</p>
 <p>高频载波的平移量就是<strong>相延迟（phase delay）</strong> $\tau_p(f) = -\frac{\phi(f)}{2\pi f}$，缓慢起伏的拍频包络平移量正是<strong>群延迟（group delay）</strong> $\tau_g(f) = -\frac{1}{2\pi}\frac{\mathrm{d}\phi(f)}{\mathrm{d}f}$。</p>
 <p>对纯时延系统，解缠绕后的相位是过原点的直线，两者处处相等且等于 $\tau_0$。需要注意<strong>相位缠绕（phase wrapping）</strong>边界：数值函数 <code>atan2</code> 只输出 $(-\pi, \pi]$ 内的主值，当 $f\tau_0$ 每越过 $0.5$ 时相位便跳变 $2\pi$，求斜率或群延迟前须先做相位解缠绕（见<a href="02_basics-signal-model.html#sec-2-3">第 2 章 §2.3</a>与<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>）。</p>
@@ -819,7 +820,7 @@ Y(f) &= \int_{-\infty}^{\infty} x(t - \tau_0)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{
 <p>$$\begin{aligned}
 X^*(f) &= \left(\int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d}t\right)^*\\
 &= \int_{-\infty}^{\infty} x(t)\,e^{+\mathrm{j}2\pi f t}\,\mathrm{d}t\\
-&= \int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi (-f) t}\,\mathrm{d}t = X(-f)\text{。}
+&= \int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi (-f) t}\,\mathrm{d}t = X(-f).
 \end{aligned}$$</p>
 <p>这就是实信号频谱的<strong>厄米共轭对称性</strong> $X(-f) = X^*(f)$：幅度偶对称 $\lvert X(-f)\rvert = \lvert X(f)\rvert$，相位奇对称 $\phi(-f) = -\phi(f)$。</p>
 <p>初学者常疑惑：“自然界哪有负频率？”对照式(0-8)的 $\cos(2\pi f_0 t) = \frac{1}{2}e^{+\mathrm{j}2\pi f_0 t} + \frac{1}{2}e^{-\mathrm{j}2\pi f_0 t}$ 就能看懂：单根逆时针旋转相量（正频率 $+f_0$）总带虚部，必须配一根等速<strong>顺时针</strong>旋转的共轭搭档（负频率 $-f_0$），两者的虚部才能在每一瞬间精确抵消，合成出纯实声波。</p>
@@ -827,18 +828,18 @@ X^*(f) &= \left(\int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d
 <p>把连续声波 $x(t)$ 以采样率 $f_s$（采样间隔 $T_s = 1/f_s$）等距采样成离散序列 $x[n] = x(nT_s)$ 后，其频谱会以 $f_s$ 为周期无限重复。根据<strong>奈奎斯特—香农（Nyquist–Shannon）采样定理</strong>，只有信号最高频率严格低于奈奎斯特频率 $f_s / 2$ 时，各周期频谱才互不重叠；高于 $f_s/2$ 的频率 $f_0$ 会折叠成假频 $\lvert f_0 - m f_s\rvert \le f_s/2$，例如 $f_s = 16\ \mathrm{kHz}$ 下未滤除的 $10\ \mathrm{kHz}$ 正弦波会混叠成 $6\ \mathrm{kHz}$。</p>
 <p>对有限长 $N$ 点序列 $x[0], \ldots, x[N-1]$，前向<strong>离散傅里叶变换（DFT）</strong>、逆变换 <strong>IDFT</strong> 以及有符号物理频轴映射（对应 <code>numpy.fft.fftfreq</code> 与实信号单边谱 <code>rfftfreq</code>）定义为：</p>
 <p>$$\begin{aligned}
-X[k] &= \sum_{n=0}^{N-1} x[n]\,e^{-\mathrm{j}\frac{2\pi}{N}kn}\qquad(0 \le k \lt  N)\text{，}\\
-x[n] &= \frac{1}{N}\sum_{k=0}^{N-1} X[k]\,e^{+\mathrm{j}\frac{2\pi}{N}kn}\qquad(0 \le n \lt  N)\text{，}\\
+X[k] &= \sum_{n=0}^{N-1} x[n]\,e^{-\mathrm{j}\frac{2\pi}{N}kn}\qquad(0 \le k \lt  N),\\
+x[n] &= \frac{1}{N}\sum_{k=0}^{N-1} X[k]\,e^{+\mathrm{j}\frac{2\pi}{N}kn}\qquad(0 \le n \lt  N),\\
 f_k^{\mathrm{full}} &= \begin{cases}
-\dfrac{k}{N}f_s\text{，} & 0 \le k \lt  \lceil N/2\rceil\text{，}\\
-\dfrac{k - N}{N}f_s\text{，} & \lceil N/2\rceil \le k \lt  N\text{。}
+\dfrac{k}{N}f_s, & 0 \le k \lt  \lceil N/2\rceil,\\
+\dfrac{k - N}{N}f_s, & \lceil N/2\rceil \le k \lt  N.
 \end{cases}
 \end{aligned}\tag{0-11}$$</p>
 <p>为什么高半区索引 $N - k$ 对应负频率 $-k f_s / N$？因为对任意整数 $n$ 都有 $e^{-\mathrm{j}2\pi n} = 1$，展开旋转因子即可核实：</p>
 <p>$$\begin{aligned}
 e^{-\mathrm{j}\frac{2\pi}{N}(N - k)n}
 &= e^{-\mathrm{j}2\pi n}\,e^{+\mathrm{j}\frac{2\pi}{N}kn}\\
-&= e^{-\mathrm{j}\frac{2\pi}{N}(-k)n}\text{。}
+&= e^{-\mathrm{j}\frac{2\pi}{N}(-k)n}.
 \end{aligned}$$</p>
 <p>偶数长度 $N$ 下，双边 <code>fftfreq</code> 按 $\lceil N/2\rceil$ 分界把奈奎斯特频点 $k = N/2$ 记为 $-f_s/2$，而单边 <code>rfftfreq</code>（保留 $0 \le k \le \lfloor N/2\rfloor$）记为 $+f_s/2$。由于对任意整数 $n$ 均有 $e^{\pm\mathrm{j}\pi n} = (-1)^n$，两者代表同一个离散频点（与<a href="16_appendix-symbols-math.html#sec-16-1">附录 A 式(16-1)</a>一致）。在编程中，不能把高半区下标 $k > N/2$ 直接当作高于 $f_s/2$ 的正频率代入导向矢量 $e^{-\mathrm{j}2\pi f_k\tau}$。</p>
 <p>DFT 有三条支撑全书的核心定理：<strong>帕塞瓦尔能量守恒</strong>、<strong>循环卷积定理</strong>与<strong>离散互相关定理</strong>。三者共用同一条基础引理——<strong>单位根正交和</strong>：对任意整数 $d$，若 $d$ 是 $N$ 的整数倍，则 $e^{-\mathrm{j}\frac{2\pi}{N}kd} = 1$ 对所有 $k$ 成立，求和等于 $N$。</p>
@@ -851,7 +852,7 @@ e^{-\mathrm{j}\frac{2\pi}{N}(N - k)n}
 &\qquad \times \left(\sum_{m=0}^{N-1}x^*[m]e^{+\mathrm{j}\frac{2\pi}{N}km}\right)\\
 &= \sum_{n=0}^{N-1}\sum_{m=0}^{N-1}x[n]x^*[m]\\
 &\quad \times \underbrace{\left(\frac{1}{N}\sum_{k=0}^{N-1}e^{-\mathrm{j}\frac{2\pi}{N}k(n-m)}\right)}_{\delta[n-m]}\\
-&= \sum_{n=0}^{N-1}\lvert x[n]\rvert^2\text{。}
+&= \sum_{n=0}^{N-1}\lvert x[n]\rvert^2.
 \end{aligned}\tag{0-12}$$</p>
 <p><strong>2. 循环卷积定理与补零线性卷积等价</strong></p>
 <p>把两段 $N$ 点频谱逐点相乘 $Y[k] = X[k]H[k]$ 再做 $N$ 点 IDFT，展开定义并交换求和次序：</p>
@@ -861,7 +862,7 @@ y_{\mathrm{circ}}[n]
 &= \sum_{r=0}^{N-1}\sum_{m=0}^{N-1} x[r]h[m]\\
 &\quad \times \left(\frac{1}{N}\sum_{k=0}^{N-1}e^{+\mathrm{j}\frac{2\pi}{N}k(n-r-m)}\right)\\
 &= \sum_{m=0}^{N-1} h[m]\,x\bigl[(n - m)\bmod N\bigr]
-\triangleq (x \circledast_N h)[n]\text{。}
+\triangleq (x \circledast_N h)[n].
 \end{aligned}$$</p>
 <p>由于单位根正交和筛选的是模 $N$ 同余项 $r \equiv n - m\pmod N$，频域逐点相乘对应的是首尾相连的<strong>循环卷积</strong>。然而物理房间的因果声学传播是非周期<strong>线性卷积</strong> $y_{\mathrm{lin}}[n] = \sum_{m=0}^{L_h-1} h[m]x[n-m]$：当 $x$ 非零长 $L_x$、$h$ 非零长 $L_h$ 时，完整输出非零长度为 $L_{\mathrm{lin}} = L_x + L_h - 1$。若未补零直接做 $N = L_x$ 点 FFT 相乘，超出范围 $n \ge N$ 的 $L_h - 1$ 个尾部样本就会按 $n\bmod N$ 折回覆盖帧首，造成时域循环混叠（见<a href="06_aec.html#sec-6-2-1">第 6 章 §6.2.1</a>）。</p>
 <p>只要在变换前给两序列末尾补零，使变换点数 $N_{\mathrm{pad}}$ 至少覆盖完整线性卷积长度，尾部就不会越界折返，循环卷积与线性卷积完全重合：</p>
@@ -869,7 +870,7 @@ y_{\mathrm{circ}}[n]
 N_{\mathrm{pad}} &\ge L_x + L_h - 1 \;\Longrightarrow\\
 \operatorname{IDFT}_{N_{\mathrm{pad}}}\!\bigl\{X_{\mathrm{pad}}[k]\,H_{\mathrm{pad}}[k]\bigr\}[n]
 &= (x * h)[n]\\
-&\qquad(0 \le n \lt  L_x + L_h - 1)\text{。}
+&\qquad(0 \le n \lt  L_x + L_h - 1).
 \end{aligned}\tag{0-13}$$</p>
 <p><strong>3. 离散互相关与 Wiener–Khinchin 功率谱定理</strong></p>
 <p>要测出同一声源到达两支麦克风的时间差，最直接的思路就是把第二路波形 $x_2$ 沿着时间轴向右平移 $q$ 个采样点，再与第一路波形 $x_1$ 逐点相乘求和：平移量 $q$ 恰好对上真实传播延迟时，两路波峰对齐，内积达到最大。</p>
@@ -885,26 +886,26 @@ N_{\mathrm{pad}} &\ge L_x + L_h - 1 \;\Longrightarrow\\
 \tilde X_2[k] &= \sum_{n} x_2^*[-n]\,e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}kn}\\
 &= \sum_{m} x_2^*[m]\,e^{+\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}km}\\
 &= \left(\sum_{m} x_2[m]\,e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{pad}}}km}\right)^*
-= X_{2,\mathrm{pad}}^*[k]\text{。}
+= X_{2,\mathrm{pad}}^*[k].
 \end{aligned}$$</p>
 <p>将此结果代入式(0-13)线性卷积定理，并令 $x_1 = x_2$ 给出自相关与功率谱的傅里叶对应关系，就得到离散互相关与 <strong>Wiener–Khinchin 定理</strong>（与 <code>scipy.signal.correlate</code> 定义一致）：</p>
 <p>$$\begin{aligned}
 R_{12}[q] &\triangleq \sum_{n\in\mathbb{Z}} x_1[n]\,x_2^*[n - q]\\
-&\qquad \bigl(N_{\mathrm{pad}} \ge L_1 + L_2 - 1\bigr)\text{，}\\
+&\qquad \bigl(N_{\mathrm{pad}} \ge L_1 + L_2 - 1\bigr),\\
 &\operatorname{DFT}_{N_{\mathrm{pad}}}\!\bigl\{R_{12}^{\mathrm{wrap}}\bigr\}[k]\\
-&\quad = X_{1,\mathrm{pad}}[k]\,X_{2,\mathrm{pad}}^*[k]\text{，}\\
+&\quad = X_{1,\mathrm{pad}}[k]\,X_{2,\mathrm{pad}}^*[k],\\
 S_{xx}[k] &= \operatorname{DFT}_{N_{\mathrm{pad}}}\!\bigl\{R_{xx}^{\mathrm{wrap}}\bigr\}[k]\\
-&= \lvert X_{\mathrm{pad}}[k]\rvert^2\text{。}
+&= \lvert X_{\mathrm{pad}}[k]\rvert^2.
 \end{aligned}\tag{0-14}$$</p>
 <p>用刚才的 $3$ 点脉冲（$L_1 = L_2 = 3$，取 $N_{\mathrm{pad}} = 6 \ge 5$）手算核对模长数组排布：长度 $6$ 的 IDFT 输出下标 $0, 1, 2, 3, 4, 5$ 依次存放滞后 $q = 0, +1, +2, -3, -2, -1$。</p>
 <p>因此 $R_{12}^{\mathrm{wrap}} = [0, 1, 0, 0, 0, 0]^\top$，峰值 $q = +1$ 落在下标 $1$；交换两路后的 $R_{21}^{\mathrm{wrap}} = [0, 0, 0, 0, 0, 1]^\top$，峰值 $q = -1$ 卷绕至下标 $6 - 1 = 5$。读取关于零滞后对称的搜索窗时，需配合 <code>fftshift</code> 重排或按 $N_{\mathrm{pad}} + q$ 折算（见<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a> GCC-PHAT）。</p>
 <p><strong>锚点手算 0-2（帕塞瓦尔能量、逐点线性卷积与循环混叠复算；<code>E00-04</code> 采用独立新序列）。</strong></p>
 <p>取 $L_x = 4$ 点输入 $x = [1, 1, -1, 0]^\top$ 与 $L_h = 3$ 点因果滤波器 $h = [1, -0.5, 0.5]^\top$。时域能量为 $1^2 + 1^2 + (-1)^2 + 0^2 = 3.0$。由式(0-11)取 $W_4 = e^{-\mathrm{j}\pi/2} = -\mathrm{j}$ 手算 $4$ 点 DFT：</p>
 <p>$$\begin{aligned}
-X[0] &= 1 + 1 - 1 + 0 = 1\text{，}\\
-X[1] &= 1 + 1(-\mathrm{j}) + (-1)(-1) + 0 = 2 - \mathrm{j}\text{，}\\
-X[2] &= 1 - 1 - 1 + 0 = -1\text{，}\\
-X[3] &= 1 + 1(\mathrm{j}) + (-1)(-1) + 0 = 2 + \mathrm{j} = X^*[1]\text{。}
+X[0] &= 1 + 1 - 1 + 0 = 1,\\
+X[1] &= 1 + 1(-\mathrm{j}) + (-1)(-1) + 0 = 2 - \mathrm{j},\\
+X[2] &= 1 - 1 - 1 + 0 = -1,\\
+X[3] &= 1 + 1(\mathrm{j}) + (-1)(-1) + 0 = 2 + \mathrm{j} = X^*[1].
 \end{aligned}$$</p>
 <p>频域能量为 $\frac{1}{4}\bigl(1^2 + (2^2+1^2) + (-1)^2 + (2^2+1^2)\bigr) = \frac{12}{4} = 3.0$，与时域能量严格相等，验证了式(0-12)。再逐点写出 $L_{\mathrm{lin}} = 4 + 3 - 1 = 6$ 点完整线性卷积 $y_{\mathrm{lin}}[n] = \sum_{m=0}^2 h[m]x[n-m]$：</p>
 <ul>
@@ -917,7 +918,7 @@ X[3] &= 1 + 1(\mathrm{j}) + (-1)(-1) + 0 = 2 + \mathrm{j} = X^*[1]\text{。}
 <p>真实语音的频率成分每隔几十毫秒就会改变，不能把整段录音一口气做一次长 DFT。工程前端使用窗长 $N$、帧移（hop size）$H$ 的滑动分析窗 $w_a[r]$ 将长信号切分为重叠短帧，计算短时傅里叶变换（STFT）：</p>
 <p>$$\begin{aligned}
 X[k, \ell] &= \sum_{r=0}^{N-1} x[\ell H + r]\,w_a[r]\,e^{-\mathrm{j}\frac{2\pi}{N}kr}\\
-&\qquad (0 \le k \lt  N,\ \ell \in \mathbb{Z})\text{。}
+&\qquad (0 \le k \lt  N,\ \ell \in \mathbb{Z}).
 \end{aligned}$$</p>
 <blockquote>
 <p><strong>全书 STFT 轴序统一约定</strong>：本书第 2、5、8 章及附录 A 统一将<strong>频点指标 $k$ 写在前、时间帧指标 $\ell$ 写在后</strong>，写作 $X_m[k, \ell]$，与 Python / SciPy / Librosa 默认的 <code>F × T</code> 二维矩阵轴序一致。仅在第 7 章 WPE 去混响中，为沿用 Nakatani 与 <code>nara_wpe</code> 领域习惯，局部写作帧号在前、频点在后的 $X(n, f)$，调用软件接口时需要注意两轴顺序。</p>
@@ -927,16 +928,16 @@ X[k, \ell] &= \sum_{r=0}^{N-1} x[\ell H + r]\,w_a[r]\,e^{-\mathrm{j}\frac{2\pi}{
 <p>$$\begin{aligned}
 w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &= \frac{1}{2} - \frac{1}{4}e^{+\mathrm{j}\frac{2\pi r}{N}} - \frac{1}{4}e^{-\mathrm{j}\frac{2\pi r}{N}}
-\quad(0 \le r \lt  N)\text{。}
+\quad(0 \le r \lt  N).
 \end{aligned}$$</p>
 <p>由 DFT 频移性质，时域乘以 $e^{\pm\mathrm{j}\frac{2\pi r}{N}}$ 会使频谱移动 $\pm 1$ 格：$\sum_{r=0}^{N-1} w[r]e^{\pm\mathrm{j}\frac{2\pi r}{N}}e^{-\mathrm{j}\frac{2\pi}{N}kr} = W[(k\mp 1)\bmod N]$。因此汉宁窗频谱恰好等于半幅矩形窗谱减去左右各移 $1$ 格的四分之一谱，使远区正负旁瓣相消，第一旁瓣骤降至 <strong>$-31.5\ \mathrm{dB}$</strong>（代价是主瓣宽度加倍），高频滚降也从 $6\ \mathrm{dB/oct}$ 陡增至 $18\ \mathrm{dB/oct}$。</p>
 <p>切帧分析并处理完毕后，还需把各帧拼回完整时域波形。若未修改频谱，对每帧 $X[k, \ell]$ 做 $N$ 点 IDFT（精确还原 $x[\ell H + r]w_a[r]$），乘以合成窗 $w_s[r]$ 再按帧移 $H$ 移位相加。令 $r = n - \ell H$（窗外取零），第 $n$ 个全局采样点上的重建值为：</p>
 <p>$$\begin{aligned}
 \hat x[n] &= \sum_{\ell \in \mathbb{Z}} \bigl(x[n]\,w_a[n - \ell H]\bigr)\,w_s[n - \ell H]\\
-&= x[n]\underbrace{\sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H]}_{g[n]}\text{。}
+&= x[n]\underbrace{\sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H]}_{g[n]}.
 \end{aligned}$$</p>
 <p>因此在不额外逐点相除时，稳态内部区间实现完美重建（$\hat x[n] = x[n]$）的充要条件是<strong>加权恒定重叠相加（COLA / WOLA）条件</strong>：</p>
-<p>$$g[n] \triangleq \sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H] = 1\qquad(\forall\,n \in \mathbb{Z})\text{。}\tag{0-15}$$</p>
+<p>$$g[n] \triangleq \sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H] = 1\qquad(\forall\,n \in \mathbb{Z}).\tag{0-15}$$</p>
 <p>下面把周期汉宁窗在 $50\%$ 与 $75\%$ 重叠下的三种经典窗和逐步算清楚，全程只用到 $\cos(\theta + \pi) = -\cos\theta$ 与降幂公式 $\cos^2\theta = \frac{1+\cos 2\theta}{2}$：</p>
 <ol>
 <li><strong>$50\%$ 重叠（$H = N/2$）一次和</strong>：相邻两帧相位相差 $\frac{2\pi(N/2)}{N} = \pi$，两余弦项正好反号抵消。</li>
@@ -945,17 +946,17 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 </ol>
 <p>将上述三步代数汇总如下：</p>
 <p>$$\begin{aligned}
-&\text{（1）}50\%\text{ 重叠（}H=N/2,\ 0 \le r \lt  N/2\text{）一次和：}\\
+&(1)\quad H=N/2,\quad 0\le r\lt N/2,\\
 &\quad w_{\mathrm{Hann}}[r] + w_{\mathrm{Hann}}\!\left[r+\tfrac{N}{2}\right]\\
-&\qquad = \frac{1-\cos\frac{2\pi r}{N}}{2} + \frac{1+\cos\frac{2\pi r}{N}}{2} = 1\text{；}\\
-&\text{（2）}50\%\text{ 重叠（}0 \le r \lt  N/2\text{）平方和（反例）：}\\
+&\qquad = \frac{1-\cos\frac{2\pi r}{N}}{2} + \frac{1+\cos\frac{2\pi r}{N}}{2} = 1;\\
+&(2)\quad H=N/2,\quad 0\le r\lt N/2,\\
 &\quad w_{\mathrm{Hann}}^2[r] + w_{\mathrm{Hann}}^2\!\left[r+\tfrac{N}{2}\right]
 = \frac{1+\cos^2\frac{2\pi r}{N}}{2}\\
-&\qquad = \frac{3}{4} + \frac{1}{4}\cos\frac{4\pi r}{N} \in [0.50,\ 1.00]\text{；}\\
-&\text{（3）}75\%\text{ 重叠（}H=N/4,\ 0 \le r \lt  N/4\text{）四帧平方和：}\\
+&\qquad = \frac{3}{4} + \frac{1}{4}\cos\frac{4\pi r}{N} \in [0.50,\ 1.00];\\
+&(3)\quad H=N/4,\quad 0\le r\lt N/4,\\
 &\quad \sum_{q=0}^{3} w_{\mathrm{Hann}}^2\!\left[r+\tfrac{qN}{4}\right]
 = \left(\frac{3}{4}+\frac{1}{4}\cos\frac{4\pi r}{N}\right)\\
-&\qquad + \left(\frac{3}{4}-\frac{1}{4}\cos\frac{4\pi r}{N}\right) = 1.5\text{。}
+&\qquad + \left(\frac{3}{4}-\frac{1}{4}\cos\frac{4\pi r}{N}\right) = 1.5.
 \end{aligned}\tag{0-16}$$</p>
 <p>式(0-16)清晰对应三种工程做法：一是分析用汉宁窗、合成用矩形窗的纯 OLA（$50\%$ 重叠，$g \equiv 1$）；二是两端对称使用<strong>开方汉宁窗</strong> $w_a = w_s = \sqrt{w_{\mathrm{Hann}}}$ 的 $50\%$ 重叠 WOLA，既保持 $w_a w_s = w_{\mathrm{Hann}}$ 与 $g \equiv 1$，又能平滑频域修改后的帧边缘跳变；三是若两端都乘完整汉宁窗，在 $50\%$ 重叠下直接相加会强加 $6.02\ \mathrm{dB}$ 的幅度颤音，必须逐点除以非零分母 $g[n]$（满足 NOLA 条件），或将重叠提高到 $75\%$（$H = N/4$）后整体除以常数 $1.5$（见 <code>E00-05</code>）。</p>
 <p><img alt="图84 复数相量旋转、时延线性相位斜率、补零线性卷积与 COLA 重叠相加重建" src="../figures/fig84_complex_phasor_fourier.png" onerror="this.alt+='（图缺失）'" /></p>
@@ -974,24 +975,24 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <li><strong>矩阵乘法与共轭转置</strong>：对 $\mathbf A \in \mathbb{C}^{M\times K}$ 与 $\mathbf B \in \mathbb{C}^{K\times P}$，乘积第 $(i, j)$ 项为 $(\mathbf A\mathbf B)_{ij} = \sum_{k=1}^K A_{ik}B_{kj}$，且顺序一般不可交换（$\mathbf A\mathbf B \neq \mathbf B\mathbf A$）。复矩阵的<strong>共轭转置（Hermitian transpose）</strong>将行列互换并逐元素取复共轭，记作 $(\mathbf A^H)_{ij} = A_{ji}^*$，满足反序律 $(\mathbf A\mathbf B)^H = \mathbf B^H\mathbf A^H$。</li>
 <li><strong>$2\times 2$ 行列式、求逆与矩阵秩</strong>：矩阵列向量中极大线性无关组的个数称为<strong>秩</strong> $\operatorname{rank}(\mathbf A)$。对 $2\times 2$ 矩阵，行列式 $\det\mathbf M = ad - bc \neq 0$ 是其满秩可逆的充要条件，逆矩阵只需主对角互换、副对角变号再除以行列式（见式(0-17)）。例如下面这个对称阵的行列式为 $3$，与逆矩阵相乘恰好还原为单位阵 $\mathbf I_2$：</li>
 </ol>
-<p>$$\mathbf M = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}\text{，}\qquad
-   \mathbf M^{-1} = \frac{1}{3}\begin{bmatrix}2 & -1\\ -1 & 2\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf M = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix},\qquad
+   \mathbf M^{-1} = \frac{1}{3}\begin{bmatrix}2 & -1\\ -1 & 2\end{bmatrix}.$$</p>
 <ol start="3">
 <li><strong>特征值与特征向量</strong>：若标量 $\lambda$ 与非零向量 $\vec v$ 满足 $\mathbf A\vec v = \lambda\vec v$，表示变换对该方向只做伸缩、不改指向，称 $\lambda$ 为特征值、$\vec v$ 为特征向量，由特征方程 $\det(\mathbf A - \lambda\mathbf I) = 0$ 求解。对上例同一矩阵 $\mathbf M$，解 $(2-\lambda)^2 - 1 = 0$ 得 $\lambda_1 = 3$（$\vec v_1 \propto [1, 1]^\top$）与 $\lambda_2 = 1$（$\vec v_2 \propto [1, -1]^\top$），特征值之和等于主对角元和 $4$，乘积等于行列式 $3$。</li>
 <li><strong>矩阵迹与迹循环置换律</strong>：方阵主对角元素之和称为<strong>迹</strong> $\operatorname{tr}(\mathbf C) = \sum_i C_{ii}$。对维度兼容的 $\mathbf A \in \mathbb{C}^{M\times K}$ 与 $\mathbf B \in \mathbb{C}^{K\times M}$，直接交换双重有限求和次序便证得<strong>迹循环置换律</strong>：
    $$\begin{aligned}
    \operatorname{tr}(\mathbf A\mathbf B) &= \sum_{i=1}^M \sum_{j=1}^K A_{ij}B_{ji}\\
-   &= \sum_{j=1}^K \sum_{i=1}^M B_{ji}A_{ij} = \operatorname{tr}(\mathbf B\mathbf A)\text{。}
+   &= \sum_{j=1}^K \sum_{i=1}^M B_{ji}A_{ij} = \operatorname{tr}(\mathbf B\mathbf A).
    \end{aligned}$$</li>
 <li><strong>向量范数与矩阵范数</strong>：向量常用 $\ell_1$ 范数 $\|\vec x\|_1 = \sum_i \lvert x_i\rvert$（刻画稀疏度）、欧氏 $\ell_2$ 范数 $\|\vec x\|_2 = \sqrt{\vec x^H\vec x} = \sqrt{\sum_i \lvert x_i\rvert^2}$（能量开方）与 $\ell_\infty$ 范数 $\|\vec x\|_\infty = \max_i \lvert x_i\rvert$（峰值幅度）。矩阵常用 <strong>Frobenius 范数</strong> $\|\mathbf A\|_F = \sqrt{\sum_{i,j}\lvert A_{ij}\rvert^2} = \sqrt{\operatorname{tr}(\mathbf A^H\mathbf A)}$ 与<strong>谱二范数</strong> $\|\mathbf A\|_2 = \max_{\|\vec x\|_2 = 1}\|\mathbf A\vec x\|_2$（最大拉伸倍数）。</li>
 </ol>
 <p>将四条高频算子汇总如下：</p>
 <p>$$\begin{aligned}
 \begin{bmatrix}a & b\\ c & d\end{bmatrix}^{-1}
-&= \frac{1}{ad - bc}\begin{bmatrix}d & -b\\ -c & a\end{bmatrix}\quad(ad \neq bc)\text{，}\\
-\operatorname{tr}(\mathbf A\mathbf B) &= \operatorname{tr}(\mathbf B\mathbf A)\text{，}\qquad
-\|\mathbf A\|_F = \sqrt{\operatorname{tr}(\mathbf A^H\mathbf A)}\text{，}\\
-\|\vec x\|_2^2 &= \vec x^H\vec x = \sum_{m=1}^M \lvert x_m\rvert^2\text{。}
+&= \frac{1}{ad - bc}\begin{bmatrix}d & -b\\ -c & a\end{bmatrix}\quad(ad \neq bc),\\
+\operatorname{tr}(\mathbf A\mathbf B) &= \operatorname{tr}(\mathbf B\mathbf A),\qquad
+\|\mathbf A\|_F = \sqrt{\operatorname{tr}(\mathbf A^H\mathbf A)},\\
+\|\vec x\|_2^2 &= \vec x^H\vec x = \sum_{m=1}^M \lvert x_m\rvert^2.
 \end{aligned}\tag{0-17}$$</p>
 <p><strong>为什么复向量内积必须对其中一个向量取共轭？</strong> 看一个 $2$ 维反例就明白：取非零向量 $\vec x = [1, \mathrm{j}]^\top$，若不取共轭而直接算 $\vec x^\top\vec x = 1^2 + \mathrm{j}^2 = 1 - 1 = 0$，非零向量竟然算出了零长度！取共轭内积 $\vec x^H\vec x = 1\cdot 1 + (-\mathrm{j})\cdot\mathrm{j} = 2$，才保证任意非零复向量的长度平方严格为正实数。</p>
 <p>与本科实点积相比，<strong>复内积</strong> $\langle\vec u, \vec v\rangle = \vec u^H\vec v = \sum_{m=1}^M u_m^* v_m$ 有三条关键运算规律：</p>
@@ -1001,7 +1002,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <li><strong>正定模长</strong>：$\vec u^H\vec u = \sum_{m=1}^M \lvert u_m\rvert^2 \ge 0$，当且仅当 $\vec u = \vec 0$ 时取零。</li>
 </ul>
 <p>本书统一将波束形成器线性输出定义为共轭内积 $y = \vec w^H\vec x = \sum_{m=1}^M w_m^* x_m$。对任意复向量 $\vec u, \vec v \in \mathbb{C}^M$，<strong>柯西—施瓦茨（Cauchy–Schwarz）不等式</strong>给出内积模平方的紧上界：</p>
-<p>$$\lvert\vec u^H \vec v\rvert^2 \le (\vec u^H \vec u)(\vec v^H \vec v) = \|\vec u\|_2^2\,\|\vec v\|_2^2\text{，}\tag{0-18}$$</p>
+<p>$$\lvert\vec u^H \vec v\rvert^2 \le (\vec u^H \vec u)(\vec v^H \vec v) = \|\vec u\|_2^2\,\|\vec v\|_2^2,\tag{0-18}$$</p>
 <p>等号成立当且仅当 $\vec u$ 与 $\vec v$ 复共线，即存在复标量 $\alpha \in \mathbb{C}$ 使 $\vec u = \alpha\vec v$，或至少其一为零。下面写出完整证明：若 $\vec v = \vec 0$ 则两端皆为零；若 $\vec v \neq \vec 0$，取投影系数 $\alpha = \frac{\vec v^H\vec u}{\vec v^H\vec v}$（其共轭为 $\alpha^* = \frac{\vec u^H\vec v}{\vec v^H\vec v}$），展开非负残差向量 $\vec u - \alpha\vec v$ 的模平方：</p>
 <p>$$\begin{aligned}
 0 \le \|\vec u - \alpha\vec v\|_2^2
@@ -1010,14 +1011,14 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &= \|\vec u\|_2^2 - \frac{\lvert\vec u^H\vec v\rvert^2}{\|\vec v\|_2^2}\\
 &\quad - \frac{\lvert\vec u^H\vec v\rvert^2}{\|\vec v\|_2^2}
 + \frac{\lvert\vec u^H\vec v\rvert^2}{\|\vec v\|_2^2}\\
-&= \|\vec u\|_2^2 - \frac{\lvert\vec u^H\vec v\rvert^2}{\|\vec v\|_2^2}\text{。}
+&= \|\vec u\|_2^2 - \frac{\lvert\vec u^H\vec v\rvert^2}{\|\vec v\|_2^2}.
 \end{aligned}$$</p>
 <p>将负项移到不等号左侧并同乘正数 $\|\vec v\|_2^2$，便证得式(0-18)，且等号仅在残差 $\vec u - \alpha\vec v = \vec 0$ 时成立。</p>
 <p>把式(0-18)直接用到白噪声信噪比优化：设单源信号功率 $\phi_s$、导向矢量 $\vec a$，各麦独立白噪声方差均为 $\sigma_n^2$。波束输出的目标功率为 $\phi_s\lvert\vec w^H\vec a\rvert^2$，白噪声功率为 $\sigma_n^2\|\vec w\|_2^2$，套用式(0-18)得：</p>
 <p>$$\begin{aligned}
 \mathrm{SNR}_{\mathrm{out}}
 &= \frac{\phi_s\lvert\vec w^H\vec a\rvert^2}{\sigma_n^2\|\vec w\|_2^2}\\
-&\le \frac{\phi_s}{\sigma_n^2}\,\|\vec a\|_2^2\text{，}
+&\le \frac{\phi_s}{\sigma_n^2}\,\|\vec a\|_2^2,
 \end{aligned}$$</p>
 <p>当且仅当 $\vec w \propto \vec a$ 时取等号。这就证明了在空间白噪声下，延迟求和匹配滤波器是信噪比最优线性波束（见<a href="05_beamforming.html#sec-5-2">第 5 章 §5.2</a>）。</p>
 <p><strong>厄米对称、酉矩阵与谱分解噪声着色</strong></p>
@@ -1027,26 +1028,26 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <p>与本科实对称阵的正交对角化对应，复空间需要<strong>酉矩阵（unitary matrix）</strong> $\mathbf U \in \mathbb{C}^{M\times M}$：其列向量两两复正交且单位长，即 $\mathbf U^H\mathbf U = \mathbf U\mathbf U^H = \mathbf I_M$（逆阵直接等于共轭转置 $\mathbf U^{-1} = \mathbf U^H$）。几何上，左乘酉矩阵是复空间的刚性旋转，严格保持向量长度 $\|\mathbf U\vec v\|_2 = \|\vec v\|_2$ 与夹角内积 $(\mathbf U\vec a)^H(\mathbf U\vec b) = \vec a^H\vec b$。</p>
 <p>厄米矩阵之所以在阵列处理中特别好用，是因为它的特征值必为实数、不同特征值对应的特征向量必相互复正交：</p>
 <ul>
-<li><strong>实特征值证明</strong>：设 $\mathbf R\vec u = \lambda\vec u$（$\vec u \neq \vec 0$），两边左乘 $\vec u^H$ 得 $\lambda\|\vec u\|_2^2 = \vec u^H\mathbf R\vec u$。整体取共轭转置并代入 $\mathbf R^H = \mathbf R$，得 $\lambda^*\|\vec u\|_2^2 = (\vec u^H\mathbf R\vec u)^H = \vec u^H\mathbf R\vec u = \lambda\|\vec u\|_2^2$；因 $\|\vec u\|_2^2 > 0$，故 $\lambda^* = \lambda \in \mathbb{R}$。</li>
-<li><strong>特征向量正交证明</strong>：设 $\mathbf R\vec u_1 = \lambda_1\vec u_1$、$\mathbf R\vec u_2 = \lambda_2\vec u_2$ 且 $\lambda_1 \neq \lambda_2$。一方面 $\vec u_2^H(\mathbf R\vec u_1) = \lambda_1\vec u_2^H\vec u_1$；另一方面利用实特征值与厄米性得 $\vec u_2^H\mathbf R\vec u_1 = (\mathbf R\vec u_2)^H\vec u_1 = \lambda_2\vec u_2^H\vec u_1$。两式相减得 $(\lambda_1 - \lambda_2)\vec u_2^H\vec u_1 = 0$，故 $\vec u_2^H\vec u_1 = 0$。</li>
+<li><strong>实特征值证明</strong>：设 $\mathbf R\vec u = \lambda\vec u$（$\vec u \neq \vec 0$），两边左乘 $\vec u^H$ 得 $\lambda\|\vec u\|_2^2 = \vec u^H\mathbf R\vec u$。整体取共轭转置并代入 $\mathbf R^H = \mathbf R$，得 $\lambda^*\|\vec u\|_2^2 = (\vec u^H\mathbf R\vec u)^H = \vec u^H\mathbf R\vec u = \lambda\|\vec u\|_2^2$；因 $\|\vec u\|_2^2 > 0$,故 $\lambda^* = \lambda \in \mathbb{R}$.</li>
+<li><strong>特征向量正交证明</strong>:设 $\mathbf R\vec u_1 = \lambda_1\vec u_1$,$\mathbf R\vec u_2 = \lambda_2\vec u_2$ 且 $\lambda_1 \neq \lambda_2$.一方面 $\vec u_2^H(\mathbf R\vec u_1) = \lambda_1\vec u_2^H\vec u_1$;另一方面利用实特征值与厄米性得 $\vec u_2^H\mathbf R\vec u_1 = (\mathbf R\vec u_2)^H\vec u_1 = \lambda_2\vec u_2^H\vec u_1$.两式相减得 $(\lambda_1 - \lambda_2)\vec u_2^H\vec u_1 = 0$,故 $\vec u_2^H\vec u_1 = 0$。</li>
 </ul>
 <p><strong>极小复厄米 $2\times 2$ 手算例</strong>：考察复厄米阵 $\mathbf R$，列特征方程 $(2-\lambda)^2 - (\mathrm{j})(-\mathrm{j}) = (2-\lambda)^2 - 1 = 0$，解得两个正实特征值 $\lambda_1 = 3, \lambda_2 = 1$：</p>
 <p>$$\begin{aligned}
-\mathbf R &= \begin{bmatrix}2 & \mathrm{j}\\ -\mathrm{j} & 2\end{bmatrix}\text{，}\\
-\vec u_1 &= \frac{1}{\sqrt{2}}\begin{bmatrix}1\\ -\mathrm{j}\end{bmatrix}\text{，}\qquad
-\vec u_2 = \frac{1}{\sqrt{2}}\begin{bmatrix}1\\ +\mathrm{j}\end{bmatrix}\text{。}
+\mathbf R &= \begin{bmatrix}2 & \mathrm{j}\\ -\mathrm{j} & 2\end{bmatrix},\\
+\vec u_1 &= \frac{1}{\sqrt{2}}\begin{bmatrix}1\\ -\mathrm{j}\end{bmatrix},\qquad
+\vec u_2 = \frac{1}{\sqrt{2}}\begin{bmatrix}1\\ +\mathrm{j}\end{bmatrix}.
 \end{aligned}$$</p>
 <p>核验复正交性：$\vec u_1^H\vec u_2 = \frac{1}{2}\bigl(1\cdot 1 + (+\mathrm{j})(+\mathrm{j})\bigr) = \frac{1}{2}(1 - 1) = 0$；谱重构 $3\vec u_1\vec u_1^H + 1\vec u_2\vec u_2^H$ 精确还原 $\mathbf R$。</p>
 <p><strong>厄米谱定理</strong>保证任意厄米矩阵都可用标准正交特征基构成的酉矩阵 $\mathbf U$ 对角化为 $\mathbf R = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$。当 $\mathbf R \succ \mathbf 0$ 时（所有 $\lambda_m > 0$），便可唯一定义<strong>厄米正定平方根</strong> $\mathbf R^{1/2}$ 及其逆 $\mathbf R^{-1/2}$：</p>
 <p>$$\begin{aligned}
-\mathbf R &= \mathbf U\boldsymbol{\Lambda}\mathbf U^H = \sum_{m=1}^M \lambda_m\vec u_m\vec u_m^H\text{，}\\
-\mathbf R^{\pm 1/2} &= \mathbf U\boldsymbol{\Lambda}^{\pm 1/2}\mathbf U^H\text{。}
+\mathbf R &= \mathbf U\boldsymbol{\Lambda}\mathbf U^H = \sum_{m=1}^M \lambda_m\vec u_m\vec u_m^H,\\
+\mathbf R^{\pm 1/2} &= \mathbf U\boldsymbol{\Lambda}^{\pm 1/2}\mathbf U^H.
 \end{aligned}\tag{0-19}$$</p>
 <p><strong>相关噪声着色（coloring）直觉</strong>：把单位独立白噪声向量 $\vec z$（$\mathbb{E}[\vec z\vec z^H] = \mathbf I_M$）左乘矩阵平方根得 $\vec v = \mathbf R^{1/2}\vec z$，核验输出协方差：</p>
 <p>$$\begin{aligned}
 \mathbb{E}\bigl[\vec v\vec v^H\bigr]
 &= \mathbf R^{1/2}\,\mathbb{E}\bigl[\vec z\vec z^H\bigr]\,(\mathbf R^{1/2})^H\\
-&= \mathbf R^{1/2}\mathbf I_M\mathbf R^{1/2} = \mathbf R\text{。}
+&= \mathbf R^{1/2}\mathbf I_M\mathbf R^{1/2} = \mathbf R.
 \end{aligned}$$</p>
 <p>这正是<a href="02_basics-signal-model.html#sec-2-5-2">第 2 章 §2.5.2</a> 把独立高斯随机数拉伸成三维扩散相关噪声的数学机制。</p>
 <blockquote>
@@ -1103,23 +1104,23 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &\;\Longleftrightarrow\;
 (\mathbf A^H\mathbf A)\hat{\vec z} = \mathbf A^H\vec b\\
 &\;\Longleftrightarrow\;
-\hat{\vec z} = (\mathbf A^H\mathbf A)^{-1}\mathbf A^H\vec b\text{。}
+\hat{\vec z} = (\mathbf A^H\mathbf A)^{-1}\mathbf A^H\vec b.
 \end{aligned}$$</p>
 <p>将 $\hat{\vec z}$ 左乘 $\mathbf A$ 得到列空间正交投影算子 $\mathbf P_{\mathcal R(\mathbf A)}$ 及其正交补算子 $\mathbf P_{\mathcal R(\mathbf A)}^\perp$。核验残差落入左零空间：</p>
 <p>$$\begin{aligned}
 &\mathbf A^H\bigl(\mathbf I_M - \mathbf P_{\mathcal R(\mathbf A)}\bigr)\\
 &\quad = \mathbf A^H - \bigl(\mathbf A^H\mathbf A\bigr)\bigl(\mathbf A^H\mathbf A\bigr)^{-1}\mathbf A^H\\
-&\quad = \mathbf A^H - \mathbf A^H = \mathbf 0\text{。}
+&\quad = \mathbf A^H - \mathbf A^H = \mathbf 0.
 \end{aligned}$$</p>
 <p>特别地，取 $K = 1$ 并把 $\mathbf A$ 换作实参考语音向量 $\vec s \in \mathbb{R}^{N\times 1}$（$\vec s \neq \vec 0$），此时 $\mathbf A^H = \vec s^\top$、$\mathbf A^H\mathbf A = \|\vec s\|_2^2$。</p>
 <p>把分离估计 $\hat{\vec s}$ 代入 $\mathbf P_{\mathcal R(\vec s)}\hat{\vec s} = \vec s(\vec s^\top\vec s)^{-1}\vec s^\top\hat{\vec s}$，便得到语音分离评测指标 <strong>SI-SDR（尺度不变信失真比）</strong>（<a href="08_speech-separation.html#sec-8-5">第 8 章 §8.5</a>、<a href="15_target-extraction-diarization.html#sec-15-2">第 15 章 §15.2</a>）：</p>
 <p>$$\begin{aligned}
-\mathbf P_{\mathcal R(\mathbf A)} &= \mathbf A(\mathbf A^H\mathbf A)^{-1}\mathbf A^H\text{，}\\
-\mathbf P_{\mathcal R(\mathbf A)}^\perp &= \mathbf I_M - \mathbf P_{\mathcal R(\mathbf A)}\text{，}\\
-\vec s_{\mathrm{target}} &= \frac{\vec s^\top\hat{\vec s}}{\|\vec s\|_2^2}\,\vec s\text{，}\\
-\vec e_{\mathrm{noise}} &= \hat{\vec s} - \vec s_{\mathrm{target}}\text{，}\\
+\mathbf P_{\mathcal R(\mathbf A)} &= \mathbf A(\mathbf A^H\mathbf A)^{-1}\mathbf A^H,\\
+\mathbf P_{\mathcal R(\mathbf A)}^\perp &= \mathbf I_M - \mathbf P_{\mathcal R(\mathbf A)},\\
+\vec s_{\mathrm{target}} &= \frac{\vec s^\top\hat{\vec s}}{\|\vec s\|_2^2}\,\vec s,\\
+\vec e_{\mathrm{noise}} &= \hat{\vec s} - \vec s_{\mathrm{target}},\\
 &\mathrm{SI\text{-}SDR}\\
-&\quad = 10\log_{10}\!\left(\frac{\|\vec s_{\mathrm{target}}\|_2^2}{\|\vec e_{\mathrm{noise}}\|_2^2}\right)\text{。}
+&\quad = 10\log_{10}\!\left(\frac{\|\vec s_{\mathrm{target}}\|_2^2}{\|\vec e_{\mathrm{noise}}\|_2^2}\right).
 \end{aligned}\tag{0-20}$$</p>
 <p>核对正交投影矩阵 $\mathbf P = \mathbf P_{\mathcal R(\mathbf A)}$ 的三条代数性质：</p>
 <ul>
@@ -1131,25 +1132,25 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <p>式(0-20)第二行也指出了 SI-SDR 的物理边界：当目标说话人处于静音段、参考波形 $\vec s = \vec 0$ 时，分母 $\|\vec s\|_2^2 = 0$ 会引发除零奇异性，第 15 章条件目标提取在静音段需切换到专用能量损失函数。</p>
 <p><strong>锚点手算 0-3（复列空间投影逐项复算；<code>E00-06</code> 采用独立新矩阵）。</strong></p>
 <p>取观测向量 $\vec b = [1, 1, 0]^\top$（$\|\vec b\|_2^2 = 2$）与满列秩复矩阵 $\mathbf A \in \mathbb{C}^{3\times 2}$（注意其共轭转置第 $3$ 列 $+\mathrm{j}$ 取共轭变为 $-\mathrm{j}$）：</p>
-<p>$$\mathbf A = \begin{bmatrix}1 & 0\\ 0 & 1\\ \mathrm{j} & 1\end{bmatrix}\text{，}\qquad
-\mathbf A^H = \begin{bmatrix}1 & 0 & -\mathrm{j}\\ 0 & 1 & 1\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf A = \begin{bmatrix}1 & 0\\ 0 & 1\\ \mathrm{j} & 1\end{bmatrix},\qquad
+\mathbf A^H = \begin{bmatrix}1 & 0 & -\mathrm{j}\\ 0 & 1 & 1\end{bmatrix}.$$</p>
 <p>逐项手算 Gram 矩阵、投影系数与正交分解：</p>
 <p>$$\begin{aligned}
 \mathbf A^H\mathbf A &= \begin{bmatrix}1\cdot 1 + 0 + (-\mathrm{j})\mathrm{j} & 0 + 0 + (-\mathrm{j})\cdot 1\\ 0 + 0 + 1\cdot\mathrm{j} & 0 + 1\cdot 1 + 1\cdot 1\end{bmatrix}\\
-&= \begin{bmatrix}2 & -\mathrm{j}\\ \mathrm{j} & 2\end{bmatrix}\quad(\det = 4 - 1 = 3)\text{，}\\
-(\mathbf A^H\mathbf A)^{-1} &= \frac{1}{3}\begin{bmatrix}2 & \mathrm{j}\\ -\mathrm{j} & 2\end{bmatrix}\text{，}\qquad
-\mathbf A^H\vec b = \begin{bmatrix}1\\ 1\end{bmatrix}\text{，}\\
-\hat{\vec z} &= (\mathbf A^H\mathbf A)^{-1}\mathbf A^H\vec b = \frac{1}{3}\begin{bmatrix}2+\mathrm{j}\\ 2-\mathrm{j}\end{bmatrix}\text{，}\\
+&= \begin{bmatrix}2 & -\mathrm{j}\\ \mathrm{j} & 2\end{bmatrix}\quad(\det = 4 - 1 = 3),\\
+(\mathbf A^H\mathbf A)^{-1} &= \frac{1}{3}\begin{bmatrix}2 & \mathrm{j}\\ -\mathrm{j} & 2\end{bmatrix},\qquad
+\mathbf A^H\vec b = \begin{bmatrix}1\\ 1\end{bmatrix},\\
+\hat{\vec z} &= (\mathbf A^H\mathbf A)^{-1}\mathbf A^H\vec b = \frac{1}{3}\begin{bmatrix}2+\mathrm{j}\\ 2-\mathrm{j}\end{bmatrix},\\
 \vec b_\parallel &= \mathbf A\hat{\vec z} = \frac{1}{3}\begin{bmatrix}2+\mathrm{j}\\ 2-\mathrm{j}\\ \mathrm{j}(2+\mathrm{j}) + (2-\mathrm{j})\end{bmatrix}\\
-&= \frac{1}{3}\begin{bmatrix}2+\mathrm{j}\\ 2-\mathrm{j}\\ 1+\mathrm{j}\end{bmatrix}\text{，}\\
-\vec b_\perp &= \vec b - \vec b_\parallel = \frac{1}{3}\begin{bmatrix}1-\mathrm{j}\\ 1+\mathrm{j}\\ -1-\mathrm{j}\end{bmatrix}\text{。}
+&= \frac{1}{3}\begin{bmatrix}2+\mathrm{j}\\ 2-\mathrm{j}\\ 1+\mathrm{j}\end{bmatrix},\\
+\vec b_\perp &= \vec b - \vec b_\parallel = \frac{1}{3}\begin{bmatrix}1-\mathrm{j}\\ 1+\mathrm{j}\\ -1-\mathrm{j}\end{bmatrix}.
 \end{aligned}$$</p>
 <p>核对正交内积：</p>
 <p>$$\begin{aligned}
 \vec b_\parallel^H\vec b_\perp
 &= \frac{1}{9}\bigl((2-\mathrm{j})(1-\mathrm{j}) + (2+\mathrm{j})(1+\mathrm{j})\\
 &\quad + (1-\mathrm{j})(-1-\mathrm{j})\bigr)\\
-&= \frac{1}{9}\bigl((1-\mathrm{j}3) + (1+\mathrm{j}3) - 2\bigr) = 0\text{。}
+&= \frac{1}{9}\bigl((1-\mathrm{j}3) + (1+\mathrm{j}3) - 2\bigr) = 0.
 \end{aligned}$$</p>
 <p>两分量模平方为 $\|\vec b_\parallel\|_2^2 = \frac{5+5+2}{9} = \frac{4}{3}$、$\|\vec b_\perp\|_2^2 = \frac{2+2+2}{9} = \frac{2}{3}$，相加恰等于 $2 = \|\vec b\|_2^2$。</p>
 <p>这一闭式做法的数值边界在于：当 $\mathbf A$ 的两列近乎共线、$\det(\mathbf A^H\mathbf A)$ 接近零时，显式形成 $\mathbf A^H\mathbf A$ 再求逆会把微弱舍入误差急剧放大（§0.3.3 将把这种敏感度量化为条件数平方律），工程上应改用 §0.3.3 的 QR 或 SVD 构造列空间标准正交基 $\mathbf U_r$ 并以 $\mathbf P_{\mathcal R(\mathbf A)} = \mathbf U_r\mathbf U_r^H$ 计算投影。</p>
@@ -1159,32 +1160,32 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &\begin{bmatrix}L_{11} & 0\\ L_{21} & L_{22}\end{bmatrix}
 \begin{bmatrix}L_{11} & L_{21}^*\\ 0 & L_{22}\end{bmatrix}\\
 &\quad = \begin{bmatrix}L_{11}^2 & L_{11}L_{21}^*\\ L_{21}L_{11} & \lvert L_{21}\rvert^2 + L_{22}^2\end{bmatrix}\\
-&\quad = \begin{bmatrix}R_{11} & R_{12}\\ R_{21} & R_{22}\end{bmatrix}\text{。}
+&\quad = \begin{bmatrix}R_{11} & R_{12}\\ R_{21} & R_{22}\end{bmatrix}.
 \end{aligned}$$</p>
 <p>对照各元素依次解出 $L_{11} = \sqrt{R_{11}}$、$L_{21} = R_{21} / L_{11}$ 与 $L_{22} = \sqrt{R_{22} - \lvert L_{21}\rvert^2}$；推广到一般 $M\times M$ 严格正定厄米阵，逐列递推公式为：</p>
 <p>$$\begin{aligned}
 \mathbf R &= \mathbf L\mathbf L^H\quad\Longleftrightarrow\quad
-L_{jj} = \sqrt{R_{jj} - \sum_{k=1}^{j-1}\lvert L_{jk}\rvert^2}\text{，}\\
-L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right)\qquad(i > j)\text{。}
+L_{jj} = \sqrt{R_{jj} - \sum_{k=1}^{j-1}\lvert L_{jk}\rvert^2},\\
+L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right)\qquad(i > j).
 \end{aligned}$$</p>
 <p>代入具体正定阵可得 $L_{11} = 2$、$L_{21} = 1$、$L_{22} = \sqrt{5-1} = 2$：</p>
 <p>$$\mathbf R = \begin{bmatrix}4 & 2\\ 2 & 5\end{bmatrix}
 \quad\Longrightarrow\quad
-\mathbf L = \begin{bmatrix}2 & 0\\ 1 & 2\end{bmatrix}\text{。}$$</p>
+\mathbf L = \begin{bmatrix}2 & 0\\ 1 & 2\end{bmatrix}.$$</p>
 <p>与噪声着色互逆的操作称为<strong>预白化（pre-whitening）</strong>：将协方差为 $\mathbf R$ 的相关噪声观测 $\vec v$ 左乘 $\mathbf L^{-1}$（或 $\mathbf R^{-1/2}$），输出协方差变为 $\mathbf L^{-1}(\mathbf L\mathbf L^H)\mathbf L^{-H} = \mathbf I_M$，把任意倾斜椭圆分布的相关噪声还原成各向同性的标准白噪声（§0.3.6 广义特征值与 §0.5.3 广义最小二乘均以此为核心引擎）。</p>
 <p>需要注意正定性与可逆性的区别：可逆仅要求所有特征值非零（$\lambda_m \neq 0$），而正定要求所有特征值严格为正（$\lambda_m > 0$）。若因差分估计误差出现负特征值，Cholesky 分解会在开平方根时中止报错，强行求逆也会得到非物理的负功率。</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-3-3">0.3.3 奇异值分解（SVD）、条件数与 Tikhonov 正则化</h3>
 <p><strong>1. 奇异值分解的几何直觉与 $2\times 2$ 椭圆玩具例</strong></p>
 <p>在声学成像字典（<a href="12_acoustic-imaging.html#sec-12-7">第 12 章 §12.7</a>）或双耳匹配矩阵（<a href="14_spatial-wearable-arrays.html#sec-14-5">第 14 章 §14.5</a>）中，传播矩阵 $\mathbf G \in \mathbb{C}^{M\times N}$ 常常是长方形或非对称的，不能直接套用方阵特征分解。但奇异值分解（SVD）告诉我们一个极直观的几何事实：任何线性矩阵变换都只是“先把输入空间旋转对齐主轴（$\mathbf V^H$）$\to$ 再沿各正交轴独立拉伸 $\sigma_i$ 倍（$\boldsymbol{\Sigma}$）$\to$ 最后在输出空间旋转摆放（$\mathbf U$）”三步复合，把单位圆精确映成一个椭圆。</p>
 <p>先看一个可手算的 $2\times 2$ 椭圆玩具例，取非对称矩阵 $\mathbf G$ 并直接计算 $\mathbf G^\top\mathbf G$：</p>
-<p>$$\mathbf G = \frac{1}{\sqrt{2}}\begin{bmatrix}3 & -1\\ 3 & 1\end{bmatrix}\text{，}\qquad
-\mathbf G^\top\mathbf G = \begin{bmatrix}9 & 0\\ 0 & 1\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf G = \frac{1}{\sqrt{2}}\begin{bmatrix}3 & -1\\ 3 & 1\end{bmatrix},\qquad
+\mathbf G^\top\mathbf G = \begin{bmatrix}9 & 0\\ 0 & 1\end{bmatrix}.$$</p>
 <p>它的两列分别是沿 $45^\circ$ 方向、长度为 $3$ 的 $\vec g_1 = \frac{3}{\sqrt{2}}[1, 1]^\top$ 与沿 $135^\circ$ 方向、长度为 $1$ 的 $\vec g_2 = \frac{1}{\sqrt{2}}[-1, 1]^\top$。</p>
 <p>由此读出右奇异阵 $\mathbf V = \mathbf I_2$、奇异值 $\sigma_1 = 3$ 与 $\sigma_2 = 1$、左奇异向量 $\vec u_1 = \frac{1}{\sqrt{2}}[1, 1]^\top$ 与 $\vec u_2 = \frac{1}{\sqrt{2}}[-1, 1]^\top$：$\mathbf G$ 把输入单位圆的水平轴拉长 $3$ 倍、竖直轴保持 $1$ 倍，再整体逆时针旋转 $45^\circ$。</p>
 <p>对一般复矩阵 $\mathbf G \in \mathbb{C}^{M\times N}$，利用 $\mathbf G^H\mathbf G \in \mathbb{C}^{N\times N}$ 恒为厄米半正定阵这一事实，对其做式(0-19)谱分解得 $\mathbf G^H\mathbf G = \mathbf V\boldsymbol{\Lambda}\mathbf V^H$。记前 $r = \operatorname{rank}(\mathbf G)$ 个正特征值的平方根为<strong>奇异值</strong> $\sigma_i = \sqrt{\lambda_i} > 0$，定义左奇异向量 $\vec u_i = \frac{1}{\sigma_i}\mathbf G\vec v_i$。核验正交性：</p>
 <p>$$\begin{aligned}
 \vec u_i^H\vec u_j &= \frac{1}{\sigma_i\sigma_j}\vec v_i^H(\mathbf G^H\mathbf G)\vec v_j\\
-&= \frac{\lambda_j}{\sigma_i\sigma_j}\vec v_i^H\vec v_j = \delta_{ij}\text{，}
+&= \frac{\lambda_j}{\sigma_i\sigma_j}\vec v_i^H\vec v_j = \delta_{ij},
 \end{aligned}$$</p>
 <p>其中 $\delta_{ij}$ 为 Kronecker $\delta$ 符号（$i = j$ 时取 $1$，否则取 $0$）。将 $\vec u_1, \ldots, \vec u_r$ 补全为 $M\times M$ 酉矩阵 $\mathbf U$，便得到 <strong>SVD</strong> 及其<strong>紧致（thin）形式</strong> $\mathbf G = \mathbf U_r\boldsymbol{\Sigma}_r\mathbf V_r^H$。下表对照两类 SVD 各因子的矩阵维数与几何作用：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -1220,9 +1221,9 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 <p>对满列秩（$r = N$）矩阵，定义<strong>二范数条件数（condition number）</strong> $\kappa_2(\mathbf G) \triangleq \sigma_1 / \sigma_r \ge 1$，衡量输出椭圆最长轴与最短轴的扁平比。</p>
 <p>同时，令 $\tilde{\vec x} = \mathbf V^H\vec x$，由酉矩阵保范性可得 $\|\mathbf G\vec x\|_2^2 = \sum_{i=1}^r \sigma_i^2\lvert\tilde x_i\rvert^2 \le \sigma_1^2\|\vec x\|_2^2$，在 $\vec x = \vec v_1$ 处取等，故谱二范数 $\|\mathbf G\|_2 = \sigma_1$；同理伪逆满足 $\|\mathbf G^+\|_2 = 1/\sigma_r$。汇总 <strong>SVD</strong>、<strong>Moore–Penrose 伪逆</strong> $\mathbf G^+$ 与满列秩下的<strong>正规方程条件数平方律</strong>：</p>
 <p>$$\begin{aligned}
-\mathbf G &= \mathbf U\boldsymbol{\Sigma}\mathbf V^H = \sum_{i=1}^r \sigma_i\,\vec u_i\vec v_i^H\qquad(\sigma_1 \ge \cdots \ge \sigma_r > 0)\text{，}\\
-\mathbf G^+ &= \mathbf V\boldsymbol{\Sigma}^+\mathbf U^H = \sum_{i=1}^r \frac{1}{\sigma_i}\,\vec v_i\vec u_i^H\text{，}\\
-\kappa_2(\mathbf G^H\mathbf G) &= \frac{\sigma_1^2}{\sigma_r^2} = \kappa_2(\mathbf G)^2\text{。}
+\mathbf G &= \mathbf U\boldsymbol{\Sigma}\mathbf V^H = \sum_{i=1}^r \sigma_i\,\vec u_i\vec v_i^H\qquad(\sigma_1 \ge \cdots \ge \sigma_r > 0),\\
+\mathbf G^+ &= \mathbf V\boldsymbol{\Sigma}^+\mathbf U^H = \sum_{i=1}^r \frac{1}{\sigma_i}\,\vec v_i\vec u_i^H,\\
+\kappa_2(\mathbf G^H\mathbf G) &= \frac{\sigma_1^2}{\sigma_r^2} = \kappa_2(\mathbf G)^2.
 \end{aligned}\tag{0-21}$$</p>
 <p>需要留意两项数值规律：若 $r \lt  N$，$\mathbf G^H\mathbf G$ 奇异，其通常二范数条件数为无穷，不能把非零奇异值之比误作该奇异矩阵的条件数。</p>
 <p>在列秩亏损或欠定情形下，为什么伪逆 $\hat{\vec x} = \mathbf G^+\vec y$ 是所有最小二乘解中二范数最小的那一个？因为任意最小二乘解都可写为 $\vec x = \mathbf G^+\vec y + \vec z$，其中 $\vec z \in \mathcal N(\mathbf G)$。</p>
@@ -1232,7 +1233,7 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 <p>设真实观测满足 $\vec y = \vec y_0 + \Delta\vec y$（$\vec y_0 = \mathbf G\vec x_{\mathrm{true}}$），且<strong>真值无零空间失明分量，即 $\vec x_{\mathrm{true}} \in \mathcal R(\mathbf G^H)$</strong>（$\mathbf G$ 列满秩时自动满足）。</p>
 <p>此时 $\mathbf G^+\mathbf G\vec x_{\mathrm{true}} = \vec x_{\mathrm{true}}$，直接施用伪逆得 $\mathbf G^+\vec y = \vec x_{\mathrm{true}} + \sum_{i=1}^r \frac{\vec u_i^H\Delta\vec y}{\sigma_i}\vec v_i$；若 $\vec x_{\mathrm{true}}$ 含零空间分量，该分量会被 $\mathbf G$ 湮灭而无法还原。一旦存在微弱奇异值 $\sigma_r \ll \sigma_1$，落在 $\vec u_r$ 方向的微弱噪声就会被 $1/\sigma_r$ 剧烈放大。</p>
 <p>把两条范数界 $\|\Delta\vec x\|_2 = \|\mathbf G^+\Delta\vec y\|_2 \le \frac{1}{\sigma_r}\|\Delta\vec y\|_2$ 与 $\|\vec y_0\|_2 = \|\mathbf G\vec x_{\mathrm{true}}\|_2 \le \sigma_1\|\vec x_{\mathrm{true}}\|_2$ 相乘，再同除正数 $\|\vec x_{\mathrm{true}}\|_2\|\vec y_0\|_2$（对非零 $\vec x_{\mathrm{true}} \in \mathcal R(\mathbf G^H)$），得到相对误差紧界：</p>
-<p>$$\frac{\|\Delta\vec x\|_2}{\|\vec x_{\mathrm{true}}\|_2} \le \kappa_2(\mathbf G)\frac{\|\Delta\vec y\|_2}{\|\vec y_0\|_2}\text{。}$$</p>
+<p>$$\frac{\|\Delta\vec x\|_2}{\|\vec x_{\mathrm{true}}\|_2} \le \kappa_2(\mathbf G)\frac{\|\Delta\vec y\|_2}{\|\vec y_0\|_2}.$$</p>
 <p><img alt="图118 SVD 几何三步变换与病态求逆噪声放大及 Tikhonov 阻尼" src="../figures/fig118_svd_geometry_conditioning.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 118 时，可将左右两幅子图分别对应到正演拉伸与病态反演：</p>
 <ul>
@@ -1244,7 +1245,7 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 J_\varepsilon(\vec x)
 &= \|\boldsymbol{\Sigma}\tilde{\vec x} - \tilde{\vec y}\|_2^2 + \varepsilon\|\tilde{\vec x}\|_2^2\\
 &= \sum_{i=1}^r \Bigl(\lvert\sigma_i\tilde x_i - \tilde y_i\rvert^2 + \varepsilon\lvert\tilde x_i\rvert^2\Bigr)\\
-&\quad + \sum_{i>r}^M \lvert\tilde y_i\rvert^2 + \varepsilon\sum_{i>r}^N \lvert\tilde x_i\rvert^2\text{。}
+&\quad + \sum_{i>r}^M \lvert\tilde y_i\rvert^2 + \varepsilon\sum_{i>r}^N \lvert\tilde x_i\rvert^2.
 \end{aligned}$$</p>
 <p>对每个模态项做复数配方展开，先展开二次项再提取公因子 $(\sigma_i^2 + \varepsilon)$ 配成完全模平方：</p>
 <p>$$\begin{aligned}
@@ -1253,14 +1254,14 @@ J_\varepsilon(\vec x)
 - \sigma_i\tilde x_i^*\tilde y_i\\
 &\qquad - \sigma_i\tilde x_i\tilde y_i^* + \lvert\tilde y_i\rvert^2\\
 &\quad = (\sigma_i^2 + \varepsilon)\left\lvert\tilde x_i - \frac{\sigma_i}{\sigma_i^2 + \varepsilon}\tilde y_i\right\rvert^2\\
-&\qquad + \frac{\varepsilon}{\sigma_i^2 + \varepsilon}\lvert\tilde y_i\rvert^2\text{。}
+&\qquad + \frac{\varepsilon}{\sigma_i^2 + \varepsilon}\lvert\tilde y_i\rvert^2.
 \end{aligned}$$</p>
 <p>唯一极小点落在 $\tilde x_i = \frac{\sigma_i}{\sigma_i^2 + \varepsilon}\tilde y_i$（$i > r$ 时 $\tilde x_i = 0$）。左乘 $\mathbf V$ 回到原坐标，并与正规方程对照，便得到 <strong>Tikhonov 软收缩</strong>与<strong>截断 SVD（TSVD）硬门限</strong>（相对门限 $\rho \ge 0$）两条闭式解：</p>
 <p>$$\begin{aligned}
 \hat{\vec x}_\varepsilon &= (\mathbf G^H\mathbf G + \varepsilon\mathbf I_N)^{-1}\mathbf G^H\vec y\\
-&= \sum_{i=1}^r w_i(\varepsilon)\,\frac{\vec u_i^H\vec y}{\sigma_i}\,\vec v_i\text{，}\\
-w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon}\text{，}\\
-\hat{\vec x}_{\mathrm{TSVD}} &= \sum_{\sigma_i > \rho\sigma_1} \frac{\vec u_i^H\vec y}{\sigma_i}\,\vec v_i\text{。}
+&= \sum_{i=1}^r w_i(\varepsilon)\,\frac{\vec u_i^H\vec y}{\sigma_i}\,\vec v_i,\\
+w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon},\\
+\hat{\vec x}_{\mathrm{TSVD}} &= \sum_{\sigma_i > \rho\sigma_1} \frac{\vec u_i^H\vec y}{\sigma_i}\,\vec v_i.
 \end{aligned}\tag{0-22}$$</p>
 <p>检查两端极限：对强模态（$\sigma_i^2 \gg \varepsilon$），收缩因子 $\frac{\sigma_i^2}{\sigma_i^2 + \varepsilon} \to 1$，几乎无偏保留；对病态弱模态（$\sigma_i^2 \ll \varepsilon$），有效逆增益从发散的 $1/\sigma_i$ 平滑压低到 $\sigma_i/\varepsilon \to 0$。</p>
 <p>全书统一区分两类协方差对角加载记号：<strong>绝对对角加载</strong>记为 $\mathbf R + \varepsilon\mathbf I$（$\varepsilon$ 与功率同量纲，输入整体缩放时会改变正则强度）；<strong>无量纲相对对角加载</strong>记为 $\mathbf R + \alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\mathbf R)}{M}\mathbf I$，它随输入尺度自动缩放，但在纯静音 $\operatorname{tr}(\mathbf R) = 0$ 时需加底噪下限保护（见 <code>E00-07</code> 与<a href="16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>）。</p>
@@ -1275,14 +1276,14 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon}\text{�
    $$\begin{aligned}
    &\mathbf C^{-1}\vec y - \mathbf V\mathbf A^{-1}(\vec b - \mathbf U\vec y) = \vec 0\\
    &\quad \Longrightarrow\quad
-   \bigl(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U\bigr)\vec y = \mathbf V\mathbf A^{-1}\vec b\text{；}
+   \bigl(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U\bigr)\vec y = \mathbf V\mathbf A^{-1}\vec b;
    \end{aligned}$$</li>
 <li>解出低维向量 $\vec y = (\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U)^{-1}\mathbf V\mathbf A^{-1}\vec b$，代回第 1 步便得到任意 $\vec b$ 下的解 $\vec x = \bigl[\mathbf A^{-1} - \mathbf A^{-1}\mathbf U(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U)^{-1}\mathbf V\mathbf A^{-1}\bigr]\vec b$。</li>
 </ol>
 <p>由于 $\vec b$ 任意，方括号内的矩阵正是 $(\mathbf A + \mathbf U\mathbf C\mathbf V)^{-1}$，这便是 <strong>Sherman–Morrison–Woodbury 矩阵求逆引理</strong>（把求逆规模从 $O(M^3)$ 降至 $O(K^3)$）：</p>
 <p>$$\begin{aligned}
 &(\mathbf A + \mathbf U\mathbf C\mathbf V)^{-1}\\
-&\quad = \mathbf A^{-1} - \mathbf A^{-1}\mathbf U\bigl(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U\bigr)^{-1}\mathbf V\mathbf A^{-1}\text{。}
+&\quad = \mathbf A^{-1} - \mathbf A^{-1}\mathbf U\bigl(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U\bigr)^{-1}\mathbf V\mathbf A^{-1}.
 \end{aligned}\tag{0-23}$$</p>
 <p>下面逐步从式(0-23)导出单干扰情形的 <strong>Sherman–Morrison 秩一求逆公式</strong>：取 $K = 1$、$\mathbf A = \sigma_n^2\mathbf I_M$（$\mathbf A^{-1} = \frac{1}{\sigma_n^2}\mathbf I_M$）、$\mathbf U = \vec u$、$\mathbf C = [\sigma_i^2]$（$\mathbf C^{-1} = \sigma_i^{-2}$）、$\mathbf V = \vec u^H$ 代入式(0-23)：</p>
 <p>$$\begin{aligned}
@@ -1290,20 +1291,20 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon}\text{�
 &= \frac{1}{\sigma_n^2}\mathbf I_M\\
 &\quad - \frac{1}{\sigma_n^4}\vec u\left(\frac{1}{\sigma_i^2} + \frac{\vec u^H\vec u}{\sigma_n^2}\right)^{-1}\vec u^H\\
 &= \frac{1}{\sigma_n^2}\mathbf I_M\\
-&\quad - \frac{\sigma_i^2\,\vec u\vec u^H}{\sigma_n^2(\sigma_n^2 + \sigma_i^2\|\vec u\|_2^2)}\text{。}
+&\quad - \frac{\sigma_i^2\,\vec u\vec u^H}{\sigma_n^2(\sigma_n^2 + \sigma_i^2\|\vec u\|_2^2)}.
 \end{aligned}\tag{0-24}$$</p>
 <p>第二行是将标量分数的分子分母同乘 $\sigma_n^2\sigma_i^2$ 约分得到的。把式(0-24)右乘干扰导向矢量 $\vec u$，记阵列级干扰噪声比 $\mathrm{INR} = \frac{\sigma_i^2\|\vec u\|_2^2}{\sigma_n^2}$，可得：</p>
 <p>$$\begin{aligned}
 \mathbf R^{-1}\vec u
 &= \frac{1}{\sigma_n^2}\vec u\\
 &\quad - \frac{\sigma_i^2\|\vec u\|_2^2}{\sigma_n^2(\sigma_n^2 + \sigma_i^2\|\vec u\|_2^2)}\,\vec u\\
-&= \frac{1}{\sigma_n^2(1+\mathrm{INR})}\vec u\text{。}
+&= \frac{1}{\sigma_n^2(1+\mathrm{INR})}\vec u.
 \end{aligned}$$</p>
 <p>看一个极小 $2\times 2$ 整数手算例：取 $\sigma_n^2 = 1$、$\sigma_i^2 = 2$、$\vec u = [1, 1]^\top$（$\|\vec u\|_2^2 = 2,\ \mathrm{INR} = 4$）。矩阵 $\mathbf R = \mathbf I_2 + 2\vec u\vec u^\top$ 与式(0-24)逆阵分别为：</p>
 <p>$$\begin{aligned}
-\mathbf R &= \begin{bmatrix}3 & 2\\ 2 & 3\end{bmatrix}\text{，}\\
+\mathbf R &= \begin{bmatrix}3 & 2\\ 2 & 3\end{bmatrix},\\
 \mathbf R^{-1} &= \mathbf I_2 - \frac{2}{1 + 4}\begin{bmatrix}1 & 1\\ 1 & 1\end{bmatrix}
-= \frac{1}{5}\begin{bmatrix}3 & -2\\ -2 & 3\end{bmatrix}\text{，}
+= \frac{1}{5}\begin{bmatrix}3 & -2\\ -2 & 3\end{bmatrix},
 \end{aligned}$$</p>
 <p>核验 $\mathbf R\mathbf R^{-1} = \mathbf I_2$ 且 $\mathbf R^{-1}\vec u = \frac{1}{5}\vec u = (1+\mathrm{INR})^{-1}\vec u$，清晰说明协方差求逆如何在强干扰方向压出深度为 $(1+\mathrm{INR})^{-1}$ 的自适应零陷。</p>
 <p>工程在线实现中需要注意一条数值边界：连续多帧执行秩一减法递推更新逆协方差 $\mathbf P$ 时，浮点舍入累积会逐渐破坏厄米对称性与正定性，建议定期执行对称化 $\mathbf P \leftarrow \frac{1}{2}(\mathbf P + \mathbf P^H)$ 或改用 Cholesky / QR 平方根递推。</p>
@@ -1319,7 +1320,7 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon}\text{�
 &= \sum_{n=0}^{N-1} c_{(m-n)\bmod N}\,\frac{1}{\sqrt{N}}e^{+\mathrm{j}\frac{2\pi}{N}kn}\\
 &= \sum_{r=0}^{N-1} c_r\,\frac{1}{\sqrt{N}}e^{+\mathrm{j}\frac{2\pi}{N}k(m - r)}\\
 &= \left(\sum_{r=0}^{N-1} c_r\,e^{-\mathrm{j}\frac{2\pi}{N}kr}\right)\frac{1}{\sqrt{N}}e^{+\mathrm{j}\frac{2\pi}{N}km}\\
-&= \lambda_k\,(\vec f_k)_m\text{。}
+&= \lambda_k\,(\vec f_k)_m.
 \end{aligned}$$</p>
 <p>这说明<strong>任意循环矩阵的特征向量永远是同一组傅里叶基，特征值恰好就是其首列 $\vec c$ 的 $N$ 点 DFT</strong>。频域块自适应滤波（FDAF，第 6 章）正是据此用 $O(N\log N)$ 的 FFT 把矩阵卷积化为逐频标量乘法。</p>
 <ol start="3">
@@ -1328,14 +1329,14 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon}\text{�
    - 按末列拉普拉斯展开，$z_K^{K-1}$ 的首项系数正好是 $(K-1)$ 阶子行列式 $D_{K-1}(z_1, \ldots, z_{K-1})$，故 $D_K = D_{K-1}\prod_{i=1}^{K-1}(z_K - z_i)$。由 $K = 2$ 时 $D_2 = z_2 - z_1$ 逐阶归纳，便得到完整乘积闭式：</li>
 </ol>
 <p>$$\begin{aligned}
-\mathbf F\mathbf C\mathbf F^H &= \operatorname{diag}\!\bigl(\operatorname{DFT}(\vec c)\bigr)\text{，}\\
+\mathbf F\mathbf C\mathbf F^H &= \operatorname{diag}\!\bigl(\operatorname{DFT}(\vec c)\bigr),\\
 &\det\!\begin{bmatrix}
 1 & 1 & \cdots & 1\\
 z_1 & z_2 & \cdots & z_K\\
 \vdots & \vdots & \ddots & \vdots\\
 z_1^{K-1} & z_2^{K-1} & \cdots & z_K^{K-1}
 \end{bmatrix}\\
-&\quad = \prod_{1 \le i \lt  j \le K} (z_j - z_i)\text{。}
+&\quad = \prod_{1 \le i \lt  j \le K} (z_j - z_i).
 \end{aligned}\tag{0-25}$$</p>
 <p>式(0-25)给出了均匀线阵辨识多源的精确代数判据：只要源数 $K \le M$ 且各源空间相位节点 $z_1, \ldots, z_K$ 两两互异（方向不重合且不发生 $d > \lambda/2$ 栅瓣折叠），导向矩阵就严格列满秩，这是第 4 章 MUSIC 与 ESPRIT 成立的前提。</p>
 <p><img alt="图85 列空间正交投影分解、奇异值谱、Tikhonov 对角加载与 Woodbury 秩一更新" src="../figures/fig85_subspace_projection_svd.png" onerror="this.alt+='（图缺失）'" /></p>
@@ -1357,9 +1358,9 @@ z_1^{K-1} & z_2^{K-1} & \cdots & z_K^{K-1}
 R(\mathbf H, \vec w) &= \frac{\vec w^H\mathbf U\boldsymbol{\Lambda}\mathbf U^H\vec w}{\vec w^H\vec w}
 = \frac{\vec z^H\boldsymbol{\Lambda}\vec z}{\vec z^H\vec z}\\
 &= \sum_{m=1}^M \lambda_m\,\frac{\lvert z_m\rvert^2}{\|\vec z\|_2^2}
-\in \bigl[\lambda_M,\ \lambda_1\bigr]\text{，}\\
-\lambda_k(\mathbf H) &= \max_{\dim\mathcal V = k}\ \min_{\vec w \in \mathcal V \setminus \{\vec 0\}} R(\mathbf H, \vec w)\text{，}\\
-\max_{\mathbf W^H\mathbf W = \mathbf I_K} \operatorname{tr}(\mathbf W^H\mathbf H\mathbf W) &= \sum_{k=1}^K \lambda_k\text{。}
+\in \bigl[\lambda_M,\ \lambda_1\bigr],\\
+\lambda_k(\mathbf H) &= \max_{\dim\mathcal V = k}\ \min_{\vec w \in \mathcal V \setminus \{\vec 0\}} R(\mathbf H, \vec w),\\
+\max_{\mathbf W^H\mathbf W = \mathbf I_K} \operatorname{tr}(\mathbf W^H\mathbf H\mathbf W) &= \sum_{k=1}^K \lambda_k.
 \end{aligned}\tag{0-26}$$</p>
 <p>式(0-26)第一行说明瑞利商严格夹在 $[\lambda_{\min}, \lambda_{\max}]$ 之间，当且仅当 $\vec w$ 落在最大或最小特征子空间内时取得极值。</p>
 <p>第二行给出两条推广的几何直觉：<strong>Courant–Fischer 极大极小原理</strong>说明，任挑一个 $k$ 维子空间 $\mathcal V$，其内部最弱方向的增益绝不会超过 $\lambda_k$，唯有恰好挑中前 $k$ 个主特征向量张成的子空间才刚好托住 $\lambda_k$；<strong>Ky Fan 迹极大定理</strong>则说明，同时用 $K$ 根相互正交的单位波束提取能量，总输出至多为 $\sum_{k=1}^K \lambda_k$，由前 $K$ 个主特征向量取到最大。</p>
@@ -1370,7 +1371,7 @@ R(\mathbf H, \vec w) &= \frac{\vec w^H\mathbf U\boldsymbol{\Lambda}\mathbf U^H\v
 <p>$$\begin{aligned}
 y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 &= \bigl(\mathbf L^H\vec w\bigr)^H\bigl(\mathbf L^{-1}\vec x\bigr)
-= \tilde{\vec w}^H\tilde{\vec x}\text{。}
+= \tilde{\vec w}^H\tilde{\vec x}.
 \end{aligned}$$</p>
 <p>反解得 $\vec w = \mathbf L^{-H}\tilde{\vec w}$，其中记号 $\mathbf L^{-H} \triangleq (\mathbf L^H)^{-1}$。因为求逆与共轭转置可交换，必有 $(\mathbf L^{-H})^H = \bigl((\mathbf L^H)^H\bigr)^{-1} = \mathbf L^{-1}$。</p>
 <p>在数值实现上，不建议直接对非厄米乘积 $\mathbf R_{nn}^{-1}\mathbf R_{ss}$ 调用通用非对称特征求解器，以免舍入误差产生虚假虚部。稳健的做法是用 Cholesky 因子 $\mathbf R_{nn} = \mathbf L\mathbf L^H$ 作上述白化代换：</p>
@@ -1378,29 +1379,29 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \vec w^H\mathbf R_{ss}\vec w
 &= \bigl(\mathbf L^{-H}\tilde{\vec w}\bigr)^H\mathbf R_{ss}\bigl(\mathbf L^{-H}\tilde{\vec w}\bigr)\\
 &= \tilde{\vec w}^H\bigl(\mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}\bigr)\tilde{\vec w}
-= \tilde{\vec w}^H\tilde{\mathbf R}_{ss}\tilde{\vec w}\text{，}\\
+= \tilde{\vec w}^H\tilde{\mathbf R}_{ss}\tilde{\vec w},\\
 \vec w^H\mathbf R_{nn}\vec w
 &= \bigl(\mathbf L^{-H}\tilde{\vec w}\bigr)^H\mathbf L\mathbf L^H\bigl(\mathbf L^{-H}\tilde{\vec w}\bigr)\\
 &= \tilde{\vec w}^H\bigl(\mathbf L^{-1}\mathbf L\mathbf L^H\mathbf L^{-H}\bigr)\tilde{\vec w}
-= \tilde{\vec w}^H\tilde{\vec w}\text{，}\\
+= \tilde{\vec w}^H\tilde{\vec w},\\
 &\frac{\vec w^H\mathbf R_{ss}\vec w}{\vec w^H\mathbf R_{nn}\vec w}\\
-&\quad = \frac{\tilde{\vec w}^H\,\tilde{\mathbf R}_{ss}\,\tilde{\vec w}}{\tilde{\vec w}^H\tilde{\vec w}}\text{，}\\
-\tilde{\mathbf R}_{ss} &\triangleq \mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}\text{。}
+&\quad = \frac{\tilde{\vec w}^H\,\tilde{\mathbf R}_{ss}\,\tilde{\vec w}}{\tilde{\vec w}^H\tilde{\vec w}},\\
+\tilde{\mathbf R}_{ss} &\triangleq \mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}.
 \end{aligned}\tag{0-27}$$</p>
 <p>检验白化目标矩阵 $\tilde{\mathbf R}_{ss}$ 的对称性与半正定性。一方面，取共轭转置得：</p>
 <p>$$\begin{aligned}
 \tilde{\mathbf R}_{ss}^H
 &= (\mathbf L^{-H})^H\mathbf R_{ss}^H(\mathbf L^{-1})^H\\
 &= \mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}
-= \tilde{\mathbf R}_{ss}\text{；}
+= \tilde{\mathbf R}_{ss};
 \end{aligned}$$</p>
 <p>另一方面，对任意 $\vec z \in \mathbb{C}^M$ 有 $\vec z^H\tilde{\mathbf R}_{ss}\vec z = (\mathbf L^{-H}\vec z)^H\mathbf R_{ss}(\mathbf L^{-H}\vec z) \ge 0$。因此 $\tilde{\mathbf R}_{ss}$ 严格厄米半正定，可直接调用标准厄米特征求解器。</p>
 <p>取酉矩阵 $\mathbf Q = [\vec q_1, \ldots, \vec q_M]$ 将 $\tilde{\mathbf R}_{ss}$ 对角化为 $\tilde{\mathbf R}_{ss} = \mathbf Q\boldsymbol{\Lambda}_{\mathrm{GEV}}\mathbf Q^H$，即 $\mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}\vec q_m = \lambda_m^{\mathrm{GEV}}\vec q_m$。</p>
 <p>还原回原权重坐标 $\vec\phi_m = \mathbf L^{-H}\vec q_m$（即 $\vec q_m = \mathbf L^H\vec\phi_m$），并在等式两边同左乘 $\mathbf L$，得到广义特征方程 $\mathbf R_{ss}\vec\phi_m = \lambda_m^{\mathrm{GEV}}\mathbf R_{nn}\vec\phi_m$。拼成矩阵 $\boldsymbol{\Phi} = \mathbf L^{-H}\mathbf Q$，即实现两协方差矩阵的<strong>合同联合对角化</strong>：</p>
 <p>$$\begin{aligned}
-\boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} &= \mathbf Q^H\mathbf L^{-1}(\mathbf L\mathbf L^H)\mathbf L^{-H}\mathbf Q = \mathbf I_M\text{，}\\
+\boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} &= \mathbf Q^H\mathbf L^{-1}(\mathbf L\mathbf L^H)\mathbf L^{-H}\mathbf Q = \mathbf I_M,\\
 \boldsymbol{\Phi}^H\mathbf R_{ss}\boldsymbol{\Phi} &= \mathbf Q^H\tilde{\mathbf R}_{ss}\mathbf Q = \boldsymbol{\Lambda}_{\mathrm{GEV}}\\
-&= \operatorname{diag}\!\bigl(\lambda_1^{\mathrm{GEV}}, \ldots, \lambda_M^{\mathrm{GEV}}\bigr)\text{。}
+&= \operatorname{diag}\!\bigl(\lambda_1^{\mathrm{GEV}}, \ldots, \lambda_M^{\mathrm{GEV}}\bigr).
 \end{aligned}\tag{0-28}$$</p>
 <p>注意区分<strong>合同变换（congruence）</strong> $\boldsymbol{\Phi}^H\mathbf R\boldsymbol{\Phi}$ 与本科线代的<strong>相似变换（similarity）</strong> $\mathbf S^{-1}\mathbf R\mathbf S$：相似变换保持矩阵特征值不变，但当 $\mathbf S$ 非酉时会破坏厄米对称性；合同变换虽会改变单矩阵特征值，却始终保持厄米对称性与正负惯性（半正定性），因此能把一对协方差同时化成实对角阵。</p>
 <p>当目标为单点源秩一结构 $\mathbf R_{ss} = \phi_s\vec a\vec a^H$ 时，白化矩阵 $\tilde{\mathbf R}_{ss} = \phi_s(\mathbf L^{-1}\vec a)(\mathbf L^{-1}\vec a)^H$ 只有一个非零特征值 $\lambda_{\max}^{\mathrm{GEV}} = \phi_s\|\mathbf L^{-1}\vec a\|_2^2 = \phi_s\vec a^H\mathbf R_{nn}^{-1}\vec a$。</p>
@@ -1411,30 +1412,30 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \Longrightarrow\quad
 (1 - \epsilon\tilde\lambda)\mathbf R_{ss}\vec w &= \tilde\lambda\mathbf R_{nn}\vec w\\
 \Longrightarrow\quad
-\mathbf R_{ss}\vec w &= \frac{\tilde\lambda}{1 - \epsilon\tilde\lambda}\mathbf R_{nn}\vec w\text{。}
+\mathbf R_{ss}\vec w &= \frac{\tilde\lambda}{1 - \epsilon\tilde\lambda}\mathbf R_{nn}\vec w.
 \end{aligned}$$</p>
 <p>与原方程对比可知 $\frac{\tilde\lambda}{1 - \epsilon\tilde\lambda} = \lambda^{\mathrm{GEV}}$，解出 $\tilde\lambda = \frac{\lambda^{\mathrm{GEV}}}{1 + \epsilon\lambda^{\mathrm{GEV}}}$。这表明：语音泄漏虽未立即改变广义特征向量方向，但会把特征值上限压低至不超过 $1/\epsilon$，从而失真地压小依赖 $\lambda^{\mathrm{GEV}}$ 的后置增益（如 GEV-BAN 或维纳后置滤波）。</p>
 <p><strong>锚点手算 0-4（整数 Cholesky 白化与非对称相关噪声 GEV 增益复算；<code>E00-09</code> 采用对称噪声独立参数）。</strong></p>
 <p>取行列式为 $16$ 的非对称相关噪声协方差 $\mathbf R_{nn}$ 与目标导向矢量 $\vec a = [2, \mathrm{j}2]^\top$（$\mathbf R_{ss} = \vec a\vec a^H$，$\|\vec a\|_2^2 = 8$），并结合 §0.3.2 的整数 Cholesky 因子 $\mathbf L$ 写出其逆阵与白化导向矢量：</p>
 <p>$$\begin{aligned}
-\mathbf R_{nn} &= \begin{bmatrix}4 & 2\\ 2 & 5\end{bmatrix}\text{，}\qquad
-\mathbf R_{nn}^{-1} = \frac{1}{16}\begin{bmatrix}5 & -2\\ -2 & 4\end{bmatrix}\text{，}\\
-\mathbf L &= \begin{bmatrix}2 & 0\\ 1 & 2\end{bmatrix}\text{，}\qquad
-\mathbf L^{-1} = \frac{1}{4}\begin{bmatrix}2 & 0\\ -1 & 2\end{bmatrix}\text{，}\\
-\mathbf L^{-1}\vec a &= \begin{bmatrix}1\\ -0.5 + \mathrm{j}\end{bmatrix}\text{。}
+\mathbf R_{nn} &= \begin{bmatrix}4 & 2\\ 2 & 5\end{bmatrix},\qquad
+\mathbf R_{nn}^{-1} = \frac{1}{16}\begin{bmatrix}5 & -2\\ -2 & 4\end{bmatrix},\\
+\mathbf L &= \begin{bmatrix}2 & 0\\ 1 & 2\end{bmatrix},\qquad
+\mathbf L^{-1} = \frac{1}{4}\begin{bmatrix}2 & 0\\ -1 & 2\end{bmatrix},\\
+\mathbf L^{-1}\vec a &= \begin{bmatrix}1\\ -0.5 + \mathrm{j}\end{bmatrix}.
 \end{aligned}$$</p>
 <p>对比未白化匹配滤波（$\vec w = \vec a$）与 GEV 最优波束：</p>
 <p>$$\begin{aligned}
 \mathrm{SINR}_{\mathrm{MF}}
 &= \frac{\|\vec a\|_2^4}{\vec a^H\mathbf R_{nn}\vec a}\\
 &= \frac{64}{4(4) + 2(2)(-\mathrm{j}2) + 2(2)(\mathrm{j}2) + 5(4)}\\
-&= \frac{64}{36} = \frac{16}{9} \approx 1.7778\quad(+2.50\ \mathrm{dB})\text{，}\\
+&= \frac{64}{36} = \frac{16}{9} \approx 1.7778\quad(+2.50\ \mathrm{dB}),\\
 \lambda_{\max}^{\mathrm{GEV}}
 &= \|\mathbf L^{-1}\vec a\|_2^2 = 1^2 + (-0.5)^2 + 1^2\\
-&= \frac{9}{4} = 2.2500\quad(+3.52\ \mathrm{dB})\text{，}\\
+&= \frac{9}{4} = 2.2500\quad(+3.52\ \mathrm{dB}),\\
 \vec w_{\mathrm{GEV}} &\propto \mathbf R_{nn}^{-1}\vec a
 = \frac{1}{16}\begin{bmatrix}5 & -2\\ -2 & 4\end{bmatrix}\begin{bmatrix}2\\ \mathrm{j}2\end{bmatrix}\\
-&= \frac{1}{8}\begin{bmatrix}5 - \mathrm{j}2\\ -2 + \mathrm{j}4\end{bmatrix}\text{。}
+&= \frac{1}{8}\begin{bmatrix}5 - \mathrm{j}2\\ -2 + \mathrm{j}4\end{bmatrix}.
 \end{aligned}$$</p>
 <p>这个例子说明：在不对称相关噪声下，GEV 通过 $\mathbf R_{nn}^{-1}$ 同时自动调节两通道的权重幅度比（$\sqrt{29} : \sqrt{20}$）与相对相位，不增加麦克风就多赢回 $+1.02\ \mathrm{dB}$ 信干噪比（若噪声对角相等如 <code>E00-09</code>，最优权重退化为等幅仅调相位）。需要注意边界：一旦噪声协方差混入语音泄漏且叠加导向矢量失配，固定无失真约束容易引发目标自相消（见<a href="05_beamforming.html#sec-5-4-1">第 5 章 §5.4.1</a>）。</p>
 <p><img alt="图86 厄米瑞利商极值轨迹、广义特征值联合对角化与 Khatri–Rao 虚拟孔径展开" src="../figures/fig86_hermitian_rayleigh_gev.png" onerror="this.alt+='（图缺失）'" /></p>
@@ -1455,16 +1456,16 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 <p><strong>前置复习（本科实二元偏导起跳）</strong>：实值目标 $J : \mathbb{C}^M \to \mathbb{R}$ 虽然不是全纯函数，但把它看成 $2M$ 个实数坐标 $(\vec w_{\mathrm{R}}, \vec w_{\mathrm{I}}) \in \mathbb{R}^{2M}$ 的多元实函数时完全光滑可微。<strong>Wirtinger 微积分</strong>（$\mathbb{CR}$-calculus，Wirtinger 1927；Brandwood 1983）定义如下线性组合算子，让我们不必拆成两倍维度的实块阵，就能把 $(\vec w, \vec w^*)$ 当作<strong>形式独立</strong>的两个变量按普通法则求导：</p>
 <p>$$\begin{aligned}
 \frac{\partial}{\partial\vec w}
-&\triangleq \frac{1}{2}\left(\frac{\partial}{\partial\vec w_{\mathrm{R}}} - \mathrm{j}\frac{\partial}{\partial\vec w_{\mathrm{I}}}\right)\text{，}\\
+&\triangleq \frac{1}{2}\left(\frac{\partial}{\partial\vec w_{\mathrm{R}}} - \mathrm{j}\frac{\partial}{\partial\vec w_{\mathrm{I}}}\right),\\
 \frac{\partial}{\partial\vec w^*}
-&\triangleq \frac{1}{2}\left(\frac{\partial}{\partial\vec w_{\mathrm{R}}} + \mathrm{j}\frac{\partial}{\partial\vec w_{\mathrm{I}}}\right)\text{。}
+&\triangleq \frac{1}{2}\left(\frac{\partial}{\partial\vec w_{\mathrm{R}}} + \mathrm{j}\frac{\partial}{\partial\vec w_{\mathrm{I}}}\right).
 \end{aligned}\tag{0-29}$$</p>
 <p>先在单个复数 $w = w_{\mathrm{R}} + \mathrm{j}w_{\mathrm{I}}$（对应 $w^* = w_{\mathrm{R}} - \mathrm{j}w_{\mathrm{I}}$）上亲手验算，看清“把 $w$ 与 $w^*$ 视作形式独立变量”的代数来源：</p>
 <p>$$\begin{aligned}
-\frac{\partial w}{\partial w} &= \frac{1}{2}\bigl(1 - \mathrm{j}(\mathrm{j})\bigr) = 1\text{，}\\
-\frac{\partial w}{\partial w^*} &= \frac{1}{2}\bigl(1 + \mathrm{j}(\mathrm{j})\bigr) = 0\text{，}\\
-\frac{\partial w^*}{\partial w^*} &= \frac{1}{2}\bigl(1 + \mathrm{j}(-\mathrm{j})\bigr) = 1\text{，}\\
-\frac{\partial w^*}{\partial w} &= \frac{1}{2}\bigl(1 - \mathrm{j}(-\mathrm{j})\bigr) = 0\text{。}
+\frac{\partial w}{\partial w} &= \frac{1}{2}\bigl(1 - \mathrm{j}(\mathrm{j})\bigr) = 1,\\
+\frac{\partial w}{\partial w^*} &= \frac{1}{2}\bigl(1 + \mathrm{j}(\mathrm{j})\bigr) = 0,\\
+\frac{\partial w^*}{\partial w^*} &= \frac{1}{2}\bigl(1 + \mathrm{j}(-\mathrm{j})\bigr) = 1,\\
+\frac{\partial w^*}{\partial w} &= \frac{1}{2}\bigl(1 - \mathrm{j}(-\mathrm{j})\bigr) = 0.
 \end{aligned}$$</p>
 <p>为什么乘法求导法则对 $\partial/\partial w^*$ 依然成立？因为 $\partial/\partial w^*$ 只是普通实偏导 $\partial/\partial w_{\mathrm{R}}$ 与 $\partial/\partial w_{\mathrm{I}}$ 的线性组合，两项各自满足莱布尼茨乘积律，故 $\frac{\partial(fg)}{\partial w^*} = \frac{\partial f}{\partial w^*}g + f\frac{\partial g}{\partial w^*}$ 自动成立。</p>
 <p><strong>为什么实二次型对 $\vec w^*$ 求导没有因子 $2$？</strong> 用一维例 $J(w) = r\lvert w\rvert^2 = r(w_{\mathrm{R}}^2 + w_{\mathrm{I}}^2)$（$r \in \mathbb{R}$）对照：按实偏导算得 $\partial J/\partial w_{\mathrm{R}} = 2r w_{\mathrm{R}}$、$\partial J/\partial w_{\mathrm{I}} = 2r w_{\mathrm{I}}$，代入式(0-29)后 $\frac{1}{2}$ 恰好约去 $2$，得 $\frac{\partial J}{\partial w^*} = r w$。</p>
@@ -1472,9 +1473,9 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 <p>将标量法则逐分量推广到列向量 $\vec w \in \mathbb{C}^M$：$\vec a^H\vec w = \sum_m a_m^* w_m$ 不含 $w_m^*$，对 $w_m^*$ 偏导为零；$\vec w^H\vec a = \sum_m w_m^* a_m$ 对 $w_m^*$ 偏导剩 $a_m$。</p>
 <p>对于厄米二次型 $\vec w^H\mathbf R\vec w = \sum_{m,i} w_m^* R_{mi} w_i$，把 $w_i$ 视为常因子对 $w_m^*$ 求偏导，恰好留下第 $m$ 行乘积 $\sum_i R_{mi} w_i = [\mathbf R\vec w]_m$。简记 $\nabla_{\vec w^*} \equiv \frac{\partial}{\partial\vec w^*}$，汇总为全书高频调用的<strong>三条复向量 Wirtinger 恒等式</strong>：</p>
 <p>$$\begin{aligned}
-\nabla_{\vec w^*}\bigl(\vec a^H\vec w\bigr) &= \vec 0\text{，}\qquad
-\nabla_{\vec w^*}\bigl(\vec w^H\vec a\bigr) = \vec a\text{，}\\
-\nabla_{\vec w^*}\bigl(\vec w^H\mathbf R\vec w\bigr) &= \mathbf R\vec w\qquad(\mathbf R = \mathbf R^H)\text{。}
+\nabla_{\vec w^*}\bigl(\vec a^H\vec w\bigr) &= \vec 0,\qquad
+\nabla_{\vec w^*}\bigl(\vec w^H\vec a\bigr) = \vec a,\\
+\nabla_{\vec w^*}\bigl(\vec w^H\mathbf R\vec w\bigr) &= \mathbf R\vec w\qquad(\mathbf R = \mathbf R^H).
 \end{aligned}\tag{0-30}$$</p>
 <p><strong>为什么最速下降方向指向 $-\nabla_{\vec w^*}J$，而错用 $-\nabla_{\vec w}J$ 会沿虚轴反向爬坡？</strong> 写出实值函数 $J(\vec w)$ 在微扰 $\delta\vec w = \delta\vec w_{\mathrm{R}} + \mathrm{j}\delta\vec w_{\mathrm{I}}$ 下的一阶全微分。由于实部乘积 $\operatorname{Re}\{(a - \mathrm{j}b)(c + \mathrm{j}d)\} = ac + bd$，把两项实偏导拼回复内积：</p>
 <p>$$\begin{aligned}
@@ -1482,7 +1483,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 + \left(\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\right)^\top\delta\vec w_{\mathrm{I}}\\
 &= 2\operatorname{Re}\Biggl\{\frac{1}{2}\left(\frac{\partial J}{\partial\vec w_{\mathrm{R}}} - \mathrm{j}\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\right)^\top\\
 &\qquad\qquad\cdot\bigl(\delta\vec w_{\mathrm{R}} + \mathrm{j}\delta\vec w_{\mathrm{I}}\bigr)\Biggr\}\\
-&= 2\operatorname{Re}\Bigl\{\bigl(\nabla_{\vec w^*}J\bigr)^H\delta\vec w\Bigr\}\text{。}
+&= 2\operatorname{Re}\Bigl\{\bigl(\nabla_{\vec w^*}J\bigr)^H\delta\vec w\Bigr\}.
 \end{aligned}\tag{0-31}$$</p>
 <p>按式(0-18)柯西—施瓦茨不等式，固定步长 $\|\delta\vec w\|_2$ 时，取 $\delta\vec w = -\mu\,\nabla_{\vec w^*}J$（$\mu > 0$）使 $\mathrm{d}J = -2\mu\|\nabla_{\vec w^*}J\|_2^2 \le 0$ 下降最快，且无约束驻点等价于 $\nabla_{\vec w^*}J = \vec 0$。</p>
 <p>用一维反例 $J(w) = \lvert w\rvert^2$ 在虚轴点 $w_0 = \mathrm{j}$ 处验算错向后果：正确共轭梯度 $\nabla_{w^*}J = w_0 = +\mathrm{j}$，更新 $w_0 - \mu\nabla_{w^*}J = (1 - \mu)\mathrm{j}$ 指向原点下降。</p>
@@ -1496,21 +1497,21 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 <p>$$\begin{aligned}
 \mathcal L(\vec w, \vec\lambda)
 &= \vec w^H\mathbf R\vec w + \vec\lambda^H(\mathbf C^H\vec w - \vec f)\\
-&\quad + (\vec w^H\mathbf C - \vec f^H)\vec\lambda\text{。}
+&\quad + (\vec w^H\mathbf C - \vec f^H)\vec\lambda.
 \end{aligned}\tag{0-32}$$</p>
 <p>按式(0-30)对 $\vec w^*$ 求 Wirtinger 偏导并令其为零（第二项不含 $\vec w^*$，其偏导为零）：</p>
 <p>$$\begin{aligned}
 \nabla_{\vec w^*}\mathcal L &= \mathbf R\vec w + \mathbf C\vec\lambda = \vec 0
-\;\Longrightarrow\; \vec w = -\mathbf R^{-1}\mathbf C\vec\lambda\text{，}\\
+\;\Longrightarrow\; \vec w = -\mathbf R^{-1}\mathbf C\vec\lambda,\\
 \mathbf C^H\vec w &= -\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)\vec\lambda = \vec f\\
-&\Longrightarrow\quad \vec\lambda = -\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f\text{。}
+&\Longrightarrow\quad \vec\lambda = -\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f.
 \end{aligned}$$</p>
 <p>因 $\mathbf R \succ \mathbf 0$ 且 $\mathbf C$ 列满秩，小矩阵 $\mathbf C^H\mathbf R^{-1}\mathbf C \succ \mathbf 0$ 必定可逆。将 $\vec\lambda$ 代回 $\vec w$，并写出单约束特例 $K = 1$（$\mathbf C = \vec a,\ f = 1$），得到 <strong>LCMV</strong> 与 <strong>MVDR</strong> 的闭式最优解与最小输出功率：</p>
 <p>$$\begin{aligned}
-\vec w_{\mathrm{LCMV}} &= \mathbf R^{-1}\mathbf C\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f\text{，}\\
-P_{\min}^{\mathrm{LCMV}} &= \vec f^H\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f\text{，}\\
-\vec w_{\mathrm{MVDR}} &= \frac{\mathbf R^{-1}\vec a}{\vec a^H\mathbf R^{-1}\vec a}\text{，}\\
-P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
+\vec w_{\mathrm{LCMV}} &= \mathbf R^{-1}\mathbf C\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f,\\
+P_{\min}^{\mathrm{LCMV}} &= \vec f^H\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f,\\
+\vec w_{\mathrm{MVDR}} &= \frac{\mathbf R^{-1}\vec a}{\vec a^H\mathbf R^{-1}\vec a},\\
+P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 \end{aligned}\tag{0-33}$$</p>
 <p>做一次全局唯一极小检验（配方证明）：任取另一满足 $\mathbf C^H\vec w = \vec f$ 的可行权重，写为 $\vec w = \vec w_* + \vec d$（其中 $\vec w_* = \vec w_{\mathrm{LCMV}}$），相减得 $\mathbf C^H\vec d = \vec 0$。</p>
 <p>因 $\mathbf R\vec w_* = \mathbf C(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1}\vec f$，展开输出功率的交叉项为零：</p>
@@ -1518,7 +1519,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 \vec d^H\mathbf R\vec w_*
 &= (\mathbf C^H\vec d)^H(\mathbf C^H\mathbf R^{-1}\mathbf C)^{-1}\vec f = 0\\
 &\Longrightarrow\quad
-\vec w^H\mathbf R\vec w = \vec w_*^H\mathbf R\vec w_* + \vec d^H\mathbf R\vec d\text{。}
+\vec w^H\mathbf R\vec w = \vec w_*^H\mathbf R\vec w_* + \vec d^H\mathbf R\vec d.
 \end{aligned}$$</p>
 <p>由于 $\mathbf R \succ \mathbf 0$，只要 $\vec d \neq \vec 0$ 必有 $\vec d^H\mathbf R\vec d > 0$，证明了 $\vec w_*$ 是全局唯一极小点。</p>
 <p>使用式(0-33)时有一处易错的共轭符号：若要求波束输出响应 $\vec w^H\vec c_k = g_k$ 为非实复数，则因 $(\mathbf C^H\vec w)_k = (\vec w^H\vec c_k)^*$，约束向量右端应填入共轭值 $f_k = g_k^*$。</p>
@@ -1535,22 +1536,22 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 <li>
 <p><strong>（1）单约束 MVDR</strong>：算得 $\mathbf R^{-1}\vec a_{\mathrm{tar}} = \vec a_{\mathrm{tar}} - \frac{1}{4}\vec a_{\mathrm{int}} = \frac{1}{4}[3, 5, 3]^\top$，分母 $\vec a_{\mathrm{tar}}^H\mathbf R^{-1}\vec a_{\mathrm{tar}} = 3 - \frac{1}{4} = \frac{11}{4}$，代入式(0-33)得：</p>
 <p>$$\begin{aligned}
-    \vec w_{\mathrm{MVDR}} &= \frac{1}{11}\begin{bmatrix}3\\ 5\\ 3\end{bmatrix}\text{，}\qquad
-    P_{\min}^{\mathrm{MVDR}} = \frac{4}{11} \approx 0.363636\text{，}\\
-    \vec w_{\mathrm{MVDR}}^H\vec a_{\mathrm{int}} &= \frac{3 - 5 + 3}{11} = \frac{1}{11} \neq 0\text{。}
+    \vec w_{\mathrm{MVDR}} &= \frac{1}{11}\begin{bmatrix}3\\ 5\\ 3\end{bmatrix},\qquad
+    P_{\min}^{\mathrm{MVDR}} = \frac{4}{11} \approx 0.363636,\\
+    \vec w_{\mathrm{MVDR}}^H\vec a_{\mathrm{int}} &= \frac{3 - 5 + 3}{11} = \frac{1}{11} \neq 0.
     \end{aligned}$$</p>
 </li>
 <li>
 <p><strong>（2）双约束硬零陷 LCMV</strong>：令 $\mathbf C = [\vec a_{\mathrm{tar}}, \vec a_{\mathrm{int}}]$、$\vec f = [1, 0]^\top$。因 $\mathbf R^{-1}\vec a_{\mathrm{int}} = \frac{1}{4}\vec a_{\mathrm{int}}$，依次构造 $\mathbf R^{-1}\mathbf C$、约束 Gram 矩阵及其 $2\times 2$ 逆（式(0-17)）：</p>
 <p>$$\begin{aligned}
-    \mathbf R^{-1}\mathbf C &= \frac{1}{4}\begin{bmatrix}3 & 1\\ 5 & -1\\ 3 & 1\end{bmatrix}\text{，}\\
+    \mathbf R^{-1}\mathbf C &= \frac{1}{4}\begin{bmatrix}3 & 1\\ 5 & -1\\ 3 & 1\end{bmatrix},\\
     \mathbf C^H\mathbf R^{-1}\mathbf C &= \frac{1}{4}\begin{bmatrix}11 & 1\\ 1 & 3\end{bmatrix}
-    \quad\left(\det = \frac{33 - 1}{16} = 2\right)\text{，}\\
-    \bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1} &= \frac{1}{8}\begin{bmatrix}3 & -1\\ -1 & 11\end{bmatrix}\text{，}\\
-    \bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f &= \frac{1}{8}\begin{bmatrix}3\\ -1\end{bmatrix}\text{，}\\
+    \quad\left(\det = \frac{33 - 1}{16} = 2\right),\\
+    \bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1} &= \frac{1}{8}\begin{bmatrix}3 & -1\\ -1 & 11\end{bmatrix},\\
+    \bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f &= \frac{1}{8}\begin{bmatrix}3\\ -1\end{bmatrix},\\
     \vec w_{\mathrm{LCMV}} &= \frac{1}{32}\begin{bmatrix}3\cdot 3 - 1\cdot 1\\ 3\cdot 5 - 1(-1)\\ 3\cdot 3 - 1\cdot 1\end{bmatrix}\\
-    &= \begin{bmatrix}1/4\\ 1/2\\ 1/4\end{bmatrix}\text{，}\\
-    P_{\min}^{\mathrm{LCMV}} &= \frac{3}{8} = 0.375000\text{。}
+    &= \begin{bmatrix}1/4\\ 1/2\\ 1/4\end{bmatrix},\\
+    P_{\min}^{\mathrm{LCMV}} &= \frac{3}{8} = 0.375000.
     \end{aligned}$$</p>
 </li>
 </ul>
@@ -1560,14 +1561,14 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 <p><strong>推导正交投影公式</strong>：令偏移量 $\Delta\vec w = \vec w - \vec z$，则约束变为 $\mathbf C^H\Delta\vec w = \vec f - \mathbf C^H\vec z$。直接套用式(0-33)取 $\mathbf R = \mathbf I_M$，解出最小范数偏移 $\Delta\vec w = \mathbf C(\mathbf C^H\mathbf C)^{-1}(\vec f - \mathbf C^H\vec z)$，加回 $\vec z$ 便推出：</p>
 <p>$$\begin{aligned}
 \Pi_{\mathcal H}(\vec z) &= \vec z + \mathbf C(\mathbf C^H\mathbf C)^{-1}(\vec f - \mathbf C^H\vec z)\\
-&= \mathbf P_\perp\vec z + \vec w_{\mathrm q}\text{，}
+&= \mathbf P_\perp\vec z + \vec w_{\mathrm q},
 \end{aligned}$$</p>
 <p>其中静态特解 $\vec w_{\mathrm{q}} = \mathbf C(\mathbf C^H\mathbf C)^{-1}\vec f$，正交补投影阵 $\mathbf P_\perp = \mathbf I_M - \mathbf C(\mathbf C^H\mathbf C)^{-1}\mathbf C^H$，它们满足 $\mathbf C^H\mathbf P_\perp = \mathbf 0$ 且 $\mathbf P_\perp\vec w_{\mathrm{q}} = \vec 0$。代入 $\vec z = \vec w^{(t)} - \mu\mathbf R\vec w^{(t)}$，便得到 <strong>Frost 投影梯度更新</strong>及其误差收敛条件：</p>
 <p>$$\begin{aligned}
-\vec w^{(t+1)} &= \mathbf P_\perp\bigl(\vec w^{(t)} - \mu\,\mathbf R\vec w^{(t)}\bigr) + \vec w_{\mathrm{q}}\text{，}\\
+\vec w^{(t+1)} &= \mathbf P_\perp\bigl(\vec w^{(t)} - \mu\,\mathbf R\vec w^{(t)}\bigr) + \vec w_{\mathrm{q}},\\
 \vec e^{(t+1)} &\triangleq \vec w^{(t+1)} - \vec w_{\mathrm{LCMV}}\\
-&= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)}\text{，}\\
-0 &\lt  \mu \lt  \frac{2}{\lambda_{\max}(\mathbf P_\perp\mathbf R\mathbf P_\perp)}\text{。}
+&= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)},\\
+0 &\lt  \mu \lt  \frac{2}{\lambda_{\max}(\mathbf P_\perp\mathbf R\mathbf P_\perp)}.
 \end{aligned}\tag{0-34}$$</p>
 <p>写出完整收敛证明：因为当前权重 $\vec w^{(t)}$ 与最优解 $\vec w_{\mathrm{LCMV}}$ 同在约束平面上，差向量 $\vec e^{(t)} = \vec w^{(t)} - \vec w_{\mathrm{LCMV}}$ 满足 $\mathbf C^H\vec e^{(t)} = \vec 0$，从而 $\mathbf P_\perp\vec e^{(t)} = \vec e^{(t)}$。</p>
 <p>又在最优点处，式(0-33)给出的梯度 $\mathbf R\vec w_{\mathrm{LCMV}}$ 落在 $\mathbf C$ 的列空间内，故 $\mathbf P_\perp\mathbf R\vec w_{\mathrm{LCMV}} = \vec 0$。将 $\vec w_{\mathrm{LCMV}} = \mathbf P_\perp\vec w_{\mathrm{LCMV}} + \vec w_{\mathrm{q}}$ 与迭代式相减：</p>
@@ -1575,7 +1576,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 \vec e^{(t+1)} &= \mathbf P_\perp\vec e^{(t)} - \mu\,\mathbf P_\perp\mathbf R\vec w^{(t)}\\
 &\quad + \mu\,\mathbf P_\perp\mathbf R\vec w_{\mathrm{LCMV}}\\
 &= \vec e^{(t)} - \mu\,\mathbf P_\perp\mathbf R\vec e^{(t)}\\
-&= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)}\text{。}
+&= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)}.
 \end{aligned}$$</p>
 <p>在正交补子空间内，厄米算子 $\mathbf P_\perp\mathbf R\mathbf P_\perp$ 的非零特征值全部严格为正。令每条特征模态的衰减因子满足 $\lvert 1 - \mu\lambda_i\rvert \lt  1$，解得充要稳定步长区间 $0 \lt  \mu \lt  2/\lambda_{\max}(\mathbf P_\perp\mathbf R\mathbf P_\perp)$。</p>
 <p>在图 87a 的白噪声加单秩干扰算例中，$\mathbf P_\perp\mathbf R\mathbf P_\perp$ 两个非零特征值为 $\{1, 19/3\}$；从静态初值 $\vec w^{(0)} = \vec w_{\mathrm{q}}$ 出发时，初始误差完全落在特征值 $\lambda_{\max} = 19/3$ 对应的一维子空间内，故取 $\mu^\star = 3/19 \approx 0.1579$ 可单步收敛至闭式 MVDR 解。</p>
@@ -1585,14 +1586,14 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 <p>将残差在当前点作一阶泰勒展开 $\vec r(\vec p^{(t)} + \Delta\vec p) \approx \vec r^{(t)} + \mathbf J^{(t)}\Delta\vec p$（其中雅可比矩阵 $[\mathbf J]_{mi} = \partial r_m / \partial p_i$），并加上阻尼惩罚 $\frac{\lambda_{\mathrm{LM}}}{2}\|\Delta\vec p\|_2^2$（$\lambda_{\mathrm{LM}} \ge 0$）。写出二次近似目标并关于 $\Delta\vec p$ 求梯度令零：</p>
 <p>$$\begin{aligned}
 \tilde J(\Delta\vec p) &= \frac{1}{2}\bigl\|\vec r^{(t)} + \mathbf J^{(t)}\Delta\vec p\bigr\|_2^2\\
-&\quad + \frac{\lambda_{\mathrm{LM}}}{2}\|\Delta\vec p\|_2^2\text{，}\\
-\nabla_{\Delta\vec p}\tilde J &= \mathbf J^{(t)\top}\bigl(\vec r^{(t)} + \mathbf J^{(t)}\Delta\vec p\bigr) + \lambda_{\mathrm{LM}}\Delta\vec p = \vec 0\text{。}
+&\quad + \frac{\lambda_{\mathrm{LM}}}{2}\|\Delta\vec p\|_2^2,\\
+\nabla_{\Delta\vec p}\tilde J &= \mathbf J^{(t)\top}\bigl(\vec r^{(t)} + \mathbf J^{(t)}\Delta\vec p\bigr) + \lambda_{\mathrm{LM}}\Delta\vec p = \vec 0.
 \end{aligned}$$</p>
 <p>移项整理得到 <strong>Gauss–Newton / Levenberg–Marquardt（LM）</strong> 迭代方程：</p>
 <p>$$\begin{aligned}
 &\Bigl(\mathbf J^\top\bigl(\vec p^{(t)}\bigr)\mathbf J\bigl(\vec p^{(t)}\bigr) + \lambda_{\mathrm{LM}}\mathbf I\Bigr)\Delta\vec p^{(t)}\\
-&\qquad = -\mathbf J^\top\bigl(\vec p^{(t)}\bigr)\vec r\bigl(\vec p^{(t)}\bigr)\text{，}\\
-&\vec p^{(t+1)} = \vec p^{(t)} + \Delta\vec p^{(t)}\text{。}
+&\qquad = -\mathbf J^\top\bigl(\vec p^{(t)}\bigr)\vec r\bigl(\vec p^{(t)}\bigr),\\
+&\vec p^{(t+1)} = \vec p^{(t)} + \Delta\vec p^{(t)}.
 \end{aligned}\tag{0-35}$$</p>
 <p>检查阻尼参数的两端极限：当 $\lambda_{\mathrm{LM}}$ 很大时，$\mathbf J^\top\mathbf J$ 可相对忽略，更新步 $\Delta\vec p^{(t)} \approx -\frac{1}{\lambda_{\mathrm{LM}}}\mathbf J^\top\vec r$ 自动退化为稳健的梯度下降；当接近谷底、残差很小时调小 $\lambda_{\mathrm{LM}} \to 0$，它退化为纯 Gauss–Newton 步，享有接近二阶牛顿法的局部快速收敛速度。</p>
 <p>看一个一维极小手算例：用残差 $r(p) = p^2 - 2$ 求解 $\sqrt{2} \approx 1.4142$，从初值 $p^{(0)} = 1$ 出发，有 $r(1) = -1$、雅可比导数 $J(1) = 2p^{(0)} = 2$。代入式(0-35)，纯 Gauss–Newton（$\lambda_{\mathrm{LM}} = 0$）得 $\Delta p = -\frac{2(-1)}{4} = +0.5$、$p^{(1)} = 1.5$；加阻尼 LM（$\lambda_{\mathrm{LM}} = 1$）得 $\Delta p = -\frac{2(-1)}{4 + 1} = +0.4$、$p^{(1)} = 1.4$，步子更稳健且更贴近真值。</p>
@@ -1608,16 +1609,16 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 <p>$$\begin{aligned}
 \ln\frac{P(H_1\mid E)}{P(H_0\mid E)}
 &= \ln\frac{P(H_1)}{P(H_0)}\\
-&\quad + \ln\frac{P(E\mid H_1)}{P(E\mid H_0)}\text{，}\\
-\sigma(\ell) &= \frac{1}{1+e^{-\ell}}\text{，}\\
-\operatorname{softmax}_k(\vec z) &= \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}\text{。}
+&\quad + \ln\frac{P(E\mid H_1)}{P(E\mid H_0)},\\
+\sigma(\ell) &= \frac{1}{1+e^{-\ell}},\\
+\operatorname{softmax}_k(\vec z) &= \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}.
 \end{aligned}\tag{0-36}$$</p>
 <ul>
 <li><strong>实高斯分布与三大估计准则（MLE / MAP / MMSE）</strong>：$M$ 维实高斯 $\vec x \sim \mathcal N(\vec\mu, \boldsymbol{\Sigma})$（$\boldsymbol{\Sigma} \succ \mathbf 0$）的概率密度为：</li>
 </ul>
 <p>$$\begin{aligned}
   p(\vec x) &= (2\pi)^{-M/2}(\det\boldsymbol{\Sigma})^{-1/2}\\
-  &\quad \times \exp\!\left(-\frac{1}{2}(\vec x-\vec\mu)^\top\boldsymbol{\Sigma}^{-1}(\vec x-\vec\mu)\right)\text{。}
+  &\quad \times \exp\!\left(-\frac{1}{2}(\vec x-\vec\mu)^\top\boldsymbol{\Sigma}^{-1}(\vec x-\vec\mu)\right).
   \end{aligned}$$</p>
 <p>从含噪观测 $\vec x$ 反推未知参数 $\theta$ 有三种常用口径：</p>
 <ul>
@@ -1629,7 +1630,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
     \mathbb{E}\bigl[(\theta - \hat\theta)^2 \mid \vec x\bigr]
     &= \mathbb{E}\bigl[(\theta - \mu_{\theta|\vec x} + \mu_{\theta|\vec x} - \hat\theta)^2 \mid \vec x\bigr]\\
     &= \operatorname{Var}(\theta\mid\vec x) + (\hat\theta - \mu_{\theta|\vec x})^2
-    \ge \operatorname{Var}(\theta\mid\vec x)\text{，}
+    \ge \operatorname{Var}(\theta\mid\vec x),
     \end{aligned}$$</p>
 <p>交叉项因 $\mathbb{E}[\theta - \mu_{\theta|\vec x}\mid\vec x] = 0$ 消去，故后验期望 $\hat\theta_{\mathrm{MMSE}} = \mathbb{E}[\theta\mid\vec x]$ 唯一最优（线性高斯情形下 MAP 与 MMSE 重合，即 §0.5.3 维纳与卡尔曼滤波）。</p>
 </li>
@@ -1640,15 +1641,15 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}\text{。}
 <p><strong>恰当（Proper）复高斯与实信号 DFT 端点非圆对称例外</strong></p>
 <p>刻画频域复随机向量 $\vec z = \vec u + \mathrm{j}\vec v \in \mathbb{C}^M$ 的二阶统计特性时，单看厄米协方差 $\mathbf R_{zz} = \mathbb{E}[(\vec z - \vec\mu)(\vec z - \vec\mu)^H]$ 还不够，还须检查不取共轭的<strong>伪协方差（pseudo-covariance）</strong> $\mathbf C_{zz} = \mathbb{E}[(\vec z - \vec\mu)(\vec z - \vec\mu)^\top]$。在零均值标量 $z = u + \mathrm{j}v$ 上展开两者：</p>
 <p>$$\begin{aligned}
-R_{zz} &= \mathbb{E}[\lvert z\rvert^2] = \sigma_u^2 + \sigma_v^2\text{，}\\
-C_{zz} &= \mathbb{E}[z^2] = (\sigma_u^2 - \sigma_v^2) + \mathrm{j}\,2\mathbb{E}[uv]\text{。}
+R_{zz} &= \mathbb{E}[\lvert z\rvert^2] = \sigma_u^2 + \sigma_v^2,\\
+C_{zz} &= \mathbb{E}[z^2] = (\sigma_u^2 - \sigma_v^2) + \mathrm{j}\,2\mathbb{E}[uv].
 \end{aligned}\tag{0-37}$$</p>
 <p>当且仅当中心化伪协方差 $\mathbf C_{zz} = \mathbf 0$ 时，称 $\vec z$ 为二阶<strong>恰当（Proper）</strong>复随机向量；对标量而言，这意味着实虚部等方差 $\sigma_u^2 = \sigma_v^2$ 且互不相关 $\operatorname{Cov}(u, v) = 0$。恰当向量允许非零均值 $\vec\mu \neq \vec 0$，而更强的<strong>圆对称</strong>要求分布旋转不变 $\vec z \overset{d}{=} e^{\mathrm{j}\alpha}\vec z$，必然强制 $\vec\mu = \vec 0$。在零均值复高斯情形下，恰当性与圆对称性完全等价（Schreier &amp; Scharf 2010）。</p>
 <p><strong>为什么恰当复高斯密度里没有实高斯的系数 $\frac{1}{2}$？</strong> 先看最直观的标量零均值情形 $M = 1$（$z = u + \mathrm{j}v$，总方差 $R_{zz} = \sigma^2$）。因 $C_{zz} = 0$，实部与虚部互不相关且方差各占一半，即 $\sigma_u^2 = \sigma_v^2 = \sigma^2/2$，二维实联合协方差为 $\boldsymbol{\Sigma}_2 = \frac{\sigma^2}{2}\mathbf I_2$。代入二维实高斯密度公式：</p>
 <p>$$\begin{aligned}
 p(u, v) &= \frac{1}{(2\pi)^{2/2}\sqrt{(\sigma^2/2)^2}}\\
 &\quad \times \exp\!\left(-\frac{u^2 + v^2}{2(\sigma^2/2)}\right)\\
-&= \frac{1}{\pi\sigma^2}\exp\!\left(-\frac{\lvert z\rvert^2}{\sigma^2}\right)\text{。}
+&= \frac{1}{\pi\sigma^2}\exp\!\left(-\frac{\lvert z\rvert^2}{\sigma^2}\right).
 \end{aligned}$$</p>
 <p>系数中的两处 $2$ 全部精确抵消！再借助厄米谱分解四步推出一般 $M$ 维 <strong>Proper 复高斯 $\mathcal{CN}(\vec\mu, \mathbf R_{zz})$</strong> 密度：</p>
 <ol>
@@ -1659,22 +1660,22 @@ p(u, v) &= \frac{1}{(2\pi)^{2/2}\sqrt{(\sigma^2/2)^2}}\\
 </ol>
 <p>$$\begin{aligned}
 p(\vec z) &= \prod_{m=1}^M \frac{1}{\pi\lambda_m}\exp\!\left(-\frac{\lvert\tilde z_m\rvert^2}{\lambda_m}\right)\\
-&= \frac{1}{\pi^M\det(\mathbf R_{zz})}\exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr)\text{。}
+&= \frac{1}{\pi^M\det(\mathbf R_{zz})}\exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr).
 \end{aligned}$$</p>
 <p>对 $L$ 帧独立零均值快拍连乘密度并计算 $-\frac{1}{L}\ln\prod_{\ell=1}^L p(\vec z_\ell)$，略去常数 $M\ln\pi$ 并用迹循环律把 $\frac{1}{L}\sum_\ell \vec z_\ell^H\mathbf R_{zz}^{-1}\vec z_\ell$ 改写为 $\operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R})$，便得到平均负对数似然：</p>
 <p>$$\begin{aligned}
 p(\vec z) &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\\
-&\quad \times \exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr)\text{，}\\
+&\quad \times \exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr),\\
 \mathcal L_{\mathrm{NLL}}(\mathbf R_{zz})
 &= -\frac{1}{L}\sum_{\ell=1}^L \ln p(\vec z_\ell) - M\ln\pi\\
-&= \ln\det\mathbf R_{zz} + \operatorname{tr}\!\bigl(\mathbf R_{zz}^{-1}\hat{\mathbf R}\bigr)\text{。}
+&= \ln\det\mathbf R_{zz} + \operatorname{tr}\!\bigl(\mathbf R_{zz}^{-1}\hat{\mathbf R}\bigr).
 \end{aligned}\tag{0-38}$$</p>
 <p>当 $\hat{\mathbf R} \succ \mathbf 0$ 时，仅凭 §0.2.5 的厄米谱分解即可直接证明最大似然解唯一为 $\hat{\mathbf R}_{\mathrm{MLE}} = \hat{\mathbf R}$。</p>
 <p>令正定阵 $\mathbf M = \hat{\mathbf R}^{1/2}\mathbf R_{zz}^{-1}\hat{\mathbf R}^{1/2} \succ \mathbf 0$，记其特征值为 $\mu_1, \ldots, \mu_M > 0$。结合迹循环律 $\operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R}) = \operatorname{tr}(\mathbf M)$ 与 $\det\mathbf M = \det(\hat{\mathbf R}) / \det(\mathbf R_{zz})$，可得：</p>
 <p>$$\begin{aligned}
 \mathcal L_{\mathrm{NLL}}(\mathbf R_{zz}) - \mathcal L_{\mathrm{NLL}}(\hat{\mathbf R})
 &= \operatorname{tr}(\mathbf M) - M - \ln\det\mathbf M\\
-&= \sum_{m=1}^M \bigl(\mu_m - 1 - \ln\mu_m\bigr) \ge 0\text{。}
+&= \sum_{m=1}^M \bigl(\mu_m - 1 - \ln\mu_m\bigr) \ge 0.
 \end{aligned}$$</p>
 <p>因标量函数 $g(x) = x - 1 - \ln x$ 在 $x > 0$ 上满足 $g'(x) = 1 - 1/x$，在 $(0, 1)$ 递减、在 $(1, \infty)$ 递增且 $g(1) = 0$，故各项均非负；当且仅当全部 $\mu_m = 1$、即 $\mathbf M = \mathbf I_M$ 且 $\mathbf R_{zz} = \hat{\mathbf R}$ 时取等。如需从矩阵微分视角复核驻点，亦可参见 <a href="18_appendix-advanced-math.html#sec-18-4-1">附录 C §18.4.1</a> 式(18-8)。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -1712,79 +1713,80 @@ p(\vec z) &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\\
 <p>$$\begin{aligned}
 C_{XX}[k] &= \mathbb{E}\bigl[X[k]^2\bigr]\\
 &= \frac{1}{N}\sum_{n,m=0}^{N-1} \mathbb{E}[x[n]x[m]]\,e^{-\mathrm{j}\frac{2\pi}{N}k(n+m)}\\
-&= \frac{\sigma^2}{N}\sum_{n=0}^{N-1} e^{-\mathrm{j}\frac{4\pi}{N}kn}\text{。}
+&= \frac{\sigma^2}{N}\sum_{n=0}^{N-1} e^{-\mathrm{j}\frac{4\pi}{N}kn}.
 \end{aligned}$$</p>
 <p>当 $1 \le k \lt  N/2$ 时，$2k$ 不是 $N$ 的整数倍，由 §0.2.3 单位根正交和知 $C_{XX}[k] = 0$（严格圆对称）；唯独直流 $k = 0$ 与奈奎斯特 $k = N/2$ 处 $e^{-\mathrm{j}\frac{4\pi}{N}kn} \equiv 1$，故 $C_{XX}[0] = C_{XX}[N/2] = \sigma^2 \neq 0$。这两个端点是纯实数高斯变量，严格写对数似然时须乘回系数 $\frac{1}{2}$。</p>
 <p>含隐变量的 EM 算法、KL / Itakura–Saito 散度、IS-NMF 乘性更新以及超高斯拉普拉斯、cACG 等声学非高斯先验，收录于 <a href="18_appendix-advanced-math.html#sec-18-5-1">附录 C §18.5.1</a>–<a href="18_appendix-advanced-math.html#sec-18-5-2">§18.5.2</a>。</p>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-5-2">0.5.2 Fisher 信息与克拉美–罗下界（CRLB）</h3>
-<p><strong>几何直觉：为什么 Fisher 信息等于对数似然的“峰顶曲率”？</strong> 观察对数似然函数 $\ln p(\vec x; \theta)$ 在真值处的形状：如果峰顶又尖又陡，参数偏离一点就会使似然值骤降，其负二阶导曲率 $I(\theta) = -\mathbb{E}[\partial_\theta^2\ln p] = \mathbb{E}[(\partial_\theta\ln p)^2]$ 很大，说明观测数据能把估计误差压得很窄。</p>
-<p>反之若峰顶平缓宽阔、曲率很小，微弱噪声就会把极大似然峰值大幅拖偏，方差下界随之增大。</p>
+<p>一次观测 $\vec x$ 给出一条对数似然曲线。曲线在给定参数 $\theta$ 处的负二阶导数称为观测信息，其大小会随数据变化。固定真值，按该真值下的分布对观测取期望，在下述正则条件下得到 Fisher 信息 $I(\theta)=-\mathbb{E}[\partial_\theta^2\ln p]=\mathbb{E}[(\partial_\theta\ln p)^2]$。</p>
+<p>若参数略微偏离真值便使期望对数似然明显下降，信息量就大；曲线越平缓，可从观测中区分的小变化越有限。单次观测的峰可以偏离真值。</p>
 <p>本节假定概率密度关于参数 $\vec\theta \in \mathbb{R}^P$ 可微、积分支撑域不随参数变化、求导与积分可交换，且 Fisher 信息矩阵有限正定。在这些正则条件下，任何无偏估计量 $\hat{\vec\theta}(\vec x)$（$\mathbb{E}[\hat{\vec\theta}] = \vec\theta$）的误差协方差都存在不可突破的理论下限——<strong>克拉美—罗下界（CRLB）</strong>，由 <strong>Fisher 信息矩阵（FIM）</strong> $\mathbf I(\vec\theta)$ 的逆给出：</p>
 <p>$$\begin{aligned}
-\operatorname{Cov}(\hat{\vec\theta}) &= \mathbb{E}\!\bigl[(\hat{\vec\theta} - \vec\theta)(\hat{\vec\theta} - \vec\theta)^\top\bigr] \succeq \mathbf I^{-1}(\vec\theta)\text{，}\\
+\operatorname{Cov}(\hat{\vec\theta}) &= \mathbb{E}\!\bigl[(\hat{\vec\theta} - \vec\theta)(\hat{\vec\theta} - \vec\theta)^\top\bigr] \succeq \mathbf I^{-1}(\vec\theta),\\
 &[\mathbf I(\vec\theta)]_{ij}\\
-&\quad = \mathbb{E}\!\bigl[\partial_{\theta_i}\ln p(\vec x;\vec\theta)\,\partial_{\theta_j}\ln p(\vec x;\vec\theta)\bigr]\text{，}\\
+&\quad = \mathbb{E}\!\bigl[\partial_{\theta_i}\ln p(\vec x;\vec\theta)\,\partial_{\theta_j}\ln p(\vec x;\vec\theta)\bigr],\\
 [\mathbf I(\vec\theta)]_{ij}^{\mathrm{SB}} &= L\operatorname{tr}\!\bigl(\mathbf C^{-1}\partial_i\mathbf C\,\mathbf C^{-1}\partial_j\mathbf C\bigr)\\
-&\quad + 2L\operatorname{Re}\!\bigl\{(\partial_i\vec\mu)^H\mathbf C^{-1}(\partial_j\vec\mu)\bigr\}\text{。}
+&\quad + 2L\operatorname{Re}\!\bigl\{(\partial_i\vec\mu)^H\mathbf C^{-1}(\partial_j\vec\mu)\bigr\}.
 \end{aligned}\tag{0-39}$$</p>
 <p>先推导标量情形的一维 CRLB，看清它本质上就是柯西—施瓦茨不等式。利用 $\partial_\theta p = p\,\partial_\theta\ln p$，分别对无偏条件 $\int \hat\theta p\,\mathrm{d}\vec x = \theta$ 与归一条件 $\int p\,\mathrm{d}\vec x = 1$ 关于 $\theta$ 求导：</p>
 <p>$$\begin{aligned}
-\int \hat\theta(\vec x)\,\bigl(\partial_\theta\ln p\bigr)\,p(\vec x;\theta)\,\mathrm{d}\vec x &= 1\text{，}\\
-\int \bigl(\partial_\theta\ln p\bigr)\,p(\vec x;\theta)\,\mathrm{d}\vec x &= 0\text{，}\\
-\mathbb{E}\bigl[(\hat\theta - \theta)\,(\partial_\theta\ln p)\bigr] &= 1 - \theta\cdot 0 = 1\text{，}\\
+\int \hat\theta(\vec x)\,\bigl(\partial_\theta\ln p\bigr)\,p(\vec x;\theta)\,\mathrm{d}\vec x &= 1,\\
+\int \bigl(\partial_\theta\ln p\bigr)\,p(\vec x;\theta)\,\mathrm{d}\vec x &= 0,\\
+\mathbb{E}\bigl[(\hat\theta - \theta)\,(\partial_\theta\ln p)\bigr] &= 1 - \theta\cdot 0 = 1,\\
 1 &= \Bigl(\mathbb{E}\bigl[(\hat\theta - \theta)\,(\partial_\theta\ln p)\bigr]\Bigr)^2\\
 &\le \mathbb{E}\bigl[(\hat\theta - \theta)^2\bigr]\,\mathbb{E}\bigl[(\partial_\theta\ln p)^2\bigr]\\
-&= \operatorname{Var}(\hat\theta)\,I(\theta)\text{，}\\
-\operatorname{Var}(\hat\theta) &\ge \frac{1}{I(\theta)}\text{。}
+&= \operatorname{Var}(\hat\theta)\,I(\theta),\\
+\operatorname{Var}(\hat\theta) &\ge \frac{1}{I(\theta)}.
 \end{aligned}$$</p>
 <p>对 $L$ 帧独立恰当复高斯观测 $\vec x_\ell \sim \mathcal{CN}(\vec\mu(\vec\theta), \mathbf C(\vec\theta))$，式(0-39)末行的 <strong>Slepian–Bangs 公式</strong>同时计入了协方差变化项与均值变化项（Stoica &amp; Nehorai 1989, 1990；Kay 1993）。</p>
 <p>当噪声为与参数无关的白噪声 $\mathbf C = \sigma_v^2\mathbf I_M$（$\partial_i\mathbf C = \mathbf 0$）时，迹项归零。定义第 $\ell$ 帧白噪声残差为 $\vec v_\ell \triangleq \vec x_\ell - \vec\mu(\vec\theta) \sim \mathcal{CN}(\vec 0, \sigma_v^2\mathbf I_M)$。</p>
 <p>由式(0-38)知 $\ln p = -\frac{1}{\sigma_v^2}\sum_\ell \vec v_\ell^H\vec v_\ell + \text{const}$，求偏导得得分函数 $s_i = \frac{2}{\sigma_v^2}\sum_\ell \operatorname{Re}\{(\partial_{\theta_i}\vec\mu)^H\vec v_\ell\}$。</p>
 <p>把 $2\operatorname{Re}\{a\} = a + a^*$ 展开求 $\mathbb{E}[s_i s_j]$，因圆对称噪声伪协方差 $\mathbb{E}[\vec v_\ell\vec v_\ell^\top] = \mathbf 0$，不共轭交叉项消失，化为 $[\mathbf I(\vec\theta)]_{ij} = \frac{2L}{\sigma_v^2}\operatorname{Re}\{(\partial_i\vec\mu)^H(\partial_j\vec\mu)\}$。</p>
-<p>下面直接利用 §0.2.5 式(0-17)的 $2\times 2$ 矩阵求逆公式，完整算出双麦窄带 TDOA 定位下界。设观测均值 $\vec\mu(\tau, \varphi) = A e^{\mathrm{j}\varphi}[1,\ e^{-\mathrm{j}\omega\tau}]^\top$，信噪比 $\mathrm{SNR} = \lvert A\rvert^2/\sigma_v^2$。分别对时延 $\tau$ 与源初相 $\varphi$ 求偏导：</p>
+<p>下面直接利用 §0.2.5 式(0-17)的 $2\times 2$ 矩阵求逆公式，完整算出双麦窄带 TDOA 定位下界。取麦 1 为参考，定义 $\tau=t_2-t_1$、$\varphi$ 为参考麦处的初相。两麦观测均值为 $\vec\mu(\tau, \varphi) = A e^{\mathrm{j}\varphi}[1,\ e^{-\mathrm{j}\omega\tau}]^\top$，信噪比 $\mathrm{SNR} = \lvert A\rvert^2/\sigma_v^2$。分别对时延 $\tau$ 与源初相 $\varphi$ 求偏导：</p>
 <p>$$\begin{aligned}
-\partial_\tau\vec\mu &= A e^{\mathrm{j}\varphi}\begin{bmatrix}0\\ -\mathrm{j}\omega e^{-\mathrm{j}\omega\tau}\end{bmatrix}\text{，}\\
-\partial_\varphi\vec\mu &= \mathrm{j}A e^{\mathrm{j}\varphi}\begin{bmatrix}1\\ e^{-\mathrm{j}\omega\tau}\end{bmatrix}\text{。}
+\partial_\tau\vec\mu &= A e^{\mathrm{j}\varphi}\begin{bmatrix}0\\ -\mathrm{j}\omega e^{-\mathrm{j}\omega\tau}\end{bmatrix},\\
+\partial_\varphi\vec\mu &= \mathrm{j}A e^{\mathrm{j}\varphi}\begin{bmatrix}1\\ e^{-\mathrm{j}\omega\tau}\end{bmatrix}.
 \end{aligned}$$</p>
 <p>逐项代入白噪声 Slepian–Bangs 公式，注意 $(\partial_\tau\vec\mu)^H$ 把 $-\mathrm{j}\omega$ 共轭为 $+\mathrm{j}\omega$，得到 $2\times 2$ 联合 FIM：</p>
 <p>$$\begin{aligned}
-I_{\tau\tau} &= \frac{2L}{\sigma_v^2}\omega^2\lvert A\rvert^2 = 2L\omega^2\mathrm{SNR}\text{，}\\
-I_{\varphi\varphi} &= \frac{2L}{\sigma_v^2}(2\lvert A\rvert^2) = 4L\mathrm{SNR}\text{，}\\
-I_{\tau\varphi} &= \frac{2L}{\sigma_v^2}\operatorname{Re}\!\bigl\{(+\mathrm{j}\omega)(+\mathrm{j})\lvert A\rvert^2\bigr\} = -2L\omega\mathrm{SNR}\text{。}
+I_{\tau\tau} &= \frac{2L}{\sigma_v^2}\omega^2\lvert A\rvert^2 = 2L\omega^2\mathrm{SNR},\\
+I_{\varphi\varphi} &= \frac{2L}{\sigma_v^2}(2\lvert A\rvert^2) = 4L\mathrm{SNR},\\
+I_{\tau\varphi} &= \frac{2L}{\sigma_v^2}\operatorname{Re}\!\bigl\{(+\mathrm{j}\omega)(+\mathrm{j})\lvert A\rvert^2\bigr\} = -2L\omega\mathrm{SNR}.
 \end{aligned}$$</p>
 <p>若源初相 $\varphi$ 已知（主动导频测距），时延方差下界为 $1/I_{\tau\tau}$；在被动语音定位中初相 $\varphi$ 未知，按式(0-17)对 $2\times 2$ 矩阵 $\mathbf I$ 求逆可得 $[\mathbf I^{-1}]_{11} = \frac{I_{\varphi\varphi}}{I_{\tau\tau}I_{\varphi\varphi} - I_{\tau\varphi}^2} = (I_{\tau\tau} - I_{\tau\varphi}^2 / I_{\varphi\varphi})^{-1}$。</p>
 <p>由此算出有效信息量 $I_{\mathrm{eff}}(\tau) = L\omega^2\mathrm{SNR}$——未知初相正好扣掉一半信息量，使时延标准差下界展宽为 $\sqrt{2}$ 倍（一般高维分块舒尔补见 <a href="18_appendix-advanced-math.html#sec-18-3-2">附录 C §18.3.2</a> 式(18-5)）。</p>
 <p><img alt="图123 Fisher 信息曲率直觉与二维参数舒尔补边际投影展宽" src="../figures/fig123_fisher_curvature_schur_crlb.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>读图 123 时，可对照左右两幅子图理解一维曲率与多维耦合下界：</p>
 <ul>
-<li><strong>子图 (a) 对数似然峰顶曲率即 Fisher 信息</strong>：高信噪比下似然峰尖锐陡峭、曲率 $I(\tau)$ 大，无偏方差下界窄；低信噪比下似然峰平缓、曲率小，误差下界显著放宽。</li>
+<li><strong>子图 (a) 期望对数似然的局部曲率</strong>：两条曲线用 $-\tfrac12 I(\tau)(\Delta\tau)^2$ 表示真值附近的期望对数似然变化。曲率越大，时延的标准差下界 $1/\sqrt{I(\tau)}$ 越小。</li>
 <li><strong>子图 (b) 二维 $(\tau, \varphi)$ 倾斜置信椭圆与舒尔补边际投影</strong>：已知初相相当于沿水平切片取截面，宽度较窄；未知初相须把倾斜椭圆整体垂直投影到 $\tau$ 轴上，边际标准差下界恰好展宽为 $\sqrt{2}$ 倍。</li>
 </ul>
 <p>在<a href="04_doa-estimation.html#sec-4-6-5">第 4 章 §4.6.5</a> 估计未知声源个数 $K$ 时，单纯最大化似然会无节制偏爱更多参数，因此需通过<strong>信息准则（AIC / MDL）</strong>给负对数似然加上自由度惩罚 $p_k$。在复高斯空间白噪声模型下，$k$ 个信号特征值与 $k$ 维正交信号子空间的独立实自由度为 $p_k = k(2M - k)$（不含与 $k$ 无关的噪声方差自由度 $+1$；逐项计数见<a href="04_doa-estimation.html#sec-4-6-5">第 4 章 §4.6.5</a>）。$\mathrm{MDL}$ 因惩罚系数含 $\ln L$ 而在大快拍下具强一致性，Wax–Kailath（1985）准则则用末尾 $M - k$ 个噪声特征值的几何均值与算术均值之比刻画噪声白度：</p>
 <p>$$\begin{aligned}
-I_{\mathrm{eff}}(\tau) &= I_{\tau\tau} - \frac{I_{\tau\varphi}^2}{I_{\varphi\varphi}} = L\omega^2\mathrm{SNR}\text{，}\\
-\operatorname{Var}(\hat\tau) &\ge \frac{1}{4\pi^2 f^2 L\,\mathrm{SNR}}\text{，}\\
-\mathrm{AIC}(k) &= -2\ln\mathcal L(\hat{\vec\theta}_k) + 2p_k\text{，}\\
-\mathrm{MDL}(k) &= -\ln\mathcal L(\hat{\vec\theta}_k) + \frac{1}{2}p_k\ln L\text{，}\\
--\ln\mathcal L_{\mathrm{WK}}(k) &= -L(M - k)\ln\!\left(\frac{G_k}{A_k}\right)\text{，}\\
-G_k &= \Bigl(\prod_{i=k+1}^M \hat\lambda_i\Bigr)^{1/(M-k)}\text{，}\\
-A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i\text{。}
+I_{\mathrm{eff}}(\tau) &= I_{\tau\tau} - \frac{I_{\tau\varphi}^2}{I_{\varphi\varphi}} = L\omega^2\mathrm{SNR},\\
+\operatorname{Var}(\hat\tau) &\ge \frac{1}{4\pi^2 f^2 L\,\mathrm{SNR}},\\
+\mathrm{AIC}(k) &= -2\ln\mathcal L(\hat{\vec\theta}_k) + 2p_k,\\
+\mathrm{MDL}(k) &= -\ln\mathcal L(\hat{\vec\theta}_k) + \frac{1}{2}p_k\ln L,\\
+-\ln\mathcal L_{\mathrm{WK}}(k) &= -L(M - k)\ln\!\left(\frac{G_k}{A_k}\right),\\
+G_k &= \Bigl(\prod_{i=k+1}^M \hat\lambda_i\Bigr)^{1/(M-k)},\\
+A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 \end{aligned}\tag{0-40}$$</p>
 <p>留意 Wax–Kailath 似然与 §0.1.2 均值不等式的直接联系：由算术—几何均值不等式（AM–GM），末尾 $M - k$ 个正噪声特征值的几何均值永远不超过算术均值，故括号内比值 $\le 1$、取负对数恒非负。当且仅当所有噪声特征值严格相等（纯白噪声平坦基底）时，该负对数似然归零；若错误多估声源数，虽然能微弱压低似然项，却会触发自由度惩罚项 $\frac{1}{2}p_k\ln L$ 陡增。</p>
-<p>补充一条跨越第 0 章与第 2、4 章的等价关系：将双麦几何 $\tau = (d\sin\theta)/c$ 代入式(0-40)，其下界与假定每帧复源幅 $s_\ell = A_\ell e^{\mathrm{j}\varphi_\ell}$ 均独立未知的确定性 CRLB 在 $M = 2$ 时完全相等。原因在于：实幅度偏导 $\partial_A\vec\mu$ 与时延偏导 $\partial_\tau\vec\mu$ 在 $\operatorname{Re}\{\cdot\}$ 内积下严格正交，未知实幅不折损时延信息；而在双麦模型中，无论各帧共享初相还是独立初相，每帧可提取的时延信息都只来自两麦含噪相位之差，两路噪声叠加恰好使每帧信息减半。</p>
+<p>补充一条跨越第 0 章与第 2、4 章的等价关系：在本书坐标中 $\tau=t_2-t_1=-d\sin\theta/c$。改以 $\tau_{12}=t_1-t_2$ 为参数时，信息矩阵的交叉项 $I_{\tau\varphi}$ 翻号；式(0-40)使用交叉项的平方，时延方差下界保持不变。</p>
+<p>按此几何关系换算为角度下界后，其下界与假定每帧复源幅 $s_\ell = A_\ell e^{\mathrm{j}\varphi_\ell}$ 均独立未知的确定性 CRLB 在 $M = 2$ 时完全相等。原因在于：实幅度偏导 $\partial_A\vec\mu$ 与时延偏导 $\partial_\tau\vec\mu$ 在 $\operatorname{Re}\{\cdot\}$ 内积下严格正交，未知实幅不折损时延信息；而在双麦模型中，无论各帧共享初相还是独立初相，每帧可提取的时延信息都只来自两麦含噪相位之差，两路噪声叠加恰好使每帧信息减半。</p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-5-3">0.5.3 维纳滤波（Wiener–Hopf）与卡尔曼滤波</h3>
 <p><strong>一、高斯—马尔可夫定理与广义最小二乘（GLS / WLS）</strong>（<a href="04_doa-estimation.html#sec-4-4">第 4 章 §4.4</a>、<a href="07_wpe-dereverberation.html#sec-7-2">第 7 章 §7.2</a> 与<a href="16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>）</p>
 <p>考虑含噪线性模型 $\vec b = \mathbf A\vec x_* + \vec n$，其中 $\mathbf A \in \mathbb{C}^{m\times p}$ 列满秩，噪声零均值且已知正定协方差 $\mathbf C_{nn} = \mathbb{E}[\vec n\vec n^H] \succ \mathbf 0$。当各通道噪声强弱不等或存在相关时，普通最小二乘（OLS）平等对待所有通道不再最优。</p>
 <p>沿用 §0.3.2 的 <strong>Cholesky 预白化</strong>思路：分解 $\mathbf C_{nn} = \mathbf L\mathbf L^H$，对观测方程两边左乘白化阵 $\mathbf W = \mathbf L^{-1}$ 得 $\tilde{\vec b} = \tilde{\mathbf A}\vec x_* + \tilde{\vec n}$，此时白化噪声协方差还原为 $\mathbf I_m$。</p>
 <p>利用 $\mathbf W^H\mathbf W = \mathbf C_{nn}^{-1}$，在白化空间求普通最小二乘：</p>
 <p>$$\min_{\vec x}\|\tilde{\mathbf A}\vec x - \tilde{\vec b}\|_2^2
-= (\mathbf A\vec x - \vec b)^H\mathbf C_{nn}^{-1}(\mathbf A\vec x - \vec b)\text{，}$$</p>
+= (\mathbf A\vec x - \vec b)^H\mathbf C_{nn}^{-1}(\mathbf A\vec x - \vec b),$$</p>
 <p>由此得到广义最小二乘（GLS / WLS）闭式解与加权正交性：</p>
 <p>$$\begin{aligned}
-\hat{\vec x}_{\mathrm{GLS}} &= \bigl(\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A\bigr)^{-1}\mathbf A^H\mathbf C_{nn}^{-1}\vec b\text{，}\\
-\operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}) &= \bigl(\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A\bigr)^{-1}\text{，}\\
-\mathbf A^H\mathbf C_{nn}^{-1}(\mathbf A\hat{\vec x}_{\mathrm{GLS}} - \vec b) &= \vec 0\text{，}\\
-\operatorname{Cov}(\tilde{\vec x}) - \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}) &= \mathbf D\mathbf C_{nn}\mathbf D^H \succeq \mathbf 0\text{。}
+\hat{\vec x}_{\mathrm{GLS}} &= \bigl(\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A\bigr)^{-1}\mathbf A^H\mathbf C_{nn}^{-1}\vec b,\\
+\operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}) &= \bigl(\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A\bigr)^{-1},\\
+\mathbf A^H\mathbf C_{nn}^{-1}(\mathbf A\hat{\vec x}_{\mathrm{GLS}} - \vec b) &= \vec 0,\\
+\operatorname{Cov}(\tilde{\vec x}) - \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}) &= \mathbf D\mathbf C_{nn}\mathbf D^H \succeq \mathbf 0.
 \end{aligned}\tag{0-41}$$</p>
 <p>下面证明<strong>高斯—马尔可夫（Gauss–Markov）最佳线性无偏估计（BLUE）定理</strong>：记 $\mathbf G_{\mathrm{GLS}} = (\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A)^{-1}\mathbf A^H\mathbf C_{nn}^{-1}$，把任意其他线性无偏估计写为 $\tilde{\vec x} = (\mathbf G_{\mathrm{GLS}} + \mathbf D)\vec b$。</p>
 <p>由无偏条件 $(\mathbf G_{\mathrm{GLS}} + \mathbf D)\mathbf A = \mathbf I_p$ 结合 $\mathbf G_{\mathrm{GLS}}\mathbf A = \mathbf I_p$，立即给出 $\mathbf D\mathbf A = \mathbf 0$，展开估计协方差：</p>
@@ -1793,29 +1795,29 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i\text{。}
 &= \mathbf G_{\mathrm{GLS}}\mathbf C_{nn}\mathbf G_{\mathrm{GLS}}^H
 + \mathbf G_{\mathrm{GLS}}\mathbf C_{nn}\mathbf D^H\\
 &\quad + \mathbf D\mathbf C_{nn}\mathbf G_{\mathrm{GLS}}^H
-+ \mathbf D\mathbf C_{nn}\mathbf D^H\text{。}
++ \mathbf D\mathbf C_{nn}\mathbf D^H.
 \end{aligned}$$</p>
 <p>因交叉项严格消去：</p>
 <p>$$\begin{aligned}
 \mathbf G_{\mathrm{GLS}}\mathbf C_{nn}\mathbf D^H
 &= (\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A)^{-1}\mathbf A^H\mathbf D^H\\
-&= (\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A)^{-1}(\mathbf D\mathbf A)^H = \mathbf 0\text{，}
+&= (\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A)^{-1}(\mathbf D\mathbf A)^H = \mathbf 0,
 \end{aligned}$$</p>
 <p>于是得到：</p>
 <p>$$\begin{aligned}
 \operatorname{Cov}(\tilde{\vec x})
 &= \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}) + \mathbf D\mathbf C_{nn}\mathbf D^H\\
-&\succeq \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}})\text{，}
+&\succeq \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}),
 \end{aligned}$$</p>
 <p>全程无需高斯分布假设。</p>
 <p>有趣的是，当两通道噪声强正相关时，GLS 甚至会给高噪通道分配<strong>负权重</strong>。例如取 $\mathbf A = [1, 1]^\top$ 与如下噪声协方差：</p>
-<p>$$\mathbf C_{nn} = \begin{bmatrix}1 & 1.2\\ 1.2 & 2\end{bmatrix}\text{，}$$</p>
+<p>$$\mathbf C_{nn} = \begin{bmatrix}1 & 1.2\\ 1.2 & 2\end{bmatrix},$$</p>
 <p>最优权重为 $[+1.333, -0.333]^\top$（和仍为 $1$），借通道相减抵消共模噪声。</p>
 <p><strong>二、维纳—霍夫（Wiener–Hopf）正交原理与 MVDR 串联等价性</strong></p>
 <p>当随机目标信号 $s$（方差 $\phi_s$）与多麦观测 $\vec x$ 的互相关向量为 $\vec r_{xs} = \mathbb{E}[\vec x s^*]$ 时，把线性估计误差的均方值展开为：</p>
 <p>$$\begin{aligned}
 \mathrm{MSE}(\vec w) &= \mathbb{E}\bigl[\lvert s - \vec w^H\vec x\rvert^2\bigr]\\
-&= \phi_s - \vec w^H\vec r_{xs} - \vec r_{xs}^H\vec w + \vec w^H\mathbf R_{xx}\vec w\text{。}
+&= \phi_s - \vec w^H\vec r_{xs} - \vec r_{xs}^H\vec w + \vec w^H\mathbf R_{xx}\vec w.
 \end{aligned}$$</p>
 <p>按式(0-30)令 $\nabla_{\vec w^*}\mathrm{MSE} = -\vec r_{xs} + \mathbf R_{xx}\vec w = \vec 0$，便得到<strong>维纳—霍夫方程</strong> $\vec w_{\mathrm{W}} = \mathbf R_{xx}^{-1}\vec r_{xs}$ 与<strong>正交原理</strong>（最优估计残差与观测空间正交）。</p>
 <p>再考察单源加独立总干扰噪声模型 $\vec x = \vec a s + \vec n$。全书统一以 $\mathbf R_{nn}$ 记总干扰加噪声协方差，故 $\mathbf R_{xx} = \mathbf R_{nn} + \phi_s\vec a\vec a^H$、$\vec r_{xs} = \phi_s\vec a$。记 $\beta \triangleq \vec a^H\mathbf R_{nn}^{-1}\vec a$，则 MVDR 输出信干噪比为 $\mathrm{SINR}_{\mathrm{MVDR}} = \phi_s\beta$。套用式(0-23) Woodbury 逆计算 $\mathbf R_{xx}^{-1}\vec a$：</p>
@@ -1824,22 +1826,22 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i\text{。}
 &= \mathbf R_{nn}^{-1}\vec a\\
 &\quad - \frac{\phi_s\mathbf R_{nn}^{-1}\vec a\vec a^H\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}\\
 &= \left(1 - \frac{\phi_s\beta}{1+\phi_s\beta}\right)\mathbf R_{nn}^{-1}\vec a\\
-&= \frac{\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}\text{。}
+&= \frac{\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}.
 \end{aligned}$$</p>
 <p>将上式乘以 $\phi_s$ 并凑出 $\vec w_{\mathrm{MVDR}} = \mathbf R_{nn}^{-1}\vec a / \beta$，便证得核心分解定理：多通道维纳滤波严格等价于<strong>无失真 MVDR 空间波束串联单通道实标量维纳后置滤波</strong>（<a href="05_beamforming.html#sec-5-5-1">第 5 章 §5.5.1</a>）：</p>
 <p>$$\begin{aligned}
-\vec w_{\mathrm{W}} &= \mathbf R_{xx}^{-1}\vec r_{xs}\text{，}\\
-\mathbb{E}\!\bigl[(s - \vec w_{\mathrm{W}}^H\vec x)\vec x^H\bigr] &= \vec 0^\top\text{，}\\
-\mathrm{MMSE} &= \phi_s - \vec r_{xs}^H\mathbf R_{xx}^{-1}\vec r_{xs}\text{，}\\
-\vec w_{\mathrm{W}} &= \left(\frac{\mathrm{SINR}_{\mathrm{MVDR}}}{1 + \mathrm{SINR}_{\mathrm{MVDR}}}\right)\vec w_{\mathrm{MVDR}}\text{，}\\
-\mathrm{SINR}_{\mathrm{MVDR}} &= \phi_s\vec a^H\mathbf R_{nn}^{-1}\vec a\text{。}
+\vec w_{\mathrm{W}} &= \mathbf R_{xx}^{-1}\vec r_{xs},\\
+\mathbb{E}\!\bigl[(s - \vec w_{\mathrm{W}}^H\vec x)\vec x^H\bigr] &= \vec 0^\top,\\
+\mathrm{MMSE} &= \phi_s - \vec r_{xs}^H\mathbf R_{xx}^{-1}\vec r_{xs},\\
+\vec w_{\mathrm{W}} &= \left(\frac{\mathrm{SINR}_{\mathrm{MVDR}}}{1 + \mathrm{SINR}_{\mathrm{MVDR}}}\right)\vec w_{\mathrm{MVDR}},\\
+\mathrm{SINR}_{\mathrm{MVDR}} &= \phi_s\vec a^H\mathbf R_{nn}^{-1}\vec a.
 \end{aligned}\tag{0-42}$$</p>
 <p><strong>三、卡尔曼（Kalman）滤波器与 Joseph 稳定化协方差更新</strong>（<a href="06_aec.html#sec-6-6-5">第 6 章 §6.6.5</a> 与<a href="09_source-tracking.html#sec-9-2">第 9 章 §9.2</a>）</p>
 <p><strong>前置复习：一维标量卡尔曼“精度相加”热身</strong>。在进入矩阵递推前，先看如何融合同一个静态位置的两个独立含噪标量估计：上一时刻预测 $\hat s^-$（误差方差 $P^-$）与新传感器读数 $z$（观测方差 $R$）。方差的倒数（$1/P^-$ 与 $1/R$）代表各自的<strong>信息精度</strong>，按精度反比加权融合可得：</p>
 <p>$$\begin{aligned}
-K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
-\hat s^+ &= \hat s^- + K(z - \hat s^-)\text{，}\qquad
-\frac{1}{P^+} = \frac{1}{P^-} + \frac{1}{R}\text{。}
+K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
+\hat s^+ &= \hat s^- + K(z - \hat s^-),\qquad
+\frac{1}{P^+} = \frac{1}{P^-} + \frac{1}{R}.
 \end{aligned}$$</p>
 <p>检验两端极限：若传感器极准（$R \to 0$），增益 $K \to 1$（完全信任新观测）；若传感器噪声极大（$R \to \infty$），增益 $K \to 0$（忽略观测、坚持原预测），且融合后总精度恒高于任一单独来源。矩阵卡尔曼正是这一精度相加规律的高维推广。</p>
 <p>设线性高斯状态空间模型为状态转移 $\vec s_t = \mathbf F\vec s_{t-1} + \vec w_t$（过程噪声 $\vec w_t \sim \mathcal N(\vec 0, \mathbf Q)$）与观测方程 $\vec z_t = \mathbf H\vec s_t + \vec v_t$（观测噪声 $\vec v_t \sim \mathcal N(\vec 0, \mathbf R)$），过程噪声、观测噪声与历史误差彼此独立。分四个步骤完整推出全部递推方程：</p>
@@ -1849,7 +1851,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
    $$\begin{aligned}
    \tilde{\vec s}_{t|t} &= \vec s_t - \hat{\vec s}_{t|t}\\
    &= \tilde{\vec s}_{t|t-1} - \mathbf K(\mathbf H\tilde{\vec s}_{t|t-1} + \vec v_t)\\
-   &= (\mathbf I - \mathbf K\mathbf H)\tilde{\vec s}_{t|t-1} - \mathbf K\vec v_t\text{。}
+   &= (\mathbf I - \mathbf K\mathbf H)\tilde{\vec s}_{t|t-1} - \mathbf K\vec v_t.
    \end{aligned}$$</li>
 <li><strong>Joseph 稳定化协方差公式与逐项展开</strong>：对上式外积取期望 $\mathbf P_{t|t}(\mathbf K) = \mathbb{E}[\tilde{\vec s}_{t|t}\tilde{\vec s}_{t|t}^\top]$，利用 $\tilde{\vec s}_{t|t-1}$ 与 $\vec v_t$ 独立消去交叉项，得到恒为两项半正定合同之和的 <strong>Joseph 形式</strong>，再乘开并归并 $\mathbf S_t = \mathbf H\mathbf P_{t|t-1}\mathbf H^\top + \mathbf R$：</li>
 </ol>
@@ -1857,7 +1859,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
    \mathbf P_{t|t}(\mathbf K)
    &= (\mathbf I - \mathbf K\mathbf H)\mathbf P_{t|t-1}(\mathbf I - \mathbf K\mathbf H)^\top + \mathbf K\mathbf R\mathbf K^\top\\
    &= \mathbf P_{t|t-1} - \mathbf K\mathbf H\mathbf P_{t|t-1}\\
-   &\quad - \mathbf P_{t|t-1}\mathbf H^\top\mathbf K^\top + \mathbf K\mathbf S_t\mathbf K^\top\text{。}
+   &\quad - \mathbf P_{t|t-1}\mathbf H^\top\mathbf K^\top + \mathbf K\mathbf S_t\mathbf K^\top.
    \end{aligned}$$</p>
 <ol start="4">
 <li><strong>迹求导得出最优卡尔曼增益</strong>：设新息协方差 $\mathbf S_t \succ \mathbf 0$。对上式取迹，因转置不改变迹而有 $\operatorname{tr}(\mathbf P_{t|t-1}\mathbf H^\top\mathbf K^\top) = \operatorname{tr}(\mathbf K\mathbf H\mathbf P_{t|t-1})$，再结合对称性与式(0-17)迹循环律求一阶微分：</li>
@@ -1865,21 +1867,21 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>$$\begin{aligned}
    &\operatorname{tr}\!\bigl(\mathbf P_{t|t}(\mathbf K)\bigr)\\
    &\quad = \operatorname{tr}(\mathbf P_{t|t-1}) - 2\operatorname{tr}(\mathbf K\mathbf H\mathbf P_{t|t-1})\\
-   &\qquad + \operatorname{tr}(\mathbf K\mathbf S_t\mathbf K^\top)\text{，}\\
+   &\qquad + \operatorname{tr}(\mathbf K\mathbf S_t\mathbf K^\top),\\
    &\mathrm{d}\operatorname{tr}(\mathbf P_{t|t})\\
-   &\quad = 2\operatorname{tr}\!\bigl((\mathbf S_t\mathbf K^\top - \mathbf H\mathbf P_{t|t-1})\,\mathrm{d}\mathbf K\bigr)\text{。}
+   &\quad = 2\operatorname{tr}\!\bigl((\mathbf S_t\mathbf K^\top - \mathbf H\mathbf P_{t|t-1})\,\mathrm{d}\mathbf K\bigr).
    \end{aligned}$$</p>
 <p>令 $\mathrm{d}\mathbf K$ 的系数矩阵为零，即 $\mathbf K\mathbf S_t = \mathbf P_{t|t-1}\mathbf H^\top$，右乘 $\mathbf S_t^{-1}$ 解出最优增益 $\mathbf K_t$。</p>
 <p>汇总完整卡尔曼递推组如下：</p>
 <p>$$\begin{aligned}
-\hat{\vec s}_{t|t-1} &= \mathbf F\hat{\vec s}_{t-1|t-1}\text{，}\\
-\mathbf P_{t|t-1} &= \mathbf F\mathbf P_{t-1|t-1}\mathbf F^\top + \mathbf Q\text{，}\\
-\vec\nu_t &= \vec z_t - \mathbf H\hat{\vec s}_{t|t-1}\text{，}\qquad
-\mathbf S_t = \mathbf H\mathbf P_{t|t-1}\mathbf H^\top + \mathbf R\text{，}\\
-\mathbf K_t &= \mathbf P_{t|t-1}\mathbf H^\top\mathbf S_t^{-1}\text{，}\\
-\hat{\vec s}_{t|t} &= \hat{\vec s}_{t|t-1} + \mathbf K_t\vec\nu_t\text{，}\\
+\hat{\vec s}_{t|t-1} &= \mathbf F\hat{\vec s}_{t-1|t-1},\\
+\mathbf P_{t|t-1} &= \mathbf F\mathbf P_{t-1|t-1}\mathbf F^\top + \mathbf Q,\\
+\vec\nu_t &= \vec z_t - \mathbf H\hat{\vec s}_{t|t-1},\qquad
+\mathbf S_t = \mathbf H\mathbf P_{t|t-1}\mathbf H^\top + \mathbf R,\\
+\mathbf K_t &= \mathbf P_{t|t-1}\mathbf H^\top\mathbf S_t^{-1},\\
+\hat{\vec s}_{t|t} &= \hat{\vec s}_{t|t-1} + \mathbf K_t\vec\nu_t,\\
 \mathbf P_{t|t} &= (\mathbf I - \mathbf K_t\mathbf H)\mathbf P_{t|t-1}(\mathbf I - \mathbf K_t\mathbf H)^\top\\
-&\quad + \mathbf K_t\mathbf R\mathbf K_t^\top\text{。}
+&\quad + \mathbf K_t\mathbf R\mathbf K_t^\top.
 \end{aligned}\tag{0-43}$$</p>
 <p>为什么工程代码应优先采用 Joseph 形式，而非教科书常见的简写式 $(\mathbf I - \mathbf K_t\mathbf H)\mathbf P_{t|t-1}$？把最优关系 $\mathbf K_t\mathbf S_t = \mathbf P_{t|t-1}\mathbf H^\top$ 代入 Joseph 展开式，后两项 $-\mathbf P_{t|t-1}\mathbf H^\top\mathbf K_t^\top + \mathbf K_t\mathbf S_t\mathbf K_t^\top$ 恰好抵消才化为简写式；一旦定点量化或近似使实际增益偏离为 $\tilde{\mathbf K}_t$，简写式不再等于真实后验协方差，甚至会丢失对称性或出现负特征值。</p>
 <p>Joseph 形式写成两项半正定合同之和，能可靠守住对称半正定性（Bucy &amp; Joseph 1968；见 <code>E00-14</code>）。对<a href="06_aec.html#sec-6-6-5">第 6 章 §6.6.5</a> 的复值频域卡尔曼滤波（FDKF），只需把式(0-43)中的全部实转置 $^\top$ 替换为共轭转置 $^H$，所有性质均保持不变。</p>
@@ -1904,7 +1906,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 &= \frac{e^{\mathrm{j}\kappa d} - e^{-\mathrm{j}\kappa d}}{2\mathrm{j}\kappa d}
 = \frac{\sin(\kappa d)}{\kappa d}\\
 &= \operatorname{sinc}\!\left(\frac{2fd}{c}\right)\qquad
-\left(\operatorname{sinc}(u) \triangleq \frac{\sin(\pi u)}{\pi u}\right)\text{。}
+\left(\operatorname{sinc}(u) \triangleq \frac{\sin(\pi u)}{\pi u}\right).
 \end{aligned}\tag{0-44}$$</p>
 <p>检查边界与物理含义：当 $d \to 0$ 或 $f \to 0$ 时 $\gamma_{\mathrm{3D}} \to 1$（低频长波在两支邻近麦克风上几乎同相，噪声高度相关）；首个空间零相干点恰好落在半波长 $d = \lambda/2$（$\kappa d = \pi$）处。</p>
 <blockquote>
@@ -2166,18 +2168,18 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>$$\begin{aligned}
     \vec u &= \begin{bmatrix}\frac{\sqrt{2}}{2}\cdot\frac{1}{2}\\ \frac{\sqrt{2}}{2}\cdot\frac{\sqrt{3}}{2}\\ \frac{\sqrt{2}}{2}\end{bmatrix}\\
     &= \begin{bmatrix}\frac{\sqrt{2}}{4}\\ \frac{\sqrt{6}}{4}\\ \frac{\sqrt{2}}{2}\end{bmatrix}
-    \approx \begin{bmatrix}0.353553\\ 0.612372\\ 0.707107\end{bmatrix}\text{，}\\
-    \vec p &= 1.5\vec u \approx \begin{bmatrix}0.530330\\ 0.918559\\ 1.060660\end{bmatrix}\ \mathrm{m}\text{，}\\
+    \approx \begin{bmatrix}0.353553\\ 0.612372\\ 0.707107\end{bmatrix},\\
+    \vec p &= 1.5\vec u \approx \begin{bmatrix}0.530330\\ 0.918559\\ 1.060660\end{bmatrix}\ \mathrm{m},\\
     \vec u_{\mathrm{AmbiX}} &= \begin{bmatrix}u_y\\ -u_x\\ u_z\end{bmatrix}
     = \begin{bmatrix}\frac{\sqrt{6}}{4}\\ -\frac{\sqrt{2}}{4}\\ \frac{\sqrt{2}}{2}\end{bmatrix}\\
-    &\approx \begin{bmatrix}0.612372\\ -0.353553\\ 0.707107\end{bmatrix}\text{，}\\
-    \vec p_{\mathrm{AmbiX}} &= 1.5\vec u_{\mathrm{AmbiX}} \approx \begin{bmatrix}0.918559\\ -0.530330\\ 1.060660\end{bmatrix}\ \mathrm{m}\text{。}
+    &\approx \begin{bmatrix}0.612372\\ -0.353553\\ 0.707107\end{bmatrix},\\
+    \vec p_{\mathrm{AmbiX}} &= 1.5\vec u_{\mathrm{AmbiX}} \approx \begin{bmatrix}0.918559\\ -0.530330\\ 1.060660\end{bmatrix}\ \mathrm{m}.
     \end{aligned}$$</p>
 <p>用 SOFA 球面反推核对（偏差精确为 $0.0$）：</p>
 <p>$$\begin{aligned}
     &\bigl[\cos 45^\circ\cos(-30^\circ),\ \cos 45^\circ\sin(-30^\circ),\ \sin 45^\circ\bigr]^\top\\
     &\quad = \left[\frac{\sqrt{6}}{4},\ -\frac{\sqrt{2}}{4},\ \frac{\sqrt{2}}{2}\right]^\top
-    = \vec u_{\mathrm{AmbiX}}\text{。}
+    = \vec u_{\mathrm{AmbiX}}.
     \end{aligned}$$</p>
 <p>对第二方向 $(-60^\circ, 0^\circ)$，有 $\vec u_2 = [-\frac{\sqrt{3}}{2}, \frac{1}{2}, 0]^\top$ 且 $\theta_1 - \theta_2 = 90^\circ$，点积与式(0-5)球面余弦定理均给出 $\cos\gamma = 0 + \frac{\sqrt{2}}{2}\cdot 1\cdot\cos 90^\circ = 0$，即两方向严格正交（$\gamma = 90.0^\circ$）。</p>
 </li>
@@ -2194,11 +2196,11 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>$$\begin{aligned}
 \mathbf R_{zy} &= \begin{bmatrix}0 & -1 & 0\\ 1 & 0 & 0\\ 0 & 0 & 1\end{bmatrix}
 \begin{bmatrix}0 & 0 & 1\\ 0 & 1 & 0\\ -1 & 0 & 0\end{bmatrix}\\
-&= \begin{bmatrix}0 & -1 & 0\\ 0 & 0 & 1\\ -1 & 0 & 0\end{bmatrix}\text{，}\\
+&= \begin{bmatrix}0 & -1 & 0\\ 0 & 0 & 1\\ -1 & 0 & 0\end{bmatrix},\\
 \mathbf R_{yz} &= \begin{bmatrix}0 & 0 & 1\\ 0 & 1 & 0\\ -1 & 0 & 0\end{bmatrix}
 \begin{bmatrix}0 & -1 & 0\\ 1 & 0 & 0\\ 0 & 0 & 1\end{bmatrix}\\
-&= \begin{bmatrix}0 & 0 & 1\\ 1 & 0 & 0\\ 0 & 1 & 0\end{bmatrix}\text{，}\\
-\mathbf R_{zy} - \mathbf R_{yz} &= \begin{bmatrix}0 & -1 & -1\\ -1 & 0 & 1\\ -1 & -1 & 0\end{bmatrix}\text{。}
+&= \begin{bmatrix}0 & 0 & 1\\ 1 & 0 & 0\\ 0 & 1 & 0\end{bmatrix},\\
+\mathbf R_{zy} - \mathbf R_{yz} &= \begin{bmatrix}0 & -1 & -1\\ -1 & 0 & 1\\ -1 & -1 & 0\end{bmatrix}.
 \end{aligned}$$</p>
 <ul>
 <li><strong>（1）正交性与非交换性</strong>：核验 $\mathbf R_{zy}^\top\mathbf R_{zy} = \mathbf I_3$（误差 $0.0$）、$\det\mathbf R_{zy} = +1.0$。作用在 $\vec e_x$ 上取首列得 $\mathbf R_{zy}\vec e_x = [0, 0, -1]^\top$，而 $\mathbf R_{yz}\vec e_x = [0, 1, 0]^\top$；差矩阵含 $6$ 个 $\pm 1$ 元素，故 $\|\mathbf R_{zy} - \mathbf R_{yz}\|_F = \sqrt{6} \approx 2.449490$。</li>
@@ -2206,7 +2208,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 </ul>
 <p><a id="e00-03"></a></p>
 <span id="sec-33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-47cc4079fe">E00-03：复相量合成、微秒级时延相位斜率与幅值/功率分贝换算</h3>
-<p><strong>题目。</strong> （1）在 $f_0 = 1000\ \mathrm{Hz}$ 下计算直达单位相量与滞后 $\tau_q = 250\ \mu\mathrm{s}$ 及 $\tau_d = 500\ \mu\mathrm{s}$ 两路相量的合成模长与相位；（2）已知纯时延通道在 $\{500, 1500, 2500\}\ \mathrm{Hz}$ 处的解缠绕相位为 $\{-\pi/8, -3\pi/8, -5\pi/8\}\ \mathrm{rad}$，检验线性关系并反推群延迟 $\tau_0$；（3）核算 $M = 4$ 元阵列同相目标增益、不相关白噪声增益与净信噪比增益，并对比两帧功率比 $\{1, 99\}$ 的逐帧分贝均值与总能量分贝值。</p>
+<p><strong>题目。</strong> （1）在 $f_0 = 1000\ \mathrm{Hz}$ 下计算直达单位相量与滞后 $\tau_q = 250\ \mu\mathrm{s}$ 及 $\tau_d = 500\ \mu\mathrm{s}$ 两路相量的合成模长与相位；（2）已知纯时延通道在 $\{500, 1500, 2500\}\ \mathrm{Hz}$ 处的解缠绕相位为 $\{-\pi/8, -3\pi/8, -5\pi/8\}\ \mathrm{rad}$，检验线性关系并反推群延迟 $\tau_0$；（3）核算 $M = 4$ 元阵列同相目标增益、不相关白噪声增益与净信噪比增益，并在分母能量相等时对比两帧功率比 $\{1, 99\}$ 的逐帧分贝均值与总能量分贝值。</p>
 <p><strong>参考答案。</strong> 按式(0-8)、式(0-10)、式(0-2)与式(0-3)逐项计算：</p>
 <ul>
 <li><strong>（1）双径干涉相量</strong>：$1000\ \mathrm{Hz}$ 周期为 $1000\ \mu\mathrm{s}$。当 $\tau_q = 250\ \mu\mathrm{s}$ 时，相移 $-2\pi(1000)(2.5\times 10^{-4}) = -\pi/2$，合成相量 $1 + e^{-\mathrm{j}\pi/2} = 1 - \mathrm{j}$，模长 $\sqrt{1^2+(-1)^2} = \sqrt{2} \approx 1.414214$、功率 $2.0$、相位 $\operatorname{atan2}(-1, 1) = -45.0^\circ$；当 $\tau_d = 500\ \mu\mathrm{s}$ 时相移 $-\pi$，合成 $1 + e^{-\mathrm{j}\pi} = 0$（完全相消）。</li>
@@ -2214,9 +2216,9 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <li>
 <p><strong>（3）分贝口径与均值不等式差距</strong>：四麦同相信号幅值放大 $4$ 倍（功率 $16$ 倍），目标增益 $20\log_{10}(4) = 10\log_{10}(16) \approx +12.0412\ \mathrm{dB}$；四路不相关白噪声方差相加放大 $4$ 倍，噪声增益 $10\log_{10}(4) \approx +6.0206\ \mathrm{dB}$；净白噪声信噪比增益 $+6.0206\ \mathrm{dB}$。对两帧功率比 $\{1, 99\}$，几何均值为 $\sqrt{1\times 99} \approx 9.9499$ 而算术均值为 $(1+99)/2 = 50$：</p>
 <p>$$\begin{aligned}
-    \overline{L}_{\mathrm{dB}} &= 10\log_{10}\sqrt{99} \approx +9.9782\ \mathrm{dB}\text{，}\\
-    L_{\mathrm{pool},\mathrm{dB}} &= 10\log_{10}(50) \approx +16.9897\ \mathrm{dB}\text{，}\\
-    L_{\mathrm{pool},\mathrm{dB}} - \overline{L}_{\mathrm{dB}} &\approx 7.0115\ \mathrm{dB}\text{。}
+    \overline{L}_{\mathrm{dB}} &= 10\log_{10}\sqrt{99} \approx +9.9782\ \mathrm{dB},\\
+    L_{\mathrm{pool},\mathrm{dB}} &= 10\log_{10}(50) \approx +16.9897\ \mathrm{dB},\\
+    L_{\mathrm{pool},\mathrm{dB}} - \overline{L}_{\mathrm{dB}} &\approx 7.0115\ \mathrm{dB}.
     \end{aligned}$$</p>
 </li>
 </ul>
@@ -2236,7 +2238,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
     1 & \mathrm{j} & -1 & -\mathrm{j}
     \end{bmatrix}\\
     &\qquad \times \begin{bmatrix}1\\ 2\\ -1\\ 0\end{bmatrix}\\
-    &\quad = \begin{bmatrix}2\\ 2 - \mathrm{j}2\\ -2\\ 2 + \mathrm{j}2\end{bmatrix}\text{，}
+    &\quad = \begin{bmatrix}2\\ 2 - \mathrm{j}2\\ -2\\ 2 + \mathrm{j}2\end{bmatrix},
     \end{aligned}$$</p>
 <p>满足共轭对称 $X[3] = X^*[1]$ 及实端点 $X[0], X[2] \in \mathbb{R}$。时域能量 $1^2 + 2^2 + (-1)^2 + 0^2 = 6.0$，频域能量 $\frac{1}{4}(4 + 8 + 4 + 8) = 6.0$，绝对误差 $0.0$。</p>
 </li>
@@ -2258,7 +2260,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 &= \biggl[0,\ \frac{2-\sqrt{2}}{4},\ 0.5,\ \frac{2+\sqrt{2}}{4},\\
 &\qquad 1.0,\ \frac{2+\sqrt{2}}{4},\ 0.5,\ \frac{2-\sqrt{2}}{4}\biggr]^\top\\
 &\approx \bigl[0,\ 0.146447,\ 0.5,\ 0.853553,\\
-&\qquad 1.0,\ 0.853553,\ 0.5,\ 0.146447\bigr]^\top\text{。}
+&\qquad 1.0,\ 0.853553,\ 0.5,\ 0.146447\bigr]^\top.
 \end{aligned}$$</p>
 <ul>
 <li><strong>配置（1）与（2）</strong>：由式(0-16)第一行，在 $50\%$ 重叠（$H = 4$）下 $w_{\mathrm{Hann}}[r] + w_{\mathrm{Hann}}[r+4] \equiv 1$，故纯 OLA 与双端开方汉宁 WOLA 在稳定内部区间 $[4, 28)$ 的叠加分母恒为 $1.000000$，重建最大绝对误差分别仅 $2.22 \times 10^{-16}$ 与 $4.44 \times 10^{-16}$。</li>
@@ -2266,7 +2268,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><strong>配置（3）反例</strong>：双端误乘完整汉宁窗且保持 $H = 4$ 时，由式(0-16)第二行得：</p>
 <p>$$\begin{aligned}
     &w_{\mathrm{Hann}}^2[r] + w_{\mathrm{Hann}}^2[r + 4]\\
-    &\quad = \frac{3}{4} + \frac{1}{4}\cos\frac{\pi r}{2} \in [0.50,\ 1.00]\text{，}
+    &\quad = \frac{3}{4} + \frac{1}{4}\cos\frac{\pi r}{2} \in [0.50,\ 1.00],
     \end{aligned}$$</p>
 <p>在 $r = 0, 4$ 处为 $1.00$、在 $r = 2, 6$ 处跌至 $0.50$（波纹幅度 $0.50$，峰谷比 $6.0206\ \mathrm{dB}$），在给定 $32$ 点测试序列上造成高达 $0.6929$ 的最大绝对重建误差。</p>
 </li>
@@ -2277,20 +2279,20 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><a id="e00-06"></a></p>
 <span id="sec-36" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-99480bb74a">E00-06：复列空间正交投影算子 $\mathbf P_{\mathcal R(\mathbf A)}$、幂等厄米性与四基本子空间正交分解</h3>
 <p><strong>题目。</strong> 给定满列秩复矩阵 $\mathbf A$ 与向量 $\vec b = [1, 0, \mathrm{j}]^\top$：</p>
-<p>$$\mathbf A = \begin{bmatrix}1 & 0\\ \mathrm{j} & 1\\ 0 & -\mathrm{j}\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf A = \begin{bmatrix}1 & 0\\ \mathrm{j} & 1\\ 0 & -\mathrm{j}\end{bmatrix}.$$</p>
 <p>求列空间投影矩阵 $\mathbf P_{\mathcal R(\mathbf A)}$、左零空间单位基向量 $\vec u_n \in \mathcal N(\mathbf A^H)$、正交分解 $\vec b = \vec b_\parallel + \vec b_\perp$，并核验幂等性、正交内积与勾股范数等式。</p>
 <p><strong>参考答案。</strong> 写出 $\mathbf A^H$ 并依次计算 Gram 矩阵、其逆阵（$\det = 4 - 1 = 3$）及左乘因子：</p>
 <p>$$\begin{aligned}
-\mathbf A^H &= \begin{bmatrix}1 & -\mathrm{j} & 0\\ 0 & 1 & \mathrm{j}\end{bmatrix}\text{，}\qquad
-\mathbf A^H\mathbf A = \begin{bmatrix}2 & -\mathrm{j}\\ \mathrm{j} & 2\end{bmatrix}\text{，}\\
-(\mathbf A^H\mathbf A)^{-1} &= \frac{1}{3}\begin{bmatrix}2 & \mathrm{j}\\ -\mathrm{j} & 2\end{bmatrix}\text{，}\\
-\mathbf A(\mathbf A^H\mathbf A)^{-1} &= \frac{1}{3}\begin{bmatrix}2 & \mathrm{j}\\ \mathrm{j} & 1\\ -1 & -\mathrm{j}2\end{bmatrix}\text{。}
+\mathbf A^H &= \begin{bmatrix}1 & -\mathrm{j} & 0\\ 0 & 1 & \mathrm{j}\end{bmatrix},\qquad
+\mathbf A^H\mathbf A = \begin{bmatrix}2 & -\mathrm{j}\\ \mathrm{j} & 2\end{bmatrix},\\
+(\mathbf A^H\mathbf A)^{-1} &= \frac{1}{3}\begin{bmatrix}2 & \mathrm{j}\\ -\mathrm{j} & 2\end{bmatrix},\\
+\mathbf A(\mathbf A^H\mathbf A)^{-1} &= \frac{1}{3}\begin{bmatrix}2 & \mathrm{j}\\ \mathrm{j} & 1\\ -1 & -\mathrm{j}2\end{bmatrix}.
 \end{aligned}$$</p>
 <p>再右乘 $\mathbf A^H$ 得式(0-20)一对正交补投影矩阵：</p>
 <p>$$\begin{aligned}
-\mathbf P_{\mathcal R(\mathbf A)} &= \frac{1}{3}\begin{bmatrix}2 & -\mathrm{j} & -1\\ \mathrm{j} & 2 & \mathrm{j}\\ -1 & -\mathrm{j} & 2\end{bmatrix}\text{，}\\
+\mathbf P_{\mathcal R(\mathbf A)} &= \frac{1}{3}\begin{bmatrix}2 & -\mathrm{j} & -1\\ \mathrm{j} & 2 & \mathrm{j}\\ -1 & -\mathrm{j} & 2\end{bmatrix},\\
 \mathbf P_{\mathcal R(\mathbf A)}^\perp &= \mathbf I_3 - \mathbf P_{\mathcal R(\mathbf A)}\\
-&= \frac{1}{3}\begin{bmatrix}1 & \mathrm{j} & 1\\ -\mathrm{j} & 1 & -\mathrm{j}\\ 1 & \mathrm{j} & 1\end{bmatrix} = \vec u_n\vec u_n^H\text{。}
+&= \frac{1}{3}\begin{bmatrix}1 & \mathrm{j} & 1\\ -\mathrm{j} & 1 & -\mathrm{j}\\ 1 & \mathrm{j} & 1\end{bmatrix} = \vec u_n\vec u_n^H.
 \end{aligned}$$</p>
 <p>求左零空间基向量 $\mathbf A^H\vec u = \vec 0$：展开两行方程 $u_1 - \mathrm{j}u_2 = 0$ 与 $u_2 + \mathrm{j}u_3 = 0$，取自由元 $u_3 = 1$ 得 $u_2 = -\mathrm{j}$、$u_1 = \mathrm{j}(-\mathrm{j}) = 1$，归一化得 $\vec u_n = \frac{1}{\sqrt{3}}[1, -\mathrm{j}, 1]^\top$。</p>
 <p>再由 $\mathbf A^H\vec b = [1, -1]^\top$ 得 $\hat{\vec z} = \frac{1}{3}[2-\mathrm{j}, -2-\mathrm{j}]^\top$、$\vec b_\parallel = \mathbf A\hat{\vec z} = \frac{1}{3}[2-\mathrm{j}, -1+\mathrm{j}, -1+\mathrm{j}2]^\top$ 与 $\vec b_\perp = \vec b - \vec b_\parallel = \frac{1}{3}[1+\mathrm{j}, 1-\mathrm{j}, 1+\mathrm{j}]^\top$。</p>
@@ -2298,7 +2300,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><a id="e00-07"></a></p>
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2fc63453a9">E00-07：奇异值分解二范数条件数、病态逆噪声放大与 Tikhonov 对角加载正则化</h3>
 <p><strong>题目。</strong> 设 $\mathbf G = \mathbf U\operatorname{diag}(10.0, 0.01)$，右奇异阵 $\mathbf V = \mathbf I_2$，左奇异阵为：</p>
-<p>$$\mathbf U = [\vec u_1, \vec u_2] = \frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1\\ 1 & -1\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf U = [\vec u_1, \vec u_2] = \frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1\\ 1 & -1\end{bmatrix}.$$</p>
 <p>取真值 $\vec x_{\mathrm{true}} = [1, 0]^\top$，观测混入沿弱左奇异向量的微扰 $\Delta\vec y = 0.10\vec u_2$（相对微扰 $1\%$）。求条件数 $\kappa_2(\mathbf G)$、无正则直接逆解误差，以及 Tikhonov 加载 $\varepsilon = 0.10$ 后的解与误差缩减倍数。</p>
 <p><strong>参考答案。</strong> $\mathbf G$ 的奇异值为 $\sigma_1 = 10.0$、$\sigma_2 = 0.01$，二范数条件数 $\kappa_2(\mathbf G) = \sigma_1/\sigma_2 = 1000.0$。干净观测 $\vec y_0 = \mathbf G\vec x_{\mathrm{true}} = 10.0\vec u_1$（$\|\vec y_0\|_2 = 10.0$），故相对观测微扰 $\|\Delta\vec y\|_2 / \|\vec y_0\|_2 = 0.10 / 10.0 = 1\%$：</p>
 <ul>
@@ -2307,13 +2309,14 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><strong>Tikhonov 谱收缩修复</strong>：取 $\varepsilon = 0.10$ 代入式(0-22)，两模态投影 $\vec u_1^H\vec y = 10.0$、$\vec u_2^H\vec y = 0.10$ 经谱收缩因子缩放后：</p>
 <p>$$\begin{aligned}
     \hat x_1 &= \frac{\sigma_1}{\sigma_1^2 + \varepsilon}(\vec u_1^H\vec y)\\
-    &= \frac{10}{100.1}\times 10 = \frac{100}{100.1} \approx 0.999001\text{，}\\
+    &= \frac{10}{100.1}\times 10 = \frac{100}{100.1} \approx 0.999001,\\
     \hat x_2 &= \frac{\sigma_2}{\sigma_2^2 + \varepsilon}(\vec u_2^H\vec y)\\
-    &= \frac{0.01}{0.1001}\times 0.10 \approx 0.009990\text{，}\\
+    &= \frac{0.01}{0.1001}\times 0.10 \approx 0.009990,\\
     \|\hat{\vec x}_{0.1} - \vec x_{\mathrm{true}}\|_2
     &= \sqrt{(-0.000999)^2 + 0.009990^2}\\
-    &\approx 0.010040\text{（误差缩减 }996.03\text{ 倍）。}
+    &\approx 0.010040.
     \end{aligned}$$</p>
+<p>加载后的误差范数约为原来的 $1/996.03$。</p>
 </li>
 </ul>
 <p><a id="e00-08"></a></p>
@@ -2322,28 +2325,28 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>（2）将 $\mathbf R$ 按左上 $2\times 2$ 子块 $\mathbf A_{11}$ 与右下标量 $a_{22}$ 分块，求 Schur 补 $S$ 并验证 <a href="18_appendix-advanced-math.html#sec-18-3-2">附录 C §18.3.2</a> 式(18-5)行列式恒等式 $\det\mathbf R = \det(\mathbf A_{11})\cdot S = 1 + 2\|\vec u\|_2^2$。</p>
 <p><strong>参考答案。</strong> 先写出外积 $\vec u\vec u^H$ 与总矩阵 $\mathbf R$：</p>
 <p>$$\begin{aligned}
-\vec u\vec u^H &= \begin{bmatrix}1 & -\mathrm{j} & -1\\ \mathrm{j} & 1 & -\mathrm{j}\\ -1 & \mathrm{j} & 1\end{bmatrix}\text{，}\\
-\mathbf R &= \begin{bmatrix}3 & -\mathrm{j}2 & -2\\ \mathrm{j}2 & 3 & -\mathrm{j}2\\ -2 & \mathrm{j}2 & 3\end{bmatrix}\text{。}
+\vec u\vec u^H &= \begin{bmatrix}1 & -\mathrm{j} & -1\\ \mathrm{j} & 1 & -\mathrm{j}\\ -1 & \mathrm{j} & 1\end{bmatrix},\\
+\mathbf R &= \begin{bmatrix}3 & -\mathrm{j}2 & -2\\ \mathrm{j}2 & 3 & -\mathrm{j}2\\ -2 & \mathrm{j}2 & 3\end{bmatrix}.
 \end{aligned}$$</p>
 <ul>
 <li>
 <p><strong>（1）秩一求逆与干扰零陷</strong>：因 $\|\vec u\|_2^2 = 3$，式(0-24)标量分母为 $1 + 2\times 3 = 7$（对应 $\mathrm{INR} = 6 \approx 7.78\ \mathrm{dB}$）：</p>
 <p>$$\begin{aligned}
     \mathbf R^{-1} &= \mathbf I_3 - \frac{2}{7}\vec u\vec u^H
-    = \frac{1}{7}\begin{bmatrix}5 & \mathrm{j}2 & 2\\ -\mathrm{j}2 & 5 & \mathrm{j}2\\ 2 & -\mathrm{j}2 & 5\end{bmatrix}\text{，}\\
-    \mathbf R^{-1}\vec u &= \left(1 - \frac{6}{7}\right)\vec u = \frac{1}{7}\vec u\text{，}
+    = \frac{1}{7}\begin{bmatrix}5 & \mathrm{j}2 & 2\\ -\mathrm{j}2 & 5 & \mathrm{j}2\\ 2 & -\mathrm{j}2 & 5\end{bmatrix},\\
+    \mathbf R^{-1}\vec u &= \left(1 - \frac{6}{7}\right)\vec u = \frac{1}{7}\vec u,
     \end{aligned}$$</p>
 <p>与直接求逆 Frobenius 差仅 $1.36 \times 10^{-16}$，干扰模长压缩比精确为 $1/7 \approx 0.142857$（$-16.90\ \mathrm{dB}$，对应图 85d 绿菱形锚点）。</p>
 </li>
 <li>
 <p><strong>（2）分块 Schur 补行列式</strong>：左上块 $\mathbf A_{11}$ 的行列式为 $\det\mathbf A_{11} = 9 - 4 = 5$，其与逆矩阵分别为：</p>
-<p>$$\mathbf A_{11} = \begin{bmatrix}3 & -\mathrm{j}2\\ \mathrm{j}2 & 3\end{bmatrix}\text{，}\qquad
-    \mathbf A_{11}^{-1} = \frac{1}{5}\begin{bmatrix}3 & \mathrm{j}2\\ -\mathrm{j}2 & 3\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf A_{11} = \begin{bmatrix}3 & -\mathrm{j}2\\ \mathrm{j}2 & 3\end{bmatrix},\qquad
+    \mathbf A_{11}^{-1} = \frac{1}{5}\begin{bmatrix}3 & \mathrm{j}2\\ -\mathrm{j}2 & 3\end{bmatrix}.$$</p>
 <p>取右上块 $\vec a_{12} = [-2, -\mathrm{j}2]^\top$ 与 $a_{22} = 3$，代入分块 Schur 补：</p>
 <p>$$\begin{aligned}
-    \mathbf A_{11}^{-1}\vec a_{12} &= \frac{1}{5}\begin{bmatrix}-6 + 4\\ \mathrm{j}4 - \mathrm{j}6\end{bmatrix} = \frac{1}{5}\begin{bmatrix}-2\\ -\mathrm{j}2\end{bmatrix}\text{，}\\
-    \vec a_{12}^H\mathbf A_{11}^{-1}\vec a_{12} &= \frac{4 + 4}{5} = \frac{8}{5}\text{，}\\
-    S &= 3 - \frac{8}{5} = \frac{7}{5} = 1.4\text{。}
+    \mathbf A_{11}^{-1}\vec a_{12} &= \frac{1}{5}\begin{bmatrix}-6 + 4\\ \mathrm{j}4 - \mathrm{j}6\end{bmatrix} = \frac{1}{5}\begin{bmatrix}-2\\ -\mathrm{j}2\end{bmatrix},\\
+    \vec a_{12}^H\mathbf A_{11}^{-1}\vec a_{12} &= \frac{4 + 4}{5} = \frac{8}{5},\\
+    S &= 3 - \frac{8}{5} = \frac{7}{5} = 1.4.
     \end{aligned}$$</p>
 <p>乘积 $\det(\mathbf A_{11})\cdot S = 5 \times 1.4 = 7.0$，与 Sylvester 恒等式 $1 + 2(3) = 7.0$ 严格一致。</p>
 </li>
@@ -2351,7 +2354,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><a id="e00-09"></a></p>
 <span id="sec-39" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-28b0487901">E00-09：厄米矩阵瑞利商极值、广义特征值问题（GEV）与白化合同联合对角化</h3>
 <p><strong>题目。</strong> 给定目标秩一协方差 $\mathbf R_{ss} = \vec a\vec a^H$（$\vec a = [1, \mathrm{j}]^\top$）与对称相关噪声协方差：</p>
-<p>$$\mathbf R_{nn} = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf R_{nn} = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}.$$</p>
 <p>逐步手算 Cholesky 因子 $\mathbf L$、白化目标向量 $\mathbf L^{-1}\vec a$、广义特征值与联合对角化矩阵 $\boldsymbol{\Phi}$，并对比 GEV 最优信干噪比与未白化匹配滤波 $\vec w = \vec a$ 的增益。</p>
 <p><strong>参考答案。</strong> 按 §0.3.2 的 Cholesky 分解与式(0-27)～式(0-28)逐步手算：</p>
 <ul>
@@ -2360,20 +2363,20 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>$$\begin{aligned}
     \frac{1}{\sqrt{2}}\cdot\frac{1}{\sqrt{2}} + \sqrt{\frac{3}{2}}\,y_2 &= \mathrm{j}\\
     \Longrightarrow\quad
-    y_2 &= \frac{-1/2 + \mathrm{j}}{\sqrt{3/2}} = \frac{-1 + \mathrm{j}2}{\sqrt{6}}\text{，}\\
-    \mathbf L &= \begin{bmatrix}\sqrt{2} & 0\\ \frac{1}{\sqrt{2}} & \sqrt{\frac{3}{2}}\end{bmatrix}\text{，}\\
-    \vec y &= \mathbf L^{-1}\vec a = \begin{bmatrix}\frac{1}{\sqrt{2}}\\ \frac{-1 + \mathrm{j}2}{\sqrt{6}}\end{bmatrix}\text{，}\\
-    \lambda_{\max}^{\mathrm{GEV}} &= \|\vec y\|_2^2 = \frac{1}{2} + \frac{1+4}{6} = \frac{4}{3}\text{。}
+    y_2 &= \frac{-1/2 + \mathrm{j}}{\sqrt{3/2}} = \frac{-1 + \mathrm{j}2}{\sqrt{6}},\\
+    \mathbf L &= \begin{bmatrix}\sqrt{2} & 0\\ \frac{1}{\sqrt{2}} & \sqrt{\frac{3}{2}}\end{bmatrix},\\
+    \vec y &= \mathbf L^{-1}\vec a = \begin{bmatrix}\frac{1}{\sqrt{2}}\\ \frac{-1 + \mathrm{j}2}{\sqrt{6}}\end{bmatrix},\\
+    \lambda_{\max}^{\mathrm{GEV}} &= \|\vec y\|_2^2 = \frac{1}{2} + \frac{1+4}{6} = \frac{4}{3}.
     \end{aligned}$$</p>
 </li>
 <li>
 <p><strong>第 2 步（回代 $\mathbf L^H\vec\phi_2 = \vec q_2$ 与合同检验）</strong>：白化矩阵 $\tilde{\mathbf R}_{ss} = \vec y\vec y^H$ 特征值为 $\{0, 4/3\}$，主单位特征向量为 $\vec q_2 = \vec y / \|\vec y\|_2 = \frac{\sqrt{3}}{2}\vec y = \bigl[\frac{\sqrt{3}}{2\sqrt{2}},\ \frac{-1+\mathrm{j}2}{2\sqrt{2}}\bigr]^\top$。展开上三角方程 $\mathbf L^H\vec\phi_2 = \vec q_2$ 逐行回代：</p>
 <p>$$\begin{aligned}
     \sqrt{\frac{3}{2}}\,\phi_{22} &= \frac{-1+\mathrm{j}2}{2\sqrt{2}}
-    \;\Longrightarrow\; \phi_{22} = \frac{-1+\mathrm{j}2}{2\sqrt{3}}\text{，}\\
-    \sqrt{2}\,\phi_{21} + \frac{1}{\sqrt{2}}\,\phi_{22} &= \frac{\sqrt{3}}{2\sqrt{2}}\text{，}\\
+    \;\Longrightarrow\; \phi_{22} = \frac{-1+\mathrm{j}2}{2\sqrt{3}},\\
+    \sqrt{2}\,\phi_{21} + \frac{1}{\sqrt{2}}\,\phi_{22} &= \frac{\sqrt{3}}{2\sqrt{2}},\\
     \phi_{21} &= \frac{1}{2}\!\left(\frac{\sqrt{3}}{2} - \frac{-1+\mathrm{j}2}{2\sqrt{3}}\right)
-    = \frac{2-\mathrm{j}}{2\sqrt{3}}\text{，}
+    = \frac{2-\mathrm{j}}{2\sqrt{3}},
     \end{aligned}$$</p>
 <p>即 $\vec\phi_2 \approx [0.577350-\mathrm{j}0.288675,\ -0.288675+\mathrm{j}0.577350]^\top$（两通道等幅且相对相角 $\phi^\star \approx 143.13^\circ$，见图 86b 五角星）。</p>
 <p>回代 $\boldsymbol{\Phi} = \mathbf L^{-H}\mathbf Q$ 核验合同对角化误差：$\|\boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} - \mathbf I_2\|_F \approx 5.50 \times 10^{-16}$，$\|\boldsymbol{\Phi}^H\mathbf R_{ss}\boldsymbol{\Phi} - \operatorname{diag}(0, 4/3)\|_F \approx 1.35 \times 10^{-16}$。</p>
@@ -2387,21 +2390,21 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><code>[★★★ 对应附录 C]</code> 配套 <a href="18_appendix-advanced-math.html#sec-18-3-3">附录 C §18.3.3</a>（支撑第 3、7、12 章张量积与协同阵）。</p>
 <p><strong>题目。</strong> （1）给定下列复 $2\times 2$ 矩阵，检验式(18-6) $\operatorname{vec}(\mathbf A\mathbf X\mathbf B) = (\mathbf B^\top\otimes\mathbf A)\operatorname{vec}(\mathbf X)$，并计算误写为 $(\mathbf B^H\otimes\mathbf A)\operatorname{vec}(\mathbf X)$ 时的二范数误差：</p>
 <p>$$\begin{aligned}
-\mathbf A &= \begin{bmatrix}1 & \mathrm{j}2\\ -\mathrm{j} & 0.5\end{bmatrix}\text{，}\qquad
-\mathbf X = \begin{bmatrix}2 & -1+\mathrm{j}\\ \mathrm{j}0.5 & 3\end{bmatrix}\text{，}\\
-\mathbf B &= \begin{bmatrix}1+\mathrm{j} & -0.5\\ 2 & 1-\mathrm{j}2\end{bmatrix}\text{。}
+\mathbf A &= \begin{bmatrix}1 & \mathrm{j}2\\ -\mathrm{j} & 0.5\end{bmatrix},\qquad
+\mathbf X = \begin{bmatrix}2 & -1+\mathrm{j}\\ \mathrm{j}0.5 & 3\end{bmatrix},\\
+\mathbf B &= \begin{bmatrix}1+\mathrm{j} & -0.5\\ 2 & 1-\mathrm{j}2\end{bmatrix}.
 \end{aligned}$$</p>
 <p>（2）对 $\mathbf P = \operatorname{diag}(2, 5)$ 与下列对称矩阵 $\mathbf Q$，验证 Kronecker 迹与特征值谱：</p>
-<p>$$\mathbf Q = \begin{bmatrix}3 & 1\\ 1 & 3\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf Q = \begin{bmatrix}3 & 1\\ 1 & 3\end{bmatrix}.$$</p>
 <p>（3）对稀疏三元阵位置 $\{0, 1, 3\}d$、双源空间相移 $\psi_1 = 0.35\pi,\ \psi_2 = -0.55\pi$（导向阵按全书正向相位约定取 $A_{mk} = e^{+\mathrm{j}p_m\psi_k}$）、源功率 $\vec p = [2, 1]^\top$、白噪方差 $\sigma_v^2 = 0.25$，验证式(18-7) Khatri–Rao 虚拟孔径展开与 Hadamard 积半正定性。</p>
 <p><strong>参考答案。</strong> 逐项验证三组张量恒等式：</p>
 <ul>
 <li><strong>（1）列向量化转置陷阱</strong>：写出列拉直 $\operatorname{vec}(\mathbf X) = [2,\ \mathrm{j}0.5,\ -1+\mathrm{j},\ 3]^\top$、普通转置 $\mathbf B^\top$（虚部<strong>不变号</strong>），以及逐次矩阵乘积：</li>
 </ul>
 <p>$$\begin{aligned}
-  \mathbf B^\top &= \begin{bmatrix}1+\mathrm{j} & 2\\ -0.5 & 1-\mathrm{j}2\end{bmatrix}\text{，}\\
-  \mathbf A\mathbf X &= \begin{bmatrix}1 & -1+\mathrm{j}7\\ -\mathrm{j}1.75 & 2.5+\mathrm{j}\end{bmatrix}\text{，}\\
-  \mathbf A\mathbf X\mathbf B &= \begin{bmatrix}-1+\mathrm{j}15 & 12.5+\mathrm{j}9\\ 6.75+\mathrm{j}0.25 & 4.5-\mathrm{j}3.125\end{bmatrix}\text{。}
+  \mathbf B^\top &= \begin{bmatrix}1+\mathrm{j} & 2\\ -0.5 & 1-\mathrm{j}2\end{bmatrix},\\
+  \mathbf A\mathbf X &= \begin{bmatrix}1 & -1+\mathrm{j}7\\ -\mathrm{j}1.75 & 2.5+\mathrm{j}\end{bmatrix},\\
+  \mathbf A\mathbf X\mathbf B &= \begin{bmatrix}-1+\mathrm{j}15 & 12.5+\mathrm{j}9\\ 6.75+\mathrm{j}0.25 & 4.5-\mathrm{j}3.125\end{bmatrix}.
   \end{aligned}$$</p>
 <p>右端 $(\mathbf B^\top\otimes\mathbf A)\operatorname{vec}(\mathbf X)$ 拉直还原为 $[-1+\mathrm{j}15,\ 6.75+\mathrm{j}0.25,\ 12.5+\mathrm{j}9,\ 4.5-\mathrm{j}3.125]^\top$，与 $\operatorname{vec}(\mathbf A\mathbf X\mathbf B)$ 最大绝对偏差精确为 $0.0$；若误取共轭转置 $\mathbf B^H$，重构二范数误差高达 $30.5328$。</p>
 <ul>
@@ -2422,21 +2425,21 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>$$\begin{aligned}
     \mathbf R^{-1}\vec a_{\mathrm{tar}}
     &= \vec a_{\mathrm{tar}} - \frac{2(-\mathrm{j})}{7}\vec a_{\mathrm{int}}\\
-    &= \frac{1}{7}\bigl[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2\bigr]^\top\text{，}
+    &= \frac{1}{7}\bigl[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2\bigr]^\top,
     \end{aligned}$$</p>
 <p>分母 $\vec a_{\mathrm{tar}}^H\mathbf R^{-1}\vec a_{\mathrm{tar}} = 3 - \frac{2}{7} = \frac{19}{7}$，代入式(0-33)得 $\vec w_{\mathrm{MVDR}} = \frac{1}{19}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$，$P_{\min}^{\mathrm{MVDR}} = \frac{7}{19} \approx 0.368421$，干扰残余响应 $\vec w_{\mathrm{MVDR}}^H\vec a_{\mathrm{int}} = \frac{\mathrm{j}}{19}$。</p>
 </li>
 <li>
 <p><strong>双约束 LCMV（完整 $2\times 2$ 求逆）</strong>：写出 $\mathbf R^{-1}\mathbf C$ 与约束 Gram 矩阵 $\mathbf G = \mathbf C^H\mathbf R^{-1}\mathbf C$：</p>
 <p>$$\begin{aligned}
-    \mathbf R^{-1}\mathbf C &= \frac{1}{7}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix}\text{，}\\
-    \mathbf G &= \mathbf C^H\mathbf R^{-1}\mathbf C = \frac{1}{7}\begin{bmatrix}19 & \mathrm{j}\\ -\mathrm{j} & 3\end{bmatrix}\text{，}\\
-    \det(7\mathbf G) &= 19\times 3 - (\mathrm{j})(-\mathrm{j}) = 56\text{，}\\
-    \mathbf G^{-1} &= \frac{7}{56}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix} = \frac{1}{8}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix}\text{，}\\
+    \mathbf R^{-1}\mathbf C &= \frac{1}{7}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix},\\
+    \mathbf G &= \mathbf C^H\mathbf R^{-1}\mathbf C = \frac{1}{7}\begin{bmatrix}19 & \mathrm{j}\\ -\mathrm{j} & 3\end{bmatrix},\\
+    \det(7\mathbf G) &= 19\times 3 - (\mathrm{j})(-\mathrm{j}) = 56,\\
+    \mathbf G^{-1} &= \frac{7}{56}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix} = \frac{1}{8}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix},\\
     \vec w_{\mathrm{LCMV}} &= (\mathbf R^{-1}\mathbf C)\bigl(\mathbf G^{-1}\vec f\bigr)\\
     &= \frac{1}{56}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix}\begin{bmatrix}3\\ \mathrm{j}\end{bmatrix}\\
     &= \frac{1}{56}\begin{bmatrix}21+\mathrm{j}7\\ 14\\ 21-\mathrm{j}7\end{bmatrix}
-    = \frac{1}{8}\begin{bmatrix}3+\mathrm{j}\\ 2\\ 3-\mathrm{j}\end{bmatrix}\text{，}
+    = \frac{1}{8}\begin{bmatrix}3+\mathrm{j}\\ 2\\ 3-\mathrm{j}\end{bmatrix},
     \end{aligned}$$</p>
 <p>输出总功率为 $P_{\mathrm{LCMV}} = (\mathbf G^{-1})_{11} = \frac{3}{8} = 0.375000$（比 MVDR 微增 $\frac{1}{152} \approx 0.006579$），干扰方向响应严格归零（数值残差 $3.69 \times 10^{-17}$）。</p>
 </li>
@@ -2446,8 +2449,8 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><code>[★★★ 对应附录 C]</code> 配套 <a href="18_appendix-advanced-math.html#sec-18-4-2">附录 C §18.4.2</a> 与 <a href="18_appendix-advanced-math.html#sec-18-4-4">§18.4.4</a>（支撑第 7、8、12 章非负与代理优化）。</p>
 <p><strong>题目。</strong> （1）给定矩阵 $\mathbf P$ 与右端 $\vec b = [1.0, -0.2]^\top$，对比无约束最小二乘解、朴素负值截断解 $\max(\vec q_{\mathrm{LS}}, \vec 0)$ 与真实 NNLS 解的目标值及式(18-9) KKT 条件；同时（2）给定观测矩阵 $\mathbf A$ 与由稀疏真值 $\vec x_{\mathrm{sp}} = [1.5, 0, -0.8]^\top$ 生成的无噪观测 $\vec y = \mathbf A\vec x_{\mathrm{sp}} = [1.74, -0.10]^\top$：</p>
 <p>$$\begin{aligned}
-\mathbf P &= \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix}\text{，}\\
-\mathbf A &= \begin{bmatrix}1.0 & 0.6 & -0.3\\ 0.2 & 1.0 & 0.5\end{bmatrix}\text{。}
+\mathbf P &= \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix},\\
+\mathbf A &= \begin{bmatrix}1.0 & 0.6 & -0.3\\ 0.2 & 1.0 & 0.5\end{bmatrix}.
 \end{aligned}$$</p>
 <p>在第（2）问中，对目标 $J(\vec x) = \frac{1}{2}\|\mathbf A\vec x - \vec y\|_2^2 + 0.05\sum_{i=1}^3\sqrt{\lvert x_i\rvert^2 + 10^{-4}}$（$\delta = 10^{-2}$）从 $\vec x^{(0)} = \vec 0$ 出发手算第 $1$ 步 IRLS 迭代，并检验 $25$ 步 MM 迭代的替代上界性与单调下降性。</p>
 <p><strong>参考答案。</strong> 分别核查不等式 KKT 与 MM 迭代下降：</p>
@@ -2455,16 +2458,16 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <li>
 <p><strong>（1）NNLS 与负值截断反例</strong>：先求逆矩阵并乘以 $\vec b = [1.0, -0.2]^\top$ 得无约束解 $\vec q_{\mathrm{LS}}$：</p>
 <p>$$\begin{aligned}
-    \mathbf P^{-1} &= \frac{4}{3}\begin{bmatrix}1 & -0.5\\ -0.5 & 1\end{bmatrix}\text{，}\\
+    \mathbf P^{-1} &= \frac{4}{3}\begin{bmatrix}1 & -0.5\\ -0.5 & 1\end{bmatrix},\\
     \vec q_{\mathrm{LS}} &= \mathbf P^{-1}\vec b = \frac{4}{3}\begin{bmatrix}1.1\\ -0.7\end{bmatrix}
-    = \begin{bmatrix}22/15\\ -14/15\end{bmatrix}\text{。}
+    = \begin{bmatrix}22/15\\ -14/15\end{bmatrix}.
     \end{aligned}$$</p>
 <p>朴素截断 $\vec q_{\mathrm{clip}} = [22/15, 0]^\top$ 对应的残差为 $\mathbf P\vec q_{\mathrm{clip}} - \vec b = [7/15, 14/15]^\top$，目标值高达 $\frac{1}{2}\bigl((7/15)^2 + (14/15)^2\bigr) = 49/90 \approx 0.544444$，且在活动分量 $q_1 > 0$ 上残留梯度 $+0.933333 \neq 0$，违背式(18-9)互补松弛。而在活动子集 $q_2^\star = 0$ 上对第 $1$ 列 $\vec p_1 = [1.0, 0.5]^\top$ 重做正交投影：</p>
 <p>$$\begin{aligned}
-    q_1^\star &= \frac{\vec p_1^\top\vec b}{\|\vec p_1\|_2^2} = \frac{1.0 - 0.1}{1.25} = 0.72\text{，}\\
+    q_1^\star &= \frac{\vec p_1^\top\vec b}{\|\vec p_1\|_2^2} = \frac{1.0 - 0.1}{1.25} = 0.72,\\
     \vec\mu^\star &= \mathbf P^\top(\mathbf P\vec q^\star - \vec b)\\
     &= \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix}\begin{bmatrix}-0.28\\ +0.56\end{bmatrix}\\
-    &= \begin{bmatrix}0.00\\ +0.42\end{bmatrix} \ge \vec 0\text{，}
+    &= \begin{bmatrix}0.00\\ +0.42\end{bmatrix} \ge \vec 0,
     \end{aligned}$$</p>
 <p>互补松弛误差仅 $1.60 \times 10^{-16}$，最优目标值降至 $0.196000$。</p>
 </li>
@@ -2472,8 +2475,8 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><strong>（2）MM IRLS 首步手算与 $25$ 步收敛</strong>：初值 $\vec x^{(0)} = \vec 0$ 处 $J(\vec 0) = \frac{1}{2}(1.74^2 + 0.10^2) + 0.05(3\times 0.01) = 1.520300$，初始权重 $w_i^{(0)} = 1/\delta = 100$，故 $\lambda w_i^{(0)} = 5.0$。写出式(18-11)首步系数矩阵与右端向量：</p>
 <p>$$\begin{aligned}
     \mathbf A^\top\mathbf A + 5\mathbf I_3
-    &= \begin{bmatrix}6.04 & 0.80 & -0.20\\ 0.80 & 6.36 & 0.32\\ -0.20 & 0.32 & 5.34\end{bmatrix}\text{，}\\
-    \mathbf A^\top\vec y &= \begin{bmatrix}1.720\\ 0.944\\ -0.572\end{bmatrix}\text{，}
+    &= \begin{bmatrix}6.04 & 0.80 & -0.20\\ 0.80 & 6.36 & 0.32\\ -0.20 & 0.32 & 5.34\end{bmatrix},\\
+    \mathbf A^\top\vec y &= \begin{bmatrix}1.720\\ 0.944\\ -0.572\end{bmatrix},
     \end{aligned}$$</p>
 <p>解线性方程组得 $\vec x^{(1)} \approx [0.265378,\ 0.120299,\ -0.104386]^\top$，目标值降至 $J(\vec x^{(1)}) \approx 0.989012$；持续运行 $25$ 步，每步严格满足 $Q(\vec x^{(t+1)}\mid\vec x^{(t)}) \ge J(\vec x^{(t+1)})$ 且目标单调不增地收敛至 $0.111532$。</p>
 </li>
@@ -2487,27 +2490,27 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <li><strong>（2）实白噪声 $8$ 点酉 DFT 端点例外</strong>：由 §0.5.1 求和公式 $C_{XX}[k] = \frac{1}{8}\sum_{n=0}^7 e^{-\mathrm{j}\frac{4\pi}{8}kn} = \frac{1}{8}\sum_{n=0}^7 (-\mathrm{j})^{kn}$，当 $k \in \{1,2,3,5,6,7\}$ 时公比不等于 $1$、等比和归零（浮点残差 $\le 8.88 \times 10^{-16}$）；唯独 $k = 0$（DC）与 $k = 4$（Nyquist）处每项皆为 $+1$，给出 $C_{XX}[0] = C_{XX}[4] = +1.0$（图 87c）。</li>
 <li>
 <p><strong>（3）$2\times 2$ FIM 与双麦时延 CRLB</strong>：角频率 $\omega = 2000\pi\ \mathrm{rad/s}$，$L\cdot\mathrm{SNR} = 250$，联合 FIM 为：</p>
-<p>$$\mathbf I(\tau, \varphi) = \begin{bmatrix}500\omega^2 & -500\omega\\ -500\omega & 1000\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf I(\tau, \varphi) = \begin{bmatrix}500\omega^2 & -500\omega\\ -500\omega & 1000\end{bmatrix}.$$</p>
 <p>已知初相直接取 $I_{\tau\tau}^{-1}$；未知初相经 Schur 补 $I_{\mathrm{eff}}(\tau) = 500\omega^2 - \frac{(-500\omega)^2}{1000} = 250\omega^2$：</p>
 <p>$$\begin{aligned}
-    \sigma_{\tau,\mathrm{known}} &= \frac{1}{2000\pi\sqrt{500}} \approx 7.1176\ \mu\mathrm{s}\text{，}\\
+    \sigma_{\tau,\mathrm{known}} &= \frac{1}{2000\pi\sqrt{500}} \approx 7.1176\ \mu\mathrm{s},\\
     \sigma_{\tau,\mathrm{unknown}} &= \frac{1}{2000\pi\sqrt{250}}\\
-    &= \sqrt{2}\,\sigma_{\tau,\mathrm{known}} \approx 10.0658\ \mu\mathrm{s}\text{。}
+    &= \sqrt{2}\,\sigma_{\tau,\mathrm{known}} \approx 10.0658\ \mu\mathrm{s}.
     \end{aligned}$$</p>
 </li>
 </ul>
 <p><a id="e00-14"></a></p>
 <span id="sec-44" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2a0f23b1bf">E00-14：LMMSE 维纳—霍夫正交原理验证与线性高斯卡尔曼预测—新息—Joseph 协方差更新</h3>
 <p><strong>题目。</strong> （1）设 $\vec x = \vec a s + \vec n$，其中 $\phi_s = 2.0$、$\vec a = [1, 1]^\top$，噪声协方差 $\mathbf R_{nn}$ 见下式；求维纳权重 $\vec w_{\mathrm{W}}$、最小均方误差 $\mathrm{MMSE}$，验证正交残差 $\mathbb{E}[e\vec x^H] = \vec 0^\top$ 及式(0-42) MVDR 串联标量维纳后置恒等式：</p>
-<p>$$\mathbf R_{nn} = \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix}\text{，}\qquad
-\mathbf F = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf R_{nn} = \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix},\qquad
+\mathbf F = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}.$$</p>
 <p>（2）对匀速转移阵 $\mathbf F$、$\mathbf H = [1, 0]$、$\mathbf Q = \operatorname{diag}(0, 1)$、$R = 3.0$、初值 $\hat{\vec s}_{0|0} = [10, 2]^\top$、$\mathbf P_{0|0} = \operatorname{diag}(4, 1)$ 与观测 $z_1 = 13.5$，逐步手算单步卡尔曼预测、增益、后验状态与 Joseph 协方差矩阵。</p>
 <p>再检验当增益偏离为 $\tilde{\mathbf K} = [0.75, 0.20]^\top$ 时，简写式 $(\mathbf I - \tilde{\mathbf K}\mathbf H)\mathbf P_{1|0}$ 的非对称畸变及其与真实 Joseph 协方差的 Frobenius 偏差。</p>
 <p><strong>参考答案。</strong> 分别核对批处理维纳滤波与递推卡尔曼更新：</p>
 <ul>
 <li>
 <p><strong>（1）维纳正交原理与波束后置分解</strong>：总协方差 $\mathbf R_{xx} = \mathbf R_{nn} + \phi_s\vec a\vec a^H$ 与互相关 $\vec r_{xs} = [2, 2]^\top$ 为：</p>
-<p>$$\mathbf R_{xx} = \begin{bmatrix}3.0 & 2.5\\ 2.5 & 3.0\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf R_{xx} = \begin{bmatrix}3.0 & 2.5\\ 2.5 & 3.0\end{bmatrix}.$$</p>
 <p>因 $\mathbf R_{xx}[1, 1]^\top = 5.5[1, 1]^\top$，解出 $\vec w_{\mathrm{W}} = [2/5.5, 2/5.5]^\top = [4/11, 4/11]^\top \approx [0.363636, 0.363636]^\top$，正交残差为 $0.0$，$\mathrm{MMSE} = 2 - \frac{16}{11} = \frac{6}{11} \approx 0.545455$。</p>
 <p>同时 $\vec w_{\mathrm{MVDR}} = [0.5, 0.5]^\top$、输出噪声功率 $0.75$、$\mathrm{SINR}_{\mathrm{MVDR}} = 2/0.75 = 8/3$，乘以标量维纳后置 $\frac{8/3}{1 + 8/3} = \frac{8}{11}$ 精确重现 $[4/11, 4/11]^\top$（误差 $1.24 \times 10^{-16}$）。</p>
 </li>
@@ -2517,9 +2520,9 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <li>
 <p>预测：</p>
 <p>$$\begin{aligned}
-    \hat{\vec s}_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}10\\ 2\end{bmatrix} = \begin{bmatrix}12\\ 2\end{bmatrix}\text{，}\\
+    \hat{\vec s}_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}10\\ 2\end{bmatrix} = \begin{bmatrix}12\\ 2\end{bmatrix},\\
     \mathbf P_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}4 & 0\\ 0 & 1\end{bmatrix}\begin{bmatrix}1 & 0\\ 1 & 1\end{bmatrix}\\
-    &\quad + \begin{bmatrix}0 & 0\\ 0 & 1\end{bmatrix} = \begin{bmatrix}5 & 1\\ 1 & 2\end{bmatrix}\text{；}
+    &\quad + \begin{bmatrix}0 & 0\\ 0 & 1\end{bmatrix} = \begin{bmatrix}5 & 1\\ 1 & 2\end{bmatrix};
     \end{aligned}$$</p>
 </li>
 <li>
@@ -2528,20 +2531,20 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <li>
 <p>Joseph 两项展开：先写出 $\mathbf I - \mathbf K_1\mathbf H$，再计算两项半正定和：</p>
 <p>$$\begin{aligned}
-    \mathbf F_1 &\triangleq \mathbf I - \mathbf K_1\mathbf H = \begin{bmatrix}0.375 & 0\\ -0.125 & 1\end{bmatrix}\text{，}\\
+    \mathbf F_1 &\triangleq \mathbf I - \mathbf K_1\mathbf H = \begin{bmatrix}0.375 & 0\\ -0.125 & 1\end{bmatrix},\\
     &\mathbf P_{1|1}^{\mathrm{Joseph}}\\
     &\quad = \underbrace{\begin{bmatrix}0.703125 & 0.140625\\ 0.140625 & 1.828125\end{bmatrix}}_{\mathbf F_1\mathbf P_{1|0}\mathbf F_1^\top}\\
     &\qquad + \underbrace{\begin{bmatrix}1.171875 & 0.234375\\ 0.234375 & 0.046875\end{bmatrix}}_{\mathbf K_1 R\mathbf K_1^\top}\\
-    &\quad = \begin{bmatrix}1.875 & 0.375\\ 0.375 & 1.875\end{bmatrix}\text{（最小特征值 }1.5 > 0\text{）。}
+    &\quad = \begin{bmatrix}1.875 & 0.375\\ 0.375 & 1.875\end{bmatrix},\qquad \lambda_{\min}(\mathbf P_{1|1}^{\mathrm{Joseph}})=1.5>0.
     \end{aligned}$$</p>
 </li>
 <li>
 <p>量化扰动增益对照：取 $\tilde{\mathbf K} = [0.75, 0.20]^\top$，简写式与真实 Joseph 后验协方差分别为：</p>
 <p>$$\begin{aligned}
     (\mathbf I - \tilde{\mathbf K}\mathbf H)\mathbf P_{1|0}
-    &= \begin{bmatrix}1.25 & 0.25\\ 0.00 & 1.80\end{bmatrix}\text{，}\\
+    &= \begin{bmatrix}1.25 & 0.25\\ 0.00 & 1.80\end{bmatrix},\\
     \mathbf P_{1|1}^{\mathrm{Joseph}}(\tilde{\mathbf K})
-    &= \begin{bmatrix}2.00 & 0.45\\ 0.45 & 1.92\end{bmatrix}\text{，}
+    &= \begin{bmatrix}2.00 & 0.45\\ 0.45 & 1.92\end{bmatrix},
     \end{aligned}$$</p>
 <p>简写式出现非对称 Frobenius 畸变 $\sqrt{2\times 0.25^2} \approx 0.3536$，且偏离对称正定真值达 $0.9052$。</p>
 </li>
@@ -2550,7 +2553,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <span id="sec-45" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1b2558ed77">E00-15：置换不变代价矩阵、贪心局部指派次优反例与匈牙利二分图全局最优指派</h3>
 <p><code>[★★★ 对应附录 C]</code> 配套 <a href="18_appendix-advanced-math.html#sec-18-5-3">附录 C §18.5.3</a>（支撑第 8、9、15 章多说话人置换与数据关联）。</p>
 <p><strong>题目。</strong> 给定 $3\times 3$ 代价矩阵 $\mathbf C$（统一采用 1-based 数学行列编号 $1, 2, 3$）：</p>
-<p>$$\mathbf C = \begin{bmatrix}1 & 2 & 9\\ 2 & 9 & 9\\ 9 & 3 & 4\end{bmatrix}\text{。}$$</p>
+<p>$$\mathbf C = \begin{bmatrix}1 & 2 & 9\\ 2 & 9 & 9\\ 9 & 3 & 4\end{bmatrix}.$$</p>
 <p>分别计算局部最小贪心指派与匈牙利全局最优指派的映射关系和总代价，逐步构造线性规划对偶势向量 $(\vec u, \vec v)$ 验证式(18-15)零对偶间隙，并检验按行列同步重排 $[3, 1, 2]$（对应 0-based <code>[2, 0, 1]</code>）下的置换不变性。</p>
 <p><strong>参考答案。</strong> 对比局部贪心锁死效应与全局对偶最优解（括号内注明 Python 0-based 下标）：</p>
 <ul>
@@ -2560,13 +2563,13 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p>$$\begin{aligned}
     \tilde{\mathbf C}^{(0)} &= \begin{bmatrix}0 & 1 & 8\\ 0 & 7 & 7\\ 6 & 0 & 1\end{bmatrix}\\
     &\longrightarrow\;
-    \tilde{\mathbf C}^{(1)} = \begin{bmatrix}0 & 1 & 7\\ 0 & 7 & 6\\ 6 & 0 & 0\end{bmatrix}\text{。}
+    \tilde{\mathbf C}^{(1)} = \begin{bmatrix}0 & 1 & 7\\ 0 & 7 & 6\\ 6 & 0 & 0\end{bmatrix}.
     \end{aligned}$$</p>
 <p>第三步做<strong>零边覆盖与对偶更新</strong>，第 $1$ 列与第 $3$ 行两条线即可盖住全部零，未覆盖最小元 $\delta = 1$（位于 $(1, 2)$），给未覆盖第 $1, 2$ 行加 $\delta = 1$、已覆盖第 $1$ 列减 $\delta = 1$，得 $\vec u^{(1)} = [2, 3, 3]^\top$、$\vec v^{(1)} = [-1, 0, 1]^\top$。整体平移 $\vec u + 1, \vec v - 1$ 得到求解器输出的等价对偶势 $\vec u = [3, 4, 4]^\top$、$\vec v = [-2, -1, 0]^\top$：</p>
 <p>$$\begin{aligned}
     \mathbf C - (\vec u\vec 1^\top + \vec 1\vec v^\top)
-    &= \begin{bmatrix}0 & 0 & 6\\ 0 & 6 & 5\\ 7 & 0 & 0\end{bmatrix} \ge \mathbf 0\text{，}\\
-    \sum_{i=1}^3 u_i + \sum_{j=1}^3 v_j &= 11 - 3 = 8.0\text{。}
+    &= \begin{bmatrix}0 & 0 & 6\\ 0 & 6 & 5\\ 7 & 0 & 0\end{bmatrix} \ge \mathbf 0,\\
+    \sum_{i=1}^3 u_i + \sum_{j=1}^3 v_j &= 11 - 3 = 8.0.
     \end{aligned}$$</p>
 <p>全局最优指派 $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$（0-based <code>[1, 0, 2]</code>）所选三条边全落在零约化元上，总代价 $2 + 2 + 4 = 8.0$（比贪心法净省 $5.0$），对偶间隙精确为 $0.0$；行列同步置换后最优总代价恒为 $8.0$。</p>
 </li>
@@ -2584,11 +2587,11 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R}\text{，}\\
 <p><strong>（2）刚性球朗斯基去零陷核验</strong>：由 <a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2</a> 商求导法则得 $j_0'(x) = \frac{x\cos x - \sin x}{x^2}$、$y_0'(x) = \frac{x\sin x + \cos x}{x^2}$。代入 $x = \pi$（$\sin\pi = 0,\ \cos\pi = -1$）得 $j_0(\pi) = 0$、$y_0(\pi) = +\frac{1}{\pi}$、$j_0'(\pi) = -\frac{1}{\pi}$、$y_0'(\pi) = -\frac{1}{\pi^2}$，于是 $h_0^{(2)\prime}(\pi) = -\frac{1}{\pi} + \mathrm{j}\frac{1}{\pi^2}$，模长 $\lvert h_0^{(2)\prime}(\pi)\rvert = \frac{1}{\pi}\sqrt{1 + 1/\pi^2} = \frac{\sqrt{\pi^2 + 1}}{\pi^2}$。代入朗斯基行列式与式(18-20)：</p>
 <p>$$\begin{aligned}
     W\{j_0, y_0\}(\pi) &= 0\cdot\left(-\frac{1}{\pi^2}\right) - \left(-\frac{1}{\pi}\right)\cdot\frac{1}{\pi}\\
-    &= \frac{1}{\pi^2} \approx 0.101321\text{，}\\
+    &= \frac{1}{\pi^2} \approx 0.101321,\\
     \bigl\lvert b_0^{\mathrm{rigid}}(\pi)\bigr\rvert
     &= \frac{4\pi}{\pi^2\sqrt{(-1/\pi)^2 + (1/\pi^2)^2}}\\
     &= \frac{4}{\sqrt{1 + 1/\pi^2}}
-    = \frac{4\pi}{\sqrt{\pi^2 + 1}} \approx 3.811562\text{，}
+    = \frac{4\pi}{\sqrt{\pi^2 + 1}} \approx 3.811562,
     \end{aligned}$$</p>
 <p>开球零阶模值 $\lvert 4\pi j_0(\pi)\rvert \approx 4.90 \times 10^{-16}$ 彻底归零，而刚性球保持充沛增益。</p>
 </li>

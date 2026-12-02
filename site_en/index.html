@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From Fundamentals to Industrial Practice · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -836,7 +836,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
       <article class="course-case">
         <p class="course-case-tag">Chapter 4 Real-Room Check · DOA Localization</p>
         <h3>Who Is Speaking? Switch Segments to Inspect the Spatial Peak</h3>
-        <p>Across the same 15-mic linear aperture, SRP-PHAT sweeps candidate azimuths from −90° to +90°, accumulating phase-whitened cross-correlations across microphone pairs to locate the active speaker.</p>
+        <p>The 15 microphones form the planar DICIT array; the top view shows its horizontal projection. SRP-PHAT sweeps candidate azimuths from −90° to +90°, accumulating phase-whitened cross-correlations across microphone pairs to locate the active speaker.</p>
         <figure class="course-case-diagram course-localization" data-scan="a">
           <div class="course-scan-switch" role="group" aria-label="Select single-talker segment for localization" hidden>
             <button type="button" data-course-scan="a" aria-pressed="true">Locate Speaker A</button>
@@ -897,7 +897,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
       <article class="course-case course-case-beam">
         <p class="course-case-tag">Chapter 5 Real-Room Check · Beamforming</p>
         <h3>Steered Toward A, How Is Nearby B (Only 16° Away) Suppressed?</h3>
-        <p>Delay-and-Sum aligns target A across all 15 mics with equal weights. The adaptive stage computes per-bin MVDR weights and pairs them with a target-blocking sidelobe monitor to suppress residual B crosstalk.</p>
+        <p>Delay-and-Sum aligns target A across all 15 mics with equal weights. The offline processor estimates fixed MVDR weights from 41 B-only frames. A second beam blocks A in the model and monitors power in B’s direction. The postfilter smooths power using the previous and next frames.</p>
         <figure class="course-case-diagram">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-beam-title course-beam-desc">
             <title id="course-beam-title">Steering toward A while suppressing adjacent B</title>
@@ -950,10 +950,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
       <figure class="course-levels">
         <div>
           <div class="course-level-legend" aria-hidden="true"><span>Raw Mic 7</span><span>Delay-and-Sum</span><span>MVDR + Postfilter</span></div>
-          <a href="../assets/readme/cases/locata/levels.svg" aria-label="Open full-size band-level plot"><img src="../assets/readme/cases/locata/levels.svg" alt="Short-time 300–3400 Hz band level curves across time for raw mic 7, 15-mic delay-and-sum, and MVDR with postfilter, highlighting A-only, B-only, and overlap intervals."></a>
+          <a href="../assets/readme/cases/locata/levels-en.svg" aria-label="Open full-size band-level plot"><img src="../assets/readme/cases/locata/levels-en.svg" alt="Short-time 300–3400 Hz band level curves across time for raw mic 7, 15-mic delay-and-sum, and MVDR with postfilter, highlighting A-only, B-only, and overlap intervals."></a>
         </div>
         <figcaption>
-          <strong>Measure Both Interference Rejection and Target Distortion</strong>
+          <strong>Compare Output Band Energy in the A-Only and B-Only Segments</strong>
           <p>Across 300–3400 Hz, the total recorded energy of MVDR + postfiltering is <b>12.9 dB</b> below Delay-and-Sum in the B-only scoring segment and <b>1.5 dB</b> below it in the A-only segment; both include room reflections and background sound. The plotted level curves separately use 50 ms windows of the actual WAVs.</p>
         </figcaption>
       </figure>
@@ -1190,7 +1190,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>Notice the third column: localization and tracking deliver angles and trajectory states, whereas beamforming, AEC, WPE, and separation deliver audio waveforms. Real products rarely need all six stages at once; module activation rules and cascade ordering are consolidated in <a href="10_engineering-practice.html#sec-10-1">Chapter 10 §10.1</a>.</p>
 <p><a id="demo-listening"></a></p>
-<p>Before opening any equations, listen to what multichannel processing achieves. The homepage embeds a 15-mic real-room listening comparison (see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">LOCATA 15-mic level plot</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">dataset notice</a>), plus a zero-install <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/array-lab.html">4-mic interactive browser lab</a>. Figure 29 below illustrates three signature behaviors using controlled 16 kHz synthetic audio (on narrow screens, <a href="../figures_en/fig29_audio_examples.png">open Figure 29 full resolution</a>):</p>
+<p>Before opening any equations, listen to what multichannel processing achieves. The homepage embeds a 15-mic real-room listening comparison (see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels-en.svg">LOCATA 15-mic level plot</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">dataset notice</a>), plus a zero-install <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">four-mic interactive browser lab</a>. Figure 29 below illustrates three signature behaviors using controlled 16 kHz synthetic audio (on narrow screens, <a href="../figures_en/fig29_audio_examples.png">open Figure 29 full resolution</a>):</p>
 <p><img alt="Figure 29 Waveforms and block RMS envelopes of representative synthetic audio examples" src="../figures_en/fig29_audio_examples.png" onerror="this.alt+=' (figure missing)'" /></p>
 <p>When reading Figure 29, note the axis switch between panel <code>(a)</code> and panels <code>(b)</code>–<code>(c)</code>: panel <code>(a)</code> zooms into an $8\ \mathrm{ms}$ window showing instantaneous waveforms so you can inspect alignment accuracy cycle by cycle, whereas panels <code>(b)</code> and <code>(c)</code> span $2\ \mathrm{s}$ using $20\ \mathrm{ms}$ block root-mean-square (RMS) envelopes to make convergence and tail decay easy to read at a glance.</p>
 <ul>
@@ -1199,7 +1199,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>(c) Gated GSC adaptive beamforming</strong>: During the shaded $0$–$0.5\ \mathrm{s}$ interference-only learning interval, the adaptive canceller rapidly drives off-axis interference near zero; once the target arrives over $0.6$–$2.0\ \mathrm{s}$, freezing adaptation keeps the dashed orange output closely aligned with the green target reference (derived in <a href="05_beamforming.html#sec-5-6">Chapter 5 §5.6</a>). Listen: <a href="../site/audio/gsc_reference.wav">target reference</a><audio class="audio-sample" controls preload="none" aria-label="target reference" src="../site/audio/gsc_reference.wav">Use the WAV link above to download.</audio> | <a href="../site/audio/gsc_array.wav">array input with interference</a><audio class="audio-sample" controls preload="none" aria-label="array input with interference" src="../site/audio/gsc_array.wav">Use the WAV link above to download.</audio> | <a href="../site/audio/gsc_gate_frozen.wav">gated GSC output</a><audio class="audio-sample" controls preload="none" aria-label="gated GSC output" src="../site/audio/gsc_gate_frozen.wav">Use the WAV link above to download.</audio>.</li>
 </ul>
 <blockquote>
-<p><strong>Scope &amp; Reproduction Note</strong>: The audio clips in Figure 29 are synthesized from deterministic models with a shared export gain so amplitude changes remain directly comparable; for real-room acoustics, listen to the homepage <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">LOCATA 15-mic room demo</a> and the DEMAND 16-mic outdoor river excerpt in Section 8. Full parameters for every audio set appear in the <a href="research/05_exercises_and_audio.html">Audio Experiment Manual</a>.</p>
+<p><strong>Scope &amp; Reproduction Note</strong>: The audio clips in Figure 29 are synthesized from deterministic models with a shared export gain so amplitude changes remain directly comparable; for real-room acoustics, listen to the homepage <a href="https://nanless.github.io/microphone-array-tutorial/site_en/#course-real-audio-title">LOCATA 15-mic room demo</a> and the DEMAND 16-mic outdoor river excerpt in Section 8. Full parameters for every audio set appear in the <a href="research/05_exercises_and_audio.html">Audio Experiment Manual</a>.</p>
 </blockquote>
 <hr />
 <span id="sec-u-47f1558cdc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1ab73f99c1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-4217b590f1">2. All 21 Documents at a Glance</h2>
@@ -1227,7 +1227,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td><code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
 <td>0</td>
 <td>Introductory</td>
-<td>Zero-install browser lab, 28-line 2-mic GCC-PHAT &amp; DSB starter, 3 study tracks &amp; cheat sheet</td>
+<td>Zero-install browser lab, short 2-mic GCC-PHAT &amp; DSB starter, 3 study tracks &amp; cheat sheet</td>
 </tr>
 <tr>
 <td>Chapter 0</td>
@@ -1368,7 +1368,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a438cc3d02" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-eaa8339606">3. Chapter Summaries and Learning Objectives</h2>
 <span id="sec-u-7cf4370f22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a45f76e598"><a href="00a_quickstart.html">00a · Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</a></h3>
-<p>Written for newcomers and engineers starting on audio front ends, this 15-minute warm-up gets you hearing and running arrays before opening heavy derivations. It pairs the zero-install 4-mic browser lab with a five-minute pure-NumPy setup, a 28-line two-mic GCC-PHAT and delay-and-sum starter script, three tailored study tracks, and a one-page audio safety and command cheat sheet.</p>
+<p>Written for newcomers and engineers starting on audio front ends, this 15-minute warm-up gets you hearing and running arrays before opening heavy derivations. It pairs the zero-install 4-mic browser lab with a five-minute pure-NumPy setup, a short two-mic GCC-PHAT and delay-and-sum starter script, three tailored study tracks, and a one-page audio safety and command cheat sheet.</p>
 <span id="sec-u-52e35b93a4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b9548ddb46"><a href="00_math-foundations.html">00 · Mathematical Foundations and Signal Analysis Preliminaries</a></h3>
 <p>This chapter arranges all core prerequisite mathematics strictly linearly across <strong>Gates 1A → 1B → 2</strong> (§0.1–§0.5, 9 figures, zero forward jumps), progressing from real vectors, decibels, and elementary variance to complex phasors, STFT, SVD/Woodbury/GEV, Wirtinger derivatives, and Bayesian filtering. Paired with 16 runnable exercises and the <a href="00_math-foundations.html#sec-0-6">§0.6 book-wide lookup table</a>, it lets you read straight through without stalling on derivations later.</p>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-14154617a8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-126b3fda46"><a href="01_problem-definition.html">01 · Problem Definition and Binaural Inspiration</a></h3>
@@ -1457,7 +1457,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td>Quick-Start <code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
 <td>0 (code &amp; ASCII geometry)</td>
-<td>Zero-install browser lab and 28-line two-mic starter experiment; no numbered static figures</td>
+<td>Zero-install browser lab and short two-mic starter experiment; no numbered static figures</td>
 </tr>
 <tr>
 <td>Chapter 0 <code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
@@ -1574,7 +1574,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ol>
 <hr />
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6d43c0086f" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2b7672aca3">8. Hands-On Reproduction</h2>
-<p>Every chapter includes pure-NumPy educational code and checkable numerical baselines. Newcomers can start with the 28-line two-mic script in <a href="00a_quickstart.html">Quick-Start (<code>00a</code>)</a>; from the repository root, three commands set up the environment, verify Chapter 0 math exercises, and run core spatial baselines (on Windows, replace <code>.venv/bin/python</code> with <code>.venv\Scripts\python</code>):</p>
+<p>Every chapter includes pure-NumPy educational code and checkable numerical baselines. Newcomers can start with the short two-mic script in <a href="00a_quickstart.html">Quick-Start (<code>00a</code>)</a>; from the repository root, three commands set up the environment, verify Chapter 0 math exercises, and run core spatial baselines (on Windows, replace <code>.venv/bin/python</code> with <code>.venv\Scripts\python</code>):</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python codes/chapters/ch00/cross_chapter/ch02_05_baselines.py
@@ -1595,7 +1595,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td>Homepage Real Room &amp; Browser Lab</td>
 <td>15-mic room clip + browser lab</td>
-<td>Real-room two-talker delay-and-sum vs. MVDR comparison (see <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">LOCATA level plot</a>) plus zero-install <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/array-lab.html">4-mic interactive lab</a></td>
+<td>Real-room two-talker delay-and-sum vs. MVDR comparison (see <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels-en.svg">LOCATA level plot</a>) plus zero-install <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">4-mic interactive lab</a></td>
 </tr>
 <tr>
 <td><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">Main Synthetic Manifest</a></td>
@@ -1624,7 +1624,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>What if a derivation feels hard to follow?</strong></p>
 <p>Use <a href="00_math-foundations.html#sec-0-6-1">Chapter 0 §0.6.1</a> to jump straight to the prerequisite derivation (core tools in §0.1–§0.5, specialized tools in <a href="18_appendix-advanced-math.html">Appendix C</a>) and check notation in <a href="16_appendix-symbols-math.html">Appendix A</a>. Look at the companion figure for geometric intuition first, then verify the small hand-worked example line by line.</p>
 <p><strong>How do I start running experiments right away?</strong></p>
-<p>Start with the 28-line two-mic starter in <a href="00a_quickstart.html">Quick-Start (<code>00a</code>)</a> or run the three quick-start commands in Section 8 to confirm your local environment, then work through the exercises at the end of any chapter of interest; full figure and room-simulation reproduction details live in <a href="17_appendix-guide.html#sec-17-7">Appendix B §17.7</a>.</p>
+<p>Start with the short two-mic starter in <a href="00a_quickstart.html">Quick-Start (<code>00a</code>)</a> or run the three quick-start commands in Section 8 to confirm your local environment, then work through the exercises at the end of any chapter of interest; full figure and room-simulation reproduction details live in <a href="17_appendix-guide.html#sec-17-7">Appendix B §17.7</a>.</p>
 <p><strong>Can raw metrics from different experiments be compared directly?</strong></p>
 <p>Not when array aperture, sensor count, room reverberation, input SNR, or metric definitions differ. Compare algorithms head-to-head only on the exact same dataset split, multichannel input, preprocessing, and scoring script.</p>
 <hr />

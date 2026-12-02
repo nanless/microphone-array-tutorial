@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>源码研究导读 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -355,7 +355,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="算法实现工业部署与源码研究手册" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-ec01d12fa1">算法实现、工业部署与源码研究手册</h1>
 <p><strong><a href="../index.html">← 返回全书导读</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">按章教学代码索引</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE.md">算法覆盖矩阵</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">上游版本锁表</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">第三方许可说明</a></strong></p>
 <p>本手册衔接在教程正文的数学推导之后，面向初学者与工程人员拆解“从黑板公式走向开源库与嵌入式固件”时最常遇到的工程接口问题：张量维序与坐标系如何对齐、跨帧状态如何初始化与冻结、参考信号从何处取点、上游源码入口位于哪个文件，以及怎样用最小可控实验检验实现正误。</p>
-<p>本手册由本入口页与下方 6 篇专题指南组成，共 <strong>7 个研究网页</strong>（新增第 0 章数值核验陷阱与第 12～15 章前沿专题手册）。所有上游项目的精确提交号、稀疏取源范围与离线核验状态统一记录在 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a>，各项目代码、权重与数据的许可边界见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">THIRD_PARTY.md</a>，已执行接口核验的输入、环境与实测输出集中记录在 <a href="04_source_reproduction.html">源码获取与复现指南</a>。</p>
+<p>本手册由本入口页与下方 6 篇专题指南组成，共 <strong>7 个研究网页</strong>（新增第 0 章数值核验陷阱与第 12～15 章前沿专题手册）。上游 Git 项目的精确提交号与稀疏取源范围记录在 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a>，逐项目的离线核验状态与失败原因见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json">SOURCE_STATUS.json</a>，各项目代码、权重与数据的许可边界见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">THIRD_PARTY.md</a>，已执行接口核验的输入、环境与实测输出集中记录在 <a href="04_source_reproduction.html">源码获取与复现指南</a>。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
 <tr>

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 8 · Multichannel Speech Separation · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -550,7 +550,7 @@ h_{mn}[\tau]s_n[t-\tau]+v_m[t].
 \end{aligned}\tag{8-1}$$</p>
 <p>Here $\tau$ is the discrete lag index, $L_h$ is the finite impulse response (FIR) tap length, and $h_{mn}[\tau]$ is the acoustic impulse response from source $n$ to microphone $m$. Comparing the number of active sources $N$ with the microphone count $M$ divides separation into three algebraic regimes:</p>
 <ul>
-<li><strong>Determined mixture ($N=M$)</strong>: sources equal microphones, so the mixing matrix is square (note that two speakers standing in the exact same direction still make the matrix rank-deficient and non-invertible). This is the standard regime of square-matrix AuxIVA and ILRMA.</li>
+<li><strong>Determined mixture ($N=M$)</strong>: There are as many sources as microphones. The mixing matrix is square and invertible when its transfer columns are linearly independent. For instance, the ideal far-field plane-wave model gives proportional steering columns for two sources in the same direction. Near-field attenuation or different reflection paths can change those columns. Standard square-matrix AuxIVA and ILRMA operate in the determined setting.</li>
 <li><strong>Overdetermined mixture ($N\lt M$)</strong>: microphones outnumber target sources, providing extra spatial degrees of freedom to suppress diffuse background noise (as in OverIVA or mask-based MVDR). Avoid truncating channels blindly by total energy via PCA, which can discard a quieter target speaker when background noise is loud.</li>
 <li><strong>Underdetermined mixture ($N>M$)</strong>: speakers outnumber microphones, with single-channel separation ($M=1$, zero spatial phase cues) as the extreme case. No square linear inverse can separate all sources here; separation relies on full-rank spatial covariances (MNMF), sparse time-frequency masks, or learned neural speech priors.</li>
 </ul>
@@ -587,7 +587,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <p>In multi-microphone systems, source localization, beamforming, and speech separation share the same spatial covariance language (see <a href="05_beamforming.html#sec-5-9">Chapter 5, §5.9</a>, Eq. (5-25)). When first encountering a "time-frequency mask," two questions immediately arise: which signal quantity does the mask multiply, and how do real masks differ from complex masks?</p>
 <p>Whenever you encounter a "time-frequency mask," first verify which quantity it multiplies:</p>
 <ol>
-<li><strong>Direct single-channel spectral masking</strong>: multiplies the reference microphone complex spectrum $M(f,t)X_r(f,t)$ before inverse STFT. Real masks alter magnitude only; complex masks adjust both magnitude and phase.</li>
+<li><strong>Direct single-channel spectral masking</strong>: multiplies the reference microphone complex spectrum $M(f,t)X_r(f,t)$ before inverse STFT. A nonnegative real multiplier scales along the original ray; a negative one also reverses phase by $\pi$. A complex mask can rotate a nonzero mixture coefficient by any angle.</li>
 <li><strong>Multichannel covariance weighting</strong>: uses a nonnegative real mask $\gamma(f,t)\ge 0$ to weight outer products $\sum_t\gamma(f,t)\vec X(f,t)\vec X^H(f,t)$. It does not alter phases directly, instead shaping target and interference SCMs to solve linear beamforming weights $\vec w(f)$.</li>
 <li><strong>Post-beamforming single-channel masking</strong>: multiplies a beamformer's single-channel complex output by an extra spectral gain to attenuate residual crosstalk.</li>
 </ol>
@@ -618,7 +618,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <td><strong>PSM</strong></td>
 <td>Phase-Sensitive Mask</td>
 <td>$(-\infty,\infty)$</td>
-<td>Optimal real multiplier: orthogonal projection onto mixture ray, still unable to rotate phase</td>
+<td>Optimal real multiplier: orthogonal projection onto the whole line through the mixture phasor, with a negative coefficient for a phase reversal</td>
 </tr>
 <tr>
 <td><strong>cIRM</strong></td>
@@ -686,7 +686,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 \begin{bmatrix}0.4&3.1\\2.8&0.6\end{bmatrix}.
 $$</p>
 <p>Testing both permutations in $\mathcal S_2$: the identity pairing $\pi=(1,2)$ (main diagonal) sums to $0.4+0.6=1.0$, whereas the swapped pairing $\pi=(2,1)$ (anti-diagonal) sums to $3.1+2.8=5.9$. Since $1.0\lt 5.9$, the identity pairing wins and $\mathcal L_{\mathrm{PIT}}=1.0$.</p>
-<p>Backpropagation through Eq. (8-5) follows the <strong>active permutation branch</strong>: when the minimizer $\pi^\star$ is unique and pairwise losses are differentiable, gradients route through $(\hat s_n,s_{\pi^\star(n)})$. At an exact tie, an implementation specifies tie-breaking or gradient averaging; because a pointwise minimum of losses is generally nonconvex (e.g., $\min(x,-x)=-|x|$), this is an automatic-differentiation rule rather than a convex subgradient guarantee.</p>
+<p>Backpropagation through Eq. (8-5) follows the <strong>active permutation branch</strong>: when the minimizer $\pi^\star$ is unique and pairwise losses are differentiable, gradients route through $(\hat s_n,s_{\pi^\star(n)})$. When tied branches have different gradients the loss is nondifferentiable and the implementation selects or averages branch gradients. Equal gradients can still give a derivative: with two zero references and estimates $u,v$, both squared-error branches equal $u^2+v^2$. Because a pointwise minimum of losses is generally nonconvex (e.g., $\min(x,-x)=-|x|$), this is an automatic-differentiation rule rather than a convex subgradient guarantee.</p>
 <p>This branch-switching mechanism explains why frame-level independent PIT sounded poor and had to evolve into <strong>utterance-level PIT (uPIT)</strong>:</p>
 <ul>
 <li><strong>Frame-level PIT switching</strong>: picking $\pi^\star$ independently on each frame leaves losses nearly tied during unvoiced consonants, pauses, or transitions, causing rapid slot swaps within a single output stream.</li>
@@ -698,7 +698,7 @@ $$</p>
 <p>All three separation families in this chapter tap port <strong><code>X_wpe</code> (the dereverberated multichannel STFT stream)</strong> in Fig. 22, governed by two clear system principles:</p>
 <ol>
 <li><strong>Dereverberate before spatial separation</strong>: MIMO-WPE trims cross-frame late tails so that Eq. (8-2)'s narrowband model holds more closely and each source's directional signature sharpens. Because per-channel dereverberation slightly alters inter-channel ratios, downstream beamformers should estimate adaptive RTFs from data covariances rather than assuming free-field steering vectors.</li>
-<li><strong>Keep linear spatial filtering ahead of nonlinear single-channel modules</strong>: Single-channel nonlinear denoising or compression distorts magnitude and phase point by point, which would corrupt inter-microphone phase cues if placed upstream; it therefore runs independently on each separated stream at the tail.</li>
+<li><strong>Apply per-stream enhancement after linear spatial processing</strong>: Waveform nonlinearities and complex masks can change inter-microphone phase. A positive real gain at each time-frequency bin preserves phase but may change amplitude ratios. For example, dividing each component of $(1,2\mathrm{j})$ by $1+|X_m|$ gives $(1/2,2\mathrm{j}/3)$: phase difference remains $\pi/2$, while the amplitude ratio falls from $2$ to $4/3$. Applying independent gains after separation lets the spatial stage use the original inter-channel statistics.</li>
 </ol>
 <p>The compact table below maps all three Chapter 8 paradigms onto Fig. 22 (detailed anti-bug checks covering scale recovery, covariance accumulation, and chunk stitching are gathered in the §8.7 integration checklist):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
@@ -948,7 +948,7 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 <p>Each ILRMA iteration alternates spatial and spectral updates:</p>
 <ul>
 <li><strong>Fix $\lambda_{nft}$, update $\mathbf W_f$</strong>: Dividing Eq. (8-11) by $T$ matches AuxIVA's quadratic auxiliary form verbatim, except that the inverse-variance weight $1/\lambda_{nft}$ now varies with both bin $f$ and frame $t$; substituting $1/r_n(t)\to 1/\lambda_{nft}$ lets us reuse IP (Eq. (8-8)) or ISS (Eq. (8-9)) directly.</li>
-<li><strong>Fix $\mathbf W_f$, update $\mathbf B_n$ and $\mathbf H_n$</strong>: Let $P_{nft}=|y_{nft}|^2$. The full Itakura–Saito (IS) divergence is $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$ (<a href="18_appendix-advanced-math.html#sec-18-5-1">Appendix C, §18.5.1, Eq. (18-12)</a>); for fixed $P$, the constant offset $-\ln P-1$ drops out, so the spectral term separates per source into exact IS-divergence minimization.</li>
+<li><strong>Fix $\mathbf W_f$, update $\mathbf B_n$ and $\mathbf H_n$</strong>: Let $P_{nft}=|y_{nft}|^2$. The full Itakura–Saito (IS) divergence is $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$ (<a href="18_appendix-advanced-math.html#sec-18-5-1">Appendix C, §18.5.1, Eq. (18-12)</a>); for fixed $P>0$ and $\lambda>0$, the finite constant offset $-\ln P-1$ drops out, so the spectral term separates per source into exact IS-divergence minimization. At $P=0$ the Gaussian term is the finite value $\ln\lambda$, whereas IS divergence diverges. With exact zeros one can optimize Eq. (8-11) directly, or specify a positive floor on the measured powers and report how it changes the objective.</li>
 </ul>
 <p>IS divergence is prized in audio because of <strong>scale invariance</strong>: $D_{\mathrm{IS}}(cP\|c\lambda)=D_{\mathrm{IS}}(P\|\lambda)$ for every $c>0$. Quiet high-frequency consonants receive the same relative fitting weight as loud low-frequency vowels rather than being drowned out as under Euclidean squared error. Its element-wise multiplicative update rules are:</p>
 <p>$$\begin{aligned}
@@ -963,7 +963,7 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 \end{aligned}\tag{8-12}$$</p>
 <p><strong>Term-by-term reading</strong>: Here $\odot$, $\oslash$, squaring, and square roots act element-wise while juxtaposition denotes matrix multiplication. $\mathbf P_n\in\mathbb{R}_+^{F\times T}$ holds observed output powers $|y_{nft}|^2$, $\mathbf\Lambda_n=\mathbf B_n\mathbf H_n\in\mathbb{R}_+^{F\times T}$ holds NMF predictions, and $\mathbf U_n,\mathbf D_n$ collect the negative and positive gradient pieces (equal whenever $\mathbf\Lambda_n=\mathbf P_n$). Update $\mathbf B_n$ first, immediately recompute $\mathbf\Lambda_n=\mathbf B_n\mathbf H_n$ to refresh $\mathbf U_n,\mathbf D_n$, and then update $\mathbf H_n$ (<a href="#e08-13">Exercise E08-13</a>).</p>
 <p><strong>Why does Eq. (8-12) wrap the multiplicative ratio inside a square root $\sqrt{\cdot}$?</strong></p>
-<p>IS divergence $P/\lambda+\ln\lambda$ balances a convex pull ($1/\lambda$) against a concave pull ($\ln\lambda$). For $K=2$ bases at one bin with previous prediction $\lambda^{\mathrm{old}}=B_1^{\mathrm{old}}H_1+B_2^{\mathrm{old}}H_2$, define convex shares $\phi_1=B_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$ and $\phi_2=B_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$ ($\phi_1+\phi_2=1$). Writing $B_1H_1+B_2H_2=\phi_1\frac{B_1H_1}{\phi_1}+\phi_2\frac{B_2H_2}{\phi_2}$ lets Jensen's inequality decouple $B_1$ and $B_2$ cleanly.</p>
+<p>For a fixed positive observation the Gaussian term $P/\lambda+\ln\lambda$ balances a convex pull ($1/\lambda$) against a concave pull ($\ln\lambda$). For $K=2$ bases at one bin with previous prediction $\lambda^{\mathrm{old}}=B_1^{\mathrm{old}}H_1+B_2^{\mathrm{old}}H_2$, assume both component contributions are positive and define their convex shares $\phi_1=B_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$ and $\phi_2=B_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$ ($\phi_1+\phi_2=1$). Writing $B_1H_1+B_2H_2=\phi_1\frac{B_1H_1}{\phi_1}+\phi_2\frac{B_2H_2}{\phi_2}$ lets Jensen's inequality decouple $B_1$ and $B_2$ cleanly.</p>
 <p>Dropping source index $n$ and fixing $\mathbf H$, define $\lambda_{ft}^{\mathrm{old}}=\sum_{\ell=1}^K B_{f\ell}^{\mathrm{old}}H_{\ell t}>0$ and convex weights $\phi_{f\ell t}=B_{f\ell}^{\mathrm{old}}H_{\ell t}/\lambda_{ft}^{\mathrm{old}}$ ($\sum_{\ell=1}^K\phi_{f\ell t}=1$). Three explicit steps derive the $\mathbf B$ update:</p>
 <ol>
 <li>
@@ -1423,7 +1423,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <li><strong>WHAMR!</strong>: Adds synthetic RIRs in three $T_{60}$ tiers ($0.1$–$0.3\ \mathrm{s}$, $0.2$–$0.6\ \mathrm{s}$, $0.4$–$1.0\ \mathrm{s}$) at $8/16\ \mathrm{kHz}$ in <code>min</code>/<code>max</code> lengths; specify dereverberated dry target vs. reverberant source image (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053327">WHAMR! §2, Table 1</a>).</li>
 <li><strong>WSJ0-2mix / 3mix</strong>: Classic sandbox ($30\ \mathrm{h}$ train, $10\ \mathrm{h}$ dev, $5\ \mathrm{h}$ test at $8\ \mathrm{kHz}$; <a href="https://www.merl.com/publications/TR2016-003">Hershey et al., 2016, §3.1</a>) built via <a href="https://shadow.merl.com/research/highlights/deep-clustering">MERL scripts</a> on <a href="https://catalog.ldc.upenn.edu/LDC93S6A">LDC93S6A</a>.</li>
 <li><strong>LibriMix</strong>: Open-license scale (<code>clean</code>/<code>noisy</code>, <code>train-100</code>/<code>train-360</code>, $8/16\ \mathrm{kHz}$, <code>min</code>/<code>max</code>) plus low-overlap <code>SparseLibriMix</code> (<a href="https://arxiv.org/abs/2005.11262">preprint</a>; <a href="https://github.com/JorisCos/LibriMix">repository</a>).</li>
-<li><strong>LibriCSS</strong>: $10\ \mathrm{h}$ ($60$ ten-minute sessions) across six overlap tiers (<code>0S</code>, <code>0L</code>, <code>10%</code>–<code>40%</code>) testing sliding-window stitching and single-speaker integrity (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053426">LibriCSS paper</a>).</li>
+<li><strong>LibriCSS</strong>: $10\ \mathrm{h}$ (ten roughly one-hour sessions with six ten-minute mini-sessions each, giving $60$ mini-sessions) across six overlap tiers (<code>0S</code>, <code>0L</code>, <code>10%</code>–<code>40%</code>) testing sliding-window stitching and single-speaker integrity (<a href="https://doi.org/10.1109/ICASSP40776.2020.9053426">LibriCSS paper</a>).</li>
 </ul>
 <span id="sec-8-1-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-6">8.6 Time-Frequency Masks, Deep Models, and Continuous Speech Separation</h2>
 <p>Whereas BSS and GSS require no pre-trained separator weights, deep neural networks learn rich speech priors that push far beyond linear spatial degrees of freedom in single-microphone ($M=1$) or heavily overlapped scenes. This section first establishes time-frequency mask ceilings and the evolution of deep separation architectures, then extends short-utterance networks to long-form <strong>Continuous Speech Separation (CSS)</strong> and physical consistency projections, closing with identity- and text-conditioned extraction.</p>
@@ -1483,7 +1483,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 \implies\quad m^\star
 &=\frac{\operatorname{Re}(S_n X_{\mathrm{ref}}^*)}{|X_{\mathrm{ref}}|^2}.
 \end{aligned}$$</p>
-<p>Even unbounded real masks remain confined to the line along $X_{\mathrm{ref}}$ and cannot rotate corrupted phases (original definitions in Wang et al., 2014; Erdogan et al., 2015; Williamson et al., 2016). Figure 55 visualizes both magnitude and phase ceilings at $500\ \mathrm{Hz}$ and $1250\ \mathrm{Hz}$:</p>
+<p>Even unbounded real masks remain confined to the line along $X_{\mathrm{ref}}$. For $X_{\mathrm{ref}}=1,S_n=-1$, the optimal real mask $-1$ recovers the target exactly. A target off this line retains an orthogonal error (original definitions in Wang et al., 2014; Erdogan et al., 2015; Williamson et al., 2016). Figure 55 visualizes both magnitude and phase ceilings at $500\ \mathrm{Hz}$ and $1250\ \mathrm{Hz}$:</p>
 <p><img alt="Figure 55: Magnitude–phase representation boundaries of real vs. complex masks and steady-state MSE comparison" src="../figures_en/fig55_mask_representation.png" onerror="this.alt+=' (figure missing)'" /></p>
 <p>Reading Figure 55 across top and bottom rows:</p>
 <ul>
@@ -2181,7 +2181,7 @@ J_\star&=\frac{1}{2}\Bigl[
 </tr>
 </tbody>
 </table></div>
-<p>Removing the upper bound fixes $500\ \mathrm{Hz}$ attenuation, yet at $1250\ \mathrm{Hz}$ real scaling stays trapped at $0.05+0.05\mathrm{j}$ along the $45^\circ$ ray and cannot reach $0.1\mathrm{j}$. If $X=0$ while $S_1\ne 0$, multiplicative complex masks also diverge, leaving direct complex-spectrum regression as the only finite mapping.</p>
+<p>Removing the upper bound fixes $500\ \mathrm{Hz}$ attenuation, yet at $1250\ \mathrm{Hz}$ real scaling stays trapped at $0.05+0.05\mathrm{j}$ along the $45^\circ$ ray and cannot reach $0.1\mathrm{j}$. If $X=0$ and $S_1\ne0$, any finite pointwise multiplier still gives zero. Other channels may resolve the ambiguity: with known mixing, $X_0=S_1+S_2=0$ and $X_1=S_1-S_2=2$ imply $S_1=(X_0+X_1)/2=1$. Models that directly output a spectrum or a waveform can also use context; their accuracy depends on the information available.</p>
 <ol start="2">
 <li><strong>Analytic MSE and disk read-back</strong>: Over the integer-period window, phasor error $\Delta S$ contributes MSE $|\Delta S|^2/2$. Target power is $P_s=0.01$ and mixture MSE is $0.0082$; bounded real masking leaves $0.0032+0.0025=0.0057$, unbounded real leaves phase error $0.0025$, and complex oracle masking gives $0$.</li>
 </ol>

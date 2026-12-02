@@ -208,6 +208,7 @@ class PDFMathPaintTests(unittest.TestCase):
                         {'role': '/P'},
                         {'alt': f'MASP-MATH:000001:{"0" * 64}:x plus 1'},
                         {'alt': f'MASP-MATH:000001:{DIGEST}:   '},
+                        {'alt': f'MASP-MATH:000001:{DIGEST}:sine of 对 边'},
                         {'alt': f'MASP-MATH:000002:{DIGEST}:x plus 1'}):
             with self.subTest(options=options), self.assertRaises(SystemExit):
                 writer, *_ = formula_fixture(**options)

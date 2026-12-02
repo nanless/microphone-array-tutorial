@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 17 章 · 附录 B：路径地图与练习 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -559,18 +559,25 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td>CC BY-SA 4.0（配套基线代码多为 Apache-2.0，OpenSLR SLR111 / SLR119），覆盖高重叠比例</td>
 </tr>
 <tr>
-<td><strong>CHiME-3～9</strong></td>
-<td>4～6 麦平板、多台 4 麦 Kinect、异构多设备及 360°/助听阵</td>
-<td>真实噪杂、家庭晚宴、会议实录（部分含仿真）</td>
-<td>远场多通道 ASR、DASR、多会话转写与低延迟助听</td>
-<td>各届独立数据协议；CHiME-7/8/9 会议识别采用 cpWER / tcpWER</td>
+<td><strong>CHiME-3～8</strong></td>
+<td>平板阵列、Kinect、异构设备等</td>
+<td>噪声环境实录、家庭晚宴及会议，部分赛道含仿真</td>
+<td>远场多通道语音识别</td>
+<td>各届采用各自的数据协议。<a href="https://www.chimechallenge.org/challenges/chime8/task1/submission">CHiME-8 Task 1 DASR</a> 的 tcpWER 先按场景合并词数，再将四个场景等权平均</td>
 </tr>
 <tr>
-<td><strong>NOTSOFAR-1</strong></td>
-<td>多台 7 麦桌面圆阵 + 近讲参考</td>
-<td>真实会议室多设备录音（CHiME-8 Task 2）</td>
-<td>远场多设备 ASR、分离与日志</td>
-<td>CC BY 4.0；广泛用于 DiCoW 与 CHiME-8 DASR</td>
+<td><strong>NOTSOFAR-1（CHiME-8 Task 2）</strong></td>
+<td>同一会议由多台设备录制，含单通道设备、七通道阵列及近讲参考</td>
+<td>真实会议室</td>
+<td>每次推理只使用一台设备：其单路音频（SC）或同一阵列的七路音频（MC）。近讲麦用于转写标注</td>
+<td>CC BY 4.0。按设备与会议定义会话，逐会话计算 tcpWER 再等权平均。<a href="https://www.chimechallenge.org/challenges/chime8/task2/rules">任务规则</a></td>
+</tr>
+<tr>
+<td><strong>CHiME-9 MCoRec / ECHI</strong></td>
+<td>MCoRec 用全景音视频；ECHI 用一台头戴设备的多通道音频</td>
+<td>实录多人对话</td>
+<td>会话转写与聚类 / 低延迟助听增强</td>
+<td><a href="https://www.chimechallenge.org/challenges/chime9/task1/rules">MCoRec</a> 逐人计算 $(\mathrm{WER}+1-F_1)/2$，其中 $F_1$ 衡量该说话人的会话分组，再对全部说话人平均。<a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">ECHI</a> 以三路增强语流之和的听测结果排名</td>
 </tr>
 <tr>
 <td><strong>LibriCSS</strong></td>
@@ -637,10 +644,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 <tr>
 <td><strong>STARSS23（DCASE SELD）</strong></td>
-<td>4 麦四面体 FOA + 4 麦 MIC + 360° 视频</td>
-<td>真实室内多声事件移动录音</td>
-<td>声事件定位检测（SELD）与距离估计</td>
-<td>MIT License（Zenodo 10.5281/zenodo.7880637）；DCASE 2024 Task 3 沿用此名</td>
+<td>同一 32 通道 Eigenmike 实录可表示为四通道 FOA 或 MIC，另含 360° 视频</td>
+<td>真实室内多声事件</td>
+<td>声事件定位、检测与距离估计</td>
+<td>FOA 是编码滤波得到的球谐分量；MIC 是从球面上选出的四个近似四面体阵元的信号。MIT 许可。<a href="https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation">DCASE 2024 Task 3</a></td>
 </tr>
 <tr>
 <td><strong>URGENT Challenge</strong></td>
@@ -2213,7 +2220,7 @@ P_{\mathrm{dist}}^{(s)}
 <tr>
 <td><strong>3. 插图与音频校验</strong></td>
 <td><code>.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py</code><br><code>.venv/bin/python scripts/make_figures.py</code><br><code>.venv/bin/python scripts/make_concept_figures.py</code></td>
-<td>重建主合成音频清单、出版数据图与全部 126 张编号图（<code>make_concept_figures.py</code> 分三部生成图 88～126），并支持各音频脚本 <code>--check</code> 只读校验；全套脚本与逐图清单见 <code>scripts/README.md</code></td>
+<td>主清单音频、常用数据图和概念图 88～126 的生成示例。重绘其他图须选相应脚本，例如图 80～83 由 <code>make_tse_figures.py</code> 生成。见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md">全部图号与绘图脚本</a>。音频只读核对时用 <code>--check</code></td>
 </tr>
 <tr>
 <td><strong>4. 站点与 PDF 构建</strong></td>
@@ -2221,9 +2228,9 @@ P_{\mathrm{dist}}^{(s)}
 <td>生成英文插图、中英双语静态站点与双语印刷版 PDF</td>
 </tr>
 <tr>
-<td><strong>5. 一键便携校验（CI）</strong></td>
-<td><code>.venv/bin/python scripts/quality_check.py</code><br><code>.venv/bin/python scripts/quality_check_en.py</code></td>
-<td>校验全书跨章链接、公式编号、练习 ID、音频清单与双语结构一致性</td>
+<td><strong>5. 便携 CI 校验</strong></td>
+<td><code>.venv/bin/python scripts/run_portable_ci.py --simulate-portable</code></td>
+<td>更新双语合订 HTML，核验已提交的站点和 PDF、音频清单、数值报告与题目，然后运行跨章基线和按环境筛选的单测。完整 CI 还核验实验室与双语首页导出，见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/.github/workflows/ci.yml">工作流</a></td>
 </tr>
 </tbody>
 </table></div>

@@ -1653,7 +1653,7 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         u_next = w_cur - mu * (R @ w_cur)  # unconstrained gradient descent step
         w_next = P_perp @ u_next + w_q     # orthogonal projection onto constraint hyperplane
         draw_arrow(ax_b, tuple(w_cur), tuple(u_next), color=C_ORANGE, lw=1.75, mutation_scale=9.5, zorder=6)
-        draw_arrow(ax_b, tuple(u_next), tuple(w_next), color=C_GREEN, lw=1.75, mutation_scale=9.5, zorder=6)
+        draw_arrow(ax_b, tuple(u_next), tuple(w_next), color=C_GREEN, lw=1.75, ls="--", mutation_scale=9.5, zorder=6)
         if step_idx == 0:
             ax_b.scatter([u_next[0]], [u_next[1]], s=24, color=C_ORANGE, zorder=7)
         w_cur = w_next
@@ -1743,7 +1743,7 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         -0.78,
         1.56,
         0.58,
-        "Frost 投影梯度：\n橙＝下降步，绿＝投影",
+        "Frost 更新：\n实线下降，虚线投影",
         fc=C_BG,
         ec=C_BORDER,
         tc=C_MAIN,
@@ -2386,15 +2386,15 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 4.35))
     fig.subplots_adjust(left=0.08, right=0.98, top=0.81, bottom=0.14, wspace=0.25)
     fig.suptitle(
-        "图123  Fisher 信息峰顶曲率直觉与二维参数舒尔补边际投影展宽",
+        "图123  期望对数似然的局部曲率与二维参数舒尔补",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.96,
     )
 
-    # ---- Panel (a): 1D Log-likelihood peak curvature = Fisher Information ----
+    # ---- Panel (a): Local quadratic approximation to the expected log-likelihood ----
     dt = np.linspace(-1.35, 1.35, 360)
-    # Exact local quadratic expected log-likelihood drop: -0.5 * I * dt^2
+    # Expected log-likelihood difference to second order: -0.5 * I * dt^2
     # High SNR / wideband: I_hi = 16.0 => sigma_hi = 0.25
     # Low SNR / narrowband: I_lo = 2.0 => sigma_lo = 0.707
     I_hi, I_lo = 16.0, 2.0
@@ -2426,7 +2426,7 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
     ax1.text(
         1.32,
         -0.42,
-        r"$\Delta\ln p = -\frac{1}{2}$",
+        r"$\Delta\mathbb{E}[\ln p] = -\frac{1}{2}$",
         ha="right",
         va="bottom",
         fontsize=9.5,
@@ -2504,8 +2504,8 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
     ax1.set_xticklabels([r"$-1$", r"$0$", r"$+1$"])
     ax1.set_yticks([0.0, -1.0, -2.0, -3.0, -4.0])
     ax1.set_xlabel(r"归一化时延误差 $\Delta\tau = \tau - \tau_0$")
-    ax1.set_ylabel(r"相对对数似然 $\Delta\mathbb{E}[\ln p]$")
-    ax1.set_title("(a) 对数似然峰顶曲率即 Fisher 信息", fontsize=FS_TITLE, pad=8)
+    ax1.set_ylabel(r"期望对数似然差 $\Delta\mathbb{E}[\ln p]$")
+    ax1.set_title("(a) 真值附近的期望对数似然二次近似", fontsize=FS_TITLE, pad=8)
     ax1.legend(loc="upper center", frameon=True, fontsize=9.1)
     _style_axes(ax1, grid=True)
 
@@ -2952,7 +2952,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
     ekf_ell = Ellipse(
         (0.0, r0),
         width=2.0 * scale * (r0 * sig_th),
-        height=2.0 * scale * max(sig_r, 0.045),
+        height=2.0 * scale * sig_r,
         facecolor=C_LIGHT_RED,
         edgecolor=C_RED,
         linewidth=1.8,

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 2 章 · 声音到达阵列时发生了什么 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -456,7 +456,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-99adf3ab78">2. 基础：声音到达阵列时发生了什么</h1>
 <blockquote>
-<p><strong>前置基础与建议节奏</strong>：阅读本章前，建议先完成<a href="00_math-foundations.html">第 0 章关卡 1B（时频与复向量）</a>，掌握球面近似、复相量、DFT/STFT 与复内积即可顺畅通读。全章内容可分为三个学习单元，按需分步推进：</p>
+<p><strong>前置基础与建议节奏</strong>：阅读本章前，建议先完成<a href="00_math-foundations.html#sec-0-2">第 0 章关卡 1B（时频与复向量）</a>，掌握球面近似、复相量、DFT/STFT 与复内积即可顺畅通读。全章内容可分为三个学习单元，按需分步推进：</p>
 <ol>
 <li><strong>第一单元（§2.1～2.3 · 传播与导向矢量）</strong>：从两麦路程差建立时延正负约定、远近场直觉与频域导向模型；</li>
 <li><strong>第二单元（§2.4～2.5 · 混响与 STFT 协方差）</strong>：借镜像源与房间脉冲响应理解室内混响，再学会 STFT 分帧、快拍与空间协方差矩阵；</li>
@@ -473,7 +473,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>按照这套约定，当声源位于正角方向（$\theta>0^\circ$）时，麦 2 离声源更近，波前先到麦 2、后到麦 1，故 $t_2\lt t_1$，从而 $\tau_{21}=t_2-t_1\lt 0$、$\tau_{12}=t_1-t_2>0$。在平面波近似下，麦 1 比麦 2 多走的有向路程差为 $d\sin\theta$，除以声速 $c$ 便得到带符号的麦对时差：</p>
 <p>$$\begin{aligned}
 \tau_{12}&=t_1-t_2=\frac{d\sin\theta}{c},\\
-\tau_{21}&=t_2-t_1=-\frac{d\sin\theta}{c}\text{。}
+\tau_{21}&=t_2-t_1=-\frac{d\sin\theta}{c}.
 \end{aligned}$$</p>
 <p>式中 $d$ 为两麦间距（单位 $\mathrm{m}$），$\theta$ 为声源方位角，$c$ 为声速（单位 $\mathrm{m/s}$）。若只关心时差大小，可写 $|\tau_{12}|=d|\sin\theta|/c$；一旦代入需要辨别左右方向的公式，就必须保留正负号。</p>
 <p>在本节的水平面内，$\theta=0^\circ$ 对应正横方向，两麦同时收到波前，时差为零；沿两麦连线的<strong>端射方向</strong>（endfire）对应 $\theta=\pm90^\circ$，此时路程差幅值等于整个麦距 $d$，时差幅值达到最大。</p>
@@ -493,7 +493,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>环境声速与算法设定值不一致，也会直接折算成系统性的角度偏差。例如在 $0\ ^\circ\mathrm{C}$ 干空气中真实声速约为 $331\ \mathrm{m/s}$，当声源位于 $\theta=60^\circ$ 时，两麦真实时差为 $\tau_{12}=d\sin 60^\circ/331$；若算法仍按默认的 $343\ \mathrm{m/s}$ 反推角度，就会算得</p>
 <p>$$\begin{aligned}
 \hat\theta&=\arcsin\!\left(\frac{343}{331}\sin 60^\circ\right)\\
-&\approx63.8^\circ\text{，}
+&\approx63.8^\circ,
 \end{aligned}$$</p>
 <p>系统性地引入约 $3.8^\circ$ 的偏向端射误差。工作温差较大的车载或户外设备，通常需要读取温度传感器更新声速 $c$，或在标定流程中联合估计有效声速。</p>
 <p>本节的路程差公式均假定波前为直线（三维中为平面）。当说话人走近阵列时，波前弯曲与阵元间的距离衰减差逐渐显现，这就需要先厘清近场与远场的适用范围。</p>
@@ -506,7 +506,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p>为什么球面波幅度严格按距离倒数 $1/r$ 衰减？从能量守恒看最直观：在无损耗自由空间中，全向点声源每秒辐射的总声功率 $W$ 均匀摊在半径为 $r$ 的球面 $4\pi r^2$ 上，单位面积声强为 $I(r)=W/(4\pi r^2)\propto 1/r^2$。因为声强正比于声压幅度的平方，声压幅度随之按 $p\propto\sqrt{I}\propto 1/r$ 衰减——距离每翻一倍，声压减半、声强降为四分之一，声压级下降约 $6.02\ \mathrm{dB}$。</p>
 <p>在波动方程层面，球对称自由场声压满足径向波动方程 $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$：把 $rp$ 视作一维传播量，其外行波通解写作</p>
-<p>$$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right)\text{，}$$</p>
+<p>$$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$</p>
 <p>其中 $s_0(\cdot)$ 为声源发射波形、$A$ 为幅值常数。它同时给出了球面波的两个核心特征：因子 $1/r$ 决定几何扩散衰减，延迟 $r/c$ 决定传播到达时刻。</p>
 <h3 id="sec-2-2-2">2.2.2 从路程误差推导相位容限</h3>
 <p>什么时候可以把球面波放心地简化为平面波？阵列文献常引用夫琅禾费距离（Fraunhofer distance）$r_F=2D^2/\lambda$（$D$ 为阵列最大孔径，$\lambda=c/f$ 为波长）作为检查波前<strong>相位曲率</strong>的参考尺度。亲手推一遍它的几何来源，就能看清里面隐含了哪些前提。</p>
@@ -518,14 +518,14 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>$$\begin{aligned}
     \Delta r &= \sqrt{r^2+a^2}-r
     = r\!\left(\sqrt{1+(a/r)^2}-1\right)\\
-    &\approx r\cdot\frac{(a/r)^2}{2} = \frac{a^2}{2r}\text{。}
+    &\approx r\cdot\frac{(a/r)^2}{2} = \frac{a^2}{2r}.
     \end{aligned}$$</p>
 </li>
 <li>
 <p><strong>代入 $\lambda/16$ 相位误差容限</strong>：路程误差 $\Delta r$ 折算成相位误差是 $2\pi\Delta r/\lambda$。工程上常取 $\Delta r\le\lambda/16$（对应相位误差不超过 $\pi/8=22.5^\circ$）作为相位近似平坦的标准，整理不等式可得</p>
 <p>$$\begin{aligned}
     \frac{a^2}{2r}\le\frac{\lambda}{16}
-    \quad\Longrightarrow\quad r\ge\frac{8a^2}{\lambda}\text{。}
+    \quad\Longrightarrow\quad r\ge\frac{8a^2}{\lambda}.
     \end{aligned}$$</p>
 <p>当阵列关于中心对称、代入 $a=D/2$ 时，右端化为熟悉的 $r\ge 2D^2/\lambda=r_F$；若参考点不在几何中心，则直接保留参考点到最远阵元的距离 $a$，按 $8a^2/\lambda$ 核算。</p>
 </li>
@@ -548,7 +548,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 v_r(r)
 &=\frac{1}{\mathrm{j}\omega\rho_0}\left(-\frac{\partial p}{\partial r}\right)
 =\frac{p(r)}{\rho_0 c}
-\left(1 - \frac{\mathrm{j}}{\kappa r}\right)\text{。}
+\left(1 - \frac{\mathrm{j}}{\kappa r}\right).
 \end{aligned}$$</p>
 <p>上式把径向质点振速拆成了两项：实数项 $1$ 对应与声压同相、按 $1/r$ 衰减的远场行波分量；虚数项 $-\mathrm{j}/(\kappa r)$ 对应与声压正交（相差 $90^\circ$）、因乘上 $p(r)\propto 1/r$ 而按 $1/r^2$ 衰减的近场惯性（反应）分量。两项幅值正好在无量纲电距离 $\kappa r = 2\pi r/\lambda = 1$（即 $r = c/(2\pi f)$）处相等。</p>
 <p>按这一尺度估算，男声基频 $150\ \mathrm{Hz}$ 处的反应近场半径宽达约 $36\ \mathrm{cm}$，而在 $1\ \mathrm{kHz}$ 处收缩至约 $5.5\ \mathrm{cm}$。一旦声源进入 $\kappa r \lesssim 1$ 的反应近场，声压与质点振速出现显著的正交相位差，声压梯度随 $1/r^2$ 的抬升速度远超标量声压的 $1/r$——这正是声压梯度话筒和贴嘴一阶差分阵列低频显著增强的<strong>近讲效应（proximity effect）</strong>物理根源（<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3</a>将结合差分阵列进一步分析）。</p>
@@ -576,15 +576,15 @@ v_r(r)
 <p>有了这套记号，我们分三小步把 §2.1 的几何时差变成多通道频域方程：先写每只麦克风的时域波形，再把时移变成频域相位旋转，最后把 $M$ 路信号竖着排成列向量。</p>
 <h3 id="sec-2-3-1">2.3.1 时域：每个麦克风的相对时移</h3>
 <p>在自由场、远场单声源条件下，设第 $m$ 只麦克风的三维或二维坐标为 $\vec r_m$（$m=1,2,\dots,M$），把麦 1 选作参考阵元，各麦相对麦 1 的有向到达时延定义为 $\tau_{m1}=t_m-t_1$。由 §2.1 的平面波几何，位移向量 $\vec r_m-\vec r_1$ 在声源方向单位向量 $\vec u$ 上的内积 $(\vec r_m-\vec r_1)^\top\vec u$ 表示第 $m$ 麦相对麦 1 <strong>朝声源方向靠近了多少米</strong>；靠近得越多，声音到达得越早，因此相对到达时延带一个负号：</p>
-<p>$$\tau_{m1}=-\frac{(\vec r_m-\vec r_1)^\top\vec u}{c}\text{。}$$</p>
+<p>$$\tau_{m1}=-\frac{(\vec r_m-\vec r_1)^\top\vec u}{c}.$$</p>
 <p>我们可以亲手把 §2.1 的双麦坐标代进去验算一遍，确认向量内积与三角函数完全吻合：在水平面内，麦 1 位于 $\vec r_1=[0,0]^\top$，麦 2 位于 $\vec r_2=[d,0]^\top$，两麦相对位置向量为 $\vec r_2-\vec r_1=[d,0]^\top$；方位角 $\theta$ 从 $+y$ 轴偏向 $+x$ 轴，所以指向声源的单位向量为 $\vec u(\theta)=[\sin\theta,\cos\theta]^\top$。按分量相乘再相加算出点积：</p>
 <p>$$\begin{aligned}
 (\vec r_2-\vec r_1)^\top\vec u(\theta)
-&=d\cdot\sin\theta+0\cdot\cos\theta=d\sin\theta\text{，}
+&=d\cdot\sin\theta+0\cdot\cos\theta=d\sin\theta,
 \end{aligned}$$</p>
 <p>代回上式便得到 $\tau_{21}=-(d\sin\theta)/c$，与 §2.1 从直角三角形读出的结果完全一致。对于阵元沿 $+x$ 轴依次排列的均匀线阵（Uniform Linear Array，ULA），只要 $\theta>0^\circ$，就有 $m>1$ 时 $\tau_{m1}\lt 0$，即越靠右的麦克风越早收到波前。</p>
 <p>以麦 1 收到直达声的时刻作为参考基准，第 $m$ 只麦克风录到的连续时间波形可以写为</p>
-<p>$$x_m(t) = s(t - \tau_{m1}) + v_m(t)\text{。}$$</p>
+<p>$$x_m(t) = s(t - \tau_{m1}) + v_m(t).$$</p>
 <p>逐项认清式中的物理量：</p>
 <ul>
 <li>$x_m(t)$ 是第 $m$ 路麦克风实际采集到的波形，下标 $m\in\{1,\dots,M\}$ 标明通道序号，$t$ 为连续时间；</li>
@@ -597,7 +597,7 @@ v_r(r)
 <p>本书统一采用前向连续傅里叶变换，复相量与傅里叶基础见<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>。记角频率 $\omega=2\pi f$，核因子可写作 $e^{-\mathrm{j}2\pi ft}=e^{-\mathrm{j}\omega t}$：</p>
 <p>$$\begin{aligned}
 X(f)&=\int_{-\infty}^{\infty}
-x(t)e^{-\mathrm{j}2\pi ft}\,\mathrm{d}t\text{。}
+x(t)e^{-\mathrm{j}2\pi ft}\,\mathrm{d}t.
 \end{aligned}$$</p>
 <p>现在对延迟了 $\tau_m$ 秒的信号 $s(t-\tau_m)$ 直接求傅里叶变换。做积分变量代换 $u=t-\tau_m$，于是 $t=u+\tau_m$、$\mathrm{d}t=\mathrm{d}u$，积分上下限仍为 $-\infty$ 到 $+\infty$，把与积分变量 $u$ 无关的复指数常数因子提到积分号外：</p>
 <p>$$\begin{aligned}
@@ -606,7 +606,7 @@ x(t)e^{-\mathrm{j}2\pi ft}\,\mathrm{d}t\text{。}
 &=\int_{-\infty}^{\infty}s(u)\,e^{-\mathrm{j}2\pi f(u+\tau_m)}\,\mathrm{d}u\\
 &=e^{-\mathrm{j}2\pi f\tau_m}\int_{-\infty}^{\infty}s(u)\,e^{-\mathrm{j}2\pi fu}\,\mathrm{d}u\\
 &=e^{-\mathrm{j}2\pi f\tau_m}\,S(f)
-=e^{-\mathrm{j}\omega\tau_m}\,S(f)\text{。}
+=e^{-\mathrm{j}\omega\tau_m}\,S(f).
 \end{aligned}$$</p>
 <p>对照<a href="00_math-foundations.html#sec-0-2-2">第 0 章 §0.2.2 式(0-10)</a>可知，这就是时移对应频域相位旋转的完整来源。当某路麦克风比参考麦晚到（$\tau_m>0$）时，指数相位 $-2\pi f\tau_m$ 为负；当它比参考麦早到（$\tau_m\lt 0$）时，负负得正，指数相位自然为正。</p>
 <p>再拿单频实余弦波 $s(t)=\cos(2\pi ft)$ 直接验算一次：延迟 $\tau$ 后的波形为</p>
@@ -614,7 +614,7 @@ x(t)e^{-\mathrm{j}2\pi ft}\,\mathrm{d}t\text{。}
 s(t-\tau)&=\cos\bigl(2\pi f(t-\tau)\bigr)
 =\cos(2\pi ft - 2\pi f\tau)\\
 &=\operatorname{Re}\!\bigl\{e^{-\mathrm{j}2\pi f\tau}
-e^{+\mathrm{j}2\pi ft}\bigr\}\text{。}
+e^{+\mathrm{j}2\pi ft}\bigr\}.
 \end{aligned}$$</p>
 <p>在本书标准信号处理约定下，前向核为 $e^{-\mathrm{j}2\pi ft}$、逆变换合成核为 $e^{+\mathrm{j}2\pi ft}$，因此“晚到 $\tau>0$”必然对应负指数相位滞后 $e^{-\mathrm{j}2\pi f\tau}$。查阅采用 $e^{-\mathrm{j}\omega t}$ 简谐时间因子（逆核取负号）的物理声学专著时，需留意其延迟因子与导向矢量指数上的正负号与本书整体反转。</p>
 <p>从几何上看，由欧拉公式 $e^{\mathrm{j}\phi}=\cos\phi+\mathrm{j}\sin\phi$ 可知，$e^{-\mathrm{j}2\pi f\tau}$ 的模长恒为 $\sqrt{\cos^2(2\pi f\tau)+\sin^2(2\pi f\tau)}=1$，它是<strong>复平面单位圆上一支长度为 1 的旋转箭头</strong>。在正频率 $f>0$ 下，正延迟 $\tau>0$ 让频谱相量顺时针转过 $2\pi f\tau$ 弧度，负延迟 $\tau\lt 0$（提前到达）则让相量逆时针转过 $2\pi f|\tau|$ 弧度。</p>
@@ -630,13 +630,13 @@ e^{+\mathrm{j}2\pi ft}\bigr\}\text{。}
 <p>把上面的频域时移性质用到第 $m$ 路麦克风（$m=1,\dots,M$），在物理频率 $f$ 处就有标量方程：</p>
 <p>$$\begin{aligned}
 X_m(f)&=e^{-\mathrm{j}2\pi f\tau_{m1}(\theta)}\,S(f)
-+V_m(f)\text{。}
++V_m(f).
 \end{aligned}$$</p>
 <p>式中 $X_m(f)$、$S(f)$、$V_m(f)$ 分别是第 $m$ 路观测、参考麦处目标声源和第 $m$ 路加性噪声在频率 $f$ 处的复数谱值，三者都是单个复标量；$e^{-\mathrm{j}2\pi f\tau_{m1}(\theta)}$ 也是模长为 $1$ 的复标量。结合 $\tau_{m1}=-(\vec r_m-\vec r_1)^\top\vec u/c$，记位移投影 $d_{m1}=(\vec r_m-\vec r_1)^\top\vec u(\theta)$，第 $m$ 路相对麦 1 的相位因子可等价写成两种常用形式：</p>
 <p>$$\begin{aligned}
 a_m(f,\theta)&=e^{-\mathrm{j}2\pi f\tau_{m1}(\theta)}\\
 &=e^{+\mathrm{j}(2\pi f/c)d_{m1}}
-=e^{+\mathrm{j}\kappa d_{m1}}\text{。}
+=e^{+\mathrm{j}\kappa d_{m1}}.
 \end{aligned}$$</p>
 <p>现在把 $m=1,2,\dots,M$ 共 $M$ 个通道的标量方程从上到下竖着摞成一列，记列向量 $\vec x(f)$、$\vec a(f,\theta)$ 与 $\vec v(f)$，并把所有通道共用的标量源谱 $S(f)$ 提到列向量右边：</p>
 <p>$$\begin{aligned}
@@ -647,10 +647,10 @@ e^{-\mathrm{j}2\pi f\tau_{21}(\theta)}\\
 \vdots\\
 e^{-\mathrm{j}2\pi f\tau_{M1}(\theta)}
 \end{bmatrix}S(f)
-+\begin{bmatrix}V_1(f)\\V_2(f)\\\vdots\\V_M(f)\end{bmatrix}\text{。}
++\begin{bmatrix}V_1(f)\\V_2(f)\\\vdots\\V_M(f)\end{bmatrix}.
 \end{aligned}$$</p>
 <p>在固定频点讨论空间处理时，通常省去显式频点自变量 $(f)$，并用小写斜体 $s$ 记该频点的标量源谱 $S(f)$，便得到全书出镜率最高的窄带远场阵列观测模型：</p>
-<p>$$\vec{x} = \vec{a}(\theta)\,s + \vec{v}\text{。}\tag{2-1}$$</p>
+<p>$$\vec{x} = \vec{a}(\theta)\,s + \vec{v}.\tag{2-1}$$</p>
 <p>逐项核对式(2-1)的物理含义、维度与量纲：</p>
 <ul>
 <li>$\vec{x}\in\mathbb{C}^{M\times1}$ 是 $M$ 通道观测谱列向量，$M$ 为麦克风总数；</li>
@@ -668,13 +668,13 @@ e^{-\mathrm{j}2\pi f\tau_{M1}(\theta)}
 <p>$$\begin{aligned}
     \tau_{21}&=-\frac{0.04\sin 30^\circ}{343}=-\frac{0.02}{343}
     \approx-58.31\ \mathrm{\mu s},\\
-    \tau_{31}&=2\tau_{21}\approx-116.62\ \mathrm{\mu s}\text{。}
+    \tau_{31}&=2\tau_{21}\approx-116.62\ \mathrm{\mu s}.
     \end{aligned}$$</p>
 <p>代入 $a_m=e^{-\mathrm{j}2\pi f\tau_{m1}}$，相邻阵元的相位递增量（使用未舍入时延计算）为</p>
 <p>$$\begin{aligned}
     \Delta\phi&=-2\pi\times1000\times\left(-\frac{0.02}{343}\right)\\
     &=\frac{40\pi}{343}\approx+0.3664\ \mathrm{rad}
-    \approx+20.99^\circ\text{。}
+    \approx+20.99^\circ.
     \end{aligned}$$</p>
 </li>
 <li>
@@ -683,7 +683,7 @@ e^{-\mathrm{j}2\pi f\tau_{M1}(\theta)}
     \vec a(1\ \mathrm{kHz},30^\circ)
     &=\begin{bmatrix}
     1 & e^{+\mathrm{j}0.3664} & e^{+\mathrm{j}0.7327}
-    \end{bmatrix}^\top\text{。}
+    \end{bmatrix}^\top.
     \end{aligned}$$</p>
 </li>
 <li>
@@ -703,7 +703,7 @@ e^{-\mathrm{j}2\pi f\tau_{M1}(\theta)}
 </ul>
 <p>有了几何直觉后，我们写出离散时间下的多通道录音方程。令 $u[n]$ 表示声源端发出的原始数字序列，$h_m[q]$ 表示声源到第 $m$ 只麦克风、长度为 $Q$ 个采样点的离散 RIR，$v_m[n]$ 表示第 $m$ 路的加性噪声，则第 $m$ 路录音序列是声源序列与离散 RIR 的线性卷积加上噪声：</p>
 <p>$$\begin{aligned}
-x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n]\text{。}
+x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n].
 \end{aligned}\tag{2-2}$$</p>
 <p>读式(2-2)时可以把它看作一串回声副本的叠加：$h_m[q]$ 中每一个非零抽头，都代表一条延迟 $q$ 个采样点、幅度乘上系数 $h_m[q]$ 的传播路径。这里需要区分式(2-2)的声源激励 $u[n]$ 与式(2-1)的参考麦目标信号 $s(t)$：$u[n]$ 位于声源端，直达延迟与衰减包含在 $h_m[q]$ 中；而 §2.3 的 $s(t)$ 已把到麦 1 的直达传播吸收了进去，两者参考点不同，不能直接互换。</p>
 <p>我们可以用退化情形把式(2-2)验算回自由场模型式(2-1)。当房间四壁全吸收、没有任何反射时，第 $m$ 路脉冲响应只剩单一非零直达抽头 $h_m[q]=\alpha_m\delta[q-q_m]$，代入式(2-2)只留下延迟副本 $x_m[n]=\alpha_m u[n-q_m]+v_m[n]$。</p>
@@ -727,7 +727,7 @@ x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n]\text{。}
 <p>工程估算最常用的是赛宾（Sabine）公式，原始文献见 Wallace C. Sabine 的 <em>Collected Papers on Acoustics</em>（1922；<a href="https://books.google.com/books/about/Collected_Papers_on_Acoustics.html?id=G25LAAAAMAAJ">原书书目与目录</a>）首篇“Reverberation”：</p>
 <p>$$\begin{aligned}
 T_{60}&=\frac{0.161\,V}{A},\\
-A&=\sum_i S_i\alpha_i\text{。}
+A&=\sum_i S_i\alpha_i.
 \end{aligned}\tag{2-3}$$</p>
 <p>式中 $V$ 为房间体积（$\mathrm{m^3}$）；$S_i$ 与 $\alpha_i$ 分别为第 $i$ 块内表面的面积（$\mathrm{m^2}$）与能量吸声系数（$0$ 为全反射，$1$ 为全吸收）；求和得到的 $A$ 为等效吸声面积（$\mathrm{m^2}$）。实际墙体、玻璃、地毯和家具的吸声系数随频带与入射角变化，工程上常按倍频程逐频带核算 $T_{60}$。</p>
 <p>先用一组示意参数感受它的量级：设矩形房间长 $5\ \mathrm{m}$、宽 $4\ \mathrm{m}$、高 $2.8\ \mathrm{m}$，体积 $V=5\times4\times2.8=56\ \mathrm{m^3}$；若等效吸声面积 $A=18\ \mathrm{m^2}$，代入式(2-3)算出 $T_{60}=0.161\times56/18\approx0.50\ \mathrm{s}$。同一房间只要铺上厚地毯或挂吸声帘使 $A$ 增大，混响时间就会相应缩短。</p>
@@ -745,7 +745,7 @@ A&=\sum_i S_i\alpha_i\text{。}
     &=\frac{E c}{4\pi}\cdot2\pi
     \int_0^{\pi/2}\sin\vartheta\cos\vartheta\,\mathrm{d}\vartheta
     =\frac{E c}{2}\cdot\frac{1}{2}
-    =\frac{E c}{4}\text{。}
+    =\frac{E c}{4}.
     \end{aligned}$$</p>
 </li>
 <li>
@@ -756,7 +756,7 @@ A&=\sum_i S_i\alpha_i\text{。}
 <p><strong>建立微分方程求解</strong>：房间总声能的变化率满足一阶常微分方程</p>
 <p>$$\begin{aligned}
     \frac{\mathrm{d}E(t)}{\mathrm{d}t}&=-\frac{cA}{4V}\,E(t)\\
-    \Longrightarrow\quad E(t)&=E_0\,e^{-\frac{cA}{4V}t}\text{。}
+    \Longrightarrow\quad E(t)&=E_0\,e^{-\frac{cA}{4V}t}.
     \end{aligned}$$</p>
 </li>
 <li>
@@ -764,30 +764,30 @@ A&=\sum_i S_i\alpha_i\text{。}
 <p>$$\begin{aligned}
     T_{60}&=\frac{24\ln10}{c}\frac{V}{A}
     \approx\frac{55.262}{343}\frac{V}{A}\\
-    &\approx0.161\,\frac{V}{A}\text{。}
+    &\approx0.161\,\frac{V}{A}.
     \end{aligned}$$</p>
 </li>
 </ol>
 <p>可以看到，分子中的 $24\ln10$ 由 $60\ \mathrm{dB}$ 对应的 $6\ln10$ 与半球能流积分里的几何因子 $4$ 相乘得来；严格带量纲时，常数 $0.161$ 的单位是 $\mathrm{s/m}$。</p>
 <p>上述第 3、4 步把每次碰撞后的剩余比例连续化为一阶损失，隐含了平均吸声系数 $\bar\alpha\ll1$ 的弱吸收前提。当室内铺设大量强吸声材料、$\bar\alpha$ 不再很小时，每次撞墙后能量乘上 $(1-\bar\alpha)$，经过 $N_c=\frac{cS}{4V}t$ 次碰撞后的剩余因子 $(1-\bar\alpha)^{N_c}=e^{N_c\ln(1-\bar\alpha)}$，由此得到艾林（Eyring）混响时间公式，原文献见 <a href="https://doi.org/10.1121/1.1915175">Eyring 1930</a>：</p>
-<p>$$T_{60}=\frac{-0.161\,V}{S\ln(1-\bar\alpha)}\text{。}$$</p>
+<p>$$T_{60}=\frac{-0.161\,V}{S\ln(1-\bar\alpha)}.$$</p>
 <p>做两个边界检验就能看清两者的关系：当 $\bar\alpha\to0^+$ 时，一阶近似 $-\ln(1-\bar\alpha)\approx\bar\alpha$ 使分母变为 $S\bar\alpha=A$，艾林公式自动退化回赛宾公式；当 $\bar\alpha\to1^-$ 时，$-\ln(1-\bar\alpha)\to+\infty$，艾林公式合理地趋向零混响，赛宾公式却仍给出虚高的 $0.161V/S$（当然全吸声消声室中早已不存在各向同性扩散场）。</p>
 <p>当室内吸声材料在三个正交轴向上分布极不均匀时——例如扁平会议室顶棚铺设强吸声矿棉板、地面铺厚地毯，而四面玻璃墙几乎全反射（这也是章末练习 E02-19 的典型场景）——赛宾与艾林公式因只用全域平均吸声系数，都会偏离实测。此时可采用 Fitzroy（<em>JASA</em>，1959；参见 Kuttruff，<em>Room Acoustics</em>）按 $x,y,z$ 三对平行表面面积 $S_x,S_y,S_z$ 与各自平均吸声系数 $\bar\alpha_x,\bar\alpha_y,\bar\alpha_z$ 给出的面积加权修正：</p>
 <p>$$\begin{aligned}
 T_{60} &= \frac{0.161\,V}{S^2}
 \biggl[\frac{S_x}{-\ln(1-\bar\alpha_x)} \\
 &\quad + \frac{S_y}{-\ln(1-\bar\alpha_y)}
-+ \frac{S_z}{-\ln(1-\bar\alpha_z)}\biggr]\text{。}
++ \frac{S_z}{-\ln(1-\bar\alpha_z)}\biggr].
 \end{aligned}$$</p>
 <h3 id="sec-2-4-3">2.4.3 直达混响比与临界距离</h3>
 <p>混响时间 $T_{60}$ 只告诉我们尾音拖多长，没有直接告诉我们在麦克风位置上直达声和混响声谁更强。为此定义<strong>直达混响比（Direct-to-Reverberant Ratio，DRR）</strong>，比较同一声源到达麦克风处的直达声能量 $E_d$ 与混响声能量 $E_r$：</p>
 <p>$$\begin{aligned}
 \mathrm{DRR}&=10\log_{10}\frac{E_d}{E_r}
-\ \text{(dB)}\text{。}
+\ \text{(dB)}.
 \end{aligned}$$</p>
 <p>$\mathrm{DRR}>0\ \mathrm{dB}$ 表示直达声能量大于混响能量，$\mathrm{DRR}\lt 0\ \mathrm{dB}$ 表示混响能量占优。比较 DRR 时，直达窗与混响窗的分界、测量频带和参考通道应保持一致；纯自由场无反射时 $\mathrm{DRR}\to+\infty\ \mathrm{dB}$，直达路径完全消失而仅有混响时 $\mathrm{DRR}\to-\infty\ \mathrm{dB}$。</p>
 <p>随着说话人远离麦克风，直达声能量按距离平方反比迅速衰减（距离每翻一倍下降约 $6\ \mathrm{dB}$），而理想稳态扩散场中的晚期混响能量密度在室内各处近似均匀。直达声能量密度与混响声能量密度相等（$\mathrm{DRR}=0\ \mathrm{dB}$）的距离称为<strong>临界距离（critical distance）</strong>，记作 $d_c$。对全向声源有：</p>
-<p>$$d_c\approx0.057\sqrt{\frac{V}{T_{60}}}\ \text{(m)}\text{。}\tag{2-4}$$</p>
+<p>$$d_c\approx0.057\sqrt{\frac{V}{T_{60}}}\ \text{(m)}.\tag{2-4}$$</p>
 <p>若声源具有辐射指向性——例如人嘴朝正前方辐射的声强是球面平均声强的 $Q$ 倍（指向性因子 $Q$，全向源 $Q=1$）——只需把 $Q$ 乘入根号内分子，写作 $d_c\approx0.057\sqrt{QV/T_{60}}$。</p>
 <p>复用上一节由半球余弦积分导出的墙面入射能流 $J_{\mathrm{in}}=E_r c/4$，临界距离公式可分四步导出：</p>
 <ol>
@@ -797,7 +797,7 @@ T_{60} &= \frac{0.161\,V}{S^2}
 <p><strong>令 $r=d_c$ 处两种能量密度相等</strong>：由 $E_d(d_c)=E_r$，两边消去公共因子 $W$ 与 $c$：</p>
 <p>$$\begin{aligned}
     \frac{W}{4\pi d_c^2c}&=\frac{4W}{cA}
-    \quad\Longrightarrow\quad d_c^2=\frac{A}{16\pi}\text{。}
+    \quad\Longrightarrow\quad d_c^2=\frac{A}{16\pi}.
     \end{aligned}$$</p>
 <p>这也顺带表明，在线性声学范围内调大或调小说话音量会同比例缩放直达声与混响声，不会改变两者的比值 $\mathrm{DRR}$ 与临界距离 $d_c$。</p>
 </li>
@@ -806,7 +806,7 @@ T_{60} &= \frac{0.161\,V}{S^2}
 <p>$$\begin{aligned}
     d_c&=\sqrt{\frac{0.161\,V}{16\pi\,T_{60}}}
     =\sqrt{0.003203\,\frac{V}{T_{60}}}\\
-    &\approx0.057\sqrt{\frac{V}{T_{60}}}\ \text{(m)}\text{。}
+    &\approx0.057\sqrt{\frac{V}{T_{60}}}\ \text{(m)}.
     \end{aligned}$$</p>
 </li>
 </ol>
@@ -859,32 +859,32 @@ T_{60} &= \frac{0.161\,V}{S^2}
 \frac{6\ln 10}{2\pi T_{60}}\cdot\frac{4\pi V f^2}{c^3} &= 3 \\
 \Longrightarrow\quad f_{\mathrm{Sch}}
 &= \sqrt{\frac{c^3}{4\ln 10}}\sqrt{\frac{T_{60}}{V}} \\
-&\approx 2000\sqrt{\frac{T_{60}}{V}}\ \text{(Hz)}\text{。}
+&\approx 2000\sqrt{\frac{T_{60}}{V}}\ \text{(Hz)}.
 \end{aligned}$$</p>
 <p>式中体积 $V$ 按 $\mathrm{m^3}$、混响时间 $T_{60}$ 按 $\mathrm{s}$ 代入。取声速 $c=343\ \mathrm{m/s}$ 时精确系数 $\sqrt{c^3/(4\ln 10)}\approx 2093$，文献惯例取整写作 $2000$。</p>
 <p>拿上面算过的 $5\ \mathrm{m}\times4\ \mathrm{m}\times2.8\ \mathrm{m}$ 房间验算：体积 $V=56\ \mathrm{m^3}$，最低轴向驻波模态为 $c/(2\times5)=34.3\ \mathrm{Hz}$；代入赛宾 $T_{60}\approx0.50\ \mathrm{s}$ 得 $f_{\mathrm{Sch}}\approx2000\sqrt{0.50/56}\approx\mathbf{189\ \mathrm{Hz}}$（按艾林 $0.45\ \mathrm{s}$ 约 $179\ \mathrm{Hz}$）。</p>
-<p>在中小客厅或车厢中，由于空间体积较小（车厢仅数立方米，$f_{\mathrm{Sch}}$ 可达 $300\text{～}500\ \mathrm{Hz}$），人声基频所在低频段常落在 $f_{\mathrm{Sch}}$ 以下的模态区，此时不宜直接套用赛宾衰减或各向同性扩散相干假设。</p>
+<p>在中小客厅或车厢中，由于空间体积较小（车厢仅数立方米，$f_{\mathrm{Sch}}$ 可达 $300$～$500\ \mathrm{Hz}$），人声基频所在低频段常落在 $f_{\mathrm{Sch}}$ 以下的模态区，此时不宜直接套用赛宾衰减或各向同性扩散相干假设。</p>
 <p>回到图 5(b) 的衰减曲线，实测与仿真中从单条脉冲响应提取 $T_{60}$ 的标准工具是<strong><a href="https://doi.org/10.1121/1.1909343">Schroeder 反向能量积分</a></strong>（又称能量衰减曲线，Energy Decay Curve，EDC）。设直达声到达时刻为 $t_0$，将时刻 $t\ge t_0$ 之后的瞬时平方能量向后累加，并以 $t_0$ 处的总能量归一化换算成分贝：</p>
 <p>$$\begin{aligned}
 E_{\mathrm{rem}}(t)&=\int_t^{\infty}h^2(\tau)\,\mathrm{d}\tau,\\
 D(t)&=10\log_{10}\frac{E_{\mathrm{rem}}(t)}
-{E_{\mathrm{rem}}(t_0)}\text{。}
+{E_{\mathrm{rem}}(t_0)}.
 \end{aligned}$$</p>
 <p>由于被积函数 $h^2(\tau)\ge0$，随时间 $t$ 推移，$D(t)$ 是一条单调不增的平滑曲线，消除了原始 RIR 波形过零振荡带来的读数困难（离散求和形式与多组参数复算见章末 E02-11 式(2-17)）。</p>
 <p>在图 5(b) 的合成样例中，指数包络的名义 $T_{60}$ 设为 $500\ \mathrm{ms}$，直达声位于 $t_0=12\ \mathrm{ms}$；叠加 $4$ 条离散早期反射与晚期尾后，EDC 在绝对时刻 $506\ \mathrm{ms}$（距直达声 $494\ \mathrm{ms}$）处首次降至 $-60\ \mathrm{dB}$，测量混响时间应扣除声波到达前的 $12\ \mathrm{ms}$ 静音段。</p>
-<p>真实房间往往存在环境底噪，衰减曲线常在跌满 $60\ \mathrm{dB}$ 前撞上水平噪声底。因此 <a href="https://www.iso.org/standard/36201.html">ISO 3382-2:2008 §3.5、§6</a> 与 <a href="https://cdn.standards.iteh.ai/samples/80878/f518546e15e14344a88592ebc8222e9b/ISO-26101-2-2024.pdf">ISO 26101-2:2024 §3.1 公开预览</a> 规定工程实测截取中间线性段拟合斜率外推——例如用 $-5\text{～}-25\ \mathrm{dB}$ 外推 $T_{20}$，或用 $-5\text{～}-35\ \mathrm{dB}$ 外推 $T_{30}$——以此避开直达峰跳变与末端底噪平台。</p>
+<p>真实房间往往存在环境底噪，衰减曲线常在跌满 $60\ \mathrm{dB}$ 前撞上水平噪声底。因此 <a href="https://www.iso.org/standard/36201.html">ISO 3382-2:2008 §3.5、§6</a> 与 <a href="https://cdn.standards.iteh.ai/samples/80878/f518546e15e14344a88592ebc8222e9b/ISO-26101-2-2024.pdf">ISO 26101-2:2024 §3.1 公开预览</a> 规定工程实测截取中间线性段拟合斜率外推——例如用 $-5$～$-25\ \mathrm{dB}$ 外推 $T_{20}$，或用 $-5$～$-35\ \mathrm{dB}$ 外推 $T_{30}$——以此避开直达峰跳变与末端底噪平台。</p>
 <h3 id="sec-2-4-4">2.4.4 仿真与实测房间脉冲响应</h3>
 <p>算法研发既需要在已知真值的可控房间里仿真，也需要在真实样机房间里实测，两类标准方法各有要点。</p>
 <p><strong>几何镜像法（ISM）仿真</strong>：经典合成方法是 Allen 与 Berkley 提出的<strong>镜像声源法（Image-Source Method）</strong>，原论文见 <a href="https://doi.org/10.1121/1.382599">Allen 与 Berkley 1979</a>。如图 92(a) 所示，它把声波经墙面的每一次镜面反射等效为墙外对称位置虚拟镜像声源的自由场辐射，再将不同阶数的镜像源按路程与反射系数叠加成完整 RIR。</p>
 <p>开源库 <code>pyroomacoustics</code> 提供了现成实现，本书代码与附录房间实验采用 <a href="https://pypi.org/project/pyroomacoustics/0.10.0/">pyroomacoustics 0.10.0</a>。配置镜像法时应区分墙面的<strong>能量吸声系数</strong> $\alpha$ 与<strong>声压幅度反射系数</strong> $\beta=\sqrt{1-\alpha}$；由赛宾公式反推的墙面参数和有限反射阶数只是输入配置，生成 RIR 后仍应重算 Schroeder 曲线核验实际衰减时间。</p>
 <p><strong>指数正弦扫频（ESS）实测</strong>：测量真实房间 RIR 时，工业界常用 Farina 提出的<strong>指数正弦扫频（Exponential Sine Sweep，ESS）</strong>方法，详见 <a href="https://www.angelofarina.it/Public/papers/134-AES00.PDF">Farina 2000，AES 5093 §2</a> 与 <a href="https://aes.org/publications/elibrary-page/?id=10211">AES 出版记录</a>。扬声器在时长 $T_s$ 内播放一段瞬时频率从 $f_1$ 指数上升到 $f_2$ 的正弦扫频，定义时间常数 $L_s=T_s/\ln(f_2/f_1)$，其瞬时频率为 $f(t)=f_1 e^{t/L_s}$；对瞬时角频率 $2\pi f(\tau)$ 从 $0$ 积分到 $t$，得到扫频相位（波形写作 $\sin\varphi(t)$）：</p>
-<p>$$\varphi(t) = \int_0^t 2\pi f_1 e^{\tau/L_s}\,\mathrm{d}\tau = 2\pi f_1 L_s\bigl(e^{t/L_s}-1\bigr)\text{。}$$</p>
+<p>$$\varphi(t) = \int_0^t 2\pi f_1 e^{\tau/L_s}\,\mathrm{d}\tau = 2\pi f_1 L_s\bigl(e^{t/L_s}-1\bigr).$$</p>
 <p>指数扫频最突出的工程优点，是能把扬声器的非线性谐波失真自动从线性房间脉冲响应中剥离开来。原因可以直接从瞬时频率的指数形式推出——考察扬声器非线性产生的第 $k$ 阶谐波（$k=2,3,\dots$），其瞬时频率为 $f_k(t)=k\,f(t)$：</p>
 <p>$$\begin{aligned}
 f_k(t) &= k\,f_1 e^{t/L_s} = f_1 e^{\ln k + t/L_s}\\
 &= f_1 \exp\!\left(\frac{t + L_s\ln k}{L_s}\right)
 = f(t + \Delta t_k),\\
-\Delta t_k &= L_s\ln k = T_s\,\frac{\ln k}{\ln(f_2/f_1)}\text{。}
+\Delta t_k &= L_s\ln k = T_s\,\frac{\ln k}{\ln(f_2/f_1)}.
 \end{aligned}$$</p>
 <p>这说明第 $k$ 阶谐波在时刻 $t$ 扫到的频率，恰好等于基频扫频在更晚的时刻 $t+\Delta t_k$ 才扫到的频率。用配套逆滤波器做反卷积时，逆滤波器把每个频率压缩回它在基频扫频中出现的时刻，因此第 $k$ 阶谐波失真脉冲便自动提前到线性主脉冲左侧的 $-\Delta t_k$ 处，与主线性脉冲响应干净分开。</p>
 <p>为什么配套逆滤波器还要乘上一条衰减包络？因为扫频速率随频率加快，在每个频点停留的时长满足 $\mathrm{d}t/\mathrm{d}f = L_s/f \propto 1/f$，扫频幅度谱随之满足 $|U(f)| \propto 1/\sqrt{f}$，即每升高一个倍频程衰减 $3\ \mathrm{dB}$（$-3\ \mathrm{dB/oct}$ 粉红斜率）。</p>
@@ -903,7 +903,7 @@ f_k(t) &= k\,f_1 e^{t/L_s} = f_1 e^{\ln k + t/L_s}\\
 z_{m,\ell}[q]&=x_m[\ell H+q]\,g[q],\\
 X_m[k,\ell]&=\sum_{q=0}^{N_w-1}z_{m,\ell}[q]\,
 e^{-\mathrm{j}2\pi kq/N},\\
-f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
+f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor.
 \end{aligned}\tag{2-5}$$</p>
 <p>式中 $x_m[\cdot]$ 为第 $m$ 路实采样序列，$z_{m,\ell}[q]$ 为第 $\ell$ 帧乘窗后的帧内样本（$q=0,\dots,N_w-1$），$X_m[k,\ell]\in\mathbb{C}$ 为第 $k$ 个频点、第 $\ell$ 帧的短时复谱。由于实信号的负频率谱与正频率谱共轭对称，实际存储常只保留单边非负频点 $0\le k\le\lfloor N/2\rfloor$。</p>
 <p>若使用完整双边 DFT 数组，高半区 $k>N/2$ 对应的有符号物理频率是 $(k-N)f_s/N\lt 0$；当 $N$ 为偶数时，$k=N/2$ 是正负频率共用的奈奎斯特（Nyquist）频点 $\pm f_s/2$。若开启居中边界延拓或末尾补齐，只需先在输入序列两端补零扩展，再套用同一个求和式。</p>
@@ -915,34 +915,34 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 <li><strong>逐步代入与中间数字</strong>：</li>
 <li>窗长采样点数 $N_w=16000\times0.032=512$ 点，取 $N=512$；</li>
 <li>帧移采样点数 $H=16000\times0.008=128$ 点，相邻帧重叠率为 $(512-128)/512=75\%$；</li>
-<li>不在信号两端补零、仅截取完整覆盖窗（<code>center=False</code>）时，总帧数为 $\lfloor(16000-512)/128\rfloor+1=121+1=122$ 帧；</li>
-<li>每帧实数单边 FFT 输出 $\lfloor 512/2\rfloor+1=257$ 个频点（覆盖 $0\text{～}8\ \mathrm{kHz}$），相邻频点网格间距为 $f_s/N=16000/512=31.25\ \mathrm{Hz}$。</li>
+<li>只数完全落在原信号内的窗时，总帧数为 $\lfloor(16000-512)/128\rfloor+1=121+1=122$ 帧；</li>
+<li>每帧实数单边 FFT 输出 $\lfloor 512/2\rfloor+1=257$ 个频点（覆盖 $0$～$8\ \mathrm{kHz}$），相邻频点网格间距为 $f_s/N=16000/512=31.25\ \mathrm{Hz}$。</li>
 </ul>
 <p>这里的 $31.25\ \mathrm{Hz}$ 是离散频点网格间距，能否分辨两条紧邻正弦谱线还受窗函数主瓣宽度制约，经典窗函数对照见 <a href="https://doi.org/10.1109/PROC.1978.10837">Harris 1978</a>。</p>
-<p>实际工程代码还要留意信号两端的补零策略。本书 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/spectral.py"><code>spectral.py</code></a> 的默认设置 <code>center=True</code> 会在两端补半窗（各 $256$ 个零），并在末端补齐完整帧，因此同一段 $1\ \mathrm{s}$ 信号会得到 $126$ 帧；显式设为 <code>center=False</code> 时才得到上面手算的 $122$ 帧。外部库如 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html">SciPy STFT</a> 的 <code>boundary</code> 与 <code>padded</code> 参数同样分开控制两端延拓与尾帧补齐。</p>
+<p>实际工程代码还要留意信号两端的补零策略。本书 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/spectral.py"><code>spectral.py</code></a> 的默认设置 <code>center=True</code> 会在两端补半窗（各 $256$ 个零），并在末端补齐完整帧，因此同一段 $1\ \mathrm{s}$ 信号会得到 $126$ 帧；<code>center=False</code> 关闭两端的半窗延拓，末端补齐仍有效。本例末帧恰好完整，因此得到 $122$ 帧；若增加一个采样点，仍只有 $122$ 个完整原窗，程序却会补出第 $123$ 帧。外部库如 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html">SciPy STFT</a> 的 <code>boundary</code> 与 <code>padded</code> 参数同样分开控制两端延拓与尾帧补齐。</p>
 <p>在信号首尾补零会增加时间帧数，而在单帧内部把 $512$ 点补零做 $1024$ 点 FFT 只会加密频率轴网格，注意不要把这两种“补零”混为一谈。按上述不补端点的 $122$ 帧设定，这段 $1\ \mathrm{s}$ 四麦录音共展开成 $257\times122=31354$ 个时频格，每个格子里装着一个 $4\times1$ 复数向量——这就是下一小节累积空间统计的原始材料。</p>
 <p><strong>从宽带时延到窄带乘性近似（MTF）与有限窗误差</strong></p>
 <p>STFT 的核心作用，是把一条宽带时延滤波问题拆解成许多并行的<strong>近似窄带</strong>问题。由于固定时延 $\tau$ 引起的相位旋转 $-2\pi f_k\tau$ 正比于频率 $f_k$，第 $k$ 个频点必须代入该频点自己的导向矢量 $\vec a(f_k,\theta)$。</p>
 <p>为什么说它是“近似”窄带？因为有限窗长 $N_w$ 对应的每个频点本质上是一个带通滤波器：若子带内包含偏离中心频率 $f_k$ 达 $\Delta f$（$|\Delta f|\le B$）的成分，全部用中心频率相位 $-2\pi f_k\tau$ 代替所产生的最大相位误差为 $2\pi B|\tau|$ 弧度，例如 $B=125\ \mathrm{Hz}$、$|\tau|=0.5\ \mathrm{ms}$ 时约为 $22.5^\circ$。有效带宽 $B$ 由分析窗长 $N_w$ 决定，固定窗长只给 FFT 补零不会缩窄原分析窗的主瓣。</p>
 <p>更进一步，当分析窗长远大于通道主脉冲响应长度（$N_w \gg Q$）时，时域卷积式(2-2)在每个时频格上常近似为单帧复数乘法——即<strong>乘性传递函数（Multiplicative Transfer Function，MTF）近似</strong>：</p>
-<p>$$X_m[k,\ell] \approx H_m[k]\,S[k,\ell] + V_m[k,\ell]\text{。}$$</p>
+<p>$$X_m[k,\ell] \approx H_m[k]\,S[k,\ell] + V_m[k,\ell].$$</p>
 <p>第 2～5 章的自由场窄带导向模型 $\vec x \approx \vec a(f_k,\theta)\,s + \vec v$ 正是 MTF 近似的特例。一旦房间反射延迟接近或超过单帧窗长，逐帧乘法就会与真实时域线性卷积产生明显偏差。</p>
 <p>图 45 用一个极小的 4 点玩具例直观展示这一差异：输入源 $u=[1,2,3,4]$（尾部补两个零以便对齐长度）、短反射脉冲响应 $h=[1,0,1/2]$，采用 4 点周期 Hann 窗与 2 点帧移做逐帧频域乘法，再执行<strong>加权重叠相加（WOLA）</strong>合成——即对每帧做逆 FFT 后再乘一遍合成窗、错位叠加到时间轴并按窗平方和逐点归一化（公式见 §2.5.3 式(2-9)）。</p>
 <p><img alt="图45 有限窗乘法与完整卷积的三种结果" src="../figures/fig45_stft_convolution.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>自上而下对照图 45 的三幅子图（横轴为共同输出样本位置 $n=0\text{～}5$，纵轴为无量纲幅度）：</p>
+<p>自上而下对照图 45 的三幅子图（横轴为共同输出样本位置 $n=0$～$5$，纵轴为无量纲幅度）：</p>
 <ul>
 <li><strong>子图 (a) 完整时域线性卷积基准</strong>：蓝色针状图给出保留反射尾部的真实线性卷积 $[1,2,3.5,5,1.5,2]$，在 $n=2,3$ 叠加了早期反射，在 $n=4,5$ 保留声源结束后的两点拖尾。</li>
 <li><strong>子图 (b) 逐帧 4 点 FFT 乘法 + WOLA</strong>：红色方块输出 $[1,3,3,4.5,0,1]$，对比蓝色空心参考可见，在 $n=1$ 处因 4 点圆卷积把帧尾折回帧头而异常升高至 $3$。</li>
-<li><strong>子图 (c) 每帧补零至 8 点再截回 4 点窗长 + WOLA</strong>：紫色方块输出 $[1,2,3,4.5,0,1]$。帧内补零消除了 $n=1$ 处的圆折叠，恢复真值 $2$；但由于加窗与滤波不可交换（窗口左端 $g[0]=0$ 提前抹去了本应延迟参与卷积的源样本），且截回 4 点窗丢弃了跨帧拖尾，在 $n=2\text{～}5$ 仍与真值存在明显误差。完整的逐帧手算表、窗交换差公式与 16 kHz 试听对比见章末 <a href="#e02-14">E02-14</a>。</li>
+<li><strong>子图 (c) 每帧补零至 8 点再截回 4 点窗长 + WOLA</strong>：紫色方块输出 $[1,2,3,4.5,0,1]$。帧内补零消除了 $n=1$ 处的圆折叠，恢复真值 $2$；但由于加窗与滤波不可交换（窗口左端 $g[0]=0$ 提前抹去了本应延迟参与卷积的源样本），且截回 4 点窗丢弃了跨帧拖尾，在 $n=2$～$5$ 仍与真值存在明显误差。完整的逐帧手算表、窗交换差公式与 16 kHz 试听对比见章末 <a href="#e02-14">E02-14</a>。</li>
 </ul>
 <blockquote>
 <p><strong>[★★ 进阶说明] 精确 STFT 卷积：跨频带滤波与 CTF 模型</strong>
 初次阅读时记住“窗长远大于脉冲响应时才适用 MTF 逐帧乘法”即可继续下一小节；当室内混响远长于单帧窗长（如 $T_{60}=0.5\ \mathrm{s}$ 配 $32\ \mathrm{ms}$ 窗）时，第 6 章子带回声消除与第 7 章 WPE 去混响都需要下面的跨帧卷积表示。</p>
 </blockquote>
 <p>无限长离散时间傅里叶变换能把线性时不变卷积精确变成逐频相乘；在有限窗长 STFT 下，Avargel 与 Cohen（<a href="https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/TASL_May2007.pdf">2007，<em>IEEE TASLP</em> 15(4)，§II 式(7)～(11)</a>）证明，精确的 STFT 域 LTI 卷积一般包含跨帧与跨频带耦合的<strong>跨带滤波表示</strong>：</p>
-<p>$$X_m[k,\ell] = \sum_{k'}\sum_{p} H_m[k,k',p]\,S[k',\ell-p] + V_m[k,\ell]\text{。}$$</p>
+<p>$$X_m[k,\ell] = \sum_{k'}\sum_{p} H_m[k,k',p]\,S[k',\ell-p] + V_m[k,\ell].$$</p>
 <p>在工程建模中，若忽略相邻频带间的弱耦合（仅保留 $k'=k$），但在每个子带 $k$ 内沿时间帧维保留 $P$ 抽头跨帧卷积，便得到<strong>卷积传递函数（Convolutive Transfer Function，CTF）模型</strong>，原文献见 <a href="https://doi.org/10.1109/TASL.2008.2009576">Talmon、Cohen 与 Gannot 2009，IEEE TASLP 17(4)</a>：</p>
-<p>$$X_m[k,\ell] \approx \sum_{p=0}^{P-1} H_m[k,p]\,S[k,\ell-p] + V_m[k,\ell]\text{。}$$</p>
+<p>$$X_m[k,\ell] \approx \sum_{p=0}^{P-1} H_m[k,p]\,S[k,\ell-p] + V_m[k,\ell].$$</p>
 <p>式中 $H_m[k,p]$ 为第 $k$ 个子带的第 $p$ 帧脉冲响应，所需帧阶数大致按 $P \approx \lceil (Q + N_w - 1)/H \rceil$ 随混响长度 $Q$ 与帧移 $H$ 增长。当 $N_w \gg Q$ 时截去 $p>0$ 的跨帧项，CTF 即退化回上面的单帧 MTF 近似。</p>
 <h3 id="sec-2-5-2">2.5.2 从多通道快拍到空间二阶矩</h3>
 <p>固定频点下标 $k$、取第 $\ell$ 帧，把全部 $M$ 只麦克风在该时频点 $(f_k,\ell)$ 上的复数谱值排成一个 $M\times1$ 列向量 $\vec x(f_k,\ell)$，就称为一个<strong>快拍（snapshot）</strong>，好比阵列在某一瞬间、某一窄频带上拍下的一张“空间相位快照”（见图 6(b) 白色叉号）。</p>
@@ -950,7 +950,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 <p>$$\begin{aligned}
 \vec x_\ell&=\vec x(f_k,\ell),\\
 \hat{\mathbf R}_{xx}(f_k)
-&=\frac1L\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H\text{。}
+&=\frac1L\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H.
 \end{aligned}\tag{2-6}$$</p>
 <p>在不引起歧义时，$\hat{\mathbf R}_{xx}(f_k)$ 也常简记为 $\hat{\mathbf R}(f_k)$。注意式(2-6)直接对 $\vec x_\ell\vec x_\ell^H$ 求平均，并未减去这 $L$ 帧的样本均值 $\bar{\vec x}=\frac1L\sum_{\ell=1}^L\vec x_\ell$。哪怕底层随机过程的<strong>总体均值</strong>为零，有限 $L$ 帧抽样的<strong>样本均值</strong> $\bar{\vec x}$ 一般也不会恰好为零。若采用相同分母 $L$ 定义中心化样本协方差矩阵 $\hat{\mathbf C}_L$，两者恒满足：</p>
 <p>$$\begin{aligned}
@@ -958,7 +958,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 &=\frac1L\sum_{\ell=1}^{L}
 (\vec x_\ell-\bar{\vec x})(\vec x_\ell-\bar{\vec x})^H,\\
 \hat{\mathbf R}_{xx}
-&=\hat{\mathbf C}_L+\bar{\vec x}\bar{\vec x}^{H}\text{。}
+&=\hat{\mathbf C}_L+\bar{\vec x}\bar{\vec x}^{H}.
 \end{aligned}\tag{2-7}$$</p>
 <p>将第一行按矩阵分配律展开成四项，并代入 $\frac1L\sum_{\ell=1}^L\vec x_\ell=\bar{\vec x}$：</p>
 <p>$$\begin{aligned}
@@ -966,7 +966,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 &=\frac1L\sum_{\ell=1}^{L}\bigl(
 \vec x_\ell\vec x_\ell^H-\vec x_\ell\bar{\vec x}^H\\
 &\quad -\bar{\vec x}\vec x_\ell^H+\bar{\vec x}\bar{\vec x}^H\bigr)\\
-&=\hat{\mathbf R}_{xx}-\bar{\vec x}\bar{\vec x}^H\text{。}
+&=\hat{\mathbf R}_{xx}-\bar{\vec x}\bar{\vec x}^H.
 \end{aligned}$$</p>
 <p>移项便得到式(2-7)第二行，这与第 1 章标量恒等式 $P_u=V_N+\bar u^2$ 完全同构。仅当本批快拍恰好满足 $\bar{\vec x}=\vec 0$ 时，$\hat{\mathbf R}_{xx}$ 与 $\hat{\mathbf C}_L$ 才相等；在独立同分布且均值未知模型下求无偏中心化协方差时，分母换作 $L-1$（即 $\frac{L}{L-1}\hat{\mathbf C}_L$）。</p>
 <p>拿两帧实快拍 $\vec x_1=[1,0]^\top$、$\vec x_2=[1,2]^\top$ 随手验算就能看清：样本均值 $\bar{\vec x}=[1,1]^\top$，均值外积 $\bar{\vec x}\bar{\vec x}^H=\begin{bmatrix}1&1\\1&1\end{bmatrix}$。</p>
@@ -976,7 +976,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 \vec x\vec x^H
 &=\begin{bmatrix}1\\2\mathrm{j}\end{bmatrix}
 \begin{bmatrix}1 & -2\mathrm{j}\end{bmatrix}
-=\begin{bmatrix}1&-2\mathrm{j}\\2\mathrm{j}&4\end{bmatrix}\text{。}
+=\begin{bmatrix}1&-2\mathrm{j}\\2\mathrm{j}&4\end{bmatrix}.
 \end{aligned}$$</p>
 <p>行向量取共轭转置时，$2\mathrm{j}$ 变成 $-2\mathrm{j}$。主对角线上的 $1$ 和 $4$ 分别是两路复谱的模平方 $|X_1|^2$、$|X_2|^2$，代表各通道自身瞬时能量，永远是非负实数；非对角线上的 $X_1X_2^*=-2\mathrm{j}$ 与 $X_2X_1^*=+2\mathrm{j}$ 互为复共轭（满足 $\mathbf R^H=\mathbf R$，即<strong>厄米矩阵</strong>），它们的辐角保存着两路信号之间的相对相位差。</p>
 <p>不同阵列算法代入同一套外积公式的数据各不相同：Capon 波束扫描与 MUSIC 定位通常直接在混合观测上统计 $\hat{\mathbf R}_{xx}$；而 <a href="05_beamforming.html#sec-5-4">§5.4 的最小方差无失真响应（MVDR）波束形成器</a>理想上需要仅含干扰与噪声的 $\hat{\mathbf R}_{nn}$（仅含传感器底噪时记 $\hat{\mathbf R}_{vv}$），若直接用含目标语音的混合协方差 $\hat{\mathbf R}_{xx}$ 替代则称为最小功率无失真响应（MPDR）。</p>
@@ -986,7 +986,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 \mathbf R_{xx}=\mathbb{E}[\vec x\vec x^H]
 &=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}\\
 &\quad+\mathbf A\mathbf C_{sv}
-+\mathbf C_{sv}^H\mathbf A^H\text{。}
++\mathbf C_{sv}^H\mathbf A^H.
 \end{aligned}$$</p>
 <p>教科书常见的干净分解式 $\mathbf A\mathbf R_{ss}\mathbf A^H + \sigma^2\mathbf I$ 同时依赖两条独立假设：第一，源与噪声二阶不相关（$\mathbf C_{sv}=\mathbf 0$），从而消去后两项交叉项；第二，当前频点噪声跨通道等功率且互不相关，即满足<strong>空间白噪声</strong>假设 $\mathbf R_{vv}=\sigma^2\mathbf I$。</p>
 <p>这里“空间白”只要求同一频点跨通道不相关，噪声功率 $\sigma^2(f)$ 随频率起伏并不违背空间白假设。同时，$\mathbf R_{vv}=\sigma^2\mathbf I$ 并不能自动推出 $\mathbf C_{sv}=\mathbf 0$，章末 E02-15 就构造了一个空间白噪声因与源负相关而完全抵消信号特征值的精确反例。</p>
@@ -994,7 +994,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 <p>读图 6 时，按 <code>(a) → (b) → (c) → (d)</code> 的顺序就能把阵列信号处理的完整数据流串起来：</p>
 <ul>
 <li><strong>子图 (a) 分帧加窗</strong>：横轴为时间（$\mathrm{ms}$），纵轴为波形幅度。灰色曲线是一段采样率 $16\ \mathrm{kHz}$、时长 $1.2\ \mathrm{s}$ 的合成谐波信号的前 $200\ \mathrm{ms}$；蓝色虚线框与钟形曲线展示 $32\ \mathrm{ms}$（$512$ 点）周期 Hann 窗每隔 $8\ \mathrm{ms}$（$128$ 点）向右滑动一次，相邻帧重叠 $75\%$。</li>
-<li><strong>子图 (b) 单麦语谱图与快拍取点</strong>：横轴为帧起点时间（$\mathrm{ms}$），纵轴截取 $0\text{～}8\ \mathrm{kHz}$ 单边物理频谱中的低频语音段（$0\text{～}3\ \mathrm{kHz}$），颜色绘制相对全图最大谱幅的分贝值（$-60\text{～}0\ \mathrm{dB}$）。白色叉号标出第 $\ell=60$ 帧（$480\ \mathrm{ms}$）、第 $k=20$ 频点（$625\ \mathrm{Hz}$）；把全部 $M$ 只麦克风在同一时频格 $(k,\ell)$ 上的复谱排成一列，就是一张空间快拍 $\vec x(f_k,\ell)$。</li>
+<li><strong>子图 (b) 单麦语谱图与快拍取点</strong>：横轴为帧起点时间（$\mathrm{ms}$），纵轴截取 $0$～$8\ \mathrm{kHz}$ 单边物理频谱中的低频语音段（$0$～$3\ \mathrm{kHz}$），颜色绘制相对全图最大谱幅的分贝值（$-60$～$0\ \mathrm{dB}$）。白色叉号标出第 $\ell=60$ 帧（$480\ \mathrm{ms}$）、第 $k=20$ 频点（$625\ \mathrm{Hz}$）；把全部 $M$ 只麦克风在同一时频格 $(k,\ell)$ 上的复谱排成一列，就是一张空间快拍 $\vec x(f_k,\ell)$。</li>
 <li><strong>子图 (c) 空间协方差矩阵模值 $|\mathbf R_{xx}|$</strong>：<code>(c)</code> 和 <code>(d)</code> 采用一组解析构造的 8 麦半波长均匀线阵算例——两个不相关远场源位于 $-20^\circ$ 与 $30^\circ$，功率分别为 $10$ 和 $5$，叠加单位方差空间白噪声 $\mathbf I_8$——便于抛开随机抽样起伏直接观察矩阵结构。主对角线 $i=j$ 恒等于单麦总功率 $10+5+1=16$；沿每条平行斜线（固定下标差 $i-j$）颜色一致，呈现整齐的 <strong>Toeplitz 常对角斜纹</strong>，因为均匀线阵中下标差相同的麦对共享同一物理基线 $(i-j)d$，而方向相位保存在非对角复数辐角中。</li>
 <li><strong>子图 (d) 特征值谱与子空间划分</strong>：将 <code>(c)</code> 的 $8\times8$ 厄米矩阵做特征分解，绘出相对噪声方差的分贝值 $10\log_{10}(\lambda_m/1)$。前 $K=2$ 根红色柱高出 $0\ \mathrm{dB}$，张成二维<strong>信号子空间</strong>；后 $M-K=6$ 个小特征值平齐在 $0\ \mathrm{dB}$ 噪声底线上，张成六维<strong>噪声子空间</strong>。第 4 章 MUSIC 算法正是利用真实导向矢量与噪声子空间正交来定位；实际中强相干反射或快拍不足会让这条分界变得模糊。</li>
 </ul>
@@ -1002,7 +1002,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 <ol>
 <li>
 <p><strong>快拍数不足导致的秩亏（奇异）</strong>：式(2-6)是 $L$ 个秩一外积矩阵 $\vec x_\ell\vec x_\ell^H$ 的和，由矩阵秩不等式可知</p>
-<p>$$\operatorname{rank}(\hat{\mathbf R}_{xx})\le \min(M,L)\text{。}$$</p>
+<p>$$\operatorname{rank}(\hat{\mathbf R}_{xx})\le \min(M,L).$$</p>
 <p>若未减均值，只要参与平均的快拍数 $L\lt M$，$M\times M$ 矩阵 $\hat{\mathbf R}_{xx}$ 必然秩亏、不可逆；若像 $\hat{\mathbf C}_L$ 那样先减去了同批样本均值，由于 $\sum_{\ell=1}^L(\vec x_\ell-\bar{\vec x})=\vec 0$ 消耗了一个自由度，矩阵秩至多为 $L-1$，此时 $L\le M$ 就必然不可逆。</p>
 </li>
 <li>
@@ -1013,7 +1013,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 <p>$$\begin{aligned}
 \hat{\mathbf R}_{\mathrm{shrink}}(f_k)
 &=(1-\rho)\,\hat{\mathbf R}_{xx}(f_k)
-+\rho\,\bar\sigma_x^2\mathbf I\text{，}
++\rho\,\bar\sigma_x^2\mathbf I,
 \end{aligned}\tag{2-8}$$</p>
 <p>式中收缩系数 $\rho\in[0,1]$ 在样本统计量与空间白先验之间权衡。设原半正定矩阵特征值为 $\lambda_i\ge0$，收缩后的特征值变为 $(1-\rho)\lambda_i+\rho\bar\sigma_x^2$：只要数据非全零（$\bar\sigma_x^2>0$）且 $\rho>0$，所有特征值都被垫高为严格正值，从而保证可逆；若输入全零，收缩结果也保持零矩阵。</p>
 <p>第二类手段是利用语音稀疏性，给每个时频点乘上估计出的目标或噪声<strong>时频掩码（mask）</strong>权重，分别累积纯净目标协方差或纯干扰噪声协方差（详见<a href="08_speech-separation.html#sec-8-4">第 8 章 §8.4</a>）。掩码能大幅减少目标语音泄漏进噪声矩阵，但在静音或强干扰段也会压缩有效快拍数，因此掩码协方差估计在工程中常与加载或收缩联用。</p>
@@ -1028,7 +1028,7 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor\text{。}
 q_\ell&=n-\ell H,\qquad
 D_g[n]=\sum_\ell g^2[q_\ell],\\
 \hat x_m[n]
-&=\frac{1}{D_g[n]}\sum_\ell g[q_\ell]\,z_{m,\ell}[q_\ell]\text{。}
+&=\frac{1}{D_g[n]}\sum_\ell g[q_\ell]\,z_{m,\ell}[q_\ell].
 \end{aligned}\tag{2-9}$$</p>
 <p>式中 $q_\ell=n-\ell H$ 是全局样本 $n$ 落在第 $\ell$ 帧内部的局部坐标，超出 $[0,N_w-1]$ 窗区间时 $g$ 与 $z$ 均取零。将未改谱的 $z_{m,\ell}[q_\ell]=x_m[n]g[q_\ell]$ 代入分子，分子化为 $x_m[n]\sum_\ell g^2[q_\ell]=x_m[n]D_g[n]$。</p>
 <p>因此，只要所有待保留样本位置上的窗平方和分母严格满足 $D_g[n]>0$，就能精确还原原波形。这一重构前提称为<strong>非零重叠相加（Nonzero Overlap-Add，NOLA）</strong>条件，可对照 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.check_NOLA.html">SciPy NOLA 文档</a>。为防止分母过小放大舍入误差，本书 <code>istft</code> 设置了数值下限保护（默认要求 $D_g[n]>10^{-12}$）。</p>
@@ -1041,7 +1041,7 @@ D_g[n]=\sum_\ell g^2[q_\ell],\\
 \mathbf S_\ell&=\alpha\,\mathbf S_{\ell-1}
 +(1-\alpha)\,q_\ell\,\vec x_\ell\vec x_\ell^H,\\
 b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
-\hat{\mathbf R}_\ell=\frac{\mathbf S_\ell}{b_\ell}\text{。}
+\hat{\mathbf R}_\ell=\frac{\mathbf S_\ell}{b_\ell}.
 \end{aligned}$$</p>
 <p>为什么要同步递推标量权重和 $b_\ell$？无掩码（$q_\ell\equiv1$）从零矩阵启动时，第 $1$ 帧未归一化的 $\mathbf S_1=(1-\alpha)\vec x_1\vec x_1^H$ 只有真实尺度的 $(1-\alpha)$ 倍，除以 $b_\ell=1-\alpha^\ell$ 正好消除零初始化导致的启动偏小效应。</p>
 <p>章末 E02-05 用前三步手算验证这一校正，E02-07 则推导帧移变化时如何重算 $\alpha$ 以维持物理遗忘时间常数 $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$。只要初值 $\mathbf S_0$ 为零或厄米半正定且权重非负，非负凸组合保证每一步 $\hat{\mathbf R}_\ell$ 均保持厄米半正定。</p>
@@ -1049,13 +1049,13 @@ b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
 <p>此外，浮点累加产生的极小非厄米舍入尾数可通过 $\frac12(\hat{\mathbf R}+\hat{\mathbf R}^H)$ 对称化清除。记矩阵迹均值为 $\bar\sigma_R^2=\operatorname{tr}(\hat{\mathbf R})/M$；需要加载时采用无量纲相对对角加载 $\alpha_{\mathrm{dl}}\bar\sigma_R^2\mathbf I$（或式(2-8)的收缩形式），使加载强度自动跟随输入信号能量缩放。部署在线协方差估计时，应配套语音活动门控、条件数监控与奇异回退策略，流式基线见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/ch02_05_baselines.py"><code>ch02_05_baselines.py</code></a>。</p>
 <h3 id="sec-2-5-5">2.5.5 真实录音：交叉项为何不能随意省去</h3>
 <p>理论推导常假设“各路噪声互不相关，平均 $M$ 路就能让噪声功率降为 $1/M$”，但在真实声学环境里这个假设往往不成立。下面用公开的 <a href="https://zenodo.org/records/1227121">DEMAND 多通道环境噪声数据库</a>中的 <code>NRIVER</code>（河岸流水声）同步录音做一次实测检验。</p>
-<p>我们截取其 $16\ \mathrm{kHz}$ 版本的前 $10\ \mathrm{s}$（区间 <code>[0, 160000)</code>，共 $N_{\mathrm{sig}}=160000$ 点），分别对通道 $1\text{～}2$ 和通道 $1\text{～}16$ 做等权平均 $y[n]=\frac1M\sum_{m=1}^M x_m[n]$。原始数据与派生音频遵循 CC BY-SA 3.0 许可，几何与处理记录见<a href="real_audio/README.md">真实录音说明</a>。</p>
+<p>我们截取其 $16\ \mathrm{kHz}$ 版本的前 $10\ \mathrm{s}$（区间 <code>[0, 160000)</code>，共 $N_{\mathrm{sig}}=160000$ 点），分别对通道 $1$～$2$ 和通道 $1$～$16$ 做等权平均 $y[n]=\frac1M\sum_{m=1}^M x_m[n]$。原始数据与派生音频遵循 CC BY-SA 3.0 许可，几何与处理记录见<a href="real_audio/README.md">真实录音说明</a>。</p>
 <p>将 16 位有符号 PCM 整数除以 $32768$ 换算为满刻度归一化浮点序列后，计算未减均值的跨通道样本二阶矩 $R_{ij}=\frac{1}{N_{\mathrm{sig}}}\sum_{n=0}^{N_{\mathrm{sig}}-1}x_i[n]x_j[n]$，把等权平均信号的均方功率拆成对角项与非对角交叉项之和：</p>
 <p>$$\begin{aligned}
 &\frac{1}{N_{\mathrm{sig}}}\sum_{n=0}^{N_{\mathrm{sig}}-1}y^2[n]\\
 &\quad =\frac{1}{M^2}\sum_{i=1}^{M}\sum_{j=1}^{M}R_{ij}\\
 &\quad =\frac{1}{M^2}\sum_{i=1}^{M}R_{ii}
-+\frac{1}{M^2}\sum_{i\ne j}R_{ij}\text{。}
++\frac{1}{M^2}\sum_{i\ne j}R_{ij}.
 \end{aligned}$$</p>
 <p>末行第一项 $\frac{1}{M^2}\sum_{i=1}^M R_{ii}$ 对应仅保留各通道自身功率的独立预测（不额外假定各麦增益相等），第二项 $\frac{1}{M^2}\sum_{i\ne j}R_{ij}$ 是跨通道相关交叉项。忽略交叉项的预测与保留全部交叉项的实际平均功率对比如下：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -1089,7 +1089,7 @@ b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
 <p>前面推导的模型对任意窄带信号都成立，而真实人声有三条独特的时频特性，直接塑造了后续章节的算法形态：</p>
 <ol>
 <li><strong>宽带跨度与基音谐波结构</strong>：人声既包含几百赫兹的浊音基频与密集谐波，也包含延伸到数千赫兹的清辅音与摩擦音。浊音强烈的周期性会让普通时域互相关产生一排难以区分的周期旁峰，因此第 4 章的 TDOA 定位需要做频域白化加权（GCC-PHAT，见<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>）。</li>
-<li><strong>短时近似平稳、长时剧烈非平稳</strong>：人说话时声道形状在 $20\text{～}30\ \mathrm{ms}$ 内相对稳定，跨越音节与停顿时能量和频谱则剧烈跳变，这正是 STFT 选几十毫秒帧长、协方差用在线遗忘或掩码门控更新的物理依据。</li>
+<li><strong>短时近似平稳、长时剧烈非平稳</strong>：人说话时声道形状在 $20$～$30\ \mathrm{ms}$ 内相对稳定，跨越音节与停顿时能量和频谱则剧烈跳变，这正是 STFT 选几十毫秒帧长、协方差用在线遗忘或掩码门控更新的物理依据。</li>
 <li><strong>时频域近似稀疏性（W-disjoint orthogonality）</strong>：即使两三个人同时开口说话，摊开到精细的“频率 × 时间帧”网格上后，大多数单个时频格仍由其中某一位说话人占主导。第 8 章的时频掩码分离与空间聚类方法正是借这一特性从混合语音中提取单人或噪声协方差（见<a href="08_speech-separation.html#sec-8-4">第 8 章 §8.4</a>）；不过强房间混响会把前一个音节的能量拖进后续帧，削弱稀疏性。</li>
 </ol>
 <p>此外，宽带语音横跨低频与高频：在低频段波长很长，小尺寸阵列相位差微弱、主瓣很宽；到了高频段，相邻麦距超过半波长后——例如 $4\ \mathrm{cm}$ 间距高于 $4.3\ \mathrm{kHz}$、$3\ \mathrm{cm}$ 间距高于 $5.7\ \mathrm{kHz}$——部分方向会出现空间混叠。如何在分辨率、混叠与噪声放大之间定量权衡，就需要下一节的四项波束评价指标。</p>
@@ -1098,10 +1098,10 @@ b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
 <p>先写出单个频点上的线性空间滤波公式。设权重列向量为 $\vec w\in\mathbb{C}^{M\times1}$，观测快拍为 $\vec x\in\mathbb{C}^{M\times1}$，则波束输出标量 $y$ 与阵列对三维方向 $\Omega$ 入射平面波的复空间响应 $B(f,\Omega)$ 分别为：</p>
 <p>$$\begin{aligned}
 y&=\vec w^H\vec x,\\
-B(f,\Omega)&=\vec w^H\vec a(f,\Omega)\text{。}
+B(f,\Omega)&=\vec w^H\vec a(f,\Omega).
 \end{aligned}\tag{2-10}$$</p>
 <p><strong>公式逐项代读</strong>：展开厄米内积 $\vec w^H\vec x = \sum_{m=1}^{M} w_m^* X_m$，星号复共轭把权重 $w_m$ 的相位取反，正好用来抵消声波到达第 $m$ 麦时积累的传播相位。拿两麦斜入射手算最直观：设目标导向矢量为 $\vec a=[1, e^{+\mathrm{j}\phi}]^\top$（麦 2 相位超前 $\phi$），取等权对齐权重 $\vec w=\frac{1}{2}[1, e^{+\mathrm{j}\phi}]^\top$，做共轭转置后得到行向量 $\vec w^H=\frac{1}{2}[1, e^{-\mathrm{j}\phi}]$，于是目标响应</p>
-<p>$$\vec w^H\vec a = \frac{1}{2}\bigl(1\cdot 1 + e^{-\mathrm{j}\phi}e^{+\mathrm{j}\phi}\bigr) = \frac{1}{2}(1+1) = 1\text{。}$$</p>
+<p>$$\vec w^H\vec a = \frac{1}{2}\bigl(1\cdot 1 + e^{-\mathrm{j}\phi}e^{+\mathrm{j}\phi}\bigr) = \frac{1}{2}(1+1) = 1.$$</p>
 <p>正是共轭转置 $^H$ 让 $e^{-\mathrm{j}\phi}$ 与 $e^{+\mathrm{j}\phi}$ 精准相消、把两路目标拉回同相叠加；若漏掉共轭错用实转置 $\vec w^\top\vec a$，第二项会变成 $e^{+\mathrm{j}2\phi}$，相位反而加倍错开。</p>
 <p>当权重对目标方向 $\Omega_0$ 满足<strong>无失真约束</strong> $\vec w^H\vec a(f,\Omega_0)=1$ 时，来自 $\Omega_0$ 的参考麦目标分量通过波束后保持单位增益且零附加相移。画图时常把整条曲线除以自身峰值归到 $0\ \mathrm{dB}$ 以便对比形状，这一绘图归一化与权重是否满足 $\vec w^H\vec a=1$ 是两回事，不能仅凭曲线峰值在 $0\ \mathrm{dB}$ 推断目标无失真。</p>
 <p>举个最简单的两麦例子：当两麦目标信号已同相（$\vec a=[1,1]^\top$），取等权平均 $\vec w=[1/2,1/2]^\top$，目标响应 $B=\frac12+\frac12=1$ 保持不变；若两麦叠加方差均为 $\sigma^2$ 且跨通道二阶不相关的白噪声，输出噪声方差变为 $\sigma^2\bigl((1/2)^2+(1/2)^2\bigr)=\sigma^2/2$，目标功率不变而噪声功率减半，信噪比提升 $10\log_{10}2\approx3.01\ \mathrm{dB}$。</p>
@@ -1115,23 +1115,23 @@ B(f,\Omega)&=\vec w^H\vec a(f,\Omega)\text{。}
 <p><img alt="图7 波束图解剖与栅瓣" src="../figures/fig07_beampattern_anatomy.png" onerror="this.alt+='（图缺失）'" /></p>
 <p>图 7(a) 用半波长间距解释波束图的关键特征；图 7(b) 固定指向 $\theta_0=60^\circ$，比较半波长和一波长间距：</p>
 <ul>
-<li><strong>子图 (a) 无混叠波束图解剖</strong>：横轴为水平入射方向（$-90^\circ\text{～}90^\circ$），纵轴为归一化增益（$\mathrm{dB}$）。8 麦均匀线阵取半波长间距 $d=\lambda/2$、等权延迟求和指向 $\theta_0=30^\circ$，主瓣准确对准 $30^\circ$，红色双箭头测得两侧 $-3.01\ \mathrm{dB}$ 交点间宽度约为 $14.8^\circ$（下节窄主瓣公式近似为 $14.7^\circ$），橙色虚线标出最高旁瓣约 $-12.8\ \mathrm{dB}$，主瓣两侧分布着清晰的相消零点。</li>
+<li><strong>子图 (a) 无混叠波束图解剖</strong>：横轴为水平入射方向（$-90^\circ$～$90^\circ$），纵轴为归一化增益（$\mathrm{dB}$）。8 麦均匀线阵取半波长间距 $d=\lambda/2$、等权延迟求和指向 $\theta_0=30^\circ$，主瓣准确对准 $30^\circ$，红色双箭头测得两侧 $-3.01\ \mathrm{dB}$ 交点间宽度约为 $14.8^\circ$（下节窄主瓣公式近似为 $14.7^\circ$），橙色虚线标出最高旁瓣约 $-12.8\ \mathrm{dB}$，主瓣两侧分布着清晰的相消零点。</li>
 <li><strong>子图 (b) 一波长间距下的栅瓣</strong>：同一 8 麦线阵改指 $\theta_0=60^\circ$。蓝色虚线保持 $d=\lambda/2$，全角域只有 $60^\circ$ 一个 $0\ \mathrm{dB}$ 主峰；红色实线把间距拉大至 $d=\lambda$，虽然 $60^\circ$ 主瓣变窄了，但在 $\theta\approx-7.7^\circ$ 处出现了一座同样高达 $0\ \mathrm{dB}$ 的伪主峰——即<strong>栅瓣（grating lobe）</strong>，阵列在该频率上无法区分 $60^\circ$ 与 $-7.7^\circ$。</li>
 </ul>
 <h3 id="sec-2-6-1">2.6.1 半功率波束宽度：主瓣有多宽</h3>
 <p><strong>半功率波束宽度（Half-Power Beamwidth，HPBW）</strong>定义为目标主瓣左右两侧功率降到峰值一半（$1/2$）处的两个方向角之差。功率减半在分贝上是 $10\log_{10}(0.5)\approx-3.01\ \mathrm{dB}$，对应的幅度比为 $1/\sqrt{2}\approx0.7071$（$20\log_{10}(1/\sqrt{2})\approx-3.01\ \mathrm{dB}$），因此“半功率点”与“$-3\ \mathrm{dB}$ 点”是同一个位置（幅度减半则是 $-6.02\ \mathrm{dB}$，对应功率降为 $1/4$）。</p>
 <p>常规延迟求和扫描定位时，HPBW 提供了分辨相邻声源的经验尺度；两源是否能分开出两个峰，还取决于源间相干性、功率比、阵因子和判峰规则。对阵元数为 $M$、间距为 $d$、指向 $\theta_0$ 的等权均匀线阵，当阵元数较多且远离端射时，主瓣宽度（$\mathrm{rad}$）满足经典的窄主瓣近似：</p>
 <p>$$\begin{aligned}
-\mathrm{HPBW}&\approx\frac{0.886\,\lambda}{Md\cos\theta_0}\text{。}
+\mathrm{HPBW}&\approx\frac{0.886\,\lambda}{Md\cos\theta_0}.
 \end{aligned}\tag{2-11}$$</p>
 <p>式(2-11)里的常数 $0.886$ 与分母 $Md$ 从何而来？为方便套用从 $0$ 次幂起算的等比求和，本推导临时采用 $0$ 基下标 $m=0,1,\dots,M-1$（位置 $md$，较全书 $1$ 基麦号减 $1$）。</p>
 <p>记波数 $\kappa=2\pi/\lambda$，指向 $\theta_0$ 的权重为 $w_m=\frac1M e^{+\mathrm{j}\kappa md\sin\theta_0}$，来向 $\theta$ 的导向分量为 $a_m(\theta)=e^{+\mathrm{j}\kappa md\sin\theta}$。令残余相位差 $\psi=\kappa d(\sin\theta-\sin\theta_0)$，逐项共轭相乘得到</p>
-<p>$$w_m^* a_m(\theta) = \frac{1}{M}e^{-\mathrm{j}\kappa md\sin\theta_0}\,e^{+\mathrm{j}\kappa md\sin\theta} = \frac{1}{M}e^{\mathrm{j}m\psi}\text{。}$$</p>
+<p>$$w_m^* a_m(\theta) = \frac{1}{M}e^{-\mathrm{j}\kappa md\sin\theta_0}\,e^{+\mathrm{j}\kappa md\sin\theta} = \frac{1}{M}e^{\mathrm{j}m\psi}.$$</p>
 <p>将其代入式(2-10)，令 $u=-\psi=\kappa d(\sin\theta_0-\sin\theta)$ 并套用<a href="00_math-foundations.html#sec-0-2-2">第 0 章 §0.2.2 式(0-9)</a>的有限等比求和 $A_M(u)=\sum_{m=0}^{M-1}e^{-\mathrm{j}mu}$（给出与<a href="05_beamforming.html#sec-5-2">第 5 章式(5-5)</a>一致的复阵因子 $\frac1M A_M(-\psi)$），在 $\psi\notin 2\pi\mathbb{Z}$ 时得到：</p>
 <p>$$\begin{aligned}
 B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 &=e^{\mathrm{j}(M-1)\psi/2}\,
-\frac{\sin(M\psi/2)}{M\sin(\psi/2)}\text{。}
+\frac{\sin(M\psi/2)}{M\sin(\psi/2)}.
 \end{aligned}$$</p>
 <p>取模后相位前因子模长为 $1$，幅度响应 $|B(\psi)|=|\sin(M\psi/2)|/|M\sin(\psi/2)|$ 称为离散<strong>狄利克雷核（Dirichlet kernel）</strong>。当 $M$ 较大且考察主瓣附近小相位差 $|\psi|\ll1$ 时，分母满足小角近似 $M\sin(\psi/2)\approx M\psi/2$。</p>
 <p>令 $x=M\psi/2$，半功率点要求 $|\sin x/x|=1/\sqrt{2}$，数值求根得 $x_{3\mathrm{dB}}\approx1.39156$，故单侧相位半宽为 $\psi_{3\mathrm{dB}}=2x_{3\mathrm{dB}}/M$。</p>
@@ -1140,7 +1140,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 \mathrm{HPBW}=2\Delta\theta
 &\approx\frac{2\psi_{3\mathrm{dB}}}{(2\pi d/\lambda)\cos\theta_0}\\
 &=\frac{2\times1.39156}{\pi}\,\frac{\lambda}{Md\cos\theta_0}
-\approx\frac{0.886\,\lambda}{Md\cos\theta_0}\text{。}
+\approx\frac{0.886\,\lambda}{Md\cos\theta_0}.
 \end{aligned}$$</p>
 <p>从这段推导可以清晰看出式(2-11)的物理规律与失效边界：</p>
 <ul>
@@ -1162,7 +1162,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 =\bigl|z(2z^2-1)\bigr|,\\
 \frac{\mathrm{d}}{\mathrm{d}z}(2z^3-z)&=6z^2-1=0
 \;\Longrightarrow\; z=\frac{1}{\sqrt{6}},\\
-|B|_{\max}&=\frac{2}{3\sqrt{6}}\approx0.2722\text{。}
+|B|_{\max}&=\frac{2}{3\sqrt{6}}\approx0.2722.
 \end{aligned}$$</p>
 <p>换算成分贝，得到精确旁瓣电平 $20\log_{10}[2/(3\sqrt{6})]\approx-11.30\ \mathrm{dB}$，比大阵列渐近值 $-13.26\ \mathrm{dB}$ 高出近 $2\ \mathrm{dB}$。</p>
 <h3 id="sec-2-6-3">2.6.3 指向性指数：弥散场中的目标方向优势</h3>
@@ -1170,7 +1170,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <p>在三维各向同性球面弥散声场假设下，DI 定义为：</p>
 <p>$$\begin{aligned}
 \mathrm{DI}&=10\log_{10}\frac{|B(\Omega_0)|^2}
-{\frac{1}{4\pi}\int_{4\pi} |B(\Omega)|^2\,\mathrm{d}\Omega}\text{。}
+{\frac{1}{4\pi}\int_{4\pi} |B(\Omega)|^2\,\mathrm{d}\Omega}.
 \end{aligned}\tag{2-12}$$</p>
 <p>式中 $\Omega=(\theta,\phi_{\mathrm{el}})$ 为三维方向，$\Omega_0$ 为目标方向。由于俯仰角 $\phi_{\mathrm{el}}\in[-\pi/2,\pi/2]$ 与 §2.4.2 极角（余纬角）$\vartheta=\frac{\pi}{2}-\phi_{\mathrm{el}}$ 互余、满足 $\sin\vartheta=\cos\phi_{\mathrm{el}}$，球面立体角微元写作 $\mathrm{d}\Omega=\cos\phi_{\mathrm{el}}\,\mathrm{d}\theta\,\mathrm{d}\phi_{\mathrm{el}}$，全空间积分为 $4\pi$。</p>
 <p>分母先对响应取模平方 $|B(\Omega)|^2$ 再在球面上积分平均，反映各方向互不相干的声功率相加，不能先积分复数 $B(\Omega)$ 再平方。</p>
@@ -1180,7 +1180,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <p><strong>白噪声增益（White Noise Gain，WNG）</strong>定义为阵列输出端的目标—白噪功率比相对单只参考麦输入信噪比的提升倍数；沿用第 1 章式(1-13)，线性比值记 $\mathrm{WNG}$，分贝值记 $\mathrm{WNG}_{\mathrm{dB}}$：</p>
 <p>$$\begin{aligned}
 \mathrm{WNG}&=\frac{|\vec w^H\vec a(\theta_0)|^2}{\|\vec w\|_2^2},\\
-\mathrm{WNG}_{\mathrm{dB}}&=10\log_{10}\mathrm{WNG}\text{。}
+\mathrm{WNG}_{\mathrm{dB}}&=10\log_{10}\mathrm{WNG}.
 \end{aligned}\tag{2-13}$$</p>
 <p>将输出与输入信噪比直接相除即可验证上式：单麦参考目标功率为 $|s|^2$、底噪功率为 $\sigma^2$，输入信噪比为 $|s|^2/\sigma^2$；经非零权重 $\vec w$ 滤波后，输出目标功率为 $|\vec w^H\vec a(\theta_0)|^2|s|^2$，输出白噪功率由二次型 $\vec w^H(\sigma^2\mathbf I)\vec w$ 化为 $\sigma^2\|\vec w\|_2^2$，两者之比除以 $|s|^2/\sigma^2$ 后约去公共因子，留下式(2-13)。</p>
 <p>在满足无失真约束 $\vec w^H\vec a(\theta_0)=1$ 时，分子恒为 $1$，线性白噪声增益简化为权重二范数平方的倒数 $\mathrm{WNG}=1/\|\vec w\|_2^2$：</p>
@@ -1194,9 +1194,9 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <p>与主瓣分辨率相对的另一道硬几何约束是<strong>空间混叠（spatial aliasing，波束图上表现为栅瓣）</strong>。当阵元间距相对波长过大时，两个不同的物理方向会在所有麦克风上留下模 $2\pi$ 完全一致的离散相位序列。回到图 7(b) 的 8 麦线阵：目标指向 $\theta_0=60^\circ$，间距翻倍至 $d=\lambda$ 时，代入栅瓣条件 $\sin\theta-\sin\theta_0=\pm\lambda/d$ 的负号分支得</p>
 <p>$$\begin{aligned}
 \sin\theta&=\sin 60^\circ-1\approx0.8660-1=-0.1340\\
-\Longrightarrow\quad\theta&=\arcsin(-0.1340)\approx-7.7^\circ\text{，}
+\Longrightarrow\quad\theta&=\arcsin(-0.1340)\approx-7.7^\circ,
 \end{aligned}$$</p>
-<p>正好算出图 7(b) 中 $-7.7^\circ$ 处那座与主瓣等高的栅瓣。对消费电子常见的 $d=2\text{～}4\ \mathrm{cm}$ 麦距，按半波长条件 $f\le c/(2d)$ 换算，全视场无混叠频率上限约为 $4.29\ \mathrm{kHz}$ 至 $8.58\ \mathrm{kHz}$。这与时域采样的奈奎斯特定理同构：时间采样要求 $f_s\ge 2f_{\max}$ 以防频谱折叠，空间线阵采样则常用 $d\le\lambda/2$ 作为全视场无栅瓣安全线。</p>
+<p>正好算出图 7(b) 中 $-7.7^\circ$ 处那座与主瓣等高的栅瓣。对消费电子常见的 $d=2$～$4\ \mathrm{cm}$ 麦距，按半波长条件 $f\le c/(2d)$ 换算，全视场无混叠频率上限约为 $4.29\ \mathrm{kHz}$ 至 $8.58\ \mathrm{kHz}$。这与时域采样的奈奎斯特定理同构：时间采样要求 $f_s\ge 2f_{\max}$ 以防频谱折叠，空间线阵采样则常用 $d\le\lambda/2$ 作为全视场无栅瓣安全线。</p>
 <p><strong>为什么 $d \le \lambda/2$ 是安全线</strong>（三步推导）：</p>
 <ol>
 <li>相邻两麦对来自 $\theta$ 方向的平面波，相位差为 $\psi = 2\pi d\sin\theta/\lambda$（正横方向起算）；</li>
@@ -1241,7 +1241,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
     {2\mathrm{j}\,\kappa d}
     =\frac{\sin(\kappa d)}{\kappa d}\\
     &=\frac{\sin(2\pi d/\lambda)}{2\pi d/\lambda}
-    =\operatorname{sinc}\!\left(\frac{2d}{\lambda}\right)\text{。}
+    =\operatorname{sinc}\!\left(\frac{2d}{\lambda}\right).
     \end{aligned}$$</p>
 <p>当阵元间距取半波长 $d=\lambda/2$ 时，相距 $q=|m-n|$ 个间隔的两麦满足 $2r_{mn}/\lambda=q$，相干系数恰为 $\operatorname{sinc}(q)$：对任意不同阵元（$q\ne0$）都有 $\operatorname{sinc}(q)=0$。也就是说，在该频点上球面弥散噪声在半波长线阵上的空间协方差矩阵恰好退化为单位阵 $\mathbf I_M$，与跨通道独立白噪声具有同比例的二阶空间统计结构。</p>
 <p>定义注：本例与<a href="05_beamforming.html#sec-5-1">第 5 章 §5.1</a>、<a href="00_math-foundations.html#sec-0-5-4">第 0 章 §0.5.4</a>、<a href="16_appendix-symbols-math.html#sec-16-1">附录 A</a>统一采用归一化定义 $\operatorname{sinc}(x)=\sin(\pi x)/(\pi x)$（$x=0$ 处取极限 $1$），因此非零整数点直接写作 $\operatorname{sinc}(q)=0$；若对照采用 $\sin x/x$ 的文献，同一零点对应自变量 $q\pi$。</p>
@@ -1258,11 +1258,11 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <h3 id="sec-2-7-1">2.7.1 参考麦归一化的球面导向</h3>
 <p>在自由场点声源、全向麦克风假设下，设声源位于三维坐标 $\vec p$，第 $m$ 只麦克风位于 $\vec r_m$，记声源到第 $m$ 麦的欧氏距离为 $r_m=\|\vec p-\vec r_m\|_2>0$。球面波从声源传到第 $m$ 麦，声压复包络按距离反比衰减，并携带绝对传播相位 $-2\pi f r_m/c$，即正比于</p>
 <p>$$\frac{e^{-\mathrm{j}2\pi f r_m/c}}{r_m},\qquad
-r_m=\|\vec p-\vec r_m\|_2\text{。}$$</p>
+r_m=\|\vec p-\vec r_m\|_2.$$</p>
 <p>与 §2.3 保持同一归一化基准，将麦 1 的公共传播因子 $\frac{1}{r_1}e^{-\mathrm{j}2\pi f r_1/c}$ 吸收进参考麦目标谱 $s$ 中，便得到以三维位置 $\vec p$ 为自变量的<strong>近场球面波导向矢量</strong> $\vec a(f,\vec p)$：</p>
 <p>$$\begin{aligned}
 \phi_m&=\frac{2\pi f}{c}(r_m-r_1),\\
-a_m(f,\vec p)&=\frac{r_1}{r_m}e^{-\mathrm{j}\phi_m}\text{。}
+a_m(f,\vec p)&=\frac{r_1}{r_m}e^{-\mathrm{j}\phi_m}.
 \end{aligned}\tag{2-14}$$</p>
 <p>核对式(2-14)与远场导向的两点本质差别：</p>
 <ol>
@@ -1278,12 +1278,12 @@ r_m^2&=\|r\vec u-\vec q_m\|_2^2\\
 &=r^2-2r\,\vec u^\top\vec q_m+\|\vec q_m\|_2^2
 =r^2(1+\xi),\\
 \xi&=-\frac{2\vec u^\top\vec q_m}{r}
-+\frac{\|\vec q_m\|_2^2}{r^2}\text{。}
++\frac{\|\vec q_m\|_2^2}{r^2}.
 \end{aligned}$$</p>
 <p>在 $\delta=\|\vec q_m\|_2/r\ll1$ 下，对 $g(\xi)=(1+\xi)^{1/2}$ 在 $\xi=0$ 处求二阶泰勒展开（参见<a href="00_math-foundations.html#sec-0-2-1">第 0 章 §0.2.1 式(0-7)</a>）：由 $g(0)=1$、一阶导 $g'(0)=\frac12$ 与二阶导 $g''(0)=\frac12(-\frac12)=-\frac14$，除以 $2!=2$ 得到二阶系数 $-\frac18$：</p>
 <p>$$\begin{aligned}
 \sqrt{1+\xi}
-&=1+\frac12\xi-\frac18\xi^2+O(\xi^3)\text{。}
+&=1+\frac12\xi-\frac18\xi^2+O(\xi^3).
 \end{aligned}$$</p>
 <p>再把 $\xi=-\frac{2\vec u^\top\vec q_m}{r}+\frac{\|\vec q_m\|_2^2}{r^2}$ 代入并保留至 $O(\delta^2)$ 阶。一次项贡献 $\frac12\xi=-\frac{\vec u^\top\vec q_m}{r}+\frac{\|\vec q_m\|_2^2}{2r^2}$；二次项贡献 $-\frac18\xi^2=-\frac18\cdot\frac{4(\vec u^\top\vec q_m)^2}{r^2}+O(\delta^3)=-\frac{(\vec u^\top\vec q_m)^2}{2r^2}+O(\delta^3)$。</p>
 <p>乘回 $r$ 并合并同类项，便得到球面路程的二阶菲涅耳展开：</p>
@@ -1294,10 +1294,10 @@ r_m&=r\sqrt{1+\xi}\\
 &\quad -\frac{(\vec u^\top\vec q_m)^2}{2r^2}+O(\delta^3)\biggr)\\
 &=r-\vec u^\top\vec q_m
 +\frac{\|\vec q_m\|_2^2-(\vec u^\top\vec q_m)^2}{2r}\\
-&\quad +O\!\left(\frac{\|\vec q_m\|_2^3}{r^2}\right)\text{。}
+&\quad +O\!\left(\frac{\|\vec q_m\|_2^3}{r^2}\right).
 \end{aligned}\tag{2-15}$$</p>
 <p>将式(2-15)特化到沿 $x$ 轴排列的一维均匀线阵，代入 $\vec q_m=[x_m,0]^\top$ 与 $\vec u=[\sin\theta,\cos\theta]^\top$，则 $\vec u^\top\vec q_m = x_m\sin\theta$，分子化为 $x_m^2(1-\sin^2\theta)=x_m^2\cos^2\theta$，与余弦定理展开一致：</p>
-<p>$$r_m = \sqrt{r^2 - 2rx_m\sin\theta + x_m^2} \approx r - x_m\sin\theta + \frac{x_m^2\cos^2\theta}{2r}\text{，}$$</p>
+<p>$$r_m = \sqrt{r^2 - 2rx_m\sin\theta + x_m^2} \approx r - x_m\sin\theta + \frac{x_m^2\cos^2\theta}{2r},$$</p>
 <p>这正是章末 <a href="#e02-09">E02-09</a> 与<a href="15_target-extraction-diarization.html#sec-15-3">第 15 章 §15.3</a>近场算例所用的标量形式：正横 $\theta=0^\circ$ 时曲率最大，端射 $\theta=\pm90^\circ$ 时 $\cos^2\theta=0$ 使曲率项归零。</p>
 <p>先做量纲与极限自检：各项量纲均为长度 $\mathrm{m}$，例如二阶项 $\|\vec q_m\|_2^2/(2r)$ 为 $\mathrm{m}^2/\mathrm{m}=\mathrm{m}$；当 $r\to\infty$ 时二阶项按 $1/r$ 消失，退化回远场平面波。逐项拆解式(2-15)的三层物理效应：</p>
 <ul>
@@ -1344,7 +1344,7 @@ r_m&=r\sqrt{1+\xi}\\
 <p><a id="e02-01"></a></p>
 <h3 id="sec-u-c820e5558a">E02-01：同一段录音为什么有两种帧数？</h3>
 <p>对 $8\ \mathrm{kHz}$、$1\ \mathrm{s}$ 的信号，取窗长 $256$ 点、帧移 $64$ 点，分别使用 <code>center=False</code> 和 <code>center=True</code>。再对其中同一个 $256$ 点窗做 $256$ 点与 $512$ 点实 FFT。哪些输出数量改变，哪些物理信息没有增加？</p>
-<p><strong>参考答案</strong>：窗长为 $8000\times0.032=256$ 点（$32\ \mathrm{ms}$），帧移为 $8000\times0.008=64$ 点（$8\ \mathrm{ms}$），相邻帧重叠率 $(256-64)/256=75\%$。不居中补零（<code>center=False</code>）时共有 $\lfloor(8000-256)/64\rfloor+1=122$ 帧；居中补零（<code>center=True</code>）在首尾各补 $128$ 个零，总长度变为 $8256$ 点，共有 $\lfloor(8256-256)/64\rfloor+1=126$ 帧。</p>
+<p><strong>参考答案</strong>：窗长为 $8000\times0.032=256$ 点（$32\ \mathrm{ms}$），帧移为 $8000\times0.008=64$ 点（$8\ \mathrm{ms}$），相邻帧重叠率 $(256-64)/256=75\%$。本例的非居中末帧恰好完整，<code>center=False</code> 得到 $\lfloor(8000-256)/64\rfloor+1=122$ 帧；居中补零（<code>center=True</code>）在首尾各补 $128$ 个零，总长度变为 $8256$ 点，共有 $\lfloor(8256-256)/64\rfloor+1=126$ 帧。</p>
 <p>对同一帧做 $256$ 点与 $512$ 点实数单边 FFT，输出频点数分别为 $256/2+1=129$ 与 $512/2+1=257$，频点网格间距分别为 $8000/256=31.25\ \mathrm{Hz}$ 与 $8000/512=15.625\ \mathrm{Hz}$。帧内补零只加密连续频谱的采样网格，不增加观测时长或窗函数主瓣分辨率；两端补零多出的 $4$ 帧也只是边界延拓，并未录到新样本。</p>
 <p><a id="e02-02"></a></p>
 <h3 id="sec-u-3ccdb4879b">E02-02：用复数协方差检查通道顺序。</h3>
@@ -1363,7 +1363,7 @@ r_m&=r\sqrt{1+\xi}\\
 <p>两通道的三帧快拍为 $[1,0]^\top$、$[0,1]^\top$、$[1,1]^\top$。按 $\sum_t q_t\vec x_t\vec x_t^H/\sum_t q_t$ 计算加权二阶矩，分别取掩码 $[1,0,1]$ 和 $[1,0,0]$。再将第一组权重全部乘 $2$，结果是否改变？</p>
 <p><strong>参考答案</strong>：第一组掩码保留首、末两帧，外积相加再除以权重和 $2$；第二组只保留首帧，分别得到</p>
 <p>$$\mathbf R_A=\begin{bmatrix}1&1/2\\1/2&1/2\end{bmatrix},\qquad
-\mathbf R_B=\begin{bmatrix}1&0\\0&0\end{bmatrix}\text{。}$$</p>
+\mathbf R_B=\begin{bmatrix}1&0\\0&0\end{bmatrix}.$$</p>
 <p>$\mathbf R_A$ 的行列式为 $1/4$、秩为 $2$（满秩可逆）；$\mathbf R_B$ 的行列式为 $0$、秩为 $1$（奇异不可逆）。将第一组权重整体乘 $2$ 变为 $[2,0,2]$，分子与分母同乘 $2$ 抵消，$\mathbf R_A$ 保持不变（跨越极大数量级时的缩放保护见 <a href="#e02-06">E02-06</a>）。</p>
 <p>可用有效权重集中度指标 $L_w=(\sum_t q_t)^2/\sum_t q_t^2$ 辅助观察掩码覆盖的帧数规模：两组分别为 $L_w=2$ 与 $L_w=1$。不过 $L_w$ 大并不保证满秩——哪怕 $100$ 帧掩码全为 $1$，只要快拍向量彼此共线，加权协方差依然是秩一奇异矩阵；当掩码全为零时没有任何有效观测，代码应明确拒绝输出而非在分母加微小数伪造结果。</p>
 <p><a id="e02-05"></a></p>
@@ -1448,7 +1448,7 @@ r_m&=r\sqrt{1+\xi}\\
     P_x&=\frac{1}{N N_x}\sum_{k=0}^{\lfloor N/2\rfloor}c_k|X_+[k]|^2,\\
     c_k&=\begin{cases}
     1,&k\in\mathcal{E},\\
-    2,&k\notin\mathcal{E}\text{，}
+    2,&k\notin\mathcal{E},
     \end{cases}
     \end{aligned}\tag{2-16}$$</p>
 <p>其中自共轭端点集在 $N$ 为奇数时为 $\mathcal{E}=\{0\}$，在 $N$ 为偶数时为 $\mathcal{E}=\{0,N/2\}$。代入本题 $N_x=N=4$，加权和为 $1\times0^2+2\times2^2+1\times0^2=8$，除以 $N N_x=16$ 得 $P_x=8/16=0.5$。</p>
@@ -1562,7 +1562,7 @@ r_m&=r\sqrt{1+\xi}\\
     \right]_{-1}^{1}\Biggr]\\
     &=\frac{1}{16}\Biggl[4+\sum_{m\ne n}
     \frac{\sin[\pi(m-n)]}{\pi(m-n)}\Biggr]
-    =\frac{4}{16}=\frac14\text{。}
+    =\frac{4}{16}=\frac14.
     \end{aligned}$$</p>
 <p>式中 $m=n$ 的 $4$ 个对角项积分各为 $1$，而 $m\ne n$ 的非对角项积分为 $\frac{\sin[\pi(m-n)]}{\pi(m-n)}=0$，故三维指向性指数 $-10\log_{10}\overline{P}_{\mathrm{3D}}=10\log_{10}4\approx6.020600\ \mathrm{dB}$，与电路白噪声增益 $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}4$ 完全相等。</p>
 </li>
@@ -1581,7 +1581,7 @@ r_m&=r\sqrt{1+\xi}\\
 <p><strong>核对指数混响尾模型中的 DRR 与 Schroeder 曲线</strong>：对长度为 $N_h$ 的离散脉冲响应 $h[n]$，离散 Schroeder 剩余能量 $E[n]$ 与以起点 $n_0$（要求 $E[n_0]>0$）归一化的分贝衰减曲线 $D[n]$ 定义为</p>
 <p>$$\begin{aligned}
     E[n]&=\sum_{q=n}^{N_h-1}|h[q]|^2,\\
-    D[n]&=10\log_{10}\frac{E[n]}{E[n_0]}\text{。}
+    D[n]&=10\log_{10}\frac{E[n]}{E[n_0]}.
     \end{aligned}\tag{2-17}$$</p>
 <p>反射尾幅度包络 $\exp[-3\ln(10)t/T_{60}]$ 平方后变为功率包络 $10^{-6t/T_{60}}$，因此 $T_{60}$ 独立控制衰减斜率，而缩放整条反射尾的总乘子则独立控制 $E_r/E_d$：$0\ \mathrm{dB}$ 对应 $E_r=E_d$，$6\ \mathrm{dB}$ 对应 $E_r=10^{-0.6}E_d\approx0.251189E_d$。在 $f_s=16\ \mathrm{kHz}$、尾长 $1.2\ \mathrm{s}$、固定高斯种子 <code>2026092802</code> 下，两种归一化起点的 $-60\ \mathrm{dB}$ 交点对比如下：</p>
 </li>
@@ -1789,7 +1789,7 @@ r_m&=r\sqrt{1+\xi}\\
 w_b[q]&=g[q]\sum_{p=0}^{Q-1}h[p]\,u[b+q-p],\\
 v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\,g[q-p],\\
 w_b[q]-v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\\
-&\quad \times\bigl(g[q]-g[q-p]\bigr)\text{。}
+&\quad \times\bigl(g[q]-g[q-p]\bigr).
 \end{aligned}\tag{2-18}$$</p>
 <p>症结就在 $g[q]-g[q-p]\ne0$（窗外 $g$ 取零）：延迟了 $p$ 点的反射原本来自较早的源样本 $u[b+q-p]$，先卷积再加窗乘的是当前窗值 $g[q]$，而先加窗再滤波乘的却是旧位置窗值 $g[q-p]$。例如 $b=0,q=2$ 时，$w_0[2]=g[2](u[2]+\frac12 u[0])=3.5$，而 $v_0[2]=g[2]u[2]+\frac12 g[0]u[0]=3$，因为 $g[0]=0$ 已提前抹掉了源首点 $u[0]=1$。</p>
 <p>三组六点输出的图形对比参见正文 <a href="#sec-2-5-1">§2.5.1 图 45</a>。若要在频域精确实现长 FIR 线性卷积，工程上需采用保留完整 $N_w+Q-1$ 非零卷积尾的重叠相加法或分区块频域自适应滤波（详见第 6 章 <a href="06_aec.html#sec-6-2-1">§6.2.1</a>）。</p>
@@ -1805,7 +1805,7 @@ w_b[q]-v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\\
 e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
 \mathrm{MSE}=\frac1N\sum_{n=0}^{N-1}e^2[n],\\
 \varepsilon_E&=\frac{\sum_{n=0}^{N-1}e^2[n]}
-{\sum_{n=0}^{N-1}x_{\mathrm{full}}^2[n]}\text{。}
+{\sum_{n=0}^{N-1}x_{\mathrm{full}}^2[n]}.
 \end{aligned}\tag{2-19}$$</p>
 <p>由于 $320$ 点反射延迟已占 $512$ 点分析窗长的 $62.5\%$，逐帧 MTF 乘法近似相对完整卷积的 $\mathrm{MSE}\approx6.30\times10^{-4}$、相对误差能量高达 $\varepsilon_E\approx17.9\%$（未滤波往返相对完整卷积的 $\mathrm{MSE}\approx7.07\times10^{-4}$ 源于未叠加反射）。这清晰量化了超过短窗极限后 MTF 向 CTF 过渡的必要性，配套代码与完整明细见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/stft_convolution.py"><code>stft_convolution.py</code></a> 与<a href="research/05_exercises_and_audio.html">音频实验手册</a>。</p>
 <p><a id="e02-15"></a></p>
@@ -1813,7 +1813,7 @@ e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
 <p>取固定频点上的两麦模型 $\vec x=\vec a s+\vec v$，其中导向矢量 $\vec a=[1,1]^\top$。设三个实随机变量 $s,\xi_1,\xi_2$ 相互独立，各自以 $1/2$ 概率等可能取 $-1$ 或 $+1$（零均值、单位方差）。将两路噪声构造为</p>
 <p>$$\begin{aligned}
 v_1&=-\frac{s}{2}+\frac{\xi_1}{2}+\frac{\xi_2}{\sqrt{2}},\\
-v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}\text{。}
+v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}.
 \end{aligned}$$</p>
 <p>求噪声二阶矩 $\mathbf R_{vv}$、源—噪声互相关 $\mathbf C_{sv}$ 与混合观测二阶矩 $\mathbf R_{xx}$，并与遗漏交叉项的结果对比。</p>
 <p><strong>参考答案</strong>：</p>
@@ -1898,10 +1898,10 @@ v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}\text{。}
 <p>$$\begin{aligned}
     \mathbf C_{sv}&=\mathbb{E}[\vec s\vec v^H],\\
     \mathbf R_{xx}&=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}
-    +\mathbf A\mathbf C_{sv}+\mathbf C_{sv}^H\mathbf A^H\text{。}
+    +\mathbf A\mathbf C_{sv}+\mathbf C_{sv}^H\mathbf A^H.
     \end{aligned}\tag{2-20}$$</p>
 <p>本题 $K=1$、$\mathbf R_{ss}=[1]$，纯信号项 $\vec a\vec a^H$ 为全 $1$ 矩阵 $\mathbf J=\begin{bmatrix}1&1\\1&1\end{bmatrix}$；两项交叉项 $\vec a\mathbf C_{sv}$ 与 $\mathbf C_{sv}^H\vec a^H$ 各等于 $-\frac12\mathbf J$，合起来正好是 $-\mathbf J$。代入式(2-20)得</p>
-<p>$$\mathbf R_{xx}=\mathbf J+\mathbf I_2-\mathbf J=\mathbf I_2\text{。}$$</p>
+<p>$$\mathbf R_{xx}=\mathbf J+\mathbf I_2-\mathbf J=\mathbf I_2.$$</p>
 </li>
 </ol>
 <p>直接从混合表达式 $x_1=s/2+\xi_1/2+\xi_2/\sqrt{2}$、$x_2=s/2+\xi_1/2-\xi_2/\sqrt{2}$ 验算，同样可得方差各为 $1$、互相关为 $0$，即 $\mathbf R_{xx}=\mathbf I_2$，两个特征值全等于噪声底 $1$，看不到高于噪声底的信号特征值。</p>
@@ -1915,7 +1915,7 @@ G_g&=\frac1N\sum_{q=0}^{N-1}g[q],\qquad
 U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 \mathrm{ENBW}_{\mathrm{bins}}
 &=\frac{N\sum_q g^2[q]}{\bigl(\sum_q g[q]\bigr)^2}
-=\frac{U_g}{G_g^2}\text{。}
+=\frac{U_g}{G_g^2}.
 \end{aligned}\tag{2-21}$$</p>
 <ol>
 <li><strong>算出八点周期 Hann 窗的三个常数</strong>：记 $a=(2-\sqrt{2})/4$、$b=(2+\sqrt{2})/4$，八点窗系数为 $g=[0,a,1/2,b,1,b,1/2,a]$。利用 $a+b=1$ 与 $a^2+b^2=3/4$，得 $\sum_q g[q]=4$、$\sum_q g^2[q]=1+2\times\frac14+2\times\frac34=3$。因此 $G_g=4/8=1/2$，$U_g=3/8=0.375$，$\mathrm{ENBW}_{\mathrm{bins}}=(3/8)/(1/4)=1.5$（物理带宽 $1.5\,f_s/N$），可见 $G_g^2=1/4\ne U_g=3/8$。</li>
@@ -2007,13 +2007,13 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p>$$\begin{aligned}
     \widehat H[k]&=\mathop{\arg\min}_{z\in\mathbb{C}}
     \Bigl(|U[k]z-X[k]|^2+\varepsilon|z|^2\Bigr),\\
-    \widehat H[k]&=\frac{U^*[k]X[k]}{|U[k]|^2+\varepsilon}\text{。}
+    \widehat H[k]&=\frac{U^*[k]X[k]}{|U[k]|^2+\varepsilon}.
     \end{aligned}\tag{2-22}$$</p>
 <p>展开目标函数并令复梯度为零得到式(2-22)，其中绝对正则参数 $\varepsilon\ge0$ 与 $|U[k]|^2$ 同量纲（后续扫频采用相对参数 $\varepsilon=\rho\max_k|U[k]|^2$）。将 $X[k]=U[k]H[k]+V[k]$ 代回式(2-22)，可把收缩偏差与噪声增益清晰拆开：</p>
 <p>$$\begin{aligned}
     \widehat H[k]&=\gamma_k H[k]
     +\frac{U^*[k]V[k]}{|U[k]|^2+\varepsilon},\\
-    \gamma_k&=\frac{|U[k]|^2}{|U[k]|^2+\varepsilon}\text{。}
+    \gamma_k&=\frac{|U[k]|^2}{|U[k]|^2+\varepsilon}.
     \end{aligned}\tag{2-23}$$</p>
 <p>代入无噪表中的例子与 $\varepsilon=1/4$，四个 $|U[k]|^2$ 依次为 $9/4,5/4,1/4,5/4$，收缩因子 $\gamma_k$ 依次为 $9/10,5/6,1/2,5/6$，故 $\widehat H=[27/20,5/12,3/4,5/12]$；做 $4$ 点逆 DFT 算得 $\widehat h=[11/15,\,3/20,\,19/60,\,3/20]$。第 $4$ 个抽头变成非零 $3/20$，因为逐频无约束求逆允许 $4$ 点循环空间里的四个抽头自由取值。</p>
 </li>
@@ -2024,7 +2024,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
     1/2&1&0\\
     0&1/2&1\\
     0&0&1/2
-    \end{bmatrix}\text{。}$$</p>
+    \end{bmatrix}.$$</p>
 <p>解三维正则正规方程 $(\mathbf T_u^\top\mathbf T_u+\frac14\mathbf I_3)\vec h=\mathbf T_u^\top\vec x$ 给出精确有理数解 $\vec h=[67/84,\,3/28,\,8/21]^\top$，与上面四抽头解直接截去末项并不相同。</p>
 <p>再看在 Nyquist 频点有零点的激励 $u=[1,1]$：$4$ 点逐频无正则除法在 $k=2$ 处遇到 $0/0$ 无法直接相除（$[1,-1,1,-1]$ 落在循环零空间里）；而在已知三抽头有限支撑约束下，卷积矩阵 $\mathbf T_u$ 前三行构成行列式为 $1$ 的下三角阵，满列秩可逆，由输出 $[1,1,1/2,1/2]$ 仍能唯一解出 $h_0=1,h_1=0,h_2=1/2$，参考实现见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/deconvolution.py"><code>deconvolution.py</code></a>。</p>
 </li>
@@ -2033,7 +2033,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p>$$\begin{aligned}
     L_s&=\frac{T_s}{\ln(f_2/f_1)},\qquad
     \varphi(t)=2\pi f_1 L_s\left(e^{t/L_s}-1\right),\\
-    u[n]&=A_s\,a[n]\sin\varphi(n/f_s)\text{。}
+    u[n]&=A_s\,a[n]\sin\varphi(n/f_s).
     \end{aligned}\tag{2-24}$$</p>
 <p>与 §2.4.4 的时域反褶谐波分离滤波器不同，本配套音频实验对纯线性两抽头 FIR 直接施加式(2-22)的逐频循环 Tikhonov 正则求逆，以单独隔离尾部截断、后加噪声与 16 位 PCM 量化三类误差。</p>
 <p>实验在 $f_s=16\ \mathrm{kHz}$ 下生成 $2\ \mathrm{s}$（$32000$ 点）从 $f_1=100\ \mathrm{Hz}$ 扫到 $f_2=6000\ \mathrm{Hz}$ 的测试信号（幅度 $A_s=0.2$，首尾 $10\ \mathrm{ms}$ 渐变），送入两抽头路径 $h[0]=0.8, h[160]=0.25$（完整响应含 $160$ 点反射尾共 $32160$ 点）。配套四份合成音频与清单如下：</p>
@@ -2047,7 +2047,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p>在 $N_{\mathrm{FFT}}=65536$ 点全区间上定义相对误差能量 $\varepsilon_h$：</p>
 <p>$$\begin{aligned}
     \varepsilon_h&=\frac{1}{\sum_{n=0}^{N_{\mathrm{FFT}}-1}|h[n]|^2}\\
-    &\quad \times\sum_{n=0}^{N_{\mathrm{FFT}}-1}|\widehat h[n]-h[n]|^2\text{。}
+    &\quad \times\sum_{n=0}^{N_{\mathrm{FFT}}-1}|\widehat h[n]-h[n]|^2.
     \end{aligned}\tag{2-25}$$</p>
 <p>下表精选四组关键对照，完整 12 组浮点与 16 位 PCM 诊断明细见<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -2066,7 +2066,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <td style="text-align: right;">$0$</td>
 <td style="text-align: right;">$1.37\times10^{-23}$</td>
 <td style="text-align: right;">$0.423$</td>
-<td>阻带（$6\text{～}8\ \mathrm{kHz}$）微弱谱分母放大 16 位量化误差</td>
+<td>阻带（$6$～$8\ \mathrm{kHz}$）微弱谱分母放大 16 位量化误差</td>
 </tr>
 <tr>
 <td>完整尾部、无后加噪声</td>
@@ -2162,12 +2162,12 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p>$$\begin{aligned}
 P(Y)&=\mathcal{S}(\mathcal{T}Y),\\
 P(P(Y))&=P(Y),\\
-Y&=P(Y)\quad\text{时称 }Y\text{ 满足 STFT 一致性}\text{。}
+Y=P(Y)&\ \Longleftrightarrow\ Y\in\operatorname{ran}(\mathcal S).
 \end{aligned}\tag{2-26}$$</p>
-<p>因为 $\mathcal{T}Y=\widehat x$ 已经是一条合法实波形，第二轮再做 $\mathcal{S}(\mathcal{T}P(Y))$ 就不会再变了。按 E02-08 的完整双边 DFT 能量配对权重 $c=[1,2,1]$ 定义两幅单边谱的平方距离：</p>
+<p>这里 $\operatorname{ran}(\mathcal S)$ 表示所有实际波形可产生的 STFT 谱，最后一行给出一致性的判据。因为 $\mathcal{T}Y=\widehat x$ 已经是一条合法实波形，第二轮再做 $\mathcal{S}(\mathcal{T}P(Y))$ 就不会再变了。按 E02-08 的完整双边 DFT 能量配对权重 $c=[1,2,1]$ 定义两幅单边谱的平方距离：</p>
 <p>$$\begin{aligned}
 D(Y,Z)&=\sum_\ell\sum_{k=0}^{2}
-c_k|Y_\ell[k]-Z_\ell[k]|^2\text{。}
+c_k|Y_\ell[k]-Z_\ell[k]|^2.
 \end{aligned}\tag{2-27}$$</p>
 <p>原指定谱能量为 $D(Y,0)=2\times2^2=8$，投影后一致谱能量为 $D(P(Y),0)=1+2+1=4$，被正交投影滤除的不一致冲突能量也是 $D(Y,P(Y))=1+2+1=4$，恰好满足勾股定理 $8=4+4$。</p>
 <p>这一最小二乘一致性投影源自 <a href="https://doi.org/10.1109/TASSP.1984.1164317">Griffin 与 Lim 1984，§II 式(4)～(6)</a>（<a href="https://dub.ucsd.edu/CATbox/Reader/GriffinLimMSTFT.pdf">论文全文</a>），也可对照 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.istft.html">SciPy <code>istft</code> 文档</a>。配套验证代码位于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/stft_consistency.py"><code>stft_consistency.py</code></a>，第 8 章还将利用这一投影改进神经网络语音分离输出。</p>
@@ -2193,7 +2193,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2\text{。}
     \Gamma_{\mathrm{2D}}(f,d)
     &=\frac{1}{2\pi}\int_0^{2\pi}
     e^{\mathrm{j}\kappa d\cos\alpha}\,\mathrm{d}\alpha
-    =J_0(\kappa d)\text{。}
+    =J_0(\kappa d).
     \end{aligned}\tag{2-28}$$</p>
 <p>在低频 $\kappa d\ll1$ 处作二阶泰勒展开，三维为 $1-(\kappa d)^2/6+O((\kappa d)^4)$，二维为 $1-(\kappa d)^2/4+O((\kappa d)^4)$。因为扁平座舱顶棚与地毯吸走了高俯仰反射，声能集中在水平面，水平平均 $\mathbb{E}[\cos^2\alpha]=1/2$ 大于三维球面平均 $\mathbb{E}[\cos^2\vartheta]=1/3$，故跨麦退相关比球面模型更快。</p>
 </li>
@@ -2208,7 +2208,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2\text{。}
     &=\vec w^H\mathbf{\Gamma}_{\mathrm{2D}}\vec w,\\
     Q_{\mathrm{2D}}(\vec w)
     &=\frac{|\vec w^H\vec a|^2}
-    {\vec w^H\mathbf{\Gamma}_{\mathrm{2D}}\vec w}\text{。}
+    {\vec w^H\mathbf{\Gamma}_{\mathrm{2D}}\vec w}.
     \end{aligned}\tag{2-29}$$</p>
 <p>在低频极限 $\kappa d\to0^+$ 下，任意一阶端射无失真方向图可写为 $B(\vartheta)=\alpha+(1-\alpha)\cos\vartheta$（满足 $B(0)=1$）。由 $\mathbb{E}_{\mathrm{3D}}[\cos^2\vartheta]=1/3$ 与 $\mathbb{E}_{\mathrm{2D}}[\cos^2\alpha]=1/2$，其三维与二维输出噪声功率分别为 $P_{\mathrm{3D}}(\alpha)=\alpha^2+\frac{1}{3}(1-\alpha)^2$ 与 $P_{\mathrm{2D}}(\alpha)=\alpha^2+\frac{1}{2}(1-\alpha)^2$。</p>
 <p>分别对 $\alpha$ 求导并令导数为零：由 $2\alpha-\frac{2}{3}(1-\alpha)=0$ 解得三维最优 $\alpha=1/4$，对应超心形零点 $\arccos(-1/3)\approx109.47^\circ$、$P_{\mathrm{out,3D}}=1/4$ 与 $\mathrm{DI}_{\mathrm{3D}}=6.02\ \mathrm{dB}$。</p>
@@ -2275,7 +2275,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2\text{。}
     \cos\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right),\\
     h_{\mathrm{wsinc}}[n]
     &=w[n]\,\operatorname{sinc}(n-D)\\
-    &\quad \Big/\sum_{q=0}^{K_{\mathrm{tap}}-1}w[q]\,\operatorname{sinc}(q-D)\text{。}
+    &\quad \Big/\sum_{q=0}^{K_{\mathrm{tap}}-1}w[q]\,\operatorname{sinc}(q-D).
     \end{aligned}\tag{2-30}$$</p>
 <p>因子 $\cos(\Omega_{\mathrm{d}}/2)$ 揭示了根源：半采样线性插值的相位 $e^{-\mathrm{j}\Omega_{\mathrm{d}}/2}$ 虽然准确，幅度却被乘上了随频率单调衰减的余弦低通因子。</p>
 <p>用四点补零核 $h_{\mathrm{lin},4}=[1/2,1/2,0,0]$ 手算验证，其四点 DFT 为 $[1,\,0.5-0.5\mathrm{j},\,0,\,0.5+0.5\mathrm{j}]$。直流 $x=[1,1,1,1]$ 输出不变（$0\ \mathrm{dB}$）；$8\ \mathrm{kHz}$ 交替序列 $[1,-1,1,-1]$ 相邻相加恒为零（<strong>$-\infty\ \mathrm{dB}$ 凹口</strong>）。</p>

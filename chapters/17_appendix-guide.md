@@ -6,6 +6,8 @@
 
 ## 第 17 章 · 附录 B：学习路径、领域地图、排错、练习与复现
 
+<a name="sec-17-1"></a>
+
 ### 17.1 研究生学习路径
 
 如果你准备系统开展麦克风阵列方向的研究或工程研发，不必一次通读全部前置数学，建议按需分阶推进：先用[15 分钟入门指南](00a_quickstart.md)快速跑通直觉与示例，再顺着[第 0 章 核心数学基础](00_math-foundations.md)逐关解锁**关卡 1A～关卡 2**（覆盖第 1～11 章主线所需的向量、时频、矩阵与统计底座）。
@@ -28,6 +30,8 @@
     5. 在多通道采集硬件上实测处理延迟、时钟同步与幅相标定；仿真指标不能代替真实设备测量。
 
 四篇扩展专题面向不同工程方向，完成对应前置章节后按需选读即可，不必在首遍入门时逐篇读完：读完第 2、3、5 章可选读[扩展专题Ⅰ：声学成像与噪声源诊断](12_acoustic-imaging.md)；读完第 2、5、10 章可选读[扩展专题Ⅱ：分布式麦克风协同增强](13_distributed-enhancement.md)；读完第 1、2、5 章可选读[扩展专题Ⅲ：空间声场采集、参数化编码与可穿戴阵列](14_spatial-wearable-arrays.md)；读完第 5、8、9、10 章可选读[扩展专题Ⅳ：条件目标提取、多通道日志与远场多模态前端](15_target-extraction-diarization.md)。
+
+<a name="sec-17-2"></a>
 
 ### 17.2 领域地图：教材、会议、期刊与挑战赛
 
@@ -61,8 +65,9 @@
 | **AEC Challenge（ICASSP）** | 单通道及近/远端参考对 | 大规模众包真实设备录音 + 合成回声 | 全双工声学回声消除与双讲保真 | CC 许可，常配套主观 MOS 与无参考 AECMOS 口径 |
 | **AMI Meeting Corpus** | 8 麦桌面圆阵 + 近讲头戴麦 + 视听 | 真实会议室多人自然交谈 | 远场多通道 ASR、分离与说话人日志 | CC BY 4.0，真实重叠会议核心基准，常报 sa-WER / cpWER / DER |
 | **AliMeeting / AISHELL-4** | 8 麦圆阵（中文会议室） | 真实多人中文会议录音 | 中文远场多通道 ASR、重叠分离与日志 | CC BY-SA 4.0（配套基线代码多为 Apache-2.0，OpenSLR SLR111 / SLR119），覆盖高重叠比例 |
-| **CHiME-3～9** | 4～6 麦平板、多台 4 麦 Kinect、异构多设备及 360°/助听阵 | 真实噪杂、家庭晚宴、会议实录（部分含仿真） | 远场多通道 ASR、DASR、多会话转写与低延迟助听 | 各届独立数据协议；CHiME-7/8/9 会议识别采用 cpWER / tcpWER |
-| **NOTSOFAR-1** | 多台 7 麦桌面圆阵 + 近讲参考 | 真实会议室多设备录音（CHiME-8 Task 2） | 远场多设备 ASR、分离与日志 | CC BY 4.0；广泛用于 DiCoW 与 CHiME-8 DASR |
+| **CHiME-3～8** | 平板阵列、Kinect、异构设备等 | 噪声环境实录、家庭晚宴及会议，部分赛道含仿真 | 远场多通道语音识别 | 各届采用各自的数据协议。[CHiME-8 Task 1 DASR](https://www.chimechallenge.org/challenges/chime8/task1/submission) 的 tcpWER 先按场景合并词数，再将四个场景等权平均 |
+| **NOTSOFAR-1（CHiME-8 Task 2）** | 同一会议由多台设备录制，含单通道设备、七通道阵列及近讲参考 | 真实会议室 | 每次推理只使用一台设备：其单路音频（SC）或同一阵列的七路音频（MC）。近讲麦用于转写标注 | CC BY 4.0。按设备与会议定义会话，逐会话计算 tcpWER 再等权平均。[任务规则](https://www.chimechallenge.org/challenges/chime8/task2/rules) |
+| **CHiME-9 MCoRec / ECHI** | MCoRec 用全景音视频；ECHI 用一台头戴设备的多通道音频 | 实录多人对话 | 会话转写与聚类 / 低延迟助听增强 | [MCoRec](https://www.chimechallenge.org/challenges/chime9/task1/rules) 逐人计算 $(\mathrm{WER}+1-F_1)/2$，其中 $F_1$ 衡量该说话人的会话分组，再对全部说话人平均。[ECHI](https://www.chimechallenge.org/challenges/chime9/task2/rules) 以三路增强语流之和的听测结果排名 |
 | **LibriCSS** | 7 麦桌面圆阵 | 真实会议室重放 LibriSpeech 录音 | 连续语音分离（CSS，0～40% 重叠） | 评测脚本 MIT；音频基于 CC BY 4.0 的 LibriSpeech 重放（须另核官方下载包条款）；§8.6 与 VarArray 连续分离核心基准 |
 | **SMS-WSJ** | 6 麦圆阵（8 kHz） | WSJ0/WSJ1 + 仿真混响与白噪 | 多通道混响说话人分离与增强 | 仿真脚本 MIT；底料 WSJ0/WSJ1 需 LDC 授权（§17.3 ArrayDPS 评测集） |
 | **REVERB Challenge** | 1 / 2 / 8 麦圆阵 | 实测会议室 RIR 仿真 + 真实房间录音 | 单 / 多通道去混响与远场 ASR | 需注意底料 WSJCAM0 的数据授权边界 |
@@ -72,7 +77,7 @@
 | **Spatial-LibriSpeech** | 19 麦球阵与 FOA（650+ 小时） | 多房间真实建筑几何声学渲染 | 空间 DOA、$T_{60}$/DRR 估计与空间增强 | Apple 官方数据集自定义 `LICENSE`（底料 LibriSpeech 为 CC BY 4.0）；附几何与声学真值 |
 | **SonicSet** | 动态双耳与多麦阵列渲染 | Matterport3D / Habitat-sim 移动声源仿真 | 移动声源 3D 空间音频理解与分离 | 配套 SonicSim 研究许可，面向真实建筑布局动态场景 |
 | **Ego4D / Project Aria** | 多麦头戴眼镜阵 + 同步第一视角视频与 IMU | 真实日常第一视角多模态采集 | 第一视角声源定位、目标提取与交互理解 | 须签署官方研究数据许可协议，含真实头部转动与自语音场景 |
-| **STARSS23（DCASE SELD）** | 4 麦四面体 FOA + 4 麦 MIC + 360° 视频 | 真实室内多声事件移动录音 | 声事件定位检测（SELD）与距离估计 | MIT License（Zenodo 10.5281/zenodo.7880637）；DCASE 2024 Task 3 沿用此名 |
+| **STARSS23（DCASE SELD）** | 同一 32 通道 Eigenmike 实录可表示为四通道 FOA 或 MIC，另含 360° 视频 | 真实室内多声事件 | 声事件定位、检测与距离估计 | FOA 是编码滤波得到的球谐分量；MIC 是从球面上选出的四个近似四面体阵元的信号。MIT 许可。[DCASE 2024 Task 3](https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation) |
 | **URGENT Challenge** | 单通道为主（跨多采样率与多退化） | 多语料混合实录与合成退化（混响/削波/带宽受限） | 通用语音增强（NeurIPS 2024 / Interspeech 2025 / ICASSP 2026） | 遵循各基础语料协议；CHiME-10 纳入通用增强联合赛道 |
 
 **核心开源软件与工具库**（部署前须独立核对最新源码许可与预训练模型权重协议）：
@@ -125,6 +130,8 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 | 2025～2026 | CHiME-9 聚焦多会话 MCoRec 与低延迟助听 ECHI，2026 年 7 月发布 CHiME-10 三项新任务；DCASE 2026 Task 3 转向语义声学成像并公布评测结果 |
 
 查阅文献时注意，[DCASE 2024 Task 3 官方说明](https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation)使用的开发集与评测集名称固定为 STARSS23，数据集后缀年份不随挑战赛举办年份更改。
+
+<a name="sec-17-3"></a>
 
 ### 17.3 研究前沿速览（2024—）
 
@@ -234,6 +241,8 @@ ArrayDPS（Xu 等，ICML 2025，[PMLR 267 正式论文](https://proceedings.mlr.
 
 VarArray（Takuya Yoshioka 等，[ICASSP 2022](https://doi.org/10.1109/ICASSP43922.2022.9746876)）将 TAC 跨通道交互、Conformer 序列建模与通道间相位差（IPD）结合，用于几何无关连续语音分离并在 AMI 语料上验证了 sa-WER。复现此类复合系统时，建议先画完整数据流框图，标清哪些模块依赖训练分布、哪些执行通道聚合、哪些施加了解析约束。
 
+<a name="sec-17-4"></a>
+
 ### 17.4 常见问题与调试指南
 
 工程联调与算法复现中常遇到“跑通了代码，输出指标或听感却异常”的情况。下面先按“典型现象 → 优先排查顺序”列出基础链路与硬件流式采集最常见的十二类问题，再用一张扩展速查表覆盖去混响、分离、追踪、声学成像、分布式阵列、空间可穿戴以及条件目标提取与多人日志的排错要点。
@@ -285,6 +294,8 @@ VarArray（Takuya Yoshioka 等，[ICASSP 2022](https://doi.org/10.1109/ICASSP439
 | 分布式阵列协同增强 | 多节点融合信噪比反低于单节点本地波束，或随时间推移出现梳状滤波失真 | 首要排查跨节点采样率偏移（SRO）与块起始时差是否破坏跨设备相干性；其次检查无线丢包缺口窗是否混入陈旧统计量；在 DANSE 中确认广播更新后接收端同步重组了缓存权重（图 65～67） | §13.5～§13.15 |
 | 空间采集与可穿戴阵列（FOA / BSM / 跨模态 / 通透） | 高频球阵全向能量塌陷、眼镜高频音色空洞、助听背景缩进头中、低频风噪暴涨或通透金属声 | 核查开球 $\kappa R=\pi$ 零陷；高频切 BSM-MagLS 释放绝对相位；调 BMVDR 混合系数 $\beta$ 恢复双耳相干度；用低频相干度检风噪并切入耳内麦 MVDR 融合；核查通透电声时差（等幅同相下 $100\,\mu\mathrm{s}$ 首个零点不低于 $5\,\mathrm{kHz}$） | [§14.2～§14.10](14_spatial-wearable-arrays.md#sec-14-2) |
 | 条件目标提取与多人日志（TSE / 距离气泡 / TS-VAD / 视听） | 目标沉默漏旁人声、单人擦音发闷、小孔径距离气泡底噪大、DER 卡在 $25\%$ 以上或视听吞词首 | 启用式(15-6)双态静音损失；开启式(15-8)零重叠旁路；核验 $r_F=2D^2/\lambda$ 防 $\mathrm{WNG}\propto d^4$ 塌缩；升至多标签 TS-VAD 与式(15-27)排他 GSS 掩码；补偿摄像头滞后 $\Delta t_{\mathrm{av}}$ 并加遮挡回退 | [§15.2～§15.6](15_target-extraction-diarization.md#sec-15-2) |
+
+<a name="sec-17-5"></a>
 
 ### 17.5 核心公式速查卡
 
@@ -360,6 +371,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 
 再设本帧收到单条观测 $Z_t=\{z_1\}$，该格检测概率 $p_D=0.75$、观测似然 $g_t(z_1\mid x)=0.5$，同量纲杂波强度 $\kappa_t(z_1)=0.1$。代入更新式：漏检留存项为 $(1-0.75)\times0.8=0.2$；似然分子为 $0.75\times 0.5\times 0.8=0.3$，分母 $\eta_t(z_1)=0.1+0.3=0.4$，更新项为 $0.3/0.4=0.75$；相加得后验强度 $D_t=0.2+0.75=0.95$。它代表该格后验期望目标数为 $0.95$，不能解读为“观测 $z_1$ 有 $95\%$ 的概率源自真目标”。
 
+<a name="sec-17-6"></a>
+
 ### 17.6 思考与练习
 
 本节分为两部分：**第一部分（`17.6.1`～`17.6.6`）**按章节脉络编排 17 道跨章综合思考、推导与动手实验题（题 1～17），**第二部分（`17.6.7`～`17.6.8` 及 `E17-03`～`E17-13`）**集中提供 13 道配套脚本的定量核验与反例练习（`E17-01`～`E17-13`）。可按下表分层按需练习：
@@ -382,6 +395,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 | `fig_wng_di` | 超指向波束的 WNG–DI 频域权衡 | 题 8 |
 | `fig_wpe` | WPE 线性预测去混响前后对比 | 题 11 |
 | `fig_tracking` | 粒子滤波动态方位追踪 | 题 13 |
+
+<a name="sec-17-6-1"></a>
 
 #### 17.6.1 基础与几何：第 1～3 章的题 1～4
 
@@ -410,6 +425,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 4. 阅读 `fig_geometries` 生成图 8(e) 的代码：原图为圆周 6 麦加圆心 1 麦（共 7 麦）。保持圆心麦与外环半径 $r$ 不变，将外环改为均匀分布的 7 麦（共 8 麦）。思考：圆心处的这只麦克风为阵列带来了什么新信息？
 
     **提示**：圆心麦既提供了与方位无关的自然参考点，又在差分共阵中新增 7 条由圆心指向外环的径向短基线。注意“圆心到外环各阵元几何距离相等”并不意味着任意入射平面波在圆心与外环上同相位。固定外环半径 $r$ 时，原 6 麦外环最大孔径为对径 $2r$；改为奇数 7 麦外环后，最远两麦相隔三段圆弧，最大孔径变为 $2r\sin(3\pi/7)\approx1.950r$，新增圆心麦并不增大外径跨度（详见[§3.1](03_array-geometry.md#sec-3-1)）。
+
+<a name="sec-17-6-2"></a>
 
 #### 17.6.2 定位与波束：第 4、5 章的题 5～8
 
@@ -444,6 +461,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 8. 图 15 对应的 `fig_wng_di()` 展示了六麦均匀圆阵在**对角加载后**的 WNG 与 DI 曲线，未画出未加载原始解与相干矩阵条件数。请保持六麦圆阵拓扑，将半径从 4 cm 分别改为 2 cm 和 8 cm，在同一频率网格上补算弥散噪声相干矩阵 $\mathbf{\Gamma}$ 的二范数条件数，并在矩阵可逆的频点补画未加载超指向解，记录加载量、奇异频点及对应 WNG/DI（奇异时直接记录不可逆，不要用伪逆冒充原解）。
 
     **解释重点**：记波数 $\kappa=2\pi f/c$，阵元间距 $d$。低频段 $\kappa d\ll 1$ 时各阵元声场几乎同相，$\mathbf{\Gamma}$ 趋近全 1 秩一奇异阵，条件数急剧恶化；未加载超指向解为挤出指向性被迫赋予巨大正负相消权重，导致 WNG 跌入负分贝深谷并剧烈放大底噪与标定误差。拉大孔径虽改善低频条件数，却提前了高频空间混叠起点，需在工作频带两端统筹权衡。
+
+<a name="sec-17-6-3"></a>
 
 #### 17.6.3 增强、分离与追踪：第 6～9 章的题 9～13
 
@@ -497,6 +516,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 
     **提示**：原图 21(b) 绘制的是更新后、重采样前的 `n_eff` 曲线，主图用橙色竖线标重采样帧、紫色叉号标反射占比 $\ge 5\%$ 的帧。注意把合成观测端与滤波器端标准差同步改为 $20^\circ$（只改一端就成了方差失配实验），在同一条观测序列与独立随机流下评估增大 $N$ 能否降低估计方差。
 
+<a name="sec-17-6-4"></a>
+
 #### 17.6.4 工程预算与方案选型：题 14～15
 
 **第 10 章（工程实现）**
@@ -514,6 +535,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
     **提示**：先按 §11.1 的需求六问补齐约束边界：排查跨车厢独立采集模块的采样率偏移风险（§10.2）；评估强低频车噪下若强推微分超指向是否引发 WNG 崩塌与振动噪声放大；核查主机经均衡、混音与功放后的多声道 AEC 参考回采点是否覆盖非线性失真；明确免唤醒状态下的分级功耗策略（§10.4、§11.4）。
 
 此外，四篇扩展专题各自配有完整的确定性数值与合成音频练习集：[扩展专题Ⅰ](12_acoustic-imaging.md#sec-12-13)（`E12-01`～`E12-18`）、[扩展专题Ⅱ](13_distributed-enhancement.md#sec-13-16)（`E13-01`～`E13-21`）、[扩展专题Ⅲ](14_spatial-wearable-arrays.md#sec-14-11)（`E14-01`～`E14-16`）与[扩展专题Ⅳ](15_target-extraction-diarization.md#sec-15-9)（`E15-01`～`E15-15`），入口模块依次为 `codes.chapters.ch12`～`ch15` 下的 `chapter12_exercises`～`chapter15_exercises`。
+
+<a name="sec-17-6-5"></a>
 
 #### 17.6.5 房间仿真：第 16 题的输入、测量和结果
 
@@ -594,6 +617,8 @@ $$\begin{aligned}
 
 解读上表结论时不宜过度外推：在 $\pm30^\circ$ 对称方向上，距离从 $1$ m 拉远至 $2.5$ m 时 DRR 下降、误差由 $1^\circ$ 升至 $2^\circ$，但这同时改变了墙面反射几何与独立随机噪声样本，既不能单独归因于距离单因素，也未纳入通道失配、环境加性噪声与三维俯仰角。
 
+<a name="sec-17-6-6"></a>
+
 #### 17.6.6 公开系统复核：题 17
 
 17. **（研究拓展）**精读一篇 CHiME-8 远场多说话人识别参赛系统技术报告（可从 §17.3 文献入口选取），按作者实际部署的数据流绘制完整前端框图，并与第 10 章图 22（前端参考总链路；分离支路见第 8 章图 37）做模块化对照。
@@ -601,6 +626,8 @@ $$\begin{aligned}
     绘制时逐一核实声源定位、说话人分割、GSS/统计波束、单路后滤波与预训练 ASR 后端是否存在及先后次序（不要预设高分系统采用同一模板），并指出其跨阵列泛化能力主要源于多几何训练语料，还是依赖后端解析空间聚类模块。
 
 以下进入本节**第二部分（定量核验与反例练习 `E17-01`～`E17-13`）**：`E17-01` 与 `E17-02` 剖析音频归一化与分数延迟失真，`E17-03`～`E17-06`、`E17-08`、`E17-10`～`E17-12` 核验房间声学与混响指标边界，`E17-07`、`E17-09`、`E17-13` 聚焦复现证据分级、TAC 对称性与全链路排障；`E17-03`～`E17-13` 由 `.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments` 一键复核。
+
+<a name="sec-17-6-7"></a>
 
 #### 17.6.7 补充计算：试听归一化
 
@@ -619,6 +646,8 @@ $$\begin{aligned}
 - **子图 (a) 噪声相关性对平均降噪的制约**：两通道目标已时延对齐，噪声标准差均为 $0.07$。两路噪声独立时，双麦等权平均使输出噪声 RMS 按预期下降；两路混入同一条完全相关复制噪声时，平均操作毫无抑制作用。
 - **子图 (b) 麦克风极性接反引发的目标相消**：两路目标增益为 $+1$ 与 $-0.9$（截取 500～510 ms 展示）。未修正反相直接相加平均，目标幅度被相消至 $0.05$ 倍；修正极性后再平均，幅度恢复至 $0.95$ 倍。
 - **子图 (c) 病态混合矩阵直接求逆的噪声放大**：对比条件数分别为 $3$ 与 $199$ 的两个已知混合矩阵，在相同底噪标准差 $0.003$ 下直接求逆并与参考源逐样本相减统计误差 RMS，可见病态矩阵求逆将微弱底噪急剧放大（柱高对应单次固定种子实现值，三个子图物理设定各异，不可跨图横向排名）。
+
+<a name="sec-17-6-8"></a>
 
 #### 17.6.8 分数延迟：时延对了，幅度为何仍会变
 
@@ -1011,6 +1040,8 @@ P_{\mathrm{dist}}^{(s)}
 5. **MIMO-WPE 保护延迟与尾长配置（§7.2、§7.6）**：$T_{60}>0.40\ \mathrm{s}$ 且满足 $\mathrm{DRR}<0\ \mathrm{dB}$ 或 $\Delta<2$ 帧时提示查 WPE，将帧数换算时长后对照早期反射评估保护间隔与阶数；
 6. **多人重叠日志与排他掩码门控（§8.4、§15.5）**：重叠占比 $>0.10$ 且 $\mathrm{DER}>20\%$ 时提示查日志与分离级，对照单标签与多标签空谱 TS-VAD 及式(15-27)排他 GSS 掩码在同一协议下评估升级收益。
 
+<a name="sec-17-7"></a>
+
 ### 17.7 复现说明
 
 克隆本仓库并配置 Python 虚拟环境后，可按任务分层运行下表五组常用命令（Windows 命令行只需将 `.venv/bin/python` 替换为 `.venv\Scripts\python`）：
@@ -1019,9 +1050,9 @@ P_{\mathrm{dist}}^{(s)}
 |---|---|---|
 | **1. 环境与核心测试** | `.venv/bin/python -m unittest discover -s tests` | 运行全仓算法核、数值契约与构建辅助单元测试 |
 | **2. 单章与跨章练习** | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises`<br>`.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines`<br>`.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments` | 核验第 0 章数学基础、第 10 章工程基线、跨章练习与附录 B `E17-03`～`E17-13`；各章完整入口见 `codes/chapters/README.md` |
-| **3. 插图与音频校验** | `.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py`<br>`.venv/bin/python scripts/make_figures.py`<br>`.venv/bin/python scripts/make_concept_figures.py` | 重建主合成音频清单、出版数据图与全部 126 张编号图（`make_concept_figures.py` 分三部生成图 88～126），并支持各音频脚本 `--check` 只读校验；全套脚本与逐图清单见 `scripts/README.md` |
+| **3. 插图与音频校验** | `.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py`<br>`.venv/bin/python scripts/make_figures.py`<br>`.venv/bin/python scripts/make_concept_figures.py` | 主清单音频、常用数据图和概念图 88～126 的生成示例。重绘其他图须选相应脚本，例如图 80～83 由 `make_tse_figures.py` 生成。见[全部图号与绘图脚本](../scripts/README.md)。音频只读核对时用 `--check` |
 | **4. 站点与 PDF 构建** | `.venv/bin/python scripts/make_figures_en.py`<br>`.venv/bin/python scripts/build_site.py && .venv/bin/python scripts/build_site_en.py`<br>`.venv/bin/python scripts/build_pdf.py && .venv/bin/python scripts/build_pdf_en.py` | 生成英文插图、中英双语静态站点与双语印刷版 PDF |
-| **5. 一键便携校验（CI）** | `.venv/bin/python scripts/quality_check.py`<br>`.venv/bin/python scripts/quality_check_en.py` | 校验全书跨章链接、公式编号、练习 ID、音频清单与双语结构一致性 |
+| **5. 便携 CI 校验** | `.venv/bin/python scripts/run_portable_ci.py --simulate-portable` | 更新双语合订 HTML，核验已提交的站点和 PDF、音频清单、数值报告与题目，然后运行跨章基线和按环境筛选的单测。完整 CI 还核验实验室与双语首页导出，见[工作流](../.github/workflows/ci.yml) |
 
 常用跨章教学入口的分工如下：
 

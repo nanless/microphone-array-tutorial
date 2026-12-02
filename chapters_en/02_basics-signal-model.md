@@ -6,17 +6,21 @@
 
 ## 2. Basics: What Happens When Sound Reaches an Array
 
-> **Prerequisites & Suggested Pace**: Before starting this chapter, complete **[Chapter 0 · Gate 1B (Time–Frequency & Complex Vectors)](00_math-foundations.md)** covering spherical approximations, complex phasors, DFT/STFT basics, and complex inner products. You can study this chapter in three focused units:
+> **Prerequisites & Suggested Pace**: Before starting this chapter, complete **[Chapter 0 · Gate 1B (Time–Frequency & Complex Vectors)](00_math-foundations.md#sec-0-2)** covering spherical approximations, complex phasors, DFT/STFT basics, and complex inner products. You can study this chapter in three focused units:
 >
 > 1. **Unit 1 (§2.1–2.3 · Propagation & Steering Vectors)**: Establish signed TDOA conventions from a two-mic pair, build near- vs. far-field intuition, and write the narrowband frequency-domain array model.
 > 2. **Unit 2 (§2.4–2.5 · Reverberation & STFT Covariances)**: Understand indoor reverberation through image sources and room impulse responses, then organize multichannel audio into STFT frames, snapshots, and spatial covariance matrices.
 > 3. **Unit 3 (§2.6–2.7 · Beampattern Metrics & Near-Field Refinement)**: Master HPBW, SLL, DI, WNG, and spatial aliasing, then explore the `[★★ Advanced Refinement]` near-field spherical steering and Fresnel curvature expansion as needed.
+
+<a name="sec-2-1"></a>
 
 ### 2.1 The Core Physical Fact: The Same Sound Reaches Different Microphones at Different Instants
 
 Microphone arrays can localize talkers and enhance speech from one physical starting point: sound waves from a single source travel slightly different path lengths before reaching differently positioned microphones.
 
 Following the chain *geometric path difference → propagation time delay → frequency-domain complex phase → multichannel statistical matrices → beampattern metrics*, this chapter first turns free-field direct sound into a verifiable linear-algebraic model, then introduces room reflections and short-time spectral representations, noting both when each idealization holds and how real recordings depart from it.
+
+<a name="sec-2-1-1"></a>
 
 #### 2.1.1 Fixing Coordinate Axes and TDOA Signs Upfront
 
@@ -47,6 +51,8 @@ Read Figure 2 across its three panels to anchor these geometric relations visual
 - **Panel (b) Broadside incidence ($\theta=0^\circ$)**: Horizontal wavefronts strike both sensors simultaneously, yielding zero path difference and $\tau_{12}=0$.
 - **Panel (c) Positive endfire incidence ($\theta=90^\circ$)**: Vertical wavefronts sweep leftward from microphone 2 to microphone 1 along the baseline, stretching path difference to $d$ and attaining $\tau_{12}=d/c$.
 
+<a name="sec-2-1-2"></a>
+
 #### 2.1.2 Discrete Sampling, Clock Synchronization, and Sound-Speed Mismatch
 
 Digital hardware records discrete samples at fixed intervals rather than continuous waveforms. At $16\ \mathrm{kHz}$, adjacent samples lie $1/16000=62.5\ \mathrm{\mu s}$ apart, during which sound travels roughly $343\times62.5\times10^{-6}\approx2.14\ \mathrm{cm}$. Across a $4\ \mathrm{cm}$ pair, the maximum physical TDOA is only $\approx 116.6\ \mathrm{\mu s}$—less than two sample periods.
@@ -68,7 +74,11 @@ biasing the estimate toward endfire by $\approx 3.8^\circ$. Automotive cabins an
 
 All path-difference expressions above assumed flat planar wavefronts. When a talker steps close to the array, spherical wavefront curvature and inter-sensor $1/r$ amplitude differences emerge, calling for a clear boundary between near-field and far-field models.
 
+<a name="sec-2-2"></a>
+
 ### 2.2 Near Field and Far Field
+
+<a name="sec-2-2-1"></a>
 
 #### 2.2.1 What Spherical-Wave and Plane-Wave Models Each Retain or Omit
 
@@ -84,6 +94,8 @@ Equivalently, spherically symmetric pressure satisfies the radial wave equation 
 $$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$
 
 where $s_0(\cdot)$ is the emitted waveform and $A$ is a scale constant—capturing both $1/r$ geometric spreading and $r/c$ propagation delay at once.
+
+<a name="sec-2-2-2"></a>
 
 #### 2.2.2 Deriving Phase Tolerance from Path-Length Error
 
@@ -147,6 +159,8 @@ Figure 3 contrasts both propagation regimes visually:
 
 > **Bridge to Near-Field Refinement**: This section gives the physical intuition and scale checks separating near and far fields; §§2.3–2.6 follow the far-field plane-wave core through steering vectors, room acoustics, STFT covariances, and beampattern metrics. The quantitative spherical steering vector with $1/r_m$ amplitude ratios, second-order Fresnel curvature expansion, and endfire degeneracy appear in **[§2.7 (Advanced Refinement)](#sec-2-7)** at the end of this chapter.
 
+<a name="sec-2-3"></a>
+
 ### 2.3 Signal Model: Casting Staggered Arrival Times into Mathematics
 
 Before stacking multichannel waveforms into matrix equations, we establish book-wide mathematical notation so scalars, vectors, and matrices remain unmistakable at a glance:
@@ -160,6 +174,8 @@ Before stacking multichannel waveforms into matrix equations, we establish book-
 > - **Symbol lookup**: Where standard conventions reuse a symbol locally (e.g., $\lambda$ for wavelength vs. eigenvalue), the local section definition applies; consult [Chapter 0 §0.6](00_math-foundations.md#sec-0-6) and the [Appendix A Master Notation Table](16_appendix-symbols-math.md#sec-16-1) anytime.
 
 With notation locked down, we turn geometric delays from §2.1 into a multichannel frequency-domain equation in three steps: write per-sensor time waveforms, convert time shifts into complex phase rotations, and stack all $M$ channels into a column vector.
+
+<a name="sec-2-3-1"></a>
 
 #### 2.3.1 Time Domain: Relative Time Shifts Across Microphones
 
@@ -188,6 +204,8 @@ Check each physical quantity carefully:
 - $v_m(t)$ lumps ambient background noise and sensor self-noise on channel $m$.
 
 In the time domain, unknown bearing information $\tau_{m1}$ sits trapped inside the argument of unknown waveform $s(t-\tau_{m1})$, preventing clean algebraic separation of direction from source waveform. Taking the Fourier transform pulls time shifts out of the argument as multiplicative complex phase factors.
+
+<a name="sec-2-3-2"></a>
 
 #### 2.3.2 Frequency Domain: Phase Factors via Change of Variables
 
@@ -233,6 +251,8 @@ Using the endfire delay magnitude $\tau=d/c=0.04/343\approx0.1166\ \mathrm{ms}$ 
 - **Panel (a) Time-domain waveform shift**: Solid blue shows a $1\ \mathrm{kHz}$ sinusoid $s(t)$ ($1\ \mathrm{ms}$ period), and dashed red shows delayed $s(t-\tau)$ at $\tau\approx0.117\ \mathrm{ms}$. The horizontal black arrow connecting matching falling edges shows positive lag $\tau>0$ shifting the waveform **rightward (later in time)**, matching microphone 1 lagging microphone 2 for positive endfire ($\tau=\tau_{12}=+d/c>0$).
 - **Panel (b) Complex-plane phasor rotation**: Taking the reference phasor along $+1$ (blue arrow at $0^\circ$), at $f=1\ \mathrm{kHz}$ positive lag $\tau=+0.1166\ \mathrm{ms}$ rotates $e^{-\mathrm{j}2\pi f\tau}$ **clockwise** by $0.733\ \mathrm{rad}$ ($42^\circ$) into the fourth quadrant. Conversely, referencing microphone 2 to microphone 1 as in §2.3.3 makes early arrival $\tau_{21}=-0.1166\ \mathrm{ms}<0$, rotating $e^{-\mathrm{j}2\pi f\tau_{21}}$ by $+42^\circ$ **counterclockwise into the first quadrant**.
 - **Panel (c) Straight-line phase across frequency**: Holding $\tau=0.1166\ \mathrm{ms}$ fixed up to $8\ \mathrm{kHz}$, unwrapped phase $\phi(f)=-2\pi f\tau$ traces a straight line through the origin of slope $-360\times1000\tau\approx-41.98\ ^\circ/\mathrm{kHz}$ (passing through $-42^\circ$, $-84^\circ$, and $-126^\circ$ at $1,2,3\ \mathrm{kHz}$). GCC-PHAT in [Chapter 4 §4.2](04_doa-estimation.md#sec-4-2) exploits this linear cross-frequency phase relation; observed complex spectra wrap into $[-180^\circ,180^\circ)$ at higher frequencies while noise and reflections perturb individual bins.
+
+<a name="sec-2-3-3"></a>
 
 #### 2.3.3 Multichannel Form: Steering Vector and Dimensionality Checks
 
@@ -309,9 +329,13 @@ Localization algorithms probe observations $\vec x$ against candidate $\vec a(\t
 
 - **Physical check & boundary**: Microphone 2 leads microphone 1 by $58.31\ \mathrm{\mu s}$ and microphone 3 leads by $116.62\ \mathrm{\mu s}$; under forward kernel $e^{-\mathrm{j}2\pi ft}$, *earlier arrival always manifests as positive phase lead* relative to the reference sensor. Once the talker steps into the near field or room walls add multipath reflections, inter-channel transfer ceases to be pure unit-modulus phase shifts, motivating the room impulse response model next.
 
+<a name="sec-2-4"></a>
+
 ### 2.4 Room Acoustics: Where Reverberation Actually Comes From
 
 When someone speaks indoors, microphones capture not only the direct wave traveling straight from the talker's mouth, but also thousands of delayed reflections bouncing off the ceiling, floor, table, and walls. The Room Impulse Response describes how those reflections superpose into the recording, Reverberation Time measures how rapidly the acoustic tail decays, and Direct-to-Reverberant Ratio quantifies the energy balance between direct sound and reflections.
+
+<a name="sec-2-4-1"></a>
 
 #### 2.4.1 Room Impulse Response and Early vs. Late Reflections
 
@@ -353,6 +377,8 @@ Compare horizontal and vertical quantities across the three panels of Figure 5:
 - **Panel (a) Room Impulse Response waveform**: Plotting normalized amplitude vs. time ($\mathrm{ms}$), the direct pulse sits at $12\ \mathrm{ms}$ (peak amplitude $1$), followed by four discrete early reflection spikes and an exponentially decaying late tail; the dashed line at $92\ \mathrm{ms}$ marks $80\ \mathrm{ms}$ post-direct. In strongly reflective or occluded rooms, the direct tap is not guaranteed to be the tallest peak.
 - **Panel (b) Remaining energy decay curve and $T_{60}$**: Because bipolar oscillations obscure decay slopes, the vertical axis plots backward-integrated remaining energy in $\mathrm{dB}$ from time $t$ to $\infty$ (Schroeder integration below). The duration from $0\ \mathrm{dB}$ at direct arrival down to $-60\ \mathrm{dB}$ defines reverberation time $T_{60}$.
 - **Panel (c) Direct-to-Reverberant Ratio and critical distance**: Plotting level ($\mathrm{dB}$) relative to the steady reverberant floor ($0\ \mathrm{dB}$ dashed red) vs. distance $d$ ($\mathrm{m}$), inverse-square direct sound follows $-20\log_{10}(d/d_c)$ (solid green). With $d_c=1.0\ \mathrm{m}$, direct energy dominates for $d<1.0\ \mathrm{m}$ ($\mathrm{DRR}>0\ \mathrm{dB}$), matches reverberant energy at $d=1.0\ \mathrm{m}$, and falls below it beyond $1.0\ \mathrm{m}$ ($\mathrm{DRR}<0\ \mathrm{dB}$).
+
+<a name="sec-2-4-2"></a>
 
 #### 2.4.2 Reverberation Time: Computing Decay from Acoustic Absorption
 
@@ -419,6 +445,8 @@ T_{60} &= \frac{0.161\,V}{S^2}
 &\quad + \frac{S_y}{-\ln(1-\bar\alpha_y)}
 + \frac{S_z}{-\ln(1-\bar\alpha_z)}\biggr].
 \end{aligned}$$
+
+<a name="sec-2-4-3"></a>
 
 #### 2.4.3 Direct-to-Reverberant Ratio and Critical Distance
 
@@ -510,6 +538,8 @@ In Figure 5(b), nominal exponential $T_{60}=500\ \mathrm{ms}$ starts at direct a
 
 In real rooms, background noise flattens the decay curve well before $-60\ \mathrm{dB}$. Accordingly, [ISO 3382-2:2008 §3.5, §6](https://www.iso.org/standard/36201.html) and [ISO 26101-2:2024 §3.1 preview](https://cdn.standards.iteh.ai/samples/80878/f518546e15e14344a88592ebc8222e9b/ISO-26101-2-2024.pdf) fit linear slopes over clean mid-decay ranges—$-5$ to $-25\ \mathrm{dB}$ for $T_{20}$, or $-5$ to $-35\ \mathrm{dB}$ for $T_{30}$—avoiding both the direct drop and the late noise floor.
 
+<a name="sec-2-4-4"></a>
+
 #### 2.4.4 Simulating and Measuring Room Impulse Responses
 
 Algorithm development relies on both ground-truth room simulations and real-room measurements.
@@ -541,9 +571,13 @@ When playing sweeps is infeasible, blind $T_{60}$ or DRR estimation from speech 
 
 Having traced sound waves through the room to the microphones, we next organize multichannel discrete waveforms into the three-dimensional data arrays used by spatial algorithms.
 
+<a name="sec-2-5"></a>
+
 ### 2.5 How Data Is Organized: STFT, Snapshots, and Covariance Matrices
 
 Nearly every localization, beamforming, dereverberation, and separation algorithm in later chapters operates on one shared three-dimensional tensor representation: transform each microphone waveform into a Short-Time Fourier Transform (STFT) grid first, slice multichannel **snapshots** at each time-frequency bin second, and accumulate **spatial covariance matrices** across frames third.
+
+<a name="sec-2-5-1"></a>
 
 #### 2.5.1 From Waveforms to Per-Bin Short-Time Spectra
 
@@ -576,12 +610,12 @@ Computing the exact frame and bin counts for 1 second of multichannel audio make
 - **Step-by-step numbers**:
   - Window length $N_w=16000\times0.032=512$ samples ($N=512$);
   - Hop size $H=16000\times0.008=128$ samples, frame overlap $(512-128)/512=75\%$;
-  - Unpadded (`center=False`) full frames: $\lfloor(16000-512)/128\rfloor+1=121+1=122$ frames;
+  - Counting only windows contained in the original signal: $\lfloor(16000-512)/128\rfloor+1=121+1=122$ frames;
   - One-sided real FFT bins per frame: $\lfloor 512/2\rfloor+1=257$ bins ($0\text{--}8\ \mathrm{kHz}$), bin spacing $f_s/N=16000/512=31.25\ \mathrm{Hz}$.
 
 Bin grid spacing $31.25\ \mathrm{Hz}$ should not be confused with spectral two-tone resolution, which depends on window mainlobe width ([Harris 1978](https://doi.org/10.1109/PROC.1978.10837)).
 
-Also watch boundary padding defaults in software libraries: [`spectral.py`](../codes/chapters/ch02/core/spectral.py) defaults to `center=True`, prepending and appending half-windows ($256$ zeros each) plus tail completion to produce $126$ frames on $1\ \mathrm{s}$ of audio, whereas `center=False` produces $122$ frames. External libraries such as [SciPy `stft`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html) separate these two options explicitly via `boundary` and `padded`.
+Also watch boundary padding defaults in software libraries: [`spectral.py`](../codes/chapters/ch02/core/spectral.py) defaults to `center=True`, prepending and appending half-windows ($256$ zeros each) plus tail completion to produce $126$ frames on $1\ \mathrm{s}$ of audio. Setting `center=False` disables half-window centering but still completes a partial final frame. Here exactly $122$ full windows fit. Adding one sample leaves $122$ full original windows and produces a padded 123rd frame. External libraries such as [SciPy `stft`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html) separate these two options explicitly via `boundary` and `padded`.
 
 Distinguish boundary zero-padding (which adds *time frames*) from within-frame FFT zero-padding from $512$ to $1024$ (which refines *frequency bins*). Under our unpadded $122$-frame count, $1\ \mathrm{s}$ of 4-mic audio expands into $257\times122=31354$ time-frequency cells, each holding a $4\times1$ complex vector—providing $122$ snapshots per bin for covariance estimation next.
 
@@ -619,6 +653,8 @@ Dropping weaker cross-band terms ($k'\ne k$) while keeping a $P$-tap cross-frame
 $$X_m[k,\ell] \approx \sum_{p=0}^{P-1} H_m[k,p]\,S[k,\ell-p] + V_m[k,\ell].$$
 
 Here $H_m[k,p]$ is the $p$-th frame tap of subband $k$, and required frame order scales roughly as $P \approx \lceil (Q + N_w - 1)/H \rceil$. When $N_w \gg Q$, dropping $p>0$ collapses CTF back to the single-frame MTF approximation above.
+
+<a name="sec-2-5-2"></a>
 
 #### 2.5.2 From Multichannel Snapshots to Spatial Second-Moment Matrices
 
@@ -721,6 +757,8 @@ Non-negative output power for arbitrary weights requires $\mathbf\Gamma(f)$ to b
 
 Unlike lower-triangular Cholesky factorization—which needs strict positive definiteness and breaks on rank-deficient boundaries such as DC diffuse noise ($\mathbf\Gamma(0)=\vec 1\vec 1^\top$, rank $1$) or the Chapter 1 E01-01 four-mic bound $\rho=-1/3$—$\mathbf\Gamma^{1/2}$ stays exact and unique across all PSD boundaries. Matrices with negative eigenvalues beyond numerical tolerance (e.g., $\rho=-0.4$ giving $\lambda_{\min}=-0.2$) should be rejected explicitly as unphysical (see [`spatial_coherence_and_dba.py`](../codes/chapters/ch01/core/spatial_coherence_and_dba.py)).
 
+<a name="sec-2-5-3"></a>
+
 #### 2.5.3 STFT Synthesis: NOLA and Real-Spectrum Endpoints
 
 After frequency-domain beamforming or masking, short-time spectra must synthesize back into playable real waveforms. In [`spectral.py`](../codes/chapters/ch02/core/spectral.py), multichannel STFT tensors have shape `channels × freq_bins × frames` ($M\times F\times L$), from which [`covariance.py`](../codes/chapters/ch03/core/covariance.py) accumulates $F$ matrices of shape $M\times M$.
@@ -742,6 +780,8 @@ When algorithms modify a one-sided spectrum before inverse transformation, **rea
 
 Matching [NumPy `irfft`](https://numpy.org/doc/stable/reference/generated/numpy.fft.irfft.html), our synthesizer ignores imaginary parts written onto DC or even-$N$ Nyquist (Exercise E02-12). Even when every single frame obeys endpoint symmetry, modified overlapping frames generally disagree on shared samples—Exercise E02-18 shows how WOLA resolves conflicts via least squares.
 
+<a name="sec-2-5-4"></a>
+
 #### 2.5.4 Recursive Covariance: Initialization and Effective Weight
 
 Offline batch processing averages across an utterance via Eq. (2-6); real-time streaming systems tracking moving talkers and non-stationary noise update covariances frame by frame via a forgetting-factor **Exponential Moving Average (EMA)**. At bin $f_k$ with non-negative frame mask weight $q_\ell\ge0$ ($q_\ell=1$ unmasked) and forgetting factor $\alpha\in(0,1)$, starting from $\mathbf S_0=\mathbf 0$ and $b_0=0$:
@@ -760,6 +800,8 @@ Exercise E02-05 verifies steps 1–3 by hand, while Exercise E02-07 shows how $\
 When every frame at a bin has zero mask weight ($b_\ell=0$), zero valid observations exist—production code should flag missing statistics and fall back to the prior valid matrix or fixed beamforming rather than adding $\varepsilon$ into the denominator to fabricate an all-zero matrix. When positive weights are uniformly small, dividing by $\max_t q_t$ before accumulation keeps $\hat{\mathbf R}$ unchanged while preventing underflow (Exercise E02-06).
 
 Small asymmetric rounding drift is cleaned via $\frac12(\hat{\mathbf R}+\hat{\mathbf R}^H)$, and trace-relative diagonal loading $\alpha_{\mathrm{dl}}\bar\sigma_R^2\mathbf I$ ($\bar\sigma_R^2=\operatorname{tr}(\hat{\mathbf R})/M$) scales regularization automatically with signal level. Deploying online covariance estimation also calls for voice-activity gating, condition-number monitoring, and singular fallback policies (runnable streaming baselines in [`ch02_05_baselines.py`](../codes/chapters/ch00/cross_chapter/ch02_05_baselines.py)).
+
+<a name="sec-2-5-5"></a>
 
 #### 2.5.5 Real Recordings: Why Cross-Terms Cannot Be Casually Dropped
 
@@ -789,6 +831,8 @@ The physical lesson stands out clearly: rushing river water is a spatially exten
 
 Averaging 2 channels underpredicts residual noise by $\approx 0.73\ \mathrm{dB}$; averaging all 16 channels accumulates $16\times15=240$ ordered cross-terms, leaving actual residual noise **$4.21\ \mathrm{dB}$ higher** ($2.64\times$ in power) than naive "$1/M$" white-noise scaling. Electronic white-noise "$10\log_{10}M$" gains therefore do not carry over automatically to real ambient fields (detailed 1-second fluctuations and audio links appear in [Real River Recording Experiment R01](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#51-r01-spatial-channel-cross-terms-in-real-16-mic-river-recordings-dedicated-manifest-4-wavs)).
 
+<a name="sec-2-5-6"></a>
+
 #### 2.5.6 How Speech Signals Reshape Estimation Conditions
 
 While the narrowband equations above hold for arbitrary waveforms, natural human speech has three time-frequency traits that shape downstream algorithms:
@@ -798,6 +842,8 @@ While the narrowband equations above hold for arbitrary waveforms, natural human
 3. **Approximate W-disjoint orthogonality (time-frequency sparsity)**: Even when two or three talkers overlap in time, unfolding the mixture onto a fine STFT grid leaves most individual $(f_k,\ell)$ cells dominated by one talker—enabling Chapter 8 spatial clustering and mask-based covariance estimation ([Chapter 8 §8.4](08_speech-separation.md#sec-8-4)), though heavy reverberation smears energy across frames and erodes sparsity.
 
 Spanning several octaves simultaneously creates a geometric tension: at low frequencies wavelengths are meters long so compact arrays exhibit wide mainlobes, whereas at high frequencies—above $\approx 4.3\ \mathrm{kHz}$ at $4\ \mathrm{cm}$ spacing, or $\approx 5.7\ \mathrm{kHz}$ at $3\ \mathrm{cm}$—inter-sensor spacing exceeds half a wavelength and spatial aliasing can occur. Balancing resolution, aliasing, and noise amplification quantitatively requires the four beam metrics developed next.
+
+<a name="sec-2-6"></a>
 
 ### 2.6 How to Judge Whether a Beam Is Good: Reading a Beampattern First
 
@@ -833,6 +879,8 @@ Figure 7(a) uses half-wavelength spacing to label the main features of a beampat
 
 - **Panel (a) Alias-free beampattern anatomy**: Plotting normalized gain ($\mathrm{dB}$) across horizontal angle ($[-90^\circ, 90^\circ]$) for an 8-mic ULA at $d=\lambda/2$ steered equally to $\theta_0=30^\circ$, the mainlobe stands cleanly at $30^\circ$ with $-3.01\ \mathrm{dB}$ width $\approx 14.8^\circ$ (the narrow-beam formula below gives $\approx 14.7^\circ$), highest sidelobe $\approx -12.8\ \mathrm{dB}$ (dashed orange), and crisp cancellation nulls on both sides.
 - **Panel (b) Grating lobe at one-wavelength spacing**: Steering the same 8-mic ULA to $\theta_0=60^\circ$, the dashed blue curve keeps $d=\lambda/2$ with a single $0\ \mathrm{dB}$ peak at $60^\circ$. Doubling the spacing to $d=\lambda$ (solid red) narrows the $60^\circ$ mainlobe while creating an equally tall $0\ \mathrm{dB}$ replica peak at $\theta\approx-7.7^\circ$—a **grating lobe** that makes the array unable to tell $60^\circ$ from $-7.7^\circ$ at this frequency.
+
+<a name="sec-2-6-1"></a>
 
 #### 2.6.1 Half-Power Beamwidth: How Wide Is the Mainlobe?
 
@@ -873,6 +921,8 @@ Tracing this derivation makes both the physical scaling laws and the breakdown b
 - **$Md$ vs. physical span $(M-1)d$**: The Dirichlet denominator carries $Md$, whereas the center-to-center physical span between end sensors is $D_{\mathrm{phys}}=(M-1)d$. The two are close at large $M$, but should be kept distinct on 3- or 4-mic arrays.
 - **Avoid plugging low-frequency wide beams blindly into Eq. (2-11)**: Small-angle linearization breaks down once the mainlobe grows wide. On a $7\ \mathrm{cm}$ array at $1\ \mathrm{kHz}$ ($\lambda=0.343\ \mathrm{m}$), $0.886\lambda/0.07\approx4.34\ \mathrm{rad}\approx249^\circ$, exceeding the entire $[-90^\circ,90^\circ]$ visible range. At low frequencies or steep steering angles, evaluate the exact array factor directly to see whether $-3.01\ \mathrm{dB}$ crossings even exist ([Chapter 3 Worked Example 3-4](03_array-geometry.md#sec-3-2-3)); achieving low-frequency directivity on centimeter-scale arrays requires differential or superdirective weighting ([Chapter 5 §5.3](05_beamforming.md#sec-5-3)).
 
+<a name="sec-2-6-2"></a>
+
 #### 2.6.2 Side Lobe Level: How Much Leaks In from Other Directions?
 
 **Side Lobe Level (SLL)** is the decibel ratio of the tallest sidelobe peak inside the visible angular domain to the mainlobe peak. On an equal-weight ULA with large $M$ whose first sidelobe falls inside visible space, the Dirichlet kernel near the mainlobe approaches the continuous rectangular-aperture pattern $\sin x/x$.
@@ -898,6 +948,8 @@ $$\begin{aligned}
 
 Converting to decibels gives an exact SLL of $20\log_{10}[2/(3\sqrt{6})]\approx-11.30\ \mathrm{dB}$—nearly $2\ \mathrm{dB}$ higher than the large-array $-13.26\ \mathrm{dB}$ limit.
 
+<a name="sec-2-6-3"></a>
+
 #### 2.6.3 Directivity Index: Target-Direction Advantage in a Diffuse Field
 
 Inside late room reverberation arriving evenly from all directions, checking a single sidelobe peak is insufficient. Instead, we measure the ratio of target-direction power response to spherical-average power response across all directions: the **Directivity Index (DI)**. Note that local turbulent wind noise consists of low-coherence non-acoustic pressure fluctuations rather than an acoustic diffuse field, so acoustic DI does not measure wind-noise rejection.
@@ -912,6 +964,8 @@ $$\begin{aligned}
 Here $\Omega=(\theta,\phi_{\mathrm{el}})$ is the 3D direction and $\Omega_0$ is the target direction. Because elevation $\phi_{\mathrm{el}}\in[-\pi/2,\pi/2]$ is complementary to the polar angle (colatitude) $\vartheta=\frac{\pi}{2}-\phi_{\mathrm{el}}$ of §2.4.2 ($\sin\vartheta=\cos\phi_{\mathrm{el}}$), the solid-angle element reads $\mathrm{d}\Omega = \cos\phi_{\mathrm{el}}\,\mathrm{d}\theta\,\mathrm{d}\phi_{\mathrm{el}}$ and integrates to $4\pi$ over the full sphere. Notice that $|B(\Omega)|^2$ is squared before integrating, summing mutually uncorrelated directional powers rather than integrating complex $B(\Omega)$ first.
 
 Only axisymmetric patterns (such as uniform linear arrays) reduce this 2D spherical integral to a 1D integral, as contrasted numerically against 2D horizontal circular averaging in Exercise [E02-10](#e02-10). For positive finite numerator and denominator, every ideal omnidirectional single mic has $\mathrm{DI}=0\ \mathrm{dB}$; larger $\mathrm{DI}$ indicates stronger diffuse-reverberation rejection, which is the core design objective of superdirective beamforming in [Chapter 5 §5.3](05_beamforming.md#sec-5-3).
+
+<a name="sec-2-6-4"></a>
 
 #### 2.6.4 White Noise Gain: How Uncorrelated Sensor Self-Noise Enters the Output
 
@@ -932,6 +986,8 @@ Under the distortionless constraint $\vec w^H\vec a(\theta_0)=1$, linear WNG red
 - For equal-amplitude far-field steering vectors ($\|\vec a(\theta_0)\|_2^2=M$), Cauchy–Schwarz $|\vec w^H\vec a|^2\le\|\vec w\|_2^2\|\vec a\|_2^2$ caps linear $\mathrm{WNG}$ at $M$ ($10\log_{10}M\ \mathrm{dB}$), attained uniquely when $\vec w\propto\vec a(\theta_0)$—equal-weight Delay-and-Sum (DSB).
 
 DI and WNG form a classic seesaw on compact arrays, analyzed systematically in [Bitzer & Simmer 2001, §2.2.3, §2.2.5](https://doi.org/10.1007/978-3-662-04619-7_2): forcing high low-frequency DI on a centimeter-scale aperture demands large weight norms and low WNG, so practical designs constrain DI and WNG jointly ([Chapter 5 §5.3](05_beamforming.md#sec-5-3) and Figure 15).
+
+<a name="sec-2-6-5"></a>
 
 #### 2.6.5 Resolution Scale and Spatial Aliasing
 
@@ -958,6 +1014,8 @@ Check the exact boundary $d=\lambda/2$: steering to $\theta_0=-90^\circ$ leaves 
 
 For sensors on a regular spatial lattice, the response repeats across the corresponding **reciprocal lattice**, and a replica produces a visible grating lobe whenever it lands inside the array's visible set (the 3D sphere or planar disk). On a 1D ULA of spacing $d$, visible wavenumbers span $[-\kappa,+\kappa]$ (width $2\kappa$) while reciprocal copies sit $2\pi/d$ apart, so keeping copies outside visible space across all steering angles requires $2\pi/d > 2\kappa = 4\pi/\lambda \iff d < \lambda/2$; applying the same rule to a hexagonal grid gives $d<\lambda/\sqrt{3}$ in [Chapter 3 §3.2.2](03_array-geometry.md#sec-3-2-2) (Johnson & Dudgeon 1993; Van Trees 2002).
 
+<a name="sec-2-6-6"></a>
+
 #### 2.6.6 Theoretical Precision Floor: The Cramér–Rao Lower Bound
 
 Whereas HPBW gauges when two nearby sources can be separated, single-source localization asks a statistical question: given sensor coordinates, SNR, and observation duration, what is the smallest bearing variance achievable by any unbiased estimator? That statistical benchmark is the **Cramér–Rao Lower Bound (CRLB)**. On a first reading, focus on the five physical levers that govern localization precision rather than matrix inversions:
@@ -969,6 +1027,8 @@ Whereas HPBW gauges when two nearby sources can be separated, single-source loca
 - **Local curvature vs. global aliasing**: CRLB measures only local log-likelihood curvature around the true angle and cannot detect global grating lobes. Once spacing exceeds half a wavelength and creates a replica peak, CRLB can still report a tiny local standard deviation even when no estimator can separate the true bearing from the alias.
 
 The complete partitioned Schur-complement derivation for a narrowband uniform linear array, closed-form Eq. (4-30), and the worked observation-budget table on a 6-mic tabletop array (Worked Example 4-6) appear together in **[Chapter 4 §4.8.2](04_doa-estimation.md#sec-4-8-2)**, ready to study alongside DOA estimation algorithms.
+
+<a name="sec-2-6-7"></a>
 
 #### 2.6.7 Worked Example 2-1: DI and WNG on the Same Array
 
@@ -1008,11 +1068,15 @@ Scaling takeaway: at half-wavelength spacing under 3D diffuse statistics, 4-mic 
 
 All four metrics above rest on far-field plane-wave manifolds. When a talker moves close to the array and enters the near field (§2.2), steering vectors, scan grids, and parameter vectors need to incorporate range explicitly.
 
+<a name="sec-2-7"></a>
+
 ### 2.7 Near-Field Model: Spherical Steering, Range Observability, and Model Selection
 
 > **[★★ Advanced Refinement · Connecting §2.2]** This section turns the near-field spherical-wave intuition from §2.2 into quantitative equations, deriving the $1/r_m$ spherical steering vector, the second-order Fresnel curvature expansion, and endfire degeneracy. On a first pass, mastering §2.1–2.6 suffices to move straight into Chapter 3; return here whenever working with close-talk headsets or large conference bars.
 
 Far-field plane-wave delays depend solely on bearing ($\theta$ in 2D, $(\theta,\phi_{\mathrm{el}})$ in 3D) and cannot infer source distance from relative phase alone. When a talker moves close enough for wavefront curvature to matter, true sensor-to-source distances modulate both propagation phases and $1/r_m$ amplitudes, opening up range observability under suitable geometry.
+
+<a name="sec-2-7-1"></a>
 
 #### 2.7.1 Reference-Microphone-Normalized Spherical Steering Vector
 
@@ -1034,6 +1098,8 @@ Contrast Eq. (2-14) against far-field steering across two structural changes:
 2. **Inverse-distance amplitude ratio $r_1/r_m$**: Sensors closer to the source than microphone 1 have $|a_m|>1$ and farther sensors have $|a_m|<1$, with $a_1(f,\vec p)=1$ at the reference sensor.
 
 On baffled enclosures or directional capsules, hardware directional gain ratios $G_m(f,\Omega_m)/G_1(f,\Omega_1)$ multiply atop $r_1/r_m$, so calibration and ranging should separate enclosure shadowing from geometric $r_1/r_m$.
+
+<a name="sec-2-7-2"></a>
 
 #### 2.7.2 Range Observability and Unidentifiable Degeneracies
 
@@ -1086,6 +1152,8 @@ Equation (2-15) also exposes an instructive geometric degeneracy: on a collinear
 
 Phase alone then conveys zero curvature range cue, even though inverse-distance amplitude ratios $r_1/r_m$ remain large—at $0.2\ \mathrm{m}$ endfire in E02-09, the nearest sensor receives $2\times$ the center amplitude despite $0^\circ$ phase curvature error. Whenever $D^2/(r\lambda)\ll1$, single-aperture ranging becomes ill-conditioned, and robust 3D localization deploys spatially separated subarrays for triangulation.
 
+<a name="sec-2-7-3"></a>
+
 #### 2.7.3 Model Selection Must Check Both Phase and Amplitude
 
 Combining §2.2 and §2.7, choosing between far-field $\vec a(f,\theta)$ and near-field $\vec a(f,\vec p)$ requires checking three criteria at the **highest operating frequency** (shortest wavelength $\lambda_{\min}$):
@@ -1097,6 +1165,8 @@ Combining §2.2 and §2.7, choosing between far-field $\vec a(f,\theta)$ and nea
 Violating any of the three calls for the spherical manifold Eq. (2-14) and expanding Chapter 4 search grids from pure bearing to bearing–range or 3D Cartesian grids (as in [Chapter 4 §4.3](04_doa-estimation.md#sec-4-3) SRP-PHAT). Closed-form three-microphone broadside *acoustic distance bubbles* exploiting Eq. (2-15) curvature to preserve a near talker while nulling a co-directional far interferer—along with their $d^4$ self-noise boundary—are derived in [Chapter 15 §15.3](15_target-extraction-diarization.md#sec-15-3).
 
 With the physical and mathematical foundations of array signal processing firmly in place—spanning geometric delays, complex phasors, near/far-field manifolds, room acoustics, STFT/WOLA framing, spatial covariances, and beampattern metrics—Chapter 3 turns to physical sensor layouts across linear, circular, planar, spherical, and sparse coarray geometries.
+
+<a name="sec-2-8"></a>
 
 ### 2.8 Chapter Exercises
 
@@ -1113,7 +1183,7 @@ With the physical and mathematical foundations of array signal processing firmly
 
 On a $1\ \mathrm{s}$, $8\ \mathrm{kHz}$ signal with $256$-sample window and $64$-sample hop, compare `center=False` vs. `center=True`, and compare $256$-point vs. $512$-point real FFTs on the same $256$-sample frame: which array dimensions change, and what physical information remains unchanged?
 
-**Reference Solution**: Window length is $8000\times0.032=256$ samples ($32\ \mathrm{ms}$), hop is $8000\times0.008=64$ samples ($8\ \mathrm{ms}$, $75\%$ overlap). Unpadded `center=False` yields $\lfloor(8000-256)/64\rfloor+1=122$ frames; `center=True` pads $128$ zeros at each end to length $8256$, yielding $\lfloor(8256-256)/64\rfloor+1=126$ frames.
+**Reference Solution**: Window length is $8000\times0.032=256$ samples ($32\ \mathrm{ms}$), hop is $8000\times0.008=64$ samples ($8\ \mathrm{ms}$, $75\%$ overlap). Here the uncentered last frame fits exactly, so `center=False` gives $\lfloor(8000-256)/64\rfloor+1=122$ frames; `center=True` pads $128$ zeros at each end to length $8256$, yielding $\lfloor(8256-256)/64\rfloor+1=126$ frames.
 
 Taking $256$-point vs. $512$-point one-sided real FFTs outputs $256/2+1=129$ vs. $512/2+1=257$ frequency bins at spacings $8000/256=31.25\ \mathrm{Hz}$ vs. $8000/512=15.625\ \mathrm{Hz}$. Within-frame zero-padding interpolates the DTFT grid more finely without increasing observation duration or narrowing window mainlobe resolution; similarly, the $4$ extra boundary-padded frames contain zero newly captured acoustic samples.
 
@@ -1182,7 +1252,9 @@ Extending the positive scale invariance of [E02-04](#e02-04) on snapshots $[1,0]
 
 In practice, unnormalized soft masks produced from log-likelihoods can span a wide dynamic range. Multiplying or squaring very small weights directly (such as computing $L_w=(\sum_t q_t)^2/\sum_t q_t^2$ from E02-04) can underflow intermediate values to zero in finite precision and trigger division by zero; conversely, squaring very large weights can overflow. Hardcoding an arbitrary absolute threshold such as "declare silence whenever $\sum_t q_t<10^{-3}$" also misclassifies valid low-amplitude soft masks as empty frames.
 
-A clean engineering safeguard uses two steps: first, when converting log-domain weights to masks, subtract the per-frequency maximum log weight and normalize with `log-sum-exp`; second, before weighted covariance accumulation, divide all positive weights at that bin by their peak $q_{\max}=\max_t q_t$ so the largest weight becomes $1$, preserving the exact ratio $\hat{\mathbf R}$ while avoiding underflow and overflow. Only when every weight is strictly zero ($q_t\equiv 0$) is the bin genuinely empty, at which point the estimator should fall back explicitly to the previous valid covariance or a fixed beam rather than adding a small constant to the denominator to fabricate a zero matrix (implemented in [`spatial_covariance`](../codes/chapters/ch03/core/covariance.py) and [`exercises_spatial.py`](../codes/chapters/ch00/cross_chapter/exercises_spatial.py)).
+When converting log weights to masks, subtract the maximum log weight at each frequency and normalize with **log-sum-exp**. Before accumulating the covariance, divide the positive weights at that frequency by their maximum $q_{\max}=\max_t q_t$. The largest weight becomes $1$. The common factor cancels in $\hat{\mathbf R}$, and the rescaled weights avoid unnecessary underflow or overflow.
+
+If $q_t=0$ for every frame, the bin contains no observations with positive weight. Use the previous valid covariance or a fixed beam for this bin. Adding a small denominator would return a zero matrix with no observational basis. See [the covariance implementation](../codes/chapters/ch03/core/covariance.py) and [the spatial exercises](../codes/chapters/ch00/cross_chapter/exercises_spatial.py).
 
 <a id="e02-07"></a>
 

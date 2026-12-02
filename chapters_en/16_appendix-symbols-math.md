@@ -6,11 +6,15 @@
 
 ## Chapter 16 · Appendix A: Symbols, Glossary, and Mathematical Reference
 
-This appendix coordinates with [Chapter 0](00_math-foundations.md), [Appendix B](17_appendix-guide.md), and [Appendix C](18_appendix-advanced-math.md) under a clean division of labor: Chapter 0 (Gates 1A–2) and Appendix C (Gate 3) deliver systematic, step-by-step mathematical derivations and theorem-verification exercises (`E00-01`–`E00-16`); this appendix serves as the single authoritative **global notation reference and cross-chapter disambiguation standard (`N1–N7`), code tensor-shape table, technical glossary, and four quick-reference cards**; Appendix B covers the study roadmap, field map, debugging guide, domain formula card, and end-to-end exercises.
+Use this appendix to check the notation shared across chapters, including conventions N1–N7, tensor shapes in code, the glossary and four quick-reference cards.
+
+[Chapter 0](00_math-foundations.md) develops the mathematics for Gates 1A–2, and [Appendix C](18_appendix-advanced-math.md) covers Gate 3. Their worked derivations and exercises use the E00-01–E00-16 identifiers. [Appendix B](17_appendix-guide.md) provides the study roadmap, field guide, debugging help, domain formula card and end-to-end exercises.
 
 When an unfamiliar symbol or term appears in the main text, check §16.1–§16.3 first to align conventions quickly; jump to [Chapter 0 §0.6](00_math-foundations.md#sec-0-6) whenever full theorem proofs are needed. Section 16.4 provides 15 computational exercises (`E16-01`–`E16-15`) targeting frequency-bin indexing, complex conjugation signs, numerical library traps, and quantized audio readback boundaries.
 
 > **Scope and Reproducibility Note**: The exercises and synthetic audio fixtures in this appendix verify discrete signal-processing and numerical linear-algebra boundaries only. Every calculation runs offline in pure NumPy via `exercises_engineering`, `spatial_model_exercises`, and `appendix_a_experiments`; read-only audio checks and full fixture parameters appear in [§16.4](#sec-16-4) and the [Exercises and Audio Experiments Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+
+<a name="sec-16-1"></a>
 
 ### 16.1 Table of Symbols
 
@@ -77,9 +81,9 @@ For even $N$, the Nyquist bin is labeled $-f_s/2$ in Eq. (16-1) and $+f_s/2$ in 
 | $\mathbf{P}_{\mathcal{R}(\mathbf{A})}$, $\mathbf{P}_{\mathcal{R}(\mathbf{A})}^\perp$ (subspaces) | Orthogonal projection matrix $\mathbf{A}(\mathbf{A}^H\mathbf{A})^{-1}\mathbf{A}^H$ onto the column space of full-column-rank $\mathbf{A}$ and its orthogonal complement $\mathbf{I}-\mathbf{P}_{\mathcal{R}(\mathbf{A})}$; both are idempotent and Hermitian ([§0.3.1](00_math-foundations.md#sec-0-3-1)) |
 | $\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}, \sigma_i$ (SVD) | Unitary left/right singular-vector matrices and descending non-negative singular values $\sigma_1\ge\sigma_2\ge\cdots\ge 0$ in $\mathbf{A}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^H$ ([§0.3.3](00_math-foundations.md#sec-0-3-3)) |
 | $\mathbf{A}^+$ (Moore–Penrose pseudoinverse) | Unified monograph notation for the matrix pseudoinverse (replacing legacy $^\dagger$); equals $(\mathbf{A}^H\mathbf{A})^{-1}\mathbf{A}^H$ for full column rank and $\mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^H$ in general ([§0.3.3](00_math-foundations.md#sec-0-3-3), [§16.3.3](#sec-16-3-3), [E16-05](#e16-05)) |
-| $\kappa_2(\mathbf{A})$ (2-norm condition number) | Ratio of largest to smallest non-zero singular value $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$, quantifying noise and roundoff amplification during linear inversion ([§0.3.3](00_math-foundations.md#sec-0-3-3), [§16.3.3](#sec-16-3-3)) |
+| $\kappa_2(\mathbf{A})$ (2-norm condition number) | For a full-rank matrix, the ratio of its largest to its smallest singular value $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$, quantifying sensitivity to inversion. A singular square matrix has infinite ordinary condition number. Restricting the ratio to nonzero singular values measures conditioning on the retained subspace ([§0.3.3](00_math-foundations.md#sec-0-3-3), [§16.3.3](#sec-16-3-3)) |
 | $\partial/\partial\vec{w}^*$, $\partial/\partial z^*$ (Wirtinger) | Complex conjugate partial derivative for real-valued cost functions, treating $\vec{w}$ as constant while differentiating with respect to $\vec{w}^*$; $\partial J/\partial\vec{w}^*=\vec{0}$ zeroes both real and imaginary gradients ([§0.4.1](00_math-foundations.md#sec-0-4-1), §16.3.2) |
-| $\mathcal{CN}(\vec{\mu},\mathbf{R})$ (circular complex Gaussian) | Proper circularly symmetric complex Gaussian distribution with mean $\vec{\mu}$, covariance $\mathbf{R}$, and zero pseudo-covariance $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$; real-signal DFT DC and even-$N$ Nyquist bins are exceptions ([§0.5.1](00_math-foundations.md#sec-0-5-1), [§16.3.2](#sec-16-3-2)) |
+| $\mathcal{CN}(\vec{\mu},\mathbf{R})$ (proper complex Gaussian) | Proper complex Gaussian distribution with mean $\vec{\mu}$, covariance $\mathbf{R}$, and zero pseudo-covariance $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$. The centered variable is circularly symmetric about the origin. The original variable has this symmetry when its mean is zero. Real-signal DFT DC and even-$N$ Nyquist bins are exceptions ([§0.5.1](00_math-foundations.md#sec-0-5-1), [§16.3.2](#sec-16-3-2)) |
 | $\vec{r}_m$, $\vec{p}$ | 3D position vector of microphone $m$, near-field point-source position vector |
 | $t$, $n$, $k$, $\ell$, $L$, $L_{\mathrm{snap}}$ | Continuous time, sample index, frequency-bin index, frame index, and snapshot count; Ch. 2 Eqs. (2-6)–(2-7) use $L$, CRLB uses $L_{\mathrm{snap}}$ (distinct from filter taps $L$), Ch. 8 locally uses $T$ for frame count |
 | $v_m[n]$, $\vec{v}(f_k,\ell)$ | Time-domain additive sensor noise at microphone $m$ and frequency-domain multi-channel sensor-noise vector (Rule N2); total interference-plus-noise vector is written $\vec{n}$ |
@@ -156,6 +160,8 @@ Here $d_{ij}=\|\vec{r}_i-\vec{r}_j\|_2$ is sensor spacing, $f$ is frequency (Hz)
 **Quick Notation Verification**: Suppose an $M=6$-element array has unit-modulus steering $|\vec{a}|=[1,\ldots,1]^\top$ and uncorrelated equal-power white sensor noise. Find the White Noise Gain (WNG) of distortionless equal-weight DSB ($\vec{w}^H\vec{a}=1$), and inspect the eigenvalues and eigenvectors of $\operatorname{diag}(4,1)$.
 
 Equal-weight DSB sets $\vec{w}=\vec{a}/M$ with $\|\vec{w}\|_2^2=M\cdot(1/M)^2=1/M$, yielding linear $\mathrm{WNG}=1/\|\vec{w}\|_2^2=6$, or $10\log_{10}6\approx 7.78\ \mathrm{dB}$. For $\operatorname{diag}(4,1)$, characteristic equation $(4-\lambda)(1-\lambda)=0$ gives eigenvalues $4$ and $1$ with orthonormal eigenvectors $[1,0]^\top$ and $[0,1]^\top$, which span orthogonal energy axes in sensor space rather than directly pointing to physical source bearings.
+
+<a name="sec-16-2"></a>
 
 ### 16.2 Glossary of Terms
 
@@ -328,9 +334,13 @@ The tables below organize recurring core terms from the main text by technical m
 | Weighted Terminal Coupling Loss (TCLw) | Core telecommunication certification metric quantifying full-path loudspeaker-to-microphone echo attenuation in hands-free terminals; pass thresholds, test stimuli, and convergence conditioning times must follow the specific standard governing the target market ([§6.9](06_aec.md#sec-6-9)) |
 | Occlusion Effect (OE) and Active Hear-Through | Sealing the ear canal boosts bone-conducted own-voice low frequencies inside the canal while shielding against external wind turbulence, enabling cross-modal fusion with outer mics; active hear-through replays outer-mic sound into the canal in real time and must keep end-to-end latency within hundreds of microseconds to avoid speech-band comb cancellation against passive acoustic leakage ([Extended Topic III §14.9–§14.10](14_spatial-wearable-arrays.md#sec-14-9)) |
 
+<a name="sec-16-3"></a>
+
 ### 16.3 Frequently Used Mathematical and Numerical Quick-Reference Cards
 
 This section distills the reference levels, complex-matrix and Wirtinger identities, regularization-parameter boundaries, and NumPy/SciPy API traps invoked most frequently across the main text into four compact quick-reference cards; complete step-by-step proofs, geometric figures, and worked derivations are consolidated in [Chapter 0: Mathematical Foundations](00_math-foundations.md) ([§0.1](00_math-foundations.md#sec-0-1)–[§0.5](00_math-foundations.md#sec-0-5)) and [Appendix C](18_appendix-advanced-math.md) ([§18.1](18_appendix-advanced-math.md#sec-18-1)–[§18.6](18_appendix-advanced-math.md#sec-18-6)).
+
+<a name="sec-16-3-1"></a>
 
 #### 16.3.1 Decibels and Acoustic Units Quick-Reference Card
 
@@ -343,6 +353,8 @@ Referenced engineering decibel scales carry explicit units and should not be sub
 | **$\mathrm{dB\ SPL}$** | Airborne reference RMS pressure $p_{\mathrm{ref}}=20\ \mu\mathrm{Pa}$ | Computes $20\log_{10}(p_{\mathrm{rms}}/p_{\mathrm{ref}})$; uncalibrated digital amplitudes cannot be labeled dB SPL |
 | **$\mathrm{dBFS}$** | Digital full-scale peak (signed PCM16 full scale $32768$) | Always $\le 0\ \mathrm{dBFS}$; measures ADC clipping headroom and fixed-point dynamic range |
 | **$\mathrm{dBA}$** | IEC A-weighting filter applied on top of dB SPL | Models low-frequency ear insensitivity; keep datasheet dBA self-noise separate from unweighted linear dB SPL |
+
+<a name="sec-16-3-2"></a>
 
 #### 16.3.2 Complex Matrix and Wirtinger Identities Quick-Reference Card
 
@@ -362,6 +374,8 @@ Referenced engineering decibel scales carry explicit units and should not be sub
 For zero-padded finite-length complex sequences, this book defines discrete cross-correlation by conjugating the second sequence (derivation in [§0.2.3](00_math-foundations.md#sec-0-2-3), matching `scipy.signal.correlate`). Swapping inputs satisfies $R_{21}[q]=R_{12}^*[-q]$; if Channel 1 lags Channel 2 by $q>0$ samples, the magnitude peak lands at positive lag $q$ (worked check in [E16-12](#e16-12)):
 
 $$R_{12}[q]=\sum_{n\in\mathbb{Z}}x_1[n]x_2^*[n-q].\tag{16-2}$$
+
+<a name="sec-16-3-3"></a>
 
 #### 16.3.3 Regularization, Pseudoinverse, and Condition-Number Scaling Quick-Reference Card
 
@@ -387,6 +401,8 @@ $$\begin{aligned}
 | Total Least Squares (TLS) | Same scale as $[\mathbf A,\vec b]$ (no extra penalty) | SVD of augmented $[\mathbf A,\vec b]$ gives<br>$\hat{\vec x}_{\mathrm{TLS}}=-\vec v_{1:n,n+1}/v_{n+1,n+1}$ | Requires $\sigma_n(\mathbf A)>\sigma_{n+1}([\mathbf A,\vec b])$ or noise blows up near degeneracy; underpins TLS-ESPRIT ([§18.3.1](18_appendix-advanced-math.md#sec-18-3-1), §4.6) |
 | Weyl & Davis–Kahan bounds | $\lVert\mathbf E\rVert_2$ and gap $\Delta_{\mathrm{gap}}$ share power units | $\lvert\lambda_i(\hat{\mathbf R})-\lambda_i(\mathbf R)\rvert\le\lVert\mathbf E\rVert_2$;<br>$\lVert\sin\Theta(\hat{\mathbf U}_s,\mathbf U_s)\rVert_2\le\lVert\mathbf E\rVert_2/\Delta_{\mathrm{gap}}$ | $\Delta_{\mathrm{gap}}=\lambda_K(\mathbf R)-\lambda_{K+1}(\hat{\mathbf R})>0$; as $\lVert\mathbf E\rVert_2$ approaches $\Delta_{\mathrm{gap}}$, the bound widens; actual subspace rotation still depends on perturbation direction ([§18.3.1](18_appendix-advanced-math.md#sec-18-3-1), §4.6) |
 
+<a name="sec-16-3-4"></a>
+
 #### 16.3.4 NumPy / SciPy Numerical Pitfalls Quick-Reference Card
 
 | Common API / Operation | Implicit Default Behavior & Classic Pitfall | Correct Engineering Verification | Companion Exercise |
@@ -397,7 +413,9 @@ $$\begin{aligned}
 | `np.linalg.lstsq(A, b, rcond=...)` | Returns an empty `residuals` array `[]` whenever $m\le p$ or the matrix is numerically rank-deficient (even when true residual is non-zero) | Do not read `residuals == []` as zero error; always recompute $\|\mathbf A\hat{\vec x}-\vec b\|_2$ explicitly | [E16-11](#e16-11) |
 | `R.ravel()` vs. `R.ravel(order='F')` | NumPy flattens row-major (C order) by default, swapping off-diagonal complex conjugates on Hermitian matrices and breaking Roth's lemma and Khatri–Rao dictionaries | Always pass column-major `order='F'` for $\operatorname{vec}(\cdot)$, and retain left-factor conjugation in $\mathbf A^*\diamond\mathbf A$ | [§18.3.3](18_appendix-advanced-math.md#sec-18-3-3) |
 | `scipy.signal.correlate(x1, x2)` | Conjugates the second argument per Eq. (16-2); omitting conjugation in custom complex cross-correlation can make real and imaginary parts self-cancel the true alignment peak to zero | Verify lag sign and conjugation on shifted complex unit impulses; swapping inputs satisfies $R_{21}[q]=R_{12}^*[-q]$ | [E16-12](#e16-12) |
-| Block FFT convolution & Cholesky whitening | Multiplying blocks of length $B$ and $L_h$-tap filters without padding to $N\ge B+L_h-1$ or accumulating tails triggers circular wrap-around; whitening $\vec b$ without whitening $\mathbf A$ silently cuts target gain | Zero-pad every block and apply Overlap-Add/Overlap-Save; apply Cholesky whitening $\mathbf W=\mathbf L^{-1}$ **simultaneously** to $\mathbf A$ and $\vec b$ | [E16-01](#e16-01), [E16-07](#e16-07), [E16-15](#e16-15) |
+| Block FFT convolution & Cholesky whitening | For overlap-add with $B$ new samples and $L_h$ taps, $N<B+L_h-1$ causes circular aliasing, and omitting the overlap drops the cross-block response; whitening $\vec b$ without whitening $\mathbf A$ silently cuts target gain | Overlap-add zero-pads disjoint inputs and adds overlapping output tails. Overlap-save carries $L_h-1$ old inputs into each block, discards the first $L_h-1$ circular outputs, and concatenates the valid samples; apply Cholesky whitening $\mathbf W=\mathbf L^{-1}$ **simultaneously** to $\mathbf A$ and $\vec b$ | [E16-01](#e16-01), [E16-07](#e16-07), [E16-15](#e16-15) |
+
+<a name="sec-16-4"></a>
 
 ### 16.4 Computational Exercises
 

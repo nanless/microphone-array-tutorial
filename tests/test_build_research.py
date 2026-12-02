@@ -39,6 +39,15 @@ class Links(HTMLParser):
 
 
 class ResearchBuildTest(unittest.TestCase):
+    def test_bilingual_homepage_uses_its_own_locata_plot(self):
+        for folder, filename in (("course_home", "levels.svg"), ("course_home_en", "levels-en.svg")):
+            page = Links()
+            page.feed((ROOT / "scripts" / folder / "index.html").read_text(encoding="utf-8"))
+            plots = [src for src, _alt in page.images if "/cases/locata/" in src]
+            self.assertEqual(plots, ["../assets/readme/cases/locata/" + filename])
+            self.assertIn(plots[0], page.hrefs)
+            self.assertTrue((ROOT / "assets/readme/cases/locata" / filename).is_file())
+
     def test_mathjax_chinese_fallback_uses_body_font_and_radicals_are_rejected(self):
         self.assertIn('mjx-mtext>mjx-utext{font-family:MJXZERO,"STHeiti",', build_pdf.CSS)
         self.assertIn('"Microsoft YaHei",sans-serif!important}', build_pdf.CSS)

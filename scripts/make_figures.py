@@ -3881,7 +3881,7 @@ def fig_selection_pareto():
     l_line = np.linspace(68, 132, 100)
     wer_tangent = 12.0 - 0.1 * (l_line - 80.0)
     ax.plot(l_line, wer_tangent, color=C_ORANGE, ls='-.', lw=1.6, label='线性等代价切线（$w=4/7$）')
-    ax.plot([80, 100], [12, 10], color=C_BLUE, lw=2.4, zorder=3, label='凸 Pareto 前沿 A—B')
+    ax.plot([80, 100], [12, 10], color=C_BLUE, lw=2.4, zorder=3, label='凸包支撑边（候选 A、B）')
     for name, (latency, wer, power) in candidates.items():
         color = C_RED if name == 'D' else (C_GREEN if name == 'C' else C_BLUE)
         marker = 'x' if name == 'D' else ('o' if name == 'C' else 's')
@@ -3896,7 +3896,7 @@ def fig_selection_pareto():
                 arrowprops=dict(arrowstyle='->', color=C_GREEN, lw=1.2))
     ax.set(xlim=(66, 178), ylim=(6.8, 19.6), xlabel='端到端延迟 L (ms)',
            ylabel='词错误率 WER (%)')
-    ax.set_title('(a) 凸前沿：硬约束筛除 D，线性切线扫描 A—B', fontsize=FS_TITLE)
+    ax.set_title('(a) 离散候选：硬约束与等代价支撑线', fontsize=FS_TITLE)
     ax.legend(loc='upper right', fontsize=FS_SMALL)
     ax.grid(ls=':', alpha=.35)
 
@@ -3933,7 +3933,7 @@ def fig_selection_pareto():
     ax.legend(loc='upper right', fontsize=FS_SMALL)
     ax.grid(ls=':', alpha=.35)
 
-    fig.suptitle('图41  多目标选型：硬约束、凸前沿与非凸切比雪夫轮廓', fontsize=FS_SUP)
+    fig.suptitle('图41  多目标选型：离散候选、支撑线与切比雪夫等值线', fontsize=FS_SUP)
     save(fig, 'fig41_selection_pareto.png')
 
 

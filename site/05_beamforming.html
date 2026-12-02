@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 5 章 · 波束形成 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -454,9 +454,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-5-1">5.1 统一问题表述</h2>
 <p>先看一个可观察的声学现象：同一句话到达不同麦克风的时刻略有先后。若把各通道直接相加，高频成分可能因相位错开而相互抵消；若先把这段传播时差补齐再相加，期望方向的目标语音就能同相叠加保留下来，而偏离该方向的干扰与反射因相位未能对齐而被削弱。这就是波束形成最朴素的物理图景。</p>
 <p>在短时傅里叶变换（STFT）频域中，把第 $\ell$ 帧、第 $k$ 个频点的 $M$ 路麦克风复数谱排成列向量 $\vec x(k,\ell)\in\mathbb C^{M\times1}$，同样长度的滤波器复权重列向量记为 $\vec w(k,\ell)\in\mathbb C^{M\times1}$。上标 $H$ 表示厄米共轭转置（复内积与柯西—施瓦茨不等式见<a href="00_math-foundations.html#sec-0-2-5">第 0 章 §0.2.5</a>），波束形成在该时频点的输出是一个标量复数谱值：</p>
-<p>$$y(k,\ell) = \vec{w}^H(k,\ell)\,\vec{x}(k,\ell)\text{。}\tag{5-1}$$</p>
+<p>$$y(k,\ell) = \vec{w}^H(k,\ell)\,\vec{x}(k,\ell).\tag{5-1}$$</p>
 <p>本章沿用第 2 章的几何与相位符号约定：均匀线阵的麦 1 位于左端原点 $x_1=0$，后续阵元沿 $+x$ 轴等距排列，相邻间距为 $d$；方位角 $\theta$ 从正横 $+y$ 轴向 $+x$ 轴顺时针量起，正角声源位于 $+x$ 一侧，单位方向向量 $\vec u$ 从阵列指向声源。定义到达时刻差 $\tau_{ij}=t_i-t_j$，则正角远场平面波先到达右侧阵元，$\tau_{21}=-d\sin\theta/c$；以麦 1 为相位参考时，第 $m$ 支麦克风（$m=1,\ldots,M$）的自由场导向矢量分量为</p>
-<p>$$a_m(f,\theta)=e^{+\mathrm{j}2\pi f(m-1)d\sin\theta/c}\text{。}\tag{5-2}$$</p>
+<p>$$a_m(f,\theta)=e^{+\mathrm{j}2\pi f(m-1)d\sin\theta/c}.\tag{5-2}$$</p>
 <p>后文固定单个时频点推导时省略 $(k,\ell)$ 或 $f$ 参数。由于式(5-1)固定写成共轭内积 $y=\vec w^H\vec x$，真正乘到第 $m$ 路观测谱 $x_m$ 上的复系数是 $w_m^*$：例如等权延迟求和取 $\vec w=\vec a/M$ 时，$w_m^*=a_m^*/M$ 恰好抵消 $a_m$ 的传播超前相位。本章全部正负号与共轭方向均严格遵循这一约定。</p>
 <p>本章前半部分（§5.2～§5.5）围绕约束最小方差展开：先由延迟求和（DSB）、超指向（Superdirective）与最小方差无失真响应（MVDR）建立统一框架，再在 §5.5 扩展至多约束 LCMV，并在 §5.5.1 与 §5.5.2 衔接语音失真加权多通道维纳滤波（SDW-MWF）和时域 Frost 更新。后半部分（§5.6～§5.9）依次讨论广义旁瓣对消器（GSC）、单通道后置滤波、球谐域三维波束，以及结合广义特征值（GEV）与神经网络掩码的现代混合架构。本章高频缩写如下：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -519,13 +519,13 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 G_{\mathrm{WNG}}&=\frac{|\vec{w}^H\vec{a}|^2}{\vec{w}^H\vec{w}},\qquad
 \mathrm{WNG}_{\mathrm{dB}}=10\log_{10}G_{\mathrm{WNG}},\\
 Q&=\frac{|\vec{w}^H\vec{a}|^2}{\vec{w}^H\mathbf{\Gamma}\vec{w}},\qquad
-\mathrm{DI}=10\log_{10}Q\text{。}
+\mathrm{DI}=10\log_{10}Q.
 \end{aligned}\tag{5-3}$$</p>
 <p>为何弥散场输出功率恰为二次型 $\vec w^H\mathbf\Gamma\vec w$？设单位幅度平面波从立体角 $\Omega$ 入射，波束复响应为 $B(\Omega)=\vec w^H\vec a(\Omega)$。将 $|B(\Omega)|^2=\vec w^H\vec a(\Omega)\vec a^H(\Omega)\vec w$ 在整个球面 $4\pi$ 上均匀求平均，由于权重 $\vec w$ 与来波方向无关，可直接提到积分号外：</p>
 <p>$$\begin{aligned}
 &\frac{1}{4\pi}\int_{4\pi}|B(\Omega)|^2\,\mathrm{d}\Omega\\
 &\qquad=\vec w^H\!\left[\frac{1}{4\pi}\int_{4\pi}\vec a(\Omega)\vec a^H(\Omega)\,\mathrm{d}\Omega\right]\!\vec w\\
-&\qquad=\vec w^H\mathbf\Gamma\vec w\text{，}
+&\qquad=\vec w^H\mathbf\Gamma\vec w,
 \end{aligned}$$</p>
 <p>方括号内第 $(i,j)$ 项恰为 $\frac{1}{4\pi}\int_{4\pi}e^{\mathrm j\kappa\vec u(\Omega)^\top(\vec r_i-\vec r_j)}\,\mathrm{d}\Omega=\operatorname{sinc}(2fd_{ij}/c)=[\mathbf\Gamma]_{ij}$（<a href="00_math-foundations.html#sec-0-5-4">第 0 章 §0.5.4</a> 式(0-44)）。</p>
 <p><strong>公式逐项代读（式 5-3）</strong>：</p>
@@ -540,7 +540,7 @@ Q&=\frac{|\vec{w}^H\vec{a}|^2}{\vec{w}^H\mathbf{\Gamma}\vec{w}},\qquad
 <p>此外，真实斜入射角度往往对应非整数采样时差，宽带时域滤波求和在预对齐阶段通常采用<strong>分数延迟 FIR 滤波器</strong>（如加窗 $\operatorname{sinc}$ 或 Farrow 多项式插值结构），以避免整数取整或两点线性插值引发的高频相消（见<a href="02_basics-signal-model.html#e02-20">第 2 章 E02-20</a>）。也可在各子带协同设计波束宽度随频率保持稳定的<strong>恒定束宽（frequency-invariant）</strong>滤波器组（见 §5.4.2），防止偏轴声染色。</p>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-5-2">5.2 延迟求和波束形成器（Delay-and-Sum Beamformer，简称 DSB）：“合唱前先把大家对齐”</h2>
 <p>延迟求和波束形成器不依赖在线噪声统计，按期望导向 $\vec a(\theta_0)$ 对齐相位后等权平均：</p>
-<p>$$\vec{w}_{\mathrm{DSB}} = \frac{1}{M}\vec{a}(\theta_0)\text{。}\tag{5-4}$$</p>
+<p>$$\vec{w}_{\mathrm{DSB}} = \frac{1}{M}\vec{a}(\theta_0).\tag{5-4}$$</p>
 <p>在<a href="04_doa-estimation.html#e04-07">第 4 章 E04-07</a> 中，$\theta_0$ 取四麦录音的 SRP-PHAT 谱峰。练习在时域把各路补到麦 1 的到达时刻再相加，本节的 $a_m^*$ 对应同一步相位补偿。读者可先复算估计角和反向角的两组结果，再看下文的方向图。</p>
 <p>在单位模导向（$|a_m|=1$）下式(5-4)满足 $\vec w_{\mathrm{DSB}}^H\vec a(\theta_0)=1$；若存在近场衰减或不等通道增益（$|a_m|\ne 1$），则单位无失真空间匹配权重应写为更一般的 $\vec a/\|\vec a\|_2^2$。</p>
 <h3 id="sec-u-acd3ed3bbb">双麦延迟求和手算</h3>
@@ -552,7 +552,7 @@ Q&=\frac{|\vec{w}^H\vec{a}|^2}{\vec{w}^H\mathbf{\Gamma}\vec{w}},\qquad
 </ol>
 <h3 id="sec-u-4aff667e36">阵因子、旁瓣与白噪声增益上限</h3>
 <p>记相邻阵元残余相位差 $\psi=(2\pi d/\lambda)(\sin\theta-\sin\theta_0)$，如<a href="02_basics-signal-model.html#sec-2-6-1">第 2 章 §2.6.1～§2.6.5</a> 有限等比级数所推，单位响应 DSB 的离散均匀线阵方向图为</p>
-<p>$$B_{\mathrm{DSB}}(\psi)=e^{\mathrm{j}(M-1)\psi/2}\frac{\sin(M\psi/2)}{M\sin(\psi/2)}\text{。}\tag{5-5}$$</p>
+<p>$$B_{\mathrm{DSB}}(\psi)=e^{\mathrm{j}(M-1)\psi/2}\frac{\sin(M\psi/2)}{M\sin(\psi/2)}.\tag{5-5}$$</p>
 <p>式(5-5)的核心工程特性汇总如下（详细推导与几何证明见<a href="02_basics-signal-model.html#sec-2-6">第 2 章 §2.6</a>）：</p>
 <ul>
 <li><strong>主瓣与栅瓣</strong>：首零点在 $\psi=2\pi/M$，大阵正横半功率波束宽度 $\Delta\theta_{3\mathrm{dB}}\approx 0.886\lambda/(Md\cos\theta_0)$；当 $d>\lambda/2$ 使 $\psi=2\pi l$（$l\ne 0$）落入可见角域时，出现幅度回到 $1$ 的空间混叠栅瓣。小间距小阵元时应直接反解 $|B_{\mathrm{DSB}}(\psi)|^2=1/2$：例如正横双麦取 $d=\lambda/8$ 时，全空间 $|\theta|\le 90^\circ$ 最小归一化功率仍有 $\cos^2(\pi/8)\approx 0.854$（$-0.69\ \mathrm{dB}$），既无零点也无 $-3\ \mathrm{dB}$ 点。</li>
@@ -570,7 +570,7 @@ Q&=\frac{|\vec{w}^H\vec{a}|^2}{\vec{w}^H\mathbf{\Gamma}\vec{w}},\qquad
 \min_{\vec w}\;&\vec w^H\mathbf\Gamma\vec w,\qquad
 \text{s.t.}\;\vec w^H\vec a=1,\\
 \vec w_{\mathrm{SD}}&=(\vec a^H\mathbf\Gamma^{-1}\vec a)^{-1}
-\mathbf\Gamma^{-1}\vec a\text{。}
+\mathbf\Gamma^{-1}\vec a.
 \end{aligned}\tag{5-6}$$</p>
 <p>在零频率极限 $f\to 0$ 或阵元重合时，$\mathbf\Gamma\to\vec 1\vec 1^\top$ 退化为秩一奇异阵。在低频小间距极限 $d/\lambda\to 0$ 下，经典 <strong>Uzkov 定理（1946）</strong>证明：$M$ 元等距各向同性均匀线阵在三维球面弥散场<strong>端射方向</strong>（$\theta_0=\pm 90^\circ$）的最大可达指向因数趋近于 $Q_{\max}=M^2$，对应 $\mathrm{DI}_{\max}=20\log_{10}M\ \mathrm{dB}$。例如双麦端射超心形可达 $Q_{\max}=4$，即 $6.02\ \mathrm{dB}$。</p>
 <p><strong>[★★★ 进阶证明：Uzkov 上限的勒让德正交展开]</strong> 定义声源与端射主轴的夹角为端射轴向角 $\varphi\in[0,\pi]$（$\varphi=0$ 为期望端射方向，$\varphi=\pi$ 为正后方）。小间距下 $M$ 元端射线阵的各阶差分可合成关于 $\cos\varphi$ 的至多 $M-1$ 次多项式方向图，从而展开为前 $M$ 阶勒让德多项式 $D(\varphi)=\sum_{l=0}^{M-1}c_l P_l(\cos\varphi)$（球面正交性见<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2～§18.6.3</a>）。</p>
@@ -581,7 +581,7 @@ Q&=\frac{|\vec{w}^H\vec{a}|^2}{\vec{w}^H\mathbf{\Gamma}\vec{w}},\qquad
 &\qquad\times\frac{1}{2}\int_{-1}^1 P_l(u)P_p(u)\,\mathrm{d}u\\
 &\quad=\sum_{l=0}^{M-1}\frac{|c_l|^2}{2l+1},\\
 Q&=\frac{\left|\sum_{l=0}^{M-1}c_l\right|^2}{\sum_{l=0}^{M-1}\frac{|c_l|^2}{2l+1}}\\
-&\le\sum_{l=0}^{M-1}(2l+1)=M^2\text{。}
+&\le\sum_{l=0}^{M-1}(2l+1)=M^2.
 \end{aligned}$$</p>
 <p>需要注意的是，<strong>正横方向的极限远低于 $M^2$</strong>（对称双麦正横甚至只有 $Q=1$，见下方算例 5-1 第 2 步）。获取低频额外指向性的代价是相邻通道剧烈反相相减，使权重范数暴涨、$G_{\mathrm{WNG}}$ 跌成深负分贝，因此实用系统通常会施加对角加载或 WNG 下限约束。</p>
 <h3 id="sec-u-cfa8e39d4d">算例 5-1：超指向权重与白噪声增益</h3>
@@ -650,14 +650,14 @@ H(\omega,\varphi)&=1-g\,e^{-\mathrm{j}\omega[\tau+\tau_p(\varphi)]}\\
 &\approx\mathrm{j}\kappa d(\alpha+\cos\varphi)\quad(g=1,\,\kappa d\ll 1),\\
 D(\varphi)&=\frac{\alpha+\cos\varphi}{\alpha+1},\\
 \varphi_{\mathrm{null}}&=\arccos(-\alpha),\\
-Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}\text{。}
+Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}.
 \end{aligned}\tag{5-7}$$</p>
 <p>其中指向因数 $Q(\alpha)$ 由轴对称球面平均功率积分求倒数得到，令 $u=\cos\varphi$、$\mathrm{d}u=-\sin\varphi\,\mathrm{d}\varphi$ 即可化简积分：</p>
 <p>$$\begin{aligned}
 &\frac{1}{2}\int_0^\pi D^2(\varphi)\sin\varphi\,\mathrm{d}\varphi\\
 &\quad=\frac{1}{2(\alpha+1)^2}\int_{-1}^{1}(\alpha+u)^2\,\mathrm{d}u\\
 &\quad=\frac{\alpha^2+1/3}{(\alpha+1)^2},\\
-Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}\text{。}
+Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}.
 \end{aligned}$$</p>
 <p>对 $Q(\alpha)$ 求导令零，分子 $2(\alpha+1)(\alpha^2+1/3)-2\alpha(\alpha+1)^2=2(\alpha+1)(1/3-\alpha)=0$ 给出<strong>超心形</strong>最优延迟比 $\alpha=1/3$，正好达到双麦 Uzkov 上限 $Q_{\max}=4$。</p>
 <p>若改为最大化前后半球功率比（FBR）：</p>
@@ -665,7 +665,7 @@ Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}\text{。}
 \mathrm{FBR}
 &=\frac{\int_0^{\pi/2}D^2(\varphi)\sin\varphi\,\mathrm{d}\varphi}
 {\int_{\pi/2}^\pi D^2(\varphi)\sin\varphi\,\mathrm{d}\varphi}\\
-&=\frac{\alpha^2+\alpha+1/3}{\alpha^2-\alpha+1/3}\text{，}
+&=\frac{\alpha^2+\alpha+1/3}{\alpha^2-\alpha+1/3},
 \end{aligned}$$</p>
 <p>对 $\alpha$ 求导置零得 $2(1/3-\alpha^2)=0$，解出<strong>超级心形</strong> $\alpha=1/\sqrt 3$，线性前后功率比达 $7+4\sqrt 3\approx13.928$（$11.44\ \mathrm{dB}$）。四类经典一阶模式的参数对照如下：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -720,7 +720,7 @@ Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}\text{。}
 <p><strong>$+6\ \mathrm{dB/oct}$ 高通斜率、均衡器底噪放大与 $1/f^3$ 硅麦反转预算</strong>：因式(5-1)按共轭内积 $y=w_1^*x_1+w_2^*x_2$ 运算，令 $x_2$ 乘上 $-e^{-\mathrm{j}\omega\tau}$ 对应取共轭权重 $w_2=(-e^{-\mathrm{j}\omega\tau})^*=-e^{+\mathrm{j}\omega\tau}$。由此未均衡一阶权重 $\vec w_{\mathrm{raw}}=[1,\,-e^{+\mathrm{j}\omega\tau}]^\top$ 的范数平方恒为 $\|\vec w_{\mathrm{raw}}\|_2^2=2$，而前向响应 $H(\omega,0)\approx\mathrm{j}\kappa d(1+\alpha)$ 与频率成正比（$+6.02\ \mathrm{dB/oct}$）。代入式(5-3)得低频白噪声增益</p>
 <p>$$\begin{aligned}
     G_{\mathrm{WNG}}&=\frac{|H(\omega,0)|^2}{2}\approx\frac{1}{2}(1+\alpha)^2(\kappa d)^2\\
-    &=2\pi^2(1+\alpha)^2\left(\frac{d}{\lambda}\right)^2\text{。}
+    &=2\pi^2(1+\alpha)^2\left(\frac{d}{\lambda}\right)^2.
     \end{aligned}$$</p>
 <p>配套 $1/(\mathrm{j}\omega)$ 低频积分均衡器将前向增益拉平为 $1$ 时，非相关自噪声输出功率按 $1/G_{\mathrm{WNG}}\propto 1/f^2$ 增长——频率每降一个倍频程，白噪声功率放大 $4$ 倍（$+6\ \mathrm{dB}$），因此在语音下限（约 $100$～$150\ \mathrm{Hz}$）需要设置增益封顶与高通滚降。</p>
 <p>更关键的是，这会与<a href="01_problem-definition.html#sec-1-1-5">第 1 章 §1.1.5</a> 指出的硅麦低频 $1/f$ 闪烁噪声发生叠加放大：小间距差分先把低频语音幅度衰减为 $\propto f$，低频均衡把输出功率抬升 $\propto 1/f^2$，乘上 MEMS 自身的 $1/f$ 底噪后，均衡端输出自噪声功率谱按 <strong>$1/f^3$</strong> 急剧攀升。</p>
@@ -730,7 +730,7 @@ Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}\text{。}
 <li>
 <p><strong>近场效应（Proximity Effect）与混响房间 DI 退化</strong>：上述推导假定远场平面波。当人嘴靠近耳机或手持麦克风（$r\sim 10$～$20\ \mathrm{cm}$ 且 $\kappa r\lesssim 1$）时，球面波声压梯度满足</p>
 <p>$$\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
-    =-\left(\mathrm{j}\kappa+\frac{1}{r}\right)\frac{e^{-\mathrm{j}\kappa r}}{r}\text{。}$$</p>
+    =-\left(\mathrm{j}\kappa+\frac{1}{r}\right)\frac{e^{-\mathrm{j}\kappa r}}{r}.$$</p>
 <p>除了远场项 $\mathrm{j}\kappa$ 外，该式多出与距离成反比的近场项 $1/r$，为近讲低频带来相对远场噪声的额外抬升 $\propto\sqrt{1+1/(\kappa r)^2}\sim 1/(\kappa r)$。这在近讲通话中既能自然抵消部分 $+6\ \mathrm{dB/oct}$ 高通滚降、拉开近讲语音与远场底噪的信噪比，也会引起嘴距变化时的低频音色起伏；而在强混响房间内，如果早期强反射从主瓣方向进入，实测有效指向性指数通常会明显低于自由场理论 DI。</p>
 </li>
 <li>
@@ -743,13 +743,13 @@ Q(\alpha)&=\frac{(\alpha+1)^2}{\alpha^2+1/3}\text{。}
 </ol>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-5-4">5.4 最小方差无失真响应（MVDR 与 MPDR）</h2>
 <p>最小方差无失真响应（MVDR / Capon 波束形成器）直接代入实测或估计的 $M\times M$ 噪声加干扰空间协方差矩阵 $\mathbf R_{nn}=\mathbb{E}[\vec n\vec n^H]$，在期望目标导向 $\vec a(\theta_0)$ 保持单位复响应的前提下最小化输出噪声功率：</p>
-<p>$$\min_{\vec w}\;\vec w^H\mathbf R_{nn}\vec w,\qquad \text{s.t.}\;\vec w^H\vec a(\theta_0)=1\text{。}\tag{5-8}$$</p>
+<p>$$\min_{\vec w}\;\vec w^H\mathbf R_{nn}\vec w,\qquad \text{s.t.}\;\vec w^H\vec a(\theta_0)=1.\tag{5-8}$$</p>
 <p><strong>复向量 Wirtinger 偏导要点</strong></p>
 <p>在实数微积分里，对二次型 $ax^2$ 求极值直接令导数 $2ax=0$；但在复域里，实值输出功率 $J(\vec w)=\vec w^H\mathbf R_{nn}\vec w$ 同时依赖 $\vec w$ 和共轭 $\vec w^*$，不满足复变解析条件，无法直接套用复变求导。</p>
 <p>Wirtinger 微积分（详见<a href="00_math-foundations.html#sec-0-4-1">第 0 章 §0.4.1</a>，几何直观见<a href="00_math-foundations.html#sec-0-4-2">第 0 章 §0.4.2 图 120</a>）把 $\vec w$ 与 $\vec w^*$ 形式上看作独立变量，令共轭梯度 $\partial L/\partial\vec w^*=\tfrac{1}{2}(\nabla_{\vec w_{\mathrm R}}L+\mathrm j\nabla_{\vec w_{\mathrm I}}L)=\vec 0$，等价于同时令实部与虚部偏导全部归零。</p>
 <p>初学者常遇两处困惑，在此一次讲透：</p>
 <ul>
-<li><strong>为何约束项写成 $2\operatorname{Re}[\lambda^*(1-\vec w^H\vec a)]=\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w)$？</strong> 单项复数 $\lambda(1-\vec w^H\vec a)$ 不是实数；把复约束与它的共轭成对相加，才保证拉格朗日函数 $L(\vec w,\lambda)\in\mathbb R$ 恒为实值，等价于用实乘子同时固定 $\operatorname{Re}(\vec w^H\vec a)=1$ 与 $\operatorname{Im}(\vec w^H\vec a)=0$。</li>
+<li><strong>为何约束项写成 $2\operatorname{Re}[\lambda(1-\vec w^H\vec a)]=\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w)$？</strong> 单项复数 $\lambda(1-\vec w^H\vec a)$ 不是实数；把复约束与它的共轭成对相加，才保证拉格朗日函数 $L(\vec w,\lambda)\in\mathbb R$ 恒为实值，等价于用实乘子同时固定 $\operatorname{Re}(\vec w^H\vec a)=1$ 与 $\operatorname{Im}(\vec w^H\vec a)=0$。</li>
 <li><strong>为何 $\partial(\vec w^H\mathbf R_{nn}\vec w)/\partial\vec w^*=\mathbf R_{nn}\vec w$ 前面没有系数 $2$？</strong> 对 $\vec w^*$ 求偏导时，另一侧的 $\vec w$ 被当作常数固定不动，因此二次型对 $\vec w^*$ 只是<strong>一次线性项</strong>；从实分量视角看，$\partial(w_{\mathrm R}^2+w_{\mathrm I}^2)/\partial w_{\mathrm R}=2w_{\mathrm R}$ 产生的因子 $2$，恰好被定义式里的 $\tfrac{1}{2}$ 抵消干净。同样地，$\partial(\vec w^H\vec a)/\partial\vec w^*=\vec a$，而仅含 $\vec w$ 的 $\partial(\vec a^H\vec w)/\partial\vec w^*=\vec 0$。</li>
 </ul>
 <p><strong>拉格朗日乘子法推导</strong>：构造实值拉格朗日函数 $L(\vec w,\lambda)$，求共轭梯度置零并代入约束 $\vec w^H\vec a=1$（记正实二次型 $q=\vec a^H\mathbf R_{nn}^{-1}\vec a>0$）：</p>
@@ -760,15 +760,15 @@ L(\vec w,\lambda)
 &=\mathbf R_{nn}\vec w-\lambda\vec a=\vec 0
 \implies\vec w=\lambda\mathbf R_{nn}^{-1}\vec a,\\
 1&=\vec w^H\vec a=\lambda^*(\vec a^H\mathbf R_{nn}^{-1}\vec a)=\lambda^* q
-\implies\lambda=\frac{1}{q}\text{。}
+\implies\lambda=\frac{1}{q}.
 \end{aligned}$$</p>
 <p>若快拍数 $L\lt M$ 导致估计协方差奇异，不宜直接套用 Moore–Penrose 伪逆（原因见<a href="16_appendix-symbols-math.html#e16-05">附录 A E16-05</a>）。将实乘子 $\lambda=1/q$ 代回 $\vec w=\lambda\mathbf R_{nn}^{-1}\vec a$，得到 MVDR 闭式权重，最小残留噪声功率恰为 $P_{n,\min}=\vec w_{\mathrm{MVDR}}^H\mathbf R_{nn}\vec w_{\mathrm{MVDR}}=1/q$：</p>
-<p>$$\vec w_{\mathrm{MVDR}}=\frac{\mathbf R_{nn}^{-1}\vec a}{\vec a^H\mathbf R_{nn}^{-1}\vec a}\text{。}\tag{5-9}$$</p>
+<p>$$\vec w_{\mathrm{MVDR}}=\frac{\mathbf R_{nn}^{-1}\vec a}{\vec a^H\mathbf R_{nn}^{-1}\vec a}.\tag{5-9}$$</p>
 <p><strong>配方法核验全局最小</strong>：任取满足 $\vec w^H\vec a=1$ 的可行权重，记偏差 $\Delta\vec w=\vec w-\vec w_{\mathrm{MVDR}}$，则 $\Delta\vec w^H\vec a=0$。因交叉项 $\Delta\vec w^H\mathbf R_{nn}\vec w_{\mathrm{MVDR}}=\frac{1}{q}\Delta\vec w^H\vec a=0$ 精确消去，展开得</p>
 <p>$$\begin{aligned}
 \vec w^H\mathbf R_{nn}\vec w
 &=(\vec w_{\mathrm{MVDR}}+\Delta\vec w)^H\mathbf R_{nn}(\vec w_{\mathrm{MVDR}}+\Delta\vec w)\\
-&=\frac{1}{q}+\Delta\vec w^H\mathbf R_{nn}\Delta\vec w\ge\frac{1}{q}\text{。}
+&=\frac{1}{q}+\Delta\vec w^H\mathbf R_{nn}\Delta\vec w\ge\frac{1}{q}.
 \end{aligned}$$</p>
 <p>因 $\mathbf R_{nn}\succ\mathbf 0$，仅当 $\Delta\vec w=\vec 0$ 时取等号，说明式(5-9)确为唯一<strong>全局最小值</strong>而非普通驻点。</p>
 <p><strong>反变白化几何证明</strong>：令 $\mathbf R_{nn}^{1/2}$ 为 $\mathbf R_{nn}$ 的厄米正定平方根，定义白化观测 $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$、白化导向 $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$，以及随观测<strong>反变</strong>的权重 $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$：</p>
@@ -777,7 +777,7 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 =\tilde{\vec w}^H\tilde{\vec x},\\
 \tilde{\vec w}\propto\tilde{\vec a}
 &\iff \mathbf R_{nn}^{+1/2}\vec w\propto\mathbf R_{nn}^{-1/2}\vec a
-\iff \vec w\propto\mathbf R_{nn}^{-1}\vec a\text{。}
+\iff \vec w\propto\mathbf R_{nn}^{-1}\vec a.
 \end{aligned}$$</p>
 <p>白化后噪声协方差变为单位阵 $\mathbf I$，最优权重只需沿白化导向 $\tilde{\vec a}$ 做普通匹配滤波，映回原空间恰好得到 $\vec w\propto\mathbf R_{nn}^{-1}\vec a$（几何示意见下方图 96(a)）。</p>
 <p><strong>公式逐项代读（式 5-9）</strong>：</p>
@@ -805,14 +805,14 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 &=\frac{r}{1+\phi_s q_t},\\
 \vec w_{\mathrm{MPDR}}^H\vec a_{\mathrm{true}}&\\
 &=\frac{\vec a^H\mathbf R_{xx}^{-1}\vec a_{\mathrm{true}}}{\vec a^H\mathbf R_{xx}^{-1}\vec a}\\
-&=\frac{r}{q_0+\phi_s\bigl(q_0 q_t-|r|^2\bigr)}\text{。}
+&=\frac{r}{q_0+\phi_s\bigl(q_0 q_t-|r|^2\bigr)}.
 \end{aligned}$$</p>
 <p>分子分母中的公共因子 $(1+\phi_s q_t)$ 精确约去。令白化向量 $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$、$\tilde{\vec a}_{\mathrm{true}}=\mathbf R_{nn}^{-1/2}\vec a_{\mathrm{true}}$，由柯西—施瓦茨不等式，分母差项满足</p>
 <p>$$\begin{aligned}
 \Delta_{\mathrm{CS}}
 &\triangleq q_0 q_t-|r|^2\\
 &=\|\tilde{\vec a}\|_2^2\|\tilde{\vec a}_{\mathrm{true}}\|_2^2\\
-&\quad-|\tilde{\vec a}^H\tilde{\vec a}_{\mathrm{true}}|^2\ge 0\text{，}
+&\quad-|\tilde{\vec a}^H\tilde{\vec a}_{\mathrm{true}}|^2\ge 0,
 \end{aligned}$$</p>
 <p>取等号当且仅当 $\vec a_{\mathrm{true}}=c\vec a$：</p>
 <ul>
@@ -834,7 +834,7 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 <p>$$\begin{aligned}
 \vec w_{\mathrm{MVDR}}
 &=\frac{1}{22}\begin{bmatrix}11+10\mathrm{j}\\11-10\mathrm{j}\end{bmatrix}\\
-&\approx\begin{bmatrix}0.5000+0.4545\mathrm{j}\\0.5000-0.4545\mathrm{j}\end{bmatrix}\text{。}
+&\approx\begin{bmatrix}0.5000+0.4545\mathrm{j}\\0.5000-0.4545\mathrm{j}\end{bmatrix}.
 \end{aligned}$$</p>
 <ol start="3">
 <li><strong>核验目标、干扰与 WNG</strong>：目标方向 $\vec w_{\mathrm{MVDR}}^H\vec a_0=1$；干扰方向 $\vec w_{\mathrm{MVDR}}^H\vec a_i=(1+\mathrm{j})/22$，幅度 $\sqrt 2/22\approx 0.0643$（<strong>$-23.84\ \mathrm{dB}$</strong>）。输出干扰功率 $0.0413$ 加输出白噪功率 $\|\vec w\|_2^2=221/242\approx 0.9132$ 恰等于 $0.9545=1/q$；$G_{\mathrm{WNG}}=242/221\approx 1.095$（$+0.39\ \mathrm{dB}$，比 DSB 让出 $2.62\ \mathrm{dB}$）。为何 $+30^\circ$ 不是精确 $0$？因为再加深零陷会推高白噪声，使总功率升至 $1.00>0.9545$（精确零点位于 $+32.03^\circ$，随 INR 漂移轨迹见 <a href="#e05-02">E05-02</a>）。</li>
@@ -854,10 +854,10 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
    $$\begin{aligned}
    \mathcal L(\vec w,\lambda,\varepsilon)
    &=\vec w^H(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)\vec w-\varepsilon\delta\\
-   &\quad+\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w)\text{。}
+   &\quad+\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w).
    \end{aligned}$$
    令 $\partial\mathcal L/\partial\vec w^*=\vec 0$ 得
-   $$\vec w(\varepsilon)=\frac{(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a}{\vec a^H(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a}\text{，}$$
+   $$\vec w(\varepsilon)=\frac{(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a}{\vec a^H(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a},$$
    这表明 <strong>WNG 约束的对偶解严格等价于对角加载 MVDR</strong>。</li>
 <li><strong>互补松弛分类</strong>：由 KKT 条件 $\varepsilon(\|\vec w(\varepsilon)\|_2^2-\delta)=0$，若未加载解已满足 $\|\vec w(0)\|_2^2\le\delta$，则约束未激活，取 $\varepsilon^\star=0$ 即可；否则必有 $\varepsilon^\star>0$ 且解恰好落在边界 $\|\vec w(\varepsilon^\star)\|_2^2=\delta$。</li>
 <li><strong>权重范数关于 $\varepsilon$ 单调递减</strong>：作特征分解 $\hat{\mathbf R}_{nn}=\sum_{m=1}^M\lambda_m\vec u_m\vec u_m^H$，记投影能量 $\alpha_m=|\vec u_m^H\vec a|^2\ge 0$ 及和式 $S_k(\varepsilon)=\sum_{m=1}^M\alpha_m(\lambda_m+\varepsilon)^{-k}$。由 $(\hat{\mathbf R}_{nn}+\varepsilon\mathbf I)^{-1}\vec a=\sum_{m=1}^M\frac{\vec u_m^H\vec a}{\lambda_m+\varepsilon}\vec u_m$ 与特征向量正交性，计算范数平方再对 $\varepsilon$ 求导（$S_k'(\varepsilon)=-kS_{k+1}(\varepsilon)$）：
@@ -868,18 +868,18 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
    &=\frac{S_2(\varepsilon)}{S_1(\varepsilon)^2},\\
    \frac{\mathrm{d}}{\mathrm{d}\varepsilon}\!\left(\frac{S_2}{S_1^2}\right)&\\
    &=\frac{-2S_3 S_1^2-S_2\cdot 2S_1(-S_2)}{S_1^4}\\
-   &=\frac{2(S_2^2-S_1 S_3)}{S_1^3}\le 0\text{。}
+   &=\frac{2(S_2^2-S_1 S_3)}{S_1^3}\le 0.
    \end{aligned}$$
    令 $p_m=\sqrt{\alpha_m}(\lambda_m+\varepsilon)^{-1/2}$、$q_m=\sqrt{\alpha_m}(\lambda_m+\varepsilon)^{-3/2}$，由柯西—施瓦茨不等式 $(\sum p_m q_m)^2\le(\sum p_m^2)(\sum q_m^2)$ 即 $S_2^2\le S_1 S_3$。只要 $\vec a$ 在至少两个不同特征值上投影非零，导数严格为负，范数平方严格单调递减并趋于 $1/\|\vec a\|_2^2$。</li>
 <li><strong>可行与边界情形</strong>：当 $\delta\lt 1/\|\vec a\|_2^2$ 时问题不可行；当 $\delta=1/\|\vec a\|_2^2$ 时唯一可行解为 $\vec a/\|\vec a\|_2^2$，一般仅在 $\varepsilon\to\infty$ 极限取到，例如双麦算例 $\|\vec w(\varepsilon)\|_2^2=1/2+50/(11+\varepsilon)^2$ 始终严格大于 $1/2$。对严格内部预算 $\delta>1/\|\vec a\|_2^2$ 且约束激活时，存在唯一有限正根 $\varepsilon^\star>0$（闭式反推见 <a href="#e05-04">E05-04</a>）。</li>
 </ol>
 <p>为保证尺度不变性，本书统一用 $\varepsilon$ 表示绝对加载量，用无量纲系数 $\alpha_{\mathrm{dl}}\ge 0$ 表示相对对角加载（与第 4 章 Capon 谱记号一致，并与 DMA 延迟比 $\alpha$ 区分）：</p>
-<p>$$\hat{\mathbf R}_{nn,\mathrm{load}}=\hat{\mathbf R}_{nn}+\alpha_{\mathrm{dl}}\,\frac{\operatorname{tr}(\hat{\mathbf R}_{nn})}{M}\mathbf I\text{。}\tag{5-10}$$</p>
+<p>$$\hat{\mathbf R}_{nn,\mathrm{load}}=\hat{\mathbf R}_{nn}+\alpha_{\mathrm{dl}}\,\frac{\operatorname{tr}(\hat{\mathbf R}_{nn})}{M}\mathbf I.\tag{5-10}$$</p>
 <p><img alt="图96：MVDR 几何直觉——噪声白化椭圆与对角加载连续谱" src="../figures/fig96_mvdr_whitening_loading.png" onerror="this.alt+='（图缺失）'" /></p>
 <p><strong>怎么读图 96</strong>：两幅子图把 MVDR 的空间几何与加载权衡连成一条直觉主线：</p>
 <ul>
 <li><strong>左子图 <code>(a) 噪声白化与权重偏转</code></strong>：在原空间中，有色强干扰对应一个沿干扰主轴被拉长的<strong>噪声空间协方差椭圆</strong>，白化 $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$ 将其压回各向同性单位圆；MVDR 权重 $\vec w_{\mathrm{MVDR}}$ 在原空间主动偏离干扰主轴以压低总噪声并保住目标投影，而在白化空间中反变权重 $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$ 自动与白化导向 $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$ 共线。</li>
-<li><strong>右子图 <code>(b) 对角加载连续权衡</code></strong>：以 $6$ 麦端射线阵（$d=2.5\ \mathrm{cm}$、$f=1\ \mathrm{kHz}$、球面弥散场）横扫 $\alpha_{\mathrm{dl}}\in[10^{-4},40]$。左侧 $\alpha_{\mathrm{dl}}\to 0$ 处于超指向 MVDR 区（DI 高达约 $12\ \mathrm{dB}$，但 WNG 跌至约 $-18\ \mathrm{dB}$）；右侧 $\alpha_{\mathrm{dl}}\gg 1$ 退化为 DSB（WNG 趋近上限 $7.78\ \mathrm{dB}$，DI 降至约 $3\ \mathrm{dB}$）；中间绿色“实用加载区”（$\alpha_{\mathrm{dl}}\approx 0.05$～$0.6$）以小幅 DI 折损换回正分贝 WNG 余量。评测时应始终把权重代回<strong>未加载真实物理协方差</strong>打分。</li>
+<li><strong>右子图 <code>(b) 对角加载连续权衡</code></strong>：在 $6$ 麦端射线阵（$d=2.5\ \mathrm{cm}$、$f=1\ \mathrm{kHz}$、球面弥散场）上，将 $\alpha_{\mathrm{dl}}$ 从 $10^{-4}$ 增至 $40$。图左端的 DI 为 $11.86\ \mathrm{dB}$，WNG 为 $-18.30\ \mathrm{dB}$；图右端接近 DSB，WNG 为 $7.77\ \mathrm{dB}$，DI 为 $3.10\ \mathrm{dB}$。绿色区间约为 $0.05$～$0.6$，WNG 在 $0.05$ 时约为 $-0.04\ \mathrm{dB}$、到 $0.051$ 时转正，继续增加加载可提高 WNG，但会损失部分 DI。两项增益都用设计后的权重在<strong>未加载的物理协方差</strong>上评分，WNG 采用独立等方差白噪声，DI 采用弥散噪声。</li>
 </ul>
 <p><strong>真实多麦房间录音对照（LOCATA 公开数据集）。</strong> 取 <a href="https://zenodo.org/records/3630471">LOCATA 开发集</a>任务 2 第 1 条 $15$ 麦 $48\ \mathrm{kHz}$ DICIT 阵列实录，A 为目标，B 为竞争干扰，第 $7$ 麦为参考。用动捕实测的扬声器坐标和阵元位置，按球面波模型计算各路传播时差。</p>
 <p>用 B 单讲的 $3.48$～$3.94\ \mathrm{s}$（$41$ 帧）估计 $\hat{\mathbf R}_{nn}$，取 $\alpha_{\mathrm{dl}}=0.1$，在 $250$～$6000\ \mathrm{Hz}$ 应用加载 MVDR。过渡带用升余弦平滑至 DSB，最低 WNG 约 $4.14\ \mathrm{dB}$。表中列出两段独立单讲测试窗内 $300$～$3400\ \mathrm{Hz}$ 的带内功率，以第 $7$ 麦为 $0\ \mathrm{dB}$。</p>
@@ -965,14 +965,14 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 <ol>
 <li>
 <p><strong>最差情况范数球优化（SOCP）与稳健 Capon 波束形成（RCB）</strong>：设真实目标导向落在以名义导向 $\vec a_0$ 为球心的欧氏球 $\mathcal U=\{\vec a_0+\vec e:\|\vec e\|_2\le\epsilon\}$ 内，要求球内所有可能方向的最坏幅度响应都不低于 $1$（<a href="https://doi.org/10.1109/TSP.2002.806865">Vorobyov, Gershman &amp; Luo, <em>IEEE TSP</em>, 2003</a>）。该无限条非凸约束经三步等价化为凸二阶锥规划：</p>
-<p>第一步由三角与柯西—施瓦茨不等式写出球内最坏幅度下界，等号在反共线最坏扰动 $\vec e_{\mathrm{worst}}=-\epsilon\frac{\vec w^H\vec a_0}{|\vec w^H\vec a_0|}\frac{\vec w}{\|\vec w\|_2}$ 处取到：</p>
+<p>第一步，把名义复响应记为 $z=\vec w^H\vec a_0$。当 $\vec w\ne\vec 0$ 时，允许的响应改变量 $\vec w^H\vec e$ 填满半径 $\epsilon\|\vec w\|_2$ 的复圆盘。若 $z\ne 0$，沿 $-z$ 方向移动长度 $\rho=\min(|z|,\epsilon\|\vec w\|_2)$ 就到达离原点最近的点；取 $\vec e=-(z/|z|)\rho\,\vec w/\|\vec w\|_2^2$ 即可实现。若 $z=0$（包括 $\vec w=\vec 0$），取 $\vec e=\vec 0$ 已达到最小幅值 $0$。因此最坏响应约束为：</p>
 <p>$$\begin{aligned}
     &\min_{\|\vec e\|_2\le\epsilon}|\vec w^H(\vec a_0+\vec e)|\\
-    &\qquad=\max\!\bigl(0,\,|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2\bigr)\ge 1\text{。}
+    &\qquad=\max\!\bigl(0,\,|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2\bigr)\ge 1.
     \end{aligned}$$</p>
 <p>第二步利用<strong>相位旋转不变性</strong>：将 $\vec w$ 整体乘任意单位相位 $e^{\mathrm j\phi}$ 不改变目标 $\vec w^H\hat{\mathbf R}_{nn}\vec w$ 和范数 $\|\vec w\|_2$，因此总可旋转 $\vec w$ 使 $\vec w^H\vec a_0$ 为非负实数，从而把非凸模长 $|\vec w^H\vec a_0|$ 换成线性实部 $\operatorname{Re}(\vec w^H\vec a_0)$，导出标准凸 SOCP（名义响应须垫高至 $>1$，手算见 <a href="#e05-13">E05-13</a>）：</p>
 <p>$$\min_{\vec w}\;\vec w^H\hat{\mathbf R}_{nn}\vec w,\qquad
-    \text{s.t.}\;\operatorname{Re}(\vec w^H\vec a_0)\ge 1+\epsilon\|\vec w\|_2\text{。}$$</p>
+    \text{s.t.}\;\operatorname{Re}(\vec w^H\vec a_0)\ge 1+\epsilon\|\vec w\|_2.$$</p>
 <p>第三步对照 <strong>RCB 直觉</strong>（<a href="https://doi.org/10.1109/TSP.2003.812831">Li, Stoica &amp; Wang, <em>IEEE TSP</em>, 2003</a>）：RCB 在同一不确定球 $\mathcal U$ 内搜寻使 Capon 功率估计最大（即 $\vec a^H\hat{\mathbf R}_{nn}^{-1}\vec a$ 最小）的修正导向 $\hat{\vec a}$，其 KKT 解自动导出自适应对角加载，并与最差情况 SOCP 权重仅差正标量（归一化方向图与输出 SINR 相同）。</p>
 </li>
 <li>
@@ -1033,7 +1033,7 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 <p>$$\begin{aligned}
     w(x,f)&=\frac{f}{f_0}\,g\!\left(\frac{f}{f_0}x\right),\\
     B(\theta,f)&=\int w^*(x,f)\,e^{+\mathrm{j}\frac{2\pi f}{c}x\sin\theta}\,\mathrm{d}x\\
-    &=\int g^*(u)\,e^{+\mathrm{j}\frac{2\pi f_0}{c}u\sin\theta}\,\mathrm{d}u\text{。}
+    &=\int g^*(u)\,e^{+\mathrm{j}\frac{2\pi f_0}{c}u\sin\theta}\,\mathrm{d}u.
     \end{aligned}$$</p>
 <p>离散到物理麦克风上时，该原理导出两类常见实现：一是<strong>时域 FIR 滤波求和</strong>，在阵元坐标 $x_m$ 处采样 $w(x_m,f)$，使外侧阵元自动呈较低低通截止、在高频退出工作，等效孔径随频率连续收缩；二是按倍频程划分并共享中心阵元的<strong>谐波嵌套子阵</strong>（参见<a href="03_array-geometry.html#sec-3-3-3">第 3 章 §3.3.3</a>）。</p>
 </li>
@@ -1042,7 +1042,7 @@ y&=\vec w^H\vec x=(\mathbf R_{nn}^{+1/2}\vec w)^H(\mathbf R_{nn}^{-1/2}\vec x)
 <p>$$\begin{aligned}
     \min_{\vec w(f_k)}\;&\max_{\theta\in\Theta}\;\lvert\vec w^H(f_k)\vec a(\theta,f_k)-B_{\mathrm{des}}(\theta)\rvert\\
     \text{s.t.}\;&\vec w^H(f_k)\vec a(\theta_0,f_k)=1,\\
-    &\lVert\vec w(f_k)\rVert_2^2\le\frac{1}{G_{\min}}\text{。}
+    &\lVert\vec w(f_k)\rVert_2^2\le\frac{1}{G_{\min}}.
     \end{aligned}$$</p>
 <p>引入一个标量“天花板”变量 $t$（优化中称为上镜图变量，epigraph variable），把“极小化全角域最大误差”等价改写成“压低天花板 $t$，同时要求每个角度误差都不超过 $t$”：逐角点约束 $\lvert\vec w^H(f_k)\vec a(\theta,f_k)-B_{\mathrm{des}}(\theta)\rvert\le t$ 与权重范数上界 $\lVert\vec w(f_k)\rVert_2\le 1/\sqrt{G_{\min}}$ 均化为标准二阶锥约束，可在多项式时间内求得全局最优解（凸锥优化见<a href="18_appendix-advanced-math.html#sec-18-4-2">附录 C §18.4.2</a>，与 §5.4.1 共享求解框架）。</p>
 </li>
@@ -1059,12 +1059,12 @@ L(\vec w,\vec\lambda)
 &=\mathbf R_{nn}\vec w-\mathbf C\vec\lambda=\vec 0
 \implies\vec w=\mathbf R_{nn}^{-1}\mathbf C\vec\lambda,\\
 \vec f&=\mathbf C^H\vec w=(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)\vec\lambda
-\implies\vec\lambda=\mathbf G^{-1}\vec f\text{。}
+\implies\vec\lambda=\mathbf G^{-1}\vec f.
 \end{aligned}$$</p>
 <p>将 $\vec\lambda$ 代回驻点方程，得到 <strong>LCMV 闭式解</strong>：</p>
 <p>$$\begin{aligned}
 \mathbf G&=\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C,\\
-\vec w_{\mathrm{LCMV}}&=\mathbf R_{nn}^{-1}\mathbf C\mathbf G^{-1}\vec f\text{。}
+\vec w_{\mathrm{LCMV}}&=\mathbf R_{nn}^{-1}\mathbf C\mathbf G^{-1}\vec f.
 \end{aligned}\tag{5-11}$$</p>
 <p><strong>公式逐项代读（式 5-11）</strong>：$\mathbf C\in\mathbb C^{M\times K_c}$ 的每列对应一条空间约束，$\vec f\in\mathbb C^{K_c\times 1}$ 是对应期望复响应的共轭；$\mathbf G=\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C$ 是白化空间内的约束格拉姆矩阵，$\mathbf G^{-1}$ 协调多约束耦合，再经 $\mathbf R_{nn}^{-1}\mathbf C$ 映回权重。当 $K_c=1,\ \mathbf C=\vec a,\ \vec f=1$ 时精确退化为式(5-9) MVDR。</p>
 <p><strong>共轭约定与自由度账本</strong>：由于实际输出复响应为 $\vec w^H\vec c_k=f_k^*$，指定非实数复响应 $g_k$ 时传入 $\vec f$ 须先取共轭 $f_k=g_k^*$（专项核验见 <a href="#e05-01">E05-01</a>）。每增加一条独立约束就消耗 $1$ 个复自由度，留给自适应压噪的零空间维数降为 $M-K_c$；当 $K_c=M$ 时 $\vec w=(\mathbf C^H)^{-1}\vec f$ 退化为与 $\mathbf R_{nn}$ 无关的固定滤波器。</p>
@@ -1086,7 +1086,7 @@ L(\vec w,\vec\lambda)
 &=(\mathbf R_x^{-1}\vec a_x)\otimes(\mathbf R_y^{-1}\vec a_y),\\
 \vec w_{\mathrm{joint}}
 &=\frac{(\mathbf R_x^{-1}\vec a_x)\otimes(\mathbf R_y^{-1}\vec a_y)}{q_x q_y}\\
-&=\vec w_x\otimes\vec w_y\text{，}
+&=\vec w_x\otimes\vec w_y,
 \end{aligned}$$</p>
 <p>其中 $q_x=\vec a_x^H\mathbf R_x^{-1}\vec a_x$、$q_y=\vec a_y^H\mathbf R_y^{-1}\vec a_y$，求逆复杂度由 $O((M_x M_y)^3)$ 降至 $O(M_x^3+M_y^3)$。但面对斜向点干扰 $(\psi_{xi},\psi_{yi})$ 时，可分离方向图必为乘积 $B_x(\psi_x)B_y(\psi_y)$，置零只能令 $B_x(\psi_{xi})=0$ 或 $B_y(\psi_{yi})=0$，形成贯穿整列或整行的“十字零陷槽”，连带衰减旁向（手算见 <a href="#e05-17">E05-17</a>）。</p>
 <p><strong>双耳波束形成（BMVDR 坍缩与 BLCMV）</strong>：智能眼镜与助听器需输出左右两耳复谱 $Y_{\mathrm{L}}=\vec w_{\mathrm{L}}^H\vec x$、$Y_{\mathrm{R}}=\vec w_{\mathrm{R}}^H\vec x$。</p>
@@ -1097,7 +1097,7 @@ L(\vec w,\vec\lambda)
 &=\frac{Y_{\mathrm{R}}}{Y_{\mathrm{L}}}
 =\frac{\vec w_{\mathrm{R}}^H\vec x}{\vec w_{\mathrm{L}}^H\vec x}\\
 &=\frac{a_{\mathrm{R}}\,\vec w_0^H\vec x}{a_{\mathrm{L}}\,\vec w_0^H\vec x}
-=\frac{a_{\mathrm{R}}}{a_{\mathrm{L}}}\text{。}
+=\frac{a_{\mathrm{R}}}{a_{\mathrm{L}}}.
 \end{aligned}$$</p>
 <p>记两耳残留背景噪声为 $v_e=\vec w_e^H\vec n$，背景噪声耳间模平方相干度（Magnitude-Squared Coherence）定义为 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}\triangleq\frac{|\mathbb E[v_{\mathrm{L}}v_{\mathrm{R}}^*]|^2}{\mathbb E[|v_{\mathrm{L}}|^2]\,\mathbb E[|v_{\mathrm{R}}|^2]}$。代入共线权重后分子与分母精确相等：</p>
 <p>$$\begin{aligned}
@@ -1106,11 +1106,11 @@ L(\vec w,\vec\lambda)
 &\quad\times\bigl[(\vec w_{\mathrm{L}}^H\mathbf R_{nn}\vec w_{\mathrm{L}})(\vec w_{\mathrm{R}}^H\mathbf R_{nn}\vec w_{\mathrm{R}})\bigr]^{-1}\\
 &=|a_{\mathrm{L}}a_{\mathrm{R}}^*|^2(\vec w_0^H\mathbf R_{nn}\vec w_0)^2\\
 &\quad\times\bigl[|a_{\mathrm{L}}|^2|a_{\mathrm{R}}|^2(\vec w_0^H\mathbf R_{nn}\vec w_0)^2\bigr]^{-1}\\
-&\equiv 1\text{，}
+&\equiv 1,
 \end{aligned}$$</p>
 <p>全部干扰与残留环境声都被拉进目标同一方位。</p>
 <p>设强干扰的导向矢量（或 RTF）为 $\vec b\in\mathbb C^{M\times 1}$，其在左右参考耳的分量分别为 $b_{\mathrm{L}},b_{\mathrm{R}}$。为在压低干扰的同时保留干扰方位感，<strong>双耳 LCMV（BLCMV，<a href="https://sharongannot.group/wp-content/uploads/2021/04/2016030110.pdf">Hadad, Doclo &amp; Gannot, <em>IEEE/ACM TASLP</em>, 2016</a>）</strong>给定缩放因子 $\eta\in(0,1)$ 附加第二条线性约束：</p>
-<p>$$\vec w_e^H\vec a=a_e,\qquad \vec w_e^H\vec b=\eta b_e\qquad (e\in\{\mathrm{L},\mathrm{R}\})\text{。}\tag{5-12}$$</p>
+<p>$$\vec w_e^H\vec a=a_e,\qquad \vec w_e^H\vec b=\eta b_e\qquad (e\in\{\mathrm{L},\mathrm{R}\}).\tag{5-12}$$</p>
 <p>当 $\eta>0$ 且 $b_{\mathrm{L}},b_{\mathrm{R}}\ne 0$ 时，干扰衰减 $20\log_{10}(1/\eta)\ \mathrm{dB}$ 的同时精确保留双耳右/左复比 $b_{\mathrm{R}}/b_{\mathrm{L}}$（手算与试听见 <a href="#e05-18">E05-18</a>～<a href="#e05-20">E05-20</a>；穿戴阵双耳信号匹配 BSM 见<a href="14_spatial-wearable-arrays.html#sec-14-5">第 14 章 §14.5～§14.7</a>）。若改用均方误差准则，<strong>双耳多通道维纳滤波（BMWF）</strong>与部分噪声估计扩展（MWF-N）也在目标项中混入部分参考耳噪声，连续权衡降噪与空间线索保真（详见 <a href="https://hal.science/hal-00499178v1/document">Doclo 等, 2007</a> 与 <a href="https://doi.org/10.1109/TASL.2009.2028374">Cornelis 等, 2010</a>）。</p>
 <span id="sec-u-fb93744989" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-5-1">5.5.1 多通道维纳滤波与秩一目标模型</h3>
 <p>当强噪声频点允许轻微语音衰减以换取更大总误差下降时，<strong>语音失真加权多通道维纳滤波（SDW-MWF，<a href="https://hal.science/hal-00499178v1/document">Doclo 等, <em>Speech Communication</em>, 2007</a>）</strong>无需显式导向矢量，直接用参考麦选择向量 $\vec e_r\in\mathbb R^{M\times 1}$（第 $r$ 个分量为 $1$、其余全为 $0$）提取第 $r$ 支麦的干净目标声像 $s_{\mathrm{ref}}=\vec e_r^H\vec s$ 作为逼近目标。</p>
@@ -1119,12 +1119,12 @@ L(\vec w,\vec\lambda)
 J_s&=\mathbb E\!\left[\bigl|(\vec w-\vec e_r)^H\vec s\bigr|^2\right]\\
 &=(\vec w-\vec e_r)^H\mathbf R_{ss}(\vec w-\vec e_r),\\
 J_n&=\mathbb E\!\left[|\vec w^H\vec n|^2\right]
-=\vec w^H\mathbf R_{nn}\vec w\text{。}
+=\vec w^H\mathbf R_{nn}\vec w.
 \end{aligned}$$</p>
 <p>最小化标准加权代价 $J(\vec w)=J_s+\mu J_n$（$\mu>0$，避免 $\mu\to 0^+$ 时出现 $1/\mu$ 表观奇异），对 $\vec w^*$ 取 Wirtinger 梯度置零得 $\mathbf R_{ss}(\vec w-\vec e_r)+\mu\mathbf R_{nn}\vec w=\vec 0$，整理得闭式解：</p>
 <p>$$\begin{aligned}
 J(\vec w)&=J_s+\mu J_n,\\
-\vec w_{\mathrm{SDW}}&=(\mathbf R_{ss}+\mu\mathbf R_{nn})^{-1}\mathbf R_{ss}\vec e_r\text{。}
+\vec w_{\mathrm{SDW}}&=(\mathbf R_{ss}+\mu\mathbf R_{nn})^{-1}\mathbf R_{ss}\vec e_r.
 \end{aligned}\tag{5-13}$$</p>
 <p>当 $\mu=1$ 且 $\mathbb{E}[\vec s\vec n^H]=\mathbf 0$ 时，式(5-13)退化为标准 MMSE MWF；$\mu>1$ 偏重降噪，$\mu\lt 1$ 偏重保真，$\mu\to\infty$ 时 $\vec w_{\mathrm{SDW}}\to\vec 0$（关断输出而非趋近 MVDR）。若进一步满足<strong>秩一目标模型</strong> $\mathbf R_{ss}=\phi_s\vec a\vec a^H$ 且参考麦归一 $a_r=1$，则有 $\mathbf R_{ss}\vec e_r=\phi_s\vec a$。</p>
 <p>此时对 $(\mu\mathbf R_{nn}+\phi_s\vec a\vec a^H)^{-1}$ 应用 Sherman–Morrison 引理（<a href="00_math-foundations.html#sec-0-3-4">第 0 章 §0.3.4</a>），可将式(5-13)分解为 MVDR 波束串联单通道标量维纳后滤（<a href="https://doi.org/10.1186/s13634-016-0375-6">Grimm 等, 2016</a>）：</p>
@@ -1133,13 +1133,13 @@ J(\vec w)&=J_s+\mu J_n,\\
 &\quad=\Biggl(\frac{1}{\mu}\mathbf R_{nn}^{-1}\\
 &\qquad-\frac{\frac{\phi_s}{\mu^2}\mathbf R_{nn}^{-1}\vec a\vec a^H\mathbf R_{nn}^{-1}}{1+\frac{\phi_s}{\mu}q}\Biggr)\phi_s\vec a\\
 &\quad=\frac{\phi_s}{\mu+\phi_s q}\mathbf R_{nn}^{-1}\vec a\\
-&\quad=\frac{\phi_s q}{\mu+\phi_s q}\cdot\frac{\mathbf R_{nn}^{-1}\vec a}{q}\text{，}
+&\quad=\frac{\phi_s q}{\mu+\phi_s q}\cdot\frac{\mathbf R_{nn}^{-1}\vec a}{q},
 \end{aligned}$$</p>
 <p>即</p>
 <p>$$\begin{aligned}
 q&=\vec a^H\mathbf R_{nn}^{-1}\vec a,\qquad
 G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
-\vec w_{\mathrm{SDW}}&=G_\mu\vec w_{\mathrm{MVDR}}\text{。}
+\vec w_{\mathrm{SDW}}&=G_\mu\vec w_{\mathrm{MVDR}}.
 \end{aligned}\tag{5-14}$$</p>
 <p>其中 $\xi_{\mathrm{out}}=\phi_s q$ 恰是 MVDR 输出端先验信噪比，令 $\mu\to 0^+$ 得 $G_\mu\to 1$ 平滑收敛回无失真 MVDR。一旦强混响使目标协方差满秩（$\operatorname{rank}(\mathbf R_{ss})>1$），标量分解与秩一迹化简均不再成立，必须直接求解式(5-13)满秩方程（见 <a href="#e05-11">E05-11</a>）。</p>
 <span id="sec-u-b11411e989" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-5-2">5.5.2 Frost 波束形成器：时域约束更新</h3>
@@ -1148,20 +1148,20 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
 <p>$$\begin{aligned}
 \mathbf C&=\operatorname{blockdiag}(\vec 1_M,\ldots,\vec 1_M)
 =\mathbf I_J\otimes\vec 1_M\in\mathbb R^{MJ\times J},\\
-\mathbf C^H\vec w&=\vec f\text{。}
+\mathbf C^H\vec w&=\vec f.
 \end{aligned}$$</p>
 <p>定义最小范数静态特解 $\vec w_q=\mathbf C(\mathbf C^H\mathbf C)^{-1}\vec f$ 与约束零空间正交投影阵 $\mathbf P=\mathbf I_{MJ}-\mathbf C(\mathbf C^H\mathbf C)^{-1}\mathbf C^H$，它们满足 $\mathbf P^H=\mathbf P$、$\mathbf P^2=\mathbf P$、$\mathbf C^H\mathbf P=\mathbf 0$ 与 $\mathbf C^H\vec w_q=\vec f$。</p>
 <p>Frost 每步先走无约束梯度、再完整重投影以防有限字长舍入漂移。为区别于 §5.5.1 的失真权重 $\mu$，自适应步长记为 $\mu_{\mathrm{step}}>0$：</p>
 <p>$$\begin{aligned}
 \vec v[l]&=\vec w[l]-\mu_{\mathrm{step}}\vec x[l]y^*[l],\\
-\vec w[l+1]&=\mathbf P\vec v[l]+\vec w_q\text{。}
+\vec w[l+1]&=\mathbf P\vec v[l]+\vec w_q.
 \end{aligned}\tag{5-15}$$</p>
 <p><strong>均值收敛步长上界</strong>：记 LCMV 最优解为 $\vec w_{\mathrm{opt}}$，其满足可行分解 $\mathbf P\vec w_{\mathrm{opt}}+\vec w_q=\vec w_{\mathrm{opt}}$ 与最优化条件 $\mathbf P\mathbf R_{xx}\vec w_{\mathrm{opt}}=\mathbf P\mathbf C\vec\lambda=\vec 0$。</p>
 <p>定义均值权重误差 $\vec v_e[l]=\mathbb{E}[\vec w[l]]-\vec w_{\mathrm{opt}}$（落在零空间内，满足 $\mathbf P\vec v_e[l]=\vec v_e[l]$）。在标准独立假设下对式(5-15)取期望并代入 $\mathbb{E}[\vec w[l]]=\vec w_{\mathrm{opt}}+\vec v_e[l]$，消去 $\mathbf P\mathbf R_{xx}\vec w_{\mathrm{opt}}=\vec 0$ 得：</p>
 <p>$$\begin{aligned}
 \vec v_e[l+1]&=\mathbf P(\mathbf I-\mu_{\mathrm{step}}\mathbf R_{xx})\vec v_e[l]\\
 &=(\mathbf P-\mu_{\mathrm{step}}\mathbf P\mathbf R_{xx}\mathbf P)\vec v_e[l],\\
-0&\lt \mu_{\mathrm{step}}\lt \frac{2}{\lambda_{\max}(\mathbf P\mathbf R_{xx}\mathbf P)}\text{。}
+0&\lt \mu_{\mathrm{step}}\lt \frac{2}{\lambda_{\max}(\mathbf P\mathbf R_{xx}\mathbf P)}.
 \end{aligned}$$</p>
 <p>在 $\mathbf R_{xx}\succ\mathbf 0$ 的前提下，约束零空间内的全部特征模态均满足 $\lambda_k(\mathbf P\mathbf R_{xx}\mathbf P)>0$，并按 $(1-\mu_{\mathrm{step}}\lambda_k)^l$ 衰减；因此保证全部零空间模态均值收敛（$|1-\mu_{\mathrm{step}}\lambda_k|\lt 1$）的充要条件正是上式给出的步长上界。</p>
 <p>单步实/复约束手算核验见 <a href="#e05-06">E05-06</a>。下表对照 Frost 投影与下一节广义旁瓣对消器（GSC）：</p>
@@ -1206,7 +1206,7 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
 d&=\vec w_q^H\vec x,\qquad \vec u=\mathbf B^H\vec x,\\
 e&=d-\vec h^H\vec u=(\vec w_q-\mathbf B\vec h)^H\vec x,\\
 \vec w&=\vec w_q-\mathbf B\vec h,\\
-\mathbf C^H\vec w&=\mathbf C^H\vec w_q-(\mathbf C^H\mathbf B)\vec h=\vec f\text{。}
+\mathbf C^H\vec w&=\mathbf C^H\vec w_q-(\mathbf C^H\mathbf B)\vec h=\vec f.
 \end{aligned}\tag{5-16}$$</p>
 <p>工程构造 $\mathbf B$ 常用三类方案：① <strong>预对齐相邻差分矩阵 $\mathbf B_{\mathrm{diff}}$</strong>，为双对角 $\pm 1$ 实矩阵、零复数乘法，但列非正交会略增下支路条件数；② <strong>完整酉 QR 分解后 $M-K_c$ 列</strong>（$\mathbf B=\mathbf Q_2$），适用任意多约束且满足 $\mathbf B^H\mathbf B=\mathbf I$，可加速收敛；③ <strong>自适应阻塞矩阵（ABM）</strong>，在目标主导高 SPP 时段慢速追踪房间真实 RTF 扣净早期反射，在干扰时段冻结 ABM 并放开 $\vec h$ 更新。</p>
 <h3 id="sec-u-b0803a8ec8">算例 5-3：GSC 怎样减掉一份干扰副本</h3>
@@ -1220,13 +1220,13 @@ e&=d-\vec h^H\vec u=(\vec w_q-\mathbf B\vec h)^H\vec x,\\
 <p>$$\begin{aligned}
 h_{\mathrm{opt}}&=\frac{\mathbb{E}[ud^*]}{\mathbb{E}[|u|^2]},\\
 h_{\mathrm{opt}}^*&=\frac{g_u}{g_\ell}\approx +0.1068\mathrm{j}\\
-&\implies h_{\mathrm{opt}}\approx -0.1068\mathrm{j}\text{。}
+&\implies h_{\mathrm{opt}}\approx -0.1068\mathrm{j}.
 \end{aligned}\tag{5-17}$$</p>
 <p>验证对消：$h_{\mathrm{opt}}^*u\approx 0.0436+0.2043\mathrm{j}\implies e=d-h_{\mathrm{opt}}^*u=1.0000=s$。注意不应拿单帧强算 $h^*=d/u$，因为单帧清零会把目标一并抹杀（见 <a href="#e05-05">E05-05</a>）。</p>
 <ol start="5">
 <li><strong>在线复数 NLMS 逼近</strong>：第 $l$ 帧先算先验残差 $e_l=d_l-h_l^*u_l$，再做无约束步进（步长 $0\lt \mu_{\mathrm{step}}\lt 2$）：</li>
 </ol>
-<p>$$\Delta h_l=\mu_{\mathrm{step}}\frac{u_l e_l^*}{|u_l|^2+\varepsilon},\qquad h_{l+1}=h_l+\Delta h_l\text{。}\tag{5-18}$$</p>
+<p>$$\Delta h_l=\mu_{\mathrm{step}}\frac{u_l e_l^*}{|u_l|^2+\varepsilon},\qquad h_{l+1}=h_l+\Delta h_l.\tag{5-18}$$</p>
 <p>核对共轭位置：展开 $|e_l|^2=(d_l-h_l^*u_l)(d_l^*-h_l u_l^*)$，按 Wirtinger 法则（<a href="00_math-foundations.html#sec-0-4-1">第 0 章 §0.4.1</a>）有 $\partial|e_l|^2/\partial h_l^*=-u_l e_l^*$，故最速下降负共轭梯度增量正是 $+u_l e_l^*$。</p>
 <ol start="6">
 <li><strong>定量诊断目标泄漏</strong>：若说话人偏到 $\theta=2^\circ$，下支路漏入 $\mathbf B^H\vec a(2^\circ)=1-e^{+\mathrm{j}\pi\sin 2^\circ}\approx 0.0060-0.1094\mathrm{j}$（功率比约 $1.2\%$）。若目标发声段未冻结更新，NLMS 会把 $|h|$ 拉高到约 $9.1$，将主语音抵消成静音（试听对比见 <a href="#e05-10">E05-10</a>）。实用 GSC 通常配置三道保护：① 按高 SPP 冻结或缩步长；② 权重范数限幅（leaky NLMS 或球面投影）；③ 引入 ABM。</li>
@@ -1240,7 +1240,7 @@ h_{\mathrm{opt}}^*&=\frac{g_u}{g_\ell}\approx +0.1068\mathrm{j}\\
 J(\vec h)&=\mathbb E[|d-\vec h^H\vec u|^2]\\
 &=\mathbb E[|d|^2]-\vec h^H\vec r_{ud}-\vec r_{ud}^H\vec h+\vec h^H\mathbf R_{uu}\vec h,\\
 \frac{\partial J}{\partial\vec h^*}&=\mathbf R_{uu}\vec h-\vec r_{ud}=\vec 0
-\implies\vec h_{\mathrm{opt}}=\mathbf R_{uu}^{-1}\vec r_{ud}\text{。}
+\implies\vec h_{\mathrm{opt}}=\mathbf R_{uu}^{-1}\vec r_{ud}.
 \end{aligned}$$</p>
 <p><strong>第二步：前向核验两条投影恒等式</strong>。在 $\mathbf R_{nn}\succ\mathbf 0$ 下，将 $\vec h_{\mathrm{opt}}=\mathbf R_{uu}^{-1}\vec r_{ud}$ 代回 $\vec w_{\mathrm{GSC}}=\vec w_q-\mathbf B\vec h_{\mathrm{opt}}$，并与式(5-11) $\vec w_{\mathrm{LCMV}}=\mathbf R_{nn}^{-1}\mathbf C\mathbf G^{-1}\vec f$ 分别左乘 $\mathbf C^H$ 和 $\mathbf B^H\mathbf R_{nn}$：</p>
 <p>$$\begin{aligned}
@@ -1250,7 +1250,7 @@ J(\vec h)&=\mathbb E[|d-\vec h^H\vec u|^2]\\
 \mathbf B^H\mathbf R_{nn}\vec w_{\mathrm{GSC}}
 &=\vec r_{ud}-\mathbf R_{uu}\mathbf R_{uu}^{-1}\vec r_{ud}=\vec 0,\\
 \mathbf B^H\mathbf R_{nn}\vec w_{\mathrm{LCMV}}
-&=(\mathbf B^H\mathbf C)\mathbf G^{-1}\vec f=\vec 0\text{。}
+&=(\mathbf B^H\mathbf C)\mathbf G^{-1}\vec f=\vec 0.
 \end{aligned}$$</p>
 <p><strong>第三步：满秩消去与 MVDR 特例</strong>。两条恒等式合写为 $[\mathbf C,\,\mathbf R_{nn}\mathbf B]^H(\vec w_{\mathrm{GSC}}-\vec w_{\mathrm{LCMV}})=\vec 0$。若 $\mathbf C\vec\alpha+\mathbf R_{nn}\mathbf B\vec\beta=\vec 0$，左乘 $\mathbf B^H$ 并用 $\mathbf B^H\mathbf C=\mathbf 0$ 得 $(\mathbf B^H\mathbf R_{nn}\mathbf B)\vec\beta=\vec 0$。</p>
 <p>因 $\mathbf B^H\mathbf R_{nn}\mathbf B\succ\mathbf 0$ 必有 $\vec\beta=\vec 0$，进而由 $\mathbf C$ 列满秩得 $\vec\alpha=\vec 0$，说明方阵 $[\mathbf C,\,\mathbf R_{nn}\mathbf B]$ 可逆，证得 $\vec w_{\mathrm{GSC}}=\vec w_{\mathrm{LCMV}}$。特别地，单条目标约束（$K_c=1,\ \mathbf C=\vec a,\ \vec f=1$）时式(5-11)退化为式(5-9)，故单约束满零空间 GSC 收敛后的稳态权重与 <strong>MVDR 逐元素完全相等</strong>。</p>
@@ -1263,7 +1263,7 @@ J(\vec h)&=\mathbb E[|d-\vec h^H\vec u|^2]\\
     A&=\frac{1}{M}\sum_{i=1}^M\Phi_{ii},\qquad
     C=\frac{2}{M(M-1)}\sum_{1\le i\lt j\le M}\operatorname{Re}\Phi_{ij},\\
     \hat\phi_{n,\mathrm{in}}&=A-C,\qquad
-    \hat\Phi_{n,\mathrm{out}}=\hat\phi_{n,\mathrm{in}}\|\vec w\|_2^2\text{。}
+    \hat\Phi_{n,\mathrm{out}}=\hat\phi_{n,\mathrm{in}}\|\vec w\|_2^2.
     \end{aligned}\tag{5-19}$$</p>
 <p>只要 $\mathbf\Phi$ 由同一组非负权重快拍平均生成，$A-C$ 天然非负（见 <a href="#e05-07">E05-07</a>）；但前端未对齐或灵敏度失配会把目标误判成噪声。</p>
 </li>
@@ -1278,7 +1278,7 @@ J(\vec h)&=\mathbb E[|d-\vec h^H\vec u|^2]\\
 <p>$$\begin{aligned}
 \tilde\alpha_d(k,\ell)&=\alpha_d+(1-\alpha_d)\,p_n(k,\ell),\\
 \hat\lambda_d(k,\ell+1)&=\tilde\alpha_d(k,\ell)\hat\lambda_d(k,\ell)\\
-&\quad+\big(1-\tilde\alpha_d(k,\ell)\big)|Y(k,\ell)|^2\text{。}
+&\quad+\big(1-\tilde\alpha_d(k,\ell)\big)|Y(k,\ell)|^2.
 \end{aligned}\tag{5-20}$$</p>
 <p>式中 $\alpha_d\in(0,1)$ 为基准平滑系数：语音活跃（$p_n\to 1$）时 $\tilde\alpha_d\to 1$ 自动冻结噪声模板，噪声主导（$p_n\to 0$）时 $\tilde\alpha_d\to\alpha_d$ 快速跟踪新底噪。后续 <strong>IMCRA（<a href="https://israelcohen.com/wp-content/uploads/2018/05/SAP_Sep2003.pdf">Cohen, <em>IEEE TSAP</em>, 2003</a>）</strong>引入两轮粗筛进一步提升了弱语音边缘跟踪精度。经过帧对齐的 $1-p_n(k,\ell)$ 还可反哺前级 GSC 步长门控与 MVDR 噪声协方差更新。</p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-7-2">5.7.2 Wiener、LSA 与 OM-LSA 后置滤波（含图 51）</h3>
@@ -1286,7 +1286,7 @@ J(\vec h)&=\mathbb E[|d-\vec h^H\vec u|^2]\\
 <p>$$\begin{aligned}
 r&=\hat\lambda_d/\Phi_{yy},\qquad
 G=\max(1-r,G_{\min}),\qquad
-\hat S=GY\text{。}
+\hat S=GY.
 \end{aligned}\tag{5-21}$$</p>
 <p>对照式(5-14)可知：在理想秩一目标与一致统计下，MVDR 串联单通道 Wiener 后滤与联合 MWF 精确等价；实际工程中级联架构解耦清晰、算力极轻，而满秩 SDW-MWF 无需显式导向矢量。</p>
 <p>转向对数谱幅度准则时，定义单时频点的<strong>先验信噪比</strong> $\xi(k,\ell)=\phi_s(k,\ell)/\hat\lambda_d(k,\ell)$、<strong>后验信噪比</strong> $\gamma(k,\ell)=|Y(k,\ell)|^2/\hat\lambda_d(k,\ell)$ 与组合变量 $\nu=\frac{\xi}{1+\xi}\gamma$。</p>
@@ -1295,21 +1295,21 @@ G=\max(1-r,G_{\min}),\qquad
 G_{H_1}&=\frac{\xi}{1+\xi}\exp\!\left(\frac{1}{2}E_1(\nu)\right),\\
 E_1(\nu)&=\int_\nu^\infty\frac{e^{-t}}{t}\,\mathrm{d}t,\\
 \hat\xi(k,\ell)&=\alpha_{\mathrm{DD}}\frac{|G(k,\ell-1)Y(k,\ell-1)|^2}{\hat\lambda_d(k,\ell-1)}\\
-&\quad +(1-\alpha_{\mathrm{DD}})\max\!\big(\gamma(k,\ell)-1,\,0\big)\text{。}
+&\quad +(1-\alpha_{\mathrm{DD}})\max\!\big(\gamma(k,\ell)-1,\,0\big).
 \end{aligned}\tag{5-22}$$</p>
 <p>进一步结合无语音假设 $H_0: Y\sim\mathcal{CN}(0,\hat\lambda_d)$（先验无语音概率 $q_0=P(H_0)\in(0,1)$，赋地板增益 $G_{\min}$）与语音存在假设 $H_1: Y\sim\mathcal{CN}(0,\hat\lambda_d+\phi_s)$（条件增益 $G_{H_1}$）。代入圆对称复高斯概率密度 $f(Y;\sigma^2)=\frac{1}{\pi\sigma^2}\exp(-|Y|^2/\sigma^2)$，似然比 $\Lambda=f_0(Y)/f_1(Y)$ 化简为</p>
 <p>$$\begin{aligned}
 \Lambda=\frac{f_0(Y)}{f_1(Y)}
 &=\frac{\hat\lambda_d+\phi_s}{\hat\lambda_d}\\
 &\quad\times\exp\!\left[-|Y|^2\left(\frac{1}{\hat\lambda_d}-\frac{1}{\hat\lambda_d+\phi_s}\right)\right]\\
-&=(1+\xi)\exp\!\left(-\gamma\frac{\xi}{1+\xi}\right)\text{。}
+&=(1+\xi)\exp\!\left(-\gamma\frac{\xi}{1+\xi}\right).
 \end{aligned}$$</p>
 <p>再由贝叶斯公式得后验存在概率 $p_s=P(H_1\mid Y)$。最小化全概率对数幅度均方误差 $\mathbb{E}[(\ln|S|-\ln|\hat S|)^2\mid Y]$ 形式上对应后验期望 $p_s\mathbb{E}[\ln|S|\mid Y,H_1]+(1-p_s)\mathbb{E}[\ln|S|\mid Y,H_0]$。</p>
 <p>由于 $H_0$ 下 $S=0$ 会令无约束 $\ln|S|$ 发散至 $-\infty$，OM-LSA 在 $H_0$ 下施加地板增益 $G_{H_0}=G_{\min}$，以 $\ln(G_{\min}|Y|)$ 替代 $H_0$ 条件项。整理得 $\ln G=p_s\ln G_{H_1}+(1-p_s)\ln G_{\min}$，两边取指数给出 <strong>OM-LSA 几何组合增益</strong>（Cohen &amp; Berdugo, 2001）：</p>
 <p>$$\begin{aligned}
 \Lambda&=(1+\xi)\exp\!\left(-\frac{\gamma\xi}{1+\xi}\right),\qquad
 p_s=\left[1+\frac{q_0}{1-q_0}\Lambda\right]^{-1},\\
-G&=G_{H_1}^{p_s}G_{\min}^{1-p_s}\text{。}
+G&=G_{H_1}^{p_s}G_{\min}^{1-p_s}.
 \end{aligned}\tag{5-23}$$</p>
 <p><strong>手算检验与图 51 解读</strong>：取 $\xi=3$、$\gamma=4$，则 $\nu=3$、似然比 $\Lambda=4e^{-3}\approx 0.199148$，按式(5-22)算得 $E_1(3)\approx 0.01305\implies G_{H_1}\approx 0.7549$。</p>
 <p>为纯粹隔离概率与几何组合行为，图 51 固定条件增益 $G_{H_1}=0.8$、地板 $G_{\min}=0.1$：当 $q_0=0.5$ 时 $p_s\approx 0.833925$、$G\approx 0.566382$；当先验偏向有语音（$q_0=0.2$）时，同一观测 $\gamma=4$ 下后验升至 $p_s\approx 0.952574$、$G\approx 0.724870$。</p>
@@ -1340,7 +1340,7 @@ G&=G_{H_1}^{p_s}G_{\min}^{1-p_s}\text{。}
 \int_{S^2} Y_l^{m*}(\Omega)Y_p^q(\Omega)\,\mathrm{d}\Omega&=\delta_{lp}\delta_{mq},\\
 p(\Omega)&\approx\sum_{l=0}^N\sum_{m=-l}^l p_{lm}Y_l^m(\Omega),\\
 p_{lm}&=b_l(\kappa R)Y_l^{m*}(\Omega_s),\\
-b_l^{\mathrm{open}}(\kappa R)&=4\pi\mathrm{j}^l j_l(\kappa R)\text{。}
+b_l^{\mathrm{open}}(\kappa R)&=4\pi\mathrm{j}^l j_l(\kappa R).
 \end{aligned}\tag{5-24}$$</p>
 <p><strong>公式逐项代读（式 5-24）</strong>：</p>
 <ul>
@@ -1350,7 +1350,7 @@ b_l^{\mathrm{open}}(\kappa R)&=4\pi\mathrm{j}^l j_l(\kappa R)\text{。}
 </ul>
 <p>剥离频率与半径依赖的纯方向系数为 $\varphi_{lm}=p_{lm}/b_l(\kappa R)\approx Y_l^{m*}(\Omega_s)$。如<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2</a> 式(18-20) 朗斯基行列式（Wronskian）所证（直观曲线对比见<a href="18_appendix-advanced-math.html#sec-18-6-3">附录 C §18.6.3 图 89</a>），悬空<strong>开放球</strong>会在球贝塞尔零点 $j_l(\kappa R)=0$ 处出现声压驻波盲区——例如半径 $R=4.2\ \mathrm{cm}$ 的零阶零点落在 $\kappa R=\pi$，即 $f=c/(2R)\approx 4083\ \mathrm{Hz}$。</p>
 <p>商用球阵（如 $32$ 麦 Eigenmike）将麦克风齐平嵌在实心<strong>刚性球壳</strong>表面。在 $e^{+\mathrm{j}\omega t}$ 时间约定下，向外散射波取 $l$ 阶第二类球汉克尔函数 $h_l^{(2)}$，施加硬边界条件 $\left.\frac{\partial p}{\partial r}\right|_{r=R}=0$ 导出径向权重，式中撇号表示对无量纲自变量求导 $h_l^{(2)\prime}(\kappa R)\triangleq\left.\frac{\mathrm d h_l^{(2)}(z)}{\mathrm d z}\right|_{z=\kappa R}$：</p>
-<p>$$b_l^{\mathrm{rigid}}(\kappa R)=\frac{4\pi\mathrm{j}^{l-1}}{(\kappa R)^2 h_l^{(2)\prime}(\kappa R)}\text{。}$$</p>
+<p>$$b_l^{\mathrm{rigid}}(\kappa R)=\frac{4\pi\mathrm{j}^{l-1}}{(\kappa R)^2 h_l^{(2)\prime}(\kappa R)}.$$</p>
 <p>它的模长在全部正频率上严格大于零，彻底根除了开球内部特征零点，并在高频提供最高约 $+6\ \mathrm{dB}$ 的表面反射增益。二维均匀圆阵的平行工具为相位模式处理，单环开放圆阵的柱贝塞尔零点则可通过刚性圆柱障板或同心多环圆阵（CCMA，<a href="https://doi.org/10.1109/TASLP.2018.2862826">Huang, Chen &amp; Benesty, <em>IEEE/ACM TASLP</em>, 2018</a>）规避。</p>
 <p><strong>轴对称球谐波束与三维旋转不变性</strong>：拿到径向均衡后的方向模态 $\varphi_{lm}=Y_l^{m*}(\Omega_s)$ 后，为任意期望立体角 $\Omega_0$ 赋予阶次实权重 $c_l$ 与共轭匹配权重 $w_{lm}^*=c_l Y_l^m(\Omega_0)$。将各阶求和并代入<a href="18_appendix-advanced-math.html#sec-18-6-3">附录 C §18.6.3 式(18-21)</a> 的<strong>球谐函数加法定理</strong>，得到波束响应：</p>
 <p>$$\begin{aligned}
@@ -1358,7 +1358,7 @@ y(\Omega_0,\Omega_s)
 &=\sum_{l=0}^{N}\sum_{m=-l}^{l} w_{lm}^*\,\varphi_{lm}\\
 &=\sum_{l=0}^{N} c_l\sum_{m=-l}^{l} Y_l^m(\Omega_0)\,Y_l^{m*}(\Omega_s)\\
 &=\sum_{l=0}^{N} c_l\,\frac{2l+1}{4\pi}\,P_l(\cos\Theta)\qquad
-\bigl(\cos\Theta=\vec u_0^\top\vec u_s\bigr)\text{。}
+\bigl(\cos\Theta=\vec u_0^\top\vec u_s\bigr).
 \end{aligned}$$</p>
 <p>这一结果只取决于入射方向 $\Omega_s$ 与期望指向 $\Omega_0$ 的空间夹角 $\Theta$，与绝对方位角和俯仰角完全无关——这就是球阵<strong>三维旋转不变性</strong>的代数根源。由 $\sum_{l=0}^N(2l+1)=(N+1)^2$ 与 $P_l(1)=1$，取等阶正则权重 $c_l=\frac{4\pi}{(N+1)^2}$ 既保证目标方向 $y(0)=1$，又达到 $N$ 阶三维弥散场最大指向因数 $Q_{\max}=(N+1)^2$。</p>
 <p>代算最低非平凡阶 $N=1$：此时 $c_0=c_1=4\pi/4=\pi$，代入 $P_0(x)=1$、$P_1(x)=x$ 得 $y(\Theta)=\frac{1}{4}(1+3\cos\Theta)$，恰是零陷位于 $109.47^\circ$、指向因数 $Q=(1+1)^2=4$（$6.02\ \mathrm{dB}$）的三维超心形，朝天顶、水平或任意斜角转向时波束形状丝毫不变（印证 §5.10.1 中刚性球阵优于长线阵端射的实测结果）。</p>
@@ -1374,7 +1374,7 @@ y(\Omega_0,\Omega_s)
 1 & -1 & -1 & 1
 \end{bmatrix},\\
 \mathbf Y_{\mathrm{tet}}^\top\mathbf Y_{\mathrm{tet}}
-&=\frac{1}{\pi}\mathbf I_4\text{。}
+&=\frac{1}{\pi}\mathbf I_4.
 \end{aligned}$$</p>
 <p>四列彼此严格正交且范数相等，矩阵二范数条件数达到理论最优值 $\kappa_2(\mathbf Y_{\mathrm{tet}})=1$，单次转置缩放 $\hat{\vec p}_{\mathrm{lm}}=\pi\mathbf Y_{\mathrm{tet}}^\top\vec p$ 即可无失真分离 $4$ 个一阶模态。反观若把 $4$ 支麦全摆在水平赤道（$z_q\equiv 0$），第 $4$ 列恒为零，秩跌为 $3$ 而彻底失去垂直分辨力（完整奇异值对照见 <a href="#e05-09">E05-09</a>）。</p>
 <p><strong>低频模态 WNG 悬崖与 Tikhonov 径向正则化</strong>：在低频 $\kappa R\ll 1$ 处，球贝塞尔渐近式为 $j_l(\kappa R)\sim\frac{(\kappa R)^l}{(2l+1)!!}$，双阶乘 $(2l+1)!!=1\cdot 3\cdot 5\cdots(2l+1)$。开球与刚性球第 $l$ 阶径向权重模长均按 $\lvert b_l(\kappa R)\rvert\propto(\kappa R)^l$ 衰减（刚性球对 $l\ge 1$ 仅提供 $\frac{2l+1}{l+1}$ 倍常数增益）。若直接用 $1/b_l(\kappa R)$ 做无正则径向逆滤波，第 $l$ 阶白噪声功率按</p>
@@ -1382,7 +1382,7 @@ y(\Omega_0,\Omega_s)
 <p>急剧放大——频率每降低一个倍频程，白噪声放大 <strong>$+6l\ \mathrm{dB}$</strong>，例如 $l=3$ 达 $+18\ \mathrm{dB/oct}$、$l=4$ 达 $+24\ \mathrm{dB/oct}$，与 §5.3.1 的 $N$ 阶差分噪声悬崖完全同源。工程上采用 <strong>Tikhonov 正则化逆径向滤波器</strong>（<a href="00_math-foundations.html#sec-0-3-3">第 0 章 §0.3.3</a>）：</p>
 <p>$$\begin{aligned}
 d_l(\kappa R)&=\frac{b_l^*(\kappa R)}{\lvert b_l(\kappa R)\rvert^2+\beta^2},\\
-|d_l(\kappa R)|&=\frac{|b_l|}{|b_l|^2+\beta^2}\le\frac{1}{2\beta}\text{。}
+|d_l(\kappa R)|&=\frac{|b_l|}{|b_l|^2+\beta^2}\le\frac{1}{2\beta}.
 \end{aligned}$$</p>
 <p>上述放大上限由均值不等式 $|b_l|^2+\beta^2\ge 2\beta|b_l|$ 导出：峰值 $1/(2\beta)$ 恰在 $|b_l(\kappa R)|=\beta$ 处取到，极低频时增益平滑回落至 $0$。因此选定正则化参数 $\beta$ 就直接封死了单模态最大白噪声放大倍数（例如封顶 $20\ \mathrm{dB}$ 即 $10$ 倍对应 $\beta=0.05$），并可配合频带策略在 $\kappa R\gtrsim l$ 后逐阶解锁第 $l$ 阶模态。</p>
 <p>完整球谐波束形成按五步实现：</p>
@@ -1395,21 +1395,21 @@ d_l(\kappa R)&=\frac{b_l^*(\kappa R)}{\lvert b_l(\kappa R)\rvert^2+\beta^2},\\
 </ol>
 <p>需要注意一条硬物理边界：一旦高频超过 $\kappa R>N$，高于 $N$ 阶的未采样空间谐波会混叠折返进低阶通道，破坏模态正交性与零陷深度。一阶全景声（FOA）ACN/SN3D 标准、A-to-B 编码与头部追踪逆旋转详见<a href="14_spatial-wearable-arrays.html#sec-14-2">第 14 章 §14.2～§14.4</a>。</p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-5-9">5.9 深度神经网络（DNN）波束形成</h2>
-<p>传统自适应波束在非平稳强噪声与重叠语音下最难稳定估计 $\mathbf R_{nn}$ 与 $\mathbf R_{ss}$。<strong>掩码统计混合波束形成（Mask-based Beamforming）</strong>让神经网络预测实数非负时频掩码 $m_s(k,\ell), m_n(k,\ell)\in[0,1]$，再送回解析线性代数层求多麦权重，兼具 DNN 的时频判别力与解析波束的无失真、跨几何泛化优势。</p>
+<p>传统自适应波束在非平稳强噪声与重叠语音下最难稳定估计 $\mathbf R_{nn}$ 与 $\mathbf R_{ss}$。<strong>掩码统计混合波束形成（Mask-based Beamforming）</strong>让神经网络预测实数非负时频掩码 $m_s(k,\ell), m_n(k,\ell)\in[0,1]$，再用这些掩码对录音中的多麦快拍加权，估计空间协方差并据此求权。MVDR 的单位响应约束仅针对指定导向；若实际目标的传递函数与之失配，输出中的目标仍可能被削弱。</p>
 <p><img alt="图97：神经时频掩码导引解析波束形成（混合架构桥）" src="../figures/fig97_mask_guided_beamforming.png" onerror="this.alt+='（图缺失）'" /></p>
 <p><strong>怎么读图 97</strong>：全图分上下两条清晰支路。上方蓝虚线框为<strong>非线性统计旁路</strong>：网络从多通道 STFT 特征 $\vec x(k,\ell)$ 预测目标与噪声掩码 $m_s(k,\ell), m_n(k,\ell)$，加权汇总空间协方差 $\hat{\mathbf R}_{ss}(k),\hat{\mathbf R}_{nn}(k)$，再由解析层求解复权重 $\vec w(k)$。</p>
-<p>下方绿实线框为<strong>严格线性滤波主路</strong>：原始多通道复频谱不经任何神经网络改写，直接与注入的复权重做内积 $\vec w^H\vec x$ 后经 iSTFT 还原波形 $\hat s[n]$，从而零非线性畸变、保留语音自然度并高度兼容后端 ASR。</p>
+<p>下方绿实线框把解析层给出的权重应用于原始多通道复谱，再经逆 STFT 得到输出估计 $\hat s[n]$。固定权重时，内积 $\vec w^H\vec x$ 对输入是线性的。如果用当前录音估计掩码，更换输入也会改变权重，整个系统一般不满足线性叠加。评价目标语音保真度时，应在同一段录音上分别核对目标响应、听感和后端识别错误率。</p>
 <p>固定频点 $k$，记类别 $c\in\{s,n\}$ 的掩码权重和 $W_c=\sum_\ell m_{c,\ell}$ 及保护地板 $\epsilon>0$，批处理掩码加权空间协方差矩阵（SCM）为</p>
 <p>$$\begin{aligned}
 D_c&=\max(W_c,\epsilon),\\
 \mathbf Q_c&=\sum_\ell m_{c,\ell}\vec x_\ell\vec x_\ell^H,\qquad
-\hat{\mathbf R}_{cc}=\mathbf Q_c/D_c\text{。}
+\hat{\mathbf R}_{cc}=\mathbf Q_c/D_c.
 \end{aligned}\tag{5-25}$$</p>
 <p>掩码须为实数非负标量以保证 $\hat{\mathbf R}_{cc}$ 厄米半正定（<a href="#e05-12">E05-12</a> 验证负掩码与有效样本量 $N_{\mathrm{eff}}$ 边界）。实时流式通话将批求和改为带遗忘因子 $\lambda_{\mathrm{f}}\in(0,1)$ 的因果递推：</p>
 <p>$$\begin{aligned}
 \hat{\mathbf R}_{cc}[\ell]
 &=\lambda_{\mathrm{f}}\hat{\mathbf R}_{cc}[\ell-1]\\
-&\quad+(1-\lambda_{\mathrm{f}})m_{c,\ell}\vec x_\ell\vec x_\ell^H\text{，}
+&\quad+(1-\lambda_{\mathrm{f}})m_{c,\ell}\vec x_\ell\vec x_\ell^H,
 \end{aligned}$$</p>
 <p>空掩码或矩阵病态时平滑回退至上一组有效权重、DSB 或参考麦直通。</p>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-9-1">5.9.1 实用 RTF 估计（CS vs CW）与掩码波束的代数统一</h3>
@@ -1422,7 +1422,7 @@ D_c&=\max(W_c,\epsilon),\\
 \tilde{\mathbf R}_{xx}&=\hat{\mathbf R}_{nn}^{-1/2}\hat{\mathbf R}_{xx}\hat{\mathbf R}_{nn}^{-H/2},\\
 \vec v_{\max}&=\operatorname{PEV}(\tilde{\mathbf R}_{xx}),\\
 \hat{\vec d}&=\hat{\mathbf R}_{nn}^{1/2}\vec v_{\max},\qquad
-\hat{\vec a}_{\mathrm{CW}}=\hat{\vec d}/\hat d_r\text{。}
+\hat{\vec a}_{\mathrm{CW}}=\hat{\vec d}/\hat d_r.
 \end{aligned}\tag{5-26}$$</p>
 <p>验证白化域机理：当 $\mathbf R_{xx}=\phi_s\vec b\vec b^H+\mathbf R_{nn}$ 时，$\tilde{\mathbf R}_{xx}=\phi_s(\mathbf R_{nn}^{-1/2}\vec b)(\mathbf R_{nn}^{-1/2}\vec b)^H+\mathbf I_M$。任意空间有色噪声 $\mathbf R_{nn}$ 都被精准拉平为单位白底 $\mathbf I_M$，唯一主特征向量严格共线于 $\mathbf R_{nn}^{-1/2}\vec b$，左乘 $\mathbf R_{nn}^{1/2}$ 即无偏复原 $\vec b$，全程只在正定矩阵上运算，避免了 CS 相减非半正定的问题。</p>
 <p>除了显式先估 RTF 再代式(5-9)，另外两条掩码波束主力路线是<strong>广义特征值（GEV）+ 盲解析归一化（BAN，<a href="https://doi.org/10.1109/TASL.2007.898454">Warsitz &amp; Haeb-Umbach, <em>IEEE TASLP</em>, 2007</a>）</strong>与 <strong>Souden 迹归一化 MVDR（<a href="https://doi.org/10.1109/TASL.2009.2025790">Souden, Benesty &amp; Affes, <em>IEEE TASLP</em>, 2010</a>）</strong>。</p>
@@ -1434,33 +1434,33 @@ D_c&=\max(W_c,\epsilon),\\
 &\qquad-(\vec v^H\hat{\mathbf R}_{ss}\vec v)\,\hat{\mathbf R}_{nn}\vec v\Bigr]=\vec 0,\\
 &\iff \hat{\mathbf R}_{ss}\vec v=\lambda\hat{\mathbf R}_{nn}\vec v,\\
 &\lambda=\frac{\vec v^H\hat{\mathbf R}_{ss}\vec v}{\vec v^H\hat{\mathbf R}_{nn}\vec v}
-=\mathrm{SNR}_{\mathrm{out}}(\vec v)\text{。}
+=\mathrm{SNR}_{\mathrm{out}}(\vec v).
 \end{aligned}$$</p>
 <p>因此最大输出信噪比恰为最大广义特征值 $\lambda_{\max}$，对应的广义特征向量 $\vec v$ 即裸 GEV 权重。需要注意，若把 $\vec v$ 乘上任意非零复标量 $c(k)=|c(k)|e^{\mathrm j\varphi_c(k)}$，分子分母同乘 $|c(k)|^2$ 精确约去，广义特征方程与窄带输出 SNR 纹丝不动。由于数值求解器在每个频点 $k$ 返回的复尺度与相角 $c(k)$ 彼此独立任意，裸 GEV 直接输出会造成剧烈的跨频幅度起伏与相位错乱，必须配合归一化后滤（如 BAN）或改用 Souden MVDR：</p>
 <p>$$\begin{aligned}
 \hat{\mathbf R}_{ss}\vec v&=\lambda_{\max}\hat{\mathbf R}_{nn}\vec v,\\
 g_{\mathrm{BAN}}&=\frac{\sqrt{\|\hat{\mathbf R}_{nn}\vec v\|_2^2/M}}{\vec v^H\hat{\mathbf R}_{nn}\vec v},\\
 \vec w_{S,r}&=\frac{\hat{\mathbf R}_{nn}^{-1}\hat{\mathbf R}_{ss}\vec e_r}
-{\operatorname{tr}(\hat{\mathbf R}_{nn}^{-1}\hat{\mathbf R}_{ss})}\text{。}
+{\operatorname{tr}(\hat{\mathbf R}_{nn}^{-1}\hat{\mathbf R}_{ss})}.
 \end{aligned}\tag{5-27}$$</p>
 <p><strong>五路波束形成器的代数统一（秩一目标下相差标量后滤）</strong>：设目标满足秩一模型 $\mathbf R_{ss}=\phi_s\vec b\vec b^H$、参考麦归一 RTF 为 $\vec a=\vec b/b_r$、$\mathbf R_{xx}=\mathbf R_{nn}+\mathbf R_{ss}$ 且记 $q_b=\vec b^H\mathbf R_{nn}^{-1}\vec b$。</p>
 <p>全章五类主流波束 <strong>MVDR、MPDR、GSC、GEV 与秩一 SDW-MWF</strong> 全部共线于同一最优空间方向 $\mathbf R_{nn}^{-1}\vec b$，拥有相同最大输出信噪比 $\phi_s q_b$，仅相差逐频复标量后滤；下式利用了迹的循环不变性 $\operatorname{tr}(\mathbf R_{nn}^{-1}\vec b\vec b^H)=\vec b^H\mathbf R_{nn}^{-1}\vec b=q_b$：</p>
 <p>$$\begin{aligned}
-&\text{MPDR / GSC：}\\
+&\text{MPDR / GSC:}\\
 &\quad\vec w_{\mathrm{MPDR}}=\vec w_{\mathrm{GSC}}=\vec w_{\mathrm{MVDR}}
 =\frac{b_r^*\mathbf R_{nn}^{-1}\vec b}{q_b},\\
-&\text{GEV：}\\
+&\text{GEV:}\\
 &\quad\phi_s(\vec b^H\vec v)\vec b=\lambda\mathbf R_{nn}\vec v
 \implies\vec v=c\,\mathbf R_{nn}^{-1}\vec b,\\
-&\text{Souden：}\\
+&\text{Souden:}\\
 &\quad\operatorname{tr}(\mathbf R_{nn}^{-1}\mathbf R_{ss})
 =\phi_s\operatorname{tr}(\mathbf R_{nn}^{-1}\vec b\vec b^H)\\
 &\qquad=\phi_s q_b,\\
 &\quad\vec w_{S,r}=\frac{\phi_s b_r^*\mathbf R_{nn}^{-1}\vec b}{\phi_s q_b}
 =\vec w_{\mathrm{MVDR}},\\
-&\text{SDW-MWF：}\\
+&\text{SDW-MWF:}\\
 &\quad\vec w_{\mathrm{SDW}}=\frac{\phi_s q_b}{\mu+\phi_s q_b}\,\vec w_{\mathrm{MVDR}}
-\quad\text{（见式 5-14）。}
+\quad\text{(见式 5-14).}
 \end{aligned}$$</p>
 <p><strong>$g_{\mathrm{BAN}}$ 的三步正向盲推导</strong>：裸 GEV 没有指定参考麦，也不知道未知的 $\vec b$ 与任意复因子 $c=|c|e^{\mathrm j\varphi_c}\ne 0$。BAN 的目标是盲恢复阵列均方根幅频增益，即希望缩放后满足 $|\vec w_{\mathrm{BAN}}^H\vec b|=\|\vec b\|_2/\sqrt M$（各麦等幅时模为 $1$）：</p>
 <ol>
@@ -1477,7 +1477,7 @@ g_{\mathrm{BAN}}
 &=g_{\mathrm{BAN}}\vec v
 =e^{\mathrm j\varphi_c}\frac{\mathbf R_{nn}^{-1}\vec b}{q_b}\cdot\frac{\|\vec b\|_2}{\sqrt M},\\
 \vec w_{\mathrm{BAN}}^H\vec b
-&=e^{-\mathrm j\varphi_c}\frac{\|\vec b\|_2}{\sqrt M}\text{。}
+&=e^{-\mathrm j\varphi_c}\frac{\|\vec b\|_2}{\sqrt M}.
 \end{aligned}$$</p>
 <p>因 $g_{\mathrm{BAN}}>0$ 是实数，它只能抵消模长 $|c|$ 而无法校正特征向量的任意相位 $e^{\mathrm j\varphi_c}$，经共轭内积后对参考麦声像 $b_r S$ 留下复响应 $e^{-\mathrm j\varphi_c}\frac{\|\vec b\|_2/\sqrt M}{b_r}$。五种掩码波束形态对照如下：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -1701,7 +1701,7 @@ g_{\mathrm{BAN}}
 </table></div>
 <p><strong>工程选型三台阶</strong>：第一台阶（DSB/超指向/DMA）纯几何无收敛延迟，按孔径与 WNG 余量取舍；第二台阶（MVDR/LCMV/GSC/MWF/SDW-MWF）靠在线二阶统计追打未知干扰，首要工程约束是防止目标泄漏；第三台阶（掩码解析混合 / 全神经空谱滤波）解决非平稳干扰与重叠语音下的统计估计难题，工业高可靠远场识别与会议仍广泛首选“因果掩码 + CW/Souden MVDR + WNG 保护”。</p>
 <p>以参考麦 $\vec e_r$ 为基准，线性波束的<strong>噪声降低量</strong>定义为</p>
-<p>$$\mathrm{NR}_{\mathrm{ref}}=10\log_{10}\frac{\vec e_r^H\mathbf R_{nn}\vec e_r}{\vec w^H\mathbf R_{nn}\vec w}\text{。}\tag{5-28}$$</p>
+<p>$$\mathrm{NR}_{\mathrm{ref}}=10\log_{10}\frac{\vec e_r^H\mathbf R_{nn}\vec e_r}{\vec w^H\mathbf R_{nn}\vec w}.\tag{5-28}$$</p>
 <p>汇报 $\mathrm{NR}_{\mathrm{ref}}$ 时应同时给出真实目标增益 $20\log_{10}|\vec w^H\vec a_{\mathrm{true}}|$ 与输出 SINR，防止靠整体缩小权重虚抬降噪分贝。</p>
 <h3 id="sec-u-9c4e3959ec">同输入算例：零陷、WNG 与目标损伤</h3>
 <p>取四麦 ULA，阵元坐标为 $x=[0,0.04,0.08,0.12]\ \mathrm{m}$，声速 $c=343\ \mathrm{m/s}$，频率 $f=2\ \mathrm{kHz}$。名义设计指向 $0^\circ$、<strong>真实目标偏至 $10^\circ$</strong>（功率 $1$），点干扰位于 $40^\circ$（功率 $10$），单麦白噪方差 $1$，单麦输入 SINR 约 $-10.41\ \mathrm{dB}$。</p>
@@ -1710,7 +1710,7 @@ g_{\mathrm{BAN}}
 P_s&=|\vec w^H\vec a_{10}|^2,\qquad
 P_i=10|\vec w^H\vec a_{40}|^2,\\
 P_{in}&=P_i+\|\vec w\|_2^2,\qquad
-\mathrm{SINR}_{\mathrm{out}}=10\log_{10}(P_s/P_{in})\text{。}
+\mathrm{SINR}_{\mathrm{out}}=10\log_{10}(P_s/P_{in}).
 \end{aligned}\tag{5-29}$$</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
@@ -1874,7 +1874,7 @@ P_{in}&=P_i+\|\vec w\|_2^2,\qquad
 <p><strong>参考答案</strong>：记 $h=11+\varepsilon$，有 $\mathbf R_\varepsilon=\begin{bmatrix}h&-10\mathrm j\\+10\mathrm j&h\end{bmatrix}$、$\det\mathbf R_\varepsilon=h^2-100$，得 $\mathbf R_\varepsilon^{-1}\vec a=\frac{1}{h^2-100}[h+10\mathrm j,\,h-10\mathrm j]^\top$ 与 $q=\frac{2h}{h^2-100}$。代入式(5-9)约去行列式并算 $\|\vec w_\varepsilon\|_2^2=1/2+50/h^2$，得闭式解：</p>
 <p>$$\begin{aligned}
 \vec w_\varepsilon&=\big[\tfrac12+5\mathrm{j}/h,\ \tfrac12-5\mathrm{j}/h\big]^\top,\\
-G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}\text{。}
+G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}.
 \end{aligned}\tag{5-30}$$</p>
 <p>要求 $\|\vec w_\varepsilon\|_2^2\le 1/1.6=5/8\iff 50/h^2\le 1/8\iff h^2\ge 400\iff h\ge 20$，故最小绝对加载量 $\varepsilon^\star=20-11=9$。因 $\operatorname{tr}(\mathbf R_{nn})/2=11$，相对加载 $\alpha_{\mathrm{dl}}^\star=9/11\approx 0.818182$，下表四组加载均代回未加载 $\mathbf R_{nn}$ 核算：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
@@ -1954,7 +1954,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}\text{。}
     &\quad=\sum_{1\le i\lt j\le M}\bigl(\Phi_{ii}+\Phi_{jj}-2\operatorname{Re}\Phi_{ij}\bigr)\\
     &\quad=(M-1)\sum_{i=1}^M\Phi_{ii}
       -2\sum_{1\le i\lt j\le M}\operatorname{Re}\Phi_{ij}\\
-    &\quad=M(M-1)(A-C)\text{。}
+    &\quad=M(M-1)(A-C).
     \end{aligned}$$</p>
 <p>两边除以 $M(M-1)$ 得 $A-C=\frac{1}{M(M-1)}\sum_{i\lt j}\hat{\mathbb{E}}[\lvert x_i-x_j\rvert^2]\ge 0$（本题三对差分均方为 $11/3,14/3,7/3$，除以 $6$ 恰为 $16/9$），保证同权平滑下非负；但无噪失配 $[1,0.8]^\top$ 与未对齐 $[1,+\mathrm{j}]^\top$ 分别产生虚假噪声估计 $0.02$ 与 $1$。</p>
 </li>
@@ -2120,7 +2120,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}\text{。}
 <h3 id="sec-u-1053dad59f">E05-13：最坏范数球约束为什么不保持名义单位响应？</h3>
 <p>双麦名义导向 $\vec a_0=[1,1]^\top$，白噪声 $\mathbf R_{nn}=\mathbf I_2$，不确定球 $\|\vec e\|_2\le\epsilon=0.2$。不用凸优化求解器，解析求解 §5.4.1 的最差情况优化问题并核验名义响应与真实 $G_{\mathrm{WNG}}$。</p>
 <p><strong>参考答案</strong>：球内最坏幅度响应为 $\max(0,|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2)$，原问题化为</p>
-<p>$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2\ge 1\text{。}\tag{5-31}$$</p>
+<p>$$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\epsilon\|\vec w\|_2\ge 1.\tag{5-31}$$</p>
 <p>由柯西—施瓦茨不等式 $|\vec w^H\vec a_0|\le\sqrt 2\|\vec w\|_2$，约束要求 $(\sqrt 2-\epsilon)\|\vec w\|_2\ge 1$，故 $\epsilon\lt \sqrt 2$ 时范数下界为 $\|\vec w\|_2\ge 1/(\sqrt 2-\epsilon)$。取共线实权重 $\vec w=[t,t]^\top$（$\|\vec w\|_2=\sqrt 2 t$）使不等式取等，解得 $t=1/(2-\sqrt 2\epsilon)\approx 0.582358$。</p>
 <p>此时名义响应 $2t\approx 1.164716>1$，因为必须先把名义响应垫高，扣掉误差圆盘半径 $\epsilon\|\vec w\|_2\approx 0.164716$ 后最坏点才卡在 $1$。</p>
 <p>当 $\epsilon\ge\sqrt 2$ 时误差球包含零向量而无解。计算名义 WNG 须回到式(5-3)完整定义 $G_{\mathrm{WNG}}=(2t)^2/(2t^2)=2$，不应误套 $1/\|\vec w\|_2^2\approx 1.4743$。</p>
@@ -2211,7 +2211,7 @@ G_{\mathrm{WNG}}(\varepsilon)&=\frac{1}{1/2+50/(11+\varepsilon)^2}\text{。}
 <p><strong>参考答案</strong>：心形（$\alpha=1$）未均衡前向响应为 $B_{\mathrm{raw}}(f,0^\circ)=1-e^{-\mathrm j 2\kappa d}=2\mathrm j e^{-\mathrm j\kappa d}\sin(\kappa d)$，幅度 $2|\sin(\kappa d)|$、$\|\vec w_{\mathrm{raw}}\|_2^2=2$，除以名义前向响应后得精确白噪声增益；当麦 2 叠加漏气相移 $e^{+\mathrm j\delta\phi}$ 时，后向 $180^\circ$ 未均衡响应为 $1-e^{+\mathrm j\delta\phi}$（幅度 $2\sin(\delta\phi/2)$），两者相除得</p>
 <p>$$\begin{aligned}
 G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
-|B_{\mathrm{leak}}(f,180^\circ)|&=\frac{\sin(\delta\phi/2)}{\sin(\kappa d)}\text{。}
+|B_{\mathrm{leak}}(f,180^\circ)|&=\frac{\sin(\delta\phi/2)}{\sin(\kappa d)}.
 \end{aligned}\tag{5-32}$$</p>
 <ul>
 <li><strong>$200\ \mathrm{Hz}$</strong>（$\kappa_1 d\approx 0.036637\ \mathrm{rad}\approx 2.10^\circ$）：$G_{\mathrm{WNG}}\approx 2.6833\times 10^{-3}\implies\mathrm{WNG}_{\mathrm{dB}}\approx -25.71\ \mathrm{dB}$；</li>
@@ -2225,7 +2225,7 @@ G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
 <li>
 <p><strong>可分离噪声下的精确等价</strong>：设噪声协方差为 $\mathbf R_{nn}=\mathbf R_x\otimes\mathbf R_y$，其中</p>
 <p>$$\mathbf R_x=\begin{bmatrix}2&-\mathrm{j}\\\mathrm{j}&2\end{bmatrix},\qquad
-    \mathbf R_y=\operatorname{diag}(1,3)\text{。}$$</p>
+    \mathbf R_y=\operatorname{diag}(1,3).$$</p>
 <p>证明克罗内克 MVDR 与联合 $4\times 4$ MVDR 精确等价并手算复权重。
 2. <strong>斜向点干扰下的十字零陷</strong>：改设白噪 $\mathbf I_4$ 加单个斜向点干扰 $(\pi/2,\pi/2)$，对比可分离置零波束与联合 $4\times 4$ LCMV 的 $G_{\mathrm{WNG}}$ 及旁观方向 $(\pi/2,0)$ 保留功率。</p>
 </li>
@@ -2237,7 +2237,7 @@ G_{\mathrm{WNG}}(f)&=2\sin^2(\kappa d),\\
 <p>$$\begin{aligned}
     \vec w_{\mathrm{joint}}
     &=\frac{(\mathbf R_x^{-1}\vec a_x)\otimes(\mathbf R_y^{-1}\vec a_y)}{q_x q_y}\\
-    &=\vec w_x\otimes\vec w_y=\vec w_{\mathrm{kron}}\text{。}
+    &=\vec w_x\otimes\vec w_y=\vec w_{\mathrm{kron}}.
     \end{aligned}\tag{5-33}$$</p>
 <p>手算两维逆矩阵：$\mathbf R_x^{-1}=\frac{1}{3}\begin{bmatrix}2&\mathrm j\\-\mathrm j&2\end{bmatrix}$ 与 $q_x=4/3$ 得 $\vec w_x=\frac{1}{4}[2+\mathrm{j},2-\mathrm{j}]^\top$；$\mathbf R_y^{-1}=\operatorname{diag}(1,1/3)$ 与 $q_y=4/3$ 得 $\vec w_y=\frac{1}{4}[3,1]^\top$。</p>
 <p>两者张量积给出 $\vec w_{\mathrm{kron}}=\frac{1}{16}[6+3\mathrm{j},\,2+\mathrm{j},\,6-3\mathrm{j},\,2-\mathrm{j}]^\top$，最小输出噪声同为 $1/(q_x q_y)=9/16$。</p>

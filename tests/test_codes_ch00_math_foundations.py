@@ -234,6 +234,22 @@ class Chapter00MathKernelTests(unittest.TestCase):
         self.assertLess(res["legendre_orthogonality_fro_error"], 1e-14)
         self.assertLess(res["spherical_harmonic_addition_max_error"], 1e-14)
 
+    def test_high_degree_spherical_harmonics_have_normalized_scale_and_phase(self):
+        for degree in (90, 201):
+            expected = (-1) ** degree * math.sqrt(
+                ((2 * degree + 1) / (4 * math.pi))
+                * (math.comb(2 * degree, degree) / 4 ** degree)
+            )
+            for sign in (1, -1):
+                value = cm.complex_spherical_harmonic_ynm(degree, sign * degree, math.pi / 2, 0)
+                self.assertAlmostEqual(value.real, expected * (sign ** degree), places=13)
+                self.assertEqual(value.imag, 0.0)
+        # The addition theorem checks the complete order, including off-diagonal terms.
+        degree = 100
+        energy = sum(abs(cm.complex_spherical_harmonic_ynm(degree, m, .7, 1.2)) ** 2
+                     for m in range(-degree, degree + 1))
+        self.assertAlmostEqual(energy, (2 * degree + 1) / (4 * math.pi), places=11)
+
     def test_expanded_ch00_primitives_and_negative_controls(self):
         # 1. M-element ULA Dirichlet kernel vs direct geometric sum (including grating-lobe limit psi=2*pi)
         for psi in (0.0, 0.35 * math.pi, 0.5 * math.pi, 2.0 * math.pi, -1.25):

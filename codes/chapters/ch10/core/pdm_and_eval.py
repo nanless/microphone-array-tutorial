@@ -61,7 +61,7 @@ def cic_decimation_metrics(
     sound_speed: float = SPEED_OF_SOUND,
     hal_freq_hz: float = 1000.0,
     hal_gains: tuple[float, float] = (1.0, 0.8),
-) -> dict[str, float | int | bool]:
+) -> dict[str, float | int | bool | None]:
     """Compute safe CIC register-width bounds, exact droop, delay, and edge skew.
 
     For 1-bit PDM streams, distinguishes unipolar unsigned ``{0, 1}`` inputs
@@ -72,7 +72,8 @@ def cic_decimation_metrics(
     stream producing ``+2**24``). These bounds are exact for the power-of-two
     gains in E10-27; they need not be the minimum width at other gains. Edge
     skew is an assumed residual acoustic timing offset, not a consequence of
-    PDM data-valid edges alone.
+    PDM data-valid edges alone. At an exact comb null, the linear gain is
+    zero and both dB fields are None (negative infinity in logarithmic units).
     """
     f_pdm = finite_real_scalar(pdm_clock_hz, "pdm_clock_hz")
     f_eval = finite_real_scalar(eval_freq_hz, "eval_freq_hz")
@@ -112,13 +113,19 @@ def cic_decimation_metrics(
     fits_unsigned_24bit = unipolar_unsigned_bits <= 24
     fits_signed_24bit = (bipolar_signed_bits <= 24) if b_in <= 2 else (max_register_bits <= 24)
 
-    arg_small = math.pi * f_eval / f_pdm
-    arg_large = arg_small * rm
-    single_stage_gain = abs(math.sin(arg_large) / (rm * math.sin(arg_small)))
+    # Each stage is a normalized boxcar. Reduce the sine argument relative
+    # to its nearest integer cycle so a genuine zero and its neighbors remain
+    # distinct even one floating-point step away from a notch.
+    cycles = Fraction(f_eval) * rm / Fraction(f_pdm)
+    residual = cycles - round(cycles)
+    if cycles < Fraction(1, 2):
+        cont_sinc_stage = float(np.sinc(float(cycles)))
+    else:
+        cont_sinc_stage = abs(math.sin(math.pi * float(residual))) / (math.pi * float(cycles))
+    single_stage_gain = cont_sinc_stage / float(np.sinc(f_eval / f_pdm))
     passband_gain = single_stage_gain ** n_stages
-    passband_droop_db = 20.0 * math.log10(passband_gain)
-    cont_sinc_stage = abs(math.sin(arg_large) / arg_large)
-    continuous_sinc_droop_db = 20.0 * n_stages * math.log10(cont_sinc_stage)
+    passband_droop_db = 20.0 * n_stages * math.log10(single_stage_gain) if single_stage_gain else None
+    continuous_sinc_droop_db = 20.0 * n_stages * math.log10(cont_sinc_stage) if cont_sinc_stage else None
 
     group_delay_s = n_stages * (rm - 1) / (2.0 * f_pdm)
     half_clock_skew_s = 1.0 / (2.0 * f_pdm)
@@ -285,8 +292,8 @@ def p340_and_p808_evaluation(
     g_clean = _exact_decimal_fraction(gold_targets[0], "gold_targets[0]")
     g_deg = _exact_decimal_fraction(gold_targets[1], "gold_targets[1]")
     g_tol = _exact_decimal_fraction(gold_tol, "gold_tol")
-    if g_tol < 0 or g_clean <= g_deg:
-        raise ValueError("gold_tol must be non-negative and clean gold target must exceed degraded target")
+    if g_tol < 0 or not 1 <= g_deg < g_clean <= 5:
+        raise ValueError("gold_tol must be non-negative and gold targets must satisfy 1 <= degraded < clean <= 5")
 
     if not isinstance(worker_submissions, Sequence) or isinstance(worker_submissions, (str, bytes)) or not worker_submissions:
         raise ValueError("worker_submissions must be a non-empty sequence")
@@ -316,8 +323,8 @@ def p340_and_p808_evaluation(
             raise ValueError(f"{wid}.gold must be a 2-element sequence")
         r_clean = _exact_decimal_fraction(gold_pair[0], f"{wid}.gold[0]")
         r_deg = _exact_decimal_fraction(gold_pair[1], f"{wid}.gold[1]")
-        if not (Fraction(1) <= r_clean <= Fraction(5) and Fraction(1) <= r_deg <= Fraction(5)):
-            raise ValueError(f"{wid}.gold ratings must lie in [1, 5]")
+        if r_clean not in range(1, 6) or r_deg not in range(1, 6):
+            raise ValueError(f"{wid}.gold ratings must be one of the five ACR categories (1 to 5)")
 
         ratings_seq = entry.get("clips")
         if not isinstance(ratings_seq, Sequence) or isinstance(ratings_seq, (str, bytes)) or not ratings_seq:
@@ -328,8 +335,8 @@ def p340_and_p808_evaluation(
             raise ValueError("all workers must rate the same number of clips")
 
         clip_fracs = [_exact_decimal_fraction(v, f"{wid}.clips") for v in ratings_seq]
-        if any(not (Fraction(1) <= v <= Fraction(5)) for v in clip_fracs):
-            raise ValueError(f"{wid}.clips ACR ratings must lie in [1, 5]")
+        if any(v not in range(1, 6) for v in clip_fracs):
+            raise ValueError(f"{wid}.clips ratings must be one of the five ACR categories (1 to 5)")
 
         trap_ok = trap_val == trap_target
         gold_ok = (

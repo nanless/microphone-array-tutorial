@@ -347,6 +347,30 @@ class Chapter10ExperimentsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cic_decimation_metrics(**bad_kwargs)
 
+    def test_cic_exact_inband_null_and_adjacent_frequencies(self):
+        # RM = 128; 24 kHz is exactly one cycle across the 128 taps.
+        f_clock, notch = 3_072_000, 24_000.0
+        exact = cic_decimation_metrics(f_clock, 32, 2, notch, diff_delay=4)
+        self.assertEqual(exact['passband_gain'], 0.0)
+        self.assertIsNone(exact['passband_droop_db'])
+        self.assertIsNone(exact['continuous_sinc_droop_db'])
+        for nearby in (math.nextafter(notch, 0), math.nextafter(notch, math.inf)):
+            side = cic_decimation_metrics(f_clock, 32, 2, nearby, diff_delay=4)
+            self.assertGreater(side['passband_gain'], 0.0)
+            self.assertTrue(math.isfinite(side['passband_droop_db']))
+
+    def test_acr_votes_and_anchor_means_have_different_domains(self):
+        votes = dict(worker_id='w', trap=1, gold=[5, 1], clips=[3, 4])
+        inputs = ((0.2, 0.2), {'C': (0.16, 0.18)})
+        result = p340_and_p808_evaluation(*inputs, [votes], gold_targets=(4.8, 1.4))
+        self.assertEqual(result['p808']['screened_mos'], 3.5)
+        for invalid in (dict(votes, gold=[4.5, 1]), dict(votes, clips=[3.5, 4])):
+            with self.assertRaises(ValueError):
+                p340_and_p808_evaluation(*inputs, [invalid])
+        for targets in ((6, 1), (5, 0)):
+            with self.assertRaises(ValueError):
+                p340_and_p808_evaluation(*inputs, [votes], gold_targets=targets)
+
     def test_p340_duplex_types_and_p808_exact_fraction_screening(self):
         ans = self.answers['E10-28']
         p340 = ans['p340']

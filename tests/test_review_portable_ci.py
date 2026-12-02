@@ -47,6 +47,29 @@ class PortableSelectionTests(unittest.TestCase):
         self.assertEqual(ci.test_selection_reasons('test_review_portable_ci', text, **self.PORTABLE), [])
         self.assertTrue(ci.test_selection_reasons('test_real_portable_ci', text, **self.PORTABLE))
 
+    def test_only_locked_wpe_comparisons_require_the_cache(self):
+        root = Path(__file__).parent
+        for stem in ("test_codes_online_wpe_reference", "test_codes_wpe_temporal_contract",
+                     "test_codes_wpe_locked_comparisons"):
+            source = (root / (stem + ".py")).read_text()
+            reasons = ci.test_selection_reasons(stem, source, **self.PORTABLE)
+            self.assertEqual(bool(reasons), stem == "test_codes_wpe_locked_comparisons", stem)
+
+    def test_partial_cache_skips_missing_wpe_but_rejects_a_mismatched_installation(self):
+        from tempfile import TemporaryDirectory
+        from tests import test_codes_wpe_locked_comparisons as checks
+
+        case = checks.TestLockedWPEComparisons('test_online_reference')
+        with TemporaryDirectory() as temporary, patch.object(checks, 'CACHE', Path(temporary)):
+            with patch.object(checks.importlib.metadata, 'version', return_value=checks.NARA_WPE_VERSION):
+                with self.assertRaisesRegex(unittest.SkipTest, 'source checkout is absent'):
+                    case.setUp()
+                (Path(temporary) / 'nara_wpe').mkdir()
+                case.setUp()  # A present checkout stays eligible for full identity validation.
+            with patch.object(checks.importlib.metadata, 'version', return_value='0.0.10'):
+                with self.assertRaisesRegex(AssertionError, 'differs from the locked version'):
+                    case.setUp()
+
     def test_pages_checks_before_staging_in_the_same_job(self):
         source = (Path(__file__).resolve().parents[1]/'.github/workflows/pages.yml').read_text()
         build, deploy = source.split('\n  deploy:', 1)

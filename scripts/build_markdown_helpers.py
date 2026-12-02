@@ -7,6 +7,7 @@ mean a code block or a paragraph inside a list.
 """
 
 from bisect import bisect_right
+from functools import cache
 import re
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -24,7 +25,7 @@ MARKDOWN_EXTENSIONS = ("tables", "fenced_code", "sane_lists")
 # Tokenize HTML tags, not arbitrary '<...>' in TeX. Quoted attributes may contain
 # '<' and '>'; neither their values nor raw code contents are mathematical text.
 HTML_TAG_RE = re.compile(
-    r"<!--.*?-->|</?[A-Za-z][A-Za-z0-9:-]*(?=[\s/>])"
+    r"<!--.*?-->|</?[A-Za-z][A-Za-z0-9:-]*(?=[\s>]|/>)"
     r'''(?:[^"'<>]|"[^"]*"|'[^']*')*>''', re.S)
 
 
@@ -165,7 +166,7 @@ def protect_code(md_text):
     m_starts = [a for a, _ in math_ranges]
     m_ends = [b for _, b in math_ranges]
     ranges.extend((m.start(), m.end()) for m in HTML_TAG_RE.finditer(md_text)
-                  if not _inside_sorted_ranges(m_starts, m_ends, m.start(), m.end()))
+                  if not _inside_sorted_ranges(m_starts, m_ends, m.start()))
     ranges.extend((m.start(), m.end()) for m in INLINE_CODE_RE.finditer(md_text)
                   if m.group(2))
     merged = _merge_ranges(ranges)
@@ -189,9 +190,23 @@ def _strip_language_bar(text):
     return text[:match.start()] + text[match.end():]
 
 
+_CHAPTER_GITHUB_ANCHOR = re.compile(r'^<a name="sec-\d+(?:-\d+)+"></a>\r?\n(?:\r?\n)?', re.M)
+
+
+def without_chapter_anchors(text):
+    """Sites and monographs put the same ID directly on the heading instead."""
+    if '<a name="sec-' not in text:
+        return text
+    ranges = _merge_ranges(code_block_ranges(text))
+    starts = [a for a, _ in ranges]
+    ends = [b for _, b in ranges]
+    return _CHAPTER_GITHUB_ANCHOR.sub(
+        lambda match: match[0] if _inside_sorted_ranges(starts, ends, match.start()) else "", text)
+
+
 def shield_math(text):
     """Stash math before table parsing; retain original text for literal code."""
-    text = _strip_language_bar(text)
+    text = without_chapter_anchors(_strip_language_bar(text))
     source = text
     text, code_repo = protect_code(text)
     repo = _Stash(source, "MATH")
@@ -229,6 +244,52 @@ def render_markdown(text):
     protected, repo = shield_math(text)
     html = markdown.markdown(protected, extensions=MARKDOWN_EXTENSIONS)
     return unshield_math(html, repo)
+
+
+@cache
+def _math_punctuation_pattern():
+    """Build the N7 punctuation class only when a quality gate requests it."""
+    from unicodedata import category
+
+    # CJK punctuation, vertical forms, CJK compatibility forms, small forms,
+    # and fullwidth/halfwidth punctuation. Their other code points include
+    # letters, currency, and mathematical symbols, which this rule leaves alone.
+    blocks = ((0x3000, 0x303F), (0xFE10, 0xFE1F), (0xFE30, 0xFE4F),
+              (0xFE50, 0xFE6F), (0xFF01, 0xFF65))
+    # The shared prose quotation marks and the fullwidth range sign occur
+    # outside the selected punctuation classes.
+    marks = list("“”‘’～")
+    for first, last in blocks:
+        for point in range(first, last + 1):
+            char = chr(point)
+            if category(char).startswith("P"):
+                marks.append(char)
+    return re.compile("[" + re.escape("".join(marks)) + "]")
+
+
+def math_punctuation_issues(text):
+    """Inspect math actually parsed in prose; code samples may reproduce invalid TeX."""
+    punctuation = _math_punctuation_pattern()
+    if not punctuation.search(text):
+        return []
+    protected, repo = shield_math(text)
+    flagged = {i for i, value in enumerate(repo)
+               if i not in repo.literal and punctuation.search(value)}
+    if not flagged:
+        return []
+    html = markdown.markdown(protected, extensions=MARKDOWN_EXTENSIONS)
+    ranges = _merge_ranges(_raw_code_ranges(html))
+    starts = [a for a, _ in ranges]
+    ends = [b for _, b in ranges]
+    issues = []
+    for match in re.finditer(re.escape(repo.prefix) + r"(\d+)@@", html):
+        index = int(match[1])
+        if index in flagged and not _inside_sorted_ranges(starts, ends, match.start()):
+            value = repo[index]
+            hit = punctuation.search(value)
+            excerpt = value[max(0, hit.start()-24):hit.end()+24].replace("\n", " ")
+            issues.append(f"N7: Chinese punctuation {hit[0]!r} in TeX: {excerpt}")
+    return issues
 
 
 def parsed_markdown_headings(text):

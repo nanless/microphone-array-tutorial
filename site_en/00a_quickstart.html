@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quick-Start · 15-Minute Hands-On Lab · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -354,10 +354,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cc420cc624" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-0843d4227f">Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</h1>
 <p>Right after finishing the <a href="index.html">Overview</a>, pause for 15 minutes before diving into Chapter 0's derivations. Most newcomers stall on array textbooks not because the algebra is impossible, but because they hit dense complex matrices before ever hearing or running a working array.</p>
-<p>Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four quick wins: a zero-install browser demo, a five-minute pure-NumPy setup, a 28-line two-mic experiment, and a tailored study roadmap.</p>
+<p>Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four quick wins: a zero-install browser demo, a five-minute pure-NumPy setup, a short two-mic experiment, and a tailored study roadmap.</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8296f2f2c0" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-7dda3bf1e9">1. Zero-Install Browser Lab &amp; 5-Minute Local Setup</h2>
-<p>Before opening a terminal, spend three minutes in the repository's zero-install browser lab. It synthesizes a four-microphone array inside a standalone HTML file—no Python install and no microphone permission required. Read the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README_EN.md">4-mic interactive lab guide</a>, or open <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/array-lab.html"><code>array-lab.html</code></a> directly.</p>
+<p>Before opening a terminal, spend three minutes in the repository's zero-install browser lab. It synthesizes a four-microphone array inside a standalone HTML file—no Python install and no microphone permission required. <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">Run the four-mic lab online</a>. After downloading the repository, you can also open <a href="../assets/readme/lab/array-lab.html?lang=en"><code>array-lab.html</code></a> offline. The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README_EN.md">lab guide</a> explains the controls.</p>
 <p>Once the page loads, try two quick listening checks while watching the sample-alignment animation:</p>
 <ol>
 <li><strong>Hear spatial steering</strong>: Compare single mic <code>M1</code> against steering left to source <strong>A</strong> (<code>1000 / 3000 Hz</code> tones) and right to source <strong>B</strong> (<code>3000 / 5000 Hz</code> taps). Simple delay alignment and averaging drops opposite-side high-frequency interference below <code>0.01%</code> of single-mic power.</li>
@@ -400,7 +400,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<p>Next, configure your local Python environment in five minutes. Every educational algorithm here runs in transparent pure NumPy. The root <code>requirements.txt</code> installs just six lightweight packages (<code>numpy</code>, <code>matplotlib</code>, and documentation tools)—no GPU or deep-learning framework needed.</p>
+<p>Use Python 3.12 or later for this environment. Every educational algorithm here runs in transparent pure NumPy. The root <code>requirements.txt</code> installs just six lightweight packages (<code>numpy</code>, <code>matplotlib</code>, and documentation tools)—no GPU or deep-learning framework needed.</p>
 <p>From the repository root, run four commands to create an isolated virtual environment and run a quick health check:</p>
 <pre><code class="language-bash">python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
@@ -421,7 +421,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td><code>python3: command not found</code></td>
 <td>System binary is named <code>python</code> or missing from PATH</td>
-<td>Run <code>python --version</code> (need <code>3.10+</code>) and build <code>.venv</code> with <code>python</code></td>
+<td>Run <code>python --version</code> (need <code>3.12+</code>) and build <code>.venv</code> with <code>python</code></td>
 </tr>
 <tr>
 <td><code>No module named 'codes'</code></td>
@@ -443,7 +443,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Once the JSON summary prints cleanly, your local setup is ready for your first hands-on array script.</p>
 <hr />
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9dbce4487b" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8f6909fb50">2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum &amp; GCC-PHAT</h2>
-<p>In roughly 28 lines of pure NumPy, you can build a complete virtual two-microphone array from scratch. The script exercises both foundational spatial tasks at once: <strong>estimating source direction</strong> and <strong>aligning channels to reduce noise</strong>.</p>
+<p>In roughly a short example in pure NumPy, you can build a complete virtual two-microphone array from scratch. The script exercises both foundational spatial tasks at once: <strong>estimating source direction</strong> and <strong>aligning channels to reduce noise</strong>.</p>
 <p>Start with the physical geometry so every printed number makes immediate sense:</p>
 <pre><code class="language-text">                      +y (broadside, theta = 0 deg)
                        ^
@@ -488,21 +488,23 @@ for deg in (0.0, 30.0):
     x1, x2 = s1 + v1, s2 + v2
     G = np.fft.rfft(x1, 2 * n) * np.fft.rfft(x2, 2 * n).conj()
     cc = np.fft.irfft(G / (np.abs(G) + 1e-12), 2 * n * up)
-    k = int(np.ceil((d / c) * fs * up))
+    k = int(np.floor((d / c) * fs * up))
     lags = np.arange(-k, k + 1)
     tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
     deg_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
-    y_sig = 0.5 * (delay(s1, -tau_hat) + s2)
-    y_noi = 0.5 * (delay(v1, -tau_hat) + v2)
+    correction = -tau_hat
+    y_sig = 0.5 * (delay(s1, correction) + s2)
+    y_noi = 0.5 * (delay(v1, correction) + v2)
+    target_db = 10 * np.log10(np.mean(y_sig**2) / np.mean(s2**2))
     snr_in = np.mean(s2**2) / (0.5 * (np.mean(v1**2) + np.mean(v2**2)))
     gain = 10 * np.log10((np.mean(y_sig**2) / np.mean(y_noi**2)) / snr_in)
     print(f&quot;theta={deg:4.1f} deg | true={tau*1e6:5.2f} us | &quot;
           f&quot;GCC-PHAT={tau_hat*1e6:5.2f} us ({deg_hat:4.1f} deg) | &quot;
-          f&quot;DSB gain={gain:+.2f} dB&quot;)
+          f&quot;DSB gain={gain:+.2f} dB | target={target_db:.5f} dB&quot;)
 </code></pre>
-<p>After roughly $0.1\ \mathrm{s}$, your terminal prints these two verified lines, matching our paper prediction:</p>
-<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB
-theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB
+<p>With these parameters and random seed, the final column shows the change in target power relative to one microphone:</p>
+<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB | target=0.00000 dB
+theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
 </code></pre>
 <p>If <code>rfft</code> and <code>irfft</code> are new to you, these four rows summarize what each block does:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
@@ -537,10 +539,11 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 </tbody>
 </table></div>
 <p>Keep three plain-language takeaways from these two output lines—they explain why arrays work:</p>
+<p>Only sampled lags satisfying $|\tau|\le d/c$ enter the search. Both components use the same correction, allowing compensation to be disabled without changing the direction estimate.</p>
 <ol>
 <li><strong>Direction lives in arrival delay, and phase whitening sharpens the peak</strong>: The cross-spectrum <code>G</code> rotates linearly with frequency as $-2\pi f\tau_{12}$. Dividing by <code>|G|</code> keeps pure phase so every frequency adds constructively at the true lag, pinning down both broadside <code>0.00 us</code> (<code>0.0 deg</code>) and <code>58.59 us</code> (<code>30.2 deg</code>, the closest grid bin to <code>58.31 us</code>).</li>
-<li><strong>Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$</strong>: Shifting mic 1 back by $-\hat{\tau}_{12}$ stacks the target coherently ($100\%$ power) while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured <code>+2.99 dB</code> and <code>+3.02 dB</code> sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.</li>
-<li><strong>Gain relies on accurate alignment and uncorrelated noise</strong>: Try the four one-line edits below to watch each assumption break—each failure motivates an upcoming chapter directly.</li>
+<li><strong>Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$</strong>: Exact delay compensation preserves all target power. Using the estimated delay at $30^\circ$ retains about $99.9983\%$ of target power, so the change rounds to $-0.00007$ dB while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured <code>+2.99 dB</code> and <code>+3.02 dB</code> sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.</li>
+<li><strong>Gain relies on accurate alignment and uncorrelated noise</strong>: Start from the original script for each change below and compare the delay estimate and SNR gain.</li>
 </ol>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
@@ -552,7 +555,7 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 </thead>
 <tbody>
 <tr>
-<td>Replace <code>-tau_hat</code> with <code>0.0</code> at $30^\circ$</td>
+<td>Change <code>correction = -tau_hat</code> to <code>correction = 0.0</code> at $30^\circ$</td>
 <td>Target drops <code>-2.69 dB</code>; SNR gain falls to <code>+0.30 dB</code></td>
 <td>Unaligned averaging cancels high-frequency speech (<a href="01_problem-definition.html">Chapter 1</a>)</td>
 </tr>

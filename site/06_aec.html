@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 6 章 · 声学回声消除（AEC） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -661,9 +661,10 @@ J_{\mathrm{MSE}}(\vec w)
  =(\mathbf I_L-\mu'\boldsymbol\Lambda)\vec\eta[n],\\
 \eta_i[n+1]&=(1-\mu'\lambda_i)\,\eta_i[n],\qquad i=1,\ldots,L.
 \end{aligned}$$</p>
-<p>逐项代读：$\mu'$ 的量纲是信号幅度平方的倒数；$\lambda_i>0$ 是第 $i$ 条主轴方向的输入能量（幅度平方）；无量纲公比 $1-\mu'\lambda_i$ 控制第 $i$ 模态的收敛速度。全部模态均值收敛当且仅当 $|1-\mu'\lambda_i|\lt 1$，即<strong>步长均值稳定区间为 $0\lt \mu'\lt 2/\lambda_{\max}(\mathbf R_{xx})$</strong>。当 $\mu'\lambda_i\ll 1$ 时，衰减时间常数约为 $\tau_i\approx 1/(\mu'\lambda_i)$，最慢与最快模态的收敛步数之比恰好等于条件数 $\kappa_2(\mathbf R_{xx})=\lambda_{\max}/\lambda_{\min}$。</p>
+<p>逐项代读：$\mu'$ 的量纲是信号幅度平方的倒数；$\lambda_i>0$ 是第 $i$ 条主轴方向的输入能量（幅度平方）；无量纲公比 $1-\mu'\lambda_i$ 控制第 $i$ 模态的收敛速度。全部模态均值收敛当且仅当 $|1-\mu'\lambda_i|\lt 1$，即<strong>步长均值稳定区间为 $0\lt \mu'\lt 2/\lambda_{\max}(\mathbf R_{xx})$</strong>。</p>
+<p>令 $r_i=|1-\mu'\lambda_i|$。当 $0\lt r_i\lt 1$ 时，包络时间常数为 $\tau_i=-1/\ln r_i$。若所有模态均满足 $\mu'\lambda_i\ll1$，则 $\tau_i\approx1/(\mu'\lambda_i)$，时间常数的最大值与最小值之比才近似等于条件数。</p>
 <p>看一个强有色的 $2\times 2$ 例子：取自相关矩阵 $\mathbf R_{xx}=\begin{bmatrix}1&0.9\\0.9&1\end{bmatrix}$，其特征值为 $\lambda_{\max}=1.9$（和模方向 $[1,1]^\top/\sqrt{2}$）与 $\lambda_{\min}=0.1$（差模方向 $[1,-1]^\top/\sqrt{2}$），条件数 $\kappa_2=1.9/0.1=19$，稳定步长上限为 $2/1.9\approx 1.053$。</p>
-<p>若取稳健步长 $\mu'=0.5$，快模态公比为 $1-0.5\times 1.9=0.05$（单步缩掉 $95\%$），慢模态公比却高达 $1-0.5\times 0.1=0.95$（需 $\ln(0.01)/\ln(0.95)\approx 90$ 步才缩到 $1\%$）；若把步长拉高到 $\mu'=1.0$ 试图加快慢模态，快模态公比变为 $1-1.9=-0.9$，每拍正负振荡，在狭长的二维 MSE 椭圆峡谷两壁来回“之字形”折返，几何轨迹详见 §6.7.2 图124（a）。</p>
+<p>若取稳健步长 $\mu'=0.5$，快模态公比为 $1-0.5\times 1.9=0.05$（单步缩掉 $95\%$），慢模态公比却高达 $1-0.5\times 0.1=0.95$（需 $\ln(0.01)/\ln(0.95)\approx 90$ 步才缩到 $1\%$）；若把步长拉高到 $\mu'=1.0$ 试图加快慢模态，快模态公比变为 $1-1.9=-0.9$，每拍正负振荡，在狭长的二维 MSE 椭圆峡谷两壁来回“之字形”折返，几何轨迹详见 §6.7.2 图124（a）。在 $\mu'=0.5$ 的例子中，两个包络时间常数之比为 $\ln(0.05)/\ln(0.95)\approx58.4$。</p>
 <p>此外，普通 LMS 对播放音量极度敏感：音量放大 $10$ 倍，$\lambda_{\max}(\mathbf R_{xx})$ 放大 $100$ 倍就会瞬间越界发散；音量调小时收敛又近乎停滞。</p>
 <h3 id="sec-u-6f9d092671">NLMS 超平面投影与单步收缩</h3>
 <p>令步长按当前窗口能量自适应缩放 $\mu'=\mu/(\|\vec x[n]\|^2+\varepsilon)$，即可消去输入尺度的二阶变化，得到工业界最常用的时域基线——<strong>归一化最小均方（Normalized Least Mean Squares，NLMS）</strong>算法：</p>
@@ -773,7 +774,7 @@ r[k]&=\frac{1}{2\pi}\int_{-\pi}^{\pi}
 <li>窄带激励 $b=\pi/8$：$r[1]\approx 0.9745$，$r[2]\approx 0.9003$，最小特征值骤降到 $\lambda_{\min}\approx 3.57\times 10^{-4}$，条件数升至约 $8134$；</li>
 <li>极窄带激励 $b=\pi/32$：$r[1]\approx 0.9984$，$r[2]\approx 0.9936$，最小特征值仅剩 $\lambda_{\min}\approx 1.38\times 10^{-6}$，条件数高达约 $217\text{ 万}$。</li>
 </ul>
-<p>虽然这三组矩阵的行列式都严格大于零（理论上可逆），但在条件数高达百万量级时，梯度下降在弱特征方向上的时间常数会被拉长百万倍，有限长语音片段上的微小观测噪声也会在高频差模方向上被剧烈放大。工程排障时先用白噪声或扫频宽带信号确认硬件通路与最大可达 ERLE，再换真实节目源检验收敛速度（见练习 <a href="#e06-23">E06-23</a>、<a href="#e06-24">E06-24</a>），依据正在于此。</p>
+<p>虽然这三组矩阵的行列式都严格大于零（理论上可逆），但在条件数高达百万量级时，小步长下最慢与最快模态的时间常数相差约百万倍，有限长语音片段上的微小观测噪声也会在高频差模方向上被剧烈放大。工程排障时先用白噪声或扫频宽带信号确认硬件通路与最大可达 ERLE，再换真实节目源检验收敛速度（见练习 <a href="#e06-23">E06-23</a>、<a href="#e06-24">E06-24</a>），依据正在于此。</p>
 <p>最后留一道直观辨析：<strong>单个单位脉冲 $x=[1,0,0,\ldots]$ 算不算充分激励？</strong> 脉冲滑过 $L$ 个抽头位置时虽依次取遍全部标准正交基方向（样本外积和恰为 $\mathbf I_L$），但每个方向在整个时间轴上只出现一次；在 $0\lt \mu\lt 1$ 的在线迭代下，仅凭单次扫过无法把初始失配收敛到零（完整三拍手算与结论留待练习 <a href="#e06-01">E06-01</a> 独立验算）。</p>
 <span id="sec-6-1-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-6-2">6.2 分区块频域自适应滤波（PBFDAF）</h2>
 <p>当房间混响较长或采样率升至 $48\ \mathrm{kHz}$ 时，直接运行逐样本时域 NLMS 会同时撞上两道墙：乘加计算量过高，以及有色语音激励下收敛偏慢。</p>
@@ -903,7 +904,7 @@ R_m&=\delta+\sum_{q=0}^{P-1}|X_{m-q}|^2,\\
 \Delta W_{p,m}&=\mu\frac{E_mX_{m-p}^*}{R_m},\\
 \widetilde W_{p,m+1}&=W_{p,m}+\Delta W_{p,m}.
 \end{aligned}\tag{6-5}$$</p>
-<p>式(6-5)中，预测谱为 $\sum_p W_{p,m}X_{m-p}$，因此第 $p$ 分区权重对误差的敏感方向由其配对输入 $X_{m-p}$ 的复共轭 $X_{m-p}^*$ 决定。分母 $R_m$ 汇总了参与当前频点预测的全部 $P$ 个历史块能量；工业实现常对功率谱做跨块指数平滑，以抑制突发语音起始帧造成的分母剧烈跳变。块步长 $\mu\in(0,2)$ 的严格矩阵稳定区间检验将在 §6.2.2 定义频域投影矩阵 $\mathbf C$ 与 $\mathbf G$ 后完整给出。</p>
+<p>式(6-5)中，预测谱为 $\sum_p W_{p,m}X_{m-p}$，因此第 $p$ 分区权重对误差的敏感方向由其配对输入 $X_{m-p}$ 的复共轭 $X_{m-p}^*$ 决定。分母 $R_m$ 汇总了参与当前频点预测的全部 $P$ 个历史块能量；工业实现常对功率谱做跨块指数平滑，以抑制突发语音起始帧造成的分母剧烈跳变。§6.2.2 将比较同一块在频域更新前后的有效误差，再检查合法抽头约束对结果的影响。</p>
 <p>拿到式(6-5)的候选谱 $\widetilde W_{p,m+1}$ 后，无约束版本直接令 $W_{p,m+1}=\widetilde W_{p,m+1}$；严格受约束版本则对每个分区执行一次跨频点投影：将 $2N$ 个频点的 $\widetilde W_{p,m+1}(k)$ 作 IFFT 回到时域，把后 $N$ 个循环相关非法位置（及末短分区的补零位）置零，再作 FFT 得到下一块权重 $W_{p,m+1}(k)$。单块完整闭环归纳为六步：</p>
 <ol>
 <li>拼接上一块参考与当前新块形成 $u_m$，计算 $X_m$ 并压入 $P$ 级参考谱延迟线；</li>
@@ -920,7 +921,7 @@ R_m&=\delta+\sum_{q=0}^{P-1}|X_{m-q}|^2,\\
 <li><strong>图34（b）</strong>：展示误差回传与权重更新支路：有效残差 $e_m$ 先在前半块补 $0_N$ 再做 FFT 生成候选增量，若走梯度约束支路，则在时域执行第二次裁剪——<strong>将候选权重后 $N$ 点非法抽头清零</strong>后再变回频域；紫色虚线代表双讲冻结控制，它只切断权重写入，不阻断（a）中的参考移位与先验预测。</li>
 </ul>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-2-2">6.2.2 频域多抽头 NLMS：抽头是什么，何时等于 PBFDAF</h3>
-<p>文献与开源讨论中常把某类频域算法称作“频域多抽头 NLMS”。遇到这个名称时，第一件事是追问：<strong>它的“多抽头”究竟沿哪个维度排列？</strong> 下面把最常见的两种数学结构拆开对比，并用矩阵代数严格导出重叠保存块梯度与步长稳定边界。</p>
+<p>文献与开源讨论中常把某类频域算法称作“频域多抽头 NLMS”。遇到这个名称时，第一件事是追问：<strong>它的“多抽头”究竟沿哪个维度排列？</strong> 下面把最常见的两种数学结构拆开对比，并用矩阵代数导出重叠保存块梯度与无投影更新的同块残差近似式。</p>
 <p><strong>第一种结构：固定频点上沿 $P$ 个参考块延迟排列。</strong> 固定频点 $k$，把当前至过去 $P-1$ 块的参考谱排成 $P\times 1$ 复列向量 $\vec X_m(k)=[X(k,m),X(k,m-1),\ldots,X(k,m-P+1)]^\top$，把 $P$ 个分区的频域权重排成 $\vec W_m(k)=[W_0(k,m),\ldots,W_{P-1}(k,m)]^\top$。这里采用实转置 $^\top$ 而非共轭转置 $^H$，使频域预测内积直接写成 $\vec W_m^\top(k)\vec X_m(k)$。于是式(6-5)在单频点上合并为向量形式：</p>
 <p>$$\begin{aligned}
 \Delta\vec W_m(k)
@@ -1002,7 +1003,7 @@ J_m&=\frac{1}{2}\|\vec e_m\|_2^2,\\
 &=\mathbf U^\top\operatorname{IFFT}_{2N}(\vec X_{m-p}^*\odot\vec E_m).
 \end{aligned}$$</p>
 <p>逐项代读上式算子分工：因子 $2N$ 与 $\frac{1}{2N}$ 精确抵消；最右端的 $\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m$ 恰好生成左补零有效误差谱 $\vec E_m$；中间 $\vec X_{m-p}^*\odot\vec E_m$ 完成频域互相关；最左端的 $\mathbf U^\top\operatorname{IFFT}_{2N}(\cdot)$ 回到时域并只截取前 $N$ 个合法抽头位置（实输入与实误差下虚部严格抵消为零），再左乘 $\mathbf F\mathbf U$ 变回频域即等价于施加投影阵 $\mathbf G=\mathbf F\mathbf U\mathbf U^\top\mathbf F^{-1}$。</p>
-<p><strong>补完 §6.2.1 的块步长 $\mu$ 稳定区间检验。</strong> 利用 $\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$，先验证投影阵 $\mathbf C$ 作用在补零误差谱 $\vec E_m=\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m$ 上保持不变：</p>
+<p><strong>同块后验误差的计算。</strong> 利用 $\mathbf J_{\mathrm{os}}\mathbf J_{\mathrm{os}}^\top=\mathbf I_N$，先验证投影阵 $\mathbf C$ 作用在补零误差谱 $\vec E_m=\mathbf F\mathbf J_{\mathrm{os}}^\top\vec e_m$ 上保持不变：</p>
 <p>$$\begin{aligned}
 \mathbf C\vec E_m
 &=\bigl(\mathbf F\mathbf J_{\mathrm{os}}^\top\mathbf J_{\mathrm{os}}\mathbf F^{-1}\bigr)
@@ -1018,7 +1019,8 @@ J_m&=\frac{1}{2}\|\vec e_m\|_2^2,\\
 &=\vec E_m-\mathbf C\Delta\vec Q_m
 \approx \vec E_m-\mu\mathbf C\vec E_m=(1-\mu)\vec E_m,
 \end{aligned}$$</p>
-<p>从而同样要求 $0\lt \mu\lt 2$。若再施加合法抽头投影 $\mathbf G$（主对角均值为 $N/(2N)=1/2$），投影会清除非法后半段分量：仅在更新方向二阶统计各向同性时平均保留一半能量；若更新本就落在合法子空间内则全部保留，与之正交则全部归零。</p>
+<p>在上述无投影近似下，当前块的误差幅度缩小要求 $|1-\mu|\lt 1$，即 $0\lt \mu\lt 2$。加上抽头投影 $\mathbf G$ 后，只有二阶统计各向同性的更新方向才平均保留一半能量。位于合法子空间内的增量全部保留，正交方向归零。</p>
+<p>用一个受约束的例子检查差别。取单分区、单抽头、每块一个采样，$\mu=\delta=1$。冻结第一块，保留参考样本 $2$ 和零权重。下一块参考与观测均为 $1$，重叠参考与补零残差的两点谱分别为 $(3,1)$、$(1,-1)$。候选频域增量为 $(3/10,-1/2)$，投影留下首抽头 $(3/10-1/2)/2=-0.1$，同块后验残差为 $1.1$，高于先验残差 $1$。跨块收敛还取决于持续激励与更新规则。</p>
 <p>用算例 6-3 的四点数据可直接检验式(6-6)中投影阵 $\mathbf C$ 的必要性：设单分区真实抽头为 $[1,2]$ 且权重已完全收敛，输入 $u_1=[1,2,3,4]$ 的四点循环卷积为 $q=[9,4,7,10]$，麦克风有效输出为 $\vec d=[7,10]^\top$。按式(6-6)算得有效误差 $\vec e=[0,0]^\top$、$\vec E_m=\vec 0$，抽头纹丝不动；若漏掉左补零投影 $\mathbf C$，错误计算</p>
 <p>$$\vec D_m-\vec Q_m=\mathbf F[0,0,7,10]^\top-\mathbf F[9,4,7,10]^\top
 =\mathbf F[-9,-4,0,0]^\top\neq\vec 0,$$</p>
@@ -1154,7 +1156,7 @@ Y_{0,m}&=\frac{1}{2}(X_{0,m-1}-X_{1,m-1})
          +\frac{1}{2}(X_{0,m}+X_{1,m}).
 \end{aligned}$$</p>
 <p>可见输出零频点 $Y_{0,m}$ 一半来自零频点输入 $X_0$，另一半来自高频点输入 $X_1$；只用同频点历史 $X_{0,m},X_{0,m-1}$ 无论如何调参都会漏掉 $X_1$ 的贡献（除非时域路径恰好只在整帧延迟 $2q$ 处非零）。</p>
-<p>工业开源代码中有两处常见工程技巧：一是 <a href="https://gitlab.xiph.org/xiph/speexdsp">SpeexDSP</a> 的 <code>mdf.c</code> 采用交替无约束 MDF（AUMDF），每块更新全部 $P$ 个分区，但每块只挑 $1$ 个或少数分区做 IFFT/FFT 合法抽头投影，把约束变换均摊开销降为 $1/P$；二是 <a href="https://webrtc.googlesource.com/src/+/refs/heads/main/modules/audio_processing/aec3/">WebRTC AEC3</a> 的 <code>adaptive_fir_filter.cc</code> 在分区结构上叠加了由误差谱、激励门限与放大器饱和标志驱动的逐频动态步长（固定修订标识见 <code>SOURCES.lock.json</code>，源码走读见<a href="research/02_aec_wpe_separation.html#aec">研究手册</a>）。</p>
+<p>工业开源代码中有两处常见工程技巧：一是 <a href="https://gitlab.xiph.org/xiph/speexdsp">SpeexDSP</a> 的 <code>mdf.c</code> 采用交替无约束 MDF（AUMDF），每块更新全部 $P$ 个分区，在 $P>1$ 时每块投影首分区，再轮流投影其余分区之一。所需约束变换对数占全分区投影的 $2/P$，$P=1$ 时只投影唯一分区；二是 <a href="https://webrtc.googlesource.com/src/+/refs/heads/main/modules/audio_processing/aec3/">WebRTC AEC3</a> 的 <code>adaptive_fir_filter.cc</code> 在分区结构上叠加了由误差谱、激励门限与放大器饱和标志驱动的逐频动态步长（固定修订标识见 <code>SOURCES.lock.json</code>，源码走读见<a href="research/02_aec_wpe_separation.html#aec">研究手册</a>）。</p>
 <p>至此已打通实时线性回声抵消的时域与分区频域主干。接下来 §6.3～§6.5 依次展开扬声器非线性保护、延迟对齐与双讲控制以及残余抑制；若想深入子带、比例更新、仿射投影、RLS 与频域卡尔曼等进阶线性算法，可在走完主线后直接阅读 §6.6。</p>
 <span id="sec-6-1-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-6-3">6.3 非线性回声与扬声器保护</h2>
 <p><strong>非线性从哪来</strong>。微型扬声器的折环悬边与磁路在大振幅驱动下会偏离胡克定律与匀强磁场假设：悬边刚度随位移急剧变硬，音圈部分滑出磁隙导致力因子下降；功放或数字播放链在高音量下会发生软饱和乃至硬削顶；轻薄塑料机壳与按键也会在强声压下产生非线性叩击与二次辐射。Birkett &amp; Goubran（WASPAA 1995）实测展示了免提终端中的非线性回声特性，Klippel（JAES 2006）则系统建立了动圈扬声器的大信号机电非线性模型。</p>
@@ -1182,9 +1184,9 @@ Y_{0,m}&=\frac{1}{2}(X_{0,m-1}-X_{1,m-1})
 <p><strong>极小 $L=2$ 展开与对称因子核对。</strong> 取最小记忆长度 $L=2$（即 $t_0=x[n],\,t_1=x[n-1]$），把式(6-8)逐项拆开为“线性项 $+$ 对角二次项 $+$ 跨时延交叉项”：</p>
 <p>$$\begin{aligned}
 \hat y[n]
-&=\underbrace{w_0 x[n]+w_1 x[n-1]}_{\text{线性项（2 个参数）}}\\
-&\quad+\underbrace{q_{00}x^2[n]+q_{11}x^2[n-1]}_{\text{对角二次项（2 个参数）}}\\
-&\quad+\underbrace{q_{01}x[n]x[n-1]}_{\text{跨时延交叉项（1 个参数）}}.
+&=\underbrace{w_0 x[n]+w_1 x[n-1]}_{\text{线性项(2 个参数)}}\\
+&\quad+\underbrace{q_{00}x^2[n]+q_{11}x^2[n-1]}_{\text{对角二次项(2 个参数)}}\\
+&\quad+\underbrace{q_{01}x[n]x[n-1]}_{\text{跨时延交叉项(1 个参数)}}.
 \end{aligned}$$</p>
 <p>若二阶核原本写成对称阵 $\mathbf H=\begin{bmatrix}H_{00}&H_{01}\\H_{10}&H_{11}\end{bmatrix}$（$H_{01}=H_{10}$），则展开二次型 $[t_0,t_1]\mathbf H[t_0,t_1]^\top=H_{00}t_0^2+(H_{01}+H_{10})t_0 t_1+H_{11}t_1^2$，故合并为上三角索引时须取 $q_{01}=2H_{01}$，不能直接丢弃下三角而漏乘因子 $2$。代入 $x[n]=1,x[n-1]=2$、$w=[1,0.5]$ 与 $q_{00}=0.2,q_{11}=0.1,q_{01}=-0.3$，三项依次贡献 $2$、$0.6$ 与 $-0.6$，总预测为 $2.0$。</p>
 <p>式(6-8)关于待估参数 $\{w_i,q_{ij}\}$ 虽仍是线性的，但参数规模呈平方级膨胀：线性核占 $L$ 个抽头，上三角二阶核占 $L(L+1)/2$ 个系数。当房间路径取 $L=256$ 时，仅二阶核就高达 $32896$ 个自适应权重，算力与双讲过拟合风险剧增；更关键的是，二次型对单频正弦仅衍生直流与二次谐波，面对对称削顶主导的三次谐波（如前文 $\tanh$ 与图31）依然无能为力（见 <a href="https://www.eurasip.org/Proceedings/Ext/NSIP99/Nsip99/papers/146.pdf">Stenger &amp; Rabenstein, NSIP 1999</a>）。</p>
@@ -2408,13 +2410,13 @@ e_{\mathrm{BF\to AEC}}[n]
 </tbody>
 </table></div>
 <p>在同一块 DSP 上，全部 $M$ 只麦克风面对的是<strong>同一个扬声器播放参考 $x[n]$</strong>。采用公共预延迟对齐与统一块边界时，拼接参考窗 $u_m$ 的 $2N$ 点正变换（每样本 $4N\log_2(2N)/N=4\log_2(2N)$ 次实乘法）与参考功率谱全阵列每块<strong>只需计算一次</strong>并广播共享。</p>
-<p>设每块每个通道对 $c\in\{0,1,\ldots,P\}$ 个分区执行一对合法抽头约束变换（$c=0$ 为无约束，$c=1$ 为 AUMDF 轮流单分区投影，$c=P$ 为全约束），每通道还需 $1$ 次预测 IFFT、$1$ 次误差 FFT 与 $2P$ 次复谱相乘（每样本 $8\log_2(2N)+16P$ 次实乘法），因此 $M$ 通道共享参考 FFT 的一般实乘法账本为：</p>
+<p>设每块每个通道对 $c\in\{0,1,\ldots,P\}$ 个分区执行一对合法抽头约束变换（$c=0$ 为无约束，$c=1$ 为每块轮流投影一个分区的教学策略，$c=P$ 为全约束），每通道还需 $1$ 次预测 IFFT、$1$ 次误差 FFT 与 $2P$ 次复谱相乘（每样本 $8\log_2(2N)+16P$ 次实乘法），因此 $M$ 通道共享参考 FFT 的一般实乘法账本为：</p>
 <p>$$\begin{aligned}
 C_{\mathrm{shared}}(M,P,N,c)
 &=\underbrace{4\log_2(2N)}_{\text{全阵共享参考 FFT}}\\
 &\quad+M\bigl[8(1+c)\log_2(2N)+16P\bigr].
 \end{aligned}$$</p>
-<p>代入本节参数（$N=128,\,2N=256,\,P=16$，共享参考 FFT 为 $4\times 8=32$ 次/样本）核对：无约束核心项（$c=0$）从 $352M$ 降为 $32+320M$（六麦阵列由 $2112$ 降至 $1952$ 次/样本）；全约束版（$c=16$）从 $1376M$ 降为 $32+1344M$（六麦由 $8256$ 降至 $8096$ 次/样本）；AUMDF 单分区轮流投影（$c=1$）更降至 $32+384M$（六麦仅 $2336$ 次/样本）。硬件参考回路的时钟同步与系统集成详见 §10.1 及图22。</p>
+<p>代入本节参数（$N=128,\,2N=256,\,P=16$，共享参考 FFT 为 $4\times 8=32$ 次/样本）核对：无约束核心项（$c=0$）从 $352M$ 降为 $32+320M$（六麦阵列由 $2112$ 降至 $1952$ 次/样本）；全约束版（$c=16$）从 $1376M$ 降为 $32+1344M$（六麦由 $8256$ 降至 $8096$ 次/样本）；每块投影一个分区（$c=1$）时为 $32+384M$（六麦 $2336$ 次/样本）。将 SpeexDSP 的两分区调度代入同一计数模型（$c=2$），得到 $32+448M$，六麦为 $2720$ 次/样本。硬件参考回路的时钟同步与系统集成详见 §10.1 及图22。</p>
 <h3 id="sec-6-7-2">6.7.2 多参考与立体声 AEC 去相关</h3>
 <blockquote>
 <p><strong><code>[★★ 进阶选读]</code></strong> 本小节分析双声道及多扬声器播放下的非唯一性病态与去相关方案；单扬声器系统初次学习时可先跳过。</p>
@@ -2555,8 +2557,8 @@ A_r(e^{\mathrm{j}\Omega_{\mathrm{d}}},n)
 <p>在真实智能终端操作系统中，数字音频从应用程序生成到最终推动扬声器振膜，中间串着一条长长的音频渲染管线：</p>
 <p>$$\begin{aligned}
 &\text{应用音源}\longrightarrow\text{系统混音}
- \longrightarrow\text{均衡（EQ）}\\
-&\quad\longrightarrow\text{动态压缩（DRC/AGC）}\\
+ \longrightarrow\text{均衡(EQ)}\\
+&\quad\longrightarrow\text{动态压缩(DRC/AGC)}\\
 &\quad\longrightarrow\text{Smart PA 冲程/热保护与防削顶限幅}\\
 &\quad\longrightarrow\text{重采样/编解码}\longrightarrow\text{DAC}
  \longrightarrow\text{功放与扬声器}.
@@ -3879,7 +3881,7 @@ P_5(x)&=\frac{1}{8}(63x^5-70x^3+15x).
 <p><a id="e06-32"></a></p>
 <h3 id="sec-u-6d7defcea5">E06-32：残余回声抑制维纳地板增益 $G_{\min}$ 与舒适噪声（CNG）电平匹配</h3>
 <p>承接 §6.5.1 的频域残余回声抑制与舒适噪声合成模型（见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/chapter06_experiments.py"><code>chapter06_experiments.py</code></a> 的 <code>res_wiener_and_cng_matching</code>）：在线性 AEC 输出的单个频点上，记近端语音功率谱密度为 $\hat\Phi_{ss}$、残余回声功率谱密度为 $\hat\Phi_{bb}$（对应 §6.5.1 的 $\hat\Phi_{e_{\mathrm{res}}}$）、平稳背景底噪功率谱密度为 $\hat\Phi_{nn}=0.01$（$-20.00\ \mathrm{dB}$）。采用带最小增益地板 $G_{\min}=0.1$（$-20.00\ \mathrm{dB}$）的维纳 RES 增益：</p>
-<p>$$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\hat\Phi_{bb}+\hat\Phi_{nn}}\right)\text{。}$$</p>
+<p>$$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\hat\Phi_{bb}+\hat\Phi_{nn}}\right).$$</p>
 <p>对以下两种典型语音帧分别计算未钳位增益、实际增益 $G_{\mathrm{RES}}$、残余回声抑制量（dB）、近端语音衰减量（dB）以及不加 CNG 时的输出背景噪声底，再按 $\Phi_{\mathrm{CNG}}=\max\bigl(0,(1-G_{\mathrm{RES}}^2)\hat\Phi_{nn}\bigr)$ 计算维持恒定背景底噪 $\Phi_{\mathrm{target}}=\hat\Phi_{nn}=0.01$ 所需的舒适噪声注入功率：</p>
 <ul>
 <li>(a) <strong>远端单讲帧</strong>：$\hat\Phi_{ss}=0$，$\hat\Phi_{bb}=0.25$，$\hat\Phi_{nn}=0.01$；</li>

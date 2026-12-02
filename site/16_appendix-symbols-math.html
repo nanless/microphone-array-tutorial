@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 16 章 · 附录 A：符号术语数学 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -584,15 +584,15 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">$\kappa_2(\mathbf{A})$（二范数条件数）</td>
-<td>矩阵最大与最小非零奇异值之比 $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$，衡量线性求逆对观测噪声与浮点舍入误差的敏感放大倍数（<a href="00_math-foundations.html#sec-0-3-3">§0.3.3</a>、<a href="#sec-16-3-3">§16.3.3</a>）</td>
+<td>满秩矩阵的最大与最小奇异值之比 $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$，衡量线性求逆的敏感度。秩亏方阵的普通条件数为无穷；仅取非零奇异值之比衡量的是有效子空间内的条件数（<a href="00_math-foundations.html#sec-0-3-3">§0.3.3</a>、<a href="#sec-16-3-3">§16.3.3</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">$\partial/\partial\vec{w}^*$, $\partial/\partial z^*$（Wirtinger 算子）</td>
 <td>面向实值代价函数的复共轭偏导算子：形式上将 $\vec{w}$ 视作常数、仅对 $\vec{w}^*$ 求导，令 $\partial J/\partial\vec{w}^*=\vec{0}$ 等价于实部与虚部梯度同时为零（<a href="00_math-foundations.html#sec-0-4-1">§0.4.1</a>、§16.3.2）</td>
 </tr>
 <tr>
-<td class="tutorial-short-column" style="--tutorial-column-width:8em">$\mathcal{CN}(\vec{\mu},\mathbf{R})$（圆对称复高斯）</td>
-<td>均值为 $\vec{\mu}$、协方差为 $\mathbf{R}$ 且伪协方差 $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$ 的正则复高斯分布；实信号 DFT 的直流与偶数长奈奎斯特频点属实数例外（<a href="00_math-foundations.html#sec-0-5-1">§0.5.1</a>、<a href="#sec-16-3-2">§16.3.2</a>）</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:8em">$\mathcal{CN}(\vec{\mu},\mathbf{R})$（正则复高斯）</td>
+<td>均值为 $\vec{\mu}$、协方差为 $\mathbf{R}$ 且伪协方差 $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$ 的复高斯分布。中心化变量关于原点圆对称；原变量也关于原点圆对称的条件是均值为零。实信号 DFT 的直流与偶数长奈奎斯特频点属实数例外（<a href="00_math-foundations.html#sec-0-5-1">§0.5.1</a>、<a href="#sec-16-3-2">§16.3.2</a>）</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:8em">$\vec{r}_m$, $\vec{p}$</td>
@@ -1656,8 +1656,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>分块 FFT 卷积与 Cholesky 白化</td>
-<td>分块长度 $B$ 与 $L_h$ 抽头滤波器不补零至 $N\ge B+L_h-1$ 或不累加尾部会产生循环绕回；只白化观测 $\vec b$ 而漏变 $\mathbf A$ 会静默衰减目标</td>
-<td>卷积单块补零并重叠相加（OLA/OLS）；Cholesky 白化 $\mathbf W=\mathbf L^{-1}$ 须<strong>同步左乘</strong> $\mathbf A$ 与 $\vec b$</td>
+<td>对 $B$ 个新样本与 $L_h$ 抽头做重叠相加时，$N\lt B+L_h-1$ 会发生循环混叠，漏加尾部会丢失跨块响应；只白化观测 $\vec b$ 而漏变 $\mathbf A$ 会静默衰减目标</td>
+<td>重叠相加（OLA）对各块补零并累加输出尾部；重叠保留（OLS）读取 $L_h-1$ 点历史，丢弃每块循环卷积最前面的 $L_h-1$ 点，再拼接有效输出；Cholesky 白化 $\mathbf W=\mathbf L^{-1}$ 须<strong>同步左乘</strong> $\mathbf A$ 与 $\vec b$</td>
 <td><a href="#e16-01">E16-01</a>、<a href="#e16-07">E16-07</a>、<a href="#e16-15">E16-15</a></td>
 </tr>
 </tbody>
@@ -1761,8 +1761,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p>考察下面这组半正定奇异协方差输入下的 MVDR 优化问题：</p>
 <p>$$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 \vec{a}=\begin{bmatrix}1\\1\end{bmatrix},\qquad
-\min_{\vec{w}}\ \vec{w}^H\mathbf{R}\vec{w}
-\quad\text{使 }\vec{w}^H\vec{a}=1.$$</p>
+\min_{\vec{w}\,:\,\vec{w}^H\vec{a}=1}\ \vec{w}^H\mathbf{R}\vec{w}.$$</p>
 <p>在该理想模型中，第一通道噪声功率为 $0$、第二通道为 $1$，目标在两通道的导向响应均为 $1$。此时 $\mathbf{R}$ 奇异，不再满足第 5 章式(5-9)的可逆前提。试分别求原约束真解、机械替换为 Moore–Penrose 伪逆的结果及正对角加载 $\varepsilon\to 0^+$ 的极限，并说明伪逆何时有效。</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：直接求原约束真解。</strong> 设 $\vec{w}=[w_1,w_2]^\top$，约束为 $w_1^*+w_2^*=1$，输出噪声功率为 $\vec{w}^H\mathbf{R}\vec{w}=|w_2|^2\geq 0$。取 $w_2=0,w_1=1$ 既满足约束又达到下界 $0$，因此唯一最优解是全靠无噪第一通道拾音的 $\vec{w}_*=[1,0]^\top$，最小噪声功率为 $0$。</p>

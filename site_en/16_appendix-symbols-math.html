@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -405,7 +405,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-u-78b6668a18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2bfed502b9" class="anchor-alias" aria-hidden="true"></span><span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1a278edffc" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-f3eb33ebcb">Chapter 16 · Appendix A: Symbols, Glossary, and Mathematical Reference</h1>
-<p>This appendix coordinates with <a href="00_math-foundations.html">Chapter 0</a>, <a href="17_appendix-guide.html">Appendix B</a>, and <a href="18_appendix-advanced-math.html">Appendix C</a> under a clean division of labor: Chapter 0 (Gates 1A–2) and Appendix C (Gate 3) deliver systematic, step-by-step mathematical derivations and theorem-verification exercises (<code>E00-01</code>–<code>E00-16</code>); this appendix serves as the single authoritative <strong>global notation reference and cross-chapter disambiguation standard (<code>N1–N7</code>), code tensor-shape table, technical glossary, and four quick-reference cards</strong>; Appendix B covers the study roadmap, field map, debugging guide, domain formula card, and end-to-end exercises.</p>
+<p>Use this appendix to check the notation shared across chapters, including conventions N1–N7, tensor shapes in code, the glossary and four quick-reference cards.</p>
+<p><a href="00_math-foundations.html">Chapter 0</a> develops the mathematics for Gates 1A–2, and <a href="18_appendix-advanced-math.html">Appendix C</a> covers Gate 3. Their worked derivations and exercises use the E00-01–E00-16 identifiers. <a href="17_appendix-guide.html">Appendix B</a> provides the study roadmap, field guide, debugging help, domain formula card and end-to-end exercises.</p>
 <p>When an unfamiliar symbol or term appears in the main text, check §16.1–§16.3 first to align conventions quickly; jump to <a href="00_math-foundations.html#sec-0-6">Chapter 0 §0.6</a> whenever full theorem proofs are needed. Section 16.4 provides 15 computational exercises (<code>E16-01</code>–<code>E16-15</code>) targeting frequency-bin indexing, complex conjugation signs, numerical library traps, and quantized audio readback boundaries.</p>
 <blockquote>
 <p><strong>Scope and Reproducibility Note</strong>: The exercises and synthetic audio fixtures in this appendix verify discrete signal-processing and numerical linear-algebra boundaries only. Every calculation runs offline in pure NumPy via <code>exercises_engineering</code>, <code>spatial_model_exercises</code>, and <code>appendix_a_experiments</code>; read-only audio checks and full fixture parameters appear in <a href="#sec-16-4">§16.4</a> and the <a href="research/05_exercises_and_audio.html">Exercises and Audio Experiments Manual</a>.</p>
@@ -585,15 +586,15 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$\kappa_2(\mathbf{A})$ (2-norm condition number)</td>
-<td>Ratio of largest to smallest non-zero singular value $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$, quantifying noise and roundoff amplification during linear inversion (<a href="00_math-foundations.html#sec-0-3-3">§0.3.3</a>, <a href="#sec-16-3-3">§16.3.3</a>)</td>
+<td>For a full-rank matrix, the ratio of its largest to its smallest singular value $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$, quantifying sensitivity to inversion. A singular square matrix has infinite ordinary condition number. Restricting the ratio to nonzero singular values measures conditioning on the retained subspace (<a href="00_math-foundations.html#sec-0-3-3">§0.3.3</a>, <a href="#sec-16-3-3">§16.3.3</a>)</td>
 </tr>
 <tr>
 <td>$\partial/\partial\vec{w}^*$, $\partial/\partial z^*$ (Wirtinger)</td>
 <td>Complex conjugate partial derivative for real-valued cost functions, treating $\vec{w}$ as constant while differentiating with respect to $\vec{w}^*$; $\partial J/\partial\vec{w}^*=\vec{0}$ zeroes both real and imaginary gradients (<a href="00_math-foundations.html#sec-0-4-1">§0.4.1</a>, §16.3.2)</td>
 </tr>
 <tr>
-<td>$\mathcal{CN}(\vec{\mu},\mathbf{R})$ (circular complex Gaussian)</td>
-<td>Proper circularly symmetric complex Gaussian distribution with mean $\vec{\mu}$, covariance $\mathbf{R}$, and zero pseudo-covariance $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$; real-signal DFT DC and even-$N$ Nyquist bins are exceptions (<a href="00_math-foundations.html#sec-0-5-1">§0.5.1</a>, <a href="#sec-16-3-2">§16.3.2</a>)</td>
+<td>$\mathcal{CN}(\vec{\mu},\mathbf{R})$ (proper complex Gaussian)</td>
+<td>Proper complex Gaussian distribution with mean $\vec{\mu}$, covariance $\mathbf{R}$, and zero pseudo-covariance $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$. The centered variable is circularly symmetric about the origin. The original variable has this symmetry when its mean is zero. Real-signal DFT DC and even-$N$ Nyquist bins are exceptions (<a href="00_math-foundations.html#sec-0-5-1">§0.5.1</a>, <a href="#sec-16-3-2">§16.3.2</a>)</td>
 </tr>
 <tr>
 <td>$\vec{r}_m$, $\vec{p}$</td>
@@ -1657,8 +1658,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Block FFT convolution &amp; Cholesky whitening</td>
-<td>Multiplying blocks of length $B$ and $L_h$-tap filters without padding to $N\ge B+L_h-1$ or accumulating tails triggers circular wrap-around; whitening $\vec b$ without whitening $\mathbf A$ silently cuts target gain</td>
-<td>Zero-pad every block and apply Overlap-Add/Overlap-Save; apply Cholesky whitening $\mathbf W=\mathbf L^{-1}$ <strong>simultaneously</strong> to $\mathbf A$ and $\vec b$</td>
+<td>For overlap-add with $B$ new samples and $L_h$ taps, $N\lt B+L_h-1$ causes circular aliasing, and omitting the overlap drops the cross-block response; whitening $\vec b$ without whitening $\mathbf A$ silently cuts target gain</td>
+<td>Overlap-add zero-pads disjoint inputs and adds overlapping output tails. Overlap-save carries $L_h-1$ old inputs into each block, discards the first $L_h-1$ circular outputs, and concatenates the valid samples; apply Cholesky whitening $\mathbf W=\mathbf L^{-1}$ <strong>simultaneously</strong> to $\mathbf A$ and $\vec b$</td>
 <td><a href="#e16-01">E16-01</a>, <a href="#e16-07">E16-07</a>, <a href="#e16-15">E16-15</a></td>
 </tr>
 </tbody>

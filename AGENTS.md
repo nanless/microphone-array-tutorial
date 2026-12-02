@@ -200,7 +200,7 @@
 ### 8.1 双重许可与上游供应链边界
 
 - **双重许可**：本仓库原创代码、脚本与测试采用 **MIT 许可证**（[`LICENSE`](LICENSE)），原创正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0**（[`LICENSE-DOCS`](LICENSE-DOCS)）。第三方改编片段（`NumpyOnlineWPE011`、本地 `mathjax-3.2.2/`）、公开数据集（DEMAND CC BY-SA 3.0、LOCATA ODC-By 1.0）及 Git 忽略的 `_downloads/` 上游工作区**绝不重新许可**，严格保留各自原始条款。
-- **环境与依赖**：主环境 `.venv` 仅固定 `requirements.txt`（`numpy`、`matplotlib`、`Markdown`、`pypdf`）；可选依赖（`scipy`、`pyroomacoustics==0.10.0`、FFTW）一律装在隔离临时环境，不污染 `.venv`。正式 PDF 封面日期用 `--build-date YYYY-MM-DD` 或 `SOURCE_DATE_EPOCH` 固定。
+- **环境与依赖**：主环境 `.venv` 仅固定 `requirements.txt`（`numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools`）；可选依赖（`scipy`、`pyroomacoustics==0.10.0`、FFTW）一律装在隔离临时环境，不污染 `.venv`。正式 PDF 封面日期用 `--build-date YYYY-MM-DD` 或 `SOURCE_DATE_EPOCH` 固定。
 - **上游锁表与审计边界**：`COVERAGE*.md` 中每个方法仅落入四种互斥状态之一（`本仓库可运行基线 / 外部参考实现 / 原理索引 / 明确排除`）。Git 上游在 `SOURCES.lock.json` 中固定官方 HTTPS、40 位提交、代码许可与 32 条稀疏排除规则，非 Git 归档独立记录于 `ARCHIVE_SOURCES.lock.json`；`--verify --report` 离线生成状态且如实保留 `source_selection_mismatch` 与本地修改失败，绝不手改通过或覆写 `_downloads/`。获取工具须清除外层 Git 环境变量，代码/权重/数据许可分开核对，审计报告写入 `*_current.json` 而不改写历史报告。
 
 ### 8.2 练习、音频、追踪与 TeX 源卫生

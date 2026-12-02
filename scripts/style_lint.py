@@ -58,6 +58,10 @@ ALARMIST_PROHIBITION_RE = re.compile(r"(?:绝不能|决不能|严禁|切勿|千�
 FOUR_DIGIT_YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 
 PROSE_CHAR_LIMIT = 350
+EN_PROSE_WORD_LIMIT = 100
+EN_SINGLE_SENTENCE_WORD_LIMIT = 75
+EN_INLINE_ATOM = re.compile(r"(?<!\\)\$(\$?)(?!\$).*?(?<!\\)\$\1(?!\$)|(`+).*?\2", re.S)
+EN_WORD = re.compile(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*")
 PAREN_CHAR_LIMIT = 60
 SURVEY_WALL_CHAR_LIMIT = 300
 SURVEY_WALL_MIN_YEARS = 4
@@ -234,7 +238,17 @@ def _compact_snippet(text: str, limit: int = 72) -> str:
     return clean if len(clean) <= limit else clean[: limit - 1] + "…"
 
 
-def lint_text(text: str, display_path: str) -> FileReport:
+def english_paragraph_length(visible: str) -> tuple[int, int]:
+    """Count a formula or code span as one reading unit; ignore dots in common abbreviations."""
+    prose = EN_INLINE_ATOM.sub(" item ", visible)
+    words = len(EN_WORD.findall(prose))
+    prose = re.sub(r"\b(?:e\.g\.|i\.e\.|et al\.|Fig\.|Eq\.|Dr\.|Mr\.|vs\.)", "abbr", prose,
+                   flags=re.IGNORECASE)
+    sentences = sum(bool(part.strip()) for part in re.split(r'[.!?]+(?=\s|$)', prose))
+    return words, sentences
+
+
+def lint_text(text: str, display_path: str, *, english: bool = False) -> FileReport:
     report = FileReport(path=display_path)
     no_fences = mask_fenced_code(text)
     body = mask_reference_sections(no_fences)
@@ -272,14 +286,22 @@ def lint_text(text: str, display_path: str) -> FileReport:
         visible = re.sub(r"\s+", " ", _strip_link_targets(block)).strip()
 
         if is_prose:
-            if len(visible) > PROSE_CHAR_LIMIT:
+            if english:
+                words, sentences = english_paragraph_length(visible)
+                long_paragraph = (words > EN_PROSE_WORD_LIMIT or
+                                  (words > EN_SINGLE_SENTENCE_WORD_LIMIT and sentences == 1))
+                length_detail = f"{words} words, {sentences} sentence(s)"
+            else:
+                long_paragraph = len(visible) > PROSE_CHAR_LIMIT
+                length_detail = f"{len(visible)} chars"
+            if long_paragraph:
                 report.soft_counts["long_para"] += 1
                 report.soft_warnings.append(
                     Finding(
                         display_path,
                         block_line,
                         "long_para",
-                        f"{len(visible)} chars: {_compact_snippet(visible, 56)}",
+                        f"{length_detail}: {_compact_snippet(visible, 56)}",
                     )
                 )
             years = FOUR_DIGIT_YEAR_RE.findall(visible)
@@ -395,7 +417,7 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
 
     # 3. Clean per-file summary table
     header = (
-        f"{'File':<44} | {'HARD':>4} | {'>350p':>5} | {'>60()':>5} | "
+        f"{'File':<44} | {'HARD':>4} | {'LongP':>5} | {'>60()':>5} | "
         f"{'Nest()':>6} | {'Jump':>4} | {'Alarm':>5} | {'Wall':>4}"
     )
     sep = "-" * len(header)
@@ -455,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--en",
         action="store_true",
-        help="When no files are passed, scan chapters_en/*.md instead of chapters/*.md.",
+        help="Apply English paragraph metrics and default to chapters_en/*.md.",
     )
     parser.add_argument(
         "--strict",
@@ -481,7 +503,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     reports = [
-        lint_text(path.read_text(encoding="utf-8"), format_rel(path))
+        lint_text(path.read_text(encoding="utf-8"), format_rel(path),
+                  english=args.en or path.resolve().parent == ROOT / "chapters_en")
         for path in targets
     ]
     print_summary(reports, verbose=args.verbose)

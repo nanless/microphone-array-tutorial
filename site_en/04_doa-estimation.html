@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 4 · Sound Source Localization (DOA) · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -783,7 +783,8 @@ G/|G|,&|G|>\delta,\\
 </tr>
 </tbody>
 </table></div>
-<p>The second row $g=0.01=\delta$ separates their behavior cleanly: additive regularization halves the weight to $0.5$, denominator flooring preserves unit modulus $1$, and hard gating sets it to $0$. Moreover, one of the most elusive hardware faults in the field is <strong>inverted channel polarity</strong>: multiplying either channel by a positive gain leaves cross-spectral phase and positive peak position unchanged, whereas multiplying one channel by $-1$ flips the signed real correlation curve upside down, turning the true peak into a negative trough. Screen for polarity inversion and all-zero silence first (<code>gcc_phat</code> raises an explicit error on all-zero inputs rather than silently returning $0^\circ$).</p>
+<p>In the second row, $g=0.01=\delta$. Additive regularization gives a weight magnitude of $0.5$, a floor in the denominator preserves unit magnitude, and hard gating sets the weight to zero.</p>
+<p>A positive gain on either channel preserves the cross-spectral phase and the position of the positive correlation peak. Reversing one channel's polarity multiplies it by $-1$. The signed real correlation flips, so the true peak becomes a trough. Check polarity and silence before interpreting a direction. The function <code>gcc_phat</code> raises an error on all-zero input.</p>
 <span id="sec-4-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-58a3f5a5c9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f38b563864">From Delay Peak to Angle: Interpolation, 4-Mic Subsample Alignment, and Figure 12's Model</h3>
 <p>Once the dual-mic delay estimate $\hat\tau_{12}$ is obtained, under the plane-wave assumption on the front half-plane ($\theta\in[-90^\circ,90^\circ]$), inverting $c\tau_{12}=d\sin\theta$ gives the azimuth estimate:</p>
 <p>$$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$</p>
@@ -1403,7 +1404,8 @@ f(z_0)&=0,\\
 &\Longrightarrow\;f'(z_0)=0.
 \end{aligned}$$</p>
 <p>Every noiseless true source is therefore a <strong>double root</strong> on $|z|=1$; under finite-snapshot noise, that double root splits along the same radial ray into a tight mirror pair $(\rho e^{\mathrm{j}\phi},\rho^{-1}e^{\mathrm{j}\phi})$.</p>
-<p><strong>Step 5 — Angle recovery and 3-mic sanity check</strong>. Standard root-MUSIC selects the $K$ roots inside (or on) the unit circle $|z_k|\le 1$ closest to $|z|=1$, and recovers each DOA from its principal phase $\arg z_k\in(-\pi,\pi]$ (under $d\le\lambda/2$):</p>
+<p><strong>Step 5 — Angle recovery and 3-mic sanity check</strong>. Retain the inside root from each conjugate-reciprocal pair and select the $K$ pairs closest to the unit circle. In the noiseless case, a double root on the circle represents one direction.</p>
+<p>For $d\lt \lambda/2$, the principal phase $\arg z_k\in(-\pi,\pi]$ uniquely determines the azimuth on $[-90^\circ,90^\circ]$. At $d=\lambda/2$, both endfire directions give $z=-1$; the half-open interval $(-90^\circ,90^\circ]$ represents them by the same endpoint $+90^\circ$:</p>
 <p>$$\hat\theta_k=\arcsin\!\left(\frac{\lambda}{2\pi d}\arg z_k\right).$$</p>
 <p>Checking Worked Example 4-4's $M=3$ half-wavelength ULA with a $0^\circ$ source (full details in <a href="#e04-19">E04-19</a>): $\mathbf Q=\mathbf I_3-\frac{1}{3}\vec 1\vec 1^\top$ gives $c_0=2,c_{\pm 1}=-2/3,c_{\pm 2}=-1/3$, factoring cleanly into $p(z)=-\frac{1}{3}(z-1)^2(z^2+4z+1)$. Its four roots separate cleanly into the unit-circle double root $z_{1,2}=1$ ($\arg z_1=0\Rightarrow\hat\theta=0^\circ$) and the spurious reciprocal real pair $z_{3,4}=-2\pm\sqrt 3$ ($\approx -0.268$ and $-3.732$), far off the unit circle.</p>
 <blockquote>
@@ -1435,7 +1437,8 @@ u_k&=\frac{\lambda\arg\hat\zeta_k}{2\pi\Delta d},\qquad
 &=\mathbf T^{-1}(\zeta_k\vec e_k)
 =\zeta_k(\mathbf T^{-1}\vec e_k).
 \end{aligned}$$</p>
-<p>Thus $\boldsymbol\Psi$ and $\mathbf D$ share the exact same $K$ complex eigenvalues $\zeta_1,\ldots,\zeta_K$ (even though $\boldsymbol\Psi$ is generally non-unitary under a non-orthogonal basis; see <a href="#e04-13">E04-13</a>). Using the principal branch $\arg\hat\zeta_k\in(-\pi,\pi]$ requires $\Delta d\le\lambda/2$ to prevent spatial phase folding at wide angles; avoid taking $|\arg\hat\zeta_k|$, which collapses left and right angles, and negate the right-hand side of Eq. (4-21) if the two subarrays are swapped.</p>
+<p>Thus $\boldsymbol\Psi$ and $\mathbf D$ share the exact same $K$ complex eigenvalues $\zeta_1,\ldots,\zeta_K$ (even though $\boldsymbol\Psi$ is generally non-unitary under a non-orthogonal basis; see <a href="#e04-13">E04-13</a>).</p>
+<p>Using the principal branch $\arg\hat\zeta_k\in(-\pi,\pi]$ distinguishes both endfire directions on the closed angular interval when $\Delta d\lt \lambda/2$; at $\Delta d=\lambda/2$ the two endpoints share phase $\pi$; avoid taking $|\arg\hat\zeta_k|$, which collapses left and right angles, and negate the right-hand side of Eq. (4-21) if the two subarrays are swapped.</p>
 <p><strong>Least-Squares (LS) vs. Total Least-Squares (TLS) ESPRIT</strong>. Under finite noisy snapshots, both $\mathbf E_{s1}$ and $\mathbf E_{s2}$ are perturbed. LS-ESPRIT attributes all error to $\mathbf E_{s2}$ and minimizes $\|\mathbf E_{s2}-\mathbf E_{s1}\boldsymbol\Psi\|_F^2$, giving $\mathbf E_{s1}^{+}\mathbf E_{s2}$.</p>
 <p><strong>TLS-ESPRIT</strong> handles perturbations symmetrically in both subarrays. Rewriting noiseless $\mathbf E_{s2}=\mathbf E_{s1}\boldsymbol\Psi$ as $[\mathbf E_{s1},\,\mathbf E_{s2}]\begin{bmatrix}\boldsymbol\Psi\\-\mathbf I_K\end{bmatrix}=\mathbf 0$ shows that the horizontally stacked matrix $\mathbf E=[\mathbf E_{s1},\,\mathbf E_{s2}]\in\mathbb C^{P\times 2K}$ has exact rank $K$.</p>
 <p>Taking the SVD $[\mathbf E_{s1},\,\mathbf E_{s2}]=\mathbf U\boldsymbol\Sigma\mathbf V^H$ (equivalently eigendecomposing $2K\times 2K$ matrix $\mathbf E^H\mathbf E$), the Eckart–Young–Mirsky theorem (<a href="18_appendix-advanced-math.html#sec-18-3-1">Appendix C §18.3.1</a>) guarantees that keeping the top $K$ singular triplets gives the minimum Frobenius-norm rank-$K$ approximation $[\hat{\mathbf E}_{s1},\,\hat{\mathbf E}_{s2}]$.</p>
@@ -1465,7 +1468,7 @@ b_n(\varphi)
 &=\mathbf B_{\mathrm{pm}}\vec a(\varphi)\\
 &\approx\big[e^{+\mathrm{j}N_m\varphi},\ldots,1,\ldots,e^{-\mathrm{j}N_m\varphi}\big]^\top,\\
 \tilde{\vec a}_2(\varphi)
-&=e^{-\mathrm{j}\varphi}\tilde{\vec a}_1(\varphi).
+&\approx e^{-\mathrm{j}\varphi}\tilde{\vec a}_1(\varphi).
 \end{aligned}\tag{4-23}$$</p>
 <p>Because $|J_\ell(\kappa r)|$ decays rapidly once $|\ell|>\kappa r$ (see <a href="18_appendix-advanced-math.html#sec-18-6-1">Appendix C §18.6.1</a>), truncating to $|n|\le N_m$ under $M>2\kappa r+2$ suppresses leading circular aliasing $|J_{n\pm M}(\kappa r)|$ to negligible levels.</p>
 <p>Notice that radial equalization $\mathbf B_{\mathrm{pm}}$ is non-unitary: sensor white noise $\sigma^2\mathbf I$ transforms into mode noise covariance $\sigma^2\mathbf B_{\mathrm{pm}}\mathbf B_{\mathrm{pm}}^H$, which for equally spaced sensors and distinct modes equals diagonal $\sigma^2\operatorname{diag}(|w_n|^2)/M$ with unequal mode variances.</p>
@@ -1777,7 +1780,9 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 &=\inf\!\Bigl\{\sum_k |c_k|:\;\vec x=\sum_k c_k\vec a(\theta_k),\\
 &\qquad\quad\theta_k\in[-90^\circ,90^\circ]\Bigr\}.
 \end{aligned}$$</p>
-<p>Keeping $\vec y$ for the noisy observation and $\vec x$ for the denoised signal, the Carathéodory–Vandermonde decomposition theorem and Schur complement reformulate single-snapshot denoising $\min_{\vec x}\frac{1}{2}\|\vec y-\vec x\|_2^2+\mu\|\vec x\|_{\mathcal A}$ on a fully observed $M$-element ULA exactly as a semidefinite program (SDP):</p>
+<p>Assume a fully observed $M$-element ULA with spacing $d=\lambda/2$. Over the visible half-space, the adjacent-sensor phase $\psi=2\pi(d/\lambda)\sin\theta$ spans $[-\pi,\pi]$, covering the whole unit circle with the same atom at the two endfire directions.</p>
+<p>For $d\lt \lambda/2$, the visible directions cover only an arc, which requires a <a href="https://arxiv.org/abs/1605.02431">frequency-selective constraint</a>.</p>
+<p>For the full circle, let $\vec y$ denote the noisy observation and $\vec x$ the denoised signal. The Carathéodory–Vandermonde decomposition gives the following semidefinite program (SDP) for $\min_{\vec x}\frac{1}{2}\|\vec y-\vec x\|_2^2+\mu\|\vec x\|_{\mathcal A}$:</p>
 <p>$$\begin{aligned}
 \min_{t\ge 0,\,\vec u,\,\vec x\in\mathbb C^M}\;
 &\frac{\mu}{2}\!\left(t+\frac{1}{M}\operatorname{tr}\big(\mathcal T(\vec u)\big)\right)\\
@@ -1786,7 +1791,9 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 &\begin{bmatrix}\mathcal T(\vec u)&\vec x\\\vec x^H&t\end{bmatrix}\succeq\mathbf 0.
 \end{aligned}$$</p>
 <p>Here $\mathcal T(\vec u)$ is the $M\times M$ <strong>Hermitian Toeplitz matrix</strong> generated by first column $\vec u=[u_0,\ldots,u_{M-1}]^\top$—every diagonal parallel to the main diagonal is constant, obeying $[\mathcal T(\vec u)]_{mn}=u_{m-n}$ (with $u_{-r}=u_r^*$ and real diagonal $u_0\in\mathbb R$).</p>
-<p>The PSD constraint is equivalent to $\mathcal T(\vec u)\succeq\mathbf 0$ and $\vec x^H\mathcal T(\vec u)^{+}\vec x\le t$, whose optimal $\frac{1}{2}(t+\frac{1}{M}\operatorname{tr}\mathcal T(\vec u))$ equals $\|\vec x\|_{\mathcal A}$.</p>
+<p>Write $\mathbf T=\mathcal T(\vec u)$. The block matrix is positive semidefinite exactly when $\mathbf T\succeq\mathbf 0$, $\vec x$ belongs to the column space of $\mathbf T$, and $\vec x^H\mathbf T^{+}\vec x\le t$.</p>
+<p>For singular $\mathbf T$, the pseudoinverse drops any null-space component, so the condition $\mathbf T\mathbf T^+\vec x=\vec x$ must also be checked. For example, $\mathbf T=[0]$, $\vec x=[1]$, $t=0$ satisfy the scalar inequality, yet the block matrix has eigenvalue $-1$.</p>
+<p>With all three conditions, the minimum of $\frac{1}{2}(t+\operatorname{tr}(\mathbf T)/M)$ equals $\|\vec x\|_{\mathcal A}$.</p>
 <p>With only sensor subset $\Omega$ observed, retain a latent full-ULA vector $\vec x$ and replace the data term by $\frac12\|\vec y_\Omega-\mathbf P_\Omega\vec x\|_2^2$ (where $\mathbf P_\Omega$ selects observed rows) rather than subtracting a short vector from full-length $\vec x$. Once optimal $\mathcal T(\vec u^*)$ is found, Vandermonde decomposition or root-MUSIC / ESPRIT reads off the continuous angles directly.</p>
 <p>The practical boundary of ANM is that interior-point SDP solvers scale steeply with sensor count $M$ and structurally rely on ULA (or Toeplitz-embeddable) array geometries.</p>
 <blockquote>
@@ -1964,7 +1971,8 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </tbody>
 </table></div>
 <p><strong>Evolutionary arc and engineering selection order</strong>. Vertically, GCC $\to$ SRP evolves from single-pair hard peak picking to multi-pair spatial voting; Bartlett $\to$ Capon adds adaptive distortionless suppression to cut sidelobes; MUSIC and ESPRIT strip away the noise floor for super-resolution and eliminate scanning via rotational invariance; sparse and learning methods bring spatial sparsity or large-scale reverberation data priors.</p>
-<p>In engineering selection, step one is checking <strong>physical observability</strong> (aperture, GDOP/VDOP, spatial aliasing ceiling, and subsample precision); step two, when labeled data are absent or embedded compute is tight, is coarse-to-fine or accelerated <strong>SRP-PHAT</strong> as the robust baseline; only when element amplitude/phase calibration is tight, snapshots are plentiful, and source counts are controlled should Capon or subspace methods be enabled; deep localizers should beat analytical baselines on held-out cross-room test sets under identical evaluation protocols.</p>
+<p>First check what the array can resolve given its aperture, GDOP/VDOP, spatial aliasing limit and subsample timing precision. If labeled data or embedded compute are scarce, start with a coarse-to-fine or otherwise accelerated SRP-PHAT baseline.</p>
+<p>With reliable amplitude and phase calibration and enough snapshots, Capon can scan its spatial spectrum without a source-count parameter. MUSIC and ESPRIT additionally need a supplied or estimated signal-subspace dimension $K$. Evaluate a learned localizer against the analytical baseline using the same protocol in held-out rooms.</p>
 <p><strong>Online localization confidence and track-loss criteria</strong>. When passing DOA estimates to a Chapter 9 tracker or Chapter 5 beamformer, production pipelines combine three diagnostics: (i) <strong>peak prominence (peak-to-background ratio)</strong>, such as $\max g/(\operatorname{median}|g|+10^{-12})$, keeping in mind that a single strong specular reflection can also yield high prominence; (ii) <strong>frame-to-frame circular consistency</strong>, computing shortest circular angular distance across the $\pm 180^\circ$ wrap seam; and (iii) <strong>beam energy and VAD gating</strong>, freezing angular updates during silence and signaling track release/reacquisition after sustained missing detections (see Figures 39 and 72 in Chapter 9).</p>
 <h3 id="sec-4-8-1">4.8.1 Two-Source Resolution: Define Success First, Then Repeat Trials</h3>
 <p>Figure 11 at the chapter opening showed only a single snapshot draw at $50^\circ$ separation. Let us now test close-source separation quantitatively via reproducible Monte Carlo trials: an $M=8$ half-wavelength ULA observes two uncorrelated unit-power circularly symmetric complex Gaussian narrowband sources placed symmetrically at $\pm\Delta\theta/2$ ($\Delta\theta\in\{50^\circ,15^\circ,8^\circ\}$), anechoic and unperturbed.</p>

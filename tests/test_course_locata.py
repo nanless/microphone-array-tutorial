@@ -34,11 +34,18 @@ class CourseLocataTests(unittest.TestCase):
         })
         for name, digest in report["source_sha256"].items():
             self.assertEqual(sha256((case.ROOT / name).read_bytes()).hexdigest(), digest)
-        self.assertEqual(set(report["files_sha256"]), {*case.FILES, "levels.svg"})
+        self.assertEqual(set(report["files_sha256"]), {*case.FILES, "levels.svg", "levels-en.svg"})
         for name, digest in report["files_sha256"].items():
             self.assertEqual(sha256((case.OUT / name).read_bytes()).hexdigest(), digest)
+        ns = "{http://www.w3.org/2000/svg}"
         chart = ElementTree.parse(case.OUT / "levels.svg").getroot()
-        self.assertEqual(len(chart.findall("{http://www.w3.org/2000/svg}polyline")), 3)
+        english_chart = ElementTree.parse(case.OUT / "levels-en.svg").getroot()
+        self.assertEqual(chart.get("lang"), "zh-CN")
+        self.assertEqual(english_chart.get("lang"), "en")
+        self.assertNotRegex("".join(english_chart.itertext()), r"[\u3400-\u9fff]")
+        curves = [line.attrib for line in chart.findall(ns + "polyline")]
+        self.assertEqual(len(curves), 3)
+        self.assertEqual(curves, [line.attrib for line in english_chart.findall(ns + "polyline")])
 
         streams = []
         for name in case.FILES:

@@ -21,7 +21,11 @@ To keep the entry ramp gentle, the chapter progresses sequentially through three
 
 ---
 
+<a name="sec-0-1"></a>
+
 ### 0.1 Gate 1A: 3D Real Vectors, Decibels, and Elementary Variance [★ Entry Foundations — Unlocks Chapter 1]
+
+<a name="sec-0-1-1"></a>
 
 #### 0.1.1 3D Spatial Coordinates, Direction Angles, and the Default Unit Vector
 
@@ -78,6 +82,8 @@ When reading Figure 88, compare the two geometric panels:
 - **Panel (b) Rigid-body attitude rotation preview (array frame $A \to$ world frame $W$)**: This panel previews the 3D yaw, pitch, and roll geometry between the dashed world axes and the solid tilted array axes without introducing any matrix formulas yet. Orthogonal rotation matrices, non-commutativity, and unit-quaternion SLERP are derived in full in [Appendix C §18.1](18_appendix-advanced-math.md#sec-18-1) once matrix algebra is in place.
 
 When cross-reading spherical-harmonic beamforming ([Chapter 5 §5.8](05_beamforming.md#sec-5-8)) or spatial-audio `SOFA`/AmbiX standards ([Chapter 14 §14.2](14_spatial-wearable-arrays.md#sec-14-2)), consult [Appendix C §18.1.1](18_appendix-advanced-math.md#sec-18-1-1) whenever you need the exact conversions across all four 3D coordinate frames.
+
+<a name="sec-0-1-2"></a>
 
 #### 0.1.2 Decibel Scales (dB), Power Ratios, and Elementary Expectation and Variance
 
@@ -142,7 +148,7 @@ Combining Eqs. (0-2) and (0-3) completes the $M$-element white-noise SNR gain le
 
 **Multi-Block Decibel Averaging Trap (AM–GM Proof)**
 
-When scoring SNR or Echo Return Loss Enhancement (ERLE, [Chapter 6 §6.9](06_aec.md#sec-6-9)) across multiple speech blocks, averaging frame-wise $\mathrm{dB}$ values does not equal pooling linear powers first and taking $\mathrm{dB}$ once. Elementary algebra explains why.
+When scoring SNR or Echo Return Loss Enhancement (ERLE, [Chapter 6 §6.9](06_aec.md#sec-6-9)) across multiple speech blocks, averaging frame-wise $\mathrm{dB}$ values does not equal pooling linear powers first and taking $\mathrm{dB}$ once. Consider first two frames with equal denominator energies, for which the pooled ratio is the arithmetic mean of the two power ratios.
 
 For any two positive power ratios $r_1, r_2 > 0$, non-negativity of a square gives the arithmetic–geometric mean (AM–GM) inequality:
 
@@ -160,7 +166,9 @@ $$\begin{aligned}
 &\le 10\log_{10}\!\left(\frac{r_1 + r_2}{2}\right),
 \end{aligned}$$
 
-with equality only when $r_1 = r_2$ (the general $B$-frame version follows from Jensen's inequality in [Appendix C §18.4.2](18_appendix-advanced-math.md#sec-18-4-2)). For example, if two equal-denominator blocks achieve power ratios $4$ ($+6.02\ \mathrm{dB}$) and $16$ ($+12.04\ \mathrm{dB}$), the frame-wise $\mathrm{dB}$ average corresponds to geometric mean $\sqrt{64} = 8$ ($+9.03\ \mathrm{dB}$), whereas the pooled power ratio $(4+16)/2 = 10$ gives $+10.00\ \mathrm{dB}$. Wider dynamic ranges magnify this gap (`E00-03` tests $\{1, 99\}$, where the two differ by over $7\ \mathrm{dB}$).
+with equality only when $r_1 = r_2$ (the general $B$-frame version follows from Jensen's inequality in [Appendix C §18.4.2](18_appendix-advanced-math.md#sec-18-4-2)). For example, if two equal-denominator blocks achieve power ratios $4$ ($+6.02\ \mathrm{dB}$) and $16$ ($+12.04\ \mathrm{dB}$), the frame-wise $\mathrm{dB}$ average corresponds to geometric mean $\sqrt{64} = 8$ ($+9.03\ \mathrm{dB}$), whereas the pooled power ratio $(4+16)/2 = 10$ gives $+10.00\ \mathrm{dB}$. Exercise E00-03 repeats this equal-denominator comparison with ratios $1$ and $99$.
+
+With denominator energy $D_i>0$ and power ratio $r_i$ in frame $i$, pooling energies gives $\sum_i D_i r_i/\sum_i D_i$. For the same ratios $4$ and $16$ but energies $100$ and $1$ in their denominators, the pooled result is $10\log_{10}(416/101)\approx6.15\ \mathrm{dB}$, below the equally weighted framewise mean of $9.03\ \mathrm{dB}$. A comparison by Jensen's inequality requires the same weights in both averages.
 
 **Fixed-Point Uniform Quantization Noise and $\mathrm{SQNR} = 6.02B + 1.76\ \mathrm{dB}$** ([Chapter 10 §10.4](10_engineering-practice.md#sec-10-4))
 
@@ -189,7 +197,11 @@ Each added bit adds roughly $6.02\ \mathrm{dB}$ of dynamic range (about $98.1\ \
 
 ---
 
+<a name="sec-0-2"></a>
+
 ### 0.2 Gate 1B: Spherical Approximation, Complex Phasors, and Time–Frequency Foundations [★ Complex & Time–Frequency — Unlocks Chapters 2–3]
+
+<a name="sec-0-2-1"></a>
 
 #### 0.2.1 Spherical Law of Cosines and Near-Field Fresnel Approximation
 
@@ -284,6 +296,8 @@ Converting via Eq. (0-2) in §0.1.2 gives $20\log_{10}(0.9932) \approx -0.06\ \m
   - Second-order Fresnel approximation (Eq. (0-7)): $\Delta r_2 = 0 + \frac{0.20^2\times 1^2}{2\times 1.00} = +20.000\ \mathrm{mm}$, cutting residual path error to $0.196\ \mathrm{mm}$ (phase error $0.35^\circ$, over $100\times$ more accurate).
 
 This example shows that in the near field, a first-order plane-wave model misses vital wavefront curvature (the physical cue exploited by Chapter 15's distance bubble), whereas the second-order Fresnel expansion keeps phase error below $1^\circ$ even at $r \approx 0.6\,r_{\mathrm{F}}$. When the source sits very close to the array so $\lvert x_m\rvert/r \to 1$, higher-order Taylor terms matter and one should compute the exact square root in Eq. (0-6).
+
+<a name="sec-0-2-2"></a>
 
 #### 0.2.2 Complex Numbers, Euler's Formula, and Rotating Phasors
 
@@ -419,6 +433,8 @@ X^*(f) &= \left(\int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d
 
 This is **Hermitian conjugate symmetry** $X(-f) = X^*(f)$: even magnitude $\lvert X(-f)\rvert = \lvert X(f)\rvert$ and odd phase $\phi(-f) = -\phi(f)$. Beginners often ask what a "negative frequency" means physically. Eq. (0-8) answers it directly via $\cos(2\pi f_0 t) = \frac{1}{2}e^{+\mathrm{j}2\pi f_0 t} + \frac{1}{2}e^{-\mathrm{j}2\pi f_0 t}$: a single counterclockwise phasor ($+f_0$) always carries an imaginary component, so it needs a matching **clockwise** conjugate partner ($-f_0$) whose imaginary part cancels it at every instant to leave a real sound wave.
 
+<a name="sec-0-2-3"></a>
+
 #### 0.2.3 Discrete Fourier Transform (DFT) and Circular Cross-Correlation
 
 Sampling a continuous acoustic wave $x(t)$ at rate $f_s$ (period $T_s = 1/f_s$) into $x[n] = x(nT_s)$ replicates its spectrum periodically every $f_s$. By the **Nyquist–Shannon sampling theorem**, spectral replicas stay separated only when the highest signal frequency lies strictly below the Nyquist frequency $f_s / 2$; any component $f_0 > f_s/2$ folds into an aliased frequency $\lvert f_0 - m f_s\rvert \le f_s/2$, such as an unfiltered $10\ \mathrm{kHz}$ tone at $f_s = 16\ \mathrm{kHz}$ folding down to $6\ \mathrm{kHz}$.
@@ -536,6 +552,8 @@ Frequency-domain energy is $\frac{1}{4}\bigl(1^2 + (2^2+1^2) + (-1)^2 + (2^2+1^2
 
 Without zero-padding, an $N = 4$ FFT multiply wraps $y_{\mathrm{lin}}[4] = -0.5$ back onto $4 \bmod 4 = 0$, corrupting the first sample from $1.0$ to $1.0 + (-0.5) = 0.5$ and producing $[0.5, 0.5, -1.0, 1.0]^\top$. Zero-padding to $N_{\mathrm{pad}} = 8 \ge 6$ per Eq. (0-13) reproduces all six exact samples $[1.0, 0.5, -1.0, 1.0, -0.5, 0.0]^\top$.
 
+<a name="sec-0-2-4"></a>
+
 #### 0.2.4 Short-Time Fourier Transform (STFT), Window Functions, and COLA Reconstruction
 
 Because speech spectra evolve every few tens of milliseconds, practical front-ends slice long recordings into overlapping short frames with an analysis window $w_a[r]$ of length $N$ and hop size $H$, forming the Short-Time Fourier Transform (STFT):
@@ -604,6 +622,8 @@ Figure 84 visualizes `E00-03`–`E00-05` as an independent second parameter set 
 - **Panel (d) STFT synthesis denominator envelope ($N = 32$)**: Across the steady interior, $50\%$-overlap Hann OLA (blue) and sqrt-Hann WOLA (green) hold flat at $1.0$; $75\%$-overlap squared Hann (purple) holds flat at $1.5$; unnormalized $50\%$-overlap squared Hann (red) ripples sharply between $0.50$ and $1.00$.
 
 When Chapters 4, 6, 7, or 10 call for $z$-transform poles and zeros, multichannel Bézout coprime inversion, fractional-delay roll-off, or multirate polyphase filterbanks, consult [Appendix C §18.2](18_appendix-advanced-math.md#sec-18-2).
+
+<a name="sec-0-2-5"></a>
 
 #### 0.2.5 Complex Vector Inner Products and Hermitian Spectral Decomposition
 
@@ -717,7 +737,11 @@ This is the exact mechanism used in [Chapter 2 §2.5.2](02_basics-signal-model.m
 
 ---
 
+<a name="sec-0-3"></a>
+
 ### 0.3 Gate 2 (Part I): Core Matrix Decompositions and Eigenvalue Tools [★★ Core Algorithm Engine — Unlocks Chapters 4–11]
+
+<a name="sec-0-3-1"></a>
 
 #### 0.3.1 Least Squares, Orthogonal Projection, and Pseudoinverse
 
@@ -808,6 +832,8 @@ The squared norms are $\|\vec b_\parallel\|_2^2 = \frac{5+5+2}{9} = \frac{4}{3}$
 
 The numerical boundary of this closed form is conditioning: when columns of $\mathbf A$ are nearly collinear and $\det(\mathbf A^H\mathbf A) \approx 0$, explicitly inverting $\mathbf A^H\mathbf A$ amplifies round-off error by the squared condition number; practical code builds an orthonormal basis $\mathbf U_r$ via QR or SVD and evaluates the projector as $\mathbf P_{\mathcal R(\mathbf A)} = \mathbf U_r\mathbf U_r^H$ (§0.3.3).
 
+<a name="sec-0-3-2"></a>
+
 #### 0.3.2 Cholesky Factorization and Pre-Whitening
 
 Computing a full eigendecomposition to form $\mathbf R^{1/2}$ is expensive inside iterative algorithms. For strictly positive-definite $\mathbf R \succ \mathbf 0$, the **Cholesky factorization** $\mathbf R = \mathbf L\mathbf L^H$ ($L_{jj} > 0$) runs at half the cost of Gaussian elimination; expanding $\mathbf L\mathbf L^H = \mathbf R$ in $2\times 2$ shows where the recursion comes from:
@@ -836,6 +862,8 @@ $$\mathbf R = \begin{bmatrix}4 & 2\\ 2 & 5\end{bmatrix}
 The inverse operation to coloring is **pre-whitening**: left-multiplying correlated noise $\vec v$ (with covariance $\mathbf R$) by $\mathbf L^{-1}$ (or $\mathbf R^{-1/2}$) yields covariance $\mathbf L^{-1}(\mathbf L\mathbf L^H)\mathbf L^{-H} = \mathbf I_M$, reshaping any tilted noise ellipsoid back into isotropic white noise (the core engine of GEV in §0.3.6 and WLS in §0.5.3).
 
 Keep invertibility distinct from positive definiteness: invertibility merely asks that $\lambda_m \neq 0$, whereas positive definiteness requires $\lambda_m > 0$. If covariance subtraction creates a negative eigenvalue, Cholesky halts on a negative square root and blind inversion produces unphysical negative power.
+
+<a name="sec-0-3-3"></a>
 
 #### 0.3.3 Singular Value Decomposition (SVD), Condition Number, and Tikhonov Regularization
 
@@ -927,6 +955,8 @@ Throughout the book we distinguish two diagonal-loading conventions: **absolute 
 
 When studying ESPRIT or subspace perturbation analysis ([Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)), consult [Appendix C §18.3.1](18_appendix-advanced-math.md#sec-18-3-1) for best low-rank approximation (Eckart–Young–Mirsky), Total Least Squares (TLS), and Weyl / Davis–Kahan subspace perturbation bounds.
 
+<a name="sec-0-3-4"></a>
+
 #### 0.3.4 Woodbury Matrix Inversion Identity
 
 In Recursive Least Squares (RLS, [Chapter 6 §6.6.4](06_aec.md#sec-6-6-4)), online WPE ([Chapter 7 §7.4](07_wpe-dereverberation.md#sec-7-4)), and single-interferer analytic MVDR, a covariance matrix frequently takes the form "easy-to-invert base $\mathbf A \in \mathbb{C}^{M\times M}$ plus a low-rank update $\mathbf U\mathbf C\mathbf V$," where $\mathbf U \in \mathbb{C}^{M\times K}$, $\mathbf C \in \mathbb{C}^{K\times K}$, $\mathbf V \in \mathbb{C}^{K\times M}$, and $K \ll M$. Geometrically, a rank-$K$ perturbation bends the base matrix only along $K$ directions, avoiding an $O(M^3)$ full re-inversion.
@@ -983,6 +1013,8 @@ Watch a classic online-recursion boundary: repeating rank-one subtractive update
 
 General block-matrix LDU factorization, Schur-complement inversion, and Sylvester's determinant identity are collected in [Appendix C §18.3.2](18_appendix-advanced-math.md#sec-18-3-2).
 
+<a name="sec-0-3-5"></a>
+
 #### 0.3.5 Toeplitz, Circulant Matrices, and DFT Diagonalization
 
 Many fast algorithms and multi-source identifiability guarantees in array signal processing rest on three highly structured matrix families:
@@ -1025,6 +1057,8 @@ Figure 85 visualizes `E00-06`–`E00-08` as an independent numerical parameter s
 - **Panel (b) Tikhonov spectral shrinkage factor**: Plotting $w(\sigma) = \sigma^2/(\sigma^2+\varepsilon)$ vs. log singular value $\sigma$ at $\varepsilon = 0.1$ (orange dash-dot), the strong mode $\sigma_1 = 10$ retains $0.999$ while the weak mode $\sigma_2 = 0.01$ is damped to roughly $10^{-3}$, blocking noise blow-up.
 - **Panel (c) Perturbation amplification vs. shrinkage bias**: For fixed perturbation $\Delta\vec y = 0.10\vec u_2$, raising $\varepsilon$ from $10^{-6}$ to $10^2$ lowers noise amplification (red dashed) while gradually raising shrinkage bias (blue dash-dot), creating a distinct total-error valley (black solid) at $\varepsilon^\star \approx 0.3169$.
 - **Panel (d) Woodbury rank-one interferer suppression depth ($\sigma_n^2 = 1$)**: The analytic curve $-20\log_{10}(1+\mathrm{INR})$ (blue) coincides with direct matrix-inversion samples (red dots); the green diamond marks `E00-08` at $\mathrm{INR} = 6$ ($7.78\ \mathrm{dB}$), yielding $1/7$ ($-16.90\ \mathrm{dB}$) attenuation.
+
+<a name="sec-0-3-6"></a>
 
 #### 0.3.6 Rayleigh Quotient and Generalized Eigenvalue Decomposition (GEV)
 
@@ -1160,7 +1194,11 @@ Figure 86 visualizes `E00-09` and `E00-10`, cross-checking the Rayleigh quotient
 
 ---
 
+<a name="sec-0-4"></a>
+
 ### 0.4 Gate 2 (Part II): Complex Calculus, Constrained Beamforming, and Nonlinear Least Squares [★★ Core Algorithm Engine]
+
+<a name="sec-0-4-1"></a>
 
 #### 0.4.1 Complex Wirtinger Calculus and Steepest Descent
 
@@ -1215,6 +1253,8 @@ By Cauchy–Schwarz (Eq. (0-18)), at fixed step norm $\|\delta\vec w\|_2$ choosi
 Test the wrong-sign hazard on $J(w) = \lvert w\rvert^2$ at the imaginary point $w_0 = \mathrm{j}$: the conjugate gradient $\nabla_{w^*}J = w_0 = +\mathrm{j}$ steps to $w_0 - \mu\nabla_{w^*}J = (1 - \mu)\mathrm{j}$ toward the origin. By contrast, mistakenly using $\nabla_w J = w_0^* = -\mathrm{j}$ steps to $w_0 - \mu\nabla_w J = (1 + \mu)\mathrm{j}$, climbing uphill and diverging along the imaginary axis (shown in Figure 120a below; this is also why complex LMS in [Chapter 6 §6.1](06_aec.md#sec-6-1) conjugates the error).
 
 Matrix Wirtinger derivatives for demixing matrices and positive-definite covariances—including log-determinant gradients and the global minimum proof of Burg matrix divergence—are collected in [Appendix C §18.4.1](18_appendix-advanced-math.md#sec-18-4-1).
+
+<a name="sec-0-4-2"></a>
 
 #### 0.4.2 Complex Lagrange Multipliers, MVDR/LCMV, and Frost Projection
 
@@ -1328,6 +1368,8 @@ Within the orthogonal-complement subspace, the nonzero eigenvalues of Hermitian 
 
 Convex optimization, Jensen's inequality, Second-Order Cone Programming (SOCP), NNLS KKT conditions, MagLS alternating projections, $\ell_1$ soft-thresholding, and Semidefinite Programming (SDP) are collected in [Appendix C §18.4.2](18_appendix-advanced-math.md#sec-18-4-2)–[§18.4.3](18_appendix-advanced-math.md#sec-18-4-3).
 
+<a name="sec-0-4-3"></a>
+
 #### 0.4.3 Gauss–Newton and Levenberg–Marquardt Iteration
 
 In near-field geometric localization ([Chapter 4 §4.4](04_doa-estimation.md#sec-4-4)), the TDOA residual vector $\vec r(\vec p)$ depends nonlinearly on source coordinates $\vec p$, so $\min_{\vec p}\frac{1}{2}\|\vec r(\vec p)\|_2^2$ has no single-shot linear solution. The geometric strategy is plain: at the current point $\vec p^{(t)}$, replace the curved residual with its local tangent plane, solve a linear least-squares step, and add a damping term to stop the step from overshooting the local tangent region.
@@ -1356,7 +1398,11 @@ Majorization–Minimization (MM) and Iteratively Reweighted Least Squares (IRLS)
 
 ---
 
+<a name="sec-0-5"></a>
+
 ### 0.5 Gate 2 (Part III): Complex Gaussian Statistics, CRLB, Wiener–Kalman Filtering, and Diffuse Fields [★★ Core Algorithm Engine]
+
+<a name="sec-0-5-1"></a>
 
 #### 0.5.1 Bayesian Inference, Complex Gaussians, and Covariance Estimation
 
@@ -1468,9 +1514,11 @@ For interior bins $1 \le k < N/2$, $2k$ is not a multiple of $N$, so the root-of
 
 Latent-variable EM, KL and Itakura–Saito divergences, IS-NMF multiplicative updates, and non-Gaussian acoustic priors (spherical Laplace and cACG) are collected in [Appendix C §18.5.1](18_appendix-advanced-math.md#sec-18-5-1)–[§18.5.2](18_appendix-advanced-math.md#sec-18-5-2).
 
+<a name="sec-0-5-2"></a>
+
 #### 0.5.2 Fisher Information and the Cramér–Rao Lower Bound (CRLB)
 
-**Geometric intuition: why does Fisher information equal log-likelihood peak curvature?** Look at the shape of $\ln p(\vec x; \theta)$ around the true parameter. When the peak is tall and sharp, even a small parameter error causes the log-likelihood to drop steeply—its negative second-derivative curvature $I(\theta) = -\mathbb{E}[\partial_\theta^2\ln p] = \mathbb{E}[(\partial_\theta\ln p)^2]$ is large, squeezing estimator variance into a narrow band. When the peak is broad and flat, curvature is small and faint noise easily drags the peak far off target.
+For a given observation $\vec x$, the negative second derivative of its log likelihood at a specified parameter value is the observed information. A new observation can yield a different curve and a different peak. Under the regularity conditions below, averaging the negative curvature under the distribution at the true parameter gives the Fisher information $I(\theta)=-\mathbb E[\partial_\theta^2\ln p]=\mathbb E[(\partial_\theta\ln p)^2]$. A steeper expected drop away from the true parameter indicates that the observations distinguish nearby parameter values more precisely.
 
 Assuming regularity conditions—differentiability of $p(\vec x;\vec\theta)$ in $\vec\theta \in \mathbb{R}^P$, parameter-independent support, valid differentiation under the integral, and finite positive-definite Fisher information—the error covariance of **any** unbiased estimator $\hat{\vec\theta}(\vec x)$ ($\mathbb{E}[\hat{\vec\theta}] = \vec\theta$) cannot beat the **Cramér–Rao Lower Bound (CRLB)** given by the inverse **Fisher Information Matrix (FIM)** $\mathbf I(\vec\theta)$:
 
@@ -1498,7 +1546,7 @@ For $L$ independent Proper complex Gaussian snapshots $\vec x_\ell \sim \mathcal
 
 Under parameter-independent white noise $\mathbf C = \sigma_v^2\mathbf I_M$ ($\partial_i\mathbf C = \mathbf 0$), the trace term drops out. Define the $\ell$-th snapshot noise residual $\vec v_\ell \triangleq \vec x_\ell - \vec\mu(\vec\theta) \sim \mathcal{CN}(\vec 0, \sigma_v^2\mathbf I_M)$. From Eq. (0-38), $\ln p = -\frac{1}{\sigma_v^2}\sum_\ell \vec v_\ell^H\vec v_\ell + \text{const}$ yields score $s_i = \frac{2}{\sigma_v^2}\sum_\ell \operatorname{Re}\{(\partial_{\theta_i}\vec\mu)^H\vec v_\ell\}$. Expanding $2\operatorname{Re}\{a\} = a + a^*$ when taking $\mathbb{E}[s_i s_j]$, the unconjugated cross terms vanish by circularity $\mathbb{E}[\vec v_\ell\vec v_\ell^\top] = \mathbf 0$, leaving $[\mathbf I(\vec\theta)]_{ij} = \frac{2L}{\sigma_v^2}\operatorname{Re}\{(\partial_i\vec\mu)^H(\partial_j\vec\mu)\}$.
 
-Now apply the $2\times 2$ matrix inverse formula from §0.2.5 (Eq. (0-17)) to derive the exact 2-mic narrowband TDOA CRLB. Let $\vec\mu(\tau, \varphi) = A e^{\mathrm{j}\varphi}[1,\ e^{-\mathrm{j}\omega\tau}]^\top$ with $\mathrm{SNR} = \lvert A\rvert^2/\sigma_v^2$. Differentiating with respect to delay $\tau$ and initial phase $\varphi$:
+Now apply the $2\times 2$ matrix inverse formula from §0.2.5 (Eq. (0-17)) to derive the exact 2-mic narrowband TDOA CRLB. Use microphone 1 as reference, define $\tau=t_2-t_1$, and let $\varphi$ be the initial phase at the reference microphone. The two-channel mean is $\vec\mu(\tau, \varphi) = A e^{\mathrm{j}\varphi}[1,\ e^{-\mathrm{j}\omega\tau}]^\top$ with $\mathrm{SNR} = \lvert A\rvert^2/\sigma_v^2$. Differentiating with respect to delay $\tau$ and initial phase $\varphi$:
 
 $$\begin{aligned}
 \partial_\tau\vec\mu &= A e^{\mathrm{j}\varphi}\begin{bmatrix}0\\ -\mathrm{j}\omega e^{-\mathrm{j}\omega\tau}\end{bmatrix},\\
@@ -1519,7 +1567,7 @@ If source phase $\varphi$ is known (active pilot ranging), delay variance is bou
 
 When reading Figure 123, connect 1D log-likelihood curvature on the left with 2D nuisance-parameter projection on the right:
 
-- **Panel (a) Log-likelihood peak curvature equals Fisher information**: At high SNR the likelihood peak is sharp with large curvature $I(\tau)$ and a tight variance bound; at low SNR the peak flattens and the error bound widens rapidly.
+- **Panel (a) Curvature of the expected log likelihood**. The two curves use $-\tfrac12 I(\tau)(\Delta\tau)^2$ for the local change from the true delay. Greater curvature corresponds to a smaller standard-deviation bound $1/\sqrt{I(\tau)}$.
 - **Panel (b) Tilted 2D $(\tau, \varphi)$ confidence ellipse and Schur-complement projection**: Knowing $\varphi$ takes a narrow horizontal slice through the ellipse, whereas unknown $\varphi$ projects the entire tilted ellipse vertically onto the $\tau$ axis, widening the marginal standard-deviation bound by exactly $\sqrt{2}$.
 
 When estimating an unknown source count $K$ ([Chapter 4 §4.6.5](04_doa-estimation.md#sec-4-6-5)), raw likelihood always favors larger $k$, so **information criteria (AIC / MDL)** penalize the negative log-likelihood by the number of free parameters $p_k$. Under complex-Gaussian white noise, $k$ signal eigenvalues and a $k$-dimensional orthonormal signal subspace hold $p_k = k(2M - k)$ real degrees of freedom (excluding the constant $+1$ noise variance; detailed count in [Chapter 4 §4.6.5](04_doa-estimation.md#sec-4-6-5)). Because MDL scales its penalty by $\ln L$, it is strongly consistent at large $L$, and the Wax–Kailath (1985) likelihood compares the geometric and arithmetic means of the trailing $M - k$ noise eigenvalues:
@@ -1536,7 +1584,11 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 
 Notice the direct link between Wax–Kailath and the AM–GM inequality of §0.1.2: the geometric mean of the $M - k$ positive noise eigenvalues never exceeds their arithmetic mean, so the bracketed ratio stays $\le 1$ and the negative log-likelihood is always non-negative. It vanishes if and only if all noise eigenvalues are equal (a perfectly flat white-noise floor); overestimating $k$ barely trims the likelihood while triggering a steep jump in the complexity penalty $\frac{1}{2}p_k\ln L$.
 
-Notice one helpful bridge between Chapters 0, 2, and 4: plugging $\tau = (d\sin\theta)/c$ into Eq. (0-40) matches the deterministic CRLB where every snapshot carries an independent unknown complex amplitude $s_\ell = A_\ell e^{\mathrm{j}\varphi_\ell}$ at $M = 2$. That happens because $\partial_A\vec\mu$ and $\partial_\tau\vec\mu$ are strictly orthogonal under $\operatorname{Re}\{\cdot\}$ (unknown real amplitude loses zero delay information), while with two microphones every snapshot extracts delay solely from the noisy inter-mic phase difference, halving per-snapshot information whether phase is shared across frames or independent.
+In the book's coordinates, $\tau=t_2-t_1=-d\sin\theta/c$. Using $\tau_{12}=t_1-t_2$ reverses the sign of the information cross term. Equation (0-40) squares that term, so the delay-variance bound stays the same.
+
+For $M=2$, converting the delay bound to an angular bound gives the same deterministic CRLB as treating each snapshot's complex amplitude $s_\ell=A_\ell e^{\mathrm{j}\varphi_\ell}$ as unknown. The amplitude derivative $\partial_A\vec\mu$ is orthogonal to $\partial_\tau\vec\mu$ under $\operatorname{Re}\{\cdot\}$. An unknown real amplitude therefore costs no delay information. Each snapshot measures delay through the noisy inter-microphone phase difference. The unknown phase halves the information per snapshot whether it is shared across frames or estimated independently.
+
+<a name="sec-0-5-3"></a>
 
 #### 0.5.3 Wiener Filtering (Wiener–Hopf) and Kalman Filtering
 
@@ -1691,6 +1743,8 @@ Figure 87 visualizes `E00-11`, `E00-13`, and `E00-14`, matching the optimization
 
 Nonlinear state tracking (EKF / UKF / particle filtering / PHD), discrete Markov chains, Hungarian bipartite assignment, Mahalanobis $\chi^2$ gating, and statistical confidence bounds are collected in [Appendix C §18.5.2](18_appendix-advanced-math.md#sec-18-5-2)–[§18.5.4](18_appendix-advanced-math.md#sec-18-5-4).
 
+<a name="sec-0-5-4"></a>
+
 #### 0.5.4 3D Diffuse-Field Spatial Coherence and $\operatorname{sinc}$ Derivation
 
 When modeling reverberant room noise ([Chapter 5 §5.1](05_beamforming.md#sec-5-1) and [Chapter 14 §14.8](14_spatial-wearable-arrays.md#sec-14-8)), a 3D isotropic diffuse field treats ambient sound as a superposition of uncorrelated equal-power plane waves arriving uniformly from every solid angle $\Omega = (\vartheta, \alpha)$ on the unit sphere $S^2$. Why does the spatial coherence between two omnidirectional microphones separated by $d = \|\vec r_i - \vec r_j\|_2$ at wavenumber $\kappa = 2\pi f/c$ simplify to a $\operatorname{sinc}$ function?
@@ -1716,7 +1770,11 @@ Check physical limits: as $d \to 0$ or $f \to 0$, $\gamma_{\mathrm{3D}} \to 1$ (
 
 ---
 
+<a name="sec-0-6"></a>
+
 ### 0.6 Book-Wide Mathematical Lookup Index and Foundation Exercises
+
+<a name="sec-0-6-1"></a>
 
 #### 0.6.1 Mathematical Dependency Map for Chapters 1–15 and Appendices A–B
 
@@ -1744,6 +1802,8 @@ Readers who already know parts of linear algebra or statistics can jump straight
 
 When debugging unexpected algorithm behavior, follow a three-step diagnostic order—"conservation laws first $\to$ matrix spectrum second $\to$ statistical assumptions last": verify Parseval energy (Eq. (0-12)) and COLA normalization (Eq. (0-15)) for framing/filtering; inspect minimum Hermitian eigenvalues and $\kappa_2$ for matrix inversions and subspaces; and check complex pseudo-covariance, Mahalanobis gating, and Joseph covariance symmetry for likelihood and tracking routines.
 
+<a name="sec-0-6-2"></a>
+
 #### 0.6.2 Classic Mathematical and Acoustic Signal Processing References
 
 The definitions, theorems, and derivations in this chapter (§0.1–§0.5) and [Appendix C](18_appendix-advanced-math.md) (§18.1–§18.6) rest on the following foundational papers and textbooks:
@@ -1755,6 +1815,8 @@ The definitions, theorems, and derivations in this chapter (§0.1–§0.5) and [
 - Kay, S. M., *Fundamentals of Statistical Signal Processing: Estimation Theory* (Vol. 1), Prentice Hall, 1993; Stoica, P. and Nehorai, A., *MUSIC, Maximum Likelihood, and Cramér–Rao Bound*, *IEEE TASSP* 37(5), 1989, pp. 720–741 (and *Performance Study of Conditional and Unconditional Direction-of-Arrival Estimation*, *IEEE TASSP* 38(10), 1990, pp. 1783–1795); Wax, M. and Kailath, T., *Detection of Signals by Information Theoretic Criteria*, *IEEE TASSP* 33(2), 1985, pp. 387–392; Bucy, R. S. and Joseph, P. D., *Filtering for Stochastic Processes with Applications to Guidance*, Interscience, 1968; and Wilson, E. B., *Probable Inference, the Law of Succession, and Statistical Inference*, *Journal of the American Statistical Association* 22(158), 1927, pp. 209–212: establish the Slepian–Bangs FIM, CRLB, AIC/MDL, Gauss–Markov WLS, Wiener orthogonality, Joseph covariance recursion, and Wilson confidence intervals in §0.5.2–§0.5.3 and [§18.5.4](18_appendix-advanced-math.md#sec-18-5-4).
 - Kuhn, H. W., *The Hungarian Method for the Assignment Problem*, *Naval Research Logistics Quarterly* 2(1–2), 1955, pp. 83–97; Hunter, D. R. and Lange, K., *A Tutorial on MM Algorithms*, *The American Statistician* 58(1), 2004, pp. 30–37; and Févotte, C. and Idier, J., *Algorithms for Nonnegative Matrix Factorization with the $\beta$-Divergence*, *Neural Computation* 23(9), 2011, pp. 2421–2456: establish Hungarian assignment ([§18.5.3](18_appendix-advanced-math.md#sec-18-5-3)), MM monotonic descent ([§18.4.4](18_appendix-advanced-math.md#sec-18-4-4)), and IS-NMF multiplicative updates ([§18.5.1](18_appendix-advanced-math.md#sec-18-5-1)).
 - Williams, E. G., *Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography*, Academic Press, 1999; Rafaely, B., *Fundamentals of Spherical Array Processing*, Springer, 2015; Nachbar, C., Zotter, F., Deleflie, E., and Sontacchi, A., *AmbiX — A Suggested Ambisonics Format*, *Ambisonics Symposium*, 2011; and Zotter, F. and Frank, M., *Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality*, Springer, 2019: derive cylindrical/spherical Bessel functions, Jacobi–Anger expansion, rigid-sphere Wronskian, spherical harmonic addition theorem, and AmbiX ACN/SN3D standards in §0.5.4 and [§18.6](18_appendix-advanced-math.md#sec-18-6).
+
+<a name="sec-0-6-3"></a>
 
 #### 0.6.3 Overview of the Sixteen Runnable Mathematical Foundation Exercises
 
@@ -1848,7 +1910,7 @@ $$\begin{aligned}
 
 #### E00-03: Complex Phasor Addition, Microsecond Delay Phase Slope, and Amplitude/Power Decibel Scales
 
-**Problem.** (1) At $f_0 = 1000\ \mathrm{Hz}$, find the resultant magnitude and phase when a unit direct phasor adds to a unit phasor delayed by $\tau_q = 250\ \mu\mathrm{s}$ or $\tau_d = 500\ \mu\mathrm{s}$. (2) A pure-delay channel exhibits unwrapped phases $\{-\pi/8, -3\pi/8, -5\pi/8\}\ \mathrm{rad}$ at $\{500, 1500, 2500\}\ \mathrm{Hz}$; verify linearity and solve for group delay $\tau_0$. (3) Compute the coherent target gain, uncorrelated white-noise gain, and net SNR gain of an $M = 4$ array, and compare framewise dB average vs. pooled-energy dB for two frames with power ratios $\{1, 99\}$.
+**Problem.** (1) At $f_0 = 1000\ \mathrm{Hz}$, find the resultant magnitude and phase when a unit direct phasor adds to a unit phasor delayed by $\tau_q = 250\ \mu\mathrm{s}$ or $\tau_d = 500\ \mu\mathrm{s}$. (2) A pure-delay channel exhibits unwrapped phases $\{-\pi/8, -3\pi/8, -5\pi/8\}\ \mathrm{rad}$ at $\{500, 1500, 2500\}\ \mathrm{Hz}$; verify linearity and solve for group delay $\tau_0$. (3) Compute the coherent target gain, uncorrelated white-noise gain, and net SNR gain of an $M = 4$ array, and compare framewise dB average vs. pooled-energy dB for two frames with equal denominator energies and power ratios $\{1,99\}$.
 
 **Solution.** By Eqs. (0-8), (0-10), (0-2), and (0-3):
 

@@ -6,6 +6,8 @@
 
 ## 9. Source Tracking
 
+<a name="sec-9-1"></a>
+
 ### 9.1 Problem Formulation and Acoustic Specifics
 
 #### Core Terminology and Reading Roadmap
@@ -33,7 +35,9 @@ State-vector design follows the available measurements and downstream requiremen
 - Sharp turns or frequent starts and stops may augment angular acceleration $\ddot{\theta}_t$;
 - Joint planar position tracking uses $\vec{s}_t=[x_t,y_t,\dot{x}_t,\dot{y}_t]^\top$, with a fixed array reference origin, axis orientation, and consistent length/time units.
 
-Public benchmarks such as the [official LOCATA task specification](https://www.locata.lms.tf.fau.de/tasks/) (Evers et al., 2020, *IEEE/ACM TASLP* 28:1620–1643) define six tasks spanning single/multiple sources, static/moving speakers, and moving arrays. Its development set provides synchronized multichannel audio alongside 3-D ground-truth microphone and source coordinates, whereas the evaluation set releases audio and microphone positions only; when benchmarking tracking accuracy, select splits with source ground truth and stratify scores by task number (see §10.6).
+The six [LOCATA tasks](https://www.locata.lms.tf.fau.de/tasks/) cover single or multiple sources and different combinations of source and array motion. During the 2018 challenge, participants received source ground truth for the development set; source positions and voice-activity annotations for the evaluation set were withheld.
+
+The final public release provides recordings, array and source positions, source signals, and voice-activity annotations for both sets. Report the split, task number, and activity intervals when calculating framewise errors. [LOCATA final-release manual, §§2, 5–6](https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf)
 
 Compared with radar or visual tracking, indoor acoustic source tracking faces four prominent physical challenges:
 
@@ -60,7 +64,9 @@ h(\vec{p}_a(t))&=h(\vec{p}(t)).
 
 The entire scaled trajectory produces identical instantaneous azimuths frame for frame (see Exercise [E09-17](#e09-17) for the 4-D Jacobian null-space proof and Fig. 56(a)–(b) below). Accumulating more frames reduces tangential angular noise but cannot resolve radial scale; replacing a linear Kalman filter with an Extended Kalman Filter (EKF) or Unscented Kalman Filter (UKF) still cannot recover true range from bearings-only data.
 
-Achieving 2-D or 3-D positional tracking requires spatially separated subarrays, Time Difference of Arrival (TDOA) wavefront-curvature cues, or known array motion satisfying observability conditions (see [Fogel & Gavish, 1989](https://doi.org/10.1080/00207178908559665)).
+Recovering a 2-D or 3-D position requires range information, which can come from intersecting bearings from spatially separated subarrays, wavefront curvature in near-field time differences of arrival (TDOAs), or a change in observation geometry as the array moves.
+
+For a constant-velocity target in two dimensions, [Payne (1989)](https://doi.org/10.1080/00207178908559665) derives the observability conditions for a moving observer measuring bearings alone.
 
 Once position is observable, the tracker must handle the nonlinearity of $\operatorname{atan2}$. An EKF linearizes the measurement around the predicted mean using a first-order Taylor expansion (Jacobian); a UKF deterministically chooses a small set of representative Sigma points matching the prior covariance, passes each directly through the nonlinear function, and recovers transformed moments by weighted summation.
 
@@ -68,7 +74,11 @@ For an $L$-dimensional state, standard symmetric or scaled unscented transforms 
 
 When a source passes close to the array so azimuth changes sharply with position, UKFs or particle filters outperform first-order EKFs; if a source passes straight through the array center $(x_0,y_0)$, azimuth is geometrically undefined and no filter can bypass that singularity. We begin below with the linear Kalman filter (KF), then build up to nonlinear observations and switching motion models.
 
+<a name="sec-9-2"></a>
+
 ### 9.2 Single-Target Tracking
+
+<a name="sec-9-2-1"></a>
 
 #### 9.2.1 Kalman Prediction, Measurement Update, and Angular Boundaries
 
@@ -191,6 +201,8 @@ Consider an intuitive example: predicted azimuth is $+179^\circ$ and measured az
 At exact antipodal separation ($180^\circ$), clockwise and counterclockwise arcs tie in length and Eq. (9-8) returns $-180^\circ$ by convention, so innovation sign alone cannot resolve turn direction.
 
 Keep two domain limits in mind as well: angle wrapping handles unimodal local Gaussians crossing a coordinate seam, whereas wide or front–back bimodal posteriors require circular statistics or particle filters. Conversely, a wall-mounted linear array operating over $[-90^\circ,90^\circ]$ has physically separate endfire limits and should not apply $360^\circ$ wrap-around.
+
+<a name="sec-9-2-2"></a>
 
 #### 9.2.2 Worked Example 9-1: Step-by-Step Hand Calculation of One Kalman Filter Cycle
 
@@ -458,6 +470,8 @@ Among them, $\alpha$-$\beta$ and $\alpha$-$\beta$-$\gamma$ filters replace time-
 | **Particle Filter (PF) / SIR** | Weighted particle ensemble approximating posterior; predict, weight, resample on demand | Represents nonlinear, non-Gaussian, multimodal posteriors | Outlier robustness hinges on likelihood + clutter model; subject to weight degeneracy and sample impoverishment | Multimodal reverberant observations or strongly nonlinear dynamics |
 
 Selection progresses along two axes: **kinematic complexity**—a two-state constant-velocity KF handles gentle motion in barely a dozen scalar MACs per frame, upgrading to IMM for frequent start–stop walking—and **measurement geometry and tails**—linear far-field azimuth uses KF, multi-subarray Cartesian fusion uses EKF/UKF, and heavily reverberant rooms spawning simultaneous direct and mirror-image peaks benefit from circular particle filters with clutter-mixture likelihoods.
+
+<a name="sec-9-2-3"></a>
 
 #### 9.2.3 Motion-Model Switching and Nonlinear Measurements
 
@@ -801,7 +815,7 @@ During speech-pause dropouts, no likelihood $L_j$ exists (avoid fabricating $\nu
 
 ![Figure 125: EKF vs. UKF under polar nonlinear transformation and the four-stage IMM interacting-mixing loop](../figures_en/fig125_ekf_ukf_imm_tracking.png)
 
-*Figure 125: Nonlinear observation approximation and multiple-model interaction. (a) Under polar-to-Cartesian conversion, the true distribution curves along a circular arc; EKF's tangent ellipse stays biased toward the tangent point, whereas UKF's symmetric Sigma points capture the true centroid and second-order spread. (b) Each IMM frame runs a four-stage closed loop: interacting mixing, parallel filtering, likelihood updating, and overall fusion.*
+*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$. The EKF ellipse has semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$. Angular sigma points predict a radial-axis mean of $1.84\ \mathrm{m}$; its analytic value is $1.85\ \mathrm{m}$. (b) The four stages of an IMM update.*
 
 Figure 125 brings together both main threads of §9.2.3—nonlinear moment propagation and motion-mode switching:
 
@@ -855,6 +869,8 @@ Two spherical pitfalls merit care:
     \end{aligned}\tag{9-27}$$
 
     Its Euclidean expectation is $\mathbb{E}[\vec{u}]=A(k_+)\vec{m}_+$ with $A(k)=\coth k-1/k<1$ (see [Traa & Smaragdis, 2014](https://www.mit.edu/~paris/pubs/traa-mlsp2014.pdf) and Exercise [E09-20](#e09-20)).
+
+<a name="sec-9-2-4"></a>
 
 #### 9.2.4 Worked Example 9-2: Particle Weighting and Resampling
 
@@ -1028,6 +1044,8 @@ Resultant length $\rho\in[0,1]$ measures directional concentration ($\rho=1$ for
 
 Keep algorithmic roles distinct as well: systematic resampling focuses particles on high-weight regions without creating new information or filtering outliers. Auxiliary Particle Filters (APFs) pre-screen promising ancestors using the current observation, yet as [Pitt & Shephard (1999)](https://www.nuffield.ox.ac.uk/economics/papers/1999/w13/pittshephard.pdf) note, proposal efficiency still cannot substitute for a realistic reverberation-aware observation likelihood.
 
+<a name="sec-9-2-5"></a>
+
 #### 9.2.5 Single-Target Tracking Simulation and Dropout Boundaries
 
 Figure 21 illustrates how a "Gaussian target + uniform clutter" mixture likelihood and dropout coasting work together in a sector SIR particle filter simulation (seed `22001`; per-frame logs in the [Fig. 21 numerical report](../codes/chapters/ch09/reports/figure21_tracking.json)):
@@ -1058,7 +1076,11 @@ Four API contracts mirror our derivations directly:
 
 Summarizing single-target tracking: prediction bridges brief pauses via kinematics (KF/Langevin/IMM), updates suppress jitter and wall reflections via geometry (linear/EKF/UKF) plus outlier guards (NIS gating or clutter mixtures), and VAD/activity logic switches between predict-and-update and coasting.
 
+<a name="sec-9-3"></a>
+
 ### 9.3 Multi-Target Tracking
+
+<a name="sec-9-3-1"></a>
 
 #### 9.3.1 Data Association and Target Cardinality
 
@@ -1077,13 +1099,17 @@ Multi-target acoustic tracking must therefore solve two coupled problems jointly
 
 Tracing the progression across this table: classical pipelines pick spatial peaks first and solve point-to-track matching via JPDA (single-frame soft marginalization) or MHT (multi-frame deferred pruning); unlabeled RFS filters (PHD/CPHD) bypass assignment by compressing the target set into a first-order intensity density, with labeled RFS filters (LMB/$\delta$-GLMB) restoring persistent IDs; and TBD or neural sequence models remove hard front-end peak thresholds so weak syllables are preserved.
 
+<a name="sec-9-3-2"></a>
+
 #### 9.3.2 Three-Frame Association Hand Calculation and Method Overview
 
 Before running hand numbers, Fig. 105 contrasts the three geometric building blocks of multi-target association: Mahalanobis validation gating ellipses, one-to-one Hungarian hard assignment (GNN), and JPDA soft marginal weights:
 
 ![Figure 105: Multi-target Mahalanobis gating ellipses, Hungarian hard assignment, and JPDA soft association weights](../figures_en/fig105_multitarget_gating_jpda.png)
 
-Two core insights stand out in Fig. 105: in left panel (a), Mahalanobis gating ellipses ($d_1^2<\gamma, d_2^2<\gamma$) screen out distant clutter early to shrink the candidate pairing space; when two tracks approach so their gates overlap around shared measurements $z_1, z_2$, right panel (b) contrasts two strategies—Hungarian hard assignment must commit to a single mutually exclusive $0/1$ pairing, whereas JPDA converts joint-event posteriors into soft marginal weights (such as $0.72/0.28$) shared across tracks and widens uncertainty honestly via the spread-of-means term.
+In Figure 105(a), the Mahalanobis gates retain candidates satisfying $d_1^2<\gamma$ or $d_2^2<\gamma$ for the respective track. Distant clutter is discarded before assignment.
+
+In panel (b), the two gates overlap and share measurements $z_1,z_2$. A Hungarian assignment selects one mutually exclusive pairing. JPDA sums joint-event probabilities to obtain marginal weights such as $0.72/0.28$. The spread between the candidate updated means contributes to the track's uncertainty.
 
 #### GNN and the Augmented Hungarian Cost Matrix
 
@@ -1109,7 +1135,11 @@ d_{ij}^2,& d_{ij}^2\le\gamma_G,\\
 \end{cases}
 \end{aligned}$$
 
-Reading each block: entry $(i,j)$ of the left block holds the dimensionless squared Mahalanobis distance (or negative log-likelihood cost) for pairing track $i$ with measurement $j$, setting $+\infty$ outside the gate to forbid invalid matches. Column $i$ of the right block is track $i$'s dedicated dummy missed-detection column, carrying gate penalty $\gamma_G$ on the diagonal and $+\infty$ off-diagonal so no other track can claim it. Running the Hungarian algorithm on $\mathbf{C}_{\mathrm{aug}}$ finds the minimum-cost one-to-one assignment $\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ in $O(\max(T,m)^3)$ time after pruning infeasible edges.
+Reading each block: entry $(i,j)$ of the left block holds the dimensionless squared Mahalanobis distance (or negative log-likelihood cost) for pairing track $i$ with measurement $j$, setting $+\infty$ outside the gate to forbid invalid matches. Column $i$ of the right block is track $i$'s dedicated dummy missed-detection column, carrying gate penalty $\gamma_G$ on the diagonal and $+\infty$ off-diagonal so no other track can claim it.
+
+Running the Hungarian algorithm on $\mathbf{C}_{\mathrm{aug}}$ finds a one-to-one assignment minimizing $\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ in $O(\max(T,m)^3)$ time after pruning infeasible edges.
+
+For two tracks and two observations with every pairing cost equal to $1$ and a miss penalty of $9$, both complete assignments cost $2$. The solver can return either, and the costs alone cannot establish identity.
 
 Consider a concrete two-track, two-detection example with gate $\gamma_G=9$ and gated cost block $\mathbf{C}_{\mathrm{obs}}=\begin{bmatrix}0&8\\8&+\infty\end{bmatrix}$, forming the $2\times 4$ augmented matrix:
 
@@ -1353,6 +1383,8 @@ Because these methods handle association, cardinality, and labels differently, e
 | **CPHD** | Intensity $D_t(\vec{x})$ plus discrete cardinality law $p_t(n)$ | Propagates cardinality distribution and variance | Suppresses single-frame miss count jumps; still carries no native track IDs |
 | **LMB / $\delta$-GLMB** | Birth-labeled Bernoulli components $\{(r^{(i)},p^{(i)},\ell^{(i)})\}$ (Eq. (9-33)) | Sum of existence probabilities $\sum_i r^{(i)}$ | Native persistent track IDs; overly tight hypothesis pruning can drop crossing branches |
 
+<a name="sec-9-3-3"></a>
+
 #### 9.3.3 Executable Baselines and Two-Target Crossing Experiment
 
 Next, a hand-verifiable two-target crossing experiment illustrates the classic trap of zero set-localization error paired with swapped track identities, followed by formal definitions of unlabeled set distances (OSPA / GOSPA) and identity-aware tracking metrics (MOTA / IDSW).
@@ -1421,7 +1453,11 @@ At the boundary tie $d=c$, canonical decomposition retains only strictly $d<c$ p
 
 Keep in mind that both OSPA and GOSPA re-solve optimal pairings on **single-frame unlabeled sets**. If ground truth stays at $\{-20^\circ,+20^\circ\}$ across two frames while the tracker swaps `ID1` and `ID2` on Frame 2, both OSPA and GOSPA report $0^\circ$ even though downstream separation bound to `ID1` switched speakers.
 
-To evaluate identity continuity directly, benchmarks such as LOCATA and AV16.3 (Lathoud et al., 2005) pair OSPA with **CLEAR MOT** Multiple Object Tracking Accuracy (`MOTA`) and Identity Switches (`IDSW`; Bernardin & Stiefelhagen, 2008). With $g_t$ active truths on frame $t$, prioritizing previous truth-to-ID pairings within threshold $\tau_{\mathrm{match}}$ before minimum-distance matching and tallying misses $\mathrm{FN}_t$, false alarms $\mathrm{FP}_t$, and swaps $\mathrm{IDSW}_t$:
+The [LOCATA evaluation](https://arxiv.org/pdf/1909.01008) reports OSPA for unlabeled set errors and track fragmentations per second for continuity on multi-source Tasks 2, 4, and 6. Figure 9 reports this fragmentation rate, counting both track swaps and broken tracks.
+
+For a separate identity-sensitive evaluation, [Bernardin and Stiefelhagen’s CLEAR MOT metrics (2008)](https://doi.org/10.1155/2008/246309) report multiple object tracking accuracy (MOTA) and identity switches (IDSW).
+
+Given $g_t$ active truths on frame $t$, retain previous truth-to-ID pairings within $\tau_{\mathrm{match}}$ before minimum-distance matching; let $\mathrm{FN}_t$, $\mathrm{FP}_t$, and $\mathrm{IDSW}_t$ count missed targets, false alarms, and switches:
 
 $$\begin{aligned}
 E_{\mathrm{tot}}
@@ -1442,6 +1478,8 @@ Porting radar or 2-D vision code to microphone arrays requires adapting three co
 For MHT reference reading, [Stone Soup](https://github.com/dstl/Stone-Soup) (`mht_example.py`, pinned in [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)) combines `MFAHypothesiser` with an OR-Tools integer-programming `MFADataAssociator` for 3-scan sliding assignment and N-scan pruning on three fixed targets without dynamic birth/death.
 
 A practical acoustic hybrid is **Rao–Blackwellized Monte Carlo Data Association (RBMCDA)**: particles sample discrete association histories and birth/death events, while conditioned on each particle's association history, continuous kinematics propagate analytically via closed-form Kalman filters. The Spatial Audio Framework (SAF) adopts this split ([McCormack et al., EUSIPCO 2021, §III](https://eurasip.org/Proceedings/Eusipco/Eusipco2021/pdfs/0000206.pdf)). Academic MATLAB reference codes for CPHD and LMB/$\delta$-GLMB are available at [Ba-Tuong Vo's research page](https://ba-tuong.vo-au.com/codes.html); commercial deployments should re-implement from published equations and benchmark parameter calibration.
+
+<a name="sec-9-4"></a>
 
 ### 9.4 Interfaces Across Localization, Tracking, and Beamforming
 
@@ -1650,6 +1688,8 @@ unzip dev.zip 'dev/task2/recording1/dicit/*' \
   /tmp/locata-front-end
 ```
 
+<a name="sec-9-5"></a>
+
 ### 9.5 Two-Microphone Free-Field Moving-Source Audio and Propagation Ground Truth
 
 > **Scope and Reproducibility Note**: The two free-field two-microphone audio sets in this section are synthesized from deterministic kinematic propagation models to verify retarded emission times, GCC-PHAT localization, Kalman dropout coasting, and single-slot lifecycle clock boundaries by hand; they do not include room reverberation or natural human maneuvers (for real-room multichannel evaluation, see §9.4's LOCATA experiment). Complete scripts, random seeds, and asset contracts are archived in the [Exercises and Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
@@ -1787,6 +1827,8 @@ Inspecting all three panels of Fig. 72 (demo in [`tracking_lifecycle_demo.py`](.
 - **Top panel (a)** overlays the same disk two-mic PCM GCC-PHAT detections from Fig. 39, the $24$-frame gray silent dropout region, and the continuous Kalman reference track;
 - **Middle panel (b)** traces the discrete single-slot staircase from first causal availability $0.032\ \mathrm{s}$ through `Tentative ID 1` $\to$ `Confirmed ID 1` $\to$ `No Track` $\to$ `Tentative ID 2` $\to$ `Confirmed ID 2`, showing why even the same speaker resuming along the same path after a $0.26\ \mathrm{s}$ pause splits into two local IDs under bearing-and-energy gating;
 - **Bottom panel (c)** compares measurement age under the causal full-window clock (retiring at frame $100$, $1.032\ \mathrm{s}$) and the offline window-center clock (retiring at frame $102$, $1.052\ \mathrm{s}$) against the $0.20\ \mathrm{s}$ threshold, isolating the $2$-frame shift caused by the $\approx 16\ \mathrm{ms}$ half-window capture delay. The state machine expects a complete frame stream at `hop_samples=160` including missing-observation rows, so skipped frames do not turn isolated distant peaks into three consecutive hits.
+
+<a name="sec-9-6"></a>
 
 ### 9.6 Exercises
 
@@ -2257,6 +2299,8 @@ After working through the runnable exercises above, use these four cross-module 
 4. **VAD gating + beam slew limiting**: A talker pauses for $5$ frames (coasting only). (a) How should WPE taps, spatial noise covariance, and post-filter noise PSD update? (b) How should the $5$-frame turn budget and post-timeout fallback behave?
 
     **Key Points**: Freeze WPE taps once delayed buffer energy drops low enough to make the correlation matrix ill-conditioned (early pause frames still contain reverberant tails, so gate by regressor energy and floor thresholds rather than raw target VAD alone); once both target speech and double-talk are absent, update noise SCMs and post-filter noise PSDs. Cumulative $5$-frame slew scales as $\approx 5\omega_{\max}\Delta t$; once pause duration or predicted variance exceeds threshold, halt coasting and freeze or widen the beam.
+
+<a name="sec-9-7"></a>
 
 ### 9.7 Chapter Summary
 

@@ -90,6 +90,7 @@ ARM64_MACOS_FLOAT_MODULES = {
 }
 
 DOWNLOADS_REQUIRED_MODULES = {
+    "test_codes_wpe_locked_comparisons",
     "test_codes_appendix_a_source_guards",
     "test_codes_appendix_b_experiments",
     "test_codes_appendix_b_source_guards",

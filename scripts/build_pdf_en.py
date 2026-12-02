@@ -185,7 +185,8 @@ def rewrite_repository_links_en(html: str, source_path: Path) -> str:
             if is_explicit_anchor_en(fragment, SRC_EN / target.name):
                 return f"#ch-{idx}-{fragment}"
             raise ValueError(f"English PDF cannot map chapter anchor: {target.name}#{fragment}")
-        return build_site.repository_url(parsed, target)
+        lab = build_site.published_lab_url(parsed, target, english=True)
+        return lab if lab is not None else build_site.repository_url(parsed, target)
 
     return build_site.rewrite_href_targets(html, transform)
 

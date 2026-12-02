@@ -308,6 +308,23 @@ class ImagingAlgebraTests(unittest.TestCase):
             hermitian_fractional_power(rank_one, 0.5), expected, rtol=8e-15, atol=0.0,
         )
 
+    def test_extreme_scan_power_keeps_representable_cross_terms(self):
+        # Hermitian with its diagonal removed. The two off-diagonal terms
+        # are each -1e155, although pairing the two large factors overflows.
+        csm = np.array([[0., 1e155j], [-1e155j, 0.]])
+        weights = np.array([[1e155, 1e155], [1e-155j, -1e-155j]])
+        np.testing.assert_allclose(scan_power(csm, weights), [-2e155, 2e155], rtol=2e-15)
+        z = complex(1.5e308, 1.5e308)
+        column = [[1e-155], [1e-155]]
+        with self.assertRaisesRegex(ValueError, 'Hermitian'):
+            scan_power([[0., z], [z, 0.]], column)
+        np.testing.assert_allclose(scan_power([[0., z], [z.conjugate(), 0.]], column),
+                                   [.03], rtol=2e-15)
+        np.testing.assert_array_equal(scan_power([[0.]], [[1e200]]), [0.])
+        for model, column in ((1e200, 1e100), (1e-200, 1e-100)):
+            with self.assertRaises(ValueError):
+                scan_power([[model]], [[column]])
+
     def test_invalid_inputs_and_floating_range(self):
         removed = source_power_csm(self.a, [1., .25])
         removed = removed - np.diag(np.diag(removed))

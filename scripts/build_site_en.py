@@ -237,6 +237,9 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
             if canon_target in outputs:
                 relative = os.path.relpath(outputs[canon_target], Path(current).parent).replace(os.sep, "/")
                 return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        lab = build_site.published_lab_url(parsed, target, page=current, english=True)
+        if lab is not None:
+            return lab
         if target in outputs:
             relative = os.path.relpath(outputs[target], Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))

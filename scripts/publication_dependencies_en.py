@@ -45,7 +45,7 @@ def site_sources(root: Path, source: Path, research: Path, research_names) -> li
               for name in ("index.html", "home.css", "home.js")]
     paths += [root / "assets/readme/cases/locata" / name for name in
               ("MANIFEST.json", "NOTICE.txt", "before.wav", "after.wav",
-               "mvdr.wav", "focus.wav", "levels.svg")]
+               "mvdr.wav", "focus.wav", "levels-en.svg")]
     paths += [root / "assets/readme/lab" / name
               for name in ("array-lab.html", "single.wav", "left.wav", "right.wav")]
     # English players link to these same chapter assets through the Chinese site.

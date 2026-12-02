@@ -762,7 +762,8 @@ def rewrite_repository_links(html, source_path=None):
             if is_explicit_anchor(fragment, target):
                 return f"#ch-{idx}-{fragment}"
             raise ValueError(f"合订本无法映射章节锚点：{target.name}#{fragment}")
-        return build_site.repository_url(parsed, target)
+        lab = build_site.published_lab_url(parsed, target)
+        return lab if lab is not None else build_site.repository_url(parsed, target)
 
     return build_site.rewrite_href_targets(html, transform)
 
@@ -1134,6 +1135,8 @@ def tag_pdf_formulas(writer, sources):
             if match is None or node.get('/S') != '/Figure':
                 raise SystemExit('PDF公式源标记无效或角色不符')
             identity, digest, speech = match.groups()
+            if re.search(r'[\u3400-\u9fff]', speech):
+                raise SystemExit(f'PDF formula {identity}: mixed-language English ActualText')
             if (identity not in expected or identity in found or
                     digest != expected[identity]['sha256'] or not speech.strip()):
                 raise SystemExit(f'PDF公式缺失、重复或源摘要不符：{identity}')

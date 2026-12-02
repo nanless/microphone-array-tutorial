@@ -39,8 +39,10 @@
 ```bash
 .venv/bin/python -m unittest discover -s tests -p 'test_codes*.py' -v
 .venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py --check
-.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report tmp/source-verification.json
+.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify
 ```
+
+已保存的 129 项核验记录中有 22 项稀疏选集不匹配，另有 1 项本地改动，遇到这些状态时最后一条命令返回非零。需要保存诊断时可按第 4 节示例另加 `--report` 并指定写入路径。
 
 ## 2. 统一契约与核验约定
 
@@ -48,7 +50,7 @@
 
 > **统一复现与只读核验约定**
 >
-> 1. **默认只读输出**：审计脚本不带 `--report` / `--output` 时仅向标准输出打印严格 JSON，不改动仓库内任何文件；显式传入 `--report` 时仅允许原子写入各自指定的 `*_current.json` 报告或仓库外的普通文件路径，历史归档报告保持原字节不变。
+> 1. **默认只读输出**：审计脚本不带 `--report` / `--output` 时仅向标准输出打印严格 JSON，不改动仓库内任何文件；显式传入 `--report` 时仅允许原子写入各脚本指定的当前报告（路径见第 5 节，如第 2 章的 `upstream_model_contracts.json`）或仓库外的普通文件路径，历史归档报告保持原字节不变。
 > 2. **本地写前守卫**：写报告与写音频前统一检查普通父目录链、禁止词法 `..`、符号链接、硬链接及非普通目标，严格拒绝重复 JSON 键、非有限浮点数与将布尔值当作数值参数。上述检查面向本地非并发流程，不宣称消除操作系统级并发竞态或保证断电持久性。
 > 3. **源码直编与身份分栏**：执行上游 Python 源码时直接从已核验的原始字节在内存中编译执行，绕过已有 `.pyc` 缓存且不修改 `_downloads/`；报告中把“完整稀疏选集核验状态”与“本次实际载入的原源码/许可摘要”分栏登记，且获取工具报告中的 `execution: not_run` 仅代表获取工具本身不执行上游代码。
 > 4. **如实保留负面发现**：上游原生异常、数值截断、无峰静音输出、编译可移植性失败以及可选依赖缺失均原样记录，不通过修改上游源码或删除失败用例来制造“全部通过”的假象。
@@ -115,7 +117,7 @@
 .venv/bin/python codes/chapters/ch00/upstream/fetch_archives.py --verify --report tmp/archive-verification.json
 ```
 
-当前 129 项锁表在离线 `--verify` 下的真实基线状态（见 [`SOURCE_STATUS.json`](../SOURCE_STATUS.json)）为：**89 项 `source_verified`**、**22 项历史稀疏规则不匹配（`source_selection_mismatch`）**、**17 项仅索引（`index_only`，因缺少明确开源许可或非商业限制不自动下载）**，以及 **1 项既有本地修改工作树失败**（AEC Challenge 缓存）；[第 0 章](../../../../chapters/00_math-foundations.md)纯 NumPy 自包含，无外部锁项。
+129 项 Git 来源上次保存的离线 `--verify` 状态（见 [`SOURCE_STATUS.json`](../SOURCE_STATUS.json)）为：**89 项 `source_verified`**、**22 项历史稀疏规则不匹配（`source_selection_mismatch`）**、**17 项仅索引（`index_only`，因缺少明确开源许可或非商业限制不自动下载）**，以及 **1 项既有本地修改工作树失败**（AEC Challenge 缓存）；[第 0 章](../../../../chapters/00_math-foundations.md)纯 NumPy 自包含，无外部锁项。
 
 <a id="overview-source-entrypoints"></a>
 

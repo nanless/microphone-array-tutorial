@@ -6,6 +6,8 @@
 
 ## Chapter 12: Acoustic Imaging and Noise Source Diagnostics
 
+<a name="sec-12-1"></a>
+
 ### 12.1 From "Where Is the Sound?" to "How Much Sound Did Each Region Contribute?"
 
 #### What a Noise Map Answers
@@ -62,6 +64,8 @@ Book-wide notation applies throughout: column vectors carry arrows ($\vec x$), m
 
 Matrix symbols denote the propagation dictionary $\mathbf A \in \mathbb{C}^{M \times J}$, the PSF matrix $\mathbf P \in \mathbb{R}^{J \times J}$, and the observed CSM $\mathbf R \in \mathbb{C}^{M \times M}$. Note that $\mathbf P$ here represents the PSF matrix rather than the Kalman state-error covariance of [Chapter 9](09_source-tracking.md).
 
+<a name="sec-12-2"></a>
+
 ### 12.2 Assigning Every Candidate Source a Propagation Model First
 
 #### Multi-Source Observation at a Single Frequency
@@ -111,6 +115,8 @@ Reference point $\vec r_0$ need not sit on a physical microphone. Choosing the a
 Moving the reference from $\vec r_0$ to $\vec r_1$ cannot change the physical pressures $\vec a_j s_j$ arriving at the microphones. Whenever $\vec a'_j$ rescales with the new reference distance, true source coefficient $s'_j$ scales inversely so $\vec a'_j s'_j = \vec a_j s_j$ remains invariant. Exercise [E12-12](#e12-12) checks this scaling on 3D coordinates.
 
 Other conventions are also common—such as surface volume velocity, unit-norm columns ($\|\tilde{\vec a}_j\|_2 = 1$), or free-field pressure normalized to $1\,\mathrm{m}$ from each source. All are mathematically valid, so confirm column scaling and convert explicitly before comparing "source power" across papers or tools.
+
+<a name="sec-12-3"></a>
 
 ### 12.3 Forming the Cross-Spectral Matrix from Synchronous Recordings
 
@@ -210,6 +216,8 @@ When two radiators share a shaft excitation, or direct waves reflect off a rigid
 
 Distinguish population incoherence from exact zero sample cross-spectra over finite snapshots as well. Truly independent random sources still show finite-sample cross-spectral fluctuations, and heavily overlapped Short-Time Fourier Transform (STFT) frames are not independent snapshots. Conversely, alternating inter-block phases in synthetic WAVs to zero the $20$-block average is a deterministic orthogonal code for isolating algebra, not proof of stochastic independence ([E12-03](#e12-03)).
 
+<a name="sec-12-4"></a>
+
 ### 12.4 Why Scan Maps Exhibit Mainlobes and Sidelobes
 
 #### From Complex Beam Output to the Scan Quadratic Form
@@ -223,7 +231,7 @@ b_i&=\mathbb{E}[|y_i|^2]\\
 &=\vec w_i^H\mathbf R\vec w_i.
 \end{aligned}\tag{12-7}$$
 
-Dimensions $(1 \times M)(M \times M)(M \times 1)$ contract to a scalar. Because full $\mathbf R \succeq 0$ is Hermitian positive semidefinite, $b_i$ is theoretically real and non-negative (taking the real part removes $10^{-16}$ roundoff). Noticeable imaginary parts or negative values signal either an upstream CSM error or intentional diagonal removal (§12.6).
+The product $(1 \times M)(M \times M)(M \times 1)$ gives a scalar. For a Hermitian cross-spectral matrix $\mathbf R$, the quadratic form $b_i$ equals its conjugate and is real. If its imaginary part exceeds roundoff at the scale of the matrix and weights, check conjugate symmetry and the conjugation of the weights. A full CSM is also positive semidefinite, so $b_i\ge 0$. Diagonal removal (§12.6) preserves Hermitian symmetry but can make the matrix indefinite, allowing negative real scan values.
 
 To align scan output with reference-point source strength, this chapter defaults to **unit-matched-response weights**, ensuring unit noiseless readout for a unit source at node $i$:
 
@@ -340,6 +348,8 @@ with equality when $\vec a_i$ is collinear with $\vec a_j$. In the far field ($|
 
 For quasi-planar machinery, engineers lock a 2D scan grid onto the known radiating surface via laser rangefinding or Computer-Aided Design (CAD) geometry, letting Eq. (12-8) preserve both lateral localization and source scale. Unknown-depth 3D scans require explicit evaluation of depth bias.
 
+<a name="sec-12-5"></a>
+
 ### 12.5 Learning DAMAS and NNLS from the PSF System
 
 #### Why Non-Negative Deconvolution Is Needed
@@ -455,6 +465,8 @@ Projected GS in DAMAS does *not* solve scan-domain NNLS Eq. (12-13). Keep $\math
 
 By contrast, scan-domain NNLS under Eq. (12-14) trims $q_1$ slightly to reduce leakage at Node 2, attaining its minimum at $[16/17, 0]^\top$ with smaller scan residual $1/17 \approx 0.0588$. Section 12.7 derives the exact full-CSM convex objective minimized by DAMAS fixed points and compares both contours visually.
 
+<a name="sec-12-6"></a>
+
 ### 12.6 Diagonal Removal: One Contamination Less, Part of the Target Less Too
 
 #### Diagonal Entries Carry Both Target Auto-Power and Channel Self-Noise
@@ -551,6 +563,8 @@ On two-node benchmark Eq. (12-10) ($|w_{mi}| = 1/2, |a_{mj}| = 1, \gamma_i = 2$)
 For unequal near-field vector $\vec a = [1, 2]^\top$ ($\vec w = [1/5, 2/5]^\top$), full-CSM output is $1$, whereas DR drops output to $8/25 = 0.32$. Far-field factor $2$ reaches only $0.64$, while exact Eq. (12-16) gives $\gamma = 25 / (25 - 17) = 25/8$ and restores $1$ (Fig. 64(b)).
 
 Validity boundary: DR cannot cancel spatially correlated noise (large-scale turbulence or reflections), retains finite-snapshot off-diagonal variance, and must pair $b_{\mathrm{DR},i}$ with matching $P_{\mathrm{DR},ij}$ rather than full-CSM $P_{ij}$.
+
+<a name="sec-12-7"></a>
 
 ### 12.7 Retaining the Cross-Spectral Matrix: Fitting the Source Statistical Model Directly
 
@@ -695,13 +709,17 @@ We now have two distinct residual rulers: $J$-dimensional **scan-domain residual
 
 As §12.9 demonstrates, coherent sources can drive the incoherent scan residual to exact zero while leaving a large CSM Frobenius residual; conversely, even a tiny CSM residual can hide column dependence, wrong scan depth, or scarce snapshots.
 
+<a name="sec-12-8"></a>
+
 ### 12.8 How CLEAN-SC Strips Spatially Coherent Components Iteratively
 
 #### Scan Peaks and Their Spatially Coherent Channel Structure
 
 DAMAS and scan-domain NNLS treat the ideal free-field PSF matrix $\mathbf P$ as exact. Classical **PSF-CLEAN** (adapted from Högbom's radio-astronomy CLEAN) likewise acts on the scalar dirty map $\vec b$: each pass locates peak $B$ at node $p$ and subtracts a scaled theoretical PSF column $\phi B\mathbf P_{:,p}$ from $\vec b$.
 
-Whenever weak reflections, mild sensor gain/phase errors, or flow refraction shift empirical sidelobes away from free-field $\mathbf P_{:,p}$, PSF-CLEAN leaves residual sidelobes that later passes mistake for phantom sources. Sijtsma's **CLEAN-SC** instead operates directly on the measured CSM $\mathbf D$: it extracts **the actual channel vector $\vec h$ spatially coherent with peak $p$** and strips its rank-one matrix contribution ([Sijtsma 2007, §§2.4, 4.6](https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content)). Empirical sidelobes therefore cancel even under modest propagation mismatch, at the cost that coherent reflections or closely overlapping neighbors are stripped along with the peak; gross geometric errors still require model fixes because peak search relies on $\vec w_i$.
+Weak reflections, sensor gain or phase errors, and refraction by flow can shift the measured sidelobes away from the free-field prediction $\mathbf P_{:,p}$. PSF-CLEAN may then leave sidelobes that later iterations identify as extra sources.
+
+**CLEAN-SC** estimates the channel vector $\vec h$ that is spatially coherent with peak $p$ from the measured CSM $\mathbf D$ and subtracts its rank-one contribution. This can suppress the measured sidelobes under modest propagation mismatch. A coherent reflection or a neighboring source with an overlapping response can also be removed. Large geometry errors still affect peak selection through the scan weights $\vec w_i$. [Sijtsma 2007, §§2.4, 4.6](https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content).
 
 Begin with the **full CSM** (diagonal retained). Let $\mathbf D$ denote the current residual CSM (initialized at $\mathbf D^{(0)} = \hat{\mathbf R}$), find the maximum grid index $p$ with peak $B = \vec w_p^H\mathbf D\vec w_p > 0$, choose loop gain $0 < \phi \le 1$, and denote the rank-one coherent matrix by $\mathbf G_{\mathrm{sc}}$ (distinct from the $J \times J$ Gram matrix $\mathbf G$ in §12.7). One pass takes four lines:
 
@@ -831,6 +849,8 @@ Two complementary mechanisms stand out in Figure 110:
 - **Panel (a) DAMAS joint NNLS inversion**: Solves $\mathbf P\vec q \approx \vec b$ jointly across all grid nodes, collapsing the wide blue dirty-map lobes into two crisp red stems recovering both $0\,\mathrm{dB}$ and $-11\,\mathrm{dB}$ sources accurately.
 - **Panel (b) CLEAN-SC coherent stripping**: Round 1 strips the dominant peak together with its coherent sidelobes directly from the CSM, leaving the orange residual curve where the weak source emerges clearly for Round 2 to capture in the green clean map. Under modest channel mismatch, CLEAN-SC's empirical stripping is often more tolerant than ideal-PSF DAMAS, though closely overlapping sources remain vulnerable to first-pass crosstalk.
 
+<a name="sec-12-9"></a>
+
 ### 12.9 When Pretty Maps Mislead: Violated Physical Conditions
 
 #### Coherent Sources: Zero Scan Residual Can Still Yield Wrong Powers
@@ -931,6 +951,8 @@ Figure 63 checks sweep ordering, coherence mismatch, and CLEAN-SC stripping acro
 - **Panel (c) Zero scan residual under coherence**: At $\gamma = 1$, incoherent solution $[1.20, 0.45]$ (red) misses $[1.00, 0.25]$ (green); scan residual is $0$, while relative CSM residual hits $0.3873$ and flags mismatch immediately.
 - **Panel (d) Full-CSM single-source CLEAN-SC**: For true source $2$ (green dotted) at $\phi = 0.6$, residual peak $2 \times 0.4^\ell$ (orange dashed) decays exponentially while clean sum $2(1 - 0.4^\ell)$ (blue solid) approaches $2$ by Pass 20. Each panel checks a distinct mechanism on its own vertical scale.
 
+<a name="sec-12-10"></a>
+
 ### 12.10 Regional Map Summation, Frequency-Band Integration, and Physical Units
 
 #### Discrete Point-Source Powers Versus Areal Source Density
@@ -977,6 +999,8 @@ $$W=4\pi r^2\frac{q}{\rho c}.
 \tag{12-32}$$
 
 Reflections, occlusion, directivity, near-field reactive energy, and mean flow violate Eq. (12-32), and $r$ varies across grid nodes; this chapter therefore retains explicit reference mean-square pressure dimensions.
+
+<a name="sec-12-11"></a>
 
 ### 12.11 Industrial Measurement Practice and Advanced Method Selection
 
@@ -1159,6 +1183,8 @@ When calling open-source libraries such as [Acoular](https://github.com/acoular/
 2. **CLEAN-SC branch scaling and CMF $\sqrt{2}$ / intercept**: Confirm single-source full-CSM CLEAN-SC converges to true power without DR scaling; for generic regression CMF solvers, verify $\sqrt{2}$ on upper-triangular real/imaginary parts and `fit_intercept=False`.
 3. **Active-set uniqueness flags**: `unique=True` from an active-set NNLS solver typically certifies positive definiteness only on the active support, not global uniqueness over the full dictionary ([E12-16](#e12-16)).
 
+<a name="sec-12-12"></a>
+
 ### 12.12 Using This Chapter's Code and Audio Assets
 
 > **Companion Code, Synthetic Audio, and Reproducibility**: Pure-NumPy kernels live in [`imaging.py`](../codes/chapters/ch12/core/imaging.py) and [`functional_beamforming.py`](../codes/chapters/ch12/core/functional_beamforming.py); run `.venv/bin/python -m codes.chapters.ch12.chapter12_exercises` from the repository root to verify all 18 exercises (`E12-01`–`E12-18`) read-only.
@@ -1166,6 +1192,8 @@ When calling open-source libraries such as [Acoular](https://github.com/acoular/
 > Deterministic $24\,\mathrm{kHz}$ sinusoidal comparison audio (for verifying phase-coded incoherence versus coherent mismatch, not real wind-tunnel recordings; auditable via `generate_imaging_audio --check`): [Source 1](../codes/chapters/ch12/imaging_audio/source_1.wav) | [Source 2: Phase-Coded](../codes/chapters/ch12/imaging_audio/source_2_phase_code.wav) | [Source 2: Coherent](../codes/chapters/ch12/imaging_audio/source_2_coherent.wav) | [2-Ch Array: Phase-Coded](../codes/chapters/ch12/imaging_audio/array_phase_code.wav) | [2-Ch Array: Coherent](../codes/chapters/ch12/imaging_audio/array_coherent.wav) | [Manifest `MANIFEST.json`](../codes/chapters/ch12/imaging_audio/MANIFEST.json).
 >
 > Full synthesis parameters, three-tier (analytical / float / PCM) scoring conventions, and open-source library interface audits are archived in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md) and the [Frontier & Verification Manual](../codes/chapters/ch00/research_en/06_frontier_and_verification.md).
+
+<a name="sec-12-13"></a>
 
 ### 12.13 Exercises and Step-by-Step Solutions
 
@@ -1525,6 +1553,8 @@ When Scan Node 2's unit vector $\vec v_{\mathrm{s}} \perp \vec a_1$ has off-grid
 - $\nu = 8$: $0.8^8 \times 0.25 = 0.04194304$ ($-7.7528\,\mathrm{dB}$ attenuation).
 
 Destructive coherence (e.g., $\vec x = \vec a_1 - 0.5\,e^{\mathrm{j}\pi/3}\vec a_2$ with $\vec a_2^H\vec x = 0$) can likewise drive even an on-grid source to $0 < 0.25$.
+
+<a name="sec-12-14"></a>
 
 ### 12.14 Primary References and Further Reading
 

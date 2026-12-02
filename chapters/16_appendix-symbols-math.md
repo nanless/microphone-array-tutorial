@@ -12,6 +12,8 @@
 
 > **适用范围与复现提示**：本附录的练习与合成音频仅用于复核离散信号处理和数值线性代数的边界性质，均可通过纯 NumPy 教学脚本离线复算，包括 `exercises_engineering`、`spatial_model_exercises` 与 `appendix_a_experiments`；配套音频的只读校验与详细参数见 [§16.4](#sec-16-4) 及[练习与音频实验手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
 
+<a name="sec-16-1"></a>
+
 ### 16.1 符号表
 
 本书的排版约定与 §2.3 保持一致：**斜体表示标量，头顶箭头表示列向量，加粗大写表示矩阵**；上标 $^H$ 表示共轭转置（厄米转置），上标 $^\top$ 表示普通转置，顶帽 $\hat{\ }$ 表示估计量。按照语音信号处理惯例，带频点自变量的大写斜体字母 $X(f)$、$X(f_k,\ell)$ 或 $X_m[k,\ell]$ 表示单个时频格点上的复数**标量**。
@@ -75,9 +77,9 @@ kf_s/N,&0\leq k<\lceil N/2\rceil,\\
 | $\mathbf{P}_{\mathcal{R}(\mathbf{A})}$, $\mathbf{P}_{\mathcal{R}(\mathbf{A})}^\perp$（子空间） | 列满秩矩阵 $\mathbf{A}$ 列空间的正交投影矩阵 $\mathbf{A}(\mathbf{A}^H\mathbf{A})^{-1}\mathbf{A}^H$ 及其正交补投影矩阵 $\mathbf{I}-\mathbf{P}_{\mathcal{R}(\mathbf{A})}$，均满足幂等性与厄米对称性（[§0.3.1](00_math-foundations.md#sec-0-3-1)） |
 | $\mathbf{U}, \boldsymbol{\Sigma}, \mathbf{V}, \sigma_i$（奇异值分解） | 矩阵 $\mathbf{A}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^H$ 的左、右奇异向量酉矩阵与降序非负奇异值 $\sigma_1\ge\sigma_2\ge\cdots\ge 0$（[§0.3.3](00_math-foundations.md#sec-0-3-3)） |
 | $\mathbf{A}^+$（Moore–Penrose 伪逆） | 全书统一的矩阵伪逆记号（不再使用 $^\dagger$）；满列秩时 $\mathbf{A}^+=(\mathbf{A}^H\mathbf{A})^{-1}\mathbf{A}^H$，一般由奇异值分解对非零奇异值取倒数 $\mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^H$ 构造（[§0.3.3](00_math-foundations.md#sec-0-3-3)、[§16.3.3](#sec-16-3-3)、[E16-05](#e16-05)） |
-| $\kappa_2(\mathbf{A})$（二范数条件数） | 矩阵最大与最小非零奇异值之比 $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$，衡量线性求逆对观测噪声与浮点舍入误差的敏感放大倍数（[§0.3.3](00_math-foundations.md#sec-0-3-3)、[§16.3.3](#sec-16-3-3)） |
+| $\kappa_2(\mathbf{A})$（二范数条件数） | 满秩矩阵的最大与最小奇异值之比 $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})\ge 1$，衡量线性求逆的敏感度。秩亏方阵的普通条件数为无穷；仅取非零奇异值之比衡量的是有效子空间内的条件数（[§0.3.3](00_math-foundations.md#sec-0-3-3)、[§16.3.3](#sec-16-3-3)） |
 | $\partial/\partial\vec{w}^*$, $\partial/\partial z^*$（Wirtinger 算子） | 面向实值代价函数的复共轭偏导算子：形式上将 $\vec{w}$ 视作常数、仅对 $\vec{w}^*$ 求导，令 $\partial J/\partial\vec{w}^*=\vec{0}$ 等价于实部与虚部梯度同时为零（[§0.4.1](00_math-foundations.md#sec-0-4-1)、§16.3.2） |
-| $\mathcal{CN}(\vec{\mu},\mathbf{R})$（圆对称复高斯） | 均值为 $\vec{\mu}$、协方差为 $\mathbf{R}$ 且伪协方差 $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$ 的正则复高斯分布；实信号 DFT 的直流与偶数长奈奎斯特频点属实数例外（[§0.5.1](00_math-foundations.md#sec-0-5-1)、[§16.3.2](#sec-16-3-2)） |
+| $\mathcal{CN}(\vec{\mu},\mathbf{R})$（正则复高斯） | 均值为 $\vec{\mu}$、协方差为 $\mathbf{R}$ 且伪协方差 $\mathbb{E}[(\vec{z}-\vec{\mu})(\vec{z}-\vec{\mu})^\top]=\mathbf{0}$ 的复高斯分布。中心化变量关于原点圆对称；原变量也关于原点圆对称的条件是均值为零。实信号 DFT 的直流与偶数长奈奎斯特频点属实数例外（[§0.5.1](00_math-foundations.md#sec-0-5-1)、[§16.3.2](#sec-16-3-2)） |
 | $\vec{r}_m$, $\vec{p}$ | 第 $m$ 个麦克风的三维位置向量、近场声源位置向量 |
 | $t$, $n$, $k$, $\ell$, $L$, $L_{\mathrm{snap}}$ | 连续时间、离散采样索引、频点索引、帧索引与快拍数；第 2 章式(2-6)、式(2-7)用 $L$，CRLB 用 $L_{\mathrm{snap}}$ 以区分滤波器抽头长 $L$，第 8 章局部亦用 $T$ 记帧数 |
 | $v_m[n]$, $\vec{v}(f_k,\ell)$ | 第 $m$ 个麦克风的时域加性传感器噪声与频域多通道噪声列向量（规范 N2）；总干扰加噪声向量在频域亦记为 $\vec{n}$ |
@@ -154,6 +156,8 @@ $$\begin{gathered}
 **符号快验示例**：设 $M=6$ 元阵列满足理想等幅目标导向 $|\vec{a}|=[1,\ldots,1]^\top$，各通道传感器底噪独立同功率，求等权延迟求和波束（DSB）在无失真约束 $\vec{w}^H\vec{a}=1$ 下的白噪声增益（WNG），并检验二阶对角协方差矩阵 $\operatorname{diag}(4,1)$ 的特征值与特征向量。
 
 等权 DSB 权重为 $\vec{w}=\vec{a}/M$，其范数平方 $\|\vec{w}\|_2^2=M\cdot(1/M)^2=1/M$，因此线性白噪声增益 $\mathrm{WNG}=1/\|\vec{w}\|_2^2=6$，折合分贝 $10\log_{10}6\approx 7.78\ \mathrm{dB}$。对于 $\operatorname{diag}(4,1)$，非对角元为零，特征方程 $(4-\lambda)(1-\lambda)=0$ 给出特征值 $4$ 和 $1$，对应标准正交特征向量 $[1,0]^\top$ 与 $[0,1]^\top$；它们张成观测空间的正交主轴，一般并不直接对应物理空间的声源方向。
+
+<a name="sec-16-2"></a>
 
 ### 16.2 术语词典
 
@@ -326,9 +330,13 @@ $$\begin{gathered}
 | TCLw（加权终端耦合损耗） | 衡量免提通信终端扬声器至麦克风全链路回声衰减能力的核心认证指标；具体合格门限、测试激励信号与收敛预热时长须严格对照目标市场适用的通信标准条款（[§6.9](06_aec.md#sec-6-9)） |
 | 耳道闭塞效应（OE）与主动通透（Hear-Through） | 封闭耳道使佩戴者骨导自语音在耳内低频显著增强而免疫外部湍流风噪，可与外麦做跨模态融合；主动通透模式将外麦拾音实时重放至耳道，端到端处理延迟须控制在百微秒量级以防与被动漏声产生语音频带梳状相消，见[专题Ⅲ §14.9～§14.10](14_spatial-wearable-arrays.md#sec-14-9) |
 
+<a name="sec-16-3"></a>
+
 ### 16.3 常用数学与数值速查卡
 
 本节将正文高频调用的参考电平、复矩阵与 Wirtinger 恒等式、正则化参数边界以及 NumPy/SciPy 接口陷阱浓缩为四张速查卡；所有不跳步的完整证明、几何图解与基础算例均集中于[第 0 章](00_math-foundations.md)（[§0.1](00_math-foundations.md#sec-0-1)～[§0.5](00_math-foundations.md#sec-0-5)）与[附录 C](18_appendix-advanced-math.md)（[§18.1](18_appendix-advanced-math.md#sec-18-1)～[§18.6](18_appendix-advanced-math.md#sec-18-6)）。
+
+<a name="sec-16-3-1"></a>
 
 #### 16.3.1 分贝与声学量纲速查卡
 
@@ -341,6 +349,8 @@ $$\begin{gathered}
 | **$\mathrm{dB\ SPL}$** | 空气参考有效声压 $p_{\mathrm{ref}}=20\ \mu\mathrm{Pa}$ | 对应 $20\log_{10}(p_{\mathrm{rms}}/p_{\mathrm{ref}})$；数字幅值未经灵敏度校准不可标为 dB SPL |
 | **$\mathrm{dBFS}$** | 数字满量程峰值（PCM16 有符号满幅 $32768$） | 恒满足 $\le 0\ \mathrm{dBFS}$；用于衡量 ADC 削波余量与定点动态范围 |
 | **$\mathrm{dBA}$** | 在 dB SPL 上叠加 IEC A 计权滤波器 | 模拟人耳低频不敏感特性；查芯片底噪手册时不要与线性未计权 dB SPL 直接混比 |
+
+<a name="sec-16-3-2"></a>
 
 #### 16.3.2 复矩阵与 Wirtinger 恒等式速查卡
 
@@ -360,6 +370,8 @@ $$\begin{gathered}
 对有限长补零复数序列，本书离散互相关统一采用第二路取共轭的定义（推导见[§0.2.3](00_math-foundations.md#sec-0-2-3)，与 `scipy.signal.correlate` 一致），交换输入满足 $R_{21}[q]=R_{12}^*[-q]$；若第 1 路相对晚到 $q>0$ 点，模长主峰落在正滞后 $q$ 处（复算见 [E16-12](#e16-12)）：
 
 $$R_{12}[q]=\sum_{n\in\mathbb{Z}}x_1[n]x_2^*[n-q].\tag{16-2}$$
+
+<a name="sec-16-3-3"></a>
 
 #### 16.3.3 正则化、伪逆与条件数量纲速查卡
 
@@ -385,6 +397,8 @@ $$\begin{aligned}
 | 总体最小二乘（TLS） | $[\mathbf A,\vec b]$ 同尺度 | 对增广阵 $[\mathbf A,\vec b]$ 做 SVD 取末右奇异向量<br>$\hat{\vec x}_{\mathrm{TLS}}=-\vec v_{1:n,n+1}/v_{n+1,n+1}$ | 需满足 $\sigma_n(\mathbf A)>\sigma_{n+1}([\mathbf A,\vec b])$，临近退化时放大噪声；支撑 TLS-ESPRIT（[§18.3.1](18_appendix-advanced-math.md#sec-18-3-1)、§4.6） |
 | Weyl 与 Davis–Kahan 微扰界 | $\lVert\mathbf E\rVert_2$ 与间隙 $\Delta_{\mathrm{gap}}$ 同功率量纲 | $\lvert\lambda_i(\hat{\mathbf R})-\lambda_i(\mathbf R)\rvert\le\lVert\mathbf E\rVert_2$；<br>$\lVert\sin\Theta(\hat{\mathbf U}_s,\mathbf U_s)\rVert_2\le\lVert\mathbf E\rVert_2/\Delta_{\mathrm{gap}}$ | $\Delta_{\mathrm{gap}}=\lambda_K(\mathbf R)-\lambda_{K+1}(\hat{\mathbf R})>0$；当 $\lVert\mathbf E\rVert_2$ 逼近 $\Delta_{\mathrm{gap}}$ 时上界变宽，实际偏转仍看扰动方向（[§18.3.1](18_appendix-advanced-math.md#sec-18-3-1)、§4.6） |
 
+<a name="sec-16-3-4"></a>
+
 #### 16.3.4 NumPy / SciPy 数值陷阱速查卡
 
 | 常见接口 / 操作 | 默认隐含行为与典型陷阱 | 正确工程校验做法 | 对应练习 |
@@ -395,7 +409,9 @@ $$\begin{aligned}
 | `np.linalg.lstsq(A, b, rcond=...)` | 行数 $m\le p$ 或数值不满秩时，返回的 `residuals` 字段恒为空数组 `[]`，即使真实残差非零 | 不要把 `residuals == []` 误判为零误差；始终显式复算 $\|\mathbf A\hat{\vec x}-\vec b\|_2$ | [E16-11](#e16-11) |
 | `R.ravel()` vs `R.ravel(order='F')` | NumPy 默认按行（C 序）展平，对复厄米矩阵会颠倒非对角共轭项，破坏 Roth 引理与 Khatri–Rao 字典 | 所有 $\operatorname{vec}(\cdot)$ 运算显式传 `order='F'`，并在 $\mathbf A^*\diamond\mathbf A$ 中保留左因子共轭 | [§18.3.3](18_appendix-advanced-math.md#sec-18-3-3) |
 | `scipy.signal.correlate(x1, x2)` | 按式(16-2)对第二路取复共轭；手写复相关漏掉共轭会让对齐主峰因实虚部抵消而归零 | 用一对错位复脉冲校验滞后正负与共轭位置；交换输入满足 $R_{21}[q]=R_{12}^*[-q]$ | [E16-12](#e16-12) |
-| 分块 FFT 卷积与 Cholesky 白化 | 分块长度 $B$ 与 $L_h$ 抽头滤波器不补零至 $N\ge B+L_h-1$ 或不累加尾部会产生循环绕回；只白化观测 $\vec b$ 而漏变 $\mathbf A$ 会静默衰减目标 | 卷积单块补零并重叠相加（OLA/OLS）；Cholesky 白化 $\mathbf W=\mathbf L^{-1}$ 须**同步左乘** $\mathbf A$ 与 $\vec b$ | [E16-01](#e16-01)、[E16-07](#e16-07)、[E16-15](#e16-15) |
+| 分块 FFT 卷积与 Cholesky 白化 | 对 $B$ 个新样本与 $L_h$ 抽头做重叠相加时，$N<B+L_h-1$ 会发生循环混叠，漏加尾部会丢失跨块响应；只白化观测 $\vec b$ 而漏变 $\mathbf A$ 会静默衰减目标 | 重叠相加（OLA）对各块补零并累加输出尾部；重叠保留（OLS）读取 $L_h-1$ 点历史，丢弃每块循环卷积最前面的 $L_h-1$ 点，再拼接有效输出；Cholesky 白化 $\mathbf W=\mathbf L^{-1}$ 须**同步左乘** $\mathbf A$ 与 $\vec b$ | [E16-01](#e16-01)、[E16-07](#e16-07)、[E16-15](#e16-15) |
+
+<a name="sec-16-4"></a>
 
 ### 16.4 计算练习
 
@@ -507,8 +523,7 @@ $$\mathbf{W}=\begin{bmatrix}1/2&0\\0&1\end{bmatrix},\qquad
 
 $$\mathbf{R}=\begin{bmatrix}0&0\\0&1\end{bmatrix},\qquad
 \vec{a}=\begin{bmatrix}1\\1\end{bmatrix},\qquad
-\min_{\vec{w}}\ \vec{w}^H\mathbf{R}\vec{w}
-\quad\text{使 }\vec{w}^H\vec{a}=1.$$
+\min_{\vec{w}\,:\,\vec{w}^H\vec{a}=1}\ \vec{w}^H\mathbf{R}\vec{w}.$$
 
 在该理想模型中，第一通道噪声功率为 $0$、第二通道为 $1$，目标在两通道的导向响应均为 $1$。此时 $\mathbf{R}$ 奇异，不再满足第 5 章式(5-9)的可逆前提。试分别求原约束真解、机械替换为 Moore–Penrose 伪逆的结果及正对角加载 $\varepsilon\to 0^+$ 的极限，并说明伪逆何时有效。
 

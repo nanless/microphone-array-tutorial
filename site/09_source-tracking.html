@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 9 章 · 声源追踪 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -533,7 +533,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>面对急转弯或频繁启停时，可增广角加速度 $\ddot{\theta}_t$；</li>
 <li>需要联合跟踪平面位置时，取四维状态 $\vec{s}_t=[x_t,y_t,\dot{x}_t,\dot{y}_t]^\top$，并事先固定阵列参考原点、坐标轴朝向及长度与时间单位。</li>
 </ul>
-<p>公开基准如 <a href="https://www.locata.lms.tf.fau.de/tasks/">LOCATA 官方任务页</a>（Evers 等 2020，<em>IEEE/ACM TASLP</em> 28:1620–1643）定义了涵盖单源/多源、静止/移动声源与移动阵列的六类任务。其开发集同步提供多通道录音及麦克风、声源的三维位置真值，评测集则仅公开录音与麦克风位置真值；自行评测逐帧定位或追踪误差时，需选用带声源真值的数据集并按任务编号分开统计（选型原则见 §10.6）。</p>
+<p><a href="https://www.locata.lms.tf.fau.de/tasks/">LOCATA</a> 的六类任务分别组合单源或多源、固定或移动声源与阵列。2018 年挑战赛期间，开发集提供声源位置等真值，评测集的声源位置和语音活动标注对参赛者保密。最终公开版已为两套数据提供录音、阵列与声源位置、源信号和语音活动标注。复算逐帧误差时，应说明采用的划分、任务编号和活动区间。<a href="https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf">LOCATA 最终发布手册 §2、§5～§6</a></p>
 <p>与雷达或视觉目标跟踪相比，室内声源追踪面临四项突出的物理难点：</p>
 <ul>
 <li>自然语音包含大量音节间隙与句间停顿，观测呈间歇到达，需要借助语音活动检测（VAD）做观测门控并在短暂停顿时维持轨迹外推；</li>
@@ -552,7 +552,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 h(\vec{p}_a(t))&=h(\vec{p}(t)).
 \end{aligned}\tag{9-1}$$</p>
 <p>整条轨迹在任意时刻的瞬时方位角都逐帧重合（四维初态雅可比零空间证明见练习 <a href="#e09-17">E09-17</a>，几何图示见下文图 56(a)(b)）。多攒几帧观测只能压低切向上的角度噪声，无法凭空消除径向尺度歧义；即便把线性卡尔曼滤波换成扩展卡尔曼滤波（Extended Kalman Filter，EKF）或无迹卡尔曼滤波（Unscented Kalman Filter，UKF），滤波器也无法从仅测方位数据中还原真实距离。</p>
-<p>要实现二维或三维位置级追踪，必须引入空间分离的多个子阵、到达时间差（Time Difference of Arrival，TDOA）波前曲率观测，或让阵列自身做满足可观测性条件的已知机动（理论判据详见 <a href="https://doi.org/10.1080/00207178908559665">Fogel 与 Gavish 1989 仅测方位可观测性分析</a>）。</p>
+<p>恢复声源的二维或三维位置需要额外的距离信息，例如空间分离子阵的方位交会、近场到达时间差（Time Difference of Arrival，TDOA）所包含的波前曲率，或阵列运动带来的观测几何变化。对二维匀速目标，<a href="https://doi.org/10.1080/00207178908559665">Payne（1989）</a> 给出了移动观察者仅测方位时的可观测性条件。</p>
 <p>当多阵列或已知阵列机动使位置可观测后，还需处理 $\operatorname{atan2}$ 的非线性。EKF 在当前预测均值处用一阶泰勒展开（雅可比矩阵）做局部线性化；UKF 则在预测均值附近按协方差确定性地挑选少量代表点（称为 Sigma 点，并非额外物理声源），直接代入原非线性观测函数，再加权恢复观测均值与协方差。</p>
 <p>对 $L$ 维状态，标准对称或缩放无迹变换构造 $2L+1$ 个 Sigma 点：平面位置—速度状态（$L=4$）对应 $9$ 个点，方位角—角速度状态（$L=2$）对应 $5$ 个点（工程中也有更少点数的单纯形或球面径向变体）。</p>
 <p>当声源靠近阵列或从近旁快速掠过时，方位角随位置变化剧烈，UKF 或粒子滤波比一阶线性化的 EKF 更稳健；但若声源恰好穿过阵列中心 $(x_0,y_0)$，方位角在几何上本身无定义，任何滤波器都无法绕开这一物理奇点。下面先从最基础的线性卡尔曼滤波（Kalman Filter，KF）讲起，再逐步扩展到非线性观测与多运动模型。</p>
@@ -1178,7 +1178,7 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \end{aligned}\tag{9-22}$$</p>
 <p>遇到说话人停顿缺测时，当帧不存在观测似然 $L_j$（不应臆造 $\nu_j=0$ 伪造平稳证据），但马尔可夫链仍在演进：每缺测一帧仍照常执行式(9-19)交互与动态预测，令 $\vec{\mu}^+=\vec{\mu}\mathbf{T}$，并按式(9-22)保留均值分歧项（完整复算见练习 <a href="#e09-18">E09-18</a>）。此外，模式概率只反映预设模型库内的相对拟合，无法把传感器 $3^\circ$ 固定安装偏置与真实运动区分开。</p>
 <p><img alt="图125：极坐标非线性变换中 EKF 与 UKF 对比及 IMM 四阶段交互混合闭环" src="../figures/fig125_ekf_ukf_imm_tracking.png" onerror="this.alt+='（图缺失）'" /></p>
-<p><em>图 125：非线性观测近似与多模型交互机制。(a) 极坐标到直角坐标变换下，真实分布呈弯曲弧形，EKF 切线椭圆偏向切点外侧，UKF 传播的对称 Sigma 点贴合真实质心与二阶展宽；(b) IMM 每帧按交互混合、并行滤波、似然更新与总体融合四阶段闭环递推。</em></p>
+<p><em>图 125：非线性观测近似与多模型交互。(a) 点云使用相互独立的距离与角度扰动。在名义位置 $(r,\theta)=(2\ \mathrm{m},0)$ 处，EKF 一阶线性化给出 $\sigma_x=0.80\ \mathrm{m}$、$\sigma_y=0.035\ \mathrm{m}$；虚线椭圆的两条半轴各取相应标准差的 $1.5$ 倍。对称角度 Sigma 点给出的径向均值约为 $1.84\ \mathrm{m}$，接近解析均值 $1.85\ \mathrm{m}$。(b) IMM 每帧按交互混合、并行滤波、似然更新与总体融合四步递推。</em></p>
 <p>对照图 125 可以把 §9.2.3 的非线性近似与多模型切换两条主线连成一体：</p>
 <ul>
 <li><strong>子图 (a)（EKF 切线偏差 vs UKF Sigma 点）</strong>：直观呈现了前文 $y=r_0\cos\delta\theta$ 推导出的曲率效应——EKF 在单点处画切线，丢失二次弯曲而高估径向均值；UKF 让对称 Sigma 点直接穿过弯曲映射，不求雅可比即可把质心拉回真实弧形点云内部。</li>
@@ -1575,7 +1575,8 @@ d_{ij}^2,& d_{ij}^2\le\gamma_G,\\
 +\infty,& k\neq i.
 \end{cases}
 \end{aligned}$$</p>
-<p>逐项代读：左块第 $(i,j)$ 元给出轨迹 $i$ 配观测 $j$ 的无量纲平方马氏距离（亦可换用负对数似然代价），超门限填 $+\infty$ 禁止匹配；右块第 $i$ 列是轨迹 $i$ 专属的“漏检虚拟列”，对角元填门限罚值 $\gamma_G$，非对角元填 $+\infty$ 保证不被其他轨迹占用。对 $\mathbf{C}_{\mathrm{aug}}$ 调用匈牙利算法，可在 $O(\max(T,m)^3)$ 时间内（约化不可行边后）求得使总代价 $\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ 最小的全局唯一一对一分配 $\pi$。</p>
+<p>逐项代读：左块第 $(i,j)$ 元给出轨迹 $i$ 配观测 $j$ 的无量纲平方马氏距离（亦可换用负对数似然代价），超门限填 $+\infty$ 禁止匹配；右块第 $i$ 列是轨迹 $i$ 专属的“漏检虚拟列”，对角元填门限罚值 $\gamma_G$，非对角元填 $+\infty$ 保证不被其他轨迹占用。对 $\mathbf{C}_{\mathrm{aug}}$ 调用匈牙利算法，可在 $O(\max(T,m)^3)$ 时间内（约化不可行边后）求得使总代价 $\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ 最小的一组全局最优分配 $\pi$。</p>
+<p>例如两条轨迹对两条观测的代价都为 $1$，漏检罚值为 $9$，则两种完整配对的总代价同为 $2$；求解器返回其中一组，单凭代价无法判定身份。</p>
 <p>看一个两轨两观测的手算例：设门限 $\gamma_G=9$，观测代价块为 $\mathbf{C}_{\mathrm{obs}}=\begin{bmatrix}0&8\\8&+\infty\end{bmatrix}$，拼出 $2\times 4$ 增广矩阵：</p>
 <p>$$\begin{aligned}
 \mathbf{C}_{\mathrm{aug}}
@@ -1908,7 +1909,7 @@ D_{\mathrm{G}}^p&=\min_\gamma J.
 <p>最后开根得 $D_{\mathrm{G}}=(D_{\mathrm{G}}^p)^{1/p}$（$p>1$ 时具有可加性的是开根前的 $D_{\mathrm{G}}^p$）。式(9-38)无需显式截断 $d(x_i,y_j)$：只要 $d>c$，拆成“$1$ 漏检 + $1$ 虚警”的代价 $c^p/2+c^p/2=c^p\lt d^p$ 更低，优化会自动放弃超距配对。</p>
 <p>临界点 $d=c$ 处按规范分解只保留严格满足 $d\lt c$ 的配对。例如 $p=1,c=10^\circ$ 时，真值 $0^\circ$ 对估计 $10^\circ$ 拆为 $5^\circ$ 漏检、$5^\circ$ 虚警与 $0^\circ$ 定位（稀释对照见练习 <a href="#e09-14">E09-14</a>）。</p>
 <p>需要牢记：OSPA 与 GOSPA 都在<strong>单帧无标签点集</strong>上重寻配对。如果两帧真值均在 $\{-20^\circ,+20^\circ\}$，追踪器第 $1$ 帧报 $\{\text{ID1}:-20^\circ,\ \text{ID2}:+20^\circ\}$、第 $2$ 帧标签互换，两帧的 OSPA 与 GOSPA 都是 $0^\circ$，但下游绑定 <code>ID1</code> 的音轨已经切到了另一个人。</p>
-<p>为考核轨迹身份连续性，多目标基准（如 LOCATA 与 AV16.3，见 Lathoud 等 2005）常并行报告 <strong>CLEAR MOT</strong> 的多目标跟踪准确度（<code>MOTA</code>）与身份切换次数（<code>IDSW</code>，见 Bernardin 与 Stiefelhagen 2008）。设第 $t$ 帧真值活跃数为 $g_t$，在门限 $\tau_{\mathrm{match}}$ 内优先沿用上帧 ID 对应后再最小距离匹配，记漏检 $\mathrm{FN}_t$、虚警 $\mathrm{FP}_t$ 与换号 $\mathrm{IDSW}_t$：</p>
+<p><a href="https://arxiv.org/pdf/1909.01008">LOCATA 官方评测</a>用 OSPA 评价无标签集合误差，并在多源任务 2、4、6 用每秒轨迹碎片数衡量连续性；论文图 9 将轨迹交换与中断均计入碎片。若还需单独考核身份切换，可采用 <a href="https://doi.org/10.1155/2008/246309">Bernardin 与 Stiefelhagen（2008）的 CLEAR MOT</a>，报告多目标追踪准确度（MOTA）及身份切换次数（IDSW）。设第 $t$ 帧真值活跃数为 $g_t$，在门限 $\tau_{\mathrm{match}}$ 内优先沿用上帧 ID 对应后再最小距离匹配，记漏检 $\mathrm{FN}_t$、虚警 $\mathrm{FP}_t$ 与换号 $\mathrm{IDSW}_t$：</p>
 <p>$$\begin{aligned}
 E_{\mathrm{tot}}
 &=\sum_t\bigl(\mathrm{FN}_t+\mathrm{FP}_t

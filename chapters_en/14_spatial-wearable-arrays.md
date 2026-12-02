@@ -6,6 +6,8 @@
 
 ## Chapter 14: Spatial Sound Field Capture, Parametric Coding, and Wearable Arrays
 
+<a name="sec-14-1"></a>
+
 ### 14.1 From Mono Speech Enhancement to Panoramic Spatial Capture and Wearable Audition
 
 #### Unifying Both Ends Under the Same Physical Wave Equations
@@ -45,6 +47,8 @@ Core abbreviations appearing throughout this chapter are collected below:
 Before reading further, review [Chapter 1's binaural localization cues](01_problem-definition.md#sec-1-2), [Chapter 2, §2.3](02_basics-signal-model.md#sec-2-3), and [Chapter 5, §5.4](05_beamforming.md#sec-5-4), [§5.5](05_beamforming.md#sec-5-5), and [§5.8](05_beamforming.md#sec-5-8). For 3D coordinates and Wirtinger gradients, refer to [Chapter 0, §0.1](00_math-foundations.md#sec-0-1) and [§0.4](00_math-foundations.md#sec-0-4); for $\mathrm{SO}(3)$ rotations and spherical harmonics, refer to [Appendix C, §18.1](18_appendix-advanced-math.md#sec-18-1), [§18.6](18_appendix-advanced-math.md#sec-18-6), and [Appendix A](16_appendix-symbols-math.md).
 
 Throughout this chapter we use the book's forward Fourier kernel $e^{-\mathrm{j}2\pi f t}$ and conjugate inner-product beamformer output $y = \vec w^H \vec x$. This convention corresponds to the positive-frequency phasor factor $e^{+\mathrm{j}\omega t}$, with angular frequency $\omega = 2\pi f$ and wavenumber $\kappa = \omega / c$.
+
+<a name="sec-14-2"></a>
 
 ### 14.2 First-Order Ambisonics (FOA) and Tetrahedral Array Encoding
 
@@ -340,6 +344,8 @@ The table captures HOA's core trade-off clearly: stepping from $N = 1$ to $N = 4
 
 Enabling $\lambda_{\mathrm{reg}} = 0.05$ automatically rolls off $l = 3, 4$ at low frequencies and holds $\mathrm{WNG}/Q$ at $-12.03\ \mathrm{dB}$ ($\approx +3.0\ \mathrm{dB}$ net WNG at $Q = 32$). **Failure Boundary**: Setting $\lambda_{\mathrm{reg}}$ overly large sacrifices mid-band modal response $h_l^{\mathrm{reg}}$, wasting the spatial resolution paid for by extra capsules ([E14-16](#e14-16)).
 
+<a name="sec-14-3"></a>
+
 ### 14.3 Three-Dimensional Sound-Field Rotation and Head-Tracked Coordinate Transforms
 
 #### Cascaded Euler Rotation Matrices and Zeroth-Order Invariance
@@ -399,6 +405,8 @@ $$\vec b_{\mathrm{head}}
 Omitting the transpose $^\top$ in Eq. (14-9) maps the world-$+x$ source to head-$+y$ (left) instead of head-$-y$ (right)—a $180^\circ$ left–right reversal ([E14-03](#e14-03)).
 
 Before binaural HRIR convolution, verify two additional engineering boundaries: first, validate `SOFA` (AES69-2022) spherical-vs.-Cartesian attributes and left/right ear polarity; second, keep total Motion-to-Sound latency (IMU + wireless link + audio buffer) within dynamic perceptual limits so rapid head turns do not drag world-locked images ([E14-15](#e14-15)).
+
+<a name="sec-14-4"></a>
 
 ### 14.4 Active Intensity, Total Energy Density, and Parametric Spatial Audio (DirAC)
 
@@ -590,6 +598,8 @@ Evaluating the opposite-side speaker ($\vec u_\ell = -\vec n_s$) under in-phase 
 
 In deployment, avoid applying 2D ring weights ($1/\sqrt{2}$) to a 3D spherical rig—rear antiphase crosstalk worsens—and always include phase-matched crossover filters plus diffuse-field gain compensation around $700\ \mathrm{Hz}$ to prevent loudness steps. Once high-frequency magnitude relaxation is developed in §14.6, we will compare SH-domain **HOA-MagLS** directly against sensor-domain **BSM-MagLS**.
 
+<a name="sec-14-5"></a>
+
 ### 14.5 Wearable Irregular Micro-Aperture Arrays and Binaural Signal Matching (BSM)
 
 #### Eyeglass Temples, Head Shadowing, and the BSM Objective
@@ -673,6 +683,8 @@ Public benchmarks and motion-robust architectures for smart glasses and body-wor
 
 Together, these studies show that accurate head-scattering manifold calibration and motion robustness often matter more on wearables than raw microphone count.
 
+<a name="sec-14-6"></a>
+
 ### 14.6 High-Frequency Magnitude Least-Squares (BSM-MagLS) and Alternating Phase Projection
 
 #### Why Rigid High-Frequency Phase Matching Carves Deep Magnitude Notches
@@ -702,7 +714,7 @@ $$\begin{aligned}
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$
 
-with equality if and only if $\phi_q = \angle\hat p_e(\Omega_q)$, turning Eq. (14-17) into regularized weighted magnitude MSE. Although jointly non-convex, **Alternating Phase Projection** reuses $\mathbf A = \mathbf G + \lambda\mathbf I_M$ and guarantees monotonic descent:
+If both the target magnitude $m_{e,q}$ and the synthesized magnitude $|\hat p_e(\Omega_q)|$ are positive, equality requires the same phase, $\phi_q=\angle\hat p_e(\Omega_q)$ modulo $2\pi$. If either magnitude is zero, every phase gives the same error and the previous phase can be retained. Choosing a minimizing phase in each direction reduces Eq. (14-17) to weighted magnitude MSE plus the regularizer. Alternating updates of the weights and phases reuse the normal matrix $\mathbf A=\mathbf G+\lambda\mathbf I_M$ from Eq. (14-16).
 
 $$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
@@ -714,10 +726,10 @@ $$\begin{aligned}
 
 Whenever $\vec w_e^{(t+1)H}\vec h(\Omega_q) = 0$, retain the previous phase $\phi_q^{(t+1)} = \phi_q^{(t)}$. Writing $J^{(t)} = J(\vec w_e^{(t)}, \vec\phi^{(t)})$, monotonic descent follows in two steps:
 
-1. **Weight update (fixed $\vec\phi^{(t)}$)**: $J(\vec w_e, \vec\phi^{(t)})$ is strictly convex quadratic in $\vec w_e$ and globally minimized by Line 1 of Eq. (14-18), so $J(\vec w_e^{(t+1)}, \vec\phi^{(t)}) \le J^{(t)}$.
+1. **Weight update at fixed phase.** For fixed $\vec\phi^{(t)}$ and positive definite $\mathbf A$, the cost $J(\vec w_e,\vec\phi^{(t)})$ is strictly convex in $\vec w_e$. The first line of Eq. (14-18) gives the unique minimizer, so $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$.
 2. **Phase projection (fixed $\vec w_e^{(t+1)}$)**: $\lambda\|\vec w_e^{(t+1)}\|_2^2$ stays constant and all $Q$ directions decouple; setting $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ achieves the lower bound $(|\hat p| - m)^2$ at every direction, so $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$.
 
-Chaining both inequalities proves $J^{(t+1)} \le J^{(t)}$; bounded below by $0$, $\{J^{(t)}\}$ converges. Sanity-checking limits: when $\lambda = 0$ and $M = Q$ with invertible $\mathbf H$, any phase target is matched in one step; as $\lambda \to \infty$, $\|\vec w_e\|_2 \to 0$. Factoring the $M \times M$ matrix $\mathbf A$ once via Cholesky outside the loop keeps each inner iteration cheap.
+Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values converge because they are bounded below by zero. When $\lambda=0$, $M=Q$, and $\mathbf H$ is invertible, one weight update matches the prescribed phases. As $\lambda\to\infty$, the penalty drives $\|\vec w_e\|_2$ to zero. The normal matrix stays fixed, so its Cholesky factorization can be computed once before iteration. The accompanying NumPy code calls a general linear solver on the lower triangular factor and on its conjugate transpose in each iteration. A dedicated triangular solver can exploit their structure directly.
 
 Across frequency bins, two practical workflows dominate: running Eq. (14-18) iteratively per bin (warm-started from the adjacent lower bin's converged phase), or using Schörkhuber et al.'s (2018) non-iterative **recursive MagLS**, which steps upward from the BSM-LS crossover bin by borrowing the prior bin's synthesized phase $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ to keep phase smooth across frequency.
 
@@ -788,6 +800,8 @@ With both HOA (§§14.2–14.4) and BSM-MagLS (§14.6) established, we can contr
 | **Best-fit hardware** | Spherical Ambisonic capture, VR audio engines, broadcast masters | Head-scattered irregular smart glasses and AR headsets |
 
 The selection rule is clear: when an encoded HOA stream is already available, HOA-MagLS eliminates spatial-order truncation roll-off while retaining cheap Wigner-D head tracking. On irregular head-worn glasses, BSM-MagLS bypasses an ill-conditioned intermediate spherical-harmonic encoding step and devotes all $M$ spatial degrees of freedom directly to binaural HRTF matching.
+
+<a name="sec-14-7"></a>
 
 ### 14.7 Spatial Cue Preservation and Reference Mixing in Binaural Beamforming
 
@@ -903,6 +917,8 @@ Figure 77 synthesizes §§14.5–14.7 across four panels:
 - **Panel (c) Monotonic BSM-MagLS descent**: Confirms $J^{(t+1)} \le J^{(t)}$ across $t = 1..25$, with most reduction occurring in the first $10$ iterations.
 - **Panel (d) BMVDR reference-mixing $\beta$ trade-off**: Dual y-axes separate spatial fidelity from noise reduction over $\beta \in [0, 1]$. The solid purple curve (left axis; markers at $\beta = 0, 0.2, 0.5, 1.0$) drops smoothly from $1.0$ to $0.2$, while the dashed orange curve (right axis) tracks monaural SNR gain from $+2.22\ \mathrm{dB}$ to $0\ \mathrm{dB}$—showing that modest mixing ($\beta \in [0.3, 0.5]$) recovers wide ambience at tiny SNR cost.
 
+<a name="sec-14-8"></a>
+
 ### 14.8 Turbulent Wind-Noise Physics on Micro-Aperture Wearable Arrays
 
 #### Why Corcos Convective Turbulence Coherence Lengths Are Far Shorter Than Acoustic Wavelengths
@@ -962,6 +978,8 @@ Open-cell foam and fur ("deadcat") windscreens suppress wind via **two coupled m
 2. **Porous spatial averaging**: Small convective eddies ($\ell_c \sim U_c / \omega \ll D_{\mathrm{eff}}$) average out across the porous surface, whereas long-wavelength acoustic waves ($\kappa D_{\mathrm{eff}} \ll 1$) pass with minimal cancellation.
 
 Thick windscreens deliver $15$–$30\ \mathrm{dB}$ of low-frequency wind rejection at a cost of $1$–$4\ \mathrm{dB}$ high-frequency insertion loss, degrading rapidly when clogged by sweat or rain. Ultra-compact TWS earbuds cannot fit thick foam and therefore combine recessed mesh ports with §14.8 Corcos coherence detection and §14.9 cross-modal own-voice fusion.
+
+<a name="sec-14-9"></a>
 
 ### 14.9 Cross-Modal Own-Voice Fusion of Air-Conduction and Occluded In-Ear / Bone-Conduction Sensors
 
@@ -1103,6 +1121,8 @@ Figure 78 aligns theoretical wind coherence, wideband fusion SINR, dual-tone tar
 - **Panel (c) Dual-frequency target amplitude gain ($250\ \mathrm{Hz}$ / $4\ \mathrm{kHz}$)**: Grouped bars compare $250\ \mathrm{Hz}$ (blue) and $4000\ \mathrm{Hz}$ (hatched orange) target amplitude ratios against the dashed distortionless baseline `1.0`. Outer wind (`1.00 / 1.00`), naive inverse EQ (`1.00 / 1.00`), and MVDR fusion (`1.00 / 1.00`) keep both tones flat, whereas raw occluded in-ear distorts them to `2.00 / 0.10`.
 - **Panel (d) Steady-window reference MSE breakdown ($\mathrm{MSE} \times 10^{-3}$)**: Stacked bars split total PCM MSE (black dots, in units of $10^{-3}$) into target distortion (hatched purple) and residual noise (hatched red). Outer wind (`20.3`) is pure wind noise; raw occluded in-ear (`9.45`) is dominated by timbre distortion; naive inverse EQ eliminates distortion yet inflates high-frequency noise $100\times$ back to `20.0`; cross-modal MVDR fusion collapses both terms to `0.30` (**`−18.3 dB`** noise reduction relative to outer wind).
 
+<a name="sec-14-10"></a>
+
 ### 14.10 TWS Hear-Through (Transparency Mode) and Processing-Delay Comb Filtering
 
 #### Coherent Superposition of Passive Ear-Canal Leakage and Active Electro-Acoustic Playback
@@ -1180,9 +1200,11 @@ This microsecond-vs.-millisecond latency split (see [Chapter 10, §10.1](10_engi
 | Wireless Profile | Codecs & Bandwidth | Uplink Topology | Spatial Front-End Implication |
 |---|---|---|---|
 | **Bluetooth Classic HFP** (`SCO` / `eSCO`) | $8\ \mathrm{kHz}$ `CVSD`, $16\ \mathrm{kHz}$ `mSBC`, HFP 1.9 $32\ \mathrm{kHz}$ `LC3-SWB` | **Mono uplink only**; active mic usually drops downlink to voice mode | Earbud SoC must collapse beamforming and §14.9 fusion into a single mono stream on device |
-| **BLE LE Audio** (`CIS` / `BIS`) | High-efficiency `LC3` ($8$–$48\ \mathrm{kHz}$, $7.5$ or $10\ \mathrm{ms}$ frames, $32$–$64\ \mathrm{kbps}$/ch) | Synchronized bidirectional `CIS` to left/right buds (plus `BIS` / `Auracast` broadcast) | Enables **true binaural stereo uplink** + wideband downlink inside $\sim 20$–$40\ \mathrm{ms}$ wireless latency |
+| **LE Audio** (`CIS` / `BIS`) | Example LC3 setting: $48\ \mathrm{kHz}$, $10\ \mathrm{ms}$, $100$ octets per frame, or $80\ \mathrm{kbit/s}$ per channel | A `CIS` carries negotiated one-way or bidirectional unicast audio streams; a `BIS` carries broadcast audio | Concurrent uplinks from both earbuds and a downlink require the earbuds and host to support and configure the corresponding source and sink streams |
 
-In LE Audio `CIS` binaural uplinks, preserving inter-ear phase accuracy still requires RF packet-loss concealment (PLC) and sub-microsecond inter-ear clock synchronization ([Chapter 10, §10.2](10_engineering-practice.md#sec-10-2) & [Chapter 13](13_distributed-enhancement.md)).
+The LC3 example uses BAP configuration `48_2_1`. Its per-channel payload rate is $100\times8/0.010=80000\ \mathrm{bit/s}$. BAP defines maximum transport latency and presentation delay separately. Reporting end-to-end latency also requires measurements from capture input to application output on the device. Binaural fusion depends on the time and rate offsets between the two sampled channels, as discussed in [Chapter 10, §10.2](10_engineering-practice.md#sec-10-2) and [Chapter 13](13_distributed-enhancement.md). [Bluetooth SIG, BAP §4.4, Tables 4.1 and 5.2](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BAP_v1.0/out/en/index-en.html).
+
+<a name="sec-14-11"></a>
 
 ### 14.11 Reproducible Code Entry Points, Synthetic Audio Comparisons, and Exercises (E14-01–E14-16)
 
@@ -1504,6 +1526,8 @@ Comparing $N = 1$ ($4$ ch) vs. $N = 2$ ($9$ ch) without regularization and at $\
 At $\kappa R = 0.2$ ($260\ \mathrm{Hz}$), unregularized $N = 2$ drops $32$-capsule WNG by $22.22\ \mathrm{dB}$ from $+2.30\ \mathrm{dB}$ ($N = 1$) down to $-19.92\ \mathrm{dB}$ (mean channel noise $+44.52\ \mathrm{dB}$).
 
 Applying $\lambda_{\mathrm{reg}} = 0.05$ automatically folds $l = 2$ gain back to $+4.91\ \mathrm{dB}$ ($h_2^{\mathrm{reg}} = 0.0078$), recovering $+22.50\ \mathrm{dB}$ of WNG to $+2.58\ \mathrm{dB}$ (mean channel noise $+13.65\ \mathrm{dB}$) so the encoder smoothly behaves like $N = 1$. Moving upward through $\kappa R = 0.5$ ($650\ \mathrm{Hz}$, $h_2^{\mathrm{reg}} = 0.2312$, $+7.18\ \mathrm{dB}$ recovery) to $\kappa R = 1.0$ ($1300\ \mathrm{Hz}$) cleanly unlocks full second-order resolution ($h_2^{\mathrm{reg}} = 0.8180$, $\mathrm{WNG}_{Q=32} = +8.19\ \mathrm{dB}$).
+
+<a name="sec-14-12"></a>
 
 ### 14.12 Primary References and Further Reading
 

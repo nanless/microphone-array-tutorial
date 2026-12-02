@@ -31,6 +31,8 @@
 
 ## 完整重生成顺序
 
+修改编号标题后，从仓库根目录运行 `.venv/bin/python scripts/chapter_anchors.py --write`，用 `--check` 可只读检查。GitHub 用 Markdown 里的显式锚点定位同页及跨章链接；自建站和合订本把目标挂在对应标题上。英文段落审校按可见词数计算，单个公式或代码段计一个阅读单位。超过 100 个阅读单位的段落，或超过 75 个单位的单句段落，会列入人工复核。
+
 已有发布资产可直接核验和构建。若需从源码全量重生成，先运行主清单与 29 套独立数学合成音频生成器，再绘制 126 张编号图并构建双语站点与 PDF。（第 30 套附录 B 房间仿真与 DEMAND 真实录音采用下文独立隔离流程，避免覆盖已验房间资产或下载未固定录音。）
 
 ```bash
@@ -143,12 +145,12 @@
 | `language_bars.py` | 同步全部 74 份中英配对文档（37 对）顶部 `🌐` 切换行（`--check` 只读漂移核验） | 74 份配对文档顶栏 |
 | `run_portable_ci.py` | 跨平台 CI 入口：运行双语发布门禁、32 套音频成员摘要、35 份图表数值检查、360 题索引、基线与按环境筛选的单元测试 | 分层门禁与筛选测试结果 |
 
-便携测试选择规则集中在 `run_portable_ci.py::test_selection_reasons`（由 [`test_review_portable_ci.py`](../tests/test_review_portable_ci.py) 核验）：缺少 `_downloads/` 时跳过上游缓存测试；非原始生成宿主（`Darwin`、`arm64`、`macOS-27.*`、Python `3.13.12`）时跳过宿主全量回放测试；非 Apple Silicon macOS 时另跳过浮点宿主敏感模块，同时始终纳入 `test_review_portable_ci`、`test_review_r4_portable_reports` 与 `test_review_r4_publication_en` 三个便携复核模块。`--simulate-portable` 会先更新合订 HTML 再运行筛选门禁，并非只读开关。[CI](../.github/workflows/ci.yml) 涵盖 `ubuntu-latest`、`macos-15`、`windows-latest`，[Pages](../.github/workflows/pages.yml) 在 `ubuntu-latest` 上单作业完成核验与部署；35 份报告在便携环境下核验来源、JSON 字段、PNG 绑定与独立数值关系，而完整波形零 ULP 重放仍在原生成主机 `--check` 执行。
+便携测试选择规则集中在 `run_portable_ci.py::test_selection_reasons`（由 [`test_review_portable_ci.py`](../tests/test_review_portable_ci.py) 核验）：缺少 `_downloads/` 时跳过上游缓存测试；非原始生成宿主（`Darwin`、`arm64`、`macOS-27.*`、Python `3.13.12`）时跳过宿主全量回放测试；非 Apple Silicon macOS 时另跳过浮点宿主敏感模块，同时始终纳入 `test_review_portable_ci`、`test_review_r4_portable_reports` 与 `test_review_r4_publication_en` 三个便携复核模块。`--simulate-portable` 会先更新合订 HTML 再运行筛选门禁，并非只读开关。[CI](../.github/workflows/ci.yml) 涵盖 `ubuntu-latest`、`macos-15`、`windows-latest`，[Pages](../.github/workflows/pages.yml) 的 `build` 作业核验并打包同一份检出，成功后由 `deploy` 作业部署该产物；两个作业均在 `ubuntu-latest` 上运行；35 份报告在便携环境下核验来源、JSON 字段、PNG 绑定与独立数值关系，而完整波形零 ULP 重放仍在原生成主机 `--check` 执行。
 
 ## 发布与验收说明
 
 - **书签与命名目标**：合订本 PDF 顶层涵盖导读、入门前哨、16 章正文（第 0～15 章）与 3 篇附录（附录 A～C，共 21 篇），二级对应各章小节，三级纳入各章及附录的 `h4` 标题。所有书签与练习锚均指向由 HTML `id` 生成的精确 PDF 命名目标（含稳定旧别名），发布门禁逐项比对落页与页内坐标，避免同名目录项误跳。
-- **离线 MathJax SVG 与公式无障碍标注**：合订本使用本地固定 MathJax 3.2.2 SVG 与 SRE 4.0.6 英文规则（[资源说明](vendor/mathjax-3.2.2/README.md)），为每个公式实例绑定 TeX 摘要、验证真实连接 SVG、生成非空结构说明并将结构节点从 `Figure` 提升为 `Formula`（未知宏、缺失公式、重复身份或无绘制均阻断发布）。由于 SRE 4.0.6 仅含英文规则，中文混合发音、星号/共轭记号含义与实际阅读顺序仍须打开最终 PDF 结合辅助技术人工抽查。
+- **离线 MathJax SVG 与公式无障碍标注**：合订本使用本地固定 MathJax 3.2.2 SVG 与 SRE 4.0.6 英文规则（[资源说明](vendor/mathjax-3.2.2/README.md)），为每个公式实例绑定 TeX 摘要、验证真实连接 SVG、生成非空结构说明并将结构节点从 `Figure` 提升为 `Formula`（未知宏、缺失公式、重复身份或无绘制均阻断发布）。本地 SRE 使用英文规则。中文公式里的自然语言标签在英文朗读说明中译出；未登记的汉字会阻断打印。共轭等符号的具体语义与整页朗读顺序仍需用辅助技术人工核查。
 - **字号标定与防缩页门禁**：PDF 正文为 `16 px`、公式 `100%`（网页公式 `110%` 且宽公式独立横向滚动）。打印前先加载 `MathJax_Math-Regular.woff` 标定 `ex`（`0.442em`）并禁用合成粗斜体；打印后核查正文变换矩阵（CSS 像素到 PDF 点正常比例 `0.75`，低于 `0.74` 阻断发布以捕获宽表/宽式引发的整书缩小），竖图高度上限 `225 mm`。
 - **PDF 可访问性边界**：Chrome 以 `--export-tagged-pdf` 导出结构树后，`pypdf` 完整克隆页面并补齐书签、`LBody`、标准角色映射、链接说明、页内焦点顺序与 XMP。仅在 `fontTools` 严格证明为无轮廓水平推进空格（`CID 0003`、`U+0020`）时才加 `Layout` 标记；少字页检查（120 字符启发阈值）仅计入经核验的 `Formula` `ActualText`。结构标签不替代屏幕阅读器实测或正式 PDF/UA 认证。
 - **独立结构基线与双端研究页链接**：`quality_check.py` 独立核对 21 篇级、178 节级与 861 子节级书签（共 1060 项）、图 1～126、PNG 绘图脚本摘要与页内导航；`build_site*.py` 与 `build_pdf*.py` 先在临时路径通过全套检查再替换正式产物，捕获异常时自动回滚（`--html-only` 后须继续打 PDF 再发布）。网站研究页位于 `site/research/index.html` 与 `site_en/research/index.html`，指向 `.py` 或非站点 `.md` 的链接统一解析为仓库原文件 URL，全部 7 篇研究页（1 篇导读 + 6 篇专题手册）均纳入站点与 PDF 源摘要。

@@ -6,7 +6,7 @@
 
 This manual picks up immediately after the mathematical derivations in the main chapters, dissecting the engineering interface questions that arise when moving from blackboard equations to open-source libraries and embedded firmware: how tensor axes and coordinate frames align, how cross-frame states initialize and freeze, where reference signals tap into the pipeline, which files host upstream entry points, and how minimal controlled checks verify numerical correctness.
 
-This manual comprises this landing page plus the 6 thematic guides below—**7 published research web pages** in total (newly adding Chapter 0 numerical verification traps and Chapters 12–15 frontier topics). Exact upstream commit hashes, sparse-checkout scopes, and offline verification statuses live in [SOURCES.lock.json](../SOURCES.lock.json); per-project code, weight, and dataset license boundaries live in [THIRD_PARTY_EN.md](../THIRD_PARTY_EN.md); and executed interface test records live in [Reproducing Upstream Code After Fetching](04_source_reproduction.md).
+This manual comprises this landing page plus the 6 thematic guides below—**7 published research web pages** in total (newly adding Chapter 0 numerical verification traps and Chapters 12–15 frontier topics). Exact Git revisions and sparse-checkout scopes live in [SOURCES.lock.json](../SOURCES.lock.json). Per-project offline verification states and failure reasons appear in [SOURCE_STATUS.json](../SOURCE_STATUS.json); per-project code, weight, and dataset license boundaries live in [THIRD_PARTY_EN.md](../THIRD_PARTY_EN.md); and executed interface test records live in [Reproducing Upstream Code After Fetching](04_source_reproduction.md).
 
 | Reading Material | Corresponding Chapters | Core Topics Covered |
 |---|---|---|

@@ -10,6 +10,7 @@ Conventions:
 
 from __future__ import annotations
 
+import math
 import numpy as np
 
 from codes.chapters.ch02.core.conventions import (
@@ -29,12 +30,20 @@ def fresnel_distance(aperture_m: float, freq_hz: float, c: float = SPEED_OF_SOUN
         raise ValueError("aperture_m must be non-negative")
     if freq <= 0.0 or speed <= 0.0:
         raise ValueError("freq_hz and c must be strictly positive")
-    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-        wavelength_m = np.float64(speed) / np.float64(freq)
-        r_f = 2.0 * (np.float64(d_ap) ** 2) / wavelength_m
-    if not (wavelength_m > 0.0 and np.isfinite(wavelength_m) and np.isfinite(r_f)):
-        raise ValueError("Fresnel distance exceeds finite float64 range")
-    return float(r_f)
+    if d_ap == 0.0:
+        return 0.0
+    # Combine the binary exponents before squaring the aperture. This
+    # preserves the final physical distance even when D² alone underflows.
+    dm, de = math.frexp(d_ap)
+    fm, fe = math.frexp(freq)
+    cm, ce = math.frexp(speed)
+    try:
+        distance = math.ldexp(dm * dm * fm / cm, 1 + 2 * de + fe - ce)
+    except OverflowError as exc:
+        raise ValueError("Fresnel distance exceeds finite float64 range") from exc
+    if distance == 0.0:
+        raise ValueError("nonzero Fresnel distance is below float64 range")
+    return distance
 
 
 def spherical_ula_steering(
@@ -83,7 +92,10 @@ def spherical_ula_steering(
         raise ValueError("r_ref_m must be strictly positive")
 
     src_x = r_val * np.sin(theta)
-    src_y = r_val * np.cos(theta)
+    # An exact endfire bearing has no broadside component. cos(pi/2)
+    # alone leaves a spurious positive distance at a coincident sensor.
+    endfire = abs(math.remainder(theta, math.pi)) == math.pi / 2
+    src_y = 0.0 if endfire else r_val * np.cos(theta)
     sensor_distances = np.hypot(src_x - pos, src_y)
     if np.any(sensor_distances <= 0.0):
         raise ValueError("source position coincides with a sensor coordinate")

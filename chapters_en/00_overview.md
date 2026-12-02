@@ -31,7 +31,7 @@ Notice the third column: localization and tracking deliver angles and trajectory
 
 <a id="demo-listening"></a>
 
-Before opening any equations, listen to what multichannel processing achieves. The homepage embeds a 15-mic real-room listening comparison (see the [LOCATA 15-mic level plot](../assets/readme/cases/locata/levels.svg) and [dataset notice](../assets/readme/cases/locata/NOTICE.txt)), plus a zero-install [4-mic interactive browser lab](../assets/readme/lab/array-lab.html). Figure 29 below illustrates three signature behaviors using controlled 16 kHz synthetic audio (on narrow screens, [open Figure 29 full resolution](../figures_en/fig29_audio_examples.png)):
+Before opening any equations, listen to what multichannel processing achieves. The homepage embeds a 15-mic real-room listening comparison (see the [LOCATA 15-mic level plot](../assets/readme/cases/locata/levels-en.svg) and [dataset notice](../assets/readme/cases/locata/NOTICE.txt)), plus a zero-install [four-mic interactive browser lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en). Figure 29 below illustrates three signature behaviors using controlled 16 kHz synthetic audio (on narrow screens, [open Figure 29 full resolution](../figures_en/fig29_audio_examples.png)):
 
 ![Figure 29 Waveforms and block RMS envelopes of representative synthetic audio examples](../figures_en/fig29_audio_examples.png)
 
@@ -41,7 +41,7 @@ When reading Figure 29, note the axis switch between panel `(a)` and panels `(b)
 - **(b) AEC convergence and double-talk weight freeze**: During the first $1.2\ \mathrm{s}$ of far-end single talk, the filter rapidly drives residual echo near zero; once the shaded $1.2$–$1.8\ \mathrm{s}$ double-talk window begins, freezing adaptation keeps the orange residual aligned with the green near-end reference instead of canceling the near-end talker. Listen: [clean near-end reference](../codes/chapters/ch06/audio/aec_near.wav) | [microphone mixture](../codes/chapters/ch06/audio/aec_microphone.wav) | [double-talk frozen residual](../codes/chapters/ch06/audio/aec_frozen.wav).
 - **(c) Gated GSC adaptive beamforming**: During the shaded $0$–$0.5\ \mathrm{s}$ interference-only learning interval, the adaptive canceller rapidly drives off-axis interference near zero; once the target arrives over $0.6$–$2.0\ \mathrm{s}$, freezing adaptation keeps the dashed orange output closely aligned with the green target reference (derived in [Chapter 5 §5.6](05_beamforming.md#sec-5-6)). Listen: [target reference](../codes/chapters/ch05/audio/gsc_reference.wav) | [array input with interference](../codes/chapters/ch05/audio/gsc_array.wav) | [gated GSC output](../codes/chapters/ch05/audio/gsc_gate_frozen.wav).
 
-> **Scope & Reproduction Note**: The audio clips in Figure 29 are synthesized from deterministic models with a shared export gain so amplitude changes remain directly comparable; for real-room acoustics, listen to the homepage [LOCATA 15-mic room demo](../assets/readme/cases/locata/levels.svg) and the DEMAND 16-mic outdoor river excerpt in Section 8. Full parameters for every audio set appear in the [Audio Experiment Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+> **Scope & Reproduction Note**: The audio clips in Figure 29 are synthesized from deterministic models with a shared export gain so amplitude changes remain directly comparable; for real-room acoustics, listen to the homepage [LOCATA 15-mic room demo](https://nanless.github.io/microphone-array-tutorial/site_en/#course-real-audio-title) and the DEMAND 16-mic outdoor river excerpt in Section 8. Full parameters for every audio set appear in the [Audio Experiment Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
 
 ---
 
@@ -52,7 +52,7 @@ The tutorial comprises **21 documents** (Overview, Quick-Start, Chapters 0–15,
 | No. | File | Figures | Difficulty | Suggested Study Units |
 |---|---|---|---|---|
 | Overview | `00_overview.md` (this page) | Fig. 29 (1) | Introductory | Everyday hook, listening demos, and reading routes |
-| Quick-Start | `00a_quickstart.md` | 0 | Introductory | Zero-install browser lab, 28-line 2-mic GCC-PHAT & DSB starter, 3 study tracks & cheat sheet |
+| Quick-Start | `00a_quickstart.md` | 0 | Introductory | Zero-install browser lab, short 2-mic GCC-PHAT & DSB starter, 3 study tracks & cheat sheet |
 | Chapter 0 | `00_math-foundations.md` | Figs. 84–88, 116, 118, 120, 123 (9 total) | Introductory–Intermediate | Strictly linear (zero jumps): Gates 1A → 1B → 2, 16 runnable exercises & §0.6 lookup index |
 | Chapter 1 | `01_problem-definition.md` | Figs. 1, 90–91 (3 total) | Introductory | Far-field tasks, dB & SNR, 4-mic gain, binaural cues |
 | Chapter 2 | `02_basics-signal-model.md` | Figs. 2–7, 45, 92 (8 total) | Intermediate | Delays & manifolds; room reverb & STFT; covariance & beam metrics |
@@ -81,7 +81,7 @@ Longer chapters (Chapters 0, 2, 6, and 10) are best studied across multiple sess
 
 ### [00a · Quick-Start: 15-Minute Hands-On Lab and Study Roadmap](00a_quickstart.md)
 
-Written for newcomers and engineers starting on audio front ends, this 15-minute warm-up gets you hearing and running arrays before opening heavy derivations. It pairs the zero-install 4-mic browser lab with a five-minute pure-NumPy setup, a 28-line two-mic GCC-PHAT and delay-and-sum starter script, three tailored study tracks, and a one-page audio safety and command cheat sheet.
+Written for newcomers and engineers starting on audio front ends, this 15-minute warm-up gets you hearing and running arrays before opening heavy derivations. It pairs the zero-install 4-mic browser lab with a five-minute pure-NumPy setup, a short two-mic GCC-PHAT and delay-and-sum starter script, three tailored study tracks, and a one-page audio safety and command cheat sheet.
 
 ### [00 · Mathematical Foundations and Signal Analysis Preliminaries](00_math-foundations.md)
 
@@ -202,7 +202,7 @@ The book includes **126 script-generated numbered figures** (including 39 concep
 | Document | Figure Numbers & Count | Visual Themes and Inspection Focus |
 |---|---|---|
 | Overview `00_overview.md` | Fig. 29 (1) | Three 16 kHz synthetic waveform & block-RMS demos (delay alignment, AEC double-talk freeze, gated GSC beamforming) |
-| Quick-Start `00a_quickstart.md` | 0 (code & ASCII geometry) | Zero-install browser lab and 28-line two-mic starter experiment; no numbered static figures |
+| Quick-Start `00a_quickstart.md` | 0 (code & ASCII geometry) | Zero-install browser lab and short two-mic starter experiment; no numbered static figures |
 | Chapter 0 `00_math-foundations.md` | Figs. 84–88, 116, 118, 120, 123 (9) | 3D spherical coords preview (Fig. 88), Euler rotating phasors (Fig. 116), phasors & STFT/COLA (Fig. 84), SVD geometry & damping (Fig. 118), projection/SVD/Woodbury (Fig. 85), Rayleigh & GEV (Fig. 86), Wirtinger/MVDR/Frost geometry (Fig. 120), Fisher curvature & Schur CRLB (Fig. 123), complex Gaussians & Kalman Joseph update (Fig. 87) |
 | Chapter 1 `01_problem-definition.md` | Figs. 1, 90–91 (3) | Binaural ITD curves & Duplex Theory band diagram (Fig. 1); concept diagrams: living-room tasks (Fig. 90), cone of confusion & pinna notches (Fig. 91) |
 | Chapter 2 `02_basics-signal-model.md` | Figs. 2–7, 45, 92 (8) | Path difference, near/far field, delay–phase, room reverb, STFT covariance, beampattern anatomy & per-frame convolution limit (Fig. 45); concept diagram: ISM & RIR anatomy (Fig. 92) |
@@ -246,7 +246,7 @@ Keep these ten threads in mind to connect concepts across chapters into one cohe
 
 ## 8. Hands-On Reproduction
 
-Every chapter includes pure-NumPy educational code and checkable numerical baselines. Newcomers can start with the 28-line two-mic script in [Quick-Start (`00a`)](00a_quickstart.md); from the repository root, three commands set up the environment, verify Chapter 0 math exercises, and run core spatial baselines (on Windows, replace `.venv/bin/python` with `.venv\Scripts\python`):
+Every chapter includes pure-NumPy educational code and checkable numerical baselines. Newcomers can start with the short two-mic script in [Quick-Start (`00a`)](00a_quickstart.md); from the repository root, three commands set up the environment, verify Chapter 0 math exercises, and run core spatial baselines (on Windows, replace `.venv/bin/python` with `.venv\Scripts\python`):
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -264,7 +264,7 @@ The table below summarizes all audio resources in the repository. Please lower p
 
 | Listening Resource | Scope | Content and Entry Links |
 |---|---|---|
-| Homepage Real Room & Browser Lab | 15-mic room clip + browser lab | Real-room two-talker delay-and-sum vs. MVDR comparison (see [LOCATA level plot](../assets/readme/cases/locata/levels.svg)) plus zero-install [4-mic interactive lab](../assets/readme/lab/array-lab.html) |
+| Homepage Real Room & Browser Lab | 15-mic room clip + browser lab | Real-room two-talker delay-and-sum vs. MVDR comparison (see [LOCATA level plot](../assets/readme/cases/locata/levels-en.svg)) plus zero-install [4-mic interactive lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) |
 | [Main Synthetic Manifest](../codes/chapters/ch00/audio/MANIFEST.json) | 27 groups, 109 WAVs | Covers Figure 29 alignment, AEC double-talk freeze, gated GSC, WPE, polarity inversion, and clock drift |
 | Per-Chapter Specialized Synthetic Suites | 30 suites, 170 WAVs | Organized per chapter across binaural cues, sweeps, aliasing, derivative beams, APA, GSS, dead-mic fallback, and Special Topics I–IV |
 | [DEMAND Real Outdoor Recording](../codes/chapters/ch02/real_audio/MANIFEST.json) | 4 WAVs | 10-second 16-channel synchronized river excerpt from [DEMAND v1.0](https://zenodo.org/records/1227121) plus 1-mic, 2-mic, and 16-mic average comparisons |
@@ -289,7 +289,7 @@ Use [Chapter 0 §0.6.1](00_math-foundations.md#sec-0-6-1) to jump straight to th
 
 **How do I start running experiments right away?**
 
-Start with the 28-line two-mic starter in [Quick-Start (`00a`)](00a_quickstart.md) or run the three quick-start commands in Section 8 to confirm your local environment, then work through the exercises at the end of any chapter of interest; full figure and room-simulation reproduction details live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
+Start with the short two-mic starter in [Quick-Start (`00a`)](00a_quickstart.md) or run the three quick-start commands in Section 8 to confirm your local environment, then work through the exercises at the end of any chapter of interest; full figure and room-simulation reproduction details live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
 
 **Can raw metrics from different experiments be compared directly?**
 

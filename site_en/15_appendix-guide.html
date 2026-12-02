@@ -2,7 +2,7 @@
 <link rel="canonical" href="17_appendix-guide.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 17 · Appendix B: Literature Map, Triage & Exercises · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -560,18 +560,25 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td>CC BY-SA 4.0 (baseline code mostly Apache-2.0; OpenSLR SLR111 / SLR119); high overlap ratios</td>
 </tr>
 <tr>
-<td><strong>CHiME-3–9</strong></td>
-<td>4–6 mic tablets, multiple 4-mic Kinects, heterogeneous devices, 360°/hearing-aid arrays</td>
-<td>Real noisy, dinner-party, and meeting captures (with simulated subsets)</td>
-<td>Far-field multi-channel ASR, DASR, multi-conversation transcription, and low-latency hearing aids</td>
-<td>Edition-specific data agreements; CHiME-7/8/9 meeting recognition reports cpWER / tcpWER</td>
+<td><strong>CHiME-3–8</strong></td>
+<td>Tablet arrays, Kinects, and heterogeneous devices</td>
+<td>Noisy environments, dinner parties and meetings, with simulated subsets on some tracks</td>
+<td>Distant multichannel ASR</td>
+<td>Protocols vary by edition. <a href="https://www.chimechallenge.org/challenges/chime8/task1/submission">CHiME-8 Task 1 DASR</a> pools word counts within each scenario and averages tcpWER equally across four scenarios</td>
 </tr>
 <tr>
-<td><strong>NOTSOFAR-1</strong></td>
-<td>Multi-device 7-mic tabletop arrays + close-talk</td>
-<td>Real conference-room captures (CHiME-8 Task 2)</td>
-<td>Distant multi-device ASR, separation, and diarization</td>
-<td>CC BY 4.0; core benchmark for DiCoW and CHiME-8 DASR</td>
+<td><strong>NOTSOFAR-1 (CHiME-8 Task 2)</strong></td>
+<td>Multiple devices record each meeting, including single-channel devices, seven-channel arrays and close-talk references</td>
+<td>Real meeting rooms</td>
+<td>Each inference session uses one device: its single stream (SC) or the seven channels of the same array (MC). Close-talk recordings support annotation</td>
+<td>CC BY 4.0. Average session tcpWER with equal weights; one session is one device recording one meeting. <a href="https://www.chimechallenge.org/challenges/chime8/task2/rules">Task rules</a></td>
+</tr>
+<tr>
+<td><strong>CHiME-9 MCoRec / ECHI</strong></td>
+<td>Panoramic audiovisual input for MCoRec; one multichannel wearable for ECHI</td>
+<td>Recorded conversations</td>
+<td>Conversation transcription and clustering / low-latency hearing enhancement</td>
+<td><a href="https://www.chimechallenge.org/challenges/chime9/task1/rules">MCoRec</a> averages $(\mathrm{WER}+1-F_1)/2$ over speakers, using each speaker’s conversation-clustering $F_1$. <a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">ECHI</a> ranks systems by listening tests on the sum of three enhanced streams</td>
 </tr>
 <tr>
 <td><strong>LibriCSS</strong></td>
@@ -638,10 +645,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 <tr>
 <td><strong>STARSS23 (DCASE SELD)</strong></td>
-<td>4-mic tetrahedral FOA + 4-mic MIC + 360° video</td>
-<td>Real indoor moving multi-event acoustic captures</td>
-<td>Sound Event Localization and Detection (SELD) and distance estimation</td>
-<td>MIT License (Zenodo 10.5281/zenodo.7880637); DCASE 2024 Task 3 retains this exact name</td>
+<td>Four-channel FOA or MIC from the same 32-channel Eigenmike, plus 360° video</td>
+<td>Real indoor scenes with multiple active events</td>
+<td>Sound event localization, detection and distance estimation</td>
+<td>FOA contains encoded spherical-harmonic components. MIC contains signals from four physical sensors in a nearly tetrahedral geometry. MIT license. <a href="https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation">DCASE 2024 Task 3</a></td>
 </tr>
 <tr>
 <td><strong>URGENT Challenge</strong></td>
@@ -1346,7 +1353,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 <ol start="4">
 <li>
 <p>Inspect <code>fig_geometries</code> generating Fig. 8(e) (6-mic ring plus 1 center mic, 7 mics total). Hold the center mic and outer radius $r$ fixed while changing the outer ring to 7 uniformly spaced mics (8 mics total). What new information does the center microphone contribute?</p>
-<p><strong>Hint</strong>: The center element supplies both an azimuth-invariant phase/amplitude reference and 7 radial short baselines in the difference coarray. Note that "equal geometric distance $r$ from center to every outer sensor" does NOT mean an arbitrary plane wave arrives in phase between center and outer ring. Moreover, holding radius $r$ fixed, the 6-element even ring contains antipodal diameters of maximum physical aperture $2r$; switching to an odd 7-element ring spans at most three chords of length $2r\sin(3\pi/7)\approx1.950r \lt  2r$, and adding the center mic at distance $r$ does not widen outer aperture (<a href="03_array-geometry.html#sec-3-1">Chapter 3 Array Geometry</a>).</p>
+<p><strong>Hint</strong>: The center element supplies both an azimuth-invariant phase/amplitude reference and 7 radial short baselines in the difference coarray. Note that "equal geometric distance $r$ from center to every outer sensor" does NOT mean an arbitrary plane wave arrives in phase between center and outer ring. Moreover, holding radius $r$ fixed, the 6-element even ring contains antipodal diameters of maximum physical aperture $2r$; in the odd seven-element ring the farthest pair is three sensor spacings apart around the ring. The single chord joining them measures $2r\sin(3\pi/7)\approx1.950r \lt  2r$. Adding the center microphone does not increase this aperture (<a href="03_array-geometry.html#sec-3-1">Chapter 3 Array Geometry</a>).</p>
 </li>
 </ol>
 <span id="sec-13-6-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-6-2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-17-6-2">17.6.2 Localization and Beamforming: Problems 5–8 (Chapters 4–5)</h3>
@@ -1573,7 +1580,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><img alt="Room simulation results across six source positions comparing 4-mic median DRR, T20-method reverberation time, and SRP-PHAT absolute azimuth error" src="../site/room_audio/ROOM_RESULTS.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p>Reading across the six positions from left to right on this three-panel chart: the top panel plots 4-mic median DRR (dB), where <code>"Seeded Position 2"</code> ($1.973$ m) sits at unrounded $-0.00304$ dB right near the $0$ dB critical-distance boundary; the middle panel plots median reverberation time estimated by the $T_{20}$ method (s) against the dashed $0.6$ s Sabine input line, landing across $0.546$–$0.563$ s and showing why inverse-Sabine input targets do not replace measured RIR decay; the bottom panel plots $1^\circ$-grid SRP-PHAT absolute azimuth error (°).</p>
+<p>Each panel uses the same six positions from left to right. The top panel shows the median DRR across four microphones. At “Seeded Position 2” ($1.973$ m), its unrounded value is $-0.00304$ dB, close to the $0$ dB critical-distance boundary. The middle panel compares the $0.6$ s Sabine input (dashed line) with median reverberation times estimated from the simulated RIRs by the $T_{20}$ method ($0.546$–$0.563$ s). The bottom panel shows the absolute azimuth error of SRP-PHAT on a $1^\circ$ grid.</p>
 <p><strong>Problem 16: Image-order convergence spot-check, companion audio, and interpretation boundaries</strong></p>
 <p>On <code>"Fixed Near Left"</code>, comparing order 32 against order 40 alters 4-mic median $T_{60}$ by just $\approx 2.08\times10^{-6}$ s and median DRR by $\approx 7.55\times10^{-7}$ dB—well inside the $0.02$ s and $0.5$ dB tolerances. To audit order 48 across all six positions, run <code>python -m codes.chapters.appendix_b.examples.room_srp_exercise --run --max-order 48</code> in an isolated environment against <code>RESULTS.json</code>.</p>
 <p>Companion audio comprising 18 PCM16 WAVs—6 mono dry sources, 6 four-channel full room outputs, and 6 four-channel direct-only outputs—is archived in <code>codes/chapters/appendix_b/room_audio/</code>. Metadata, common gain, and SHA256 hashes reside in <a href="../site/room_audio/MANIFEST.json"><code>MANIFEST.json</code></a>, with a listening guide in <a href="research/05_exercises_and_audio.html#201-six-position-image-source-room-simulation-and-srp-phat-dedicated-manifest-18-wavs-e17-03e17-08-capstone-16">Exercises &amp; Audio Manual §20.1</a>.</p>
@@ -1763,7 +1770,7 @@ $$</p>
 <p><a id="e17-07"></a></p>
 <span id="sec-u-84c390b4b7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7325fcb112" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ddb3293a1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-471e180f3e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b696a4cafc">E17-07: Does Seeing Public Source Code Mean Reproducing a Paper?</h3>
 <p>In technical surveys or experimental reports, given three verification evidence packages A, B, and C of increasing depth (table below), define the strongest permissible claim each package supports and explain why earlier stages cannot be skipped.</p>
-<p><strong>Reference solution</strong>: <strong>Package A</strong> verifies the official repository URL, full Git commit SHA, and license text without cloning or running code; <strong>Package B</strong> builds on A by checking out the pinned commit, setting up dependencies, compiling, and executing a single inference entry point on a short synthetic sequence without paper test sets or official scorers; <strong>Package C</strong> builds on B by lawfully acquiring model weights and evaluation corpora, aligning preprocessing, splits, hyperparameters, and official scoring scripts, and archiving per-utterance metrics, failure counts, hardware specs, and matched baseline runs:</p>
+<p><strong>Reference solution.</strong> Package A records the official source URL, the complete commit identifier, and the license text. Package B also checks out and builds that revision with its dependencies, then runs one inference entry point on a short synthetic sequence. This establishes that the entry point ran in the recorded environment. Package C obtains the weights and evaluation corpus under their licenses. It matches the preprocessing, splits, hyperparameters, baselines, and official scorer, and archives per-utterance scores, failures, and hardware details for comparison with the paper.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
 <tr>
@@ -2189,7 +2196,7 @@ P_{\mathrm{dist}}^{(s)}
 <tr>
 <td><strong>3. Figure &amp; Audio Verification</strong></td>
 <td><code>.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py</code><br><code>.venv/bin/python scripts/make_figures.py</code><br><code>.venv/bin/python scripts/make_concept_figures.py</code></td>
-<td>Rebuilds synthetic audio manifests, data plots, and all 126 numbered figures (Parts 1–3 of <code>make_concept_figures.py</code> generate Figs. 88–126), with <code>--check</code> read-only asset audits; full script map in <code>scripts/README_EN.md</code></td>
+<td>Examples for the main audio manifest, selected data plots, and conceptual figures 88–126. Other figures have their own scripts: <code>make_tse_figures.py</code> generates Figs. 80–83. See the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md">complete figure-to-script map</a>. Use <code>--check</code> for read-only audio verification</td>
 </tr>
 <tr>
 <td><strong>4. Site &amp; PDF Builds</strong></td>
@@ -2197,9 +2204,9 @@ P_{\mathrm{dist}}^{(s)}
 <td>Regenerates English figures, bilingual static websites, and bilingual print-ready PDFs</td>
 </tr>
 <tr>
-<td><strong>5. Portable Quality Gates (CI)</strong></td>
-<td><code>.venv/bin/python scripts/quality_check.py</code><br><code>.venv/bin/python scripts/quality_check_en.py</code></td>
-<td>Validates cross-chapter links, equation tags, exercise IDs, audio manifests, and bilingual parity</td>
+<td><strong>5. Portable CI checks</strong></td>
+<td><code>.venv/bin/python scripts/run_portable_ci.py --simulate-portable</code></td>
+<td>Updates the combined HTML and checks the committed sites, PDFs, audio manifests, figure reports and exercise catalog before running cross-chapter baselines and selected tests. The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/.github/workflows/ci.yml">CI workflow</a> also checks the lab and both home-page exports</td>
 </tr>
 </tbody>
 </table></div>

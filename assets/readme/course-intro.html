@@ -529,7 +529,7 @@
       <article class="course-case">
         <p class="course-case-tag">第 4 章实录验证 · 声源定位</p>
         <h3>谁在说话？切换实录时段看空间谱峰</h3>
-        <p>同一排 15 支麦克风接收房间内不同位置的人声。SRP-PHAT 算法遍历 −90° 至 +90° 候选方向，将理论到达时差与实录相位互相关比对，峰值即为估计波达角。</p>
+        <p>DICIT 平面阵列的 15 支麦克风接收来自不同方向的语音。俯视图只画水平投影。SRP-PHAT 算法遍历 −90° 至 +90° 候选方向，将理论到达时差与实录相位互相关比对，峰值即为估计波达角。</p>
         <figure class="course-case-diagram course-localization" data-scan="a">
           <div class="course-scan-switch" role="group" aria-label="选择单讲录音进行定位" hidden>
             <button type="button" data-course-scan="a" aria-pressed="true">找说话人 A</button>
@@ -590,7 +590,7 @@
       <article class="course-case course-case-beam">
         <p class="course-case-tag">第 5 章实录验证 · 波束形成</p>
         <h3>对准 A 后，仅隔 16° 的 B 怎样被压低？</h3>
-        <p>延迟求和先补齐 A 的传播时差再等权平均 15 路录音。增强版先用 MVDR 按频点计算最优复权重，再用一条阻塞 A 的旁路实时监测 B，按干信比动态压低残余串音。</p>
+        <p>延迟求和先补齐 A 的传播时差再等权平均 15 路录音。增强版用 B 单讲时段的 41 帧录音估计固定的 MVDR 权重。另一条波束在模型中阻塞 A，逐帧估计 B 方向的功率。后滤波使用前后相邻帧平滑功率，整段离线处理。</p>
         <figure class="course-case-diagram">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-beam-title course-beam-desc">
             <title id="course-beam-title">朝 A 拾音，削弱相邻的 B</title>
@@ -646,7 +646,7 @@
           <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg" aria-label="查看原尺寸电平图"><img src="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/levels.svg" alt="三路录音在 300–3400 Hz 的时间电平曲线。图上标出 A、B 单独出声及重叠时段。B 单独出声时，增强曲线低于对齐相加。"></a>
         </div>
         <figcaption>
-          <strong>既看干扰压低多少，也核查目标损伤多少</strong>
+          <strong>分别比较 A、B 单讲时的输出带内能量</strong>
           <p>在 300–3400 Hz 频带内，与延迟求和相比，MVDR 加后滤波的录音总能量在 B 单讲评分段低 <b>12.9 dB</b>，在 A 单讲评分段低 <b>1.5 dB</b>；各段仍含房间反射和背景声。图中电平曲线另按 50 ms 窗由实际 WAV 算出。</p>
         </figcaption>
       </figure>

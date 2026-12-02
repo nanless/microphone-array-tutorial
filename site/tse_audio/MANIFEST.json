@@ -5,7 +5,7 @@
   "samples_per_channel": 32000,
   "common_export_gain": 1.0,
   "source_sha256": {
-    "codes/chapters/ch15/core/distance_bubble.py": "9e26329091896ecd396125ce04eeb4f6dcb3deb2478c087e08ccc26aa1cb7bd4",
+    "codes/chapters/ch15/core/distance_bubble.py": "1aa2745bebe7ee34ee42140097c1986573c0725d00b859bf5be8f6ddcd2475ac",
     "codes/chapters/ch15/core/tse_audio.py": "4d9f63ab530c7f6d9ea18b43c6cf783cf85dac03c24a2ea861cb28ebd553f9fe",
     "codes/chapters/ch15/examples/generate_tse_audio.py": "ce6671dd5b37f5d48f952bd389e32c19ad166aeecc1632d9f9bb1fec10ff5cc9",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 11 · System Synthesis & Selection Guide · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -797,7 +797,7 @@ $$</p>
 </tr>
 <tr>
 <td>Smart automotive cabin</td>
-<td>4–16+ mic headliner &amp; headrest distributed array (A²B synchronous bus, zero relative SRO)</td>
+<td>4–16+ mic headliner &amp; headrest distributed array (same A²B clock domain, zero relative SRO while locked)</td>
 <td>Tight cabin strong reflections, $65\text{–}80\ \mathrm{dB\ SPL}$ road/wind noise, $-40\text{ to }+85\,^\circ\mathrm{C}$ wide temperature range</td>
 <td>Automotive-grade DSP / cockpit SoC; audio subsystem $2\text{–}8\ \mathrm{W}$</td>
 <td>ICC $\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$ (production typically $4\text{–}10\ \mathrm{ms}$); hands-free per P.1110/P.1120</td>
@@ -877,7 +877,7 @@ $$</p>
 <p>Post-crash emergency calling (eCall) is governed by <strong>P.1140</strong>, preserving intelligibility under extreme cabin transients such as airbag deployment or broken windows. Real-time front-to-rear <strong>ICC</strong> is governed by <strong>P.1150</strong>, focusing on closed-loop howling stability margin, listening effort, spatial cues, and reinforcement delay ceilings.</p>
 </li>
 <li>
-<p><strong>A²B synchronous bus vs. heterogeneous-domain SRO</strong>: Modern cabins place a dozen or more digital microphones across headliners, visors, and headrests. A single-master, multi-slave daisy-chain <strong>A²B (Automotive Audio Bus)</strong> delivers bit clock, frame sync, and power over one twisted pair, locking every remote phase-locked loop (PLL) to one crystal for <strong>zero relative SRO</strong> and sub-$50\ \mu\mathrm{s}$ deterministic latency; after compensating fixed node delays, cross-seat beamformers and multi-channel media AEC share a common phase timeline.</p>
+<p><strong>A²B timing and clock domains.</strong> Roof and headrest microphones can share an A²B clock domain. While subordinate nodes remain locked to the main clock, they have no relative sampling-rate drift from independent oscillators. Alignment still requires the startup offset and fixed node delays. For the AD2426/7/8 family at $48\ \mathrm{kHz}$, latency from the I²S/TDM interface on one transceiver to the corresponding interface on another is slightly over two sample periods, below $50\ \mu\mathrm{s}$. Microphone, converter, and processor buffering add their own delays. See <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ad2426-ad2427-ad2428.pdf#page=4">the ADI data sheet, p. 4</a>.</p>
 <p>Once Bluetooth phones, USB accessories, or Ethernet links across Electronic Control Units (ECUs) with independent oscillators enter the chain, relative SRO reaches tens to hundreds of ppm. With fast clock $f_s(1+\varepsilon)$ and slow clock $f_s$, the exact same-index physical skew at slow-clock time $T = n/f_s$ is $\Delta t = \varepsilon T/(1+\varepsilon)$ (approximately $\varepsilon T$ at hundred-ppm scales).</p>
 <p>If each re-alignment leaves residual offset $b$ and drift is bounded by $\varepsilon_{\max}$, keeping total skew within $B$ forces period $T \le (B - b)(1+\varepsilon_{\max})/\varepsilon_{\max}$. At $B = 100\ \mu\mathrm{s}$, $b = 20\ \mu\mathrm{s}$, and $\varepsilon_{\max} = 90\ \mathrm{ppm}$, the remaining budget is $B - b = 80\ \mu\mathrm{s}$, so $(80\ \mu\mathrm{s})(1 + 9\times 10^{-5})/(9\times 10^{-5}) \approx 0.89\ \mathrm{s}$—tighter than $1.25\ \mathrm{s}$ under residual-free $80\ \mathrm{ppm}$.</p>
 <p>Uncompensated microsecond drift collapses cross-node MVDR nulls and multi-channel AEC within seconds (see <a href="#e11-01">E11-01</a>, <a href="#e11-07">E11-07</a>, and <a href="#e11-21">E11-21</a>), making hardware timestamping and online Asynchronous Sample Rate Conversion (ASRC) mandatory upfront.</p>
@@ -1149,7 +1149,7 @@ J_w(x) &= w\,\frac{\operatorname{WER}(x)}{s_{\mathrm{WER}}}
   + (1 - w)\,\frac{L(x)}{s_L} \quad (0 \le w \le 1).
 \end{aligned}\tag{11-8}
 $$</p>
-<p><strong>Convex-hull blind spot and Weighted Chebyshev scalarization.</strong> Even with zero measurement error, sweeping all linear weights $w \in [0, 1]$ in Eq. (11-8) <strong>cannot necessarily reach every Pareto point</strong>. Geometrically in the normalized plane $(u, v) = (\operatorname{WER}/s_{\mathrm{WER}},\, L/s_L)$ (see <a href="18_appendix-advanced-math.html#sec-18-4-2">Appendix C, §18.4.2</a>), linear iso-cost lines $wu + (1-w)v = c$ act like a straight ruler pushed outward from the origin $(0,0)$—they touch only extreme vertices of the lower-left convex hull and skip any balanced candidate sitting inside an inward dent.</p>
+<p><strong>Supporting faces of linear costs and the weighted Chebyshev criterion.</strong> In normalized coordinates $(u,v)=(\mathrm{WER}/s_{\mathrm{WER}},L/s_L)$, the iso-cost line $wu+(1-w)v=c$ slopes downward for $0\lt w\lt 1$, is horizontal at $w=0$, and vertical at $w=1$. At the minimum cost it supports the convex hull of the candidates. Suppose the available designs are $(0,1)$, $(1/2,1/2)$, and $(1,0)$. With $w=1/2$ all three cost $1/2$, so the candidate in the middle of the edge also attains the minimum. A nondominated candidate that lies on no such supporting line cannot minimize any of these weighted costs. See <a href="18_appendix-advanced-math.html#sec-18-4-2">Appendix C, §18.4.2</a>.</p>
 <p>Check a minimal three-point toy example: $A = (0, 1)$, $B = (3/5, 3/5)$, and $C = (1, 0)$ are mutually non-dominated. Plugging into Eq. (11-8) yields $J_w(A) = 1 - w$, $J_w(B) = 3/5$, and $J_w(C) = w$. For $B$ to minimize $J_w$ (even with ties), both $3/5 \le 1 - w$ ($w \le 2/5$) and $3/5 \le w$ ($w \ge 3/5$) must hold—an empty intersection, so no linear weight $w \in [0, 1]$ can select $B$.</p>
 <p>Balanced solutions inside non-convex dents can be reached via an $\varepsilon$-constraint (e.g., minimize Metric 1 subject to Metric 2 $\le 3/5$) or via <strong>Weighted Chebyshev minimax scalarization</strong>. Fixing an ideal reference point $\vec z^\star$ (each component $\le \min_{x\in\mathcal F} f_j(x)$), positive scales $s_j > 0$, and positive weights $w_j > 0$, the Weighted Chebyshev objective and optimal choice are:</p>
 <p>$$
@@ -1168,15 +1168,15 @@ $$</p>
 </ul>
 <p>Weighted Chebyshev uniquely selects the balanced non-convex point $B$.</p>
 <p><img alt="Figure 41: Check hard constraints first, then compare non-dominated candidates" src="../figures_en/fig41_selection_pareto.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p><em>Figure 41: Multi-objective selection across hard redlines, a convex frontier, and a non-convex Chebyshev dent. (a) Four-candidate convex frontier of Exercise <a href="#e11-10">E11-10</a>: latency $L$ (ms) vs. WER (%), power in parentheses, $150\ \mathrm{ms}$ redline, and orange dash-dot Eq. (11-8) tangent line at $w=4/7$; (b) non-convex dent $A(0,1)$, $B(3/5,3/5)$, $C(1,0)$: red dashed linear chord skipping $B$ vs. dark-green L-shaped Eq. (11-9) Chebyshev contour expanding from $\vec z^\star(0,0)$ directly onto $B$.</em></p>
+<p><em>Figure 41: Multi-objective selection across hard redlines, a supporting line for discrete candidates, and a non-convex Chebyshev dent. (a) Four discrete candidates in Exercise <a href="#e11-10">E11-10</a>: latency $L$ (ms) vs. WER (%), power in parentheses, $150\ \mathrm{ms}$ redline, and orange dash-dot Eq. (11-8) supporting line at $w=4/7$; (b) non-convex dent $A(0,1)$, $B(3/5,3/5)$, $C(1,0)$: red dashed linear chord skipping $B$ vs. dark-green L-shaped Eq. (11-9) Chebyshev contour expanding from $\vec z^\star(0,0)$ directly onto $B$.</em></p>
 <p>Both halves of Figure 41 map directly onto the algebra above:</p>
 <ul>
-<li><strong>Figure 41(a) Hard redline and convex Pareto scan</strong>: The vertical dashed $150\ \mathrm{ms}$ redline eliminates red cross D ($160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$). Inside the feasible zone, green circle C ($90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$) is dominated by blue square A ($80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$) under Eq. (11-7). Surviving blue squares A and B ($100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$) form a convex frontier tangent to the orange dash-dot line ($w = 4/7$ in Eq. (11-8)): $w \lt  4/7$ hits A first, while $w > 4/7$ hits B first (see <a href="#e11-10">E11-10</a>).</li>
+<li><strong>Figure 41(a) Feasible candidates and their supporting line</strong>: The vertical dashed $150\ \mathrm{ms}$ redline eliminates red cross D ($160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$). Inside the feasible zone, green circle C ($90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$) is dominated by blue square A ($80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$) under Eq. (11-7). Surviving blue squares A and B ($100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$) are the only nondominated feasible designs. The connecting segment is a convex-hull edge; the exercise offers no intermediate design. The orange dash-dot line supports both A and B ($w = 4/7$ in Eq. (11-8)): $w \lt  4/7$ hits A first, while $w > 4/7$ hits B first (see <a href="#e11-10">E11-10</a>).</li>
 <li><strong>Figure 41(b) Non-convex dent and Chebyshev L-contour</strong>: In normalized coordinates around ideal point $\vec z^\star = (0,0)$ (black star), the red dashed linear chord from $A(0,1)$ to $C(1,0)$ skips right past green diamond $B(3/5, 3/5)$. The dark-green right-angle L-contour of Eq. (11-9) (enclosing shaded square $[0, 0.6]\times[0, 0.6]$) expands from the origin and touches $B$ first.</li>
 </ul>
 <p><strong>Boundary condition</strong>: Like linear weights, scales $s_j$, weights $w_j$, and ideal point $\vec z^\star$ must be frozen before unblinding scores; if weakly dominated candidates tie on a flat edge of the L-contour, add a tiny linear augmentation $\rho\sum_j w_j(f_j - z_j^\star)/s_j$ (e.g., $\rho = 10^{-3}$) to break ties.</p>
 <h3 id="sec-11-5-5">11.5.5 Freeze Scenario Composition and Check Inter-Module Interactions</h3>
-<p>In multi-scenario testing, bind every candidate to identical manifests, transcripts, tokenization, and scorers. When test-set quiet vs. noisy proportions differ from deployment exposure, pooling raw counts invites <strong>Simpson's paradox</strong>:</p>
+<p>Compare systems on the same sessions, reference transcripts, tokenization and scoring protocol. The table deliberately violates the common-session requirement: A and B see different proportions of quiet and noisy words. The aggregate ranking can then reverse even if one candidate wins within every scenario (Simpson’s paradox).</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
 <tr>
@@ -1207,7 +1207,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Candidate B beats A by $2$ percentage points in <em>both</em> quiet and noisy scenes, yet B's pooled WER jumps to $26\%$ because $90\%$ of its words came from the noisy scene. Across $J$ disjoint scenarios with per-scenario score $e_j(x)$ and pre-frozen deployment weights $\omega_j$, the stratified weighted metric is:</p>
+<p>Candidate B beats A by $2$ percentage points in <em>both</em> quiet and noisy scenes, yet B's pooled WER jumps to $26\%$ because $90\%$ of its words came from the noisy scene. With the same 90% quiet and 10% noisy word mix, A scores 12% and B scores 10%. That common test mix preserves their ordering here but still gives different scores from a deployment with equal proportions. Across $J$ disjoint scenarios with per-scenario score $e_j(x)$ and pre-frozen deployment weights $\omega_j$, the stratified weighted metric is:</p>
 <p>$$
 \begin{aligned}
 e_{\mathrm{mix}}(x) &= \sum_{j=1}^{J} \omega_j e_j(x), \\
@@ -1910,7 +1910,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Key Answer Points</strong>: Auditing valid edit distances session by session: <code>s0</code> substitutes <code>c</code> for <code>b</code>, incurring $1$ error ($2$ reference words); <code>s1</code> delivers a syntactically valid empty token list <code>[]</code>, requiring $2$ deletions of <code>d</code> and <code>e</code> for $2$ errors ($2$ reference words—a valid empty output is <em>never</em> zero errors); whereas <code>s2</code> (missing output key), <code>s3</code> (schema violation raising <code>ValueError</code>), and <code>s4</code> (scorer callback raising <code>RuntimeError</code>) produce no valid edit count and must be recorded honestly as undefined (<code>None</code>), not filled with $0$.</p>
+<p><strong>Key Answer Points.</strong> Session <code>s0</code> substitutes <code>c</code> for <code>b</code>, giving one error for two reference words. Session <code>s1</code> returns a valid empty token list <code>[]</code>. Both reference words, <code>d</code> and <code>e</code>, count as deletions. Three sessions have no valid edit count: <code>s2</code> lacks an output key, <code>s3</code> violates the schema (<code>ValueError</code>), and the scorer raises <code>RuntimeError</code> for <code>s4</code>. Record each missing count as <code>None</code> and retain its failure reason.</p>
 <p>Writing $N_p, W_p$ for planned sessions and reference words, and $N_s, W_s, E_s$ for validly scored sessions, scored reference words, and cumulative errors, session coverage, word coverage, and scored-subset conditional WER are:</p>
 <p>$$
 \begin{aligned}

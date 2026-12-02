@@ -240,6 +240,16 @@ class AppendixBExperimentsTest(unittest.TestCase):
         self.assertAlmostEqual(row["time_origin_conditioning"]["cases"]["large_origin"]["t60_extrapolated_s"], 12.0, places=12)
         self.assertAlmostEqual(row["point"]["finite_relative_energy"], 1.0 / 11.0, places=14)
 
+    def test_cascade_db_survives_unrepresentable_linear_ratios(self):
+        for target, noise, expected_db in ((1e300, 1e-299, 5990), (1e-299, 1e300, -5990)):
+            budget = cascade_bottleneck_budget(target_power=target, echo_power=0,
+                                                late_reverb_power=0, sensor_noise_power=noise)
+            self.assertIsNone(budget["raw"]["sinr_linear"])
+            self.assertAlmostEqual(budget["raw"]["sinr_db"], expected_db, places=10)
+            self.assertAlmostEqual(budget["inputs"]["raw_snr_db"], expected_db, places=10)
+            self.assertIsNone(budget["inputs"]["raw_ser_db"])
+            self.assertIsNone(budget["inputs"]["raw_drr_db"])
+
     def test_e17_13_cascade_bottleneck_and_diagnostic_triage(self):
         row = run_exercises()["E17-13"]
         budget = row["cascade_budget"]

@@ -1704,7 +1704,7 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
         wng_db[i] = 10.0 * np.log10(1.0 / np.real(w.conj() @ w))
 
     ax.axvspan(0.05, 0.6, facecolor="#CFE8DF", alpha=0.60, zorder=0)
-    ax.text(0.17, 16.5, "实用加载区", ha="center", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold")
+    ax.text(0.17, 16.5, "示例加载区间", ha="center", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold")
 
     ax.plot(alphas, di_db, color=C_BLUE, lw=2.1, label="指向性指数 DI (dB)", zorder=4)
     ax.plot(alphas, wng_db, color=C_RED, lw=2.1, ls="--", label="白噪声增益 WNG (dB)", zorder=4)
@@ -1782,7 +1782,7 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
     ax.text(
         0.38,
         0.52,
-        "严格线性滤波主路：零非线性畸变，完整保留语音自然度与 ASR 兼容性",
+        "权重固定时，主路对各通道的复频谱作线性组合",
         ha="left",
         va="center",
         fontsize=9.7,
@@ -1810,7 +1810,7 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
     _arrow(ax, (mul_x + 0.37, 1.24), (8.45, 1.24), color=C_GREEN, lw=2.0, ms=12, zorder=4)
     _card(ax, 8.95, 1.24, 0.96, 0.72, "iSTFT", fc="white", ec=C_GREEN, fontsize=10.0, fontweight="semibold", radius=0.09)
     _arrow(ax, (9.44, 1.24), (9.80, 1.24), color=C_GREEN, lw=2.0, ms=12, zorder=4)
-    ax.text(10.12, 1.24, "清晰\n$\\hat{s}[n]$", ha="center", va="center", fontsize=10.0, color=C_MAIN, fontweight="semibold")
+    ax.text(10.12, 1.24, "估计\n$\\hat{s}[n]$", ha="center", va="center", fontsize=10.0, color=C_MAIN, fontweight="semibold")
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.89, bottom=0.02)
     return _finalize(fig)
@@ -2171,7 +2171,7 @@ def fig100_online_causal_wpe() -> plt.Figure:
 
     # --- Panel (b): Tracking speed vs steady-state variance for alpha in {0.98, 0.995, 0.999} ---
     ax = axes[1]
-    ax.set_title("(b) 路径突变追踪速度与稳态误差权衡", fontsize=FS_TITLE, pad=5)
+    ax.set_title("(b) 指数误差模型：恢复速度与稳态值", fontsize=FS_TITLE, pad=5)
 
     frames = np.linspace(0, 1800, 360)
     t_step = 240.0
@@ -2190,7 +2190,7 @@ def fig100_online_causal_wpe() -> plt.Figure:
         ax.plot(frames, 10.0 * np.log10(err), color=col, lw=2.0, ls=ls, label=lbl, zorder=4)
 
     ax.axvline(t_step, color=C_MAIN, lw=1.15, ls=":", alpha=0.8, zorder=2)
-    ax.text(t_step + 35, 1.25, "声源移动 / 路径突变", ha="left", va="center", fontsize=9.2, color=C_MAIN, fontweight="semibold")
+    ax.text(t_step + 35, 1.25, "第 240 帧：单位突变", ha="left", va="center", fontsize=9.2, color=C_MAIN, fontweight="semibold")
 
     ax.annotate(
         "恢复快，但稳态误差高",
@@ -2214,7 +2214,7 @@ def fig100_online_causal_wpe() -> plt.Figure:
     ax.set_xlim(0, 1800)
     ax.set_ylim(-29.5, 3.4)
     ax.set_xlabel("帧号 $t$")
-    ax.set_ylabel("滤波器失配误差 (dB)")
+    ax.set_ylabel("模型误差功率 (dB)")
     ax.grid(True)
     ax.legend(loc="lower right", frameon=True, fontsize=9.1, borderpad=0.35)
 

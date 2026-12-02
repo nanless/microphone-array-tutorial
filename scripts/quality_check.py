@@ -20,11 +20,11 @@ from urllib.parse import unquote, urlparse
 try:
     from scripts.code_layout import MAIN_AUDIO_GROUP_CHAPTER, main_audio_manifest_path, main_audio_path
     from scripts.build_site import _check_tracking_members, _read_tracking_manifest
-    from scripts.build_markdown_helpers import code_block_ranges, parsed_markdown_headings, shield_math
+    from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues, parsed_markdown_headings, shield_math
 except ModuleNotFoundError:  # direct ``python scripts/quality_check.py``
     from code_layout import MAIN_AUDIO_GROUP_CHAPTER, main_audio_manifest_path, main_audio_path
     from build_site import _check_tracking_members, _read_tracking_manifest
-    from build_markdown_helpers import code_block_ranges, parsed_markdown_headings, shield_math
+    from build_markdown_helpers import code_block_ranges, math_punctuation_issues, parsed_markdown_headings, shield_math
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -617,6 +617,7 @@ def formula_semantic_issues(documents: dict[str, str]):
     definitions: dict[str, str] = {}
     references = []
     for name, original in documents.items():
+        issues.extend(f"{name}: {item}" for item in math_punctuation_issues(original))
         text = strip_inline_code(strip_fenced_code(original))
         chapter_match = re.match(r"(\d{2})_", name)
         expected_chapter = int(chapter_match.group(1)) if chapter_match else None
@@ -735,6 +736,12 @@ def source_control_character_issues(text):
             for char in line if (ord(char)<32 and char not in "\t\r") or ord(char)==127]
 
 def check_sources(errors: list[str], notices: list[str]):
+    from scripts.chapter_anchors import synchronized
+    for folder in (CHAPTERS, ROOT / "chapters_en"):
+        for chapter in sorted(folder.glob("*.md")):
+            original = chapter.read_text(encoding="utf-8")
+            if synchronized(original) != original:
+                fail(errors, f"{chapter.name}: run scripts/chapter_anchors.py --write")
     agents_path = ROOT / "AGENTS.md"
     if agents_path.exists():
         errors.extend(collaboration_baseline_issues(agents_path.read_text(encoding="utf-8")))
@@ -1819,7 +1826,7 @@ def pdf_formula_index(reader):
         if node.get('/S') == '/Formula':
             identity, speech = str(node.get('/T', '')), str(node.get('/Alt', ''))
             if (not re.fullmatch(r'pdf-math-\d{6}', identity) or identity in identities
-                    or not speech.strip() or node.get('/ActualText') != speech
+                    or not speech.strip() or re.search(r'[\u3400-\u9fff]', speech) or node.get('/ActualText') != speech
                     or node.get('/Lang') != 'en' or reference is None):
                 raise ValueError('公式语义身份、页面或说明无效')
             for page_id, mcid in pdf_formula_paint_locations(node, in_table_header=in_table_header):

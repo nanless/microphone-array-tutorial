@@ -1,4 +1,46 @@
 /* PDF-only source-bound SVG mathematics. Fixed MathJax 3.2.2 / SRE 4.0.6. */
+// SRE 4.0.6 supplies English structural speech. Its English rules spell
+// Chinese annotations one ideograph at a time, sometimes spelling out a
+// "normal" font prefix as well. Translate only these authored annotations;
+// SRE continues to describe every operand, operator and matrix position.
+const englishLabels = {
+  "甲": "A", "乙": "B", "帧": "frames", "重叠": "overlap", "样本": "samples",
+  "满足": "satisfies", "万": "times ten thousand", "亿": "times one hundred million",
+  "个参数": "parameters", "常数": "constant", "球头": "spherical head",
+  "或": "or", "通过": "pass", "失败": "fail", "证据不足": "insufficient evidence",
+  "或指标缺失": "or a metric is missing", "对边": "opposite side", "邻边": "adjacent side",
+  "若两两不相关": "if pairwise uncorrelated", "一阶远场平面波项": "first order far field plane wave term",
+  "二阶球面波曲率项": "second order spherical wave curvature term", "复相量": "complex phasor",
+  "一次和": "sum of the windows", "平方和": "sum of squares", "反例": "counterexample",
+  "四帧平方和": "sum of squared windows over four frames", "误差缩减": "error reduction",
+  "倍": "times", "最小特征值": "smallest eigenvalue", "双点": "two point", "平均": "mean",
+  "时称": "means that", "一致性": "consistency", "弧度": "radians",
+  "两级嵌套阵": "two level nested array", "原型互质阵": "prototype coprime array",
+  "扩展互质阵": "extended coprime array", "其余频点帧": "remaining time frequency bins",
+  "见式": "see equation", "线性项": "linear terms", "对角二次项": "diagonal quadratic terms",
+  "跨时延交叉项": "cross terms between delays", "全阵共享参考": "reference shared by the array",
+  "应用音源": "application audio", "系统混音": "system mix", "均衡": "equalization",
+  "动态压缩": "dynamic range compression", "冲程": "excursion", "热保护与防削顶限幅": "thermal protection and anti-clipping limiter",
+  "重采样": "resampling", "编解码": "codec", "功放与扬声器": "power amplifier and loudspeaker",
+  "校正后重叠": "overlap after correction", "存在": "there exists", "其他情形": "otherwise",
+  "年": "years", "对每个": "for each", "使": "such that", "抽取": "decimation",
+  "插值": "interpolation", "期望形式": "expectation form", "互补松弛条件": "complementary slackness",
+  "相位对齐": "phase alignment", "线性拟合": "linear fit", "时取": "then use",
+  "全局上界": "global upper bound", "极小化代理": "minimize the surrogate",
+  "切点紧贴": "equality at the point of tangency", "全局下界": "global lower bound",
+  "步极大化": "step maximization", "步紧贴": "step equality at the point of tangency"
+};
+function englishFormulaSpeech(rawSpeech, identity) {
+  const text = rawSpeech.replace(/\s+/g, " ").trim();
+  const hanPhrase = /(?:normal )?\p{Script=Han}(?:(?: (?:normal )?)?\p{Script=Han})*/gu;
+  return text.replace(hanPhrase, phrase => {
+    const label = phrase.replace(/normal | /g, "");
+    if (!Object.hasOwn(englishLabels, label))
+      throw Error("Untranslated Chinese formula annotation in " + identity + ": " + label);
+    return englishLabels[label];
+  });
+}
+
 (function () {
   "use strict";
   async function loadMetricsFont() {
@@ -88,7 +130,7 @@
       const mml = MathJax.startup.toMML(item.root);
       if (/<merror(?:\s|>)/.test(mml)) throw Error("Unknown or invalid TeX: " + source.id);
       const rawSpeech = engine.toSpeech(mml);
-      const speech = rawSpeech.replace(/\s+/g, " ").trim();
+      const speech = englishFormulaSpeech(rawSpeech, source.id);
       const svgs = root.querySelectorAll(":scope > svg");
       if (!speech || svgs.length !== 1 || !svgs[0].querySelector("path,text,rect,line,polygon"))
         throw Error("Missing speech or actual SVG paint: " + source.id);

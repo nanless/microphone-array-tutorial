@@ -31,7 +31,7 @@
 
 <a id="demo-listening"></a>
 
-在翻开公式之前，可以先听一听多麦处理到底能带来什么变化。网页版首页顶部内嵌了 15 麦真实房间录音对比（详见 [LOCATA 15 麦实录电平图](../assets/readme/cases/locata/levels.svg) 与[数据说明](../assets/readme/cases/locata/NOTICE.txt)），以及免安装的[4 麦浏览器互动实验室](../assets/readme/lab/array-lab.html)。下方图 29 则用三组 16 kHz 受控合成音频，把全书最具代表性的三类前端现象直观画了出来（窄屏设备可点击[查看图 29 原图](../figures/fig29_audio_examples.png)）：
+在翻开公式之前，可以先听一听多麦处理到底能带来什么变化。网页版首页顶部内嵌了 15 麦真实房间录音对比（详见 [LOCATA 15 麦实录电平图](../assets/readme/cases/locata/levels.svg) 与[数据说明](../assets/readme/cases/locata/NOTICE.txt)），以及免安装的[在线四麦互动实验室](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html)。下方图 29 则用三组 16 kHz 受控合成音频，把全书最具代表性的三类前端现象直观画了出来（窄屏设备可点击[查看图 29 原图](../figures/fig29_audio_examples.png)）：
 
 ![图29 合成音频的波形与分段能量](../figures/fig29_audio_examples.png)
 
@@ -41,7 +41,7 @@
 - **（b）AEC 收敛与双讲权重冻结**：前 $1.2\ \mathrm{s}$ 远端单讲期，滤波器迅速把回声压到接近零；进入 $1.2$～$1.8\ \mathrm{s}$ 阴影双讲区后及时冻结更新，橙色残差紧贴绿色近端参考，没有误消近端人声。试听：[干净近端参考](../codes/chapters/ch06/audio/aec_near.wav) ｜ [麦克风混合](../codes/chapters/ch06/audio/aec_microphone.wav) ｜ [双讲冻结残差](../codes/chapters/ch06/audio/aec_frozen.wav)。
 - **（c）门控广义旁瓣抵消器（Generalized Sidelobe Canceller，GSC）自适应波束**：在 $0$～$0.5\ \mathrm{s}$ 浅紫色“仅干扰学习段”内，自适应支路快速把旁向干扰压到接近零；进入 $0.6$～$2.0\ \mathrm{s}$ 目标段后及时冻结更新，橙色虚线紧跟绿色目标参考（保持稳定低失真），兼顾了干扰抑制与目标保真（原理见[第 5 章 §5.6](05_beamforming.md#sec-5-6)）。试听：[目标参考](../codes/chapters/ch05/audio/gsc_reference.wav) ｜ [含干扰阵元输入](../codes/chapters/ch05/audio/gsc_array.wav) ｜ [门控 GSC 输出](../codes/chapters/ch05/audio/gsc_gate_frozen.wav)。
 
-> **适用范围与复现提示**：图 29 配套音频由确定性数学模型按统一导出增益生成，方便单独隔离时延对齐、双讲冻结与自适应零陷机制；真实声学环境效果可试听首页 [LOCATA 15 麦房间实录](../assets/readme/cases/locata/levels.svg) 与第 8 节的 DEMAND 16 麦自然环境录音。每组实验参数详见[音频实验手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
+> **适用范围与复现提示**：图 29 配套音频由确定性数学模型按统一导出增益生成，方便单独隔离时延对齐、双讲冻结与自适应零陷机制；真实声学环境效果可试听首页 [LOCATA 15 麦房间实录](https://nanless.github.io/microphone-array-tutorial/site/#course-real-audio-title) 与第 8 节的 DEMAND 16 麦自然环境录音。每组实验参数详见[音频实验手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
 
 ---
 
@@ -52,7 +52,7 @@
 | 编号 | 文件 | 配图 | 难度 | 建议学习单元 |
 |---|---|---|---|---|
 | 导读 | `00_overview.md`（本页） | 图29（1 张） | 入门 | 场景入口、试听演示与阅读路线 |
-| 入门前哨 | `00a_quickstart.md` | 0 张 | 入门 | 零安装浏览器实验、28 行两麦 GCC-PHAT 与 DSB 起手代码、三条路线与一页速查 |
+| 入门前哨 | `00a_quickstart.md` | 0 张 | 入门 | 零安装浏览器实验、两麦 GCC-PHAT 与 DSB 起手代码、三条路线与一页速查 |
 | 第 0 章 | `00_math-foundations.md` | 图84～88、图116、图118、图120、图123，共 9 张 | 入门～进阶 | 严格线性通关（零跳读）：关卡 1A → 1B → 2，含 16 道可执行练习与 §0.6 检索表 |
 | 第 1 章 | `01_problem-definition.md` | 图1、图90～91，共 3 张 | 入门 | 远场任务、分贝与信噪比、四麦增益、双耳定位线索 |
 | 第 2 章 | `02_basics-signal-model.md` | 图2～7、图45、图92，共 8 张 | 进阶 | 时延与流形；房间混响与短时频谱；空间协方差与波束度量 |
@@ -81,7 +81,7 @@
 
 ### [00a · 入门前哨：15 分钟动手上手与学习路线指南](00a_quickstart.md)
 
-本篇专为零基础读者与刚切入音频前端的工程师设计，在翻开公式之前先花 15 分钟获得完整手感：先通过零安装浏览器四麦实验室听懂方向选择与低频物理边界，再在 5 分钟内搭好本地纯 NumPy 环境并运行约 28 行两麦 GCC-PHAT 定位与延时求和降噪脚本，最后按时间预算选定三条定制路线并收好一页式音频试听安全与命令速查表。
+本篇专为零基础读者与刚切入音频前端的工程师设计，在翻开公式之前先花 15 分钟获得完整手感：先通过零安装浏览器四麦实验室听懂方向选择与低频物理边界，再在 5 分钟内搭好本地纯 NumPy 环境并运行两麦 GCC-PHAT 定位与延时求和降噪脚本，最后按时间预算选定三条定制路线并收好一页式音频试听安全与命令速查表。
 
 ### [00 · 全书数学基础与信号分析预备](00_math-foundations.md)
 
@@ -202,7 +202,7 @@
 | 所在文档 | 编号图范围与数量 | 图形主题与读图重点 |
 |---|---|---|
 | 导读 `00_overview.md` | 图29（1 张） | 三组 16 kHz 合成音频波形与分块能量包络（对齐平均、AEC 双讲冻结、门控 GSC 自适应波束） |
-| 入门前哨 `00a_quickstart.md` | 0 张（纯代码与 ASCII 几何示意） | 零安装浏览器实验室与 28 行两麦起手实验，无编号静态图 |
+| 入门前哨 `00a_quickstart.md` | 0 张（纯代码与 ASCII 几何示意） | 零安装浏览器实验室与 两麦起手实验，无编号静态图 |
 | 第 0 章 `00_math-foundations.md` | 图84～88、图116、图118、图120、图123（9 张） | 3D 球面坐标预览（图88）、欧拉旋转相量（图116）、复相量与 STFT/COLA（图84）、SVD 几何与病态阻尼（图118）、投影/SVD/Woodbury（图85）、瑞利商与 GEV（图86）、Wirtinger/MVDR/Frost 几何（图120）、Fisher 曲率与舒尔补 CRLB（图123）、复高斯与卡尔曼 Joseph 递推（图87） |
 | 第 1 章 `01_problem-definition.md` | 图1、图90～91（3 张） | 双耳 ITD 曲线与双工理论频带图（图1）；概念图：客厅远场五大任务（图90）、混淆锥与耳廓谱凹口（图91） |
 | 第 2 章 `02_basics-signal-model.md` | 图2～7、图45、图92（8 张） | 路程差、近远场分界、时延相位、房间混响、STFT 协方差、方向图解剖与逐帧卷积边界（图45）；概念图：镜像源法与 RIR 解剖（图92） |
@@ -246,7 +246,7 @@
 
 ## 8. 动手复现
 
-仓库为全部章节提供了纯 NumPy 教学代码与可复算实验。首次接触本地运行可先跟着[入门前哨（`00a`）](00a_quickstart.md)完成 28 行两麦起手实验；若已熟悉命令行，在仓库根目录只需三条命令即可完成环境配置、第 0 章数学练习复算与主线声学基线核验（Windows 环境将 `.venv/bin/python` 换为 `.venv\Scripts\python`）：
+仓库为全部章节提供了纯 NumPy 教学代码与可复算实验。首次接触本地运行可先跟着[入门前哨（`00a`）](00a_quickstart.md)完成 两麦起手实验；若已熟悉命令行，在仓库根目录只需三条命令即可完成环境配置、第 0 章数学练习复算与主线声学基线核验（Windows 环境将 `.venv/bin/python` 换为 `.venv\Scripts\python`）：
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -264,7 +264,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 | 试听资源 | 规模 | 内容与试听入口 |
 |---|---|---|
-| 首页实录与互动实验 | 1 组 15 麦实录 + 1 套网页实验 | 真实房间双人讲话的延迟求和与 MVDR 对比（见 [LOCATA 电平图](../assets/readme/cases/locata/levels.svg)），以及免安装[4 麦互动实验室](../assets/readme/lab/array-lab.html) |
+| 首页实录与互动实验 | 1 组 15 麦实录 + 1 套网页实验 | 真实房间双人讲话的延迟求和与 MVDR 对比（见 [LOCATA 电平图](../assets/readme/cases/locata/levels.svg)），以及免安装[4 麦互动实验室](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html) |
 | [主合成音频清单](../codes/chapters/ch00/audio/MANIFEST.json) | 27 组、109 段 WAV | 覆盖图 29 对齐平均、AEC 双讲冻结、门控 GSC 波束、WPE、极性反相与时钟漂移等核心实验 |
 | 分章专题合成音频 | 30 套、170 段 WAV | 按章独立存放，覆盖双耳线索、扫频辨识、空间混叠、导数波束、APA、GSS、坏麦重构与四大扩展专题 |
 | [DEMAND 真实环境录音](../codes/chapters/ch02/real_audio/MANIFEST.json) | 4 段 WAV | 公开数据集 [DEMAND v1.0](https://zenodo.org/records/1227121) 河流场景 16 麦 10 秒同步摘录及单麦、双麦、16 麦平均对比 |
@@ -289,7 +289,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 **想马上跑实验怎么开始？**
 
-可以先跑[入门前哨（`00a`）](00a_quickstart.md)里的 28 行两麦起手脚本，或直接运行本页第 8 节的三条快速命令确认本地环境正常，再翻到感兴趣章节的练习区逐题运行；全书插图复现与房间仿真环境说明见[附录 B §17.7](17_appendix-guide.md#sec-17-7)。
+可以先跑[入门前哨（`00a`）](00a_quickstart.md)里的 两麦起手脚本，或直接运行本页第 8 节的三条快速命令确认本地环境正常，再翻到感兴趣章节的练习区逐题运行；全书插图复现与房间仿真环境说明见[附录 B §17.7](17_appendix-guide.md#sec-17-7)。
 
 **不同实验的指标数字能直接比高低吗？**
 

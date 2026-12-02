@@ -8,13 +8,13 @@
 
 Right after finishing the [Overview](00_overview.md), pause for 15 minutes before diving into Chapter 0's derivations. Most newcomers stall on array textbooks not because the algebra is impossible, but because they hit dense complex matrices before ever hearing or running a working array.
 
-Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four quick wins: a zero-install browser demo, a five-minute pure-NumPy setup, a 28-line two-mic experiment, and a tailored study roadmap.
+Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four quick wins: a zero-install browser demo, a five-minute pure-NumPy setup, a short two-mic experiment, and a tailored study roadmap.
 
 ---
 
 ### 1. Zero-Install Browser Lab & 5-Minute Local Setup
 
-Before opening a terminal, spend three minutes in the repository's zero-install browser lab. It synthesizes a four-microphone array inside a standalone HTML file—no Python install and no microphone permission required. Read the [4-mic interactive lab guide](../assets/readme/lab/README_EN.md), or open [`array-lab.html`](../assets/readme/lab/array-lab.html) directly.
+Before opening a terminal, spend three minutes in the repository's zero-install browser lab. It synthesizes a four-microphone array inside a standalone HTML file—no Python install and no microphone permission required. [Run the four-mic lab online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en). After downloading the repository, you can also open [`array-lab.html`](../assets/readme/lab/array-lab.html) offline. The [lab guide](../assets/readme/lab/README_EN.md) explains the controls.
 
 Once the page loads, try two quick listening checks while watching the sample-alignment animation:
 
@@ -31,7 +31,7 @@ Once you clone the repository, five top-level folders tell you where everything 
 | `figures/` & `figures_en/` | High-resolution Chinese and English numbered PNG figures | Zooming into plots or verifying axis scales |
 | `scripts/` & `tests/` | Style linter, website/PDF builders, and regression tests | Checking setup health or verifying edits |
 
-Next, configure your local Python environment in five minutes. Every educational algorithm here runs in transparent pure NumPy. The root `requirements.txt` installs just six lightweight packages (`numpy`, `matplotlib`, and documentation tools)—no GPU or deep-learning framework needed.
+Use Python 3.12 or later for this environment. Every educational algorithm here runs in transparent pure NumPy. The root `requirements.txt` installs just six lightweight packages (`numpy`, `matplotlib`, and documentation tools)—no GPU or deep-learning framework needed.
 
 From the repository root, run four commands to create an isolated virtual environment and run a quick health check:
 
@@ -48,7 +48,7 @@ If your first setup hits a snag, check these four quick fixes:
 
 | Symptom | Likely Cause | One-Step Fix |
 |---|---|---|
-| `python3: command not found` | System binary is named `python` or missing from PATH | Run `python --version` (need `3.10+`) and build `.venv` with `python` |
+| `python3: command not found` | System binary is named `python` or missing from PATH | Run `python --version` (need `3.12+`) and build `.venv` with `python` |
 | `No module named 'codes'` | Command was launched from `chapters/` or `codes/` | `cd` back to the repository root containing `requirements.txt` |
 | Slow or timed-out `pip` downloads | Network congestion to default index | Re-run `pip install` with a nearby PyPI mirror via `-i <mirror_url>` |
 | Installed package still missing | System global `python` ran instead of `.venv` | Always invoke `.venv/bin/python` (`.venv\Scripts\python` on Windows) |
@@ -59,7 +59,7 @@ Once the JSON summary prints cleanly, your local setup is ready for your first h
 
 ### 2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum & GCC-PHAT
 
-In roughly 28 lines of pure NumPy, you can build a complete virtual two-microphone array from scratch. The script exercises both foundational spatial tasks at once: **estimating source direction** and **aligning channels to reduce noise**.
+In roughly a short example in pure NumPy, you can build a complete virtual two-microphone array from scratch. The script exercises both foundational spatial tasks at once: **estimating source direction** and **aligning channels to reduce noise**.
 
 Start with the physical geometry so every printed number makes immediate sense:
 
@@ -114,24 +114,26 @@ for deg in (0.0, 30.0):
     x1, x2 = s1 + v1, s2 + v2
     G = np.fft.rfft(x1, 2 * n) * np.fft.rfft(x2, 2 * n).conj()
     cc = np.fft.irfft(G / (np.abs(G) + 1e-12), 2 * n * up)
-    k = int(np.ceil((d / c) * fs * up))
+    k = int(np.floor((d / c) * fs * up))
     lags = np.arange(-k, k + 1)
     tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
     deg_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
-    y_sig = 0.5 * (delay(s1, -tau_hat) + s2)
-    y_noi = 0.5 * (delay(v1, -tau_hat) + v2)
+    correction = -tau_hat
+    y_sig = 0.5 * (delay(s1, correction) + s2)
+    y_noi = 0.5 * (delay(v1, correction) + v2)
+    target_db = 10 * np.log10(np.mean(y_sig**2) / np.mean(s2**2))
     snr_in = np.mean(s2**2) / (0.5 * (np.mean(v1**2) + np.mean(v2**2)))
     gain = 10 * np.log10((np.mean(y_sig**2) / np.mean(y_noi**2)) / snr_in)
     print(f"theta={deg:4.1f} deg | true={tau*1e6:5.2f} us | "
           f"GCC-PHAT={tau_hat*1e6:5.2f} us ({deg_hat:4.1f} deg) | "
-          f"DSB gain={gain:+.2f} dB")
+          f"DSB gain={gain:+.2f} dB | target={target_db:.5f} dB")
 ```
 
-After roughly $0.1\ \mathrm{s}$, your terminal prints these two verified lines, matching our paper prediction:
+With these parameters and random seed, the final column shows the change in target power relative to one microphone:
 
 ```text
-theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB
-theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB
+theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB | target=0.00000 dB
+theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
 ```
 
 If `rfft` and `irfft` are new to you, these four rows summarize what each block does:
@@ -145,13 +147,15 @@ If `rfft` and `irfft` are new to you, these four rows summarize what each block 
 
 Keep three plain-language takeaways from these two output lines—they explain why arrays work:
 
+Only sampled lags satisfying $|\tau|\le d/c$ enter the search. Both components use the same correction, allowing compensation to be disabled without changing the direction estimate.
+
 1. **Direction lives in arrival delay, and phase whitening sharpens the peak**: The cross-spectrum `G` rotates linearly with frequency as $-2\pi f\tau_{12}$. Dividing by `|G|` keeps pure phase so every frequency adds constructively at the true lag, pinning down both broadside `0.00 us` (`0.0 deg`) and `58.59 us` (`30.2 deg`, the closest grid bin to `58.31 us`).
-2. **Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$**: Shifting mic 1 back by $-\hat{\tau}_{12}$ stacks the target coherently ($100\%$ power) while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured `+2.99 dB` and `+3.02 dB` sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.
-3. **Gain relies on accurate alignment and uncorrelated noise**: Try the four one-line edits below to watch each assumption break—each failure motivates an upcoming chapter directly.
+2. **Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$**: Exact delay compensation preserves all target power. Using the estimated delay at $30^\circ$ retains about $99.9983\%$ of target power, so the change rounds to $-0.00007$ dB while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured `+2.99 dB` and `+3.02 dB` sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.
+3. **Gain relies on accurate alignment and uncorrelated noise**: Start from the original script for each change below and compare the delay estimate and SNR gain.
 
 | One-Line Edit to Try | Verified Output | Acoustic Principle Revealed (Chapter Link) |
 |---|---|---|
-| Replace `-tau_hat` with `0.0` at $30^\circ$ | Target drops `-2.69 dB`; SNR gain falls to `+0.30 dB` | Unaligned averaging cancels high-frequency speech ([Chapter 1](01_problem-definition.md)) |
+| Change `correction = -tau_hat` to `correction = 0.0` at $30^\circ$ | Target drops `-2.69 dB`; SNR gain falls to `+0.30 dB` | Unaligned averaging cancels high-frequency speech ([Chapter 1](01_problem-definition.md)) |
 | Set `v2 = v1` at $0^\circ$ | SNR gain drops to `+0.00 dB` | Identical correlated noise adds in phase with speech ([Chapter 5](05_beamforming.md)) |
 | Change noise std `0.5` to `1.0` (`0 dB` SNR) | Still finds `58.59 us` (`30.2 deg`) and `+3.02 dB` gain | Linear DSB gain depends on mic count and correlation, not input level ([Chapter 1](01_problem-definition.md)) |
 | Double spacing `d = 0.04` to `0.08` | True lag doubles to `116.62 us`; peak hits `117.19 us` | Wider aperture sharpens timing cues but risks spatial aliasing ([Chapter 3](03_array-geometry.md)) |

@@ -91,10 +91,53 @@ def guided_activity_posterior(
     return _posterior_from_log_scores(log_scores)
 
 
+def _si_sdr_waveform(signal: np.ndarray, zero_mean: bool) -> np.ndarray:
+    """Remove a large DC offset before normalizing away a small variation."""
+    peak = float(np.max(np.abs(signal)))
+    if zero_mean and peak > 0.0:
+        lo, hi = float(np.min(signal)), float(np.max(signal))
+        # Same-sign samples within a factor of two subtract exactly in binary.
+        # Scaling the original samples first can round away their differences.
+        if (lo > 0.0 and lo >= hi / 2) or (hi < 0.0 and hi <= lo / 2):
+            signal = signal - signal[0]
+            peak = float(np.max(np.abs(signal)))
+    if peak == 0.0:
+        raise ValueError("SI-SDR is undefined for a silent or centered-constant signal")
+    scaled = signal / peak
+    return scaled - np.mean(scaled) if zero_mean else scaled
+
+
+def _exact_projection_score(estimate, reference, zero_mean, epsilon):
+    """Score almost-orthogonal or almost-collinear vectors from input bits."""
+    def common_integer_scale(signal):
+        ratios = [float(sample).as_integer_ratio() for sample in signal]
+        denominator = max(den for _, den in ratios)
+        return [num * (denominator // den) for num, den in ratios]
+
+    x = common_integer_scale(estimate)
+    s = common_integer_scale(reference)
+    xx = sum(v*v for v in x)
+    ss = sum(v*v for v in s)
+    xs = sum(u*v for u, v in zip(x, s))
+    if zero_mean:
+        # n times the centered sums keep both means exact.
+        n, sx, sr = len(x), sum(x), sum(s)
+        xx, ss, xs = n*xx - sx*sx, n*ss - sr*sr, n*xs - sx*sr
+    total = xx*ss
+    parallel = xs*xs
+    # Use one denominator for the exact fractions and the floor. Taking the
+    # logarithms of integers avoids quantizing the ratio to a subnormal float.
+    floor_numerator, floor_denominator = epsilon.as_integer_ratio()
+    floor = floor_numerator * total
+    target_power = max(parallel * floor_denominator, floor)
+    noise_power = max((total - parallel) * floor_denominator, floor)
+    return 10.0 * (math.log10(target_power) - math.log10(noise_power))
+
+
 def si_sdr(estimate: np.ndarray, reference: np.ndarray, *, zero_mean: bool = True, epsilon: float = 1e-12) -> float:
     """Compute SI-SDR with a relative energy floor and no time alignment.
 
-    Peak scaling before centering avoids absolute-level dependence. ``epsilon``
+    DC removal and peak scaling avoid absolute-level dependence. ``epsilon``
     sets finite caps of approximately +/- ``-10*log10(epsilon)`` dB. Zero signals
     and signals constant after centering are rejected; perfect estimates return
     the positive cap, not infinity. See Le Roux et al. (ICASSP 2019), eq. (3--5).
@@ -111,15 +154,9 @@ def si_sdr(estimate: np.ndarray, reference: np.ndarray, *, zero_mean: bool = Tru
     epsilon = finite_real_scalar(epsilon, "epsilon")
     if not 0.0 < epsilon < 1.0:
         raise ValueError("epsilon must be finite and between zero and one")
-    estimate_peak = float(np.max(np.abs(estimate)))
-    reference_peak = float(np.max(np.abs(reference)))
-    if estimate_peak == 0.0 or reference_peak == 0.0:
-        raise ValueError("SI-SDR is undefined for a silent signal")
-    estimate = estimate / estimate_peak
-    reference = reference / reference_peak
-    if zero_mean:
-        estimate = estimate - np.mean(estimate)
-        reference = reference - np.mean(reference)
+    original_estimate, original_reference = estimate, reference
+    estimate = _si_sdr_waveform(estimate, zero_mean)
+    reference = _si_sdr_waveform(reference, zero_mean)
     reference_energy = float(reference @ reference)
     estimate_energy = float(estimate @ estimate)
     if reference_energy == 0.0:
@@ -131,8 +168,15 @@ def si_sdr(estimate: np.ndarray, reference: np.ndarray, *, zero_mean: bool = Tru
     # Normalize energies before flooring: epsilon * energy can underflow for
     # valid subnormal epsilon, and dividing by that floor can overflow even
     # when the final logarithmic score is representable.
-    target_fraction = max(float(target @ target) / estimate_energy, epsilon)
-    noise_fraction = max(float(noise @ noise) / estimate_energy, epsilon)
+    target_fraction = float(target @ target) / estimate_energy
+    noise_fraction = float(noise @ noise) / estimate_energy
+    # A floor below machine precision can expose roundoff from the projection.
+    # Recover the angles of the represented input samples only at those limits.
+    machine_epsilon = np.finfo(float).eps
+    if epsilon < machine_epsilon and min(target_fraction, noise_fraction) < machine_epsilon:
+        return _exact_projection_score(original_estimate, original_reference, zero_mean, epsilon)
+    target_fraction = max(target_fraction, epsilon)
+    noise_fraction = max(noise_fraction, epsilon)
     return float(10.0 * (np.log10(target_fraction) - np.log10(noise_fraction)))
 
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 3 · Microphone Array Geometry · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -421,7 +421,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-90dd8af98d" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-1234600d7e">3. Array Geometries</h1>
-<p>Should a microphone array be arranged along a straight line, around a circular ring, across a planar surface, or distributed throughout an entire room? This chapter is organized around three core engineering questions: where the microphones are placed, which three-dimensional (3D) directions produce distinguishable acoustic observations, and how channel mismatches and sensor position errors in real hardware degrade those geometric differences. After completing this chapter, the reader will be able to calculate relative time delays and steering vectors by hand from arbitrary 3D element coordinates, distinguish 3D geometric mirror ambiguities from narrowband spatial aliasing, and quantitatively compare competing array layouts under explicit noise and frequency-band assumptions.</p>
+<p>A line, a ring, a planar array and microphones distributed around a room can give different observations of the same source. This chapter asks how microphone placement makes directions distinguishable and how errors in sensor positions or channel responses affect that distinction.</p>
+<p>Starting from three-dimensional sensor coordinates, you will calculate relative arrival times and steering vectors by hand. You will also distinguish geometric mirror ambiguities from narrowband spatial aliasing, and compare array layouts for a specified noise model and frequency band.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
 <tr>
@@ -1048,7 +1049,7 @@ b_l^{\mathrm{rigid}}(\kappa R)&=\frac{4\pi\mathrm{j}^{l-1}}{(\kappa R)^2\,h_l^{(
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-3-3">3.3 Sparse Arrays and Difference Coarrays</h2>
 <span id="sec-u-5834a7d67e" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-3-1">3.3.1 The Coarray Concept: From Sensor Positions to Pairwise Lags</h3>
 <p>Recall the dilemma of a ULA: with $M=6$ sensors and alias-free spacing $d=\lambda/2$, placing them on $\{0,1,2,3,4,5\}\,(\lambda/2)$ caps physical span at $5\,(\lambda/2)$. Meanwhile, a ULA has heavy baseline redundancy—lag $1$ is measured $5$ times ($1-0,\dots,5-4$), lag $2$ is measured $4$ times, and baselines beyond $5$ are never sampled at all.</p>
-<p>A <strong>sparse array</strong> breaks uniform spacing and relocates redundant elements farther out to sample baselines across short and long scales with fewer microphones. Early 1D–3D sparse designs appear in <a href="https://doi.org/10.1121/1.406821">Pumphrey (1993, <em>JASA</em>)</a>, and continuous planar sparse designs in <a href="https://doi.org/10.1049/iet-map.2015.0775">Yan and Yang (2016, <em>IET MAP</em>)</a>. Here we focus on the classic <strong>half-wavelength integer-grid sparse linear array</strong>, laying down an integer ruler of unit $d_0=\lambda/2$ and populating a subset of integer ticks.</p>
+<p>A <strong>sparse array</strong> breaks uniform spacing and relocates redundant elements farther out to sample baselines across short and long scales with fewer microphones. Early 1D–3D sparse designs appear in <a href="https://doi.org/10.1121/1.406821">Pumphrey (1993, <em>JASA</em>)</a>, and continuous planar sparse designs in <a href="https://doi.org/10.1049/iet-map.2015.0775">Yan et al. (2016, <em>IET MAP</em>)</a>. Here we focus on the classic <strong>half-wavelength integer-grid sparse linear array</strong>, laying down an integer ruler of unit $d_0=\lambda/2$ and populating a subset of integer ticks.</p>
 <p>Why do second-order spatial statistics depend on <em>pairwise position differences</em> rather than absolute positions? For a plane wave from $\vec u$, channel $i$ carries phase $e^{\mathrm{j}\kappa\vec r_i^\top\vec u}$ and channel $j$ carries $e^{\mathrm{j}\kappa\vec r_j^\top\vec u}$. Forming covariance entry $R_{ij}=\mathbb{E}[X_i X_j^*]$ conjugates channel $j$, flipping the sign in its exponent to produce a <strong>position difference</strong>:</p>
 <p>$$\begin{aligned}
 &e^{\mathrm{j}\kappa \vec r_i^\top\vec u}
@@ -2148,7 +2149,9 @@ x_2(t)&=1.01\bigl[F(t-b-\tau)+B(t-b)\bigr].
     =\frac{\kappa a}{2}.
     \end{aligned}$$</p>
 <p>Compared against free-field $j_1(\kappa a)\approx\kappa a/3$, the rigid dipole term $3\mathrm{j}\,\tilde b_1(\kappa a)\approx+\mathrm{j}\frac32\kappa a$ (vs. $+\mathrm{j}\kappa a$ in free space) magnifies low-frequency effective TDOA to <strong>$1.5\times$</strong> free space (Kuhn 1977, <em>JASA</em>; truncated series at $\theta=30^\circ$ gives $1.500$ at $20\ \mathrm{Hz}$ and $1.515$ at $200\ \mathrm{Hz}$).</p>
-<p>For $\kappa a\gg1$, consider the horizontal circular cross-section: the plane wavefront passing through center $O$ is perpendicular to $\vec u=(\sin\theta,\cos\theta)$ and grazes the shadowed hemisphere at tangent point $T=(-a\cos\theta,a\sin\theta)$ at the center-arrival instant. Because the central angle between $T$ and shadowed Mic 0 at $(-a,0)$ is $\angle TOM_0=\theta$, the creeping wave hugs arc $T\to M_0$ of length $a\theta$ (lagging by $a\theta/c$) while illuminated Mic 1 at $(+a,0)$ leads by $a\sin\theta/c$ (Woodworth 1938; <a href="01_problem-definition.html#sec-1-2">Chapter 1 §1.2</a>):</p>
+<p>For $\kappa a\gg1$, consider the horizontal circular cross-section: the incident wavefront passes through the center $O$ and through $T=(-a\cos\theta,a\sin\theta)$ at the same instant because the radius $\overrightarrow{OT}$ is perpendicular to $\vec u=(\sin\theta,\cos\theta)$.</p>
+<p>The incident ray reaching $T$ along $-\vec u$ is therefore tangent to the sphere at $T$.</p>
+<p>Because the central angle between $T$ and shadowed Mic 0 at $(-a,0)$ is $\angle TOM_0=\theta$, the creeping wave hugs arc $T\to M_0$ of length $a\theta$ (lagging by $a\theta/c$) while illuminated Mic 1 at $(+a,0)$ leads by $a\sin\theta/c$ (Woodworth 1938; <a href="01_problem-definition.html#sec-1-2">Chapter 1 §1.2</a>):</p>
 <p>$$\begin{aligned}
     \tau_{10,\mathrm{LF}}^{\mathrm{sphere}}(\theta)
     &\approx-\frac{3a\sin\theta}{c}\\

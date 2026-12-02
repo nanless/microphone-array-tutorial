@@ -529,7 +529,7 @@
       <article class="course-case">
         <p class="course-case-tag">Chapter 4 Real-Room Check · DOA Localization</p>
         <h3>Who Is Speaking? Switch Segments to Inspect the Spatial Peak</h3>
-        <p>Across the same 15-mic linear aperture, SRP-PHAT sweeps candidate azimuths from −90° to +90°, accumulating phase-whitened cross-correlations across microphone pairs to locate the active speaker.</p>
+        <p>The 15 microphones form the planar DICIT array; the top view shows its horizontal projection. SRP-PHAT sweeps candidate azimuths from −90° to +90°, accumulating phase-whitened cross-correlations across microphone pairs to locate the active speaker.</p>
         <figure class="course-case-diagram course-localization" data-scan="a">
           <div class="course-scan-switch" role="group" aria-label="Select single-talker segment for localization" hidden>
             <button type="button" data-course-scan="a" aria-pressed="true">Locate Speaker A</button>
@@ -590,7 +590,7 @@
       <article class="course-case course-case-beam">
         <p class="course-case-tag">Chapter 5 Real-Room Check · Beamforming</p>
         <h3>Steered Toward A, How Is Nearby B (Only 16° Away) Suppressed?</h3>
-        <p>Delay-and-Sum aligns target A across all 15 mics with equal weights. The adaptive stage computes per-bin MVDR weights and pairs them with a target-blocking sidelobe monitor to suppress residual B crosstalk.</p>
+        <p>Delay-and-Sum aligns target A across all 15 mics with equal weights. The offline processor estimates fixed MVDR weights from 41 B-only frames. A second beam blocks A in the model and monitors power in B’s direction. The postfilter smooths power using the previous and next frames.</p>
         <figure class="course-case-diagram">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-beam-title course-beam-desc">
             <title id="course-beam-title">Steering toward A while suppressing adjacent B</title>
@@ -643,10 +643,10 @@
       <figure class="course-levels">
         <div>
           <div class="course-level-legend" aria-hidden="true"><span>Raw Mic 7</span><span>Delay-and-Sum</span><span>MVDR + Postfilter</span></div>
-          <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg" aria-label="Open full-size band-level plot"><img src="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/levels.svg" alt="Short-time 300–3400 Hz band level curves across time for raw mic 7, 15-mic delay-and-sum, and MVDR with postfilter, highlighting A-only, B-only, and overlap intervals."></a>
+          <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels-en.svg" aria-label="Open full-size band-level plot"><img src="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/levels-en.svg" alt="Short-time 300–3400 Hz band level curves across time for raw mic 7, 15-mic delay-and-sum, and MVDR with postfilter, highlighting A-only, B-only, and overlap intervals."></a>
         </div>
         <figcaption>
-          <strong>Measure Both Interference Rejection and Target Distortion</strong>
+          <strong>Compare Output Band Energy in the A-Only and B-Only Segments</strong>
           <p>Across 300–3400 Hz, the total recorded energy of MVDR + postfiltering is <b>12.9 dB</b> below Delay-and-Sum in the B-only scoring segment and <b>1.5 dB</b> below it in the A-only segment; both include room reflections and background sound. The plotted level curves separately use 50 ms windows of the actual WAVs.</p>
         </figcaption>
       </figure>

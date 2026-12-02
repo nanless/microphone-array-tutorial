@@ -30,6 +30,8 @@ Common abbreviations used in this chapter are summarized below (remaining locali
 | SNR | Signal-to-Noise Ratio: ratio of target speech power to noise power, usually expressed in dB |
 | ICC | In-Car Communication: capturing speech from passengers in one seating row and reinforcing it to loudspeakers in other rows with low real-time latency |
 
+<a name="sec-11-1"></a>
+
 ### 11.1 Answer Six Questions First
 
 Before choosing any algorithm, write down quantitative answers to the following six questions item by item; each clear answer eliminates an entire class of mismatched array form factors and processing modules:
@@ -49,6 +51,8 @@ Before choosing any algorithm, write down quantitative answers to the following 
 6. **Where lie the hard boundaries on hardware resources, mass-production cost, and privacy compliance?** Specifications must list sampling rate, channel count, clock topology, measured compute load on the exact target processor, peak memory, total device power, end-to-end critical-path latency, and certification standards. Mass-production budgets should track Bill of Materials (BOM) procurement costs at target volume: acoustic sealing foams, bus transceivers, and port parts already inside the BOM are not double-counted elsewhere, while per-unit production acoustic calibration, test fixture depreciation, and maintenance are itemized in separate columns alongside compute, power, and latency.
 
     Whenever voiceprint enrollment or cloud audio retention is involved, document informed consent, access control, retention period, and deletion mechanisms (see [Chapter 10, §10.6](10_engineering-practice.md#sec-10-6)). Processor load cannot be discussed in abstract Millions of Instructions per Second (MIPS) detached from concrete microarchitecture, and battery runtime is computed as usable watt-hours (Wh) divided by average device power (see [Chapter 10, §10.4](10_engineering-practice.md#sec-10-4)).
+
+<a name="sec-11-2"></a>
 
 ### 11.2 Selecting Modules by Operating Conditions
 
@@ -194,6 +198,8 @@ When a task genuinely requires conditioning cues or multi-speaker attribution, s
 
 Beginners arriving straight from Chapter 0, Gate 1A now have the full-book selection map from §11.1–§11.2 and may return to Chapters 1–2 to build acoustics and signal-model foundations first; readers ready for geometric identifiability, hardware specifications, and statistical acceptance gates should continue to §11.3.
 
+<a name="sec-11-3"></a>
+
 ### 11.3 Geometry and Algorithm Must Be Selected Together
 
 Array geometry determines which spatial phase differences in the physical sound field are sampled, while signal processing determines how they are combined. Once geometry forfeits identifiability along a spatial dimension, no downstream subspace solver or neural network can recover the lost information:
@@ -214,6 +220,8 @@ Using Microphone 1 as reference, the remaining path-difference projections are $
 
 Adding a fourth non-coplanar microphone at $\vec p_4 = (0, 0, 0.04)^\top\ \mathrm{m}$ immediately splits its path projections into $+0.032\ \mathrm{m}$ and $-0.032\ \mathrm{m}$. At $c = 343\ \mathrm{m/s}$ and $f = 1\ \mathrm{kHz}$, Microphone 4's relative steering phases diverge to $\pm 2\pi f(0.032)/c \approx \pm 0.58619\ \mathrm{rad}$, decoupling the two mirror solutions (for the full-space rank criterion, see Chapter 3, Exercise [E03-14](03_array-geometry.md#e03-14)).
 
+<a name="sec-11-4"></a>
+
 ### 11.4 Typical Product Form Factors and Scenario-Driven Derivation
 
 #### Hardware, Mechanical, Power, and Certification Matrix Across Six Product Categories
@@ -229,7 +237,7 @@ The table below lists constructed design budgets across six product form factors
 |---|---|---|---|---|---|
 | Smart speaker | 2–6 mic circular/linear array (PDM/I²S/TDM) | Speaker cavity vibration isolation, silicone sealing foam against internal acoustic leakage | Multi-core SoC/DSP; total system $1\text{–}5\ \mathrm{W}$, continuous passive cooling | Wake response $<200\text{–}300\ \mathrm{ms}$; voice call $<150\ \mathrm{ms}$ | Far-field false-wake rate (e.g., $\le 0.05\text{–}0.1\ \mathrm{h}^{-1}$), EMC |
 | Conference video bar & ceiling array | 4–16 mic linear/planar array (TDM/Dante/USB UAC) | Wall-mounted half-space or ceiling rigid baffle; $5\text{–}8\ \mathrm{m}$ strongly reverberant pickup | Mid-to-high-end DSP/SoC + NPU; total system $5\text{–}25\ \mathrm{W}$, passive/fan cooling | Uplink DSP $20\text{–}40\ \mathrm{ms}$; end-to-end $<150\ \mathrm{ms}$ | Microsoft Teams Rooms (G.122 Weighted Terminal Coupling Loss $\mathrm{TCL}_w$, ETSI TS 103 224 / 3QUEST), Zoom Rooms |
-| Smart automotive cabin | 4–16+ mic headliner & headrest distributed array (A²B synchronous bus, zero relative SRO) | Tight cabin strong reflections, $65\text{–}80\ \mathrm{dB\ SPL}$ road/wind noise, $-40\text{ to }+85\,^\circ\mathrm{C}$ wide temperature range | Automotive-grade DSP / cockpit SoC; audio subsystem $2\text{–}8\ \mathrm{W}$ | ICC $\Delta_{\mathrm{Rx}} < 15\ \mathrm{ms}$ (production typically $4\text{–}10\ \mathrm{ms}$); hands-free per P.1110/P.1120 | ITU-T P.1100–P.1150, automotive silicon AEC-Q100 |
+| Smart automotive cabin | 4–16+ mic headliner & headrest distributed array (same A²B clock domain, zero relative SRO while locked) | Tight cabin strong reflections, $65\text{–}80\ \mathrm{dB\ SPL}$ road/wind noise, $-40\text{ to }+85\,^\circ\mathrm{C}$ wide temperature range | Automotive-grade DSP / cockpit SoC; audio subsystem $2\text{–}8\ \mathrm{W}$ | ICC $\Delta_{\mathrm{Rx}} < 15\ \mathrm{ms}$ (production typically $4\text{–}10\ \mathrm{ms}$); hands-free per P.1110/P.1120 | ITU-T P.1100–P.1150, automotive silicon AEC-Q100 |
 | TWS earbuds & smart glasses | 2–4 air-conduction mics + in-ear / bone-conduction VPU (low-power PDM/I²S) | Ear-canal occlusion effect, dust mesh / waterproof membrane high-frequency phase shift, strong wind turbulence | Ultra-low-power Bluetooth SoC + DSP; $5\text{–}15\ \mathrm{mW}$ per earbud, $20\text{–}60\ \mathrm{mW}$ for glasses, zero active cooling | Equal-gain Hear-Through first notch $\ge 5\ \mathrm{kHz}$ requires $\le 100\ \mu\mathrm{s}$ (see [§14.10](14_spatial-wearable-arrays.md#sec-14-10), Eq. (14-27) & Fig. 114); speech uplink $<30\text{–}60\ \mathrm{ms}$ | Bluetooth HFP / LE Audio, skin temperature rise & SAR |
 | Medical & OTC hearing aids | 2–4 mic binaural wireless cooperation (ultra-low-power PDM + NFMI / BLE Audio) | Ultra-small $7\text{–}12\ \mathrm{mm}$ aperture, earmold acoustic feedback howling, IP68 wax-guard membrane | Dedicated hearing-aid ASIC/DSP; total system $1\text{–}3\ \mathrm{mW}$, $16\text{–}24\ \mathrm{h}$ battery life | Candidate local throughput budget $5\text{–}10\ \mathrm{ms}$, evaluated with actual gain, leakage, and hearing conditions | IEC 60601-2-66 medical electrical safety, FDA 21 CFR 800.30 / ANSI/CTA-2051, OSPL90 hard limiting |
 | Industrial IoT edge acoustic node | 1–4 mics or ultrasonic MEMS (analog / low-rate PDM + SPI/I²C) | Housing acoustic-port Helmholtz resonance, IP67 waterproof membrane attenuation & phase drift, dust & wide temperature | Dual-stage architecture: always-on analog/digital VAD core ($10\text{–}200\ \mu\mathrm{W}$) + sleeping MCU/NPU ($10\text{–}100\ \mathrm{mW}$ awake) | Event wake $50\text{–}200\ \mathrm{ms}$; battery lifetime $1\text{–}5\ \mathrm{years}$ | Industrial EMC (IEC 61000), hazardous-area explosion-proof (ATEX / IECEx) |
@@ -261,7 +269,7 @@ Among all product classes, **smart automotive cabins** concentrate international
 
     Post-crash emergency calling (eCall) is governed by **P.1140**, preserving intelligibility under extreme cabin transients such as airbag deployment or broken windows. Real-time front-to-rear **ICC** is governed by **P.1150**, focusing on closed-loop howling stability margin, listening effort, spatial cues, and reinforcement delay ceilings.
 
-- **A²B synchronous bus vs. heterogeneous-domain SRO**: Modern cabins place a dozen or more digital microphones across headliners, visors, and headrests. A single-master, multi-slave daisy-chain **A²B (Automotive Audio Bus)** delivers bit clock, frame sync, and power over one twisted pair, locking every remote phase-locked loop (PLL) to one crystal for **zero relative SRO** and sub-$50\ \mu\mathrm{s}$ deterministic latency; after compensating fixed node delays, cross-seat beamformers and multi-channel media AEC share a common phase timeline.
+- **A²B timing and clock domains.** Roof and headrest microphones can share an A²B clock domain. While subordinate nodes remain locked to the main clock, they have no relative sampling-rate drift from independent oscillators. Alignment still requires the startup offset and fixed node delays. For the AD2426/7/8 family at $48\ \mathrm{kHz}$, latency from the I²S/TDM interface on one transceiver to the corresponding interface on another is slightly over two sample periods, below $50\ \mu\mathrm{s}$. Microphone, converter, and processor buffering add their own delays. See [the ADI data sheet, p. 4](https://www.analog.com/media/en/technical-documentation/data-sheets/ad2426-ad2427-ad2428.pdf#page=4).
 
     Once Bluetooth phones, USB accessories, or Ethernet links across Electronic Control Units (ECUs) with independent oscillators enter the chain, relative SRO reaches tens to hundreds of ppm. With fast clock $f_s(1+\varepsilon)$ and slow clock $f_s$, the exact same-index physical skew at slow-clock time $T = n/f_s$ is $\Delta t = \varepsilon T/(1+\varepsilon)$ (approximately $\varepsilon T$ at hundred-ppm scales).
 
@@ -293,7 +301,11 @@ Therefore **ITU-T P.1150 mandates excess reinforcement delay $\Delta_{\mathrm{Rx
 
 Third, rear loudspeaker sound couples back to front microphones in a closed acoustic loop with open-loop transfer function $L(z)$. Unity gain in phase gives $1-L(z)=0$, placing a critical mode on the unit circle; full stability requires checking closed-loop poles or the Nyquist locus. Under a $15\text{–}16\ \mathrm{ms}$ pure-delay model, phase wraps every $62\text{–}67\ \mathrm{Hz}$, yielding dozens of in-phase speech frequencies; for stable electronics and acoustic return, reserving a broadband Gain Margin (GM) $\mathrm{GM}_{\min}\ge 6\ \mathrm{dB}$ bounds maximum electronic reinforcement gain (distinct from the residual-echo/background test in P.1150 Annex D; worked out in [E11-22](#e11-22)).
 
+<a name="sec-11-5"></a>
+
 ### 11.5 Writing Candidate Designs as Verifiable Specifications
+
+<a name="sec-11-5-1"></a>
 
 #### 11.5.1 Write Specifications and Evidence Protocols First
 
@@ -355,6 +367,8 @@ Tightening the spec to "every pre-fixed non-overlapping $1\ \mathrm{s}$ window m
 .venv/bin/python -m codes.chapters.ch02.examples.prepare_real_recordings --check
 ```
 
+<a name="sec-11-5-2"></a>
+
 #### 11.5.2 Complete Decision Walkthrough: Continuous Transcription of Unenrolled Participants
 
 Let us turn §§11.1–11.2 into a hard-constraint screening table. Suppose a conference room hosts 2–6 un-enrolled talkers walking in and out freely, with at most two speaking simultaneously; the front end must stream complete content to ASR with measurable end-to-end latency budgeted for hardware testing:
@@ -372,6 +386,8 @@ Three engineering takeaways stand out in this table:
 1. **Participant count vs. slot count**: "2–6 total participants" does not conflict with "two CSS output streams"—slot count tracks peak *instantaneous* overlap (2), allowing all 6 speakers to share those two slots across turns.
 2. **Keep the baseline until hardware proves net gain**: The table does not crown two-stream CSS before target-silicon tests confirm compute cost, stitching artifacts, and WER gain; the single-stream mask beamformer remains on the bottom row as a zero-permutation baseline.
 3. **Hard constraints depend on task definition**: Switching the back end to a single-stream Serialized Output Training (SOT) multi-speaker ASR, or scoping the product to "extract only an enrolled moderator," reshapes the feasible set immediately.
+
+<a name="sec-11-5-3"></a>
 
 #### 11.5.3 Hard Constraints Must Distinguish Pass, Fail, and Undetermined
 
@@ -478,6 +494,8 @@ Boundary and anchor checks: at $k = 0$ ($\hat{p} = 0$), Eq. (11-6) reduces to $z
 
 **Boundary condition**: Wilson coverage is only asymptotic—for $n = 1, p = 0.75$, the nominal $95\%$ one-sided Wilson bound covers with probability just $0.75$, and Bonferroni cannot cure individual under-coverage. Likewise, correlated adjacent short-time Fourier transform (STFT) frames share CPU cache and thermal state and must never be treated as $n$ independent sessions in Eqs. (11-4)–(11-6).
 
+<a name="sec-11-5-4"></a>
+
 #### 11.5.4 Even Among Qualified Candidates, There May Be No Unique Best Choice
 
 Once hard constraints are satisfied, surviving designs trade off recognition error rate, latency, power, and BOM cost across $M$ "lower-is-better" metrics $f_1(x), \dots, f_M(x)$. Candidate A **dominates** candidate C when both inequalities hold ([standard multi-objective definition, p. 7 Eq. (3)](https://ntrs.nasa.gov/api/citations/20170007991/downloads/20170007991.pdf)):
@@ -501,7 +519,7 @@ J_w(x) &= w\,\frac{\operatorname{WER}(x)}{s_{\mathrm{WER}}}
 \end{aligned}\tag{11-8}
 $$
 
-**Convex-hull blind spot and Weighted Chebyshev scalarization.** Even with zero measurement error, sweeping all linear weights $w \in [0, 1]$ in Eq. (11-8) **cannot necessarily reach every Pareto point**. Geometrically in the normalized plane $(u, v) = (\operatorname{WER}/s_{\mathrm{WER}},\, L/s_L)$ (see [Appendix C, §18.4.2](18_appendix-advanced-math.md#sec-18-4-2)), linear iso-cost lines $wu + (1-w)v = c$ act like a straight ruler pushed outward from the origin $(0,0)$—they touch only extreme vertices of the lower-left convex hull and skip any balanced candidate sitting inside an inward dent.
+**Supporting faces of linear costs and the weighted Chebyshev criterion.** In normalized coordinates $(u,v)=(\mathrm{WER}/s_{\mathrm{WER}},L/s_L)$, the iso-cost line $wu+(1-w)v=c$ slopes downward for $0<w<1$, is horizontal at $w=0$, and vertical at $w=1$. At the minimum cost it supports the convex hull of the candidates. Suppose the available designs are $(0,1)$, $(1/2,1/2)$, and $(1,0)$. With $w=1/2$ all three cost $1/2$, so the candidate in the middle of the edge also attains the minimum. A nondominated candidate that lies on no such supporting line cannot minimize any of these weighted costs. See [Appendix C, §18.4.2](18_appendix-advanced-math.md#sec-18-4-2).
 
 Check a minimal three-point toy example: $A = (0, 1)$, $B = (3/5, 3/5)$, and $C = (1, 0)$ are mutually non-dominated. Plugging into Eq. (11-8) yields $J_w(A) = 1 - w$, $J_w(B) = 3/5$, and $J_w(C) = w$. For $B$ to minimize $J_w$ (even with ties), both $3/5 \le 1 - w$ ($w \le 2/5$) and $3/5 \le w$ ($w \ge 3/5$) must hold—an empty intersection, so no linear weight $w \in [0, 1]$ can select $B$.
 
@@ -526,25 +544,27 @@ Weighted Chebyshev uniquely selects the balanced non-convex point $B$.
 
 ![Figure 41: Check hard constraints first, then compare non-dominated candidates](../figures_en/fig41_selection_pareto.png)
 
-*Figure 41: Multi-objective selection across hard redlines, a convex frontier, and a non-convex Chebyshev dent. (a) Four-candidate convex frontier of Exercise [E11-10](#e11-10): latency $L$ (ms) vs. WER (%), power in parentheses, $150\ \mathrm{ms}$ redline, and orange dash-dot Eq. (11-8) tangent line at $w=4/7$; (b) non-convex dent $A(0,1)$, $B(3/5,3/5)$, $C(1,0)$: red dashed linear chord skipping $B$ vs. dark-green L-shaped Eq. (11-9) Chebyshev contour expanding from $\vec z^\star(0,0)$ directly onto $B$.*
+*Figure 41: Multi-objective selection across hard redlines, a supporting line for discrete candidates, and a non-convex Chebyshev dent. (a) Four discrete candidates in Exercise [E11-10](#e11-10): latency $L$ (ms) vs. WER (%), power in parentheses, $150\ \mathrm{ms}$ redline, and orange dash-dot Eq. (11-8) supporting line at $w=4/7$; (b) non-convex dent $A(0,1)$, $B(3/5,3/5)$, $C(1,0)$: red dashed linear chord skipping $B$ vs. dark-green L-shaped Eq. (11-9) Chebyshev contour expanding from $\vec z^\star(0,0)$ directly onto $B$.*
 
 Both halves of Figure 41 map directly onto the algebra above:
 
-- **Figure 41(a) Hard redline and convex Pareto scan**: The vertical dashed $150\ \mathrm{ms}$ redline eliminates red cross D ($160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$). Inside the feasible zone, green circle C ($90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$) is dominated by blue square A ($80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$) under Eq. (11-7). Surviving blue squares A and B ($100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$) form a convex frontier tangent to the orange dash-dot line ($w = 4/7$ in Eq. (11-8)): $w < 4/7$ hits A first, while $w > 4/7$ hits B first (see [E11-10](#e11-10)).
+- **Figure 41(a) Feasible candidates and their supporting line**: The vertical dashed $150\ \mathrm{ms}$ redline eliminates red cross D ($160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$). Inside the feasible zone, green circle C ($90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$) is dominated by blue square A ($80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$) under Eq. (11-7). Surviving blue squares A and B ($100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$) are the only nondominated feasible designs. The connecting segment is a convex-hull edge; the exercise offers no intermediate design. The orange dash-dot line supports both A and B ($w = 4/7$ in Eq. (11-8)): $w < 4/7$ hits A first, while $w > 4/7$ hits B first (see [E11-10](#e11-10)).
 - **Figure 41(b) Non-convex dent and Chebyshev L-contour**: In normalized coordinates around ideal point $\vec z^\star = (0,0)$ (black star), the red dashed linear chord from $A(0,1)$ to $C(1,0)$ skips right past green diamond $B(3/5, 3/5)$. The dark-green right-angle L-contour of Eq. (11-9) (enclosing shaded square $[0, 0.6]\times[0, 0.6]$) expands from the origin and touches $B$ first.
 
 **Boundary condition**: Like linear weights, scales $s_j$, weights $w_j$, and ideal point $\vec z^\star$ must be frozen before unblinding scores; if weakly dominated candidates tie on a flat edge of the L-contour, add a tiny linear augmentation $\rho\sum_j w_j(f_j - z_j^\star)/s_j$ (e.g., $\rho = 10^{-3}$) to break ties.
 
+<a name="sec-11-5-5"></a>
+
 #### 11.5.5 Freeze Scenario Composition and Check Inter-Module Interactions
 
-In multi-scenario testing, bind every candidate to identical manifests, transcripts, tokenization, and scorers. When test-set quiet vs. noisy proportions differ from deployment exposure, pooling raw counts invites **Simpson's paradox**:
+Compare systems on the same sessions, reference transcripts, tokenization and scoring protocol. The table deliberately violates the common-session requirement: A and B see different proportions of quiet and noisy words. The aggregate ranking can then reverse even if one candidate wins within every scenario (Simpson’s paradox).
 
 | Candidate & Scenario | Reference Words | Word Errors | Scenario WER | Own Pooled Total WER | Equal-Weight Stratified ($\omega_1=\omega_2=0.5$) |
 |---|---:|---:|---:|---:|---:|
 | A, Quiet / Noisy | 900 / 100 | 90 / 30 | 10% / 30% | $(90+30)/1000$ $= 12\%$ | $(10\%+30\%)/2$ $= 20\%$ |
 | B, Quiet / Noisy | 100 / 900 | 8 / 252 | 8% / 28% | $(8+252)/1000$ $= 26\%$ | $(8\%+28\%)/2$ $= 18\%$ |
 
-Candidate B beats A by $2$ percentage points in *both* quiet and noisy scenes, yet B's pooled WER jumps to $26\%$ because $90\%$ of its words came from the noisy scene. Across $J$ disjoint scenarios with per-scenario score $e_j(x)$ and pre-frozen deployment weights $\omega_j$, the stratified weighted metric is:
+Candidate B beats A by $2$ percentage points in *both* quiet and noisy scenes, yet B's pooled WER jumps to $26\%$ because $90\%$ of its words came from the noisy scene. With the same 90% quiet and 10% noisy word mix, A scores 12% and B scores 10%. That common test mix preserves their ordering here but still gives different scores from a deployment with equal proportions. Across $J$ disjoint scenarios with per-scenario score $e_j(x)$ and pre-frozen deployment weights $\omega_j$, the stratified weighted metric is:
 
 $$
 \begin{aligned}
@@ -558,6 +578,8 @@ Fixing $\omega_1 = \omega_2 = 0.5$ in Eq. (11-10) restores B's true lead ($18\%$
 1. **Deterministic envelopes for missing scores on bounded scales**: When failed clips produce no score, only metrics with strict physical bounds $[a, b]$ (such as 1–5 Mean Opinion Score, MOS) admit a deterministic full-set mean envelope $\bar z_{\min} = [S + (N - m)a]/N$, $\bar z_{\max} = [S + (N - m)b]/N$ by substituting $a$ and $b$ for the $N - m$ missing items. For 8 scored items averaging $3.8$ ($S = 30.4$) out of 10 on $[1, 5]$, the envelope $[3.24, 4.04]$ overlaps a $3.6$ rival—an algebraic worst-case bound, not a confidence interval.
 2. **Bonferroni splitting for joint multi-scenario coverage**: To guarantee $J$ scenarios meet their bounds *simultaneously* at level $1-\alpha$, split one-sided tail budget to $\alpha_j = \alpha / J$ upfront using exact binomial bounds (see [E11-11](#e11-11)).
 3. **Freeze development tuning and run blind test once**: Lock all hyperparameters and module toggles on the dev set before running the blind test once; repeatedly tuning against test scores invalidates both exact coverage in Eqs. (11-4)–(11-5) and nominal Wilson coverage in Eq. (11-6).
+
+<a name="sec-11-5-6"></a>
 
 #### 11.5.6 Comparing Candidates Under Unknown Deployment Composition
 
@@ -590,6 +612,8 @@ Reading both panels of Figure 59 makes the cross-scenario trade-off immediate:
 
 > **Scope and Reproduction Note**: Figures 42, 59, and 74 and their companion synthetic WAVs (`codes/chapters/ch11/audio/` and `scenario_audio/`) use fixed-frequency tones and analytical covariances to isolate selection mechanics without random variance; production perceptual and ASR conclusions still require verification on target hardware and real speech. Reproduce all selection calculations from the repository root via `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments`, and run the read-only check on the eight dual-scenario WAVs via `.venv/bin/python -m codes.chapters.ch11.examples.generate_selection_audio --check` (see the [Exercises and Audio Research Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
 
+<a name="sec-11-5-7"></a>
+
 #### 11.5.7 Separate Scoring Events from Numerical Scores
 
 In automated pipelines, an empty hypothesis token list and a crashed run that produced no output are distinct events: the former is a valid hypothesis that misclassified all speech as silence ($W$ deletions for $W$ reference words), whereas the latter is an undelivered system failure. Malformed JSON/text, unreadable references, and scorer exceptions yield no valid edit count and must never be replaced with `errors = 0`.
@@ -597,6 +621,8 @@ In automated pipelines, an empty hypothesis token list and a crashed run that pr
 A disciplined scoring wrapper (see [E11-19](#e11-19)) validates the test plan first (unique session IDs, non-empty references) and logs event states separately from numerical errors. When summarizing WER over scored sessions only, both numerator and denominator sum over that subset alongside **session scoring coverage** and **reference-word scoring coverage** (which diverge whenever long sessions crash).
 
 Because insertions leave WER unbounded above $100\%$, missing sessions cannot be bounded algebraically like the 1–5 MOS scale in §11.5.5; if a benchmark requires $100\%$ session completion, any unscored session renders the submission ineligible for full ranking.
+
+<a name="sec-11-5-8"></a>
 
 #### 11.5.8 Acoustic Noise Gains Versus Device Hard Constraints on the Same Physical Candidate
 
@@ -625,6 +651,8 @@ Reading all four panels alongside the summary table below shows why minimum nois
 
 Between the two narrowband acoustic passes $\{\mathrm{DS},\,\mathrm{MVDR}(\alpha_{\mathrm{dl}}=1)\}$, $\alpha_{\mathrm{dl}} = 1$ achieves lower total NMSE and moves first to wideband causal FIR verification (see [E11-20](#e11-20-wideband); for dead-channel subarray recomputation see Chapter 10 [E10-26](10_engineering-practice.md#e10-26)). Under Eq. (11-3), both remain `undetermined` at the device level until end-to-end latency is measured on target hardware.
 
+<a name="sec-11-5-9"></a>
+
 #### 11.5.9 Tiered Lab-to-Field Acceptance and OTA Regression Gates
 
 Embed these statistical tools into R&D and production via four progressive gates—from controlled unit benches to Over-the-Air (OTA) golden-unit regression—so low-cost simulations never substitute for production sign-off:
@@ -637,6 +665,8 @@ Embed these statistical tools into R&D and production via four progressive gates
 | 4. Golden-unit OTA regression gate | Fixed reference hardware (Golden Unit) & frozen regression audio suite covering wake miss / false-trigger exposure, main-chain WER, and resource drift | Continuous negative exposure audited via Poisson upper confidence bound; full failure-event ledger retained | Triggered automatically on every firmware/model OTA; any hard-redline regression or scoring coverage $<100\%$ auto-blocks release |
 
 Operating this four-tier gate requires strict permission isolation between the development tuning set and the release blind regression set, while periodically auditing the Golden Unit's own microphone sensitivity and acoustic-seal aging drift so baseline reference shift never fabricates false algorithmic regressions or inflated passes.
+
+<a name="sec-11-6"></a>
 
 ### 11.6 Exercises
 
@@ -1145,7 +1175,7 @@ A frozen test plan specifies 5 sessions totaling 10 reference word tokens (each 
 | s3 | i | Raw string delivered, violating token-list contract | Malformed format |
 | s4 | j k | Valid list delivered; controlled scorer callback raises exception | Scorer runtime exception |
 
-**Key Answer Points**: Auditing valid edit distances session by session: `s0` substitutes `c` for `b`, incurring $1$ error ($2$ reference words); `s1` delivers a syntactically valid empty token list `[]`, requiring $2$ deletions of `d` and `e` for $2$ errors ($2$ reference words—a valid empty output is *never* zero errors); whereas `s2` (missing output key), `s3` (schema violation raising `ValueError`), and `s4` (scorer callback raising `RuntimeError`) produce no valid edit count and must be recorded honestly as undefined (`None`), not filled with $0$.
+**Key Answer Points.** Session `s0` substitutes `c` for `b`, giving one error for two reference words. Session `s1` returns a valid empty token list `[]`. Both reference words, `d` and `e`, count as deletions. Three sessions have no valid edit count: `s2` lacks an output key, `s3` violates the schema (`ValueError`), and the scorer raises `RuntimeError` for `s4`. Record each missing count as `None` and retain its failure reason.
 
 Writing $N_p, W_p$ for planned sessions and reference words, and $N_s, W_s, E_s$ for validly scored sessions, scored reference words, and cumulative errors, session coverage, word coverage, and scored-subset conditional WER are:
 
@@ -1363,6 +1393,8 @@ Substituting $20\log_{10}|\beta_{\mathrm{fb}}|=-18.0\ \mathrm{dB}$ and $\mathrm{
 Raising gain to $15.0\ \mathrm{dB}$ leaves only $3.0\ \mathrm{dB}$ margin; at $18.0\ \mathrm{dB}$ the open-loop bound hits $0\ \mathrm{dB}$, requiring full magnitude–phase and closed-loop pole checks.
 
 **Step 3: Constructed product-budget comparison.** This exercise sets illustrative teaching limits (not Microsoft Teams v5 certification clauses): `3QUEST` `S/N/G` each $\ge 3.8$ and nominal/max-volume $\mathrm{TCL}_w \ge 55/46\ \mathrm{dB}$ (checked via lower-bound mirror $\mathcal{V}_{\ge}$ of Eq. (11-3)), plus uplink DSP latency $\le 40\ \mathrm{ms}$ (checked via $\mathcal{V}_{\le}$). Given `S/N/G` $= 4.1/4.3/4.0$, nominal $\mathrm{TCL}_w = 58\ \mathrm{dB}$, max-volume $\mathrm{TCL}_w \in [44.5, 47.0]\ \mathrm{dB}$, and DSP $\in [28, 32]\ \mathrm{ms}$, the other five checks pass while the maximum-volume $\mathrm{TCL}_w$ interval straddles $46\ \mathrm{dB}$; the verdict is **undetermined** (insufficient evidence), and no sign-off is granted.
+
+<a name="sec-11-7"></a>
 
 ### 11.7 Further Reading
 

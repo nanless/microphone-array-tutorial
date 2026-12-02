@@ -29,7 +29,7 @@ EXECUTORS = ('build_report', 'run_experiment', 'run_audit')
 OLD_NAMES = ('upstream_beamformers.json', 'beamformer_reference_audit.json', 'sof_tdfb_design_audit.json')
 REPORTS = contracts.ROOT / 'codes/chapters/ch05/reports'
 HISTORICAL_REVISION = '747ec3fec96ef20c7c128cc4291fd7bb9ee36c34'
-REFERENCE_REPORT_REVISION = '09d08ad68abf0b964d07833e786588811f72caa5'
+REFERENCE_REPORT_REVISION = 'dff3ec76d054a80fbaa7872e9cfad524db994415'
 
 
 def old_bytes(path, revision=HISTORICAL_REVISION):

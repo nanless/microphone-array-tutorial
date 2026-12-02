@@ -61,7 +61,7 @@ def raised_cosine(x, low, high):
     return 0.5 - 0.5 * np.cos(np.pi * fraction)
 
 
-def level_plot(pcm):
+def level_plot(pcm, language="zh-CN"):
     """Time-aligned band levels for the three published PCM signals."""
     block, hop = 2400, 960
     starts = np.arange(0, pcm.shape[1] - block + 1, hop)
@@ -78,13 +78,26 @@ def level_plot(pcm):
     def y(db):
         return y0 + (y1 - y0) * (ceiling - db) / (ceiling - floor)
 
+    if language == "en":
+        title = "Three output levels from the same recording"
+        description = ("Band levels from 300 to 3400 Hz over time. Blue shading marks A alone, "
+                       "orange B alone and purple their overlap. In the B-only interval, "
+                       "the blue MVDR-plus-postfilter curve is below delay-and-sum.")
+        time_unit = "s"
+    elif language == "zh-CN":
+        title = "同一录音的三路输出电平"
+        description = ("300 至 3400 赫兹的时序电平。浅蓝标出目标单独发声，浅橙标出干扰单独发声，"
+                       "浅紫标出重叠。干扰时段的蓝色 MVDR 加后滤波曲线低于对齐相加。")
+        time_unit = "秒"
+    else:
+        raise ValueError(f"Unsupported chart language: {language}")
+
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 254" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" lang="{language}" viewBox="0 0 620 254" '
         'role="img" aria-labelledby="level-title level-desc" '
         'font-family="system-ui,sans-serif" font-size="17">',
-        '<title id="level-title">同一录音的三路输出电平</title>',
-        '<desc id="level-desc">300 至 3400 赫兹的时序电平。浅蓝标出目标单独发声，'
-        '浅橙标出干扰单独发声，浅紫标出重叠。干扰时段的蓝色 MVDR 加后滤波曲线低于对齐相加。</desc>',
+        f'<title id="level-title">{title}</title>',
+        f'<desc id="level-desc">{description}</desc>',
         '<rect width="620" height="254" rx="12" fill="#f6f8fb"/>',
         '<text x="16" y="28" fill="#334a64">dBFS</text>',
     ]
@@ -120,7 +133,7 @@ def level_plot(pcm):
             f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2.1" '
             f'stroke-dasharray="{dash}" stroke-linejoin="round"/>'
         )
-    parts.extend(['<text x="607" y="232" text-anchor="end" fill="#334a64">秒</text>', "</svg>"])
+    parts.extend([f'<text x="607" y="232" text-anchor="end" fill="#334a64">{time_unit}</text>', "</svg>"])
     return ("\n".join(parts) + "\n").encode()
 
 
@@ -258,6 +271,7 @@ def generate(input_dir):
     pcm = scaled.astype("<i2")
     assets = {name: wav_bytes(values) for name, values in zip(FILES, pcm)}
     assets["levels.svg"] = level_plot(pcm)
+    assets["levels-en.svg"] = level_plot(pcm, language="en")
 
     energy_ratio = {}
     for name, mask in (("A_only", solo_a), ("B_only", solo_b)):

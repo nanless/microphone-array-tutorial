@@ -1,6 +1,5 @@
 """Independent time-index and state checks for the WPE interface experiment."""
 
-import importlib.metadata
 import math
 import unittest
 
@@ -13,7 +12,6 @@ from codes.chapters.ch07.wpe_temporal_contract import (
     PERTURBATION,
     fixed_frames,
     process_chunks,
-    report,
     temporal_summary,
 )
 from codes.chapters.ch07.examples.compare_online_wpe_reference import NumpyOnlineWPE011
@@ -74,19 +72,6 @@ class TestWPETemporalContract(unittest.TestCase):
         self.assertEqual(summary["earlier_online_output_max_abs_difference"], 0.0)
         self.assertEqual(summary["changed_input_samples"], 2)
         self.assertTrue(all(row["bitwise_equal_to_whole"] for row in summary["outer_chunk_checks"]))
-
-    def test_locked_upstream_when_installed(self):
-        try:
-            version = importlib.metadata.version("nara-wpe")
-        except importlib.metadata.PackageNotFoundError:
-            self.skipTest("optional nara-wpe 0.0.11 is not installed")
-        if version != "0.0.11":
-            self.skipTest(f"optional nara-wpe 0.0.11 not installed (found {version})")
-        result = report()["locked_upstream"]
-        self.assertEqual(result["status"], "checked")
-        self.assertEqual(result["online"]["earlier_online_output_max_abs_difference"], 0.0)
-        self.assertTrue(all(row["bitwise_equal_to_whole"] for row in result["online"]["outer_chunk_checks"]))
-        self.assertGreater(result["offline_control"]["earlier_output_max_abs_difference"], 0.01)
 
 
 if __name__ == "__main__":

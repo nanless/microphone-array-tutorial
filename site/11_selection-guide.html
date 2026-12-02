@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 11 章 · 总结与选型指南 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -780,56 +780,56 @@ $$</p>
 <td>智能音箱</td>
 <td>2～6 麦圆阵/线阵（PDM/I²S/TDM）</td>
 <td>扬声器腔体振动隔离、硅胶密封泡棉防内部声漏</td>
-<td>多核 SoC/DSP；整机 $1\text{～}5\ \mathrm{W}$，连续被动散热</td>
-<td>唤醒响应 $\lt 200\text{～}300\ \mathrm{ms}$；通话 $\lt 150\ \mathrm{ms}$</td>
-<td>远场唤醒误触发率（如 $\le 0.05\text{～}0.1$ 次/h）、EMC</td>
+<td>多核 SoC/DSP；整机 $1$～$5\ \mathrm{W}$，连续被动散热</td>
+<td>唤醒响应 $\lt 200$～$300\ \mathrm{ms}$；通话 $\lt 150\ \mathrm{ms}$</td>
+<td>远场唤醒误触发率（如 $\le 0.05$～$0.1$ 次/h）、EMC</td>
 </tr>
 <tr>
 <td>会议条形机与吸顶阵</td>
 <td>4～16 麦线阵/面阵（TDM/Dante/USB UAC）</td>
-<td>靠墙半空间或吸顶刚性障板、$5\text{～}8\ \mathrm{m}$ 强混响拾音</td>
-<td>中高端 DSP/SoC+NPU；整机 $5\text{～}25\ \mathrm{W}$，被动/风扇散热</td>
-<td>上行 DSP $20\text{～}40\ \mathrm{ms}$；端到端 $\lt 150\ \mathrm{ms}$</td>
+<td>靠墙半空间或吸顶刚性障板、$5$～$8\ \mathrm{m}$ 强混响拾音</td>
+<td>中高端 DSP/SoC+NPU；整机 $5$～$25\ \mathrm{W}$，被动/风扇散热</td>
+<td>上行 DSP $20$～$40\ \mathrm{ms}$；端到端 $\lt 150\ \mathrm{ms}$</td>
 <td>Microsoft Teams Rooms（G.122 加权终端耦合损耗 $\mathrm{TCL}_w$、ETSI TS 103 224/3QUEST）、Zoom Rooms</td>
 </tr>
 <tr>
 <td>智能座舱</td>
-<td>4～16+ 麦顶棚与头枕分布阵（A²B 同步总线，零相对 SRO）</td>
-<td>车厢窄空间强反射、$65\text{～}80\ \mathrm{dB\ SPL}$ 路噪/风噪、$-40\text{～}+85\,^\circ\mathrm{C}$ 宽温域</td>
-<td>车规 DSP/座舱 SoC；音频子系统 $2\text{～}8\ \mathrm{W}$</td>
-<td>ICC $\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$（量产常控 $4\text{～}10\ \mathrm{ms}$）；免提按 P.1110/P.1120</td>
+<td>4～16+ 麦顶棚与头枕分布阵（同一 A²B 时钟域，锁定时无相对 SRO）</td>
+<td>车厢窄空间强反射、$65$～$80\ \mathrm{dB\ SPL}$ 路噪/风噪、$-40$～$+85\,^\circ\mathrm{C}$ 宽温域</td>
+<td>车规 DSP/座舱 SoC；音频子系统 $2$～$8\ \mathrm{W}$</td>
+<td>ICC $\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$（量产常控 $4$～$10\ \mathrm{ms}$）；免提按 P.1110/P.1120</td>
 <td>ITU-T P.1100～P.1150、车规芯片 AEC-Q100</td>
 </tr>
 <tr>
 <td>TWS 与智能眼镜</td>
 <td>2～4 麦气导+内麦/骨导 VPU（低功耗 PDM/I²S）</td>
 <td>耳道闭塞效应、防尘网/防水透气膜高频相移、强风湍流</td>
-<td>超低功耗蓝牙 SoC+DSP；单耳 $5\text{～}15\ \mathrm{mW}$、眼镜 $20\text{～}60\ \mathrm{mW}$，无主动散热</td>
-<td>通透等幅两路首陷波 $\ge 5\ \mathrm{kHz}$ 要求 $\le 100\ \mu\mathrm{s}$（见<a href="14_spatial-wearable-arrays.html#sec-14-10">§14.10</a> 式(14-27)与图 114）；语音上行 $\lt 30\text{～}60\ \mathrm{ms}$</td>
+<td>超低功耗蓝牙 SoC+DSP；单耳 $5$～$15\ \mathrm{mW}$、眼镜 $20$～$60\ \mathrm{mW}$，无主动散热</td>
+<td>通透等幅两路首陷波 $\ge 5\ \mathrm{kHz}$ 要求 $\le 100\ \mu\mathrm{s}$（见<a href="14_spatial-wearable-arrays.html#sec-14-10">§14.10</a> 式(14-27)与图 114）；语音上行 $\lt 30$～$60\ \mathrm{ms}$</td>
 <td>蓝牙 HFP/LE Audio、整机温升与 SAR</td>
 </tr>
 <tr>
 <td>医疗与 OTC 助听器</td>
 <td>2～4 麦双耳无线协同（超低功耗 PDM + NFMI/BLE Audio）</td>
-<td>$7\text{～}12\ \mathrm{mm}$ 极小孔径、耳模声反馈啸叫、IP68 防耳垢膜</td>
-<td>专用助听 ASIC/DSP；整机 $1\text{～}3\ \mathrm{mW}$，续航 $16\text{～}24\ \mathrm{h}$</td>
-<td>候选本地直通预算 $5\text{～}10\ \mathrm{ms}$，结合实际增益、漏声与听力条件评估</td>
+<td>$7$～$12\ \mathrm{mm}$ 极小孔径、耳模声反馈啸叫、IP68 防耳垢膜</td>
+<td>专用助听 ASIC/DSP；整机 $1$～$3\ \mathrm{mW}$，续航 $16$～$24\ \mathrm{h}$</td>
+<td>候选本地直通预算 $5$～$10\ \mathrm{ms}$，结合实际增益、漏声与听力条件评估</td>
 <td>IEC 60601-2-66 医电安全、FDA 21 CFR 800.30 / ANSI/CTA-2051、最大输出声压级 OSPL90 硬限幅</td>
 </tr>
 <tr>
 <td>工业 IoT 边缘声学节点</td>
 <td>1～4 麦或超声 MEMS（模拟/低速 PDM + SPI/I²C）</td>
 <td>壳体声孔亥姆霍兹谐振、IP67 防水膜衰减与相位漂移、粉尘宽温</td>
-<td>双级架构：常开模拟/数字 VAD 核（$10\text{～}200\ \mu\mathrm{W}$）+ 休眠 MCU/NPU（唤醒态 $10\text{～}100\ \mathrm{mW}$）</td>
-<td>事件唤醒 $50\text{～}200\ \mathrm{ms}$；电池续航 $1\text{～}5\ \mathrm{年}$</td>
+<td>双级架构：常开模拟/数字 VAD 核（$10$～$200\ \mu\mathrm{W}$）+ 休眠 MCU/NPU（唤醒态 $10$～$100\ \mathrm{mW}$）</td>
+<td>事件唤醒 $50$～$200\ \mathrm{ms}$；电池续航 $1$～$5\ \mathrm{年}$</td>
 <td>工业 EMC（IEC 61000）、化工防爆（ATEX/IECEx）</td>
 </tr>
 </tbody>
 </table></div>
 <p>读表时须特别留意三类容易在算法原型阶段被忽略的硬件与法规硬边界：</p>
 <ul>
-<li><strong>结构声腔与防水透气膜的幅相畸变</strong>：麦克风壳体开孔与其后背声道形成微小型亥姆霍兹谐振腔（Helmholtz resonator），若开孔长度与截面积匹配不当，会在 $3\text{～}8\ \mathrm{kHz}$ 内引入数分贝谐振峰；而在户外音箱、智能眼镜与工业 IoT 节点上贴装 IP67/IP68 防水透气膜（ePTFE）后，膜片张力个体离散度会带来高频插入损耗与数度至十余度的通道间相位漂移。凡采用超指向或紧零陷自适应波束的产品，必须在装配整机外壳与防水膜后重新实测阵列流形与 WNG。</li>
-<li><strong>工业 IoT $\mu\mathrm{W}$ 级常开唤醒与 KWS 运行点权衡</strong>：受制于纽扣电池或数年的免维护续航，工业边缘监测节点常采用“双级唤醒架构”——主处理器长期深度休眠，仅保留 $10\text{～}200\ \mu\mathrm{W}$ 级常开模拟包络检测或轻量数字 VAD 监听异常声能；越阈后再在数毫秒内拉起主核执行完整 KWS 或故障诊断。选定唤醒阈值 $\tau$ 时，须同时考核正事件漏检率 $r_{\mathrm{miss}} = N_{\mathrm{miss}}/N_+$ 与负样本暴露时长 $T_-$ 上的每小时误触发率 $\nu_{\mathrm{FA}} = N_{\mathrm{FA}}/T_-$（零误触发所需连续测试时长按泊松置信界核算，见 <a href="#e11-15">E11-15</a>）。</li>
+<li><strong>结构声腔与防水透气膜的幅相畸变</strong>：麦克风壳体开孔与其后背声道形成微小型亥姆霍兹谐振腔（Helmholtz resonator），若开孔长度与截面积匹配不当，会在 $3$～$8\ \mathrm{kHz}$ 内引入数分贝谐振峰；而在户外音箱、智能眼镜与工业 IoT 节点上贴装 IP67/IP68 防水透气膜（ePTFE）后，膜片张力个体离散度会带来高频插入损耗与数度至十余度的通道间相位漂移。凡采用超指向或紧零陷自适应波束的产品，必须在装配整机外壳与防水膜后重新实测阵列流形与 WNG。</li>
+<li><strong>工业 IoT $\mu\mathrm{W}$ 级常开唤醒与 KWS 运行点权衡</strong>：受制于纽扣电池或数年的免维护续航，工业边缘监测节点常采用“双级唤醒架构”——主处理器长期深度休眠，仅保留 $10$～$200\ \mu\mathrm{W}$ 级常开模拟包络检测或轻量数字 VAD 监听异常声能；越阈后再在数毫秒内拉起主核执行完整 KWS 或故障诊断。选定唤醒阈值 $\tau$ 时，须同时考核正事件漏检率 $r_{\mathrm{miss}} = N_{\mathrm{miss}}/N_+$ 与负样本暴露时长 $T_-$ 上的每小时误触发率 $\nu_{\mathrm{FA}} = N_{\mathrm{FA}}/T_-$（零误触发所需连续测试时长按泊松置信界核算，见 <a href="#e11-15">E11-15</a>）。</li>
 <li><strong>助听与通透设备的法规适用范围</strong>：已核的 2025 版 FDA 21 CFR 800.30 专门规范其定义的 OTC 气导助听器，并非全部医疗助听设备的统一门限；最大输出、噪声、失真与延迟均须依条款规定的信号、频带与测法判定。ANSI/CTA-2051 与 IEC 60601-2-66 的适用范围同样各不相同。表中延迟与功耗均属工程参考预算，通透路径的实际延迟约束仍取决于主动重放与被动漏声的相对幅度（完整双路径模型见<a href="14_spatial-wearable-arrays.html#sec-14-10">§14.10</a>）。</li>
 </ul>
 <h3 id="sec-u-8198d86843">场景条件变化与智能座舱硬边界</h3>
@@ -870,11 +870,11 @@ $$</p>
 <p>在各类终端中，<strong>智能座舱的多音区交互与车内通信</strong>集中体现了国际标准、总线时钟、近场阵列与超低延迟硬约束的交叉耦合，选型时可拆解为三个工程维度：</p>
 <ul>
 <li>
-<p><strong>对标 ITU-T P.1100～P.1150 车载语音标准族</strong>：立项前须先分清业务归属的国际电信联盟电信标准化部门（ITU-T）标准条款。面向车外蜂窝网的免提通话按传输带宽依次对应 <strong>ITU-T P.1100</strong>（窄带 $300\text{～}3400\ \mathrm{Hz}$）、<strong>P.1110</strong>（宽带 $100\text{～}7000\ \mathrm{Hz}$）与 <strong>P.1120</strong>（超宽带及全频带），重点考核双讲剪切、发送延迟、回声衰减与路噪语音质量；模组、数字子系统及短距无线链路的分段验收遵循 <strong>P.1130</strong>。</p>
+<p><strong>对标 ITU-T P.1100～P.1150 车载语音标准族</strong>：立项前须先分清业务归属的国际电信联盟电信标准化部门（ITU-T）标准条款。面向车外蜂窝网的免提通话按传输带宽依次对应 <strong>ITU-T P.1100</strong>（窄带 $300$～$3400\ \mathrm{Hz}$）、<strong>P.1110</strong>（宽带 $100$～$7000\ \mathrm{Hz}$）与 <strong>P.1120</strong>（超宽带及全频带），重点考核双讲剪切、发送延迟、回声衰减与路噪语音质量；模组、数字子系统及短距无线链路的分段验收遵循 <strong>P.1130</strong>。</p>
 <p>此外，碰撞后的紧急救援呼叫（eCall）遵循 <strong>P.1140</strong>，要求在气囊爆开或车窗破碎等极端畸变下仍保住公共安全应答点的可懂度底线；把前排语音实时扩声给后排乘客的 <strong>ICC</strong> 则由 <strong>P.1150</strong> 专门规范，重点考核闭环啸叫稳定裕度、听音费力程度、空间定位保持与附加延迟上限。</p>
 </li>
 <li>
-<p><strong>A²B 同步音频总线与异构域 SRO 的架构分野</strong>：现代座舱常在顶棚、遮阳板与多座头枕内分布十余只数字麦克风。若整车采用 <strong>A²B（Automotive Audio Bus，车载音频总线）</strong> 单主多从菊花链架构，主节点经单根双绞线同步下发时钟、帧同步与供电，所有从节点锁相环锁定在同一主晶振上，实现<strong>零相对 SRO</strong> 与低于 $50\ \mu\mathrm{s}$ 的确定性传输延迟；补偿固定节点延迟后，跨座位波束与多声道媒体 AEC 可在同一时间轴上比较相位。</p>
+<p><strong>A²B 总线的时钟与传输延迟。</strong> 在顶棚和头枕共用一个 A²B 时钟域的座舱中，从节点锁定主节点时钟。锁定期间各节点没有由独立晶振引起的相对采样率漂移；对齐通道时仍须校准起始偏移与固定节点延迟。以 AD2426/7/8 为例，$48\ \mathrm{kHz}$ 下从一台收发器的 I²S/TDM 接口到另一台接口的延迟略多于两个采样周期，低于 $50\ \mu\mathrm{s}$。麦克风、转换器和处理器缓冲需另计。参见 <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ad2426-ad2427-ad2428.pdf#page=4">ADI 数据表第 4 页</a>。</p>
 <p>反之，一旦引入蓝牙手机、USB 外挂设备或跨独立晶振电子控制单元（ECU）的以太网流，不同时钟域之间便会出现数十至上百 ppm 的相对 SRO。设快时钟采样率为 $f_s(1+\varepsilon)$、慢时钟为 $f_s$，在慢时钟时刻 $T = n/f_s$ 处同索引第 $n$ 点的精确物理时差为 $\Delta t = \varepsilon T/(1+\varepsilon)$（百 ppm 下常近似为 $\varepsilon T$）。</p>
 <p>若每次重对齐仍留有初始残差 $b$ 且频偏上界为 $\varepsilon_{\max}$，则维持总错位不超过 $B$ 的最坏周期须满足 $T \le (B - b)(1+\varepsilon_{\max})/\varepsilon_{\max}$。</p>
 <p>例如当 $B = 100\ \mu\mathrm{s}$、$b = 20\ \mu\mathrm{s}$、$\varepsilon_{\max} = 90\ \mathrm{ppm}$ 时，可用余量 $B - b = 80\ \mu\mathrm{s}$，代入得 $(80\ \mu\mathrm{s})(1 + 9\times 10^{-5})/(9\times 10^{-5}) \approx 0.89\ \mathrm{s}$，明显严于无残差 $80\ \mathrm{ppm}$ 下的 $1.25\ \mathrm{s}$。</p>
@@ -895,12 +895,12 @@ f_m &= \frac{2m + 1}{2\Delta_{\mathrm{Rx}}},
   \qquad m = 0, 1, 2, \dots
 \end{aligned}\tag{11-2}
 $$</p>
-<p>式(11-2)拆开了座舱选型的三重硬边界。先看第一行的音区隔离度 $\mathrm{LCR}_{z,q}$：头枕距本区嘴部仅约 $15\text{～}25\ \mathrm{cm}$，而距邻座嘴部约 $70\text{～}100\ \mathrm{cm}$ 且有人头声影遮挡，单靠近场球面衰减与双麦延迟求和即可获得约 $10\text{～}15\ \mathrm{dB}$ 的原始隔离。</p>
-<p>若进一步借助 A²B 同步总线引入邻座头枕参考做跨区抵消（避免在 $4\ \mathrm{cm}$ 窄间距单头枕上硬拉零陷拖垮 WNG），再配合本区/邻区功率比双讲冻结保护，就能在保持高稳健性的同时将系统级 $\mathrm{LCR}_{z,q}$ 推高至 $25\text{～}36\ \mathrm{dB}$ 以上（完整定量对比见章末 <a href="#e11-21">E11-21</a>）。</p>
-<p>再看后两式的双径干涉机理：当 $\cos(2\pi f\Delta_{\mathrm{Rx}})=-1$ 时，直达声与扩声在频域每隔 $\Delta f = 1/\Delta_{\mathrm{Rx}}$ 发生一次相消干涉，形成密集的梳状凹陷序列 $f_m$。若实测附加强化延迟为 $22\text{～}25\ \mathrm{ms}$，凹陷约每隔 $40\text{～}45\ \mathrm{Hz}$ 出现一次，在 $300\text{～}3400\ \mathrm{Hz}$ 内共有 $68\text{～}78$ 处；凹陷深度取决于幅度比 $g$，例如 <a href="#e11-22">E11-22</a> 取 $g=0.8$ 时峰谷纹波约为 $19\ \mathrm{dB}$。</p>
+<p>式(11-2)拆开了座舱选型的三重硬边界。先看第一行的音区隔离度 $\mathrm{LCR}_{z,q}$：头枕距本区嘴部仅约 $15$～$25\ \mathrm{cm}$，而距邻座嘴部约 $70$～$100\ \mathrm{cm}$ 且有人头声影遮挡，单靠近场球面衰减与双麦延迟求和即可获得约 $10$～$15\ \mathrm{dB}$ 的原始隔离。</p>
+<p>若进一步借助 A²B 同步总线引入邻座头枕参考做跨区抵消（避免在 $4\ \mathrm{cm}$ 窄间距单头枕上硬拉零陷拖垮 WNG），再配合本区/邻区功率比双讲冻结保护，就能在保持高稳健性的同时将系统级 $\mathrm{LCR}_{z,q}$ 推高至 $25$～$36\ \mathrm{dB}$ 以上（完整定量对比见章末 <a href="#e11-21">E11-21</a>）。</p>
+<p>再看后两式的双径干涉机理：当 $\cos(2\pi f\Delta_{\mathrm{Rx}})=-1$ 时，直达声与扩声在频域每隔 $\Delta f = 1/\Delta_{\mathrm{Rx}}$ 发生一次相消干涉，形成密集的梳状凹陷序列 $f_m$。若实测附加强化延迟为 $22$～$25\ \mathrm{ms}$，凹陷约每隔 $40$～$45\ \mathrm{Hz}$ 出现一次，在 $300$～$3400\ \mathrm{Hz}$ 内共有 $68$～$78$ 处；凹陷深度取决于幅度比 $g$，例如 <a href="#e11-22">E11-22</a> 取 $g=0.8$ 时峰谷纹波约为 $19\ \mathrm{dB}$。</p>
 <p>因此 <strong>ITU-T P.1150 强制规定座舱扩声附加延迟 $\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$</strong>。比较候选链路时，须把声学传播、采集、算法处理与播放全部计入到达差，长窗或前瞻是否超限取决于整条路径的实际增量。</p>
 <p>同时，后排扬声器声波会经车厢空气重新耦合回前排拾音麦构成声学闭环。记开环传递函数为 $L(z)$：当开环幅值为 $1$ 且同相时 $1-L(z)=0$，未抵消的单位圆极点即对应临界啸叫模态，完整稳定性判据须检查闭环极点或 Nyquist 轨迹。</p>
-<p>若把电子处理与空气回传合并为约 $15\text{～}16\ \mathrm{ms}$ 的纯延迟，相位每隔约 $62\text{～}67\ \mathrm{Hz}$ 转一周，语音频带内分布数十个同相频点。对稳定的电子与声学通路，可按全频带开环幅值预留最小增益裕度（Gain Margin，GM）$\mathrm{GM}_{\min}\ge 6\ \mathrm{dB}$ 反推扩声增益上限；注意该闭环增益裕度不同于 P.1150 附录 D 另一测点的残余回声差值条件，定量核算见 <a href="#e11-22">E11-22</a>。</p>
+<p>若把电子处理与空气回传合并为约 $15$～$16\ \mathrm{ms}$ 的纯延迟，相位每隔约 $62$～$67\ \mathrm{Hz}$ 转一周，语音频带内分布数十个同相频点。对稳定的电子与声学通路，可按全频带开环幅值预留最小增益裕度（Gain Margin，GM）$\mathrm{GM}_{\min}\ge 6\ \mathrm{dB}$ 反推扩声增益上限；注意该闭环增益裕度不同于 P.1150 附录 D 另一测点的残余回声差值条件，定量核算见 <a href="#e11-22">E11-22</a>。</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-11-5">11.5 把候选方案写成可验证的规格</h2>
 <h3 id="sec-11-5-1">11.5.1 先写规格和证据口径</h3>
 <p>选型讨论不能停留在口头形容词上；要把候选方案送上同一张评审桌，规格书必须逐项锁定以下九类信息：</p>
@@ -969,7 +969,7 @@ $$</p>
 <ul>
 <li><strong>Apple CarPlay</strong>：以 §11.4 所述的车载免提标准 <strong>ITU-T P.1100 / P.1110</strong>（及超宽带扩展）为底座，并叠加 <strong>Apple Accessory Interface Specification（AIS）</strong>，同步考核免提通话与 Siri 唤醒打断（barge-in）——限制发送/接收频响包络、空闲底噪、往返延迟上限以及双讲衰减与回声损耗，并要求在不削波、不破坏后端 ASR 波形的前提下完成播放打断拾音。</li>
 <li><strong>Android Auto</strong>：遵循 <strong>Google Automotive Audio Certification</strong> 框架，要求语音助手采集流配备干净的线性 AEC——保持较高的回声回损（Echo Return Loss，ERL）与回声回损增强（Echo Return Loss Enhancement，ERLE），避免过激非线性削波或门控截断损伤识别流——同时约束硬件拾音至车机主机（head unit）的延迟，并在导航播报与媒体打断期间维持确定性的静音与闪避（mute / ducking）时序协同。</li>
-<li><strong>Amazon AVS（远场 Alexa）</strong>：面向自带扬声器的远场终端，在 $60\text{～}75\ \mathrm{dB\ SPL}$ 自身音乐播放打断与外部定向噪声下，围绕周向 $360^\circ$ 多方位测试唤醒词检出（统筹约束误唤醒率与漏检率），要求低延迟的 AEC 播放参考对齐，并在唤醒瞬间完成平滑音频闪避交接，防止残留回声尾迹或增益突变损伤后续指令识别。</li>
+<li><strong>Amazon AVS（远场 Alexa）</strong>：面向自带扬声器的远场终端，在 $60$～$75\ \mathrm{dB\ SPL}$ 自身音乐播放打断与外部定向噪声下，围绕周向 $360^\circ$ 多方位测试唤醒词检出（统筹约束误唤醒率与漏检率），要求低延迟的 AEC 播放参考对齐，并在唤醒瞬间完成平滑音频闪避交接，防止残留回声尾迹或增益突变损伤后续指令识别。</li>
 </ul>
 <p><strong>实录算例：整段平均合格为何掩盖局部最差窗口超标。</strong> 许多验收争议源于“整段汇总达标，但用户在头两秒明显感到异常”。我们用第 2 章整理的真实公开录音 R01（取自 <a href="https://zenodo.org/records/1227121">DEMAND 原始数据集</a>，详见 <a href="real_audio/README.md">R01 采集、许可与复算说明</a>）复算这一现象：该样本是 $16\ \mathrm{kHz}$、时长 $10\ \mathrm{s}$ 的 16 麦同步自然溪流噪声录音，附有 16 路原始 16 位有符号 PCM 文件与零时延等权平均（按最近偶数舍入）的单路 PCM 文件。</p>
 <p>假设某简化模型忽略阵元间噪声互相关，预测 16 路等权平均后的输出噪声功率应为单麦平均功率的 $1/16$，并规定实测输出功率偏离该对角预测值不超过 $6\ \mathrm{dB}$。记第 $m$ 麦第 $n$ 点的原始 PCM 整数为 $x_{m,n}$，16 路平均后的发布整数为 $y_n$。对任意半开采样窗口 $\mathcal{I}$，单麦平均能量与阵列平均输出能量之比只依赖两个整数平方和：</p>
@@ -1151,7 +1151,7 @@ J_w(x) &= w\,\frac{\operatorname{WER}(x)}{s_{\mathrm{WER}}}
   + (1 - w)\,\frac{L(x)}{s_L} \quad (0 \le w \le 1).
 \end{aligned}\tag{11-8}
 $$</p>
-<p><strong>线性加权的凸包盲区与加权切比雪夫准则。</strong> 哪怕所有指标都毫无测量误差，遍历式(11-8)中全部线性权重 $0 \le w \le 1$，也<strong>不一定能选出 Pareto 前沿上的每一个非支配方案</strong>。原因可以用二维平面几何看清（凸集与优化对偶见<a href="18_appendix-advanced-math.html#sec-18-4-2">附录 C §18.4.2</a>）：在归一化坐标 $(u, v) = (\operatorname{WER}/s_{\mathrm{WER}},\, L/s_L)$ 中，线性等代价线 $wu + (1-w)v = c$ 是一把斜率为 $-w/(1-w) \lt  0$ 的直尺；最小化 $J_w$ 相当于把这把直尺从原点 $(0, 0)$ 向右上方平行推进，它只能先碰到候选点集左下凸包的外顶点，却会直接越过向内凹陷的均衡点。</p>
+<p><strong>线性加权的支撑面与切比雪夫准则。</strong> 在归一化坐标 $(u,v)=(\mathrm{WER}/s_{\mathrm{WER}},L/s_L)$ 中，等代价线 $wu+(1-w)v=c$ 在 $0\lt w\lt 1$ 时向右下倾斜，$w=0$ 时水平，$w=1$ 时竖直。最小代价对应与候选点凸包相接的支撑线。若可选方案恰有 $(0,1)$、$(1/2,1/2)$、$(1,0)$ 三个，取 $w=1/2$ 后三者的代价均为 $1/2$。中间的可行点也能并列最优。若一个非支配点不在任何这样的支撑线上，改变权重也选不到它。见<a href="18_appendix-advanced-math.html#sec-18-4-2">附录 C §18.4.2</a>。</p>
 <p>用极简的三点玩具例算透这一机制。设三个归一化候选点为 $A = (0, 1)$、$B = (3/5, 3/5)$、$C = (1, 0)$，三者互不支配。代入式(11-8)得到 $J_w(A) = 1 - w$、$J_w(B) = 3/5$、$J_w(C) = w$：若要 $B$ 取得最小（含并列），必须同时满足 $3/5 \le 1 - w$（即 $w \le 2/5$）与 $3/5 \le w$（即 $w \ge 3/5$）。两区间交集为空，说明无论线性权重 $w \in [0, 1]$ 如何扫描，都永远选不到均衡折中解 $B$。</p>
 <p>要触及非凸凹口内的均衡方案，可以改用 $\varepsilon$-阈值约束法（例如要求第二项不超过 $3/5$ 再最小化第一项），或使用<strong>加权切比雪夫（Weighted Chebyshev）最坏项准则</strong>。预先指定理想参考点 $\vec z^\star$（各分量不大于可行集 $\mathcal{F}$ 内的最优值）、正参考尺度 $s_j > 0$ 与正权重 $w_j > 0$，加权切比雪夫目标与最优选型写为：</p>
 <p>$$
@@ -1170,15 +1170,15 @@ $$</p>
 </ul>
 <p>切比雪夫准则严格唯一地选中了非凸均衡点 $B$。</p>
 <p><img alt="图 41：先检查硬约束，再比较非支配候选" src="../figures/fig41_selection_pareto.png" onerror="this.alt+='（图缺失）'" /></p>
-<p><em>图 41：多目标选型的硬约束筛除、凸前沿线性切线与非凸凹口切比雪夫 L 型轮廓。(a) 对应 <a href="#e11-10">E11-10</a> 的四候选凸前沿：横轴延迟 $L$（ms），纵轴 WER（%），括号标整机功耗，红虚线为 $150\ \mathrm{ms}$ 硬红线，橙色点划线为式(11-8)在 $w=4/7$ 处的线性切线；(b) 非凸凹口玩具例 $A(0,1)$、$B(3/5,3/5)$、$C(1,0)$：红虚线为跳过 $B$ 的线性切线，深绿 L 型折线为式(11-9)从理想点 $\vec z^\star(0,0)$ 扩张并命中 $B$ 的等值线。</em></p>
+<p><em>图 41：多目标选型的硬约束筛除、离散候选的支撑线与非凸凹口切比雪夫 L 型轮廓。(a) 对应 <a href="#e11-10">E11-10</a> 的四个离散候选：横轴延迟 $L$（ms），纵轴 WER（%），括号标整机功耗，红虚线为 $150\ \mathrm{ms}$ 硬红线，橙色点划线为式(11-8)在 $w=4/7$ 处的等代价支撑线；(b) 非凸凹口玩具例 $A(0,1)$、$B(3/5,3/5)$、$C(1,0)$：红虚线为跳过 $B$ 的等代价支撑线，深绿 L 型折线为式(11-9)从理想点 $\vec z^\star(0,0)$ 扩张并命中 $B$ 的等值线。</em></p>
 <p>对照图 41 的左右两栏，就能把硬红线、凸前沿与非凸凹口一次看清：</p>
 <ul>
-<li><strong>图 41(a) 硬约束与凸前沿线性扫描</strong>：右侧 $150\ \mathrm{ms}$ 红色虚线及浅红阴影区先将高延迟的红色叉号 D（$160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$）淘汰；可行区内，绿色圆点 C（$90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$）在延迟、WER 与功耗三项上均劣于蓝色方块 A（$80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$），按式(11-7)被支配出局。幸存的 A 与 B（$100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$）构成凸前沿，橙色点划线（式(11-8)取 $w = 4/7$）同时切过 A、B 两点：$w \lt  4/7$ 时切线先碰 A，$w > 4/7$ 时先碰 B（手算见 <a href="#e11-10">E11-10</a>）。</li>
+<li><strong>图 41(a) 离散候选与线性支撑</strong>：右侧 $150\ \mathrm{ms}$ 红色虚线及浅红阴影区先将高延迟的红色叉号 D（$160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$）淘汰；可行区内，绿色圆点 C（$90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$）在延迟、WER 与功耗三项上均劣于蓝色方块 A（$80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$），按式(11-7)被支配出局。幸存的 A 与 B（$100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$）是仅有的两个非支配候选；连接两者的线段是凸包边，题中没有可提供中间性能的其他方案。橙色点划线（式(11-8)取 $w = 4/7$）同时切过 A、B 两点：$w \lt  4/7$ 时切线先碰 A，$w > 4/7$ 时先碰 B（手算见 <a href="#e11-10">E11-10</a>）。</li>
 <li><strong>图 41(b) 非凸凹口与切比雪夫 L 型等值线</strong>：归一化平面中，原点黑星为理想点 $\vec z^\star = (0, 0)$。连接 $A(0,1)$ 与 $C(1,0)$ 的红色虚线代表线性加权切线，推进时直接跨过了凹口里的绿色菱形 $B(3/5, 3/5)$；而深绿色直角 L 型轮廓（式(11-9)等权等值线，围出浅绿正方形 $[0, 0.6]\times[0, 0.6]$）向外扩张时，第一处触碰到的正是均衡折中点 $B$。</li>
 </ul>
 <p><strong>适用边界</strong>：应用式(11-9)前须与线性加权一样先冻结参考尺度 $s_j$、权重 $w_j$ 与理想点 $\vec z^\star$；若存在某弱支配点恰落在 L 型轮廓的水平或竖直边上造成平局，可叠加微小线性增广项 $\rho\sum_j w_j(f_j - z_j^\star)/s_j$（如 $\rho = 10^{-3}$）打破平局。</p>
 <h3 id="sec-11-5-5">11.5.5 固定评测组成，并检查模块之间的相互作用</h3>
-<p>多场景综合评估中，所有候选方案必须绑定同一份场景目录、参考转写、分词规范与评分脚本。若测试集里安静与强噪样本的抽样比例偏离真实部署比例，直接把所有样本混在一起算总词错误率，就会掉进<strong>辛普森悖论（Simpson's paradox）</strong>。看下表这组极简对照：</p>
+<p>比较多场景 WER 时，应给所有候选相同的语料、参考转写、分词规范和评分脚本。下表故意让两个候选的安静与强噪词数占比不同：一个系统即使在每个场景都更准，总分仍可能反而更差。这是不同分层权重带来的辛普森反转。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
 <tr>
@@ -1209,7 +1209,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>逐场景来看，候选 B 在安静与噪声两个子场景中均比 A 低 $2$ 个百分点；但因 B 的测试集有 $90\%$ 的词落在高难噪声场景，合并总分反而从 $12\%$ 升至 $26\%$。为此，设共有 $J$ 个互斥评测场景，候选 $x$ 在第 $j$ 个场景内的指标为 $e_j(x)$，预先冻结的共同部署场景权重为 $\omega_j$，分层加权汇总指标定义为：</p>
+<p>逐场景来看，候选 B 在安静与噪声两个子场景中均比 A 低 $2$ 个百分点；但因 B 的测试集有 $90\%$ 的词落在高难噪声场景，合并总分反而从 $12\%$ 升至 $26\%$。如果两者都按安静 $90\%$、强噪 $10\%$ 合并，A 为 $12\%$，B 为 $10\%$。两者使用相同组成时，本例不会反转；若部署时两类各半，则这两个总分仍不能代表部署效果。设共有 $J$ 个互斥评测场景，候选 $x$ 在第 $j$ 个场景内的指标为 $e_j(x)$，预先冻结的共同部署场景权重为 $\omega_j$，分层加权汇总指标定义为：</p>
 <p>$$
 \begin{aligned}
 e_{\mathrm{mix}}(x) &= \sum_{j=1}^{J} \omega_j e_j(x), \\
@@ -2131,7 +2131,7 @@ $$</p>
 </table></div>
 <p>尽管未加载 MVDR（$\alpha_{\mathrm{dl}} = 0$）表面拥有最低的总 NMSE（$0.129625$），但它把传感器自噪声放大了 $8.43\ \mathrm{dB}$ 且在 $5^\circ$ 偏角下削损逾 $23\%$ 目标幅度，在第一轮即告淘汰。在通过声学硬约束的 $\{\mathrm{DS},\,\mathrm{MVDR}(\alpha_{\mathrm{dl}}=1)\}$ 中，$\alpha_{\mathrm{dl}} = 1$ 的总 NMSE（$0.767713$）低于 DS（$0.962118$），可优先进入宽带复核；在补齐硬件延迟证据前，整机状态均保持为“证据不足”。四个候选的对比图与摘要表参见正文 <a href="#sec-11-5-8">§11.5.8</a> 图 74。</p>
 <p><a id="e11-20-wideband"></a></p>
-<p><strong>把单频结论放到宽带再算一遍。</strong> 保持三支麦的坐标、两个方向和每个频点的归一化信号功率，在 $16\ \mathrm{kHz}$ 采样下逐频求权重（每支麦的滤波响应为其共轭权重）。作 4096 点实数逆变换，将零时刻移到第 64 点，截取前 129 点乘汉明窗得到因果 FIR。评分时先去除公共 64 点数字延迟，再在 $300\text{～}3400\ \mathrm{Hz}$ 内的 794 个频点逐点核查两条门槛：</p>
+<p><strong>把单频结论放到宽带再算一遍。</strong> 保持三支麦的坐标、两个方向和每个频点的归一化信号功率，在 $16\ \mathrm{kHz}$ 采样下逐频求权重（每支麦的滤波响应为其共轭权重）。作 4096 点实数逆变换，将零时刻移到第 64 点，截取前 129 点乘汉明窗得到因果 FIR。评分时先去除公共 64 点数字延迟，再在 $300$～$3400\ \mathrm{Hz}$ 内的 794 个频点逐点核查两条门槛：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
 <thead>
 <tr>

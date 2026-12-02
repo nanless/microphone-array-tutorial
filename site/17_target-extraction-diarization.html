@@ -2,7 +2,7 @@
 <link rel="canonical" href="15_target-extraction-diarization.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 15 章 · 条件目标提取与多通道日志 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="82b33c3ef4a7"><style>
+<meta name="source-digest" content="e44287dbb9c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -806,7 +806,7 @@ R_{21,\mathrm{dB}}=10\log_{10}\!\left(
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dba20ea272" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cae1713593" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-3">15.3 远场角度失灵时：近场球面波与声学距离气泡</h2>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cf90d8feb2">球面波导向矢量与菲涅耳近场距离判据</h3>
 <p>设想在开放式工位或嘈杂咖啡馆里，用户佩戴智能眼镜或面对桌面阵列说话，距离阵列中心仅 $r_1 = 0.40\ \mathrm{m}$；而在用户正后方同一直线上 $r_2 = 4.00\ \mathrm{m}$ 处，另一位同事也在大声打电话。此时目标与干扰方位角完全相同，均处于正横方向 $\theta = 0^\circ$（broadside）。回顾<a href="05_beamforming.html#sec-5-1">第 5 章 §5.1</a>，远场平面波波束只看到达角 $\theta$：两声源导向矢量重合，常规角度波束无法只保近人而压制正后方的远处干扰。</p>
-<p>破局的物理钥匙在于<strong>波前曲率（Wavefront Curvature）</strong>：近处 $0.40\ \mathrm{m}$ 传来的声波到达阵列时是明显弯曲的球面波，而 $4.00\ \mathrm{m}$ 传来的波前已经接近平直的平面波。利用曲率差在阵列前方围出一块只接收 $r \le r_{\mathrm{bubble}}$ 范围内声音、把同方向更远处声音挡在外面的空间区域，称为<strong>声学距离气泡（Acoustic Distance Bubble）</strong>。这一原理已在可穿戴硬件中得到验证，如 <a href="https://doi.org/10.1038/s41928-024-01276-z">Sound Bubbles（<em>Nature Electronics</em> 2024）</a> 与双耳同步近场增强 <a href="https://doi.org/10.1145/3498361.3538933">ClearBuds（MobiSys 2022）</a>。</p>
+<p>近场球面波的<strong>波前曲率</strong>提供了区分同方向声源的线索。在给定频率和孔径下，近处声源在不同阵元间产生可测的非线性程差。下文的三麦模型用这一程差保留指定近点，同时抑制同方向的远处声源。佩戴式设备还有两种不同的实验目标。Sound Bubbles 以头戴设备的多麦信号驱动神经网络，实测了可设定半径的距离选择；ClearBuds 用同步双耳麦克风和双通道网络增强佩戴者本人的近嘴语音。<a href="https://doi.org/10.1038/s41928-024-01276-z">Sound Bubbles，2024</a>；<a href="https://doi.org/10.1145/3498361.3538933">ClearBuds，2022</a>。</p>
 <p>在<a href="00_math-foundations.html#sec-0-2-1">第 0 章 §0.2.1</a> 与<a href="02_basics-signal-model.html#sec-2-2-2">第 2 章 §2.2.2</a> 中，我们曾用球面波二阶展开判断何时能忽略曲率（三维近场导向另见<a href="02_basics-signal-model.html#sec-2-7">第 2 章 §2.7</a>）；这里把同一展开反过来用，定量刻画同方向不同距离声源的程差。</p>
 <p>设 $M$ 元均匀线阵（ULA）沿 $x$ 轴对称排列，第 $m$ 支麦克风坐标为 $(x_m, 0)$，中心位于原点 $(0, 0)$，总物理孔径 $D = \max_m x_m - \min_m x_m$。方位角 $\theta \in [-\pi/2, \pi/2]$ 自正横 $+y$ 轴向 $+x$ 轴度量，则距原点 $r$、方位角 $\theta$ 的点声源位于 $(r\sin\theta, r\cos\theta)$，它到第 $m$ 支麦克风的精确距离 $r_m(r, \theta)$ 为：</p>
 <p>$$\begin{aligned}
@@ -911,7 +911,7 @@ r_m(r,\theta)-r
 </ul>
 </li>
 </ol>
-<p><strong>结论与选型启示</strong>：单靠耳塞柄 $2\ \mathrm{cm}$ 孔径无法仅凭线性球面波曲率在 $0.4\ \mathrm{m}$～$1.0\ \mathrm{m}$ 建立可用距离气泡。可穿戴设备需要利用双耳跨头无线同步或眼镜框全宽（孔径 $D \approx 0.16\ \mathrm{m}$～$0.18\ \mathrm{m}$），并在低频段（$f \lt  800\ \mathrm{Hz}$）切换至神经掩码或耳间相干滤波。</p>
+<p>这个微型三麦阵列的相邻阵元间距为 $d=2\ \mathrm{cm}$，两端之间的总孔径为 $D=2d=4\ \mathrm{cm}$。在本例 $3430\ \mathrm{Hz}$、目标距离 $0.40\ \mathrm{m}$ 的条件下，满足近处单位响应和远场零陷所需的大权重会显著放大自噪声。对眼镜或双耳阵列，可按实际孔径、工作频带和噪声水平重新核算曲率与白噪声增益，再决定哪些频带适合用距离筛选。</p>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-38ee633dc9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7d99b8e90d" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-481dce5595">二抽头因果实滤波器与合成音频试听验算</h3>
 <p>式(15-15) 求出的正横距离气泡权重 $\vec w_{\mathrm{bubble}} \in \mathbb{C}^3$ 是复向量。如何把它转成直接处理实采样流 $x_m[n]$ 的因果时域滤波器，既避免整块 FFT 循环卷积边界伪影，又在目标频率 $f_{\mathrm{tar}}$ 上保持零相位失真、对全频带正横平面波维持精确零陷？</p>
 <p>做法是给每通道构造<strong>二抽头因果实系数 FIR 滤波器</strong>（见 <code>broadside_two_tap_real_fir</code>）；此处采用零基下标 $m \in \{0, 1, 2\}$，依次对应前文左、中、右阵元 $\{-1, 0, +1\}$。对数字角频率 $\Omega_{\mathrm{tar}} = 2\pi f_{\mathrm{tar}} / f_s \in (0, \pi)$（满足 $\sin\Omega_{\mathrm{tar}} > 0$），实滤波器 $h_m[0] + h_m[1]z^{-1}$ 在 $\Omega_{\mathrm{tar}}$ 处的频率响应为：</p>
@@ -986,7 +986,7 @@ h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
 <ul>
 <li><strong>子图 (a) 理论扫频（$3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$）</strong>：横轴为径向距离 $r \in [0.15, 5.0]\ \mathrm{m}$，纵轴为功率增益（dB）。红虚线（远场 DSB，$10\ \mathrm{cm}$）在极近场 $r = 0.15\ \mathrm{m}$ 处因曲率失配略跌至 $-3.3\ \mathrm{dB}$（精确 $-3.32\ \mathrm{dB}$），在远场保持 $0\ \mathrm{dB}$ 无抑制能力；蓝实线（$10\ \mathrm{cm}$ 距离气泡）在 $r_1 = 0.40\ \mathrm{m}$ 精确穿过 $0\ \mathrm{dB}$，在 $r_2 = 4.00\ \mathrm{m}$ 压低至 $-19.68\ \mathrm{dB}$；橙点划线（$2\ \mathrm{cm}$ 正则气泡）则在 $r_1$ 处衰减至 $-2.00\ \mathrm{dB}$，同时失去近场增益与远场抑制斜率。</li>
 <li><strong>子图 (b) 理论扫频（$3200\ \mathrm{Hz}$）：间距与 WNG 塌缩</strong>：横轴为阵元间距 $d$（cm），纵轴为无正则 $\mathrm{WNG}$（dB）。曲线直观展现按 $d^4$ 变化的陡峭滚降，并以 $-10\ \mathrm{dB}$ 参考线为参照，标出 $d = 10\ \mathrm{cm}$（$-4.8\ \mathrm{dB}$ 可用区）与 $d = 2\ \mathrm{cm}$（$-32.4\ \mathrm{dB}$ 底噪放大禁区）。</li>
-<li><strong>子图 (c) 音频验算（$3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$）：双频幅度</strong>：柱状图直接对比三种波束输出中 $3200\ \mathrm{Hz}$ 近场目标（蓝柱）与 $2500\ \mathrm{Hz}$ 远场干扰（红斜线柱）的峰值幅度，水平虚线标出原始输入幅度 $0.16$。远场 DSB 输出为 $0.15$ 与 $0.16$，干扰几乎无衰减；$10\ \mathrm{cm}$ 距离气泡精确保住 $0.16$ 目标并将干扰压低至 $0.01$（精确 $0.0131$，抑制 $21.72\ \mathrm{dB}$）；$2\ \mathrm{cm}$ 小孔径正则气泡目标缩水至 $0.13$，干扰仍残留 $0.04$。</li>
+<li><strong>子图 (c) 音频验算（$3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$）：双频幅度</strong>：柱状图直接对比三种波束输出中 $3200\ \mathrm{Hz}$ 近场目标（蓝柱）与 $2500\ \mathrm{Hz}$ 远场干扰（红斜线柱）的峰值幅度，水平虚线标出原始输入幅度 $0.16$。远场 DSB 输出为 $0.15$ 与 $0.16$，干扰几乎无衰减；间距 $d=10\ \mathrm{cm}$ 的距离气泡保住 $0.16$ 目标并将干扰压低至 $0.01$（精确 $0.0131$，抑制 $21.72\ \mathrm{dB}$）；间距 $d=2\ \mathrm{cm}$ 的正则化气泡将目标幅度降至 $0.13$，干扰仍残留 $0.04$。</li>
 <li><strong>子图 (d) 音频验算（$3200\ \mathrm{Hz},\ \delta=2\times 10^{-4}$）：参考误差比</strong>：对比三者稳窗归一化误差比 $E_{\mathrm{PCM}} / P_{\mathrm{ref}}$，依次为 $1.22$（精确 $1.2226$）、$0.02$（精确 $0.0246$）与 $2.28$（精确 $2.2760$），清晰印证小孔径正则气泡虽压住了部分干扰，却因目标衰减与底噪放大反而推高了总误差。</li>
 </ul>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-4">15.4 说话人日志评价指标与硬单标签聚类的重叠盲区</h2>
@@ -1038,11 +1038,11 @@ E_{\mathrm{miss}}(t)+E_{\mathrm{FA}}(t)
 =\frac{\sum_{t=0}^{T-1}\max\!\bigl(0,\;N_{\mathrm{ref}}(t)-1\bigr)}
 {\sum_{t=0}^{T-1}N_{\mathrm{ref}}(t)}.\tag{15-24}$$</p>
 <p>式(15-24) 给出了明确的架构结论：只要保留“每帧至多一个标签”的假设，无论声纹编码器多强，都无法削减分毫重叠漏检下界。处理重叠对话必须允许同一帧激活多条说话人轨，代表框架包括端到端神经日志（EEND，<a href="https://arxiv.org/abs/1909.06247">Fujita 等，Interspeech 2019</a>）与目标说话人语音活动检测（TS-VAD，<a href="https://arxiv.org/abs/2005.07272">Medennikov 等，Interspeech 2020</a>）。</p>
-<p>会议录音不存在天然的“1 号 / 2 号说话人”排序，若按固定槽位顺序算损失，网络只因把两人槽位对调就会被重罚；<strong>EEND-PIT</strong> 借鉴<a href="08_speech-separation.html#sec-8-1">第 8 章 §8.1</a> 的置换不变训练（PIT）思想，在反向传播前枚举全部 $K!$ 种槽位排列，只沿最匹配的排列更新梯度。而当人数不固定时，<strong>EEND-EDA</strong> 更进一步：不在网络末端焊死 $K$ 个分类头，而是用序列解码器在特征空间逐个生成“磁铁”般的候选<strong>吸引子（Attractor）</strong> $\vec a_s$，帧嵌入 $\vec e_t$ 与哪块磁铁内积大就判定谁在说话，人数由存在概率门控自动叫停。</p>
+<p>会议录音没有固定的说话人编号。同一位说话人被分到不同输出槽时，训练仍应给予相同评价。<strong>EEND-PIT</strong> 沿用<a href="08_speech-separation.html#sec-8-1">第 8 章 §8.1</a> 的置换不变训练，在参考说话人与输出槽之间寻找总损失最小的匹配，并沿选中的匹配更新梯度。对于人数未知的录音，<strong>EEND-EDA</strong> 用序列解码器逐个生成候选说话人的特征向量，称为<strong>吸引子（Attractor）</strong> $\vec a_s$。帧嵌入 $\vec e_t$ 与吸引子的内积决定该说话人的活动概率，存在概率决定是否继续生成吸引子。</p>
 <p>结合 Logistic Sigmoid 函数 $\sigma(z) = (1 + e^{-z})^{-1}$（见<a href="00_math-foundations.html#sec-0-5-1">第 0 章 §0.5.1</a>）与二元交叉熵（BCE），先看 <strong>EEND-PIT 置换不变二元交叉熵损失</strong>。记单帧单槽的二元交叉熵（真值 $y \in \{0, 1\}$、预测后验 $\hat y \in (0, 1)$）为：</p>
 <p>$$\mathrm{BCE}(y,\hat y)
 =-\bigl[y\ln\hat y+(1-y)\ln(1-\hat y)\bigr].$$</p>
-<p>对 $T$ 帧录音与 $K$ 个固定输出槽，逐帧输出独立活动概率 $\hat y_{t,k} \in (0, 1)$（不要求 $\sum_k \hat y_{t,k} = 1$，故支持双讲重叠）。枚举全部说话人双射排列 $\pi \in \mathcal S_K$，将真值第 $k$ 人配对到输出第 $\pi(k)$ 槽，取总损失最小的排列得到 <strong>EEND-PIT</strong> 训练目标：</p>
+<p>给定 $T$ 帧录音和 $K$ 个固定输出槽，逐帧的活动概率为 $\hat y_{t,k}\in(0,1)$。各槽独立打分，因此同一帧可以有多位说话人同时活动。令双射 $\pi\in\mathcal S_K$ 将参考说话人 $k$ 配到输出槽 $\pi(k)$，则 <strong>EEND-PIT</strong> 的训练目标为</p>
 <p>$$\mathcal L_{\mathrm{PIT}}
 =\frac{1}{TK}\min_{\pi\in\mathcal S_K}
 \sum_{t=1}^{T}\sum_{k=1}^{K}
@@ -1052,7 +1052,7 @@ E_{\mathrm{miss}}(t)+E_{\mathrm{FA}}(t)
 <li><strong>恒等排列 $\pi_1 = (1, 2)$</strong>：第 1 帧损失 $-\ln 0.1 - \ln 0.1 \approx 4.605$，第 2 帧 $-\ln 0.8 - \ln 0.9 \approx 0.329$，四项均值 $4.934 / 4 \approx 1.233$；</li>
 <li><strong>对调排列 $\pi_2 = (2, 1)$</strong>：第 1 帧损失 $-2\ln 0.9 \approx 0.211$，第 2 帧仍为 $0.329$，四项均值 $0.539 / 4 \approx 0.135$。</li>
 </ul>
-<p>EEND-PIT 自动选中 $\pi_2$（损失 $0.135$）做反传，既化解槽位对调惩罚，又在第 2 帧兼容双人同时为 $1$。但它仍有两道硬上限：训练时焊死的槽位数 $K$ 无法扩展（遇到三人时固定双槽必漏一人，产生正 DER 下界），且排列搜索代价 $\mathcal O(K!)$ 随人数激增。</p>
+<p>两人例可直接比较两种排列，选中 $\pi_2$，平均损失约为 $0.135$。对更多说话人，可先构造代价矩阵 $C_{kj}=\sum_{t=1}^T\mathrm{BCE}(y_{t,k},\hat y_{t,j})$。原式的最小化随之化为 $\min_\pi\sum_k C_{k,\pi(k)}$。构造代价矩阵需要 $O(TK^2)$ 运算，匈牙利算法用 $O(K^3)$ 运算找到精确匹配。这种做法依赖损失可按说话人对相加。输出槽数仍限制同时可表示的人数，例如三个说话人同时发言时，两个槽最多能给出两人的活动标签。<a href="https://www.isca-archive.org/interspeech_2021/dovrat21_interspeech.pdf#page=2">成对代价与最优指派</a>。</p>
 <p>再看突破固定槽位上限的 <strong>EEND-EDA（编码器—解码器吸引子）</strong>。Horiguchi 等（<a href="https://doi.org/10.1109/TASLP.2022.3162080">IEEE/ACM TASLP 2022</a>）将主干输出的一组 $D$ 维帧嵌入 $\{\vec e_t\}_{t=1}^T \subset \mathbb{R}^D$ 先送入长短期记忆（LSTM）编码器汇总成全局隐状态 $(\vec h_0, \vec c_0) = \operatorname{LSTM}_{\mathrm{enc}}(\vec e_1, \ldots, \vec e_T)$，再由 LSTM 解码器以零向量为输入逐步吐出候选吸引子 $\vec a_s \in \mathbb{R}^D$（$s = 1, 2, \ldots$）：</p>
 <p>$$\begin{aligned}
 (\vec h_s,\vec c_s)
@@ -1415,7 +1415,7 @@ M_{\mathrm{fused}}[k,\ell]
 <span id="sec-31" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7fa80ffb90">注册声纹漂移、双胞胎音色近似与冷启动工程对策</h3>
 <p>部署条件目标提取（TSE）系统时，不应把安静实验室注册集上的高分当成外场无条件保障。纯声纹线索在真实产品中存在四类常见退化及配套工程解法：</p>
 <ol>
-<li><strong>Lombard 效应与生理声纹漂移</strong>：用户在安静卧室轻声录制 $5\ \mathrm{s}$ 注册语音，进入 $75\ \mathrm{dB(A)}$ 地铁或高速座舱后会本能提高嗓门、拉高基频并改变共振峰斜率；感冒鼻塞也会使嵌入余弦骤降 $0.15$～$0.25$。建议仅在高置信度单讲唤醒段对声纹模板做慢速指数滑动更新，避免在双讲重叠段更新模板以防旁人声纹渗入。</li>
+<li><strong>嘈杂环境与发声状态变化</strong>。安静环境下录制的注册语音，与提高嗓门或鼻音发生变化后的语音，可能产生不同的声纹匹配分数。分数变化取决于嵌入模型、注册材料和录音条件，部署时可用同一说话人在这些条件下的样本校准门限。更新注册模板宜选身份可信、只有目标发言的片段，避免混入他人语音。</li>
 <li><strong>同性别近亲或近似音色冲突</strong>：当干扰者音色与主人相近时，单靠全局声纹容易在停顿间隙把旁人语句误吸进来。此时应结合唤醒词瞬态确定的方位角与距离锚点 $(\hat\theta_0, \hat r_0)$，用空间与声纹双门限联合约束提取器。</li>
 <li><strong>短促应答词冷启动</strong>：目标只说“好”“对”“嗯”等短词（不足 $300\ \mathrm{ms}$）时，音素覆盖有限。可结合前序追踪状态（见<a href="09_source-tracking.html#sec-9-3">第 9 章 §9.3</a> 的航迹保持机制）延续已有波束指向，避免凭单帧声纹波动误切方向，评测时分别记录短词漏检与波束误切。</li>
 <li><strong>注册片段串音污染与排他门控池化</strong>：免提注册尾随停顿常混入邻座插话；仅靠能量 VAD 池化会把干扰嵌入线性掺入模板，同时激活两人通带。注册建库时应复用式(15-27) 的排他掩码剔除抢话帧后再归一化（推导与复算见 <a href="#e15-14">E15-14</a>）。</li>
@@ -1568,7 +1568,7 @@ M_{\mathrm{fused}}[k,\ell]
 <p><strong>题目</strong>：针对 §15.3 合成音频设定，$f_s = 16\ \mathrm{kHz}$、$f_{\mathrm{tar}} = 3200\ \mathrm{Hz}$、$f_{\mathrm{int}} = 2500\ \mathrm{Hz}$、$r_1 = 0.40\ \mathrm{m}$、$r_2 = 4.00\ \mathrm{m}$，通道零基下标 $m \in \{0, 1, 2\}$：（1）证明式(15-19) 构造的实系数满足 $\sum_{m=0}^2 h_m[0] = 0$ 且 $\sum_{m=0}^2 h_m[1] = 0$；（2）对比远场 DSB、$10\ \mathrm{cm}$ 气泡与 $2\ \mathrm{cm}$ 气泡的三层稳窗 NMSE。</p>
 <p><strong>参考答案</strong>：（1）正横平面波零陷约束 $\vec w^H [1, 1, 1]^\top = 0$ 给出 $\sum_{m=0}^2 w_m = 0$，即 $\sum_{m=0}^2 \operatorname{Re}(w_m) = 0$ 且 $\sum_{m=0}^2 \operatorname{Im}(w_m) = 0$。</p>
 <p>对式(15-19) 第一式关于 $m$ 求和得 $\sum_{m=0}^2 h_m[1] = \frac{1}{\sin\Omega_{\mathrm{tar}}}\sum_{m=0}^2\operatorname{Im}(w_m) = 0$；再对第二式求和得 $\sum_{m=0}^2 h_m[0] = 0$。代入式(15-20) 可见任意频率正横平面波 $x_m[n] = p[n]$ 恒满足 $y[n] \equiv 0$。</p>
-<p>（2）三层稳窗 NMSE 高度吻合：远场 DSB 为 $1.2227$（解析/浮点）与 $1.2226$（PCM16）；$10\ \mathrm{cm}$ 距离气泡在三层均降至 $0.0246$（$4\ \mathrm{m}$ 干扰压低 $21.72\ \mathrm{dB}$，残差以底噪为主）；$2\ \mathrm{cm}$ 正则气泡升至 $2.2762$（解析/浮点）与 $2.2760$（PCM16），约 $1\text{～}2 \times 10^{-4}$ 尾差来自 16 位量化舍入。</p>
+<p>（2）三层稳窗 NMSE 高度吻合：远场 DSB 为 $1.2227$（解析/浮点）与 $1.2226$（PCM16）；$10\ \mathrm{cm}$ 距离气泡在三层均降至 $0.0246$（$4\ \mathrm{m}$ 干扰压低 $21.72\ \mathrm{dB}$，残差以底噪为主）；$2\ \mathrm{cm}$ 正则气泡升至 $2.2762$（解析/浮点）与 $2.2760$（PCM16），约 $1$～$2 \times 10^{-4}$ 尾差来自 16 位量化舍入。</p>
 <p><span id="e17-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e15-13"></a></p>
 <span id="sec-48" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c7cc19996d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8c17a15e2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a6a7f14956">E15-13：EEND-EDA 吸引子存在性门控与固定槽位误差下界</h3>
 <p><strong>题目</strong>：给定 $D = 3$ 维帧特征矩阵 $\mathbf E \in \mathbb{R}^{3 \times T}$，吸引子模块依次解码 $\vec a_s \in \mathbb{R}^3$，由线性存在头 $\vec w_{\mathrm{exist}} = [1, 1, 1]^\top$、偏置 $b = -1.0$ 与门限 $0.5$ 决定停止个数 $\hat S$，拼成 $\mathbf A = [\vec a_1, \ldots, \vec a_{\hat S}]$ 输出活动后验：</p>

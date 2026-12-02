@@ -2,7 +2,7 @@
 <link rel="canonical" href="13_distributed-enhancement.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 13 · Distributed Wireless Microphone Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="612e1ffd2dc7"><style>
+<meta name="source-digest" content="a98413a112d3"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1137,7 +1137,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 </tr>
 <tr>
 <td><strong>SRO-aware DANSE</strong> (Didier et al., 2023)</td>
-<td>Tracks inter-frame coherence drift into per-bin linear phase slopes plus integer hop slips (not flat phase)</td>
+<td>Estimates rate offsets from inter-frame coherence drift and compensates them with whole-sample slips and per-bin phase shifts</td>
 <td>Assumes quasi-static geometry and constant SRO over the window; packet drops and clock steps require gating (§13.15)</td>
 </tr>
 <tr>
@@ -1393,7 +1393,7 @@ P_k[\ell]
 </tbody>
 </table></div>
 <p>Start with DWACD for gradual crystal drift or DXCP-PhaT under heavy reverberation, and never cite a meeting-challenge name alone as proof of closed-loop multi-device blind SRO performance.</p>
-<p><strong>WOLA-SRO integer hop slip and fractional phase rotation.</strong> Given estimated $\varepsilon = (f_{s,q} - f_s)/f_s$, WOLA pipelines compensate cumulative drift without a separate time-domain resampler by pairing a buffer slip with a per-bin phase factor. When a remote clock runs faster than the local reference ($\varepsilon > 0$), by local frame start $t_\ell = \ell H / f_s$ it has already produced $\delta(\ell) = \varepsilon\ell H$ extra samples. Catching up to the aligned physical instant first jumps the circular-buffer read pointer forward by nearest integer $m_\ell$, then nudges the frame forward by residual fraction $\Delta_\ell \in [-0.5, 0.5]$ in the frequency domain—two forward advances in the same direction, which explains why both signs below are positive.</p>
+<p><strong>Whole-sample slips and fractional phase compensation in WOLA.</strong> Let the remote sampling rate be $f_{s,q}=f_s(1+\varepsilon)$ and suppose the two devices start together. At the start of local frame $\ell$, time $t_\ell=\ell H/f_s$, the remote sample count differs by $\delta(\ell)=\varepsilon\ell H$. Move the buffer read pointer by the nearest whole-sample shift $m_\ell$, then compensate the signed remainder $\Delta_\ell$ in the frequency domain.</p>
 <p>Under §13.2's forward Fourier kernel $e^{-\mathrm{j}2\pi k r / N}$, advancing a length-$N$ frame in time (reading later index $r + \Delta$) multiplies bin $k$ by <strong>positive</strong> phase $e^{+\mathrm{j}\frac{2\pi k}{N}\Delta}$, whereas Eq. (13-23) showed that a faster remote clock ($\varepsilon > 0$) leaves an uncompensated negative phase lag $X_q[k,\ell] \approx X_1[k,\ell]\exp(-\mathrm{j}\frac{2\pi k}{N}\varepsilon\ell H)$. Accordingly, split frame $\ell$'s cumulative drift $\delta(\ell) = \varepsilon\ell H$ into integer slip $m_\ell$ and fractional residual $\Delta_\ell$:</p>
 <p>$$\begin{aligned}
 \delta(\ell)
@@ -1402,7 +1402,8 @@ m_\ell
 &=\operatorname{round}\!\big(\delta(\ell)\big)\in\mathbb{Z},
 \qquad |\Delta_\ell|\le 0.5.
 \end{aligned}$$</p>
-<p>The physically aligned remote waveform sits at $x_q[\ell H + \delta(\ell) + r] = x_q[\ell H + m_\ell + r + \Delta_\ell]$ ($r = 0, \ldots, N - 1$). Step 1 advances the read pointer by <strong>$+m_\ell$ samples</strong>, extracting slipped frame $x_q^{(\mathrm{slip})}[r] = x_q[\ell H + m_\ell + r]$, which still trails the true instant by index advance $+\Delta_\ell$: $x_q^{(\mathrm{true})}[r] = x_q^{(\mathrm{slip})}[r + \Delta_\ell]$.</p>
+<p>At sample $r$ within the frame, $r=0,\ldots,N-1$, the exact remote index is $(\ell H+r)(1+\varepsilon)=\ell H+r+m_\ell+\Delta_\ell+\varepsilon r$. The term $\varepsilon r$ is the additional drift since the frame began.</p>
+<p>If drift within one window is small, hold the offset at its frame-start value $\delta(\ell)$ and approximate the remote index by $\ell H+r+m_\ell+\Delta_\ell$. Shift the read pointer by $+m_\ell$ samples to extract $x_q^{(\mathrm{slip})}[r]=x_q[\ell H+m_\ell+r]$, then approximate the remaining fractional shift $+\Delta_\ell$ on that frame. At $r=0$ the frame-start index agrees with the exact mapping.</p>
 <p>Step 2 applies the DFT time-advance property to bin $k$ ($f_k = k f_s / N$) for $r \mapsto r + \Delta_\ell$:</p>
 <p>$$\begin{aligned}
 x_q^{(\mathrm{slip})}[r+\Delta_\ell]
@@ -1419,7 +1420,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 </ul>
 <p>Plugging in $f_s = 16\,\mathrm{kHz}$, $N = 512$, $H = 256$, $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$, and bin $k = 64$ ($f_k = 2\,\mathrm{kHz}$) makes the hand-off concrete: at frame $\ell = 10$, $\delta(10) = 0.256$ gives $m_{10} = 0$ and $\Delta_{10} = +0.256$, applying phase $+\frac{2\pi\cdot 64}{512}(+0.256) = +0.064\pi \approx +0.201\,\mathrm{rad}$ ($+11.52^\circ$).</p>
 <p>At frame $\ell = 20$, $\delta(20) = 0.512$ triggers $m_{20} = +1$ (skipping $1$ sample forward) and flips the residual to $\Delta_{20} = -0.488$, turning the phase factor to $-0.122\pi \approx -0.383\,\mathrm{rad}$ ($-21.96^\circ$) to pull the overshoot smoothly back.</p>
-<p>This frequency-domain step obeys two limits: intra-frame drift must satisfy $|\varepsilon| N \ll 1$ (e.g., $0.0512$ at $100\,\mathrm{ppm}, N = 512$; switch to time-domain windowed-sinc or Farrow resampling when $|\varepsilon| N \gtrsim 0.5$), and signals must be strictly bandlimited below Nyquist since real-part Nyquist rotation scales $(-1)^n$ by $\cos(\pi\Delta_\ell)$ (zero at $|\Delta_\ell| = 0.5$; see <a href="#e13-21">E13-21</a>).</p>
+<p>The frame-start approximation requires $|\varepsilon|N\ll1$. At $N=512$ and $\varepsilon=100\,\mathrm{ppm}$, the omitted drift at the last sample ($r=511$) is $0.0511$ samples. Use samplewise resampling when the within-frame drift exceeds the phase-error budget. The signal must also be bandlimited below Nyquist. For $x[n]=(-1)^n$, taking the real part of the rotated Nyquist coefficient scales its amplitude by $\cos(\pi\Delta_\ell)$. At $|\Delta_\ell|=0.5$ it disappears because $\cos(\pi/2)=0$.</p>
 <p>Systems requiring cross-node localization or DASF-LCMV nulls also perform <strong>node geometry self-localization</strong> via multi-source TDOA Multidimensional Scaling (MDS) or isotropic diffuse coherence $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$. Wireless physical layers differ sharply in jitter, sync, and loss:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
 <thead>
@@ -1853,7 +1854,7 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <li>Bertrand, A. et al., IWAENC 2010 (<a href="https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf">author PDF</a>): §§II-C and III detail online WOLA framing ($\sqrt{\text{Hann}}$ overlap), exponential covariance updates, and frequency-domain SDW-MWF implementation details.</li>
 <li>Szurley, J., Bertrand, A., &amp; Moonen, M., <em>Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks</em>, <em>IEEE Transactions on Signal and Information Processing over Networks</em> 3(1), 130–144, 2017 (<a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">Technical Report 15-87</a>): introduces TI-DANSE via tree-based in-network summation and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ with convergence proofs.</li>
 <li>Serizel, R., Moonen, M., Van Dijk, B., &amp; Wouters, J. (2014) and Hassani, A., Bertrand, A., &amp; Moonen, M., <em>GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks</em>, 2016 (<a href="https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf">author manuscript</a>): derive noise-whitened GEVD low-rank target covariance reconstruction and sequential GEVD-DANSE convergence analysis.</li>
-<li>Didier, P., van Waterschoot, T., Doclo, S., &amp; Moonen, M., <em>Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks</em>, <em>IEEE Open Journal of Signal Processing</em> 4, 71–79, 2023 (<a href="https://arxiv.org/html/2211.02489v2">arXiv:2211.02489v2</a>): integrates cross-frame coherence-drift SRO tracking, per-bin linear phase compensation, and integer hop-slip alignment into online DANSE.</li>
+<li>Didier, P., van Waterschoot, T., Doclo, S., &amp; Moonen, M., <em>Sampling Rate Offset Estimation and Compensation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Acoustic Sensor Networks</em>, <em>IEEE Open Journal of Signal Processing</em> 4, 71–79, 2023 (<a href="https://arxiv.org/html/2211.02489v2">arXiv:2211.02489v2</a>): integrates cross-frame coherence-drift SRO tracking, per-bin phase compensation, and whole-sample slips into online DANSE.</li>
 <li>Didier, P. et al., TI-GEVD-DANSE (EUSIPCO 2024, <a href="https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf">author manuscript</a>) and TI-DANSE$^+$ (<a href="https://arxiv.org/html/2506.20001v1">2025 conference paper</a>; <a href="https://arxiv.org/html/2506.02797v2">2026 extended preprint</a>): develop shared coordinate normalization for tree-based GEVD and root partial-sum fusion with broadcast-versioned statistics isolation.</li>
 <li>TI-dMWF (<a href="https://arxiv.org/html/2607.05561v1">2026 preprint</a>): derives a non-iterative two-pass tree-based distributed MWF under a global versus strictly-local uncorrelated source dichotomy.</li>
 <li>Musluoglu, C. &amp; Bertrand, A. (<em>Part I</em>) and Musluoglu, C., Hovine, C., &amp; Bertrand, A. (<em>Part II</em>), <em>A Unified Algorithmic Framework for Distributed Adaptive Signal Fusion</em>, <em>IEEE Transactions on Signal Processing</em> 71, 1863–1878 &amp; 1879–1894, 2023; together with Markovich-Golan, S., Gannot, S., &amp; Cohen, I., <em>IEEE Transactions on Audio, Speech, and Language Processing</em> 21(2), 343–356, 2013 (EUSIPCO 2012): unify distributed MWF, MVDR, GEVD, and constrained LCMV under the DASF projected-subspace framework and formulate distributed multi-constraint GSC/LCMV.</li>

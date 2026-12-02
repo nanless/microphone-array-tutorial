@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""把 chapters/ 19 篇及 codes/chapters/ch00/research/ 6 篇 Markdown 建成静态站。
+"""把 chapters/ 21 篇及 codes/chapters/ch00/research/ 7 篇 Markdown 建成静态站。
 
 用法（报告根目录）：
     .venv/bin/python scripts/build_site.py
 
-产物：site/index.html（首页）+ site/00..17_*.html（18 篇正文/专题/附录），
-另有 site/research/index.html 和 5 篇独立研究页、主清单 109 个与独立实验合成 WAV，
+产物：site/index.html（首页）+ site/00a..18_*.html（20 篇正文/专题/附录），
+另有 site/research/index.html 和 6 篇独立研究页、主清单 109 个与独立实验合成 WAV，
 以及 4 个真实录音/派生 WAV；源码按章保存，发布 URL 保持原样。
-左侧边栏 = 首页 + 18 篇 + 每篇的二级及以下小节锚点，顶部面包屑，
+左侧边栏 = 首页 + 20 篇 + 每篇的二级及以下小节锚点，顶部面包屑，
 文末上一篇/下一篇（首页不输出该盒）。图片直接引用 ../figures/（不复制）。
 数学公式用 MathJax 渲染（离线时显示源码，页面顶部有提示）。
 """
@@ -198,6 +198,7 @@ def main_audio_sources():
     return result
 
 CHAPTERS = [
+    ("00a_quickstart.md", "入门前哨 · 15 分钟动手上手"),
     ("00_math-foundations.md", "第 0 章 · 全书数学基础与信号分析预备"),
     ("01_problem-definition.md", "第 1 章 · 问题定义与双耳启示"),
     ("02_basics-signal-model.md", "第 2 章 · 声音到达阵列时发生了什么"),
@@ -216,6 +217,7 @@ CHAPTERS = [
     ("15_target-extraction-diarization.md", "第 15 章 · 条件目标提取与多通道日志"),
     ("16_appendix-symbols-math.md", "第 16 章 · 附录 A：符号术语数学"),
     ("17_appendix-guide.md", "第 17 章 · 附录 B：路径地图与练习"),
+    ("18_appendix-advanced-math.md", "第 18 章 · 附录 C：进阶数学工具箱"),
 ]
 HOME_FNAME = "00_overview.md"
 COURSE_HOME_ROOT = ROOT / "scripts" / "course_home"
@@ -227,6 +229,7 @@ RESEARCH = [
     ("03_industrial_deployment.md", "工业音频实现研究"),
     ("04_source_reproduction.md", "源码获取与独立复现记录"),
     ("05_exercises_and_audio.md", "章节代码练习与音频实验"),
+    ("06_frontier_and_verification.md", "第 0 章核验与第 12–15 章前沿源码"),
 ]
 REPOSITORY_BLOB_BASE = "https://github.com/nanless/microphone-array-tutorial/blob/main/"
 LABEL_BY_FNAME = {f: l for f, l in CHAPTERS}
@@ -295,6 +298,7 @@ NARROW_TABLE_POLICIES = {
         ("对照支路", "目标响应", "归一噪声功率", "目标损伤"): (36, {1: 10, 2: 8, 3: 10, 4: 8}),
         ("对照支路", "目标损伤功率", "残余噪声功率", "总误差功率", "解析NMSE"): (46, {1: 10, 2: 9, 3: 9, 4: 9, 5: 9}),
         ("对照支路", r"PCM误差整数能量 $E$", "实际PCM MSE", "实际PCM NMSE"): (48, {1: 10, 2: 14, 3: 12, 4: 12}),
+        ("对照支路", "有效通道权重 $(w_0,w_1,w_2)$", "目标增益 $g$", "目标损伤功率", "残余噪声功率", "实际 PCM MSE / NMSE"): (64, {1: 10, 2: 14, 3: 8, 4: 10, 5: 10, 6: 12}),
     },
     SRC / "07_wpe-dereverberation.md": {
         ("nara-wpe 0.0.11 接口", "实际读取的旧帧", "当前观测减去预测值", "缓冲取点差异根源"): (52, {1: 12, 2: 12, 3: 13, 4: 15}),
@@ -337,17 +341,22 @@ NARROW_TABLE_POLICIES = {
         ("项目", "应写内容"): (30, {1: 6}),
         ("候选", "1500 Hz目标幅度保留", "3500 Hz噪声衰减（dB）", "对齐NMSE（dB）"): (44, {1: 6}),
         ("场景与候选", "目标整数能量D", "误差整数能量E", "实际PCM线性NMSE"): (50, {1: 8}),
+        ("候选", "实测噪声功率", r"目标响应偏差 $\varepsilon_H$", "WNG（dB）", "弥散场 DI（dB）", "三态评审结论"): (64, {1: 10, 2: 10, 3: 12, 4: 10, 5: 10, 6: 12}),
+        ("候选波束", "WNG（dB）", r"误差 $\varepsilon_H$", "扩散场 DI（dB）", "总 NMSE", "声学 / 整机三态判定"): (64, {1: 10, 2: 9, 3: 10, 4: 11, 5: 10, 6: 14}),
     },
     SRC / "16_appendix-symbols-math.md": {
         ("符号", "含义"): (34, {1: 8}),
         ("术语", "解释"): (32, {1: 8}),
         ("权重", "误差均方的逐项计算", "解析 MSE", "解析 NMSE（除以 $0.02$）"): (52, {1: 6}),
         ("输出", "实际整数误差平方和 $E_I$", "实际 PCM MSE", "实际 PCM NMSE"): (50, {1: 6}),
+        ("权重方案", "误差均方逐项分解", "解析 MSE", "实际 PCM MSE", "解析 NMSE", "实际 PCM NMSE"): (66, {1: 8, 2: 18, 3: 10, 4: 10, 5: 10, 6: 10}),
     },
     SRC / "17_appendix-guide.md": {
         ("声源位置", "距离 (m)", "真方位 (°)", "$T_{20}$ 外推 $T_{60}$ (s)", "DRR (dB)", "SRP 方位 (°)", "绝对误差 (°)"): (64, {1: 8}),
+        ("声源位置", "距离 (m)", "真方位 (°)", "$T_{20}$ 法混响时间 (s)", "DRR (dB)", "SRP 方位 (°)", "绝对误差 (°)"): (64, {1: 8}),
         ("声源位置", "完整 WAV 帧数", "前 1 秒 SRP 方位", "整段 SRP 方位", "后者减前者"): (60, {1: 8}),
         ("完整输出", "整数误差平方和 $E$", "实际PCM MSE", "实际PCM NMSE"): (48, {1: 6}),
+        ("反射信道类型", r"$2000\ \mathrm{Hz}$ / $4000\ \mathrm{Hz}$ 反射增益平方", "解析 MSE", "实际 PCM MSE", "解析 NMSE", "实际 PCM NMSE"): (66, {1: 10, 2: 16, 3: 10, 4: 10, 5: 10, 6: 10}),
         ("排障阶段", r"残余回声 $P_{\mathrm{echo}}$", r"残余混响 $P_{\mathrm{rev}}$", "传感器噪声 $P_v$", r"总干扰 $P_{\mathrm{dist}}$", "输出 SINR（dB）"): (58, {1: 12}),
     },
     RESEARCH_ROOT / "01_spatial_and_tracking.md": {
@@ -364,6 +373,7 @@ NARROW_TABLE_POLICIES = {
     RESEARCH_ROOT / "05_exercises_and_audio.md": {
         ("候选", "1500 Hz 幅度保留，浮点 / PCM", "3500 Hz 衰减，浮点 / PCM（dB）"): (44, {1: 8, 2: 18, 3: 18}),
         ("候选", "对齐后整体 NMSE，浮点（dB）", "对齐后整体 NMSE，PCM（dB）"): (44, {1: 8, 2: 18, 3: 18}),
+        ("方案", "目标增益", "目标损伤功率", "残余噪声功率", "解析 NMSE", "实际 PCM NMSE"): (72, {1: 12, 2: 10, 3: 13, 4: 13, 5: 12, 6: 12}),
         ("控制", "目标增益", "目标损伤功率", "残余噪声功率", "总误差功率", "解析NMSE"): (72, {1: 12, 2: 10, 3: 13, 4: 13, 5: 13, 6: 11}),
         ("输出", "PCM误差整数能量E", "实际PCM MSE", "实际PCM NMSE"): (54, {1: 10, 2: 17, 3: 14, 4: 13}),
         ("协议", "首次确认事件可用时刻（s）", "退役帧与可用时刻", "再次确认可用时刻（s）", "已确认发布帧数/总帧数"): (66, {1: 12, 2: 14, 3: 14, 4: 14, 5: 12}),
@@ -372,6 +382,7 @@ NARROW_TABLE_POLICIES = {
         ("文件", "输出整数能量E_y", "误差整数能量E_e", "实际PCM功率E_y/D", "实际PCM总MSE E_e/D", "实际PCM NMSE"): (72, {1: 8, 2: 13, 3: 13, 4: 13, 5: 13, 6: 12}),
         ("实际文件/通道", "整数能量E", "每通道分母D", "实际PCM均方"): (50, {1: 14, 2: 11, 3: 13, 4: 12}),
         ("条件", "单声道源", "双通道人工响应输出"): (46, {1: 6}),
+        ("题号", "独立核验要点", "关键数值与边界"): (44, {1: 6}),
         ("题号", "输入和计算", "能支持的结论"): (36, {1: 6}),
         ("输出", "解析MSE", "实际PCM误差整数平方和$E$", "实际PCM MSE", "实际PCM NMSE"): (60, {1: 6}),
         ("完整输出", "解析稳态MSE", "实际PCM整数误差平方和 $E$", "实际PCM MSE", "实际PCM NMSE"): (60, {1: 6}),
@@ -1310,6 +1321,10 @@ def source_digest():
               ROOT / "scripts" / "chapter_numbering.json",
               ROOT / "scripts" / "legacy_sequential_anchors.json",
               ROOT / "scripts" / "code_layout.py",
+              ROOT / "scripts" / "make_concept_figures.py",
+              ROOT / "scripts" / "concept_figures_part1.py",
+              ROOT / "scripts" / "concept_figures_part2.py",
+              ROOT / "scripts" / "concept_figures_part3.py",
               ROOT / "scripts" / "make_math_figures.py",
               ROOT / "scripts" / "make_figures.py",
               ROOT / "scripts" / "make_aec_figures.py",
@@ -1648,6 +1663,7 @@ def render(md_text, source_path=None):
             labels = tuple(unescape(re.sub(r'<[^>]+>', '', value)).strip() for value in headers)
             readable = labels in {
                 ("输出", "阶跃前浮点 MSE", "阶跃前 PCM MSE", "阶跃后浮点 MSE", "阶跃后 PCM MSE"),
+                ("输出", "阶跃前 $P_d$ / $P_v$", "阶跃前总 MSE", "阶跃后 $P_d$ / $P_v$", "阶跃后总 MSE"),
                 ("支路", "噪声功率来源", "能检查的问题"),
             }
             return '<table'+(' class="noise-readable-table"' if readable else '')+'>'+inner+'</table>'
@@ -1784,7 +1800,7 @@ def render(md_text, source_path=None):
         return m.group(0)
 
     html = map_table_cell_text(html, lambda text: re.sub(
-        r'(^|[\s>(])((?:0\d|1\d)_[^<\s)"]+\.md)', bare_link, text))
+        r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text))
     return html, counter[0]
 
 

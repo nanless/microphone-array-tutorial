@@ -1,5 +1,7 @@
 # 真实阵列录音练习 R01：相关噪声与零时延平均
 
+> English reference: [codes/chapters/README_EN.md#real-audio-r01](https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md#real-audio-r01)
+
 这组文件取自 DEMAND 1.0 的 NRIVER 场景，是麦克风阵列实际录下的溪流水声，
 不是合成语音、房间脉冲响应卷积或分别录制的单麦拼接。练习比较两路和十六路
 零时延等权平均的数字功率，检验“各通道互不相关”这一简化条件。

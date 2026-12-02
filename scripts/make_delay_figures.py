@@ -60,60 +60,61 @@ def main():
     report_path = ROOT/'codes/chapters/ch07/reports/figure70_prediction_delays.json'
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+'\n', encoding='utf-8')
-    fig, axes = plt.subplots(2, 2, figsize=(10.6, 8.3), constrained_layout=True)
+    fig = plt.figure(figsize=(9.4, 5.6), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.35, 0.78])
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_c = fig.add_subplot(gs[1, :])
+
     t = np.arange(6, 10)
     for offset, key, color, marker, label in (
-            (-.14, 'reference', C_BLUE, 'o', '当前参考'),
-            (0., 'common_history', C_RED, 's', '统一历史：同源时刻'),
-            (.14, 'aligned_history', C_GREEN, '^', '校正历史 q[t]=s[t−6]（隔 3 单位）')):
+            (-.16, 'reference', C_BLUE, 'o', '当前参考'),
+            (0., 'common_history', C_RED, 's', '统一历史（同源时刻）'),
+            (.16, 'aligned_history', C_GREEN, '^', '校正历史 q[t]=s[t−6]（隔 3 步）')):
         values = report['source_time_control'][key]
-        axes[0, 0].vlines(t+offset, 0, values, colors=color, linewidth=2)
-        axes[0, 0].plot(t+offset, values, marker, color=color, label=label)
-    axes[0, 0].set(title='(a) E07-19 四点手算：统一历史可含当前目标',
-                   xlabel='接收时间索引 t / 无量纲单位', ylabel='给定脉冲幅度',
-                   xticks=t, ylim=(-.13, 1.72))
-    axes[0, 0].legend(loc='upper right', fontsize=10)
+        ax_a.vlines(t+offset, 0, values, colors=color, linewidth=2.2)
+        ax_a.plot(t+offset, values, marker, color=color, markersize=6.5, label=label)
+    ax_a.set(title='(a) 源时刻对齐：统一历史含当前目标',
+             xlabel='接收时间索引 t', ylabel='脉冲幅度',
+             xticks=t, xlim=(5.45, 9.55), ylim=(-.12, 1.72))
+    ax_a.legend(loc='upper right', fontsize=9.8, framealpha=0.95)
+    ax_a.grid(axis='y', alpha=.22)
+    ax_a.set_axisbelow(True)
+
     begin, end = 1536, 3072
     times = np.arange(end-begin)/16000*1000
     for key, label, color, style in (
-            ('reference', '当前参考（实际 PCM）', C_BLUE, '-'),
-            ('common_history', '统一历史：与参考逐点相同', C_RED, '--'),
-            ('aligned_history', '校正历史（延迟 48 ms，脉冲 48–56 / 80–88 ms）', C_GREEN, '-.')):
-        axes[0, 1].plot(times, signals[key][0, begin:end], style,
-                        color=color, linewidth=1.2, label=label)
-    axes[0, 1].set(title='(b) E07-19 同一接收时轴：一个 96 ms 周期',
-                   xlabel='从第 1536 点起 / ms', ylabel='PCM 解码幅度',
-                   xlim=(0, 96), ylim=(-.14, .26))
-    axes[0, 1].legend(loc='upper left', fontsize=10)
+            ('reference', '当前参考', C_BLUE, '-'),
+            ('common_history', '统一历史（与参考重合）', C_RED, '--'),
+            ('aligned_history', '校正历史（延后 48 ms）', C_GREEN, '-.')):
+        ax_b.plot(times, signals[key][0, begin:end], style,
+                  color=color, linewidth=1.35, label=label)
+    ax_b.set(title='(b) 同一接收时轴波形（一个 96 ms 周期）',
+             xlabel='相对时间 / ms', ylabel='波形幅度',
+             xlim=(0, 96), ylim=(-.14, .24))
+    ax_b.legend(loc='upper left', fontsize=9.8, framealpha=0.95)
+    ax_b.grid(axis='y', alpha=.22)
+    ax_b.set_axisbelow(True)
+
     values = [report['pcm_integer_errors'][k]['nmse']
               for k in ('common_residual', 'aligned_residual')]
-    bars = axes[1, 0].bar([0, 1], [1, 0], width=.5, color=[C_RED, C_GREEN],
-                          alpha=.35, edgecolor='#1E242B', linewidth=0.6,
-                          label='给定对照的解析误差')
-    for bar, hatch in zip(bars, ('//', '..')):
+    y_pos = np.array([1, 0])
+    bars = ax_c.barh(y_pos, [1.0, 0.0], height=0.46, color=[C_RED, C_GREEN],
+                     alpha=.42, edgecolor='#1E242B', linewidth=0.7,
+                     label='解析参考误差')
+    for bar, hatch in zip(bars, ('/', '.')):
         bar.set_hatch(hatch)
-    axes[1, 0].plot([0, 1], values, 'ko', markersize=7, label='实际 PCM 的 E/D')
-    axes[1, 0].set(title='(c) E07-19 目标误消：共同参考、29184 点',
-                   xticks=[0, 1], xticklabels=['统一历史：g=1', '校正历史：g=0'],
-                   ylabel='参考归一误差 E/D / 无量纲', ylim=(-.1, 1.45))
-    axes[1, 0].text(.5, 1.15, 'D = 9715561194\n不拟合输出增益或时延',
-                    ha='center', va='center', fontsize=10)
-    axes[1, 0].legend(loc='center right', fontsize=10)
-    decay = report['power_decay_control']
-    axes[1, 1].semilogy(decay['hops'], decay['relative_power'], color=C_BLUE,
-                        label='正确：功率每帧乘 0.831764')
-    axes[1, 1].semilogy(decay['hops'], decay['wrong_amplitude_factor_used_as_power'],
-                        '--', color=C_RED, label='错误：把幅度倍率用于功率')
-    axes[1, 1].set(title='(d) E07-18 独立自由衰减模型：T60=0.6 s',
-                   xlabel='已停止激励后的 8 ms 步数', ylabel='相对晚期谱功率',
-                   xlim=(0, 75), ylim=(5e-7, 3))
-    axes[1, 1].text(73, 7e-5, '−60 dB', ha='right', fontsize=10, color=C_BLUE)
-    axes[1, 1].text(73, .02, '只有 −30 dB', ha='right', fontsize=10, color=C_RED)
-    axes[1, 1].legend(loc='upper right', fontsize=9)
-    for ax in axes.flat:
-        ax.grid(axis='y', alpha=.2)
-        ax.set_axisbelow(True)
-    fig.suptitle('图70  保护延迟先核源时刻；晚期衰减先核功率单位（E07-18～19）')
+    ax_c.plot(values, y_pos, 'ko', markersize=7.2, zorder=4, label='实测 PCM 误差')
+    ax_c.text(values[0] + 0.035, 1, f'{values[0]:.2f}', ha='left', va='center', fontsize=10.5, color=C_RED)
+    ax_c.text(values[1] + 0.035, 0, f'{values[1]:.2f}', ha='left', va='center', fontsize=10.5, color=C_GREEN)
+    ax_c.set(title='(c) 目标误消验证：归一化参考误差',
+             yticks=[0, 1], yticklabels=['校正历史 (g = 0)', '统一历史 (g = 1)'],
+             xlabel='参考归一化误差 NMSE', xlim=(-0.05, 1.24), ylim=(-0.55, 1.55))
+    ax_c.legend(loc='lower right', fontsize=9.8, framealpha=0.95)
+    ax_c.grid(axis='x', alpha=.22)
+    ax_c.set_axisbelow(True)
+
+    fig.suptitle('图70  预测保护延迟的源时刻对齐与目标误消验证')
     finalize_figure(fig)
     metadata = {'SourceScript': 'scripts/make_delay_figures.py',
                 'SourceScriptDigest': report['source_sha256']['scripts/make_delay_figures.py'],

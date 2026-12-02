@@ -137,7 +137,7 @@ class ReferencePublicationTests(unittest.TestCase):
             (build_site.SRC/'06_aec.md', '| 抽头点 |', 48, 'Smart PA'),
             (build_site.SRC/'06_aec.md', '| # | 测试项 |', 54, 'STFE'),
             (build_site.RESEARCH_ROOT/'05_exercises_and_audio.md', '| 文件 | 取点或输出 |', 60, '播放增益之前'),
-            (build_site.RESEARCH_ROOT/'05_exercises_and_audio.md', '| 取点或输出 | 切换窗整数E |', 52, '8589947251'),
+            (build_site.RESEARCH_ROOT/'05_exercises_and_audio.md', '| 方案 | 目标增益 |', 72, '健康 MVDR 权重'),
         )
         for source, header, budget, value in cases:
             with self.subTest(source=source.name, header=header):

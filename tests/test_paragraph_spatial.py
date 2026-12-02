@@ -120,7 +120,7 @@ class SpatialParagraphTest(unittest.TestCase):
 
     def test_mask_beamforming_keeps_three_open_source_checks_separate(self):
         source, path = chapter_fragment(
-            "05_beamforming.md", "上线前务必核对三处常见接口语义差异：", "### 5.10 波束形成算法总对比"
+            "05_beamforming.md", "上线前建议核对三处常见接口语义差异：", "### 5.10 波束形成算法总对比"
         )
         html, lists = rendered_lists(source, path)
         self.assertEqual([len(items) for items in lists], [3])
@@ -188,14 +188,14 @@ class SpatialParagraphTest(unittest.TestCase):
         source, path = chapter_fragment("04_doa-estimation.md", "思想三步", "**正交性成立的三步证明**")
         html, lists = rendered_lists("**MUSIC思想三步" + source, path)
         self.assertEqual([len(items) for items in lists], [3])
-        self.assertIn(r"\tag{4-15}", lists[0][2])
+        self.assertIn(r"\tag{4-16}", lists[0][2])
         self.assertNotIn("<pre>", html)
 
         nf_source, nf_path = chapter_fragment(
             "04_doa-estimation.md", "**锚点算法：角度 × 距离球面扫描**", "**结果与不可观测边界**"
         )
         nf_html, _ = render("**锚点算法：角度 × 距离球面扫描**" + nf_source, nf_path)
-        self.assertIn(r"\tag{4-29}", nf_html)
+        self.assertIn(r"\tag{4-13}", nf_html)
         self.assertIn("分母为 $3$", nf_html)
         self.assertNotIn("<pre>", nf_html)
 

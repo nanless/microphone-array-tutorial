@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](THIRD_PARTY_EN.md)
 
-此索引包含 129 个 Git 上游项目；已在 `codes/chapters/ch00/upstream/_downloads/` 取得 112 个独立源码工作区。2026-11-11 新增 openMHA v4.18.1 的双耳波束形成选集；2026-11-17 新增 spharpy、sofar、spaudiopy、anf-generator、rir-generator、sc-wind-noise-generator、ci-sdr、py-motmetrics、oboe、p808、dasf-toolbox、wesep 与 gtcrn 共 13 项固定纯文本源码选集。原有索引核实于 2026-09-22，新增 RLS/Kalman AEC 来源核实于 2026-09-23。其中 pyaec、PFDKF 与 Subband_Kalman_AEC 于 2026-09-24 按固定提交取得指定源码和许可文件，DiCoW v1 演示与 TS-ASR-Whisper v1 训练源码于 2026-09-28 按固定提交取得。2026-09-30 新增原作者湿空气声速模型，2026-10-01取得SAID及NeMo WPE固定源码，2026-10-02取得TAC四文件，2026-10-04另取得作者WOLA-DANSE、paderwasn与TI-DANSE+ batch三个限定源码选集，并取得WASN的11个与LibriCSS的27个源码/说明/许可文件。
+本索引登记 **129 个 Git 上游项目**（其中 **112 个**已在 `codes/chapters/ch00/upstream/_downloads/` 建立独立本地源码工作区），另在 [`ARCHIVE_SOURCES.lock.json`](ARCHIVE_SOURCES.lock.json) 单独登记 **2 个官方源码归档**（`HARKTOOL5 3.5.0` 与 `Vo RFS tracking toolbox`）。最新快照与逐项核实日期以 [`SOURCES.lock.json`](SOURCES.lock.json) 和 [`SOURCE_STATUS.json`](SOURCE_STATUS.json) 为准（截至 2026-11-17，包含 `openMHA v4.18.1` 双耳波束选集与 `spharpy`/`sofar`/`spaudiopy`/`anf-generator`/`rir-generator`/`sc-wind-noise-generator`/`ci-sdr`/`py-motmetrics`/`oboe`/`p808`/`dasf-toolbox`/`wesep`/`gtcrn` 共 13 项纯文本源码选集）。
 
-当前离线核验逐条比较完整源码包含规则及32条扩展名排除规则：89项通过（含 openMHA 及 2026-11-17 新增 13 项）、22项旧工作区仅有20条排除规则而记为 `source_selection_mismatch`、17项仅登记来源。AEC Challenge 的5个真实录音有本地变动，保留为1项失败。旧工作区不自动补规则或覆盖内容。pystoi 是软件作者维护的 Python 实现，不称为原论文作者的官方 Python 程序。获取状态与完整提交见 [SOURCE_STATUS.json](SOURCE_STATUS.json) 和 [SOURCES.lock.json](SOURCES.lock.json)。状态报告由获取工具离线生成；不能用源码获取结果证明新增项目已运行。
+当前离线核验逐条比较完整源码包含规则及 32 条扩展名排除规则：**89 项通过**、**22 项旧工作区**仍沿用 20 条排除规则而记为 `source_selection_mismatch`、**17 项仅登记来源**、**1 项失败**（`aec-challenge` 缓存中 5 个录音存在本地变动，保留原样不自动覆盖）。`pystoi` 是软件作者维护的 Python 实现，并非原 STOI 论文作者官方程序。状态报告由获取工具离线生成，源码核验通过不表示外部项目已运行。
 
 “已取得”表示本地存在独立来源工作区；是否符合当前提交、工作区状态、指定入口和完整选集政策，以状态报告分别判断。取得源码不表示已经安装依赖、编译、运行训练、取得权重、完成声学测试或取得产品使用资格。每项的完整入口和限制保存在锁定清单；逐算法解释、最小实验和失效条件见[研究手册](research/README.md)。
 
@@ -30,7 +30,7 @@ SMP-PHAT 的本地实验额外使用 FFTW 3.3.10 单精度静态库。它是构�
 | 项目与固定版本 | 对应算法或工程功能 | 代码许可摘要 | 本地获取范围 |
 |---|---|---|---|
 | [Hybrid-TDOA作者链接](https://github.com/AISLAB-sustech/Hybrid-TDOA-Multi-Calib/tree/4cc21cb06b9f82f83cc90d65a418f2b100748254) | 时间/空间TDOA、DOA与里程计的异步多阵列位姿/时钟标定 | NOASSERTION；2026-10-04根列表及四许可候选请求未建立代码许可 | 仅索引固定提交和入口，未建立受管理本地工作树、未复制出版源码/音频/数据；原文件静态观察与未执行边界见空间研究§39.10 |
-| [作者WOLA-DANSE](https://github.com/AlexanderBertrandLab/Old_Code/tree/a24b73fcd2dc028659535d07bb08068b06108616) | v1.4有限WOLA、VAD统计、内/外权重时序 | `.m`文件头2010版权及三再分发条件，未标为标准BSD3 | 固定17586字节原`.m`已取得；不取四数据ZIP，不运行原MATLAB。14静态合同与独立数学控制另记 |
+| [作者WOLA-DANSE](https://github.com/AlexanderBertrandLab/Old_Code/tree/a24b73fcd2dc028659535d07bb08068b06108616) | v1.4有限WOLA、VAD统计、内/外权重时序 | `.m`文件头2010版权及三再分发条件，未标为标准BSD3 | 固定17586字节原`.m`已取得；不取四数据ZIP，不运行原MATLAB。14项静态规范与独立数学对照另记 |
 | [paderwasn](https://github.com/fgnt/paderwasn/tree/cd7054fcf72da637e4a5e11f035e8979691faf70) | OnlineWACD、DWACD、STO及同步/波束源码 | MIT，固定根LICENSE原样保留 | 同步目录、source_extraction和直接实验入口已取；3原AST helper执行16例，不等于完整SRO/STO估计器或语音整链 |
 | [作者TI-DANSE+ batch](https://github.com/p-didier/tidanseplus_batch/tree/0fcc0da19ce9e50bafc978ce1f315bac610d4c0b) | 2025批量协方差与拓扑更新实验 | 同提交根LICENSE为MIT2026，README为GPL3-or-later2025；声明冲突如实保留 | 源码、配置和两许可声明已取到忽略独立工作区供研究；不随本书分发，不声称单一许可或运行原实验 |
 | [p-didier/danse](https://github.com/p-didier/danse/tree/3f08ffd6e578a8c5301e9310d29dc31112eb20f7) | Python DANSE/GEVD、采样时钟研究参考 | 固定完整85成员树无主项目许可文件 | 仅固定来源索引；不从pyANFgen子模块借许可，不取主源码/数据或运行 |
@@ -38,7 +38,7 @@ SMP-PHAT 的本地实验额外使用 FFTW 3.3.10 单精度静态库。它是构�
 | [LibriCSS官方评测工具](https://github.com/chenzhuo1011/libri_css/tree/9e3b7b0c9bffd8ef6da19f7056f3a2f2c2484ffa) | 数据准备、VAD与ASR接口、连续会议和分段语音评分 | 根MIT及所含py-webrtcvad MIT原文保留；原WebRTC声明尾部截于`DAMAG`，不补写或称完整 | 27个源码/说明/许可文件，69954字节；不取CTM/STM/GLM、音频、模型或外部工具，不安装或执行原整链 |
 | [Speed of sound in air](https://github.com/RobertoGavioso/Speed-of-sound-in-air/tree/5c7e6652cf2fd7b4c52e83d8fa3782b3c56e61de) | 2025湿空气声速与不确定度模型，供环境校准研究 | 根GPLv3文本；未核得项目级or-later声明，LabVIEW运行时独立 | 2026-09-30取得43个VI图形源码、ReadMe和LICENSE，45文件共2147682字节；省略EXE和独立许可论文PDF。VI框图未读取、模型未执行；源使用需要LabVIEW晚于2016的64位版本 |
 | [SAID](https://github.com/IN03X/SAID/tree/cf52ede4f38361cdbb03aa93c8254109583dfe2b) | Audio2Sph球面方向编码、Sph2Imaging逐源能量图与类别、DCASE 2026 Track A压缩提交 | 原创源MIT，所列第三方组件MIT/Apache-2.0；权重独立非商业研究条款，AudioMAE权重CC BY-NC 4.0 | 固定源码选集及完整LICENSES/第三方声明已取得；未取检查点或said/demo_data，未运行网络、训练或榜单评测；原压缩单文件实验范围见空间研究 |
-| [TAC作者单阶段FaSNet变体](https://github.com/yluo42/TAC/tree/e3373b73358a96af6f64fdbe25327def8d6bd973) | 共享通道变换、平均和拼接；与参考通道封装分别核对 | README声明CC BY-NC-SA 3.0 US，固定树无独立LICENSE；不能误称MIT或自由商用 | 2026-10-02取得README、FaSNet.py、utility/__init__.py、utility/models.py四文件，只在忽略的独立工作区保留；静态合同核查未执行Torch网络，不取音频/模型/训练数据 |
+| [TAC作者单阶段FaSNet变体](https://github.com/yluo42/TAC/tree/e3373b73358a96af6f64fdbe25327def8d6bd973) | 共享通道变换、平均和拼接；与参考通道封装分别核对 | README声明CC BY-NC-SA 3.0 US，固定树无独立LICENSE；不能误称MIT或自由商用 | 2026-10-02取得README、FaSNet.py、utility/__init__.py、utility/models.py四文件，只在忽略的独立工作区保留；静态接口核查未执行Torch网络，不取音频/模型/训练数据 |
 | [pyroomacoustics](https://github.com/LCAV/pyroomacoustics/tree/0dd39f2614b7fc44b2cc63dbe7d60f4641068890) | 房间仿真、STFT、DOA、波束、盲分离及通用 RLS/BlockRLS 自适应滤波；后者不是完整 AEC 链路 | MIT | 已取得独立源码 |
 | [LOCATA I/O](https://github.com/cevers/sap_locata_io/tree/632468f49b13ca5a9f2f51c064d91183c06622fa) | MATLAB读写、真值/坐标及MUSIC基线的固定原源码 | 15个选中文件各自头声明ODC-BY1.0；不推广到完整库或数据 | 2026-10-05取得15文本82549B，原blob/HEAD/许可和选集核对；未运行MATLAB或录音，静态时间/坐标差异见空间研究§61.4 |
 | [LOCATA eval](https://github.com/cevers/sap_locata_eval/tree/2787cdabf21bc96453c0d4f3c66db9c9c9f40434) | 活动、关联、集合误差及时效评价的固定原源码 | 14作者.m头声明ODC-BY1.0，munkres源码/许可为BSD两条款 | 2026-10-05取得16文本128834B；排除未授权/MathWorks内部文件，非独立运行闭包，未官方评分或取得数据 |
@@ -58,7 +58,7 @@ SMP-PHAT 的本地实验额外使用 FFTW 3.3.10 单精度静态库。它是构�
 | [torchaudio](https://github.com/pytorch/audio/tree/b85c99ccac635a06b1afaf5284bf4c1a00c1f9b5) | SoudenMVDR 教程与多通道接口 | BSD-2-Clause | 已取得独立源码 |
 | [openMHA v4.18.1](https://github.com/HoerTech-gGmbH/openMHA/tree/0b9f087e514f9cc0a901fcde9db17de35f9ec438) | 四麦双耳配置、附带的固定滤波系数表、`acSteer` 装载和 `steerbf` 逐频应用 | 项目 AGPL-3.0；保留根 `COPYING` 和源码声明；附带文本表不等于原始 HRIR 库的许可 | 10 个文本，共 5,904,110 字节，已核固定提交、完整选集及原文件字节；未取示例录音、原始 HRIR 或可执行文件，未构建、运行或测设备 |
 | [MeCo作者核心](https://github.com/rlaehghks5/MECO/tree/375ac4dee2a8e193aaa48553289499a6f43d93e6) | 一步平均流纠正、训练/评价接口 | MIT核心；不纳入Apache助手/NVIDIA NC CUDA，权重与数据另核 | 16原文本95305B部分选集已取得；非独立软件、未训练或执行模型；静态边界见增强N19 |
-| [OverIVA作者实现](https://github.com/onolab-tmu/overiva/tree/1cb3189112889ebfe2ccbbde0f55b1db6020fc48) | 过定目标与高斯背景、PCA对照 | MIT；完整原版权与通知保留 | 四文件固定选集已取得；轴序与入口静态核查，未运行论文仿真或取得数据；E08-31为独立给定约束计算 |
+| [OverIVA作者实现](https://github.com/onolab-tmu/overiva/tree/1cb3189112889ebfe2ccbbde0f55b1db6020fc48) | 过定目标与高斯背景、PCA对照 | MIT；完整原版权与通知保留 | 四文件固定选集已取得；轴序与入口静态核查，未运行论文仿真或取得数据；E08-23为独立给定约束计算 |
 | [piva](https://github.com/fakufaku/piva/tree/7fa273e9aa597aba57067aef2e7b6c999dadef26) | AuxIVA、OverIVA、FIVE 与更新规则 | GPL-3.0 | 已取得独立源码 |
 | [meeteval](https://github.com/fgnt/meeteval/tree/6e3dc81284f2d6928f7ef9e620fd3b6906daa429) | 说话人、排列及时间约束的会议评分 | MIT | 已取得独立源码 |
 | [kaldialign](https://github.com/pzelasko/kaldialign/tree/06ac40f03c3d368932adf8536965a088d54189b1) | MeetEval相关编辑距离路径的Python/C++编译依赖；源自Kaldi对齐代码 | Apache-2.0；构建还需另核pybind11依赖及其条款 | 已取得源码选集并核验提交/范围；未构建、安装或运行评分接口 |
@@ -75,10 +75,10 @@ SMP-PHAT 的本地实验额外使用 FFTW 3.3.10 单精度静态库。它是构�
 | [sound-field-analysis](https://github.com/AppliedAcousticsChalmers/sound_field_analysis-py/tree/4b03ee123d98370c55f744c4f8d7c955fbc099f1) | 球谐变换、径向滤波及球阵声场 | MIT | 已取得独立源码 |
 | [spherical-array-processing](https://github.com/polarch/Spherical-Array-Processing/tree/f192aac652b023ee4ab8673adce20ec13bf5450c) | 球谐编码、SH-MVDR/LCMV/MUSIC/ESPRIT | BSD-3-Clause | 已取得独立源码 |
 | [spatial-audio-framework](https://github.com/leomccormack/Spatial_Audio_Framework/tree/18fd5aba46e20787b51f28f7197a68506c965c07) | C/C++ 球阵处理、功率图、HRIR/HRTF 与可选追踪 | ISC core；本轮saf_tracker文件头GPL-2.0-or-later，其他模块逐文件核对 | 已取得独立源码 |
-| [libmysofa](https://github.com/hoene/libmysofa/tree/6cc5b15a73e9bd97810d03767082edda7f315881) | SOFA读取、HRIR方向插值与归一化接口 | BSD-3-Clause，第三方源码声明分别保留 | 已取得源码子集；原归一化两人工输入及零能量退化见[原报告](../ch01/reports/libmysofa_loudness.json)；原interpolate/tools五人工控制及公共延迟保持失败见[独立插值报告](../ch01/reports/libmysofa_interpolation.json)；未运行SOFA解析/自动查询/单位转换/完整渲染，不含测量数据 |
+| [libmysofa](https://github.com/hoene/libmysofa/tree/6cc5b15a73e9bd97810d03767082edda7f315881) | SOFA读取、HRIR方向插值与归一化接口 | BSD-3-Clause，第三方源码声明分别保留 | 已取得源码子集；原归一化两人工输入及零能量退化见[原报告](../ch01/reports/libmysofa_loudness.json)；原interpolate/tools五项人工对照及公共延迟保持失败见[独立插值报告](../ch01/reports/libmysofa_interpolation.json)；未运行SOFA解析/自动查询/单位转换/完整渲染，不含测量数据 |
 | [pyfar](https://github.com/pyfar/pyfar/tree/0bfe1e8b7d71ab83edd3ea3b5fab7b28761d114a) | 指数扫频、频带受限谱反卷积、信号与频谱单位接口 | MIT，保留作者声明；测量数据许可另核 | v0.8.1固定源码已取得；未安装、未运行或实机测量 |
 | [frida-original](https://github.com/LCAV/FRIDA/tree/ff5d51e498805b862c342dd216ccfffb22444b7f) | FRIDA 原论文仿真和录音实验 | MIT | 已取得独立源码 |
-| [acoular](https://github.com/acoular/acoular/tree/13d3d7df74ac1a8135c7ec71da098cbbc03d8652) | DAMAS、CLEAN-SC、CMF 与移动声源成像 | BSD-3-Clause | 已取得独立源码 ；完整选集不匹配与本轮所用原文件身份分开；21项限定原方法控制保留8项目标差异，CMF估计器未运行，见[成像合同](research/01_spatial_and_tracking.md#imaging-contract-audit) |
+| [acoular](https://github.com/acoular/acoular/tree/13d3d7df74ac1a8135c7ec71da098cbbc03d8652) | DAMAS、CLEAN-SC、CMF 与移动声源成像 | BSD-3-Clause | 已取得独立源码；完整选集不匹配与所用原文件身份分开；21项限定原方法对照保留8项目标差异，CMF估计器未运行，见[成像接口审计](research/01_spatial_and_tracking.md#imaging-contract-audit) |
 | [lib-voice](https://github.com/xmos/lib_voice/tree/c9f1a9bf95cd88c7950adf4bf631c217f900ad25) | XMOS AEC、IC、NS、AGC 语音前端 | XMOS Public Licence v1 | 已取得独立源码 |
 | [sof](https://github.com/thesofproject/sof/tree/b6c6a05d52536313fe8e8752b1c4e069b1cc4002) | DSP 固件、拓扑与音频缓冲 | BSD-3-Clause and per-file licenses | 已取得独立源码 |
 | [alsa-lib](https://github.com/alsa-project/alsa-lib/tree/f84cd4ced7b36fddb8e4ee24404cf7c091d27020) | PCM 设备、采样格式及环形缓冲 | LGPL-2.1; see individual file notices | 已取得独立源码 |
@@ -170,7 +170,7 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 - **NKF-AEC、FN-SSL/IPDnet、DCASE 2022/2025 基线**：完整授权依据或第三方声明尚未建立，保留官方源码定位，不从“公开可见”推断完整使用与分发权限。
 - **NOTSOFAR-1、DNS、AEC 和 CHiME**：代码与数据的条款分开。NOTSOFAR-1 的 README 还对 dev-set-2 作了移除及用途说明，不能只看根目录数据许可便假定所有历史版本均可取得。推理脚本可能自动下载模型和数据，本次未执行。
 - **S4M、AudioSep、SGMSE、StoRM、ArrayDPS**：取得模型定义或推理代码，不等于取得完整训练配方、检查点与训练语料。是否因果及运行速度也必须绑定配置再测。
-- **ArrayDPS 实际调用**：2026-10-01 核对固定 `separate.py`→`src/sampler_spatial_v1_reverb_iva_8kHz.py`→FCP/IVA/STFT；通用 `src/sampler.py` 不是这条分离入口。原驾驶器用干净源 SDR 控制试验停止，部署时不能照搬；研究和合同审计明确与原文仅用混合重构的 ML 选择分开。此次仅静态审计，未运行 Torch、权重或采样，代码 MIT 与各类模型/语料权利仍分别记录。
+- **ArrayDPS 实际调用**：核对固定 `separate.py`→`src/sampler_spatial_v1_reverb_iva_8kHz.py`→FCP/IVA/STFT；通用 `src/sampler.py` 不是这条分离入口。原驱动脚本用干净源 SDR 决定试验停止，部署时不可照搬；研究和接口审计明确与原文仅用混合重构的 ML 选择分开。此次仅静态审计，未运行 Torch、权重或采样，代码 MIT 与各类模型/语料权利仍分别记录。
 
 上述判断绑定表中提交。若要重新分发或用于产品，应读取相应提交的 LICENSE、COPYING、NOTICE、文件头及依赖许可；本表不是法律意见。本仓库原创代码采用 MIT 许可证（见根目录 `LICENSE`），原创教材正文、研究手册与教学插图采用 CC BY-NC-SA 4.0 许可证（见根目录 `LICENSE-DOCS`）；该双许可证仅覆盖本仓库原创内容，绝不改变上表任何第三方项目或公开声学数据集原有的许可条件，也不能据此替任何外部来源授予新的权利。
 
@@ -282,31 +282,30 @@ PRA的AuxIVA、ILRMA、FastMNMF/FastMNMF2、TRINICON，ssspy的回投影，以�
 | 来源与固定范围 | 本地状态 | 许可与解释边界 |
 |---|---|---|
 | [Vo RFS tracking toolbox](https://ba-tuong.vo-au.com/codes.html)，`vo-rfs-tracking-updated` | 作者ZIP共565949字节；已取得62个选定MATLAB/C源码及readme，逐字节核对通过；没有执行MATLAB或编译MEX | 包readme限学术/研究用途，逐文件声明保留；不能概括为可自由再分发的开源。选集只含线性高斯CPHD、GLMB、LMB、joint变体及直接公共函数，不含预编译MEX、图或数据 |
-| [SAF tracker](https://github.com/leomccormack/Spatial_Audio_Framework/tree/18fd5aba46e20787b51f28f7197a68506c965c07/framework/modules/saf_tracker) | 该次核查增加tracker和MEX包装入口，2026-09-28尚未编译执行；当前原step限定C合同另见[运行报告](../ch09/reports/upstream_tracking_contracts.json) | 被核查tracker文件头为GPL-2.0-or-later；RBMCDA用粒子表示关联等离散变量，给定关联后用Kalman处理连续位置，不等于普通位置粒子滤波 |
+| [SAF tracker](https://github.com/leomccormack/Spatial_Audio_Framework/tree/18fd5aba46e20787b51f28f7197a68506c965c07/framework/modules/saf_tracker) | 增加 tracker 与 MEX 包装入口；当前原 step 限定 C 接口审计另见[运行报告](../ch09/reports/upstream_tracking_contracts.json) | 被核查 tracker 文件头为 GPL-2.0-or-later；RBMCDA 用粒子表示关联等离散变量，给定关联后用 Kalman 处理连续位置，不等于普通位置粒子滤波 |
 | [Neural-SRP](https://github.com/egrinstein/neural_srp/tree/0ec639f028987ca3d9d3764331f6d65ff455f9a8) | 仅固定来源索引与有限选型候选；未获取源码/权重或运行 | 未建立代码许可；论文的CC BY不能代替仓库许可。训练/评测源数、阵列和任务边界不可由网络结构外推 |
 
 Vo归档SHA-256为`fb22c9edecb56049b7f8ede1e1522384f0c4e6bfb5e5577f3bd482f6367ef46a`。
 配套descriptor是作者下载页的固定快照，摘要为`a4903db625b19ed77c69b495b9655257bd3b1e7ebd3fe5d27bfcec52ef6d2984`；
-这两个值均为本次取得后本地计算，不是作者公布的独立校验值或数字签名。
-该次核查时，[归档锁表](ARCHIVE_SOURCES.lock.json)登记HARK与Vo两项，与当时97个Git项目分开计数。
+这两个值均为本地计算，不是作者公布的独立校验值或数字签名。[归档锁表](ARCHIVE_SOURCES.lock.json)登记 HARK 与 Vo 两项，与 Git 项目锁表分开计数。
 完整压缩包仍在忽略缓存中，包含未选取资产；只有选定工作树排除了二进制、图和数据。缓存及源码工作树不随本书提交推送。
 
 
 ## 第4章直达路径与产品接口的新增索引
 
-2026-10-04静态核两项完整提交及所读入口摘要，当时Git索引共109项、92个已取得工作区。两项新增都只索引，不取得发布源码、二进制或数据；当时状态17项index_only，既有失败和选集不匹配保留。
+以下两项仅登记固定提交与所读入口摘要，不自动取得发布源码、二进制或数据（当前全量统计见文首与 `SOURCE_STATUS.json`）：
 
-| 固定来源 | 许可与源码边界 | 本轮实际研究 |
+| 固定来源 | 许可与源码边界 | 静态源码核查范围 |
 |---|---|---|
-| [dprtf-ssl](https://github.com/Audio-WestlakeU/DP_RTF_SSL/tree/b83e6e672f8248a11feb326d44aef6a333cbc709) | NOASSERTION；四文件树未建立LICENSE/SPDX，作者版权不等于再分发许可 | 静态读README、DP_RTF.m、MCMT.m、stft.m；核16ms窗/4ms帧移、D=30对应120ms、可用PSD帧控制；未MATLAB/Octave或HRIR匹配 |
+| [dprtf-ssl](https://github.com/Audio-WestlakeU/DP_RTF_SSL/tree/b83e6e672f8248a11feb326d44aef6a333cbc709) | NOASSERTION；四文件树未建立LICENSE/SPDX，作者版权不等于再分发许可 | 静态读 README、DP_RTF.m、MCMT.m、stft.m；核 16 ms 窗 / 4 ms 帧移、D=30 对应 120 ms 与可用 PSD 帧门控；未运行 MATLAB/Octave 或 HRIR 匹配 |
 | [esp-sr-doa](https://github.com/espressif/esp-sr/tree/76581015af7075681814627a5bb03d2f3f328f8a) | 根许可限定Espressif产品；部分公开头Apache-2.0；核心链接libesp_audio_processor.a | 七入口SHA固定，核planar布局、坐标、频率配置、VAD冻结/旧角和测试分母648；未取得核心库/数据或设备运行 |
 
-逐算法模型、计算及限制见[空间研究58/59](research/01_spatial_and_tracking.md#sec-u-1ca23edba5)。当前来源锁保存各入口SHA；历史原报告仍绑定当时整锁及工具字节，不因新增两项改写旧实验记录。
+逐算法模型、计算及限制见[空间研究 §58～59](research/01_spatial_and_tracking.md#58-直达路径证据dpd筛选与dp-rtf不是同一计算)。当前来源锁保存各入口 SHA；历史原报告仍绑定当时整锁及工具字节，不因锁表扩充改写旧实验记录。
 
-本机静态研究另在Git忽略的`upstream/_downloads/.research-only/`保留两份固定原文件选集：DP-RTF四文件、ESP-SR七入口，逐blob/SHA核对并保留原许可声明。它们不随书发布，不是Git工作树或完整设备实现，未运行算法，不计入92个受管理源码工作区，也不改变当前17项仅索引状态；详细获取范围见[来源研究记录](research/04_source_reproduction.md)。
+本机静态研究另在 Git 忽略的 `upstream/_downloads/.research-only/` 保留两份固定原文件选集（DP-RTF 四文件、ESP-SR 七入口），逐 blob/SHA 核对并保留原许可声明。它们不随书发布，不是受管理 Git 工作树或完整设备实现，未运行算法，也不改变当前 `index_only` 状态；详见[来源研究记录](research/04_source_reproduction.md)。
 
-### 第9章当前逐文件选集（2026-10-05）
+### 第9章 LOCATA 逐文件选集
 
 LOCATA的完整原仓库许可未建立；只获取锁表逐项列出的31个许可明确文本。I/O的15个`.m`分别保留ODC-BY1.0头；eval的14个作者`.m`分别保留同类声明，另两文件`utils/munkres/{munkres.m,license.txt}`保留Yi Cao原版权与BSD两条款。原许可锚是两库的`main.m`/`main_evaluation.m`，eval另保留munkres完整许可；逐路径正选集与完整SHA见锁表和受管理原源码。没有复制LOCATA录音、MAT评分文件、权重或许可不明助手，也不把固定选集称作完整可安装软件。
 
-实际文件均在忽略的独立原Git工作树，完整官方origin/提交、实际选集与原blob核对通过；源码核验不是算法执行。静态发现的坐标、窗与FFT支持、发布时间和评分语句差异见[空间研究§61.4](research/01_spatial_and_tracking.md#tracking-model-lifecycle-sphere)。LOCATA选集取得后的114项离线核验为74通过、22旧选集不匹配、17索引与1旧AEC缓存失败，旧问题保留；全部算法或LOCATA评分没有因此升级为已运行。
+实际文件均在忽略的独立原 Git 工作树，完整官方 origin/提交、实际选集与原 blob 核对通过；源码核验不等于算法执行或官方 LOCATA 评分已运行。静态发现的坐标、窗与 FFT 支持、发布时间和评分语句差异见[空间研究 §61.4](research/01_spatial_and_tracking.md#tracking-model-lifecycle-sphere)。当前全量离线核验结果以文首及 `SOURCE_STATUS.json` 为准。

@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](COVERAGE_EN.md)
 
-逐章核实日期：2026-09-28（第 1～11 章与附录 A/B 的教学基线、章节映射、练习和直接相关来源已逐章审查；后续已同步扩充第 0 章全书数学基础数值核及第 12～15 章四篇扩展专题，其中第 14～15 章可穿戴与目标提取基线及十三项外部纯文本选集已并入下表；表内其他上游条目的取得、依赖与运行状态仍以各自原始记录为准）。本表覆盖正文定义、推导或用于选型的方法，以及三篇研究文档中明确说明收录理由的扩展。每行限定具体计算步骤、算法变体或工业机制；同一算法的教学实现与外部对照不重复登记成不同状态。
+本表覆盖全书第 0～15 章与附录 A～C 中定义、推导或用于工程选型的全部核心方法，以及源码研究手册中明确说明收录理由的扩展条目。每行限定具体计算步骤、算法变体或工业机制；同一算法的教学实现与外部对照共享一行，不重复计入不同状态。
 
 四种覆盖状态：
 
@@ -11,21 +11,11 @@
 - **原理索引**：已有原理或来源依据，但尚未形成唯一、许可明确且承担对应计算的源码映射；代码可见而许可不明时也保留此状态，并说明原因。
 - **明确排除**：指定软件的身份或许可不满足本书当前收录方式；不表示删除相应方法的学术讨论。
 
-算法表共 388 行：本仓库可运行基线 102 行、外部参考实现 197 行、原理索引 88 行、明确排除 1 行。练习映射单独计数。双耳波束新增一行本地可复算控制，复用已有 MVDR/LCMV 求解器，另有一行 openMHA 的固定源码对照。已知激励的逐频正则反卷积教学核同一行保留 pyfar 外部对照及其限定运行边界；第 6 章已知播放增益和历史尾声控制复用 NLMS 与 NCC。扩展专题Ⅲ与Ⅳ新增七行本地可运行数值基线，覆盖空间参数化采集、双耳匹配、跨模态融合、条件目标提取、近场距离气泡、空谱 TS-VAD/GSS 门控与视听异步回退。覆盖表中的原理索引不表示相应算法已经运行。
+算法表共 388 行：本仓库可运行基线 102 行、外部参考实现 197 行、原理索引 88 行、明确排除 1 行。练习映射单独计数。双耳波束包含本地可复算对照（复用 MVDR/LCMV 求解器）与 `openMHA` 固定源码参照；已知激励逐频正则反卷积在同一行配对本地核与 `pyfar` 外部对照；第 6 章已知播放增益与历史尾声对照复用 NLMS 与 NCC；扩展专题 Ⅲ、Ⅳ 覆盖空间参数化采集、双耳匹配、跨模态融合、条件目标提取、近场距离气泡、空谱 TS-VAD/GSS 门控与视听异步回退。表中的“原理索引”不表示相应算法已经运行。
 
-源码取得与入口核对见 [SOURCE_STATUS.json](SOURCE_STATUS.json)；该文件中的依赖验证和执行字段未开展时为 `not_run`，不承载方法级数值实验结果。实际运行及数值对照见[复现记录](research/04_source_reproduction.md)、[增强研究记录](research/02_aec_wpe_separation.md)和 [WPE 独立对照脚本](../ch07/examples/compare_wpe_reference.py)。工业接口与 SBL 的限定实验报告按主题放在 `codes/chapters/ch04/reports/`、`codes/chapters/ch10/reports/` 等对应章节；实际调用外部代码不将它改列为本仓库教学基线。覆盖状态不是测试结果。完整提交、官方地址、许可与来源 ID 见 [SOURCES.lock.json](SOURCES.lock.json)。表内本仓库教学源文件使用相对于仓库根目录的完整路径；第三方项目的内部路径仍相对于各自项目根目录。出现“同文件”时仅继承上一行文件，不继承其算法或验证结论。
+源码取得与入口核对见 [SOURCE_STATUS.json](SOURCE_STATUS.json)；该文件中的依赖验证和执行字段未开展时为 `not_run`，不承载方法级数值实验结果。实际运行及数值对照见[复现记录](research/04_source_reproduction.md)、[增强研究记录](research/02_aec_wpe_separation.md)和 [WPE 独立对照脚本](../ch07/examples/compare_wpe_reference.py)。各章限定实验报告按主题放在 `codes/chapters/**/reports/`，实际调用外部代码不将其改列为本仓库教学基线。完整提交、官方地址、许可与来源 ID 见 [SOURCES.lock.json](SOURCES.lock.json)。表内本仓库教学源文件使用相对于仓库根目录的完整路径；第三方项目内部路径相对于各自项目根目录；“同文件”仅继承上一行文件路径。
 
-详细模型、源码阅读与实验设计见 [空间与追踪](research/01_spatial_and_tracking.md)、[AEC、WPE 与分离](research/02_aec_wpe_separation.md)、[工业部署](research/03_industrial_deployment.md)。表中“研究扩展”不表示正文已有完整推导。第 6～8 章已按独立算法和工程任务拆节；下表按当前标题语义指向具体小节，源码取得与数值运行仍分别记录。
-
-2026-09-29 第3章新增有外部相位锚的单频 ULA DOA—复增益教学拟合及无锚不唯一反例；这不改变未知几何自标定、歧义格点和失配前向模型等外部代码的原始取得状态，详见研究§39。2026-09-28 第 2 章复核新增 pyfar 扫频、正则反卷积与 Acoular 幅度校准三项源码映射；其他外部方法的核实范围沿用各自行内记录。
-
-2026-09-29 第 4 章把 GCC 向量 MLP、共素阵 GCC-PHAT 图 CNN 与 STFT 相位图 CNN 分作三条原理索引。只核论文方法；未核到与论文逐项对应、许可明确且可再分发的作者实现，不能把相关但不同年份的代码当作该论文整链复现。图 11/14/28 的图文口径已按当前绘图源核对。
-
-第9章的[当前接口报告](../ch09/reports/tracking_upstream_interfaces_current.json)与[当前原方法合同](../ch09/reports/upstream_tracking_contracts_current.json)分开记录ODAS原C、SAF原step计数替身与FilterPy/JPDA原方法。两份旧历史报告及来源锁保持原执行条件；sPIT仅为原理索引。23道代码题、图56和图72分别按解析、实际PCM与接口合同核查。新增两个限定机制行是单槽生命周期和一次静态vMF条件化；IMM原行增加完整标量教学递推，不把三道练习直接计作三个新算法。
-
-2026-10-04 第5章复核另登记逐通道已知预滤波、原相位连续化函数及在线逐通道掩码原理三项及PAN原理索引；E05-15的三份相位控制不是新GEV算法，不另计算法行。当前限定执行见三份新的current报告，旧三报告保持真实原字节与747ec历史工具身份。
-
-第5章复核新增单参考GSC状态更新、四项外部源码映射与六项原理候选；SOF静态反例、pb_bss原函数提取和PRA原包方法诊断分别记录。球阵两个直接依赖只扩充复现条件，不另计算法。
+详细模型、源码阅读与实验设计见[空间与追踪](research/01_spatial_and_tracking.md)、[AEC、WPE 与分离](research/02_aec_wpe_separation.md)和[工业部署](research/03_industrial_deployment.md)。表中“研究扩展”不表示正文已有完整推导；所有小节编号已对齐当前正文标题结构，源码取得与数值运行分别记录。
 
 ## 基础模型、几何与统计
 
@@ -33,14 +23,14 @@
 |---|---|---|---|---|
 | §1.2；空间研究“第 1 章”专题 | 低通 HRIR 互相关时差估计 | 外部参考实现 | `spatial-audio-framework`：`framework/modules/saf_hrir/saf_hrir.c::estimateITDs` | 固定版 750 Hz 低通、整采样峰及限幅；非 Woodworth 真值或听觉阈值 |
 | §1.2；空间研究“第 1 章”专题 | HRIR 到 HRTF 与方向插值 | 外部参考实现 | `spatial-audio-framework`：同文件 `HRIRs2HRTFs`、`interpHRTFs` | 已有响应的表示与插值，不从未知录音自动求方向；数据许可另核 |
-| §1.2；空间研究“第 1 章”专题 | SOFA响应读取与方向插值接口 | 外部参考实现 | `libmysofa`：`src/hrtf/easy.c`、`src/hrtf/mysofa.h` | 固定v1.3.5源码已取得；原归一化两例保留零能量退化；`audit_libmysofa_interpolation.py`五人工控制确认原公共延迟保持失败，逐方向控制另列；未运行SOFA解析/自动查询/单位转换/重采样/渲染，非定位算法 |
+| §1.2；空间研究“第 1 章”专题 | SOFA响应读取与方向插值接口 | 外部参考实现 | `libmysofa`：`src/hrtf/easy.c`、`src/hrtf/mysofa.h` | 固定v1.3.5源码已取得；原归一化两例保留零能量退化；`audit_libmysofa_interpolation.py`五项人工对照确认原公共延迟保持失败，逐方向对照另列；未运行SOFA解析/自动查询/单位转换/重采样/渲染，非定位算法 |
 | §2.2、§2.3 | 远场相对时延 | 本仓库可运行基线 | `codes/chapters/ch03/core/geometry.py::plane_wave_delays` | 坐标、角度零点、时延正号 |
 | §2.3 | 平面波导向矢量 | 本仓库可运行基线 | `codes/chapters/ch03/core/geometry.py::plane_wave_steering` | 傅里叶符号、公共相位 |
 | §2.2、§2.7 | 球面波导向与距离衰减 | 本仓库可运行基线 | `codes/chapters/ch03/core/geometry.py::near_field_steering` | 参考麦归一、零距离、远场退化 |
 | §2.4；附录 B 第 16 题 | 镜像法 RIR | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/room.py`；`codes/chapters/appendix_b/examples/room_srp_exercise.py` 已调用锁定 0.10.0 生成六位置 RIR、DRR、T20 外推 T60 与 18 个试听 WAV | 全/直达 RIR 同长度和高通边界；反射阶数与设计 T60 不等于任意实测房间 |
 | 研究扩展：空间 §2 | 射线追踪房间模拟 | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/libroom_src/` | 不自动包含衍射、结构传声 |
 | §2.4；空间研究 §2.4 | 指数扫频生成 | 外部参考实现 | `pyfar`：`pyfar/signals/deterministic.py::exponential_sweep_time` | v0.8.1 源码已取得；信号生成不等于已测房间响应 |
-| §2.4；E02-17；空间研究 §2.4 | 已知激励的逐频正则反卷积 | 本仓库可运行基线 | `codes/chapters/ch02/core/deconvolution.py::regularized_inverse`、`score_impulse_response`、`build_sweep_cases`；外部对照`pyfar`：`pyfar/dsp/dsp.py::deconvolve`、`regularized_spectrum_inversion`；[当前原方法合同](../ch02/reports/upstream_model_contracts.json) | 教学核使用全频常数epsilon及循环参数空间，不附加短非零区间截断约束；固定pyfar原体仅人工Signal/FFT适配调用，默认仍正则。浮点/实际PCM、完整IR与真值161点非零区间分别评分，不含设备测量或原整包 |
+| §2.4；E02-17；空间研究 §2.4 | 已知激励的逐频正则反卷积 | 本仓库可运行基线 | `codes/chapters/ch02/core/deconvolution.py::regularized_inverse`、`score_impulse_response`、`build_sweep_cases`；外部对照`pyfar`：`pyfar/dsp/dsp.py::deconvolve`、`regularized_spectrum_inversion`；[当前原方法审计](../ch02/reports/upstream_model_contracts.json) | 教学核使用全频常数epsilon及循环参数空间，不附加短非零区间截断约束；固定pyfar原体仅人工Signal/FFT适配调用，默认仍正则。浮点/实际PCM、完整IR与真值161点非零区间分别评分，不含设备测量或原整包 |
 | §2.1.2 / §3.4；空间研究 §1.3 | 通道标量幅度校准 | 外部参考实现 | `acoular`：`acoular/calib.py::Calib` | 使用给定校准因子；不是自动估计或频率相关复相位校准 |
 | §2.1；空间研究 §1.2 | 湿空气声速与环境参数不确定度模型 | 外部参考实现 | `speed-of-sound-in-air`：`source labview files/SoS_AIR_2025.vi`；[原作者正式论文](https://doi.org/10.1063/5.0294663) | 固定43VI、GPLv3；需LabVIEW，未读框图/未运行，不替换正文343m/s约值 |
 | §2.5 | STFT 分析 | 本仓库可运行基线 | `codes/chapters/ch02/core/spectral.py::stft` | 窗、帧移、补零与轴序 |
@@ -62,16 +52,16 @@
 
 | 正文或研究范围 | 算法/机制 | 覆盖状态 | 教学入口或主清单 ID：官方源码入口 | 关键边界 |
 |---|---|---|---|---|
-| §4.6.1 | AIC 源数估计 | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::aic_source_count`；外部对照 `doatools`：`doatools/estimation/source_number.py::aic` | 复高斯独立快拍、空间白噪声、严格正特征值；固定谱手算不是抽样性能，AIC和MDL绝对分数不可互比 |
-| §4.6.1 | MDL 源数估计 | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::mdl_source_count`；外部对照 `doatools`：`doatools/estimation/source_number.py::mdl` | 复高斯独立快拍、白噪声、正特征值；无自动加载 |
-| §4.6.1 | 特征值间隙源数启发式 | 原理索引 | 正文相邻特征值差/比 | 阈值依赖噪声模型与尺度，不是自动保证正确的源数接口 |
+| §4.6.5 | AIC 源数估计 | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::aic_source_count`；外部对照 `doatools`：`doatools/estimation/source_number.py::aic` | 复高斯独立快拍、空间白噪声、严格正特征值；固定谱手算不是抽样性能，AIC和MDL绝对分数不可互比 |
+| §4.6.5 | MDL 源数估计 | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::mdl_source_count`；外部对照 `doatools`：`doatools/estimation/source_number.py::mdl` | 复高斯独立快拍、白噪声、正特征值；无自动加载 |
+| §4.6.5 | 特征值间隙源数启发式 | 原理索引 | 正文相邻特征值差/比 | 阈值依赖噪声模型与尺度，不是自动保证正确的源数接口 |
 | §4.2 | 普通互相关 CC | 原理索引 | 正文 GCC 权重 Ψ=1 与 Knapp–Carter 1976 | 带宽、能量与极性影响峰；教学PHAT接口不冒充所有加权法 |
 | §4.2 | Roth 加权互相关 | 原理索引 | 正文互谱除参考通道自谱 | 不对称参考、低能量频点保护需明确 |
 | §4.2 | SCOT 加权互相关 | 原理索引 | 正文互谱除两自谱几何均值 | 应先明确谱估计与平均；单帧外积的权重可能退化为PHAT |
 | §4.2 | GCC-PHAT 与物理 lag 裁剪 | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::gcc_phat` | 静音、麦序、带宽与多峰；互谱阈值相对本麦对峰值 |
 | §4.2 | GCC 峰三点亚采样插值 | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::gcc_phat` 插值选项 | 不能创造窄带缺少的信息 |
 | §4.3；附录 B 第 16 题 | 远场 SRP-PHAT | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::srp_phat`；`codes/chapters/appendix_b/examples/room_srp_exercise.py` 在六个固定房间输入上执行 | 逐帧PHAT后平均、等权正频点直接相位求和，非完整irfft查表；全零或仅直流输入拒绝给出方向；六点结果不代表跨房间失效率 |
-| §4.7「近场模型失配」；研究扩展：空间 §8 | 近场三维 SRP | 原理索引 | 正文球面传播与角度—距离网格；空间研究 §8 的版本边界 | 锁定 pyroomacoustics 0.10.0 未将 `mode/r` 接入有效导向和距离网格，不能作为该变体实现 |
+| §4.4「近场模型失配」；研究扩展：空间 §8 | 近场三维 SRP | 原理索引 | 正文球面传播与角度—距离网格；空间研究 §8 的版本边界 | 锁定 pyroomacoustics 0.10.0 未将 `mode/r` 接入有效导向和距离网格，不能作为该变体实现 |
 | §4.3；研究扩展：空间 §9 | 分层 SRP 搜索 | 外部参考实现 | `odas`：`src/module/mod_ssl.c`、`src/signal/scan.c` | 粗层丢峰不能由细层恢复 |
 | 研究扩展：空间 §9 | 方向性麦对筛选 | 外部参考实现 | `odas`：`src/signal/spatialindex.c` 与配置 | 设备指向性及有效麦对 |
 | 研究扩展：空间 §10 | SVD-PHAT | 原理索引 | 原论文与低秩实验设计 | 未确认唯一且许可明确的作者实现 |
@@ -91,9 +81,9 @@
 | §4.6 | root-MUSIC | 外部参考实现 | `doatools`：`doatools/estimation/music.py::RootMUSIC1D` | ULA、根选择、半波距与 NumPy 相容性 |
 | §4.6 | LS-ESPRIT | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::esprit_ula` | 共同全阵基截取、非零PSD与子阵秩；主值角不证明无空间混叠 |
 | §4.6；研究扩展：空间 §14 | TLS-ESPRIT | 外部参考实现 | `doatools`：`doatools/estimation/esprit.py` | 双侧误差模型不同于LS；固定版默认行加权共享view错误已实际复现，none/独立复制对照见报告 |
-| [§4.6“宽带聚焦”](../../../chapters/04_doa-estimation.md#sec-u-6fc8fe5b4a) | CSSM | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/cssm.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
-| [§4.6“宽带聚焦”](../../../chapters/04_doa-estimation.md#sec-u-6fc8fe5b4a) | WAVES | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/waves.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
-| [§4.6“宽带聚焦”](../../../chapters/04_doa-estimation.md#sec-u-6fc8fe5b4a) | TOPS | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/tops.py` | 固定原类已在指定三麦/三频合成模型执行；真值30°却输出49°，与独立投影对照分开记录，不外推所有数据 |
+| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#463-宽带相干子空间聚焦cssm--rss--waves--tops--进阶) | CSSM | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/cssm.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
+| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#463-宽带相干子空间聚焦cssm--rss--waves--tops--进阶) | WAVES | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/waves.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
+| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#463-宽带相干子空间聚焦cssm--rss--waves--tops--进阶) | TOPS | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/tops.py` | 固定原类已在指定三麦/三频合成模型执行；真值30°却输出49°，与独立投影对照分开记录，不外推所有数据 |
 | §4.7 | FRIDA | 外部参考实现 | `frida-original`：`doa/fri.py`；`pyroomacoustics`：`pyroomacoustics/doa/frida.py` | 二维远场、不相关源、平面阵列方位；visibility与raw模型分别说明，固定接口不支持三维；原实验旧环境 |
 | §4.7 | L1-SVD 定位 | 外部参考实现 | `doatools`：`estimation/preprocessing.py::l1_svd`与`estimation/sparse.py::GroupSparseEstimator`显式组合 | 压缩观测M×K，求解器快拍数设K；压缩本身不是定位，未运行完整链 |
 | §4.7 | 组稀疏多快拍定位 | 外部参考实现 | `doatools`：`doatools/estimation/sparse.py::GroupSparseEstimator` | 离格误差、字典尺度、求解器 |
@@ -148,11 +138,11 @@
 | §5.7.1 | IMCRA | 原理索引 | 正文与空间研究的作者软件入口 | 不把普通最小值跟踪称 IMCRA |
 | §5.7.2 | OM-LSA | 原理索引 | 正文及作者方法说明 | 不以 Wiener 或其他 MMSE 增益代替 |
 | §5.5.1；§5.7.2 | 全秩 SDW-MWF | 外部参考实现 | `espnet`：`espnet2/enh/layers/beamformer.py::get_sdw_mwf_vector` | 独立均方误差问题；失真权重与参考通道，非 LCMV 子类 |
-| 研究扩展：空间后滤 | 秩一迹化简 WMWF | 外部参考实现 | `pb_bss`：`pb_bss/extraction/beamformer.py::get_wmwf_vector` | 秩一迹化简；12原函数审计已实调，全秩反例不等于一般MWF |
-| §5.9 | GEV 波束权重 | 外部参考实现 | `pb_bss`：同文件 `get_gev_vector` | 广义特征向量尺度和相位不确定；E05-15三PCM仅已知分量控制，不另计算法或称运行GEV整链 |
-| §5.9；E05-15；空间研究§60 | 相邻频率特征向量相位连续化 | 外部参考实现 | `pb_bss`：`pb_bss/extraction/beamformer.py::phase_correction`；[当前原函数合同](../ch05/reports/upstream_beamformers_current.json) | 2D F×C原调用符合相邻频累乘；3D B×F×C原axis0沿batch造成符号控制差异；平滑不自动恢复目标绝对相位，无完整整链 |
+| 研究扩展：空间后滤 | 秩一迹化简 WMWF | 外部参考实现 | `pb_bss`：`pb_bss/extraction/beamformer.py::get_wmwf_vector` | 秩一迹化简；13原函数审计已实调，全秩反例不等于一般MWF |
+| §5.9 | GEV 波束权重 | 外部参考实现 | `pb_bss`：同文件 `get_gev_vector` | 广义特征向量尺度和相位不确定；E05-15三PCM仅已知分量对照，不另计算法或称运行GEV整链 |
+| §5.9；E05-15；空间研究§60 | 相邻频率特征向量相位连续化 | 外部参考实现 | `pb_bss`：`pb_bss/extraction/beamformer.py::phase_correction`；[当前原函数审计](../ch05/reports/upstream_beamformers_current.json) | 2D F×C原调用符合相邻频累乘；3D B×F×C原axis0沿batch造成符号差异；平滑不自动恢复目标绝对相位，无完整整链 |
 | §5.9 | BAN 缩放 | 外部参考实现 | `pb_bss`：同文件 `blind_analytic_normalization` | pb_bss返回权重、ESPnet返回增益且含C²差异；不保证无失真 |
-| 空间研究§60 | 相位感知归一PAN | 原理索引 | [Pfeifenberger等2017原文](https://www.isca-archive.org/interspeech_2017/pfeifenberger17_interspeech.pdf) §3.1式12/13 | 单源秩一/精确GEV方向/单位范数目标仍需参考复相位；未核到许可明确作者网络源码或运行完整方法，手算控制不升级为实现 |
+| 空间研究§60 | 相位感知归一PAN | 原理索引 | [Pfeifenberger等2017原文](https://www.isca-archive.org/interspeech_2017/pfeifenberger17_interspeech.pdf) §3.1式12/13 | 单源秩一/精确GEV方向/单位范数目标仍需参考复相位；未核到许可明确作者网络源码或运行完整方法，手算对照不升级为实现 |
 | §5.9；空间 §48 | 秩一目标 SCM 的 PCA-RTF 方向 | 外部参考实现 | `pb_bss`：`pb_bss/extraction/beamformer.py::get_pca_vector` | 特征向量还需选参考/尺度；全秩目标不能直接认作唯一RTF |
 | §5.9；空间 §48 | Souden 参考通道 MVDR | 外部参考实现 | `pb_bss`：同文件 `get_mvdr_vector_souden` | 秩一复参考因子/全秩边界见E05-11；[原方法审计](research/01_spatial_and_tracking.md#beamformer-upstream-audit)已实调；MERL失败另记 |
 | §5.9 | RTF 幂迭代估计 | 外部参考实现 | `espnet`：`espnet2/enh/layers/beamformer.py::get_rtf` | 函数本身不完成参考通道归一 |
@@ -172,9 +162,9 @@
 | 研究扩展：空间 §26 | 球谐 ESPRIT | 外部参考实现 | `spherical-array-processing`：`sphESPRIT.m` | 与阵元 ULA 结构不同 |
 | 研究扩展：空间 §27 | C/C++ 球阵编码块处理 | 外部参考实现 | `spatial-audio-framework`：`examples/src/array2sh/array2sh.c` | 核心 ISC、可选 GPL 模块与后端另核 |
 | 研究扩展：空间 §23 | Acoustic Rake | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/beamforming.py::rake_mvdr_filters` | 需要反射模型，不是通用去混响器 |
-| 专题Ⅰ §12.5、E12-02/15；空间 §28 | DAMAS 双向与前向教学控制 | 本仓库可运行基线 | `codes/chapters/ch12/core/imaging.py::damas_gauss_seidel`；外部 `acoular`：`BeamformerDamas`、`damasSolverGaussSeidel`；`damas-author`：完整`damas.py` | 完整CSM/匹配模板下Gram逐行归一化与GS相连，扫描残差NNLS是不同目标；作者九限定控制8吻合/1原NameError；GPL获取不等于MATLAB/MEX大实验，不保证全局唯一 |
-| 专题Ⅰ §12.6、E12-09；空间 §29 | 完整CSM CLEAN-SC | 本仓库可运行基线 | `codes/chapters/ch12/core/imaging.py::clean_sc_full_csm`；外部 `acoular`：`BeamformerCleansc` | 教学采用作者full-CSM式；原full支路单源20轮过量分配保留在合同；DR隐式式不混用 |
-| 专题Ⅰ §12.7、E12-10；空间 §30 | 原CMF与可选目标 | 外部参考实现 | `acoular`：`acoular/fbeamform.py::BeamformerCMF`；[限定合同](../ch12/reports/upstream_imaging_contracts_current.json) | 原字典已调用；半三角无√2与默认截距改变目标；sklearn估计器未执行，非原稀疏约束论文整链 |
+| 专题Ⅰ §12.5、E12-02/15；空间 §28 | DAMAS 双向与前向教学对照 | 本仓库可运行基线 | `codes/chapters/ch12/core/imaging.py::damas_gauss_seidel`；外部 `acoular`：`BeamformerDamas`、`damasSolverGaussSeidel`；`damas-author`：完整`damas.py` | 完整CSM/匹配模板下Gram逐行归一化与GS相连，扫描残差NNLS是不同目标；作者九项限定对照8吻合/1原NameError；GPL获取不等于MATLAB/MEX大实验，不保证全局唯一 |
+| 专题Ⅰ §12.8、E12-09；空间 §29 | 完整CSM CLEAN-SC | 本仓库可运行基线 | `codes/chapters/ch12/core/imaging.py::clean_sc_full_csm`；外部 `acoular`：`BeamformerCleansc` | 教学采用作者full-CSM式；原full支路单源20轮过量分配保留在审计报告；DR隐式式不混用 |
+| 专题Ⅰ §12.7、E12-10；空间 §30 | 原CMF与可选目标 | 外部参考实现 | `acoular`：`acoular/fbeamform.py::BeamformerCMF`；[限定审计](../ch12/reports/upstream_imaging_contracts_current.json) | 原字典已调用；半三角无√2与默认截距改变目标；sklearn估计器未执行，非原稀疏约束论文整链 |
 | 专题Ⅰ §12.5、E12-10/15 | 扫描域小系统NNLS | 本仓库可运行基线 | `codes/chapters/ch12/core/imaging.py::finite_nnls` | 至多8列活动集枚举和KKT；不反演441未知格；与DAMAS的目标和固定点不同 |
 | 专题Ⅰ §12.7、E12-10、E12-14 | 简化CSM拟合及已知白噪声辨识 | 本仓库可运行基线 | `codes/chapters/ch12/core/imaging.py::hermitian_real_vector`、`single_source_csm_fit`、`finite_nnls` | 完整Frobenius和有限非负小系统；单源/白噪声LS无约束、另报告非负性；不含原CMF全部稀疏约束；一麦源噪声拆分不可辨 |
 | 研究扩展：空间 §30 | SODIX | 外部参考实现 | `acoular`：`acoular/fbeamform.py::BeamformerSODIX` | 源强和指向性可辨识性 |
@@ -189,38 +179,38 @@
 |---|---|---|---|---|
 | §6.1.2 | LMS | 原理索引 | 正文梯度更新 | 教学 NLMS 不是固定步长 LMS |
 | §6.1.2 | NLMS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec.py::nlms`；`codes/chapters/ch06/examples/aec_same_input_truth.py` 真值冻结对照 | 外部冻结掩码、零参考、有限 FIR；合成真值输入不等于设备性能 |
-| §6.7 | 流式 NLMS 状态 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec.py::NLMSState`、`codes/chapters/ch06/aec_streaming_demo.py` | 跨块同时续接抽头与 $L-1$ 个参考历史；不含 DTD、延迟搜索或实时接口 |
+| §6.9.4 | 流式 NLMS 状态 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec.py::NLMSState`、`codes/chapters/ch06/aec_streaming_demo.py` | 跨块同时续接抽头与 $L-1$ 个参考历史；不含 DTD、延迟搜索或实时接口 |
 | 研究扩展：增强 A01 | 泄漏 NLMS | 原理索引 | 泄漏更新说明 | 教学函数没有泄漏参数 |
 | §6.2 | 单块 FDAF | 原理索引 | 正文频域卷积与约束 | 分区 MDF 不覆盖所有单块变体 |
-| §6.2 | MDF/PBFDAF 分区结构（同配置频域多抽头 NLMS） | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_partitioned.py::PartitionedFDAFState`、`codes/chapters/ch06/aec_partitioned_demo.py`（手算、频点反例与冻结宽带留出实验）、`codes/chapters/ch06/examples/aec_pbfdaf_real_pair_compare.py`（两对固定真实配对录音与三种参考控制）；外部 Speex 对照另见 AUMDF 行 | 瞬时功率式(6-5)、有效区、可选梯度约束与跨块状态；真实录音结果含负值，只是总功率变化；不含自动 DTD、延迟搜索或产品级控制；同一结构不重复算算法 |
-| §6.2；研究扩展：增强 A03 | AUMDF 约束调度 | 外部参考实现 | `speexdsp`：同文件；真实配对与已知近端注入实验见 `codes/chapters/ch06/examples/aec_real_pair_experiment.py`、`codes/chapters/ch06/aec_doubletalk_experiment.py`、`codes/chapters/ch06/aec_controlled_doubletalk.py` | 约束调度不同于梯度更新；真实双讲没有分量真值，半合成输出增量也不是近端保留率 |
-| §6.2 | PNLMS | 原理索引 | 正文比例更新 | Speex 控制不代表全部变体 |
-| §6.2 后续 IPNLMS 专题 | IPNLMS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_ipnlms.py::IPNLMSState`、`codes/chapters/ch06/aec_ipnlms_subband_demo.py`、`codes/chapters/ch06/aec_advanced_exercises.py`；`codes/chapters/ch06/aec_algorithm_minicases.py` 保留旧一步小例 | 实数单参考、先验残差、跨块状态；强抽头比例份额不保证稀疏/稠密任意条件下更快；外部给冻结掩码 |
-| §6.2 后续子带专题 | 两带 Haar 对角子带 NLMS 教学近似 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_subband.py::HaarDiagonalSubbandNLMSState`、`codes/chapters/ch06/aec_ipnlms_subband_demo.py`、`codes/chapters/ch06/aec_advanced_exercises.py` | 只读取同带历史；不是任意回声路径的精确模型或完整 NSAF；两点 Haar 不代表工业滤波器组 |
-| §6.2 后续子带专题 | 已知两抽头路径的精确交叉带映射 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_subband.py::two_tap_crossband_matrices`、`two_tap_subband_outputs`；时域卷积独立测试 | 固定已知路径的代数对照，不是交叉带自适应器；完美重建不保证对角辨识 |
-| §6.2 后续子带专题 | 两带 Haar 全交叉自适应块 NLMS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_subband.py::HaarCrossbandNLMSState`、`fir_crossband_matrices`；`codes/chapters/ch06/aec_crossband_demo.py`；`tests/test_codes_aec_crossband.py` | 任意有限实数时域 FIR 在该两带块模型内可表示；每块四路 FIR、外部冻结、成块等待；非工业滤波器组、非 Lee–Gan NSAF |
-| §6.2 后续子带专题 | 一般子带自适应 AEC/NSAF | 原理索引 | 正文模型与 Lee–Gan 原论文；固定版 `pyroomacoustics` 可查 `adaptive/subband_lms.py`（已在固定0.10.0锁清单登记，未运行此方法） | 原型滤波器、抽取/混叠、跨带耦合和延迟依实现而变；NSAF 的全带抽头更新不同于本书两带逐输出带 FIR |
-| §6.2 仿射投影专题；E06-21～25 | 正则实数APA有限窗口 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_affine_projection.py::APAState`、`codes/chapters/ch06/aec_affine_projection_demo.py`与`codes/chapters/ch06/examples/generate_apa_audio.py`；外部`pyaec`：`time_domain_adaptive_filters/apa.py`，实际原函数报告见研究APA审计 | 同一旧权重重新计算全窗误差；启动只用真实观测，冻结仍保留观测窗，恢复污染须显式清窗；正则可计算不等于可辨识，无DTD/延迟搜索/完整AEC；原函数丢尾和复虚部警告保留 |
-| §6.2 后续 RLS 专题 | 常规实数时域 RLS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_rls.py::RLSState`、`codes/chapters/ch06/aec_rls_demo.py`、`codes/chapters/ch06/aec_rls_kalman_comparison.py`、`tests/test_codes_aec_rls.py`；A04 另列 pyroomacoustics、pyaec、MetaAF 源码 | 含初始约束的指数加权最小二乘；逆相关矩阵 $O(L^2)$，教学代码每样本 Cholesky 正定检查另需 $O(L^3)$；无自动 DTD、延迟搜索或 RES |
-| §6.2；研究扩展：增强 A04 | 快/块/广义频域 RLS | 外部参考实现 | `pyroomacoustics`：`adaptive/rls.py` 的 BlockRLS；`metaaf`：`optimizer_rls.py`；GFDAF 论文另见 A04 | BlockRLS 和 GFDAF 不是本书逐样本精确 RLS 的改名；MetaAF 核心与 AEC zoo 许可不同 |
-| §6.2 | 短实数 FIR 矩阵 Kalman | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_kalman_matrix.py::KalmanAECState`、`codes/chapters/ch06/aec_kalman_matrix_demo.py`、`tests/test_codes_aec_kalman_matrix.py` | 已知 $Q,\Psi$ 的 Joseph 协方差更新，未估计噪声或实现频域分区 |
+| §6.2 | MDF/PBFDAF 分区结构（同配置频域多抽头 NLMS） | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_partitioned.py::PartitionedFDAFState`、`codes/chapters/ch06/aec_partitioned_demo.py`（手算、频点反例与冻结宽带留出实验）、`codes/chapters/ch06/examples/aec_pbfdaf_real_pair_compare.py`（两对固定真实配对录音与三种参考对照）；外部 Speex 对照另见 AUMDF 行 | 瞬时功率式(6-5)、有效区、可选梯度约束与跨块状态；真实录音结果含负值，只是总功率变化；不含自动 DTD、延迟搜索或产品级控制；同一结构不重复算算法 |
+| §6.2；研究扩展：增强 A03 | AUMDF 约束调度 | 外部参考实现 | `speexdsp`：`libspeexdsp/mdf.c`；真实配对与已知近端注入实验见 `codes/chapters/ch06/examples/aec_real_pair_experiment.py`、`codes/chapters/ch06/aec_doubletalk_experiment.py`、`codes/chapters/ch06/aec_controlled_doubletalk.py` | 约束调度不同于梯度更新；真实双讲没有分量真值，半合成输出增量也不是近端保留率 |
+| §6.6.2 | PNLMS | 原理索引 | 正文比例更新 | Speex 对照不代表全部变体 |
+| §6.6.2 | IPNLMS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_ipnlms.py::IPNLMSState`、`codes/chapters/ch06/aec_ipnlms_subband_demo.py`、`codes/chapters/ch06/aec_advanced_exercises.py`；`codes/chapters/ch06/aec_algorithm_minicases.py` 保留旧一步小例 | 实数单参考、先验残差、跨块状态；强抽头比例份额不保证稀疏/稠密任意条件下更快；外部给冻结掩码 |
+| §6.6.1 | 两带 Haar 对角子带 NLMS 教学近似 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_subband.py::HaarDiagonalSubbandNLMSState`、`codes/chapters/ch06/aec_ipnlms_subband_demo.py`、`codes/chapters/ch06/aec_advanced_exercises.py` | 只读取同带历史；不是任意回声路径的精确模型或完整 NSAF；两点 Haar 不代表工业滤波器组 |
+| §6.6.1 | 已知两抽头路径的精确交叉带映射 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_subband.py::two_tap_crossband_matrices`、`two_tap_subband_outputs`；时域卷积独立测试 | 固定已知路径的代数对照，不是交叉带自适应器；完美重建不保证对角辨识 |
+| §6.6.1 | 两带 Haar 全交叉自适应块 NLMS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_subband.py::HaarCrossbandNLMSState`、`fir_crossband_matrices`；`codes/chapters/ch06/aec_crossband_demo.py`；`tests/test_codes_aec_crossband.py` | 任意有限实数时域 FIR 在该两带块模型内可表示；每块四路 FIR、外部冻结、成块等待；非工业滤波器组、非 Lee–Gan NSAF |
+| §6.6.1 | 一般子带自适应 AEC/NSAF | 原理索引 | 正文模型与 Lee–Gan 原论文；固定版 `pyroomacoustics` 可查 `adaptive/subband_lms.py`（已在固定0.10.0锁清单登记，未运行此方法） | 原型滤波器、抽取/混叠、跨带耦合和延迟依实现而变；NSAF 的全带抽头更新不同于本书两带逐输出带 FIR |
+| §6.6.3；E06-21～25 | 正则实数APA有限窗口 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_affine_projection.py::APAState`、`codes/chapters/ch06/aec_affine_projection_demo.py`与`codes/chapters/ch06/examples/generate_apa_audio.py`；外部`pyaec`：`time_domain_adaptive_filters/apa.py`，实际原函数报告见研究APA审计 | 同一旧权重重新计算全窗误差；启动只用真实观测，冻结仍保留观测窗，恢复污染须显式清窗；正则可计算不等于可辨识，无DTD/延迟搜索/完整AEC；原函数丢尾和复虚部警告保留 |
+| §6.6.4 | 常规实数时域 RLS | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_rls.py::RLSState`、`codes/chapters/ch06/aec_rls_demo.py`、`codes/chapters/ch06/aec_rls_kalman_comparison.py`、`tests/test_codes_aec_rls.py`；A04 另列 pyroomacoustics、pyaec、MetaAF 源码 | 含初始约束的指数加权最小二乘；逆相关矩阵 $O(L^2)$，教学代码每样本 Cholesky 正定检查另需 $O(L^3)$；无自动 DTD、延迟搜索或 RES |
+| §6.6.4；研究扩展：增强 A04 | 快/块/广义频域 RLS | 外部参考实现 | `pyroomacoustics`：`adaptive/rls.py` 的 BlockRLS；`metaaf`：`optimizer_rls.py`；GFDAF 论文另见 A04 | BlockRLS 和 GFDAF 不是本书逐样本精确 RLS 的改名；MetaAF 核心与 AEC zoo 许可不同 |
+| §6.6.5 | 短实数 FIR 矩阵 Kalman | 本仓库可运行基线 | `codes/chapters/ch06/core/aec_kalman_matrix.py::KalmanAECState`、`codes/chapters/ch06/aec_kalman_matrix_demo.py`、`tests/test_codes_aec_kalman_matrix.py` | 已知 $Q,\Psi$ 的 Joseph 协方差更新，未估计噪声或实现频域分区 |
 | 研究扩展：增强A19；E06-24诊断 | 立体声路径先验暖启与能量差过程噪声 | 原理索引 | Wang等Interspeech2025，DOI 10.21437/Interspeech.2025-1572，原§2～3；固定位置预校准路径 | 未确认作者源码/许可，未运行完整方法；已知先验可改变初值与过程模型，却不恢复观测矩阵秩；E06-24仅先验选解/错误先验的独立留出诊断，非论文性能复现 |
-| §6.2 | FDKF | 外部参考实现 | 增强 A04；`pyaec`：`frequency_domain_adaptive_filters/fdkf.py::fdkf`；`codes/chapters/ch06/examples/audit_aec_upstream_interfaces.py` | 固定原函数在 NumPy 2.5.3 因 `np.complex` 失败，未输出音频；标量教学递推式(6-21)不是完整 FDKF；AEC3/Speex 不自动归为卡尔曼 |
-| §6.2 | 分区 FDKF 与 VD/SD-PBFDKF | 外部参考实现 | 增强 A04；`pyaec`、`echocatzh-pfdkf`、`subband-kalman-aec` 固定源码；外部接口报告 | pyaec 在 `np.complex` 失败；echocatzh 原接口已实调默认后滤与关闭后滤的不同取点；非同条件整链性能对照，后者仅 `.m`、README、许可 |
+| §6.6.5 | FDKF | 外部参考实现 | 增强 A04；`pyaec`：`frequency_domain_adaptive_filters/fdkf.py::fdkf`；`codes/chapters/ch06/examples/audit_aec_upstream_interfaces.py` | 固定原函数在 NumPy 2.5.3 因 `np.complex` 失败，未输出音频；标量教学递推式(6-27)不是完整 FDKF；AEC3/Speex 不自动归为卡尔曼 |
+| §6.6.5 | 分区 FDKF 与 VD/SD-PBFDKF | 外部参考实现 | 增强 A04；`pyaec`、`echocatzh-pfdkf`、`subband-kalman-aec` 固定源码；外部接口报告 | pyaec 在 `np.complex` 失败；echocatzh 原接口已实调默认后滤与关闭后滤的不同取点；非同条件整链性能对照，后者仅 `.m`、README、许可 |
 | §6.3 | Volterra 非线性 AEC | 原理索引 | 正文路径模型；`pyaec/nonlinear_adaptive_filters/volterra.py::svf` 可查受限二因子二阶级联 | 未执行该函数；受限级联不等于完整 Volterra 核；阶数、过拟合及未见削波另验 |
 | §6.3 | Hammerstein 非线性路径 | 原理索引 | 正文级联模型 | 非线性位于线性动态系统之前 |
 | §6.3 | Wiener 非线性路径 | 原理索引 | 正文级联模型 | 非线性位于线性动态系统之后 |
 | §6.4 | Geigel DTD | 原理索引 | 正文判决模型；`codes/chapters/ch06/aec_algorithm_minicases.py` 反例 | 多径误判、零参考禁判；小例不是产品检测器 |
 | §6.4 | 相关/相干性 DTD | 本仓库可运行基线 | `codes/chapters/ch06/core/double_talk.py::ncc_activity_states`、`codes/chapters/ch06/aec_dtd_demo.py` 的四状态计数及路径突变反例；E06-27/28补纯回声尾声 | 固定帧去均值RMS与NCC活动启发式；零方差NCC的0是未定义占位；`near_only`不能证明存在近端语音，真实设备未测 |
-| §6.4、§6.7；E06-26～28 | 已知播放增益顺序与历史尾声控制 | 本仓库可运行基线 | `codes/chapters/ch06/core/reference_timing.py`、`core/reference_audio.py`与`examples/generate_reference_audio.py`；图69读取独立六WAV实际PCM | 已知稀疏FIR冻结、时变增益给定；卷积与当前增益不交换，播放停止仍保留历史；解析/浮点/PCM分开，不估计路径或增益、不运行生产AEC |
+| §6.4、§6.8.1；E06-26～28 | 已知播放增益顺序与历史尾声对照 | 本仓库可运行基线 | `codes/chapters/ch06/core/reference_timing.py`、`core/reference_audio.py`与`examples/generate_reference_audio.py`；图69读取独立六WAV实际PCM | 已知稀疏FIR冻结、时变增益给定；卷积与当前增益不交换，播放停止仍保留历史；解析/浮点/PCM分开，不估计路径或增益、不运行生产AEC |
 | §6.4 | 连续可变学习率 | 外部参考实现 | `speexdsp`：`libspeexdsp/mdf.c` | 不是独立二值 DTD |
-| §6.7 | AEC3 参考延迟控制 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/echo_path_delay_estimator.cc`、`render_delay_controller.cc` | 降采样匹配滤波估滞后；与 refined/coarse 线性滤波器分工不同 |
-| §6.7 | AEC3 线性抵消 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/subtractor.cc`；官方 WAV 入口的已运行适配器 `codes/chapters/ch06/examples/aec3_offline_compare.py`、`codes/chapters/ch06/examples/aec_same_input_truth.py` | 固定提交的 `audioproc_f` 已在两对真实录音和一组已知合成分量上分别导出线性/最终 WAV；同输入脚本默认锁历史二进制，新构建需显式清单并重新测延迟、评分，尚无第二构建实测；比较须区分取点，仍无设备性能排名，见研究手册 A06 |
-| §6.5、§6.7 | AEC3 残余回声估计 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/residual_echo_estimator.cc` | 与执行抑制增益分开 |
-| §6.5、§6.7 | AEC3 抑制增益 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/suppression_gain.cc` | 近端损伤与回声泄漏分别计量 |
-| §6.5、§6.7 | AEC3 舒适噪声 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/comfort_noise_generator.cc` | 不掩盖滤波器未收敛 |
-| §6.6 | 多播放参考 AEC | 外部参考实现 | `speexdsp`：`libspeexdsp/mdf.c::speex_echo_state_init_mc` | 交织顺序、参考相关、路径可辨识性 |
-| §6.6 | 播放参考去相关 | 原理索引 | 正文多参考选型 | 不能任意加噪而忽略失真 |
+| §6.8.2 | AEC3 参考延迟控制 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/echo_path_delay_estimator.cc`、`render_delay_controller.cc` | 降采样匹配滤波估滞后；与 refined/coarse 线性滤波器分工不同 |
+| §6.8.2 | AEC3 线性抵消 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/subtractor.cc`；官方 WAV 入口的已运行适配器 `codes/chapters/ch06/examples/aec3_offline_compare.py`、`codes/chapters/ch06/examples/aec_same_input_truth.py` | 固定提交的 `audioproc_f` 已在两对真实录音和一组已知合成分量上分别导出线性/最终 WAV；同输入脚本默认锁历史二进制，新构建需显式清单并重新测延迟、评分，尚无第二构建实测；比较须区分取点，仍无设备性能排名，见研究手册 A06 |
+| §6.5、§6.8.2 | AEC3 残余回声估计 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/residual_echo_estimator.cc` | 与执行抑制增益分开 |
+| §6.5、§6.8.2 | AEC3 抑制增益 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/suppression_gain.cc` | 近端损伤与回声泄漏分别计量 |
+| §6.5、§6.8.2 | AEC3 舒适噪声 | 外部参考实现 | `webrtc`：`modules/audio_processing/aec3/comfort_noise_generator.cc` | 不掩盖滤波器未收敛 |
+| §6.7.2 | 多播放参考 AEC | 外部参考实现 | `speexdsp`：`libspeexdsp/mdf.c::speex_echo_state_init_mc` | 交织顺序、参考相关、路径可辨识性 |
+| §6.7.2 | 播放参考去相关 | 原理索引 | 正文多参考选型 | 不能任意加噪而忽略失真 |
 | §6.5 | DTLN-aec | 外部参考实现 | `dtln_aec`：`run_aec.py` | 双输入、两阶段状态；模型另核 |
 | §6.5 | NKF-AEC | 原理索引 | `nkf_aec`：`src/nkf.py` 来源索引 | 许可未明确；线性 AEC、需对齐 |
 | §6.5 | NeuralKalman | 原理索引 | 增强 A12 原论文 | 与 NKF-AEC 不同，未核完整官方软件 |
@@ -229,7 +219,7 @@
 | 增强 A19 近年候选 | LMPAN 三路软对齐与轻量混合AEC | 原理索引 | INTERSPEECH2026，4945～4949页，DOI10.21437/Interspeech.2026-191；作者版arXiv:2607.02062v1 | 作者仓AEC仍Developing，未取得专属实现/权重；126M MACs与对齐预算的原文单位边界分开，未运行网络 |
 | 增强 A19 近年候选 | DiffVQE 条件判别与单步扩散 | 原理索引 | INTERSPEECH2026，4971～4976页，DOI10.21437/Interspeech.2026-2337；作者版arXiv:2605.08189v2 | 双向骨干与离线对齐，单步不保证因果；作者demo无已核算法实现/权重/再分发许可，未运行网络 |
 | 研究扩展：增强 A13 | Meta-AF 核心更新器与 AEC 配方 | 外部参考实现 | `metaaf`：`metaaf/filter.py`、`metaaf/core.py`、`metaaf/meta.py`、`zoo/aec/` | 核心 NCSA；AEC选集保留Adobe非商用研究教学许可；已取得源码，未取权重或运行网络 |
-| §6.8 | ERLE 与有效单讲区间 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec.py::erle_db` | 双讲排除、收敛段、固定延迟；正功率地板使完美抵消读数有限 |
+| §6.9.1 | ERLE 与有效单讲区间 | 本仓库可运行基线 | `codes/chapters/ch06/core/aec.py::erle_db` | 双讲排除、收敛段、固定延迟；正功率地板使完美抵消读数有限 |
 
 ## WPE、盲分离与空间混合
 
@@ -242,7 +232,7 @@
 | 增强研究两阶段去混响 | 输出端PSD训练WPE与单通道维纳后滤 | 原理索引 | 2sderev作者2023论文及官方补充；研究 `#two-stage-dereverb` | 有限滤长残余；HA前40ms/CI16ms目标不同，训练代码未公开、源码许可未核，不取得代码/模型 |
 | §7.9；增强研究 W09 | MetaAF 学习 WPE 滤波器更新 | 外部参考实现 | `metaaf`：`zoo/wpe/wpe.py`、`zoo/wpe/wpe_eval.py`；核心优化器在 `metaaf/` | 固定源码选集已取得，zoo 采用独立非商业许可；未训练、未载入模型、未复现质量指标 |
 | §7.9；增强研究 W09 | VACE-WPE 虚拟通道估计与任务特定前端 | 外部参考实现 | `tso_vace_wpe`：`vace_wpe.py`、`torch_custom/wpe_th_utils.py`、`torch_custom/neural_wpe.py` | MIT 固定源码与直接依赖选集；未取模型和语料，未训练/推理或核验 ASV 性能 |
-| §7.6；E07-18～19 | 已知到达下的源时刻与单历史回归控制 | 本仓库可运行基线 | `codes/chapters/ch07/core/prediction_delays.py`、`core/delay_audio.py`及六PCM生成/核验；图70 | 已知整数到达、一个实数回归、共同接收时轴；不估计时差，不是完整STFT/跨频WPE；T60题仅自由功率衰减换算 |
+| §7.6；E07-18～19 | 已知到达下的源时刻与单历史回归对照 | 本仓库可运行基线 | `codes/chapters/ch07/core/prediction_delays.py`、`core/delay_audio.py`及六PCM生成/核验；图70 | 已知整数到达、一个实数回归、共同接收时轴；不估计时差，不是完整STFT/跨频WPE；T60题仅自由功率衰减换算 |
 | 增强研究W10；`#rir-encoder-candidate` | RIR对比嵌入辅助编码器 | 外部参考实现 | `rir-encoder`：`network.py`、`data_module.py`、`loss_fn.py`、`train.py`、`embedding_extraction.py` | 作者MIT固定八文本已取得，顶层训练有写入；未装依赖/取权重/运行，非论文完整FiLM-SGMSE恢复管线 |
 | 增强研究W10；`#usdnet-plus-candidate` | USDnet++混合与SPD重构弱监督 | 原理索引 | Pang等Interspeech2026，DOI10.21437/Interspeech.2026-2044，原§3～4式3～15 | WPE/WPD结果仍非干净真值；FCP可含未来与全句求解，二模型另计；未核可许可作者整链实现/权重/运行 |
 | §7.2 | 离线单/多通道 WPE | 本仓库可运行基线 | `codes/chapters/ch07/core/dereverberation.py::offline_wpe`；外部对照 `nara_wpe`；`btk20`：`btk20_src/dereverberation/dereverberation.cc`、`.h` | 保护延迟、有效历史、相对加载；BTK20 的通道功率与加载不同，见研究 W08；数值对照见 W01/W11；BTK20 仅静态核对，未构建整链 |
@@ -308,7 +298,7 @@
 | §9.2 | EKF | 外部参考实现 | `filterpy`：`filterpy/kalman/EKF.py` | 观测雅可比、角度残差；固定版组合接口线性化点与分步调用不同，见追踪接口报告 |
 | §9.2 | UKF | 外部参考实现 | `filterpy`：`filterpy/kalman/UKF.py` | sigma 点、圆周均值 |
 | §9.2；E09-18；空间研究§40/61 | IMM交互与标量随机游走递推 | 本仓库可运行基线 | `codes/chapters/ch09/core/imm_teaching.py::ScalarRandomWalkIMM`；外部对照`filterpy`：`filterpy/kalman/IMM.py` | 同一局部展开角坐标、固定时间步和已知Q/R/T；完整密度、对数模式质量、连续缺测与均值间散布，不含未知偏置/环绕/通用运动模型；原接口与教学实现分开记录 |
-| §9.3；E09-19；空间研究§61 | 单槽候选、确认与退役管理 | 本仓库可运行基线 | `codes/chapters/ch09/core/lifecycle.py::teaching_lifecycle`；实际PCM入口`examples/tracking_lifecycle_demo.py`归第9章 | 已关联单槽、整数半样本tick、连续命中与严格超时；两时钟协议分栏，局部ID不是永久说话人身份，不含多目标关联/概率存在推断或KF重置 |
+| §9.4～§9.5；E09-19；空间研究§61 | 单槽候选、确认与退役管理 | 本仓库可运行基线 | `codes/chapters/ch09/core/lifecycle.py::teaching_lifecycle`；实际PCM入口`examples/tracking_lifecycle_demo.py`归第9章 | 已关联单槽、整数半样本tick、连续命中与严格超时；两时钟协议分栏，局部ID不是永久说话人身份，不含多目标关联/概率存在推断或KF重置 |
 | §9.2；E09-20；空间研究§61 | 已知姿态方向转换与静态vMF条件化 | 本仓库可运行基线 | `codes/chapters/ch09/core/spherical_tracking.py` | 指源单位向量、已知正交旋转；归一化协方差只是一阶局部近似，静态独立vMF似然按自然参数相加；非完整动态FvMFF或未知姿态估计 |
 | §9.2.4 | 圆周 SIR 粒子滤波 | 本仓库可运行基线 | `codes/chapters/ch09/core/tracking.py::CircularParticleFilter` | 对数权重、多峰均值无定义 |
 | §9.2.4 | 系统重采样 | 本仓库可运行基线 | `codes/chapters/ch09/core/tracking.py::systematic_resample` | 权重归一、随机种子 |
@@ -323,12 +313,12 @@
 | §9.3；空间研究 §56 | LMB | 外部参考实现 | 归档锁表 `vo-rfs-tracking-updated`：`lmb/gms/run_filter.m` | 62文件选集已核；线性高斯目标研究模型，学术/研究用途受限；未执行MATLAB/MEX，非声学整链 |
 | §9.3；空间研究 §56 | δ-GLMB | 外部参考实现 | 归档锁表 `vo-rfs-tracking-updated`：`glmb/gms/run_filter.m` | 62文件选集已核；线性高斯目标研究模型，学术/研究用途受限；未执行MATLAB/MEX，非声学整链 |
 | §9.3 | 检测前追踪 TBD | 原理索引 | 正文弱证据模型 | 硬阈值峰不能替代原输入 |
-| §9.4 | OSPA | 外部参考实现 | `stonesoup`：`stonesoup/metricgenerator/ospametric.py` | 截断、阶数、单位；不直接评价身份 |
+| §9.3.3 | OSPA | 外部参考实现 | `stonesoup`：`stonesoup/metricgenerator/ospametric.py` | 截断、阶数、单位；不直接评价身份 |
 | §9.4 | 轨迹到波束预测/限速 | 原理索引 | 正文控制接口；[缺测与限速缩例](../ch09/tracking_crossing_dropout_demo.py) | 观测龄期、失效与最大角速度；缩例未接真实设备 |
 | §9.2；空间研究 §31 | 固定增益 α-β / α-β-γ | 外部参考实现 | `filterpy`：`filterpy/gh/gh_filter.py` | 固定增益与采样间隔共同定义动态；不是自动估计协方差的Kalman |
 | §9.1；空间研究 §31 | 滑动平均、中值与众数基线 | 原理索引 | 正文比较三种统计量 | 平均线性，中值/众数非线性；众数依赖离散化，圆周边界另处理 |
 | §9.2；空间研究 §32 | APF 辅助粒子滤波 | 原理索引 | Pitt–Shephard观测引导祖先选择与重要性校正 | 改进提议分布不自动提供异常值鲁棒性；不可把SIR改名为APF |
-| §9.4；空间研究 §36 | GOSPA | 外部参考实现 | `stonesoup`：`stonesoup/metricgenerator/ospametric.py::GOSPAMetric` | p≥1，α=2分解定位/漏检/虚警；单帧位置指标不证明身份连续 |
+| §9.3.3；空间研究 §36 | GOSPA | 外部参考实现 | `stonesoup`：`stonesoup/metricgenerator/ospametric.py::GOSPAMetric` | p≥1，α=2分解定位/漏检/虚警；单帧位置指标不证明身份连续 |
 | 研究扩展：空间 §55.2 | RBMCDA 条件解析多目标追踪 | 外部参考实现 | `spatial-audio-framework`：`framework/modules/saf_tracker/saf_tracker.c`、`saf_tracker_internal.c` | 关联粒子与条件Kalman分开；GPL-2.0-or-later模块；原step提取运行使用计数替身，未执行关联/PF/KF整链 |
 | 研究扩展：空间 §57 | 滑窗排列不变训练 sPIT（2023） | 原理索引 | [EUSIPCO作者原文](https://eurasip.org/Proceedings/Eusipco/Eusipco2023/pdfs/0000251.pdf)，§2～3式(1)～(4) | 训练时跨历史窗统一排列，固定槽位容量；未核作者训练代码及明确许可、未执行网络，不是部署时用真值关联 |
 
@@ -364,52 +354,52 @@
 | §10.4.1 | PTQ 校准量化流程 | 原理索引 | 正文部署路线 | 内核存在不代表模型校准完成 |
 | §10.4.1 | QAT 量化感知训练 | 原理索引 | 正文训练路线 | 不把量化推理内核当完整训练器 |
 | §10.4.1；工业 I16 | CMSIS-NN 量化内核 | 外部参考实现 | `cmsis-nn`：`Include/arm_nnfunctions.h` | 零点、尺度、scratch、指令集 |
-| §10.8；工业 I17 | TFLM tensor arena | 外部参考实现 | `tflite-micro`：`tensorflow/lite/micro/recording_micro_interpreter.h` | 模型大小不同于 arena/栈/缓存 |
-| §10.8；工业 I17 | TFLM micro_speech 前端 | 外部参考实现 | `tflite-micro`：`tensorflow/lite/micro/examples/micro_speech/` | 关键词例子不是阵列系统 |
-| §10.8；工业 I18 | ONNX Runtime 流式执行 | 外部参考实现 | `onnxruntime`：`include/onnxruntime/core/session/onnxruntime_c_api.h` | 算子集、EP、线程池与循环状态 |
-| §10.8.1；工业 I10 | XMOS AEC/ADEC | 外部参考实现 | `lib-voice`：`lib_voice/src/aec/`、`lib_voice/api/adec/` | fwk_voice 已迁移；商用硬件限制 |
-| §10.8.1；工业 I11 | XMOS IC | 外部参考实现 | `lib-voice`：`lib_voice/src/ic/` | 240 点步长/512 点分析、泄漏 |
-| §10.8.1；工业 I11 | XMOS VNR | 外部参考实现 | `lib-voice`：`lib_voice/src/vnr/` | 比值控制不是无误活动判决 |
-| §10.8.1；工业 I12 | XMOS NS | 外部参考实现 | `lib-voice`：`lib_voice/src/ns/` | 元数据和词尾保留 |
-| §10.8.1；工业 I12 | XMOS AGC | 外部参考实现 | `lib-voice`：`lib_voice/src/agc/` | 活动/回声状态与增益共同测试 |
-| §10.8.1；工业 I13 | SOF 固定 FIR 波束 | 外部参考实现 | `sof`：`src/audio/tdfb/tdfb_generic.c` | 滤波组/方向，不是 SCM 自适应 MVDR |
-| §10.8.1；工业 I14 | SOF 固件 SRC | 外部参考实现 | `sof`：`src/audio/src/` | 固定比转换不等于异步补偿 |
-| §10.7 | 分布式阵列同步/融合 | 原理索引 | 正文分布式模型 | SRO 拟合不是完整网络系统 |
-| 导读复现；§10.2.1/10.7 | WASN DXCP-PhaT同步源码接口 | 外部参考实现 | `wasn-platform`：`DXCPPhaT_demo/system/DXCP_PhaT/dxcp_phat.py`、`sync_sed/system/resample.py`；[固定源集](research/04_source_reproduction.md#overview-source-entrypoints) | 限定源/许可已取得；DXCP算法、MARVELO、完整同步及设备未运行 |
+| §10.4.3、§10.6.1；工业 I17 | TFLM tensor arena | 外部参考实现 | `tflite-micro`：`tensorflow/lite/micro/recording_micro_interpreter.h` | 模型大小不同于 arena/栈/缓存 |
+| §10.4.3、§10.6.1；工业 I17 | TFLM micro_speech 前端 | 外部参考实现 | `tflite-micro`：`tensorflow/lite/micro/examples/micro_speech/` | 关键词例子不是阵列系统 |
+| §10.4.3、§10.6.1；工业 I18 | ONNX Runtime 流式执行 | 外部参考实现 | `onnxruntime`：`include/onnxruntime/core/session/onnxruntime_c_api.h` | 算子集、EP、线程池与循环状态 |
+| §10.6.1；工业 I10 | XMOS AEC/ADEC | 外部参考实现 | `lib-voice`：`lib_voice/src/aec/`、`lib_voice/api/adec/` | fwk_voice 已迁移；商用硬件限制 |
+| §10.6.1；工业 I11 | XMOS IC | 外部参考实现 | `lib-voice`：`lib_voice/src/ic/` | 240 点步长/512 点分析、泄漏 |
+| §10.6.1；工业 I11 | XMOS VNR | 外部参考实现 | `lib-voice`：`lib_voice/src/vnr/` | 比值门控不是无误活动判决 |
+| §10.6.1；工业 I12 | XMOS NS | 外部参考实现 | `lib-voice`：`lib_voice/src/ns/` | 元数据和词尾保留 |
+| §10.6.1；工业 I12 | XMOS AGC | 外部参考实现 | `lib-voice`：`lib_voice/src/agc/` | 活动/回声状态与增益共同测试 |
+| §10.6.1；工业 I13 | SOF 固定 FIR 波束 | 外部参考实现 | `sof`：`src/audio/tdfb/tdfb_generic.c` | 滤波组/方向，不是 SCM 自适应 MVDR |
+| §10.6.1；工业 I14 | SOF 固件 SRC | 外部参考实现 | `sof`：`src/audio/src/` | 固定比转换不等于异步补偿 |
+| §10.2.1、第 13 章 | 分布式阵列同步/融合 | 原理索引 | 正文分布式模型 | SRO 拟合不是完整网络系统 |
+| 导读复现；§10.2.1、第 13 章 | WASN DXCP-PhaT同步源码接口 | 外部参考实现 | `wasn-platform`：`DXCPPhaT_demo/system/DXCP_PhaT/dxcp_phat.py`、`sync_sed/system/resample.py`；[固定源集](research/04_source_reproduction.md#overview-source-entrypoints) | 限定源/许可已取得；DXCP算法、MARVELO、完整同步及设备未运行 |
 | 专题Ⅱ §13.5～8、§13.13、E13-01～02/18 | 指定LMMSE任务的固定线性压缩 | 本仓库可运行基线 | `codes/chapters/ch13/core/distributed.py::compressed_mwf` | 已知总体协方差、归一接收坐标；E13-18仅比较可逆广播坐标下共同重映射与错误累计，复用MWF，不增加算法行；不称一般非线性充分统计或有限码率无损 |
 | 专题Ⅱ §13.9～10、E13-03～05 | 有限顺序、同时与固定松弛广播更新 | 本仓库可运行基线 | `codes/chapters/ch13/core/distributed.py::distributed_updates` | 真实广播前求解与广播后当前接收分开；停止看所有实际有效权重；非rS+定理完整实现 |
-| 专题Ⅱ §13.12、E13-17 | 已知统计的秩一GEVD-MWF白化控制 | 本仓库可运行基线 | `codes/chapters/ch13/core/distributed.py::gevd_control` | 两维白化与λ−1目标重构，不是完整分布式GEVD-DANSE |
-| 专题Ⅱ §13.13；工业 §8 | 作者WOLA-DANSE脚本 | 外部参考实现 | `danse-wola`：`WOLA_DANSE1.m` | 固定作者三条件文件头；静态与独立控制，不运行原MATLAB/WOLA声学整链 |
+| 专题Ⅱ §13.12、E13-17 | 已知统计的秩一GEVD-MWF白化对照 | 本仓库可运行基线 | `codes/chapters/ch13/core/distributed.py::gevd_control` | 两维白化与λ−1目标重构，不是完整分布式GEVD-DANSE |
+| 专题Ⅱ §13.13；工业 §8 | 作者WOLA-DANSE脚本 | 外部参考实现 | `danse-wola`：`WOLA_DANSE1.m` | 固定作者三条件文件头；静态与独立对照，不运行原MATLAB/WOLA声学整链 |
 | 专题Ⅱ §13.12；工业 §8 | OnlineWACD采样率偏差估计 | 外部参考实现 | `paderwasn`：`paderwasn/synchronization/sro_estimation.py::OnlineWACD` | 已取得原源；SciPy/paderbox及完整估计器未运行，三个helper调用不能替代 |
 | 专题Ⅱ §13.12；工业 §8 | DWACD动态相干漂移估计 | 外部参考实现 | `paderwasn`：`paderwasn/synchronization/sro_estimation.py::DynamicWACD` | 活动/窗口与声学相位条件；原论文定位另记，不称本书盲SRO实测 |
 | 专题Ⅱ §13.12；工业 §8 | TI-DANSE+ 2025批量协方差实验 | 外部参考实现 | `tidanseplus-batch`：`main.py`、`package/asc.py`、`package/online.py` | 同提交MIT/GPL声明冲突，源码仅本地忽略目录研究；原实验/依赖未执行 |
-| 专题Ⅱ §13.11；工业 §8 | TI-DANSE 2017拓扑无关融合 | 原理索引 | Szurley、Bertrand、Moonen原论文§III/IV；本地E13-16仅树消息控制 | 精确同样本求和、目标维数和G可逆；四消息加法不替代完整算法 |
+| 专题Ⅱ §13.11；工业 §8 | TI-DANSE 2017拓扑无关融合 | 原理索引 | Szurley、Bertrand、Moonen原论文§III/IV；本地E13-16仅树消息对照 | 精确同样本求和、目标维数和G可逆；四消息加法不替代完整算法 |
 | 专题Ⅱ §13.12；工业 §8 | 分布式GEVD-DANSE 2016 | 原理索引 | 原论文§IV-B/F及附录B；`danse-python`仅来源身份索引 | 正定SCM、特征间隙与固定秩；没有主项目许可，不取原网络实现 |
 | 专题Ⅱ §13.12；工业 §8 | SRO-GEVD-DANSE 2023 | 原理索引 | 作者arXiv:2211.02489v2、算法1/2 | 常量时钟偏差与相干漂移/WOLA条件；已知真值线性SRC不是原估计器 |
 | 专题Ⅱ §13.12；工业 §8 | TI-GEVD-DANSE 2024共同规范化 | 原理索引 | EUSIPCO 2024作者稿§III/IV | 协方差与滤波器共享同一坐标变换；未运行完整网络GEVD，不能独立归一每向量冒充 |
 | 专题Ⅱ §13.12；工业 §8 | TI-DANSE+ 2026扩展 | 原理索引 | 作者arXiv:2506.02797v2、定理1/2与§III-G/IV-D | 目标秩、统计重构和实验条件分别核；2025批量源码不自动复现该版 |
 | 专题Ⅱ §13.12 | TI-dMWF 2026全局与局部源模型 | 原理索引 | 作者arXiv:2607.05561v1、模型与Remark1 | 只在一节点局部或全部节点共同的源条件；部分子集可见源不援引原证明 |
-| §10.9 | 遥测记录校验 | 本仓库可运行基线 | `codes/chapters/ch10/core/engineering.py::validate_telemetry`、`codes/chapters/ch10/engineering/telemetry_schema.json` | 类型/范围的无状态检查；累计RTF与可选逐帧服务RTF分开；生产者声明统计窗/计时范围/时钟域，校验器不证明跨记录关系 |
-| §10.9；E10-26 | 已知失效选集与约束重建 | 本仓库可运行基线 | `codes/chapters/ch10/core/channel_selection.py::select_channel_observations`、`select_mvdr_channels`；六份独立PCM与图73 | 已知删除列表同时选择观测、响应与协方差双轴；复用第5章MVDR，不计作新波束算法；无盲检测/自动加载/任意频率性能 |
-| 专题Ⅲ §14.2～14.4、§14.11、E14-01～05 | 四面体 FOA A→B 编码、开球径向模态、欧拉旋转与有功声强 DirAC | 本仓库可运行基线 | `codes/chapters/ch14/core/spatial_parametric.py::tetrahedral_a_to_b_matrix`、`open_sphere_foa_radial_weights`、`rotate_foa`、`active_intensity_and_diffuseness` | SN3D/ACN与WXYZ严格区分；开球kr=π零陷与双波瞬时扩散度干涉不等于随机声场统计 |
+| §10.7 | 遥测记录校验 | 本仓库可运行基线 | `codes/chapters/ch10/core/engineering.py::validate_telemetry`、`codes/chapters/ch10/engineering/telemetry_schema.json` | 类型/范围的无状态检查；累计RTF与可选逐帧服务RTF分开；生产者声明统计窗/计时范围/时钟域，校验器不证明跨记录关系 |
+| §10.7；E10-26 | 已知失效选集与约束重建 | 本仓库可运行基线 | `codes/chapters/ch10/core/channel_selection.py::select_channel_observations`、`select_mvdr_channels`；六份独立PCM与图73 | 已知删除列表同时选择观测、响应与协方差双轴；复用第5章MVDR，不计作新波束算法；无盲检测/自动加载/任意频率性能 |
+| 专题Ⅲ §14.2～14.4、§14.11、E14-01～05、16 | 四面体 FOA A→B 编码、开球/刚性球径向模态、欧拉旋转与有功声强 DirAC | 本仓库可运行基线 | `codes/chapters/ch14/core/spatial_parametric.py::tetrahedral_a_to_b_matrix`、`open_sphere_foa_radial_weights`、`rotate_foa`、`active_intensity_and_diffuseness` | SN3D/ACN与WXYZ严格区分；开球kr=π零陷与双波瞬时扩散度干涉不等于随机声场统计 |
 | 专题Ⅲ §14.5～14.7、§14.11、E14-06～08 | 双耳信号匹配（BSM-LS / BSM-MagLS）与 BMVDR 参考混合 | 本仓库可运行基线 | `codes/chapters/ch14/core/binaural_matching.py::bsm_ls_weights`、`bsm_magls_weights`、`binaural_coherence_with_mixing` | 交替相位投影保证目标函数单调不增；参考混合在IC保持与SNR增益间显式折中 |
 | 专题Ⅲ §14.8～14.11、E14-09～13 | Corcos 风噪相干、气导/耳内闭塞跨模态 MVDR 融合与通透梳状滤波 | 本仓库可运行基线 | `codes/chapters/ch14/core/wearable_fusion.py::corcos_wind_coherence`、`cross_modal_mvdr_mmse`、`hear_through_response`；六份独立PCM与图78～79 | 确定性双音与正交风噪/底噪对照，非实测耳道传递函数或风洞录音 |
-| 专题Ⅳ §15.2、§15.10、E15-01～02 | FiLM 线索条件化调制、双态能量地板损失与单人擦音零重叠旁路 | 本仓库可运行基线 | `codes/chapters/ch15/core/conditional_tse.py::film_conditioning`、`inspect_standard_sisdr`、`tse_dual_state_loss`、`zero_overlap_bypass_decision` | 解决目标沉默段标准SI-SDR分母奇异；确定性特征与波形算例，非端到端神经权重推理 |
-| 专题Ⅳ §15.3、§15.8、§15.10、E15-03～05、12 | 菲涅耳近场判据与球面波同向距离气泡 LCMV 及二抽头实 FIR | 本仓库可运行基线 | `codes/chapters/ch15/core/distance_bubble.py::fresnel_distance`、`spherical_ula_steering`、`broadside_distance_bubble_weights`、`broadside_two_tap_real_fir`；六份独立PCM与图81 | 依靠球面波前曲率差在同向0°抑制远场干扰；小孔径下Gram矩阵病态需Tikhonov正则 |
-| 专题Ⅳ §15.4～15.5、§15.10、E15-06～10 | 重叠会议 DER 三分量分解、单标签下界与空谱联合 TS-VAD + GSS 门控 | 本仓库可运行基线 | `codes/chapters/ch15/core/diarization_tsvad.py::compute_der_components`、`single_label_overlap_der_bound`、`tsvad_spatial_spectral_posterior`、`gss_soft_gated_mvdr` | 帧级排列最优匹配与排他目标掩码构造，非大规模预训练声纹模型推理 |
-| 专题Ⅳ §15.6、§15.10、E15-11 | 异构音视频帧率映射、正滞后词首截断核算与唇部遮挡置信度门控 | 本仓库可运行基线 | `codes/chapters/ch15/core/av_alignment.py::map_video_to_audio_frames`、`av_confidence_gated_mask` | 默认在线选最近已到达的视频帧，另有显式离线最近曝光模式；零视觉置信度时回到纯音频掩码，部分置信度时作凸组合 |
+| 专题Ⅳ §15.2、§15.9、E15-01～02、15 | FiLM 线索条件化调制、双态能量地板损失与单人擦音零重叠旁路 | 本仓库可运行基线 | `codes/chapters/ch15/core/conditional_tse.py::film_conditioning`、`inspect_standard_sisdr`、`tse_dual_state_loss`、`zero_overlap_bypass_decision` | 解决目标沉默段标准SI-SDR分母奇异；确定性特征与波形算例，非端到端神经权重推理 |
+| 专题Ⅳ §15.3、§15.9、E15-03～05、12 | 菲涅耳近场判据与球面波同向距离气泡 LCMV 及二抽头实 FIR | 本仓库可运行基线 | `codes/chapters/ch15/core/distance_bubble.py::fresnel_distance`、`spherical_ula_steering`、`broadside_distance_bubble_weights`、`broadside_two_tap_real_fir`；六份独立PCM与图81 | 依靠球面波前曲率差在同向0°抑制远场干扰；小孔径下Gram矩阵病态需Tikhonov正则 |
+| 专题Ⅳ §15.4～15.5、§15.9、E15-06～10 | 重叠会议 DER 三分量分解、单标签下界与空谱联合 TS-VAD + GSS 门控 | 本仓库可运行基线 | `codes/chapters/ch15/core/diarization_tsvad.py::compute_der_components`、`single_label_overlap_der_bound`、`tsvad_spatial_spectral_posterior`、`gss_soft_gated_mvdr` | 帧级排列最优匹配与排他目标掩码构造，非大规模预训练声纹模型推理 |
+| 专题Ⅳ §15.6、§15.9、E15-11、15 | 异构音视频帧率映射、正滞后词首截断核算与唇部遮挡置信度门控 | 本仓库可运行基线 | `codes/chapters/ch15/core/av_alignment.py::map_video_to_audio_frames`、`av_confidence_gated_mask` | 默认在线选最近已到达的视频帧，另有显式离线最近曝光模式；零视觉置信度时回到纯音频掩码，部分置信度时作凸组合 |
 | 附录 B §17.4、§17.6、E17-13 | 全链路级联瓶颈 SINR 预算与六项遥测检查及其优先次序 | 本仓库可运行基线 | `codes/chapters/appendix_b/core/diagnostic_roadmap.py::cascade_bottleneck_budget`、`diagnose_pipeline_symptom`、`diagnostic_roadmap_controls` | 按本题给定次序检查：时钟漂移 → 通透延迟 → 风噪 → 线性 AEC → WPE → 重叠分离 |
-| 第 0 章 §0.4、附录 A §16.3～16.4、E00-10 | 列主序向量化、Kronecker 积与 Khatri–Rao 列逐积恒等式核验 | 本仓库可运行基线 | `codes/chapters/appendix_a/core/kronecker_khatri_rao.py::column_major_vec`、`khatri_rao_product`、`kronecker_khatri_rao_controls` | 统一连接差分协同阵协方差向量化、双线性可分离波束与对角源功率互谱拟合 |
-| 专题Ⅳ §15.4、§15.7、§15.9～15.10、E15-13～14 | EEND-EDA 变人数吸引子存在性门控、固定槽位 DER 下界与注册声纹排他池化净化 | 本仓库可运行基线 | `codes/chapters/ch15/core/eend_enrollment_robustness.py::eend_eda_inference`、`fixed_slot_der_lower_bound`、`contaminated_enrollment_metrics`、`gated_enrollment_pooling` | 固定全局身份匹配下，人数超限会带来 DER 下界，错误可体现为混淆或漏检；排他权重用于减轻注册池化中的重叠串音污染 |
+| 附录 C §18.3.3、附录 A §16.3～16.4、E00-10 | 列主序向量化、Kronecker 积与 Khatri–Rao 列逐积恒等式核验 | 本仓库可运行基线 | `codes/chapters/appendix_a/core/kronecker_khatri_rao.py::column_major_vec`、`khatri_rao_product`、`kronecker_khatri_rao_controls` | 统一连接差分协同阵协方差向量化、双线性可分离波束与对角源功率互谱拟合 |
+| 专题Ⅳ §15.4、§15.7、§15.9、E15-13～14 | EEND-EDA 变人数吸引子存在性门控、固定槽位 DER 下界与注册声纹排他池化净化 | 本仓库可运行基线 | `codes/chapters/ch15/core/eend_enrollment_robustness.py::eend_eda_inference`、`fixed_slot_der_lower_bound`、`contaminated_enrollment_metrics`、`gated_enrollment_pooling` | 固定全局身份匹配下，人数超限会带来 DER 下界，错误可体现为混淆或漏检；排他权重用于减轻注册池化中的重叠串音污染 |
 | 专题Ⅲ §14.3～14.4、§14.11、E14-14～15 | 一阶 Ambisonics 扬声器能量矢量（Basic/max-rE/in-phase）解码、SOFA 几何核验与头部追踪延迟预算 | 本仓库可运行基线 | `codes/chapters/ch14/core/ambisonic_sofa_rendering.py::foa_max_re_order_weight`、`foa_loudspeaker_decode_metrics`、`sofa_spherical_to_cartesian`、`sofa_cartesian_to_spherical`、`audit_sofa_simple_freefield_geometry`、`head_tracking_latency_audit` | FOA 阶次加权抑制背向反相旁瓣；按运动到声音总延迟与转头角速度核算声像瞬时滞后角 |
 | 专题Ⅱ §13.12、§13.15～13.16、E13-19～20 | AES67/PTPv2 亚微秒硬件同步对比软件 SRO 相位预算及 DASF 线性约束子空间统一迭代 | 本仓库可运行基线 | `codes/chapters/ch13/core/dasf_and_ptp.py::ptp_vs_sro_phase_budget`、`centralized_lcmv`、`dasf_lcmv_updates`、`dasf_unification_control` | 定量对比锁相静态相移与自由晶振线性滑移；局部观测维数不大于约束数时 DASF 自由度锁死 |
 | 专题Ⅰ §12.11、§12.13、E12-17～18 | Dougherty 函数波束形成（Functional Beamforming）厄米矩阵分数幂旁瓣压缩与多源积分不守恒检验 | 本仓库可运行基线 | `codes/chapters/ch12/core/functional_beamforming.py::hermitian_fractional_power`、`closed_form_2x2_sqrt`、`functional_beamforming_map`、`functional_beamforming_controls` | 特征谱幂次变换保单源峰值并指数压低旁瓣，但破坏全图积分守恒且可能低估邻近弱源 |
 | §11.4～11.6、E11-21～22 | 车载多音区 A²B/蓝牙时钟漂移与头枕双讲保护选型及座舱扩声（ICC）啸叫裕度与给定的教学验收预算 | 本仓库可运行基线 | `codes/chapters/ch11/core/automotive_selection.py::bus_clock_drift_metrics`、`multizone_cabin_selection_case`、`icc_comb_and_howling_metrics`、`icc_and_certification_selection_case` | 区分同步总线与异步蓝牙参考并联合检验本区双讲冻结；按开环幅值上界核算预留裕度，并以区间三态规则判定准入 |
-| §10.2、§10.5、§10.10、E10-27～28 | 数字 PDM 麦克风 CIC 抽取位宽/通带滚降/双麦边沿偏斜与 ITU-T P.340 双工分级及 P.808 众包听测筛查 | 本仓库可运行基线 | `codes/chapters/ch10/core/pdm_and_eval.py::cic_decimation_metrics`、`pdm_cic_teaching_case`、`p340_and_p808_evaluation`、`p340_p808_teaching_case` | 区分单极性无符号与双极性有符号 PDM 的安全位宽，核算给定半时钟周期残余时差的窄带相位误差；按双讲 RMS 衰减分类并过滤众包陷阱题无效样本 |
-| §9.4、§9.6、E09-21～22 | 本机扬声器残余回声杂波扇区门控与视听乱序测量（OOSM）回溯更新、视场盲区漏检及 OSPA/CLEAR MOT 指标 | 本仓库可运行基线 | `codes/chapters/ch09/core/echo_av_fusion.py::echo_sector_gate`、`oosm_cv_retrodiction_update`、`fov_bernoulli_missed_detection_update`、`angular_ospa_distance`、`clear_mot_angular_summary`、`echo_clutter_gating_experiment`、`av_oosm_and_mot_experiment` | 结合远端播放活动抑制固定扬声器方位虚警；滞后视觉帧回溯至曝光时刻更新并分离位置误差与身份切换 |
+| §10.2、§10.5、§10.8、E10-27～28 | 数字 PDM 麦克风 CIC 抽取位宽/通带滚降/双麦边沿偏斜与 ITU-T P.340 双工分级及 P.808 众包听测筛查 | 本仓库可运行基线 | `codes/chapters/ch10/core/pdm_and_eval.py::cic_decimation_metrics`、`pdm_cic_teaching_case`、`p340_and_p808_evaluation`、`p340_p808_teaching_case` | 区分单极性无符号与双极性有符号 PDM 的安全位宽，核算给定半时钟周期残余时差的窄带相位误差；按双讲 RMS 衰减分类并过滤众包陷阱题无效样本 |
+| §9.3.3、§9.4、§9.6、E09-21～22 | 本机扬声器残余回声杂波扇区门控与视听乱序测量（OOSM）回溯更新、视场盲区漏检及 OSPA/CLEAR MOT 指标 | 本仓库可运行基线 | `codes/chapters/ch09/core/echo_av_fusion.py::echo_sector_gate`、`oosm_cv_retrodiction_update`、`fov_bernoulli_missed_detection_update`、`angular_ospa_distance`、`clear_mot_angular_summary`、`echo_clutter_gating_experiment`、`av_oosm_and_mot_experiment` | 结合远端播放活动抑制固定扬声器方位虚警；滞后视觉帧回溯至曝光时刻更新并分离位置误差与身份切换 |
 | §8.5～8.6、§8.8、E08-25～26 | 卷积不变 CI-SDR 满尾因果 Toeplitz FIR 投影与裁尾反例及窄带/跨带流式算力预算与单人段旁路门控 | 本仓库可运行基线 | `codes/chapters/ch08/core/separation_metrics_streaming.py::causal_fir_toeplitz`、`ci_sdr_toeplitz`、`ci_sdr_vs_si_sdr_experiment`、`streaming_subband_mac_budget`、`single_speaker_bypass_gate`、`streaming_mac_and_bypass_experiment` | 区分完整卷积投影与裁尾后的过拟合反例；按帧移周期核算实时 GMAC/s 并保护零重叠单讲擦音 |
-| §7.4、§7.6、§7.8～7.9、E07-20～21 | 在线 RLS-WPE 长静音逆协方差凸对角回拉门控与 AEC+WPE 线性级联次序可辨识性及分频带阶数预算 | 本仓库可运行基线 | `codes/chapters/ch07/core/online_and_cascade.py::convex_diagonal_pullback_step`、`rls_wpe_single_bin_step`、`rls_wpe_silence_pullback`、`frequency_dependent_wpe_budget`、`cascaded_aec_wpe_ordering` | 抑制遗忘因子在长静音期的逆矩阵指数膨胀与重入爆音；揭示线性 AEC 后接非线性 NLP 再进 WPE 的失配 |
-| §6.3、§6.6～6.7、§6.9、E06-29～30 | 奇次幂与 Legendre 正交基 Hammerstein 扩维 AEC 解耦及立体声时变全通去相关、环路因果期限与主从双滤波器切换 | 本仓库可运行基线 | `codes/chapters/ch06/core/nonlinear_and_stereo.py::odd_power_basis`、`odd_legendre_basis`、`power_to_legendre_weights`、`hammerstein_orthogonal_basis`、`first_order_allpass_decorrelate`、`two_tap_stereo_regressor_matrix`、`dual_filter_switch_decision`、`stereo_decorrelation_and_loop_deadlines` | 区间正交多项式降低奇次谐波扩维条件数；量化双声道共线病态、物理环路硬期限与影子滤波器平滑切换 |
+| §7.4、§7.6、§7.8、§7.10、E07-20～21 | 在线 RLS-WPE 长静音逆协方差凸对角回拉门控与 AEC+WPE 线性级联次序可辨识性及分频带阶数预算 | 本仓库可运行基线 | `codes/chapters/ch07/core/online_and_cascade.py::convex_diagonal_pullback_step`、`rls_wpe_single_bin_step`、`rls_wpe_silence_pullback`、`frequency_dependent_wpe_budget`、`cascaded_aec_wpe_ordering` | 抑制遗忘因子在长静音期的逆矩阵指数膨胀与重入爆音；揭示线性 AEC 后接非线性 NLP 再进 WPE 的失配 |
+| §6.3、§6.7～6.8、§6.10、E06-29～30 | 奇次幂与 Legendre 正交基 Hammerstein 扩维 AEC 解耦及立体声时变全通去相关、环路因果期限与主从双滤波器切换 | 本仓库可运行基线 | `codes/chapters/ch06/core/nonlinear_and_stereo.py::odd_power_basis`、`odd_legendre_basis`、`power_to_legendre_weights`、`hammerstein_orthogonal_basis`、`first_order_allpass_decorrelate`、`two_tap_stereo_regressor_matrix`、`dual_filter_switch_decision`、`stereo_decorrelation_and_loop_deadlines` | 区间正交多项式降低奇次谐波扩维条件数；量化双声道共线病态、物理环路硬期限与影子滤波器平滑切换 |
 | §5.3、§5.5、§5.11、E05-16～17 | 一阶差分麦克风阵列（DMA）频不变零陷与低频均衡代价及平面阵 Kronecker 可分离波束分解 | 本仓库可运行基线 | `codes/chapters/ch05/core/dma_kronecker.py::first_order_dma_weights`、`first_order_dma_example`、`kronecker_mvdr_weights`、`lcmv_weights`、`kronecker_beamforming_example` | 小孔径一阶差分受 6 dB/oct 自噪声放大制约；Kronecker 双线性分解在非可分离旁向干扰下偏离联合最优解 |
 | §4.6、§4.9、E04-22～23 | 均匀圆阵（UCA）贝塞尔相位模式变换 Vandermonde ESPRIT 与双麦盲相干扩散比（CDR）闭式筛选 | 本仓库可运行基线 | `codes/chapters/ch04/core/uca_cdr.py::bessel_jn`、`uca_steering_vector`、`uca_phase_mode_esprit`、`uca_phase_mode_example`、`cdr_nodir`、`two_mic_cdr_example` | 避开贝塞尔模态零点病态频点将圆阵映射为虚拟线阵；利用三维球面弥散实相干基准无向筛除强混响时频格 |
 | §3.2、§3.4、E03-17～18 | 刚性球障板散射有效孔径展宽角度偏置与硅麦密封垫泄漏声学高通极点低频相位失配 | 本仓库可运行基线 | `codes/chapters/ch03/core/baffle_and_vent.py::rigid_sphere_antipodal_response`、`rigid_baffle_aperture_example`、`acoustic_vent_highpass`、`mems_gasket_leakage_example` | 刚性球绕射使低频有效时差增大约 1.5 倍；1 kHz 幅度配对合格不能排除 100 Hz 泄气极点相位失配 |
@@ -421,7 +411,7 @@
 | 正文或研究范围 | 算法/机制 | 覆盖状态 | 教学入口或主清单 ID：官方源码入口 | 关键边界 |
 |---|---|---|---|---|
 | §10.5；工业 I19 | DNSMOS | 外部参考实现 | `dns-challenge`：`DNSMOS/dnsmos_local.py` | 模型/个人化/窗口；不是受试者 MOS |
-| §6.8、§10.5 | AECMOS | 外部参考实现 | `aec-challenge`：`AECMOS/AECMOS_local/` | 三路对应、场景、裁段规则 |
+| §6.9、§10.5 | AECMOS | 外部参考实现 | `aec-challenge`：`AECMOS/AECMOS_local/` | 三路对应、场景、裁段规则 |
 | §11.2 | cpWER | 外部参考实现 | `meeteval`：`meeteval/wer/wer/cp.py` | 全局说话人分组后的会话级排列；CSS复用的原始槽位不能直接当永久说话人流 |
 | §11.2 | ORC-WER | 外部参考实现 | `meeteval`：`meeteval/wer/wer/orc.py` | 参考片段到流映射，偏向内容完整性；不保证身份连续 |
 | §11.2 | MIMO-WER | 外部参考实现 | `meeteval`：`meeteval/wer/wer/mimo.py` | 流顺序、允许映射 |
@@ -452,20 +442,20 @@
 | 研究扩展：工业 I28 | FastEnhancer 流式单通道降噪 | 外部参考实现 | `fastenhancer`：`models/fastenhancer/default/model.py`、`scripts/test_onnx.py` | MIT源码；未取ONNX权重、未运行；不是AEC/WPE/多麦分离 |
 | 研究扩展：工业 I31 | FastEnhancer-Medium 独立 C11/int8 流式运行时 | 外部参考实现 | `faster-enhancer-c`：`include/`、`src/`；[接口研究](research/03_industrial_deployment.md#faster-enhancer-runtime) | 与原 Python 项目不同作者及配置；MIT 源码与 NOTICE 已核，权重/测试音频未取，未编译推理或测硬件 |
 | 研究扩展：增强 N15 | TF-Locoformer 复谱语音分离 | 外部参考实现 | `tf-locoformer`：`standalone/tflocoformer_separator.py`、`espnet2/enh/separator/tflocoformer_separator.py` | 固定作者源码；静态接口疑点单列；无权重推理或完整训练复现 |
-| 附录B E17-02；工业 I29 | STK DelayL 固定分数延迟与连续状态 | 外部参考实现 | `stk`：`include/DelayL.h`、`src/DelayL.cpp`；`codes/chapters/ch10/examples/run_stk_delay_probe.py` | 已运行标量接口、零/.5/1采样与分块状态；未测设备或变时延 |
+| 附录B E17-02；工业 I29 | STK DelayL 固定分数延迟与连续状态 | 外部参考实现 | `stk`：`include/DelayL.h`、`src/DelayL.cpp`；`codes/chapters/ch10/examples/run_stk_delay_probe.py` | 已运行标量接口、0/0.5/1 采样与分块状态；未测设备或变时延 |
 | §3.2、专题Ⅲ §14.2～14.4 | 球谐变换、球阵模态权重与旋转算子 | 外部参考实现 | `spharpy`：`spharpy/spherical.py`、`spharpy/beamforming/beamforming.py`、`spharpy/transforms/rotations.py` | MIT固定纯文本选集已取得；未安装或运行整包 |
 | §1.2、专题Ⅲ §14.6 | AES69 SOFA 空间坐标约定与元数据读写规则 | 外部参考实现 | `sofar`：`sofar/sofa.py`、`sofar/io.py`、`sofar/utils.py` | MIT固定纯文本选集已取得；不含二进制SOFA数据集，未安装执行 |
 | 专题Ⅲ §14.2～14.7 | Ambisonics AllRAD/EPAD 解码、MagLS 双耳渲染与 DirAC 分析 | 外部参考实现 | `spaudiopy`：`spaudiopy/sph.py`、`spaudiopy/decoder.py`、`spaudiopy/parsa.py` | MIT固定纯文本选集已取得；不含HRIR资产，未安装执行 |
 | §1.2、§2.4 | 逐频相干矩阵与 EVD/Cholesky 任意空间噪声场着色合成 | 外部参考实现 | `anf-generator`：`anf_generator/CoherenceMatrix.py`、`anf_generator/MixingMatrix.py` | MIT固定纯文本选集已取得；未取测试音频，未安装执行 |
 | §2.4、§3.1 | 镜像声源房间冲激响应分数延迟插值与指向性核心 | 外部参考实现 | `rir-generator`：`src/rir_generator/_cffi/rir_generator_core.cpp`、`rir_generator_core.h` | MIT固定纯文本选集已取得；未编译CFFI扩展或执行 |
 | 专题Ⅲ §14.8 | 单通道及可穿戴麦克风参数化湍流风噪合成 | 外部参考实现 | `sc-wind-noise-generator`：`sc_wind_noise_generator.py` | MIT固定纯文本选集已取得；未取音频资产，未执行脚本 |
-| §8.1、§10.5 | 卷积传递函数不变信号失真比（CI-SDR）有限长 FIR 投影评分 | 外部参考实现 | `ci-sdr`：`ci_sdr/np/wiener_filter.py`、`ci_sdr/pt/sdr.py`、`ci_sdr/pt/toeplitz.py` | MIT固定纯文本选集已取得；未安装或执行PyTorch/SciPy算子 |
-| §9.4 | CLEAR MOT 多目标追踪指标（MOTA/MOTP/IDSW）计算 | 外部参考实现 | `py-motmetrics`：`motmetrics/mot.py`、`motmetrics/metrics.py`、`motmetrics/distances.py` | MIT固定纯文本选集已取得；未取基准数据，未安装执行 |
+| §8.5、§10.5 | 卷积传递函数不变信号失真比（CI-SDR）有限长 FIR 投影评分 | 外部参考实现 | `ci-sdr`：`ci_sdr/np/wiener_filter.py`、`ci_sdr/pt/sdr.py`、`ci_sdr/pt/toeplitz.py` | MIT固定纯文本选集已取得；未安装或执行PyTorch/SciPy算子 |
+| §9.3.3 | CLEAR MOT 多目标追踪指标（MOTA/MOTP/IDSW）计算 | 外部参考实现 | `py-motmetrics`：`motmetrics/mot.py`、`motmetrics/metrics.py`、`motmetrics/distances.py` | MIT固定纯文本选集已取得；未取基准数据，未安装执行 |
 | §10.2、§10.4 | Android C++ 低延迟全双工回调流与多通道输入参考 | 外部参考实现 | `oboe`：`apps/OboeTester/app/src/main/cpp/FullDuplexEcho.cpp`、`MultiChannelRecording.h` | Apache-2.0固定纯文本选集已取得；未执行NDK构建或实机测试 |
 | §10.5、§11.2 | ITU-T P.808 众包主观听测金标/陷阱题过滤与方差分析聚合 | 外部参考实现 | `p808`：`src/result_parser.py`、`src/anova.py`、`src/create_gold_clips.py` | MIT固定纯文本选集已取得；不含语音样本或云平台执行 |
 | 专题Ⅱ §13.9～13.12 | 分布式自适应信号融合（DASF）MMSE/LCMV/GEVD/QCQP 求解器 | 外部参考实现 | `dasf-toolbox`：`dasftoolbox/dasf.py`、`dasftoolbox/optimization_problems/lcmv_problem.py`、`mmse_problem.py`、`gevd_problem.py` | BSD-3-Clause固定纯文本选集已取得；未取仿真数据或安装执行 |
 | 专题Ⅳ §15.1～15.2 | 目标说话人提取多模态线索构造与流式推理接口 | 外部参考实现 | `wesep`：`runtime/separate/separate_engine.h`、`examples/spatial/mc_librimix/local/build_spatial_cues.py`、`examples/audio/librimix/local/build_audio_cues.py` | Apache-2.0固定纯文本选集已取得；不含权重与语料，未安装执行 |
-| §10.7、专题Ⅲ §14.9 | 超轻量分组时域卷积循环增强与因果流式缓存参考 | 外部参考实现 | `gtcrn`：`gtcrn.py`、`stream/gtcrn_stream.py`、`stream/modules/convolution.py` | MIT固定纯文本选集已取得；不含权重与音频，未执行推理 |
+| §10.4.3、专题Ⅲ §14.9 | 超轻量分组时域卷积循环增强与因果流式缓存参考 | 外部参考实现 | `gtcrn`：`gtcrn.py`、`stream/gtcrn_stream.py`、`stream/modules/convolution.py` | MIT固定纯文本选集已取得；不含权重与音频，未执行推理 |
 
 跨章的[双麦前端对照](cross_chapter/front_end_recording.py)用同一段合成 PCM 串接第 6～9 章已有实现。第 11 章的[宽带选型对照](../ch11/examples/wideband_selection.py)复用第 5 章权重求解器，将 E11-20 的单频比较扩展为因果 FIR 的通带复核。
 
@@ -473,25 +463,25 @@
 
 ## 章节代码练习与音频映射
 
-全书共 360 道代码练习（`E00-01`～`E17-13`）与 87 张编号图（含第 0 章图 84～87），练习使用稳定 ID。下表只登记学习入口，不改变上面的 388 行算法统计（其中第 0 章 `codes/chapters/ch00/core/chapter00_math.py` 与 `chapter00_exercises.py` 承载全书共用的 16 道数学与信号分析预备练习，不重复计作新的阵列估计算法行）。补充的空间精算、增强步骤、时间状态模块分别提供 3/4/4 道题，双耳波束另有 3 道题。三个原有 `exercises_` 模块各自提供 `run_exercises()`，分别有 25/22/25 道题；AEC 边界小例另有 1 道，进阶 AEC 手算另有 3 道；E03-07、E04-08、E09-06 与 E10-13 由独立实验入口提供。E04-08 的 200 次独立双源抽样只说明固定模型中的分辨事件频率和 Wilson 区间。E04-04 是固定矩阵的前向空间平滑演示，不扩称为支持任意阵列的公共估计接口。
+全书共 360 道代码练习（`E00-01`～`E17-13`）与 **126 张编号图**（含图 1～87 数值与实验图、图 88～126 概念与高难数学图解），练习使用稳定 ID。下表只登记学习入口，不改变上面的 388 行算法统计（其中第 0 章 `codes/chapters/ch00/core/chapter00_math.py` 与 `chapter00_exercises.py` 承载全书共用的 16 道数学与信号分析预备练习，不重复计作新的阵列估计算法行）。补充的空间精算、增强步骤、时间状态模块分别提供 3/4/4 道题，双耳波束另有 3 道题。三个原有 `exercises_` 模块各自提供 `run_exercises()`，分别有 25/22/25 道题；AEC 边界小例另有 1 道，进阶 AEC 手算另有 3 道；E03-07、E04-08、E09-06 与 E10-13 由独立实验入口提供。E04-08 的 200 次独立双源抽样只说明固定模型中的分辨事件频率和 Wilson 区间。E04-04 是固定矩阵的前向空间平滑演示，不扩称为支持任意阵列的公共估计接口。
 
 | 章节与稳定 ID | 练习入口 | 回归测试 |
 |---|---|---|
 | 第 0 章：E00-01～16（16题） | [数学基础逐步复算](chapter00_exercises.py)、[十六道数学基础数值核](core/chapter00_math.py)、[图84～87生成脚本](../../../scripts/make_math_figures.py) | [独立数学基础测试](../../../tests/test_codes_ch00_math_foundations.py)、[发布与图84～87溯源测试](../../../tests/test_ch00_math_publication.py) |
-| 扩展专题Ⅰ：E12-01～18（18题） | [成像逐层复算](../ch12/chapter12_exercises.py)、[五份快拍音频](../ch12/imaging_audio/MANIFEST.json)、[原源合同](../ch12/reports/upstream_imaging_contracts_current.json) | [独立教学/PCM测试](../../../tests/test_codes_imaging.py)、[原源和目标测试](../../../tests/test_codes_imaging_contracts.py) |
-| 扩展专题Ⅱ：E13-01～21（21题） | [分布式逐步复算](../ch13/chapter13_exercises.py)、[17份传输控制音频](../ch13/distributed_audio/MANIFEST.json)、[固定原源合同](../ch13/reports/upstream_distributed_contracts_current.json) | [独立数学/状态测试](../../../tests/test_codes_distributed.py)、[PCM资产测试](../../../tests/test_codes_distributed_audio.py)、[上游合同测试](../../../tests/test_codes_distributed_contracts.py) |
-| 扩展专题Ⅲ：E14-01～16（16题） | [可穿戴与空间阵列逐步复算](../ch14/chapter14_exercises.py)、[六份可穿戴控制音频](../ch14/wearable_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch14.py)、[发布与图表溯源测试](../../../tests/test_ch14_wearable_publication.py) |
+| 扩展专题Ⅰ：E12-01～18（18题） | [成像逐层复算](../ch12/chapter12_exercises.py)、[五份快拍音频](../ch12/imaging_audio/MANIFEST.json)、[原源审计](../ch12/reports/upstream_imaging_contracts_current.json) | [独立教学/PCM测试](../../../tests/test_codes_imaging.py)、[原源和目标测试](../../../tests/test_codes_imaging_contracts.py) |
+| 扩展专题Ⅱ：E13-01～21（21题） | [分布式逐步复算](../ch13/chapter13_exercises.py)、[17份分布式对照音频](../ch13/distributed_audio/MANIFEST.json)、[固定原源审计](../ch13/reports/upstream_distributed_contracts_current.json) | [独立数学/状态测试](../../../tests/test_codes_distributed.py)、[PCM资产测试](../../../tests/test_codes_distributed_audio.py)、[上游接口测试](../../../tests/test_codes_distributed_contracts.py) |
+| 扩展专题Ⅲ：E14-01～16（16题） | [可穿戴与空间阵列逐步复算](../ch14/chapter14_exercises.py)、[六份可穿戴对照音频](../ch14/wearable_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch14.py)、[发布与图表溯源测试](../../../tests/test_ch14_wearable_publication.py) |
 | 扩展专题Ⅳ：E15-01～15（15题） | [条件目标提取与日志逐步复算](../ch15/chapter15_exercises.py)、[六份近场距离气泡音频](../ch15/tse_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch15.py)、[发布与图表溯源测试](../../../tests/test_ch15_tse_publication.py) |
 | 第6章：E06-21～25（5题） | [APA四个完整缩例](../ch06/aec_affine_projection_demo.py)（E06-21～24）、[有色参考训练/留出](../ch06/examples/generate_apa_audio.py)（E06-25） | [状态/手算测试](../../../tests/test_codes_aec_affine_projection.py)、[PCM实验测试](../../../tests/test_codes_aec_apa_audio.py) |
-| 第6章：E06-26～32（7题） | [增益与尾声逐样本控制](../ch06/core/reference_timing.py)、[章节入口](../ch06/chapter06_experiments.py)（E06-26～27、29～32）、[六份PCM生成/只读核验](../ch06/examples/generate_reference_audio.py)（E06-28） | [独立手算边界](../../../tests/test_codes_ch06_reference_timing.py)、[完整PCM回放](../../../tests/test_codes_ch06_reference_audio.py)、[发布与整数评分](../../../tests/test_ch06_reference_publication.py) |
+| 第6章：E06-26～32（7题） | [增益与尾声逐样本核验](../ch06/core/reference_timing.py)、[章节入口](../ch06/chapter06_experiments.py)（E06-26～27、29～32）、[六份PCM生成/只读核验](../ch06/examples/generate_reference_audio.py)（E06-28） | [独立手算边界](../../../tests/test_codes_ch06_reference_timing.py)、[完整PCM回放](../../../tests/test_codes_ch06_reference_audio.py)、[发布与整数评分](../../../tests/test_ch06_reference_publication.py) |
 | 第 6 章：E06-12～20（9题） | [AEC 状态、数值与指标实验](../ch06/chapter06_experiments.py) | [独立测试](../../../tests/test_codes_chapter06_experiments.py)、[数值边界](../../../tests/test_codes_aec_numerical_boundaries.py) |
 | 第 5 章：E05-05～17（13题） | [约束、谱估计与状态实验](../ch05/chapter05_experiments.py) | [独立测试](../../../tests/test_codes_chapter05_experiments.py)、[GSC状态测试](../../../tests/test_codes_gsc.py)、[相位/掩码独立模型](../../../tests/test_codes_ch05_phase_mask_models.py)、[三PCM全回放](../../../tests/test_codes_ch05_phase_audio.py) |
 | 第 5 章：E05-18～20（3题） | [双耳波束逐步演示与四份PCM](../ch05/examples/binaural_beamforming_demo.py) | [双耳波束独立测试](../../../tests/test_codes_binaural_beamforming.py) |
 | 第 4 章：E04-12～24（13题） | [定位逐步实验](../ch04/chapter04_experiments.py) | [原逐步实验测试](../../../tests/test_codes_chapter04_experiments.py)、[直达路径与CTF独立测试](../../../tests/test_codes_ch04_direct_path.py)、[相干反射PCM测试](../../../tests/test_codes_ch04_reflection_audio.py) |
-| 第 3 章：E03-08～18（11题） | [几何与校准逐步实验](../ch03/chapter03_experiments.py)、[已知方向唯一逆核](../ch03/core/baseline_calibration.py)、[六PCM训练/留出清单](../ch03/baseline_audio/MANIFEST.json)、[当前原方法合同](../ch03/reports/upstream_coarray_contracts.json) | [独立题目测试](../../../tests/test_codes_chapter03_experiments.py)、[独立逆核测试](../../../tests/test_codes_ch03_baseline_calibration.py)、[完整音频回放](../../../tests/test_codes_baseline_audio.py)、[来源与写入合同](../../../tests/test_codes_ch03_upstream_coarray.py) |
+| 第 3 章：E03-08～18（11题） | [几何与校准逐步实验](../ch03/chapter03_experiments.py)、[已知方向唯一逆核](../ch03/core/baseline_calibration.py)、[六PCM训练/留出清单](../ch03/baseline_audio/MANIFEST.json)、[当前原方法审计](../ch03/reports/upstream_coarray_contracts.json) | [独立题目测试](../../../tests/test_codes_chapter03_experiments.py)、[独立逆核测试](../../../tests/test_codes_ch03_baseline_calibration.py)、[完整音频回放](../../../tests/test_codes_baseline_audio.py)、[来源与写入边界](../../../tests/test_codes_ch03_upstream_coarray.py) |
 | 第 2 章：E02-09～20（12题） | [声学模型逐步实验](../ch02/chapter02_experiments.py) | [独立测试](../../../tests/test_codes_chapter02_experiments.py) |
 | 第 1 章：E01-04～11（8题） | [基础逐步实验](../ch01/chapter01_experiments.py) | [独立测试](../../../tests/test_codes_chapter01_experiments.py) |
-| 附录 A：E16-06～15（10题） | [数学与边界逐步实验](../appendix_a/appendix_a_experiments.py)，[分块卷积实现](../appendix_a/core/math_foundations.py)，[实际主PCM检查](../appendix_a/examples/check_main_math_audio.py)，[五路已知权重音频](../appendix_a/weighted_audio/MANIFEST.json)，[原求解器执行合同](../appendix_a/reports/upstream_solver_contracts_current.json) | [独立数学测试](../../../tests/test_codes_appendix_a_experiments.py)、[完整相关噪声与白化](../../../tests/test_codes_appendix_a_correlated_gls.py)、[FFT支持边界](../../../tests/test_codes_appendix_a_boundaries.py)、[完整音频回放](../../../tests/test_codes_weighted_audio.py)、[原核身份与执行](../../../tests/test_codes_upstream_solver_contracts.py)、[源码字节与写入边界](../../../tests/test_codes_appendix_a_source_guards.py)、[固定音频写前检查](../../../tests/test_codes_weighted_fixture.py) |
+| 附录 A：E16-06～15（10题） | [数学与边界逐步实验](../appendix_a/appendix_a_experiments.py)，[分块卷积实现](../appendix_a/core/math_foundations.py)，[实际主PCM检查](../appendix_a/examples/check_main_math_audio.py)，[五路已知权重音频](../appendix_a/weighted_audio/MANIFEST.json)，[原求解器执行审计](../appendix_a/reports/upstream_solver_contracts_current.json) | [独立数学测试](../../../tests/test_codes_appendix_a_experiments.py)、[完整相关噪声与白化](../../../tests/test_codes_appendix_a_correlated_gls.py)、[FFT支持边界](../../../tests/test_codes_appendix_a_boundaries.py)、[完整音频回放](../../../tests/test_codes_weighted_audio.py)、[原核身份与执行](../../../tests/test_codes_upstream_solver_contracts.py)、[源码字节与写入边界](../../../tests/test_codes_appendix_a_source_guards.py)、[固定音频写前检查](../../../tests/test_codes_weighted_fixture.py) |
 | 附录 B：E17-03～13（11题） | [房间、相位、PCM评分窗、频谱反例、来源证据与有限尾部EDC实验](../appendix_b/appendix_b_experiments.py)，[房间数值报告](../appendix_b/room_audio/RESULTS.json) | [独立测试](../../../tests/test_codes_appendix_b_experiments.py) |
 | 第 1～5 章：`E01-01`～`E01-03`、`E02-01`～`E02-06`、`E03-01`～`E03-07`、`E04-01`～`E04-09`、`E05-01`～`E05-02`（27 题） | [exercises_spatial.py](cross_chapter/exercises_spatial.py)（25 题）；[协同阵 E03-07](../ch03/coarray_covariance_exercise.py)、[分辨率 E04-08](../ch04/doa_resolution_trials.py) | [test_codes_exercises_spatial.py](../../../tests/test_codes_exercises_spatial.py)、[空间扩展测试](../../../tests/test_codes_spatial_expansion.py) |
 | 第 6～9 章：`E06-01`～`E06-10`、`E07-01`～`E07-05`、`E08-01`～`E08-06`、`E09-01`～`E09-06`（27 题） | [exercises_enhancement.py](cross_chapter/exercises_enhancement.py)（22 题）；[AEC 边界小例](../ch06/aec_algorithm_minicases.py)（`E06-07`）；[AEC 三个进阶手算](../ch06/aec_advanced_exercises.py)（`E06-08`～`E06-10`）；[交叉追踪 E09-06](../ch09/tracking_crossing_dropout_demo.py) | [test_codes_exercises_enhancement.py](../../../tests/test_codes_exercises_enhancement.py)、[test_codes_aec_minicases.py](../../../tests/test_codes_aec_minicases.py)、[test_codes_aec_advanced_exercises.py](../../../tests/test_codes_aec_advanced_exercises.py)、[test_codes_tracking_crossing_dropout.py](../../../tests/test_codes_tracking_crossing_dropout.py) |
@@ -499,7 +489,7 @@
 | E02-07、E04-10、E05-03（3题） | [空间精算](cross_chapter/spatial_precision_exercises.py) | [独立测试](../../../tests/test_codes_spatial_precision.py) |
 | E09-10～23（14题） | [第9章逐步计算](../ch09/chapter09_experiments.py) | [独立解析测试](../../../tests/test_codes_chapter09_experiments.py)、[PCM音频](../../../tests/test_codes_tracking_audio.py) |
 | E10-18～28（11题） | [第10章工程逐步计算](../ch10/chapter10_experiments.py) | [独立解析与PCM测试](../../../tests/test_codes_chapter10_experiments.py)、[数值边界](../../../tests/test_codes_engineering_ch10_boundaries.py) |
-| E11-10～22（13题） | [第11章约束与选型逐步计算](../ch11/chapter11_experiments.py)；[小规模选型与评分模型](../ch11/core/selection.py)；[同一物理阵列选型](../ch11/core/selection_physics.py)；[四路同增益FIR音频](audio/MANIFEST.json)、[独立双场景八WAV](../ch11/scenario_audio/MANIFEST.json)；[原词编辑核合同](../ch11/reports/meeting_kernel_contracts_current.json) | [独立解析、整数边界与PCM测试](../../../tests/test_codes_chapter11_experiments.py)、[完整资产回放](../../../tests/test_codes_selection_audio.py)、[事件与独立物理闭式](../../../tests/test_codes_selection_evidence.py)、[写前模型保护](../../../tests/test_codes_ch11_selection_fixture_guard.py)、[原核身份与执行](../../../tests/test_codes_meeting_kernel_contracts.py) |
+| E11-10～22（13题） | [第11章约束与选型逐步计算](../ch11/chapter11_experiments.py)；[小规模选型与评分模型](../ch11/core/selection.py)；[同一物理阵列选型](../ch11/core/selection_physics.py)；[四路同增益FIR音频](audio/MANIFEST.json)、[独立双场景八WAV](../ch11/scenario_audio/MANIFEST.json)；[原词编辑核审计](../ch11/reports/meeting_kernel_contracts_current.json) | [独立解析、整数边界与PCM测试](../../../tests/test_codes_chapter11_experiments.py)、[完整资产回放](../../../tests/test_codes_selection_audio.py)、[事件与独立物理闭式](../../../tests/test_codes_selection_evidence.py)、[写前模型保护](../../../tests/test_codes_ch11_selection_fixture_guard.py)、[原核身份与执行](../../../tests/test_codes_meeting_kernel_contracts.py) |
 | E08-10～27（18题） | [第8章逐步计算](../ch08/chapter08_experiments.py) | [独立测试](../../../tests/test_codes_chapter08_experiments.py) |
 | E07-08～21（14题） | [第7章逐步计算](../ch07/chapter07_experiments.py) | [独立测试](../../../tests/test_codes_chapter07_experiments.py) |
 | E06-11、E07-06、E08-07～08（4题） | [增强逐步计算](cross_chapter/enhancement_step_exercises.py) | [独立测试](../../../tests/test_codes_enhancement_steps.py) |
@@ -556,12 +546,4 @@
 | E10-16、E10-17、E11-09 | [工程边界](cross_chapter/engineering_boundary_exercises.py) | [工程边界测试](../../../tests/test_codes_engineering_boundaries.py) |
 | E17-02 | [插值失真](../appendix_b/interpolation_exercise.py) | [插值测试](../../../tests/test_codes_interpolation.py) |
 
-第10章新增E10-21～25与图57/58，复算限定噪声软更新、有限IR尾部、非抢占阻塞、外部计时尺度和噪声估计失配。[独立六WAV](../ch10/noise_audio/MANIFEST.json)不混入主109；相同谱减的诊断与MCRA限定子链不重复计算完整算法。[当前工业合同](../ch10/reports/industrial_contracts.json)分开CMSIS标量FIR、Speex限定统计、WebRTC路由、RNNoise示例控制流与FastEnhancer包装器；后三项替身不等于运行原分类器或神经模型。该阶段保持308项覆盖与99来源锁；附录B后的当前数量见本页开头。
-
-附录B补充E17-09～13：共享TAC置换与复制（E17-09）、DRR/EDC幅度尺度（E17-10）、同DRR短FIR的五份正式PCM（E17-11）、T20斜率外推/时间条件化与有限截短尾部几何和（E17-12）以及全链路级联瓶颈与六级排障归因（E17-13）。唯一[response生成源](../appendix_b/examples/generate_response_audio.py)管理五WAV与严格清单；图61及[数值报告](../appendix_b/reports/figure61_equal_drr_response.json)从实际PCM取整数分子/分母。房间21成员由[只读核验](../appendix_b/examples/check_room_assets.py)检查当前源和格式，普通资产核验不等于重新执行PRA。TAC增加唯一一行外部算法，不由练习数量重复增加算法行。E17-12进一步以有限几何和与独立回归解释截短尾部，复用既有房间指标核，不增加WAV、房间算法或源码项目。
-
-2026-10-05 第10章增加一行已知失效选集重建机制，复用原MVDR，不把六WAV或一道练习登记成新算法；当前四工业报告与历史报告分开，完整选集状态不升级为已运行整链。
-
-E12-15/16复用[唯一成像数值核](../ch12/core/imaging.py)，[独立目标与边界测试](../../../tests/test_codes_imaging_objectives.py)核Gram与集体零空间。图75逐网格复算；非负拟合不自动等于真实源恢复。新增两题不重复登记算法行。
-
-[作者原模块限定入口](../ch12/examples/audit_damas_author_contracts.py)和[真实当前报告](../ch12/reports/damas_author_contracts_current.json)保留8数值吻合与1原NameError；21个GPL文本取得不等于MATLAB/MEX/数据实验运行。
+**计数与边界补充**：新增练习与独立音频套件均复用对应章节的唯一数值核，不按练习数量重复增加 388 行算法统计（如第 10 章 `E10-21`～`26` 复用谱减与第 5 章 MVDR，附录 B `E17-12` 复用唯一房间指标核，第 12 章 `E12-15`～`16` 复用 `ch12/core/imaging.py`）。各章当前上游接口审计报告（`*_current.json`）均与历史报告分开保存，详见[源码复现手册](research/04_source_reproduction.md)。

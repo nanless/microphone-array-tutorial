@@ -84,15 +84,15 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT, *, audio_directory=O
         'axes.linewidth': 0.9, 'axes.spines.top': False, 'axes.spines.right': False,
         'grid.color': '#DFDCD4', 'grid.linestyle': '--', 'grid.linewidth': 0.65,
         'legend.facecolor': '#FAF9F6', 'legend.edgecolor': '#DDD8CE', 'legend.framealpha': 0.92})
-    fig, axes = plt.subplots(3, 1, figsize=(9.5, 9.8), gridspec_kw={'height_ratios':[1,1,1.1]})
+    fig, axes = plt.subplots(3, 1, figsize=(9.5, 9.2), gridspec_kw={'height_ratios':[1,1,1.1]})
     axes[0].plot(times[valid], np.array(frames['observation_angle_deg'],float)[valid], '.',
-                 color='#1F5A92', markersize=4.5, label='实际 PCM → GCC 方位观测')
+                 color='#1F5A92', markersize=4.5, label='GCC-PHAT 方位观测')
     axes[0].plot(times, frames['filtered_angle_deg'], '--', color='#B84A2E',
-                 label='原连续 KF 的独立诊断（不因 ID 重置）')
+                 label='连续卡尔曼滤波参考')
     axes[0].axvspan(times[~valid][0], times[~valid][-1], color='#C9C2B6', alpha=.28,
                     label='24 个 RMS 门控缺测帧')
     axes[0].set(xlabel='状态所属时刻 / 接收窗中心 (s)',ylabel='方位角 (°)',
-                title='(a) 同一实际 PCM 的方位观测与连续卡尔曼状态轨迹')
+                title='(a) 方位观测与连续卡尔曼滤波轨迹')
     ymin_a, ymax_a = axes[0].get_ylim()
     axes[0].set_ylim(ymin_a, max(ymax_a, 48.0))
     axes[0].legend(loc='upper left')
@@ -112,7 +112,7 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT, *, audio_directory=O
         arrowprops={'arrowstyle':'->','color':'#1F5A92'}, fontsize=11)
     axes[2].plot(publication, age_available, color='#B84A2E',label='到齐时刻 − 最后有效观测中心')
     axes[2].plot(publication, age_state, '--',color='#1F5A92',label='状态中心 − 最后有效观测中心（对照）')
-    axes[2].axhline(.20,linestyle=':',color='black',label='指定上限 0.20 s；等号保留')
+    axes[2].axhline(.20,linestyle=':',color='black',label='超时门限 0.20 s')
     for event,color,y,text in [(lifecycle['events'][2],'#B84A2E',.20603125,'到齐龄期：1.032 s 过期'),
             (data['state_age_comparison']['events'][2],'#1F5A92',.21,'状态龄期对照：1.052 s 才过期')]:
         axes[2].plot(event['publication_time_s'],y,'o',color=color)
@@ -121,15 +121,13 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT, *, audio_directory=O
                          bbox=dict(fc='white',ec='none',alpha=0.90,pad=1.2),
                          arrowprops={'arrowstyle':'->','color':color},fontsize=11,color=color)
     axes[2].set(xlim=(.80,1.14),ylim=(-.006,.29),xlabel='本帧接收块到齐时刻 (s)',ylabel='观测龄期 (s)',
-                title='(c) 两种龄期的差等于固定窗可用延迟 16.03125 ms')
+                title='(c) 两种龄期的差等于固定窗可用延迟 16.0 ms')
     handles, labels = axes[2].get_legend_handles_labels()
-    fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(.5,.035), fontsize=11)
+    fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(.5,.012), fontsize=11)
     for ax in axes:
         ax.grid(linestyle=':',alpha=.45)
-    fig.suptitle('图72  PCM 观测 → 轨迹确认、静默保持与超时退役',fontsize=14)
-    fig.tight_layout(rect=(0,.15,1,.965),h_pad=2.5)
-    fig.text(.5,.008,'注：本例按固定确认与过期门限演示单轨迹槽位的建立、缺测保持与超时退役过程。',
-             ha='center',fontsize=11)
+    fig.suptitle('图72  GCC-PHAT 方位观测 → 轨迹确认、静默保持与超时退役',fontsize=14)
+    fig.tight_layout(rect=(0,.125,1,.965),h_pad=2.4)
     figure_path.parent.mkdir(parents=True,exist_ok=True)
     write_json_report(report_path,report)
     fig.savefig(figure_path,dpi=150,bbox_inches='tight',facecolor='white',metadata={

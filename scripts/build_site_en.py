@@ -4,8 +4,8 @@
 Usage (from repository root):
     .venv/bin/python scripts/build_site_en.py
 
-Outputs 33 HTML pages in `site_en/` (`index.html`, 18 chapters/appendices, 8 legacy aliases,
-and 6 research pages in `site_en/research/`). Audio links reference `../site/<audio_dir>/*.wav`
+Outputs 36 HTML pages in `site_en/` (`index.html`, 20 chapters/appendices, 8 legacy aliases,
+and 7 research pages in `site_en/research/`). Audio links reference `../site/<audio_dir>/*.wav`
 so the 283 WAV files are never duplicated in Git, while figures reference `../figures_en/*.png`.
 """
 from __future__ import annotations
@@ -44,6 +44,7 @@ COURSE_HOME_FILES = ("index.html", "home.css", "home.js")
 HOME_FNAME = "00_overview.md"
 
 CHAPTERS_EN = [
+    ("00a_quickstart.md", "Quick-Start · 15-Minute Hands-On Lab"),
     ("00_math-foundations.md", "Chapter 0 · Mathematical & Signal Analysis Foundations"),
     ("01_problem-definition.md", "Chapter 1 · Problem Formulation & Binaural Cues"),
     ("02_basics-signal-model.md", "Chapter 2 · Acoustic Propagation & Array Signal Model"),
@@ -62,6 +63,7 @@ CHAPTERS_EN = [
     ("15_target-extraction-diarization.md", "Chapter 15 · Conditioned Target Extraction & Diarization"),
     ("16_appendix-symbols-math.md", "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"),
     ("17_appendix-guide.md", "Chapter 17 · Appendix B: Literature Map, Triage & Exercises"),
+    ("18_appendix-advanced-math.md", "Chapter 18 · Appendix C: Advanced Math Toolbox"),
 ]
 
 RESEARCH_EN_PAGES = [
@@ -71,6 +73,7 @@ RESEARCH_EN_PAGES = [
     ("03_industrial_deployment.md", "Industrial Audio Deployment Manual"),
     ("04_source_reproduction.md", "Upstream Acquisition & Reproduction"),
     ("05_exercises_and_audio.md", "Chapter Code Exercises & Audio Suites"),
+    ("06_frontier_and_verification.md", "Ch. 0 Verification & Ch. 12–15 Frontier Sources"),
 ]
 
 LABEL_BY_FNAME_EN = {fname: label for fname, label in CHAPTERS_EN}
@@ -371,7 +374,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
         return m.group(0)
 
     html = map_table_cell_text(
-        html, lambda text: re.sub(r'(^|[\s>(])((?:0\d|1\d)_[^<\s)"]+\.md)', bare_link, text)
+        html, lambda text: re.sub(r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text)
     )
     return html, counter[0]
 

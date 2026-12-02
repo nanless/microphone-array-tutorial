@@ -16,22 +16,22 @@
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker">开源系统专著 · 数学推导 × 纯 NumPy 复算 × 工程验收</p>
+      <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 复算</p>
       <h1 id="course-title">麦克风阵列<br><span>信号处理</span></h1>
-      <p class="course-deck">单支麦克风把目标人声、旁人干扰、墙面混响和扬声器回声叠在同一条波形里；多支同步麦克风则打开了<strong>空间维度</strong>。本书从零建立声波时差与复线性代数工具，完整推演六大核心算法与四类前沿阵列，并直通真实硬件的时钟同步、延迟预算与量产验收。</p>
+      <p class="course-deck">单支麦克风把目标人声、旁人干扰、墙面混响和扬声器回声叠在同一条波形里；多支同步麦克风则打开了<strong>空间维度</strong>。零基础读者可先用 <strong>15 分钟入门前哨</strong>（<code>00a_quickstart.md</code>）与互动实验室建立物理直觉，再顺着<strong>四级渐进数学阶梯（关卡 1A→1B→2，高阶关卡 3 归档附录 C）</strong>推演六大核心算法与四类前沿阵列，直通量产验收。</p>
       <div class="course-actions">
-        <a class="course-cta" href="01_problem-definition.html">从第 1 章开始 <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 数学基础</a>
+        <a class="course-cta" href="00a_quickstart.html">15 分钟快速上手 <span aria-hidden="true">→</span></a>
+        <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 四级数学阶梯</a>
         <a class="course-secondary" href="../assets/readme/lab/array-lab.html">▶ 4 麦互动实验室</a>
         <a class="course-quiet" href="#course-cases">听 15 麦实录对比 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>16 章 + 2 附录</strong><span>零跳步推导与失效边界</span></div>
+        <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
         <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
         <div><strong>283 段音频</strong><span>实录与受控合成对照</span></div>
-        <div><strong>87 张编号图</strong><span>脚本溯源与数值核验</span></div>
+        <div><strong>126 张编号图</strong><span>含 39 张难题可视化证明（图 88～126）</span></div>
       </div>
-      <p class="course-note">16 章正文 · 2 篇附录 · 360 道可运行练习 · 87 张编号图 · 129 个开源项目对照</p>
+      <p class="course-note">16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图 · 129 个开源项目对照（另附 15 分钟入门前哨）</p>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
@@ -236,8 +236,8 @@
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · 第 6 章</span><strong>需同步播放参考</strong></div>
-        <h3>声学回声消除（AEC）</h3>
-        <p>消除设备自身喇叭播出后绕回麦克风的强回声。详解 NLMS、分区块频域 PBFDAF、仿射投影 APA、频域卡尔曼 FDKF、双讲检测冻结与喇叭非线性上限。</p>
+        <h3>声学回声消除（AEC · 双轨导览）</h3>
+        <p>消除设备自身喇叭播出后绕回麦克风的强回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
         <a href="06_aec.html">进入第 6 章 →</a>
       </article>
       <article class="course-task-card">
@@ -413,19 +413,19 @@
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
     <p class="course-kicker">分阶段课程地图</p>
     <h2 id="course-path-title">按你的背景选择切入路线</h2>
-    <p class="course-section-intro">全书 19 篇文档既可从第 0 章顺读到底，也可按“零基础入门 / 算法研发 / 硬件落地”三条路线精准切入。每章配套可独立运行的纯 NumPy 代码与手算核对表。</p>
+    <p class="course-section-intro">零基础读者可先花 15 分钟体验入门前哨（<code>00a_quickstart.md</code>）与互动实验室，再按“零基础渐进 / 算法研发 / 硬件落地”三条路线切入；全书 126 张编号图含 39 张概念与难题可视化证明图（图 88～126），每章均配纯 NumPy 代码与手算锚点。</p>
     <ol class="course-stops">
       <li>
-        <span>阶段一 · 第 0～3 章</span>
-        <h3>数学底座与声场几何建模</h3>
-        <p>补齐球面几何、复相量 STFT、子空间投影、Wirtinger 复变求导与卡尔曼基础；从微秒级波达时差建立导向矢量，吃透线阵、圆阵、球阵与稀疏协同阵的物理极限。</p>
-        <div><a href="00_math-foundations.html">00 数学基础</a><a href="01_problem-definition.html">01 问题与双耳线索</a><a href="02_basics-signal-model.html">02 传播与信号模型</a><a href="03_array-geometry.html">03 阵列几何形态</a></div>
+        <span>阶段一 · 入门前哨 + 第 0～3 章</span>
+        <h3>15 分钟上手与四级渐进数学阶梯</h3>
+        <p>先听懂四麦如何选方向，再顺着第 0 章关卡 1A（实向量与分贝）→ 关卡 1B（复相量与 STFT）→ 关卡 2（协方差、特征分解与最优滤波）解锁主线；吃透双耳线索、导向矢量及线/圆/球/稀疏阵几何极限（高阶关卡 3 独立归档附录 C 按需查阅）。</p>
+        <div><a href="00a_quickstart.html">00a 15 分钟上手</a><a href="00_math-foundations.html">00 四级数学阶梯</a><a href="01_problem-definition.html">01 问题与双耳线索</a><a href="02_basics-signal-model.html">02 传播与信号模型</a><a href="03_array-geometry.html">03 阵列几何形态</a></div>
       </li>
       <li>
         <span>阶段二 · 第 4～9 章</span>
-        <h3>六大核心阵列算法推演</h3>
-        <p>逐章推导目标函数与闭式解，用受控音频和反例检验混响秩亏损、导向失配自消、回声双讲发散、保护间隔误消与跨块槽位跳变。</p>
-        <div><a href="04_doa-estimation.html">04 声源定位</a><a href="05_beamforming.html">05 波束形成</a><a href="06_aec.html">06 回声消除</a><a href="07_wpe-dereverberation.html">07 WPE 去混响</a><a href="08_speech-separation.html">08 语音分离</a><a href="09_source-tracking.html">09 声源追踪</a></div>
+        <h3>六大核心算法推演（含第 6 章双轨导览）</h3>
+        <p>借助 39 张可视化证明图零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
+        <div><a href="04_doa-estimation.html">04 声源定位</a><a href="05_beamforming.html">05 波束形成</a><a href="06_aec.html">06 回声消除（双轨）</a><a href="07_wpe-dereverberation.html">07 WPE 去混响</a><a href="08_speech-separation.html">08 语音分离</a><a href="09_source-tracking.html">09 声源追踪</a></div>
       </li>
       <li>
         <span>阶段三 · 第 10～11 章</span>
@@ -434,17 +434,18 @@
         <div><a href="10_engineering-practice.html">10 工程实现与评测</a><a href="11_selection-guide.html">11 选型与验收指南</a><a href="#course-engineering">查看工程三步法 ↓</a></div>
       </li>
       <li>
-        <span>阶段四 · 第 12～15 章 + 附录</span>
-        <h3>四大前沿专题与速查手册</h3>
-        <p>拓展工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与 TWS/助听器可穿戴微阵列、近场声学距离气泡与会议多通道说话人日志。</p>
+        <span>阶段四 · 第 12～15 章 + 附录 A/B/C</span>
+        <h3>四大前沿专题与关卡 3 进阶工具箱</h3>
+        <p>拓展工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、近场距离气泡与会议多通道日志，并按需配套附录 C 关卡 3 高阶数学工具（SO(3)、Khatri–Rao、凸/MM 优化与球谐函数）。</p>
         <div><a href="12_acoustic-imaging.html">12 声学成像</a><a href="13_distributed-enhancement.html">13 分布式协同</a><a href="14_spatial-wearable-arrays.html">14 可穿戴阵列</a><a href="15_target-extraction-diarization.html">15 目标提取与日志</a></div>
       </li>
     </ol>
     <p class="course-extra">
       <span>常备工具书：</span>
-      <a href="00_math-foundations.html#sec-0-8">各章数学工具检索总表</a>
+      <a href="00_math-foundations.html#sec-0-6">§0.6 全书数学检索表</a>
       <a href="16_appendix-symbols-math.html">附录 A · 全局符号与公式速查</a>
       <a href="17_appendix-guide.html">附录 B · 领域地图与故障排错</a>
+      <a href="18_appendix-advanced-math.html">附录 C · 进阶数学工具箱</a>
       <a href="research/index.html">源码研究手册（6 篇）</a>
       <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF</a>
     </p>
@@ -459,22 +460,22 @@
         <article>
           <h3>01 · 锁死信号链路与时钟域</h3>
           <p>明确 ADC 采集、AEC 参考回采点、WPE、波束与后置降噪的级联位置，排查数字音量缩放与跨芯片晶振漂移（SRO）破坏相位关系。</p>
-          <div><a href="10_engineering-practice.html#sec-10-1">级联拓扑与延迟路径 →</a><a href="06_aec.html#sec-6-7">回声参考取点规范 →</a></div>
+          <div><a href="10_engineering-practice.html#sec-10-1">级联拓扑与延迟路径 →</a><a href="06_aec.html#sec-6-8">回声参考取点规范 →</a></div>
         </article>
         <article>
           <h3>02 · 核算延迟、算力与定点预算</h3>
           <p>拆分帧移前瞻、回调排队与最坏帧耗时（WCET），核算每秒乘加数（MACs）、SRAM 驻留峰值与毫瓦级电池续航，对比浮点与 PCM 定点误差。</p>
-          <div><a href="10_engineering-practice.html#sec-10-4">定点化、算力与功耗 →</a><a href="10_engineering-practice.html#sec-10-9">通道失配与坏麦容错 →</a></div>
+          <div><a href="10_engineering-practice.html#sec-10-4">定点化、算力与功耗 →</a><a href="10_engineering-practice.html#sec-10-7">通道失配与坏麦容错 →</a></div>
         </article>
         <article>
           <h3>03 · 编写可测验收与排错准则</h3>
-          <p>拒绝“听感尚可”的模糊描述，把工作频带、混响 DRR、目标损伤上限、掉帧恢复时间与多场景最坏保障值写成可自动化回归的验收合同。</p>
+          <p>拒绝“听感尚可”的模糊描述，把工作频带、混响 DRR、目标损伤上限、掉帧恢复时间与多场景最坏保障值写成可自动化回归的验收规格。</p>
           <div><a href="11_selection-guide.html#sec-11-5">可执行验收规格书 →</a><a href="17_appendix-guide.html#sec-17-4">全链路故障排查表 →</a></div>
         </article>
       </div>
       <div class="course-bridge">
         <a href="research/03_industrial_deployment.html">工业源码手册 · PortAudio / PipeWire / WebRTC AEC3 / SpeexDSP 剖析 →</a>
-        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书详细导读、19 篇分章提要与 87 张插图总表</a>
+        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书详细导读、21 篇分章提要与 126 张插图总表</a>
       </div>
     </div>
   </section>

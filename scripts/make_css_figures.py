@@ -38,29 +38,44 @@ def main():
     report_path=ROOT/'codes/chapters/ch08/reports/figure71_css_polarity_gain.json'
     report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
-    fig,axes=plt.subplots(2,2,figsize=(10.6,8.2),constrained_layout=True)
+    fig,axes=plt.subplots(2,2,figsize=(9.5,7.4),constrained_layout=True)
     index=np.arange(12800,19200);r=np.linspace(0,1,6400)
     for values,label,color,style in ((1-3*r,'不校正：1−3r',C_RED,'--'),(1+r,'仅翻极性：1+r',C_GREEN,'-.'),(np.ones(6400),'完整校正：1',C_BLUE,'-')):
         axes[0,0].plot(index/16000,values,style,color=color,lw=1.7,label=label)
     axes[0,0].axhline(0,color='gray',linewidth=.8)
-    axes[0,0].set(title='(a) 已知模型：重叠区的有符号幅度系数',xlabel='共同接收时轴 / s',ylabel='相对同槽参考的倍率',xlim=(.8,1.2),ylim=(-2.3,2.7))
+    axes[0,0].set(title='(a) 已知模型：重叠区的有符号幅度系数',xlabel='共同接收时轴 t / s（重叠进度 r = (t−0.8)/0.4 ∈ [0, 1]）',ylabel='相对同槽参考的倍率',xlim=(.8,1.2),ylim=(-2.3,2.7))
     axes[0,0].legend(fontsize=10)
     begin,end=report['waveform_display_interval_samples']
     for key,label,color,style in (('reference','参考＝完整校正',C_BLUE,'-'),('naive','不校正',C_RED,':'),('polarity','仅翻极性',C_GREEN,'--')):
         axes[0,1].plot(np.arange(begin,end)/16000,signals[key][0,begin:end],style,color=color,linewidth=1.2,label=label)
-    axes[0,1].set(title='(b) 第一槽实际 PCM：经过相消位置',xlabel='共同接收时轴 / s',ylabel='PCM 解码幅度',ylim=(-.17,.30))
+    t_zero = 0.8 + 0.4 / 3.0
+    axes[0,1].axvline(t_zero, color=C_RED, linestyle='--', linewidth=1.35, alpha=0.85, zorder=2)
+    axes[0,1].annotate(
+        'r = 1/3：相消零点',
+        xy=(t_zero, 0.015),
+        xytext=(0.9255, 0.235),
+        ha='left',
+        va='center',
+        fontsize=10.5,
+        color=C_RED,
+        bbox=dict(fc='#FFF7F4', ec=C_RED, lw=0.8, alpha=0.95, boxstyle='round,pad=0.25'),
+        arrowprops=dict(arrowstyle='->', color=C_RED, lw=1.4),
+    )
+    axes[0,1].set(title='(b) 第一槽波形：经过相消零点',xlabel='共同接收时轴 / s',ylabel='归一化幅度',ylim=(-.17,.30))
     axes[0,1].set_xticks([.925,.930,.935,.940,.945])
     axes[0,1].legend(fontsize=10,loc='upper right')
-    for ax,window,title,ylim in ((axes[1,0],'primary','(c) 主评分窗：含 400 ms 渐变',(-.12,5.2)),(axes[1,1],'post_overlap','(d) 后评分窗：渐变结束之后',(-.2,10.8))):
+    for ax,window,title,xlabel,ylim in (
+        (axes[1,0],'primary','(c) 主评分窗：含 400 ms 渐变','主评分窗（含 400 ms 渐变）',(-.12,5.2)),
+        (axes[1,1],'post_overlap','(d) 后评分窗：渐变结束之后','渐变后稳态窗',(-.2,10.8)),
+    ):
         keys=('naive','polarity','corrected');values=[]
         for key in keys:
             stats=report['pcm_integer_measurements'][key][window]
             values.append(sum(stats['integer_reference_error_squared_sum_per_channel'])/sum(stats['integer_reference_squared_sum_per_channel']))
         bars=ax.bar(range(3),values,color=[C_RED,C_GREEN,C_BLUE],width=.55,alpha=.75,edgecolor='#1E242B',linewidth=0.5)
         for bar,hatch in zip(bars,('///','..','')):bar.set_hatch(hatch)
-        for i,value in enumerate(values):ax.text(i,value+.1,f'{value:.4f}',ha='center',fontsize=11)
-        interval=manifest['parameters']['scoring_intervals_samples'][window]
-        ax.set(title=title,xlabel=f'半开采样窗 [{interval[0]}, {interval[1]})；合并两槽相对平方误差（NMSE）',ylabel='实际整数误差 E / 参考整数能量 D',xticks=range(3),xticklabels=['不校正','仅翻极性','完整校正'],ylim=ylim)
+        for i,value in enumerate(values):ax.text(i,value+.1,f'{value:.2f}',ha='center',fontsize=11)
+        ax.set(title=title,xlabel=xlabel,ylabel='归一化均方误差（NMSE）',xticks=range(3),xticklabels=['不校正','仅翻极性','完整校正'],ylim=ylim)
     for ax in axes.flat:
         ax.grid(axis='y',alpha=.2);ax.set_axisbelow(True)
     fig.suptitle('图71  槽位排列正确后，仍须检查极性与增益')

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "generator": "scripts/make_figures.py::fig_wpe",
-  "source_sha256": "0157fc2c9fc9ee0a2d0bba7810a9603b22aa5a24d327a8895ef14412a2fb2fec",
+  "source_sha256": "42a8dd2de38e9559af6db8dca6656b8ae7fe80fb27f0f3672e536caae0c118b4",
   "generator_inputs": {
-    "scripts/make_figures.py": "0157fc2c9fc9ee0a2d0bba7810a9603b22aa5a24d327a8895ef14412a2fb2fec",
+    "scripts/make_figures.py": "42a8dd2de38e9559af6db8dca6656b8ae7fe80fb27f0f3672e536caae0c118b4",
     "codes/chapters/ch07/core/dereverberation.py": "39c93bf31d1b1deac607cd734bbacee596cdacce2d58c4b5c304b04df7e04eb7",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865"
   },

@@ -21,7 +21,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Arc, Circle, FancyArrowPatch
+from matplotlib.patches import Arc, Circle, FancyArrowPatch, FancyBboxPatch
 
 try:
     from scripts.code_layout import MAIN_AUDIO_GROUP_CHAPTER, main_audio_manifest_path, main_audio_path
@@ -334,105 +334,127 @@ def gcc_phat_interpolated(x1, x2, fs, interp=16, max_tau=None):
 # 图8 阵列几何形态大全
 # ----------------------------------------------------------------------
 def fig_geometries():
-    fig, grid = plt.subplots(4, 2, figsize=(9.5, 14.0))
+    fig, grid = plt.subplots(4, 2, figsize=(9.4, 11.4))
+    fig.subplots_adjust(left=0.03, right=0.97, bottom=0.02, top=0.925, wspace=0.08, hspace=0.22)
     axes = np.array([[grid[0, 0], grid[0, 1], grid[1, 0], grid[1, 1]],
                      [grid[2, 0], grid[2, 1], grid[3, 0], grid[3, 1]]])
     titles = ["(a) 同一双麦基线：端射方向", "(b) 同一双麦基线：正横方向", "(c) 四麦均匀线阵 ULA",
               "(d) 四麦方阵/平面阵", "(e) 圆环六麦 + 中心一麦（共 7 麦）",
               "(f) Fibonacci 近均匀球阵（32 麦）", "(g) 螺旋阵/对数阵（12 麦）", "(h) 分布式/非规则阵（5 节点）"]
-    for ax, t in zip(axes.flat, titles):
-        ax.set_title(t, fontsize=11)
-        ax.set_aspect("equal")
-        ax.grid(True, ls=":", alpha=0.5)
-        # These panels compare layouts, not measurements. Numeric ticks would
-        # imply a shared physical length scale that the panels do not have.
-        ax.set_xticks([]); ax.set_yticks([])
-        for sp in ax.spines.values():
-            sp.set_visible(True)
-            sp.set_edgecolor("#C9C4B8")
-            sp.set_linewidth(0.95)
-    # (a) endfire — 与 (b) 共享相同坐标范围，确保框高和标题基线完全对齐
+    tags = [
+        "沿轴向最敏感 / 差分指向强",
+        "垂直基线最优 / 前后镜面对称",
+        "1D 测角 / 前后镜面对称",
+        "360° 水平覆盖 / 无前后混淆",
+        "360° 水平覆盖 / 中心麦补零陷",
+        "3D 全空间覆盖 / 球谐处理",
+        "多尺度孔径 / 宽带抑栅瓣",
+        "大孔径 / 需时钟同步与标定",
+    ]
+    for ax, t, tag in zip(axes.flat, titles, tags):
+        ax.set_title(t, fontsize=FS_TITLE, pad=6)
+        ax.set_axis_off()
+        ax.add_patch(FancyBboxPatch(
+            (0.015, 0.015), 0.97, 0.97, transform=ax.transAxes,
+            boxstyle="round,pad=0.012,rounding_size=0.045",
+            fc="#FAF9F6", ec="#CFC9BC", lw=1.05, zorder=0, clip_on=False))
+        ax.text(0.5, 0.065, tag, transform=ax.transAxes, ha="center", va="bottom",
+                fontsize=FS_SMALL, color="#3A424A", zorder=8,
+                bbox=dict(fc="#EFECE4", ec="#D5CFC3", boxstyle="round,pad=0.22", lw=0.7))
+
+    # (a) endfire — 所有 2D 子图保持统一宽高比 (dx/dy ≈ 1.65)
     ax = axes[0, 0]
-    ax.scatter([-2, 2], [0, 0], s=180, c=C_BLUE, zorder=5, marker="o", edgecolors="k")
-    for x_front in [2.8, 3.6, 4.4, 5.2]:
-        ax.plot([x_front, x_front], [-1.1, 1.3], color=C_ORANGE, alpha=0.65, lw=1.2)
+    ax.set_aspect("equal", adjustable="box")
+    ax.scatter([-1.8, 1.8], [0.25, 0.25], s=165, c=C_BLUE, zorder=5, marker="o", edgecolors=C_MAIN)
+    for x_front in [2.6, 3.3, 4.0, 4.7]:
+        ax.plot([x_front, x_front], [-0.65, 1.35], color=C_ORANGE, alpha=0.72, lw=1.35)
     ax.add_patch(FancyArrowPatch(
-        (5.8, 0.1), (4.8, 0.1), arrowstyle="-|>", mutation_scale=14,
-        color=C_ORANGE, lw=1.4))
-    ax.annotate("竖线为平面波波前\n沿基线向左传播", xy=(1.8, 2.35),
-                fontsize=FS_SMALL, color=C_ORANGE)
-    # (a)(b) 共用横纵轴范围；两只麦的 4 个示意单位在成图中等长且子图框等高。
-    ax.set_xlim(-4, 6); ax.set_ylim(-1.5, 4.5)
+        (5.25, 0.35), (4.25, 0.35), arrowstyle="-|>", mutation_scale=13,
+        color=C_ORANGE, lw=1.5, zorder=6))
+    ax.text(1.4, 2.55, "竖线为平面波波前\n沿基线向左传播", ha="center", va="center",
+            fontsize=FS_SMALL, color=C_ORANGE)
+    ax.set_xlim(-3.4, 5.7); ax.set_ylim(-1.6, 3.9)
+
     # (b) broadside
     ax = axes[0, 1]
-    ax.scatter([-2, 2], [0, 0], s=180, c=C_BLUE, zorder=5, marker="o", edgecolors="k")
-    for y_front in [0.75, 1.4, 2.05, 2.7, 3.35]:
-        ax.plot([-3.2, 3.2], [y_front, y_front], color=C_ORANGE, alpha=0.65, lw=1.2)
+    ax.set_aspect("equal", adjustable="box")
+    ax.scatter([-1.8, 1.8], [-0.05, -0.05], s=165, c=C_BLUE, zorder=5, marker="o", edgecolors=C_MAIN)
+    for y_front in [0.72, 1.22, 1.72, 2.22, 2.72]:
+        ax.plot([-2.8, 2.8], [y_front, y_front], color=C_ORANGE, alpha=0.72, lw=1.35)
     ax.add_patch(FancyArrowPatch(
-        (0, 4.25), (0, 3.50), arrowstyle="-|>", mutation_scale=14,
-        color=C_ORANGE, lw=1.4))
-    ax.annotate("横线为平面波波前\n垂直基线向下传播", xy=(1.1, 3.65),
-                fontsize=FS_SMALL, color=C_ORANGE)
-    ax.set_xlim(-4, 6); ax.set_ylim(-1.5, 4.5)
+        (-0.9, 3.65), (-0.9, 2.88), arrowstyle="-|>", mutation_scale=13,
+        color=C_ORANGE, lw=1.5, zorder=6))
+    ax.text(0.2, 3.35, "横线为波前\n垂直向下传播", ha="left", va="center",
+            fontsize=FS_SMALL, color=C_ORANGE)
+    ax.set_xlim(-3.4, 5.7); ax.set_ylim(-1.6, 3.9)
+
     # (c) ULA
     ax = axes[0, 2]
+    ax.set_aspect("equal", adjustable="box")
     xs = np.arange(4)
-    ax.scatter(xs, np.zeros(4), s=180, c=C_BLUE, zorder=5, edgecolors="k")
+    ax.scatter(xs, np.full(4, 0.15), s=165, c=C_BLUE, zorder=5, edgecolors=C_MAIN)
     for x in xs[1:]:
-        ax.annotate("", xy=(x, 0.45), xytext=(x - 1, 0.45),
-                    arrowprops=dict(arrowstyle="<->", color="k", lw=1.1))
-    ax.text(1.5, 0.72, "d (阵元间距)", ha="center", fontsize=FS_SMALL)
-    ax.set_xlim(-0.8, 3.8); ax.set_ylim(-1.9, 2.4)
+        ax.annotate("", xy=(x, 0.62), xytext=(x - 1, 0.62),
+                    arrowprops=dict(arrowstyle="<->", color=C_MAIN, lw=1.1))
+    ax.text(1.5, 0.92, "d（阵元间距）", ha="center", fontsize=FS_SMALL)
+    ax.set_xlim(-1.1, 4.1); ax.set_ylim(-1.4, 1.75)
+
     # (d) square
     ax = axes[0, 3]
+    ax.set_aspect("equal", adjustable="box")
     sq = [(0, 0), (1, 0), (1, 1), (0, 1)]
-    ax.scatter(*zip(*sq), s=180, c=C_BLUE, zorder=5, edgecolors="k")
-    ax.add_patch(Circle((0.5, 0.5), np.sqrt(0.5), fill=False, ls="--", color="gray"))
-    ax.set_xlim(-0.6, 1.6); ax.set_ylim(-0.6, 1.6)
+    ax.scatter(*zip(*sq), s=165, c=C_BLUE, zorder=5, edgecolors=C_MAIN)
+    ax.add_patch(Circle((0.5, 0.5), np.sqrt(0.5), fill=False, ls="--", color="gray", lw=1.0))
+    ax.set_xlim(-1.35, 2.35); ax.set_ylim(-0.78, 1.46)
+
     # (e) UCA 6+1
     ax = axes[1, 0]
+    ax.set_aspect("equal", adjustable="box")
     th = np.linspace(0, 2 * np.pi, 7)[:-1]
-    ax.scatter(np.cos(th), np.sin(th), s=180, c=C_BLUE, zorder=5, edgecolors="k")
-    ax.scatter([0], [0], s=260, c=C_RED, zorder=6, marker="*", edgecolors="k")
-    ax.add_patch(Circle((0, 0), 1, fill=False, ls="--", color="gray"))
-    ax.text(0, -1.35, "红★为中心麦", ha="center", fontsize=FS_SMALL, color=C_RED)
-    ax.set_xlim(-1.6, 1.6); ax.set_ylim(-1.6, 1.6)
-    # (f) spherical
-    ax = axes[1, 1]
-    ax.remove()
-    ax = fig.add_subplot(4, 2, 6, projection="3d")
-    ax.set_title("(f) Fibonacci 近均匀球阵（32 麦）", fontsize=FS_TITLE)
+    ax.scatter(np.cos(th), np.sin(th) + 0.18, s=155, c=C_BLUE, zorder=5, edgecolors=C_MAIN)
+    ax.scatter([0], [0.18], s=240, c=C_RED, zorder=6, marker="*", edgecolors=C_MAIN)
+    ax.add_patch(Circle((0, 0.18), 1, fill=False, ls="--", color="gray", lw=1.0))
+    ax.text(2.45, 1.05, "红★为中心麦", ha="right", va="center", fontsize=FS_SMALL, color=C_RED)
+    ax.set_xlim(-2.65, 2.65); ax.set_ylim(-1.72, 1.49)
+
+    # (f) spherical — 在卡片框内叠加透明 3D 球面子轴
+    card_f = axes[1, 1]
+    bbox_f = card_f.get_position()
+    ax3d = fig.add_axes([bbox_f.x0 + 0.06 * bbox_f.width, bbox_f.y0 + 0.18 * bbox_f.height,
+                         0.88 * bbox_f.width, 0.78 * bbox_f.height], projection="3d")
+    ax3d.patch.set_alpha(0.0)
     u = fibonacci_sphere(32)
-    ax.scatter(u[:, 0], u[:, 1], u[:, 2], s=65, c=C_BLUE, edgecolors="k", lw=0.4, depthshade=False)
-    r = 1
-    phi, theta = np.mgrid[0:np.pi:20j, 0:2 * np.pi:20j]
-    ax.plot_wireframe(r * np.sin(phi) * np.cos(theta), r * np.sin(phi) * np.sin(theta),
-                      r * np.cos(phi), color="gray", alpha=0.5, lw=0.6)
-    ax.set_box_aspect((1, 1, 1)); ax.set_axis_off()
+    ax3d.scatter(u[:, 0], u[:, 1], u[:, 2], s=55, c=C_BLUE, edgecolors=C_MAIN, lw=0.4, depthshade=False)
+    phi, theta = np.mgrid[0:np.pi:18j, 0:2 * np.pi:18j]
+    ax3d.plot_wireframe(np.sin(phi) * np.cos(theta), np.sin(phi) * np.sin(theta),
+                        np.cos(phi), color="gray", alpha=0.45, lw=0.55)
+    ax3d.set_box_aspect((1, 1, 1)); ax3d.set_axis_off()
+
     # (g) spiral —— 真对数螺旋：r_k = r0·a^k，等角度递增
     ax = axes[1, 2]
+    ax.set_aspect("equal", adjustable="box")
     k = np.arange(12)
     th_g = k * np.deg2rad(42)
     r_g = 0.13 * 1.21 ** k
     tt_g = np.linspace(0, th_g[-1], 300)
     ax.plot(0.13 * 1.21 ** (tt_g / np.deg2rad(42)) * np.cos(tt_g),
-            0.13 * 1.21 ** (tt_g / np.deg2rad(42)) * np.sin(tt_g),
+            0.13 * 1.21 ** (tt_g / np.deg2rad(42)) * np.sin(tt_g) + 0.18,
             ls="--", color="gray", lw=0.9, alpha=0.8)
-    ax.scatter(r_g * np.cos(th_g), r_g * np.sin(th_g),
-               s=np.linspace(48, 120, len(k)), c=C_BLUE, zorder=5, edgecolors="k")
-    ax.text(0, -1.55, "对数螺旋 $r_k=r_0\\,a^k$", ha="center", fontsize=FS_SMALL, color=C_MAIN)
-    ax.set_xlim(-1.5, 1.5); ax.set_ylim(-1.8, 1.5)
+    ax.scatter(r_g * np.cos(th_g), r_g * np.sin(th_g) + 0.18,
+               s=np.linspace(45, 115, len(k)), c=C_BLUE, zorder=5, edgecolors=C_MAIN)
+    ax.text(-2.35, 1.15, "对数螺旋\n$r_k=r_0\\,a^k$", ha="left", va="top", fontsize=FS_SMALL, color=C_MAIN)
+    ax.set_xlim(-2.65, 2.65); ax.set_ylim(-1.72, 1.49)
+
     # (h) distributed
     ax = axes[1, 3]
-    pts = np.array([[0, 0], [3, 0.5], [1.2, 2.5], [-1, 1.8], [2, 2.8]])
-    ax.scatter(pts[:, 0], pts[:, 1], s=160, c=C_BLUE, zorder=5, edgecolors="k")
+    ax.set_aspect("equal", adjustable="box")
+    pts = np.array([[0, 0.25], [3, 0.75], [1.2, 2.65], [-1, 1.95], [2, 2.95]])
+    ax.scatter(pts[:, 0], pts[:, 1], s=155, c=C_BLUE, zorder=5, edgecolors=C_MAIN)
     conv = pts[np.argsort(np.arctan2(pts[:, 1] - pts[:, 1].mean(), pts[:, 0] - pts[:, 0].mean()))]
-    ax.plot(*np.vstack([conv, conv[0]]).T, ls="--", color="gray")
-    ax.set_xlim(-1.8, 3.8); ax.set_ylim(-0.8, 3.4)
-    fig.suptitle("图8  常见麦克风阵列几何形态示意", fontsize=14, y=1.0)
-    fig.text(0.5, 0.01, "(a)(b) 平行线为波前，箭头为传播方向；各平面子图只比较几何形态，坐标不代表统一的米制尺度。",
-             ha="center", fontsize=FS_SMALL, color="0.3")
-    fig.tight_layout(rect=(0, 0.04, 1, 0.98))
+    ax.plot(*np.vstack([conv, conv[0]]).T, ls="--", color="gray", lw=1.0)
+    ax.set_xlim(-2.5, 4.7); ax.set_ylim(-1.05, 3.31)
+
+    fig.suptitle("图8  常见麦克风阵列几何形态与空间覆盖特性", fontsize=FS_SUP, y=0.985)
     save(fig, "fig08_geometries.png")
 
 
@@ -440,7 +462,7 @@ def fig_geometries():
 # 图3 近场球面波 vs 远场平面波
 # ----------------------------------------------------------------------
 def fig_near_far_field():
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.6))
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.2))
     ax = axes[0]
     # 偏轴声源使三条传播距离不同；坐标只用于几何示意，不代表米。
     src = (0.7, 3.4)
@@ -461,44 +483,47 @@ def fig_near_far_field():
         ax.text(mx, -0.34, f"麦{i}", ha="center", va="top",
                 fontsize=FS_SMALL, color=C_GREEN)
     ax.scatter(mic_x, [0, 0, 0], s=145, c=C_GREEN, zorder=6, edgecolors="k")
-    ax.text(-2.95, 5.25, "$r_1 > r_2 > r_3$\n→ 幅度差 + 相位差",
+    ax.text(-3.25, 5.55, "$r_1 > r_2 > r_3$\n→ 幅度差 + 相位差",
             ha="left", va="top", fontsize=FS_LABEL, color=C_GREEN,
             bbox=dict(fc="white", ec="#DDD8CE", alpha=0.94, pad=2.5))
-    ax.set_xlabel("水平示意坐标（无量纲）", fontsize=FS_SMALL)
-    ax.set_ylabel("竖直示意坐标（无量纲）", fontsize=FS_SMALL)
     ax.set_title("(a) 近场模型：球面波，响应依赖距离与方向", fontsize=FS_TITLE)
-    ax.set_xlim(-3.2, 3.2); ax.set_ylim(-1.2, 5.6); ax.set_aspect("equal"); ax.grid(ls=":", alpha=0.5)
+    ax.set_xlim(-3.5, 3.3); ax.set_ylim(-1.1, 5.9); ax.set_aspect("equal")
 
     ax = axes[1]
     # 斜入射平面波：传播方向 245°（声源在右上 65°，自正横起算 θ=25°）
     u = np.array([np.cos(np.deg2rad(245)), np.sin(np.deg2rad(245))])  # 传播方向
     w = np.array([-u[1], u[0]])                                       # 波前方向
     for k in range(5):
-        c0 = np.array([1.75, 3.70]) + k * 0.92 * u
-        p1, p2 = c0 - 2.15 * w, c0 + 2.15 * w
-        ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color=C_BLUE, alpha=0.55, lw=1.4, zorder=1)
-    for off in (-1.0, 0.0, 1.0):
-        base = np.array([1.85, 4.10]) + off * w
-        ax.annotate("", xy=tuple(base + 1.05 * u), xytext=tuple(base),
+        c0 = np.array([1.95, 3.55]) + k * 0.85 * u
+        p1 = c0 - (1.45 if k < 4 else 1.85) * w
+        p2 = c0 + 1.65 * w
+        ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color=C_BLUE, alpha=0.58, lw=1.4, zorder=1)
+    for off in (-0.85, 0.0, 0.85):
+        base = np.array([2.05, 3.92]) + off * w
+        ax.annotate("", xy=tuple(base + 0.95 * u), xytext=tuple(base),
                     arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.7), zorder=5)
     ax.scatter(mic_x, [0, 0, 0], s=145, c=C_GREEN, zorder=6, edgecolors="k")
     for i, mx in enumerate(mic_x, start=1):
         ax.text(mx, -0.34, f"麦{i}", ha="center", va="top",
                 fontsize=FS_SMALL, color=C_GREEN)
-    ax.text(-2.98, 5.35, "远场平面波（斜入射）", fontsize=FS_LABEL, color=C_RED,
+    ax.text(-3.30, 5.65, "远场平面波（斜入射）", fontsize=FS_LABEL, color=C_RED,
             ha="left", va="top", zorder=7)
-    ax.text(-2.98, 4.45, "波前先后到达各麦\n→ 仅有相位差（时延）", fontsize=FS_SMALL,
+    ax.text(-3.30, 4.92, "波前先后到达各麦\n→ 仅有相位差（时延）", fontsize=FS_SMALL,
             color=C_GREEN, ha="left", va="top", zorder=7)
-    ax.text(-2.98, 2.30, "相位曲率判据：$r > 2D^2/\\lambda$\n"
+    ax.text(-3.30, 3.52, "相位曲率判据：$r > 2D^2/\\lambda$\n"
             r"且需满足 $r \gg D$（忽略幅度差）", fontsize=FS_SMALL, color=C_RED,
             ha="left", va="top", zorder=7,
-            bbox=dict(fc="white", ec="#DDD8CE", alpha=0.94, pad=2.2))
-    ax.set_xlabel("水平示意坐标（无量纲）", fontsize=FS_SMALL)
-    ax.set_ylabel("竖直示意坐标（无量纲）", fontsize=FS_SMALL)
+            bbox=dict(fc="white", ec="#DDD8CE", alpha=0.96, pad=2.2))
     ax.set_title("(b) 远场模型：平面波近似", fontsize=FS_TITLE)
-    ax.set_xlim(-3.2, 3.2); ax.set_ylim(-1.2, 5.6); ax.set_aspect("equal"); ax.grid(ls=":", alpha=0.5)
-    fig.suptitle("图3  近场与远场声场模型", fontsize=FS_SUP)
-    fig.tight_layout()
+    ax.set_xlim(-3.5, 3.3); ax.set_ylim(-1.1, 5.9); ax.set_aspect("equal")
+    for ax_i in axes:
+        ax_i.set_xticks([]); ax_i.set_yticks([])
+        for sp in ax_i.spines.values():
+            sp.set_visible(True)
+            sp.set_edgecolor("#D2CCC0")
+            sp.set_linewidth(0.95)
+    fig.suptitle("图3  近场与远场声场模型", fontsize=FS_SUP, y=0.98)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     save(fig, "fig03_near_far_field.png")
 
 
@@ -526,50 +551,88 @@ def beam_pattern_comparison():
 
 def fig_beampatterns():
     centered, curves = beam_pattern_comparison()
+    dsb_weight = curves[0][1]
+    mvdr_weight = curves[1][1]
+    sd_weight = curves[2][1]
     angles = np.linspace(-90, 90, 721)
     radians = np.deg2rad(angles)
     interferer_rad = np.deg2rad(20.0)
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.9), subplot_kw={"polar": True})
-    for panel, ax in enumerate(axes):
-        for name, weight, spacing, color, style in curves:
+    interferer = ula_steering(0.5 * centered, 20)[:, 0]
+    rejection = 20 * np.log10(abs(np.vdot(mvdr_weight, interferer)))
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 5.1), subplot_kw={"polar": True})
+    panel_specs = [
+        (
+            "(a) d = 0.5λ（8 麦）：DSB 与 MVDR",
+            [
+                ("DSB（同孔径基准）", dsb_weight, 0.5, C_BLUE, "-"),
+                ("MVDR（d=0.5λ，INR=10）", mvdr_weight, 0.5, C_RED, "--"),
+            ],
+        ),
+        (
+            "(b) d = 0.2λ（8 麦）：DSB 与超指向",
+            [
+                ("DSB（同孔径基准）", dsb_weight, 0.2, C_BLUE, "-"),
+                (r"超指向（d=0.2λ，加载 $10^{-6}$）", sd_weight, 0.2, C_GREEN, "-."),
+            ],
+        ),
+    ]
+    legend_handles = {}
+    for panel, (ax, (title, panel_curves)) in enumerate(zip(axes, panel_specs)):
+        for label, weight, spacing, color, style in panel_curves:
             gain = np.abs(weight.conj() @ ula_steering(spacing * centered, angles))
-            # All three weights have unit target response; no per-curve peak normalization.
-            if panel:
-                gain = np.maximum(20 * np.log10(np.maximum(gain, 1e-12)), -40) + 40
-            ax.plot(radians, gain, color=color, ls=style, lw=2.0, label=name)
+            gain_db = np.maximum(20 * np.log10(np.maximum(gain, 1e-12)), -40.0) + 40.0
+            (line,) = ax.plot(radians, gain_db, color=color, ls=style, lw=2.1, label=label)
+            legend_handles.setdefault(label, line)
         ax.set_theta_zero_location("N")
         ax.set_theta_direction(-1)  # +y broadside -> +x: positive angles to the right.
         ax.set_thetamin(-90)
         ax.set_thetamax(90)
         ax.set_thetagrids([-90, -60, -30, 0, 30, 60, 90])
-        if panel:
-            ax.set_rlim(0, 42)  # Keep the small >0 dB peak visible.
-            ax.set_rgrids([0, 20, 40], ["−40", "−20", "0 dB"], angle=-60, fontsize=11)
-            ax.plot([interferer_rad, interferer_rad], [0, 42], color=C_RED, ls="-.", lw=1.1, alpha=0.75)
-            ax.plot([interferer_rad], [41.2], marker="v", color=C_RED, ms=7, clip_on=False, zorder=6)
-            ax.annotate("+20° 干扰", xy=(interferer_rad, 42), xytext=(np.deg2rad(23), 47.5),
-                        color=C_RED, fontsize=FS_SMALL, ha="left", va="bottom",
-                        annotation_clip=False)
-        else:
-            ax.set_rlim(0, 1.06)
-            ax.set_rgrids([0.5, 1], ["0.5", "1.0"], angle=-60, fontsize=11)
-            ax.plot([interferer_rad, interferer_rad], [0, 1.06], color=C_RED, ls="-.", lw=1.1, alpha=0.75)
-            ax.plot([interferer_rad], [1.04], marker="v", color=C_RED, ms=7, clip_on=False, zorder=6)
-            ax.annotate("+20° 干扰", xy=(interferer_rad, 1.06), xytext=(np.deg2rad(23), 1.20),
-                        color=C_RED, fontsize=FS_SMALL, ha="left", va="bottom",
-                        annotation_clip=False)
-        ax.set_title(["(a) 幅度响应（无量纲）", "(b) 幅度响应（dB）"][panel], pad=22)
-    interferer = ula_steering(.5 * centered, 20)[:, 0]
-    rejection = 20 * np.log10(abs(np.vdot(curves[1][1], interferer)))
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center",
-               bbox_to_anchor=(.5, .11), ncol=3, frameon=False, fontsize=11)
-    fig.text(.5, .075, f"红点划线标出 +20° 干扰方向（MVDR 响应 {rejection:.2f} dB，低于 −40 dB 截在图心）。",
-             ha="center", fontsize=11)
-    fig.text(.5, .025, "注：DSB/MVDR 用 d=0.5λ、超指向用紧凑阵 d=0.2λ（不同孔径不作同条件排名）；三曲线在 0° 响应均为 1。",
-             ha="center", fontsize=11)
-    fig.suptitle("图16  8 麦线阵的固定与自适应方向图", fontsize=FS_SUP)
-    fig.text(.5, .90, "MVDR：单通道线性 INR=10，白噪声方差=1；超指向：相对加载 $10^{-6}$", ha="center", fontsize=11)
-    fig.subplots_adjust(left=.045, right=.97, bottom=.22, top=.79, wspace=.26)
+        ax.set_rlim(0, 42)
+        ax.set_rgrids([0, 20, 40], ["−40", "−20", "0 dB"], angle=-62, fontsize=11)
+        ax.set_title(title, pad=22, fontsize=FS_TITLE)
+
+    # Panel (a): mark +20 deg interference null
+    ax0 = axes[0]
+    ax0.plot([interferer_rad, interferer_rad], [0, 42], color=C_RED, ls=":", lw=1.4, alpha=0.85)
+    ax0.plot([interferer_rad], [41.0], marker="v", color=C_RED, ms=7, clip_on=False, zorder=6)
+    ax0.annotate(
+        f"+20° 干扰零陷\n({rejection:.1f} dB)",
+        xy=(interferer_rad, 42.0),
+        xytext=(np.deg2rad(27), 48.0),
+        color=C_RED,
+        fontsize=FS_SMALL,
+        ha="left",
+        va="bottom",
+        annotation_clip=False,
+    )
+
+    # Panel (b): highlight main-lobe narrowing vs equal-aperture DSB
+    ax1 = axes[1]
+    ax1.annotate(
+        "同孔径下主瓣\n显著变窄",
+        xy=(np.deg2rad(16), 34.0),
+        xytext=(np.deg2rad(42), 45.5),
+        color=C_GREEN,
+        fontsize=FS_SMALL,
+        ha="left",
+        va="bottom",
+        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.3),
+        annotation_clip=False,
+    )
+
+    fig.legend(
+        list(legend_handles.values()),
+        list(legend_handles.keys()),
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.03),
+        ncol=3,
+        frameon=True,
+        fontsize=11,
+    )
+    fig.suptitle("图16  8 麦线阵同孔径方向图对比（dB，0° 归一化）", fontsize=FS_SUP, y=0.97)
+    fig.subplots_adjust(left=0.04, right=0.96, bottom=0.14, top=0.82, wspace=0.26)
     save(fig, "fig16_beampattern.png")
 
 
@@ -667,12 +730,12 @@ def fig_doa_spectrum():
         axes[1].annotate(f"真源{s}°", xy=(s, -3), xytext=(tx, -8), fontsize=FS_SMALL,
                          ha="center", bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.2),
                          arrowprops=dict(arrowstyle="->", color="k", lw=0.8))
-    axes[1].set_ylim(-25, 3); axes[1].set_xlabel("角度 (°)"); axes[1].set_ylabel("按自身峰值归一的伪谱 (dB)")
-    axes[1].text(0.5, 0.30, "峰高不等于源功率\n只比较峰位与谱形", transform=axes[1].transAxes,
+    axes[1].set_ylim(-45, 3); axes[1].set_xlabel("角度 (°)"); axes[1].set_ylabel("按自身峰值归一的伪谱 (dB)")
+    axes[1].text(0.5, 0.54, "峰高不等于源功率\n只比较峰位与谱形", transform=axes[1].transAxes,
                  fontsize=FS_SMALL, color=C_RED, ha="center",
-                 bbox=dict(fc="white", ec=C_RED, lw=0.7, alpha=0.9, boxstyle="round,pad=0.3"))
+                 bbox=dict(fc="white", ec=C_RED, lw=0.7, alpha=0.92, boxstyle="round,pad=0.3"))
     axes[1].legend(loc="upper right", fontsize=FS_SMALL); axes[1].set_title(f"(b) MUSIC（指定 K={music_source_count}）伪谱", fontsize=12); axes[1].grid(ls=":", alpha=0.5)
-    fig.suptitle("图11  两信号源(-20°, 30°) DOA空间谱估计对比（8元ULA, 每阵元设定总输入SNR=20dB, 400快拍, 模拟）", fontsize=12.5)
+    fig.suptitle("图11  两信号源（−20°, 30°）的 DOA 空间谱估计对比", fontsize=FS_SUP)
     fig.tight_layout()
     save(fig, "fig11_doa_spectrum.png")
 
@@ -802,10 +865,10 @@ def fig_gcc_phat():
 # 图17 GSC 结构框图
 # ----------------------------------------------------------------------
 def fig_gsc():
-    fig, ax = plt.subplots(figsize=(9.5, 6.8))
+    fig, ax = plt.subplots(figsize=(9.4, 5.7))
     ax.axis("off")
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 8)
+    ax.set_xlim(0, 13.0)
+    ax.set_ylim(1.05, 8.2)
 
     def box(x, y, width, height, label, color="#E8EFF5"):
         ax.add_patch(plt.Rectangle((x, y), width, height, fc=color, ec=C_MAIN, lw=1.2, zorder=3))
@@ -818,35 +881,47 @@ def fig_gsc():
         ax.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>",
                     mutation_scale=13, lw=1.5, color=color, linestyle="--" if dashed else "-", zorder=2))
 
-    box(.15, 3.85, 1.45, .85, "阵列观测\n$\\vec{x}[n]$")
-    box(3.0, 5.6, 2.0, .9, "固定权重\n$\\vec{w}_q^{\\,H}$", "#F5ECE4")
+    # 顶部几何先验框
+    ax.add_patch(FancyBboxPatch(
+        (0.6, 7.02), 8.2, 0.78, boxstyle="round,pad=0.06,rounding_size=0.14",
+        fc="#FAF5EC", ec=C_ORANGE, lw=1.15, zorder=2))
+    ax.text(4.7, 7.41, r"导向模型 $\vec{a}$ 先验：$\vec{w}_q^{\,H}\vec{a}=1$，$\mathbf{B}^H\vec{a}=\vec{0}$",
+            ha="center", va="center", fontsize=FS_LABEL, color=C_MAIN, zorder=4)
+
+    box(.15, 3.85, 1.45, .85, "阵列观测\n$\\vec{x}[\\ell]$")
+    box(3.0, 5.55, 2.0, .9, "固定权重\n$\\vec{w}_q^{\\,H}$", "#F5ECE4")
     box(3.0, 3.45, 2.0, .9, "阻塞变换\n$\\mathbf{B}^H$")
-    box(6.2, 3.45, 2.0, .9, "自适应权重\n$\\vec{h}^{\\,H}[n]$")
-    box(9.0, 4.8, 1.8, .9, "相减\n$e=d-y$", "#E8F1EE")
-    box(5.85, 1.5, 2.7, .9, "由 $\\vec{u}[n]$、$e[n]$ 更新\n下一步 $\\vec{h}[n+1]$", "#EFEBF3")
-    path([(1.6, 4.275), (2.25, 4.275), (2.25, 6.05), (3, 6.05)])
-    path([(2.25, 4.275), (2.25, 3.9), (3, 3.9)])
-    path([(5, 6.05), (9.9, 6.05), (9.9, 5.7)])
-    ax.text(10.16, 5.83, "+", ha="center", va="center", fontsize=12, fontweight="bold", color=C_MAIN)
-    ax.text(7.2, 6.23, "$d[n]$：固定支路输出", ha="center", fontsize=11)
-    path([(5, 3.9), (6.2, 3.9)])
-    ax.text(5.6, 4.1, "$\\vec{u}[n]$", ha="center", fontsize=11)
-    path([(8.2, 3.9), (9.9, 3.9), (9.9, 4.8)])
-    ax.text(10.16, 4.58, "−", ha="center", va="center", fontsize=12, fontweight="bold", color=C_RED)
-    ax.text(9.38, 3.56, "$y[n]$：对消分量", ha="center", fontsize=11)
-    path([(10.8, 5.25), (11.75, 5.25)])
-    ax.text(11.4, 5.52, "$e[n]$", ha="center", fontsize=11)
-    path([(5.5, 3.9), (5.5, 1.95), (5.85, 1.95)], C_PURPLE, True)
-    path([(11.2, 5.25), (11.2, 1.95), (8.55, 1.95)], C_PURPLE, True)
-    path([(7.2, 2.4), (7.2, 3.45)], C_PURPLE, True)
-    ax.text(7.55, 2.85, "更新状态", fontsize=11, color=C_PURPLE)
-    ax.text(.25, 7.15, "导向模型 $\\vec{a}$ 决定固定权重与阻塞基：", fontsize=11)
-    ax.text(7.1, 7.15, "$\\vec{w}_q^{\\,H}\\vec{a}=1$,  $\\mathbf{B}^H\\vec{a}=\\vec{0}$", fontsize=12, ha="center")
-    path([(3.65, 7.0), (3.65, 6.5)], C_ORANGE, True)
-    path([(2.75, 7.0), (2.75, 4.5), (3.5, 4.5), (3.5, 4.35)], C_ORANGE, True)
-    ax.text(.25, .77, "模型匹配时，任意有限 $\\vec h$ 都保持约束方向响应；收敛决定噪声抑制效果。", fontsize=11)
-    ax.text(.25, .27, "单频复数模型；本次输出使用更新前权重。虚线表示模型、误差和状态的控制依赖。", fontsize=11)
-    ax.set_title("图17  GSC 的输出路径与自适应反馈", fontsize=FS_SUP, pad=10)
+    box(6.4, 3.45, 2.0, .9, "自适应权重\n$\\vec{h}^{\\,H}[\\ell]$")
+    box(9.2, 4.75, 1.85, .9, "相减\n$e=d-z$", "#E8F1EE")
+    box(6.0, 1.35, 2.8, .9, "由 $\\vec{u}[\\ell]$、$e[\\ell]$ 更新\n下一步 $\\vec{h}[\\ell+1]$", "#EFEBF3")
+
+    path([(1.6, 4.275), (2.25, 4.275), (2.25, 6.0), (3.0, 6.0)])
+    path([(2.25, 4.275), (2.25, 3.9), (3.0, 3.9)])
+    path([(5.0, 6.0), (10.125, 6.0), (10.125, 5.65)])
+    ax.text(10.40, 5.82, "+", ha="center", va="center", fontsize=12, fontweight="bold", color=C_MAIN)
+    ax.text(7.55, 6.22, "$d[\\ell]$：固定支路（$s + i$）", ha="center", fontsize=11, color=C_MAIN)
+
+    path([(5.0, 3.9), (6.4, 3.9)])
+    ax.text(5.70, 4.12, "$\\vec{u}[\\ell]$", ha="center", fontsize=11)
+    ax.text(5.70, 4.65, "纯 $i$（目标被阻）", ha="center", va="bottom", fontsize=FS_SMALL,
+            color=C_BLUE, bbox=dict(fc="#EFF5FA", ec="#B8CDE0", boxstyle="round,pad=0.18", lw=0.7))
+
+    path([(8.4, 3.9), (10.125, 3.9), (10.125, 4.75)])
+    ax.text(10.40, 4.52, "−", ha="center", va="center", fontsize=12, fontweight="bold", color=C_RED)
+    ax.text(9.60, 3.55, "$z[\\ell]$：对消分量", ha="center", fontsize=11)
+
+    path([(11.05, 5.20), (12.65, 5.20)])
+    ax.text(11.18, 5.56, "输出 $e[\\ell] \\approx s$", ha="left", fontsize=11, color=C_GREEN,
+            fontweight="bold")
+
+    path([(5.65, 3.9), (5.65, 1.80), (6.0, 1.80)], C_PURPLE, True)
+    path([(11.45, 5.20), (11.45, 1.80), (8.80, 1.80)], C_PURPLE, True)
+    path([(7.40, 2.25), (7.40, 3.45)], C_PURPLE, True)
+    ax.text(7.65, 2.82, "更新状态", fontsize=11, color=C_PURPLE)
+
+    path([(3.95, 7.02), (3.95, 6.45)], C_ORANGE, True)
+    path([(2.65, 7.02), (2.65, 4.55), (3.55, 4.55), (3.55, 4.35)], C_ORANGE, True)
+    ax.set_title("图17  广义旁瓣对消器（GSC）的信号路径与自适应反馈", fontsize=FS_SUP, pad=10)
     save(fig, "fig17_gsc.png")
 
 
@@ -1205,7 +1280,7 @@ def fig_wng_di():
     wng_sd_arr = np.asarray(wng_sd)
     cross_idx = int(np.flatnonzero(wng_sd_arr >= 0)[0])
     f_cross = float(np.interp(0.0, wng_sd_arr[cross_idx - 1:cross_idx + 1], freqs[cross_idx - 1:cross_idx + 1]))
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.5))
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.9))
     for ax, ds, sd, ylabel, title in zip(
             axes, [wng_dsb, di_dsb], [wng_sd, di_sd],
             ["白噪声增益 WNG (dB)", "指向性指数 DI (dB)"],
@@ -1221,22 +1296,25 @@ def fig_wng_di():
         ax.grid(which="major", ls=":", alpha=.55)
         ax.grid(which="minor", ls=":", alpha=.22)
         ax.set_xlim(100, 8000)
-    axes[0].axhline(0, color="gray", ls="-.", lw=1, zorder=0)
+    axes[0].axhspan(-48, 0, color=C_RED, alpha=0.07, zorder=0)
+    axes[0].axhline(0, color="gray", ls="-.", lw=1, zorder=1)
     axes[0].scatter([f_cross], [0.0], color=C_RED, s=42, zorder=5)
     axes[0].annotate(f"0 dB 交点 ≈ {f_cross/1000:.2f} kHz", xy=(f_cross, 0.0),
                      xytext=(135, -7.5), ha="left", va="top", fontsize=FS_SMALL, color=C_RED,
                      bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.2),
                      arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.2))
-    axes[0].set_ylim(-48, 10)
+    axes[0].text(135, 3.6, "DSB 上限 7.8 dB", ha="left", va="center",
+                 fontsize=FS_SMALL, color=C_BLUE,
+                 bbox=dict(fc="white", ec="none", alpha=0.88, pad=1.0))
+    axes[0].text(3000, -32.0, "WNG < 0 dB\n自噪声放大危险区", ha="center", va="center",
+                 fontsize=FS_SMALL, color=C_RED,
+                 bbox=dict(fc="white", ec=C_RED, lw=0.6, alpha=0.90, pad=2.0))
+    axes[0].set_ylim(-48, 10.5)
     axes[1].set_ylim(-.5, 12)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center",
-               bbox_to_anchor=(.5, .06), ncol=2, frameon=False, fontsize=11)
-    fig.text(.5, .025, "目标响应均为 1；灰点划线为 0 dB；100～8000 Hz 共 300 个对数等距频点。",
-             ha="center", fontsize=11)
-    fig.suptitle("图15  6 麦圆阵的白噪声增益与指向性", fontsize=FS_SUP)
-    fig.text(.5, .91, "半径与相邻弦长均为 4 cm；朝向 +x（方位角 θ₀=90°）；声速 343 m/s", ha="center", fontsize=11)
-    fig.text(.5, .86, r"超指向采用相对对角加载 $10^{-6}$；使用未加载的弥散相干矩阵 $\mathbf{\Gamma}$ 计算 DI", ha="center", fontsize=11)
-    fig.subplots_adjust(left=.08, right=.98, bottom=.23, top=.75, wspace=.32)
+               bbox_to_anchor=(.5, .02), ncol=2, frameon=False, fontsize=11)
+    fig.suptitle("图15  6 麦圆阵的白噪声增益（WNG）与指向性指数（DI）", fontsize=FS_SUP, y=0.97)
+    fig.subplots_adjust(left=.09, right=.98, bottom=.19, top=.84, wspace=.28)
     save(fig, "fig15_wng_di.png")
 
 
@@ -1255,6 +1333,7 @@ def pipeline_dependency_spec():
             ("render_tap", "aec"),
         },
         "information": {
+            ("aec", "ns"), ("aec", "ssl"),
             ("wpe", "ssl"), ("ssl", "tracking"), ("tracking", "bf"),
             ("diarization", "gss_mask"), ("wpe", "gss_mask"),
             ("gss_mask", "scm"), ("wpe", "scm"), ("scm", "bf"),
@@ -1268,18 +1347,18 @@ def pipeline_dependency_spec():
 
 
 def fig_pipeline():
-    """Two compact panels keep physical reference and optional branches distinct."""
+    """Two compact panels with closed acoustic echo loop, AEC/RES split, and unique port names."""
     fig, (main, branches) = plt.subplots(
-        2, 1, figsize=(9.5, 7.8), gridspec_kw={"height_ratios": [1, 1.32]})
-    for ax, ymax in ((main, 4.15), (branches, 5.25)):
+        2, 1, figsize=(9.5, 8.6), gridspec_kw={"height_ratios": [1.18, 1.24]})
+    for ax, ymax in ((main, 5.15), (branches, 5.35)):
         ax.set_xlim(0, 16.0)
         ax.set_ylim(0, ymax)
         ax.axis("off")
-    main.set_title("(a) 播放参考与音频主链", loc="left", pad=4)
+    main.set_title("(a) 闭环声学回声路径、线性 AEC 与后处理主链", loc="left", pad=4)
     branches.set_title("(b) 按任务选择的方向、GSS 与分离支路", loc="left", pad=4)
     rectangles, node_texts = {}, {}
 
-    def node(ax, key, x, y, label, *, width=2.35, height=.76, fill="#ECF1F6"):
+    def node(ax, key, x, y, label, *, width=2.30, height=.82, fill="#ECF1F6"):
         rectangle = plt.Rectangle((x, y), width, height, fc=fill,
                                   ec=C_MAIN, lw=1.05, zorder=3)
         ax.add_patch(rectangle)
@@ -1299,90 +1378,117 @@ def fig_pipeline():
                                      mutation_scale=12, color=color, lw=width,
                                      linestyle=style, zorder=2))
 
-    # Top panel: the playback-reference take-off is visibly after render
-    # processing and before the DAC/amplifier. S labels the physical loop.
-    far = node(main, "far_end", .25, 3.08, "远端播放", width=2.25, fill="#F6F0E2")
-    render = node(main, "render", 3.05, 3.08, "混音 / 均衡 / 音量", width=2.62, fill="#F6F0E2")
-    speaker = node(main, "speaker", 6.22, 3.08, "DAC / 功放 / 扬声器", width=2.76, fill="#F6F0E2")
-    tap = node(main, "render_tap", 3.05, 1.89, "R：处理后播放参考", width=2.62, fill="#F6F0E2")
+    # Top panel: playback row shifted right of capture so the closed physical
+    # acoustic feedback loop returns cleanly to capture without crossing arrows.
+    far = node(main, "far_end", 3.10, 3.55, "远端播放", width=2.15, height=.74, fill="#F6F0E2")
+    render = node(main, "render", 5.85, 3.55, "混音 / 均衡 / 音量", width=2.75, height=.74, fill="#F6F0E2")
+    speaker = node(main, "speaker", 9.20, 3.55, "DAC / 功放 / 扬声器", width=3.05, height=.74, fill="#F6F0E2")
+    tap = node(main, "render_tap", 5.85, 2.38, "R_ref：播放参考", width=2.75, height=.70, fill="#F6F0E2")
     arrow(main, point(far, "right"), point(render, "left"))
     arrow(main, point(render, "right"), point(speaker, "left"))
     arrow(main, point(render, "bottom"), point(tap, "top"), C_RED, "--")
-    arrow(main, point(speaker, "right"), (9.58, 3.46), C_RED, ":")
-    main.text(9.72, 3.48, "S：扬声器 → 房间/机壳 → 麦克风",
-              color=C_RED, va="center", fontsize=FS_SMALL)
-    main.text(9.72, 2.90, "物理声路带回声；R 提供 AEC 参考",
-              color=C_RED, va="center", fontsize=FS_SMALL)
 
-    xs = [.18, 2.83, 5.48, 8.13, 10.78, 13.43]
-    keys = ("capture", "aec", "wpe", "bf", "ns", "backend")
-    labels = ("S：多麦采集\n同步/标定", "AEC\n回声消除", "WPE\n去混响",
-              "解析波束\nMVDR/GEV", "NS / AGC\n逐流可选", "KWS / ASR\n逐流或选流")
-    fills = ("#E8EFF5", "#E8EFF5", "#E8EFF5", "#E8F1EE", "#E8F1EE", "#F4E8E5")
-    boxes = {key: node(main, key, x, .30, label, fill=fill)
-             for key, x, label, fill in zip(keys, xs, labels, fills)}
-    for src, dst in zip(keys[:-1], keys[1:]):
+    # Main multichannel -> post-processing chain
+    specs = [
+        ("capture", 0.12, 2.25, "X_raw：多麦采集\n同步 / 标定", "#E8EFF5"),
+        ("aec", 2.72, 2.30, "线性 AEC\n逐麦线性残差", "#E8EFF5"),
+        ("wpe", 5.56, 1.72, "WPE\n去混响", "#E8EFF5"),
+        ("bf", 8.20, 2.15, "解析波束\nMVDR / GEV", "#E8F1EE"),
+        ("ns", 10.72, 2.82, "RES/NLP+NS/AGC\n逐流后处理", "#E8F1EE"),
+        ("backend", 13.90, 1.98, "KWS / ASR\n后端识别", "#F4E8E5"),
+    ]
+    boxes = {key: node(main, key, x, 1.05, label, width=w, height=.86, fill=fill)
+             for key, x, w, label, fill in specs}
+    order = [item[0] for item in specs]
+    for src, dst in zip(order[:-1], order[1:]):
         arrow(main, point(boxes[src], "right"), point(boxes[dst], "left"))
-    arrow(main, point(tap, "bottom"), point(boxes["aec"], "top"), C_RED, "--")
-    main.text(6.25, 1.34, "S 与 R 在 AEC 汇合；主链按任务裁剪。",
-              color="dimgray", fontsize=FS_SMALL)
+    # Port markers cleanly centered in wider gaps above the arrows
+    main.text(5.29, 1.66, "X0", color=C_BLUE, ha="center", va="bottom",
+              fontsize=FS_SMALL, fontweight="bold")
+    main.text(7.74, 1.66, "X_wpe", color=C_BLUE, ha="center", va="bottom",
+              fontsize=FS_SMALL, fontweight="bold")
 
-    # Bottom panel: every lane has its own input/output contract. A named M
-    # port denotes the same WPE-stage multichannel STFT, without crossing
-    # arrows through the unrelated routes.
+    # R_ref -> linear AEC (clean orthogonal path, zero crossings)
+    tap_left = point(tap, "left")
+    aec_top = point(boxes["aec"], "top")
+    main.plot([tap_left[0], aec_top[0]], [tap_left[1], tap_left[1]],
+              color=C_RED, ls="--", lw=1.45, zorder=2)
+    arrow(main, (aec_top[0], tap_left[1]), aec_top, C_RED, "--")
+
+    # Closed physical acoustic feedback loop: speaker -> A_echo -> capture
+    spk_top = point(speaker, "top")
+    cap_top = point(boxes["capture"], "top")
+    loop_y = 4.78
+    main.plot([spk_top[0], spk_top[0], cap_top[0]],
+              [spk_top[1], loop_y, loop_y],
+              color=C_RED, ls=":", lw=1.7, zorder=2)
+    arrow(main, (cap_top[0], loop_y), cap_top, C_RED, ":", width=1.7)
+    main.text(6.05, 4.92, "A_echo：房间声学回声路径（扬声器 → 空间 / 机壳 → 麦克风）",
+              color=C_RED, ha="center", va="bottom", fontsize=FS_SMALL)
+
+    # Dashed side-channel from linear AEC to post-BF RES/NLP
+    aec_bot = point(boxes["aec"], "bottom")
+    ns_bot = point(boxes["ns"], "bottom")
+    side_y = 0.44
+    main.plot([aec_bot[0], aec_bot[0], ns_bot[0]],
+              [aec_bot[1], side_y, side_y],
+              color=C_PURPLE, ls="--", lw=1.55, zorder=2)
+    arrow(main, (ns_bot[0], side_y), ns_bot, C_PURPLE, "--", width=1.55)
+    main.text(0.5 * (aec_bot[0] + ns_bot[0]), 0.14,
+              "残余回声谱 / 相干度旁路（线性 AEC → 逐流 RES / NLP）",
+              color=C_PURPLE, ha="center", va="center", fontsize=FS_SMALL)
+
+    # Bottom panel: unique port labels (X0 / X_wpe / C_ctrl), zero S or M collisions
     port_fill = "#F0F4F8"
-    m = node(branches, "wpe_port", .16, 4.08,
-             "M：WPE 后多通道\nSTFT / 特征", width=2.65, fill=port_fill)
-    ssl = node(branches, "ssl", 3.25, 4.08, "SSL / DOA\n定位", width=2.35, fill="#F5ECE4")
-    track = node(branches, "tracking", 6.08, 4.08, "D：追踪预测\n方向+协方差+时刻", width=2.78, fill="#F5ECE4")
-    bfport = node(branches, "bf_port", 10.20, 4.08,
-                  "D → 解析波束\n方向控制", width=2.85, fill="#E8F1EE")
-    for left, right in ((m, ssl), (ssl, track), (track, bfport)):
+    tap_doa = node(branches, "wpe_port", .15, 4.18,
+                   "X0（AEC后）或 X_wpe\n可选定位抽头", width=3.20, height=.84, fill=port_fill)
+    ssl = node(branches, "ssl", 3.78, 4.18, "SSL / DOA\n定位", width=2.15, height=.84, fill="#F5ECE4")
+    track = node(branches, "tracking", 6.36, 4.18, "D：追踪预测\n方向+协方差+时刻", width=2.92, height=.84, fill="#F5ECE4")
+    bfport = node(branches, "bf_port", 10.12, 4.18,
+                  "D → 解析波束\n方向控制", width=2.72, height=.84, fill="#E8F1EE")
+    for left, right in ((tap_doa, ssl), (ssl, track), (track, bfport)):
         arrow(branches, point(left, "right"), point(right, "left"), C_ORANGE, "-.")
-    branches.text(13.25, 4.46, "D 有效期 / 坐标系", color=C_ORANGE, fontsize=FS_SMALL,
+    branches.text(13.06, 4.60, "D 有效期 / 坐标系", color=C_ORANGE, fontsize=FS_SMALL,
                   va="center")
 
-    diar = node(branches, "diarization", .16, 2.77,
-                "说话人活动标注", width=2.65, fill="#F5ECE4")
-    mask = node(branches, "gss_mask", 3.25, 2.77,
-                "GSS / cACGMM\nM + 活动→掩码", width=2.35, fill="#F5ECE4")
-    scm = node(branches, "scm", 6.08, 2.77,
-               "M + 掩码 →\n目标/干扰 SCM", width=2.78, fill="#F5ECE4")
-    gssout = node(branches, "gss_out", 10.20, 2.77,
-                  "解析波束\n逐目标音轨", width=2.85, fill="#E8F1EE")
+    diar = node(branches, "diarization", .15, 2.86,
+                "说话人活动标注", width=3.20, height=.84, fill="#F5ECE4")
+    mask = node(branches, "gss_mask", 3.74, 2.86,
+                "GSS / cACGMM\nX_wpe+活动→掩码", width=2.66, height=.84, fill="#F5ECE4")
+    scm = node(branches, "scm", 6.76, 2.86,
+               "X_wpe + 掩码 →\n目标 / 干扰 SCM", width=2.84, height=.84, fill="#F5ECE4")
+    gssout = node(branches, "gss_out", 10.12, 2.86,
+                  "解析波束\n逐目标音轨", width=2.72, height=.84, fill="#E8F1EE")
     for left, right in ((diar, mask), (mask, scm), (scm, gssout)):
         arrow(branches, point(left, "right"), point(right, "left"), C_PURPLE, ":")
-    branches.text(13.25, 3.15, "M 同时进掩码与 SCM", color=C_PURPLE,
+    branches.text(13.06, 3.28, "X_wpe 进掩码与 SCM", color=C_PURPLE,
                   fontsize=FS_SMALL, va="center")
 
-    neuralin = node(branches, "neural_in", .16, 1.46,
-                    "M：WPE 后多通道\nSTFT / 特征", width=2.65, fill=port_fill)
-    neural = node(branches, "neural_separator", 3.25, 1.46,
-                  "神经 / CSS\n分离旁路", width=2.35, fill="#E8F1EE")
-    nsport = node(branches, "ns_port", 6.08, 1.46,
-                  "逐流 NS / AGC\n按需保留", width=2.78, fill="#E8F1EE")
-    backport = node(branches, "backend_port", 10.20, 1.46,
-                    "逐流 KWS / ASR\n或先选一路", width=2.85, fill="#F4E8E5")
+    neuralin = node(branches, "neural_in", .15, 1.54,
+                    "X_wpe：WPE 后多通道\nSTFT / 特征", width=3.20, height=.84, fill=port_fill)
+    neural = node(branches, "neural_separator", 3.78, 1.54,
+                  "神经 / CSS\n分离旁路", width=2.45, height=.84, fill="#E8F1EE")
+    nsport = node(branches, "ns_port", 6.66, 1.54,
+                  "逐流 RES/NS/AGC\n按需保留", width=2.82, height=.84, fill="#E8F1EE")
+    backport = node(branches, "backend_port", 10.12, 1.54,
+                    "逐流 KWS / ASR\n或先选一路", width=2.72, height=.84, fill="#F4E8E5")
     for left, right in ((neuralin, neural), (neural, nsport), (nsport, backport)):
         arrow(branches, point(left, "right"), point(right, "left"), C_GREEN, "-.")
-    branches.text(13.25, 1.84, "旁路解析波束", color=C_GREEN, fontsize=FS_SMALL,
+    branches.text(13.06, 1.96, "旁路解析波束", color=C_GREEN, fontsize=FS_SMALL,
                   va="center")
 
-    control = node(branches, "activity_control", .16, .19,
-                   "C：活动 / 远端\n双讲控制", width=2.65, height=.77, fill="#F6EFE4")
-    branches.text(3.27, .58,
-                  "C 分别约束 AEC、WPE、追踪、波束和后端；各模块按自身状态决定更新。",
+    control = node(branches, "activity_control", .15, .20,
+                   "C_ctrl：活动 / 远端\n双讲控制", width=3.20, height=.84, fill="#F6EFE4")
+    branches.text(3.85, .62,
+                  "C_ctrl 分别约束线性 AEC、WPE、追踪、波束与后处理；各模块按自身状态更新。",
                   color=C_ORANGE, fontsize=FS_SMALL, va="center")
-    arrow(branches, point(control, "right"), (3.16, .58), C_ORANGE, "--")
+    arrow(branches, point(control, "right"), (3.74, .62), C_ORANGE, "--")
 
-    # Named ports express cross-panel contracts; the separate dependency
-    # specification remains the machine-checkable graph, not a claim that
-    # every edge has an individual arrow in this compact teaching diagram.
     fig._pipeline_node_rectangles = rectangles
     fig._pipeline_node_texts = node_texts
     fig._pipeline_panel_axes = (main, branches)
-    fig.suptitle("图22  播放参考、音频主链与条件支路", fontsize=FS_SUP, y=.985)
-    fig.subplots_adjust(left=.025, right=.985, top=.905, bottom=.025, hspace=.24)
+    fig.suptitle("图22  远场语音前端：闭环声学回声、线性 AEC / RES 拆分与条件支路", fontsize=FS_SUP, y=.985)
+    fig.subplots_adjust(left=.02, right=.985, top=.915, bottom=.02, hspace=.18)
     save(fig, "fig22_pipeline.png")
 
 
@@ -1421,9 +1527,11 @@ def fig_tradeoffs():
     ax.set_ylabel("理想白噪声增益 WNG (dB)", fontsize=FS_LABEL)
     ax.legend(fontsize=FS_SMALL, loc="lower right")
     ax.grid(ls=":", alpha=0.5)
-    ax.set_title("(a) 目标已精确对齐、各通道噪声独立同方差", fontsize=FS_TITLE)
-    ax.text(0.03, 0.94, "单位响应、独立同方差噪声下的上限。",
-            transform=ax.transAxes, va="top", fontsize=FS_SMALL, color="0.3")
+    ax.set_title("(a) 理想白噪声增益（独立同方差噪声）", fontsize=FS_TITLE)
+    ax.annotate("每翻倍 M 仅增 +3 dB", xy=(16, 12.04), xytext=(2.0, 15.8),
+                ha="left", va="center", fontsize=FS_SMALL, color=C_BLUE,
+                bbox=dict(fc="white", ec=C_BLUE, lw=0.65, alpha=0.94, pad=2.0),
+                arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.2))
 
     ax = axes[1]
     ax.plot(mic_counts, mic_counts, "o-", color=C_GREEN, lw=1.8, label="输入通道 M")
@@ -1432,17 +1540,23 @@ def fig_tradeoffs():
     ax.plot(mic_counts, covariance_entries, "^:", color=C_RED, lw=2,
             label=r"完整协方差元素 $M^2$")
     ax.set_yscale("log", base=2)
+    ax.set_yticks([1, 4, 16, 64, 256, 1024])
+    ax.set_yticklabels(["1", "4", "16", "64", "256", "1024"])
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_ylim(1, 2048)
     ax.set_xticks(mic_counts)
     ax.set_xlabel("麦克风数量 M", fontsize=FS_LABEL)
-    ax.set_ylabel("数据项数量（以 2 为底的对数刻度）", fontsize=FS_LABEL)
+    ax.set_ylabel("数据项数量（对数刻度）", fontsize=FS_LABEL)
     ax.legend(fontsize=FS_SMALL, loc="lower right")
     ax.grid(ls=":", alpha=0.5, which="both")
-    ax.set_title("(b) 通道、麦对和协方差矩阵的规模", fontsize=FS_TITLE)
-    fig.text(0.5, 0.015, "注：左图为独立同方差白噪声下的理论增益上限，右图为通道、麦对与协方差矩阵元素数随 M 的增长关系。",
-             ha="center", fontsize=FS_SMALL, color="0.3")
+    ax.set_title("(b) 通道、麦对与协方差矩阵规模", fontsize=FS_TITLE)
+    ax.annotate("M=32 → 1024 项\n$O(M^3)$ 求逆剧增", xy=(32, 1024), xytext=(4.5, 580),
+                ha="left", va="center", fontsize=FS_SMALL, color=C_RED,
+                bbox=dict(fc="white", ec=C_RED, lw=0.65, alpha=0.94, pad=2.0),
+                arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.2))
 
     fig.suptitle("图9  麦克风数量增加时的理想白噪声增益与数据规模", fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     save(fig, "fig09_tradeoffs.png")
 
 
@@ -1578,9 +1692,10 @@ def fig_stft_cov():
         seg = np.arange(n_fft)
         ax.plot((i0 + seg) / fs * 1000, win, color=C_BLUE, lw=1.25)
         ax.add_patch(plt.Rectangle((i0 / fs * 1000, -1), n_fft / fs * 1000, 2, fill=False, ec=C_BLUE, ls="--", alpha=0.5))
-    ax.annotate("窗长 32ms\n帧移 8ms\n相邻帧重叠75%", xy=(116, 0.56), fontsize=FS_LABEL, color=C_BLUE,
-                bbox=dict(fc="white", ec="none", alpha=0.94, pad=1.2))
-    ax.set_ylim(-1.12, 1.18)
+    ax.text(116, 0.56, "窗长 32 ms\n帧移 8 ms\n相邻帧重叠 75%", ha="left", va="bottom",
+            fontsize=FS_SMALL, color=C_BLUE, zorder=10,
+            bbox=dict(fc="white", ec="#C8D6E4", lw=0.8, alpha=1.0, pad=2.5))
+    ax.set_ylim(-1.12, 1.22)
     ax.set_title("(a) 分帧加窗：把时间信号切成重叠小段", fontsize=FS_TITLE)
     ax.set_xlabel("时间 (ms)", fontsize=FS_LABEL); ax.set_ylabel("幅度", fontsize=FS_LABEL)
     ax.grid(ls=":", alpha=0.4)
@@ -1594,12 +1709,12 @@ def fig_stft_cov():
     f0, fb = 60, 20          # 从0计：第60帧起点480ms，频点20为625Hz
     px, py = f0 * hop / fs * 1000, np.fft.rfftfreq(n_fft, 1 / fs)[fb] / 1000
     ax.plot(px, py, "x", color="w", ms=12, mew=2.8)
-    ax.annotate(r"时频点 $(f_k, \ell)$" + "\n同一格的 $M$ 路谱组成快拍\n(c)(d) 另用独立理论数据",
-                xy=(px, py), xytext=(100, 5.3), fontsize=FS_LABEL, color="w",
+    ax.annotate(r"时频点 $(f_k, \ell)$" + "\n同格 $M$ 路复谱组成快拍",
+                xy=(px, py), xytext=(95, 2.25), fontsize=FS_SMALL, color="w",
                 arrowprops=dict(arrowstyle="->", color="w", lw=1.5))
-    ax.set_ylim(0, 8); ax.set_xlabel("帧起点时间 (ms)", fontsize=FS_LABEL)
+    ax.set_ylim(0, 3); ax.set_xlabel("帧起点时间 (ms)", fontsize=FS_LABEL)
     ax.set_ylabel("频率 (kHz)", fontsize=FS_LABEL)
-    ax.set_title("(b) 单麦语谱图：周期 Hann 窗", fontsize=FS_TITLE)
+    ax.set_title("(b) 单麦语谱图（0–3 kHz，周期 Hann 窗）", fontsize=FS_TITLE)
     ax = axes[1, 0]
     M = 8
     R = np.zeros((M, M), dtype=complex)
@@ -1611,7 +1726,7 @@ def fig_stft_cov():
     ax.set_xticks(range(M)); ax.set_yticks(range(M))
     ax.set_xticklabels([f"麦{i+1}" for i in range(M)], fontsize=FS_SMALL)
     ax.set_yticklabels([f"麦{i+1}" for i in range(M)], fontsize=FS_SMALL)
-    ax.set_title(r"(c) 独立理论例：空间二阶矩阵 $\mathbf{R}$（8麦）", fontsize=FS_TITLE)
+    ax.set_title(r"(c) 8 麦空间协方差矩阵 $|\mathbf{R}_{ij}|$（两源例）", fontsize=FS_TITLE)
     fig.colorbar(im, ax=ax, shrink=0.8, label=r"$|\mathbf{R}_{ij}|$")
     ax = axes[1, 1]
     evals = np.linalg.eigvalsh(R)[::-1]
@@ -1622,16 +1737,19 @@ def fig_stft_cov():
     ax.plot(np.arange(3, M + 1), evals_db[2:], "s", color=C_BLUE, ms=5,
             markerfacecolor="white", zorder=5)
     ax.axhline(0, color=C_BLUE, ls="--", lw=1.2)
-    ax.annotate("2个大特征值\n→ 信号子空间(2个源)", xy=(2, evals_db[1] - 1),
-                xytext=(3.0, 13), fontsize=FS_LABEL, color=C_RED,
-                arrowprops=dict(arrowstyle="->", color=C_RED))
-    ax.annotate("6个小特征值≈噪声底(0 dB)\n→ 噪声子空间", xy=(6.5, 0), xytext=(3.2, 4.5),
-                fontsize=FS_LABEL, color=C_BLUE, arrowprops=dict(arrowstyle="->", color=C_BLUE))
+    ax.annotate("2 个大特征值\n→ 信号子空间（2 源）", xy=(2.42, evals_db[1] - 1.0),
+                xytext=(3.2, 13.8), fontsize=FS_SMALL, color=C_RED,
+                arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.2))
+    # 水平括号覆盖 3–8 号噪声特征值
+    ax.plot([2.72, 2.72, 8.28, 8.28], [1.2, 2.2, 2.2, 1.2], color=C_BLUE, lw=1.35)
+    ax.plot([5.5, 5.5], [2.2, 3.1], color=C_BLUE, lw=1.35)
+    ax.text(5.5, 3.5, "6 个小特征值 ≈ 噪声底 (0 dB)\n→ 噪声子空间",
+            ha="center", va="bottom", fontsize=FS_SMALL, color=C_BLUE)
     ax.set_xlabel("特征值序号"); ax.set_ylabel("相对噪声方差的特征值 (dB)")
-    ax.set_ylim(-4, 21)
-    ax.set_title("(d) (c) 的特征值谱：已知白噪声模型下的示意", fontsize=11)
+    ax.set_ylim(-3.5, 21)
+    ax.set_title("(d) 特征值谱：信号子空间与噪声子空间", fontsize=FS_TITLE)
     ax.grid(ls=":", alpha=0.4)
-    fig.suptitle("图6  从波形到协方差矩阵：阵列算法处理的数据形态（模拟）", fontsize=FS_SUP)
+    fig.suptitle("图6  从波形到协方差矩阵：阵列算法处理的数据形态", fontsize=FS_SUP)
     fig.tight_layout()
     save(fig, "fig06_stft_cov.png")
 
@@ -1787,7 +1905,7 @@ def fig_aec():
 
     # ---- (a) 线性 AEC 信号模型与声学回路框图 ----
     ax = fig.add_subplot(grid[0, 0])
-    ax.axis("off"); ax.set_xlim(0, 11.35); ax.set_ylim(0, 8.2)
+    ax.axis("off"); ax.set_xlim(0, 12.25); ax.set_ylim(0, 8.2)
 
     def box(x, y, w, h, label, color="#E8EFF5"):
         ax.add_patch(plt.Rectangle((x, y), w, h, fc=color, ec=C_MAIN, lw=1.15, zorder=3))
@@ -1798,47 +1916,47 @@ def fig_aec():
                                      color=color, lw=1.45, ls=style, zorder=2))
 
     # 顶行：声学回声物理回路 x[n] -> h[n] -> y[n] + s[n] -> d[n]
-    box(0.15, 5.8, 2.0, 1.15, "播放参考\n$x[n]$", "#F5ECE4")
-    box(2.75, 5.8, 2.4, 1.15, "回声路径\n$h[n]$", "#E8EFF5")
-    ax.add_patch(Circle((6.55, 6.375), 0.36, fc="white", ec=C_MAIN, lw=1.2, zorder=3))
-    ax.text(6.55, 6.375, "Σ", ha="center", va="center", fontsize=FS_LABEL, zorder=4)
-    box(7.65, 5.8, 3.45, 1.15, "麦克风拾音\n$d[n]=y+s+v$", "#F4E8E5")
-    arrow((2.15, 6.375), (2.75, 6.375))
-    arrow((5.15, 6.375), (6.19, 6.375))
-    ax.text(5.65, 6.68, "$y[n]$", ha="center", va="bottom", fontsize=FS_SMALL, color=C_BLUE)
-    ax.text(6.08, 6.12, "+", ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
-    arrow((6.55, 7.62), (6.55, 6.74), C_GREEN)
-    ax.text(6.82, 7.20, "近端 $s[n]+v[n]$", ha="left", va="center", fontsize=FS_SMALL, color=C_GREEN)
-    ax.text(6.30, 6.86, "+", ha="center", va="center", fontsize=FS_SMALL, color=C_GREEN)
-    arrow((6.91, 6.375), (7.65, 6.375), C_RED)
+    box(0.10, 5.8, 2.10, 1.15, "播放参考\n$x[n]$", "#F5ECE4")
+    box(2.75, 5.8, 2.50, 1.15, "回声路径\n$h[n]$", "#E8EFF5")
+    ax.add_patch(Circle((6.95, 6.375), 0.38, fc="white", ec=C_MAIN, lw=1.2, zorder=3))
+    ax.text(6.95, 6.375, "Σ", ha="center", va="center", fontsize=FS_LABEL, zorder=4)
+    box(8.35, 5.8, 3.65, 1.15, "麦克风拾音\n$d[n]=y+s+v$", "#F4E8E5")
+    arrow((2.20, 6.375), (2.75, 6.375))
+    arrow((5.25, 6.375), (6.57, 6.375))
+    ax.text(5.88, 6.68, "$y[n]$", ha="center", va="bottom", fontsize=FS_SMALL, color=C_BLUE)
+    ax.text(6.36, 6.08, "+", ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+    arrow((6.95, 7.62), (6.95, 6.76), C_GREEN)
+    ax.text(7.24, 7.22, "近端 $s[n]+v[n]$", ha="left", va="center", fontsize=FS_SMALL, color=C_GREEN)
+    ax.text(6.66, 6.90, "+", ha="center", va="center", fontsize=FS_SMALL, color=C_GREEN)
+    arrow((7.33, 6.375), (8.35, 6.375), C_RED)
 
     # 中行：自适应预测与对消 x[n] -> w_hat[n] -> y_hat[n] -> d[n]-y_hat[n]=e[n]
-    box(2.75, 3.25, 2.4, 1.15, "自适应滤波\n$\\hat{\\vec{w}}[n]$", "#E8EFF5")
-    ax.add_patch(Circle((6.55, 3.825), 0.36, fc="white", ec=C_MAIN, lw=1.2, zorder=3))
-    ax.text(6.55, 3.825, "Σ", ha="center", va="center", fontsize=FS_LABEL, zorder=4)
-    box(7.65, 3.25, 3.45, 1.15, "残差输出\n$e[n]=d-\\hat{y}$", "#E8F1EE")
+    box(2.75, 3.25, 2.50, 1.15, "自适应滤波\n$\\hat{\\vec{w}}[n]$", "#E8EFF5")
+    ax.add_patch(Circle((6.95, 3.825), 0.38, fc="white", ec=C_MAIN, lw=1.2, zorder=3))
+    ax.text(6.95, 3.825, "Σ", ha="center", va="center", fontsize=FS_LABEL, zorder=4)
+    box(8.35, 3.25, 3.65, 1.15, "残差输出\n$e[n]=d-\\hat{y}$", "#E8F1EE")
     ax.plot([1.15, 1.15, 2.75], [5.8, 3.825, 3.825], color=C_BLUE, lw=1.45, zorder=1)
     arrow((2.40, 3.825), (2.75, 3.825), C_BLUE)
-    arrow((5.15, 3.825), (6.19, 3.825), C_BLUE)
-    ax.text(5.65, 4.13, "$\\hat{y}[n]$", ha="center", va="bottom", fontsize=FS_SMALL, color=C_BLUE)
-    ax.text(6.08, 3.55, "−", ha="center", va="center", fontsize=FS_LABEL, color=C_RED)
-    ax.plot([9.375, 9.375, 6.55], [5.8, 4.95, 4.95], color=C_RED, lw=1.45, zorder=1)
-    arrow((6.55, 4.95), (6.55, 4.19), C_RED)
-    ax.text(6.82, 4.46, "+", ha="center", va="center", fontsize=FS_SMALL, color=C_RED)
-    arrow((6.91, 3.825), (7.65, 3.825), C_GREEN)
+    arrow((5.25, 3.825), (6.57, 3.825), C_BLUE)
+    ax.text(5.88, 4.13, "$\\hat{y}[n]$", ha="center", va="bottom", fontsize=FS_SMALL, color=C_BLUE)
+    ax.text(6.36, 3.53, "−", ha="center", va="center", fontsize=FS_LABEL, color=C_RED)
+    ax.plot([10.175, 10.175, 6.95], [5.8, 4.95, 4.95], color=C_RED, lw=1.45, zorder=1)
+    arrow((6.95, 4.95), (6.95, 4.21), C_RED)
+    ax.text(7.24, 4.48, "+", ha="center", va="center", fontsize=FS_SMALL, color=C_RED)
+    arrow((7.33, 3.825), (8.35, 3.825), C_GREEN)
 
     # 底行：NLMS 更新 + DTD 冻结开关
-    box(2.75, 0.70, 2.4, 1.15, "NLMS 更新\n$\\hat{\\vec{w}}[n+1]$", "#EFEBF3")
-    box(6.15, 0.70, 2.95, 1.15, "DTD 冻结开关\n(由 $x, d$ 控制)", "#F5ECE4")
+    box(2.75, 0.70, 2.50, 1.15, "NLMS 更新\n$\\hat{\\vec{w}}[n+1]$", "#EFEBF3")
+    box(6.45, 0.70, 3.15, 1.15, "DTD 冻结开关\n(由 $x, d$ 控制)", "#F5ECE4")
     ax.plot([1.15, 1.15, 2.75], [3.825, 1.275, 1.275], color=C_BLUE, lw=1.45, zorder=1)
     arrow((2.40, 1.275), (2.75, 1.275), C_BLUE)
-    ax.plot([10.05, 10.05, 3.95], [3.25, 0.22, 0.22], color=C_GREEN, lw=1.45, zorder=1)
-    arrow((3.95, 0.22), (3.95, 0.70), C_GREEN)
-    ax.text(10.28, 1.55, "$e$", ha="left", va="center", fontsize=FS_SMALL, color=C_GREEN)
-    arrow((3.95, 1.85), (3.95, 3.25), C_PURPLE)
-    ax.text(4.15, 2.55, "更新", ha="left", va="center", fontsize=FS_SMALL, color=C_PURPLE)
-    arrow((6.15, 1.275), (5.15, 1.275), C_ORANGE, "--")
-    ax.text(5.65, 1.50, "冻结", ha="center", va="bottom", fontsize=FS_SMALL, color=C_ORANGE)
+    ax.plot([10.85, 10.85, 4.00], [3.25, 0.22, 0.22], color=C_GREEN, lw=1.45, zorder=1)
+    arrow((4.00, 0.22), (4.00, 0.70), C_GREEN)
+    ax.text(11.12, 1.55, "$e$", ha="left", va="center", fontsize=FS_SMALL, color=C_GREEN)
+    arrow((4.00, 1.85), (4.00, 3.25), C_PURPLE)
+    ax.text(4.20, 2.55, "更新", ha="left", va="center", fontsize=FS_SMALL, color=C_PURPLE)
+    arrow((6.45, 1.275), (5.25, 1.275), C_ORANGE, "--")
+    ax.text(5.85, 1.50, "冻结", ha="center", va="bottom", fontsize=FS_SMALL, color=C_ORANGE)
     ax.set_title("(a) 线性 AEC 信号模型与声学回路", fontsize=FS_TITLE)
 
     # ---- (b) 合成房间回声路径 h[n]（归一化 ||h||_2 = 0.70，ERL ≈ +3.1 dB）----
@@ -1894,13 +2012,16 @@ def fig_aec():
         (0.0, d_w / scale_w, C_MAIN, "-", "麦克风拾音 $d[n]=y+s$"),
     ]
     ax.axvspan(24.0, 50.0, color=C_GREEN, alpha=0.09, zorder=0)
+    ax.text(37.0, 3.60, "双讲段（叠加近端）", ha="center", va="center",
+            fontsize=FS_SMALL, color=C_GREEN, zorder=6,
+            bbox=dict(fc="white", ec=C_GREEN, lw=0.7, alpha=0.92, pad=1.6))
     for center, wave, color, style, lbl in lanes:
         ax.axhline(center, color="0.75", lw=0.6, zorder=1)
         ax.plot(t_w_ms, center + 0.38 * wave, style, color=color, lw=1.35, zorder=3)
         ax.text(0.8, center + 0.34, lbl, fontsize=FS_SMALL, color=color,
                 va="bottom", ha="left", zorder=5,
                 bbox=dict(fc="white", ec="none", alpha=0.82, pad=0.6))
-    ax.set_xlim(0, 50.0); ax.set_ylim(-0.55, 3.78)
+    ax.set_xlim(0, 50.0); ax.set_ylim(-0.55, 3.95)
     ax.set_yticks([])
     ax.set_xlabel("短窗时间 (ms)", fontsize=FS_LABEL)
     ax.set_ylabel("分泳道归一化波形", fontsize=FS_LABEL)
@@ -1921,7 +2042,12 @@ def fig_aec():
                 fontsize=FS_SMALL, color=C_BLUE,
                 bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.0),
                 arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.2))
-    ax.text(1.0, 22.0, "合成近端\n测试信号段", fontsize=FS_SMALL,
+    ax.annotate("不冻结：ERLE 骤降 ~10 dB",
+                xy=(1.23, 20.6), xytext=(0.56, 10.0),
+                ha="center", va="center", fontsize=FS_SMALL, color=C_RED,
+                bbox=dict(fc="white", ec=C_RED, lw=0.7, alpha=0.94, pad=1.8),
+                arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.2))
+    ax.text(1.0, 24.0, "合成近端\n测试信号段", fontsize=FS_SMALL,
             color=C_ORANGE, ha="center", va="center",
             bbox=dict(fc="white", ec="none", alpha=0.88, pad=1.2))
     ax.set_xlabel("时间 (s)", fontsize=FS_LABEL)
@@ -2150,43 +2276,29 @@ def fig_wpe():
     wpe_quiet_db = quiet_energy_ratio_db(Xd, quiet)
     rev_nmse_db = scale_aligned_spectral_nmse_db(Yc_aligned, Yr, active)
     wpe_nmse_db = scale_aligned_spectral_nmse_db(Yc_aligned, Xd, active)
-    # 保持三谱图的纵横比，同时缩小源画布；A4 等宽嵌入时字号随之增大。
-    fig = plt.figure(figsize=(8.2, 11.65), layout="constrained")
-    grid = fig.add_gridspec(4, 1, height_ratios=[1, 1, 1, 0.62])
-    axes = np.array([fig.add_subplot(grid[index, 0]) for index in range(3)])
-    footer = fig.add_subplot(grid[3, 0])
-    footer.axis("off")
+    fig, axes = plt.subplots(3, 1, figsize=(8.8, 8.6), sharex=True, layout="constrained")
     tms = np.arange(Yc_aligned.shape[1]) * hop / fs * 1000
     fk = np.fft.rfftfreq(n_fft, 1 / fs) / 1000
     reference_amplitude = max(np.abs(S).max() for S in (Yc_aligned, Yr, Xd))
     mesh = None
-    for ax, (S, title) in zip(axes, [(Yc_aligned, "(a) 按 10 ms 传播时延对齐的干净参考"),
-                                     (Yr, "(b) 混响语音：能量沿时间拖尾、边界变模糊"),
-                                     (Xd, "(c) WPE 去混响后：拖尾被抑制")]):
+    for idx, (ax, (S, title)) in enumerate(zip(axes, [
+            (Yc_aligned, "(a) 干净参考（对齐 10 ms 直达时延）"),
+            (Yr, f"(b) 混响输入：安静帧能量比 {rev_quiet_db:.1f} dB"),
+            (Xd, f"(c) WPE 输出：安静帧能量比降至 {wpe_quiet_db:.1f} dB")])):
         # 10log10(|S|^2/ref^2) 与 20log10(|S|/ref) 等价；三图共用参考值。
         Sdb = 10 * np.log10((np.abs(S) ** 2 + 1e-16) / reference_amplitude ** 2)
         mesh = ax.pcolormesh(tms, fk, Sdb, cmap="viridis", shading="auto",
                              vmin=-55, vmax=0)
-        ax.set_ylim(0, 2.5); ax.set_xlabel("接收时轴上的帧起点 (ms)", fontsize=FS_LABEL)
+        ax.set_ylim(0, 2.5)
         ax.set_ylabel("频率 (kHz)", fontsize=FS_LABEL)
         ax.set_title(title, fontsize=FS_TITLE)
-    axes[0].text(0.98, 0.94, "三图的高频暗区：合成信号能量很低",
-                 transform=axes[0].transAxes, fontsize=FS_SMALL, color="white",
-                 ha="right", va="top")
-    fig.suptitle("图20  WPE 去混响效果（本书单通道仿真）", fontsize=FS_SUP)
-    footer.text(
-        0.5, 0.5,
-        f"安静帧能量占本信号总能量：(b) {rev_quiet_db:.2f} dB；(c) {wpe_quiet_db:.2f} dB\n"
-        f"活动帧、单一复增益对齐 NMSE：(b) {rev_nmse_db:.2f} dB；(c) {wpe_nmse_db:.2f} dB\n"
-        "以上指标统计 0～8 kHz 全部频点；图仅显示 0～2.5 kHz。\n"
-        "16 kHz、1.4 s、种子 21001；直达延迟 10 ms；衰减参数 0.6 s；DRR=6 dB。\n"
-        "对称 Hann 512 点、帧移 128 点；Δ=6、K=10、3 次迭代；三图共用谱幅参考。",
-        ha="center", va="center", fontsize=FS_SMALL)
-    cb = fig.colorbar(mesh, ax=axes, shrink=0.85, pad=0.015, label="相对谱能量 (dB)")
-    cb.ax.tick_params(labelsize=FS_SMALL + 1)
-    cb.set_label("相对谱能量 (dB)", fontsize=FS_LABEL + 2)
-    cb.outline.set_linewidth(1.3)
-    fig._footer_axis = footer
+        if idx == 2:
+            ax.set_xlabel("接收时轴上的帧起点 (ms)", fontsize=FS_LABEL)
+    fig.suptitle("图20  单通道 WPE 去混响语谱图对比（$T_{60}=0.6$ s，DRR = 6 dB）", fontsize=FS_SUP)
+    cb = fig.colorbar(mesh, ax=axes, shrink=0.88, pad=0.015, label="相对谱能量 (dB)")
+    cb.ax.tick_params(labelsize=FS_SMALL)
+    cb.set_label("相对谱能量 (dB)", fontsize=FS_LABEL)
+    cb.outline.set_linewidth(1.1)
     wpe_sources = {
         name: hashlib.sha256((OUT.parent / name).read_bytes()).hexdigest()
         for name in ("scripts/make_figures.py",
@@ -2239,79 +2351,165 @@ def fig_wpe():
 # 图1 人类双耳定位线索：ITD / ILD
 # ----------------------------------------------------------------------
 def fig_binaural():
-    fig = plt.figure(figsize=(9.5, 12.0))
-    ax = fig.add_subplot(3, 1, 1)
-    ax.set_aspect("equal"); ax.axis("off")
+    fig = plt.figure(figsize=(9.4, 9.6), layout="constrained")
+    gs = fig.add_gridspec(3, 1, height_ratios=[1.22, 1.0, 0.96])
+
+    # (a) Top-down Woodworth rigid-sphere geometry
+    ax = fig.add_subplot(gs[0, 0])
+    ax.set_aspect("equal")
+    ax.axis("off")
     a = 1.0
-    ax.add_patch(Circle((0, 0), a, fc="#F5ECE4", ec="k", lw=1.5))
-    ax.scatter([-a, a], [0, 0], s=180, c=C_BLUE, zorder=6, edgecolors="k")
-    ax.text(-a - 0.32, -0.18, "左耳", fontsize=FS_LABEL, ha="right", va="center")
-    ax.text(a + 0.32, -0.18, "右耳", fontsize=FS_LABEL, ha="left", va="center")
-    bearing_deg = 30.0  # Clockwise from +y (front), toward the listener's right.
+    bearing_deg = 30.0
+    theta_rad = np.deg2rad(bearing_deg)
     th = np.deg2rad(90.0 - bearing_deg)
-    # Blue arrows follow the incoming wave; leave the center ray free for the
-    # opposite, head-to-source bearing arrow so their directions stay distinct.
-    for dy in (-0.9, -0.45, 0.45, 0.9):
-        p1 = np.array([3.2 * np.cos(th) - dy * np.sin(th), 3.2 * np.sin(th) + dy * np.cos(th)])
-        p2 = np.array([0.9 * np.cos(th) - dy * np.sin(th), 0.9 * np.sin(th) + dy * np.cos(th)])
+    u_src = np.array([np.sin(theta_rad), np.cos(theta_rad)])
+    u_wf = np.array([-np.cos(theta_rad), np.sin(theta_rad)])  # perpendicular to u_src
+
+    ax.add_patch(Circle((0, 0), a, fc="#F5ECE4", ec=C_MAIN, lw=1.6, zorder=2))
+    ax.scatter([0], [0], s=26, c=C_MAIN, zorder=6)
+    ax.text(0.08, -0.22, r"$O$", fontsize=FS_LABEL, color=C_MAIN, zorder=7)
+    ax.scatter([-a, a], [0, 0], s=140, c=C_BLUE, zorder=6, edgecolors=C_MAIN, lw=1.0)
+    ax.text(-a - 0.16, -0.22, "左耳 $L$", fontsize=FS_LABEL, ha="right", va="center")
+    ax.text(a + 0.18, -0.20, "右耳 $R$", fontsize=FS_LABEL, ha="left", va="center")
+
+    # Incoming parallel wavefront rays (kept clear of 0°..30° angle-label sector)
+    for dy in (-0.36, -0.74, -1.12):
+        p1 = 2.75 * u_src + dy * u_wf
+        p2 = 1.18 * u_src + dy * u_wf
         ax.annotate("", xy=tuple(p2), xytext=tuple(p1),
-                    arrowprops=dict(arrowstyle="->", color=C_BLUE, alpha=0.55, lw=1.2))
-    ax.annotate("", xy=(3.1 * np.cos(th), 3.1 * np.sin(th)), xytext=(1.15 * np.cos(th), 1.15 * np.sin(th)),
-                arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.8))
-    ax.text(3.3 * np.cos(th) + 0.05, 3.3 * np.sin(th), "声源方位（红）", fontsize=FS_LABEL, color=C_RED)
-    ax.text(1.85, 0.35, "入射传播（蓝）", fontsize=FS_SMALL, color=C_BLUE)
-    ax.text(-1.85, -1.35, "头影：远侧耳被头遮挡\n路程差 → 双耳时间差 ITD\n遮挡 → 双耳声级差 ILD",
-            fontsize=FS_LABEL, ha="left", va="top", color=C_MAIN)
-    ax.set_xlim(-2.3, 4.0); ax.set_ylim(-3.4, 3.6)
-    ax.plot([0, 0], [1.0, 2.55], color=C_MAIN, ls="--", lw=1.1)
-    ax.annotate("正前方 0°", xy=(0, 2.40), xytext=(-0.38, 2.40),
-                ha="right", va="center", fontsize=FS_SMALL,
-                bbox=dict(fc="white", ec="none", alpha=0.92, pad=1.0),
-                arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=1.0))
-    ax.add_patch(Arc((0, 0), 3.4, 3.4, theta1=90.0 - bearing_deg,
-                     theta2=90.0, color=C_PURPLE, lw=1.6))
-    ax.text(0.44, 1.80, r"$\theta=+30^\circ$", fontsize=FS_SMALL, ha="center", zorder=10,
-            color=C_PURPLE, bbox=dict(fc="white", ec="none", alpha=1.0, pad=1.6))
-    ax.text(1.92, 1.38, "向右为正", fontsize=FS_SMALL, ha="left",
-            bbox=dict(fc="white", ec="none", alpha=0.92, pad=1.0))
-    ax.text(-1.85, -3.05, r"$\mathrm{ITD}=t_L-t_R$：右耳先到时为正", fontsize=FS_SMALL)
-    ax.set_title("(a) 俯视图：方位与到达时差的正号约定", fontsize=11)
-    ax = fig.add_subplot(3, 1, 2)
+                    arrowprops=dict(arrowstyle="->", color=C_BLUE, alpha=0.55, lw=1.25),
+                    zorder=3)
+
+    # Source bearing ray (red) and 0 deg front axis
+    ax.plot([0, 0], [0.0, 2.45], color=C_MAIN, ls="--", lw=1.1, zorder=3)
+    ax.annotate("", xy=tuple(2.85 * u_src), xytext=tuple(1.02 * u_src),
+                arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.9), zorder=5)
+    ax.text(2.85 * u_src[0] + 0.12, 2.85 * u_src[1] - 0.05, "声源方向",
+            fontsize=FS_LABEL, color=C_RED, va="center")
+    ax.text(2.42, 1.88, "平面波入射", fontsize=FS_SMALL, color=C_BLUE, ha="left", va="center")
+    ax.text(-0.14, 2.38, "正前方 0°", fontsize=FS_SMALL, ha="right", va="center")
+    ax.add_patch(Arc((0, 0), 2.9, 2.9, theta1=90.0 - bearing_deg, theta2=90.0,
+                     color=C_PURPLE, lw=1.6, zorder=4))
+    ax.text(0.42, 1.66, r"$\theta=+30^\circ$", fontsize=FS_SMALL, color=C_PURPLE,
+            ha="center", bbox=dict(fc="white", ec="none", alpha=1.0, pad=1.0), zorder=7)
+
+    # Woodworth extra path: straight a*sin(theta) + creeping arc a*theta
+    tan_pt = a * u_wf  # (-a cos theta, a sin theta)
+    right_ear = np.array([a, 0.0])
+    # Wavefront through right ear and wavefront through O & tangent point
+    wf_r1 = right_ear - 0.35 * u_wf
+    wf_r2 = right_ear + 2.15 * u_wf
+    ax.plot([wf_r1[0], wf_r2[0]], [wf_r1[1], wf_r2[1]], color=C_ORANGE, ls=":", lw=1.2, zorder=3)
+    ax.plot([0.0, tan_pt[0]], [0.0, tan_pt[1]], color=C_MAIN, ls=":", lw=1.0, zorder=3)
+    # Foot of tangent ray on the right-ear wavefront
+    p_wf_tan = tan_pt + (a * np.sin(theta_rad)) * u_src
+    ax.plot([p_wf_tan[0], tan_pt[0]], [p_wf_tan[1], tan_pt[1]],
+            color=C_ORANGE, lw=2.8, zorder=5)
+    # 切点 T 及 OT ⊥ 切线的微小直角记号
+    ax.scatter([tan_pt[0]], [tan_pt[1]], s=34, c=C_MAIN, zorder=7)
+    s_ra = 0.14
+    ra_pts = np.vstack([
+        tan_pt - s_ra * u_wf,
+        tan_pt - s_ra * u_wf + s_ra * u_src,
+        tan_pt + s_ra * u_src,
+    ])
+    ax.plot(ra_pts[:, 0], ra_pts[:, 1], color=C_MAIN, lw=1.05, zorder=6)
+    ax.text(tan_pt[0] - 0.18, tan_pt[1] + 0.08, r"$T$", fontsize=FS_LABEL,
+            color=C_MAIN, ha="right", va="center", zorder=7)
+    ax.annotate(r"$a\sin\theta$", xy=tuple(0.5 * (p_wf_tan + tan_pt)),
+                xytext=(-1.98, 1.18), color=C_ORANGE, fontsize=FS_LABEL,
+                ha="right", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.2))
+    # Creeping arc from tangent point to left ear (angle 180-bearing to 180 deg)
+    ax.add_patch(Arc((0, 0), 2.02 * a, 2.02 * a,
+                     theta1=180.0 - bearing_deg, theta2=180.0,
+                     color=C_PURPLE, lw=3.2, zorder=6))
+    ax.annotate(r"$a\theta$", xy=(-a * np.cos(0.5 * theta_rad), a * np.sin(0.5 * theta_rad)),
+                xytext=(-1.98, 0.35), color=C_PURPLE, fontsize=FS_LABEL,
+                ha="right", va="center",
+                arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=1.2))
+
+    # Compact right-side formula & sign-convention callout (uses open horizontal space)
+    ax.text(2.85, 1.15,
+            "Woodworth 几何路程差：\n"
+            r"$\Delta r = a\sin\theta + a\theta$" + "\n"
+            r"$\mathrm{ITD} = t_L - t_R = \frac{a}{c}(\theta + \sin\theta)$" + "\n"
+            "右耳先到时为正；头影同时产生 ILD",
+            fontsize=FS_SMALL, ha="left", va="top", color=C_MAIN,
+            bbox=dict(fc="#FAF9F6", ec="#DDD8CE", boxstyle="round,pad=0.45", lw=1.0))
+
+    ax.set_xlim(-3.2, 7.2)
+    ax.set_ylim(-1.35, 3.05)
+    ax.set_title("(a) 俯视图：刚性球绕射几何（Woodworth 路径分解）", fontsize=FS_TITLE)
+
+    # (b) ITD curve vs incidence angle
+    ax = fig.add_subplot(gs[1, 0])
     az = np.linspace(-90, 90, 400)
     a_head, c = 0.0875, 343
     itd = (a_head / c) * (np.deg2rad(az) + np.sin(np.deg2rad(az))) * 1e6
-    ax.plot(az, itd, color=C_BLUE, lw=2, label="刚性球射线近似")
     free_itd = 2 * a_head / c * np.sin(np.deg2rad(az)) * 1e6
-    ax.plot(az, free_itd, color=C_ORANGE, lw=2, ls="--", label="无遮挡双点，间距 17.5 cm")
+    ax.plot(az, itd, color=C_BLUE, lw=2.1, label="刚性球绕射近似（Woodworth）")
+    ax.plot(az, free_itd, color=C_ORANGE, lw=2.0, ls="--", label="无遮挡双点（间距 17.5 cm）")
     ax.legend(loc="lower right", fontsize=FS_SMALL)
-    ax.axhline(0, color="k", lw=0.6)
+    ax.axhline(0, color=C_MAIN, lw=0.7)
     max_itd_us = float(itd[-1])
     ax.axhline(max_itd_us, color="gray", ls="--", lw=0.8)
     ax.annotate(f"最大值 ≈ {max_itd_us:.0f} μs（正侧面 90°）",
-                xy=(90, max_itd_us), xytext=(-5, 500), fontsize=FS_SMALL,
+                xy=(90, max_itd_us), xytext=(-2, 548), fontsize=FS_SMALL,
                 arrowprops=dict(arrowstyle="->", color="gray"))
-    ax.annotate("正前方偏 1° ≈ 9 μs\n（a = 8.75 cm，c = 343 m/s 几何换算）", xy=(1, 9), xytext=(-72, 300), fontsize=FS_SMALL,
-                arrowprops=dict(arrowstyle="->", color=C_RED), color=C_RED)
+    ax.annotate("正前方偏 1° ≈ 9 μs\n（a = 8.75 cm）", xy=(1, 9), xytext=(-72, 260),
+                fontsize=FS_SMALL, arrowprops=dict(arrowstyle="->", color=C_RED), color=C_RED)
     ax.set_xticks([-90, -60, -30, 0, 30, 60, 90])
-    ax.set_xlabel("声源方位角 θ (°)，正前方为 0°"); ax.set_ylabel("左耳减右耳到达时差 (μs)")
-    ax.set_title("(b) 刚球高频绕射几何近似 ITD 随入射角变化", fontsize=11)
+    ax.set_xlabel("声源方位角 θ (°)，正前方为 0°")
+    ax.set_ylabel("到达时差 ITD (μs)")
+    ax.set_title("(b) 刚性球绕射近似与自由场双点 ITD 随方位角变化", fontsize=FS_TITLE)
     ax.grid(ls=":", alpha=0.5)
-    ax = fig.add_subplot(3, 1, 3)
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    rows = [
-        (0.76, C_BLUE, "细结构 ITD", "低频纯音相位差；行为实验中约 1.4 kHz\n以上纯音细结构 ITD 敏感性明显下降。"),
-        (0.46, C_RED, "ILD", "头颅声影引起的双耳声级差；高频头影效应显著增强，\n约 4～5 kHz 以上（尤以 5～12 kHz）还叠加耳廓谱线索。"),
-        (0.16, C_GREEN, "包络 ITD", "高频调幅信号仍可由包络时差提供水平定位线索。"),
+
+    # (c) Visual log-frequency Duplex Theory band diagram (100 Hz - 16 kHz)
+    ax = fig.add_subplot(gs[2, 0])
+    ax.set_xscale("log")
+    ax.set_xlim(100, 16000)
+    ax.set_ylim(-0.55, 3.92)
+    # Transition zone shading (1.2 - 1.6 kHz)
+    ax.axvspan(1200, 1600, color="#DDD8CE", alpha=0.45, zorder=1)
+    ax.axvline(1400, color=C_BLUE, ls="--", lw=1.2, alpha=0.8, zorder=2)
+    ax.text(1400, 3.56, "过渡区 ≈ 1.4–1.5 kHz", ha="center", va="center",
+            fontsize=FS_SMALL, color="#4A5058",
+            bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.2), zorder=5)
+
+    # Draw crisp horizontal cue bands: (y, solid_range, fade_ranges, color, inner_label)
+    bands = [
+        (3.0, (100, 1400), [(1400, 1700)], C_BLUE, "细结构相位差主导（< 1.4 kHz）"),
+        (2.0, (1500, 16000), [(700, 1500)], C_RED, "头影声级差主导（> 1.5 kHz）"),
+        (1.0, (1500, 16000), [(900, 1500)], C_GREEN, "高频调幅包络时差辅助"),
+        (0.0, (5000, 12000), [(4000, 5000), (12000, 16000)], C_PURPLE, "5–12 kHz"),
     ]
-    for y, color, label, detail in rows:
-        ax.add_patch(plt.Rectangle((0.01, y - 0.125), 0.98, 0.25,
-                                  fc=color, ec=color, lw=1, alpha=0.10))
-        ax.text(0.04, y, label, color=color, fontsize=FS_LABEL,
-                va="center", fontweight="bold")
-        ax.text(0.24, y, detail, fontsize=FS_SMALL, va="center")
-    ax.set_title("(c) 三种双耳实验线索的作用机理与适用频段", fontsize=FS_TITLE)
-    fig.suptitle("图1  人类双耳定位线索：几何 ITD 与双工理论的作用频段", fontsize=13)
-    fig.tight_layout()
+    bar_h = 0.56
+    for y, (s0, s1), fades, color, desc in bands:
+        for f0, f1 in fades:
+            ax.barh(y, f1 - f0, left=f0, height=bar_h, color=color, alpha=0.22,
+                    edgecolor="none", zorder=2)
+        ax.barh(y, s1 - s0, left=s0, height=bar_h, color=color, alpha=0.80,
+                edgecolor=C_MAIN, lw=0.7, zorder=3)
+        center_log = float(np.sqrt(s0 * s1))
+        ax.text(center_log, y, desc, ha="center", va="center",
+                color="white", fontsize=FS_SMALL, fontweight="bold", zorder=4)
+    ax.text(3800, 0.0, "耳廓谱凹口\n（前后 / 仰角）", ha="right", va="center",
+            color=C_PURPLE, fontsize=FS_SMALL,
+            bbox=dict(fc="white", ec="none", alpha=1.0, pad=1.0), zorder=5)
+
+    ax.set_yticks([0.0, 1.0, 2.0, 3.0])
+    ax.set_yticklabels(["耳廓谱线索", "包络 ITD", "双耳声级差 ILD", "细结构 ITD"])
+    ticks = [100, 200, 500, 1000, 1400, 2000, 5000, 10000, 16000]
+    tick_labels = ["100", "200", "500", "1k", "1.4k", "2k", "5k", "10k", "16k"]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(tick_labels)
+    ax.minorticks_off()
+    ax.set_xlabel("频率 f (Hz，对数坐标)")
+    ax.set_title("(c) 双工理论（Duplex Theory）与耳廓谱线索的有效频段分布", fontsize=FS_TITLE, pad=8)
+    ax.grid(axis="x", ls=":", alpha=0.45)
+
+    fig.suptitle("图1  人类双耳定位线索：几何 ITD 与双工理论作用频段", fontsize=FS_SUP)
     save(fig, "fig01_binaural.png")
 
 
@@ -2410,6 +2608,9 @@ def fig_gcc_reverb():
                     label=drr_lbl)
     ax.set_ylim(0, 105); ax.set_xlabel("$T_{60}$ (s)"); ax.set_ylabel("真峰±1点正确率 (%)")
     ax.set_title("(b) 150 次；误差棒为 95% Wilson 区间", fontsize=FS_TITLE)
+    ax.text(0.45, 70, "固定 DRR 时：更长 $T_{60}$ 将尾能摊薄在 64 ms 窗外",
+            ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN,
+            bbox=dict(fc="#FAF9F6", ec="#C9C4B8", boxstyle="round,pad=0.32", lw=0.9))
     ax.legend(fontsize=FS_SMALL); ax.grid(ls=":", alpha=0.5)
 
     ax = axes[2]
@@ -2422,10 +2623,9 @@ def fig_gcc_reverb():
     ax.set_xlabel("$T_{60}$ (s)"); ax.set_ylabel("峰值 / |GCC|背景中位数")
     ax.set_title("(c) 峰对比度中位数与四分位区间", fontsize=FS_TITLE)
     ax.legend(fontsize=FS_SMALL); ax.grid(ls=":", alpha=0.5)
-    fig.suptitle("图13  GCC-PHAT 的两因素实验：随机尾时长 $T_{60}$ 与尾能量 DRR\n"
-                 "直达能量=1；两通道独立随机尾按目标 DRR 固定总能量；64 ms 帧；无加性噪声；本书仿真",
-                 fontsize=FS_SUP - 1)
-    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.07, top=0.84,
+    fig.suptitle("图13  GCC-PHAT 两因素实验：混响时长 $T_{60}$ 与直达混响比 DRR",
+                 fontsize=FS_SUP, y=0.96)
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.06, top=0.89,
                         hspace=0.52)
     fig._panel_vertical_gap = min(
         axes[index].get_position().y0 - axes[index + 1].get_position().y1
@@ -2882,41 +3082,112 @@ def fig_wpe_frames():
 # 图24 延迟分类：关键路径 vs 因果历史状态
 # ----------------------------------------------------------------------
 def fig_latency_budget():
-    fig, ax = plt.subplots(figsize=(9.5, 4.8))
+    fig, (ax_dag, ax_sys) = plt.subplots(
+        2, 1, figsize=(9.4, 6.2), gridspec_kw={"height_ratios": [1.15, 1.05]},
+        layout="constrained")
 
-    # 数字只是一组可替换的工作表格示例，不声称代表某产品。只有同一条关键路径上的项目才相加。
-    critical_path = [("采集/分帧", 32, "#E8EFF5"),
-                     ("未来帧前瞻", 16, C_PURPLE),
-                     ("计算", 14, C_RED),
-                     ("调度", 6, "#9b4d3b"),
-                     ("首个判决确认", 25, C_ORANGE)]
-    left = 0
-    for name, duration_ms, color in critical_path:
-        ax.barh(0, duration_ms, left=left, height=0.48, color=color,
-                edgecolor="k", lw=1.0)
-        ax.text(left + duration_ms / 2, 0, f"{name}\n{duration_ms} ms",
-                ha="center", va="center",
-                fontsize=FS_SMALL - 1.5 if duration_ms <= 6 else FS_SMALL,
-                color="white" if color in (C_RED, C_PURPLE, "#9b4d3b") else C_MAIN)
-        left += duration_ms
-    continuous_audio_ms = sum(item[1] for item in critical_path[:-1])
-    ax.axvline(continuous_audio_ms, color=C_GREEN, ls="--", lw=1.5)
-    ax.text(continuous_audio_ms - 1.5, -0.44, f"连续音频 {continuous_audio_ms} ms",
-            color=C_GREEN, ha="right", fontsize=FS_SMALL)
-    ax.annotate(f"首个判决 {left} ms",
-                xy=(left, 0.24), xytext=(left - 2, 0.72), ha="right",
-                fontsize=FS_LABEL, arrowprops=dict(arrowstyle="->", lw=1.1))
-    ax.set_xlim(0, 110); ax.set_ylim(-0.76, 1.08)
-    ax.set_yticks([0]); ax.set_yticklabels(["同一关键路径"])
-    ax.set_xlabel("与实时时钟同量纲的延迟 (ms)", fontsize=FS_LABEL)
-    ax.set_title("只相加同一关键路径上的串行等待", fontsize=FS_TITLE)
+    # (a) Parallel DAG Gantt chart matching §10.1.1 Eq. (10-1): 32 + max(4, 7) + 3 = 42 ms != 46 ms
+    ax = ax_dag
+    # Shared framing buffer [0, 32] on center lane y=1
+    ax.barh(1.0, 32, left=0, height=0.56, color="#E8EFF5", edgecolor=C_MAIN, lw=1.0, zorder=3)
+    ax.text(16, 1.0, "分帧缓冲 32 ms", ha="center", va="center", color=C_MAIN, fontsize=FS_SMALL, zorder=4)
+
+    # Parallel Branch A [32, 36] + idle wait [36, 39] on top lane y=2
+    ax.barh(2.0, 4, left=32, height=0.52, color=C_BLUE, edgecolor=C_MAIN, lw=1.0, zorder=3)
+    ax.barh(2.0, 3, left=36, height=0.52, color="#E8EFF5", edgecolor=C_BLUE,
+            lw=0.9, ls="--", hatch="///", alpha=0.65, zorder=2)
+    ax.text(31.2, 2.0, "分支 A：4 ms", ha="right", va="center", color=C_BLUE, fontsize=FS_SMALL)
+    ax.annotate("汇合等待 3 ms", xy=(37.5, 2.26), xytext=(25.5, 2.66),
+                ha="right", va="center", color="#4A5058", fontsize=FS_SMALL,
+                bbox=dict(fc="white", ec="none", alpha=0.92, pad=1.0),
+                arrowprops=dict(arrowstyle="->", color="#4A5058", lw=1.0))
+
+    # Parallel Branch B [32, 39] on bottom lane y=0 (critical branch)
+    ax.barh(0.0, 7, left=32, height=0.52, color=C_ORANGE, edgecolor=C_MAIN, lw=1.0, zorder=3)
+    ax.text(31.2, 0.0, "分支 B：7 ms（关键分支）", ha="right", va="center", color=C_ORANGE, fontsize=FS_SMALL)
+
+    # Merge post-processing [39, 42] on center lane y=1
+    ax.barh(1.0, 3, left=39, height=0.56, color=C_GREEN, edgecolor=C_MAIN, lw=1.0, zorder=3)
+    ax.annotate("汇合后处理 3 ms", xy=(40.5, 1.28), xytext=(40.5, 2.68),
+                ha="center", va="center", color=C_GREEN, fontsize=FS_SMALL, zorder=6,
+                bbox=dict(fc="white", ec="none", alpha=1.0, pad=1.0),
+                arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.1))
+
+    # Fork / join arrows
+    for y_end in (2.0, 0.0):
+        ax.add_patch(FancyArrowPatch((32.0, 1.0), (32.0, y_end), arrowstyle="-|>",
+                                     mutation_scale=10, color=C_MAIN, lw=1.1, zorder=4))
+        ax.add_patch(FancyArrowPatch((39.0, y_end), (39.0, 1.0), arrowstyle="-|>",
+                                     mutation_scale=10, color=C_MAIN, lw=1.1, zorder=4))
+
+    ax.axvline(42, color=C_GREEN, ls="--", lw=1.6, zorder=4)
+    ax.annotate("并行完成 42 ms\n32 + max(4, 7) + 3",
+                xy=(42.0, -0.35), xytext=(40.8, -0.72),
+                ha="right", va="center", color=C_GREEN, fontsize=FS_SMALL,
+                bbox=dict(fc="white", ec="none", alpha=0.94, pad=1.2),
+                arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.1), zorder=5)
+    ax.axvline(46, color=C_RED, ls=":", lw=1.5, zorder=4)
+    ax.text(46.8, 1.55, "单核串行 46 ms", color=C_RED, ha="left", va="center",
+            fontsize=FS_SMALL, bbox=dict(fc="white", ec="none", alpha=0.92, pad=1.0), zorder=5)
+
+    ax.set_xlim(0, 59)
+    ax.set_ylim(-1.12, 3.04)
+    ax.set_yticks([0.0, 1.0, 2.0])
+    ax.set_yticklabels(["并行分支 B", "主干 / 汇合", "并行分支 A"])
+    ax.set_xticks([0, 10, 20, 32, 42, 46, 55])
+    ax.set_xlabel("时间 (ms)", fontsize=FS_LABEL)
+    ax.set_title("(a) 并行 DAG 关键路径（式 10-1）：共享缓冲只计一次，分支取最大值", fontsize=FS_TITLE)
     ax.grid(axis="x", ls=":", alpha=0.5)
-    ax.text(0.01, -0.34,
-            "连续音频：统计到可用音频输出；首个判决：另含确认窗；语音尾音保持：只延后结束事件。"
-            "WPE/追踪历史状态不是未来帧等待。",
-            transform=ax.transAxes, fontsize=FS_SMALL, va="top")
-    fig.suptitle("图24  端到端延迟关键路径（典型帧长与算力预算分解示例）", fontsize=FS_SUP)
-    fig.subplots_adjust(left=0.10, right=0.98, bottom=0.30, top=0.82)
+
+    # (b) Full system critical path vs non-blocking causal history
+    ax = ax_sys
+    critical_path = [
+        ("采集 / 分帧", 32, "#E8EFF5", C_MAIN, "normal"),
+        ("前瞻", 16, C_PURPLE, "#FFFFFF", "bold"),
+        ("计算", 14, C_RED, "#FFFFFF", "bold"),
+        ("调度", 6, "#8B4A38", "#FFFFFF", "bold"),
+        ("判决确认", 25, C_ORANGE, "#FFFFFF", "bold"),
+    ]
+    left = 0
+    for name, duration_ms, color, txt_color, weight in critical_path:
+        ax.barh(1.0, duration_ms, left=left, height=0.54, color=color,
+                edgecolor=C_MAIN, lw=1.0, zorder=3)
+        if duration_ms <= 6:
+            ax.annotate(f"{name} {duration_ms} ms",
+                        xy=(left + duration_ms / 2, 1.27),
+                        xytext=(left + 1.0, 1.66),
+                        ha="right", va="bottom", color="#8B4A38", fontsize=FS_SMALL,
+                        arrowprops=dict(arrowstyle="->", color="#8B4A38", lw=1.0))
+        else:
+            ax.text(left + duration_ms / 2, 1.0, f"{name}\n{duration_ms} ms",
+                    ha="center", va="center", fontsize=FS_SMALL, color=txt_color,
+                    fontweight=weight, zorder=4)
+        left += duration_ms
+
+    continuous_audio_ms = 68
+    ax.axvline(continuous_audio_ms, color=C_GREEN, ls="--", lw=1.6, zorder=4)
+    ax.text(continuous_audio_ms + 1.2, 1.66, f"连续音频输出 {continuous_audio_ms} ms",
+            color=C_GREEN, ha="left", va="bottom", fontsize=FS_SMALL)
+    ax.annotate(f"关键词决策 {left} ms",
+                xy=(left, 1.27), xytext=(left + 2.0, 1.56), ha="left", va="bottom",
+                color=C_MAIN, fontsize=FS_SMALL,
+                arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=1.1))
+
+    # Non-blocking causal history lane (y=0)
+    ax.barh(0.0, 68, left=0, height=0.46, color="#F4F2EC", edgecolor="#7A828C",
+            lw=1.1, ls="--", zorder=2)
+    ax.text(34, 0.0, "WPE / 协方差 / 卡尔曼因果历史（只读过去帧，不阻塞关键路径）",
+            ha="center", va="center", color="#3A3F45", fontsize=FS_SMALL, zorder=4)
+
+    ax.set_xlim(0, 114)
+    ax.set_ylim(-0.52, 1.98)
+    ax.set_yticks([0.0, 1.0])
+    ax.set_yticklabels(["因果历史", "系统关键路径"])
+    ax.set_xlabel("相对当前输入帧的端到端延迟 (ms)", fontsize=FS_LABEL)
+    ax.set_title("(b) 完整系统关键路径（连续音频输出 vs 关键词决策）与因果历史", fontsize=FS_TITLE)
+    ax.grid(axis="x", ls=":", alpha=0.5)
+
+    fig.suptitle("图24  并行 DAG 关键路径与系统端到端延迟预算", fontsize=FS_SUP)
     save(fig, "fig24_latency_budget.png")
 
 
@@ -3071,35 +3342,36 @@ def fig_audio_examples():
         x = x[:len(x)//size*size].reshape(-1, size)
         return np.sqrt(np.mean(x*x, axis=1))
 
-    fig, axes = plt.subplots(3, 1, figsize=(9.5, 9))
+    fig, axes = plt.subplots(3, 1, figsize=(9.4, 8.6))
     for stem, label, style, color in [('spatial_mic1', '单麦', '-', C_BLUE),
                                       ('spatial_aligned', '双麦对齐平均', '--', C_ORANGE),
                                       ('spatial_reference', '延迟参考', ':', C_GREEN)]:
         fs, x = read(stem)
         sl = slice(8048, 8176)  # 8 ms 局部放大窗，使三条波形与对齐效果清晰可辨
-        axes[0].plot(np.arange(sl.start, sl.stop)/fs*1000, x[sl], style, color=color, label=label, lw=1.5)
-    axes[0].set(title='(a) 双麦已知延迟 3 点（8 ms 局部波形）；同组共同增益', xlabel='时间 (ms)', ylabel='PCM 幅度 / 满量程')
+        axes[0].plot(np.arange(sl.start, sl.stop)/fs*1000, x[sl], style, color=color, label=label, lw=1.6)
+    axes[0].set(title='(a) 双麦对齐平均（已知 3 点时延，8 ms 局部波形）', xlabel='时间 (ms)', ylabel='归一化幅度')
     for stem, label, style, color in [('aec_microphone', '回声 + 近端', '-', C_BLUE),
                                       ('aec_frozen', '冻结残差', '--', C_ORANGE),
                                       ('aec_near', '近端参考', ':', C_GREEN)]:
         fs, x = read(stem)
         values = rms_blocks(x)
-        axes[1].plot((np.arange(len(values))+.5)*320/fs, values, style, color=color, label=label)
+        axes[1].plot((np.arange(len(values))+.5)*320/fs, values, style, color=color, label=label, lw=1.7)
     axes[1].axvspan(1.2, 1.8, color=C_ORANGE, alpha=.13, label='已知双讲时段')
-    axes[1].set(title='(b) AEC：双讲时段按已知活动掩码冻结抽头更新', xlabel='时间 (s)', ylabel='20 ms 块 RMS / 满量程')
-    for stem, label, style, color in [('wpe_reverberant', '稀疏回声输入', '-', C_BLUE),
-                                      ('wpe_output', '离线 WPE 输出', '--', C_ORANGE),
-                                      ('wpe_dry', '无回声参考', ':', C_GREEN)]:
+    axes[1].set(title='(b) 回声消除 AEC：双讲时段冻结抽头更新', xlabel='时间 (s)', ylabel='20 ms 块 RMS')
+    for stem, label, style, color in [('gsc_array', '含干扰阵元输入', '-', C_BLUE),
+                                      ('gsc_gate_frozen', '门控 GSC 输出', '--', C_ORANGE),
+                                      ('gsc_reference', '目标参考', ':', C_GREEN)]:
         fs, x = read(stem)
         values = rms_blocks(x)
-        axes[2].plot((np.arange(len(values))+.5)*320/fs, values, style, color=color, label=label)
-    axes[2].set(title='(c) WPE：强周期谐波信号在短预测延迟下的自预测衰减', xlabel='时间 (s)', ylabel='20 ms 块 RMS / 满量程')
+        axes[2].plot((np.arange(len(values))+.5)*320/fs, values, style, color=color, label=label, lw=1.7)
+    axes[2].axvspan(0.0, 0.5, color=C_PURPLE, alpha=.12, label='仅干扰学习段')
+    axes[2].set(title='(c) 门控 GSC 自适应波束：干扰段消零、目标段保真', xlabel='时间 (s)', ylabel='20 ms 块 RMS')
     for idx, ax in enumerate(axes):
         bottom, top = ax.get_ylim()
         ax.set_ylim(bottom, top + .46 * (top - bottom))
         ax.legend(loc='upper left' if idx == 1 else 'upper right', fontsize=11, ncol=2)
         ax.grid(ls=':', alpha=.4)
-    fig.suptitle('图29  合成测试音频的时域波形与分块能量包络（16 kHz）', fontsize=FS_SUP)
+    fig.suptitle('图29  三类核心前端处理效果对比（16 kHz 合成演示音频）', fontsize=FS_SUP)
     fig.tight_layout(rect=(0, 0, 1, .96))
     save(fig, 'fig29_audio_examples.png', {'AudioManifestDigest': hashlib.sha256(manifest.read_bytes()).hexdigest()})
 
@@ -3124,17 +3396,26 @@ def fig_audio_counterexamples():
               for name in ('single', 'independent', 'common')]
     for index, (value, color, hatch) in enumerate(zip(errors, [C_MAIN, C_BLUE, C_ORANGE], ['', '//', 'xx'])):
         axes[0].bar(index, value, color=color, hatch=hatch, edgecolor='white', width=.55)
-        axes[0].text(index, value+.003, f'{value:.4f}', ha='center')
+        axes[0].text(index, value+.003, f'{value:.3f}', ha='center')
+    axes[0].annotate(r'独立噪声：$\div\sqrt{2}$（约 −3 dB）',
+                     xy=(1.0, errors[1] + .009), xytext=(1.0, max(errors) * 1.24),
+                     ha='center', va='center', fontsize=FS_SMALL, color=C_BLUE,
+                     bbox=dict(fc='white', ec=C_BLUE, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.1))
     axes[0].set(xticks=range(3), xticklabels=['单麦', '两路独立噪声平均', '两路相同噪声平均'],
-                ylim=(0, max(errors)*1.4), ylabel='误差 RMS / 满量程',
-                title='(a) 已对齐目标：同组相减参考，无时延或增益拟合')
+                ylim=(0, max(errors)*1.46), ylabel='误差 RMS / 满量程',
+                title='(a) 相关噪声对比：两路平均是否降噪取决于噪声独立性')
     sl = slice(8000, 8160)
     for stem, label, style, color in [('polarity_reference', '目标参考', '-', C_BLUE),
                                       ('polarity_corrected', '已知极性纠正后平均', '--', C_ORANGE),
                                       ('polarity_uncorrected', '接反后直接平均', ':', C_GREEN)]:
         axes[1].plot(np.arange(sl.start, sl.stop)/16000*1000, read(stem)[0, sl], style, color=color, label=label)
-    axes[1].set(xlabel='时间 (ms)', ylabel='PCM 幅度 / 满量程',
-                title='(b) 通道增益 1 与 −0.9：平均目标增益从 0.95 降至 0.05')
+    axes[1].annotate('反相抵消剩 5%', xy=(506.4, 0.006), xytext=(505.5, 0.115),
+                     ha='center', va='center', fontsize=FS_SMALL, color=C_GREEN,
+                     bbox=dict(fc='white', ec=C_GREEN, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_GREEN, lw=1.1))
+    axes[1].set(xlabel='时间 (ms)', ylabel='波形幅度',
+                title='(b) 极性接反（增益 1 与 −0.9）：目标增益从 0.95 跌至 0.05')
     axes[1].legend(loc='upper right', ncol=3, fontsize=11)
     low, high = axes[1].get_ylim()
     axes[1].set_ylim(low, high+.6*(high-low))
@@ -3147,9 +3428,14 @@ def fig_audio_counterexamples():
         positions = np.arange(2) + offset
         axes[2].bar(positions, error, .36, label=label, color=color, hatch=hatch, edgecolor='white')
         for pos, val in zip(positions, error):
-            axes[2].text(pos, val + 0.005, f'{val:.4f}', ha='center', va='bottom', fontsize=FS_SMALL)
+            axes[2].text(pos, val + 0.005, f'{val:.3f}', ha='center', va='bottom', fontsize=FS_SMALL)
+    axes[2].annotate(r'$\kappa_2=199$ 放大 47×', xy=(0.36, max_err_c * 0.82),
+                     xytext=(0.58, max_err_c * 0.62), ha='center', va='center',
+                     fontsize=FS_SMALL, color=C_ORANGE,
+                     bbox=dict(fc='white', ec=C_ORANGE, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_ORANGE, lw=1.1))
     axes[2].set(xticks=[0, 1], xticklabels=['源 1', '源 2'], ylabel='恢复误差 RMS / 满量程',
-                title='(c) 同一输入噪声，已知矩阵求解；两路各自对参考评分')
+                title='(c) 病态矩阵求逆：高条件数剧烈放大输入噪声')
     axes[2].legend(loc='upper center', ncol=2)
     axes[2].set_ylim(0, max_err_c * 1.48)
     for ax in axes:
@@ -3195,8 +3481,8 @@ def fig_nonlinear_echo():
     for name, label, style, color in labels:
         axes[0].plot(np.arange(128) / 16, data[name]['samples'][:128], style,
                      label=label, color=color, linewidth=1.7)
-    axes[0].set(xlabel='时间 (ms)', ylabel='PCM 幅度 / 满量程', ylim=(-.6, .85),
-                title='(a) 前 8 ms；三条曲线保留同一增益，残差未单独放大')
+    axes[0].set(xlabel='时间 (ms)', ylabel='波形幅度', ylim=(-.6, .85),
+                title='(a) 时域波形（前 8 ms）：线性估计后仍有明显残差')
     axes[0].legend(ncol=3, loc='upper right', fontsize=11)
     for index, (name, label, _style, color) in enumerate(labels):
         values = data[name]['amplitudes']
@@ -3204,15 +3490,22 @@ def fig_nonlinear_echo():
         axes[1].bar(positions, values, .23, label=label, color=color,
                     hatch=('', '//', 'xx')[index], edgecolor='white')
         for position, value in zip(positions, values):
-            axes[1].text(position, value + .016, f'{value:.4f}', ha='center', fontsize=11)
+            lbl_val = '0' if value < 1e-4 else f'{value:.3f}'
+            axes[1].text(position, value + .016, lbl_val, ha='center', fontsize=11)
+    axes[1].annotate('线性 AEC 无法消除三次谐波',
+                     xy=(1.24, data['residual']['amplitudes'][1] + 0.06),
+                     xytext=(0.76, 0.36), ha='center', va='center',
+                     fontsize=FS_SMALL, color=C_RED,
+                     bbox=dict(fc='white', ec=C_RED, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_RED, lw=1.2))
     axes[1].set(xticks=[0, 1], xticklabels=['500 Hz（基频）', '1500 Hz（三次谐波）'],
-                ylabel='单边峰值幅度 / 满量程', ylim=(0, .7),
-                title='(b) 全段 2 s 的 DFT；整数周期、无窗，数值来自 PCM 读回')
+                ylabel='单边峰值幅度', ylim=(0, .7),
+                title='(b) 频谱幅度：基频被完全抵消，三次谐波原样残留')
     axes[1].legend(ncol=3, loc='upper right', fontsize=11)
     for ax in axes:
         ax.grid(axis='y', ls=':', alpha=.35)
         ax.set_axisbelow(True)
-    fig.suptitle('图31  三次非线性留下线性估计无法表示的谐波（合成反例）', fontsize=FS_SUP)
+    fig.suptitle('图31  三次非线性失真留下线性 AEC 无法消除的谐波', fontsize=FS_SUP)
     fig.tight_layout(rect=(0, 0, 1, .95), h_pad=1.6)
     save(fig, 'fig31_nonlinear_echo.png', {'AudioManifestDigest': digest})
 
@@ -3245,28 +3538,32 @@ def fig_clock_drift():
     delay = t * 1e-4 / 1.0001
     fig, axes = plt.subplots(3, 1, figsize=(9.5, 8.3))
     axes[0].plot(t, delay * 16000, color=C_BLUE, lw=2)
-    axes[0].set(xlabel='名义时间 (s)', ylabel='时间差 × 16 kHz (样点)',
-                title='(a) 同一索引对应不同采样时刻；100 ppm 持续累积')
+    axes[0].set(xlabel='名义时间 (s)', ylabel='累积采样时差 (样点)',
+                title='(a) 100 ppm 频偏下，累积采样时差随时间线性增长')
     for f, color, style in [(500, C_BLUE, '-'), (1500, C_RED, '--')]:
         envelope = np.abs(np.cos(np.pi * f * delay))
         axes[1].plot(t, envelope, color=color, ls=style, label=f'{f} Hz 解析包络', lw=1.8)
+    axes[1].annotate('t = 3.33 s：半周期漂移\n1500 Hz 彻底反相抵消',
+                     xy=(3.334, 0.015), xytext=(1.50, 0.24),
+                     ha='center', va='center', fontsize=FS_SMALL, color=C_RED,
+                     bbox=dict(fc='white', ec=C_RED, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_RED, lw=1.2))
     axes[1].set(xlabel='名义时间 (s)', ylabel='单频幅度比 (无量纲)', ylim=(-.03, 1.48),
-                title='(b) 相位差随时间增大；两路平均可抵消同一个目标')
+                title='(b) 相位差漂移导致两路平均周期性相消')
     axes[1].legend(loc='upper right', ncol=2, fontsize=FS_SMALL, framealpha=.94)
     axes[2].plot(centers, powers['index_mean'] / powers['reference'],
-                 color=C_RED, label='未同步均值：PCM 20 ms 功率比')
+                 color=C_RED, label='未同步两麦平均')
     axes[2].plot(centers, powers['oracle_mean'] / powers['reference'],
-                 color=C_GREEN, ls='--', label='理想共同时钟：PCM 功率比')
+                 color=C_GREEN, ls='--', label='理想共同时钟')
     axes[2].set(xlabel='名义时间 (s)', ylabel='相对参考功率 (无量纲)', ylim=(-.03, 1.24),
-                title='(c) 双音合成 WAV 读回；排除两端淡入淡出，不拟合时延或增益')
-    axes[2].text(.25, 1.07, '理想共同时钟：PCM 功率比（虚线）', color=C_GREEN)
-    axes[2].text(7.85, .14, '未同步均值：PCM 20 ms 功率比', color=C_RED, ha='right')
+                title='(c) 双音合成（500 / 1500 Hz）的 20 ms 帧功率比')
+    axes[2].text(.25, 1.07, '理想共同时钟（虚线）', color=C_GREEN)
+    axes[2].text(7.85, .14, '未同步两麦平均', color=C_RED, ha='right')
     for ax in axes:
         ax.grid(ls=':', alpha=.35)
         ax.set_xlim(0, 8)
-    fig.suptitle('图35  先对齐起点仍会失步：采样时钟偏差的双麦反例\n'
-                 '500 / 1500 Hz；16 kHz；8 s；100 ppm；共址、无噪声数学模型', fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .94), h_pad=1.5)
+    fig.suptitle('图35  先对齐起点仍会失步：100 ppm 采样时钟偏差的双麦反例', fontsize=FS_SUP)
+    fig.tight_layout(rect=(0, 0, 1, .96), h_pad=1.5)
     save(fig, 'fig35_clock_drift.png', {'AudioManifestDigest': digest})
 
 
@@ -3331,8 +3628,8 @@ def fig_interpolation_error():
 
 def fig_gss_flow():
     """Show the separate direction, raw-power and activity paths of teaching GSS."""
-    fig, ax = plt.subplots(figsize=(9.5, 8.2))
-    ax.set(xlim=(-.25, 9.55), ylim=(-.65, 9.15))
+    fig, ax = plt.subplots(figsize=(9.5, 7.6))
+    ax.set(xlim=(-.25, 9.55), ylim=(-.15, 9.05))
     ax.axis('off')
     width, height = 2.68, 1.08
     locations = {'pre': (0, 7.55), 'activity': (6.6, 7.55),
@@ -3384,8 +3681,7 @@ def fig_gss_flow():
     edge('raw_copy','output','b','l',via=((1.34,1.55),(2.85,1.55),(2.85,.59)))
     ax.text(4.72,.75,'保留尺度的 Y (F, M, T)',ha='center',va='bottom',fontsize=11)
     ax.text(3.25,8.05,'实线：信号 / 统计量\n虚线：外部活动控制',ha='left',va='center',fontsize=11)
-    ax.text(.0,-.32,'方向聚类不能恢复声功率；掩码不直接替代空间滤波权重。',ha='left',va='center',fontsize=11)
-    fig.suptitle('图37  教学 GSS 的三条依赖：空间方向、原始功率、外部活动',fontsize=FS_SUP)
+    fig.suptitle('图37  导引源分离（GSS）的三条数据依赖：空间方向、原始功率与外部活动',fontsize=FS_SUP)
     fig.tight_layout(rect=(0,0,1,.95))
     save(fig,'fig37_gss_flow.png')
 
@@ -3418,19 +3714,19 @@ def fig_css_overlap():
     matrix.imshow(correlation,vmin=0,vmax=1,cmap='Blues')
     for i in range(2):
         for j in range(2):
-            matrix.text(j,i,f'{correlation[i,j]:.4f}',ha='center',va='center',
+            matrix.text(j,i,f'{correlation[i,j]:.2f}',ha='center',va='center',
                         color='white' if correlation[i,j]>.6 else C_MAIN,fontsize=13)
     matrix.set(xticks=[0,1],yticks=[0,1],xticklabels=['当前槽0','当前槽1'],
                yticklabels=['前块槽0','前块槽1'],xlabel='当前块的重叠信号',ylabel='前一块的重叠信号',
-               title='(a) 浮点重叠区绝对相关（无量纲）')
+               title='(a) 重叠区绝对相关系数')
     note = fig.add_subplot(grid[0,1]);note.axis('off')
     identity_score, swap_score = config['matching']['candidate_mean_scores_identity_swap']
     mapping = config['matching']['current_indices_for_previous']
-    note.text(0,.92,f'重叠区为 0.8～1.2 s\n\n交换排列平均分：{swap_score:.4f}\n原顺序平均分：{identity_score:.4f}\n\n只据重叠信号选择 {mapping}\n不向匹配器提供干净参考',
-              va='top',fontsize=11,linespacing=1.4)
+    note.text(0,.90,f'重叠区：0.8–1.2 s\n\n交换排列平均分：{swap_score:.2f}\n原顺序平均分：{identity_score:.2f}\n\n依重叠相关选择排列 {mapping}',
+              va='top',fontsize=11,linespacing=1.45)
     for row,(stem,title) in enumerate([
-            ('css_overlap_naive','(b) 未关联：槽0在重叠区逐渐换成另一源'),
-            ('css_overlap_aligned','(c) 实际关联：槽0保持第一源与其残留串音')],start=1):
+            ('css_overlap_naive','(b) 未对齐：槽 0 在重叠区切换为另一声源'),
+            ('css_overlap_aligned','(c) 重叠相关对齐：槽 0 保持第一声源')],start=1):
         with wave.open(str(main_audio_file(f'{stem}.wav')), 'rb') as wav:
             fs = wav.getframerate()
             if wav.getsampwidth() != 2 or wav.getnchannels() != 2:
@@ -3441,14 +3737,13 @@ def fig_css_overlap():
         ax.axvspan(.8,1.2,color='#bdbdbd',alpha=.25,label='两块重叠区')
         for i,(frequency,color,style,marker) in enumerate([(250,C_BLUE,'-','o'),(625,C_RED,'--','s')]):
             ax.plot(t,amplitudes[:,i],color=color,ls=style,marker=marker,ms=3.5,
-                    label=f'{frequency} Hz：PCM测幅')
-        ax.set(title=title,xlim=(0,2),ylim=(0,.14),xlabel='时间 (s)',ylabel='槽0音调幅度\n(数字满幅单位)')
+                    label=f'{frequency} Hz 幅度')
+        ax.set(title=title,xlim=(0,2),ylim=(0,.14),xlabel='时间 (s)',ylabel='槽 0 音调幅度')
         ax.grid(ls=':',alpha=.35)
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center', ncol=3, fontsize=11)
-    fig.suptitle('图38  相关匹配修正跨块槽位交换：受控两音调实验\n'
-                 '16 kHz / 2 s；10%人为串音；下两图按80 ms分块联合测幅',fontsize=FS_SUP)
-    fig.tight_layout(rect=(0,.035,1,.92),h_pad=1.8)
+    fig.suptitle('图38  跨块重叠相关匹配消除连续语音分离（CSS）槽位交换',fontsize=FS_SUP)
+    fig.tight_layout(rect=(0,.04,1,.95),h_pad=1.8)
     save(fig,'fig38_css_overlap.png',{'AudioManifestDigest':hashlib.sha256(manifest_path.read_bytes()).hexdigest()})
 
 
@@ -3463,26 +3758,33 @@ def fig_tracking_audio():
     valid = np.asarray(frames['observation_valid'],dtype=bool)
     values = lambda key: np.asarray([np.nan if x is None else x for x in frames[key]],dtype=float)
     fig, axes = plt.subplots(3,1,figsize=(9.5,9),sharex=True)
-    axes[0].plot(t,values('truth_angle_deg'),color='black',lw=1.8,label='阵列中心迟滞方向')
-    axes[0].plot(t,values('observation_angle_deg'),'.',color=C_BLUE,ms=3,label='PCM → GCC-PHAT → 方位')
-    axes[0].plot(t,values('filtered_angle_deg'),'--',color=C_RED,lw=1.6,label='Kalman 后验 / 缺测预测')
-    axes[0].set(ylabel='方位角 (°)',ylim=(-42,42),title='(a) 音频观测形成后才进入滤波器')
+    axes[0].plot(t,values('truth_angle_deg'),color='black',lw=1.8,label='真实方位角')
+    axes[0].plot(t,values('observation_angle_deg'),'.',color=C_BLUE,ms=3,label='单帧 GCC-PHAT 观测')
+    axes[0].plot(t,values('filtered_angle_deg'),'--',color=C_RED,lw=1.6,label='卡尔曼滤波 / 缺测预测')
+    axes[0].set(ylabel='方位角 (°)',ylim=(-42,42),title='(a) 方位角真值、单帧 DOA 观测与卡尔曼滤波轨迹')
     axes[0].legend(fontsize=11,loc='upper left')
     axes[1].plot(t,values('angle_variance_deg2'),color=C_PURPLE,lw=1.6)
-    axes[1].set(ylabel='角度方差 (°²)',ylim=(0,4.5),title='(b) 状态时刻的不确定度：缺测时只预测')
-    axes[2].plot(t,values('truth_tau10_samples'),color='black',lw=1.8,label='同一发射事件的传播时差')
-    axes[2].plot(t,values('observation_tau10_samples'),'.',color=C_BLUE,ms=3,label='GCC 亚采样峰')
+    axes[1].annotate('缺测期仅预测：\n方差膨胀', xy=(0.98, 1.85), xytext=(0.48, 2.75),
+                     ha='center', va='center', fontsize=FS_SMALL, color=C_PURPLE,
+                     bbox=dict(fc='white', ec=C_PURPLE, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_PURPLE, lw=1.2))
+    axes[1].annotate('观测恢复：\n瞬间收窄', xy=(1.09, 1.35), xytext=(1.44, 2.75),
+                     ha='center', va='center', fontsize=FS_SMALL, color=C_BLUE,
+                     bbox=dict(fc='white', ec=C_BLUE, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.2))
+    axes[1].set(ylabel='角度方差 (°²)',ylim=(0,4.5),title='(b) 角度后验方差：缺测期仅预测膨胀，恢复后瞬间收窄')
+    axes[2].plot(t,values('truth_tau10_samples'),color='black',lw=1.8,label='真实传播时差')
+    axes[2].plot(t,values('observation_tau10_samples'),'.',color=C_BLUE,ms=3,label='GCC-PHAT 亚采样峰')
     axes[2].set(ylabel='通道1−通道0时差 (样本)',xlabel=r'接收帧中心时刻 $t_{\mathrm{state}}$ (s)',
-                ylim=(-3.2,3.4),title='(c) 左右麦时差与声源方向的符号相反')
+                ylim=(-3.2,3.4),title='(c) 双麦时差观测与声源方位符号相反')
     axes[2].legend(fontsize=11,loc='lower left')
     for ax in axes:
         ax.fill_between(t,0,1,where=~valid,transform=ax.get_xaxis_transform(),
                         color='#cfcfcf',alpha=.35,step='mid')
         ax.grid(ls=':',alpha=.4)
         ax.set_xlim(t[0],t[-1])
-    fig.suptitle('图39  连续运动合成音频 → 时差观测 → 追踪\n'
-                 '16 kHz / 2 s / 双麦间距10 cm；灰区为RMS门限产生的缺测',fontsize=FS_SUP)
-    fig.tight_layout(rect=(0,0,1,.93),h_pad=1.8)
+    fig.suptitle('图39  连续运动声源的时差观测与卡尔曼追踪（灰区为缺测段）',fontsize=FS_SUP)
+    fig.tight_layout(rect=(0,0,1,.95),h_pad=1.8)
     save(fig,'fig39_tracking_audio.png',{'AudioManifestDigest':hashlib.sha256(manifest_path.read_bytes()).hexdigest()})
 
 
@@ -3517,12 +3819,22 @@ def fig_agc_blocks():
         rms = np.sqrt(np.mean(pcm.reshape(-1, block) ** 2, axis=1))
         time = (np.arange(len(rms)) + .5) * block / sample_rate
         axes[0].plot(time, rms, style, color=color, lw=1.7, label=label)
-    axes[0].set_xlabel('源信号时间 (s)（10 ms 测量窗中心）', fontsize=FS_LABEL)
-    axes[0].set_ylabel('10 ms PCM RMS / 满量程', fontsize=FS_LABEL)
-    axes[0].set_ylim(-.02, .68)
-    axes[0].set_title('(a) 四路导出 WAV 用同一 0.7 增益；曲线从 PCM 重新测量',
+    axes[0].set_xlabel('时间 (s)', fontsize=FS_LABEL)
+    axes[0].set_ylabel('10 ms RMS 幅度', fontsize=FS_LABEL)
+    axes[0].set_ylim(-.02, .78)
+    axes[0].set_title('(a) 四种输入/输出配置下的 10 ms 滑动 RMS 包络',
                       loc='left', fontsize=FS_TITLE)
     axes[0].legend(loc='upper right', ncol=2, fontsize=FS_SMALL, framealpha=.95)
+    for rx, ry, rlbl in ((0.26, 0.65, '弱信号段'), (0.66, 0.65, '强突发段'),
+                         (1.00, 0.44, '回落弱段'), (1.56, 0.48, '中幅稳态段')):
+        axes[0].text(rx, ry, rlbl, ha='center', va='center', fontsize=FS_SMALL,
+                     color='#3A424A',
+                     bbox=dict(fc='#FAF9F6', ec='#D5CFC3', boxstyle='round,pad=0.18', lw=0.7))
+    axes[0].annotate('错用 10 ms 系数：响应慢 10 倍',
+                     xy=(1.54, 0.305), xytext=(1.54, 0.21),
+                     ha='center', va='center', fontsize=FS_SMALL, color=C_RED,
+                     bbox=dict(fc='white', ec=C_RED, lw=0.65, alpha=0.94, pad=1.6),
+                     arrowprops=dict(arrowstyle='->', color=C_RED, lw=1.1))
     for key, label, color, style in (
         ('10ms', '10 ms 正确系数', C_BLUE, '-'),
         ('100ms', '100 ms 正确系数', C_GREEN, '--'),
@@ -3533,8 +3845,8 @@ def fig_agc_blocks():
         gain = [blocks[0]['gain_before']] + [item['gain'] for item in blocks]
         axes[1].step(available, gain, where='post', label=label,
                      color=color, linestyle=style, lw=1.8)
-    axes[1].set(ylabel='整块可用后的增益 (倍)', xlabel='整块输出可用时间 (s)（块末端触发更新）')
-    axes[1].set_title('(b) 增益只能在对应输入块全部到达后更新；虚线与点线使用 100 ms 块',
+    axes[1].set(ylabel='整块可用后的增益 (倍)', xlabel='块输出可用时间 (s)')
+    axes[1].set_title('(b) 因果块级增益轨迹（块末更新）',
                       loc='left', fontsize=FS_TITLE)
     axes[1].legend(loc='upper right', fontsize=FS_SMALL, framealpha=.95)
     for at in group['parameters']['amplitude_breaks_s']:
@@ -3544,66 +3856,84 @@ def fig_agc_blocks():
         ax.set_xlim(0, 2)
         ax.grid(ls=':', alpha=.3)
     axes[1].set_ylim(.8, 9.2)
-    fig.suptitle('图40  同一合成载波的整块 AGC：块长、时间常数与 PCM 输出',
+    fig.suptitle('图40  整块自动增益控制（AGC）：块长与平滑时间常数匹配',
                  fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .94), h_pad=1.8)
+    fig.tight_layout(rect=(0, 0, 1, .95), h_pad=1.8)
     save(fig, 'fig40_agc_blocks.png',
          {'AudioManifestDigest': hashlib.sha256(manifest_path.read_bytes()).hexdigest()})
 
 
 def fig_selection_pareto():
-    """Draw the constructed chapter-11 decision example, not measured devices."""
+    """Convex Pareto frontier with hard bounds + non-convex Chebyshev notch (Ch. 11 §11.5)."""
     candidates = {
         'A': (80., .12, .8),
         'B': (100., .10, .8),
         'C': (90., .14, 1.),
         'D': (160., .08, .7),
     }
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.8),
-                             gridspec_kw={'width_ratios': [1.02, 1]})
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.9), layout='constrained')
+
+    # (a) Convex frontier: hard constraint + dominance elimination + linear tangent sweep
     ax = axes[0]
-    ax.axvspan(150, 178, color=C_RED, alpha=.10, label='延迟硬界外')
-    ax.axvline(150, color=C_RED, ls='--', lw=1.4)
+    ax.axvspan(150, 178, color=C_RED, alpha=.10)
+    ax.axvline(150, color=C_RED, ls='--', lw=1.5, label='延迟硬红线 150 ms')
+    # Linear weighted-sum tangent passing through A and B (w = 4/7)
+    l_line = np.linspace(68, 132, 100)
+    wer_tangent = 12.0 - 0.1 * (l_line - 80.0)
+    ax.plot(l_line, wer_tangent, color=C_ORANGE, ls='-.', lw=1.6, label='线性等代价切线（$w=4/7$）')
+    ax.plot([80, 100], [12, 10], color=C_BLUE, lw=2.4, zorder=3, label='凸 Pareto 前沿 A—B')
     for name, (latency, wer, power) in candidates.items():
         color = C_RED if name == 'D' else (C_GREEN if name == 'C' else C_BLUE)
         marker = 'x' if name == 'D' else ('o' if name == 'C' else 's')
-        ax.scatter(latency, 100 * wer, s=110, marker=marker, color=color,
-                   linewidths=2, zorder=4)
-        dx, dy = {'A': (-11, -1.5), 'B': (3, -.5), 'C': (3, .1),
-                  'D': (-6, 1.0)}[name]
+        ax.scatter(latency, 100 * wer, s=95, marker=marker, color=color,
+                   linewidths=2, zorder=5)
+        dx, dy = {'A': (-12, -1.6), 'B': (4.5, 0.1), 'C': (4, 0.2),
+                  'D': (-6.5, 1.3)}[name]
         ax.text(latency + dx, 100 * wer + dy,
-                f'{name} ({power:g} W)', fontsize=FS_LABEL, color=color)
-    ax.annotate('A 同时低于 C 的延迟、WER 和功率', xy=(90, 14),
-                xytext=(69, 17.0), fontsize=FS_SMALL,
-                arrowprops=dict(arrowstyle='->', color=C_GREEN), color=C_GREEN)
-    ax.set(xlim=(66, 178), ylim=(6.8, 19.2), xlabel='单次端到端延迟 (ms)',
-           ylabel='构造的合并计数 WER (%)')
-    ax.set_title('(a) 先看硬约束，再去掉被支配候选', fontsize=FS_TITLE)
-    ax.grid(ls=':', alpha=.32)
-
-    ax = axes[1]
-    weight = np.linspace(0, 1, 201)
-    for name, color, style in [('A', C_BLUE, '-'), ('B', C_GREEN, '--'),
-                               ('C', '0.45', ':')]:
-        latency, wer, _ = candidates[name]
-        score = weight * wer / .20 + (1 - weight) * latency / 150
-        ax.plot(weight, score, style, color=color, lw=2,
-                label=f'{name}：预设归一化代价')
-    crossing = 4 / 7
-    cost = crossing * candidates['A'][1] / .20 + (1 - crossing) * candidates['A'][0] / 150
-    ax.scatter([crossing], [cost], c=C_MAIN, s=48, zorder=5)
-    ax.annotate(r'$w=4/7$：A、B 同代价', xy=(crossing, cost),
-                xytext=(.04, .465), ha='left', va='bottom', fontsize=FS_LABEL,
-                arrowprops=dict(arrowstyle='->', color=C_MAIN))
-    ax.set(xlim=(0, 1), ylim=(.44, .86),
-           xlabel='预先指定的 WER 权重 $w$（其余给延迟）',
-           ylabel=r'$J=w\,\mathrm{WER}/0.20+(1-w)L/150$（无量纲）')
-    ax.set_title('(b) A 与 B 的选择依赖事先声明的偏好', fontsize=FS_TITLE)
+                f'{name} ({power:g} W)', fontsize=FS_SMALL, color=color)
+    ax.annotate('被 A 支配淘汰', xy=(90, 14.3), xytext=(72, 16.8),
+                fontsize=FS_SMALL, color=C_GREEN,
+                arrowprops=dict(arrowstyle='->', color=C_GREEN, lw=1.2))
+    ax.set(xlim=(66, 178), ylim=(6.8, 19.6), xlabel='端到端延迟 L (ms)',
+           ylabel='词错误率 WER (%)')
+    ax.set_title('(a) 凸前沿：硬约束筛除 D，线性切线扫描 A—B', fontsize=FS_TITLE)
     ax.legend(loc='upper right', fontsize=FS_SMALL)
-    ax.grid(ls=':', alpha=.32)
-    fig.suptitle('图41  选型的两个步骤：硬约束与非支配权衡（本书构造数据）',
-                 fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .94), w_pad=2.5)
+    ax.grid(ls=':', alpha=.35)
+
+    # (b) Non-convex Pareto notch B = (3/5, 3/5): linear misses B, Chebyshev L-contour reaches B
+    ax = axes[1]
+    pts = {'A': (0.0, 1.0), 'B': (0.6, 0.6), 'C': (1.0, 0.0)}
+    # Linear weighted-sum tangent u + v = 1 (w = 0.5) hits A and C, misses B
+    u_lin = np.linspace(-0.04, 1.04, 100)
+    ax.plot(u_lin, 1.0 - u_lin, color=C_RED, ls='--', lw=1.9,
+            label='线性加权切线（跳过凹口 B）')
+    # Chebyshev L-contour max(0.5 u, 0.5 v) = 0.30 hits B uniquely
+    ax.fill([0.0, 0.6, 0.6, 0.0], [0.0, 0.0, 0.6, 0.6], color=C_GREEN, alpha=0.10, zorder=1)
+    ax.plot([0.0, 0.6, 0.6], [0.6, 0.6, 0.0], color=C_GREEN, lw=2.4, zorder=3,
+            label='加权切比雪夫 L 型等值线')
+    # Outer Chebyshev contour through A & C for comparison
+    ax.plot([0.0, 1.0, 1.0], [1.0, 1.0, 0.0], color=C_GREEN, ls=':', lw=1.2, alpha=0.65, zorder=2)
+    # Connect non-convex Pareto front A -> B -> C lightly
+    ax.plot([0.0, 0.6, 1.0], [1.0, 0.6, 0.0], color=C_BLUE, lw=1.4, alpha=0.55, zorder=2)
+    # Ideal point z* = (0, 0)
+    ax.scatter([0.0], [0.0], marker='*', s=130, color=C_MAIN, zorder=6)
+    ax.text(0.04, 0.04, r'理想点 $z^\star(0,0)$', fontsize=FS_SMALL, color=C_MAIN)
+    for name, (u, v) in pts.items():
+        col = C_GREEN if name == 'B' else C_BLUE
+        mk = 'D' if name == 'B' else 's'
+        ax.scatter([u], [v], s=90, marker=mk, color=col, edgecolor=C_MAIN, lw=0.8, zorder=6)
+    ax.text(0.05, 1.03, 'A (0, 1)', color=C_BLUE, fontsize=FS_SMALL)
+    ax.text(0.64, 0.63, 'B (3/5, 3/5)\n切比雪夫命中', color=C_GREEN, fontsize=FS_SMALL)
+    ax.text(0.79, 0.03, 'C (1, 0)', color=C_BLUE, fontsize=FS_SMALL, ha='center')
+    ax.set(xlim=(-0.08, 1.16), ylim=(-0.08, 1.18),
+           xlabel=r'归一化指标 $u = \mathrm{WER}/s_{\mathrm{WER}}$',
+           ylabel=r'归一化指标 $v = L/s_L$')
+    ax.set_aspect('equal', adjustable='box')
+    ax.set_title('(b) 非凸凹口 B=(3/5, 3/5)：切比雪夫 L 轮廓可达', fontsize=FS_TITLE)
+    ax.legend(loc='upper right', fontsize=FS_SMALL)
+    ax.grid(ls=':', alpha=.35)
+
+    fig.suptitle('图41  多目标选型：硬约束、凸前沿与非凸切比雪夫轮廓', fontsize=FS_SUP)
     save(fig, 'fig41_selection_pareto.png')
 
 
@@ -3779,7 +4109,8 @@ def fig_selection_scenarios():
                         marker='D',s=44,facecolors='white',edgecolors='black',zorder=4,
                         label='解析基准' if kind=='fir3' else None)
         for x, value, ana in zip(xs, values, ana_vals):
-            axes[0].annotate(f'{value:.6f}', (x, max(value, ana)),
+            lbl = f'{value:.3f}' if value >= 0.01 else f'{value:.1e}'
+            axes[0].annotate(lbl, (x, max(value, ana)),
                              xytext=(0, 8), textcoords='offset points',
                              ha='center', fontsize=FS_SMALL)
     axes[0].set(yscale='log',ylim=(1e-4,28.0),ylabel='对齐NMSE（无量纲，对数纵轴，越低越好）')
@@ -3797,14 +4128,14 @@ def fig_selection_scenarios():
     crossing=record['pcm_decision']['crossing_q_single']
     value=crossing*rates['single']['fir3']+(1-crossing)*rates['dual']['fir3']
     axes[1].scatter([crossing],[value],color='black',s=36,zorder=5)
-    axes[1].annotate(f'PCM交点 q≈{crossing:.4f}',xy=(crossing,value),xytext=(.02,.33),
+    axes[1].annotate(f'排序反转点 q ≈ {crossing:.2f}',xy=(crossing,value),xytext=(.02,.33),
         arrowprops={'arrowstyle':'->','color':'black'},fontsize=FS_SMALL)
     axes[1].set(xlim=(0,1),ylim=(0,.36),xlabel='单音目标场景共同权重 q（无量纲）',
                ylabel='场景加权NMSE（无量纲，越低越好）')
     axes[1].set_title('(b) 区间最坏值只比较两个端点',fontsize=FS_TITLE)
     axes[1].legend(loc='lower left',fontsize=FS_SMALL)
     axes[1].grid(ls=':',alpha=.3)
-    fig.suptitle('图59  先按目标评分，再声明部署组成（数学合成，实际PCM）',fontsize=FS_SUP)
+    fig.suptitle('图59  先按目标场景评分，再按部署组成排序',fontsize=FS_SUP)
     fig.tight_layout(rect=(0,0,1,.94),w_pad=2.6)
     save(fig,'fig59_selection_scenarios.png',{'AudioManifestDigest':record['audio_manifest_sha256']})
 
@@ -4179,7 +4510,7 @@ def focus_noise_example():
 
 def fig_focus_noise():
     focused, noise, powers, noise_powers, white = focus_noise_example()
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.5))
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.7))
     x = np.arange(2)
     axes[0].bar(x-.17, noise_powers, .34, color=C_ORANGE, hatch="//", edgecolor="#1E242B", lw=0.5, label="聚焦后噪声")
     axes[0].bar(x+.17, powers, .34, color=C_BLUE, edgecolor="#1E242B", lw=0.5, label="信号＋噪声")
@@ -4206,10 +4537,7 @@ def fig_focus_noise():
         ax.grid(axis="y", ls=":", alpha=.3)
         ax.set_axisbelow(True)
     fig.suptitle("图48  满足导向映射，也可能把白噪声变成有色噪声", fontsize=FS_SUP)
-    fig.text(.5, .035, r"两频等权跨频平均：$\mathbf{T}_1=\mathbf{I}$，$\mathbf{T}_2=[[2,-1],[-1,2]]$ 均保持目标导向矢量 $\vec{a}=[1,1]^\top$ 不变；" + "\n"
-             "聚焦后总协方差为 [[4,−1],[−1,4]]，噪声协方差变为 [[3,−2],[−2,3]]，需同步白化噪声后提取主特征向量。",
-             ha="center", fontsize=FS_SMALL)
-    fig.tight_layout(rect=(0, .15, 1, .92))
+    fig.tight_layout(rect=(0, 0, 1, .93))
     save(fig, "fig48_focus_noise.png")
 
 
@@ -4229,7 +4557,7 @@ def coherent_frequency_example():
 
 def fig_coherent_frequency_rank():
     spectra = [s[::-1] for s in coherent_frequency_example()]  # 统一采用全章降序 λ₁≥λ₂≥λ₃≥λ₄
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.6))
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.8))
     x = np.arange(4)
     for spectrum, offset, color, hatch, label in zip(
             spectra[:3], [-.24, 0, .24], [C_BLUE, C_ORANGE, C_GREEN], ['', '//', 'xx'],
@@ -4242,7 +4570,7 @@ def fig_coherent_frequency_rank():
     axes[0].legend(loc="upper right", fontsize=FS_SMALL)
     axes[1].bar(x, np.maximum(spectra[3], 0), .55, color=C_BLUE, edgecolor="#1E242B", lw=0.5)
     axes[1].set_title("(b) 已知酉聚焦后跨频平均恢复秩 2")
-    axes[1].text(2.25, 7.2, "两频源比：−j 与 +j\n3 kHz 阵元置换：[0,3,2,1]",
+    axes[1].text(2.25, 7.2, "两频源比：−j 与 +j\n3 kHz 阵元重排 (0,3,2,1)",
                  ha="center", fontsize=FS_SMALL,
                  bbox=dict(fc="white", ec="#DDD8CE", alpha=0.92, pad=2.0))
     for i, value in enumerate(spectra[3]):
@@ -4255,11 +4583,8 @@ def fig_coherent_frequency_rank():
         ax.set_ylim(0, 9.8)
         ax.grid(axis="y", ls=":", alpha=.3)
         ax.set_axisbelow(True)
-    fig.suptitle("图49  指定双频相干模型：酉聚焦后跨频平均秩从 1 升至 2", fontsize=FS_SUP)
-    fig.text(.5, .035, "四阵元 d=0.1715 m，两相干源位于 θ=±30°（c=343 m/s，源 2 相对延迟 0.25 ms）。\n"
-             "在已知导向流形下对 3 kHz 施加阵元置换聚焦矩阵，等权跨频平均总体协方差矩阵的秩由 1 恢复至 2。",
-             ha="center", fontsize=FS_SMALL)
-    fig.tight_layout(rect=(0, .15, 1, .92))
+    fig.suptitle("图49  双频相干模型：酉聚焦使跨频平均协方差秩从 1 升至 2", fontsize=FS_SUP)
+    fig.tight_layout(rect=(0, 0, 1, .93))
     save(fig, "fig49_coherent_frequency_rank.png")
 
 
@@ -4270,7 +4595,7 @@ def fig_derivative_constraints():
         ("单约束", r"[4,2,1]^\top/7", (4*np.exp(-1j*phi)+2+np.exp(1j*phi))/7, C_BLUE, "-"),
         ("零导数约束", r"[4,5,4]^\top/13", (8*np.cos(phi)+5)/13, C_ORANGE, "--"),
     )
-    fig = plt.figure(figsize=(9.4, 7.6))
+    fig = plt.figure(figsize=(9.4, 6.8))
     grid = fig.add_gridspec(2, 2, height_ratios=(1.22, 1))
     complex_ax, error_ax, power_ax = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, :])
     for name, lbl, response, color, style in specs:
@@ -4312,17 +4637,25 @@ def fig_derivative_constraints():
     power_ax.bar(x, target_error/unit, bottom=noise_expected/unit,
                  color=C_PURPLE, hatch="//", edgecolor="#1E242B", lw=0.5, label="干净目标失真功率")
     for index, value in enumerate((noise_expected+target_error)/unit):
-        power_ax.text(index, value+.08, f"总误差期望 {value:.4f}", ha="center")
+        power_ax.text(index, value+.08, f"总误差期望 {value:.2f}", ha="center")
+    power_ax.annotate("失真 0.60", xy=(0.40, float((noise_expected[0]+0.5*target_error[0])/unit)),
+                      xytext=(0.50, 2.05), ha="center", va="center",
+                      color=C_PURPLE, fontsize=FS_SMALL,
+                      bbox=dict(fc="white", ec=C_PURPLE, lw=0.65, alpha=0.94, pad=1.6),
+                      arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=1.2))
+    power_ax.annotate("失真 0.024（↓25×）",
+                      xy=(0.60, float((noise_expected[1]+0.5*target_error[1])/unit)),
+                      xytext=(0.66, 3.88), ha="center", va="center",
+                      color=C_PURPLE, fontsize=FS_SMALL,
+                      bbox=dict(fc="white", ec=C_PURPLE, lw=0.65, alpha=0.94, pad=1.6),
+                      arrowprops=dict(arrowstyle="->", color=C_PURPLE, lw=1.2))
     power_ax.set(xticks=x, xticklabels=[r"单约束 $\vec{w}=[4,2,1]^\top/7$", r"零导数约束 $\vec{w}=[4,5,4]^\top/13$"],
-                 ylabel=r"功率／$10^{-4}$", ylim=(0, 4.4), title="(c) 目标更接近参考，噪声代价仍须单算")
+                 ylabel=r"功率／$10^{-4}$", ylim=(0, 4.55), title="(c) 目标更接近参考，噪声代价仍须单算")
     power_ax.legend(loc="upper left", ncol=2)
     power_ax.grid(axis="y", ls=":", alpha=.3)
     power_ax.set_axisbelow(True)
     fig.suptitle("图50  导数约束：复响应平坦与输出噪声的取舍", fontsize=FS_SUP)
-    fig.text(.5, .026, "三麦中心坐标 [-0.04, 0, 0.04] m，c = 343 m/s；每音幅度 0.08，φ = 0.1 / 0.3 rad。\n"
-             r"观测端独立白噪 $\sigma=0.02\times[1,\sqrt{2},2]^\top$；下图展示噪声期望功率与目标失真功率的解析分解。",
-             ha="center", fontsize=FS_SMALL, linespacing=1.45)
-    fig.tight_layout(rect=(0, .13, 1, .93))
+    fig.tight_layout(rect=(0, 0, 1, .94))
     save(fig, "fig50_derivative_constraints.png")
 
 
@@ -4330,56 +4663,82 @@ def fig_omlsa_probability():
     """Bayes posterior and given-conditional-gain combination only, §5.7.2."""
     gamma = np.linspace(0, 10, 501)
     xi, present_gain, absent_gain = 3., .8, .1
-    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.7))
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.2))
     for q, color, style in ((.5, C_BLUE, "-"), (.2, C_ORANGE, "-.")):
         posterior = 1/(1+q/(1-q)*(1+xi)*np.exp(-gamma*xi/(1+xi)))
         gain = np.exp(posterior*np.log(present_gain)+(1-posterior)*np.log(absent_gain))
-        axes[0].plot(gamma, posterior, style, color=color, lw=2.0, label=rf"无语音先验概率 $q_0={q}$")
+        axes[0].plot(gamma, posterior, style, color=color, lw=2.0, label=rf"无语音先验 $q_0={q}$")
         axes[1].plot(gamma, gain, style, color=color, lw=2.0, label=rf"几何组合，$q_0={q}$")
         at_four = 1/(1+q/(1-q)*(1+xi)*np.exp(-4*xi/(1+xi)))
         axes[0].scatter([4], [at_four], color=color, zorder=5)
         axes[1].scatter([4], [np.exp(at_four*np.log(.8)+(1-at_four)*np.log(.1))], color=color, zorder=5)
         if q == .5:
             arithmetic = posterior*present_gain+(1-posterior)*absent_gain
-            axes[1].plot(gamma, arithmetic, color=C_BLUE, ls="--", lw=1.8, label=r"算术组合对照，$q_0=0.5$")
+            axes[1].plot(gamma, arithmetic, color=C_BLUE, ls="--", lw=1.8, label=r"算术对照，$q_0=0.5$")
     axes[0].set(ylabel=r"后验存在概率 $p_s$", title="(a) 从似然与先验得到后验", ylim=(0, 1.05))
-    axes[1].set(ylabel="幅度增益（无量纲）", title="(b) 给定条件增益的组合", ylim=(0, .92))
+    axes[1].set(ylabel="幅度增益（无量纲）", title="(b) 给定条件增益的组合", ylim=(-0.06, .92))
     for ax in axes:
-        ax.set_xlabel(r"后验信噪比 $\gamma=|Y|^2/\phi_n$（线性）")
+        ax.set_xlabel(r"后验信噪比 $\gamma=|Y|^2/\hat{\lambda}_d$（线性）")
         ax.axvline(4, color=".6", ls=":", alpha=.7)
-        ax.legend(loc="lower right")
+        ax.legend(loc="lower right", handlelength=1.6, borderpad=0.32,
+                  labelspacing=0.28, borderaxespad=0.35)
         ax.grid(ls=":", alpha=.3)
     fig.suptitle("图51  语音存在概率与对数谱增益组合", fontsize=FS_SUP)
-    fig.text(.5, .032, r"先验信噪比 $\xi=3$；给定有语音条件增益 $G_{H_1}=0.8$、无语音保底增益 $G_{\min}=0.1$（圆点标出 $\gamma=4$ 手算点）。" + "\n"
-             r"对数域线性插值等价于幅度域几何平均 $G = G_{H_1}^{p_s} G_{\min}^{1-p_s}$，始终不高于同权重算术平均（$0<p_s<1$ 且 $G_{H_1}\neq G_{\min}$ 时严格低于）。",
-             ha="center", fontsize=FS_SMALL)
-    fig.tight_layout(rect=(0, .18, 1, .91))
+    fig.tight_layout(rect=(0, 0, 1, .93))
     save(fig, "fig51_omlsa_probability.png")
 
 
 def fig_affine_projection_geometry():
-    """E06-21 geometry, independently specified rational solutions."""
-    fig, ax = plt.subplots(figsize=(8.6, 6.8))
-    x = np.linspace(-.06, .72, 400)
-    ax.plot(x, 1.25-2*x, color=C_BLUE, lw=2, ls="-", label=r"当前观测：$2w_0+w_1=5/4$")
-    ax.axvline(.5, color=C_GREEN, lw=2, ls="--", label=r"上一观测：$w_0=1/2$")
-    points = [(5/12, 5/24, C_ORANGE, 'o', '-', r"单列，$\delta=1$：$(5/12,5/24)$"),
-              (7/16, 3/16, C_PURPLE, 's', '--', r"两列，$\delta=1$：$(7/16,3/16)$"),
-              (.5, .25, C_RED, '^', '-.', r"两列，$\delta=0$：$(1/2,1/4)$")]
-    for a, b, color, marker, style, label in points:
-        ax.annotate('', (a, b), (0, 0),
-                    arrowprops={'arrowstyle': '->', 'color': color, 'lw': 1.8, 'alpha': .75, 'ls': style})
-        ax.scatter([a], [b], color=color, marker=marker, s=74, edgecolor='black', lw=0.6, zorder=5, label=label)
-    ax.scatter([0], [0], color='black', marker='D', s=42, zorder=6, label='共同更新前权重 (0,0)')
-    ax.set(xlim=(-.055, .71), ylim=(-.06, .65), xlabel=r"第0抽头 $w_0$（无量纲）",
-           ylabel=r"第1抽头 $w_1$（无量纲）", aspect='equal')
-    ax.grid(ls=':', alpha=.3)
+    """E06-21 geometry from non-collinear start w^(0)=(0, 0.45): NLMS vs APA."""
+    fig, ax = plt.subplots(figsize=(7.8, 5.8), layout='constrained')
+    x = np.linspace(-0.08, 0.72, 400)
+    ax.plot(x, 1.25 - 2 * x, color=C_BLUE, lw=2.1, ls='-',
+            label=r"当前约束：$2w_0+w_1=5/4$")
+    ax.axvline(0.5, color=C_GREEN, lw=2.1, ls='--',
+               label=r"上一约束：$w_0=1/2$")
+
+    w0 = (0.0, 0.45)
+    w_nlms = (0.32, 0.61)     # 1-step NLMS (K=1, delta=0): orthogonal projection
+    w_apa_reg = (0.325, 0.525)  # 1-step APA (K=2, delta=1)
+    h_star = (0.50, 0.25)     # 1-step APA (K=2, delta=0): exact intersection
+
+    points = [
+        (w_nlms[0], w_nlms[1], C_ORANGE, 'o', '-', r"1 步 NLMS（$K=1,\ \delta=0$）：$(0.32,\ 0.61)$"),
+        (w_apa_reg[0], w_apa_reg[1], C_PURPLE, 's', '--', r"1 步 APA 正则（$K=2,\ \delta=1$）：$(0.33,\ 0.53)$"),
+        (h_star[0], h_star[1], C_RED, '^', '-', r"1 步 APA（$K=2,\ \delta=0$）：$\vec{h}^\star=(0.50,\ 0.25)$"),
+    ]
+    for px, py, color, marker, style, label in points:
+        ax.annotate('', xy=(px, py), xytext=w0,
+                    arrowprops=dict(arrowstyle='-|>', color=color, lw=2.0,
+                                    ls=style, shrinkA=4, shrinkB=5, mutation_scale=13))
+        ax.scatter([px], [py], color=color, marker=marker, s=82,
+                   edgecolor=C_MAIN, lw=0.8, zorder=6, label=label)
+
+    # Right-angle square marker at NLMS orthogonal projection foot (0.32, 0.61)
+    u_norm = np.array([-2.0, -1.0]) / np.sqrt(5.0)  # back toward w0
+    u_line = np.array([1.0, -2.0]) / np.sqrt(5.0)   # down-right along 2w0+w1=5/4
+    sq = 0.032
+    foot = np.array(w_nlms)
+    ra = np.vstack([foot + sq * u_norm, foot + sq * (u_norm + u_line), foot + sq * u_line])
+    ax.plot(ra[:, 0], ra[:, 1], color=C_ORANGE, lw=1.3, zorder=5)
+
+    ax.scatter([w0[0]], [w0[1]], color=C_MAIN, marker='D', s=58, zorder=7,
+               label=r"初始权重 $\vec{w}^{(0)}=(0.00,\ 0.45)$")
+    ax.text(w0[0] - 0.02, w0[1] - 0.055, r"$\vec{w}^{(0)}$", ha='right', va='top',
+            color=C_MAIN, fontsize=FS_LABEL, fontweight='bold')
+    ax.text(w_nlms[0] - 0.045, w_nlms[1] + 0.015, "NLMS 正交投影\n(0.32, 0.61)",
+            ha='right', va='bottom', color=C_ORANGE, fontsize=FS_SMALL)
+    ax.text(h_star[0] + 0.022, h_star[1] + 0.015, r"$\vec{h}^\star=(0.50,\ 0.25)$" + "\nAPA 一步直达",
+            ha='left', va='bottom', color=C_RED, fontsize=FS_SMALL)
+    ax.annotate("NLMS 残余误差 0.40", xy=(0.41, 0.43), xytext=(0.535, 0.46),
+                ha='left', va='center', color=C_BLUE, fontsize=FS_SMALL,
+                arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.1))
+
+    ax.set(xlim=(-0.10, 0.78), ylim=(0.12, 0.76),
+           xlabel=r"第 0 抽头 $w_0$", ylabel=r"第 1 抽头 $w_1$", aspect='equal')
+    ax.grid(ls=':', alpha=.35)
     ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.02), ncol=2, fontsize=FS_SMALL)
-    fig.suptitle('图52  仿射投影：同时处理当前与上一观测的约束', fontsize=FS_SUP, y=0.98)
-    fig.text(.5, .025, 'L=2，μ=1；U的两列为[2,1]与[1,0]，d=[5/4,1/2]，均由同一旧权重重算误差。\n'
-             '正则两列后的误差为[3/16,1/16]；只有本例满列秩、δ=0、μ=1时同时落在两条约束线上。',
-             ha='center', fontsize=FS_SMALL)
-    fig.tight_layout(rect=(0, .11, 1, .92))
+    fig.suptitle('图52  仿射投影几何：单约束正交投影（NLMS）与双约束直达交点（APA）', fontsize=FS_SUP)
     save(fig, 'fig52_affine_projection_geometry.png')
 
 
@@ -4402,7 +4761,7 @@ def fig_affine_projection_learning():
     styles = {1: '-', 2: '--', 4: '-.'}
     markers = {1: 'o', 2: 's', 4: '^'}
     names = {1: 'NLMS（K=1）', 2: 'APA（K=2）', 4: 'APA（K=4）'}
-    fig = plt.figure(figsize=(9.5, 8.2))
+    fig = plt.figure(figsize=(9.5, 7.2))
     grid = fig.add_gridspec(2, 2, height_ratios=[1.1, 1])
     axes = [fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1])]
     for ax, condition, title in zip(axes, ('noiseless', 'noisy'), ('(a) 无观测噪声：路径辨识', '(b) 观测噪声 σ=0.003：系数噪声')):
@@ -4427,25 +4786,22 @@ def fig_affine_projection_learning():
     clean = [methods[str(k)]['holdout_float']['clean_echo_prediction_error_mse'] for k in (1, 2, 4)]
     total = [methods[str(k)]['holdout_float']['total_prior_residual_mse'] for k in (1, 2, 4)]
     pcm = [manifest['pcm_measurements']['powers'][key]['mean_square'] for key in ('nlms_residual', 'apa2_residual', 'apa4_residual')]
-    for shift, values, color, hatch, label in [(-.24, clean, C_GREEN, '', '浮点干净回声预测误差'),
-                                             (0, total, '.62', '//', '浮点总先验残差'),
-                                             (.24, pcm, C_RED, 'xx', '实际PCM总先验残差')]:
-        ax.bar(x+shift, np.asarray(values)/1e-6, width=.23, color=color, hatch=hatch,
-               edgecolor='#1E242B', lw=0.6, label=label)
+    ax.bar(x - .17, np.asarray(clean)/1e-6, width=.32, color=C_GREEN,
+           edgecolor='#1E242B', lw=0.6, label='干净回声预测误差 MSE')
+    ax.bar(x + .17, np.asarray(total)/1e-6, width=.32, color=C_RED, hatch='//',
+           edgecolor='#1E242B', lw=0.6, alpha=0.88, label='总先验残差 MSE')
+    ax.scatter(x + .17, np.asarray(pcm)/1e-6, s=64, marker='D', facecolor='white',
+               edgecolor='#1E242B', lw=1.2, zorder=5, label='实测 PCM 读回')
     noise = methods['1']['holdout_float']['observation_noise_mse']
-    ax.axhline(noise/1e-6, color='.3', ls=':', label='本次浮点观测噪声MSE')
+    ax.axhline(noise/1e-6, color='.3', ls=':', lw=1.3, label='观测噪声底 MSE')
     ax.set(xticks=x, xticklabels=[names[k] for k in (1, 2, 4)], ylabel=r'MSE／$10^{-6}$',
-           title='(c) 冻结留出 [24000, 32000)，共同 8000 点：噪声条件下阶数更高未必更优',
-           ylim=(0, max(max(clean), max(total), max(pcm))/1e-6*1.35))
+           title='(c) 冻结留出窗 (1.5–2.0 s)：噪声下阶数越高误差越大',
+           ylim=(0, max(max(clean), max(total), max(pcm))/1e-6*1.38))
     ax.grid(axis='y', ls=':', alpha=.3)
     ax.set_axisbelow(True)
-    ax.legend(fontsize=FS_SMALL, ncol=2)
+    ax.legend(fontsize=FS_SMALL, ncol=2, loc='upper left')
     fig.suptitle('图53  有色参考下的收敛与噪声代价', fontsize=FS_SUP)
-    fig.text(.5, .025, '16 kHz，L=16，μ=0.2，δ=0.001，seed=20261001；AR(1) 系数 0.98、激励标准差 0.015。\n'
-             '同一输入与路径下按先预测后更新递推，保留 13 点卷积尾部（不计入留出窗评分）；\n'
-             '训练输入为双精度浮点，留出窗同时比较浮点分量分解与 PCM16 读回误差。',
-             ha='center', fontsize=FS_SMALL)
-    fig.tight_layout(rect=(0, .15, 1, .88))
+    fig.tight_layout(rect=(0, 0, 1, .88))
     save(fig, 'fig53_affine_projection_learning.png', {'AudioManifestDigest': hashlib.sha256(manifest_path.read_bytes()).hexdigest()})
 
 
@@ -4458,10 +4814,10 @@ def fig_mint_noise_tradeoff():
     differences = np.logspace(-4, 0, 241)
     exact = np.array([regularized_weights(.5, .5-d, 0) for d in differences])
     regularized = np.array([regularized_weights(.5, .5-d, .0001) for d in differences])
-    fig, axes = plt.subplots(3, 1, figsize=(8.8, 12.0), layout='constrained')
+    fig, axes = plt.subplots(3, 1, figsize=(8.8, 10.6), layout='constrained')
     for weights, color, style, label in (
-            (exact, C_BLUE, '-', '精确逆，λ=0'),
-            (regularized, C_ORANGE, '--', '直达约束正则，λ=0.0001')):
+            (exact, C_BLUE, '-', r'精确逆，$\varepsilon_{\mathrm{MINT}}=0$'),
+            (regularized, C_ORANGE, '--', r'直达约束正则，$\varepsilon_{\mathrm{MINT}}=10^{-4}$')):
         norm = np.sum(weights**2, axis=1)
         reflection = .5*weights[:, 0]+(.5-differences)*weights[:, 1]
         axes[0].loglog(differences, norm, color=color, ls=style, lw=2, label=label)
@@ -4475,6 +4831,11 @@ def fig_mint_noise_tradeoff():
     axes[0].legend(loc='upper right', fontsize=FS_SMALL)
     axes[0].scatter([.01, .01], [4901, 545], c=[C_BLUE, C_ORANGE],
                     marker='o', edgecolors='white', zorder=5)
+    axes[0].annotate('路径接近共零点：\n精确逆将底噪放大千万倍',
+                     xy=(1.5e-4, 2.2e7), xytext=(1.5e-3, 1.0e7),
+                     ha='left', va='center', fontsize=FS_SMALL, color=C_BLUE,
+                     bbox=dict(fc='white', ec=C_BLUE, lw=0.65, alpha=0.94, pad=1.8),
+                     arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.2))
     axes[1].set_ylabel('剩余反射幅度 |a u₁+b u₂|')
     axes[1].set_ylim(-.025, .53)
     axes[1].set_title('(b) 正则保留部分反射；直接项系数 u₁+u₂=1')
@@ -4487,20 +4848,19 @@ def fig_mint_noise_tradeoff():
     actual = [manifest['samples'][key]['pcm_measurements']['total_reference_mse_per_channel'][0]
               for key in keys]
     x = np.arange(3)
-    axes[2].bar(x-.17, expected, .32, color=C_BLUE, hatch='//', label='总体期望：反射误差＋噪声')
-    axes[2].bar(x+.17, actual, .32, color=C_ORANGE, hatch='..', label='单个固定样例：实际PCM总误差')
+    axes[2].bar(x, expected, .44, color=C_BLUE, edgecolor=C_MAIN, lw=0.7, alpha=0.86,
+                label='理论总误差（反射残差＋噪声）')
+    axes[2].scatter(x, actual, s=78, marker='o', facecolor=C_ORANGE, edgecolor=C_MAIN,
+                    lw=1.1, zorder=5, label='实测 PCM 输出 MSE')
     axes[2].set_yscale('log')
     axes[2].set_xticks(x, ['分离系数，精确逆\n(0.5, −0.5)',
                          '接近系数，精确逆\n(0.5, 0.49)', '接近系数，正则逆\n(0.5, 0.49)'])
-    axes[2].set_ylabel('相对共同参考的MSE（数字幅度平方）')
-    axes[2].set_title('(c) 16 kHz合成四音样本，27200点评分')
+    axes[2].set_ylabel('相对共同参考的 MSE')
+    axes[2].set_title('(c) 三种工况下的输出总均方误差对比')
     axes[2].legend(loc='upper left', fontsize=FS_SMALL)
     axes[2].set_ylim(1e-7, 3e-2)
     axes[2].grid(axis='y', ls=':', alpha=.4)
     fig.suptitle('图54  已知两稀疏路径的逆滤波与噪声代价', fontsize=FS_SUP)
-    fig.supxlabel(r'双通道稀疏 FIR 路径 $h_1=\delta+0.5\delta_{512}$，$h_2=\delta+b\delta_{512}$；观测噪声方差 $5\times 10^{-7}$，源稳态功率 0.005。' + '\n'
-                  '共同导出增益 1，seed=20261001；对比两通道精确逆与直达约束正则逆的噪声放大与残余反射折中。',
-                  fontsize=FS_SMALL)
     save(fig, 'fig54_mint_noise_tradeoff.png', {
         'AudioManifestDigest': hashlib.sha256((asset_root/'MANIFEST.json').read_bytes()).hexdigest()})
 
@@ -4510,8 +4870,8 @@ def fig_mask_representation():
     from codes.chapters.ch08.examples.mask_representation_demo import check_assets
     asset_root = CODE_CHAPTERS/'ch08/mask_audio'
     manifest = check_assets(asset_root, replay=True)
-    fig = plt.figure(figsize=(8.8, 9.4), layout='constrained')
-    grid = fig.add_gridspec(2, 2, height_ratios=(1.1, 1))
+    fig = plt.figure(figsize=(8.8, 7.8), layout='constrained')
+    grid = fig.add_gridspec(2, 2, height_ratios=(1.15, 1))
     axes = [fig.add_subplot(grid[0, index]) for index in range(2)]
     bottom = fig.add_subplot(grid[1, :])
     for index, ax in enumerate(axes):
@@ -4532,10 +4892,20 @@ def fig_mask_representation():
             ax.annotate('', xy=(point.real, point.imag + dy), xytext=(0, dy),
                         arrowprops=dict(arrowstyle='->', color=color, lw=2, linestyle=style))
         ax.scatter([target.real], [target.imag], marker='o', s=70, facecolors='none', edgecolors=C_GREEN, lw=2, zorder=6)
-    axes[0].set_title('(a) 500 Hz：实掩码需要增益5')
+    axes[0].set_title('(a) 500 Hz：实掩码需要增益 5')
     axes[0].text(.018, .024, '混合＝有界实输出\n0.02（微移示意）', color=C_RED, fontsize=FS_SMALL)
     axes[0].text(.098, .053, '目标＝无界实输出\n＝复数理想输出\n0.1', ha='center', color=C_BLUE, fontsize=FS_SMALL)
     axes[1].set_title('(b) 1250 Hz：还需旋转相位')
+    # 从 0.1j 向混合射线上的实输出 0.05+0.05j 引垂直投影虚线与直角记号
+    axes[1].plot([0.0, 0.05], [0.10, 0.05], color=C_PURPLE, ls=':', lw=1.6, zorder=4)
+    sq_m = 0.009
+    u_along = np.array([1.0, 1.0]) / np.sqrt(2.0)
+    u_perp = np.array([-1.0, 1.0]) / np.sqrt(2.0)
+    foot_m = np.array([0.05, 0.05])
+    ra_m = np.vstack([foot_m + sq_m * u_along,
+                      foot_m + sq_m * (u_along + u_perp),
+                      foot_m + sq_m * u_perp])
+    axes[1].plot(ra_m[:, 0], ra_m[:, 1], color=C_PURPLE, lw=1.1, zorder=4)
     axes[1].text(.101, .112, '混合\n' + r'$0.1+0.1\mathrm{j}$', ha='center', color='#555555', fontsize=FS_SMALL)
     axes[1].text(.066, .047, '两种实输出\n' + r'$0.05+0.05\mathrm{j}$', color=C_RED, fontsize=FS_SMALL)
     axes[1].text(.002, .112, '目标＝复数理想输出\n' + r'$0.1\mathrm{j}$', color=C_BLUE, fontsize=FS_SMALL)
@@ -4543,18 +4913,16 @@ def fig_mask_representation():
     theory = [manifest['parameters']['analytic_steady_mse'][key] for key in keys]
     pcm = [manifest['samples'][key]['pcm_measurements']['total_reference_mse'] for key in keys]
     x = np.arange(3)
-    bottom.bar(x-.17, theory, .32, color=C_BLUE, hatch='//', label='解析稳态MSE')
-    bottom.bar(x+.17, pcm, .32, color=C_ORANGE, hatch='..', label='实际PCM MSE')
+    bottom.bar(x, theory, .46, color=C_BLUE, edgecolor=C_MAIN, lw=0.7, alpha=0.88, label='稳态均方误差（MSE）')
     bottom.set_xticks(x, ('有界实掩码', '无界实掩码', '复数理想掩码'))
-    bottom.set_ylabel('相对共同目标的MSE（数字幅度平方）')
-    bottom.set_ylim(0, .0078); bottom.grid(axis='y', ls=':', alpha=.4)
-    bottom.set_title('(c) 固定27200点，不拟合时移或增益')
+    bottom.set_ylabel('相对目标的稳态 MSE')
+    bottom.set_ylim(0, .0076); bottom.grid(axis='y', ls=':', alpha=.4)
+    bottom.set_title('(c) 三类掩码稳态均方误差对比')
     bottom.legend(loc='upper right', fontsize=FS_SMALL)
-    for index, (a, b) in enumerate(zip(theory, pcm)):
-        bottom.text(index, max(a, b)+.0002, f'解析 {a:.4g}\nPCM {b:.8g}', ha='center', fontsize=FS_SMALL)
+    for index, b in enumerate(pcm):
+        lbl = '0' if b < 1e-6 else f'{b:.4f}'
+        bottom.text(index, b + .00025, lbl, ha='center', fontsize=FS_SMALL)
     fig.suptitle('图55  实数与复数掩码的表示边界', fontsize=FS_SUP)
-    fig.supxlabel('16 kHz、2 秒已知双频信号；共同导出增益 1，全段 FFT 后施加共同包络。\n'
-                  '上排展示未加包络的解析复数相量，下排对比解析稳态均方误差与 PCM16 读回实测值。', fontsize=FS_SMALL)
     save(fig, 'fig55_mask_representation.png', {
         'AudioManifestDigest': hashlib.sha256((asset_root/'MANIFEST.json').read_bytes()).hexdigest()})
 
@@ -4571,7 +4939,7 @@ def fig_tracking_information():
     bearings = np.rad2deg(np.arctan2(positions[:, 0], positions[:, 1]))
     rho = np.linspace(0, 1, 101)
     posterior_variance = (1+rho)/(3+rho)
-    fig = plt.figure(figsize=(9.2, 9.5), layout='constrained')
+    fig = plt.figure(figsize=(9.2, 8.6), layout='constrained')
     grid = fig.add_gridspec(2, 2, height_ratios=(1.1, 1))
     geometric, angular = [fig.add_subplot(grid[0, index]) for index in range(2)]
     uncertainty = fig.add_subplot(grid[1, :])
@@ -4608,26 +4976,33 @@ def fig_tracking_information():
     angular.set_title('(b) 全时间方向相同，距离不同')
     angular.legend(loc='upper left', fontsize=FS_SMALL)
     angular.grid(ls=':', alpha=.4)
+    naive_mse = (3 + 2 * rho) / 9
+    uncertainty.plot(rho, naive_mse, color=C_ORANGE, lw=2.0, ls='-.',
+                     label=r'天真估计真实 MSE：$(3+2\rho)/9$')
     uncertainty.plot(rho, posterior_variance, color=C_BLUE, lw=2,
                      label=r'按真实相关性计算：$P^+=(1+\rho)/(3+\rho)$')
     uncertainty.axhline(1/3, color=C_RED, lw=1.6, ls='--',
-                        label='误把两次观测当独立：方差1/3')
+                        label='误把两次观测当独立：账面方差 1/3')
     uncertainty.scatter([.9], [19/39], c=C_BLUE, s=45, zorder=5)
-    uncertainty.annotate('ρ=0.9：19/39≈0.4872', xy=(.9, 19/39),
-                         xytext=(.63, .385), arrowprops=dict(arrowstyle='->', color=C_BLUE))
+    uncertainty.annotate('ρ=0.9：19/39 ≈ 0.49', xy=(.9, 19/39),
+                         xytext=(.46, .368), ha='center', va='center',
+                         arrowprops=dict(arrowstyle='->', color=C_BLUE))
     uncertainty.scatter([1], [.5], facecolors='white', edgecolors=C_BLUE,
                         s=75, linewidths=1.8, zorder=6)
-    uncertainty.annotate('ρ→1：方差→1/2\n退化为一份证据', xy=(1, .5),
-                         xytext=(.58, .515), arrowprops=dict(arrowstyle='->', color=C_BLUE))
+    uncertainty.annotate('ρ→1：最优 → 1/2\n退化为一份证据', xy=(1, .5),
+                         xytext=(.98, .395), ha='right', va='center',
+                         arrowprops=dict(arrowstyle='->', color=C_BLUE))
+    uncertainty.scatter([1], [5/9], facecolors='white', edgecolors=C_ORANGE,
+                        s=75, linewidths=1.8, zorder=6)
+    uncertainty.annotate('ρ→1：天真 MSE → 5/9 ≈ 0.56', xy=(1, 5/9),
+                         xytext=(.54, .585), color=C_ORANGE,
+                         arrowprops=dict(arrowstyle='->', color=C_ORANGE))
     uncertainty.set(xlabel='两次观测噪声的相关系数 ρ（无量纲）',
-                    ylabel='后验方差（与先验同单位）', xlim=(0, 1.04), ylim=(.30, .60))
-    uncertainty.set_title('(c) 同一标量状态：先验方差1，观测各方差1')
+                    ylabel='后验方差 / 真实 MSE', xlim=(0, 1.04), ylim=(.30, .63))
+    uncertainty.set_title('(c) 同一标量状态：先验方差 1，观测各方差 1')
     uncertainty.legend(loc='upper left', fontsize=FS_SMALL)
     uncertainty.grid(ls=':', alpha=.4)
     fig.suptitle('图56  更多方向或更多窗口，不一定增加独立信息', fontsize=FS_SUP)
-    fig.supxlabel('上排：固定阵列对匀速目标的瞬时方位几何（位置与速度同步缩放不改变方位序列）。\n'
-                  '下排：同一标量状态在两次相关噪声观测下的线性最小均方误差后验方差（ρ=1 取单次观测极限）。',
-                  fontsize=FS_SMALL)
     report = {
         'schema_version': 1, 'script_sha256': source_script_digest(),
         'scope': 'instantaneous bearing geometry ignoring propagation delay, and Gaussian conditioning; not receiver-time audio, a benchmark or repeated sampling',
@@ -4672,40 +5047,40 @@ def fig_engineering_limits():
     finite_energy = np.array([15, 7, 3, 1], dtype=float)/8
     finite_db = 10*np.log10(finite_energy/finite_energy[0])
     infinite_db = -10*np.arange(4)*np.log10(2)
-    fig, axes = plt.subplots(3, 1, figsize=(9.5, 10.8))
-    fig.subplots_adjust(hspace=.62, top=.92, bottom=.09, left=.12, right=.96)
+    fig, axes = plt.subplots(3, 1, figsize=(9.4, 9.2))
+    fig.subplots_adjust(hspace=.56, top=.91, bottom=.10, left=.11, right=.97)
     ax = axes[0]
     for key, label, color, marker, style in [
-            ('soft_noise', '软更新（给定存在统计）', C_BLUE, 'o', '-'),
+            ('soft_noise', '软更新（语音存在概率门控）', C_BLUE, 'o', '-'),
             ('ungated_noise', '不门控', C_RED, 's', '--'),
             ('hard_noise', '硬冻结', C_GREEN, '^', '-.')]:
         ax.plot([0,1,2,3], [1]+[float(Fraction(row[key])) for row in rows],
                 color=color, ls=style, marker=marker, lw=2, label=label)
-    ax.set(xlabel='更新次数（无量纲）', ylabel='噪声功率（任意共同单位）', xticks=[0,1,2,3])
-    ax.set_title('(a) 给定功率9、指示1/1/0：三种噪声递推不同')
+    ax.set(xlabel='更新步数', ylabel='噪声功率估计', xticks=[0,1,2,3])
+    ax.set_title('(a) 语音存在门控下的噪声功率递推（输入功率 9，活动指示 1/1/0）', fontsize=FS_TITLE)
     ax.legend(loc='upper left', fontsize=FS_SMALL)
     ax.grid(ls=':', alpha=.4)
     ax = axes[1]
-    ax.plot(time_s, infinite_db, '-', marker='o', color=C_BLUE, lw=2, label='无限指数尾部：线性衰减')
-    ax.plot(time_s, finite_db, '--', marker='s', color=C_RED, lw=2, label='只保留4点：归一化逆积分')
+    ax.plot(time_s, infinite_db, '-', marker='o', color=C_BLUE, lw=2, label='无限指数尾部（线性衰减）')
+    ax.plot(time_s, finite_db, '--', marker='s', color=C_RED, lw=2, label='截断 4 点逆积分（尾部偏陡）')
     ax.set(xlabel='时间 (s)', ylabel='归一化能量 (dB)', xticks=time_s)
-    ax.set_title(r'(b) 指数衰减尾 $h[n]=2^{-n/2}$ 截断：缺失尾部不能靠补零恢复（10 Hz 算例）')
+    ax.set_title(r'(b) 指数衰减尾 $h[n]=2^{-n/2}$ 截断后的 Schroeder 逆积分失真', fontsize=FS_TITLE)
     ax.legend(loc='lower left', fontsize=FS_SMALL)
     ax.grid(ls=':', alpha=.4)
     ax = axes[2]
-    ax.broken_barh([(-1,15)], (.6,.25), facecolors=C_ORANGE)
-    ax.broken_barh([(14,2)], (.1,.25), facecolors=C_BLUE)
-    ax.annotate('低优先级B执行15 ms', (6.5,.725), ha='center', va='center')
-    ax.annotate('A', (15,.225), ha='center', va='center', color='white')
-    ax.axvline(0, color=C_GREEN, lw=1.8, label='A到达0 ms')
-    ax.axvline(10, color=C_RED, lw=1.8, ls='--', label='A截止10 ms')
-    ax.axvline(16, color=C_BLUE, lw=1.5, ls=':', label='A完成16 ms')
+    ax.broken_barh([(-1,15)], (.6,.25), facecolors=C_ORANGE, edgecolor=C_MAIN, lw=0.8)
+    ax.broken_barh([(14,2)], (.1,.25), facecolors=C_BLUE, edgecolor=C_MAIN, lw=0.8)
+    ax.annotate('低优先级任务 B 执行 15 ms', (6.5,.725), ha='center', va='center', color=C_MAIN, fontsize=FS_SMALL)
+    ax.annotate('A', (15,.225), ha='center', va='center', color='white', fontsize=FS_SMALL, fontweight='bold')
+    ax.axvline(0, color=C_GREEN, lw=1.8, label='A 到达 0 ms')
+    ax.axvline(10, color=C_RED, lw=1.8, ls='--', label='A 截止 10 ms')
+    ax.axvline(16, color=C_BLUE, lw=1.5, ls=':', label='A 完成 16 ms')
     ax.axvline(17, color='0.45', lw=1.5, ls='-.', label='理论上界 17 ms')
     ax.set(xlabel='时间 (ms)', ylabel='任务', yticks=[.225,.725], yticklabels=['A','B'],
            xlim=(-1.6,17.9), ylim=(0,1), xticks=[-1,0,5,10,14,16,17])
-    ax.set_title('(c) 非抢占：总利用率0.35，A仍超期')
-    ax.legend(loc='upper center', bbox_to_anchor=(.5,-.30), ncol=4, fontsize=FS_SMALL)
-    fig.suptitle('图57  噪声、有限尾部与任务阻塞：三个条件不能省略', fontsize=FS_SUP)
+    ax.set_title('(c) 非抢占调度阻塞：总利用率仅 0.35，高优先级任务 A 仍超期', fontsize=FS_TITLE)
+    ax.legend(loc='upper center', bbox_to_anchor=(.5,-.34), ncol=4, fontsize=FS_SMALL)
+    fig.suptitle('图57  噪声递推门控、尾部截断与非抢占任务阻塞', fontsize=FS_SUP)
     report = {'schema_version':1, 'script_sha256':source_script_digest(),
               'scope':'deterministic teaching counterexamples; no measured speech, room or hardware performance',
               'soft_update': {'power':[9,9,9], 'initial_noise':1, 'initial_probability':0,
@@ -4741,9 +5116,10 @@ def fig_noise_mismatch():
     ax.step([0,1.2,2],[.03,.12,.12],where='post',color=C_BLUE,lw=2.5,label='生成噪声标准差')
     for key,label,color in [('before_step','变化前评分',C_GREEN),('after_step','变化后评分',C_ORANGE)]:
         start,stop=manifest['parameters']['score_windows'][key]
-        ax.axvspan(start/16000,stop/16000,color=color,alpha=.22,label=label+'：6400点')
+        ax.axvspan(start/16000,stop/16000,color=color,alpha=.22,
+                   label=f'{label} ({start/16000:.1f}–{stop/16000:.1f} s)')
     ax.set(xlabel='时间 (s)',ylabel='噪声标准差（幅度）',xlim=(0,2),ylim=(0,.15))
-    ax.set_title('(a) 同一次噪声：1.2 s后期望功率增加16倍')
+    ax.set_title('(a) 同一次噪声：1.2 s 后期望功率增加 16 倍')
     ax.legend(loc='upper left',fontsize=FS_SMALL)
     ax.grid(ls=':',alpha=.4)
     ax=axes[1]
@@ -4752,8 +5128,13 @@ def fig_noise_mismatch():
     ax.plot(frequencies,diagnostic['polluted_noise_power'],color=C_RED,lw=1.8,ls='--',marker='s',markevery=24,ms=4,label='34个目标活跃帧估计')
     for level,label,color in [(.03**2*192,'变化前已知方差期望',C_GREEN),(.12**2*192,'变化后已知方差期望',C_ORANGE)]:
         ax.axhline(level,color=color,ls='-.' if color==C_GREEN else ':',lw=1.8,label=label)
-    ax.set(xlabel='频率 (Hz)',ylabel='未归一化DFT系数功率',xlim=(0,4000),ylim=(2e-2, 4e3),yscale='log')
-    ax.set_title('(b) 目标污染在500和1500 Hz附近抬高固定估计')
+    ax.annotate('目标 500/1500 Hz 渗入噪声模板\n→ 严重过减',
+                xy=(1520, 75), xytext=(2850, 18),
+                ha='center', va='center', fontsize=FS_SMALL, color=C_RED,
+                bbox=dict(fc='white', ec=C_RED, lw=0.65, alpha=0.94, pad=1.8),
+                arrowprops=dict(arrowstyle='->', color=C_RED, lw=1.2))
+    ax.set(xlabel='频率 (Hz)',ylabel='未归一化DFT系数功率',xlim=(0,4000),ylim=(2e-2, 2e4),yscale='log')
+    ax.set_title('(b) 目标污染在 500 与 1500 Hz 附近抬高固定噪声模板')
     ax.legend(loc='upper right',ncol=2,fontsize=FS_SMALL,framealpha=.95)
     ax.grid(ls=':',alpha=.4)
     ax=axes[2]
@@ -4767,9 +5148,14 @@ def fig_noise_mismatch():
         ax.bar(position,pcm,width=width,color=color,alpha=.8,hatch=['','//','xx','..'][i],edgecolor='black',linewidth=.5,label=label)
         ax.scatter(position,floating,s=35,facecolors='none',edgecolors='black',zorder=5,
                    label='空心点：未量化总误差' if i==0 else None)
-    ax.set(xticks=x,xticklabels=['变化前 [0.6,1.0) s','变化后 [1.4,1.8) s'],
-           ylabel='参考归一化均方误差（无量纲）',ylim=(0,2.05))
-    ax.set_title('(c) 柱：实际PCM总误差；同索引、共同增益，无对齐拟合')
+    ax.annotate('目标污染令误差暴增 7×',
+                xy=(0.09, 0.67), xytext=(0.18, 1.38),
+                ha='center', va='center', fontsize=FS_SMALL, color=C_RED,
+                bbox=dict(fc='white', ec=C_RED, lw=0.65, alpha=0.94, pad=1.8),
+                arrowprops=dict(arrowstyle='->', color=C_RED, lw=1.2))
+    ax.set(xticks=x,xticklabels=['变化前 (0.6–1.0 s)','变化后 (1.4–1.8 s)'],
+           ylabel='归一化均方误差 NMSE',ylim=(0,2.05))
+    ax.set_title('(c) 噪声阶跃前后的归一化均方误差（NMSE）对比')
     ax.legend(loc='upper left',bbox_to_anchor=(0,-.20),ncol=2,fontsize=FS_SMALL)
     ax.grid(axis='y',ls=':',alpha=.4)
     fig.suptitle('图58  固定噪声估计：噪声变强与目标污染造成不同失配',fontsize=FS_SUP)
@@ -4823,36 +5209,36 @@ def fig_weighted_noise():
     report_path = CODE_CHAPTERS / 'appendix_a/reports/figure60_weighted_noise.json'
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + '\n')
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.7))
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.5), layout='constrained')
     xs = np.arange(3)
-    labels = ['等权 OLS', '已知 GLS', '故意反权']
+    labels = ['等权 OLS', '最优 GLS', '反向权重']
     for channel, color, hatch in ((0, C_BLUE, ''), (1, C_ORANGE, '//')):
         bars = axes[0].bar(xs + (channel - .5) * .32,
                            [weights[method][channel] for method in methods], width=.32,
-                           color=color, hatch=hatch, label=f'输入通道 {channel + 1}')
+                           color=color, hatch=hatch, edgecolor=C_MAIN, lw=0.6,
+                           label=f'通道 {channel + 1}')
         axes[0].bar_label(bars, fmt='%.1f', padding=3, fontsize=FS_SMALL)
-    axes[0].set(xticks=xs, xticklabels=labels, ylim=(0, 1.06),
-                ylabel='固定合成权重（无量纲）')
-    axes[0].set_title('(a) 三方法的权重和都为 1', fontsize=FS_TITLE)
+    axes[0].set(xticks=xs, xticklabels=labels, ylim=(0, 1.08),
+                ylabel='合成权重')
+    axes[0].set_title('(a) 三种无失真权重方案（权重和均为 1）', fontsize=FS_TITLE)
     axes[0].legend(loc='upper left', fontsize=FS_SMALL)
-    for offset, values, color, hatch, label in (
-        (-.16, [analytic[m] * 1e4 for m in methods], C_GREEN, '//', '解析整数周期'),
-        (.16, [integer_pcm[f'weighted_{m}.wav']['mse'] * 1e4 for m in methods],
-         C_PURPLE, '', '实际 PCM 读回'),
-    ):
-        bars = axes[1].bar(xs + offset, values, width=.32, color=color, hatch=hatch, label=label)
-        # Different vertical offsets keep near-identical paired values readable.
-        axes[1].bar_label(bars, fmt='%.3f', padding=3 if offset < 0 else 11,
-                          fontsize=FS_SMALL)
+    analytic_scaled = [analytic[m] * 1e4 for m in methods]
+    pcm_scaled = [integer_pcm[f'weighted_{m}.wav']['mse'] * 1e4 for m in methods]
+    axes[1].bar(xs, analytic_scaled, width=.48, color=C_GREEN, edgecolor=C_MAIN,
+                lw=0.7, alpha=0.88, label='解析稳态 MSE')
+    axes[1].scatter(xs, pcm_scaled, s=72, marker='D', facecolor='white',
+                    edgecolor=C_MAIN, lw=1.2, zorder=5, label='实际 PCM 读回')
+    for idx_m, val in enumerate(pcm_scaled):
+        lbl = f'{val:.2f}' if val < 10 else f'{val:.1f}'
+        axes[1].text(idx_m, val + 0.55, lbl, ha='center', va='bottom', fontsize=FS_SMALL)
     axes[1].set(xticks=xs, xticklabels=labels, ylim=(0, 14.5),
-                ylabel='稳态误差均方 ×10⁴\n（归一化幅度平方）')
-    axes[1].set_title('(b) 同一参考、同一 28800 点窗', fontsize=FS_TITLE)
+                ylabel=r'稳态误差均方 ($\times 10^{-4}$)')
+    axes[1].set_title('(b) 稳态均方误差对比（28800 点）', fontsize=FS_TITLE)
     axes[1].legend(loc='upper left', fontsize=FS_SMALL)
     for ax in axes:
         ax.grid(axis='y', ls=':', alpha=.3)
         ax.set_axisbelow(True)
-    fig.suptitle('图60  同一目标的三种已知噪声权重（共同增益 1）', fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .92), w_pad=2)
+    fig.suptitle('图60  不等噪声方差通道下的线性加权对比（OLS vs GLS）', fontsize=FS_SUP)
     save(fig, 'fig60_weighted_noise.png',
          extra_metadata={'AudioManifestDigest': report['audio_manifest_sha256']})
 
@@ -4907,49 +5293,48 @@ def fig_equal_drr_response():
     report_path = CODE_CHAPTERS / 'appendix_b/reports/figure61_equal_drr_response.json'
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
-    fig, axes = plt.subplots(1, 3, figsize=(9.5, 4.3))
+    fig, axes = plt.subplots(1, 3, figsize=(9.5, 4.2), layout='constrained')
     for offset, values, color, marker, label in (
-        (-.06, [0, .5, .5], C_BLUE, 'o', '反射 A'),
-        (.06, [0, .5, -.5], C_ORANGE, 's', '反射 B'),
+        (-.08, [0, .5, .5], C_BLUE, 'o', '反射 A'),
+        (.08, [0, .5, -.5], C_ORANGE, 's', '反射 B'),
     ):
         xs = np.arange(3) + offset
-        axes[0].vlines(xs, 0, values, color=color, linewidth=2)
-        axes[0].scatter(xs, values, color=color, marker=marker, s=45, label=label)
+        axes[0].vlines(xs, 0, values, color=color, linewidth=2.2)
+        axes[0].scatter(xs, values, color=color, marker=marker, s=50, label=label)
     axes[0].axhline(0, color='0.4', lw=.8)
     axes[0].set(xticks=[0, 1, 2], xlabel='抽头索引 n', ylabel='反射 RIR 系数', ylim=(-.7, .96))
-    axes[0].set_title('(a) 两者反射能量均 0.5', fontsize=FS_TITLE)
+    axes[0].set_title('(a) 反射系数（能量均 0.5）', fontsize=FS_TITLE)
     axes[0].legend(loc='upper left', fontsize=FS_SMALL)
     for offset, name, color, hatch in ((-.17, 'a', C_BLUE, ''), (.17, 'b', C_ORANGE, '//')):
         bars = axes[1].bar(np.arange(2)+offset, gains[name], width=.32,
-                           color=color, hatch=hatch, label='反射 '+name.upper())
+                           color=color, hatch=hatch, edgecolor=C_MAIN, lw=0.6,
+                           label='反射 '+name.upper())
         for idx_b, bar in enumerate(bars):
-            pad_pt = 16 if (offset > 0 and idx_b == 1) else 3
-            axes[1].annotate(f"{bar.get_height():.3f}",
+            axes[1].annotate(f"{bar.get_height():.2f}",
                              (bar.get_x() + bar.get_width() / 2, bar.get_height()),
-                             xytext=(0, pad_pt), textcoords='offset points',
+                             xytext=(0, 3), textcoords='offset points',
                              ha='center', va='bottom', fontsize=FS_SMALL)
     axes[1].set(xticks=[0, 1], xticklabels=['2000 Hz', '4000 Hz'],
-                ylabel=r'反射功率增益 $|H_{\mathrm{r}}|^2$', ylim=(0, 1.06))
-    axes[1].set_title('(b) 相同能量仍有不同频响', fontsize=FS_TITLE)
+                ylabel=r'反射功率增益 $|H_{\mathrm{r}}|^2$', ylim=(0, 1.08))
+    axes[1].set_title('(b) 相同 DRR 的频响差异', fontsize=FS_TITLE)
     axes[1].legend(loc='upper right', fontsize=FS_SMALL)
-    for offset, values, color, hatch, label in (
-        (-.17, [analytic['a'], analytic['b']], C_GREEN, '//', '解析反射 / 源功率'),
-        (.17, [actual['response_full_a.wav']['nmse'], actual['response_full_b.wav']['nmse']],
-         C_PURPLE, '', '实际 PCM NMSE'),
-    ):
-        bars = axes[2].bar(np.arange(2)+offset, values, width=.32,
-                           color=color, hatch=hatch, label=label)
-        axes[2].bar_label(bars, fmt='%.4f', padding=3 if offset < 0 else 16, fontsize=FS_SMALL)
-    axes[2].set(xticks=[0, 1], xticklabels=['完整 A', '完整 B'],
-                ylabel='同源归一化均方（无量纲）', ylim=(0, 1.24))
-    axes[2].set_title('(c) 同窗 28800 点；不拟合增益', fontsize=FS_TITLE)
+    analytic_vals = [analytic['a'], analytic['b']]
+    pcm_vals = [actual['response_full_a.wav']['nmse'], actual['response_full_b.wav']['nmse']]
+    x2 = np.arange(2)
+    axes[2].bar(x2, analytic_vals, width=.46, color=C_GREEN, edgecolor=C_MAIN,
+                lw=0.7, alpha=0.88, label='解析反射 / 源功率')
+    axes[2].scatter(x2, pcm_vals, s=72, marker='D', facecolor='white',
+                    edgecolor=C_MAIN, lw=1.2, zorder=5, label='实际 PCM NMSE')
+    for idx_v, val in enumerate(pcm_vals):
+        axes[2].text(idx_v, val + 0.045, f'{val:.3f}', ha='center', va='bottom', fontsize=FS_SMALL)
+    axes[2].set(xticks=x2, xticklabels=['完整 A', '完整 B'],
+                ylabel='归一化均方误差', ylim=(0, 1.18))
+    axes[2].set_title('(c) 稳态双音输出误差', fontsize=FS_TITLE)
     axes[2].legend(loc='upper right', fontsize=FS_SMALL)
     for ax in axes:
         ax.grid(axis='y', ls=':', alpha=.3)
         ax.set_axisbelow(True)
-    fig.suptitle('图61  RIR 的 DRR 相同，给定双音的输出误差仍不同\n'
-                 '直达 [1,0,0]；RIR DRR 均 3.0103 dB；数学合成，共同增益 1', fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .96), w_pad=2.4)
+    fig.suptitle('图61  相同 DRR（3.0 dB）下不同反射频响的双音误差对比', fontsize=FS_SUP)
     save(fig, 'fig61_equal_drr_response.png',
          extra_metadata={'AudioManifestDigest': report['audio_manifest_sha256']})
 
@@ -4982,16 +5367,16 @@ def fig_imaging_psf():
     from codes.chapters.ch12.core.imaging import two_cell_experiment, spherical_scan_experiment
     small, spatial = two_cell_experiment(), spherical_scan_experiment()
     _imaging_report('figure62_imaging_psf.json', {'two_cell': small, 'spherical_scan': spatial})
-    fig, axes = plt.subplots(3, 2, figsize=(9.5, 10.7))
+    fig, axes = plt.subplots(3, 2, figsize=(9.5, 10.2), layout='constrained')
     axes = axes.ravel()
     mic, positions = spatial['microphones_m'], spatial['source_positions_m']
     axes[0].scatter(mic[:, 0], mic[:, 1], color=C_BLUE, s=45, label='8 麦：z=0')
     axes[0].scatter(positions[:, 0], positions[:, 1], color=C_RED, s=80, marker='*', label='两源：z=0.6 m')
     axes[0].scatter([0], [0], color=C_MAIN, marker='+', s=70, label='参考位置')
     axes[0].add_patch(plt.Rectangle((-.3, -.3), .6, .6, fill=False, ls=':', color=C_MAIN))
-    axes[0].set(xlim=(-.34, .34), ylim=(-.34, .34), xlabel='x（m）', ylabel='y（m）', aspect='equal')
-    axes[0].set_title('(a) 蓝点8麦(z=0)，红星2源(z=0.6 m)')
-    axes[0].annotate('参考点', xy=(0, 0), xytext=(.05, -.11),
+    axes[0].set(xlim=(-.34, .34), ylim=(-.34, .34), xlabel='x (m)', ylabel='y (m)', aspect='equal')
+    axes[0].set_title('(a) 阵列与源位：蓝点 8 麦，红星 2 源', fontsize=FS_TITLE)
+    axes[0].annotate('参考点', xy=(0, 0), xytext=(.05, -.12),
                      arrowprops={'arrowstyle': '->', 'color': C_MAIN})
     axes[1].imshow(small['P'], vmin=0, vmax=1.1, cmap='Blues')
     for i in range(2):
@@ -4999,15 +5384,16 @@ def fig_imaging_psf():
             axes[1].text(j, i, f"{small['P'][i, j]:.2f}", ha='center', va='center',
                          color='white' if i == j else C_MAIN, fontsize=14)
     axes[1].set(xticks=[0, 1], yticks=[0, 1], xticklabels=['源格 1', '源格 2'],
-                yticklabels=['扫描格 1', '扫描格 2'], xlabel='列：放置单位源', ylabel='行：扫描位置')
-    axes[1].set_title('(b) 两格 PSF：每一列是一处单位源')
-    for ax, values, title in ((axes[2], spatial['psf_columns'][:, 0], '(c) 二维强源 PSF；匹配点响应为 1'),
-                              (axes[3], spatial['b'], '(d) 同尺度双源扫描图；有旁瓣与泄漏')):
+                yticklabels=['扫描格 1', '扫描格 2'], xlabel='列：单位源位置', ylabel='行：扫描位置')
+    axes[1].set_title('(b) 两格 PSF 矩阵（列为单位源响应）', fontsize=FS_TITLE)
+    for ax, values, title in ((axes[2], spatial['psf_columns'][:, 0], '(c) 二维强源 PSF（匹配点响应为 1）'),
+                              (axes[3], spatial['b'], '(d) 双源常规扫描图（存在旁瓣泄漏）')):
         im = ax.imshow(values.reshape(21, 21), origin='lower', extent=(-.315, .315, -.315, .315),
                        vmin=0, vmax=1.1, cmap='viridis', interpolation='nearest')
         ax.scatter(positions[:, 0], positions[:, 1], marker='+', color='white', s=85)
-        ax.set(xlabel='x（m）', ylabel='y（m）'); ax.set_title(title)
-        fig.colorbar(im, ax=ax, shrink=.78, label='参考均方值比')
+        ax.set(xlabel='x (m)', ylabel='y (m)')
+        ax.set_title(title, fontsize=FS_TITLE)
+        fig.colorbar(im, ax=ax, shrink=.82, label='参考均方值比')
     peak = spatial['local_peaks'][1]['peak_position_m']
     axes[3].plot(peak[0], peak[1], 'x', color='#ffb74d', ms=9)
     axes[3].annotate('弱源局部峰偏 30 mm', xy=peak[:2], xytext=(-.27, -.215), color='white',
@@ -5017,21 +5403,19 @@ def fig_imaging_psf():
     for offset, values, label, color in ((-.24, small['q'], '源真值', C_GREEN),
                                         (0, case['b'], '常规扫描', C_BLUE),
                                         (.24, case['q_inverse'], '两格反演', C_ORANGE)):
-        axes[4].bar(x + offset, values, .23, label=label, color=color)
-    axes[4].set(xticks=x, xticklabels=['格 1', '格 2'], ylabel='数字参考均方值比', ylim=(0, 1.32))
-    axes[4].set_title('(e) 两格反演；不能直接相加扫描值')
-    axes[4].legend()
+        axes[4].bar(x + offset, values, .23, label=label, color=color, edgecolor=C_MAIN, lw=0.5)
+    axes[4].set(xticks=x, xticklabels=['格 1', '格 2'], ylabel='参考均方值比', ylim=(0, 1.32))
+    axes[4].set_title('(e) 两格反演与常规扫描对比', fontsize=FS_TITLE)
+    axes[4].legend(loc='upper right', fontsize=FS_SMALL)
     axis = spatial['grid_axis_m']
-    axes[5].plot(axis, spatial['b'].reshape(21, 21)[10], color=C_BLUE, label='球面匹配模型')
-    axes[5].plot(axis, spatial['plane_mismatch_b'].reshape(21, 21)[10], '--', color=C_RED, label='错误平面波模型')
+    axes[5].plot(axis, spatial['b'].reshape(21, 21)[10], color=C_BLUE, lw=2.0, label='球面波匹配模型')
+    axes[5].plot(axis, spatial['plane_mismatch_b'].reshape(21, 21)[10], '--', color=C_RED, lw=2.0, label='平面波失配模型')
     for position in positions:
         axes[5].axvline(position[0], ls=':', color=C_GREEN)
-    axes[5].set(xlabel='y=0 切线上的 x（m）', ylabel='参考均方值比')
-    axes[5].set_title('(f) 同一 CSM；传播模型改变扫描结果')
-    axes[5].legend()
-    fig.suptitle('图62  声源贡献、PSF 与扫描图各表示什么\n'
-                 '二维网格对照：4 kHz、c=343 m/s、21×21 格；不反演 441 个未知源', fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .95), h_pad=2.5, w_pad=2.)
+    axes[5].set(xlabel='y = 0 切线上的 x (m)', ylabel='参考均方值比')
+    axes[5].set_title('(f) 传播模型对同一 CSM 扫描剖面的影响', fontsize=FS_TITLE)
+    axes[5].legend(loc='upper right', fontsize=FS_SMALL)
+    fig.suptitle('图62  声源贡献、点扩散函数（PSF）与常规扫描图对照（4 kHz，21×21 网格）', fontsize=FS_SUP)
     save(fig, 'fig62_imaging_psf.png')
 
 
@@ -5047,45 +5431,44 @@ def fig_imaging_model_checks():
                     {'two_cell': small, 'forward': forward, 'forward_backward': bidirectional,
                      'rank_one_clean_sc': clean, 'rank_one_cumulative': np.cumsum(allocated),
                      'log_plot_floor': 1e-16})
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.8))
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.6))
     for result, label, color, fmt in ((forward, '每轮仅前向扫描', C_BLUE, 'o-'),
-                                      (bidirectional, '原式每轮前向＋反向', C_ORANGE, 's--')):
+                                      (bidirectional, '每轮前向＋反向扫描', C_ORANGE, 's--')):
         error = np.max(abs(result['history'] - small['q']), axis=1)
         axes[0, 0].semilogy(np.arange(iterations + 1), np.maximum(error, 1e-16), fmt, color=color, label=label)
-    axes[0, 0].set(xlabel='外层轮数（两种每轮工作量不同）', ylabel='最大源量误差（绘图下限 1e-16）',
+    axes[0, 0].set(xlabel='外层迭代轮数', ylabel='最大源强误差',
                    xticks=np.arange(iterations + 1))
-    axes[0, 0].set_title('(a) 同输入、零初始化；迭代定义明确')
+    axes[0, 0].set_title('(a) DAMAS 单向 vs 双向扫描收敛速率')
     axes[0, 0].legend()
     gamma, estimates = small['coherence_gamma'], small['coherence_inverse_q']
     for j, (color, ls) in enumerate(((C_BLUE, '-'), (C_RED, '--'))):
         axes[0, 1].plot(gamma, estimates[:, j], color=color, ls=ls, lw=1.8, label=f'错误非相干模型：源 {j + 1}')
         axes[0, 1].axhline(small['q'][j], ls=':', color=color, lw=1.4)
     axes[0, 1].plot([], [], ':', color='0.35', lw=1.4, label='对应边际源真值')
-    axes[0, 1].set(xlabel='实数互相干系数 γ', ylabel='参考源量比',
+    axes[0, 1].set(xlabel='实数互相干系数 γ', ylabel='参考源强比',
                    xticks=[-1.0, -0.5, 0.0, 0.5, 1.0])
-    axes[0, 1].set_title('(b) 同样边际源量；交叉项改变估计')
+    axes[0, 1].set_title('(b) 源间相干系数 γ 对非相干反演的偏差')
     axes[0, 1].legend(fontsize=FS_SMALL)
     x = np.arange(2)
-    axes[1, 0].bar(x - .15, small['q'], .3, color=C_GREEN, edgecolor='black', lw=.6, label='实际边际源量')
+    axes[1, 0].bar(x - .15, small['q'], .3, color=C_GREEN, edgecolor='black', lw=.6, label='实际边际源强')
     axes[1, 0].bar(x + .15, coherent['q_inverse'], .3, color=C_RED, hatch='//', edgecolor='black', lw=.6, label='非相干逆解')
-    axes[1, 0].set(xticks=x, xticklabels=['源格 1', '源格 2'], ylabel='参考源量比', ylim=(0, 1.8))
-    axes[1, 0].set_title('(c) 相干：扫描残差零，源量仍然错误')
-    axes[1, 0].text(.5, 1.5, '完整 CSM 相对残差 = 0.3873', ha='center')
+    axes[1, 0].set(xticks=x, xticklabels=['源格 1', '源格 2'], ylabel='参考源强比', ylim=(0, 1.8))
+    axes[1, 0].set_title('(c) 完全相干（γ = 1）下的源强高估')
+    axes[1, 0].text(.5, 1.5, '完整 CSM 相对残差 = 0.39', ha='center')
     axes[1, 0].legend()
     count = np.arange(1, len(allocated) + 1)
-    axes[1, 1].plot(count, np.cumsum(allocated), color=C_BLUE, lw=1.9, label='累计分配到峰的量')
-    axes[1, 1].plot(count, 2 * .4**count, '--', color=C_ORANGE, lw=1.9, label='剩余单源扫描量')
-    axes[1, 1].axhline(2, color=C_GREEN, ls=':', lw=1.6, label='原单源量 2')
-    axes[1, 1].set(xlabel='完整 CSM CLEAN-SC 外层轮数', ylabel='数字参考均方值',
+    axes[1, 1].plot(count, np.cumsum(allocated), color=C_BLUE, lw=1.9, label='累计分配到峰的功率')
+    axes[1, 1].plot(count, 2 * .4**count, '--', color=C_ORANGE, lw=1.9, label='剩余单源扫描功率')
+    axes[1, 1].axhline(2, color=C_GREEN, ls=':', lw=1.6, label='单源真值 (= 2.0)')
+    axes[1, 1].set(xlabel='CLEAN-SC 迭代轮数', ylabel='归一化参考功率',
                    xlim=(1, 20), xticks=[1, 5, 10, 15, 20], ylim=(0, 2.2))
-    axes[1, 1].set_title('(d) 完整 CSM CLEAN-SC（扣除比例 0.6）')
+    axes[1, 1].set_title('(d) CLEAN-SC 迭代剥离与能量守恒')
     axes[1, 1].legend()
     for ax in axes.ravel():
         ax.grid(ls=':', alpha=.3)
         ax.set_axisbelow(True)
-    fig.suptitle('图63  收敛、模型残差与物理正确性分别核对\n'
-                 '两格对照及单源 CLEAN-SC 算例；闭式模型与局部算子对照', fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .94), h_pad=2., w_pad=2.)
+    fig.suptitle('图63  声学成像反演：收敛速率、相干偏差与 CLEAN-SC 能量守恒', fontsize=FS_SUP)
+    fig.tight_layout(rect=(0, 0, 1, .95), h_pad=2., w_pad=2.)
     save(fig, 'fig63_imaging_model_checks.png')
 
 
@@ -5100,34 +5483,32 @@ def fig_imaging_calibration():
         'unequal_amplitude_diagonal_controls': dr, 'different_csm_objective_optima': fits,
         'region_db_relative_to_one': db, 'intercept_prediction': -8 / 5,
         'scope': 'analytic controls; default-intercept estimate is independent mathematics, not sklearn execution'})
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.8))
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.6))
     axes[0, 0].plot(gains, uncorrected, color=C_RED, label='未修正：((1+g)/2)²')
-    axes[0, 0].plot(gains, np.ones_like(gains), '--', color=C_GREEN, label='数据除以已知增益 g')
-    axes[0, 0].set(xlabel='第二通道幅度增益 g', ylabel='同相单位源的扫描量')
-    axes[0, 0].set_title('(a) 校准影响绝对量；不按各图峰归一')
+    axes[0, 0].plot(gains, np.ones_like(gains), '--', color=C_GREEN, label='除以已知通道增益 g')
+    axes[0, 0].set(xlabel='第二通道幅度增益 g', ylabel='同相单位源的扫描功率')
+    axes[0, 0].set_title('(a) 通道增益失配对绝对扫描功率的影响')
     axes[0, 0].legend()
     bars = axes[0, 1].bar(np.arange(4), dr, color=[C_GREEN, C_BLUE, C_RED, C_ORANGE])
     axes[0, 1].set(xticks=np.arange(4), xticklabels=['完整', 'DR', 'DR×2', 'DR×25/8'],
-                   ylabel='匹配扫描量', ylim=(0, 1.23))
-    axes[0, 1].set_title('(b) 单源 a=(1,2)：两麦因子 2 不够')
+                   ylabel='匹配扫描功率', ylim=(0, 1.23))
+    axes[0, 1].set_title('(b) 非等幅导向矢量下的对角移除（DR）补偿')
     axes[0, 1].bar_label(bars, labels=['1', '8/25', '16/25', '1'], padding=4)
     bars = axes[1, 0].bar(np.arange(3), fits, color=[C_GREEN, C_BLUE, C_RED])
     axes[1, 0].set(xticks=np.arange(3), xticklabels=['完整 Frobenius', '半三角未加权', '半三角＋截距'],
-                   ylabel='各目标最优的单源系数', ylim=(0, 3.45))
-    axes[1, 0].set_title('(c) a=(1,2)、R=diag(1,10)；目标不同')
+                   ylabel='最优单源强度系数', ylim=(0, 3.05))
+    axes[1, 0].set_title('(c) 不同 CSM 拟合目标给出的单源强度估计')
     axes[1, 0].bar_label(bars, labels=['41/25', '41/21', '87/35'], padding=4)
-    axes[1, 0].text(1, 3.02, '含截距闭式线性回归基准', ha='center', fontsize=FS_SMALL)
     bars = axes[1, 1].bar(np.arange(3), db, color=[C_GREEN, C_BLUE, C_RED])
-    axes[1, 1].set(xticks=np.arange(3), xticklabels=['源量求和后 dB', '扫描量求和后 dB', '错误平均两源 dB'],
+    axes[1, 1].set(xticks=np.arange(3), xticklabels=['源强求和后 dB', '扫描量求和后 dB', '错误平均两源 dB'],
                    ylabel='相对参考量 1 的 dB', ylim=(-4., 3.))
-    axes[1, 1].set_title('(d) 先确定线性量，再求和和取对数')
-    axes[1, 1].bar_label(bars, labels=[f'{value:.4f}'.replace('-', '−') for value in db], padding=4)
+    axes[1, 1].set_title('(d) 线性功率求和后再取 dB vs 错误平均 dB')
+    axes[1, 1].bar_label(bars, labels=[f'{value:+.2f} dB'.replace('-', '−') for value in db], padding=4)
     for ax in axes.ravel():
         ax.grid(axis='y', ls=':', alpha=.3)
         ax.set_axisbelow(True)
-    fig.suptitle('图64  校准、对角处理、拟合目标与汇总口径\n'
-                 '固定解析基准；数字参考量与绝对 Pa²/SPL 分开', fontsize=FS_SUP)
-    fig.tight_layout(rect=(0, 0, 1, .94), h_pad=2., w_pad=2.)
+    fig.suptitle('图64  声学成像中的增益校准、对角移除、拟合目标与汇总口径', fontsize=FS_SUP)
+    fig.tight_layout(rect=(0, 0, 1, .95), h_pad=2., w_pad=2.)
     save(fig, 'fig64_imaging_calibration.png')
 
 
@@ -5154,27 +5535,31 @@ def fig_imaging_objectives():
     fig, axes = plt.subplots(1, 2, figsize=(9., 4.8))
     configurations = (
         (axes[0], scan_squared, [0.065, .085, .12, .17, .22],
-         [.085, .17, .22], [(.845, .042), (1.055, .136), (1.072, .186)],
-         '(a) 扫描平方残差 ‖Pq−b‖²（非负 NNLS）', '1/17 ≈ 0.05882（较优 Δ≈−0.0037）', '1/16 = 0.06250', C_BLUE),
+         [.085, .17, .22], [(.838, .035), (1.062, .142), (1.072, .186)],
+         '(a) 扫描平方残差 ‖Pq−b‖²（非负 NNLS）',
+         '1/17 ≈ 0.059（较优 Δ≈−0.004）', '1/16 = 0.063',
+         (.806, .145), (1.094, .068), C_BLUE),
         (axes[1], csm_squared, [3.13, 3.2, 3.4, 3.65, 3.9],
-         [3.2, 3.4, 3.65], [(1.062, .028), (1.068, .112), (1.050, .188)],
-         '(b) 完整 CSM Frobenius 平方残差', '8128/2601 ≈ 3.12495（Δ≈+0.0138）', '28/9 ≈ 3.11111（最优）', C_GREEN),
+         [3.2, 3.4, 3.65], [(1.062, .028), (1.065, .112), (1.055, .184)],
+         '(b) 完整 CSM Frobenius 平方残差',
+         '8128/2601 ≈ 3.125（Δ≈+0.014）', '28/9 ≈ 3.111（最优）',
+         (.806, .150), (1.094, .078), C_GREEN),
     )
-    for ax, objective, levels, label_levels, manual_pts, title, scan_value, csm_value, color in configurations:
+    for ax, objective, levels, label_levels, manual_pts, title, scan_value, csm_value, pos_scan, pos_csm, color in configurations:
         contours = ax.contour(first, second, objective, levels=levels, colors=color, linewidths=1.1)
         ax.clabel(contours, levels=label_levels, manual=manual_pts, inline=True, fontsize=11.5, fmt='%.3f')
         ax.scatter(*experiment['q_scan'], marker='o', color=C_BLUE, s=70, zorder=5, clip_on=False)
         ax.scatter(*experiment['q_CSM'], marker='s', color=C_GREEN, s=65, zorder=5, clip_on=False)
-        ax.annotate('扫描域 NNLS：q=(16/17, 0)\n'+scan_value,
-                    xy=experiment['q_scan'], xytext=(.806, .152), fontsize=11.5,
+        ax.annotate('NNLS：q=(16/17, 0)\n'+scan_value,
+                    xy=experiment['q_scan'], xytext=pos_scan, fontsize=11.5,
                     ha='left', va='center', zorder=6,
-                    bbox={'facecolor': 'white', 'edgecolor': C_BLUE, 'lw': 0.6, 'alpha': 0.94, 'pad': 2.0},
+                    bbox={'facecolor': 'white', 'edgecolor': C_BLUE, 'lw': 0.65, 'alpha': 0.96, 'pad': 2.0},
                     arrowprops={'arrowstyle': '->', 'color': C_BLUE, 'lw': 1.2,
                                 'connectionstyle': 'arc3,rad=0.22'})
         ax.annotate('GS / CSM：q=(1, 0)\n'+csm_value,
-                    xy=experiment['q_CSM'], xytext=(1.094, .072), fontsize=11.5,
+                    xy=experiment['q_CSM'], xytext=pos_csm, fontsize=11.5,
                     ha='right', va='center', zorder=6,
-                    bbox={'facecolor': 'white', 'edgecolor': C_GREEN, 'lw': 0.6, 'alpha': 0.94, 'pad': 2.0},
+                    bbox={'facecolor': 'white', 'edgecolor': C_GREEN, 'lw': 0.65, 'alpha': 0.96, 'pad': 2.0},
                     arrowprops={'arrowstyle': '->', 'color': C_GREEN, 'lw': 1.2,
                                 'connectionstyle': 'arc3,rad=-0.12'})
         ax.set(xlim=(.8, 1.1), ylim=(0., .2), xlabel='非负格源系数 q₁', ylabel='非负格源系数 q₂',
@@ -5183,11 +5568,8 @@ def fig_imaging_objectives():
         ax.xaxis.label.set_fontsize(12); ax.yaxis.label.set_fontsize(12)
         ax.tick_params(labelsize=11.5)
         ax.grid(ls=':', alpha=.2)
-    fig.suptitle('图75  同一输入，扫描域非负（NNLS）与完整 CSM 拟合的最优点不同', fontsize=14, y=.98)
-    fig.text(.5, .025, '局部非负象限（q₁, q₂ ≥ 0）；两面板分别标本目标值，不跨目标比较数值大小。\n'
-             'R 是给定有效 CSM，并非两格非相干源的真值；边界最小点不等于物理真源。',
-             ha='center', va='bottom', fontsize=12)
-    fig.subplots_adjust(left=.075, right=.985, bottom=.26, top=.81, wspace=.28)
+    fig.suptitle('图75  同一输入，扫描域非负（NNLS）与完整 CSM 拟合的最优点不同', fontsize=14, y=.97)
+    fig.subplots_adjust(left=.08, right=.985, bottom=.14, top=.82, wspace=.28)
     save(fig, 'fig75_imaging_objectives.png',
          extra_metadata={'NumericalReportDigest': report_digest})
 
@@ -5268,7 +5650,7 @@ def fig_distributed_compression():
         ax.bar(x, noise, bottom=target, color=C_BLUE, hatch='//', edgecolor='black', lw=.5, label='解析：噪声残留')
         ax.scatter(x, values, s=64, marker='D', facecolor='white', edgecolor='black', zorder=4, label='实际PCM总误差')
         for i, value in enumerate(values):
-            ax.text(i, value+.022, f'{value:.6f}', ha='center', fontsize=FS_SMALL)
+            ax.text(i, value+.022, f'{value:.3f}', ha='center', fontsize=FS_SMALL)
         ax.set_xticks(x, labels)
         ax.set(ylim=(0, .58))
         if scene == 'white':
@@ -5302,15 +5684,24 @@ def fig_distributed_updates():
         axes[0].scatter(budgets[-1], worst[-1], color=color, marker=mk, s=46, zorder=5)
         axes[1].scatter(budgets[-1], residuals[-1], color=color, marker=mk, s=46, zorder=5)
         traces[name] = run
-    axes[0].axhline(optimum, color='black', ls=':', lw=1.5, label='集中式：同参考NMSE')
-    axes[0].set(ylabel='两节点较大NMSE（各自参考归一化）', ylim=(.10,.49))
-    axes[0].set_title('(a) 广播改变后重组当前有效权重再评分', fontsize=FS_TITLE)
+    axes[0].axhline(optimum, color='black', ls=':', lw=1.5, label='集中式最优 NMSE')
+    axes[0].set(ylabel='两节点较大 NMSE', ylim=(.10,.49))
+    axes[0].set_title('(a) 三种分布式更新策略的输出 NMSE 收敛轨迹', fontsize=FS_TITLE)
     axes[0].legend(loc='upper right', fontsize=FS_SMALL)
     axes[1].axhline(1e-8, color='black', ls=':', lw=1.3)
-    axes[1].set(xlabel='累计节点求解数（含2次初始本地求解）', ylabel='两节点较大相对正规方程残差', ylim=(1e-9, 2), xlim=(2,80))
-    axes[1].set_title('(b) 全局正规方程相对残差（诊断参考）', fontsize=FS_TITLE)
+    axes[1].text(3.2, 2.2e-8, r'收敛阈值 $10^{-8}$', ha='left', va='bottom',
+                 fontsize=FS_SMALL, color=C_MAIN,
+                 bbox=dict(fc='white', ec='none', alpha=0.88, pad=1.0))
+    axes[1].set(xlabel='累计节点求解数（对数刻度，含 2 次初始本地求解）',
+                ylabel='两节点较大相对正规方程残差', ylim=(1e-9, 3))
+    axes[1].set_title('(b) 全局正规方程相对残差收敛轨迹', fontsize=FS_TITLE)
     for ax in axes:
-        ax.grid(ls=':', alpha=.3)
+        ax.set_xscale('log')
+        ax.set_xlim(2.5, 92)
+        ax.set_xticks([3, 4, 6, 10, 16, 28, 50, 80])
+        ax.set_xticklabels(['3', '4', '6', '10', '16', '28', '50', '80'])
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.grid(ls=':', alpha=.3, which='major')
     fig.suptitle('图66  相关噪声下的分布式迭代更新轨迹', fontsize=FS_SUP)
     fig.tight_layout(rect=(0,0,1,.95), h_pad=1.4)
     _distributed_report('figure66_distributed_updates.json', {'model': result['model'], 'trajectories': traces,
@@ -5321,8 +5712,7 @@ def fig_distributed_updates():
 
 def fig_distributed_transport():
     manifest, pcm = _distributed_audio_control()
-    fig, axes = plt.subplots(3, 1, figsize=(9.5, 9.0),
-                             gridspec_kw={'height_ratios': [1.20, 0.85, 1.15]})
+    fig, axes = plt.subplots(2, 1, figsize=(9.4, 6.4), layout='constrained')
     rows = {}
     keys = ['compressed_white', 'clock_misaligned_white', 'clock_linear_corrected_white']
     x = np.arange(3)
@@ -5335,43 +5725,36 @@ def fig_distributed_transport():
         c = manifest['samples'][key]['float_components']['steady']
         rows[key] = {'float_components': c, 'pcm': pcm[key]['steady']}
     values = [pcm[k]['steady']['nmse'] for k in keys]
-    axes[0].scatter(x, values, marker='D', facecolor='white', edgecolor='black', s=66, zorder=4, label='实际PCM总误差')
+    axes[0].scatter(x, values, marker='D', facecolor='white', edgecolor='black', s=66, zorder=4, label='实际 PCM 总误差')
     for i, value in enumerate(values):
-        axes[0].text(i, value+.026, f'{value:.6f}', ha='center', fontsize=FS_SMALL)
-    axes[0].set_xticks(x, ['同步固定压缩', '远端快100ppm', '已知速率线性校正'])
-    axes[0].set(ylabel='稳窗NMSE（28800点）', ylim=(0,.53))
+        axes[0].text(i, value+.026, f'{value:.3f}', ha='center', fontsize=FS_SMALL)
+    axes[0].set_xticks(x, ['同步固定压缩', '远端快 100 ppm', '已知速率线性校正'])
+    axes[0].set(ylabel='稳窗 NMSE（28800 点）', ylim=(0, .52))
     axes[0].set_title('(a) 采样率偏移（100 ppm）与已知速率线性校正', fontsize=FS_TITLE)
     axes[0].legend(loc='upper right', fontsize=FS_SMALL)
-    # Cross powers are signed, and cannot be silently folded into a positive stack.
+
+    # Retain exact signed cross-term computation for figure67_distributed_transport.json.
     signed = []
     for key in keys:
         c = rows[key]['float_components']; power = c['reference_power']
         signed.append([c['other_error_power']/power, (c['target_noise_cross_power']+c['target_other_cross_power']+c['noise_other_cross_power'])/power])
-    signed_scaled = np.array(signed) * 1e5
-    for column, label, offset, color, hatch in [(0,'其他分量功率',-.16,C_PURPLE,''),(1,'三项交叉功率之和',.16,C_GREEN,'//')]:
-        axes[1].bar(x+offset, signed_scaled[:,column], width=.3, color=color, hatch=hatch, edgecolor='black', lw=.5, label=label)
-    axes[1].axhline(0,color='black',lw=.8)
-    axes[1].set_xticks(x, ['同步固定压缩', '远端快100ppm', '已知速率线性校正'])
-    axes[1].set(ylabel=r'功率 / 目标功率（$\times 10^{-5}$）')
-    axes[1].set_title('(b) 剩余分量与有符号交叉功率（不可省略交叉项）', fontsize=FS_TITLE)
-    axes[1].legend(loc='lower right',fontsize=FS_SMALL)
+
     packet_keys = ['packet_zerofill_white', 'packet_local_fallback_white']
     for i, key in enumerate(packet_keys):
         rows[key] = {'float_components': manifest['samples'][key]['float_components'], 'pcm': pcm[key]}
-    for window, label, offset, color, hatch in [('steady','整个稳窗：28800点',-.17,C_BLUE,''),('packet','缺口内：800点',.17,C_ORANGE,'//')]:
+    for window, label, offset, color, hatch in [('steady','整个稳窗：28800 点',-.17,C_BLUE,''),('packet','缺口内：800 点',.17,C_ORANGE,'//')]:
         vals = [pcm[k][window]['nmse'] for k in packet_keys]
         positions = np.arange(2)+offset
-        axes[2].bar(positions,vals,width=.32,color=color,hatch=hatch,edgecolor='black',lw=.5,label=label)
-        for i,value in zip(positions,vals):
-            axes[2].text(i,value+.018,f'{value:.6f}',ha='center',fontsize=FS_SMALL)
-    axes[2].set_xticks([0,1],['远端补零，保留接收系数','显式回退本地MWF'])
-    axes[2].set(ylabel='实际PCM NMSE（同窗参考）',ylim=(0,.92))
-    axes[2].set_title('(c) 同一 5 包缺口：整段稳窗与缺口内评分对比',fontsize=FS_TITLE)
-    axes[2].legend(loc='upper right',fontsize=FS_SMALL)
+        axes[1].bar(positions,vals,width=.32,color=color,hatch=hatch,edgecolor='black',lw=.5,label=label)
+        for pos,value in zip(positions,vals):
+            axes[1].text(pos,value+.022,f'{value:.3f}',ha='center',fontsize=FS_SMALL)
+    axes[1].set_xticks([0,1],['远端补零（保留接收系数）','显式回退本地 MWF'])
+    axes[1].set(ylabel='实际 PCM NMSE',ylim=(0,.88))
+    axes[1].set_title('(b) 5 包丢包缺口：整段稳窗与缺口内误差对比',fontsize=FS_TITLE)
+    axes[1].legend(loc='upper right',fontsize=FS_SMALL)
     for ax in axes:
         ax.grid(axis='y',ls=':',alpha=.3)
-    fig.suptitle('图67  时钟偏移与丢包缺口对分布式增强的影响（共同导出增益 1）',fontsize=FS_SUP)
-    fig.tight_layout(rect=(0,0,1,.96),h_pad=1.6)
+    fig.suptitle('图67  时钟偏移与丢包缺口对分布式增强的影响',fontsize=FS_SUP)
     report = _distributed_report('figure67_distributed_transport.json', {'rows': rows, 'clock': manifest['float_clock_control'],
         'parameters': manifest['parameters'], 'cross_terms': signed, 'scope': 'known-rate SRC and two fixed missing-packet policies; not blind synchronization or network measurements'}, manifest)
     save(fig,'fig67_distributed_transport.png',{'AudioManifestDigest':report['audio_manifest_sha256']})

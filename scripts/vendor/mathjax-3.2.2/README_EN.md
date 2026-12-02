@@ -2,9 +2,7 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-**[简体中文](README.md)**
-
-This directory supplies offline math-rendering assets for `scripts/build_pdf.py` when printing the combined monograph PDF. Formulas are rendered into SVG glyph paths by MathJax 3.2.2 and annotated with complete MathML structural descriptions using the English rule set of Speech Rule Engine (SRE) 4.0.6. The static course website continues to load its online formula assets through its own site builder. Versions here are pinned strictly for deterministic build reproduction; we do not claim that they are the latest upstream releases.
+This directory supplies offline math-rendering assets for `scripts/build_pdf.py` and `scripts/build_pdf_en.py` when printing the Chinese and English combined monograph PDFs. Formulas are rendered into SVG glyph paths by MathJax 3.2.2 and annotated with complete MathML structural descriptions using the English rule set of Speech Rule Engine (SRE) 4.0.6. The static course websites continue to load their online formula assets through their own site builders. Versions here are pinned strictly for deterministic build reproduction; we do not claim that they are the latest upstream releases.
 
 ## Official Provenance and Licenses
 
@@ -25,7 +23,7 @@ The English speech rules come from the [official SRE 4.0.6 npm tarball](https://
 
 ## Build Verification and Assistive-Text Boundaries
 
-Run `.venv/bin/python scripts/build_pdf.py --build-date 2026-10-05` from the repository root; see the [Build Toolchain Guide](../../README_EN.md) for the complete workflow. `check_mathjax_assets` verifies the full SHA-256 digests of the main SVG script, the `boldsymbol` extension, the SRE browser interface, rule maps, SRE license, and the unit-metric font, and additionally checks the presence of the MathJax license file. Any missing file or digest mismatch aborts the build immediately. When headless Chrome loads the metric font and the `base`/`en` rule maps at runtime, it re-verifies their full byte digests and tests rule initialization against a fixed fraction control—merely awaiting `ready` or checking for a non-empty string would miss silent degradation when `base.json` is absent.
+Run `.venv/bin/python scripts/build_pdf.py --build-date 2026-10-05` or `.venv/bin/python scripts/build_pdf_en.py --build-date 2026-10-05` from the repository root; see the [Build Toolchain Guide](../../README_EN.md) for the complete workflow. `check_mathjax_assets` verifies the full SHA-256 digests of the main SVG script, the `boldsymbol` extension, the SRE browser interface, rule maps, SRE license, and the unit-metric font, and additionally checks the presence of the MathJax license file. Any missing file or digest mismatch aborts the build immediately. When headless Chrome loads the metric font and the `base`/`en` rule maps at runtime, it re-verifies their full byte digests and tests rule initialization against a fixed fraction check—merely awaiting `ready` or checking for a non-empty string would miss silent degradation when `base.json` is absent.
 
 SVG path dimensions are expressed in TeX `ex` units, whose nominal x-height is `0.442em`. Inheriting CJK body fonts directly would inflate formula metrics and trigger whole-book page scaling during printing; therefore, the original `MathJax_Math-Regular.woff` is applied strictly to formula pre-measurement and SVG containers, with synthetic bold/italic disabled and actual font loading awaited prior to layout. Body prose remains `16px`, formulas inherit the font size of their enclosing paragraph or table cell, and CJK `<text>` nodes inside SVGs use the CJK body font. This WOFF file serves solely for unit and width calibration—visible mathematical glyphs are still drawn from SVG vector paths, and forcibly shrinking outer SVG bounding boxes to fit page width is never treated as valid mathematical typesetting.
 

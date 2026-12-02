@@ -115,23 +115,37 @@ class Chapter00MarkdownAndPublicationTests(unittest.TestCase):
     def test_markdown_structure_banners_headings_and_line_budget(self):
         lines = self.text.splitlines()
         self.assertGreaterEqual(len(lines), 1150)
-        self.assertLessEqual(len(lines), 1750)
-        self.assertTrue(any(line.startswith("> 本篇是第 0 章（正文与扩展专题共 16 章，即第 0～15 章") for line in lines[:5]))
-        self.assertIn("导读首页：[00_overview.md](00_overview.md) ｜ 下一篇：[01_problem-definition.md](01_problem-definition.md)", self.text)
-        self.assertEqual(lines[-1].strip(), "> 📄 本篇信息：配图 4 张 ｜ [回首页](00_overview.md)")
+        self.assertLessEqual(len(lines), 3800)
+        self.assertTrue(any(line.startswith("> 第 0 章 · 前篇：[15 分钟入门指南](00a_quickstart.md)") for line in lines[:5]))
+        self.assertIn("后篇：[第 1 章 问题定义](01_problem-definition.md) ｜ [附录 C 进阶数学工具箱](18_appendix-advanced-math.md)", self.text)
+        self.assertEqual(lines[-1].strip(), "> 📄 本篇信息：配图 9 张 ｜ [回首页](00_overview.md)")
 
         headings = qc.markdown_headings(self.text)
         h2 = [t for lvl, t in headings if lvl == 2]
         h3 = [t for lvl, t in headings if lvl == 3]
         self.assertEqual(h2, ["0. 全书数学基础与信号分析预备"])
-        self.assertEqual(len(h3), 9)
-        for idx in range(1, 10):
+        self.assertEqual(len(h3), 6)
+        for idx in range(1, 7):
             self.assertTrue(h3[idx - 1].startswith(f"0.{idx} "), msg=h3[idx - 1])
 
         found_ex = qc.exercise_ids_from_markdown(self.text)
         self.assertEqual(found_ex, list(ex00.EXERCISE_IDS))
         for idx in range(1, 17):
             self.assertIn(f'<a id="e00-{idx:02d}"></a>', self.text)
+
+        # Verify Appendix C (Gate 3 advanced math toolbox split from Ch 00)
+        app_c_text = (ROOT / "chapters/18_appendix-advanced-math.md").read_text(encoding="utf-8")
+        app_c_lines = app_c_text.splitlines()
+        self.assertEqual(app_c_lines[-1].strip(), "> 📄 本篇信息：配图 5 张 ｜ [回导读](00_overview.md)")
+        app_c_heads = qc.markdown_headings(app_c_text)
+        app_c_h3 = [t for lvl, t in app_c_heads if lvl == 3]
+        app_c_h4 = [t for lvl, t in app_c_heads if lvl == 4]
+        self.assertEqual(len(app_c_h3), 6)
+        self.assertEqual(len(app_c_h4), 21)
+        for idx in range(1, 7):
+            self.assertTrue(app_c_h3[idx - 1].startswith(f"18.{idx} "), msg=app_c_h3[idx - 1])
+        app_c_figs = qc.extract_figure_references(app_c_text)
+        self.assertEqual([num for _, _, num in app_c_figs], [119, 117, 121, 122, 89])
 
     def test_formulas_cross_links_tables_and_style_guards(self):
         self.assertEqual(qc.source_control_character_issues(self.text), [])
@@ -168,7 +182,7 @@ class Chapter00MarkdownAndPublicationTests(unittest.TestCase):
         self.assertEqual(ch00_sec_issues, [])
 
         fig_refs = qc.extract_figure_references(self.text)
-        self.assertEqual([num for _, _, num in fig_refs], [84, 85, 86, 87])
+        self.assertEqual([num for _, _, num in fig_refs], [88, 116, 84, 118, 85, 86, 120, 123, 87])
 
     def test_figures_reports_permissions_and_exercise_numerical_alignment(self):
         self.assertEqual(verify_ch00_figures_and_reports(ROOT), [])

@@ -16,6 +16,8 @@ SHARED_SCRIPTS = (
     "make_reference_figures.py", "make_delay_figures.py", "make_css_figures.py",
     "make_tracking_figures.py", "make_channel_figures.py", "make_selection_figures.py",
     "make_wearable_figures.py", "make_tse_figures.py", "make_math_figures.py",
+    "make_concept_figures.py", "concept_figures_part1.py", "concept_figures_part2.py",
+    "concept_figures_part3.py",
     "figure_report_contracts.py", "portable_figure_report_checks.py",
     "pdf_input_identity.py",
     "quality_check.py",

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "exercise_id": "E09-19",
-  "script_sha256": "1edddfcaf09aba08a340855b217df4906d9b55759951410ef9f8a4147dbbdc02",
+  "script_sha256": "bf66dca160a4313d7cae48589a4cbdf5447ccac8062c1a651a3fee2bf10e366f",
   "source_sha256": {
-    "scripts/make_tracking_figures.py": "1edddfcaf09aba08a340855b217df4906d9b55759951410ef9f8a4147dbbdc02",
+    "scripts/make_tracking_figures.py": "bf66dca160a4313d7cae48589a4cbdf5447ccac8062c1a651a3fee2bf10e366f",
     "codes/chapters/ch09/core/lifecycle.py": "c5c235c3776e5e34dc96738bb6699a02f101d026247e996b225aadc8839da1e2",
     "codes/chapters/ch09/examples/tracking_lifecycle_demo.py": "bef3b160d6bb652a1f15199100bae52e0bcf42ff59fffbab09fe195a244d6e6a",
     "codes/chapters/ch09/examples/chapter09_tracking_audio.py": "bb128dbb499063a87849d1b8d2db86cc39dae966c69a792d1734b2dc21433aa3",

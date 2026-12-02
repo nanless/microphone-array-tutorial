@@ -65,24 +65,36 @@ class ResearchQualityTests(unittest.TestCase):
         self.assertEqual(self.issues(), [])
 
     def test_explicit_baselines_preserve_tutorial_pdf_and_figure_counts(self):
-        self.assertEqual(quality.EXPECTED_CHAPTER_COUNT, 19)
-        self.assertEqual(quality.EXPECTED_SECTION_COUNT, 173)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNT, 840)
-        self.assertEqual(quality.EXPECTED_OUTLINE_ITEM_COUNT, 1032)
-        self.assertEqual(quality.EXPECTED_FIGURE_NUMBERS, set(range(1, 88)))
+        self.assertEqual(quality.EXPECTED_CHAPTER_COUNT, 21)
+        self.assertEqual(quality.EXPECTED_SECTION_COUNT, 178)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNT, 861)
+        self.assertEqual(quality.EXPECTED_OUTLINE_ITEM_COUNT, 1060)
+        self.assertEqual(quality.EXPECTED_FIGURE_NUMBERS, set(range(1, 127)))
         self.assertEqual(quality.EXPECTED_EXERCISE_COUNT, 360)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['00_math-foundations.md'], 48)
+        self.assertEqual(quality.EXPECTED_SECTION_COUNTS['00a_quickstart.md'], 4)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['00_math-foundations.md'], 39)
         self.assertEqual(quality.EXPECTED_EXERCISE_COUNTS['00_math-foundations.md'], 16)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['09_source-tracking.md'], 61)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['02_basics-signal-model.md'], 47)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['04_doa-estimation.md'], 50)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['05_beamforming.md'], 42)
+        self.assertEqual(quality.EXPECTED_SECTION_COUNTS['06_aec.md'], 11)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['06_aec.md'], 67)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['07_wpe-dereverberation.md'], 54)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['09_source-tracking.md'], 64)
+        self.assertEqual(quality.EXPECTED_SECTION_COUNTS['10_engineering-practice.md'], 9)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['12_acoustic-imaging.md'], 69)
         self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['17_appendix-guide.md'], 29)
         self.assertEqual(quality.EXPECTED_EXERCISE_COUNTS['17_appendix-guide.md'], 13)
         self.assertEqual(quality.EXPECTED_SECTION_COUNTS['13_distributed-enhancement.md'], 17)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['13_distributed-enhancement.md'], 64)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['13_distributed-enhancement.md'], 61)
         self.assertEqual(quality.EXPECTED_SECTION_COUNTS['14_spatial-wearable-arrays.md'], 12)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['14_spatial-wearable-arrays.md'], 46)
-        self.assertEqual(quality.EXPECTED_SECTION_COUNTS['15_target-extraction-diarization.md'], 11)
-        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['15_target-extraction-diarization.md'], 42)
-        self.assertEqual(quality.EXPECTED_RESEARCH_PAGE_COUNT, 6)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['14_spatial-wearable-arrays.md'], 47)
+        self.assertEqual(quality.EXPECTED_SECTION_COUNTS['15_target-extraction-diarization.md'], 10)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['15_target-extraction-diarization.md'], 41)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['16_appendix-symbols-math.md'], 26)
+        self.assertEqual(quality.EXPECTED_SECTION_COUNTS['18_appendix-advanced-math.md'], 6)
+        self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['18_appendix-advanced-math.md'], 21)
+        self.assertEqual(quality.EXPECTED_RESEARCH_PAGE_COUNT, 7)
         self.assertEqual(quality.EXPECTED_RESEARCH_PAGES, (
             ("README.md", "index.html"),
             ("01_spatial_and_tracking.md", "01_spatial_and_tracking.html"),
@@ -90,6 +102,7 @@ class ResearchQualityTests(unittest.TestCase):
             ("03_industrial_deployment.md", "03_industrial_deployment.html"),
             ("04_source_reproduction.md", "04_source_reproduction.html"),
             ("05_exercises_and_audio.md", "05_exercises_and_audio.html"),
+            ("06_frontier_and_verification.md", "06_frontier_and_verification.html"),
         ))
 
     def test_missing_page_fails_without_file_read_crash(self):

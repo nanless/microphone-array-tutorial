@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "known-statistics finite teaching controls; not blind DANSE or industrial performance",
   "source_sha256": {
-    "scripts/make_figures.py": "0157fc2c9fc9ee0a2d0bba7810a9603b22aa5a24d327a8895ef14412a2fb2fec",
+    "scripts/make_figures.py": "42a8dd2de38e9559af6db8dca6656b8ae7fe80fb27f0f3672e536caae0c118b4",
     "codes/chapters/ch13/core/distributed.py": "0faf633fdba911a58b8ddc3a7fab9124336f8946ccfece5bd48ee1aea855cc2f",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch04/core/covariance.py": "1fd3d333bb3963bdf81cefe79de3270a485066c57f8b37138e54f1e63ce62a63",

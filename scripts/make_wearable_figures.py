@@ -409,7 +409,7 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     low_anchor = cross_modal_mvdr_mmse(2.0, np.diag([4.0, 0.04]), phi_s=1.0)
     high_anchor = cross_modal_mvdr_mmse(0.1, np.diag([0.05, 0.04]), phi_s=1.0)
 
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.7), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.9), constrained_layout=True)
 
     axes[0, 0].plot(
         f_coh, coh["acoustic_diffuse_coherence"], color=C_BLUE, linewidth=2.0, marker="o", markevery=28, markersize=4.5, label="三维扩散声场 sinc(2fd/c)"
@@ -439,23 +439,7 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     )
     axes[0, 1].legend(loc="upper right", framealpha=0.96)
 
-    # Panel (c): Actual PCM16 waveform excerpt [1600, 1696) = 6 ms
-    start, count = 1600, 96
-    t_ms = np.arange(count) / 16000.0 * 1000.0
-    axes[1, 0].plot(t_ms, signals["wearable_air_wind_2ch"][0, start : start + count], color=C_RED, alpha=0.55, linestyle="--", label="外麦受风")
-    axes[1, 0].plot(t_ms, signals["wearable_inear_equalized"][0, start : start + count], color=C_ORANGE, alpha=0.75, linestyle=":", label="内麦朴素逆均衡")
-    axes[1, 0].plot(t_ms, signals["wearable_clean_ref"][0, start : start + count], color=C_MAIN, linewidth=2.0, label="干净参考")
-    axes[1, 0].plot(t_ms, signals["wearable_fused_output"][0, start : start + count], color=C_GREEN, linestyle="-.", linewidth=1.8, label="MVDR 融合")
-    axes[1, 0].set(
-        title="(c) 实际 PCM 解码波形片段（第 1600 点起）",
-        xlabel="相对时间 / ms",
-        ylabel="数字幅度",
-        xlim=(0.0, t_ms[-1]),
-        ylim=(-0.44, 0.76),
-    )
-    axes[1, 0].legend(ncol=2, loc="upper right", framealpha=0.96)
-
-    # Panel (d): Actual PCM16 steady-window reference MSE comparison
+    # Panel (c): Clean 2-frequency spectral target gain comparison (replaces 6-ms sine tangle)
     keys_d = (
         "wearable_air_wind_2ch",
         "wearable_inear_occluded",
@@ -465,31 +449,68 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     labels_d = ["外麦受风", "内麦未均衡", "朴素逆均衡", "MVDR 融合"]
     colors_d = [C_RED, C_PURPLE, C_ORANGE, C_GREEN]
     hatches_d = ["///", "\\\\\\", "xxx", ""]
+
+    ref_tones = np.asarray(manifest["samples"]["wearable_clean_ref"]["pcm_measurements"]["tone_projections_ch0_real_imag"])
+    ref_tone_mag = np.hypot(ref_tones[:, 0], ref_tones[:, 1])
+    gain_250, gain_4000 = [], []
+    for k in keys_d:
+        tp = np.asarray(manifest["samples"][k]["pcm_measurements"]["tone_projections_ch0_real_imag"])
+        mags = np.hypot(tp[:, 0], tp[:, 1])
+        gain_250.append(float(mags[0] / ref_tone_mag[0]))
+        gain_4000.append(float(mags[1] / ref_tone_mag[1]))
+
+    xc = np.arange(len(keys_d))
+    wc = 0.34
+    bars_lo = axes[1, 0].bar(xc - wc / 2, gain_250, width=wc, color=C_BLUE, edgecolor=C_MAIN,
+                             linewidth=0.7, alpha=0.86, label="250 Hz（低频）")
+    bars_hi = axes[1, 0].bar(xc + wc / 2, gain_4000, width=wc, color=C_ORANGE, edgecolor=C_MAIN,
+                             linewidth=0.7, hatch="/", alpha=0.86, label="4000 Hz（高频）")
+    axes[1, 0].axhline(1.0, color=C_MAIN, linestyle="--", linewidth=1.2, zorder=3, label="无失真基准 1.0")
+    for bar, val in zip(bars_lo, gain_250):
+        axes[1, 0].text(bar.get_x() + bar.get_width() / 2, val + 0.05, f"{val:.2f}",
+                        ha="center", va="bottom", fontsize=9.2)
+    for bar, val in zip(bars_hi, gain_4000):
+        axes[1, 0].text(bar.get_x() + bar.get_width() / 2, val + 0.05, f"{val:.2f}",
+                        ha="center", va="bottom", fontsize=9.2)
+    axes[1, 0].set(
+        title="(c) 双频目标幅度保持比（250 Hz / 4 kHz）",
+        xticks=xc,
+        xticklabels=labels_d,
+        ylabel="相对目标幅度增益",
+        xlim=(-0.55, 3.55),
+        ylim=(0.0, 2.95),
+    )
+    axes[1, 0].legend(ncol=2, loc="upper right", framealpha=0.96, columnspacing=0.8, handlelength=1.4)
+
+    # Panel (d): Clean MSE breakdown (×10^-3) into target distortion + residual noise (2-3 sig figs)
     pcm_mses = [manifest["samples"][k]["pcm_measurements"]["reference_mse_ch0"] for k in keys_d]
     ana_mses = [manifest["samples"][k]["analytic_expectations"]["reference_mse_ch0"] for k in keys_d]
+    dist_m = [manifest["samples"][k]["analytic_expectations"]["target_distortion_power"] * 1e3 for k in keys_d]
+    noise_m = [manifest["samples"][k]["analytic_expectations"]["residual_noise_power"] * 1e3 for k in keys_d]
+    pcm_m = [v * 1e3 for v in pcm_mses]
 
     xd = np.arange(len(keys_d))
-    for i, (val, color, hatch) in enumerate(zip(pcm_mses, colors_d, hatches_d)):
-        axes[1, 1].bar(
-            xd[i], val, color=color, edgecolor=C_MAIN, linewidth=0.85, hatch=hatch, alpha=0.82
-        )
-    for i, a_val in enumerate(ana_mses):
-        axes[1, 1].plot([i - 0.34, i + 0.34], [a_val, a_val], color="white", linewidth=3.4, zorder=4)
-        axes[1, 1].plot(
-            [i - 0.34, i + 0.34], [a_val, a_val], "k--", linewidth=1.8, zorder=5,
-            label="解析期望 MSE" if i == 0 else None,
-        )
-        axes[1, 1].text(i, pcm_mses[i] + max(pcm_mses) * 0.045, f"{pcm_mses[i]:.5f}", ha="center")
-    bar_proxy = Patch(facecolor="#D0D4D9", edgecolor=C_MAIN, hatch="///", linewidth=0.85, label="柱高：实际 PCM 稳窗 MSE")
-    ana_handle, _ = axes[1, 1].get_legend_handles_labels()
+    axes[1, 1].bar(xd, dist_m, width=0.50, color=C_PURPLE, edgecolor=C_MAIN, linewidth=0.7,
+                   hatch="\\", alpha=0.86, label="目标失真")
+    axes[1, 1].bar(xd, noise_m, width=0.50, bottom=dist_m, color=C_RED, edgecolor=C_MAIN,
+                   linewidth=0.7, hatch="/", alpha=0.82, label="残余噪声")
+    axes[1, 1].plot(xd, pcm_m, "ko", markersize=5.5, zorder=5, label="实测总 MSE")
+    for i, val in enumerate(pcm_m):
+        lbl = f"{val:.2f}" if val < 10.0 else f"{val:.1f}"
+        axes[1, 1].text(i, val + 0.85, lbl, ha="center", va="bottom", fontsize=10.0)
+    axes[1, 1].annotate("融合降噪\n−18.3 dB", xy=(3.0, 3.3), xytext=(3.0, 12.2),
+                        ha="center", va="center", color=C_GREEN, fontsize=9.8, fontweight=600,
+                        bbox=dict(fc="#FAF9F6", ec=C_GREEN, lw=0.8, boxstyle="round,pad=0.25"),
+                        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.2))
     axes[1, 1].set(
-        title="(d) 稳窗 [1600, 30400) 实际 PCM 参考误差",
+        title=r"(d) 稳窗参考误差分解（MSE $\times 10^{-3}$）",
         xticks=xd,
         xticklabels=labels_d,
-        ylabel="均方误差 MSE",
-        ylim=(0.0, max(pcm_mses) * 1.48),
+        ylabel=r"均方误差 MSE / $10^{-3}$",
+        xlim=(-0.55, 3.55),
+        ylim=(0.0, 30.0),
     )
-    axes[1, 1].legend(handles=[ana_handle[0], bar_proxy], loc="upper right", framealpha=0.96)
+    axes[1, 1].legend(ncol=3, loc="upper center", framealpha=0.96, handlelength=1.2, columnspacing=0.7, handletextpad=0.35)
 
     for ax in axes.flat:
         ax.grid(True, alpha=0.22)
@@ -525,107 +546,106 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     delays_ms = np.geomspace(0.05, 8.0, 160)
     first_notches_hz = 1000.0 / (2.0 * delays_ms)
 
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 8.3), constrained_layout=True)
+    fig = plt.figure(figsize=(9.2, 6.6), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.22, 0.90])
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_c = fig.add_subplot(gs[1, :])
 
     gain_2ms_db = 10.0 * np.log10(np.maximum(ht_2ms["power_gain"], 1e-3))
     gain_100us_db = 10.0 * np.log10(np.maximum(ht_100us["power_gain"], 1e-3))
     for f_notch in (750.0, 1250.0, 1750.0, 2250.0, 2750.0, 3250.0, 3750.0, 4250.0):
-        axes[0, 0].axvline(f_notch, color="0.68", linestyle=":", linewidth=1.0, zorder=1)
-    axes[0, 0].plot(freqs, gain_2ms_db, color=C_RED, linewidth=1.8, label="延迟 τ = 2.0 ms")
-    axes[0, 0].plot(freqs, gain_100us_db, color=C_BLUE, linestyle="--", linewidth=2.0, label="超低延迟 τ = 0.1 ms")
-    axes[0, 0].axvline(250.0, color=C_MAIN, linestyle=":", linewidth=1.6, zorder=2, label="首陷波 250 Hz（及奇次倍）")
-    axes[0, 0].set_title("(a) 通透模式漏声叠加功率增益频响", pad=60)
-    axes[0, 0].set(
+        ax_a.axvline(f_notch, color="0.68", linestyle=":", linewidth=1.0, zorder=1)
+    ax_a.plot(freqs, gain_2ms_db, color=C_RED, linewidth=1.8, label="延迟 τ = 2.0 ms")
+    ax_a.plot(freqs, gain_100us_db, color=C_BLUE, linestyle="--", linewidth=2.0, label="超低延迟 τ = 0.1 ms")
+    ax_a.axvline(250.0, color=C_MAIN, linestyle=":", linewidth=1.6, zorder=2, label="首陷波 250 Hz（及奇次倍）")
+    ax_a.set_title("(a) 通透模式漏声叠加功率增益频响", pad=54)
+    ax_a.set(
         xlabel="频率 / Hz",
         ylabel="叠加功率增益 / dB",
         xlim=(0.0, 4500.0),
         ylim=(-30.0, 9.5),
         yticks=[-30, -20, -10, 0, 6],
     )
-    axes[0, 0].legend(
+    ax_a.legend(
         ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.02),
         framealpha=0.96, handlelength=1.4, columnspacing=0.8,
     )
 
-    axes[0, 1].loglog(delays_ms, first_notches_hz, color=C_PURPLE, linewidth=2.2, label=r"首梳状陷波 $f_0 = 1/(2\tau)$")
-    axes[0, 1].scatter([0.1, 2.0], [5000.0, 250.0], color=C_MAIN, zorder=5)
-    axes[0, 1].axhline(4000.0, color=C_GREEN, linestyle="--", label="语音主频带上限 4 kHz")
-    axes[0, 1].axvline(0.125, color=C_GREEN, linestyle=":", linewidth=1.2, zorder=2)
-    axes[0, 1].annotate(
+    ax_b.loglog(delays_ms, first_notches_hz, color=C_PURPLE, linewidth=2.2, label=r"首梳状陷波 $f_0 = 1/(2\tau)$")
+    ax_b.scatter([0.1, 2.0], [5000.0, 250.0], color=C_MAIN, zorder=5)
+    ax_b.axhline(4000.0, color=C_GREEN, linestyle="--", label="语音主频带上限 4 kHz")
+    ax_b.axvline(0.125, color=C_GREEN, linestyle=":", linewidth=1.2, zorder=2)
+    ax_b.annotate(
         "(0.1 ms, 5 kHz)",
         xy=(0.1, 5000.0),
         xytext=(0.24, 8600.0),
-        fontsize=8.6,
+        fontsize=8.8,
         color=C_MAIN,
         bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8),
         arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=1.0),
     )
-    axes[0, 1].annotate(
+    ax_b.annotate(
         "(2.0 ms, 250 Hz)",
         xy=(2.0, 250.0),
         xytext=(1.75, 860.0),
-        fontsize=8.6,
+        fontsize=8.8,
         color=C_MAIN,
         bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8),
         arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=1.0),
     )
-    axes[0, 1].text(
+    ax_b.text(
         0.14, 72.0, r"$\tau=0.125\ \mathrm{ms}$",
-        fontsize=8.5, color=C_GREEN, ha="left", va="bottom",
+        fontsize=8.8, color=C_GREEN, ha="left", va="bottom",
         bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.6),
     )
-    axes[0, 1].set_title("(b) 处理延迟 τ 与首个相消陷波位置", pad=60)
-    axes[0, 1].set(
+    ax_b.set_title("(b) 处理延迟 τ 与首个相消陷波位置", pad=54)
+    ax_b.set(
         xlabel="两路相对到达延迟 τ / ms（对数轴）",
         ylabel="首个相消陷波频率 f₀ / Hz",
         xlim=(0.05, 8.0),
         ylim=(50.0, 15000.0),
     )
-    axes[0, 1].legend(
+    ax_b.legend(
         ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.02),
         framealpha=0.96, handlelength=1.4,
     )
 
-    # Panel (c): Actual PCM16 waveform excerpt [1632, 1760) = 8 ms (2 full cycles of 250 Hz!)
-    start, count = 1632, 128
-    t_ms = np.arange(count) / 16000.0 * 1000.0
-    axes[1, 0].plot(t_ms, signals["wearable_clean_ref"][0, start : start + count], color=C_BLUE, linewidth=1.9, label="干净直达参考")
-    axes[1, 0].plot(
-        t_ms, signals["wearable_hearthrough_comb"][0, start : start + count], color=C_RED, linestyle="--", linewidth=1.8, label="直达 + 2 ms 延迟叠加"
-    )
-    axes[1, 0].set(
-        title="(c) 实际 PCM 波形：250 Hz 相消与 4 kHz 倍增",
-        xlabel="自第 1632 点起的时间 / ms",
-        ylabel="数字幅度",
-        xlim=(0.0, t_ms[-1]),
-        ylim=(-0.26, 0.39),
-    )
-    axes[1, 0].legend(loc="upper right")
-
-    # Panel (d): Actual PCM16 tone projection magnitudes at 250 Hz and 4000 Hz
+    # Panel (c): Clean 2-frequency spectral amplitude & comb gain verification (replaces 8-ms red wall)
     ref_proj = np.asarray(manifest["samples"]["wearable_clean_ref"]["pcm_measurements"]["tone_projections_ch0_real_imag"])
     ht_proj = np.asarray(manifest["samples"]["wearable_hearthrough_comb"]["pcm_measurements"]["tone_projections_ch0_real_imag"])
     ref_mag = np.hypot(ref_proj[:, 0], ref_proj[:, 1])
     ht_mag = np.hypot(ht_proj[:, 0], ht_proj[:, 1])
 
     x2 = np.arange(2)
-    w_bar = 0.28
-    axes[1, 1].bar(x2 - w_bar / 2, ref_mag, width=w_bar, color=C_BLUE, edgecolor=C_MAIN, linewidth=0.85, alpha=0.85, label="直达参考 PCM 幅度")
-    axes[1, 1].bar(x2 + w_bar / 2, ht_mag, width=w_bar, color=C_RED, edgecolor=C_MAIN, linewidth=0.85, hatch="///", alpha=0.85, label="2 ms 叠加 PCM 幅度")
+    w_bar = 0.24
+    ax_c.bar(x2 - w_bar / 2, ref_mag, width=w_bar, color=C_BLUE, edgecolor=C_MAIN,
+             linewidth=0.8, alpha=0.86, label="直达参考幅度")
+    ax_c.bar(x2 + w_bar / 2, ht_mag, width=w_bar, color=C_RED, edgecolor=C_MAIN,
+             linewidth=0.8, hatch="/", alpha=0.86, label="2 ms 漏声叠加幅度")
     for idx_b, val in enumerate(ref_mag):
-        axes[1, 1].text(idx_b - w_bar / 2, val + 0.008, f"{val:.4f}", ha="center")
+        ax_c.text(idx_b - w_bar / 2, val + 0.008, f"{val:.2f}", ha="center", va="bottom", fontsize=10.5)
     for idx_b, val in enumerate(ht_mag):
-        axes[1, 1].text(idx_b + w_bar / 2, val + 0.008, f"{val:.4f}", ha="center")
-    axes[1, 1].set(
-        title="(d) 稳窗实际 PCM 双频投影峰值幅度",
+        ax_c.text(idx_b + w_bar / 2, val + 0.008, f"{val:.2f}", ha="center", va="bottom", fontsize=10.5)
+    ax_c.annotate("半波长反相相消\n增益 0×（陷波）", xy=(0 + w_bar / 2, 0.036), xytext=(0.15, 0.145),
+                  ha="center", va="center", color=C_RED, fontsize=9.8,
+                  bbox=dict(fc="#FAF9F6", ec=C_RED, lw=0.8, boxstyle="round,pad=0.28"),
+                  arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.1))
+    ax_c.annotate("8 周期同相叠加\n增益 2.0×（+6.0 dB）", xy=(1 + w_bar / 2 - 0.12, 0.190), xytext=(0.62, 0.195),
+                  ha="center", va="center", color=C_BLUE, fontsize=9.8,
+                  bbox=dict(fc="#FAF9F6", ec=C_BLUE, lw=0.8, boxstyle="round,pad=0.28"),
+                  arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.1))
+    ax_c.set(
+        title="(c) 双频 PCM 验算（τ = 2.0 ms）：250 Hz 陷波相消与 4000 Hz 同相倍增",
         xticks=x2,
-        xticklabels=["250 Hz（半波长相消）", "4000 Hz（8 周期同相）"],
-        ylabel="正弦峰值幅度",
-        ylim=(0.0, 0.275),
+        xticklabels=["250 Hz（τ = 0.5 周期）", "4000 Hz（τ = 8 周期）"],
+        ylabel="双频正弦峰值幅度",
+        xlim=(-0.48, 1.48),
+        ylim=(0.0, 0.265),
     )
-    axes[1, 1].legend(loc="upper left", framealpha=0.96)
+    ax_c.legend(loc="upper left", framealpha=0.96)
 
-    for ax in axes.flat:
+    for ax in (ax_a, ax_b, ax_c):
         ax.grid(True, alpha=0.22)
         ax.set_axisbelow(True)
     fig.suptitle("图79  TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应")

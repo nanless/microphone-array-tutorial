@@ -182,29 +182,35 @@ def _build_fig89(sources: dict[str, str]) -> None:
     )
     ax.legend(loc="lower left")
 
-    # (c) Circular aliasing vs zero-padded linear convolution
+    # (c) Circular aliasing vs zero-padded linear convolution (offset discrete stem plots)
     ax = axes[1, 0]
     y_lin = ex04["linear_convolution"]
     y_zp = ex04["zero_padded_fft_convolution"]
-    y_circ_pad = np.pad(ex04["circular_convolution_no_pad"], (0, 2), constant_values=np.nan)
-    n_idx = np.arange(y_lin.size)
+    y_circ = ex04["circular_convolution_no_pad"]
+    n_idx = np.arange(y_lin.size, dtype=float)
+    n_circ = np.arange(4, dtype=float)
+    ax.axhline(0.0, color="#9aa5b1", linewidth=1.0, zorder=1)
+    # Offset discrete stems: linear truth (-0.15), zero-padded FFT (0.0), circular (+0.15)
+    ax.vlines(n_idx - 0.15, 0.0, y_lin, color=C_BLUE, linewidth=2.1, zorder=3)
     ax.plot(
-        n_idx, y_lin, "o-", color=C_BLUE, linewidth=2.1,
-        markerfacecolor="none", markeredgewidth=2.0, markersize=9.5, zorder=3,
+        n_idx - 0.15, y_lin, "o", color=C_BLUE, markerfacecolor="white",
+        markeredgewidth=2.0, markersize=7.2, zorder=4,
         label="时域线性卷积真值（6 点）",
     )
+    ax.vlines(n_idx, 0.0, y_zp, color=C_GREEN, linestyles="--", linewidth=1.9, zorder=3)
     ax.plot(
-        n_idx, y_zp, "s--", color=C_GREEN, linewidth=1.8,
-        markersize=5.6, zorder=4, label=r"补零 FFT 乘积（$N_{\mathrm{pad}}=8$）",
+        n_idx, y_zp, "s", color=C_GREEN, markersize=5.6, zorder=4,
+        label=r"补零 FFT 乘积（$N_{\mathrm{pad}}=8$）",
     )
+    ax.vlines(n_circ + 0.15, 0.0, y_circ[:4], color=C_RED, linestyles="-", linewidth=2.1, zorder=4)
     ax.plot(
-        np.arange(4), y_circ_pad[:4], "^:", color=C_RED, linewidth=2.0,
-        markersize=5.2, zorder=5, label=r"未补零循环卷积（$N=4$）",
+        n_circ + 0.15, y_circ[:4], "^", color=C_RED, markersize=6.2, zorder=5,
+        label=r"未补零循环卷积（$N=4$）",
     )
     ax.annotate(
         "尾部 y[4]=0.5\n折回混叠至 n=0",
-        xy=(0.0, 1.62),
-        xytext=(-0.22, 3.18),
+        xy=(0.15, 1.58),
+        xytext=(-0.44, 3.15),
         ha="left",
         va="center",
         bbox=dict(fc="white", ec="none", alpha=0.88, pad=1.0),
@@ -215,8 +221,9 @@ def _build_fig89(sources: dict[str, str]) -> None:
         title="(c) 循环卷积尾部缠绕与补零线性卷积",
         xlabel=r"离散采样索引 $n$",
         ylabel=r"序列幅值 $y[n]$",
-        xlim=(-0.38, 5.35),
-        ylim=(-3.90, 3.85),
+        xticks=np.arange(6),
+        xlim=(-0.55, 5.55),
+        ylim=(-2.25, 3.85),
     )
     ax.legend(loc="upper right")
 
@@ -581,7 +588,7 @@ def _build_fig91(sources: dict[str, str]) -> None:
     ax.bar(lags_grid - 0.5 * width, sparse_counts, width=width, color=C_BLUE, label="稀疏阵 {0,1,3}d（7 个连续滞后）")
     ax.bar(lags_grid + 0.5 * width, ula_counts, width=width, color=C_ORANGE, alpha=0.88, label="等距阵 {0,1,2}d（仅 5 个滞后）")
     ax.set(
-        title=r"(d) $\mathbf{A}^*\odot\mathbf{A}$ 差分协同阵虚拟孔径对比",
+        title=r"(d) $\mathbf{A}^*\diamond\mathbf{A}$ 差分协同阵虚拟孔径对比",
         xlabel=r"归一化整数空间滞后 $(x_m - x_n) / d$",
         ylabel="协方差元素重数",
         xticks=lags_grid,
@@ -631,16 +638,17 @@ def _build_fig92(sources: dict[str, str]) -> None:
     p_perp = np.eye(3, dtype=np.complex128) - np.outer(a_tar, a_tar.conj()) / 3.0
     w_dsb = a_tar / 3.0
     for mu_step, color, ls, mk, lbl in (
+        (0.04, C_ORANGE, "-.", "^", r"步长 $\mu = 0.04$"),
         (0.08, C_BLUE, "-", "o", r"步长 $\mu = 0.08$"),
         (0.16, C_GREEN, "--", "s", r"步长 $\mu = 0.16$"),
     ):
         w_cur = w_dsb.copy()
         powers = [float(np.vdot(w_cur, r_cov @ w_cur).real)]
-        for _ in range(10):
+        for _ in range(5):
             # Frost projected Wirtinger gradient step: w <- P_perp(w - mu R w) + w_dsb
             w_cur = p_perp @ (w_cur - mu_step * (r_cov @ w_cur)) + w_dsb
             powers.append(float(np.vdot(w_cur, r_cov @ w_cur).real))
-        ax.plot(np.arange(11), powers, color=color, linestyle=ls, marker=mk, markersize=4.5, linewidth=2.0, label=lbl)
+        ax.plot(np.arange(6), powers, color=color, linestyle=ls, marker=mk, markersize=4.8, linewidth=2.0, label=lbl)
 
     ax.axhline(ex11["mvdr_output_power"], color=C_RED, linestyle=":", linewidth=2.0, label="MVDR 闭式下界 7/19 ≈ 0.368")
     ax.axhline(ex11["lcmv_output_power"], color=C_PURPLE, linestyle="-.", linewidth=1.6, label="LCMV 硬零陷功率 3/8 = 0.375")
@@ -648,9 +656,9 @@ def _build_fig92(sources: dict[str, str]) -> None:
         title=r"(a) Frost 投影 Wirtinger 梯度下降轨迹",
         xlabel=r"迭代步数 $t$",
         ylabel=r"输出功率 $\vec{w}^H\mathbf{R}\vec{w}$",
-        xticks=range(0, 11, 2),
-        xlim=(0, 10),
-        ylim=(0.33, 0.60),
+        xticks=range(0, 6),
+        xlim=(0, 5),
+        ylim=(0.34, 0.64),
     )
     ax.legend(loc="upper right")
 

@@ -41,48 +41,73 @@ def main():
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+'\n', encoding='utf-8')
     names, labels, colors = ('reference', 'flip', 'quadrature'), ('参考', '高频反号', '高频正交'), (C_BLUE, C_RED, C_GREEN)
-    styles, markers, hatches = ('-', '--', '-.'), ('o', 's', '^'), ('', '//', '..')
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.7), constrained_layout=True)
-    fig.get_layout_engine().set(w_pad=0.06, h_pad=0.09, wspace=0.04, hspace=0.06)
-    fs, start, count = 16000, 2400, 64
+    styles, markers = ('-', '--', '-.'), ('o', 's', '^')
+    fig = plt.figure(figsize=(9.2, 6.2), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.15, 0.95])
+    ax_wav = fig.add_subplot(gs[0, 0])
+    ax_phs = fig.add_subplot(gs[0, 1])
+    ax_bar = fig.add_subplot(gs[1, :])
+
+    # (a) One clean fundamental 500 Hz cycle (2.0 ms = 33 samples)
+    fs, start, count = 16000, 2400, 33
     time = np.arange(count)/fs*1000
     for name, label, color, style in zip(names, labels, colors, styles):
-        axes[0, 0].plot(time, signals[name][start:start+count], style, label=label, color=color, linewidth=1.6)
-    axes[0, 0].set(title='(a) 实际 PCM：同钟、同增益', xlabel='从第 2400 点起的时间 / ms', ylabel='解码幅度')
-    axes[0, 0].set_ylim(-.225, .305)
-    axes[0, 0].legend(ncol=3, loc='upper center', fontsize=9.8, handlelength=1.4,
-                      columnspacing=0.8, handletextpad=0.4)
+        ax_wav.plot(time, signals[name][start:start+count], style, label=label, color=color, linewidth=1.9)
+    ax_wav.set(title='(a) 双音时域波形对比（1 个 500 Hz 周期）',
+               xlabel='相对时间 / ms', ylabel='波形幅度',
+               xlim=(0.0, 2.0), ylim=(-.23, .31))
+    ax_wav.legend(ncol=3, loc='upper center', fontsize=9.8, handlelength=1.4,
+                  columnspacing=0.8, handletextpad=0.4)
+
+    # (b) Relative phase per frequency with generous horizontal margins
     x = np.arange(2)
     for i, (name, label, color, marker) in enumerate(zip(names, labels, colors, markers)):
         pair = np.asarray(manifest['samples'][name]['pcm_measurements']['response_real_imag'])
         phase = np.angle(pair[:, 0]+1j*pair[:, 1])*180/np.pi
         # The signed half-turn is the same phase class; choose +180 for clarity.
         phase[np.isclose(abs(phase), 180)] = 180
-        axes[0, 1].plot(x+(i-1)*.03, phase, marker, color=color, label=label, markersize=6.5)
-    axes[0, 1].set(title='(b) PCM 分量相对参考的相位', xticks=x, xticklabels=['500 Hz', '1500 Hz'],
-                   yticks=[-90, 0, 90, 180], ylabel='输出相对相位 / °')
-    axes[0, 1].legend(loc='upper left')
+        ax_phs.plot(x+(i-1)*.08, phase, marker, color=color, label=label, markersize=7.5, zorder=4)
+    ax_phs.axhline(0, color='#9AA0A6', linestyle=':', linewidth=0.9, zorder=1)
+    ax_phs.annotate('+180°', (1.0, 180), xytext=(12, 0), textcoords='offset points',
+                    va='center', color=C_RED, fontsize=9.5)
+    ax_phs.annotate('0°', (0.92, 0), xytext=(-22, 10), textcoords='offset points',
+                    va='center', color=C_BLUE, fontsize=9.5)
+    ax_phs.annotate('−90°', (1.08, -90), xytext=(10, 0), textcoords='offset points',
+                    va='center', color=C_GREEN, fontsize=9.5)
+    ax_phs.set(title='(b) 各频点输出相对参考的相位',
+               xticks=x, xticklabels=['500 Hz（低频）', '1500 Hz（高频）'],
+               xlim=(-0.48, 1.52), yticks=[-90, 0, 90, 180], ylim=(-125, 220),
+               ylabel='相对相位 / °')
+    ax_phs.legend(loc='upper left', framealpha=0.95)
+
+    # (c) Merged grouped bar chart: average power vs total reference MSE (3 decimals)
     power = [manifest['samples'][n]['pcm_integer_measurements']['mean_square_all_channels'] for n in names]
     error = [manifest['samples'][n]['pcm_integer_measurements']['total_reference_mse_per_channel'][0] for n in names]
-    for ax, values, title, ylabel in ((axes[1, 0], power, '(c) 稳窗实际 PCM 功率', '平均功率'),
-                                    (axes[1, 1], error, '(d) 同窗实际 PCM 总参考误差', 'MSE')):
-        bars = ax.bar(np.arange(3), values, color=colors, alpha=.82, edgecolor='#1E242B', linewidth=0.5)
-        for bar, hatch in zip(bars, hatches):
-            bar.set_hatch(hatch)
-        ax.set(title=title, xticks=np.arange(3), xticklabels=labels, ylabel=ylabel)
-        ax.set_ylim(0, max(values)*1.32)
-        for i, value in enumerate(values):
-            ax.text(i, value+max(values)*.035, f'{value:.8f}', ha='center')
-    axes[1, 0].axhline(.01, color='black', linestyle='--', label='解析三功率均为 0.01')
-    axes[1, 0].legend(loc='upper center')
-    for i, value in enumerate((0., .02, .01)):
-        axes[1, 1].plot([i-.3, i+.3], [value, value], 'k--', label='解析误差' if i == 0 else None)
-    axes[1, 1].legend(loc='upper center')
-    for ax in axes.flat:
-        ax.grid(axis='y', alpha=.2)
+    xb = np.arange(3)
+    width = 0.30
+    bars_p = ax_bar.bar(xb - width/2, power, width, color=C_BLUE, alpha=0.86,
+                        edgecolor='#1E242B', linewidth=0.6, label='稳窗平均功率')
+    bars_e = ax_bar.bar(xb + width/2, error, width, color=C_RED, alpha=0.86, hatch='/',
+                        edgecolor='#1E242B', linewidth=0.6, label='参考总误差 MSE')
+    ax_bar.axhline(0.01, color='#1E242B', linestyle='--', linewidth=1.2, zorder=3,
+                   label='解析等功率基准 0.010')
+    for bar, val in zip(bars_p, power):
+        ax_bar.text(bar.get_x() + bar.get_width()/2, val + 0.0008, f'{val:.3f}',
+                    ha='center', va='bottom', fontsize=10.5)
+    for bar, val in zip(bars_e, error):
+        ax_bar.text(bar.get_x() + bar.get_width()/2, val + 0.0008, f'{val:.3f}',
+                    ha='center', va='bottom', fontsize=10.5)
+    ax_bar.set(title='(c) 稳窗平均功率与参考总误差对比（同功率、异波形）',
+               xticks=xb, xticklabels=labels, ylabel='功率 / MSE',
+               xlim=(-0.55, 2.55), ylim=(0.0, 0.0295))
+    ax_bar.legend(ncol=3, loc='upper center', framealpha=0.95)
+
+    for ax in (ax_wav, ax_phs, ax_bar):
+        ax.grid(axis='y', alpha=.22)
         ax.set_axisbelow(True)
-    fig.suptitle('图68  已知逐频相位对照：等解析功率仍有不同波形')
+    fig.suptitle('图68  逐频相位对照：等功率输出仍对应不同波形')
     finalize_figure(fig)
+    fig.get_layout_engine().set(w_pad=0.06, h_pad=0.08, wspace=0.04, hspace=0.06)
     metadata = {'SourceScript': 'scripts/make_beamforming_figures.py',
                 'SourceScriptDigest': report['source_sha256']['scripts/make_beamforming_figures.py'],
                 'GeneratorInputs': json.dumps(report['source_sha256'], sort_keys=True),

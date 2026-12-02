@@ -4,21 +4,17 @@
 
 **[← Back to Project Home](../README_EN.md)** · **[Full Curriculum Overview](../chapters_en/00_overview.md)** · **[Pedagogical Code & Audio Index](../codes/chapters/README_EN.md)** · **[English Monograph PDF](../dist/microphone-array-tutorial-en.pdf)**
 
-This directory contains all **87 numbered pedagogical figure generators** (plus the English figure pipeline `make_figures_en.py`), the **interactive static course website builders (`build_site.py`, `build_site_en.py`)**, the **tagged accessible A4 monograph PDF builders (`build_pdf.py`, `build_pdf_en.py`)**, and the **automated repository-wide release gates (`quality_check.py`, `quality_check_en.py`, `run_portable_ci.py`)**. Algorithmic and engineering Python cores live under `codes/`; both groups of scripts must be executed from the **repository root** using the primary `.venv` virtual environment.
+This directory contains all **126 numbered pedagogical figure generators** (plus the English figure pipeline `make_figures_en.py`), the **bilingual interactive static course website builders (`build_site.py`, `build_site_en.py`)**, the **bilingual tagged A4 monograph PDF builders (`build_pdf.py`, `build_pdf_en.py`)**, and the **automated repository-wide quality gates (`quality_check.py`, `quality_check_en.py`, `style_lint.py`, `run_portable_ci.py`)**. Algorithmic and engineering Python cores live under `codes/`; both sets of scripts must be executed from the **repository root** using the primary `.venv` virtual environment.
 
-Authoritative single-chapter experiment runners are organized across [Chapters 0–15 and Chapters 16–17 (Appendices A/B)](../codes/chapters/README_EN.md); the shared directory `codes/chapters/ch00/` also hosts Chapter 0's mathematical foundation kernels and 16 exercises, cross-chapter exercise suites, repository-wide source lockfiles, and the main 109-clip audio manifest. Legacy `codes.examples` and `codes.array_tutorial` import paths have been removed. Audio suites, the room simulation generator, and upstream contract probes bind source file paths and SHA-256 digests; whenever an authoritative source file changes, regenerate and verify the corresponding assets or JSON reports according to its manifest contract.
-
-Wall-clock build times depend on CPU architecture, OS, Python/library versions, and system load; any benchmark report should record those parameters alongside run counts and aggregation statistics.
+Authoritative single-chapter experiment runners are organized across [Chapters 0–15 and Chapters 16–17 (Appendices A/B)](../codes/chapters/README_EN.md); the shared directory `codes/chapters/ch00/` also hosts Chapter 0's mathematical foundation kernels and 16 exercises, cross-chapter suites, upstream lockfiles, and the main 109-clip audio manifest (legacy `codes.examples` and `codes.array_tutorial` import paths have been removed). Audio generators, the room simulator, and upstream probes bind source paths and SHA-256 digests; whenever a source file changes, regenerate and verify according to its manifest rules. Wall-clock timings depend on CPU, OS, Python/library versions, and load, and should always be reported alongside those conditions.
 
 <a id="audio-regeneration"></a>
 
 ## Course Entrypoints
 
-From the [GitHub Pages English Course Home](https://nanless.github.io/microphone-array-tutorial/site_en/), learners can explore interactive wavefront diagrams, audition real 15-mic LOCATA room recordings comparing a single mic, delay-and-sum, and MVDR + postfiltering, and choose tailored study tracks across Foundations, Core Algorithms, Industrial Practice, and Frontier Topics. The [Industrial Engineering Hub](https://nanless.github.io/microphone-array-tutorial/site_en/#course-engineering) links directly to cascade topology, latency/compute budgeting, and acceptance testing across chapters and upstream source manuals.
+From the [GitHub Pages English Course Home](https://nanless.github.io/microphone-array-tutorial/site_en/), learners can explore interactive wavefront diagrams, audition real 15-mic LOCATA room recordings (single mic, delay-and-sum, and MVDR + postfilter), and choose study tracks across Foundations, Core Algorithms, Industrial Practice, and Frontier Topics. The [Industrial Engineering Hub](https://nanless.github.io/microphone-array-tutorial/site_en/#course-engineering) links directly to cascade topology, latency/compute budgeting, and acceptance testing.
 
-Pushing updated website or companion media files to `main` triggers the [GitHub Pages workflow](../.github/workflows/pages.yml). It runs `run_portable_ci.py` and export checks in the same checkout before staging and uploading `site/`, `site_en/`, figures (`figures/`, `figures_en/`), audio assets, and both monograph PDFs (`dist/microphone-array-tutorial.pdf` and `dist/microphone-array-tutorial-en.pdf`). For local inspection, open [`site_en/index.html`](../site_en/index.html) (or [`site/index.html`](../site/index.html) for the Chinese edition) directly in any browser.
-
-The [latest release](https://github.com/nanless/microphone-array-tutorial/releases/latest) also provides a website ZIP. Extract it and open `site_en/index.html` or `site/index.html` to browse individual chapters. Figures, audio examples, and PDFs are included. Rendering equations in the HTML requires an internet connection for MathJax.
+Pushing updated website or media files to `main` triggers the [GitHub Pages workflow](../.github/workflows/pages.yml), which runs `run_portable_ci.py` and export verification in the same checkout before uploading `site/`, `site_en/`, figures, audio assets, and both monograph PDFs. For local browsing, open [`site_en/index.html`](../site_en/index.html) or [`site/index.html`](../site/index.html) directly, or download the offline website ZIP from the [latest release](https://github.com/nanless/microphone-array-tutorial/releases/latest) (HTML equation rendering requires internet access for MathJax).
 
 Course landing-page templates, CSS styles, and interactive scripts reside in [`course_home/`](course_home/) (Chinese) and [`course_home_en/`](course_home_en/) (English). After editing them, run from the repository root:
 
@@ -31,13 +27,11 @@ Course landing-page templates, CSS styles, and interactive scripts reside in [`c
 .venv/bin/python scripts/build_site_en.py
 ```
 
-The [LOCATA audio comparison clips and level SVG](../assets/readme/cases/locata/NOTICE.txt) are generated by `scripts.course_home.prepare_locata`. Once the six SHA-256-verified raw LOCATA files and `ffmpeg` are available locally, run `.venv/bin/python -m scripts.course_home.prepare_locata /path/to/extracted --check` for read-only replay (omit `--check` first when regenerating, then re-run `--check` and `build_site.py`).
-
-Modifying only `course_home/` templates, styles, or interactive scripts updates the website input digest without affecting the combined PDF monograph. If shared logic in `build_site.py` changes, rebuild the PDF as well using the sequence below.
+The [LOCATA audio clips and level SVG](../assets/readme/cases/locata/NOTICE.txt) are generated by `scripts.course_home.prepare_locata`: once the six SHA-256-verified raw LOCATA files and `ffmpeg` are present locally, run `.venv/bin/python -m scripts.course_home.prepare_locata /path/to/extracted --check` for read-only replay (omit `--check` when regenerating, then re-verify and rebuild the site). Editing only `course_home/` styling or scripts does not alter PDF content; if shared logic in `build_site.py` changes, rebuild the PDFs as well.
 
 ## Full Deterministic Regeneration Sequence
 
-Published assets in a clean checkout can be verified and built directly. When regenerating from source, run the main 109-clip generator and the 29 standalone mathematical synthesis generators first, followed by the 12 figure scripts. (The 30th standalone suite—Appendix B's `pyroomacoustics` room simulation—and DEMAND real recordings follow dedicated isolated workflows documented further below so ordinary generation runs never overwrite verified room assets or fetch unpinned recordings.)
+Published assets in a clean checkout can be verified and built directly. To regenerate from source, run the main 109-clip generator and the 29 standalone mathematical synthesis generators first, then render all 126 figures and build both websites and PDFs. (The 30th standalone suite—Appendix B's `pyroomacoustics` room simulation—and DEMAND real recordings follow dedicated isolated workflows below.)
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.examples.generate_audio_samples  # Main 27 groups, 109 WAVs
@@ -82,31 +76,30 @@ Published assets in a clean checkout can be verified and built directly. When re
 .venv/bin/python scripts/make_wearable_figures.py  # Figs 76–79
 .venv/bin/python scripts/make_tse_figures.py  # Figs 80–83
 .venv/bin/python scripts/make_math_figures.py  # Figs 84–87
-.venv/bin/python scripts/build_site.py  # 19 current chapters + 8 legacy routes + 6 research = 33 HTML pages
+.venv/bin/python scripts/make_concept_figures.py  # Figs 88–126 (via concept_figures_part1/2/3.py)
+.venv/bin/python scripts/build_site.py  # Chinese static site site/ (36 HTML)
 .venv/bin/python scripts/build_pdf.py --build-date 2026-10-05
-.venv/bin/python scripts/make_figures_en.py  # 87 English figures in figures_en/
-.venv/bin/python scripts/build_site_en.py  # 33 English HTML pages in site_en/
+.venv/bin/python scripts/make_figures_en.py  # 126 English figures in figures_en/
+.venv/bin/python scripts/build_site_en.py  # English static site site_en/ (36 HTML)
 .venv/bin/python scripts/build_pdf_en.py --build-date 2026-10-05
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
+.venv/bin/python scripts/style_lint.py  # Read-only pedagogical style & hygiene linter
 ```
 
-`--build-date 2026-10-05` above illustrates pinning an explicit cover date; release builds set the publication date via `--build-date` or `SOURCE_DATE_EPOCH` (note that OS fonts, headless Chrome versions, and PDF internal metadata may still vary across machines, so byte-for-byte PDF identity across heterogeneous hosts is not claimed). On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe`.
+`--build-date` illustrates pinning an explicit cover date (release builds pass the publication date or `SOURCE_DATE_EPOCH`; OS fonts and Chrome versions can still vary PDF bytes across hosts). On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe`. Under `--pdf-only`, the builder reconstructs canonical HTML in memory using the cached HTML's date and checks full byte identity before printing; PDF `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` allow CI gates to verify dated inputs reproducibly and halt publication if sources mutate mid-build.
 
-`--pdf-only` rebuilds canonical HTML in memory using the cached HTML's own build date and compares its complete bytes before printing a private copy. If old HTML lacks date or source metadata, rebuild it with `--html-only --build-date YYYY-MM-DD`. PDF `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` record the source digest, exact printed HTML digest, and build date. Gates reconstruct that dated input rather than substituting today's CI date; detected source or input changes during printing or postprocessing stop publication.
-
-All 30 standalone synthetic suites (32 manifests in total including the main 109-WAV manifest and DEMAND real recordings), WAV counts, and modeling boundaries are indexed in the [Audio Inventory](../codes/chapters/README_EN.md#audio-inventory). Standard generators all support read-only `--check` verification; room-simulation and real-recording read-only checks use:
+All 32 audio manifests (main manifest + 30 standalone suites + DEMAND real recordings) are indexed in the [Audio Inventory](../codes/chapters/README_EN.md#audio-inventory). Standard generators all support read-only `--check`; room-simulation and real-recording read-only checks use:
 
 ```bash
 .venv/bin/python -m codes.chapters.appendix_b.examples.check_room_assets
 .venv/bin/python -m codes.chapters.ch02.examples.prepare_real_recordings --check
 ```
 
+### Complete Mapping of 13 Figure Scripts to All 126 Numbered Figures
 
-### Complete Mapping of 12 Figure Scripts to All 87 Numbered Figures
-
-All 87 numbered textbook figures are generated by the 12 standalone scripts below—sharing a unified 6-color academic palette, `150 dpi` resolution, deterministic PRNG seeds, and embedded PNG `SourceScript` / `SourceScriptDigest` provenance metadata (35 figures simultaneously emit companion JSON numerical verification reports under `codes/chapters/**/reports/figure*.json`):
+All 126 numbered figures are generated by the 13 scripts below (unified 6-color academic palette, `150 dpi`, deterministic PRNG seeds, and embedded `SourceScript` / `SourceScriptDigest` provenance metadata; 35 figures emit companion JSON numerical verification reports under `codes/chapters/**/reports/figure*.json`):
 
 | Figure Script | Assigned Figures (Count) | Target Chapters | Prerequisite Audio Assets | Output PNGs & Companion JSON Reports |
 |---|---|---|---|---|
@@ -121,124 +114,59 @@ All 87 numbered textbook figures are generated by the 12 standalone scripts belo
 | `make_selection_figures.py` | Fig 74 (1 fig) | Chapter 11 (System Selection) | No external WAVs (calls Ch 5/11 analytic solvers) | `figures/fig74_selection_evidence.png`, `ch11/reports/figure74_selection_evidence.json` |
 | `make_wearable_figures.py` | Figs 76–79 (4 figs) | Chapter 14 (Spatial & Wearable Arrays) | `ch14/wearable_audio/` (6 WAVs) | `figures/fig76`–`fig79_*.png`, `ch14/reports/figure76`–`figure79_*.json` (4 JSONs) |
 | `make_tse_figures.py` | Figs 80–83 (4 figs) | Chapter 15 (Target Extraction & Diarization) | `ch15/tse_audio/` (6 WAVs) | `figures/fig80`–`fig83_*.png`, `ch15/reports/figure80`–`figure83_*.json` (4 JSONs) |
-| `make_math_figures.py` | Figs 84–87 (4 figs) | Chapter 0 (Math & Signal Foundations) | No external WAVs (calls `ch00/core/chapter00_math.py`) | `figures/fig84`–`fig87_*.png`, `ch00/reports/figure84`–`figure87_*.json` (4 JSONs) |
+| `make_math_figures.py` | Figs 84–87 (4 figs) | Chapter 0 (Math & Signal Foundations), Appendix C | No external WAVs (calls `ch00/core/chapter00_math.py`) | `figures/fig84`–`fig87_*.png`, `ch00/reports/figure84`–`figure87_*.json` (4 JSONs) |
+| `make_concept_figures.py` (delegates to `concept_figures_part1.py`, `concept_figures_part2.py`, `concept_figures_part3.py`) | Figs 88–126 (39 figs) | Chapters 0–15, Appendix C (Concept, Geometric & Visual Math Proofs) | No external WAVs (pure geometric/analytic plots, zero import of `make_figures.py`) | `figures/fig88`–`fig126_*.png` (PNGs embed full 4-file `GeneratorInputs` SHA-256 digests) |
 
 ### Site Builder, Monograph PDF Builder, and Shared Helper Modules
 
 | Script | Role | Output |
 |---|---|---|
-| `../codes/chapters/ch00/examples/generate_audio_samples.py` | Synthesizes 27 groups / 109 WAV files; manifest records parameters, owning chapter, shared group gain, and SHA-256 digests (`--check` verifies existing artifacts read-only) | Per-chapter `audio/*.wav` and `codes/chapters/ch00/audio/MANIFEST.json` |
-| `../codes/chapters/appendix_b/examples/room_srp_exercise.py` | `--check` verifies fixed room geometry and Sabine inputs only; `--run` invokes `pyroomacoustics==0.10.0` to compute 6-position RIRs, $T_{60}$, DRR, and SRP-PHAT (`--results` requires passing `--plot` and `--audio-dir` simultaneously, refusing existing paths) | `codes/chapters/appendix_b/room_audio/` holds 18 synthetic WAVs, `MANIFEST.json`, `ROOM_RESULTS.png`, and `RESULTS.json` (regenerate into a fresh directory first to inspect) |
-| `../codes/chapters/ch08/examples/gss_teaching_demo.py`, `../codes/chapters/ch09/examples/moving_source_audio.py` | Generate the controlled activity-guided separation sub-chain and continuous free-field 2-mic moving-source suite (pure mathematical synthesis, not hardware capture) | 5 WAVs + `STATE.npz` + manifest in `ch08/gss_audio/`; 3 WAVs + ground-truth manifest in `ch09/moving_audio/` |
-| `../codes/chapters/ch02/examples/prepare_real_recordings.py` | Offline read-only verification by default and with `--check`; `--prepare` re-extracts from cached local archive; `--download` explicitly fetches the ~99 MB Zenodo archive and extracts | 4 WAVs + manifest in `codes/chapters/ch02/real_audio/` (CC BY-SA 3.0 attribution & license preserved) |
-| `build_site.py` | Builds 19 current Chinese tutorial pages, 8 legacy-route compatibility pages, and 6 upstream research pages (33 HTML files total), preserving legacy semantic and sequential deep links; numbered figures reference `../figures/` directly while standalone audio suites are verified against their manifests and staged into `site/`; loads MathJax online | `site/` HTML pages and staged companion media |
-| `build_site_en.py` | English course website builder: compiles `chapters_en/` and `codes/chapters/ch00/research_en/` into 33 English HTML pages (`index.html`, 18 chapters/appendices, 8 legacy compatibility aliases, and 6 research pages in `site_en/research/`), linking `../figures_en/` and reusing the 283 staged WAVs under `../site/` without duplicating audio in Git | `site_en/` English HTML pages |
-| `build_pdf.py` | Chinese combined monograph builder: assembles all 19 chapters into a single HTML document with cover and 3-level TOC, prints tagged A4 PDF via headless Chrome, and writes 3-level PDF bookmarks while preserving `/StructTreeRoot` (source `h4` headings in Ch 0–15 and Appendices A/B form level-3 bookmarks). Common flags: `--html-only`, `--pdf-only`, `--no-bookmarks`, `--build-date YYYY-MM-DD` | `dist/combined.html` and `dist/microphone-array-tutorial.pdf` |
-| `build_pdf_en.py` | English combined monograph builder: compiles `chapters_en/` (19 parts) and `figures_en/` (87 figures) into a tagged A4 PDF with cover, 3-level TOC, sanitized Unicode bookmarks, `en-US` metadata, and lossless object-stream compression. Supports `--html-only`, `--pdf-only`, `--no-bookmarks`, `--build-date YYYY-MM-DD` | `dist/combined_en.html` and `dist/microphone-array-tutorial-en.pdf` |
-| `make_figures_en.py` | Non-destructive English figure pipeline: runs all 12 figure generators with translated matplotlib text/formatters/tables (`figure_en_translations.json`), the same starting style for full and `--scripts` runs, isolated temporary reports, source digests for translations and shared styles, and zero-CJK checks | `figures_en/fig*.png` (87 English figures) |
-| `course_home_en/export_portable.py` | Exports the standalone offline English course landing page from `scripts/course_home_en/{index.html,home.css,home.js}` (`--check` performs read-only byte verification) | `assets/readme/course-intro-en.html` |
-| `build_markdown_helpers.py` | Shared Markdown math and code-fence grammar helper used by both publishers; preserves code spans/fences, raw HTML tags, and escaped `\$` semantics while stashing TeX math safely away from table `\|` delimiters | Imported by builders; no standalone artifact |
-| `publication_dependencies_en.py` | Explicit dependency and source-digest policy shared by English site/PDF builders and freshness gates: paired Chinese headings, shared scripts, translation table, and English figures; site inputs additionally include landing pages and media, while PDF inputs include local math resources | Imported by English builders and gates; no standalone artifact |
-| `figure_report_contracts.py`, `portable_figure_report_checks.py` | Fixed 35 figure/report identities, report-byte bindings to both PNG editions, and independent formulas, actual PCM integer arithmetic, and saved-event summary checks; numeric fields/types have an explicit catalog | Read-only errors; no figure, audio, or report regeneration |
-| `pdf_input_identity.py` | Shared dated source/HTML identity for both PDF builders; parses unique head metadata and verifies canonical HTML, private input, and PDF metadata | Imported by builders and gates; no standalone artifact |
-| `code_layout.py` | Authoritative mapping from the 27 main-manifest audio groups to their owning chapter `audio/` folders, shared across audio generation, site/PDF builders, and quality checks | Resolves per-chapter `audio/` paths |
-| `heading_aliases.py`, `legacy_sequential_anchors.json`, `chapter_identity.py`, `chapter_numbering.json` | Maintain published semantic section anchors and legacy sequential `sec-N` deep links across chapter renumberings; builders inject hidden alias spans while `quality_check.py` audits topic identity and uniqueness | Compatibility anchor spans inside site and combined HTML |
-| `../codes/chapters/ch00/io_contracts.py` | Shared standard-library primitives for parent-chain validation, exact directory membership, strict finite JSON parsing, and atomic temp-file report replacement (each caller owns its schema, scoring, and license rules) | Bound by SHA-256 into participating manifests and reports |
-| `pdf_math.js` | Monograph-only browser script: exports complete MathML from live MathJax trees to generate deterministic English SRE descriptions, verifies per-formula TeX digest, connected SVG, and non-empty speech text, and strips temporary identity wrappers before handing off to `inline_layout.js` | Embedded in `combined*.html` and included in PDF source digest |
-| `inline_layout.js` | Shared typographic helper for website and PDF: awaits font and MathJax readiness, protects only narrow inline math + adjacent short units/punctuation and visible exercise IDs against awkward line wraps, keeps short bold lead-ins with the following paragraph in print, adopts A4 body geometry prior to printing without mutating DOM mid-print, and preserves TeX source, code, links, assistive trees, and horizontal scrolling for wide equations | Embedded in site and combined HTML; included in source digests |
-| `quality_check.py` | Chinese & core release gate: checks all 19 chapters and 87 numbered figures against independent explicit baselines, auditing figure numbers/alt text, equation `\tag` numbering/cross-references, semantic section links, PNG `SourceScriptDigest` provenance, page `nav` completeness, and 3-level PDF bookmark destinations (blocking deterministic errors while emitting non-blocking review advisories for stylistic patterns) | Pass/fail gate report plus manual-review and accessibility advisories |
-| `quality_check_en.py` | English edition & dual-license quality gate: verifies `LICENSE`/`LICENSE-DOCS`, all 68 bilingual language bars (`language_bars.py --check`), heading/equation/`<a id>` parity across `chapters_en/` and `research_en/`, 87 `figures_en/` PNGs + 5 English SVGs, all 33 `site_en/` pages, and both `<50 MiB` PDFs | Pass/fail English edition & dual-license gate report |
-| `language_bars.py` | Synchronizes the GitHub-visible `🌐` top language-switch line across all 68 Chinese/English Markdown pairs (stripped prior to HTML/PDF rendering by `build_markdown_helpers.shield_math`); `--check` verifies read-only without writes | Top switch line on 68 bilingual Markdown files |
-| `run_portable_ci.py` | Cross-platform CI entry: bilingual publication gates, member hashes across the fixed 32 audio manifests, independent numeric checks for 35 figure reports, the 360-exercise bilingual catalog, math/cross-chapter baselines, and tests selected by checkout, generation-host, and platform conditions | Layered gate and selected-test results, with per-module exclusion reasons |
+| `../codes/chapters/ch00/examples/generate_audio_samples.py` | Synthesizes 27 groups / 109 main-manifest WAVs; `--check` verifies existing assets read-only | Per-chapter `audio/*.wav` and `ch00/audio/MANIFEST.json` |
+| `../codes/chapters/appendix_b/examples/room_srp_exercise.py` | `--check` verifies geometry & Sabine inputs; `--run` runs `pyroomacoustics==0.10.0` for 6-position RIR, $T_{60}$, DRR & SRP-PHAT (refuses existing paths) | `appendix_b/room_audio/` (18 WAVs, manifest, `ROOM_RESULTS.png`, `RESULTS.json`) |
+| `../codes/chapters/ch08/examples/gss_teaching_demo.py`, `../codes/chapters/ch09/examples/moving_source_audio.py` | Generate the controlled GSS sub-chain and continuous free-field moving-source suite (synthetic) | `ch08/gss_audio/` (5 WAVs + `STATE.npz`); `ch09/moving_audio/` (3 WAVs + manifest) |
+| `../codes/chapters/ch02/examples/prepare_real_recordings.py` | Offline read-only by default and with `--check`; `--prepare` rebuilds from local cache; `--download` fetches ~99 MB Zenodo archive | `ch02/real_audio/` (4 WAVs, manifest, CC BY-SA 3.0 attribution & license) |
+| `build_site.py` | Builds Chinese static site: 21 current tutorial parts (Overview, Quick-Start, 16 chapters [Chapters 0–15], and 3 appendices [A–C]) + 8 legacy routes + 7 research pages (1 landing page + 6 thematic manuals; 36 HTML total), verifies & stages audio, loads MathJax online | `site/` HTML pages and staged media |
+| `build_site_en.py` | Builds English static site: 36 HTML pages (21 current tutorial parts + 8 legacy routes + 7 research pages) from `chapters_en/` & `research_en/`, linking `../figures_en/` and reusing `../site/` audio | `site_en/` English HTML pages |
+| `build_pdf.py` | Builds Chinese tagged A4 monograph: merges 21 parts with cover & 3-level TOC, prints via headless Chrome, adds 3-level bookmarks (`--html-only`, `--pdf-only`, `--no-bookmarks`, `--build-date`) | `dist/combined.html` and `dist/microphone-array-tutorial.pdf` |
+| `build_pdf_en.py` | Builds English tagged A4 monograph: merges `chapters_en/` (21 parts) & `figures_en/` (126 figs) with 3-level bookmarks, `en-US` metadata, and lossless compression | `dist/combined_en.html` and `dist/microphone-array-tutorial-en.pdf` |
+| `make_figures_en.py` | Non-destructive English figure pipeline: reruns all 13 figure scripts with `figure_en_translations.json`, identical style for `--scripts` and full runs, zero-CJK verification | `figures_en/fig*.png` (126 English figures) |
+| `course_home_en/export_portable.py` | Exports standalone offline English course landing page from `scripts/course_home_en/{index.html,home.css,home.js}` (`--check` byte verification) | `assets/readme/course-intro-en.html` |
+| `build_markdown_helpers.py` | Shared Markdown math & code-fence shield preserving code/HTML/`\$` semantics and stripping top `🌐` language bars | Imported by builders |
+| `publication_dependencies_en.py`, `pdf_input_identity.py` | Explicit English dependency policy plus shared dated source/HTML identity verification for both PDFs | Imported by builders & gates |
+| `figure_report_contracts.py`, `portable_figure_report_checks.py` | Fixed 35 figure/report bindings to both PNG editions plus independent formula, PCM integer, and saved-event checks | Read-only error list |
+| `code_layout.py`, `heading_aliases.py`, `chapter_identity.py` | Main audio chapter layout, legacy semantic/sequential anchor aliases (`legacy_sequential_anchors.json`), and stable PDF topic IDs (`chapter_numbering.json`) | Path lookup & compatibility anchors |
+| `../codes/chapters/ch00/io_contracts.py` | Shared parent-chain, exact directory membership, strict JSON, and atomic report-write primitives | Bound by SHA-256 into manifests/reports |
+| `pdf_math.js`, `inline_layout.js` | Monograph MathML→SRE formula verifier plus shared inline-math/exercise-ID line-wrap helper | Embedded in HTML & source digests |
+| `quality_check.py` | Chinese & core release gate: audits 21 tutorial parts, 126 figures, `\tag` refs, semantic links, PNG script digests, page `nav`, and 3-level PDF bookmarks | Pass/fail & review advisories |
+| `quality_check_en.py` | English & dual-license gate: audits `LICENSE`/`LICENSE-DOCS`, 74 bilingual language bars (37 pairs), ZH↔EN heading/`\tag` parity, 126 `figures_en/`, 36 `site_en/` pages, and both `<50 MiB` PDFs | English & dual-license gate report |
+| `style_lint.py` | Read-only pedagogical style & hygiene linter: hard-fails on 40-char SHAs, `#sec-u-` links, raw Python matrices, internal research tags, `PCG64`/`STATE.npz`/`test_codes_`, and calqued phrasing; soft-warns on mega-paragraphs, nested parens, and jumps (`--strict`, `--verbose`) | Read-only per-chapter terminal audit |
+| `language_bars.py` | Synchronizes top GitHub `🌐` switch bars across all 74 bilingual Markdown documents (37 pairs; `--check` read-only) | 74 bilingual Markdown switch bars |
+| `run_portable_ci.py` | Cross-platform CI runner: bilingual gates, 32 audio manifest hashes, 35 figure report checks, 360-exercise catalog, baselines, and environment-selected unit tests | Layered gate & test report |
 
-Portable test selection is centralized in `run_portable_ci.py::test_selection_reasons`; [`test_review_portable_ci.py`](../tests/test_review_portable_ci.py) checks the policy with synthetic capability flags:
+Portable test selection lives in `run_portable_ci.py::test_selection_reasons` (verified by [`test_review_portable_ci.py`](../tests/test_review_portable_ci.py)): missing `_downloads/` excludes upstream cache tests; non-generation hosts (`Darwin`, `arm64`, `macOS-27.*`, Python `3.13.12`) exclude host full-replay suites; non-Apple-Silicon hosts also exclude float-sensitive experiment modules, while always retaining the three portable fixture suites (`test_review_portable_ci`, `test_review_r4_portable_reports`, `test_review_r4_publication_en`). `--simulate-portable` still updates combined HTML before gating and is not read-only. [CI](../.github/workflows/ci.yml) targets `ubuntu-latest`, `macos-15`, and `windows-latest`, and [Pages](../.github/workflows/pages.yml) runs on `ubuntu-latest`; portable mode audits source roles, JSON schemas, PNG bindings, and independent math across all 35 figure reports while leaving zero-ULP waveform replay to generation-host `--check` runs.
 
-- Without `_downloads/`, exclude explicitly listed upstream tests and modules whose source text contains `_downloads`.
-- Outside the original generation-host conditions (`Darwin`, `arm64`, `macOS-27.*`, Python `3.13.12`), exclude explicit modules and source-text matches from `HOST_MANIFEST_KEYWORDS`, including `check_assets` and `stage_`.
-- Outside Apple Silicon macOS, also exclude filenames containing `experiments` and modules in `ARM64_MACOS_FLOAT_MODULES`. Three explicitly reviewed portable fixture modules are included independently: `test_review_portable_ci`, `test_review_r4_portable_reports`, and `test_review_r4_publication_en`. They check capability flags, independent report/PCM arithmetic, and private HTML/PDF examples; mentioning a capability or asset directory does not invoke full generation-host replay.
+## Release & Acceptance Notes
 
-These are conservative selection rules. Logs print every excluded module with all matching reasons and the included/excluded totals; passing selected tests covers the modules included in that run. `--simulate-portable` sets all three capability flags to false and uses the same selector. The full entrypoint still updates both combined HTML files before running gates, so this option does not make the command read-only. [CI](../.github/workflows/ci.yml) configures `ubuntu-latest`, `macos-15`, and `windows-latest` jobs; [Pages publishing](../.github/workflows/pages.yml) uses `ubuntu-latest` and verifies, stages, and uploads within one job. Both fix Python 3.13 and Node 20. A configured platform is not evidence of a completed successful run.
+- **Bookmarks & Named Destinations**: Top-level PDF bookmarks cover the Overview, Quick-Start, 16 chapters (Chapters 0–15), and 3 appendices (Appendices A–C; 21 parts total); level 2 maps to sections; level 3 maps to source `h4` headings. Every bookmark and exercise anchor targets an exact PDF named destination derived from HTML `id` (with preserved legacy aliases) and is verified by page number and coordinates to avoid TOC collisions.
+- **Offline MathJax SVG & Formula Accessibility**: Combined PDFs render TeX via vendored MathJax 3.2.2 SVG + SRE 4.0.6 English rules ([vendor guide](vendor/mathjax-3.2.2/README_EN.md)), binding every formula instance to its TeX digest, checking connected SVGs, generating non-empty structural `ActualText`, and promoting structure nodes from `Figure` to `Formula` (unknown macros, missing formulas, duplicate IDs, or empty drawings halt publication). Because SRE 4.0.6 ships English rules only, mixed-language speech, notation semantics, and final reading order still require visual and screen-reader spot-checks on the finished PDF.
+- **Scale, Font Metrics & Anti-Shrink Gate**: PDF body prose is `16 px` with MathJax at `100%` (website MathJax renders at `110%` with horizontal scroll for wide equations). Loading `MathJax_Math-Regular.woff` calibrates `ex` (`0.442em`) with synthetic bold/italic disabled. Post-print checks inspect text transformation matrices (nominal CSS-px-to-PDF-pt scale `0.75`; `< 0.74` aborts the build to catch whole-book shrinking from overflowing tables or formulas), and portrait figures cap at `225 mm`.
+- **PDF Accessibility Boundaries**: After headless Chrome exports `/StructTreeRoot` via `--export-tagged-pdf`, `pypdf` clones pages intact and attaches bookmarks, `LBody`, role maps, link descriptions, `/Tabs /S` focus order, and XMP metadata. Untagged spaces receive `Layout` tags only when `fontTools` proves an outline-free advancing space (`CID 0003`, `U+0020`); sparse-page checks (`120`-character heuristic) credit verified `Formula` `ActualText`. Structural tags do not replace screen-reader testing or formal PDF/UA certification.
+- **Independent Baselines & Dual-Edition Research Links**: `quality_check.py` audits 21 chapter, 178 section, and 861 subsection bookmarks (1,060 total), Figures 1–126, PNG script digests, and page `nav` completeness. `build_site*.py` and `build_pdf*.py` validate inside temporary paths and roll back on catchable errors (`--html-only` must be followed by a PDF build before release). Research manuals publish to `site/research/index.html` and `site_en/research/index.html`, with `.py` and non-site `.md` links resolved to repository URLs and all 7 research pages (1 landing page + 6 thematic manuals) hashed into site and PDF source digests.
 
-Each of the 35 reports receives source-role, strict JSON field/type, independent numeric, and actual PNG byte-binding checks. Saved random events in Figures 13 and 21 receive structural, domain, and derived-summary checks rather than fresh stochastic replay. PCM scores are recomputed from integer sums and fixed denominators; small floating-point formulas use explicit per-check tolerances. Complete strict waveform/model replay remains in the corresponding original-host `--check` commands and tests; a portable pass does not claim full Linux zero-ULP replay.
+## Chapter-by-Chapter Experiment, Audio, and Upstream Commands
 
-All 360 stably numbered code exercises can be reproduced directly via chapter module entrypoints, for example:
+### Cross-Chapter & Common Runners
+
+All 360 exercises run directly via chapter and cross-chapter modules, for example:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
-.venv/bin/python -m codes.chapters.ch04.chapter04_experiments
-.venv/bin/python -m codes.chapters.ch14.chapter14_exercises
-.venv/bin/python -m codes.chapters.ch15.chapter15_exercises
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_spatial
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_enhancement
-.venv/bin/python -m codes.chapters.ch06.aec_algorithm_minicases
-.venv/bin/python -m codes.chapters.ch06.aec_advanced_exercises
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_engineering
-.venv/bin/python -m codes.chapters.ch11.chapter11_experiments
-.venv/bin/python -m codes.chapters.appendix_a.appendix_a_experiments
-.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments
-.venv/bin/python -m codes.chapters.appendix_b.examples.room_srp_exercise --check
-```
-
-In Appendix B, `E17-03`–`E17-13` run read-only step-by-step calculations, while the final `room_srp_exercise --check` command verifies only the fixed room geometry and Sabine absorption parameters for Capstone Exercise 16 **without** recomputing RIRs or modifying published WAVs; see [Appendix B Room Simulation Rerun](#appendix-b-room-simulation-rerun) below for full simulation commands. When experimenting with custom figure parameters, write to a script copy or separate output directory rather than overwriting published `figures/fig*.png`.
-
-Chapter 11's [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py) runs 13 system-selection calculations (`E11-10`–`E11-22`). Figure 41 plots the constructed 4-candidate Pareto table; Figure 42 verifies SHA-256 digests of the 4 main-manifest FIR WAVs before projecting frequencies from readback PCM and checking delay-aligned errors.
-
-Figure 59 reads the 8 standalone dual-scenario WAVs (preserving shared gain `0.8` and full 8-sample tails), while Figure 74 compares 4 computed candidates under identical single-frequency noise statistics—separating actual output noise power, 3D diffuse DI, hard acoustic screening, and unmeasured hardware latency without generating extra WAVs. See [Chapter 11](../chapters_en/11_selection-guide.md) and [Exercises & Audio §§33 & 44](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
-
-Appendix A's runner computes `E16-06`–`E16-15`: `E16-15` solves distortionless GLS weights under a full off-diagonal correlated noise covariance and simultaneously whitens observations and design vectors, while `E16-07` verifies all 20 main-manifest generator sources before reading integer samples from 3 published impulse WAVs (failing immediately on stale source digests, missing files, or altered PCM). `E16-14` verifies the strict 6-member `weighted_audio/` directory and 4 bound sources across the `28,800`-sample steady window; Figure 60 reads integer numerators and denominators directly from PCM and writes `appendix_a/reports/figure60_weighted_noise.json`—see [Exercises & Audio §45](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
-
-To run the local contract audit on the pinned `pb_bss` upstream solver module:
-
-```bash
-.venv/bin/python -B -m codes.chapters.appendix_a.examples.audit_upstream_solver_contracts --report codes/chapters/appendix_a/reports/upstream_solver_contracts_current.json
-```
-
-This probe reuses registered source verification, logs whole-lockfile / status / sparse-selection checks separately from the two exact upstream files touched, and compiles/executes the upstream module directly from verified source bytes without reading or deleting `.pyc` caches. Four original cases and four complex/batch shape controls are logged alongside two standalone NumPy controls, preserving integer-fallback truncation and batch-fallback imaginary-part dropping honestly. Only the explicit `_current.json` path above may be written inside the repository, leaving historical reports untouched.
-
-In Appendix B, `E17-09`–`E17-12` cover shared TAC aggregation, DRR/EDC safe dB floors, equal-DRR frequency-response controls, and $T_{20}$ time-origin conditioning with truncated tails. `appendix_b.examples.generate_response_audio --check` verifies 4 bound sources, 6 regular members, and full in-memory replay of all 5 WAVs read-only; Figure 61 reads integer PCM directly and writes `appendix_b/reports/figure61_equal_drr_response.json`—see [Exercises & Audio §46](../codes/chapters/ch00/research_en/05_exercises_and_audio.md). `appendix_b.examples.check_room_assets` verifies 21 regular members, 7 bound sources, bound JSON reports, and 18 PCM WAVs read-only (`--replay` requires an isolated `pyroomacoustics==0.10.0` env), while `appendix_b.examples.audit_tac_contracts` verifies 10 AST invariants across 4 pinned TAC files on `stdout` with zero PyTorch execution.
-
-Exercise IDs, worked answers, and audio comparisons are cataloged in [Exercises & Audio](../codes/chapters/ch00/research_en/05_exercises_and_audio.md). The main [audio manifest](../codes/chapters/ch00/audio/MANIFEST.json) tracks 109 chapter-partitioned `16 kHz` `PCM16` synthetic clips with one shared gain per group and zero per-file normalization. Standalone suites—18 white-noise room WAVs in `appendix_b/room_audio/` (`site/room_audio/`), 5 controlled GSS WAVs + `STATE.npz` in `ch08/gss_audio/`, 3 free-field moving-source WAVs in `ch09/moving_audio/`, and 4 DEMAND real environmental clips in `ch02/real_audio/` (`site/real_audio/`, preserving CC BY-SA 3.0 attribution and license, with the 16-ch file offered for download/analysis and the 3 mono derivatives offered via non-autoplaying audio controls)—are each verified against their own manifests during `build_site.py` without mixing into the main 109 WAVs.
-
-On the compiled English site, the research manual landing page is `site_en/research/index.html` (from `codes/chapters/ch00/research_en/README.md`, mirroring `site/research/index.html` from `codes/chapters/ch00/research/README.md` in the Chinese site) alongside the five topic manuals; links from web pages to `.py` source files or non-site `.md` docs resolve cleanly to GitHub blob URLs rather than guessing non-existent `.html` filenames, while external URLs remain untouched. In both combined PDF monographs (`dist/microphone-array-tutorial-en.pdf` from `build_pdf_en.py` and `dist/microphone-array-tutorial.pdf` from `build_pdf.py`, each covering all 19 chapters), cross-chapter links resolve to internal PDF named destinations while research-manual and source-code links resolve to repository URLs; both site and PDF builders hash all six research manuals into their build input digests.
-
-Chapter 10's pure-NumPy engineering baseline in `codes/chapters/ch10/core/engineering.py` implements SRO linear fitting and teaching linear resampling, hysteresis VAD with hangover, peak-protecting AGC, fixed-capacity ring buffers, deadline/queue simulation, Q1.15 fixed-point quantization, and telemetry schema validation (tested via `.venv/bin/python -m unittest tests.test_codes_engineering -v`). Authoritative scope and license boundaries are governed by root `LICENSE` / `LICENSE-DOCS`, `codes/chapters/README_EN.md`, `codes/chapters/ch00/COVERAGE_EN.md`, `codes/chapters/ch00/THIRD_PARTY_EN.md`, and `codes/chapters/ch00/SOURCES.lock.json`.
-
-**Release & Acceptance Notes**
-
-- **Bookmarks & Manual Spot-Checks**: Top-level PDF bookmarks cover the Overview, 16 main/frontier chapters (Chapters 0–15), and 2 appendices (Chapters 16–17); level-2 bookmarks map to `h2`/`h3` sections; and source `h4` headings across Chapters 0–15 and Appendices A/B form level-3 bookmarks nested under their parent sections. Every bookmark targets an exact PDF named destination derived from the HTML heading `id` (never first-text matching that could land on the TOC instead of the body); `quality_check.py` independently verifies page numbers and viewport coordinates for every bookmark.
-- **Offline MathJax SVG & SRE Formula Tagging**: The combined PDF renders TeX via vendored MathJax 3.2.2 SVG + SRE 4.0.6 English rules ([`vendor/mathjax-3.2.2/README_EN.md`](vendor/mathjax-3.2.2/README_EN.md)), binding every formula occurrence (including TOC duplicates) to its TeX digest, exporting MathML, generating non-empty English structural `ActualText`, verifying unique MCIDs and visible vector paths after printing, and promoting structure nodes from `Figure` to `Formula`. Historical browser and font calibration snapshots are archived in [`2026-10-05-pdf-formula-audit.json`](../reviews/2026-10-05-pdf-formula-audit.json) (13,652 formula instances), [`2026-10-05-pdf-browser-controls.json`](../reviews/2026-10-05-pdf-browser-controls.json) (19 initial controls), and [`2026-10-05-pdf-browser-controls-calibrated.json`](../reviews/2026-10-05-pdf-browser-controls-calibrated.json) (24 closed-loop font/rule controls: 2 nominal passes and 22 caught faults); release QA still requires opening the final A4 PDF to inspect formulas, wide tables, code blocks, figures, and page breaks visually.
-- **Scale, Font Metrics & Page Transform Gate**: PDF body prose is `16 px` with MathJax at `100%` (website MathJax renders at `110%` with horizontal scroll containers for wide equations). Loading `MathJax_Math-Regular.woff` calibrates `ex` (`0.442em` x-height) with synthetic bold/italic disabled. Post-print verification checks body text transformation matrices: nominal CSS-px-to-PDF-pt scale is `0.75`, and any drop below `0.74` aborts the build to catch whole-book page shrinking caused by an overflowing table or equation. Portrait figures are capped at `225 mm` max height.
-- **PDF Accessibility Boundaries**: Headless Chrome exports `/StructTreeRoot` via `--export-tagged-pdf`, and `pypdf` clones pages intact before attaching bookmarks, `LBody` list bodies, standard role maps, link descriptions, page `/Tabs /S` focus order, and XMP metadata. Untagged Chrome typographic spaces receive `Layout` artifact wrappers only when strictly proven via `fontTools` (`CID 0003`, `Identity-H` / `CIDFontType2`, `Identity` `CIDToGIDMap`, unique `ToUnicode` `U+0020`, zero glyph contours, positive horizontal advance). Sparse-page detection (`120`-character heuristic) credits verified `Formula` `ActualText` so equation-heavy pages are not misflagged while catching accidental blank/orphan pages. Structural tags do not replace end-user screen-reader testing or formal PDF/UA certification.
-- **Independent Baselines & Atomic Staging**: `quality_check.py` checks 19 chapter, 173 section, and 840 subsection bookmarks (1,032 in total), Figures 1–87, `SourceScriptDigest` PNG provenance, and page `nav` completeness. Both `build_site*.py` and `build_pdf*.py` build and validate inside temporary paths before swapping live files, rolling back pre-existing outputs if a catchable exception occurs during replacement (`--html-only` updates only `combined*.html` and must be followed by a full PDF build before release).
-
-
-## Appendix B Room Simulation Rerun
-
-Re-running Capstone Exercise 16's 6-position image-source room simulation from scratch requires `pyroomacoustics==0.10.0`. Install it inside an isolated temporary virtual environment so the repository's primary `.venv` dependency set remains untouched; the commands below illustrate macOS/Linux with Python 3.13. Even without installing `pyroomacoustics`, you can still build all 87 numbered textbook figures and inspect the committed Appendix B result plot (`ROOM_RESULTS.png`), `RESULTS.json`, and 18 room WAVs. Version metadata appears on the [official PyPI release page](https://pypi.org/project/pyroomacoustics/0.10.0/).
-
-On a macOS/Linux host with `python3.13`, execute into fresh non-existent output paths from the repository root without overwriting committed assets:
-
-```bash
-python3.13 -m venv /tmp/masp-room-pra
-/tmp/masp-room-pra/bin/python -m pip install pyroomacoustics==0.10.0 matplotlib
-PRA_NUM_THREADS=2 /tmp/masp-room-pra/bin/python -m codes.chapters.appendix_b.examples.room_srp_exercise --run --plot /tmp/masp-room-result.png --results /tmp/masp-room-results.json --audio-dir /tmp/masp-room-audio-new
-```
-
-Both the target plot path and target audio directory must not exist prior to running. Afterwards, compare the new manifest's SHA-256 digests against `codes/chapters/appendix_b/room_audio/MANIFEST.json`, recording Python, NumPy, SciPy, `pyroomacoustics`, and thread count (cross-platform font rasterization may alter PNG bytes, so audit `RESULTS.json` numerical metrics and WAV bytes separately).
-
-## Additional Cross-Chapter Exercises and Companion Figure JSON Reports
-
-Run the cross-chapter spatial precision, enhancement step, and tracking-time exercise runners via:
-
-```bash
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.spatial_precision_exercises
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.enhancement_step_exercises
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.tracking_time_exercises
-```
-
-And the model/boundary runners plus the native STK fractional-delay probe via:
-
-```bash
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.spatial_model_exercises
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.enhancement_structure_exercises
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.engineering_boundary_exercises
@@ -246,22 +174,18 @@ And the model/boundary runners plus the native STK fractional-delay probe via:
 .venv/bin/python -m codes.chapters.ch10.examples.run_stk_delay_probe --report codes/chapters/ch10/reports/stk_delay_current.json
 ```
 
-The final command requires a fetched STK source checkout and a C++ compiler to run the bounded `DelayL` scalar component check; all preceding runners rely solely on NumPy and the Python standard library. Figure 36 reads per-bin amplitudes from the 4 main-manifest `interpolation` WAVs and plots them separately from the analytic curve (generate the main 109 WAVs before running `make_figures.py`).
+Only the last command requires a local STK checkout and C++ compiler (checking the scalar `DelayL` component); all others rely purely on NumPy and the Python standard library. Figure 36 reads amplitudes from the 4 main-manifest `interpolation` WAVs (generate the main 109 WAVs first); Figure 13 writes `ch04/reports/figure13_gcc_reverb.json` (9 conditions × 150 trials); Figures 39 and 21 read `ch09/tracking_audio/` and emit `ch09/reports/figure21_tracking.json`. Write custom plotting experiments to a copy or separate directory so published PNGs stay intact.
 
-Figure 13 simultaneously writes `codes/chapters/ch04/reports/figure13_gcc_reverb.json` (150 Monte Carlo trials across each of 9 reverberation/SNR conditions, logging per-trial hit/miss events, peak contrast, PRNG seeds, and Wilson interval definitions). Importing modules or running unit tests never overwrites report files; regenerate both the PNG and JSON together via `make_figures.py` whenever plotting sources change.
-
-Figure 39 reads frame-by-frame PCM tracking diagnostics from `codes/chapters/ch09/tracking_audio/MANIFEST.json`. Run `.venv/bin/python -m codes.chapters.ch09.examples.chapter09_tracking_audio` to generate the two standalone WAVs before plotting (`--check` performs read-only replay and rejects stale digests or stray files); `build_site.py` verifies the exact member set, SHA-256 digests, and PCM headers before staging players and `MANIFEST.json` into `site/tracking_audio/`. Figure 21 simultaneously writes `codes/chapters/ch09/reports/figure21_tracking.json` with per-frame effective sample size (ESS), resampling flags, and separate observed vs. dropout denominators.
-
-## Chapter 0: Mathematical Foundation Exercises and Figures 84–87
+### Chapter 0: Mathematical Foundation Exercises and Figures 84–87
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python scripts/make_math_figures.py
 ```
 
-The first command runs all 16 mathematical foundation exercises (`E00-01`–`E00-16`—3D spherical geometry, $\mathrm{SO}(3)$ rotations, complex phasors & COLA, subspace orthogonal projections & SVD/Woodbury, Rayleigh quotient & GEV/Khatri–Rao, Wirtinger calculus & NNLS/MM, circular complex Gaussians & CRLB/Wiener/Kalman, Hungarian assignment, and Bessel/Legendre/spherical harmonics) read-only without generating WAV files. The second invokes the exact same numerical kernel (`ch00/core/chapter00_math.py`) to render Figures 84–87 alongside `codes/chapters/ch00/reports/figure84`–`figure87_*.json`; see [Exercises & Audio §63](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+The first command verifies `E00-01`–`E00-16` (spherical geometry, $\mathrm{SO}(3)$, phasors/COLA, projections/SVD/Woodbury, Rayleigh/GEV/Khatri–Rao, Wirtinger/NNLS/MM, complex Gaussians/CRLB/Wiener/Kalman, Hungarian assignment, and Bessel/Legendre/spherical harmonics) read-only without generating WAVs; the second reuses `ch00/core/chapter00_math.py` to produce Figures 84–87 and `ch00/reports/figure84`–`figure87_*.json` (see [Exercises & Audio §63](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
 
-## Chapter 2: Finite-Window Convolution, Digital Sweeps, and Pinned Upstream Audits
+### Chapter 2: Finite-Window Convolution, Digital Sweeps, and Pinned Upstream Audits
 
 ```bash
 .venv/bin/python -m codes.chapters.ch02.chapter02_experiments
@@ -270,62 +194,67 @@ The first command runs all 16 mathematical foundation exercises (`E00-01`–`E00
 .venv/bin/python -m codes.chapters.ch02.examples.audit_upstream_models
 ```
 
-- Command 1 runs `E02-09`–`E02-20`.
-- Command 2 verifies the 3 WAVs, readback PCM scores, parameters, and 6 bound source digests in `codes/chapters/ch02/stft_audio/` read-only (`build_site.py` stages them into `site/stft_audio/` outside the main 109 WAVs). Figure 45's 6-sample deterministic linear vs. framewise comparison is written simultaneously by `make_figures.py` to `codes/chapters/ch02/reports/figure45_stft_convolution.json` (zero-padding within one frame while discarding filter tails is an intentional counterexample, not a valid linear convolution filterbank).
-- Command 3 replays the 4 digital-sweep WAVs and `MANIFEST.json` read-only (`32,000`-sample excitation and three `32,160`-sample responses preserving full `160`-sample tails across 5 bound sources, scoring full `65,536`-point deconvolved IRs in both float and readback PCM while logging true `161`-tap support separately).
-- Command 4 requires local checkouts of pinned `pyroomacoustics`, `acoular`, `doatools`, `pyfar`, and `speed-of-sound-in-air`, verifying official remote URLs, commits, used blobs/licenses, and worktree cleanliness while printing to `stdout` by default (pass `--report codes/chapters/ch02/reports/upstream_model_contracts.json` to write the current report without touching legacy `upstream_models.json`). See [Exercises & Audio §36](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#36-chapter-2-finite-window-stft-convolution-second-order-cross-terms-and-window-normalization) and §§50–51.
+Command 1 computes `E02-09`–`E02-20`; Command 2 verifies `ch02/stft_audio/` (3 WAVs, 6 bound sources; Figure 45 writes `ch02/reports/figure45_stft_convolution.json`); Command 3 replays the 4 digital-sweep WAVs (`32,000`-sample excitation, three `32,160`-sample responses, scoring full `65,536`-point IRs separately from `161`-tap ground-truth support). Command 4 runs bounded `pyroomacoustics`, `acoular`, `doatools`, and `pyfar` probes on `stdout` by default (pass `--report codes/chapters/ch02/reports/upstream_model_contracts.json` without overwriting legacy `upstream_models.json`); see [Exercises & Audio §36](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#36-chapter-2-finite-window-stft-convolution-second-order-cross-terms-and-window-normalization) and §§50–51.
 
-## Chapter 3: Array Geometry, Baseline Calibration, and Multi-Frequency Observations
+### Chapter 3: Array Geometry, Baseline Calibration, and Coarray Audits
 
 ```bash
 .venv/bin/python -m codes.chapters.ch03.chapter03_experiments
-.venv/bin/python -m codes.chapters.ch03.examples.generate_geometry_audio
 .venv/bin/python -m codes.chapters.ch03.examples.generate_geometry_audio --check
+.venv/bin/python -m codes.chapters.ch03.examples.generate_baseline_audio --check
 .venv/bin/python -m codes.chapters.ch03.examples.audit_upstream_coarray --report codes/chapters/ch03/reports/upstream_coarray_contracts.json
 ```
 
-`chapter03_experiments` computes `E03-08`–`E03-18` and reads back 4 committed DMA WAVs. The 3 standalone `32 kHz` 2-second geometry WAVs (1 mono source + two 6-channel directional observations across 6 bound sources) fit per-bin complex amplitudes over the `[4800, 59200)` steady window rather than relying on downmixed ear localization. Figure 46 tracks unconstrained linear directional components (not angular error), and Figure 47 plots analytic manifold coherent power. `audit_upstream_coarray` extracts explicit methods from pinned `doatools` with local NumPy alias shims without importing the full package or running blind calibration. Known-direction baseline audio (`codes.chapters.ch03.examples.generate_baseline_audio`, 6 WAVs across 6 bound sources) is verified read-only before staging into `site/baseline_audio/`, with `quality_check.py` independently recomputing `27,200`-sample steady-window channel and total integer powers.
+`chapter03_experiments` computes `E03-08`–`E03-18` and reads 4 DMA WAVs. `geometry_audio` (3 `32 kHz` WAVs, `[4800, 59200)` steady-window per-bin phase fit) verifies dual-frequency disambiguation (Figures 46–47); `baseline_audio` (6 WAVs, `27,200`-sample window) recovers a 3D baseline within the $|\tau|<1\text{ ms}$ principal phase bound with independent integer power checks. `audit_upstream_coarray` extracts explicit `doatools` methods and preserves upstream input errors.
 
 ### Chapter 4: Wideband Focusing, Coherent Reflections, and Pinned DOA Diagnostics
 
 ```bash
-.venv/bin/python -m codes.chapters.ch04.examples.generate_focus_audio
-.venv/bin/python -m codes.chapters.ch04.examples.generate_focus_audio --check
 .venv/bin/python -m codes.chapters.ch04.chapter04_experiments
+.venv/bin/python -m codes.chapters.ch04.examples.generate_reflection_audio --check
+.venv/bin/python -m codes.chapters.ch04.examples.generate_focus_audio --check
 ```
 
-Four `16 kHz` `32,024`-sample focusing WAVs (shared gain `1`, 6 bound sources: mono reference/delayed source + two 4-channel unfocused/focused arrays) fit real `cos`/`sin` least squares over `[2400, 29600)`, scale by `0.08`, form outer products, and pool equally across `1 kHz` and `3 kHz` (Figures 48–49). Separately, Chapter 4's coherent-reflection control (`codes.chapters.ch04.examples.generate_reflection_audio`, 4 WAVs across 5 bound sources) stages into `site/reflection_audio/` after full read-only replay and `27,200`-sample integer `E/D` verification (`0.1I` noise loading applies solely to the analytic covariance matrix, separate from noise-free PCM). `audit_upstream_doa` requires pinned `pyroomacoustics` / `doatools` checkouts plus an isolated `pyroomacoustics==0.10.0` environment, while `audit_said_compression` inspects the single pinned SAID compression helper without installing PyTorch or downloading weights.
+`focus_audio` (4 `16 kHz`, `32,024`-sample WAVs) fits real `cos`/`sin` least squares over `[2400, 29600)` and pools `1 kHz` and `3 kHz` equally (Figures 48–49); `reflection_audio` (4 WAVs) demonstrates coherent specular reflection false peaks (`0.1I` noise loading applies solely to the analytic covariance, separate from noise-free PCM). `audit_upstream_doa` requires pinned `pyroomacoustics`/`doatools` checkouts and an isolated `pyroomacoustics==0.10.0` env, whereas `audit_said_compression` inspects the pinned SAID compression file without PyTorch.
 
-## Chapter 5: Derivative-Constrained Audio and Pinned Beamformer Audits
+### Chapter 5: Derivative-Constrained Audio and Pinned Beamformer Audits
 
 ```bash
-.venv/bin/python -m codes.chapters.ch05.examples.generate_derivative_audio
-.venv/bin/python -m codes.chapters.ch05.examples.generate_derivative_audio --check
 .venv/bin/python -m codes.chapters.ch05.chapter05_experiments
+.venv/bin/python -m codes.chapters.ch05.examples.generate_derivative_audio --check
+.venv/bin/python -m codes.chapters.ch05.examples.generate_phase_audio --check
+.venv/bin/python -m codes.chapters.ch05.examples.binaural_beamforming_demo --check
 ```
 
-Four `16 kHz` `32,002`-sample WAVs (shared gain `1`, 1-sample causal reference, 8 bound sources including the authoritative beamforming and covariance kernels) log analytic expectations, float clean/noise/cross-terms, and readback PCM total error separately over `[2400, 29600)` (Figures 50–51). [`audit_upstream_beamformers.py`](../codes/chapters/ch05/examples/audit_upstream_beamformers.py) requires SciPy plus a verified local `pb_bss` checkout, extracting 13 upstream functions across 33 bounded inputs into [`upstream_beamformers_current.json`](../codes/chapters/ch05/reports/upstream_beamformers_current.json) while leaving legacy `upstream_beamformers.json` (12 functions / 31 cases) untouched.
+`derivative_audio` (4 `32,002`-sample WAVs, 8 bound sources) logs analytic expectations, float components, and readback PCM total error separately over `[2400, 29600)` (Figures 50–51). [`audit_upstream_beamformers.py`](../codes/chapters/ch05/examples/audit_upstream_beamformers.py) requires SciPy and a pinned `pb_bss` checkout, extracting 13 upstream functions across 33 bounded inputs (default `stdout`; `--report` writes [`upstream_beamformers_current.json`](../codes/chapters/ch05/reports/upstream_beamformers_current.json) without modifying legacy `upstream_beamformers.json`).
 
-## Chapters 9 & 10: Information Boundaries, Track Lifecycle, and Industrial Contracts
+### Chapters 9 & 10: Track Lifecycle, Engineering Baselines, and Industrial Interfaces
 
-- **Chapter 9 (23 exercises)**: `E09-13`, `E09-15`, and `E09-17` evaluate empty-measurement Bernoulli existence updates, fixed-lag smoothing with out-of-sequence measurements, and correlated measurements with instantaneous bearing scale nullspace (Figure 56 writes `ch09/reports/figure56_tracking_information.json` analytically without reading WAVs). `E09-18`–`E09-20` run via `chapter09_experiments`, while `tracking_lifecycle_demo` reads back the verified stereo PCM to compare two age-clock protocols (Figure 72 generated by `make_tracking_figures.py` binds 12 sources, `MANIFEST.json`, and 2 WAVs). [`audit_upstream_tracking_contracts.py`](../codes/chapters/ch09/examples/audit_upstream_tracking_contracts.py) invokes native ODAS C code (when a C compiler is available), SAF C `step` with counting stubs, and isolated FilterPy / Stone Soup methods into `*_current.json` without touching historical Sept 28 reports.
-- **Chapter 10 (28 exercises)**: `E10-21`–`E10-24` cover bounded soft-update fractions, truncated inverse EDC integration, non-preemptive blocking, and external clock scaling and write Figure 57's analytic report (`figure57_engineering_limits.json`), while `E10-25` and Figure 58 read the 6 standalone `noise_audio/` WAVs (`generate_noise_mismatch --check`). `E10-26` and Figure 73 (`make_channel_figures.py`) read the [6 standalone dead-mic WAVs](../codes/chapters/ch10/channel_audio/MANIFEST.json) (`generate_channel_audio --check`) over the `27,200`-sample window, keeping cumulative telemetry RTF distinct from optional per-frame service RTF. `audit_industrial_contracts` runs 5 bounded industrial C/Python interfaces read-only on `stdout` unless `--report` is explicitly given.
+- **Chapter 9 (23 exercises)**: `E09-13`, `E09-15`, and `E09-17` emit analytic report `ch09/reports/figure56_tracking_information.json`; `E09-18`–`E09-20` and read-only `tracking_lifecycle_demo` decode stereo PCM to contrast two age-clock protocols (Figure 72 binds 12 sources, manifest, and 2 WAVs). [`audit_upstream_tracking_contracts.py`](../codes/chapters/ch09/examples/audit_upstream_tracking_contracts.py) prints to `stdout` by default, exercising native ODAS C, SAF C `step` with counting stubs, and isolated FilterPy/Stone Soup methods without touching historical reports.
+- **Chapter 10 (28 exercises)**: The pure-NumPy engineering baseline lives in `ch10/core/engineering.py` (unit tests: `.venv/bin/python -m unittest tests.test_codes_engineering -v`). `E10-21`–`E10-24` write Figure 57's report; `E10-25` (Figure 58) and `E10-26` (Figure 73) verify their 6-WAV suites via `generate_noise_mismatch --check` and `generate_channel_audio --check` (keeping cumulative telemetry RTF distinct from per-frame service RTF). `ch10.examples.audit_industrial_contracts` runs 5 bounded industrial interfaces on `stdout` by default.
 
-## Frontier Topic I: Acoustic Imaging Experiments and Stable Chapter Identities
+### Chapter 11: System Selection, Figures 41/42/59/74, and Audio Controls
 
-The reading sequence runs: Overview → Chapter 0 (Math Foundations) → Chapters 1–11 → Chapter 12 (Topic I: Acoustic Imaging) → Chapter 13 (Topic II: Distributed Arrays) → Chapter 14 (Topic III: Spatial & Wearable Arrays) → Chapter 15 (Topic IV: Conditioned Target Extraction & Diarization) → Chapter 16 (Appendix A) → Chapter 17 (Appendix B). Source filenames, equation tags, exercise IDs, and Python packages all use current chapter numbers (`00`–`17`). To preserve published PDF internal links (`ch-0` for Overview and historical `ch-*` destinations), `chapter_identity.py` and `chapter_numbering.json` maintain stable internal PDF topic identities (`ch-18` for Ch 0 Math, `ch-14` for Ch 12 Imaging, `ch-15` for Ch 13 Distributed, `ch-16` for Ch 14 Wearable, `ch-17` for Ch 15 TSE, `ch-12` for Ch 16 Appendix A, and `ch-13` for Ch 17 Appendix B) alongside 8 legacy HTML compatibility pages and exercise-ID aliases (`E12`–`E17` ↔ historical IDs) verified directly against destination page numbers and coordinates.
+```bash
+.venv/bin/python -m codes.chapters.ch11.chapter11_experiments
+.venv/bin/python -m codes.chapters.ch11.examples.generate_selection_audio --check
+```
+
+`chapter11_experiments.py` computes `E11-10`–`E11-22`: Figure 41 plots the 4-candidate Pareto table; Figure 42 reads back the 4 main-manifest FIR WAVs; Figure 59 reads 8 standalone dual-scenario WAVs (gain `0.8`, 8-sample tail); Figure 74 compares 4 candidates across noise power, 3D diffuse DI, hard screening, and unmeasured hardware latency (see [Chapter 11](../chapters_en/11_selection-guide.md) and [Exercises & Audio §§33 & 44](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
+
+### Chapter 12 (Topic I): Acoustic Imaging and Stable Chapter Identities
+
+The reading sequence runs Overview → Quick-Start (`00a_quickstart.md`) → Chapter 0 → Chapters 1–11 → Chapters 12–15 (Topics I–IV) → Chapters 16–18 (Appendices A–C, with Appendix C in `18_appendix-advanced-math.md`). Source files, tags, exercise IDs, and Python packages all use current chapter numbers; to preserve published PDF links, `chapter_identity.py` and `chapter_numbering.json` maintain stable internal PDF topic identities (`ch-19` for Quick-Start, `ch-18` for Ch 0, `ch-14` for Ch 12, `ch-15` for Ch 13, `ch-16` for Ch 14, `ch-17` for Ch 15, `ch-12` for Appendix A, `ch-13` for Appendix B, `ch-20` for Appendix C) plus 8 legacy HTML compatibility pages.
 
 ```bash
 .venv/bin/python -m codes.chapters.ch12.chapter12_exercises
-.venv/bin/python -m codes.chapters.ch12.examples.generate_imaging_audio
-.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio  # 17 standalone WAVs (--check read-only)
 .venv/bin/python -m codes.chapters.ch12.examples.generate_imaging_audio --check
 .venv/bin/python -m codes.chapters.ch12.examples.audit_upstream_imaging_contracts
 ```
 
-Chapter 12 covers 18 read-only exercises, 5 `24 kHz` WAVs preserving full 4-sample propagation tails outside the main 109 WAVs, Figures 62–64 (PSF & 2D sidelobe leakage, incoherent DAMAS vs. full-CSM CLEAN-SC, calibration & objective mismatch), and Figure 75 (scan-domain vs. full-CSM Gram objectives under a valid CSM). All four JSON reports bind 4 authoritative sources, while pinned Acoular contracts preserve objective differences and unexecuted estimators separately (`audit_damas_author_contracts` requires NumPy, SciPy, and `matplotlib`, writing `damas_author_contracts_current.json` only on explicit `--report`; see [Exercises & Audio §47](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#471-what-each-of-the-18-exercises-verifies), [Imaging Contract Audit](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#imaging-contract-audit), and [Source Reproduction §13](../codes/chapters/ch00/research_en/04_source_reproduction.md#imaging-author-source)).
+Chapter 12 runs 18 read-only exercises and 5 `24 kHz` WAVs (full 4-sample tails), feeding Figures 62–64 and Figure 75 (4 JSON reports bound to 4 sources). Author DAMAS verification requires NumPy, SciPy, and `matplotlib` via `python -B -m codes.chapters.ch12.examples.audit_damas_author_contracts` (pass `--report codes/chapters/ch12/reports/damas_author_contracts_current.json` to save; zero-CSM `NameError` and unexecuted MATLAB/MEX are preserved honestly—see [Exercises & Audio §47](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#471-what-each-of-the-18-exercises-verifies), [Imaging Audit](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#imaging-contract-audit), and [Source Reproduction §13](../codes/chapters/ch00/research_en/04_source_reproduction.md#imaging-author-source)).
 
-## Frontier Topic II: Known Statistics, Audio, and Upstream Contracts
+### Chapter 13 (Topic II): Distributed Statistics, 17-WAV Suite, and Upstream Audits
 
 ```bash
 .venv/bin/python -m codes.chapters.ch13.chapter13_exercises
@@ -333,9 +262,9 @@ Chapter 12 covers 18 read-only exercises, 5 `24 kHz` WAVs preserving full 4-samp
 .venv/bin/python -m codes.chapters.ch13.examples.audit_upstream_distributed_contracts
 ```
 
-Chapter 13's 21 exercises cover task-specific LMMSE compression, post-broadcast receiver updates, rank-deficient inputs, clock drift, packet-drop gaps, tree message passing, and GEVD controls. All 17 standalone WAVs share gain `1` across 9 bound sources; Figures 65 and 67 run full read-only replay before reading integer PCM `E/D`, while Figure 66 logs active post-broadcast receiver weights separately from pre-broadcast solver proposals (including the 2 initial node solves). Upstream MATLAB code is audited statically alongside standalone math controls, and `paderwasn` executes 3 bounded NumPy AST helpers without claiming full WOLA or wireless hardware execution—see [Exercises & Audio §48](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#distributed-exercises-audio).
+21 exercises cover task-specific LMMSE compression, post-broadcast updates, rank-deficient inputs, clock drift, packet-drop gaps, tree passing, and GEVD. The 17 standalone WAVs (gain `1`, 9 bound sources; omit `--check` when regenerating) back Figures 65–67: Figures 65/67 verify integer PCM `E/D`, while Figure 66 separates active post-broadcast weights from earlier solver proposals. Upstream MATLAB is audited statically, and `paderwasn` runs 3 bounded NumPy AST helpers (see [Exercises & Audio §48](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#distributed-exercises-audio)).
 
-## Frontier Topics III & IV: Wearable Spatial Arrays and Conditioned Target Extraction
+### Chapters 14–15 (Topics III & IV): Wearable Spatial Arrays and Conditioned Target Extraction
 
 ```bash
 .venv/bin/python -m codes.chapters.ch14.chapter14_exercises
@@ -346,15 +275,48 @@ Chapter 13's 21 exercises cover task-specific LMMSE compression, post-broadcast 
 .venv/bin/python scripts/make_tse_figures.py
 ```
 
-Chapter 14's 16 exercises cover tetrahedral FOA encoding, open-sphere Bessel nulls, $\mathrm{SO}(3)$ rotation duality, active-intensity DirAC, BSM-MagLS and regularization trade-offs, BMVDR reference mixing, cross-modal anti-wind fusion, and hear-through comb filtering (6 `16 kHz` WAVs bound to 6 sources, regenerating Figures 76–79 + 4 JSONs). Chapter 15's 15 exercises cover dual-state energy-floor loss, zero-overlap single-talker bypass, spherical-wave acoustic distance bubbles, single-label/fixed-slot DER bounds, spatial-spectral TS-VAD/GSS gating, positive audio-visual lag, EEND-EDA, and speaker-embedding crosstalk gating (6 `16 kHz` WAVs bound to 6 sources, regenerating Figures 80–83 + 4 JSONs)—see [Exercises & Audio §§61–62](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+Chapter 14's 16 exercises and 6 standalone WAVs (6 bound sources) generate Figures 76–79 + 4 JSONs; Chapter 15's 15 exercises and 6 standalone WAVs (6 bound sources) generate Figures 80–83 + 4 JSONs (see [Exercises & Audio §§61–62](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
+
+### Appendix A (Chapter 16): Symbol Baselines, Known-Noise Weighting, and Solver Audits
+
+```bash
+.venv/bin/python -m codes.chapters.appendix_a.appendix_a_experiments
+.venv/bin/python -m codes.chapters.appendix_a.examples.generate_weighted_audio --check
+.venv/bin/python -B -m codes.chapters.appendix_a.examples.audit_upstream_solver_contracts --report codes/chapters/appendix_a/reports/upstream_solver_contracts_current.json
+```
+
+`appendix_a_experiments` computes `E16-06`–`E16-15` (`E16-07` verifies all 20 main-manifest sources before reading 3 impulse WAVs; `E16-14` audits `weighted_audio/` across `28,800` samples and Figure 60 writes `figure60_weighted_noise.json`; `E16-15` solves correlated-noise GLS and simultaneous whitening—see [Exercises & Audio §45](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)). `audit_upstream_solver_contracts` executes pinned `pb_bss` directly from verified source bytes (no `.pyc` reads/deletes), logging 4 original cases, 4 complex/batch controls, and 2 NumPy controls, writing in-repo solely to `*_current.json`.
+
+<a id="appendix-b-room-simulation-rerun"></a>
+
+### Appendix B (Chapter 17): Room Simulation Rerun, Equal-DRR Controls, and TAC Audits
+
+```bash
+.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments
+.venv/bin/python -m codes.chapters.appendix_b.examples.generate_response_audio --check
+.venv/bin/python -m codes.chapters.appendix_b.examples.check_room_assets
+.venv/bin/python -m codes.chapters.appendix_b.examples.audit_tac_contracts
+```
+
+`appendix_b_experiments` runs `E17-03`–`E17-13` read-only; `generate_response_audio --check` verifies the 5 equal-DRR WAVs and Figure 61 (see [Exercises & Audio §46](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)); `check_room_assets` verifies all 21 regular members and 18 PCM WAVs in `room_audio/`; `audit_tac_contracts` checks 10 AST invariants across 4 pinned TAC files with zero PyTorch execution.
+
+To rerun Capstone Exercise 16's 6-position room simulation from scratch (requires `pyroomacoustics==0.10.0`; see [official PyPI page](https://pypi.org/project/pyroomacoustics/0.10.0/)), write into a fresh directory inside an isolated virtual environment so `.venv` and committed assets stay untouched:
+
+```bash
+python3.13 -m venv /tmp/masp-room-pra
+/tmp/masp-room-pra/bin/python -m pip install pyroomacoustics==0.10.0 matplotlib
+PRA_NUM_THREADS=2 /tmp/masp-room-pra/bin/python -m codes.chapters.appendix_b.examples.room_srp_exercise --run --plot /tmp/masp-room-result.png --results /tmp/masp-room-results.json --audio-dir /tmp/masp-room-audio-new
+```
+
+Compare the resulting manifest's SHA-256 digests against `codes/chapters/appendix_b/room_audio/MANIFEST.json` and log Python, NumPy, SciPy, `pyroomacoustics`, and thread count (audit `RESULTS.json` numbers and WAV bytes separately from cross-platform PNG font rasterization).
 
 <a id="optional-verification"></a>
 
-## Primary `.venv` vs. Isolated Optional Upstream Test Suites
+## Primary `.venv` vs. Isolated Optional Upstream Verification
 
-The primary `.venv` pins `numpy`, `matplotlib`, `Markdown`, and `pypdf` via root `requirements.txt`. Running `unittest discover` executes all pedagogical kernel tests while cleanly skipping optional tests whose external dependencies (`scipy`, `pyroomacoustics==0.10.0`, or compiled C FFTW libraries) are absent from `.venv`—an exit code of `0` with `skipped=10` means those optional upstream paths were skipped rather than executed.
+The primary `.venv` pins `numpy`, `matplotlib`, `Markdown`, and `pypdf` via root `requirements.txt`. Running `unittest discover` executes all pedagogical tests while cleanly skipping 10 optional records whose extra dependencies (`scipy`, `pyroomacoustics==0.10.0`, or compiled single-precision FFTW 3.3.10) are absent—covering 15 test methods in total (1 original DOA, 2 original beamformer, 4 author DAMAS, 6 room-asset methods skipped as one class, 1 live room simulation, and 1 native C SMP-PHAT rerun). Exit code `0` with skips means those optional paths were skipped rather than executed.
 
-To execute all 15 optional upstream/room test methods (expanded from the 10 skip records in `.venv`: 1 original DOA, 2 original beamformer, 4 author DAMAS, 6 room-asset methods skipped as one class in `.venv`, 1 live room simulation, and 1 native C SMP-PHAT rerun) without polluting `.venv`, create an isolated Python 3.13 virtual environment after fetching pinned `_downloads/` sources and ensuring a C toolchain is available:
+To run all 15 optional upstream/room tests in an isolated Python 3.13 environment (after fetching pinned `_downloads/` sources and with a C toolchain installed):
 
 ```bash
 python3.13 -m venv /tmp/masp-optional-checks
@@ -362,10 +324,10 @@ python3.13 -m venv /tmp/masp-optional-checks
 /tmp/masp-optional-checks/bin/python -B -m codes.chapters.ch04.examples.reproduce_smpphat_reference --download-fftw --work-dir /tmp/masp-fftw-reference --output /tmp/masp-smpphat-diagnosis.json
 ```
 
-The third command verifies and compiles single-precision FFTW 3.3.10 from its SHA-256-pinned archive and runs the unmodified upstream SMP-PHAT C binary—which deterministically exhibits `failed_portability` (signed-char lookup indexing on `arm64`/`clang`) and exits with code `2` as expected. After inspecting the build identity and expected failure in `/tmp/masp-smpphat-diagnosis.json`, reuse that verified FFTW prefix (`SMPPHAT_FFTW_PREFIX`) to run all 15 optional test methods:
+The third command verifies and builds single-precision FFTW 3.3.10 from its SHA-256-pinned archive and executes the unmodified upstream SMP-PHAT C binary—which deterministically hits its documented `failed_portability` signed-char lookup bug and exits with code `2`. After inspecting `/tmp/masp-smpphat-diagnosis.json`, reuse that verified FFTW prefix to execute all 15 optional methods:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests SMPPHAT_FFTW_PREFIX=/tmp/masp-fftw-reference/fftw-prefix-verified /tmp/masp-optional-checks/bin/python -m unittest test_codes_ch04_upstream_doa.OriginalExecutionTests test_codes_ch05_upstream_beamformers.OriginalExecutionTests test_codes_damas_author_contracts.AuthorOriginalCalls test_codes_room_assets.ActualRoomAssetsTests test_codes_room_srp_exercise.RoomSrpExerciseTest.test_actual_room_direct_component_and_audio_export_when_dependency_available test_codes_smpphat_reference.SMPPHATReferenceTests.test_optional_local_c_rerun -v
 ```
 
-Results and tool digests from this isolated run are archived in [`2026-10-05-optional-test-audit.json`](../reviews/2026-10-05-optional-test-audit.json) (passing tests confirm deterministic reproduction of documented upstream behaviors—including expected exit code `2` and signed-lookup failure on unmodified SMP-PHAT—without removing skip decorators, patching `_downloads/`, or mutating `.venv`; see the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md)).
+Passing these tests confirms deterministic reproduction of documented upstream behavior (including unmodified SMP-PHAT's exit code `2`) without removing skip decorators, patching `_downloads/`, or mutating `.venv`; see the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md).

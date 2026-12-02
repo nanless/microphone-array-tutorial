@@ -96,48 +96,80 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT, *, audio_directory=D
         'axes.linewidth': 0.9, 'axes.spines.top': False, 'axes.spines.right': False,
         'grid.color': '#DFDCD4', 'grid.linestyle': '--', 'grid.linewidth': 0.65,
         'legend.facecolor': '#FAF9F6', 'legend.edgecolor': '#DDD8CE', 'legend.framealpha': 0.92})
-    fig, axes = plt.subplots(3, 1, figsize=(9.6, 10.2), gridspec_kw={'height_ratios': [.82, 1.15, 1.1]})
-    axes[0].axis('off')
-    axes[0].set_title(r'(a) 已知噪声时间协方差与解析对照：$\mathbf{R}_{nn,\mathrm{time}}=0.005\,\mathbf{R}_{nn}\ (\mathbf{R}_{nn}=\mathbf{B}\mathbf{B}^\top)$', pad=12)
-    rows = [[LABELS[i], ('[1, −0.5, 0.5]', '[0, −0.5, 0.5]', '[0, 0.5, 0.5]')[i],
-             str(int(target_gain[i])), f"{data['analytic'][name]['noise_mean_square']:.4f}"]
-            for i, name in enumerate(OUTPUT_ROLES)]
-    table = axes[0].table(cellText=rows, colLabels=['对照方案', '实际参与的通道权重', '目标响应', '已知输出噪声均方'],
-                         colWidths=[.23, .32, .15, .30], cellLoc='center', loc='center')
-    table.auto_set_font_size(False); table.set_fontsize(11); table.scale(1, 1.7)
-    for (row, col), cell in table.get_celld().items():
-        cell.set_edgecolor('#D5CFC4')
-        if row == 0:
-            cell.set_facecolor('#EFECE5')
-        elif col == 0:
-            cell.set_facecolor('#F8F6F2')
-    axes[0].text(.5, -.08, '通道 0 失效已由题设指定；其零输入使旧权重的有效首项为 0。',
-                 transform=axes[0].transAxes, ha='center', fontsize=11)
-    time = report['plot_data']['waveform_time_ms']
-    axes[1].plot(time, report['plot_data']['waveform_pcm']['reference'], color='#1E242B', linewidth=2,
-                 label='实际 PCM 参考（500 Hz）')
-    for name, label, color, style in zip(OUTPUT_ROLES, LABELS, COLORS, ('-', '--', '-.')):
-        axes[1].plot(time, report['plot_data']['waveform_pcm'][name], style, color=color, linewidth=1.35, alpha=.90, label=label)
-    axes[1].set(xlabel='共同采样时轴 (ms)', ylabel='实际 PCM / 32768', ylim=(-.22, .35),
-                title='(b) 同一 128 点片段；各输出仍保留所声明的噪声分量')
-    axes[1].grid(alpha=.55); axes[1].legend(ncol=2, loc='upper right')
-    x = np.arange(3); width = .32
-    bars1 = axes[2].bar(x-width/2, diagnostic, width, color='#3E76A3', edgecolor='#1E242B', linewidth=0.5, label='实际 PCM 参考投影（诊断）')
-    bars2 = axes[2].bar(x+width/2, nmse_pcm, width, color='#C46B48', hatch='//', edgecolor='#1E242B', linewidth=0.5, label='实际 PCM 总 NMSE')
-    axes[2].plot(x-width/2, target_gain, 'k_', markersize=17, markeredgewidth=2, label='解析目标响应')
-    axes[2].plot(x+width/2, nmse_analytic, 'kd', markersize=5, label='解析总 NMSE')
+    fig = plt.figure(figsize=(9.2, 7.2), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1.0])
+    ax_w = fig.add_subplot(gs[0, 0])
+    ax_m = fig.add_subplot(gs[0, 1])
+    ax_wav = fig.add_subplot(gs[1, :])
+
+    # (a) Visual 3-channel effective weight status schematic (replaces raster table)
+    eff_w = np.asarray(report['plot_data']['effective_weights_after_prescribed_fault'])
+    ch_x = np.arange(3)
+    w_bar = 0.24
+    ax_w.axvspan(-0.45, 0.45, color='#B84A2E', alpha=0.10, zorder=0)
+    ax_w.axhline(0.0, color='#4A5058', linewidth=0.9, zorder=1)
+    hatches_w = ('', '/', '.')
+    for idx_s, (label, color, hatch) in enumerate(zip(LABELS, COLORS, hatches_w)):
+        bars_w = ax_w.bar(ch_x + (idx_s - 1) * w_bar, eff_w[idx_s], width=w_bar,
+                          color=color, alpha=0.86, hatch=hatch,
+                          edgecolor='#1E242B', linewidth=0.55, label=label, zorder=3)
+        for ch_i, bar in enumerate(bars_w):
+            val = eff_w[idx_s, ch_i]
+            if abs(val) > 1e-9:
+                dy = 0.08 if val > 0 else -0.15
+                dx = -0.04 if (ch_i == 1 and idx_s == 0) else (0.04 if (ch_i == 1 and idx_s == 1) else 0.0)
+                ax_w.text(bar.get_x() + bar.get_width()/2 + dx, val + dy,
+                          f'{val:+.1f}'.replace('-', '−'), ha='center', va='center', fontsize=8.5)
+    ax_w.text(0.0, -0.78, '故障通道\n输入置零', ha='center', va='center',
+              fontsize=9.2, color='#B84A2E',
+              bbox=dict(fc='#FAF9F6', ec='#B84A2E', lw=0.8, alpha=0.92, boxstyle='round,pad=0.25'))
+    ax_w.set(title='(a) 通道 0 失效后的有效通道权重',
+             xticks=ch_x, xticklabels=['通道 0 (失效)', '通道 1', '通道 2'],
+             ylabel='有效权重系数', xlim=(-0.52, 2.52), ylim=(-1.05, 1.55))
+    ax_w.grid(axis='y', alpha=.25)
+    ax_w.set_axisbelow(True)
+    ax_w.legend(loc='upper right', fontsize=9.2, framealpha=0.95)
+
+    # (b) Target preservation vs total NMSE (rounded to 2 decimals)
+    x = np.arange(3)
+    width = .32
+    bars1 = ax_m.bar(x - width/2, diagnostic, width, color='#1F5A92', alpha=0.86,
+                     edgecolor='#1E242B', linewidth=0.55, label='目标保留（投影增益）')
+    bars2 = ax_m.bar(x + width/2, nmse_pcm, width, color='#B84A2E', alpha=0.86, hatch='/',
+                     edgecolor='#1E242B', linewidth=0.55, label='总参考误差 NMSE')
+    ax_m.plot(x - width/2, target_gain, 'k_', markersize=14, markeredgewidth=2.0, zorder=4,
+              label='解析基准')
+    ax_m.plot(x + width/2, nmse_analytic, 'k_', markersize=14, markeredgewidth=2.0, zorder=4)
     for bars in (bars1, bars2):
         for bar in bars:
-            axes[2].annotate(f'{bar.get_height():.6f}', (bar.get_x()+bar.get_width()/2, bar.get_height()),
-                             xytext=(0, 7), textcoords='offset points', ha='center', fontsize=10)
-    axes[2].set(xticks=x, xticklabels=LABELS, ylim=(-.13, 2.0), ylabel='无量纲比值',
-                title='(c) 总误差相近，目标保留不同；不对输出拟合增益或时移')
-    axes[2].grid(axis='y', alpha=.2); axes[2].legend(ncol=2, loc='upper left')
-    fig.suptitle('图73  指定通道失效后：旧权重与子阵重算的输出分解', fontsize=15)
-    fig.text(.5, .012, '16 kHz · 共同增益 1 · 评分 [2400, 29600) 共 27200 点\n'
-             '确定性正交频点与已知宽带时间统计；不是逐频 SCM、盲故障诊断、设备成绩或正式听测。',
-             ha='center', fontsize=10)
-    fig.tight_layout(rect=(0, .055, 1, .96), h_pad=2.1)
+            h = bar.get_height()
+            ax_m.text(bar.get_x() + bar.get_width()/2, h + 0.05, f'{h:.2f}',
+                      ha='center', va='bottom', fontsize=10.0)
+    ax_m.set(title='(b) 目标保留与总误差对比',
+             xticks=x, xticklabels=['健康全阵', '旧权重', '子阵重算'],
+             ylabel='无量纲比值', xlim=(-0.55, 2.55), ylim=(0.0, 2.15))
+    ax_m.grid(axis='y', alpha=.25)
+    ax_m.set_axisbelow(True)
+    ax_m.legend(loc='upper left', fontsize=9.2, framealpha=0.95)
+
+    # (c) Clean 2-cycle (4.0 ms = 64 samples) waveform comparison
+    n_plot = 64
+    time_rel = np.arange(n_plot) * 1000.0 / 16000.0
+    ax_wav.plot(time_rel, report['plot_data']['waveform_pcm']['reference'][:n_plot],
+                color='#1E242B', linewidth=2.2, zorder=4, label='目标参考 (500 Hz)')
+    for name, label, color, style in zip(OUTPUT_ROLES, LABELS, COLORS, ('-', '--', '-.')):
+        ax_wav.plot(time_rel, report['plot_data']['waveform_pcm'][name][:n_plot],
+                    style, color=color, linewidth=1.45, alpha=.90, label=label)
+    ax_wav.set(title='(c) 两个 500 Hz 周期波形对比（4 ms 片段）',
+               xlabel='相对时间 / ms', ylabel='归一化幅度',
+               xlim=(0.0, time_rel[-1]), ylim=(-.23, .31))
+    ax_wav.grid(True, alpha=.28)
+    ax_wav.set_axisbelow(True)
+    ax_wav.legend(ncol=4, loc='upper center', fontsize=9.5, framealpha=0.95,
+                  handlelength=1.5, columnspacing=0.9)
+
+    fig.suptitle('图73  通道 0 失效后：旧权重失效与子阵重算对比', fontsize=14.5)
+    fig.get_layout_engine().set(w_pad=0.06, h_pad=0.08, wspace=0.05, hspace=0.06)
     # All numerical/metadata work succeeds before either output is touched.
     write_json_report(report_path, report, forbidden_roots=(audio_directory,))
     figure_path.parent.mkdir(parents=True, exist_ok=True)

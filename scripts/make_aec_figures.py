@@ -241,8 +241,8 @@ def fig_nlms():
     )
     tc = snapshot_samples / FS
     tcc, erle = block_erle(d, e)
-    fig = plt.figure(figsize=(9.8, 8.6), layout="constrained")
-    fig._custom_constrained_pads = dict(w_pad=0.06, h_pad=0.09, wspace=0.12, hspace=0.06)
+    fig = plt.figure(figsize=(9.4, 7.6), layout="constrained")
+    fig._custom_constrained_pads = dict(w_pad=0.06, h_pad=0.09, wspace=0.12, hspace=0.08)
     grid = fig.add_gridspec(2, 2, height_ratios=(1.05, 1.0))
     axes = [
         fig.add_subplot(grid[0, :]),
@@ -250,33 +250,77 @@ def fig_nlms():
         fig.add_subplot(grid[1, 1]),
     ]
     fig.suptitle("图25 NLMS 自适应：路径估计逐步逼近真实响应", fontsize=FS_SUP)
-    ax = axes[0]; ax.set_title("(a) ŵ 逐步逼近 h", fontsize=FS_TITLE)
-    ax.plot(h[:64], color="0.35", lw=2.3, marker="o", markevery=8, ms=5.5, label="真实路径 h")
-    cb_styles = [(C_BLUE, "-", "深蓝实线"), (C_ORANGE, "--", "橙色虚线"),
-                 (C_GREEN, "-.", "绿色点划线"), (C_PURPLE, ":", "紫色点线")]
-    # 选取指数递进早期快照（0、300、1200、6000 步），清晰展示抽头逐步逼近过程。
-    pick = [0, 3, 12, 60]
-    for style_index, (j, (c, ls, _nm)) in enumerate(zip(pick, cb_styles)):
-        ax.plot(snaps[j][:64], color=c, ls=ls, lw=1.7,
-                marker=("o", "s", "^", "D")[style_index],
-                markevery=(style_index * 2 + 1, 10), ms=5.2,
-                label=f"{snapshot_samples[j]} 步")
+    ax = axes[0]; ax.set_title("(a) ŵ 逐步逼近 h（前 36 抽头）", fontsize=FS_TITLE)
+    taps_view = 36
+    idx = np.arange(taps_view)
+    ax.axhline(0.0, color="#C8C2B8", lw=0.9, zorder=1)
+    stems = ax.stem(
+        idx, h[:taps_view], linefmt="#8C929A", markerfmt="o", basefmt=" ",
+        label="真实路径 h",
+    )
+    stems.stemlines.set_linewidth(2.0)
+    stems.stemlines.set_alpha(0.85)
+    stems.stemlines.set_zorder(2)
+    stems.markerline.set_color("#5B626B")
+    stems.markerline.set_markersize(5.0)
+    stems.markerline.set_zorder(3)
+    cb_styles = [
+        (C_ORANGE, "--", "s"),
+        (C_GREEN, "-.", "^"),
+        (C_BLUE, "-", "o"),
+    ]
+    # 选取 3 个关键里程碑快照（300、1200、6000 步），避免多线缠绕。
+    pick = [3, 12, 60]
+    for style_index, (j, (c, ls, mk)) in enumerate(zip(pick, cb_styles)):
+        mfc = "white" if mk == "o" else c
+        ax.plot(
+            idx,
+            snaps[j][:taps_view],
+            color=c,
+            ls=ls,
+            lw=1.8,
+            marker=mk,
+            markerfacecolor=mfc,
+            markeredgewidth=1.4,
+            markevery=(style_index, 4),
+            ms=5.0,
+            zorder=4 + style_index,
+            label=f"{snapshot_samples[j]} 步",
+        )
+    ax.set_xlim(-0.8, taps_view - 0.2)
+    ax.set_ylim(-2.15, 1.55)
     ax.set_xlabel("抽头索引 ℓ（采样）", fontsize=FS_LABEL)
     ax.set_ylabel("滤波器系数（无量纲）", fontsize=FS_LABEL)
-    ax.legend(fontsize=FS_SMALL, ncols=3, loc="upper right")
+    handles, labels = ax.get_legend_handles_labels()
+    # Keep true path first in legend order: h, 300, 1200, 6000 steps.
+    if labels and labels[-1] == "真实路径 h":
+        handles = [handles[-1], *handles[:-1]]
+        labels = [labels[-1], *labels[:-1]]
+    ax.legend(handles, labels, fontsize=FS_SMALL, ncols=4, loc="upper right")
     ax.grid(ls=":", alpha=0.5); ax.tick_params(labelsize=FS_TINY)
     ax = axes[1]; ax.set_title("(b) 失配下降，ERLE 上升", fontsize=FS_TITLE)
-    ax.plot(tc, mism, color=C_RED, ls="-", marker="o", markevery=20, label="失配(dB)")
+    line_mism, = ax.plot(
+        tc, mism, color=C_RED, ls="-", lw=1.8, marker="o", markevery=20,
+        ms=4.8, label="系数失配（左轴）",
+    )
     ax.set_xlabel("时间 (s)", fontsize=FS_LABEL); ax.tick_params(labelsize=FS_TINY)
-    ax2 = ax.twinx(); ax2.plot(tcc, erle, color=C_BLUE, ls="--", marker="s", markevery=6, label="ERLE(dB)")
+    ax2 = ax.twinx()
+    line_erle, = ax2.plot(
+        tcc, erle, color=C_BLUE, ls="--", lw=1.8, marker="s", markevery=6,
+        ms=4.8, label="ERLE（右轴）",
+    )
     ax.tick_params(axis="y", labelsize=FS_TINY, colors=C_RED)
     ax2.tick_params(axis="y", labelsize=FS_TINY, colors=C_BLUE)
     ax.set_ylabel("失配 (dB)", fontsize=FS_LABEL, color=C_RED)
     ax2.set_ylabel("ERLE (dB)", fontsize=FS_LABEL, color=C_BLUE)
+    ax2.legend(
+        [line_mism, line_erle],
+        ["系数失配（左轴）", "ERLE（右轴）"],
+        loc="center right",
+        fontsize=FS_SMALL,
+    )
     ax.grid(ls=":", alpha=0.5)
-    ax.text(0.5, -0.29, "系数失配与残余功率采用不同加权，不能等量换算。",
-            transform=ax.transAxes, fontsize=FS_SMALL, color=C_MAIN, ha="center")
-    ax = axes[2]; ax.set_title("(c) 步长 μ：无噪声模型中的有限时段收敛", fontsize=FS_TITLE)
+    ax = axes[2]; ax.set_title("(c) 步长 μ 对收敛速度的影响", fontsize=FS_TITLE)
     step_styles = [(0.2, C_BLUE, "-", "o"), (0.5, C_ORANGE, "--", "s"),
                    (1.0, C_RED, "-.", "^")]
     for mu, c, ls, marker in step_styles:
@@ -284,8 +328,21 @@ def fig_nlms():
         _, er = block_erle(d, ee)
         ax.plot(tcc[:len(er)], er, color=c, ls=ls, marker=marker,
                 markevery=8, label=f"μ={mu}")
+    ax.set_ylim(2, 47)
     ax.set_xlabel("时间 (s)", fontsize=FS_LABEL); ax.set_ylabel("ERLE (dB)", fontsize=FS_LABEL)
-    ax.legend(fontsize=FS_SMALL); ax.grid(ls=":", alpha=0.5); ax.tick_params(labelsize=FS_TINY)
+    ax.legend(fontsize=FS_SMALL, loc="upper left")
+    ax.text(
+        0.97,
+        0.06,
+        "无噪下 μ=1 最快；有噪需降步长",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=FS_SMALL,
+        color=C_MAIN,
+        bbox=dict(fc="#FAF9F6", ec="#DDD8CE", lw=0.8, alpha=0.94, boxstyle="round,pad=0.28"),
+    )
+    ax.grid(ls=":", alpha=0.5); ax.tick_params(labelsize=FS_TINY)
     save(fig, "fig25_aec_nlms.png")
 
 # ---- 图26：延迟对齐与合成近端测试信号时的冻结 ----
@@ -467,58 +524,103 @@ def haar_delay_example():
 def fig_haar_crossband():
     """图32：PR 滤波器组与一拍延迟后的交叉带项分开解释。"""
     x, _u, full, diagonal = haar_delay_example()
-    fig = plt.figure(figsize=(9.8, 7.5), layout="constrained")
+    fig = plt.figure(figsize=(9.4, 7.2), layout="constrained")
     fig.suptitle("图32 两带 Haar：完美重建不等于逐带回声路径等价", fontsize=FS_SUP)
-    grid = fig.add_gridspec(2, 1, height_ratios=(1.05, 1.0))
+    grid = fig.add_gridspec(2, 1, height_ratios=(1.18, 1.0))
 
     ax = fig.add_subplot(grid[0])
-    ax.set_title("(a) 真实一拍延迟在子带域需要同带项和交叉带项", fontsize=FS_TITLE)
-    ax.set_xlim(0, 10); ax.set_ylim(0, 4.4); ax.axis("off")
+    ax.set_title("(a) 真实一拍延迟在子带域展开为 2×2 交叉蝴蝶映射", fontsize=FS_TITLE)
+    ax.set_xlim(0, 10.6); ax.set_ylim(0, 4.75); ax.axis("off")
 
-    def box(left, bottom, width, height, label, fill):
+    def box(left, bottom, width, height, label, fill, *, edge=C_MAIN, lw=1.4, text_color=C_MAIN):
         ax.add_patch(Rectangle((left, bottom), width, height,
-                               fc=fill, ec=C_MAIN, lw=1.4))
+                               fc=fill, ec=edge, lw=lw, zorder=3))
         ax.text(left + width / 2, bottom + height / 2, label,
-                ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+                ha="center", va="center", fontsize=FS_SMALL, color=text_color, zorder=4)
 
-    def arrow(start, end, color=C_BLUE):
+    def arrow(start, end, *, color=C_BLUE, lw=1.8, zorder=3):
         ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>",
-                                     mutation_scale=15, color=color, lw=1.8))
+                                     mutation_scale=14, color=color, lw=lw, zorder=zorder))
 
-    box(0.1, 2.05, 1.15, 0.95, "播放参考\nx[n]", "#F5ECE4")
-    box(1.8, 2.05, 1.55, 0.95, "两带 Haar\n分析 + ↓2", "#E8EFF5")
-    box(3.9, 1.78, 2.45, 1.5, "一拍路径的子带映射\nG₀₀、G₁₁ + G₀₁、G₁₀\n（含交叉带项）", "#E8F1EE")
-    box(6.9, 2.05, 1.55, 0.95, "两带 Haar\n合成 + ↑2", "#E8EFF5")
-    box(9.0, 2.05, 0.9, 0.95, "回声\ny[n]", "#F4E8E5")
-    for start, end in [((1.25, 2.52), (1.8, 2.52)),
-                       ((3.35, 2.52), (3.9, 2.52)),
-                       ((6.35, 2.52), (6.9, 2.52)),
-                       ((8.45, 2.52), (9.0, 2.52))]:
-        arrow(start, end)
-    ax.text(5.0, 1.35,
-            r"$G_{01}=(1-z_b^{-1})/2,\quad G_{10}=(z_b^{-1}-1)/2$（$z_b^{-1}$ 为子带块延迟）：两项一般不为零",
-            ha="center", va="center", fontsize=FS_SMALL, color=C_RED)
-    ax.text(5.0, 0.65,
-            "分析后立即合成可完美重建 x；中间加入延迟路径后，不能只保留 G₀₀、G₁₁。",
+    # Subtle framing box around the 2x2 subband butterfly
+    ax.add_patch(Rectangle((3.45, 0.96), 3.76, 3.12,
+                           fc="#FAF9F6", ec="#C8C2B8", ls="--", lw=1.0, zorder=0))
+    ax.text(5.33, 4.32, "2×2 交叉蝴蝶耦合",
             ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+
+    y_top, y_bot = 3.55, 1.45
+    box(0.08, 1.95, 1.12, 1.10, "播放参考\nx[n]", "#F5ECE4")
+    box(1.60, 1.18, 1.40, 2.64, "两带 Haar\n分析 + ↓2", "#E8EFF5")
+    arrow((1.20, 2.50), (1.60, 2.50))
+
+    # Input branch taps u0, u1
+    arrow((3.00, y_top), (4.62, y_top), color=C_BLUE, lw=1.8)
+    arrow((3.00, y_bot), (4.62, y_bot), color=C_BLUE, lw=1.8)
+    ax.plot([3.65, 3.65], [y_top, y_bot], "o", color=C_MAIN, ms=5.0, zorder=5)
+    ax.text(3.30, y_top + 0.28, r"$u_0$", ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+    ax.text(3.30, y_bot - 0.28, r"$u_1$", ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+
+    # Same-band (direct) transfer blocks G00, G11
+    box(4.62, y_top - 0.27, 1.02, 0.54, r"$G_{00}$", "#E8EFF5", edge=C_BLUE, lw=1.5, text_color=C_BLUE)
+    box(4.62, y_bot - 0.27, 1.02, 0.54, r"$G_{11}$", "#E8EFF5", edge=C_BLUE, lw=1.5, text_color=C_BLUE)
+    arrow((5.64, y_top), (6.58, y_top), color=C_BLUE, lw=1.8)
+    arrow((5.64, y_bot), (6.58, y_bot), color=C_BLUE, lw=1.8)
+
+    # Summation nodes
+    for y_sum in (y_top, y_bot):
+        ax.add_patch(Circle((6.82, y_sum), 0.24, fc="white", ec=C_MAIN, lw=1.4, zorder=4))
+        ax.text(6.82, y_sum, "Σ", ha="center", va="center", fontsize=FS_LABEL, color=C_MAIN, zorder=5)
+
+    # Cross-band X-arrows u0 -> v1 (G10) and u1 -> v0 (G01) highlighted in warm coral/orange
+    arrow((3.65, y_top), (6.61, y_bot + 0.14), color=C_RED, lw=2.3, zorder=3)
+    arrow((3.65, y_bot), (6.61, y_top - 0.14), color=C_ORANGE, lw=2.3, zorder=3)
+    ax.text(5.96, 2.02, r"$G_{10}$", ha="center", va="center", fontsize=FS_SMALL, color=C_RED,
+            bbox=dict(fc="#FFF4EE", ec=C_RED, lw=0.95, boxstyle="round,pad=0.18"), zorder=6)
+    ax.text(5.96, 2.98, r"$G_{01}$", ha="center", va="center", fontsize=FS_SMALL, color=C_ORANGE,
+            bbox=dict(fc="#FFF8EE", ec=C_ORANGE, lw=0.95, boxstyle="round,pad=0.18"), zorder=6)
+
+    # Output rails v0, v1 -> Synthesis -> y[n]
+    arrow((7.06, y_top), (7.74, y_top), color=C_BLUE, lw=1.8)
+    arrow((7.06, y_bot), (7.74, y_bot), color=C_BLUE, lw=1.8)
+    ax.text(7.40, y_top + 0.28, r"$v_0$", ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+    ax.text(7.40, y_bot - 0.28, r"$v_1$", ha="center", va="center", fontsize=FS_SMALL, color=C_MAIN)
+
+    box(7.74, 1.18, 1.40, 2.64, "两带 Haar\n合成 + ↑2", "#E8EFF5")
+    box(9.52, 1.95, 1.00, 1.10, "回声\ny[n]", "#F4E8E5")
+    arrow((9.14, 2.50), (9.52, 2.50))
+
+    ax.text(5.30, 0.42,
+            r"同带：$G_{00}, G_{11}$   ｜   交叉带：$G_{01}=(1-z_b^{-1})/2,\ G_{10}=(z_b^{-1}-1)/2 \neq 0$",
+            ha="center", va="center", fontsize=FS_SMALL, color=C_RED)
 
     ax = fig.add_subplot(grid[1])
     ax.set_title("(b) 单位脉冲 x=[1,0,0,0]，真实路径 y[n]=x[n−1]", fontsize=FS_TITLE)
     positions = np.arange(x.size)
-    ax.bar(positions - 0.17, full, width=0.31, color="0.25", edgecolor="black",
+    ax.bar(positions - 0.17, full, width=0.31, color="0.28", edgecolor="black",
            label="完整子带映射＝直接延迟")
     ax.bar(positions + 0.17, diagonal, width=0.31, color="white", edgecolor=C_BLUE,
            hatch="///", lw=1.4, label="仅保留精确同带项")
+    ax.text(1 - 0.17, 1.03, "1.0", ha="center", va="bottom", fontsize=FS_SMALL, color=C_MAIN)
+    ax.text(1 + 0.17, 0.53, "0.5", ha="center", va="bottom", fontsize=FS_SMALL, color=C_BLUE)
+    ax.text(3 + 0.17, 0.53, "0.5", ha="center", va="bottom", fontsize=FS_SMALL, color=C_RED)
+    ax.annotate(
+        "交叉带缺失伪回声",
+        xy=(3.17, 0.64),
+        xytext=(2.30, 0.88),
+        ha="center",
+        va="center",
+        fontsize=FS_SMALL,
+        color=C_RED,
+        bbox=dict(fc="#FFF7F4", ec=C_RED, lw=0.95, alpha=0.96, boxstyle="round,pad=0.26"),
+        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.6),
+    )
     ax.set_xticks(positions)
     ax.set_xlabel("输出采样索引 n（采样）", fontsize=FS_LABEL)
     ax.set_ylabel("输出幅度（无量纲）", fontsize=FS_LABEL)
-    ax.set_ylim(-0.1, 1.25)
+    ax.set_ylim(-0.06, 1.38)
     ax.legend(fontsize=FS_SMALL, ncols=2, loc="upper right")
     ax.grid(axis="y", ls=":", alpha=0.5)
     ax.tick_params(labelsize=FS_TINY)
-    ax.text(0.5, -0.25,
-            "完整映射输出 [0, 1, 0, 0]；删去交叉带项 G₀₁、G₁₀ 后仅得 [0, 0.5, 0, 0.5]。",
-            transform=ax.transAxes, fontsize=FS_SMALL, va="top", ha="center", color=C_MAIN)
     save(fig, "fig32_aec_subband.png")
 
 

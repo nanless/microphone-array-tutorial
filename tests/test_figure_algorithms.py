@@ -669,12 +669,14 @@ class FigureAlgorithmTest(unittest.TestCase):
         self.assertLessEqual(figure.get_size_inches()[0], figures.MAX_FIGURE_WIDTH)
         self.assertEqual(len(figure._pipeline_panel_axes), 2)
         text = " ".join(item.get_text() for axis in figure.axes for item in axis.texts)
-        for signal in ("R：处理后播放参考", "S：扬声器", "M：WPE 后多通道",
-                       "D → 解析波束", "C：活动 / 远端\n双讲控制"):
+        for signal in ("R_ref：播放参考", "X_raw：多麦采集", "X0", "X_wpe：WPE 后多通道",
+                       "A_echo：房间声学回声路径",
+                       "残余回声谱 / 相干度旁路（线性 AEC → 逐流 RES / NLP）",
+                       "D → 解析波束", "C_ctrl：活动 / 远端\n双讲控制"):
             with self.subTest(signal=signal):
                 self.assertIn(signal, text)
-        self.assertIn("M + 活动→掩码", text)
-        self.assertIn("M + 掩码", text)
+        self.assertIn("X_wpe+活动→掩码", text)
+        self.assertIn("X_wpe + 掩码", text)
 
     def test_pipeline_node_text_stays_inside_boxes_and_layers_are_separate(self):
         figure = self.capture_figure(figures.fig_pipeline)
@@ -725,13 +727,32 @@ class FigureAlgorithmTest(unittest.TestCase):
             report = json.loads(isolated_report.read_text())
             self.assertEqual(report['generator'], 'scripts/make_figures.py::fig_wpe')
         self.assertEqual((report_path.read_bytes(), report_path.stat().st_mtime_ns), before)
-        footer = figure._footer_axis.get_position()
-        last_plot = figure.axes[2].get_position()
-        self.assertLessEqual(footer.y1, last_plot.y0)
+        # Fig 20 moved commentary into Markdown prose: no baked footer axis/text,
+        # and all three spectrogram subplots, titles, labels, and colorbar stay non-overlapping.
+        self.assertFalse(hasattr(figure, '_footer_axis'))
+        self.assertEqual(len(figure.axes), 4)
+        self.assertEqual(len(figure.texts), 1)
         renderer = figure.canvas.get_renderer()
-        for text_item in figure._footer_axis.texts:
-            self.assertTrue(figure.bbox.contains(*text_item.get_window_extent(renderer).get_points()[0]))
-            self.assertTrue(figure.bbox.contains(*text_item.get_window_extent(renderer).get_points()[1]))
+        plot_axes = figure.axes[:3]
+        cbar_axis = figure.axes[3]
+        for upper, lower in zip(plot_axes[:-1], plot_axes[1:]):
+            self.assertGreater(upper.get_position().y0, lower.get_position().y1)
+            self.assertGreater(upper.get_window_extent(renderer).y0,
+                               lower.title.get_window_extent(renderer).y1)
+        suptitle_box = figure._suptitle.get_window_extent(renderer)
+        self.assertGreater(suptitle_box.y0, plot_axes[0].title.get_window_extent(renderer).y1)
+        cbar_box = cbar_axis.get_window_extent(renderer)
+        for axis in plot_axes:
+            self.assertLess(axis.get_window_extent(renderer).x1, cbar_box.x0)
+        checked_texts = (
+            [figure._suptitle, plot_axes[2].xaxis.label, cbar_axis.yaxis.label]
+            + [axis.title for axis in plot_axes]
+            + [axis.yaxis.label for axis in plot_axes]
+        )
+        for text_item in checked_texts:
+            bounds = text_item.get_window_extent(renderer).get_points()
+            self.assertTrue(figure.bbox.contains(*bounds[0]), text_item.get_text())
+            self.assertTrue(figure.bbox.contains(*bounds[1]), text_item.get_text())
 
     def test_fig6_has_no_floating_interrow_explanation_box(self):
         figure = self.capture_figure(figures.fig_stft_cov)

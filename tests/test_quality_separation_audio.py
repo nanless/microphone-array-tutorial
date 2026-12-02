@@ -149,17 +149,17 @@ class GSSPublicationTests(unittest.TestCase):
             path = self.root/name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(blob)
         for name, blob in self.assets.items():
             (self.source/name).write_bytes(blob); (self.published/name).write_bytes(blob)
-        self.pages = ((self.site/'08_speech-separation.html', ''),
-                      (self.site/'research/05_exercises_and_audio.html', '../'))
-        for page, prefix in self.pages:
-            page.write_text(self.html(prefix))
+        self.pages = ((self.site/'08_speech-separation.html', '', ('MANIFEST.json',)),
+                      (self.site/'research/05_exercises_and_audio.html', '../', ('MANIFEST.json', 'STATE.npz')))
+        for page, prefix, links in self.pages:
+            page.write_text(self.html(prefix, links))
         for name, value in (('ROOT', self.root), ('SITE', self.site), ('GSS_AUDIO_ROOT', self.source)):
             patcher = patch.object(quality, name, value); patcher.start(); self.addCleanup(patcher.stop)
 
-    def html(self, prefix):
+    def html(self, prefix, links=('MANIFEST.json', 'STATE.npz')):
         return ''.join(f'<audio controls preload="none" aria-label="sample {name}" '
                        f'src="{prefix}gss_audio/{name}"></audio>' for name in sorted(self.assets) if name.endswith('.wav')) + \
-            ''.join(f'<a href="{prefix}gss_audio/{name}">{name}</a>' for name in ('MANIFEST.json', 'STATE.npz'))
+            ''.join(f'<a href="{prefix}gss_audio/{name}">{name}</a>' for name in links)
 
     def issues(self):
         errors = []; quality.check_gss_audio(errors); return errors
@@ -183,10 +183,15 @@ class GSSPublicationTests(unittest.TestCase):
         self.assertTrue(self.issues())
 
     def test_hidden_players_and_invisible_manifest_fail(self):
-        for page, prefix in self.pages:
-            valid = self.html(prefix)
+        for page, prefix, links in self.pages:
+            valid = self.html(prefix, links)
             page.write_text('<section inert>'+valid+'</section>'); self.assertTrue(self.issues())
             page.write_text(valid.replace('<a ', '<a hidden ', 1)); self.assertTrue(self.issues())
+            if 'STATE.npz' in links:
+                page.write_text(valid.replace(
+                    f'<a href="{prefix}gss_audio/STATE.npz">',
+                    f'<a hidden href="{prefix}gss_audio/STATE.npz">', 1))
+                self.assertTrue(self.issues())
             page.write_text(valid)
 
     def test_published_symlink_is_rejected(self):

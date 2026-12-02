@@ -1,0 +1,722 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick-Start · 15-Minute Hands-On Lab · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="612e1ffd2dc7"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4{scroll-margin-top:60px}
+@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
+@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
+@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
+@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
+@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
+@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
+.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+ onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
+</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Quick-Start · 15-Minute Hands-On Lab</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/00a_quickstart.html" data-lang-peer="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap cur" aria-current="page">Quick-Start · 15-Minute Hands-On Lab</div>
+<ul>
+<li><a href="00a_quickstart.html#sec-u-0843d4227f">Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</a></li>
+<li><a href="00a_quickstart.html#sec-u-7dda3bf1e9">1. Zero-Install Browser Lab & 5-Minute Local Setup</a></li>
+<li><a href="00a_quickstart.html#sec-u-8f6909fb50">2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum & GCC-PHAT</a></li>
+<li><a href="00a_quickstart.html#sec-u-ff7f95eefe">3. Three Tailored Study Tracks (Four-Gate & Appendix C Navigation)</a></li>
+<li><a href="00a_quickstart.html#sec-u-e928ef2543">4. Audio Listening Safety & One-Page Experiment Cheat Sheet</a></li>
+</ul>
+<div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
+<div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
+<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="00a_quickstart.html#sec-u-0843d4227f">Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</a></li>
+<li><a href="00a_quickstart.html#sec-u-7dda3bf1e9">1. Zero-Install Browser Lab & 5-Minute Local Setup</a></li>
+<li><a href="00a_quickstart.html#sec-u-8f6909fb50">2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum & GCC-PHAT</a></li>
+<li><a href="00a_quickstart.html#sec-u-ff7f95eefe">3. Three Tailored Study Tracks (Four-Gate & Appendix C Navigation)</a></li>
+<li><a href="00a_quickstart.html#sec-u-e928ef2543">4. Audio Listening Safety & One-Page Experiment Cheat Sheet</a></li>
+</ul></nav></details>
+<blockquote>
+<p>Quick-Start · Previous: <a href="index.html">Overview</a> | Next: <a href="00_math-foundations.html">Chapter 0 Core Mathematical Foundations</a> | <a href="18_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a></p>
+</blockquote>
+<hr />
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cc420cc624" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-0843d4227f">Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</h1>
+<p>Right after finishing the <a href="index.html">Overview</a>, pause for 15 minutes before diving into Chapter 0's derivations. Most newcomers stall on array textbooks not because the algebra is impossible, but because they hit dense complex matrices before ever hearing or running a working array.</p>
+<p>Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four quick wins: a zero-install browser demo, a five-minute pure-NumPy setup, a 28-line two-mic experiment, and a tailored study roadmap.</p>
+<hr />
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8296f2f2c0" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-7dda3bf1e9">1. Zero-Install Browser Lab &amp; 5-Minute Local Setup</h2>
+<p>Before opening a terminal, spend three minutes in the repository's zero-install browser lab. It synthesizes a four-microphone array inside a standalone HTML file—no Python install and no microphone permission required. Read the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README_EN.md">4-mic interactive lab guide</a>, or open <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/array-lab.html"><code>array-lab.html</code></a> directly.</p>
+<p>Once the page loads, try two quick listening checks while watching the sample-alignment animation:</p>
+<ol>
+<li><strong>Hear spatial steering</strong>: Compare single mic <code>M1</code> against steering left to source <strong>A</strong> (<code>1000 / 3000 Hz</code> tones) and right to source <strong>B</strong> (<code>3000 / 5000 Hz</code> taps). Simple delay alignment and averaging drops opposite-side high-frequency interference below <code>0.01%</code> of single-mic power.</li>
+<li><strong>Spot the low-frequency limit</strong>: Keep steering left to A and check <em>"Switch B on the right to a 250 Hz low tone."</em> Neither the geometry nor the delays changed, yet B leaks back at <code>82.1%</code> power because 12 samples span under one-fifth of a <code>250 Hz</code> cycle—motivating superdirective and adaptive arrays in <a href="05_beamforming.html">Chapter 5</a>.</li>
+</ol>
+<p>Once you clone the repository, five top-level folders tell you where everything lives:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Folder</th>
+<th scope="col">What Lives Inside</th>
+<th scope="col">When You Will Open It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chapters/</code> &amp; <code>chapters_en/</code></td>
+<td>Bilingual Chinese and English textbook chapters and appendices</td>
+<td>Primary reading entry point</td>
+</tr>
+<tr>
+<td><code>codes/chapters/</code></td>
+<td>Per-chapter pure-NumPy kernels, exercises, and WAV audio</td>
+<td>Verifying examples, running exercises, listening</td>
+</tr>
+<tr>
+<td><code>assets/readme/lab/</code></td>
+<td>Zero-install 4-mic interactive browser lab and clips</td>
+<td>Instant listening demos or classroom walkthroughs</td>
+</tr>
+<tr>
+<td><code>figures/</code> &amp; <code>figures_en/</code></td>
+<td>High-resolution Chinese and English numbered PNG figures</td>
+<td>Zooming into plots or verifying axis scales</td>
+</tr>
+<tr>
+<td><code>scripts/</code> &amp; <code>tests/</code></td>
+<td>Style linter, website/PDF builders, and regression tests</td>
+<td>Checking setup health or verifying edits</td>
+</tr>
+</tbody>
+</table></div>
+<p>Next, configure your local Python environment in five minutes. Every educational algorithm here runs in transparent pure NumPy. The root <code>requirements.txt</code> installs just six lightweight packages (<code>numpy</code>, <code>matplotlib</code>, and documentation tools)—no GPU or deep-learning framework needed.</p>
+<p>From the repository root, run four commands to create an isolated virtual environment and run a quick health check:</p>
+<pre><code class="language-bash">python3 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+</code></pre>
+<p>On Windows PowerShell, change line 1 to <code>python -m venv .venv</code> and replace <code>.venv/bin/pip</code> and <code>.venv/bin/python</code> with <code>.venv\Scripts\pip</code> and <code>.venv\Scripts\python</code>. A healthy run exits with code <code>0</code>, prints JSON with <code>schema_version</code> and <code>exercises</code> verifying all 16 Chapter 0 math problems, and modifies no files.</p>
+<p>If your first setup hits a snag, check these four quick fixes:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Symptom</th>
+<th scope="col">Likely Cause</th>
+<th scope="col">One-Step Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python3: command not found</code></td>
+<td>System binary is named <code>python</code> or missing from PATH</td>
+<td>Run <code>python --version</code> (need <code>3.10+</code>) and build <code>.venv</code> with <code>python</code></td>
+</tr>
+<tr>
+<td><code>No module named 'codes'</code></td>
+<td>Command was launched from <code>chapters/</code> or <code>codes/</code></td>
+<td><code>cd</code> back to the repository root containing <code>requirements.txt</code></td>
+</tr>
+<tr>
+<td>Slow or timed-out <code>pip</code> downloads</td>
+<td>Network congestion to default index</td>
+<td>Re-run <code>pip install</code> with a nearby PyPI mirror via <code>-i &lt;mirror_url&gt;</code></td>
+</tr>
+<tr>
+<td>Installed package still missing</td>
+<td>System global <code>python</code> ran instead of <code>.venv</code></td>
+<td>Always invoke <code>.venv/bin/python</code> (<code>.venv\Scripts\python</code> on Windows)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once the JSON summary prints cleanly, your local setup is ready for your first hands-on array script.</p>
+<hr />
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9dbce4487b" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8f6909fb50">2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum &amp; GCC-PHAT</h2>
+<p>In roughly 28 lines of pure NumPy, you can build a complete virtual two-microphone array from scratch. The script exercises both foundational spatial tasks at once: <strong>estimating source direction</strong> and <strong>aligning channels to reduce noise</strong>.</p>
+<p>Start with the physical geometry so every printed number makes immediate sense:</p>
+<pre><code class="language-text">                      +y (broadside, theta = 0 deg)
+                       ^
+                       |        /  incoming plane wave, theta = +30 deg
+                       |      /    (hits M2 first; extra path d*sin30° = 2 cm to M1)
+                       |    /
+        M1 (x = 0) ----+---- M2 (x = 4 cm) ---&gt; +x
+               |&lt;--- d = 4 cm ---&gt;|
+</code></pre>
+<ul>
+<li><strong>Geometry and sampling</strong>: Two omnidirectional microphones sit $d = 4\ \mathrm{cm}$ ($0.04\ \mathrm{m}$) apart along the $x$-axis at $f_s = 16\ \mathrm{kHz}$ ($62.5\ \mu\mathrm{s}$ per sample) and room-temperature sound speed $c = 343\ \mathrm{m/s}$.</li>
+<li><strong>Angles and true delays</strong>: Horizontal angle $\theta$ increases clockwise from broadside ($+y$) toward $+x$. A broadside wave ($\theta = 0^\circ$) hits both mics simultaneously ($\tau_{12} = t_1 - t_2 = 0\ \mu\mathrm{s}$); at $\theta = 30^\circ$, the wave hits mic 2 first and travels $d\sin 30^\circ = 2\ \mathrm{cm}$ farther to mic 1.</li>
+<li><strong>Signal and noise</strong>: We synthesize a $2\ \mathrm{s}$ ($32000$-sample) broadband zero-mean source and add independent Gaussian white noise to each channel at roughly $6\ \mathrm{dB}$ single-mic <strong>Signal-to-Noise Ratio (SNR)</strong>.</li>
+</ul>
+<p>Before running the script, predict both numbers on scratch paper. First, compute the theoretical arrival delay at $\theta = 30^\circ$ (units: $\mathrm{m} / (\mathrm{m/s}) = \mathrm{s}$):</p>
+<p>$$
+\tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}.
+$$</p>
+<p>Second, predict the ideal noise reduction from aligned equal-weight averaging. The aligned target stays at $100\%$ power, while two independent noises of variance $\sigma^2$ scaled by $1/2$ sum to variance $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$, yielding power SNR gain:</p>
+<p>$$
+G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
+$$</p>
+<p>The script runs two classic stages. First, <strong>Generalized Cross-Correlation with Phase Transform (GCC-PHAT)</strong> estimates the delay $\hat{\tau}_{12}$ and bearing $\hat{\theta}$ from the noisy pair. Second, <strong>Delay-and-Sum Beamforming (DSB)</strong> aligns mic 1 by $-\hat{\tau}_{12}$, averages both channels, and reports the SNR gain.</p>
+<p>Save the script below as <code>first_array_lab.py</code> and run <code>.venv/bin/python first_array_lab.py</code> from the repository root:</p>
+<pre><code class="language-python">import numpy as np
+
+fs, n, d, c, up = 16000, 32000, 0.04, 343.0, 16
+rng = np.random.default_rng(2026)
+freqs = np.fft.rfftfreq(n, 1.0 / fs)
+
+def delay(x, tau):
+    ph = np.exp(-2j * np.pi * freqs * tau); ph[-1] = 1.0
+    return np.fft.irfft(np.fft.rfft(x) * ph, n)
+
+S = np.fft.rfft(rng.standard_normal(n)); S[0] = S[-1] = 0.0
+s = np.fft.irfft(S, n); s /= np.std(s)
+v1, v2 = 0.5 * rng.standard_normal(n), 0.5 * rng.standard_normal(n)
+
+for deg in (0.0, 30.0):
+    tau = d * np.sin(np.deg2rad(deg)) / c
+    s1, s2 = delay(s, tau), s
+    x1, x2 = s1 + v1, s2 + v2
+    G = np.fft.rfft(x1, 2 * n) * np.fft.rfft(x2, 2 * n).conj()
+    cc = np.fft.irfft(G / (np.abs(G) + 1e-12), 2 * n * up)
+    k = int(np.ceil((d / c) * fs * up))
+    lags = np.arange(-k, k + 1)
+    tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
+    deg_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
+    y_sig = 0.5 * (delay(s1, -tau_hat) + s2)
+    y_noi = 0.5 * (delay(v1, -tau_hat) + v2)
+    snr_in = np.mean(s2**2) / (0.5 * (np.mean(v1**2) + np.mean(v2**2)))
+    gain = 10 * np.log10((np.mean(y_sig**2) / np.mean(y_noi**2)) / snr_in)
+    print(f&quot;theta={deg:4.1f} deg | true={tau*1e6:5.2f} us | &quot;
+          f&quot;GCC-PHAT={tau_hat*1e6:5.2f} us ({deg_hat:4.1f} deg) | &quot;
+          f&quot;DSB gain={gain:+.2f} dB&quot;)
+</code></pre>
+<p>After roughly $0.1\ \mathrm{s}$, your terminal prints these two verified lines, matching our paper prediction:</p>
+<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB
+theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB
+</code></pre>
+<p>If <code>rfft</code> and <code>irfft</code> are new to you, these four rows summarize what each block does:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Code Block</th>
+<th scope="col">Role</th>
+<th scope="col">Beginner Reading Tip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delay(x, tau)</code></td>
+<td>Applies an arbitrary fractional delay</td>
+<td>Multiplies the one-sided spectrum by linear phase and keeps Nyquist real (<code>1.0</code>)</td>
+</tr>
+<tr>
+<td><code>S / s / v1, v2</code></td>
+<td>Builds broadband signal and white noise</td>
+<td>Zeroing DC and Nyquist prevents shift distortion; noise std <code>0.5</code> gives ~<code>6 dB</code> SNR</td>
+</tr>
+<tr>
+<td><code>G / cc / tau_hat</code></td>
+<td>Estimates lag and bearing via GCC-PHAT</td>
+<td>Zero-padding the inverse FFT by <code>up = 16</code> refines the grid from <code>62.5 us</code> to <code>3.91 us</code></td>
+</tr>
+<tr>
+<td><code>y_sig / y_noi / gain</code></td>
+<td>Runs Delay-and-Sum and measures SNR gain</td>
+<td>Tracks signal and noise components separately so overall volume scaling cannot fool SNR</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep three plain-language takeaways from these two output lines—they explain why arrays work:</p>
+<ol>
+<li><strong>Direction lives in arrival delay, and phase whitening sharpens the peak</strong>: The cross-spectrum <code>G</code> rotates linearly with frequency as $-2\pi f\tau_{12}$. Dividing by <code>|G|</code> keeps pure phase so every frequency adds constructively at the true lag, pinning down both broadside <code>0.00 us</code> (<code>0.0 deg</code>) and <code>58.59 us</code> (<code>30.2 deg</code>, the closest grid bin to <code>58.31 us</code>).</li>
+<li><strong>Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$</strong>: Shifting mic 1 back by $-\hat{\tau}_{12}$ stacks the target coherently ($100\%$ power) while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured <code>+2.99 dB</code> and <code>+3.02 dB</code> sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.</li>
+<li><strong>Gain relies on accurate alignment and uncorrelated noise</strong>: Try the four one-line edits below to watch each assumption break—each failure motivates an upcoming chapter directly.</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">One-Line Edit to Try</th>
+<th scope="col">Verified Output</th>
+<th scope="col">Acoustic Principle Revealed (Chapter Link)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Replace <code>-tau_hat</code> with <code>0.0</code> at $30^\circ$</td>
+<td>Target drops <code>-2.69 dB</code>; SNR gain falls to <code>+0.30 dB</code></td>
+<td>Unaligned averaging cancels high-frequency speech (<a href="01_problem-definition.html">Chapter 1</a>)</td>
+</tr>
+<tr>
+<td>Set <code>v2 = v1</code> at $0^\circ$</td>
+<td>SNR gain drops to <code>+0.00 dB</code></td>
+<td>Identical correlated noise adds in phase with speech (<a href="05_beamforming.html">Chapter 5</a>)</td>
+</tr>
+<tr>
+<td>Change noise std <code>0.5</code> to <code>1.0</code> (<code>0 dB</code> SNR)</td>
+<td>Still finds <code>58.59 us</code> (<code>30.2 deg</code>) and <code>+3.02 dB</code> gain</td>
+<td>Linear DSB gain depends on mic count and correlation, not input level (<a href="01_problem-definition.html">Chapter 1</a>)</td>
+</tr>
+<tr>
+<td>Double spacing <code>d = 0.04</code> to <code>0.08</code></td>
+<td>True lag doubles to <code>116.62 us</code>; peak hits <code>117.19 us</code></td>
+<td>Wider aperture sharpens timing cues but risks spatial aliasing (<a href="03_array-geometry.html">Chapter 3</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-296e184f36" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ff7f95eefe">3. Three Tailored Study Tracks (Four-Gate &amp; Appendix C Navigation)</h2>
+<p>Now that your first array experiment works, pick a study track instead of reading every math proof upfront. Core prerequisites progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0 Core Mathematical Foundations</a> (Gates 1A → 1B → 2, with zero forward jumps).</p>
+<p>Specialized Gate 3 tools—four-frame coordinates, $\mathrm{SO}(3)$ rotations, $z$-domain polyphase, sparse coarray tensors, convex optimization, EM, and spherical harmonics—sit in <a href="18_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a>. Skip them on your first pass and consult them only when needed.</p>
+<p>Here is how the four gates map cleanly to every chapter:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Math Gate</th>
+<th scope="col">Location</th>
+<th scope="col">Core Tools</th>
+<th scope="col">Chapters Unlocked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gate 1A</strong></td>
+<td><a href="00_math-foundations.html#sec-0-1">Chapter 0 §0.1</a></td>
+<td>Real vectors, bearings, decibels, elementary variance</td>
+<td><a href="01_problem-definition.html">Chapter 1</a>, <a href="11_selection-guide.html#sec-11-1">Chapter 11 §11.1–§11.2</a></td>
+</tr>
+<tr>
+<td><strong>Gate 1B</strong></td>
+<td><a href="00_math-foundations.html#sec-0-2">Chapter 0 §0.2</a></td>
+<td>Spherical approximation, phasors, STFT, complex inner products</td>
+<td><a href="02_basics-signal-model.html">Chapter 2</a>, <a href="03_array-geometry.html">Chapter 3</a> core</td>
+</tr>
+<tr>
+<td><strong>Gate 2</strong></td>
+<td><a href="00_math-foundations.html#sec-0-3">Chapter 0 §0.3–§0.5</a></td>
+<td>SVD, Woodbury, GEV, Wirtinger derivatives, Bayes</td>
+<td><a href="04_doa-estimation.html">Chapters 4–11</a> main track</td>
+</tr>
+<tr>
+<td><strong>Gate 3</strong></td>
+<td><a href="18_appendix-advanced-math.html">Appendix C</a></td>
+<td>Four frames, $\mathrm{SO}(3)$, convex optimization, EM, spherical harmonics</td>
+<td><a href="12_acoustic-imaging.html">Chapters 12–15</a> &amp; <code>[★★]</code> optional sections</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unsure which track fits you? Match yourself in three quick lines:</p>
+<ul>
+<li><strong>Only one weekend free, or preparing for an overview interview</strong> → pick the <strong>Weekend Intuition Sprint</strong>.</li>
+<li><strong>Taking a signal-processing course or shipping an audio front end</strong> → pick the <strong>Core Algorithm Engineer Track</strong>.</li>
+<li><strong>Reproducing research papers or targeting imaging, distributed, or wearable arrays</strong> → pick the <strong>Research &amp; Complete Mastery Track</strong>.</li>
+</ul>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Study Track</th>
+<th scope="col">Time Budget</th>
+<th scope="col">Exact Reading Path</th>
+<th scope="col">What You Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Weekend Intuition Sprint</strong></td>
+<td>~6 hours</td>
+<td>This page (<code>00a</code>) → <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a> → <a href="01_problem-definition.html">Chapter 1</a> → <a href="11_selection-guide.html#sec-11-1">Chapter 11 §11.1–§11.2</a></td>
+<td>Clear physical intuition for decibels, multi-mic gain, binaural cues, and product requirements without heavy matrices</td>
+</tr>
+<tr>
+<td><strong>Core Algorithm Engineer Track</strong></td>
+<td>~4 weeks</td>
+<td><a href="00_math-foundations.html">Chapter 0</a> (strictly linear Gates 1A → 1B → 2, no jumps) → <a href="01_problem-definition.html">Chapters 1–11</a> (read <a href="06_aec.html">Chapter 6 AEC</a> Core Main Track first; treat <code>[★★]</code> sections as optional)</td>
+<td>Full command of DOA, beamforming, AEC, WPE, separation, tracking, real-time budgets, and acceptance specs</td>
+</tr>
+<tr>
+<td><strong>Research &amp; Complete Mastery Track</strong></td>
+<td>Extended</td>
+<td>Core Track + <a href="18_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a> (Gate 3 on demand) + <a href="12_acoustic-imaging.html">Special Topics Chapters 12–15</a> + <a href="research/index.html">Source Research Manuals</a></td>
+<td>Deep mastery of acoustic imaging, distributed arrays, wearables, target extraction, and upstream reproduction</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whichever track you pick, this calm three-step chapter rhythm keeps momentum high:</p>
+<ul>
+<li><strong>Read figures and intuition before algebra</strong>: Skim each chapter's opening scene, diagrams, and tiny worked examples first; look up any unfamiliar symbol immediately in <a href="16_appendix-symbols-math.html">Appendix A</a>.</li>
+<li><strong>Master the core track before branching</strong>: Skip <code>[★★]</code> optional subsections and <a href="18_appendix-advanced-math.html">Appendix C</a> Gate 3 tools on your first pass, returning to them right when a project or special topic demands them.</li>
+<li><strong>Keep the troubleshooting table close</strong>: When real code or hardware shows divergence, clock drift, or distortion, consult <a href="17_appendix-guide.html#sec-17-4">Appendix B §17.4</a> to trace symptoms directly to root causes and fixes.</li>
+</ul>
+<hr />
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-eb87b35631" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-e928ef2543">4. Audio Listening Safety &amp; One-Page Experiment Cheat Sheet</h2>
+<p>The repository ships 283 companion audio clips and 360 runnable pure-NumPy exercises. Remember one practical rule before listening so later chapters stay focused on physics rather than repeating disclaimers:</p>
+<blockquote>
+<p><strong>Scope &amp; Listening Safety Note</strong>: Lower your headphone or speaker volume before opening any companion <code>.wav</code> clip, because pure tones, sweeps, and impulses sound louder than casual speech. Within each experiment, synthetic clips share one fixed export gain so level drops stay directly audible; they isolate specific physical mechanisms rather than serving as natural speech or industrial benchmarks. For real-room acoustics, start with the homepage 15-mic LOCATA demo and 16-mic DEMAND outdoor recording in the <a href="index.html#audio-assets">Overview Companion Audio Index</a>.</p>
+</blockquote>
+<p>The cheat sheet below collects the six core runnable entry points. Run every command from the repository root using <code>.venv/bin/python</code> (<code>.venv\Scripts\python</code> on Windows); all six are read-only and never modify published audio or figures:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Scope</th>
+<th scope="col">Runnable Command</th>
+<th scope="col">What It Verifies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ch00</code> Math Foundations</td>
+<td><code>.venv/bin/python -m codes.chapters.ch00.chapter00_exercises</code></td>
+<td>All 16 Chapter 0 foundational math exercises (geometry, phasors, matrices, Bayes)</td>
+</tr>
+<tr>
+<td><code>ch02–05</code> Spatial Baselines</td>
+<td><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines</code></td>
+<td>STFT round-trip, GCC-PHAT, Bartlett/Capon/MUSIC, and DSB/MVDR/LCMV/GSC</td>
+</tr>
+<tr>
+<td><code>ch06–09</code> Enhancement &amp; Tracking</td>
+<td><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines</code></td>
+<td>AEC convergence, WPE dereverberation, PIT/SI-SDR, and Kalman/particle tracking</td>
+</tr>
+<tr>
+<td><code>ch12–15</code> Special Topics</td>
+<td><code>.venv/bin/python -m codes.chapters.ch12.chapter12_exercises</code></td>
+<td>Acoustic imaging exercises; swap <code>ch12</code> / <code>chapter12</code> for <code>ch13</code>–<code>ch15</code> for Topics II–IV</td>
+</tr>
+<tr>
+<td><code>style_lint.py</code> Prose Check</td>
+<td><code>.venv/bin/python scripts/style_lint.py</code></td>
+<td>Read-only check for paragraph length, parentheses depth, and clear textbook prose</td>
+</tr>
+<tr>
+<td><code>unittest</code> Test Suite</td>
+<td><code>.venv/bin/python -m unittest discover -s tests -v</code></td>
+<td>Full regression suite covering educational kernels, numerical bounds, and assets</td>
+</tr>
+</tbody>
+</table></div>
+<p>When running the cross-chapter baselines for the first time, three quick cues decode the printed output:</p>
+<ul>
+<li><code>GCC-PHAT tau12 (samples): 3.0</code> means mic 1 arrives 3 samples after mic 2 ($187.5\ \mu\mathrm{s}$ at $16\ \mathrm{kHz}$).</li>
+<li><code>DSB target response</code> and <code>MVDR target response</code> near <code>1+0j</code> confirm exact distortionless gain on the target.</li>
+<li><code>STFT round-trip maximum error</code> around $10^{-15}$ confirms perfect analysis–synthesis reconstruction up to double-precision rounding.</li>
+</ul>
+<p>For per-exercise entry points across all 360 problems and read-only checks across all 32 audio manifests, open the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and the <a href="research/05_exercises_and_audio.html">Audio &amp; Exercise Experiment Manual</a>.</p>
+<p>Your local setup works and your first virtual two-mic array is already running. Follow your chosen track from Section 3 into <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a>—or jump straight to <a href="01_problem-definition.html">Chapter 1: Problem Definition and Binaural Inspiration</a>.</p>
+<hr />
+<blockquote>
+<p>📄 Page Info: 0 figures | <a href="index.html">Back to Overview</a></p>
+</blockquote><div class="pn"><span><a href="index.html">← Course Overview</a></span><span><a href="00_math-foundations.html">Next Chapter →</a></span></div>
+<footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+</body></html>

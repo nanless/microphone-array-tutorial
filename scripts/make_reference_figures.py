@@ -43,7 +43,7 @@ def main():
     report_path = ROOT/'codes/chapters/ch06/reports/figure69_reference_timing.json'
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+'\n', encoding='utf-8')
-    fig, axes = plt.subplots(2, 2, figsize=(10.3, 7.8), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.2), constrained_layout=True)
     time = np.arange(14400, 19201)/16000
     axes[0, 0].step(time, np.where(time >= 1., 2., 1.), where='post', color=C_BLUE,
                     label='当前增益 g[n]')
@@ -64,8 +64,8 @@ def main():
         axes[0, 1].plot(np.arange(count)/16000*1000, signals[method][16000:16000+count],
                         color=color, linestyle=ls, marker=marker, markevery=(idx*4, 12),
                         markersize=5.0, label=label, linewidth=1.6)
-    axes[0, 1].set(title='(b) 增益切换后 5 ms：实际 PCM 残差',
-                   xlabel='从第 16000 点起 / ms', ylabel='解码幅度', ylim=(-.12, .195))
+    axes[0, 1].set(title='(b) 增益切换后 5 ms 残差波形',
+                   xlabel='增益切换后时间 / ms', ylabel='残差幅度', ylim=(-.12, .195))
     axes[0, 1].legend(loc='upper right', fontsize=9.6, framealpha=0.96)
     x = np.arange(2)
     for i, (method, label, color, hatch) in enumerate(zip(methods, labels, colors, hatches)):
@@ -82,8 +82,8 @@ def main():
                             solid_capstyle='butt', zorder=5)
             axes[1, 0].plot(px, ay, marker='D', markersize=4.8, markerfacecolor='white',
                             markeredgecolor=C_MAIN, markeredgewidth=1.4, zorder=6)
-    axes[1, 0].set(title='(c) 实际 PCM 功率与解析基准', ylabel=r'均方幅度 / $10^{-3}$',
-                   xticks=x, xticklabels=['切换窗：1600 点', '稳定窗：9600 点'], ylim=(-.25, 8.8))
+    axes[1, 0].set(title='(c) 切换窗与稳态窗残差功率', ylabel=r'均方幅度 / $10^{-3}$',
+                   xticks=x, xticklabels=['切换窗（100 ms）', '稳态窗（600 ms）'], ylim=(-.25, 8.8))
     axes[1, 0].plot([], [], color=C_MAIN, linewidth=2.3, marker='D', markersize=4.8,
                     markerfacecolor='white', markeredgecolor=C_MAIN, markeredgewidth=1.4, label='解析均方')
     axes[1, 0].legend(loc='upper center', ncol=2, fontsize=9.4, framealpha=0.96, columnspacing=0.9)
@@ -92,8 +92,8 @@ def main():
                     label='纯回声：帧去均值 RMS')
     axes[1, 1].plot(centers*1000, np.zeros(10), 's--', color=C_BLUE, label='当前晚参考：全零')
     axes[1, 1].axhline(.001, color='.4', linestyle=':', label='活动门限 0.001')
-    axes[1, 1].set(title='(d) 播放已停止：十帧标签均 near_only',
-                   xlabel='从第 32000 点起的帧中心 / ms', ylabel='去均值 RMS', ylim=(-.004, .066))
+    axes[1, 1].set(title='(d) 播放已停止：十帧误判为“仅近端”',
+                   xlabel='播放停止后时间 / ms', ylabel='去均值 RMS', ylim=(-.004, .066))
     axes[1, 1].legend(loc='lower left', bbox_to_anchor=(0, .09), fontsize=10)
     for ax in axes.flat:
         ax.grid(axis='y', alpha=.2)

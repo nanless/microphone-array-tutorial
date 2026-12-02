@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the English A4 Monograph PDF (`dist/microphone-array-tutorial-en.pdf`)
-from `chapters_en/` (19 files) and `figures_en/` (87 figures).
+from `chapters_en/` (21 files) and `figures_en/` (126 figures).
 
 Usage (from repository root):
     .venv/bin/python scripts/build_pdf_en.py
@@ -342,12 +342,12 @@ def build_html_en(build_date: str | None = None):
         "</article>"
         '<table class="cover-table">'
         "<thead><tr>"
-        '<th scope="col">Foundations &amp; Six Core Algorithms (Overview, Ch 0–9)</th>'
-        '<th scope="col">Real-Time Deployment, Frontier Arrays &amp; Appendices (Ch 10–17)</th>'
+        '<th scope="col">Foundations &amp; Six Core Algorithms (Overview, Quick-Start, Ch 0–9)</th>'
+        '<th scope="col">Real-Time Deployment, Frontier Arrays &amp; Appendices (Ch 10–18)</th>'
         "</tr></thead>"
         "<tbody>"
         "<tr>"
-        "<td><strong>Part I · Mathematical Base &amp; Acoustic Modeling (Overview, Ch 0–3)</strong>"
+        "<td><strong>Part I · Mathematical Base &amp; Acoustic Modeling (Overview, Quick-Start, Ch 0–3)</strong>"
         "SO(3) spherical geometry, complex phasor STFT/COLA, subspace projections, and Wirtinger calculus; microsecond wavefront TDOAs, steering vectors, room acoustics, and linear/circular/spherical/nested coarray limits.</td>"
         "<td><strong>Part III · Real-Time Systems &amp; Pareto Selection (Ch 10–11)</strong>"
         "Front-end cascade topology and AEC loopback taps, crystal sampling-rate offset (SRO), channel calibration and dead-mic fallback, fixed-point MACs/power budgets, and testable acceptance contracts.</td>"
@@ -355,19 +355,19 @@ def build_html_en(build_date: str | None = None):
         "<tr>"
         "<td><strong>Part II · Six Core Array Algorithms (Ch 4–9)</strong>"
         "DOA localization, fixed/adaptive/neural beamforming, full-duplex acoustic echo cancellation (AEC), WPE blind dereverberation, multichannel speech separation, and Bayesian multi-target tracking.</td>"
-        "<td><strong>Part IV · Frontier Chapters &amp; Reference Appendices (Ch 12–17)</strong>"
-        "Deconvolution acoustic camera imaging, low-bandwidth wireless distributed arrays, Ambisonics &amp; wearable micro-arrays, conditioned target extraction &amp; diarization, plus master notation lookup and triage trees.</td>"
+        "<td><strong>Part IV · Frontier Chapters &amp; Reference Appendices (Ch 12–18)</strong>"
+        "Deconvolution acoustic camera imaging, low-bandwidth wireless distributed arrays, Ambisonics &amp; wearable micro-arrays, conditioned target extraction &amp; diarization, plus master notation lookup, triage trees, and the advanced math toolbox.</td>"
         "</tr>"
         "</tbody></table>"
         '<table class="cover-stats-table">'
         "<thead><tr>"
         f'<th scope="col">{len(CHAPTERS_EN)} Chapters &amp; Guides</th>'
         '<th scope="col">360 Runnable Exercises</th>'
-        '<th scope="col">87 Traced Figures</th>'
+        f'<th scope="col">{len(build_pdf._expected_figures())} Traced Figures</th>'
         '<th scope="col">283 Companion WAVs</th>'
         "</tr></thead>"
         "<tbody><tr>"
-        "<td>Overview + 16 Chapters + 2 Appendices</td>"
+        "<td>Overview + Quick-Start + 16 Chapters + 3 Appendices</td>"
         "<td>Exact Hand Anchors + Pure NumPy</td>"
         "<td>Script-Generated &amp; Numerically Verified</td>"
         "<td>Real Room Recordings &amp; Controlled Fixtures</td>"
@@ -577,7 +577,14 @@ def normalize_pdf_semantics_en(writer: PdfWriter, outline, aliases=None) -> None
 
     visit(tree.get("/K", []))
     real_targets = {str(key).removeprefix("/") for key in writer.named_destinations}
-    titles = {"ch-0-audio-assets": "Audio Suites and Interactive Cases"}
+    titles = {
+        "ch-0-audio-assets": "Audio Suites and Interactive Cases",
+        "ch-0-demo-listening": "Everyday Scenario and Listening Demos",
+        "ch-5-locata-estimated-steering": "Steering with the Estimated Direction",
+        "ch-9-locata-dicit-front-end": "Real-Recording Tracking-to-Beamforming Interface",
+        "ch-11-e11-20-wideband": "E11-20 Wideband Three-State Acceptance Comparison",
+        "ch-15-clock-recovery-recordings": "SRO and Packet-Dropout Synthetic Audio Comparisons",
+    }
     for chapter_title, chapter_id, sections in outline:
         titles[chapter_id] = chapter_title
         for title, identity, subsections in sections:

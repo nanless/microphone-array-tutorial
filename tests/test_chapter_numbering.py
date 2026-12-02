@@ -10,10 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ChapterNumberingTests(unittest.TestCase):
     def test_current_numbers_keep_original_pdf_topics(self):
-        expected = {'00_math-foundations.md':18,
+        expected = {'00a_quickstart.md':19, '00_math-foundations.md':18,
                     '12_acoustic-imaging.md':14, '13_distributed-enhancement.md':15,
                     '14_spatial-wearable-arrays.md':16, '15_target-extraction-diarization.md':17,
-                    '16_appendix-symbols-math.md':12, '17_appendix-guide.md':13}
+                    '16_appendix-symbols-math.md':12, '17_appendix-guide.md':13,
+                    '18_appendix-advanced-math.md':20}
         for name, topic in expected.items():
             self.assertEqual(build_pdf.chapter_number(name), topic)
         self.assertEqual(set(chapter_identity.LEGACY_HTML_ROUTES), {

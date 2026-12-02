@@ -1,0 +1,1219 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ch. 0 Verification & Ch. 12–15 Frontier Sources · Microphone Array Signal Processing</title>
+<meta name="source-digest" content="612e1ffd2dc7"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
+.topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
+.topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
+h1,h2,h3,h4{scroll-margin-top:60px}
+@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+@media screen{.main .exercise-alias{top:0}}
+@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
+@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
+@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
+@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
+@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
+@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
+.skip-link:focus{top:8px}
+.wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
+.side{width:300px;flex-shrink:0;padding:20px 15px;position:sticky;top:47px;height:calc(100vh - 47px);overflow-y:auto;background:#FAF8F3;border-right:1px solid #DDD7CB;font-size:13.5px}
+.side a{color:#1F5A92;text-decoration:none}.side a:hover{text-decoration:underline}
+.side .chap{margin:10px 0 2px;font-weight:700;color:#26292E}.side .chap.cur{color:#B84A2E}
+.side ul{margin:2px 0 6px;padding-left:16px;color:#5A554D}.side li{margin:2px 0}
+.main{flex:1;min-width:0;padding:32px 40px;background:#fff;overflow-wrap:anywhere}
+.main a{color:#1F5A92;text-underline-offset:.2em}
+.main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
+.main p>strong:first-child,.main li>strong:first-child{color:#14171A}
+.main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
+/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+td .audio-sample{width:280px;min-width:280px}
+table:has(td .audio-sample) td:last-child{min-width:180px}
+table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll:focus-visible{outline:2.5px solid #B84A2E;outline-offset:2px}
+th,td{border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;border-left:none;border-right:none;padding:8px 11px;font-size:14px;text-align:left;line-height:1.58}
+th{background:#F5F2EB;color:#1C1E21;border-bottom:1px solid #8A8275;font-weight:700}
+tbody tr:nth-child(even) td{background:#FCFBF9}
+code{background:#F3F0E8;color:#1E3A56;border:1px solid #E0DBD0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+pre{background:#F5F3EE;color:#1F2328;border:1px solid #DFDAD0;border-left:3.5px solid #5C564D;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;border:none;color:inherit;padding:0}
+blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
+blockquote p:last-child{margin-bottom:0}
+hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
+mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
+pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+.pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
+.pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
+.foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
+.main h1{font-size:27px;color:#14171A;border-top:2.5px solid #1F5A92;border-bottom:1.5px solid #1C1E21;padding:12px 0 10px;margin:0 0 24px;line-height:1.3}
+.main h2{font-size:21px;color:#14171A;border-left:3.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;padding:1px 0 7px 11px;margin:36px 0 15px;line-height:1.35}
+.main h3{font-size:18px;color:#1F5A92;margin:26px 0 11px;line-height:1.4}
+.main h4{font-size:16px;color:#2C2F33;border-left:2.5px solid #B84A2E;padding:1px 0 1px 9px;margin:20px 0 9px;line-height:1.4}
+.main h3.tutorial-worked-heading{background:#FAF8F3;border-top:1.5px solid #237263;border-bottom:1px solid #E2DDD2;border-left:3.5px solid #237263;color:#1A574B;padding:7px 13px;border-radius:2px;margin:28px 0 13px;font-size:17.2px}
+.main h3.tutorial-exercise-heading,.main h4.tutorial-exercise-heading{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;color:#14171A;padding:8px 14px;border-radius:2px;margin:30px 0 13px;font-size:17px;line-height:1.45}
+.main p.tutorial-exercise-lead{background:#F5F2EB;border-top:1.5px solid #1F5A92;border-bottom:1px solid #DDD7CB;border-left:4px solid #1F5A92;padding:10px 15px;border-radius:2px;margin:28px 0 13px}
+.main ol>li.tutorial-exercise-item{margin:18px 0}
+.main .tutorial-exercise-card{background:#FAF8F3;border:1px solid #E0DBD0;border-left:3.5px solid #1F5A92;border-radius:4px;padding:12px 16px}
+.main .tutorial-exercise-card>:first-child{margin-top:0}
+.main .tutorial-exercise-card>:last-child{margin-bottom:0}
+.main p.tutorial-solution-lead{background:#F3F6F4;border-left:3.5px solid #237263;padding:8px 13px;border-radius:0 3px 3px 0;margin-top:9px}
+.main p.tutorial-solution-lead>strong:first-child{color:#1D5E51}
+.main p.tutorial-problem-lead{border-left:2.5px solid #1F5A92;padding-left:11px}
+.main p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
+.toc-mobile{display:none;margin:0 0 16px;border:1px solid #DDD7CB;border-radius:6px;padding:10px 14px;background:#FAF8F3;font-size:14px}
+.toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
+.toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
+.topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
+.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
+.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
+.tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
+.tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
+:is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{background:#1F5A92;color:#fff;border-color:#1F5A92;padding:1px 7px;margin-right:5px;font-size:.84em}
+.tutorial-table-label{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){.selection-readable-table{min-width:760px}.selection-readable-table th,.selection-readable-table td{min-width:10em}.selection-readable-table th:first-child,.selection-readable-table td:first-child{min-width:6em}}
+@media(max-width:900px){.side{display:none}.main{padding:20px}.toc-mobile{display:block}.topbar{font-size:14px}mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}.aec-readable-table th,.aec-readable-table td,.wpe-readable-table th,.wpe-readable-table td,.separation-readable-table th,.separation-readable-table td{min-width:8em}.tracking-readable-table th,.tracking-readable-table td{min-width:8em}.industrial-readable-table th,.industrial-readable-table td{min-width:8em}}
+@media(max-width:900px){.noise-readable-table th:first-child,.noise-readable-table td:first-child{min-width:6em}}
+@media screen and (max-width:900px){.source-contract-readable-table th,.source-contract-readable-table td{min-width:10em}}
+@media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
+@media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
+</style>
+<script>
+/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+
+window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+ onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
+</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Ch. 0 Verification & Ch. 12–15 Frontier Sources</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/research/06_frontier_and_verification.html" data-lang-peer="../../site/research/06_frontier_and_verification.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
+<div class="chap"><a href="index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="01_spatial_and_tracking.html">Spatial Processing & Tracking Sources</a></div>
+<div class="chap"><a href="02_aec_wpe_separation.html">AEC, WPE & Separation Sources</a></div>
+<div class="chap"><a href="03_industrial_deployment.html">Industrial Audio Deployment Manual</a></div>
+<div class="chap"><a href="04_source_reproduction.html">Upstream Acquisition & Reproduction</a></div>
+<div class="chap"><a href="05_exercises_and_audio.html">Chapter Code Exercises & Audio Suites</a></div>
+<div class="chap cur" aria-current="page">Ch. 0 Verification & Ch. 12–15 Frontier Sources</div>
+<ul>
+<li><a href="06_frontier_and_verification.html#sec-u-64465834f0">Manual Navigation and Chapter Map</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-a50e8d427e">Part I · Chapter 0: Numerical Verification and Convention Traps</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-1">1.1 Hermitian Enforcement and Eigensolver Defaults</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-2">1.2 Complex Conjugation, Fourier Sign, and Cross-Library Convention Bridge</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-3">1.3 rfft Parseval Energy Scaling and Endpoint Weights</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-4">1.4 Log-Domain Underflow Protection and Scale Invariance</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-5">1.5 Cholesky/Woodbury Conditioning, Angle Wrapping, and Hand-Check Matrix</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-cd4429c03a">Part II · Chapter 12: Acoustic Imaging Source Audits (Acoular and Chardon's damas.py)</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-2-1">2.1 Primary Methods and Literature Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-2-2">2.2 Acoular 21-Item Bounded Contract Results</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-2-3">2.3 Chardon's Author Module damas.py and Industrial Wind-Tunnel Entry Points</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-92d8b5dfa7">Part III · Chapter 13: Distributed Arrays and Multi-Node Cooperative Enhancement</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-3-1">3.1 DANSE and WOLADANSE1.m Static Control-Flow Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-3-2">3.2 Topology, Low-Rank Statistics, and Generalized Fusion: TI-DANSE, GEVD-DANSE, and dasf-toolbox</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-3-3">3.3 Clock-Drift Estimation, Network Protocols, and Payload Budgets</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-260b1f6d95">Part IV · Chapter 14: Spatial Sound Fields and Wearable Array Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-4-1">4.1 Spherical Harmonic Coordinates, Channel Orderings, and Normalizations</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-4-2">4.2 Five Pinned MIT Upstream Libraries: Interface and Streaming-Cache Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-4-3">4.3 Wearable Minimal Verification and Hear-Through Latency Budget</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-224d69b41f">Part V · Chapter 15: Conditional Target Extraction (TSE) and Multichannel Diarization</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-5-1">5.1 Five Local Pure-NumPy Kernels and Failure Regimes</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-5-2">5.2 Four Upstream Architectures: Cue Formats, Streaming Engine, and Scoring Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-5-3">5.3 Minimal Diagnostic Protocol for TSE and Multichannel Diarization</a></li>
+</ul>
+<div class="chap"><a href="../00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
+<div class="chap"><a href="../00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
+<div class="chap"><a href="../01_problem-definition.html">Chapter 1 · Problem Formulation & Binaural Cues</a></div>
+<div class="chap"><a href="../02_basics-signal-model.html">Chapter 2 · Acoustic Propagation & Array Signal Model</a></div>
+<div class="chap"><a href="../03_array-geometry.html">Chapter 3 · Microphone Array Geometry</a></div>
+<div class="chap"><a href="../04_doa-estimation.html">Chapter 4 · Sound Source Localization (DOA)</a></div>
+<div class="chap"><a href="../05_beamforming.html">Chapter 5 · Beamforming</a></div>
+<div class="chap"><a href="../06_aec.html">Chapter 6 · Acoustic Echo Cancellation (AEC)</a></div>
+<div class="chap"><a href="../07_wpe-dereverberation.html">Chapter 7 · Dereverberation (WPE)</a></div>
+<div class="chap"><a href="../08_speech-separation.html">Chapter 8 · Multichannel Speech Separation</a></div>
+<div class="chap"><a href="../09_source-tracking.html">Chapter 9 · Sound Source Tracking</a></div>
+<div class="chap"><a href="../10_engineering-practice.html">Chapter 10 · Real-Time Systems, Evaluation & Deployment</a></div>
+<div class="chap"><a href="../11_selection-guide.html">Chapter 11 · System Synthesis & Selection Guide</a></div>
+<div class="chap"><a href="../12_acoustic-imaging.html">Chapter 12 · Acoustic Imaging & Noise Diagnostics</a></div>
+<div class="chap"><a href="../13_distributed-enhancement.html">Chapter 13 · Distributed Wireless Microphone Arrays</a></div>
+<div class="chap"><a href="../14_spatial-wearable-arrays.html">Chapter 14 · Spatial Sound Fields & Wearable Arrays</a></div>
+<div class="chap"><a href="../15_target-extraction-diarization.html">Chapter 15 · Conditioned Target Extraction & Diarization</a></div>
+<div class="chap"><a href="../16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
+<div class="chap"><a href="../17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
+<div class="chap"><a href="../18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div></nav>
+<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
+<li><a href="06_frontier_and_verification.html#sec-u-64465834f0">Manual Navigation and Chapter Map</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-a50e8d427e">Part I · Chapter 0: Numerical Verification and Convention Traps</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-1">1.1 Hermitian Enforcement and Eigensolver Defaults</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-2">1.2 Complex Conjugation, Fourier Sign, and Cross-Library Convention Bridge</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-3">1.3 rfft Parseval Energy Scaling and Endpoint Weights</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-4">1.4 Log-Domain Underflow Protection and Scale Invariance</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-1-5">1.5 Cholesky/Woodbury Conditioning, Angle Wrapping, and Hand-Check Matrix</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-cd4429c03a">Part II · Chapter 12: Acoustic Imaging Source Audits (Acoular and Chardon's damas.py)</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-2-1">2.1 Primary Methods and Literature Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-2-2">2.2 Acoular 21-Item Bounded Contract Results</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-2-3">2.3 Chardon's Author Module damas.py and Industrial Wind-Tunnel Entry Points</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-92d8b5dfa7">Part III · Chapter 13: Distributed Arrays and Multi-Node Cooperative Enhancement</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-3-1">3.1 DANSE and WOLADANSE1.m Static Control-Flow Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-3-2">3.2 Topology, Low-Rank Statistics, and Generalized Fusion: TI-DANSE, GEVD-DANSE, and dasf-toolbox</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-3-3">3.3 Clock-Drift Estimation, Network Protocols, and Payload Budgets</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-260b1f6d95">Part IV · Chapter 14: Spatial Sound Fields and Wearable Array Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-4-1">4.1 Spherical Harmonic Coordinates, Channel Orderings, and Normalizations</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-4-2">4.2 Five Pinned MIT Upstream Libraries: Interface and Streaming-Cache Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-4-3">4.3 Wearable Minimal Verification and Hear-Through Latency Budget</a></li>
+<li><a href="06_frontier_and_verification.html#sec-u-224d69b41f">Part V · Chapter 15: Conditional Target Extraction (TSE) and Multichannel Diarization</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-5-1">5.1 Five Local Pure-NumPy Kernels and Failure Regimes</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-5-2">5.2 Four Upstream Architectures: Cue Formats, Streaming Engine, and Scoring Contracts</a></li>
+<li>&nbsp;&nbsp;<a href="06_frontier_and_verification.html#sec-5-3">5.3 Minimal Diagnostic Protocol for TSE and Multichannel Diarization</a></li>
+</ul></nav></details>
+<span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e7a5a86922" class="anchor-alias" aria-hidden="true"></span><span id="数值核验陷阱与前沿专题源码手册第-01215-章" class="anchor-alias" aria-hidden="true"></span><span id="numerical-verification-traps-and-frontier-topics-source-manual-chapters-0-1215" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-74d9f06da8">Numerical Verification Traps and Frontier Topics Source Manual (Chapters 0, 12–15)</h1>
+<p>This manual brings together the two ends of the book where silent cross-library discrepancies cause the most engineering pain: Part I dissects foundational numerical verification traps for <strong>Chapter 0 and Appendix A</strong> (Hermitian enforcement, Fourier/conjugation signs, <code>rfft</code> Parseval scaling, log-domain underflow, conditioning, and circular angle wrapping), while Parts II–V document upstream source contracts, coordinate conventions, streaming caches, and executed audits for <strong>Chapters 12–15 (Extended Topics I–IV)</strong>.</p>
+<blockquote>
+<p><strong>Scope and Reproduction Note</strong>: This guide uses the four uniform evidence-tier badges defined in the <a href="index.html">Manual Home</a> (<code>[Verified Run]</code>, <code>[Static Source Audit]</code>, <code>[Paper Index]</code>, <code>[External Dataset]</code>). Complete pinned upstream commit hashes and per-project license terms are maintained in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY_EN.md">THIRD_PARTY_EN.md</a>; full device networking and protocol details for Chapter 13 cross-link cleanly to <a href="03_industrial_deployment.html#distributed-network-deployment">Industrial Deployment §5</a>.</p>
+</blockquote>
+<span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dae1f26c27" class="anchor-alias" aria-hidden="true"></span><span id="本篇导航与章节映射" class="anchor-alias" aria-hidden="true"></span><span id="manual-navigation-and-chapter-map" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-64465834f0">Manual Navigation and Chapter Map</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Part</th>
+<th scope="col">Corresponding Chapters</th>
+<th scope="col">Core Topics and Verification Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#ch00-verification">Part I · Chapter 0 Numerical Traps</a></td>
+<td>Chapter 0, Appendix A</td>
+<td>Hermitian enforcement, cross-library sign conventions, <code>rfft</code> endpoint scaling, log-domain protection, Cholesky/Woodbury conditioning, angle wrapping</td>
+</tr>
+<tr>
+<td><a href="#ch12-imaging">Part II · Chapter 12 Acoustic Imaging</a></td>
+<td>Chapter 12 (Extended Topic I)</td>
+<td><code>Acoular</code> 21-item contract audit, Chardon's <code>damas.py</code> 9-item audit, wind-tunnel band mismatches, calibration interfaces</td>
+</tr>
+<tr>
+<td><a href="#ch13-distributed">Part III · Chapter 13 Distributed Arrays</a></td>
+<td>Chapter 13 (Extended Topic II)</td>
+<td><code>WOLA_DANSE1.m</code> timing contracts, <code>TI-DANSE</code>/<code>GEVD-DANSE</code>/<code>DASF</code>, <code>paderwasn</code> DWACD, RTP/RFC 7273/Dante</td>
+</tr>
+<tr>
+<td><a href="#ch14-wearable">Part IV · Chapter 14 Spatial &amp; Wearable Arrays</a></td>
+<td>Chapter 14 (Extended Topic III)</td>
+<td><code>ACN/SN3D/FuMa</code> coordinate mapping, <code>spharpy</code>/<code>sofar</code>/<code>spaudiopy</code>/<code>sc-wind-noise-generator</code>, <code>StreamGTCRN</code> 3-cache contracts</td>
+</tr>
+<tr>
+<td><a href="#ch15-tse">Part V · Chapter 15 Conditional TSE &amp; Diarization</a></td>
+<td>Chapter 15 (Extended Topic IV)</td>
+<td>Cue schemas, C++ streaming engine, and scoring contracts: <code>wesep</code>, <code>SpeakerBeam</code>, <code>DiCoW</code> v1, <code>GSS</code>, <code>MeetEval</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="ch00-verification"></a></p>
+<span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e33b4ac88" class="anchor-alias" aria-hidden="true"></span><span id="第一部分-第-0-章数值核验与工程约定陷阱" class="anchor-alias" aria-hidden="true"></span><span id="part-i-chapter-0-numerical-verification-and-convention-traps" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a50e8d427e">Part I · Chapter 0: Numerical Verification and Convention Traps</h2>
+<p>Corresponding to <a href="../00_math-foundations.html">Chapter 0</a> and <a href="../16_appendix-symbols-math.html#sec-16-3-4">Appendix A §16.3.4</a>. When translating array equations into code, most baffling failures—flipped azimuths, factor-of-two power discrepancies, or sudden Cholesky breakdowns—stem from silent library defaults. Run our pure-NumPy verification baselines before wrapping external code:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --list
+.venv/bin/python -m codes.chapters.appendix_a.appendix_a_experiments
+</code></pre>
+<span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="11-厄米对称性强制与特征求解默认行为" class="anchor-alias" aria-hidden="true"></span><span id="11-hermitian-enforcement-and-eigensolver-defaults" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-1">1.1 Hermitian Enforcement and Eigensolver Defaults</h3>
+<p><code>[Verified Run]</code> Spatial covariance matrices $\mathbf R$ are theoretically Hermitian ($\mathbf R = \mathbf R^H$) and positive semidefinite ($\mathbf R \succeq \mathbf 0$), yet finite-precision recursions or indexing errors readily introduce non-Hermitian drift.</p>
+<ul>
+<li><strong><code>np.linalg.eigh</code> reads only one triangle</strong>: <code>np.linalg.eigh(A, UPLO='L')</code> reads strictly the lower triangle by default and silently discards imaginary diagonal parts—returning finite eigenvalues without warning even if the upper triangle is completely corrupted. Always check relative Hermitian error $\|\hat{\mathbf R} - \hat{\mathbf R}^H\|_F / \max(\|\hat{\mathbf R}\|_F, 1)$ before calling <code>eigh</code>, then inspect the minimum eigenvalue (<a href="../16_appendix-symbols-math.html#e16-13">E16-13</a>).</li>
+<li><strong>Drift under Woodbury / RLS updates</strong>: Repeated rank-1 inverse updates in online WPE (Chapter 7) or adaptive beamformers accumulate skew-Hermitian rounding errors that eventually break Cholesky factorization. Re-symmetrize periodically via $\mathbf P \leftarrow \frac{1}{2}(\mathbf P + \mathbf P^H)$ (<a href="../00_math-foundations.html#e00-08">E00-08</a>).</li>
+<li><strong>Uncentered second moment vs. sample covariance</strong>: <a href="../16_appendix-symbols-math.html#e16-02">E16-02</a> shows that with common denominator $L$, uncentered second moments and centered sample covariances differ identically by the sample-mean outer product $\bar{\vec x}\bar{\vec x}^H$; they coincide only when the realized sample mean is exactly zero.</li>
+</ul>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="12-复共轭傅里叶符号与跨库约定桥接表" class="anchor-alias" aria-hidden="true"></span><span id="12-complex-conjugation-fourier-sign-and-cross-library-convention-bridge" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-2">1.2 Complex Conjugation, Fourier Sign, and Cross-Library Convention Bridge</h3>
+<p><code>[Verified Run]</code> Libraries differ in time-harmonic sign ($e^{+\mathrm j\omega t}$ vs. $e^{-\mathrm j\omega t}$), cross-correlation conjugation slot, and matrix flattening order. Leaving these unaligned silently mirrors DOA peaks or breaks Khatri–Rao coarray dictionaries.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Library / Standard</th>
+<th scope="col">Delay $\tau$ Phase Factor</th>
+<th scope="col">Far-Field Steering Phase ($\vec u$ toward source)</th>
+<th scope="col">Cross-Correlation &amp; Flattening</th>
+<th scope="col">High-Frequency Integration Traps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>This Book</strong></td>
+<td>$e^{-\mathrm j 2\pi f\tau}$</td>
+<td>$e^{+\mathrm j 2\pi f(\vec r_m - \vec r_1)^\top \vec u / c}$</td>
+<td>$R_{12}[q] = \sum x_1[n]x_2^*[n-q]$; col-major <code>order='F'</code></td>
+<td>Azimuth $\theta$ clockwise from $+y$ to $+x$, <code>atan2(x, y)</code></td>
+</tr>
+<tr>
+<td><strong>NumPy / SciPy</strong></td>
+<td><code>fft</code> uses $e^{-\mathrm j 2\pi kn/N}$</td>
+<td>User-defined</td>
+<td><code>scipy.signal.correlate</code> conjugates 2nd input; <code>ravel()</code> defaults row-major <code>'C'</code></td>
+<td>Default <code>ravel()</code> transposes off-diagonal conjugates of Hermitian $\mathbf R$</td>
+</tr>
+<tr>
+<td><strong>MATLAB</strong></td>
+<td><code>fft</code> uses $e^{-\mathrm j 2\pi kn/N}$</td>
+<td>Toolbox-dependent</td>
+<td><code>xcorr</code> conjugates 2nd input; <code>A(:)</code> is column-major</td>
+<td><code>A'</code> is conjugate transpose; use <code>A.'</code> for plain transpose</td>
+</tr>
+<tr>
+<td><strong><code>doatools</code></strong></td>
+<td>$e^{-\mathrm j 2\pi f\tau}$</td>
+<td>ULA default $e^{+\mathrm j \pi m \sin\theta}$ (broadside $0^\circ$)</td>
+<td><code>utils/math.py::vec</code> column-major</td>
+<td>Matches our far-field ULA sign; verify <code>d0</code> physical units</td>
+</tr>
+<tr>
+<td><strong><code>pyroomacoustics</code></strong></td>
+<td><code>ModeVector</code> uses <code>exp(+j*omega*dist/c)</code></td>
+<td>Opposite phase sign to this book</td>
+<td>Sensor coords stored as <code>D × M</code></td>
+<td>Near-field <code>ModeVector</code> omits $1/r$ spreading and flips phase</td>
+</tr>
+<tr>
+<td><strong><code>Acoular</code></strong></td>
+<td>$e^{-\mathrm j 2\pi f r/c}/r$</td>
+<td>Includes ratio $(r_{\mathrm{ref}}/r_m) e^{-\mathrm j k(r_m - r_{\mathrm{ref}})}$</td>
+<td>CSM is $\mathbb E[\vec x\vec x^H]$</td>
+<td><code>transfer</code> is propagation; <code>steer_vector</code> embeds weight normalization</td>
+</tr>
+<tr>
+<td><strong><code>SAF</code> / <code>spharpy</code> / <code>spaudiopy</code></strong></td>
+<td>$e^{-\mathrm j 2\pi ft}$ STFT</td>
+<td>SH bases use colatitude $\vartheta = 90^\circ - \phi_{\mathrm{el}}$ and CCW azimuth</td>
+<td>Real SH defaults to ACN ordering</td>
+<td>Rigid-sphere Hankel kind flips with time factor; elevation vs. zenith flips poles</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="13-rfft-parseval-能量缩放与端点权重" class="anchor-alias" aria-hidden="true"></span><span id="13-rfft-parseval-energy-scaling-and-endpoint-weights" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-3">1.3 <code>rfft</code> Parseval Energy Scaling and Endpoint Weights</h3>
+<p><code>[Verified Run]</code> One-sided real FFT (<code>np.fft.rfft</code>) retains only non-negative bins $k = 0, \ldots, \lfloor N/2\rfloor$. Computing total energy or mean-square power directly from one-sided spectra requires distinct endpoint weights:</p>
+<p>$$
+\sum_{n=0}^{N-1} \lvert x[n]\rvert^2
+= \frac{1}{N}\left(
+\lvert X[0]\rvert^2
++ 2\sum_{k=1}^{\lceil N/2\rceil - 1} \lvert X[k]\rvert^2
++ \mathbb{I}_{N\text{ even}}\,\lvert X[N/2]\rvert^2
+\right).
+$$</p>
+<ul>
+<li><strong>Even vs. odd FFT length</strong>: For even $N$, DC ($k=0$) and Nyquist ($k=N/2$) appear once (weight $1$) while interior bins pair with negative conjugates (weight $2$). For odd $N$, there is no Nyquist bin and every bin above DC carries weight $2$.</li>
+<li><strong>Zero-padding and sample count</strong>: Zero-padding a length-$L$ signal to $N > L$ keeps total energy equal to the weighted sum divided by $N$, whereas mean-square power still divides by original length $L$, not $N$ (<a href="../02_basics-signal-model.html#e02-08">E02-08</a>, <a href="../16_appendix-symbols-math.html#e16-06">E16-06</a>).</li>
+<li><strong>Frequency axis labeling</strong>: Two-sided <code>np.fft.fftfreq</code> labels even-$N$ Nyquist as $-f_s/2$, while <code>np.fft.rfftfreq</code> labels it $+f_s/2$; never plug upper-half two-sided indices into positive-frequency phase formulas.</li>
+</ul>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="14-对数域防下溢与尺度不变性" class="anchor-alias" aria-hidden="true"></span><span id="14-log-domain-underflow-protection-and-scale-invariance" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-4">1.4 Log-Domain Underflow Protection and Scale Invariance</h3>
+<p><code>[Verified Run]</code> Theoretically scale-invariant criteria routinely overflow or underflow when coded as raw linear products:</p>
+<ul>
+<li><strong>Mask-weighted covariance normalization</strong>: Before forming $\hat{\mathbf R} = \sum_\ell m_\ell \vec x_\ell \vec x_\ell^H / \sum_\ell m_\ell$, divide all weights by $m_{\max} = \max_\ell m_\ell$. In <a href="../02_basics-signal-model.html#e02-06">E02-06</a>, this guarantees exact invariance across common scale shifts ($10^{-4}, 1, 10^4$) while cleanly rejecting all-zero masks.</li>
+<li><strong>MDL geometric-to-arithmetic ratio</strong>: <code>doatools</code>'s raw <code>ld_stat</code> multiplies small eigenvalues directly and underflows to zero, returning $+\infty$. Evaluate the log of the mean minus the mean of the logs instead (<a href="../04_doa-estimation.html#e04-05">E04-05</a>).</li>
+<li><strong>Particle-filter weight updates</strong>: Multiplying likelihoods across frames quickly underflows linear weights to <code>0.0</code>. Maintain log-weights and normalize via $\log w_i - \operatorname{logsumexp}(\log \vec w)$ so display underflow is never confused with exact zero probability (<a href="../09_source-tracking.html#e09-12">E09-12</a>).</li>
+</ul>
+<span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="15-choleskywoodbury-条件数圆周角卷绕与手算自检表" class="anchor-alias" aria-hidden="true"></span><span id="15-choleskywoodbury-conditioning-angle-wrapping-and-hand-check-matrix" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-5">1.5 Cholesky/Woodbury Conditioning, Angle Wrapping, and Hand-Check Matrix</h3>
+<p><code>[Verified Run]</code> Four linear-algebra and angular invariants protect against silent degradation:</p>
+<ol>
+<li><strong>Avoid squaring condition numbers via normal equations</strong>: Explicitly forming $\mathbf A^H\mathbf A$ squares $\kappa_2(\mathbf A)$ to $\kappa_2(\mathbf A)^2$; once $\kappa_2(\mathbf A) \gtrsim 10^8$, double-precision weak modes deteriorate. Prefer QR or SVD (<code>lstsq</code>), and remember that <code>np.linalg.lstsq</code> returns an empty <code>residuals</code> array whenever $m \le p$ or $\mathbf A$ is rank-deficient—always recompute $\|\mathbf A\hat{\vec x} - \vec b\|_2$ explicitly (<a href="../16_appendix-symbols-math.html#e16-11">E16-11</a>).</li>
+<li><strong>Diagonal loading units and singular pseudoinverse trap</strong>: Absolute loading $\mathbf R + \varepsilon\mathbf I$ changes relative strength under global rescaling, whereas trace-relative loading $\mathbf R + \alpha_{\mathrm{dl}}\bar\sigma^2\mathbf I$ is scale-invariant (pair with a positive floor on silent frames; <a href="../16_appendix-symbols-math.html#e16-09">E16-09</a>). When $\mathbf R$ is singular and the steering vector has a nonzero nullspace projection, replacing $\mathbf R^{-1}$ with Moore–Penrose $\mathbf R^+$ disagrees with the true $\varepsilon \to 0^+$ MVDR limit (<a href="../16_appendix-symbols-math.html#e16-05">E16-05</a>).</li>
+<li><strong>Apply Cholesky whitening to both design and data</strong>: For colored noise $\mathbf C = \mathbf L\mathbf L^H$, left-multiply both the steering dictionary and observations by $\mathbf W = \mathbf L^{-1}$; whitening only the covariance shifts peaks systematically (<a href="../04_doa-estimation.html#e04-11">E04-11</a>, <a href="../16_appendix-symbols-math.html#e16-15">E16-15</a>).</li>
+<li><strong>Circular wrapping and <code>atan2</code> argument order</strong>: Compute angular innovations across $\pm 180^\circ$ via $\operatorname{wrap}(\Delta\theta) = ((\Delta\theta + \pi)\bmod 2\pi) - \pi$, and verify <code>atan2</code> argument order (<code>atan2(x, y)</code> in our frame vs. <code>atan2(y, x)</code> in standard polar frames).</li>
+</ol>
+<p>Run these five tiny hand-calculable sanity checks whenever integrating a new numerical library:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Sanity Check</th>
+<th scope="col">Tiny Test Input</th>
+<th scope="col">Expected Correct Output</th>
+<th scope="col">Typical Failure Symptom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eigh</code> symmetry guard</td>
+<td>Asymmetric $\begin{bmatrix}2 & 100 \\ 0 & 1\end{bmatrix}$</td>
+<td>Reject or flag non-Hermitian input</td>
+<td><code>eigh</code> reads lower triangle and returns <code>[1, 2]</code></td>
+</tr>
+<tr>
+<td>Complex cross-correlation</td>
+<td>$x_1 = [0, \mathrm j, 0], x_2 = [\mathrm j, 0, 0]$</td>
+<td>$R_{12}[+1] = 1$ (positive real peak)</td>
+<td>Missing conjugate yields $-1$ or reversed lag</td>
+</tr>
+<tr>
+<td>One-sided <code>rfft</code> energy</td>
+<td>4-sample real $x = [1, 2, 3, 4]$</td>
+<td>Weights <code>[1, 2, 1]</code> sum / $4$ gives $30$</td>
+<td>Doubling endpoints inflates energy</td>
+</tr>
+<tr>
+<td>Shifted-log MDL</td>
+<td>Eigenvalues $[9, 4, 1.1, 0.9], N=100$</td>
+<td>Consistently picks $k=2$ at any scale</td>
+<td>Raw product underflows to <code>inf</code> at tiny scale</td>
+</tr>
+<tr>
+<td>Singular MVDR limit</td>
+<td>$\mathbf R = \operatorname{diag}(0, 1), \vec a = [1, 1]^\top$</td>
+<td>True $\varepsilon \to 0^+$ weight $[1, 0]^\top$ (zero noise)</td>
+<td>Pseudoinverse yields feasible suboptimal $[0, 1]^\top$</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="ch12-imaging"></a></p>
+<span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-08a88762d4" class="anchor-alias" aria-hidden="true"></span><span id="第二部分-第-12-章声学成像源码核验acoular-与作者-damaspy" class="anchor-alias" aria-hidden="true"></span><span id="part-ii-chapter-12-acoustic-imaging-source-audits-acoular-and-chardons-damaspy" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-cd4429c03a">Part II · Chapter 12: Acoustic Imaging Source Audits (<code>Acoular</code> and Chardon's <code>damas.py</code>)</h2>
+<p>Corresponding to <a href="../12_acoustic-imaging.html">Chapter 12 (Extended Topic I)</a> and <a href="05_exercises_and_audio.html">Exercises and Audio Experiments</a>. Acoustic imaging estimates mean-square source pressure ($\mathrm{Pa}^2$) and integrated regional power on a scan grid rather than time-domain enhanced speech waveforms; the two output contracts must never be conflated.</p>
+<span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="21-原始方法与文献契约对照" class="anchor-alias" aria-hidden="true"></span><span id="21-primary-methods-and-literature-contracts" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 Primary Methods and Literature Contracts</h3>
+<p><code>[Paper Index]</code> Align the objective functions and physical assumptions of six foundational sources before inspecting upstream imaging code:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Primary Source</th>
+<th scope="col">Core Model &amp; Algorithmic Feature</th>
+<th scope="col">Textbook Adoption &amp; Comparison Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf">Brooks &amp; Humphreys (AIAA 2004-2954)</a></td>
+<td>Uncorrelated sources, dirty map &amp; PSF, nonnegative Gauss–Seidel (forward &amp; backward sweeps)</td>
+<td>Retains general diagonal division and sweep directions; truncated DAMAS $\neq$ exact scan NNLS</td>
+</tr>
+<tr>
+<td><a href="https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content">Sijtsma (NLR-TP-2007-345)</a></td>
+<td>§4.6 Eqs. (32)–(34) full-CSM component peeling vs. diagonal-removed (DR) iterative branch</td>
+<td>Derives exact full-CSM update and residual PSD condition; peeled component $\neq$ guaranteed single physical source</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1121/1.2896754">Yardibi et al. (JASA 2008)</a></td>
+<td>Covariance Matrix Fitting (CMF) and coherent extension CMF-C</td>
+<td>Small noiseless/known-noise fits compare objectives only, not full CMF-C</td>
+</tr>
+<tr>
+<td><a href="https://gilleschardon.fr/papers/damascmf.pdf">Chardon, Picheral &amp; Ollivier</a></td>
+<td>Connects DAMAS stationary points to CSM residual via Gram structure</td>
+<td>Separates scan NNLS, DAMAS iterations, and full-CSM fitting cleanly</td>
+</tr>
+<tr>
+<td><a href="https://www.bebec.eu/fileadmin/bebec/downloads/bebec-2012/papers/BeBeC-2012-11.pdf">Sarradj (BeBeC-2012-11)</a> / <a href="https://doi.org/10.1155/2012/292695">Journal</a></td>
+<td>Units and peak shifts across four 3D steering normalizations</td>
+<td>Uses spherical spreading with explicit reference; unit target gain does not prevent multi-source peak shift</td>
+</tr>
+<tr>
+<td><a href="https://ntrs.nasa.gov/api/citations/20170006081/downloads/20170006081.pdf">NASA 2017 Array Calibration Report</a></td>
+<td>Channel phase/amplitude, coordinate, temperature, and shear-layer calibration</td>
+<td>Full calibration chain must be logged; synthetic WAVs never establish absolute SPL calibration</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="22-acoular-21-项限定契约核心实跑结果" class="anchor-alias" aria-hidden="true"></span><span id="22-acoular-21-item-bounded-contract-results" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 <code>Acoular</code> 21-Item Bounded Contract Results</h3>
+<p><code>[Verified Run]</code> Core numerical routines (<code>fbeamform.py</code>, <code>fastFuncs.py</code>, <code>spectra.py</code>) of pinned <a href="https://github.com/acoular/acoular/tree/13d3d7df74ac1a8135c7ec71da098cbbc03d8652">Acoular v26.08</a> (BSD-3-Clause) were audited via AST extraction—stripping only JIT decorators while leaving all mathematical logic untouched. Re-run the Chapter 12 audits and snapshot audio check via (full results in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/reports/upstream_imaging_contracts_current.json">Acoular contract report</a>):</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch12.examples.audit_upstream_imaging_contracts
+.venv/bin/python -m codes.chapters.ch12.examples.audit_damas_author_contracts
+.venv/bin/python -m codes.chapters.ch12.examples.generate_imaging_audio --check
+</code></pre>
+<p>Across 21 bounded checks, 13 match independent mathematical expectations, 8 document genuine upstream behavioral divergences, and 1 <code>scikit-learn</code>-dependent CMF estimator remains unexecuted in pure NumPy. Key observed divergences:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Contract Item</th>
+<th scope="col">Upstream Runtime Result vs. Independent Target</th>
+<th scope="col">Engineering Caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full-CSM scan &amp; DAMAS init</td>
+<td>Two-grid PSF $\begin{bmatrix}1 & 0.25 \\ 0.25 & 1\end{bmatrix}$; upstream <code>BeamformerDamas</code> initializes from dirty map, giving <code>(1, 0.2)</code> after 20 forward sweeps</td>
+<td>Distinguish dirty-map vs. zero init and forward-only vs. bidirectional sweeps</td>
+</tr>
+<tr>
+<td>Truncated GS vs. scan NNLS</td>
+<td>On $\vec b=(1, 0)$, truncated GS stops at <code>(1, 0)</code> (residual $1/16$); exact scan NNLS is <code>(16/17, 0)</code> (residual $1/17$)</td>
+<td>Different minimization objectives; nonnegative output does not make DAMAS scan NNLS</td>
+</tr>
+<tr>
+<td>Upstream <code>r_diag=False</code> full CLEAN-SC</td>
+<td>On $\mathbf C = 2\cdot\mathbf 1_{2\times 2}$, loop gain $0.6$: 2 steps yield $2.1018$ (author full formula $1.68$); 20 steps yield $4.8125$ (vs. $2.0000$)</td>
+<td><code>r_diag=False</code> retains the diagonal-removed inner iteration loop; symmetric <code>r_diag=True</code> agrees</td>
+</tr>
+<tr>
+<td>Diagonal removal (DR) &amp; zero-clipping</td>
+<td>DR case outputs <code>(0.9, 0)</code>, hiding pre-clipping second-grid value <code>-0.3</code></td>
+<td>Clipping masks negative powers arising from loss of PSD under DR</td>
+</tr>
+<tr>
+<td>CMF half-triangle missing $\sqrt{2}$</td>
+<td>On $\vec a=(1, 2), \mathbf R=\operatorname{diag}(1, 10)$, unweighted half-triangle optimum is $41/21$ vs. full Frobenius optimum $41/25$</td>
+<td>Off-diagonal real/imag entries lack $\sqrt{2}$ weighting in upstream dictionary</td>
+</tr>
+<tr>
+<td>CMF default <code>LinearRegression</code> intercept</td>
+<td>Source constructs <code>LinearRegression(positive=True)</code> without <code>fit_intercept=False</code>; math optimum with intercept is $87/35$, intercept $-8/5$</td>
+<td><code>sklearn</code> not installed locally; analytical expectation derived from official API defaults</td>
+</tr>
+<tr>
+<td>Spectrum complete-frame divisor</td>
+<td>128-pt cosine integrates to $0.5$; 200-pt record consumes 1 frame, yet divisor $1.5625$ scales integral down to $0.32$</td>
+<td>Score by actually consumed complete frames rather than raw length ratio</td>
+</tr>
+<tr>
+<td>One-sided DC / Nyquist endpoints</td>
+<td>128-pt unit DC and Nyquist signals integrate to $2$ vs. true time-domain mean square $1$</td>
+<td>Endpoints erroneously apply interior positive-frequency doubling (cf. §1.3)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Running the complete valid rank-1 CSM pipeline (<code>Base</code> $\to$ <code>PSF</code> $\to$ <code>DAMAS</code>, matching <a href="../12_acoustic-imaging.html#e12-15">E12-15</a>) confirms that <code>(1, 0)</code> achieves full-CSM squared residual $28/9$, whereas the scan-NNLS solution <code>(16/17, 0)</code> increases full-CSM residual to $8128/2601$—demonstrating that scan-domain and CSM-domain optima differ.</p>
+<span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="23-chardon-作者模块-damaspy-契约与工业风洞入口" class="anchor-alias" aria-hidden="true"></span><span id="23-chardons-author-module-damaspy-and-industrial-wind-tunnel-entry-points" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-3">2.3 Chardon's Author Module <code>damas.py</code> and Industrial Wind-Tunnel Entry Points</h3>
+<p><code>[Verified Run]</code> Gilles Chardon's <a href="https://github.com/gilleschardon/DAMAS/blob/61987952e2237e6b088a169ee891dd96576f2565/damas.py">damas.py</a> (GPL-3.0) was executed intact in an isolated process across 9 checks (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/reports/damas_author_contracts_current.json">report</a>): 8 match independent expectations and 1 all-zero CSM preserves an upstream <code>NameError</code>. On identical input, its four solver formulations produce four distinct nonnegative vectors:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Author Solver Objective</th>
+<th scope="col">Minimized Quantity</th>
+<th scope="col">Nonnegative Solution</th>
+<th scope="col">Key Integration Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full-CSM fitting (CMF)</td>
+<td>$\|\mathbf R - \mathbf A\operatorname{diag}(\vec q)\mathbf A^H\|_F^2$</td>
+<td><code>(1, 0)</code></td>
+<td>Keeps diagonal entries, matching full covariance</td>
+</tr>
+<tr>
+<td>Full scan residual (Scan NNLS)</td>
+<td>$\|\mathbf P\vec q - \vec b\|_2^2$</td>
+<td><code>(16/17, 0)</code></td>
+<td>Optimizes dirty-map projection, not full CSM</td>
+</tr>
+<tr>
+<td>Diagonal-removed CSM (DR-CMF)</td>
+<td>Off-diagonal entries of $\mathbf R$ only</td>
+<td><code>(2/3, 0)</code></td>
+<td>Rejects self-noise, loses guaranteed PSD</td>
+</tr>
+<tr>
+<td>Diagonal-removed scan (DR-NNLS)</td>
+<td>DR dirty map vs. DR PSF</td>
+<td><code>(16/15, 0)</code></td>
+<td>Must remove matching PSF diagonal to avoid bias</td>
+</tr>
+</tbody>
+</table></div>
+<p>A duplicate-column check further proves that <code>unique=True</code> verifies Gram positive-definiteness only on the <em>active</em> support—alternate solution <code>(0, 1)</code> still yields identical observations. Chardon's single-source full CLEAN-SC gives $1.68$ after two steps, matching the closed-form formula.</p>
+<p><code>[Static Source Audit]</code> Two official Acoular wind-tunnel scripts silently use different frequency bands: <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/examples/wind_tunnel_examples/example_airfoil_in_open_jet_freq_domain_methods.py"><code>example_airfoil_in_open_jet_freq_domain_methods.py</code></a> calls <code>b.synthetic(cfreq, 3)</code> (<strong>1/3-octave</strong>), whereas <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/examples/wind_tunnel_examples/example_airfoil_in_open_jet_cmf.py"><code>example_airfoil_in_open_jet_cmf.py</code></a> declares <code>num=3</code> yet calls <code>b.synthetic(cfreq, 1)</code> (<strong>full-octave</strong>).</p>
+<p>Keep calibration and extended models distinct as well: <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/calib.py"><code>calib.py</code></a> broadcasts 1D flattened <code>M*F</code> real scalars in frequency domain; <code>Environment(c=346.04)</code> is stationary, not <code>GeneralFlowEnvironment</code> shear-layer correction; and time-domain de-Dopplerization (<code>tbeamform.py</code>) and directional radiation (<code>BeamformerSODIX</code>) assume different observation models than static monopole grids.</p>
+<p><strong>Chapter 12 minimal verification checklist</strong>:</p>
+<ol>
+<li><strong>Monopole power conservation</strong>: Place a unit monopole on a free-field grid and compare conventional beamforming, DAMAS, CLEAN-SC, and CMF on both peak location and integrated sector power—sharp maps do not guarantee unbiased levels.</li>
+<li><strong>DR negativity and loop-gain sensitivity</strong>: Fix one CSM, toggle <code>r_diag=True/False</code> and CLEAN-SC loop gain, and log negative pre-clip scan powers as well as coherent dual-source merging or cancellation.</li>
+<li><strong>Calibration and band logging</strong>: Record XML units (Pa/unit), exact complete frame count, 1/3- vs. 1-octave setting, and sound-speed/flow environment configuration.</li>
+</ol>
+<hr />
+<p><a id="ch13-distributed"></a></p>
+<span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6e7ed8bfb2" class="anchor-alias" aria-hidden="true"></span><span id="第三部分-第-13-章分布式阵列与多节点协同增强" class="anchor-alias" aria-hidden="true"></span><span id="part-iii-chapter-13-distributed-arrays-and-multi-node-cooperative-enhancement" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-92d8b5dfa7">Part III · Chapter 13: Distributed Arrays and Multi-Node Cooperative Enhancement</h2>
+<p>Corresponding to <a href="../13_distributed-enhancement.html">Chapter 13 (Extended Topic II)</a>, <a href="04_source_reproduction.html#distributed-reproduction">Source Reproduction §5.2</a>, and <a href="03_industrial_deployment.html#distributed-network-deployment">Industrial Deployment §5</a>. This part distills algorithmic source contracts and synchronization/bandwidth limits; full hardware networking details continue in Industrial Deployment. Re-run the Chapter 13 contract audit and 17-WAV check via:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch13.examples.audit_upstream_distributed_contracts
+.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check
+</code></pre>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="31-danse-与-woladanse1m-静态控制流契约" class="anchor-alias" aria-hidden="true"></span><span id="31-danse-and-woladanse1m-static-control-flow-contracts" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 DANSE and <code>WOLA_DANSE1.m</code> Static Control-Flow Contracts</h3>
+<p><code>[Static Source Audit]</code> When reading Bertrand &amp; Moonen's foundational <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Part I (TSP 2010)</a> and <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Part II (TSP 2010)</a>, map the symbols first:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Physical Quantity</th>
+<th scope="col">Bertrand &amp; Moonen (2010)</th>
+<th scope="col">Chapter 13 (This Book)</th>
+<th scope="col">Full-Rank Convergence Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of wireless nodes</td>
+<td>$J$</td>
+<td>$U$</td>
+<td>Connected network</td>
+</tr>
+<tr>
+<td>Broadcast dimension per node</td>
+<td>$K$</td>
+<td>$Q$</td>
+<td>Requires $Q \ge S$</td>
+</tr>
+<tr>
+<td>Shared latent target dimension</td>
+<td>$Q$</td>
+<td>$S$</td>
+<td>Full-rank node target map $\mathbf B_u$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sequential round-robin optimality requires exact full-rank second-order statistics and full-rank $\mathbf B_u$. Simultaneous $rS$-DANSE$^+$ convergence requires diminishing step sizes $\alpha_i \to 0$ with $\sum \alpha_i = \infty$ (fixed mixing $0.5$ or $0.7$ does not invoke that theorem), and asynchronous parameter updates still presuppose sample-clock synchronization.</p>
+<p>Auditing <a href="https://github.com/AlexanderBertrandLab/Old_Code/blob/a24b73fcd2dc028659535d07bb08068b06108616/WOLA_DANSE1.m"><code>WOLA_DANSE1.m</code> v1.4</a> surfaces five mandatory integration contracts. Its header carries three custom redistribution clauses (<code>LicenseRef-Bertrand-DANSE-3-Conditions</code>, not standard BSD-3-Clause; see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/reports/upstream_distributed_contracts_current.json">current static contract report</a>):</p>
+<ol>
+<li><strong>No default <code>fs</code> and paper-config differences</strong>: <code>fs</code> is mandatory, FFT length scales as <code>512*fs/16000</code>, and code defaults are <code>mu=1</code>, <code>alpha=0.7</code>, simultaneous mode on (whereas the <a href="https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf">IWAENC 2010 paper</a> ran $32\ \mathrm{kHz}$, $\mu=5$, $\alpha=0.5$). Update thresholds require $3\ \mathrm{s}$ equivalent frames per VAD class.</li>
+<li><strong>Two-frame broadcast activation lag</strong>: VAD samples the first sample of each frame; the current frame broadcasts using old <code>Wext</code>, smooths toward the previous target, and computes a new target last—so new targets affect broadcasts only two frames later.</li>
+<li><strong>Scope of the sequential token</strong>: Even in sequential token mode, every node updates local <code>Wint</code> every frame; the token gates only external broadcast target updates.</li>
+<li><strong>Windowing and tail drain</strong>: The symmetric Hann window applies no pointwise COLA correction and the loop does not drain the final synthesis tail.</li>
+<li><strong>Direct <code>inv</code> and plain EVD</strong>: Uses unloaded <code>inv</code> and plain <code>eig</code> taking <code>abs</code> of the algebraically largest eigenvalue—not noise-whitened GEVD or PSD projection.</li>
+</ol>
+<span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="32-拓扑扩展低秩统计与广义融合框架ti-dansegevd-danse-与-dasf-toolbox" class="anchor-alias" aria-hidden="true"></span><span id="32-topology-low-rank-statistics-and-generalized-fusion-ti-danse-gevd-danse-and-dasf-toolbox" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2">3.2 Topology, Low-Rank Statistics, and Generalized Fusion: <code>TI-DANSE</code>, <code>GEVD-DANSE</code>, and <code>dasf-toolbox</code></h3>
+<p><code>[Static Source Audit]</code> / <code>[Paper Index]</code> Extensions address linear broadcast growth, low-rank targets, and arbitrary connected graphs:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Algorithm / Library</th>
+<th scope="col">Modified Computation Step</th>
+<th scope="col">Validity Conditions, Licensing &amp; Caveats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">TI-DANSE (TSIPN 2017)</a></td>
+<td>Broadcasts $\mathbf P_u = \mathbf W_{uu}\mathbf G_u^{-1}$, sums across a spanning tree, and subtracts self-contribution; local dim fixed at $M_u + Q$</td>
+<td>Needs connected tree, invertible transforms, exact sample-aligned sums; distinguish output optimality from weight convergence</td>
+</tr>
+<tr>
+<td><a href="https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf">GEVD-DANSE (TSP 2016)</a></td>
+<td>Noise-whitened GEVD retaining target rank with $1 - 1/\lambda$ gains</td>
+<td>Under-selected rank converges to low-rank GEVD, not full LMMSE; distinct from plain EVD in <code>WOLA_DANSE1.m</code></td>
+</tr>
+<tr>
+<td><a href="https://ftp.esat.kuleuven.be/sista/pdidier/eusipco2024/eusipco24_pdidier_submission_v1.pdf">TI-GEVD-DANSE (EUSIPCO 2024)</a></td>
+<td>Combines tree summation with local GEVD and shared coordinate normalization</td>
+<td>Transform must apply identically to covariances and filters; note Eq. (11) vs. (12) discrepancy (we follow 2016 GEVD)</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2506.02797v2">TI-DANSE+ (2025/2026 Preprint)</a></td>
+<td>Keeps per-neighbor partial sums at updating root for extra DOFs; resets or transforms stats across broadcast versions</td>
+<td>Batch repo <code>tidanseplus-batch</code> has a root <code>LICENSE</code> (MIT) vs. <code>README</code> (GPL-3.0) declaration conflict</td>
+</tr>
+<tr>
+<td><a href="https://github.com/AlexanderBertrandLab/DASF_toolbox"><code>dasf-toolbox</code> (BSD-3-Clause)</a></td>
+<td>Generalized distributed adaptive signal fusion: <code>DASF(problem, data_retriever, network_graph)</code></td>
+<td>Abstracts <code>MMSEProblem</code>, <code>GEVDProblem</code>, and <code>LCMVProblem</code> under <code>dasftoolbox/optimization_problems/</code> over arbitrary graphs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Updating broadcast weights rotates or projects the received statistics' coordinate frame. For known invertible coordinate changes, transform accumulated covariances and cross-correlations jointly (<a href="../13_distributed-enhancement.html#e13-18">E13-18</a>); when the compressed subspace itself changes, reset statistics and wait for both speech and noise frames to repopulate.</p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="33-时钟漂移估计网络同步协议与有效负载预算" class="anchor-alias" aria-hidden="true"></span><span id="33-clock-drift-estimation-network-protocols-and-payload-budgets" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-3">3.3 Clock-Drift Estimation, Network Protocols, and Payload Budgets</h3>
+<p><code>[Verified Run]</code> / <code>[Static Source Audit]</code> Across independent crystal oscillators, Sampling Rate Offset (SRO) and packet timing must be budgeted quantitatively:</p>
+<ul>
+<li><strong><code>paderwasn</code> and DWACD gating audit</strong>: <a href="https://github.com/fgnt/paderwasn/tree/cd7054fcf72da637e4a5e11f035e8979691faf70/paderwasn/synchronization">paderwasn</a> (MIT; <a href="https://ris.uni-paderborn.de/download/33807/48990/gburrek_icassp22.pdf">Gburrek et al., ICASSP 2022</a>) implements Double-Window Average Coherence Drift (DWACD) for moving talkers. Three standalone helper functions passed bounded runtime checks, while static review of DWACD's four-segment activity gate ($8192$ samples/segment, strict threshold $0.75\times 8192 = 6144$) confirmed that misaligned delayed-vs-current slice indices invert gate decisions when speech starts mid-window.</li>
+<li><strong>SRO sample vs. hop accumulation</strong>: <a href="https://arxiv.org/html/2211.02489v2">SRO-DANSE (IEEE OJSP 2023)</a> (<code>p-didier/danse</code> lacks a license, index only) estimates drift from cross-frame coherence phase and tracks integer sample slips. At $16\ \mathrm{kHz}$ and $100\ \mathrm{ppm}$, drift adds $1.6\ \mathrm{samples/s}$—accumulating $1$ full sample in $0.625\ \mathrm{s}$, whereas a $512$-sample hop takes $\approx 320\ \mathrm{s}$; do not mistake hop-slip time for a safe uncompensated window.</li>
+<li><strong>Network clock protocol layers</strong>: <a href="https://www.rfc-editor.org/rfc/rfc3550.html#section-5.1">RFC 3550</a> RTP timestamps start at random offsets (cross-stream alignment requires RTCP NTP/RTP pairs; inter-arrival jitter is not ADC ppm). <a href="https://www.rfc-editor.org/rfc/rfc7273.html">RFC 7273</a> separates reference clock (<code>ts-refclk</code>) from media clock (<code>mediaclk</code>)—OS wall-clock PTP sync does not prove audio ADC lock. <a href="https://dev.audinate.com/GA/dante-controller/userguide/webhelp/content/clock_synchronization.htm">Dante</a> hardware locks via PTPv1/v2, whereas Dante Virtual Soundcard follows the host computer clock.</li>
+</ul>
+<p>Payload budgets for a 4-node network ($U=4$, $Q=1$ broadcast stream/node, $16\ \mathrm{kHz}$; see <a href="../13_distributed-enhancement.html#e13-09">E13-09</a>, <a href="../13_distributed-enhancement.html#e13-16">E13-16</a>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Transport Format &amp; Topology</th>
+<th scope="col" style="text-align: right;">Active Streams / Edges</th>
+<th scope="col" style="text-align: right;">Payload Bitrate</th>
+<th scope="col">Key Engineering Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4-node time-domain PCM16 unicast</td>
+<td style="text-align: right;">$U(U-1) = 12$</td>
+<td style="text-align: right;">$3.072\ \mathrm{Mbit/s}$</td>
+<td>Scales quadratically with $U$; saturates wireless channels</td>
+</tr>
+<tr>
+<td>4-node time-domain PCM16 true broadcast</td>
+<td style="text-align: right;">$U = 4$</td>
+<td style="text-align: right;">$1.024\ \mathrm{Mbit/s}$</td>
+<td>Requires native link-layer multicast/broadcast</td>
+</tr>
+<tr>
+<td>4-node tree fusion (TI-DANSE directed edges)</td>
+<td style="text-align: right;">$2(U-1) = 6$</td>
+<td style="text-align: right;">$1.536\ \mathrm{Mbit/s}$</td>
+<td>Add $Q\times Q$ coordinate-matrix update overhead</td>
+</tr>
+<tr>
+<td>Single STFT <code>complex64</code> stream (512 FFT / 256 hop)</td>
+<td style="text-align: right;">1 stream</td>
+<td style="text-align: right;">$1.028\ \mathrm{Mbit/s}$</td>
+<td>$257 \times 8\ \mathrm{B} \times 62.5\ \mathrm{fps}$; $4\times$ PCM16 payload</td>
+</tr>
+<tr>
+<td>Single PCM16 + RTP/UDP/IPv4 (10 ms packets)</td>
+<td style="text-align: right;">1 stream</td>
+<td style="text-align: right;">$288\ \mathrm{kbit/s}$</td>
+<td>40 B headers add $12.5\%$ overhead over 320 B payload</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Chapter 13 minimal verification checklist</strong>:</p>
+<ol>
+<li><strong>Broadcast lag and coordinate consistency</strong>: Log per-frame <code>Wint</code>, active <code>Wext</code>, and new target weights to verify exact activation delay, and transform covariances jointly via E13-18 across invertible broadcast changes.</li>
+<li><strong>Clock drift and packet-loss fallback</strong>: Inject known $100\ \mathrm{ppm}$ resampling drift and an $800$-sample dropout gap, logging uncompensated vs. SRC-compensated coherence and steady-window MSE separately from gap fallback windows.</li>
+<li><strong>Clock provenance</strong>: Archive <code>ts-refclk</code>, <code>mediaclk</code>, RTCP offset maps, and measured packet throughput on real multi-device setups.</li>
+</ol>
+<hr />
+<p><a id="ch14-wearable"></a></p>
+<span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8c165c8e9" class="anchor-alias" aria-hidden="true"></span><span id="第四部分-第-14-章空间声场与可穿戴阵列源码契约" class="anchor-alias" aria-hidden="true"></span><span id="part-iv-chapter-14-spatial-sound-fields-and-wearable-array-contracts" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-260b1f6d95">Part IV · Chapter 14: Spatial Sound Fields and Wearable Array Contracts</h2>
+<p>Corresponding to <a href="../14_spatial-wearable-arrays.html">Chapter 14 (Extended Topic III)</a> and <a href="05_exercises_and_audio.html#wearable-exercises-audio">Exercises and Audio Experiments</a>. Wearable earbuds and smart glasses face tiny apertures, head diffraction, ear-canal occlusion, and turbulent wind noise; keep <strong>spatial sound-field rendering</strong> strictly distinct from <strong>wearer own-voice clarity enhancement</strong>. Run <code>.venv/bin/python -m codes.chapters.ch14.examples.generate_wearable_audio --check</code> to verify all 6 synthetic audio manifests read-only.</p>
+<span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="41-球谐坐标通道排列与归一化对照" class="anchor-alias" aria-hidden="true"></span><span id="41-spherical-harmonic-coordinates-channel-orderings-and-normalizations" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 Spherical Harmonic Coordinates, Channel Orderings, and Normalizations</h3>
+<p><code>[Static Source Audit]</code> Mixing SH encoding, rotation, and binaural decoding across libraries silently flips images or skews order gains unless four conventions are aligned:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Convention Axis</th>
+<th scope="col">AmbiX (Modern Standard)</th>
+<th scope="col">FuMa (Legacy B-Format)</th>
+<th scope="col">Cross-Library Pitfall to Verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Channel ordering</strong></td>
+<td>ACN: $\mathrm{ACN} = n^2 + n + m$ (1st order <code>W, Y, Z, X</code>)</td>
+<td><code>W, X, Y, Z</code>; <code>R, S, T, U, V</code>; <code>...</code></td>
+<td><strong>FuMa is defined only up to 3rd order</strong> (ch 0–15); invalid for $N \ge 4$</td>
+</tr>
+<tr>
+<td><strong>Normalization</strong></td>
+<td>SN3D (Schmidt semi-norm) or N3D (full norm)</td>
+<td><code>maxN</code> ($W$ carries an extra $1/\sqrt{2}$ factor)</td>
+<td><code>spharpy</code> <code>spherical_harmonic_basis</code> defaults to <strong><code>N3D</code></strong>, not <code>SN3D</code></td>
+</tr>
+<tr>
+<td><strong>Elevation / Zenith</strong></td>
+<td>SOFA typically stores elevation $\delta \in [-90^\circ, 90^\circ]$</td>
+<td>SH formulas often take colatitude $\vartheta = 90^\circ - \delta \in [0, \pi]$</td>
+<td><code>spaudiopy</code> <code>sph.sh_matrix(N_sph, azi, zen)</code> expects <strong>zenith <code>zen</code></strong></td>
+</tr>
+<tr>
+<td><strong>Condon–Shortley phase</strong></td>
+<td>Real SH typically cancels $(-1)^m$</td>
+<td>Complex SH retains $(-1)^m$</td>
+<td>Align <code>condon_shortley</code> before multiplying SH rotation matrices</td>
+</tr>
+</tbody>
+</table></div>
+<p>First-Order Ambisonics (FOA, $N=1$) channel mapping and exact scaling factors across ACN/SN3D, ACN/N3D, and FuMa/<code>maxN</code>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">SH Degree $(n, m)$</th>
+<th scope="col">Physical Spatial Basis</th>
+<th scope="col" style="text-align: right;">ACN Index</th>
+<th scope="col" style="text-align: right;">FuMa Index</th>
+<th scope="col" style="text-align: right;">SN3D $\to$ N3D Scale</th>
+<th scope="col" style="text-align: right;">SN3D $\to$ FuMa (<code>maxN</code>) Scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0, 0)$</td>
+<td>Omnidirectional $W$</td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>0</code> (<code>W</code>)</td>
+<td style="text-align: right;">$1$</td>
+<td style="text-align: right;">$1/\sqrt{2} \approx 0.7071$</td>
+</tr>
+<tr>
+<td>$(1, -1)$</td>
+<td>Left dipole $Y$</td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>2</code> (<code>Y</code>)</td>
+<td style="text-align: right;">$\sqrt{3}$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td>$(1, 0)$</td>
+<td>Up dipole $Z$</td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>3</code> (<code>Z</code>)</td>
+<td style="text-align: right;">$\sqrt{3}$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+<tr>
+<td>$(1, +1)$</td>
+<td>Front dipole $X$</td>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>1</code> (<code>X</code>)</td>
+<td style="text-align: right;">$\sqrt{3}$</td>
+<td style="text-align: right;">$1$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Our four pure-NumPy Chapter 14 kernels cover <code>E14-01</code>–<code>E14-16</code> and six 16 kHz synthetic WAVs:</p>
+<ul>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch14/core/spatial_parametric.py"><code>spatial_parametric.py</code></a>: Tetrahedral A-format to FOA (ACN/SN3D and FuMa) encoding, open-sphere modal-null regularization, $\mathrm{SO}(3)$ rotations, and DirAC active intensity/diffuseness decomposition.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch14/core/binaural_matching.py"><code>binaural_matching.py</code></a>: BSM-LS, high-frequency magnitude least squares (BSM-MagLS), and reference-mixing interaural coherence recovery.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch14/core/wearable_fusion.py"><code>wearable_fusion.py</code></a>: Corcos turbulent wind-noise coherence, outer-mic plus occluded in-ear cross-modal fusion, and TWS hear-through comb-filter delay modeling.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch14/core/ambisonic_sofa_rendering.py"><code>ambisonic_sofa_rendering.py</code></a>: FOA max-$\vec r_E$ loudspeaker decoding, AES69/SOFA <code>SimpleFreeFieldHRIR</code> coordinate bridges, and head-tracking motion-to-sound latency budgets.</li>
+</ul>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="42-五个锁定-mit-上游库的接口与流式缓存契约" class="anchor-alias" aria-hidden="true"></span><span id="42-five-pinned-mit-upstream-libraries-interface-and-streaming-cache-contracts" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 Five Pinned MIT Upstream Libraries: Interface and Streaming-Cache Contracts</h3>
+<p><code>[Static Source Audit]</code> Plain-text sparse selections of five MIT repositories were audited line by line (no binary HRIR datasets, pretrained weights, or runtime inference executed):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Upstream Repo (MIT)</th>
+<th scope="col">Audited Files &amp; Entry Functions</th>
+<th scope="col">Coordinate, Format, or Streaming Contract</th>
+<th scope="col">Scope &amp; Caveats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/pyfar/spharpy/tree/e5202db197ddd84733e051bf4f21e45da4da2fa5">spharpy</a></td>
+<td><code>spherical.py</code> SH basis &amp; norms, <code>transforms/rotations.py</code>, <code>beamforming/beamforming.py</code></td>
+<td><code>acn_to_nm</code>/<code>nm_to_fuma</code>/<code>renormalize</code> convert across 5 normalizations and <code>ACN/FuMa</code>; <code>FuMa</code> asserts <code>n_max &lt;= 3</code>; <code>spherical_harmonic_basis</code> defaults to <code>N3D</code>, <code>condon_shortley='auto'</code></td>
+<td>Depends on <code>pyfar</code> coordinates; not executed locally</td>
+</tr>
+<tr>
+<td><a href="https://github.com/pyfar/sofar/tree/2de8a680db9219ad25aa4bb813d16f98d1a9ebac">sofar</a></td>
+<td><code>sofa.py::Sofa</code>, <code>io.py</code>, <code>utils.py</code></td>
+<td><code>Sofa("SimpleFreeFieldHRIR", verify='auto')</code> validates <code>(M, R, N)</code> dimensions, <code>ListenerView</code>/<code>ListenerUp</code>, and read-only attributes for conventions $\ge 1.0$; <code>upgrade_convention()</code> handles upgrades</td>
+<td>Schema logic audited only; no binary SOFA downloads</td>
+</tr>
+<tr>
+<td><a href="https://github.com/chris-hld/spaudiopy/tree/a75c282a2ba3fc24b0b2aea27ac20c149ffc709a">spaudiopy</a></td>
+<td><code>sph.py</code> (<code>sh_matrix</code>, <code>sht</code>, <code>max_rE_weights</code>), <code>decoder.py</code> (<code>LoudspeakerSetup</code>, <code>allrad</code>/<code>allrad2</code>), <code>parsa.py</code> (<code>sh_beamformer_from_pattern</code>, <code>pseudo_intensity</code>)</td>
+<td>Radians <code>(azi, zen)</code> (colatitude) throughout; supports <code>'cardioid'</code>, <code>'hypercardioid'</code>, <code>'max_re'</code>; <code>LoudspeakerSetup</code> builds convex hull to verify listener enclosure prior to AllRAD</td>
+<td>Pure Python source audited; no binary HRIR assets</td>
+</tr>
+<tr>
+<td><a href="https://github.com/audiolabs/SC-Wind-Noise-Generator/tree/ff9e74c40329c11d6437a01e1c9b164ac228c944">sc-wind-noise-generator</a></td>
+<td><code>sc_wind_noise_generator.py::WindNoiseGenerator</code>, <code>generate_example.py</code></td>
+<td>Defaults <code>fs=48000</code>, <code>duration=5</code>, <code>gustiness=3</code>; modulates white noise via speed profile + GARCH short-term variance (128-pt Hann, 64-pt hop) + 2048-tap shaping filter, peak-normalized to <code>0.95</code></td>
+<td><strong>Single-channel only</strong>—does not synthesize multichannel Corcos spatial coherence</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Xiaobin-Rong/gtcrn/tree/502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73">gtcrn</a></td>
+<td><code>gtcrn.py::GTCRN</code>, <code>stream/gtcrn_stream.py::StreamGTCRN</code>, <code>stream/modules/convolution.py</code></td>
+<td>512-pt FFT, 256-pt hop (16 ms at 16 kHz), 33 ERB subbands; ONNX-ready frame-by-frame causal streaming equivalent to offline <code>GTCRN</code> using three explicit state caches</td>
+<td>No pretrained weights; PyTorch/ONNX inference not run</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>StreamGTCRN</code> edge streaming-cache tensor contract</strong>. When porting lightweight neural enhancers to earbuds or glasses, cache slice offsets and reset logic are the #1 source of bugs. Reading <code>stream/gtcrn_stream.py</code> (lines 250–381) confirms that <code>StreamGTCRN.forward(spec, conv_cache, tra_cache, inter_cache)</code> requires callers to persist and feed back three tensors:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Cache Tensor</th>
+<th scope="col">Fixed Shape ($B=1$)</th>
+<th scope="col">Internal Layer Slices &amp; Physical Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>conv_cache</code></td>
+<td><code>(2, B, 16, 16, 33)</code></td>
+<td>Axis 0 is <code>[encoder, decoder]</code>; time buffer length $16 = 8(k_T - 1)$ splits into <code>:2</code>, <code>2:6</code>, <code>6:16</code> for causal dilated <code>StreamGTConvBlock</code> layers ($d_T \in \{1, 2, 5\}$)</td>
+</tr>
+<tr>
+<td><code>tra_cache</code></td>
+<td><code>(2, 3, 1, B, 16)</code></td>
+<td>Axis 0 is <code>[encoder, decoder]</code>, axis 1 holds single-layer GRU hidden states for the 3 <code>StreamTRA</code> temporal recurrent attention blocks</td>
+</tr>
+<tr>
+<td><code>inter_cache</code></td>
+<td><code>(2, 1, B*33, 16)</code></td>
+<td>Inter-frame GRU hidden states for the two <code>DPGRNN</code> layers (persisted in parallel across all 33 ERB frequency bands)</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="43-可穿戴前端最小验证与通透延迟预算" class="anchor-alias" aria-hidden="true"></span><span id="43-wearable-minimal-verification-and-hear-through-latency-budget" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-3">4.3 Wearable Minimal Verification and Hear-Through Latency Budget</h3>
+<ol>
+<li><strong>Coordinate and rotation equivariance</strong>: Evaluate <code>spharpy</code>/<code>spaudiopy</code> SH basis matrices along unit vectors $+x, +y, +z$ to verify ACN <code>[W, Y, Z, X]</code> signs, then confirm a $+90^\circ$ $z$-rotation matches inverse source rotation.</li>
+<li><strong>BSM-MagLS and hear-through comb-filter budget</strong>: Compare high-frequency BSM-LS amplitude notches against BSM-MagLS magnitude recovery and residual interaural coherence. On real TWS hardware, sum ADC, DMA, DSP, and DAC latency into total $\tau_{\mathrm{proc}}$ and check the first ear-canal comb notch $f_1 = 1/(2\tau_{\mathrm{proc}})$:</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Total Hear-Through Latency $\tau_{\mathrm{proc}}$</th>
+<th scope="col" style="text-align: right;">First Comb-Notch Frequency $f_1 = 1/(2\tau_{\mathrm{proc}})$</th>
+<th scope="col">Speech-Band Perceptual Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">$0.25\ \mathrm{ms}$</td>
+<td style="text-align: right;">$2000\ \mathrm{Hz}$</td>
+<td>Upper speech band; still evaluate with tip seal attenuation</td>
+</tr>
+<tr>
+<td style="text-align: right;">$0.50\ \mathrm{ms}$</td>
+<td style="text-align: right;">$1000\ \mathrm{Hz}$</td>
+<td>Inside core vowel formant band; noticeable coloration</td>
+</tr>
+<tr>
+<td style="text-align: right;">$1.00\ \mathrm{ms}$</td>
+<td style="text-align: right;">$500\ \mathrm{Hz}$</td>
+<td>Multiple dense speech-band notches; hollow metallic timbre</td>
+</tr>
+<tr>
+<td style="text-align: right;">$2.00\ \mathrm{ms}$</td>
+<td style="text-align: right;">$250\ \mathrm{Hz}$</td>
+<td>Severe own-voice distortion; typically exceeds hear-through spec</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li><strong>Streaming equivalence check</strong>: When deploying <code>StreamGTCRN</code>, compare offline <code>GTCRN</code> against frame-by-frame <code>StreamGTCRN</code> on identical random tensors to bound max pointwise drift, and test explicit zero-cache reset paths separately.</li>
+</ol>
+<hr />
+<p><a id="ch15-tse"></a></p>
+<span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-13d1188303" class="anchor-alias" aria-hidden="true"></span><span id="第五部分-第-15-章条件目标提取tse与多通道说话人日志" class="anchor-alias" aria-hidden="true"></span><span id="part-v-chapter-15-conditional-target-extraction-tse-and-multichannel-diarization" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-224d69b41f">Part V · Chapter 15: Conditional Target Extraction (TSE) and Multichannel Diarization</h2>
+<p>Corresponding to <a href="../15_target-extraction-diarization.html">Chapter 15 (Extended Topic IV)</a>, <a href="02_aec_wpe_separation.html">Speech Separation Manual</a>, and <a href="05_exercises_and_audio.html#tse-exercises-audio">Exercises and Audio Experiments</a>. Whereas blind separation emits anonymous slots, Target Speaker Extraction (TSE) and Target-Speaker VAD (TS-VAD) anchor identity through enrollment voiceprints, spatial angles, distance, or lip motion—shifting verification focus to <strong>cue alignment, target-absent degeneracy, cross-modal clock sync, and multi-talker scoring protocols</strong>. Run <code>.venv/bin/python -m codes.chapters.ch15.examples.generate_tse_audio --check</code> to verify all 6 Chapter 15 synthetic WAVs read-only.</p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="51-本书五个本地纯-numpy-数值核与验证维度" class="anchor-alias" aria-hidden="true"></span><span id="51-five-local-pure-numpy-kernels-and-failure-regimes" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 Five Local Pure-NumPy Kernels and Failure Regimes</h3>
+<p><code>[Verified Run]</code> Five pure-NumPy Chapter 15 kernels (<code>E15-01</code>–<code>E15-15</code> plus 6 synthetic 16 kHz WAVs) isolate core failure modes:</p>
+<ul>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch15/core/conditional_tse.py"><code>conditional_tse.py</code></a>: Feature-wise Linear Modulation (FiLM), zero-target singularity of standard SI-SDR, target-present/absent energy-floor losses, and single-talker zero-overlap bypass thresholds.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch15/core/distance_bubble.py"><code>distance_bubble.py</code></a>: Fresnel spherical-wave steering and same-angle near-target / far-interferer LCMV distance-bubble weights, quantifying $d^4$ low-frequency WNG collapse.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch15/core/diarization_tsvad.py"><code>diarization_tsvad.py</code></a>: Theoretical missed-speech DER lower bound of single-label clustering under overlap, joint voiceprint-plus-spatial TS-VAD posterior updates, and exclusive soft-gated GSS beamforming.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch15/core/av_alignment.py"><code>av_alignment.py</code></a>: Asynchronous audio-video frame-rate alignment ($25/30\ \mathrm{fps}$ vs. $100\ \mathrm{fps}$ audio) with shutter exposure windows and soft-gated acoustic fallback under lip occlusion.</li>
+<li><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch15/core/eend_enrollment_robustness.py"><code>eend_enrollment_robustness.py</code></a>: Fixed output-slot capacity DER lower bounds, EEND-EDA attractor existence gating, and exclusive-weighted pooling to scrub crosstalk-polluted enrollments.</li>
+</ul>
+<span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="52-四类上游架构线索格式流式引擎与日志评分契约" class="anchor-alias" aria-hidden="true"></span><span id="52-four-upstream-architectures-cue-formats-streaming-engine-and-scoring-contracts" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 Four Upstream Architectures: Cue Formats, Streaming Engine, and Scoring Contracts</h3>
+<p><code>[Static Source Audit]</code> Line-by-line review of pinned plain-text source selections (no pretrained checkpoints, LibriMix/AMI corpora, or PyTorch/C++ inference run) summarizes four representative ecosystems:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Upstream Repo &amp; License</th>
+<th scope="col">Audited Files &amp; Entry Points</th>
+<th scope="col">Cue Format, Runtime Engine, or Scoring Contract</th>
+<th scope="col">Key Traps &amp; License Boundaries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/wenet-e2e/wesep/tree/c2437a64d314baa3b7a49421d0030c608adf5a32">wesep</a> (Apache-2.0)</td>
+<td><code>examples/spatial/mc_librimix/local/build_spatial_cues.py</code>, <code>examples/audio/librimix/local/build_audio_cues.py</code>, <code>runtime/separate/separate_engine.h</code></td>
+<td>Spatial cues saved as <code>{mix}__{spk}.npy</code> containing <code>float32</code> <strong>radians</strong> (<code>azimuth</code>, <code>elevation</code>) and <code>distance</code>, indexed in <code>spatial.json</code>; audio cues build <code>spk2utt</code> from <code>samples.jsonl</code></td>
+<td>C++ TorchScript <code>SeparateEngine::ForwardFunc</code> (16 kHz, 80-dim feats) hardcodes <strong>two</strong> enrollment pointers (<code>spk1_emb</code>, <code>spk2_emb</code>), not arbitrary speaker counts</td>
+</tr>
+<tr>
+<td><a href="https://github.com/BUTSpeechFIT/speakerbeam">SpeakerBeam</a> (<code>LicenseRef-BUT-NTT-Evaluation</code>)</td>
+<td><code>src/models/td_speakerbeam.py</code> (<code>TimeDomainSpeakerBeam</code>, <code>TDConvNetInformed</code>), <code>src/models/adapt_layers.py</code> (<code>ConcatAdaptLayer</code>, <code>MulAddAdaptLayer</code>)</td>
+<td>Built on <code>asteroid</code> <code>TDConvNet</code>; injects enrollment embeddings via <code>ConcatAdaptLayer</code> (concatenation + projection) or <code>MulAddAdaptLayer</code> (FiLM-style multiply-add)</td>
+<td>Evaluation/research-only license (non-commercial redistribution); test target-absent output energy floors separately</td>
+</tr>
+<tr>
+<td><a href="https://github.com/BUTSpeechFIT/DiCoW/tree/e9326bd536bf632e823357438b210102903ba620">DiCoW v1</a> &amp; <a href="https://github.com/BUTSpeechFIT/TS-ASR-Whisper/tree/0ea6679d44405f5ff39188030123524686c198e9">TS-ASR-Whisper v1</a> (Source Apache-2.0)</td>
+<td><code>amplifiers.py::TargetSpeakerAmplifier</code>, <code>modeling_dicow.py</code>, <code>example.py</code> vs. <code>app.py</code>, <code>src/models/whisper_ctc.py</code></td>
+<td>Conditions Whisper encoder states on 4-class framewise <strong>STNO</strong> masks (Silence / Target / Non-target / Overlap) via four affine/diagonal branches; <code>modeling_dicow.py</code> slices <code>vad_mask</code> per 30 s window</td>
+<td><code>example.py</code> loads <code>DiCoW_v1</code> whereas <code>app.py</code> in the same commit loads <code>DiCoW_v2</code>; multi-layer asset licenses must be tracked separately (see table below)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/desh2608/gss">GSS</a> &amp; <a href="https://github.com/fgnt/meeteval">MeetEval</a> (MIT)</td>
+<td><code>gss/core/activity.py</code>, <code>gss/cacgmm/cacgmm.py</code>, <code>gss/beamformer/souden_mvdr.py</code>; <code>meeteval/der/api.py</code>, <code>meeteval/wer/api.py</code></td>
+<td>GSS uses diarization activity masks to lock cACGMM cross-bin permutation before Souden MVDR; MeetEval standardizes DER and multi-speaker WER scoring</td>
+<td>DER depends critically on <code>collar</code>, <code>regions</code>, and <code>uem</code>; <code>tcpwer</code> depends on time <code>collar</code> and text normalizer—never compare mismatched protocols</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DiCoW / diarization multi-layer license separation</strong> (open-source code never implies matching terms for weights or diarizers):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Asset Layer</th>
+<th scope="col">Specific Artifact</th>
+<th scope="col">License &amp; Access Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training &amp; inference source</td>
+<td><code>DiCoW</code> v1 and <code>TS-ASR-Whisper</code> v1 repositories</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>DiCoW checkpoints</td>
+<td><code>BUT-FIT/DiCoW_v1</code>, <code>BUT-FIT/DiCoW_v2</code> model cards</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>Automatic diarization pipeline</td>
+<td><code>pyannote/speaker-diarization-3.1</code>, <code>segmentation-3.0</code></td>
+<td>MIT, gated behind mandatory Hugging Face terms acceptance &amp; token</td>
+</tr>
+<tr>
+<td>Newer alternate diarizer</td>
+<td><code>DiariZen</code> checkpoints used in newer demos</td>
+<td>CC BY-NC 4.0 (non-commercial; not required by pinned v1 path)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>MeetEval metric and protocol contract table</strong> (verified from <code>meeteval/der/api.py</code> and <code>meeteval/wer/api.py</code>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<thead>
+<tr>
+<th scope="col">Metric</th>
+<th scope="col">MeetEval Function</th>
+<th scope="col">Parameters That Must Match</th>
+<th scope="col">Diagnostic Question Answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DER</strong></td>
+<td><code>md_eval_22</code> / <code>dscore</code></td>
+<td><code>collar</code> (<code>0</code> vs. <code>0.25 s</code>), <code>regions</code> (<code>all</code> vs. <code>nooverlap</code>), <code>uem</code></td>
+<td>Missed speech, false alarms, and speaker confusion duration</td>
+</tr>
+<tr>
+<td><strong>cpWER</strong></td>
+<td><code>cpwer</code></td>
+<td>Speaker-concatenated utterances + unified <code>normalizer</code> (default <code>lower,rm(.?!,)</code>)</td>
+<td>Joint transcription accuracy and session-level speaker attribution</td>
+</tr>
+<tr>
+<td><strong>tcpWER</strong></td>
+<td><code>tcpwer(collar=...)</code></td>
+<td>Word/segment timestamps + temporal <code>collar</code> (CHiME-8 primary metric)</td>
+<td>Enforces both speaker attribution and temporal overlap alignment</td>
+</tr>
+<tr>
+<td><strong>ORC-WER</strong></td>
+<td><code>orcwer</code> / <code>tcorcwer</code></td>
+<td>Optimal reference stream assignment without speaker-label penalty</td>
+<td>Isolates pure separation/ASR content loss from diarization errors</td>
+</tr>
+</tbody>
+</table></div>
+<span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="53-条件目标提取与多通道日志最小防错流程" class="anchor-alias" aria-hidden="true"></span><span id="53-minimal-diagnostic-protocol-for-tse-and-multichannel-diarization" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-3">5.3 Minimal Diagnostic Protocol for TSE and Multichannel Diarization</h3>
+<p>Before running large meeting corpora, step through four controlled fault checks:</p>
+<ol>
+<li><strong>Target-absent and wrong-cue test</strong>: Feed a <strong>third silent speaker's</strong> enrollment (or an all-zero target STNO mask) against a two-talker mixture. Verify the TSE model suppresses output rather than leaking interferers without triggering zero-target SI-SDR divergence, and check DiCoW-style ASR models for target-absent hallucinations.</li>
+<li><strong>Identity-swap and timestamp-shift sensitivity</strong>: On one fixed mixture, swap Target/Non-target STNO channels or shift diarization boundaries by $\pm 0.25\ \mathrm{s}$, measuring target WER vs. interferer leakage to separate diarization bottlenecks from extraction/ASR bottlenecks.</li>
+<li><strong>Near-field distance-bubble WNG check</strong>: Place two same-angle sources at $0.3\ \mathrm{m}$ and $2.5\ \mathrm{m}$ broadside and sweep LCMV white-noise gain across $250\text{–}1000\ \mathrm{Hz}$; whenever WNG drops below hardware self-noise budgets, add diagonal loading or multimodal cues rather than over-relying on micro-aperture curvature.</li>
+<li><strong>Lock scoring contracts</strong>: Report exact <code>meeteval</code> version, <code>collar</code> seconds, <code>regions</code> flag, overlap inclusion, text normalizer string, and reference channel identity side by side in every comparison table.</li>
+</ol>
+<footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
+</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+</body></html>

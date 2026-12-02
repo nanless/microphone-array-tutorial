@@ -11,7 +11,7 @@ from pathlib import Path
 import unittest
 
 from scripts import build_pdf, build_site
-from scripts.heading_aliases import HISTORICAL_SEQUENTIAL_IDS
+from scripts.heading_aliases import HISTORICAL_SECTION_IDS, HISTORICAL_SEQUENTIAL_IDS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,61 +66,65 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         "sec-u-df0df6b6aa": "sec-u-72b906da5d",  # Appendix B 15 -> 17
         "sec-u-6dcf2e71ad": "sec-u-3e47e38b8d",  # Spatial/Wearable 16 -> 14
         "sec-u-a79ebcacde": "sec-u-bbb1d49208",  # TSE/Diarization 17 -> 15
-        "sec-u-45eb1ba17e": "sec-u-bf0d4d6877",  # 92 -> 87 figures, same figure map
-        "sec-u-bd5fecaa8e": "sec-u-bf0d4d6877",
-        "sec-u-461c9549d0": "sec-u-a8458c949f",
-        "sec-u-d200046a3a": "sec-u-bf0d4d6877",
-        "sec-u-142ea3f046": "sec-u-a8458c949f",
-        "sec-u-d12b48e159": "sec-u-bf0d4d6877",
-        "sec-u-10c3704f3f": "sec-u-bf0d4d6877",
-        "sec-u-f96924fd43": "sec-u-bf0d4d6877",
-        "sec-u-8838edd879": "sec-u-bf0d4d6877",
-        "sec-u-55e537d650": "sec-u-bf0d4d6877",
-        "sec-u-dccee38a3d": "sec-u-bf0d4d6877",
-        "sec-u-e445ebf98d": "sec-u-bf0d4d6877",
-        "sec-u-726cf32300": "sec-u-bf0d4d6877",
-        "sec-u-dacd520d2c": "sec-u-bf0d4d6877",
-        "sec-u-9c77d218fe": "sec-u-bf0d4d6877",
-        "sec-u-2afd7c6509": "sec-u-a8458c949f",
-        "sec-u-ec3f837100": "sec-u-bf0d4d6877",
-        "sec-u-06e6cf7b78": "sec-u-a8458c949f",
-        "sec-u-8657cda209": "sec-u-bf0d4d6877",
-        "sec-u-0d7a1562fa": "sec-u-bf0d4d6877",
-        "sec-u-8a5dd76e40": "sec-u-bf0d4d6877",
-        "sec-u-f19f47c7c1": "sec-u-bf0d4d6877",
-        "sec-u-2b17484f3b": "sec-u-bf0d4d6877",
-        "sec-u-cb1ede6c60": "sec-u-bf0d4d6877",
-        "sec-u-5edae53c5f": "sec-u-bf0d4d6877",
-        "sec-u-5c63f4d83e": "sec-u-bf0d4d6877",
-        "sec-u-36fa20efde": "sec-u-bf0d4d6877",
+        "sec-u-bf0d4d6877": "sec-u-ab77fa867d",  # 87 figures -> all numbered figures map
+        "sec-u-45eb1ba17e": "sec-u-ab77fa867d",  # 92 -> 87 -> all figures, same figure map
+        "sec-u-bd5fecaa8e": "sec-u-ab77fa867d",
+        "sec-u-461c9549d0": "sec-u-1ab73f99c1",
+        "sec-u-d200046a3a": "sec-u-ab77fa867d",
+        "sec-u-142ea3f046": "sec-u-1ab73f99c1",
+        "sec-u-a8458c949f": "sec-u-1ab73f99c1",
+        "sec-u-d12b48e159": "sec-u-ab77fa867d",
+        "sec-u-10c3704f3f": "sec-u-ab77fa867d",
+        "sec-u-f96924fd43": "sec-u-ab77fa867d",
+        "sec-u-8838edd879": "sec-u-ab77fa867d",
+        "sec-u-55e537d650": "sec-u-ab77fa867d",
+        "sec-u-dccee38a3d": "sec-u-ab77fa867d",
+        "sec-u-e445ebf98d": "sec-u-ab77fa867d",
+        "sec-u-726cf32300": "sec-u-ab77fa867d",
+        "sec-u-dacd520d2c": "sec-u-ab77fa867d",
+        "sec-u-9c77d218fe": "sec-u-ab77fa867d",
+        "sec-u-2afd7c6509": "sec-u-1ab73f99c1",
+        "sec-u-ec3f837100": "sec-u-ab77fa867d",
+        "sec-u-06e6cf7b78": "sec-u-1ab73f99c1",
+        "sec-u-8657cda209": "sec-u-ab77fa867d",
+        "sec-u-0d7a1562fa": "sec-u-ab77fa867d",
+        "sec-u-8a5dd76e40": "sec-u-ab77fa867d",
+        "sec-u-f19f47c7c1": "sec-u-ab77fa867d",
+        "sec-u-2b17484f3b": "sec-u-ab77fa867d",
+        "sec-u-cb1ede6c60": "sec-u-ab77fa867d",
+        "sec-u-5edae53c5f": "sec-u-ab77fa867d",
+        "sec-u-5c63f4d83e": "sec-u-ab77fa867d",
+        "sec-u-36fa20efde": "sec-u-ab77fa867d",
         "sec-u-b7a71b077a": "sec-u-3937b1b94e",
         "sec-u-efc5552983": "sec-u-f958564d39",
-        "sec-u-1e72416790": "sec-u-bf0d4d6877",
-        "sec-u-6ef8e18126": "sec-u-bf0d4d6877",
-        "sec-u-1e5d8a2bad": "sec-u-bf0d4d6877",
-        "sec-u-627ed3907e": "sec-u-bf0d4d6877",
-        "sec-u-3a0278b879": "sec-u-bf0d4d6877",
-        "sec-u-3ebc13ca5a": "sec-u-bf0d4d6877",
-        "sec-u-d538d6d0a5": "sec-u-bf0d4d6877",
-        "sec-u-0943a9ed3c": "sec-u-bf0d4d6877",
-        "sec-u-d8fd1002de": "sec-u-bf0d4d6877",
+        "sec-u-1e72416790": "sec-u-ab77fa867d",
+        "sec-u-6ef8e18126": "sec-u-ab77fa867d",
+        "sec-u-1e5d8a2bad": "sec-u-ab77fa867d",
+        "sec-u-627ed3907e": "sec-u-ab77fa867d",
+        "sec-u-3a0278b879": "sec-u-ab77fa867d",
+        "sec-u-3ebc13ca5a": "sec-u-ab77fa867d",
+        "sec-u-d538d6d0a5": "sec-u-ab77fa867d",
+        "sec-u-0943a9ed3c": "sec-u-ab77fa867d",
+        "sec-u-d8fd1002de": "sec-u-ab77fa867d",
     }
 
     def test_previous_41_figure_map_hash_still_reaches_same_map(self):
         source = ROOT / "chapters/00_overview.md"
         html, _ = build_site.render(source.read_text(), source)
         parsed = AliasDestinations(html)
-        self.assertEqual(parsed.targets["sec-u-d538d6d0a5"], "sec-u-bf0d4d6877")
-        self.assertEqual(parsed.targets["sec-u-d8fd1002de"], "sec-u-bf0d4d6877")
+        self.assertEqual(parsed.targets["sec-u-d538d6d0a5"], "sec-u-ab77fa867d")
+        self.assertEqual(parsed.targets["sec-u-d8fd1002de"], "sec-u-ab77fa867d")
+        self.assertEqual(parsed.targets["sec-u-bf0d4d6877"], "sec-u-ab77fa867d")
         html, _ = build_pdf.build_html(build_date="2026-09-28")
         parsed = AliasDestinations(html)
-        self.assertEqual(parsed.targets["ch-0-sec-u-d538d6d0a5"], "ch-0-sec-u-bf0d4d6877")
-        self.assertEqual(parsed.targets["ch-0-sec-u-d8fd1002de"], "ch-0-sec-u-bf0d4d6877")
+        self.assertEqual(parsed.targets["ch-0-sec-u-d538d6d0a5"], "ch-0-sec-u-ab77fa867d")
+        self.assertEqual(parsed.targets["ch-0-sec-u-d8fd1002de"], "ch-0-sec-u-ab77fa867d")
+        self.assertEqual(parsed.targets["ch-0-sec-u-bf0d4d6877"], "ch-0-sec-u-ab77fa867d")
 
     def test_previous_79_figure_and_imaging_budget_topics_keep_their_identity(self):
         cases = (
-            ('00_overview.md', 'sec-u-d12b48e159', 'sec-u-bf0d4d6877',
-             '6. 插图地图：87 张编号图在哪篇', 'ch-0-'),
+            ('00_overview.md', 'sec-u-d12b48e159', 'sec-u-ab77fa867d',
+             '6. 插图地图：全书编号图总览', 'ch-0-'),
             ('12_acoustic-imaging.md', 'sec-u-c93fb52739', 'sec-u-8378eb57b1',
              '噪声与源量预算怎样改变拟合目标', 'ch-14-'),
         )
@@ -144,11 +148,11 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 parsed = AliasDestinations(html)
                 old = prefix + "sec-u-3ebc13ca5a"
-                current = prefix + "sec-u-bf0d4d6877"
+                current = prefix + "sec-u-ab77fa867d"
                 self.assertEqual(parsed.targets[old], current)
                 self.assertEqual(parsed.ids[old], 1)
                 self.assertEqual(parsed.ids[current], 1)
-                self.assertEqual(parsed.heading_titles[current], "6. 插图地图：87 张编号图在哪篇")
+                self.assertEqual(parsed.heading_titles[current], "6. 插图地图：全书编号图总览")
 
     def test_previous_60_and_original_sequential_map_keep_same_figure_topic(self):
         source = ROOT / "chapters/00_overview.md"
@@ -156,22 +160,23 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         combined_html, _ = build_pdf.build_html(build_date="2026-10-01")
         for html, prefix in ((site_html, ""), (combined_html, "ch-0-")):
             parsed = AliasDestinations(html)
-            current = prefix + "sec-u-bf0d4d6877"
+            current = prefix + "sec-u-ab77fa867d"
             for old in (prefix + "sec-u-f19f47c7c1", prefix + "sec-u-2b17484f3b",
-                        prefix + "sec-u-0d7a1562fa", prefix + "sec-23"):
+                        prefix + "sec-u-0d7a1562fa", prefix + "sec-u-bf0d4d6877",
+                        prefix + "sec-23"):
                 self.assertEqual(parsed.targets[old], current)
                 self.assertEqual(parsed.ids[old], 1)
-            self.assertEqual(parsed.heading_titles[current], "6. 插图地图：87 张编号图在哪篇")
+            self.assertEqual(parsed.heading_titles[current], "6. 插图地图：全书编号图总览")
 
     def test_previous_69_figure_and_15_file_primary_anchors_keep_map_topics(self):
         source = ROOT / "chapters/00_overview.md"
         site_html, _ = build_site.render(source.read_text(), source)
         combined_html, _ = build_pdf.build_html(build_date="2026-10-04")
         cases = (
-            ("sec-u-9c77d218fe", "sec-u-bf0d4d6877",
-             "6. 插图地图：87 张编号图在哪篇"),
-            ("sec-u-2afd7c6509", "sec-u-a8458c949f",
-             "2. 19 个文件一览"),
+            ("sec-u-9c77d218fe", "sec-u-ab77fa867d",
+             "6. 插图地图：全书编号图总览"),
+            ("sec-u-2afd7c6509", "sec-u-1ab73f99c1",
+             "2. 21 个文件一览"),
         )
         for html, prefix in ((site_html, ""), (combined_html, "ch-0-")):
             parsed = AliasDestinations(html)
@@ -188,10 +193,15 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         combined_html, _ = build_pdf.build_html(build_date='2026-10-05')
         for html, prefix in ((site_html, ''), (combined_html, 'ch-9-')):
             parsed = AliasDestinations(html)
-            boundary = prefix + 'sec-u-b51bd23596'
+            boundary = prefix + 'sec-u-4ef311a598'
+            legacy = prefix + 'sec-u-b51bd23596'
             self.assertEqual(parsed.ids[boundary], 1)
-            self.assertEqual(parsed.heading_titles[boundary], '新练习的实现边界')
+            self.assertEqual(parsed.ids[legacy], 1)
+            self.assertEqual(parsed.targets[legacy], boundary)
+            self.assertEqual(parsed.heading_titles[boundary], '练习实现说明与复现边界')
             self.assertLess(html.index('id="' + boundary + '"'),
+                            html.index('E09-01：把“每帧”改为“每秒”'))
+            self.assertLess(html.index('id="' + legacy + '"'),
                             html.index('E09-01：把“每帧”改为“每秒”'))
             # Neither was a published sequence: preserve the existing six aliases.
             self.assertNotIn(prefix + 'sec-43', parsed.ids)
@@ -230,9 +240,16 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
             source = ROOT / relative
             html, _ = build_site.render(source.read_text(), source)
             parsed = AliasDestinations(html)
+            renames = HISTORICAL_SECTION_IDS.get(source.name, {})
             for alias, target in HISTORICAL_SEQUENTIAL_IDS[source.name].items():
                 if source.name == "00_overview.md":
                     target = self.OVERVIEW_RENAMES.get(target, target)
+                else:
+                    seen = set()
+                    while target in renames:
+                        self.assertNotIn(target, seen)
+                        seen.add(target)
+                        target = renames[target]
                 with self.subTest(source=relative, alias=alias):
                     self.assertEqual(parsed.targets[alias], target)
                     self.assertEqual(parsed.ids[alias], 1)
@@ -266,7 +283,7 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
             self.assertEqual(parsed.ids[old], 1)
         for sequence, current in {"sec-20": "sec-u-3937b1b94e",
                                   "sec-21": "sec-u-f958564d39",
-                                  "sec-23": "sec-u-bf0d4d6877"}.items():
+                                  "sec-23": "sec-u-ab77fa867d"}.items():
             self.assertEqual(parsed.targets[sequence], current)
 
     def test_combined_book_keeps_the_same_overview_destinations(self):
@@ -278,7 +295,7 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
             self.assertEqual(parsed.ids["ch-0-" + old], 1)
         for sequence, current in {"sec-20": "sec-u-3937b1b94e",
                                   "sec-21": "sec-u-f958564d39",
-                                  "sec-23": "sec-u-bf0d4d6877"}.items():
+                                  "sec-23": "sec-u-ab77fa867d"}.items():
             self.assertEqual(parsed.targets["ch-0-" + sequence], "ch-0-" + current)
 
     def test_ch01_ch05_ch13_and_research_05_aliases_resolve_cleanly(self):
@@ -294,10 +311,10 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         self.assertEqual(p05.targets["sec-u-b11411e989"], "sec-5-5-2")
         r05 = ROOT / "codes" / "chapters" / "ch00" / "research" / "05_exercises_and_audio.md"
         pr05 = AliasDestinations(build_site.render(r05.read_text(), r05)[0])
-        self.assertEqual(pr05.targets["sec-u-c3cb1966de"], "sec-u-94bcdb96bb")
-        self.assertEqual(pr05.targets["sec-u-3d1374a482"], "sec-u-426c78e4cd")
-        self.assertEqual(pr05.targets["471-十八题分别核对什么"], "sec-47-1")
-        self.assertEqual(pr05.targets["482-25题的输入答案与代码控制"], "sec-48-2")
+        self.assertEqual(pr05.targets["sec-u-c3cb1966de"], "sec-u-b92870fad3")
+        self.assertEqual(pr05.targets["sec-u-3d1374a482"], "sec-u-316c4ad5ad")
+        self.assertEqual(pr05.targets["471-十八题分别核对什么"], "sec-15-1")
+        self.assertEqual(pr05.targets["482-25题的输入答案与代码控制"], "sec-16-1")
 
 
 if __name__ == "__main__":

@@ -58,6 +58,7 @@ EXPECTED_EN_SVGS = (
 
 # Independent published English titles; never derive expected labels from a PDF.
 EXPECTED_PDF_CHAPTERS_EN = (('00_overview.md', 'Course Overview & Reading Guide'),
+ ('00a_quickstart.md', 'Quick-Start · 15-Minute Hands-On Lab'),
  ('00_math-foundations.md', 'Chapter 0 · Mathematical & Signal Analysis Foundations'),
  ('01_problem-definition.md', 'Chapter 1 · Problem Formulation & Binaural Cues'),
  ('02_basics-signal-model.md', 'Chapter 2 · Acoustic Propagation & Array Signal Model'),
@@ -75,7 +76,8 @@ EXPECTED_PDF_CHAPTERS_EN = (('00_overview.md', 'Course Overview & Reading Guide'
  ('14_spatial-wearable-arrays.md', 'Chapter 14 · Spatial Sound Fields & Wearable Arrays'),
  ('15_target-extraction-diarization.md', 'Chapter 15 · Conditioned Target Extraction & Diarization'),
  ('16_appendix-symbols-math.md', 'Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup'),
- ('17_appendix-guide.md', 'Chapter 17 · Appendix B: Literature Map, Triage & Exercises'))
+ ('17_appendix-guide.md', 'Chapter 17 · Appendix B: Literature Map, Triage & Exercises'),
+ ('18_appendix-advanced-math.md', 'Chapter 18 · Appendix C: Advanced Math Toolbox'))
 
 
 def strip_fenced(md: str) -> str:
@@ -180,7 +182,7 @@ def check_en_repo_docs(errors: list[str]) -> None:
 
 
 def figure_source_script(filename: str) -> str:
-    number = int(re.fullmatch(r"fig(\d{2})_[a-z0-9_]+\.png", filename).group(1))
+    number = int(re.fullmatch(r"fig(\d{2,3})_[a-z0-9_]+\.png", filename).group(1))
     singles = {68: "beamforming", 69: "reference", 70: "delay", 71: "css",
                72: "tracking", 73: "channel", 74: "selection"}
     if number in singles:
@@ -191,6 +193,8 @@ def figure_source_script(filename: str) -> str:
         return "scripts/make_tse_figures.py"
     if 84 <= number <= 87:
         return "scripts/make_math_figures.py"
+    if 88 <= number <= 126:
+        return "scripts/make_concept_figures.py"
     if number in (25, 26, 27, 32, 33, 34):
         return "scripts/make_aec_figures.py"
     return "scripts/make_figures.py"
@@ -339,7 +343,11 @@ def expected_pdf_outline_en(documents=None):
                      for name, _ in EXPECTED_PDF_CHAPTERS_EN}
     result = []
     for name, label in EXPECTED_PDF_CHAPTERS_EN:
-        cid = "ch-" + str(quality_check.EXPECTED_PDF_TOPIC_IDS.get(name, int(name.split("_", 1)[0])))
+        cid = "ch-" + str(
+            quality_check.EXPECTED_PDF_TOPIC_IDS[name]
+            if name in quality_check.EXPECTED_PDF_TOPIC_IDS
+            else int(name.split("_", 1)[0])
+        )
         level = 2 if name == "00_overview.md" else 3
         sections, current = [], None
         records = quality_check.semantic_heading_ids(documents[name])

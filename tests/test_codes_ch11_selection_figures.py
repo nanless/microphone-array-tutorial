@@ -40,19 +40,22 @@ class SelectionFigureTests(unittest.TestCase):
                 self.assertFalse(legend_box.overlaps(annotation.get_window_extent(renderer)),
                                  annotation.get_text())
             evidence_axes = fig.axes[3]
-            table = evidence_axes.tables[0]
-            for cell in table.get_celld().values():
-                cell_box = cell.get_window_extent(renderer)
-                text_box = cell.get_text().get_window_extent(renderer)
-                self.assertGreaterEqual(text_box.x0, cell_box.x0)
-                self.assertLessEqual(text_box.x1, cell_box.x1)
-                self.assertGreaterEqual(text_box.y0, cell_box.y0)
-                self.assertLessEqual(text_box.y1, cell_box.y1)
-            table_box = table.get_window_extent(renderer)
-            explanatory_boxes = [text.get_window_extent(renderer) for text in evidence_axes.texts]
-            for box in explanatory_boxes:
-                self.assertFalse(table_box.overlaps(box))
-            self.assertFalse(explanatory_boxes[0].overlaps(explanatory_boxes[1]))
+            self.assertEqual(len(evidence_axes.tables), 0)
+            self.assertEqual(len(evidence_axes.patches), 4)
+            self.assertGreaterEqual(len(evidence_axes.texts), 5)
+            title_box = evidence_axes.title.get_window_extent(renderer)
+            text_boxes = [
+                (text.get_text(), text.get_window_extent(renderer))
+                for text in evidence_axes.texts
+                if text.get_visible() and text.get_text().strip()
+            ]
+            for label, box in text_boxes:
+                self.assertFalse(title_box.overlaps(box), label)
+                self.assertTrue(fig.bbox.contains(*box.get_points()[0]), label)
+                self.assertTrue(fig.bbox.contains(*box.get_points()[1]), label)
+            for idx, (label_a, box_a) in enumerate(text_boxes):
+                for label_b, box_b in text_boxes[idx + 1:]:
+                    self.assertFalse(box_a.overlaps(box_b), f"{label_a!r} overlaps {label_b!r}")
             return savefig(fig, *args, **kwargs)
 
         with tempfile.TemporaryDirectory() as temporary:

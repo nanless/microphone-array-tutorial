@@ -234,13 +234,17 @@ class ResearchBuildTest(unittest.TestCase):
         for width in (22, 3, 18):
             self.assertEqual(table.group(2).count(f'--tutorial-column-width:{width}em'), 6)
 
-    def test_explicit_page_map_has_18_tutorial_4_legacy_and_6_research_pages(self):
+    def test_explicit_page_map_has_21_tutorial_8_legacy_and_7_research_pages(self):
         paths = list(build_site.source_outputs().values())
-        self.assertEqual(len(paths), 33)
-        self.assertEqual(sum(path.startswith("research/") for path in paths), 6)
-        self.assertTrue({"00_math-foundations.html", "14_acoustic-imaging.html", "15_distributed-enhancement.html",
-                         "12_appendix-symbols-math.html", "13_appendix-guide.html",
-                         "14_spatial-wearable-arrays.html", "15_target-extraction-diarization.html", "16_appendix-symbols-math.html", "17_appendix-guide.html", "16_spatial-wearable-arrays.html", "17_target-extraction-diarization.html"}
+        self.assertEqual(len(paths), 36)
+        self.assertEqual(sum(path.startswith("research/") for path in paths), 7)
+        self.assertTrue({"00a_quickstart.html", "00_math-foundations.html", "14_acoustic-imaging.html",
+                         "15_distributed-enhancement.html", "12_appendix-symbols-math.html",
+                         "13_appendix-guide.html", "14_spatial-wearable-arrays.html",
+                         "15_target-extraction-diarization.html", "16_appendix-symbols-math.html",
+                         "17_appendix-guide.html", "18_appendix-advanced-math.html",
+                         "16_spatial-wearable-arrays.html", "17_target-extraction-diarization.html",
+                         "research/06_frontier_and_verification.html"}
                         <= set(paths))
         self.assertEqual(build_site.source_outputs()[RESEARCH / "README.md"], "research/index.html")
 
@@ -377,11 +381,11 @@ class ResearchBuildTest(unittest.TestCase):
         headings = re.findall(r"^### (4\.(?:6|7|8|9)) (.+)$", source, re.MULTILINE)
         self.assertEqual(headings, [
             ("4.6", "子空间类：MUSIC、ESPRIT、宽带聚焦与源数估计"),
-            ("4.7", "稀疏重构、学习式定位与近场模型失配"),
+            ("4.7", "稀疏重构与学习式定位"),
             ("4.8", "定位算法总对比与分辨率边界"),
             ("4.9", "本章练习"),
         ])
-        self.assertLess(source.index("#### 4.6.1 源数估计：特征值间隙、AIC 与 MDL"),
+        self.assertLess(source.index("#### 4.6.5 声源个数估计（AIC 与 MDL 信息准则）"),
                         source.index("### 4.9 本章练习"))
         self.assertLess(source.index("#### E04-01"), source.index("#### E04-05"))
         self.assertLess(source.index("#### E04-05"), source.index("#### E04-06"))
@@ -509,7 +513,7 @@ class ResearchBuildTest(unittest.TestCase):
                 parser = Links()
                 parser.feed(path.read_text(encoding="utf-8"))
                 pages[path.resolve()] = parser
-            self.assertEqual(len(pages), 33)
+            self.assertEqual(len(pages), 36)
             home = pages[(output / "index.html").resolve()]
             case_audio = {src for src in home.audio if src.startswith("../assets/readme/cases/locata/")}
             self.assertEqual(case_audio, {f"../assets/readme/cases/locata/{name}" for name in

@@ -92,25 +92,29 @@ class EnhancementParagraphTest(unittest.TestCase):
 
     def test_reviewed_explanations_keep_distinct_paragraphs(self):
         cases = [
-            ("06_aec.md", "#### 6.2.4 IPNLMS：", "**两抽头手算。**", "比例归一化最小均方", 7),
-            ("06_aec.md", "第一行描述路径的漂移或突变", "逐行细读式(6-21)", "下式是便于复算", 3),
-            ("08_speech-separation.md", "**AuxIVA（", "设统计帧数为", "这里的包络相关", 4),
-            ("09_source-tracking.md", "PHD 强度 $D_t(\\vec{x})$", "下面的递推针对", "PHD 避免显式枚举", 2),
-            ("09_source-tracking.md", "其中 $\\vec{\\delta}^{(i)}", "#### 9.3.3 可执行基线", "这些方法分别处理关联", 2),
-            ("09_source-tracking.md", "阅读和复用开源追踪库时", "MHT 已有可阅读的受限参考", "把雷达或平面视觉教程代码迁移到麦克风阵列方向追踪时", 2),
+            ("06_aec.md", "#### 6.6.2 IPNLMS：", "**两抽头手算。**",
+             ((1, "回声路径若只有少数明显非零的主峰抽头"), (2, "比例归一化最小均方")), 10),
+            ("06_aec.md", "第一行描述路径的漂移或突变", "逐行细读式(6-27)",
+             ((1, "增大 $\\mathbf Q$ 表示更不信任旧路径估计"), (2, "下式是便于复算")), 4),
+            ("08_speech-separation.md", "**AuxIVA（", "设统计帧数为", ((1, "这里的包络相关"),), 4),
+            ("09_source-tracking.md", "PHD 强度 $D_t(\\vec{x})$", "下面的递推针对", ((1, "PHD 避免显式枚举"),), 2),
+            ("09_source-tracking.md", "其中 $\\vec{\\delta}^{(i)}", "#### 9.3.3 可执行基线", ((1, "这些方法分别处理关联"),), 2),
+            ("09_source-tracking.md", "阅读和复用开源追踪库时", "MHT 已有可阅读的受限参考", ((1, "把雷达或平面视觉教程代码迁移到麦克风阵列方向追踪时"),), 2),
         ]
-        for filename, start, end, second_start, expected_paragraphs in cases:
+        for filename, start, end, expected_starts, expected_paragraphs in cases:
             with self.subTest(filename=filename, start=start):
                 source, path = self.passage(filename, start, end)
                 html, _ = build_site.render(source, path)
                 parser = ParagraphParser()
                 parser.feed(html)
                 self.assertEqual(len(parser.paragraphs), expected_paragraphs)
-                self.assertNotIn(second_start, parser.paragraphs[0])
-                self.assertTrue(parser.paragraphs[1].startswith(second_start))
+                for index, prefix in expected_starts:
+                    for prior in parser.paragraphs[:index]:
+                        self.assertNotIn(prefix, prior)
+                    self.assertTrue(parser.paragraphs[index].startswith(prefix))
 
     def test_aec_diagnostics_preserve_separate_topics(self):
-        source, path = self.passage("06_aec.md", "#### 6.8.3 故障诊断与常见工程误区", "#### 6.8.4 代码与开源实现指引")
+        source, path = self.passage("06_aec.md", "#### 6.9.3 故障诊断与常见工程误区", "#### 6.9.4 代码与开源实现指引")
         html, _ = build_site.render(source, path)
         parser = ParagraphParser()
         parser.feed(html)
@@ -148,8 +152,8 @@ class EnhancementParagraphTest(unittest.TestCase):
         self.assert_labels(items, ["Geigel 幅度比较", "向量型 Benesty NCC", "频域 NCC", "相干函数法", "双滤波器法"])
         self.assertEqual(items[0]["paragraphs"], 3)
         self.assertIn("经典示例阈值", items[0]["text"])
-        self.assertEqual(items[1]["paragraphs"], 7)
-        self.assertIn(r"\tag{6-27}", items[1]["text"])
+        self.assertEqual(items[1]["paragraphs"], 8)
+        self.assertIn(r"\tag{6-10}", items[1]["text"])
         self.assertIn("WebRTC AEC3", items[4]["text"])
 
     def test_wpe_five_steps_preserve_update_order(self):
@@ -164,7 +168,7 @@ class EnhancementParagraphTest(unittest.TestCase):
         self.assertIn("不能自动宣称原似然每轮下降", source)
 
     def test_three_aec_beamforming_orders(self):
-        source, path = self.passage("06_aec.md", "#### 6.6.1 麦克风阵列与 AEC 的三种级联顺序", "**波束切换残差手算。**")
+        source, path = self.passage("06_aec.md", "#### 6.7.1 麦克风阵列与 AEC 的三种级联顺序", "**波束切换残差手算。**")
         items = self.render_items(source, path)
         self.assert_labels(items, ["AEC→BF", "BF→AEC", "联合优化"])
         self.assertIn("同频带窄带近似", items[1]["text"])

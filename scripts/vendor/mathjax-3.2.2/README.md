@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-本目录供 `scripts/build_pdf.py` 打印合订本使用。当前公式由MathJax3.2.2生成SVG字形，并用Speech Rule Engine（SRE）4.0.6的英文规则描述完整MathML结构。网页站点仍由自身构建器加载在线公式资源。这里固定版本用于复现，不声称它们是最新版本。
+本目录供 `scripts/build_pdf.py` 与 `scripts/build_pdf_en.py` 打印中英双语合订本使用。当前公式由 MathJax 3.2.2 生成 SVG 字形，并用 Speech Rule Engine（SRE）4.0.6 的英文规则描述完整 MathML 结构。网页站点仍由自身构建器加载在线公式资源。这里固定版本用于复现，不声称它们是最新版本。
 
 ## 官方来源与许可
 
@@ -23,7 +23,7 @@ MathJax来自[官方npm归档](https://registry.npmjs.org/mathjax/-/mathjax-3.2.
 
 ## 构建核验与辅助文本边界
 
-构建命令为仓库根目录的 `.venv/bin/python scripts/build_pdf.py --build-date 2026-10-05`；详细流程见[构建手册](../../README.md)。`check_mathjax_assets`核SVG主脚本、粗体扩展、SRE接口/规则/许可和单位度量字体的完整摘要；MathJax许可另核存在。缺文件或摘要不符会拒绝构建。浏览器实际读取度量字体及base/en时再次核完整字节摘要，并用固定分数说明检查规则初始化；只等ready或只查非空不能发现缺基础规则后的退化。
+构建命令为仓库根目录的 `.venv/bin/python scripts/build_pdf.py --build-date 2026-10-05` 与 `.venv/bin/python scripts/build_pdf_en.py --build-date 2026-10-05`；详细流程见[构建手册](../../README.md)。`check_mathjax_assets` 核验 SVG 主脚本、粗体扩展、SRE 接口/规则/许可和单位度量字体的完整摘要；MathJax 许可另核存在。缺文件或摘要不符会拒绝构建。浏览器实际读取度量字体及 base/en 规则时再次核验完整字节摘要，并用固定分数样例校核规则初始化；只等 ready 或只查非空不能发现缺基础规则后的退化。
 
 SVG路径的尺寸以TeX的`ex`为单位，其固定x-height为`0.442em`。直接继承中文字体会把公式额外放大并使整书打印缩小，因此仅对公式的预度量和SVG容器使用原`MathJax_Math-Regular.woff`；浏览器先实际加载字体再排版，禁用合成粗斜体。正文仍为16px，公式保留所在段落或表格的字号；中文SVG文字使用正文中文字体。该WOFF用于单位和宽度换算，数学可见字形仍由SVG路径绘制，不能把外框强缩到页面宽度当作正确排版。
 

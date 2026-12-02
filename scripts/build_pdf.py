@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""合订本构建脚本：19 篇文档 → 单页 HTML → Chrome 无头打印 A4 PDF。
+"""合订本构建脚本：21 篇文档 → 单页 HTML → Chrome 无头打印 A4 PDF。
 
 做的事情（按顺序）：
-  1. 读 chapters/ 19 篇 Markdown，用 markdown 库转 HTML（数学段先 shield 再贴回，
+  1. 读 chapters/ 21 篇 Markdown，用 markdown 库转 HTML（数学段先 shield 再贴回，
      与 build_site.py 同逻辑，保证两端渲染一致）。
   2. 每篇包进 <div class="chap">，篇标题记 id="ch-{i}"；统一标题层级后，
      编号小节使用 ch-{i}-sec-x-y 稳定标识，并保留旧顺序别名。
@@ -24,7 +24,7 @@
 或 which 回退）。PDF 公式使用本地 MathJax 3.2.2 SVG 与 SRE 4.0.6 英文结构说明，构建不联网。
 
 已知边界（诚实写在前面）：
-  - PDF 书签与合订本 TOC 包含篇/节/子节三级；第 0～17 章（含附录）的源 h4 作为第三级。
+  - PDF 书签与合订本 TOC 包含篇/节/子节三级；第 0～18 章（含附录）的源 h4 作为第三级。
   - Chrome 输出结构标签；克隆页面写书签以保留标签。仍需人工检查公式辅助文本和阅读顺序。
   - 页眉页脚关闭（--no-pdf-header-footer），PDF 内无页码——Chrome 无头打印不支持
     CSS 生成页码，要页码得换 WeasyPrint/Prince 链路。
@@ -113,6 +113,7 @@ def check_mathjax_assets():
 
 CHAPTERS = [
     ("00_overview.md", "导读与导航"),
+    ("00a_quickstart.md", "入门前哨 · 15 分钟动手上手"),
     ("00_math-foundations.md", "第 0 章 · 全书数学基础与信号分析预备"),
     ("01_problem-definition.md", "第 1 章 · 问题定义与双耳启示"),
     ("02_basics-signal-model.md", "第 2 章 · 声音到达阵列时发生了什么"),
@@ -131,6 +132,7 @@ CHAPTERS = [
     ("15_target-extraction-diarization.md", "第 15 章 · 条件目标提取与多通道日志"),
     ("16_appendix-symbols-math.md", "第 16 章 · 附录 A：符号术语数学"),
     ("17_appendix-guide.md", "第 17 章 · 附录 B：路径地图与练习"),
+    ("18_appendix-advanced-math.md", "第 18 章 · 附录 C：进阶数学工具箱"),
 ]
 
 # 独立算法、工业实验与可直接练习的源 h4 纳入第三级导航。
@@ -141,7 +143,7 @@ PDF_THIRD_LEVEL_FILES = {
     "06_aec.md", "07_wpe-dereverberation.md", "08_speech-separation.md",
     "09_source-tracking.md", "10_engineering-practice.md",
     "11_selection-guide.md", "16_appendix-symbols-math.md",
-    "17_appendix-guide.md",
+    "17_appendix-guide.md", "18_appendix-advanced-math.md",
     "12_acoustic-imaging.md",
     "13_distributed-enhancement.md",
     "14_spatial-wearable-arrays.md",
@@ -189,6 +191,7 @@ mjx-container{font-size:100%!important;max-width:100%;break-inside:avoid;page-br
 mjx-container[jax="SVG"][display="true"]{display:inline-block!important;width:100%;padding:5px 0;box-sizing:border-box}
 mjx-container[jax="SVG"][display="true"] svg{max-width:100%;height:auto}
 mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;padding-block:2px}
+mjx-container[jax="SVG"]:not([display="true"]) svg{max-width:100%;height:auto}
 td mjx-container[jax="SVG"],th mjx-container[jax="SVG"]{max-width:100%;overflow:visible}
 td mjx-container[jax="SVG"] svg,th mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 .pdf-table-header-math{display:inline-block;max-width:100%;height:auto;margin:0;padding:0;border:0;background:none}
@@ -256,7 +259,7 @@ body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!i
 @media print{
 body{max-width:none;margin:0;padding:0}
 .chap{page-break-before:always}
-html[lang="zh-CN"] .toc .subsec{line-height:1.73}
+html[lang="zh-CN"] .toc .subsec{line-height:1.70}
 table{display:table;width:100%;table-layout:auto;max-width:100%}
 thead{display:table-header-group}
 tr{break-inside:avoid}
@@ -268,6 +271,7 @@ mjx-container{font-size:100%!important;max-width:100%;break-inside:avoid;page-br
 mjx-container[jax="SVG"][display="true"]{display:inline-block!important;width:100%;padding:5px 0;box-sizing:border-box}
 mjx-container[jax="SVG"][display="true"] svg{max-width:100%;height:auto}
 mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;padding-block:2px}
+mjx-container[jax="SVG"]:not([display="true"]) svg{max-width:100%;height:auto}
 td mjx-container[jax="SVG"],th mjx-container[jax="SVG"]{max-width:100%;overflow:visible}
 td mjx-container[jax="SVG"] svg,th mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 h1,h2,h3,h4{break-after:avoid;break-inside:avoid;page-break-inside:avoid}
@@ -629,6 +633,10 @@ def source_digest():
     paths += sorted((ROOT / "figures").glob("fig*.png"), key=path_order)
     paths.append(ROOT / "codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png")
     paths += [Path(__file__), PDF_MATH_SCRIPT,
+              ROOT / "scripts" / "make_concept_figures.py",
+              ROOT / "scripts" / "concept_figures_part1.py",
+              ROOT / "scripts" / "concept_figures_part2.py",
+              ROOT / "scripts" / "concept_figures_part3.py",
               ROOT / "scripts" / "make_math_figures.py",
               ROOT / "scripts" / "make_figures.py",
               ROOT / "scripts" / "make_aec_figures.py",
@@ -1368,12 +1376,12 @@ def build_html(build_date=None):
         '</article>'
         '<table class="cover-table">'
         '<thead><tr>'
-        '<th scope="col">基础建模与六大核心算法（导读、第 0～9 章）</th>'
-        '<th scope="col">实时硬件落地、前沿专题与工具附录（第 10～17 章）</th>'
+        '<th scope="col">基础建模与六大核心算法（导读、入门前哨、第 0～9 章）</th>'
+        '<th scope="col">实时硬件落地、前沿专题与工具附录（第 10～18 章）</th>'
         '</tr></thead>'
         '<tbody>'
         '<tr>'
-        '<td><strong>第一部分 · 数学底座与声场建模（导读、第 0～3 章）</strong>'
+        '<td><strong>第一部分 · 数学底座与声场建模（导读、入门前哨、第 0～3 章）</strong>'
         '球面几何、复相量 STFT/COLA、子空间投影与 Wirtinger 复变微积分；微秒级波达时差、导向矢量、房间混响及线/圆/球/嵌套稀疏阵物理极限。</td>'
         '<td><strong>第三部分 · 实时硬件落地与选型（第 10～11 章）</strong>'
         '前端级联拓扑与回声参考取点、晶振采样率偏移（SRO）、通道标定与坏麦降维容错、定点算力功耗预算及帕累托可执行验收规格书。</td>'
@@ -1381,25 +1389,25 @@ def build_html(build_date=None):
         '<tr>'
         '<td><strong>第二部分 · 六大核心阵列算法（第 4～9 章）</strong>'
         'DOA 声源定位、固定/自适应/神经波束形成、全双工声学回声消除（AEC）、WPE 盲去混响、多通道语音分离与贝叶斯多目标追踪。</td>'
-        '<td><strong>第四部分 · 前沿专题与工具附录（第 12～17 章）</strong>'
-        '工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、条件目标提取与多通道会议日志，以及全局符号词典与排错树。</td>'
+        '<td><strong>第四部分 · 前沿专题与工具附录（第 12～18 章）</strong>'
+        '工业声学相机反卷积成像、低带宽分布式无线阵列、全景声与可穿戴微阵列、条件目标提取与多通道会议日志，以及全局符号词典、排错树与进阶数学工具箱。</td>'
         '</tr>'
         '</tbody></table>'
         '<table class="cover-stats-table">'
         '<thead><tr>'
         f'<th scope="col">{len(CHAPTERS)} 篇合订文档</th>'
         '<th scope="col">360 道可运行练习</th>'
-        '<th scope="col">87 张溯源插图</th>'
+        f'<th scope="col">{len(_expected_figures())} 张溯源插图</th>'
         '<th scope="col">283 段配套音频</th>'
         '</tr></thead>'
         '<tbody><tr>'
-        '<td>导读 + 16 章正文 + 2 篇附录</td>'
+        '<td>导读 + 入门前哨 + 16 章正文 + 3 篇附录</td>'
         '<td>精确手算锚点 + 纯 NumPy 复算</td>'
         '<td>脚本生成摘要与数值核验绑定</td>'
         '<td>真实混响实录与受控合成对照</td>'
         '</tr></tbody></table>'
         f'<article class="meta"><p style="margin:0">构建日期 {date_s} · 源文件 sha256 {input_digest}<br/>'
-        f'共 {len(CHAPTERS)} 篇：导读、16 章正文（含第 0 章数学基础与四篇扩展专题）、2 篇附录 · 支持全文检索、三级书签跳转与公式无障碍语义</p></article>'
+        f'共 {len(CHAPTERS)} 篇：导读、入门前哨、16 章正文（含第 0 章数学基础与四篇扩展专题）、3 篇附录 · 支持全文检索、三级书签跳转与公式无障碍语义</p></article>'
         '</div>'
     )
     # Chrome emits named destinations for referenced anchors. A transparent,
@@ -1652,7 +1660,14 @@ def normalize_pdf_semantics(writer, outline, aliases=None):
     # /Names tree can expose plain strings ("ch-0"). The same leading slash
     # is already removed from the annotation's /Dest below.
     real_targets = {str(key).removeprefix("/") for key in writer.named_destinations}
-    titles = {"ch-0-audio-assets": "音频与交互案例说明"}
+    titles = {
+        "ch-0-audio-assets": "音频与交互案例说明",
+        "ch-0-demo-listening": "生活场景与试听演示",
+        "ch-5-locata-estimated-steering": "把实录估出的方向交给波束",
+        "ch-9-locata-dicit-front-end": "实录前端追踪与波束接口",
+        "ch-11-e11-20-wideband": "E11-20 宽带三态验收对照",
+        "ch-15-clock-recovery-recordings": "采样率偏差与丢包合成音频对照",
+    }
     for chapter_title, chapter_id, sections in outline:
         titles[chapter_id] = chapter_title
         for title, identity, subsections in sections:
@@ -2519,8 +2534,18 @@ def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
     return npages
 
 
+def _expected_figures():
+    """Load the explicit published figure catalog dynamically."""
+    try:
+        from scripts.quality_check import EXPECTED_FIGURES
+    except ModuleNotFoundError:
+        from quality_check import EXPECTED_FIGURES
+    return EXPECTED_FIGURES
+
+
 def check_figures():
-    """合订前检查：正文引用的图必须存在、非空，并覆盖 87 个编号文件。"""
+    """合订前检查：正文引用的图必须存在、非空，并覆盖全部编号文件。"""
+    expected_count = len(_expected_figures())
     missing = []
     refs = set()
     for fname, _ in CHAPTERS:
@@ -2532,8 +2557,8 @@ def check_figures():
                 missing.append(f"{fname}: {m.group(1)}")
     if missing:
         raise SystemExit("缺图，中止：\n" + "\n".join(missing))
-    if len(refs) != 87:
-        raise SystemExit(f"唯一图片数异常：期望 87，实际 {len(refs)}")
+    if len(refs) != expected_count:
+        raise SystemExit(f"唯一图片数异常：期望 {expected_count}，实际 {len(refs)}")
     print(f"图片检查通过（{len(CHAPTERS)} 篇、{len(refs)} 张唯一图片）")
 
 

@@ -4,6 +4,13 @@
   "scope": "Chapter numbers changed by topic; original sequential snapshot and historical reports retain their original identities.",
   "chapters": [
     {
+      "original_source": "00a_quickstart.md",
+      "legacy_sources": [],
+      "source": "00a_quickstart.md",
+      "number": 0,
+      "pdf_identity": 19
+    },
+    {
       "original_source": "00_math-foundations.md",
       "legacy_sources": [],
       "source": "00_math-foundations.md",
@@ -71,6 +78,13 @@
       "number": 17,
       "pdf_identity": 13,
       "original_sha256": "b365d9cb245bdd8053b231406aec1ab092278afe681958c4bc8be2de8c8b429e"
+    },
+    {
+      "original_source": "18_appendix-advanced-math.md",
+      "legacy_sources": [],
+      "source": "18_appendix-advanced-math.md",
+      "number": 18,
+      "pdf_identity": 20
     }
   ],
   "heading_aliases": {
@@ -226,9 +240,9 @@
       "sec-14-3": "sec-12-3",
       "sec-14-4": "sec-12-4",
       "sec-14-5": "sec-12-5",
-      "sec-14-6": "sec-12-6",
+      "sec-14-6": "sec-12-8",
       "sec-14-7": "sec-12-7",
-      "sec-14-8": "sec-12-8",
+      "sec-14-8": "sec-12-6",
       "sec-14-9": "sec-12-9",
       "sec-14-10": "sec-12-10",
       "sec-14-11": "sec-12-11",
@@ -349,9 +363,9 @@
       "sec-17-6": "sec-15-6",
       "sec-u-87507db679": "sec-u-c419fd5563",
       "sec-17-7": "sec-15-7",
-      "sec-17-8": "sec-15-8",
-      "sec-17-9": "sec-15-9",
-      "sec-17-10": "sec-15-10",
+      "sec-17-8": "sec-u-481dce5595",
+      "sec-17-9": "sec-15-8",
+      "sec-17-10": "sec-15-9",
       "sec-u-dcccc65379": "sec-u-7260e8bb52",
       "sec-u-9096f27904": "sec-u-477f784bc2",
       "sec-u-ec772424a6": "sec-u-972638914c",
@@ -875,7 +889,7 @@
           "e17-01",
           "e17-02"
         ],
-        "heading_id": "sec-15-10"
+        "heading_id": "sec-15-9"
       },
       "e15-02": {
         "original_id": "e17-03",

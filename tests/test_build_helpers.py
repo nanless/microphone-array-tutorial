@@ -289,6 +289,11 @@ class BuildHelpersTest(unittest.TestCase):
             (build_site.RESEARCH_ROOT / '05_exercises_and_audio.md',
              ('题号', '输入和计算', '能支持的结论'), 36, {1: 6}),
             (build_site.RESEARCH_ROOT / '05_exercises_and_audio.md',
+             ('题号', '独立核验要点', '关键数值与边界'), 44, {1: 6}),
+            (build_site.RESEARCH_ROOT / '05_exercises_and_audio.md',
+             ('方案', '目标增益', '目标损伤功率', '残余噪声功率', '解析 NMSE', '实际 PCM NMSE'),
+             72, {1: 12, 2: 10, 3: 13, 4: 13, 5: 12, 6: 12}),
+            (build_site.RESEARCH_ROOT / '05_exercises_and_audio.md',
              ('实际文件/通道', '整数能量E', '每通道分母D', '实际PCM均方'),
              50, {1: 14, 2: 11, 3: 13, 4: 12}),
             (build_site.RESEARCH_ROOT / '05_exercises_and_audio.md',
@@ -1016,10 +1021,10 @@ class BuildHelpersTest(unittest.TestCase):
         )
 
     def test_figure_semantics_accept_any_reuse_and_reject_mismatch_or_orphan(self):
-        refs = [(f"图{i} 示意", f"fig{i:02d}_x.png", i) for i in range(1, 88)]
+        refs = [(f"图{i} 示意", f"fig{i:02d}_x.png", i) for i in range(1, 127)]
         refs.extend([("图1 复用", "fig01_x.png", 1),
                      ("图23 复用", "fig23_x.png", 23)])
-        names = [f"fig{i:02d}_x.png" for i in range(1, 88)]
+        names = [f"fig{i:02d}_x.png" for i in range(1, 127)]
         self.assertEqual(quality_check.figure_inventory_issues(refs, names), [])
         bad_refs = list(refs)
         bad_refs[0] = ("图2 错配", "fig01_x.png", 1)
@@ -1328,7 +1333,7 @@ class BookmarkPlainTextAndPdfCssTest(unittest.TestCase):
                     titles.append(title)
                     titles.extend(sub for sub, _subid in subsecs)
                     subsection_ids.update(subid for _sub, subid in subsecs)
-            self.assertEqual(len(titles), 1032, msg=f"{edition} outline count")
+            self.assertEqual(len(titles), 1060, msg=f"{edition} outline count")
             for target in experiment_targets[edition]:
                 self.assertIn(target, subsection_ids)
                 # A reader-facing link, in addition to the hidden anchor probe.

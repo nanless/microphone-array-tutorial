@@ -2,8 +2,6 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-**[简体中文](README.md)**
-
 `fetch_upstreams.py` reads `SOURCES.lock.json` in the parent directory (`codes/chapters/ch00/`), downloads only entries marked eligible for automated acquisition, and checks out each working tree at its pinned commit hash. By default, repositories are placed under `_downloads/` in this directory, which is ignored by Git.
 
 `_downloads/` is a local, on-demand cache of third-party upstream source trees; upstream `README` files and other Markdown documents inside `_downloads/` are not part of this textbook or its research manuals, nor are they distributed in this repository's Git commits (see root `LICENSE` and `LICENSE-DOCS` for the dual-license terms governing original repository code and documentation). Both acquisition tools accept `--destination` to target a new directory outside the repository for fresh downloads or offline verification; pass the exact same `--destination` path when verifying. This flag does not migrate existing caches. Existing working trees may contain local edits or research data and are never overwritten or deleted merely to tidy a directory.
@@ -61,7 +59,7 @@ This author-provided ZIP archive is fetched strictly for academic research readi
 
 ## Chapter 2 High-Precision Environmental Calibration Reference
 
-The author repository for the humid-air speed-of-sound model is pinned at commit `5c7e6652cf2fd7b4c52e83d8fa3782b3c56e61de`. `fetch_upstreams.py` permits literal ASCII spaces inside sparse-checkout paths while continuing to reject wildcards, newlines, absolute paths, and `..` traversal. All 43 LabVIEW `.vi` files under `source labview files/`, plus `LICENSE` and `ReadMe.txt`, were fetched according to the registered selection, omitting precompiled `.exe` binaries, the separately licensed paper PDF, and any LabVIEW runtime. `.vi` files are graphical LabVIEW source files; fetching them on disk does not imply that block diagrams were inspected in LabVIEW or that the model was executed. Physical assumptions and runtime prerequisites are documented in [Chapter 2 Environmental Parameter Study](../research_en/01_spatial_and_tracking.md#sec-1-2).
+The author repository for the humid-air speed-of-sound model is pinned at commit `5c7e6652cf2fd7b4c52e83d8fa3782b3c56e61de`. `fetch_upstreams.py` permits literal ASCII spaces inside sparse-checkout paths while continuing to reject wildcards, newlines, absolute paths, and `..` traversal. All 43 LabVIEW `.vi` files under `source labview files/`, plus `LICENSE` and `ReadMe.txt`, were fetched according to the registered selection, omitting precompiled `.exe` binaries, the separately licensed paper PDF, and any LabVIEW runtime. `.vi` files are graphical LabVIEW source files; fetching them on disk does not imply that block diagrams were inspected in LabVIEW or that the model was executed. Physical assumptions and runtime prerequisites are documented in [Chapter 2 Environmental Parameter Study](../research_en/01_spatial_and_tracking.md#12-speed-of-sound-parameters-must-match-the-actual-implementation).
 
 ```bash
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --project speed-of-sound-in-air
@@ -95,11 +93,9 @@ Official tag `v4.18.1` resolves to commit `0b9f087e514f9cc0a901fcde9db17de35f9ec
 
 Acquisition verified the pinned commit, clean worktree state, exact 10-file sparse selection, and raw file bytes; plugins were neither compiled nor executed, and no human listening tests were conducted. When reading this example, start with channel routing in `beamformer.cfg`, then trace filter-weight loading order and output conjugation across `acSteer` and `steerbf`.
 
-During the first full-table verification after adding `openmha`, two entries failed: the sole change in the `sof` worktree was an untracked macOS Finder `.DS_Store` file, which was moved intact outside the repository without touching tracked files or sparse rules. Re-running full verification yielded 76 passing (subsequently 89 passing after the 13 pure-text additions on 2026-11-17), 22 legacy sparse-rule mismatches (`source_selection_mismatch`), 17 `index_only` entries, and 1 local-modification failure in the `aec-challenge` audio cache, still exiting with status code `1` as designed. All 115 pre-existing lockfile records and status entries remained consistent with historical snapshots.
-
 ## How Acquisition Entrypoints Map to Verification Reports
 
-The primary Git lockfile registers 129 upstream repositories, while archive sources are tracked separately in `ARCHIVE_SOURCES.lock.json`; the active sparse-selection policy enforces 32 excluded extensions. Total indexed projects, fetched local checkouts, checkouts passing current sparse-policy verification, and methods actually executed are read separately from the lockfiles, `SOURCE_STATUS.json` / `ARCHIVE_SOURCE_STATUS.json`, and per-chapter `reports/*.json` contract files—download counts are never conflated with algorithmic coverage.
+The primary Git lockfile registers **129** upstream repositories (**112** with `fetch_enabled` local checkouts; verified against the full 32-extension sparse policy, `SOURCE_STATUS.json` records **89** passing, **22** legacy 20-rule sparse mismatches, **17** `index_only`, and **1** local-modification failure in `aec-challenge`, returning exit code `1` as designed), while **2** archive sources are tracked separately in `ARCHIVE_SOURCES.lock.json`. Total indexed projects, fetched local checkouts, checkouts passing current sparse-policy verification, and methods actually executed are read separately from the lockfiles, `SOURCE_STATUS.json` / `ARCHIVE_SOURCE_STATUS.json`, and per-chapter `reports/*.json` contract files—download counts are never conflated with algorithmic coverage.
 
 ```bash
 .venv/bin/python codes/chapters/ch00/upstream/fetch_archives.py --verify --report tmp/archive-verification.json

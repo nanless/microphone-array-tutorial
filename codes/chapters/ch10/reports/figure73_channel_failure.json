@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "exercise_id": "E10-26",
-  "script_sha256": "616046e7b91c50c7c23cb08e0ddb712429dccced1017321f442d256169724351",
+  "script_sha256": "ffd96dc6990ce9b7e81fbbfd76a5eda4598af36356d538faf385ac6d0cdaca21",
   "source_sha256": {
-    "scripts/make_channel_figures.py": "616046e7b91c50c7c23cb08e0ddb712429dccced1017321f442d256169724351",
+    "scripts/make_channel_figures.py": "ffd96dc6990ce9b7e81fbbfd76a5eda4598af36356d538faf385ac6d0cdaca21",
     "codes/chapters/ch10/core/channel_audio.py": "0fdbae1e4e8373d828f846558d83f20c1a93836a98e9a00da2c1bf3333227c06",
     "codes/chapters/ch10/examples/generate_channel_audio.py": "e8aa0d43edb4efbf62ed275ead2a07b582645d2c27b31cd00bab2b1a0216118e",
     "codes/chapters/ch10/core/channel_selection.py": "811b6469a97aefe44cf9ef8892deff8506d159a21be2a0dc43da178593b7882a",

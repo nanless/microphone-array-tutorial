@@ -31,10 +31,10 @@ def portable(template, css, script):
         elif path == "real_audio/README.md":
             path = BLOB + "codes/chapters/ch02/real_audio/README.md"
         elif path == "research/03_industrial_deployment.html" or re.fullmatch(
-            r"\d{2}_[a-z-]+\.html#sec-\d+-\d+", path
+            r"\d{2}[a-z]?_[a-z-]+\.html#sec-\d+-\d+", path
         ):
             path = PAGES + "site/" + path
-        elif re.fullmatch(r"\d{2}_[a-z-]+\.html", path):
+        elif re.fullmatch(r"\d{2}[a-z]?_[a-z-]+\.html", path):
             path = BLOB + "chapters/" + path.removesuffix(".html") + ".md"
         elif path.startswith(PAGES + "site_en/") or path.startswith(PAGES + "site/"):
             pass

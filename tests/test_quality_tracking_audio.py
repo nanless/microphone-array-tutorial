@@ -48,8 +48,8 @@ class TrackingPublicationTests(unittest.TestCase):
     def html(self, prefix):
         base = prefix+self.directory+'/'
         names = sorted(self.original['files'])
-        if self.directory == 'tracking_audio':
-            names += ['array_noisy.wav'] if not prefix else ['source.wav', 'array_noisy.wav']
+        if self.directory == 'tracking_audio' and not prefix:
+            names += ['array_noisy.wav']
         return ''.join(f'<audio controls preload="none" aria-label="sample {name} section {index}" src="{base}{name}"></audio>'
                        for index, name in enumerate(names))+f'<a href="{base}MANIFEST.json">Manifest</a>'
 

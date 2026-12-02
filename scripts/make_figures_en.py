@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Generate all 87 English scientific figures into ``figures_en/`` non-destructively.
+"""Generate all 126 English scientific figures into ``figures_en/`` non-destructively.
 
 Usage (from repository root):
     .venv/bin/python scripts/make_figures_en.py
 
 Design guarantees:
-1. Never modifies any of the 12 Chinese figure scripts, ``figures/*.png``, or
+1. Never modifies any of the 13 Chinese figure scripts, ``figures/*.png``, or
    ``codes/chapters/*/reports/*.json`` (all report writes during execution are
    redirected to an isolated temporary directory).
 2. Configures clean academic sans-serif English typography (``Helvetica Neue``,
@@ -57,6 +57,7 @@ FIGURE_SCRIPTS = (
     "make_aec_figures.py",
     "make_beamforming_figures.py",
     "make_channel_figures.py",
+    "make_concept_figures.py",
     "make_css_figures.py",
     "make_delay_figures.py",
     "make_math_figures.py",
@@ -366,7 +367,7 @@ def _publication_font_artists(fig, filename):
     title_axes = {
         "fig12_gcc_phat.png": (2,),
         "fig85_subspace_projection_svd.png": (2,),
-        "fig83_av_asynchrony_occlusion.png": (2, 3),
+        "fig83_av_asynchrony_occlusion.png": (2,),
         "fig38_css_overlap.png": (0,),
         "fig61_equal_drr_response.png": (0, 1, 2),
     }
@@ -609,6 +610,30 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                     **translation_metadata(out_path.name),
                 }
                 result = orig_savefig(self, out_path, *args, **kwargs)
+                if (
+                    kwargs["metadata"].get("SourceScript") == "scripts/make_concept_figures.py"
+                    and out_path.exists()
+                ):
+                    from PIL import Image, PngImagePlugin
+
+                    with Image.open(out_path) as img:
+                        quantized = img.convert("RGB").quantize(
+                            colors=256,
+                            method=Image.Quantize.FASTOCTREE,
+                            dither=Image.Dither.NONE,
+                        )
+                    pnginfo = PngImagePlugin.PngInfo()
+                    for m_key, m_val in kwargs["metadata"].items():
+                        pnginfo.add_text(str(m_key), str(m_val))
+                    dpi_val = int(kwargs.get("dpi", 150))
+                    quantized.save(
+                        out_path,
+                        format="PNG",
+                        pnginfo=pnginfo,
+                        dpi=(dpi_val, dpi_val),
+                        optimize=True,
+                        compress_level=9,
+                    )
                 _assert_zero_cjk(self, out_path.name, "post-save")
                 saved_files.append(out_path)
                 return result
@@ -654,7 +679,7 @@ def main() -> int:
         "--scripts",
         nargs="*",
         default=list(FIGURE_SCRIPTS),
-        help="Subset of figure scripts to run (defaults to all 12 scripts = 87 figures).",
+        help="Subset of figure scripts to run (defaults to all 13 scripts = 126 figures).",
     )
     args = parser.parse_args()
     saved = generate_all_english_figures(tuple(args.scripts))

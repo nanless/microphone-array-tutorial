@@ -146,50 +146,54 @@ EDITING_MARKERS = re.compile(
 
 EXPECTED_SECTION_COUNTS = {
     "00_overview.md": 10,
-    "00_math-foundations.md": 9,
+    "00a_quickstart.md": 4,
+    "00_math-foundations.md": 6,
     "01_problem-definition.md": 3,
     "02_basics-signal-model.md": 8,
     "03_array-geometry.md": 5,
     "04_doa-estimation.md": 9,
     "05_beamforming.md": 11,
-    "06_aec.md": 10,
+    "06_aec.md": 11,
     "07_wpe-dereverberation.md": 10,
     "08_speech-separation.md": 8,
     "09_source-tracking.md": 7,
-    "10_engineering-practice.md": 11,
+    "10_engineering-practice.md": 9,
     "11_selection-guide.md": 7,
     "12_acoustic-imaging.md": 14,
     "13_distributed-enhancement.md": 17,
     "14_spatial-wearable-arrays.md": 12,
-    "15_target-extraction-diarization.md": 11,
+    "15_target-extraction-diarization.md": 10,
     "16_appendix-symbols-math.md": 4,
     "17_appendix-guide.md": 7,
+    "18_appendix-advanced-math.md": 6,
 }
-# 第 0～17 章的源 h4 进入合订目录和 PDF 第三级书签。此表是独立发布
+# 第 0～18 章的源 h4 进入合订目录和 PDF 第三级书签。此表是独立发布
 # 基线，不从构建脚本或待检产物反推。
 EXPECTED_SUBSECTION_COUNTS = {
-    "00_math-foundations.md": 48,
+    "00_math-foundations.md": 39,
     "01_problem-definition.md": 22,
-    "02_basics-signal-model.md": 48,
+    "02_basics-signal-model.md": 47,
     "03_array-geometry.md": 33,
-    "04_doa-estimation.md": 45,
-    "05_beamforming.md": 41,
-    "06_aec.md": 62,
-    "07_wpe-dereverberation.md": 55,
+    "04_doa-estimation.md": 50,
+    "05_beamforming.md": 42,
+    "06_aec.md": 67,
+    "07_wpe-dereverberation.md": 54,
     "08_speech-separation.md": 59,
-    "09_source-tracking.md": 61,
+    "09_source-tracking.md": 64,
     "10_engineering-practice.md": 51,
     "11_selection-guide.md": 39,
-    "12_acoustic-imaging.md": 68,
-    "13_distributed-enhancement.md": 64,
-    "14_spatial-wearable-arrays.md": 46,
-    "15_target-extraction-diarization.md": 42,
-    "16_appendix-symbols-math.md": 27,
+    "12_acoustic-imaging.md": 69,
+    "13_distributed-enhancement.md": 61,
+    "14_spatial-wearable-arrays.md": 47,
+    "15_target-extraction-diarization.md": 41,
+    "16_appendix-symbols-math.md": 26,
     "17_appendix-guide.md": 29,
+    "18_appendix-advanced-math.md": 21,
 }
 # 上表为独立发布基线，不从待检 HTML 或构建器反推。
 EXPECTED_CHAPTERS = [
     ("00_overview.md", "导读与导航"),
+    ("00a_quickstart.md", "入门前哨 · 15 分钟动手上手"),
     ("00_math-foundations.md", "第 0 章 · 全书数学基础与信号分析预备"),
     ("01_problem-definition.md", "第 1 章 · 问题定义与双耳启示"),
     ("02_basics-signal-model.md", "第 2 章 · 声音到达阵列时发生了什么"),
@@ -208,14 +212,17 @@ EXPECTED_CHAPTERS = [
     ("15_target-extraction-diarization.md", "第 15 章 · 条件目标提取与多通道日志"),
     ("16_appendix-symbols-math.md", "第 16 章 · 附录 A：符号术语数学"),
     ("17_appendix-guide.md", "第 17 章 · 附录 B：路径地图与练习"),
+    ("18_appendix-advanced-math.md", "第 18 章 · 附录 C：进阶数学工具箱"),
 ]
-EXPECTED_CHAPTER_COUNT = 19
+EXPECTED_CHAPTER_COUNT = 21
 # Independent published-topic identities; current display numbers differ.
 EXPECTED_PDF_TOPIC_IDS = {
+    "00a_quickstart.md": 19,
     "00_math-foundations.md": 18,
     "12_acoustic-imaging.md": 14, "13_distributed-enhancement.md": 15,
     "14_spatial-wearable-arrays.md": 16, "15_target-extraction-diarization.md": 17,
     "16_appendix-symbols-math.md": 12, "17_appendix-guide.md": 13,
+    "18_appendix-advanced-math.md": 20,
 }
 EXPECTED_LEGACY_ROUTES = {
     "14_acoustic-imaging.html": "12_acoustic-imaging.html",
@@ -227,10 +234,10 @@ EXPECTED_LEGACY_ROUTES = {
     "16_spatial-wearable-arrays.html": "14_spatial-wearable-arrays.html",
     "17_target-extraction-diarization.html": "15_target-extraction-diarization.html",
 }
-EXPECTED_SECTION_COUNT = 173
-EXPECTED_SUBSECTION_COUNT = 840
-EXPECTED_OUTLINE_ITEM_COUNT = 1032
-EXPECTED_FIGURE_NUMBERS = set(range(1, 88))
+EXPECTED_SECTION_COUNT = 178
+EXPECTED_SUBSECTION_COUNT = 861
+EXPECTED_OUTLINE_ITEM_COUNT = 1060
+EXPECTED_FIGURE_NUMBERS = set(range(1, 127))
 # Independent publication catalog; update explicitly when numbered figures change.
 EXPECTED_FIGURES = (
     'fig01_binaural.png',
@@ -320,6 +327,45 @@ EXPECTED_FIGURES = (
     'fig85_subspace_projection_svd.png',
     'fig86_hermitian_rayleigh_gev.png',
     'fig87_wirtinger_probability_bayesian.png',
+    'fig88_spherical_coords_so3.png',
+    'fig89_spherical_harmonics_bessel.png',
+    'fig90_cocktail_party_tasks.png',
+    'fig91_cone_of_confusion_pinna.png',
+    'fig92_ism_rir_anatomy.png',
+    'fig93_spatial_aliasing_grating.png',
+    'fig94_tdoa_hyperbolas_gdop.png',
+    'fig95_music_subspace_smoothing.png',
+    'fig96_mvdr_whitening_loading.png',
+    'fig97_mask_guided_beamforming.png',
+    'fig98_aec_delay_tail_tap.png',
+    'fig99_wpe_irls_variance.png',
+    'fig100_online_causal_wpe.png',
+    'fig101_permutation_pit.png',
+    'fig102_bss_hierarchy.png',
+    'fig103_css_window_stitching.png',
+    'fig104_bayesian_kf_vs_pf.png',
+    'fig105_multitarget_gating_jpda.png',
+    'fig106_realtime_lockfree_dma.png',
+    'fig107_clock_sync_fixedpoint.png',
+    'fig108_architecture_decision_tree.png',
+    'fig109_acoustic_camera_pipeline.png',
+    'fig110_damas_vs_cleansc.png',
+    'fig111_wasn_danse_topology.png',
+    'fig112_distributed_three_clocks.png',
+    'fig113_wearable_own_voice_anatomy.png',
+    'fig114_hear_through_leakage_path.png',
+    'fig115_tse_multitalker_architectures.png',
+    'fig116_euler_rotating_phasor.png',
+    'fig117_zplane_polyphase_geometry.png',
+    'fig118_svd_geometry_conditioning.png',
+    'fig119_so3_quaternion_slerp_gimbal.png',
+    'fig120_wirtinger_mvdr_frost_geometry.png',
+    'fig121_convex_kkt_magls_shrinkage.png',
+    'fig122_mm_em_duality_geometry.png',
+    'fig123_fisher_curvature_schur_crlb.png',
+    'fig124_aec_mse_cascade_stereo.png',
+    'fig125_ekf_ukf_imm_tracking.png',
+    'fig126_nearfield_distance_bubble_geometry.png',
 )
 EXPECTED_EXERCISE_COUNT = 360
 EXPECTED_EXERCISE_COUNTS = {
@@ -342,8 +388,9 @@ EXPECTED_RESEARCH_PAGES = (
     ("03_industrial_deployment.md", "03_industrial_deployment.html"),
     ("04_source_reproduction.md", "04_source_reproduction.html"),
     ("05_exercises_and_audio.md", "05_exercises_and_audio.html"),
+    ("06_frontier_and_verification.md", "06_frontier_and_verification.html"),
 )
-EXPECTED_RESEARCH_PAGE_COUNT = 6
+EXPECTED_RESEARCH_PAGE_COUNT = 7
 ALLOWED_LINK_SCHEMES = {"http", "https", "mailto"}
 COLLOQUIAL_REVIEW = re.compile(
     r"乱飞|跳格子|翻车|掉链子|猪队友|吃进去|喂给|神经网络接管|记死|照抄"
@@ -699,11 +746,11 @@ def check_sources(errors: list[str], notices: list[str]):
                           ROOT / "scripts" / "README.md",
                           ROOT / "codes" / "chapters" / "README.md") if p.exists()]
     readme_zh = ROOT / "README.md"
-    if readme_zh.exists() and "16 章正文 · 2 篇附录 · 360 道可运行练习 · 87 张编号图" not in readme_zh.read_text(encoding="utf-8"):
-        fail(errors, "README.md 全书统计基线过期：应含 16 章正文 · 2 篇附录 · 360 道可运行练习 · 87 张编号图")
+    if readme_zh.exists() and "16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图" not in readme_zh.read_text(encoding="utf-8"):
+        fail(errors, "README.md 全书统计基线过期：应含 16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图")
     readme_en = ROOT / "README_EN.md"
-    if readme_en.exists() and "16 chapters · 2 appendices · 360 runnable exercises · 87 numbered figures" not in readme_en.read_text(encoding="utf-8"):
-        fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters · 2 appendices · 360 runnable exercises · 87 numbered figures")
+    if readme_en.exists() and "16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures" not in readme_en.read_text(encoding="utf-8"):
+        fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures")
     for path in paths:
         original = path.read_text(encoding="utf-8")
         errors.extend(f"{path.relative_to(ROOT)}: {issue}"
@@ -827,7 +874,9 @@ def expected_outline_heading_ids(documents=None):
                      for path in CHAPTERS.glob("*.md")}
     result = []
     for index, (name, _label) in enumerate(EXPECTED_CHAPTERS):
-        chapter_id = "ch-" + str(EXPECTED_PDF_TOPIC_IDS.get(name, int(name.split("_", 1)[0])))
+        chapter_id = "ch-" + str(
+            EXPECTED_PDF_TOPIC_IDS[name] if name in EXPECTED_PDF_TOPIC_IDS else int(name.split("_", 1)[0])
+        )
         ids = [chapter_id]
         section_level = 2 if name == "00_overview.md" else 3
         for level, _title, primary in semantic_heading_ids(documents[name]):
@@ -870,7 +919,7 @@ def bookmark_destination_issues(reader, bookmark, heading_id):
 
 
 def extract_figure_references(text: str):
-    pattern = re.compile(r"!\[([^\]]*)\]\(\.\./figures/(fig(\d{2})_[^\s)\"]+\.png)(?:\s+\"[^\"]*\")?\)")
+    pattern = re.compile(r"!\[([^\]]*)\]\(\.\./figures/(fig(\d{2,3})_[^\s)\"]+\.png)(?:\s+\"[^\"]*\")?\)")
     return [(match.group(1), match.group(2), int(match.group(3)))
             for match in pattern.finditer(strip_fenced_code(text))]
 
@@ -970,12 +1019,31 @@ def check_figures(errors: list[str]):
                 width, height = image.size
             if width < 800 or height < 300:
                 fail(errors, f"图片分辨率过低：figures/{name}: {width}×{height}")
-            number = int(re.match(r"fig(\d{2})_", name).group(1))
-            script_name = ("make_math_figures.py" if 84 <= number <= 87 else "make_wearable_figures.py" if 76 <= number <= 79 else "make_tse_figures.py" if 80 <= number <= 83 else "make_selection_figures.py" if number == 74 else "make_channel_figures.py" if number == 73 else "make_tracking_figures.py" if number == 72 else "make_css_figures.py" if number == 71 else "make_delay_figures.py" if number == 70 else "make_reference_figures.py" if number == 69 else "make_beamforming_figures.py" if number == 68 else "make_figures.py" if number <= 24 or number in (28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 75)
+            number = int(re.match(r"fig(\d{2,3})_", name).group(1))
+            script_name = ("make_concept_figures.py" if 88 <= number <= 126 else "make_math_figures.py" if 84 <= number <= 87 else "make_wearable_figures.py" if 76 <= number <= 79 else "make_tse_figures.py" if 80 <= number <= 83 else "make_selection_figures.py" if number == 74 else "make_channel_figures.py" if number == 73 else "make_tracking_figures.py" if number == 72 else "make_css_figures.py" if number == 71 else "make_delay_figures.py" if number == 70 else "make_reference_figures.py" if number == 69 else "make_beamforming_figures.py" if number == 68 else "make_figures.py" if number <= 24 or number in (28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 75)
                            else "make_aec_figures.py")
             script_path = ROOT / "scripts" / script_name
             for issue in png_provenance_issues(path, script_path):
                 fail(errors, f"PNG 溯源失效：figures/{name}: {issue}")
+            if 88 <= number <= 126:
+                concept_sources = (
+                    "scripts/make_concept_figures.py",
+                    "scripts/concept_figures_part1.py",
+                    "scripts/concept_figures_part2.py",
+                    "scripts/concept_figures_part3.py",
+                )
+                expected_inputs = {
+                    rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+                    for rel in concept_sources
+                }
+                with Image.open(path) as image:
+                    raw_inputs = image.info.get("GeneratorInputs")
+                try:
+                    parsed_inputs = json.loads(raw_inputs) if raw_inputs else None
+                except (TypeError, ValueError):
+                    parsed_inputs = None
+                if parsed_inputs != expected_inputs:
+                    fail(errors, f"图{number}概念图多源 GeneratorInputs 摘要失效")
             if 76 <= number <= 79:
                 expected = hashlib.sha256((WEARABLE_AUDIO_ROOT / "MANIFEST.json").read_bytes()).hexdigest()
                 with Image.open(path) as image:
@@ -1408,7 +1476,7 @@ def check_site(errors: list[str]):
                         for name, _label in EXPECTED_CHAPTERS[1:]}
     expected_pages = canonical_pages | set(EXPECTED_LEGACY_ROUTES)
     if {page.name for page in pages} != expected_pages:
-        fail(errors, "站点教程页面集合应为18个当前页面及8个旧路径兼容页面")
+        fail(errors, f"站点教程页面集合应为{len(canonical_pages)}个当前页面及8个旧路径兼容页面")
     for old, current in EXPECTED_LEGACY_ROUTES.items():
         if not (SITE / old).is_file() or not (SITE / current).is_file():
             continue
@@ -1610,7 +1678,7 @@ def check_combined_html(errors: list[str]):
     text = path.read_text(encoding="utf-8")
     if "file://" in text:
         fail(errors, "dist/combined.html 含 file:// 链接")
-    if re.search(r'href="(?:\./)?(?:\d{2})_[^"]+\.html', text):
+    if re.search(r'href="(?:\./)?(?:\d{2}[a-z]?)_[^"]+\.html', text):
         fail(errors, "dist/combined.html 含分篇 HTML 死链")
     if re.search(r"<blockquote>\s*</blockquote>", text, flags=re.S):
         fail(errors, "dist/combined.html 含空引用块，打印后会留下无文字色条")
@@ -1625,7 +1693,9 @@ def check_combined_html(errors: list[str]):
     expected_ids = set()
     expected_images = Counter()
     for index, (name, _label) in enumerate(EXPECTED_CHAPTERS):
-        chapter_id = "ch-" + str(EXPECTED_PDF_TOPIC_IDS.get(name, int(name.split("_", 1)[0])))
+        chapter_id = "ch-" + str(
+            EXPECTED_PDF_TOPIC_IDS[name] if name in EXPECTED_PDF_TOPIC_IDS else int(name.split("_", 1)[0])
+        )
         expected_ids.add(chapter_id)
         section_level = 2 if name == "00_overview.md" else 3
         for level, _title, primary in semantic_heading_ids(documents[name]):
@@ -2719,7 +2789,7 @@ def check_tracking_audio(errors):
         for page, prefix in ((SITE/'09_source-tracking.html', ''),
                              (SITE/'research/05_exercises_and_audio.html', '../')):
             counts = {'source.wav': 1, 'array_noisy.wav': 2} if not prefix else {
-                'source.wav': 2, 'array_noisy.wav': 2}
+                'source.wav': 1, 'array_noisy.wav': 1}
             _check_visible_audio(page, prefix, 'tracking_audio', expected-{'MANIFEST.json'},
                                  {'MANIFEST.json'}, expected_counts=counts)
     except Exception as exc:
@@ -4768,9 +4838,11 @@ def check_gss_audio(errors):
             if (type(recorded) not in (int, float) or not math.isfinite(recorded) or
                     not math.isclose(recorded, actual, rel_tol=1e-12, abs_tol=1e-10)):
                 raise ValueError('GSS实际PCM中心化SI-SDR不同：'+key)
-        for page, prefix in ((SITE/'08_speech-separation.html', ''),
-                             (SITE/'research/05_exercises_and_audio.html', '../')):
-            _check_visible_audio(page, prefix, 'gss_audio', set(channels), {'MANIFEST.json', 'STATE.npz'})
+        for page, prefix, extras in (
+            (SITE/'08_speech-separation.html', '', {'MANIFEST.json'}),
+            (SITE/'research/05_exercises_and_audio.html', '../', {'MANIFEST.json', 'STATE.npz'}),
+        ):
+            _check_visible_audio(page, prefix, 'gss_audio', set(channels), extras)
     except Exception as exc:
         fail(errors, f"GSS 教学样本检查失败：{exc}")
 
@@ -4881,8 +4953,6 @@ def check_audio(errors):
         parser.feed((SITE / "research/05_exercises_and_audio.html").read_text(encoding="utf-8"))
         synthetic_players = [p for p in parser.items if (p.get("src") or "").startswith("../audio/")]
         expected_players = Counter({"../audio/" + n: 1 for n in names})
-        # The moving-source comparison repeats the existing panning sample.
-        expected_players["../audio/tracking_pan.wav"] += 1
         if Counter(p.get("src") for p in synthetic_players) != expected_players:
             fail(errors, "试听控件集合不符")
         for player in parser.items:

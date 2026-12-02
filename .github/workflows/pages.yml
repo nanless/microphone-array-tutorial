@@ -57,8 +57,8 @@ jobs:
                   sys.exit(f"Invalid or oversized PDF (>=50 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
           for site_dir in ("site", "site_en"):
               html_pages = sorted(pathlib.Path(site_dir).rglob("*.html"))
-              if len(html_pages) < 33:
-                  sys.exit(f"Expected at least 33 HTML pages in {site_dir}/, got {len(html_pages)}")
+              if len(html_pages) < 36:
+                  sys.exit(f"Expected at least 36 HTML pages in {site_dir}/, got {len(html_pages)}")
               if not (pathlib.Path(site_dir) / "index.html").is_file():
                   sys.exit(f"Missing {site_dir}/index.html")
               print(f"Verified {len(html_pages)} HTML pages in {site_dir}/")

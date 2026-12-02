@@ -210,6 +210,14 @@
 - **追踪时刻与圆周统计**：严格区分 `state_time`、`measurement_time` 与帧末数据可用时刻，防止重复外推；圆周残差卷绕至 $[-180^\circ, 180^\circ)$，合成长度归零时报无定义，粒子似然平移不复活零先验权重，混合方差计入分量均值间散布，区分 PHD 强度质量、基数分布与存在概率。
 - **TeX 源卫生**：替换字符串时防范宿主语言反斜杠转义（`\a`、`\t`、`\r`、`\b`）损坏 `\approx`、`\tau`、`\rho`、`\beta`；禁止正文出现除 `\n`、`\r`、`\t` 外的 C0/DEL 字符；浏览器视觉抽检须在每次滚动后等待布局与字体绘制完成。
 
+### 8.3 新协作 Agent 接手红线（防“好心办坏事”）
+
+- **读者定位与多轮收敛闭环**：全书面向仅具大学微积分、实线性代数与基础概率的本科生/研一初学者，坚持**由浅入深、越深越细**（复变函数及之后的高阶数学均须配本科复习、几何直觉、零跳步推导、手算例与失效边界，以自然教材叙事写出，禁用机械四段打分标签）；章节或全书级改动必须经**多轮独立只读对抗复查**并返工至 **`0 P0 / 0 P1`** 收敛，再跑 `style_lint.py --strict` / `--en` 与 `run_portable_ci.py --simulate-portable`。
+- **禁止改动 5 份 SHA 锁定审计脚本的 `ROOT / 'reviews'`**：虽然 `reviews/` 已删，但 `ch12/examples/audit_{upstream_imaging,damas_author}_contracts.py`、`ch13/examples/audit_upstream_distributed_contracts.py`、`appendix_a/examples/audit_upstream_solver_contracts.py` 与 `appendix_b/examples/audit_tac_contracts.py` 中的禁写根校验已绑定于提交的 `*_current.json` 脚本 SHA-256，切勿删改。
+- **PDF 末章 `<p>` 与正文禁链旧别名**：合订本末篇 `18_appendix-advanced-math.md`（中英）在 `---` 与页脚前必须以普通 `<p>` 段落收尾，供 `build_pdf*.py` 挂载“全书完 / End of Monograph”；正文交叉链接禁止指向会落入内联 `<span class="anchor-alias">` 的旧顺序别名（如 `00_overview.md#sec-6`），否则 Chrome 打印 PDF 命名目标会因坐标偏差阻断构建。
+- **英文图翻译表与体积预算**：改动 `scripts/figure_en_translations.json` 会令全部 126 张英文图 `TranslationTableSHA256` 失效，须全量运行 `make_figures_en.py`（并保持概念图 256 色量化，确保双语 PDF 均 `< 50 MiB`）。
+- **结构变动原子同步与受限沙箱边界**：调整章数、节/子节数或研究页数时，须同步 `chapter_numbering.json`、`heading_aliases.py`、`build_{site,pdf}{,_en}.py`、`quality_check{,_en}.py`、`AGENTS*.md` 书签基线、`README*.md` 统计句、`.github/workflows/pages.yml`、受影响单测及 `language_bars.py`。无本机 Chrome 权限的沙箱可完成正文、插图、站点、`build_pdf*.py --html-only` 与 `run_portable_ci.py --simulate-portable`，但最终 PDF 打印及稀疏页抽检须在具备本机 Chrome 权限的宿主环境执行。
+
 ## 9. 完工交付格式
 
 完工汇报按以下顺位精炼呈现（未涉及项省略）：

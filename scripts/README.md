@@ -152,6 +152,7 @@
 - **字号标定与防缩页门禁**：PDF 正文为 `16 px`、公式 `100%`（网页公式 `110%` 且宽公式独立横向滚动）。打印前先加载 `MathJax_Math-Regular.woff` 标定 `ex`（`0.442em`）并禁用合成粗斜体；打印后核查正文变换矩阵（CSS 像素到 PDF 点正常比例 `0.75`，低于 `0.74` 阻断发布以捕获宽表/宽式引发的整书缩小），竖图高度上限 `225 mm`。
 - **PDF 可访问性边界**：Chrome 以 `--export-tagged-pdf` 导出结构树后，`pypdf` 完整克隆页面并补齐书签、`LBody`、标准角色映射、链接说明、页内焦点顺序与 XMP。仅在 `fontTools` 严格证明为无轮廓水平推进空格（`CID 0003`、`U+0020`）时才加 `Layout` 标记；少字页检查（120 字符启发阈值）仅计入经核验的 `Formula` `ActualText`。结构标签不替代屏幕阅读器实测或正式 PDF/UA 认证。
 - **独立结构基线与双端研究页链接**：`quality_check.py` 独立核对 21 篇级、178 节级与 861 子节级书签（共 1060 项）、图 1～126、PNG 绘图脚本摘要与页内导航；`build_site*.py` 与 `build_pdf*.py` 先在临时路径通过全套检查再替换正式产物，捕获异常时自动回滚（`--html-only` 后须继续打 PDF 再发布）。网站研究页位于 `site/research/index.html` 与 `site_en/research/index.html`，指向 `.py` 或非站点 `.md` 的链接统一解析为仓库原文件 URL，全部 7 篇研究页（1 篇导读 + 6 篇专题手册）均纳入站点与 PDF 源摘要。
+- **高频构建避坑提示**：修改 `figure_en_translations.json` 后须全量重跑 `make_figures_en.py` 刷新 126 张英文图 `TranslationTableSHA256`；合订本末篇 `18_appendix-advanced-math.md`（中英）末尾须保留普通 `<p>` 段落供挂接“全书完 / End of Monograph”；正文交叉引用不得指向旧顺序 `<span class="anchor-alias">` 别名以免 Chrome PDF 命名目标报坐标偏差；5 份 SHA 锁定上游审计脚本的 `ROOT / 'reviews'` 禁写根校验须保持原字节不动。
 
 ## 分章实验、音频与上游复算命令（按章顺序）
 

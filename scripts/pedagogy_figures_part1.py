@@ -386,8 +386,8 @@ def build_fig127(lang: str = "zh") -> matplotlib.figure.Figure:
     m1 = np.array([-0.70, 0.0])
     m2 = np.array([+0.70, 0.0])
     for pt, lbl, sub in (
-        (m1, "M1", "(x = 0)"),
-        (m2, "M2", "(x = 4 cm)"),
+        (m1, "M1", "(x₁ = -2 cm)"),
+        (m2, "M2", "(x₂ = +2 cm)"),
     ):
         ax_geo.add_patch(Circle(pt, 0.075, facecolor=BLUE, edgecolor=INK, lw=1.2, zorder=7))
         ax_geo.text(pt[0], -0.17, lbl, fontsize=9.8, fontweight="bold", color=BLUE, ha="center", va="top")

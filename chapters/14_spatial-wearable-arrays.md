@@ -40,7 +40,7 @@
 3. **第三幕（§14.5～§14.7）：智能眼镜与耳机的双耳匹配（BSM-MagLS）及耳外空间感**——看透高频硬凑相位为何逼出幅值塌陷，用圆周放宽的 MagLS 救回高频响应，并用参考混合 $\beta$ 把坍缩到头颅中央的背景声放回耳外。
 4. **第四幕（§14.8～§14.10）：抗风噪气骨融合与微秒级通透模式**——拆解毫米级湍流风噪为何被超指向差分越放越大，借气导与耳内/骨导跨模态接力稳住大风通话，并量化 $2\ \mathrm{ms}$ 通透延迟切出的“铁桶”梳状陷波。
 
-首次阅读本章，建议先打开交互实验页[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html)，亲手拖动通透延迟滑块与头部偏航角，直接听出 $2\ \mathrm{ms}$ 梳状滤波和逆旋转锁定的差别。先修基础可按需回查[第 1 章 §1.2 双耳线索](01_problem-definition.md#sec-1-2)、[第 2 章 §2.3 平面波模型](02_basics-signal-model.md#sec-2-3)、[第 5 章 §5.4～§5.5 波束形成](05_beamforming.md#sec-5-4)以及[第 0 章 §0.1/§0.4](00_math-foundations.md#sec-0-1)；三维旋转与球谐推导见[附录 C §18.1](18_appendix-advanced-math.md#sec-18-1)与[§18.6](18_appendix-advanced-math.md#sec-18-6)。
+首次阅读本章，建议先打开交互实验页[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html?tab=wearable)，亲手拖动通透延迟滑块与头部偏航角，直接听出 $2\ \mathrm{ms}$ 梳状滤波和逆旋转锁定的差别。先修基础可按需回查[第 1 章 §1.2 双耳线索](01_problem-definition.md#sec-1-2)、[第 2 章 §2.3 平面波模型](02_basics-signal-model.md#sec-2-3)、[第 5 章 §5.4～§5.5 波束形成](05_beamforming.md#sec-5-4)以及[第 0 章 §0.1/§0.4](00_math-foundations.md#sec-0-1)；三维旋转与球谐推导见[附录 C §18.1](18_appendix-advanced-math.md#sec-18-1)与[§18.6](18_appendix-advanced-math.md#sec-18-6)。
 
 全章严格沿用本书前向傅里叶核 $e^{-\mathrm{j}2\pi f t}$ 以及共轭内积滤波器输出 $y = \vec w^H \vec x$。该核对应正频率复相量时间因子 $e^{+\mathrm{j}\omega t}$，其中角频率 $\omega = 2\pi f$，声波波数 $\kappa = \omega / c$。
 
@@ -434,7 +434,7 @@ $$\vec b_{\mathrm{head}}
 
 ![图172：Ambisonics 头部追踪稳定渲染：为何必须施加逆旋转矩阵 R^T](../figures/fig172_ambisonic_head_tracking_rt.png)
 
-读图 172 可把这一常见工程漏洞看得一清二楚：**子图 (a)** 展示物理真相（电视在 $+x_w$ 不动，头左转 $+90^\circ$ 后右耳正对电视）；**子图 (b)** 施加正确逆旋转 $\mathbf R^\top$，虚拟声像稳稳锚定在右耳；**子图 (c)** 演示漏写转置误用 $\mathbf R$ 的后果——声像瞬间反跑 $180^\circ$ 跳到左耳。读者可打开[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html)切换偏航角亲自验证。
+读图 172 可把这一常见工程漏洞看得一清二楚：**子图 (a)** 展示物理真相（电视在 $+x_w$ 不动，头左转 $+90^\circ$ 后右耳正对电视）；**子图 (b)** 施加正确逆旋转 $\mathbf R^\top$，虚拟声像稳稳锚定在右耳；**子图 (c)** 演示漏写转置误用 $\mathbf R$ 的后果——声像瞬间反跑 $180^\circ$ 跳到左耳。读者可打开[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html?tab=wearable)切换偏航角亲自验证。
 
 把旋转后的声场送入双耳头相关冲激响应（HRIR）卷积渲染前，还需核对两项工程边界：第一，校验 `SOFA`（AES69-2022）测量文件的球面或笛卡尔坐标属性及双耳极性，防止角度被误读为米制坐标或左右耳颠倒；第二，将姿态传感、无线传输与音频缓冲构成的“动作到声音（Motion-to-Sound）”总延迟压在动态感知容限内，否则快速转头时的角度滞后会破坏声像世界锁定感（定量核算见 [E14-15](#e14-15)）。
 
@@ -1278,7 +1278,7 @@ m=0,1,2,\ldots
 2. **偶数倍同相突起**：在 $500, 1000, \ldots, 4000\ \mathrm{Hz}$ 处延迟为整数周期（如 $4000\ \mathrm{Hz}$ 恰为 $8$ 周期，$e^{-\mathrm{j}16\pi} = +1$），幅度翻倍为 $2.0$（$+6.02\ \mathrm{dB}$），峰谷交替形成典型金属腔体共鸣。
 3. **透明通透的微秒红线**：要把第一陷波推到 $5\ \mathrm{kHz}$ 以上须压缩至 $\tau_{\mathrm{proc}} \le 100\ \mu\mathrm{s}$；若进一步要求 $2\ \mathrm{kHz}$ 内两路相位滞后不超过 $30^\circ$（$\pi/6$），上限更收紧至 $\tau_{\max} = 1/(12 \times 2000)\ \mathrm{s} \approx 41.67\ \mu\mathrm{s}$。
 
-**真实人声通透模式听诊室（G11 第 3 组）**：把 $2.0\ \mathrm{ms}$ 与 $0.1\ \mathrm{ms}$ 两条电声通路叠到同一段真实人声直达漏声上，铁桶染色与通透透明一耳即分（也可在[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html)连续拖动延迟微调）：
+**真实人声通透模式听诊室（G11 第 3 组）**：把 $2.0\ \mathrm{ms}$ 与 $0.1\ \mathrm{ms}$ 两条电声通路叠到同一段真实人声直达漏声上，铁桶染色与通透透明一耳即分（也可在[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html?tab=wearable)连续拖动延迟微调）：
 
 | 真实人声试听样本 | 通透路径延迟 | 梳状陷波特征 | 听感要点 |
 |---|---|---|---|

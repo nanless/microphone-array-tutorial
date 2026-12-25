@@ -1,0 +1,313 @@
+name: Build and publish GitHub Draft Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0; defaults to exact tag on HEAD or v0.0.0-<short-sha>)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - name: Preserve source bytes during checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - name: Install locked Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Resolve and validate release tag
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_TAG:-}" ]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
+            if [ -z "${TAG}" ]; then
+              TAG="v0.0.0-${GITHUB_SHA:0:7}"
+            fi
+          fi
+          if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "Error: Invalid release tag '${TAG}'. Expected semantic tag like v1.0.0 or v1.0.0-rc.1." >&2
+            exit 1
+          fi
+          echo "Resolved release tag: ${TAG}"
+          printf 'tag=%s\n' "${TAG}" >> "${GITHUB_OUTPUT}"
+
+      - name: Verify the exact workspace that will be packaged
+        run: python scripts/run_portable_ci.py
+
+      - name: Verify published assets, portable exports, frontend, and style gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          node assets/readme/lab/export-lab.mjs --check
+          python scripts/labs/build_labs.py --check
+          python scripts/course_home/export_portable.py --check
+          python scripts/course_home_en/export_portable.py --check
+          python scripts/make_real_audio_clinic.py --check
+          python scripts/frontend_check.py --ci --require-all
+          python scripts/style_lint.py --strict --layer1-audit
+          python scripts/style_lint.py --en --strict --layer1-audit
+          python - <<'PY'
+          import pathlib, sys
+          for pdf_name in ("dist/microphone-array-tutorial.pdf", "dist/microphone-array-tutorial-en.pdf"):
+              pdf = pathlib.Path(pdf_name)
+              if not pdf.is_file() or pdf.stat().st_size == 0 or pdf.stat().st_size >= 50 * 1024 * 1024:
+                  sys.exit(f"Invalid or oversized PDF (>=50 MiB): {pdf_name} -> {pdf.stat().st_size if pdf.exists() else 'missing'}")
+          for site_dir in ("site", "site_en"):
+              html_pages = sorted(pathlib.Path(site_dir).rglob("*.html"))
+              if len(html_pages) < 36:
+                  sys.exit(f"Expected at least 36 HTML pages in {site_dir}/, got {len(html_pages)}")
+              if not (pathlib.Path(site_dir) / "index.html").is_file():
+                  sys.exit(f"Missing {site_dir}/index.html")
+              if not (pathlib.Path(site_dir) / "assets" / "style.css").is_file():
+                  sys.exit(f"Missing {site_dir}/assets/style.css")
+              print(f"Verified {len(html_pages)} HTML pages in {site_dir}/")
+          if not pathlib.Path("scripts/vendor/mathjax-3.2.2/tex-svg.js").is_file():
+              sys.exit("Missing offline MathJax bundle: scripts/vendor/mathjax-3.2.2/tex-svg.js")
+          if not pathlib.Path("assets/real_audio_clinic").is_dir():
+              sys.exit("Missing real audio clinic directory: assets/real_audio_clinic")
+          PY
+
+      - name: Assemble offline bilingual web bundle and release artifacts
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          rm -rf _release
+          mkdir -p _release/web/assets _release/web/scripts/vendor _release/web/en _release/artifacts
+
+          cp -R site site_en figures figures_en _release/web/
+          cp -R assets/readme assets/real_audio_clinic _release/web/assets/
+          cp -R scripts/vendor/mathjax-3.2.2 _release/web/scripts/vendor/
+
+          cat > _release/web/index.html <<'HTML'
+          <!doctype html>
+          <html lang="zh-CN">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta http-equiv="refresh" content="0; url=./site/index.html">
+            <title>麦克风阵列信号处理 · 从入门到工业实践</title>
+            <meta name="description" content="中英双语开源教材《麦克风阵列信号处理：从入门到工业实践》离线网页版，涵盖数学基础、声源定位、波束形成、回声消除、去混响、语音分离、追踪、实时工程、交互实验与真实音频听诊室。">
+            <style>
+              :root { color-scheme: light dark; }
+              body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
+              main { max-width: 560px; text-align: center; }
+              a { color: #0b57d0; text-decoration: none; font-weight: 600; }
+              a:hover { text-decoration: underline; }
+              .links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+              @media (prefers-color-scheme: dark) {
+                body { background: #0b1120; color: #e2e8f0; }
+                a { color: #93c5fd; }
+              }
+            </style>
+            <script>location.replace("./site/index.html" + location.search + location.hash);</script>
+          </head>
+          <body>
+            <main>
+              <p>正在跳转至中文课程站……</p>
+              <nav class="links" aria-label="Course edition links">
+                <a href="./site/index.html">进入中文课程站</a>
+                <a href="./site_en/index.html" lang="en">Enter English Course</a>
+              </nav>
+            </main>
+          </body>
+          </html>
+          HTML
+
+          cat > _release/web/en/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta http-equiv="refresh" content="0; url=../site_en/index.html">
+            <title>Microphone Array Signal Processing · English Edition</title>
+            <meta name="description" content="Offline bilingual edition of Microphone Array Signal Processing: From Foundations to Industrial Practice, including full derivations, verifiable examples, interactive browser labs, and real-audio listening clinic.">
+            <style>
+              :root { color-scheme: light dark; }
+              body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
+              main { max-width: 560px; text-align: center; }
+              a { color: #0b57d0; text-decoration: none; font-weight: 600; }
+              a:hover { text-decoration: underline; }
+              .links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+              @media (prefers-color-scheme: dark) {
+                body { background: #0b1120; color: #e2e8f0; }
+                a { color: #93c5fd; }
+              }
+            </style>
+            <script>location.replace("../site_en/index.html" + location.search + location.hash);</script>
+          </head>
+          <body>
+            <main>
+              <p>Redirecting to the English course edition…</p>
+              <nav class="links" aria-label="Course edition links">
+                <a href="../site_en/index.html">Enter English Course Website</a>
+                <a href="../site/index.html" lang="zh-CN">进入中文课程站</a>
+              </nav>
+            </main>
+          </body>
+          </html>
+          HTML
+
+          cat > _release/web/404.html <<'HTML'
+          <!doctype html>
+          <html lang="zh-CN">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>404 · 页面未找到 / Page Not Found — 麦克风阵列信号处理</title>
+            <meta name="description" content="您访问的页面不存在。请选择中文课程站、英文课程站、交互声学实验室或 GitHub 仓库入口。">
+            <style>
+              :root { color-scheme: light dark; }
+              body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
+              main { max-width: 640px; width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-sizing: border-box; }
+              h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.25; }
+              p { margin: 0 0 12px; color: #475569; }
+              .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+              a.card { display: block; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; color: #0f172a; text-decoration: none; font-weight: 600; }
+              a.card span { display: block; margin-top: 4px; font-weight: 400; font-size: 0.9rem; color: #475569; }
+              a.card:hover { border-color: #0b57d0; }
+              @media (prefers-color-scheme: dark) {
+                body { background: #0b1120; color: #e2e8f0; }
+                main { background: #111827; border-color: #1f2937; }
+                p, a.card span { color: #94a3b8; }
+                a.card { border-color: #334155; color: #f8fafc; }
+                a.card:hover { border-color: #93c5fd; }
+              }
+            </style>
+          </head>
+          <body>
+            <main>
+              <h1>404 · 页面未找到 / Page Not Found</h1>
+              <p>您请求的课程页面可能已移动或链接有误，请从以下入口继续浏览。</p>
+              <p lang="en">The requested page could not be found. Choose a destination below to continue reading.</p>
+              <nav class="grid" aria-label="Navigation links">
+                <a class="card" href="./site/index.html">
+                  中文课程站
+                  <span>进入完整中文在线教材与目录</span>
+                </a>
+                <a class="card" href="./site_en/index.html" lang="en">
+                  English Edition
+                  <span>Open the full English online textbook</span>
+                </a>
+                <a class="card" href="./site/index.html#course-labs">
+                  交互声学实验室
+                  <span lang="en">Interactive Acoustic Labs</span>
+                </a>
+                <a class="card" href="https://github.com/nanless/microphone-array-tutorial">
+                  GitHub 仓库
+                  <span lang="en">Source code, PDFs &amp; issue tracker</span>
+                </a>
+              </nav>
+            </main>
+          </body>
+          </html>
+          HTML
+
+          ZIP_NAME="microphone-array-tutorial-${TAG}-web.zip"
+          (
+            cd _release/web
+            zip -rq "../artifacts/${ZIP_NAME}" \
+              index.html en 404.html site site_en figures figures_en assets scripts
+          )
+          unzip -tq "_release/artifacts/${ZIP_NAME}"
+
+          cp dist/microphone-array-tutorial.pdf dist/microphone-array-tutorial-en.pdf _release/artifacts/
+          (
+            cd _release/artifacts
+            sha256sum \
+              microphone-array-tutorial.pdf \
+              microphone-array-tutorial-en.pdf \
+              "${ZIP_NAME}" > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+          ls -lh _release/artifacts/
+
+      - name: Create GitHub Draft Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "${TAG}" >/dev/null 2>&1 || \
+             gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[].tag_name' | grep -Fxq "${TAG}"; then
+            echo "Error: Release '${TAG}' already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+
+          ZIP_NAME="microphone-array-tutorial-${TAG}-web.zip"
+          CHECKSUMS="$(cat _release/artifacts/SHA256SUMS.txt)"
+          NOTES="$(cat <<EOF
+          ## 麦克风阵列信号处理：从入门到工业实践 (${TAG})
+
+          本草稿发布包含经自动化 CI 门禁核验后的完整双语合订本与离线网页发布包（提交 \`${GITHUB_SHA}\`）：
+
+          ### 附件清单
+          - \`microphone-array-tutorial.pdf\`：中文标签化 A4 PDF 合订本
+          - \`microphone-array-tutorial-en.pdf\`：英文标签化 A4 PDF 合订本
+          - \`${ZIP_NAME}\`：完整离线双语网页发布包（含 \`site/\`、\`site_en/\`、\`figures/\`、\`figures_en/\`、\`assets/readme/\`、\`assets/real_audio_clinic/\`、内置离线 MathJax 3.2.2 及顶层 \`index.html\` / \`en/index.html\` / \`404.html\`）
+          - \`SHA256SUMS.txt\`：上述 3 份产物的 SHA-256 校验清单
+
+          ### 离线使用与完整性校验
+          1. 解压 \`${ZIP_NAME}\` 后，直接双击顶层 \`index.html\`（中文）或 \`en/index.html\`（英文）即可离线完整渲染公式并试听全部示例音频；如需带 HTTP \`206\` 拖动与 Web Audio A/B 同步对比，可在解压目录执行 \`python3 -m http.server 8000\`。
+          2. 校验附件完整性：
+             \`\`\`bash
+             sha256sum -c SHA256SUMS.txt
+             # macOS: shasum -a 256 -c SHA256SUMS.txt
+             \`\`\`
+
+          ### SHA-256
+          \`\`\`text
+          ${CHECKSUMS}
+          \`\`\`
+          EOF
+          )"
+
+          EXTRA_ARGS=()
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            EXTRA_ARGS+=(--target "${GITHUB_SHA}")
+          fi
+
+          gh release create "${TAG}" \
+            --draft \
+            --title "Microphone Array Signal Processing ${TAG}" \
+            --notes "${NOTES}" \
+            ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
+            "_release/artifacts/microphone-array-tutorial.pdf" \
+            "_release/artifacts/microphone-array-tutorial-en.pdf" \
+            "_release/artifacts/${ZIP_NAME}" \
+            "_release/artifacts/SHA256SUMS.txt"

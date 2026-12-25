@@ -66,7 +66,7 @@ From the repository root on macOS or Linux, first run `python3 --version`. If it
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --en
 ```
 
 In Windows PowerShell, run these four commands:
@@ -75,10 +75,10 @@ In Windows PowerShell, run these four commands:
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises --en
 ```
 
-On success, the last command prints JSON containing `schema_version` and `exercises` and exits with code `0`. It executes the 16 Chapter 0 math exercises to verify that Python, NumPy, and the tutorial modules work together.
+On success, the last command prints a summary table for the 16 Chapter 0 foundational math exercises (append `--json` for strict JSON containing `schema_version` and `exercises`) and exits with code `0`, confirming that Python, NumPy, and the tutorial modules work together.
 
 If your first setup hits a snag, check these four quick fixes:
 
@@ -181,10 +181,10 @@ Without editing any code, try four CLI sweeps with `quickstart_two_mic --en` to 
 |---|---|---|
 | `--angle 0` | `0.00 us` (`+0.00 deg`), SNR gain `+2.99 dB` | Broadside waves align naturally; averaging halves independent noise power ([Chapter 1 §1.1.6](01_problem-definition.md#sec-1-1-6)) |
 | `--angle 80` | `113.28 us` (`+76.26 deg`, err `-3.74 deg`), gain `+3.03 dB` | Endfire $\arcsin$ stretches lag errors into angle errors, yet noise averaging still holds ([Chapter 4 §4.2](04_doa-estimation.md#sec-4-2)) |
-| `--spacing-cm 8` | True lag doubles to `116.62 us`; peak reads `117.19 us` (`+30.16 deg`) | Wider spacing amplifies timing cues while lowering the spatial aliasing frequency ([Chapter 3 §3.2.3](03_array-geometry.md#sec-3-2-3)) |
+| `--spacing-cm 8` | True lag doubles to `116.62 us`; peak reads `117.19 us` (`+30.16 deg`) | Wider spacing amplifies timing cues while lowering the spatial aliasing frequency ([Chapter 3 §3.2.3](03_array-geometry.md#sec-3-2-3) and Fig 93) |
 | `--snr-db 0` | Input `+0.02 dB` → output `+3.04 dB`; angle `+30.16 deg` | With aligned targets and uniform noise scaling, theoretical gain stays at `+3.01 dB` ([Chapter 1 §1.1.6](01_problem-definition.md#sec-1-1-6)) |
 
-Remember that the `+3.01 dB` gain relies on two assumptions—accurate alignment and uncorrelated noise. Averaging at $30^\circ$ without delay alignment causes phase cancellation at higher frequencies (heard directly in Section 1's G01 clips and quantified in [E01-05](01_problem-definition.md#e01-05)), while identical or coherent directional interference survives simple averaging and calls for adaptive nulling in [Chapter 5 §5.2](05_beamforming.md#sec-5-2).
+Remember that the `+3.01 dB` gain relies on two assumptions—accurate alignment and uncorrelated noise. Averaging at $30^\circ$ without delay alignment causes phase cancellation at higher frequencies (heard directly in Section 1's G01 clips and quantified in [E01-05](01_problem-definition.md#e01-05)), while identical or coherent directional interference survives simple averaging and calls for adaptive nulling in [Chapter 5 §5.4](05_beamforming.md#sec-5-4).
 
 **Cross-checking your terminal table and Figure 127**: The three-step definitions of waveforms, spectrograms, and beampatterns are already given in [Overview Section 1](00_overview.md#demo-listening)—keeping that quick checklist handy makes all 180 numbered figures immediately approachable. Practice right away on the run you just completed: confirm that the sharp GCC-PHAT peak in Figure 127 `(b)` aligns with `+58.59 us` in the terminal table, compare the bar heights in Figure 127 `(c)` with the `+6.02 → +9.04 dB` aligned gain (recalling the spectral note above), and then inspect the envelopes in [Overview Figure 29](00_overview.md#demo-listening) alongside the live spatial spectrum in the [DOA sandbox](../assets/readme/lab/doa-lab.html).
 
@@ -222,7 +222,7 @@ Unsure which track fits you? Match yourself in three quick lines:
 | Study Track | Time Budget | Exact Reading Path | What You Gain |
 |---|---|---|---|
 | **Weekend Intuition Sprint** | ~6 hours | This page (`00a`) → [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Chapter 11 §11.1–§11.2](11_selection-guide.md#sec-11-1) | Clear physical intuition for decibels, multi-mic gain, binaural cues, and product requirements without heavy matrices |
-| **Core Algorithm Engineer Track** | ~4 weeks | [Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Gate 1B](00_math-foundations.md#sec-0-2) → [Chapters 2–3](02_basics-signal-model.md) → [Gate 2A](00_math-foundations.md#sec-0-3) → [Chapter 4](04_doa-estimation.md) → [Gate 2B](00_math-foundations.md#sec-0-4) → [Chapters 5–6](05_beamforming.md) → [Gate 2C](00_math-foundations.md#sec-0-5) → [Chapters 7–11](07_wpe-dereverberation.md). In Chapter 6, start with the [core track](06_aec.md#sec-6-1) and return to [the advanced track](06_aec.md#sec-6-5-3) as needed. | Full command of DOA, beamforming, AEC, WPE, separation, tracking, real-time budgets, and acceptance specs |
+| **Core Algorithm Engineer Track** | ~4 weeks | [Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Gate 1B](00_math-foundations.md#sec-0-2) → [Chapters 2–3](02_basics-signal-model.md) → [Gate 2A](00_math-foundations.md#sec-0-3) → [Chapter 4](04_doa-estimation.md) → [Gate 2B](00_math-foundations.md#sec-0-4) → [Chapters 5–6](05_beamforming.md) → [Gate 2C](00_math-foundations.md#sec-0-5) → [Chapters 7–11](07_wpe-dereverberation.md). In Chapter 6, start with the [core track](06_aec.md#sec-6-1) and return to [the advanced track](06_aec.md#sec-6-6) as needed. | Full command of DOA, beamforming, AEC, WPE, separation, tracking, real-time budgets, and acceptance specs |
 | **Research & Complete Mastery Track** | Extended | Core Track + [Appendix C Advanced Math Toolbox](18_appendix-advanced-math.md) (Gate 3 on demand) + [Special Topics Chapters 12–15](12_acoustic-imaging.md) + [Source Research Manuals](../codes/chapters/ch00/research_en/README.md) | Deep mastery of acoustic imaging, distributed arrays, wearables, target extraction, and upstream reproduction |
 
 Whichever track you pick, this calm three-step chapter rhythm keeps momentum high:
@@ -243,12 +243,12 @@ Once your environment is ready, copy any of the five learner commands below and 
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.quickstart_two_mic --en
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --en
 .venv/bin/python -m \
   codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python -m \
   codes.chapters.ch00.cross_chapter.ch06_09_baselines
-.venv/bin/python -m codes.chapters.ch12.chapter12_exercises
+.venv/bin/python -m codes.chapters.ch12.chapter12_exercises --en
 ```
 
 | Command Order | Scope | What It Verifies for Learners |
@@ -265,10 +265,10 @@ These outputs show what to look for on your first run of the cross-chapter basel
 - `DSB target response` and `MVDR target response` near the complex number `1+0j` (real part $1$, imaginary part $0$—meaning unit amplitude gain and $0^\circ$ phase shift) confirm exact distortionless gain on the target.
 - `STFT round-trip maximum error` around $10^{-15}$ confirms perfect analysis–synthesis reconstruction up to double-precision rounding.
 
-For per-exercise entry points across all 360 problems and audio verification commands, open the [Code Directory Guide](../codes/chapters/README_EN.md) and the [Audio & Exercise Experiment Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+For per-exercise entry points across all 360 problems and audio verification commands, open the [Code Directory Guide](../codes/chapters/README_EN.md) and the [Audio & Exercise Experiment Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md). For offline reading or the full interactive web edition, visit the [Repository Entry](../README_EN.md), download the [English PDF Handbook](../dist/microphone-array-tutorial-en.pdf) (or [GitHub Releases](https://github.com/nanless/microphone-array-tutorial/releases/latest)), or launch the local preview site with `.venv/bin/python scripts/serve_site.py --lang en --open`.
 
 Your local setup works and your first virtual two-mic array is already running. Follow your chosen track from Section 3 into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1)—or jump straight to [Chapter 1: Problem Definition and Binaural Inspiration](01_problem-definition.md).
 
 ---
 
-> 📄 Page Info: 2 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 2 figures | [Back to Overview](00_overview.md) | [Repository Entry](../README_EN.md) | [PDF Handbook](../dist/microphone-array-tutorial-en.pdf)

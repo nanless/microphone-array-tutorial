@@ -86,6 +86,7 @@ CSS_EN = build_site.CSS.replace(
 
 PAGE_EN = """<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>{title} · Microphone Array Signal Processing</title>
 <meta name="source-digest" content="{source_digest}"><style>{css}</style>
@@ -101,7 +102,7 @@ window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [[
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page">{toc}</nav></details>
 {body}{pn}
-<footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
+<footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">6 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </main><!--MASP_TOC_RAIL--></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>{site_navigation_script}</script>
 <script defer src="assets/i18n_en.js"></script>
@@ -436,6 +437,8 @@ def sidebar_en(current: str | None, heads) -> str:
         else:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
     parts.append('<div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div>')
+    parts.append('<div class="chap"><a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>')
+    parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div>')
     return "\n".join(parts)
 
 
@@ -450,6 +453,8 @@ def research_sidebar_en(current: str, heads) -> str:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
     for fname, label in CHAPTERS_EN:
         parts.append(f'<div class="chap"><a href="../{fname.replace(".md", ".html")}">{label}</a></div>')
+    parts.append('<div class="chap"><a href="../../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>')
+    parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div>')
     return "\n".join(parts)
 
 
@@ -510,6 +515,9 @@ def main() -> None:
                 pn="",
             ),
             page_id="index",
+            meta_description=build_site.build_meta_description(
+                home_md, "Course Overview", english=True, is_home=True
+            ),
         )
         (temp_out / "index.html").write_text(with_course_landing_en(home_page), encoding="utf-8")
 
@@ -551,6 +559,7 @@ def main() -> None:
                 ),
                 page_id=fname.removesuffix(".md"),
                 toc_rail=build_site.build_toc_rail(heads, english=True),
+                meta_description=build_site.build_meta_description(md, label, english=True),
             )
             (temp_out / html_name).write_text(chapter_page, encoding="utf-8")
 
@@ -561,13 +570,28 @@ def main() -> None:
             (temp_out / old).write_text(legacy, encoding="utf-8")
 
         (temp_out / "research").mkdir()
-        for fname, label in RESEARCH_EN_PAGES:
+        research_htmls = [
+            "index.html" if f == "README.md" else f.replace(".md", ".html")
+            for f, _ in RESEARCH_EN_PAGES
+        ]
+        for i, (fname, label) in enumerate(RESEARCH_EN_PAGES):
             source = RESEARCH_EN / fname
             md = source.read_text(encoding="utf-8")
             heads = build_site.parse_headings(md)
             body, n = render_en(md, source)
             assert n == len(heads), f"research_en/{fname}: anchors {n} vs headings {len(heads)}"
-            html_name = "index.html" if fname == "README.md" else fname.replace(".md", ".html")
+            html_name = research_htmls[i]
+            prev = (
+                f'<a href="{research_htmls[i - 1]}" title="{escape(RESEARCH_EN_PAGES[i - 1][1], quote=True)}">← Previous Manual</a>'
+                if i > 0
+                else '<a href="../index.html">← Course Home</a>'
+            )
+            nxt = (
+                f'<a href="{research_htmls[i + 1]}" title="{escape(RESEARCH_EN_PAGES[i + 1][1], quote=True)}">Next Manual →</a>'
+                if i < len(RESEARCH_EN_PAGES) - 1
+                else f'<a href="index.html" title="{escape(RESEARCH_EN_PAGES[0][1], quote=True)}">Research Index →</a>'
+            )
+            pn = f'<div class="pn"><span>{prev}</span><span>{nxt}</span></div>'
             research_page = build_site.apply_page_chrome(
                 PAGE_EN.format(
                     title=label,
@@ -582,11 +606,12 @@ def main() -> None:
                     site_navigation_script=build_site.paired_navigation_script(body, heads, RESEARCH_ZH / fname),
                     toc=build_site.sub_list(html_name, heads)[0],
                     body=body,
-                    pn="",
+                    pn=pn,
                 ),
                 page_id="research/" + html_name.removesuffix(".html"),
                 is_research=True,
                 toc_rail=build_site.build_toc_rail(heads, english=True),
+                meta_description=build_site.build_meta_description(md, label, english=True),
             )
             (temp_out / "research" / html_name).write_text(research_page, encoding="utf-8")
 

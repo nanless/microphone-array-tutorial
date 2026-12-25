@@ -78,7 +78,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 ```
 
-最后一条命令成功时会打印包含 `schema_version` 与 `exercises` 的 JSON，并以退出码 `0` 结束。它运行第 0 章的 16 道基础数学题，确认本地解释器、NumPy 和教程模块已配合就绪。
+最后一条命令默认打印第 0 章 16 道基础数学题的摘要表格（追加 `--json` 可输出包含 `schema_version` 与 `exercises` 的严格 JSON），并以退出码 `0` 结束，用于确认本地解释器、NumPy 和教程模块已配合就绪。
 
 首次配置若遇到报错，按下面四行速查排查即可：
 
@@ -181,10 +181,10 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 |---|---|---|
 | `--angle 0` | 估得 `0.00 μs`（`+0.00°`），SNR 净增 `+2.99 dB` | 正前方零时差无需移位，两路独立白噪声平均功率减半（[第 1 章 §1.1.6](01_problem-definition.md#sec-1-1-6)） |
 | `--angle 80` | 估得 `113.28 μs`（`+76.26°`，误差 `-3.74°`），增益 `+3.03 dB` | 端射区 $\arcsin$ 放大角度误差，但对齐平均仍能压低独立噪声（[第 4 章 §4.2](04_doa-estimation.md#sec-4-2)） |
-| `--spacing-cm 8` | 真实时差翻倍为 `116.62 μs`，估得 `117.19 μs`（`+30.16°`） | 增大麦距能放大时差线索，但也会降低空间混叠频率（[第 3 章 §3.2.3](03_array-geometry.md#sec-3-2-3)） |
+| `--spacing-cm 8` | 真实时差翻倍为 `116.62 μs`，估得 `117.19 μs`（`+30.16°`） | 增大麦距能放大时差线索，但也会降低空间混叠频率（[第 3 章 §3.2.3](03_array-geometry.md#sec-3-2-3)及图 93） |
 | `--snr-db 0` | 输入 `+0.02 dB` → 输出 `+3.04 dB`，估得 `+30.16°` | 目标对齐且各路噪声等比放大时，两麦理论 SNR 增益仍稳定在 `+3.01 dB`（[第 1 章 §1.1.6](01_problem-definition.md#sec-1-1-6)） |
 
-此外，两麦 `+3.01 dB` 的收益严格依赖“目标对齐”和“噪声不相关”两个前提：如果不补齐 $30^\circ$ 时差直接相加，高频目标会相位相消导致功率跌落（如第 1 节 G01 普通话 4 麦试听所示，定量推导见 [E01-05](01_problem-definition.md#e01-05)）；若两麦收到的是同一路高度相关的定向干扰噪声，简单平均无法把它压低一半，必须改用[第 5 章 §5.2](05_beamforming.md#sec-5-2)的自适应零陷波束形成。
+此外，两麦 `+3.01 dB` 的收益严格依赖“目标对齐”和“噪声不相关”两个前提：如果不补齐 $30^\circ$ 时差直接相加，高频目标会相位相消导致功率跌落（如第 1 节 G01 普通话 4 麦试听所示，定量推导见 [E01-05](01_problem-definition.md#e01-05)）；若两麦收到的是同一路高度相关的定向干扰噪声，简单平均无法把它压低一半，必须改用[第 5 章 §5.4](05_beamforming.md#sec-5-4)的自适应零陷波束形成。
 
 **对照刚才的终端表与图 127 练手读图**：波形图、语谱图与波束方向图的基本定义见[全书导读第 1 节“三步看懂”](00_overview.md#demo-listening)，掌握这三步即可顺畅读懂全书 180 张编号插图。趁刚跑出两麦实测结果，可以立即做三项核对：先核对图 127 `(b)` 的 GCC-PHAT 尖峰是否落在终端表 `+58.59 μs` 附近，再对照图 127 `(c)` 的柱高与终端表 `+6.02 → +9.04 dB` 复查对齐降噪收益，最后顺手打开[全书导读图 29](00_overview.md#demo-listening)的波形包络与[DOA 定位沙盒](../assets/readme/lab/doa-lab.html)的方向图，把三类图一次练熟。
 
@@ -220,7 +220,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 | 学习路线 | 建议投入 | 精确阅读顺序 | 完成后收获 |
 |---|---|---|---|
 | **周末直觉速通** | 约 6 小时 | 本篇（`00a`）→ [第 0 章关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [第 11 章 §11.1～§11.2](11_selection-guide.md#sec-11-1) | 建立分贝、多麦降噪、双耳线索与产品需求拆解的清晰直觉，不陷入大矩阵推导 |
-| **核心算法工程师主线** | 约 4 周 | [关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [关卡 1B](00_math-foundations.md#sec-0-2) → [第 2～3 章](02_basics-signal-model.md) → [关卡 2A](00_math-foundations.md#sec-0-3) → [第 4 章](04_doa-estimation.md) → [关卡 2B](00_math-foundations.md#sec-0-4) → [第 5～6 章](05_beamforming.md) → [关卡 2C](00_math-foundations.md#sec-0-5) → [第 7～11 章](07_wpe-dereverberation.md)。第 6 章先读[核心主干](06_aec.md#sec-6-1)，再按需进入[进阶选读](06_aec.md#sec-6-5-3)。 | 贯通定位、波束、AEC、WPE、分离、追踪、实时硬件预算与系统验收规格 |
+| **核心算法工程师主线** | 约 4 周 | [关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [关卡 1B](00_math-foundations.md#sec-0-2) → [第 2～3 章](02_basics-signal-model.md) → [关卡 2A](00_math-foundations.md#sec-0-3) → [第 4 章](04_doa-estimation.md) → [关卡 2B](00_math-foundations.md#sec-0-4) → [第 5～6 章](05_beamforming.md) → [关卡 2C](00_math-foundations.md#sec-0-5) → [第 7～11 章](07_wpe-dereverberation.md)。第 6 章先读[核心主干](06_aec.md#sec-6-1)，再按需进入[进阶选读](06_aec.md#sec-6-6)。 | 贯通定位、波束、AEC、WPE、分离、追踪、实时硬件预算与系统验收规格 |
 | **前沿研究与全书通读** | 长期精读 | 核心主线 ＋ [附录 C 进阶数学工具箱](18_appendix-advanced-math.md)（关卡 3 按需查阅）＋ [第 12～15 章扩展专题](12_acoustic-imaging.md) ＋ [源码研究手册](../codes/chapters/ch00/research/README.md) | 覆盖声学成像、分布式阵列、空间可穿戴、条件目标提取与第三方开源基线复现 |
 
 无论走哪条路线，保持下面三步轻快节奏会学得最稳：
@@ -263,10 +263,10 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 - `DSB target response` 与 `MVDR target response` 贴近复数 `1+0j`（实部为 $1$、虚部为 $0$，表示振幅倍率恰好为 $1$ 且相位偏移为 $0^\circ$），说明目标方向的语音既没被放大衰减也没被扭曲相位，无失真约束已经精确满足。
 - `STFT round-trip maximum error` 落在 $10^{-15}$ 量级，说明分析—合成窗满足完全重建，误差只剩双精度浮点舍入。
 
-完整的 360 题逐题映射、各章独立脚本与音频核验入口，集中收录在[教学代码目录总索引](../codes/chapters/README.md)与[练习与音频实验手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
+完整的 360 题逐题映射、各章独立脚本与音频核验入口，集中收录在[教学代码目录总索引](../codes/chapters/README.md)与[练习与音频实验手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。如需离线整书阅读或浏览完整交互网页，可直接前往[仓库总入口](../README.md)、下载[中文合订本 PDF](../dist/microphone-array-tutorial.pdf)（或查看 [GitHub Releases](https://github.com/nanless/microphone-array-tutorial/releases/latest)），也可在根目录运行 `.venv/bin/python scripts/serve_site.py --open` 启动本地交互预览站。
 
 现在环境已经跑通，你也亲手验证了第一台两麦阵列。按第 3 节选定的路线，点击进入[第 0 章关卡 1A](00_math-foundations.md#sec-0-1)，或直接翻开[第 1 章：问题定义与双耳启示](01_problem-definition.md)吧。
 
 ---
 
-> 📄 本篇信息：配图 2 张 ｜ [回导读](00_overview.md)
+> 📄 本篇信息：配图 2 张 ｜ [回导读](00_overview.md) ｜ [仓库总入口](../README.md) ｜ [合订本 PDF](../dist/microphone-array-tutorial.pdf)

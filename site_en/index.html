@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="en" data-lang="en" data-page-id="index" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Open bilingual textbook on Microphone Array Signal Processing: DOA localization, beamforming, AEC, WPE dereverberation, speech separation, source tracking, and real-time deployment, with 6 interactive browser labs, 340 audio clips, 180 figures, and pure-NumPy code.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>From Fundamentals to Industrial Practice · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="8e60de4f4f67"><style>
+<meta name="source-digest" content="2ad8c2e768e6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -33,7 +34,7 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .figure-original img{margin-bottom:6px}
 .figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
-/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
 td .audio-sample{width:280px;min-width:280px}
 table:has(td .audio-sample) td:last-child{min-width:180px}
 table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
@@ -1172,7 +1173,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
       <a href="17_appendix-guide.html">Appendix B · Literature Map &amp; Troubleshooting</a>
       <a href="18_appendix-advanced-math.html">Appendix C · Advanced Math Toolbox</a>
       <a href="research/index.html">Upstream Source Manuals (6 Guides)</a>
-      <a href="../dist/microphone-array-tutorial-en.pdf">Download Full Monograph PDF (35.29 MiB · 1,888 pages)</a>
+      <a href="../dist/microphone-array-tutorial-en.pdf">Download Full Monograph PDF (35.30 MiB · 1,889 pages)</a>
     </p>
   </section>
 
@@ -1262,7 +1263,9 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <div class="chap"><a href="16_appendix-symbols-math.html">Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</a></div>
 <div class="chap"><a href="17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
-<div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
+<div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div>
+<div class="chap"><a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a></div></nav>
 <div class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="index.html#sec-u-3210cf0d37">1. What Kind of Tutorial This Is</a></li>
@@ -1303,7 +1306,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-50ba72ce3a" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-3fffce60f7">Microphone Array Signal Processing Tutorial · Overview &amp; Navigation</h2>
 <p>When two microphones pick up the same sound, which one hears it first? Measuring that arrival-time difference lets you estimate direction and align both waveforms before summing to lower noise. From that intuition, the book builds toward overlapping talkers, loudspeaker echo, room reverberation, and real-time clock, latency, and power bounds.</p>
 <ul>
-<li><strong>First-time reader</strong>: Try the four-mic browser lab <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">online</a> or <a href="../assets/readme/lab/array-lab.html?lang=en">locally</a> (append <code>?lang=en</code> when previewing locally), complete the 15-minute <a href="00a_quickstart.html">two-mic Quick-Start</a>, then clear <a href="00_math-foundations.html#sec-0-1">Gate 1A</a> into <a href="01_problem-definition.html">Chapter 1</a>.</li>
+<li><strong>First-time reader</strong>: Try the four-mic browser lab <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">online</a> or <a href="../assets/readme/lab/array-lab.html?lang=en">locally</a> (English website links append <code>?lang=en</code> automatically; switch language at top-right when opening locally), complete the 15-minute <a href="00a_quickstart.html">two-mic Quick-Start</a>, then clear <a href="00_math-foundations.html#sec-0-1">Gate 1A</a> into <a href="01_problem-definition.html">Chapter 1</a>.</li>
 <li><strong>Looking up an algorithm</strong>: Use the task table below to jump to <a href="04_doa-estimation.html">localization</a>, <a href="05_beamforming.html">beamforming</a>, <a href="06_aec.html">echo cancellation</a>, <a href="07_wpe-dereverberation.html">dereverberation</a>, <a href="08_speech-separation.html">separation</a>, or <a href="09_source-tracking.html">tracking</a>.</li>
 <li><strong>Deployment and troubleshooting</strong>: Go straight to the <a href="10_engineering-practice.html#sec-10-1">Chapter 10 signal chain</a>, <a href="11_selection-guide.html">Chapter 11 selection specs</a>, and the <a href="17_appendix-guide.html#sec-17-4">Appendix B troubleshooting table</a>.</li>
 </ul>
@@ -1590,7 +1593,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 </ol>
 <hr />
 <span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f8c026c402" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6f47a859e7">5. Three Tailored Reading Routes</h2>
-<p>Before diving into the detailed checklists below, match your role to one of the <strong>four tailored reader routes</strong>:</p>
+<p>Before diving into the detailed checklists below, match your role to one of the <strong>four tailored reader routes</strong> (both embedded engineers and system architects follow Route B):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Reader Profile / Recommended Sequence)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1626,13 +1629,13 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <ol>
 <li>Listen to Figure 29 and the homepage demo, finish the 15-minute lab in <a href="00a_quickstart.html">Quick-Start (<code>00a</code>)</a>, then clear <strong>Gate 1A (<a href="00_math-foundations.html#sec-0-1">§0.1</a>) → Chapter 1</strong> and work <a href="01_problem-definition.html#e01-01">E01-01</a> and <a href="01_problem-definition.html#e01-02">E01-02</a>.</li>
 <li>Clear <strong>Gate 1B (<a href="00_math-foundations.html#sec-0-2">§0.2</a>)</strong> for Chapters 2–3, leaning on Figures 2–10 and Figure 93 for geometric intuition before checking every algebraic line.</li>
-<li>Follow <strong>Gates 2A/2B/2C (<a href="00_math-foundations.html#sec-0-3">§0.3–§0.5</a>)</strong> through unmarked core sections of Chapters 4–9: <a href="04_doa-estimation.html#sec-4-2">§4.2–§4.3</a> (<a href="04_doa-estimation.html#e04-01">E04-01</a>, <a href="04_doa-estimation.html#e04-07">E04-07</a>), <a href="05_beamforming.html#sec-5-1">§5.1–§5.4</a> (<a href="05_beamforming.html#e05-04">E05-04</a>), Chapter 6 Core Track, and opening sections of Chapters 7–9.</li>
+<li>Follow <strong>Gates 2A/2B/2C (<a href="00_math-foundations.html#sec-0-3">§0.3–§0.5</a>)</strong> through unmarked core sections of Chapters 4–9, pairing each chapter with the 6 interactive browser labs and 12 real-audio clinic groups: <a href="04_doa-estimation.html#sec-4-2">§4.2–§4.3</a> (<a href="04_doa-estimation.html#e04-01">E04-01</a>, <a href="04_doa-estimation.html#e04-07">E04-07</a>), <a href="05_beamforming.html#sec-5-1">§5.1–§5.4</a> (<a href="05_beamforming.html#e05-04">E05-04</a>), Chapter 6 Core Track, and opening sections of Chapters 7–9.</li>
 <li>Read <a href="10_engineering-practice.html#sec-10-1">§10.1</a>, <a href="10_engineering-practice.html#sec-10-4">§10.4</a>, and Chapter 11, run the Section 8 starter commands, and try starter capstones in <a href="17_appendix-guide.html#sec-17-6">Appendix B §17.6</a>.</li>
 </ol>
 <span id="sec-u-efc5552983" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f958564d39" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c0e72aaf74">Route B: Engineering Track (Building a Verifiable Front-End Architecture)</h3>
 <ol>
 <li><strong>System Architecture &amp; Selection</strong>: Use <a href="11_selection-guide.html#sec-11-1">Chapter 11 §11.1–§11.5</a> to pin down hard constraints and acceptance specs, then pair Chapters 3 and 5 for array geometry and robust beamforming (checking loading in <a href="00_math-foundations.html#sec-0-3">Chapter 0 §0.3</a>).</li>
-<li><strong>Embedded Real-Time Delivery</strong>: Study Chapter 6's Core Track (reference taps, double-talk freeze, cascade order) and all of Chapter 10 to draft latency, clock-sync, and calibration budgets alongside <a href="17_appendix-guide.html#sec-17-4">Appendix B §17.4</a> and the <a href="research/03_industrial_deployment.html">Industrial Deployment Manual</a>.</li>
+<li><strong>Embedded Real-Time Delivery</strong>: Study Chapter 6's Core Track (reference taps, double-talk freeze, cascade order) and all of Chapter 10 while verifying boundary behaviors in the 6 browser labs and 12 real-audio clinic groups, then draft latency, clock-sync, and calibration budgets alongside <a href="17_appendix-guide.html#sec-17-4">Appendix B §17.4</a> and the <a href="research/03_industrial_deployment.html">Industrial Deployment Manual</a>.</li>
 <li><strong>Form-Factor Special Topics</strong> (with <a href="18_appendix-advanced-math.html">Appendix C</a> on hand): <a href="12_acoustic-imaging.html">Chapter 12</a> for acoustic cameras, <a href="13_distributed-enhancement.html">Chapter 13</a> for wireless multi-device pickup, <a href="14_spatial-wearable-arrays.html">Chapter 14</a> for glasses/earbuds, or <a href="15_target-extraction-diarization.html">Chapter 15</a> for meeting transcription.</li>
 </ol>
 <span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-03c61e4770" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5ac7daed16">Route C: Research Reproduction &amp; Public Benchmarks (Long-Term)</h3>
@@ -1783,7 +1786,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --lang en --open
 </code></pre>
-<p>Next, list Chapter 0 exercises (<code>chapter00_exercises --list</code>), run the Chapter 6–9 and Chapter 10 cross-chapter baseline modules, or follow the <a href="09_source-tracking.html#sec-9-4">Chapter 9 §9.4</a> two-mic experiment. All 360 exercises (<code>E00-01</code>–<code>E17-13</code>) are indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a>, and reproduction steps for all 180 numbered figures live in <a href="17_appendix-guide.html#sec-17-7">Appendix B §17.7</a>.</p>
+<p>Next, list Chapter 0 exercises (<code>chapter00_exercises --list --en</code>), run the Chapter 6–9 cross-chapter baselines (<code>ch06_09_baselines</code>) and Chapter 10 engineering baselines (<code>codes.chapters.ch10.examples.ch10_engineering_baselines</code>), or follow the <a href="09_source-tracking.html#sec-9-4">Chapter 9 §9.4</a> two-mic experiment. All 38 full five-mode exercise CLIs (39 bilingual <code>--en</code> entry points including <code>quickstart_two_mic</code>) uniformly support <code>--list</code>, <code>--exercise &lt;ID&gt;</code>, <code>--en</code>, and <code>--json</code> across all 360 exercises (<code>E00-01</code>–<code>E17-13</code>), indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a>, while reproduction steps for all 180 numbered figures live in <a href="17_appendix-guide.html#sec-17-7">Appendix B §17.7</a>. For offline reading, open the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial-en.pdf">English PDF Handbook</a> or download release bundles from <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a>.</p>
 <p><a id="audio-assets"></a></p>
 <span id="sec-u-93676db70e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d19c314c57">Companion Audio &amp; Listening Index</h3>
 <p>The table below gathers all listening and interactive browser resources. Lower playback volume before listening; full manifest parameters appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and <a href="research/05_exercises_and_audio.html">Audio Experiment Manual</a>:</p>
@@ -1799,7 +1802,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <tr>
 <td>Six Zero-Install Browser Labs</td>
 <td>6 interactive pages</td>
-<td><a href="../assets/readme/lab/array-lab.html?lang=en">4-Mic Beam</a> · <a href="../assets/readme/lab/doa-lab.html?lang=en">DOA</a> · <a href="../assets/readme/lab/aec-lab.html?lang=en">AEC</a> · <a href="../assets/readme/lab/wpe-lab.html?lang=en">WPE</a> · <a href="../assets/readme/lab/tracking-lab.html?lang=en">Tracking</a> · <a href="../assets/readme/lab/pipeline-lab.html?lang=en">Pipeline</a> (append <code>?lang=en</code> on a local preview server)</td>
+<td><a href="../assets/readme/lab/array-lab.html?lang=en">4-Mic Beam</a> · <a href="../assets/readme/lab/doa-lab.html?lang=en">DOA</a> · <a href="../assets/readme/lab/aec-lab.html?lang=en">AEC</a> · <a href="../assets/readme/lab/wpe-lab.html?lang=en">WPE</a> · <a href="../assets/readme/lab/tracking-lab.html?lang=en">Tracking</a> · <a href="../assets/readme/lab/pipeline-lab.html?lang=en">Pipeline</a> (English website links append <code>?lang=en</code> automatically; switch language at top-right when opening locally)</td>
 </tr>
 <tr>
 <td>Homepage Real Room &amp; Clinic Assets</td>
@@ -1851,7 +1854,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <blockquote>
 <p>📄 Page Info: 1 figure (Fig. 29) | Next: <a href="00a_quickstart.html">Quick-Start: 15-Minute Hands-On Lab</a> | <a href="00_math-foundations.html">Chapter 0: Mathematical Foundations</a> | <a href="18_appendix-advanced-math.html">Appendix C: Advanced Math Toolbox</a></p>
 </blockquote>
-<footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
+<footer class="foot"><a href="index.html">Home</a> · <a href="index.html#course-labs">6 Interactive Labs</a> · <a href="../dist/microphone-array-tutorial-en.pdf">Monograph PDF</a> · <a href="research/index.html">Source Research</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">License</a></footer>
 </div></div></main><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
   const peerFragments = new Map([["audio-assets","audio-assets"],["demo-listening","demo-listening"],["sec-u-126b3fda46","sec-u-14154617a8"],["sec-u-1aaca39ac2","sec-u-1465331363"],["sec-u-22c63ea97c","sec-u-40bcb86655"],["sec-u-2b7672aca3","sec-u-6d43c0086f"],["sec-u-2e45b0adf2","sec-u-ab77fa867d"],["sec-u-314ee14bd0","sec-u-3937b1b94e"],["sec-u-3210cf0d37","sec-u-9d988aa5ab"],["sec-u-32770985f4","sec-u-bbb1d49208"],["sec-u-36344cfb5e","sec-u-3e47e38b8d"],["sec-u-3f1aa1d983","sec-u-3998a41808"],["sec-u-3fffce60f7","sec-u-50ba72ce3a"],["sec-u-4217b590f1","sec-u-1ab73f99c1"],["sec-u-4705053810","sec-u-526b37e71a"],["sec-u-4a5fcc971d","sec-u-2aefd39b5f"],["sec-u-5ac7daed16","sec-u-03c61e4770"],["sec-u-63dd24e6a6","sec-u-b926900cde"],["sec-u-6b44e15d91","sec-u-cc2724a31a"],["sec-u-6f47a859e7","sec-u-f8c026c402"],["sec-u-73eec943a5","sec-u-72b906da5d"],["sec-u-75ef563294","sec-u-e996348528"],["sec-u-77369534de","sec-u-d8087d6ad6"],["sec-u-8793ad0012","sec-u-535b10e632"],["sec-u-8f0263779d","sec-u-6b8b888152"],["sec-u-930555c394","sec-u-eaccb0e42d"],["sec-u-9c215dd3a8","sec-u-ed573e6015"],["sec-u-a42b06188a","sec-u-a13452f05b"],["sec-u-a45f76e598","sec-u-7cf4370f22"],["sec-u-a4c41cf636","sec-u-ccd87eee7f"],["sec-u-b9548ddb46","sec-u-52e35b93a4"],["sec-u-c0e72aaf74","sec-u-f958564d39"],["sec-u-d19c314c57","sec-u-93676db70e"],["sec-u-d252893d69","sec-u-c167e03230"],["sec-u-e030dd4c94","sec-u-12c1de60a0"],["sec-u-eaa8339606","sec-u-a438cc3d02"],["sec-u-fa510b19b1","sec-u-b086da143c"]]);

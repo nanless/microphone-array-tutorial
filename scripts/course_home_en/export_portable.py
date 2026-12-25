@@ -138,6 +138,7 @@ def main():
     for name, output in {
         "course-intro-en.html": portable(template, css, script, course_home_i18n),
         "course-cover-en.svg": cover(template, still=False),
+        "course-cover-still-en.svg": cover(template, still=True),
     }.items():
         target = DEST / name
         data = output.encode("utf-8")

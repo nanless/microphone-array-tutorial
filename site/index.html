@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="index" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、去混响（WPE）、语音分离、声源追踪与实时工程实践，含 6 大浏览器互动实验室、340 段配套音频、180 张编号图与纯 NumPy 复算代码。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>从入门到工业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="0ecf21558e18"><style>
+<meta name="source-digest" content="c3d0d9171217"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -33,7 +34,7 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .figure-original img{margin-bottom:6px}
 .figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
-/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
 td .audio-sample{width:280px;min-width:280px}
 table:has(td .audio-sample) td:last-child{min-width:180px}
 table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
@@ -1262,7 +1263,9 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <div class="chap"><a href="16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
 <div class="chap"><a href="17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
-<div class="chap"><a href="research/index.html">源码研究</a></div></nav>
+<div class="chap"><a href="research/index.html">源码研究</a></div>
+<div class="chap"><a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
 <div class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="index.html#sec-u-9d988aa5ab">1. 这是一份什么样的教程</a></li>
@@ -1590,7 +1593,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 </ol>
 <hr />
 <span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-f8c026c402">5. 三条阅读路径</h2>
-<p>为照顾不同背景读者，下表先给出<strong>四类读者定制切入路线</strong>，再在下方三个路线小节中展开具体章节与练习清单：</p>
+<p>为照顾不同背景读者，下表先给出<strong>四类读者定制切入路线</strong>，再在下方三个路线小节中展开具体章节与练习清单（其中嵌入式实时工程与系统架构师均沿路径 B 推进）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（读者角色 / 推荐起点与主干顺序）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1626,13 +1629,13 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <ol>
 <li>先听本页图 29 和首页实录，花 15 分钟走完<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验，再按<strong>关卡 1A（<a href="00_math-foundations.html#sec-0-1">§0.1</a>）→ 第 1 章</strong>起步，复算 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
 <li>跨过<strong>关卡 1B（<a href="00_math-foundations.html#sec-0-2">§0.2</a>）</strong>学习第 2～3 章；首遍先借助图 2～10 与图 93 建立空间几何直觉，再细推公式。</li>
-<li>按<strong>关卡 2A/2B/2C（<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>）</strong>只读第 4～9 章无标核心主干：定位看 <a href="04_doa-estimation.html#sec-4-2">§4.2～§4.3</a>（<a href="04_doa-estimation.html#e04-01">E04-01</a>、<a href="04_doa-estimation.html#e04-07">E04-07</a>），波束看 <a href="05_beamforming.html#sec-5-1">§5.1～§5.4</a>（<a href="05_beamforming.html#e05-04">E05-04</a>），AEC 沿第 6 章主干轨通读，去混响、分离与追踪先掌握各章前两节。</li>
+<li>按<strong>关卡 2A/2B/2C（<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>）</strong>只读第 4～9 章无标核心主干，并按章配合 6 大浏览器实验室与 12 组真实音频听诊室建立直觉：定位看 <a href="04_doa-estimation.html#sec-4-2">§4.2～§4.3</a>（<a href="04_doa-estimation.html#e04-01">E04-01</a>、<a href="04_doa-estimation.html#e04-07">E04-07</a>），波束看 <a href="05_beamforming.html#sec-5-1">§5.1～§5.4</a>（<a href="05_beamforming.html#e05-04">E05-04</a>），AEC 沿第 6 章主干轨通读，去混响、分离与追踪先掌握各章前两节。</li>
 <li>读完 <a href="10_engineering-practice.html#sec-10-1">§10.1</a>、<a href="10_engineering-practice.html#sec-10-4">§10.4</a> 与第 11 章，运行第 8 节的入门命令核对结果，并选做<a href="17_appendix-guide.html#sec-17-6">附录 B §17.6</a>入门综合题。</li>
 </ol>
 <span id="sec-u-efc5552983" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f958564d39">路径 B：工程实现（形成可验证的前端方案）</h3>
 <ol>
 <li><strong>系统架构与选型切入</strong>：先用<a href="11_selection-guide.html#sec-11-1">第 11 章 §11.1～§11.5</a>锁定场景硬约束与验收指标，再用第 3 章和第 5 章确定阵列几何与稳健波束方案（条件数与对角加载回查<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>）。</li>
-<li><strong>嵌入式实时落地</strong>：重点精读第 6 章核心主干（参考取点、双讲冻结与级联）和第 10 章全篇，编制延迟、时钟同步与通道标定三张预算表，配合<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>与<a href="research/03_industrial_deployment.html">工业部署源码手册</a>演练排错。</li>
+<li><strong>嵌入式实时落地</strong>：重点精读第 6 章核心主干（参考取点、双讲冻结与级联）和第 10 章全篇，按章对照 6 大浏览器实验室与 12 组真实音频听诊室核验边界现象，编制延迟、时钟同步与通道标定三张预算表，配合<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>与<a href="research/03_industrial_deployment.html">工业部署源码手册</a>演练排错。</li>
 <li><strong>按终端加读扩展专题</strong>（辅以<a href="18_appendix-advanced-math.html">附录 C</a>）：声学相机看<a href="12_acoustic-imaging.html">第 12 章</a>，多机无线协同看<a href="13_distributed-enhancement.html">第 13 章</a>，眼镜/耳机看<a href="14_spatial-wearable-arrays.html">第 14 章</a>，会议转写与目标提取看<a href="15_target-extraction-diarization.html">第 15 章</a>。</li>
 </ol>
 <span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-03c61e4770">路径 C：研究复现与公开评测（长期）</h3>
@@ -1783,7 +1786,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --open
 </code></pre>
-<p>跑通后，可继续运行第 0 章练习目录（<code>chapter00_exercises --list</code>）以及第 6～9 章、第 10 章跨章基线模块，或按<a href="09_source-tracking.html#sec-9-4">第 9 章 §9.4</a>观察全链路作用在同一段录音上的变化。全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>）入口见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>，180 张编号插图重建命令见<a href="17_appendix-guide.html#sec-17-7">附录 B §17.7</a>。</p>
+<p>跑通后，可继续运行第 0 章练习目录（<code>chapter00_exercises --list</code>）、第 6～9 章跨章基线（<code>ch06_09_baselines</code>）以及第 10 章工程基线（<code>codes.chapters.ch10.examples.ch10_engineering_baselines</code>），或按<a href="09_source-tracking.html#sec-9-4">第 9 章 §9.4</a>观察全链路作用在同一段录音上的变化。全仓 38 个全五模式练习 CLI（连同 <code>quickstart_two_mic</code> 共 39 个支持 <code>--en</code> 的双语入口）统一提供 <code>--list</code>、<code>--exercise &lt;ID&gt;</code>、<code>--en</code> 与 <code>--json</code> 参数，覆盖全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>），索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>；180 张编号插图重建命令见<a href="17_appendix-guide.html#sec-17-7">附录 B §17.7</a>。如需离线整书阅读，可直接打开<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial.pdf">中文合订本 PDF</a>或前往 <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a> 获取发布包。</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="sec-u-93676db70e">配套音频与试听总览</h3>
 <p>下表汇总全仓试听与互动实验入口。试听前请先调低音量；逐套清单参数见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>与<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>
@@ -1851,7 +1854,7 @@ main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.
 <blockquote>
 <p>📄 本篇信息：配图 1 张（图 29） ｜ 下一篇：<a href="00a_quickstart.html">入门前哨：15 分钟动手上手</a> ｜ <a href="00_math-foundations.html">第 0 章：全书数学基础</a> ｜ <a href="18_appendix-advanced-math.html">附录 C：进阶数学工具箱</a></p>
 </blockquote>
-<footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
+<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">6 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </div></div></main><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
   const peerFragments = new Map([["audio-assets","audio-assets"],["demo-listening","demo-listening"],["sec-u-03c61e4770","sec-u-5ac7daed16"],["sec-u-12c1de60a0","sec-u-e030dd4c94"],["sec-u-14154617a8","sec-u-126b3fda46"],["sec-u-1465331363","sec-u-1aaca39ac2"],["sec-u-1ab73f99c1","sec-u-4217b590f1"],["sec-u-2aefd39b5f","sec-u-4a5fcc971d"],["sec-u-3937b1b94e","sec-u-314ee14bd0"],["sec-u-3998a41808","sec-u-3f1aa1d983"],["sec-u-3e47e38b8d","sec-u-36344cfb5e"],["sec-u-40bcb86655","sec-u-22c63ea97c"],["sec-u-50ba72ce3a","sec-u-3fffce60f7"],["sec-u-526b37e71a","sec-u-4705053810"],["sec-u-52e35b93a4","sec-u-b9548ddb46"],["sec-u-535b10e632","sec-u-8793ad0012"],["sec-u-6b8b888152","sec-u-8f0263779d"],["sec-u-6d43c0086f","sec-u-2b7672aca3"],["sec-u-72b906da5d","sec-u-73eec943a5"],["sec-u-7cf4370f22","sec-u-a45f76e598"],["sec-u-93676db70e","sec-u-d19c314c57"],["sec-u-9d988aa5ab","sec-u-3210cf0d37"],["sec-u-a13452f05b","sec-u-a42b06188a"],["sec-u-a438cc3d02","sec-u-eaa8339606"],["sec-u-ab77fa867d","sec-u-2e45b0adf2"],["sec-u-b086da143c","sec-u-fa510b19b1"],["sec-u-b926900cde","sec-u-63dd24e6a6"],["sec-u-bbb1d49208","sec-u-32770985f4"],["sec-u-c167e03230","sec-u-d252893d69"],["sec-u-cc2724a31a","sec-u-6b44e15d91"],["sec-u-ccd87eee7f","sec-u-a4c41cf636"],["sec-u-d8087d6ad6","sec-u-77369534de"],["sec-u-e996348528","sec-u-75ef563294"],["sec-u-eaccb0e42d","sec-u-930555c394"],["sec-u-ed573e6015","sec-u-9c215dd3a8"],["sec-u-f8c026c402","sec-u-6f47a859e7"],["sec-u-f958564d39","sec-u-c0e72aaf74"]]);

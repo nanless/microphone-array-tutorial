@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import re
@@ -374,6 +375,7 @@ def test_selection_reasons(stem: str, text: str, *, has_downloads: bool,
 
 
 def run_portable_tests(simulate_portable: bool = False) -> None:
+    baseline_env = {**os.environ, "PYTHONUTF8": "1"}
     for mod in (
         "codes.chapters.ch00.chapter00_exercises",
         "codes.chapters.ch00.cross_chapter.ch02_05_baselines",
@@ -383,6 +385,7 @@ def run_portable_tests(simulate_portable: bool = False) -> None:
         subprocess.run(
             [sys.executable, "-m", mod],
             cwd=ROOT,
+            env=baseline_env,
             stdout=subprocess.DEVNULL,
             check=True,
         )
@@ -421,6 +424,7 @@ def run_portable_tests(simulate_portable: bool = False) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    os.environ.setdefault("PYTHONUTF8", "1")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--simulate-portable",

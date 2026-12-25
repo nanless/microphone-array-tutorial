@@ -180,7 +180,7 @@
 
 ## 5. 三条阅读路径
 
-为照顾不同背景读者，下表先给出**四类读者定制切入路线**，再在下方三个路线小节中展开具体章节与练习清单：
+为照顾不同背景读者，下表先给出**四类读者定制切入路线**，再在下方三个路线小节中展开具体章节与练习清单（其中嵌入式实时工程与系统架构师均沿路径 B 推进）：
 
 | 读者角色 | 推荐起点与主干顺序 | 跳过与按需查阅策略 |
 |---|---|---|
@@ -193,13 +193,13 @@
 
 1. 先听本页图 29 和首页实录，花 15 分钟走完[入门前哨（`00a`）](00a_quickstart.md)的两麦实验，再按**关卡 1A（[§0.1](00_math-foundations.md#sec-0-1)）→ 第 1 章**起步，复算 [E01-01](01_problem-definition.md#e01-01) 与 [E01-02](01_problem-definition.md#e01-02)。
 2. 跨过**关卡 1B（[§0.2](00_math-foundations.md#sec-0-2)）**学习第 2～3 章；首遍先借助图 2～10 与图 93 建立空间几何直觉，再细推公式。
-3. 按**关卡 2A/2B/2C（[§0.3～§0.5](00_math-foundations.md#sec-0-3)）**只读第 4～9 章无标核心主干：定位看 [§4.2～§4.3](04_doa-estimation.md#sec-4-2)（[E04-01](04_doa-estimation.md#e04-01)、[E04-07](04_doa-estimation.md#e04-07)），波束看 [§5.1～§5.4](05_beamforming.md#sec-5-1)（[E05-04](05_beamforming.md#e05-04)），AEC 沿第 6 章主干轨通读，去混响、分离与追踪先掌握各章前两节。
+3. 按**关卡 2A/2B/2C（[§0.3～§0.5](00_math-foundations.md#sec-0-3)）**只读第 4～9 章无标核心主干，并按章配合 6 大浏览器实验室与 12 组真实音频听诊室建立直觉：定位看 [§4.2～§4.3](04_doa-estimation.md#sec-4-2)（[E04-01](04_doa-estimation.md#e04-01)、[E04-07](04_doa-estimation.md#e04-07)），波束看 [§5.1～§5.4](05_beamforming.md#sec-5-1)（[E05-04](05_beamforming.md#e05-04)），AEC 沿第 6 章主干轨通读，去混响、分离与追踪先掌握各章前两节。
 4. 读完 [§10.1](10_engineering-practice.md#sec-10-1)、[§10.4](10_engineering-practice.md#sec-10-4) 与第 11 章，运行第 8 节的入门命令核对结果，并选做[附录 B §17.6](17_appendix-guide.md#sec-17-6)入门综合题。
 
 ### 路径 B：工程实现（形成可验证的前端方案）
 
 1. **系统架构与选型切入**：先用[第 11 章 §11.1～§11.5](11_selection-guide.md#sec-11-1)锁定场景硬约束与验收指标，再用第 3 章和第 5 章确定阵列几何与稳健波束方案（条件数与对角加载回查[第 0 章 §0.3](00_math-foundations.md#sec-0-3)）。
-2. **嵌入式实时落地**：重点精读第 6 章核心主干（参考取点、双讲冻结与级联）和第 10 章全篇，编制延迟、时钟同步与通道标定三张预算表，配合[附录 B §17.4](17_appendix-guide.md#sec-17-4)与[工业部署源码手册](../codes/chapters/ch00/research/03_industrial_deployment.md)演练排错。
+2. **嵌入式实时落地**：重点精读第 6 章核心主干（参考取点、双讲冻结与级联）和第 10 章全篇，按章对照 6 大浏览器实验室与 12 组真实音频听诊室核验边界现象，编制延迟、时钟同步与通道标定三张预算表，配合[附录 B §17.4](17_appendix-guide.md#sec-17-4)与[工业部署源码手册](../codes/chapters/ch00/research/03_industrial_deployment.md)演练排错。
 3. **按终端加读扩展专题**（辅以[附录 C](18_appendix-advanced-math.md)）：声学相机看[第 12 章](12_acoustic-imaging.md)，多机无线协同看[第 13 章](13_distributed-enhancement.md)，眼镜/耳机看[第 14 章](14_spatial-wearable-arrays.md)，会议转写与目标提取看[第 15 章](15_target-extraction-diarization.md)。
 
 ### 路径 C：研究复现与公开评测（长期）
@@ -269,7 +269,7 @@
 .venv/bin/python scripts/serve_site.py --open
 ```
 
-跑通后，可继续运行第 0 章练习目录（`chapter00_exercises --list`）以及第 6～9 章、第 10 章跨章基线模块，或按[第 9 章 §9.4](09_source-tracking.md#sec-9-4)观察全链路作用在同一段录音上的变化。全部 360 道练习（`E00-01`～`E17-13`）入口见[代码目录说明](../codes/chapters/README.md)，180 张编号插图重建命令见[附录 B §17.7](17_appendix-guide.md#sec-17-7)。
+跑通后，可继续运行第 0 章练习目录（`chapter00_exercises --list`）、第 6～9 章跨章基线（`ch06_09_baselines`）以及第 10 章工程基线（`codes.chapters.ch10.examples.ch10_engineering_baselines`），或按[第 9 章 §9.4](09_source-tracking.md#sec-9-4)观察全链路作用在同一段录音上的变化。全仓 38 个全五模式练习 CLI（连同 `quickstart_two_mic` 共 39 个支持 `--en` 的双语入口）统一提供 `--list`、`--exercise <ID>`、`--en` 与 `--json` 参数，覆盖全部 360 道练习（`E00-01`～`E17-13`），索引见[代码目录说明](../codes/chapters/README.md)；180 张编号插图重建命令见[附录 B §17.7](17_appendix-guide.md#sec-17-7)。如需离线整书阅读，可直接打开[中文合订本 PDF](../dist/microphone-array-tutorial.pdf)或前往 [GitHub Releases](https://github.com/nanless/microphone-array-tutorial/releases/latest) 获取发布包。
 
 <a id="audio-assets"></a>
 

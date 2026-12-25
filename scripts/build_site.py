@@ -430,7 +430,7 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .figure-original img{margin-bottom:6px}
 .figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
-/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
 td .audio-sample{width:280px;min-width:280px}
 table:has(td .audio-sample) td:last-child{min-width:180px}
 table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
@@ -712,6 +712,7 @@ SITE_NAVIGATION_SCRIPT = r"""(() => {
 
 PAGE = """<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>{title} · 麦克风阵列信号处理教程</title>
 <meta name="source-digest" content="{source_digest}"><style>{css}</style>
@@ -727,7 +728,7 @@ window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [[
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录">{toc}</nav></details>
 {body}{pn}
-<footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
+<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">6 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><!--MASP_TOC_RAIL--></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>{site_navigation_script}</script>
 <script defer src="assets/i18n_zh.js"></script>
@@ -1741,7 +1742,8 @@ def published_lab_url(parsed, target, *, page=None, english=False):
     asset = "assets/readme/lab/" + target.name
     query = parsed.query
     if english and not any(key == "lang" for key, _ in parse_qsl(query, keep_blank_values=True)):
-        query = query + "&lang=en" if query else "lang=en"
+        trimmed = query.rstrip("&")
+        query = f"{trimmed}&lang=en" if trimmed else "lang=en"
     if page is None:
         return urlunsplit(("https", "nanless.github.io", "/microphone-array-tutorial/" + asset,
                            query, parsed.fragment))
@@ -2114,9 +2116,137 @@ def build_toc_rail(heads, *, english=False):
     )
 
 
-def apply_page_chrome(page_html: str, *, page_id: str, is_research: bool = False, toc_rail: str = "") -> str:
-    """Bind per-page `data-page-id`, depth-relative asset/MathJax URLs, and optional right TOC rail."""
+def build_meta_description(
+    md_text: str, label: str, *, english: bool = False, is_home: bool = False
+) -> str:
+    """Build a concise plain-text `<meta name=\"description\">` string from page Markdown."""
+    if is_home:
+        if english:
+            return (
+                "Open bilingual textbook on Microphone Array Signal Processing: "
+                "DOA localization, beamforming, AEC, WPE dereverberation, speech separation, "
+                "source tracking, and real-time deployment, with 6 interactive browser labs, "
+                "340 audio clips, 180 figures, and pure-NumPy code."
+            )
+        return (
+            "麦克风阵列信号处理开源系统教材：涵盖声源定位（DOA）、波束形成、声学回声消除（AEC）、"
+            "去混响（WPE）、语音分离、声源追踪与实时工程实践，含 6 大浏览器互动实验室、"
+            "340 段配套音频、180 张编号图与纯 NumPy 复算代码。"
+        )
+
+    in_fence = False
+    in_math = False
+    buf: list[str] = []
+    paras: list[str] = []
+    for raw in md_text.splitlines():
+        s = raw.strip()
+        if s.startswith("```") or s.startswith("~~~"):
+            in_fence = not in_fence
+            if buf:
+                paras.append(" ".join(buf))
+                buf = []
+            continue
+        if in_fence:
+            continue
+        if s.startswith("$$"):
+            if s.count("$$") == 1:
+                in_math = not in_math
+            if buf:
+                paras.append(" ".join(buf))
+                buf = []
+            continue
+        if in_math:
+            continue
+        if not s:
+            if buf:
+                paras.append(" ".join(buf))
+                buf = []
+            continue
+        if (
+            s.startswith(("#", ">", "---", "***", "|", "- ", "* ", "+ ", "![", "🌐", "←", "**[←"))
+            or re.match(r"^\d+\.\s", s)
+            or re.fullmatch(r"(?:<[^>]+>\s*)+", s)
+        ):
+            if buf:
+                paras.append(" ".join(buf))
+                buf = []
+            continue
+        buf.append(s)
+    if buf:
+        paras.append(" ".join(buf))
+
+    def _clean_math(match: re.Match[str]) -> str:
+        inner = match.group(1)
+        inner = re.sub(
+            r"\\(?:mathrm|mathbf|mathcal|mathbb|text|vec|hat|bar|tilde)\{([^}]*)\}",
+            r"\1",
+            inner,
+        )
+        inner = (
+            inner.replace(r"\,", " ")
+            .replace(r"\ ", " ")
+            .replace(r"\;", " ")
+            .replace(r"\times", "×")
+            .replace(r"\le", "≤")
+            .replace(r"\ge", "≥")
+            .replace(r"\approx", "≈")
+            .replace(r"\cdot", "·")
+            .replace(r"\circ", "°")
+        )
+        inner = re.sub(r"\\([a-zA-Z]+)", r"\1", inner)
+        return inner.replace("{", "").replace("}", "").replace("^", "").replace("_", "").strip()
+
+    def _clean_prose(text: str) -> str:
+        text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+        text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+        text = re.sub(r"<[^>]+>", "", text)
+        text = re.sub(r"\$\$[^$]+\$\$", "", text)
+        text = re.sub(r"\$([^$]+)\$", _clean_math, text)
+        text = re.sub(r"[`*_]", "", text)
+        return re.sub(r"\s+", " ", text).strip()
+
+    snippet = ""
+    min_len = 40 if english else 20
+    for para in paras:
+        cleaned = _clean_prose(para)
+        if len(cleaned) >= min_len and not cleaned.startswith(("←", "→")):
+            snippet = cleaned
+            break
+
+    base = (
+        f"{label}: {snippet}"
+        if (english and snippet)
+        else (f"{label}：{snippet}" if snippet else label)
+    )
+    limit = 160 if english else 120
+    if len(base) > limit:
+        cut = base[: limit - 1]
+        if english:
+            if " " in cut:
+                cut = cut.rsplit(" ", 1)[0]
+            cut = cut.rstrip(".,;:—–- ") + "…"
+        else:
+            cut = cut.rstrip("，。；：、 ") + "…"
+        base = cut
+    return base
+
+
+def apply_page_chrome(
+    page_html: str,
+    *,
+    page_id: str,
+    is_research: bool = False,
+    toc_rail: str = "",
+    meta_description: str = "",
+) -> str:
+    """Bind per-page `data-page-id`, meta description, depth-relative asset/footer/MathJax URLs, and optional right TOC rail."""
     out = page_html.replace('data-page-id=""', f'data-page-id="{escape(page_id, quote=True)}"')
+    if meta_description:
+        out = out.replace(
+            '<meta name="description" content="">',
+            f'<meta name="description" content="{escape(meta_description, quote=True)}">',
+            1,
+        )
     if is_research:
         out = out.replace('data-asset-prefix="assets/"', 'data-asset-prefix="../assets/"')
         out = out.replace('href="assets/style.css"', 'href="../assets/style.css"', 1)
@@ -2126,6 +2256,23 @@ def apply_page_chrome(page_html: str, *, page_id: str, is_research: bool = False
             'src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"',
             1,
         )
+
+        def _rewrite_research_footer(match: re.Match[str]) -> str:
+            footer = match.group(0)
+            footer = footer.replace('href="index.html#course-labs"', 'href="../index.html#course-labs"')
+            footer = footer.replace('href="index.html"', 'href="../index.html"')
+            footer = footer.replace(
+                'href="../dist/microphone-array-tutorial.pdf"',
+                'href="../../dist/microphone-array-tutorial.pdf"',
+            )
+            footer = footer.replace(
+                'href="../dist/microphone-array-tutorial-en.pdf"',
+                'href="../../dist/microphone-array-tutorial-en.pdf"',
+            )
+            footer = footer.replace('href="research/index.html"', 'href="index.html"')
+            return footer
+
+        out = re.sub(r'<footer class="foot">.*?</footer>', _rewrite_research_footer, out, count=1, flags=re.S)
     return out.replace("<!--MASP_TOC_RAIL-->", toc_rail, 1)
 
 
@@ -2739,6 +2886,8 @@ def sidebar_with_anchors(current, heads):
         else:
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
     parts.append('<div class="chap"><a href="research/index.html">源码研究</a></div>')
+    parts.append('<div class="chap"><a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>')
+    parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div>')
     return "\n".join(parts)
 
 
@@ -2753,6 +2902,8 @@ def research_sidebar(current, heads):
             parts.append(f'<div class="chap"><a href="{html_name}">{label}</a></div>')
     for fname, label in CHAPTERS:
         parts.append(f'<div class="chap"><a href="../{fname.replace(".md", ".html")}">{label}</a></div>')
+    parts.append('<div class="chap"><a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>')
+    parts.append('<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div>')
     return "\n".join(parts)
 
 
@@ -2909,6 +3060,7 @@ def main():
                 sidebar=sidebar_with_anchors(None, home_heads), toc=toc,
                 body=home_html, pn=""),
             page_id="index",
+            meta_description=build_meta_description(home_md, "导读与导航", english=False, is_home=True),
         )
         (temp_out / "index.html").write_text(with_course_landing(home_page), encoding="utf-8")
         for i, (fname, label) in enumerate(CHAPTERS):
@@ -2938,6 +3090,7 @@ def main():
                     body=body, pn=pn),
                 page_id=fname.removesuffix(".md"),
                 toc_rail=build_toc_rail(heads, english=False),
+                meta_description=build_meta_description(md, label, english=False),
             )
             (temp_out / html_name).write_text(chapter_page, encoding="utf-8")
         # Old routes render the current topic with its current navigation. The
@@ -2949,13 +3102,28 @@ def main():
                 f'<head>\n<link rel="canonical" href="{canonical_url}">', 1)
             (temp_out / old).write_text(legacy, encoding="utf-8")
         (temp_out / "research").mkdir()
-        for fname, label in RESEARCH:
+        research_htmls = [
+            "index.html" if f == "README.md" else f.replace(".md", ".html")
+            for f, _ in RESEARCH
+        ]
+        for i, (fname, label) in enumerate(RESEARCH):
             source = RESEARCH_ROOT / fname
             md = source.read_text(encoding="utf-8")
             heads = parse_headings(md)
             body, n = render(md, source)
             assert n == len(heads), f"{fname}: 锚点 {n} vs 标题 {len(heads)}"
-            html_name = "index.html" if fname == "README.md" else fname.replace(".md", ".html")
+            html_name = research_htmls[i]
+            prev = (
+                f'<a href="{research_htmls[i - 1]}" title="{escape(RESEARCH[i - 1][1], quote=True)}">← 上一篇</a>'
+                if i > 0
+                else '<a href="../index.html">← 教程首页</a>'
+            )
+            nxt = (
+                f'<a href="{research_htmls[i + 1]}" title="{escape(RESEARCH[i + 1][1], quote=True)}">下一篇 →</a>'
+                if i < len(RESEARCH) - 1
+                else f'<a href="index.html" title="{escape(RESEARCH[0][1], quote=True)}">研究总索引 →</a>'
+            )
+            pn = f'<div class="pn"><span>{prev}</span><span>{nxt}</span></div>'
             research_page = apply_page_chrome(
                 PAGE.format(
                     title=label, css=CSS, crumb=label, home_href="../index.html",
@@ -2964,10 +3132,11 @@ def main():
                     source_digest=build_digest, sidebar=research_sidebar(fname, heads),
                     inline_layout_script=inline_layout_script,
                     site_navigation_script=paired_navigation_script(body, heads, RESEARCH_EN_ROOT / fname),
-                    toc=sub_list(html_name, heads)[0], body=body, pn=""),
+                    toc=sub_list(html_name, heads)[0], body=body, pn=pn),
                 page_id="research/" + html_name.removesuffix(".html"),
                 is_research=True,
                 toc_rail=build_toc_rail(heads, english=False),
+                meta_description=build_meta_description(md, label, english=False),
             )
             (temp_out / "research" / html_name).write_text(research_page, encoding="utf-8")
         built = {path.relative_to(temp_out).as_posix() for path in temp_out.rglob("*.html")}

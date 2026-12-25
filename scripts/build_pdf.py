@@ -661,16 +661,23 @@ def source_digest():
               ROOT / "scripts" / "heading_aliases.py",
               ROOT / "scripts" / "chapter_identity.py",
               ROOT / "scripts" / "chapter_numbering.json",
-              ROOT / "scripts" / "legacy_sequential_anchors.json"]
+              ROOT / "scripts" / "legacy_sequential_anchors.json",
+              ROOT / "scripts" / "code_layout.py"]
     paths += sorted((path for path in MATHJAX_DIR.rglob("*") if path.is_file()), key=path_order)
     paths += sorted((ROOT / "figures").glob("fig*.png"), key=path_order)
     paths.append(ROOT / "codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png")
     paths.append(COVER_SVG_ZH)
     paths += [Path(__file__), PDF_MATH_SCRIPT,
+              ROOT / "scripts" / "plot_style.py",
               ROOT / "scripts" / "make_concept_figures.py",
               ROOT / "scripts" / "concept_figures_part1.py",
               ROOT / "scripts" / "concept_figures_part2.py",
               ROOT / "scripts" / "concept_figures_part3.py",
+              ROOT / "scripts" / "make_pedagogy_figures.py",
+              ROOT / "scripts" / "pedagogy_figures_part1.py",
+              ROOT / "scripts" / "pedagogy_figures_part2.py",
+              ROOT / "scripts" / "pedagogy_figures_part3.py",
+              ROOT / "scripts" / "pedagogy_figures_part4.py",
               ROOT / "scripts" / "make_math_figures.py",
               ROOT / "scripts" / "make_figures.py",
               ROOT / "scripts" / "make_aec_figures.py",

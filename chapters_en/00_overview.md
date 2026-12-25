@@ -4,7 +4,7 @@
 
 When two microphones pick up the same sound, which one hears it first? Measuring that arrival-time difference lets you estimate direction and align both waveforms before summing to lower noise. From that intuition, the book builds toward overlapping talkers, loudspeaker echo, room reverberation, and real-time clock, latency, and power bounds.
 
-- **First-time reader**: Try the four-mic browser lab [online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) or [locally](../assets/readme/lab/array-lab.html) (append `?lang=en` when previewing locally), complete the 15-minute [two-mic Quick-Start](00a_quickstart.md), then clear [Gate 1A](00_math-foundations.md#sec-0-1) into [Chapter 1](01_problem-definition.md).
+- **First-time reader**: Try the four-mic browser lab [online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) or [locally](../assets/readme/lab/array-lab.html) (English website links append `?lang=en` automatically; switch language at top-right when opening locally), complete the 15-minute [two-mic Quick-Start](00a_quickstart.md), then clear [Gate 1A](00_math-foundations.md#sec-0-1) into [Chapter 1](01_problem-definition.md).
 - **Looking up an algorithm**: Use the task table below to jump to [localization](04_doa-estimation.md), [beamforming](05_beamforming.md), [echo cancellation](06_aec.md), [dereverberation](07_wpe-dereverberation.md), [separation](08_speech-separation.md), or [tracking](09_source-tracking.md).
 - **Deployment and troubleshooting**: Go straight to the [Chapter 10 signal chain](10_engineering-practice.md#sec-10-1), [Chapter 11 selection specs](11_selection-guide.md), and the [Appendix B troubleshooting table](17_appendix-guide.md#sec-17-4).
 
@@ -180,7 +180,7 @@ The curriculum uses **five interleaved math stations plus on-demand Gate 3**. Af
 
 ## 5. Three Tailored Reading Routes
 
-Before diving into the detailed checklists below, match your role to one of the **four tailored reader routes**:
+Before diving into the detailed checklists below, match your role to one of the **four tailored reader routes** (both embedded engineers and system architects follow Route B):
 
 | Reader Profile | Recommended Sequence | What to Skip / Pull On Demand |
 |---|---|---|
@@ -193,13 +193,13 @@ Before diving into the detailed checklists below, match your role to one of the 
 
 1. Listen to Figure 29 and the homepage demo, finish the 15-minute lab in [Quick-Start (`00a`)](00a_quickstart.md), then clear **Gate 1A ([§0.1](00_math-foundations.md#sec-0-1)) → Chapter 1** and work [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02).
 2. Clear **Gate 1B ([§0.2](00_math-foundations.md#sec-0-2))** for Chapters 2–3, leaning on Figures 2–10 and Figure 93 for geometric intuition before checking every algebraic line.
-3. Follow **Gates 2A/2B/2C ([§0.3–§0.5](00_math-foundations.md#sec-0-3))** through unmarked core sections of Chapters 4–9: [§4.2–§4.3](04_doa-estimation.md#sec-4-2) ([E04-01](04_doa-estimation.md#e04-01), [E04-07](04_doa-estimation.md#e04-07)), [§5.1–§5.4](05_beamforming.md#sec-5-1) ([E05-04](05_beamforming.md#e05-04)), Chapter 6 Core Track, and opening sections of Chapters 7–9.
+3. Follow **Gates 2A/2B/2C ([§0.3–§0.5](00_math-foundations.md#sec-0-3))** through unmarked core sections of Chapters 4–9, pairing each chapter with the 6 interactive browser labs and 12 real-audio clinic groups: [§4.2–§4.3](04_doa-estimation.md#sec-4-2) ([E04-01](04_doa-estimation.md#e04-01), [E04-07](04_doa-estimation.md#e04-07)), [§5.1–§5.4](05_beamforming.md#sec-5-1) ([E05-04](05_beamforming.md#e05-04)), Chapter 6 Core Track, and opening sections of Chapters 7–9.
 4. Read [§10.1](10_engineering-practice.md#sec-10-1), [§10.4](10_engineering-practice.md#sec-10-4), and Chapter 11, run the Section 8 starter commands, and try starter capstones in [Appendix B §17.6](17_appendix-guide.md#sec-17-6).
 
 ### Route B: Engineering Track (Building a Verifiable Front-End Architecture)
 
 1. **System Architecture & Selection**: Use [Chapter 11 §11.1–§11.5](11_selection-guide.md#sec-11-1) to pin down hard constraints and acceptance specs, then pair Chapters 3 and 5 for array geometry and robust beamforming (checking loading in [Chapter 0 §0.3](00_math-foundations.md#sec-0-3)).
-2. **Embedded Real-Time Delivery**: Study Chapter 6's Core Track (reference taps, double-talk freeze, cascade order) and all of Chapter 10 to draft latency, clock-sync, and calibration budgets alongside [Appendix B §17.4](17_appendix-guide.md#sec-17-4) and the [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md).
+2. **Embedded Real-Time Delivery**: Study Chapter 6's Core Track (reference taps, double-talk freeze, cascade order) and all of Chapter 10 while verifying boundary behaviors in the 6 browser labs and 12 real-audio clinic groups, then draft latency, clock-sync, and calibration budgets alongside [Appendix B §17.4](17_appendix-guide.md#sec-17-4) and the [Industrial Deployment Manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md).
 3. **Form-Factor Special Topics** (with [Appendix C](18_appendix-advanced-math.md) on hand): [Chapter 12](12_acoustic-imaging.md) for acoustic cameras, [Chapter 13](13_distributed-enhancement.md) for wireless multi-device pickup, [Chapter 14](14_spatial-wearable-arrays.md) for glasses/earbuds, or [Chapter 15](15_target-extraction-diarization.md) for meeting transcription.
 
 ### Route C: Research Reproduction & Public Benchmarks (Long-Term)
@@ -269,7 +269,7 @@ Set up the virtual environment via the [Quick-Start instructions](00a_quickstart
 .venv/bin/python scripts/serve_site.py --lang en --open
 ```
 
-Next, list Chapter 0 exercises (`chapter00_exercises --list`), run the Chapter 6–9 and Chapter 10 cross-chapter baseline modules, or follow the [Chapter 9 §9.4](09_source-tracking.md#sec-9-4) two-mic experiment. All 360 exercises (`E00-01`–`E17-13`) are indexed in the [Code Directory Guide](../codes/chapters/README_EN.md), and reproduction steps for all 180 numbered figures live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
+Next, list Chapter 0 exercises (`chapter00_exercises --list --en`), run the Chapter 6–9 cross-chapter baselines (`ch06_09_baselines`) and Chapter 10 engineering baselines (`codes.chapters.ch10.examples.ch10_engineering_baselines`), or follow the [Chapter 9 §9.4](09_source-tracking.md#sec-9-4) two-mic experiment. All 38 full five-mode exercise CLIs (39 bilingual `--en` entry points including `quickstart_two_mic`) uniformly support `--list`, `--exercise <ID>`, `--en`, and `--json` across all 360 exercises (`E00-01`–`E17-13`), indexed in the [Code Directory Guide](../codes/chapters/README_EN.md), while reproduction steps for all 180 numbered figures live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7). For offline reading, open the [English PDF Handbook](../dist/microphone-array-tutorial-en.pdf) or download release bundles from [GitHub Releases](https://github.com/nanless/microphone-array-tutorial/releases/latest).
 
 <a id="audio-assets"></a>
 
@@ -279,7 +279,7 @@ The table below gathers all listening and interactive browser resources. Lower p
 
 | Listening & Interactive Resource | Scope | Content and Direct Entry |
 |---|---|---|
-| Six Zero-Install Browser Labs | 6 interactive pages | [4-Mic Beam](../assets/readme/lab/array-lab.html) · [DOA](../assets/readme/lab/doa-lab.html) · [AEC](../assets/readme/lab/aec-lab.html) · [WPE](../assets/readme/lab/wpe-lab.html) · [Tracking](../assets/readme/lab/tracking-lab.html) · [Pipeline](../assets/readme/lab/pipeline-lab.html) (append `?lang=en` on a local preview server) |
+| Six Zero-Install Browser Labs | 6 interactive pages | [4-Mic Beam](../assets/readme/lab/array-lab.html) · [DOA](../assets/readme/lab/doa-lab.html) · [AEC](../assets/readme/lab/aec-lab.html) · [WPE](../assets/readme/lab/wpe-lab.html) · [Tracking](../assets/readme/lab/tracking-lab.html) · [Pipeline](../assets/readme/lab/pipeline-lab.html) (English website links append `?lang=en` automatically; switch language at top-right when opening locally) |
 | Homepage Real Room & Clinic Assets | 4 LOCATA + 53 real-speech clinic WAVs | 15-mic LOCATA real-room delay-and-sum vs. MVDR comparison (see [LOCATA level plot](../assets/readme/cases/locata/levels-en.svg)) and 12-group Real-Audio Clinic (see [clinic notice](../assets/real_audio_clinic/NOTICE.txt) and [directory](../assets/real_audio_clinic/)) |
 | [Main Synthetic Manifest](../codes/chapters/ch00/audio/MANIFEST.json) | 27 groups, 109 WAVs | Covers Figure 29 alignment, AEC double-talk freeze, gated GSC, WPE, polarity inversion, and clock drift |
 | Per-Chapter Specialized Suites | 30 suites, 170 WAVs | Covers binaural cues, sweeps, aliasing, derivative beams, APA, GSS, dead-mic fallback, and Special Topics I–IV |

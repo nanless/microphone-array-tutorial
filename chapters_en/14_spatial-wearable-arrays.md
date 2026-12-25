@@ -40,7 +40,7 @@ Rather than fronting a long glossary of acronyms, this chapter unfolds as a **fo
 3. **Act III (§§14.5–14.7): Wearable BSM-MagLS and externalized binaural space**—understanding why rigid high-frequency phase matching collapses magnitude toward zero, recovering loudness on the MagLS circle, and restoring out-of-head ambience with reference mixing $\beta$.
 4. **Act IV (§§14.8–14.10): Wind-robust air–bone fusion and microsecond Hear-Through**—explaining why superdirective subtraction amplifies millimeter-scale wind turbulence, fusing outer air and inner bone sensors across bands, and quantifying $2\ \mathrm{ms}$ comb-filter notches.
 
-On a first pass, open the interactive [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?lang=en) to drag Hear-Through delay and head-yaw sliders live. Review [Chapter 1, §1.2](01_problem-definition.md#sec-1-2), [Chapter 2, §2.3](02_basics-signal-model.md#sec-2-3), [Chapter 5, §§5.4–5.5](05_beamforming.md#sec-5-4), and [Chapter 0, §0.1/§0.4](00_math-foundations.md#sec-0-1) as needed; $\mathrm{SO}(3)$ rotations and spherical harmonics appear in [Appendix C, §18.1](18_appendix-advanced-math.md#sec-18-1) and [§18.6](18_appendix-advanced-math.md#sec-18-6).
+On a first pass, open the interactive [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?tab=wearable&lang=en) to drag Hear-Through delay and head-yaw sliders live. Review [Chapter 1, §1.2](01_problem-definition.md#sec-1-2), [Chapter 2, §2.3](02_basics-signal-model.md#sec-2-3), [Chapter 5, §§5.4–5.5](05_beamforming.md#sec-5-4), and [Chapter 0, §0.1/§0.4](00_math-foundations.md#sec-0-1) as needed; $\mathrm{SO}(3)$ rotations and spherical harmonics appear in [Appendix C, §18.1](18_appendix-advanced-math.md#sec-18-1) and [§18.6](18_appendix-advanced-math.md#sec-18-6).
 
 Throughout this chapter we use the book's forward Fourier kernel $e^{-\mathrm{j}2\pi f t}$ and conjugate inner-product beamformer output $y = \vec w^H \vec x$. This convention corresponds to the positive-frequency phasor factor $e^{+\mathrm{j}\omega t}$, with angular frequency $\omega = 2\pi f$ and wavenumber $\kappa = \omega / c$.
 
@@ -430,7 +430,7 @@ Omitting the transpose $^\top$ in Eq. (14-9) maps the TV to head-$+y_{\mathrm{he
 
 ![Figure 172: Ambisonics head-tracked rendering: why inverse rotation R^T is required](../figures_en/fig172_ambisonic_head_tracking_rt.png)
 
-Figure 172 contrasts the three views directly: **Panel (a)** shows the physical scene (TV fixed at $+x_w$ while the head turns left $+90^\circ$); **Panel (b)** applies $\mathbf R^\top$ so the virtual TV stays anchored at the right ear; **Panel (c)** shows the missing-transpose bug $\mathbf R$, which flips the sound image $180^\circ$ to the left ear. Test this live in the [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?lang=en).
+Figure 172 contrasts the three views directly: **Panel (a)** shows the physical scene (TV fixed at $+x_w$ while the head turns left $+90^\circ$); **Panel (b)** applies $\mathbf R^\top$ so the virtual TV stays anchored at the right ear; **Panel (c)** shows the missing-transpose bug $\mathbf R$, which flips the sound image $180^\circ$ to the left ear. Test this live in the [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?tab=wearable&lang=en).
 
 Before binaural HRIR convolution, verify two additional engineering boundaries: first, validate `SOFA` (AES69-2022) spherical-vs.-Cartesian attributes and left/right ear polarity; second, keep total Motion-to-Sound latency (IMU + wireless link + audio buffer) within dynamic perceptual limits so rapid head turns do not drag world-locked images ([E14-15](#e14-15)).
 
@@ -1246,7 +1246,7 @@ Even at $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$ ($D = 32$ samples at $f_s = 16
 2. **Constructive peaks**: Even multiples ($500, 1000, \ldots, 4000\ \mathrm{Hz}$) align in phase ($8$ full cycles at $4000\ \mathrm{Hz}$), doubling amplitude to $2.0$ ($+6.02\ \mathrm{dB}$) and reinforcing the metallic coloration.
 3. **Microsecond transparency ceiling**: Pushing $f_0 \ge 5\ \mathrm{kHz}$ demands $\tau_{\mathrm{proc}} \le 100\ \mu\mathrm{s}$; limiting phase lag below $30^\circ$ ($\pi/6$) up to $2\ \mathrm{kHz}$ tightens the bound further to $\tau_{\max} = 1/(12 \times 2000)\ \mathrm{s} \approx 41.67\ \mu\mathrm{s}$.
 
-**Real-Voice Hear-Through Clinic (G11 Part 3)**: Auditioning $2.0\ \mathrm{ms}$ versus $0.1\ \mathrm{ms}$ path latency on real speech makes the tin-bucket comb coloration unmistakable (you can also sweep delay live in the [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?lang=en)):
+**Real-Voice Hear-Through Clinic (G11 Part 3)**: Auditioning $2.0\ \mathrm{ms}$ versus $0.1\ \mathrm{ms}$ path latency on real speech makes the tin-bucket comb coloration unmistakable (you can also sweep delay live in the [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?tab=wearable&lang=en)):
 
 | Real-Voice Clip | Path Latency | Comb-Notch Spacing | What to Listen For |
 |---|---|---|---|

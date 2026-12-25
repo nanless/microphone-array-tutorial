@@ -209,6 +209,20 @@ h1, h2, h3, h4, .equation-anchor, #main-content, .masp-ab-deck {
     scroll-margin-top: max(140px, var(--site-anchor-clearance, 0px));
   }
 }
+@media screen {
+  .main .exercise-alias[id="e13-11"],
+  .main .exercise-alias[id="e13-12"],
+  .main .exercise-alias[id="e13-13"],
+  .main .exercise-alias[id="e13-14"],
+  .main .exercise-alias[id="e13-15"],
+  .main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),
+  .main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),
+  .main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),
+  .main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),
+  .main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]) {
+    scroll-margin-top: max(140px, var(--site-anchor-clearance, 0px));
+  }
+}
 a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2.5px solid var(--accent-rust);
   outline-offset: 2px;
@@ -506,9 +520,56 @@ pre, .table-scroll, mjx-container[jax="CHTML"], mjx-container[jax="SVG"] { overf
   }
 }
 @media (max-width: 640px) {
+  .topbar {
+    min-height: 0;
+    padding: 6px 10px;
+    gap: 5px 8px;
+    font-size: 13px;
+  }
+  .topbar > span {
+    flex: 1 1 100%;
+    font-size: 12.8px;
+    line-height: 1.35;
+  }
+  .topbar-tools {
+    gap: 4px;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .masp-tool-btn {
+    padding: 2px 7px;
+    font-size: 11.8px;
+    gap: 4px;
+  }
+  .masp-tool-btn kbd {
+    display: none;
+  }
+  .masp-track-btn {
+    padding: 2px 6px;
+    font-size: 11.5px;
+  }
+  .topbar .lang-switch {
+    padding: 2px 8px;
+    font-size: 11.8px;
+  }
   .masp-pager { grid-template-columns: minmax(0, 1fr); }
 }
-.foot { color: #6E695F; font-size: 13px; margin: 20px 0 40px; }
+.foot {
+  color: #6E695F;
+  font-size: 13px;
+  margin: 20px 0 40px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  line-height: 1.8;
+}
+.foot a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.foot a:hover {
+  color: var(--accent-blue);
+  text-decoration: underline;
+}
 
 .main h1 { font-size: 27px; color: var(--ink-strong); border-top: 2.5px solid var(--accent-blue); border-bottom: 1.5px solid #1C1E21; padding: 12px 0 10px; margin: 0 0 24px; line-height: 1.3; }
 .main h2 { font-size: 21px; color: var(--ink-strong); border-left: 3.5px solid var(--accent-blue); border-bottom: 1px solid var(--line); padding: 1px 0 7px 11px; margin: 36px 0 15px; line-height: 1.35; }

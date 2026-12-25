@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="research/04_source_reproduction" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="源码获取与独立复现记录：本手册说明如何配置运行环境、复现全书 180 张编号图、32 套发布音频清单、12 组 53 段真实音频听诊素材与 6 个浏览器交互实验室、按锁定版本取得 129 个第三方参考源码，以及按章节运行受控的上游接口契约…">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>源码获取与独立复现记录 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="0ecf21558e18"><style>
+<meta name="source-digest" content="c3d0d9171217"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -33,7 +34,7 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .figure-original img{margin-bottom:6px}
 .figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
-/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
 td .audio-sample{width:280px;min-width:280px}
 table:has(td .audio-sample) td:last-child{min-width:180px}
 table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
@@ -364,7 +365,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap"><a href="../15_target-extraction-diarization.html">第 15 章 · 条件目标提取与多通道日志</a></div>
 <div class="chap"><a href="../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
 <div class="chap"><a href="../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
-<div class="chap"><a href="../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div></nav>
+<div class="chap"><a href="../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
+<div class="chap"><a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="04_source_reproduction.html#sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</a></li>
@@ -1047,8 +1050,8 @@ $PRA_VENV/bin/python -m codes.chapters.ch05.examples.audit_upstream_beamformers 
   &quot;measurements&quot;: null
 }
 </code></pre>
-<p>仅当两套候选共享完全相同的输入、评分窗与算法延迟口径时，才可进入横向性能对比；硬件验收须分开测量冷启动、稳态帧耗时、P99.9 与实测最大帧耗时、峰值内存及功耗状态——平均实时系数小于 1 仍可能出现连续帧超时。更多工业接口细则见 <a href="03_industrial_deployment.html">工业部署与评测</a>。</p>
-<footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
+<p>仅当两套候选共享完全相同的输入、评分窗与算法延迟口径时，才可进入横向性能对比；硬件验收须分开测量冷启动、稳态帧耗时、P99.9 与实测最大帧耗时、峰值内存及功耗状态——平均实时系数小于 1 仍可能出现连续帧超时。更多工业接口细则见 <a href="03_industrial_deployment.html">工业部署与评测</a>。</p><div class="pn"><span><a href="03_industrial_deployment.html" title="工业音频实现研究">← 上一篇</a></span><span><a href="05_exercises_and_audio.html" title="章节代码练习与音频实验">下一篇 →</a></span></div>
+<footer class="foot"><a href="../index.html">首页</a> · <a href="../index.html#course-labs">6 大互动实验室</a> · <a href="../../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-dc4f3bc5ff">2. 统一契约与核验约定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 历史锁表快照与延续核验</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-7454d46efa">3. 复现全书 180 张编号图、音频清单与交互实验室</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-90a5418e92">4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 导读推荐的两个核心源码入口：WASN 与 LibriCSS</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 openMHA 与 2026-11-17 新增的 13 项纯文本参考选集</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-8d0d8028ce">5. 按章节排列的上游契约审计入口（第 1～15 章与附录 A/B）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 第 5 章波束形成与第 12 章声学成像原源码边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 第 13 章分布式协同源码核查与原函数对照</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-3">5.3 附录 A 线性求解器与附录 B 研究任务及 TAC 静态契约</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b62a693ad3">6. 外部真实录音与原生 C/C++ 独立复现</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
   const peerFragments = new Map([["appendix-b-reproduction","appendix-b-reproduction"],["appendix-solver-contracts","appendix-solver-contracts"],["beamforming-current-contracts","beamforming-current-contracts"],["distributed-reproduction","distributed-reproduction"],["historical-source-bindings","historical-source-bindings"],["imaging-author-source","imaging-author-source"],["overview-source-entrypoints","overview-source-entrypoints"],["sec-2-1","sec-2-1"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-u-515383f30b","sec-u-461e6c3a88"],["sec-u-7454d46efa","sec-u-79007d5cc7"],["sec-u-8d0d8028ce","sec-u-95c363194a"],["sec-u-90a5418e92","sec-u-e35e5c05af"],["sec-u-b62a693ad3","sec-u-943678e394"],["sec-u-c317881406","sec-u-4f7683f699"],["sec-u-dc4f3bc5ff","sec-u-47c5a75283"],["tac-contracts","tac-contracts"]]);

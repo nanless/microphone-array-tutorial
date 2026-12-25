@@ -11,6 +11,7 @@ SHARED_SCRIPTS = (
     "build_site.py", "build_markdown_helpers.py", "inline_layout.js",
     "chapter_identity.py", "chapter_numbering.json", "heading_aliases.py",
     "legacy_sequential_anchors.json", "publication_dependencies_en.py",
+    "code_layout.py",
     "make_figures_en.py", "figure_en_translations.json",
     "make_figures.py", "make_aec_figures.py", "make_beamforming_figures.py",
     "make_reference_figures.py", "make_delay_figures.py", "make_css_figures.py",
@@ -84,7 +85,7 @@ def pdf_sources(root: Path, source: Path, research: Path, research_names) -> lis
     paths.append(root / "codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png")
     paths += [root / "scripts" / name for name in
               ("build_pdf_en.py", "build_pdf.py", "build_site_en.py", "pdf_math.js")]
-    # The website uses a CDN; only PDF rendering consumes these local resources.
+    # Both static websites and monograph PDFs consume these local offline MathJax resources; SRE is used by PDFs.
     paths += sorted(p for p in (root / "scripts/vendor/mathjax-3.2.2").rglob("*")
                     if p.is_file())
     return paths

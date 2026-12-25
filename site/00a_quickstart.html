@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="00a_quickstart" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="入门前哨 · 15 分钟动手上手：读完全书导读后，不必急着翻开第 0 章的数学推导。初学者读麦克风阵列教材容易受挫，往往不是因为公式太难，而是在还没听过真实对比、也没跑通第一个实验前，就先遇到成片的复数矩阵。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>入门前哨 · 15 分钟动手上手 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="0ecf21558e18"><style>
+<meta name="source-digest" content="c3d0d9171217"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -33,7 +34,7 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .figure-original img{margin-bottom:6px}
 .figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
-/* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
+/* Keep native audio controls usable on narrow tables; allow horizontal scroll on mobile. */
 td .audio-sample{width:280px;min-width:280px}
 table:has(td .audio-sample) td:last-child{min-width:180px}
 table{border-collapse:collapse;margin:18px 0;max-width:100%;border-top:1.5px solid #2A2E34;border-bottom:1.5px solid #2A2E34}
@@ -351,7 +352,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <div class="chap"><a href="16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
 <div class="chap"><a href="17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
-<div class="chap"><a href="research/index.html">源码研究</a></div></nav>
+<div class="chap"><a href="research/index.html">源码研究</a></div>
+<div class="chap"><a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a></div>
+<div class="chap"><a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a></div></nav>
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="00a_quickstart.html#sec-u-cc420cc624">入门前哨：15 分钟动手上手与学习路线指南</a></li>
@@ -525,7 +528,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
-<p>最后一条命令成功时会打印包含 <code>schema_version</code> 与 <code>exercises</code> 的 JSON，并以退出码 <code>0</code> 结束。它运行第 0 章的 16 道基础数学题，确认本地解释器、NumPy 和教程模块已配合就绪。</p>
+<p>最后一条命令默认打印第 0 章 16 道基础数学题的摘要表格（追加 <code>--json</code> 可输出包含 <code>schema_version</code> 与 <code>exercises</code> 的严格 JSON），并以退出码 <code>0</code> 结束，用于确认本地解释器、NumPy 和教程模块已配合就绪。</p>
 <p>首次配置若遇到报错，按下面四行速查排查即可：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（常见现象 / 常见原因）" aria-description="可横向滚动"><table>
 <thead>
@@ -644,7 +647,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <tr>
 <td><code>--spacing-cm 8</code></td>
 <td>真实时差翻倍为 <code>116.62 μs</code>，估得 <code>117.19 μs</code>（<code>+30.16°</code>）</td>
-<td>增大麦距能放大时差线索，但也会降低空间混叠频率（<a href="03_array-geometry.html#sec-3-2-3">第 3 章 §3.2.3</a>）</td>
+<td>增大麦距能放大时差线索，但也会降低空间混叠频率（<a href="03_array-geometry.html#sec-3-2-3">第 3 章 §3.2.3</a>及图 93）</td>
 </tr>
 <tr>
 <td><code>--snr-db 0</code></td>
@@ -653,7 +656,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 </tr>
 </tbody>
 </table></div>
-<p>此外，两麦 <code>+3.01 dB</code> 的收益严格依赖“目标对齐”和“噪声不相关”两个前提：如果不补齐 $30^\circ$ 时差直接相加，高频目标会相位相消导致功率跌落（如第 1 节 G01 普通话 4 麦试听所示，定量推导见 <a href="01_problem-definition.html#e01-05">E01-05</a>）；若两麦收到的是同一路高度相关的定向干扰噪声，简单平均无法把它压低一半，必须改用<a href="05_beamforming.html#sec-5-2">第 5 章 §5.2</a>的自适应零陷波束形成。</p>
+<p>此外，两麦 <code>+3.01 dB</code> 的收益严格依赖“目标对齐”和“噪声不相关”两个前提：如果不补齐 $30^\circ$ 时差直接相加，高频目标会相位相消导致功率跌落（如第 1 节 G01 普通话 4 麦试听所示，定量推导见 <a href="01_problem-definition.html#e01-05">E01-05</a>）；若两麦收到的是同一路高度相关的定向干扰噪声，简单平均无法把它压低一半，必须改用<a href="05_beamforming.html#sec-5-4">第 5 章 §5.4</a>的自适应零陷波束形成。</p>
 <p><strong>对照刚才的终端表与图 127 练手读图</strong>：波形图、语谱图与波束方向图的基本定义见<a href="index.html#demo-listening">全书导读第 1 节“三步看懂”</a>，掌握这三步即可顺畅读懂全书 180 张编号插图。趁刚跑出两麦实测结果，可以立即做三项核对：先核对图 127 <code>(b)</code> 的 GCC-PHAT 尖峰是否落在终端表 <code>+58.59 μs</code> 附近，再对照图 127 <code>(c)</code> 的柱高与终端表 <code>+6.02 → +9.04 dB</code> 复查对齐降噪收益，最后顺手打开<a href="index.html#demo-listening">全书导读图 29</a>的波形包络与<a href="../assets/readme/lab/doa-lab.html">DOA 定位沙盒</a>的方向图，把三类图一次练熟。</p>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-296e184f36">3. 三条定制学习路线（四关卡与附录 C 导航）</h2>
@@ -735,7 +738,7 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <tr>
 <td><strong>核心算法工程师主线</strong></td>
 <td>约 4 周</td>
-<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_basics-signal-model.html">第 2～3 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2A</a> → <a href="04_doa-estimation.html">第 4 章</a> → <a href="00_math-foundations.html#sec-0-4">关卡 2B</a> → <a href="05_beamforming.html">第 5～6 章</a> → <a href="00_math-foundations.html#sec-0-5">关卡 2C</a> → <a href="07_wpe-dereverberation.html">第 7～11 章</a>。第 6 章先读<a href="06_aec.html#sec-6-1">核心主干</a>，再按需进入<a href="06_aec.html#sec-6-5-3">进阶选读</a>。</td>
+<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_basics-signal-model.html">第 2～3 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2A</a> → <a href="04_doa-estimation.html">第 4 章</a> → <a href="00_math-foundations.html#sec-0-4">关卡 2B</a> → <a href="05_beamforming.html">第 5～6 章</a> → <a href="00_math-foundations.html#sec-0-5">关卡 2C</a> → <a href="07_wpe-dereverberation.html">第 7～11 章</a>。第 6 章先读<a href="06_aec.html#sec-6-1">核心主干</a>，再按需进入<a href="06_aec.html#sec-6-6">进阶选读</a>。</td>
 <td>贯通定位、波束、AEC、WPE、分离、追踪、实时硬件预算与系统验收规格</td>
 </tr>
 <tr>
@@ -809,13 +812,13 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <li><code>DSB target response</code> 与 <code>MVDR target response</code> 贴近复数 <code>1+0j</code>（实部为 $1$、虚部为 $0$，表示振幅倍率恰好为 $1$ 且相位偏移为 $0^\circ$），说明目标方向的语音既没被放大衰减也没被扭曲相位，无失真约束已经精确满足。</li>
 <li><code>STFT round-trip maximum error</code> 落在 $10^{-15}$ 量级，说明分析—合成窗满足完全重建，误差只剩双精度浮点舍入。</li>
 </ul>
-<p>完整的 360 题逐题映射、各章独立脚本与音频核验入口，集中收录在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录总索引</a>与<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>。</p>
+<p>完整的 360 题逐题映射、各章独立脚本与音频核验入口，集中收录在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录总索引</a>与<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>。如需离线整书阅读或浏览完整交互网页，可直接前往<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/README.md">仓库总入口</a>、下载<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial.pdf">中文合订本 PDF</a>（或查看 <a href="https://github.com/nanless/microphone-array-tutorial/releases/latest">GitHub Releases</a>），也可在根目录运行 <code>.venv/bin/python scripts/serve_site.py --open</code> 启动本地交互预览站。</p>
 <p>现在环境已经跑通，你也亲手验证了第一台两麦阵列。按第 3 节选定的路线，点击进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>，或直接翻开<a href="01_problem-definition.html">第 1 章：问题定义与双耳启示</a>吧。</p>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 2 张 ｜ <a href="index.html">回导读</a></p>
+<p>📄 本篇信息：配图 2 张 ｜ <a href="index.html">回导读</a> ｜ <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/README.md">仓库总入口</a> ｜ <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial.pdf">合订本 PDF</a></p>
 </blockquote><div class="pn"><span><a href="index.html">← 导读</a></span><span><a href="00_math-foundations.html">下一篇 →</a></span></div>
-<footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
+<footer class="foot"><a href="index.html">首页</a> · <a href="index.html#course-labs">6 大互动实验室</a> · <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a> · <a href="research/index.html">源码研究</a> · <a href="https://github.com/nanless/microphone-array-tutorial" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/LICENSE" target="_blank" rel="noopener">开源许可</a></footer>
 </main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-8296f2f2c0">1. 零安装体验与 5 分钟本地环境配置</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-9dbce4487b">2. 15 分钟第一个阵列实验：两麦延时求和与 GCC-PHAT</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-296e184f36">3. 三条定制学习路线（四关卡与附录 C 导航）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-eb87b35631">4. 音频试听安全与全书代码/实验速查</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
   const peerFragments = new Map([["sec-u-296e184f36","sec-u-ff7f95eefe"],["sec-u-8296f2f2c0","sec-u-7dda3bf1e9"],["sec-u-9dbce4487b","sec-u-8f6909fb50"],["sec-u-cc420cc624","sec-u-0843d4227f"],["sec-u-eb87b35631","sec-u-e928ef2543"]]);

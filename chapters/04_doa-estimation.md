@@ -396,7 +396,7 @@ R^{\mathrm{PHAT}}_{x_ix_j}\!\big(\tau_{ij}(\vec r)\big).\tag{4-6}$$
 
 为什么式(4-6)明明是在对不同麦克风对 $i<j$ 求互相关之和，名字却叫“可控响应**功率**”？先拿最简单的 $M=2$ 只麦克风把复数平方公式 $(a+b)(a^*+b^*)=|a|^2+|b|^2+2\operatorname{Re}\{ab^*\}$ 展开就能彻底看透。设两路白化频谱经候选时延补偿后分别为 $a=\tilde X_1(f)e^{+\mathrm{j}2\pi f t_1(\vec r)}$ 与 $b=\tilde X_2(f)e^{+\mathrm{j}2\pi f t_2(\vec r)}$（其中 $t_1-t_2=\tau_{12}(\vec r)$）：
 
-$$|a+b|^2=\underbrace{|a|^2+|b|^2}_{2\text{（与位置无关）}}+2\operatorname{Re}\!\Bigl\{\tilde X_1(f)\tilde X_2^*(f)e^{+\mathrm{j}2\pi f\tau_{12}(\vec r)}\Bigr\}.$$
+$$|a+b|^2=\underbrace{|a|^2+|b|^2}_{2\text{ (与位置无关)}}+2\operatorname{Re}\!\Bigl\{\tilde X_1(f)\tilde X_2^*(f)e^{+\mathrm{j}2\pi f\tau_{12}(\vec r)}\Bigr\}.$$
 
 前两项只给出与候选位置无关的固定底数 $2$，唯一随位置 $\vec r$ 起伏的正是交叉项——沿频率积分后恰是两麦 GCC-PHAT 的 $2$ 倍。把这一步推广到任意 $M$ 支麦克风，设白化频谱 $\tilde X_m(f)=X_m(f)/|X_m(f)|$，把输出功率 $|Y(f,\vec r)|^2$ 拆成 $M$ 个对角自乘项与 $M(M-1)$ 个非对角交叉项：
 

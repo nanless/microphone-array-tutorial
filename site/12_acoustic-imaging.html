@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="12_acoustic-imaging" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 12 章 · 声学成像与噪声源诊断 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="3b06cb68bb28"><style>
+<meta name="source-digest" content="e918c4ea12fd"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -736,7 +736,7 @@ E_{m,\ell}&=\sum_{n=0}^{N-1}v[n]^2|x_{m,\ell}[n]|^2.
 q_j&=\mathbb{E}[|s_j|^2]\ge 0.
 \end{aligned}\tag{12-6}$$</p>
 <p>当不同发声体由同一转轴激励，或直达声经刚性壁面反射形成强相干镜像源时，把双源（$J = 2$）的 $\mathbf A\mathbf R_{ss}\mathbf A^H$ 显式展开就能看到多出的两项复干涉矩阵：</p>
-<p>$$\mathbf A\mathbf R_{ss}\mathbf A^H = q_1\vec a_1\vec a_1^H + q_2\vec a_2\vec a_2^H + \underbrace{R_{ss,12}\vec a_1\vec a_2^H + R_{ss,12}^*\vec a_2\vec a_1^H}_{\text{源间复干涉项（相干时非零）}}.$$</p>
+<p>$$\mathbf A\mathbf R_{ss}\mathbf A^H = q_1\vec a_1\vec a_1^H + q_2\vec a_2\vec a_2^H + \underbrace{R_{ss,12}\vec a_1\vec a_2^H + R_{ss,12}^*\vec a_2\vec a_1^H}_{\text{源间复干涉项 (相干时非零)}}.$$</p>
 <p>这些复干涉项会在空间产生相长或相消，一般无法用非负独立点源功率之和表示；常规扫描的二次型仍可计算，并包含这些干涉项（见 <a href="#sec-12-9">§12.9</a> 的相干双源算例）。</p>
 <p>这里还要避开一个常见直觉误区：<strong>时域正交不等于频域互不相干</strong>。例如同频余弦波与正弦波 $\cos(\Omega_{\mathrm{d}} n)$、$\sin(\Omega_{\mathrm{d}} n)$ 在整周期内实内积为零，但其单频复系数（如 $s_1 = 1,\; s_2 = -\mathrm{j}/2$）的复互谱 $s_1 s_2^* = +\mathrm{j}/2$ 仍为纯虚非零值（$100\%$ 相干）；把它们硬套进非相干反演甚至会解出负源功率 $q_2 \approx -0.0964$（完整手算见 <a href="#e12-03">E12-03</a>）。</p>
 <p>此外还要区分“总体统计不相干”与“有限快拍样本互谱为零”。即使两个随机源严格独立，有限快拍样本互谱仍会围绕零点随机涨落，且高度重叠的短时傅里叶变换（Short-Time Fourier Transform，STFT）帧并非独立快拍。反之，在合成验证音频中用跨块交替相位让 $20$ 块样本互谱精确抵消，属于剥离变量的确定性正交编码，不作为随机独立的证据（对比见 <a href="#e12-03">E12-03</a>）。</p>

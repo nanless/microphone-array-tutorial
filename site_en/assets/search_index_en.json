@@ -13884,7 +13884,7 @@
       "t": "eq",
       "id": "eq-10-3",
       "title": "Eq. (10-3) · 10.2 Acoustic Pickup, Synchronization, and Gain Staging",
-      "sub": "3, §3.4](03array-geometry.md#sec-3-4-2) and Chapter 11, §11.4). With sound speed $c$, port area $S=\\pi d^2/4$…",
+      "sub": ", §3.4.2](03array-geometry.md#sec-3-4-2) and Chapter 11, §11.4). With sound speed $c$, port area $S=\\pi d^2/4…",
       "url": "10_engineering-practice.html#eq-10-3",
       "kw": "10-3 (10-3) eq-10-3 f H= c 2 S V L eff .",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"

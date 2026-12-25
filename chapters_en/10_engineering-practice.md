@@ -255,7 +255,7 @@ Assume matched unweighted bandwidth across stages so decibels add directly. Take
 
 No single PGA setting covers the $98\ \mathrm{dB}$ span from $28$ to $126\ \mathrm{dB\ SPL}$ on a $14.5$-bit ADC; covering both ends requires an ADC with $\ge 104\ \mathrm{dB}$ dynamic range ($\mathrm{ENOB}\gtrsim 17$) or a dual-gain front end. When consulting datasheets, match A-weighting and bandwidth before subtracting EIN from ADC noise; a nominal 24-bit interface does not guarantee a low noise floor.
 
-**Helmholtz cavity resonance, ePTFE membranes, and enclosure precursors (book's primary reference).** Once mounted inside a housing, the acoustic port and front cavity form a miniature Helmholtz resonator (referenced centrally by [Chapter 3, §3.4](03_array-geometry.md#sec-3-4-2) and [Chapter 11, §11.4](11_selection-guide.md#sec-11-4)). With sound speed $c$, port area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$, and front dead-cavity volume $V$, its first resonance frequency is
+**Helmholtz cavity resonance, ePTFE membranes, and enclosure precursors (book's primary reference).** Once mounted inside a housing, the acoustic port and front cavity form a miniature Helmholtz resonator (referenced centrally by [Chapter 3, §3.4.2](03_array-geometry.md#sec-3-4-2) and [Chapter 11, §11.4](11_selection-guide.md#sec-11-4)). With sound speed $c$, port area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$, and front dead-cavity volume $V$, its first resonance frequency is
 
 $$
 f_H=\frac{c}{2\pi}\sqrt{\frac{S}{V L_{\mathrm{eff}}}}.

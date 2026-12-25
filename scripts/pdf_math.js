@@ -28,7 +28,9 @@ const englishLabels = {
   "相位对齐": "phase alignment", "线性拟合": "linear fit", "时取": "then use",
   "全局上界": "global upper bound", "极小化代理": "minimize the surrogate",
   "切点紧贴": "equality at the point of tangency", "全局下界": "global lower bound",
-  "步极大化": "step maximization", "步紧贴": "step equality at the point of tangency"
+  "步极大化": "step maximization", "步紧贴": "step equality at the point of tangency",
+  "与位置无关": "position independent", "源间复干涉项": "inter-source complex interference term",
+  "相干时非零": "nonzero when coherent"
 };
 function englishFormulaSpeech(rawSpeech, identity) {
   const text = rawSpeech.replace(/\s+/g, " ").trim();

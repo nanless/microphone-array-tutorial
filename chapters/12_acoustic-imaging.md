@@ -240,7 +240,7 @@ q_j&=\mathbb{E}[|s_j|^2]\ge 0.
 
 当不同发声体由同一转轴激励，或直达声经刚性壁面反射形成强相干镜像源时，把双源（$J = 2$）的 $\mathbf A\mathbf R_{ss}\mathbf A^H$ 显式展开就能看到多出的两项复干涉矩阵：
 
-$$\mathbf A\mathbf R_{ss}\mathbf A^H = q_1\vec a_1\vec a_1^H + q_2\vec a_2\vec a_2^H + \underbrace{R_{ss,12}\vec a_1\vec a_2^H + R_{ss,12}^*\vec a_2\vec a_1^H}_{\text{源间复干涉项（相干时非零）}}.$$
+$$\mathbf A\mathbf R_{ss}\mathbf A^H = q_1\vec a_1\vec a_1^H + q_2\vec a_2\vec a_2^H + \underbrace{R_{ss,12}\vec a_1\vec a_2^H + R_{ss,12}^*\vec a_2\vec a_1^H}_{\text{源间复干涉项 (相干时非零)}}.$$
 
 这些复干涉项会在空间产生相长或相消，一般无法用非负独立点源功率之和表示；常规扫描的二次型仍可计算，并包含这些干涉项（见 [§12.9](#sec-12-9) 的相干双源算例）。
 

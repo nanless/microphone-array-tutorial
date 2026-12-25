@@ -47,7 +47,7 @@ Sound Source Localization Algorithms
 
 To build visual intuition for a "spatial spectrum" before diving into equations, Figure 11 plots Bartlett, Capon, and MUSIC spectra side by side on the same two-source narrowband scene. Two true sources sit at $-20^\circ$ and $30^\circ$ ($50^\circ$ apart) in front of an $M=8$ half-wavelength Uniform Linear Array (ULA), with $20\ \mathrm{dB}$ input SNR (total signal power per sensor relative to single-sensor white noise power) and $400$ independent snapshots forming $\hat{\mathbf R}_{xx}$.
 
-Capon applies tiny **diagonal loading** (adding a small artificial white-noise floor along the covariance diagonal to keep matrix inversion stable with finite snapshots, detailed in §4.5): specifically, dimensionless relative loading $\alpha_{\mathrm{dl}}=10^{-6}$, setting $\varepsilon_{\mathrm{rel}}=\alpha_{\mathrm{dl}}\operatorname{tr}(\hat{\mathbf R}_{xx})/M$ and solving linear systems with $\hat{\mathbf R}_{xx}+\varepsilon_{\mathrm{rel}}\mathbf I$; MUSIC is supplied the true source count $K=2$.
+To keep matrix inversion numerically stable under finite snapshots, the Capon curve adds a tiny stabilizing noise floor of one part per million along the covariance diagonal (diagonal loading, defined formally in [§4.5](#sec-4-5)); MUSIC is supplied the true source count $K=2$.
 
 Figure 11 intentionally uses a wide $50^\circ$ separation, anechoic free-field propagation, and high SNR solely to reveal the canonical shape of the three spectra. Once reverberant rooms or closely spaced sources enter the picture, peak broadening and merging worsen noticeably; close-source resolution success rates are tested separately via repeated Monte Carlo trials in [§4.8.1](#sec-4-8-1).
 
@@ -59,6 +59,8 @@ When reading Figure 11, first distinguish the vertical-axis meanings of the uppe
 - **Figure 11(b) — MUSIC pseudospectrum**: Plots the logarithmic reciprocal of the squared projection energy of each candidate steering vector onto the noise subspace, likewise normalized to $0\ \mathrm{dB}$ at its peak. The solid green curve forms razor-thin needle peaks at $-20^\circ$ and $30^\circ$ because under the ideal model each true steering vector is orthogonal to the noise subspace, driving the projection residual denominator toward zero.
 
 Comparing the two panels directly: without loading, Capon's vertical axis measures physical filtered output power (in dB; loaded scores also include a regularization term, explained in §4.5), whereas MUSIC pseudospectrum height reflects only degree of orthogonality rather than physical source power.
+
+> **Hands-On Sandbox**: Before working through the derivations, open the [DOA Estimation & Spatial Spectrum Sandbox](../assets/readme/lab/doa-lab.html?lang=en) to watch GCC-PHAT, Bartlett, and MUSIC respond live. Drag the two source handles or select the *Close-Pair Super-Resolution* preset to observe mainlobe merging; then toggle **Coherent Reflection** on (or pick *Coherent Reflection Collapse*) to watch the second eigenvalue collapse, MUSIC peaks break down, and the MDL source-count estimate drop from $2$ to $1$.
 
 Likewise, avoid determining the number of sources merely by counting spectral peaks—strong sidelobes, coherent reflections, or scarce snapshots can spawn false peaks or merge twin peaks into one. Subspace methods such as MUSIC and ESPRIT require estimating the independent signal dimension $K<M$ before localization ([§4.6.5](#sec-4-6-5) derives eigen-gap, AIC, and MDL criteria systematically), whereas dual-channel cross-correlation delay estimation needs no prior source count. We begin with the most fundamental two-microphone case.
 
@@ -122,19 +124,23 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 \xrightarrow{B\to\infty}\delta(\tau-\tau_0).
 \end{aligned}$$
 
-In this single-path model, wider bandwidth narrows the PHAT peak. Ideal PHAT normalizes nonzero speech and noise cross-products to unit magnitude, $Q=V_1V_2^*/|V_1V_2^*|$. The mean of these per-frame weights can be nonzero even when the population noise cross-spectrum is zero. Take $V_2=e^{\mathrm{j}\Theta}$ with $\Theta$ uniform on $[0,2\pi)$, and let $V_1$ equal $V_2$ with probability $3/4$ or $-3V_2$ with probability $1/4$, independently of $\Theta$. Both means are zero, $\mathbb E[V_1V_2^*]=0$, and $\mathbb E[Q]=1/2$. A dominant interferer coherent across the two microphones can also put the PHAT peak at its own delay. Denominator protection or band selection can limit the contribution of weak bins.
+A simple clock-hand picture shows why PHAT turns a broad hump into a needle. Picture $10$ frequency bins as $10$ clock hands whose lengths reflect bin energy and whose angles reflect phase. In ordinary cross-correlation, the $2$ low-frequency formant hands are huge while the $8$ high-frequency hands are tiny. Shifting $\tau$ away from $\tau_0$ barely rotates the two long hands, so their sum stays large and smears into a wide mound.
 
-**Zero-padding and signed lags in discrete `ifft`**. An $N_{\mathrm{fft}}$-point DFT/IDFT gives a circular cross-correlation of the same period. For ordinary cross-correlation of finite sequences of lengths $N_1$ and $N_2$, choose $N_{\mathrm{fft}}\ge N_1+N_2-1$ so positive and negative lags do not wrap into each other. A power of two is common, with cost $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$.
+PHAT stretches all $10$ hands to the **exact same unit length $1$**. At the true delay $\tau=\tau_0$, the inverse kernel $e^{+\mathrm{j}2\pi f\tau_0}$ aligns all $10$ hands straight to $12$ o'clock, stacking them into a tall needle of height $10$. Move $\tau$ slightly off truth and the high-frequency hands spin rapidly around the dial, canceling out and collapsing the peak. Note the boundary: if a high-frequency bin holds only noise, stretching its hand injects random phase jitter.
 
-Use `rfft` for the real one-sided spectrum and `np.fft.rfftfreq(Nfft, 1/fs)` for its frequencies. For the two-sided `fft`, use `np.fft.fftfreq(Nfft, 1/fs)`. At even lengths, these two frequency grids label the same Nyquist bin as $+f_s/2$ and $-f_s/2$, respectively. Use `c = np.fft.irfft(G, n=Nfft)` for a one-sided real-signal spectrum or `c = np.fft.ifft(G)` for a full spectrum. If the input is real and the weighting preserves conjugate symmetry, `.real` can remove imaginary roundoff. With complex inputs, keep the complex output. Signed lags occupy opposite ends of the array.
+A quick speech bandwidth comparison makes this gap tangible. Vowel energy clusters in $300$–$1000\ \mathrm{Hz}$ (effective bandwidth $\approx 700\ \mathrm{Hz}$), while consonant harmonics and fricatives reach $4000\ \mathrm{Hz}$ ($\approx 3700\ \mathrm{Hz}$ band). Ordinary CC is dominated by formants, giving a first-null half-width of $1/(2\times 700)\approx 0.71\ \mathrm{ms}$ (over $11$ samples at $16\ \mathrm{kHz}$—spanning most of a $4\ \mathrm{cm}$ pair's visible region). PHAT equalizes $300$–$4000\ \mathrm{Hz}$ and narrows that half-width to $1/(2\times 3700)\approx 0.135\ \mathrm{ms}$ ($\approx 2.2$ samples), standing out as a sharp needle.
+
+**Boundary notes [★★ Advanced]: per-frame normalization bias and discrete FFT edges**. On a first pass, keep two practical rules—choose $N_{\mathrm{fft}}\ge N_1+N_2-1$ to avoid wrap-around, and move tail negative lags ahead of the head—and jump straight to Figure 28. The two notes below document subtle edge cases encountered in implementation.
+
+First, ideal PHAT normalizes both speech and noise cross-products to unit modulus, written $\tilde G_{\mathrm{PHAT}}=V_1V_2^*/|V_1V_2^*|$. The expectation of these normalized weights can be nonzero even when the population noise cross-spectrum vanishes. Take $V_2=e^{\mathrm{j}\Theta}$ with $\Theta$ uniform on $[0,2\pi)$, and let $V_1$ equal $V_2$ with probability $3/4$ or $-3V_2$ with probability $1/4$, independently of $\Theta$. Both variables are zero-mean with $\mathbb E[V_1V_2^*]=0$, yet $\mathbb E[\tilde G_{\mathrm{PHAT}}]=1/2$. Denominator protection or band selection limits weak-bin impact.
+
+Second, an $N_{\mathrm{fft}}$-point DFT/IDFT computes circular cross-correlation of period $N_{\mathrm{fft}}$. For ordinary cross-correlation of lengths $N_1$ and $N_2$, taking $N_{\mathrm{fft}}\ge N_1+N_2-1$ (commonly a power of two, costing $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$) prevents positive and negative lags from wrapping into each other. Use `rfft` (`np.fft.rfftfreq(Nfft, 1/fs)`) with `np.fft.irfft(G, n=Nfft)` for one-sided real spectra, or `fft` (`np.fft.fftfreq(Nfft, 1/fs)`) with `np.fft.ifft(G)` for two-sided spectra; even-length Nyquist bins carry labels $+f_s/2$ and $-f_s/2$ respectively. Take `.real` on symmetric real outputs and keep complex values for complex inputs. Signed lags sit at opposite array ends:
 
 - **Nonnegative lags reside at the head of the array**: indices $m=0,1,\ldots,N_1-1$ map directly to integer lags $l=0,+1,\ldots,+(N_1-1)$ (Mic 1 arriving simultaneously or later);
 - **Negative lags wrap to the tail of the array**: negative integer lags $l=-(N_2-1),\ldots,-2,-1$ (Mic 1 arriving earlier than Mic 2) wrap modulo $N_{\mathrm{fft}}$ to $m=N_{\mathrm{fft}}-(N_2-1),\ldots,N_{\mathrm{fft}}-1$;
-- **Unwrapping and physical-aperture cropping**. Prepend the tail slice `c[Nfft - (N2 - 1):]` to `c[:N1]`. If the second input has only one sample, the tail slice is empty. The resulting lag axis runs from $-(N_2-1)$ through $+(N_1-1)$. For two-microphone localization, restrict candidate lags to the physical interval $|l|/f_s\le d/c$.
+- **Unwrapping and physical-aperture cropping**: Prepend tail slice `c[Nfft - (N2 - 1):]` to `c[:N1]` (empty tail if $N_2=1$) to order lags from $-(N_2-1)$ to $+(N_1-1)$, then restrict peak search to the physical visible interval $|l|/f_s\le d/c$.
 
-For ordinary cross-correlation ($\Phi(f)=1$), this ordering covers every potentially nonzero lag and agrees with Eq. (4-1) up to rounding. PHAT spectral normalization changes this property. The tutorial's `gcc_phat` searches the same lag interval, but the weighted periodic sequence can have nonzero values outside it. Changing $N_{\mathrm{fft}}$ can also change the values inside it.
-
-For example, $x_1=[1,1]$ and $x_2=[1]$ give ordinary cross-correlation $1$ at both lags $0$ and $1$. Keeping the phase at nonzero bins and setting zeros to zero gives $[0.5,0.5]$ with $N_{\mathrm{fft}}=2$ and about $[0.6036,0.6036]$ at the same lags with $N_{\mathrm{fft}}=4$. When comparing PHAT implementations, record the FFT length, weighting rule, and peak search interval.
+For ordinary cross-correlation ($\Phi(f)=1$), this layout matches Eq. (4-1) up to rounding. Nonlinear PHAT normalization breaks this exact invariance, so changing $N_{\mathrm{fft}}$ slightly alters lag values: for $x_1=[1,1]$ and $x_2=[1]$, ordinary CC equals $1$ at lags $0,1$, whereas PHAT gives $[0.5,0.5]$ at $N_{\mathrm{fft}}=2$ and roughly $[0.6036,0.6036]$ at $N_{\mathrm{fft}}=4$. Always log FFT length, weighting rule, and search interval when comparing PHAT code.
 
 ![Figure 28 Time-domain sliding inner product equals frequency-domain conjugate product plus IFFT](../figures_en/fig28_gcc_two_ways.png)
 
@@ -203,7 +209,7 @@ Comparing Maximum Likelihood (ML) weighting with PHAT exposes a clean algebraic 
 
 A two-bin check makes this intuition concrete: suppose two bins share $|G_{12}|=1$, with clean bin 1 at $|\gamma_{12}|^2=0.9$ and noisy bin 2 at $|\gamma_{12}|^2=0.1$. PHAT gives both bins equal weight $1$, whereas ML gives bin 1 weight $0.9/0.1=9$ and bin 2 weight $0.1/0.9\approx 0.111$—an $81\times$ preference for the clean bin. Also note that plugging a single unsmoothed frame directly into SCOT makes $\sqrt{|X_1|^2|X_2|^2}$ identical to $|X_1X_2^*|$; SCOT diverges from per-frame PHAT only under multi-frame statistical averaging.
 
-**Step-by-step derivation of the Hannan–Thomson ML weight** [★★ Advanced derivation; skip to the takeaway on a first pass]. Consider the noisy Knapp–Carter dual-channel model:
+**Step-by-step derivation of the Hannan–Thomson ML weight** [★★ Advanced]. Consider the noisy Knapp–Carter dual-channel model:
 
 $$x_1(t)=s(t-\tau)+v_1(t),\qquad x_2(t)=\alpha s(t)+v_2(t)\quad(\alpha>0),$$
 
@@ -247,12 +253,12 @@ By conjugate symmetry of real signals, the right-hand integral equals $T\int_{-B
 In multi-frame PHAT implementations, also distinguish **normalization order** and **weak-bin denominator protection rules**:
 
 - **PHAT normalization and cross-frame averaging do not commute**: because dividing by $|G|$ is nonlinear, normalizing per frame first and averaging afterward yields a different outcome from averaging cross-spectra first and normalizing afterward. With two real cross-spectral frames $G_1=+1$ and $G_2=-9$, per-frame PHAT gives $+1$ and $-1$, averaging to $0$ (equal-weight cancellation), whereas averaging first yields $-4$ and normalizing then outputs $-1$ (dominated by the high-energy frame).
-- **Differences among three small-denominator protection rules**: let $g_{\max}=\max|G|$ be the peak cross-spectral magnitude for the current pair and $\delta=\varepsilon g_{\max}$ the relative threshold. Three common denominator protection rules are
+- **Differences among three small-denominator protection rules**: let $g_{\max}=\max|G|$ be the peak cross-spectral magnitude for the current pair and $\delta=\varepsilon g_{\max}$ the relative threshold. Three common denominator protection rules produce normalized cross-spectra $\tilde G_{\mathrm{PHAT}}$ as
 
 $$\begin{aligned}
-Q_{\mathrm{add}}&=\frac{G}{|G|+\delta},\\
-Q_{\mathrm{floor}}&=\frac{G}{\max(|G|,\delta)},\\
-Q_{\mathrm{gate}}&=
+\tilde G_{\mathrm{PHAT,add}}&=\frac{G}{|G|+\delta},\\
+\tilde G_{\mathrm{PHAT,floor}}&=\frac{G}{\max(|G|,\delta)},\\
+\tilde G_{\mathrm{PHAT,gate}}&=
 \begin{cases}
 G/|G|,&|G|>\delta,\\
 0,&|G|\le\delta.
@@ -261,7 +267,7 @@ G/|G|,&|G|>\delta,\\
 
 Taking $g_{\max}=1$ and $\delta=0.01$ compares their output magnitudes across four representative cross-spectral amplitudes $g=|G|$:
 
-| Cross-Spectral Magnitude $g=\lvert G\rvert$ | Additive $\lvert Q_{\mathrm{add}}\rvert$ | Denominator Floor $\lvert Q_{\mathrm{floor}}\rvert$ | Hard Gate $\lvert Q_{\mathrm{gate}}\rvert$ |
+| Cross-Spectral Magnitude $g=\lvert G\rvert$ | Additive $\lvert\tilde G_{\mathrm{PHAT,add}}\rvert$ | Denominator Floor $\lvert\tilde G_{\mathrm{PHAT,floor}}\rvert$ | Hard Gate $\lvert\tilde G_{\mathrm{PHAT,gate}}\rvert$ |
 |---:|---:|---:|---:|
 | $1$ | $0.990099$ | $1$ | $1$ |
 | $0.01$ | $0.5$ | $1$ | $0$ |
@@ -285,7 +291,7 @@ If an external convention measures angle from the array axis, replace $\arcsin$ 
 Implementing Eq. (4-4) accurately faces two main precision bottlenecks: **coarse integer sample grids** and **inter-channel phase mismatch**. At $f_s=16\ \mathrm{kHz}$, one sample period is $T_s=62.5\ \mu\mathrm{s}$; for a compact $d=4\ \mathrm{cm}$ spacing, stepping from lag $0$ to lag $1$ jumps directly from $0^\circ$ to $\arcsin(cT_s/d)\approx 32.4^\circ$. Two closed-form subsample refinement methods are standard:
 
 1. **Three-point parabolic local interpolation**: fits a quadratic parabola through an interior integer peak $l^*$ and its adjacent neighbors $R[l^*-1], R[l^*], R[l^*+1]$ to obtain the subsample offset $\Delta l$;
-2. **Frequency-domain $Q$-fold zero-padded real trigonometric interpolation**: for the one-sided cross-spectrum $H_k$ ($k=0,\ldots,N/2$) of an even-$N$ real sequence, DC $k=0$ and the old Nyquist bin $k=N/2$ each appear once in the two-sided spectrum while interior conjugate pairs $k=1,\ldots,N/2-1$ appear in pairs.
+2. **Frequency-domain $U_{\mathrm{zp}}$-fold zero-padded real trigonometric interpolation**: for the one-sided cross-spectrum $H_k$ ($k=0,\ldots,N/2$) of an even-$N$ real sequence, DC $k=0$ and the old Nyquist bin $k=N/2$ each appear once in the two-sided spectrum while interior conjugate pairs $k=1,\ldots,N/2-1$ appear in pairs.
 
 The continuous trigonometric interpolant $g(t)$ (with $t$ in original sample periods) and the three-point parabolic offset are
 
@@ -298,9 +304,9 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 
 If the three-point curvature denominator $D_R$ in Eq. (4-5) is zero, the quadratic fit has no usable vertex. Skip interpolation and keep the integer lag $l^*$.
 
-For $Q$-fold zero-padded interpolation with one-sided `irfft`, halve the old Nyquist coefficient $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ only when the original length $N$ is even and $Q>1$. The old Nyquist bin then becomes an interior positive bin, and `irfft` adds its conjugate partner. Multiply the inverse-transform output by $Q$ to compensate for the $1/(QN)$ normalization in `irfft`.
+For $U_{\mathrm{zp}}$-fold zero-padded interpolation with one-sided `irfft`, halve the old Nyquist coefficient $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ only when the original length $N$ is even and $U_{\mathrm{zp}}>1$. The old Nyquist bin then becomes an interior positive bin, and `irfft` adds its conjugate partner. Multiply the inverse-transform output by $U_{\mathrm{zp}}$ to compensate for the $1/(U_{\mathrm{zp}}N)$ normalization in `irfft`.
 
-Testing $Q=2$ zero-padding on an $N=8$ all-ones one-sided spectrum $H=[1,1,1,1,1]$ (theoretical half-sample value $g(0.5)\approx 0.628417437$) contrasts three variants:
+Testing $U_{\mathrm{zp}}=2$ zero-padding on an $N=8$ all-ones one-sided spectrum $H=[1,1,1,1,1]$ (theoretical half-sample value $g(0.5)\approx 0.628417437$) contrasts three variants:
 
 | Zero-Padding Procedure | $t=0$ (zero lag) | $t=1$ (original sample $1$) | $t=2$ (original sample $2$) |
 |---|---:|---:|---:|
@@ -314,7 +320,7 @@ Only the third row agrees with Eq. (4-5) to $10^{-16}$ across all $16$ half-samp
 
 On a narrow screen, [open the full-size figure](../figures_en/fig12_gcc_phat.png) to trace the waveforms, the correlation peak, and the angle diagram in order.
 
-Let us trace the complete numerical pipeline in Figure 12—from waveform shift through $16\times$ frequency-domain interpolation to angle inversion. The simulation uses a $4096$-sample bandlimited random source over $300$–$6000\ \mathrm{Hz}$, exact frequency-domain fractional delay plus Gaussian white noise of standard deviation $0.05$, and an $8192$-point FFT with $Q=16$ zero-padded interpolation:
+Let us trace the complete numerical pipeline in Figure 12—from waveform shift through $16\times$ frequency-domain interpolation to angle inversion. The simulation uses a $4096$-sample bandlimited random source over $300$–$6000\ \mathrm{Hz}$, exact frequency-domain fractional delay plus Gaussian white noise of standard deviation $0.05$, and an $8192$-point FFT with $U_{\mathrm{zp}}=16$ zero-padded interpolation:
 
 - **Figure 12(a) — Zoomed two-channel waveforms**: Displays the $2.0$–$2.5\ \mathrm{ms}$ window for $d=4\ \mathrm{cm}$ and true $\theta=30^\circ$, where theoretical $\tau_0=d\sin 30^\circ/c=0.02/343\approx 58.309\ \mu\mathrm{s}$ ($\approx 0.933$ samples at $16\ \mathrm{kHz}$). The blue circle curve (Mic 2) arrives earlier, while the red square curve (Mic 1) shifts rightward by roughly $58\ \mu\mathrm{s}$.
 - **Figure 12(b) — GCC-PHAT curve on the $16\times$ refined grid**: Vertical dotted gray lines mark original integer sample ticks ($62.5\ \mu\mathrm{s}$ spacing), and green dash-dotted lines bracket the visible region $\pm d/c\approx\pm 116.6\ \mu\mathrm{s}$. Raw integer peak picking can only choose lag $1$ ($62.5\ \mu\mathrm{s}\Rightarrow 32.4^\circ$); $16\times$ trigonometric interpolation refines the step to $\Delta\tau=62.5/16=3.90625\ \mu\mathrm{s}$, placing the red triangle peak at fine index $15$, $\hat\tau_{12}=15\Delta\tau=58.59375\ \mu\mathrm{s}$ (annotated $58.6\ \mu\mathrm{s}$, or $0.9375$ samples), close to the $58.3\ \mu\mathrm{s}$ true-delay line.
@@ -337,7 +343,7 @@ Inside real rooms, wall reflections superpose a train of delayed, attenuated cop
 
 Figure 13 runs a two-factor experiment separating the joint effects of $T_{60}$ and DRR: at $16\ \mathrm{kHz}$, fix direct-impulse energy at $1$ per channel (true $\tau_{12}=-9$ samples, i.e., $-0.5625\ \mathrm{ms}$), generate independent exponentially decaying random reflection tails of length $1.1T_{60}$ per channel with total tail energy normalized to target $\mathrm{DRR}\in\{+6,\,0,\,-6\}\ \mathrm{dB}$, and sweep $T_{60}\in\{0.1,\,0.4,\,0.8\}\ \mathrm{s}$ across $9$ conditions.
 
-Each cell runs $150$ deterministic-seed trials (full linear convolution cropped to a $1024$-sample $64\ \mathrm{ms}$ frame with zero sensor white noise), applying Eq. (4-3)'s additive protection with fixed floor $10^{-10}$ in the denominator; a trial succeeds if the estimated peak lands within $-9\pm 1$ samples (per-trial logs in [`figure13_gcc_reverb.json`](../codes/chapters/ch04/reports/figure13_gcc_reverb.json)):
+Each cell runs $150$ deterministic-seed trials (full linear convolution cropped to a $1024$-sample $64\ \mathrm{ms}$ frame with zero sensor white noise), applying Eq. (4-3)'s additive protection with fixed floor $10^{-10}$ in the denominator; a trial succeeds if the estimated peak lands within $-9\pm 1$ samples (per-trial records are archived in the [Figure 13 reverberation trial report](../codes/chapters/ch04/reports/figure13_gcc_reverb.json)):
 
 | Target DRR | $T_{60}=0.1\ \mathrm{s}$ | $T_{60}=0.4\ \mathrm{s}$ | $T_{60}=0.8\ \mathrm{s}$ |
 |---|---:|---:|---:|
@@ -359,7 +365,7 @@ Reading all three panels of Figure 13:
 - **Figure 13(b) — Hit rate over $150$ trials with $95\%$ Wilson confidence intervals**: $\mathrm{DRR}=+6\ \mathrm{dB}$ and $0\ \mathrm{dB}$ stay close to $100\%$, while $\mathrm{DRR}=-6\ \mathrm{dB}$ drops to $33\%$–$45\%$ across all three decay times.
 - **Figure 13(c) — Peak-to-median contrast**: vertical axis shows $\max g/(\operatorname{median}|g|+10^{-12})$ (solid markers and shaded bands denote medians and interquartile ranges across $150$ trials), stratifying cleanly across $\mathrm{DRR}=+6,0,-6\ \mathrm{dB}$.
 
-#### Dual-Microphone Multi-Speaker Localization via Time–Frequency Sparsity (WDO / DUET)
+#### Dual-Microphone Multi-Speaker Localization via Time–Frequency Sparsity (WDO / DUET) [★★ Advanced]
 
 A two-microphone GCC-PHAT estimate that keeps one global peak per frame has trouble representing several simultaneous talkers. The time–frequency representation provides another clue. Ideal **W-Disjoint Orthogonality (WDO)** means the sources occupy disjoint sets of time–frequency bins. For some speech signals and analysis windows, most of one talker's energy falls in bins where other talkers are weak. This is a useful approximation ([Yılmaz and Rickard, §III](https://personal.math.ubc.ca/~oyilmaz/preprints/duet_YR.pdf#page=4)).
 
@@ -384,7 +390,11 @@ R^{\mathrm{PHAT}}_{x_ix_j}\!\big(\tau_{ij}(\vec r)\big).\tag{4-6}$$
 
 Here the near-field predicted arrival-time difference is $\tau_{ij}(\vec r)=(d_i(\vec r)-d_j(\vec r))/c$, where $d_m(\vec r)=\|\vec r_m-\vec r\|$ is the Euclidean distance from candidate point $\vec r$ to Microphone $m$. Fixing a non-degenerate range difference for one pair traces one branch of a hyperbola in the plane (§4.4).
 
-Why is Eq. (4-6)—a sum of cross-correlations over distinct pairs $i<j$—called Steered Response **Power**? Expanding the output power of a frequency-domain delay-and-sum beamformer shows the exact link. Let $\tilde X_m(f)=X_m(f)/|X_m(f)|$ be the unit-modulus whitened spectrum of channel $m$, steer the beam to candidate point $\vec r$ with delay-compensation factors $e^{+\mathrm{j}2\pi ft_m(\vec r)}$ obeying $t_i(\vec r)-t_j(\vec r)=\tau_{ij}(\vec r)$, and split $|Y(f,\vec r)|^2$ into $M$ diagonal auto-terms and $M(M-1)$ off-diagonal cross-terms:
+Why is Eq. (4-6)—a sum of cross-correlations over distinct pairs $i<j$—called Steered Response **Power**? Start with just $M=2$ microphones and expand $(a+b)(a^*+b^*)=|a|^2+|b|^2+2\operatorname{Re}\{ab^*\}$. Plugging in delay-compensated whitened spectra $a=\tilde X_1(f)e^{+\mathrm{j}2\pi ft_1(\vec r)}$ and $b=\tilde X_2(f)e^{+\mathrm{j}2\pi ft_2(\vec r)}$ with $t_1-t_2=\tau_{12}(\vec r)$ yields
+
+$$|a+b|^2=\underbrace{|a|^2+|b|^2}_{2\text{ (position-independent)}}+2\operatorname{Re}\!\Bigl\{\tilde X_1(f)\tilde X_2^*(f)e^{+\mathrm{j}2\pi f\tau_{12}(\vec r)}\Bigr\}.$$
+
+The first two squares form a flat constant $2$ independent of $\vec r$, while the cross-term integrates over frequency to twice the dual-mic GCC-PHAT. Extending directly to $M$ microphones with $\tilde X_m(f)=X_m(f)/|X_m(f)|$ splits $|Y(f,\vec r)|^2$ into $M$ diagonal auto-terms and $M(M-1)$ off-diagonal cross-terms:
 
 $$\begin{aligned}
 |Y(f,\vec r)|^2
@@ -400,21 +410,23 @@ The first term $\sum_{m=1}^M|\tilde X_m(f)|^2$ does not depend on candidate coor
 
 #### Geometric Prediction, Discrete Implementation, and Acceleration Families
 
-When candidate point $\vec r$ coincides with the true source, all $B=M(M-1)/2$ microphone pairs hit their direct-path peaks simultaneously and add constructively; at wrong points, even if an isolated pair grazes a reflection side peak, the remaining pairs disagree. Deferring hard peak picking until after cross-pair spatial aggregation is why SRP-PHAT outperforms two-stage TDOA under reverberation; see [§9.4](09_source-tracking.md#sec-9-4) for feeding multi-peak extractions into a tracker.
+A concrete living-room example shows how multi-pair voting rescues a fooled pair. Take $4$ microphones in a rectangle ($6$ pairs) with a talker at $0^\circ$ and a strong glass-wall reflection at $+45^\circ$. Suppose pair $(1,2)$ scores $0.70$ at $0^\circ$ but hits a false $0.85$ peak at $+45^\circ$; single-pair GCC-PHAT jumps to $+45^\circ$.
 
-The teaching implementation [`doa.py::srp_phat`](../codes/chapters/ch04/core/doa.py) performs far-field azimuth scanning by summing cross-terms directly over the supplied $F$ nonnegative frequency bins and $L$ STFT frames, using far-field plane-wave predicted delays $\tau_{ij}(\theta)=-(\vec r_i-\vec r_j)^\top\vec u(\theta)/c$. Writing $G_{ij}(k,\ell)=X_i(k,\ell)X_j^*(k,\ell)$:
+The other $5$ pairs have different orientations, so the reflection scatters to an average score of $0.25$ at $+45^\circ$ while all five score $0.75$ at $0^\circ$. Summing all $6$ pairs yields $0.70+5\times 0.75=\mathbf{4.45}$ at $0^\circ$ versus $0.85+5\times 0.25=\mathbf{2.10}$ at $+45^\circ$, recovering the true direction; see [§9.4](09_source-tracking.md#sec-9-4) for feeding multi-peak extractions into a tracker.
+
+The reference [SRP-PHAT implementation](../codes/chapters/ch04/core/doa.py) (`srp_phat`) performs far-field azimuth scanning by summing cross-terms directly over the supplied $F$ nonnegative frequency bins and $L$ STFT frames, using far-field plane-wave predicted delays $\tau_{ij}(\theta)=-(\vec r_i-\vec r_j)^\top\vec u(\theta)/c$. Writing $G_{ij}(k,\ell)=X_i(k,\ell)X_j^*(k,\ell)$ and normalized cross-spectra $\tilde G_{\mathrm{PHAT},ij}(k,\ell)$ (shortened to $G,\tilde G_{\mathrm{PHAT}}$ inside the equation):
 
 $$\begin{aligned}
 g_{ij}&=\max_{k,\ell}|G_{ij}(k,\ell)|,\\
-Q&=\begin{cases}
+\tilde G_{\mathrm{PHAT}}&=\begin{cases}
 G/|G|,&|G|>\varepsilon g_{ij},\\
 0,&\text{otherwise},
 \end{cases}\\
-\overline Q_{ij}(k)&=\frac1L\sum_{\ell=1}^L Q_{ij}(k,\ell),\\
+\overline G_{\mathrm{PHAT},ij}(k)&=\frac1L\sum_{\ell=1}^L \tilde G_{\mathrm{PHAT},ij}(k,\ell),\\
 \tau_{ij}(\theta)&=-\frac{(\vec r_i-\vec r_j)^\top\vec u(\theta)}{c},\\
 v_{ij}(k,\theta)&=e^{+\mathrm{j}2\pi f_k\tau_{ij}(\theta)},\\
 C_{ij}(\theta)&=\frac1F\sum_{k=1}^F
-\operatorname{Re}\{\overline Q_{ij}v_{ij}\},\\
+\operatorname{Re}\{\overline G_{\mathrm{PHAT},ij}v_{ij}\},\\
 S(\theta)&=\frac1B\sum_{i<j}C_{ij}(\theta).
 \end{aligned}\tag{4-7}$$
 
@@ -459,7 +471,7 @@ Convert each pair's true delay to samples via $\delta_{ij}=(d_i-d_j)/0.0214375$:
 | $(2,4)$ | $+0.8451$ | $+1.0152$ | $+0.1701$ | $0.9531$ |
 | $(3,4)$ | $+1.4981$ | $+1.3329$ | $-0.1652$ | $0.9557$ |
 
-**Result and failure boundary**: Candidate A attains the full score $6.0000$; Candidate B sums (without intermediate rounding) to $5.6392$. Even though B sits nearly two meters from the true source, its similar azimuth combined with the tiny $5\ \mathrm{cm}$ diagonal aperture keeps its score at $94\%$ of the peak. By contrast, a candidate in another quadrant at $(-1.0,1.5)\ \mathrm{m}$ contributes roughly $0.12,0.83,0.10,0.05,0.86,0.12$, dropping the total to $2.08$. Clearly, centimeter-scale arrays have poor radial range sensitivity and depend heavily on subsample delay interpolation.
+**Result and failure boundary**: Candidate A attains the full score $6.0000$; Candidate B sums (without intermediate rounding) to $5.6392$. Even though B sits nearly two meters from the true source, its similar azimuth combined with the tiny $5\ \mathrm{cm}$ diagonal aperture keeps its score at $94\%$ of the peak. By contrast, a candidate in another quadrant at $(-1.0,1.5)\ \mathrm{m}$ contributes roughly $0.12,0.83,0.10,0.05,0.86,0.12$, dropping the total to $2.08$. Consequently, centimeter-scale arrays have poor radial range sensitivity and depend heavily on subsample delay interpolation.
 
 ![Figure 14 SRP-PHAT spatial grid accumulation](../figures_en/fig14_srp_grid.png)
 
@@ -475,6 +487,15 @@ Sharpening localization along range requires expanding the array aperture. Figur
 With $1024$-sample windows and a $512$-sample hop, $20$ complete frames fall inside this interval. Using their $375$–$3000\ \mathrm{Hz}$ bins to scan $-90^\circ$ to $+90^\circ$ in $1^\circ$ steps (measured clockwise from the array's $+y$ axis toward $+x$) places the peak at $+34^\circ$, compared with $+33.64^\circ$ from optical motion capture expressed in array coordinates (optical data serve only as the reference check; the sector and single-speaker interval are given).
 
 Pass $+34^\circ$ to the [recording comparison in Chapter 5 §5.4](05_beamforming.md#sec-5-4) and score it on another A-only excerpt and a B-only excerpt from the same recording. Because the scan estimates horizontal azimuth, that comparison also checks what happens when the beamformer uses measured source-to-microphone distances instead.
+
+You can listen directly to this **LOCATA 15-mic real-room localization and steering case** bundled with the repository ($48\ \mathrm{kHz}$, shared export gain $4$; see [dataset notice](../assets/readme/cases/locata/NOTICE.txt) and [level plot](../assets/readme/cases/locata/levels-en.svg)) to hear how passing an accurate DOA estimate to delay-and-sum and MVDR progressively suppresses interferer B:
+
+| Real 15-Mic Audio Clip | Localization & Steering Role | 300–3400 Hz Interferer-Only Reduction vs. Raw Mic |
+|---|---|---:|
+| [1. Raw Single Mic](../assets/readme/cases/locata/before.wav) | Reference channel 7 (talkers A, B, and room reverb) | `0.00 dB` baseline |
+| [2. 15-Mic Delay-and-Sum](../assets/readme/cases/locata/after.wav) | Steered to talker A's estimated azimuth | `8.96 dB` reduction |
+| [3. 15-Mic Loaded MVDR](../assets/readme/cases/locata/mvdr.wav) | Distortionless toward A with an adaptive null on B | `16.38 dB` reduction |
+| [4. Full-Band MVDR + Postfilter](../assets/readme/cases/locata/focus.wav) | Adds a B-direction monitor branch for extra attenuation | `21.90 dB` reduction |
 
 > When direct-path TDOAs for every pair have already been reliably extracted and associated with a single source, we can switch to the algebraic two-stage geometric solvers of Section 4.4.
 
@@ -527,7 +548,7 @@ In external software measuring azimuth counterclockwise from $+x$, $\varphi=\ope
 
 Placing the source along $\vec u_{\mathrm{ref}}$ at near-field range $L=2\ \mathrm{m}$ yields spherical-wave delays from Eq. (4-8) of $\tau_{21}\approx 0.059175\ \mathrm{ms}$ and $\tau_{31}\approx 0.083036\ \mathrm{ms}$, exceeding the far-field values by only $1.49\%$ and $0.70\%$ (shrinking to $0.30\%$ and $0.14\%$ at $L=10\ \mathrm{m}$), confirming that centimeter-scale arrays can safely use the plane-wave model at medium-to-far range.
 
-#### Chan's Two-Step Closed-Form Weighted Solver and Local Iteration
+#### Chan's Two-Step Closed-Form Weighted Solver and Local Iteration [★★ Advanced]
 
 **Route 1 — Chan's Two-Step Closed-Form Weighted Least Squares**. The hyperbolic system Eq. (4-8) is nonlinear because of the square roots $\|\vec p-\vec r_i\|$. The clever idea of [Chan and Ho (*IEEE TSP*, 1994)](https://doi.org/10.1109/78.301830) splits the problem into two linear passes: Stage 1 temporarily treats the unknown reference range $R_1=\|\vec p-\vec r_1\|$ as an extra variable so squaring cancels $\|\vec p\|^2$ identically; Stage 2 then re-imposes the geometric constraint $R_1^2=\|\vec p-\vec r_1\|^2$ via a second linear weighted least-squares step.
 
@@ -546,20 +567,20 @@ $$\begin{aligned}
 
 Check our toy example: the left-hand side evaluates to $(-1,0)\cdot(0,1)-(\sqrt{2}-1)\cdot 1=1-\sqrt{2}$, and the right-hand side evaluates to $\tfrac12\big((\sqrt{2}-1)^2+0-1\big)=\tfrac12(3-2\sqrt{2}-1)=1-\sqrt{2}$—an exact match.
 
-Define the augmented unknown vector $\vec\xi_1=[\vec p^\top,R_1]^\top$ (avoiding $\vec\theta$ to prevent collision with azimuth) and $(M-1)\times(D+1)$ design matrix with rows $\mathbf G_{i-1,:}=[(\vec r_1-\vec r_i)^\top,-b_i]$ so $\mathbf G\vec\xi_1=\vec h$. Together with Stage 2's quadratic refinement, the complete two-stage WLS equations are
+Define the augmented unknown vector $\vec\xi_1=[\vec p^\top,R_1]^\top$ (avoiding $\vec\theta$ to prevent collision with azimuth) and $(M-1)\times(D+1)$ design matrix with rows $\mathbf G_{i-1,:}=[(\vec r_1-\vec r_i)^\top,-b_i]$ so $\mathbf G\vec\xi_1=\vec h$. To avoid colliding with the ESPRIT rotational operator $\boldsymbol\Psi$ in §4.6.2, we denote Chan's two-stage weighting covariance matrices by $\mathbf W_{\mathrm{Chan}}$ and $\mathbf W'_{\mathrm{Chan}}$:
 
 $$\begin{aligned}
 (\vec r_1-\vec r_i)^\top\vec p-b_iR_1&=h_i,\\
 h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
-\hat{\vec\xi}_1&=(\mathbf G^\top\boldsymbol\Psi^{-1}\mathbf G)^{-1}\mathbf G^\top\boldsymbol\Psi^{-1}\vec h,\\
-\boldsymbol\Psi&=c^2\mathbf B\mathbf Q\mathbf B,\\
+\hat{\vec\xi}_1&=(\mathbf G^\top\mathbf W_{\mathrm{Chan}}^{-1}\mathbf G)^{-1}\mathbf G^\top\mathbf W_{\mathrm{Chan}}^{-1}\vec h,\\
+\mathbf W_{\mathrm{Chan}}&=c^2\mathbf B\mathbf Q\mathbf B,\\
 \mathbf G_2\begin{bmatrix}\delta_x^2\\\delta_y^2\end{bmatrix}&\approx\vec y_2,\\
-\boldsymbol\Psi'&=4\mathbf B'\operatorname{Cov}(\hat{\vec\xi}_1)\mathbf B'.
+\mathbf W'_{\mathrm{Chan}}&=4\mathbf B'\operatorname{Cov}(\hat{\vec\xi}_1)\mathbf B'.
 \end{aligned}\tag{4-9}$$
 
 Unpacking the error propagation and weighting matrices of both stages in Eq. (4-9):
 
-1. **Stage-1 weighting matrix $\boldsymbol\Psi$ and sensor threshold**: In 2D, $\vec\xi_1=[p_x,p_y,R_1]^\top$ has $3$ unknowns, requiring $M\ge 4$ microphones ($M\ge 5$ in 3D). Write noisy range differences as $b_i=b_i^0+c\,\delta\tau_i$, where $\delta\tau_i$ is the TDOA error and true values obey $b_i^0+R_1^0=d_i^0$. Substituting into the stage-1 equation residual $\psi_i=h_i-\mathbf G_{i-1,:}\vec\xi_1^0$ and subtracting the exact noiseless identity yields
+1. **Stage-1 weighting matrix $\mathbf W_{\mathrm{Chan}}$ and sensor threshold**: In 2D, $\vec\xi_1=[p_x,p_y,R_1]^\top$ has $3$ unknowns, requiring $M\ge 4$ microphones ($M\ge 5$ in 3D). Write noisy range differences as $b_i=b_i^0+c\,\delta\tau_i$, where $\delta\tau_i$ is the TDOA error and true values obey $b_i^0+R_1^0=d_i^0$. Substituting into the stage-1 equation residual $\psi_i=h_i-\mathbf G_{i-1,:}\vec\xi_1^0$ and subtracting the exact noiseless identity yields
 
     $$\begin{aligned}
     \psi_i&=\tfrac12\big(b_i^2-(b_i^0)^2\big)+(b_i-b_i^0)R_1^0\\
@@ -567,9 +588,9 @@ Unpacking the error propagation and weighting matrices of both stages in Eq. (4-
     &=c\,d_i^0\,\delta\tau_i+\tfrac{1}{2}c^2(\delta\tau_i)^2\approx c\,d_i^0\,\delta\tau_i.
     \end{aligned}$$
 
-    In vector form $\vec\psi\approx c\mathbf B\,\delta\vec\tau$, where $\mathbf Q=\mathbb{E}[\delta\vec\tau\,\delta\vec\tau^\top]$ is the $(M-1)\times(M-1)$ TDOA measurement error covariance and $\mathbf B=\operatorname{diag}(d_2^0,\ldots,d_M^0)$ holds true source-to-microphone distances. Forming the outer-product expectation gives $\boldsymbol\Psi=\mathbb{E}[\vec\psi\vec\psi^\top]\approx c^2\mathbf B\mathbf Q\mathbf B$, with units $\mathrm{m}^4$ matching $h_i^2$.
+    In vector form $\vec\psi\approx c\mathbf B\,\delta\vec\tau$, where $\mathbf Q=\mathbb{E}[\delta\vec\tau\,\delta\vec\tau^\top]$ is the $(M-1)\times(M-1)$ TDOA measurement error covariance and $\mathbf B=\operatorname{diag}(d_2^0,\ldots,d_M^0)$ holds true source-to-microphone distances. Forming the outer-product expectation gives $\mathbf W_{\mathrm{Chan}}=\mathbb{E}[\vec\psi\vec\psi^\top]\approx c^2\mathbf B\mathbf Q\mathbf B$, with units $\mathrm{m}^4$ matching $h_i^2$.
 
-    Because $d_i^0$ are initially unknown, implementations first compute a preliminary estimate $\hat{\vec\xi}_1^{(0)}$ using $\boldsymbol\Psi\approx\mathbf Q$, form $\hat{\mathbf B}$ from its implied distances, and run one refinement pass with $\hat{\boldsymbol\Psi}=c^2\hat{\mathbf B}\mathbf Q\hat{\mathbf B}$, simultaneously obtaining the covariance estimate $\operatorname{Cov}(\hat{\vec\xi}_1)\approx(\mathbf G^\top\hat{\boldsymbol\Psi}^{-1}\mathbf G)^{-1}$.
+    Because $d_i^0$ are initially unknown, implementations first compute a preliminary estimate $\hat{\vec\xi}_1^{(0)}$ using $\mathbf W_{\mathrm{Chan}}\approx\mathbf Q$, form $\hat{\mathbf B}$ from its implied distances, and run one refinement pass with $\hat{\mathbf W}_{\mathrm{Chan}}=c^2\hat{\mathbf B}\mathbf Q\hat{\mathbf B}$, simultaneously obtaining the covariance estimate $\operatorname{Cov}(\hat{\vec\xi}_1)\approx(\mathbf G^\top\hat{\mathbf W}_{\mathrm{Chan}}^{-1}\mathbf G)^{-1}$.
 
 2. **Stage-2 quadratic constraint and square-root failure boundary**: Stage 1 treats $R_1$ and $\vec p$ as independent variables, so noisy solutions violate $R_1^2=\|\vec p-\vec r_1\|^2$. Define relative coordinates $\vec\delta=\vec p-\vec r_1=[\delta_x,\delta_y]^\top$ and stack the squared Stage-1 estimates into $\vec y_2=[(\hat\delta_x^{(1)})^2,\,(\hat\delta_y^{(1)})^2,\,(\hat R_1^{(1)})^2]^\top$. Denoting Stage-1 error by $\vec e_1=[e_x,e_y,e_R]^\top$, expand each squared difference:
 
@@ -580,11 +601,11 @@ Unpacking the error propagation and weighting matrices of both stages in Eq. (4-
     &\approx 2R_1^0 e_R.
     \end{aligned}$$
 
-    Defining the diagonal error-propagation matrix $\mathbf B'=\operatorname{diag}(\hat\delta_x^{(1)},\hat\delta_y^{(1)},\hat R_1^{(1)})$, the stage-2 residual obeys $\vec\psi'\approx 2\mathbf B'\vec e_1$, introducing the factor $2^2=4$ in $\boldsymbol\Psi'=4\mathbf B'\operatorname{Cov}(\hat{\vec\xi}_1)\mathbf B'$.
+    Defining the diagonal error-propagation matrix $\mathbf B'=\operatorname{diag}(\hat\delta_x^{(1)},\hat\delta_y^{(1)},\hat R_1^{(1)})$, the stage-2 residual obeys $\vec\psi'\approx 2\mathbf B'\vec e_1$, introducing the factor $2^2=4$ in $\mathbf W'_{\mathrm{Chan}}=4\mathbf B'\operatorname{Cov}(\hat{\vec\xi}_1)\mathbf B'$.
 
-    Solving WLS under $\boldsymbol\Psi'$ for $[\widehat{\delta_x^2},\widehat{\delta_y^2}]^\top$, taking square roots with signs copied from Stage 1, and adding back $\vec r_1$ approaches the near-field CRLB at low noise.
+    Solving WLS under $\mathbf W'_{\mathrm{Chan}}$ for $[\widehat{\delta_x^2},\widehat{\delta_y^2}]^\top$, taking square roots with signs copied from Stage 1, and adding back $\vec r_1$ approaches the near-field CRLB at low noise.
 
-    Two practical **engineering failure modes** bound Stage 2: first, when a source approaches a reference coordinate axis ($\hat\delta_x^{(1)}\to 0$ or $\hat\delta_y^{(1)}\to 0$), $\mathbf B'$ and $\boldsymbol\Psi'$ become singular and the quadratic error term $e_k^2$ is no longer negligible; second, strong noise or near-axis geometry can drive $\widehat{\delta_k^2}<0$, causing real square roots to fail. Both regimes require regularizing or pseudoinverting $\boldsymbol\Psi'$, or keeping Stage 1 and refining via Levenberg–Marquardt iteration below.
+    Two practical **engineering failure modes** bound Stage 2: first, when a source approaches a reference coordinate axis ($\hat\delta_x^{(1)}\to 0$ or $\hat\delta_y^{(1)}\to 0$), $\mathbf B'$ and $\mathbf W'_{\mathrm{Chan}}$ become singular and the quadratic error term $e_k^2$ is no longer negligible; second, strong noise or near-axis geometry can drive $\widehat{\delta_k^2}<0$, causing real square roots to fail. Both regimes require regularizing or pseudoinverting $\mathbf W'_{\mathrm{Chan}}$, or keeping Stage 1 and refining via Levenberg–Marquardt iteration below.
 
 **Route 2 — Taylor-series local linearization (Gauss–Newton / Levenberg–Marquardt iteration)**. When only the minimum sensor count is available (e.g., $3$ mics in 2D) or a coarse grid initialization $\vec p$ exists, stack measured range differences $\vec z=[c\tau_{21},\ldots,c\tau_{M1}]^\top$, predictions $h_{i-1}(\vec p)=d_i(\vec p)-d_1(\vec p)$, and residuals $\boldsymbol\varepsilon=\vec z-\vec h(\vec p)$ (measured minus predicted).
 
@@ -653,7 +674,7 @@ Evaluating $J$ on a $3\times 3$ grid for observations $\boldsymbol\delta^{\mathr
 
 **Result and unobservability boundary**: The grid zeroes out uniquely at $(0.20\ \mathrm{m},30^\circ)$, yet along $\theta=30^\circ$ the mismatch jumps $6.8\ \mu\mathrm{s}$ from $0.20\ \mathrm{m}$ to $0.50\ \mathrm{m}$ and only another $3.4\ \mu\mathrm{s}$ from $0.50\ \mathrm{m}$ to $2.00\ \mathrm{m}$. Because $\partial\tau/\partial r$ decays as $O(1/r^2)$, once range greatly exceeds array aperture, the cost valley flattens into a long trough and the system should honestly report "range unobservable; outputting DOA only."
 
-**Unified inverse-range $\rho = 1/r$ near- and far-field parameterization**. The $O(1/r^2)$ sensitivity decay also explains why parameterizing directly by metric range $r\in[r_{\min},\infty)$ suffers from unbounded truncation and vanishing Jacobians as $r\to\infty$. Replacing range with **inverse range (wavefront curvature)** $\rho = 1/r \ge 0$ (in $\mathrm{m}^{-1}$) puts both regimes on one compact chart.
+**Unified inverse-range $\rho = 1/r$ near- and far-field parameterization**. The $O(1/r^2)$ sensitivity decay also explains why parameterizing directly by metric range $r\in[r_{\min},\infty)$ suffers from unbounded truncation and vanishing Jacobians as $r\to\infty$. Replacing distance with **wavefront curvature (inverse range)** $\rho = 1/r \ge 0$ (in $\mathrm{m}^{-1}$) packs infinity into a compact box. Much like the distant ocean horizon looks flat ($\rho=0$) while a basketball held up close curves sharply ($r=0.2\ \mathrm{m}\Rightarrow\rho=5\ \mathrm{m}^{-1}$), the bounded box $\rho\in[0,5]\ \mathrm{m}^{-1}$ spans from $20\ \mathrm{cm}$ to an ideal plane wave without arbitrary range cutoffs or vanishing gradients.
 
 Taking the array center at $\vec r_0 = \vec 0$ and unit look vector $\vec u$ toward the source $\vec p = \vec u/\rho$, the exact spherical distance from microphone $m$ is
 
@@ -764,7 +785,11 @@ Subspace methods orthogonally decompose the $M$-dimensional observation space in
 
 #### 4.6.1 MUSIC and Coherent Multipath Spatial Smoothing (FBSS)
 
-**Three steps of MUSIC (Multiple Signal Classification)**, originally formulated by [Schmidt (*IEEE TAP*, 1986)](https://doi.org/10.1109/TAP.1986.1143830):
+**Three steps of MUSIC (Multiple Signal Classification)**, originally formulated by [Schmidt (*IEEE TAP*, 1986)](https://doi.org/10.1109/TAP.1986.1143830). Before reading the matrix proof, picture a 3D room for $M=3$ microphones and $K=2$ uncorrelated sources. The two true steering vectors span the room's 2D floor—the **signal subspace**—while the vertical plumb line rising straight to the ceiling is the remaining 1D **noise subspace**.
+
+Scanning candidate angle $\theta$ is like waving a fixed-length stick (candidate steering vector $\vec a(\theta)$) around the room and measuring its **shadow length** $\|\mathbf E_n^H\vec a(\theta)\|_2$ on that vertical plumb line. The instant the stick lies flat on the floor (hitting a true source direction), its shadow collapses to $0$; inverting the squared shadow turns that zero denominator into a razor-thin spike. Tilting the stick off the floor leaves a nonzero shadow and drops the curve back to a low baseline (in $\mathbb C^M$, perpendicularity means zero Hermitian inner product).
+
+Turning that geometric picture into an algorithm gives the three steps of MUSIC:
 
 1. Perform Hermitian eigendecomposition on the $M\times M$ sample covariance $\hat{\mathbf R}_{xx}$ with eigenvalues ordered **descending**: the leading $K$ eigenvectors span the **signal subspace** $\mathbf E_s\in\mathbb C^{M\times K}$, and the trailing $M-K$ eigenvectors span the **noise subspace** $\mathbf E_n\in\mathbb C^{M\times(M-K)}$ (requiring $K<M$);
 2. Under an ideal array manifold and spatially white noise, every true steering vector lies strictly inside the signal subspace and is orthogonal to the noise subspace;
@@ -824,7 +849,9 @@ Figure 95 illustrates both core subspace mechanisms side by side: under ideal wh
 3. **Check true direction $0^\circ$**: $\vec a^H(0^\circ)\vec e_2=0$ and $\vec a^H(0^\circ)\vec e_3=0$; the denominator vanishes identically and the pseudospectrum diverges to infinity.
 4. **Compare off-source angle $30^\circ$**: With $\vec a_{30}=[1,+\mathrm{j},-1]^\top$, $\vec a_{30}^H\vec e_2=(1+\mathrm{j})/\sqrt 2$ (squared modulus $1$) and $\vec a_{30}^H\vec e_3=(3-\mathrm{j})/\sqrt 6$ (squared modulus $5/3$), so the denominator equals $8/3$ and $P_{\mathrm{MU}}(30^\circ)=3/8=0.375$.
 
-**Coherent multipath rank collapse and Forward–Backward Spatial Smoothing (FSS / FBSS)**. When a reflection is a delayed copy of direct sound, $S_2(f)=q(f)S_1(f)$, normalizing direct-path power to $\mathbb E[|S_1(f)|^2]=1$ yields source covariance $\mathbf R_{ss}=\begin{bmatrix}1&q^*\\q&|q|^2\end{bmatrix}$ with determinant $|q|^2-|q|^2=0$ and rank $1$. Both directions merge into one composite vector and standard MUSIC fails ([E04-20](#e04-20) shows a dual-mic coherent-reflection counterexample spawning a false peak at $14.48^\circ$).
+**Coherent multipath rank collapse and Forward–Backward Spatial Smoothing (FSS / FBSS)**. When a reflection is a delayed copy of direct sound, $S_2(f)=q(f)S_1(f)$, normalizing direct-path power to $\mathbb E[|S_1(f)|^2]=1$ yields source covariance $\mathbf R_{ss}=\begin{bmatrix}1&q^*\\q&|q|^2\end{bmatrix}$ with determinant $|q|^2-|q|^2=0$ and rank $1$. Both directions merge into one composite vector and standard MUSIC fails.
+
+In practice, this collapse is deceptively convincing: consider two half-wavelength mics receiving equal-amplitude in-phase $0^\circ$ direct sound plus a $30^\circ$ specular reflection ($\vec v=[2,\,1+\mathrm{j}]^\top$). Single-frequency covariance still has strict rank $1$, unit coherence magnitude, and eigenvalue ratio $61$ under $0.1\mathbf I_2$ white noise—looking just like a clean single source—yet single-source MUSIC places a $17.49$ false peak at **$14.48^\circ$** while both true angles score only $3.0$ (full calculation and WAV check in [E04-20](#e04-20)). High single-bin coherence never rules out a strong specular reflection.
 
 How do we break that phase lock? Intuitively, slicing a uniform linear array into overlapping shifted subarrays advances each incoming wave by an *angle-dependent* phase step from one subarray to the next; averaging subarray covariances decorrelates the locked cross-terms and reopens a full-rank signal subspace.
 
@@ -972,9 +999,13 @@ $$\begin{aligned}
 =\zeta_k(\mathbf T^{-1}\vec e_k).
 \end{aligned}$$
 
-Thus $\boldsymbol\Psi$ and $\mathbf D$ share the exact same $K$ complex eigenvalues $\zeta_1,\ldots,\zeta_K$ (even though $\boldsymbol\Psi$ is generally non-unitary under a non-orthogonal basis; see [E04-13](#e04-13)).
+Thus $\boldsymbol\Psi$ and $\mathbf D$ share the exact same $K$ complex eigenvalues $\zeta_1,\ldots,\zeta_K$. A concrete $4$-mic check makes both basis invariance and spacing aliasing vivid: with dual sources at $\mp 30^\circ$ ($\mathbf D=\operatorname{diag}(-\mathrm{j},+\mathrm{j})$) mixed by non-orthogonal $\mathbf T=\begin{bmatrix}1&1\\0&1\end{bmatrix}$, the shift operator $\boldsymbol\Psi=\begin{bmatrix}-\mathrm{j}&-2\mathrm{j}\\0&+\mathrm{j}\end{bmatrix}$ is non-unitary yet keeps exact eigenvalues $\mp\mathrm{j}$ and recovers $\mp 30^\circ$. Widening spacing to $d=\lambda$, however, silently folds a $40^\circ$ source onto $-20.93^\circ$ with healthy matrix conditioning—geometric aliasing must be prevented at array design time (worked details in [E04-13](#e04-13)).
 
 Using the principal branch $\arg\hat\zeta_k\in(-\pi,\pi]$ distinguishes both endfire directions on the closed angular interval when $\Delta d<\lambda/2$; at $\Delta d=\lambda/2$ the two endpoints share phase $\pi$; avoid taking $|\arg\hat\zeta_k|$, which collapses left and right angles, and negate the right-hand side of Eq. (4-21) if the two subarrays are swapped.
+
+![Figure 141 root-MUSIC unit-circle rooting and ESPRIT dual-subarray shift invariance](../figures_en/fig141_root_music_esprit_geometry.png)
+
+Figure 141 places both grid-free subspace geometries side by side. The left panel shows root-MUSIC on the complex Z-plane: true sources appear as conjugate-reciprocal root pairs hugging $|z|=1$ whose phase angles invert directly to azimuths, while spurious noise roots sit well away from the circle. The right panel illustrates ESPRIT partitioning a ULA into two overlapping subarrays shifted by $\Delta d$; their signal-subspace blocks differ only by the directional phase-rotation matrix $\mathbf D$, allowing closed-form angle recovery from the eigenvalues of a $K\times K$ matrix.
 
 **Least-Squares (LS) vs. Total Least-Squares (TLS) ESPRIT**. Under finite noisy snapshots, both $\mathbf E_{s1}$ and $\mathbf E_{s2}$ are perturbed. LS-ESPRIT attributes all error to $\mathbf E_{s2}$ and minimizes $\|\mathbf E_{s2}-\mathbf E_{s1}\boldsymbol\Psi\|_F^2$, giving $\mathbf E_{s1}^{+}\mathbf E_{s2}$.
 
@@ -995,7 +1026,7 @@ When slicing overlapping subarrays in code (e.g., `E_s[:-1]` and `E_s[1:]`), cop
 
 The key idea is to take a discrete Fourier transform around the circle into **phase-mode beamspace**, then divide out the frequency-dependent cylindrical Bessel radial gain so azimuth $\varphi$ becomes a uniform Vandermonde phase progression $e^{-\mathrm{j}n\varphi}$ across mode order $n$. For first-order modes $n\in\{-1,0,+1\}$, the equalized steering vector is approximately $[e^{+\mathrm{j}\varphi},1,e^{-\mathrm{j}\varphi}]^\top$, whose adjacent rows differ by the exact scalar shift $e^{-\mathrm{j}\varphi}$—identical to a 3-element ULA.
 
-Starting from the Jacobi–Anger expansion $a_m(\varphi)=\sum_{\ell=-\infty}^{\infty}\mathrm{j}^\ell J_\ell(\kappa r)e^{\mathrm{j}\ell(\gamma_m-\varphi)}$ and applying discrete circular-harmonic transform rows $f_{n,m}=\frac{1}{M}e^{-\mathrm{j}n\gamma_m}$:
+Starting from the Jacobi–Anger expansion $a_m(\varphi)=\sum_{\ell=-\infty}^{\infty}\mathrm{j}^\ell J_\ell(\kappa r)e^{\mathrm{j}\ell(\gamma_m-\varphi)}$ (using temporary $0$-based sensor indexing $m=0,1,\ldots,M-1$ per Convention N1 to match the circular DFT) and applying discrete circular-harmonic transform rows $f_{n,m}=\frac{1}{M}e^{-\mathrm{j}n\gamma_m}$:
 
 $$\begin{aligned}
 b_n(\varphi)
@@ -1174,6 +1205,10 @@ a_k&=\frac{1}{M-k}\sum_{i=k+1}^{M}\hat\lambda_i,\\
 g_k&=\left(\prod_{i=k+1}^{M}\hat\lambda_i\right)^{1/(M-k)}.
 \end{aligned}\tag{4-28}$$
 
+Why does dividing the tail's arithmetic mean $a_k$ by its geometric mean $g_k$ test whether the noise floor is flat? Spatially white noise puts equal power along every noise axis, so the true tail eigenvalues form a level plateau. By the AM–GM inequality, $a_k/g_k\ge 1$ always holds, and **$a_k/g_k=1$ (zero log-mismatch) if and only if every tail eigenvalue is identical**.
+
+A quick mental check illustrates this: a flat tail $[1,1]$ gives $a/g=1/1=1$, whereas leaving a power-$9$ signal inside the tail as $[9,1]$ raises the arithmetic mean to $5$ against geometric mean $3$, pushing $a/g=5/3\approx 1.67$ ($\ln(5/3)\approx 0.51$). AIC and MDL sweep the cut point $k$ rightward until flattening the tail saves less mismatch than the added parameter penalty. We now derive that mismatch strictly via maximum likelihood.
+
 Given $N$ i.i.d. circularly symmetric complex Gaussian snapshots $\vec x_1,\ldots,\vec x_N\sim\mathcal{CN}(\vec 0,\mathbf R_k)$ with sample covariance $\hat{\mathbf R}_{xx}=\frac{1}{N}\sum_{n=1}^N\vec x_n\vec x_n^H$, applying [Chapter 0 §0.5.1](00_math-foundations.md#sec-0-5-1) and the cyclic trace trick $\vec x_n^H\mathbf R_k^{-1}\vec x_n=\operatorname{tr}(\mathbf R_k^{-1}\vec x_n\vec x_n^H)$ gives the joint negative log-likelihood:
 
 $$\begin{aligned}
@@ -1259,13 +1294,23 @@ From $k=2$ to $k=3$, AIC's fit drop $2F_2\approx 8.16$ exceeds its penalty jump 
 
 Spatially colored noise, coherent rank collapse (requiring spatial smoothing with an upper bound $K_{\max}$), and heavily overlapped STFT frames all violate the i.i.d. white-noise assumption; repeated-trial evaluations appear in Exercises [E04-05](#e04-05) and [E04-06](#e04-06).
 
+![Figure 142 Direct-path dominance (DPD) under reverberation and AIC/MDL source-count elbows](../figures_en/fig142_dpd_reverb_aic_mdl.png)
+
+Figure 142 pairs the two front-end subspace gates side by side. The left panel contrasts the local singular-value ratio (DPD) distributions of direct-dominated versus reverberant frames, showing how screening out low-ratio bins stabilizes bearing estimates. The right panel links the descending sample eigenvalue staircase to the AIC and MDL score curves, highlighting the valley elbow at the true source count $K$ where fit gains level off while complexity penalties keep climbing. Try switching between *Coherent Reflection Collapse* and *Mismatched Source Count K* in the [DOA Estimation & Spatial Spectrum Sandbox](../assets/readme/lab/doa-lab.html?lang=en) to observe eigenvalues, MDL counts, and MUSIC peaks update together.
+
 > From GCC and SRP to beam scanning and subspace methods, every estimator so far relied on explicit propagation physics or second-order covariance geometry. When snapshots are scarce or strong reverberation defies clean analytical models, Section 4.7 explores sparse reconstruction and learning-based localization.
 
 <a name="sec-4-7"></a>
 
 ### 4.7 Sparse Reconstruction and Learning-Based Localization
 
-All methods above build localization either on pointwise spatial scanning or on decomposing multi-snapshot sample covariances. When snapshots are extremely scarce—even down to a single frequency-domain snapshot—one can exploit the **sparsity prior** that only a tiny handful of directions are simultaneously active. Conversely, when strong room reverberation and nonstationary noise defy clean analytical models, one can train **deep localization networks** on direction-labeled data. This section covers both modern directions and practical engineering checks (near-field spherical wavefront curvature mismatch and inverse-range parameterization were developed in §4.4).
+All methods above build localization either on pointwise spatial scanning or on decomposing multi-snapshot sample covariances. When snapshots are extremely scarce—even down to a single frequency-domain snapshot—one can exploit the **sparsity prior** that only a tiny handful of directions are simultaneously active. Conversely, when strong room reverberation and nonstationary noise defy clean analytical models, one can train **deep localization networks** on direction-labeled data. The roadmap table below ties all three localization generations together before we examine sparse and neural methods (near-field curvature mismatch and inverse-range parameterization were developed in §4.4):
+
+| Generation | Representative Methods | Core Bottleneck Addressed | Key Mathematical / Structural Shift | Primary Operating Assumptions |
+|---|---|---|---|---|
+| **Gen 1: Classical (§§4.2–4.6)** | GCC-PHAT, SRP-PHAT, Capon, MUSIC, ESPRIT | Fast single- or multi-source bearing recovery from explicit propagation physics | Phase whitening, multi-pair voting, adaptive nulls, or subspace orthogonality | Calibrated geometry; subspace methods also require ample snapshots, known $K$, and white noise |
+| **Gen 2: Sparse & Gridless (§4.7, first half)** | LASSO, L1-SVD, OMP, SBL, FRIDA, ANM | Scarce snapshots (down to one) or eliminating discrete-grid peak splitting | Convex $\ell_1$/$\ell_{2,1}$ penalties, Bayesian pruning, or Toeplitz SDP recovery | Directional sparsity holds; discrete dictionaries face off-grid mismatch; ANM needs ULA structure and SDP compute |
+| **Gen 3: Neural SELD (§4.7, second half)** | SELDnet, SALSA-Lite, CST-former, Neural-SRP, ACCDOA, SAID | Heavy reverberation, nonstationary noise, and joint detection + DOA + range | Physics-aligned spectro-spatial inputs (FOA intensity / normalized IPD) + neural directional/mask heads | Training data must cover target geometry, rooms, and classes; cross-room generalization must be verified |
 
 #### Overcomplete Dictionary and $\ell_1$ Sparse Reconstruction (LASSO, L1-SVD, and OMP)
 
@@ -1338,9 +1383,9 @@ The numerator measures the power of the whitened observation projected onto the 
 
 The noise variance update in the paper’s Eq. (27) uses the selected $K$ directions and therefore requires a source count.
 
-All discrete-grid sparse methods (LASSO, L1-SVD, SBL) still share **off-grid mismatch**: a true source falling between grid nodes splits energy across adjacent atoms and leaks into sidelobes (quantified in [E04-24](#e04-24)).
+All discrete-grid sparse methods (LASSO, L1-SVD, SBL) still share **off-grid basis mismatch**. A concrete $8$-mic half-wavelength check on a $5^\circ$ coarse grid shows how sharply energy leaks: an on-grid source at $10.0^\circ$ collapses to a single LASSO atom (weight $0.98$, zero sidelobes, relative residual $0.020$). Shift that same source to midpoint $12.5^\circ$ and energy splits across $10^\circ$ ($49.1\%$) and $15^\circ$ ($50.9\%$), nearly halving peak weight while leaking spurious sidelobes at $-5^\circ$ and $+30^\circ$ and raising relative residual by $1.75\times$ (full ISTA check and SELD threshold coupling in [E04-24](#e04-24)). That splitting directly motivates the gridless methods below.
 
-#### Gridless Continuous-Parameter Methods: FRIDA and Atomic Norm Minimization (ANM) [★★★ Advanced, On Demand]
+#### Gridless Continuous-Parameter Methods: FRIDA and Atomic Norm Minimization (ANM) [★★★ Specialized]
 
 To eliminate discrete grid quantization at the root, gridless methods recover parameters directly over the continuous angular domain:
 
@@ -1418,9 +1463,13 @@ Multi-track **multi-ACCDOA** paired with Auxiliary Duplicating Permutation Invar
 
 Audio-only **distance** estimation relies on three physical cues: (i) fine TDOA variations from near-field spherical wavefront curvature (model mismatch and inverse-range $\rho=1/r$ parameterization are detailed in [§4.4](#sec-4-4)); (ii) DRR (negatively correlated with range inside a given room, though modulated by room geometry and directivity); and (iii) absolute sound pressure level (heavily confounded by talker vocal effort and unreliable alone). Comparisons among learning-based localizers should lock identical training rooms, SNR ranges, $T_{60}$ distributions, and array geometry.
 
+![Figure 143 Off-grid sparse leakage vs. gridless localization and neural SELD (ACCDOA)](../figures_en/fig143_sparse_gridless_seld_accdoa.png)
+
+Figure 143 aligns the geometry of both modern families in one view. The first part contrasts off-grid energy splitting and spurious sidelobe leakage on a discrete dictionary against exact continuous-domain recovery via gridless methods. The second part illustrates neural SELD's unified ACCDOA representation, where a 3D vector's orientation encodes arrival direction while its norm encodes event activity confidence—allowing one continuous regression head to solve detection and localization jointly.
+
 #### Executable Baselines and Engineering Implementation Notes
 
-This book's pure-NumPy reference baselines live in [`doa.py`](../codes/chapters/ch04/core/doa.py) and [`uca_cdr.py`](../codes/chapters/ch04/core/uca_cdr.py) (`gcc_phat`, `srp_phat`, `bartlett_spectrum`, `capon_spectrum`, `music_spectrum`, `esprit_ula`, `aic_source_count`, `mdl_source_count`, plus circular phase-mode and CDR kernels), with steering vectors unified in [`geometry.py`](../codes/chapters/ch03/core/geometry.py) and end-to-end baselines in [`ch02_05_baselines.py`](../codes/chapters/ch00/cross_chapter/ch02_05_baselines.py).
+This book's pure-NumPy reference baselines live in the Chapter 4 [core DOA localization module](../codes/chapters/ch04/core/doa.py) and [circular phase-mode and CDR module](../codes/chapters/ch04/core/uca_cdr.py) (`gcc_phat`, `srp_phat`, `bartlett_spectrum`, `capon_spectrum`, `music_spectrum`, `esprit_ula`, `aic_source_count`, `mdl_source_count`, plus circular phase-mode and CDR kernels). Steering vectors are unified in the Chapter 3 [array geometry module](../codes/chapters/ch03/core/geometry.py), and end-to-end pipelines live in the [Chapters 2–5 baseline runner](../codes/chapters/ch00/cross_chapter/ch02_05_baselines.py).
 
 Before deploying or integrating external libraries (such as `pyroomacoustics`, `doatools`, or ODAS), check four verification gates:
 
@@ -1452,7 +1501,18 @@ First check what the array can resolve given its aperture, GDOP/VDOP, spatial al
 
 With reliable amplitude and phase calibration and enough snapshots, Capon can scan its spatial spectrum without a source-count parameter. MUSIC and ESPRIT additionally need a supplied or estimated signal-subspace dimension $K$. Evaluate a learned localizer against the analytical baseline using the same protocol in held-out rooms.
 
-**Online localization confidence and track-loss criteria**. When passing DOA estimates to a Chapter 9 tracker or Chapter 5 beamformer, production pipelines combine three diagnostics: (i) **peak prominence (peak-to-background ratio)**, such as $\max g/(\operatorname{median}|g|+10^{-12})$, keeping in mind that a single strong specular reflection can also yield high prominence; (ii) **frame-to-frame circular consistency**, computing shortest circular angular distance across the $\pm 180^\circ$ wrap seam; and (iii) **beam energy and VAD gating**, freezing angular updates during silence and signaling track release/reacquisition after sustained missing detections (see Figures 39 and 72 in Chapter 9).
+**Online localization confidence and track-loss criteria**. Production pipelines feeding a Chapter 9 tracker or Chapter 5 beamformer combine three diagnostics. First, **peak prominence** such as $\max g/(\operatorname{median}|g|+10^{-12})$ flags sharp peaks, though a single strong specular reflection can also yield high prominence. Second, **frame-to-frame circular consistency** tracks shortest angular distance across the $\pm 180^\circ$ seam. Third, **beam energy and VAD gating** freeze updates during silence and trigger track release and reacquisition after sustained misses (see Figures 39 and 72 in Chapter 9).
+
+**Real dual-talker listening check: why a $12^\circ$ DOA bias breaks adaptive beamforming**. Localization accuracy directly governs downstream enhancement. The four real-voice clips below ($16\ \mathrm{kHz}$, shared export gain $0.8935$) combine public Mandarin speech (AISHELL-3) and real room noise (REVERB 2014), with a $0^\circ$ target male voice overlapping a $+55^\circ$ interfering female voice at equal loudness:
+
+| Real-Voice Clip | Array & Steering State | Output SINR | Target Male Gain | Audible Result |
+|---|---|---:|---:|---|
+| [1. Single-Mic Mix](../assets/real_audio_clinic/audio/g04_single_mic.wav) | $0^\circ$ male + $55^\circ$ female + room noise | `-0.04 dB` | `0.00 dB` | Both talkers overlap at equal loudness |
+| [2. 4-Mic Delay-and-Sum](../assets/real_audio_clinic/audio/g04_dsb.wav) | Mainlobe steered to $0^\circ$ | `+0.77 dB` | `0.00 dB` | Broad sidelobes leave the $+55^\circ$ interferer audible |
+| [3. 4-Mic Exact MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | Accurate $0^\circ$ steering + deep null on $+55^\circ$ | `+26.18 dB` | `0.00 dB` | Interferer drops sharply and the target emerges cleanly |
+| [4. $12^\circ$ Mismatched MVDR](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | Front-end DOA off by $12^\circ$ (tiny loading) | `+6.54 dB` | **`-5.92 dB`** | Adaptive filter mistakes the $0^\circ$ target for interference and cancels it |
+
+Comparing clips 3 and 4 makes the stakes immediate: accurate DOA enables a $+26\ \mathrm{dB}$ SINR leap with MVDR, whereas a $12^\circ$ bearing error causes self-cancellation that attenuates the target talker by nearly $6\ \mathrm{dB}$. Quantifying resolution thresholds and error floors below—and adding robust loading in Chapter 5—are therefore essential engineering steps.
 
 <a name="sec-4-8-1"></a>
 
@@ -1460,7 +1520,7 @@ With reliable amplitude and phase calibration and enough snapshots, Capon can sc
 
 Figure 11 at the chapter opening showed only a single snapshot draw at $50^\circ$ separation. Let us now test close-source separation quantitatively via reproducible Monte Carlo trials: an $M=8$ half-wavelength ULA observes two uncorrelated unit-power circularly symmetric complex Gaussian narrowband sources placed symmetrically at $\pm\Delta\theta/2$ ($\Delta\theta\in\{50^\circ,15^\circ,8^\circ\}$), anechoic and unperturbed.
 
-Compare two regimes—high SNR with ample snapshots ($20\ \mathrm{dB}$, $400$ snapshots, per-channel noise variance $0.02$) and low SNR with scarce snapshots ($0\ \mathrm{dB}$, $64$ snapshots, noise variance $2$)—paired on identical inputs over $200$ reproducible trials using fixed random seeds in [`doa_resolution_trials.py`](../codes/chapters/ch04/doa_resolution_trials.py).
+Compare two regimes—high SNR with ample snapshots ($20\ \mathrm{dB}$, $400$ snapshots, per-channel noise variance $0.02$) and low SNR with scarce snapshots ($0\ \mathrm{dB}$, $64$ snapshots, noise variance $2$)—paired on identical inputs over $200$ reproducible trials using fixed random seeds in the [two-source resolution Monte Carlo script](../codes/chapters/ch04/doa_resolution_trials.py).
 
 All three spectra are evaluated on a $0.5^\circ$ grid over $[-60^\circ,60^\circ]$, picking the two highest local peaks separated by at least $3^\circ$; a trial counts as successful **only if both angle errors are simultaneously $\le 3^\circ$** (missing peaks, oversized errors, and numerical failures remain in the $200$-trial denominator):
 
@@ -1516,7 +1576,7 @@ J_\theta
 &=2L_{\mathrm{snap}}\,\mathrm{SNR}\,\|\vec a'_\perp\|_2^2.
 \end{aligned}$$
 
-On a ULA $x_m=md$ ($m=0,1,\dots,M-1$), define $\mathbf D_m=\operatorname{diag}(0,1,\dots,M-1)$, mean index $\bar m=(M-1)/2$, and phase gradient $\eta(\theta)=\frac{2\pi d}{\lambda}\cos\theta$. Differentiating $a_m(\theta)=e^{+\mathrm{j}\frac{2\pi d}{\lambda}m\sin\theta}$ entry by entry and expanding the projection gives
+To simplify centering, we temporarily adopt $0$-based indexing on the ULA, $x_m=md$ ($m=0,1,\dots,M-1$; centered squared sums are identical under $1$-based indexing), defining $\mathbf D_m=\operatorname{diag}(0,1,\dots,M-1)$, mean index $\bar m=(M-1)/2$, and phase gradient $\eta(\theta)=\frac{2\pi d}{\lambda}\cos\theta$. Differentiating $a_m(\theta)=e^{+\mathrm{j}\frac{2\pi d}{\lambda}m\sin\theta}$ entry by entry and expanding the projection gives
 
 $$\begin{aligned}
 \vec a'(\theta)&=\mathrm{j}\eta(\theta)\mathbf D_m\vec a(\theta),\\
@@ -1594,6 +1654,10 @@ $$\begin{aligned}
 
 Comparing Eq. (4-30) and Eq. (4-31) clarifies both regimes: the narrowband ULA bound scales with squared frequency $(2\pi f d/c)^2$, whereas the broadband dual-channel bound integrates frequency-squared weighting (mean-square effective bandwidth) times the coherence SNR factor $|\gamma_{12}(f)|^2/(1-|\gamma_{12}(f)|^2)$ across the band, before mapping into angular variance via the geometric Jacobian Eq. (4-12). Always check whether a cited CRLB assumes a known deterministic waveform in single-channel noise or an unknown random source across two channels (hand calculation of local Fisher information for a known-waveform single-channel model appears in [E04-15](#e04-15)).
 
+![Figure 144 Two-source resolution threshold curves and narrowband ULA / wideband CRLB](../figures_en/fig144_resolution_threshold_crlb.png)
+
+Figure 144 brings empirical resolution cliffs and theoretical error floors into one frame. The left panel traces resolution success rates across SNR and source separation, showing the sharp threshold beyond which super-resolution methods collapse. The right panel plots the narrowband ULA bound Eq. (4-30) alongside the wideband dual-channel bound Eq. (4-31) across SNR, aperture, and off-broadside angles, giving a hard physical benchmark for array sizing and acceptance testing.
+
 <a name="sec-4-9"></a>
 
 ### 4.9 Chapter Exercises
@@ -1605,7 +1669,7 @@ This section collects all 24 reproducible exercises for Chapter 4 in their origi
 | **Foundational & Core** | `E04-01`–`E04-12`, `E04-14`–`E04-16`, `E04-19`–`E04-21` | GCC-PHAT sign & subsample alignment, SRP grids & geometric/GLS solvers, MUSIC/root-MUSIC/ESPRIT mechanics, AIC/MDL, two-source resolution, local CRLB, and DP-RTF |
 | **★ Advanced & Research Extensions** | `E04-13`, `E04-17`, `E04-18`, `E04-22`, `E04-23`, `E04-24` | ESPRIT basis invariance, wideband unitary/non-unitary focusing, UCA phase modes & Bessel zeros ([Appendix C §18.6.1](18_appendix-advanced-math.md#sec-18-6-1)), blind CDR screening, $\ell_1$ off-grid mismatch, and SELD $F_{20^\circ}$ coupling |
 
-> **Scope & Reproduction Note**: Companion synthetic WAVs verify delay signs, subsample alignment, and covariance rank behavior (shared conventions in the [15-Minute Quick-Start](00a_quickstart.md)). Run `E04-01`–`E04-07` & `E04-09` via [`exercises_spatial.py`](../codes/chapters/ch00/cross_chapter/exercises_spatial.py), `E04-08` via [`doa_resolution_trials.py`](../codes/chapters/ch04/doa_resolution_trials.py), `E04-10`–`E04-11` via [`spatial_precision_exercises.py`](../codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py) and [`spatial_model_exercises.py`](../codes/chapters/ch00/cross_chapter/spatial_model_exercises.py), and `E04-12`–`E04-24` via [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py).
+> **Scope & Reproduction Note**: Companion synthetic WAVs verify delay signs, subsample alignment, and covariance rank behavior (shared conventions in the [15-Minute Quick-Start](00a_quickstart.md); full script index in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)). Run `E04-01`–`E04-07` and `E04-09` via the [cross-chapter spatial exercise module](../codes/chapters/ch00/cross_chapter/exercises_spatial.py), `E04-08` via the [two-source resolution Monte Carlo script](../codes/chapters/ch04/doa_resolution_trials.py), `E04-10`–`E04-11` via the [spatial precision](../codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py) and [spatial model exercise modules](../codes/chapters/ch00/cross_chapter/spatial_model_exercises.py), and `E04-12`–`E04-24` via the [Chapter 4 experiment suite](../codes/chapters/ch04/chapter04_experiments.py).
 
 <a id="e04-01"></a>
 
@@ -1660,7 +1724,7 @@ Recompute all four MDL scores in Worked Example 4-5 of §4.6.5 ($M=4,N=100$, eig
 
 **Reference Answer**: The four MDL scores are $171.355476, 86.437847, \mathbf{28.636055}, 34.538776$, selecting $\hat K=2$; for $[1,1,1,1]$, every mismatch term vanishes and the smallest penalty selects $\hat K=0$.
 
-Any positive scale factor $c>0$ cancels identically inside $a_k/g_k$, leaving both scores and decision invariant; [`doa.py::mdl_source_count`](../codes/chapters/ch04/core/doa.py) evaluates $\ln a_k-\ln g_k$ in log-domain with max-shift to prevent product underflow at tiny amplitudes. Zero or negative eigenvalues violate the $\sigma^2>0$ likelihood model, so the function raises an explicit error rather than silently altering the spectrum with diagonal loading.
+Any positive scale factor $c>0$ cancels identically inside $a_k/g_k$, leaving both scores and decision invariant; the reference [`mdl_source_count` function](../codes/chapters/ch04/core/doa.py) evaluates $\ln a_k-\ln g_k$ in log-domain with max-shift to prevent product underflow at tiny amplitudes. Zero or negative eigenvalues violate the $\sigma^2>0$ likelihood model, so the function raises an explicit error rather than silently altering the spectrum with diagonal loading.
 
 <a id="e04-06"></a>
 
@@ -1668,7 +1732,7 @@ Any positive scale factor $c>0$ cancels identically inside $a_k/g_k$, leaving bo
 
 Take a $4$-mic half-wavelength ULA with $f=1000\ \mathrm{Hz}$, $c=343\ \mathrm{m/s}$, and $d=0.1715\ \mathrm{m}$, observing two narrowband sources at $-30^\circ$ and $+30^\circ$. Compare seven statistical regimes: white-noise regimes fix per-channel variance at $1$ with independent source powers $p\in\{1,0.1\}$; the coherent regime shares one unit-power sequence across both sources; the sourceless colored-noise regime sets noise covariance $\operatorname{diag}(9,4,1,1)$.
 
-Form $\hat{\mathbf R}_{xx}=\frac{1}{N}\mathbf X\mathbf X^H$ from zero-mean circular complex Gaussian snapshots and pass it to `mdl_source_count` over $200$ trials each (script [`mdl_repeated_trials.py`](../codes/chapters/ch04/examples/mdl_repeated_trials.py)); verify population eigenvalues and explain all four failure mechanisms.
+Form $\hat{\mathbf R}_{xx}=\frac{1}{N}\mathbf X\mathbf X^H$ from zero-mean circular complex Gaussian snapshots and pass it to `mdl_source_count` over $200$ trials each (see the [MDL repeated-trial script](../codes/chapters/ch04/examples/mdl_repeated_trials.py)); verify population eigenvalues and explain all four failure mechanisms.
 
 **Reference Answer**: At $\pm 30^\circ$ on a half-wavelength $4$-mic ULA, both steering vectors have squared norm $4$ and are orthogonal, so independent dual sources have population eigenvalues $[1+4p,1+4p,1,1]$; in-phase coherent sources collapse to rank $1$ with squared norm $8$, yielding $[9,1,1,1]$. Outcomes over $200$ trials (with two-sided $95\%$ Wilson intervals):
 
@@ -1717,7 +1781,7 @@ Run the command below from the repository root and inspect `E04-07` → `scan_th
 
 #### E04-08: Independent Replication and Single-Factor Ablation of Two-Source Resolution
 
-Compute by hand the single-mic noise variance in the $20\ \mathrm{dB}$ setting of §4.8.1 and the percentage corresponding to $99/200$; then run [`doa_resolution_trials.py`](../codes/chapters/ch04/doa_resolution_trials.py) with `--snapshots 400 --snr-db 20` and `--snapshots 64 --snr-db 0` to reproduce the §4.8.1 table. Perform single-factor ablations—fixing $0\ \mathrm{dB}$ while raising snapshots $64\to 400$, or fixing $64$ snapshots while raising SNR $0\to 20\ \mathrm{dB}$—to isolate what drives $8^\circ$ recovery for Capon and MUSIC.
+Compute by hand the single-mic noise variance in the $20\ \mathrm{dB}$ setting of §4.8.1 and the percentage corresponding to $99/200$; then run the [two-source resolution Monte Carlo script](../codes/chapters/ch04/doa_resolution_trials.py) with `--snapshots 400 --snr-db 20` and `--snapshots 64 --snr-db 0` to reproduce the §4.8.1 table. Perform single-factor ablations—fixing $0\ \mathrm{dB}$ while raising snapshots $64\to 400$, or fixing $64$ snapshots while raising SNR $0\to 20\ \mathrm{dB}$—to isolate what drives $8^\circ$ recovery for Capon and MUSIC.
 
 **Reference Answer**: Two independent unit-power sources have combined power $1+1=2$, and $20\ \mathrm{dB}$ is linear ratio $100$, giving single-mic noise variance $2/100=0.02$. Scoring $99/200$ yields an observed success rate of $49.5\%$ (keeping all $101$ failures in the denominator), with two-sided $95\%$ Wilson interval $[42.6\%,56.4\%]$. Varying only snapshot count or only SNR isolates whether $8^\circ$ resolution recovery stems from reduced sample-covariance variance or a widened signal-to-noise eigen-gap.
 
@@ -1909,7 +1973,7 @@ $$\begin{aligned}
 &=\mathbf A_1\mathbf A_1^H,
 \end{aligned}\tag{4-35}$$
 
-restoring descending eigenvalues $[4,4,0,0]$ (rank $2$). Least-squares phasor projection on the $27200$-sample steady-state window confirms (full parameters in [`MANIFEST.json`](../codes/chapters/ch04/focus_audio/MANIFEST.json)):
+restoring descending eigenvalues $[4,4,0,0]$ (rank $2$). Least-squares phasor projection on the $27200$-sample steady-state window confirms (full parameters in the [dedicated focus-audio manifest](../codes/chapters/ch04/focus_audio/MANIFEST.json)):
 
 | Audio File and Window | Float Waveform Positive Eigenvalues | 16-Bit WAV Readback Positive Eigenvalues | Numerical Rank |
 |---|---|---|---:|
@@ -1932,7 +1996,7 @@ The four roots are the unit-circle double root $z_{1,2}=1$ plus the reciprocal r
 
 #### E04-20: Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?
 
-A single source arrives at a half-wavelength dual-mic array ($f=4\ \mathrm{kHz}$, $d=0.042875\ \mathrm{m}$) via equal-amplitude in-phase $0^\circ$ direct sound ($\vec a=[1,1]^\top$) and $30^\circ$ specular reflection ($\vec b=[1,\mathrm{j}]^\top$), forming composite manifold $\vec v=\vec a+\vec b=[2,1+\mathrm{j}]^\top$. Find the noiseless covariance rank, inter-channel coherence magnitude, eigenvalue ratio after adding virtual $0.1\mathbf I_2$ white noise, and single-source MUSIC false-peak angle; cross-check the synthetic WAVs (manifest in [`MANIFEST.json`](../codes/chapters/ch04/reflection_audio/MANIFEST.json)):
+A single source arrives at a half-wavelength dual-mic array ($f=4\ \mathrm{kHz}$, $d=0.042875\ \mathrm{m}$) via equal-amplitude in-phase $0^\circ$ direct sound ($\vec a=[1,1]^\top$) and $30^\circ$ specular reflection ($\vec b=[1,\mathrm{j}]^\top$), forming composite manifold $\vec v=\vec a+\vec b=[2,1+\mathrm{j}]^\top$. Find the noiseless covariance rank, inter-channel coherence magnitude, eigenvalue ratio after adding virtual $0.1\mathbf I_2$ white noise, and single-source MUSIC false-peak angle; cross-check the synthetic WAVs (parameters in the [reflection-experiment audio manifest](../codes/chapters/ch04/reflection_audio/MANIFEST.json)):
 
 - [Common Source Reference](../codes/chapters/ch04/reflection_audio/reflection_reference.wav) | [Direct-Only Dual-Mic](../codes/chapters/ch04/reflection_audio/reflection_direct.wav) | [Known Reflection Component](../codes/chapters/ch04/reflection_audio/reflection_component.wav) | [Direct + Reflection Mixture](../codes/chapters/ch04/reflection_audio/reflection_mixed.wav)
 
@@ -1979,7 +2043,7 @@ Checking leading circular wrap-around aliases $|J_7(1)|\approx 1.50\times 10^{-6
 | $8$ | $-7$ | $3.41\times 10^{-6}$ | $29.999830^\circ$ | $1.70\times 10^{-4}\,^\circ$ |
 | $4$ | $-3$ | $4.45\times 10^{-2}$ | $32.184900^\circ$ | **$2.184900^\circ$** |
 
-For $M=8>2\kappa r+2$, error is below $2\times 10^{-4}\,^\circ$; dropping to $M=4$ introduces $+2.18^\circ$ deterministic bias from $\ell=-3$ aliasing even on the noiseless population covariance. The first two open-circle Bessel zeros $z_{0,1}\approx 2.404826$ and $z_{1,1}\approx 3.831706$ occur at $f_{0,1}\approx 3281.99\ \mathrm{Hz}$ and $f_{1,1}\approx 5229.33\ \mathrm{Hz}$, requiring a rigid baffle or frequency avoidance (pure-NumPy core in [`uca_cdr.py`](../codes/chapters/ch04/core/uca_cdr.py)).
+For $M=8>2\kappa r+2$, error is below $2\times 10^{-4}\,^\circ$; dropping to $M=4$ introduces $+2.18^\circ$ deterministic bias from $\ell=-3$ aliasing even on the noiseless population covariance. The first two open-circle Bessel zeros $z_{0,1}\approx 2.404826$ and $z_{1,1}\approx 3.831706$ occur at $f_{0,1}\approx 3281.99\ \mathrm{Hz}$ and $f_{1,1}\approx 5229.33\ \mathrm{Hz}$, requiring a rigid baffle or frequency avoidance (pure-NumPy core in the [circular phase-mode and CDR module](../codes/chapters/ch04/core/uca_cdr.py)).
 
 <a id="e04-23"></a>
 
@@ -2007,7 +2071,7 @@ with reliability weight $w_{\mathrm{CDR}}=2/3$. Check three boundary cases.
 
 #### E04-24: Off-Grid Basis Mismatch in $\ell_1$ Sparse DOA and SELD Location-Dependent $F_{20^\circ}$ Coupling
 
-Verify two modern localization boundaries from §4.7 quantitatively using `exercise_04_24` in [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py):
+Verify two modern localization boundaries from §4.7 quantitatively using `exercise_04_24` in the [Chapter 4 experiment suite](../codes/chapters/ch04/chapter04_experiments.py):
 
 1. **Off-Grid Basis Mismatch**: Consider an $M=8$ half-wavelength ULA ($d=\lambda/2$) with a coarse $5^\circ$ angular dictionary $\mathcal G=\{-60^\circ,-55^\circ,\ldots,+60^\circ\}$ containing $N_g=25$ unit-norm steering columns $\vec\phi(\theta)=\frac{1}{\sqrt{8}}[1,e^{\mathrm{j}\pi\sin\theta},\ldots,e^{\mathrm{j}7\pi\sin\theta}]^\top$.
 
@@ -2048,4 +2112,4 @@ Mean error $LE_{\mathrm{CD}}$ improves by just $1.5^\circ$ to $13.5^\circ$ and $
 
 ---
 
-> 📄 Page Info: 9 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 13 figures | [Back to Overview](00_overview.md)

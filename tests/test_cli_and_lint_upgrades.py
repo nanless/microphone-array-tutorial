@@ -367,8 +367,10 @@ class TestCliSummary(unittest.TestCase):
 
     def test_representative_chapter_clis_zero_cjk_and_ch01_ch06_non_tty_summary(self):
         import re
+        from scripts.run_portable_ci import is_original_generation_host
 
         cjk_re = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+        exact_host = is_original_generation_host()
         representative = (
             "codes.chapters.ch00.chapter00_exercises",
             "codes.chapters.ch01.chapter01_experiments",
@@ -381,6 +383,16 @@ class TestCliSummary(unittest.TestCase):
             "codes.chapters.appendix_b.appendix_b_experiments",
             "codes.chapters.ch00.cross_chapter.exercises_spatial",
         )
+        # These 4 modules include an exercise that replays host-pinned audio manifests
+        # (matching exact platform/Python version), so full-run mode only runs on the
+        # original generation host; portable CI verifies --list --en and analytic
+        # single-exercise --en invocations where supported lazily.
+        host_pinned_full_run = {
+            "codes.chapters.ch01.chapter01_experiments": "E01-04",
+            "codes.chapters.ch04.chapter04_experiments": "E04-12",
+            "codes.chapters.appendix_a.appendix_a_experiments": None,
+            "codes.chapters.appendix_b.appendix_b_experiments": None,
+        }
         for mod in representative:
             with self.subTest(module=mod, mode="--list --en"):
                 proc = subprocess.run(
@@ -388,32 +400,53 @@ class TestCliSummary(unittest.TestCase):
                     cwd=ROOT,
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
                     timeout=30,
                     check=True,
                 )
                 self.assertIsNone(cjk_re.search(proc.stdout), msg=f"CJK in {mod} --list --en")
-            with self.subTest(module=mod, mode="--en"):
-                proc = subprocess.run(
-                    [sys.executable, "-m", mod, "--en"],
-                    cwd=ROOT,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                    check=True,
-                )
-                self.assertIsNone(cjk_re.search(proc.stdout), msg=f"CJK in {mod} --en")
+            if mod not in host_pinned_full_run or exact_host:
+                with self.subTest(module=mod, mode="--en"):
+                    proc = subprocess.run(
+                        [sys.executable, "-m", mod, "--en"],
+                        cwd=ROOT,
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        timeout=60,
+                        check=True,
+                    )
+                    self.assertIsNone(cjk_re.search(proc.stdout), msg=f"CJK in {mod} --en")
+            elif host_pinned_full_run[mod] is not None:
+                ex_id = host_pinned_full_run[mod]
+                with self.subTest(module=mod, mode=f"--exercise {ex_id} --en"):
+                    proc = subprocess.run(
+                        [sys.executable, "-m", mod, "--exercise", ex_id, "--en"],
+                        cwd=ROOT,
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        timeout=30,
+                        check=True,
+                    )
+                    self.assertIsNone(
+                        cjk_re.search(proc.stdout),
+                        msg=f"CJK in {mod} --exercise {ex_id} --en",
+                    )
 
         # Verify ch01 and ch06 default non-TTY mode prints concise summary table, not raw JSON
-        for mod in (
-            "codes.chapters.ch01.chapter01_experiments",
-            "codes.chapters.ch06.aec_advanced_exercises",
-        ):
+        non_tty_cases = [
+            ("codes.chapters.ch01.chapter01_experiments", [] if exact_host else ["--exercise", "E01-04"]),
+            ("codes.chapters.ch06.aec_advanced_exercises", []),
+        ]
+        for mod, extra_args in non_tty_cases:
             with self.subTest(module=mod, mode="default non-TTY"):
                 proc = subprocess.run(
-                    [sys.executable, "-m", mod],
+                    [sys.executable, "-m", mod, *extra_args],
                     cwd=ROOT,
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
                     timeout=30,
                     check=True,
                 )
@@ -421,6 +454,18 @@ class TestCliSummary(unittest.TestCase):
                 self.assertIn("--json", proc.stdout)
                 with self.assertRaises(json.JSONDecodeError):
                     json.loads(proc.stdout)
+
+    def test_chapter12_help_succeeds_without_percent_formatting_error(self):
+        proc = subprocess.run(
+            [sys.executable, "-m", "codes.chapters.ch12.chapter12_exercises", "--help"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        self.assertIn("--json", proc.stdout)
 
     def test_cross_chapter_baselines_support_json_and_reject_invalid_args(self):
         for mod in (
@@ -433,6 +478,7 @@ class TestCliSummary(unittest.TestCase):
                     cwd=ROOT,
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
                     timeout=30,
                     check=True,
                 )
@@ -442,6 +488,7 @@ class TestCliSummary(unittest.TestCase):
                     cwd=ROOT,
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
                     timeout=30,
                     check=True,
                 )
@@ -452,6 +499,7 @@ class TestCliSummary(unittest.TestCase):
                     cwd=ROOT,
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
                     timeout=30,
                 )
                 self.assertNotEqual(p_bad.returncode, 0)
@@ -655,7 +703,7 @@ class TestFrontendCheck(unittest.TestCase):
     def test_frontend_check_cli_on_current_repo(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = frontend_check.main(["--ci"])
+            rc = frontend_check.main(["--ci", "--require-all"])
         self.assertEqual(rc, 0, msg=out.getvalue())
         self.assertIn("js_syntax", out.getvalue())
 

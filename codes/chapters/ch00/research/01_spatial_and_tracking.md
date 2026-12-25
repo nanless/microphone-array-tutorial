@@ -77,7 +77,7 @@
 
 **坐标与归一化约定**。`libmysofa` 采用 X 向前、Y 向左、Z 向上且方位角逆时针增加，与本书“$+y$ 向前、向 $+x$ 顺时针为正”正好镜像。在听者朝向一致的水平面上，本书右偏 $30^\circ$ 对应 SOFA $-30^\circ$ 或 $330^\circ$；读取具体文件时还须核对 `ListenerView`、`ListenerUp` 与接收器次序。接口层 `mysofa_open` 会自动执行归一化，`mysofa_open_no_norm` 保留原值。[`loudness.c`](https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/loudness.c)（第 30–55 行）先在球坐标中最小化 `c[0] + c[1]` 选参考方向（而非球面角距离），再以公共缩放因子乘遍整个 `DataIR` 数组，不会各自独立缩放左右耳。
 
-直接编译未修改原始 `loudness.c` 与 `tools.c` 的核验入口如下，结果见[归一化历史报告](../../ch01/reports/libmysofa_loudness.json)：
+直接编译未修改原始 `loudness.c`、`interpolate.c` 与 `tools.c` 的核验入口如下，结果见[归一化历史报告](../../ch01/reports/libmysofa_loudness.json)：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch01.examples.audit_libmysofa_loudness

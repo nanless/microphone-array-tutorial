@@ -1612,6 +1612,18 @@
       headCanvas = qs('[data-canvas="head"]');
       audioEl = qs('[data-el="audio"]');
 
+      if (audioEl) {
+        audioEl.addEventListener('play', function () {
+          if (typeof global !== 'undefined') {
+            try {
+              if (global.parent && global.parent !== global) {
+                global.parent.postMessage({ type: 'masp:audio:play', labId: LAB_ID }, '*');
+              }
+            } catch (_) {}
+          }
+        });
+      }
+
       // Tabs
       qsa('[data-tab]').forEach(function (tabBtn) {
         tabBtn.addEventListener('click', function () {
@@ -1753,8 +1765,20 @@
       var shell = UI.mountShell(rootEl, {
         labId: LAB_ID,
         chapterPage: '10_engineering-practice.html',
-        chapterLabelZh: '阅读第 10 章：实时工程实践 →',
-        chapterLabelEn: 'Read Chapter 10: Real-Time Engineering Practice →',
+        chapterLabelZh: '第 10 章：实时工程实践',
+        chapterLabelEn: 'Ch. 10: Real-Time Engineering',
+        extraChapters: [
+          {
+            page: '11_selection-guide.html',
+            labelZh: '第 11 章：系统选型与验收',
+            labelEn: 'Ch. 11: Selection & Acceptance'
+          },
+          {
+            page: '14_spatial-wearable-arrays.html',
+            labelZh: '第 14 章：空间可穿戴阵列 →',
+            labelEn: 'Ch. 14: Spatial Wearable Arrays →'
+          }
+        ],
         kickerZh: '第 10、11、14 章 · 实时工程选型与可穿戴声学交互实验室',
         kickerEn: 'Chapters 10, 11 & 14 · Engineering & Wearable Interactive Lab',
         titleZh: '端到端多麦语音前端管线实验室',
@@ -1778,6 +1802,15 @@
       bodyContainer = shell.body;
     }
 
+    var onExternalAudio = function (ev) {
+      var data = ev && ev.data;
+      if (!data || typeof data !== 'object' || !audioEl) return;
+      var isPauseEvt = data.type === 'masp:audio:pause' || data.type === 'masp-audio-pause';
+      if (isPauseEvt && (!data.labId || data.labId !== LAB_ID)) {
+        if (!audioEl.paused) audioEl.pause();
+      }
+    };
+
     var onResize = function () {
       if (state.activeTab === 'budget') renderBudgetPanel();
       else {
@@ -1787,6 +1820,7 @@
     };
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('resize', onResize);
+      global.addEventListener('message', onExternalAudio);
     }
 
     // Initial mount + render + pre-generate WAV so audio player is immediately playable
@@ -1803,6 +1837,7 @@
         if (audioDebounce) clearTimeout(audioDebounce);
         if (typeof global.removeEventListener === 'function') {
           global.removeEventListener('resize', onResize);
+          global.removeEventListener('message', onExternalAudio);
         }
       },
       getState: function () { return Object.assign({}, state); }

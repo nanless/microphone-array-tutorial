@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>源码获取与独立复现记录 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="ce2cf66f1abc"><style>
+<meta name="source-digest" content="0ecf21558e18"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -464,7 +464,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>盲分离与神经系统</strong>：先在已知 $2\times 2$ 混合上检验尺度与排列，代理目标下降不自动等价于 SI-SDR 提高；神经系统必须同时固定 <code>checkpoint</code> 权重版本、特征归一化、分块长度与设备，仅有训练脚本不等于已复现论文成绩。</li>
 <li><strong>追踪与实时工程</strong>：分别测试匀速、跨角度回绕、连续缺测、双目标交叉与误检，将轨迹身份正确率与角度 RMSE 分开统计；实时回调须测试静音、过载、丢帧、采样率切换与队列积压，不可用离线文件测试替代回调线程验证。</li>
 </ul>
-<p><strong>运行环境。</strong> 全书 360 道教学练习、180 张编号图与 30 套主环境音频清单均只需仓库默认虚拟环境 <code>.venv</code>（Python + NumPy + Matplotlib）。涉及 <code>pyroomacoustics==0.10.0</code>、<code>SciPy</code> 或 <code>nara-wpe</code> 等可选外部依赖的复现实验，统一在独立隔离环境中运行，并用可移植变量 <code>$PRA_VENV/bin/python</code> 指向该环境解释器（例如 <code>export PRA_VENV=/path/to/pra-venv</code>），避免污染主 <code>.venv</code> 环境。</p>
+<p><strong>运行环境。</strong> 全书 360 道教学练习、180 张编号图与 30 套主环境合成音频清单（外加 DEMAND 实录与房间仿真的离线只读核验）均只需仓库默认虚拟环境 <code>.venv</code>（Python + NumPy + Matplotlib）。涉及 <code>pyroomacoustics==0.10.0</code>、<code>SciPy</code> 或 <code>nara-wpe</code> 等可选外部依赖的复现实验，统一在独立隔离环境中运行，并用可移植变量 <code>$PRA_VENV/bin/python</code> 指向该环境解释器（例如 <code>export PRA_VENV=/path/to/pra-venv</code>），避免污染主 <code>.venv</code> 环境。</p>
 <p>在仓库根目录执行以下三条命令，即可完成核心代码、主音频清单与本地上游源码的只读核验：</p>
 <pre><code class="language-bash">.venv/bin/python -m unittest discover -s tests -p 'test_codes*.py' -v
 .venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py --check

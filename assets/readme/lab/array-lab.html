@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>四支麦，听哪边？ / Which side should four mics listen to?</title>
+<title>四支麦，听哪边？</title>
+<script>(function(){if(/[?&]lang=en(?:&|$)/.test(location.search)){document.documentElement.lang="en";document.title="Which side should four mics listen to?";}})();</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F5A92'/%3E%3Cpath d='M16 42a16 16 0 0 1 32 0' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' opacity='.45'/%3E%3Cpath d='M23 42a9 9 0 0 1 18 0' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' opacity='.8'/%3E%3Cpath d='M32 42L44 18' stroke='%23F3C6B8' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='42' r='4.5' fill='%23FFFFFF'/%3E%3Ccircle cx='18' cy='48' r='3' fill='%23F3C6B8'/%3E%3Ccircle cx='27.3' cy='48' r='3' fill='%23F3C6B8'/%3E%3Ccircle cx='36.7' cy='48' r='3' fill='%23F3C6B8'/%3E%3Ccircle cx='46' cy='48' r='3' fill='%23F3C6B8'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -55,20 +56,25 @@
   /* Top navigation (standalone) */
   .top-nav {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.55rem 1rem;
+    flex-direction: column;
+    gap: 0.6rem;
     padding-bottom: 0.85rem;
     margin-bottom: 1.15rem;
     border-bottom: 1px solid var(--line);
     font-size: 0.9rem;
   }
+  .top-nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
   .top-nav-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem 1.2rem;
+    gap: 0.4rem 1.1rem;
   }
   .top-nav-links a { text-decoration: none; font-weight: 620; }
   .top-nav-links a:hover { text-decoration: underline; }
@@ -77,6 +83,55 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
+  }
+  .lab-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--line);
+  }
+  .lab-switcher-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 0.15rem;
+    white-space: nowrap;
+  }
+  .lab-switcher-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 27px;
+    padding: 0.14rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-soft);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .lab-switcher-link:hover {
+    border-color: var(--a);
+    background: var(--a-soft);
+    color: var(--a-deep);
+    text-decoration: none;
+  }
+  .lab-switcher-link[aria-current="page"],
+  .lab-switcher-link.is-current {
+    background: var(--a);
+    border-color: var(--a);
+    color: #FFFFFF;
+    font-weight: 680;
+  }
+  .lab-switcher-link[aria-current="page"]:hover,
+  .lab-switcher-link.is-current:hover {
+    background: var(--a-deep);
+    border-color: var(--a-deep);
+    color: #FFFFFF;
   }
 
   /* Header */
@@ -663,14 +718,25 @@
 <body>
 <main class="lab-shell">
   <nav id="course-nav" class="top-nav" aria-label="课程导航">
-    <div class="top-nav-links">
-      <a href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-course-page="index.html" data-label="backCourse">← 返回课程首页</a>
-      <a href="https://nanless.github.io/microphone-array-tutorial/site/03_array-geometry.html" data-course-page="03_array-geometry.html" data-label="readCh3">第 3 章：阵列几何</a>
-      <a href="https://nanless.github.io/microphone-array-tutorial/site/05_beamforming.html" data-course-page="05_beamforming.html" data-label="readCh5">第 5 章：波束形成推导 →</a>
+    <div class="top-nav-row">
+      <div class="top-nav-links">
+        <a href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-course-page="index.html" data-label="backCourse">← 返回课程首页</a>
+        <a href="https://nanless.github.io/microphone-array-tutorial/site/03_array-geometry.html" data-course-page="03_array-geometry.html" data-label="readCh3">第 3 章：阵列几何</a>
+        <a href="https://nanless.github.io/microphone-array-tutorial/site/05_beamforming.html" data-course-page="05_beamforming.html" data-label="readCh5">第 5 章：波束形成推导 →</a>
+      </div>
+      <div class="top-nav-actions">
+        <button id="copy-link" type="button" class="is-sm" data-label="copyLink">复制当前参数链接</button>
+        <button id="language" type="button" class="is-sm" lang="en" aria-label="Switch to English">English</button>
+      </div>
     </div>
-    <div class="top-nav-actions">
-      <button id="copy-link" type="button" class="is-sm" data-label="copyLink">复制当前参数链接</button>
-      <button id="language" type="button" class="is-sm" lang="en" aria-label="Switch to English">English</button>
+    <div id="lab-switcher" class="lab-switcher" role="group" aria-label="切换交互声学实验室">
+      <span class="lab-switcher-label" data-label="labSwitcherLabel">6 大实验室：</span>
+      <a class="lab-switcher-link is-current" href="array-lab.html" data-lab-file="array-lab.html" data-label="labDirArray" aria-current="page">阵列与波束</a>
+      <a class="lab-switcher-link" href="doa-lab.html" data-lab-file="doa-lab.html" data-label="labDirDoa">DOA 定位</a>
+      <a class="lab-switcher-link" href="aec-lab.html" data-lab-file="aec-lab.html" data-label="labDirAec">AEC 回声消除</a>
+      <a class="lab-switcher-link" href="wpe-lab.html" data-lab-file="wpe-lab.html" data-label="labDirWpe">WPE 去混响</a>
+      <a class="lab-switcher-link" href="tracking-lab.html" data-lab-file="tracking-lab.html" data-label="labDirTracking">声源追踪</a>
+      <a class="lab-switcher-link" href="pipeline-lab.html" data-lab-file="pipeline-lab.html" data-label="labDirPipeline">前端管线</a>
     </div>
   </nav>
 
@@ -1006,6 +1072,14 @@ const Lab = (() => {
 
   const zh = {
     navigation: "课程导航",
+    labSwitcherAria: "切换交互声学实验室",
+    labSwitcherLabel: "6 大实验室：",
+    labDirArray: "阵列与波束",
+    labDirDoa: "DOA 定位",
+    labDirAec: "AEC 回声消除",
+    labDirWpe: "WPE 去混响",
+    labDirTracking: "声源追踪",
+    labDirPipeline: "前端管线",
     backCourse: "← 返回课程首页",
     readCh3: "第 3 章：阵列几何",
     readCh5: "第 5 章：波束形成推导 →",
@@ -1089,6 +1163,14 @@ const Lab = (() => {
 
   const en = {
     navigation: "Course navigation",
+    labSwitcherAria: "Switch interactive acoustic lab",
+    labSwitcherLabel: "6 Labs:",
+    labDirArray: "Array & Beam",
+    labDirDoa: "DOA",
+    labDirAec: "AEC",
+    labDirWpe: "WPE",
+    labDirTracking: "Tracking",
+    labDirPipeline: "Pipeline",
     backCourse: "← Back to Course Home",
     readCh3: "Ch. 3: Array Geometry",
     readCh5: "Ch. 5: Beamforming →",
@@ -1266,7 +1348,7 @@ const Lab = (() => {
   window.addEventListener("message", ev => {
     const data = ev && ev.data;
     if (!data || typeof data !== "object") return;
-    if (data.type === "masp:audio:pause") {
+    if (data.type === "masp:audio:pause" || data.type === "masp-audio-pause") {
       if (!data.labId || data.labId !== LAB_ID) {
         if (!audioEl.paused) audioEl.pause();
       }
@@ -2240,6 +2322,8 @@ const Lab = (() => {
       btn.setAttribute("aria-label", aria);
     }
     courseNav.setAttribute("aria-label", labels.navigation);
+    const switcher = byId("lab-switcher");
+    if (switcher) switcher.setAttribute("aria-label", labels.labSwitcherAria);
     byId("preset-bar").setAttribute("aria-label", labels.presetBarAria);
     byId("beam-legend").setAttribute("aria-label", labels.legendAria);
     byId("polar-canvas").setAttribute("aria-label", labels.polarAria);
@@ -2251,6 +2335,10 @@ const Lab = (() => {
     const siteDir = isEnglish ? "site_en/" : "site/";
     for (const link of document.querySelectorAll("[data-course-page]")) {
       link.href = new URL(siteDir + link.dataset.coursePage, courseRoot).href;
+    }
+    const langSuffix = isEnglish ? "?lang=en" : "";
+    for (const link of document.querySelectorAll("[data-lab-file]")) {
+      link.href = link.dataset.labFile + langSuffix;
     }
   }
 

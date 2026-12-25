@@ -1455,6 +1455,7 @@
 
     if (useShell) {
       const shell = ui.mountShell(rootEl, {
+        labId: LAB_ID,
         kickerZh: COPY.zh.eyebrow,
         kickerEn: COPY.en.eyebrow,
         titleZh: COPY.zh.title,
@@ -1789,8 +1790,7 @@
           try {
             window.dispatchEvent(new CustomEvent("masp-audio-play", { detail: { sourceId: instanceId, labId: LAB_ID } }));
             if (window.parent && window.parent !== window) {
-              window.parent.postMessage({ type: "masp:audio:play", labId: LAB_ID, sourceId: instanceId }, "*");
-              window.parent.postMessage({ type: "masp-audio-play", labId: LAB_ID, sourceId: instanceId }, "*");
+              window.parent.postMessage({ type: "masp:audio:play", labId: LAB_ID }, "*");
             }
           } catch (_) {}
         }

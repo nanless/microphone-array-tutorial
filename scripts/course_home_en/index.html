@@ -4,12 +4,13 @@
     <nav aria-label="Course navigation">
       <a href="#course-tasks">Core Tasks</a>
       <a href="#course-cases">Real-Room Demo</a>
-      <a href="../assets/readme/lab/array-lab.html?lang=en">4-Mic Lab</a>
+      <a href="#course-labs">6 Labs</a>
       <a href="#course-path">Routes</a>
       <a href="#course-engineering">Deployment</a>
       <a href="#main-content">Overview</a>
       <a href="../dist/microphone-array-tutorial-en.pdf">PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
+      <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="Conventions &amp; signs (Alt+C)" hidden>Conventions <kbd>Alt+C</kbd></button>
       <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="Search monograph (⌘K)" hidden>Search <kbd>⌘K</kbd></button>
       <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
     </nav>
@@ -24,13 +25,13 @@
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15-Min Quick-Start <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">Ch 0 · Math Ladder</a>
-        <a class="course-secondary" href="../assets/readme/lab/array-lab.html?lang=en">▶ 4-Mic Lab</a>
+        <a class="course-secondary" href="#course-labs">▶ 6 Interactive Labs</a>
         <a class="course-quiet" href="#course-cases">15-Mic Room Demo <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope">
         <div><strong>16 Ch + App A/B/C</strong><span>15-Min Quick-Start &amp; zero-jump proofs</span></div>
         <div><strong>360 Exercises</strong><span>Exact hand anchors + pure NumPy</span></div>
-        <div><strong>53 Real WAVs</strong><span>12 real-audio clinics + 283 numeric baselines</span></div>
+        <div><strong>340 Audio Clips</strong><span>61 real recordings (12 clinics + LOCATA/DEMAND) + 279 synthetic</span></div>
         <div><strong>180 Figures</strong><span>Incl. 39 concept &amp; 54 pedagogy diagrams</span></div>
       </div>
     </div>
@@ -328,7 +329,7 @@
               <text class="case-target-label" x="314.6" y="113">35°</text>
             </g>
             <g class="case-scan-b">
-              <polyline class="case-target-ray case-inset-trace" points="48.0,85.1 50.2,85.1 52.5,85.1 54.7,85.0 57.0,85.0 59.2,84.9 61.5,84.8 63.7,84.6 66.0,84.4 68.2,84.2 70.4,84.0 72.7,83.8 74.9,83.5 77.2,83.3 79.4,83.0 81.7,82.8 83.9,82.5 86.2,82.2 88.4,82.0 90.6,81.7 92.9,81.5 95.1,81.2 97.4,81.0 99.6,80.8 101.9,80.6 104.1,80.5 106.4,80.5 108.6,80.6 110.8,80.8 113.1,81.0 115.3,81.3 117.6,81.6 119.8,81.7 122.1,81.7 124.3,81.6 126.6,81.5 128.8,81.5 131.0,81.8 133.3,82.2 135.5,82.6 137.8,83.0 140.0,83.3 142.3,83.6 144.5,83.8 146.8,84.0 149.0,84.0 151.2,83.5 153.5,82.9 155.7,82.4 158.0,82.1 160.2,82.0 162.5,82.2 164.7,82.4 167.0,82.4 169.2,82.2 171.4,81.8 173.7,81.2 175.9,80.7 178.2,80.6 180.4,81.1 182.7,81.7 184.9,81.8 187.2,81.4 189.4,81.1 191.6,81.3 193.9,81.7 196.1,81.7 198.4,81.4 200.6,80.9 202.9,80.1 205.1,79.2 207.4,79.0 209.6,79.1 211.8,79.1 214.1,78.9 216.3,79.1 218.6,79.3 220.8,78.9 223.1,77.5 225.3,75.5 227.6,73.2 229.8,71.3 232.0,70.7 234.3,70.7 236.5,70.1 238.8,69.4 241.0,68.8 243.3,67.1 245.5,75.0 247.8,59.9 250.0,57.1 252.2,56.1 254.5,57.3 256.7,59.2 259.0,59.4 261.2,57.5 263.5,54.8 265.7,52.5 268.0,51.6 270.2,52.1 272.4,52.3 274.7,51.5 276.9,51.9 279.2,53.4 281.4,50.3 283.7,41.3 285.9,35.0 288.2,38.4 290.4,46.9 292.6,52.1 294.9,52.0 297.1,50.6 299.4,50.2 301.6,51.2 303.9,53.9 306.1,57.8 308.4,61.3 310.6,63.1 312.8,63.5 315.1,63.3 317.3,62.8 319.6,62.4 321.8,62.6 324.1,63.2 326.3,63.9 328.6,65.1 330.8,67.6 333.0,70.7 335.3,73.6 337.5,75.5 339.8,76.6 342.0,77.6 344.3,78.5 346.5,79.4 348.8,79.9 351.0,80.1 353.2,79.9 355.5,79.8 357.7,80.0 360.0,80.5 362.2,81.2 364.5,82.0 366.7,82.5 369.0,82.9 371.2,83.2 373.4,83.6 375.7,84.2 377.9,84.8 380.2,85.4 382.4,86.0 384.7,86.5 386.9,86.9 389.2,87.2 391.4,87.3 393.6,87.3 395.9,87.3 398.1,87.2 400.4,87.2 402.6,87.3 404.9,87.5 407.1,87.6 409.4,87.8 411.6,87.9 413.8,88.0 416.1,88.0 418.3,88.0 420.6,88.0 422.8,87.9 425.1,87.9 427.3,87.9 429.6,87.9 431.8,87.9 434.0,87.9 436.3,87.9 438.5,87.9 440.8,87.9 443.0,87.9 445.3,87.9 447.5,87.9 449.8,87.9 452.0,87.9"/>
+              <polyline class="case-target-ray case-inset-trace" points="48.0,85.1 50.2,85.1 52.5,85.1 54.7,85.0 57.0,85.0 59.2,84.9 61.5,84.8 63.7,84.6 66.0,84.4 68.2,84.2 70.4,84.0 72.7,83.8 74.9,83.5 77.2,83.3 79.4,83.0 81.7,82.8 83.9,82.5 86.2,82.2 88.4,82.0 90.6,81.7 92.9,81.5 95.1,81.2 97.4,81.0 99.6,80.8 101.9,80.6 104.1,80.5 106.4,80.5 108.6,80.6 110.8,80.8 113.1,81.0 115.3,81.3 117.6,81.6 119.8,81.7 122.1,81.7 124.3,81.6 126.6,81.5 128.8,81.5 131.0,81.8 133.3,82.2 135.5,82.6 137.8,83.0 140.0,83.3 142.3,83.6 144.5,83.8 146.8,84.0 149.0,83.9 151.2,83.5 153.5,82.9 155.7,82.4 158.0,82.1 160.2,82.0 162.5,82.2 164.7,82.4 167.0,82.4 169.2,82.2 171.4,81.8 173.7,81.2 175.9,80.7 178.2,80.6 180.4,81.1 182.7,81.7 184.9,81.8 187.2,81.4 189.4,81.1 191.6,81.3 193.9,81.7 196.1,81.7 198.4,81.4 200.6,80.9 202.9,80.1 205.1,79.2 207.4,79.0 209.6,79.1 211.8,79.1 214.1,78.9 216.3,79.1 218.6,79.3 220.8,78.9 223.1,77.5 225.3,75.5 227.6,73.2 229.8,71.3 232.0,70.7 234.3,70.7 236.5,70.1 238.8,69.4 241.0,68.8 243.3,67.1 245.5,75.0 247.8,59.9 250.0,57.1 252.2,56.1 254.5,57.3 256.7,59.2 259.0,59.4 261.2,57.5 263.5,54.8 265.7,52.5 268.0,51.6 270.2,52.1 272.4,52.3 274.7,51.5 276.9,51.9 279.2,53.4 281.4,50.3 283.7,41.3 285.9,35.0 288.2,38.4 290.4,46.9 292.6,52.1 294.9,52.0 297.1,50.6 299.4,50.2 301.6,51.2 303.9,53.9 306.1,57.8 308.4,61.3 310.6,63.1 312.8,63.5 315.1,63.3 317.3,62.8 319.6,62.4 321.8,62.6 324.1,63.2 326.3,63.9 328.6,65.1 330.8,67.6 333.0,70.7 335.3,73.6 337.5,75.5 339.8,76.6 342.0,77.6 344.3,78.5 346.5,79.4 348.8,79.9 351.0,80.1 353.2,79.9 355.5,79.8 357.7,80.0 360.0,80.5 362.2,81.2 364.5,82.0 366.7,82.5 369.0,82.9 371.2,83.2 373.4,83.6 375.7,84.2 377.9,84.8 380.2,85.4 382.4,86.0 384.7,86.5 386.9,86.9 389.2,87.2 391.4,87.3 393.6,87.3 395.9,87.3 398.1,87.2 400.4,87.2 402.6,87.3 404.9,87.5 407.1,87.6 409.4,87.8 411.6,87.9 413.8,88.0 416.1,88.0 418.3,88.0 420.6,88.0 422.8,87.9 425.1,87.9 427.3,87.9 429.6,87.9 431.8,87.9 434.0,87.9 436.3,87.9 438.5,87.9 440.8,87.9 443.0,87.9 445.3,87.9 447.5,87.9 449.8,87.9 452.0,87.9"/>
               <path class="case-candidate" d="M285.9 39V88"/>
               <circle class="case-target-dot" cx="285.9" cy="35" r="6"/>
               <text class="case-target-label" x="271.9" y="113">16°</text>
@@ -414,14 +415,89 @@
       <p class="course-note">Provenance: <a href="https://zenodo.org/records/3630471">LOCATA Corpus</a> · <a href="../assets/readme/cases/locata/NOTICE.txt">Attribution, License &amp; Reproduction</a> · <a href="../assets/readme/cases/locata/MANIFEST.json">Windowed PCM Manifest</a> · <a href="../assets/readme/cases/locata/mvdr.wav">Linear-Only MVDR Reference WAV</a></p>
     </section>
 
-    <aside class="course-lab-banner" aria-labelledby="course-lab-title">
-      <div>
-        <p class="course-kicker">Zero-Install Browser Lab · Bilingual EN / ZH</p>
-        <h3 id="course-lab-title">What Changes When the Interferer Drops to 250 Hz?</h3>
-        <p>In the four-mic simulation, steer left to A and press Play. Change B on the right to a 250 Hz tone and listen again. Relative to the single mic, the 3 and 5 kHz taps retain <b>&lt;0.01%</b> of their energy, while the 250 Hz tone retains <b>82.1%</b>.</p>
+    <section class="course-labs-section" id="course-labs" aria-labelledby="course-labs-title">
+      <div class="course-labs-head">
+        <div>
+          <p class="course-kicker">6 Zero-Install Browser Acoustic Labs · Bilingual EN / ZH · Offline Ready</p>
+          <h3 id="course-labs-title">Put Key Physical Counterexamples in the Browser: Tune Sliders, Audition, Inspect Live Curves</h3>
+          <p>All six labs are self-contained single-file HTML pages. In the 4-mic intro lab, lowering the interferer from 3/5 kHz to 250 Hz raises residual power from <b>&lt;0.01%</b> to <b>82.1%</b>; continue across the suite to test coherent MUSIC collapse, AEC double-talk divergence, WPE guard-interval over-cancellation, crossing-track ID switches, and cascade latency budgets.</p>
+        </div>
       </div>
-      <a class="course-cta" href="../assets/readme/lab/array-lab.html?lang=en">Open 4-Mic Browser Lab <span aria-hidden="true">→</span></a>
-    </aside>
+      <div class="course-labs-grid">
+        <article class="course-lab-card is-featured">
+          <div class="course-lab-meta"><span>LAB 01 · Quick-Start / Ch 3, 5</span><strong>4-Mic Audio + Polar</strong></div>
+          <h4>4-Mic Delay Alignment &amp; Beampattern</h4>
+          <p>Compare 250 Hz vs. 3/5 kHz rejection, then sweep element count, spacing, frequency, steering angle, and diagonal loading to inspect HPBW, WNG, and grating lobes.</p>
+          <a href="../assets/readme/lab/array-lab.html?lang=en">Launch array-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 02 · Chapter 4</span><strong>GCC-PHAT / Bartlett-SRP / MUSIC</strong></div>
+          <h4>Broadband DOA &amp; Super-Resolution</h4>
+          <p>Drag two sources to compare GCC-PHAT, Bartlett/SRP, and MUSIC spectra live, trigger coherent reflection collapse or mismatched source counts, and audition speech-like synthesis.</p>
+          <a href="../assets/readme/lab/doa-lab.html?lang=en">Launch doa-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 03 · Chapter 6</span><strong>NLMS / IPNLMS · 16-bit WAV</strong></div>
+          <h4>Adaptive AEC &amp; Double-Talk</h4>
+          <p>Compare NLMS and IPNLMS convergence on sparse impulse responses, disable DTD to hear double-talk divergence, and test clipping ERLE ceilings and non-causal reference delay.</p>
+          <a href="../assets/readme/lab/aec-lab.html?lang=en">Launch aec-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 04 · Chapter 7</span><strong>WPE · 16-bit WAV</strong></div>
+          <h4>Blind Dereverberation &amp; Guard Δ</h4>
+          <p>Sweep room T60, prediction delay guard Δ, and tap count to hear direct-speech over-cancellation at Δ=0 versus clean late-tail suppression at Δ=3.</p>
+          <a href="../assets/readme/lab/wpe-lab.html?lang=en">Launch wpe-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 05 · Chapter 9</span><strong>CV / Langevin / IMM · GNN / JPDA</strong></div>
+          <h4>Multi-Source Tracking &amp; Gating</h4>
+          <p>Switch CV / Langevin / IMM motion models and GNN / JPDA data association, click to inject reflection outliers, and observe Mahalanobis gating and crossing-track IDSW.</p>
+          <a href="../assets/readme/lab/tracking-lab.html?lang=en">Launch tracking-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 06 · Ch 10, 11, 14</span><strong>RTF Waterfall + Hear-Through</strong></div>
+          <h4>Cascade Latency &amp; Comb Filtering</h4>
+          <p>Audit hop-normalized RTF and cascade latency across earbuds, speakers, soundbars, and cabins, and audition hear-through comb notches in real time.</p>
+          <a href="../assets/readme/lab/pipeline-lab.html?lang=en">Launch pipeline-lab →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="course-clinic-band" id="course-clinic" aria-labelledby="course-clinic-title">
+      <p class="course-kicker">12 Real-Audio Clinics · 53 Clips · Real Speech × Measured RIR / HRIR</p>
+      <h3 id="course-clinic-title">Jump Directly into Chapter Real-Audio Clinics</h3>
+      <p>Twelve shared-gain listening clinics combine public speech corpora (AISHELL-3 / LibriSpeech) with measured room impulse responses and KU100 HRIRs (OpenSLR SLR28 / SADIE II). Start with four high-signal clinics below:</p>
+      <div class="course-clinic-grid">
+        <article class="course-clinic-card">
+          <span>G01 · Quick-Start</span>
+          <h4>4-Mic Coherent Addition</h4>
+          <p>Hear aligned 4-mic denoising versus unaligned high-frequency roll-off under one shared export gain.</p>
+          <a href="00a_quickstart.html#audio-real-audio-clinic">Open Clinic →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G05 · Chapter 6</span>
+          <h4>AEC Double-Talk &amp; Clipping</h4>
+          <p>Audition frozen double-talk, unguarded divergence, amplifier clipping residual, and RES+CNG recovery.</p>
+          <a href="06_aec.html#audio-real-audio-clinic">Open Clinic →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G06 · Chapter 7</span>
+          <h4>WPE Dereverberation</h4>
+          <p>Compare far-field speech in a measured large room (T60 = 0.75 s) before and after WPE tail suppression.</p>
+          <a href="07_wpe-dereverberation.html#audio-real-audio-clinic">Open Clinic →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G09 · Chapter 10</span>
+          <h4>100 ppm Drift &amp; Hardware Faults</h4>
+          <p>Diagnose musical noise, full-scale ADC clipping, and 100 ppm crystal SRO drift breaking echo cancellation.</p>
+          <a href="10_engineering-practice.html#audio-real-audio-clinic">Open Clinic →</a>
+        </article>
+      </div>
+      <div class="course-clinic-links">
+        <a href="#audio-assets">Browse All 340 Audio Clips (12 Clinics + Synthetic Baselines) →</a>
+        <a href="../assets/real_audio_clinic/NOTICE.txt">Real-Audio Sources, Attribution &amp; Licenses (NOTICE.txt)</a>
+      </div>
+    </section>
   </section>
 
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
@@ -444,7 +520,7 @@
       <li>
         <span>Stage II · Chapters 4–9</span>
         <h3>Six Core Algorithms (With Ch 6 Dual-Track)</h3>
-        <p>Follow step-by-step closed-form derivations backed by 39 visual proofs, with Core Backbone vs. [★★ Advanced] dual-track routing in Chapter 6 (AEC), and audit failure modes on controlled WAV benchmarks.</p>
+        <p>Follow step-by-step closed-form derivations backed by 39 concept figures and 54 pedagogy diagrams (180 figures across the monograph), with Core Backbone vs. [★★ Advanced] dual-track routing in Chapter 6 (AEC), and audit failure modes on controlled WAV benchmarks.</p>
         <div><a href="04_doa-estimation.html">04 DOA Localization</a><a href="05_beamforming.html">05 Beamforming</a><a href="06_aec.html">06 AEC (Dual-Track)</a><a href="07_wpe-dereverberation.html">07 WPE Dereverb</a><a href="08_speech-separation.html">08 Speech Separation</a><a href="09_source-tracking.html">09 Source Tracking</a></div>
       </li>
       <li>
@@ -467,7 +543,7 @@
       <a href="17_appendix-guide.html">Appendix B · Literature Map &amp; Troubleshooting</a>
       <a href="18_appendix-advanced-math.html">Appendix C · Advanced Math Toolbox</a>
       <a href="research/index.html">Upstream Source Manuals (6 Guides)</a>
-      <a href="../dist/microphone-array-tutorial-en.pdf">Download Full Monograph PDF</a>
+      <a href="../dist/microphone-array-tutorial-en.pdf">Download Full Monograph PDF (35.29 MiB · 1,888 pages)</a>
     </p>
   </section>
 
@@ -485,7 +561,7 @@
         <article>
           <h3>02 · Budget Latency, MACs &amp; Fixed-Point Headroom</h3>
           <p>Decompose algorithmic lookahead, callback queuing, and worst-case execution time (WCET); budget MACs/s, SRAM peak footprint, mW battery draw, and 16-bit PCM quantization floors.</p>
-          <div><a href="10_engineering-practice.html#sec-10-4">Fixed-Point, MACs &amp; Power →</a><a href="10_engineering-practice.html#sec-10-7">Calibration &amp; Dead-Mic Fallback →</a></div>
+          <div><a href="10_engineering-practice.html#sec-10-4">Fixed-Point, MACs &amp; Power →</a><a href="10_engineering-practice.html#sec-10-7">Integration &amp; Dead-Mic Fallback →</a></div>
         </article>
         <article>
           <h3>03 · Write Testable Acceptance &amp; Triage Contracts</h3>

@@ -21,7 +21,7 @@
     "topbar": {
       "searchBtn": "检索",
       "searchShortcut": "⌘K",
-      "searchAria": "打开全书检索（⌘K 或 /）",
+      "searchAria": "打开全书检索（⌘K / Ctrl+K）",
       "conventionsBtn": "符号约定",
       "conventionsAria": "打开符号约定与高危口径抽屉",
       "sidebarHide": "收起侧栏",
@@ -65,7 +65,7 @@
         "navigate": "↑↓ 选择",
         "open": "↵ 跳转",
         "close": "Esc 关闭",
-        "focus": "⌘K / 打开"
+        "focus": "⌘K / Ctrl+K 打开"
       }
     },
     "glossaryCard": {
@@ -94,14 +94,14 @@
     "readingTrack": {
       "label": "阅读轨道",
       "modes": {
-        "full": "完整全本",
-        "core": "核心主干",
-        "advanced": "进阶高亮"
+        "core": "精读",
+        "standard": "标准",
+        "full": "完整"
       },
       "modeDescriptions": {
-        "full": "按原书顺序完整展示全部基础与进阶内容",
-        "core": "折叠 [★★ 进阶] 模块，聚焦主线物理直觉与核心推导",
-        "advanced": "高亮标出进阶推导、扩展专题与深水细节"
+        "core": "折叠进阶推导与深度数学专题，聚焦主线物理直觉与核心推导",
+        "standard": "保留基础与进阶主线，仅折叠深度数学与边界专题",
+        "full": "按原书顺序完整展示全部基础、进阶与深度数学内容"
       },
       "collapsedBanner": "已折叠进阶模块：{title}",
       "expandBlock": "展开此节",
@@ -173,7 +173,7 @@
       "channelRight": "右声道 (Ch 2)",
       "channelSingle": "通道 {index}",
       "playbackRate": "倍速",
-      "fileProtocolNotice": "当前通过 file:// 直接打开，浏览器安全策略限制 Web Audio 波形与语谱解码，已降级为原生播放器。若需体验波形图、语谱图与无缝同步切轨，请用本地静态服务打开（例如 python -m http.server）。",
+      "fileProtocolNotice": "当前通过 file:// 直接打开，浏览器安全策略限制 Web Audio 波形与语谱解码，已降级为原生播放器。若需体验波形图、语谱图与无缝同步切轨，请用本地静态服务打开（例如 python3 scripts/serve_site.py）。",
       "decodeError": "音频解码失败，已回退为原生播放器。",
       "loadingAudio": "正在解码音频并绘制频谱…",
       "gainSyncNote": "同组音轨共用显式固定导出增益，可直接对比响度与残余干扰。"

@@ -518,28 +518,28 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_single_mic.wav",
-      "title": "Single-mic raw mix g01singlemic.wav",
+      "title": "Single-mic raw mix g01_single_mic.wav",
       "sub": "1. Zero-Install Browser Lab & 5-Minute Local Setup · g01_single_mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "00a_quickstart.html#sec-u-7dda3bf1e9",
-      "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio Single-mic raw mix g01singlemic.wav",
+      "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio Single-mic raw mix g01 single mic.wav",
       "ch": "Quick-Start · 15-Minute Hands-On Lab"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav",
-      "title": "Unaligned 4-mic sum g01unaligned4mic.wav",
+      "title": "Unaligned 4-mic sum g01_unaligned_4mic.wav",
       "sub": "1. Zero-Install Browser Lab & 5-Minute Local Setup · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "00a_quickstart.html#sec-u-7dda3bf1e9",
-      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio Unaligned 4-mic sum g01unaligned4mic.wav",
+      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio Unaligned 4-mic sum g01 unaligned 4mic.wav",
       "ch": "Quick-Start · 15-Minute Hands-On Lab"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav",
-      "title": "Time-aligned 4-mic sum g01aligned4mic.wav",
+      "title": "Time-aligned 4-mic sum g01_aligned_4mic.wav",
       "sub": "1. Zero-Install Browser Lab & 5-Minute Local Setup · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "00a_quickstart.html#sec-u-7dda3bf1e9",
-      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio Time-aligned 4-mic sum g01aligned4mic.wav",
+      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio Time-aligned 4-mic sum g01 aligned 4mic.wav",
       "ch": "Quick-Start · 15-Minute Hands-On Lab"
     },
     {
@@ -2111,37 +2111,37 @@
     {
       "t": "aud",
       "id": "audio/alignment_array.wav",
-      "title": "alignmentarray.wav",
+      "title": "alignment_array.wav",
       "sub": "E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More · alignment_array.wav · 16000 Hz · 2ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-36a9604f4f",
-      "kw": "audio/alignment_array.wav alignment_array.wav alignment_error wav audio alignmentarray.wav",
+      "kw": "audio/alignment_array.wav alignment_array.wav alignment_error wav audio alignment array.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
       "t": "aud",
       "id": "audio/alignment_unaligned.wav",
-      "title": "alignmentunaligned.wav",
+      "title": "alignment_unaligned.wav",
       "sub": "E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More · alignment_unaligned.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-36a9604f4f",
-      "kw": "audio/alignment_unaligned.wav alignment_unaligned.wav alignment_error wav audio alignmentunaligned.wav",
+      "kw": "audio/alignment_unaligned.wav alignment_unaligned.wav alignment_error wav audio alignment unaligned.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
       "t": "aud",
       "id": "audio/alignment_aligned.wav",
-      "title": "alignmentaligned.wav",
+      "title": "alignment_aligned.wav",
       "sub": "E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More · alignment_aligned.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-36a9604f4f",
-      "kw": "audio/alignment_aligned.wav alignment_aligned.wav alignment_error wav audio alignmentaligned.wav",
+      "kw": "audio/alignment_aligned.wav alignment_aligned.wav alignment_error wav audio alignment aligned.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
       "t": "aud",
       "id": "audio/alignment_reference.wav",
-      "title": "alignmentreference.wav",
+      "title": "alignment_reference.wav",
       "sub": "E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More · alignment_reference.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-36a9604f4f",
-      "kw": "audio/alignment_reference.wav alignment_reference.wav alignment_error wav audio alignmentreference.wav",
+      "kw": "audio/alignment_reference.wav alignment_reference.wav alignment_error wav audio alignment reference.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
@@ -2192,37 +2192,37 @@
     {
       "t": "aud",
       "id": "spectral_audio/flat_source.wav",
-      "title": "flatsource.wav",
+      "title": "flat_source.wav",
       "sub": "E01-10: When Source Timbre Changes, How Does Binaural ILD Change? · flat_source.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-5b247422f2",
-      "kw": "spectral_audio/flat_source.wav flat_source.wav spectral wav audio flatsource.wav",
+      "kw": "spectral_audio/flat_source.wav flat_source.wav spectral wav audio flat source.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
       "t": "aud",
       "id": "spectral_audio/flat_stereo.wav",
-      "title": "flatstereo.wav",
+      "title": "flat_stereo.wav",
       "sub": "E01-10: When Source Timbre Changes, How Does Binaural ILD Change? · flat_stereo.wav · 16000 Hz · 2ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-5b247422f2",
-      "kw": "spectral_audio/flat_stereo.wav flat_stereo.wav spectral wav audio flatstereo.wav",
+      "kw": "spectral_audio/flat_stereo.wav flat_stereo.wav spectral wav audio flat stereo.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
       "t": "aud",
       "id": "spectral_audio/tilted_source.wav",
-      "title": "tiltedsource.wav",
+      "title": "tilted_source.wav",
       "sub": "E01-10: When Source Timbre Changes, How Does Binaural ILD Change? · tilted_source.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-5b247422f2",
-      "kw": "spectral_audio/tilted_source.wav tilted_source.wav spectral wav audio tiltedsource.wav",
+      "kw": "spectral_audio/tilted_source.wav tilted_source.wav spectral wav audio tilted source.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
       "t": "aud",
       "id": "spectral_audio/tilted_stereo.wav",
-      "title": "tiltedstereo.wav",
+      "title": "tilted_stereo.wav",
       "sub": "E01-10: When Source Timbre Changes, How Does Binaural ILD Change? · tilted_stereo.wav · 16000 Hz · 2ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-5b247422f2",
-      "kw": "spectral_audio/tilted_stereo.wav tilted_stereo.wav spectral wav audio tiltedstereo.wav",
+      "kw": "spectral_audio/tilted_stereo.wav tilted_stereo.wav spectral wav audio tilted stereo.wav",
       "ch": "Chapter 1 · Problem Formulation & Binaural Cues"
     },
     {
@@ -5037,7 +5037,7 @@
       "t": "eq",
       "id": "eq-4-7",
       "title": "Eq. (4-7) · Geometric Prediction, Discrete Implementation, and Acceleration Families",
-      "sub": "The reference SRP-PHAT implementation (srpphat) performs far-field azimuth scanning by summing cross-terms di…",
+      "sub": "The reference SRP-PHAT implementation (srp_phat) performs far-field azimuth scanning by summing cross-terms d…",
       "url": "04_doa-estimation.html#eq-4-7",
       "kw": "4-7 (4-7) eq-4-7 g ij = max k, |G ij (k, )|, G PHAT = G/|G|, |G|> varepsilon g ij , 0, otherwise, G PHAT,ij (k) = 1L =1 L G PHAT,ij (k, ), tau ij ( theta ) =- ( vec r i- vec r j",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -5847,7 +5847,7 @@
       "t": "ex",
       "id": "e04-24",
       "title": "E04-24: Off-Grid Basis Mismatch in ℓ_1 Sparse DOA and SELD Location-Dependent F_(20°) Coupling",
-      "sub": "Verify two modern localization boundaries from §4.7 quantitatively using exercise0424 in the Chapter 4 experiment suite:",
+      "sub": "Verify two modern localization boundaries from §4.7 quantitatively using exercise_04_24 in the Chapter 4 experiment suite:",
       "url": "04_doa-estimation.html#e04-24",
       "kw": "E04-24 e04-24 E04-24: Off-Grid Basis Mismatch in 1 Sparse DOA and SELD Location-Dependent F 20 Coupling",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
@@ -6908,10 +6908,10 @@
     {
       "t": "aud",
       "id": "phase_audio/phase_reference.wav",
-      "title": "2400,29600)of27200samples), hold the500 Hzweight fixed and scale the1500 Hzweight byc=-1(**high-frequency sign flip**) andc=+j(**high-frequency quadrature**). Compute steady-state power, reference error powerPe, and NMSE, prove that no constant global delayτ can compensate either distortion, and listen to the three synthetic WAVs below: - [Original Phase Reference",
+      "title": "2400,29600)of27200samples), hold the500 Hzweight fixed and scale the1500 Hzweight byc=-1(high-frequency sign flip) andc=+j(high-frequency quadrature). Compute steady-state power, reference error powerP_e, and NMSE, prove that no constant global delayτ can compensate either distortion, and listen to the three synthetic WAVs below: - [Original Phase Reference",
       "sub": "E05-15: Identical Per-Bin SNR—Why Does Cross-Frequency Phase Rotation Still Corrupt the Waveform? · phase_reference.wav · 16000 Hz · 1ch · 2.00s",
       "url": "05_beamforming.html#sec-u-43b0ae6658",
-      "kw": "phase_audio/phase_reference.wav phase_reference.wav phase wav audio 2400,29600) of 27200 samples), hold the 500 Hz weight fixed and scale the 1500 Hz weight by c=-1 (**high-frequency sign flip**) and c=+j (**high-frequency quadrature**). Compute steady-state power, reference error power Pe , and NMSE, prove that no constant global delay tau can compensate either distortion, and listen to the three synthetic WAVs below: - Original Phase Reference",
+      "kw": "phase_audio/phase_reference.wav phase_reference.wav phase wav audio 2400,29600) of 27200 samples), hold the 500 Hz weight fixed and scale the 1500 Hz weight by c=-1 (high-frequency sign flip) and c=+j (high-frequency quadrature). Compute steady-state power, reference error power P e , and NMSE, prove that no constant global delay tau can compensate either distortion, and listen to the three synthetic WAVs below: - Original Phase Reference",
       "ch": "Chapter 5 · Beamforming"
     },
     {
@@ -10194,7 +10194,7 @@
       "t": "ex",
       "id": "e07-08",
       "title": "E07-08: Complex Weighted Solving and Orthogonality Under Diagonal Loading",
-      "sub": "Exercises E07-08 through E07-21 run via .venv/bin/python -m codes.chapters.ch07.chapter07experiments (see Chapter 7 experiment ru…",
+      "sub": "Exercises E07-08 through E07-21 run via .venv/bin/python -m codes.chapters.ch07.chapter07_experiments (see Chapter 7 experiment r…",
       "url": "07_wpe-dereverberation.html#e07-08",
       "kw": "E07-08 e07-08 E07-08: Complex Weighted Solving and Orthogonality Under Diagonal Loading",
       "ch": "Chapter 7 · Dereverberation (WPE)"
@@ -11157,7 +11157,7 @@
       "t": "eq",
       "id": "eq-8-26",
       "title": "Eq. (8-26) · Orthogonal Projection in SI-SDR",
-      "sub": "Generalizing to length N and L taps under fgnt/cisdr, appending L-1 zeros to ŝ gives ŝ_pad. Column τ (τ=0,……",
+      "sub": "Generalizing to length N and L taps under fgnt/ci_sdr, appending L-1 zeros to ŝ gives ŝ_pad. Column τ (τ=0,…",
       "url": "08_speech-separation.html#eq-8-26",
       "kw": "8-26 (8-26) eq-8-26 vec h = min vec h L | vec s pad - T L( vec s) vec h | 2 2 =( T L T L) -1 T L vec s pad , vec s tar = T L( vec s) vec h , CI -SDR =10 log 10 | vec s tar | 2 2 | ",
       "ch": "Chapter 8 · Multichannel Speech Separation"
@@ -11579,10 +11579,10 @@
     {
       "t": "aud",
       "id": "css_audio/css_reference.wav",
-      "title": "2400,29600)and post-overlap statistics (verify via .venv/bin/python -m codes.chapters.ch08.examples.generatecssaudio --check; see Fig. 71 in §8.6 for overlap envelopes, cancellation-null zoom, and NMSE bars; summary below shows 3 significant digits, with full precision in the audio manifest): | Stitching Method | Primary Analytic MSE | Primary Measured MSE | Primary Measured NMSE | Post Analytic MSE | Post Measured MSE | Post Measured NMSE | |---|---:|---:|---:|---:|---:|---:| | Uncorrected |0.0207|0.0207|4.15|0.045|0.0450|9.00| | Polarity-Only |0.00230|0.00230|0.461|0.005|0.00500|1.00| | Full Scalar Correction |0|0|0|0|0|0 | Channel-1 measurements are shown; full scalar correction yields zero disk error after WAV export. Lower volume before listening (left/right channels hold Slot 1 and Slot 2): - [Common Reference",
+      "title": "2400,29600)and post-overlap statistics (verify via .venv/bin/python -m codes.chapters.ch08.examples.generate_css_audio --check; see Fig. 71 in §8.6 for overlap envelopes, cancellation-null zoom, and NMSE bars; summary below shows 3 significant digits, with full precision in the audio manifest): | Stitching Method | Primary Analytic MSE | Primary Measured MSE | Primary Measured NMSE | Post Analytic MSE | Post Measured MSE | Post Measured NMSE | |---|---:|---:|---:|---:|---:|---:| | Uncorrected |0.0207|0.0207|4.15|0.045|0.0450|9.00| | Polarity-Only |0.00230|0.00230|0.461|0.005|0.00500|1.00| | Full Scalar Correction |0|0|0|0|0|0 | Channel-1 measurements are shown; full scalar correction yields zero disk error after WAV export. Lower volume before listening (left/right channels hold Slot 1 and Slot 2): - [Common Reference",
       "sub": "E08-24: Polarity and Gain Jumps After Correct Permutation Matching: Hand Math and Continuous Two-Chunk Audio · css_reference.wav · 16000 Hz · 2ch · 2.00s",
       "url": "08_speech-separation.html#sec-u-1ff02ed2d0",
-      "kw": "css_audio/css_reference.wav css_reference.wav css wav audio 2400,29600) and post-overlap statistics (verify via .venv/bin/python -m codes.chapters.ch08.examples.generatecssaudio --check; see Fig. 71 in §8.6 for overlap envelopes, cancellation-null zoom, and NMSE bars; summary below shows 3 significant digits, with full precision in the audio manifest): | Stitching Method | Primary Analytic MSE | Primary Measured MSE | Primary Measured NMSE | Post Analytic MSE | Post Measured MSE | Post Measured NMSE | |---|---:|---:|---:|---:|---:|---:| | Uncorrected | 0.0207 | 0.0207 | 4.15 | 0.045 | 0.0450 | 9.00 | | Polarity-Only | 0.00230 | 0.00230 | 0.461 | 0.005 | 0.00500 | 1.00 | | Full Scalar Correction | 0 | 0 | 0 | 0 | 0 | 0 | Channel-1 measurements are shown; full scalar correction yields zero disk error after WAV export. Lower volume before listening (left/right channels hold Slot 1 and Slot 2): - Common Reference",
+      "kw": "css_audio/css_reference.wav css_reference.wav css wav audio 2400,29600) and post-overlap statistics (verify via .venv/bin/python -m codes.chapters.ch08.examples.generate css audio --check; see Fig. 71 in §8.6 for overlap envelopes, cancellation-null zoom, and NMSE bars; summary below shows 3 significant digits, with full precision in the audio manifest): | Stitching Method | Primary Analytic MSE | Primary Measured MSE | Primary Measured NMSE | Post Analytic MSE | Post Measured MSE | Post Measured NMSE | |---|---:|---:|---:|---:|---:|---:| | Uncorrected | 0.0207 | 0.0207 | 4.15 | 0.045 | 0.0450 | 9.00 | | Polarity-Only | 0.00230 | 0.00230 | 0.461 | 0.005 | 0.00500 | 1.00 | | Full Scalar Correction | 0 | 0 | 0 | 0 | 0 | 0 | Channel-1 measurements are shown; full scalar correction yields zero disk error after WAV export. Lower volume before listening (left/right channels hold Slot 1 and Slot 2): - Common Reference",
       "ch": "Chapter 8 · Multichannel Speech Separation"
     },
     {
@@ -13245,7 +13245,7 @@
       "t": "ex",
       "id": "e09-16",
       "title": "E09-16: Timestamps and Scoring Denominators on the Disk Two-Mic PCM Waveform Pipeline",
-      "sub": "Verify §9.5's trackingaudio 16-bit two-mic PCM pipeline (checking the manifest and arraynoisy.wav before re-running RMS gating, G…",
+      "sub": "Verify §9.5's tracking_audio 16-bit two-mic PCM pipeline (checking the manifest and array_noisy.wav before re-running RMS gating,…",
       "url": "09_source-tracking.html#e09-16",
       "kw": "E09-16 e09-16 E09-16: Timestamps and Scoring Denominators on the Disk Two-Mic PCM Waveform Pipeline",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -13911,7 +13911,7 @@
       "t": "eq",
       "id": "eq-10-6",
       "title": "Eq. (10-6) · Clock-Drift Waveforms and Time Axes",
-      "sub": "Helper estimatesroppm fits d̂(T)=b+ŝT against reference time T (s). Matching Δ t(T)=ε/(1+ε)T in Eq. (10-5) f…",
+      "sub": "Helper estimate_sro_ppm fits d̂(T)=b+ŝT against reference time T (s). Matching Δ t(T)=ε/(1+ε)T in Eq. (10-5)…",
       "url": "10_engineering-practice.html#eq-10-6",
       "kw": "10-6 (10-6) eq-10-6 varepsilon = s 1- s , ppm exact =10 6 varepsilon , ppm first =10 6 s.",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -14091,7 +14091,7 @@
       "t": "eq",
       "id": "eq-10-26",
       "title": "Eq. (10-26) · Verifying Acoustic Energy Decay on Simulated Rooms",
-      "sub": "Passing targetrt60 = 0.45 does not guarantee the resulting RIR has exact 0.45 s T_60: Sabine's equation is ap…",
+      "sub": "Passing target_rt60 = 0.45 does not guarantee the resulting RIR has exact 0.45 s T_60: Sabine's equation is a…",
       "url": "10_engineering-practice.html#eq-10-26",
       "kw": "10-26 (10-26) eq-10-26 E n = k=n L-1 |h k | 2, D n =10 log 10 E n E 0 , D n a+b n f s , T 60 =- 60 b (b<0).",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -14469,7 +14469,7 @@
       "t": "ex",
       "id": "e10-02",
       "title": "E10-02: VAD Hysteresis and Two-Frame Hangover",
-      "sub": "At 160-sample frames (16 kHz), onset/offset energy thresholds 0.08/0.03 (mean-square energy per Eq. (10-16)), hangoverframes = 2,…",
+      "sub": "At 160-sample frames (16 kHz), onset/offset energy thresholds 0.08/0.03 (mean-square energy per Eq. (10-16)), hangover_frames = 2…",
       "url": "10_engineering-practice.html#e10-02",
       "kw": "E10-02 e10-02 E10-02: VAD Hysteresis and Two-Frame Hangover",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -14694,7 +14694,7 @@
       "t": "ex",
       "id": "e10-27",
       "title": "E10-27: PDM CIC Signed vs. Unsigned Bit Width, Passband Droop, and Stereo Edge Skew",
-      "sub": "Two digital MEMS mics share PDMCLK (f_PDM=3.072 MHz, target f_s=48 kHz, total decimation 64) with 4th-order CIC (N=4,M=1), c=343…",
+      "sub": "Two digital MEMS mics share PDM_CLK (f_PDM=3.072 MHz, target f_s=48 kHz, total decimation 64) with 4th-order CIC (N=4,M=1), c=343…",
       "url": "10_engineering-practice.html#e10-27",
       "kw": "E10-27 e10-27 E10-27: PDM CIC Signed vs. Unsigned Bit Width, Passband Droop, and Stereo Edge Skew",
       "ch": "Chapter 10 · Real-Time Systems, Evaluation & Deployment"
@@ -19752,7 +19752,7 @@
       "t": "ex",
       "id": "e14-13",
       "title": "E14-13: Three-Tier Reconciliation Across All Six Wearable Synthetic WAVs",
-      "sub": "Problem. Run E14-13 in chapter14exercises to verify steady-window [1600, 30400) analytical, float64, and 16-bit PCM MSEs across w…",
+      "sub": "Problem. Run E14-13 in chapter14_exercises to verify steady-window [1600, 30400) analytical, float64, and 16-bit PCM MSEs across…",
       "url": "14_spatial-wearable-arrays.html#e14-13",
       "kw": "E14-13 e14-13 E14-13: Three-Tier Reconciliation Across All Six Wearable Synthetic WAVs",
       "ch": "Chapter 14 · Spatial Sound Fields & Wearable Arrays"
@@ -21786,7 +21786,7 @@
       "t": "eq",
       "id": "eq-17-1",
       "title": "Eq. (17-1) · 17.6.5 Room Simulation: Inputs, Measurements, and Results for Problem 16",
-      "sub": "Wall energy absorption follows inversesabine in pyroomacoustics 0.10.0: from volume V=12×10×6=720 m³ and surf…",
+      "sub": "Wall energy absorption follows inverse_sabine in pyroomacoustics 0.10.0: from volume V=12×10×6=720 m³ and sur…",
       "url": "17_appendix-guide.html#eq-17-1",
       "kw": "17-1 (17-1) eq-17-1 alpha = 24 ln (10)V cST 60 = 24 ln (10) 720 343 504 0.6 0.38360.",
       "ch": "Chapter 17 · Appendix B: Literature Map, Triage & Exercises"
@@ -25251,7 +25251,7 @@
       "t": "term",
       "id": "sym-fc9b5d7d",
       "title": "v_m[n], v(f_k,ℓ)",
-      "sub": "Time-domain additive sensor noise at microphone m (shape (M, Ts)) and frequency-domain multi-channel sensor-noise vector (shape (C, F, T),…",
+      "sub": "Time-domain additive sensor noise at microphone m (shape (M, T_s)) and frequency-domain multi-channel sensor-noise vector (shape (C, F, T),…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "v m n , v(f k, ) Time-domain additive sensor noise at microphone m (shape `(M, T s)`) and frequen",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25422,7 +25422,7 @@
       "t": "term",
       "id": "sym-17a229f2",
       "title": "C, f",
-      "sub": "LCMV linear constraint matrix (shape (M, Kc)) and desired response vector (shape (Kc,)) satisfying Cᴴw=f (§5.5); pitfall: a desired complex…",
+      "sub": "LCMV linear constraint matrix (shape (M, K_c)) and desired response vector (shape (K_c,)) satisfying Cᴴw=f (§5.5); pitfall: a desired compl…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "C , f LCMV linear constraint matrix (shape `(M, K c)`) and desired response vector (sh",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25512,7 +25512,7 @@
       "t": "term",
       "id": "sym-6648de50",
       "title": "A, P, q, b (Topic I imaging)",
-      "sub": "Acoustic imaging propagation dictionary (shape (M, Ngrid)), Point Spread Function (PSF) matrix (shape (Ngrid, Ngrid)), candidate source str…",
+      "sub": "Acoustic imaging propagation dictionary (shape (M, N_grid)), Point Spread Function (PSF) matrix (shape (N_grid, N_grid)), candidate source…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "A , P , q , b (Topic I imaging) Acoustic imaging propagation dictionary (shape `(M, N grid)`), Point Spread Func",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25530,7 +25530,7 @@
       "t": "term",
       "id": "sym-0687e8ac",
       "title": "x[n], d[n], y[n], ŷ[n], e[n], h[n], ŵ, λ, E_y, E_e, ERLE, SER",
-      "sub": "AEC playback reference, mic signal, true echo, linear estimated echo, and residual (time-domain shape (Ts,)), true path and filter taps (sh…",
+      "sub": "AEC playback reference, mic signal, true echo, linear estimated echo, and residual (time-domain shape (T_s,)), true path and filter taps (s…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "x n , d n , y n , y n , e n , h n , vec w , lambda , E y, E e , ERLE, SER AEC playback reference, mic signal, **true echo**, **linear estimated echo**, an",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25620,7 +25620,7 @@
       "t": "term",
       "id": "sym-f900c26b",
       "title": "C, e, γ, β; L_dual, τ_floor (Topic IV)",
-      "sub": "Prior target clue, conditioning embedding (shape (Demb,)), and FiLM scale/bias vectors; dual-state loss uniting active negative SI-SDR with…",
+      "sub": "Prior target clue, conditioning embedding (shape (D_emb,)), and FiLM scale/bias vectors; dual-state loss uniting active negative SI-SDR wit…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "C, e, gamma , beta ; L dual , tau floor (Topic IV) Prior target clue, conditioning embedding (shape `(D emb,)`), and FiLM scale/bia",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25665,7 +25665,7 @@
       "t": "term",
       "id": "sym-18630df2",
       "title": "ν_t, S_t, N_eff (Ch. 9 tracking)",
-      "sub": "Kalman innovation vector (shape (dz,)) and innovation covariance (shape (dz, dz)) at step t, plus particle-filter effective sample size N_e…",
+      "sub": "Kalman innovation vector (shape (d_z,)) and innovation covariance (shape (d_z, d_z)) at step t, plus particle-filter effective sample size…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "nu t , S t , N eff (Ch. 9 tracking) Kalman innovation vector (shape `(d z,)`) and innovation covariance (shape `(d z",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25719,7 +25719,7 @@
       "t": "term",
       "id": "sym-3dba78c4",
       "title": "z_u, z_u, z_(-u), F_u, P_u (Topic II DANSE)",
-      "sub": "Locally compressed broadcast of node u: scalar z_u=f_uᴴx_u for Q=1 or z_u=F_uᴴx_u (compression matrix F_u shape (Mu, Q)) in general; z_(-u)…",
+      "sub": "Locally compressed broadcast of node u: scalar z_u=f_uᴴx_u for Q=1 or z_u=F_uᴴx_u (compression matrix F_u shape (M_u, Q)) in general; z_(-u…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "z u, z u, z -u , F u, P u (Topic II DANSE) Locally compressed broadcast of node u : scalar z u=f u Hx u for Q=1 or z u=F u ",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25728,7 +25728,7 @@
       "t": "term",
       "id": "sym-0269e3ef",
       "title": "T_u, h_u, f_u, g_u (Topic II DANSE)",
-      "sub": "T_uᴴ maps global observations to node u's local-plus-broadcast input; h_u=[f_uᵀ,g_uᵀ]ᵀ (single-source shape (Mu + (U-1)Q,)) combines local…",
+      "sub": "T_uᴴ maps global observations to node u's local-plus-broadcast input; h_u=[f_uᵀ,g_uᵀ]ᵀ (single-source shape (M_u + (U-1)Q,)) combines local…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "T u, h u, f u, g u (Topic II DANSE) T u H maps global observations to node u 's local-plus-broadcast input; h u= f u",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -27114,7 +27114,7 @@
       "t": "term",
       "id": "term-146",
       "title": "SDR / SIR / SAR (BSS Eval Metrics)",
-      "sub": "Classical three-way BSS Eval decomposition: Signal-to-Distortion, Signal-to-Interference, and Signal-to-Artifacts ratios. Legacy bssevalsources allows short FI…",
+      "sub": "Classical three-way BSS Eval decomposition: Signal-to-Distortion, Signal-to-Interference, and Signal-to-Artifacts ratios. Legacy bss_eval_sources allows short…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "BSS Eval Metrics SDR SIR SAR BSS Systems and Hardware",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"

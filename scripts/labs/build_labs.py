@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from html import escape
+import json
 from pathlib import Path
 import re
 import sys
@@ -24,6 +25,8 @@ SITE_DIR = ROOT / "site"
 SITE_EN_DIR = ROOT / "site_en"
 
 CHAPTER_PAGE_RE = re.compile(r"""chapterPage\s*:\s*["']([^"']+)["']""")
+EXTRA_CHAPTERS_BLOCK_RE = re.compile(r"""extraChapters\s*:\s*\[([^\]]*)\]""", re.DOTALL)
+EXTRA_CHAPTER_PAGE_RE = re.compile(r"""\bpage\s*:\s*["']([^"']+)["']""")
 COURSE_PAGE_RE = re.compile(r"""data-course-page=["']([^"']+)["']""")
 
 LAB_SPECS = [
@@ -38,22 +41,22 @@ LAB_SPECS = [
         "id": "aec",
         "script": "aec_lab.js",
         "output": "aec-lab.html",
-        "title_zh": "声学回声消除（AEC）交互实验室",
-        "title_en": "Acoustic Echo Cancellation (AEC) Interactive Lab",
+        "title_zh": "AEC 回声消除、双讲冻结与功放削波",
+        "title_en": "AEC Convergence, Double-Talk Freeze & Amplifier Clipping",
     },
     {
         "id": "wpe",
         "script": "wpe_lab.js",
         "output": "wpe-lab.html",
-        "title_zh": "WPE 盲去混响交互实验室",
-        "title_en": "WPE Blind Dereverberation Interactive Lab",
+        "title_zh": "WPE 盲去混响与保护间隔 Δ 的物理权衡",
+        "title_en": "WPE Dereverberation & Prediction Delay Δ Trade-Off",
     },
     {
         "id": "tracking",
         "script": "tracking_lab.js",
         "output": "tracking-lab.html",
-        "title_zh": "多目标声源追踪沙盒",
-        "title_en": "Multi-Source Acoustic Tracking Sandbox",
+        "title_zh": "多目标声源追踪、马氏门控与交叉 IDSW 仿真画布",
+        "title_en": "Multi-Target Tracking, Mahalanobis Gating & Crossing IDSW Canvas",
     },
     {
         "id": "pipeline",
@@ -90,7 +93,8 @@ FAVICON_DATA_URI = (
 
 
 def render_lab_html(spec: dict[str, str], css: str, dsp_js: str, ui_js: str, lab_js: str) -> bytes:
-    title = f"{spec['title_zh']} — {spec['title_en']}"
+    title_zh = spec["title_zh"]
+    title_en_js = json.dumps(spec["title_en"], ensure_ascii=False)
     extra_css_path = LABS_DIR / f"{spec['id']}_lab.css"
     extra_css = ""
     if extra_css_path.is_file():
@@ -103,7 +107,10 @@ def render_lab_html(spec: dict[str, str], css: str, dsp_js: str, ui_js: str, lab
         "<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         f"<link rel=\"icon\" type=\"image/svg+xml\" href=\"{FAVICON_DATA_URI}\">\n"
-        f"<title>{escape(title)}</title>\n"
+        f"<title>{escape(title_zh)}</title>\n"
+        "<script>"
+        f"(function(){{if(/[?&]lang=en(?:&|$)/.test(location.search)){{document.documentElement.lang=\"en\";document.title={title_en_js};}}}})();"
+        "</script>\n"
         "<style>\n"
         f"{css}{extra_css}"
         "</style>\n"
@@ -151,12 +158,20 @@ def _validate_chapter_page(source_label: str, chapter_page: str) -> list[str]:
 
 
 def _validate_lab_links(script_path: Path, lab_js: str) -> list[str]:
+    source_label = str(script_path.relative_to(ROOT))
     matches = CHAPTER_PAGE_RE.findall(lab_js)
     if not matches:
-        return [f"MISSING chapterPage in {script_path.relative_to(ROOT)}"]
+        return [f"MISSING chapterPage in {source_label}"]
     errors: list[str] = []
     for page in matches:
-        errors.extend(_validate_chapter_page(str(script_path.relative_to(ROOT)), page))
+        errors.extend(_validate_chapter_page(source_label, page))
+    for block in EXTRA_CHAPTERS_BLOCK_RE.findall(lab_js):
+        extra_pages = EXTRA_CHAPTER_PAGE_RE.findall(block)
+        if not extra_pages:
+            errors.append(f"EMPTY extraChapters in {source_label}")
+            continue
+        for page in extra_pages:
+            errors.extend(_validate_chapter_page(f"{source_label} (extraChapters)", page))
     return errors
 
 

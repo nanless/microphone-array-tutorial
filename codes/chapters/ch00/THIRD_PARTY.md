@@ -74,7 +74,7 @@ SMP-PHAT 的本地实验额外使用 FFTW 3.3.10 单精度静态库。它是构�
 | [doatools](https://github.com/morriswmz/doatools.py/tree/9469db201e0418aef6b97583ef54b6fec2769502) | 源数估计、root-MUSIC、稀疏定位与下界 | MIT | 已取得独立源码 |
 | [sound-field-analysis](https://github.com/AppliedAcousticsChalmers/sound_field_analysis-py/tree/4b03ee123d98370c55f744c4f8d7c955fbc099f1) | 球谐变换、径向滤波及球阵声场 | MIT | 已取得独立源码 |
 | [spherical-array-processing](https://github.com/polarch/Spherical-Array-Processing/tree/f192aac652b023ee4ab8673adce20ec13bf5450c) | 球谐编码、SH-MVDR/LCMV/MUSIC/ESPRIT | BSD-3-Clause | 已取得独立源码 |
-| [spatial-audio-framework](https://github.com/leomccormack/Spatial_Audio_Framework/tree/18fd5aba46e20787b51f28f7197a68506c965c07) | C/C++ 球阵处理、功率图、HRIR/HRTF 与可选追踪 | ISC core；本轮saf_tracker文件头GPL-2.0-or-later，其他模块逐文件核对 | 已取得独立源码 |
+| [spatial-audio-framework](https://github.com/leomccormack/Spatial_Audio_Framework/tree/18fd5aba46e20787b51f28f7197a68506c965c07) | C/C++ 球阵处理、功率图、HRIR/HRTF 与可选追踪 | ISC core；所核查 `saf_tracker` 文件头为 GPL-2.0-or-later，其他模块逐文件核对 | 已取得独立源码 |
 | [libmysofa](https://github.com/hoene/libmysofa/tree/6cc5b15a73e9bd97810d03767082edda7f315881) | SOFA读取、HRIR方向插值与归一化接口 | BSD-3-Clause，第三方源码声明分别保留 | 已取得源码子集；原归一化两人工输入及零能量退化见[原报告](../ch01/reports/libmysofa_loudness.json)；原interpolate/tools五项人工对照及公共延迟保持失败见[独立插值报告](../ch01/reports/libmysofa_interpolation.json)；未运行SOFA解析/自动查询/单位转换/完整渲染，不含测量数据 |
 | [pyfar](https://github.com/pyfar/pyfar/tree/0bfe1e8b7d71ab83edd3ea3b5fab7b28761d114a) | 指数扫频、频带受限谱反卷积、信号与频谱单位接口 | MIT，保留作者声明；测量数据许可另核 | v0.8.1固定源码已取得；未安装、未运行或实机测量 |
 | [frida-original](https://github.com/LCAV/FRIDA/tree/ff5d51e498805b862c342dd216ccfffb22444b7f) | FRIDA 原论文仿真和录音实验 | MIT | 已取得独立源码 |
@@ -157,7 +157,7 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 
 第 2 章 DEMAND 资产目录纳入前 10 s 的同步 16 通道摘录、单麦提取、双麦及 16 麦零延时均值，4 个 WAV 连同修改说明保持同一数据许可；见 [署名与修改记录](../ch02/real_audio/ATTRIBUTION.txt)和[数据清单](../ch02/real_audio/MANIFEST.json)。完整归档固定 SHA-256，保存在忽略的下载目录，不进入 Git。公开数据许可不等于原作者认可本书的处理结果，也不改变本仓库独立代码的许可状态。
 
-首页另在 `assets/readme/cases/locata/` 发布 4 个 LOCATA 实录摘录及派生 WAV，按 Open Data Commons Attribution 1.0 保留独立署名、处理说明和摘要；见[案例说明](../../../assets/readme/cases/locata/NOTICE.txt)及[案例清单](../../../assets/readme/cases/locata/MANIFEST.json)。这组首页试听与第 2 章 DEMAND 目录分开保存。
+首页另在 `assets/readme/cases/locata/` 发布 4 个 LOCATA 实录摘录及派生 WAV，上游原始语料来自 [Zenodo 3630471](https://zenodo.org/records/3630471)（Tasks 1～2 底层播放的朗读语音源自 CSTR VCTK，按 LOCATA 官方文档 §3.1 同样归属 Open Data Commons Attribution 1.0），按 Open Data Commons Attribution 1.0 保留独立署名、处理说明和摘要；见[案例说明](../../../assets/readme/cases/locata/NOTICE.txt)及[案例清单](../../../assets/readme/cases/locata/MANIFEST.json)。这组首页试听与第 2 章 DEMAND 目录分开保存。
 
 真实音频听诊台（`assets/real_audio_clinic/`）采用独立目录隔离保存，与本仓库原创 MIT 代码、CC BY-NC-SA 4.0 教材正文、第 2 章 DEMAND（CC BY-SA 3.0）以及首页 LOCATA（ODC-By 1.0）分开管理。多 GB 原始上游归档仅由[`scripts/fetch_real_audio_sources.py`](../../../scripts/fetch_real_audio_sources.py)按需缓存于仓库外部（默认 `/tmp/masp_real_audio_cache`），不提交进 Git；该目录选用的四类公开声学来源均采用宽松或仅署名许可（无 ShareAlike 条款），并随目录附带完整许可全文（[`LICENSE-APACHE-2.0.txt`](../../../assets/real_audio_clinic/LICENSE-APACHE-2.0.txt) 与 [`LICENSE-CC-BY-4.0.txt`](../../../assets/real_audio_clinic/LICENSE-CC-BY-4.0.txt)）：
 
@@ -169,6 +169,15 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 | **SADIE II Subject D2（KU100 仿真人头）**（Zenodo 12092466） | 缓存 5 个水平面实测双耳 HRIR（0°、30°、60°、300°、330°，经 HTTP Range 定向提取；当前 53 段直接引用 0°、30°、300° 共 3 个，`hrir_060` 与 `hrir_330` 为同批次缓存预留） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney（University of York） |
 
 外置缓存清单共 20 项，其中 17 项（8 句语音、2 组 REVERB 2014 RIR、4 组噪声与 3 个 SADIE II HRIR）直接用于当前 12 组 53 段听诊音频，其余 3 项（`hrir_060`、`hrir_330`、`rir_medium_8ch`）为上游同批次缓存预留、当前 53 段未直接引用；明细与 SHA-256 摘要记录于 [`assets/real_audio_clinic/MANIFEST.json`](../../../assets/real_audio_clinic/MANIFEST.json) 与 [`NOTICE.txt`](../../../assets/real_audio_clinic/NOTICE.txt)。以上公开声学来源的原有许可条款在独立目录内保持不变，既不表示原作者认可本教程的处理输出，也不改变本仓库原创软件（MIT）与原创正文（CC BY-NC-SA 4.0）的双许可边界。
+
+## 随仓分发的离线公式渲染依赖（站点与 PDF）
+
+静态网页站点构建器（`scripts/build_site.py`、`scripts/build_site_en.py` 与 GitHub Pages 发布）和合订本 PDF 构建器（`scripts/build_pdf.py`、`scripts/build_pdf_en.py`）共同随仓分发以下两个 Apache-2.0 离线组件：MathJax 3.2.2 同时供中英文静态站与双语 PDF 执行离线 TeX→SVG 渲染，SRE 4.0.6 专供合订本 PDF 生成公式无障碍英文结构描述 `ActualText`。目录保留上游原始字节并附带完整许可原文，详见 [`scripts/vendor/mathjax-3.2.2/README.md`](../../../scripts/vendor/mathjax-3.2.2/README.md)：
+
+| 随仓依赖 | 官方上游来源与归档 SHA-256 | 许可证与随仓许可原文（SHA-256） | 本仓库用途与保留范围 |
+|---|---|---|---|
+| **MathJax 3.2.2** | 官方 npm 归档 [`mathjax-3.2.2.tgz`](https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz)（`1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09`） | Apache-2.0；原文见 [`scripts/vendor/mathjax-3.2.2/LICENSE`](../../../scripts/vendor/mathjax-3.2.2/LICENSE)（`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`） | 供静态网页站点（`scripts/build_site{,_en}.py` 与 GitHub Pages）及合订本 PDF（`scripts/build_pdf{,_en}.py`）共同执行离线 TeX→SVG 公式渲染（同时保留历史 `tex-mml-chtml.js` 及 23 个 `output/chtml/fonts/woff-v2/MathJax_*.woff` 字体原字节） |
+| **Speech Rule Engine (SRE) 4.0.6** | 官方 npm 归档 [`speech-rule-engine-4.0.6.tgz`](https://registry.npmjs.org/speech-rule-engine/-/speech-rule-engine-4.0.6.tgz)（`a8ca04e68178cd934ac57866c30af78c246fcba448ef590071398ac6486e0846`；内嵌于 `a11y/sre.js` 并配 `sre/mathmaps/{base,en}.json`） | Apache-2.0；原文见 [`scripts/vendor/mathjax-3.2.2/SRE-LICENSE`](../../../scripts/vendor/mathjax-3.2.2/SRE-LICENSE)（`0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594`） | 专供合订本 PDF 构建器（`scripts/build_pdf{,_en}.py`）生成公式无障碍英文结构描述 `ActualText`；详见 [`scripts/vendor/mathjax-3.2.2/README.md`](../../../scripts/vendor/mathjax-3.2.2/README.md) |
 
 ## 不能混同的许可范围
 
@@ -183,7 +192,7 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 - **S4M、AudioSep、SGMSE、StoRM、ArrayDPS**：取得模型定义或推理代码，不等于取得完整训练配方、检查点与训练语料。是否因果及运行速度也必须绑定配置再测。
 - **ArrayDPS 实际调用**：核对固定 `separate.py`→`src/sampler_spatial_v1_reverb_iva_8kHz.py`→FCP/IVA/STFT；通用 `src/sampler.py` 不是这条分离入口。原驱动脚本用干净源 SDR 决定试验停止，部署时不可照搬；研究和接口审计明确与原文仅用混合重构的 ML 选择分开。此次仅静态审计，未运行 Torch、权重或采样，代码 MIT 与各类模型/语料权利仍分别记录。
 
-上述判断绑定表中提交。若要重新分发或用于产品，应读取相应提交的 LICENSE、COPYING、NOTICE、文件头及依赖许可；本表不是法律意见。本仓库原创代码采用 MIT 许可证（见根目录 `LICENSE`），原创教材正文、研究手册与教学插图采用 CC BY-NC-SA 4.0 许可证（见根目录 `LICENSE-DOCS`）；该双许可证仅覆盖本仓库原创内容，绝不改变上表任何第三方项目或公开声学数据集原有的许可条件，也不能据此替任何外部来源授予新的权利。
+上述判断绑定表中提交。若要重新分发或用于产品，应读取相应提交的 LICENSE、COPYING、NOTICE、文件头及依赖许可；本表不是法律意见。本仓库原创代码采用 MIT 许可证（见根目录 [`LICENSE`](../../../LICENSE)），原创教材正文、研究手册与教学插图采用 CC BY-NC-SA 4.0 许可证（见根目录 [`LICENSE-DOCS`](../../../LICENSE-DOCS)）；该双许可证仅覆盖本仓库原创内容，绝不改变上表任何第三方项目或公开声学数据集原有的许可条件，也不能据此替任何外部来源授予新的权利。
 
 ## 本地源码怎样保存
 
@@ -304,7 +313,7 @@ Vo归档SHA-256为`fb22c9edecb56049b7f8ede1e1522384f0c4e6bfb5e5577f3bd482f6367ef
 
 ## 第4章直达路径与产品接口的新增索引
 
-以下两项仅登记固定提交与所读入口摘要，不自动取得发布源码、二进制或数据（当前全量统计见文首与 `SOURCE_STATUS.json`）：
+以下两项于 2026-10-04 按固定提交与入口文件摘要完成静态核查，仅登记索引，不自动取得发布源码、二进制或数据（当前全量统计见文首与 `SOURCE_STATUS.json`）：
 
 | 固定来源 | 许可与源码边界 | 静态源码核查范围 |
 |---|---|---|

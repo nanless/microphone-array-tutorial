@@ -185,7 +185,7 @@
       "symbol": "$v_m[n]$, $\\vec{v}(f_k,\\ell)$",
       "plain": "v m n , v(f k, )",
       "meaning": "Time-domain additive sensor noise at microphone $m$ (shape `(M, T_s)`) and frequency-domain multi-channel sensor-noise vector (shape `(C, F, T)`, Rule N2); total interference-plus-noise vector is written $\\vec{n}$",
-      "summary": "Time-domain additive sensor noise at microphone m (shape (M, Ts)) and frequency-domain multi-channel sensor-noise vector (shape (C, F, T),…",
+      "summary": "Time-domain additive sensor noise at microphone m (shape (M, T_s)) and frequency-domain multi-channel sensor-noise vector (shape (C, F, T),…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -318,7 +318,7 @@
       "symbol": "$\\mathbf{C}$, $\\vec{f}$",
       "plain": "C , f",
       "meaning": "LCMV linear constraint matrix (shape `(M, K_c)`) and desired response vector (shape `(K_c,)`) satisfying $\\mathbf{C}^H\\vec{w}=\\vec{f}$ (§5.5); pitfall: a desired complex response $g_k=\\vec w^H\\vec c_k$ enters $\\vec f$ conjugated as $f_k=g_k^*$",
-      "summary": "LCMV linear constraint matrix (shape (M, Kc)) and desired response vector (shape (Kc,)) satisfying Cᴴw=f (§5.5); pitfall: a desired complex…",
+      "summary": "LCMV linear constraint matrix (shape (M, K_c)) and desired response vector (shape (K_c,)) satisfying Cᴴw=f (§5.5); pitfall: a desired compl…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -388,7 +388,7 @@
       "symbol": "$\\mathbf{A}$, $\\mathbf{P}$, $\\vec{q}$, $\\vec{b}$ (Topic I imaging)",
       "plain": "A , P , q , b (Topic I imaging)",
       "meaning": "Acoustic imaging propagation dictionary (shape `(M, N_grid)`), Point Spread Function (PSF) matrix (shape `(N_grid, N_grid)`), candidate source strength vector, and dirty map vector (shape `(N_grid,)`); $P_{ij}=\\lvert\\vec{w}_i^H\\vec{a}_j\\rvert^2$; distinct from Kalman $\\mathbf{P}$ (§12.4)",
-      "summary": "Acoustic imaging propagation dictionary (shape (M, Ngrid)), Point Spread Function (PSF) matrix (shape (Ngrid, Ngrid)), candidate source str…",
+      "summary": "Acoustic imaging propagation dictionary (shape (M, N_grid)), Point Spread Function (PSF) matrix (shape (N_grid, N_grid)), candidate source…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -402,7 +402,7 @@
       "symbol": "$x[n], d[n], y[n], \\hat{y}[n], e[n]$, $h[n], \\hat{\\vec{w}}, \\lambda$, $E_y, E_e$, ERLE, SER",
       "plain": "x n , d n , y n , y n , e n , h n , vec w , lambda , E y, E e , ERLE, SER",
       "meaning": "AEC playback reference, mic signal, **true echo**, **linear estimated echo**, and residual (time-domain shape `(T_s,)`), true path and filter taps (shape `(L_h,)`), RLS forgetting factor ($0<\\lambda\\leq 1$), pure echo energy $E_y$, residual echo energy $E_e$, ERLE, and SER (§6.1, §6.6, §6.9)",
-      "summary": "AEC playback reference, mic signal, true echo, linear estimated echo, and residual (time-domain shape (Ts,)), true path and filter taps (sh…",
+      "summary": "AEC playback reference, mic signal, true echo, linear estimated echo, and residual (time-domain shape (T_s,)), true path and filter taps (s…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -472,7 +472,7 @@
       "symbol": "$\\mathcal{C}, \\vec{e}, \\vec{\\gamma}, \\vec{\\beta}$; $\\mathcal{L}_{\\mathrm{dual}}$, $\\tau_{\\mathrm{floor}}$ (Topic IV)",
       "plain": "C, e, gamma , beta ; L dual , tau floor (Topic IV)",
       "meaning": "Prior target clue, conditioning embedding (shape `(D_emb,)`), and FiLM scale/bias vectors; dual-state loss uniting active negative SI-SDR with silent mixture-energy floor ([§15.2](15_target-extraction-diarization.md#sec-15-2))",
-      "summary": "Prior target clue, conditioning embedding (shape (Demb,)), and FiLM scale/bias vectors; dual-state loss uniting active negative SI-SDR with…",
+      "summary": "Prior target clue, conditioning embedding (shape (D_emb,)), and FiLM scale/bias vectors; dual-state loss uniting active negative SI-SDR wit…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -507,7 +507,7 @@
       "symbol": "$\\vec{\\nu}_t$, $\\mathbf{S}_t$, $N_{\\mathrm{eff}}$ (Ch. 9 tracking)",
       "plain": "nu t , S t , N eff (Ch. 9 tracking)",
       "meaning": "Kalman innovation vector (shape `(d_z,)`) and innovation covariance (shape `(d_z, d_z)`) at step $t$, plus particle-filter effective sample size $N_{\\mathrm{eff}}=1/\\sum_i (w_t^{(i)})^2$ (§9.2)",
-      "summary": "Kalman innovation vector (shape (dz,)) and innovation covariance (shape (dz, dz)) at step t, plus particle-filter effective sample size N_e…",
+      "summary": "Kalman innovation vector (shape (d_z,)) and innovation covariance (shape (d_z, d_z)) at step t, plus particle-filter effective sample size…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -549,14 +549,14 @@
       "symbol": "$z_u, \\vec{z}_u, \\vec{z}_{-u}, \\mathbf{F}_u, \\mathbf{P}_u$ (Topic II DANSE)",
       "plain": "z u, z u, z -u , F u, P u (Topic II DANSE)",
       "meaning": "Locally compressed broadcast of node $u$: scalar $z_u=\\vec{f}_u^H\\vec{x}_u$ for $Q=1$ or $\\vec{z}_u=\\mathbf{F}_u^H\\vec{x}_u$ (compression matrix $\\mathbf{F}_u$ shape `(M_u, Q)`) in general; $\\vec{z}_{-u}$ stacks broadcasts from the other $U-1$ nodes; $\\mathbf{P}_u=\\mathbf{F}_u\\mathbf{G}_u^{-1}$ is the normalized transmit matrix in tree-based TI-DANSE ([§13.5](13_distributed-enhancement.md#sec-13-5), [§13.9](13_distributed-enhancement.md#sec-13-9), [§13.11](13_distributed-enhancement.md#sec-13-11))",
-      "summary": "Locally compressed broadcast of node u: scalar z_u=f_uᴴx_u for Q=1 or z_u=F_uᴴx_u (compression matrix F_u shape (Mu, Q)) in general; z_(-u)…",
+      "summary": "Locally compressed broadcast of node u: scalar z_u=f_uᴴx_u for Q=1 or z_u=F_uᴴx_u (compression matrix F_u shape (M_u, Q)) in general; z_(-u…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "symbol": "$\\mathbf{T}_u, \\vec{h}_u, \\vec{f}_u, \\vec{g}_u$ (Topic II DANSE)",
       "plain": "T u, h u, f u, g u (Topic II DANSE)",
       "meaning": "$\\mathbf{T}_u^H$ maps global observations to node $u$'s local-plus-broadcast input; $\\vec{h}_u=[\\vec{f}_u^\\top,\\vec{g}_u^\\top]^\\top$ (single-source shape `(M_u + (U-1)*Q,)`) combines local weights $\\vec{f}_u$ and neighbor broadcast weights $\\vec{g}_u$",
-      "summary": "T_uᴴ maps global observations to node u's local-plus-broadcast input; h_u=[f_uᵀ,g_uᵀ]ᵀ (single-source shape (Mu + (U-1)Q,)) combines local…",
+      "summary": "T_uᴴ maps global observations to node u's local-plus-broadcast input; h_u=[f_uᵀ,g_uᵀ]ᵀ (single-source shape (M_u + (U-1)Q,)) combines local…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -3023,7 +3023,7 @@
         "BSS"
       ],
       "category": "Systems and Hardware",
-      "summary": "Classical three-way BSS Eval decomposition: Signal-to-Distortion, Signal-to-Interference, and Signal-to-Artifacts ratios. Legacy bssevalsources allows short FI…",
+      "summary": "Classical three-way BSS Eval decomposition: Signal-to-Distortion, Signal-to-Interference, and Signal-to-Artifacts ratios. Legacy bss_eval_sources allows short…",
       "full": "Classical three-way BSS Eval decomposition: Signal-to-Distortion, Signal-to-Interference, and Signal-to-Artifacts ratios. Legacy `bss_eval_sources` allows short FIR alignment filters on references, so report package versions and distinguish from SI-SDR (§10.5)",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"

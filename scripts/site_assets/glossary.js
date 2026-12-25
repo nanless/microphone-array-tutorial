@@ -233,7 +233,9 @@
     var main = document.querySelector(".main");
     if (!main || !data || !Array.isArray(data.terms)) return;
     // Skip annotating Appendix A glossary tables themselves
-    var isAppendixA = /16_appendix-symbols-math\.html$/i.test(location.pathname);
+    var isAppendixA =
+      (document.body && document.body.dataset && document.body.dataset.pageId === "16_appendix-symbols-math") ||
+      /(?:12|14|16)_appendix-symbols-math\.html$/i.test(location.pathname);
 
     var entries = buildMatcherEntries(data.terms);
     if (!entries.length) return;

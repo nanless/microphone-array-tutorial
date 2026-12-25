@@ -21,7 +21,7 @@
     "topbar": {
       "searchBtn": "Search",
       "searchShortcut": "⌘K",
-      "searchAria": "Open book search (⌘K or /)",
+      "searchAria": "Open book search (⌘K / Ctrl+K)",
       "conventionsBtn": "Conventions",
       "conventionsAria": "Open high-risk conventions and pitfalls drawer",
       "sidebarHide": "Hide Sidebar",
@@ -65,7 +65,7 @@
         "navigate": "↑↓ Navigate",
         "open": "↵ Open",
         "close": "Esc Close",
-        "focus": "⌘K or / Open"
+        "focus": "⌘K / Ctrl+K Open"
       }
     },
     "glossaryCard": {
@@ -94,14 +94,14 @@
     "readingTrack": {
       "label": "Reading Track",
       "modes": {
-        "full": "Full Monograph",
-        "core": "Core Backbone",
-        "advanced": "Highlight Advanced"
+        "core": "Core",
+        "standard": "Standard",
+        "full": "Full"
       },
       "modeDescriptions": {
-        "full": "Show all core and advanced sections in original book order",
-        "core": "Collapse [★★ Advanced] blocks to focus on physical intuition and core proofs",
-        "advanced": "Highlight advanced derivations, frontier topics, and deep-dive blocks"
+        "core": "Collapse advanced derivations and deep-math blocks to focus on physical intuition and core proofs",
+        "standard": "Keep core and advanced sections expanded while collapsing deep-math boundary blocks",
+        "full": "Show all core, advanced, and deep-math sections in original book order"
       },
       "collapsedBanner": "Advanced section collapsed: {title}",
       "expandBlock": "Expand section",
@@ -173,7 +173,7 @@
       "channelRight": "Right (Ch 2)",
       "channelSingle": "Ch {index}",
       "playbackRate": "Speed",
-      "fileProtocolNotice": "Opened directly via file://. Browser security restricts Web Audio decoding for waveforms and spectrograms, so playback has fallen back to native audio controls. Serve the site over local HTTP (e.g., python -m http.server) for full waveform, spectrogram, and seamless A/B switching.",
+      "fileProtocolNotice": "Opened directly via file://. Browser security restricts Web Audio decoding for waveforms and spectrograms, so playback has fallen back to native audio controls. Serve the site over local HTTP (e.g., python3 scripts/serve_site.py) for full waveform, spectrogram, and seamless A/B switching.",
       "decodeError": "Audio decoding failed; falling back to native player.",
       "loadingAudio": "Decoding audio and rendering spectrum…",
       "gainSyncNote": "Tracks in this group share a fixed explicit export gain for direct level comparison."

@@ -4,12 +4,13 @@
     <nav aria-label="课程入口">
       <a href="#course-tasks">六大任务</a>
       <a href="#course-cases">实录与试听</a>
-      <a href="../assets/readme/lab/array-lab.html">互动实验室</a>
+      <a href="#course-labs">6 大实验室</a>
       <a href="#course-path">学习路线</a>
       <a href="#course-engineering">工业落地</a>
       <a href="#main-content">全书导读</a>
       <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
+      <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="符号约定（Alt+C）" hidden>符号约定 <kbd>Alt+C</kbd></button>
       <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="全站检索（⌘K）" hidden>检索 <kbd>⌘K</kbd></button>
       <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
     </nav>
@@ -24,13 +25,13 @@
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟快速上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 四级数学阶梯</a>
-        <a class="course-secondary" href="../assets/readme/lab/array-lab.html">▶ 4 麦互动实验室</a>
+        <a class="course-secondary" href="#course-labs">▶ 6 大互动实验室</a>
         <a class="course-quiet" href="#course-cases">听 15 麦实录对比 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
         <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
         <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
-        <div><strong>53 段真实音频</strong><span>12 组听诊室 + 283 段定量合成对照</span></div>
+        <div><strong>340 段配套音频</strong><span>61 段真实录音（12 组听诊室+LOCATA/DEMAND）+ 279 段合成对照</span></div>
         <div><strong>180 张编号图</strong><span>含 39 张概念图解与 54 张教学直觉图</span></div>
       </div>
     </div>
@@ -414,14 +415,89 @@
       <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471">LOCATA 原始数据集</a> · <a href="../assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="../assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="../assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
     </section>
 
-    <aside class="course-lab-banner" aria-labelledby="course-lab-title">
-      <div>
-        <p class="course-kicker">零安装浏览器实验 · 中英双语</p>
-        <h3 id="course-lab-title">保持对准左边，换成 250 Hz 后会听到什么？</h3>
-        <p>在四麦模拟实验里选“对准左边 A”，点播放，再把右边 B 换成 250 Hz 低音重新听。相对单麦，B 的 3 kHz 和 5 kHz 敲击音保留 <b>&lt;0.01%</b> 的能量，250 Hz 低音则保留 <b>82.1%</b>。</p>
+    <section class="course-labs-section" id="course-labs" aria-labelledby="course-labs-title">
+      <div class="course-labs-head">
+        <div>
+          <p class="course-kicker">6 大零安装浏览器声学实验室 · 中英双语 · 离线可用</p>
+          <h3 id="course-labs-title">把关键物理反例搬进浏览器：调滑块、听对比、看实时曲线</h3>
+          <p>全部 6 套实验均为纯前端单文件 HTML。在入门 4 麦实验里把干扰从 3/5 kHz 换到 250 Hz，残余功率会从 <b>&lt;0.01%</b> 跳到 <b>82.1%</b>；继续往后还能动手检验 MUSIC 相干坍缩、AEC 双讲发散、WPE 保护间隔误消、多源追踪交叉跳号与端到端级联延迟。</p>
+        </div>
       </div>
-      <a class="course-cta" href="../assets/readme/lab/array-lab.html">打开 4 麦互动实验室 <span aria-hidden="true">→</span></a>
-    </aside>
+      <div class="course-labs-grid">
+        <article class="course-lab-card is-featured">
+          <div class="course-lab-meta"><span>LAB 01 · 入门 / 第 3、5 章</span><strong>4 麦试听 + 方向图</strong></div>
+          <h4>四麦时延对齐与波束沙盒</h4>
+          <p>对比 250 Hz 低音与高频敲击的抑制极限，实时调节阵元数、间距、频率、指向与对角加载，观察主瓣宽度、WNG 与空间混叠栅瓣。</p>
+          <a href="../assets/readme/lab/array-lab.html">打开 array-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 02 · 第 4 章</span><strong>GCC-PHAT / Bartlett-SRP / MUSIC</strong></div>
+          <h4>宽带声源定位与超分辨</h4>
+          <p>拖拽双源方位角并对比 GCC-PHAT、Bartlett/SRP 与 MUSIC 空间谱，触发相干反射坍缩与错估源数伪峰，支持语音类合成试听。</p>
+          <a href="../assets/readme/lab/doa-lab.html">打开 doa-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 03 · 第 6 章</span><strong>NLMS / IPNLMS · 16-bit WAV</strong></div>
+          <h4>自适应回声消除与双讲</h4>
+          <p>对比 NLMS 与 IPNLMS 稀疏收敛速度，开关 DTD 听出双讲发散啃字，检验功放削波 ERLE 触顶与参考信号非因果错位。</p>
+          <a href="../assets/readme/lab/aec-lab.html">打开 aec-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 04 · 第 7 章</span><strong>WPE · 16-bit WAV</strong></div>
+          <h4>盲去混响与保护间隔 Δ</h4>
+          <p>调节房间混响时间、预测延迟保护间隔 Δ 与抽头数，亲耳对比 Δ=0 过消直达语音与 Δ=3 抹去晚期拖尾的差异。</p>
+          <a href="../assets/readme/lab/wpe-lab.html">打开 wpe-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 05 · 第 9 章</span><strong>CV / Langevin / IMM · GNN / JPDA</strong></div>
+          <h4>多目标声源追踪与门控</h4>
+          <p>切换 CV / Langevin / IMM 运动模型与 GNN / JPDA 数据关联，点击画布注入反射野点，观察马氏门控过滤与双人交叉身份切换。</p>
+          <a href="../assets/readme/lab/tracking-lab.html">打开 tracking-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 06 · 第 10、11、14 章</span><strong>RTF 瀑布 + 通透试听</strong></div>
+          <h4>级联延迟预算与通透梳状</h4>
+          <p>在 TWS 耳机、音箱、会议条与车载预设间核算真实帧移 RTF 与延迟瀑布，试听毫秒级通透延迟造成的梳状滤波失真。</p>
+          <a href="../assets/readme/lab/pipeline-lab.html">打开 pipeline-lab →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="course-clinic-band" id="course-clinic" aria-labelledby="course-clinic-title">
+      <p class="course-kicker">12 组 53 段真实音频听诊室 · 真实语音 × 实测 RIR / HRIR</p>
+      <h3 id="course-clinic-title">直达各章真实音频听诊室：用耳朵核验典型故障与收益</h3>
+      <p>全书穿插 12 组基于公开语音库（AISHELL-3 / LibriSpeech）与真实房间脉冲响应（OpenSLR SLR28 / SADIE II KU100 HRIR）构建的同增益对照听诊室，下方精选 4 组高频直达入口：</p>
+      <div class="course-clinic-grid">
+        <article class="course-clinic-card">
+          <span>G01 · 入门前哨</span>
+          <h4>四麦入门听诊</h4>
+          <p>同组共增益对比单麦、四麦相干对齐降噪与未对齐高频发闷，先建立多麦听感基线。</p>
+          <a href="00a_quickstart.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G05 · 第 6 章</span>
+          <h4>AEC 双讲与削波</h4>
+          <p>实听正常双讲冻结、关 DTD 发散啃字、扬声器削波残余与 RES+CNG 舒适噪声。</p>
+          <a href="06_aec.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G06 · 第 7 章</span>
+          <h4>WPE 去混响对比</h4>
+          <p>真实大会议室（T60 = 0.75 s）远场混响录音经 WPE 抹去晚期拖尾前后的听感对照。</p>
+          <a href="07_wpe-dereverberation.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G09 · 第 10 章</span>
+          <h4>100 ppm 漂移与工程故障</h4>
+          <p>听辨过度谱减音乐噪声、ADC 满量程削波，以及 100 ppm 晶振采样率偏移破坏回声对消。</p>
+          <a href="10_engineering-practice.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+      </div>
+      <div class="course-clinic-links">
+        <a href="#audio-assets">查看全站 340 段音频总表（12 组听诊室 + 合成对照） →</a>
+        <a href="../assets/real_audio_clinic/NOTICE.txt">真实音频数据来源、署名与许可说明（NOTICE.txt）</a>
+      </div>
+    </section>
   </section>
 
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
@@ -444,7 +520,7 @@
       <li>
         <span>阶段二 · 第 4～9 章</span>
         <h3>六大核心算法推演（含第 6 章双轨导览）</h3>
-        <p>借助 39 张可视化证明图零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
+        <p>借助 39 张概念图解与 54 张教学直觉图（全书共 180 图）零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
         <div><a href="04_doa-estimation.html">04 声源定位</a><a href="05_beamforming.html">05 波束形成</a><a href="06_aec.html">06 回声消除（双轨）</a><a href="07_wpe-dereverberation.html">07 WPE 去混响</a><a href="08_speech-separation.html">08 语音分离</a><a href="09_source-tracking.html">09 声源追踪</a></div>
       </li>
       <li>
@@ -467,7 +543,7 @@
       <a href="17_appendix-guide.html">附录 B · 领域地图与故障排错</a>
       <a href="18_appendix-advanced-math.html">附录 C · 进阶数学工具箱</a>
       <a href="research/index.html">源码研究手册（6 篇）</a>
-      <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF</a>
+      <a href="../dist/microphone-array-tutorial.pdf">下载全书合订本 PDF（34.82 MiB · 1,667 页）</a>
     </p>
   </section>
 
@@ -485,7 +561,7 @@
         <article>
           <h3>02 · 核算延迟、算力与定点预算</h3>
           <p>拆分帧移前瞻、回调排队与最坏帧耗时（WCET），核算每秒乘加数（MACs）、SRAM 驻留峰值与毫瓦级电池续航，对比浮点与 PCM 定点误差。</p>
-          <div><a href="10_engineering-practice.html#sec-10-4">定点化、算力与功耗 →</a><a href="10_engineering-practice.html#sec-10-7">通道失配与坏麦容错 →</a></div>
+          <div><a href="10_engineering-practice.html#sec-10-4">定点化、算力与功耗 →</a><a href="10_engineering-practice.html#sec-10-7">联调验收与坏麦容错 →</a></div>
         </article>
         <article>
           <h3>03 · 编写可测验收与排错准则</h3>

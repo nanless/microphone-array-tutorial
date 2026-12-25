@@ -1,11 +1,16 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+node_modules/
 .DS_Store
 *.log
+*.tmp
 /tmp/
 .site-build-*
 .site-en-build-*
+.site-data-unused-*
+.real-audio-*
 .report-*
 .publish-backup-*
 # 合订 HTML 是中间产物（重跑 build_pdf.py / build_pdf_en.py 即再生），不入库；PDF 是发布件，入库
@@ -14,6 +19,7 @@ dist/combined_en.html
 dist/combined-*.html
 dist/printed-*.pdf
 dist/validated-*.pdf
+dist/bookmarked-*.pdf
 # 第三方源码只按需获取到本地，不纳入本仓库
 codes/chapters/ch00/upstream/_downloads/
 codes/vendor/

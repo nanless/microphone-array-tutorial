@@ -695,7 +695,7 @@ def run_chapter_cli(
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Emit strict finite UTF-8 JSON (100% compatible with machine regression tests).",
+        help="Emit strict finite UTF-8 JSON (100%% compatible with machine regression tests).",
     )
     parser.add_argument(
         "--en",

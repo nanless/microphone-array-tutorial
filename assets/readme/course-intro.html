@@ -9,9 +9,9 @@
 .skip-link{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
   padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px))}
 .skip-link:focus{transform:none}
-.course-page { --course-paper:#F6F4EF; background:#F6F4EF; }
+.course-page { --course-paper:#F6F4EF; --topbar-h:0px; background:#F6F4EF; }
 .course-page .topbar { display:none; }
-.course-page .side { top:0; height:100vh; padding:18px 16px; font-size:.95rem; line-height:1.55; overflow-wrap:anywhere; }
+.course-page .side { top:0; height:100vh; padding:18px 16px; font-size:13.2px; line-height:1.55; overflow-wrap:anywhere; }
 .course-page .toc-mobile { font-size:.95rem; }
 .course-page .toc-mobile a { display:block; padding-block:5px; }
 .course-page .wrap { scroll-margin-top:18px; border-top:1.5px solid #D5CFC2; }
@@ -31,7 +31,8 @@
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
 .course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
 .course-header .course-search-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:#2C2F33; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; white-space:nowrap; }
-.course-header .course-search-btn:hover { border-color:var(--blue); color:var(--blue); background:#EEF3F8; }
+.course-header .course-search-btn:hover,
+.course-header .course-search-btn.is-active { border-color:var(--blue); color:var(--blue); background:#EEF3F8; }
 .course-header .course-search-btn kbd { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:0 4px; border-radius:3px; background:#EFEAE0; border:1px solid #D5CFC2; color:#4A4640; }
 .course-header .course-search-btn[hidden] { display:none; }
 .course-header .course-lang { padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700; }
@@ -187,6 +188,7 @@
 .course-case-audio h3 { margin-top:0; font-size:1.28rem; }
 .course-online-note { display:none; }
 main.course .course-online-note { display:block; }
+main.course .course-intro > .course-online-note { font-size:1rem; line-height:1.45; }
 .course-case-audio p { margin:7px 0 13px; color:#3B3E42; }
 .course-audio-jumps:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; }
 .course-audio-jumps button { min-height:40px; padding:5px 12px; color:var(--ink); background:#FAF8F3; border:1px solid var(--line-strong); border-radius:5px; font:inherit; font-size:.87rem; font-weight:600; cursor:pointer; }
@@ -209,13 +211,41 @@ main.course .course-online-note { display:block; }
 .course-level-legend span:nth-child(3)::before { border-top:3px solid #234b91; }
 .course-case-links { display:flex; flex-wrap:wrap; gap:4px 17px; margin-top:auto; padding-top:8px; font-size:.91rem; font-weight:650; }
 
-/* Warm Stone Instrument Lab Banner */
+/* Warm Stone Instrument Lab Banner + 6 Interactive Labs Grid + 12 Real-Audio Clinics Band */
 .course-lab-banner { margin-top:18px; padding:22px 26px; border-radius:8px; background:var(--stone); color:var(--ink); border:1px solid #D4CDC0; border-left:4px solid var(--red); display:flex; align-items:center; justify-content:space-between; gap:20px 32px; }
 .course-lab-banner .course-kicker { color:var(--red); margin-bottom:5px; }
 .course-lab-banner h3 { color:#14171A; font-size:1.22rem; margin:0 0 8px; }
 .course-lab-banner p { margin:0; color:#3B3E42; font-size:.95rem; max-width:48rem; }
 .course-lab-banner b { color:var(--red); }
 .course-lab-banner .course-cta { flex-shrink:0; }
+
+.course-labs-section { margin-top:24px; padding:clamp(22px,3vw,30px); border-radius:8px; background:var(--stone); border:1px solid #D4CDC0; border-top:3px solid var(--red); }
+.course-labs-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 24px; margin-bottom:16px; }
+.course-labs-head h3 { font-size:clamp(1.24rem,2.2vw,1.58rem); margin:0 0 6px; color:#14171A; }
+.course-labs-head p { margin:0; max-width:52rem; font-size:.95rem; color:#3B3E42; }
+.course-labs-head b { color:var(--red); }
+.course-labs-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.course-lab-card { display:flex; flex-direction:column; padding:17px 18px 16px; background:var(--card); border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; }
+.course-lab-card.is-featured { border-top-color:var(--red); }
+.course-lab-meta { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.78rem; margin-bottom:6px; }
+.course-lab-meta span { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--red); }
+.course-lab-meta strong { font-weight:620; color:#45423C; background:#F3F0E8; border:1px solid #E2DDD1; padding:1px 7px; border-radius:4px; }
+.course-lab-card h4 { margin:2px 0 7px; font-size:1.06rem; line-height:1.34; color:#14171A; }
+.course-lab-card p { margin:0 0 12px; font-size:.9rem; line-height:1.62; color:#3F4246; flex:1; }
+.course-lab-card a { font-size:.9rem; font-weight:680; text-decoration:none; }
+.course-lab-card a:hover { text-decoration:underline; }
+
+.course-clinic-band { margin-top:18px; padding:clamp(20px,2.8vw,28px); border-radius:8px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--green); }
+.course-clinic-band h3 { font-size:clamp(1.2rem,2.1vw,1.46rem); margin:0 0 8px; color:#14171A; }
+.course-clinic-band > p { margin:0 0 16px; max-width:54rem; font-size:.95rem; color:#3B3E42; }
+.course-clinic-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.course-clinic-card { display:flex; flex-direction:column; padding:14px 15px; background:#FAF8F3; border:1px solid #DFDAD0; border-radius:6px; }
+.course-clinic-card span { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.77rem; font-weight:700; color:var(--green); margin-bottom:4px; }
+.course-clinic-card h4 { margin:0 0 6px; font-size:.97rem; line-height:1.35; color:#14171A; }
+.course-clinic-card p { margin:0 0 10px; font-size:.87rem; line-height:1.58; color:#45474B; flex:1; }
+.course-clinic-card a { font-size:.87rem; font-weight:680; text-decoration:none; }
+.course-clinic-card a:hover { text-decoration:underline; }
+.course-clinic-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-top:14px; padding-top:12px; border-top:1px solid #E6E1D6; font-size:.89rem; font-weight:620; }
 
 /* Learning Paths */
 .course-path { padding-block:clamp(42px,6.5vw,80px); border-top:1px solid var(--line); margin-top:clamp(38px,5.5vw,68px); }
@@ -259,7 +289,8 @@ main.course .course-online-note { display:block; }
 }
 @media (max-width:1040px) {
   .course-hero { gap:28px; }
-  .course-task-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-task-grid,.course-labs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .course-clinic-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:930px) {
   .course-audio-grid { grid-template-columns:1fr; }
@@ -272,7 +303,7 @@ main.course .course-online-note { display:block; }
   .course-case-scroll svg { min-width:500px; }
   .course-case-scroll-hint { display:block; }
   .course-routes { grid-template-columns:1fr; }
-  .course-case-grid,.course-levels,.course-engineering-grid,.course-task-grid,.course-stops { grid-template-columns:minmax(0,1fr); }
+  .course-case-grid,.course-levels,.course-engineering-grid,.course-task-grid,.course-labs-grid,.course-clinic-grid,.course-stops { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:520px) {
   .course-header { flex-wrap:wrap; padding-block:12px; }
@@ -290,12 +321,13 @@ main.course .course-online-note { display:block; }
     <nav aria-label="课程入口">
       <a href="#course-tasks">六大任务</a>
       <a href="#course-cases">实录与试听</a>
-      <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">互动实验室</a>
+      <a href="#course-labs">6 大实验室</a>
       <a href="#course-path">学习路线</a>
       <a href="#course-engineering">工业落地</a>
       <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/00_overview.md">全书导读</a>
-      <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial.pdf">合订本 PDF</a>
+      <a href="https://nanless.github.io/microphone-array-tutorial/dist/microphone-array-tutorial.pdf">合订本 PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
+      <button type="button" class="course-search-btn" data-masp-conv-toggle="1" aria-label="符号约定（Alt+C）" hidden>符号约定 <kbd>Alt+C</kbd></button>
       <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="全站检索（⌘K）" hidden>检索 <kbd>⌘K</kbd></button>
       <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" lang="en" hreflang="en">English</a>
     </nav>
@@ -310,13 +342,13 @@ main.course .course-online-note { display:block; }
       <div class="course-actions">
         <a class="course-cta" href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/00a_quickstart.md">15 分钟快速上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/00_math-foundations.md">第 0 章 · 四级数学阶梯</a>
-        <a class="course-secondary" href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">▶ 4 麦互动实验室</a>
+        <a class="course-secondary" href="#course-labs">▶ 6 大互动实验室</a>
         <a class="course-quiet" href="#course-cases">听 15 麦实录对比 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
         <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
         <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
-        <div><strong>53 段真实音频</strong><span>12 组听诊室 + 283 段定量合成对照</span></div>
+        <div><strong>340 段配套音频</strong><span>61 段真实录音（12 组听诊室+LOCATA/DEMAND）+ 279 段合成对照</span></div>
         <div><strong>180 张编号图</strong><span>含 39 张概念图解与 54 张教学直觉图</span></div>
       </div>
     </div>
@@ -690,24 +722,99 @@ main.course .course-online-note { display:block; }
       <figure class="course-levels">
         <div>
           <div class="course-level-legend" aria-hidden="true"><span>原始第 7 路</span><span>延迟求和</span><span>MVDR 加后滤波</span></div>
-          <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg" aria-label="查看原尺寸电平图"><img src="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/levels.svg" alt="三路录音在 300–3400 Hz 的时间电平曲线。图上标出 A、B 单独出声及重叠时段。B 单独出声时，增强曲线低于对齐相加。"></a>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/levels.svg" aria-label="查看原尺寸电平图"><img src="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/levels.svg" alt="三路录音在 300–3400 Hz 的时间电平曲线。图上标出 A、B 单独出声及重叠时段。B 单独出声时，增强曲线低于对齐相加。"></a>
         </div>
         <figcaption>
           <strong>分别比较 A、B 单讲时的输出带内能量</strong>
           <p>在 300–3400 Hz 频带内，与延迟求和相比，MVDR 加后滤波的录音总能量在 B 单讲评分段低 <b>12.9 dB</b>，在 A 单讲评分段低 <b>1.5 dB</b>；各段仍含房间反射和背景声。图中电平曲线另按 50 ms 窗由实际 WAV 算出。</p>
         </figcaption>
       </figure>
-      <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471">LOCATA 原始数据集</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
+      <p class="course-note">数据溯源：<a href="https://zenodo.org/records/3630471">LOCATA 原始数据集</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">署名、许可与复算脚本说明</a> · <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/MANIFEST.json">逐窗 PCM 测量清单</a> · <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/cases/locata/mvdr.wav">纯线性 MVDR 对照音频</a></p>
     </section>
 
-    <aside class="course-lab-banner" aria-labelledby="course-lab-title">
-      <div>
-        <p class="course-kicker">零安装浏览器实验 · 中英双语</p>
-        <h3 id="course-lab-title">保持对准左边，换成 250 Hz 后会听到什么？</h3>
-        <p>在四麦模拟实验里选“对准左边 A”，点播放，再把右边 B 换成 250 Hz 低音重新听。相对单麦，B 的 3 kHz 和 5 kHz 敲击音保留 <b>&lt;0.01%</b> 的能量，250 Hz 低音则保留 <b>82.1%</b>。</p>
+    <section class="course-labs-section" id="course-labs" aria-labelledby="course-labs-title">
+      <div class="course-labs-head">
+        <div>
+          <p class="course-kicker">6 大零安装浏览器声学实验室 · 中英双语 · 离线可用</p>
+          <h3 id="course-labs-title">把关键物理反例搬进浏览器：调滑块、听对比、看实时曲线</h3>
+          <p>全部 6 套实验均为纯前端单文件 HTML。在入门 4 麦实验里把干扰从 3/5 kHz 换到 250 Hz，残余功率会从 <b>&lt;0.01%</b> 跳到 <b>82.1%</b>；继续往后还能动手检验 MUSIC 相干坍缩、AEC 双讲发散、WPE 保护间隔误消、多源追踪交叉跳号与端到端级联延迟。</p>
+        </div>
       </div>
-      <a class="course-cta" href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">打开 4 麦互动实验室 <span aria-hidden="true">→</span></a>
-    </aside>
+      <div class="course-labs-grid">
+        <article class="course-lab-card is-featured">
+          <div class="course-lab-meta"><span>LAB 01 · 入门 / 第 3、5 章</span><strong>4 麦试听 + 方向图</strong></div>
+          <h4>四麦时延对齐与波束沙盒</h4>
+          <p>对比 250 Hz 低音与高频敲击的抑制极限，实时调节阵元数、间距、频率、指向与对角加载，观察主瓣宽度、WNG 与空间混叠栅瓣。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">打开 array-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 02 · 第 4 章</span><strong>GCC-PHAT / Bartlett-SRP / MUSIC</strong></div>
+          <h4>宽带声源定位与超分辨</h4>
+          <p>拖拽双源方位角并对比 GCC-PHAT、Bartlett/SRP 与 MUSIC 空间谱，触发相干反射坍缩与错估源数伪峰，支持语音类合成试听。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html">打开 doa-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 03 · 第 6 章</span><strong>NLMS / IPNLMS · 16-bit WAV</strong></div>
+          <h4>自适应回声消除与双讲</h4>
+          <p>对比 NLMS 与 IPNLMS 稀疏收敛速度，开关 DTD 听出双讲发散啃字，检验功放削波 ERLE 触顶与参考信号非因果错位。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html">打开 aec-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 04 · 第 7 章</span><strong>WPE · 16-bit WAV</strong></div>
+          <h4>盲去混响与保护间隔 Δ</h4>
+          <p>调节房间混响时间、预测延迟保护间隔 Δ 与抽头数，亲耳对比 Δ=0 过消直达语音与 Δ=3 抹去晚期拖尾的差异。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html">打开 wpe-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 05 · 第 9 章</span><strong>CV / Langevin / IMM · GNN / JPDA</strong></div>
+          <h4>多目标声源追踪与门控</h4>
+          <p>切换 CV / Langevin / IMM 运动模型与 GNN / JPDA 数据关联，点击画布注入反射野点，观察马氏门控过滤与双人交叉身份切换。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html">打开 tracking-lab →</a>
+        </article>
+        <article class="course-lab-card">
+          <div class="course-lab-meta"><span>LAB 06 · 第 10、11、14 章</span><strong>RTF 瀑布 + 通透试听</strong></div>
+          <h4>级联延迟预算与通透梳状</h4>
+          <p>在 TWS 耳机、音箱、会议条与车载预设间核算真实帧移 RTF 与延迟瀑布，试听毫秒级通透延迟造成的梳状滤波失真。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html">打开 pipeline-lab →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="course-clinic-band" id="course-clinic" aria-labelledby="course-clinic-title">
+      <p class="course-kicker">12 组 53 段真实音频听诊室 · 真实语音 × 实测 RIR / HRIR</p>
+      <h3 id="course-clinic-title">直达各章真实音频听诊室：用耳朵核验典型故障与收益</h3>
+      <p>全书穿插 12 组基于公开语音库（AISHELL-3 / LibriSpeech）与真实房间脉冲响应（OpenSLR SLR28 / SADIE II KU100 HRIR）构建的同增益对照听诊室，下方精选 4 组高频直达入口：</p>
+      <div class="course-clinic-grid">
+        <article class="course-clinic-card">
+          <span>G01 · 入门前哨</span>
+          <h4>四麦入门听诊</h4>
+          <p>同组共增益对比单麦、四麦相干对齐降噪与未对齐高频发闷，先建立多麦听感基线。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/site/00a_quickstart.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G05 · 第 6 章</span>
+          <h4>AEC 双讲与削波</h4>
+          <p>实听正常双讲冻结、关 DTD 发散啃字、扬声器削波残余与 RES+CNG 舒适噪声。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/site/06_aec.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G06 · 第 7 章</span>
+          <h4>WPE 去混响对比</h4>
+          <p>真实大会议室（T60 = 0.75 s）远场混响录音经 WPE 抹去晚期拖尾前后的听感对照。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/site/07_wpe-dereverberation.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+        <article class="course-clinic-card">
+          <span>G09 · 第 10 章</span>
+          <h4>100 ppm 漂移与工程故障</h4>
+          <p>听辨过度谱减音乐噪声、ADC 满量程削波，以及 100 ppm 晶振采样率偏移破坏回声对消。</p>
+          <a href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html#audio-real-audio-clinic">进入听诊室 →</a>
+        </article>
+      </div>
+      <div class="course-clinic-links">
+        <a href="https://nanless.github.io/microphone-array-tutorial/site/index.html#audio-assets">查看全站 340 段音频总表（12 组听诊室 + 合成对照） →</a>
+        <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic/NOTICE.txt">真实音频数据来源、署名与许可说明（NOTICE.txt）</a>
+      </div>
+    </section>
   </section>
 
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
@@ -730,7 +837,7 @@ main.course .course-online-note { display:block; }
       <li>
         <span>阶段二 · 第 4～9 章</span>
         <h3>六大核心算法推演（含第 6 章双轨导览）</h3>
-        <p>借助 39 张可视化证明图零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
+        <p>借助 39 张概念图解与 54 张教学直觉图（全书共 180 图）零跳步展开闭式解，第 6 章（AEC）支持主干/进阶双轨选读；用受控音频和反例检验混响秩亏损、导向失配自消、双讲发散、保护间隔误消与跨块槽位跳变。</p>
         <div><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/04_doa-estimation.md">04 声源定位</a><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/05_beamforming.md">05 波束形成</a><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/06_aec.md">06 回声消除（双轨）</a><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/07_wpe-dereverberation.md">07 WPE 去混响</a><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/08_speech-separation.md">08 语音分离</a><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/09_source-tracking.md">09 声源追踪</a></div>
       </li>
       <li>
@@ -753,7 +860,7 @@ main.course .course-online-note { display:block; }
       <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/17_appendix-guide.md">附录 B · 领域地图与故障排错</a>
       <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters/18_appendix-advanced-math.md">附录 C · 进阶数学工具箱</a>
       <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/research/README.md">源码研究手册（6 篇）</a>
-      <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial.pdf">下载全书合订本 PDF</a>
+      <a href="https://nanless.github.io/microphone-array-tutorial/dist/microphone-array-tutorial.pdf">下载全书合订本 PDF（34.82 MiB · 1,667 页）</a>
     </p>
   </section>
 
@@ -771,7 +878,7 @@ main.course .course-online-note { display:block; }
         <article>
           <h3>02 · 核算延迟、算力与定点预算</h3>
           <p>拆分帧移前瞻、回调排队与最坏帧耗时（WCET），核算每秒乘加数（MACs）、SRAM 驻留峰值与毫瓦级电池续航，对比浮点与 PCM 定点误差。</p>
-          <div><a href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html#sec-10-4">定点化、算力与功耗 →</a><a href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html#sec-10-7">通道失配与坏麦容错 →</a></div>
+          <div><a href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html#sec-10-4">定点化、算力与功耗 →</a><a href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html#sec-10-7">联调验收与坏麦容错 →</a></div>
         </article>
         <article>
           <h3>03 · 编写可测验收与排错准则</h3>
@@ -789,47 +896,26 @@ main.course .course-online-note { display:block; }
 <script type="application/json" id="course-home-i18n">{"modeNotes":{"mvdr":"当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。","left":"延迟求和补齐 A 的到达时差（M1→M4），再将四路平均。输出仍含有一部分 B。白噪声增益为 6.02 dB。","right":"延迟求和改为对准 +30° 的 B（M4→M3→M2→M1）。A 在各路仍有时差，衰减多少取决于频率。"},"scanLabels":{"a":"A · 估计 35°，实测 34.4°","b":"B · 估计 16°，实测 18.5°"},"seekStatus":{"seeking":"准备跳到 {time} 秒…","allReached":"已同步定位到 {time} 秒。点击任一路的播放按钮即可试听。","partialReached":"{names}未能跳到 {time} 秒。可试听已定位的录音，或再次点跳转重试。","noneReached":"无法跳到 {time} 秒。再次点跳转可重试，也可使用播放器手动定位。","listSeparator":"、"}}</script>
 <script>(() => {
   const FALLBACK_I18N = {
-    en: {
-      modeNotes: {
-        mvdr: "In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.",
-        left: "Delay-and-sum aligns the arrivals of A (M1→M4) and averages the four channels. Some of B remains. White noise gain is 6.02 dB.",
-        right: "Delay-and-sum now aligns B at +30° (M4→M3→M2→M1). A remains misaligned, and its attenuation depends on frequency.",
-      },
-      scanLabels: {
-        a: "A · Est. 35°, Optical Truth 34.4°",
-        b: "B · Est. 16°, Optical Truth 18.5°",
-      },
-      seekStatus: {
-        seeking: "Seeking to {time} s…",
-        allReached: "Moved all three tracks to {time} s. Press Play on any track to compare.",
-        partialReached: "Could not move {names} to {time} s. You can play the tracks that reached it or try the jump again.",
-        noneReached: "The tracks could not reach {time} s. Try the jump again or use the player’s seek bar.",
-        listSeparator: ", ",
-      },
+    modeNotes: {
+      mvdr: "In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.",
+      left: "Delay-and-sum aligns the arrivals of A (M1→M4) and averages the four channels. Some of B remains. White noise gain is 6.02 dB.",
+      right: "Delay-and-sum now aligns B at +30° (M4→M3→M2→M1). A remains misaligned, and its attenuation depends on frequency.",
     },
-    zh: {
-      modeNotes: {
-        mvdr: "当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。",
-        left: "延迟求和补齐 A 的到达时差（M1→M4），再将四路平均。输出仍含有一部分 B。白噪声增益为 6.02 dB。",
-        right: "延迟求和改为对准 +30° 的 B（M4→M3→M2→M1）。A 在各路仍有时差，衰减多少取决于频率。",
-      },
-      scanLabels: {
-        a: "A · 估计 35°，实测 34.4°",
-        b: "B · 估计 16°，实测 18.5°",
-      },
-      seekStatus: {
-        seeking: "准备跳到 {time} 秒…",
-        allReached: "已同步定位到 {time} 秒。点击任一路的播放按钮即可试听。",
-        partialReached: "{names}未能跳到 {time} 秒。可试听已定位的录音，或再次点跳转重试。",
-        noneReached: "无法跳到 {time} 秒。再次点跳转可重试，也可使用播放器手动定位。",
-        listSeparator: "、",
-      },
+    scanLabels: {
+      a: "A · Est. 35°, Optical Truth 34.4°",
+      b: "B · Est. 16°, Optical Truth 18.5°",
+    },
+    seekStatus: {
+      seeking: "Seeking to {time} s…",
+      allReached: "Moved all three tracks to {time} s. Press Play on any track to compare.",
+      partialReached: "Could not move {names} to {time} s. You can play the tracks that reached it or try the jump again.",
+      noneReached: "The tracks could not reach {time} s. Try the jump again or use the player’s seek bar.",
+      listSeparator: ", ",
     },
   };
 
   function resolveI18n() {
-    const isZh = /^zh\b/i.test((document.documentElement.lang || "").trim());
-    const defaults = isZh ? FALLBACK_I18N.zh : FALLBACK_I18N.en;
+    const defaults = FALLBACK_I18N;
     const node = document.getElementById("course-home-i18n");
     if (!node || !node.textContent) return defaults;
     try {
@@ -869,6 +955,28 @@ main.course .course-online-note { display:block; }
             window.MaspSearch.open();
           } else {
             window.dispatchEvent(new CustomEvent("masp:open-search"));
+          }
+        });
+      }
+    }
+  }
+
+  const convBtns = [...document.querySelectorAll('[data-masp-conv-toggle="1"]')];
+  if (convBtns.length) {
+    const hasSiteConventions = Boolean(
+      document.body &&
+      document.body.classList &&
+      document.body.classList.contains("course-page") &&
+      (window.MaspGlossary || document.querySelector('script[src*="glossary.js"]'))
+    );
+    if (hasSiteConventions) {
+      for (const btn of convBtns) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          if (window.MaspGlossary && typeof window.MaspGlossary.toggleDrawer === "function") {
+            window.MaspGlossary.toggleDrawer();
+          } else {
+            window.dispatchEvent(new CustomEvent("masp:toggle-conventions"));
           }
         });
       }
@@ -957,32 +1065,20 @@ main.course .course-online-note { display:block; }
     }
   }
 
-  function notifyGlobalAudioStage(activeClip) {
+  function notifyGlobalAudioStage(activeClip, idx) {
     const stage = window.MaspAudioStage;
-    if (stage) {
-      if (typeof stage.claim === "function") {
-        stage.claim(activeClip);
-      } else if (typeof stage.pauseAll === "function") {
-        stage.pauseAll(activeClip);
-      }
+    if (!stage) return;
+    let ownerId = activeClip.dataset && activeClip.dataset.maspStageId;
+    if (!ownerId) {
+      ownerId = "course-home-locata-" + idx;
+      if (activeClip.dataset) activeClip.dataset.maspStageId = ownerId;
     }
-    try {
-      window.dispatchEvent(new CustomEvent("masp:audio-play", {
-        detail: { source: "course-home", element: activeClip },
-      }));
-    } catch {
-      // Ignore environments without CustomEvent support.
-    }
-  }
-
-  window.addEventListener("masp:audio-play", (event) => {
-    const active = event && event.detail ? event.detail.element : null;
-    pauseLocalClips(active);
-  });
-
-  if (window.MaspAudioStage && typeof window.MaspAudioStage.register === "function") {
-    for (const clip of clips) {
-      window.MaspAudioStage.register(clip);
+    if (typeof stage.claim === "function") {
+      stage.claim(ownerId, () => {
+        if (!activeClip.paused) activeClip.pause();
+      });
+    } else if (typeof stage.pauseAll === "function") {
+      stage.pauseAll(ownerId);
     }
   }
 
@@ -991,12 +1087,12 @@ main.course .course-online-note { display:block; }
     pauseAll: () => pauseLocalClips(null),
   };
 
-  for (const clip of clips) {
+  clips.forEach((clip, idx) => {
     clip.addEventListener("play", () => {
       pauseLocalClips(clip);
-      notifyGlobalAudioStage(clip);
+      notifyGlobalAudioStage(clip, idx);
     });
-  }
+  });
 
   const jumps = document.querySelector(".course-audio-jumps");
   if (jumps && clips.length) {

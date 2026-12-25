@@ -518,28 +518,28 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_single_mic.wav",
-      "title": "单麦原始混合 g01singlemic.wav",
+      "title": "单麦原始混合 g01_single_mic.wav",
       "sub": "1. 零安装体验与 5 分钟本地环境配置 · g01_single_mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "00a_quickstart.html#sec-u-8296f2f2c0",
-      "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦原始混合 g01singlemic.wav",
+      "kw": "../assets/real_audio_clinic/audio/g01_single_mic.wav g01_single_mic.wav G01 wav audio 音频 单麦原始混合 g01 single mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav",
-      "title": "未对齐 4 麦直接相加 g01unaligned4mic.wav",
+      "title": "未对齐 4 麦直接相加 g01_unaligned_4mic.wav",
       "sub": "1. 零安装体验与 5 分钟本地环境配置 · g01_unaligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "00a_quickstart.html#sec-u-8296f2f2c0",
-      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦直接相加 g01unaligned4mic.wav",
+      "kw": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav g01_unaligned_4mic.wav G01 wav audio 音频 未对齐 4 麦直接相加 g01 unaligned 4mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav",
-      "title": "精确对齐 4 麦相加 g01aligned4mic.wav",
+      "title": "精确对齐 4 麦相加 g01_aligned_4mic.wav",
       "sub": "1. 零安装体验与 5 分钟本地环境配置 · g01_aligned_4mic.wav · 16000 Hz · 1ch · 3.60s",
       "url": "00a_quickstart.html#sec-u-8296f2f2c0",
-      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 精确对齐 4 麦相加 g01aligned4mic.wav",
+      "kw": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav g01_aligned_4mic.wav G01 wav audio 音频 精确对齐 4 麦相加 g01 aligned 4mic.wav",
       "ch": "入门前哨 · 15 分钟动手上手"
     },
     {
@@ -2111,37 +2111,37 @@
     {
       "t": "aud",
       "id": "audio/alignment_array.wav",
-      "title": "alignmentarray.wav",
+      "title": "alignment_array.wav",
       "sub": "E01-05：差一个采样点，为什么高频损失更大 · alignment_array.wav · 16000 Hz · 2ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-7c4b67ce5c",
-      "kw": "audio/alignment_array.wav alignment_array.wav alignment_error wav audio 音频 alignmentarray.wav",
+      "kw": "audio/alignment_array.wav alignment_array.wav alignment_error wav audio 音频 alignment array.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "audio/alignment_unaligned.wav",
-      "title": "alignmentunaligned.wav",
+      "title": "alignment_unaligned.wav",
       "sub": "E01-05：差一个采样点，为什么高频损失更大 · alignment_unaligned.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-7c4b67ce5c",
-      "kw": "audio/alignment_unaligned.wav alignment_unaligned.wav alignment_error wav audio 音频 alignmentunaligned.wav",
+      "kw": "audio/alignment_unaligned.wav alignment_unaligned.wav alignment_error wav audio 音频 alignment unaligned.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "audio/alignment_aligned.wav",
-      "title": "alignmentaligned.wav",
+      "title": "alignment_aligned.wav",
       "sub": "E01-05：差一个采样点，为什么高频损失更大 · alignment_aligned.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-7c4b67ce5c",
-      "kw": "audio/alignment_aligned.wav alignment_aligned.wav alignment_error wav audio 音频 alignmentaligned.wav",
+      "kw": "audio/alignment_aligned.wav alignment_aligned.wav alignment_error wav audio 音频 alignment aligned.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "audio/alignment_reference.wav",
-      "title": "alignmentreference.wav",
+      "title": "alignment_reference.wav",
       "sub": "E01-05：差一个采样点，为什么高频损失更大 · alignment_reference.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-7c4b67ce5c",
-      "kw": "audio/alignment_reference.wav alignment_reference.wav alignment_error wav audio 音频 alignmentreference.wav",
+      "kw": "audio/alignment_reference.wav alignment_reference.wav alignment_error wav audio 音频 alignment reference.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
@@ -2192,37 +2192,37 @@
     {
       "t": "aud",
       "id": "spectral_audio/flat_source.wav",
-      "title": "flatsource.wav",
+      "title": "flat_source.wav",
       "sub": "E01-10：源谱改变，双耳声级差会怎样改变 · flat_source.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-dcdd7fffd2",
-      "kw": "spectral_audio/flat_source.wav flat_source.wav spectral wav audio 音频 flatsource.wav",
+      "kw": "spectral_audio/flat_source.wav flat_source.wav spectral wav audio 音频 flat source.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "spectral_audio/flat_stereo.wav",
-      "title": "flatstereo.wav",
+      "title": "flat_stereo.wav",
       "sub": "E01-10：源谱改变，双耳声级差会怎样改变 · flat_stereo.wav · 16000 Hz · 2ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-dcdd7fffd2",
-      "kw": "spectral_audio/flat_stereo.wav flat_stereo.wav spectral wav audio 音频 flatstereo.wav",
+      "kw": "spectral_audio/flat_stereo.wav flat_stereo.wav spectral wav audio 音频 flat stereo.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "spectral_audio/tilted_source.wav",
-      "title": "tiltedsource.wav",
+      "title": "tilted_source.wav",
       "sub": "E01-10：源谱改变，双耳声级差会怎样改变 · tilted_source.wav · 16000 Hz · 1ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-dcdd7fffd2",
-      "kw": "spectral_audio/tilted_source.wav tilted_source.wav spectral wav audio 音频 tiltedsource.wav",
+      "kw": "spectral_audio/tilted_source.wav tilted_source.wav spectral wav audio 音频 tilted source.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
       "t": "aud",
       "id": "spectral_audio/tilted_stereo.wav",
-      "title": "tiltedstereo.wav",
+      "title": "tilted_stereo.wav",
       "sub": "E01-10：源谱改变，双耳声级差会怎样改变 · tilted_stereo.wav · 16000 Hz · 2ch · 2.00s",
       "url": "01_problem-definition.html#sec-u-dcdd7fffd2",
-      "kw": "spectral_audio/tilted_stereo.wav tilted_stereo.wav spectral wav audio 音频 tiltedstereo.wav",
+      "kw": "spectral_audio/tilted_stereo.wav tilted_stereo.wav spectral wav audio 音频 tilted stereo.wav",
       "ch": "第 1 章 · 问题定义与双耳启示"
     },
     {
@@ -5037,7 +5037,7 @@
       "t": "eq",
       "id": "eq-4-7",
       "title": "式 (4-7) · 几何预测、离散实现与加速算法家族",
-      "sub": "本书配套的 SRP-PHAT 参考实现（srpphat）执行远场方位角扫描，直接在传入的 F 个非负频点与 L 个 STFT 帧上按交叉项求和，远场预测到达时差由平面波投影给出 τ_ij(θ)=-(r_i-r_j)ᵀ…",
+      "sub": "本书配套的 SRP-PHAT 参考实现（srp_phat）执行远场方位角扫描，直接在传入的 F 个非负频点与 L 个 STFT 帧上按交叉项求和，远场预测到达时差由平面波投影给出 τ_ij(θ)=-(r_i-r_j)ᵀ…",
       "url": "04_doa-estimation.html#eq-4-7",
       "kw": "4-7 (4-7) eq-4-7 g ij = max k, |G ij (k, )|, G PHAT = G/|G|, |G|> varepsilon g ij , 0, 其余频点帧, G PHAT,ij (k) = 1L =1 L G PHAT,ij (k, ), tau ij ( theta ) =- ( vec r i- vec r j) ve",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -5640,7 +5640,7 @@
       "t": "ex",
       "id": "e04-01",
       "title": "E04-01：交换两段录音，延迟应怎样变化？",
-      "sub": "在 f_s=16 kHz 下构造两路信号，使麦克风 1 比麦克风 2 晚到 3 个采样点（采用前补零平移而非圆周循环移位）。分别对单脉冲输入和固定种子宽带随机序列运行 gccphat，再将两通道次序对调重算一次；同时检验全零静音输入会触发什么行为，并核查 d…",
+      "sub": "在 f_s=16 kHz 下构造两路信号，使麦克风 1 比麦克风 2 晚到 3 个采样点（采用前补零平移而非圆周循环移位）。分别对单脉冲输入和固定种子宽带随机序列运行 gcc_phat，再将两通道次序对调重算一次；同时检验全零静音输入会触发什么行为，并核查…",
       "url": "04_doa-estimation.html#e04-01",
       "kw": "E04-01 e04-01 E04-01：交换两段录音，延迟应怎样变化？",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -5847,7 +5847,7 @@
       "t": "ex",
       "id": "e04-24",
       "title": "E04-24：ℓ_1 稀疏定位的离网格基底失配与 SELD 位置相关 F_(20°) 耦合",
-      "sub": "针对 §4.7 的两项现代定位边界完成可复算验证，代码入口为第 4 章实验套件中的 exercise0424：",
+      "sub": "针对 §4.7 的两项现代定位边界完成可复算验证，代码入口为第 4 章实验套件中的 exercise_04_24：",
       "url": "04_doa-estimation.html#e04-24",
       "kw": "E04-24 e04-24 E04-24： 1 稀疏定位的离网格基底失配与 SELD 位置相关 F 20 耦合",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -6908,10 +6908,10 @@
     {
       "t": "aud",
       "id": "phase_audio/phase_reference.wav",
-      "title": "2400,29600)共27200点）。保持500 Hz权重不动，将1500 Hz权重分别乘c=-1（**高频反号**）与c=+j（**高频正交相位**），计算三条波形稳态功率、相对参考的误差均方Pe与 NMSE，证明该畸变不能由任意全局纯延迟τ 补偿，并试听三段合成 WAV： - [原相位参考",
+      "title": "2400,29600)共27200点）。保持500 Hz权重不动，将1500 Hz权重分别乘c=-1（高频反号）与c=+j（高频正交相位），计算三条波形稳态功率、相对参考的误差均方P_e与 NMSE，证明该畸变不能由任意全局纯延迟τ 补偿，并试听三段合成 WAV： - [原相位参考",
       "sub": "E05-15：逐频信噪比相同，为何跨频相位旋转仍会破坏波形？ · phase_reference.wav · 16000 Hz · 1ch · 2.00s",
       "url": "05_beamforming.html#sec-u-84e0ac3b57",
-      "kw": "phase_audio/phase_reference.wav phase_reference.wav phase wav audio 音频 2400,29600) 共 27200 点）。保持 500 Hz 权重不动，将 1500 Hz 权重分别乘 c=-1 （**高频反号**）与 c=+j （**高频正交相位**），计算三条波形稳态功率、相对参考的误差均方 Pe 与 NMSE，证明该畸变不能由任意全局纯延迟 tau 补偿，并试听三段合成 WAV： - 原相位参考",
+      "kw": "phase_audio/phase_reference.wav phase_reference.wav phase wav audio 音频 2400,29600) 共 27200 点）。保持 500 Hz 权重不动，将 1500 Hz 权重分别乘 c=-1 （高频反号）与 c=+j （高频正交相位），计算三条波形稳态功率、相对参考的误差均方 P e 与 NMSE，证明该畸变不能由任意全局纯延迟 tau 补偿，并试听三段合成 WAV： - 原相位参考",
       "ch": "第 5 章 · 波束形成"
     },
     {
@@ -10194,7 +10194,7 @@
       "t": "ex",
       "id": "e07-08",
       "title": "E07-08：复数加权求解与加载后的正交性",
-      "sub": "本题及后续 E07-09～E07-21 统一通过 .venv/bin/python -m codes.chapters.ch07.chapter07experiments 运行，实现见第 7 章实验脚本。",
+      "sub": "本题及后续 E07-09～E07-21 统一通过 .venv/bin/python -m codes.chapters.ch07.chapter07_experiments 运行，实现见第 7 章实验脚本。",
       "url": "07_wpe-dereverberation.html#e07-08",
       "kw": "E07-08 e07-08 E07-08：复数加权求解与加载后的正交性",
       "ch": "第 7 章 · 去混响（WPE）"
@@ -11157,7 +11157,7 @@
       "t": "eq",
       "id": "eq-8-26",
       "title": "式 (8-26) · SI-SDR 的正交投影",
-      "sub": "按评测库 fgnt/cisdr 的完整卷积口径推广到一般长度 N 与 L 抽头：估计末尾补 L-1 个零记为 ŝ_pad，卷积矩阵 T_L(s)∈ ℝ^((N+L-1)×L) 的第 τ 列（τ=0,…,L-1）正是参…",
+      "sub": "按评测库 fgnt/ci_sdr 的完整卷积口径推广到一般长度 N 与 L 抽头：估计末尾补 L-1 个零记为 ŝ_pad，卷积矩阵 T_L(s)∈ ℝ^((N+L-1)×L) 的第 τ 列（τ=0,…,L-1）正是…",
       "url": "08_speech-separation.html#eq-8-26",
       "kw": "8-26 (8-26) eq-8-26 vec h = min vec h L | vec s pad - T L( vec s) vec h | 2 2 =( T L T L) -1 T L vec s pad , vec s tar = T L( vec s) vec h , CI -SDR =10 log 10 | vec s tar | 2 2 | ",
       "ch": "第 8 章 · 语音分离"
@@ -11579,10 +11579,10 @@
     {
       "t": "aud",
       "id": "css_audio/css_reference.wav",
-      "title": "2400,29600)与后窗的完整高精度统计。运行 @@CODETOKEN0@@ 可复现校验，过渡包络、相消零点波形与两窗误差柱图参见正文 §8.6 图 71（下表保留3位有效数字，全精度数值见上述音频清单）： | 输出方式 | 主窗解析 MSE | 主窗实测 MSE | 主窗实测 NMSE | 后窗解析 MSE | 后窗实测 MSE | 后窗实测 NMSE | |---|---:|---:|---:|---:|---:|---:| | 未校正 |0.0207|0.0207|4.15|0.045|0.0450|9.00| | 仅极性校正 |0.00230|0.00230|0.461|0.005|0.00500|1.00| | 完整标量校正 |0|0|0|0|0|0| 表中列第1声道实测值，完整标量校正导出 WAV 后误差精确归零。试听以下双声道 WAV 前请调低音量（左、右声道分别对应槽1与槽2）： - [共同参考",
+      "title": "2400,29600)与后窗的完整高精度统计。运行 .venv/bin/python -m codes.chapters.ch08.examples.generate_css_audio --check 可复现校验，过渡包络、相消零点波形与两窗误差柱图参见正文 §8.6 图 71（下表保留3位有效数字，全精度数值见上述音频清单）： | 输出方式 | 主窗解析 MSE | 主窗实测 MSE | 主窗实测 NMSE | 后窗解析 MSE | 后窗实测 MSE | 后窗实测 NMSE | |---|---:|---:|---:|---:|---:|---:| | 未校正 |0.0207|0.0207|4.15|0.045|0.0450|9.00| | 仅极性校正 |0.00230|0.00230|0.461|0.005|0.00500|1.00| | 完整标量校正 |0|0|0|0|0|0| 表中列第1声道实测值，完整标量校正导出 WAV 后误差精确归零。试听以下双声道 WAV 前请调低音量（左、右声道分别对应槽1与槽2）： - [共同参考",
       "sub": "E08-24：排列已匹配时的极性与增益跳变：手算与连续两块音频 · css_reference.wav · 16000 Hz · 2ch · 2.00s",
       "url": "08_speech-separation.html#sec-u-b8f4955f4d",
-      "kw": "css_audio/css_reference.wav css_reference.wav css wav audio 音频 2400,29600) 与后窗的完整高精度统计。运行 @@CODETOKEN0@@ 可复现校验，过渡包络、相消零点波形与两窗误差柱图参见正文 §8.6 图 71（下表保留 3 位有效数字，全精度数值见上述音频清单）： | 输出方式 | 主窗解析 MSE | 主窗实测 MSE | 主窗实测 NMSE | 后窗解析 MSE | 后窗实测 MSE | 后窗实测 NMSE | |---|---:|---:|---:|---:|---:|---:| | 未校正 | 0.0207 | 0.0207 | 4.15 | 0.045 | 0.0450 | 9.00 | | 仅极性校正 | 0.00230 | 0.00230 | 0.461 | 0.005 | 0.00500 | 1.00 | | 完整标量校正 | 0 | 0 | 0 | 0 | 0 | 0 | 表中列第 1 声道实测值，完整标量校正导出 WAV 后误差精确归零。试听以下双声道 WAV 前请调低音量（左、右声道分别对应槽 1 与槽 2 ）： - 共同参考",
+      "kw": "css_audio/css_reference.wav css_reference.wav css wav audio 音频 2400,29600) 与后窗的完整高精度统计。运行 .venv/bin/python -m codes.chapters.ch08.examples.generate css audio --check 可复现校验，过渡包络、相消零点波形与两窗误差柱图参见正文 §8.6 图 71（下表保留 3 位有效数字，全精度数值见上述音频清单）： | 输出方式 | 主窗解析 MSE | 主窗实测 MSE | 主窗实测 NMSE | 后窗解析 MSE | 后窗实测 MSE | 后窗实测 NMSE | |---|---:|---:|---:|---:|---:|---:| | 未校正 | 0.0207 | 0.0207 | 4.15 | 0.045 | 0.0450 | 9.00 | | 仅极性校正 | 0.00230 | 0.00230 | 0.461 | 0.005 | 0.00500 | 1.00 | | 完整标量校正 | 0 | 0 | 0 | 0 | 0 | 0 | 表中列第 1 声道实测值，完整标量校正导出 WAV 后误差精确归零。试听以下双声道 WAV 前请调低音量（左、右声道分别对应槽 1 与槽 2 ）： - 共同参考",
       "ch": "第 8 章 · 语音分离"
     },
     {
@@ -13245,7 +13245,7 @@
       "t": "ex",
       "id": "e09-16",
       "title": "E09-16：实际双麦 PCM 波形链的时间轴与评分分母",
-      "sub": "复核 §9.5 配套的 trackingaudio 双麦 16 位 PCM 实验（校验清单与 arraynoisy.wav 后重跑 RMS 门控、GCC-PHAT 与卡尔曼滤波）：推导完整帧数 197、首末帧状态时刻与整窗可用时刻，并核对有效帧与缺测帧的分组…",
+      "sub": "复核 §9.5 配套的 tracking_audio 双麦 16 位 PCM 实验（校验清单与 array_noisy.wav 后重跑 RMS 门控、GCC-PHAT 与卡尔曼滤波）：推导完整帧数 197、首末帧状态时刻与整窗可用时刻，并核对有效帧与缺测帧的…",
       "url": "09_source-tracking.html#e09-16",
       "kw": "E09-16 e09-16 E09-16：实际双麦 PCM 波形链的时间轴与评分分母",
       "ch": "第 9 章 · 声源追踪"
@@ -13911,7 +13911,7 @@
       "t": "eq",
       "id": "eq-10-6",
       "title": "式 (10-6) · 时钟漂移的波形与时间轴",
-      "sub": "配套函数 estimatesroppm 以参考时间 T（s）为横轴拟合 d̂(T)=b+ŝT。对比式(10-5)的精确系数 ε/(1+ε)，在 ŝ<1 时反解相对频偏 ε̂ 的精确式与一阶近似式分别为",
+      "sub": "配套函数 estimate_sro_ppm 以参考时间 T（s）为横轴拟合 d̂(T)=b+ŝT。对比式(10-5)的精确系数 ε/(1+ε)，在 ŝ<1 时反解相对频偏 ε̂ 的精确式与一阶近似式分别为",
       "url": "10_engineering-practice.html#eq-10-6",
       "kw": "10-6 (10-6) eq-10-6 varepsilon = s 1- s , ppm exact =10 6 varepsilon , ppm first =10 6 s.",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
@@ -14091,7 +14091,7 @@
       "t": "eq",
       "id": "eq-10-26",
       "title": "式 (10-26) · 从房间模型检查能量衰减",
-      "sub": "传入 targetrt60 = 0.45 并不保证生成的房间冲激响应（RIR）混响时间精确等于 0.45 s：Sabine 公式仅在弱吸声均匀扩散场近似成立，调小 maxorder 还会提前截断晚期反射尾。生成离散 R…",
+      "sub": "传入 target_rt60 = 0.45 并不保证生成的房间冲激响应（RIR）混响时间精确等于 0.45 s：Sabine 公式仅在弱吸声均匀扩散场近似成立，调小 max_order 还会提前截断晚期反射尾。生成离散…",
       "url": "10_engineering-practice.html#eq-10-26",
       "kw": "10-26 (10-26) eq-10-26 E n = k=n L-1 |h k | 2, D n =10 log 10 E n E 0 , D n a+b n f s , T 60 =- 60 b (b<0).",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
@@ -14694,7 +14694,7 @@
       "t": "ex",
       "id": "e10-27",
       "title": "E10-27：PDM 抽取有符号/无符号位宽、通带滚降与双麦边沿偏斜",
-      "sub": "两颗数字 MEMS 麦克风共用同一根 PDMCLK：f_PDM=3.072 MHz，目标 f_s=48 kHz（总抽取 64），四阶 CIC（N=4,M=1），声速 c=343 m/s，构成间距 d=12 mm 的一阶端射心形差分阵（第 1 麦上升沿锁存、第…",
+      "sub": "两颗数字 MEMS 麦克风共用同一根 PDM_CLK：f_PDM=3.072 MHz，目标 f_s=48 kHz（总抽取 64），四阶 CIC（N=4,M=1），声速 c=343 m/s，构成间距 d=12 mm 的一阶端射心形差分阵（第 1 麦上升沿锁存、…",
       "url": "10_engineering-practice.html#e10-27",
       "kw": "E10-27 e10-27 E10-27：PDM 抽取有符号/无符号位宽、通带滚降与双麦边沿偏斜",
       "ch": "第 10 章 · 工程实现、评测与产业实践"
@@ -19752,7 +19752,7 @@
       "t": "ex",
       "id": "e14-13",
       "title": "E14-13：6 组可穿戴合成音频的解析期望、双精度浮点与 16 位 PCM 三层对账",
-      "sub": "题目：运行 chapter14exercises 的 E14-13 条目，核对稳定窗 [1600, 30400) 上 wearableairwind2ch（第 0 声道）、wearableinearequalized、wearablefusedoutput…",
+      "sub": "题目：运行 chapter14_exercises 的 E14-13 条目，核对稳定窗 [1600, 30400) 上 wearable_air_wind_2ch（第 0 声道）、wearable_inear_equalized、wearable_fused…",
       "url": "14_spatial-wearable-arrays.html#e14-13",
       "kw": "E14-13 e14-13 E14-13：6 组可穿戴合成音频的解析期望、双精度浮点与 16 位 PCM 三层对账",
       "ch": "第 14 章 · 空间声场与可穿戴阵列"
@@ -21786,7 +21786,7 @@
       "t": "eq",
       "id": "eq-17-1",
       "title": "式 (17-1) · 17.6.5 房间仿真：第 16 题的输入、测量和结果",
-      "sub": "墙面吸声系数遵循 pyroomacoustics 0.10.0 的 inversesabine 公式：房间体积 V=12×10×6=720 m³，六面总表面积 S=2(12·10+12·6+10·6)=504 m²，代…",
+      "sub": "墙面吸声系数遵循 pyroomacoustics 0.10.0 的 inverse_sabine 公式：房间体积 V=12×10×6=720 m³，六面总表面积 S=2(12·10+12·6+10·6)=504 m²，…",
       "url": "17_appendix-guide.html#eq-17-1",
       "kw": "17-1 (17-1) eq-17-1 alpha = 24 ln (10)V cST 60 = 24 ln (10) 720 343 504 0.6 0.38360.",
       "ch": "第 17 章 · 附录 B：路径地图与练习"
@@ -21894,7 +21894,7 @@
       "t": "eq",
       "id": "eq-17-13",
       "title": "式 (17-13) · E17-12：T20 斜率外推、时间条件化与截断尾长为何会改变 T60？",
-      "sub": "同一时刻在无限长记录中为 -10 dB，丢失 0.2 s 后尾声便提前多跌约 0.414 dB。按房间指标核 measuredt60fromt20 在首个 ≤ -5 dB 至首个 ≤ -25 dB 索引区间作最小二乘拟…",
+      "sub": "同一时刻在无限长记录中为 -10 dB，丢失 0.2 s 后尾声便提前多跌约 0.414 dB。按房间指标核 measured_t60_from_t20 在首个 ≤ -5 dB 至首个 ≤ -25 dB 索引区间作最小…",
       "url": "17_appendix-guide.html#eq-17-13",
       "kw": "17-13 (17-13) eq-17-13 beta = i(t i- t)(d i- d) i(t i- t) 2 .",
       "ch": "第 17 章 · 附录 B：路径地图与练习"
@@ -25251,7 +25251,7 @@
       "t": "term",
       "id": "sym-fc9b5d7d",
       "title": "v_m[n], v(f_k,ℓ)",
-      "sub": "第 m 个麦克风的时域加性传感器噪声（shape (M, Ts)）与频域多通道噪声列向量（shape (C, F, T)，规范 N2）；总干扰加噪声向量在频域记为 n",
+      "sub": "第 m 个麦克风的时域加性传感器噪声（shape (M, T_s)）与频域多通道噪声列向量（shape (C, F, T)，规范 N2）；总干扰加噪声向量在频域记为 n",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "v m n , v(f k, ) 第 m 个麦克风的时域加性传感器噪声（shape `(M, T s)`）与频域多通道噪声列向量（shape `(C, F, T)`，规范 N2）；总干扰加噪声向",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25422,7 +25422,7 @@
       "t": "term",
       "id": "sym-17a229f2",
       "title": "C, f",
-      "sub": "LCMV 波束线性约束矩阵（shape (M, Kc)）与期望响应向量（shape (Kc,)），满足 Cᴴw=f（§5.5）；易混：若指定响应 g_k=wᴴc_k，填入 f 时须取共轭 f_k=g_k*",
+      "sub": "LCMV 波束线性约束矩阵（shape (M, K_c)）与期望响应向量（shape (K_c,)），满足 Cᴴw=f（§5.5）；易混：若指定响应 g_k=wᴴc_k，填入 f 时须取共轭 f_k=g_k*",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "C , f LCMV 波束线性约束矩阵（shape `(M, K c)`）与期望响应向量（shape `(K c,)`），满足 C Hw=f （§5.5）；易混：若指定响应",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25503,7 +25503,7 @@
       "t": "term",
       "id": "sym-ac98f252",
       "title": "RTF",
-      "sub": "波束建模中指相对传递函数（Relative Transfer Function，shape (F, C)）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 H/f_s（不重复计入重叠样本，第 10 章单帧比值另记 frameservi…",
+      "sub": "波束建模中指相对传递函数（Relative Transfer Function，shape (F, C)）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 H/f_s（不重复计入重叠样本，第 10 章单帧比值另记 frame_serv…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "RTF 波束建模中指相对传递函数（Relative Transfer Function，shape `(F, C)`）；系统评测中指实时因子（Real-Time Fac",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25512,7 +25512,7 @@
       "t": "term",
       "id": "sym-878aacce",
       "title": "A, P, q, b（专题Ⅰ声学成像）",
-      "sub": "传播字典（shape (M, Ngrid)）、点扩散函数（PSF）矩阵（shape (Ngrid, Ngrid)）、候选源均方强度向量与脏图向量（shape (Ngrid,)）；P_ij=| w_iᴴa_j|²，注意与卡尔曼协方差 P 区分（§12.4）",
+      "sub": "传播字典（shape (M, N_grid)）、点扩散函数（PSF）矩阵（shape (N_grid, N_grid)）、候选源均方强度向量与脏图向量（shape (N_grid,)）；P_ij=| w_iᴴa_j|²，注意与卡尔曼协方差 P 区分（§12.4）",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "A , P , q , b （专题Ⅰ声学成像） 传播字典（shape `(M, N grid)`）、点扩散函数（PSF）矩阵（shape `(N grid, N grid)`）、候选源均方强度向量与脏图向量（",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25530,7 +25530,7 @@
       "t": "term",
       "id": "sym-9bf98b54",
       "title": "x[n], d[n], y[n], ŷ[n], e[n]，h[n], ŵ, λ，E_y, E_e，ERLE，SER",
-      "sub": "AEC 远端播放参考、麦克风拾音、真实回声、线性估计回声与残差（时域 shape (Ts,)），真实路径与滤波器抽头（shape (Lh,)）、RLS 遗忘因子（0<λ≤ 1），及同窗纯回声能量 E_y、残余回声能量 E_e、ERLE 与 SER（§6.1、§6.6、§6.9）",
+      "sub": "AEC 远端播放参考、麦克风拾音、真实回声、线性估计回声与残差（时域 shape (T_s,)），真实路径与滤波器抽头（shape (L_h,)）、RLS 遗忘因子（0<λ≤ 1），及同窗纯回声能量 E_y、残余回声能量 E_e、ERLE 与 SER（§6.1、§6.6、§6.…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "x n , d n , y n , y n , e n ， h n , vec w , lambda ， E y, E e ，ERLE，SER AEC 远端播放参考、麦克风拾音、**真实回声**、**线性估计回声**与残差（时域 shape `(T s,)`），真实路径与滤波器抽头（shape `(L ",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25620,7 +25620,7 @@
       "t": "term",
       "id": "sym-56338238",
       "title": "C, e, γ, β；L_dual，τ_floor（专题Ⅳ）",
-      "sub": "目标先验线索、条件嵌入向量（shape (Demb,)）与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（§15.2）",
+      "sub": "目标先验线索、条件嵌入向量（shape (D_emb,)）与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（§15.2）",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "C, e, gamma , beta ； L dual ， tau floor （专题Ⅳ） 目标先验线索、条件嵌入向量（shape `(D emb,)`）与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（ §15",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25656,7 +25656,7 @@
       "t": "term",
       "id": "sym-826352be",
       "title": "P, K, Q, R, F, H",
-      "sub": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 P、卡尔曼增益 K、过程噪声协方差 Q、观测噪声协方差 R、状态转移矩阵 F 与观测矩阵 H（§9.2）；按状态维 d_x 与观测维 d_z 对应 shape (dx, dx)、(dx, dz) 与 (dz, dz)，注意区分 R 与…",
+      "sub": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 P、卡尔曼增益 K、过程噪声协方差 Q、观测噪声协方差 R、状态转移矩阵 F 与观测矩阵 H（§9.2）；按状态维 d_x 与观测维 d_z 对应 shape (d_x, d_x)、(d_x, d_z) 与 (d_z, d_z)，注意…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "P , K , Q , R , F , H 卡尔曼滤波六大核心矩阵：状态估计误差协方差 P 、卡尔曼增益 K 、过程噪声协方差 Q 、观测噪声协方差 R 、状态转移矩阵 F 与观测矩阵 H （§9.2）；",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25665,7 +25665,7 @@
       "t": "term",
       "id": "sym-44facc0a",
       "title": "ν_t, S_t, N_eff（第 9 章追踪）",
-      "sub": "卡尔曼滤波第 t 帧的新息向量（观测减预测，shape (dz,)）与新息协方差矩阵（shape (dz, dz)），以及粒子滤波有效粒子数 N_eff=1/Σ_i (w_t⁽ⁱ⁾)²（§9.2）",
+      "sub": "卡尔曼滤波第 t 帧的新息向量（观测减预测，shape (d_z,)）与新息协方差矩阵（shape (d_z, d_z)），以及粒子滤波有效粒子数 N_eff=1/Σ_i (w_t⁽ⁱ⁾)²（§9.2）",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "nu t , S t , N eff （第 9 章追踪） 卡尔曼滤波第 t 帧的新息向量（观测减预测，shape `(d z,)`）与新息协方差矩阵（shape `(d z, d z)`），以及粒子滤波有效粒子数 N ",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25719,7 +25719,7 @@
       "t": "term",
       "id": "sym-4dd58ac6",
       "title": "z_u, z_u, z_(-u), F_u, P_u（专题Ⅱ DANSE）",
-      "sub": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (Mu, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播；P_u=F_uG_u⁻¹ 为树形 TI-DANSE 归一化发送…",
+      "sub": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (M_u, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播；P_u=F_uG_u⁻¹ 为树形 TI-DANSE 归一化发…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "z u, z u, z -u , F u, P u （专题Ⅱ DANSE） 节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z u=f u Hx u ，一般 Q 维时为 z u=F u Hx u （压缩矩阵 F u shape `",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25728,7 +25728,7 @@
       "t": "term",
       "id": "sym-09722dc6",
       "title": "T_u, h_u, f_u, g_u（专题Ⅱ DANSE）",
-      "sub": "T_uᴴ 将全网观测映射为节点 u 可获取的本地加邻居压缩观测；h_u=[f_uᵀ,g_uᵀ]ᵀ 为接收组合权重（单源 shape (Mu + (U-1)Q,)），f_u 作用于本地麦克风、g_u 作用于邻居广播",
+      "sub": "T_uᴴ 将全网观测映射为节点 u 可获取的本地加邻居压缩观测；h_u=[f_uᵀ,g_uᵀ]ᵀ 为接收组合权重（单源 shape (M_u + (U-1)Q,)），f_u 作用于本地麦克风、g_u 作用于邻居广播",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "T u, h u, f u, g u （专题Ⅱ DANSE） T u H 将全网观测映射为节点 u 可获取的本地加邻居压缩观测； h u= f u ,g u 为接收组合权重（单源 shape `(M u + (U-1)*Q",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -25746,7 +25746,7 @@
       "t": "term",
       "id": "sym-dc1f9bd6",
       "title": "W, X, Y, Z，b_WXYZ，b_ACN，φ_0（专题Ⅲ FOA）",
-      "sub": "一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 [W,X,Y,Z]ᵀ 与标准 ACN 序 [W,Y,Z,X]ᵀ（shape (4, Ts) 或 (4, F, T)）；φ_0 为正四面体阵列参考相移角（§14.2）",
+      "sub": "一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 [W,X,Y,Z]ᵀ 与标准 ACN 序 [W,Y,Z,X]ᵀ（shape (4, T_s) 或 (4, F, T)）；φ_0 为正四面体阵列参考相移角（§14.2）",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "W, X, Y, Z ， b WXYZ ， b ACN ， phi 0 （专题Ⅲ FOA） 一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 W,X,Y,Z 与标准 ACN 序 W,Y,Z,X （shape `(4, ",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -27114,7 +27114,7 @@
       "t": "term",
       "id": "term-146",
       "title": "SDR / SIR / SAR（BSS Eval 分解指标）",
-      "sub": "BSS Eval 工具包的信号失真比、信号干扰比与信号伪影比三项分解；原始 bssevalsources 允许对真值参考做短 FIR 滤波对齐，汇报时应注明软件版本并与尺度不变的 SI-SDR 区分（§10.5）",
+      "sub": "BSS Eval 工具包的信号失真比、信号干扰比与信号伪影比三项分解；原始 bss_eval_sources 允许对真值参考做短 FIR 滤波对齐，汇报时应注明软件版本并与尺度不变的 SI-SDR 区分（§10.5）",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "BSS Eval 分解指标 SDR SIR SAR BSS 系统与硬件",
       "ch": "第 16 章 · 附录 A：符号术语数学"

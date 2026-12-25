@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   verify:
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -36,12 +38,16 @@ jobs:
           cache: 'pip'
       - name: Install locked Python dependencies
         run: pip install -r requirements.txt
-      - name: Check interactive browser lab and portable course exports
+      - name: Check interactive browser labs, portable exports, clinic, frontend, and style gates
+        shell: bash
         run: |
           node assets/readme/lab/export-lab.mjs --check
+          python scripts/labs/build_labs.py --check
           python scripts/course_home/export_portable.py --check
           python scripts/course_home_en/export_portable.py --check
+          python scripts/make_real_audio_clinic.py --check
+          python scripts/frontend_check.py --ci --require-all
+          python scripts/style_lint.py --strict --layer1-audit
+          python scripts/style_lint.py --en --strict --layer1-audit
       - name: Check bilingual publications, 35 numeric reports, asset identities, and selected tests
-        env:
-          PYTHONUTF8: "1"
         run: python scripts/run_portable_ci.py

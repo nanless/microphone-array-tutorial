@@ -642,23 +642,63 @@
     ctx.restore();
   }
 
+  const LAB_DIRECTORY = [
+    { id: "array",    file: "array-lab.html",    labelZh: "阵列与波束",   labelEn: "Array & Beam" },
+    { id: "doa",      file: "doa-lab.html",      labelZh: "DOA 定位",     labelEn: "DOA" },
+    { id: "aec",      file: "aec-lab.html",      labelZh: "AEC 回声消除", labelEn: "AEC" },
+    { id: "wpe",      file: "wpe-lab.html",      labelZh: "WPE 去混响",   labelEn: "WPE" },
+    { id: "tracking", file: "tracking-lab.html", labelZh: "声源追踪",     labelEn: "Tracking" },
+    { id: "pipeline", file: "pipeline-lab.html", labelZh: "前端管线",     labelEn: "Pipeline" }
+  ];
+
   /* ---------- Reusable Shell & Audio Transport ---------- */
   function mountShell(container, spec) {
     container.textContent = "";
     const shell = el("main", { class: "lab-shell" });
+    const activeLabId = spec.labId || (container && container.dataset ? container.dataset.labId : "") || embedLabId;
+    const extraChapterSpecs = Array.isArray(spec.extraChapters) ? spec.extraChapters : [];
 
     // Standalone topnav
     const backLink = el("a", { href: resolveCourseUrl("index.html") });
     const chapterLink = spec.chapterPage
       ? el("a", { href: resolveCourseUrl(spec.chapterPage) })
       : null;
+    const extraChapterLinks = extraChapterSpecs.map(function (item) {
+      return {
+        spec: item,
+        topEl: el("a", { href: resolveCourseUrl(item.page) }),
+        footerEl: el("a", { href: resolveCourseUrl(item.page) })
+      };
+    });
 
     const copyBtnTop = el("button", { type: "button", class: "lab-btn is-sm" });
     const langBtnTop = el("button", { type: "button", class: "lab-btn is-sm" });
 
-    const navLinks = el("div", { class: "lab-topnav-links" }, [backLink, chapterLink]);
+    const navLinkChildren = [backLink, chapterLink].concat(
+      extraChapterLinks.map(function (entry) { return entry.topEl; })
+    );
+    const navLinks = el("div", { class: "lab-topnav-links" }, navLinkChildren);
     const navActions = el("div", { class: "lab-topnav-actions" }, [copyBtnTop, langBtnTop]);
-    const topNav = el("nav", { class: "lab-topnav" }, [navLinks, navActions]);
+    const topNavRow = el("div", { class: "lab-topnav-row" }, [navLinks, navActions]);
+
+    // Compact 6-lab switcher strip (hidden in ?embed=1 along with .lab-topnav)
+    const switcherLabel = el("span", { class: "lab-switcher-label" });
+    const switcherItems = LAB_DIRECTORY.map(function (item) {
+      const isCurrent = item.id === activeLabId;
+      const link = el("a", {
+        class: "lab-switcher-link" + (isCurrent ? " is-current" : ""),
+        href: item.file,
+        "aria-current": isCurrent ? "page" : false
+      });
+      return { item: item, el: link, isCurrent: isCurrent };
+    });
+    const labSwitcher = el(
+      "div",
+      { class: "lab-switcher", role: "group" },
+      [switcherLabel].concat(switcherItems.map(function (entry) { return entry.el; }))
+    );
+
+    const topNav = el("nav", { class: "lab-topnav" }, [topNavRow, labSwitcher]);
 
     // Embed compact action strip
     const copyBtnEmbed = el("button", { type: "button", class: "lab-btn is-sm" });
@@ -678,7 +718,13 @@
     const footerChapter = spec.chapterPage
       ? el("a", { href: resolveCourseUrl(spec.chapterPage) })
       : null;
-    const footer = el("footer", { class: "lab-footer" }, [footerText, footerChapter]);
+    const footerLinkChildren = [footerChapter].concat(
+      extraChapterLinks.map(function (entry) { return entry.footerEl; })
+    ).filter(Boolean);
+    const footerLinks = footerLinkChildren.length > 0
+      ? el("div", { class: "lab-footer-links" }, footerLinkChildren)
+      : null;
+    const footer = el("footer", { class: "lab-footer" }, [footerText, footerLinks]);
 
     shell.appendChild(topNav);
     shell.appendChild(header);
@@ -688,6 +734,7 @@
 
     function syncText() {
       const en = isEn();
+      const langSuffix = en ? "?lang=en" : "";
       document.documentElement.lang = en ? "en" : "zh-CN";
       document.title = en ? spec.titleEn : spec.titleZh;
       topNav.setAttribute("aria-label", pick("课程导航", "Course navigation"));
@@ -696,6 +743,22 @@
       if (chapterLink) {
         chapterLink.textContent = pick(spec.chapterLabelZh, spec.chapterLabelEn);
         chapterLink.href = resolveCourseUrl(spec.chapterPage);
+      }
+      for (let i = 0; i < extraChapterLinks.length; i++) {
+        const entry = extraChapterLinks[i];
+        const txt = pick(entry.spec.labelZh, entry.spec.labelEn);
+        const href = resolveCourseUrl(entry.spec.page);
+        entry.topEl.textContent = txt;
+        entry.topEl.href = href;
+        entry.footerEl.textContent = txt;
+        entry.footerEl.href = href;
+      }
+      labSwitcher.setAttribute("aria-label", pick("切换交互声学实验室", "Switch interactive acoustic lab"));
+      switcherLabel.textContent = pick("6 大实验室：", "6 Labs:");
+      for (let i = 0; i < switcherItems.length; i++) {
+        const entry = switcherItems[i];
+        entry.el.textContent = pick(entry.item.labelZh, entry.item.labelEn);
+        entry.el.href = entry.item.file + langSuffix;
       }
       const copyTxt = pick("复制当前参数链接", "Copy link");
       copyBtnTop.textContent = copyTxt;
@@ -844,6 +907,7 @@
 
   root.LabUI = {
     COLORS: COLORS,
+    LAB_DIRECTORY: LAB_DIRECTORY,
     escHtml: escHtml,
     clamp: clamp,
     fmt: fmt,

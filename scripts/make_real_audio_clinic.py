@@ -29,6 +29,7 @@ import os
 from pathlib import Path
 import sys
 from typing import Any
+import wave
 
 import matplotlib
 
@@ -36,7 +37,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
-import soundfile as sf
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -265,6 +265,8 @@ def _istft_1d(spec_ft: np.ndarray, length: int, n_fft: int = N_FFT, hop: int = H
 
 
 def _load_real_sources(cache_dir: Path) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
+    import soundfile as sf
+
     manifest_path = cache_dir / "SOURCES_CACHE_MANIFEST.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(
@@ -1178,7 +1180,16 @@ def _build_g07(src: dict[str, np.ndarray]) -> dict[str, Any]:
             boundaries.append(start / FS)
         sign *= -1.0
 
-    css_hl = [{"start_s": round(b - 0.02, 2), "end_s": round(b + 0.02, 2), "color": RED} for b in boundaries]
+    css_hl = [
+        {
+            "start_s": round(b - 0.02, 2),
+            "end_s": round(b + 0.02, 2),
+            "color": RED,
+            "label_zh": f"块边界咔哒 #{idx}",
+            "label_en": f"Block Click #{idx}",
+        }
+        for idx, b in enumerate(boundaries, start=1)
+    ]
 
     return {
         "group": "G07",
@@ -1370,7 +1381,22 @@ def _build_g08(src: dict[str, np.ndarray]) -> dict[str, Any]:
     hf_fixed_edge_db = round(_hf_2_6khz_edge_db(s_fixed, sig_mc[0]), 2)
     hf_track_edge_db = round(_hf_2_6khz_edge_db(s_track, sig_mc[0]), 2)
 
-    hl = [{"start_s": 0.0, "end_s": 1.1, "color": RED}, {"start_s": 2.9, "end_s": 4.0, "color": RED}]
+    hl = [
+        {
+            "start_s": 0.0,
+            "end_s": 1.1,
+            "color": RED,
+            "label_zh": "左偏轴漏音段",
+            "label_en": "Left Off-Axis Segment",
+        },
+        {
+            "start_s": 2.9,
+            "end_s": 4.0,
+            "color": RED,
+            "label_zh": "右偏轴漏音段",
+            "label_en": "Right Off-Axis Segment",
+        },
+    ]
 
     return {
         "group": "G08",
@@ -1553,7 +1579,7 @@ def _build_g09(src: dict[str, np.ndarray]) -> dict[str, Any]:
 
 
 def _build_g10(src: dict[str, np.ndarray]) -> dict[str, Any]:
-    """G10 (Ch12/Ch13): Distributed wireless array (3 nodes x 2 mics) single-node vs DANSE cooperative MWF."""
+    """G10 (Ch13): Distributed wireless array (3 nodes x 2 mics) single-node vs DANSE cooperative MWF."""
     dur = 3.6
     n = int(round(dur * FS))
     target = _trim_and_norm_speech(src["zh_female_1"], dur, target_rms=0.125)
@@ -1632,7 +1658,7 @@ def _build_g10(src: dict[str, np.ndarray]) -> dict[str, Any]:
 
     return {
         "group": "G10",
-        "chapters": ["12", "13"],
+        "chapters": ["13"],
         "title_zh": "分布式无线阵列 DANSE：单节点受困机械噪声 vs 3 节点压缩协同",
         "title_en": "Distributed Wireless Array (DANSE): Single Node vs 3-Node Compressed Cooperation",
         "source_keys": ["zh_female_1", "noise_fan_mech", "noise_room_8ch"],
@@ -1924,8 +1950,31 @@ def _build_g12(src: dict[str, np.ndarray]) -> dict[str, Any]:
     ons_clean_e = float(np.sum(y_clean[ons_sl] ** 2)) + 1e-18
     ons_lag_db = float(10.0 * math.log10((float(np.sum(y_av_lag[ons_sl] ** 2)) + 1e-18) / ons_clean_e))
 
-    hl_sil = [{"start_s": 0.0, "end_s": 1.5, "color": AMBER}]
-    hl_lag = [{"start_s": 0.0, "end_s": 1.5, "color": AMBER}, {"start_s": 1.5, "end_s": 1.66, "color": RED}]
+    hl_sil = [
+        {
+            "start_s": 0.0,
+            "end_s": 1.5,
+            "color": AMBER,
+            "label_zh": "前 1.5s 目标静默",
+            "label_en": "1.5s Target Silence",
+        }
+    ]
+    hl_lag = [
+        {
+            "start_s": 0.0,
+            "end_s": 1.5,
+            "color": AMBER,
+            "label_zh": "前 1.5s 目标静默",
+            "label_en": "1.5s Target Silence",
+        },
+        {
+            "start_s": 1.5,
+            "end_s": 1.66,
+            "color": RED,
+            "label_zh": "视觉滞后切词首",
+            "label_en": "160ms Lag Clip",
+        },
+    ]
 
     return {
         "group": "G12",
@@ -2108,7 +2157,33 @@ def _write_notice(
 # ---------------------------------------------------------------------------
 # Build, Metadata Refresh & Read-Only Check Entrypoints
 # ---------------------------------------------------------------------------
+def _read_pcm16_wav(wav_path: Path) -> tuple[np.ndarray, int]:
+    """Read a 16-bit PCM WAV file using stdlib wave + NumPy (zero soundfile dependency)."""
+    with wave.open(str(wav_path), "rb") as wf:
+        comp = wf.getcomptype()
+        if comp != "NONE":
+            raise ValueError(f"Unsupported WAV compression {comp!r} in {wav_path}")
+        sampwidth = wf.getsampwidth()
+        if sampwidth != 2:
+            raise ValueError(f"Expected 16-bit PCM (sampwidth=2), got {sampwidth} in {wav_path}")
+        nch = wf.getnchannels()
+        fs = wf.getframerate()
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+    expected_bytes = nframes * nch * sampwidth
+    if len(raw) != expected_bytes:
+        raise ValueError(
+            f"Truncated WAV payload in {wav_path}: got {len(raw)} bytes, expected {expected_bytes}"
+        )
+    data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+    if nch > 1:
+        data = data.reshape(-1, nch)
+    return data, int(fs)
+
+
 def build_clinic(cache_dir: Path, out_dir: Path, *, refresh_manifest_only: bool = False) -> dict[str, Any]:
+    import soundfile as sf
+
     audio_dir = out_dir / "audio"
     plots_dir = out_dir / "plots"
     audio_dir.mkdir(parents=True, exist_ok=True)
@@ -2329,7 +2404,7 @@ def check_clinic(out_dir: Path) -> dict[str, Any]:
         wav_bytes_sum += wav_path.stat().st_size
         img_bytes_sum += img_path.stat().st_size
 
-        data, fs = sf.read(str(wav_path), dtype="float64")
+        data, fs = _read_pcm16_wav(wav_path)
         if int(fs) != FS:
             raise ValueError(f"Unexpected fs={fs} for {cid}")
         actual_ch = 1 if data.ndim == 1 else int(data.shape[1])

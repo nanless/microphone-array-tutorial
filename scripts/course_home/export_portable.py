@@ -49,16 +49,20 @@ def portable(template, css, script, course_home_i18n=None):
         path = match[1]
         if path == "#main-content":
             path = BLOB + "chapters/00_overview.md"
-        elif path == "../assets/readme/lab/array-lab.html":
-            path = PAGES + "assets/readme/lab/array-lab.html"
+        elif path == "#audio-assets":
+            path = PAGES + "site/index.html#audio-assets"
+        elif re.fullmatch(r"\.\./assets/readme/lab/[a-z0-9-]+\.html(?:[?#].*)?", path):
+            path = PAGES + path[3:]
+        elif re.fullmatch(r"\.\./dist/microphone-array-tutorial(?:-en)?\.pdf", path):
+            path = PAGES + path[3:]
+        elif re.fullmatch(r"\.\./assets/readme/cases/.+\.(?:svg|wav)", path):
+            path = PAGES + path[3:]
         elif path.startswith("../"):
             path = BLOB + path[3:]
         elif path == "research/index.html":
             path = BLOB + "codes/chapters/ch00/research/README.md"
-        elif path == "real_audio/README.md":
-            path = BLOB + "codes/chapters/ch02/real_audio/README.md"
         elif path == "research/03_industrial_deployment.html" or re.fullmatch(
-            r"\d{2}[a-z]?_[a-z-]+\.html#sec-\d+-\d+", path
+            r"\d{2}[a-z]?_[a-z-]+\.html#[a-z0-9-]+", path
         ):
             path = PAGES + "site/" + path
         elif re.fullmatch(r"\d{2}[a-z]?_[a-z-]+\.html", path):

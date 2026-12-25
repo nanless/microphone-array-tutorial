@@ -699,7 +699,6 @@
     {
       "group": "G10",
       "chapters": [
-        "12",
         "13"
       ],
       "title_zh": "分布式无线阵列 DANSE：单节点受困机械噪声 vs 3 节点压缩协同",
@@ -2040,27 +2039,37 @@
         {
           "start_s": 0.58,
           "end_s": 0.62,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "块边界咔哒 #1",
+          "label_en": "Block Click #1"
         },
         {
           "start_s": 1.18,
           "end_s": 1.22,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "块边界咔哒 #2",
+          "label_en": "Block Click #2"
         },
         {
           "start_s": 1.78,
           "end_s": 1.82,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "块边界咔哒 #3",
+          "label_en": "Block Click #3"
         },
         {
           "start_s": 2.38,
           "end_s": 2.42,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "块边界咔哒 #4",
+          "label_en": "Block Click #4"
         },
         {
           "start_s": 2.98,
           "end_s": 3.02,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "块边界咔哒 #5",
+          "label_en": "Block Click #5"
         }
       ],
       "title_zh": "CSS 块边界极性跳变（每 0.6 s 咔哒冲击）",
@@ -2144,12 +2153,16 @@
         {
           "start_s": 0.0,
           "end_s": 1.1,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "左偏轴漏音段",
+          "label_en": "Left Off-Axis Segment"
         },
         {
           "start_s": 2.9,
           "end_s": 4.0,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "右偏轴漏音段",
+          "label_en": "Right Off-Axis Segment"
         }
       ],
       "title_zh": "固定指向 0° 波束（首尾偏轴严重漏音发闷）",
@@ -2196,12 +2209,16 @@
         {
           "start_s": 0.0,
           "end_s": 1.1,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "左偏轴漏音段",
+          "label_en": "Left Off-Axis Segment"
         },
         {
           "start_s": 2.9,
           "end_s": 4.0,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "右偏轴漏音段",
+          "label_en": "Right Off-Axis Segment"
         }
       ],
       "title_zh": "GCC-PHAT + Kalman 追踪锁定波束（全程清晰平稳）",
@@ -2418,7 +2435,6 @@
       "id": "g10_node1_raw",
       "group": "G10",
       "chapters": [
-        "12",
         "13"
       ],
       "file": "audio/g10_node1_raw.wav",
@@ -2457,7 +2473,6 @@
       "id": "g10_local_node_only",
       "group": "G10",
       "chapters": [
-        "12",
         "13"
       ],
       "file": "audio/g10_local_node_only.wav",
@@ -2496,7 +2511,6 @@
       "id": "g10_danse_coop",
       "group": "G10",
       "chapters": [
-        "12",
         "13"
       ],
       "file": "audio/g10_danse_coop.wav",
@@ -2833,7 +2847,9 @@
         {
           "start_s": 0.0,
           "end_s": 1.5,
-          "color": "#C67B1E"
+          "color": "#C67B1E",
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         }
       ],
       "title_zh": "双人混合（前 1.5 s 仅干扰男声，1.5 s 后目标女声开口）",
@@ -2877,7 +2893,9 @@
         {
           "start_s": 0.0,
           "end_s": 1.5,
-          "color": "#C67B1E"
+          "color": "#C67B1E",
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         }
       ],
       "title_zh": "含沉默能量地板的双态 TSE（前段静谧、1.5 s 完整开口）",
@@ -2922,7 +2940,9 @@
         {
           "start_s": 0.0,
           "end_s": 1.5,
-          "color": "#C67B1E"
+          "color": "#C67B1E",
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         }
       ],
       "title_zh": "纯 SI-SDR 病态输出（前 1.5 s 沉默段明显漏声串台）",
@@ -2966,12 +2986,16 @@
         {
           "start_s": 0.0,
           "end_s": 1.5,
-          "color": "#C67B1E"
+          "color": "#C67B1E",
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         },
         {
           "start_s": 1.5,
           "end_s": 1.66,
-          "color": "#B84A2E"
+          "color": "#B84A2E",
+          "label_zh": "视觉滞后切词首",
+          "label_en": "160ms Lag Clip"
         }
       ],
       "title_zh": "视觉唇动滞后 160 ms（1.50–1.66 s 词首辅音被生生切掉）",

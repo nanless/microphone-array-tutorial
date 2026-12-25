@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the portable English course introduction HTML from course_home_en and shared sources."""
+"""Export the portable English course introduction and GitHub cover SVGs from course_home_en and shared sources."""
 import argparse
 from html import escape
 import json
@@ -50,15 +50,20 @@ def portable(template, css, script, course_home_i18n=None):
         path = match[1]
         if path == "#main-content":
             path = BLOB + "chapters_en/00_overview.md"
-        elif path.startswith("../assets/readme/lab/array-lab.html"):
-            suffix = path[len("../assets/readme/lab/array-lab.html"):]
-            path = PAGES + "assets/readme/lab/array-lab.html" + suffix
+        elif path == "#audio-assets":
+            path = PAGES + "site_en/index.html#audio-assets"
+        elif re.fullmatch(r"\.\./assets/readme/lab/[a-z0-9-]+\.html(?:[?#].*)?", path):
+            path = PAGES + path[3:]
+        elif re.fullmatch(r"\.\./dist/microphone-array-tutorial(?:-en)?\.pdf", path):
+            path = PAGES + path[3:]
+        elif re.fullmatch(r"\.\./assets/readme/cases/.+\.(?:svg|wav)", path):
+            path = PAGES + path[3:]
         elif path.startswith("../"):
             path = BLOB + path[3:]
         elif path == "research/index.html":
             path = BLOB + "codes/chapters/ch00/research_en/README.md"
         elif path == "research/03_industrial_deployment.html" or re.fullmatch(
-            r"\d{2}[a-z]?_[a-z-]+\.html#sec-\d+-\d+", path
+            r"\d{2}[a-z]?_[a-z-]+\.html#[a-z0-9-]+", path
         ):
             path = PAGES + "site_en/" + path
         elif re.fullmatch(r"\d{2}[a-z]?_[a-z-]+\.html", path):
@@ -92,7 +97,6 @@ def portable(template, css, script, course_home_i18n=None):
 .skip-link{{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
   padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px))}}
 .skip-link:focus{{transform:none}}
-main.course .course-intro>.course-online-note{{font-size:1rem;line-height:1.45}}
 {css}</style>
 </head>
 <body>
@@ -104,19 +108,45 @@ main.course .course-intro>.course-online-note{{font-size:1rem;line-height:1.45}}
 """
 
 
+def cover(template, still):
+    svg = re.search(r"<svg\b[\s\S]*?</svg>", template).group()
+    svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+    style = """
+.course-out-b,.course-out-caption-right,.course-polar-left,.course-polar-right,.course-polar-markers-left,.course-polar-markers-right,.course-wave,.course-hits circle{display:none}
+"""
+    if not still:
+        style += """
+@media (prefers-reduced-motion:no-preference) {
+.course-wave-a{display:block;opacity:0;transform-origin:104px 108px;animation:spread 2.8s linear 3}
+.course-hits circle{display:block;opacity:0;animation:hit 2.8s ease-out 3}
+.course-hits circle:nth-child(1){animation-delay:.40s}
+.course-hits circle:nth-child(2){animation-delay:.76s}
+.course-hits circle:nth-child(3){animation-delay:1.12s}
+.course-hits circle:nth-child(4){animation-delay:1.48s}
+@keyframes spread{0%{opacity:0;transform:scale(.35)}14%{opacity:.92}70%{opacity:.58}84%,100%{opacity:0;transform:scale(2.45)}}
+@keyframes hit{0%,20%,100%{opacity:0}6%{opacity:1}}
+}
+"""
+    return svg.replace("</defs>", "</defs>\n<style>" + style + "</style>", 1) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     template, css, script, course_home_i18n = load_sources()
-    target = DEST / "course-intro-en.html"
-    data = portable(template, css, script, course_home_i18n).encode("utf-8")
-    if args.check:
-        if not target.is_file() or target.read_bytes() != data:
-            raise SystemExit(f"Portable English course asset differs: {target}")
-    else:
-        target.write_bytes(data)
-    print("Portable English course checked" if args.check else "Portable English course exported")
+    for name, output in {
+        "course-intro-en.html": portable(template, css, script, course_home_i18n),
+        "course-cover-en.svg": cover(template, still=False),
+    }.items():
+        target = DEST / name
+        data = output.encode("utf-8")
+        if args.check:
+            if not target.is_file() or target.read_bytes() != data:
+                raise SystemExit(f"Portable English course asset differs: {target}")
+        else:
+            target.write_bytes(data)
+    print("Portable English course and GitHub diagram checked" if args.check else "Portable English course and GitHub diagram exported")
 
 
 if __name__ == "__main__":

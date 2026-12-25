@@ -9,6 +9,9 @@
       "file": "wpe_predictable_target.wav",
       "group": "wpe_predictable",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -49,6 +52,9 @@
       "file": "wpe_predictable_reverberant.wav",
       "group": "wpe_predictable",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -89,6 +95,9 @@
       "file": "wpe_predictable_oracle_inverse.wav",
       "group": "wpe_predictable",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -129,6 +138,9 @@
       "file": "wpe_predictable_output.wav",
       "group": "wpe_predictable",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -169,6 +181,9 @@
       "file": "css_overlap_reference.wav",
       "group": "css_overlap",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -200,6 +215,9 @@
       "file": "css_overlap_mixture.wav",
       "group": "css_overlap",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -231,6 +249,9 @@
       "file": "css_overlap_naive.wav",
       "group": "css_overlap",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -262,6 +283,9 @@
       "file": "css_overlap_aligned.wav",
       "group": "css_overlap",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -293,6 +317,9 @@
       "file": "agc_blocks_input.wav",
       "group": "agc_blocks",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -329,6 +356,9 @@
       "file": "agc_blocks_10ms.wav",
       "group": "agc_blocks",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -365,6 +395,9 @@
       "file": "agc_blocks_100ms.wav",
       "group": "agc_blocks",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -401,6 +434,9 @@
       "file": "agc_blocks_100ms_wrong_alpha.wav",
       "group": "agc_blocks",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -437,6 +473,9 @@
       "file": "selection_clean.wav",
       "group": "selection_tradeoff",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -457,6 +496,9 @@
       "file": "selection_mixture.wav",
       "group": "selection_tradeoff",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -477,6 +519,9 @@
       "file": "selection_fir3.wav",
       "group": "selection_tradeoff",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -497,6 +542,9 @@
       "file": "selection_fir9.wav",
       "group": "selection_tradeoff",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -517,6 +565,9 @@
       "file": "aec_dropout_target.wav",
       "group": "aec_dropout",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -558,6 +609,9 @@
       "file": "aec_dropout_microphone.wav",
       "group": "aec_dropout",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -599,6 +653,9 @@
       "file": "aec_dropout_complete_reference_residual.wav",
       "group": "aec_dropout",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -640,6 +697,9 @@
       "file": "aec_dropout_missing_reference_residual.wav",
       "group": "aec_dropout",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -681,6 +741,9 @@
       "file": "gsc_reference.wav",
       "group": "gsc_gate",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -717,6 +780,9 @@
       "file": "gsc_array.wav",
       "group": "gsc_gate",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -753,6 +819,9 @@
       "file": "gsc_always_adapt.wav",
       "group": "gsc_gate",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -789,6 +858,9 @@
       "file": "gsc_gate_frozen.wav",
       "group": "gsc_gate",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -825,6 +897,9 @@
       "file": "doa_ambiguity_tone.wav",
       "group": "doa_ambiguity",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -851,6 +926,9 @@
       "file": "doa_ambiguity_broadband.wav",
       "group": "doa_ambiguity",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -877,6 +955,9 @@
       "file": "dma_calibration_array.wav",
       "group": "dma_calibration",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -908,6 +989,9 @@
       "file": "dma_calibration_target.wav",
       "group": "dma_calibration",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -939,6 +1023,9 @@
       "file": "dma_calibration_mismatch.wav",
       "group": "dma_calibration",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -970,6 +1057,9 @@
       "file": "dma_calibration_corrected.wav",
       "group": "dma_calibration",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1001,6 +1091,9 @@
       "file": "room_decay_dry.wav",
       "group": "room_decay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 40000,
@@ -1032,6 +1125,9 @@
       "file": "room_decay_short_drr0.wav",
       "group": "room_decay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 40000,
@@ -1063,6 +1159,9 @@
       "file": "room_decay_long_drr0.wav",
       "group": "room_decay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 40000,
@@ -1094,6 +1193,9 @@
       "file": "room_decay_long_drr6.wav",
       "group": "room_decay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 40000,
@@ -1125,6 +1227,9 @@
       "file": "alignment_reference.wav",
       "group": "alignment_error",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1151,6 +1256,9 @@
       "file": "alignment_array.wav",
       "group": "alignment_error",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -1177,6 +1285,9 @@
       "file": "alignment_unaligned.wav",
       "group": "alignment_error",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1203,6 +1314,9 @@
       "file": "alignment_aligned.wav",
       "group": "alignment_error",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1229,6 +1343,9 @@
       "file": "interpolation_ideal_half.wav",
       "group": "interpolation",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1255,6 +1372,9 @@
       "file": "interpolation_linear_half.wav",
       "group": "interpolation",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1281,6 +1401,9 @@
       "file": "interpolation_ideal_one.wav",
       "group": "interpolation",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1307,6 +1430,9 @@
       "file": "interpolation_linear_twice.wav",
       "group": "interpolation",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1333,6 +1459,9 @@
       "file": "clock_reference.wav",
       "group": "clock_drift",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 128000,
@@ -1353,6 +1482,9 @@
       "file": "clock_array.wav",
       "group": "clock_drift",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 128000,
@@ -1373,6 +1505,9 @@
       "file": "clock_index_mean.wav",
       "group": "clock_drift",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 128000,
@@ -1393,6 +1528,9 @@
       "file": "clock_oracle_mean.wav",
       "group": "clock_drift",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 128000,
@@ -1413,6 +1551,9 @@
       "file": "spatial_reference.wav",
       "group": "spatial",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1433,6 +1574,9 @@
       "file": "spatial_array.wav",
       "group": "spatial",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -1453,6 +1597,9 @@
       "file": "spatial_mic1.wav",
       "group": "spatial",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1473,6 +1620,9 @@
       "file": "spatial_unaligned.wav",
       "group": "spatial",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1493,6 +1643,9 @@
       "file": "spatial_aligned.wav",
       "group": "spatial",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1513,6 +1666,9 @@
       "file": "fractional_reference.wav",
       "group": "fractional_array",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1533,6 +1689,9 @@
       "file": "fractional_array.wav",
       "group": "fractional_array",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 32000,
@@ -1553,6 +1712,9 @@
       "file": "fractional_unaligned.wav",
       "group": "fractional_array",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1573,6 +1735,9 @@
       "file": "fractional_aligned.wav",
       "group": "fractional_array",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1593,6 +1758,9 @@
       "file": "aec_far.wav",
       "group": "aec",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1624,6 +1792,9 @@
       "file": "aec_near.wav",
       "group": "aec",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1655,6 +1826,9 @@
       "file": "aec_microphone.wav",
       "group": "aec",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1686,6 +1860,9 @@
       "file": "aec_frozen.wav",
       "group": "aec",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1717,6 +1894,9 @@
       "file": "aec_unfrozen.wav",
       "group": "aec",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -1748,6 +1928,9 @@
       "file": "aec_methods_reference.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -1784,6 +1967,9 @@
       "file": "aec_methods_true_echo.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -1820,6 +2006,9 @@
       "file": "aec_methods_microphone.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -1856,6 +2045,9 @@
       "file": "aec_methods_nlms_residual.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -1892,6 +2084,9 @@
       "file": "aec_methods_ipnlms_residual.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -1928,6 +2123,9 @@
       "file": "aec_methods_rls_residual.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -1964,6 +2162,9 @@
       "file": "aec_methods_kalman_residual.wav",
       "group": "aec_methods",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 12000,
@@ -2000,6 +2201,9 @@
       "file": "aec_subband_reference.wav",
       "group": "aec_subband",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 8000,
@@ -2026,6 +2230,9 @@
       "file": "aec_subband_true_echo.wav",
       "group": "aec_subband",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 8000,
@@ -2052,6 +2259,9 @@
       "file": "aec_subband_diagonal_model.wav",
       "group": "aec_subband",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 8000,
@@ -2078,6 +2288,9 @@
       "file": "aec_subband_missing_cross_terms.wav",
       "group": "aec_subband",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 8000,
@@ -2104,6 +2317,9 @@
       "file": "wpe_dry.wav",
       "group": "wpe",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 36000,
@@ -2124,6 +2340,9 @@
       "file": "wpe_reverberant.wav",
       "group": "wpe",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 36000,
@@ -2144,6 +2363,9 @@
       "file": "wpe_output.wav",
       "group": "wpe",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 36000,
@@ -2164,6 +2386,9 @@
       "file": "separation_source1.wav",
       "group": "separation",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2184,6 +2409,9 @@
       "file": "separation_source2.wav",
       "group": "separation",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2204,6 +2432,9 @@
       "file": "separation_mixture.wav",
       "group": "separation",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2224,6 +2455,9 @@
       "file": "separation_recovered1.wav",
       "group": "separation",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2244,6 +2478,9 @@
       "file": "separation_recovered2.wav",
       "group": "separation",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2264,6 +2501,9 @@
       "file": "engineering_reference.wav",
       "group": "engineering",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2290,6 +2530,9 @@
       "file": "engineering_clipped.wav",
       "group": "engineering",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2316,6 +2559,9 @@
       "file": "engineering_low_level.wav",
       "group": "engineering",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2342,6 +2588,9 @@
       "file": "engineering_dropout.wav",
       "group": "engineering",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2368,6 +2617,9 @@
       "file": "tracking_pan.wav",
       "group": "tracking",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2388,6 +2640,9 @@
       "file": "correlation_reference.wav",
       "group": "correlation",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2408,6 +2663,9 @@
       "file": "correlation_single.wav",
       "group": "correlation",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2428,6 +2686,9 @@
       "file": "correlation_independent.wav",
       "group": "correlation",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2448,6 +2709,9 @@
       "file": "correlation_common.wav",
       "group": "correlation",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2468,6 +2732,9 @@
       "file": "polarity_reference.wav",
       "group": "polarity",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2488,6 +2755,9 @@
       "file": "polarity_array.wav",
       "group": "polarity",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2508,6 +2778,9 @@
       "file": "polarity_uncorrected.wav",
       "group": "polarity",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2528,6 +2801,9 @@
       "file": "polarity_corrected.wav",
       "group": "polarity",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2548,6 +2824,9 @@
       "file": "conditioning_reference.wav",
       "group": "conditioning",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2568,6 +2847,9 @@
       "file": "conditioning_well_input.wav",
       "group": "conditioning",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2588,6 +2870,9 @@
       "file": "conditioning_ill_input.wav",
       "group": "conditioning",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2608,6 +2893,9 @@
       "file": "conditioning_well_output.wav",
       "group": "conditioning",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2628,6 +2916,9 @@
       "file": "conditioning_ill_output.wav",
       "group": "conditioning",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -2648,6 +2939,9 @@
       "file": "nonlinear_reference.wav",
       "group": "nonlinear",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2674,6 +2968,9 @@
       "file": "nonlinear_echo.wav",
       "group": "nonlinear",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2700,6 +2997,9 @@
       "file": "nonlinear_estimate.wav",
       "group": "nonlinear",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2726,6 +3026,9 @@
       "file": "nonlinear_residual.wav",
       "group": "nonlinear",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2752,6 +3055,9 @@
       "file": "spectral_clean.wav",
       "group": "spectral_subtraction",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2772,6 +3078,9 @@
       "file": "spectral_noise.wav",
       "group": "spectral_subtraction",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2792,6 +3101,9 @@
       "file": "spectral_noisy.wav",
       "group": "spectral_subtraction",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2812,6 +3124,9 @@
       "file": "spectral_floor04.wav",
       "group": "spectral_subtraction",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2832,6 +3147,9 @@
       "file": "spectral_floor00.wav",
       "group": "spectral_subtraction",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2852,6 +3170,9 @@
       "file": "math_block_dry.wav",
       "group": "math_block",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2872,6 +3193,9 @@
       "file": "math_block_linear.wav",
       "group": "math_block",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2892,6 +3216,9 @@
       "file": "math_block_circular.wav",
       "group": "math_block",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -2912,6 +3239,9 @@
       "file": "reference.wav",
       "group": "binaural",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32008,
@@ -2941,6 +3271,9 @@
       "file": "itd_only.wav",
       "group": "binaural",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32008,
@@ -2970,6 +3303,9 @@
       "file": "ild_only.wav",
       "group": "binaural",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32008,
@@ -2999,6 +3335,9 @@
       "file": "consistent.wav",
       "group": "binaural",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32008,
@@ -3028,6 +3367,9 @@
       "file": "conflicting.wav",
       "group": "binaural",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32008,
@@ -3057,6 +3399,9 @@
       "file": "flat_source.wav",
       "group": "spectral",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -3077,6 +3422,9 @@
       "file": "flat_stereo.wav",
       "group": "spectral",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32001,
@@ -3097,6 +3445,9 @@
       "file": "tilted_source.wav",
       "group": "spectral",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -3117,6 +3468,9 @@
       "file": "tilted_stereo.wav",
       "group": "spectral",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32001,
@@ -3137,6 +3491,9 @@
       "file": "demand_nriver_16ch_10s.wav",
       "group": "real_demand",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 16,
       "samples": 160000,
@@ -3174,6 +3531,9 @@
       "file": "demand_nriver_ch01_10s.wav",
       "group": "real_demand",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 160000,
@@ -3196,6 +3556,9 @@
       "file": "demand_nriver_mean02_10s.wav",
       "group": "real_demand",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 160000,
@@ -3218,6 +3581,9 @@
       "file": "demand_nriver_mean16_10s.wav",
       "group": "real_demand",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 160000,
@@ -3240,6 +3606,9 @@
       "file": "stft_roundtrip.wav",
       "group": "stft",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32320,
@@ -3260,6 +3629,9 @@
       "file": "full_convolution.wav",
       "group": "stft",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32320,
@@ -3280,6 +3652,9 @@
       "file": "framewise_mtf.wav",
       "group": "stft",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32320,
@@ -3300,6 +3675,9 @@
       "file": "sweep_source.wav",
       "group": "sweep",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -3320,6 +3698,9 @@
       "file": "sweep_complete.wav",
       "group": "sweep",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32160,
@@ -3340,6 +3721,9 @@
       "file": "sweep_noisy.wav",
       "group": "sweep",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32160,
@@ -3360,6 +3744,9 @@
       "file": "sweep_cut.wav",
       "group": "sweep",
       "chapter": "ch02",
+      "chapters": [
+        "ch02"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32160,
@@ -3380,6 +3767,9 @@
       "file": "baseline_source.wav",
       "group": "baseline",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -3411,6 +3801,9 @@
       "file": "baseline_train_px.wav",
       "group": "baseline",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3442,6 +3835,9 @@
       "file": "baseline_train_nx.wav",
       "group": "baseline",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3473,6 +3869,9 @@
       "file": "baseline_train_py.wav",
       "group": "baseline",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3504,6 +3903,9 @@
       "file": "baseline_train_pz.wav",
       "group": "baseline",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3535,6 +3937,9 @@
       "file": "baseline_heldout.wav",
       "group": "baseline",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3566,6 +3971,9 @@
       "file": "geometry_reference.wav",
       "group": "geometry",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 32000,
       "channels": 1,
       "samples": 64000,
@@ -3597,6 +4005,9 @@
       "file": "geometry_u.wav",
       "group": "geometry",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 32000,
       "channels": 6,
       "samples": 64000,
@@ -3628,6 +4039,9 @@
       "file": "geometry_v.wav",
       "group": "geometry",
       "chapter": "ch03",
+      "chapters": [
+        "ch03"
+      ],
       "fs": 32000,
       "channels": 6,
       "samples": 64000,
@@ -3659,6 +4073,9 @@
       "file": "focus_reference.wav",
       "group": "focus",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32024,
@@ -3685,6 +4102,9 @@
       "file": "focus_delayed_source.wav",
       "group": "focus",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32024,
@@ -3711,6 +4131,9 @@
       "file": "focus_array.wav",
       "group": "focus",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 32024,
@@ -3737,6 +4160,9 @@
       "file": "focus_known_focused.wav",
       "group": "focus",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 32024,
@@ -3763,6 +4189,9 @@
       "file": "reflection_reference.wav",
       "group": "reflection",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32012,
@@ -3789,6 +4218,9 @@
       "file": "reflection_direct.wav",
       "group": "reflection",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32012,
@@ -3815,6 +4247,9 @@
       "file": "reflection_component.wav",
       "group": "reflection",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32012,
@@ -3841,6 +4276,9 @@
       "file": "reflection_mixed.wav",
       "group": "reflection",
       "chapter": "ch04",
+      "chapters": [
+        "ch04"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32012,
@@ -3867,6 +4305,9 @@
       "file": "binaural_input.wav",
       "group": "binaural_beamforming",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3903,6 +4344,9 @@
       "file": "binaural_bmvdr.wav",
       "group": "binaural_beamforming",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3939,6 +4383,9 @@
       "file": "binaural_blcmv.wav",
       "group": "binaural_beamforming",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -3975,6 +4422,9 @@
       "file": "binaural_null.wav",
       "group": "binaural_beamforming",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -4011,6 +4461,9 @@
       "file": "derivative_reference.wav",
       "group": "derivative",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -4042,6 +4495,9 @@
       "file": "derivative_array.wav",
       "group": "derivative",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 3,
       "samples": 32002,
@@ -4073,6 +4529,9 @@
       "file": "derivative_single.wav",
       "group": "derivative",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -4104,6 +4563,9 @@
       "file": "derivative_constrained.wav",
       "group": "derivative",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -4135,6 +4597,9 @@
       "file": "phase_reference.wav",
       "group": "phase",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -4161,6 +4626,9 @@
       "file": "phase_flip.wav",
       "group": "phase",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -4187,6 +4655,9 @@
       "file": "phase_quadrature.wav",
       "group": "phase",
       "chapter": "ch05",
+      "chapters": [
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -4213,6 +4684,9 @@
       "file": "apa_reference.wav",
       "group": "apa",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32013,
@@ -4233,6 +4707,9 @@
       "file": "apa_true_echo.wav",
       "group": "apa",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32013,
@@ -4253,6 +4730,9 @@
       "file": "apa_microphone.wav",
       "group": "apa",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32013,
@@ -4273,6 +4753,9 @@
       "file": "apa_nlms_residual.wav",
       "group": "apa",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32013,
@@ -4293,6 +4776,9 @@
       "file": "apa_apa2_residual.wav",
       "group": "apa",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32013,
@@ -4313,6 +4799,9 @@
       "file": "apa_apa4_residual.wav",
       "group": "apa",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32013,
@@ -4333,6 +4822,9 @@
       "file": "reference_early.wav",
       "group": "reference",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33600,
@@ -4353,6 +4845,9 @@
       "file": "reference_late.wav",
       "group": "reference",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33600,
@@ -4373,6 +4868,9 @@
       "file": "reference_echo.wav",
       "group": "reference",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33600,
@@ -4393,6 +4891,9 @@
       "file": "reference_early_residual.wav",
       "group": "reference",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33600,
@@ -4413,6 +4914,9 @@
       "file": "reference_wrong_gain_residual.wav",
       "group": "reference",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33600,
@@ -4433,6 +4937,9 @@
       "file": "reference_late_residual.wav",
       "group": "reference",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33600,
@@ -4453,6 +4960,9 @@
       "file": "delay_reference.wav",
       "group": "delay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33024,
@@ -4479,6 +4989,9 @@
       "file": "delay_array.wav",
       "group": "delay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 33024,
@@ -4505,6 +5018,9 @@
       "file": "delay_common_history.wav",
       "group": "delay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33024,
@@ -4531,6 +5047,9 @@
       "file": "delay_aligned_history.wav",
       "group": "delay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33024,
@@ -4557,6 +5076,9 @@
       "file": "delay_common_residual.wav",
       "group": "delay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33024,
@@ -4583,6 +5105,9 @@
       "file": "delay_aligned_residual.wav",
       "group": "delay",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 33024,
@@ -4609,6 +5134,9 @@
       "file": "mint_reference.wav",
       "group": "mint",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32512,
@@ -4645,6 +5173,9 @@
       "file": "mint_well_array.wav",
       "group": "mint",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32512,
@@ -4681,6 +5212,9 @@
       "file": "mint_near_array.wav",
       "group": "mint",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32512,
@@ -4717,6 +5251,9 @@
       "file": "mint_well_exact.wav",
       "group": "mint",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32512,
@@ -4753,6 +5290,9 @@
       "file": "mint_near_exact.wav",
       "group": "mint",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32512,
@@ -4789,6 +5329,9 @@
       "file": "mint_near_regularized.wav",
       "group": "mint",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32512,
@@ -4825,6 +5368,9 @@
       "file": "css_reference.wav",
       "group": "css",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -4845,6 +5391,9 @@
       "file": "css_naive.wav",
       "group": "css",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -4865,6 +5414,9 @@
       "file": "css_polarity.wav",
       "group": "css",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -4885,6 +5437,9 @@
       "file": "css_corrected.wav",
       "group": "css",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -4905,6 +5460,9 @@
       "file": "source_1.wav",
       "group": "gss",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -4931,6 +5489,9 @@
       "file": "source_2.wav",
       "group": "gss",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -4957,6 +5518,9 @@
       "file": "mixture.wav",
       "group": "gss",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -4983,6 +5547,9 @@
       "file": "enhanced_correct.wav",
       "group": "gss",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5009,6 +5576,9 @@
       "file": "enhanced_missed.wav",
       "group": "gss",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5035,6 +5605,9 @@
       "file": "mask_target.wav",
       "group": "mask",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5061,6 +5634,9 @@
       "file": "mask_other.wav",
       "group": "mask",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5087,6 +5663,9 @@
       "file": "mask_mixture.wav",
       "group": "mask",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5113,6 +5692,9 @@
       "file": "mask_bounded_real.wav",
       "group": "mask",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5139,6 +5721,9 @@
       "file": "mask_unbounded_real.wav",
       "group": "mask",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5165,6 +5750,9 @@
       "file": "mask_complex_oracle.wav",
       "group": "mask",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5191,6 +5779,9 @@
       "file": "source.wav",
       "group": "moving",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5211,6 +5802,9 @@
       "file": "static_array.wav",
       "group": "moving",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -5231,6 +5825,9 @@
       "file": "moving_array.wav",
       "group": "moving",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -5251,6 +5848,9 @@
       "file": "source.wav",
       "group": "tracking_obs",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5271,6 +5871,9 @@
       "file": "array_noisy.wav",
       "group": "tracking_obs",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -5291,6 +5894,9 @@
       "file": "channel_reference.wav",
       "group": "channel",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5317,6 +5923,9 @@
       "file": "channel_healthy_array.wav",
       "group": "channel",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 3,
       "samples": 32000,
@@ -5343,6 +5952,9 @@
       "file": "channel_faulty_array.wav",
       "group": "channel",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 3,
       "samples": 32000,
@@ -5369,6 +5981,9 @@
       "file": "channel_healthy_output.wav",
       "group": "channel",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5395,6 +6010,9 @@
       "file": "channel_stale_output.wav",
       "group": "channel",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5421,6 +6039,9 @@
       "file": "channel_recomputed_output.wav",
       "group": "channel",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5447,6 +6068,9 @@
       "file": "noise_reference.wav",
       "group": "noise",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5478,6 +6102,9 @@
       "file": "noise_component.wav",
       "group": "noise",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5509,6 +6136,9 @@
       "file": "noise_mixture.wav",
       "group": "noise",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5540,6 +6170,9 @@
       "file": "noise_fixed.wav",
       "group": "noise",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5571,6 +6204,9 @@
       "file": "noise_polluted.wav",
       "group": "noise",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5602,6 +6238,9 @@
       "file": "noise_known_variance.wav",
       "group": "noise",
       "chapter": "ch10",
+      "chapters": [
+        "ch10"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5633,6 +6272,9 @@
       "file": "selection_single_target.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5653,6 +6295,9 @@
       "file": "selection_single_mixture.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5673,6 +6318,9 @@
       "file": "selection_single_fir3.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5693,6 +6341,9 @@
       "file": "selection_single_fir9.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5713,6 +6364,9 @@
       "file": "selection_dual_target.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5733,6 +6387,9 @@
       "file": "selection_dual_mixture.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5753,6 +6410,9 @@
       "file": "selection_dual_fir3.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5773,6 +6433,9 @@
       "file": "selection_dual_fir9.wav",
       "group": "scenario",
       "chapter": "ch11",
+      "chapters": [
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32008,
@@ -5793,6 +6456,9 @@
       "file": "source_1.wav",
       "group": "imaging",
       "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
       "fs": 24000,
       "channels": 1,
       "samples": 48004,
@@ -5813,6 +6479,9 @@
       "file": "source_2_phase_code.wav",
       "group": "imaging",
       "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
       "fs": 24000,
       "channels": 1,
       "samples": 48004,
@@ -5833,6 +6502,9 @@
       "file": "source_2_coherent.wav",
       "group": "imaging",
       "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
       "fs": 24000,
       "channels": 1,
       "samples": 48004,
@@ -5853,6 +6525,9 @@
       "file": "array_phase_code.wav",
       "group": "imaging",
       "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
       "fs": 24000,
       "channels": 2,
       "samples": 48004,
@@ -5873,6 +6548,9 @@
       "file": "array_coherent.wav",
       "group": "imaging",
       "chapter": "ch12",
+      "chapters": [
+        "ch12"
+      ],
       "fs": 24000,
       "channels": 2,
       "samples": 48004,
@@ -5893,6 +6571,9 @@
       "file": "reference_node1.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5924,6 +6605,9 @@
       "file": "reference_node2.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -5955,6 +6639,9 @@
       "file": "array_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 32000,
@@ -5986,6 +6673,9 @@
       "file": "array_correlated.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 32000,
@@ -6017,6 +6707,9 @@
       "file": "local_node1.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6048,6 +6741,9 @@
       "file": "central_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6079,6 +6775,9 @@
       "file": "compressed_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6110,6 +6809,9 @@
       "file": "central_correlated.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6141,6 +6843,9 @@
       "file": "compressed_correlated.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6172,6 +6877,9 @@
       "file": "stale_correlated.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6203,6 +6911,9 @@
       "file": "central_node2_correlated.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6234,6 +6945,9 @@
       "file": "remote_scalar_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6265,6 +6979,9 @@
       "file": "transport_pcm16_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6296,6 +7013,9 @@
       "file": "clock_misaligned_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6327,6 +7047,9 @@
       "file": "clock_linear_corrected_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6358,6 +7081,9 @@
       "file": "packet_zerofill_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6389,6 +7115,9 @@
       "file": "packet_local_fallback_white.wav",
       "group": "distributed",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6420,6 +7149,9 @@
       "file": "wearable_clean_ref.wav",
       "group": "wearable",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6446,6 +7178,9 @@
       "file": "wearable_air_wind_2ch.wav",
       "group": "wearable",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -6472,6 +7207,9 @@
       "file": "wearable_inear_occluded.wav",
       "group": "wearable",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6498,6 +7236,9 @@
       "file": "wearable_inear_equalized.wav",
       "group": "wearable",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6524,6 +7265,9 @@
       "file": "wearable_fused_output.wav",
       "group": "wearable",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6550,6 +7294,9 @@
       "file": "wearable_hearthrough_comb.wav",
       "group": "wearable",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6576,6 +7323,9 @@
       "file": "tse_near_target_ref.wav",
       "group": "tse",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6596,6 +7346,9 @@
       "file": "tse_far_interferer_ref.wav",
       "group": "tse",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6616,6 +7369,9 @@
       "file": "tse_array_3ch.wav",
       "group": "tse",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 3,
       "samples": 32000,
@@ -6636,6 +7392,9 @@
       "file": "tse_farfield_dsb.wav",
       "group": "tse",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6656,6 +7415,9 @@
       "file": "tse_bubble_d10cm.wav",
       "group": "tse",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6676,6 +7438,9 @@
       "file": "tse_bubble_d2cm_illcond.wav",
       "group": "tse",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6696,6 +7461,9 @@
       "file": "weighted_target.wav",
       "group": "weighted",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6716,6 +7484,9 @@
       "file": "weighted_array.wav",
       "group": "weighted",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 32000,
@@ -6736,6 +7507,9 @@
       "file": "weighted_ols.wav",
       "group": "weighted",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6756,6 +7530,9 @@
       "file": "weighted_gls.wav",
       "group": "weighted",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6776,6 +7553,9 @@
       "file": "weighted_reversed.wav",
       "group": "weighted",
       "chapter": "appendix_a",
+      "chapters": [
+        "appendix_a"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32000,
@@ -6796,6 +7576,9 @@
       "file": "response_source.wav",
       "group": "response",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -6816,6 +7599,9 @@
       "file": "response_reflection_a.wav",
       "group": "response",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -6836,6 +7622,9 @@
       "file": "response_full_a.wav",
       "group": "response",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -6856,6 +7645,9 @@
       "file": "response_reflection_b.wav",
       "group": "response",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -6876,6 +7668,9 @@
       "file": "response_full_b.wav",
       "group": "response",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 32002,
@@ -6896,6 +7691,9 @@
       "file": "fixed_near_left_source.wav",
       "group": "fixed_near_left",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 16000,
@@ -6919,6 +7717,9 @@
       "file": "fixed_near_left_full.wav",
       "group": "fixed_near_left",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38497,
@@ -6942,6 +7743,9 @@
       "file": "fixed_near_left_direct.wav",
       "group": "fixed_near_left",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38497,
@@ -6965,6 +7769,9 @@
       "file": "fixed_near_right_source.wav",
       "group": "fixed_near_right",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 16000,
@@ -6988,6 +7795,9 @@
       "file": "fixed_near_right_full.wav",
       "group": "fixed_near_right",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38497,
@@ -7011,6 +7821,9 @@
       "file": "fixed_near_right_direct.wav",
       "group": "fixed_near_right",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38497,
@@ -7034,6 +7847,9 @@
       "file": "fixed_far_left_source.wav",
       "group": "fixed_far_left",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 16000,
@@ -7057,6 +7873,9 @@
       "file": "fixed_far_left_full.wav",
       "group": "fixed_far_left",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38532,
@@ -7080,6 +7899,9 @@
       "file": "fixed_far_left_direct.wav",
       "group": "fixed_far_left",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38532,
@@ -7103,6 +7925,9 @@
       "file": "fixed_far_right_source.wav",
       "group": "fixed_far_right",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 16000,
@@ -7126,6 +7951,9 @@
       "file": "fixed_far_right_full.wav",
       "group": "fixed_far_right",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38532,
@@ -7149,6 +7977,9 @@
       "file": "fixed_far_right_direct.wav",
       "group": "fixed_far_right",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38532,
@@ -7172,6 +8003,9 @@
       "file": "seeded_1_source.wav",
       "group": "seeded_1",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 16000,
@@ -7195,6 +8029,9 @@
       "file": "seeded_1_full.wav",
       "group": "seeded_1",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38507,
@@ -7218,6 +8055,9 @@
       "file": "seeded_1_direct.wav",
       "group": "seeded_1",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38507,
@@ -7241,6 +8081,9 @@
       "file": "seeded_2_source.wav",
       "group": "seeded_2",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 16000,
@@ -7264,6 +8107,9 @@
       "file": "seeded_2_full.wav",
       "group": "seeded_2",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38478,
@@ -7287,6 +8133,9 @@
       "file": "seeded_2_direct.wav",
       "group": "seeded_2",
       "chapter": "appendix_b",
+      "chapters": [
+        "appendix_b"
+      ],
       "fs": 16000,
       "channels": 4,
       "samples": 38478,
@@ -7310,6 +8159,9 @@
       "file": "before.wav",
       "group": "locata",
       "chapter": "home",
+      "chapters": [
+        "home"
+      ],
       "fs": 48000,
       "channels": 1,
       "samples": 302528,
@@ -7337,6 +8189,9 @@
       "file": "after.wav",
       "group": "locata",
       "chapter": "home",
+      "chapters": [
+        "home"
+      ],
       "fs": 48000,
       "channels": 1,
       "samples": 302528,
@@ -7364,6 +8219,9 @@
       "file": "mvdr.wav",
       "group": "locata",
       "chapter": "home",
+      "chapters": [
+        "home"
+      ],
       "fs": 48000,
       "channels": 1,
       "samples": 302528,
@@ -7391,6 +8249,9 @@
       "file": "focus.wav",
       "group": "locata",
       "chapter": "home",
+      "chapters": [
+        "home"
+      ],
       "fs": 48000,
       "channels": 1,
       "samples": 302528,
@@ -7418,6 +8279,10 @@
       "file": "audio/g01_single_mic.wav",
       "group": "G01",
       "chapter": "ch00a",
+      "chapters": [
+        "ch00a",
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7462,6 +8327,10 @@
       "file": "audio/g01_unaligned_4mic.wav",
       "group": "G01",
       "chapter": "ch00a",
+      "chapters": [
+        "ch00a",
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7506,6 +8375,10 @@
       "file": "audio/g01_aligned_4mic.wav",
       "group": "G01",
       "chapter": "ch00a",
+      "chapters": [
+        "ch00a",
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7550,6 +8423,9 @@
       "file": "audio/g02_itd_only.wav",
       "group": "G02",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 57600,
@@ -7594,6 +8470,9 @@
       "file": "audio/g02_ild_only.wav",
       "group": "G02",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 57600,
@@ -7638,6 +8517,9 @@
       "file": "audio/g02_synergy_right.wav",
       "group": "G02",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 57600,
@@ -7682,6 +8564,9 @@
       "file": "audio/g02_conflict.wav",
       "group": "G02",
       "chapter": "ch01",
+      "chapters": [
+        "ch01"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 57600,
@@ -7726,6 +8611,10 @@
       "file": "audio/g03_polarity_flip_disaster.wav",
       "group": "G03",
       "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7769,6 +8658,10 @@
       "file": "audio/g03_polarity_fixed.wav",
       "group": "G03",
       "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7812,6 +8705,10 @@
       "file": "audio/g03_half_sample_linear.wav",
       "group": "G03",
       "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7855,6 +8752,10 @@
       "file": "audio/g03_half_sample_sinc.wav",
       "group": "G03",
       "chapter": "ch02",
+      "chapters": [
+        "ch02",
+        "ch03"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7898,6 +8799,10 @@
       "file": "audio/g04_single_mic.wav",
       "group": "G04",
       "chapter": "ch04",
+      "chapters": [
+        "ch04",
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7942,6 +8847,10 @@
       "file": "audio/g04_dsb.wav",
       "group": "G04",
       "chapter": "ch04",
+      "chapters": [
+        "ch04",
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -7986,6 +8895,10 @@
       "file": "audio/g04_mvdr.wav",
       "group": "G04",
       "chapter": "ch04",
+      "chapters": [
+        "ch04",
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8030,6 +8943,10 @@
       "file": "audio/g04_mvdr_mismatch_12deg.wav",
       "group": "G04",
       "chapter": "ch04",
+      "chapters": [
+        "ch04",
+        "ch05"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8074,6 +8991,9 @@
       "file": "audio/g05_mic_mixed.wav",
       "group": "G05",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8085,7 +9005,9 @@
         {
           "label": "Double-talk",
           "start_s": 1.45,
-          "end_s": 3.15
+          "end_s": 3.15,
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
         }
       ],
       "metrics": {
@@ -8124,6 +9046,9 @@
       "file": "audio/g05_aec_dt_frozen.wav",
       "group": "G05",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8135,7 +9060,9 @@
         {
           "label": "Double-talk",
           "start_s": 1.45,
-          "end_s": 3.15
+          "end_s": 3.15,
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
         }
       ],
       "metrics": {
@@ -8174,6 +9101,9 @@
       "file": "audio/g05_aec_unfrozen_diverge.wav",
       "group": "G05",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8185,7 +9115,9 @@
         {
           "label": "Double-talk",
           "start_s": 1.45,
-          "end_s": 3.15
+          "end_s": 3.15,
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
         }
       ],
       "metrics": {
@@ -8224,6 +9156,9 @@
       "file": "audio/g05_aec_amp_clipping.wav",
       "group": "G05",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8235,7 +9170,9 @@
         {
           "label": "Double-talk",
           "start_s": 1.45,
-          "end_s": 3.15
+          "end_s": 3.15,
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
         }
       ],
       "metrics": {
@@ -8274,6 +9211,9 @@
       "file": "audio/g05_aec_res_hard_gate.wav",
       "group": "G05",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8285,7 +9225,9 @@
         {
           "label": "Double-talk",
           "start_s": 1.45,
-          "end_s": 3.15
+          "end_s": 3.15,
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
         }
       ],
       "metrics": {
@@ -8324,6 +9266,9 @@
       "file": "audio/g05_aec_res_cng_smooth.wav",
       "group": "G05",
       "chapter": "ch06",
+      "chapters": [
+        "ch06"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8335,7 +9280,9 @@
         {
           "label": "Double-talk",
           "start_s": 1.45,
-          "end_s": 3.15
+          "end_s": 3.15,
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
         }
       ],
       "metrics": {
@@ -8374,6 +9321,9 @@
       "file": "audio/g06_dry_ref.wav",
       "group": "G06",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8421,6 +9371,9 @@
       "file": "audio/g06_reverb_1mic.wav",
       "group": "G06",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8468,6 +9421,9 @@
       "file": "audio/g06_wpe_1mic.wav",
       "group": "G06",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8515,6 +9471,9 @@
       "file": "audio/g06_wpe_4mic_mimo.wav",
       "group": "G06",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8562,6 +9521,9 @@
       "file": "audio/g06_wpe_delta1_damage.wav",
       "group": "G06",
       "chapter": "ch07",
+      "chapters": [
+        "ch07"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8609,6 +9571,9 @@
       "file": "audio/g07_overlap_mix.wav",
       "group": "G07",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8653,6 +9618,9 @@
       "file": "audio/g07_sep_male_a.wav",
       "group": "G07",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8696,6 +9664,9 @@
       "file": "audio/g07_sep_female_b.wav",
       "group": "G07",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8739,6 +9710,9 @@
       "file": "audio/g07_perm_inversion.wav",
       "group": "G07",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8783,6 +9757,9 @@
       "file": "audio/g07_css_polarity_click.wav",
       "group": "G07",
       "chapter": "ch08",
+      "chapters": [
+        "ch08"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -8792,29 +9769,39 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "Block Click #1",
           "start_s": 0.58,
-          "end_s": 0.62
+          "end_s": 0.62,
+          "label_zh": "块边界咔哒 #1",
+          "label_en": "Block Click #1"
         },
         {
-          "label": "Highlight",
+          "label": "Block Click #2",
           "start_s": 1.18,
-          "end_s": 1.22
+          "end_s": 1.22,
+          "label_zh": "块边界咔哒 #2",
+          "label_en": "Block Click #2"
         },
         {
-          "label": "Highlight",
+          "label": "Block Click #3",
           "start_s": 1.78,
-          "end_s": 1.82
+          "end_s": 1.82,
+          "label_zh": "块边界咔哒 #3",
+          "label_en": "Block Click #3"
         },
         {
-          "label": "Highlight",
+          "label": "Block Click #4",
           "start_s": 2.38,
-          "end_s": 2.42
+          "end_s": 2.42,
+          "label_zh": "块边界咔哒 #4",
+          "label_en": "Block Click #4"
         },
         {
-          "label": "Highlight",
+          "label": "Block Click #5",
           "start_s": 2.98,
-          "end_s": 3.02
+          "end_s": 3.02,
+          "label_zh": "块边界咔哒 #5",
+          "label_en": "Block Click #5"
         }
       ],
       "metrics": {
@@ -8853,6 +9840,9 @@
       "file": "audio/g08_single_mic_moving.wav",
       "group": "G08",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8897,6 +9887,9 @@
       "file": "audio/g08_fixed_beam_0deg.wav",
       "group": "G08",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8906,14 +9899,18 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "Left Off-Axis Segment",
           "start_s": 0.0,
-          "end_s": 1.1
+          "end_s": 1.1,
+          "label_zh": "左偏轴漏音段",
+          "label_en": "Left Off-Axis Segment"
         },
         {
-          "label": "Highlight",
+          "label": "Right Off-Axis Segment",
           "start_s": 2.9,
-          "end_s": 4.0
+          "end_s": 4.0,
+          "label_zh": "右偏轴漏音段",
+          "label_en": "Right Off-Axis Segment"
         }
       ],
       "metrics": {
@@ -8953,6 +9950,9 @@
       "file": "audio/g08_tracked_kalman_beam.wav",
       "group": "G08",
       "chapter": "ch09",
+      "chapters": [
+        "ch09"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -8962,14 +9962,18 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "Left Off-Axis Segment",
           "start_s": 0.0,
-          "end_s": 1.1
+          "end_s": 1.1,
+          "label_zh": "左偏轴漏音段",
+          "label_en": "Left Off-Axis Segment"
         },
         {
-          "label": "Highlight",
+          "label": "Right Off-Axis Segment",
           "start_s": 2.9,
-          "end_s": 4.0
+          "end_s": 4.0,
+          "label_zh": "右偏轴漏音段",
+          "label_en": "Right Off-Axis Segment"
         }
       ],
       "metrics": {
@@ -9010,6 +10014,10 @@
       "file": "audio/g09_clean_ref.wav",
       "group": "G09",
       "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9053,6 +10061,10 @@
       "file": "audio/g09_specsub_musical_noise.wav",
       "group": "G09",
       "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9097,6 +10109,10 @@
       "file": "audio/g09_adc_clipping.wav",
       "group": "G09",
       "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9140,6 +10156,10 @@
       "file": "audio/g09_sro_100ppm_drift.wav",
       "group": "G09",
       "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9184,6 +10204,10 @@
       "file": "audio/g09_sro_compensated.wav",
       "group": "G09",
       "chapter": "ch10",
+      "chapters": [
+        "ch10",
+        "ch11"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9228,6 +10252,9 @@
       "file": "audio/g10_node1_raw.wav",
       "group": "G10",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9271,6 +10298,9 @@
       "file": "audio/g10_local_node_only.wav",
       "group": "G10",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9314,6 +10344,9 @@
       "file": "audio/g10_danse_coop.wav",
       "group": "G10",
       "chapter": "ch13",
+      "chapters": [
+        "ch13"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9357,6 +10390,9 @@
       "file": "audio/g11_bmvdr_collapse.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 57600,
@@ -9400,6 +10436,9 @@
       "file": "audio/g11_bmvdr_mix_beta025.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 2,
       "samples": 57600,
@@ -9444,6 +10483,9 @@
       "file": "audio/g11_hearthrough_2ms_comb.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9488,6 +10530,9 @@
       "file": "audio/g11_hearthrough_01ms_transparent.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9532,6 +10577,9 @@
       "file": "audio/g11_wind_outer_mic.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9575,6 +10623,9 @@
       "file": "audio/g11_inner_bone_muffled.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9618,6 +10669,9 @@
       "file": "audio/g11_air_bone_fusion.wav",
       "group": "G11",
       "chapter": "ch14",
+      "chapters": [
+        "ch14"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9661,6 +10715,9 @@
       "file": "audio/g12_mix_target_silent_1p5s.wav",
       "group": "G12",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -9670,9 +10727,11 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "1.5s Target Silence",
           "start_s": 0.0,
-          "end_s": 1.5
+          "end_s": 1.5,
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         }
       ],
       "metrics": {
@@ -9710,6 +10769,9 @@
       "file": "audio/g12_tse_silence_floor_clean.wav",
       "group": "G12",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -9719,9 +10781,11 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "1.5s Target Silence",
           "start_s": 0.0,
-          "end_s": 1.5
+          "end_s": 1.5,
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         }
       ],
       "metrics": {
@@ -9760,6 +10824,9 @@
       "file": "audio/g12_tse_pure_sisdr_leak.wav",
       "group": "G12",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -9769,9 +10836,11 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "1.5s Target Silence",
           "start_s": 0.0,
-          "end_s": 1.5
+          "end_s": 1.5,
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         }
       ],
       "metrics": {
@@ -9809,6 +10878,9 @@
       "file": "audio/g12_av_lag_160ms_clipped.wav",
       "group": "G12",
       "chapter": "ch15",
+      "chapters": [
+        "ch15"
+      ],
       "fs": 16000,
       "channels": 1,
       "samples": 64000,
@@ -9818,14 +10890,18 @@
       "peak": null,
       "windows": [
         {
-          "label": "Highlight",
+          "label": "1.5s Target Silence",
           "start_s": 0.0,
-          "end_s": 1.5
+          "end_s": 1.5,
+          "label_zh": "前 1.5s 目标静默",
+          "label_en": "1.5s Target Silence"
         },
         {
-          "label": "Highlight",
+          "label": "160ms Lag Clip",
           "start_s": 1.5,
-          "end_s": 1.66
+          "end_s": 1.66,
+          "label_zh": "视觉滞后切词首",
+          "label_en": "160ms Lag Clip"
         }
       ],
       "metrics": {

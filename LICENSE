@@ -7,17 +7,21 @@ model according to content type:
 1. Original Software, Numerical Cores, Scripts, and Tests
    - Scope: Original Python, JavaScript, CSS, HTML templates, and CI scripts
      under `codes/`, `scripts/`, `tests/`, `.github/`, and `assets/readme/lab/`
-     (excluding third-party files and datasets listed in Section 3 below).
+     (excluding repository documentation such as `assets/readme/lab/README*.md`
+     covered under Section 2, and third-party files and datasets listed in
+     Section 3 below).
    - License: MIT License (full text below).
 
 2. Original Textbook Prose, Research Manuals, and Pedagogical Figures
    - Scope: Original Chinese and English chapters (`chapters/`, `chapters_en/`),
      upstream research & engineering manuals (`codes/chapters/ch00/research/`,
      `codes/chapters/ch00/research_en/`), generated pedagogical figures and
-     diagrams (`figures/`, `figures_en/`, `assets/readme/*.svg`), compiled HTML
-     course editions (`site/`, `site_en/`), compiled A4 monograph PDFs
-     (`dist/*.pdf`), and repository documentation (`README*.md`, `AGENTS*.md`,
-     `COVERAGE*.md`).
+     diagrams (`figures/`, `figures_en/`, `assets/readme/**/*.svg`), compiled
+     HTML course editions (`site/`, `site_en/`,
+     `assets/readme/course-intro*.html`), compiled A4 monograph PDFs
+     (`dist/*.pdf`), and repository documentation (`README*.md`,
+     `**/README*.md` including `assets/readme/lab/README*.md`, `AGENTS*.md`,
+     `codes/chapters/ch00/COVERAGE*.md`, `codes/chapters/ch00/THIRD_PARTY*.md`).
    - License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
      International (CC BY-NC-SA 4.0). See `LICENSE-DOCS` for the full legal
      code and summary, or visit:
@@ -46,7 +50,8 @@ model according to content type:
      directory, and the homepage LOCATA directory; full upstream archives are
      cached outside Git by `scripts/fetch_real_audio_sources.py` and never
      committed; all sources use permissive or attribution-only licenses with no
-     ShareAlike obligation):
+     ShareAlike obligation — see `assets/real_audio_clinic/NOTICE.txt` for
+     complete per-clip provenance and attribution):
      * AISHELL-3 Mandarin speech excerpts (OpenSLR SLR93 / HuggingFace
        `AISHELL/AISHELL-3`, Beijing Shell Shell Technology Co., Ltd.):
        Apache License 2.0 — see `assets/real_audio_clinic/LICENSE-APACHE-2.0.txt`.

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>空间处理与追踪源码研究 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="ce2cf66f1abc"><style>
+<meta name="source-digest" content="0ecf21558e18"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -601,7 +601,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="13-libmysofa-归一化与公共延迟插值核验" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-3">1.3 <code>libmysofa</code> 归一化与公共延迟插值核验</h3>
 <p><code>[已实跑核验]</code> 空间定向声学格式（<a href="https://www.sofacoustics.org/mediawiki/index.php/Main_Page">SOFA</a>）定义了 HRTF 与空间脉冲响应的标准交换容器，<a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/README.md">libmysofa v1.3.5</a>（BSD-3-Clause）是主流 C 读取与插值实现。</p>
 <p><strong>坐标与归一化约定</strong>。<code>libmysofa</code> 采用 X 向前、Y 向左、Z 向上且方位角逆时针增加，与本书“$+y$ 向前、向 $+x$ 顺时针为正”正好镜像。在听者朝向一致的水平面上，本书右偏 $30^\circ$ 对应 SOFA $-30^\circ$ 或 $330^\circ$；读取具体文件时还须核对 <code>ListenerView</code>、<code>ListenerUp</code> 与接收器次序。接口层 <code>mysofa_open</code> 会自动执行归一化，<code>mysofa_open_no_norm</code> 保留原值。<a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/loudness.c"><code>loudness.c</code></a>（第 30–55 行）先在球坐标中最小化 <code>c[0] + c[1]</code> 选参考方向（而非球面角距离），再以公共缩放因子乘遍整个 <code>DataIR</code> 数组，不会各自独立缩放左右耳。</p>
-<p>直接编译未修改原始 <code>loudness.c</code> 与 <code>tools.c</code> 的核验入口如下，结果见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/reports/libmysofa_loudness.json">归一化历史报告</a>：</p>
+<p>直接编译未修改原始 <code>loudness.c</code>、<code>interpolate.c</code> 与 <code>tools.c</code> 的核验入口如下，结果见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/reports/libmysofa_loudness.json">归一化历史报告</a>：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.examples.audit_libmysofa_loudness
 .venv/bin/python -m codes.chapters.ch01.examples.audit_libmysofa_interpolation
 </code></pre>

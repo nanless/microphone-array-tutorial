@@ -845,6 +845,11 @@
       topbar.appendChild(tools);
     }
 
+    var trackGroups = topbar.querySelectorAll(".masp-track-group");
+    for (var tgIdx = 0; tgIdx < trackGroups.length; tgIdx++) {
+      trackGroups[tgIdx].hidden = (trackRegions.length === 0);
+    }
+
     function syncTopbarHeight() {
       var h = Math.ceil(topbar.getBoundingClientRect().height);
       if (h > 24) document.documentElement.style.setProperty("--topbar-h", h + "px");
@@ -1548,35 +1553,177 @@
     });
   }
 
-  /* ==================== 12. Embedded 4-Mic Lab Card & postMessage Sync ==================== */
+  /* ==================== 12. Embedded Interactive Lab Cards & postMessage Sync ==================== */
   var labFrames = [];
+  var labMessageBound = false;
+
+  var LAB_META = {
+    array: {
+      zh: "四麦波束形成交互实验室",
+      en: "4-Mic Beamforming Interactive Lab"
+    },
+    doa: {
+      zh: "DOA 声源定位与空间谱实验室",
+      en: "DOA & Spatial Spectrum Lab"
+    },
+    aec: {
+      zh: "声学回声消除（AEC）实验室",
+      en: "Acoustic Echo Cancellation (AEC) Lab"
+    },
+    wpe: {
+      zh: "盲去混响（WPE）实验室",
+      en: "Blind Dereverberation (WPE) Lab"
+    },
+    tracking: {
+      zh: "多目标声源追踪实验室",
+      en: "Multi-Target Source Tracking Lab"
+    },
+    pipeline: {
+      zh: "端到端管线与实时延迟实验室",
+      en: "Pipeline & Real-Time Latency Lab"
+    }
+  };
+
+  function detectLabId(href) {
+    var m = String(href || "").match(/(array|doa|aec|wpe|tracking|pipeline)-lab\.html(?:[?#]|$)/i);
+    return m ? m[1].toLowerCase() : "";
+  }
+
+  function getLabLabels(labId) {
+    var entry = LAB_META[labId];
+    var name = entry
+      ? (lang === "en" ? entry.en : entry.zh)
+      : (lang === "en" ? "Interactive Browser Lab" : "浏览器交互实验室");
+    return {
+      title: name,
+      expand: lang === "en" ? ("Open " + name + " Inline") : ("在本页展开" + name),
+      collapse: lang === "en" ? ("Collapse " + name) : ("收起" + name)
+    };
+  }
+
+  function buildLabEmbedUrl(rawHref) {
+    try {
+      var u = new URL(rawHref, window.location.href);
+      u.searchParams.set("embed", "1");
+      if (lang === "en") u.searchParams.set("lang", "en");
+      return u.toString();
+    } catch (_) {
+      var sep = rawHref.indexOf("?") === -1 ? "?" : "&";
+      var out = rawHref + sep + "embed=1";
+      if (lang === "en" && !/[?&]lang=en(?:&|$)/i.test(out)) out += "&lang=en";
+      return out;
+    }
+  }
+
+  function buildLabExternalUrl(rawHref) {
+    if (lang !== "en") return rawHref;
+    try {
+      var u = new URL(rawHref, window.location.href);
+      if (!u.searchParams.has("lang")) u.searchParams.set("lang", "en");
+      return u.toString();
+    } catch (_) {
+      return rawHref;
+    }
+  }
+
+  function isRemoteHttpUrl(href) {
+    return /^(?:https?:)?\/\//i.test(String(href || "").trim());
+  }
+
+  function collectAllLabFrames() {
+    var set = new Set();
+    var domFrames = document.querySelectorAll("iframe.masp-lab-frame");
+    for (var i = 0; i < domFrames.length; i++) set.add(domFrames[i]);
+    for (var j = 0; j < labFrames.length; j++) {
+      if (labFrames[j] && labFrames[j].isConnected) set.add(labFrames[j]);
+    }
+    return Array.from(set);
+  }
+
+  function bindLabMessageListener() {
+    if (labMessageBound) return;
+    labMessageBound = true;
+    window.addEventListener("message", function (ev) {
+      var data = ev.data;
+      if (!data || typeof data !== "object") return;
+      if ((data.type === "masp:lab:resize" || data.type === "masp-lab-resize") && typeof data.height === "number" && data.height > 200) {
+        var frames = collectAllLabFrames();
+        var clampedH = Math.min(2400, Math.max(460, Math.ceil(data.height) + 16));
+        for (var k = 0; k < frames.length; k++) {
+          if (frames[k].contentWindow && frames[k].contentWindow === ev.source) {
+            frames[k].style.height = clampedH + "px";
+            break;
+          }
+        }
+      } else if (data.type === "masp:audio:play" || data.type === "masp-audio-play") {
+        if (window.MaspAudioStage && typeof window.MaspAudioStage.pauseAll === "function") {
+          window.MaspAudioStage.pauseAll("lab-iframe");
+        }
+        var allFrames = collectAllLabFrames();
+        for (var m = 0; m < allFrames.length; m++) {
+          var win = allFrames[m].contentWindow;
+          if (win && win !== ev.source) {
+            try {
+              win.postMessage({ type: "masp:audio:pause" }, "*");
+            } catch (_) {}
+          }
+        }
+      }
+    });
+  }
 
   function initLabCards(main) {
-    var candidates = Array.from(main.querySelectorAll('.masp-lab-embed, a[href*="array-lab.html"]'));
-    var handled = new Set();
+    var candidates = Array.from(main.querySelectorAll('.masp-lab-embed, a[href*="-lab.html"]'));
+    var handledParagraphs = new Set();
+
     for (var i = 0; i < candidates.length; i++) {
       var el = candidates[i];
-      if (handled.has(el) || el.closest(".masp-lab-card")) continue;
-      // Enhance only explicit embed containers or standalone links inside a paragraph/callout
+      if (el.closest(".masp-lab-card")) continue;
       var isExplicit = el.classList.contains("masp-lab-embed");
-      var href = isExplicit ? (el.getAttribute("data-lab-src") || "") : (el.getAttribute("href") || "");
-      if (!href) continue;
-      if (!isExplicit) {
-        var p = el.closest("p");
-        if (!p || p.textContent.trim().length > 140) continue;
-        handled.add(el);
+      var href = "";
+      var hostParagraph = null;
+
+      if (isExplicit) {
+        href = el.getAttribute("data-lab-src") || "";
+      } else {
+        if (el.closest("table, td, th, nav")) continue;
+        hostParagraph = el.closest("p");
+        if (!hostParagraph || handledParagraphs.has(hostParagraph)) continue;
+        var pTextLen = (hostParagraph.textContent || "").replace(/\s+/g, " ").trim().length;
+        if (pTextLen > 420) continue;
+        handledParagraphs.add(hostParagraph);
+
+        // Prefer a local relative link over remote http(s) URLs when a paragraph links both
+        var pLinks = Array.from(hostParagraph.querySelectorAll('a[href*="-lab.html"]'));
+        for (var pIdx = 0; pIdx < pLinks.length; pIdx++) {
+          var candHref = pLinks[pIdx].getAttribute("href") || "";
+          if (!candHref) continue;
+          if (!isRemoteHttpUrl(candHref)) {
+            href = candHref;
+            break;
+          }
+          if (!href) href = candHref;
+        }
       }
+
+      if (!href) continue;
+
+      var labId = detectLabId(href);
+      var labels = getLabLabels(labId);
+      var embedSrc = buildLabEmbedUrl(href);
+      var externalHref = buildLabExternalUrl(href);
 
       var card = document.createElement("div");
       card.className = "masp-lab-card";
+      if (labId) card.dataset.labId = labId;
       var bar = document.createElement("div");
       bar.className = "masp-lab-bar";
       var toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "masp-mini-btn";
-      toggleBtn.textContent = t("lab.expand");
+      toggleBtn.textContent = labels.expand;
       var extLink = document.createElement("a");
-      extLink.href = href;
+      extLink.href = externalHref;
       extLink.target = "_blank";
       extLink.rel = "noopener noreferrer";
       extLink.textContent = t("lab.open_tab");
@@ -1585,57 +1732,45 @@
       card.appendChild(bar);
 
       var hostFrame = null;
-      (function (srcUrl, cardEl, btn) {
+      (function (srcUrl, cardEl, btn, labLabels) {
         btn.addEventListener("click", function () {
           if (hostFrame) {
             var idx = labFrames.indexOf(hostFrame);
             if (idx !== -1) labFrames.splice(idx, 1);
             hostFrame.remove();
             hostFrame = null;
-            btn.textContent = t("lab.expand");
+            btn.textContent = labLabels.expand;
           } else {
             hostFrame = document.createElement("iframe");
             hostFrame.className = "masp-lab-frame";
             hostFrame.src = srcUrl;
             hostFrame.loading = "lazy";
-            hostFrame.setAttribute("title", "4-Mic Interactive Array Lab");
+            hostFrame.setAttribute("title", labLabels.title);
             cardEl.appendChild(hostFrame);
             labFrames.push(hostFrame);
-            btn.textContent = t("lab.collapse");
+            btn.textContent = labLabels.collapse;
           }
         });
-      })(href, card, toggleBtn);
+      })(embedSrc, card, toggleBtn, labels);
 
       if (isExplicit) {
         el.innerHTML = "";
         el.appendChild(card);
       } else {
-        el.closest("p").insertAdjacentElement("afterend", card);
+        hostParagraph.insertAdjacentElement("afterend", card);
       }
     }
 
-    window.addEventListener("message", function (ev) {
-      var data = ev.data;
-      if (!data || typeof data !== "object") return;
-      if (data.type === "masp-lab-resize" && typeof data.height === "number" && data.height > 200) {
-        for (var k = 0; k < labFrames.length; k++) {
-          if (labFrames[k].contentWindow === ev.source) {
-            labFrames[k].style.height = Math.min(1800, Math.ceil(data.height)) + "px";
-            break;
-          }
-        }
-      } else if (data.type === "masp-audio-play") {
-        if (window.MaspAudioStage && typeof window.MaspAudioStage.pauseAll === "function") {
-          window.MaspAudioStage.pauseAll("lab-iframe");
-        }
-      }
-    });
+    bindLabMessageListener();
   }
 
   function pauseLabIframes() {
-    for (var i = 0; i < labFrames.length; i++) {
+    var frames = collectAllLabFrames();
+    for (var i = 0; i < frames.length; i++) {
       try {
-        labFrames[i].contentWindow.postMessage({ type: "masp-audio-pause" }, "*");
+        if (frames[i].contentWindow) {
+          frames[i].contentWindow.postMessage({ type: "masp:audio:pause" }, "*");
+        }
       } catch (_) {}
     }
   }

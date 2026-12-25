@@ -1,5 +1,6 @@
 *.pdf binary
 *.png binary
+*.webp binary
 *.wav binary
 *.npz binary
 *.woff binary

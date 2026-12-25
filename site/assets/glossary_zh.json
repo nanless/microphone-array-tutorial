@@ -185,7 +185,7 @@
       "symbol": "$v_m[n]$, $\\vec{v}(f_k,\\ell)$",
       "plain": "v m n , v(f k, )",
       "meaning": "第 $m$ 个麦克风的时域加性传感器噪声（shape `(M, T_s)`）与频域多通道噪声列向量（shape `(C, F, T)`，规范 N2）；总干扰加噪声向量在频域记为 $\\vec{n}$",
-      "summary": "第 m 个麦克风的时域加性传感器噪声（shape (M, Ts)）与频域多通道噪声列向量（shape (C, F, T)，规范 N2）；总干扰加噪声向量在频域记为 n",
+      "summary": "第 m 个麦克风的时域加性传感器噪声（shape (M, T_s)）与频域多通道噪声列向量（shape (C, F, T)，规范 N2）；总干扰加噪声向量在频域记为 n",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -318,7 +318,7 @@
       "symbol": "$\\mathbf{C}$, $\\vec{f}$",
       "plain": "C , f",
       "meaning": "LCMV 波束线性约束矩阵（shape `(M, K_c)`）与期望响应向量（shape `(K_c,)`），满足 $\\mathbf{C}^H\\vec{w}=\\vec{f}$（§5.5）；易混：若指定响应 $g_k=\\vec w^H\\vec c_k$，填入 $\\vec f$ 时须取共轭 $f_k=g_k^*$",
-      "summary": "LCMV 波束线性约束矩阵（shape (M, Kc)）与期望响应向量（shape (Kc,)），满足 Cᴴw=f（§5.5）；易混：若指定响应 g_k=wᴴc_k，填入 f 时须取共轭 f_k=g_k*",
+      "summary": "LCMV 波束线性约束矩阵（shape (M, K_c)）与期望响应向量（shape (K_c,)），满足 Cᴴw=f（§5.5）；易混：若指定响应 g_k=wᴴc_k，填入 f 时须取共轭 f_k=g_k*",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -381,14 +381,14 @@
       "symbol": "RTF",
       "plain": "RTF",
       "meaning": "波束建模中指相对传递函数（Relative Transfer Function，shape `(F, C)`）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 $H/f_s$（不重复计入重叠样本，第 10 章单帧比值另记 `frame_service_rtf`）",
-      "summary": "波束建模中指相对传递函数（Relative Transfer Function，shape (F, C)）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 H/f_s（不重复计入重叠样本，第 10 章单帧比值另记 frameservi…",
+      "summary": "波束建模中指相对传递函数（Relative Transfer Function，shape (F, C)）；系统评测中指实时因子（Real-Time Factor），即处理耗时除以新推进音频帧移时长 H/f_s（不重复计入重叠样本，第 10 章单帧比值另记 frame_serv…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "symbol": "$\\mathbf{A}$, $\\mathbf{P}$, $\\vec{q}$, $\\vec{b}$（专题Ⅰ声学成像）",
       "plain": "A , P , q , b （专题Ⅰ声学成像）",
       "meaning": "传播字典（shape `(M, N_grid)`）、点扩散函数（PSF）矩阵（shape `(N_grid, N_grid)`）、候选源均方强度向量与脏图向量（shape `(N_grid,)`）；$P_{ij}=\\lvert\\vec{w}_i^H\\vec{a}_j\\rvert^2$，注意与卡尔曼协方差 $\\mathbf{P}$ 区分（§12.4）",
-      "summary": "传播字典（shape (M, Ngrid)）、点扩散函数（PSF）矩阵（shape (Ngrid, Ngrid)）、候选源均方强度向量与脏图向量（shape (Ngrid,)）；P_ij=| w_iᴴa_j|²，注意与卡尔曼协方差 P 区分（§12.4）",
+      "summary": "传播字典（shape (M, N_grid)）、点扩散函数（PSF）矩阵（shape (N_grid, N_grid)）、候选源均方强度向量与脏图向量（shape (N_grid,)）；P_ij=| w_iᴴa_j|²，注意与卡尔曼协方差 P 区分（§12.4）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -402,7 +402,7 @@
       "symbol": "$x[n], d[n], y[n], \\hat{y}[n], e[n]$，$h[n], \\hat{\\vec{w}}, \\lambda$，$E_y, E_e$，ERLE，SER",
       "plain": "x n , d n , y n , y n , e n ， h n , vec w , lambda ， E y, E e ，ERLE，SER",
       "meaning": "AEC 远端播放参考、麦克风拾音、**真实回声**、**线性估计回声**与残差（时域 shape `(T_s,)`），真实路径与滤波器抽头（shape `(L_h,)`）、RLS 遗忘因子（$0<\\lambda\\leq 1$），及同窗纯回声能量 $E_y$、残余回声能量 $E_e$、ERLE 与 SER（§6.1、§6.6、§6.9）",
-      "summary": "AEC 远端播放参考、麦克风拾音、真实回声、线性估计回声与残差（时域 shape (Ts,)），真实路径与滤波器抽头（shape (Lh,)）、RLS 遗忘因子（0<λ≤ 1），及同窗纯回声能量 E_y、残余回声能量 E_e、ERLE 与 SER（§6.1、§6.6、§6.9）",
+      "summary": "AEC 远端播放参考、麦克风拾音、真实回声、线性估计回声与残差（时域 shape (T_s,)），真实路径与滤波器抽头（shape (L_h,)）、RLS 遗忘因子（0<λ≤ 1），及同窗纯回声能量 E_y、残余回声能量 E_e、ERLE 与 SER（§6.1、§6.6、§6.…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -472,7 +472,7 @@
       "symbol": "$\\mathcal{C}, \\vec{e}, \\vec{\\gamma}, \\vec{\\beta}$；$\\mathcal{L}_{\\mathrm{dual}}$，$\\tau_{\\mathrm{floor}}$（专题Ⅳ）",
       "plain": "C, e, gamma , beta ； L dual ， tau floor （专题Ⅳ）",
       "meaning": "目标先验线索、条件嵌入向量（shape `(D_emb,)`）与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（[§15.2](15_target-extraction-diarization.md#sec-15-2)）",
-      "summary": "目标先验线索、条件嵌入向量（shape (Demb,)）与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（§15.2）",
+      "summary": "目标先验线索、条件嵌入向量（shape (D_emb,)）与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（§15.2）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -500,14 +500,14 @@
       "symbol": "$\\mathbf{P}$, $\\mathbf{K}$, $\\mathbf{Q}$, $\\mathbf{R}$, $\\mathbf{F}$, $\\mathbf{H}$",
       "plain": "P , K , Q , R , F , H",
       "meaning": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 $\\mathbf{P}$、卡尔曼增益 $\\mathbf{K}$、过程噪声协方差 $\\mathbf{Q}$、观测噪声协方差 $\\mathbf{R}$、状态转移矩阵 $\\mathbf{F}$ 与观测矩阵 $\\mathbf{H}$（§9.2）；按状态维 $d_x$ 与观测维 $d_z$ 对应 shape `(d_x, d_x)`、`(d_x, d_z)` 与 `(d_z, d_z)`，注意区分 $\\mathbf R$ 与阵列空间协方差 $\\mathbf R_{xx}$",
-      "summary": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 P、卡尔曼增益 K、过程噪声协方差 Q、观测噪声协方差 R、状态转移矩阵 F 与观测矩阵 H（§9.2）；按状态维 d_x 与观测维 d_z 对应 shape (dx, dx)、(dx, dz) 与 (dz, dz)，注意区分 R 与…",
+      "summary": "卡尔曼滤波六大核心矩阵：状态估计误差协方差 P、卡尔曼增益 K、过程噪声协方差 Q、观测噪声协方差 R、状态转移矩阵 F 与观测矩阵 H（§9.2）；按状态维 d_x 与观测维 d_z 对应 shape (d_x, d_x)、(d_x, d_z) 与 (d_z, d_z)，注意…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "symbol": "$\\vec{\\nu}_t$, $\\mathbf{S}_t$, $N_{\\mathrm{eff}}$（第 9 章追踪）",
       "plain": "nu t , S t , N eff （第 9 章追踪）",
       "meaning": "卡尔曼滤波第 $t$ 帧的新息向量（观测减预测，shape `(d_z,)`）与新息协方差矩阵（shape `(d_z, d_z)`），以及粒子滤波有效粒子数 $N_{\\mathrm{eff}}=1/\\sum_i (w_t^{(i)})^2$（§9.2）",
-      "summary": "卡尔曼滤波第 t 帧的新息向量（观测减预测，shape (dz,)）与新息协方差矩阵（shape (dz, dz)），以及粒子滤波有效粒子数 N_eff=1/Σ_i (w_t⁽ⁱ⁾)²（§9.2）",
+      "summary": "卡尔曼滤波第 t 帧的新息向量（观测减预测，shape (d_z,)）与新息协方差矩阵（shape (d_z, d_z)），以及粒子滤波有效粒子数 N_eff=1/Σ_i (w_t⁽ⁱ⁾)²（§9.2）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -549,14 +549,14 @@
       "symbol": "$z_u, \\vec{z}_u, \\vec{z}_{-u}, \\mathbf{F}_u, \\mathbf{P}_u$（专题Ⅱ DANSE）",
       "plain": "z u, z u, z -u , F u, P u （专题Ⅱ DANSE）",
       "meaning": "节点 $u$ 的本地压缩广播信号：单路 $Q=1$ 时为标量 $z_u=\\vec{f}_u^H\\vec{x}_u$，一般 $Q$ 维时为 $\\vec{z}_u=\\mathbf{F}_u^H\\vec{x}_u$（压缩矩阵 $\\mathbf{F}_u$ shape `(M_u, Q)`）；$\\vec{z}_{-u}$ 拼接其余 $U-1$ 个远端节点广播；$\\mathbf{P}_u=\\mathbf{F}_u\\mathbf{G}_u^{-1}$ 为树形 TI-DANSE 归一化发送矩阵（[§13.5](13_distributed-enhancement.md#sec-13-5)、[§13.9](13_distributed-enhancement.md#sec-13-9)、[§13.11](13_distributed-enhancement.md#sec-13-11)）",
-      "summary": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (Mu, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播；P_u=F_uG_u⁻¹ 为树形 TI-DANSE 归一化发送…",
+      "summary": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (M_u, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播；P_u=F_uG_u⁻¹ 为树形 TI-DANSE 归一化发…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
       "symbol": "$\\mathbf{T}_u, \\vec{h}_u, \\vec{f}_u, \\vec{g}_u$（专题Ⅱ DANSE）",
       "plain": "T u, h u, f u, g u （专题Ⅱ DANSE）",
       "meaning": "$\\mathbf{T}_u^H$ 将全网观测映射为节点 $u$ 可获取的本地加邻居压缩观测；$\\vec{h}_u=[\\vec{f}_u^\\top,\\vec{g}_u^\\top]^\\top$ 为接收组合权重（单源 shape `(M_u + (U-1)*Q,)`），$\\vec{f}_u$ 作用于本地麦克风、$\\vec{g}_u$ 作用于邻居广播",
-      "summary": "T_uᴴ 将全网观测映射为节点 u 可获取的本地加邻居压缩观测；h_u=[f_uᵀ,g_uᵀ]ᵀ 为接收组合权重（单源 shape (Mu + (U-1)Q,)），f_u 作用于本地麦克风、g_u 作用于邻居广播",
+      "summary": "T_uᴴ 将全网观测映射为节点 u 可获取的本地加邻居压缩观测；h_u=[f_uᵀ,g_uᵀ]ᵀ 为接收组合权重（单源 shape (M_u + (U-1)Q,)），f_u 作用于本地麦克风、g_u 作用于邻居广播",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -570,7 +570,7 @@
       "symbol": "$W, X, Y, Z$，$\\vec{b}_{\\mathrm{WXYZ}}$，$\\vec{b}_{\\mathrm{ACN}}$，$\\phi_0$（专题Ⅲ FOA）",
       "plain": "W, X, Y, Z ， b WXYZ ， b ACN ， phi 0 （专题Ⅲ FOA）",
       "meaning": "一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 $[W,X,Y,Z]^\\top$ 与标准 ACN 序 $[W,Y,Z,X]^\\top$（shape `(4, T_s)` 或 `(4, F, T)`）；$\\phi_0$ 为正四面体阵列参考相移角（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
-      "summary": "一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 [W,X,Y,Z]ᵀ 与标准 ACN 序 [W,Y,Z,X]ᵀ（shape (4, Ts) 或 (4, F, T)）；φ_0 为正四面体阵列参考相移角（§14.2）",
+      "summary": "一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 [W,X,Y,Z]ᵀ 与标准 ACN 序 [W,Y,Z,X]ᵀ（shape (4, T_s) 或 (4, F, T)）；φ_0 为正四面体阵列参考相移角（§14.2）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -3041,7 +3041,7 @@
         "BSS"
       ],
       "category": "系统与硬件",
-      "summary": "BSS Eval 工具包的信号失真比、信号干扰比与信号伪影比三项分解；原始 bssevalsources 允许对真值参考做短 FIR 滤波对齐，汇报时应注明软件版本并与尺度不变的 SI-SDR 区分（§10.5）",
+      "summary": "BSS Eval 工具包的信号失真比、信号干扰比与信号伪影比三项分解；原始 bss_eval_sources 允许对真值参考做短 FIR 滤波对齐，汇报时应注明软件版本并与尺度不变的 SI-SDR 区分（§10.5）",
       "full": "BSS Eval 工具包的信号失真比、信号干扰比与信号伪影比三项分解；原始 `bss_eval_sources` 允许对真值参考做短 FIR 滤波对齐，汇报时应注明软件版本并与尺度不变的 SI-SDR 区分（§10.5）",
       "links": [],
       "anchor": "16_appendix-symbols-math.html#sec-16-2"

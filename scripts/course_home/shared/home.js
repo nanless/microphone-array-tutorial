@@ -1,46 +1,25 @@
 (() => {
   const FALLBACK_I18N = {
-    en: {
-      modeNotes: {
-        mvdr: "In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.",
-        left: "Delay-and-sum aligns the arrivals of A (M1→M4) and averages the four channels. Some of B remains. White noise gain is 6.02 dB.",
-        right: "Delay-and-sum now aligns B at +30° (M4→M3→M2→M1). A remains misaligned, and its attenuation depends on frequency.",
-      },
-      scanLabels: {
-        a: "A · Est. 35°, Optical Truth 34.4°",
-        b: "B · Est. 16°, Optical Truth 18.5°",
-      },
-      seekStatus: {
-        seeking: "Seeking to {time} s…",
-        allReached: "Moved all three tracks to {time} s. Press Play on any track to compare.",
-        partialReached: "Could not move {names} to {time} s. You can play the tracks that reached it or try the jump again.",
-        noneReached: "The tracks could not reach {time} s. Try the jump again or use the player’s seek bar.",
-        listSeparator: ", ",
-      },
+    modeNotes: {
+      mvdr: "In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.",
+      left: "Delay-and-sum aligns the arrivals of A (M1→M4) and averages the four channels. Some of B remains. White noise gain is 6.02 dB.",
+      right: "Delay-and-sum now aligns B at +30° (M4→M3→M2→M1). A remains misaligned, and its attenuation depends on frequency.",
     },
-    zh: {
-      modeNotes: {
-        mvdr: "当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。",
-        left: "延迟求和补齐 A 的到达时差（M1→M4），再将四路平均。输出仍含有一部分 B。白噪声增益为 6.02 dB。",
-        right: "延迟求和改为对准 +30° 的 B（M4→M3→M2→M1）。A 在各路仍有时差，衰减多少取决于频率。",
-      },
-      scanLabels: {
-        a: "A · 估计 35°，实测 34.4°",
-        b: "B · 估计 16°，实测 18.5°",
-      },
-      seekStatus: {
-        seeking: "准备跳到 {time} 秒…",
-        allReached: "已同步定位到 {time} 秒。点击任一路的播放按钮即可试听。",
-        partialReached: "{names}未能跳到 {time} 秒。可试听已定位的录音，或再次点跳转重试。",
-        noneReached: "无法跳到 {time} 秒。再次点跳转可重试，也可使用播放器手动定位。",
-        listSeparator: "、",
-      },
+    scanLabels: {
+      a: "A · Est. 35°, Optical Truth 34.4°",
+      b: "B · Est. 16°, Optical Truth 18.5°",
+    },
+    seekStatus: {
+      seeking: "Seeking to {time} s…",
+      allReached: "Moved all three tracks to {time} s. Press Play on any track to compare.",
+      partialReached: "Could not move {names} to {time} s. You can play the tracks that reached it or try the jump again.",
+      noneReached: "The tracks could not reach {time} s. Try the jump again or use the player’s seek bar.",
+      listSeparator: ", ",
     },
   };
 
   function resolveI18n() {
-    const isZh = /^zh\b/i.test((document.documentElement.lang || "").trim());
-    const defaults = isZh ? FALLBACK_I18N.zh : FALLBACK_I18N.en;
+    const defaults = FALLBACK_I18N;
     const node = document.getElementById("course-home-i18n");
     if (!node || !node.textContent) return defaults;
     try {
@@ -80,6 +59,28 @@
             window.MaspSearch.open();
           } else {
             window.dispatchEvent(new CustomEvent("masp:open-search"));
+          }
+        });
+      }
+    }
+  }
+
+  const convBtns = [...document.querySelectorAll('[data-masp-conv-toggle="1"]')];
+  if (convBtns.length) {
+    const hasSiteConventions = Boolean(
+      document.body &&
+      document.body.classList &&
+      document.body.classList.contains("course-page") &&
+      (window.MaspGlossary || document.querySelector('script[src*="glossary.js"]'))
+    );
+    if (hasSiteConventions) {
+      for (const btn of convBtns) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          if (window.MaspGlossary && typeof window.MaspGlossary.toggleDrawer === "function") {
+            window.MaspGlossary.toggleDrawer();
+          } else {
+            window.dispatchEvent(new CustomEvent("masp:toggle-conventions"));
           }
         });
       }
@@ -168,32 +169,20 @@
     }
   }
 
-  function notifyGlobalAudioStage(activeClip) {
+  function notifyGlobalAudioStage(activeClip, idx) {
     const stage = window.MaspAudioStage;
-    if (stage) {
-      if (typeof stage.claim === "function") {
-        stage.claim(activeClip);
-      } else if (typeof stage.pauseAll === "function") {
-        stage.pauseAll(activeClip);
-      }
+    if (!stage) return;
+    let ownerId = activeClip.dataset && activeClip.dataset.maspStageId;
+    if (!ownerId) {
+      ownerId = "course-home-locata-" + idx;
+      if (activeClip.dataset) activeClip.dataset.maspStageId = ownerId;
     }
-    try {
-      window.dispatchEvent(new CustomEvent("masp:audio-play", {
-        detail: { source: "course-home", element: activeClip },
-      }));
-    } catch {
-      // Ignore environments without CustomEvent support.
-    }
-  }
-
-  window.addEventListener("masp:audio-play", (event) => {
-    const active = event && event.detail ? event.detail.element : null;
-    pauseLocalClips(active);
-  });
-
-  if (window.MaspAudioStage && typeof window.MaspAudioStage.register === "function") {
-    for (const clip of clips) {
-      window.MaspAudioStage.register(clip);
+    if (typeof stage.claim === "function") {
+      stage.claim(ownerId, () => {
+        if (!activeClip.paused) activeClip.pause();
+      });
+    } else if (typeof stage.pauseAll === "function") {
+      stage.pauseAll(ownerId);
     }
   }
 
@@ -202,12 +191,12 @@
     pauseAll: () => pauseLocalClips(null),
   };
 
-  for (const clip of clips) {
+  clips.forEach((clip, idx) => {
     clip.addEventListener("play", () => {
       pauseLocalClips(clip);
-      notifyGlobalAudioStage(clip);
+      notifyGlobalAudioStage(clip, idx);
     });
-  }
+  });
 
   const jumps = document.querySelector(".course-audio-jumps");
   if (jumps && clips.length) {

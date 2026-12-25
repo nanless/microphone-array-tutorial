@@ -16,45 +16,81 @@
   /* ==================== 1. Global Single-Active Audio Mutex ==================== */
   var activeOwner = null;
   var activePauseFn = null;
+  var nativeIdSeq = 0;
+
+  function isMediaElement(x) {
+    if (!x || typeof x !== "object") return false;
+    if (typeof HTMLMediaElement !== "undefined" && x instanceof HTMLMediaElement) return true;
+    return x.nodeType === 1 && (x.tagName === "AUDIO" || x.tagName === "VIDEO") && typeof x.pause === "function";
+  }
+
+  function normalizeStageOwner(ownerOrEl, pauseFn) {
+    if (isMediaElement(ownerOrEl)) {
+      var el = ownerOrEl;
+      if (!el.dataset.maspStageId) {
+        el.dataset.maspStageId = "native-audio-" + (++nativeIdSeq);
+      }
+      var fn = typeof pauseFn === "function" ? pauseFn : function () {
+        if (!el.paused) {
+          try { el.pause(); } catch (_) {}
+        }
+      };
+      return { id: el.dataset.maspStageId, pauseFn: fn };
+    }
+    return {
+      id: ownerOrEl == null ? "" : String(ownerOrEl),
+      pauseFn: typeof pauseFn === "function" ? pauseFn : null
+    };
+  }
 
   var MaspAudioStage = {
     claim: function (ownerId, pauseFn) {
-      if (activeOwner && activeOwner !== ownerId && typeof activePauseFn === "function") {
+      var norm = normalizeStageOwner(ownerId, pauseFn);
+      var id = norm.id;
+      var fn = norm.pauseFn;
+      if (activeOwner && activeOwner === id) {
+        activePauseFn = fn;
+        return;
+      }
+      if (activeOwner && activeOwner !== id && typeof activePauseFn === "function") {
         try { activePauseFn(); } catch (_) {}
       }
       // Pause any native <audio> element other than the claimant
       var audios = document.querySelectorAll("audio");
       for (var i = 0; i < audios.length; i++) {
-        if (audios[i].dataset.maspStageId !== ownerId && !audios[i].paused) {
+        if (audios[i].dataset.maspStageId !== id && !audios[i].paused) {
           try { audios[i].pause(); } catch (_) {}
         }
       }
-      // Notify any embedded 4-mic lab iframes
-      if (ownerId !== "lab-iframe" && window.MaspSite && typeof window.MaspSite.pauseLabIframes === "function") {
+      // Notify any embedded lab iframes
+      if (id !== "lab-iframe" && window.MaspSite && typeof window.MaspSite.pauseLabIframes === "function") {
         window.MaspSite.pauseLabIframes();
       }
-      activeOwner = ownerId;
-      activePauseFn = pauseFn;
+      activeOwner = id;
+      activePauseFn = fn;
     },
     release: function (ownerId) {
-      if (activeOwner === ownerId) {
+      var id = normalizeStageOwner(ownerId).id;
+      if (activeOwner === id) {
         activeOwner = null;
         activePauseFn = null;
       }
     },
     pauseAll: function (exceptOwnerId) {
-      if (activeOwner && activeOwner !== exceptOwnerId && typeof activePauseFn === "function") {
+      var hasExcept = exceptOwnerId != null && exceptOwnerId !== "";
+      var exceptId = hasExcept ? normalizeStageOwner(exceptOwnerId).id : null;
+      if (activeOwner && activeOwner !== exceptId && typeof activePauseFn === "function") {
         try { activePauseFn(); } catch (_) {}
         activeOwner = null;
         activePauseFn = null;
       }
       var audios = document.querySelectorAll("audio");
       for (var i = 0; i < audios.length; i++) {
-        if (audios[i].dataset.maspStageId !== exceptOwnerId && !audios[i].paused) {
+        if ((!exceptId || audios[i].dataset.maspStageId !== exceptId) && !audios[i].paused) {
           try { audios[i].pause(); } catch (_) {}
         }
       }
-      if (exceptOwnerId !== "lab-iframe" && window.MaspSite && typeof window.MaspSite.pauseLabIframes === "function") {
+      if (exceptId !== "lab-iframe" && window.MaspSite && typeof window.MaspSite.pauseLabIframes === "function") {
         window.MaspSite.pauseLabIframes();
       }
     }
@@ -62,14 +98,10 @@
   window.MaspAudioStage = MaspAudioStage;
 
   // Capture play events from all native <audio> elements (including course_home LOCATA)
-  var nativeIdSeq = 0;
   document.addEventListener("play", function (ev) {
     var el = ev.target;
     if (!el || el.tagName !== "AUDIO") return;
-    if (!el.dataset.maspStageId) el.dataset.maspStageId = "native-audio-" + (++nativeIdSeq);
-    MaspAudioStage.claim(el.dataset.maspStageId, function () {
-      if (!el.paused) el.pause();
-    });
+    MaspAudioStage.claim(el);
   }, true);
 
   /* ==================== 2. Helpers & Shared AudioContext ==================== */
@@ -334,6 +366,14 @@
     this.el = this._buildDom();
   }
 
+  function resolveWindowLabel(win, lang) {
+    if (!win || typeof win !== "object") return "";
+    if (lang === "en") {
+      return String(win.label_en || win.label || win.label_zh || "");
+    }
+    return String(win.label_zh || win.label || win.label_en || "");
+  }
+
   AudioCompareDeck.prototype._collectWindows = function () {
     var out = [];
     var seen = Object.create(null);
@@ -342,7 +382,7 @@
       if (m && Array.isArray(m.windows) && m.windows.length) {
         for (var j = 0; j < m.windows.length; j++) {
           var w = m.windows[j];
-          var key = String(w.label) + ":" + Number(w.start_s).toFixed(3) + ":" + Number(w.end_s).toFixed(3);
+          var key = String(w.label || w.label_zh || w.label_en || "") + ":" + Number(w.start_s).toFixed(3) + ":" + Number(w.end_s).toFixed(3);
           if (!seen[key]) {
             seen[key] = true;
             out.push(w);
@@ -567,7 +607,7 @@
         var wb = document.createElement("button");
         wb.type = "button";
         wb.className = "masp-ab-win-chip";
-        wb.textContent = win.label + " [" + win.start_s.toFixed(2) + "–" + win.end_s.toFixed(2) + "s]";
+        wb.textContent = resolveWindowLabel(win, S.lang) + " [" + win.start_s.toFixed(2) + "–" + win.end_s.toFixed(2) + "s]";
         (function (wn) {
           wb.addEventListener("click", function () {
             self.loopStart = wn.start_s;
@@ -1232,6 +1272,7 @@
     }
 
     // Score windows shading
+    var curLang = site().lang;
     for (var w = 0; w < this.windows.length; w++) {
       var wn = this.windows[w];
       var x0 = (wn.start_s / dur) * cssW;
@@ -1241,7 +1282,7 @@
       ctx.fillStyle = "#1A574B";
       ctx.font = "10.5px monospace";
       ctx.textAlign = "left";
-      ctx.fillText(wn.label, x0 + 4, 13);
+      ctx.fillText(resolveWindowLabel(wn, curLang), x0 + 4, 13);
     }
 
     // Active loop region highlight
@@ -1411,6 +1452,74 @@
           deck._triggerFallback();
         }
         registerMountedDeck(deck);
+      } else if (subGroups.length > 1) {
+        // Multi-subgroup list (e.g., index.html Fig. 29 spatial / aec / gsc_gate):
+        // upgrade each <li> or independent subgroup into its own A/B deck
+        var mountSubGroupDeck = function (tracks, insertFn) {
+          if (tracks.length < 2) return;
+          for (var tk = 0; tk < tracks.length; tk++) handled.add(tracks[tk].audioEl);
+          var sgDeck = new AudioCompareDeck(tracks);
+          var sgRaw = document.createElement("details");
+          sgRaw.className = "masp-ab-raw-details";
+          var sgSum = document.createElement("summary");
+          sgSum.textContent = S.t("audio.raw_toggle", { n: tracks.length });
+          sgRaw.appendChild(sgSum);
+          var sgRawList = document.createElement("div");
+          sgRawList.className = "masp-ab-raw-list";
+          for (var trIdx = 0; trIdx < tracks.length; trIdx++) {
+            var itemRow = document.createElement("div");
+            itemRow.className = "masp-ab-raw-item";
+            var itemLbl = document.createElement("span");
+            itemLbl.textContent = tracks[trIdx].label + " ";
+            itemRow.appendChild(itemLbl);
+            itemRow.appendChild(tracks[trIdx].audioEl);
+            sgRawList.appendChild(itemRow);
+          }
+          sgRaw.appendChild(sgRawList);
+          sgDeck.el.appendChild(sgRaw);
+          sgDeck.rawDetails = sgRaw;
+          insertFn(sgDeck.el);
+          if (location.protocol === "file:") {
+            sgDeck._triggerFallback();
+          }
+          registerMountedDeck(sgDeck);
+        };
+
+        var directItems = Array.from(list.children).filter(function (ch) { return ch.tagName === "LI"; });
+        for (var liIdx = 0; liIdx < directItems.length; liIdx++) {
+          var li = directItems[liIdx];
+          var liAudios = Array.from(li.querySelectorAll("audio.audio-sample")).filter(function (a) { return !handled.has(a); });
+          if (liAudios.length < 2) continue;
+          var liSubGroups = [];
+          for (var la = 0; la < liAudios.length; la++) {
+            var liDesc = extractTrackDescriptor(liAudios[la], audioMap);
+            var liGk = groupKeyOf(liDesc);
+            var liLast = liSubGroups[liSubGroups.length - 1];
+            if (liLast && liLast.key === liGk) liLast.tracks.push(liDesc);
+            else liSubGroups.push({ key: liGk, tracks: [liDesc] });
+          }
+          for (var ls = 0; ls < liSubGroups.length; ls++) {
+            if (liSubGroups[ls].tracks.length >= 2) {
+              mountSubGroupDeck(liSubGroups[ls].tracks, (function (hostLi) {
+                return function (deckEl) { hostLi.appendChild(deckEl); };
+              })(li));
+            }
+          }
+        }
+
+        // Fallback for any multi-track subgroup spanning multiple <li> items
+        for (var sgIdx = 0; sgIdx < subGroups.length; sgIdx++) {
+          var remTracks = subGroups[sgIdx].tracks.filter(function (tr) { return !handled.has(tr.audioEl); });
+          if (remTracks.length >= 2) {
+            var anchorLi = remTracks[remTracks.length - 1].audioEl.closest("li");
+            mountSubGroupDeck(remTracks, (function (hostEl, fallbackList) {
+              return function (deckEl) {
+                if (hostEl && hostEl.parentNode === fallbackList) hostEl.appendChild(deckEl);
+                else fallbackList.insertAdjacentElement("afterend", deckEl);
+              };
+            })(anchorLi, list));
+          }
+        }
       }
     }
 

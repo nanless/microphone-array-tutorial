@@ -765,15 +765,27 @@ def plain_excerpt(text: str, max_len: int = 160) -> str:
     s = re.sub(r"<[^>]+>", " ", text)
     s = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
-    # Strip Markdown bold/italic/code fences outside math before math conversion
+    # Strip Markdown bold/italic/code fences outside math while preserving snake_case underscores
     protected, tokens = _shield_math_simple(s)
-    protected = re.sub(r"[`*_~]", "", protected)
+    protected = re.sub(r"[`*~]", "", protected)
+    protected = re.sub(r"(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])", "", protected)
     s = _restore_math_simple(protected, tokens)
     s = clean_math_preview(s)
     s = re.sub(r"\s+", " ", s).strip()
     if len(s) > max_len:
         s = s[: max_len - 1].rstrip() + "…"
     return s
+
+
+def _clean_audio_label(text: str) -> str:
+    """Clean Markdown link text for audio entries while preserving snake_case filenames."""
+    protected, tokens = _shield_math_simple(text)
+    protected = re.sub(r"!\[.*?\]\(.*?\)", "", protected)
+    protected = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", protected)
+    protected = re.sub(r"[`*~]", "", protected)
+    protected = re.sub(r"(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])", "", protected)
+    restored = _restore_math_simple(protected, tokens)
+    return re.sub(r"\s+", " ", restored).strip()
 
 
 def strip_tex_for_search(tex: str) -> str:
@@ -841,7 +853,14 @@ def _extract_windows(obj: object, fs: int) -> list[dict[str, object]]:
 
     seen: set[tuple[str, float, float]] = set()
 
-    def add_win(label: str, start_s: float, end_s: float) -> None:
+    def add_win(
+        label: str,
+        start_s: float,
+        end_s: float,
+        *,
+        label_zh: str | None = None,
+        label_en: str | None = None,
+    ) -> None:
         s0 = round(float(start_s), 4)
         s1 = round(float(end_s), 4)
         if not (math.isfinite(s0) and math.isfinite(s1)) or s1 <= s0:
@@ -849,7 +868,12 @@ def _extract_windows(obj: object, fs: int) -> list[dict[str, object]]:
         key = (label, s0, s1)
         if key not in seen:
             seen.add(key)
-            windows.append({"label": label, "start_s": s0, "end_s": s1})
+            win_entry: dict[str, object] = {"label": label, "start_s": s0, "end_s": s1}
+            if label_zh:
+                win_entry["label_zh"] = label_zh
+            if label_en:
+                win_entry["label_en"] = label_en
+            windows.append(win_entry)
 
     def scan_dict(d: dict[str, object], prefix: str = "") -> None:
         for k, v in d.items():
@@ -873,7 +897,10 @@ def _extract_windows(obj: object, fs: int) -> list[dict[str, object]]:
                     add_win(name, v[0], v[1])
             elif isinstance(v, list) and v and all(isinstance(item, dict) and "start_s" in item and "end_s" in item for item in v):
                 for item in v:
-                    add_win(str(item.get("label") or k), float(item["start_s"]), float(item["end_s"]))
+                    lbl_zh = str(item.get("label_zh") or "").strip() or None
+                    lbl_en = str(item.get("label_en") or "").strip() or None
+                    lbl = str(item.get("label") or lbl_en or lbl_zh or k)
+                    add_win(lbl, float(item["start_s"]), float(item["end_s"]), label_zh=lbl_zh, label_en=lbl_en)
 
     scan_dict(obj)
     return windows
@@ -945,6 +972,7 @@ def build_audio_index(root: Path) -> dict[str, object]:
             group: str,
             ch_code: str,
             wav_disk_path: Path,
+            chapters: list[str] | None = None,
             group_obj: dict[str, object] | None = None,
             origin_override: str | None = None,
             is_real: bool = False,
@@ -983,8 +1011,15 @@ def build_audio_index(root: Path) -> dict[str, object]:
                         s0 = round(float(hl["start_s"]), 4)
                         s1 = round(float(hl["end_s"]), 4)
                         if math.isfinite(s0) and math.isfinite(s1) and s1 > s0:
-                            lbl = str(hl.get("label_en") or hl.get("label") or hl.get("label_zh") or "Highlight")
-                            windows.append({"label": lbl, "start_s": s0, "end_s": s1})
+                            lbl_zh = str(hl.get("label_zh") or "").strip()
+                            lbl_en = str(hl.get("label_en") or "").strip()
+                            lbl = str(hl.get("label") or lbl_en or lbl_zh or "Highlight").strip()
+                            win_obj: dict[str, object] = {"label": lbl, "start_s": s0, "end_s": s1}
+                            if lbl_zh:
+                                win_obj["label_zh"] = lbl_zh
+                            if lbl_en:
+                                win_obj["label_en"] = lbl_en
+                            windows.append(win_obj)
 
             extra_m = aux_samples.get(filename)
             if isinstance(rec.get("metrics"), dict):
@@ -1031,12 +1066,14 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 is_real
                 or site_prefix in ("../assets/real_audio_clinic", "../assets/readme/cases/locata", "real_audio")
             )
+            ch_list_out = list(chapters) if chapters else ([ch_code] if ch_code else [])
             entry_obj: dict[str, object] = {
                 "path": site_path,
                 "folder": site_prefix,
                 "file": filename,
                 "group": group,
                 "chapter": ch_code,
+                "chapters": ch_list_out,
                 "fs": int(fs or 0),
                 "channels": int(channels or 1),
                 "samples": int(samples or 0),
@@ -1098,7 +1135,6 @@ def build_audio_index(root: Path) -> dict[str, object]:
                     if isinstance(gobj, dict) and gobj.get("group"):
                         groups_by_id[str(gobj["group"])] = gobj
             sources_map = data.get("sources") if isinstance(data.get("sources"), dict) else {}
-            clinic_primary_chapter = {"G10": "ch13"}
             for clip in data["clips"]:
                 if not isinstance(clip, dict) or not clip.get("file"):
                     continue
@@ -1106,12 +1142,14 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 grp = str(clip.get("group") or default_group)
                 gobj = groups_by_id.get(grp)
                 ch_list = clip.get("chapters")
-                if grp in clinic_primary_chapter:
-                    ch_code = clinic_primary_chapter[grp]
-                elif isinstance(ch_list, list) and ch_list:
-                    first_ch = str(ch_list[0])
-                    ch_code = first_ch if first_ch.startswith("ch") else f"ch{first_ch}"
+                if isinstance(ch_list, list) and ch_list:
+                    norm_chapters = [
+                        str(c) if str(c).startswith(("ch", "appendix", "home")) else f"ch{c}"
+                        for c in ch_list
+                    ]
+                    ch_code = norm_chapters[0]
                 else:
+                    norm_chapters = [chapter]
                     ch_code = chapter
                 origin_parts: list[str] = []
                 if isinstance(gobj, dict) and isinstance(gobj.get("source_keys"), list):
@@ -1127,6 +1165,7 @@ def build_audio_index(root: Path) -> dict[str, object]:
                     clip,
                     group=grp,
                     ch_code=ch_code,
+                    chapters=norm_chapters,
                     wav_disk_path=folder / fname,
                     group_obj=gobj,
                     origin_override=origin_str,
@@ -1669,7 +1708,7 @@ def build_search_index(
 
         # 4. Audio samples linked in pages (aud)
         for m in re.finditer(r"\[([^\]]+)\]\(([^)]+\.wav)\)", md):
-            label_raw, href = clean_label(m.group(1)), m.group(2)
+            label_raw, href = _clean_audio_label(m.group(1)), m.group(2)
             label = clean_math_preview(label_raw)
             norm = _normalize_md_audio_href(href)
             if not norm:
@@ -1824,6 +1863,7 @@ def _atomic_write(path: Path, content: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(content)
+        os.chmod(tmp, 0o644)
         os.replace(tmp, path)
     except BaseException:
         try:

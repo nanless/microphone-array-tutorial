@@ -50,7 +50,7 @@ def site_sources(root: Path, source: Path, research: Path, research_names) -> li
     ]
     paths += [
         p for p in (root / "scripts/course_home_en" / name
-                    for name in ("index.html", "home.css", "home.js"))
+                    for name in ("index.html",))
         if p.is_file()
     ]
     paths += sorted(

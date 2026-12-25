@@ -721,7 +721,22 @@ def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, inp
             raise SystemExit(f"English PDF not generated\n{log_text}")
         print("generated raw EN", tmp_pdf, tmp_pdf.stat().st_size // 1024 // 1024, "MiB")
         build_pdf.require_unchanged_pdf_input(input_identity, combined, source_digest_en)
-        writer = PdfWriter(clone_from=PdfReader(str(tmp_pdf)))
+        raw_reader = PdfReader(str(tmp_pdf))
+        early_scales = []
+        for pno, pg in enumerate(raw_reader.pages[:35], 1):
+            def _early_visit(text, cm, tm, _font, font_size, _pno=pno):
+                if (
+                    abs(font_size - 16) < 0.01
+                    and len(re.findall(r"[A-Za-z]", text)) >= 12
+                    and abs(cm[1]) < 1e-6
+                    and abs(tm[1]) < 1e-6
+                ):
+                    early_scales.append((_pno, abs(cm[0] * tm[0])))
+            pg.extract_text(visitor_text=_early_visit)
+        early_small = [(p, round(s, 4)) for p, s in early_scales if s < 0.74]
+        if early_small:
+            raise SystemExit(f"English PDF body scaled down (<0.75): {early_small[:5]}")
+        writer = PdfWriter(clone_from=raw_reader)
         build_pdf.tag_pdf_formulas(writer, build_pdf.pdf_math_sources(html_bytes.decode("utf-8")))
         writer.add_metadata(input_identity.metadata())
         build_pdf.preserve_pdf_float_values(writer)

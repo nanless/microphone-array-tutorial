@@ -591,10 +591,12 @@ def semantic_heading_ids(text: str):
         numbered = re.match(r"^(\d+(?:\.\d+)+)(?=\s|$)", label)
         if numbered:
             base = "sec-" + numbered.group(1).replace(".", "-")
-        elif label:
-            base = "sec-u-" + hashlib.sha1(label.encode("utf-8")).hexdigest()[:10]
         else:
-            base = f"sec-{index}"
+            canonical = re.sub(r"\s*\[★{1,3}\s+[^\]]+\]\s*$", "", label).strip()
+            if canonical:
+                base = "sec-u-" + hashlib.sha1(canonical.encode("utf-8")).hexdigest()[:10]
+            else:
+                base = f"sec-{index}"
         seen[base] += 1
         primary = base if seen[base] == 1 else f"{base}-{seen[base]}"
         result.append((level, label, primary))

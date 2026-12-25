@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="research/04_source_reproduction" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>源码获取与独立复现记录 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e918c4ea12fd"><style>
+<meta name="source-digest" content="96acf84f2d89"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -332,7 +333,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_source_reproduction.html#sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</a></li>
 <li><a href="04_source_reproduction.html#sec-u-dc4f3bc5ff">2. 统一契约与核验约定</a></li>
 <li>&nbsp;&nbsp;<a href="04_source_reproduction.html#sec-2-1">2.1 历史锁表快照与延续核验</a></li>
-<li><a href="04_source_reproduction.html#sec-u-a4b3c3136f">3. 复现全书 126 张编号图与 32 套音频清单</a></li>
+<li><a href="04_source_reproduction.html#sec-u-7454d46efa">3. 复现全书 180 张编号图、音频清单与交互实验室</a></li>
 <li><a href="04_source_reproduction.html#sec-u-90a5418e92">4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）</a></li>
 <li>&nbsp;&nbsp;<a href="04_source_reproduction.html#sec-4-1">4.1 导读推荐的两个核心源码入口：WASN 与 LibriCSS</a></li>
 <li>&nbsp;&nbsp;<a href="04_source_reproduction.html#sec-4-2">4.2 openMHA 与 2026-11-17 新增的 13 项纯文本参考选集</a></li>
@@ -369,7 +370,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_source_reproduction.html#sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</a></li>
 <li><a href="04_source_reproduction.html#sec-u-dc4f3bc5ff">2. 统一契约与核验约定</a></li>
 <li>&nbsp;&nbsp;<a href="04_source_reproduction.html#sec-2-1">2.1 历史锁表快照与延续核验</a></li>
-<li><a href="04_source_reproduction.html#sec-u-a4b3c3136f">3. 复现全书 126 张编号图与 32 套音频清单</a></li>
+<li><a href="04_source_reproduction.html#sec-u-7454d46efa">3. 复现全书 180 张编号图、音频清单与交互实验室</a></li>
 <li><a href="04_source_reproduction.html#sec-u-90a5418e92">4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）</a></li>
 <li>&nbsp;&nbsp;<a href="04_source_reproduction.html#sec-4-1">4.1 导读推荐的两个核心源码入口：WASN 与 LibriCSS</a></li>
 <li>&nbsp;&nbsp;<a href="04_source_reproduction.html#sec-4-2">4.2 openMHA 与 2026-11-17 新增的 13 项纯文本参考选集</a></li>
@@ -380,7 +381,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="04_source_reproduction.html#sec-u-b62a693ad3">6. 外部真实录音与原生 C/C++ 独立复现</a></li>
 </ul></nav></details>
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="取得源码后怎样复现" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-515383f30b">取得源码后怎样复现</h1>
-<p>本手册说明如何配置运行环境、复现全书 126 张编号图与 32 套音频清单、按锁定版本取得 129 个第三方参考源码，以及按章节运行受控的上游接口契约审计与原生 C/C++ 复现实验。所有第三方源码均保存在已被 Git 忽略的本地目录，本书只提交获取工具、锁定清单与可复核的只读核验报告。</p>
+<p>本手册说明如何配置运行环境、复现全书 180 张编号图、32 套发布音频清单、12 组 53 段真实音频听诊素材与 6 个浏览器交互实验室、按锁定版本取得 129 个第三方参考源码，以及按章节运行受控的上游接口契约审计与原生 C/C++ 复现实验。所有第三方源码均保存在已被 Git 忽略的本地目录，本书只提交获取工具、锁定清单与可复核的只读核验报告。</p>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="1-define-the-reproduction-target-first" class="anchor-alias" aria-hidden="true"></span><span id="1-先确定复现对象" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4b553369b8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-630cc32c87" class="anchor-alias" aria-hidden="true"></span><span id="1-快速上手环境配置与三条核验命令" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</h2>
 <p>复现任何算法前，先明确实验所处的层级与验收边界，避免把公式级核验误读为整机或端到端语音成绩：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（复现层次 / 必要输入）" aria-description="可横向滚动"><table>
@@ -463,7 +464,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>盲分离与神经系统</strong>：先在已知 $2\times 2$ 混合上检验尺度与排列，代理目标下降不自动等价于 SI-SDR 提高；神经系统必须同时固定 <code>checkpoint</code> 权重版本、特征归一化、分块长度与设备，仅有训练脚本不等于已复现论文成绩。</li>
 <li><strong>追踪与实时工程</strong>：分别测试匀速、跨角度回绕、连续缺测、双目标交叉与误检，将轨迹身份正确率与角度 RMSE 分开统计；实时回调须测试静音、过载、丢帧、采样率切换与队列积压，不可用离线文件测试替代回调线程验证。</li>
 </ul>
-<p><strong>运行环境。</strong> 全书 360 道教学练习、126 张编号图与 30 套主环境音频清单均只需仓库默认虚拟环境 <code>.venv</code>（Python + NumPy + Matplotlib）。涉及 <code>pyroomacoustics==0.10.0</code>、<code>SciPy</code> 或 <code>nara-wpe</code> 等可选外部依赖的复现实验，统一在独立隔离环境中运行，并用可移植变量 <code>$PRA_VENV/bin/python</code> 指向该环境解释器（例如 <code>export PRA_VENV=/path/to/pra-venv</code>），避免污染主 <code>.venv</code> 环境。</p>
+<p><strong>运行环境。</strong> 全书 360 道教学练习、180 张编号图与 30 套主环境音频清单均只需仓库默认虚拟环境 <code>.venv</code>（Python + NumPy + Matplotlib）。涉及 <code>pyroomacoustics==0.10.0</code>、<code>SciPy</code> 或 <code>nara-wpe</code> 等可选外部依赖的复现实验，统一在独立隔离环境中运行，并用可移植变量 <code>$PRA_VENV/bin/python</code> 指向该环境解释器（例如 <code>export PRA_VENV=/path/to/pra-venv</code>），避免污染主 <code>.venv</code> 环境。</p>
 <p>在仓库根目录执行以下三条命令，即可完成核心代码、主音频清单与本地上游源码的只读核验：</p>
 <pre><code class="language-bash">.venv/bin/python -m unittest discover -s tests -p 'test_codes*.py' -v
 .venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py --check
@@ -521,8 +522,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tr>
 </tbody>
 </table></div>
-<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="3-复现全书-126-张编号图与-32-套音频清单" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a4b3c3136f">3. 复现全书 126 张编号图与 32 套音频清单</h2>
-<p>全书的 <strong>126 张编号插图</strong>（<code>fig01</code>–<code>fig126</code>）全部由 13 个无交互 Python 脚本确定性生成，并在 PNG 元数据中嵌入生成脚本、数值报告及音频清单摘要；英文版插图由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_figures_en.py"><code>scripts/make_figures_en.py</code></a> 基于同一数值核与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/figure_en_translations.json"><code>figure_en_translations.json</code></a> 同步生成。附录 B 的 <code>ROOM_RESULTS.png</code> 单独保存在隔离环境房间仿真目录中。</p>
+<span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="3-复现全书-180-张编号图音频清单与交互实验室" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-7454d46efa">3. 复现全书 180 张编号图、音频清单与交互实验室</h2>
+<p>全书的 <strong>180 张编号插图</strong>（<code>fig01</code>–<code>fig180</code>）全部由 <strong>14 个</strong>无交互 Python 脚本确定性生成，并在 PNG 元数据中嵌入生成脚本、数值报告及音频清单摘要：其中 <code>fig01</code>–<code>fig126</code> 的英文版由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_figures_en.py"><code>scripts/make_figures_en.py</code></a> 基于同一数值核与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/figure_en_translations.json"><code>figure_en_translations.json</code></a> 同步生成，<code>fig127</code>–<code>fig180</code>（54 张教学直觉图）由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_pedagogy_figures.py"><code>scripts/make_pedagogy_figures.py</code></a> 原生双语输出中英双版。附录 B 的 <code>ROOM_RESULTS.png</code> 单独保存在隔离环境房间仿真目录中。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（生成脚本 / 覆盖图号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -611,20 +612,34 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td style="text-align: right;">39</td>
 <td>委托 <code>concept_figures_part1.py</code>（<code>88</code>–<code>101</code>）、<code>part2.py</code>（<code>102</code>–<code>115</code>）、<code>part3.py</code>（<code>116</code>–<code>126</code>）生成全书概念与几何原理图</td>
 </tr>
+<tr>
+<td><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_pedagogy_figures.py"><code>scripts/make_pedagogy_figures.py</code></a></td>
+<td><code>fig127</code>–<code>fig180</code></td>
+<td style="text-align: right;">54</td>
+<td>委托 <code>pedagogy_figures_part1.py</code>（<code>127</code>–<code>140</code>）、<code>part2.py</code>（<code>141</code>–<code>154</code>）、<code>part3.py</code>（<code>155</code>–<code>168</code>）、<code>part4.py</code>（<code>169</code>–<code>180</code>）原生双语生成全书教学直觉图</td>
+</tr>
 </tbody>
 </table></div>
-<pre><code class="language-bash"># 按需重画概念图（支持 --part 1 / 2 / 3 或 --only fig88）与英文版全套插图
+<pre><code class="language-bash"># 按需重画概念图、教学直觉图（支持 --part 与 --only）与英文版 fig01–fig126
 .venv/bin/python scripts/make_concept_figures.py
 .venv/bin/python scripts/make_figures_en.py
+.venv/bin/python scripts/make_pedagogy_figures.py --part 1,2,3,4 --lang both
+
+# 只读核验 12 组 53 段真实音频听诊室与 6 个浏览器交互实验室
+.venv/bin/python scripts/make_real_audio_clinic.py --check
+.venv/bin/python scripts/labs/build_labs.py --check
+node assets/readme/lab/export-lab.mjs --check
 </code></pre>
-<p><strong>32 套音频清单（共 283 段 WAV）分层结构：</strong></p>
+<p><strong>32 套发布音频清单（共 283 段 WAV）及配套真实听诊与交互资产：</strong></p>
 <ul>
 <li><strong>主音频清单（1 套，109 段 WAV）</strong>：<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json"><code>ch00/audio/MANIFEST.json</code></a>，按章归档 27 组数学合成音频，由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/examples/generate_audio_samples.py"><code>generate_audio_samples.py</code></a> 统一生成与 <code>--check</code> 只读核验。</li>
 <li><strong>分章独立合成清单（29 套，152 段 WAV）</strong>：覆盖第 1～15 章与附录 A/B 的专题实验（如双耳线索、有限窗 STFT 卷积、扫频反卷积、多频几何、基线标定、相干反射、宽带聚焦、导数/相位/双耳波束、APA、播放增益尾声、MINT、到达延迟、掩码/CSS/GSS、移动追踪、噪声失配、坏麦重建、场景选型、成像快拍、分布式 17 样本、可穿戴 6 样本与近场距离气泡 6 样本），全部支持各自生成器的 <code>--check</code> 内存重放核验。</li>
 <li><strong>真实同步录音（1 套，4 段 WAV）</strong>：<a href="../real_audio/MANIFEST.json"><code>ch02/real_audio/MANIFEST.json</code></a>（DEMAND v1.0 NRIVER，CC BY-SA 3.0），由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/examples/prepare_real_recordings.py"><code>prepare_real_recordings.py --check</code></a> 离线核验。</li>
 <li><strong>隔离房间白噪声仿真（1 套，18 段 WAV + <code>ROOM_RESULTS.png</code>）</strong>：<a href="../room_audio/MANIFEST.json"><code>appendix_b/room_audio/MANIFEST.json</code></a>，在 <code>$PRA_VENV</code> 中生成，由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/examples/check_room_assets.py"><code>check_room_assets.py</code></a> 离线只读核验。</li>
+<li><strong>真实音频听诊室（12 组，53 段 WAV + 53 张波形/语谱 WebP）</strong>：<a href="../../assets/real_audio_clinic/MANIFEST.json"><code>assets/real_audio_clinic/MANIFEST.json</code></a>（Apache-2.0 / CC-BY-4.0 真实语音、真实 RIR/HRIR 与噪声源经各章纯 NumPy 核处理），由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_real_audio_clinic.py"><code>scripts/make_real_audio_clinic.py</code></a> 管理并支持 <code>--check</code> 逐字节与 DSP 指标核验。</li>
+<li><strong>6 个零安装浏览器交互实验室</strong>：<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md"><code>assets/readme/lab/README.md</code></a>（<code>array-lab.html</code>、<code>doa-lab.html</code>、<code>aec-lab.html</code>、<code>wpe-lab.html</code>、<code>tracking-lab.html</code>、<code>pipeline-lab.html</code> 及 3 段同源基准 WAV），支持 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/labs/build_labs.py"><code>scripts/labs/build_labs.py</code></a> <code>--check</code> 与 <code>node assets/readme/lab/export-lab.mjs --check</code> 只读核验。</li>
 </ul>
-<p>全部 283 段音频的试听播放器、分章实验解读与逐套 <code>--check</code> 命令索引统一见 <a href="05_exercises_and_audio.html">章节代码练习与音频实验手册</a>。</p>
+<p>全部 283 段发布音频的试听播放器、分章实验解读与逐套 <code>--check</code> 命令索引统一见 <a href="05_exercises_and_audio.html">章节代码练习与音频实验手册</a>。</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="2-pinned-commits-and-local-worktrees" class="anchor-alias" aria-hidden="true"></span><span id="2-固定提交与本地文件" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c8f62b2f38" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dfcb5e4ffd" class="anchor-alias" aria-hidden="true"></span><span id="4-上游源码获取sourceslockjson-共-129-个锁定项目" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-90a5418e92">4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）</h2>
 <p>第三方参考仓库的官方地址、精确锁定提交、许可标识与稀疏选集规则全部登记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（共 <strong>129 个 Git 项目</strong>）；另有 2 项非 Git 官方归档（HARKTOOL5 3.5.0 与 Vo RFS 追踪源码）登记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/ARCHIVE_SOURCES.lock.json"><code>ARCHIVE_SOURCES.lock.json</code></a>。获取工具的使用细节与排除规则见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/upstream/README.md"><code>upstream/README.md</code></a>，完整第三方版权与许可声明见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</p>
 <pre><code class="language-bash">.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --list
@@ -1034,9 +1049,9 @@ $PRA_VENV/bin/python -m codes.chapters.ch05.examples.audit_upstream_beamformers 
 </code></pre>
 <p>仅当两套候选共享完全相同的输入、评分窗与算法延迟口径时，才可进入横向性能对比；硬件验收须分开测量冷启动、稳态帧耗时、P99.9 与实测最大帧耗时、峰值内存及功耗状态——平均实时系数小于 1 仍可能出现连续帧超时。更多工业接口细则见 <a href="03_industrial_deployment.html">工业部署与评测</a>。</p>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
-</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-dc4f3bc5ff">2. 统一契约与核验约定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 历史锁表快照与延续核验</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-a4b3c3136f">3. 复现全书 126 张编号图与 32 套音频清单</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-90a5418e92">4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 导读推荐的两个核心源码入口：WASN 与 LibriCSS</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 openMHA 与 2026-11-17 新增的 13 项纯文本参考选集</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-8d0d8028ce">5. 按章节排列的上游契约审计入口（第 1～15 章与附录 A/B）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 第 5 章波束形成与第 12 章声学成像原源码边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 第 13 章分布式协同源码核查与原函数对照</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-3">5.3 附录 A 线性求解器与附录 B 研究任务及 TAC 静态契约</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b62a693ad3">6. 外部真实录音与原生 C/C++ 独立复现</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-c317881406">1. 快速上手：环境配置与三条核验命令</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-dc4f3bc5ff">2. 统一契约与核验约定</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 历史锁表快照与延续核验</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-7454d46efa">3. 复现全书 180 张编号图、音频清单与交互实验室</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-90a5418e92">4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 导读推荐的两个核心源码入口：WASN 与 LibriCSS</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 openMHA 与 2026-11-17 新增的 13 项纯文本参考选集</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-8d0d8028ce">5. 按章节排列的上游契约审计入口（第 1～15 章与附录 A/B）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 第 5 章波束形成与第 12 章声学成像原源码边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 第 13 章分布式协同源码核查与原函数对照</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-3">5.3 附录 A 线性求解器与附录 B 研究任务及 TAC 静态契约</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-b62a693ad3">6. 外部真实录音与原生 C/C++ 独立复现</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  const peerFragments = new Map([["appendix-b-reproduction","appendix-b-reproduction"],["appendix-solver-contracts","appendix-solver-contracts"],["beamforming-current-contracts","beamforming-current-contracts"],["distributed-reproduction","distributed-reproduction"],["historical-source-bindings","historical-source-bindings"],["imaging-author-source","imaging-author-source"],["overview-source-entrypoints","overview-source-entrypoints"],["sec-2-1","sec-2-1"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-u-515383f30b","sec-u-461e6c3a88"],["sec-u-8d0d8028ce","sec-u-95c363194a"],["sec-u-90a5418e92","sec-u-e35e5c05af"],["sec-u-a4b3c3136f","sec-u-9ddb55136a"],["sec-u-b62a693ad3","sec-u-943678e394"],["sec-u-c317881406","sec-u-4f7683f699"],["sec-u-dc4f3bc5ff","sec-u-47c5a75283"],["tac-contracts","tac-contracts"]]);
+  const peerFragments = new Map([["appendix-b-reproduction","appendix-b-reproduction"],["appendix-solver-contracts","appendix-solver-contracts"],["beamforming-current-contracts","beamforming-current-contracts"],["distributed-reproduction","distributed-reproduction"],["historical-source-bindings","historical-source-bindings"],["imaging-author-source","imaging-author-source"],["overview-source-entrypoints","overview-source-entrypoints"],["sec-2-1","sec-2-1"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-u-515383f30b","sec-u-461e6c3a88"],["sec-u-7454d46efa","sec-u-79007d5cc7"],["sec-u-8d0d8028ce","sec-u-95c363194a"],["sec-u-90a5418e92","sec-u-e35e5c05af"],["sec-u-b62a693ad3","sec-u-943678e394"],["sec-u-c317881406","sec-u-4f7683f699"],["sec-u-dc4f3bc5ff","sec-u-47c5a75283"],["tac-contracts","tac-contracts"]]);
   for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
     el.dataset.trackTierNum = el.dataset.trackTier;
     el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';

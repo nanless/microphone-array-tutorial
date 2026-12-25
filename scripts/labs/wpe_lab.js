@@ -728,6 +728,8 @@
       subtitle: "16 kHz / 2.5 s 实时 STFT-WPE 仿真（窗长 32 ms、帧移 8 ms）：观察保护间隔 Δ 如何把房间冲激响应切成「直达声 / 保护豁免 / 预测剥离」三段，对比语谱图静音缝隙与 A/B 听感。",
       chapterLabel: "阅读第 7 章：盲去混响与 WPE →",
       presetLabel: "教学预设",
+      presetSep: "：",
+      rangeSep: "～",
       presets: [
         { id: "recommended", label: "推荐配置 (T60=0.6s, Δ=3, K=6)" },
         { id: "zero_delta", label: "致命反例：Δ=0 吃掉直达元音" },
@@ -780,12 +782,14 @@
       subtitle: "16 kHz / 2.5 s real-time STFT-WPE (32 ms window, 8 ms hop): watch Δ partition the room impulse response into direct, guard, and prediction zones, then compare spectrograms and A/B audio.",
       chapterLabel: "Read Chapter 7: Blind Dereverberation & WPE →",
       presetLabel: "Teaching Presets",
+      presetSep: ":",
+      rangeSep: "–",
       presets: [
         { id: "recommended", label: "Recommended (T60=0.6s, Δ=3, K=6)" },
         { id: "zero_delta", label: "Counterexample: Δ=0 Eats Direct Vowels" },
         { id: "large_delta", label: "Oversized Δ Misses Early Tail" }
       ],
-      t60Label: "Reverberation Time T60",
+      t60Label: "Reverb Time T60",
       deltaLabel: "Prediction Delay Δ",
       tapsLabel: "Prediction Taps K",
       itersLabel: "IRLS Iterations",
@@ -793,7 +797,7 @@
       wlsOn: "Weighted WLS (Standard WPE)",
       olsMode: "Unweighted OLS (Equal Weights)",
       unitSec: "s",
-      unitFrames: "frames",
+      unitFrames: "fr",
       unitRounds: "iters",
       metricDirect: "Direct Preservation",
       metricTail: "Late Tail Attenuation",
@@ -832,6 +836,14 @@
     recommended: { t60: 0.60, delta: 3, taps: 6, iterations: 3, weighted: true },
     zero_delta:  { t60: 0.60, delta: 0, taps: 6, iterations: 2, weighted: true },
     large_delta: { t60: 0.60, delta: 6, taps: 4, iterations: 3, weighted: true }
+  };
+
+  const PARAM_SCHEMA = {
+    t60:   { type: "number",  default: 0.60, min: 0.15, max: 0.90 },
+    delta: { type: "number",  default: 3,    min: 0,    max: 6,  integer: true },
+    taps:  { type: "number",  default: 6,    min: 1,    max: 10, integer: true },
+    iters: { type: "number",  default: 3,    min: 1,    max: 3,  integer: true },
+    wls:   { type: "boolean", default: true }
   };
 
   // ---------- 7. 作用域化 CSS 注入 ----------
@@ -892,13 +904,13 @@
 .masp-wpe-lab button.wpe-btn.warn[aria-pressed="true"] { background: var(--b); border-color: var(--b); }
 .masp-wpe-lab .wpe-ctrl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 0.75rem 1rem;
-  align-items: start;
+  align-items: stretch;
 }
-.masp-wpe-lab .wpe-ctrl { display: flex; flex-direction: column; gap: 0.32rem; }
-.masp-wpe-lab .wpe-ctrl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.85rem; font-weight: 650; color: #26292E; gap: 0.4rem; }
-.masp-wpe-lab .wpe-ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--a); font-weight: 700; }
+.masp-wpe-lab .wpe-ctrl { display: flex; flex-direction: column; justify-content: space-between; gap: 0.32rem; }
+.masp-wpe-lab .wpe-ctrl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.83rem; font-weight: 650; color: #26292E; gap: 0.35rem; white-space: nowrap; }
+.masp-wpe-lab .wpe-ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--a); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 .masp-wpe-lab input[type="range"] { width: 100%; accent-color: var(--a); cursor: pointer; margin: 0.15rem 0; }
 .masp-wpe-lab .wpe-mode-toggle { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .masp-wpe-lab .wpe-metrics {
@@ -978,9 +990,9 @@
   // ---------- 9. Canvas 绘图：RIR 三段物理时间轴 & 并排对数语谱图 ----------
   function drawRirTimeline(canvas, sim, t) {
     const wrapW = canvas.parentElement ? Math.max(280, canvas.parentElement.clientWidth - 12) : 820;
-    const targetH = 215;
+    const targetH = 222;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 46, r: 16, t: 34, b: 34 };
+    const pad = { l: 46, r: 16, t: 34, b: 38 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -1098,7 +1110,7 @@
       if (pX1 - pX0 > 46) {
         ctx.fillStyle = "#1F5A92";
         ctx.textAlign = "center";
-        ctx.fillText("K=" + taps + " (" + guardMs.toFixed(0) + "～" + predEndMs.toFixed(0) + "ms)", (pX0 + pX1) * 0.5, pad.t + 6);
+        ctx.fillText("K=" + taps + " (" + guardMs.toFixed(0) + t.rangeSep + predEndMs.toFixed(0) + "ms)", (pX0 + pX1) * 0.5, pad.t + 6);
       }
     }
 
@@ -1114,7 +1126,8 @@
       ctx.fillText(String(ms), xMap(ms), pad.t + ph + 5);
     }
     ctx.textAlign = "right";
-    ctx.fillText(t.axisTimeMs, pad.l + pw, h - 5);
+    ctx.textBaseline = "bottom";
+    ctx.fillText(t.axisTimeMs, pad.l + pw, h - 4);
 
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -1147,7 +1160,7 @@
     const wrapW = canvas.parentElement ? Math.max(240, canvas.parentElement.clientWidth - 10) : 390;
     const targetH = 210;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 38, r: 10, t: 10, b: 30 };
+    const pad = { l: 38, r: 16, t: 10, b: 30 };
     const pw = Math.max(80, Math.floor(w - pad.l - pad.r));
     const ph = Math.max(80, Math.floor(h - pad.t - pad.b));
 
@@ -1209,10 +1222,10 @@
       ctx.fillText(khz + "k", pad.l - 5, yy);
     }
 
-    ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (let s = 0; s <= 2.5; s += 0.5) {
       const xx = pad.l + (s / DURATION_SEC) * pw;
+      ctx.textAlign = Math.abs(s - DURATION_SEC) < 1e-6 ? "right" : "center";
       ctx.fillText(s.toFixed(1) + "s", xx, pad.t + ph + 5);
     }
   }
@@ -1240,10 +1253,28 @@
       if (qs.has("delta")) state.delta = Math.round(clamp(Number(qs.get("delta")), 0, 6));
       if (qs.has("taps")) state.taps = Math.round(clamp(Number(qs.get("taps")), 1, 10));
       if (qs.has("iters")) state.iterations = Math.round(clamp(Number(qs.get("iters")), 1, 3));
-      if (qs.has("wls")) state.weighted = qs.get("wls") !== "0";
+      if (qs.has("wls")) state.weighted = qs.get("wls") !== "0" && qs.get("wls") !== "false";
     }
 
-    let activePreset = "recommended";
+    function detectPreset(st) {
+      const ids = Object.keys(PRESETS);
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const p = PRESETS[id];
+        if (
+          Math.abs(st.t60 - p.t60) < 1e-3 &&
+          st.delta === p.delta &&
+          st.taps === p.taps &&
+          st.iterations === p.iterations &&
+          st.weighted === p.weighted
+        ) {
+          return id;
+        }
+      }
+      return "";
+    }
+
+    let activePreset = detectPreset(state);
     let activeTrack = "dereverb";
     let currentSim = null;
     const blobUrls = {};
@@ -1288,13 +1319,13 @@
         onCopyLink: function (btn) {
           syncUrlState();
           if (typeof ui.copyShareLink === "function") {
-            ui.copyShareLink({
-              t60: state.t60.toFixed(2),
+            ui.copyShareLink(btn, {
+              t60: state.t60,
               delta: state.delta,
               taps: state.taps,
               iters: state.iterations,
-              wls: state.weighted ? 1 : 0
-            }, btn);
+              wls: state.weighted
+            }, PARAM_SCHEMA);
           }
         }
       });
@@ -1387,7 +1418,7 @@
       setKpi("direct", m.directPreservationPct.toFixed(1) + "%", m.directPreservationPct >= 75 ? "good" : (m.directPreservationPct < 40 ? "warn" : "info"));
       setKpi("tail", (m.lateTailAttenDb >= 0 ? "+" : "") + m.lateTailAttenDb.toFixed(1) + " dB", m.lateTailAttenDb >= 6 ? "good" : (m.lateTailAttenDb < 2.5 ? "warn" : "info"));
       setKpi("clarity", (m.clarityGainDb >= 0 ? "+" : "") + m.clarityGainDb.toFixed(1) + " dB", m.clarityGainDb >= 4 ? "good" : (m.clarityGainDb < 1.5 ? "warn" : "info"));
-      setKpi("window", m.guardMs.toFixed(0) + "～" + m.predEndMs.toFixed(0) + " ms", state.delta === 0 ? "warn" : "info");
+      setKpi("window", m.guardMs.toFixed(0) + t.rangeSep + m.predEndMs.toFixed(0) + " ms", state.delta === 0 ? "warn" : "info");
 
       const diagEl = q("[data-diag]");
       diagEl.textContent = t.diag[m.diagCode] || t.diag.balanced;
@@ -1448,7 +1479,7 @@
           ${headerHtml}
           <section class="wpe-card">
             <div class="wpe-presets" role="group" aria-label="${escHtml(t.presetLabel)}">
-              <span class="wpe-preset-tag">${escHtml(t.presetLabel)}：</span>
+              <span class="wpe-preset-tag">${escHtml(t.presetLabel + t.presetSep)}</span>
               ${t.presets.map((p) => `<button type="button" class="wpe-btn${p.id !== "recommended" ? " warn" : ""}" data-preset="${escHtml(p.id)}" aria-pressed="${p.id === activePreset ? "true" : "false"}">${escHtml(p.label)}</button>`).join("")}
             </div>
 

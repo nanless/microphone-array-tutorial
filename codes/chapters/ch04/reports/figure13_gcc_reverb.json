@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generator": "scripts/make_figures.py::gcc_reverb_statistics",
-  "generator_sha256": "7639c7eb81fad35f19b6fec2cc2b8f6ca3c373fadba7db3bb54869425896c9f2",
+  "generator_sha256": "88692f60a034fe8e6ee82da79a009350c502571a516cfe4ed11077e034b4be69",
   "environment": {
     "python": "3.13.12",
     "numpy": "2.5.3"

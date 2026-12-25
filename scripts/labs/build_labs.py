@@ -69,8 +69,20 @@ def _safe_inline_css(code: str, source_name: str) -> str:
     return code.rstrip() + "\n"
 
 
+FAVICON_DATA_URI = (
+    "data:image/svg+xml,"
+    "%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E"
+    "%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'7'%20fill%3D'%231F5A92'%2F%3E"
+    "%3Ccircle%20cx%3D'9'%20cy%3D'16'%20r%3D'2.5'%20fill%3D'%23FAF8F3'%2F%3E"
+    "%3Ccircle%20cx%3D'16'%20cy%3D'16'%20r%3D'2.5'%20fill%3D'%23FAF8F3'%2F%3E"
+    "%3Ccircle%20cx%3D'23'%20cy%3D'16'%20r%3D'2.5'%20fill%3D'%23FAF8F3'%2F%3E"
+    "%3Cpath%20d%3D'M9%2010c4-4%2010-4%2014%200M11%2022c3%203%207%203%2010%200'%20fill%3D'none'%20stroke%3D'%23E8B478'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%2F%3E"
+    "%3C%2Fsvg%3E"
+)
+
+
 def render_lab_html(spec: dict[str, str], css: str, dsp_js: str, ui_js: str, lab_js: str) -> bytes:
-    title = f"{spec['title_zh']} / {spec['title_en']}"
+    title = f"{spec['title_zh']} — {spec['title_en']}"
     extra_css_path = LABS_DIR / f"{spec['id']}_lab.css"
     extra_css = ""
     if extra_css_path.is_file():
@@ -82,6 +94,7 @@ def render_lab_html(spec: dict[str, str], css: str, dsp_js: str, ui_js: str, lab
         "<head>\n"
         "<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        f"<link rel=\"icon\" type=\"image/svg+xml\" href=\"{FAVICON_DATA_URI}\">\n"
         f"<title>{escape(title)}</title>\n"
         "<style>\n"
         f"{css}{extra_css}"

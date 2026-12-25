@@ -430,12 +430,340 @@ def heading_records(heads: list[tuple[int, str]]) -> list[tuple[int, str, str, s
     return records
 
 
+_TEX_GREEK: dict[str, str] = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ",
+    "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η",
+    "theta": "θ", "vartheta": "θ", "iota": "ι", "kappa": "κ",
+    "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ",
+    "pi": "π", "varpi": "π", "rho": "ρ", "varrho": "ρ",
+    "sigma": "σ", "varsigma": "σ", "tau": "τ", "upsilon": "υ",
+    "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ",
+    "Xi": "Ξ", "Pi": "Π", "Sigma": "Σ", "Upsilon": "Υ",
+    "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+}
+
+_TEX_SYMBOLS: dict[str, str] = {
+    **_TEX_GREEK,
+    "ell": "ℓ", "infty": "∞", "partial": "∂", "nabla": "∇",
+    "circ": "°", "deg": "deg",
+    "pm": "±", "mp": "∓", "times": "×", "cdot": "·", "cdots": "⋯",
+    "ldots": "…", "dots": "…", "div": "÷",
+    "odot": "⊙", "otimes": "⊗", "oplus": "⊕", "diamond": "◇",
+    "star": "⋆", "ast": "*", "dagger": "†", "top": "ᵀ", "perp": "⊥",
+    "angle": "∠", "propto": "∝", "approx": "≈", "sim": "~",
+    "simeq": "≃", "cong": "≅", "equiv": "≡",
+    "ne": "≠", "neq": "≠", "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥",
+    "ll": "≪", "gg": "≫", "succ": "≻", "succeq": "⪰", "prec": "≺", "preceq": "⪯",
+    "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆",
+    "cup": "∪", "cap": "∩", "forall": "∀", "exists": "∃",
+    "to": "→", "rightarrow": "→", "leftarrow": "←", "leftrightarrow": "↔",
+    "Rightarrow": "⇒", "implies": "⇒", "Leftrightarrow": "⇔", "iff": "⇔", "mapsto": "↦",
+    "sum": "Σ", "prod": "Π", "int": "∫",
+    "lvert": "|", "rvert": "|", "vert": "|", "mid": "|",
+    "lVert": "‖", "rVert": "‖",
+    "langle": "⟨", "rangle": "⟩",
+    "lfloor": "⌊", "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉",
+    "arg": "arg", "max": "max", "min": "min", "sup": "sup", "inf": "inf",
+    "log": "log", "ln": "ln", "exp": "exp",
+    "sin": "sin", "cos": "cos", "tan": "tan",
+    "arcsin": "arcsin", "arccos": "arccos", "arctan": "arctan",
+    "sinh": "sinh", "cosh": "cosh", "tanh": "tanh",
+    "det": "det", "dim": "dim", "ker": "ker", "lim": "lim",
+    "Re": "Re", "Im": "Im", "sinc": "sinc",
+    "quad": " ", "qquad": " ",
+}
+
+_BLACKBOARD_MAP: dict[str, str] = {
+    "R": "ℝ", "C": "ℂ", "Z": "ℤ", "N": "ℕ", "E": "𝔼", "Q": "ℚ",
+}
+
+_SUPERSCRIPT_MAP: dict[str, str] = {
+    "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+    "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+    "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
+    "n": "ⁿ", "i": "ⁱ", "H": "ᴴ", "T": "ᵀ", "ᵀ": "ᵀ",
+    "°": "°", "*": "*",
+}
+
+_TEX_UNWRAP_CMDS = (
+    "mathrm", "mathbf", "boldsymbol", "bm", "mathit", "mathcal", "mathfrak",
+    "mathsf", "mathtt", "text", "textrm", "textbf", "textit",
+    "operatorname*", "operatorname", "vec", "boldsymbol", "mathbin", "mathrel",
+)
+
+_TEX_DROP_CMDS = (
+    "left", "right", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr",
+    "big", "Big", "bigg", "Bigg", "displaystyle", "textstyle", "scriptstyle",
+    "limits", "nolimits", "phantom", "strut",
+)
+
+
+def _read_tex_arg(s: str, pos: int) -> tuple[str, int] | None:
+    """Read one TeX argument at `pos`: either `{...}` (balanced) or a single token."""
+    n = len(s)
+    while pos < n and s[pos].isspace():
+        pos += 1
+    if pos >= n:
+        return None
+    if s[pos] == "{":
+        depth = 0
+        start = pos + 1
+        i = pos
+        while i < n:
+            ch = s[i]
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return s[start:i], i + 1
+            i += 1
+        return s[start:], n
+    if s[pos] == "\\":
+        m = re.match(r"\\[a-zA-Z]+\*?|\\.", s[pos:])
+        if m:
+            return m.group(0), pos + len(m.group(0))
+    return s[pos], pos + 1
+
+
+def _replace_tex_unary(s: str, cmd: str, transform) -> str:
+    """Replace all occurrences of `\\cmd{arg}` or `\\cmd token` using balanced braces."""
+    pat = re.compile(r"\\" + re.escape(cmd) + r"(?![a-zA-Z])")
+    out: list[str] = []
+    pos = 0
+    while True:
+        m = pat.search(s, pos)
+        if not m:
+            out.append(s[pos:])
+            break
+        out.append(s[pos:m.start()])
+        parsed = _read_tex_arg(s, m.end())
+        if parsed is None:
+            pos = m.end()
+            continue
+        arg, next_pos = parsed
+        res = transform(arg)
+        if res and res[0].isalpha() and out and re.search(r"\\[a-zA-Z]+$", out[-1]):
+            out.append(" ")
+        out.append(res)
+        pos = next_pos
+    return "".join(out)
+
+
+def _replace_tex_binary(s: str, cmd: str, transform) -> str:
+    """Replace all occurrences of `\\cmd{a}{b}` using balanced braces."""
+    pat = re.compile(r"\\" + re.escape(cmd) + r"(?![a-zA-Z])")
+    out: list[str] = []
+    pos = 0
+    while True:
+        m = pat.search(s, pos)
+        if not m:
+            out.append(s[pos:])
+            break
+        out.append(s[pos:m.start()])
+        first = _read_tex_arg(s, m.end())
+        if first is None:
+            pos = m.end()
+            continue
+        a, p1 = first
+        second = _read_tex_arg(s, p1)
+        if second is None:
+            out.append(a)
+            pos = p1
+            continue
+        b, p2 = second
+        res = transform(a, b)
+        if res and res[0].isalpha() and out and re.search(r"\\[a-zA-Z]+$", out[-1]):
+            out.append(" ")
+        out.append(res)
+        pos = p2
+    return "".join(out)
+
+
+def _tex_fragment_to_unicode(expr: str) -> str:
+    """Convert an inline/display TeX math fragment into clean human-readable Unicode."""
+    s = expr.strip()
+    if not s:
+        return ""
+    s = re.sub(r"\\tag\{[^}]*\}", "", s)
+    s = re.sub(r"\\label\{[^}]*\}", "", s)
+    s = re.sub(r"\\begin\{[a-zA-Z*]+\}(?:\[[^\]]*\])?", " ", s)
+    s = re.sub(r"\\end\{[a-zA-Z*]+\}", " ", s)
+    s = s.replace(r"\\", ", ").replace("&", " ")
+
+    # Drop sizing/layout commands
+    drop_pat = re.compile(r"\\(?:" + "|".join(_TEX_DROP_CMDS) + r")(?![a-zA-Z])")
+    s = drop_pat.sub("", s)
+
+    # Escaped punctuation / spacing commands
+    s = s.replace(r"\|", "‖").replace(r"\{", "{").replace(r"\}", "}").replace(r"\%", "%")
+    s = re.sub(r"\\[,;:!\s]", " ", s)
+
+    # Recursive passes to unwrap nested structures cleanly
+    for _ in range(4):
+        prev = s
+        s = _replace_tex_unary(
+            s, "mathbb", lambda a: "".join(_BLACKBOARD_MAP.get(ch, ch) for ch in a.strip())
+        )
+        for cmd in _TEX_UNWRAP_CMDS:
+            if "\\" + cmd in s:
+                s = _replace_tex_unary(s, cmd, lambda a: a)
+
+        def _fmt_accent(ch_comb: str):
+            def _fn(a: str) -> str:
+                inner = _tex_fragment_to_unicode(a).strip()
+                if len(inner) == 1:
+                    return inner + ch_comb
+                return inner
+            return _fn
+
+        for cmd, comb in (
+            ("widehat", "\u0302"), ("hat", "\u0302"),
+            ("widetilde", "\u0303"), ("tilde", "\u0303"),
+            ("overline", "\u0304"), ("bar", "\u0304"),
+            ("dot", "\u0307"),
+        ):
+            if "\\" + cmd in s:
+                s = _replace_tex_unary(s, cmd, _fmt_accent(comb))
+
+        def _fmt_frac(num: str, den: str) -> str:
+            na = _tex_fragment_to_unicode(num).strip()
+            nb = _tex_fragment_to_unicode(den).strip()
+            if re.search(r"[+\-\s]", na) and not (na.startswith("(") and na.endswith(")")):
+                na = f"({na})"
+            if re.search(r"[+\-\s/]", nb) and not (nb.startswith("(") and nb.endswith(")")):
+                nb = f"({nb})"
+            return f"{na}/{nb}"
+
+        for cmd in ("dfrac", "tfrac", "frac"):
+            if "\\" + cmd in s:
+                s = _replace_tex_binary(s, cmd, _fmt_frac)
+
+        if r"\sqrt" in s:
+            s = re.sub(r"\\sqrt\[([^\]]+)\]", r"^\1\\sqrt", s)
+            def _fmt_sqrt(arg: str) -> str:
+                inner = _tex_fragment_to_unicode(arg).strip()
+                if len(inner) <= 2 and not re.search(r"[+\-\s/]", inner):
+                    return f"√{inner}"
+                return f"√({inner})"
+            s = _replace_tex_unary(s, "sqrt", _fmt_sqrt)
+
+        if s == prev:
+            break
+
+    # Map named symbols and Greek letters
+    def _sub_cmd(m: re.Match[str]) -> str:
+        name = m.group(1)
+        if name in _TEX_SYMBOLS:
+            return _TEX_SYMBOLS[name]
+        return name
+
+    s = re.sub(r"\\([a-zA-Z]+)", _sub_cmd, s)
+
+    # Normalize common superscripts (e.g. ^\circ -> °, ^2 -> ², ^\top -> ᵀ, ^H -> ᴴ, ^{-1} -> ⁻¹)
+    def _fmt_sup(raw_sup: str) -> str:
+        cleaned = raw_sup.strip().replace(" ", "")
+        if not cleaned:
+            return ""
+        if cleaned == "°":
+            return "°"
+        if all(ch in _SUPERSCRIPT_MAP for ch in cleaned):
+            return "".join(_SUPERSCRIPT_MAP[ch] for ch in cleaned)
+        return f"^{cleaned}" if len(cleaned) == 1 else f"^({cleaned})"
+
+    # Handle ^{...} and ^x
+    pos = 0
+    sup_out: list[str] = []
+    while pos < len(s):
+        if s[pos] == "^":
+            parsed = _read_tex_arg(s, pos + 1)
+            if parsed is not None:
+                arg, next_pos = parsed
+                sup_out.append(_fmt_sup(arg))
+                pos = next_pos
+                continue
+        sup_out.append(s[pos])
+        pos += 1
+    s = "".join(sup_out)
+
+    # Normalize subscripts: unwrap simple _{...} -> _...
+    pos = 0
+    sub_out: list[str] = []
+    while pos < len(s):
+        if s[pos] == "_":
+            parsed = _read_tex_arg(s, pos + 1)
+            if parsed is not None:
+                arg, next_pos = parsed
+                inner = arg.strip()
+                if inner:
+                    if re.fullmatch(r"[A-Za-z0-9α-ωΑ-ΩℓεφθμτσκρξηλνπγδβΩΔ,]+", inner):
+                        sub_out.append("_" + inner)
+                    else:
+                        sub_out.append("_(" + inner + ")")
+                pos = next_pos
+                continue
+        sub_out.append(s[pos])
+        pos += 1
+    s = "".join(sub_out)
+
+    # Clean leftover TeX grouping braces while preserving set-notation braces when non-empty with commas/pipes
+    s = s.replace("{", "").replace("}", "")
+    s = re.sub(r"\s*([°ᵀᴴ⁰¹²³⁴⁵⁶⁷⁸⁹])\b", r"\1", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    # Tighten spacing around parentheses/brackets inside math
+    s = re.sub(r"\(\s+", "(", s)
+    s = re.sub(r"\s+\)", ")", s)
+    s = re.sub(r"\[\s+", "[", s)
+    s = re.sub(r"\s+\]", "]", s)
+    s = re.sub(r"\s+,", ",", s)
+    return s
+
+
+def clean_math_preview(text: str) -> str:
+    """Convert inline/display TeX in preview titles & summaries into readable Unicode with 0 raw `$`."""
+    if not text:
+        return ""
+    # Protect escaped currency dollar signs `\$`
+    currency_sentinel = "\u0000CUR\u0000"
+    s = text.replace(r"\$", currency_sentinel)
+
+    # Convert display $$...$$ and inline $...$
+    s = re.sub(
+        r"\$\$([\s\S]*?)\$\$",
+        lambda m: " " + _tex_fragment_to_unicode(m.group(1)) + " ",
+        s,
+    )
+    s = re.sub(
+        r"\$([^$\n]+?)\$",
+        lambda m: _tex_fragment_to_unicode(m.group(1)),
+        s,
+    )
+
+    # If any stray/unpaired `$` or raw TeX command remains (e.g. from broken excerpts), clean it too
+    if "$" in s:
+        s = s.replace("$", "")
+    if "\\" in s:
+        s = _tex_fragment_to_unicode(s)
+
+    s = s.replace(currency_sentinel, "$")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
 def plain_excerpt(text: str, max_len: int = 160) -> str:
-    """Strip Markdown links/markup while keeping math and readable symbols."""
+    """Strip Markdown links/markup and convert math into clean Unicode before truncating."""
     s = re.sub(r"<[^>]+>", " ", text)
     s = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
-    s = re.sub(r"[`*_]", "", s)
+    # Strip Markdown bold/italic/code fences outside math before math conversion
+    protected, tokens = _shield_math_simple(s)
+    protected = re.sub(r"[`*_~]", "", protected)
+    s = _restore_math_simple(protected, tokens)
+    s = clean_math_preview(s)
     s = re.sub(r"\s+", " ", s).strip()
     if len(s) > max_len:
         s = s[: max_len - 1].rstrip() + "…"
@@ -443,12 +771,13 @@ def plain_excerpt(text: str, max_len: int = 160) -> str:
 
 
 def strip_tex_for_search(tex: str) -> str:
-    """Turn LaTeX expressions into searchable plain keywords without destroying symbols."""
+    """Turn LaTeX expressions into searchable plain keywords (keeping Greek Latin names & symbols)."""
     s = re.sub(r"\\tag\{[^}]*\}", " ", tex)
     s = re.sub(r"\\(?:begin|end)\{[^}]*\}", " ", s)
-    s = re.sub(r"\\(?:mathrm|mathbf|boldsymbol|vec|hat|bar|tilde|operatorname|text|mathcal)\{([^}]*)\}", r"\1", s)
-    s = re.sub(r"\\[a-zA-Z]+", " ", s)
-    s = re.sub(r"[{}\[\]\\&^_~]", " ", s)
+    s = re.sub(r"\\(?:mathrm|mathbf|boldsymbol|vec|hat|bar|tilde|operatorname|text|mathcal|mathbb)\{([^}]*)\}", r"\1", s)
+    # Keep Greek/operator command names (e.g. \beta -> beta, \theta -> theta) for ASCII recall
+    s = re.sub(r"\\([a-zA-Z]+)", lambda m: " " + m.group(1) + " " if m.group(1) in _TEX_GREEK or m.group(1) in ("sinc", "vec", "det", "sin", "cos", "log", "ln", "exp", "max", "min") else " ", s)
+    s = re.sub(r"[${}\[\]\\&^_~]", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -611,11 +940,13 @@ def build_audio_index(root: Path) -> dict[str, object]:
             ch_code: str,
             wav_disk_path: Path,
             group_obj: dict[str, object] | None = None,
+            origin_override: str | None = None,
+            is_real: bool = False,
         ) -> None:
             if not filename.endswith(".wav"):
                 return
             site_path = f"{site_prefix}/{filename}"
-            fs = rec.get("sample_rate_hz") or rec.get("sample_rate") or top_fs or 0
+            fs = rec.get("sample_rate_hz") or rec.get("sample_rate") or rec.get("fs") or top_fs or 0
             channels = rec.get("channels")
             samples = rec.get("samples") or rec.get("samples_per_channel") or rec.get("frames") or data.get("samples_per_channel") or data.get("samples")
             duration_s = rec.get("duration_s")
@@ -640,8 +971,18 @@ def build_audio_index(root: Path) -> dict[str, object]:
             windows = _extract_windows(win_source, int(fs or 0))
             if not windows and isinstance(rec.get("windows"), list):
                 windows = _extract_windows({"windows": rec["windows"]}, int(fs or 0))
+            if not windows and isinstance(rec.get("highlights"), list):
+                for hl in rec["highlights"]:
+                    if isinstance(hl, dict) and "start_s" in hl and "end_s" in hl:
+                        s0 = round(float(hl["start_s"]), 4)
+                        s1 = round(float(hl["end_s"]), 4)
+                        if math.isfinite(s0) and math.isfinite(s1) and s1 > s0:
+                            lbl = str(hl.get("label_en") or hl.get("label") or hl.get("label_zh") or "Highlight")
+                            windows.append({"label": lbl, "start_s": s0, "end_s": s1})
 
             extra_m = aux_samples.get(filename)
+            if isinstance(rec.get("metrics"), dict):
+                extra_m = {**(extra_m or {}), **rec["metrics"]}
             if isinstance(group_obj, dict):
                 stem = Path(filename).stem
                 for score_key in ("pcm_to_pcm_reference_scores", "float_truth_scores"):
@@ -651,6 +992,10 @@ def build_audio_index(root: Path) -> dict[str, object]:
                         break
 
             metrics = _extract_compact_metrics(rec, extra_m)
+            # Drop non-metric descriptive fields if present in real_audio_clinic records
+            for drop_k in ("id", "image", "image_sha256", "wav_bytes", "image_bytes", "fs", "title_zh", "title_en", "listen_note_zh", "listen_note_en"):
+                metrics.pop(drop_k, None)
+
             plot_meta = rec.get("plot_meta")
             if plot_meta is None and isinstance(top_plot_meta, dict):
                 plot_meta = top_plot_meta
@@ -661,8 +1006,25 @@ def build_audio_index(root: Path) -> dict[str, object]:
                     "image": "../assets/readme/cases/locata/levels.svg",
                     "image_en": "../assets/readme/cases/locata/levels-en.svg",
                 }
+            elif site_prefix == "../assets/real_audio_clinic" and isinstance(plot_meta, dict):
+                img_rel = str(rec.get("image") or "").lstrip("/")
+                x0_pct = float(plot_meta.get("plot_x0_pct", 0.0))
+                x1_pct = float(plot_meta.get("plot_x1_pct", 100.0))
+                plot_meta = {
+                    **plot_meta,
+                    "image": f"{site_prefix}/{img_rel}" if img_rel else "",
+                    "plot_box": [round(x0_pct / 100.0, 5), round(x1_pct / 100.0, 5)],
+                    "t_min": 0.0,
+                    "t_max": round(float(duration_s or 0.0), 4),
+                    "per_track": True,
+                }
 
             limits_txt = (group_obj.get("limits") if isinstance(group_obj, dict) else None) or top_limits
+            origin_txt = origin_override if origin_override is not None else top_origin
+            real_flag = bool(
+                is_real
+                or site_prefix in ("../assets/real_audio_clinic", "../assets/readme/cases/locata", "real_audio")
+            )
             entries[site_path] = _clean_finite({
                 "path": site_path,
                 "folder": site_prefix,
@@ -679,7 +1041,8 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 "windows": windows,
                 "metrics": metrics,
                 "plot_meta": plot_meta,
-                "origin": str(top_origin)[:200] if top_origin else "",
+                "is_real": real_flag,
+                "origin": str(origin_txt)[:200] if origin_txt else "",
                 "limits": str(limits_txt)[:280] if limits_txt else "",
             })
 
@@ -713,9 +1076,48 @@ def build_audio_index(root: Path) -> dict[str, object]:
             # e.g. assets/readme/cases/locata/MANIFEST.json
             for fname in data["files_sha256"]:
                 if str(fname).endswith(".wav"):
-                    register_file(str(fname), {}, group=default_group, ch_code=chapter, wav_disk_path=folder / str(fname))
+                    register_file(str(fname), {}, group=default_group, ch_code=chapter, wav_disk_path=folder / str(fname), is_real=True)
+        elif isinstance(data.get("clips"), list):
+            # assets/real_audio_clinic/MANIFEST.json (12 groups, 53 real audio clips + 53 WebP plots)
+            groups_by_id: dict[str, dict[str, object]] = {}
+            if isinstance(data.get("groups"), list):
+                for gobj in data["groups"]:
+                    if isinstance(gobj, dict) and gobj.get("group"):
+                        groups_by_id[str(gobj["group"])] = gobj
+            sources_map = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+            for clip in data["clips"]:
+                if not isinstance(clip, dict) or not clip.get("file"):
+                    continue
+                fname = str(clip["file"])
+                grp = str(clip.get("group") or default_group)
+                gobj = groups_by_id.get(grp)
+                ch_list = clip.get("chapters")
+                if isinstance(ch_list, list) and ch_list:
+                    first_ch = str(ch_list[0])
+                    ch_code = first_ch if first_ch.startswith("ch") else f"ch{first_ch}"
+                else:
+                    ch_code = chapter
+                origin_parts: list[str] = []
+                if isinstance(gobj, dict) and isinstance(gobj.get("source_keys"), list):
+                    for sk in gobj["source_keys"]:
+                        sinfo = sources_map.get(str(sk))
+                        if isinstance(sinfo, dict) and sinfo.get("dataset"):
+                            ds = str(sinfo["dataset"])
+                            if ds not in origin_parts:
+                                origin_parts.append(ds)
+                origin_str = "; ".join(origin_parts)
+                register_file(
+                    fname,
+                    clip,
+                    group=grp,
+                    ch_code=ch_code,
+                    wav_disk_path=folder / fname,
+                    group_obj=gobj,
+                    origin_override=origin_str,
+                    is_real=True,
+                )
         elif isinstance(data.get("cases"), list):
-            # Future extensibility: real_audio_clinic style
+            # Future extensibility: case-grouped manifests
             for case in data["cases"]:
                 if not isinstance(case, dict):
                     continue
@@ -1183,7 +1585,7 @@ def build_search_index(
             items.append({
                 "t": "sec",
                 "id": f"{html_url}#{primary}",
-                "title": text,
+                "title": clean_math_preview(text),
                 "sub": ch_label,
                 "url": f"{html_url}#{primary}",
                 "kw": f"h{lvl} {strip_tex_for_search(text)}",
@@ -1199,8 +1601,13 @@ def build_search_index(
                     continue
                 eq_num = tag_m.group(1)
                 hid, htitle = _nearest_heading(m.start(), h_spans)
-                # Preceding context paragraph
-                before = md[max(0, m.start() - 260): m.start()].strip().splitlines()
+                clean_htitle = clean_math_preview(htitle) if htitle else ""
+                # Preceding context paragraph: slice from full line start so inline TeX is never split mid-token
+                slice_start = max(0, m.start() - 480)
+                if slice_start > 0:
+                    nl_pos = md.rfind("\n", 0, slice_start)
+                    slice_start = nl_pos + 1 if nl_pos != -1 else 0
+                before = md[slice_start: m.start()].strip().splitlines()
                 ctx = ""
                 for line in reversed(before):
                     ls = line.strip()
@@ -1208,12 +1615,12 @@ def build_search_index(
                         ctx = plain_excerpt(ls, 110)
                         break
                 eq_label = f"式 ({eq_num})" if lang == "zh" else f"Eq. ({eq_num})"
-                title = f"{eq_label} · {htitle}" if htitle else eq_label
+                title = f"{eq_label} · {clean_htitle}" if clean_htitle else eq_label
                 items.append({
                     "t": "eq",
                     "id": f"eq-{eq_num}",
                     "title": title,
-                    "sub": ctx or strip_tex_for_search(formula)[:120],
+                    "sub": ctx or clean_math_preview(formula)[:120],
                     "url": f"{html_url}#eq-{eq_num}",
                     "kw": f"{eq_num} ({eq_num}) eq-{eq_num} {strip_tex_for_search(formula)[:160]}",
                     "ch": ch_label,
@@ -1221,29 +1628,33 @@ def build_search_index(
 
         # 3. Figures (fig)
         for m in re.finditer(r"!\[([^\]]+)\]\(([^)]+\.png)\)", md):
-            alt, src = clean_label(m.group(1)), m.group(2)
+            alt_raw, src = clean_label(m.group(1)), m.group(2)
+            alt = clean_math_preview(alt_raw)
             fname = Path(src.split("?")[0]).name
             key = (html_url, fname)
             if key in seen_figs:
                 continue
             seen_figs.add(key)
             hid, htitle = _nearest_heading(m.start(), h_spans)
+            clean_htitle = clean_math_preview(htitle) if htitle else ""
             fig_m = re.search(r"fig(\d+)", fname, re.I)
             fig_num = fig_m.group(1) if fig_m else ""
             url = f"{html_url}#{hid}" if hid else html_url
+            fig_kw_extra = f" 图{fig_num}" if lang == "zh" else ""
             items.append({
                 "t": "fig",
                 "id": f"fig-{fig_num}" if fig_num else fname,
                 "title": alt,
-                "sub": f"{htitle} · {fname}" if htitle else fname,
+                "sub": f"{clean_htitle} · {fname}" if clean_htitle else fname,
                 "url": url,
-                "kw": f"{fname} fig{fig_num} 图{fig_num} figure {fig_num}",
+                "kw": f"{fname} fig{fig_num}{fig_kw_extra} figure {fig_num} {strip_tex_for_search(alt_raw)}".strip(),
                 "ch": ch_label,
             })
 
         # 4. Audio samples linked in pages (aud)
         for m in re.finditer(r"\[([^\]]+)\]\(([^)]+\.wav)\)", md):
-            label, href = clean_label(m.group(1)), m.group(2)
+            label_raw, href = clean_label(m.group(1)), m.group(2)
+            label = clean_math_preview(label_raw)
             norm = _normalize_md_audio_href(href)
             if not norm:
                 continue
@@ -1252,6 +1663,7 @@ def build_search_index(
                 continue
             seen_auds.add(key)
             hid, htitle = _nearest_heading(m.start(), h_spans)
+            clean_htitle = clean_math_preview(htitle) if htitle else ""
             meta = audio_lookup.get(norm, {})
             fs = meta.get("fs")
             ch_n = meta.get("channels")
@@ -1265,14 +1677,15 @@ def build_search_index(
             if dur:
                 spec_bits.append(f"{dur:.2f}s")
             spec = " · ".join(spec_bits)
-            sub_parts = [p for p in (htitle, Path(norm).name, spec) if p]
+            sub_parts = [p for p in (clean_htitle, Path(norm).name, spec) if p]
+            aud_kw_extra = " 音频" if lang == "zh" else ""
             items.append({
                 "t": "aud",
                 "id": norm,
                 "title": label or Path(norm).name,
                 "sub": " · ".join(sub_parts),
                 "url": f"{html_url}#{hid}" if hid else html_url,
-                "kw": f"{norm} {Path(norm).name} {grp} wav audio 音频",
+                "kw": f"{norm} {Path(norm).name} {grp} wav audio{aud_kw_extra} {strip_tex_for_search(label_raw)}".strip(),
                 "ch": ch_label,
             })
 
@@ -1283,18 +1696,19 @@ def build_search_index(
                 ex_code = ex_anchor.upper()
                 tail = md[m.end(): m.end() + 900]
                 lines = [ln.strip() for ln in tail.splitlines() if ln.strip()]
-                title_line = ""
+                title_raw = ""
                 first_sent = ""
                 for ln in lines:
                     if ln.startswith("<a ") or ln.startswith("<!--"):
                         continue
-                    if not title_line:
-                        title_line = clean_label(re.sub(r"^#{1,6}\s+", "", ln))
+                    if not title_raw:
+                        title_raw = clean_label(re.sub(r"^#{1,6}\s+", "", ln))
                     else:
                         if ln.startswith(("#", "```", "|")):
                             continue
                         first_sent = plain_excerpt(ln, 130)
                         break
+                title_line = clean_math_preview(title_raw)
                 if ex_code not in title_line.upper():
                     title_line = f"{ex_code} · {title_line}" if title_line else ex_code
                 items.append({
@@ -1303,7 +1717,7 @@ def build_search_index(
                     "title": title_line,
                     "sub": first_sent or ch_label,
                     "url": f"{html_url}#{ex_anchor}",
-                    "kw": f"{ex_code} {ex_anchor} {strip_tex_for_search(title_line)}",
+                    "kw": f"{ex_code} {ex_anchor} {strip_tex_for_search(title_raw)}",
                     "ch": ch_label,
                 })
 
@@ -1330,7 +1744,7 @@ def build_search_index(
         items.append({
             "t": "term",
             "id": f"rule-{rule['id']}",
-            "title": rule["title"],
+            "title": clean_math_preview(rule["title"]),
             "sub": plain_excerpt(rule["rule"], 130),
             "url": rule["anchor"],
             "kw": f"{rule['id']} {strip_tex_for_search(rule['rule'])}",
@@ -1340,8 +1754,8 @@ def build_search_index(
         items.append({
             "t": "term",
             "id": f"sym-{hashlib.sha1(sym['symbol'].encode('utf-8')).hexdigest()[:8]}",
-            "title": clean_label(sym["symbol"]),
-            "sub": sym["summary"],
+            "title": clean_math_preview(clean_label(sym["symbol"])),
+            "sub": clean_math_preview(sym["summary"]),
             "url": sym["anchor"],
             "kw": f"{sym['plain']} {strip_tex_for_search(sym['meaning'])[:80]}",
             "ch": app_ch,
@@ -1351,8 +1765,8 @@ def build_search_index(
         items.append({
             "t": "term",
             "id": term["id"],
-            "title": term["term"],
-            "sub": term["summary"],
+            "title": clean_math_preview(term["term"]),
+            "sub": clean_math_preview(term["summary"]),
             "url": term["anchor"],
             "kw": " ".join(aliases) + " " + str(term.get("category", "")),
             "ch": app_ch,

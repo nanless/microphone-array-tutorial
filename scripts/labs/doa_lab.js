@@ -768,10 +768,12 @@
 
   /* ---------- Spectrum & Eigenvalue Charts ---------- */
   function drawSpectrumPlot(canvas, xs, ys, opts, state, peaks) {
-    const info = UI.setupCanvas(canvas, 215);
+    const info = UI.setupCanvas(canvas, 232);
     const ctx = info.ctx;
     const C = UI.COLORS;
-    const box = { x: 48, y: 14, w: info.w - 62, h: info.h - 48 };
+    const padL = opts.padL !== undefined ? opts.padL : 62;
+    const padT = opts.padT !== undefined ? opts.padT : 28;
+    const box = { x: padL, y: padT, w: info.w - padL - 14, h: info.h - padT - 36 };
 
     UI.drawAxes(ctx, box, {
       xMin: ANGLE_MIN,
@@ -785,23 +787,27 @@
       xFormat: function (v) { return (v > 0 ? "+" : "") + v + "°"; }
     });
 
-    // Ground truth vertical markers
-    UI.drawVerticalMarker(ctx, box, state.theta1, {
-      xMin: ANGLE_MIN,
-      xMax: ANGLE_MAX,
-      color: C.blue,
-      dash: [4, 3],
-      label: "θ₁=" + UI.fmtSigned(state.theta1, 0) + "°",
-      row: 0
-    });
+    // Ground truth vertical dashed lines (labels placed cleanly in top margin above plot box)
+    const markers = [
+      {
+        angle: state.theta1,
+        color: C.blue,
+        label: "θ₁=" + UI.fmtSigned(state.theta1, 0) + "°"
+      }
+    ];
     if (state.s2On) {
-      UI.drawVerticalMarker(ctx, box, state.theta2, {
+      markers.push({
+        angle: state.theta2,
+        color: state.coherent ? C.amber : C.red,
+        label: (state.coherent ? "R=" : "θ₂=") + UI.fmtSigned(state.theta2, 0) + "°"
+      });
+    }
+    for (let i = 0; i < markers.length; i++) {
+      UI.drawVerticalMarker(ctx, box, markers[i].angle, {
         xMin: ANGLE_MIN,
         xMax: ANGLE_MAX,
-        color: state.coherent ? C.amber : C.red,
-        dash: [4, 3],
-        label: (state.coherent ? "R=" : "θ₂=") + UI.fmtSigned(state.theta2, 0) + "°",
-        row: Math.abs(state.theta1 - state.theta2) < 22 ? 1 : 0
+        color: markers[i].color,
+        dash: [4, 3]
       });
     }
 
@@ -829,10 +835,67 @@
       ctx.stroke();
       ctx.restore();
     }
+
+    // Draw ground-truth angle pills in top headroom (y = 5..21) so they never overlap peaks or curves
+    ctx.save();
+    ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const pillH = 16;
+    const pillY = 5;
+    const placed = [];
+    for (let i = 0; i < markers.length; i++) {
+      const m = markers[i];
+      if (m.angle < ANGLE_MIN || m.angle > ANGLE_MAX) continue;
+      const anchorX = UI.mapX(m.angle, ANGLE_MIN, ANGLE_MAX, box);
+      const w = ctx.measureText(m.label).width + 10;
+      const x = UI.clamp(anchorX - w / 2, box.x, box.x + box.w - w);
+      placed.push({ anchorX: anchorX, x: x, w: w, color: m.color, label: m.label });
+    }
+    if (placed.length === 2) {
+      placed.sort(function (a, b) { return a.anchorX - b.anchorX; });
+      const gap = 6;
+      const overlap = (placed[0].x + placed[0].w + gap) - placed[1].x;
+      if (overlap > 0) {
+        const mid = (placed[0].anchorX + placed[1].anchorX) * 0.5;
+        let x0 = mid - gap * 0.5 - placed[0].w;
+        let x1 = mid + gap * 0.5;
+        if (x0 < box.x) {
+          x0 = box.x;
+          x1 = x0 + placed[0].w + gap;
+        }
+        if (x1 + placed[1].w > box.x + box.w) {
+          x1 = box.x + box.w - placed[1].w;
+          x0 = Math.max(box.x, x1 - gap - placed[0].w);
+        }
+        placed[0].x = x0;
+        placed[1].x = x1;
+      }
+    }
+    for (let i = 0; i < placed.length; i++) {
+      const p = placed[i];
+      const cxPill = p.x + p.w * 0.5;
+      // Short leader stem from pill bottom to top edge of plot frame
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cxPill, pillY + pillH);
+      ctx.lineTo(p.anchorX, box.y);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 1;
+      ctx.fillRect(p.x, pillY, p.w, pillH);
+      ctx.strokeRect(p.x, pillY, p.w, pillH);
+      ctx.fillStyle = p.color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p.label, cxPill, pillY + pillH * 0.5 + 0.5);
+    }
+    ctx.restore();
   }
 
   function drawEigenPlot(canvas, state, sub) {
-    const info = UI.setupCanvas(canvas, 215);
+    const info = UI.setupCanvas(canvas, 232);
     const ctx = info.ctx;
     const C = UI.COLORS;
     const M = state.m;
@@ -847,10 +910,12 @@
       if (d < minDb) minDb = d;
     }
     const noiseDb = 10 * Math.log10(Math.max(sub.noiseVar, 1e-6));
-    const yMax = Math.ceil(Math.max(maxDb + 4, noiseDb + 8, 10) / 5) * 5;
+    const yMax = Math.ceil(Math.max(maxDb + 5, noiseDb + 8, 10) / 5) * 5;
     const yMin = Math.floor(Math.min(minDb - 5, noiseDb - 6, -25) / 5) * 5;
 
-    const box = { x: 48, y: 14, w: info.w - 62, h: info.h - 48 };
+    const padL = 62;
+    const padT = 28;
+    const box = { x: padL, y: padT, w: info.w - padL - 14, h: info.h - padT - 36 };
     const yTicks = [];
     const step = (yMax - yMin) > 45 ? 15 : 10;
     for (let v = yMin; v <= yMax; v += step) yTicks.push(v);
@@ -866,7 +931,7 @@
       yLabel: "dB"
     });
 
-    // Noise floor horizontal line
+    // Noise floor horizontal dashed line
     const ny = UI.mapY(UI.clamp(noiseDb, yMin, yMax), yMin, yMax, box);
     ctx.save();
     ctx.strokeStyle = C.red;
@@ -876,17 +941,13 @@
     ctx.moveTo(box.x, ny);
     ctx.lineTo(box.x + box.w, ny);
     ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = C.red;
-    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "bottom";
-    ctx.fillText("σ_v²=" + UI.fmt(noiseDb, 1) + " dB", box.x + box.w - 4, ny - 3);
     ctx.restore();
 
-    // Eigenvalue bars
+    // Eigenvalue bars & record occupied rectangles (bars + top value labels) for zero-overlap badge placement
     const slotW = box.w / M;
     const barW = Math.min(36, slotW * 0.58);
+    const occupied = [];
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
     for (let i = 0; i < M; i++) {
       const cx = box.x + (i + 0.5) * slotW;
       const topY = UI.mapY(UI.clamp(valsDb[i], yMin, yMax), yMin, yMax, box);
@@ -894,11 +955,16 @@
       ctx.fillStyle = isSig ? C.blue : "#9B968C";
       ctx.fillRect(cx - barW / 2, topY, barW, box.y + box.h - topY);
 
+      const valTxt = UI.fmt(valsDb[i], 1);
+      const valW = ctx.measureText(valTxt).width;
+      const valY = Math.max(box.y + 12, topY - 3);
       ctx.fillStyle = C.ink;
-      ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
-      ctx.fillText(UI.fmt(valsDb[i], 1), cx, Math.max(box.y + 11, topY - 2));
+      ctx.fillText(valTxt, cx, valY);
+
+      occupied.push({ x1: cx - barW / 2 - 2, y1: topY - 2, x2: cx + barW / 2 + 2, y2: box.y + box.h });
+      occupied.push({ x1: cx - valW / 2 - 3, y1: valY - 12, x2: cx + valW / 2 + 3, y2: valY + 2 });
 
       ctx.fillStyle = isSig ? C.blueDeep : C.muted;
       ctx.textBaseline = "top";
@@ -918,6 +984,92 @@
       ctx.stroke();
       ctx.restore();
     }
+
+    // Noise floor badge with semi-transparent backing and collision avoidance against all bars & λ labels
+    ctx.save();
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const noiseTxt = "σ_v²=" + UI.fmt(noiseDb, 1) + " dB";
+    const swatchW = 14;
+    const pillW = swatchW + 6 + ctx.measureText(noiseTxt).width + 10;
+    const pillH = 16;
+
+    function overlapsAny(rx, ry, rw, rh) {
+      for (let i = 0; i < occupied.length; i++) {
+        const o = occupied[i];
+        if (rx < o.x2 && rx + rw > o.x1 && ry < o.y2 && ry + rh > o.y1) return true;
+      }
+      return false;
+    }
+
+    function clearYAbove(rx, rw) {
+      let minTop = ny - 4;
+      for (let i = 0; i < occupied.length; i++) {
+        const o = occupied[i];
+        if (rx < o.x2 + 2 && rx + rw > o.x1 - 2) {
+          if (o.y1 < minTop) minTop = o.y1;
+        }
+      }
+      return minTop - pillH - 6;
+    }
+
+    // Candidate slots: (1) right open space above noise line & bars, (2) mid-right, (3) top-right inside plot, (4) top headroom strip above plot
+    const rightX = box.x + box.w - pillW - 4;
+    const midX = UI.clamp(box.x + box.w * 0.52 - pillW * 0.5, box.x + 4, box.x + box.w - pillW - 4);
+    const candidates = [
+      { x: rightX, y: clearYAbove(rightX, pillW), inside: true },
+      { x: midX, y: clearYAbove(midX, pillW), inside: true },
+      { x: rightX, y: box.y + 4, inside: true }
+    ];
+
+    let chosen = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (c.y >= box.y + 4 && c.y + pillH <= box.y + box.h - 4 && !overlapsAny(c.x, c.y, pillW, pillH)) {
+        chosen = c;
+        break;
+      }
+    }
+    if (!chosen) {
+      chosen = { x: box.x + box.w - pillW, y: 5, inside: false };
+    }
+
+    // Draw subtle vertical leader from badge to noise floor line if badge sits inside plot box
+    if (chosen.inside && ny > chosen.y + pillH + 2) {
+      const leaderX = box.x + box.w - 8;
+      if (!overlapsAny(leaderX - 1, chosen.y + pillH + 1, 2, Math.max(0, ny - (chosen.y + pillH) - 2))) {
+        ctx.strokeStyle = "rgba(184, 74, 46, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(leaderX, chosen.y + pillH);
+        ctx.lineTo(leaderX, ny);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    ctx.fillStyle = "rgba(253, 242, 238, 0.94)";
+    ctx.strokeStyle = C.red;
+    ctx.lineWidth = 1;
+    ctx.fillRect(chosen.x, chosen.y, pillW, pillH);
+    ctx.strokeRect(chosen.x, chosen.y, pillW, pillH);
+
+    // Dashed red swatch inside pill
+    const cyPill = chosen.y + pillH * 0.5;
+    ctx.strokeStyle = C.red;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 2]);
+    ctx.beginPath();
+    ctx.moveTo(chosen.x + 5, cyPill);
+    ctx.lineTo(chosen.x + 5 + swatchW, cyPill);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = C.red;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(noiseTxt, chosen.x + 5 + swatchW + 4, cyPill + 0.5);
+    ctx.restore();
   }
 
   /* ---------- Physical Diagnosis Message ---------- */
@@ -1345,7 +1497,7 @@
         gccCard.canvas,
         SCAN_DEGREES,
         gcc.curve,
-        { yMin: -0.4, yMax: 1.1, yTicks: [-0.4, 0, 0.5, 1.0], yLabel: "R_PHAT", color: UI.COLORS.blue },
+        { yMin: -0.4, yMax: 1.15, yTicks: [-0.4, 0, 0.5, 1.0], yLabel: "R_PHAT", color: UI.COLORS.blue },
         state,
         gcc.peaks
       );
@@ -1353,7 +1505,7 @@
         bartCard.canvas,
         SCAN_DEGREES,
         sub.bartlettDb,
-        { yMin: -35, yMax: 2, yTicks: [-30, -20, -10, 0], yLabel: "dB", color: UI.COLORS.amber },
+        { yMin: -35, yMax: 4, yTicks: [-30, -20, -10, 0], yLabel: "dB", color: UI.COLORS.amber },
         state,
         sub.bartPeaks
       );
@@ -1361,7 +1513,7 @@
         musicCard.canvas,
         SCAN_DEGREES,
         sub.musicDb,
-        { yMin: 0, yMax: 42, yTicks: [0, 10, 20, 30, 40], yLabel: "dB", color: UI.COLORS.green },
+        { yMin: 0, yMax: 44, yTicks: [0, 10, 20, 30, 40], yLabel: "dB", color: UI.COLORS.green },
         state,
         sub.musicPeaks
       );

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_sha256": "7639c7eb81fad35f19b6fec2cc2b8f6ca3c373fadba7db3bb54869425896c9f2",
+  "script_sha256": "88692f60a034fe8e6ee82da79a009350c502571a516cfe4ed11077e034b4be69",
   "audio_manifest_sha256": "03d990123e90affa581df30e1f3976b2a678b170f92d9232cf1df1bf319e8d98",
   "scope": "known deterministic orthogonal tones; no covariance estimation or listening test",
   "score_window": [

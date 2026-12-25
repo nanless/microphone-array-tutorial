@@ -195,9 +195,9 @@ class ResearchBuildTest(unittest.TestCase):
 
     def test_inline_identifiers_wrap_without_disabling_block_scroll(self):
         self.assertIn("background:#fff;overflow-wrap:anywhere}", build_site.CSS)
-        self.assertIn('pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}', build_site.CSS)
+        self.assertIn('pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}', build_site.CSS)
         self.assertIn(".table-scroll{max-width:100%;overflow-x:auto}", build_site.CSS)
-        self.assertIn('mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;', build_site.CSS)
+        self.assertIn('mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;', build_site.CSS)
         self.assertIn("border-radius:8px;overflow-x:auto}", build_site.CSS)
 
     def test_heading_whitespace_has_one_canonical_anchor(self):
@@ -418,14 +418,18 @@ class ResearchBuildTest(unittest.TestCase):
             figure_root.mkdir()
             for figure in (ROOT / "figures").glob("*.png"):
                 (figure_root / figure.name).write_bytes(figure.read_bytes())
+            assets_root = Path(temporary) / "assets"
+            assets_root.symlink_to(ROOT / "assets", target_is_directory=True)
             case_source = ROOT / "assets/readme/cases/locata"
-            case_root = Path(temporary) / "assets/readme/cases/locata"
-            shutil.copytree(case_source, case_root)
+            case_root = assets_root / "readme/cases/locata"
             lab_source = ROOT / "assets/readme/lab"
-            lab_root = Path(temporary) / "assets/readme/lab"
-            lab_root.mkdir(parents=True)
-            for lab_name in ("array-lab.html", "single.wav", "left.wav", "right.wav"):
-                shutil.copyfile(lab_source / lab_name, lab_root / lab_name)
+            lab_root = assets_root / "readme/lab"
+            clinic_source = ROOT / "assets/real_audio_clinic"
+            clinic_root = assets_root / "real_audio_clinic"
+            lab_pages = {
+                "array-lab.html", "doa-lab.html", "aec-lab.html",
+                "wpe-lab.html", "tracking-lab.html", "pipeline-lab.html",
+            }
             pdf_source = ROOT / "dist/microphone-array-tutorial.pdf"
             pdf = Path(temporary) / "dist" / pdf_source.name
             pdf.parent.mkdir()
@@ -629,6 +633,12 @@ class ResearchBuildTest(unittest.TestCase):
                             self.assertEqual(target.read_bytes(), (case_source / target.name).read_bytes())
                             self.assertFalse(uri.fragment)
                             continue
+                        if clinic_root.resolve() in target.parents:
+                            self.assertTrue(target.is_file())
+                            rel = target.relative_to(clinic_root.resolve())
+                            self.assertEqual(target.read_bytes(), (clinic_source / rel).read_bytes())
+                            self.assertFalse(uri.fragment)
+                            continue
                         if target.suffix == ".wav":
                             self.assertEqual(target.parent, (output / "audio").resolve())
                             self.assertTrue(target.is_file())
@@ -638,9 +648,9 @@ class ResearchBuildTest(unittest.TestCase):
                             self.assertTrue(target.is_file())
                             self.assertEqual(target.read_bytes(), (ROOT / "figures" / target.name).read_bytes())
                             continue
-                        if target == (lab_root / "array-lab.html").resolve():
+                        if target.parent == lab_root.resolve() and target.name in lab_pages:
                             self.assertTrue(target.is_file())
-                            self.assertEqual(target.read_bytes(), (lab_source / "array-lab.html").read_bytes())
+                            self.assertEqual(target.read_bytes(), (lab_source / target.name).read_bytes())
                             self.assertFalse(uri.fragment)
                             continue
                         if target == pdf.resolve():

@@ -263,7 +263,8 @@
       return;
     }
 
-    var rawLower = raw.toLowerCase();
+    var normalizedQuery = raw.replace(/\$+/g, " ").replace(/\s+/g, " ").trim() || raw;
+    var rawLower = normalizedQuery.toLowerCase();
     var tokens = rawLower.split(/\s+/).filter(Boolean);
     var catCounts = { all: 0, sec: 0, eq: 0, term: 0, fig: 0, aud: 0, ex: 0 };
     var scored = [];

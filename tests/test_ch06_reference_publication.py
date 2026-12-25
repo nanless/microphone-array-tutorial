@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -155,7 +156,14 @@ class ReferencePublicationTests(unittest.TestCase):
                 self.assertNotIn('tutorial-budget-table', unrelated)
 
     def test_chapter06_exercise_links_keep_ids_and_have_screen_scroll_clearance(self):
-        self.assertIn('@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}', build_site.CSS)
+        pattern = re.compile(
+            r'@media\s+screen\s*\{[^{}]*\.main\s+a\[id\^="e06-"\][^{}]*\{\s*'
+            r'scroll-margin-top\s*:\s*max\(\s*60px\s*,\s*var\(--site-anchor-clearance\s*,\s*0px\)\s*\)\s*;?\s*\}\s*\}'
+        )
+        style_css = (build_site.SITE_ASSETS_ROOT / 'style.css').read_text(encoding='utf-8')
+        self.assertRegex(build_site.CSS, pattern)
+        self.assertRegex(style_css, pattern)
+        self.assertIn('<link rel="stylesheet" href="assets/style.css">', build_site.PAGE)
         source = build_site.SRC/'06_aec.md'
         actual, _ = build_site.render(source.read_text(), source)
         for number in (28, 29, 30):

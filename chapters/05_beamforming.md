@@ -1560,7 +1560,7 @@ $$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\epsilon\
 
 测试信号为偏角 $\theta_s\approx 7.8439^\circ$ 的双音余弦，$1\ \mathrm{kHz}$ 与 $3\ \mathrm{kHz}$ 分别对应 $\phi=0.1,0.3\ \mathrm{rad}$，每频幅度 $0.08$，叠加方差 $0.02^2\operatorname{diag}(1,2,4)$ 白噪。验证 $\phi=0.2\ \mathrm{rad}$ 处两法复响应，并对照稳态窗 $[2400,29600)$ 内的解析期望与配套合成 WAV 实测总 MSE：
 
-- [共同参考](../codes/chapters/ch05/derivative_audio/derivative_reference.wav) ｜ [三麦观测](../codes/chapters/ch05/derivative_audio/derivative_array.wav) ｜ [单约束输出](../codes/chapters/ch05/derivative_audio/derivative_single.wav) ｜ [导数约束输出](../codes/chapters/ch05/derivative_audio/derivative_constrained.wav) ｜ [参数与复现说明](../codes/chapters/ch00/research/05_exercises_and_audio.md)
+- [共同参考](../codes/chapters/ch05/derivative_audio/derivative_reference.wav) ｜ [三麦观测](../codes/chapters/ch05/derivative_audio/derivative_array.wav) ｜ [单约束输出](../codes/chapters/ch05/derivative_audio/derivative_single.wav) ｜ [导数约束输出](../codes/chapters/ch05/derivative_audio/derivative_constrained.wav) ｜ [独立音频清单](../codes/chapters/ch05/derivative_audio/MANIFEST.json) ｜ [参数与复现说明](../codes/chapters/ch00/research/05_exercises_and_audio.md)
 
 **参考答案**：在 $\phi=0.2\ \mathrm{rad}$ 处，$B_V(0.2)\approx 0.985762-0.085144\mathrm{j}$（带显著虚部相位偏置），而 $B_D(0.2)\approx 0.987733$（纯实数）。按每频稳态功率 $0.0032$ 计算干净失真 $P_{\mathrm{err},s}=0.0032(|B(0.1)-1|^2+|B(0.3)-1|^2)$ 并加期望噪声功率，与单次浮点及 `PCM16` 读回总 MSE 对比如下：
 
@@ -1577,7 +1577,7 @@ $$\min_{\vec w}\;\|\vec w\|_2^2,\qquad \text{s.t.}\;|\vec w^H\vec a_0|-\epsilon\
 
 沿用 §5.9 图 68 的双音对照模型，即幅度各为 $0.1$ 的 $500\ \mathrm{Hz}$ 与 $1500\ \mathrm{Hz}$ 余弦（稳态窗 $[2400,29600)$ 共 $27200$ 点）。保持 $500\ \mathrm{Hz}$ 权重不动，将 $1500\ \mathrm{Hz}$ 权重分别乘 $c=-1$（**高频反号**）与 $c=+\mathrm{j}$（**高频正交相位**），计算三条波形稳态功率、相对参考的误差均方 $P_e$ 与 NMSE，证明该畸变不能由任意全局纯延迟 $\tau$ 补偿，并试听三段合成 WAV：
 
-- [原相位参考](../codes/chapters/ch05/phase_audio/phase_reference.wav) ｜ [高频反号](../codes/chapters/ch05/phase_audio/phase_flip.wav) ｜ [高频正交相位](../codes/chapters/ch05/phase_audio/phase_quadrature.wav) ｜ [参数与复现说明](../codes/chapters/ch00/research/05_exercises_and_audio.md)
+- [原相位参考](../codes/chapters/ch05/phase_audio/phase_reference.wav) ｜ [高频反号](../codes/chapters/ch05/phase_audio/phase_flip.wav) ｜ [高频正交相位](../codes/chapters/ch05/phase_audio/phase_quadrature.wav) ｜ [独立音频清单](../codes/chapters/ch05/phase_audio/MANIFEST.json) ｜ [参数与复现说明](../codes/chapters/ch00/research/05_exercises_and_audio.md)
 
 **参考答案**：因输出取共轭 $\widetilde Y=c^*Y$，乘 $c=-1$ 得 $y_F=0.1(C_{500}-C_{1500})$，乘 $c=+\mathrm{j}$ 得输出乘 $-\mathrm{j}$ 使余弦变正弦 $y_Q=0.1(C_{500}+S_{1500})$。三条波形解析稳态功率同为 $0.01$，但误差均方与 `PCM16` 实测 NMSE 如下：
 
@@ -1681,7 +1681,7 @@ BLCMV 左耳 $P_{\mathrm{L}}=1/3$、右耳 $P_{\mathrm{R}}=1/2$、互功率 $C_{
 2. 将干扰导向换为复向量 $\vec b=[1,+\mathrm{j},1]^\top$、恢复 $\eta=1/3$，指出右耳传入式(5-11)的共轭符号；
 3. 戴上耳机试听下方四段同增益双声道合成音频，其包含 $500\ \mathrm{Hz}$ 目标、$1500\ \mathrm{Hz}$ 反相干扰以及 $750/1000/1250\ \mathrm{Hz}$ 正交背景：
 
-- [原始参考直通](../codes/chapters/ch05/binaural_beamforming_audio/binaural_input.wav) ｜ [BMVDR](../codes/chapters/ch05/binaural_beamforming_audio/binaural_bmvdr.wav) ｜ [BLCMV（$\eta=1/3$）](../codes/chapters/ch05/binaural_beamforming_audio/binaural_blcmv.wav) ｜ [干扰置零（$\eta=0$）](../codes/chapters/ch05/binaural_beamforming_audio/binaural_null.wav) ｜ [参数与复现说明](../codes/chapters/ch00/research/05_exercises_and_audio.md)
+- [原始参考直通](../codes/chapters/ch05/binaural_beamforming_audio/binaural_input.wav) ｜ [BMVDR](../codes/chapters/ch05/binaural_beamforming_audio/binaural_bmvdr.wav) ｜ [BLCMV（$\eta=1/3$）](../codes/chapters/ch05/binaural_beamforming_audio/binaural_blcmv.wav) ｜ [干扰置零（$\eta=0$）](../codes/chapters/ch05/binaural_beamforming_audio/binaural_null.wav) ｜ [独立音频清单](../codes/chapters/ch05/binaural_beamforming_audio/MANIFEST.json) ｜ [参数与复现说明](../codes/chapters/ch00/research/05_exercises_and_audio.md)
 
 **参考答案**：
 

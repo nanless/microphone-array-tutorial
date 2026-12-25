@@ -550,37 +550,10 @@
   }
 
   function drawWaterfallCanvas(canvas, b, isEn) {
-    var s = setupCanvas(canvas, 300, 225);
+    var s = setupCanvas(canvas, 300, 232);
     var ctx = s.ctx, W = s.w, H = s.h;
-    var pad = { l: 118, r: 22, t: 26, b: 36 };
-    var pw = W - pad.l - pad.r;
-    var ph = H - pad.t - pad.b;
 
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#FCFBF8';
-    ctx.fillRect(0, 0, W, H);
-
-    var maxAxisMs = Math.max(b.totalLatencyMs * 1.18, b.preset.maxLatencyMs * 1.18, 25.0);
-    function xOf(ms) { return pad.l + (ms / maxAxisMs) * pw; }
-
-    // Grid lines
-    var step = maxAxisMs <= 30 ? 5 : maxAxisMs <= 70 ? 10 : 20;
-    ctx.strokeStyle = '#EAE5DB';
-    ctx.lineWidth = 1;
-    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = '#5A554D';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    for (var m = 0; m <= maxAxisMs; m += step) {
-      var xm = xOf(m);
-      ctx.beginPath();
-      ctx.moveTo(xm, pad.t);
-      ctx.lineTo(xm, pad.t + ph);
-      ctx.stroke();
-      ctx.fillText(m + ' ms', xm, pad.t + ph + 5);
-    }
-
-    // Waterfall rows
+    // Waterfall rows (build first so pad.l dynamically accommodates the widest Y-axis label without clipping)
     var rows = [
       {
         label: isEn ? 'ADC/DAC Conv.' : 'ADC/DAC 转换',
@@ -613,6 +586,44 @@
         color: '#237263'
       }
     ];
+    var totalLabel = isEn ? 'Total E2E' : '端到端总延迟';
+
+    ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+    var maxLabelW = 0;
+    for (var li = 0; li < rows.length; li++) {
+      maxLabelW = Math.max(maxLabelW, ctx.measureText(rows[li].label).width);
+    }
+    ctx.font = '700 11.5px system-ui, -apple-system, sans-serif';
+    maxLabelW = Math.max(maxLabelW, ctx.measureText(totalLabel).width);
+
+    var padL = Math.max(146, Math.ceil(maxLabelW) + 18);
+    var pad = { l: Math.min(padL, Math.floor(W * 0.44)), r: 26, t: 26, b: 38 };
+    var pw = Math.max(80, W - pad.l - pad.r);
+    var ph = H - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(0, 0, W, H);
+
+    var maxAxisMs = Math.max(b.totalLatencyMs * 1.18, b.preset.maxLatencyMs * 1.18, 25.0);
+    function xOf(ms) { return pad.l + (ms / maxAxisMs) * pw; }
+
+    // Grid lines
+    var step = maxAxisMs <= 30 ? 5 : maxAxisMs <= 70 ? 10 : 20;
+    ctx.strokeStyle = '#EAE5DB';
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#5A554D';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var m = 0; m <= maxAxisMs; m += step) {
+      var xm = xOf(m);
+      ctx.beginPath();
+      ctx.moveTo(xm, pad.t);
+      ctx.lineTo(xm, pad.t + ph);
+      ctx.stroke();
+      ctx.fillText(m + ' ms', xm, pad.t + ph + 5);
+    }
 
     var rowH = ph / (rows.length + 1.25);
     var barH = Math.min(22, rowH * 0.62);
@@ -624,7 +635,7 @@
       ctx.font = '600 11px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(r.label, pad.l - 8, cy);
+      ctx.fillText(r.label, pad.l - 8, cy, pad.l - 12);
 
       var x1 = xOf(r.start);
       var x2 = xOf(r.start + r.dur);
@@ -636,7 +647,7 @@
       ctx.fillStyle = '#26292E';
       ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(r.dur.toFixed(1) + ' ms', Math.min(x2 + 5, pad.l + pw - 42), cy);
+      ctx.fillText(r.dur.toFixed(1) + ' ms', Math.min(x2 + 5, W - 46), cy);
     }
 
     // Total stacked summary bar at bottom
@@ -645,7 +656,7 @@
     ctx.font = '700 11.5px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(isEn ? 'Total E2E' : '端到端总延迟', pad.l - 8, ty);
+    ctx.fillText(totalLabel, pad.l - 8, ty, pad.l - 12);
 
     var acc = 0;
     for (var j = 0; j < rows.length; j++) {
@@ -658,7 +669,7 @@
     ctx.fillStyle = b.latencyPass ? '#237263' : '#B84A2E';
     ctx.font = '750 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(b.totalLatencyMs.toFixed(1) + ' ms', Math.min(xOf(acc) + 6, pad.l + pw - 48), ty);
+    ctx.fillText(b.totalLatencyMs.toFixed(1) + ' ms', Math.min(xOf(acc) + 6, W - 50), ty);
 
     // Product latency redline vertical marker
     var rx = xOf(b.preset.maxLatencyMs);
@@ -683,13 +694,13 @@
 
     // WOLA vs Hop comparison bracket annotation at bottom
     ctx.fillStyle = '#5A554D';
-    ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
+    ctx.font = '600 10px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     var foot = isEn
       ? ('Symmetric WOLA N/fs = ' + b.windowMs.toFixed(1) + ' ms vs Hop H/fs = ' + b.frameHopMs.toFixed(1) + ' ms (overlap tail adds +' + b.segments.wolaTailMs.toFixed(1) + ' ms)')
       : ('对称 WOLA 整窗延迟 N/fs = ' + b.windowMs.toFixed(1) + ' ms vs 帧移周期 H/fs = ' + b.frameHopMs.toFixed(1) + ' ms（合成重叠尾多出 +' + b.segments.wolaTailMs.toFixed(1) + ' ms）');
-    ctx.fillText(foot, pad.l, H - 2);
+    ctx.fillText(foot, 10, H - 3, W - 20);
   }
 
   function drawCombCanvas(canvas, comb, isEn) {
@@ -791,7 +802,7 @@
       ctx.textBaseline = 'top';
       ctx.fillText(
         (isEn ? 'First notch pushed beyond 8 kHz (' : '首陷波推至 8 kHz 以外（') +
-        (comb.firstNotchHz / 1000).toFixed(1) + ' kHz）',
+        (comb.firstNotchHz / 1000).toFixed(1) + (isEn ? ' kHz)' : ' kHz）'),
         pad.l + pw - 4,
         pad.t + 18
       );
@@ -821,7 +832,7 @@
     ctx.moveTo(midX, 12); ctx.lineTo(midX, H - 12);
     ctx.stroke();
 
-    var radius = Math.min(midX * 0.36, (H - 58) * 0.42);
+    var radius = Math.min(midX * 0.26, (H - 64) * 0.39);
     var cLeft = { x: midX * 0.5, y: H * 0.54 };
     var cRight = { x: midX + midX * 0.5, y: H * 0.54 };
 
@@ -902,16 +913,16 @@
       ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('+x (0°)', cx, cy - r - 4);
+      ctx.fillText('+x (0°)', cx, cy - r - 6);
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText('+y (+90°)', cx - r - 4, cy);
+      ctx.fillText('+90°', cx - r - 6, cy);
       ctx.textAlign = 'left';
-      ctx.fillText('-y (-90°)', cx + r + 4, cy);
+      ctx.fillText('-90°', cx + r + 6, cy);
       if (subAxis) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(subAxis, cx, cy + r + 8);
+        ctx.fillText(subAxis, cx, cy + r + 10);
       }
     }
 
@@ -1003,25 +1014,80 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Lab Mount Entry
+  // Lab Schema & Mount Entry
   // ---------------------------------------------------------------------------
+  var LAB_ID = 'pipeline';
+  var PARAM_SCHEMA = {
+    tab: { type: 'string', default: 'budget', options: ['budget', 'wearable'] },
+    preset: { type: 'string', default: 'soundbar', options: ['tws', 'speaker', 'soundbar', 'automotive'] },
+    fs: { type: 'number', default: 16000, min: 8000, max: 48000, integer: true },
+    N: { type: 'number', default: 512, min: 128, max: 1024, integer: true },
+    H: { type: 'number', default: 128, min: 32, max: 512, integer: true },
+    tProcMs: { type: 'number', default: 4.5, min: 0.2, max: 16.0 },
+    nnLa: { type: 'number', default: 0, min: 0, max: 1, integer: true },
+    dma: { type: 'boolean', default: true },
+    aec: { type: 'boolean', default: true },
+    wpe: { type: 'boolean', default: true },
+    mvdr: { type: 'boolean', default: true },
+    neural: { type: 'boolean', default: true },
+    agc: { type: 'boolean', default: true },
+    tauMs: { type: 'number', default: 2.0, min: 0.05, max: 8.0 },
+    leakRatio: { type: 'number', default: 0.5, min: 0.0, max: 1.0 },
+    invertPol: { type: 'boolean', default: false },
+    audioMode: { type: 'string', default: 'comb', options: ['direct', 'comb'] },
+    yawDeg: { type: 'number', default: 90, min: -180, max: 180, integer: true },
+    invRot: { type: 'boolean', default: true }
+  };
+
   function initPipelineLab(rootEl, opts) {
     if (!rootEl) return null;
     injectStyles();
 
-    var lang = (opts && opts.lang === 'en') ? 'en' : 'zh';
+    var UI = global.LabUI || null;
+    var options = opts || {};
+
+    var lang = 'zh';
+    if (options.lang === 'en' || options.lang === 'zh') {
+      lang = options.lang;
+      if (UI && typeof UI.setLang === 'function' && UI.getLang() !== lang) {
+        UI.setLang(lang);
+      }
+    } else if (UI && typeof UI.getLang === 'function') {
+      lang = UI.getLang() === 'en' ? 'en' : 'zh';
+    } else if (typeof location !== 'undefined' && location.search) {
+      if (new URLSearchParams(location.search).get('lang') === 'en') lang = 'en';
+    }
+
+    if (UI && typeof UI.initEmbed === 'function') {
+      try { UI.initEmbed(LAB_ID); } catch (_) {}
+    }
+
     var isEn = lang === 'en';
 
+    var urlSearch = (typeof location !== 'undefined' && location.search)
+      ? new URLSearchParams(location.search)
+      : null;
+    var parsedParams = (UI && typeof UI.readParams === 'function')
+      ? UI.readParams(PARAM_SCHEMA)
+      : null;
+
+    var initialPresetId = (parsedParams && PRODUCT_PRESETS[parsedParams.preset])
+      ? parsedParams.preset
+      : 'soundbar';
+    var prInit = PRODUCT_PRESETS[initialPresetId] || PRODUCT_PRESETS.soundbar;
+
     var state = {
-      activeTab: (opts && opts.tab === 'wearable') ? 'wearable' : 'budget',
+      activeTab: options.tab === 'wearable'
+        ? 'wearable'
+        : (parsedParams && parsedParams.tab === 'wearable' ? 'wearable' : 'budget'),
       // Panel A
-      presetId: 'soundbar',
-      fs: 16000,
-      N: 512,
-      H: 128,
-      tProcMs: 4.5,
-      neuralLookahead: 0,
-      modules: { dma: true, aec: true, wpe: true, mvdr: true, neural: true, agc: true },
+      presetId: initialPresetId,
+      fs: prInit.fs,
+      N: prInit.N,
+      H: prInit.H,
+      tProcMs: prInit.tProcMs,
+      neuralLookahead: prInit.neuralLookahead,
+      modules: Object.assign({}, prInit.modules),
       // Panel B1 (Hear-Through)
       tauMs: 2.0,
       leakRatio: 0.5,
@@ -1033,156 +1099,75 @@
       animatingYaw: false
     };
 
-    var presetBtnsHtml = Object.keys(PRODUCT_PRESETS).map(function (pid) {
-      var pr = PRODUCT_PRESETS[pid];
-      return '<button type="button" class="ppl-btn" data-prod="' + escHtml(pid) + '" aria-pressed="' + (state.presetId === pid ? 'true' : 'false') + '">' + escHtml(isEn ? pr.enName : pr.zhName) + '</button>';
-    }).join('');
+    // Apply explicit URL overrides on top of preset defaults
+    if (urlSearch && parsedParams) {
+      var validFs = [8000, 16000, 32000, 48000];
+      var validN = [128, 256, 512, 1024];
+      var validH = [32, 64, 128, 256, 512];
+      if (urlSearch.has('fs') && validFs.indexOf(parsedParams.fs) !== -1) state.fs = parsedParams.fs;
+      if (urlSearch.has('N') && validN.indexOf(parsedParams.N) !== -1) state.N = parsedParams.N;
+      if (urlSearch.has('H') && validH.indexOf(parsedParams.H) !== -1) state.H = parsedParams.H;
+      if (urlSearch.has('tProcMs')) state.tProcMs = parsedParams.tProcMs;
+      if (urlSearch.has('nnLa')) state.neuralLookahead = parsedParams.nnLa;
+      var modKeys = ['dma', 'aec', 'wpe', 'mvdr', 'neural', 'agc'];
+      for (var mk = 0; mk < modKeys.length; mk++) {
+        if (urlSearch.has(modKeys[mk])) state.modules[modKeys[mk]] = parsedParams[modKeys[mk]];
+      }
+      if (urlSearch.has('tauMs')) state.tauMs = parsedParams.tauMs;
+      if (urlSearch.has('leakRatio')) state.leakRatio = parsedParams.leakRatio;
+      if (urlSearch.has('invertPol')) state.invertPolarity = parsedParams.invertPol;
+      if (urlSearch.has('audioMode')) state.audioMode = parsedParams.audioMode;
+      if (urlSearch.has('yawDeg')) state.yawDeg = parsedParams.yawDeg;
+      if (urlSearch.has('invRot')) state.useInverseTranspose = parsedParams.invRot;
+    }
 
-    var modChecksHtml = MODULE_META.map(function (m) {
-      return '<label class="ppl-chk"><input type="checkbox" data-mod="' + escHtml(m.id) + '"' + (state.modules[m.id] ? ' checked' : '') + '><span>' + escHtml(isEn ? m.en : m.zh) + '</span></label>';
-    }).join('');
+    function getShareState() {
+      return {
+        tab: state.activeTab,
+        preset: state.presetId,
+        fs: state.fs,
+        N: state.N,
+        H: state.H,
+        tProcMs: state.tProcMs,
+        nnLa: state.neuralLookahead,
+        dma: !!state.modules.dma,
+        aec: !!state.modules.aec,
+        wpe: !!state.modules.wpe,
+        mvdr: !!state.modules.mvdr,
+        neural: !!state.modules.neural,
+        agc: !!state.modules.agc,
+        tauMs: state.tauMs,
+        leakRatio: state.leakRatio,
+        invertPol: !!state.invertPolarity,
+        audioMode: state.audioMode,
+        yawDeg: Math.round(state.yawDeg),
+        invRot: !!state.useInverseTranspose
+      };
+    }
 
-    rootEl.innerHTML = [
-      '<div class="ppl-lab" role="region" aria-label="' + escHtml(isEn ? 'Real-Time Pipeline & Wearable Audio Lab' : '实时级联选型与可穿戴通透/头追实验室') + '">',
-      '  <div class="ppl-head">',
-      '    <div>',
-      '      <div class="ppl-kicker">' + escHtml(isEn ? 'Chapters 10, 11 & 14 · Engineering & Wearable Interactive Lab' : '第 10、11、14 章 · 实时工程选型与可穿戴声学交互实验室') + '</div>',
-      '      <div class="ppl-title">' + escHtml(isEn ? 'Real-Time Cascade Budgeter + Hear-Through Comb & Head Tracking' : '实时前端级联预算器 · 通透梳状滤波与头追逆旋转实验室') + '</div>',
-      '      <div class="ppl-sub">' + escHtml(isEn ? 'Compare symmetric WOLA N/fs vs Hop H/fs, avoid the RTF window-length trap, audition 0.1 ms vs 2.0 ms comb coloration, and test Rᵀ vs R head tracking.' : '拆解对称 WOLA 整窗延迟与帧移周期、避开窗长算 RTF 陷阱、亲耳对比 0.1 ms 与 2.0 ms 通透染色，并验证头部逆旋转 Rᵀ。') + '</div>',
-      '    </div>',
-      '  </div>',
-      '  <div class="ppl-tabs" role="tablist">',
-      '    <button type="button" class="ppl-tab" role="tab" data-tab="budget" aria-selected="' + (state.activeTab === 'budget' ? 'true' : 'false') + '">' + escHtml(isEn ? 'Panel A · Real-Time Cascade Latency & RTF Budgeter' : '面板 A · 实时前端级联延迟与 RTF 预算器') + '</button>',
-      '    <button type="button" class="ppl-tab" role="tab" data-tab="wearable" aria-selected="' + (state.activeTab === 'wearable' ? 'true' : 'false') + '">' + escHtml(isEn ? 'Panel B · Wearable Hear-Through Comb & Head Tracking' : '面板 B · 可穿戴通透梳状滤波 & 头追逆旋转') + '</button>',
-      '  </div>',
+    function syncUrlAndHeight() {
+      if (UI && typeof UI.writeParams === 'function') {
+        UI.writeParams(getShareState(), PARAM_SCHEMA);
+      }
+      if (UI && typeof UI.notifyHeight === 'function') {
+        UI.notifyHeight(false);
+      }
+    }
 
-      // ======================= PANEL A =======================
-      '  <div class="ppl-panel" role="tabpanel" data-panel="budget"' + (state.activeTab !== 'budget' ? ' hidden' : '') + '>',
-      '    <div class="ppl-row-wrap">' + presetBtnsHtml + '</div>',
-      '    <div class="ppl-modules">' + modChecksHtml,
-      '      <label class="ppl-chk"><input type="checkbox" data-in="nn-lookahead"><span>' + escHtml(isEn ? 'Neural 1-Frame Lookahead (+H/fs)' : '神经后滤开 1 帧前瞻 (+H/fs)') + '</span></label>',
-      '    </div>',
-      '    <div class="ppl-sliders">',
-      '      <div class="ppl-ctrl">',
-      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Sample Rate f_s' : '采样率 f_s') + '</span><span class="ppl-val" data-out="fs"></span></div>',
-      '        <select data-in="fs"><option value="8000">8000 Hz</option><option value="16000" selected>16000 Hz</option><option value="32000">32000 Hz</option><option value="48000">48000 Hz</option></select>',
-      '      </div>',
-      '      <div class="ppl-ctrl">',
-      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Window Length N' : 'STFT 窗长 N') + '</span><span class="ppl-val" data-out="N"></span></div>',
-      '        <select data-in="N"><option value="128">128</option><option value="256">256</option><option value="512" selected>512</option><option value="1024">1024</option></select>',
-      '      </div>',
-      '      <div class="ppl-ctrl">',
-      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Frame Hop H' : '帧移 H') + '</span><span class="ppl-val" data-out="H"></span></div>',
-      '        <select data-in="H"><option value="32">32</option><option value="64">64</option><option value="128" selected>128</option><option value="256">256</option><option value="512">512</option></select>',
-      '      </div>',
-      '      <div class="ppl-ctrl">',
-      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Per-Frame Compute t_proc' : '单帧算力耗时 t_proc') + '</span><span class="ppl-val" data-out="tproc"></span></div>',
-      '        <input type="range" data-in="tproc" min="0.2" max="16.0" step="0.1" value="4.5">',
-      '      </div>',
-      '    </div>',
-      '    <div class="ppl-grid-2">',
-      '      <div class="ppl-card">',
-      '        <div class="ppl-card-title">' + escHtml(isEn ? 'End-to-End Latency Waterfall (Symmetric WOLA vs Hop)' : '端到端关键路径延迟瀑布条（区分 WOLA N/fs 与帧移 H/fs）') + '</div>',
-      '        <div class="ppl-card-sub">' + escHtml(isEn ? 'Symmetric WOLA requires N/fs structural latency; causal WPE/MVDR use past history only and add zero future lookahead.' : '对称 WOLA 的稳态结构延迟等于整窗长 N/fs；因果在线 WPE 与递归 MVDR 只读取历史帧，不增未来前瞻延迟。') + '</div>',
-      '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="waterfall"></canvas></div>',
-      '      </div>',
-      '      <div class="ppl-card">',
-      '        <div class="ppl-status-grid">',
-      '          <div class="ppl-lamp" data-lamp="latency"><span class="ppl-dot"></span><div><div class="ppl-lamp-k">' + escHtml(isEn ? 'Latency Budget' : '端到端延迟验收') + '</div><div class="ppl-lamp-v" data-out="lat-status">—</div></div></div>',
-      '          <div class="ppl-lamp" data-lamp="rtf"><span class="ppl-dot"></span><div><div class="ppl-lamp-k">' + escHtml(isEn ? 'Real-Time Factor' : '实时因子 RTF 验收') + '</div><div class="ppl-lamp-v" data-out="rtf-status">—</div></div></div>',
-      '        </div>',
-      '        <div class="ppl-trap" data-box="trap">',
-      '          <div class="ppl-trap-title" data-out="trap-title"></div>',
-      '          <div class="ppl-trap-nums">',
-      '            <div class="ppl-trap-box"><div class="k">' + escHtml(isEn ? 'True RTF = t_proc / (H/fs)' : '真实口径 t_proc / (H/fs)') + '</div><div class="v" data-out="rtf-true">—</div></div>',
-      '            <div class="ppl-trap-box"><div class="k">' + escHtml(isEn ? 'Wrong RTF = t_proc / (N/fs)' : '误用窗长 t_proc / (N/fs)') + '</div><div class="v" data-out="rtf-wrong">—</div></div>',
-      '          </div>',
-      '          <div style="font-size:12px;" data-out="trap-desc"></div>',
-      '        </div>',
-      '        <div class="ppl-note" data-out="budget-note"></div>',
-      '      </div>',
-      '    </div>',
-      '  </div>',
+    var useShell = Boolean(UI && typeof UI.mountShell === 'function' && options.useShell !== false);
+    var bodyContainer = rootEl;
 
-      // ======================= PANEL B =======================
-      '  <div class="ppl-panel" role="tabpanel" data-panel="wearable"' + (state.activeTab !== 'wearable' ? ' hidden' : '') + '>',
-      '    <div class="ppl-grid-eq">',
-      '      <div class="ppl-card">',
-      '        <div class="ppl-card-title">' + escHtml(isEn ? 'B1 · Hear-Through Comb Filter (0–8 kHz) & 16-bit WAV Audition' : 'B1 · 通透模式双路径梳状滤波（0～8 kHz）与 16-bit WAV 实听') + '</div>',
-      '        <div class="ppl-card-sub">' + escHtml(isEn ? 'H(f) = g_leak + g_ht · exp(-j2πfτ). Compare 0.1 ms transparent hear-through vs 2.0 ms metallic tin-can comb coloration.' : '鼓膜双路径叠加 H(f) = g_leak + g_ht·e^(-j2πfτ)。拖动延迟并点击下方切换试听，亲耳感受 0.1 ms 透明与 2.0 ms 铁桶金属感。') + '</div>',
-      '        <div class="ppl-row-wrap">',
-      '          <button type="button" class="ppl-btn" data-tau="0.10">0.10 ms (' + escHtml(isEn ? 'Transparent' : '透明基准') + ')</button>',
-      '          <button type="button" class="ppl-btn" data-tau="0.50">0.50 ms (' + escHtml(isEn ? '1 kHz Notch' : '1 kHz 首谷') + ')</button>',
-      '          <button type="button" class="ppl-btn" data-tau="2.00">2.00 ms (' + escHtml(isEn ? 'Tin-Can' : '铁桶金属感') + ')</button>',
-      '          <button type="button" class="ppl-btn" data-tau="6.00">6.00 ms (' + escHtml(isEn ? 'Frame Delay' : '分帧灾难') + ')</button>',
-      '        </div>',
-      '        <div class="ppl-sliders" style="margin-bottom:9px;">',
-      '          <div class="ppl-ctrl">',
-      '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Processing Delay τ_proc' : '通透净延迟 τ_proc') + '</span><span class="ppl-val" data-out="tau"></span></div>',
-      '            <input type="range" data-in="tau" min="0.05" max="8.00" step="0.05" value="2.00">',
-      '          </div>',
-      '          <div class="ppl-ctrl">',
-      '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Direct Leakage Ratio g_leak' : '直达漏声比例 g_leak') + '</span><span class="ppl-val" data-out="leak"></span></div>',
-      '            <input type="range" data-in="leak" min="0.00" max="1.00" step="0.05" value="0.50">',
-      '          </div>',
-      '        </div>',
-      '        <div class="ppl-row-wrap" style="margin-bottom:7px;">',
-      '          <label class="ppl-chk"><input type="checkbox" data-in="invert-pol"><span>' + escHtml(isEn ? 'Invert Receiver Polarity (g_ht < 0: DC Bass Null!)' : '受话器反相接反（演示低频直流空洞）') + '</span></label>',
-      '        </div>',
-      '        <div class="ppl-mini-kpis">',
-      '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'First Notch f₀' : '第一陷波 f₀') + '</div><div class="v" data-out="f0">—</div></div>',
-      '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'Notches (0–8 kHz)' : '0～8 kHz 凹口总数') + '</div><div class="v" data-out="notches">—</div></div>',
-      '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'Max Notch Depth' : '最大峰谷深度') + '</div><div class="v" data-out="depth">—</div></div>',
-      '        </div>',
-      '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="comb"></canvas></div>',
-      '        <div class="ppl-audio-box">',
-      '          <div class="ppl-row-wrap" style="margin-bottom:0;">',
-      '            <button type="button" class="ppl-btn ok-btn" data-audiomode="direct" aria-pressed="false">' + escHtml(isEn ? 'Listen: Original Direct Sound' : '试听：原始直达声（无梳状）') + '</button>',
-      '            <button type="button" class="ppl-btn warn-btn" data-audiomode="comb" aria-pressed="true">' + escHtml(isEn ? 'Listen: Delayed Comb Colored' : '试听：叠加延迟梳状染色声') + '</button>',
-      '            <span style="font-size:11.5px;color:#5A554D;" data-out="audio-tag"></span>',
-      '          </div>',
-      '          <audio controls preload="auto" data-el="audio"></audio>',
-      '        </div>',
-      '      </div>',
+    function qs(sel) { return bodyContainer.querySelector(sel); }
+    function qsa(sel) { return bodyContainer.querySelectorAll(sel); }
 
-      '      <div class="ppl-card">',
-      '        <div class="ppl-card-title">' + escHtml(isEn ? 'B2 · Head-Tracking Inverse Rotation Rᵀ vs Wrong R' : 'B2 · 头部追踪逆旋转 Rᵀ 与误用正旋转 R 对比动画') + '</div>',
-      '        <div class="ppl-card-sub">' + escHtml(isEn ? 'Turning the head left (+φ_z) moves a front world source to the right ear (-φ_z). Forgetting the transpose flips the soundstage backward.' : '头向左偏航 (+φ_z) 时，房间正前声源应落到佩戴者右耳 (-φ_z)。若漏写矩阵转置，声场将随头反向镜像甩飞！') + '</div>',
-      '        <div class="ppl-row-wrap">',
-      '          <button type="button" class="ppl-btn ok-btn" data-rot="inv" aria-pressed="true">' + escHtml(isEn ? 'Correct Inverse Rᵀ (World-Locked)' : '正确逆旋转 Rᵀ（世界锁定）') + '</button>',
-      '          <button type="button" class="ppl-btn warn-btn" data-rot="fwd" aria-pressed="false">' + escHtml(isEn ? 'Wrong Forward R (Mirror Flip Bug)' : '错误正旋转 R（镜像甩飞故障）') + '</button>',
-      '          <button type="button" class="ppl-btn" data-action="toggle-anim">' + escHtml(isEn ? '▶ Auto Head Turn' : '▶ 自动摇头动画') + '</button>',
-      '        </div>',
-      '        <div class="ppl-sliders" style="margin-bottom:8px;">',
-      '          <div class="ppl-ctrl">',
-      '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Head Yaw Angle φ_z' : '头部偏航角 φ_z（正值向左转）') + '</span><span class="ppl-val" data-out="yaw"></span></div>',
-      '            <input type="range" data-in="yaw" min="-180" max="180" step="1" value="90">',
-      '          </div>',
-      '        </div>',
-      '        <div class="ppl-row-wrap" style="margin-bottom:8px;">',
-      '          <button type="button" class="ppl-btn" data-yaw="0">0°</button>',
-      '          <button type="button" class="ppl-btn" data-yaw="45">+45° (' + escHtml(isEn ? 'Left' : '左转') + ')</button>',
-      '          <button type="button" class="ppl-btn" data-yaw="90">+90° (' + escHtml(isEn ? 'Left' : '左转') + ')</button>',
-      '          <button type="button" class="ppl-btn" data-yaw="-90">-90° (' + escHtml(isEn ? 'Right' : '右转') + ')</button>',
-      '        </div>',
-      '        <div class="ppl-canvas-wrap tall"><canvas class="ppl-canvas" data-canvas="head"></canvas></div>',
-      '        <div class="ppl-readout-mono" data-out="ht-readout"></div>',
-      '      </div>',
-      '    </div>',
-      '  </div>',
-      '</div>'
-    ].join('\n');
-
-    function qs(sel) { return rootEl.querySelector(sel); }
-    function qsa(sel) { return rootEl.querySelectorAll(sel); }
-
-    var wfCanvas = qs('[data-canvas="waterfall"]');
-    var combCanvas = qs('[data-canvas="comb"]');
-    var headCanvas = qs('[data-canvas="head"]');
-    var audioEl = qs('[data-el="audio"]');
+    var wfCanvas = null;
+    var combCanvas = null;
+    var headCanvas = null;
+    var audioEl = null;
     var currentBlobUrl = null;
     var animTimer = null;
     var animPhase = 0;
+    var audioDebounce = null;
 
     function revokeAudioUrl() {
       if (currentBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
@@ -1192,7 +1177,7 @@
     }
 
     function rebuildAudioClip(autoPlay) {
-      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+      if (!audioEl || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
         return;
       }
       var samples = renderHearThroughSamples(state.tauMs, state.leakRatio, state.invertPolarity, state.audioMode);
@@ -1285,7 +1270,7 @@
           '（若改用仅分析/非对称短合成窗去掉重叠尾，延迟下界可降至 ' + b.shortWindowLowerBoundMs.toFixed(1) + ' ms。）';
       }
 
-      if (state.activeTab === 'budget') {
+      if (state.activeTab === 'budget' && wfCanvas) {
         drawWaterfallCanvas(wfCanvas, b, isEn);
       }
     }
@@ -1309,7 +1294,7 @@
       qs('[data-out="notches"]').textContent = String(comb.notchCount);
       qs('[data-out="depth"]').textContent = comb.notchDepthDb <= -59.5 ? '<-60 dB' : comb.notchDepthDb.toFixed(1) + ' dB';
 
-      if (state.activeTab === 'wearable') {
+      if (state.activeTab === 'wearable' && combCanvas) {
         drawCombCanvas(combCanvas, comb, isEn);
       }
       if (refreshAudio) {
@@ -1327,7 +1312,7 @@
       });
 
       var ht = computeHeadTracking(state.yawDeg, state.useInverseTranspose);
-      if (state.activeTab === 'wearable') {
+      if (state.activeTab === 'wearable' && headCanvas) {
         drawHeadTrackingCanvas(headCanvas, ht, isEn);
       }
 
@@ -1380,75 +1365,6 @@
       step();
     }
 
-    // Tabs
-    qsa('[data-tab]').forEach(function (tabBtn) {
-      tabBtn.addEventListener('click', function () {
-        var target = tabBtn.getAttribute('data-tab');
-        state.activeTab = target;
-        qsa('[data-tab]').forEach(function (b) {
-          b.setAttribute('aria-selected', b.getAttribute('data-tab') === target ? 'true' : 'false');
-        });
-        qsa('[data-panel]').forEach(function (p) {
-          p.hidden = p.getAttribute('data-panel') !== target;
-        });
-        if (target === 'budget') {
-          stopYawAnim();
-          renderBudgetPanel();
-        } else {
-          renderCombSection(false, false);
-          renderHeadSection();
-        }
-      });
-    });
-
-    // Panel A events
-    qsa('[data-prod]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var pid = btn.getAttribute('data-prod');
-        var pr = PRODUCT_PRESETS[pid];
-        if (!pr) return;
-        state.presetId = pid;
-        state.fs = pr.fs;
-        state.N = pr.N;
-        state.H = pr.H;
-        state.modules = Object.assign({}, pr.modules);
-        state.neuralLookahead = pr.neuralLookahead;
-        state.tProcMs = pr.tProcMs;
-        renderBudgetPanel();
-      });
-    });
-
-    qsa('[data-mod]').forEach(function (chk) {
-      chk.addEventListener('change', function () {
-        state.modules[chk.getAttribute('data-mod')] = chk.checked;
-        state.tProcMs = estimateSuggestedTProc(state.modules, state.fs, state.N);
-        renderBudgetPanel();
-      });
-    });
-
-    qs('[data-in="nn-lookahead"]').addEventListener('change', function (e) {
-      state.neuralLookahead = e.target.checked ? 1 : 0;
-      renderBudgetPanel();
-    });
-    qs('[data-in="fs"]').addEventListener('change', function (e) {
-      state.fs = parseInt(e.target.value, 10) || 16000;
-      renderBudgetPanel();
-    });
-    qs('[data-in="N"]').addEventListener('change', function (e) {
-      state.N = parseInt(e.target.value, 10) || 512;
-      renderBudgetPanel();
-    });
-    qs('[data-in="H"]').addEventListener('change', function (e) {
-      state.H = parseInt(e.target.value, 10) || 128;
-      renderBudgetPanel();
-    });
-    qs('[data-in="tproc"]').addEventListener('input', function (e) {
-      state.tProcMs = parseFloat(e.target.value) || 1.0;
-      renderBudgetPanel();
-    });
-
-    // Panel B1 events (Hear-Through)
-    var audioDebounce = null;
     function scheduleAudioRebuild() {
       if (audioDebounce) clearTimeout(audioDebounce);
       audioDebounce = setTimeout(function () {
@@ -1456,57 +1372,321 @@
       }, 120);
     }
 
-    qsa('[data-tau]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.tauMs = parseFloat(btn.getAttribute('data-tau'));
-        state.audioMode = 'comb';
-        renderCombSection(true, false);
-      });
-    });
-    qs('[data-in="tau"]').addEventListener('input', function (e) {
-      state.tauMs = parseFloat(e.target.value);
-      renderCombSection(false, false);
-      scheduleAudioRebuild();
-    });
-    qs('[data-in="leak"]').addEventListener('input', function (e) {
-      state.leakRatio = parseFloat(e.target.value);
-      renderCombSection(false, false);
-      scheduleAudioRebuild();
-    });
-    qs('[data-in="invert-pol"]').addEventListener('change', function (e) {
-      state.invertPolarity = e.target.checked;
-      renderCombSection(true, false);
-    });
-    qsa('[data-audiomode]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.audioMode = btn.getAttribute('data-audiomode');
-        renderCombSection(true, true);
-      });
-    });
+    function mountBody() {
+      var presetBtnsHtml = Object.keys(PRODUCT_PRESETS).map(function (pid) {
+        var pr = PRODUCT_PRESETS[pid];
+        return '<button type="button" class="ppl-btn" data-prod="' + escHtml(pid) + '" aria-pressed="' + (state.presetId === pid ? 'true' : 'false') + '">' + escHtml(isEn ? pr.enName : pr.zhName) + '</button>';
+      }).join('');
 
-    // Panel B2 events (Head Tracking)
-    qsa('[data-rot]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.useInverseTranspose = btn.getAttribute('data-rot') === 'inv';
-        renderHeadSection();
+      var modChecksHtml = MODULE_META.map(function (m) {
+        return '<label class="ppl-chk"><input type="checkbox" data-mod="' + escHtml(m.id) + '"' + (state.modules[m.id] ? ' checked' : '') + '><span>' + escHtml(isEn ? m.en : m.zh) + '</span></label>';
+      }).join('');
+
+      var headHtml = useShell ? '' : [
+        '  <div class="ppl-head">',
+        '    <div>',
+        '      <div class="ppl-kicker">' + escHtml(isEn ? 'Chapters 10, 11 & 14 · Engineering & Wearable Interactive Lab' : '第 10、11、14 章 · 实时工程选型与可穿戴声学交互实验室') + '</div>',
+        '      <div class="ppl-title">' + escHtml(isEn ? 'Real-Time Cascade Budgeter + Hear-Through Comb & Head Tracking' : '实时前端级联预算器 · 通透梳状滤波与头追逆旋转实验室') + '</div>',
+        '      <div class="ppl-sub">' + escHtml(isEn ? 'Compare symmetric WOLA N/fs vs Hop H/fs, avoid the RTF window-length trap, audition 0.1 ms vs 2.0 ms comb coloration, and test Rᵀ vs R head tracking.' : '拆解对称 WOLA 整窗延迟与帧移周期、避开窗长算 RTF 陷阱、亲耳对比 0.1 ms 与 2.0 ms 通透染色，并验证头部逆旋转 Rᵀ。') + '</div>',
+        '    </div>',
+        '  </div>'
+      ].join('\n');
+
+      bodyContainer.innerHTML = [
+        '<div class="ppl-lab" role="region" aria-label="' + escHtml(isEn ? 'Real-Time Pipeline & Wearable Audio Lab' : '实时级联选型与可穿戴通透/头追实验室') + '">',
+        headHtml,
+        '  <div class="ppl-tabs" role="tablist">',
+        '    <button type="button" class="ppl-tab" role="tab" data-tab="budget" aria-selected="' + (state.activeTab === 'budget' ? 'true' : 'false') + '">' + escHtml(isEn ? 'Panel A · Real-Time Cascade Latency & RTF Budgeter' : '面板 A · 实时前端级联延迟与 RTF 预算器') + '</button>',
+        '    <button type="button" class="ppl-tab" role="tab" data-tab="wearable" aria-selected="' + (state.activeTab === 'wearable' ? 'true' : 'false') + '">' + escHtml(isEn ? 'Panel B · Wearable Hear-Through Comb & Head Tracking' : '面板 B · 可穿戴通透梳状滤波 & 头追逆旋转') + '</button>',
+        '  </div>',
+
+        // ======================= PANEL A =======================
+        '  <div class="ppl-panel" role="tabpanel" data-panel="budget"' + (state.activeTab !== 'budget' ? ' hidden' : '') + '>',
+        '    <div class="ppl-row-wrap">' + presetBtnsHtml + '</div>',
+        '    <div class="ppl-modules">' + modChecksHtml,
+        '      <label class="ppl-chk"><input type="checkbox" data-in="nn-lookahead"><span>' + escHtml(isEn ? 'Neural 1-Frame Lookahead (+H/fs)' : '神经后滤开 1 帧前瞻 (+H/fs)') + '</span></label>',
+        '    </div>',
+        '    <div class="ppl-sliders">',
+        '      <div class="ppl-ctrl">',
+        '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Sample Rate f_s' : '采样率 f_s') + '</span><span class="ppl-val" data-out="fs"></span></div>',
+        '        <select data-in="fs"><option value="8000">8000 Hz</option><option value="16000" selected>16000 Hz</option><option value="32000">32000 Hz</option><option value="48000">48000 Hz</option></select>',
+        '      </div>',
+        '      <div class="ppl-ctrl">',
+        '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Window Length N' : 'STFT 窗长 N') + '</span><span class="ppl-val" data-out="N"></span></div>',
+        '        <select data-in="N"><option value="128">128</option><option value="256">256</option><option value="512" selected>512</option><option value="1024">1024</option></select>',
+        '      </div>',
+        '      <div class="ppl-ctrl">',
+        '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Frame Hop H' : '帧移 H') + '</span><span class="ppl-val" data-out="H"></span></div>',
+        '        <select data-in="H"><option value="32">32</option><option value="64">64</option><option value="128" selected>128</option><option value="256">256</option><option value="512">512</option></select>',
+        '      </div>',
+        '      <div class="ppl-ctrl">',
+        '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Per-Frame Compute t_proc' : '单帧算力耗时 t_proc') + '</span><span class="ppl-val" data-out="tproc"></span></div>',
+        '        <input type="range" data-in="tproc" min="0.2" max="16.0" step="0.1" value="4.5">',
+        '      </div>',
+        '    </div>',
+        '    <div class="ppl-grid-2">',
+        '      <div class="ppl-card">',
+        '        <div class="ppl-card-title">' + escHtml(isEn ? 'End-to-End Latency Waterfall (Symmetric WOLA vs Hop)' : '端到端关键路径延迟瀑布条（区分 WOLA N/fs 与帧移 H/fs）') + '</div>',
+        '        <div class="ppl-card-sub">' + escHtml(isEn ? 'Symmetric WOLA requires N/fs structural latency; causal WPE/MVDR use past history only and add zero future lookahead.' : '对称 WOLA 的稳态结构延迟等于整窗长 N/fs；因果在线 WPE 与递归 MVDR 只读取历史帧，不增未来前瞻延迟。') + '</div>',
+        '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="waterfall"></canvas></div>',
+        '      </div>',
+        '      <div class="ppl-card">',
+        '        <div class="ppl-status-grid">',
+        '          <div class="ppl-lamp" data-lamp="latency"><span class="ppl-dot"></span><div><div class="ppl-lamp-k">' + escHtml(isEn ? 'Latency Budget' : '端到端延迟验收') + '</div><div class="ppl-lamp-v" data-out="lat-status">—</div></div></div>',
+        '          <div class="ppl-lamp" data-lamp="rtf"><span class="ppl-dot"></span><div><div class="ppl-lamp-k">' + escHtml(isEn ? 'Real-Time Factor' : '实时因子 RTF 验收') + '</div><div class="ppl-lamp-v" data-out="rtf-status">—</div></div></div>',
+        '        </div>',
+        '        <div class="ppl-trap" data-box="trap">',
+        '          <div class="ppl-trap-title" data-out="trap-title"></div>',
+        '          <div class="ppl-trap-nums">',
+        '            <div class="ppl-trap-box"><div class="k">' + escHtml(isEn ? 'True RTF = t_proc / (H/fs)' : '真实口径 t_proc / (H/fs)') + '</div><div class="v" data-out="rtf-true">—</div></div>',
+        '            <div class="ppl-trap-box"><div class="k">' + escHtml(isEn ? 'Wrong RTF = t_proc / (N/fs)' : '误用窗长 t_proc / (N/fs)') + '</div><div class="v" data-out="rtf-wrong">—</div></div>',
+        '          </div>',
+        '          <div style="font-size:12px;" data-out="trap-desc"></div>',
+        '        </div>',
+        '        <div class="ppl-note" data-out="budget-note"></div>',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+
+        // ======================= PANEL B =======================
+        '  <div class="ppl-panel" role="tabpanel" data-panel="wearable"' + (state.activeTab !== 'wearable' ? ' hidden' : '') + '>',
+        '    <div class="ppl-grid-eq">',
+        '      <div class="ppl-card">',
+        '        <div class="ppl-card-title">' + escHtml(isEn ? 'B1 · Hear-Through Comb Filter (0–8 kHz) & 16-bit WAV Audition' : 'B1 · 通透模式双路径梳状滤波（0～8 kHz）与 16-bit WAV 实听') + '</div>',
+        '        <div class="ppl-card-sub">' + escHtml(isEn ? 'H(f) = g_leak + g_ht · exp(-j2πfτ). Compare 0.1 ms transparent hear-through vs 2.0 ms metallic tin-can comb coloration.' : '鼓膜双路径叠加 H(f) = g_leak + g_ht·e^(-j2πfτ)。拖动延迟并点击下方切换试听，亲耳感受 0.1 ms 透明与 2.0 ms 铁桶金属感。') + '</div>',
+        '        <div class="ppl-row-wrap">',
+        '          <button type="button" class="ppl-btn" data-tau="0.10">0.10 ms (' + escHtml(isEn ? 'Transparent' : '透明基准') + ')</button>',
+        '          <button type="button" class="ppl-btn" data-tau="0.50">0.50 ms (' + escHtml(isEn ? '1 kHz Notch' : '1 kHz 首谷') + ')</button>',
+        '          <button type="button" class="ppl-btn" data-tau="2.00">2.00 ms (' + escHtml(isEn ? 'Tin-Can' : '铁桶金属感') + ')</button>',
+        '          <button type="button" class="ppl-btn" data-tau="6.00">6.00 ms (' + escHtml(isEn ? 'Frame Delay' : '分帧灾难') + ')</button>',
+        '        </div>',
+        '        <div class="ppl-sliders" style="margin-bottom:9px;">',
+        '          <div class="ppl-ctrl">',
+        '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Processing Delay τ_proc' : '通透净延迟 τ_proc') + '</span><span class="ppl-val" data-out="tau"></span></div>',
+        '            <input type="range" data-in="tau" min="0.05" max="8.00" step="0.05" value="2.00">',
+        '          </div>',
+        '          <div class="ppl-ctrl">',
+        '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Direct Leakage Ratio g_leak' : '直达漏声比例 g_leak') + '</span><span class="ppl-val" data-out="leak"></span></div>',
+        '            <input type="range" data-in="leak" min="0.00" max="1.00" step="0.05" value="0.50">',
+        '          </div>',
+        '        </div>',
+        '        <div class="ppl-row-wrap" style="margin-bottom:7px;">',
+        '          <label class="ppl-chk"><input type="checkbox" data-in="invert-pol"><span>' + escHtml(isEn ? 'Invert Receiver Polarity (g_ht < 0: DC Bass Null!)' : '受话器反相接反（演示低频直流空洞）') + '</span></label>',
+        '        </div>',
+        '        <div class="ppl-mini-kpis">',
+        '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'First Notch f₀' : '第一陷波 f₀') + '</div><div class="v" data-out="f0">—</div></div>',
+        '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'Notches (0–8 kHz)' : '0～8 kHz 凹口总数') + '</div><div class="v" data-out="notches">—</div></div>',
+        '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'Max Notch Depth' : '最大峰谷深度') + '</div><div class="v" data-out="depth">—</div></div>',
+        '        </div>',
+        '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="comb"></canvas></div>',
+        '        <div class="ppl-audio-box">',
+        '          <div class="ppl-row-wrap" style="margin-bottom:0;">',
+        '            <button type="button" class="ppl-btn ok-btn" data-audiomode="direct" aria-pressed="false">' + escHtml(isEn ? 'Listen: Original Direct Sound' : '试听：原始直达声（无梳状）') + '</button>',
+        '            <button type="button" class="ppl-btn warn-btn" data-audiomode="comb" aria-pressed="true">' + escHtml(isEn ? 'Listen: Delayed Comb Colored' : '试听：叠加延迟梳状染色声') + '</button>',
+        '            <span style="font-size:11.5px;color:#5A554D;" data-out="audio-tag"></span>',
+        '          </div>',
+        '          <audio controls preload="auto" data-el="audio"></audio>',
+        '        </div>',
+        '      </div>',
+
+        '      <div class="ppl-card">',
+        '        <div class="ppl-card-title">' + escHtml(isEn ? 'B2 · Head-Tracking Inverse Rotation Rᵀ vs Wrong R' : 'B2 · 头部追踪逆旋转 Rᵀ 与误用正旋转 R 对比动画') + '</div>',
+        '        <div class="ppl-card-sub">' + escHtml(isEn ? 'Turning the head left (+φ_z) moves a front world source to the right ear (-φ_z). Forgetting the transpose flips the soundstage backward.' : '头向左偏航 (+φ_z) 时，房间正前声源应落到佩戴者右耳 (-φ_z)。若漏写矩阵转置，声场将随头反向镜像甩飞！') + '</div>',
+        '        <div class="ppl-row-wrap">',
+        '          <button type="button" class="ppl-btn ok-btn" data-rot="inv" aria-pressed="true">' + escHtml(isEn ? 'Correct Inverse Rᵀ (World-Locked)' : '正确逆旋转 Rᵀ（世界锁定）') + '</button>',
+        '          <button type="button" class="ppl-btn warn-btn" data-rot="fwd" aria-pressed="false">' + escHtml(isEn ? 'Wrong Forward R (Mirror Flip Bug)' : '错误正旋转 R（镜像甩飞故障）') + '</button>',
+        '          <button type="button" class="ppl-btn" data-action="toggle-anim">' + escHtml(isEn ? '▶ Auto Head Turn' : '▶ 自动摇头动画') + '</button>',
+        '        </div>',
+        '        <div class="ppl-sliders" style="margin-bottom:8px;">',
+        '          <div class="ppl-ctrl">',
+        '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Head Yaw Angle φ_z' : '头部偏航角 φ_z（正值向左转）') + '</span><span class="ppl-val" data-out="yaw"></span></div>',
+        '            <input type="range" data-in="yaw" min="-180" max="180" step="1" value="90">',
+        '          </div>',
+        '        </div>',
+        '        <div class="ppl-row-wrap" style="margin-bottom:8px;">',
+        '          <button type="button" class="ppl-btn" data-yaw="0">0°</button>',
+        '          <button type="button" class="ppl-btn" data-yaw="45">+45° (' + escHtml(isEn ? 'Left' : '左转') + ')</button>',
+        '          <button type="button" class="ppl-btn" data-yaw="90">+90° (' + escHtml(isEn ? 'Left' : '左转') + ')</button>',
+        '          <button type="button" class="ppl-btn" data-yaw="-90">-90° (' + escHtml(isEn ? 'Right' : '右转') + ')</button>',
+        '        </div>',
+        '        <div class="ppl-canvas-wrap tall"><canvas class="ppl-canvas" data-canvas="head"></canvas></div>',
+        '        <div class="ppl-readout-mono" data-out="ht-readout"></div>',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+        '</div>'
+      ].join('\n');
+
+      wfCanvas = qs('[data-canvas="waterfall"]');
+      combCanvas = qs('[data-canvas="comb"]');
+      headCanvas = qs('[data-canvas="head"]');
+      audioEl = qs('[data-el="audio"]');
+
+      // Tabs
+      qsa('[data-tab]').forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          var target = tabBtn.getAttribute('data-tab');
+          state.activeTab = target;
+          qsa('[data-tab]').forEach(function (b) {
+            b.setAttribute('aria-selected', b.getAttribute('data-tab') === target ? 'true' : 'false');
+          });
+          qsa('[data-panel]').forEach(function (p) {
+            p.hidden = p.getAttribute('data-panel') !== target;
+          });
+          if (target === 'budget') {
+            stopYawAnim();
+            renderBudgetPanel();
+          } else {
+            renderCombSection(false, false);
+            renderHeadSection();
+          }
+          syncUrlAndHeight();
+        });
       });
-    });
-    qs('[data-in="yaw"]').addEventListener('input', function (e) {
-      stopYawAnim();
-      state.yawDeg = parseFloat(e.target.value) || 0;
-      renderHeadSection();
-    });
-    qsa('[data-yaw]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+
+      // Panel A events
+      qsa('[data-prod]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pid = btn.getAttribute('data-prod');
+          var pr = PRODUCT_PRESETS[pid];
+          if (!pr) return;
+          state.presetId = pid;
+          state.fs = pr.fs;
+          state.N = pr.N;
+          state.H = pr.H;
+          state.modules = Object.assign({}, pr.modules);
+          state.neuralLookahead = pr.neuralLookahead;
+          state.tProcMs = pr.tProcMs;
+          renderBudgetPanel();
+          syncUrlAndHeight();
+        });
+      });
+
+      qsa('[data-mod]').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          state.modules[chk.getAttribute('data-mod')] = chk.checked;
+          state.tProcMs = estimateSuggestedTProc(state.modules, state.fs, state.N);
+          renderBudgetPanel();
+          syncUrlAndHeight();
+        });
+      });
+
+      qs('[data-in="nn-lookahead"]').addEventListener('change', function (e) {
+        state.neuralLookahead = e.target.checked ? 1 : 0;
+        renderBudgetPanel();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="fs"]').addEventListener('change', function (e) {
+        state.fs = parseInt(e.target.value, 10) || 16000;
+        renderBudgetPanel();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="N"]').addEventListener('change', function (e) {
+        state.N = parseInt(e.target.value, 10) || 512;
+        renderBudgetPanel();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="H"]').addEventListener('change', function (e) {
+        state.H = parseInt(e.target.value, 10) || 128;
+        renderBudgetPanel();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="tproc"]').addEventListener('input', function (e) {
+        state.tProcMs = parseFloat(e.target.value) || 1.0;
+        renderBudgetPanel();
+        syncUrlAndHeight();
+      });
+
+      // Panel B1 events (Hear-Through)
+      qsa('[data-tau]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.tauMs = parseFloat(btn.getAttribute('data-tau'));
+          state.audioMode = 'comb';
+          renderCombSection(true, false);
+          syncUrlAndHeight();
+        });
+      });
+      qs('[data-in="tau"]').addEventListener('input', function (e) {
+        state.tauMs = parseFloat(e.target.value);
+        renderCombSection(false, false);
+        scheduleAudioRebuild();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="leak"]').addEventListener('input', function (e) {
+        state.leakRatio = parseFloat(e.target.value);
+        renderCombSection(false, false);
+        scheduleAudioRebuild();
+        syncUrlAndHeight();
+      });
+      qs('[data-in="invert-pol"]').addEventListener('change', function (e) {
+        state.invertPolarity = e.target.checked;
+        renderCombSection(true, false);
+        syncUrlAndHeight();
+      });
+      qsa('[data-audiomode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.audioMode = btn.getAttribute('data-audiomode');
+          renderCombSection(true, true);
+          syncUrlAndHeight();
+        });
+      });
+
+      // Panel B2 events (Head Tracking)
+      qsa('[data-rot]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.useInverseTranspose = btn.getAttribute('data-rot') === 'inv';
+          renderHeadSection();
+          syncUrlAndHeight();
+        });
+      });
+      qs('[data-in="yaw"]').addEventListener('input', function (e) {
         stopYawAnim();
-        state.yawDeg = parseFloat(btn.getAttribute('data-yaw')) || 0;
+        state.yawDeg = parseFloat(e.target.value) || 0;
         renderHeadSection();
+        syncUrlAndHeight();
       });
-    });
-    qs('[data-action="toggle-anim"]').addEventListener('click', function () {
-      if (state.animatingYaw) stopYawAnim();
-      else startYawAnim();
-    });
+      qsa('[data-yaw]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopYawAnim();
+          state.yawDeg = parseFloat(btn.getAttribute('data-yaw')) || 0;
+          renderHeadSection();
+          syncUrlAndHeight();
+        });
+      });
+      qs('[data-action="toggle-anim"]').addEventListener('click', function () {
+        if (state.animatingYaw) stopYawAnim();
+        else startYawAnim();
+      });
+    }
+
+    if (useShell) {
+      var shell = UI.mountShell(rootEl, {
+        labId: LAB_ID,
+        chapterPage: '10_engineering-practice.html',
+        chapterLabelZh: '阅读第 10 章：实时工程实践 →',
+        chapterLabelEn: 'Read Chapter 10: Real-Time Engineering Practice →',
+        kickerZh: '第 10、11、14 章 · 实时工程选型与可穿戴声学交互实验室',
+        kickerEn: 'Chapters 10, 11 & 14 · Engineering & Wearable Interactive Lab',
+        titleZh: '端到端多麦语音前端管线实验室',
+        titleEn: 'End-to-End Multi-Mic Front-End Pipeline Lab',
+        leadZh: '拆解对称 WOLA 整窗延迟与帧移周期、避开窗长算 RTF 陷阱、亲耳对比 0.1 ms 与 2.0 ms 通透染色，并验证头部逆旋转 Rᵀ。',
+        leadEn: 'Compare symmetric WOLA N/fs vs Hop H/fs, avoid the RTF window-length trap, audition 0.1 ms vs 2.0 ms comb coloration, and test Rᵀ vs R head tracking.',
+        onLangChange: function (newLang) {
+          stopYawAnim();
+          lang = newLang === 'en' ? 'en' : 'zh';
+          isEn = lang === 'en';
+          mountBody();
+          renderBudgetPanel();
+          renderCombSection(true, false);
+          renderHeadSection();
+          if (UI && typeof UI.notifyHeight === 'function') UI.notifyHeight(true);
+        },
+        onCopyLink: function (btn) {
+          UI.copyShareLink(btn, getShareState(), PARAM_SCHEMA);
+        }
+      });
+      bodyContainer = shell.body;
+    }
 
     var onResize = function () {
       if (state.activeTab === 'budget') renderBudgetPanel();
@@ -1519,10 +1699,12 @@
       global.addEventListener('resize', onResize);
     }
 
-    // Initial render + pre-generate WAV so audio player is immediately playable
+    // Initial mount + render + pre-generate WAV so audio player is immediately playable
+    mountBody();
     renderBudgetPanel();
     renderCombSection(true, false);
     renderHeadSection();
+    if (UI && typeof UI.notifyHeight === 'function') UI.notifyHeight(true);
 
     return {
       destroy: function () {
@@ -1537,6 +1719,23 @@
     };
   }
 
+  // Auto-mount standalone HTML host (<div id="lab-root" data-lab-id="pipeline">)
+  function autoMount() {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById('lab-root');
+    if (!el || el.dataset.maspMounted === '1') return;
+    if (el.dataset.labId && el.dataset.labId !== LAB_ID) return;
+    el.dataset.maspMounted = '1';
+    initPipelineLab(el, {});
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', autoMount);
+    } else {
+      autoMount();
+    }
+  }
+
   // Register standard entry and named registry
   global.MaspLabs = global.MaspLabs || {};
   global.MaspLabs.pipeline = initPipelineLab;
@@ -1545,6 +1744,8 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       init: initPipelineLab,
+      MaspLabInit: initPipelineLab,
+      PARAM_SCHEMA: PARAM_SCHEMA,
       computePipelineBudget: computePipelineBudget,
       computeCombResponse: computeCombResponse,
       renderHearThroughSamples: renderHearThroughSamples,

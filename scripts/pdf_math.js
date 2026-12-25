@@ -158,16 +158,46 @@ function englishFormulaSpeech(rawSpeech, identity) {
     window.MaspPdfMath = staged.map(({source, mml, rawSpeech, speech}) => ({...source, mml, rawSpeech, speech}));
     await document.fonts.ready;
     ArrayTutorialLayout.apply();
-    // Prevent wide multi-column auto-layout tables from widening the A4 print canvas
-    // and triggering Chrome whole-document shrink-to-fit.
-    const maxTableWidth = document.body.clientWidth;
+    // Prevent wide multi-column auto-layout tables or indented display formulas
+    // from widening the A4 print canvas (180 mm ≈ 680 px) and triggering Chrome
+    // whole-document shrink-to-fit.
+    const maxTableWidth = Math.min(document.body.clientWidth || 680, 676);
     if (maxTableWidth > 0) {
       for (const table of document.querySelectorAll("table")) {
         if (table.getBoundingClientRect().width > maxTableWidth + 1) {
           table.style.tableLayout = "fixed";
+          table.style.width = "100%";
+          table.style.maxWidth = "100%";
           table.style.fontSize = "7.6pt";
           for (const cell of table.querySelectorAll("th, td")) {
             cell.style.padding = "3px 4px";
+            cell.style.overflowWrap = "anywhere";
+          }
+          for (const cell of table.querySelectorAll("th, td")) {
+            const cw = Math.max(24, cell.clientWidth - 8);
+            for (const svg of cell.querySelectorAll("mjx-container svg")) {
+              const r = svg.getBoundingClientRect();
+              if (r.width > cw + 0.5 && r.width > 0) {
+                const ratio = cw / r.width;
+                svg.style.width = cw.toFixed(2) + "px";
+                if (r.height > 0) svg.style.height = (r.height * ratio).toFixed(2) + "px";
+              }
+            }
+          }
+        }
+      }
+      const bodyLeft = document.body.getBoundingClientRect().left;
+      const bodyRight = bodyLeft + maxTableWidth;
+      for (const mjx of document.querySelectorAll('mjx-container[jax="SVG"]')) {
+        const svg = mjx.querySelector(":scope > svg");
+        if (!svg) continue;
+        const r = svg.getBoundingClientRect();
+        if (r.right > bodyRight + 0.5 && r.width > 0) {
+          const avail = Math.max(80, bodyRight - r.left - 2);
+          if (r.width > avail) {
+            const ratio = avail / r.width;
+            svg.style.width = avail.toFixed(2) + "px";
+            if (r.height > 0) svg.style.height = (r.height * ratio).toFixed(2) + "px";
           }
         }
       }

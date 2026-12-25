@@ -1019,7 +1019,8 @@
       '.trk-note{margin-top:10px;padding:9px 12px;border-radius:7px;background:#F4F6F4;border:1px solid #D8E0DC;border-left:3.5px solid var(--t-green);font-size:12.5px;color:#22262A;}',
       '.trk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}',
       '.trk-probe-row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--t-muted);}',
-      '.trk-probe-row input[type="range"]{flex:1 1 auto;}',
+      '.trk-probe-row span{white-space:nowrap;flex:0 0 auto;}',
+      '.trk-probe-row input[type="range"]{flex:1 1 auto;width:auto;min-width:0;}',
       '@media (max-width:920px){.trk-stage{grid-template-columns:1fr;}}'
     ].join('\n');
     var style = document.createElement('style');
@@ -1570,28 +1571,46 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Lab Mount Entry
+  // Lab Schema & Mount Entry
   // ---------------------------------------------------------------------------
+  var LAB_ID = 'tracking';
+  var PARAM_SCHEMA = {
+    scenario: { type: 'string', default: 'dual_crossing', options: ['single_reflect', 'dual_crossing', 'dropout_coast'] },
+    sigmaTheta: { type: 'number', default: 4.5, min: 1.0, max: 15.0 },
+    clutterDensity: { type: 'number', default: 0.30, min: 0.0, max: 2.0 },
+    gamma: { type: 'number', default: 9.0, min: 1.5, max: 16.0 },
+    processNoise: { type: 'number', default: 10.0, min: 2.0, max: 40.0 },
+    filterType: { type: 'string', default: 'cv', options: ['cv', 'langevin', 'imm'] },
+    assocType: { type: 'string', default: 'gnn', options: ['gnn', 'jpda'] },
+    seed: { type: 'number', default: 2026, min: 1, max: 99991, integer: true },
+    probeIdx: { type: 'number', default: 50, min: 0, max: NUM_STEPS - 1, integer: true }
+  };
+
   function initTrackingLab(rootEl, opts) {
     if (!rootEl) return null;
     injectStyles();
 
-    var lang = (opts && opts.lang === 'en') ? 'en' : 'zh';
+    var UI = global.LabUI || null;
+    var options = opts || {};
+
+    var lang = 'zh';
+    if (options.lang === 'en' || options.lang === 'zh') {
+      lang = options.lang;
+      if (UI && typeof UI.setLang === 'function' && UI.getLang() !== lang) {
+        UI.setLang(lang);
+      }
+    } else if (UI && typeof UI.getLang === 'function') {
+      lang = UI.getLang() === 'en' ? 'en' : 'zh';
+    } else if (typeof location !== 'undefined' && location.search) {
+      if (new URLSearchParams(location.search).get('lang') === 'en') lang = 'en';
+    }
+
+    if (UI && typeof UI.initEmbed === 'function') {
+      try { UI.initEmbed(LAB_ID); } catch (_) {}
+    }
+
     var isEn = lang === 'en';
     var tStr = TEXT[lang] || TEXT.zh;
-
-    var state = {
-      scenario: (opts && opts.scenario) || 'dual_crossing',
-      sigmaTheta: 4.5,
-      clutterDensity: 0.45,
-      gamma: 9.0,
-      processNoise: 12.0,
-      filterType: 'cv',
-      assocType: 'gnn',
-      seed: 2026,
-      probeIdx: 50,
-      customOutliers: []
-    };
 
     var presetDefaults = {
       single_reflect: { sigmaTheta: 3.5, clutterDensity: 0.70, gamma: 9.0, processNoise: 14.0, filterType: 'imm', assocType: 'gnn', probeIdx: 20 },
@@ -1599,115 +1618,62 @@
       dropout_coast: { sigmaTheta: 3.0, clutterDensity: 0.25, gamma: 9.0, processNoise: 12.0, filterType: 'cv', assocType: 'gnn', probeIdx: 55 }
     };
 
-    if (presetDefaults[state.scenario]) {
-      var def = presetDefaults[state.scenario];
-      state.sigmaTheta = def.sigmaTheta;
-      state.clutterDensity = def.clutterDensity;
-      state.gamma = def.gamma;
-      state.processNoise = def.processNoise;
-      state.filterType = def.filterType;
-      state.assocType = def.assocType;
-      state.probeIdx = def.probeIdx;
+    var urlSearch = (typeof location !== 'undefined' && location.search)
+      ? new URLSearchParams(location.search)
+      : null;
+    var parsedParams = (UI && typeof UI.readParams === 'function')
+      ? UI.readParams(PARAM_SCHEMA)
+      : null;
+
+    var initialScenario = options.scenario
+      || (parsedParams ? parsedParams.scenario : null)
+      || 'dual_crossing';
+    if (!presetDefaults[initialScenario]) initialScenario = 'dual_crossing';
+
+    var def = presetDefaults[initialScenario];
+    var state = {
+      scenario: initialScenario,
+      sigmaTheta: def.sigmaTheta,
+      clutterDensity: def.clutterDensity,
+      gamma: def.gamma,
+      processNoise: def.processNoise,
+      filterType: def.filterType,
+      assocType: def.assocType,
+      seed: 2026,
+      probeIdx: def.probeIdx,
+      customOutliers: []
+    };
+
+    // Apply any explicit URL parameter overrides on top of the scenario preset
+    if (urlSearch && parsedParams) {
+      var schemaKeys = Object.keys(PARAM_SCHEMA);
+      for (var sk = 0; sk < schemaKeys.length; sk++) {
+        var key = schemaKeys[sk];
+        if (key !== 'scenario' && urlSearch.has(key)) {
+          state[key] = parsedParams[key];
+        }
+      }
     }
 
-    var presetBtnsHtml = tStr.presets.map(function (pr) {
-      return '<button type="button" class="trk-btn" data-preset="' + escHtml(pr.id) + '" aria-pressed="' + (state.scenario === pr.id ? 'true' : 'false') + '">' + escHtml(pr.label) + '</button>';
-    }).join('');
+    var useShell = Boolean(UI && typeof UI.mountShell === 'function' && options.useShell !== false);
+    var bodyContainer = rootEl;
 
-    var filterBtnsHtml = tStr.filters.map(function (fl) {
-      return '<button type="button" class="trk-btn" data-filter="' + escHtml(fl.id) + '" aria-pressed="' + (state.filterType === fl.id ? 'true' : 'false') + '">' + escHtml(fl.label) + '</button>';
-    }).join('');
-
-    var assocBtnsHtml = tStr.assocs.map(function (as) {
-      return '<button type="button" class="trk-btn" data-assoc="' + escHtml(as.id) + '" aria-pressed="' + (state.assocType === as.id ? 'true' : 'false') + '">' + escHtml(as.label) + '</button>';
-    }).join('');
-
-    rootEl.innerHTML = [
-      '<div class="trk-lab" role="region" aria-label="' + escHtml(tStr.title) + '">',
-      '  <div class="trk-header">',
-      '    <div>',
-      '      <div class="trk-kicker">' + escHtml(tStr.kicker) + '</div>',
-      '      <div class="trk-title">' + escHtml(tStr.title) + '</div>',
-      '      <div class="trk-sub">' + escHtml(tStr.sub) + '</div>',
-      '    </div>',
-      '  </div>',
-      '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml + '</div>',
-      '  <div class="trk-controls">',
-      '    <div class="trk-ctrl">',
-      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.sigmaLabel) + '</span><span class="trk-val" data-out="sigma"></span></div>',
-      '      <input type="range" data-in="sigma" min="1" max="15" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
-      '    </div>',
-      '    <div class="trk-ctrl">',
-      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.clutterLabel) + '</span><span class="trk-val" data-out="clutter"></span></div>',
-      '      <input type="range" data-in="clutter" min="0" max="2.0" step="0.05" value="' + escHtml(state.clutterDensity) + '">',
-      '    </div>',
-      '    <div class="trk-ctrl">',
-      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.gammaLabel) + '</span><span class="trk-val" data-out="gamma"></span></div>',
-      '      <input type="range" data-in="gamma" min="1.5" max="16.0" step="0.5" value="' + escHtml(state.gamma) + '">',
-      '    </div>',
-      '    <div class="trk-ctrl">',
-      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.qLabel) + '</span><span class="trk-val" data-out="q"></span></div>',
-      '      <input type="range" data-in="q" min="2" max="40" step="1" value="' + escHtml(state.processNoise) + '">',
-      '    </div>',
-      '    <div class="trk-ctrl">',
-      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.filterLabel) + '</span></div>',
-      '      <div class="trk-seg" role="group">' + filterBtnsHtml + '</div>',
-      '    </div>',
-      '    <div class="trk-ctrl">',
-      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.assocLabel) + '</span></div>',
-      '      <div class="trk-seg" role="group">' + assocBtnsHtml + '</div>',
-      '    </div>',
-      '  </div>',
-      '  <div class="trk-stage">',
-      '    <div class="trk-card">',
-      '      <div class="trk-card-head">',
-      '        <div class="trk-card-title">' + escHtml(tStr.mainTitle) + '</div>',
-      '        <div class="trk-hint">' + escHtml(tStr.mainHint) + '</div>',
-      '      </div>',
-      '      <div class="trk-canvas-wrap"><canvas class="trk-canvas" data-canvas="main"></canvas></div>',
-      '      <div class="trk-toolbar">',
-      '        <button type="button" class="trk-btn secondary danger" data-action="clear-outliers">' + escHtml(tStr.btnClearOutliers) + ' (<span data-out="outlier-count">0</span>)</button>',
-      '        <button type="button" class="trk-btn secondary" data-action="reseed">' + escHtml(tStr.btnReseed) + '</button>',
-      '      </div>',
-      '      <div class="trk-legend">',
-      '        <span class="trk-leg-item"><span class="trk-swatch" style="border-top:2px dashed #3B3D42;height:0;"></span>' + escHtml(tStr.legTruth) + '</span>',
-      '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#1F5A92;"></span>' + escHtml(tStr.legEstA) + '</span>',
-      '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#237263;"></span>' + escHtml(tStr.legEstB) + '</span>',
-      '        <span class="trk-leg-item"><span class="trk-dot" style="background:rgba(60,68,78,0.65);"></span>' + escHtml(tStr.legObs) + '</span>',
-      '        <span class="trk-leg-item"><span style="color:#B84A2E;font-weight:700;">×</span>' + escHtml(tStr.legRej) + '</span>',
-      '        <span class="trk-leg-item"><span style="color:#D97706;font-weight:700;">◆</span>' + escHtml(tStr.legCustom) + '</span>',
-      '        <span class="trk-leg-item"><span class="trk-dot" style="background:#B84A2E;"></span>' + escHtml(tStr.legIdsw) + '</span>',
-      '      </div>',
-      '    </div>',
-      '    <div class="trk-card">',
-      '      <div class="trk-metrics">',
-      '        <div class="trk-kpi" data-kpi="rmse"><div class="trk-kpi-label">' + escHtml(tStr.kpiRmse) + '</div><div class="trk-kpi-num" data-out="rmse">—</div><div class="trk-kpi-sub" data-out="rmse-sub"></div></div>',
-      '        <div class="trk-kpi" data-kpi="ospa"><div class="trk-kpi-label">' + escHtml(tStr.kpiOspa) + '</div><div class="trk-kpi-num" data-out="ospa">—</div><div class="trk-kpi-sub">c = 20°, p = 2</div></div>',
-      '        <div class="trk-kpi" data-kpi="idsw"><div class="trk-kpi-label">' + escHtml(tStr.kpiIdsw) + '</div><div class="trk-kpi-num" data-out="idsw">—</div><div class="trk-kpi-sub" data-out="idsw-sub"></div></div>',
-      '        <div class="trk-kpi" data-kpi="rej"><div class="trk-kpi-label">' + escHtml(tStr.kpiRej) + '</div><div class="trk-kpi-num" data-out="rej">—</div><div class="trk-kpi-sub" data-out="rej-sub"></div></div>',
-      '      </div>',
-      '      <div class="trk-card-head">',
-      '        <div class="trk-card-title">' + escHtml(tStr.ellipseTitle) + '</div>',
-      '        <div class="trk-val" data-out="probe-readout"></div>',
-      '      </div>',
-      '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="ellipse"></canvas></div>',
-      '      <div class="trk-probe-row">',
-      '        <span>' + escHtml(tStr.probeLabel) + '</span>',
-      '        <input type="range" data-in="probe" min="0" max="' + (NUM_STEPS - 1) + '" step="1" value="' + escHtml(state.probeIdx) + '">',
-      '      </div>',
-      '    </div>',
-      '  </div>',
-      '  <div class="trk-note" data-out="insight"></div>',
-      '</div>'
-    ].join('\n');
-
-    var mainCanvas = rootEl.querySelector('[data-canvas="main"]');
-    var ellCanvas = rootEl.querySelector('[data-canvas="ellipse"]');
+    var mainCanvas = null;
+    var ellCanvas = null;
     var lastMapper = null;
     var lastSim = null;
 
-    function qs(sel) { return rootEl.querySelector(sel); }
-    function qsa(sel) { return rootEl.querySelectorAll(sel); }
+    function qs(sel) { return bodyContainer.querySelector(sel); }
+    function qsa(sel) { return bodyContainer.querySelectorAll(sel); }
+
+    function syncUrlAndHeight() {
+      if (UI && typeof UI.writeParams === 'function') {
+        UI.writeParams(state, PARAM_SCHEMA);
+      }
+      if (UI && typeof UI.notifyHeight === 'function') {
+        UI.notifyHeight(false);
+      }
+    }
 
     function syncControlUI() {
       qs('[data-in="sigma"]').value = state.sigmaTheta;
@@ -1734,7 +1700,7 @@
     }
 
     function updateProbeOnly() {
-      if (!lastSim) return;
+      if (!lastSim || !mainCanvas || !ellCanvas) return;
       var fr = lastSim.history[clamp(state.probeIdx, 0, lastSim.history.length - 1)];
       var pr0 = fr.preds[0];
       qs('[data-out="probe-readout"]').textContent =
@@ -1743,7 +1709,7 @@
       drawMahalanobisEllipse(ellCanvas, lastSim, state.probeIdx, tStr);
     }
 
-    function recomputeAndRender() {
+    function recomputeAndRender(writeUrl) {
       syncControlUI();
       lastSim = runSimulation(state, state.customOutliers);
       var m = lastSim.metrics;
@@ -1770,96 +1736,229 @@
 
       qs('[data-out="insight"]').textContent = buildInsightText(lastSim, isEn);
       updateProbeOnly();
+      if (writeUrl !== false) {
+        syncUrlAndHeight();
+      } else if (UI && typeof UI.notifyHeight === 'function') {
+        UI.notifyHeight(false);
+      }
     }
 
-    // Event Bindings (strictly addEventListener, zero inline onclick)
-    qsa('[data-preset]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var pid = btn.getAttribute('data-preset');
-        state.scenario = pid;
+    function mountBody() {
+      var presetBtnsHtml = tStr.presets.map(function (pr) {
+        return '<button type="button" class="trk-btn" data-preset="' + escHtml(pr.id) + '" aria-pressed="' + (state.scenario === pr.id ? 'true' : 'false') + '">' + escHtml(pr.label) + '</button>';
+      }).join('');
+
+      var filterBtnsHtml = tStr.filters.map(function (fl) {
+        return '<button type="button" class="trk-btn" data-filter="' + escHtml(fl.id) + '" aria-pressed="' + (state.filterType === fl.id ? 'true' : 'false') + '">' + escHtml(fl.label) + '</button>';
+      }).join('');
+
+      var assocBtnsHtml = tStr.assocs.map(function (as) {
+        return '<button type="button" class="trk-btn" data-assoc="' + escHtml(as.id) + '" aria-pressed="' + (state.assocType === as.id ? 'true' : 'false') + '">' + escHtml(as.label) + '</button>';
+      }).join('');
+
+      var headerHtml = useShell ? '' : [
+        '  <div class="trk-header">',
+        '    <div>',
+        '      <div class="trk-kicker">' + escHtml(tStr.kicker) + '</div>',
+        '      <div class="trk-title">' + escHtml(tStr.title) + '</div>',
+        '      <div class="trk-sub">' + escHtml(tStr.sub) + '</div>',
+        '    </div>',
+        '  </div>'
+      ].join('\n');
+
+      bodyContainer.innerHTML = [
+        '<div class="trk-lab" role="region" aria-label="' + escHtml(tStr.title) + '">',
+        headerHtml,
+        '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml + '</div>',
+        '  <div class="trk-controls">',
+        '    <div class="trk-ctrl">',
+        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.sigmaLabel) + '</span><span class="trk-val" data-out="sigma"></span></div>',
+        '      <input type="range" data-in="sigma" min="1" max="15" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
+        '    </div>',
+        '    <div class="trk-ctrl">',
+        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.clutterLabel) + '</span><span class="trk-val" data-out="clutter"></span></div>',
+        '      <input type="range" data-in="clutter" min="0" max="2.0" step="0.05" value="' + escHtml(state.clutterDensity) + '">',
+        '    </div>',
+        '    <div class="trk-ctrl">',
+        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.gammaLabel) + '</span><span class="trk-val" data-out="gamma"></span></div>',
+        '      <input type="range" data-in="gamma" min="1.5" max="16.0" step="0.5" value="' + escHtml(state.gamma) + '">',
+        '    </div>',
+        '    <div class="trk-ctrl">',
+        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.qLabel) + '</span><span class="trk-val" data-out="q"></span></div>',
+        '      <input type="range" data-in="q" min="2" max="40" step="1" value="' + escHtml(state.processNoise) + '">',
+        '    </div>',
+        '    <div class="trk-ctrl">',
+        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.filterLabel) + '</span></div>',
+        '      <div class="trk-seg" role="group">' + filterBtnsHtml + '</div>',
+        '    </div>',
+        '    <div class="trk-ctrl">',
+        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.assocLabel) + '</span></div>',
+        '      <div class="trk-seg" role="group">' + assocBtnsHtml + '</div>',
+        '    </div>',
+        '  </div>',
+        '  <div class="trk-stage">',
+        '    <div class="trk-card">',
+        '      <div class="trk-card-head">',
+        '        <div class="trk-card-title">' + escHtml(tStr.mainTitle) + '</div>',
+        '        <div class="trk-hint">' + escHtml(tStr.mainHint) + '</div>',
+        '      </div>',
+        '      <div class="trk-canvas-wrap"><canvas class="trk-canvas" data-canvas="main"></canvas></div>',
+        '      <div class="trk-toolbar">',
+        '        <button type="button" class="trk-btn secondary danger" data-action="clear-outliers">' + escHtml(tStr.btnClearOutliers) + ' (<span data-out="outlier-count">0</span>)</button>',
+        '        <button type="button" class="trk-btn secondary" data-action="reseed">' + escHtml(tStr.btnReseed) + '</button>',
+        '      </div>',
+        '      <div class="trk-legend">',
+        '        <span class="trk-leg-item"><span class="trk-swatch" style="border-top:2px dashed #3B3D42;height:0;"></span>' + escHtml(tStr.legTruth) + '</span>',
+        '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#1F5A92;"></span>' + escHtml(tStr.legEstA) + '</span>',
+        '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#237263;"></span>' + escHtml(tStr.legEstB) + '</span>',
+        '        <span class="trk-leg-item"><span class="trk-dot" style="background:rgba(60,68,78,0.65);"></span>' + escHtml(tStr.legObs) + '</span>',
+        '        <span class="trk-leg-item"><span style="color:#B84A2E;font-weight:700;">×</span>' + escHtml(tStr.legRej) + '</span>',
+        '        <span class="trk-leg-item"><span style="color:#D97706;font-weight:700;">◆</span>' + escHtml(tStr.legCustom) + '</span>',
+        '        <span class="trk-leg-item"><span class="trk-dot" style="background:#B84A2E;"></span>' + escHtml(tStr.legIdsw) + '</span>',
+        '      </div>',
+        '    </div>',
+        '    <div class="trk-card">',
+        '      <div class="trk-metrics">',
+        '        <div class="trk-kpi" data-kpi="rmse"><div class="trk-kpi-label">' + escHtml(tStr.kpiRmse) + '</div><div class="trk-kpi-num" data-out="rmse">—</div><div class="trk-kpi-sub" data-out="rmse-sub"></div></div>',
+        '        <div class="trk-kpi" data-kpi="ospa"><div class="trk-kpi-label">' + escHtml(tStr.kpiOspa) + '</div><div class="trk-kpi-num" data-out="ospa">—</div><div class="trk-kpi-sub">c = 20°, p = 2</div></div>',
+        '        <div class="trk-kpi" data-kpi="idsw"><div class="trk-kpi-label">' + escHtml(tStr.kpiIdsw) + '</div><div class="trk-kpi-num" data-out="idsw">—</div><div class="trk-kpi-sub" data-out="idsw-sub"></div></div>',
+        '        <div class="trk-kpi" data-kpi="rej"><div class="trk-kpi-label">' + escHtml(tStr.kpiRej) + '</div><div class="trk-kpi-num" data-out="rej">—</div><div class="trk-kpi-sub" data-out="rej-sub"></div></div>',
+        '      </div>',
+        '      <div class="trk-card-head">',
+        '        <div class="trk-card-title">' + escHtml(tStr.ellipseTitle) + '</div>',
+        '        <div class="trk-val" data-out="probe-readout"></div>',
+        '      </div>',
+        '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="ellipse"></canvas></div>',
+        '      <div class="trk-probe-row">',
+        '        <span>' + escHtml(tStr.probeLabel) + '</span>',
+        '        <input type="range" data-in="probe" min="0" max="' + (NUM_STEPS - 1) + '" step="1" value="' + escHtml(state.probeIdx) + '">',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+        '  <div class="trk-note" data-out="insight"></div>',
+        '</div>'
+      ].join('\n');
+
+      mainCanvas = qs('[data-canvas="main"]');
+      ellCanvas = qs('[data-canvas="ellipse"]');
+
+      // Event Bindings (strictly addEventListener, zero inline onclick)
+      qsa('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pid = btn.getAttribute('data-preset');
+          state.scenario = pid;
+          state.customOutliers = [];
+          var d = presetDefaults[pid];
+          if (d) {
+            state.sigmaTheta = d.sigmaTheta;
+            state.clutterDensity = d.clutterDensity;
+            state.gamma = d.gamma;
+            state.processNoise = d.processNoise;
+            state.filterType = d.filterType;
+            state.assocType = d.assocType;
+            state.probeIdx = d.probeIdx;
+          }
+          recomputeAndRender(true);
+        });
+      });
+
+      qsa('[data-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.filterType = btn.getAttribute('data-filter');
+          recomputeAndRender(true);
+        });
+      });
+
+      qsa('[data-assoc]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.assocType = btn.getAttribute('data-assoc');
+          recomputeAndRender(true);
+        });
+      });
+
+      qs('[data-in="sigma"]').addEventListener('input', function (e) {
+        state.sigmaTheta = parseFloat(e.target.value);
+        recomputeAndRender(true);
+      });
+      qs('[data-in="clutter"]').addEventListener('input', function (e) {
+        state.clutterDensity = parseFloat(e.target.value);
+        recomputeAndRender(true);
+      });
+      qs('[data-in="gamma"]').addEventListener('input', function (e) {
+        state.gamma = parseFloat(e.target.value);
+        recomputeAndRender(true);
+      });
+      qs('[data-in="q"]').addEventListener('input', function (e) {
+        state.processNoise = parseFloat(e.target.value);
+        recomputeAndRender(true);
+      });
+      qs('[data-in="probe"]').addEventListener('input', function (e) {
+        state.probeIdx = parseInt(e.target.value, 10) || 0;
+        updateProbeOnly();
+        syncUrlAndHeight();
+      });
+
+      qs('[data-action="clear-outliers"]').addEventListener('click', function () {
         state.customOutliers = [];
-        var d = presetDefaults[pid];
-        if (d) {
-          state.sigmaTheta = d.sigmaTheta;
-          state.clutterDensity = d.clutterDensity;
-          state.gamma = d.gamma;
-          state.processNoise = d.processNoise;
-          state.filterType = d.filterType;
-          state.assocType = d.assocType;
-          state.probeIdx = d.probeIdx;
+        recomputeAndRender(true);
+      });
+      qs('[data-action="reseed"]').addEventListener('click', function () {
+        state.seed = (state.seed + 137) % 99991;
+        recomputeAndRender(true);
+      });
+
+      // Click main canvas to inject reflection outlier and jump probe to that frame
+      mainCanvas.addEventListener('click', function (ev) {
+        if (!lastMapper) return;
+        var rect = mainCanvas.getBoundingClientRect();
+        var cx = ev.clientX - rect.left;
+        var cy = ev.clientY - rect.top;
+        if (cx < lastMapper.pad.l || cx > lastMapper.pad.l + lastMapper.pw ||
+            cy < lastMapper.pad.t || cy > lastMapper.pad.t + lastMapper.ph) {
+          return;
         }
-        recomputeAndRender();
+        var tClick = lastMapper.tOfX(cx);
+        var degClick = lastMapper.degOfY(cy);
+        var frameIdx = clamp(Math.round(tClick / DT), 0, NUM_STEPS - 1);
+        state.customOutliers.push({ frameIdx: frameIdx, theta: degClick });
+        state.probeIdx = frameIdx;
+        recomputeAndRender(true);
       });
-    });
+    }
 
-    qsa('[data-filter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.filterType = btn.getAttribute('data-filter');
-        recomputeAndRender();
+    if (useShell) {
+      var shell = UI.mountShell(rootEl, {
+        labId: LAB_ID,
+        chapterPage: '09_source-tracking.html',
+        chapterLabelZh: '阅读第 9 章：多目标声源追踪 →',
+        chapterLabelEn: 'Read Chapter 9: Multi-Target Source Tracking →',
+        kickerZh: TEXT.zh.kicker,
+        kickerEn: TEXT.en.kicker,
+        titleZh: TEXT.zh.title,
+        titleEn: TEXT.en.title,
+        leadZh: TEXT.zh.sub,
+        leadEn: TEXT.en.sub,
+        onLangChange: function (newLang) {
+          lang = newLang === 'en' ? 'en' : 'zh';
+          isEn = lang === 'en';
+          tStr = TEXT[lang] || TEXT.zh;
+          mountBody();
+          recomputeAndRender(false);
+        },
+        onCopyLink: function (btn) {
+          UI.copyShareLink(btn, state, PARAM_SCHEMA);
+        }
       });
-    });
-
-    qsa('[data-assoc]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.assocType = btn.getAttribute('data-assoc');
-        recomputeAndRender();
-      });
-    });
-
-    qs('[data-in="sigma"]').addEventListener('input', function (e) {
-      state.sigmaTheta = parseFloat(e.target.value);
-      recomputeAndRender();
-    });
-    qs('[data-in="clutter"]').addEventListener('input', function (e) {
-      state.clutterDensity = parseFloat(e.target.value);
-      recomputeAndRender();
-    });
-    qs('[data-in="gamma"]').addEventListener('input', function (e) {
-      state.gamma = parseFloat(e.target.value);
-      recomputeAndRender();
-    });
-    qs('[data-in="q"]').addEventListener('input', function (e) {
-      state.processNoise = parseFloat(e.target.value);
-      recomputeAndRender();
-    });
-    qs('[data-in="probe"]').addEventListener('input', function (e) {
-      state.probeIdx = parseInt(e.target.value, 10) || 0;
-      updateProbeOnly();
-    });
-
-    qs('[data-action="clear-outliers"]').addEventListener('click', function () {
-      state.customOutliers = [];
-      recomputeAndRender();
-    });
-    qs('[data-action="reseed"]').addEventListener('click', function () {
-      state.seed = (state.seed + 137) % 99991;
-      recomputeAndRender();
-    });
-
-    // Click main canvas to inject reflection outlier and jump probe to that frame
-    mainCanvas.addEventListener('click', function (ev) {
-      if (!lastMapper) return;
-      var rect = mainCanvas.getBoundingClientRect();
-      var cx = ev.clientX - rect.left;
-      var cy = ev.clientY - rect.top;
-      if (cx < lastMapper.pad.l || cx > lastMapper.pad.l + lastMapper.pw ||
-          cy < lastMapper.pad.t || cy > lastMapper.pad.t + lastMapper.ph) {
-        return;
-      }
-      var tClick = lastMapper.tOfX(cx);
-      var degClick = lastMapper.degOfY(cy);
-      var frameIdx = clamp(Math.round(tClick / DT), 0, NUM_STEPS - 1);
-      state.customOutliers.push({ frameIdx: frameIdx, theta: degClick });
-      state.probeIdx = frameIdx;
-      recomputeAndRender();
-    });
+      bodyContainer = shell.body;
+    }
 
     var onResize = function () { updateProbeOnly(); };
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('resize', onResize);
     }
 
-    recomputeAndRender();
+    mountBody();
+    recomputeAndRender(false);
 
     return {
       destroy: function () {
@@ -1872,6 +1971,23 @@
     };
   }
 
+  // Auto-mount standalone HTML host (<div id="lab-root" data-lab-id="tracking">)
+  function autoMount() {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById('lab-root');
+    if (!el || el.dataset.maspMounted === '1') return;
+    if (el.dataset.labId && el.dataset.labId !== LAB_ID) return;
+    el.dataset.maspMounted = '1';
+    initTrackingLab(el, {});
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', autoMount);
+    } else {
+      autoMount();
+    }
+  }
+
   // Register standard entry and named registry
   global.MaspLabs = global.MaspLabs || {};
   global.MaspLabs.tracking = initTrackingLab;
@@ -1880,6 +1996,8 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       init: initTrackingLab,
+      MaspLabInit: initTrackingLab,
+      PARAM_SCHEMA: PARAM_SCHEMA,
       runSimulation: runSimulation,
       computeFrameOSPA: computeFrameOSPA,
       escHtml: escHtml

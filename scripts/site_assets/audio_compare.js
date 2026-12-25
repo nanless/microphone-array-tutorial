@@ -281,6 +281,21 @@
   var deckSeq = 0;
   var lastActiveDeck = null;
 
+  function fmtGain(gain) {
+    var num = Number(gain);
+    if (!isFinite(num)) return String(gain);
+    return num.toFixed(4).replace(/\.?0+$/, "");
+  }
+
+  function getPlotBox(pm) {
+    if (!pm || typeof pm !== "object") return [0, 1];
+    if (Array.isArray(pm.plot_box) && pm.plot_box.length === 2) return pm.plot_box;
+    if (typeof pm.plot_x0_pct === "number" && typeof pm.plot_x1_pct === "number") {
+      return [pm.plot_x0_pct / 100, pm.plot_x1_pct / 100];
+    }
+    return [0, 1];
+  }
+
   function AudioCompareDeck(tracks, options) {
     this.id = "ab-deck-" + (++deckSeq);
     this.tracks = tracks; // [{ src, normKey, label, meta, audioEl }]
@@ -295,7 +310,8 @@
     this.playing = false;
     this.startCtxTime = 0;
     this.offsetSec = 0;
-    this.duration = 0;
+    var initMeta = this._groupMeta();
+    this.duration = (initMeta && typeof initMeta.duration_s === "number" && initMeta.duration_s > 0) ? initMeta.duration_s : 0;
     this.volume = 0.85;
     this.chMode = "all"; // "all" | "mono" | 0..N-1
     this.viewMode = "wave"; // "wave" | "spec" | "both" | "plot"
@@ -319,19 +335,86 @@
   }
 
   AudioCompareDeck.prototype._collectWindows = function () {
+    var out = [];
+    var seen = Object.create(null);
     for (var i = 0; i < this.tracks.length; i++) {
       var m = this.tracks[i].meta;
-      if (m && Array.isArray(m.windows) && m.windows.length) return m.windows;
+      if (m && Array.isArray(m.windows) && m.windows.length) {
+        for (var j = 0; j < m.windows.length; j++) {
+          var w = m.windows[j];
+          var key = String(w.label) + ":" + Number(w.start_s).toFixed(3) + ":" + Number(w.end_s).toFixed(3);
+          if (!seen[key]) {
+            seen[key] = true;
+            out.push(w);
+          }
+        }
+      }
     }
-    return [];
+    return out;
   };
 
   AudioCompareDeck.prototype._findPlotMeta = function () {
     for (var i = 0; i < this.tracks.length; i++) {
       var m = this.tracks[i].meta;
-      if (m && m.plot_meta && typeof m.plot_meta === "object") return m.plot_meta;
+      if (m && m.plot_meta && typeof m.plot_meta === "object" && (m.plot_meta.image || m.plot_meta.src)) {
+        return m.plot_meta;
+      }
     }
     return null;
+  };
+
+  AudioCompareDeck.prototype._activePlotMeta = function () {
+    var tr = this.tracks[this.activeIdx];
+    if (tr && tr.meta && tr.meta.plot_meta && typeof tr.meta.plot_meta === "object" && (tr.meta.plot_meta.image || tr.meta.plot_meta.src)) {
+      return tr.meta.plot_meta;
+    }
+    return this.plotMeta;
+  };
+
+  AudioCompareDeck.prototype._resolvePlotSrc = function (pm) {
+    if (!pm) return "";
+    var S = site();
+    var imgRel = (S.lang === "en" && pm.image_en) ? pm.image_en : (pm.image || pm.src || "");
+    if (!imgRel) return "";
+    return (S.isResearch && imgRel.indexOf("../") === 0) ? ("../" + imgRel) : imgRel;
+  };
+
+  AudioCompareDeck.prototype._syncPlotImage = function () {
+    if (!this.plotImg) return;
+    var pm = this._activePlotMeta();
+    var resolved = this._resolvePlotSrc(pm);
+    if (resolved && this.plotImg.getAttribute("src") !== resolved) {
+      this.plotImg.setAttribute("src", resolved);
+    }
+    var tr = this.tracks[this.activeIdx];
+    var isBlindHidden = this.blindMode && !this.blindRevealed;
+    var blindPos = isBlindHidden ? this.blindOrder.indexOf(this.activeIdx) : -1;
+    var capLabel = isBlindHidden
+      ? ("Track " + String.fromCharCode(65 + Math.max(0, blindPos)))
+      : (tr ? tr.label : "");
+    this.plotImg.alt = capLabel ? (capLabel + " — Audio analysis plot") : "Audio analysis plot";
+    if (this.plotCaption) {
+      var S = site();
+      if (pm && pm.per_track && capLabel) {
+        this.plotCaption.textContent = (S.lang === "en" ? "Current track: " : "当前轨道：") + capLabel;
+        this.plotCaption.hidden = false;
+      } else {
+        this.plotCaption.hidden = true;
+      }
+    }
+  };
+
+  AudioCompareDeck.prototype._formatMetaBadge = function (meta) {
+    if (!meta || !meta.fs) return "";
+    return meta.fs + " Hz · " + (meta.channels || 1) + "ch" + (meta.duration_s ? " · " + Number(meta.duration_s).toFixed(2) + "s" : "");
+  };
+
+  AudioCompareDeck.prototype._syncMetaBadge = function () {
+    if (!this.fsBadge) return;
+    var tr = this.tracks[this.activeIdx];
+    var m = (tr && tr.meta) || this._groupMeta();
+    var txt = this._formatMetaBadge(m);
+    if (txt) this.fsBadge.textContent = txt;
   };
 
   AudioCompareDeck.prototype._groupMeta = function () {
@@ -360,16 +443,22 @@
     titleEl.className = "masp-ab-title";
     titleEl.textContent = S.t("audio.deck_title") + (meta && meta.group ? " · " + meta.group : "");
     titleWrap.appendChild(titleEl);
+    if (meta && (meta.is_real || meta.folder === "../assets/real_audio_clinic")) {
+      var realBadge = document.createElement("span");
+      realBadge.className = "masp-ab-badge is-real";
+      realBadge.textContent = S.lang === "en" ? "Real Audio" : "真实音频";
+      titleWrap.appendChild(realBadge);
+    }
     if (meta && meta.fs) {
-      var fsBadge = document.createElement("span");
-      fsBadge.className = "masp-ab-badge";
-      fsBadge.textContent = meta.fs + " Hz · " + (meta.channels || 1) + "ch" + (meta.duration_s ? " · " + Number(meta.duration_s).toFixed(2) + "s" : "");
-      titleWrap.appendChild(fsBadge);
+      this.fsBadge = document.createElement("span");
+      this.fsBadge.className = "masp-ab-badge";
+      this.fsBadge.textContent = this._formatMetaBadge(meta);
+      titleWrap.appendChild(this.fsBadge);
     }
     if (meta && meta.gain != null) {
       var gBadge = document.createElement("span");
       gBadge.className = "masp-ab-badge";
-      gBadge.textContent = S.t("audio.gain_badge", { gain: meta.gain });
+      gBadge.textContent = S.t("audio.gain_badge", { gain: fmtGain(meta.gain) });
       titleWrap.appendChild(gBadge);
     }
 
@@ -433,23 +522,32 @@
     this.plotWrap = document.createElement("div");
     this.plotWrap.className = "masp-ab-plot-wrap";
     if (this.plotMeta && (this.plotMeta.image || this.plotMeta.src)) {
+      var plotStage = document.createElement("div");
+      plotStage.className = "masp-ab-plot-stage";
       var plotImg = document.createElement("img");
-      var imgRel = (S.lang === "en" && this.plotMeta.image_en) ? this.plotMeta.image_en : (this.plotMeta.image || this.plotMeta.src);
-      plotImg.src = S.isResearch && imgRel.indexOf("../") === 0 ? "../" + imgRel : imgRel;
-      plotImg.alt = "Audio analysis plot";
+      plotImg.decoding = "async";
+      this.plotImg = plotImg;
       this.plotCursor = document.createElement("div");
       this.plotCursor.className = "masp-ab-plot-cursor";
-      this.plotWrap.appendChild(plotImg);
-      this.plotWrap.appendChild(this.plotCursor);
-      this.plotWrap.addEventListener("click", function (ev) {
-        if (!self.duration) return;
-        var rect = self.plotWrap.getBoundingClientRect();
-        var box = (self.plotMeta && self.plotMeta.plot_box) || [0, 1];
+      plotStage.appendChild(plotImg);
+      plotStage.appendChild(this.plotCursor);
+      this.plotCaption = document.createElement("div");
+      this.plotCaption.className = "masp-ab-plot-caption";
+      this.plotCaption.hidden = true;
+      this.plotWrap.appendChild(plotStage);
+      this.plotWrap.appendChild(this.plotCaption);
+      this._syncPlotImage();
+      plotStage.addEventListener("click", function (ev) {
+        var pm = self._activePlotMeta();
+        var dur = self.duration || (pm && typeof pm.t_max === "number" ? pm.t_max : 0);
+        if (!dur) return;
+        var rect = plotStage.getBoundingClientRect();
+        var box = getPlotBox(pm);
         var xFrac = (ev.clientX - rect.left) / Math.max(1, rect.width);
         var rel = (xFrac - box[0]) / Math.max(0.01, box[1] - box[0]);
-        var tMin = typeof self.plotMeta.t_min === "number" ? self.plotMeta.t_min : 0;
-        var tMax = typeof self.plotMeta.t_max === "number" ? self.plotMeta.t_max : self.duration;
-        var targetSec = Math.max(0, Math.min(self.duration, tMin + Math.max(0, Math.min(1, rel)) * (tMax - tMin)));
+        var tMin = (pm && typeof pm.t_min === "number") ? pm.t_min : 0;
+        var tMax = (pm && typeof pm.t_max === "number") ? pm.t_max : dur;
+        var targetSec = Math.max(0, Math.min(dur, tMin + Math.max(0, Math.min(1, rel)) * (tMax - tMin)));
         self.seekTo(targetSec);
       });
     }
@@ -869,6 +967,8 @@
     var prevIdx = this.activeIdx;
     this.activeIdx = realIdx;
     this._renderTrackButtons();
+    this._syncMetaBadge();
+    this._syncPlotImage();
     if (this.blindMode) this._renderBlindBanner();
 
     if (this.playing && this.nodes && sharedCtx && prevIdx !== realIdx) {
@@ -894,6 +994,7 @@
     this.canvas.classList.toggle("is-tall", mode === "both");
     this.plotWrap.classList.toggle("is-open", mode === "plot");
     this.canvas.style.display = mode === "plot" ? "none" : "block";
+    if (mode === "plot") this._syncPlotImage();
     this.draw();
   };
 
@@ -923,6 +1024,8 @@
       this.blindBtn.classList.remove("is-done");
     }
     this._renderTrackButtons();
+    this._syncMetaBadge();
+    this._syncPlotImage();
     this.draw();
   };
 
@@ -984,6 +1087,7 @@
       '<div style="font-weight:700;margin-bottom:4px">' + escHtml(S.t("audio.blind_revealed")) + "</div>" +
       rows.join("");
     this.revealEl.hidden = false;
+    this._syncPlotImage();
   };
 
   AudioCompareDeck.prototype.handleKey = function (ev) {
@@ -1035,13 +1139,17 @@
     var curSec = typeof overrideSec === "number" ? overrideSec : this.currentTime();
 
     // Sync pre-rendered plot cursor
-    if (this.plotCursor && this.duration > 0) {
-      var box = (this.plotMeta && this.plotMeta.plot_box) || [0, 1];
-      var tMin = (this.plotMeta && typeof this.plotMeta.t_min === "number") ? this.plotMeta.t_min : 0;
-      var tMax = (this.plotMeta && typeof this.plotMeta.t_max === "number") ? this.plotMeta.t_max : this.duration;
-      var frac = Math.max(0, Math.min(1, (curSec - tMin) / Math.max(0.001, tMax - tMin)));
-      var pct = (box[0] + frac * (box[1] - box[0])) * 100;
-      this.plotCursor.style.left = pct.toFixed(2) + "%";
+    if (this.plotCursor) {
+      var pm = this._activePlotMeta();
+      var durRef = this.duration || (pm && typeof pm.t_max === "number" ? pm.t_max : 0);
+      if (durRef > 0) {
+        var box = getPlotBox(pm);
+        var tMin = (pm && typeof pm.t_min === "number") ? pm.t_min : 0;
+        var tMax = (pm && typeof pm.t_max === "number") ? pm.t_max : durRef;
+        var frac = Math.max(0, Math.min(1, (curSec - tMin) / Math.max(0.001, tMax - tMin)));
+        var pct = (box[0] + frac * (box[1] - box[0])) * 100;
+        this.plotCursor.style.left = pct.toFixed(2) + "%";
+      }
     }
 
     if (this.viewMode === "plot") return;

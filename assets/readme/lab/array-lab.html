@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四支麦，听哪边？ / Which side should four mics listen to?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F5A92'/%3E%3Cpath d='M16 42a16 16 0 0 1 32 0' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' opacity='.45'/%3E%3Cpath d='M23 42a9 9 0 0 1 18 0' fill='none' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' opacity='.8'/%3E%3Cpath d='M32 42L44 18' stroke='%23F3C6B8' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='42' r='4.5' fill='%23FFFFFF'/%3E%3Ccircle cx='18' cy='48' r='3' fill='%23F3C6B8'/%3E%3Ccircle cx='27.3' cy='48' r='3' fill='%23F3C6B8'/%3E%3Ccircle cx='36.7' cy='48' r='3' fill='%23F3C6B8'/%3E%3Ccircle cx='46' cy='48' r='3' fill='%23F3C6B8'/%3E%3C/svg%3E">
 <style>
   :root {
     color-scheme: light;
@@ -547,12 +548,16 @@
   .canvas-title {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 0.4rem;
     margin-bottom: 0.32rem;
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--ink-soft);
+  }
+  .canvas-title .lab-tag {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .canvas-box canvas {
     display: block;
@@ -737,7 +742,7 @@
     </div>
     <p class="sub" data-label="beamIntro">拖动阵元数 M、间距 d、频率 f、波束指向角 θ₀ 与相对对角加载 α_dl，在极坐标和直角坐标中同步观察延迟求和（DSB）与球面扩散场正则化 MVDR 的主瓣宽度、白噪增益（WNG）及空间混叠栅瓣。</p>
 
-    <div class="preset-bar" role="group" aria-label="波束形成经典预设">
+    <div id="preset-bar" class="preset-bar" role="group" aria-label="波束形成经典预设">
       <span class="preset-label" data-label="presetLabel">一键预设：</span>
       <button type="button" class="is-sm" data-preset="standard" data-label="presetStandard" aria-pressed="true">标准 4 麦</button>
       <button type="button" class="is-sm is-warn" data-preset="aliasing" data-label="presetAliasing" aria-pressed="false">空间混叠栅瓣警戒</button>
@@ -847,20 +852,20 @@
           <div class="canvas-box">
             <div class="canvas-title">
               <span data-label="polarTitle">极坐标波束方向图（-90°～+90°）</span>
-              <span class="lab-tag" id="polar-badge">0 ～ -30 dB</span>
+              <span class="lab-tag" id="polar-badge" data-label="polarBadge">0 ～ -30 dB</span>
             </div>
             <canvas id="polar-canvas" width="420" height="310" role="img" aria-label="Polar beam pattern"></canvas>
           </div>
           <div class="canvas-box">
             <div class="canvas-title">
               <span data-label="cartTitle">空间响应曲线 |B(θ)|（dB）</span>
-              <span class="lab-tag" id="cart-badge">0 ～ -40 dB</span>
+              <span class="lab-tag" id="cart-badge" data-label="cartBadge">0 ～ -40 dB</span>
             </div>
             <canvas id="cart-canvas" width="460" height="310" role="img" aria-label="Spatial response curve"></canvas>
           </div>
         </div>
 
-        <div class="lab-legend" aria-label="图例">
+        <div id="beam-legend" class="lab-legend" aria-label="图例">
           <span class="lab-legend-item"><span class="lab-swatch" style="background:var(--a)"></span><span data-label="legDsb">延迟求和 DSB</span></span>
           <span class="lab-legend-item"><span class="lab-swatch" style="background:var(--b)"></span><span data-label="legMvdr">正则化 MVDR（球面扩散场）</span></span>
           <span class="lab-legend-item" style="color:var(--ok)"><span class="lab-swatch is-dash"></span><span data-label="legSteer">主瓣指向 θ₀ 与 -3 dB 基准</span></span>
@@ -1041,7 +1046,13 @@ const Lab = (() => {
     mWngMvdr: "MVDR 理论白噪增益",
     mGrating: "视野内栅瓣角 θ_GL",
     polarTitle: "极坐标波束方向图（-90°～+90°）",
+    polarBadge: "0 ～ -30 dB",
     cartTitle: "空间响应曲线 |B(θ)|（dB）",
+    cartBadge: "0 ～ -40 dB",
+    presetBarAria: "波束形成经典预设",
+    legendAria: "图例",
+    polarAria: "极坐标波束方向图",
+    cartAria: "空间响应曲线",
     legDsb: "延迟求和 DSB",
     legMvdr: "正则化 MVDR（球面扩散场）",
     legSteer: "主瓣指向 θ₀ 与 -3 dB 基准",
@@ -1117,7 +1128,13 @@ const Lab = (() => {
     mWngMvdr: "MVDR White Noise Gain",
     mGrating: "Visible Grating Lobes",
     polarTitle: "Polar Beam Pattern (-90° to +90°)",
+    polarBadge: "0 to -30 dB",
     cartTitle: "Spatial Response |B(θ)| (dB)",
+    cartBadge: "0 to -40 dB",
+    presetBarAria: "Beamforming presets",
+    legendAria: "Legend",
+    polarAria: "Polar beam pattern",
+    cartAria: "Spatial response curve",
     legDsb: "Delay-and-Sum (DSB)",
     legMvdr: "Regularized MVDR (Diffuse Field)",
     legSteer: "Mainlobe θ₀ & -3 dB line",
@@ -1576,17 +1593,20 @@ const Lab = (() => {
     const minDb = -30;
     const maxDb = 0;
 
-    // Semicircle centered near bottom, leaving room below for mic array diagram
-    const marginTop = 28;
-    const micBarH = 54;
-    const availH = h - marginTop - micBarH;
-    const radius = Math.min(w * 0.44, availH * 0.94);
-    const cx = w * 0.5;
-    const cy = marginTop + radius + 8;
-
     // White plot card background
     ctx.fillStyle = COLORS.white;
     ctx.fillRect(0, 0, w, h);
+
+    // Measure endpoint labels (-90° / +90°) so horizontal margins never clip them
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const endLabelW = Math.max(ctx.measureText("-90°").width, ctx.measureText("+90°").width);
+    const padX = Math.ceil(endLabelW + 14);
+    const marginTop = 28;
+    const micBarH = 56;
+    const availH = h - marginTop - micBarH;
+    const radius = Math.max(60, Math.min((w - padX * 2) * 0.5, availH * 0.92));
+    const cx = w * 0.5;
+    const cy = marginTop + radius + 6;
 
     // Concentric dB semicircular rings
     const ringDbs = [-30, -20, -10, 0];
@@ -1626,24 +1646,16 @@ const Lab = (() => {
       ctx.stroke();
 
       const lx = cx + (radius + 15) * Math.sin(rad);
-      const ly = cy - (radius + 14) * Math.cos(rad);
+      const ly = cy - (radius + 13) * Math.cos(rad);
       ctx.textAlign = deg === -90 ? "right" : deg === 90 ? "left" : "center";
       ctx.textBaseline = deg === 0 ? "bottom" : "middle";
       const label = deg > 0 ? "+" + deg + "°" : deg + "°";
-      ctx.fillText(label, deg === -90 ? cx - radius - 4 : deg === 90 ? cx + radius + 4 : lx, deg === -90 || deg === 90 ? cy - 2 : ly);
+      ctx.fillText(
+        label,
+        deg === -90 ? cx - radius - 5 : deg === 90 ? cx + radius + 5 : lx,
+        deg === -90 || deg === 90 ? cy - 2 : ly
+      );
     }
-
-    // Ring dB labels along +0 deg or right baseline
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "bottom";
-    for (const dbVal of [-20, -10]) {
-      const r = ((dbVal - minDb) / (maxDb - minDb)) * radius;
-      ctx.fillText(dbVal + "dB", cx + r - 12, cy - 3);
-    }
-    ctx.fillStyle = COLORS.green;
-    ctx.fillText("-3dB", cx + r3 - 22, cy - 14);
 
     // Highlight MVDR -3 dB HPBW sector
     if (model.hpbwMvdr.leftDeg !== null && model.hpbwMvdr.rightDeg !== null) {
@@ -1698,6 +1710,60 @@ const Lab = (() => {
 
     plotCurve(model.dsbDb, COLORS.blue, 0.13, 1.8);
     plotCurve(model.mvdrDb, COLORS.red, 0.11, 2.3);
+
+    // Ring dB labels placed along a clean ±45° reference ray with light backing pills (never colliding with baseline or curves)
+    function drawRingPill(txt, px, py, fg) {
+      ctx.save();
+      ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const tw = ctx.measureText(txt).width;
+      const bw = tw + 6;
+      const bh = 13;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+      ctx.fillRect(px - bw * 0.5, py - bh * 0.5, bw, bh);
+      ctx.fillStyle = fg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(txt, px, py + 0.5);
+      ctx.restore();
+    }
+
+    // Pick clean reference rays that stay clear of both mainlobe θ₀ and any grating lobes
+    const hotAngles = [model.theta0Deg].concat(model.isAliased ? model.gratingLobes : []);
+    function minAngClearance(deg) {
+      let best = 180;
+      for (const a of hotAngles) best = Math.min(best, Math.abs(deg - a));
+      return best;
+    }
+    const rayCandidates = [-45, 45, -72, 72, -15, 15];
+    let refDeg = -45;
+    let bestClear = -1;
+    for (const deg of rayCandidates) {
+      const clr = minAngClearance(deg);
+      if (clr > bestClear + 0.5) {
+        bestClear = clr;
+        refDeg = deg;
+      }
+    }
+    const refRad = (refDeg * Math.PI) / 180.0;
+    for (const dbVal of [-20, -10, 0]) {
+      const r = ((dbVal - minDb) / (maxDb - minDb)) * radius;
+      const px = cx + r * Math.sin(refRad);
+      const py = cy - r * Math.cos(refRad);
+      drawRingPill(dbVal + " dB", px, py, COLORS.muted);
+    }
+    // Place -3 dB label on a second clean ray far from refDeg, θ₀, and grating lobes
+    let ref3Deg = -refDeg;
+    let best3Score = -1;
+    for (const deg of [45, -45, 72, -72, 18, -18]) {
+      if (Math.abs(deg - refDeg) < 25) continue;
+      const score = Math.min(minAngClearance(deg), Math.abs(deg - refDeg));
+      if (score > best3Score + 0.5) {
+        best3Score = score;
+        ref3Deg = deg;
+      }
+    }
+    const ref3Rad = (ref3Deg * Math.PI) / 180.0;
+    drawRingPill("-3 dB", cx + r3 * Math.sin(ref3Rad), cy - r3 * Math.cos(ref3Rad), COLORS.green);
 
     // Steering angle ray
     const th0Rad = (model.theta0Deg * Math.PI) / 180.0;
@@ -2148,6 +2214,10 @@ const Lab = (() => {
       btn.setAttribute("aria-label", aria);
     }
     courseNav.setAttribute("aria-label", labels.navigation);
+    byId("preset-bar").setAttribute("aria-label", labels.presetBarAria);
+    byId("beam-legend").setAttribute("aria-label", labels.legendAria);
+    byId("polar-canvas").setAttribute("aria-label", labels.polarAria);
+    byId("cart-canvas").setAttribute("aria-label", labels.cartAria);
     document.querySelectorAll("[data-label]").forEach(node => {
       const key = node.dataset.label;
       if (labels[key] !== undefined) node.textContent = labels[key];

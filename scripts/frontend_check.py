@@ -5,8 +5,8 @@ Checks (--ci, default):
 1. i18n dictionary symmetry: `scripts/i18n/zh.json` vs `en.json` flattened keys & `{placeholder}`
    sets match 100%, and `en.json` contains zero CJK/fullwidth characters.
 2. JavaScript syntax (`node --check`) across `scripts/inline_layout.js`,
-   `scripts/site_assets/*.js`, `scripts/course_home/shared/home.js` (plus existing
-   `scripts/course_home{,_en}/home.js`), and `scripts/labs/**/*.js`.
+   `scripts/site_assets/*.js`, `scripts/course_home/shared/home.js`, and
+   `scripts/labs/**/*.js`.
 3. Static offline/security hygiene on `scripts/site_assets/*.js`: forbids external CDN URLs
    and raw inline `onclick=` handlers.
 4. Generated bilingual asset index integrity & symmetry under `site/assets/` and
@@ -231,8 +231,6 @@ def discover_js_files(root: Path = ROOT) -> list[Path]:
     explicit = [
         root / "scripts" / "inline_layout.js",
         root / "scripts" / "course_home" / "shared" / "home.js",
-        root / "scripts" / "course_home" / "home.js",
-        root / "scripts" / "course_home_en" / "home.js",
     ]
     for p in explicit:
         if p.is_file():

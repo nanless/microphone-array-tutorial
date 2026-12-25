@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="research/index" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>源码研究导读 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e918c4ea12fd"><style>
+<meta name="source-digest" content="96acf84f2d89"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -366,7 +367,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="算法实现工业部署与源码研究手册" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-ec01d12fa1">算法实现、工业部署与源码研究手册</h1>
 <p><strong><a href="../index.html">← 返回全书导读</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">按章教学代码索引</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE.md">算法覆盖矩阵</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">上游版本锁表</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">第三方许可说明</a></strong></p>
 <p>本手册衔接在教程正文的数学推导之后，面向初学者与工程人员拆解“从黑板公式走向开源库与嵌入式固件”时最常遇到的工程接口问题：张量维序与坐标系如何对齐、跨帧状态如何初始化与冻结、参考信号从何处取点、上游源码入口位于哪个文件，以及怎样用最小可控实验检验实现正误。</p>
-<p>本手册由本入口页与下方 6 篇专题指南组成，共 <strong>7 个研究网页</strong>（新增第 0 章数值核验陷阱与第 12～15 章前沿专题手册）。上游 Git 项目的精确提交号与稀疏取源范围记录在 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a>，逐项目的离线核验状态与失败原因见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json">SOURCE_STATUS.json</a>，各项目代码、权重与数据的许可边界见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">THIRD_PARTY.md</a>，已执行接口核验的输入、环境与实测输出集中记录在 <a href="04_source_reproduction.html">源码获取与复现指南</a>。</p>
+<p>本手册由本入口页与下方 6 篇专题指南组成，共 <strong>7 个研究网页</strong>，涵盖第 0～15 章与附录 A～C。上游 Git 项目的精确提交号与稀疏取源范围记录在 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a>，逐项目的离线核验状态与失败原因见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json">SOURCE_STATUS.json</a>，各项目代码、权重与数据的许可边界见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">THIRD_PARTY.md</a>，已执行接口核验的输入、环境与实测输出集中记录在 <a href="04_source_reproduction.html">源码获取与复现指南</a>。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（阅读材料 / 对应正文）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -399,7 +400,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <tr>
 <td><a href="05_exercises_and_audio.html">练习与音频实验</a></td>
 <td>入门前哨、第 0～15 章、附录 A～C</td>
-<td>360 道代码练习、109 个主合成 WAV、30 套独立合成集（170 WAV）与 4 个实录摘录的复算入口</td>
+<td>360 道代码练习、32 套发布音频清单（283 段 WAV），衔接 12 组 53 段真实音频听诊室与 6 个浏览器实验室</td>
 </tr>
 <tr>
 <td><a href="06_frontier_and_verification.html">数值核验陷阱与前沿专题</a></td>
@@ -470,7 +471,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </code></pre>
 <ul>
 <li><strong>学习入口与章节结构</strong>：<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/README.md">项目首页</a>、<a href="../index.html">全书导读</a>、<a href="../00a_quickstart.html">入门前哨</a>与<a href="../00_math-foundations.html">第 0 章数学基础</a>。全书共 21 篇文档，含导读、入门前哨、16 章正文（第 0～15 章，其中第 12～15 章为四篇扩展专题），以及附录 A～C（第 16～18 章，含<a href="../18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>）。</li>
-<li><strong>代码练习与音频资产</strong>：360 道稳定代码练习与 32 套音频清单（109 个主合成 WAV、30 套独立合成共 170 WAV 及 1 套实录摘录）集中索引于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">按章代码目录</a>与<a href="05_exercises_and_audio.html">练习与音频实验</a>。</li>
+<li><strong>代码练习、插图与音频资产</strong>：全书配套 360 道稳定代码练习、180 张编号图（另加附录 B 房间仿真图 1 张）、32 套发布音频清单（主清单 109 段 WAV、30 套独立合成共 170 段 WAV 及 4 段 DEMAND 实录摘录），另配 <a href="../../assets/real_audio_clinic/MANIFEST.json">12 组 53 段真实音频听诊素材</a>与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">6 个浏览器交互实验室</a>，复算入口集中索引于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">按章代码目录</a>与<a href="05_exercises_and_audio.html">练习与音频实验</a>。</li>
 <li><strong>构建与发布链</strong>：网页与合订 PDF 构建步骤见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md#site-and-pdf-build">构建脚本说明</a>；本地只读复核先校验真实生成源与清单摘要。</li>
 <li><strong>固定版本源码获取</strong>：上游按需获取工具说明见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/upstream/README.md">源码获取指南</a>；获取步骤仅检出固定源码与许可，不自动安装依赖或执行第三方程序。</li>
 <li><strong>许可与报告边界</strong>：各上游代码、权重与数据分别适用各自许可证，本手册不将第三方源码合并重新授权；新执行的复核报告统一输出到终端或指定当前路径，不覆盖历史记录。</li>

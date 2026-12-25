@@ -473,23 +473,33 @@ function track(name) {
     });
 }
 
-for (const file of process.argv.slice(1)) {
-    const source = fs.readFileSync(file, 'utf8');
+const [file, zhI18nPath, enI18nPath] = process.argv.slice(1);
+const source = fs.readFileSync(file, 'utf8');
+const locales = [
+    { lang: 'zh-CN', i18nPath: zhI18nPath, reachedPattern: /已同步定位/ },
+    { lang: 'en', i18nPath: enI18nPath, reachedPattern: /Moved all three/ },
+];
+
+for (const { lang, i18nPath, reachedPattern } of locales) {
+    const i18nText = fs.readFileSync(i18nPath, 'utf8');
     const clips = ['raw', 'sum', 'adaptive'].map(track);
     const button = events({ dataset: { courseSeek: '7' } });
     const status = { textContent: '' };
     const jumps = { querySelector: () => status, querySelectorAll: () => [button] };
     let timeout;
     const context = {
+        window: events({ dispatchEvent() {} }),
         document: {
-            querySelectorAll: () => clips, querySelector: () => jumps,
-            getElementById: name => ({ textContent: name }),
+            documentElement: { lang },
+            querySelectorAll: selector => (selector === '.course-audio-grid audio' ? clips : []),
+            querySelector: selector => (selector === '.course-audio-jumps' ? jumps : null),
+            getElementById: name => (name === 'course-home-i18n' ? { textContent: i18nText } : { textContent: name }),
         },
         HTMLMediaElement: { NETWORK_LOADING: 2 },
         setTimeout(callback) { timeout = callback; },
         clearTimeout() {},
     };
-    vm.runInNewContext('(() => {' + source.slice(source.indexOf('  const clips = ')), context);
+    vm.runInNewContext(source, context);
     button.emit('click');
     clips[0].finishSeek();
     clips[1].finishSeek();
@@ -505,19 +515,22 @@ for (const file of process.argv.slice(1)) {
     clips[2].emit('loadedmetadata');
     clips[2].finishSeek();
     assert(clips.every(clip => clip.currentTime === 7 && clip.paused && !clip.seeking));
-    assert.match(status.textContent, /已同步定位|Moved all three/);
+    assert.match(status.textContent, reachedPattern);
 
     button.dataset.courseSeek = '10';
     button.emit('click');
     clips.forEach(clip => clip.finishSeek());
     assert(clips.every(clip => clip.currentTime === 10 && clip.paused && !clip.seeking));
-    assert.match(status.textContent, /已同步定位|Moved all three/);
+    assert.match(status.textContent, reachedPattern);
     assert.deepEqual(clips.map(clip => clip.loadCount), [0, 0, 1]);
 }
 '''
-        scripts = [str(ROOT / "scripts" / directory / "home.js")
-                   for directory in ("course_home", "course_home_en")]
-        subprocess.run(["node", "-e", js, *scripts], check=True)
+        subprocess.run([
+            "node", "-e", js,
+            str(ROOT / "scripts" / "course_home" / "shared" / "home.js"),
+            str(ROOT / "scripts" / "i18n" / "zh.json"),
+            str(ROOT / "scripts" / "i18n" / "en.json"),
+        ], check=True)
 
     def test_chapter_and_course_home_language_links_allow_plain_tab(self):
         pages = (

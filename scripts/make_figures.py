@@ -5873,7 +5873,7 @@ def fig_imaging_objectives():
                     'view': 'local nonnegative domain; not full domain'}})
     report_digest = hashlib.sha256((CODE_CHAPTERS/'ch12/reports'/report_name).read_bytes()).hexdigest()
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.0), layout='constrained')
+    fig, axes = plt.subplots(1, 2, figsize=(9.0, 4.8), layout='constrained')
     q_scan = experiment['q_scan']
     q_csm = experiment['q_CSM']
     configurations = (
@@ -5882,38 +5882,41 @@ def fig_imaging_objectives():
          '(a) 扫描域非负目标 ‖Pq − b‖²',
          'NNLS 最优 (0.94, 0)\n残差 = 0.059（最优）',
          'CSM 解 (1.00, 0)\n残差 = 0.063（+0.004）',
-         (0.812, 0.158), (1.088, 0.095), C_BLUE),
+         (0.808, 0.158), (1.092, 0.095), C_BLUE),
         (axes[1], csm_squared, [3.13, 3.20, 3.40, 3.65, 3.90],
          [3.20, 3.65], [(0.845, 0.032), (1.058, 0.168)],
          '(b) 完整 CSM 矩阵 Frobenius 残差',
          'NNLS 解 (0.94, 0)\n残差 = 3.125（+0.014）',
          'CSM 最优 (1.00, 0)\n残差 = 3.111（最优）',
-         (0.812, 0.158), (1.088, 0.095), C_GREEN),
+         (0.808, 0.158), (1.092, 0.095), C_GREEN),
     )
     for (ax, objective, levels, label_levels, manual_pts, title,
          lbl_scan, lbl_csm, pos_scan, pos_csm, color) in configurations:
         contours = ax.contour(first, second, objective, levels=levels, colors=color, linewidths=1.2, alpha=0.88)
-        ax.clabel(contours, levels=label_levels, manual=manual_pts, inline=True, fontsize=FS_SMALL, fmt='%.2f')
+        ax.clabel(contours, levels=label_levels, manual=manual_pts, inline=True, fontsize=12, fmt='%.2f')
         ax.scatter(*q_scan, marker='o', color=C_BLUE, edgecolor=C_MAIN, lw=0.7, s=78, zorder=6, clip_on=False)
         ax.scatter(*q_csm, marker='s', color=C_GREEN, edgecolor=C_MAIN, lw=0.7, s=72, zorder=6, clip_on=False)
         ax.annotate(lbl_scan,
-                    xy=q_scan, xytext=pos_scan, fontsize=FS_SMALL,
+                    xy=q_scan, xytext=pos_scan, fontsize=12,
                     ha='left', va='center', color=INK, zorder=7,
                     bbox={'facecolor': TINT_BLUE, 'edgecolor': C_BLUE, 'lw': 0.85,
-                          'boxstyle': 'round,pad=0.28', 'alpha': 0.96},
+                          'boxstyle': 'round,pad=0.26', 'alpha': 0.96},
                     arrowprops={'arrowstyle': '-|>', 'color': C_BLUE, 'lw': 1.25,
                                 'connectionstyle': 'arc3,rad=0.18'})
         ax.annotate(lbl_csm,
-                    xy=q_csm, xytext=pos_csm, fontsize=FS_SMALL,
+                    xy=q_csm, xytext=pos_csm, fontsize=12,
                     ha='right', va='center', color=INK, zorder=7,
                     bbox={'facecolor': TINT_GREEN, 'edgecolor': C_GREEN, 'lw': 0.85,
-                          'boxstyle': 'round,pad=0.28', 'alpha': 0.96},
+                          'boxstyle': 'round,pad=0.26', 'alpha': 0.96},
                     arrowprops={'arrowstyle': '-|>', 'color': C_GREEN, 'lw': 1.25,
                                 'connectionstyle': 'arc3,rad=-0.16'})
-        ax.set(xlim=(0.80, 1.10), ylim=(-0.008, 0.205),
+        ax.set(xlim=(0.8, 1.1), ylim=(0.0, 0.2),
                xlabel='非负格源系数 q₁', ylabel='非负格源系数 q₂',
                xticks=[0.8, 0.9, 1.0, 1.1], yticks=[0.0, 0.1, 0.2])
-        ax.set_title(title, fontsize=FS_TITLE, pad=8)
+        ax.xaxis.label.set_fontsize(12)
+        ax.yaxis.label.set_fontsize(12)
+        ax.tick_params(labelsize=12)
+        ax.set_title(title, fontsize=12.5, pad=8)
         ax.grid(ls=':', alpha=0.30)
     fig.suptitle('同一输入数据下，扫描域 NNLS 与完整 CSM 拟合的最优点不同', fontsize=FS_SUP)
     save(fig, 'fig75_imaging_objectives.png',

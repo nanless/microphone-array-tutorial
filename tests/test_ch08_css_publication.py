@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -78,11 +79,23 @@ class CSSPublicationTests(unittest.TestCase):
         fixture = '<a id="bss"></a>\n\n## Theme\n'
         elsewhere, _ = build_site.render(fixture, build_site.SRC/'fixture.md')
         self.assertNotIn('separation-topic-anchor', elsewhere)
-        self.assertIn('@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}', build_site.CSS)
+        pattern = re.compile(
+            r'@media\s+screen\s*\{[^{}]*\.main\s+\.separation-topic-anchor[^{}]*\{\s*'
+            r'scroll-margin-top\s*:\s*max\(\s*60px\s*,\s*var\(--site-anchor-clearance\s*,\s*0px\)\s*\)\s*;?\s*\}\s*\}'
+        )
+        style_css = (build_site.SITE_ASSETS_ROOT / 'style.css').read_text(encoding='utf-8')
+        self.assertRegex(build_site.CSS, pattern)
+        self.assertRegex(style_css, pattern)
         from scripts import build_pdf
         self.assertNotIn('separation-topic-anchor', build_pdf.CSS)
     def test_new_and_original_exercise_ids_have_scroll_clearance(self):
-        self.assertIn('.main a[id^="e08-"]{scroll-margin-top:60px}',build_site.CSS)
+        pattern = re.compile(
+            r'@media\s+screen\s*\{[^{}]*\.main\s+a\[id\^="e08-"\][^{}]*\{\s*'
+            r'scroll-margin-top\s*:\s*max\(\s*60px\s*,\s*var\(--site-anchor-clearance\s*,\s*0px\)\s*\)\s*;?\s*\}\s*\}'
+        )
+        style_css = (build_site.SITE_ASSETS_ROOT / 'style.css').read_text(encoding='utf-8')
+        self.assertRegex(build_site.CSS, pattern)
+        self.assertRegex(style_css, pattern)
         source=build_site.SRC/'08_speech-separation.md';html,_=build_site.render(source.read_text(),source)
         for number in (7,23,24,25,26):self.assertEqual(html.count(f'id="e08-{number:02}"'),1)
 

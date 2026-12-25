@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/05_exercises_and_audio.md) ｜ **English**
 
-This manual organizes all **360 numbered pure-NumPy code exercises** (`E00-01`–`E17-13`), **1 open real-recording exercise** (`R01`), **32 audio manifests (283 WAV files total)**, and the 17 end-to-end capstone problems in Appendix B in strict textbook chapter order. The recommended workflow is: **derive on paper first → verify numerically with the script → listen side by side at fixed gain**.
+This manual organizes all **360 numbered pure-NumPy code exercises** (`E00-01`–`E17-13`), **1 open real-recording exercise** (`R01`), **32 published audio manifests (283 WAV files total)**, and the 17 end-to-end capstone problems in Appendix B in strict textbook chapter order, while cross-referencing the companion **12-group, 53-clip Real-Audio Clinic** and **6 browser interactive labs**. The recommended workflow is: **derive on paper first → verify numerically with the script → listen side by side at fixed gain**.
 
 ## 1. Five-Minute Quickstart: Safe Listening and Verification Guide
 
@@ -51,7 +51,7 @@ All 360 code exercises are distributed across 18 chapter scripts and 9 shared cr
 | Appendix A: Symbols, Pitfalls & WLS | `E16-01`–`E16-15` (15) | Cross-chapter engineering/spatial (01–05); [`appendix_a_experiments.py`](../../appendix_a/appendix_a_experiments.py) (06–15) | [§19](#19-appendix-a-notation-numerical-pitfalls-and-weighted-least-squares-e16-01e16-15-figs-4344-60) |
 | Appendix B: Room Sim, Aggregation & Capstone | `E17-01`–`E17-13` (13) + Capstone 1–17 | Cross-chapter engineering (01); [`interpolation_exercise.py`](../../appendix_b/interpolation_exercise.py) (02); [`appendix_b_experiments.py`](../../appendix_b/appendix_b_experiments.py) (03–13) | [§20](#appendix-b-exercises) |
 
-> Shared cross-chapter entrypoints: [`spatial_precision_exercises.py`](../cross_chapter/spatial_precision_exercises.py) (`E02-07`, `E04-10`, `E05-03`), [`spatial_model_exercises.py`](../cross_chapter/spatial_model_exercises.py) (`E02-08`, `E04-11`, `E05-04`, `E16-05`), [`exercises_enhancement.py`](../cross_chapter/exercises_enhancement.py), [`enhancement_step_exercises.py`](../cross_chapter/enhancement_step_exercises.py) (`E06-11`, `E07-06`, `E08-07`, `E08-08`), [`enhancement_structure_exercises.py`](../cross_chapter/enhancement_structure_exercises.py) (`E07-07`, `E08-09`, `E09-09`), [`tracking_time_exercises.py`](../cross_chapter/tracking_time_exercises.py) (`E09-07`, `E09-08`, `E10-15`, `E11-08`), [`exercises_engineering.py`](../cross_chapter/exercises_engineering.py), and [`engineering_boundary_exercises.py`](../cross_chapter/engineering_boundary_exercises.py) (`E10-16`, `E10-17`, `E11-09`). For the script index covering all 126 numbered figures, see [Source Reproduction §3](04_source_reproduction.md).
+> Shared cross-chapter entrypoints: [`spatial_precision_exercises.py`](../cross_chapter/spatial_precision_exercises.py) (`E02-07`, `E04-10`, `E05-03`), [`spatial_model_exercises.py`](../cross_chapter/spatial_model_exercises.py) (`E02-08`, `E04-11`, `E05-04`, `E16-05`), [`exercises_enhancement.py`](../cross_chapter/exercises_enhancement.py), [`enhancement_step_exercises.py`](../cross_chapter/enhancement_step_exercises.py) (`E06-11`, `E07-06`, `E08-07`, `E08-08`), [`enhancement_structure_exercises.py`](../cross_chapter/enhancement_structure_exercises.py) (`E07-07`, `E08-09`, `E09-09`), [`tracking_time_exercises.py`](../cross_chapter/tracking_time_exercises.py) (`E09-07`, `E09-08`, `E10-15`, `E11-08`), [`exercises_engineering.py`](../cross_chapter/exercises_engineering.py), and [`engineering_boundary_exercises.py`](../cross_chapter/engineering_boundary_exercises.py) (`E10-16`, `E10-17`, `E11-09`). For the script index covering all **180 numbered figures** (including `fig127`–`fig180`, 54 pedagogical intuition figures), see [Source Reproduction §3](04_source_reproduction.md).
 
 ### 2.2 Master Index of 32 Audio Manifests and 283 WAV Files
 
@@ -64,6 +64,8 @@ All 360 code exercises are distributed across 18 chapter scripts and 9 shared cr
 | Real synchronized recording `R01` ([`ch02/real_audio/MANIFEST.json`](../../ch02/real_audio/MANIFEST.json)) | 1 | 4 | `.venv/bin/python codes/chapters/ch02/examples/prepare_real_recordings.py --check` |
 | Isolated room simulation ([`appendix_b/room_audio/MANIFEST.json`](../../appendix_b/room_audio/MANIFEST.json)) | 1 | 18 | `.venv/bin/python codes/chapters/appendix_b/examples/check_room_assets.py` |
 | **Total** | **32** | **283** | — |
+
+> **Companion Real-Audio Clinic & 6 Browser Labs**: Alongside the 32 published manifests (283 WAVs) above, [`assets/real_audio_clinic/MANIFEST.json`](../../../../assets/real_audio_clinic/MANIFEST.json) maintains **12 groups of 53 real-audio diagnostic WAVs** (plus 53 waveform/spectrogram WebPs; read-only check `.venv/bin/python scripts/make_real_audio_clinic.py --check`), and [`assets/readme/lab/README_EN.md`](../../../../assets/readme/lab/README_EN.md) hosts **6 zero-install browser interactive labs** (`array-lab`, `doa-lab`, `aec-lab`, `wpe-lab`, `tracking-lab`, `pipeline-lab`; read-only checks `.venv/bin/python scripts/labs/build_labs.py --check` and `node assets/readme/lab/export-lab.mjs --check`).
 
 <a id="math-foundations-exercises"></a>
 

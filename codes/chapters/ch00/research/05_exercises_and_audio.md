@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_and_audio.md)
 
-本手册按教科书章节顺序，集中索引全书 **360 道带稳定编号的纯 NumPy 代码练习**（`E00-01`–`E17-13`）、**1 套公开真实录音练习**（`R01`）、**32 套音频清单（共 283 段 WAV）** 与附录 B 的 17 道综合实战题。建议学习节奏为：**先纸笔手算推导 → 再运行脚本复算 → 最后按同增益试听对照**。
+本手册按教科书章节顺序，集中索引全书 **360 道带稳定编号的纯 NumPy 代码练习**（`E00-01`–`E17-13`）、**1 套公开真实录音练习**（`R01`）、**32 套发布音频清单（共 283 段 WAV）** 与附录 B 的 17 道综合实战题，同时衔接配套的 **12 组 53 段真实音频听诊素材**与 **6 个浏览器交互实验室**。建议学习节奏为：**先纸笔手算推导 → 再运行脚本复算 → 最后按同增益试听对照**。
 
 ## 1. 五分钟快速上手：安全试听与复算指南
 
@@ -51,7 +51,7 @@
 | 附录 A 符号、术语与陷阱 | `E16-01`–`E16-15`（15） | 跨章工程/空间核（01–05）；[`appendix_a_experiments.py`](../../appendix_a/appendix_a_experiments.py)（06–15） | [§19](#19-附录-a符号规范数值陷阱与加权最小二乘e16-01e16-15图-434460) |
 | 附录 B 路线、排错与实战 | `E17-01`–`E17-13`（13）+ 综合 1–17 | 跨章工程核（01）；[`interpolation_exercise.py`](../../appendix_b/interpolation_exercise.py)（02）；[`appendix_b_experiments.py`](../../appendix_b/appendix_b_experiments.py)（03–13） | [§20](#appendix-b-exercises) |
 
-> 跨章共享入口补充：[`spatial_precision_exercises.py`](../cross_chapter/spatial_precision_exercises.py)（`E02-07`、`E04-10`、`E05-03`）、[`spatial_model_exercises.py`](../cross_chapter/spatial_model_exercises.py)（`E02-08`、`E04-11`、`E05-04`、`E16-05`）、[`exercises_enhancement.py`](../cross_chapter/exercises_enhancement.py)、[`enhancement_step_exercises.py`](../cross_chapter/enhancement_step_exercises.py)（`E06-11`、`E07-06`、`E08-07`、`E08-08`）、[`enhancement_structure_exercises.py`](../cross_chapter/enhancement_structure_exercises.py)（`E07-07`、`E08-09`、`E09-09`）、[`tracking_time_exercises.py`](../cross_chapter/tracking_time_exercises.py)（`E09-07`、`E09-08`、`E10-15`、`E11-08`）、[`exercises_engineering.py`](../cross_chapter/exercises_engineering.py) 与 [`engineering_boundary_exercises.py`](../cross_chapter/engineering_boundary_exercises.py)（`E10-16`、`E10-17`、`E11-09`）。全书 126 张编号图的生成脚本索引见 [源码复现手册 §3](04_source_reproduction.md)。
+> 跨章共享入口补充：[`spatial_precision_exercises.py`](../cross_chapter/spatial_precision_exercises.py)（`E02-07`、`E04-10`、`E05-03`）、[`spatial_model_exercises.py`](../cross_chapter/spatial_model_exercises.py)（`E02-08`、`E04-11`、`E05-04`、`E16-05`）、[`exercises_enhancement.py`](../cross_chapter/exercises_enhancement.py)、[`enhancement_step_exercises.py`](../cross_chapter/enhancement_step_exercises.py)（`E06-11`、`E07-06`、`E08-07`、`E08-08`）、[`enhancement_structure_exercises.py`](../cross_chapter/enhancement_structure_exercises.py)（`E07-07`、`E08-09`、`E09-09`）、[`tracking_time_exercises.py`](../cross_chapter/tracking_time_exercises.py)（`E09-07`、`E09-08`、`E10-15`、`E11-08`）、[`exercises_engineering.py`](../cross_chapter/exercises_engineering.py) 与 [`engineering_boundary_exercises.py`](../cross_chapter/engineering_boundary_exercises.py)（`E10-16`、`E10-17`、`E11-09`）。全书 **180 张编号图**（含 `fig127`–`fig180` 共 54 张教学直觉图）的生成脚本索引见 [源码复现手册 §3](04_source_reproduction.md)。
 
 ### 2.2 32 套音频清单与 283 段 WAV 总索引
 
@@ -64,6 +64,8 @@
 | 真实同步录音 `R01`（[`ch02/real_audio/MANIFEST.json`](../../ch02/real_audio/MANIFEST.json)） | 1 | 4 | `.venv/bin/python codes/chapters/ch02/examples/prepare_real_recordings.py --check` |
 | 隔离房间仿真（[`appendix_b/room_audio/MANIFEST.json`](../../appendix_b/room_audio/MANIFEST.json)） | 1 | 18 | `.venv/bin/python codes/chapters/appendix_b/examples/check_room_assets.py` |
 | **合计** | **32** | **283** | — |
+
+> **配套真实音频听诊室与 6 个浏览器实验室**：除上述 32 套 283 段发布级清单音频外，本仓库另在 [`assets/real_audio_clinic/MANIFEST.json`](../../../../assets/real_audio_clinic/MANIFEST.json) 维护 **12 组 53 段真实音频听诊对比 WAV**（含 53 张波形与语谱 WebP，只读核验命令 `.venv/bin/python scripts/make_real_audio_clinic.py --check`），并在 [`assets/readme/lab/README.md`](../../../../assets/readme/lab/README.md) 提供 **6 个零安装浏览器交互声学实验室**（`array-lab`、`doa-lab`、`aec-lab`、`wpe-lab`、`tracking-lab`、`pipeline-lab`，只读核验命令 `.venv/bin/python scripts/labs/build_labs.py --check` 与 `node assets/readme/lab/export-lab.mjs --check`）。
 
 <a id="math-foundations-exercises"></a>
 

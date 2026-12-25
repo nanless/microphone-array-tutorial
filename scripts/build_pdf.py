@@ -701,13 +701,14 @@ REPOSITORY_BLOB_BASE = "https://github.com/nanless/microphone-array-tutorial/blo
 
 
 def heading_anchor(text, fallback_index):
-    """与分页站一致：编号标题用 sec-x-y，其余用稳定内容摘要。"""
+    """与分页站一致：编号标题用 sec-x-y，其余用稳定内容摘要（剥离末尾统一星标以稳住历史锚点）。"""
     label = plain_text(text)
     numbered = re.match(r"^(\d+(?:\.\d+)+)(?=\s|$)", label)
     if numbered:
         return "sec-" + numbered.group(1).replace(".", "-")
-    if label:
-        return "sec-u-" + hashlib.sha1(label.encode("utf-8")).hexdigest()[:10]
+    canonical = re.sub(r"\s*\[★{1,3}\s+[^\]]+\]\s*$", "", label).strip()
+    if canonical:
+        return "sec-u-" + hashlib.sha1(canonical.encode("utf-8")).hexdigest()[:10]
     return f"sec-{fallback_index}"
 
 
@@ -3469,7 +3470,10 @@ def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
         print("generated", tmp_pdf, tmp_pdf.stat().st_size // 1024 // 1024, "MB")
         try:
             from pypdf import PdfReader, PdfWriter
-            writer = PdfWriter(clone_from=PdfReader(str(tmp_pdf)))
+            raw_reader = PdfReader(str(tmp_pdf))
+            # Fast-fail on Chrome whole-document shrink-to-fit before 40k-formula semantic tagging.
+            validate_pdf_body_scale(raw_reader)
+            writer = PdfWriter(clone_from=raw_reader)
             require_unchanged_pdf_input(input_identity, combined, source_digest)
             tag_pdf_formulas(writer, pdf_math_sources(captured_html.decode('utf-8')))
             writer.add_metadata(input_identity.metadata())

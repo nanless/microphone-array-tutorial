@@ -40,7 +40,7 @@ RESEARCH_ZH = ROOT / "codes" / "chapters" / "ch00" / "research"
 FIGURES_EN = ROOT / "figures_en"
 OUT_EN = ROOT / "site_en"
 COURSE_HOME_EN_ROOT = ROOT / "scripts" / "course_home_en"
-COURSE_HOME_FILES = ("index.html", "home.css", "home.js")
+COURSE_HOME_FILES = ("index.html",)
 HOME_FNAME = "00_overview.md"
 
 CHAPTERS_EN = [
@@ -86,6 +86,7 @@ CSS_EN = build_site.CSS.replace(
 
 PAGE_EN = """<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>{title} · Microphone Array Signal Processing</title>
 <meta name="source-digest" content="{source_digest}"><style>{css}</style>
 <link rel="stylesheet" href="assets/style.css">

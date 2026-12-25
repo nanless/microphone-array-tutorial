@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/04_source_reproduction.md)
 
-本手册说明如何配置运行环境、复现全书 126 张编号图与 32 套音频清单、按锁定版本取得 129 个第三方参考源码，以及按章节运行受控的上游接口契约审计与原生 C/C++ 复现实验。所有第三方源码均保存在已被 Git 忽略的本地目录，本书只提交获取工具、锁定清单与可复核的只读核验报告。
+本手册说明如何配置运行环境、复现全书 180 张编号图、32 套发布音频清单、12 组 53 段真实音频听诊素材与 6 个浏览器交互实验室、按锁定版本取得 129 个第三方参考源码，以及按章节运行受控的上游接口契约审计与原生 C/C++ 复现实验。所有第三方源码均保存在已被 Git 忽略的本地目录，本书只提交获取工具、锁定清单与可复核的只读核验报告。
 
 ## 1. 快速上手：环境配置与三条核验命令
 
@@ -32,7 +32,7 @@
 - **盲分离与神经系统**：先在已知 $2\times 2$ 混合上检验尺度与排列，代理目标下降不自动等价于 SI-SDR 提高；神经系统必须同时固定 `checkpoint` 权重版本、特征归一化、分块长度与设备，仅有训练脚本不等于已复现论文成绩。
 - **追踪与实时工程**：分别测试匀速、跨角度回绕、连续缺测、双目标交叉与误检，将轨迹身份正确率与角度 RMSE 分开统计；实时回调须测试静音、过载、丢帧、采样率切换与队列积压，不可用离线文件测试替代回调线程验证。
 
-**运行环境。** 全书 360 道教学练习、126 张编号图与 30 套主环境音频清单均只需仓库默认虚拟环境 `.venv`（Python + NumPy + Matplotlib）。涉及 `pyroomacoustics==0.10.0`、`SciPy` 或 `nara-wpe` 等可选外部依赖的复现实验，统一在独立隔离环境中运行，并用可移植变量 `$PRA_VENV/bin/python` 指向该环境解释器（例如 `export PRA_VENV=/path/to/pra-venv`），避免污染主 `.venv` 环境。
+**运行环境。** 全书 360 道教学练习、180 张编号图与 30 套主环境音频清单均只需仓库默认虚拟环境 `.venv`（Python + NumPy + Matplotlib）。涉及 `pyroomacoustics==0.10.0`、`SciPy` 或 `nara-wpe` 等可选外部依赖的复现实验，统一在独立隔离环境中运行，并用可移植变量 `$PRA_VENV/bin/python` 指向该环境解释器（例如 `export PRA_VENV=/path/to/pra-venv`），避免污染主 `.venv` 环境。
 
 在仓库根目录执行以下三条命令，即可完成核心代码、主音频清单与本地上游源码的只读核验：
 
@@ -71,9 +71,9 @@
 | 115 项锁表与获取状态 | [`source_snapshots/`](../source_snapshots/) | 纳入 Chardon DAMAS 原码后的 16 份当前契约报告 |
 | 116 项锁表与获取状态 | [`source_snapshots/`](../source_snapshots/) | 纳入 `openMHA` 后、13 项纯文本扩充前的第 4/9/12 章当前报告 |
 
-## 3. 复现全书 126 张编号图与 32 套音频清单
+## 3. 复现全书 180 张编号图、音频清单与交互实验室
 
-全书的 **126 张编号插图**（`fig01`–`fig126`）全部由 13 个无交互 Python 脚本确定性生成，并在 PNG 元数据中嵌入生成脚本、数值报告及音频清单摘要；英文版插图由 [`scripts/make_figures_en.py`](../../../../scripts/make_figures_en.py) 基于同一数值核与 [`figure_en_translations.json`](../../../../scripts/figure_en_translations.json) 同步生成。附录 B 的 `ROOM_RESULTS.png` 单独保存在隔离环境房间仿真目录中。
+全书的 **180 张编号插图**（`fig01`–`fig180`）全部由 **14 个**无交互 Python 脚本确定性生成，并在 PNG 元数据中嵌入生成脚本、数值报告及音频清单摘要：其中 `fig01`–`fig126` 的英文版由 [`scripts/make_figures_en.py`](../../../../scripts/make_figures_en.py) 基于同一数值核与 [`figure_en_translations.json`](../../../../scripts/figure_en_translations.json) 同步生成，`fig127`–`fig180`（54 张教学直觉图）由 [`scripts/make_pedagogy_figures.py`](../../../../scripts/make_pedagogy_figures.py) 原生双语输出中英双版。附录 B 的 `ROOM_RESULTS.png` 单独保存在隔离环境房间仿真目录中。
 
 | 生成脚本 | 覆盖图号 | 张数 | 关联章节与主要内容 |
 |---|---|---:|---|
@@ -90,21 +90,30 @@
 | [`scripts/make_tse_figures.py`](../../../../scripts/make_tse_figures.py) | `fig80`–`fig83` | 4 | 第 15 章条件目标提取、距离气泡与视听异步图 |
 | [`scripts/make_math_figures.py`](../../../../scripts/make_math_figures.py) | `fig84`–`fig87` | 4 | 第 0 章相量、STFT、SVD/GEV 与统计推断图 |
 | [`scripts/make_concept_figures.py`](../../../../scripts/make_concept_figures.py) | `fig88`–`fig126` | 39 | 委托 `concept_figures_part1.py`（`88`–`101`）、`part2.py`（`102`–`115`）、`part3.py`（`116`–`126`）生成全书概念与几何原理图 |
+| [`scripts/make_pedagogy_figures.py`](../../../../scripts/make_pedagogy_figures.py) | `fig127`–`fig180` | 54 | 委托 `pedagogy_figures_part1.py`（`127`–`140`）、`part2.py`（`141`–`154`）、`part3.py`（`155`–`168`）、`part4.py`（`169`–`180`）原生双语生成全书教学直觉图 |
 
 ```bash
-# 按需重画概念图（支持 --part 1 / 2 / 3 或 --only fig88）与英文版全套插图
+# 按需重画概念图、教学直觉图（支持 --part 与 --only）与英文版 fig01–fig126
 .venv/bin/python scripts/make_concept_figures.py
 .venv/bin/python scripts/make_figures_en.py
+.venv/bin/python scripts/make_pedagogy_figures.py --part 1,2,3,4 --lang both
+
+# 只读核验 12 组 53 段真实音频听诊室与 6 个浏览器交互实验室
+.venv/bin/python scripts/make_real_audio_clinic.py --check
+.venv/bin/python scripts/labs/build_labs.py --check
+node assets/readme/lab/export-lab.mjs --check
 ```
 
-**32 套音频清单（共 283 段 WAV）分层结构：**
+**32 套发布音频清单（共 283 段 WAV）及配套真实听诊与交互资产：**
 
 - **主音频清单（1 套，109 段 WAV）**：[`ch00/audio/MANIFEST.json`](../audio/MANIFEST.json)，按章归档 27 组数学合成音频，由 [`generate_audio_samples.py`](../examples/generate_audio_samples.py) 统一生成与 `--check` 只读核验。
 - **分章独立合成清单（29 套，152 段 WAV）**：覆盖第 1～15 章与附录 A/B 的专题实验（如双耳线索、有限窗 STFT 卷积、扫频反卷积、多频几何、基线标定、相干反射、宽带聚焦、导数/相位/双耳波束、APA、播放增益尾声、MINT、到达延迟、掩码/CSS/GSS、移动追踪、噪声失配、坏麦重建、场景选型、成像快拍、分布式 17 样本、可穿戴 6 样本与近场距离气泡 6 样本），全部支持各自生成器的 `--check` 内存重放核验。
 - **真实同步录音（1 套，4 段 WAV）**：[`ch02/real_audio/MANIFEST.json`](../../ch02/real_audio/MANIFEST.json)（DEMAND v1.0 NRIVER，CC BY-SA 3.0），由 [`prepare_real_recordings.py --check`](../../ch02/examples/prepare_real_recordings.py) 离线核验。
 - **隔离房间白噪声仿真（1 套，18 段 WAV + `ROOM_RESULTS.png`）**：[`appendix_b/room_audio/MANIFEST.json`](../../appendix_b/room_audio/MANIFEST.json)，在 `$PRA_VENV` 中生成，由 [`check_room_assets.py`](../../appendix_b/examples/check_room_assets.py) 离线只读核验。
+- **真实音频听诊室（12 组，53 段 WAV + 53 张波形/语谱 WebP）**：[`assets/real_audio_clinic/MANIFEST.json`](../../../../assets/real_audio_clinic/MANIFEST.json)（Apache-2.0 / CC-BY-4.0 真实语音、真实 RIR/HRIR 与噪声源经各章纯 NumPy 核处理），由 [`scripts/make_real_audio_clinic.py`](../../../../scripts/make_real_audio_clinic.py) 管理并支持 `--check` 逐字节与 DSP 指标核验。
+- **6 个零安装浏览器交互实验室**：[`assets/readme/lab/README.md`](../../../../assets/readme/lab/README.md)（`array-lab.html`、`doa-lab.html`、`aec-lab.html`、`wpe-lab.html`、`tracking-lab.html`、`pipeline-lab.html` 及 3 段同源基准 WAV），支持 [`scripts/labs/build_labs.py`](../../../../scripts/labs/build_labs.py) `--check` 与 `node assets/readme/lab/export-lab.mjs --check` 只读核验。
 
-全部 283 段音频的试听播放器、分章实验解读与逐套 `--check` 命令索引统一见 [章节代码练习与音频实验手册](05_exercises_and_audio.md)。
+全部 283 段发布音频的试听播放器、分章实验解读与逐套 `--check` 命令索引统一见 [章节代码练习与音频实验手册](05_exercises_and_audio.md)。
 
 ## 4. 上游源码获取（SOURCES.lock.json 共 129 个锁定项目）
 

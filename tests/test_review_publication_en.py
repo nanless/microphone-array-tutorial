@@ -22,7 +22,8 @@ class EnglishDependencyTests(unittest.TestCase):
             "codes/chapters/ch00/research/01_spatial_and_tracking.md",
         )
         cases = ((build_site_en.source_digest_en, common + (
-            "scripts/course_home_en/home.js", "assets/readme/cases/locata/MANIFEST.json",
+            "scripts/course_home/shared/home.js", "scripts/course_home/shared/home.css",
+            "assets/readme/cases/locata/MANIFEST.json",
             "assets/readme/cases/locata/levels-en.svg", "assets/readme/cases/locata/NOTICE.txt", "assets/readme/cases/locata/before.wav",
             "assets/readme/lab/array-lab.html", "codes/chapters/ch05/phase_audio/phase_flip.wav")),
             (build_pdf_en.source_digest_en, common + (

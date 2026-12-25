@@ -69,7 +69,7 @@ class ResearchQualityTests(unittest.TestCase):
         self.assertEqual(quality.EXPECTED_SECTION_COUNT, 178)
         self.assertEqual(quality.EXPECTED_SUBSECTION_COUNT, 861)
         self.assertEqual(quality.EXPECTED_OUTLINE_ITEM_COUNT, 1060)
-        self.assertEqual(quality.EXPECTED_FIGURE_NUMBERS, set(range(1, 127)))
+        self.assertEqual(quality.EXPECTED_FIGURE_NUMBERS, set(range(1, 181)))
         self.assertEqual(quality.EXPECTED_EXERCISE_COUNT, 360)
         self.assertEqual(quality.EXPECTED_SECTION_COUNTS['00a_quickstart.md'], 4)
         self.assertEqual(quality.EXPECTED_SUBSECTION_COUNTS['00_math-foundations.md'], 39)

@@ -39,6 +39,33 @@ class TopLevelLists(HTMLParser):
             self.lists[-1][-1] += data
 
 
+class TableRows(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tables = []
+        self.in_tbody = False
+        self.in_row = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            self.tables.append([])
+        elif tag == "tbody" and self.tables:
+            self.in_tbody = True
+        elif tag == "tr" and self.in_tbody:
+            self.tables[-1].append("")
+            self.in_row = True
+
+    def handle_endtag(self, tag):
+        if tag == "tr" and self.in_row:
+            self.in_row = False
+        elif tag == "tbody" and self.in_tbody:
+            self.in_tbody = False
+
+    def handle_data(self, data):
+        if self.in_row:
+            self.tables[-1][-1] += data
+
+
 def chapter_fragment(filename, start, end, *, directory="chapters"):
     path = ROOT / directory / filename
     source = path.read_text(encoding="utf-8")
@@ -66,18 +93,39 @@ class SpatialParagraphTest(unittest.TestCase):
         self.assertIn(r"\lambda/d>2", lists[0][2])
 
     def test_beamforming_derivation_and_postfilters_are_separate_list_items(self):
-        cases = (
-            ("#### 阵因子、旁瓣与白噪声增益上限", "上述 $3.01", ("主瓣与栅瓣", "第一旁瓣电平", "白噪声增益硬上限")),
-            ("### 5.7 后置滤波", "#### 5.7.1", ("Zelinski", "McCowan", "对数谱幅度")),
-        )
-        for start, end, labels in cases:
-            with self.subTest(section=start):
-                source, path = chapter_fragment("05_beamforming.md", start, end)
-                html, lists = rendered_lists(source, path)
-                self.assertEqual([len(items) for items in lists], [len(labels)])
-                for item, label in zip(lists[0], labels):
-                    self.assertIn(label, item)
-                self.assertNotIn("<pre>", html)
+        with self.subTest(section="#### 阵因子、旁瓣与白噪声增益上限"):
+            source, path = chapter_fragment(
+                "05_beamforming.md", "#### 阵因子、旁瓣与白噪声增益上限", "上述 $3.01"
+            )
+            html, lists = rendered_lists(source, path)
+            labels = ("主瓣与栅瓣", "第一旁瓣电平", "白噪声增益硬上限")
+            self.assertEqual([len(items) for items in lists], [len(labels)])
+            for item, label in zip(lists[0], labels):
+                self.assertIn(label, item)
+            self.assertNotIn("<pre>", html)
+
+        with self.subTest(section="### 5.7 后置滤波"):
+            source, path = chapter_fragment("05_beamforming.md", "### 5.7 后置滤波", "#### 5.7.1")
+            html, lists = rendered_lists(source, path)
+            self.assertEqual(lists, [])
+            parser = TableRows()
+            parser.feed(html)
+            self.assertEqual([len(rows) for rows in parser.tables], [3])
+            labels = ("Zelinski", "McCowan", "对数谱幅度")
+            rows = parser.tables[0]
+            for row, label in zip(rows, labels):
+                self.assertIn(label, row)
+                for other in labels:
+                    if other != label:
+                        self.assertNotIn(other, row)
+            self.assertIn("LSA / OM-LSA", rows[2])
+            paragraphs = PARAGRAPH.findall(html)
+            formula_matches = [p.strip() for p in paragraphs if r"\tag{5-19}" in p]
+            self.assertEqual(len(formula_matches), 1)
+            self.assertTrue(formula_matches[0].startswith("$$"))
+            self.assertTrue(formula_matches[0].endswith("$$"))
+            self.assertLess(html.index("</table>"), html.index(r"\tag{5-19}"))
+            self.assertNotIn("<pre>", html)
 
     def test_mvdr_robust_routes_are_four_separate_items(self):
         source, path = chapter_fragment(
@@ -138,7 +186,8 @@ class SpatialParagraphTest(unittest.TestCase):
             ("04_doa-estimation.md", "输入特征从原始复谱走向物理对齐", "输出表示从双分支解耦"),
             ("04_doa-estimation.md", "DCASE2022 官方基线", "不同届 DCASE Task 3 的输出格式不可混用"),
             ("04_doa-estimation.md", "不同届 DCASE Task 3 的输出格式不可混用", "至于单靠音频估计"),
-            ("04_doa-estimation.md", "结果与不可观测边界", "本书原创纯 NumPy 基线位于"),
+            ("04_doa-estimation.md", "结果与不可观测边界", "统一近场与远场参数化"),
+            ("04_doa-estimation.md", "至于单靠音频估计", "本书原创纯 NumPy 教学基线位于"),
             ("05_beamforming.md", "最小值控制递归平均（MCRA", "经过帧对齐"),
             ("05_beamforming.md", "以参考麦", "虚抬降噪分贝"),
         ]

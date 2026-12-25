@@ -609,6 +609,7 @@
       subtitle: "16 kHz / 3.0 s 实时仿真：0.0～1.0 s 远端单讲收敛，1.0～2.1 s 双讲考验，2.1～3.0 s 恢复单讲。拖动参数并切换四路音频，直观比较线性收敛、双讲发散、削波触顶与非因果截断。",
       chapterLabel: "阅读第 6 章：声学回声消除 →",
       presetLabel: "教学预设",
+      presetSep: "：",
       presets: [
         { id: "normal", label: "正常单讲 + 双讲冻结" },
         { id: "no_dtd", label: "关闭 DTD：双讲权重发散" },
@@ -678,6 +679,7 @@
       subtitle: "16 kHz / 3.0 s real-time simulation: 0.0–1.0 s far-end single-talk, 1.0–2.1 s double-talk, 2.1–3.0 s recovery. Adjust parameters and A/B listen across four tracks.",
       chapterLabel: "Read Chapter 6: Acoustic Echo Cancellation →",
       presetLabel: "Teaching Presets",
+      presetSep: ":",
       presets: [
         { id: "normal", label: "Single-Talk + DTD Freeze" },
         { id: "no_dtd", label: "DTD Off: Weight Divergence" },
@@ -691,9 +693,9 @@
       lenLabel: "Filter Length L",
       lenUnit: "taps",
       delayLabel: "Reference Alignment Offset",
-      delayNeg: "-20 samples (Ref lagging / Non-causal)",
-      delayZero: "0 samples (Exact causal alignment)",
-      delayPos: "+20 samples (Ref leading / Shifted tail)",
+      delayNeg: "-20 samples (Non-causal)",
+      delayZero: "0 samples (Exact causal)",
+      delayPos: "+20 samples (Ref leading)",
       dtdLabel: "Double-Talk Freeze (DTD)",
       dtdOn: "Freeze On",
       dtdOff: "Freeze Off",
@@ -748,6 +750,15 @@
     no_dtd:    { algo: "nlms",   mu: 0.85, filterLen: 64, dtdEnabled: false, clipEnabled: false, clipStrength: 0.75, delayOffset: 0 },
     clip:      { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: true,  clipStrength: 0.85, delayOffset: 0 },
     noncausal: { algo: "ipnlms", mu: 0.65, filterLen: 64, dtdEnabled: true,  clipEnabled: false, clipStrength: 0.75, delayOffset: -20 }
+  };
+
+  const PARAM_SCHEMA = {
+    algo:  { type: "string",  default: "ipnlms", options: ["ipnlms", "nlms"] },
+    mu:    { type: "number",  default: 0.65, min: 0.05, max: 1.20 },
+    L:     { type: "number",  default: 64,   min: 32,   max: 128, integer: true },
+    dtd:   { type: "boolean", default: true },
+    clip:  { type: "number",  default: 0,    min: 0,    max: 1.00 },
+    delay: { type: "number",  default: 0,    min: -20,  max: 20,  integer: true }
   };
 
   // ---------- 4. 作用域化 CSS 注入 ----------
@@ -808,24 +819,24 @@
 .masp-aec-lab button.aec-btn.warn[aria-pressed="true"] { background: var(--b); border-color: var(--b); }
 .masp-aec-lab .aec-ctrl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
   gap: 0.75rem 1rem;
   align-items: start;
 }
 .masp-aec-lab .aec-ctrl { display: flex; flex-direction: column; gap: 0.32rem; }
-.masp-aec-lab .aec-ctrl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.85rem; font-weight: 650; color: #26292E; gap: 0.4rem; }
-.masp-aec-lab .aec-ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--a); font-weight: 700; }
+.masp-aec-lab .aec-ctrl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.84rem; font-weight: 650; color: #26292E; gap: 0.35rem; }
+.masp-aec-lab .aec-ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--a); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 .masp-aec-lab input[type="range"] { width: 100%; accent-color: var(--a); cursor: pointer; margin: 0.15rem 0; }
 .masp-aec-lab select {
   width: 100%;
   min-height: 36px;
-  padding: 0.32rem 0.55rem;
+  padding: 0.32rem 0.45rem;
   border-radius: 0.38rem;
   border: 1px solid var(--line-strong);
   background: var(--soft);
   color: var(--ink);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
 }
 .masp-aec-lab .aec-toggle-row { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
 .masp-aec-lab .aec-check {
@@ -895,9 +906,9 @@
   // ---------- 5. Canvas 绘图引擎 ----------
   function drawErleChart(canvas, sim, t, playheadSec) {
     const wrapW = canvas.parentElement ? Math.max(280, canvas.parentElement.clientWidth - 12) : 540;
-    const targetH = 235;
+    const targetH = 238;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 46, r: 16, t: 30, b: 32 };
+    const pad = { l: 46, r: 16, t: 30, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -1053,20 +1064,22 @@
     ctx.fillStyle = "#5A554D";
     ctx.font = "11px system-ui, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(t.axisTime, pad.l + pw, h - 5);
+    ctx.textBaseline = "bottom";
+    ctx.fillText(t.axisTime, pad.l + pw, h - 4);
     ctx.save();
     ctx.translate(12, pad.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText(t.axisErle, 0, 0);
     ctx.restore();
   }
 
   function drawTapsChart(canvas, sim, t) {
     const wrapW = canvas.parentElement ? Math.max(260, canvas.parentElement.clientWidth - 12) : 420;
-    const targetH = 235;
+    const targetH = 238;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 42, r: 14, t: 30, b: 32 };
+    const pad = { l: 42, r: 14, t: 30, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -1228,7 +1241,8 @@
     ctx.fillStyle = "#5A554D";
     ctx.font = "11px system-ui, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(t.axisTap, pad.l + pw, h - 5);
+    ctx.textBaseline = "bottom";
+    ctx.fillText(t.axisTap, pad.l + pw, h - 4);
   }
 
   function drawWaveformChart(canvas, sim, t, playheadSec) {
@@ -1312,9 +1326,9 @@
 
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "#5A554D";
-    ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (let s = 0; s <= 3.0; s += 0.5) {
+      ctx.textAlign = Math.abs(s - DURATION_SEC) < 1e-6 ? "right" : "center";
       ctx.fillText(s.toFixed(1) + "s", xMap(s), pad.t + ph + 5);
     }
   }
@@ -1341,7 +1355,7 @@
       if (qs.get("algo") === "nlms" || qs.get("algo") === "ipnlms") state.algo = qs.get("algo");
       if (qs.has("mu")) state.mu = clamp(Number(qs.get("mu")), 0.05, 1.2);
       if (qs.has("L")) state.filterLen = Math.round(clamp(Number(qs.get("L")), 32, 128));
-      if (qs.has("dtd")) state.dtdEnabled = qs.get("dtd") !== "0";
+      if (qs.has("dtd")) state.dtdEnabled = qs.get("dtd") !== "0" && qs.get("dtd") !== "false";
       if (qs.has("clip")) {
         const c = Number(qs.get("clip"));
         if (Number.isFinite(c)) {
@@ -1352,8 +1366,28 @@
       if (qs.has("delay")) state.delayOffset = Math.round(clamp(Number(qs.get("delay")), -20, 20));
     }
 
+    function detectPreset(st) {
+      const ids = Object.keys(PRESETS);
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const p = PRESETS[id];
+        if (
+          st.algo === p.algo &&
+          Math.abs(st.mu - p.mu) < 1e-3 &&
+          st.filterLen === p.filterLen &&
+          st.dtdEnabled === p.dtdEnabled &&
+          st.clipEnabled === p.clipEnabled &&
+          (!st.clipEnabled || Math.abs(st.clipStrength - p.clipStrength) < 1e-3) &&
+          st.delayOffset === p.delayOffset
+        ) {
+          return id;
+        }
+      }
+      return "";
+    }
+
     let activeTrack = "residual";
-    let activePreset = "normal";
+    let activePreset = detectPreset(state);
     let currentSim = null;
     const blobUrls = {};
     const instanceId = LAB_ID + "-" + Math.random().toString(36).slice(2, 8);
@@ -1398,14 +1432,14 @@
         onCopyLink: function (btn) {
           syncUrlState();
           if (typeof ui.copyShareLink === "function") {
-            ui.copyShareLink({
+            ui.copyShareLink(btn, {
               algo: state.algo,
-              mu: state.mu.toFixed(2),
+              mu: state.mu,
               L: state.filterLen,
-              dtd: state.dtdEnabled ? 1 : 0,
-              clip: state.clipEnabled ? state.clipStrength.toFixed(2) : 0,
+              dtd: state.dtdEnabled,
+              clip: state.clipEnabled ? state.clipStrength : 0,
               delay: state.delayOffset
-            }, btn);
+            }, PARAM_SCHEMA);
           }
         }
       });
@@ -1557,7 +1591,7 @@
           ${headerHtml}
           <section class="aec-card">
             <div class="aec-presets" role="group" aria-label="${escHtml(t.presetLabel)}">
-              <span class="aec-preset-tag">${escHtml(t.presetLabel)}：</span>
+              <span class="aec-preset-tag">${escHtml(t.presetLabel + t.presetSep)}</span>
               ${t.presets.map((p) => `<button type="button" class="aec-btn${p.id !== "normal" ? " warn" : ""}" data-preset="${escHtml(p.id)}" aria-pressed="${p.id === activePreset ? "true" : "false"}">${escHtml(p.label)}</button>`).join("")}
             </div>
 

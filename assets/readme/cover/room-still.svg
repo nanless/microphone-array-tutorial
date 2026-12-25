@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-labelledby="title desc">
-  <title id="title">A voice crosses the room</title>
-  <desc id="desc">A conference table viewed from above. A voice spreads from the person at the left toward a four-microphone bar. The microphones light up in arrival order. The second person and the laptop illustrate the setting. This is a schematic.</desc>
+  <title id="title">声音穿过会议室</title>
+  <desc id="desc">会议桌俯视图。声音从左侧说话人向外传播至桌上的四麦条形阵列，四个麦克风按到达顺序依次点亮；右侧人物与笔记本电脑用于交代场景，本图为示意图。</desc>
   <defs>
     <pattern id="paper" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="1.5" cy="1.5" r="1" fill="#253a48" opacity=".11"/>

@@ -359,7 +359,7 @@ $$\begin{aligned}
 &= \left\lvert\cos\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right)\right\rvert.
 \end{aligned}$$
 
-It stays near $1$ at low frequencies, drops to $-3\ \mathrm{dB}$ at $f_s/4$ ($\Omega_{\mathrm{d}} = \pi/2$), and vanishes completely at Nyquist ($\Omega_{\mathrm{d}} = \pi$); see [Appendix B §17.6.8 E17-02 and Figure 36](17_appendix-guide.md#e17-02) for the full analytic curve versus PCM16 measurement.
+It stays near $1$ at low frequencies, drops to $-3\ \mathrm{dB}$ at $f_s/4$ ($\Omega_{\mathrm{d}} = \pi/2$), and vanishes completely at Nyquist ($\Omega_{\mathrm{d}} = \pi$); see [Appendix B §17.6.8](17_appendix-guide.md#sec-17-6-8) ([E17-02](17_appendix-guide.md#e17-02) and Figure 36) for the full analytic curve versus PCM16 measurement.
 
 For wideband high-fidelity fractional delays, practical implementations truncate the infinite kernel to an odd-length $L = 2P + 1$ causal FIR filter centered on a fixed integer group delay $P$ (total delay $D = P + \alpha$), multiplied by a smooth taper window $w[n]$ (such as Hann, Hamming, or Kaiser) to suppress truncation sidelobes:
 

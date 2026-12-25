@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 18 章 · 附录 C：进阶数学工具箱 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="648d37d5938c"><style>
+<meta name="source-digest" content="ce2cf66f1abc"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -738,7 +738,7 @@ h_{\mathrm{ideal}}[n] &= \frac{\sin\bigl(\pi(n - \tau)\bigr)}{\pi(n - \tau)} = \
 &= \sqrt{1 - \sin^2\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right)}\\
 &= \left\lvert\cos\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right)\right\rvert.
 \end{aligned}$$</p>
-<p>它在低频接近 $1$，在 $f_s/4$（$\Omega_{\mathrm{d}} = \pi/2$）处已跌至 $-3\ \mathrm{dB}$，到奈奎斯特频率 $\Omega_{\mathrm{d}} = \pi$ 时直接归零；这一解析滚降曲线与 PCM16 量化实测的完整对比见<a href="17_appendix-guide.html#e17-02">附录 B §17.6.8 E17-02 与图 36</a>。</p>
+<p>它在低频接近 $1$，在 $f_s/4$（$\Omega_{\mathrm{d}} = \pi/2$）处已跌至 $-3\ \mathrm{dB}$，到奈奎斯特频率 $\Omega_{\mathrm{d}} = \pi$ 时直接归零；这一解析滚降曲线与 PCM16 量化实测的完整对比见<a href="17_appendix-guide.html#sec-17-6-8">附录 B §17.6.8</a> 的 <a href="17_appendix-guide.html#e17-02">E17-02</a> 与图 36。</p>
 <p>要在宽带音频上实现高保真分数时延，实际工程把无限长的理想核截断为奇数长 $L = 2P + 1$ 抽头的因果 FIR 滤波器，主动引入 $P$ 个采样点的固定整数群延迟使总延迟 $D = P + \alpha$ 居中，并乘上平滑窗函数 $w[n]$（如 Hann、Hamming 或 Kaiser 窗）压低截断旁瓣：</p>
 <p>$$h_{\mathrm{win}}[n] = w[n]\,\operatorname{sinc}(n - P - \alpha),\qquad n = 0, 1, \ldots, 2P,$$</p>
 <p>必要时再除以 $\sum_{n=0}^{2P} h_{\mathrm{win}}[n]$ 保证直流增益严格为 $1$。若系统需要逐帧平滑改变小数延迟 $\alpha$（如实时 SRO 补偿），则可改用只需按多项式系数在线组合的高阶 Lagrange 或 Farrow 滤波器。</p>

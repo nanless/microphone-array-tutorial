@@ -4,7 +4,7 @@
 
 一套面向初学者、算法研究者与音频系统工程师的双语开源教材与可运行实验台。零基础读者可以先在浏览器里听四支麦克风如何选向拾音，再用 15 分钟跑通两麦定位与降噪。全书通过 5 站穿插式数学预备（第 0 章）打牢底座，深入讲解**声源定位、波束形成、回声消除、盲去混响、语音分离与声源追踪**六大核心算法，再落地到实时时钟同步、延迟功耗预算、选型验收，以及**声学成像、分布式无线阵列、空间可穿戴阵列与条件目标提取**四篇前沿专题。
 
-**[🚀 15 分钟入门体验](chapters/00a_quickstart.md)** ｜ **[🌐 在线交互教程站 →](https://nanless.github.io/microphone-array-tutorial/)** ｜ **[📄 合订本 PDF（39.6 MiB · 1528 页）](dist/microphone-array-tutorial.pdf)**
+**[🚀 15 分钟入门体验](chapters/00a_quickstart.md)** ｜ **[🌐 在线交互教程站 →](https://nanless.github.io/microphone-array-tutorial/)** ｜ **[📄 合订本 PDF（34.8 MiB · 1667 页）](dist/microphone-array-tutorial.pdf)**
 
 **16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图** · **283 段发布级配套 WAV + 12 组 53 段真实音频听诊室** · **129 项上游 Git 来源索引**（另附 [全书导读目录](chapters/00_overview.md)、[15 分钟入门前哨](chapters/00a_quickstart.md)与按需查阅的[附录 C：进阶数学工具箱](chapters/18_appendix-advanced-math.md)）
 

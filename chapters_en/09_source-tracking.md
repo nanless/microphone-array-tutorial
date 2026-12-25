@@ -575,7 +575,8 @@ The fractional $\lambda$ terms combine into $(\lambda+\lambda^2)/(1+\lambda)=\la
 
 $$\begin{aligned}
 \vec{\chi}_0&=\vec{m},\qquad \vec{\chi}_i=\vec{m}+\vec{A}_i,\qquad \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
-W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\qquad W_i^{(m)}=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
+W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\\
+W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 \end{aligned}\tag{9-16}$$
 
 Weights sum to $1$ and symmetric offsets cancel to recover $\vec{m}$; because the matrix product equals the sum of column outer products $\mathbf{A}\mathbf{A}^\top=\sum_{i=1}^L\vec{A}_i\vec{A}_i^\top=(L+\lambda)\mathbf{P}$, summing the weighted outer products of all $2L$ offset points gives $\sum_{i=1}^L\frac{2}{2(L+\lambda)}\vec{A}_i\vec{A}_i^\top=\frac{1}{L+\lambda}\mathbf{A}\mathbf{A}^\top=\mathbf{P}$, recovering $\mathbf{P}$ identically. Passing each point through $h$ gives $\vec{y}_i=h(\vec{\chi}_i)$; with $\delta\vec{y}_i=\vec{y}_i-\bar{\vec{y}}$ and $\delta\vec{s}_i=\vec{\chi}_i-\vec{m}$, Euclidean transformed moments are:
@@ -967,8 +968,10 @@ $$D_{t|t-1}(\vec{x})=\gamma_{\mathrm{b},t}(\vec{x})+\int f_t(\vec{x}\mid\vec{\xi
 
 Writing $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ and $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$, the closed-form **PHD update** is:
 
-$$\eta_t(\vec{z})=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\qquad
-D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.\tag{9-36}$$
+$$\begin{aligned}
+\eta_t(\vec{z})&=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
+D_t(\vec{x})&=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.
+\end{aligned}\tag{9-36}$$
 
 Equation (9-36) splits cleanly into **missed-detection retention** plus **per-measurement Bayesian bidding**, where each measurement allocates share $I_t(\vec{z})/\eta_t(\vec{z})\le 1$ across targets and $\kappa_t(\vec{z})/\eta_t(\vec{z})$ to clutter.
 

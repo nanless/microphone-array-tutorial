@@ -363,7 +363,7 @@ $$\begin{aligned}
 &= \left\lvert\cos\!\left(\frac{\Omega_{\mathrm{d}}}{2}\right)\right\rvert.
 \end{aligned}$$
 
-它在低频接近 $1$，在 $f_s/4$（$\Omega_{\mathrm{d}} = \pi/2$）处已跌至 $-3\ \mathrm{dB}$，到奈奎斯特频率 $\Omega_{\mathrm{d}} = \pi$ 时直接归零；这一解析滚降曲线与 PCM16 量化实测的完整对比见[附录 B §17.6.8 E17-02 与图 36](17_appendix-guide.md#e17-02)。
+它在低频接近 $1$，在 $f_s/4$（$\Omega_{\mathrm{d}} = \pi/2$）处已跌至 $-3\ \mathrm{dB}$，到奈奎斯特频率 $\Omega_{\mathrm{d}} = \pi$ 时直接归零；这一解析滚降曲线与 PCM16 量化实测的完整对比见[附录 B §17.6.8](17_appendix-guide.md#sec-17-6-8) 的 [E17-02](17_appendix-guide.md#e17-02) 与图 36。
 
 要在宽带音频上实现高保真分数时延，实际工程把无限长的理想核截断为奇数长 $L = 2P + 1$ 抽头的因果 FIR 滤波器，主动引入 $P$ 个采样点的固定整数群延迟使总延迟 $D = P + \alpha$ 居中，并乘上平滑窗函数 $w[n]$（如 Hann、Hamming 或 Kaiser 窗）压低截断旁瓣：
 

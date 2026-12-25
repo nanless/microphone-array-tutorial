@@ -4,7 +4,7 @@
 
 An open bilingual (English & Chinese) textbook and runnable laboratory for beginners, algorithm researchers, and audio systems engineers. Newcomers can start by listening to a four-microphone array steer in the browser, then run a two-microphone localization and denoising experiment in 15 minutes. Chapter 0 supplies five interleaved math stations, leading into **DOA localization, beamforming, acoustic echo cancellation (AEC), WPE dereverberation, speech separation, and source tracking**, followed by real-time synchronization, latency/compute budgeting, system selection, and four frontier chapters on **acoustic imaging, distributed wireless arrays, spatial/wearable arrays, and conditioned target extraction**.
 
-**[🚀 15-Minute Quick-Start](chapters_en/00a_quickstart.md)** ｜ **[🌐 Interactive Online Course →](https://nanless.github.io/microphone-array-tutorial/site_en/)** ｜ **[📄 Monograph PDF (39.5 MiB · 1,706 pages)](dist/microphone-array-tutorial-en.pdf)**
+**[🚀 15-Minute Quick-Start](chapters_en/00a_quickstart.md)** ｜ **[🌐 Interactive Online Course →](https://nanless.github.io/microphone-array-tutorial/site_en/)** ｜ **[📄 Monograph PDF (35.3 MiB · 1,888 pages)](dist/microphone-array-tutorial-en.pdf)**
 
 **16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures** · **283 published companion WAVs + 12-group / 53-clip Real-Audio Listening Clinic** · **129 indexed upstream Git sources** (plus the [Full Overview](chapters_en/00_overview.md), [15-Minute Quick-Start](chapters_en/00a_quickstart.md), and on-demand [Appendix C: Advanced Math Toolbox](chapters_en/18_appendix-advanced-math.md))
 

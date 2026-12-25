@@ -12824,7 +12824,7 @@
       "title": "Eq. (9-36) · PHD Intensity: Expected Target Count and Single-Frame Update [★★★ Specialized]",
       "sub": "Writing D_t⁻(x)=D_(t|t-1)(x) and u_t(x)=p_D(x)D_t⁻(x), the closed-form PHD update is:",
       "url": "09_source-tracking.html#eq-9-36",
-      "kw": "9-36 (9-36) eq-9-36 eta t(z)= kappa t(z)+ g t(z xi )u t( xi ) ,d xi , D t(x)= 1-p D(x) D t -(x)+ z Z t g t(z )u t(x) eta t(z) .",
+      "kw": "9-36 (9-36) eq-9-36 eta t(z) = kappa t(z)+ g t(z xi )u t( xi ) ,d xi , D t(x) = 1-p D(x) D t -(x)+ z Z t g t(z )u t(x) eta t(z) .",
       "ch": "Chapter 9 · Sound Source Tracking"
     },
     {

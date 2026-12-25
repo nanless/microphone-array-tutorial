@@ -585,7 +585,8 @@ S_y&=b^2\sigma^2+\Bigl(\frac{\lambda+\lambda^2}{1+\lambda}+1-\alpha^2+\beta\Bigr
 
 $$\begin{aligned}
 \vec{\chi}_0&=\vec{m},\qquad \vec{\chi}_i=\vec{m}+\vec{A}_i,\qquad \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
-W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\qquad W_i^{(m)}=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
+W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\\
+W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 \end{aligned}\tag{9-16}$$
 
 其中 $\alpha\in[10^{-3},1]$ 与 $\kappa$ 控制张开半径，$\beta$ 补偿高阶矩（高斯取 $2$）。易核验权重和为 $1$、对称偏移相消还原均值 $\vec{m}$；由矩阵列外积分解 $\mathbf{A}\mathbf{A}^\top=\sum_{i=1}^L\vec{A}_i\vec{A}_i^\top=(L+\lambda)\mathbf{P}$，将 $2L$ 个对称偏移点的加权外积相加得 $\sum_{i=1}^L\frac{2}{2(L+\lambda)}\vec{A}_i\vec{A}_i^\top=\frac{1}{L+\lambda}\mathbf{A}\mathbf{A}^\top=\mathbf{P}$，精确还原输入协方差。将各点送入非线性观测得 $\vec{y}_i=h(\vec{\chi}_i)$，记偏差 $\delta\vec{y}_i=\vec{y}_i-\bar{\vec{y}}$ 与 $\delta\vec{s}_i=\vec{\chi}_i-\vec{m}$，对欧氏观测计算均值、无噪观测协方差与互协方差：
@@ -989,8 +990,10 @@ $$D_{t|t-1}(\vec{x})=\gamma_{\mathrm{b},t}(\vec{x})+\int f_t(\vec{x}\mid\vec{\xi
 
 简记预测强度 $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ 与可检出强度 $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$，收到观测集 $Z_t$ 后的**闭式更新步**为
 
-$$\eta_t(\vec{z})=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\qquad
-D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.\tag{9-36}$$
+$$\begin{aligned}
+\eta_t(\vec{z})&=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
+D_t(\vec{x})&=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.
+\end{aligned}\tag{9-36}$$
 
 式(9-36)的物理账本就是**“漏检留存 + 每条观测按贝叶斯责任瓜分”**：第一项保留未检出质量（$Z_t=\varnothing$ 时仅剩此项衰减）；第二项中每条观测 $\vec{z}$ 把 $1$ 份证据按比例分给各候选位置与杂波，目标总份额为 $I_t(\vec{z})/\eta_t(\vec{z})\le 1$，其余 $\kappa_t(\vec{z})/\eta_t(\vec{z})$ 归杂波。
 

@@ -408,7 +408,7 @@ e^{-\mathrm{j}2\pi f\varepsilon t}\,\mathrm{d}t
 \end{aligned}
 $$
 
-    把被积复指数 $e^{-\mathrm{j}2\pi f\varepsilon t}$ 想象成一根以转速 $f\varepsilon$ 匀速打转的时钟指针：在 $f=4\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下指针每秒转 $f\varepsilon=0.4$ 圈。取 $T_{\mathrm{avg}}=1\ \mathrm{s}$ 平均窗时指针扫过 $0.4$ 圈（$144^\circ$），各时刻矢量部分相消把互谱相干幅度压低至 $|\operatorname{sinc}(0.4)|\approx 0.757$；一旦延长至 $T_{\mathrm{avg}}=1/(f\varepsilon)=2.5\ \mathrm{s}$，指针恰好转满一整圈（$360^\circ$），各方向矢量头尾相接完全抵消，非对角互相关直接归零，因此 MVDR/GEV 往往比延迟求和更早失效。
+把被积复指数 $e^{-\mathrm{j}2\pi f\varepsilon t}$ 想象成一根以转速 $f\varepsilon$ 匀速打转的时钟指针：在 $f=4\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下指针每秒转 $f\varepsilon=0.4$ 圈。取 $T_{\mathrm{avg}}=1\ \mathrm{s}$ 平均窗时指针扫过 $0.4$ 圈（$144^\circ$），各时刻矢量部分相消把互谱相干幅度压低至 $|\operatorname{sinc}(0.4)|\approx 0.757$；一旦延长至 $T_{\mathrm{avg}}=1/(f\varepsilon)=2.5\ \mathrm{s}$，指针恰好转满一整圈（$360^\circ$），各方向矢量头尾相接完全抵消，非对角互相关直接归零，因此 MVDR/GEV 往往比延迟求和更早失效。
 
 设备允许时，让采集与播放共享同一时钟。同一机壳内的多路 ADC 与播放 DAC 可由同一主时钟（`MCLK`/`BCLK`）驱动，局域网专业设备可利用硬件锁相维持同步。跨独立终端无法共享时钟时，使用在线 SRO 估计和分数延迟重采样，并持续跟踪温漂。
 

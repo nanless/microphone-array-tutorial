@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 10 章 · 工程实现、评测与产业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="648d37d5938c"><style>
+<meta name="source-digest" content="ce2cf66f1abc"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1078,8 +1078,7 @@ e^{-\mathrm{j}2\pi f\varepsilon t}\,\mathrm{d}t
 \operatorname{sinc}(f\varepsilon T_{\mathrm{avg}}).
 \end{aligned}
 $$</p>
-<pre><code>把被积复指数 $e^{-\mathrm{j}2\pi f\varepsilon t}$ 想象成一根以转速 $f\varepsilon$ 匀速打转的时钟指针：在 $f=4\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下指针每秒转 $f\varepsilon=0.4$ 圈。取 $T_{\mathrm{avg}}=1\ \mathrm{s}$ 平均窗时指针扫过 $0.4$ 圈（$144^\circ$），各时刻矢量部分相消把互谱相干幅度压低至 $|\operatorname{sinc}(0.4)|\approx 0.757$；一旦延长至 $T_{\mathrm{avg}}=1/(f\varepsilon)=2.5\ \mathrm{s}$，指针恰好转满一整圈（$360^\circ$），各方向矢量头尾相接完全抵消，非对角互相关直接归零，因此 MVDR/GEV 往往比延迟求和更早失效。
-</code></pre>
+<p>把被积复指数 $e^{-\mathrm{j}2\pi f\varepsilon t}$ 想象成一根以转速 $f\varepsilon$ 匀速打转的时钟指针：在 $f=4\ \mathrm{kHz}$、$\varepsilon=100\ \mathrm{ppm}$ 下指针每秒转 $f\varepsilon=0.4$ 圈。取 $T_{\mathrm{avg}}=1\ \mathrm{s}$ 平均窗时指针扫过 $0.4$ 圈（$144^\circ$），各时刻矢量部分相消把互谱相干幅度压低至 $|\operatorname{sinc}(0.4)|\approx 0.757$；一旦延长至 $T_{\mathrm{avg}}=1/(f\varepsilon)=2.5\ \mathrm{s}$，指针恰好转满一整圈（$360^\circ$），各方向矢量头尾相接完全抵消，非对角互相关直接归零，因此 MVDR/GEV 往往比延迟求和更早失效。</p>
 <p>设备允许时，让采集与播放共享同一时钟。同一机壳内的多路 ADC 与播放 DAC 可由同一主时钟（<code>MCLK</code>/<code>BCLK</code>）驱动，局域网专业设备可利用硬件锁相维持同步。跨独立终端无法共享时钟时，使用在线 SRO 估计和分数延迟重采样，并持续跟踪温漂。</p>
 <p><img alt="图107：多麦硬件时钟同步拓扑与定点 Q 格式动态范围" src="../figures/fig107_clock_sync_fixedpoint.png" onerror="this.alt+='（图缺失）'" /></p>
 <p><a href="../figures/fig107_clock_sync_fixedpoint.png">查看原尺寸图 107（时钟同步与定点精度）</a></p>

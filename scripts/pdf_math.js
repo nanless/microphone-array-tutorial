@@ -158,15 +158,21 @@ function englishFormulaSpeech(rawSpeech, identity) {
     window.MaspPdfMath = staged.map(({source, mml, rawSpeech, speech}) => ({...source, mml, rawSpeech, speech}));
     await document.fonts.ready;
     ArrayTutorialLayout.apply();
-    // Prevent wide multi-column auto-layout tables or indented display formulas
-    // from widening the A4 print canvas (180 mm ≈ 680 px) and triggering Chrome
-    // whole-document shrink-to-fit.
-    const maxTableWidth = Math.min(document.body.clientWidth || 680, 676);
+    await repeatTableHeaderMath(staged);
+    // Prevent wide multi-column auto-layout tables, indented blocks, or wide
+    // tagged display formulas from widening the A4 print canvas (180 mm ≈ 680 px)
+    // and triggering Chrome whole-document shrink-to-fit.
+    const bodyRect = document.body.getBoundingClientRect();
+    const maxTableWidth = Math.min(document.body.clientWidth || 680, 672);
     if (maxTableWidth > 0) {
+      const bodyLeft = bodyRect.left;
+      const bodyRight = bodyLeft + maxTableWidth;
       for (const table of document.querySelectorAll("table")) {
-        if (table.getBoundingClientRect().width > maxTableWidth + 1) {
+        const tr = table.getBoundingClientRect();
+        if (tr.width > maxTableWidth + 1 || tr.right > bodyRight + 1) {
+          const availTbl = Math.max(240, bodyRight - tr.left);
           table.style.tableLayout = "fixed";
-          table.style.width = "100%";
+          table.style.width = availTbl < maxTableWidth ? availTbl.toFixed(1) + "px" : "100%";
           table.style.maxWidth = "100%";
           table.style.fontSize = "7.6pt";
           for (const cell of table.querySelectorAll("th, td")) {
@@ -175,34 +181,49 @@ function englishFormulaSpeech(rawSpeech, identity) {
           }
           for (const cell of table.querySelectorAll("th, td")) {
             const cw = Math.max(24, cell.clientWidth - 8);
-            for (const svg of cell.querySelectorAll("mjx-container svg")) {
-              const r = svg.getBoundingClientRect();
+            for (const media of cell.querySelectorAll("mjx-container svg, img.pdf-table-header-math")) {
+              const r = media.getBoundingClientRect();
               if (r.width > cw + 0.5 && r.width > 0) {
                 const ratio = cw / r.width;
-                svg.style.width = cw.toFixed(2) + "px";
-                if (r.height > 0) svg.style.height = (r.height * ratio).toFixed(2) + "px";
+                media.style.minWidth = "0";
+                media.style.width = cw.toFixed(2) + "px";
+                if (r.height > 0) media.style.height = (r.height * ratio).toFixed(2) + "px";
               }
             }
           }
         }
       }
-      const bodyLeft = document.body.getBoundingClientRect().left;
-      const bodyRight = bodyLeft + maxTableWidth;
       for (const mjx of document.querySelectorAll('mjx-container[jax="SVG"]')) {
         const svg = mjx.querySelector(":scope > svg");
         if (!svg) continue;
-        const r = svg.getBoundingClientRect();
-        if (r.right > bodyRight + 0.5 && r.width > 0) {
-          const avail = Math.max(80, bodyRight - r.left - 2);
-          if (r.width > avail) {
-            const ratio = avail / r.width;
-            svg.style.width = avail.toFixed(2) + "px";
-            if (r.height > 0) svg.style.height = (r.height * ratio).toFixed(2) + "px";
+        const mr = mjx.getBoundingClientRect();
+        const sr = svg.getBoundingClientRect();
+        const curRight = Math.max(mr.right, sr.right);
+        const curLeft = Math.min(mr.left, sr.left);
+        const curW = Math.max(mr.width, sr.width);
+        if (curRight > bodyRight + 0.5 && curW > 0) {
+          const avail = Math.max(80, bodyRight - curLeft - 2);
+          if (curW > avail) {
+            const ratio = avail / curW;
+            mjx.style.setProperty("min-width", "0", "important");
+            svg.style.setProperty("min-width", "0", "important");
+            mjx.style.setProperty("font-size", (ratio * 100).toFixed(2) + "%", "important");
+            if (mjx.getAttribute("width") !== "full") {
+              svg.style.width = avail.toFixed(2) + "px";
+              if (sr.height > 0) svg.style.height = (sr.height * ratio).toFixed(2) + "px";
+            }
           }
         }
       }
+      for (const pre of document.querySelectorAll("pre")) {
+        const pr = pre.getBoundingClientRect();
+        if (pr.right > bodyRight + 1) {
+          pre.style.boxSizing = "border-box";
+          pre.style.maxWidth = Math.max(200, bodyRight - pr.left).toFixed(1) + "px";
+          pre.style.overflowWrap = "anywhere";
+        }
+      }
     }
-    await repeatTableHeaderMath(staged);
     document.documentElement.dataset.pdfMathReady = String(seen.size);
     return seen.size;
   }

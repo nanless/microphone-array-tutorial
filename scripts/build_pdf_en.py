@@ -608,10 +608,14 @@ def normalize_pdf_semantics_en(writer: PdfWriter, outline, aliases=None) -> None
         "ch-0-audio-assets": "Audio Suites and Interactive Cases",
         "ch-0-demo-listening": "Everyday Scenario and Listening Demos",
         "ch-5-locata-estimated-steering": "Steering with the Estimated Direction",
+        "ch-7-fig-20": "Figure 20: Single-channel WPE dereverberation spectrogram comparison",
         "ch-7-fig-99": "Figure 99: Offline WPE alternating IRLS loop and time-varying inverse-variance weighting",
+        "ch-7-fig-149": "Figure 149: Room impulse response three-zone cut and WPE guard delay / prediction taps mapping",
+        "ch-7-fig-150": "Figure 150: Joint dereverberation and beamforming: cascaded WPE to MVDR vs. single-step joint WPD",
         "ch-9-locata-dicit-front-end": "Real-Recording Tracking-to-Beamforming Interface",
         "ch-11-e11-20-wideband": "E11-20 Wideband Three-State Acceptance Comparison",
         "ch-15-clock-recovery-recordings": "Clock Recovery in Phone Recordings with Simulated Packet Loss",
+        "ch-17-same-meetings-transcript-scoring": "Scoring transcripts from the same meetings",
     }
     for chapter_title, chapter_id, sections in outline:
         titles[chapter_id] = chapter_title

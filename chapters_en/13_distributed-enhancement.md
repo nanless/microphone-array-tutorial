@@ -742,7 +742,7 @@ $$\begin{aligned}
 \vec f_1^{\mathrm{next}}
 &=(1-\alpha_i)\frac{1}{1+r^2}\begin{bmatrix}1\\r\end{bmatrix}
   +\alpha_i\begin{bmatrix}1\\0\end{bmatrix}
- =\frac{1}{1+r^2}\begin{bmatrix}1+\alpha_i r^2\\(1-\alpha_i)r\end{bmatrix},\\
+ =\frac{1}{1+r^2}\begin{bmatrix}1+\alpha_i r^2\\ (1-\alpha_i)r\end{bmatrix},\\
 r_{\mathrm{next}}
 &=\frac{(1-\alpha_i)r}{1+\alpha_i r^2}.
 \end{aligned}$$

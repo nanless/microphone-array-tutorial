@@ -355,6 +355,8 @@ html[lang="en"] #ch-5 #ch-5-sec-u-e9259f4c1b~:is(ol,ul)>li{margin:.16em 0;line-h
 .chap>h1{margin:0 0 3mm;line-height:1.3}
 .chap>h2:first-of-type{margin-top:3mm;margin-bottom:2mm;line-height:1.3}
 blockquote:not(:has(table)),pre{break-inside:avoid}
+/* 7 列及以上宽表在 A4 纸版下收紧内边距与字号，防止整本 PDF 触发额外缩放。 */
+table:has(th:nth-child(7)) :is(th,td){padding:4px 5px;font-size:11.5px;overflow-wrap:anywhere}
 /* A4 可用高度为 263 mm；紧凑的章/首节标题和图外间距共占约 33 mm。 */
 img{max-height:225mm;object-fit:contain}
 .cover,.cover *,h1,h2,h3,h4,th,td,code,pre,blockquote,.tutorial-exercise-id,.tutorial-exercise-lead,.tutorial-exercise-card,.tutorial-solution-lead{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1998,10 +2000,14 @@ def normalize_pdf_semantics(writer, outline, aliases=None):
         "ch-0-audio-assets": "音频与交互案例说明",
         "ch-0-demo-listening": "生活场景与试听演示",
         "ch-5-locata-estimated-steering": "把实录估出的方向交给波束",
-        "ch-7-fig-99": "图 99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
+        "ch-7-fig-20": "图20：单通道 WPE 去混响语谱图对比",
+        "ch-7-fig-99": "图99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
+        "ch-7-fig-149": "图149：房间脉冲响应三段切分与 WPE 保护延迟、预测抽头映射",
+        "ch-7-fig-150": "图150：联合去混响与波束形成：级联 WPE→MVDR 与单步联合 WPD 对比",
         "ch-9-locata-dicit-front-end": "实录前端追踪与波束接口",
         "ch-11-e11-20-wideband": "E11-20 宽带三态验收对照",
         "ch-15-clock-recovery-recordings": "手机实录与模拟丢包下的时钟恢复",
+        "ch-17-same-meetings-transcript-scoring": "同一批会议录音的转写对照",
     }
     for chapter_title, chapter_id, sections in outline:
         titles[chapter_id] = chapter_title

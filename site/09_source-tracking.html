@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 9 章 · 声源追踪 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="648d37d5938c"><style>
+<meta name="source-digest" content="ce2cf66f1abc"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1010,7 +1010,8 @@ S_y&=b^2\sigma^2+\Bigl(\frac{\lambda+\lambda^2}{1+\lambda}+1-\alpha^2+\beta\Bigr
 <p><strong>（2）多维 $2L+1$ 个 Sigma 点构造与观测矩传播。</strong> 推广到 $L$ 维先验均值 $\vec{m}$ 与协方差 $\mathbf{P}$：令 $\lambda=\alpha^2(L+\kappa)-L$（$L+\lambda>0$），做 Cholesky 分解得 $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$，取 $\mathbf{A}$ 的各列 $\vec{A}_i$ 构造 $2L+1$ 个 Sigma 点与权重（偏移下标 $i=1,\ldots,L$，非中心权重下标 $i=1,\ldots,2L$）：</p>
 <p id="eq-9-16" class="equation-anchor">$$\begin{aligned}
 \vec{\chi}_0&=\vec{m},\qquad \vec{\chi}_i=\vec{m}+\vec{A}_i,\qquad \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
-W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\qquad W_i^{(m)}=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
+W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\\
+W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 \end{aligned}\tag{9-16}$$</p>
 <p>其中 $\alpha\in[10^{-3},1]$ 与 $\kappa$ 控制张开半径，$\beta$ 补偿高阶矩（高斯取 $2$）。易核验权重和为 $1$、对称偏移相消还原均值 $\vec{m}$；由矩阵列外积分解 $\mathbf{A}\mathbf{A}^\top=\sum_{i=1}^L\vec{A}_i\vec{A}_i^\top=(L+\lambda)\mathbf{P}$，将 $2L$ 个对称偏移点的加权外积相加得 $\sum_{i=1}^L\frac{2}{2(L+\lambda)}\vec{A}_i\vec{A}_i^\top=\frac{1}{L+\lambda}\mathbf{A}\mathbf{A}^\top=\mathbf{P}$，精确还原输入协方差。将各点送入非线性观测得 $\vec{y}_i=h(\vec{\chi}_i)$，记偏差 $\delta\vec{y}_i=\vec{y}_i-\bar{\vec{y}}$ 与 $\delta\vec{s}_i=\vec{\chi}_i-\vec{m}$，对欧氏观测计算均值、无噪观测协方差与互协方差：</p>
 <p id="eq-9-17" class="equation-anchor">$$\bar{\vec{y}}=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\qquad
@@ -1468,8 +1469,10 @@ P(A\mid\mathbf{Z}_t)=\frac{L(A)}{\sum_{A'}L(A')},\\
 <p>在独立点目标、泊松杂波（强度 $\kappa_t(\vec{z})$）与新生强度 $\gamma_{\mathrm{b},t}(\vec{x})$（下标 $\mathrm{b}$ 明确标示新生 birth，区别于门控阈值 $\gamma_G$）下，记存活强度 $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$，<strong>预测步</strong>为</p>
 <p id="eq-9-35" class="equation-anchor">$$D_{t|t-1}(\vec{x})=\gamma_{\mathrm{b},t}(\vec{x})+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.\tag{9-35}$$</p>
 <p>简记预测强度 $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ 与可检出强度 $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$，收到观测集 $Z_t$ 后的<strong>闭式更新步</strong>为</p>
-<p id="eq-9-36" class="equation-anchor">$$\eta_t(\vec{z})=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\qquad
-D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.\tag{9-36}$$</p>
+<p id="eq-9-36" class="equation-anchor">$$\begin{aligned}
+\eta_t(\vec{z})&=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
+D_t(\vec{x})&=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.
+\end{aligned}\tag{9-36}$$</p>
 <p>式(9-36)的物理账本就是<strong>“漏检留存 + 每条观测按贝叶斯责任瓜分”</strong>：第一项保留未检出质量（$Z_t=\varnothing$ 时仅剩此项衰减）；第二项中每条观测 $\vec{z}$ 把 $1$ 份证据按比例分给各候选位置与杂波，目标总份额为 $I_t(\vec{z})/\eta_t(\vec{z})\le 1$，其余 $\kappa_t(\vec{z})/\eta_t(\vec{z})$ 归杂波。</p>
 <p>两格离散手算检查：设预测质量 $\vec{D}^-=[0.8,0.6]^\top$、$p_D=1$、单条观测似然 $\vec{g}=[0.9,0.1]^\top$、杂波 $\kappa=0.1$，总盘子 $\eta=0.1+0.72+0.06=0.88$，瓜分份额依次为网格 1 得 $9/11\approx 0.818$、网格 2 得 $3/44\approx 0.068$、杂波得 $5/44\approx 0.114$。</p>
 <p>若改 $p_D=0.5$，可检出质量 $[0.4,0.3]^\top$、$\eta_t=0.49$，检出份额 $36/49$ 与 $3/49$ 再加漏检质量 $0.7$，总期望人数为 $733/490\approx 1.496$。注意室内镜面反射与近场宽源可能违背独立杂波与点目标假设。</p>

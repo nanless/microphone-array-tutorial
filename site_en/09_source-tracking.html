@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 9 · Sound Source Tracking · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="2822021d1758"><style>
+<meta name="source-digest" content="8fa244806d46"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1005,7 +1005,8 @@ S_y&=b^2\sigma^2+\Bigl(\frac{\lambda+\lambda^2}{1+\lambda}+1-\alpha^2+\beta\Bigr
 <p><strong>Step 2: Multivariate $2L+1$ Sigma Points and Moment Propagation.</strong> For an $L$-dimensional prior $(\vec{m},\mathbf{P})$, set $\lambda=\alpha^2(L+\kappa)-L$ ($L+\lambda>0$), factor $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$, and take columns $\vec{A}_i$ ($i=1,\ldots,L$; non-central weights $i=1,\ldots,2L$):</p>
 <p id="eq-9-16" class="equation-anchor">$$\begin{aligned}
 \vec{\chi}_0&=\vec{m},\qquad \vec{\chi}_i=\vec{m}+\vec{A}_i,\qquad \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
-W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\qquad W_i^{(m)}=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
+W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\\
+W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 \end{aligned}\tag{9-16}$$</p>
 <p>Weights sum to $1$ and symmetric offsets cancel to recover $\vec{m}$; because the matrix product equals the sum of column outer products $\mathbf{A}\mathbf{A}^\top=\sum_{i=1}^L\vec{A}_i\vec{A}_i^\top=(L+\lambda)\mathbf{P}$, summing the weighted outer products of all $2L$ offset points gives $\sum_{i=1}^L\frac{2}{2(L+\lambda)}\vec{A}_i\vec{A}_i^\top=\frac{1}{L+\lambda}\mathbf{A}\mathbf{A}^\top=\mathbf{P}$, recovering $\mathbf{P}$ identically. Passing each point through $h$ gives $\vec{y}_i=h(\vec{\chi}_i)$; with $\delta\vec{y}_i=\vec{y}_i-\bar{\vec{y}}$ and $\delta\vec{s}_i=\vec{\chi}_i-\vec{m}$, Euclidean transformed moments are:</p>
 <p id="eq-9-17" class="equation-anchor">$$\bar{\vec{y}}=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\qquad
@@ -1457,8 +1458,10 @@ P(A\mid\mathbf{Z}_t)=\frac{L(A)}{\sum_{A'}L(A')},\\
 <p>Under independent point targets, Poisson clutter $\kappa_t(\vec{z})$, and birth intensity $\gamma_{\mathrm{b},t}(\vec{x})$ (subscript $\mathrm{b}$ denotes birth, distinct from gate $\gamma_G$), with surviving intensity $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$, <strong>prediction</strong> reads:</p>
 <p id="eq-9-35" class="equation-anchor">$$D_{t|t-1}(\vec{x})=\gamma_{\mathrm{b},t}(\vec{x})+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.\tag{9-35}$$</p>
 <p>Writing $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ and $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$, the closed-form <strong>PHD update</strong> is:</p>
-<p id="eq-9-36" class="equation-anchor">$$\eta_t(\vec{z})=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\qquad
-D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.\tag{9-36}$$</p>
+<p id="eq-9-36" class="equation-anchor">$$\begin{aligned}
+\eta_t(\vec{z})&=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
+D_t(\vec{x})&=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.
+\end{aligned}\tag{9-36}$$</p>
 <p>Equation (9-36) splits cleanly into <strong>missed-detection retention</strong> plus <strong>per-measurement Bayesian bidding</strong>, where each measurement allocates share $I_t(\vec{z})/\eta_t(\vec{z})\le 1$ across targets and $\kappa_t(\vec{z})/\eta_t(\vec{z})$ to clutter.</p>
 <p>Check two discrete cells with predicted masses $\vec{D}^-=[0.8,0.6]^\top$, $p_D=1$, likelihoods $\vec{g}=[0.9,0.1]^\top$, and clutter $\kappa=0.1$: total pool $\eta=0.1+0.72+0.06=0.88$ awards cell 1 $9/11\approx 0.818$, cell 2 $3/44\approx 0.068$, and clutter $5/44\approx 0.114$. Changing to $p_D=0.5$ gives detectable masses $[0.4,0.3]^\top$, $\eta_t=0.49$, detected shares $36/49$ and $3/49$, plus missed mass $0.7$, totaling $733/490\approx 1.496$. Note that specular reflections and extended near-field sources can violate independent clutter and point-target assumptions.</p>
 <span id="sec-u-ff5f643689" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1a59e58285" data-track-tier="3">GM-PHD Random Finite Set Recursion [★★★ Specialized]</h3>

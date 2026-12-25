@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 7 章 · 去混响（WPE） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="07_wpe-dereverberation" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 7 章 · 去混响（WPE）</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/07_wpe-dereverberation.html" data-lang-peer="../site_en/07_wpe-dereverberation.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 7 章 · 去混响（WPE）</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/07_wpe-dereverberation.html" data-lang-peer="../site_en/07_wpe-dereverberation.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -481,7 +481,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>&nbsp;&nbsp;<a href="07_wpe-dereverberation.html#sec-u-22574494a9">E07-21：AEC 与 WPE 线性级联可辨识性、前置 NLP 破坏反例与分频带阶数 K(f) 预算</a></li>
 </ul></nav></details>
 <blockquote>
-<p><strong>第 7 章 · 去混响（WPE）</strong> ｜ <a href="index.html">导读首页</a> ｜ 上一篇：<a href="06_aec.html">第 6 章</a> ｜ 下一篇：<a href="08_speech-separation.html">第 8 章</a></p>
+<p>第 7 章 · <a href="index.html">导读首页</a> ｜ 上一篇：<a href="06_aec.html">第 6 章</a> ｜ 下一篇：<a href="08_speech-separation.html">第 8 章</a></p>
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-4a68625d05">7. 去混响（WPE）</h1>
@@ -509,13 +509,13 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>阅读与复现提示</strong>：本章开篇接入真实大会议室 5 段听诊音频（G06）与零安装交互页（<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html">在线打开 WPE 实验室</a> ｜ <a href="../assets/readme/lab/wpe-lab.html">本地离线打开</a>），建议先听真声、拖动参数建立直觉再读推导。正文合成算例与单元测试采用固定种子的确定性对照以隔离单一机理，纯 NumPy 教学代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07">第 7 章代码目录</a>；开源源码走读、完整清单与复现细节集中收录于 <a href="research/02_aec_wpe_separation.html#wpe">WPE 源码研究手册</a> 与<a href="research/05_exercises_and_audio.html#101-离线-wpe-稀疏回声与可预测周期目标反例主清单-7-wav关联-e07-01e07-03e07-13">练习及音频手册</a>。</p>
+<p><strong>阅读与复现提示</strong>：本章开篇接入真实大会议室 5 段听诊音频（G06）与零安装交互页（<a href="../assets/readme/lab/wpe-lab.html">打开 WPE 交互实验室</a>），建议先听真声、拖动参数建立直觉再读推导。正文合成算例与单元测试采用固定种子的确定性对照以隔离单一机理，纯 NumPy 教学代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07">第 7 章代码目录</a>；开源源码走读、完整清单与复现细节集中收录于 <a href="research/02_aec_wpe_separation.html#wpe">WPE 源码研究手册</a> 与<a href="research/05_exercises_and_audio.html#101-离线-wpe-稀疏回声与可预测周期目标反例主清单-7-wav关联-e07-01e07-03e07-13">练习及音频手册</a>。</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-7-1">7.1 问题、模型与直觉算例</h2>
 <p>在瓷砖浴室或空旷会议室里打电话，人声像蒙了一层湿毛巾，每个字后面都拖着嗡嗡的回荡感，这便是<strong>混响拖尾发闷</strong>；反过来走进贴满吸音棉的消声室，话音干脆却扁平生硬，缺乏空间自然度，这便是<strong>消声室发干</strong>。两者之间的分界线就在直达声到达后的约 $30$～$50\ \mathrm{ms}$：此前到达的稀疏早期反射会与直达声融合、提亮响度；此后密集涌来的晚期混响则会铺进下一个音节，把辅音边界彻底糊掉。</p>
 <p>声学回声消除（Acoustic Echo Cancellation，AEC）握有已知的扬声器播放参考信号做自适应抵消，远场去混响却没有说话人嘴边的干声参考，只能从麦克风自身的观测里挖掘跨帧规律。与<a href="05_beamforming.html">第 5 章</a>单帧波束形成相比，真实房间混响时间 $T_{60}$ 往往长达数百毫秒，远超单帧 STFT 窗长（如 $32\ \mathrm{ms}$）；单帧波束能压低偏离方向的弥散反射，却剥不掉沿目标方向迟到的历史残影，因此需要先做跨帧时间去拖尾，再做单帧空间选方向。</p>
 <p>加权预测误差法（WPE）的思路直截了当：在短时傅里叶变换（STFT）域，用过去多帧观测线性预测当前帧里的晚期拖尾并减去它；同时在当前帧与预测历史之间留出<strong>保护延迟 $\Delta$</strong>，避免把说话人自己的直达元音当成混响一并消掉。</p>
-<p>在看公式之前，先用一分钟试听下面这组<strong>真实大会议室混响听诊室（G06）</strong>。该组采用真实英文女声经 REVERB 2014 真实大会议室 8 麦 RIR 卷积生成，实测 $T_{60}=0.746\ \mathrm{s}$，采样率 $16\ \mathrm{kHz}$、时长 $3.6\ \mathrm{s}$，同组共增益导出，帮你一次听懂单麦上限、4 麦飞跃以及 $\Delta$ 过小的代价：</p>
+<p>在看公式之前，先用一分钟试听下面这组<strong>真实大会议室混响听诊室（G06）</strong>。该组采用真实英文女声经 REVERB 2014（OpenSLR SLR28）真实大会议室 8 麦 RIR 卷积生成，实测 $T_{60}=0.746\ \mathrm{s}$，采样率 $16\ \mathrm{kHz}$、时长 $3.6\ \mathrm{s}$，同组共增益导出，帮你一次听懂单麦上限、4 麦飞跃以及 $\Delta$ 过小的代价：</p>
 <ul id="audio-real-audio-clinic" data-audio-group="real_audio_clinic">
 <li><a href="../assets/real_audio_clinic/audio/g06_dry_ref.wav">干声参考：无混响原声（清晰干脆）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="干声参考：无混响原声（清晰干脆）" src="../assets/real_audio_clinic/audio/g06_dry_ref.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">真实大会议室单麦混响：$T_{60}=0.746\ \mathrm{s}$，实测 SI-SDR <code>−17.14 dB</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="真实大会议室单麦混响：$T_{60}=0.746\ \mathrm{s}$，实测 SI-SDR −17.14 dB" src="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -523,7 +523,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav">4 麦 MIMO-WPE：$\Delta=3$ 帧 / $24\ \mathrm{ms}$，实测 SI-SDR <code>−12.67 dB</code>，净增 <code>+4.47 dB</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="4 麦 MIMO-WPE：$\Delta=3$ 帧 / $24\ \mathrm{ms}$，实测 SI-SDR −12.67 dB，净增 +4.47 dB" src="../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav">保护间隔过小反例：$\Delta=1$ 帧 / $8\ \mathrm{ms}$，实测 SI-SDR <code>−18.62 dB</code>，元音发瘪</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="保护间隔过小反例：$\Delta=1$ 帧 / $8\ \mathrm{ms}$，实测 SI-SDR −18.62 dB，元音发瘪" src="../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
-<p>试听完同源 5 段真声，可以顺手对比 <a href="#fig-20">§7.2 图 20</a> 的红框语谱图：单麦盲预测受限于单一路径自由度，仅能温和压低停顿区拖尾；一旦扩展为 4 麦 MIMO-WPE，跨通道历史联合预测立刻把真实混响语音的 SI-SDR 从 <code>-17.14 dB</code> 拉升到 <code>-12.67 dB</code>，拖尾大幅消退而音色饱满。若还想亲手体验参数红线，直接打开<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html">在线盲去混响（WPE）实验室</a>（<a href="../assets/readme/lab/wpe-lab.html">本地离线打开</a>），拖动房间混响时间 $T_{60}$、预测抽头 $K$ 与保护间隔 $\Delta$，特别是把 $\Delta$ 拉到 $0$ 或 $1$ 帧，亲眼观察预测器吃掉直达元音的反例。</p>
+<p>试听完同源 5 段真声，可以顺手对比 <a href="#fig-20">§7.2 图 20</a> 的红框语谱图：单麦盲预测受限于单一路径自由度，仅能温和压低停顿区拖尾；一旦扩展为 4 麦 MIMO-WPE，跨通道历史联合预测立刻把真实混响语音的 SI-SDR 从 <code>-17.14 dB</code> 拉升到 <code>-12.67 dB</code>，拖尾大幅消退而音色饱满。若还想亲手体验参数红线，直接打开<a href="../assets/readme/lab/wpe-lab.html">盲去混响（WPE）实验室</a>，一键切换“推荐配置 (T60=0.6s, Δ=3, K=6)”“致命反例：Δ=0 吃掉直达元音”“Δ 过大漏除早期拖尾”三组预设，或拖动 $T_{60}$、抽头 $K$ 与保护间隔 $\Delta$，亲眼观察预测器吃掉直达元音的反例。</p>
 <p><a id="fig-149"></a><a class="figure-original" tabindex="0" href="../figures/fig149_rir_wpe_delay_taps.png"><img alt="图149：房间脉冲响应三段切分与 WPE 保护延迟、预测抽头映射" src="../figures/fig149_rir_wpe_delay_taps.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图 149 的上下两个面板，可以把上面的听感直接钉到时间轴和离散帧上（图中沿用部分文献的 $(k,\ell)$ 频点—帧下标，分别对应本章统一记号中的频点 $f$ 与帧号 $n$）：</p>
 <ul>
@@ -634,6 +634,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td>无固定专指</td>
 <td>多通道堆叠历史维数 $D=MK$</td>
 <td>读 <code>nara_wpe</code> 文档时注意其 <code>D</code> 指麦克风数 $M$</td>
+</tr>
+<tr>
+<td>时频下标</td>
+<td>$(k,m)$（先频点后块号）</td>
+<td>正文统一 $(n,f)$（先帧号后频点）</td>
+<td>图 23/70/99/100 标作 $(t,f)$，图 149/150 沿用 $(k,\ell)$（先频点 $k$、后帧号 $\ell$），与正文 $(n,f)$ 一一对应</td>
 </tr>
 </tbody>
 </table></div>
@@ -923,7 +929,7 @@ c&=\sum_{n\in\mathcal V}\frac{|X(n)|^2}{\lambda(n)},\\
 &=\max\{a_n,\lambda_{\min}\}.
 \end{aligned}\tag{7-10}$$</p>
 <p>当 $a_n\lt \lambda_{\min}$ 时，整个可行区间内均有 $f'(\lambda)>0$，函数单调递增，左端点 $\lambda_{\min}$ 正是受约束问题的精确最优解。部分实现还会对 $|E(n)|^2$ 做跨相邻帧滑动平均平滑以刻画语音包络连续性；这改动了功率先验策略，诊断时不应再假定未经修改的原似然式(7-6)每轮单调下降（见练习 <a href="#e07-09">E07-09</a>）。</p>
-<p>从更一般的稀疏先验视角看，<a href="https://doi.org/10.1109/TASLP.2015.2438549">Jukić、van Waterschoot、Gerkmann 与 Doclo（<em>IEEE/ACM TASLP</em>，2015）</a> 将 WPE 纳入多通道 $\ell_p$ 范数稀疏线性预测与迭代重加权最小二乘（IRLS）框架：施加 $p\in(0,1]$ 阶稀疏惩罚时，权重推广为 $w(n)=(|E(n)|^2+\lambda_{\min})^{p/2-1}$，而标准时变高斯 WPE（权重 $1/(|E(n)|^2+\lambda_{\min})$）恰对应 $p\to 0$ 的对数稀疏极限。</p>
+<p>从更一般的稀疏先验视角看，<a href="https://doi.org/10.1109/TASLP.2015.2438549">Jukić、van Waterschoot、Gerkmann 与 Doclo（<em>IEEE/ACM TASLP</em>，2015）</a> 将 WPE 纳入多通道 $\ell_p$ 范数稀疏线性预测与迭代重加权最小二乘（IRLS）框架。其概率桥很直观：若把早期语音残差建模为复广义正态分布（GGD），密度满足 $p(E)\propto \exp(-|E|^p/\beta)$，最大化似然便等价于最小化 $\sum_n |E(n)|^p$；把 $|E(n)|^p$ 拆写成 $|E(n)|^{p-2}|E(n)|^2$，每轮将前一轮残差幅度固定为权重 $w(n)=(|E(n)|^2+\lambda_{\min})^{p/2-1}$，非凸目标就转化为可闭式求解的 IRLS 加权最小二乘。由此一根参数轴串联起三种特例：$p=2$ 退化为恒权普通最小二乘（OLS），$0\lt p\le 1$ 压低强直达音节权重实现稀疏 $\ell_p$ 预测，而标准时变高斯 WPE（权重 $1/(|E(n)|^2+\lambda_{\min})$）恰落在 $p\to 0$ 的对数稀疏极限。</p>
 <p>这一“固定方差求滤波器、固定滤波器更新方差”的交替过程将在 <a href="#sec-7-3">§7.3</a> 扩展至多通道。<a href="#fig-99">图 99</a> 用 $t$ 与 $f$ 标记帧号和频点，展示两步如何交替以及方差如何影响权重。</p>
 <p>每个频点的一轮工程迭代可以按以下顺序执行：</p>
 <ol>
@@ -1073,7 +1079,7 @@ J_\varepsilon(\mathbf G)
 \hat\lambda_n&=A_n/M\quad(A_n>0).
 \end{aligned}\tag{7-16}$$</p>
 <p>令导数为零便得到共享功率更新：对全部 $M$ 路残差模平方求算术平均，并在 $A_n=0$ 时以功率地板保护；逐通道独立方差与缩放单位阵模型对比见 <a href="https://www.audiolabs-erlangen.de/resources/aps-w23/papers/sap_Yoshioka2012.pdf">Yoshioka 与 Nakatani，2012，§V-A、§V-B</a>。</p>
-<p><a id="fig-99"></a><a class="figure-original" tabindex="0" href="../figures/fig99_wpe_irls_variance.png"><img alt="图 99：离线 WPE 交替迭代（IRLS）与时变方差加权机理" src="../figures/fig99_wpe_irls_variance.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p><a id="fig-99"></a><a class="figure-original" tabindex="0" href="../figures/fig99_wpe_irls_variance.png"><img alt="图99：离线 WPE 交替迭代（IRLS）与时变方差加权机理" src="../figures/fig99_wpe_irls_variance.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图 99 可以把式(7-14)与式(7-16)组成的多通道离线交替迭代闭环一眼看清（图中以 $t,f$ 标帧号与频点，对应正文的 $(n,f)$ 与 $\lambda_{nf}$）：</p>
 <ul>
 <li><strong>图 99(a)（IRLS 两步交替闭环）</strong>：首轮用混响输入功率初始化方差 $\lambda_{t,f}^{(0)}=\max(\|\vec X_{t,f}\|_2^2/M,\lambda_{\min})$。步骤 1 固定方差、用延迟历史堆叠向量 $\vec q_{t,f}$ 求解加权最小二乘滤波器 $\mathbf G_f$ 并输出残差 $\vec E_{t,f}=\vec X_{t,f}-\mathbf G_f^H\vec q_{t,f}$；步骤 2 按式(7-16)由最新残差更新目标语音方差 $\lambda_{t,f}\leftarrow\max(\|\vec E_{t,f}\|_2^2/M,\lambda_{\min})$ 并送回下一轮。每轮都根据新残差重新分配权重，单帧的残差功率和权重可随迭代升降。</li>
@@ -1533,9 +1539,9 @@ G_{\mathrm{Wiener}}(n,f)&=\max\!\left\{
 <h3 id="sec-u-884aaada8f" data-track-tier="2">WPD将历史与空间约束放入同一目标 [★★ 进阶选读]</h3>
 <p><strong>直觉与联合目标</strong>：既然“MIMO-WPE 去混响 + MVDR/MPDR 波束形成”在工程中紧密配合，能否把“当前帧空间选方向”和“历史帧消混响”写进同一个约束优化一次求完？加权功率最小无失真响应（WPD，Weighted Power minimization Distortionless response）正是这一思路，详见 <a href="https://doi.org/10.1109/LSP.2019.2911179">Nakatani 与 Kinoshita，2019</a>。</p>
 <p><a id="fig-150"></a><a class="figure-original" tabindex="0" href="../figures/fig150_wpe_mvdr_vs_wpd.png"><img alt="图150：联合去混响与波束形成：级联 WPE→MVDR 与单步联合 WPD 对比" src="../figures/fig150_wpe_mvdr_vs_wpd.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>先对照图 150 看清两类方案的结构差异与实测互补关系（图面沿用部分文献的 $(k,\ell)$ 频点—帧下标，分别对应本章的频点 $f$ 与帧号 $n$）：</p>
+<p>先对照图 150 看清两类方案的结构差异与实测互补关系（图面沿用部分文献的 $(k,\ell)$ 频点—帧下标，分别对应本章的频点 $f$ 与帧号 $n$；图面将级联基线简记为 <code>WPE→MVDR</code>，在共享含目标总协方差 $\bar{\mathbf R}$ 口径下对应下文证明中的 <code>WPE→加权 MPDR</code>）：</p>
 <ul>
-<li><strong>图 150(a)（两步级联 vs 单步联合）</strong>：方案一先由多通道 WPE 盲估 $\mathbf G$ 剥离混响，再交由 MVDR 做空间置零，第一级并不感知目标导向矢量与空间噪声协方差；方案二则把当前帧与过去 $K$ 个滞后帧打包成 $M(K+1)$ 维增广时空向量，在单步重加权优化里同时完成空间置零与晚期混响抵消；</li>
+<li><strong>图 150(a)（两步级联 vs 单步联合）</strong>：方案一先由多通道 WPE 盲估 $\mathbf G$ 剥离混响，再交由空间波束形成做定向置零，第一级并不感知目标导向矢量与空间干扰结构；方案二则把当前帧与过去 $K$ 个滞后帧打包成 $M(K+1)$ 维增广时空向量，在单步重加权优化里同时完成空间置零与晚期混响抵消。需要准确区分两步等价边界：在<strong>单步且无失配加载</strong>条件下，基于含目标总观测时空协方差 $\bar{\mathbf R}$ 的 WPD 与“MIMO-WPE 串联<strong>加权 MPDR</strong>（同样基于含目标总协方差）”严格代数等价（详见下文舒尔补证明）；而在<strong>多轮交替迭代</strong>时，WPD 用波束成形后的单路目标输出功率更新共享时变方差 $\lambda_n$，能减少强定向干扰对每一帧方差估计的污染，使 WPD 在多轮收敛与强干扰场景下真正拉开与盲级联的差距；</li>
 <li><strong>图 150(b)（4 麦混响含噪仿真增益对比）</strong>：纵轴对比去混响增益（$\Delta\mathrm{SRR}$）、降噪增益（$\Delta\mathrm{SNR}$）与综合信干混比增益（$\Delta\mathrm{SINRR}$）。仅开 WPE 时去混响增益清晰可见，但因模型不含加性空间噪声，降噪增益非常有限；接入空间波束后，去混响、降噪与综合增益同步跃升。同时需留意，联合 WPD 将未知参数维数扩大到 $M(K+1)$，在有限样本与固定对角加载下，其相对级联方案的净胜负会随估计方差与正则化设置变化，具体代数等价边界紧接下文展开。</li>
 </ul>
 <p>记当前 $M$ 通道观测列向量为 $\vec x_n$（即式(7-14)的 $\vec X_n$，改用小写以衔接第 5 章的 $\vec w^H\vec x_n$），与延迟历史 $\vec q_n$ 拼成 $(M+MK)\times 1$ 增广时空向量 $\bar{\vec x}_n=[\vec x_n^\top,\vec q_n^\top]^\top$。</p>

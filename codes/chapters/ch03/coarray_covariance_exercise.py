@@ -161,7 +161,13 @@ def main(argv: list[str] | None = None) -> int:
     if "--json" in argv and "--list" not in argv and "--exercise" not in argv:
         print(json.dumps(run_exercise(), ensure_ascii=False, indent=2, allow_nan=False))
         return 0
-    return run_chapter_cli("第 3 章（E03-07 差分协同阵协方差）", CHAPTER_EXERCISES, lambda: {"E03-07": run_exercise()}, argv)
+    return run_chapter_cli(
+        "第 3 章（E03-07 差分协同阵协方差）",
+        CHAPTER_EXERCISES,
+        lambda: {"E03-07": run_exercise()},
+        argv,
+        chapter_label_en="Chapter 3 (E03-07 Difference Coarray Covariance)",
+    )
 
 
 if __name__ == "__main__":

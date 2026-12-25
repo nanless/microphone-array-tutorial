@@ -3265,10 +3265,17 @@ body.is-embed {
       metricNpm: "路径失配度 NPM",
       metricNear: "双讲近端语音保真",
       metricFreeze: "双讲期 DTD 冻结率",
+      hintPre: "越高回声越干净",
+      hintDt: "越高双讲越稳健",
+      hintPost: "越高恢复越彻底",
+      hintNpm: "越负拟合越准",
+      hintNear: "越近 100% 越保真",
+      hintFreeze: "双讲期宜近 100%",
       chartErleTitle: "① ERLE 随时间收敛曲线（阴影区为 1.0～2.1 s 双讲期）",
       chartErleSub: "实线：观测 ERLE = 10 log10(E[d²]/E[e²])；虚线：真实回声分量抑制量（不含近端语音）；顶部浅橙条带为 DTD 触发冻结时段。",
       chartTapsTitle: "② 真实回声路径 h[ℓ] vs 估计抽头 ŵ[ℓ]",
-      chartTapsSub: "翠绿杆为参考坐标系下的真实多径回声响应，蓝线为自适应滤波器最终估计抽头。左端灰区（ℓ < 0）代表因果滤波器无法触及的非因果盲区。",
+      chartTapsSub: "翠绿杆为参考坐标系下的真实多径回声响应，蓝线为自适应滤波器最终估计抽头。左端浅红区（ℓ < 0）代表因果滤波器无法触及的非因果盲区。",
+      tapEndPrefix: "滤波器终点 L=",
       chartWaveTitle: "③ 麦克风混合波形 d[n] vs 线性残差波形 e[n]",
       chartWaveSub: "上轨：麦克风拾取混合信号（远端回声 + 1.0～2.1 s 近端语音）；下轨：AEC 线性抵消后的输出残差。播放时红色竖线同步指示当前时刻。",
       legendObsErle: "观测 ERLE",
@@ -3335,10 +3342,17 @@ body.is-embed {
       metricNpm: "Misalignment NPM",
       metricNear: "Near-End Fidelity",
       metricFreeze: "DT Freeze Coverage",
+      hintPre: "Higher = cleaner echo",
+      hintDt: "Higher = stabler DT",
+      hintPost: "Higher = full recovery",
+      hintNpm: "More negative = better",
+      hintNear: "Closer to 100% = better",
+      hintFreeze: "Near 100% during DT",
       chartErleTitle: "1 / ERLE Convergence Over Time (Shaded: 1.0–2.1 s Double-Talk)",
       chartErleSub: "Solid: observed ERLE = 10 log10(E[d²]/E[e²]); dashed: true echo-component suppression; top amber bar marks active DTD freeze.",
       chartTapsTitle: "2 / True Echo Path h[ℓ] vs Estimated Filter Taps ŵ[ℓ]",
-      chartTapsSub: "Teal stems show the aligned true multipath RIR; blue curve shows estimated taps. Left shaded region (ℓ < 0) is the unreachable non-causal zone.",
+      chartTapsSub: "Teal stems show the aligned true multipath RIR; blue curve shows estimated taps. Left light-red shaded region (ℓ < 0) is the unreachable non-causal zone.",
+      tapEndPrefix: "Filter end L=",
       chartWaveTitle: "3 / Microphone Mix d[n] vs Linear AEC Residual e[n]",
       chartWaveSub: "Top track: microphone capture (echo + near-end speech during 1.0–2.1 s); bottom track: linear AEC output residual.",
       legendObsErle: "Observed ERLE",
@@ -3486,6 +3500,7 @@ body.is-embed {
 .masp-aec-lab .aec-kpi-val.good { color: var(--ok); }
 .masp-aec-lab .aec-kpi-val.warn { color: var(--b); }
 .masp-aec-lab .aec-kpi-val.info { color: var(--a); }
+.masp-aec-lab .aec-kpi-hint { font-size: 0.72rem; color: var(--muted); margin-top: 0.14rem; line-height: 1.25; }
 .masp-aec-lab .aec-diag {
   padding: 0.62rem 0.85rem;
   border-radius: 0.4rem;
@@ -3527,9 +3542,9 @@ body.is-embed {
   // ---------- 5. Canvas 绘图引擎 ----------
   function drawErleChart(canvas, sim, t, playheadSec) {
     const wrapW = canvas.parentElement ? Math.max(280, canvas.parentElement.clientWidth - 12) : 540;
-    const targetH = 238;
+    const targetH = 252;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 46, r: 16, t: 30, b: 36 };
+    const pad = { l: 46, r: 16, t: 46, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -3639,20 +3654,26 @@ body.is-embed {
     ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, pad.t, pw, ph);
 
-    ctx.font = "600 10.5px system-ui, sans-serif";
-    ctx.textBaseline = "bottom";
+    // Phase labels placed in the dedicated top headroom strip above the plot box (never crossed by negative ERLE curves)
+    const phaseY = pad.t - 11;
+    ctx.font = "650 10.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillStyle = "#5A554D";
-    ctx.fillText(t.phase1, xMap(0.5), pad.t + ph - 4);
+    ctx.fillText(t.phase1, xMap(0.5), phaseY);
+    const p2w = ctx.measureText(t.phase2).width + 10;
+    ctx.fillStyle = "rgba(184, 74, 46, 0.12)";
+    ctx.fillRect(xMap(1.55) - p2w * 0.5, phaseY - 8, p2w, 16);
     ctx.fillStyle = "#B84A2E";
-    ctx.fillText(t.phase2, xMap(1.55), pad.t + ph - 4);
+    ctx.fillText(t.phase2, xMap(1.55), phaseY);
     ctx.fillStyle = "#5A554D";
-    ctx.fillText(t.phase3, xMap(2.55), pad.t + ph - 4);
+    ctx.fillText(t.phase3, xMap(2.55), phaseY);
 
     ctx.font = "600 11px system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     let lx = pad.l;
-    const ly = 14;
+    const ly = 13;
     ctx.strokeStyle = "#1F5A92";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -3744,6 +3765,25 @@ body.is-embed {
       ctx.stroke();
       ctx.restore();
     }
+    // Draw filter-end cutoff label at top of L line
+    ctx.save();
+    ctx.font = "650 10px system-ui, sans-serif";
+    const endLbl = t.tapEndPrefix + sim.params.filterLen;
+    const endW = ctx.measureText(endLbl).width + 8;
+    const endH = 15;
+    let endBoxX = lenX - endW * 0.5;
+    if (endBoxX + endW > pad.l + pw - 2) endBoxX = Math.min(lenX - endW - 4, pad.l + pw - endW - 2);
+    if (endBoxX < pad.l + 2) endBoxX = pad.l + 2;
+    ctx.fillStyle = "rgba(250, 248, 243, 0.94)";
+    ctx.strokeStyle = "#B8B0A2";
+    ctx.lineWidth = 0.9;
+    ctx.fillRect(endBoxX, pad.t + 4, endW, endH);
+    ctx.strokeRect(endBoxX, pad.t + 4, endW, endH);
+    ctx.fillStyle = "#4A463F";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(endLbl, endBoxX + endW * 0.5, pad.t + 4 + endH * 0.5 + 0.5);
+    ctx.restore();
 
     ctx.strokeStyle = "#C5BEB0";
     ctx.lineWidth = 1;
@@ -4278,12 +4318,12 @@ body.is-embed {
 
           <section class="aec-card">
             <div class="aec-metrics">
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPre)}</div><div class="aec-kpi-val" data-kpi="pre">—</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricDtEcho)}</div><div class="aec-kpi-val" data-kpi="dt">—</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPost)}</div><div class="aec-kpi-val" data-kpi="post">—</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricNpm)}</div><div class="aec-kpi-val" data-kpi="npm">—</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricNear)}</div><div class="aec-kpi-val" data-kpi="near">—</div></div>
-              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricFreeze)}</div><div class="aec-kpi-val" data-kpi="freeze">—</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPre)}</div><div class="aec-kpi-val" data-kpi="pre">—</div><div class="aec-kpi-hint">${escHtml(t.hintPre)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricDtEcho)}</div><div class="aec-kpi-val" data-kpi="dt">—</div><div class="aec-kpi-hint">${escHtml(t.hintDt)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricPost)}</div><div class="aec-kpi-val" data-kpi="post">—</div><div class="aec-kpi-hint">${escHtml(t.hintPost)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricNpm)}</div><div class="aec-kpi-val" data-kpi="npm">—</div><div class="aec-kpi-hint">${escHtml(t.hintNpm)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricNear)}</div><div class="aec-kpi-val" data-kpi="near">—</div><div class="aec-kpi-hint">${escHtml(t.hintNear)}</div></div>
+              <div class="aec-kpi"><div class="aec-kpi-label">${escHtml(t.metricFreeze)}</div><div class="aec-kpi-val" data-kpi="freeze">—</div><div class="aec-kpi-hint">${escHtml(t.hintFreeze)}</div></div>
             </div>
             <div class="aec-diag" data-diag></div>
           </section>

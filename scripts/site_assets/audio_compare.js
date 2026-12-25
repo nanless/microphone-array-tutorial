@@ -314,7 +314,6 @@
     this.duration = (initMeta && typeof initMeta.duration_s === "number" && initMeta.duration_s > 0) ? initMeta.duration_s : 0;
     this.volume = 0.85;
     this.chMode = "all"; // "all" | "mono" | 0..N-1
-    this.viewMode = "wave"; // "wave" | "spec" | "both" | "plot"
 
     this.loopEnabled = false;
     this.loopStart = 0;
@@ -331,6 +330,7 @@
 
     this.windows = this._collectWindows();
     this.plotMeta = this._findPlotMeta();
+    this.viewMode = (this.plotMeta && (this.plotMeta.image || this.plotMeta.src)) ? "plot" : "wave"; // "wave" | "spec" | "both" | "plot"
     this.el = this._buildDom();
   }
 
@@ -552,6 +552,10 @@
       });
     }
     canvasWrap.appendChild(this.plotWrap);
+    if (this.viewMode === "plot") {
+      this.plotWrap.classList.add("is-open");
+      this.canvas.style.display = "none";
+    }
     deck.appendChild(canvasWrap);
 
     // Score window quick-jump chips
@@ -1170,10 +1174,42 @@
 
     var buf = this.buffers[this.activeIdx];
     if (!buf) {
-      ctx.fillStyle = "#7A7469";
-      ctx.font = "12.5px sans-serif";
+      var S = site();
+      var guide = S.t("audio.canvas_placeholder");
+      if (!guide || guide === "audio.canvas_placeholder") {
+        guide = S.lang === "en"
+          ? "Click Play to decode waveform & spectrogram · Keys 1–9 switch tracks"
+          : "点击「播放」实时解码波形与语谱图 · 数字键 1–9 切轨";
+      }
+      ctx.fillStyle = "#FAF8F4";
+      ctx.fillRect(0, 0, cssW, cssH);
+      ctx.save();
+      ctx.strokeStyle = "#DDD7CB";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(12.5, 12.5, Math.max(10, cssW - 25), Math.max(10, cssH - 25));
+      ctx.restore();
+      ctx.strokeStyle = "#E8E3D9";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(22, cssH / 2);
+      ctx.lineTo(cssW - 22, cssH / 2);
+      ctx.stroke();
+
+      var fontSize = cssW < 420 ? 11.5 : 13;
+      ctx.font = "600 " + fontSize + "px -apple-system, 'PingFang SC', 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#5A554D";
       ctx.textAlign = "center";
-      ctx.fillText(site().t("audio.play") + " ▶", cssW / 2, cssH / 2 + 4);
+      ctx.textBaseline = "middle";
+      if (ctx.measureText(guide).width > cssW - 44 && guide.indexOf(" · ") !== -1) {
+        var parts = guide.split(" · ");
+        ctx.fillText(parts[0], cssW / 2, cssH / 2 - 10);
+        ctx.fillStyle = "#7A7469";
+        ctx.font = "500 " + Math.max(11, fontSize - 1) + "px -apple-system, 'PingFang SC', 'Segoe UI', sans-serif";
+        ctx.fillText(parts.slice(1).join(" · "), cssW / 2, cssH / 2 + 12);
+      } else {
+        ctx.fillText(guide, cssW / 2, cssH / 2);
+      }
       return;
     }
 
@@ -1257,15 +1293,60 @@
   };
 
   /* ==================== 5. Auto-Grouping & Mounting ==================== */
+  function cleanTrackLabel(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    // Convert mathematical ring operator after digits (e.g. 12∘ -> 12°)
+    s = s.replace(/(\d+(?:\.\d+)?)\s*\u2218/g, "$1°");
+    // Clean simple inline LaTeX fragments inside audio track button labels
+    s = s.replace(/\$([^$\n]+)\$/g, function (_, inner) {
+      var t = inner
+        .replace(/\\mathrm\{([^}]*)\}/g, "$1")
+        .replace(/\\vec\s*\{?([A-Za-z])\}?/g, "$1")
+        .replace(/\^\s*\{\\circ\}|\^\\circ/g, "°")
+        .replace(/\\Delta/g, "Δ")
+        .replace(/\\beta/g, "β")
+        .replace(/\\eta/g, "η")
+        .replace(/\\theta/g, "θ")
+        .replace(/\\alpha/g, "α")
+        .replace(/\\lambda/g, "λ")
+        .replace(/\\mu/g, "μ")
+        .replace(/\\sigma/g, "σ")
+        .replace(/\\tau/g, "τ")
+        .replace(/\\phi/g, "φ")
+        .replace(/\\omega/g, "ω")
+        .replace(/\\pi/g, "π")
+        .replace(/\\,/g, " ")
+        .replace(/\\\s+/g, " ")
+        .replace(/\\([a-zA-Z]+)/g, "$1")
+        .replace(/[{}]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return t;
+    });
+    s = s.replace(/(\d+(?:\.\d+)?)\s*\u2218/g, "$1°");
+    return s.replace(/\s+/g, " ").trim();
+  }
+
   function extractTrackDescriptor(audioEl, audioMap) {
+    var S = site();
     var src = audioEl.getAttribute("src") || "";
     var normKey = normalizeAudioKey(src);
     var meta = audioMap[normKey] || null;
-    var label = audioEl.getAttribute("aria-label") || "";
-    var prevA = audioEl.previousElementSibling;
-    if (prevA && prevA.tagName === "A" && prevA.textContent.trim()) {
-      label = prevA.textContent.trim();
+    var label = "";
+    if (meta) {
+      label = S.lang === "en"
+        ? (meta.title_en || meta.title || "")
+        : (meta.title_zh || meta.title || "");
     }
+    if (!label) {
+      var prevA = audioEl.previousElementSibling;
+      if (prevA && prevA.tagName === "A" && prevA.textContent.trim()) {
+        label = prevA.textContent.trim();
+      }
+    }
+    if (!label) label = audioEl.getAttribute("aria-label") || "";
+    label = cleanTrackLabel(label);
     if (!label) label = src.split("/").pop() || "Track";
     return {
       src: src,
@@ -1287,6 +1368,15 @@
     if (!main) return;
     var S = site();
     var handled = new Set();
+    var mountedDecks = [];
+
+    function registerMountedDeck(deck) {
+      mountedDecks.push(deck);
+      deck.draw();
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(function () { deck.draw(); });
+      }
+    }
 
     // Case A: <ul> or <ol> containing >= 2 .audio-sample tracks
     var lists = Array.from(main.querySelectorAll("ul, ol"));
@@ -1320,6 +1410,7 @@
         if (location.protocol === "file:") {
           deck._triggerFallback();
         }
+        registerMountedDeck(deck);
       }
     }
 
@@ -1341,6 +1432,7 @@
       if (location.protocol === "file:") {
         tDeck._triggerFallback();
       }
+      registerMountedDeck(tDeck);
     }
 
     // Case C: Consecutive <p> siblings with same-group .audio-sample tracks
@@ -1366,6 +1458,7 @@
         if (location.protocol === "file:") {
           pDeck._triggerFallback();
         }
+        registerMountedDeck(pDeck);
       }
       run = [];
     }
@@ -1384,6 +1477,14 @@
       }
     }
     flushRun();
+
+    if (mountedDecks.length) {
+      window.addEventListener("resize", function () {
+        for (var d = 0; d < mountedDecks.length; d++) {
+          if (!mountedDecks[d].playing) mountedDecks[d].draw();
+        }
+      }, { passive: true });
+    }
   }
 
   // Global hotkey relay to the currently active/playing A/B deck

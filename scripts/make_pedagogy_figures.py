@@ -105,6 +105,15 @@ _CJK_OR_FULLWIDTH_RE = re.compile(
     r"[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]"
 )
 _FIG_NUM_TOKEN_RE = re.compile(r"^fig\d+$")
+# Math segments delimited by $...$
+_MATH_SPAN_RE = re.compile(r"\$[^$]*\$")
+# Bare TeX-like sub/superscript or braces outside $...$ (e.g., r_F, z_v, A^-1, {e_t})
+_BARE_SUB_SUP_RE = re.compile(
+    r"(?:[A-Za-z\u0370-\u03ff0-9]_(?:\{[^}]+\}|[A-Za-z0-9]+)"
+    r"|[A-Za-z\u0370-\u03ff0-9\)]\^(?:\{[^}]+\}|-?[A-Za-z0-9]+)"
+    r"|\{[A-Za-z0-9_]+\})"
+)
+_ZH_MATH_SIM_RANGE_RE = re.compile(r"\d\s*\\sim\s*\d")
 
 DPI = DEFAULT_DPI
 TARGET_WARN_KIB = 180.0
@@ -299,6 +308,42 @@ def check_english_text_purity(fig: matplotlib.figure.Figure) -> list[str]:
     return offenders
 
 
+def check_text_markup_hygiene(
+    fig: matplotlib.figure.Figure,
+    lang: str,
+) -> list[str]:
+    """Read-only hygiene gate on rendered text artists.
+
+    Detects:
+      1. Bare TeX-style subscripts, superscripts, or braced math tokens outside
+         ``$...$`` (e.g. ``r_F``, ``z_v``, ``A^-1``, ``{e_t}``).
+      2. ASCII tilde ``~`` (or numeric ``\\sim`` ranges) in Chinese figures,
+         where fullwidth ``～`` or ``≈``/``约`` must be used.
+    """
+    offenders: list[str] = []
+    seen: set[int] = set()
+    for artist in fig.findobj(mtext.Text, include_self=True):
+        if id(artist) in seen:
+            continue
+        seen.add(id(artist))
+        if not artist.get_visible():
+            continue
+        txt = artist.get_text()
+        if not txt or not txt.strip():
+            continue
+        plain = _MATH_SPAN_RE.sub(" ", txt)
+        compact = " ".join(txt.split())
+        bare_hits = _BARE_SUB_SUP_RE.findall(plain)
+        if bare_hits:
+            offenders.append(f"bare sub/sup {bare_hits} in {compact!r}")
+        if lang == "zh":
+            if "~" in plain:
+                offenders.append(f"ASCII '~' in zh text {compact!r}")
+            elif _ZH_MATH_SIM_RANGE_RE.search(txt):
+                offenders.append(f"numeric '\\sim' range in zh text {compact!r}")
+    return offenders
+
+
 def _cap_figure_width(fig: matplotlib.figure.Figure) -> None:
     w, h = fig.get_size_inches()
     if w > MAX_FIGURE_WIDTH:
@@ -320,6 +365,7 @@ def generate_figures(
     generated: list[dict[str, Any]] = []
     collision_failures: list[dict[str, Any]] = []
     cjk_failures: list[dict[str, Any]] = []
+    hygiene_failures: list[dict[str, Any]] = []
 
     for part_no in parts:
         module = _import_part(part_no)
@@ -370,6 +416,16 @@ def generate_figures(
                             }
                         )
 
+                # 2b. Text markup hygiene check (bare sub/sup outside $...$ & zh ASCII '~')
+                hygiene_hits = check_text_markup_hygiene(fig, lang)
+                if hygiene_hits:
+                    hygiene_failures.append(
+                        {
+                            "file": f"{out_dir.name}/{name}",
+                            "offenders": hygiene_hits,
+                        }
+                    )
+
                 # 3. Save PNG (256-color indexed by default) with provenance metadata
                 meta = build_pedagogy_metadata(name, part_no, lang)
                 dest = out_dir / name
@@ -397,6 +453,8 @@ def generate_figures(
                     status_tags.append(f"COLLISIONS={len(issues)}")
                 if lang == "en" and cjk_failures and cjk_failures[-1]["file"] == f"{out_dir.name}/{name}":
                     status_tags.append("CJK_LEAK")
+                if hygiene_failures and hygiene_failures[-1]["file"] == f"{out_dir.name}/{name}":
+                    status_tags.append(f"HYGIENE={len(hygiene_failures[-1]['offenders'])}")
                 if size_kib > TARGET_WARN_KIB:
                     status_tags.append(f">{TARGET_WARN_KIB:.0f}KiB")
                 tag_str = f"  [{', '.join(status_tags)}]" if status_tags else "  [OK]"
@@ -424,6 +482,7 @@ def generate_figures(
         "generated": generated,
         "collision_failures": collision_failures,
         "cjk_failures": cjk_failures,
+        "hygiene_failures": hygiene_failures,
     }
 
     if collision_failures:
@@ -438,7 +497,14 @@ def generate_figures(
         for entry in cjk_failures:
             print(f"  - {entry['file']}: {entry['offenders']}")
 
-    if strict and (collision_failures or cjk_failures):
+    if hygiene_failures:
+        print("\n[TEXT MARKUP HYGIENE FAILURES]")
+        for entry in hygiene_failures:
+            print(f"  - {entry['file']}:")
+            for off in entry["offenders"]:
+                print(f"      * {off}")
+
+    if strict and (collision_failures or cjk_failures or hygiene_failures):
         raise SystemExit(1)
 
     return summary
@@ -622,9 +688,11 @@ def main(argv: list[str] | None = None) -> int:
     total_kib = sum(item["size_bytes"] for item in summary["generated"]) / 1024.0
     total_collisions = sum(item["count"] for item in summary["collision_failures"])
     total_cjk = len(summary["cjk_failures"])
+    total_hygiene = sum(len(item["offenders"]) for item in summary["hygiene_failures"])
     print(
         f"\n[make_pedagogy_figures] Generated {summary['generated_count']} PNG(s), "
-        f"total {total_kib:.1f} KiB, collisions={total_collisions}, cjk_leaks={total_cjk}."
+        f"total {total_kib:.1f} KiB, collisions={total_collisions}, "
+        f"cjk_leaks={total_cjk}, hygiene_issues={total_hygiene}."
     )
     return 0
 

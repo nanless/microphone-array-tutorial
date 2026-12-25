@@ -30,12 +30,12 @@
 | **教学代码与练习核** | `codes/chapters/{ch00..ch15,appendix_a,appendix_b}/` | 共享数值核按首讲章节唯一归档；`ch00/` 含第 0 章数学核、跨章练习与全书索引 | 只改唯一真实实现，同步测试、`COVERAGE*.md` 与正文；详细索引见 [`codes/chapters/README.md`](codes/chapters/README.md) |
 | **共享 I/O 原语与顶栏** | `codes/chapters/ch00/io_contracts.py`、`scripts/language_bars.py` | 父链与普通文件成员校验、严格有限 JSON、原子替换；维护 74 份中英配对 `🌐` 顶栏 | 新增或改名配对文档后运行 `language_bars.py` 同步，勿手写顶栏；`io_contracts.py` 改动须更新绑定清单摘要 |
 | **合成音频资产** | `codes/chapters/ch00/audio/MANIFEST.json`、各章 `audio/` 与 30 套独立 `*_audio/` | 主清单 27 组 109 WAV + 30 套独立合成 170 WAV（含 `ch08/gss_audio/STATE.npz`），共 279 个合成 WAV | 同组共用显式导出增益，禁止手改单个 WAV；`--check` 严格只读重放；清单见 [`codes/chapters/README.md#audio-inventory`](codes/chapters/README.md#audio-inventory) |
-| **真实录音与实机实测** | `codes/chapters/ch02/real_audio/`、`ch10/examples/macbook_audio_latency/`、`assets/readme/cases/locata/` | DEMAND 10 s 摘录与派生（4 WAV，CC BY-SA 3.0）；MacBook Air 实测归档；LOCATA 首页 4 WAV（ODC-By 1.0） | **`ch02/real_audio/` 严格锁定 8 个普通文件**，不得增删成员；`macbook_audio_latency/` 保持 `sha256.txt` 原字节不动；署名与数据许可随站分发 |
+| **真实录音与实机实测** | `codes/chapters/ch02/real_audio/`、`ch10/examples/macbook_audio_latency/`、`assets/readme/cases/locata/`、`assets/real_audio_clinic/` | DEMAND 10 s 摘录与派生（4 WAV，CC BY-SA 3.0）；MacBook Air 实测归档；LOCATA 首页 4 WAV（ODC-By 1.0）；真实音频听诊室 12 组 53 段 WAV + 53 张 WebP（AISHELL-3 / LibriSpeech / OpenSLR SLR28 / SADIE II） | **`ch02/real_audio/` 严格锁定 8 个普通文件**，不得增删成员；`macbook_audio_latency/` 保持 `sha256.txt` 原字节不动；`assets/real_audio_clinic/` 由 `make_real_audio_clinic.py --check` 只读核验；署名与数据许可随站分发 |
 | **房间仿真封存资产** | `codes/chapters/appendix_b/room_audio/` | 18 个白噪声房间 WAV、`ROOM_RESULTS.png`、`RESULTS.json` 与清单（严格 21 个普通成员） | 仅在隔离的 `pyroomacoustics==0.10.0` 环境输出到新目录后核验更新；常规验证用 `check_room_assets.py` 只读核查 |
 | **上游锁表、研究与审计** | `codes/chapters/ch00/{SOURCES,ARCHIVE_SOURCES}.lock.json`、`*STATUS.json`、`source_snapshots/`、`research{,_en}/`、各章 `reports/` | 129 个 Git 源 + 2 个归档源的锁定索引、7 篇双语源码研究页（导读 + 6 篇手册）与接口审计报告 | 仅记录官方权威源与 40 位提交哈希；新审计仅写 `*_current.json`，**历史报告保持原字节不可覆盖**；详见 [`research/04_source_reproduction.md`](codes/chapters/ch00/research/04_source_reproduction.md) |
 | **绘图脚本与编号插图** | `scripts/make_*_figures.py`（14 个入口，含 `concept_figures_part1/2/3.py`、`pedagogy_figures_part1..4.py`）、`make_figures_en.py` → `figures/`、`figures_en/`、35 份 `figure*.json` | 中英各 180 张编号 PNG（含图 88～126 概念图解与图 127～180 教学直觉图）及 35 份绑定数值报告 | 修改绘图源后重绘并核验 `SourceScriptDigest` 与中英图面；严禁手改 PNG；完整映射见 [`scripts/README.md`](scripts/README.md) |
-| **首页、实验与本地公式** | `scripts/course_home{,_en}/`、`assets/readme/lab/`、`scripts/vendor/mathjax-3.2.2/` | 导出 `assets/readme/course-intro{,-en}.html` 与封面 SVG；浏览器 4 麦实验室；离线 MathJax 3.2.2 + SRE 4.0.6 | 修改首页后运行 `export_portable.py` 同步导出；`mathjax-3.2.2/` 保持原字节与 Apache-2.0 许可 |
-| **构建器与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`quality_check{,_en}.py`、`style_lint.py`、`run_portable_ci.py`、`heading_aliases.py`、`chapter_identity.py` 等 | 编译中英静态站点与 A4 标签化 PDF，运行双语发布门禁、文风审计、跨平台 CI 并维护历史锚点 | 共享脚本改动会使站点与 PDF 源摘要同时失效，须同步重建；详见 [`scripts/README.md`](scripts/README.md) |
+| **首页、实验与本地公式** | `scripts/course_home{,_en}/`、`assets/readme/lab/`、`scripts/labs/`、`scripts/vendor/mathjax-3.2.2/` | 导出 `assets/readme/course-intro{,-en}.html` 与封面 SVG；6 个浏览器交互声学实验室（`assets/readme/lab/`、`scripts/labs/`）；离线 MathJax 3.2.2 + SRE 4.0.6 | 修改首页后运行 `export_portable.py` 同步导出；修改专题实验室后运行 `scripts/labs/build_labs.py` 打包并 `--check`；`mathjax-3.2.2/` 保持原字节与 Apache-2.0 许可 |
+| **构建器与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`build_site_data.py`、`serve_site.py`、`make_real_audio_clinic.py`、`quality_check{,_en}.py`、`frontend_check.py`、`style_lint.py`、`run_portable_ci.py`、`heading_aliases.py`、`chapter_identity.py` 等 | 编译中英静态站点与交互数据包、提供本地 HTTP `206` 预览、构建并核验真实音频听诊室、编译 A4 标签化 PDF、运行双语发布与前端门禁、文风审计、跨平台 CI 并维护历史锚点 | 共享脚本改动会使站点与 PDF 源摘要同时失效，须同步重建；详见 [`scripts/README.md`](scripts/README.md) |
 | **编译站点与合订本** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/microphone-array-tutorial*.pdf` | 中英各 36 个 HTML（21 篇正文 + 8 兼容旧页 + 7 研究页）、staged 音频与双语 A4 PDF | 衍生生成物，禁止手改；两份 PDF 均强制 `< 50 MiB` |
 | **仓库入口与索引文档** | `README*.md`、`AGENTS*.md`、`scripts/README*.md`、`codes/chapters/README*.md`、`COVERAGE*.md`、`THIRD_PARTY*.md`、`upstream/README*.md` | 读者入口、协作规范、覆盖矩阵、第三方许可与工具链说明 | 章节、练习、插图或锁表总数变动时同步更新各处计数与链接 |
 
@@ -56,10 +56,11 @@
 .venv/bin/python scripts/course_home/export_portable.py --check
 .venv/bin/python scripts/course_home_en/export_portable.py --check
 
-# 3. 按需重生插图（主图、概念图及全部 126 张英文图；全部 13 个入口见 scripts/README.md）
+# 3. 按需重生插图（主图、概念图、前 126 张英文图 + 原生双语教学图 127～180；全部 14 个入口见 scripts/README.md）
 .venv/bin/python scripts/make_figures.py
 .venv/bin/python scripts/make_concept_figures.py
 .venv/bin/python scripts/make_figures_en.py
+.venv/bin/python scripts/make_pedagogy_figures.py --lang both
 
 # 4. 构建中英静态站点与标签化 A4 PDF（正式版加 --build-date YYYY-MM-DD）
 .venv/bin/python scripts/build_site.py && .venv/bin/python scripts/build_site_en.py
@@ -199,7 +200,7 @@
 
 ### 8.1 双重许可与上游供应链边界
 
-- **双重许可**：本仓库原创代码、脚本与测试采用 **MIT 许可证**（[`LICENSE`](LICENSE)），原创正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0**（[`LICENSE-DOCS`](LICENSE-DOCS)）。第三方改编片段（`NumpyOnlineWPE011`、本地 `mathjax-3.2.2/`）、公开数据集（DEMAND CC BY-SA 3.0、LOCATA ODC-By 1.0）及 Git 忽略的 `_downloads/` 上游工作区**绝不重新许可**，严格保留各自原始条款。
+- **双重许可**：本仓库原创代码、脚本与测试采用 **MIT 许可证**（[`LICENSE`](LICENSE)），原创正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0**（[`LICENSE-DOCS`](LICENSE-DOCS)）。第三方改编片段（`NumpyOnlineWPE011`、本地 `mathjax-3.2.2/`）、公开数据集（DEMAND CC BY-SA 3.0、LOCATA ODC-By 1.0，以及真实音频听诊室 `assets/real_audio_clinic/` 选用的 AISHELL-3 Apache-2.0、LibriSpeech CC BY 4.0、OpenSLR SLR28 Apache-2.0、SADIE II Apache-2.0）及 Git 忽略的 `_downloads/` 上游工作区**绝不重新许可**，严格保留各自原始条款。
 - **环境与依赖**：主环境 `.venv` 仅固定 `requirements.txt`（`numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools`）；可选依赖（`scipy`、`pyroomacoustics==0.10.0`、FFTW）一律装在隔离临时环境，不污染 `.venv`。正式 PDF 封面日期用 `--build-date YYYY-MM-DD` 或 `SOURCE_DATE_EPOCH` 固定。
 - **上游锁表与审计边界**：`COVERAGE*.md` 中每个方法仅落入四种互斥状态之一（`本仓库可运行基线 / 外部参考实现 / 原理索引 / 明确排除`）。Git 上游在 `SOURCES.lock.json` 中固定官方 HTTPS、40 位提交、代码许可与 32 条稀疏排除规则，非 Git 归档独立记录于 `ARCHIVE_SOURCES.lock.json`；`--verify --report` 离线生成状态且如实保留 `source_selection_mismatch` 与本地修改失败，绝不手改通过或覆写 `_downloads/`。获取工具须清除外层 Git 环境变量，代码/权重/数据许可分开核对，审计报告写入 `*_current.json` 而不改写历史报告。
 
@@ -215,7 +216,7 @@
 - **读者定位与多轮收敛闭环**：全书面向仅具大学微积分、实线性代数与基础概率的本科生/研一初学者，坚持**由浅入深、越深越细**（复变函数及之后的高阶数学均须配本科复习、几何直觉、零跳步推导、手算例与失效边界，以自然教材叙事写出，禁用机械四段打分标签）；章节或全书级改动必须经**多轮独立只读对抗复查**并返工至 **`0 P0 / 0 P1`** 收敛，再跑 `style_lint.py --strict` / `--en` 与 `run_portable_ci.py --simulate-portable`。
 - **禁止改动 5 份 SHA 锁定审计脚本的 `ROOT / 'reviews'`**：虽然 `reviews/` 已删，但 `ch12/examples/audit_{upstream_imaging,damas_author}_contracts.py`、`ch13/examples/audit_upstream_distributed_contracts.py`、`appendix_a/examples/audit_upstream_solver_contracts.py` 与 `appendix_b/examples/audit_tac_contracts.py` 中的禁写根校验已绑定于提交的 `*_current.json` 脚本 SHA-256，切勿删改。
 - **PDF 末章 `<p>` 与正文禁链旧别名**：合订本末篇 `18_appendix-advanced-math.md`（中英）在 `---` 与页脚前必须以普通 `<p>` 段落收尾，供 `build_pdf*.py` 挂载“全书完 / End of Monograph”；正文交叉链接禁止指向会落入内联 `<span class="anchor-alias">` 的旧顺序别名（如 `00_overview.md#sec-6`），否则 Chrome 打印 PDF 命名目标会因坐标偏差阻断构建。
-- **英文图翻译表与体积预算**：改动 `scripts/figure_en_translations.json` 会令全部 126 张英文图 `TranslationTableSHA256` 失效，须全量运行 `make_figures_en.py`（并保持概念图 256 色量化，确保双语 PDF 均 `< 50 MiB`）。
+- **英文图翻译表与体积预算**：改动 `scripts/figure_en_translations.json` 会令前 126 张英文图（图 1～126）的 `TranslationTableSHA256` 失效，须全量运行 `make_figures_en.py`（图 127～180 由 `make_pedagogy_figures.py --lang both` 原生双语生成，不依赖该翻译表；同时保持概念图与教学图 256 色量化，确保双语 PDF 均 `< 50 MiB`）。
 - **结构变动原子同步与受限沙箱边界**：调整章数、节/子节数或研究页数时，须同步 `chapter_numbering.json`、`heading_aliases.py`、`build_{site,pdf}{,_en}.py`、`quality_check{,_en}.py`、`AGENTS*.md` 书签基线、`README*.md` 统计句、`.github/workflows/pages.yml`、受影响单测及 `language_bars.py`。无本机 Chrome 权限的沙箱可完成正文、插图、站点、`build_pdf*.py --html-only` 与 `run_portable_ci.py --simulate-portable`，但最终 PDF 打印及稀疏页抽检须在具备本机 Chrome 权限的宿主环境执行。
 
 ## 9. 完工交付格式

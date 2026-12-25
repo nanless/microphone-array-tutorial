@@ -37,7 +37,7 @@ $$\begin{aligned}
 \tau_{21}&=t_2-t_1=-\frac{d\sin\theta}{c}.
 \end{aligned}$$
 
-式中 $d$ 为两麦间距（单位 $\mathrm{m}$），$\theta$ 为声源方位角，$c$ 为声速（单位 $\mathrm{m/s}$）。若只关心时差大小，可写 $|\tau_{12}|=d|\sin\theta|/c$；一旦代入需要辨别左右方向的公式，就必须保留正负号。记住一句六字口诀，就能贯穿全书不翻车：**“近 → 早（$\tau<0$） → 超前（$+\phi$）”**——哪只麦离声源更近，声波就更早到（相对参考麦时延为负），在下一节进入频域后对应的相位就超前（正相移）。
+式中 $d$ 为两麦间距（单位 $\mathrm{m}$），$\theta$ 为声源方位角，$c$ 为声速（单位 $\mathrm{m/s}$）。若只关心时差大小，可写 $|\tau_{12}|=d|\sin\theta|/c$；一旦代入需要辨别左右方向的公式，就必须保留正负号。记住一句六字口诀，就能贯穿全书避免符号出错：**“近 → 早（$\tau<0$） → 超前（$+\phi$）”**——哪只麦离声源更近，声波就更早到（相对参考麦时延为负），在下一节进入频域后对应的相位就超前（正相移）。
 
 在本节的水平面内，$\theta=0^\circ$ 对应正横方向，两麦同时收到波前，时差为零；沿两麦连线的**端射方向**（endfire）对应 $\theta=\pm90^\circ$，此时路程差幅值等于整个麦距 $d$，时差幅值达到最大。
 
@@ -145,9 +145,9 @@ $$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$
 
 因此，夫琅禾费距离不是声场突变的硬分界线；采用远场平面波模型前，应按最高工作频率同时核对相位曲率尺度、距离孔径比 $r/D$、电距离 $r/\lambda$ 以及各阵元的幅度比（章末 [E02-09](#e02-09) 将逐项列数比较）。
 
-在近讲耳机、手机通话等贴嘴场景中，还要把**辐射菲涅耳近场（radiating Fresnel near field）**与**声学反应近场（reactive near field）**区分开来。按经典孔径波场划分（Balanis，*Antenna Theory*，第 2 章），电大孔径的辐射菲涅耳区大致落在 $0.62\sqrt{D^3/\lambda} \le r < 2D^2/\lambda$。
+在近讲耳机、手机通话等贴嘴场景中，还要把**辐射菲涅耳近场（radiating Fresnel near field）**与**声学反应近场（reactive near field）**区分开来。按经典孔径波场划分（Balanis，*Antenna Theory*，第 2 章），电大孔径的辐射菲涅耳区大致落在 $0.62\sqrt{D^3/\lambda} \le r < 2D^2/\lambda$；而对小尺寸单极点源，一旦进入电距离 $\kappa r = 2\pi r/\lambda \lesssim 1$（男声基频 $150\ \mathrm{Hz}$ 对应半径约 $36\ \mathrm{cm}$，$1\ \mathrm{kHz}$ 收缩至约 $5.5\ \mathrm{cm}$），质点振速里按 $1/r^2$ 衰减的近场惯性分量会迅速压过按 $1/r$ 衰减的远场行波分量。例如嘴唇贴近话筒 $r = 3\ \mathrm{cm}$、发 $f = 150\ \mathrm{Hz}$ 低音时，近场声压梯度分量竟比远场行波分量大 **$12.1$ 倍**（约 $+21.7\ \mathrm{dB}$）——声压梯度随 $1/r^2$ 的抬升速度远超标量声压的 $1/r$，这正是声压梯度话筒和贴嘴一阶差分阵列低频轰鸣增强的**近讲效应（proximity effect）**物理根源（[第 5 章 §5.3](05_beamforming.md#sec-5-3)将结合差分阵列进一步分析）。
 
-对声学小尺寸单极点源，借[第 0 章 §0.2.2](00_math-foundations.md#sec-0-2-2)的复相量记号把单频外行球面波声压写作 $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$（波数 $\kappa=\omega/c=2\pi/\lambda$，完整多通道复相量模型将在 §2.3 正式展开）。由声学线性动量方程 $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$（$\rho_0$ 为空气密度，$v_r$ 为径向质点振速），对 $e^{-\mathrm{j}\kappa r}\cdot r^{-1}$ 用乘积求导法则可得：
+**[★★ 进阶选读] 流体动量方程推导近讲效应的 $12.1$ 倍来源（首遍可跳过）**：若想核对上述 $1/(\kappa r)$ 比值的解析由来，可借[第 0 章 §0.2.2](00_math-foundations.md#sec-0-2-2)的复相量记号把单频外行球面波声压写作 $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$（波数 $\kappa=\omega/c=2\pi/\lambda$，完整多通道复相量模型将在 §2.3 正式展开）。由声学线性动量方程 $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$（$\rho_0$ 为空气密度，$v_r$ 为径向质点振速），对 $e^{-\mathrm{j}\kappa r}\cdot r^{-1}$ 用乘积求导法则可得：
 
 $$\begin{aligned}
 -\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
@@ -159,13 +159,11 @@ v_r(r)
 \left(1 - \frac{\mathrm{j}}{\kappa r}\right).
 \end{aligned}$$
 
-上式把径向质点振速拆成了两项：实数项 $1$ 对应与声压同相、按 $1/r$ 衰减的远场行波分量；虚数项 $-\mathrm{j}/(\kappa r)$ 对应与声压正交（相差 $90^\circ$）、因乘上 $p(r)\propto 1/r$ 而按 $1/r^2$ 衰减的近场惯性（反应）分量。两项幅值正好在无量纲电距离 $\kappa r = 2\pi r/\lambda = 1$（即 $r = c/(2\pi f)$）处相等。
-
-按这一尺度估算，男声基频 $150\ \mathrm{Hz}$ 处的反应近场半径宽达约 $36\ \mathrm{cm}$，而在 $1\ \mathrm{kHz}$ 处收缩至约 $5.5\ \mathrm{cm}$。算一个贴嘴近讲的具体数字就能感受到它的威力：当嘴唇距话筒 $r = 3\ \mathrm{cm} = 0.03\ \mathrm{m}$、发 $f = 150\ \mathrm{Hz}$ 低音时，电距离仅为 $\kappa r = 2\pi\times 150\times 0.03 / 343 \approx 0.0824$，倒数比值高达
+上式把径向质点振速拆成了两项：实数项 $1$ 对应与声压同相、按 $1/r$ 衰减的远场行波分量；虚数项 $-\mathrm{j}/(\kappa r)$ 对应与声压正交（相差 $90^\circ$）、因乘上 $p(r)\propto 1/r$ 而按 $1/r^2$ 衰减的近场惯性（反应）分量。两项幅值正好在无量纲电距离 $\kappa r = 2\pi r/\lambda = 1$（即 $r = c/(2\pi f)$）处相等。代入 $r = 3\ \mathrm{cm} = 0.03\ \mathrm{m}$、$f = 150\ \mathrm{Hz}$，得电距离 $\kappa r = 2\pi\times 150\times 0.03 / 343 \approx 0.0824$，倒数比值即
 
 $$\frac{1}{\kappa r} \approx \mathbf{12.1}$$
 
-（约 $+21.7\ \mathrm{dB}$）。也就是说，在离嘴 $3\ \mathrm{cm}$ 处，低频的反应近场振速分量竟是远场行波分量的 $12.1$ 倍！声压梯度随 $1/r^2$ 的抬升速度远超标量声压的 $1/r$——这正是声压梯度话筒和贴嘴一阶差分阵列低频轰鸣增强的**近讲效应（proximity effect）**物理根源（[第 5 章 §5.3](05_beamforming.md#sec-5-3)将结合差分阵列进一步分析）。
+（约 $+21.7\ \mathrm{dB}$），印证了上文贴嘴近讲低频大幅抬升的定量结果。
 
 ![图3 近场与远场声场模型](../figures/fig03_near_far_field.png)
 
@@ -879,6 +877,8 @@ $$\begin{aligned}
 - [2 通道零时延平均](../codes/chapters/ch02/real_audio/demand_nriver_mean02_10s.wav)（残留噪声比独立白噪预测高 `+0.73 dB`）
 - [16 通道零时延平均](../codes/chapters/ch02/real_audio/demand_nriver_mean16_10s.wav)（残留噪声比独立白噪预测高 `+4.21 dB`，仍清晰可闻低频流水声）
 - [16 通道同步原始河流录音（供下载分析）](../codes/chapters/ch02/real_audio/demand_nriver_16ch_10s.wav)
+
+试听抓手：把第一段单麦 `ch01` 与第三段 `mean16` 来回切换，先盯高频段——水花飞溅的细密嘶声在 16 麦平均后明显减弱；再把注意力转到低频段——厚重的水流轰鸣声在 `mean16` 里依然清晰保留。高频波长短、跨麦空间相关性弱容易被平均抵消，而低频波长长、跨麦同相叠加难以消去，耳朵能直接听出低频高空间相关性如何削弱理论 $10\log_{10}M$ 收益。
 
 因此面对扩散混响、交通或水流等真实环境声场，不能把电路白噪声的“$10\log_{10}M$ 降噪规律”直接套用过去。
 

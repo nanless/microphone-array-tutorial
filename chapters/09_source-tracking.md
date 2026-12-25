@@ -318,7 +318,7 @@ $$\begin{aligned}
 先借图 155 把本节的“更新”与下一节的“门控”放在同一视野里对照：
 
 - **左图 (a)** 完整复现了 §9.2.1 的精度相加示例：宽先验（$18^\circ,\ \sigma_{\mathrm{pred}}=6.0^\circ$）与较尖观测（$30^\circ,\ \sigma_{\mathrm{meas}}=3.0^\circ$）相乘后，总精度叠至 $0.139\ \mathrm{deg}^{-2}$，绿色后验钟形更尖（$\sigma_{\mathrm{post}}=2.68^\circ$），中心 $27.6^\circ$ 偏向高精观测（$K=0.80$）。
-- **右图 (b)** 展示二维新息平面 $(\nu_\theta,\nu_{\dot\theta})$ 上的 $\chi_2^2$ 门控椭圆（$95\%$ 门限 $5.99$ 与 $99\%$ 门限 $9.21$）：正常量测（蓝点）落在椭圆内被接收，右下角平方马氏距离高达 $d_M^2=24.0>9.21$ 的墙面反射野点（红叉）在进入更新前即被拦截。
+- **右图 (b)** 展示二维观测新息平面（$p=2$，$(\nu_\theta,\nu_{\dot\theta})$）上的 $\chi_2^2$ 门控椭圆（$95\%$ 门限 $5.99$ 与 $99\%$ 门限 $9.21$）：正常量测（蓝点）落在椭圆内被接收，右下角平方马氏距离高达 $d_M^2=24.0>9.21$ 的墙面反射野点（红叉）在进入更新前即被拦截；当系统仅观测单一水平方位角（$p=1$）时，这一二维椭圆门控退化为 $\chi_1^2$ 一维新息区间（$95\%$ 门限 $3.84$、$99\%$ 门限 $6.63$）。
 
 现在将标量精度加权推广到一般多维矩阵，且不依赖高斯分布假设。对**任意**给定的线性增益矩阵 $\mathbf{K}_t\in\mathbb{R}^{d\times p}$，将观测方程 $\vec{z}_t=\mathbf{H}\vec{s}_t+\vec{w}_t$ 代入更新量 $\mathbf{K}_t(\vec{z}_t-\mathbf{H}\hat{\vec{s}}_t^-)$，后验估计误差 $\vec{e}_t=\vec{s}_t-\hat{\vec{s}}_t$ 可写成先验误差 $\vec{e}_t^-=\vec{s}_t-\hat{\vec{s}}_t^-$ 与观测噪声 $\vec{w}_t$ 的线性组合：
 
@@ -643,7 +643,7 @@ $$\bar{\vec{s}}=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\qquad
 
 ![图125：极坐标非线性变换中 EKF 与 UKF 对比及 IMM 四阶段交互混合闭环](../figures/fig125_ekf_ukf_imm_tracking.png)
 
-*图 125：非线性观测近似与多模型交互。(a) 名义位置 $(r,\theta)=(2\ \mathrm{m},0)$ 的距离与角度独立扰动点云，一阶线性化给出 $\sigma_x=0.80\ \mathrm{m},\sigma_y=0.035\ \mathrm{m}$（虚线椭圆半轴取 $1.5\sigma$）；Sigma 点纵坐标均值约 $1.84\ \mathrm{m}$，紧贴解析均值 $1.85\ \mathrm{m}$。(b) IMM 每帧依次执行交互混合、并行滤波、似然更新与总体融合。*
+*图 125：非线性观测近似与多模型交互。(a) 名义位置 $(r,\theta)=(2\ \mathrm{m},0)$ 的距离与角度独立扰动点云，一阶线性化给出 $\sigma_x=0.80\ \mathrm{m},\ \sigma_y=0.035\ \mathrm{m}$，对应虚线椭圆 $1.5\sigma$ 半轴为 $1.5\sigma_x=1.20\ \mathrm{m},\ 1.5\sigma_y=0.0525\ \mathrm{m}$；Sigma 点纵坐标均值约 $1.84\ \mathrm{m}$，紧贴解析均值 $1.85\ \mathrm{m}$。(b) IMM 每帧依次执行交互混合、并行滤波、似然更新与总体融合。*
 
 对照图 125 可将 §9.2.3 的非线性近似与多模型切换两条主线合二为一：**图 125(a)** 对比虚线椭圆中心与星形解析均值——EKF 沿切线展开高估了 $+y$ 均值，UKF 把对称点代入弧线准确逼近弯曲点云质心；**图 125(b)** 把式(9-19)～式(9-22)串成闭环：① 按逆向权重 $\mu_{i|j}$ 混合初态；② 各模式并行执行 KF/EKF/UKF；③ 用完整新息密度更新模式概率 $\mu_j^+$；④ 按引理 9-1 融合输出 $(\bar{\vec{s}},\bar{\mathbf{P}})$。
 
@@ -931,7 +931,7 @@ $$\bar{\vec{m}}=\sum_j\beta_j\vec{m}_j,\qquad
 
     取 $r=0.8$：高检出率 $p_D=0.9$ 却收空观测时 $r^+$ 骤降至 $0.08/0.28\approx 0.286$；停顿期有效检出率仅 $p_D=0.1$ 时 $r^+$ 稳在 $0.72/0.92\approx 0.783$（与泊松 PHD 的对照见练习 [E09-13](#e09-13)）。
 
-- **检测前追踪（TBD）直接 SRP-PHAT 伪似然与 ACCDOA**：TBD 跳过硬阈值寻峰，把连续空间谱 $P_{\mathrm{SRP}}(\vec{x})$ 直接送入粒子权重更新（[Ward 等 2003](https://doi.org/10.1109/TSA.2003.818112)）。令 $\zeta>0$ 控制峰锐化温度（区别于门控阈值 $\gamma_G$）、杂波底垫 $\epsilon_0>0$ 防止单帧弱语音塌缩：
+- **检测前追踪（TBD）直接 SRP-PHAT 伪似然与活动耦合笛卡尔波达方向（ACCDOA）**：TBD 跳过硬阈值寻峰，把连续空间谱 $P_{\mathrm{SRP}}(\vec{x})$ 直接送入粒子权重更新（[Ward 等 2003](https://doi.org/10.1109/TSA.2003.818112)）。令 $\zeta>0$ 控制峰锐化温度（区别于门控阈值 $\gamma_G$）、杂波底垫 $\epsilon_0>0$ 防止单帧弱语音塌缩：
 
     $$g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
     \propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\zeta+\epsilon_0
@@ -1073,7 +1073,7 @@ E_{\mathrm{tot}}
 &=1-\frac{E_{\mathrm{tot}}}{\sum_t g_t}.
 \end{aligned}\tag{9-39}$$
 
-重算刚才的两帧互换：$\sum g_t=4$，$\mathrm{FN}=\mathrm{FP}=0$ 且逐帧 $\mathrm{OSPA}=0^\circ$，但第 $2$ 帧两位说话人换号令 $\mathrm{IDSW}_2=2$，把 `MOTA` 拉低至 $1-2/4=0.50$；若第 $2$ 帧再多出一条 $-45^\circ$ 回声假轨（$\mathrm{FP}_2=1$），`MOTA` 降至 $0.25$。高虚警下 `MOTA` 甚至可取负值，复算见练习 [E09-22](#e09-22)；更均衡的轨迹指标可参见 HOTA（[Luiten 等 2021](https://doi.org/10.1007/s11263-020-01375-2)）与轨迹集度量（[García-Fernández 等 2020](https://arxiv.org/abs/1605.01177)）。
+重算刚才的两帧互换：$\sum g_t=4$，$\mathrm{FN}=\mathrm{FP}=0$ 且逐帧 $\mathrm{OSPA}=0^\circ$，但第 $2$ 帧两位说话人换号令 $\mathrm{IDSW}_2=2$，把 `MOTA` 拉低至 $1-2/4=0.50$；若第 $2$ 帧再多出一条 $-45^\circ$ 回声假轨（$\mathrm{FP}_2=1$），`MOTA` 降至 $0.25$。高虚警下 `MOTA` 甚至可取负值，复算见练习 [E09-22](#e09-22)；更均衡的轨迹指标可参见高阶追踪准确度（Higher Order Tracking Accuracy，HOTA；[Luiten 等 2021](https://doi.org/10.1007/s11263-020-01375-2)）与轨迹集度量（[García-Fernández 等 2020](https://arxiv.org/abs/1605.01177)）。
 
 #### 上游实现与适用范围
 
@@ -1083,7 +1083,7 @@ E_{\mathrm{tot}}
 
 MHT 已有可阅读的受限参考：[Stone Soup](https://github.com/dstl/Stone-Soup) 的多帧指派示例结合 `MFAHypothesiser` 与 OR-Tools 整数规划求解器实现三帧滑窗分配与 N-scan 剪枝（固定三个目标，未接入动态出生与消亡；锁定版本见[上游源码版本清单](../codes/chapters/ch00/SOURCES.lock.json)）。
 
-另一条在声学阵列中很实用的折中是 **Rao–Blackwell 化蒙特卡洛数据关联（RBMCDA）**：让粒子只采样离散的“关联历史及出生/消亡假设”，而在给定关联历史条件下，各目标的连续运动交由闭式卡尔曼滤波精确递推。开源空间音频框架 SAF 即采用此混合架构（见 [McCormack 等 EUSIPCO 2021, §III](https://eurasip.org/Proceedings/Eusipco/Eusipco2021/pdfs/0000206.pdf)）。至于 CPHD 与 LMB/$\delta$-GLMB，可参考 [Ba-Tuong Vo 研究主页](https://ba-tuong.vo-au.com/codes.html)的学术 MATLAB 源码，商用部署需依据发表公式独立实现并回归参数标定。
+另一条在声学阵列中很实用的折中是 **Rao–Blackwell 化蒙特卡洛数据关联（RBMCDA）**：让粒子只采样离散的“关联历史及出生/消亡假设”，而在给定关联历史条件下，各目标的连续运动交由闭式卡尔曼滤波精确递推。开源空间音频框架（Spatial Audio Framework，SAF）即采用此混合架构（见 [McCormack 等 EUSIPCO 2021, §III](https://eurasip.org/Proceedings/Eusipco/Eusipco2021/pdfs/0000206.pdf)）。至于 CPHD 与 LMB/$\delta$-GLMB，可参考 [Ba-Tuong Vo 研究主页](https://ba-tuong.vo-au.com/codes.html)的学术 MATLAB 源码，商用部署需依据发表公式独立实现并回归参数标定。
 
 <a name="sec-9-4"></a>
 

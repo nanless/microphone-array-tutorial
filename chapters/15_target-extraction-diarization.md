@@ -6,6 +6,8 @@
 
 ## 第 15 章：条件目标提取、多通道日志与远场多模态前端
 
+> **双轨阅读提示**：本章默认无标小节为核心主干，顺着“线索条件 TSE 与双态损失 → 近场距离气泡 → 多人日志 DER 与空谱 TS-VAD → 视听帧对齐与遮挡回退 → 工程排障选型”展开。标有 `[★★ 进阶选读]` 或 `[★★★ 专题深化]` 的小节承接声纹骨干与角度条件网络、小孔径 WNG 塌缩正则、二抽头因果 FIR 试听、硬单标签重叠误差下界、TS-VAD 到 GSS/MVDR 协方差门控及级联与联合会议架构对比，首遍可跳过，按需深入。
+
 <a name="sec-15-1"></a>
 
 ### 15.1 从盲分离走向线索驱动：我们究竟认识目标的什么？
@@ -408,7 +410,7 @@ $$\vec w_{\mathrm{reg}}
 =\mathbf C\bigl(\mathbf C^H\mathbf C+\delta\mathbf I_2\bigr)^{-1}
 \vec f.\tag{15-18}$$
 
-为什么要在**约束空间的 $2\times 2$ Gram 阵**上加 $\delta\mathbf I_2$，而不是在传感器空间对 $\mathbf R_{nn} = \mathbf I_3$ 加白噪加载 $\epsilon\mathbf I_3$？因为后者只是把 $\mathbf I_3$ 乘以标量 $(1 + \epsilon)$，代入 $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$ 后分子分母精确抵消，解纹丝不动。
+为什么要在**约束空间的 $2\times 2$ Gram 阵**上加 $\delta\mathbf I_2$，而不是在传感器空间对 $\mathbf R_{nn} = \mathbf I_3$ 加白噪加载 $\varepsilon\mathbf I_3$？因为后者只是把 $\mathbf I_3$ 乘以标量 $(1 + \varepsilon)$，代入 $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$ 后分子分母精确抵消，解纹丝不动。
 
 反观式(15-18)，由矩阵恒等式 $\mathbf C(\mathbf C^H\mathbf C+\delta\mathbf I_2)^{-1}\vec f = (\mathbf C\mathbf C^H+\delta\mathbf I_3)^{-1}\mathbf C\vec f$，它实际求解的是软约束最小二乘 $\min_{\vec w}\|\mathbf C^H\vec w - \vec f\|_2^2 + \delta\|\vec w\|_2^2$。当 $\vec a_1$ 与 $\vec a_\infty$ 几乎共线时，式(15-18) 虽能压住权重范数，却不得不以同时牺牲近场增益 $|B(r_1, 0^\circ)|^2 < 1$ 与远场零陷深度为代价。
 
@@ -658,7 +660,7 @@ $$\gamma_{s,\ell}=\sigma(\eta_{s,\ell})
 
 可以把 MVDR 想象成一面“放行目标方向、把干扰挖成零陷”的空间滤网：它需要两张干净的协方差画像——目标画像 $\hat{\mathbf R}_{ss}^{(c)}$ 不能混进双讲抢话或房间底噪，总干扰加噪画像 $\hat{\mathbf R}_{nn}^{(c)}$ 则要涵盖所有非目标人声与背景底噪。遵循全书 N2 符号约定，下文以 **$\hat{\mathbf R}_{vv}$ 专指全场静音段的背景底噪协方差**，以 **$\hat{\mathbf R}_{nn}^{(c)}$ 专指除目标 $c$ 外的总干扰加背景噪声协方差**。
 
-开始推导前，务必把**工程完整版时频 GSS** 与下方**教学帧级闭式版**划清边界：完整 GSS 在每个时频点 $[k, \ell]$ 上以日志活动约束迭代更新 cACGMM 空间后验，凭借语音时频稀疏性甚至能拆开 $100\%$ 全程重叠双讲；下方教学帧级版省去迭代，把核心代数直觉浓缩为“排他性门控”与“扣除静默底噪 $\hat{\mathbf R}_{vv}$”两步闭式公式，前提是窗口内存在目标独白帧与全场静音帧。
+开始推导前，需要先将**工程完整版时频 GSS** 与下方**教学帧级闭式版**划清边界：完整 GSS 在每个时频点 $[k, \ell]$ 上以日志活动约束迭代更新 cACGMM 空间后验，凭借语音时频稀疏性甚至能拆开 $100\%$ 全程重叠双讲；下方教学帧级版省去迭代，把核心代数直觉浓缩为“排他性门控”与“扣除静默底噪 $\hat{\mathbf R}_{vv}$”两步闭式公式，前提是窗口内存在目标独白帧与全场静音帧。
 
 在固定 STFT 频点 $k$ 上将第 $\ell$ 帧多通道复观测向量简记为 $\vec x_\ell \equiv \vec x[k, \ell] \in \mathbb{C}^M$（对应[第 8 章 §8.4](08_speech-separation.md#sec-8-4) 的多通道观测）。帧级协方差估计需同时规避两类统计偏差：
 
@@ -712,11 +714,11 @@ $$\begin{aligned}
 \qquad
 \hat{\mathbf R}_{nn}^{(c)}
 =\hat{\mathbf R}_{nn,0}^{(c)}
-+\frac{\delta\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
++\frac{\alpha_{\mathrm{dl}}\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
 \mathbf I_M.
 \end{aligned}\tag{15-28}$$
 
-式中 $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ 将有限样本相减可能引入的负特征值截断归零；$\hat{\mathbf R}_{vv}$ 为全场静音段估计的静默背景噪声协方差，$\hat{\mathbf R}_{nn,0}^{(c)}$ 与加载后的 $\hat{\mathbf R}_{nn}^{(c)}$ 为除目标 $c$ 外的总干扰加背景噪声协方差（与全书 N2 规范及[第 5 章 §5.9](05_beamforming.md#sec-5-9) 保持一致），$\delta \ge 0$ 为相对迹加载系数。仅在极高环境信噪比（$\rho \gg 1$）时才可近似省略减底噪步。
+式中 $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ 将有限样本相减可能引入的负特征值截断归零；$\hat{\mathbf R}_{vv}$ 为全场静音段估计的静默背景噪声协方差，$\hat{\mathbf R}_{nn,0}^{(c)}$ 与加载后的 $\hat{\mathbf R}_{nn}^{(c)}$ 为除目标 $c$ 外的总干扰加背景噪声协方差（与全书 N2 规范及[第 5 章 §5.9](05_beamforming.md#sec-5-9) 保持一致），$\alpha_{\mathrm{dl}} \ge 0$ 为相对迹加载系数。仅在极高环境信噪比（$\rho \gg 1$）时才可近似省略减底噪步。
 
 最后求解[第 5 章 E05-11](05_beamforming.md#e05-11) 的 Souden 参考通道无失真 MVDR 权重（第 $r$ 支麦为单位列向量 $\vec e_r$）：
 

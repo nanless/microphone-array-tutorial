@@ -1,6 +1,6 @@
 🌐 [简体中文](../chapters/06_aec.md) ｜ **English**
 
-> Chapter 6 (self-contained) | Overview Home: [00_overview.md](00_overview.md) | Previous: [05_beamforming.md](05_beamforming.md) | Next: [07_wpe-dereverberation.md](07_wpe-dereverberation.md)
+> Chapter 6 · [Overview](00_overview.md) | Previous: [Chapter 5](05_beamforming.md) | Next: [Chapter 7](07_wpe-dereverberation.md)
 
 ---
 
@@ -15,7 +15,7 @@ Because this chapter spans foundational linear adaptive filtering through produc
 | **Track 1 · Core Backbone (Read Straight Through)** | `§6.1` → `§6.2` → `§6.3` (nonlinear floor & Smart PA tap-off) → `§6.4` → `§6.5.1–6.5.2` → `§6.7.1` → `§6.8` → `§6.9` | Master linear echo, NLMS, and PBFDAF cleanly, then cover amplifier clipping floors and Smart PA tap-offs, bulk-delay alignment, double-talk control, RES/CNG and hybrid AEC, AEC→BF cascade order, T1–T5 reference tap-offs, industrial loops, and full-duplex evaluation/triage |
 | **Track 2 · `[★★ Advanced]` (Skip on First Pass)** | `§6.3` (explicit nonlinear modeling), `§6.5.3`, `§6.6` (`§6.6.1–6.6.5`), `§6.7.2` | Dive into Volterra/Legendre/spline nonlinearities, personalized pAEC privacy compliance, Haar subband cross-terms, IPNLMS sparse acceleration, Affine Projection (APA), RLS, Partitioned-Block Frequency-Domain Kalman Filtering (PBFDKF), and stereo MC-FDAF / TV-APF decorrelation |
 
-> **Reading and Reproducibility Guide**: This chapter embeds real double-talk clinic recordings (Group G05) and a zero-install interactive browser lab ([Open AEC Lab Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) | [Open Offline](../assets/readme/lab/aec-lab.html?lang=en)) so you can hear each failure mode while tuning parameters. Hand derivations and unit tests use fixed-seed deterministic sequences to isolate single mechanisms, with all pure-NumPy instructional code under the [Chapter 6 code directory](../codes/chapters/ch06/). File-by-file C/C++ walkthroughs (WebRTC AEC3, SpeexDSP, and neural repos), exact API notes, and reproduction commands live in the [AEC Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#aec) and the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
+> **Reading and Reproducibility Guide**: This chapter embeds real double-talk clinic recordings (Group G05) and a zero-install interactive browser lab ([Open AEC Lab](../assets/readme/lab/aec-lab.html); click the top-right English toggle, or append `?lang=en` when served locally) so you can hear each failure mode while tuning parameters. Hand derivations and unit tests use fixed-seed deterministic sequences to isolate single mechanisms, with all pure-NumPy instructional code under the [Chapter 6 code directory](../codes/chapters/ch06/). File-by-file C/C++ walkthroughs (WebRTC AEC3, SpeexDSP, and neural repos), exact API notes, and reproduction commands live in the [AEC Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#aec) and the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md).
 
 Before starting, distinguish three signal quantities: the **true echo** is the physical component produced at the microphone by the playback reference after traversing the acoustic and electro-acoustic chain; the **estimated echo** is the digital replica synthesized from the reference by an adaptive filter; and the **residual** is the microphone observation minus the estimated echo, which still carries any near-end speech to preserve plus the ambient noise floor. The table below summarizes introductory terms; frequency-domain and learning-based concepts are introduced in their respective sections.
 
@@ -52,7 +52,7 @@ Before diving into equations, spend one minute listening to the **Full-Duplex Re
 - [Hard-Gate RES (No CNG): Abrupt Dead-Air Pumping (pre/post-DT ERLE 21.06 / 25.80 dB)](../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav)
 - [Smooth RES + Comfort Noise CNG: Natural Ambience (pre/post-DT ERLE 17.19 / 18.93 dB)](../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav)
 
-After comparing all six clips, open the zero-install interactive [Acoustic Echo Cancellation Lab online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en) ([open offline](../assets/readme/lab/aec-lab.html?lang=en)). Toggle double-talk freezing on and off, dial amplifier clipping up, and push bulk delay into the non-causal zone to watch residuals and ERLE respond in real time.
+After comparing all six clips, open the zero-install interactive [Acoustic Echo Cancellation Lab](../assets/readme/lab/aec-lab.html) (click the top-right English toggle, or append `?lang=en` when served locally). Try the three failure presets—*DTD Off: Weight Divergence*, *Amp Clipping: ERLE Ceiling*, and *Delay Offset: Non-Causal Cut*—or drag double-talk freezing, clipping threshold, and bulk delay manually to watch residuals and ERLE respond in real time.
 
 Unlike unknown ambient noise, AEC holds one decisive advantage: the device already owns the digital reference signal $x[n]$ about to be played. Why can it not simply compute $d[n]-x[n]$? Three physical realities block direct subtraction: **bulk delay** (playback/capture buffers plus acoustic flight time shift the echo by tens of milliseconds), **transducer and room coloration** (amplifier, micro-speaker, and microphone alter amplitude and phase across frequency), and **multipath reverberation tails** (hundreds of delayed wall reflections smear every syllable).
 
@@ -482,7 +482,7 @@ Comparing the two panels of Figure 34 separates the exact roles and locations of
 
 #### 6.2.2 Frequency-Domain Multi-Tap NLMS: What Are the Taps and When Does It Equal PBFDAF?
 
-Papers and open-source discussions frequently refer to certain algorithms as "frequency-domain multi-tap NLMS." Whenever that term appears, the first question to ask is: **along which dimension are the multiple taps indexed?** Below we separate the two most common mathematical structures and derive the exact overlap-save block gradient in matrix form.
+Papers and open-source discussions frequently refer to certain algorithms as "frequency-domain multi-tap NLMS." Whenever that term appears, the first question to ask is: **along which dimension are the multiple taps indexed?** A one-line mnemonic summarizes both overlap-save projections: **drop the leading $N$ forward samples to strip circular wrap-around, and zero the trailing $N$ gradient taps to prevent partition overlap**. Below we separate the two most common mathematical structures and derive the exact overlap-save block gradient in matrix form.
 
 **First structure: stacking $P$ reference block lags at a fixed bin.** Fixing bin $k$, stack the current and past $P-1$ reference block spectra into the $P\times 1$ complex column vector $\vec X_m(k)=[X(k,m),X(k,m-1),\ldots,X(k,m-P+1)]^\top$ and the $P$ partition weights into $\vec W_m(k)=[W_0(k,m),\ldots,W_{P-1}(k,m)]^\top$ (using plain transpose $^\top$ rather than conjugate transpose $^H$ so that the prediction dot product writes directly as $\vec W_m^\top(k)\vec X_m(k)$). Equation (6-5) then collapses at each bin into vector form:
 
@@ -629,7 +629,7 @@ Taking the four-point IFFT of the last column: index $0$ equals $\frac{1}{4}[3/1
 
 #### Worked Example 6-5: A Tiny Prediction Residual Does Not Prove Path Identification
 
-In the [partitioned frequency-domain demo](../codes/chapters/ch06/aec_partitioned_demo.py) with fixed seed `2094`, define a true nine-tap sparse path $h=[0,0,0.7,-0.2,0.08,0,0,0,0.05]$ and generate noiseless microphone observations via direct linear convolution; configure instructional PBFDAF with $N=16$, $L=9$, $\mu=0.3$, $\delta=0.05$. Train separately for $4096$ samples using either "standard normal wideband white noise" or a "period-$8$ pure sinusoid," then freeze the weights and evaluate both on the **same** $1024$-sample independent wideband white-noise holdout:
+In the [partitioned frequency-domain demo](../codes/chapters/ch06/aec_partitioned_demo.py) using a fixed deterministic random seed (see the companion script), define a true nine-tap sparse path $h=[0,0,0.7,-0.2,0.08,0,0,0,0.05]$ and generate noiseless microphone observations via direct linear convolution; configure instructional PBFDAF with $N=16$, $L=9$, $\mu=0.3$, $\delta=0.05$. Train separately for $4096$ samples using either "standard normal wideband white noise" or a "period-$8$ pure sinusoid," then freeze the weights and evaluate both on the **same** $1024$-sample independent wideband white-noise holdout:
 
 | Training Reference | Final-1024 A Priori Residual MSE | Post-Training Relative Path Error $\lVert\hat h-h\rVert_2/\lVert h\rVert_2$ | Frozen Wideband Holdout Residual MSE |
 |---|---:|---:|---:|
@@ -814,13 +814,15 @@ Beyond mechanical transducer distortion, modern smartphones, smart speakers, and
 
 In hardware–software co-design, post-protection late reference tap-offs, orthogonal-basis explicit nonlinear cancellation, and the frequency-domain/learning-based residual suppression of §6.5 are layered according to BOM and compute budgets; acceptance testing must always log the linear canceller output and post-suppressor output separately.
 
-![Figure 147: Amplifier clipping, Hammerstein nonlinear modeling, and pre- vs. post-Smart-PA reference tap-off](../figures_en/fig147_amp_clipping_smartpa_tap.png)
+![Figure 147: Amplifier static clipping curve, odd-harmonic linear AEC wall, and pre- vs. post-PA IV-sense reference tap ERLE comparison](../figures_en/fig147_amp_clipping_smartpa_tap.png)
 
-Figure 147 pulls together the nonlinear mechanism and hardware tap-off boundary on one visual page:
+Figure 147 pulls together the nonlinear mechanism and hardware tap-off boundary across three visual views:
 
-- **Waveform clipping and harmonic floor**: Driving the amplifier or speaker into saturation flattens waveform peaks and spawns odd-order harmonics outside any linear FIR span. In clip 4 of the §6.1 real double-talk clinic (amplifier clipping), the same linear NLMS drops from $9.23\ \mathrm{dB}$ down to $4.58\ \mathrm{dB}$ pre-double-talk ERLE, leaking gritty harmonic echo through pauses;
-- **Hammerstein explicit branch compensation**: When hardware cannot eliminate distortion, placing orthogonal nonlinear basis branches ahead of the room FIR brings dominant odd-order terms back into a linear-in-parameters span;
-- **Pre- vs. post-Smart-PA tap-off contrast**: Tapping the reference upstream of Smart PA protection leaves excursion high-pass shifts and peak limiting inside the unknown path; moving the loopback downstream of protection (or tapping IV-sense terminals) turns digital limiting into known input and relieves the linear filter immediately.
+- **Static clipping curve**: The top-left panel contrasts ideal linearity, soft clipping ($\tanh$), and hard clipping ($\pm 0.8$), highlighting the saturation knee where high drive levels flatten waveform peaks;
+- **Odd-harmonic spectral wall**: The top-right panel compares the linear fundamental against the hard-clipped spectrum; odd harmonics spawned by saturation lie outside any linear FIR span and form a hard linear-AEC floor. In clip 4 of the §6.1 real double-talk clinic (amplifier clipping), the same linear NLMS drops from $9.23\ \mathrm{dB}$ down to $4.58\ \mathrm{dB}$ pre-double-talk ERLE, leaking gritty harmonic echo through pauses;
+- **Pre-PA vs. post-PA IV-sense tap-off and ERLE ceiling**: The lower half contrasts Tap A (pre-PA digital reference) with Tap B (post-PA IV-sense reference) alongside measured linear ERLE ceilings across PA drive levels—moving the reference downstream of the amplifier absorbs digital limiting and PA clipping into the known input, lifting the high-volume linear ERLE ceiling sharply.
+
+When hardware layout or BOM constraints prevent moving the reference tap-off downstream of the amplifier, pair the linear filter with the explicit orthogonal-basis Hammerstein branches introduced above to compensate dominant odd-order distortion.
 
 <a name="sec-6-4"></a>
 
@@ -934,7 +936,7 @@ c_{xd}&=\frac{\left|\sum_{b=0}^{B-1}\tilde x_b\tilde d_b\right|}
 
 Equation (6-11) is evaluated only when $P_x P_d>0$, and taking the absolute value ensures an inverted single-tap echo $d_b=-h_0 x_b$ still yields $c_{xd}=1$. Comparing Eq. (6-11) with the **full vector Benesty NCC** above exposes this scalar baseline's limitation: Eq. (6-11) accumulates only the zero-lag inner product $\sum_b\tilde x_b\tilde d_b$ without pooling echo energy across delayed taps $\ell\ge 1$, so whenever the dominant echo tap sits at a nonzero lag, scalar $c_{xd}$ collapses.
 
-The runnable [double-talk detection demo](../codes/chapters/ch06/aec_dtd_demo.py) verifies both sides: at $16\ \mathrm{kHz}$ with seed `20260924` generating independent Gaussian sequences and a zero-lag-dominant two-tap path $h=[0.6,0.25]$, concatenating five $20$-frame stages—silence, STFE, STNE, double-talk, and far-end recovery ($100$ frames total; reference and near-end amplitude scales $0.3$ and $0.22$; mean-removed RMS threshold $0.02$; $c_{xd}$ threshold $0.85$)—yields the confusion matrix:
+The runnable [double-talk detection demo](../codes/chapters/ch06/aec_dtd_demo.py) verifies both sides: at $16\ \mathrm{kHz}$ using a fixed deterministic random seed (see the companion script) to generate independent Gaussian sequences and a zero-lag-dominant two-tap path $h=[0.6,0.25]$, concatenating five $20$-frame stages—silence, STFE, STNE, double-talk, and far-end recovery ($100$ frames total; reference and near-end amplitude scales $0.3$ and $0.22$; mean-removed RMS threshold $0.02$; $c_{xd}$ threshold $0.85$)—yields the confusion matrix:
 
 | Ground-Truth State | Pred. Silence | Pred. STFE | Pred. STNE | Pred. Double-Talk |
 |---|---:|---:|---:|---:|
@@ -1807,9 +1809,9 @@ We conclude with a single-tap double-talk hand check illustrating the consequenc
 
 ![Figure 148: Frequency-domain Kalman (PBFDKF) dual-uncertainty step-size control and reconvergence](../figures_en/fig148_pbfdkf_step_reconvergence.png)
 
-Figure 148 illustrates how the two uncertainty dials—path variance $P_m^-$ and observation-interference variance $\Psi_m$—govern adaptation automatically:
+Figure 148 illustrates how the two uncertainty dials—path variance $P_m^-$ and observation-interference variance $\Psi_m$—govern adaptation automatically (the figure uses $\Psi_m$—originally abbreviated $\Psi_s$, and $\Psi_e$ in [E06-31](#e06-31)—for double-talk observation-interference variance, and $\mu_{\mathrm{eff}}(t)$ for the effective step size mapped from the Kalman gain):
 
-- **Soft double-talk braking without brittle switches**: When strong near-end speech erupts, residual power immediately inflates $\hat\Psi_e$ and contracts Kalman gain nearly $100\times$, avoiding hard $0/1$ switching transients. In the worked check of [E06-31](#e06-31), setting $\hat\Psi_e=|e|^2=4.84$ shrinks gain from $0.80$ to $0.0082$, turning an unguarded $+17.84\ \mathrm{dB}$ blow-up into a gentle $-0.82\ \mathrm{dB}$ contraction;
+- **Soft double-talk braking without brittle switches**: Inside the $7.5$–$9.5\ \mathrm{s}$ double-talk window, strong near-end speech immediately inflates $\hat\Psi_m$ (denoted $\hat\Psi_e$ in E06-31) and contracts effective step size $\mu_{\mathrm{eff}}(t)$ nearly $100\times$ into a smooth soft freeze, contrasting sharply with large-step NLMS divergence without relying on brittle $0/1$ switches. In the worked check of [E06-31](#e06-31), setting $\hat\Psi_e=|e|^2=4.84$ shrinks gain from $0.80$ to $0.0082$, turning an unguarded $+17.84\ \mathrm{dB}$ blow-up into a gentle $-0.82\ \mathrm{dB}$ contraction;
 - **Path-jump reconvergence vs. forgetting-factor floor**: When an obstacle or moving talker alters the path, process variance $\Phi_m$ (or state forgetting factor $A$) raises $P_m^-$ to reopen gain for fast reconvergence. Relaxing $A$ from $0.999$ to $0.99$ shortens memory from $\approx 1000$ to $\approx 100$ blocks and doubles steady-state gain at a $+3.10\ \mathrm{dB}$ excess-error cost (full Riccati analysis in [E06-31](#e06-31)).
 
 The table below places all seven linear adaptive architectures from §6.1–§6.2 and §6.6 on a single engineering selection grid:
@@ -2716,7 +2718,7 @@ Factory priors or neural initializations can fill narrowband nullspaces, yet mis
 
 #### E06-25: Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?
 
-Generate a $16\ \mathrm{kHz}$, $32000$-sample strongly colored AR(1) reference $x[n]=0.98x[n-1]+\eta[n]$ ($\eta[n]$ std $0.015$) with fixed pseudo-random seed `20261001`; convolve with a $16$-tap sparse true path taking $[0.6,-0.2,0.1,0.05]$ at lags $0,3,7,13$ (keeping the $13$-sample tail for $32013$ total samples), and add independent Gaussian noise $v[n]$ of std $0.003$.
+Generate a $16\ \mathrm{kHz}$, $32000$-sample strongly colored AR(1) reference $x[n]=0.98x[n-1]+\eta[n]$ ($\eta[n]$ std $0.015$) using a fixed deterministic random seed (see the companion script); convolve with a $16$-tap sparse true path taking $[0.6,-0.2,0.1,0.05]$ at lags $0,3,7,13$ (keeping the $13$-sample tail for $32013$ total samples), and add independent Gaussian noise $v[n]$ of std $0.003$.
 
 Run `NLMSState` ($K=1$) and `APAState` ($K=2,4$) from all zeros with $\mu=0.2, \varepsilon=\delta=0.001$, training over `[0, 24000)` before freezing and scoring relative coefficient error and holdout power decomposition over the $N_{\mathcal I}=8000$-sample window $\mathcal I=[24000,32000)$:
 
@@ -2997,14 +2999,14 @@ Analytical verification: (a) In single-talk, $K=0.04/0.05=4/5=0.80$, advancing t
 
 #### E06-32: Residual Echo Suppression Wiener Gain Floor $G_{\min}$ and Comfort Noise Level Matching
 
-Building on the frequency-domain RES and CNG model of §6.5.1 (verified in the [Chapter 6 experiment suite](../codes/chapters/ch06/chapter06_experiments.py)): at a single frequency bin of the linear AEC residual, let near-end speech PSD be $\hat\Phi_{ss}$, residual echo PSD be $\hat\Phi_{bb}$ (matching $\hat\Phi_{e_{\mathrm{res}}}$ in §6.5.1), and stationary background noise PSD be $\hat\Phi_{nn}=0.01$ ($-20.00\ \mathrm{dB}$). Apply the floored Wiener RES gain with $G_{\min}=0.1$ ($-20.00\ \mathrm{dB}$):
+Building on the frequency-domain RES and CNG model of §6.5.1 (verified in the [Chapter 6 experiment suite](../codes/chapters/ch06/chapter06_experiments.py)): at a single frequency bin of the linear AEC residual, let near-end speech PSD be $\hat\Phi_{ss}$, residual echo PSD be $\hat\Phi_{bb}$ (matching $\hat\Phi_{e_{\mathrm{res}}}$ in §6.5.1), and stationary background noise PSD be $\hat\Phi_{vv}=0.01$ ($-20.00\ \mathrm{dB}$). Apply the floored Wiener RES gain with $G_{\min}=0.1$ ($-20.00\ \mathrm{dB}$):
 
-$$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\hat\Phi_{bb}+\hat\Phi_{nn}}\right).$$
+$$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\hat\Phi_{bb}+\hat\Phi_{vv}}\right).$$
 
-For the two speech frames below, compute the unclamped gain, clamped gain $G_{\mathrm{RES}}$, residual echo suppression (dB), speech attenuation (dB), and output background noise floor without CNG; then compute the uncorrelated comfort noise PSD $\Phi_{\mathrm{CNG}}=\max\bigl(0,(1-G_{\mathrm{RES}}^2)\hat\Phi_{nn}\bigr)$ required to maintain a constant perceived background floor $\Phi_{\mathrm{target}}=\hat\Phi_{nn}=0.01$:
+For the two speech frames below, compute the unclamped gain, clamped gain $G_{\mathrm{RES}}$, residual echo suppression (dB), speech attenuation (dB), and output background noise floor without CNG; then compute the uncorrelated comfort noise PSD $\Phi_{\mathrm{CNG}}=\max\bigl(0,(1-G_{\mathrm{RES}}^2)\hat\Phi_{vv}\bigr)$ required to maintain a constant perceived background floor $\Phi_{\mathrm{target}}=\hat\Phi_{vv}=0.01$:
 
-- (a) **Far-end single-talk frame**: $\hat\Phi_{ss}=0$, $\hat\Phi_{bb}=0.25$, $\hat\Phi_{nn}=0.01$;
-- (b) **Double-talk frame**: $\hat\Phi_{ss}=1.0$, $\hat\Phi_{bb}=0.25$, $\hat\Phi_{nn}=0.01$.
+- (a) **Far-end single-talk frame**: $\hat\Phi_{ss}=0$, $\hat\Phi_{bb}=0.25$, $\hat\Phi_{vv}=0.01$;
+- (b) **Double-talk frame**: $\hat\Phi_{ss}=1.0$, $\hat\Phi_{bb}=0.25$, $\hat\Phi_{vv}=0.01$.
 
 **Reference Solution**:
 
@@ -3017,7 +3019,7 @@ Step-by-step check: (a) During far-end single-talk, the unclamped Wiener gain dr
 
 (b) During double-talk, $G_{\mathrm{RES}}=1.0/(1.0+0.25+0.01)=50/63\approx 0.793651>G_{\min}$, imposing only $20\log_{10}(50/63)\approx -2.01\ \mathrm{dB}$ speech attenuation (and matching $2.01\ \mathrm{dB}$ residual echo attenuation, $0.25\to 0.157470$), while lowering background noise without CNG to $(50/63)^2\times 0.01=25/3969\approx 0.006299$ ($-22.01\ \mathrm{dB}$).
 
-(c) Injecting uncorrelated comfort noise adds $\Phi_{\mathrm{CNG}}=0.99\times 0.01=0.009900$ (amplitude factor $\sqrt{0.99}\approx 0.994987$) in frame (a) and $\Phi_{\mathrm{CNG}}=(1-(50/63)^2)\times 0.01=1469/396900\approx 0.003701$ (amplitude factor $\approx 0.608374$) in frame (b), restoring exact background noise continuity $G_{\mathrm{RES}}^2\hat\Phi_{nn}+\Phi_{\mathrm{CNG}}=0.010000$ ($-20.00\ \mathrm{dB}$, $0.00\ \mathrm{dB}$ pumping) across both frames.
+(c) Injecting uncorrelated comfort noise adds $\Phi_{\mathrm{CNG}}=0.99\times 0.01=0.009900$ (amplitude factor $\sqrt{0.99}\approx 0.994987$) in frame (a) and $\Phi_{\mathrm{CNG}}=(1-(50/63)^2)\times 0.01=1469/396900\approx 0.003701$ (amplitude factor $\approx 0.608374$) in frame (b), restoring exact background noise continuity $G_{\mathrm{RES}}^2\hat\Phi_{vv}+\Phi_{\mathrm{CNG}}=0.010000$ ($-20.00\ \mathrm{dB}$, $0.00\ \mathrm{dB}$ pumping) across both frames.
 
 <a name="sec-6-11"></a>
 

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 12 章 · 声学成像与噪声源诊断 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -323,7 +323,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="12_acoustic-imaging" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 12 章 · 声学成像与噪声源诊断</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/12_acoustic-imaging.html" data-lang-peer="../site_en/12_acoustic-imaging.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 12 章 · 声学成像与噪声源诊断</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/12_acoustic-imaging.html" data-lang-peer="../site_en/12_acoustic-imaging.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -932,30 +932,30 @@ q_i&\leftarrow\max\left\{0,\frac{t_i}{P_{ii}}\right\}.
 </tbody>
 </table></div>
 <p>仅经三次前向遍历，估计值就已逼近真值 $[1, 0.25]^\top$ 到万分之三以内。为什么两格模型收敛极快，而紧邻格点会让 DAMAS 明显变慢？</p>
-<p data-track-tier="2"><strong>[★★ 进阶选读] 两格误差递推与矩阵分裂收敛机理</strong>：下面用矩阵分裂拆清收敛因子如何由格点相关度决定。先回看式(12-8)的匹配权重 $\vec w_i = \vec a_i / \|\vec a_i\|_2^2$ 与式(12-9)的 PSF 定义 $P_{ij} = |\vec w_i^H\vec a_j|^2$，并引入归一化相关度 $\rho_{12} = \frac{|\vec a_1^H\vec a_2|^2}{\|\vec a_1\|_2^2\|\vec a_2\|_2^2} \in [0, 1]$ 来刻画两个导向向量在 $\mathbb{C}^M$ 中的夹角余弦平方。</p>
-<p>从物理上看，Gauss–Seidel 按格轮流扣除邻格串扰：更新第 $1$ 格时，第 $2$ 格残留的误差经旁瓣 $P_{12}$ 倒灌并翻号传给第 $1$ 格；紧接着更新第 $2$ 格，这部分误差又经 $P_{21}$ 弹回第 $2$ 格。两格波束主瓣越重合，每轮弹回来的误差比例就越接近 $1$，收敛随之大幅放缓。</p>
-<p>下面把这一过程写成精确误差递推。设真实正源解满足 $P_{11}q_1^\star + P_{12}q_2^\star = b_1$ 与 $P_{21}q_1^\star + P_{22}q_2^\star = b_2$，迭代全程保持在正象限内（未触及截零边界）。记第 $t$ 次前向遍历后的误差为 $\epsilon_i^{(t)} = q_i^{(t)} - q_i^\star$（$i = 1, 2$）。将真方程从式(12-12)的两步更新中减去，得到干净的两行误差递推：</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>[★★ 进阶选读] 两格误差递推与矩阵分裂收敛机理</strong>：下面用矩阵分裂拆清收敛因子如何由格点相关度决定。先回看式(12-8)的匹配权重 $\vec w_i = \vec a_i / \|\vec a_i\|_2^2$ 与式(12-9)的 PSF 定义 $P_{ij} = |\vec w_i^H\vec a_j|^2$，并引入归一化相关度 $\rho_{12} = \frac{|\vec a_1^H\vec a_2|^2}{\|\vec a_1\|_2^2\|\vec a_2\|_2^2} \in [0, 1]$ 来刻画两个导向向量在 $\mathbb{C}^M$ 中的夹角余弦平方。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">从物理上看，Gauss–Seidel 按格轮流扣除邻格串扰：更新第 $1$ 格时，第 $2$ 格残留的误差经旁瓣 $P_{12}$ 倒灌并翻号传给第 $1$ 格；紧接着更新第 $2$ 格，这部分误差又经 $P_{21}$ 弹回第 $2$ 格。两格波束主瓣越重合，每轮弹回来的误差比例就越接近 $1$，收敛随之大幅放缓。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">下面把这一过程写成精确误差递推。设真实正源解满足 $P_{11}q_1^\star + P_{12}q_2^\star = b_1$ 与 $P_{21}q_1^\star + P_{22}q_2^\star = b_2$，迭代全程保持在正象限内（未触及截零边界）。记第 $t$ 次前向遍历后的误差为 $\epsilon_i^{(t)} = q_i^{(t)} - q_i^\star$（$i = 1, 2$）。将真方程从式(12-12)的两步更新中减去，得到干净的两行误差递推：</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 \epsilon_1^{(t+1)} &= -\frac{P_{12}}{P_{11}}\,\epsilon_2^{(t)},\\
 \epsilon_2^{(t+1)} &= -\frac{P_{21}}{P_{22}}\,\epsilon_1^{(t+1)}
 = \frac{P_{12}P_{21}}{P_{11}P_{22}}\,\epsilon_2^{(t)}.
 \end{aligned}$$</p>
-<p>写成矩阵分裂 $\mathbf P = \mathbf L + \mathbf U$（$\mathbf L$ 含主对角与下三角，$\mathbf U$ 为严格上三角），无约束 $2 \times 2$ 迭代矩阵与唯一非零特征值（每轮收缩因子 $\rho_{\mathrm{GS}}$）为：</p>
-<p>$$-\mathbf L^{-1}\mathbf U=
+<p data-track-tier="2" data-track-group="tgrp-1">写成矩阵分裂 $\mathbf P = \mathbf L + \mathbf U$（$\mathbf L$ 含主对角与下三角，$\mathbf U$ 为严格上三角），无约束 $2 \times 2$ 迭代矩阵与唯一非零特征值（每轮收缩因子 $\rho_{\mathrm{GS}}$）为：</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$-\mathbf L^{-1}\mathbf U=
 \begin{pmatrix}
 0 & -P_{12}/P_{11}\\
 0 & P_{12}P_{21}/(P_{11}P_{22})
 \end{pmatrix},\qquad
 \rho_{\mathrm{GS}} = \frac{P_{12}P_{21}}{P_{11}P_{22}}.$$</p>
-<p>再把匹配权重 $P_{11} = P_{22} = 1$、$P_{12} = |\vec a_1^H\vec a_2|^2 / \|\vec a_1\|_2^4$ 与 $P_{21} = |\vec a_1^H\vec a_2|^2 / \|\vec a_2\|_2^4$ 代入 $\rho_{\mathrm{GS}}$。注意近场两列范数不等时 $\mathbf P$ 不对称（$P_{12} \ne P_{21}$），但分子分母中的范数之比在乘积 $P_{12}P_{21}$ 中恰好抵消：</p>
-<p>$$\rho_{\mathrm{GS}}
+<p data-track-tier="2" data-track-group="tgrp-1">再把匹配权重 $P_{11} = P_{22} = 1$、$P_{12} = |\vec a_1^H\vec a_2|^2 / \|\vec a_1\|_2^4$ 与 $P_{21} = |\vec a_1^H\vec a_2|^2 / \|\vec a_2\|_2^4$ 代入 $\rho_{\mathrm{GS}}$。注意近场两列范数不等时 $\mathbf P$ 不对称（$P_{12} \ne P_{21}$），但分子分母中的范数之比在乘积 $P_{12}P_{21}$ 中恰好抵消：</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\rho_{\mathrm{GS}}
 = \frac{|\vec a_1^H\vec a_2|^4}{\|\vec a_1\|_2^4\|\vec a_2\|_2^4}
 = \left(\frac{|\vec a_1^H\vec a_2|^2}{\|\vec a_1\|_2^2\|\vec a_2\|_2^2}\right)^2
 = \rho_{12}^2.$$</p>
-<p>若改用 §12.7 的秩一模板向量 $\vec h_i = \operatorname{vec}(\vec a_i\vec a_i^H)$，也可等价写成 $\rho_{\mathrm{GS}} = |\vec h_1^H\vec h_2|^2 / (\|\vec h_1\|_2^2\|\vec h_2\|_2^2)$。仅当两列等范数时，才有 $P_{12} = P_{21} = \rho_{12}$，收缩因子才进一步简写为 $P_{12}^2$。</p>
-<p>代回式(12-11)的等范数例立刻可以验算：$\rho_{12} = 1/4$，$\rho_{\mathrm{GS}} = (1/4)^2 = 1/16$，误差由 $\epsilon_2^{(0)} = -1/4$ 逐轮缩为 $-1/64$、$-1/1024$ 与 $-1/16384$，与上表逐位吻合。</p>
-<p>再检验不等范数近场缩放：将 $\vec a_2$ 放大 $2$ 倍（见 <a href="#e12-15">E12-15</a>），虽然 $P_{12} = 1$ 且 $P_{21} = 1/16$，用精确乘积仍得 $\rho_{\mathrm{GS}} = 1 \times (1/16) = 1/16$，并不会停滞。反之，若两格极近使 $\rho_{12} = 0.99$，则 $\rho_{\mathrm{GS}} = 0.99^2 = 0.9801$，收敛显著变慢（见 <a href="#e12-02">E12-02</a>）。</p>
-<p>上述线性误差递推适用于两格内点无截断情形；在一般秩亏网格（$J > M^2$）与非负截断下，由 §12.7 将证明的 Chardon 等人（2021）等价定理可知，只要模板 Gram 对角元 $G_{ii} = \|\vec a_i\|_2^4 > 0$，未松弛投影坐标下降每步仍单调降低完整 CSM 二次目标 $F(\vec q)$。工程上应同时监控轮数、步长变化量与残差范数，不把跑满最大轮数当成收敛。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">若改用 §12.7 的秩一模板向量 $\vec h_i = \operatorname{vec}(\vec a_i\vec a_i^H)$，也可等价写成 $\rho_{\mathrm{GS}} = |\vec h_1^H\vec h_2|^2 / (\|\vec h_1\|_2^2\|\vec h_2\|_2^2)$。仅当两列等范数时，才有 $P_{12} = P_{21} = \rho_{12}$，收缩因子才进一步简写为 $P_{12}^2$。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">代回式(12-11)的等范数例立刻可以验算：$\rho_{12} = 1/4$，$\rho_{\mathrm{GS}} = (1/4)^2 = 1/16$，误差由 $\epsilon_2^{(0)} = -1/4$ 逐轮缩为 $-1/64$、$-1/1024$ 与 $-1/16384$，与上表逐位吻合。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">再检验不等范数近场缩放：将 $\vec a_2$ 放大 $2$ 倍（见 <a href="#e12-15">E12-15</a>），虽然 $P_{12} = 1$ 且 $P_{21} = 1/16$，用精确乘积仍得 $\rho_{\mathrm{GS}} = 1 \times (1/16) = 1/16$，并不会停滞。反之，若两格极近使 $\rho_{12} = 0.99$，则 $\rho_{\mathrm{GS}} = 0.99^2 = 0.9801$，收敛显著变慢（见 <a href="#e12-02">E12-02</a>）。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">上述线性误差递推适用于两格内点无截断情形；在一般秩亏网格（$J > M^2$）与非负截断下，由 §12.7 将证明的 Chardon 等人（2021）等价定理可知，只要模板 Gram 对角元 $G_{ii} = \|\vec a_i\|_2^4 > 0$，未松弛投影坐标下降每步仍单调降低完整 CSM 二次目标 $F(\vec q)$。工程上应同时监控轮数、步长变化量与残差范数，不把跑满最大轮数当成收敛。</p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5335992b40" data-track-tier="2">扫描域NNLS改变了目标 [★★ 进阶选读]</h3>
 <p>在噪声或失配下 $\mathbf P\vec q = \vec b$ 无法精确满足时，另一种自然思路是求解<strong>扫描域非负最小二乘（NNLS）</strong>，显式最小化整张扫描图的平方残差：</p>
 <p id="eq-12-13" class="equation-anchor">$$\min_{\vec q\ge 0}\;\frac{1}{2}\|\mathbf P\vec q-\vec b\|_2^2.
@@ -1321,29 +1321,29 @@ b_i=\vec w_i^H\mathbf R_{\mathrm{coh}}\vec w_i,\qquad
 <span id="sec-46" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a1335b6ca7">离网格、源区外与深度错误</h3>
 <p>真实声源落在格点间隙时，反演常将能量分摊到邻近格点；视野外的强声源则会迫使反演在扫描边界堆起一排伪源（见 <a href="https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf">Brooks 与 Humphreys 2004，第 10～13 页</a>）。</p>
 <p>二维扫描网格假定全部声源落在同一已知深度面。真实源偏离该平面时，距离、幅度比和相位差同时失配，造成偏移或散焦；即便改用三维体网格，单侧平面阵的纵向深度分辨也远弱于横向角度分辨。</p>
-<p data-track-tier="3"><strong>[★★★ 专题深化] 三维体成像的横向分辨与轴向景深标度律（菲涅耳积分）</strong>：对直径为 $D = 2a$ 的连续均匀填充圆盘孔径，为什么横向分辨率随 $z/D$ 线性增长，而轴向景深却按 $(z/D)^2$ 迅速展宽？</p>
-<p>核心原因在于相位随位移的阶次不同：声源横向移动 $\Delta x$ 会在孔径两侧引发<strong>线性</strong>相位倾斜（程差 $\propto D\Delta x/z$），阵元相位迅速失配，因此横向瑞利分辨按 $z/D$ 线性变宽；声源沿轴向移动 $\delta z$ 则只改变球面波前曲率，引发弱得多的<strong>二次</strong>相位弯曲（边缘程差 $\propto D^2\delta z/(8z^2)$），需要大得多的纵向偏移才能让孔径积分衰减到一半。</p>
-<p>借助近轴二项展开 $\sqrt{z^2+\rho^2} \approx z + \rho^2/(2z)$（<a href="00_math-foundations.html#sec-0-2-1">第 0 章 §0.2.1</a>）以及横向圆盘 Airy 函数 $2J_1(u)/u$ 与归一化 $\operatorname{sinc}(x) = \sin(\pi x)/(\pi x)$（<a href="00_math-foundations.html#sec-0-5-4">第 0 章 §0.5.4</a> 与<a href="18_appendix-advanced-math.html#sec-18-6">附录 C §18.6</a>），可以定量算出轴向剖面。</p>
-<p>设真实点源在轴上 $(0, 0, z_0)$，阵列聚焦在轴上 $(0, 0, z)$。在近轴近似下，孔径半径 $\rho \in [0, a]$ 处的残留二次相位差为 $\Delta\phi(\rho) = \frac{\pi\rho^2}{\lambda}\left(\frac{1}{z} - \frac{1}{z_0}\right)$，在圆盘边缘 $\rho = D/2$ 处达到最大轴向二次相位：</p>
-<p>$$\Delta\phi_{\max}=\frac{\pi D^2}{4\lambda}\left|\frac{1}{z}-\frac{1}{z_0}\right|.$$</p>
-<p>对连续填充圆盘按面积微元 $2\pi\rho\,\mathrm{d}\rho$ 求平均，作换元 $u = (\rho/a)^2 \in [0, 1]$（$\mathrm{d}u = 2\rho\,\mathrm{d}\rho / a^2$）就把二次相位化为关于 $u$ 的线性相位积分：</p>
-<p>$$\begin{aligned}
+<p data-track-tier="3" data-track-group="tgrp-2"><strong>[★★★ 专题深化] 三维体成像的横向分辨与轴向景深标度律（菲涅耳积分）</strong>：对直径为 $D = 2a$ 的连续均匀填充圆盘孔径，为什么横向分辨率随 $z/D$ 线性增长，而轴向景深却按 $(z/D)^2$ 迅速展宽？</p>
+<p data-track-tier="3" data-track-group="tgrp-2">核心原因在于相位随位移的阶次不同：声源横向移动 $\Delta x$ 会在孔径两侧引发<strong>线性</strong>相位倾斜（程差 $\propto D\Delta x/z$），阵元相位迅速失配，因此横向瑞利分辨按 $z/D$ 线性变宽；声源沿轴向移动 $\delta z$ 则只改变球面波前曲率，引发弱得多的<strong>二次</strong>相位弯曲（边缘程差 $\propto D^2\delta z/(8z^2)$），需要大得多的纵向偏移才能让孔径积分衰减到一半。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">借助近轴二项展开 $\sqrt{z^2+\rho^2} \approx z + \rho^2/(2z)$（<a href="00_math-foundations.html#sec-0-2-1">第 0 章 §0.2.1</a>）以及横向圆盘 Airy 函数 $2J_1(u)/u$ 与归一化 $\operatorname{sinc}(x) = \sin(\pi x)/(\pi x)$（<a href="00_math-foundations.html#sec-0-5-4">第 0 章 §0.5.4</a> 与<a href="18_appendix-advanced-math.html#sec-18-6">附录 C §18.6</a>），可以定量算出轴向剖面。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">设真实点源在轴上 $(0, 0, z_0)$，阵列聚焦在轴上 $(0, 0, z)$。在近轴近似下，孔径半径 $\rho \in [0, a]$ 处的残留二次相位差为 $\Delta\phi(\rho) = \frac{\pi\rho^2}{\lambda}\left(\frac{1}{z} - \frac{1}{z_0}\right)$，在圆盘边缘 $\rho = D/2$ 处达到最大轴向二次相位：</p>
+<p data-track-tier="3" data-track-group="tgrp-2">$$\Delta\phi_{\max}=\frac{\pi D^2}{4\lambda}\left|\frac{1}{z}-\frac{1}{z_0}\right|.$$</p>
+<p data-track-tier="3" data-track-group="tgrp-2">对连续填充圆盘按面积微元 $2\pi\rho\,\mathrm{d}\rho$ 求平均，作换元 $u = (\rho/a)^2 \in [0, 1]$（$\mathrm{d}u = 2\rho\,\mathrm{d}\rho / a^2$）就把二次相位化为关于 $u$ 的线性相位积分：</p>
+<p data-track-tier="3" data-track-group="tgrp-2">$$\begin{aligned}
 p_{\mathrm{norm}}(z)&=\frac{1}{\pi a^2}\int_0^a
 e^{\mathrm{j}\Delta\phi_{\max}(\rho/a)^2}\,2\pi\rho\,\mathrm{d}\rho\\
 &=\int_0^1 e^{\mathrm{j}\Delta\phi_{\max}u}\,\mathrm{d}u
 =e^{\mathrm{j}\Delta\phi_{\max}/2}\frac{\sin(\Delta\phi_{\max}/2)}{\Delta\phi_{\max}/2}.
 \end{aligned}$$</p>
-<p>取模平方即给出<strong>轴向菲涅耳（Fresnel）$\operatorname{sinc}^2$ 强度剖面</strong>：</p>
-<p>$$I_{\mathrm{axial}}(z)=\left(\frac{\sin(\Delta\phi_{\max}/2)}{\Delta\phi_{\max}/2}\right)^2
+<p data-track-tier="3" data-track-group="tgrp-2">取模平方即给出<strong>轴向菲涅耳（Fresnel）$\operatorname{sinc}^2$ 强度剖面</strong>：</p>
+<p data-track-tier="3" data-track-group="tgrp-2">$$I_{\mathrm{axial}}(z)=\left(\frac{\sin(\Delta\phi_{\max}/2)}{\Delta\phi_{\max}/2}\right)^2
 =\operatorname{sinc}^2\!\left(\frac{\Delta\phi_{\max}}{2\pi}\right).$$</p>
-<p>求半功率点 $I_{\mathrm{axial}} = 1/2$，解方程 $\sin\xi/\xi = 1/\sqrt{2}$ 得 $\xi = \Delta\phi_{\max}/2 \approx 1.3916\,\mathrm{rad}$，即 $\Delta\phi_{\max} \approx 2.7831\,\mathrm{rad}$（第一轴向零点位于 $\Delta\phi_{\max} = 2\pi$）。</p>
-<p>在小相对失焦近似 $\left|\frac{1}{z} - \frac{1}{z_0}\right| \approx \frac{|\delta z|}{z^2}$ 下，双侧轴向 $-3\,\mathrm{dB}$ 景深为 $\Delta z = 2|\delta z| \approx \frac{16\times 1.3916}{\pi}\lambda(z/D)^2 \approx 7.09\lambda(z/D)^2$。将其与横向圆盘 Airy 响应 $2J_1(u)/u$ 第一零点（$u \approx 3.8317$）决定的瑞利分辨并列：</p>
-<p>$$\Delta x \approx 1.22\,\frac{\lambda z}{D},\qquad \Delta z \approx 7.1\,\lambda\left(\frac{z}{D}\right)^2.$$</p>
-<p>两者的物理来源截然不同：系数 $1.22$ 来自<strong>横向圆盘 Airy 衍射图样</strong> $2J_1(u)/u$（连续圆环的横向响应由零阶柱贝塞尔函数 $J_0$ 主导），而系数 $7.1$ 来自填充圆盘的<strong>轴向菲涅耳 $\operatorname{sinc}^2$ 强度剖面</strong>，并非横向 Airy 斑。有限稀疏阵还会带来额外旁瓣，因此两式仅作填充圆盘的尺度参考。</p>
-<p>由此可见，轴向与横向尺度之比 $\Delta z / \Delta x \approx 5.8\,(z/D)$ 随工作距离线性增大。代入图 62 的尺度 $D = 0.4\,\mathrm{m}$、$f = 4\,\mathrm{kHz}$（$\lambda \approx 8.58\,\mathrm{cm}$）：在 $z = 0.6\,\mathrm{m}$ 处得横向尺度 $\Delta x \approx 15.7\,\mathrm{cm}$、局部轴向景深 $\Delta z \approx 1.37\,\mathrm{m}$；在 $z = 1.2\,\mathrm{m}$ 处按两倍与四倍增至 $31.4\,\mathrm{cm}$ 与 $5.48\,\mathrm{m}$。</p>
-<p>可以看到，$\Delta z$ 已大于工作距离 $z$，说明小相对失焦近似 $|\delta z| \ll z$ 在此工况已超界——实际深度分辨应沿轴向直接计算阵列 PSF 并查看半功率交点（远侧交点有时甚至不存在）。物理结论很清晰：单侧平面阵对轴向深度天生不敏感，需要高精度三维定位时可引入大张角多视角阵列或三维包络阵。</p>
-<p>再看<strong>圆环阵轴向深度反例</strong>，它直接呼应了上述径向相位机制：因为单圈圆环全部阵元处于同一半径 $\rho = D/2$，轴上所有阵元经历完全相同的二次相位，缺失内外圈相位差。沿用半径 $0.2\,\mathrm{m}$ 的 $8$ 麦圆环阵（$z = 0$），以圆心为参考点，比较轴上两点 $z = 0.6\,\mathrm{m}$ 与 $z = 0.2\,\mathrm{m}$：单通道模平方分别为 $0.6^2 / (0.6^2 + 0.2^2) = 0.9$ 与 $0.2^2 / (0.2^2 + 0.2^2) = 0.5$。</p>
-<p>于是两深度生成的完整 CSM 同为全 $1$ 矩阵的标量倍：深处功率 $q$（生成 $0.9q\,\vec 1\vec 1^\top$）与浅处功率 $1.8q$（生成 $0.5 \times 1.8q\,\vec 1\vec 1^\top$）观测完全一致，在圆周上增设再多麦克风都无法区分。在圆心增设一支麦克风后，中心通道增益恒为 $1$ 而外环增益随深度变化，内外圈幅度比即可打破这两点的轴向简并。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">求半功率点 $I_{\mathrm{axial}} = 1/2$，解方程 $\sin\xi/\xi = 1/\sqrt{2}$ 得 $\xi = \Delta\phi_{\max}/2 \approx 1.3916\,\mathrm{rad}$，即 $\Delta\phi_{\max} \approx 2.7831\,\mathrm{rad}$（第一轴向零点位于 $\Delta\phi_{\max} = 2\pi$）。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">在小相对失焦近似 $\left|\frac{1}{z} - \frac{1}{z_0}\right| \approx \frac{|\delta z|}{z^2}$ 下，双侧轴向 $-3\,\mathrm{dB}$ 景深为 $\Delta z = 2|\delta z| \approx \frac{16\times 1.3916}{\pi}\lambda(z/D)^2 \approx 7.09\lambda(z/D)^2$。将其与横向圆盘 Airy 响应 $2J_1(u)/u$ 第一零点（$u \approx 3.8317$）决定的瑞利分辨并列：</p>
+<p data-track-tier="3" data-track-group="tgrp-2">$$\Delta x \approx 1.22\,\frac{\lambda z}{D},\qquad \Delta z \approx 7.1\,\lambda\left(\frac{z}{D}\right)^2.$$</p>
+<p data-track-tier="3" data-track-group="tgrp-2">两者的物理来源截然不同：系数 $1.22$ 来自<strong>横向圆盘 Airy 衍射图样</strong> $2J_1(u)/u$（连续圆环的横向响应由零阶柱贝塞尔函数 $J_0$ 主导），而系数 $7.1$ 来自填充圆盘的<strong>轴向菲涅耳 $\operatorname{sinc}^2$ 强度剖面</strong>，并非横向 Airy 斑。有限稀疏阵还会带来额外旁瓣，因此两式仅作填充圆盘的尺度参考。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">由此可见，轴向与横向尺度之比 $\Delta z / \Delta x \approx 5.8\,(z/D)$ 随工作距离线性增大。代入图 62 的尺度 $D = 0.4\,\mathrm{m}$、$f = 4\,\mathrm{kHz}$（$\lambda \approx 8.58\,\mathrm{cm}$）：在 $z = 0.6\,\mathrm{m}$ 处得横向尺度 $\Delta x \approx 15.7\,\mathrm{cm}$、局部轴向景深 $\Delta z \approx 1.37\,\mathrm{m}$；在 $z = 1.2\,\mathrm{m}$ 处按两倍与四倍增至 $31.4\,\mathrm{cm}$ 与 $5.48\,\mathrm{m}$。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">可以看到，$\Delta z$ 已大于工作距离 $z$，说明小相对失焦近似 $|\delta z| \ll z$ 在此工况已超界——实际深度分辨应沿轴向直接计算阵列 PSF 并查看半功率交点（远侧交点有时甚至不存在）。物理结论很清晰：单侧平面阵对轴向深度天生不敏感，需要高精度三维定位时可引入大张角多视角阵列或三维包络阵。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">再看<strong>圆环阵轴向深度反例</strong>，它直接呼应了上述径向相位机制：因为单圈圆环全部阵元处于同一半径 $\rho = D/2$，轴上所有阵元经历完全相同的二次相位，缺失内外圈相位差。沿用半径 $0.2\,\mathrm{m}$ 的 $8$ 麦圆环阵（$z = 0$），以圆心为参考点，比较轴上两点 $z = 0.6\,\mathrm{m}$ 与 $z = 0.2\,\mathrm{m}$：单通道模平方分别为 $0.6^2 / (0.6^2 + 0.2^2) = 0.9$ 与 $0.2^2 / (0.2^2 + 0.2^2) = 0.5$。</p>
+<p data-track-tier="3" data-track-group="tgrp-2">于是两深度生成的完整 CSM 同为全 $1$ 矩阵的标量倍：深处功率 $q$（生成 $0.9q\,\vec 1\vec 1^\top$）与浅处功率 $1.8q$（生成 $0.5 \times 1.8q\,\vec 1\vec 1^\top$）观测完全一致，在圆周上增设再多麦克风都无法区分。在圆心增设一支麦克风后，中心通道增益恒为 $1$ 而外环增益随深度变化，内外圈幅度比即可打破这两点的轴向简并。</p>
 <span id="sec-47" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2f6d8bd41b">有限快拍、坏道和过度解释</h3>
 <p>增加独立快拍可降低统计涨落，但工况变动或声源移动会让长时平均混叠不同状态；固定同一份静态 CSM 仅反复调参，也不能替代独立重新采样。</p>
 <p>现场出现坏道时，应从原始波形、传播字典、扫描权重与 CSM 中同步剔除故障通道，并按剩余有效阵元重新归一化；不要只把坏道清零而保留原阵元总数分母。</p>

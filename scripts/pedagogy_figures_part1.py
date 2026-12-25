@@ -1176,7 +1176,17 @@ def build_fig130(lang: str = "zh") -> matplotlib.figure.Figure:
     _draw_arrow(ax1, (H, 1.15), (H + N, 1.15), color=BLUE, lw=1.2, arrowstyle="<->", mutation_scale=9)
     ax1.text(H + N / 2.0, 1.19, _t(lang, "窗长 N", "Frame N"), fontsize=8.8, color=BLUE, ha="center", va="bottom")
     _draw_arrow(ax1, (2 * H, 0.56), (3 * H, 0.56), color=RED, lw=1.3, arrowstyle="<->", mutation_scale=9)
-    ax1.text(2.5 * H, 0.60, _t(lang, "帧移 H=N/2", "Hop H=N/2"), fontsize=8.6, color=RED, ha="center", va="bottom")
+    ax1.text(
+        2.5 * H,
+        0.61,
+        _t(lang, "帧移 H=N/2", "Hop H=N/2"),
+        fontsize=8.6,
+        color=RED,
+        ha="center",
+        va="bottom",
+        bbox=dict(boxstyle="round,pad=0.16", facecolor=PAPER_BG, edgecolor="none", alpha=0.94),
+        zorder=6,
+    )
 
     ax1.text(
         total_len / 2.0,
@@ -1226,16 +1236,16 @@ def build_fig130(lang: str = "zh") -> matplotlib.figure.Figure:
         ax2,
         _t(lang, "主瓣窄 → 频率分辨高\n旁瓣高 → 频谱泄漏重", "Narrow mainlobe: sharp freq.\nHigh sidelobe: strong leakage"),
         xy=(1.45, -13.3),
-        xytext=(4.3, -10.5),
+        xytext=(2.35, 11.5),
         color=RED,
-        fontsize=8.3,
-        rad=0.14,
+        fontsize=8.2,
+        rad=0.16,
     )
     ax2.set_xlim(0.0, 10.0)
-    ax2.set_ylim(-85.0, 6.0)
+    ax2.set_ylim(-86.0, 26.0)
     ax2.set_xlabel(_t(lang, "归一化频偏（DFT 频点间隔 Δf = fs/N）", "Normalized freq. offset (bins Δf = fs/N)"))
     ax2.set_ylabel(_t(lang, "归一化幅度响应 (dB)", "Normalized magnitude (dB)"))
-    ax2.legend(loc="lower left", fontsize=8.2, frameon=True)
+    ax2.legend(loc="upper right", fontsize=8.0, frameon=True, framealpha=0.96)
     return fig
 
 
@@ -2192,7 +2202,7 @@ def build_fig136(lang: str = "zh") -> matplotlib.figure.Figure:
     ax1.axhspan(-25.0, -5.0, color=TINT_GREEN, alpha=0.55, zorder=0)
     ax1.axhline(-60.0, color=MUTED, ls=":", lw=1.0, zorder=2)
 
-    ax1.text(295.0, -22.5, _t(lang, "$T_{20}$ 拟合段\n(−5 ~ −25 dB)", "$T_{20}$ fit window\n(−5 to −25 dB)"), fontsize=8.1, color=GREEN, fontweight="semibold", ha="left", va="center")
+    ax1.text(295.0, -22.5, _t(lang, "$T_{20}$ 拟合段\n(−5～−25 dB)", "$T_{20}$ fit window\n(−5 to −25 dB)"), fontsize=8.1, color=GREEN, fontweight="semibold", ha="left", va="center")
     add_callout_box(
         ax1,
         _t(lang, "底噪平台拐点\n(不可直接读 −60 dB)", "Noise-floor knee\n(blocks direct −60 dB)"),
@@ -2247,12 +2257,13 @@ def build_fig136(lang: str = "zh") -> matplotlib.figure.Figure:
     ax2.annotate(
         "Q=4: $d_c = 1.20$ m",
         xy=(dc_q4, 0.0),
-        xytext=(1.75, -7.2),
+        xytext=(1.85, 5.2),
         fontsize=8.2,
         fontweight="semibold",
         color=GREEN,
-        bbox=dict(boxstyle="round,pad=0.18", facecolor=TINT_GREEN, edgecolor=GREEN, lw=0.8),
-        arrowprops=dict(arrowstyle="-|>", color=GREEN, lw=1.1, connectionstyle="arc3,rad=-0.14"),
+        bbox=dict(boxstyle="round,pad=0.22", facecolor=PAPER_BG, edgecolor=GREEN, lw=0.9, alpha=0.96),
+        arrowprops=dict(arrowstyle="-|>", color=GREEN, lw=1.15, connectionstyle="arc3,rad=0.16"),
+        zorder=6,
     )
 
     ax2.text(0.28, 15.0, _t(lang, "直达主导\nDRR > 0", "Direct\nDRR > 0"), fontsize=8.2, color=BLUE, ha="center")
@@ -2397,7 +2408,7 @@ def build_fig137(lang: str = "zh") -> matplotlib.figure.Figure:
         dr = np.sqrt(r_grid**2 + (0.5 * D_val) ** 2) - r_grid
         dphi_deg = (360.0 / lam) * dr
         r_f = 2.0 * (D_val**2) / lam
-        ax2.loglog(r_grid, dphi_deg, color=col, ls=ls, lw=2.0, label=f"{lbl} (r_F={r_f:.2f} m)", zorder=4)
+        ax2.loglog(r_grid, dphi_deg, color=col, ls=ls, lw=2.0, label=f"{lbl} ($r_F$={r_f:.2f} m)", zorder=4)
         ax2.scatter([r_f], [22.5], color=col, s=44, edgecolor=INK, lw=0.7, zorder=6)
 
     ax2.axhline(22.5, color=CHARCOAL, ls=":", lw=1.3, zorder=3)
@@ -2405,7 +2416,7 @@ def build_fig137(lang: str = "zh") -> matplotlib.figure.Figure:
     ax2.text(
         0.20,
         25.5,
-        _t(lang, "π/8 = 22.5° 容限 (Δr = λ/16, r_F = 2D²/λ)", "π/8 = 22.5° limit (Δr = λ/16, r_F = 2D²/λ)"),
+        _t(lang, r"$\pi/8 = 22.5^\circ$ 容限 ($\Delta r = \lambda/16,\; r_F = 2D^2/\lambda$)", r"$\pi/8 = 22.5^\circ$ limit ($\Delta r = \lambda/16,\; r_F = 2D^2/\lambda$)"),
         fontsize=8.2,
         fontweight="semibold",
         color=RED,
@@ -2432,7 +2443,7 @@ def build_fig137(lang: str = "zh") -> matplotlib.figure.Figure:
     ax2.set_yticklabels(["2°", "5°", "10°", "22.5°", "50°", "100°", "200°"])
     ax2.yaxis.set_minor_formatter(mticker.NullFormatter())
     ax2.set_xlabel(_t(lang, "声源距离 r (m)", "Source distance r (m)"))
-    ax2.set_ylabel(_t(lang, "最大相位误差 Δφ_max (°)", "Max phase error Δφ_max (°)"))
+    ax2.set_ylabel(_t(lang, r"最大相位误差 $\Delta\varphi_{\max}$ (°)", r"Max phase error $\Delta\varphi_{\max}$ (°)"))
     ax2.legend(loc="upper right", fontsize=8.0, frameon=True)
     return fig
 

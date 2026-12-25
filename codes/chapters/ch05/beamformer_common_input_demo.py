@@ -142,7 +142,13 @@ def main(argv: list[str] | None = None) -> int:
     if "--json" in argv and "--list" not in argv and "--exercise" not in argv:
         print(json.dumps(run_experiment(), ensure_ascii=False, indent=2, allow_nan=False))
         return 0
-    return run_chapter_cli("第 5 章（同输入 DSB/MVDR/LCMV 对比演示）", DEMO_CASES, _summary_payload, argv)
+    return run_chapter_cli(
+        "第 5 章（同输入 DSB/MVDR/LCMV 对比演示）",
+        DEMO_CASES,
+        _summary_payload,
+        argv,
+        chapter_label_en="Chapter 5 (Common-Input DSB/MVDR/LCMV Demo)",
+    )
 
 
 if __name__ == "__main__":

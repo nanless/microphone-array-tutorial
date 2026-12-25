@@ -139,7 +139,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli("第 6 章（APA 仿射投影 E06-21..24）", CHAPTER_EXERCISES, run_demo, argv)
+    return run_chapter_cli(
+        "第 6 章（APA 仿射投影 E06-21..24）",
+        CHAPTER_EXERCISES,
+        run_demo,
+        argv,
+        chapter_label_en="Chapter 6 (Affine Projection Algorithm E06-21..24)",
+    )
 
 
 if __name__ == "__main__":

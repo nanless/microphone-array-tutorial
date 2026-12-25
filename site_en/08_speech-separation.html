@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 8 · Multichannel Speech Separation · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="15e2a54e683e"><style>
+<meta name="source-digest" content="a37dfb5e820e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -525,11 +525,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>Start by listening to the real two-talker clinic and reviewing the three-way permutation table in <a href="#sec-8-1">§8.1</a>, then use <a href="#e08-02">E08-02</a> to see why matching a short clip and tracking a speaker across a meeting need different information. For meeting front ends, follow Figure 103 in <a href="#sec-8-6">§8.6</a>, then work through the overlap assignment in <a href="#e08-16">E08-16</a>. See <a href="#sec-8-3">§8.3</a> for classical demixing and <a href="#sec-8-4">§8.4</a> for activity-guided spatial clustering.</p>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-1">8.1 Multi-Speaker Speech Separation: The Cocktail Party Problem</h2>
 <p>Whereas dereverberation removes temporal reflection tails coming from the same speaker, speech separation suppresses overlapping interference from competing speakers occupying the same time instant and frequency band. Picture a four-microphone array on a living-room table: Male Speaker A sits to the left ($-38^\circ$) with a deeper voice, Female Speaker B sits to the right ($+42^\circ$) with a brighter voice, and both speak at once over ambient room noise.</p>
-<p>Start by listening to five real-voice clinic clips built from this exact two-talker scene (16 kHz mono, exported at a shared clipping-free gain; lower your volume before listening). Together they let you hear normal separation gains alongside the chapter's two signature failure modes—band permutation inversion and cross-chunk polarity clicks:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Real Clinic Clip (Left Male A + Right Female B ) / Processing Mechanism)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<p>Start by listening to five real-voice clips forming <strong>Real-Speech Overlap Clinic Group G07</strong> (16 kHz mono, exported at a shared clipping-free gain; lower your volume before listening). Together they let you hear normal separation gains alongside the chapter's two signature failure modes—band permutation inversion and cross-chunk polarity clicks. In the table below, <strong>SI-SDR</strong> (Scale-Invariant Signal-to-Distortion Ratio, in $\mathrm{dB}$) measures the ratio of target-aligned speech energy to residual interference and distortion—higher values mean cleaner separation (formally defined in §8.5):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Group G07 Clinic Clip (Left Male A + Right Female B ) / Processing Mechanism)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
-<th scope="col">Real Clinic Clip (Left Male A $-38^\circ$ + Right Female B $+42^\circ$)</th>
+<th scope="col">Group G07 Clinic Clip (Left Male A $-38^\circ$ + Right Female B $+42^\circ$)</th>
 <th scope="col">Processing Mechanism</th>
 <th scope="col" style="text-align: right;">Measured SI-SDR (vs. Target)</th>
 <th scope="col">Listening &amp; Physical Diagnosis</th>
@@ -757,7 +757,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <tr>
 <td><strong>1. FD-ICA Frequency-Band Permutation</strong></td>
 <td>Independent per-bin blind separation</td>
-<td>Adjacent frequency bins swap A and B inside one utterance (Clinic Clip 4: $\lt 1.2\ \mathrm{kHz}$ male pitch stitched to $\ge 1.2\ \mathrm{kHz}$ female harmonics, dropping SI-SDR to $+5.58\ \mathrm{dB}$)</td>
+<td>Adjacent frequency bins swap A and B inside one utterance (Group G07 Clip 4: $\lt 1.2\ \mathrm{kHz}$ male pitch stitched to $\ge 1.2\ \mathrm{kHz}$ female harmonics, dropping SI-SDR to $+5.58\ \mathrm{dB}$)</td>
 <td>Cross-frequency envelope coupling (AuxIVA), spectral templates (ILRMA, §8.3), or activity anchoring (GSS, §8.4)</td>
 </tr>
 <tr>
@@ -769,7 +769,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <tr>
 <td><strong>3. CSS Cross-Chunk Permutation</strong></td>
 <td>Long-form sliding-window streaming</td>
-<td>Chunk 1 puts Male A in Slot 1, Chunk 2 flips Slot 1 to Female B; even with matched order, a sign flip creates boundary clicks (Clinic Clip 5)</td>
+<td>Chunk 1 puts Male A in Slot 1, Chunk 2 flips Slot 1 to Female B; even with matched order, a sign flip creates boundary clicks (Group G07 Clip 5)</td>
 <td>Overlap-region waveform correlation matching plus least-squares polarity/gain calibration and cross-fading (§8.6)</td>
 </tr>
 </tbody>
@@ -858,15 +858,15 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 <p><strong>Bridging minimum mutual information in ICA to maximum likelihood</strong>: How do we write "make the separated outputs as statistically independent as possible" as an explicit cost? Information theory measures dependence through <strong>mutual information</strong>. For linear demixing $\vec y=\mathbf W\vec x$, expanding mutual information into differential entropies and applying the complex linear-transform volume rule ($|\det\mathbf W|^2$ scaling adds $2\ln|\det\mathbf W|$ to entropy) gives:</p>
 <p>$$I(y_1,\dots,y_M)=\sum_{n=1}^{M}H(y_n)-H(\vec y)=\sum_{n=1}^{M}H(y_n)-H(\vec x)-2\ln|\det\mathbf W|.$$</p>
 <p>Because the mixture entropy $H(\vec x)$ does not depend on $\mathbf W$, <strong>minimizing output mutual information is equivalent to minimizing the sum of marginal entropies minus the log-determinant volume barrier</strong>. Replacing unknown marginal entropy $H(y_n)$ with a heavy-tailed negative log-prior $-\ln p(y_n)$ yields maximum-likelihood ICA: the prior drives each output toward sparse non-Gaussian speech, while $-2\ln|\det\mathbf W|$ prevents rows from collapsing onto the same speaker.</p>
-<p>In classical <strong>frequency-domain ICA (FD-ICA)</strong>, minimizing this cost independently at each bin leaves cross-frequency permutations unaligned (when repair fails, you hear the torn spectrum of Clinic Clip 4). The classic two-stage alignment of <a href="https://doi.org/10.1109/TSA.2004.832994">Sawada et al. (<em>IEEE TSAP</em>, 2004)</a> first infers DOA cues from inter-channel phase ratios of $\hat{\mathbf A}_f=\mathbf W_f^{-1}$ across mid-to-high bins, then resolves ambiguous low-frequency or aliased high-frequency bins via cross-frequency envelope correlation $|y_{nf}(t)|$.</p>
+<p>In classical <strong>frequency-domain ICA (FD-ICA)</strong>, minimizing this cost independently at each bin leaves cross-frequency permutations unaligned (when repair fails, you hear the torn spectrum of Group G07 Clip 4). The classic two-stage alignment of <a href="https://doi.org/10.1109/TSA.2004.832994">Sawada et al. (<em>IEEE TSAP</em>, 2004)</a> first infers DOA cues from inter-channel phase ratios of $\hat{\mathbf A}_f=\mathbf W_f^{-1}$ across mid-to-high bins, then resolves ambiguous low-frequency or aliased high-frequency bins via cross-frequency envelope correlation $|y_{nf}(t)|$.</p>
 <p>Rather than minimizing single-bin mutual information and patching permutations afterward, <strong>AuxIVA</strong> replaces scalar $y_{nf}$ with a broadband source vector $\bar{\vec y}_n$ so cross-frequency envelope co-modulation sits directly inside the likelihood objective.</p>
 <span id="sec-u-1aa1905f52" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d33a708483">Objective and Iterative Projection of AuxIVA</h3>
 <p><strong>AuxIVA (Auxiliary-function-based Independent Vector Analysis, Ono 2011)</strong> generalizes independent components from single bins to broadband source vectors. Back in our living room with Left Male A and Right Female B: whenever Male A articulates a syllable, his pitch fundamentals and upper harmonics rise together and fall together during pauses, while Female B follows her own independent rhythm. AuxIVA stacks all frequencies of speaker $n$ at frame $t$ into one broadband vector $\bar{\vec y}_n(t)=[y_{n1}(t),\dots,y_{nF}(t)]^\top\in\mathbb{C}^{F\times 1}$ (using an overbar to distinguish it from narrowband $\vec y_f(t)=\mathbf W_f\vec x_f(t)\in\mathbb{C}^{M\times 1}$) and derives step-size-free closed-form updates whose cost decreases monotonically under ideal model assumptions.</p>
 <p>Cross-frequency envelope dependence does not require linear correlation between complex bins. Taking $Y_1=Ae^{\mathrm{j}\Phi_1}$ and $Y_2=Ae^{\mathrm{j}\Phi_2}$ with independent uniform phases independent of shared amplitude $A$, we have $\mathbb{E}[Y_1Y_2^*]=0$, yet both bins share instantaneous power $A^2$ (when $A\in\{1,2\}$ equiprobably, power covariance is $9/4$), a co-fluctuation invisible to linear cross-covariance.</p>
 <p>In practice, batch AuxIVA iterates over an entire utterance while streaming versions use recursive covariances and ISS rank-1 updates. Heavy reverberation, highly synchronous multi-speaker envelopes, or short frame counts degrade separation due to model mismatch or finite-sample limits rather than loss of dry-speech independence.</p>
 <p><strong>Why does a complex linear map carry the squared Jacobian $|\det\mathbf W_f|^2$?</strong> Check a 1-D complex scalar $y=wx=(a+\mathrm{j}b)(u+\mathrm{j}v)=(au-bv)+\mathrm{j}(bu+av)$ first. Written on $\mathbb{R}^2$ as $\begin{bmatrix}a&-b\\b&a\end{bmatrix}\begin{bmatrix}u\\v\end{bmatrix}$, its area scaling factor is the determinant $a^2+b^2=|w|^2$: both real and imaginary axes stretch by $|w|$, so 2-D area scales by $|w|^2$.</p>
-<p data-track-tier="2"><strong>[★★ Advanced]</strong> For an $M$-channel complex map $\vec y_f=\mathbf W_f\vec x_f$ with real/imaginary split $\mathbf W_f=\mathbf W_{\mathrm{R}}+\mathrm{j}\mathbf W_{\mathrm{I}}$ ($\mathbf W_{\mathrm{R}},\mathbf W_{\mathrm{I}}\in\mathbb{R}^{M\times M}$), the real $2M\times 2M$ Jacobian on $\mathbb{C}^M\cong\mathbb{R}^{2M}$ is $\mathbf J_{\mathbb{R}}=\begin{bmatrix}\mathbf W_{\mathrm{R}}&-\mathbf W_{\mathrm{I}}\\\mathbf W_{\mathrm{I}}&\mathbf W_{\mathrm{R}}\end{bmatrix}$. Conjugating by the unit-determinant block matrix $\mathbf P$ below makes it block-triangular:</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>[★★ Advanced]</strong> For an $M$-channel complex map $\vec y_f=\mathbf W_f\vec x_f$ with real/imaginary split $\mathbf W_f=\mathbf W_{\mathrm{R}}+\mathrm{j}\mathbf W_{\mathrm{I}}$ ($\mathbf W_{\mathrm{R}},\mathbf W_{\mathrm{I}}\in\mathbb{R}^{M\times M}$), the real $2M\times 2M$ Jacobian on $\mathbb{C}^M\cong\mathbb{R}^{2M}$ is $\mathbf J_{\mathbb{R}}=\begin{bmatrix}\mathbf W_{\mathrm{R}}&-\mathbf W_{\mathrm{I}}\\\mathbf W_{\mathrm{I}}&\mathbf W_{\mathrm{R}}\end{bmatrix}$. Conjugating by the unit-determinant block matrix $\mathbf P$ below makes it block-triangular:</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 \mathbf P\mathbf J_{\mathbb{R}}\mathbf P^{-1}
 &=\begin{bmatrix}\mathbf I_M&\mathrm{j}\mathbf I_M\\
   \mathbf 0&\mathbf I_M\end{bmatrix}
@@ -883,21 +883,21 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 \det\mathbf J_{\mathbb{R}}
 &=\det(\mathbf W_f)\det(\mathbf W_f^*)=|\det\mathbf W_f|^2.
 \end{aligned}$$</p>
-<p>Now turn the mutual-information bridge into an explicit negative log-likelihood over $T$ frames. Adopting the spherical complex Laplace prior $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$ with scale convention $\sigma=1/2$ introduces the factor $2$ in $\exp(-2r_n)$, where the broadband $\ell_2$ norm $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ binds all frequencies of speaker $n$ together.</p>
-<p>By independence across frames and sources together with per-bin change of variables $p(\{\vec x_f(t)\}_f)=\prod_{n=1}^M p(\bar{\vec y}_n(t))\cdot\prod_{f=1}^F|\det\mathbf W_f|^2$, taking $-\frac{1}{T}\sum_{t=1}^T\ln p(\{\vec x_f(t)\}_f)$ and dropping constants yields:</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1">Now turn the mutual-information bridge into an explicit negative log-likelihood over $T$ frames. Adopting the spherical complex Laplace prior $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$ with scale convention $\sigma=1/2$ introduces the factor $2$ in $\exp(-2r_n)$, where the broadband $\ell_2$ norm $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ binds all frequencies of speaker $n$ together.</p>
+<p data-track-tier="2" data-track-group="tgrp-1">By independence across frames and sources together with per-bin change of variables $p(\{\vec x_f(t)\}_f)=\prod_{n=1}^M p(\bar{\vec y}_n(t))\cdot\prod_{f=1}^F|\det\mathbf W_f|^2$, taking $-\frac{1}{T}\sum_{t=1}^T\ln p(\{\vec x_f(t)\}_f)$ and dropping constants yields:</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 -\frac{1}{T}\sum_{t=1}^T\ln p\bigl(\{\vec x_f(t)\}_f\bigr)
 &=\frac{2}{T}\sum_{n,t}r_n(t)
  -\frac{1}{T}\cdot T\sum_f 2\ln|\det\mathbf W_f|+\mathrm{const}.
 \end{aligned}$$</p>
-<p>Because the Jacobian sum is identical across all $T$ frames, the factor $T$ cancels cleanly against $1/T$, producing the AuxIVA objective:</p>
-<p id="eq-8-7" class="equation-anchor">$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1">Because the Jacobian sum is identical across all $T$ frames, the factor $T$ cancels cleanly against $1/T$, producing the AuxIVA objective:</p>
+<p id="eq-8-7" class="equation-anchor" data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 -2\sum_f\ln|\det \mathbf W_f|.
 \end{aligned}\tag{8-7}$$</p>
-<p><strong>Term-by-term reading</strong>:</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>Term-by-term reading</strong>:</p>
+<ul data-track-tier="2" data-track-group="tgrp-1">
 <li><strong>Broadband envelope penalty $\frac{2}{T}\sum_{n,t}r_n(t)$</strong>: shares the dimension of output amplitude; coupling all bins of speaker $n$ inside one square root encourages synchronous bursts and discourages cross-frequency swaps.</li>
 <li><strong>Log-determinant volume barrier $-2\sum_f\ln|\det\mathbf W_f|$</strong>: dimensionless, with factor $2$ from 2-D complex area scaling $|\det\mathbf W_f|^2$; if any $\mathbf W_f$ approaches singularity or zero, $|\det\mathbf W_f|\to 0$ drives this term to $+\infty$.</li>
 </ul>
@@ -915,17 +915,17 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 <p>$$C_{\mathrm{swapped}}=4\sqrt{4.25}\approx8.246>7.071.$$</p>
 </li>
 </ol>
-<p>Without knowing who is Male A or Female B, the unsupervised cost selects the lower-cost aligned pairing ($7.071\lt 8.246$), actively penalizing frequency swaps like Clinic Clip 4. Geometrically, concave $\sqrt{\cdot}$ rewards concentrating synchronous bursts and penalizes smearing strong and weak bins across slots; if Male A and Female B talk and pause in lockstep, this margin shrinks (<a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono, 2011</a>).</p>
-<p data-track-tier="2"><strong>[★★ Advanced]</strong> <strong>From the broadband objective to step-size-free Iterative Projection (AuxIVA-IP)</strong>: With cross-frequency coupling clear, how do we optimize $\mathbf W_f$ reliably? Early IVA (Kim et al., 2006) optimized Eq. (8-7) via natural gradient descent with score vector $[\vec\varphi_f(\vec y_t)]_n=y_{nf}(t)/r_n(t)$ and step size $\mu>0$:</p>
-<p>$$\mathbf W_f\leftarrow\mathbf W_f+\mu\left(\mathbf I_M-\frac{1}{T}\sum_{t=1}^T\vec\varphi_f(\vec y_t)\vec y_f(t)^H\right)\mathbf W_f.$$</p>
-<p>Because speech spans wide dynamic ranges across frequency bands, tuning $\mu$ is fragile: too large diverges, too small crawls. AuxIVA applies Majorization–Minimization (MM; <a href="18_appendix-advanced-math.html#sec-18-4-4">Appendix C, §18.4.4</a>) to derive step-size-free <strong>Iterative Projection (IP)</strong>.</p>
-<p>Before generalizing to $M$ channels, a $2\times 2$ matrix $\mathbf W=\begin{bmatrix}\vec w_1^H\\\vec w_2^H\end{bmatrix}=\begin{bmatrix}w_{11}^*&w_{12}^*\\w_{21}^*&w_{22}^*\end{bmatrix}$ shows why differentiating $\ln|\det\mathbf W_f|$ row by row remains simple. Holding row $2$ fixed turns the determinant into a linear inner product in row $1$:</p>
-<p>$$\begin{aligned}
+<p>Without knowing who is Male A or Female B, the unsupervised cost selects the lower-cost aligned pairing ($7.071\lt 8.246$), actively penalizing frequency swaps like Group G07 Clip 4. Geometrically, concave $\sqrt{\cdot}$ rewards concentrating synchronous bursts and penalizes smearing strong and weak bins across slots; if Male A and Female B talk and pause in lockstep, this margin shrinks (<a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono, 2011</a>).</p>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>[★★ Advanced]</strong> <strong>From the broadband objective to step-size-free Iterative Projection (AuxIVA-IP)</strong>: With cross-frequency coupling clear, how do we optimize $\mathbf W_f$ reliably? Early IVA (Kim et al., 2006) optimized Eq. (8-7) via natural gradient descent with score vector $[\vec\varphi_f(\vec y_t)]_n=y_{nf}(t)/r_n(t)$ and step size $\mu>0$:</p>
+<p data-track-tier="2" data-track-group="tgrp-2">$$\mathbf W_f\leftarrow\mathbf W_f+\mu\left(\mathbf I_M-\frac{1}{T}\sum_{t=1}^T\vec\varphi_f(\vec y_t)\vec y_f(t)^H\right)\mathbf W_f.$$</p>
+<p data-track-tier="2" data-track-group="tgrp-2">Because speech spans wide dynamic ranges across frequency bands, tuning $\mu$ is fragile: too large diverges, too small crawls. AuxIVA applies Majorization–Minimization (MM; <a href="18_appendix-advanced-math.html#sec-18-4-4">Appendix C, §18.4.4</a>) to derive step-size-free <strong>Iterative Projection (IP)</strong>.</p>
+<p data-track-tier="2" data-track-group="tgrp-2">Before generalizing to $M$ channels, a $2\times 2$ matrix $\mathbf W=\begin{bmatrix}\vec w_1^H\\\vec w_2^H\end{bmatrix}=\begin{bmatrix}w_{11}^*&w_{12}^*\\w_{21}^*&w_{22}^*\end{bmatrix}$ shows why differentiating $\ln|\det\mathbf W_f|$ row by row remains simple. Holding row $2$ fixed turns the determinant into a linear inner product in row $1$:</p>
+<p data-track-tier="2" data-track-group="tgrp-2">$$\begin{aligned}
 \det\mathbf W &= w_{11}^*w_{22}^* - w_{12}^*w_{21}^* = \vec w_1^H\vec c_1,\\
 \vec c_1 &= \begin{bmatrix}w_{22}^*\\-w_{21}^*\end{bmatrix}.
 \end{aligned}$$</p>
-<p>Direct multiplication confirms $\vec w_2^H\vec c_1 = w_{21}^*w_{22}^* - w_{22}^*w_{21}^* = 0$. The cofactor vector $\vec c_1$ is strictly orthogonal to fixed row $2$, so keeping $|\vec w_1^H\vec c_1|$ large prevents row $1$ from collapsing onto row $2$. Now generalize to $M$ channels in three explicit steps:</p>
-<ol>
+<p data-track-tier="2" data-track-group="tgrp-2">Direct multiplication confirms $\vec w_2^H\vec c_1 = w_{21}^*w_{22}^* - w_{22}^*w_{21}^* = 0$. The cofactor vector $\vec c_1$ is strictly orthogonal to fixed row $2$, so keeping $|\vec w_1^H\vec c_1|$ large prevents row $1$ from collapsing onto row $2$. Now generalize to $M$ channels in three explicit steps:</p>
+<ol data-track-tier="2" data-track-group="tgrp-2">
 <li>
 <p><strong>Tangent majorization removes the square root</strong>: For any $u\ge 0$ and $u_0>0$, completing the square verifies the upper bound immediately:</p>
 <p>$$\frac{u}{\sqrt{u_0}}+\sqrt{u_0}-2\sqrt{u}
@@ -941,7 +941,7 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 <p>where $\mathbf V_{nf}\in\mathbb{C}^{M\times M}$ is the $1/r_n^{\mathrm{old}}(t)$-weighted Hermitian positive-definite observation covariance.</p>
 </li>
 <li>
-<p><strong>Laplace cofactor expansion along row $n$</strong>: Holding the other $M-1$ rows fixed, $(\mathbf W_f)_{nm}=(\vec w_{nf})_m^*$ yields:</p>
+<p><strong>Laplace cofactor expansion along row $n$</strong>: Holding the other $M-1$ rows fixed, by Eq. (8-6) we have $(\mathbf W_f)_{nm}=(\vec w_{nf})_m^*$, which yields:</p>
 <p>$$\det\mathbf W_f=\sum_{m=1}^M(\mathbf W_f)_{nm}C_{nm}=\vec w_{nf}^H\vec c_n,$$</p>
 <p>where $\vec c_n=[C_{n1},\dots,C_{nM}]^\top$ holds the unconjugated cofactors of row $n$ (column $n$ of $\operatorname{adj}(\mathbf W_f)$), independent of $\vec w_{nf}$. Denoting the pre-update matrix by $\mathbf W_f^{\mathrm{old}}$, column $n$ of $\mathbf W_f^{\mathrm{old}}\operatorname{adj}(\mathbf W_f^{\mathrm{old}})=(\det\mathbf W_f^{\mathrm{old}})\mathbf I_M$ gives:</p>
 <p>$$\mathbf W_f^{\mathrm{old}}\vec c_n=(\det\mathbf W_f^{\mathrm{old}})\,\vec e_n.$$</p>
@@ -969,29 +969,29 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 <p>Normalizing $\vec w_{nf}=\vec u/\sqrt{\vec u^H\mathbf V_{nf}\vec u}$ enforces $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$ up to an arbitrary unit-modulus phase $e^{\mathrm{j}\theta}$, which does not affect $|\det\mathbf W_f|$.</p>
 </li>
 </ol>
-<p>Sanity check: when $\mathbf W_f^{\mathrm{old}}=\mathbf I_M$ and $\mathbf V_{nf}=\mathbf I_M$, the formula returns $\vec u=\vec e_n$ and $\vec w_{nf}=\vec e_n$, preserving orthonormality. Under the unit-scale Laplace prior, $y_{nf}(t)$ and $r_n(t)$ are dimensionless, so $\mathbf V_{nf}$ has input-power dimension $[x]^2$ and $\vec w_{nf}$ has inverse-amplitude dimension $[x]^{-1}$, making $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$ strictly dimensionless. Collecting all four steps gives the Iterative Projection (IP) rule ($t=1,\dots,T$):</p>
-<p id="eq-8-8" class="equation-anchor">$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-2">Sanity check: when $\mathbf W_f^{\mathrm{old}}=\mathbf I_M$ and $\mathbf V_{nf}=\mathbf I_M$, the formula returns $\vec u=\vec e_n$ and $\vec w_{nf}=\vec e_n$, preserving orthonormality. Under the unit-scale Laplace prior, $y_{nf}(t)$ and $r_n(t)$ are dimensionless, so $\mathbf V_{nf}$ has input-power dimension $[x]^2$ and $\vec w_{nf}$ has inverse-amplitude dimension $[x]^{-1}$, making $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$ strictly dimensionless. Collecting all four steps gives the Iterative Projection (IP) rule ($t=1,\dots,T$):</p>
+<p id="eq-8-8" class="equation-anchor" data-track-tier="2" data-track-group="tgrp-2">$$\begin{aligned}
 r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 \mathbf V_{nf}&=\frac{1}{T}\sum_{t=1}^{T}
 \frac{1}{r_n(t)}\vec x_f(t)\vec x_f^H(t),\\
 \vec u&=(\mathbf W_f\mathbf V_{nf})^{-1}\vec e_n,\\
 \vec w_{nf}&=\frac{\vec u}{\sqrt{\vec u^H \mathbf V_{nf}\vec u}}.
 \end{aligned}\tag{8-8}$$</p>
-<p><strong>Term-by-term reading</strong> (see <a href="18_appendix-advanced-math.html#sec-18-4-4">Appendix C, §18.4.4, Fig. 122(a)</a> for the MM tangent-bowl descent picture):</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>Term-by-term reading</strong> (see <a href="18_appendix-advanced-math.html#sec-18-4-4">Appendix C, §18.4.4, Fig. 122(a)</a> for the MM tangent-bowl descent picture):</p>
+<ul data-track-tier="2" data-track-group="tgrp-2">
 <li>Line 1 ($r_n(t)$): broadband envelope of output $n$ at frame $t$, setting the per-frame inverse weight for the next sweep.</li>
 <li>Line 2 ($\mathbf V_{nf}\in\mathbb{C}^{M\times M}$): $1/r_n(t)$-weighted covariance that up-weights quiet frames of speaker $n$ so the filter nulls competing speakers.</li>
 <li>Line 3 ($\vec u$): solves the weighted cross-row orthogonality direction via a linear system without forming cofactors explicitly.</li>
 <li>Line 4 ($\vec w_{nf}$): normalizes $\vec u$ to unit weighted output power $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$, landing at the exact minimum of the current surrogate bowl.</li>
 </ul>
-<p><strong>Mini $2\times 2$ hand intuition</strong>: Starting from $\mathbf W=\mathbf I_2$ and $\mathbf V=[2,1;\ 1,2]$, solving $\mathbf W\mathbf V\vec u=\vec e_1$ yields $\vec u=[2/3,-1/3]^\top$, and dividing by $\sqrt{2/3}$ gives $\vec w=[\sqrt{2/3},\ -1/\sqrt{6}]^\top\approx[0.8165,\ -0.4082]^\top$. Notice $\vec w^\top\mathbf V\vec w=1$ while $\|\vec w\|_2^2=5/6$—IP normalizes weighted output power rather than Euclidean filter length (full steps and complex conjugate writeback in <a href="#e08-07">Exercises E08-07</a> and <a href="#e08-10">E08-10</a>).</p>
-<p>Follow two implementation rules: first, solve $(\mathbf W_f\mathbf V_{nf})\vec u=\vec e_n$ via a linear solver rather than explicit matrix inversion; second, immediately write $\vec w_{nf}^H$ back into row $n$ of $\mathbf W_f$ before solving for row $n+1$. Updating all rows simultaneously from a stale matrix breaks cofactor orthogonality (for $2r_n(t)$ vs. $r_n(t)$ conventions across libraries, see the <a href="research/02_aec_wpe_separation.html#bss">BSS Source Notes</a> and <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono, 2011</a>).</p>
-<p>Note that IP requires $\mathbf V_{nf}\succ\mathbf 0$ and invertible $\mathbf W_f$; collinear sources or extended silence make $\mathbf W_f\mathbf V_{nf}$ singular, requiring diagonal loading or skipping updates.</p>
-<p>To accelerate single-row updates (<strong>IP1</strong>), Ono (IWAENC 2012) and <a href="https://doi.org/10.23919/Eusipco47968.2020.9287508">Nakashima et al. (EUSIPCO 2020)</a> developed <strong>Pairwise Iterative Projection (IP2)</strong>, which fixes $M-2$ rows and solves a closed-form $2\times 2$ generalized eigenvalue problem to update two rows jointly in fewer sweeps.</p>
-<p>Before stepping into faster ISS updates, ILRMA, and OverIVA, inspect Figure 151 to compare all three statistical BSS mechanisms side by side:</p>
-<p><a class="figure-original" tabindex="0" href="../figures_en/fig151_auxiva_ilrma_overiva_models.png"><img alt="Figure 151: Three statistical blind source separation models—AuxIVA cross-frequency coupling, ILRMA low-rank NMF timbre model, and OverIVA background subspace" src="../figures_en/fig151_auxiva_ilrma_overiva_models.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Reading Figure 151 from left to right (basis matrix $\mathbf T_n$ matches Eq. (8-10) below, while activation $\mathbf V_n$, rank $R$, and frame index $\ell$ in the diagram correspond to our text notation $\mathbf H_n$, $K$, and $t$):</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>Mini $2\times 2$ hand intuition</strong>: Starting from $\mathbf W=\mathbf I_2$ and $\mathbf V=[2,1;\ 1,2]$, solving $\mathbf W\mathbf V\vec u=\vec e_1$ yields $\vec u=[2/3,-1/3]^\top$, and dividing by $\sqrt{2/3}$ gives $\vec w=[\sqrt{2/3},\ -1/\sqrt{6}]^\top\approx[0.8165,\ -0.4082]^\top$. Notice $\vec w^\top\mathbf V\vec w=1$ while $\|\vec w\|_2^2=5/6$—IP normalizes weighted output power rather than Euclidean filter length (full steps and complex conjugate writeback in <a href="#e08-07">Exercises E08-07</a> and <a href="#e08-10">E08-10</a>).</p>
+<p data-track-tier="2" data-track-group="tgrp-2">Follow two implementation rules: first, solve $(\mathbf W_f\mathbf V_{nf})\vec u=\vec e_n$ via a linear solver rather than explicit matrix inversion; second, immediately write $\vec w_{nf}^H$ back into row $n$ of $\mathbf W_f$ before solving for row $n+1$. Updating all rows simultaneously from a stale matrix breaks cofactor orthogonality (for $2r_n(t)$ vs. $r_n(t)$ conventions across libraries, see the <a href="research/02_aec_wpe_separation.html#bss">BSS Source Notes</a> and <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono, 2011</a>).</p>
+<p data-track-tier="2" data-track-group="tgrp-2">Note that IP requires $\mathbf V_{nf}\succ\mathbf 0$ and invertible $\mathbf W_f$; collinear sources or extended silence make $\mathbf W_f\mathbf V_{nf}$ singular, requiring diagonal loading or skipping updates.</p>
+<p data-track-tier="2" data-track-group="tgrp-2">To accelerate single-row updates (<strong>IP1</strong>), Ono (IWAENC 2012) and <a href="https://doi.org/10.23919/Eusipco47968.2020.9287508">Nakashima et al. (EUSIPCO 2020)</a> developed <strong>Pairwise Iterative Projection (IP2)</strong>, which fixes $M-2$ rows and solves a closed-form $2\times 2$ generalized eigenvalue problem to update two rows jointly in fewer sweeps.</p>
+<p data-track-tier="2" data-track-group="tgrp-2">Before stepping into faster ISS updates, ILRMA, and OverIVA, inspect Figure 151 to compare all three statistical BSS mechanisms side by side:</p>
+<p data-track-tier="2" data-track-group="tgrp-2"><a class="figure-original" tabindex="0" href="../figures_en/fig151_auxiva_ilrma_overiva_models.png"><img alt="Figure 151: Three statistical blind source separation models—AuxIVA cross-frequency coupling, ILRMA low-rank NMF timbre model, and OverIVA background subspace" src="../figures_en/fig151_auxiva_ilrma_overiva_models.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p data-track-tier="2" data-track-group="tgrp-2">Reading Figure 151 from left to right (basis matrix $\mathbf T_n$ matches Eq. (8-10) below, while activation $\mathbf V_n$, rank $R$, and frame index $\ell$ in the diagram correspond to our text notation $\mathbf H_n$, $K$, and $t$):</p>
+<ul data-track-tier="2" data-track-group="tgrp-2">
 <li><strong>Fig. 151(a) AuxIVA</strong>: Binds per-bin ICA outputs across $f_1$–$f_5$ into one broadband envelope $r_n(t)$, eliminating frequency permutations via Male A's and Female B's distinct rhythms, though margins narrow under synchronized speech onsets.</li>
 <li><strong>Fig. 151(b) ILRMA</strong>: Factors each source's power spectrogram into low-rank timbral templates $\mathbf T_n$ and activations, separating Male A's deep formants from Female B's bright harmonics even during synchronous onsets under $M=N$.</li>
 <li><strong>Fig. 151(c) OverIVA</strong>: On arrays with $M>N$, runs non-Gaussian IVA updates only on the $N$ target rows while closing the $M-N$ background subspace via $[\mathbf J_f,\ -\mathbf I_{M-N}]$ to absorb diffuse noise and reverberation.</li>
@@ -1084,10 +1084,10 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 \oslash(\mathbf T_n^\top\mathbf D_n)}.
 \end{aligned}\tag{8-12}$$</p>
 <p><strong>Term-by-term reading</strong>: Here $\odot$, $\oslash$, squaring, and square roots act element-wise while juxtaposition denotes matrix multiplication. $\mathbf P_n\in\mathbb{R}_+^{F\times T}$ holds observed output powers $|y_{nft}|^2$, $\mathbf\Lambda_n=\mathbf T_n\mathbf H_n\in\mathbb{R}_+^{F\times T}$ holds NMF predictions, and $\mathbf U_n,\mathbf D_n$ collect the negative and positive gradient pieces (equal whenever $\mathbf\Lambda_n=\mathbf P_n$). Update $\mathbf T_n$ first, immediately recompute $\mathbf\Lambda_n=\mathbf T_n\mathbf H_n$ to refresh $\mathbf U_n,\mathbf D_n$, and then update $\mathbf H_n$: on the $2\times 2$ power matrix $[1,1;\ 9,9]$, one alternating sweep updates $\mathbf T$ to $[1,3]^\top$ and $\mathbf H$ to $[\sqrt{2},\sqrt{2}]$, steadily lowering the IS cost from $20\to 10.20\to 9.24$ (<a href="#e08-13">Exercise E08-13</a>).</p>
-<p data-track-tier="2"><strong>[★★ Advanced]</strong> <strong>Why does Eq. (8-12) wrap the multiplicative ratio inside a square root $\sqrt{\cdot}$?</strong></p>
-<p>For a fixed positive observation the Gaussian term $P/\lambda+\ln\lambda$ balances a convex pull ($1/\lambda$) against a concave pull ($\ln\lambda$). For $K=2$ bases at one bin with previous prediction $\lambda^{\mathrm{old}}=T_1^{\mathrm{old}}H_1+T_2^{\mathrm{old}}H_2$, assume both component contributions are positive and define their convex shares $\phi_1=T_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$ and $\phi_2=T_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$ ($\phi_1+\phi_2=1$). Writing $T_1H_1+T_2H_2=\phi_1\frac{T_1H_1}{\phi_1}+\phi_2\frac{T_2H_2}{\phi_2}$ lets Jensen's inequality decouple $T_1$ and $T_2$ cleanly.</p>
-<p>Dropping source index $n$ and fixing $\mathbf H$, define $\lambda_{ft}^{\mathrm{old}}=\sum_{k=1}^K T_{fk}^{\mathrm{old}}H_{kt}>0$ and convex weights $\phi_{fkt}=T_{fk}^{\mathrm{old}}H_{kt}/\lambda_{ft}^{\mathrm{old}}$ ($\sum_{k=1}^K\phi_{fkt}=1$). Three explicit steps derive the $\mathbf T$ update:</p>
-<ol>
+<p data-track-tier="2" data-track-group="tgrp-3"><strong>[★★ Advanced]</strong> <strong>Why does Eq. (8-12) wrap the multiplicative ratio inside a square root $\sqrt{\cdot}$?</strong></p>
+<p data-track-tier="2" data-track-group="tgrp-3">For a fixed positive observation the Gaussian term $P/\lambda+\ln\lambda$ balances a convex pull ($1/\lambda$) against a concave pull ($\ln\lambda$). For $K=2$ bases at one bin with previous prediction $\lambda^{\mathrm{old}}=T_1^{\mathrm{old}}H_1+T_2^{\mathrm{old}}H_2$, assume both component contributions are positive and define their convex shares $\phi_1=T_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$ and $\phi_2=T_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$ ($\phi_1+\phi_2=1$). Writing $T_1H_1+T_2H_2=\phi_1\frac{T_1H_1}{\phi_1}+\phi_2\frac{T_2H_2}{\phi_2}$ lets Jensen's inequality decouple $T_1$ and $T_2$ cleanly.</p>
+<p data-track-tier="2" data-track-group="tgrp-3">Dropping source index $n$ and fixing $\mathbf H$, define $\lambda_{ft}^{\mathrm{old}}=\sum_{k=1}^K T_{fk}^{\mathrm{old}}H_{kt}>0$ and convex weights $\phi_{fkt}=T_{fk}^{\mathrm{old}}H_{kt}/\lambda_{ft}^{\mathrm{old}}$ ($\sum_{k=1}^K\phi_{fkt}=1$). Three explicit steps derive the $\mathbf T$ update:</p>
+<ol data-track-tier="2" data-track-group="tgrp-3">
 <li>
 <p><strong>Convex reciprocal via Jensen's inequality</strong>: Because $u\mapsto 1/u$ is strictly convex on $u>0$,</p>
 <p>$$\begin{aligned}
@@ -1121,8 +1121,8 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
     =T_{fk}^{\mathrm{old}}\sqrt{\frac{[\mathbf U\mathbf H^\top]_{fk}}{[\mathbf D\mathbf H^\top]_{fk}}}.$$</p>
 </li>
 </ol>
-<p>Fixed-point check: when $\lambda_{ft}^{\mathrm{old}}=P_{ft}$, $U_{ft}=1/\lambda_{ft}^{\mathrm{old}}=D_{ft}$, so the square-root ratio equals $1$ and $T_{fk}$ remains unchanged. Swapping the roles of $\mathbf T$ and $\mathbf H^\top$ gives the $\mathbf H$ update symmetrically.</p>
-<p>Two numerical caveats apply in practice: any entry initialized to $0$ stays trapped at $0$ forever, and $\mathbf U_n$ divides by $\lambda_{ft}^2$, so strictly positive random initialization and a positive power floor are essential.</p>
+<p data-track-tier="2" data-track-group="tgrp-3">Fixed-point check: when $\lambda_{ft}^{\mathrm{old}}=P_{ft}$, $U_{ft}=1/\lambda_{ft}^{\mathrm{old}}=D_{ft}$, so the square-root ratio equals $1$ and $T_{fk}$ remains unchanged. Swapping the roles of $\mathbf T$ and $\mathbf H^\top$ gives the $\mathbf H$ update symmetrically.</p>
+<p data-track-tier="2" data-track-group="tgrp-3">Two numerical caveats apply in practice: any entry initialized to $0$ stays trapped at $0$ forever, and $\mathbf U_n$ divides by $\lambda_{ft}^2$, so strictly positive random initialization and a positive power floor are essential.</p>
 <span id="sec-u-90be0c3662" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b1819c593b" data-track-tier="2">Full-Rank Model and Wiener Reconstruction of MNMF [★★ Advanced]</h3>
 <p><strong>MNMF (Multichannel Nonnegative Matrix Factorization)</strong>. AuxIVA and ILRMA rely on an invertible square unmixing matrix $\mathbf W_f$; under <strong>underdetermined mixtures</strong> ($N>M$, e.g., $2$ living-room mics recording Male A, Female B, and a third guest C) or heavy reverberation where single-source covariances are no longer rank-one, square unmixing breaks down. MNMF drops $\mathbf W_f$ and builds a <strong>full-rank spatial covariance generative model</strong> for each source image $\vec c_{nft}\in\mathbb{C}^{M\times 1}$.</p>
 <p>Modeling independent source images as $\vec c_{nft}\sim\mathcal{CN}(\vec 0,\mathbf R_{nft})$ with $\mathbf R_{nft}=\lambda_{nft}\mathbf G_{nf}$ (constraining $\operatorname{tr}(\mathbf G_{nf})=1$ or $M$ to fix scalar ambiguity with $\lambda_{nft}$), the mixture $\vec x_{ft}=\sum_{n=1}^N\vec c_{nft}$ has total covariance $\mathbf R_{ft}=\sum_n\mathbf R_{nft}$ and negative log-likelihood:</p>
@@ -1377,7 +1377,7 @@ J_{\mathrm{cACG}}^+(\mathbf B\mid\mathbf B^{(r)})
 <p>Comparing both panels of Figure 153:</p>
 <ul>
 <li><strong>Fig. 153(a) cACGMM unit-sphere clustering</strong>: Radial normalization $\vec z=\vec Y/\|\vec Y\|_2$ pulls observations of varying loudness onto the unit circle, concentrating Male A and Female B into separate directional clusters while isotropic noise scatters along the lower arc.</li>
-<li><strong>Fig. 153(b) GSS boundary-miss failure</strong>: Speaker B begins speaking at $3.0\ \mathrm{s}$, yet a diarization miss sets $\pi_B=0$ across $3.0$–$4.2\ \mathrm{s}$, forcing B's voice to leak into Channel A while clipping B's onset. Practical systems pad diarization boundaries by $\pm 1$–$2\ \mathrm{s}$ or keep a tiny soft prior floor.</li>
+<li><strong>Fig. 153(b) GSS boundary-miss failure</strong>: Speaker B begins speaking at $3.0\ \mathrm{s}$, yet a diarization miss zeros the frame-level activity gate $a_B(t)=0$ across $3.0$–$4.2\ \mathrm{s}$ (driving that speaker's conditioned activation weight to zero in Eq. (8-19)), forcing B's voice to leak into Channel A while clipping B's onset. Practical systems pad diarization boundaries by $\pm 1$–$2\ \mathrm{s}$ or keep a tiny soft prior floor.</li>
 </ul>
 <p>Now practice Eq. (8-19) on two frames. Ordering classes as "Speaker 1, Speaker 2, Background," fix $\vec\pi=[0.5,\ 0.3,\ 0.2]^\top$ and let directional densities on both frames be $[2,\ 1,\ 1]$.</p>
 <p>On frame 1 only Speaker 1 talks ($a=[1,0,1]$): unnormalized scores are $[1,\ 0,\ 0.2]$ (sum $1.2$), yielding posteriors $[5/6,\ 0,\ 1/6]$. On frame 2 both pause ($a=[0,0,1]$): scores are $[0,0,0.2]$, normalizing cleanly to $[0,0,1]$—removing the permanent background class would zero the denominator here.</p>
@@ -1715,7 +1715,7 @@ s_2 & s_1\\
 <tr>
 <td><strong>4. End-to-End Waveform / Dual-Path</strong></td>
 <td>Conv-TasNet, DPRNN, SepFormer, S4M, MossFormer2</td>
-<td>$2\ \mathrm{ms}$ 1-D encoder + TCN / dual-path / SSM latent masking</td>
+<td>$2\ \mathrm{ms}$ 1-D encoder + temporal convolutional network (TCN) / dual-path / SSM latent masking</td>
 <td>Lowest encoding latency on near-field dry speech; steeper drop in heavy reverb; lock causal layer norm (<code>cLN</code>) for streaming</td>
 </tr>
 </tbody>
@@ -1808,7 +1808,7 @@ g_n&=\arg\min_{g\in\mathbb R}
 <li><strong>Fig. 38(b) Unaligned stitching</strong>: Across the gray $0.8$–$1.2\ \mathrm{s}$ overlap, Slot $0$'s $250\ \mathrm{Hz}$ target falls away as the $625\ \mathrm{Hz}$ interferer takes over, dropping full-stream SI-SDR to $\approx -3.34\ \mathrm{dB}$.</li>
 <li><strong>Fig. 38(c) Overlap-aligned stitching</strong>: Reordering and cross-fading keep Slot $0$ locked steadily onto $250\ \mathrm{Hz}$ for the full $2\ \mathrm{s}$, restoring $+20.00\ \mathrm{dB}$ SI-SDR.</li>
 </ul>
-<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">Correct permutation matching alone is not enough, however—<strong>cross-chunk polarity flips are just as audible</strong>. Revisit Clinic Clip 5 from §8.1 (<a href="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">CSS boundary polarity flip</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="CSS boundary polarity flip" src="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">Use the WAV link above to download.</audio>): even when Male A stays locked in the same slot across every $0.6\ \mathrm{s}$ block, unaligned sign flips inject $5$ crisp clicks at $0.6, 1.2, 1.8, 2.4,$ and $3.0\ \mathrm{s}$.</p>
+<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">Correct permutation matching alone is not enough, however—<strong>cross-chunk polarity flips are just as audible</strong>. Revisit Group G07 Clip 5 from §8.1 (<a href="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">CSS boundary polarity flip</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="CSS boundary polarity flip" src="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">Use the WAV link above to download.</audio>): even when Male A stays locked in the same slot across every $0.6\ \mathrm{s}$ block, unaligned sign flips inject $5$ crisp clicks at $0.6, 1.2, 1.8, 2.4,$ and $3.0\ \mathrm{s}$.</p>
 <p>Algebraically, let $r=(t-0.8)/0.4\in[0,1]$ be the linear fade progress across $[0.8,1.2)\ \mathrm{s}$ (weights $1-r$ and $r$). If Chunk $2$ has the right slot order yet arrives scaled by $-2$, naive cross-fading yields envelope $(1-r)\cdot 1+r\cdot(-2)=1-3r$, crossing zero at $r=1/3$ ($\approx 0.933\ \mathrm{s}$). Flipping polarity alone yields $1+r$ (still a $+6\ \mathrm{dB}$ jump); only removing DC and multiplying by least-squares scalar $g_n=-1/2$ holds the envelope flat at $1$, as shown in Figure 71 (<a href="#e08-24">Exercise E08-24</a>, Eqs. (8-39)–(8-40)):</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig71_css_polarity_gain.png"><img alt="Figure 71: Cross-chunk polarity and gain jump correction after slot alignment and relative error comparison" src="../figures_en/fig71_css_polarity_gain.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>The four panels of Figure 71 contrast three overlap treatments:</p>

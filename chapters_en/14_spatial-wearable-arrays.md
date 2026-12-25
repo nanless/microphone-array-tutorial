@@ -6,6 +6,8 @@
 
 ## Chapter 14: Spatial Sound Field Capture, Parametric Coding, and Wearable Arrays
 
+> **Dual-Track Reading Guide**: Unmarked subsections form the core track—walking through tetrahedral FOA encoding, head-tracked rotation and DirAC, wearable BSM-MagLS and reference mixing, and wind-robust air–bone fusion plus microsecond Hear-Through. Subsections marked `[★★ Advanced]` or `[★★★ Specialized]` house real-SH and SN3D/ACN conventions, open/rigid-sphere modal weights, the diffuseness bound proof, HOA $\max\text{-}r_E$ decoding, alternating-projection monotonic descent, HOA/BSM-MagLS comparison, and cross-modal MVDR/MMSE derivations; skip them on a first pass and return on demand.
+
 <a name="sec-14-1"></a>
 
 ### 14.1 From Mono Speech Enhancement to Panoramic Spatial Capture and Wearable Audition

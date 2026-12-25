@@ -44,28 +44,95 @@ UNIT_SUFFIX_RULES: tuple[tuple[str, str], ...] = (
 
 # Priority substrings to surface the most informative scalar metrics first
 PRIORITY_METRIC_TOKENS: tuple[str, ...] = (
-    "gain",
-    "snr",
     "sisdr",
     "si_sdr",
+    "snr",
     "erle",
-    "doa",
-    "angle",
-    "tau",
-    "tdoa",
+    "wng",
+    "drr",
+    "t60",
+    "rt60",
+    "der",
+    "wer",
+    "rmse",
+    "nmse",
+    "mse",
     "error",
     "err",
+    "gain",
+    "doa",
+    "azimuth",
+    "angle",
+    "ild",
+    "ipd",
+    "itd",
+    "tau",
+    "tdoa",
+    "delay",
     "residual",
     "cond",
-    "mse",
-    "nmse",
-    "rmse",
     "ratio",
     "power",
+    "loss",
+    "score",
     "rtf",
     "latency",
+    "cosine",
     "pass",
     "ok",
+)
+
+# Low-value configuration/packaging metadata keys to demote below real metrics
+LOW_VALUE_METADATA_EXACT: frozenset[str] = frozenset(
+    {
+        "hop_length",
+        "n_fft",
+        "pcm_scale_divisor",
+        "schema_version",
+        "sample_rate_hz",
+        "samples_per_channel",
+        "sample_width_bytes",
+        "channels",
+        "samples",
+        "num_points",
+        "control_fft_length",
+        "stft_center",
+        "center",
+        "window_length",
+        "frame_length",
+        "seed",
+        "duration_s",
+        "export_duration_s",
+        "tail_duration_s",
+        "linear_fade_duration_s",
+        "mse_integer_denominator",
+        "gain_fitting",
+        "frame_dur_s",
+        "scoring_samples",
+        "residual_delay_samples",
+        "unaligned_common_delay_samples",
+        "aligned_common_delay_samples",
+        "source_frames",
+        "direct_frames",
+        "full_frames",
+        "iteration",
+        "peak_index",
+    }
+)
+
+LOW_VALUE_METADATA_PREFIXES: tuple[str, ...] = (
+    "common_export_gain",
+    "audio_group_is_independent",
+)
+
+LOW_VALUE_METADATA_SUFFIXES: tuple[str, ...] = (
+    "_denominator",
+    "_sha256",
+    "_duration_s",
+)
+
+PHYSICAL_UNITS: frozenset[str] = frozenset(
+    {"dB", "dB re 1", "Hz", "kHz", "°", "rad", "ms", "μs", "%", "m/s", "cm", "mm", "s", "m"}
 )
 
 
@@ -287,12 +354,80 @@ def _render_table(headers: list[str], rows: list[list[str]], align_right: set[in
     return "\n".join(lines)
 
 
-def _metric_priority(key: str) -> tuple[int, str]:
-    low = key.lower()
+def _is_low_value_metadata(key: str) -> bool:
+    leaf = key.split(".")[-1].lower()
+    if leaf in LOW_VALUE_METADATA_EXACT:
+        return True
+    if any(leaf.startswith(prefix) for prefix in LOW_VALUE_METADATA_PREFIXES):
+        return True
+    if any(leaf.endswith(suffix) for suffix in LOW_VALUE_METADATA_SUFFIXES):
+        return True
+    if "manifest" in leaf:
+        return True
+    return False
+
+
+def _metric_priority(
+    key: str,
+    val: Any = 0.0,
+    *,
+    from_list: bool = False,
+) -> tuple[int, int, int, int, int, str]:
+    leaf = key.split(".")[-1].lower()
+    full_low = key.lower()
+    depth = key.count(".")
+    list_rank = 1 if from_list else 0
+
+    if _is_low_value_metadata(key):
+        return (4, list_rank, len(PRIORITY_METRIC_TOKENS), 1, depth, full_low)
+
+    unit = infer_unit(leaf)
+    has_unit = unit in PHYSICAL_UNITS
+    unit_rank = 0 if has_unit else 1
+
+    token_rank = len(PRIORITY_METRIC_TOKENS)
     for rank, token in enumerate(PRIORITY_METRIC_TOKENS):
-        if token in low:
-            return (rank, low)
-    return (len(PRIORITY_METRIC_TOKENS), low)
+        if token in leaf:
+            token_rank = rank
+            break
+    if token_rank == len(PRIORITY_METRIC_TOKENS):
+        for rank, token in enumerate(PRIORITY_METRIC_TOKENS):
+            if token in full_low:
+                token_rank = rank
+                break
+
+    if isinstance(val, bool):
+        tier = 2 if token_rank < len(PRIORITY_METRIC_TOKENS) else 3
+        return (tier, list_rank, token_rank, unit_rank, depth, full_low)
+
+    if has_unit and token_rank < len(PRIORITY_METRIC_TOKENS):
+        tier = 0
+    elif has_unit or token_rank < len(PRIORITY_METRIC_TOKENS):
+        tier = 1
+    else:
+        tier = 2
+    return (tier, list_rank, token_rank, unit_rank, depth, full_low)
+
+
+def _display_key(full_key: str, selected_keys: list[str]) -> str:
+    """Return leaf key when unique among selected items, else parent.leaf for disambiguation."""
+    parts = full_key.split(".")
+    leaf = parts[-1]
+    if sum(1 for k in selected_keys if k.split(".")[-1] == leaf) <= 1:
+        return leaf
+    if len(parts) >= 2:
+        parent_leaf = f"{parts[-2]}.{leaf}"
+        if (
+            sum(
+                1
+                for k in selected_keys
+                if len(k.split(".")) >= 2
+                and f"{k.split('.')[-2]}.{k.split('.')[-1]}" == parent_leaf
+            )
+            <= 1
+        ):
+            return parent_leaf
+    return full_key
 
 
 def _extract_highlights(data: Any, max_items: int = 3) -> tuple[str, bool]:
@@ -304,40 +439,69 @@ def _extract_highlights(data: Any, max_items: int = 3) -> tuple[str, bool]:
             truncated = True
         return text, truncated
 
-    scalars: list[tuple[str, Any]] = []
-    compact_lists: list[tuple[str, Any]] = []
+    scalars: list[tuple[str, Any, bool]] = []
+    compact_lists: list[tuple[str, Any, bool]] = []
     array_summaries: list[tuple[str, str]] = []
 
-    def _collect(mapping: Mapping[str, Any], prefix: str = "", depth: int = 0) -> None:
+    def _collect(
+        mapping: Mapping[str, Any],
+        prefix: str = "",
+        depth: int = 0,
+        max_depth: int = 2,
+        from_list: bool = False,
+    ) -> None:
         nonlocal truncated
         for k, v in mapping.items():
             full_key = f"{prefix}.{k}" if prefix else str(k)
             if isinstance(v, (bool, int, float)):
-                scalars.append((full_key, v))
+                scalars.append((full_key, v, from_list))
             elif isinstance(v, list):
                 s = summarize_value(v, key=full_key)
-                if "[array " in s or "[matrix " in s or "[list " in s:
+                if v and isinstance(v[0], Mapping):
+                    truncated = True
+                    array_summaries.append((full_key, s))
+                    if not from_list and depth <= 1:
+                        _collect(
+                            v[0],
+                            f"{full_key}[0]",
+                            depth=depth + 1,
+                            max_depth=depth + 3,
+                            from_list=True,
+                        )
+                elif "[array " in s or "[matrix " in s or "[list " in s:
                     truncated = True
                     array_summaries.append((full_key, s))
                 else:
-                    compact_lists.append((full_key, v))
-            elif isinstance(v, Mapping) and depth < 1:
-                _collect(v, full_key, depth + 1)
+                    compact_lists.append((full_key, v, from_list))
+            elif isinstance(v, Mapping) and depth < max_depth:
+                _collect(v, full_key, depth + 1, max_depth=max_depth, from_list=from_list)
             elif isinstance(v, Mapping):
                 truncated = True
 
     _collect(data)
-    scalars.sort(key=lambda item: _metric_priority(item[0]))
+    scalars.sort(key=lambda item: _metric_priority(item[0], item[1], from_list=item[2]))
+    compact_lists.sort(key=lambda item: _metric_priority(item[0], item[1], from_list=item[2]))
+
+    good_scalars = [(k, v) for k, v, _ in scalars if not _is_low_value_metadata(k)]
+    fallback_scalars = [(k, v) for k, v, _ in scalars if _is_low_value_metadata(k)]
+    good_lists = [(k, v) for k, v, _ in compact_lists if not _is_low_value_metadata(k)]
+    fallback_lists = [(k, v) for k, v, _ in compact_lists if _is_low_value_metadata(k)]
+
+    selected: list[tuple[str, Any]] = []
+    for bucket in (good_scalars, good_lists, fallback_scalars, fallback_lists):
+        if len(selected) >= max_items:
+            break
+        for item in bucket:
+            if len(selected) >= max_items:
+                break
+            selected.append(item)
+
     chosen: list[str] = []
-
-    for k, v in scalars[:max_items]:
-        short_k = k.split(".")[-1]
-        chosen.append(f"{short_k}={summarize_value(v, key=k)}")
-
-    if len(chosen) < max_items:
-        for k, v in compact_lists[: max_items - len(chosen)]:
-            short_k = k.split(".")[-1]
-            chosen.append(f"{short_k}={summarize_value(v, key=k)}")
+    if selected:
+        selected_keys = [k for k, _ in selected]
+        for k, v in selected:
+            label = _display_key(k, selected_keys)
+            chosen.append(f"{label}={summarize_value(v, key=k)}")
 
     if not chosen and array_summaries:
         k, s = array_summaries[0]
@@ -368,23 +532,26 @@ def format_exercise_list(
     *,
     english: bool = False,
 ) -> str:
-    has_distinct_en = any(e.title_en != e.title_zh for e in entries)
-    if has_distinct_en:
-        headers = (
-            ["ID", "Topic (ZH)", "Topic (EN)"]
-            if english
-            else ["题号", "中文主题", "英文主题"]
-        )
+    if english:
+        headers = ["ID", "Topic"]
         rows = [
-            [e.exercise_id, _truncate_display(e.title_zh, 40), _truncate_display(e.title_en, 42)]
+            [e.exercise_id, _truncate_display(e.title_en, 66)]
             for e in entries
         ]
     else:
-        headers = ["ID", "Topic"] if english else ["题号", "主题摘要"]
-        rows = [
-            [e.exercise_id, _truncate_display(e.title_en if english else e.title_zh, 66)]
-            for e in entries
-        ]
+        has_distinct_en = any(e.title_en != e.title_zh for e in entries)
+        if has_distinct_en:
+            headers = ["题号", "中文主题", "英文主题"]
+            rows = [
+                [e.exercise_id, _truncate_display(e.title_zh, 40), _truncate_display(e.title_en, 42)]
+                for e in entries
+            ]
+        else:
+            headers = ["题号", "主题摘要"]
+            rows = [
+                [e.exercise_id, _truncate_display(e.title_zh, 66)]
+                for e in entries
+            ]
     header_line = f"{chapter_label} ({len(entries)} exercises)" if english else f"{chapter_label}（共 {len(entries)} 题）"
     return f"{header_line}\n{_render_table(headers, rows)}"
 
@@ -485,6 +652,8 @@ def format_single_exercise(
     )
     if truncated and not english:
         hint = "提示：长数组已折叠显示长度与极值；追加 --json 参数可输出完整原始数组。"
+    elif truncated and english:
+        hint = "Tip: long arrays are folded to shape/min/max; pass --json for complete raw arrays."
     return f"{title}\n{_render_table(headers, rows)}\n{hint}"
 
 
@@ -493,21 +662,23 @@ def run_chapter_cli(
     exercises_map: Mapping[str, Any],
     run_all_fn: Callable[[], Any],
     argv: list[str] | None = None,
+    chapter_label_en: str | None = None,
 ) -> int:
     """Shared dual-track CLI runner for chapter exercise modules.
 
     Args:
-        chapter_label: Human-readable chapter title shown in table headers.
+        chapter_label: Human-readable chapter title shown in Chinese table headers.
         exercises_map: Mapping from exercise ID to title/callable/dict spec.
         run_all_fn: Zero-arg callable computing the full chapter payload.
         argv: Optional CLI argument list (defaults to sys.argv[1:]).
+        chapter_label_en: Optional English chapter title used when ``--en`` is set.
     """
     entries = _normalize_exercises_map(exercises_map)
     entry_by_id = {e.exercise_id: e for e in entries}
     id_lookup_ci = {e.exercise_id.upper(): e.exercise_id for e in entries}
 
     parser = argparse.ArgumentParser(
-        description=f"{chapter_label} — dual-track human summary & strict JSON CLI."
+        description=f"{chapter_label_en or chapter_label} — dual-track human summary & strict JSON CLI."
     )
     parser.add_argument(
         "--list",
@@ -532,13 +703,14 @@ def run_chapter_cli(
         help="Use English table headings and hints in human summary mode.",
     )
     args = parser.parse_args(argv)
+    active_label = (chapter_label_en or chapter_label) if args.en else chapter_label
 
     if args.list:
         if args.json:
             payload = serialize_strict_json(
                 {
                     "schema_version": 1,
-                    "chapter": chapter_label,
+                    "chapter": active_label,
                     "exercise_ids": [e.exercise_id for e in entries],
                     "titles": {e.exercise_id: e.title_zh for e in entries},
                     "titles_en": {e.exercise_id: e.title_en for e in entries},
@@ -546,7 +718,7 @@ def run_chapter_cli(
             )
             print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
         else:
-            print(format_exercise_list(chapter_label, entries, english=args.en))
+            print(format_exercise_list(active_label, entries, english=args.en))
         return 0
 
     if args.exercise is not None:
@@ -555,7 +727,7 @@ def run_chapter_cli(
             valid = ", ".join(e.exercise_id for e in entries[:8])
             suffix = ", ..." if len(entries) > 8 else ""
             print(
-                f"Unknown exercise ID {args.exercise!r} for {chapter_label}. "
+                f"Unknown exercise ID {args.exercise!r} for {active_label}. "
                 f"Available: {valid}{suffix}",
                 file=sys.stderr,
             )
@@ -566,7 +738,7 @@ def run_chapter_cli(
             single_data = serialize_strict_json(entry.runner())
             json_payload = {
                 "schema_version": 1,
-                "chapter": chapter_label,
+                "chapter": active_label,
                 "exercises": {canonical: single_data},
             }
         else:
@@ -590,7 +762,7 @@ def run_chapter_cli(
         else:
             print(
                 format_single_exercise(
-                    chapter_label, entry, canonical, single_data, english=args.en
+                    active_label, entry, canonical, single_data, english=args.en
                 )
             )
         return 0
@@ -602,5 +774,5 @@ def run_chapter_cli(
         return 0
 
     unwrapped = _unwrap_exercises_payload(raw_all, set(entry_by_id))
-    print(format_exercise_summary(chapter_label, entries, unwrapped, english=args.en))
+    print(format_exercise_summary(active_label, entries, unwrapped, english=args.en))
     return 0

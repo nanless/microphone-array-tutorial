@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 3 · Microphone Array Geometry · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="15e2a54e683e"><style>
+<meta name="source-digest" content="a37dfb5e820e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -721,27 +721,27 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
 <li><strong>3D non-coplanar array ($\operatorname{rank}(\mathbf G)=3$)</strong>: At least one microphone steps out of the plane so $\mathbf G$ achieves full column rank $3$, uniquely recovering $\vec u=-\mathbf G^+(c\vec\tau)$ from noiseless signed TDOAs, where $\mathbf G^+=(\mathbf G^\top\mathbf G)^{-1}\mathbf G^\top$ is the full-column-rank Moore–Penrose pseudoinverse (<a href="00_math-foundations.html#sec-0-3-3">Chapter 0 §0.3.3</a>).</li>
 </ul>
 <p>Engineering design cannot stop at algebraic full rank; we also must check <strong>numerical conditioning</strong>. Picture a tripod on a flat tabletop (coplanar, $\operatorname{rank}(\mathbf G)=2$): lifting a fourth sensor onto a $4\ \mathrm{cm}$ wooden block breaks upper/lower mirroring cleanly. Slipping just a few sheets of <strong>A4 paper</strong> ($0.4\ \mathrm{mm}$ thick) underneath still yields algebraic rank $3$, yet the condition number balloons $100\times$ so a $1\ \mathrm{\mu s}$ TDOA jitter distorts the normal component wildly or pushes it outside $[-1,1]$ (dissected in §3.2.1 Figure 46 and <a href="#e03-14">Exercise E03-14</a> across $h=0,40,4,0.4\ \mathrm{mm}$).</p>
-<p data-track-tier="2"><strong>[★★ Advanced] Geometric Fisher Information Tensor for Arrival-Time Errors (Beginners may skip to the three-layout comparison)</strong></p>
-<p>The baseline matrix also determines how timing errors amplify into direction errors. First, if $\mathbf G$ has full column rank and the $M-1$ TDOA errors are zero-mean with covariance $\sigma_\tau^2\mathbf I_{M-1}$, then the unconstrained linear least-squares estimate $\hat{\vec u}_{\mathrm{lin}}=-c(\mathbf G^\top\mathbf G)^{-1}\mathbf G^\top\hat{\vec\tau}$ is a linear map of the error vector and has covariance $c^2\sigma_\tau^2(\mathbf G^\top\mathbf G)^{-1}$—requiring no Gaussian assumption.</p>
-<p>Next, suppose timing errors originate from independent zero-mean Gaussian <strong>per-sensor TOA</strong> errors $t_m=t_{m,\mathrm{true}}+e_m$ of common variance $\sigma_t^2>0$. Every relative delay $\tau_{m0}=t_m-t_0$ subtracts the same reference error $e_0$, giving diagonal variance $\operatorname{Var}(e_m-e_0)=2\sigma_t^2$ and off-diagonal covariance $\operatorname{Cov}(e_m-e_0,e_k-e_0)=\operatorname{Var}(e_0)=\sigma_t^2$. Hence the TDOA covariance has rank-one structure $\boldsymbol{\Sigma}_\tau=\sigma_t^2(\mathbf I_{M-1}+\vec 1\vec 1^\top)$.</p>
-<p>Applying Sherman–Morrison (<a href="00_math-foundations.html#sec-0-3-4">Chapter 0 §0.3.4</a>), verify the inverse directly by multiplication:</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>[★★ Advanced] Geometric Fisher Information Tensor for Arrival-Time Errors (Beginners may skip to the three-layout comparison)</strong></p>
+<p data-track-tier="2" data-track-group="tgrp-1">The baseline matrix also determines how timing errors amplify into direction errors. First, if $\mathbf G$ has full column rank and the $M-1$ TDOA errors are zero-mean with covariance $\sigma_\tau^2\mathbf I_{M-1}$, then the unconstrained linear least-squares estimate $\hat{\vec u}_{\mathrm{lin}}=-c(\mathbf G^\top\mathbf G)^{-1}\mathbf G^\top\hat{\vec\tau}$ is a linear map of the error vector and has covariance $c^2\sigma_\tau^2(\mathbf G^\top\mathbf G)^{-1}$—requiring no Gaussian assumption.</p>
+<p data-track-tier="2" data-track-group="tgrp-1">Next, suppose timing errors originate from independent zero-mean Gaussian <strong>per-sensor TOA</strong> errors $t_m=t_{m,\mathrm{true}}+e_m$ of common variance $\sigma_t^2>0$. Every relative delay $\tau_{m0}=t_m-t_0$ subtracts the same reference error $e_0$, giving diagonal variance $\operatorname{Var}(e_m-e_0)=2\sigma_t^2$ and off-diagonal covariance $\operatorname{Cov}(e_m-e_0,e_k-e_0)=\operatorname{Var}(e_0)=\sigma_t^2$. Hence the TDOA covariance has rank-one structure $\boldsymbol{\Sigma}_\tau=\sigma_t^2(\mathbf I_{M-1}+\vec 1\vec 1^\top)$.</p>
+<p data-track-tier="2" data-track-group="tgrp-1">Applying Sherman–Morrison (<a href="00_math-foundations.html#sec-0-3-4">Chapter 0 §0.3.4</a>), verify the inverse directly by multiplication:</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 &\left(\mathbf I_{M-1}+\vec 1\vec 1^\top\right)
 \left(\mathbf I_{M-1}-\frac1M\vec 1\vec 1^\top\right)\\
 &\qquad=\mathbf I_{M-1}+\left(1-\frac1M-\frac{M-1}{M}\right)\vec 1\vec 1^\top
 =\mathbf I_{M-1},
 \end{aligned}$$</p>
-<p>so $\boldsymbol{\Sigma}_\tau^{-1}=\sigma_t^{-2}(\mathbf I_{M-1}-\frac1M\vec 1\vec 1^\top)$. Substituting this into the <strong>unconstrained $\mathbb{R}^3$</strong> Gaussian Fisher information matrix (<a href="00_math-foundations.html#sec-0-5">Chapter 0 §0.5</a>) treats $\vec u\in\mathbb{R}^3$ as a free 3D vector prior to projecting onto the tangent plane of the unit sphere $\|\vec u\|_2=1$.</p>
-<p>To expand $\mathbf G^\top\boldsymbol{\Sigma}_\tau^{-1}\mathbf G$ without skipping steps, note that row $m$ of $\mathbf G$ is $(\vec r_m-\vec r_0)^\top$ ($m=1,\dots,M-1$) while the $m=0$ term $\vec r_0-\vec r_0=\vec 0$ contributes zero, so we can include $m=0$:</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1">so $\boldsymbol{\Sigma}_\tau^{-1}=\sigma_t^{-2}(\mathbf I_{M-1}-\frac1M\vec 1\vec 1^\top)$. Substituting this into the <strong>unconstrained $\mathbb{R}^3$</strong> Gaussian Fisher information matrix (<a href="00_math-foundations.html#sec-0-5">Chapter 0 §0.5</a>) treats $\vec u\in\mathbb{R}^3$ as a free 3D vector prior to projecting onto the tangent plane of the unit sphere $\|\vec u\|_2=1$.</p>
+<p data-track-tier="2" data-track-group="tgrp-1">To expand $\mathbf G^\top\boldsymbol{\Sigma}_\tau^{-1}\mathbf G$ without skipping steps, note that row $m$ of $\mathbf G$ is $(\vec r_m-\vec r_0)^\top$ ($m=1,\dots,M-1$) while the $m=0$ term $\vec r_0-\vec r_0=\vec 0$ contributes zero, so we can include $m=0$:</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 \mathbf G^\top\mathbf G
 &=\sum_{m=0}^{M-1}(\vec r_m-\vec r_0)(\vec r_m-\vec r_0)^\top,\\
 \mathbf G^\top\vec 1
 &=\sum_{m=0}^{M-1}(\vec r_m-\vec r_0)
 =M(\bar{\vec r}-\vec r_0),
 \end{aligned}$$</p>
-<p>where $\bar{\vec r}=\frac1M\sum_{m=0}^{M-1}\vec r_m$ is the array centroid. Letting $\mathbf R_c$ have rows $(\vec r_m-\bar{\vec r})^\top$ and writing $\vec r_m-\vec r_0=(\vec r_m-\bar{\vec r})+(\bar{\vec r}-\vec r_0)$, cross-terms vanish via $\sum_{m=0}^{M-1}(\vec r_m-\bar{\vec r})=\vec 0$, eliminating $\vec r_0$:</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1">where $\bar{\vec r}=\frac1M\sum_{m=0}^{M-1}\vec r_m$ is the array centroid. Letting $\mathbf R_c$ have rows $(\vec r_m-\bar{\vec r})^\top$ and writing $\vec r_m-\vec r_0=(\vec r_m-\bar{\vec r})+(\bar{\vec r}-\vec r_0)$, cross-terms vanish via $\sum_{m=0}^{M-1}(\vec r_m-\bar{\vec r})=\vec 0$, eliminating $\vec r_0$:</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 \operatorname{Cov}_{\text{i.i.d.\ TDOA}}(\hat{\vec u}_{\mathrm{lin}})
 &=c^2\sigma_\tau^2\,(\mathbf G^\top\mathbf G)^{-1},\\
 \mathbf F_u^{\text{i.i.d.\ TOA}}
@@ -751,16 +751,16 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
 &=\frac{1}{c^2\sigma_t^2}\sum_{m=0}^{M-1}(\vec r_m-\bar{\vec r})(\vec r_m-\bar{\vec r})^\top\\
 &=\frac{1}{c^2\sigma_t^2}\,\mathbf R_c^\top\mathbf R_c.
 \end{aligned}$$</p>
-<p>The resulting geometry tensor $\mathbf R_c^\top\mathbf R_c$ depends solely on sensor dispersion around the array centroid, completely independent of which microphone was chosen as reference. Comparing three canonical layouts:</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-1">The resulting geometry tensor $\mathbf R_c^\top\mathbf R_c$ depends solely on sensor dispersion around the array centroid, completely independent of which microphone was chosen as reference. Comparing three canonical layouts:</p>
+<ul data-track-tier="2" data-track-group="tgrp-1">
 <li><strong>Symmetric spherical array</strong>: $\mathbf R_c^\top\mathbf R_c\propto\mathbf I_3$, yielding equal eigenvalues and an isotropic 3D CRLB across all directions;</li>
 <li><strong>Horizontal planar UCA ($M\ge3$)</strong>: $\mathbf R_c^\top\mathbf R_c=\operatorname{diag}(\frac{M}{2}r^2,\frac{M}{2}r^2,0)$, isotropic in the $xy$-plane yet singular along $z$;</li>
 <li><strong>Near-planar orthogonal array</strong>: $\mathbf G=\operatorname{diag}(d,d,h)$ ($h\le d$) under i.i.d. TDOA noise has $\lambda_{\min}(\mathbf G^\top\mathbf G)=h^2$, so normal-component variance scales as $1/h^2$ (standard deviation as $1/h$).</li>
 </ul>
-<p><strong>Failure boundary</strong>: Eq. (3-3) and the Fisher tensors above assume unwrapped true delays $\vec\tau$; single-frequency modulo-$2\pi$ wrapped phases can still suffer narrowband spatial aliasing even when $\operatorname{rank}(\mathbf G)=3$ (§3.2.2).</p>
-<p>Beyond global dimensionality ambiguities, <strong>local angle sensitivity</strong> also varies sharply with incidence angle. On a two-sensor line along $x$ (Mic 1 at $x=0$, Mic 2 at $x=d$), the derivative of $\tau_{12}=d\sin\theta/c$ vanishes near endfire $\theta\to\pm90^\circ$—the same geometric foreshortening discussed in <a href="02_basics-signal-model.html#sec-2-6-6">Chapter 2 §2.6.6</a>.</p>
-<p><a class="figure-original" tabindex="0" href="../figures_en/fig139_rank_ambiguity_endfire_error.png"><img alt="Figure 139 Geometric rank-deficiency mirror ambiguities and endfire $1/\cos\theta$ error amplification" src="../figures_en/fig139_rank_ambiguity_endfire_error.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 139 pairs these global and local geometric limits side by side: the left panels contrast rank-$1$ collinear cones, rank-$2$ planar mirrors, and rank-$3$ out-of-plane disambiguation, while the right panel traces how fixed TDOA jitter amplifies as $1/\cos\theta$ near endfire and exits the real arcsine domain past $\tau_{\max}=d/c$. Let us calculate how starkly one $10\ \mathrm{\mu s}$ delay error behaves at broadside versus near endfire.</p>
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>Failure boundary</strong>: Eq. (3-3) and the Fisher tensors above assume unwrapped true delays $\vec\tau$; single-frequency modulo-$2\pi$ wrapped phases can still suffer narrowband spatial aliasing even when $\operatorname{rank}(\mathbf G)=3$ (§3.2.2).</p>
+<p data-track-tier="2" data-track-group="tgrp-1">Beyond global dimensionality ambiguities, <strong>local angle sensitivity</strong> also varies sharply with incidence angle. On a two-sensor line along $x$ (Mic 1 at $x=0$, Mic 2 at $x=d$), the derivative of $\tau_{12}=d\sin\theta/c$ vanishes near endfire $\theta\to\pm90^\circ$—the same geometric foreshortening discussed in <a href="02_basics-signal-model.html#sec-2-6-6">Chapter 2 §2.6.6</a>.</p>
+<p data-track-tier="2" data-track-group="tgrp-1"><a class="figure-original" tabindex="0" href="../figures_en/fig139_rank_ambiguity_endfire_error.png"><img alt="Figure 139 Geometric rank-deficiency mirror ambiguities and endfire $1/\cos\theta$ error amplification" src="../figures_en/fig139_rank_ambiguity_endfire_error.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p data-track-tier="2" data-track-group="tgrp-1">Figure 139 pairs these global and local geometric limits side by side: the left panels contrast rank-$1$ collinear cones, rank-$2$ planar mirrors, and rank-$3$ out-of-plane disambiguation, while the right panel traces how fixed TDOA jitter amplifies as $1/\cos\theta$ near endfire and exits the real arcsine domain past $\tau_{\max}=d/c$. Let us calculate how starkly one $10\ \mathrm{\mu s}$ delay error behaves at broadside versus near endfire.</p>
 <span id="sec-u-83d5019885" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1-4">3.1.4 Worked Example 3-2: Endfire Sensitivity — Impact of the Same 10 μs Error Across Directions</h3>
 <p>Starting from $\tau_{12}=t_1-t_2=\frac{d}{c}\sin\theta$ (with $\theta$ in radians when differentiating), taking the first-order differential yields the small-angle perturbation relation</p>
 <p id="eq-3-4" class="equation-anchor">$$\begin{aligned}
@@ -898,9 +898,9 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
 </tbody>
 </table></div>
 <p>Because a circular ring scans all $360^\circ$ of azimuth, doubling the one-sided half-width $110.12^\circ$ at $1\ \mathrm{kHz}$ validly gives $220.23^\circ>180^\circ$—do not confuse this with a ULA restricted to $[-90^\circ,90^\circ]$.</p>
-<p data-track-tier="2"><strong>[★★ Advanced] Why Is $d\lt \lambda/\sqrt{3}$ Sufficient for <em>Every</em> Horizontal Direction Pair? (Dual-Lattice Shortest-Vector Proof)</strong></p>
-<p>Checking $0^\circ$ versus $180^\circ$ proves only <strong>necessity</strong>—could an oblique pair alias at a lower frequency? Setting $\vec w=(\vec u-\vec v)/\lambda$ in wavenumber space and using the <strong>dual (reciprocal) lattice</strong> (cf. <a href="02_basics-signal-model.html#sec-2-6-5">Chapter 2 §2.6.5</a>) settles sufficiency in three steps:</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>[★★ Advanced] Why Is $d\lt \lambda/\sqrt{3}$ Sufficient for <em>Every</em> Horizontal Direction Pair? (Dual-Lattice Shortest-Vector Proof)</strong></p>
+<p data-track-tier="2" data-track-group="tgrp-2">Checking $0^\circ$ versus $180^\circ$ proves only <strong>necessity</strong>—could an oblique pair alias at a lower frequency? Setting $\vec w=(\vec u-\vec v)/\lambda$ in wavenumber space and using the <strong>dual (reciprocal) lattice</strong> (cf. <a href="02_basics-signal-model.html#sec-2-6-5">Chapter 2 §2.6.5</a>) settles sufficiency in three steps:</p>
+<ul data-track-tier="2" data-track-group="tgrp-2">
 <li><strong>Step 1 — Primitive lattice basis</strong>: Referencing $\vec r_0=(d,0)^\top$, choose primitive hexagonal vectors $\vec v_1=(-\frac12 d,\frac{\sqrt{3}}{2}d)^\top$ and $\vec v_2=(-\frac12 d,-\frac{\sqrt{3}}{2}d)^\top$. Checking all five baselines $\vec b_m=\vec r_m-\vec r_0$ ($m=1,\dots,5$) gives $\vec v_1$, $2\vec v_1+\vec v_2$, $2\vec v_1+2\vec v_2$, $\vec v_1+2\vec v_2$, and $\vec v_2$—every baseline is an integer combination of $\vec v_1,\vec v_2$. Setting $\mathbf V=[\vec v_1,\vec v_2]$, Eq. (3-6) holds iff $\mathbf V^\top\vec w=[k_1,k_2]^\top\in\mathbb{Z}^2$.</li>
 <li>
 <p><strong>Step 2 — Dual basis and shortest nonzero dual vector</strong>: Left-multiplying by $(\mathbf V^\top)^{-1}$ and setting $[\vec w_1,\vec w_2]=(\mathbf V^\top)^{-1}$ (enforcing $\vec v_i^\top\vec w_j=\delta_{ij}$) yields $\vec w=k_1\vec w_1+k_2\vec w_2$. Inverting the $2\times2$ matrix gives $\vec w_1=(-1/d,+\frac{1}{\sqrt{3}d})^\top$ and $\vec w_2=(-1/d,-\frac{1}{\sqrt{3}d})^\top$ ($\vec v_1^\top\vec w_1=1$, $\vec v_1^\top\vec w_2=0$). Any nonzero integer pair $(k_1,k_2)$ has squared dual-vector norm</p>
@@ -923,14 +923,14 @@ Y(f)&=X_1(f)-e^{-\mathrm{j}2\pi fd/c}X_2(f).
     \end{aligned}$$</p>
 </li>
 </ul>
-<p>Whenever $d\lt \lambda/\sqrt{3}$, $\vec w$ cannot reach any nonzero dual-lattice point, proving that Eq. (3-6) has no solution for <em>any</em> horizontal pair. At equality $\lambda_*=\sqrt{3}d$, $0^\circ$ and $180^\circ$ alias identically, and <a href="#e03-08">Exercise E03-08</a> explicitly constructs an $8\ \mathrm{kHz}$ horizontal aliased pair. This criterion governs horizontal narrowband aliasing only; a coplanar ring still retains the rank-$2$ vertical mirror ambiguity of §3.1.3 at all frequencies.</p>
-<p data-track-tier="2"><strong>[★★ Advanced] Continuous-Ring Bessel $J_0$ Approximation, Phase Modes, and How the 7th Center Mic Fills the $J_0=0$ Blind Spot</strong></p>
-<p>For elevation $\phi_{\mathrm{el}}$, substituting $\vec r_m=(r\cos\alpha_m,r\sin\alpha_m,0)^\top$ into Eq. (3-1) gives phase $\kappa r\cos\phi_{\mathrm{el}}\sin(\theta+\alpha_m)$, foreshortening the effective radius to $r_{\mathrm{eff}}=r\cos\phi_{\mathrm{el}}$ and widening horizontal HPBW by $1/\cos\phi_{\mathrm{el}}$. At fixed elevation $\phi_{\mathrm{el}}$ and offset $\Delta\theta=\theta-\theta_0$, the sum-to-product identity turns the residual phase into a single cosine:</p>
-<p>$$\sin(\theta+\alpha)-\sin(\theta_0+\alpha)
+<p data-track-tier="2" data-track-group="tgrp-2">Whenever $d\lt \lambda/\sqrt{3}$, $\vec w$ cannot reach any nonzero dual-lattice point, proving that Eq. (3-6) has no solution for <em>any</em> horizontal pair. At equality $\lambda_*=\sqrt{3}d$, $0^\circ$ and $180^\circ$ alias identically, and <a href="#e03-08">Exercise E03-08</a> explicitly constructs an $8\ \mathrm{kHz}$ horizontal aliased pair. This criterion governs horizontal narrowband aliasing only; a coplanar ring still retains the rank-$2$ vertical mirror ambiguity of §3.1.3 at all frequencies.</p>
+<p data-track-tier="2" data-track-group="tgrp-3"><strong>[★★ Advanced] Continuous-Ring Bessel $J_0$ Approximation, Phase Modes, and How the 7th Center Mic Fills the $J_0=0$ Blind Spot</strong></p>
+<p data-track-tier="2" data-track-group="tgrp-3">For elevation $\phi_{\mathrm{el}}$, substituting $\vec r_m=(r\cos\alpha_m,r\sin\alpha_m,0)^\top$ into Eq. (3-1) gives phase $\kappa r\cos\phi_{\mathrm{el}}\sin(\theta+\alpha_m)$, foreshortening the effective radius to $r_{\mathrm{eff}}=r\cos\phi_{\mathrm{el}}$ and widening horizontal HPBW by $1/\cos\phi_{\mathrm{el}}$. At fixed elevation $\phi_{\mathrm{el}}$ and offset $\Delta\theta=\theta-\theta_0$, the sum-to-product identity turns the residual phase into a single cosine:</p>
+<p data-track-tier="2" data-track-group="tgrp-3">$$\sin(\theta+\alpha)-\sin(\theta_0+\alpha)
 =2\sin\frac{\Delta\theta}{2}
 \cos\!\left(\alpha+\frac{\theta+\theta_0}{2}\right).$$</p>
-<p>Taking $M\to\infty$ turns Eq. (3-7) into a circular integral; applying the zeroth-order Bessel integral $\frac{1}{2\pi}\int_0^{2\pi} e^{\mathrm{j}z\cos\varphi}\,\mathrm{d}\varphi=J_0(z)$ (<a href="18_appendix-advanced-math.html#sec-18-6-1">Appendix C §18.6.1</a>; Van Trees 2002, Part IV Ch. 4; Rafaely 2019) gives</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-3">Taking $M\to\infty$ turns Eq. (3-7) into a circular integral; applying the zeroth-order Bessel integral $\frac{1}{2\pi}\int_0^{2\pi} e^{\mathrm{j}z\cos\varphi}\,\mathrm{d}\varphi=J_0(z)$ (<a href="18_appendix-advanced-math.html#sec-18-6-1">Appendix C §18.6.1</a>; Van Trees 2002, Part IV Ch. 4; Rafaely 2019) gives</p>
+<p data-track-tier="2" data-track-group="tgrp-3">$$\begin{aligned}
 B_{\mathrm{ring}}(\Delta\theta,\phi_{\mathrm{el}})
 &=J_0\!\left(2\kappa r\cos\phi_{\mathrm{el}}
 \sin\frac{\Delta\theta}{2}\right),\\
@@ -938,17 +938,17 @@ B_{\mathrm{ring}}(\Delta\theta,\phi_{\mathrm{el}})
 &\approx\frac{2x_{\mathrm{hp}}}{\pi}
 \frac{\lambda}{D\cos\phi_{\mathrm{el}}}
 \approx\frac{0.717\,\lambda}{D\cos\phi_{\mathrm{el}}}
-\quad(\text{rad},\ D\cos\phi_{\mathrm{el}}\gg\lambda),
+\quad(\mathrm{rad},\; D\cos\phi_{\mathrm{el}}\gg\lambda),
 \end{aligned}$$</p>
-<p>where $x_{\mathrm{hp}}\approx1.1264$ solves $J_0(x)=1/\sqrt{2}$. Solving $2\kappa r\sin(\Delta\theta/2)=x_{\mathrm{hp}}$ directly at $\phi_{\mathrm{el}}=0$ predicts $220.28^\circ$ at $1\ \mathrm{kHz}$ and $47.31^\circ$ at $4\ \mathrm{kHz}$, matching the discrete 6-mic ring within $0.05^\circ$. Meanwhile, the first sidelobe of $J_0$ sits at $|J_0(3.8317)|\approx0.4028$ (<strong>$-7.90\ \mathrm{dB}$</strong>), noticeably higher than a ULA's $-13.26\ \mathrm{dB}$ because every element clusters along the rim.</p>
-<p>Expanding a horizontal plane wave's circular phase kernel $e^{\mathrm{j}\kappa r\cos\varphi}$ as a Fourier series in angle $\varphi$ gives the <strong>Jacobi–Anger expansion</strong> (<a href="18_appendix-advanced-math.html#sec-18-6-1">Appendix C §18.6.1 Eq. (18-18)</a>):</p>
-<p>$$e^{\mathrm{j}\kappa r\cos\varphi}
+<p data-track-tier="2" data-track-group="tgrp-3">where $x_{\mathrm{hp}}\approx1.1264$ solves $J_0(x)=1/\sqrt{2}$. Solving $2\kappa r\sin(\Delta\theta/2)=x_{\mathrm{hp}}$ directly at $\phi_{\mathrm{el}}=0$ predicts $220.28^\circ$ at $1\ \mathrm{kHz}$ and $47.31^\circ$ at $4\ \mathrm{kHz}$, matching the discrete 6-mic ring within $0.05^\circ$. Meanwhile, the first sidelobe of $J_0$ sits at $|J_0(3.8317)|\approx0.4028$ (<strong>$-7.90\ \mathrm{dB}$</strong>), noticeably higher than a ULA's $-13.26\ \mathrm{dB}$ because every element clusters along the rim.</p>
+<p data-track-tier="2" data-track-group="tgrp-3">Expanding a horizontal plane wave's circular phase kernel $e^{\mathrm{j}\kappa r\cos\varphi}$ as a Fourier series in angle $\varphi$ gives the <strong>Jacobi–Anger expansion</strong> (<a href="18_appendix-advanced-math.html#sec-18-6-1">Appendix C §18.6.1 Eq. (18-18)</a>):</p>
+<p data-track-tier="2" data-track-group="tgrp-3">$$e^{\mathrm{j}\kappa r\cos\varphi}
 =\sum_{n=-\infty}^{\infty}\mathrm{j}^n\,J_n(\kappa r)\,e^{\mathrm{j}n\varphi}.$$</p>
-<p>Each $e^{\mathrm{j}n\varphi}$ is the $n$-th azimuthal <strong>phase mode</strong>, weighted radially by $J_n(\kappa r)$. Because an open ring samples only the incident wave, standing-wave nulls appear wherever $J_n(\kappa r)=0$—for the zeroth omnidirectional mode ($n=0$), $J_0(2.4048)=0$ hits <strong>$f_0=2.4048\,c/(2\pi r)\approx3.50\ \mathrm{kHz}$</strong> at $r=3.75\ \mathrm{cm}$. Sampling with $M=6$ elements leaves only a tiny mode-$\pm6$ aliasing ripple bounded by $2|J_6(2.4048)|\approx\mathbf{0.0068}$, so equalizing mode $0$ from the outer ring alone blows up self-noise by over $100\times$.</p>
-<p><strong>How does Figure 8(e)'s 7th center microphone cure this $J_0=0$ blind spot?</strong> Sitting at radius $r_{\mathrm{center}}=0$, its zeroth-mode radial weight is $J_0(\kappa\cdot 0)=J_0(0)=1$ at every frequency, so it never suffers a standing-wave zero. Combining it with the outer ring lifts the omnidirectional response well away from zero—even equal-weight averaging across $6+1$ mics stays above $1/7$ right at $3.50\ \mathrm{kHz}$—eliminating the $100\times$ noise blow-up. Keep the scope distinct: the center mic fixes the $3.50\ \mathrm{kHz}$ <strong>zeroth-mode standing-wave null</strong>, but does not break the $8\ \mathrm{kHz}$ horizontal aliasing pair (<a href="#e03-08">Exercise E03-08</a>).</p>
-<p><strong>Multi-frequency disambiguation above $5.28\ \mathrm{kHz}$ (Figure 47)</strong>: Above $5.28\ \mathrm{kHz}$, practical systems score broadband DOA jointly across multiple frequencies or guide high-frequency beamformer weights with low-frequency DOA estimates.</p>
-<p>Multi-frequency scoring relies on one algebraic step: <strong>a talker's raw source complex amplitude varies arbitrarily and is unknown across frequency bins</strong>. At each bin, we therefore eliminate the unknown common scalar $\beta$ by least-squares projection and compare only the normalized spatial coherence $\rho_f$ and normalized residual $\epsilon_f$ between true steering vector $\vec a_t$ and candidate $\vec a_c$ (both nonzero):</p>
-<p id="eq-3-8" class="equation-anchor">$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-3">Each $e^{\mathrm{j}n\varphi}$ is the $n$-th azimuthal <strong>phase mode</strong>, weighted radially by $J_n(\kappa r)$. Because an open ring samples only the incident wave, standing-wave nulls appear wherever $J_n(\kappa r)=0$—for the zeroth omnidirectional mode ($n=0$), $J_0(2.4048)=0$ hits <strong>$f_0=2.4048\,c/(2\pi r)\approx3.50\ \mathrm{kHz}$</strong> at $r=3.75\ \mathrm{cm}$. Sampling with $M=6$ elements leaves only a tiny mode-$\pm6$ aliasing ripple bounded by $2|J_6(2.4048)|\approx\mathbf{0.0068}$, so equalizing mode $0$ from the outer ring alone blows up self-noise by over $100\times$.</p>
+<p data-track-tier="2" data-track-group="tgrp-3"><strong>How does Figure 8(e)'s 7th center microphone cure this $J_0=0$ blind spot?</strong> Sitting at radius $r_{\mathrm{center}}=0$, its zeroth-mode radial weight is $J_0(\kappa\cdot 0)=J_0(0)=1$ at every frequency, so it never suffers a standing-wave zero. Combining it with the outer ring lifts the omnidirectional response well away from zero—even equal-weight averaging across $6+1$ mics stays above $1/7$ right at $3.50\ \mathrm{kHz}$—eliminating the $100\times$ noise blow-up. Keep the scope distinct: the center mic fixes the $3.50\ \mathrm{kHz}$ <strong>zeroth-mode standing-wave null</strong>, but does not break the $8\ \mathrm{kHz}$ horizontal aliasing pair (<a href="#e03-08">Exercise E03-08</a>).</p>
+<p data-track-tier="2" data-track-group="tgrp-3"><strong>Multi-frequency disambiguation above $5.28\ \mathrm{kHz}$ (Figure 47)</strong>: Above $5.28\ \mathrm{kHz}$, practical systems score broadband DOA jointly across multiple frequencies or guide high-frequency beamformer weights with low-frequency DOA estimates.</p>
+<p data-track-tier="2" data-track-group="tgrp-3">Multi-frequency scoring relies on one algebraic step: <strong>a talker's raw source complex amplitude varies arbitrarily and is unknown across frequency bins</strong>. At each bin, we therefore eliminate the unknown common scalar $\beta$ by least-squares projection and compare only the normalized spatial coherence $\rho_f$ and normalized residual $\epsilon_f$ between true steering vector $\vec a_t$ and candidate $\vec a_c$ (both nonzero):</p>
+<p id="eq-3-8" class="equation-anchor" data-track-tier="2" data-track-group="tgrp-3">$$\begin{aligned}
 \hat\beta&=\underset{\beta\in\mathbb{C}}{\arg\min}
 \|\vec a_t-\beta\vec a_c\|_2^2
 =\frac{\vec a_c^H\vec a_t}{\vec a_c^H\vec a_c},\\
@@ -956,14 +956,14 @@ B_{\mathrm{ring}}(\Delta\theta,\phi_{\mathrm{el}})
 \epsilon_f&=\frac{\|\vec a_t-\hat\beta\vec a_c\|_2^2}
 {\|\vec a_t\|_2^2}=1-\rho_f^2.
 \end{aligned}\tag{3-8}$$</p>
-<p>Figure 47 illustrates this mechanism on our 6-microphone circular ring:</p>
-<p><a class="figure-original" tabindex="0" href="../figures_en/fig47_hexagon_multifrequency.png"><img alt="Figure 47 Multi-frequency relative manifold comparison on a 6-microphone circular ring" src="../figures_en/fig47_hexagon_multifrequency.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Read Figure 47 in two steps:</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-3">Figure 47 illustrates this mechanism on our 6-microphone circular ring:</p>
+<p data-track-tier="2" data-track-group="tgrp-3"><a class="figure-original" tabindex="0" href="../figures_en/fig47_hexagon_multifrequency.png"><img alt="Figure 47 Multi-frequency relative manifold comparison on a 6-microphone circular ring" src="../figures_en/fig47_hexagon_multifrequency.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p data-track-tier="2" data-track-group="tgrp-3">Read Figure 47 in two steps:</p>
+<ul data-track-tier="2" data-track-group="tgrp-3">
 <li><strong>Subfigure (a) — Horizontal geometry and aliased direction pair</strong>: Plots the six ring sensors alongside true direction $\vec u$ ($\approx 48.69^\circ$) and spurious direction $\vec v$ ($\approx 131.31^\circ$) symmetric across $+x$, whose baseline path-difference projections are integer multiples of the $8\ \mathrm{kHz}$ wavelength.</li>
 <li><strong>Subfigure (b) — Dual-frequency normalized spatial coherence scan</strong>: Scanning candidate azimuths $0^\circ$–$180^\circ$ plots $\rho_f^2$ from Eq. (3-8). The dashed $8\ \mathrm{kHz}$ curve hits $1$ at both $\vec u$ and $\vec v$ (exact single-frequency aliasing), while the solid $4\ \mathrm{kHz}$ curve suppresses $\vec v$ to $1/9\approx0.111$ (normalized residual $\epsilon_f=8/9$), cleanly breaking the $8\ \mathrm{kHz}$ ambiguity.</li>
 </ul>
-<p>The complete 6-channel hand check, synthetic dual-tone WAV verification, and an octave-spaced ULA counterexample ($2\ \mathrm{kHz}$ and $4\ \mathrm{kHz}$ remaining jointly aliased) appear in <a href="#e03-15">Exercise E03-15</a>—reminding us that broadband disambiguation depends on whether the frequency set breaks common integer-cycle periods rather than merely counting bins.</p>
+<p data-track-tier="2" data-track-group="tgrp-3">The complete 6-channel hand check, synthetic dual-tone WAV verification, and an octave-spaced ULA counterexample ($2\ \mathrm{kHz}$ and $4\ \mathrm{kHz}$ remaining jointly aliased) appear in <a href="#e03-15">Exercise E03-15</a>—reminding us that broadband disambiguation depends on whether the frequency set breaks common integer-cycle periods rather than merely counting bins.</p>
 <h3 id="sec-3-2-3">3.2.3 Worked Example 3-4: ULA Mainlobe Width Calculation</h3>
 <p>Next, let us test Chapter 2's narrow-mainlobe approximation on a compact 4-microphone ULA. First specialize Eq. (3-7) to a ULA along $+x$ with $\vec r_m=(md,0,0)^\top$ ($m=0,\dots,M-1$): each element phase is $\psi_m=m\psi$, where $\psi=\kappa d(\sin\theta-\sin\theta_0)=\frac{2\pi d}{\lambda}(\sin\theta-\sin\theta_0)$. Summing the finite geometric series with ratio $e^{\mathrm{j}\psi}$ and factoring out the half-angle phase (<a href="00_math-foundations.html#sec-0-2-2">Chapter 0 §0.2.2 Eq. (0-9)</a>) gives</p>
 <p>$$\begin{aligned}
@@ -1039,7 +1039,7 @@ B_{\mathrm{ring}}(\Delta\theta,\phi_{\mathrm{el}})
 <li><strong>Subfigure (a) — Wavefront coincidence mechanism at $d=\lambda$</strong>: When four ULA sensors (labeled $m_1\text{--}m_4$ in the diagram) are spaced by one full wavelength, a $0^\circ$ broadside wave (blue horizontal wavefronts propagating top-to-bottom) hits all sensors in phase; meanwhile, a $+90^\circ$ endfire wave (red-brown vertical wavefronts arriving from $+x$ and propagating right-to-left $\leftarrow$ across $m_4\text{--}m_1$) advances by one full cycle ($2\pi\ \mathrm{rad}$) per spacing. Both directions produce identical sensor phases, creating a full-height spurious grating lobe.</li>
 <li><strong>Subfigure (b) — Broadband beampattern of an 8-mic ULA ($d=5\ \mathrm{cm}$, steered to $\theta_0=45^\circ$)</strong>: Horizontal axis is arrival azimuth ($-90^\circ\text{--}+90^\circ$), vertical axis is frequency ($0.5\text{--}8\ \mathrm{kHz}$), and color encodes response ($\mathrm{dB}$). Below the dashed red full-field limit $f_{\mathrm{alias}}=c/(2d)=3.43\ \mathrm{kHz}$, only the true mainlobe at $+45^\circ$ appears. Once frequency crosses the $\theta_0=45^\circ$ onset $c/[d(1+\sin 45^\circ)]\approx 4.02\ \mathrm{kHz}$, the dotted orange $0\ \mathrm{dB}$ grating lobe enters from $-90^\circ$ and sweeps toward broadside (reaching $\approx -8.65^\circ$ at $8\ \mathrm{kHz}$).</li>
 </ul>
-<p><strong>Hands-on grating-lobe experiment</strong>: Open the <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">online 4-Mic Beamforming Lab</a> (or the <a href="../assets/readme/lab/array-lab.html?lang=en">local interactive lab</a>), steer off broadside, and drag the spacing $d$ and frequency $f$ sliders past $d=\lambda/2$ to watch a full-height $0\ \mathrm{dB}$ grating lobe emerge from endfire and sweep inward.</p>
+<p><strong>Hands-on grating-lobe experiment</strong>: Open the <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">online 4-Mic Beamforming Lab</a> (or the <a href="../assets/readme/lab/array-lab.html?lang=en">local interactive lab</a>, adding <code>?lang=en</code> when served locally), steer off broadside, and drag the spacing $d$ and frequency $f$ sliders past $d=\lambda/2$ to watch a full-height $0\ \mathrm{dB}$ grating lobe emerge from endfire and sweep inward.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig09_tradeoffs.png"><img alt="Figure 9 Microphone count, ideal white noise gain, and multichannel data scale" src="../figures_en/fig09_tradeoffs.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 9 plots the SNR benefit and data-structure growth of Design Rule 4 side by side:</p>
 <ul>
@@ -1085,21 +1085,33 @@ b_l^{\mathrm{rigid}}(\kappa R)&=\frac{4\pi\mathrm{j}^{l-1}}{(\kappa R)^2\,h_l^{(
 </ul>
 <p><strong>General algebraic constructions and DOF formulas (MRA, two-level nested, and coprime arrays)</strong>: Historically, <a href="https://doi.org/10.1109/TAP.1968.1139138">Moffet (1968, <em>IEEE TAP</em>)</a> introduced <strong>Minimum Redundancy Arrays (MRAs)</strong>—for $M=6$, $\{0,1,2,6,10,13\}$ covers $[-13,13]$ ($27$ contiguous lags, virtual ULA dimension $14$), though general $M$ requires combinatorial search.</p>
 <p>Structured sparse arrays by Pal and Vaidyanathan provide closed-form contiguous half-spans $L$ covering $2L+1$ hole-free lags $[-L,L]$; after spatial smoothing into an $(L+1)\times(L+1)$ PSD virtual covariance (detailed in §3.3.2 and <a href="#e03-07">E03-07</a>), subspace algorithms can resolve up to $L$ uncorrelated sources. First define the two integer parameter pairs: for a two-level nested array, $N_1,N_2\ge1$ are the sensor counts of the inner dense and outer sparse subarrays; for a coprime array, $M_1,M_2$ are coprime integers satisfying $\gcd(M_1,M_2)=1$ and $1\lt M_1\lt M_2$ that set the two subarrays' strides and counts:</p>
+<ul>
+<li>
+<p><strong>Two-level nested</strong>:</p>
 <p>$$\begin{aligned}
-&\text{Two-level nested:}\\
-&\quad S_1=\{0,\dots,N_1-1\},\quad
-S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
-&\quad M=N_1+N_2,\qquad
-L=N_2(N_1+1)-1,\\
-&\text{Prototype coprime:}\\
-&\quad S_p=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
-&\quad M=M_1+M_2-1,\qquad
-L_p=M_1+M_2-1,\\
-&\text{Extended coprime:}\\
-&\quad S_e=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
-&\quad M_e=2M_1+M_2-1,\qquad
-L_e=M_1M_2+M_1-1.
-\end{aligned}$$</p>
+    S_1&=\{0,\dots,N_1-1\},\qquad
+    S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
+    M&=N_1+N_2,\qquad
+    L=N_2(N_1+1)-1.
+    \end{aligned}$$</p>
+</li>
+<li>
+<p><strong>Prototype coprime</strong>:</p>
+<p>$$\begin{aligned}
+    S_p&=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
+    M&=M_1+M_2-1,\qquad
+    L_p=M_1+M_2-1.
+    \end{aligned}$$</p>
+</li>
+<li>
+<p><strong>Extended coprime</strong>:</p>
+<p>$$\begin{aligned}
+    S_e&=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
+    M_e&=2M_1+M_2-1,\qquad
+    L_e=M_1M_2+M_1-1.
+    \end{aligned}$$</p>
+</li>
+</ul>
 <p>Why do $O(M)$ physical sensors in a nested array generate $O(M^2)$ contiguous lags? Picture a <strong>base-$(N_1+1)$ ruler</strong>: subtracting inner fine ticks $p_j=r\in S_1$ from outer coarse ticks $p_i=m(N_1+1)-1\in S_2$ produces $p_i-p_j=(m-1)(N_1+1)+(N_1-r)$, sweeping every nonzero remainder $\{1,\dots,N_1\}$ inside each block of width $N_1+1$, while differences within $S_2$ fill all multiples of $N_1+1$.</p>
 <p>Together, $N_1+N_2$ physical ticks populate all $N_2(N_1+1)$ consecutive lags $0\text{--}[N_2(N_1+1)-1]$ without gaps. For even $M$, taking $N_1=N_2=M/2$ maximizes the span at $L=M^2/4+M/2-1=\mathcal{O}(M^2)$—for example, $M=6$ with $N_1=N_2=3$ gives $\{0,1,2\}\cup\{3,7,11\}$, $L=11$, and virtual dimension $L+1=12$.</p>
 <p>For coprime arrays (<a href="https://doi.org/10.1109/TSP.2010.2089682">Vaidyanathan and Pal 2011</a>), Bézout's identity guarantees that unbounded combinations $nM_1-mM_2$ reach every integer. Within the prototype bounds $0\le m\lt M_1$ and $0\le n\lt M_2$, however, solving $nM_1-mM_2=M_1+M_2$ gives $(n-1)M_1=(m+1)M_2$, which by coprimality forces $m=M_1-1,n=M_2+1$ (and reversing signs forces $m=M_1+1$)—just out of range.</p>

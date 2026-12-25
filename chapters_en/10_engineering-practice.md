@@ -262,7 +262,7 @@ f_H=\frac{c}{2\pi}\sqrt{\frac{S}{V L_{\mathrm{eff}}}}.
 \tag{10-3}
 $$
 
-Convert millimeters to SI meters carefully ($10^{-6}$ for area, $10^{-9}$ for volume). With $c=343\ \mathrm{m/s}$ ($c/(2\pi)\approx 54.59\ \mathrm{m/s}$):
+Applying Eq. (10-3) requires careful millimeter-to-SI conversion ($10^{-6}$ for area, $10^{-9}$ for volume). With $c=343\ \mathrm{m/s}$ ($c/(2\pi)\approx 54.59\ \mathrm{m/s}$):
 
 - **Short straight port with compact front cavity**: $d=1.0\ \mathrm{mm}=10^{-3}\ \mathrm{m}$ ($S\approx 7.854\times 10^{-7}\ \mathrm{m}^2$), $L_{\mathrm{eff}}=1.8\times 10^{-3}\ \mathrm{m}$, and $V=1.5\ \mathrm{mm}^3=1.5\times 10^{-9}\ \mathrm{m}^3$ give $VL_{\mathrm{eff}}=2.7\times 10^{-12}\ \mathrm{m}^4$, $\sqrt{S/(VL_{\mathrm{eff}})}\approx 539.3\ \mathrm{m}^{-1}$, and $f_H\approx \mathbf{29.4\ \mathrm{kHz}}$. Typical consumer **short straight ports resonate around $8\text{--}15\ \mathrm{kHz}$** (or above $20\ \mathrm{kHz}$ when compact), safely above primary speech.
 - **Long narrow duct or elastomer boot**: $d=0.8\ \mathrm{mm}$ ($S\approx 5.027\times 10^{-7}\ \mathrm{m}^2$), $L_{\mathrm{eff}}=5.0\times 10^{-3}\ \mathrm{m}$, and $V=10\ \mathrm{mm}^3=1.0\times 10^{-8}\ \mathrm{m}^3$ give $VL_{\mathrm{eff}}=5.0\times 10^{-11}\ \mathrm{m}^4$, $\sqrt{S/(VL_{\mathrm{eff}})}\approx 100.3\ \mathrm{m}^{-1}$, and $f_H\approx \mathbf{5.47\ \mathrm{kHz}}$. **Elongated narrow ducts or rubber boots pull resonance down into $3\text{--}8\ \mathrm{kHz}$**, adding in-band gain peaks and steep phase shifts that require post-assembly sweeps.
@@ -424,7 +424,7 @@ Offline helper [`resample_sro_to_reference`](../codes/chapters/ch10/core/enginee
 
 #### Special Topic: Rate Direction, Unconsumed Remainders, and Gap Propagation in Stateful SRC [★★ Advanced]
 
-Streaming resamplers carry **sub-sample fractional phase and filter state** across chunk callbacks. Figure 158 illustrates the complete stateful Asynchronous Sample Rate Converter (ASRC): Panel (a) uses a proportional-integral (PI) loop to hold ring-buffer fill near $50\%$ so $+100\ \mathrm{ppm}$ drift never hits overflow glitches or underflow dropouts; Panel (b) evaluates a 4-point cubic Farrow polynomial across neighboring integer samples to track smoothly advancing fractional phases $\mu_k$.
+Streaming resamplers carry **sub-sample fractional phase and filter state** across chunk callbacks. Figure 158 illustrates the complete stateful Asynchronous Sample Rate Converter (ASRC): Panel (a) uses a proportional-integral (PI) loop to hold ring-buffer fill near $50\%$ so $+100\ \mathrm{ppm}$ drift never hits overflow glitches or underflow dropouts; Panel (b) evaluates a 4-point cubic Farrow polynomial across neighboring integer samples to track smoothly advancing fractional phases $\mu_k$ (corresponding to the fractional remainder $\eta_k\in[0,1)$ in Eqs. (10-8)–(10-9), distinct from the host-timer rate skew $\eta$ in Eq. (10-7)).
 
 ![Figure 158: Stateful ASRC with ring-buffer PI loop and 4-point Farrow fractional interpolation](../figures_en/fig158_asrc_ring_buffer_farrow.png)
 
@@ -482,7 +482,7 @@ Sanity-check the limits: at $\eta_k=0$, row $0$ selects exact $x[q_k]$; at $\eta
 **Worked 4-point Farrow Horner check.** Take $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top=[0.2,\ 0.8,\ 0.6,\ -0.2]^\top$ at midpoint $\eta_k=0.5$:
 
 1. Constant branch outputs from $\mathbf C$: $v_0=0.6$, $v_1=-\frac{1}{6}(0.2)+0.8-\frac{1}{2}(0.6)-\frac{1}{3}(-0.2)=\frac{8}{15}\approx 0.5333$, $v_2=\frac{1}{2}(0.8)-0.6+\frac{1}{2}(-0.2)=-0.3$, and $v_3=\frac{1}{6}(0.2)-\frac{1}{2}(0.8)+\frac{1}{2}(0.6)-\frac{1}{6}(-0.2)=-\frac{1}{30}\approx -0.0333$;
-2. Three nested Horner MACs: $((-0.0333\times 0.5 - 0.3)\times 0.5 + 0.5333)\times 0.5 + 0.6 = \mathbf{0.7875}$;
+2. Three nested Horner MACs: $((-0.0333\times 0.5 - 0.3)\times 0.5 + 0.5333)\times 0.5 + 0.6 = (-0.3167\times 0.5 + 0.5333)\times 0.5 + 0.6 = 0.375\times 0.5 + 0.6 = \mathbf{0.7875}$;
 3. Direct half-sample kernel check: $(-0.2 + 9\times 0.8 + 9\times 0.6 + 0.2)/16 = 12.6/16 = \mathbf{0.7875}$ (exact match).
 
 Online, Horner's rule needs just $P=3$ scalar MACs per output sample. **Failure boundary**: polynomial interpolation alone does not band-limit; downsampling ($f_s<f_d$) still requires an anti-aliasing low-pass filter below $\min(f_d,f_s)/2$ (Exercise [E10-19](#e10-19)).
@@ -612,7 +612,9 @@ Equation (10-12) operates in two regimes: above the noise estimate ($P=9, D=4, \
 
 ![Figure 159: Musical noise origin in spectral subtraction and joint oversubtraction/floor suppression](../figures_en/fig159_spectral_sub_musical_noise.png)
 
-Figure 159 shows how musical noise forms. In Panel (a), the single-frame noisy PSD above $2.5\ \mathrm{kHz}$ fluctuates wildly around mean noise floor $\hat\lambda_d(f)$. In Panel (b), hard half-wave rectification (red) zeroes valleys while leaving isolated narrowband spikes that resynthesize as water-drop blips; joint oversubtraction and flooring (green, $\alpha=2.4, \beta=0.06$) knocks down stray peaks and masks the residue with a gentle steady floor.
+Figure 159 shows how musical noise forms. In Panel (a), the single-frame noisy PSD above $2.5\ \mathrm{kHz}$ fluctuates wildly around mean noise floor $\hat\lambda_d(f)$ (corresponding to the estimated noise power spectrum $D_f$ in Eq. (10-12) under the book's unified noise-PSD symbol). In Panel (b), hard half-wave rectification (red) zeroes valleys while leaving isolated narrowband spikes that resynthesize as water-drop blips.
+
+Joint oversubtraction and flooring (green, $\alpha=2.4, \beta=0.06$) knocks down stray peaks and masks the residue with a gentle steady floor. Note the two floor conventions in contrast: Fig. 159(b) follows Berouti et al. (1979) with a flat noise-referenced floor $\beta\hat\lambda_d(f)$, whereas Eq. (10-12) floors relative to observed power $\beta P$ so minimum magnitude gain is directly constrained at $\sqrt{\beta}$.
 
 **Real-Speech Engineering Fault Clinic (Group G09, 16 kHz, 3.6 s, shared export gain).** Auditioning ADC clipping (§10.2), $100\ \mathrm{ppm}$ SRO drift (§10.2.1), and spectral-subtraction musical noise side by side on the same real male voice permanently links each engineering failure mode to its acoustic signature (lower volume first):
 
@@ -944,7 +946,7 @@ Follow four denominator rules for Eq. (10-20):
 | Module | Configuration & Scratch-Paper Formula | Compute (MMAC/s) | SRAM (KiB) |
 |---|---|---:|---:|
 | STFT / iSTFT | $4$ analysis $+1$ synthesis ($5$ real $512$-pt FFTs + window): $5\times(5760+512)\times 125$; 4 input rings, 1 OLA ring, tables, scratch & 4-ch spectra | $3.92$ | $24.0$ |
-| Linear PBFDAF AEC | $M=4$, $128\ \mathrm{ms}$ tail ($B=16$, $N_{\mathrm{aec}}=256$, $F_{\mathrm{aec}}=129$): $1$ ref FFT ($2560$) $+4$ mics $\times$ (filter/update + 2 error FFTs $=21{,}632$) $\times 125$; ref FDL $16.1$ + weights $64.5$ + bufs $5.5\ \mathrm{KiB}$ | $11.14$ | $86.1$ |
+| Linear Partitioned-Block Frequency-Domain Adaptive Filter (PBFDAF) AEC | $M=4$, $128\ \mathrm{ms}$ tail ($B=16$, $N_{\mathrm{aec}}=256$, $F_{\mathrm{aec}}=129$): $1$ ref FFT ($2560$) $+4$ mics $\times$ (filter/update + 2 error FFTs $=21{,}632$) $\times 125$; ref FDL $16.1$ + weights $64.5$ + bufs $5.5\ \mathrm{KiB}$ | $11.14$ | $86.1$ |
 | MVDR / GEV Beamformer | $M=4, F=257$, per-frame apply ($4$) + 2 upper-tri Hermitian SCM updates ($40$) + $4\times 4$ solve ($60$) $=104$ cMAC/bin: $(104\times 257\times 4)\times 125$; 2 compact Hermitian SCMs ($2\times 64\times 257\ \mathrm{B}=32.1\ \mathrm{KiB}$) + weights & steering $16.1\ \mathrm{KiB}$ | $13.36$ | $48.2$ |
 | Single-Ch Post-Filter | RES/NLP + MCRA/LSA ($24$ rMAC/bin $\times 257$) + time-domain AGC ($4\times 128$), total $6680\times 125$; 8 float spectral states $8.0$ + $4\ \mathrm{ms}$ lookahead $0.25\ \mathrm{KiB}$ | $0.84$ | $8.3$ |
 | **Frontend Total** | Classical 4-mic pipeline (updating beamformer solves every $4$ frames drops total to $\approx 23.5\ \mathrm{MMAC/s}$) | **$29.26$** | **$166.6$** |
@@ -954,7 +956,7 @@ Two structural takeaways stand out from the item-by-item tally:
 1. **Per-stage compute breakdown**: Each 512-point real FFT costs $1.25\times 512\times 9=5760$ real MACs plus $512$ window multiplies, giving $3.92\ \mathrm{MMAC/s}$ across 5 paths at $125\ \mathrm{frames/s}$. Linear AEC ($11.14\ \mathrm{MMAC/s}$, $86.1\ \mathrm{KiB}$) and per-frame MVDR/GEV ($13.36\ \mathrm{MMAC/s}$, $48.2\ \mathrm{KiB}$) take over $80\%$ of compute and RAM while the single-channel post-filter stays under $3\%$ ($0.84\ \mathrm{MMAC/s}$), totaling **$29.26\ \mathrm{MMAC/s}$** and **$166.6\ \mathrm{KiB}$**.
 2. **Hermitian packing and neural add-ons**: Compact Hermitian storage ($4$ real diagonals $+6$ complex off-diagonals $=64\ \mathrm{B}$ per $4\times 4$ matrix) halves SCM RAM from $64.3$ to $32.1\ \mathrm{KiB}$. Swapping the classical post-filter for a lightweight neural model (e.g., a 64-unit 2-layer GRU) adds $5\text{--}15\ \mathrm{MMAC/s}$ and $40\text{--}120\ \mathrm{KiB}$ of tensor arena. Under locked clocks on hardware, add measured **worst-case frame time, cumulative RTF, stack/arena peak RAM, and mean/peak power**.
 
-To test the $4\times$ window-length RTF trap and stage-by-stage latency waterfalls interactively, open the [Pipeline & Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en) and vary window length $N$, hop $H$, and per-frame compute time live.
+To test the $4\times$ window-length RTF trap and stage-by-stage latency waterfalls interactively, open the [Pipeline & Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en), switch the window length $N$ and hop $H$ dropdown selectors, and drag the per-frame compute-time slider to observe deadline warnings live.
 
 On battery-powered devices (TWS earbuds, smart glasses, doorbells), compute maps into Watt-hours. For nominal voltage $V$ ($\mathrm{V}$), capacity $C_{\mathrm{Ah}}$ ($\mathrm{Ah}$), and nominal energy $E=VC_{\mathrm{Ah}}$ ($\mathrm{Wh}$), runtime $t$ ($\mathrm{h}$) is
 
@@ -963,7 +965,7 @@ t\approx\frac{E\,\eta}{P_{\text{avg}}}.
 \tag{10-21}
 $$
 
-Keep measurement taps consistent: if $P_{\text{avg}}$ is measured at the load rails after PMIC/DC-DC regulators, $\eta\in(0,1)$ combines usable capacity, regulator efficiency, and derating; if measured across battery terminals, regulator loss is already inside $P_{\text{avg}}$ and should not be counted twice. Always pair $\mathrm{mAh}$ with voltage $V$.
+Keep measurement taps consistent: if $P_{\text{avg}}$ is measured at the load rails after Power Management IC (PMIC) / DC-DC regulators, $\eta\in(0,1)$ combines usable capacity, regulator efficiency, and derating; if measured across battery terminals, regulator loss is already inside $P_{\text{avg}}$ and should not be counted twice. Always pair $\mathrm{mAh}$ with voltage $V$.
 
 This energy ledger explains why battery far-field devices rely on a **Two-Stage Cascaded Wake-Up Architecture**. Suppose 4-mic capture, AEC, beamforming, and ASR on the main AP draw $P_{\mathrm{active}}=180\ \mathrm{mW}$; on a $0.2\ \mathrm{Wh}$ ($3.7\ \mathrm{V}, 54\ \mathrm{mAh}$) wearable battery ($\eta=0.85$, $170\ \mathrm{mWh}$ usable), keeping the full pipeline active drains the battery in under $1\ \mathrm{h}$ ($0.94\ \mathrm{h}$). Two-stage wake-up splits hardware into two domains:
 

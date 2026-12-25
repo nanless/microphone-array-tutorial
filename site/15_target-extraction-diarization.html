@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 15 章 · 条件目标提取与多通道日志 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="15_target-extraction-diarization" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 15 章 · 条件目标提取与多通道日志</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/15_target-extraction-diarization.html" data-lang-peer="../site_en/15_target-extraction-diarization.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 15 章 · 条件目标提取与多通道日志</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/15_target-extraction-diarization.html" data-lang-peer="../site_en/15_target-extraction-diarization.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -459,6 +459,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6b1dc83f6" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-75f51bf541">第 15 章：条件目标提取、多通道日志与远场多模态前端</h1>
+<blockquote>
+<p><strong>双轨阅读提示</strong>：本章默认无标小节为核心主干，顺着“线索条件 TSE 与双态损失 → 近场距离气泡 → 多人日志 DER 与空谱 TS-VAD → 视听帧对齐与遮挡回退 → 工程排障选型”展开。标有 <code>[★★ 进阶选读]</code> 或 <code>[★★★ 专题深化]</code> 的小节承接声纹骨干与角度条件网络、小孔径 WNG 塌缩正则、二抽头因果 FIR 试听、硬单标签重叠误差下界、TS-VAD 到 GSS/MVDR 协方差门控及级联与联合会议架构对比，首遍可跳过，按需深入。</p>
+</blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-1">15.1 从盲分离走向线索驱动：我们究竟认识目标的什么？</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-52a7cf595d">盲分离的槽位歧义与条件提取的问题切换</h3>
 <p>回顾<a href="08_speech-separation.html#sec-8-1">第 8 章 §8.1</a>，盲源分离（Blind Source Separation，BSS）与置换不变训练（Permutation Invariant Training，PIT）在不预先指定“谁是目标”的前提下，试图将混合录音拆成 $K$ 条独立的单人语音流。落到智能眼镜、车载座舱、开放式办公位或多人会议系统时，无条件盲分离立刻面临三项结构性限制：</p>
@@ -942,7 +945,7 @@ r_m(r,\theta)-r
 <p id="eq-15-18" class="equation-anchor">$$\vec w_{\mathrm{reg}}
 =\mathbf C\bigl(\mathbf C^H\mathbf C+\delta\mathbf I_2\bigr)^{-1}
 \vec f.\tag{15-18}$$</p>
-<p>为什么要在<strong>约束空间的 $2\times 2$ Gram 阵</strong>上加 $\delta\mathbf I_2$，而不是在传感器空间对 $\mathbf R_{nn} = \mathbf I_3$ 加白噪加载 $\epsilon\mathbf I_3$？因为后者只是把 $\mathbf I_3$ 乘以标量 $(1 + \epsilon)$，代入 $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$ 后分子分母精确抵消，解纹丝不动。</p>
+<p>为什么要在<strong>约束空间的 $2\times 2$ Gram 阵</strong>上加 $\delta\mathbf I_2$，而不是在传感器空间对 $\mathbf R_{nn} = \mathbf I_3$ 加白噪加载 $\varepsilon\mathbf I_3$？因为后者只是把 $\mathbf I_3$ 乘以标量 $(1 + \varepsilon)$，代入 $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$ 后分子分母精确抵消，解纹丝不动。</p>
 <p>反观式(15-18)，由矩阵恒等式 $\mathbf C(\mathbf C^H\mathbf C+\delta\mathbf I_2)^{-1}\vec f = (\mathbf C\mathbf C^H+\delta\mathbf I_3)^{-1}\mathbf C\vec f$，它实际求解的是软约束最小二乘 $\min_{\vec w}\|\mathbf C^H\vec w - \vec f\|_2^2 + \delta\|\vec w\|_2^2$。当 $\vec a_1$ 与 $\vec a_\infty$ 几乎共线时，式(15-18) 虽能压住权重范数，却不得不以同时牺牲近场增益 $|B(r_1, 0^\circ)|^2 \lt  1$ 与远场零陷深度为代价。</p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3f3f377afd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-180e9089b7">锚点手算算例 15-2：10 cm 桌面线阵对 2 cm 微型线阵的距离气泡复算</h3>
 <p>设声速 $c = 343\ \mathrm{m/s}$、频率 $f = 3430\ \mathrm{Hz}$（波长 $\lambda = c / f = 0.10\ \mathrm{m}$），正横近场目标位于 $r_1 = 0.40\ \mathrm{m}$，同向远端干扰位于 $r_2 = 4.00\ \mathrm{m}$。下面并列复算桌面线阵（$d = 0.10\ \mathrm{m}$，$D = 0.20\ \mathrm{m}$）与微型耳柄线阵（$d = 0.02\ \mathrm{m}$，$D = 0.04\ \mathrm{m}$），对应函数 <code>broadside_distance_bubble_weights</code>：</p>
@@ -1193,7 +1196,7 @@ c_{s,\ell}^{\mathrm{emb}}-\tau_{\mathrm{emb}}\bigr),
 <span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-270f5eb9e1" data-track-tier="3">从 TS-VAD 软后验到导引源分离（GSS）与 MVDR 协方差门控 [★★★ 专题深化]</h3>
 <p>拿到逐帧活动后验 $\gamma_{c,\ell}$（下文为免与目标协方差下标 $ss$ 混淆，将说话人编号记为 $c \in \{1, \ldots, K\}$）后，Boeddeker 等提出的<strong>导引源分离（GSS）</strong>（<a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">CHiME-5 2018</a>）将其转化为空间波束，把本节与<a href="05_beamforming.html#sec-5-9">第 5 章 §5.9</a> 的掩码导引 Souden MVDR（<a href="05_beamforming.html#e05-11">第 5 章 E05-11</a>）以及<a href="08_speech-separation.html#sec-8-4">第 8 章 §8.4</a> 的复角中心高斯混合模型（Complex Angular Central Gaussian Mixture Model，cACGMM）贯通起来。</p>
 <p>可以把 MVDR 想象成一面“放行目标方向、把干扰挖成零陷”的空间滤网：它需要两张干净的协方差画像——目标画像 $\hat{\mathbf R}_{ss}^{(c)}$ 不能混进双讲抢话或房间底噪，总干扰加噪画像 $\hat{\mathbf R}_{nn}^{(c)}$ 则要涵盖所有非目标人声与背景底噪。遵循全书 N2 符号约定，下文以 <strong>$\hat{\mathbf R}_{vv}$ 专指全场静音段的背景底噪协方差</strong>，以 <strong>$\hat{\mathbf R}_{nn}^{(c)}$ 专指除目标 $c$ 外的总干扰加背景噪声协方差</strong>。</p>
-<p>开始推导前，务必把<strong>工程完整版时频 GSS</strong> 与下方<strong>教学帧级闭式版</strong>划清边界：完整 GSS 在每个时频点 $[k, \ell]$ 上以日志活动约束迭代更新 cACGMM 空间后验，凭借语音时频稀疏性甚至能拆开 $100\%$ 全程重叠双讲；下方教学帧级版省去迭代，把核心代数直觉浓缩为“排他性门控”与“扣除静默底噪 $\hat{\mathbf R}_{vv}$”两步闭式公式，前提是窗口内存在目标独白帧与全场静音帧。</p>
+<p>开始推导前，需要先将<strong>工程完整版时频 GSS</strong> 与下方<strong>教学帧级闭式版</strong>划清边界：完整 GSS 在每个时频点 $[k, \ell]$ 上以日志活动约束迭代更新 cACGMM 空间后验，凭借语音时频稀疏性甚至能拆开 $100\%$ 全程重叠双讲；下方教学帧级版省去迭代，把核心代数直觉浓缩为“排他性门控”与“扣除静默底噪 $\hat{\mathbf R}_{vv}$”两步闭式公式，前提是窗口内存在目标独白帧与全场静音帧。</p>
 <p>在固定 STFT 频点 $k$ 上将第 $\ell$ 帧多通道复观测向量简记为 $\vec x_\ell \equiv \vec x[k, \ell] \in \mathbb{C}^M$（对应<a href="08_speech-separation.html#sec-8-4">第 8 章 §8.4</a> 的多通道观测）。帧级协方差估计需同时规避两类统计偏差：</p>
 <ol>
 <li><strong>排他性门控（Target-Exclusive Gating）</strong>：若直接用原始后验 $\gamma_{c,\ell}$ 累加目标协方差，双讲帧（如 $\gamma_{1,\ell}=\gamma_{2,\ell}=0.9$）会把干扰能量高权重混入目标协方差。乘积权重 $m_{c,\ell}^{\mathrm{tar}}$ 将例中双讲帧的目标权重从 $0.9$ 降至 $0.09$。用它估计单讲协方差 $\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}$，用目标静默权重 $m_{c,\ell}^{\mathrm{int}}$ 估计干扰加底噪协方差 $\hat{\mathbf R}_{nn,0}^{(c)}$，用全体静默权重 $m_\ell^{\mathrm{sil}}$ 估计背景底噪 $\hat{\mathbf R}_{vv}$。</li>
@@ -1243,10 +1246,10 @@ m_\ell^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,\ell}\bigr).
 \qquad
 \hat{\mathbf R}_{nn}^{(c)}
 =\hat{\mathbf R}_{nn,0}^{(c)}
-+\frac{\delta\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
++\frac{\alpha_{\mathrm{dl}}\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
 \mathbf I_M.
 \end{aligned}\tag{15-28}$$</p>
-<p>式中 $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ 将有限样本相减可能引入的负特征值截断归零；$\hat{\mathbf R}_{vv}$ 为全场静音段估计的静默背景噪声协方差，$\hat{\mathbf R}_{nn,0}^{(c)}$ 与加载后的 $\hat{\mathbf R}_{nn}^{(c)}$ 为除目标 $c$ 外的总干扰加背景噪声协方差（与全书 N2 规范及<a href="05_beamforming.html#sec-5-9">第 5 章 §5.9</a> 保持一致），$\delta \ge 0$ 为相对迹加载系数。仅在极高环境信噪比（$\rho \gg 1$）时才可近似省略减底噪步。</p>
+<p>式中 $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ 将有限样本相减可能引入的负特征值截断归零；$\hat{\mathbf R}_{vv}$ 为全场静音段估计的静默背景噪声协方差，$\hat{\mathbf R}_{nn,0}^{(c)}$ 与加载后的 $\hat{\mathbf R}_{nn}^{(c)}$ 为除目标 $c$ 外的总干扰加背景噪声协方差（与全书 N2 规范及<a href="05_beamforming.html#sec-5-9">第 5 章 §5.9</a> 保持一致），$\alpha_{\mathrm{dl}} \ge 0$ 为相对迹加载系数。仅在极高环境信噪比（$\rho \gg 1$）时才可近似省略减底噪步。</p>
 <p>最后求解<a href="05_beamforming.html#e05-11">第 5 章 E05-11</a> 的 Souden 参考通道无失真 MVDR 权重（第 $r$ 支麦为单位列向量 $\vec e_r$）：</p>
 <p id="eq-15-29" class="equation-anchor">$$\begin{aligned}
 \vec w_c&=\frac{\bigl(\hat{\mathbf R}_{nn}^{(c)}\bigr)^{-1}

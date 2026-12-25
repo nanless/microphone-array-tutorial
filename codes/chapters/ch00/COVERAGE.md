@@ -81,9 +81,9 @@
 | §4.6 | root-MUSIC | 外部参考实现 | `doatools`：`doatools/estimation/music.py::RootMUSIC1D` | ULA、根选择、半波距与 NumPy 相容性 |
 | §4.6 | LS-ESPRIT | 本仓库可运行基线 | `codes/chapters/ch04/core/doa.py::esprit_ula` | 共同全阵基截取、非零PSD与子阵秩；主值角不证明无空间混叠 |
 | §4.6；研究扩展：空间 §14 | TLS-ESPRIT | 外部参考实现 | `doatools`：`doatools/estimation/esprit.py` | 双侧误差模型不同于LS；固定版默认行加权共享view错误已实际复现，none/独立复制对照见报告 |
-| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#463-宽带相干子空间聚焦cssm--rss--waves--tops--进阶) | CSSM | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/cssm.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
-| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#463-宽带相干子空间聚焦cssm--rss--waves--tops--进阶) | WAVES | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/waves.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
-| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#463-宽带相干子空间聚焦cssm--rss--waves--tops--进阶) | TOPS | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/tops.py` | 固定原类已在指定三麦/三频合成模型执行；真值30°却输出49°，与独立投影对照分开记录，不外推所有数据 |
+| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#sec-4-6-3) | CSSM | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/cssm.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
+| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#sec-4-6-3) | WAVES | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/waves.py` | 固定原辅助函数已复算剔除首频后的错位；见ch04/reports/upstream_doa.json，不是完整整链结果 |
+| [§4.6.3 宽带聚焦](../../../chapters/04_doa-estimation.md#sec-4-6-3) | TOPS | 外部参考实现 | `pyroomacoustics`：`pyroomacoustics/doa/tops.py` | 固定原类已在指定三麦/三频合成模型执行；真值30°却输出49°，与独立投影对照分开记录，不外推所有数据 |
 | §4.7 | FRIDA | 外部参考实现 | `frida-original`：`doa/fri.py`；`pyroomacoustics`：`pyroomacoustics/doa/frida.py` | 二维远场、不相关源、平面阵列方位；visibility与raw模型分别说明，固定接口不支持三维；原实验旧环境 |
 | §4.7 | L1-SVD 定位 | 外部参考实现 | `doatools`：`estimation/preprocessing.py::l1_svd`与`estimation/sparse.py::GroupSparseEstimator`显式组合 | 压缩观测M×K，求解器快拍数设K；压缩本身不是定位，未运行完整链 |
 | §4.7 | 组稀疏多快拍定位 | 外部参考实现 | `doatools`：`doatools/estimation/sparse.py::GroupSparseEstimator` | 离格误差、字典尺度、求解器 |
@@ -477,12 +477,13 @@
 | **实验室 4：WPE 盲去混响** | [`assets/readme/lab/wpe-lab.html`](../../../assets/readme/lab/wpe-lab.html)（源 [`scripts/labs/wpe_lab.js`](../../../scripts/labs/wpe_lab.js)） | 第 7 章：混响尾拖尾、保护间隔 $\Delta$ 与滤波器阶数对直达声/混响抑制的交互对照 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
 | **实验室 5：多目标声源追踪** | [`assets/readme/lab/tracking-lab.html`](../../../assets/readme/lab/tracking-lab.html)（源 [`scripts/labs/tracking_lab.js`](../../../scripts/labs/tracking_lab.js)） | 第 9 章：Kalman/粒子滤波、轨迹交叉与短时缺测维持交互沙盒 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
 | **实验室 6：端到端前端管线** | [`assets/readme/lab/pipeline-lab.html`](../../../assets/readme/lab/pipeline-lab.html)（源 [`scripts/labs/pipeline_lab.js`](../../../scripts/labs/pipeline_lab.js)） | 第 10～11 章：AEC → WPE → 波束形成 → 降噪级联次序与端到端延迟/预算联调 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **真实音频听诊室（12 组 53 段）** | [`assets/real_audio_clinic/`](../../../assets/real_audio_clinic/)（清单 [`MANIFEST.json`](../../../assets/real_audio_clinic/MANIFEST.json)，构建 [`scripts/make_real_audio_clinic.py`](../../../scripts/make_real_audio_clinic.py)） | 入门前哨、第 1～15 章：12 组 53 段真实语音/房间/噪声衍生对比 WAV 与波形语谱图 WebP（双站共享） | `scripts/make_real_audio_clinic.py --check` |
 
 后 5 个浏览器实验室共享 [`scripts/labs/core/`](../../../scripts/labs/core/lab_dsp.js)（`lab_dsp.js`、`lab_ui.js`、`lab_style.css`），统一由 [`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py) 打包为零外部依赖单文件 HTML。
 
 ## 章节代码练习、音频与测试映射
 
-全书共 **360 道稳定编号代码练习**（`E00-01`～`E17-13`）、**126 张编号图**（图 1～87 数值与实验图、图 88～126 概念与高难数学图解）与 **283 段发布级 WAV**（主清单 27 组 109 段 + 30 套独立合成 170 段 + DEMAND 实录 4 段；另含首页 LOCATA 4 段独立归档）。运行命令与双轨 CLI 参数见[代码运行导航](../README.md)，完整音频参数与 `--check` 校验入口见[283 段音频清单](../README.md#audio-inventory)和[练习与音频实验手册](research/05_exercises_and_audio.md)。
+全书共 **360 道稳定编号代码练习**（`E00-01`～`E17-13`）、**180 张编号图**（图 1～87 数值与实验图、图 88～126 概念与高难数学图解、图 127～180 教学直觉与排错图；另含附录 B `ROOM_RESULTS.png`）、**283 段发布级配套 WAV**（31 套确定性合成共 279 段：主清单 27 组 109 段 + 30 套独立合成 170 段；加 1 套 4 段 DEMAND 实录，合计 32 套清单）与 **[真实音频听诊室（12 组 53 段真实语音/房间/噪声衍生对比）](../../../assets/real_audio_clinic/)**（另含首页 LOCATA 4 段独立归档）。运行命令与双轨 CLI 参数见[代码运行导航](../README.md)，完整音频参数与 `--check` 校验入口见[283 段音频清单](../README.md#audio-inventory)和[练习与音频实验手册](research/05_exercises_and_audio.md)。
 
 | 章节与稳定 ID | 练习入口与配套音频/报告 | 回归测试 |
 |---|---|---|

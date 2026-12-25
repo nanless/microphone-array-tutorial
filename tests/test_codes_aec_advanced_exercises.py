@@ -14,7 +14,7 @@ class AdvancedAECExercisesTest(unittest.TestCase):
         self.assertEqual(list(result), ["E06-08", "E06-09", "E06-10"])
         json.dumps(result, allow_nan=False)
         script = Path(__file__).resolve().parents[1] / "codes/chapters/ch06/aec_advanced_exercises.py"
-        proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, check=True)
+        proc = subprocess.run([sys.executable, str(script), "--json"], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(proc.stdout), result)
 
     def test_ipnlms_zero_start_deadlock(self):

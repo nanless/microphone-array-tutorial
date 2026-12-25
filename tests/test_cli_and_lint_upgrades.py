@@ -293,6 +293,169 @@ class TestCliSummary(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli_summary.serialize_strict_json({"bad_c": complex(1.0, float("inf"))})
 
+    def test_en_list_and_summary_have_zero_cjk_with_chapter_label_en(self):
+        import re
+
+        cjk_re = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+        out_list = io.StringIO()
+        with contextlib.redirect_stdout(out_list):
+            rc = cli_summary.run_chapter_cli(
+                "第 4 章（声源定位）",
+                self.ex_map,
+                self.run_all,
+                ["--list", "--en"],
+                chapter_label_en="Chapter 4 (DOA)",
+            )
+        self.assertEqual(rc, 0)
+        list_txt = out_list.getvalue()
+        self.assertIn("Chapter 4 (DOA)", list_txt)
+        self.assertNotIn("Topic (ZH)", list_txt)
+        self.assertIsNone(cjk_re.search(list_txt), msg=f"CJK leaked in --list --en:\n{list_txt}")
+
+        out_sum = io.StringIO()
+        with contextlib.redirect_stdout(out_sum):
+            rc = cli_summary.run_chapter_cli(
+                "第 4 章（声源定位）",
+                self.ex_map,
+                self.run_all,
+                ["--en"],
+                chapter_label_en="Chapter 4 (DOA)",
+            )
+        self.assertEqual(rc, 0)
+        sum_txt = out_sum.getvalue()
+        self.assertIn("Chapter 4 (DOA)", sum_txt)
+        self.assertIsNone(cjk_re.search(sum_txt), msg=f"CJK leaked in --en:\n{sum_txt}")
+
+    def test_extract_highlights_disambiguates_demotes_metadata_and_drills_list_of_dicts(self):
+        # 1. Duplicate leaf names keep parent.leaf disambiguation
+        dup_data = {
+            "single_source": {"completed_iterations": 20},
+            "two_source": {"completed_iterations": 2},
+        }
+        hi_dup, _ = cli_summary._extract_highlights(dup_data, max_items=2)
+        self.assertIn("single_source.completed_iterations=20", hi_dup)
+        self.assertIn("two_source.completed_iterations=2", hi_dup)
+
+        # 2. Low-value metadata keys are demoted below physical metrics
+        meta_data = {
+            "common_export_gain": 1.0,
+            "hop_length": 128,
+            "n_fft": 512,
+            "pcm_scale_divisor": 32768,
+            "schema_version": 1,
+            "audio_group_is_independent_of_main_109_WAVs": True,
+            "erle_db": 18.5,
+            "rmse_deg": 0.42,
+        }
+        hi_meta, _ = cli_summary._extract_highlights(meta_data, max_items=2)
+        self.assertIn("erle_db=18.5 dB", hi_meta)
+        self.assertIn("rmse_deg=0.42°", hi_meta)
+        self.assertNotIn("common_export_gain", hi_meta)
+        self.assertNotIn("hop_length", hi_meta)
+
+        # 3. Top-level list-of-dicts drills into first element instead of raw [list len=N]
+        list_only = {
+            "seeded_positions": [
+                {"name": "seeded_1", "distance_m": 1.1, "absolute_doa_error_deg": 1.24},
+                {"name": "seeded_2", "distance_m": 1.97, "absolute_doa_error_deg": 0.60},
+            ]
+        }
+        hi_list, truncated = cli_summary._extract_highlights(list_only, max_items=2)
+        self.assertTrue(truncated)
+        self.assertNotIn("[list len=", hi_list)
+        self.assertIn("absolute_doa_error_deg=1.24°", hi_list)
+
+    def test_representative_chapter_clis_zero_cjk_and_ch01_ch06_non_tty_summary(self):
+        import re
+
+        cjk_re = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+        representative = (
+            "codes.chapters.ch00.chapter00_exercises",
+            "codes.chapters.ch01.chapter01_experiments",
+            "codes.chapters.ch04.chapter04_experiments",
+            "codes.chapters.ch06.aec_advanced_exercises",
+            "codes.chapters.ch06.chapter06_experiments",
+            "codes.chapters.ch12.chapter12_exercises",
+            "codes.chapters.ch15.chapter15_exercises",
+            "codes.chapters.appendix_a.appendix_a_experiments",
+            "codes.chapters.appendix_b.appendix_b_experiments",
+            "codes.chapters.ch00.cross_chapter.exercises_spatial",
+        )
+        for mod in representative:
+            with self.subTest(module=mod, mode="--list --en"):
+                proc = subprocess.run(
+                    [sys.executable, "-m", mod, "--list", "--en"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    check=True,
+                )
+                self.assertIsNone(cjk_re.search(proc.stdout), msg=f"CJK in {mod} --list --en")
+            with self.subTest(module=mod, mode="--en"):
+                proc = subprocess.run(
+                    [sys.executable, "-m", mod, "--en"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    check=True,
+                )
+                self.assertIsNone(cjk_re.search(proc.stdout), msg=f"CJK in {mod} --en")
+
+        # Verify ch01 and ch06 default non-TTY mode prints concise summary table, not raw JSON
+        for mod in (
+            "codes.chapters.ch01.chapter01_experiments",
+            "codes.chapters.ch06.aec_advanced_exercises",
+        ):
+            with self.subTest(module=mod, mode="default non-TTY"):
+                proc = subprocess.run(
+                    [sys.executable, "-m", mod],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    check=True,
+                )
+                self.assertLess(len(proc.stdout.splitlines()), 40)
+                self.assertIn("--json", proc.stdout)
+                with self.assertRaises(json.JSONDecodeError):
+                    json.loads(proc.stdout)
+
+    def test_cross_chapter_baselines_support_json_and_reject_invalid_args(self):
+        for mod in (
+            "codes.chapters.ch00.cross_chapter.ch02_05_baselines",
+            "codes.chapters.ch00.cross_chapter.ch06_09_baselines",
+        ):
+            with self.subTest(module=mod):
+                p_text = subprocess.run(
+                    [sys.executable, "-m", mod],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    check=True,
+                )
+                self.assertTrue(p_text.stdout.strip())
+                p_json = subprocess.run(
+                    [sys.executable, "-m", mod, "--json"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    check=True,
+                )
+                data = json.loads(p_json.stdout)
+                self.assertEqual(data["schema_version"], 1)
+                p_bad = subprocess.run(
+                    [sys.executable, "-m", mod, "--bogus-arg"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                self.assertNotEqual(p_bad.returncode, 0)
+
 
 MOCK_GOOD_SERVE_SITE = '''
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer

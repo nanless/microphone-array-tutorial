@@ -14,6 +14,7 @@ reuses the pure-NumPy chapter kernels under ``codes/chapters/``.
 
 Usage:
     .venv/bin/python scripts/make_real_audio_clinic.py
+    .venv/bin/python scripts/make_real_audio_clinic.py --refresh-manifest
     .venv/bin/python scripts/make_real_audio_clinic.py --check
 """
 
@@ -561,7 +562,14 @@ def _build_g02(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "ILD Only (Head-Shadow Attenuation)",
                 "listen_note_zh": "消除到达时间差，仅保留真实人工头阴影造成的右强左弱声级差（尤其高频辅音偏右）。",
                 "listen_note_en": "Zero arrival delay; only the measured head-shadow level difference pulls high-frequency consonants right.",
-                "metrics": {"itd_ms": 0.0, "ild_r_minus_l_db": round(_ild_db(ild_only), 2)},
+                "metrics": {
+                    "itd_ms": 0.0,
+                    "ild_r_minus_l_db": round(_ild_db(ild_only), 2),
+                    "note": (
+                        "Geometric ITD removed by fractional-delay alignment of the measured left-ear HRIR; "
+                        "retains only the measured KU100 head-shadow minimum-phase magnitude and residual group-delay difference."
+                    ),
+                },
             },
             {
                 "id": "g02_synergy_right",
@@ -968,6 +976,67 @@ def _build_g06(src: dict[str, np.ndarray]) -> dict[str, Any]:
     # Align dry reference to direct-path lag (8 samples) for objective SI-SDR measurement
     dry_ref_aligned = _apply_fractional_delay(dry, float(direct_idx - h_start), num_taps=21)
 
+    # Compute cross-correlation main-peak lag between reverb_1 and dry_ref_aligned (281 samples / 17.56 ms)
+    # so we can report both the original unaligned SI-SDR and lag-aligned SI-SDR + speech-to-pause ratio
+    # without altering any generated WAV samples.
+    n_cc_fft = 1 << (2 * n - 1).bit_length()
+    cc_rev = np.fft.irfft(
+        np.fft.rfft(reverb_1, n=n_cc_fft) * np.conj(np.fft.rfft(dry_ref_aligned, n=n_cc_fft)),
+        n=n_cc_fft,
+    )
+    max_lag = 800
+    lags = np.arange(-max_lag, max_lag + 1, dtype=np.int64)
+    cc_vals = np.array([cc_rev[int(lag) % n_cc_fft] for lag in lags], dtype=np.float64)
+    main_peak_lag = int(lags[int(np.argmax(np.abs(cc_vals)))])
+    main_peak_ms = round(main_peak_lag / FS * 1000.0, 2)
+
+    # Frame-level active-speech vs inter-word pause masks derived solely from dry_ref_aligned
+    win_p = int(0.02 * FS)
+    hop_p = win_p // 2
+    n_fr_p = (n - win_p) // hop_p + 1
+    dry_rms_fr = np.array([_rms(dry_ref_aligned[i * hop_p : i * hop_p + win_p]) for i in range(n_fr_p)])
+    thr_speech = 0.35 * float(np.max(dry_rms_fr))
+    thr_pause = 0.04 * float(np.max(dry_rms_fr))
+    speech_mask = np.zeros(n, dtype=bool)
+    pause_mask = np.zeros(n, dtype=bool)
+    for i in range(n_fr_p):
+        sl = slice(i * hop_p, i * hop_p + win_p)
+        if dry_rms_fr[i] >= thr_speech:
+            speech_mask[sl] = True
+        elif dry_rms_fr[i] <= thr_pause:
+            pause_mask[sl] = True
+
+    def _lag_aligned_si_sdr(est: np.ndarray, lag: int) -> float:
+        if lag > 0:
+            return float(si_sdr(est[lag:], dry_ref_aligned[: n - lag]))
+        if lag < 0:
+            return float(si_sdr(est[: n + lag], dry_ref_aligned[-lag:]))
+        return float(si_sdr(est, dry_ref_aligned))
+
+    def _speech_to_pause_db(sig: np.ndarray, lag: int) -> float:
+        if lag > 0:
+            sm = np.zeros(n, dtype=bool)
+            pm = np.zeros(n, dtype=bool)
+            sm[lag:] = speech_mask[: n - lag]
+            pm[lag:] = pause_mask[: n - lag]
+        elif lag < 0:
+            sm = np.zeros(n, dtype=bool)
+            pm = np.zeros(n, dtype=bool)
+            sm[: n + lag] = speech_mask[-lag:]
+            pm[: n + lag] = pause_mask[-lag:]
+        else:
+            sm, pm = speech_mask, pause_mask
+        ps = float(np.mean(sig[sm] ** 2)) + 1e-18
+        pp = float(np.mean(sig[pm] ** 2)) + 1e-18
+        return float(10.0 * math.log10(ps / pp))
+
+    g06_alignment_note = (
+        f"Unaligned si_sdr_vs_dry_db includes a {main_peak_lag}-sample ({main_peak_ms:.2f} ms) main-peak lag "
+        "in the real REVERB 2014 large-room RIR relative to dry_ref_aligned; si_sdr_lag_aligned_db aligns at "
+        "that cross-correlation peak, and speech_to_pause_db reports the active-speech-to-pause energy ratio "
+        "measuring late-tail suppression."
+    )
+
     return {
         "group": "G06",
         "chapters": ["07"],
@@ -982,7 +1051,14 @@ def _build_g06(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "Dry Speech Reference (Anechoic)",
                 "listen_note_zh": "未加房间混响的真实英文女声干声，咬字清脆、停顿处干净利落。",
                 "listen_note_en": "Original dry female speech with crisp articulation and clean inter-word pauses.",
-                "metrics": {"si_sdr_vs_dry_db": 99.0, "rir_t60_s": 0.746},
+                "metrics": {
+                    "si_sdr_vs_dry_db": 99.0,
+                    "si_sdr_lag_aligned_db": 99.0,
+                    "speech_to_pause_db": round(_speech_to_pause_db(dry_ref_aligned, 0), 2),
+                    "alignment_lag_samples": 0,
+                    "rir_t60_s": 0.746,
+                    "alignment_note": g06_alignment_note,
+                },
             },
             {
                 "id": "g06_reverb_1mic",
@@ -991,7 +1067,14 @@ def _build_g06(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "Real Large-Room 1-Mic Reverb (T60 = 0.75 s)",
                 "listen_note_zh": "经真实 REVERB 2014 大会议室 RIR 卷积后拖尾浓重，字与字之间被晚期混响糊成一片。",
                 "listen_note_en": "Convolved with the real REVERB 2014 large-room RIR (T60 = 0.75 s); late reflections smear syllable tails.",
-                "metrics": {"si_sdr_vs_dry_db": round(si_sdr(reverb_1, dry_ref_aligned), 2), "rir_t60_s": 0.746},
+                "metrics": {
+                    "si_sdr_vs_dry_db": round(si_sdr(reverb_1, dry_ref_aligned), 2),
+                    "si_sdr_lag_aligned_db": round(_lag_aligned_si_sdr(reverb_1, main_peak_lag), 2),
+                    "speech_to_pause_db": round(_speech_to_pause_db(reverb_1, main_peak_lag), 2),
+                    "alignment_lag_samples": main_peak_lag,
+                    "rir_t60_s": 0.746,
+                    "alignment_note": g06_alignment_note,
+                },
             },
             {
                 "id": "g06_wpe_1mic",
@@ -1000,7 +1083,14 @@ def _build_g06(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "Single-Mic Offline WPE (Δ = 3 frames)",
                 "listen_note_zh": "24 ms 保护间隔保留直达与早期反射，有效削减晚期拖尾，语谱图停顿处明显变黑变净。",
                 "listen_note_en": "24 ms prediction delay preserves direct/early speech while cutting late reverberation tails.",
-                "metrics": {"si_sdr_vs_dry_db": round(si_sdr(y_wpe_1, dry_ref_aligned), 2), "delay_frames": 3},
+                "metrics": {
+                    "si_sdr_vs_dry_db": round(si_sdr(y_wpe_1, dry_ref_aligned), 2),
+                    "si_sdr_lag_aligned_db": round(_lag_aligned_si_sdr(y_wpe_1, main_peak_lag), 2),
+                    "speech_to_pause_db": round(_speech_to_pause_db(y_wpe_1, main_peak_lag), 2),
+                    "alignment_lag_samples": main_peak_lag,
+                    "delay_frames": 3,
+                    "alignment_note": g06_alignment_note,
+                },
             },
             {
                 "id": "g06_wpe_4mic_mimo",
@@ -1009,7 +1099,14 @@ def _build_g06(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "4-Mic MIMO-WPE (Multichannel Joint Dereverb)",
                 "listen_note_zh": "联合 4 个空间麦克风通道预测晚期混响，比单麦 WPE 拖尾压制更深、音色更饱满贴近干声。",
                 "listen_note_en": "Joint 4-channel late-tail prediction yields deeper dereverberation and fuller voice timbre than 1-mic WPE.",
-                "metrics": {"si_sdr_vs_dry_db": round(si_sdr(y_wpe_4, dry_ref_aligned), 2), "delay_frames": 3},
+                "metrics": {
+                    "si_sdr_vs_dry_db": round(si_sdr(y_wpe_4, dry_ref_aligned), 2),
+                    "si_sdr_lag_aligned_db": round(_lag_aligned_si_sdr(y_wpe_4, main_peak_lag), 2),
+                    "speech_to_pause_db": round(_speech_to_pause_db(y_wpe_4, main_peak_lag), 2),
+                    "alignment_lag_samples": main_peak_lag,
+                    "delay_frames": 3,
+                    "alignment_note": g06_alignment_note,
+                },
             },
             {
                 "id": "g06_wpe_delta1_damage",
@@ -1018,7 +1115,14 @@ def _build_g06(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "Too-Small Delay Δ = 1 (Vowel Hollowing Damage)",
                 "listen_note_zh": "保护间隔缩至仅 8 ms，线性预测把元音自身的短时基音相关性一并减掉，声音发干发瘪。",
                 "listen_note_en": "An 8 ms prediction delay predicts away short-time vowel/pitch correlation, thinning and hollowing the voice.",
-                "metrics": {"si_sdr_vs_dry_db": round(si_sdr(y_wpe_d1, dry_ref_aligned), 2), "delay_frames": 1},
+                "metrics": {
+                    "si_sdr_vs_dry_db": round(si_sdr(y_wpe_d1, dry_ref_aligned), 2),
+                    "si_sdr_lag_aligned_db": round(_lag_aligned_si_sdr(y_wpe_d1, main_peak_lag), 2),
+                    "speech_to_pause_db": round(_speech_to_pause_db(y_wpe_d1, main_peak_lag), 2),
+                    "alignment_lag_samples": main_peak_lag,
+                    "delay_frames": 1,
+                    "alignment_note": g06_alignment_note,
+                },
             },
         ],
     }
@@ -1252,6 +1356,20 @@ def _build_g08(src: dict[str, np.ndarray]) -> dict[str, Any]:
     edge_fixed_db = float(20.0 * math.log10((_rms(s_fixed[edge]) + 1e-12) / (_rms(sig_mc[0, edge]) + 1e-12)))
     edge_track_db = float(20.0 * math.log10((_rms(s_track[edge]) + 1e-12) / (_rms(sig_mc[0, edge]) + 1e-12)))
 
+    def _hf_2_6khz_edge_db(x: np.ndarray, ref: np.ndarray) -> float:
+        fx = np.fft.rfftfreq(x[edge].size, 1.0 / FS)
+        mask = (fx >= 2000.0) & (fx <= 6000.0)
+        return float(
+            10.0
+            * math.log10(
+                (float(np.sum(np.abs(np.fft.rfft(x[edge])[mask]) ** 2)) + 1e-18)
+                / (float(np.sum(np.abs(np.fft.rfft(ref[edge])[mask]) ** 2)) + 1e-18)
+            )
+        )
+
+    hf_fixed_edge_db = round(_hf_2_6khz_edge_db(s_fixed, sig_mc[0]), 2)
+    hf_track_edge_db = round(_hf_2_6khz_edge_db(s_track, sig_mc[0]), 2)
+
     hl = [{"start_s": 0.0, "end_s": 1.1, "color": RED}, {"start_s": 2.9, "end_s": 4.0, "color": RED}]
 
     return {
@@ -1268,7 +1386,7 @@ def _build_g08(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "title_en": "Single-Mic Moving Talker + Noise",
                 "listen_note_zh": "真实英文男声在 4 秒内从左前方 -48° 匀速走到右前方 +48°，背景噪声明显。",
                 "listen_note_en": "Real English male talker moves linearly from -48° to +48° over 4 s in real ambient noise.",
-                "metrics": {"snr_db": round(_snr_db(sig_mc[0], noise_mc[0]), 2)},
+                "metrics": {"snr_db": round(_snr_db(sig_mc[0], noise_mc[0]), 2), "hf_2_6khz_off_axis_db": 0.0},
             },
             {
                 "id": "g08_fixed_beam_0deg",
@@ -1278,7 +1396,15 @@ def _build_g08(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "listen_note_zh": "仅中段 1.5–2.5 s 经过正前方时清晰，首尾偏离主瓣区人声高频和音量明显衰落。",
                 "listen_note_en": "Clear only while crossing broadside near 2 s; off-axis start and end segments drop sharply in level and highs.",
                 "highlights": hl,
-                "metrics": {"snr_db": round(_snr_db(s_fixed, n_fixed), 2), "off_axis_target_db": round(edge_fixed_db, 2)},
+                "metrics": {
+                    "snr_db": round(_snr_db(s_fixed, n_fixed), 2),
+                    "off_axis_target_db": round(edge_fixed_db, 2),
+                    "hf_2_6khz_off_axis_db": hf_fixed_edge_db,
+                    "band_note": (
+                        f"Fullband off_axis_target_db ({edge_fixed_db:.2f} dB) is dominated by wide low-frequency "
+                        f"mainlobe energy; off-axis attenuation concentrates in 2–6 kHz ({hf_fixed_edge_db:.2f} dB)."
+                    ),
+                },
             },
             {
                 "id": "g08_tracked_kalman_beam",
@@ -1291,7 +1417,12 @@ def _build_g08(src: dict[str, np.ndarray]) -> dict[str, Any]:
                 "metrics": {
                     "snr_db": round(_snr_db(s_track, n_track), 2),
                     "off_axis_target_db": round(edge_track_db, 2),
+                    "hf_2_6khz_off_axis_db": hf_track_edge_db,
                     "tracking_rmse_deg": round(rmse_deg, 2),
+                    "band_note": (
+                        f"Kalman beam steering preserves 2–6 kHz off-axis target energy "
+                        f"({hf_track_edge_db:.2f} dB vs. {hf_fixed_edge_db:.2f} dB for the fixed 0 deg beam)."
+                    ),
                 },
             },
         ],
@@ -1870,7 +2001,52 @@ GROUP_BUILDERS = [
 # ---------------------------------------------------------------------------
 # NOTICE.txt writer
 # ---------------------------------------------------------------------------
-def _write_notice(out_dir: Path, cache_manifest: dict[str, Any]) -> None:
+def _annotate_source_usage(
+    cache_sources: dict[str, dict[str, Any]],
+    groups_out: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], list[str], list[str], str]:
+    used_by_groups: dict[str, list[str]] = {k: [] for k in cache_sources}
+    for g in groups_out:
+        gid = str(g["group"])
+        for sk in g["source_keys"]:
+            if sk not in used_by_groups:
+                raise KeyError(f"Group {gid} references unknown source key: {sk}")
+            if gid not in used_by_groups[sk]:
+                used_by_groups[sk].append(gid)
+
+    annotated: dict[str, dict[str, Any]] = {}
+    used_keys: list[str] = []
+    unused_keys: list[str] = []
+    for key, rec in cache_sources.items():
+        g_list = used_by_groups[key]
+        is_used = len(g_list) > 0
+        if is_used:
+            used_keys.append(key)
+        else:
+            unused_keys.append(key)
+        item = dict(rec)
+        item["used_in_clinic"] = is_used
+        item["used_by_groups"] = g_list
+        annotated[key] = item
+
+    unused_sorted = sorted(unused_keys)
+    note = (
+        f"Of the {len(annotated)} files in the external cache manifest, {len(used_keys)} directly feed "
+        f"the current {len(groups_out)}-group, 53-clip clinic (8 speech clips, 2 REVERB 2014 RIRs, "
+        f"4 noise recordings, and 3 SADIE II HRIRs); the remaining {len(unused_sorted)} cached files "
+        f"({', '.join(unused_sorted)}) are reserved from the same upstream fetch batch and are not "
+        "referenced by the current 53 clips."
+    )
+    return annotated, used_keys, unused_sorted, note
+
+
+def _write_notice(
+    out_dir: Path,
+    sources_annotated: dict[str, dict[str, Any]],
+    used_keys: list[str],
+    unused_keys: list[str],
+    source_usage_note: str,
+) -> None:
     lines = [
         "REAL AUDIO LISTENING CLINIC — THIRD-PARTY ATTRIBUTION & PROVENANCE NOTICE",
         "=========================================================================",
@@ -1899,11 +2075,22 @@ def _write_notice(out_dir: Path, cache_manifest: dict[str, Any]) -> None:
         "     Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York)",
         "     https://zenodo.org/records/12092466",
         "",
+        "External Cache Usage Accounting:",
+        f"  - Cached source files listed below : {len(sources_annotated)}",
+        f"  - Directly used in current 53 clips: {len(used_keys)}",
+        f"  - Cached / reserved (unused)       : {len(unused_keys)} ({', '.join(unused_keys)})",
+        f"  - Note: {source_usage_note}",
+        "",
         "Exact Source Files & SHA-256 Digests:",
         "-------------------------------------",
     ]
-    for key, rec in cache_manifest["sources"].items():
+    for key, rec in sources_annotated.items():
+        if rec["used_in_clinic"]:
+            status_line = f"  Status: USED in {', '.join(rec['used_by_groups'])}"
+        else:
+            status_line = "  Status: CACHED / RESERVED (upstream batch cache; not directly referenced by current 53 clips)"
         lines.append(f"- [{key}] {rec['dataset']} | ID: {rec['utterance_id']} | License: {rec['license']}")
+        lines.append(status_line)
         lines.append(f"  URL: {rec['source_url']}")
         if "archive_member" in rec:
             lines.append(f"  Archive member: {rec['archive_member']}")
@@ -1919,9 +2106,9 @@ def _write_notice(out_dir: Path, cache_manifest: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Build & Read-Only Check Entrypoints
+# Build, Metadata Refresh & Read-Only Check Entrypoints
 # ---------------------------------------------------------------------------
-def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
+def build_clinic(cache_dir: Path, out_dir: Path, *, refresh_manifest_only: bool = False) -> dict[str, Any]:
     audio_dir = out_dir / "audio"
     plots_dir = out_dir / "plots"
     audio_dir.mkdir(parents=True, exist_ok=True)
@@ -1932,8 +2119,15 @@ def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
         if not (out_dir / lic).is_file():
             raise FileNotFoundError(f"Missing required license text: {out_dir / lic}")
 
+    existing_clips_by_id: dict[str, dict[str, Any]] = {}
+    if refresh_manifest_only:
+        existing_manifest_path = out_dir / "MANIFEST.json"
+        if not existing_manifest_path.is_file():
+            raise FileNotFoundError(f"Cannot --refresh-manifest without existing {existing_manifest_path}")
+        existing_manifest = json.loads(existing_manifest_path.read_text(encoding="utf-8"))
+        existing_clips_by_id = {c["id"]: c for c in existing_manifest["clips"]}
+
     src, cache_manifest = _load_real_sources(cache_dir)
-    _write_notice(out_dir, cache_manifest)
 
     groups_out: list[dict[str, Any]] = []
     clips_out: list[dict[str, Any]] = []
@@ -1943,7 +2137,8 @@ def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
     for builder in GROUP_BUILDERS:
         g = builder(src)
         gid = g["group"]
-        print(f"[build] {gid}: {g['title_zh']} ({len(g['clips'])} clips)", flush=True)
+        mode_tag = "refresh-manifest" if refresh_manifest_only else "build"
+        print(f"[{mode_tag}] {gid}: {g['title_zh']} ({len(g['clips'])} clips)", flush=True)
 
         # Compute strict group-wide common export gain so peak across group == -1.0 dBFS (0.89125)
         max_peak = 0.0
@@ -1974,20 +2169,41 @@ def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
 
             wav_rel = f"audio/{cid}.wav"
             wav_path = out_dir / wav_rel
-            tmp_wav = wav_path.with_suffix(".wav.tmp")
-            sf.write(str(tmp_wav), sig, FS, subtype="PCM_16", format="WAV")
-            os.replace(tmp_wav, wav_path)
-            wav_bytes = wav_path.stat().st_size
-            total_wav_bytes += wav_bytes
-            wav_sha = _sha256_file(wav_path)
-
             img_rel = f"plots/{cid}.webp"
             img_path = out_dir / img_rel
             highlights = c.get("highlights", [])
-            plot_meta = _render_dual_plot(sig, img_path, highlights=highlights)
-            img_bytes = img_path.stat().st_size
-            total_img_bytes += img_bytes
-            img_sha = _sha256_file(img_path)
+
+            if refresh_manifest_only:
+                if not wav_path.is_file() or not img_path.is_file():
+                    raise FileNotFoundError(f"Missing existing asset for {cid}: {wav_path} / {img_path}")
+                buf = io.BytesIO()
+                sf.write(buf, sig, FS, subtype="PCM_16", format="WAV")
+                mem_wav_sha = hashlib.sha256(buf.getvalue()).hexdigest()
+                disk_wav_sha = _sha256_file(wav_path)
+                if mem_wav_sha != disk_wav_sha:
+                    raise ValueError(
+                        f"--refresh-manifest aborted: regenerated WAV bytes differ for {cid} "
+                        f"({mem_wav_sha} != {disk_wav_sha})"
+                    )
+                wav_sha = disk_wav_sha
+                wav_bytes = wav_path.stat().st_size
+                total_wav_bytes += wav_bytes
+                img_sha = _sha256_file(img_path)
+                img_bytes = img_path.stat().st_size
+                total_img_bytes += img_bytes
+                plot_meta = existing_clips_by_id[cid]["plot_meta"]
+            else:
+                tmp_wav = wav_path.with_suffix(".wav.tmp")
+                sf.write(str(tmp_wav), sig, FS, subtype="PCM_16", format="WAV")
+                os.replace(tmp_wav, wav_path)
+                wav_bytes = wav_path.stat().st_size
+                total_wav_bytes += wav_bytes
+                wav_sha = _sha256_file(wav_path)
+
+                plot_meta = _render_dual_plot(sig, img_path, highlights=highlights)
+                img_bytes = img_path.stat().st_size
+                total_img_bytes += img_bytes
+                img_sha = _sha256_file(img_path)
 
             clips_out.append(
                 {
@@ -2029,6 +2245,11 @@ def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
             }
         )
 
+    sources_annotated, used_keys, unused_keys, source_usage_note = _annotate_source_usage(
+        cache_manifest["sources"], groups_out
+    )
+    _write_notice(out_dir, sources_annotated, used_keys, unused_keys, source_usage_note)
+
     manifest = {
         "schema_version": 1,
         "generator": "scripts/make_real_audio_clinic.py",
@@ -2037,10 +2258,15 @@ def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
         "bit_depth": 16,
         "group_count": len(groups_out),
         "clip_count": len(clips_out),
+        "source_cache_count": len(sources_annotated),
+        "used_source_count": len(used_keys),
+        "used_source_keys": used_keys,
+        "unused_cached_source_keys": unused_keys,
+        "source_usage_note": source_usage_note,
         "total_wav_bytes": total_wav_bytes,
         "total_image_bytes": total_img_bytes,
         "licenses": ["Apache-2.0", "CC-BY-4.0"],
-        "sources": cache_manifest["sources"],
+        "sources": sources_annotated,
         "groups": groups_out,
         "clips": clips_out,
     }
@@ -2048,9 +2274,11 @@ def build_clinic(cache_dir: Path, out_dir: Path) -> dict[str, Any]:
     tmp_m = manifest_path.with_suffix(".json.tmp")
     tmp_m.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp_m, manifest_path)
+    action_label = "Refreshed manifest/notice (53 WAV SHA-256 verified unchanged)" if refresh_manifest_only else "Generated"
     print(
-        f"[done] Generated {len(groups_out)} groups, {len(clips_out)} WAV clips "
-        f"({total_wav_bytes / (1024 * 1024):.2f} MiB WAV + {total_img_bytes / (1024 * 1024):.2f} MiB WebP)",
+        f"[done] {action_label}: {len(groups_out)} groups, {len(clips_out)} WAV clips "
+        f"({total_wav_bytes / (1024 * 1024):.2f} MiB WAV + {total_img_bytes / (1024 * 1024):.2f} MiB WebP); "
+        f"sources: {len(used_keys)}/{len(sources_annotated)} used, {len(unused_keys)} cached/reserved.",
         flush=True,
     )
     return manifest
@@ -2135,10 +2363,26 @@ def check_clinic(out_dir: Path) -> dict[str, Any]:
     if wav_bytes_sum != manifest["total_wav_bytes"] or img_bytes_sum != manifest["total_image_bytes"]:
         raise ValueError("Byte total mismatch in MANIFEST.json")
 
+    # Verify source-usage accounting matches group references
+    sources_map = manifest["sources"]
+    referenced_keys = sorted({sk for g in groups for sk in g["source_keys"]})
+    unreferenced_keys = sorted(set(sources_map.keys()) - set(referenced_keys))
+    if manifest.get("source_cache_count") != len(sources_map):
+        raise ValueError(f"source_cache_count mismatch: {manifest.get('source_cache_count')} != {len(sources_map)}")
+    if sorted(manifest.get("used_source_keys", [])) != referenced_keys:
+        raise ValueError("used_source_keys mismatch against groups[*].source_keys")
+    if sorted(manifest.get("unused_cached_source_keys", [])) != unreferenced_keys:
+        raise ValueError("unused_cached_source_keys mismatch against unreferenced cached sources")
+    for key, rec in sources_map.items():
+        if bool(rec.get("used_in_clinic")) != (key in referenced_keys):
+            raise ValueError(f"used_in_clinic flag mismatch for source {key}")
+
     print(
         f"[check ok] {len(groups)} groups, {len(clips)} WAVs "
         f"({wav_bytes_sum / (1024 * 1024):.2f} MiB) + {len(clips)} WebPs "
-        f"({img_bytes_sum / (1024 * 1024):.2f} MiB), all SHA-256 & DSP checks passed.",
+        f"({img_bytes_sum / (1024 * 1024):.2f} MiB), "
+        f"sources {len(referenced_keys)}/{len(sources_map)} used ({len(unreferenced_keys)} reserved), "
+        "all SHA-256 & DSP checks passed.",
         flush=True,
     )
     return manifest
@@ -2149,9 +2393,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--check", action="store_true", help="Read-only verification of generated clinic assets.")
+    parser.add_argument(
+        "--refresh-manifest",
+        action="store_true",
+        help="Refresh MANIFEST.json and NOTICE.txt only after verifying all 53 WAV SHA-256 digests stay byte-identical.",
+    )
     args = parser.parse_args(argv)
     if args.check:
         check_clinic(args.out_dir)
+    elif args.refresh_manifest:
+        build_clinic(args.cache_dir, args.out_dir, refresh_manifest_only=True)
     else:
         build_clinic(args.cache_dir, args.out_dir)
     return 0

@@ -180,7 +180,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli("第 6 章（AEC 核心算法手算小例 E06-07）", CHAPTER_EXERCISES, run_demo, argv)
+    return run_chapter_cli(
+        "第 6 章（AEC 核心算法手算小例 E06-07）",
+        CHAPTER_EXERCISES,
+        run_demo,
+        argv,
+        chapter_label_en="Chapter 6 (AEC Core Algorithm Minicases E06-07)",
+    )
 
 
 if __name__ == "__main__":

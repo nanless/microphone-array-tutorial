@@ -97,7 +97,7 @@ With your environment ready, run a virtual two-microphone array that exercises b
 
 ![Figure 127: Two-mic plane-wave TDOA, GCC-PHAT peak, and DSB SNR gain](../figures_en/fig127_two_mic_quickstart_intuition.png)
 
-Read Figure 127 from `(a) → (b) → (c)` to tie the geometry directly to the terminal numbers below. Panel `(a)` shows a $+30^\circ$ wave hitting `M2` first and traveling an extra $d\sin\theta = 2.0\ \mathrm{cm}$ to `M1`, yielding $\tau_{12} = +58.3\ \mu\mathrm{s}$. Panel `(b)` contrasts standard cross-correlation with GCC-PHAT, whose whitened peak sharpens at `+58.6 μs`. Panel `(c)` shows single-mic inputs (`5.99` and `5.98 dB`) rising to `8.94 dB` when aligned—approaching the `+3.01 dB` limit and beating the `8.80 dB` unaligned sum.
+Read Figure 127 from `(a) → (b) → (c)` to tie the geometry directly to the terminal numbers below. Panel `(a)` shows a $+30^\circ$ wave hitting `M2` first and traveling an extra $d\sin\theta = 2.0\ \mathrm{cm}$ to `M1`, yielding $\tau_{12} = +58.3\ \mu\mathrm{s}$. Panel `(b)` contrasts standard cross-correlation with GCC-PHAT, whose whitened peak sharpens at `+58.6 μs`. Panel `(c)` shows single-mic inputs (`5.99` and `5.98 dB`) rising to `8.94 dB` when aligned—approaching the `+3.01 dB` limit and beating the `8.80 dB` unaligned sum. Note the source-spectrum difference: Figure 127 uses a low-frequency-tilted speech-like spectrum to highlight GCC-PHAT's whitening advantage over standard cross-correlation—so broadband SNR differs by only `0.14 dB` (hear the high-frequency dulling of unaligned summation directly in Section 1's G01 clips)—whereas the one-command script below defaults to a flat broadband source, producing the `+6.02 → +9.04 dB` figures in the terminal table.
 
 - **Geometry and sampling**: Two omnidirectional microphones sit $d = 4\ \mathrm{cm}$ ($0.04\ \mathrm{m}$) apart along the $x$-axis at $f_s = 16\ \mathrm{kHz}$ ($62.5\ \mu\mathrm{s}$ per sample) and room-temperature sound speed $c = 343\ \mathrm{m/s}$.
 - **Angles and true delays**: Horizontal angle $\theta$ increases clockwise from broadside ($+y$) toward $+x$. A broadside wave ($\theta = 0^\circ$) hits both mics simultaneously ($\tau_{12} = t_1 - t_2 = 0\ \mu\mathrm{s}$); at $\theta = 30^\circ$, the wave hits mic 2 first and travels $d\sin 30^\circ = 2\ \mathrm{cm}$ farther to mic 1.
@@ -149,7 +149,7 @@ G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
 cc = np.fft.irfft(G / (np.abs(G) + 1e-12), n_fft * up)
 k = int(np.floor((d / c) * fs * up))                  # Search only physical lags |tau| <= d/c
 lags = np.arange(-k, k + 1)
-tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
+tau_hat = lags[np.argmax(cc[lags])] / (fs * up)       # Negative indices wrap to IFFT tail
 theta_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
 
 # 2) Delay-and-Sum (DSB): advance the later mic 1 by -tau_hat and average both channels
@@ -179,13 +179,7 @@ Without editing any code, try four CLI sweeps with `quickstart_two_mic --en` to 
 
 Remember that the `+3.01 dB` gain relies on two assumptions—accurate alignment and uncorrelated noise. Averaging at $30^\circ$ without delay alignment causes phase cancellation at higher frequencies (heard directly in Section 1's G01 clips and quantified in [E01-05](01_problem-definition.md#e01-05)), while identical or coherent directional interference survives simple averaging and calls for adaptive nulling in [Chapter 5 §5.2](05_beamforming.md#sec-5-2).
 
-**Three-step guide to reading waveforms, spectrograms, and beampatterns**: almost every figure and interactive lab in this book uses one of three visual views—knowing what to inspect first makes all 126 figures immediately approachable:
-
-1. **Waveform (time vs. amplitude) — check loudness and peak alignment**: taller swings mean louder sound. When channels overlay, check whether target peaks stack cleanly on top of each other and whether the fuzzy background noise band grows thinner.
-2. **Spectrogram (time vs. frequency, brightness for energy) — check horizontal harmonics and high-frequency roll-off**: voiced speech draws parallel horizontal bands that rise and fall with pitch, while white noise looks like even grain across the panel. Darkening at the top edge signals low-pass filtering, misaligned cancellation, or bandwidth limits.
-3. **Beampattern (angle vs. gain in dB, linear or polar) — check mainlobe aim and deep nulls**: the tallest, widest bulge is the **mainlobe** showing where the array listens most sensitively; smaller bumps beside it are **sidelobes** that leak interference; sharp downward notches are **nulls** aimed to cancel directional noise such as a fan or competing talker.
-
-Try applying these three steps right now to the waveform envelopes in [Overview Figure 29](00_overview.md#demo-listening) and the spatial spectrum inside the [DOA sandbox](../assets/readme/lab/doa-lab.html).
+**Cross-checking your terminal table and Figure 127**: The three-step definitions of waveforms, spectrograms, and beampatterns are already given in [Overview Section 1](00_overview.md#demo-listening)—keeping that quick checklist handy makes all 180 numbered figures immediately approachable. Practice right away on the run you just completed: confirm that the sharp GCC-PHAT peak in Figure 127 `(b)` aligns with `+58.59 us` in the terminal table, compare the bar heights in Figure 127 `(c)` with the `+6.02 → +9.04 dB` aligned gain (recalling the spectral note above), and then inspect the envelopes in [Overview Figure 29](00_overview.md#demo-listening) alongside the live spatial spectrum in the [DOA sandbox](../assets/readme/lab/doa-lab.html).
 
 ---
 
@@ -232,7 +226,7 @@ Whichever track you pick, this calm three-step chapter rhythm keeps momentum hig
 
 ### 4. Audio Listening Safety & One-Page Experiment Cheat Sheet
 
-The repository ships 283 companion audio clips and 360 runnable pure-NumPy exercises. Remember one practical rule before listening so later chapters stay focused on physics rather than repeating disclaimers:
+The repository ships 283 teaching synthetic and DEMAND ambient clips (279 synthetic + 4 DEMAND), supplemented by 4 LOCATA real-room recordings and 53 real-speech clinic WAVs across 12 groups (340 WAV clips total), alongside 360 runnable pure-NumPy exercises. Remember one practical rule before listening so later chapters stay focused on physics rather than repeating disclaimers:
 
 > **Scope & Listening Safety Note**: Lower your headphone or speaker volume before opening any companion `.wav` clip, because pure tones, sweeps, and impulses sound louder than casual speech. Within each experiment, synthetic clips share one fixed export gain so level drops stay directly audible; they isolate specific physical mechanisms rather than serving as natural speech or industrial benchmarks. For real-room two-talker beamforming, listen to the 15-mic LOCATA clips in Section 1; for outdoor multi-mic averaging, try the 16-mic DEMAND riverside clips listed in the [overview audio index](00_overview.md#audio-assets).
 

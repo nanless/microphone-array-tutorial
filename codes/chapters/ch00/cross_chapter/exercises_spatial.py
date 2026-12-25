@@ -570,7 +570,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli("跨章空域基础练习（第 1～5 章 E01-01..E05-02）", CHAPTER_EXERCISES, run_exercises, argv)
+    return run_chapter_cli(
+        "跨章空域基础练习（第 1～5 章 E01-01..E05-02）",
+        CHAPTER_EXERCISES,
+        run_exercises,
+        argv,
+        chapter_label_en="Cross-Chapter Spatial Foundations Exercises (Ch 1-5 E01-01..E05-02)",
+    )
 
 
 if __name__ == "__main__":

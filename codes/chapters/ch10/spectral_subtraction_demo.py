@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         EXERCISES,
         lambda: {'E10-13': run_demo()},
         argv=argv,
+        chapter_label_en='Chapter 10: Power Spectral Subtraction & Floor Demo',
     )
 
 

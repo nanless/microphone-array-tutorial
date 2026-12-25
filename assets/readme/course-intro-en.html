@@ -26,11 +26,15 @@ main.course .course-intro>.course-online-note{font-size:1rem;line-height:1.45}
 .course a { color:var(--blue); text-underline-offset:.22em; }
 .course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
 
-.course-header { display:flex; align-items:center; justify-content:space-between; gap:12px 20px; padding-block:18px; border-bottom:1px solid var(--line); }
-.course-header nav { display:flex; gap:6px 18px; flex-wrap:wrap; align-items:center; }
-.course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
+.course-header { display:flex; align-items:center; justify-content:space-between; gap:12px 16px; padding-block:18px; border-bottom:1px solid var(--line); }
+.course-header nav { display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
+.course-header a { text-decoration:none; color:#2C2F33; font-size:14.5px; font-weight:560; white-space:nowrap; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
-.course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
+.course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
+.course-header .course-search-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:#2C2F33; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.course-header .course-search-btn:hover { border-color:var(--blue); color:var(--blue); background:#EEF3F8; }
+.course-header .course-search-btn kbd { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:0 4px; border-radius:3px; background:#EFEAE0; border:1px solid #D5CFC2; color:#4A4640; }
+.course-header .course-search-btn[hidden] { display:none; }
 .course-header .course-lang { padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700; }
 .course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
 .course-mark { display:grid; place-items:center; width:30px; height:30px; border-radius:6px; background:var(--graphite); color:#F6F4EF; font-size:20px; line-height:1; }
@@ -40,12 +44,12 @@ main.course .course-intro>.course-online-note{font-size:1rem;line-height:1.45}
 .course h1 { font-size:clamp(2.65rem,5.3vw,4.45rem); letter-spacing:-.045em; line-height:1.06; margin:0; border:0; padding:0; color:#14171A; }
 .course h1 span { color:var(--blue); }
 .course-deck { margin:18px 0 22px; max-width:34rem; font-size:clamp(1.01rem,1.5vw,1.12rem); color:#323539; line-height:1.74; }
-.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
-.course .course-cta { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:9px 18px; background:var(--blue); color:#fff; text-decoration:none; border-radius:6px; font-weight:680; font-size:.96rem; transition:background .15s ease; }
+.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px 10px; }
+.course .course-cta { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 16px; background:var(--blue); color:#fff; text-decoration:none; border-radius:6px; font-weight:680; font-size:.94rem; white-space:nowrap; transition:background .15s ease; }
 .course .course-cta:hover { background:var(--blue-deep); }
-.course .course-secondary { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px; background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; text-decoration:none; font-weight:620; font-size:.93rem; }
+.course .course-secondary { display:inline-flex; align-items:center; gap:6px; min-height:42px; padding:7px 13px; background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; text-decoration:none; font-weight:620; font-size:.91rem; white-space:nowrap; }
 .course .course-secondary:hover { border-color:var(--blue); color:var(--blue); background:#FAF8F3; }
-.course-quiet { min-height:44px; display:inline-flex; align-items:center; gap:4px; font-weight:620; font-size:.93rem; padding-inline:4px; color:#3D4147 !important; }
+.course-quiet { min-height:42px; display:inline-flex; align-items:center; gap:4px; font-weight:620; font-size:.91rem; padding-inline:4px; color:#3D4147 !important; white-space:nowrap; }
 .course-quiet:hover { color:var(--blue) !important; }
 
 .course-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; margin:22px 0 10px; }
@@ -251,8 +255,8 @@ main.course .course-online-note { display:block; }
 @media (min-width:1041px) {
   .course-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(28px,5vw,64px); }
   .course-intro > * { grid-column:1; }
+  .course-intro .course-actions { grid-column:1 / -1; margin-top:4px; }
   .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:end; margin:0; }
-  .course-intro .course-note { grid-column:2; grid-row:4; align-self:start; }
 }
 @media (max-width:1040px) {
   .course-hero { gap:28px; }
@@ -293,6 +297,7 @@ main.course .course-online-note { display:block; }
       <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters_en/00_overview.md">Overview</a>
       <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/dist/microphone-array-tutorial-en.pdf">PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
+      <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="Search monograph (⌘K)" hidden>Search <kbd>⌘K</kbd></button>
       <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
     </nav>
   </header>
@@ -305,9 +310,9 @@ main.course .course-online-note { display:block; }
       <p class="course-deck">The same sound reaches microphones in an array at slightly different times. This tutorial starts with that difference and shows how to find a sound and pick it out from other voices. Listen to a four-mic example in the browser, then run a two-mic experiment in the <strong>15-Minute Quick-Start</strong>. Later chapters cover six processing tasks, hardware selection, and acceptance tests.</p>
       <div class="course-actions">
         <a class="course-cta" href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters_en/00a_quickstart.md">15-Min Quick-Start <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters_en/00_math-foundations.md">Ch 0 · 4-Gate Math Ladder</a>
-        <a class="course-secondary" href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">▶ 4-Mic Browser Lab</a>
-        <a class="course-quiet" href="#course-cases">Hear 15-Mic Room Demo <span aria-hidden="true">↓</span></a>
+        <a class="course-secondary" href="https://github.com/nanless/microphone-array-tutorial/blob/main/chapters_en/00_math-foundations.md">Ch 0 · Math Ladder</a>
+        <a class="course-secondary" href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">▶ 4-Mic Lab</a>
+        <a class="course-quiet" href="#course-cases">15-Mic Room Demo <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope">
         <div><strong>16 Ch + App A/B/C</strong><span>15-Min Quick-Start &amp; zero-jump proofs</span></div>
@@ -315,7 +320,6 @@ main.course .course-online-note { display:block; }
         <div><strong>53 Real WAVs</strong><span>12 real-audio clinics + 283 numeric baselines</span></div>
         <div><strong>180 Figures</strong><span>Incl. 39 concept &amp; 54 pedagogy diagrams</span></div>
       </div>
-      <p class="course-note">16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures · 12 real-audio clinics · 6 interactive browser labs</p>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
@@ -851,6 +855,26 @@ main.course .course-online-note { display:block; }
   }
 
   const i18n = resolveI18n();
+
+  const searchBtns = [...document.querySelectorAll("[data-course-search-open]")];
+  if (searchBtns.length) {
+    const hasSiteSearch = Boolean(
+      window.MaspSearch ||
+      document.querySelector('script[src*="search.js"]')
+    );
+    if (hasSiteSearch) {
+      for (const btn of searchBtns) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          if (window.MaspSearch && typeof window.MaspSearch.open === "function") {
+            window.MaspSearch.open();
+          } else {
+            window.dispatchEvent(new CustomEvent("masp:open-search"));
+          }
+        });
+      }
+    }
+  }
 
   const peer = document.querySelector(".course-lang");
   if (peer && !peer.dataset.langPeer) {

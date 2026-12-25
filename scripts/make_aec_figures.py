@@ -1080,10 +1080,11 @@ def fig_pbfdaf_flow():
         ha="center", va="center", fontsize=FS_SMALL, color=BLUE, fontweight="semibold",
     )
     # 播放参考分出进入右半块（新样本），左半块保留上块历史
-    prediction_ax.plot([1.125, 1.125, 3.05], [5.95, 5.10, 5.10], color=BLUE, lw=1.65, zorder=3)
-    _flow_arrow(prediction_ax, (3.05, 5.10), (3.05, os_y + os_h), color=BLUE, width=1.65)
+    prediction_ax.plot([1.125, 1.125, 3.05], [5.95, 4.94, 4.94], color=BLUE, lw=1.65, zorder=3)
+    _flow_arrow(prediction_ax, (3.05, 4.94), (3.05, os_y + os_h), color=BLUE, width=1.65)
     prediction_ax.text(
-        2.10, 5.33, "新块移入", ha="center", va="center", fontsize=FS_SMALL, color=BLUE,
+        2.12, 5.42, "新块移入", ha="center", va="center", fontsize=FS_SMALL, color=BLUE,
+        linespacing=1.12, bbox=dict(fc=PAPER_BG, ec="none", pad=1.0), zorder=5,
     )
 
     # 中层主链：2N FFT -> 参考谱历史 -> 分区乘积求和 -> 2N IFFT
@@ -1104,7 +1105,7 @@ def fig_pbfdaf_flow():
     _flow_arrow(prediction_ax, (9.61, 4.78), (9.61, 4.35), color=PURPLE, width=1.65)
 
     # 底行：视觉对齐的 2N 点循环卷积输出数组条（左半丢弃混叠 / 右半保留线性卷积有效块）
-    out_x, out_y, out_h, out_half_w = 5.65, 1.00, 1.12, 2.58
+    out_x, out_y, out_h, out_half_w = 6.00, 1.00, 1.12, 2.48
     prediction_ax.add_patch(Rectangle(
         (out_x, out_y), out_half_w, out_h,
         fc=TINT_RED, ec=RED, lw=1.4, ls="--", hatch="///", zorder=3,
@@ -1140,7 +1141,7 @@ def fig_pbfdaf_flow():
     prediction_ax.add_patch(Circle((sum_cx, sum_cy), 0.34, fc=AXES_BG, ec=CHARCOAL, lw=1.45, zorder=4))
     prediction_ax.text(sum_cx, sum_cy, "Σ", ha="center", va="center", fontsize=FS_LABEL + 1.5, color=INK, zorder=5)
     _flow_arrow(prediction_ax, (out_x + 2.0 * out_half_w, sum_cy), (sum_cx - 0.34, sum_cy), color=GREEN, width=1.9)
-    prediction_ax.text(11.34, sum_cy + 0.28, "−", ha="center", va="center", fontsize=FS_LABEL, color=GREEN, fontweight="semibold")
+    prediction_ax.text(11.38, sum_cy + 0.28, "−", ha="center", va="center", fontsize=FS_LABEL, color=GREEN, fontweight="semibold")
 
     # 麦克风 d_m 走右侧绕行注入 Σ 顶端
     prediction_ax.plot([11.55, 13.55, 13.55, sum_cx], [6.425, 6.425, 2.38, 2.38], color=RED, lw=1.6, zorder=3)
@@ -1163,7 +1164,7 @@ def fig_pbfdaf_flow():
     # ---- (b) 更新支路：误差前置补零数组条 + 梯度约束与冻结控制 ----
     update_ax.set_title("(b) 有效误差驱动下一块候选权重；冻结仅关闭权重更新", fontsize=FS_TITLE, pad=8)
     update_ax.set_xlim(0.0, 15.6)
-    update_ax.set_ylim(0.0, 6.35)
+    update_ax.set_ylim(-0.30, 6.35)
     update_ax.axis("off")
 
     # 顶行：有效误差 -> [0_N | e_m] 补零数组条 -> 2N FFT
@@ -1208,13 +1209,13 @@ def fig_pbfdaf_flow():
     _flow_arrow(update_ax, (9.80, 4.65), (6.48, 3.57), color=PURPLE, style="--", width=1.85)
 
     # 复参考共轭支路
-    update_ax.plot([1.225, 1.225, 6.21], [2.55, 1.92, 1.92], color=BLUE, lw=1.55, zorder=3)
-    _flow_arrow(update_ax, (6.21, 1.92), (6.21, 2.55), color=BLUE, width=1.55)
-    update_ax.text(3.70, 1.62, r"复参考共轭 $X_{m-p}^*$", ha="center", va="center", fontsize=FS_SMALL, color=BLUE)
+    update_ax.plot([1.225, 1.225, 6.21], [2.55, 1.96, 1.96], color=BLUE, lw=1.55, zorder=3)
+    _flow_arrow(update_ax, (6.21, 1.96), (6.21, 2.55), color=BLUE, width=1.55)
+    update_ax.text(3.70, 1.66, r"复参考共轭 $X_{m-p}^*$", ha="center", va="center", fontsize=FS_SMALL, color=BLUE)
 
     # 旧权重注入（第 2 条紫色箭头）
-    _rounded_box(update_ax, 7.42, 0.98, 2.22, 0.72, "旧权重 $W_p(m)$", TINT_PURPLE, edge=PURPLE)
-    _flow_arrow(update_ax, (8.53, 1.70), (8.53, 2.55), color=PURPLE, width=1.7)
+    _rounded_box(update_ax, 7.46, 1.20, 2.14, 0.68, "旧权重 $W_p(m)$", TINT_PURPLE, edge=PURPLE)
+    _flow_arrow(update_ax, (8.53, 1.88), (8.53, 2.55), color=PURPLE, width=1.7)
 
     # 不约束旁路
     update_ax.plot([9.49, 11.20, 14.14], [2.72, 1.68, 1.68], color=MUTED, lw=1.4, ls="--", zorder=3)
@@ -1223,11 +1224,11 @@ def fig_pbfdaf_flow():
 
     # 左下角注记
     update_ax.text(
-        0.20, 0.22,
+        0.20, -0.18,
         r"$R_m=\sum_q |X_{m-q}|^2+\delta,\ \Delta W_p=\mu X_{m-p}^*E_m/R_m$" + "\n"
         "冻结时保留旧权重，参考历史仍移位；末分区的补位也清零。",
-        fontsize=FS_SMALL, color=INK, va="bottom", ha="left", linespacing=1.50,
-        bbox=dict(fc=TINT_NEUTRAL, ec=BORDER, lw=0.9, boxstyle="round,pad=0.30"),
+        fontsize=FS_SMALL, color=INK, va="bottom", ha="left", linespacing=1.32,
+        bbox=dict(fc=TINT_NEUTRAL, ec=BORDER, lw=0.9, boxstyle="round,pad=0.28"),
     )
     save(fig, "fig34_aec_pbfdaf_flow.png")
 

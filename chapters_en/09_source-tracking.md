@@ -320,7 +320,7 @@ Building on §9.2.1's 1-D precision-addition intuition, two foundational questio
 Figure 155 pairs the update intuition with the gating rule developed next:
 
 - **Panel (a)** illustrates §9.2.1's exact numbers: multiplying the broad prior ($18^\circ,\ \sigma_{\mathrm{pred}}=6.0^\circ$) by the sharper measurement ($30^\circ,\ \sigma_{\mathrm{meas}}=3.0^\circ$) sums precision to $0.139\ \mathrm{deg}^{-2}$, sharpening posterior std to $\sigma_{\mathrm{post}}=2.68^\circ$ and pulling the center to $27.6^\circ$ with gain $K=0.80$.
-- **Panel (b)** shows the 2-D innovation plane $(\nu_\theta,\nu_{\dot\theta})$ with $\chi_2^2$ ellipses ($95\%$ gate $5.99$, $99\%$ gate $9.21$): normal detections fall inside while a reverberant outlier at $d_M^2=24.0>9.21$ is rejected before updating.
+- **Panel (b)** shows the 2-D innovation plane ($p=2$, $(\nu_\theta,\nu_{\dot\theta})$) with $\chi_2^2$ ellipses ($95\%$ gate $5.99$, $99\%$ gate $9.21$): normal detections fall inside while a reverberant outlier at $d_M^2=24.0>9.21$ is rejected before updating; when only a single azimuth angle is observed ($p=1$), this 2-D elliptical gate collapses to a 1-D $\chi_1^2$ innovation interval ($95\%$ threshold $3.84$, $99\%$ threshold $6.63$).
 
 Now lift this intuition to general multivariate matrices without assuming Gaussianity. For **any** linear gain matrix $\mathbf{K}_t\in\mathbb{R}^{d\times p}$, substituting $\vec{z}_t=\mathbf{H}\vec{s}_t+\vec{w}_t$ into $\mathbf{K}_t(\vec{z}_t-\mathbf{H}\hat{\vec{s}}_t^-)$ expresses posterior error $\vec{e}_t=\vec{s}_t-\hat{\vec{s}}_t$ in terms of prior error $\vec{e}_t^-=\vec{s}_t-\hat{\vec{s}}_t^-$ and measurement noise $\vec{w}_t$:
 
@@ -621,7 +621,7 @@ During speech pauses, skip $L_j$, propagate $\vec{\mu}^+=\vec{\mu}\mathbf{T}$ al
 
 ![Figure 125: EKF vs. UKF under polar nonlinear transformation and the four-stage IMM interacting-mixing loop](../figures_en/fig125_ekf_ukf_imm_tracking.png)
 
-*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$: EKF ellipse semiaxes are $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$, while angular sigma points predict mean $y\approx 1.84\ \mathrm{m}$ near the analytic $1.85\ \mathrm{m}$. (b) The four-stage IMM loop.*
+*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$: first-order EKF linearization gives $\sigma_x=0.80\ \mathrm{m}$ and $\sigma_y=0.035\ \mathrm{m}$, with dashed-ellipse $1.5\sigma$ semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$, while angular sigma points predict mean $y\approx 1.84\ \mathrm{m}$ near the analytic $1.85\ \mathrm{m}$. (b) The four-stage IMM loop.*
 
 Figure 125 connects both threads of §9.2.3: **Panel (a)** contrasts the tangent-linearized EKF ellipse center against the analytic star and curved UKF centroid; **Panel (b)** links Eqs. (9-19)–(9-22) into a closed cycle of backward mixing, parallel filtering, full-density mode reweighting, and Lemma 9-1 fusion.
 
@@ -905,7 +905,7 @@ Three advanced paradigms tackle the Frame 3 crossing ambiguity:
 
     Starting from $r=0.8$, high detectability $p_D=0.9$ drops $r^+$ sharply to $0.08/0.28\approx 0.286$, whereas pause-regime $p_D=0.1$ keeps $r^+$ near $0.72/0.92\approx 0.783$ (see Exercise [E09-13](#e09-13)).
 
-- **Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and ACCDOA**: TBD feeds continuous spatial spectra $P_{\mathrm{SRP}}(\vec{x})$ directly into particle weights ([Ward et al., 2003](https://doi.org/10.1109/TSA.2003.818112)). With peak-sharpening temperature $\zeta>0$ (distinct from gate $\gamma_G$) and clutter floor $\epsilon_0>0$:
+- **Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and Activity-Coupled Cartesian DOA (ACCDOA)**: TBD feeds continuous spatial spectra $P_{\mathrm{SRP}}(\vec{x})$ directly into particle weights ([Ward et al., 2003](https://doi.org/10.1109/TSA.2003.818112)). With peak-sharpening temperature $\zeta>0$ (distinct from gate $\gamma_G$) and clutter floor $\epsilon_0>0$:
 
     $$g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
     \propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\zeta+\epsilon_0
@@ -1049,7 +1049,7 @@ E_{\mathrm{tot}}
 &=1-\frac{E_{\mathrm{tot}}}{\sum_t g_t}.
 \end{aligned}\tag{9-39}$$
 
-Scoring that two-frame ID swap: $\sum g_t=4$ with $\mathrm{FN}=\mathrm{FP}=0$ and $\mathrm{OSPA}=0^\circ$, yet $\mathrm{IDSW}_2=2$ pulls `MOTA` down to $1-2/4=0.50$; adding one $-45^\circ$ echo false track ($\mathrm{FP}_2=1$) drops `MOTA` to $0.25$. Under heavy clutter `MOTA` can even turn negative (see Exercise [E09-22](#e09-22); for balanced trajectory evaluation, see HOTA in [Luiten et al., 2021](https://doi.org/10.1007/s11263-020-01375-2) and trajectory metrics in [García-Fernández et al., 2020](https://arxiv.org/abs/1605.01177)).
+Scoring that two-frame ID swap: $\sum g_t=4$ with $\mathrm{FN}=\mathrm{FP}=0$ and $\mathrm{OSPA}=0^\circ$, yet $\mathrm{IDSW}_2=2$ pulls `MOTA` down to $1-2/4=0.50$; adding one $-45^\circ$ echo false track ($\mathrm{FP}_2=1$) drops `MOTA` to $0.25$. Under heavy clutter `MOTA` can even turn negative (see Exercise [E09-22](#e09-22)). For balanced trajectory evaluation, see Higher Order Tracking Accuracy (HOTA) in [Luiten et al., 2021](https://doi.org/10.1007/s11263-020-01375-2) and trajectory metrics in [García-Fernández et al., 2020](https://arxiv.org/abs/1605.01177).
 
 #### Upstream Open-Source Implementations and Operating Boundaries
 

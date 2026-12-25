@@ -2477,4 +2477,4 @@ compare greedy assignment against Hungarian global optimal assignment, construct
 
 ---
 
-> 📄 Chapter info: 14 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 14 figures | [Back to Overview](00_overview.md)

@@ -375,8 +375,8 @@ def build_fig169_danse_update_convergence(lang: str = "zh") -> matplotlib.figure
             _t(lang, "基底对齐松弛（rS-DANSE+）", "Relaxed Basis-Aligned"),
             _t(
                 lang,
-                "先对齐子空间再按 α_i 凸混合\n需 α_i→0 且 Σα_i=∞，防反相抵消",
-                "Align subspace first, then damp by α_i\nNeeds α_i->0 & sum α_i=inf; avoids cancel",
+                "先对齐子空间再按 $\\alpha_i$ 凸混合\n需 $\\alpha_i\\to 0$ 且 $\\sum\\alpha_i=\\infty$，防反相抵消",
+                "Align subspace first, then damp by $\\alpha_i$\nNeeds $\\alpha_i\\to 0$ & $\\sum\\alpha_i=\\infty$; avoids cancel",
             ),
         ),
         (
@@ -387,7 +387,7 @@ def build_fig169_danse_update_convergence(lang: str = "zh") -> matplotlib.figure
             _t(
                 lang,
                 "允许参数错峰更新，但样本时钟须同步\n过稀疏更新易致步长和有限而停滞",
-                "Staggered weight updates; sync audio clock\nToo sparse updates stall if sum α_i < inf",
+                "Staggered weight updates; sync audio clock\nToo sparse updates stall if $\\sum\\alpha_i < \\infty$",
             ),
         ),
     ]
@@ -442,9 +442,9 @@ def build_fig170_wasn_topology_comm_latency(lang: str = "zh") -> matplotlib.figu
     fig = plt.figure(figsize=(9.3, 4.75))
     gs = GridSpec(2, 3, height_ratios=[1.55, 1.0], wspace=0.12, hspace=0.08)
 
-    # Node coordinates for U=6 nodes
+    # Node coordinates for U=6 nodes (lifted slightly to leave clean bottom margin)
     angles = np.linspace(np.pi / 2, np.pi / 2 - 2 * np.pi, 6, endpoint=False)
-    hex_pts = [(0.50 + 0.34 * np.cos(a), 0.50 + 0.34 * np.sin(a)) for a in angles]
+    hex_pts = [(0.50 + 0.32 * np.cos(a), 0.54 + 0.32 * np.sin(a)) for a in angles]
 
     # --- Panel (a): Fully connected ---
     ax_a = fig.add_subplot(gs[0, 0])
@@ -631,7 +631,7 @@ def build_fig170_wasn_topology_comm_latency(lang: str = "zh") -> matplotlib.figu
     ax_c.text(
         0.50,
         0.075,
-        _t(lang, "实线累加 Σz_v · 虚线回传减 z_u", "Solid: up-cast Σz_v | Dashed: down-cast"),
+        _t(lang, "实线累加 $\\sum z_v$ · 虚线回传减 $z_u$", "Solid: up-cast $\\sum z_v$ | Dashed: down-cast"),
         fontsize=8.0,
         color=GREEN,
         ha="center",
@@ -677,7 +677,7 @@ def build_fig170_wasn_topology_comm_latency(lang: str = "zh") -> matplotlib.figu
                 (_t(lang, "总消息数：", "Messages: "), r"$2(U-1)$  ($O(U)$)"),
                 (_t(lang, "传输跳数：", "Hop count: "), _t(lang, "多跳 2h（需帧对齐）", "Multi-hop 2h (frame sync)")),
                 (_t(lang, "局部维数：", "Local dim: "), r"$M_u + Q$  " + _t(lang, "（恒定）", "(constant)")),
-                (_t(lang, "核心机制：", "Key trick: "), _t(lang, "发送逆归一化 P_u=F_u G_u^-1", "Send norm P_u = F_u G_u^-1")),
+                (_t(lang, "核心机制：", "Key trick: "), _t(lang, r"发送逆归一化 $\mathbf{P}_u=\mathbf{F}_u\mathbf{G}_u^{-1}$", r"Send norm $\mathbf{P}_u=\mathbf{F}_u\mathbf{G}_u^{-1}$")),
             ],
         ),
     ]
@@ -801,7 +801,7 @@ def build_fig171_tetrahedron_foa_open_rigid_eq(lang: str = "zh") -> matplotlib.f
     ax_geo.text(
         0.02,
         -1.08,
-        _t(lang, "A-format → B-format 加减正交解耦", "A-format -> B-format Sum/Diff Matrix"),
+        _t(lang, "A-format → B-format 加减正交解耦", r"A-format $\to$ B-format Sum/Diff Matrix"),
         fontsize=8.7,
         fontweight="semibold",
         color=INK,
@@ -874,7 +874,7 @@ def build_fig171_tetrahedron_foa_open_rigid_eq(lang: str = "zh") -> matplotlib.f
         color=RED,
         ls="--",
         lw=1.85,
-        label=_t(lang, "开球零阶 |b0_open|（含零陷）", "Open sphere |b0_open| (nulls)"),
+        label=_t(lang, r"开球零阶 $|b_0^{\mathrm{open}}|$（含零陷）", r"Open sphere $|b_0^{\mathrm{open}}|$ (nulls)"),
     )
     ax_eq.plot(
         kr,
@@ -882,7 +882,7 @@ def build_fig171_tetrahedron_foa_open_rigid_eq(lang: str = "zh") -> matplotlib.f
         color=BLUE,
         ls="-",
         lw=2.0,
-        label=_t(lang, "刚性球零阶 |b0_rigid|（消零）", "Rigid sphere |b0_rigid| (no null)"),
+        label=_t(lang, r"刚性球零阶 $|b_0^{\mathrm{rigid}}|$（消零）", r"Rigid sphere $|b_0^{\mathrm{rigid}}|$ (no null)"),
     )
     ax_eq.plot(
         kr,
@@ -890,7 +890,7 @@ def build_fig171_tetrahedron_foa_open_rigid_eq(lang: str = "zh") -> matplotlib.f
         color=PURPLE,
         ls="-.",
         lw=1.8,
-        label=_t(lang, "刚性球一阶 |b1_rigid|（+3.5 dB）", "Rigid 1st-order |b1_rigid|"),
+        label=_t(lang, r"刚性球一阶 $|b_1^{\mathrm{rigid}}|$（+3.5 dB）", r"Rigid 1st-order $|b_1^{\mathrm{rigid}}|$"),
     )
     ax_eq.plot(
         kr,
@@ -898,7 +898,7 @@ def build_fig171_tetrahedron_foa_open_rigid_eq(lang: str = "zh") -> matplotlib.f
         color=GREEN,
         ls="-",
         lw=2.0,
-        label=_t(lang, "Tikhonov 均衡 |d1| (λ=0.05)", "Tikhonov EQ |d1| (λ=0.05)"),
+        label=_t(lang, r"Tikhonov 均衡 $|d_1|$ ($\lambda=0.05$)", r"Tikhonov EQ $|d_1|$ ($\lambda=0.05$)"),
     )
     ax_eq.plot(
         kr,
@@ -906,7 +906,7 @@ def build_fig171_tetrahedron_foa_open_rigid_eq(lang: str = "zh") -> matplotlib.f
         color=MUTED,
         ls=":",
         lw=1.4,
-        label=_t(lang, "无正则逆 1/|b1|（低频噪爆）", "Unreg. 1/|b1| (noise blow-up)"),
+        label=_t(lang, r"无正则逆 $1/|b_1|$（低频噪爆）", r"Unreg. $1/|b_1|$ (noise blow-up)"),
     )
 
     ax_eq.axvline(np.pi, color=RED, ls=":", lw=1.0, alpha=0.75)
@@ -1057,7 +1057,7 @@ def build_fig172_ambisonic_head_tracking_rt(lang: str = "zh") -> matplotlib.figu
     ax_a.text(
         0.0,
         -0.72,
-        _t(lang, "物理真相：声源不动\n相对头部处于正右方", "Ground truth: source fixed\nin world -> at right ear"),
+        _t(lang, "物理真相：声源不动\n相对头部处于正右方", "Ground truth: source fixed\nin world $\\to$ at right ear"),
         fontsize=8.4,
         color=INK,
         ha="center",
@@ -1084,7 +1084,7 @@ def build_fig172_ambisonic_head_tracking_rt(lang: str = "zh") -> matplotlib.figu
     ax_b.text(
         0.65,
         0.72,
-        _t(lang, "施加 R^T\n(右转 -90°)", "Apply R^T\n(-90° CW)"),
+        _t(lang, "施加 $\\mathbf{R}^\\top$\n(右转 -90°)", "Apply $\\mathbf{R}^\\top$\n(-90° CW)"),
         fontsize=8.5,
         fontweight="semibold",
         color=GREEN,
@@ -1103,7 +1103,7 @@ def build_fig172_ambisonic_head_tracking_rt(lang: str = "zh") -> matplotlib.figu
         va="center",
         linespacing=1.22,
     )
-    add_panel_label(ax_b, _t(lang, "(b) 正确逆旋转：施用 R^T", "(b) Correct Inverse: R^T"), x=0.0, y=1.02, fontsize=10.0)
+    add_panel_label(ax_b, _t(lang, r"(b) 正确逆旋转：施用 $\mathbf{R}^\top$", r"(b) Correct Inverse: $\mathbf{R}^\top$"), x=0.0, y=1.02, fontsize=10.0)
 
     # --- Panel (c): Buggy Forward Rotation (R, +90 deg) ---
     ax_c = fig.add_subplot(gs[0, 2])
@@ -1171,8 +1171,8 @@ def build_fig172_ambisonic_head_tracking_rt(lang: str = "zh") -> matplotlib.figu
         fig,
         _t(
             lang,
-            "Ambisonics 头部追踪稳定渲染：为何必须施加逆旋转矩阵 R^T",
-            "Head-Tracked Ambisonic Rendering: Why Inverse Rotation R^T Is Required",
+            r"Ambisonics 头部追踪稳定渲染：为何必须施加逆旋转矩阵 $\mathbf{R}^\top$",
+            r"Head-Tracked Ambisonic Rendering: Why Inverse Rotation $\mathbf{R}^\top$ Is Required",
         ),
         y=0.985,
     )
@@ -1211,8 +1211,8 @@ def build_fig173_wearable_bsm_phase_collapse(lang: str = "zh") -> matplotlib.fig
     ax_a.text(
         0.84,
         -0.52,
-        _t(lang, "高频头影区\n(-10~20 dB)", "Head shadow\n(-10 to -20 dB)"),
-        fontsize=8.0,
+        _t(lang, "高频头影区\n（衰减 10～20 dB）", "Head shadow\n(attenuation 10–20 dB)"),
+        fontsize=7.9,
         color=RED,
         ha="center",
         va="center",
@@ -1294,7 +1294,7 @@ def build_fig173_wearable_bsm_phase_collapse(lang: str = "zh") -> matplotlib.fig
 
     # Target magnitude circle |z| = m_{e,q} = 1.0
     th = np.linspace(0, 2 * np.pi, 360)
-    ax_b.plot(np.cos(th), np.sin(th), color=GREEN, ls="--", lw=1.9, zorder=2, label=_t(lang, "目标幅度圆 |z|=m_{e,q}", "Target mag circle |z|=m_{e,q}"))
+    ax_b.plot(np.cos(th), np.sin(th), color=GREEN, ls="--", lw=1.9, zorder=2, label=_t(lang, r"目标幅度圆 $|z|=m_{e,q}$", r"Target mag circle $|z|=m_{e,q}$"))
 
     # Feasible low-dim array subspace segment (e.g., constrained to positive real ray / tilted line)
     # Using anchor example 14-2 style: target p_e = -1, feasible positive real segment [0, +1.25]
@@ -1334,7 +1334,7 @@ def build_fig173_wearable_bsm_phase_collapse(lang: str = "zh") -> matplotlib.fig
 
     add_callout_box(
         ax_b,
-        _t(lang, "固定复目标 p_e = -1\n（相位失配 180°）", "Fixed complex target\np_e = -1 (180° mismatch)"),
+        _t(lang, "固定复目标 $p_e = -1$\n（相位失配 180°）", "Fixed complex target\n$p_e = -1$ (180° mismatch)"),
         xy=(-1.0, 0.0),
         xytext=(-1.36, 0.88),
         color=RED,
@@ -1534,7 +1534,7 @@ def build_fig174_binaural_mvdr_collapse_beta(lang: str = "zh") -> matplotlib.fig
         va="center",
     )
 
-    l1, = ax_b.plot(betas, ic_vals, color=BLUE, ls="-", lw=2.2, zorder=4, label=_t(lang, "输出耳间相干度 IC_out", "Output coherence IC_out"))
+    l1, = ax_b.plot(betas, ic_vals, color=BLUE, ls="-", lw=2.2, zorder=4, label=_t(lang, r"输出耳间相干度 $\mathrm{IC}_{\mathrm{out}}$", r"Output coherence $\mathrm{IC}_{\mathrm{out}}$"))
     l2, = ax_r.plot(betas, snr_gain_db, color=AMBER, ls="--", lw=2.1, zorder=4, label=_t(lang, "单耳 SNR 增益 (dB)", "SNR gain (dB)"))
 
     # Highlight beta = 0.25 operating point
@@ -1562,7 +1562,7 @@ def build_fig174_binaural_mvdr_collapse_beta(lang: str = "zh") -> matplotlib.fig
     ax_b.set_ylim(0.0, 1.08)
     ax_r.set_ylim(-0.3, snr_gain_db[0] * 1.18)
     ax_b.set_xlabel(_t(lang, r"参考麦克风混合比例  $\beta \in [0, 1]$", r"Reference mixing factor  $\beta \in [0, 1]$"))
-    ax_b.set_ylabel(_t(lang, "残余噪声耳间相干度  IC_out(β)", "Residual noise coherence  IC_out(β)"), color=BLUE)
+    ax_b.set_ylabel(_t(lang, r"残余噪声耳间相干度  $\mathrm{IC}_{\mathrm{out}}(\beta)$", r"Residual noise coherence  $\mathrm{IC}_{\mathrm{out}}(\beta)$"), color=BLUE)
     ax_b.tick_params(axis="y", colors=BLUE)
     ax_r.set_ylabel(_t(lang, "单耳 SNR 增益 (dB)", "Monaural SNR gain (dB)"), color=AMBER)
 
@@ -1724,7 +1724,20 @@ def build_fig175_tse_concat_film_crossattn(lang: str = "zh") -> matplotlib.figur
                     zorder=4,
                 )
             )
-    ax_c.text(0.76, 0.54, _t(lang, "帧级软对齐\nsoftmax\n(K^T Q/√d_k)", "Frame align\nsoftmax\n(K^T Q/√d_k)"), fontsize=7.9, color=INK, ha="center", va="center", linespacing=1.18)
+    ax_c.text(
+        0.76,
+        0.54,
+        _t(
+            lang,
+            "帧级软对齐\n$\\mathrm{softmax}$\n$(\\mathbf{K}^\\top\\mathbf{Q}/\\sqrt{d_k})$",
+            "Frame align\n$\\mathrm{softmax}$\n$(\\mathbf{K}^\\top\\mathbf{Q}/\\sqrt{d_k})$",
+        ),
+        fontsize=7.9,
+        color=INK,
+        ha="center",
+        va="center",
+        linespacing=1.18,
+    )
 
     _arrow(ax_c, (0.245, 0.74), (0.33, 0.66), color=BLUE, lw=1.3, ms=9.5)
     _arrow(ax_c, (0.68, 0.74), (0.50, 0.66), color=PURPLE, lw=1.3, ms=9.5)
@@ -1742,8 +1755,8 @@ def build_fig175_tse_concat_film_crossattn(lang: str = "zh") -> matplotlib.figur
         0.14,
         _t(
             lang,
-            "动态对齐时变唇动/免池化注册\n计算开销 O(T·T_v)，须防视听失步",
-            "Dynamic alignment for lip/unpooled cues\nCost O(T·T_v); sensitive to AV lag",
+            "动态对齐时变唇动/免池化注册\n计算开销 $O(T\\cdot T_{\\mathrm{v}})$，须防视听失步",
+            "Dynamic alignment for lip/unpooled cues\nCost $O(T\\cdot T_{\\mathrm{v}})$; sensitive to AV lag",
         ),
         fontsize=8.0,
         color=PURPLE,
@@ -1874,7 +1887,7 @@ def build_fig176_der_overlap_eend_attractors(lang: str = "zh") -> matplotlib.fig
     _card(ax_b1, 0.01, 0.03, 0.98, 0.94, fc=AXES_BG, ec=BORDER, lw=1.0, radius=0.03)
 
     _card(ax_b1, 0.04, 0.56, 0.23, 0.30, fc=TINT_BLUE, ec=BLUE, lw=1.15, radius=0.025)
-    ax_b1.text(0.155, 0.71, _t(lang, "帧嵌入\n{e_t}\nLSTM Enc", "Frame emb\n{e_t}\nLSTM Enc"), fontsize=7.9, color=BLUE, fontweight="semibold", ha="center", va="center", linespacing=1.12)
+    ax_b1.text(0.155, 0.71, _t(lang, "帧嵌入\n$\\{\\mathbf{e}_t\\}$\nLSTM Enc", "Frame emb\n$\\{\\mathbf{e}_t\\}$\nLSTM Enc"), fontsize=7.9, color=BLUE, fontweight="semibold", ha="center", va="center", linespacing=1.12)
 
     _card(ax_b1, 0.34, 0.56, 0.21, 0.30, fc=TINT_PURPLE, ec=PURPLE, lw=1.15, radius=0.025)
     ax_b1.text(0.445, 0.71, _t(lang, "LSTM\n解码器\n逐槽吐出", "LSTM\nDecoder\n(dynamic)"), fontsize=7.9, color=PURPLE, fontweight="semibold", ha="center", va="center", linespacing=1.12)
@@ -1884,7 +1897,7 @@ def build_fig176_der_overlap_eend_attractors(lang: str = "zh") -> matplotlib.fig
     attr_items = [
         (0.64, 0.80, r"$\mathbf{a}_1$ ($q_1=0.94$)", BLUE, TINT_BLUE),
         (0.64, 0.52, r"$\mathbf{a}_2$ ($q_2=0.89$)", GREEN, TINT_GREEN),
-        (0.64, 0.24, r"$\mathbf{a}_3$ ($q_3=0.12<$0.5)", RED, TINT_RED),
+        (0.64, 0.24, r"$\mathbf{a}_3$ ($q_3=0.12<0.5$)", RED, TINT_RED),
     ]
     for ax_x, ax_y, txt, col, tint in attr_items:
         _card(ax_b1, ax_x, ax_y - 0.10, 0.32, 0.20, fc=tint, ec=col, lw=1.1, radius=0.025)
@@ -1894,7 +1907,7 @@ def build_fig176_der_overlap_eend_attractors(lang: str = "zh") -> matplotlib.fig
     ax_b1.text(
         0.29,
         0.24,
-        _t(lang, "q_s < 0.5 自动停机\n无需预设人数 K", "Stops when q_s < 0.5\nUnknown speaker count"),
+        _t(lang, "$q_s < 0.5$ 自动停机\n无需预设人数 $K$", "Stops when $q_s < 0.5$\nUnknown speaker count"),
         fontsize=8.0,
         color=INK,
         ha="center",
@@ -1993,14 +2006,14 @@ def build_fig177_stft_tensor_numpy_traps(lang: str = "zh") -> matplotlib.figure.
         ax.text(x0 + w / 2, y0 - 0.035, ax_lbls[0], fontsize=8.0, color=INK, ha="center", va="top")
         ax.text(x0 - 0.03, y0 + h / 2, ax_lbls[1], fontsize=8.0, color=INK, ha="right", va="center")
         ax.text(x0 + w + (n_slices - 1) * dx + 0.03, y0 + h / 2 + (n_slices - 1) * dy * 0.5, ax_lbls[2], fontsize=8.0, fontweight="semibold", color=ec, ha="left", va="center")
-        ax.text(0.50, y0 - 0.095, note, fontsize=7.9, color=MUTED, ha="center", va="center")
+        ax.text(0.50, y0 - 0.080, note, fontsize=7.9, color=MUTED, ha="center", va="center")
 
     draw_prism_slices(
         ax_a,
         x0=0.18,
-        y0=0.66,
+        y0=0.625,
         w=0.48,
-        h=0.16,
+        h=0.155,
         dx=0.042,
         dy=0.022,
         n_slices=4,
@@ -2012,10 +2025,10 @@ def build_fig177_stft_tensor_numpy_traps(lang: str = "zh") -> matplotlib.figure.
     )
 
     # Bidirectional transpose arrow in the middle
-    _arrow(ax_a, (0.20, 0.535), (0.20, 0.445), color=AMBER, lw=1.6, style="<|-|>", ms=10)
+    _arrow(ax_a, (0.20, 0.505), (0.20, 0.415), color=AMBER, lw=1.6, style="<|-|>", ms=10)
     ax_a.text(
         0.25,
-        0.49,
+        0.460,
         "np.transpose(X, (1, 2, 0))",
         fontsize=7.9,
         fontweight="semibold",
@@ -2027,7 +2040,7 @@ def build_fig177_stft_tensor_numpy_traps(lang: str = "zh") -> matplotlib.figure.
     draw_prism_slices(
         ax_a,
         x0=0.18,
-        y0=0.155,
+        y0=0.138,
         w=0.48,
         h=0.155,
         dx=0.042,
@@ -2052,15 +2065,15 @@ def build_fig177_stft_tensor_numpy_traps(lang: str = "zh") -> matplotlib.figure.
             RED,
             _t(lang, "复矩阵转置漏共轭", "Missing Conjugate on .T"),
             "A.T   # no conjugate",
-            "A.conj().T   # Hermitian A^H",
-            _t(lang, "漏共轭导致导向相位反号、协方差出错", "Flips steering phase & R_xx"),
+            "A.conj().T   # Hermitian",
+            _t(lang, "漏共轭导致导向相位反号、协方差出错", r"Flips steering phase & $\mathbf{R}_{xx}$"),
         ),
         (
             "02",
             AMBER,
             _t(lang, "rfft 单边谱能量漏乘 2", "rfft One-Sided Energy"),
             "np.sum(np.abs(X)**2) / N",
-            "w=[1,2,..,2,1]; sum(w*|X|^2)/N",
+            "w=[1,2,...,2,1]; sum(w*|X|²)/N",
             _t(lang, "DC 与偶长 Nyquist 乘 1，其余频点乘 2", "Weight 1 at DC/Nyq, 2 inside"),
         ),
         (
@@ -2083,6 +2096,9 @@ def build_fig177_stft_tensor_numpy_traps(lang: str = "zh") -> matplotlib.figure.
 
     coords = [(0.01, 0.51), (0.51, 0.51), (0.01, 0.02), (0.51, 0.02)]
     cw, ch = 0.48, 0.455
+    badge_w = 0.044 if lang == "zh" else 0.064
+    bad_lbl = _t(lang, "错", "Bad")
+    good_lbl = _t(lang, "对", "Good")
     for (num, col, title, bad_code, good_code, note), (x0, y0) in zip(traps, coords):
         _card(ax_b, x0, y0, cw, ch, fc=AXES_BG, ec=col, lw=1.2, radius=0.025)
         add_step_badge(ax_b, x0 + 0.055, y0 + ch - 0.065, num, color=col, fontsize=8.0)
@@ -2096,25 +2112,49 @@ def build_fig177_stft_tensor_numpy_traps(lang: str = "zh") -> matplotlib.figure.
             ha="left",
             va="center",
         )
-        # Wrong snippet pill
-        _card(ax_b, x0 + 0.03, y0 + ch * 0.48, cw - 0.06, ch * 0.24, fc=TINT_RED, ec=RED, lw=0.8, radius=0.015)
+        # Wrong snippet pill with clear status badge
+        _card(ax_b, x0 + 0.026, y0 + ch * 0.48, cw - 0.052, ch * 0.24, fc=TINT_RED, ec=RED, lw=0.8, radius=0.015)
+        _card(ax_b, x0 + 0.036, y0 + ch * 0.525, badge_w, ch * 0.15, fc=RED, ec=RED, lw=0.6, radius=0.010, zorder=4)
         ax_b.text(
-            x0 + 0.044,
+            x0 + 0.036 + badge_w / 2.0,
             y0 + ch * 0.60,
-            f"x {bad_code}",
-            fontsize=7.0,
+            bad_lbl,
+            fontsize=6.8,
+            fontweight="semibold",
+            color="#FFFFFF",
+            ha="center",
+            va="center",
+            zorder=5,
+        )
+        ax_b.text(
+            x0 + 0.048 + badge_w,
+            y0 + ch * 0.60,
+            bad_code,
+            fontsize=6.55,
             family="monospace",
             color=RED,
             ha="left",
             va="center",
         )
-        # Right snippet pill
-        _card(ax_b, x0 + 0.03, y0 + ch * 0.20, cw - 0.06, ch * 0.24, fc=TINT_GREEN, ec=GREEN, lw=0.8, radius=0.015)
+        # Right snippet pill with clear status badge
+        _card(ax_b, x0 + 0.026, y0 + ch * 0.20, cw - 0.052, ch * 0.24, fc=TINT_GREEN, ec=GREEN, lw=0.8, radius=0.015)
+        _card(ax_b, x0 + 0.036, y0 + ch * 0.245, badge_w, ch * 0.15, fc=GREEN, ec=GREEN, lw=0.6, radius=0.010, zorder=4)
         ax_b.text(
-            x0 + 0.044,
+            x0 + 0.036 + badge_w / 2.0,
             y0 + ch * 0.32,
-            f"+ {good_code}",
-            fontsize=7.0,
+            good_lbl,
+            fontsize=6.8,
+            fontweight="semibold",
+            color="#FFFFFF",
+            ha="center",
+            va="center",
+            zorder=5,
+        )
+        ax_b.text(
+            x0 + 0.048 + badge_w,
+            y0 + ch * 0.32,
+            good_code,
+            fontsize=6.55,
             family="monospace",
             color=GREEN,
             ha="left",
@@ -2221,13 +2261,13 @@ def build_fig178_upstream_first_troubleshooting(lang: str = "zh") -> matplotlib.
             TINT_NEUTRAL,
             _t(lang, "波束对角加载与后置降噪", "Beamformer Loading & Post-Filtering"),
             _t(lang, "核查：目标相消失真、低频白噪声放大 (WNG)、音乐噪声残留", "Check: target cancellation, low-f WNG drop, musical noise"),
-            _t(lang, "改用迹相对加载 α_dl / 净化噪声协方差 / 调谱平滑系数", "Use trace-relative α_dl / clean R_nn / tune post-filter smooth"),
+            _t(lang, r"改用迹相对加载 $\alpha_{\mathrm{dl}}$ / 净化噪声协方差 / 调谱平滑系数", r"Use trace-relative $\alpha_{\mathrm{dl}}$ / clean $\mathbf{R}_{nn}$ / tune post-filter smooth"),
         ),
     ]
 
     # Column headers
-    ax.text(0.24, 0.892, _t(lang, "主干诊断关卡（正常则向下推进）", "Main Diagnostic Gate (Pass -> Next)"), fontsize=8.8, fontweight="semibold", color=BLUE, ha="center", va="center")
-    ax.text(0.76, 0.892, _t(lang, "异常分支 → 优先处置动作", "Anomaly Branch -> Action"), fontsize=8.8, fontweight="semibold", color=RED, ha="center", va="center")
+    ax.text(0.24, 0.892, _t(lang, "主干诊断关卡（正常则向下推进）", r"Main Diagnostic Gate (Pass $\to$ Next)"), fontsize=8.8, fontweight="semibold", color=BLUE, ha="center", va="center")
+    ax.text(0.76, 0.892, _t(lang, "异常分支 → 优先处置动作", r"Anomaly Branch $\to$ Action"), fontsize=8.8, fontweight="semibold", color=RED, ha="center", va="center")
 
     top_y = 0.865
     row_h = 0.118
@@ -2451,7 +2491,7 @@ def build_fig179_matrix_products_schur(lang: str = "zh") -> matplotlib.figure.Fi
     ax_b.text(
         0.19,
         0.522,
-        _t(lang, "行2 ← 行2 - C A^-1 · 行1", "Row2 <- Row2 - C A^-1 Row1"),
+        _t(lang, r"行2 $\leftarrow$ 行2 − $\mathbf{C}\mathbf{A}^{-1}$ · 行1", r"Row2 $\leftarrow$ Row2 − $\mathbf{C}\mathbf{A}^{-1}$ Row1"),
         fontsize=8.0,
         color=INK,
         ha="left",
@@ -2499,7 +2539,7 @@ def build_fig179_matrix_products_schur(lang: str = "zh") -> matplotlib.figure.Fi
         ha="center",
         va="center",
     )
-    add_panel_label(ax_b, _t(lang, "(b) 2×2 分块高斯消元导出舒尔补", "(b) Block Elimination -> Schur Complement"), x=0.01, y=0.99, fontsize=10.1)
+    add_panel_label(ax_b, _t(lang, "(b) 2×2 分块高斯消元导出舒尔补", r"(b) Block Elimination $\to$ Schur Complement"), x=0.01, y=0.99, fontsize=10.1)
 
     set_clean_suptitle(
         fig,
@@ -2576,13 +2616,13 @@ def build_fig180_is_div_heavy_tail_hungarian(lang: str = "zh") -> matplotlib.fig
         ax_b,
         _t(lang, "零点尖峰 + 重尾\n打破高斯旋转模糊", "Sharp peak & heavy tail\nBreaks Gaussian ambiguity"),
         xy=(2.75, float(ggd_unit_var(np.array([2.75]), 1.0)[0])),
-        xytext=(1.15, 0.62),
+        xytext=(1.15, 0.86),
         color=PURPLE,
         fontsize=8.0,
         rad=-0.16,
     )
     ax_b.set_xlim(-4.2, 4.2)
-    ax_b.set_ylim(0.0, 1.08)
+    ax_b.set_ylim(0.0, 1.54)
     ax_b.set_xlabel(_t(lang, "标准化幅度  x  （等方差 σ² = 1）", "Normalized amplitude  x  (unit var σ² = 1)"))
     ax_b.set_ylabel(_t(lang, "概率密度  p(x)", "Density  p(x)"))
     ax_b.legend(loc="upper left", frameon=True, fontsize=7.9, borderpad=0.3)
@@ -2644,8 +2684,8 @@ def build_fig180_is_div_heavy_tail_hungarian(lang: str = "zh") -> matplotlib.fig
     ax_c.scatter([ekf_mean[0]], [ekf_mean[1]], color=RED, marker="x", s=50, lw=1.8, zorder=7)
     ax_c.scatter([pf_mean[0]], [pf_mean[1]], color=BLUE, marker="o", s=36, edgecolor="#FFFFFF", lw=0.8, zorder=7)
 
-    ax_c.set_xlim(-0.35, 2.65)
-    ax_c.set_ylim(0.45, 2.75)
+    ax_c.set_xlim(-1.05, 2.85)
+    ax_c.set_ylim(-0.85, 2.95)
     ax_c.set_xlabel(_t(lang, "笛卡尔坐标  x = r cos θ (m)", "Cartesian  x = r cos θ (m)"))
     ax_c.set_ylabel(_t(lang, "y = r sin θ (m)", "y = r sin θ (m)"))
     ax_c.legend(loc="lower left", frameon=True, fontsize=7.6, borderpad=0.28)
@@ -2714,7 +2754,7 @@ def build_fig180_is_div_heavy_tail_hungarian(lang: str = "zh") -> matplotlib.fig
         _t(
             lang,
             f"匈牙利选 (1→2, 2→1, 3→3) 总代价 2+2+3={opt_cost}；\n贪心先抢 (1→1)=1 被迫承受 (2→2)=8，总代价={greedy_cost}",
-            f"Hungarian picks (1->2, 2->1, 3->3): cost 2+2+3 = {opt_cost};\nGreedy grabs (1->1)=1, forced into (2->2)=8: cost = {greedy_cost}",
+            f"Hungarian picks (1$\\to$2, 2$\\to$1, 3$\\to$3): cost 2+2+3 = {opt_cost};\nGreedy grabs (1$\\to$1)=1, forced into (2$\\to$2)=8: cost = {greedy_cost}",
         ),
         fontsize=7.9,
         color=INK,

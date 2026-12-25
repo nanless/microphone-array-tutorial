@@ -439,6 +439,7 @@ def main(argv: list[str] | None = None) -> int:
         EXERCISES,
         run_exercises,
         argv=argv,
+        chapter_label_en="Appendix B: Study Guide, Troubleshooting & Room Exercises",
     )
 
 

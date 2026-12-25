@@ -143,9 +143,9 @@ Without Taylor approximation, squaring both sides of $\sqrt{r^2+a^2}\le r+\lambd
 
 Fraunhofer distance is therefore a smooth scaling guide rather than an abrupt boundary; before adopting a plane-wave model, check phase curvature at the highest operating frequency alongside $r/D$, $r/\lambda$, and inter-sensor amplitude ratios (tabulated in Exercise [E02-09](#e02-09)).
 
-In close-talking headsets and handsets, one must also distinguish the **radiating Fresnel near field** from the **acoustic reactive near field**. In classical aperture field theory (Balanis, *Antenna Theory*, Ch. 2), the radiating Fresnel zone for electrically large apertures spans $0.62\sqrt{D^3/\lambda} \le r < 2D^2/\lambda$.
+In close-talking headsets and handsets, one must also distinguish the **radiating Fresnel near field** from the **acoustic reactive near field**. In classical aperture field theory (Balanis, *Antenna Theory*, Ch. 2), the radiating Fresnel zone for electrically large apertures spans $0.62\sqrt{D^3/\lambda} \le r < 2D^2/\lambda$. For an acoustically small point monopole, once electrical range enters $\kappa r = 2\pi r/\lambda \lesssim 1$ (roughly $36\ \mathrm{cm}$ at a $150\ \mathrm{Hz}$ male fundamental, shrinking to $\approx 5.5\ \mathrm{cm}$ at $1\ \mathrm{kHz}$), the $1/r^2$ inertial velocity component overwhelms the $1/r$ traveling wave. Just $r = 3\ \mathrm{cm}$ from the lips at $f = 150\ \mathrm{Hz}$, the near-field pressure-gradient component is **$12.1\times$ stronger** ($\approx +21.7\ \mathrm{dB}$) than the far-field wave—because pressure gradient grows as $1/r^2$ rather than $1/r$, close-talk pressure-gradient mics and differential arrays experience strong low-frequency bass boost, the **proximity effect** ([Chapter 5 §5.3](05_beamforming.md#sec-5-3)).
 
-For an acoustically small point monopole, using the complex-phasor notation of [Chapter 0 §0.2.2](00_math-foundations.md#sec-0-2-2) (developed into full array vectors in §2.3), write single-frequency outward spherical pressure as $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$ with wavenumber $\kappa = \omega/c = 2\pi/\lambda$. Applying the linearized momentum equation $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$ (air density $\rho_0$, radial particle velocity $v_r$) via the product rule yields:
+**[★★ Advanced] Linearized Momentum-Equation Derivation of the $12.1\times$ Proximity Factor (skippable on a first pass)**: To verify the $1/(\kappa r)$ factor analytically, use the complex-phasor notation of [Chapter 0 §0.2.2](00_math-foundations.md#sec-0-2-2) (developed into full array vectors in §2.3) to write single-frequency outward spherical pressure as $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$ with wavenumber $\kappa = \omega/c = 2\pi/\lambda$. Applying the linearized momentum equation $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$ (air density $\rho_0$, radial particle velocity $v_r$) via the product rule yields:
 
 $$\begin{aligned}
 -\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
@@ -157,13 +157,11 @@ v_r(r)
 \left(1 - \frac{\mathrm{j}}{\kappa r}\right).
 \end{aligned}$$
 
-The two bracketed terms split cleanly: the real unit term gives the in-phase $1/r$ traveling wave, while the imaginary $-\mathrm{j}/(\kappa r)$ term gives a $90^\circ$-quadrature reactive (inertial) component scaling as $p(r)/r \propto 1/r^2$. Both terms cross at equal magnitude precisely at electrical range $\kappa r = 2\pi r/\lambda = 1$, i.e., $r = c/(2\pi f)$.
-
-At a $150\ \mathrm{Hz}$ male fundamental, this reactive radius reaches roughly $36\ \mathrm{cm}$, shrinking to $\approx 5.5\ \mathrm{cm}$ at $1\ \mathrm{kHz}$. Check a concrete close-talk example: at $r = 3\ \mathrm{cm} = 0.03\ \mathrm{m}$ and $f = 150\ \mathrm{Hz}$, electrical range is only $\kappa r = 2\pi\times 150\times 0.03 / 343 \approx 0.0824$, giving
+The two bracketed terms split cleanly: the real unit term gives the in-phase $1/r$ traveling wave, while the imaginary $-\mathrm{j}/(\kappa r)$ term gives a $90^\circ$-quadrature reactive (inertial) component scaling as $p(r)/r \propto 1/r^2$. Both terms cross at equal magnitude precisely at electrical range $\kappa r = 2\pi r/\lambda = 1$, i.e., $r = c/(2\pi f)$. Substituting $r = 3\ \mathrm{cm} = 0.03\ \mathrm{m}$ and $f = 150\ \mathrm{Hz}$ gives $\kappa r = 2\pi\times 150\times 0.03 / 343 \approx 0.0824$ and
 
 $$\frac{1}{\kappa r} \approx \mathbf{12.1}$$
 
-($\approx +21.7\ \mathrm{dB}$). Just $3\ \mathrm{cm}$ from the lips, the reactive near-field velocity is $12.1\times$ stronger than the $1/r$ traveling wave! Because pressure gradient grows as $1/r^2$—far faster than scalar pressure's $1/r$—close-talk pressure-gradient mics and differential arrays experience strong low-frequency bass boost, the **proximity effect** ([Chapter 5 §5.3](05_beamforming.md#sec-5-3)).
+($\approx +21.7\ \mathrm{dB}$), confirming the large close-talk low-frequency boost stated above.
 
 ![Figure 3 Near-field spherical-wave vs. far-field plane-wave acoustic models](../figures_en/fig03_near_far_field.png)
 
@@ -861,6 +859,8 @@ Averaging 2 channels underpredicts residual noise by $\approx 0.73\ \mathrm{dB}$
 - [2-channel zero-delay average](../codes/chapters/ch02/real_audio/demand_nriver_mean02_10s.wav) (residual noise `+0.73 dB` above independent white-noise prediction)
 - [16-channel zero-delay average](../codes/chapters/ch02/real_audio/demand_nriver_mean16_10s.wav) (residual noise `+4.21 dB` above independent prediction; low-frequency rushing water remains clearly audible)
 - [16-channel synchronized raw river recording (download for analysis)](../codes/chapters/ch02/real_audio/demand_nriver_16ch_10s.wav)
+
+Listening cues: toggle between the first clip (`ch01`) and the third (`mean16`), first focusing on high frequencies—fine water-splash hiss visibly softens after 16-mic averaging—and then shifting attention to low frequencies, where the deep rushing-water rumble persists clearly in `mean16`. Because short high-frequency wavelengths decorrelate faster across sensors while long low-frequency wavelengths add nearly in phase, your ears hear directly how strong low-frequency spatial coherence erodes the ideal $10\log_{10}M$ gain.
 
 Electronic white-noise "$10\log_{10}M$" gains therefore do not carry over automatically to real ambient fields.
 

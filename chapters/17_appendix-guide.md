@@ -285,7 +285,7 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 | $10\log_{10}M$ | 目标导向等模长、无失真归一化且各通道为独立等功率白噪声时，$M$ 元 DSB 的白噪声增益（WNG，单位 dB）；阵元含不等增益时不可直接套用 | §1、§5.2 |
 | $r_F=2D^2/\lambda$ | Fraunhofer 远场球面波相位曲率检验尺度，并非远近场硬截断分界；套用平面波流形前仍须联立核查 $r\gg D$、球面扩散幅度差及容许相位误差 | §2.2、[§15.3](15_target-extraction-diarization.md#sec-15-3) |
 | $T_{60} = 0.161V/A$ | 赛宾（Sabine）混响时间经验公式（均匀弱吸声近似扩散声场） | §2.4 |
-| $d_c = 0.057\sqrt{QV/T_{60}}$ | 临界距离：直达声与混响声能量相等处；$Q$ 为声源指向因子，$Q=1$ 时退化为全向点源形式 | §2.4 |
+| $d_c = 0.057\sqrt{Q_{\mathrm{dir}}V/T_{60}}$ | 临界距离：直达声与混响声能量相等处；$Q_{\mathrm{dir}}$ 为声源指向因子，$Q_{\mathrm{dir}}=1$ 时退化为全向点源形式 | §2.4 |
 | $\vec{x} = \vec{a}(\theta)s + \vec{v}$ | 远场窄带单源阵列接收信号模型 | §2.3 |
 | $\hat{\mathbf{R}}_{xx} = \frac{1}{L}\sum_{\ell=1}^L \vec{x}_\ell\vec{x}_\ell^H$ | 未中心化的样本空间二阶矩（阵列处理文献常统称样本空间协方差矩阵） | §2.5 |
 | $d < \lambda/2$ | 均匀线阵（ULA）在整个闭可视角域 $[-90^\circ,+90^\circ]$ 内消除端点周期歧义的充分条件；$d=\lambda/2$ 时两端射方向 $\pm 90^\circ$ 相位完全重合 | §2.6 |
@@ -317,7 +317,7 @@ DCASE 2026 的系统提交已于 2026 年 6 月 15 日截止，并于同年 7 �
 | $\psi=1-\dfrac{\|\bar{\vec I}_a\|_2}{c\bar E}$，$\psi\in[0,1]$ | FOA 时间平均有功声强 $\bar{\vec I}_a=\mathbb{E}[\vec I_a]$ 与平均声能密度 $\bar E=\mathbb{E}[E]$ 定义的 DirAC 扩散度；多同频反向源干涉会出现 $\psi\to 1$ 幻象扩散 | [§14.4](14_spatial-wearable-arrays.md#sec-14-4) |
 | $\vec w_e^{(t+1)}=\mathbf A^{-1}\mathbf H\mathbf W_\Omega(\vec m_e\odot e^{-\mathrm{j}\vec\phi^{(t)}})$，<br>$\phi_q^{(t+1)}=\angle(\vec w_e^{(t+1)H}\vec h(\Omega_q))$；<br>$f_m=\dfrac{2m+1}{2\tau_{\mathrm{proc}}}$（$m=0,1,\ldots$） | BSM-MagLS 高频交替投影释放绝对相位消除幅度零陷（式(14-18)，低频仍须保 ITD）；主动通透同极性叠加的周期梳状陷波频率（式(14-27)） | [§14.6](14_spatial-wearable-arrays.md#sec-14-6)、[§14.10](14_spatial-wearable-arrays.md#sec-14-10) |
 | $\mathcal L_{\mathrm{dual}}=-\mathrm{SI\text{-}SDR}(\hat{\vec s},\vec s_{\mathrm{ref}})$（发声）或 $10\log_{10}\!\bigl(1+\|\hat{\vec s}\|_2^2/E_{\mathrm{floor}}\bigr)$（沉默）；$\mathrm{WNG}=\dfrac{8}{3}\sin^2(\phi_1/2)$ | 双态损失解决目标沉默段 SI-SDR 的 $0/0$ 奇异（式(15-6)）；三麦近场距离气泡白噪声增益（式(15-17)，$\phi_1$ 为球面波曲率滞后，微孔径下 $\mathrm{WNG}\propto d^4$） | [§15.2](15_target-extraction-diarization.md#sec-15-2)、[§15.3](15_target-extraction-diarization.md#sec-15-3) |
-| $\mathrm{DER}=\dfrac{\sum_t(E_{\mathrm{miss}}+E_{\mathrm{FA}}+E_{\mathrm{conf}}^{(\pi^\star)})}{\sum_t N_{\mathrm{ref}}(t)}$；$m_{k,t}^{\mathrm{tar}}=\gamma_{k,t}\prod_{j\ne k}(1-\gamma_{j,t})$ | 说话人日志误差率（须有正的参考说话人总时长，虚警高时可超过 $100\%$，式(15-23)～式(15-24)）与简化 GSS 的目标独讲权重（式(15-27)）。后者降低双讲帧对目标协方差的影响。给定观测后活动相互独立时，可把乘积解释为联合概率。 | [§15.4](15_target-extraction-diarization.md#sec-15-4)、[§15.5](15_target-extraction-diarization.md#sec-15-5) |
+| $\mathrm{DER}=\dfrac{\sum_t(E_{\mathrm{miss}}+E_{\mathrm{FA}}+E_{\mathrm{conf}}^{(\pi^\star)})}{\sum_t N_{\mathrm{ref}}(t)}$；$m_{c,\ell}^{\mathrm{tar}}=\gamma_{c,\ell}\prod_{j\ne c}(1-\gamma_{j,\ell})$ | 说话人日志误差率（须有正的参考说话人总时长，虚警高时可超过 $100\%$；DER 定义见式(15-23)，单标签重叠漏检下界见式(15-24)）与简化 GSS 的目标独讲权重（式(15-27)）。后者降低双讲帧对目标协方差的影响。给定观测后活动相互独立时，可把乘积解释为联合概率。 | [§15.4](15_target-extraction-diarization.md#sec-15-4)、[§15.5](15_target-extraction-diarization.md#sec-15-5) |
 
 上表中两组带多维求和或积分号的表达式单独在下方展开，以便在窄屏与印刷版面看清共轭及积分变量；此处沿用原章节记号，不重复赋予附录公式编号。
 
@@ -398,7 +398,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 
     **参考示例**：以长 5 m、宽 4 m、高 2.8 m 的客厅为例，容积 $V=56\ \mathrm{m^3}$，总表面积 $S=2(20+14+11.2)=90.4\ \mathrm{m^2}$。取均匀平均吸声系数 $\bar\alpha=0.2$，则等效吸声面积 $A=\bar\alpha S=18.08\ \mathrm{m^2}$，赛宾公式给出 $T_{60}=0.161V/A\approx0.499$ s。
 
-    若将声源近似为全向辐射（$Q=1$），代入 $d_c=0.057\sqrt{QV/T_{60}}$ 得临界距离约 $0.604$ m。3 m 拾音距离远超临界距离，在扩散场假设下已深入混响占优区（指向因子 $Q>1$ 时临界距离按 $\sqrt{Q}$ 放大）。真实居室含家具局部强吸声与遮挡，手算值仅作量级参考。
+    若将声源近似为全向辐射（$Q_{\mathrm{dir}}=1$），代入 $d_c=0.057\sqrt{Q_{\mathrm{dir}}V/T_{60}}$ 得临界距离约 $0.604$ m。3 m 拾音距离远超临界距离，在扩散场假设下已深入混响占优区（指向因子 $Q_{\mathrm{dir}}>1$ 时临界距离按 $\sqrt{Q_{\mathrm{dir}}}$ 放大）。真实居室含家具局部强吸声与遮挡，手算值仅作量级参考。
 
 **第 3 章（几何）**
 

@@ -428,7 +428,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 2 章（声学模型与频域分析）', CHAPTER_EXERCISES, run_exercises, argv)
+    return run_chapter_cli(
+        '第 2 章（声学模型与频域分析）',
+        CHAPTER_EXERCISES,
+        run_exercises,
+        argv,
+        chapter_label_en='Chapter 2 (Acoustic Models & Frequency-Domain Analysis)',
+    )
 
 
 if __name__ == '__main__':

@@ -68,7 +68,9 @@
       "track.full": "完整",
       "track.stub.advanced": "进阶推导与工程细节已折叠（{tier}）· 点击展开",
       "track.stub.deep": "深度数学与边界专题已折叠（{tier}）· 点击展开",
-      "conv.btn": "防撞速查",
+      "conv.btn": "符号约定",
+      "sidebar.hide": "收起侧栏",
+      "sidebar.show": "展开侧栏",
       "ex.show_solution": "展开参考答案",
       "ex.hide_solution": "收起参考答案",
       "ex.expand_all": "全部展开解答",
@@ -107,6 +109,8 @@
       "track.stub.advanced": "Advanced derivation collapsed ({tier}) · Click to expand",
       "track.stub.deep": "Deep math & boundary topic collapsed ({tier}) · Click to expand",
       "conv.btn": "Conventions",
+      "sidebar.hide": "Hide Sidebar",
+      "sidebar.show": "Show Sidebar",
       "ex.show_solution": "Show Solution",
       "ex.hide_solution": "Hide Solution",
       "ex.expand_all": "Expand All Solutions",
@@ -304,6 +308,74 @@
   }
   var trackRegions = []; // { tier, nodes, stub, manuallyOpen }
 
+  var TRACK_BADGE_STRIP_RE = /^\s*\[★{1,3}[^\]]*\]\s*/;
+
+  function extractTrackStubTitle(el) {
+    if (/^H[2-4]$/.test(el.tagName)) {
+      return el.textContent.trim();
+    }
+    var candidate = "";
+    var strongs = el.querySelectorAll("strong");
+    for (var s = 0; s < strongs.length; s++) {
+      var st = (strongs[s].textContent || "").replace(TRACK_BADGE_STRIP_RE, "").trim();
+      st = st.replace(/[：:]\s*$/, "").trim();
+      if (st) {
+        candidate = st;
+        break;
+      }
+    }
+    if (!candidate) {
+      var raw = (el.textContent || "").replace(TRACK_BADGE_STRIP_RE, "").replace(/\s+/g, " ").trim();
+      var colonIdx = raw.search(/[：:]/);
+      if (colonIdx >= 3 && colonIdx <= 40) {
+        candidate = raw.slice(0, colonIdx).trim();
+      } else {
+        candidate = raw;
+      }
+    }
+    if (candidate.length > 32) {
+      candidate = candidate.slice(0, 32).trim() + "…";
+    }
+    return candidate;
+  }
+
+  function isTrackFlowBoundary(node, groupId) {
+    if (!node) return true;
+    if (/^H[1-4]$/.test(node.tagName)) return true;
+    if (node.tagName === "HR" || node.tagName === "FOOTER") return true;
+    if (node.classList.contains("pn") || node.classList.contains("masp-ex-toolbar") ||
+        node.classList.contains("tutorial-exercise-lead") || node.classList.contains("tutorial-exercise-heading") ||
+        node.classList.contains("tutorial-worked-heading") || node.classList.contains("masp-ab-deck") ||
+        node.classList.contains("masp-lab-card")) {
+      return true;
+    }
+    if (node.hasAttribute("data-track-tier")) {
+      var nodeGroup = node.getAttribute("data-track-group") || "";
+      if (!groupId || nodeGroup !== groupId) return true;
+    }
+    if (node.classList.contains("anchor-alias") || node.classList.contains("exercise-alias")) {
+      var next = node.nextElementSibling;
+      while (next && (next.classList.contains("anchor-alias") || next.classList.contains("exercise-alias"))) {
+        next = next.nextElementSibling;
+      }
+      if (!next || /^H[1-4]$/.test(next.tagName) || next.classList.contains("tutorial-exercise-lead") || next.hasAttribute("data-track-tier")) {
+        return true;
+      }
+    }
+    if (node.tagName === "P") {
+      var exAnchors = node.querySelectorAll('a[id]:not([href])');
+      for (var k = 0; k < exAnchors.length; k++) {
+        if (/^e\d{2}-\d{2}$/i.test(exAnchors[k].id)) return true;
+      }
+      var leadTxt = (node.textContent || "").trim();
+      if (/^\[★(?![★])/.test(leadTxt)) return true;
+    }
+    if (node.querySelector && node.querySelector("audio.audio-sample")) {
+      return true;
+    }
+    return false;
+  }
+
   function initTrackRegions(main) {
     var tagged = Array.from(main.querySelectorAll("[data-track-tier]"));
     var seenNodes = new Set();
@@ -311,6 +383,8 @@
       var el = tagged[i];
       if (seenNodes.has(el)) continue;
       var tier = (el.getAttribute("data-track-tier") || "").toLowerCase();
+      if (tier === "2") tier = "advanced";
+      else if (tier === "3") tier = "deep";
       if (tier !== "advanced" && tier !== "deep") continue;
       var nodes = [el];
       seenNodes.add(el);
@@ -324,12 +398,27 @@
           seenNodes.add(cur);
           cur = cur.nextElementSibling;
         }
+      } else if (el.tagName === "P") {
+        var grpId = el.getAttribute("data-track-group") || "";
+        var flow = el.nextElementSibling;
+        while (flow) {
+          if (grpId && flow.getAttribute("data-track-group") === grpId) {
+            nodes.push(flow);
+            seenNodes.add(flow);
+            flow = flow.nextElementSibling;
+            continue;
+          }
+          if (isTrackFlowBoundary(flow, grpId)) break;
+          nodes.push(flow);
+          seenNodes.add(flow);
+          flow = flow.nextElementSibling;
+        }
       }
       var stub = document.createElement("button");
       stub.type = "button";
       stub.className = "masp-track-stub";
       stub.hidden = true;
-      var titleText = /^H[2-4]$/.test(el.tagName) ? el.textContent.trim() : "";
+      var titleText = extractTrackStubTitle(el);
       var labelKey = tier === "deep" ? "track.stub.deep" : "track.stub.advanced";
       var tierBadge = tier === "deep" ? "DEEP" : "ADV";
       stub.innerHTML =
@@ -429,6 +518,8 @@
   var tocLinks = [];
   var tocHeadings = [];
 
+  var SIDEBAR_KEY = "masp_sidebar_collapsed_v1";
+
   function initTopbarAndProgress() {
     // Reading progress bar
     if (!document.querySelector(".masp-progress")) {
@@ -445,6 +536,35 @@
 
     var topbar = document.querySelector(".topbar");
     if (!topbar) return;
+
+    // Collapsible left sidebar toggle button for focused wide-table / long-formula reading
+    var sideNav = document.querySelector(".wrap > nav.side");
+    if (sideNav && !document.body.classList.contains("course-page") && !topbar.querySelector(".masp-side-toggle")) {
+      var collapsed = readStorage(SIDEBAR_KEY, "0") === "1";
+      var sideBtn = document.createElement("button");
+      sideBtn.type = "button";
+      sideBtn.className = "masp-side-toggle";
+      sideBtn.dataset.maspSideToggle = "1";
+      function syncSideToggle() {
+        document.body.classList.toggle("masp-side-collapsed", collapsed);
+        var label = collapsed ? t("sidebar.show") : t("sidebar.hide");
+        sideBtn.setAttribute("aria-pressed", String(collapsed));
+        sideBtn.setAttribute("aria-label", label);
+        sideBtn.setAttribute("title", label);
+        sideBtn.innerHTML =
+          '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">' +
+          '<rect x="1.5" y="2.5" width="13" height="11" rx="1.8"/><path d="M5.5 2.5v11"/></svg>' +
+          "<span>" + escHtml(label) + "</span>";
+      }
+      sideBtn.addEventListener("click", function () {
+        collapsed = !collapsed;
+        writeStorage(SIDEBAR_KEY, collapsed ? "1" : "0");
+        syncSideToggle();
+      });
+      syncSideToggle();
+      topbar.insertBefore(sideBtn, topbar.firstChild);
+    }
+
     if (!topbar.querySelector(".topbar-tools")) {
       var tools = document.createElement("div");
       tools.className = "topbar-tools";
@@ -791,6 +911,7 @@
   var PY_BI = /^(?:abs|all|any|bool|dict|enumerate|float|int|len|list|map|max|min|np|print|range|round|set|sorted|str|sum|tuple|type|zip)$/;
   var C_KW = /^(?:auto|break|case|char|const|continue|default|do|double|else|enum|extern|float|for|goto|if|inline|int|long|register|restrict|return|short|signed|sizeof|static|struct|switch|typedef|union|unsigned|void|volatile|while|bool|true|false|nullptr|size_t|int16_t|int32_t|uint32_t|float32_t)$/;
   var SH_KW = /^(?:if|then|else|elif|fi|for|in|do|done|while|case|esac|export|local|return|exit|cd|python|python3|pytest|git|pip|mkdir|cp|rm|echo|bash|sh)$/;
+  var PS_KW = /^(?:if|else|elseif|switch|for|foreach|while|do|until|function|param|return|try|catch|finally|throw|break|continue|in|begin|process|end|exit|Set-Location|Get-ChildItem|Get-Content|Set-Content|Write-Host|Write-Output|Test-Path|New-Item|Copy-Item|Remove-Item|Invoke-WebRequest|Invoke-RestMethod|Select-Object|Where-Object|ForEach-Object|python|python3|py|git|pip|cd|mkdir|echo)$/i;
 
   function detectLang(codeEl, raw) {
     var cls = (codeEl.className || "") + " " + (codeEl.parentElement ? codeEl.parentElement.className : "");
@@ -799,11 +920,13 @@
       var l = m[1].toLowerCase();
       if (l === "py" || l === "python3") return "python";
       if (l === "sh" || l === "shell" || l === "zsh") return "bash";
+      if (l === "ps1" || l === "pwsh" || l === "powershell") return "powershell";
       if (l === "cpp" || l === "c++" || l === "h") return "c";
       return l;
     }
     if (/^\s*\{[\s\S]*\}\s*$/.test(raw) && /"\w+"\s*:/.test(raw)) return "json";
     if (/^\s*(?:def |class |import |from \w+ import )/m.test(raw)) return "python";
+    if (/(?:\.venv\\Scripts\\|\$env:|\b(?:Set-Location|Get-ChildItem|Write-Host|Invoke-WebRequest)\b)/i.test(raw)) return "powershell";
     if (/^\s*(?:\.venv\/bin\/python|python3?\s+-m|git\s+|export\s+|#!\/bin\/)/m.test(raw)) return "bash";
     if (/^\s*#include\s+<|;\s*$/m.test(raw) && /\b(?:int|void|float|double|struct)\b/.test(raw)) return "c";
     return "text";
@@ -815,6 +938,8 @@
       tokenRe = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|\b(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g;
     } else if (langName === "c") {
       tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*)\b|\b([A-Za-z_]\w*)\b/g;
+    } else if (langName === "powershell") {
+      tokenRe = /(<#[\s\S]*?#>|#[^\n]*)|("(?:`.|[^"`])*"|'[^']*')|(\$(?:env:)?\{?[A-Za-z_][\w:]*\}?)|((?:^|[\s(])-[A-Za-z][A-Za-z0-9_-]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][\w-]*)\b/g;
     } else if (langName === "bash") {
       tokenRe = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'[^']*')|(\$\{?[A-Za-z_]\w*\}?)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][\w-]*)\b/g;
     } else {
@@ -846,6 +971,19 @@
           if (C_KW.test(match[4])) out += '<span class="tok-kw">' + escHtml(match[4]) + "</span>";
           else if (src[tokenRe.lastIndex] === "(") out += '<span class="tok-fn">' + escHtml(match[4]) + "</span>";
           else out += escHtml(match[4]);
+        }
+      } else if (langName === "powershell") {
+        if (match[1]) out += '<span class="tok-cmt">' + escHtml(match[1]) + "</span>";
+        else if (match[2]) out += '<span class="tok-str">' + escHtml(match[2]) + "</span>";
+        else if (match[3]) out += '<span class="tok-bi">' + escHtml(match[3]) + "</span>";
+        else if (match[4]) {
+          var leadWs = match[4].match(/^[\s(]*/)[0];
+          var paramTok = match[4].slice(leadWs.length);
+          out += escHtml(leadWs) + '<span class="tok-fn">' + escHtml(paramTok) + "</span>";
+        } else if (match[5]) out += '<span class="tok-num">' + escHtml(match[5]) + "</span>";
+        else if (match[6]) {
+          if (PS_KW.test(match[6])) out += '<span class="tok-kw">' + escHtml(match[6]) + "</span>";
+          else out += escHtml(match[6]);
         }
       } else if (langName === "bash") {
         if (match[1]) out += '<span class="tok-cmt">' + escHtml(match[1]) + "</span>";

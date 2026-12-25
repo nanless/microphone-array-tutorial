@@ -7452,7 +7452,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "单麦原始混合（+2.5 dB）",
+      "title_en": "Single-Mic Raw Mixture (+2.5 dB)"
     },
     "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav": {
       "path": "../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav",
@@ -7494,7 +7496,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "未对齐 4 麦直接相加（高频发闷）",
+      "title_en": "Unaligned 4-Mic Sum (Muffled Highs)"
     },
     "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav": {
       "path": "../assets/real_audio_clinic/audio/g01_aligned_4mic.wav",
@@ -7536,7 +7540,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "精确对齐 4 麦相加（清晰降噪）",
+      "title_en": "Time-Aligned 4-Mic Sum (Clear Denoising)"
     },
     "../assets/real_audio_clinic/audio/g02_itd_only.wav": {
       "path": "../assets/real_audio_clinic/audio/g02_itd_only.wav",
@@ -7578,7 +7584,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "仅双耳时间差 ITD（右耳领先）",
+      "title_en": "ITD Only (Right Ear Leads)"
     },
     "../assets/real_audio_clinic/audio/g02_ild_only.wav": {
       "path": "../assets/real_audio_clinic/audio/g02_ild_only.wav",
@@ -7620,7 +7628,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "仅双耳声级差 ILD（头影高频衰减）",
+      "title_en": "ILD Only (Head-Shadow Attenuation)"
     },
     "../assets/real_audio_clinic/audio/g02_synergy_right.wav": {
       "path": "../assets/real_audio_clinic/audio/g02_synergy_right.wav",
@@ -7662,7 +7672,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "完整真实 HRIR（ITD + ILD 协同右移 60°）",
+      "title_en": "Full Real KU100 HRIR (ITD + ILD Right 60°)"
     },
     "../assets/real_audio_clinic/audio/g02_conflict.wav": {
       "path": "../assets/real_audio_clinic/audio/g02_conflict.wav",
@@ -7704,7 +7716,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "线索冲突（ITD 指向右、ILD 指向左）",
+      "title_en": "Cue Conflict (ITD Right vs ILD Left)"
     },
     "../assets/real_audio_clinic/audio/g03_polarity_flip_disaster.wav": {
       "path": "../assets/real_audio_clinic/audio/g03_polarity_flip_disaster.wav",
@@ -7745,7 +7759,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "1 麦极性反相叠加（目标声暴跌）",
+      "title_en": "1-Mic Inverted Polarity Sum (Target Collapse)"
     },
     "../assets/real_audio_clinic/audio/g03_polarity_fixed.wav": {
       "path": "../assets/real_audio_clinic/audio/g03_polarity_fixed.wav",
@@ -7786,7 +7802,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "极性校正后同相叠加（满血恢复）",
+      "title_en": "Polarity Corrected Sum (Restored)"
     },
     "../assets/real_audio_clinic/audio/g03_half_sample_linear.wav": {
       "path": "../assets/real_audio_clinic/audio/g03_half_sample_linear.wav",
@@ -7827,7 +7845,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "半采样线性插值（4–7.5 kHz 唇齿音发闷）",
+      "title_en": "Half-Sample Linear Interp (Muffled Sibilants)"
     },
     "../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav": {
       "path": "../assets/real_audio_clinic/audio/g03_half_sample_sinc.wav",
@@ -7868,7 +7888,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "加窗 Sinc 分数时延（全频段清脆透明）",
+      "title_en": "Windowed-Sinc Fractional Delay (Transparent)"
     },
     "../assets/real_audio_clinic/audio/g04_single_mic.wav": {
       "path": "../assets/real_audio_clinic/audio/g04_single_mic.wav",
@@ -7910,7 +7932,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "单麦混合（0° 男声 + 55° 女声干扰）",
+      "title_en": "Single-Mic Mix (0° Male + 55° Female Interferer)"
     },
     "../assets/real_audio_clinic/audio/g04_dsb.wav": {
       "path": "../assets/real_audio_clinic/audio/g04_dsb.wav",
@@ -7952,7 +7976,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "4 麦延迟求和 DSB（干扰略减）",
+      "title_en": "4-Mic Delay-and-Sum (Moderate Suppression)"
     },
     "../assets/real_audio_clinic/audio/g04_mvdr.wav": {
       "path": "../assets/real_audio_clinic/audio/g04_mvdr.wav",
@@ -7994,7 +8020,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "4 麦精准 MVDR（深零陷净除干扰）",
+      "title_en": "4-Mic Exact MVDR (Deep Null on Interferer)"
     },
     "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav": {
       "path": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav",
@@ -8036,7 +8064,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "导向失配 12° 的 MPDR/MVDR（目标自消灾难）",
+      "title_en": "12° Mismatched MPDR/MVDR (Target Self-Cancellation)"
     },
     "../assets/real_audio_clinic/audio/g05_mic_mixed.wav": {
       "path": "../assets/real_audio_clinic/audio/g05_mic_mixed.wav",
@@ -8084,7 +8114,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "麦克风原始混合（远端回声 + 中段近端双讲）",
+      "title_en": "Microphone Mixture (Far-End Echo + Mid Double-Talk)"
     },
     "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav": {
       "path": "../assets/real_audio_clinic/audio/g05_aec_dt_frozen.wav",
@@ -8132,7 +8164,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "双讲冻结 NLMS 干净输出",
+      "title_en": "Double-Talk Frozen NLMS (Clean Output)"
     },
     "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav": {
       "path": "../assets/real_audio_clinic/audio/g05_aec_unfrozen_diverge.wav",
@@ -8180,7 +8214,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "未冻结双讲（滤波器发散啃字 + 后段漏回声）",
+      "title_en": "Unfrozen Double-Talk (Divergence & Echo Leak)"
     },
     "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav": {
       "path": "../assets/real_audio_clinic/audio/g05_aec_amp_clipping.wav",
@@ -8228,7 +8264,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "功放削顶非线性（线性 AEC 漏出嘶哑谐波残余）",
+      "title_en": "Amplifier Clipping (Nonlinear Harmonic Residual)"
     },
     "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav": {
       "path": "../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav",
@@ -8276,7 +8314,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "硬门控 RES（无 CNG，明显真空抽吸感）",
+      "title_en": "Hard-Gate RES (No CNG, Pumping Artifacts)"
     },
     "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav": {
       "path": "../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav",
@@ -8324,7 +8364,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "平滑 RES + 舒适噪声 CNG（自然过渡）",
+      "title_en": "Smooth RES + Comfort Noise CNG (Natural)"
     },
     "../assets/real_audio_clinic/audio/g06_dry_ref.wav": {
       "path": "../assets/real_audio_clinic/audio/g06_dry_ref.wav",
@@ -8344,6 +8386,9 @@
         "rms_dbfs": -20.03,
         "peak_dbfs": -4.31,
         "si_sdr_vs_dry_db": 99.0,
+        "si_sdr_lag_aligned_db": 99.0,
+        "speech_to_pause_db": 25.99,
+        "alignment_lag_samples": 0,
         "rir_t60_s": 0.746
       },
       "plot_meta": {
@@ -8366,7 +8411,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "干声参考（无混响）",
+      "title_en": "Dry Speech Reference (Anechoic)"
     },
     "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav": {
       "path": "../assets/real_audio_clinic/audio/g06_reverb_1mic.wav",
@@ -8386,6 +8433,9 @@
         "rms_dbfs": -18.09,
         "peak_dbfs": -1.0,
         "si_sdr_vs_dry_db": -17.14,
+        "si_sdr_lag_aligned_db": -7.45,
+        "speech_to_pause_db": 7.89,
+        "alignment_lag_samples": 281,
         "rir_t60_s": 0.746
       },
       "plot_meta": {
@@ -8408,7 +8458,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "真实大会议室单麦混响（T60 = 0.75 s）",
+      "title_en": "Real Large-Room 1-Mic Reverb (T60 = 0.75 s)"
     },
     "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav": {
       "path": "../assets/real_audio_clinic/audio/g06_wpe_1mic.wav",
@@ -8428,6 +8480,9 @@
         "rms_dbfs": -19.29,
         "peak_dbfs": -2.46,
         "si_sdr_vs_dry_db": -16.0,
+        "si_sdr_lag_aligned_db": -7.23,
+        "speech_to_pause_db": 8.85,
+        "alignment_lag_samples": 281,
         "delay_frames": 3
       },
       "plot_meta": {
@@ -8450,7 +8505,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "单麦离线 WPE（Δ = 3 帧保护）",
+      "title_en": "Single-Mic Offline WPE (Δ = 3 frames)"
     },
     "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav": {
       "path": "../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav",
@@ -8470,6 +8527,9 @@
         "rms_dbfs": -22.89,
         "peak_dbfs": -6.5,
         "si_sdr_vs_dry_db": -12.67,
+        "si_sdr_lag_aligned_db": -6.43,
+        "speech_to_pause_db": 14.54,
+        "alignment_lag_samples": 281,
         "delay_frames": 3
       },
       "plot_meta": {
@@ -8492,7 +8552,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "4 麦 MIMO-WPE（多通道协同去混响）",
+      "title_en": "4-Mic MIMO-WPE (Multichannel Joint Dereverb)"
     },
     "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav": {
       "path": "../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav",
@@ -8512,6 +8574,9 @@
         "rms_dbfs": -25.5,
         "peak_dbfs": -8.74,
         "si_sdr_vs_dry_db": -18.62,
+        "si_sdr_lag_aligned_db": -7.74,
+        "speech_to_pause_db": 8.81,
+        "alignment_lag_samples": 281,
         "delay_frames": 1
       },
       "plot_meta": {
@@ -8534,7 +8599,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "保护间隔 Δ = 1 过小（元音被预测掏空损伤）",
+      "title_en": "Too-Small Delay Δ = 1 (Vowel Hollowing Damage)"
     },
     "../assets/real_audio_clinic/audio/g07_overlap_mix.wav": {
       "path": "../assets/real_audio_clinic/audio/g07_overlap_mix.wav",
@@ -8576,7 +8643,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "男女双人重叠混合（-38° 男 + +42° 女）",
+      "title_en": "Male + Female Overlapping Mix"
     },
     "../assets/real_audio_clinic/audio/g07_sep_male_a.wav": {
       "path": "../assets/real_audio_clinic/audio/g07_sep_male_a.wav",
@@ -8617,7 +8686,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "掩码 MVDR 分离输出：男声 A",
+      "title_en": "Mask-MVDR Separated Output: Male A"
     },
     "../assets/real_audio_clinic/audio/g07_sep_female_b.wav": {
       "path": "../assets/real_audio_clinic/audio/g07_sep_female_b.wav",
@@ -8658,7 +8729,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "掩码 MVDR 分离输出：女声 B",
+      "title_en": "Mask-MVDR Separated Output: Female B"
     },
     "../assets/real_audio_clinic/audio/g07_perm_inversion.wav": {
       "path": "../assets/real_audio_clinic/audio/g07_perm_inversion.wav",
@@ -8700,7 +8773,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "高低频排列反转（<1.2 kHz 男声 + ≥1.2 kHz 女声）",
+      "title_en": "Frequency Permutation Inversion (<1.2 kHz Male / ≥1.2 kHz Female)"
     },
     "../assets/real_audio_clinic/audio/g07_css_polarity_click.wav": {
       "path": "../assets/real_audio_clinic/audio/g07_css_polarity_click.wav",
@@ -8768,7 +8843,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "CSS 块边界极性跳变（每 0.6 s 咔哒冲击）",
+      "title_en": "CSS Block-Boundary Polarity Flip (0.6 s Clicks)"
     },
     "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav": {
       "path": "../assets/real_audio_clinic/audio/g08_single_mic_moving.wav",
@@ -8787,7 +8864,8 @@
       "metrics": {
         "rms_dbfs": -15.11,
         "peak_dbfs": -1.0,
-        "snr_db": 2.0
+        "snr_db": 2.0,
+        "hf_2_6khz_off_axis_db": 0.0
       },
       "plot_meta": {
         "width_px": 1200,
@@ -8809,7 +8887,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "单麦移动人声 + 环境噪声",
+      "title_en": "Single-Mic Moving Talker + Noise"
     },
     "../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav": {
       "path": "../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav",
@@ -8840,7 +8920,8 @@
         "rms_dbfs": -17.37,
         "peak_dbfs": -2.66,
         "snr_db": 10.97,
-        "off_axis_target_db": -1.01
+        "off_axis_target_db": -1.01,
+        "hf_2_6khz_off_axis_db": -15.02
       },
       "plot_meta": {
         "width_px": 1200,
@@ -8862,7 +8943,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "固定指向 0° 波束（首尾偏轴严重漏音发闷）",
+      "title_en": "Fixed 0° Beamformer (Severe Off-Axis Drop)"
     },
     "../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav": {
       "path": "../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav",
@@ -8894,6 +8977,7 @@
         "peak_dbfs": -2.24,
         "snr_db": 11.42,
         "off_axis_target_db": -0.14,
+        "hf_2_6khz_off_axis_db": -0.4,
         "tracking_rmse_deg": 6.09
       },
       "plot_meta": {
@@ -8916,7 +9000,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "GCC-PHAT + Kalman 追踪锁定波束（全程清晰平稳）",
+      "title_en": "GCC-PHAT + Kalman Tracked Beam (Locked Throughout)"
     },
     "../assets/real_audio_clinic/audio/g09_clean_ref.wav": {
       "path": "../assets/real_audio_clinic/audio/g09_clean_ref.wav",
@@ -8957,7 +9043,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "干净真实人声参考",
+      "title_en": "Clean Speech Reference"
     },
     "../assets/real_audio_clinic/audio/g09_specsub_musical_noise.wav": {
       "path": "../assets/real_audio_clinic/audio/g09_specsub_musical_noise.wav",
@@ -8999,7 +9087,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "过减谱减法（水滴状音乐噪声）",
+      "title_en": "Over-Subtracted Spectral Subtraction (Musical Noise)"
     },
     "../assets/real_audio_clinic/audio/g09_adc_clipping.wav": {
       "path": "../assets/real_audio_clinic/audio/g09_adc_clipping.wav",
@@ -9040,7 +9130,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "ADC 前置过载削波（刺耳破音与奇次谐波）",
+      "title_en": "ADC Front-End Clipping (Harsh Harmonic Distortion)"
     },
     "../assets/real_audio_clinic/audio/g09_sro_100ppm_drift.wav": {
       "path": "../assets/real_audio_clinic/audio/g09_sro_100ppm_drift.wav",
@@ -9082,7 +9174,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "100 ppm 采样率偏移双麦相加（相位渐闷扫频）",
+      "title_en": "100 ppm SRO Drift 2-Mic Sum (Progressive Phase Muffling)"
     },
     "../assets/real_audio_clinic/audio/g09_sro_compensated.wav": {
       "path": "../assets/real_audio_clinic/audio/g09_sro_compensated.wav",
@@ -9124,14 +9218,16 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "SRO 估计与重采样补偿后相加（高频稳定恢复）",
+      "title_en": "SRO Estimated & Resampled Sum (Restored Clarity)"
     },
     "../assets/real_audio_clinic/audio/g10_node1_raw.wav": {
       "path": "../assets/real_audio_clinic/audio/g10_node1_raw.wav",
       "folder": "../assets/real_audio_clinic",
       "file": "audio/g10_node1_raw.wav",
       "group": "G10",
-      "chapter": "ch12",
+      "chapter": "ch13",
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9165,14 +9261,16 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Mechanical/Fan Noise); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "节点 1 单麦原始拾音（强机械/风扇噪声）",
+      "title_en": "Node-1 Single-Mic Raw (Strong Mechanical Noise)"
     },
     "../assets/real_audio_clinic/audio/g10_local_node_only.wav": {
       "path": "../assets/real_audio_clinic/audio/g10_local_node_only.wav",
       "folder": "../assets/real_audio_clinic",
       "file": "audio/g10_local_node_only.wav",
       "group": "G10",
-      "chapter": "ch12",
+      "chapter": "ch13",
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9206,14 +9304,16 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Mechanical/Fan Noise); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "仅本地节点 2 麦独立 MWF",
+      "title_en": "Local 2-Mic Node Only (MWF)"
     },
     "../assets/real_audio_clinic/audio/g10_danse_coop.wav": {
       "path": "../assets/real_audio_clinic/audio/g10_danse_coop.wav",
       "folder": "../assets/real_audio_clinic",
       "file": "audio/g10_danse_coop.wav",
       "group": "G10",
-      "chapter": "ch12",
+      "chapter": "ch13",
       "fs": 16000,
       "channels": 1,
       "samples": 57600,
@@ -9247,7 +9347,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3; OpenSLR SLR28 RIRS_NOISES (Pointsource Real Mechanical/Fan Noise); OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
-      "limits": ""
+      "limits": "",
+      "title_zh": "3 节点 DANSE 协同输出（每节点仅广播 1 路压缩信号）",
+      "title_en": "3-Node DANSE Cooperative MWF (1-Ch Broadcast/Node)"
     },
     "../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav",
@@ -9288,7 +9390,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "双耳 BMVDR（立体声：残余声场坍缩到头中）",
+      "title_en": "Binaural BMVDR (Stereo: Noise Collapses Inside Head)"
     },
     "../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav",
@@ -9330,7 +9434,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "BMVDR + 参考混合 β = 0.25（立体声：空间感回耳外）",
+      "title_en": "BMVDR + Reference Mix β = 0.25 (Stereo: Externalized)"
     },
     "../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav",
@@ -9372,7 +9478,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "通透模式 2.0 ms 延迟（铁桶状梳状滤波）",
+      "title_en": "Hear-Through 2.0 ms Latency (Metallic Comb Filter)"
     },
     "../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav",
@@ -9414,7 +9522,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "通透模式 0.1 ms 超低延迟（透明自然）",
+      "title_en": "Hear-Through 0.1 ms Latency (Transparent)"
     },
     "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav",
@@ -9455,7 +9565,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "强风下外置气导麦（低频风噪轰鸣遮蔽）",
+      "title_en": "Outer Air Mic in Strong Wind (Low-Freq Rumble)"
     },
     "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav",
@@ -9496,7 +9608,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "耳内/骨导传感器（抗风极强但高频发闷）",
+      "title_en": "In-Ear / Bone Sensor (Wind-Immune but Muffled)"
     },
     "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav": {
       "path": "../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav",
@@ -9537,7 +9651,9 @@
       },
       "is_real": true,
       "origin": "LibriSpeech test-clean (OpenSLR SLR12); SADIE II Database Subject D2 (KU100 Dummy Head); OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise); OpenSLR SLR28 RIRS_NOISES (REVERB",
-      "limits": ""
+      "limits": "",
+      "title_zh": "气骨跨模态最优融合（干净抗风 + 高频清亮）",
+      "title_en": "Cross-Modal Air-Bone Fusion (Clean & Crisp)"
     },
     "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav": {
       "path": "../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav",
@@ -9584,7 +9700,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3",
-      "limits": ""
+      "limits": "",
+      "title_zh": "双人混合（前 1.5 s 仅干扰男声，1.5 s 后目标女声开口）",
+      "title_en": "Mix (Target Silent 0–1.5 s; Enters at 1.5 s)"
     },
     "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav": {
       "path": "../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav",
@@ -9632,7 +9750,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3",
-      "limits": ""
+      "limits": "",
+      "title_zh": "含沉默能量地板的双态 TSE（前段静谧、1.5 s 完整开口）",
+      "title_en": "Silence-Floor Dual-State TSE (Clean Onset)"
     },
     "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav": {
       "path": "../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav",
@@ -9679,7 +9799,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3",
-      "limits": ""
+      "limits": "",
+      "title_zh": "纯 SI-SDR 病态输出（前 1.5 s 沉默段明显漏声串台）",
+      "title_en": "Pure SI-SDR Pathology (Target-Silent Leakage)"
     },
     "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav": {
       "path": "../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav",
@@ -9733,7 +9855,9 @@
       },
       "is_real": true,
       "origin": "AISHELL-3",
-      "limits": ""
+      "limits": "",
+      "title_zh": "视觉唇动滞后 160 ms（1.50–1.66 s 词首辅音被生生切掉）",
+      "title_en": "160 ms Visual-Lag Gate (Word-Initial Consonants Clipped)"
     }
   }
 }

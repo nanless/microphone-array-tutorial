@@ -465,7 +465,7 @@ B_{\mathrm{ring}}(\Delta\theta,\phi_{\mathrm{el}})
 &\approx\frac{2x_{\mathrm{hp}}}{\pi}
 \frac{\lambda}{D\cos\phi_{\mathrm{el}}}
 \approx\frac{0.717\,\lambda}{D\cos\phi_{\mathrm{el}}}
-\quad(\text{rad},\ D\cos\phi_{\mathrm{el}}\gg\lambda),
+\quad(\mathrm{rad},\; D\cos\phi_{\mathrm{el}}\gg\lambda),
 \end{aligned}$$
 
 where $x_{\mathrm{hp}}\approx1.1264$ solves $J_0(x)=1/\sqrt{2}$. Solving $2\kappa r\sin(\Delta\theta/2)=x_{\mathrm{hp}}$ directly at $\phi_{\mathrm{el}}=0$ predicts $220.28^\circ$ at $1\ \mathrm{kHz}$ and $47.31^\circ$ at $4\ \mathrm{kHz}$, matching the discrete 6-mic ring within $0.05^\circ$. Meanwhile, the first sidelobe of $J_0$ sits at $|J_0(3.8317)|\approx0.4028$ (**$-7.90\ \mathrm{dB}$**), noticeably higher than a ULA's $-13.26\ \mathrm{dB}$ because every element clusters along the rim.
@@ -566,7 +566,7 @@ Figure 93 visualizes both the wavefront mechanism and the broadband grating-lobe
 - **Subfigure (a) — Wavefront coincidence mechanism at $d=\lambda$**: When four ULA sensors (labeled $m_1\text{--}m_4$ in the diagram) are spaced by one full wavelength, a $0^\circ$ broadside wave (blue horizontal wavefronts propagating top-to-bottom) hits all sensors in phase; meanwhile, a $+90^\circ$ endfire wave (red-brown vertical wavefronts arriving from $+x$ and propagating right-to-left $\leftarrow$ across $m_4\text{--}m_1$) advances by one full cycle ($2\pi\ \mathrm{rad}$) per spacing. Both directions produce identical sensor phases, creating a full-height spurious grating lobe.
 - **Subfigure (b) — Broadband beampattern of an 8-mic ULA ($d=5\ \mathrm{cm}$, steered to $\theta_0=45^\circ$)**: Horizontal axis is arrival azimuth ($-90^\circ\text{--}+90^\circ$), vertical axis is frequency ($0.5\text{--}8\ \mathrm{kHz}$), and color encodes response ($\mathrm{dB}$). Below the dashed red full-field limit $f_{\mathrm{alias}}=c/(2d)=3.43\ \mathrm{kHz}$, only the true mainlobe at $+45^\circ$ appears. Once frequency crosses the $\theta_0=45^\circ$ onset $c/[d(1+\sin 45^\circ)]\approx 4.02\ \mathrm{kHz}$, the dotted orange $0\ \mathrm{dB}$ grating lobe enters from $-90^\circ$ and sweeps toward broadside (reaching $\approx -8.65^\circ$ at $8\ \mathrm{kHz}$).
 
-**Hands-on grating-lobe experiment**: Open the [online 4-Mic Beamforming Lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html) (or the [local interactive lab](../assets/readme/lab/array-lab.html)), steer off broadside, and drag the spacing $d$ and frequency $f$ sliders past $d=\lambda/2$ to watch a full-height $0\ \mathrm{dB}$ grating lobe emerge from endfire and sweep inward.
+**Hands-on grating-lobe experiment**: Open the [online 4-Mic Beamforming Lab](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) (or the [local interactive lab](../assets/readme/lab/array-lab.html), adding `?lang=en` when served locally), steer off broadside, and drag the spacing $d$ and frequency $f$ sliders past $d=\lambda/2$ to watch a full-height $0\ \mathrm{dB}$ grating lobe emerge from endfire and sweep inward.
 
 ![Figure 9 Microphone count, ideal white noise gain, and multichannel data scale](../figures_en/fig09_tradeoffs.png)
 
@@ -639,21 +639,30 @@ Compare two 6-microphone layouts in $\lambda/2$ units (see Figure 10 below):
 
 Structured sparse arrays by Pal and Vaidyanathan provide closed-form contiguous half-spans $L$ covering $2L+1$ hole-free lags $[-L,L]$; after spatial smoothing into an $(L+1)\times(L+1)$ PSD virtual covariance (detailed in §3.3.2 and [E03-07](#e03-07)), subspace algorithms can resolve up to $L$ uncorrelated sources. First define the two integer parameter pairs: for a two-level nested array, $N_1,N_2\ge1$ are the sensor counts of the inner dense and outer sparse subarrays; for a coprime array, $M_1,M_2$ are coprime integers satisfying $\gcd(M_1,M_2)=1$ and $1<M_1<M_2$ that set the two subarrays' strides and counts:
 
-$$\begin{aligned}
-&\text{Two-level nested:}\\
-&\quad S_1=\{0,\dots,N_1-1\},\quad
-S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
-&\quad M=N_1+N_2,\qquad
-L=N_2(N_1+1)-1,\\
-&\text{Prototype coprime:}\\
-&\quad S_p=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
-&\quad M=M_1+M_2-1,\qquad
-L_p=M_1+M_2-1,\\
-&\text{Extended coprime:}\\
-&\quad S_e=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
-&\quad M_e=2M_1+M_2-1,\qquad
-L_e=M_1M_2+M_1-1.
-\end{aligned}$$
+- **Two-level nested**:
+
+    $$\begin{aligned}
+    S_1&=\{0,\dots,N_1-1\},\qquad
+    S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
+    M&=N_1+N_2,\qquad
+    L=N_2(N_1+1)-1.
+    \end{aligned}$$
+
+- **Prototype coprime**:
+
+    $$\begin{aligned}
+    S_p&=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
+    M&=M_1+M_2-1,\qquad
+    L_p=M_1+M_2-1.
+    \end{aligned}$$
+
+- **Extended coprime**:
+
+    $$\begin{aligned}
+    S_e&=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
+    M_e&=2M_1+M_2-1,\qquad
+    L_e=M_1M_2+M_1-1.
+    \end{aligned}$$
 
 Why do $O(M)$ physical sensors in a nested array generate $O(M^2)$ contiguous lags? Picture a **base-$(N_1+1)$ ruler**: subtracting inner fine ticks $p_j=r\in S_1$ from outer coarse ticks $p_i=m(N_1+1)-1\in S_2$ produces $p_i-p_j=(m-1)(N_1+1)+(N_1-r)$, sweeping every nonzero remainder $\{1,\dots,N_1\}$ inside each block of width $N_1+1$, while differences within $S_2$ fill all multiples of $N_1+1$.
 

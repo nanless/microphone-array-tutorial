@@ -988,13 +988,17 @@
       '.trk-btn[aria-pressed="true"],.trk-btn.active{background:var(--t-blue);border-color:var(--t-blue);color:#FFFFFF;}',
       '.trk-btn.secondary{background:var(--t-soft);font-size:12px;min-height:30px;padding:4px 10px;}',
       '.trk-btn.danger:hover{border-color:var(--t-red);color:var(--t-red);}',
-      '.trk-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px 14px;background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px;padding:12px 14px;margin-bottom:12px;}',
-      '.trk-ctrl{display:flex;flex-direction:column;gap:4px;}',
-      '.trk-ctrl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:620;color:#26292E;}',
-      '.trk-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:700;color:var(--t-blue);font-variant-numeric:tabular-nums;}',
+      '.trk-controls{background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px;padding:12px 14px;margin-bottom:12px;}',
+      '.trk-sliders-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;align-items:end;}',
+      '.trk-modes-row{display:grid;grid-template-columns:1.5fr 1fr;gap:10px 14px;margin-top:10px;padding-top:10px;border-top:1px solid #ECE7DD;align-items:end;}',
+      '.trk-ctrl{display:flex;flex-direction:column;gap:4px;min-width:0;}',
+      '.trk-ctrl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;min-height:2.5em;font-size:12.5px;font-weight:620;color:#26292E;line-height:1.25;}',
+      '.trk-modes-row .trk-ctrl-head{min-height:0;}',
+      '.trk-ctrl-head sub{font-size:0.78em;line-height:0;}',
+      '.trk-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:700;color:var(--t-blue);font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;}',
       '.trk-lab input[type="range"]{width:100%;accent-color:var(--t-blue);cursor:pointer;margin:2px 0;}',
-      '.trk-seg{display:flex;gap:4px;flex-wrap:wrap;}',
-      '.trk-seg .trk-btn{flex:1 1 auto;min-height:30px;padding:3px 8px;font-size:12px;text-align:center;}',
+      '.trk-seg{display:flex;gap:5px;flex-wrap:nowrap;}',
+      '.trk-seg .trk-btn{flex:1 1 auto;min-height:30px;padding:3px 8px;font-size:12px;text-align:center;white-space:nowrap;}',
       '.trk-stage{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(260px,0.95fr);gap:12px;align-items:stretch;}',
       '.trk-card{background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;min-width:0;}',
       '.trk-card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;}',
@@ -1021,7 +1025,8 @@
       '.trk-probe-row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--t-muted);}',
       '.trk-probe-row span{white-space:nowrap;flex:0 0 auto;}',
       '.trk-probe-row input[type="range"]{flex:1 1 auto;width:auto;min-width:0;}',
-      '@media (max-width:920px){.trk-stage{grid-template-columns:1fr;}}'
+      '@media (max-width:920px){.trk-stage{grid-template-columns:1fr;}}',
+      '@media (max-width:780px){.trk-sliders-row{grid-template-columns:repeat(2,minmax(0,1fr));}.trk-modes-row{grid-template-columns:1fr;}.trk-seg{flex-wrap:wrap;}}'
     ].join('\n');
     var style = document.createElement('style');
     style.id = STYLE_ID;
@@ -1059,12 +1064,14 @@
       ],
       mainTitle: '角度–时间轨迹与 ±2σ 不确定度带',
       mainHint: '左键点击画布注入反射野点 · 拖动右侧时间探针检查任意帧门控截面',
-      ellipseTitle: '单帧马氏门控椭圆 (θ, θ̇)',
+      ellipseTitle: '单帧马氏门控椭圆 (θ, dθ/dt)',
+      ellipseHint: '椭圆内为可信预测门限，落于门外的反射点会被直接拒收',
       probeLabel: '检查时刻 t',
       btnClearOutliers: '清除自定义野点',
       btnReseed: '换一组随机噪声',
       kpiRmse: '轨道 RMSE',
       kpiOspa: 'OSPA 集合距离',
+      ospaSub: '不看标签的集合位置误差 (c=20°)',
       kpiIdsw: 'IDSW 身份交换',
       kpiRej: '杂波门控拒收率',
       legTruth: '真值轨迹（虚线）',
@@ -1076,7 +1083,7 @@
       legIdsw: 'IDSW 身份交换点',
       axisTime: '时间 t (s)',
       axisAngle: '方位角 θ (°)',
-      axisVel: '角速度 θ̇ (°/s)',
+      axisVel: '角速度 dθ/dt (°/s)',
       dropoutTag: '静默 1.5 s（无观测）',
       noClutter: '无杂波样本',
       trueMissed: '真值误拒'
@@ -1107,12 +1114,14 @@
       ],
       mainTitle: 'Angle–Time Trajectories & ±2σ Uncertainty Bands',
       mainHint: 'Click canvas to inject reflection outlier · Scrub frame probe on right to inspect gating ellipse',
-      ellipseTitle: 'Mahalanobis Gate Ellipse (θ, θ̇)',
+      ellipseTitle: 'Mahalanobis Gate Ellipse (θ, dθ/dt)',
+      ellipseHint: 'Points inside the gate update the track; outliers outside are rejected',
       probeLabel: 'Inspect time t',
       btnClearOutliers: 'Clear Custom Outliers',
       btnReseed: 'New Noise Seed',
       kpiRmse: 'Track RMSE',
       kpiOspa: 'OSPA Distance',
+      ospaSub: 'Unlabeled set error (c=20°)',
       kpiIdsw: 'ID Switches (IDSW)',
       kpiRej: 'Clutter Gate Rejection',
       legTruth: 'Ground truth (dashed)',
@@ -1124,7 +1133,7 @@
       legIdsw: 'IDSW event',
       axisTime: 'Time t (s)',
       axisAngle: 'Azimuth θ (°)',
-      axisVel: 'Angular vel θ̇ (°/s)',
+      axisVel: 'Angular Rate dθ/dt (°/s)',
       dropoutTag: '1.5 s Silence (No obs)',
       noClutter: 'No clutter',
       trueMissed: 'True missed'
@@ -1151,7 +1160,7 @@
   function drawMainTrajectory(canvas, sim, probeIdx, tStr) {
     var setup = setupHiDPICanvas(canvas);
     var ctx = setup.ctx, W = setup.w, H = setup.h;
-    var pad = { l: 48, r: 16, t: 18, b: 34 };
+    var pad = { l: 60, r: 34, t: 18, b: 34 };
     var pw = W - pad.l - pad.r;
     var ph = H - pad.t - pad.b;
 
@@ -1316,6 +1325,7 @@
     }
 
     // 4) Draw filtered solid track lines
+    var endBadges = [];
     for (var tr3 = 0; tr3 < nTracks; tr3++) {
       ctx.strokeStyle = trackColors[tr3 % 2];
       ctx.lineWidth = 2.4;
@@ -1329,13 +1339,29 @@
       }
       ctx.stroke();
 
-      // End label badge
       var lastEst = sim.history[sim.history.length - 1].estimates[tr3];
-      ctx.fillStyle = trackColors[tr3 % 2];
-      ctx.font = '700 11px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('T-' + lastEst.id, pad.l + pw - 3, clamp(yOfDeg(lastEst.theta) - 9, pad.t + 10, pad.t + ph - 10));
+      endBadges.push({
+        text: 'T-' + lastEst.id,
+        color: trackColors[tr3 % 2],
+        y: clamp(yOfDeg(lastEst.theta), pad.t + 10, pad.t + ph - 10)
+      });
+    }
+    if (endBadges.length === 2 && Math.abs(endBadges[0].y - endBadges[1].y) < 14) {
+      var midB = 0.5 * (endBadges[0].y + endBadges[1].y);
+      if (endBadges[0].y <= endBadges[1].y) {
+        endBadges[0].y = clamp(midB - 8, pad.t + 10, pad.t + ph - 24);
+        endBadges[1].y = clamp(midB + 8, pad.t + 24, pad.t + ph - 10);
+      } else {
+        endBadges[1].y = clamp(midB - 8, pad.t + 10, pad.t + ph - 24);
+        endBadges[0].y = clamp(midB + 8, pad.t + 24, pad.t + ph - 10);
+      }
+    }
+    ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (var bi = 0; bi < endBadges.length; bi++) {
+      ctx.fillStyle = endBadges[bi].color;
+      ctx.fillText(endBadges[bi].text, pad.l + pw + 5, endBadges[bi].y);
     }
 
     // 5) Highlight IDSW markers vividly
@@ -1377,7 +1403,7 @@
     ctx.fillText(tStr.axisTime, pad.l + pw * 0.5, H - 3);
 
     ctx.save();
-    ctx.translate(13, pad.t + ph * 0.5);
+    ctx.translate(6, pad.t + ph * 0.5);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -1397,7 +1423,7 @@
   function drawMahalanobisEllipse(canvas, sim, probeIdx, tStr) {
     var setup = setupHiDPICanvas(canvas);
     var ctx = setup.ctx, W = setup.w, H = setup.h;
-    var pad = { l: 42, r: 14, t: 18, b: 30 };
+    var pad = { l: 48, r: 14, t: 18, b: 30 };
     var pw = W - pad.l - pad.r;
     var ph = H - pad.t - pad.b;
 
@@ -1526,7 +1552,7 @@
     ctx.fillText(tStr.axisAngle + '  (t = ' + frame.t.toFixed(1) + ' s)', pad.l + pw * 0.5, H - 1);
 
     ctx.save();
-    ctx.translate(10, pad.t + ph * 0.5);
+    ctx.translate(5, pad.t + ph * 0.5);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -1771,29 +1797,33 @@
         headerHtml,
         '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml + '</div>',
         '  <div class="trk-controls">',
-        '    <div class="trk-ctrl">',
-        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.sigmaLabel) + '</span><span class="trk-val" data-out="sigma"></span></div>',
-        '      <input type="range" data-in="sigma" min="1" max="15" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
+        '    <div class="trk-sliders-row">',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.sigmaLabel).replace('σ_θ', 'σ<sub>θ</sub>') + '</span><span class="trk-val" data-out="sigma"></span></div>',
+        '        <input type="range" data-in="sigma" min="1" max="15" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
+        '      </div>',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.clutterLabel) + '</span><span class="trk-val" data-out="clutter"></span></div>',
+        '        <input type="range" data-in="clutter" min="0" max="2.0" step="0.05" value="' + escHtml(state.clutterDensity) + '">',
+        '      </div>',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.gammaLabel) + '</span><span class="trk-val" data-out="gamma"></span></div>',
+        '        <input type="range" data-in="gamma" min="1.5" max="16.0" step="0.5" value="' + escHtml(state.gamma) + '">',
+        '      </div>',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.qLabel) + '</span><span class="trk-val" data-out="q"></span></div>',
+        '        <input type="range" data-in="q" min="2" max="40" step="1" value="' + escHtml(state.processNoise) + '">',
+        '      </div>',
         '    </div>',
-        '    <div class="trk-ctrl">',
-        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.clutterLabel) + '</span><span class="trk-val" data-out="clutter"></span></div>',
-        '      <input type="range" data-in="clutter" min="0" max="2.0" step="0.05" value="' + escHtml(state.clutterDensity) + '">',
-        '    </div>',
-        '    <div class="trk-ctrl">',
-        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.gammaLabel) + '</span><span class="trk-val" data-out="gamma"></span></div>',
-        '      <input type="range" data-in="gamma" min="1.5" max="16.0" step="0.5" value="' + escHtml(state.gamma) + '">',
-        '    </div>',
-        '    <div class="trk-ctrl">',
-        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.qLabel) + '</span><span class="trk-val" data-out="q"></span></div>',
-        '      <input type="range" data-in="q" min="2" max="40" step="1" value="' + escHtml(state.processNoise) + '">',
-        '    </div>',
-        '    <div class="trk-ctrl">',
-        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.filterLabel) + '</span></div>',
-        '      <div class="trk-seg" role="group">' + filterBtnsHtml + '</div>',
-        '    </div>',
-        '    <div class="trk-ctrl">',
-        '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.assocLabel) + '</span></div>',
-        '      <div class="trk-seg" role="group">' + assocBtnsHtml + '</div>',
+        '    <div class="trk-modes-row">',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.filterLabel) + '</span></div>',
+        '        <div class="trk-seg" role="group">' + filterBtnsHtml + '</div>',
+        '      </div>',
+        '      <div class="trk-ctrl">',
+        '        <div class="trk-ctrl-head"><span>' + escHtml(tStr.assocLabel) + '</span></div>',
+        '        <div class="trk-seg" role="group">' + assocBtnsHtml + '</div>',
+        '      </div>',
         '    </div>',
         '  </div>',
         '  <div class="trk-stage">',
@@ -1820,14 +1850,15 @@
         '    <div class="trk-card">',
         '      <div class="trk-metrics">',
         '        <div class="trk-kpi" data-kpi="rmse"><div class="trk-kpi-label">' + escHtml(tStr.kpiRmse) + '</div><div class="trk-kpi-num" data-out="rmse">—</div><div class="trk-kpi-sub" data-out="rmse-sub"></div></div>',
-        '        <div class="trk-kpi" data-kpi="ospa"><div class="trk-kpi-label">' + escHtml(tStr.kpiOspa) + '</div><div class="trk-kpi-num" data-out="ospa">—</div><div class="trk-kpi-sub">c = 20°, p = 2</div></div>',
+        '        <div class="trk-kpi" data-kpi="ospa"><div class="trk-kpi-label">' + escHtml(tStr.kpiOspa) + '</div><div class="trk-kpi-num" data-out="ospa">—</div><div class="trk-kpi-sub">' + escHtml(tStr.ospaSub) + '</div></div>',
         '        <div class="trk-kpi" data-kpi="idsw"><div class="trk-kpi-label">' + escHtml(tStr.kpiIdsw) + '</div><div class="trk-kpi-num" data-out="idsw">—</div><div class="trk-kpi-sub" data-out="idsw-sub"></div></div>',
         '        <div class="trk-kpi" data-kpi="rej"><div class="trk-kpi-label">' + escHtml(tStr.kpiRej) + '</div><div class="trk-kpi-num" data-out="rej">—</div><div class="trk-kpi-sub" data-out="rej-sub"></div></div>',
         '      </div>',
-        '      <div class="trk-card-head">',
+        '      <div class="trk-card-head" style="margin-bottom:3px;">',
         '        <div class="trk-card-title">' + escHtml(tStr.ellipseTitle) + '</div>',
         '        <div class="trk-val" data-out="probe-readout"></div>',
         '      </div>',
+        '      <div class="trk-hint" style="margin-bottom:6px;">' + escHtml(tStr.ellipseHint) + '</div>',
         '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="ellipse"></canvas></div>',
         '      <div class="trk-probe-row">',
         '        <span>' + escHtml(tStr.probeLabel) + '</span>',

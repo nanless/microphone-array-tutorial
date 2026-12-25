@@ -210,33 +210,129 @@
       });
   }
 
+  var LATEX_GREEK_MAP = {
+    alpha: "α",
+    beta: "β",
+    gamma: "γ",
+    delta: "δ",
+    Delta: "Δ",
+    theta: "θ",
+    vartheta: "θ",
+    lambda: "λ",
+    Lambda: "Λ",
+    mu: "μ",
+    sigma: "σ",
+    Sigma: "Σ",
+    tau: "τ",
+    phi: "φ",
+    varphi: "φ",
+    Phi: "Φ",
+    omega: "ω",
+    Omega: "Ω",
+    varepsilon: "ε",
+    epsilon: "ε",
+    pi: "π",
+    Pi: "Π",
+    rho: "ρ",
+    eta: "η",
+    kappa: "κ",
+    nu: "ν",
+    xi: "ξ",
+    psi: "ψ",
+    Gamma: "Γ",
+    Theta: "Θ"
+  };
+
+  var GREEK_TO_ASCII = {
+    "α": "alpha",
+    "β": "beta",
+    "γ": "gamma",
+    "δ": "delta",
+    "Δ": "delta",
+    "θ": "theta",
+    "λ": "lambda",
+    "μ": "mu",
+    "σ": "sigma",
+    "τ": "tau",
+    "φ": "phi",
+    "ω": "omega",
+    "ε": "epsilon",
+    "π": "pi",
+    "ρ": "rho",
+    "η": "eta",
+    "κ": "kappa"
+  };
+
+  function normalizeSearchQuery(raw) {
+    var s = String(raw || "");
+    s = s.replace(/\\([A-Za-z]+)/g, function (_, cmd) {
+      if (Object.prototype.hasOwnProperty.call(LATEX_GREEK_MAP, cmd)) {
+        return " " + LATEX_GREEK_MAP[cmd] + " ";
+      }
+      return " " + cmd + " ";
+    });
+    s = s.replace(/[\$\\{}]/g, " ");
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function audioBasename(item) {
+    var src = String((item && item.id) || "");
+    var m = src.match(/([^/\\]+\.wav)$/i);
+    if (m) return m[1].toLowerCase();
+    var sub = String((item && item.sub) || "");
+    var m2 = sub.match(/([a-z0-9_.-]+\.wav)/i);
+    return m2 ? m2[1].toLowerCase() : src.toLowerCase();
+  }
+
+  function matchField(haystack, tk, altAscii) {
+    if (haystack.indexOf(tk) !== -1) return true;
+    if (altAscii) {
+      var re = new RegExp("\\b" + altAscii + "\\b", "i");
+      return re.test(haystack);
+    }
+    return false;
+  }
+
   function scoreItem(item, tokens, rawLower) {
     var title = (item.title || "").toLowerCase();
     var sub = (item.sub || "").toLowerCase();
     var kw = (item.kw || "").toLowerCase();
     var id = (item.id || "").toLowerCase();
     var ch = (item.ch || "").toLowerCase();
+    var itemType = item.t || "";
 
     var total = 0;
     for (var i = 0; i < tokens.length; i++) {
       var tk = tokens[i];
+      var altAscii = GREEK_TO_ASCII[tk] || "";
       var s = 0;
-      if (id === tk || id === "eq-" + tk || id === "e" + tk) s += 160;
-      else if (id.indexOf(tk) !== -1) s += 75;
+      if (itemType !== "aud") {
+        if (id === tk || id === "eq-" + tk || id === "e" + tk) s += 160;
+        else if (id.indexOf(tk) !== -1) s += 75;
+      } else if (id === tk) {
+        s += 120;
+      }
       if (title === tk) s += 140;
-      else if (title.indexOf(tk) === 0) s += 95;
-      else if (title.indexOf(tk) !== -1) s += 65;
-      if (kw.indexOf(tk) !== -1) s += 45;
-      if (sub.indexOf(tk) !== -1) s += 26;
-      if (ch.indexOf(tk) !== -1) s += 12;
+      else if (title.indexOf(tk) === 0 || (itemType === "term" && (title.indexOf("(" + tk + ")") !== -1 || title.indexOf("（" + tk + "）") !== -1))) s += 95;
+      else if (matchField(title, tk, altAscii)) s += 65;
+      if (matchField(kw, tk, altAscii)) s += 45;
+      if (matchField(sub, tk, altAscii)) s += 26;
+      if (matchField(ch, tk, altAscii)) s += 12;
       if (s === 0) return 0; // Require every token to match somewhere
       total += s;
     }
     if (rawLower.length >= 2 && title.indexOf(rawLower) !== -1) total += 40;
-    // Slight preference for sections, terms, equations, exercises
-    if (item.t === "term") total += 8;
-    else if (item.t === "sec") total += 6;
-    else if (item.t === "eq" || item.t === "ex") total += 5;
+    // Concept-first weighting: Glossary terms & main sections above repetitive audio clips
+    if (itemType === "term") total += 30;
+    else if (itemType === "sec") {
+      total += 22;
+      var url = String(item.url || "");
+      if (url.indexOf("research/") !== 0) {
+        if (/^\d+\.\d+\s/.test(title)) total += 16;
+        else if (/^\d+\.\d+\.\d+\s/.test(title)) total += 10;
+      }
+    } else if (itemType === "eq" || itemType === "ex") total += 5;
+    else if (itemType === "aud") total -= 10;
     return total;
   }
 
@@ -263,7 +359,7 @@
       return;
     }
 
-    var normalizedQuery = raw.replace(/\$+/g, " ").replace(/\s+/g, " ").trim() || raw;
+    var normalizedQuery = normalizeSearchQuery(raw) || raw;
     var rawLower = normalizedQuery.toLowerCase();
     var tokens = rawLower.split(/\s+/).filter(Boolean);
     var catCounts = { all: 0, sec: 0, eq: 0, term: 0, fig: 0, aud: 0, ex: 0 };
@@ -285,6 +381,30 @@
     scored.sort(function (a, b) {
       return b.score - a.score || (a.item.title || "").localeCompare(b.item.title || "");
     });
+
+    // Deduplicate / demote cross-chapter repeated .wav entries so identical audio tracks never flood top results
+    var seenWav = Object.create(null);
+    var filteredScored = [];
+    for (var d = 0; d < scored.length; d++) {
+      var rec = scored[d];
+      if (rec.item.t === "aud") {
+        var wavKey = audioBasename(rec.item);
+        if (seenWav[wavKey]) {
+          if (activeCat === "all") continue;
+          rec = { item: rec.item, score: rec.score - 50 };
+        } else {
+          seenWav[wavKey] = true;
+        }
+      }
+      filteredScored.push(rec);
+    }
+    if (activeCat !== "all") {
+      filteredScored.sort(function (a, b) {
+        return b.score - a.score || (a.item.title || "").localeCompare(b.item.title || "");
+      });
+    }
+    scored = filteredScored;
+
     updatePills(catCounts);
     var totalMatched = scored.length;
     currentResults = scored.slice(0, 60);
@@ -297,6 +417,10 @@
     }
 
     countEl.textContent = S.t("search.count", { n: totalMatched });
+    var highlightTokens = tokens.slice();
+    for (var ht = 0; ht < tokens.length; ht++) {
+      if (GREEK_TO_ASCII[tokens[ht]]) highlightTokens.push(GREEK_TO_ASCII[tokens[ht]]);
+    }
     var frag = document.createDocumentFragment();
     for (var j = 0; j < currentResults.length; j++) {
       var entry = currentResults[j].item;
@@ -308,10 +432,10 @@
       var catLabel = S.t("search.cat." + entry.t);
       btn.innerHTML =
         '<div class="masp-search-row">' +
-          '<span class="masp-search-title">' + highlightMatches(entry.title || "", tokens) + "</span>" +
+          '<span class="masp-search-title">' + highlightMatches(entry.title || "", highlightTokens) + "</span>" +
           '<span class="masp-search-badge is-' + escHtml(entry.t) + '">' + escHtml(catLabel) + "</span>" +
         "</div>" +
-        (entry.sub ? '<div class="masp-search-sub">' + highlightMatches(entry.sub, tokens) + "</div>" : "") +
+        (entry.sub ? '<div class="masp-search-sub">' + highlightMatches(entry.sub, highlightTokens) + "</div>" : "") +
         '<div class="masp-search-meta">' + escHtml(entry.ch || entry.url) + "</div>";
       (function (targetItem, idx) {
         btn.addEventListener("mouseenter", function () {

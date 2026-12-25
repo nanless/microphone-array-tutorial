@@ -78,7 +78,7 @@
 
 ## 完整 283 段发布级音频目录与校验
 
-全书发布音频共 **283 段 WAV**：主清单 **109 段**、下表 **30 套独立合成实验 170 段**、DEMAND 真实环境录音摘录及派生 **4 段**。静态站点构建会在 `site/` 下生成 283 份逐字节核验副本；[课程首页 LOCATA 案例](../../assets/readme/cases/locata/NOTICE.txt)另含 3 段首页试听与第 5 章 MVDR 基线（共 4 段 WAV），独立归档。Git 忽略的 `_downloads/` 缓存音频不计入发布资产；文件数既不等于独立实验次数，也不等于算法数量。
+全书发布音频共 **283 段发布级配套 WAV**（合计 32 套清单）：主清单 **109 段**、下表 **30 套独立合成实验 170 段**（31 套确定性合成合计 279 段）、DEMAND 真实环境录音摘录及派生 **4 段**（1 套实录）。静态站点构建会在 `site/` 下生成 283 份逐字节核验副本（`site_en/` 通过相对 `../site/` 路径复用）；另独立归档 [真实音频听诊室（12 组 53 段真实语音/房间/噪声衍生 WAV + WebP）](../../assets/real_audio_clinic/MANIFEST.json)（目录见 [`assets/real_audio_clinic/`](../../assets/real_audio_clinic/)，由 `scripts/make_real_audio_clinic.py --check` 只读核验）以及 [课程首页 LOCATA 案例](../../assets/readme/cases/locata/NOTICE.txt)（3 段首页试听与第 5 章 MVDR 基线，共 4 段 WAV）。Git 忽略的 `_downloads/` 缓存音频不计入发布资产；文件数既不等于独立实验次数，也不等于算法数量。
 
 主清单 27 组（109 段 WAV）由 `codes.chapters.ch00.examples.generate_audio_samples` 生成，唯一定义见 [`ch00/audio/MANIFEST.json`](ch00/audio/MANIFEST.json) 与 [`scripts/code_layout.py`](../../scripts/code_layout.py)，附加 `--check` 可在内存中只读重算并核验全部 109 段 WAV。下表各模块统一加前缀 `codes.chapters.` 从仓库根目录运行：
 
@@ -124,4 +124,4 @@
 - **张量轴序与教学边界**：部分空间/频谱模块采用 `(通道, 频点, 帧)`，WPE 与分离模块采用 `(频点, 通道, 帧)`，跨模块调用需显式换轴。本目录程序验证公式、单位、时延符号与边界，不直接替代产品级实时音频前端。
 - **清单绑定与上游锁表**：所有音频清单与关键报告均绑定参与生成源的路径与 SHA-256 摘要，修改源码后须重新生成并跑 `--check`，不得手改 WAV、清单或报告。上游 129 项 Git 源与 2 项归档源由 [`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) 与 [`ch00/ARCHIVE_SOURCES.lock.json`](ch00/ARCHIVE_SOURCES.lock.json) 管理，历史快照归档于 [`ch00/source_snapshots/`](ch00/source_snapshots/) 并由 [`ch00/core/source_history.py`](ch00/core/source_history.py) 只读核验；下载缓存保留在 Git 忽略的 `_downloads/` 中。
 - **双重许可**：原创软件、数值核、脚本与测试采用 **MIT 许可证**（[`../../LICENSE`](../../LICENSE)），原创正文、研究手册与插图采用 **CC BY-NC-SA 4.0 许可证**（[`../../LICENSE-DOCS`](../../LICENSE-DOCS)）；第三方代码与公开数据集均保留各自原协议（见 [`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md)）。
-- **技术核验与人工听辨规程**：全部 **283 段发布级 WAV** 通过各套 `--check`、`appendix_b.examples.check_room_assets`、`ch02.examples.prepare_real_recordings --check` 与 `.venv/bin/python scripts/run_portable_ci.py` 逐文件核验。目前本仓库尚未开展正式真人听辨登记（已记录真人听辨文件数为 **0**）。自查听辨时请先调低音量并关闭系统响度均衡，保持同组播放增益一致，多声道文件逐路核听，将刻意构造的故障对照（全零残差、坏麦零通道、丢包缺口、增益跳变）与非预期伪影分开判定，且不对数学纯音或无干净参考的 DEMAND 录音填写语音可懂度或 SNR 增益。
+- **技术核验与人工听辨规程**：全部 **283 段发布级 WAV** 通过各套 `--check`、`appendix_b.examples.check_room_assets`、`ch02.examples.prepare_real_recordings --check` 与 `.venv/bin/python scripts/run_portable_ci.py` 逐文件核验；独立归档的 **12 组 53 段真实音频听诊室** 通过 `.venv/bin/python scripts/make_real_audio_clinic.py --check` 逐文件核验。目前本仓库尚未开展正式真人听辨登记（已记录真人听辨文件数为 **0**）。自查听辨时请先调低音量并关闭系统响度均衡，保持同组播放增益一致，多声道文件逐路核听，将刻意构造的故障对照（全零残差、坏麦零通道、丢包缺口、增益跳变）与非预期伪影分开判定，且不对数学纯音或无干净参考的 DEMAND 录音填写语音可懂度或 SNR 增益。

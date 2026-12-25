@@ -1425,9 +1425,9 @@ def pipeline_dependency_spec():
 def fig_pipeline():
     """Two-swimlane architecture: core real-time chain + optional extension modules with failure callouts."""
     fig, (main, branches) = plt.subplots(
-        2, 1, figsize=(9.5, 9.2), gridspec_kw={"height_ratios": [1.26, 1.16]})
+        2, 1, figsize=(9.35, 9.2), gridspec_kw={"height_ratios": [1.26, 1.16]})
     for ax, ymax in ((main, 5.95), (branches, 5.45)):
-        ax.set_xlim(0, 16.5)
+        ax.set_xlim(0, 16.95)
         ax.set_ylim(0, ymax)
         ax.axis("off")
 
@@ -1436,10 +1436,10 @@ def fig_pipeline():
 
     # 泳道背景柔和卡片，视觉清晰区分两层职责
     main.add_patch(FancyBboxPatch(
-        (0.05, 0.08), 16.40, 5.75, boxstyle="round,pad=0.06,rounding_size=0.18",
+        (0.05, 0.08), 16.82, 5.75, boxstyle="round,pad=0.06,rounding_size=0.18",
         fc=TINT_BLUE, ec=BORDER, lw=1.0, alpha=0.45, zorder=0))
     branches.add_patch(FancyBboxPatch(
-        (0.05, 0.08), 16.40, 5.25, boxstyle="round,pad=0.06,rounding_size=0.18",
+        (0.05, 0.08), 16.82, 5.25, boxstyle="round,pad=0.06,rounding_size=0.18",
         fc=TINT_NEUTRAL, ec=BORDER, lw=1.0, alpha=0.55, zorder=0))
 
     rectangles, node_texts = {}, {}
@@ -1478,19 +1478,23 @@ def fig_pipeline():
     main.add_patch(FancyBboxPatch(
         (2.80, 2.74), 6.32, 0.96, boxstyle="round,pad=0.04,rounding_size=0.14",
         fc="none", ec=C_RED, lw=1.6, ls="--", zorder=5))
-    main.text(12.25, 3.22, "失效点①：时钟漂移或扬声器失真\n→ 线性 AEC 无法对齐与抵消",
-              ha="left", va="center", fontsize=FS_SMALL, color=C_RED, zorder=6,
-              bbox=dict(fc=TINT_RED, ec=C_RED, lw=0.9, boxstyle="round,pad=0.24"))
-    arrow(main, (12.18, 3.22), (9.18, 3.22), C_RED, ":", width=1.2)
+    main.annotate(
+        "失效点①：时钟漂移或扬声器失真\n→ 线性 AEC 无法对齐与抵消",
+        xy=(9.18, 3.22), xytext=(16.62, 3.22),
+        ha="right", va="center", fontsize=FS_SMALL, color=C_RED, zorder=6,
+        bbox=dict(fc=TINT_RED, ec=C_RED, lw=0.9, boxstyle="round,pad=0.24"),
+        arrowprops=dict(arrowstyle="-|>", color=C_RED, ls=":", lw=1.3,
+                        mutation_scale=12, shrinkA=4, shrinkB=2),
+    )
 
     # --- 泳道一：主实时音频链 ---
     specs = [
         ("capture", 0.22, 2.22, "多麦同步采集\n几何与增益标定", TINT_BLUE, C_BLUE),
-        ("aec", 2.86, 2.26, "线性 AEC\n逐麦消线性回声", TINT_BLUE, C_BLUE),
-        ("wpe", 5.56, 1.92, "WPE 去混响\n抑制晚期尾声", TINT_BLUE, C_BLUE),
-        ("bf", 7.92, 2.28, "解析波束形成\nMVDR / GEV", TINT_GREEN, C_GREEN),
-        ("ns", 10.64, 2.66, "单路后处理\n残余回声+降噪+AGC", TINT_GREEN, C_GREEN),
-        ("backend", 13.72, 2.06, "唤醒与识别\nKWS / ASR", TINT_PURPLE, C_PURPLE),
+        ("aec", 2.84, 2.26, "线性 AEC\n逐麦消线性回声", TINT_BLUE, C_BLUE),
+        ("wpe", 5.50, 1.92, "WPE 去混响\n抑制晚期尾声", TINT_BLUE, C_BLUE),
+        ("bf", 7.82, 2.28, "解析波束形成\nMVDR / GEV", TINT_GREEN, C_GREEN),
+        ("ns", 10.48, 2.86, "单路后处理\n残余回声+降噪+AGC", TINT_GREEN, C_GREEN),
+        ("backend", 13.74, 2.14, "唤醒与识别\nKWS / ASR", TINT_PURPLE, C_PURPLE),
     ]
     boxes = {key: node(main, key, x, 1.32, label, width=w, height=0.92, fill=fill, ec=ec)
              for key, x, w, label, fill, ec in specs}
@@ -1500,12 +1504,16 @@ def fig_pipeline():
 
     # 关键失效红框 2：波束形成目标泄露风险区
     main.add_patch(FancyBboxPatch(
-        (7.80, 1.20), 2.52, 1.16, boxstyle="round,pad=0.04,rounding_size=0.14",
+        (7.70, 1.20), 2.52, 1.16, boxstyle="round,pad=0.04,rounding_size=0.14",
         fc="none", ec=C_RED, lw=1.6, ls="--", zorder=5))
-    main.text(14.32, 0.56, "失效点②：方向偏差或掩码出错\n→ 波束把目标语音当干扰误消",
-              ha="center", va="center", fontsize=FS_SMALL, color=C_RED, zorder=6,
-              bbox=dict(fc=TINT_RED, ec=C_RED, lw=0.9, boxstyle="round,pad=0.24"))
-    arrow(main, (12.05, 0.80), (10.12, 1.18), C_RED, ":", width=1.2)
+    main.annotate(
+        "失效点②：方向偏差或掩码出错\n→ 波束把目标语音当干扰误消",
+        xy=(10.24, 1.24), xytext=(16.62, 0.58),
+        ha="right", va="center", fontsize=FS_SMALL, color=C_RED, zorder=6,
+        bbox=dict(fc=TINT_RED, ec=C_RED, lw=0.9, boxstyle="round,pad=0.24"),
+        arrowprops=dict(arrowstyle="-|>", color=C_RED, ls=":", lw=1.3,
+                        mutation_scale=12, shrinkA=4, shrinkB=2),
+    )
 
     # 播放参考 -> 线性 AEC
     tap_left = point(tap, "left")
@@ -1533,7 +1541,7 @@ def fig_pipeline():
               [aec_bot[1], side_y, side_y],
               color=C_PURPLE, ls="--", lw=1.5, zorder=2)
     arrow(main, (ns_bot[0], side_y), ns_bot, C_PURPLE, "--", width=1.5)
-    main.text(7.20, 0.34, "残余回声谱与相干度旁路（辅助后级非线性抑制）",
+    main.text(6.15, 0.34, "残余回声谱与相干度旁路（辅助后级非线性抑制）",
               color=C_PURPLE, ha="center", va="center", fontsize=FS_SMALL)
 
     # --- 泳道二：三条可选扩展支路 + 协同门控 ---
@@ -2719,13 +2727,13 @@ def fig_gcc_reverb():
         arrowprops=dict(arrowstyle="-|>", color=C_GREEN, lw=1.2, connectionstyle="arc3,rad=-0.12"),
     )
     ax_top.annotate(
-        "低 DRR：多径伪峰抬高\n真峰被混响背景淹没",
-        xy=(0.12, 0.58), xytext=(1.65, 0.80),
+        "低 DRR：多径伪峰大幅抬高\n易与真峰竞争",
+        xy=(0.12, 0.58), xytext=(1.75, 0.80),
         ha="center", va="center", fontsize=FS_SMALL, color=C_RED,
         bbox=dict(fc=TINT_RED, ec=C_RED, lw=0.9, boxstyle="round,pad=0.28"),
         arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.2, connectionstyle="arc3,rad=0.14"),
     )
-    ax_top.set(xlabel="时延 (ms)", ylabel="归一化 GCC-PHAT", xlim=(-4.0, 4.0), ylim=(-0.38, 1.18))
+    ax_top.set(xlabel="时延 (ms)", ylabel="归一化 GCC-PHAT", xlim=(-4.0, 4.0), ylim=(-0.90, 1.20))
     ax_top.set_title("(a) 固定 $T_{60}=0.4$ s 单帧对比：高 DRR 峰尖锐 vs 低 DRR 伪峰淹没", fontsize=FS_TITLE)
     ax_top.legend(loc="lower right", ncol=2, fontsize=FS_SMALL, framealpha=0.95)
     ax_top.grid(ls=":", alpha=0.5)
@@ -2755,10 +2763,11 @@ def fig_gcc_reverb():
                    ls=linestyle, lw=1.8, label=drr_lbl)
         ax_br.fill_between(t60_values, stats["q1"][i], stats["q3"][i],
                            color=color, alpha=0.14)
-    ax_br.set(xlim=(0.04, 0.86), ylim=(2, 46), xticks=t60_values,
+    ax_br.set(xlim=(0.04, 0.86), ylim=(2, 56), xticks=t60_values,
               xlabel="$T_{60}$ (s)", ylabel="主峰 / |GCC| 背景中位数")
     ax_br.set_title("(c) 峰对比度中位数与四分位带", fontsize=FS_TITLE)
-    ax_br.legend(loc="center right", fontsize=FS_SMALL, framealpha=0.95)
+    ax_br.legend(loc="upper left", ncol=2, fontsize=FS_SMALL, framealpha=0.95,
+                 columnspacing=0.9, handlelength=2.0)
     ax_br.grid(ls=":", alpha=0.5)
 
     fig.suptitle("GCC-PHAT 两因素混响实验：直达混响比 DRR 与混响时长 $T_{60}$",
@@ -5304,12 +5313,12 @@ def fig_engineering_limits():
                 color=color, ls=style, marker=marker, lw=2.0, ms=6, label=label)
     ax.annotate('语音活跃时不门控：\n噪声估计被迅速拉高',
                 xy=(2.0, float(Fraction(rows[1]['ungated_noise']))),
-                xytext=(2.30, 5.65),
-                ha='center', va='center', fontsize=FS_SMALL, color=C_RED,
+                xytext=(3.10, 5.75),
+                ha='right', va='center', fontsize=FS_SMALL, color=C_RED,
                 bbox=dict(fc=TINT_RED, ec=C_RED, lw=0.85, boxstyle='round,pad=0.26'),
                 arrowprops=dict(arrowstyle='-|>', color=C_RED, lw=1.2))
     ax.set(xlabel='更新步数（活动指示：1 → 1 → 0）', ylabel='噪声功率估计',
-           xticks=[0, 1, 2, 3], ylim=(0.6, 6.4))
+           xticks=[0, 1, 2, 3], xlim=(-0.15, 3.20), ylim=(0.6, 6.55))
     ax.set_title('(a) 语音存在门控下的噪声功率递推', fontsize=FS_TITLE)
     ax.legend(loc='upper left', fontsize=FS_SMALL, framealpha=0.95)
     ax.grid(ls=':', alpha=.4)

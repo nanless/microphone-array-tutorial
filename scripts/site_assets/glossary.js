@@ -24,6 +24,7 @@
   var currentTrigger = null;
 
   var drawerEl = null;
+  var drawerBackdropEl = null;
   var drawerBodyEl = null;
   var drawerFilterEl = null;
   var drawerTab = "polarity";
@@ -55,6 +56,30 @@
 
   function fmtRich(s) {
     return window.MaspSafe ? window.MaspSafe.fmtRich(s) : escHtml(s);
+  }
+
+  function applySafeScripts(html) {
+    // Convert inner _{...} before outer ^{...} so nested expressions like e^{-j2πfτ_{m1}} render cleanly
+    var out = String(html || "");
+    out = out.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+    out = out.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+    out = out.replace(/\^([HT\*\+⊤]|\-1)(?![A-Za-z0-9])/g, "<sup>$1</sup>");
+    out = out.replace(/([A-Za-zα-ωΑ-ΩτφλσμωΔε])_(dl|el|vv|nn|xx|eff|[A-Za-z0-9]{1,2})(?![A-Za-z0-9_])/g, "$1<sub>$2</sub>");
+    return out;
+  }
+
+  function fmtFormula(s) {
+    return applySafeScripts(escHtml(s));
+  }
+
+  function fmtDrawerProse(s) {
+    var html = fmtRich(s);
+    // Preserve <code>...</code> spans untouched so Python identifiers like np.linalg.eigh stay verbatim
+    var parts = html.split(/(<code>[\s\S]*?<\/code>)/g);
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 0) parts[i] = applySafeScripts(parts[i]);
+    }
+    return parts.join("");
   }
 
   function ensureGlossaryLoaded() {
@@ -338,6 +363,12 @@
   function ensureDrawer() {
     if (drawerEl) return drawerEl;
     var S = site();
+    drawerBackdropEl = document.createElement("div");
+    drawerBackdropEl.className = "masp-conv-backdrop";
+    drawerBackdropEl.setAttribute("aria-hidden", "true");
+    drawerBackdropEl.addEventListener("click", closeDrawer);
+    document.body.appendChild(drawerBackdropEl);
+
     drawerEl = document.createElement("aside");
     drawerEl.className = "masp-conv-drawer";
     drawerEl.setAttribute("role", "complementary");
@@ -441,8 +472,8 @@
         html.push(
           '<div class="masp-conv-card is-warn">' +
             '<div class="masp-conv-card-title">' + escHtml(c.title) + "</div>" +
-            '<div class="masp-conv-formula">' + escHtml(c.formula) + "</div>" +
-            '<div>' + fmtRich(c.detail) + "</div>" +
+            '<div class="masp-conv-formula">' + fmtFormula(c.formula) + "</div>" +
+            '<div>' + fmtDrawerProse(c.detail) + "</div>" +
           "</div>"
         );
       }
@@ -455,8 +486,8 @@
         html.push(
           '<div class="masp-conv-card">' +
             '<div class="masp-conv-card-title">' + escHtml(rl.title) + "</div>" +
-            '<div>' + fmtRich(rl.rule) + "</div>" +
-            (rl.note ? '<div style="margin-top:4px;color:var(--ink-muted)">' + fmtRich(rl.note) + "</div>" : "") +
+            '<div>' + fmtDrawerProse(rl.rule) + "</div>" +
+            (rl.note ? '<div style="margin-top:4px;color:var(--ink-muted)">' + fmtDrawerProse(rl.note) + "</div>" : "") +
           "</div>"
         );
       }
@@ -469,9 +500,9 @@
         html.push(
           '<div class="masp-conv-card is-teal">' +
             '<div class="masp-conv-card-title">' + fmtRich(ts.code_shape) + "</div>" +
-            '<div class="masp-conv-formula">' + escHtml(ts.math_order) + "</div>" +
-            '<div>' + fmtRich(ts.notation) + "</div>" +
-            '<div style="margin-top:4px;color:var(--ink-muted)">' + fmtRich(ts.scope) + "</div>" +
+            '<div class="masp-conv-formula">' + fmtFormula(ts.math_order) + "</div>" +
+            '<div>' + fmtDrawerProse(ts.notation) + "</div>" +
+            '<div style="margin-top:4px;color:var(--ink-muted)">' + fmtDrawerProse(ts.scope) + "</div>" +
           "</div>"
         );
       }
@@ -484,8 +515,8 @@
         html.push(
           '<div class="masp-conv-card is-warn">' +
             '<div class="masp-conv-card-title">' + fmtRich(pf.api.replace(/<br\s*\/?>/gi, " · ")) + "</div>" +
-            '<div>' + fmtRich(pf.trap) + "</div>" +
-            '<div style="margin-top:5px;color:var(--accent-teal)">' + fmtRich(pf.fix) + "</div>" +
+            '<div>' + fmtDrawerProse(pf.trap) + "</div>" +
+            '<div style="margin-top:5px;color:var(--accent-teal)">' + fmtDrawerProse(pf.fix) + "</div>" +
           "</div>"
         );
       }
@@ -501,6 +532,7 @@
     ensureDrawer();
     syncDrawerTabs();
     drawerEl.classList.add("is-open");
+    if (drawerBackdropEl) drawerBackdropEl.classList.add("is-open");
     var btn = document.querySelector("[data-masp-conv-toggle]");
     if (btn) btn.classList.add("is-active");
     ensureGlossaryLoaded().then(renderDrawerBody);
@@ -508,6 +540,7 @@
 
   function closeDrawer() {
     if (drawerEl) drawerEl.classList.remove("is-open");
+    if (drawerBackdropEl) drawerBackdropEl.classList.remove("is-open");
     var btn = document.querySelector("[data-masp-conv-toggle]");
     if (btn) btn.classList.remove("is-active");
   }

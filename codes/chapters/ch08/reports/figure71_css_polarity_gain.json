@@ -10,7 +10,7 @@
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch00/core/audio_samples.py": "1a7aad90d08fb8c27511aa463a6cc6dd6d4d2d230b27ed82549531f1f18edaba",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
-    "scripts/make_figures.py": "88692f60a034fe8e6ee82da79a009350c502571a516cfe4ed11077e034b4be69",
+    "scripts/make_figures.py": "5173270ad143c74db8aa7f936e61acd3c9b5af155c3d84d47e0dcff71c878529",
     "scripts/make_css_figures.py": "3d9b96eccb6f6e2896b455f85b25a7a04f2cda194106706ad6fe9ed94f37fcc5"
   },
   "audio_manifest_sha256": "c48e7c1f06a29af047c35d75a135db152eb502907a780fdb20342a4a696c454f",

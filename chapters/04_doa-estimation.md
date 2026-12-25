@@ -29,6 +29,13 @@
 
 此外，矩阵的复共轭转置记为 $^H$，实转置记为 $^\top$，虚数单位记为正体 $\mathrm{j}$，数学期望记为 $\mathbb{E}[\cdot]$；$M$ 表示麦克风通道数，$K$ 表示声源数；全章特征值默认按**降序** $\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_M$ 排列。涉及快拍统计、厄米矩阵特征分解和复向量求导时，可随时对照[第 0 章数学基础](00_math-foundations.md#sec-0-6)与[附录 A 的数学工具](16_appendix-symbols-math.md)。
 
+| 阅读轨道 | 对应小节 | 本遍学习目标 |
+|---|---|---|
+| **第一轨 · 核心主干（首遍顺读）** | `§4.1` → `§4.2`（GCC-PHAT 符号与亚采样）→ `§4.3` → `§4.4` → `§4.5` → `§4.6.1–4.6.2`（ULA MUSIC/ESPRIT）→ `§4.6.5` → `§4.8` | 掌握时差符号与亚采样、SRP-PHAT 多麦扫描、几何方程与近场失配、Capon/MUSIC/ESPRIT 主线、AIC/MDL 源数估计与双源分辨/CRLB 精度界 |
+| **第二轨 · `[★★ 进阶选读]`（首遍可跳过）** | `§4.2`（WDO/DUET）、`§4.6.2`（UCA-ESPRIT）、`§4.6.3`（宽带聚焦）、`§4.6.4`（DPD/CDR）、`§4.7`（稀疏/原子范数/神经 SELD） | 深入时频稀疏双麦定位、圆阵相位模式与贝塞尔零频、CSSM/RSS/WAVES/TOPS 宽带聚焦、混响直达帧筛选与无网格/学习型定位 |
+
+> **适用范围与复现提示**：本章合成 WAV 用于核验时延符号、亚采样对齐与协方差秩变化，通用试听口径见[15 分钟入门指南](00a_quickstart.md)，详细脚本索引见[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。复算入口：`E04-01`～`E04-07` 与 `E04-09` 见[空间跨章练习模块](../codes/chapters/ch00/cross_chapter/exercises_spatial.py)，`E04-08` 见[双源分辨率重复抽样脚本](../codes/chapters/ch04/doa_resolution_trials.py)，`E04-10`～`E04-11` 见[空间精度练习模块](../codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py)与[空间模型练习模块](../codes/chapters/ch00/cross_chapter/spatial_model_exercises.py)，`E04-12`～`E04-24` 运行[第 4 章实验套件](../codes/chapters/ch04/chapter04_experiments.py)。
+
 <a name="sec-4-1"></a>
 
 ### 4.1 总览：四大类思路
@@ -365,7 +372,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 
 逐一读图 13 的三个子图：
 
-- **图 13(a) $\mathrm{DRR}=0\ \mathrm{dB}$ 单帧相关曲线**（采用独立示例种子 `seed=7`）：横轴为时延（$-4$～$4\ \mathrm{ms}$），黑虚线标出真峰 $-0.5625\ \mathrm{ms}$。绿实线（$T_{60}=0.1\ \mathrm{s}$）在 $0$～$0.5\ \mathrm{ms}$ 处冒出接近 $0.4$ 的强早反射旁峰，红点线（$T_{60}=0.8\ \mathrm{s}$）则把反射能量摊平为更均匀的低幅起伏。
+- **图 13(a) $\mathrm{DRR}=0\ \mathrm{dB}$ 单帧相关曲线**（采用固定确定性随机种子，见配套脚本）：横轴为时延（$-4$～$4\ \mathrm{ms}$），黑虚线标出真峰 $-0.5625\ \mathrm{ms}$。绿实线（$T_{60}=0.1\ \mathrm{s}$）在 $0$～$0.5\ \mathrm{ms}$ 处冒出接近 $0.4$ 的强早反射旁峰，红点线（$T_{60}=0.8\ \mathrm{s}$）则把反射能量摊平为更均匀的低幅起伏。
 - **图 13(b) $150$ 次命中率与 $95\%$ Wilson 置信区间**：$\mathrm{DRR}=+6\ \mathrm{dB}$ 与 $0\ \mathrm{dB}$ 始终贴近 $100\%$，而 $\mathrm{DRR}=-6\ \mathrm{dB}$ 仅在 $33\%$～$45\%$ 之间，在三种衰减时间下均明显偏低。
 - **图 13(c) 峰值对比度统计**：纵轴为 $\max g/(\operatorname{median}|g|+10^{-12})$，实心标记与阴影带为 $150$ 次中位数与四分位区间（IQR），三条曲线按 $\mathrm{DRR}=+6,0,-6\ \mathrm{dB}$ 清晰分层。
 
@@ -807,9 +814,9 @@ Capon 把峰谷比拉大到 $1.125/0.225=\mathbf{5.0}$（$6.99\ \mathrm{dB}$）�
 
 **正交性成立的三步证明**。先把窄带观测模型 $\vec x=\mathbf A\vec s+\vec v$ 中的每个符号钉牢：流形矩阵 $\mathbf A=[\vec a(\theta_1),\dots,\vec a(\theta_K)]\in\mathbb C^{M\times K}$ 汇总 $K$ 个真源的导向矢量。
 
-源复幅度向量记为 $\vec s=[s_1,\dots,s_K]^\top\in\mathbb C^K$，其协方差为 $\mathbf R_{ss}=\mathbb E[\vec s\vec s^H]\in\mathbb C^{K\times K}$；零均值加性噪声 $\vec v\in\mathbb C^M$ 的协方差记为 $\mathbf R_{nn}=\mathbb E[\vec v\vec v^H]$。
+源复幅度向量记为 $\vec s=[s_1,\dots,s_K]^\top\in\mathbb C^K$，其协方差为 $\mathbf R_{ss}=\mathbb E[\vec s\vec s^H]\in\mathbb C^{K\times K}$；零均值加性噪声 $\vec v\in\mathbb C^M$ 的协方差记为 $\mathbf R_{nn}=\mathbb E[\vec v\vec v^H]$（纯传感器白噪声时 $\mathbf R_{nn}=\mathbf R_{vv}=\sigma^2\mathbf I_M$）。
 
-**第一步：展开总体协方差矩阵**。当零均值声源与噪声互不相关（$\mathbb E[\vec s\vec v^H]=\mathbf 0$），且背景为等方差空间白噪声 $\mathbf R_{nn}=\sigma^2\mathbf I_M$ 时，把外积期望逐项展开：
+**第一步：展开总体协方差矩阵**。当零均值声源与噪声互不相关（$\mathbb E[\vec s\vec v^H]=\mathbf 0$），且背景为纯传感器等方差空间白噪声 $\mathbf R_{nn}=\mathbf R_{vv}=\sigma^2\mathbf I_M$ 时，把外积期望逐项展开：
 
 $$\begin{aligned}
 \mathbf R_{xx}
@@ -1071,6 +1078,8 @@ b_n(\varphi)
 <a name="sec-4-6-3"></a>
 
 #### 4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶选读]
+
+把每个频点想成一把刻度不同的量角尺：同一个入射角在低频处相位刻度稀疏、在高频处刻度密集，直接把不同频点的协方差矩阵相加，就像把厘米尺和英寸尺的读数硬叠在一起，空间主峰会彼此错开冲糊。宽带聚焦的核心动作，正是先乘以变换矩阵把各频点的“尺子”旋转对齐到同一参考频率 $f_0$ 的坐标系，再合并统计量，从而同时攒够等效快拍并借跨频相位差抵消相干反射。
 
 语音跨越数千赫兹带宽，同一入射角在不同频点 $f_j$ 对应不同导向矢量。**相干信号子空间方法（CSSM）**由 [Wang 与 Kaveh（*IEEE TASSP*, 1985）](https://doi.org/10.1109/TASSP.1985.1164667)提出：选定参考频率 $f_0$，用 $M\times M$ 聚焦矩阵 $\mathbf T_j$ 将各频点流形对齐至 $\mathbf T_j\mathbf A_j\approx\mathbf A_0$ 后再跨频平均协方差。记聚焦流形 $\widetilde{\mathbf A}_j=\mathbf T_j\mathbf A_j$，跨 $J$ 个频点等权平均后的总协方差与噪声协方差为
 
@@ -1507,16 +1516,16 @@ $$\begin{aligned}
 
 **在线定位置信度与丢轨判据**。向第 9 章追踪器或第 5 章波束器输出角度时，工程常组合三项诊断量：第一，**峰值显著度（峰背比）**，例如 $\max g/(\operatorname{median}|g|+10^{-12})$，同时留意单径强镜面反射也能打出高峰背比；第二，**帧间圆周一致性**，跨 $\pm 180^\circ$ 接缝按圆周最短角差计算；第三，**波束能量与 VAD 门控**，静音段冻结角度更新，连续缺测超限后通知追踪器释轨重捕获，参见第 9 章图 39 与图 72。
 
-**真实双人声听诊：为什么 DOA 偏 $12^\circ$ 会毁掉下游自适应波束？** 定位误差不是纸面数字，它会直接决定下一章波束形成器的生死。下面这组真实双人声对比（$16\ \mathrm{kHz}$，共用导出增益 $0.8935$）采用公开中文真实男女声（AISHELL-3）与真实房间环境噪声（REVERB 2014），目标男声位于 $0^\circ$、干扰女声位于 $+55^\circ$（两声等响叠加）：
+**真实双人声听诊：为什么 DOA 偏 $12^\circ$ 会毁掉下游自适应波束？** 定位误差不是纸面数字，它会直接决定下一章波束形成器的生死。下面这组真实双人声对比（$16\ \mathrm{kHz}$，共用导出增益 $0.8935$）采用公开中文真实男女声（AISHELL-3）与 OpenSLR SLR28 / REVERB 2014 真实房间环境噪声，目标男声位于 $0^\circ$、干扰女声位于 $+55^\circ$（两声等响叠加）：
 
 | 真实人声试听段 | 阵列与指向状态 | 输出 SINR | 目标男声增益 | 可听现象 |
 |---|---|---:|---:|---|
 | [1. 单麦混合](../assets/real_audio_clinic/audio/g04_single_mic.wav) | $0^\circ$ 男声 + $55^\circ$ 女声 + 房间噪声 | `-0.04 dB` | `0.00 dB` | 男女声等响缠绕，难以专注听清男声 |
 | [2. 4 麦延迟求和 DSB](../assets/real_audio_clinic/audio/g04_dsb.wav) | 主瓣对准 $0^\circ$ | `+0.77 dB` | `0.00 dB` | 宽旁瓣对 $55^\circ$ 女声压制有限 |
-| [3. 4 麦精准 MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | 精确 $0^\circ$ 导向 + 自适应深零陷 | `+26.18 dB` | `0.00 dB` | $55^\circ$ 女声被强力压低，目标男声干净浮现 |
-| [4. 导向失配 $12^\circ$ 的 MVDR](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | 前端 DOA 估偏 $12^\circ$（极小对角加载） | `+6.54 dB` | **`-5.92 dB`** | 自适应器误把 $0^\circ$ 目标男声当干扰压制，男声明显发虚自消 |
+| [3. 4 麦精准 MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | 精确 $0^\circ$ 导向 + 纯噪协方差自适应深零陷 | `+26.18 dB` | `0.00 dB` | $55^\circ$ 女声被强力压低，目标男声干净浮现 |
+| [4. 导向失配 $12^\circ$ 的自适应波束（含目标观测协方差 MPDR）](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | 前端 DOA 估偏 $12^\circ$（极小对角加载） | `+6.54 dB` | **`-5.92 dB`** | 自适应器误把 $0^\circ$ 目标男声当干扰压制，男声明显发虚自消 |
 
-对比第 3 段与第 4 段可以听出：精准定位配合 MVDR 能带来超过 $26\ \mathrm{dB}$ 的信干噪比跃升；一旦前端 DOA 估偏 $12^\circ$，高锐度自适应波束就会把目标人声自己消掉近 $6\ \mathrm{dB}$。因此，量化定位算法的分辨率边界与误差下界（本节下文），以及在第 5 章为波束器设计稳健对角加载，都是工程落地的必答题。
+对比第 3 段与第 4 段可以听出：精准定位配合纯噪协方差 MVDR 能带来超过 $26\ \mathrm{dB}$ 的信干噪比跃升；一旦前端 DOA 估偏 $12^\circ$，当协方差 $\hat{\mathbf R}_{xx}$ 包含目标语音时（即 MPDR 工作模式，详见[第 5 章 §5.4](05_beamforming.md#sec-5-4)），指向偏离会让自适应器把 $0^\circ$ 目标误判为干扰并挖出深零陷，把目标人声自己消掉近 $6\ \mathrm{dB}$（纯噪声协方差 $\mathbf R_{nn}$ 下的理想 MVDR 不会产生这种剧烈自消）。因此，量化定位算法的分辨率边界与误差下界（本节下文），以及在第 5 章为波束器设计稳健对角加载，都是工程落地的必答题。
 
 <a name="sec-4-8-1"></a>
 
@@ -1674,8 +1683,6 @@ $$\begin{aligned}
 |---|---|---|
 | **基础与核心练习** | `E04-01`～`E04-12`、`E04-14`～`E04-16`、`E04-19`～`E04-21` | GCC-PHAT 符号与亚采样对齐、SRP 格点与几何/GLS、MUSIC/root-MUSIC/ESPRIT 机理、AIC/MDL、双源分辨边界、局部 CRLB 与 DP-RTF |
 | **★ 进阶与前沿延伸练习** | `E04-13`、`E04-17`、`E04-18`、`E04-22`、`E04-23`、`E04-24` | ESPRIT 换基不变性、宽带酉/非酉聚焦、圆阵相位模式与贝塞尔零频（衔接[附录 C §18.6.1](18_appendix-advanced-math.md#sec-18-6-1)）、盲 CDR 扩散场筛选、$\ell_1$ 离网格失配与 SELD $F_{20^\circ}$ 耦合 |
-
-> **适用范围与复现提示**：本章合成 WAV 用于核验时延符号、亚采样对齐与协方差秩变化，通用试听口径见[15 分钟入门指南](00a_quickstart.md)，详细脚本索引见[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。复算入口：`E04-01`～`E04-07` 与 `E04-09` 见[空间跨章练习模块](../codes/chapters/ch00/cross_chapter/exercises_spatial.py)，`E04-08` 见[双源分辨率重复抽样脚本](../codes/chapters/ch04/doa_resolution_trials.py)，`E04-10`～`E04-11` 见[空间精度练习模块](../codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py)与[空间模型练习模块](../codes/chapters/ch00/cross_chapter/spatial_model_exercises.py)，`E04-12`～`E04-24` 运行[第 4 章实验套件](../codes/chapters/ch04/chapter04_experiments.py)。
 
 <a id="e04-01"></a>
 

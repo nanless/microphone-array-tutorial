@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "deterministic teaching controls; no industrial measurement",
   "source_sha256": {
-    "scripts/make_figures.py": "88692f60a034fe8e6ee82da79a009350c502571a516cfe4ed11077e034b4be69",
+    "scripts/make_figures.py": "5173270ad143c74db8aa7f936e61acd3c9b5af155c3d84d47e0dcff71c878529",
     "codes/chapters/ch12/core/imaging.py": "786aed143f6ea150085ca5b9d8fbaded4ecc458602e36ff8cdcc2f2c8655f543",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"

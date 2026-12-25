@@ -771,8 +771,8 @@ $$\begin{aligned}
 
 厄米矩阵之所以在阵列处理中特别好用，是因为它的特征值必为实数、不同特征值对应的特征向量必相互复正交：
 
-- **实特征值证明**：设 $\mathbf R\vec u = \lambda\vec u$（$\vec u \neq \vec 0$），两边左乘 $\vec u^H$ 得 $\lambda\|\vec u\|_2^2 = \vec u^H\mathbf R\vec u$。整体取共轭转置并代入 $\mathbf R^H = \mathbf R$，得 $\lambda^*\|\vec u\|_2^2 = (\vec u^H\mathbf R\vec u)^H = \vec u^H\mathbf R\vec u = \lambda\|\vec u\|_2^2$；因 $\|\vec u\|_2^2 > 0$,故 $\lambda^* = \lambda \in \mathbb{R}$.
-- **特征向量正交证明**:设 $\mathbf R\vec u_1 = \lambda_1\vec u_1$,$\mathbf R\vec u_2 = \lambda_2\vec u_2$ 且 $\lambda_1 \neq \lambda_2$.一方面 $\vec u_2^H(\mathbf R\vec u_1) = \lambda_1\vec u_2^H\vec u_1$;另一方面利用实特征值与厄米性得 $\vec u_2^H\mathbf R\vec u_1 = (\mathbf R\vec u_2)^H\vec u_1 = \lambda_2\vec u_2^H\vec u_1$.两式相减得 $(\lambda_1 - \lambda_2)\vec u_2^H\vec u_1 = 0$,故 $\vec u_2^H\vec u_1 = 0$。
+- **实特征值证明**：设 $\mathbf R\vec u = \lambda\vec u$（$\vec u \neq \vec 0$），两边左乘 $\vec u^H$ 得 $\lambda\|\vec u\|_2^2 = \vec u^H\mathbf R\vec u$。整体取共轭转置并代入 $\mathbf R^H = \mathbf R$，得 $\lambda^*\|\vec u\|_2^2 = (\vec u^H\mathbf R\vec u)^H = \vec u^H\mathbf R\vec u = \lambda\|\vec u\|_2^2$；因 $\|\vec u\|_2^2 > 0$，故 $\lambda^* = \lambda \in \mathbb{R}$。
+- **特征向量正交证明**：设 $\mathbf R\vec u_1 = \lambda_1\vec u_1$，$\mathbf R\vec u_2 = \lambda_2\vec u_2$ 且 $\lambda_1 \neq \lambda_2$。一方面 $\vec u_2^H(\mathbf R\vec u_1) = \lambda_1\vec u_2^H\vec u_1$；另一方面利用实特征值与厄米性得 $\vec u_2^H\mathbf R\vec u_1 = (\mathbf R\vec u_2)^H\vec u_1 = \lambda_2\vec u_2^H\vec u_1$。两式相减得 $(\lambda_1 - \lambda_2)\vec u_2^H\vec u_1 = 0$，故 $\vec u_2^H\vec u_1 = 0$。
 
 **极小复厄米 $2\times 2$ 手算例**：考察复厄米阵 $\mathbf R$，列特征方程 $(2-\lambda)^2 - (\mathrm{j})(-\mathrm{j}) = (2-\lambda)^2 - 1 = 0$，解得两个正实特征值 $\lambda_1 = 3, \lambda_2 = 1$：
 

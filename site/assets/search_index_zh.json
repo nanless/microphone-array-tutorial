@@ -5127,7 +5127,7 @@
       "t": "eq",
       "id": "eq-4-17",
       "title": "式 (4-17) · 4.6.1 MUSIC 与相干多径空间平滑（FBSS）",
-      "sub": "第一步：展开总体协方差矩阵。当零均值声源与噪声互不相关（𝔼[svᴴ]=0），且背景为等方差空间白噪声 R_nn=σ²I_M 时，把外积期望逐项展开：",
+      "sub": "第一步：展开总体协方差矩阵。当零均值声源与噪声互不相关（𝔼[svᴴ]=0），且背景为纯传感器等方差空间白噪声 R_nn=R_vv=σ²I_M 时，把外积期望逐项展开：",
       "url": "04_doa-estimation.html#eq-4-17",
       "kw": "4-17 (4-17) eq-4-17 R xx = E ( A vec s+ vec v)( A vec s+ vec v) H = A E vec s vec s H A H+ E vec v vec v H + A E vec s vec v H 0 + E vec v vec s H 0 A H = A R ss A H+ sigma 2 I M.",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
@@ -5504,10 +5504,10 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav",
-      "title": "4. 导向失配 12° 的 MVDR",
+      "title": "4. 导向失配 12° 的自适应波束（含目标观测协方差 MPDR）",
       "sub": "4.8 定位算法总对比与分辨率边界 · g04_mvdr_mismatch_12deg.wav · 16000 Hz · 1ch · 3.60s",
       "url": "04_doa-estimation.html#sec-4-8",
-      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 音频 4. 导向失配 12 的 MVDR",
+      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 音频 4. 导向失配 12 的自适应波束（含目标观测协方差 MPDR）",
       "ch": "第 4 章 · 声源定位（DOA 估计）"
     },
     {
@@ -6782,19 +6782,19 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g04_mvdr.wav",
-      "title": "4 麦精准 MVDR",
+      "title": "纯噪协方差 R_nn 精准 MVDR",
       "sub": "对角加载、WNG 约束与 LOCATA 实录对照 · g04_mvdr.wav · 16000 Hz · 1ch · 3.60s",
       "url": "05_beamforming.html#sec-u-827fd77bcc",
-      "kw": "../assets/real_audio_clinic/audio/g04_mvdr.wav g04_mvdr.wav G04 wav audio 音频 4 麦精准 MVDR",
+      "kw": "../assets/real_audio_clinic/audio/g04_mvdr.wav g04_mvdr.wav G04 wav audio 音频 纯噪协方差 R nn 精准 MVDR",
       "ch": "第 5 章 · 波束形成"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav",
-      "title": "导向失配 12° 的 MPDR/MVDR",
+      "title": "总观测协方差 R_xx 失配 12° MPDR",
       "sub": "对角加载、WNG 约束与 LOCATA 实录对照 · g04_mvdr_mismatch_12deg.wav · 16000 Hz · 1ch · 3.60s",
       "url": "05_beamforming.html#sec-u-827fd77bcc",
-      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 音频 导向失配 12 的 MPDR/MVDR",
+      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 音频 总观测协方差 R xx 失配 12 MPDR",
       "ch": "第 5 章 · 波束形成"
     },
     {
@@ -8294,10 +8294,10 @@
     {
       "t": "fig",
       "id": "fig-147",
-      "title": "图147 功放削波/Hammerstein 非线性模型与 Smart PA 取点前后",
+      "title": "图147 功放静态削波曲线、奇次谐波频谱壁垒与 Smart PA 功放前后取点 ERLE 对比",
       "sub": "Smart PA 扬声器保护与参考取点后移 · fig147_amp_clipping_smartpa_tap.png",
       "url": "06_aec.html#sec-u-920aee2313",
-      "kw": "fig147_amp_clipping_smartpa_tap.png fig147 图147 figure 147 图147 功放削波/Hammerstein 非线性模型与 Smart PA 取点前后",
+      "kw": "fig147_amp_clipping_smartpa_tap.png fig147 图147 figure 147 图147 功放静态削波曲线、奇次谐波频谱壁垒与 Smart PA 功放前后取点 ERLE 对比",
       "ch": "第 6 章 · 声学回声消除（AEC）"
     },
     {
@@ -8808,7 +8808,7 @@
       "t": "ex",
       "id": "e06-25",
       "title": "E06-25：有色参考中，投影阶数增加为何也可能付出噪声代价？",
-      "sub": "以固定伪随机种子 20261001 生成 16 kHz、32000 点强有色一阶自回归参考 x[n]=0.98x[n-1]+η[n]（η[n] 标准差 0.015）；真实 16 抽头稀疏路径仅在时延 0,3,7,13 处取 [0.6,-0.2,0.1,0.0…",
+      "sub": "以固定确定性随机种子（见配套脚本）生成 16 kHz、32000 点强有色一阶自回归参考 x[n]=0.98x[n-1]+η[n]（η[n] 标准差 0.015）；真实 16 抽头稀疏路径仅在时延 0,3,7,13 处取 [0.6,-0.2,0.1,0.05…",
       "url": "06_aec.html#e06-25",
       "kw": "E06-25 e06-25 E06-25：有色参考中，投影阶数增加为何也可能付出噪声代价？",
       "ch": "第 6 章 · 声学回声消除（AEC）"
@@ -9869,10 +9869,10 @@
     {
       "t": "fig",
       "id": "fig-99",
-      "title": "图 99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
+      "title": "图99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
       "sub": "共享功率是一项模型选择 · fig99_wpe_irls_variance.png",
       "url": "07_wpe-dereverberation.html#sec-u-a1433201fb",
-      "kw": "fig99_wpe_irls_variance.png fig99 图99 figure 99 图 99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
+      "kw": "fig99_wpe_irls_variance.png fig99 图99 figure 99 图99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
       "ch": "第 7 章 · 去混响（WPE）"
     },
     {
@@ -12804,7 +12804,7 @@
       "t": "eq",
       "id": "eq-9-34",
       "title": "式 (9-34) · 多帧假设、标签与检测前追踪 [★★★ 专题深化]",
-      "sub": "- 检测前追踪（TBD）直接 SRP-PHAT 伪似然与 ACCDOA：TBD 跳过硬阈值寻峰，把连续空间谱 P_SRP(x) 直接送入粒子权重更新（Ward 等 2003）。令 ζ>0 控制峰锐化温度（区别于门控阈值…",
+      "sub": "- 检测前追踪（TBD）直接 SRP-PHAT 伪似然与活动耦合笛卡尔波达方向（ACCDOA）：TBD 跳过硬阈值寻峰，把连续空间谱 P_SRP(x) 直接送入粒子权重更新（Ward 等 2003）。令 ζ>0 控制峰…",
       "url": "09_source-tracking.html#eq-9-34",
       "kw": "9-34 (9-34) eq-9-34 g TBD ! (P SRP t (i) ) max ! (P SRP (x t (i) ),0 ) zeta + epsilon 0 或 exp ! ( zeta , P SRP (x t (i) ) ).",
       "ch": "第 9 章 · 声源追踪"
@@ -18501,7 +18501,7 @@
       "t": "ex",
       "id": "e13-08",
       "title": "E13-08：非半正定输入、病态矩阵与加载目标",
-      "sub": "题目：主对角为 1、非对角为 2 的 2 × 2 实对称矩阵能否作为合法噪声协方差？它与正定病态矩阵 diag(1, 10⁻¹²) 有何本质区别？给协方差加对角加载 δ I（δ > 0）只是数值求逆技巧吗？",
+      "sub": "题目：主对角为 1、非对角为 2 的 2 × 2 实对称矩阵能否作为合法噪声协方差？它与正定病态矩阵 diag(1, 10⁻¹²) 有何本质区别？给协方差加对角加载 δ I（δ > 0；此处局部记对角加载为 δ，对应规范 N6 ε，以避开本章 §13.15…",
       "url": "13_distributed-enhancement.html#e13-08",
       "kw": "E13-08 e13-08 E13-08：非半正定输入、病态矩阵与加载目标",
       "ch": "第 13 章 · 分布式麦克风协同增强"
@@ -25519,11 +25519,11 @@
     },
     {
       "t": "term",
-      "id": "sym-5d0f7838",
-      "title": "CSM、R、p_ref（专题Ⅰ声学成像）",
-      "sub": "互谱矩阵（CSM，shape (F, M, M)）与空气参考声压 p_ref=20 μ Pa；未经传声器灵敏度校准的数字幅值不可标为 Pa² 或 dB SPL（§12.3）",
+      "id": "sym-55bddab5",
+      "title": "CSM、R、p_ref、ν（专题Ⅰ声学成像）",
+      "sub": "互谱矩阵（CSM，shape (F, M, M)）与空气参考声压 p_ref=20 μ Pa；未经传声器灵敏度校准的数字幅值不可标为 Pa² 或 dB SPL（§12.3）；ν≥ 1 为函数波束形成阶数（Acoular 参数记为 gamma，§12.11）",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "CSM、 R 、 p ref （专题Ⅰ声学成像） 互谱矩阵（CSM，shape `(F, M, M)`）与空气参考声压 p ref =20 ；未经传声器灵敏度校准的数字幅值不可标为 Pa 2 或 dB SPL（",
+      "kw": "CSM、 R 、 p ref 、 nu （专题Ⅰ声学成像） 互谱矩阵（CSM，shape `(F, M, M)`）与空气参考声压 p ref =20 ；未经传声器灵敏度校准的数字幅值不可标为 Pa 2 或 dB SPL（",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
@@ -25645,11 +25645,11 @@
     },
     {
       "t": "term",
-      "id": "sym-f8cdaa11",
-      "title": "γ_c,t，m_c,t^(tar)，m_c,t^(int)；Δ t_av, α_ℓ（专题Ⅳ）",
-      "sub": "第 c 位说话人的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape (S, T)，§15.5），单写帧级日志时文献亦用 k，与 STFT [k,ℓ] 同现时改记 c 或 s；视听管线正滞后与逐帧视觉置信度门控权重（§15.6）",
+      "id": "sym-ea7c429c",
+      "title": "γ_c,ℓ，m_c,ℓ^(tar)，m_c,ℓ^(int)；Δ t_av, α_ℓ（专题Ⅳ）",
+      "sub": "第 c 位说话人在第 ℓ 帧的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape (S, T)，§15.5），单写帧级日志时文献亦用 k, t，与 STFT [k,ℓ] 同现时改记 c, ℓ 或 s, ℓ；视听管线正滞后与逐帧视觉置信度门控权重（§15.6）",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "gamma c,t ， m c,t tar ， m c,t int ； Delta t av , alpha （专题Ⅳ） 第 c 位说话人的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape `(S, T)`， §15.5 (15 target-extractio",
+      "kw": "gamma c, ， m c, tar ， m c, int ； Delta t av , alpha （专题Ⅳ） 第 c 位说话人在第 帧的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape `(S, T)`， §15.5 (15 target-extra",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
@@ -25717,11 +25717,11 @@
     },
     {
       "t": "term",
-      "id": "sym-96dc9554",
-      "title": "z_u, z_u, z_(-u), F_u（专题Ⅱ DANSE）",
-      "sub": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (Mu, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播（§13.5、§13.9）",
+      "id": "sym-4dd58ac6",
+      "title": "z_u, z_u, z_(-u), F_u, P_u（专题Ⅱ DANSE）",
+      "sub": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (Mu, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播；P_u=F_uG_u⁻¹ 为树形 TI-DANSE 归一化发送…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "z u, z u, z -u , F u （专题Ⅱ DANSE） 节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z u=f u Hx u ，一般 Q 维时为 z u=F u Hx u （压缩矩阵 F u shape `",
+      "kw": "z u, z u, z -u , F u, P u （专题Ⅱ DANSE） 节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z u=f u Hx u ，一般 Q 维时为 z u=F u Hx u （压缩矩阵 F u shape `",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
@@ -25755,9 +25755,9 @@
       "t": "term",
       "id": "sym-3d3c2115",
       "title": "l, m（球谐阶次与度数）",
-      "sub": "球谐函数 Y_l,m 与球贝塞尔/汉克尔函数 j_l,y_l,h_l⁽²⁾ 的全局统一阶次 l≥ 0 与度数 -l≤ m≤ l，截断至 L 阶共 (L+1)² 个模态；统一用 l 记球谐阶次，与离散采样下标 n 明确区分（§18.6.2、§5.8、§14.2）",
+      "sub": "球谐函数 Y_l,m 与球贝塞尔/汉克尔函数 j_l,y_l,h_l⁽²⁾ 的全局统一阶次 l≥ 0 与度数 -l≤ m≤ l；第 14 章将 HOA 最高阶数记为 N（共 (N+1)² 通道），并将 L 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 L（共 (L+1)²…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "l , m （球谐阶次与度数） 球谐函数 Y l,m 与球贝塞尔/汉克尔函数 j l,y l,h l (2) 的全局统一阶次 l 0 与度数 -l m l ，截断至 L 阶共 (L+1) 2 ",
+      "kw": "l , m （球谐阶次与度数） 球谐函数 Y l,m 与球贝塞尔/汉克尔函数 j l,y l,h l (2) 的全局统一阶次 l 0 与度数 -l m l ；第 14 章将 HOA 最高阶数记",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
@@ -25771,20 +25771,20 @@
     },
     {
       "t": "term",
-      "id": "sym-553e43a0",
-      "title": "b_l(κ R)（专题Ⅲ球阵模态）",
-      "sub": "半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape (L+1, F)）；开球全向阵在 κ R=π 处出现 b_0^(open)(π)=0 零陷，刚性球由 h_l^((2)prime)(κ R) 消除正实轴零点（§14.2）",
+      "id": "sym-f356ccb2",
+      "title": "b_l(κ R)，λ_reg（专题Ⅲ球阵模态）",
+      "sub": "半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape (N+1, F)，第 14 章将 HOA 最高阶数记为 N 并将 L 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 L）；开球全向阵在 κ R=π 处出现 b_0^(open)(π)=0 零陷，刚…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "b l( kappa R) （专题Ⅲ球阵模态） 半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape `(L+1, F)`）；开球全向阵在 kappa R= pi 处出现 b 0 ope",
+      "kw": "b l( kappa R) ， lambda reg （专题Ⅲ球阵模态） 半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape `(N+1, F)`，第 14 章将 HOA 最高阶数记为 N 并将 L 保留给扬声",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
       "t": "term",
-      "id": "sym-4bf091d1",
-      "title": "n_src, u；I_a, I_r，E, ψ（专题Ⅲ DirAC）",
-      "sub": "声源入射方向单位向量 n_src、三维声学质点振速相量 u（shape (3,)），以及有功/无功声强、声能密度与扩散度；平均能量满足 0<Ē<∞ 时，ψ=1-‖Ī_a‖_2/(cĒ)∈[0,1]（§14.4）",
+      "id": "sym-abe74255",
+      "title": "n_src, u；I_a, I_r，E, ψ；r_E（专题Ⅲ DirAC / HOA）",
+      "sub": "声源入射方向单位向量 n_src、三维声学质点振速相量 u（shape (3,)），以及有功/无功声强、声能密度与扩散度；平均能量满足 0<Ē<∞ 时，ψ=1-‖Ī_a‖_2/(cĒ)∈[0,1]；r_E 为 Gerzon 能量矢量，用于 HOA max-r_E 解码加权…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "n src , u ； I a, I r ， E, psi （专题Ⅲ DirAC） 声源入射方向单位向量 n src 、三维声学质点振速相量 u （shape `(3,)`），以及有功/无功声强、声能密度与扩散度；平均能量满足 0< E< 时，",
+      "kw": "n src , u ； I a, I r ， E, psi ； r E （专题Ⅲ DirAC / HOA） 声源入射方向单位向量 n src 、三维声学质点振速相量 u （shape `(3,)`），以及有功/无功声强、声能密度与扩散度；平均能量满足 0< E< 时，",
       "ch": "第 16 章 · 附录 A：符号术语数学"
     },
     {
@@ -26628,7 +26628,7 @@
       "t": "term",
       "id": "term-092",
       "title": "GSS（导引源分离）",
-      "sub": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。专题Ⅳ §15.5 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 m_c,t^(tar)",
+      "sub": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。专题Ⅳ §15.5 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 m_c,ℓ^(tar)",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "导引源分离 GSS 波束形成与阵列度量",
       "ch": "第 16 章 · 附录 A：符号术语数学"
@@ -26646,7 +26646,7 @@
       "t": "term",
       "id": "term-094",
       "title": "FOA / HOA（一阶与高阶全景声 / Ambisonics）",
-      "sub": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至 L 阶共 (L+1)² 个模态以提升空间分辨率（专题Ⅲ §14.2）",
+      "sub": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至更高阶数以提升空间分辨率——第 14 章将 HOA 最高阶数记为 N（共 (N+1)² 通道），并将 L 保留给扬声器数量，单节推导或第 5 章亦…",
       "url": "16_appendix-symbols-math.html#sec-16-2",
       "kw": "一阶 高阶全景声 Ambisonics FOA HOA 波束形成与阵列度量",
       "ch": "第 16 章 · 附录 A：符号术语数学"

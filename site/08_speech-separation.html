@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="08_speech-separation" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 8 章 · 语音分离</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/08_speech-separation.html" data-lang-peer="../site_en/08_speech-separation.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 8 章 · 语音分离</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/08_speech-separation.html" data-lang-peer="../site_en/08_speech-separation.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -525,11 +525,11 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>初读先听 <a href="#sec-8-1">§8.1</a> 的真实双人重叠对比并看清三重置换歧义，再用 <a href="#e08-02">E08-02</a> 体会短片配对与长录音身份接续的差异。若主要关心会议前端，可直接看 <a href="#sec-8-6">§8.6</a> 的图 103，再手算 <a href="#e08-16">E08-16</a> 的重叠区配对。经典解混与空间聚类细节可分别在 <a href="#sec-8-3">§8.3</a>、<a href="#sec-8-4">§8.4</a> 按需展开。</p>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-1">8.1 多说话人语音分离：鸡尾酒会问题</h2>
 <p>去混响处理的是同一声源在时间轴上的反射拖尾，语音分离处理的则是不同声源在同一时刻、同一频带内的混叠干扰。想象一台四麦语音设备摆在客厅中央：左侧 $-38^\circ$ 的男声 A 声线低沉，右侧 $+42^\circ$ 的女声 B 声线明亮，两人同时开口，麦克风拾到的正是两路人声叠加房间底噪的混合波形。</p>
-<p>先用真实普通话人声亲耳建立本章全部核心现象的听觉直觉。下面五段实测对比音频（真实双人重叠听诊组，同组共同增益防削波导出，16 kHz 单声道，试听前请先调低音量）直接展示了正常分离收益以及本章两大高频故障——频带排列反转与块边界极性跳变：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（真实听诊样本（左男声 A + 右女声 B ） / 处理机制）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<p>先用真实普通话人声亲耳建立本章全部核心现象的听觉直觉。下面五段实测对比音频组成<strong>真实双人重叠听诊组 G07</strong>（同组共同增益防削波导出，16 kHz 单声道，试听前请先调低音量），直接展示正常分离收益以及本章两大高频故障——频带排列反转与块边界极性跳变。表中的 <strong>SI-SDR</strong>（尺度不变信号失真比，单位 $\mathrm{dB}$）衡量分离输出中目标语音能量与残余干扰失真能量的对数比值，数值越高表示听感越干净（严格定义见 §8.5）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（听诊组 G07 样本（左男声 A + 右女声 B ） / 处理机制）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>
-<th scope="col">真实听诊样本（左男声 A $-38^\circ$ + 右女声 B $+42^\circ$）</th>
+<th scope="col">听诊组 G07 样本（左男声 A $-38^\circ$ + 右女声 B $+42^\circ$）</th>
 <th scope="col">处理机制</th>
 <th scope="col" style="text-align: right;">实测 SI-SDR（相对目标）</th>
 <th scope="col">听感与物理诊断</th>
@@ -867,9 +867,9 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 <p>这里的包络相关并不要求不同频点的复谱本身线性相关。例如取两个频点 $Y_1=Ae^{\mathrm{j}\Phi_1}$ 与 $Y_2=Ae^{\mathrm{j}\Phi_2}$，相位独立均匀且与公共幅度 $A$ 独立，则复谱互相关 $\mathbb{E}[Y_1Y_2^*]=0$，但瞬时功率同为 $A^2$（若 $A$ 等概率取 $1$ 或 $2$，功率协方差达 $9/4$），只看线性互协方差会漏掉这种共同起伏。</p>
 <p>在实际工程中，批处理版面向整段迭代，流式场景则改用递推协方差与后文的 ISS 秩一更新。强混响带来的窄带失配、多人包络高度同步或帧数过短会削弱分离效果，这些属于观测模型或样本量限制，不意味着原声源失去物理独立性。</p>
 <p><strong>为什么复线性变换的雅可比行列式带着平方 $|\det\mathbf W_f|^2$？</strong> 先看最简一维复标量乘法 $y=wx=(a+\mathrm{j}b)(u+\mathrm{j}v)=(au-bv)+\mathrm{j}(bu+av)$。写成实平面 $\mathbb{R}^2$ 上的矩阵乘法 $\begin{bmatrix}a&-b\\b&a\end{bmatrix}\begin{bmatrix}u\\v\end{bmatrix}$，面积缩放因子恰为行列式 $a^2+b^2=|w|^2$——实轴与虚轴各缩放 $|w|$ 倍，二维面积便放大 $|w|^2$ 倍。</p>
-<p data-track-tier="2"><strong>[★★ 进阶选读]</strong> 推广到 $M$ 维复向量 $\vec y_f=\mathbf W_f\vec x_f$，拆写实部与虚部 $\mathbf W_f=\mathbf W_{\mathrm{R}}+\mathrm{j}\mathbf W_{\mathrm{I}}$，其中实矩阵 $\mathbf W_{\mathrm{R}},\mathbf W_{\mathrm{I}}\in\mathbb{R}^{M\times M}$。</p>
-<p>对应的 $2M\times 2M$ 实雅可比矩阵为分块阵 $\mathbf J_{\mathbb{R}}=\begin{bmatrix}\mathbf W_{\mathrm{R}}&-\mathbf W_{\mathrm{I}}\\\mathbf W_{\mathrm{I}}&\mathbf W_{\mathrm{R}}\end{bmatrix}$，左乘、右乘如下行列式恒为 $1$ 的块初等矩阵 $\mathbf P$ 与 $\mathbf P^{-1}$ 作相似化简：</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>[★★ 进阶选读]</strong> 推广到 $M$ 维复向量 $\vec y_f=\mathbf W_f\vec x_f$，拆写实部与虚部 $\mathbf W_f=\mathbf W_{\mathrm{R}}+\mathrm{j}\mathbf W_{\mathrm{I}}$，其中实矩阵 $\mathbf W_{\mathrm{R}},\mathbf W_{\mathrm{I}}\in\mathbb{R}^{M\times M}$。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">对应的 $2M\times 2M$ 实雅可比矩阵为分块阵 $\mathbf J_{\mathbb{R}}=\begin{bmatrix}\mathbf W_{\mathrm{R}}&-\mathbf W_{\mathrm{I}}\\\mathbf W_{\mathrm{I}}&\mathbf W_{\mathrm{R}}\end{bmatrix}$，左乘、右乘如下行列式恒为 $1$ 的块初等矩阵 $\mathbf P$ 与 $\mathbf P^{-1}$ 作相似化简：</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 \mathbf P\mathbf J_{\mathbb{R}}\mathbf P^{-1}
 &=\begin{bmatrix}\mathbf I_M&\mathrm{j}\mathbf I_M\\
   \mathbf 0&\mathbf I_M\end{bmatrix}
@@ -886,21 +886,21 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 \det\mathbf J_{\mathbb{R}}
 &=\det(\mathbf W_f)\det(\mathbf W_f^*)=|\det\mathbf W_f|^2.
 \end{aligned}$$</p>
-<p>现在把上文的最小互信息桥梁落成精确负对数似然。设统计帧数为 $T$，对第 $n$ 个源取球对称复拉普拉斯先验 $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$，采用尺度约定 $\sigma=1/2$ 便得到 $\exp(-2r_n)$ 中的系数 $2$，其中全带二范数 $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ 把同一说话人所有频点耦合在一起。</p>
-<p>由各帧与各源独立，以及逐频变量代换 $p(\{\vec x_f(t)\}_f)=\prod_{n=1}^M p(\bar{\vec y}_n(t))\cdot\prod_{f=1}^F|\det\mathbf W_f|^2$，对全部 $T$ 帧取负对数再除以 $T$（常数项略去）：</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1">现在把上文的最小互信息桥梁落成精确负对数似然。设统计帧数为 $T$，对第 $n$ 个源取球对称复拉普拉斯先验 $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$，采用尺度约定 $\sigma=1/2$ 便得到 $\exp(-2r_n)$ 中的系数 $2$，其中全带二范数 $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ 把同一说话人所有频点耦合在一起。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">由各帧与各源独立，以及逐频变量代换 $p(\{\vec x_f(t)\}_f)=\prod_{n=1}^M p(\bar{\vec y}_n(t))\cdot\prod_{f=1}^F|\det\mathbf W_f|^2$，对全部 $T$ 帧取负对数再除以 $T$（常数项略去）：</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 -\frac{1}{T}\sum_{t=1}^T\ln p\bigl(\{\vec x_f(t)\}_f\bigr)
 &=\frac{2}{T}\sum_{n,t}r_n(t)
  -\frac{1}{T}\cdot T\sum_f 2\ln|\det\mathbf W_f|+\mathrm{const}.
 \end{aligned}$$</p>
-<p>第二项在全部 $T$ 帧上相同，累加出的 $T$ 与前缀 $1/T$ 精确约去，得到 AuxIVA 目标函数：</p>
-<p id="eq-8-7" class="equation-anchor">$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-1">第二项在全部 $T$ 帧上相同，累加出的 $T$ 与前缀 $1/T$ 精确约去，得到 AuxIVA 目标函数：</p>
+<p id="eq-8-7" class="equation-anchor" data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 -2\sum_f\ln|\det \mathbf W_f|.
 \end{aligned}\tag{8-7}$$</p>
-<p><strong>公式逐项代读</strong>：</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>公式逐项代读</strong>：</p>
+<ul data-track-tier="2" data-track-group="tgrp-1">
 <li><strong>宽带包络罚项 $\frac{2}{T}\sum_{n,t}r_n(t)$</strong>：量纲同输出幅度，同一说话人在所有频点的功率经开根号耦合为一个整体包络，驱使各频点同强同弱、避免跨频串槽。</li>
 <li><strong>对数行列式体积屏障 $-2\sum_f\ln|\det\mathbf W_f|$</strong>：无量纲，乘子 $2$ 来自复平面二维面积缩放 $|\det\mathbf W_f|^2$；一旦某频点 $\mathbf W_f$ 趋向奇异或缩零，$|\det\mathbf W_f|\to 0$ 使该项飙向 $+\infty$，防止退化。</li>
 </ul>
@@ -919,16 +919,16 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 </li>
 </ol>
 <p>无监督目标在不知道谁是男声 A、谁是女声 B 的情况下，清晰选出了代价更低（$7.071\lt 8.246$）的对齐方案；反过来，一旦频点间发生类似 G07 第 4 段的排列反转，跨频范数代价就会跳高而被优化器排斥。几何原因是凹函数 $\sqrt{\cdot}$ 偏爱能量同强同弱地集中在一起，排斥强弱错开平摊；反之，若男声 A 与女声 B 完全同步启停，这一区分度便会下降（详见 <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono，2011</a>）。</p>
-<p data-track-tier="2"><strong>[★★ 进阶选读]</strong> <strong>从跨频目标走向免步长求解（AuxIVA 迭代投影推导）</strong>：看清式(8-7)为何能自动对齐排列后，接下来看如何高效求解最优解混矩阵 $\mathbf W_f$。早期 IVA（Kim 等，2006）采用自然梯度法，记多频得分向量 $\vec\varphi_f(\vec y_t)$ 第 $n$ 元为 $y_{nf}(t)/r_n(t)$，按步长 $\mu>0$ 更新：</p>
-<p>$$\mathbf W_f\leftarrow\mathbf W_f+\mu\left(\mathbf I_M-\frac{1}{T}\sum_{t=1}^T\vec\varphi_f(\vec y_t)\vec y_f(t)^H\right)\mathbf W_f.$$</p>
-<p>由于语音不同频带动态范围很大，步长 $\mu$ 偏大易震荡发散，偏小则收敛极慢。AuxIVA 借助主化—最小化（MM，见<a href="18_appendix-advanced-math.html#sec-18-4-4">附录 C §18.4.4</a>），把含根号的目标化为免步长的<strong>迭代投影（Iterative Projection，IP）</strong>。</p>
-<p>在推广到一般 $M$ 通道前，先用 $M=2$ 的小矩阵 $\mathbf W=\begin{bmatrix}\vec w_1^H\\\vec w_2^H\end{bmatrix}=\begin{bmatrix}w_{11}^*&w_{12}^*\\w_{21}^*&w_{22}^*\end{bmatrix}$ 看清为什么逐行更新 $\mathbf W_f$ 时对行列式求导不会搅乱整张矩阵。固定第 $2$ 行，行列式就是第 $1$ 行的线性内积：</p>
-<p>$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>[★★ 进阶选读]</strong> <strong>从跨频目标走向免步长求解（AuxIVA 迭代投影推导）</strong>：看清式(8-7)为何能自动对齐排列后，接下来看如何高效求解最优解混矩阵 $\mathbf W_f$。早期 IVA（Kim 等，2006）采用自然梯度法，记多频得分向量 $\vec\varphi_f(\vec y_t)$ 第 $n$ 元为 $y_{nf}(t)/r_n(t)$，按步长 $\mu>0$ 更新：</p>
+<p data-track-tier="2" data-track-group="tgrp-2">$$\mathbf W_f\leftarrow\mathbf W_f+\mu\left(\mathbf I_M-\frac{1}{T}\sum_{t=1}^T\vec\varphi_f(\vec y_t)\vec y_f(t)^H\right)\mathbf W_f.$$</p>
+<p data-track-tier="2" data-track-group="tgrp-2">由于语音不同频带动态范围很大，步长 $\mu$ 偏大易震荡发散，偏小则收敛极慢。AuxIVA 借助主化—最小化（MM，见<a href="18_appendix-advanced-math.html#sec-18-4-4">附录 C §18.4.4</a>），把含根号的目标化为免步长的<strong>迭代投影（Iterative Projection，IP）</strong>。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">在推广到一般 $M$ 通道前，先用 $M=2$ 的小矩阵 $\mathbf W=\begin{bmatrix}\vec w_1^H\\\vec w_2^H\end{bmatrix}=\begin{bmatrix}w_{11}^*&w_{12}^*\\w_{21}^*&w_{22}^*\end{bmatrix}$ 看清为什么逐行更新 $\mathbf W_f$ 时对行列式求导不会搅乱整张矩阵。固定第 $2$ 行，行列式就是第 $1$ 行的线性内积：</p>
+<p data-track-tier="2" data-track-group="tgrp-2">$$\begin{aligned}
 \det\mathbf W &= w_{11}^*w_{22}^* - w_{12}^*w_{21}^* = \vec w_1^H\vec c_1,\\
 \vec c_1 &= \begin{bmatrix}w_{22}^*\\-w_{21}^*\end{bmatrix}.
 \end{aligned}$$</p>
-<p>直接相乘可见 $\vec w_2^H\vec c_1 = w_{21}^*w_{22}^* - w_{22}^*w_{21}^* = 0$。也就是说，余子式向量 $\vec c_1$ 严格正交于已固定的第 $2$ 行，保持 $|\vec w_1^H\vec c_1|$ 足够大就能防止第 $1$ 行塌陷到第 $2$ 行上。下面把这一几何机制推广到一般 $M$ 通道，分三步完整推导：</p>
-<ol>
+<p data-track-tier="2" data-track-group="tgrp-2">直接相乘可见 $\vec w_2^H\vec c_1 = w_{21}^*w_{22}^* - w_{22}^*w_{21}^* = 0$。也就是说，余子式向量 $\vec c_1$ 严格正交于已固定的第 $2$ 行，保持 $|\vec w_1^H\vec c_1|$ 足够大就能防止第 $1$ 行塌陷到第 $2$ 行上。下面把这一几何机制推广到一般 $M$ 通道，分三步完整推导：</p>
+<ol data-track-tier="2" data-track-group="tgrp-2">
 <li>
 <p><strong>切线上界消去根号</strong>：对任意 $u\ge 0$ 与 $u_0>0$，把差值直接配成完全平方即可证明上界不等式：</p>
 <p>$$\frac{u}{\sqrt{u_0}}+\sqrt{u_0}-2\sqrt{u}
@@ -973,30 +973,30 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 <p>最后将 $\vec u$ 按 $\vec w_{nf}=\vec u/\sqrt{\vec u^H\mathbf V_{nf}\vec u}$ 归一化即满足 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$。由于目标只依赖 $|\det\mathbf W_f|$，$\vec w_{nf}$ 允许相差任意单位模相位因子 $e^{\mathrm{j}\theta}$，复标量 $\det\mathbf W_f^{\mathrm{old}}$ 的相角可在归一化时忽略。</p>
 </li>
 </ol>
-<p>做一句退化极限与量纲自检：当 $\mathbf W_f^{\mathrm{old}}=\mathbf I_M$ 且 $\mathbf V_{nf}=\mathbf I_M$ 时，上式给出 $\vec u=\vec e_n$、$\vec w_{nf}=\vec e_n$，保持单位正交不变；在单位尺度拉普拉斯先验下，$y_{nf}(t)$ 与 $r_n(t)$ 均无量纲，故 $\mathbf V_{nf}$ 具输入功率量纲 $[x]^2$、$\vec w_{nf}$ 具幅度倒数量纲 $[x]^{-1}$，二次型 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$ 严格无量纲。由此汇总出式(8-8)的四步 IP 更新（$t=1,\dots,T$）：</p>
-<p id="eq-8-8" class="equation-anchor">$$\begin{aligned}
+<p data-track-tier="2" data-track-group="tgrp-2">做一句退化极限与量纲自检：当 $\mathbf W_f^{\mathrm{old}}=\mathbf I_M$ 且 $\mathbf V_{nf}=\mathbf I_M$ 时，上式给出 $\vec u=\vec e_n$、$\vec w_{nf}=\vec e_n$，保持单位正交不变；在单位尺度拉普拉斯先验下，$y_{nf}(t)$ 与 $r_n(t)$ 均无量纲，故 $\mathbf V_{nf}$ 具输入功率量纲 $[x]^2$、$\vec w_{nf}$ 具幅度倒数量纲 $[x]^{-1}$，二次型 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$ 严格无量纲。由此汇总出式(8-8)的四步 IP 更新（$t=1,\dots,T$）：</p>
+<p id="eq-8-8" class="equation-anchor" data-track-tier="2" data-track-group="tgrp-2">$$\begin{aligned}
 r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 \mathbf V_{nf}&=\frac{1}{T}\sum_{t=1}^{T}
 \frac{1}{r_n(t)}\vec x_f(t)\vec x_f^H(t),\\
 \vec u&=(\mathbf W_f\mathbf V_{nf})^{-1}\vec e_n,\\
 \vec w_{nf}&=\frac{\vec u}{\sqrt{\vec u^H \mathbf V_{nf}\vec u}}.
 \end{aligned}\tag{8-8}$$</p>
-<p><strong>公式逐项代读</strong>（MM 切线上界单调下降的几何画面见<a href="18_appendix-advanced-math.html#sec-18-4-4">附录 C §18.4.4 图 122(a)</a>）：</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>公式逐项代读</strong>（MM 切线上界单调下降的几何画面见<a href="18_appendix-advanced-math.html#sec-18-4-4">附录 C §18.4.4 图 122(a)</a>）：</p>
+<ul data-track-tier="2" data-track-group="tgrp-2">
 <li>第 1 行 $r_n(t)$：第 $n$ 路在第 $t$ 帧的跨频总包络，作为本轮给各帧加权的标尺。</li>
 <li>第 2 行 $\mathbf V_{nf}\in\mathbb{C}^{M\times M}$：以 $1/r_n(t)$ 加权的观测协方差，目标发声较弱的帧权重更大，迫使滤波器把其余干扰源压向零陷。</li>
 <li>第 3 行 $\vec u$：无需显式计算余子式，直接通过线性求解得到与其余 $M-1$ 行保持加权正交的新解混方向。</li>
 <li>第 4 行 $\vec w_{nf}$：把新方向按加权二次型归一至 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$，达到本轮代理上界的最小值。乘上任意单位模相位因子仍会得到同样的最小值。</li>
 </ul>
-<p><strong>迷你 $2\times 2$ 手算直觉</strong>：若双麦当前 $\mathbf W=\mathbf I_2$、加权协方差 $\mathbf V=[2,1;\ 1,2]$，解 $\mathbf W\mathbf V\vec u=\vec e_1$ 得 $\vec u=[2/3,-1/3]^\top$，按加权二次型分母 $\sqrt{2/3}$ 归一得到 $\vec w=[\sqrt{2/3},\ -1/\sqrt{6}]^\top\approx[0.8165,\ -0.4082]^\top$。</p>
-<p>核对可知 $\vec w^\top\mathbf V\vec w=1$ 而欧氏模方仅 $5/6$——IP 锁住的是“加权输出功率为 $1$”，并非把滤波器做成单位长度（完整代入与共轭写回见<a href="#e08-07">E08-07</a> 与 <a href="#e08-10">E08-10</a>）。</p>
-<p>实现式(8-8)时有两条工程规则：第一，第三步调用线性方程求解器解 $(\mathbf W_f\mathbf V_{nf})\vec u=\vec e_n$，不显式求逆；第二，每算完一个源 $n$ 的列向量 $\vec w_{nf}$，应立刻取共轭转置 $\vec w_{nf}^H$ 写回 $\mathbf W_f$ 第 $n$ 行，再用新矩阵解下一个源 $n+1$。若并行读取旧矩阵更新所有行，会破坏余子式跨行正交性；各开源库在分母因子 $2r_n(t)$ 与 $r_n(t)$ 上的差异见<a href="research/02_aec_wpe_separation.html#bss">盲分离源码研究手册</a>与 <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono，2011</a>。</p>
-<p>需要注意的是，IP 更新要求 $\mathbf V_{nf}\succ\mathbf 0$ 且 $\mathbf W_f$ 可逆；当两说话人空间共线或长段静音导致 $\mathbf V_{nf}$ 秩亏时，线性方程奇异，需施加对角加载或跳过更新。</p>
-<p>为加速单行顺序投影（常称 <strong>IP1</strong>），Ono（IWAENC 2012）与 <a href="https://doi.org/10.23919/Eusipco47968.2020.9287508">Nakashima 等（EUSIPCO 2020）</a> 提出了同时更新两行的<strong>成对迭代投影（IP2）</strong>：固定其余 $M-2$ 行，将两行联合更新化为 $2\times 2$ 广义特征值问题闭式求解，通常能以更少轮数收敛至同等分离精度。</p>
-<p>在进入更快速的 ISS 更新以及 ILRMA、OverIVA 变体之前，先看下面的图 151，把三大统计盲分离模型的建模机理一次并排看清：</p>
-<p><a class="figure-original" tabindex="0" href="../figures/fig151_auxiva_ilrma_overiva_models.png"><img alt="图151：三大统计盲源分离核心机理对比（AuxIVA 跨频包络耦合、ILRMA 低秩音色基与 OverIVA 背景子空间）" src="../figures/fig151_auxiva_ilrma_overiva_models.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>自左向右读图 151。图中谱基 $\mathbf T_n$ 与本文式(8-10)同符号，图内激活 $\mathbf V_n$、秩 $R$ 与帧下标 $\ell$ 分别对应下文正文记号 $\mathbf H_n$、$K$ 与 $t$：</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-2"><strong>迷你 $2\times 2$ 手算直觉</strong>：若双麦当前 $\mathbf W=\mathbf I_2$、加权协方差 $\mathbf V=[2,1;\ 1,2]$，解 $\mathbf W\mathbf V\vec u=\vec e_1$ 得 $\vec u=[2/3,-1/3]^\top$，按加权二次型分母 $\sqrt{2/3}$ 归一得到 $\vec w=[\sqrt{2/3},\ -1/\sqrt{6}]^\top\approx[0.8165,\ -0.4082]^\top$。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">核对可知 $\vec w^\top\mathbf V\vec w=1$ 而欧氏模方仅 $5/6$——IP 锁住的是“加权输出功率为 $1$”，并非把滤波器做成单位长度（完整代入与共轭写回见<a href="#e08-07">E08-07</a> 与 <a href="#e08-10">E08-10</a>）。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">实现式(8-8)时有两条工程规则：第一，第三步调用线性方程求解器解 $(\mathbf W_f\mathbf V_{nf})\vec u=\vec e_n$，不显式求逆；第二，每算完一个源 $n$ 的列向量 $\vec w_{nf}$，应立刻取共轭转置 $\vec w_{nf}^H$ 写回 $\mathbf W_f$ 第 $n$ 行，再用新矩阵解下一个源 $n+1$。若并行读取旧矩阵更新所有行，会破坏余子式跨行正交性；各开源库在分母因子 $2r_n(t)$ 与 $r_n(t)$ 上的差异见<a href="research/02_aec_wpe_separation.html#bss">盲分离源码研究手册</a>与 <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono，2011</a>。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">需要注意的是，IP 更新要求 $\mathbf V_{nf}\succ\mathbf 0$ 且 $\mathbf W_f$ 可逆；当两说话人空间共线或长段静音导致 $\mathbf V_{nf}$ 秩亏时，线性方程奇异，需施加对角加载或跳过更新。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">为加速单行顺序投影（常称 <strong>IP1</strong>），Ono（IWAENC 2012）与 <a href="https://doi.org/10.23919/Eusipco47968.2020.9287508">Nakashima 等（EUSIPCO 2020）</a> 提出了同时更新两行的<strong>成对迭代投影（IP2）</strong>：固定其余 $M-2$ 行，将两行联合更新化为 $2\times 2$ 广义特征值问题闭式求解，通常能以更少轮数收敛至同等分离精度。</p>
+<p data-track-tier="2" data-track-group="tgrp-2">在进入更快速的 ISS 更新以及 ILRMA、OverIVA 变体之前，先看下面的图 151，把三大统计盲分离模型的建模机理一次并排看清：</p>
+<p data-track-tier="2" data-track-group="tgrp-2"><a class="figure-original" tabindex="0" href="../figures/fig151_auxiva_ilrma_overiva_models.png"><img alt="图151：三大统计盲源分离核心机理对比（AuxIVA 跨频包络耦合、ILRMA 低秩音色基与 OverIVA 背景子空间）" src="../figures/fig151_auxiva_ilrma_overiva_models.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p data-track-tier="2" data-track-group="tgrp-2">自左向右读图 151。图中谱基 $\mathbf T_n$ 与本文式(8-10)同符号，图内激活 $\mathbf V_n$、秩 $R$ 与帧下标 $\ell$ 分别对应下文正文记号 $\mathbf H_n$、$K$ 与 $t$：</p>
+<ul data-track-tier="2" data-track-group="tgrp-2">
 <li><strong>图 151(a) AuxIVA</strong>：把单频 ICA 各自乱排的频带 $f_1$～$f_5$ 绑进同一个全带包络 $r_n(t)$，靠男声 A 与女声 B 不同的发言起伏自然锁住跨频排列，但遇上两人严格同步开口时区分度下降。</li>
 <li><strong>图 151(b) ILRMA</strong>：把每位说话人的功率谱拆成少数音色模板 $\mathbf T_n$ 与时间激活的乘积，靠男声低基频模板与女声高频共振峰模板的音色差异破解同步开口难题，前提仍是确定混合 $M=N$。</li>
 <li><strong>图 151(c) OverIVA</strong>：在 $M>N$ 的多麦阵上，只对上方 $N$ 路目标行做非高斯 IVA 迭代，下方 $M-N$ 行交由闭式正交补 $[\mathbf J_f,\ -\mathbf I_{M-N}]$ 吸收弥散混响与环境底噪。</li>
@@ -1095,11 +1095,11 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 <li>$\mathbf U_n$ 与 $\mathbf D_n$ 分别是 IS 散度梯度的负、正系数矩阵，当预测精确匹配 $\mathbf\Lambda_n=\mathbf P_n$ 时两者相等、更新因子等于 $1$。</li>
 <li>执行时应<strong>先更新 $\mathbf T_n$，立即重算 $\mathbf\Lambda_n=\mathbf T_n\mathbf H_n$ 并刷新 $\mathbf U_n,\mathbf D_n$，再更新 $\mathbf H_n$</strong>。在 $2\times 2$ 观测功率 $[1,1;\ 9,9]$ 上做这样一轮交替，谱基先拉成 $[1,3]^\top$、激活再升到 $[\sqrt{2},\sqrt{2}]$，单轮代价即从 $20$ 稳步降至 $10.20$ 再到 $9.24$（完整手算见<a href="#e08-13">练习 E08-13</a>）。</li>
 </ul>
-<p data-track-tier="2"><strong>[★★ 进阶选读]</strong> <strong>为什么式(8-12)的乘性因子外面套了一层平方根号 $\sqrt{\cdot}$？</strong></p>
-<p>固定正观测后，高斯谱项 $P/\lambda+\ln\lambda$ 由一凸（$1/\lambda$）一凹（$\ln\lambda$）两项拉锯构成。以单个时频点上只有 $K=2$ 个谱基的情形为例，旧预测功率为 $\lambda^{\mathrm{old}}=T_1^{\mathrm{old}}H_1+T_2^{\mathrm{old}}H_2$。</p>
-<p>取两个谱基的当前贡献均严格为正，定义其占比权重 $\phi_1=T_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$、$\phi_2=T_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$（满足 $\phi_1+\phi_2=1$），就能把求和拆成凸组合 $T_1H_1+T_2H_2=\phi_1\frac{T_1H_1}{\phi_1}+\phi_2\frac{T_2H_2}{\phi_2}$，让琴生（Jensen）不等式把两个未知数彻底分开。</p>
-<p>下面省略源号 $n$、固定 $\mathbf H$，记旧预测 $\lambda_{ft}^{\mathrm{old}}=\sum_{k=1}^K T_{fk}^{\mathrm{old}}H_{kt}>0$ 与凸权重 $\phi_{fkt}=T_{fk}^{\mathrm{old}}H_{kt}/\lambda_{ft}^{\mathrm{old}}$（满足 $\sum_{k=1}^K\phi_{fkt}=1$），分三步推导 $\mathbf T$ 的开方更新：</p>
-<ol>
+<p data-track-tier="2" data-track-group="tgrp-3"><strong>[★★ 进阶选读]</strong> <strong>为什么式(8-12)的乘性因子外面套了一层平方根号 $\sqrt{\cdot}$？</strong></p>
+<p data-track-tier="2" data-track-group="tgrp-3">固定正观测后，高斯谱项 $P/\lambda+\ln\lambda$ 由一凸（$1/\lambda$）一凹（$\ln\lambda$）两项拉锯构成。以单个时频点上只有 $K=2$ 个谱基的情形为例，旧预测功率为 $\lambda^{\mathrm{old}}=T_1^{\mathrm{old}}H_1+T_2^{\mathrm{old}}H_2$。</p>
+<p data-track-tier="2" data-track-group="tgrp-3">取两个谱基的当前贡献均严格为正，定义其占比权重 $\phi_1=T_1^{\mathrm{old}}H_1/\lambda^{\mathrm{old}}$、$\phi_2=T_2^{\mathrm{old}}H_2/\lambda^{\mathrm{old}}$（满足 $\phi_1+\phi_2=1$），就能把求和拆成凸组合 $T_1H_1+T_2H_2=\phi_1\frac{T_1H_1}{\phi_1}+\phi_2\frac{T_2H_2}{\phi_2}$，让琴生（Jensen）不等式把两个未知数彻底分开。</p>
+<p data-track-tier="2" data-track-group="tgrp-3">下面省略源号 $n$、固定 $\mathbf H$，记旧预测 $\lambda_{ft}^{\mathrm{old}}=\sum_{k=1}^K T_{fk}^{\mathrm{old}}H_{kt}>0$ 与凸权重 $\phi_{fkt}=T_{fk}^{\mathrm{old}}H_{kt}/\lambda_{ft}^{\mathrm{old}}$（满足 $\sum_{k=1}^K\phi_{fkt}=1$），分三步推导 $\mathbf T$ 的开方更新：</p>
+<ol data-track-tier="2" data-track-group="tgrp-3">
 <li>
 <p><strong>凸倒数项用 Jensen 不等式拆分</strong>：因 $u\mapsto 1/u$ 在 $u>0$ 上严格凸，将分母写成以 $\phi_{fkt}$ 为权重的凸组合，得：</p>
 <p>$$\begin{aligned}
@@ -1133,8 +1133,8 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
     =T_{fk}^{\mathrm{old}}\sqrt{\frac{[\mathbf U\mathbf H^\top]_{fk}}{[\mathbf D\mathbf H^\top]_{fk}}}.$$</p>
 </li>
 </ol>
-<p>自检固定点：若模型已精确匹配功率（$\lambda_{ft}^{\mathrm{old}}=P_{ft}$），则 $U_{ft}=1/\lambda_{ft}^{\mathrm{old}}=D_{ft}$，根号内比值为 $1$，参数保持不动。按同样三步交换 $\mathbf T$ 与 $\mathbf H^\top$ 的角色，就能得到 $\mathbf H$ 的更新式。</p>
-<p>数值实现时需留意两个退化点：乘性更新一旦某元素初始化为 $0$ 就会永久锁死在 $0$，且分母含 $\lambda_{ft}^2$，实践中须采用严格正随机初始化并设置正功率地板。</p>
+<p data-track-tier="2" data-track-group="tgrp-3">自检固定点：若模型已精确匹配功率（$\lambda_{ft}^{\mathrm{old}}=P_{ft}$），则 $U_{ft}=1/\lambda_{ft}^{\mathrm{old}}=D_{ft}$，根号内比值为 $1$，参数保持不动。按同样三步交换 $\mathbf T$ 与 $\mathbf H^\top$ 的角色，就能得到 $\mathbf H$ 的更新式。</p>
+<p data-track-tier="2" data-track-group="tgrp-3">数值实现时需留意两个退化点：乘性更新一旦某元素初始化为 $0$ 就会永久锁死在 $0$，且分母含 $\lambda_{ft}^2$，实践中须采用严格正随机初始化并设置正功率地板。</p>
 <h3 id="sec-u-90be0c3662" data-track-tier="2">MNMF 的满秩模型与维纳重构 [★★ 进阶选读]</h3>
 <p><strong>MNMF（多通道非负矩阵分解，Multichannel NMF）</strong>。AuxIVA 与 ILRMA 都假设存在可逆方阵 $\mathbf W_f$ 将点声源切开。一旦遇到<strong>欠定混合</strong>（例如客厅里 $2$ 支麦同时录男声 A、女声 B 和第三位访客 C，$N>M$）或强混响使单源空间协方差不再秩一，方阵解混便会失效。MNMF 放弃解混矩阵 $\mathbf W_f$，直接在观测域为每个声源的多麦源图像 $\vec c_{nft}\in\mathbb{C}^{M\times 1}$ 建立<strong>满秩空间协方差生成模型</strong>。</p>
 <p>假设不同源图像独立，第 $n$ 个源在 $(f,t)$ 服从零均值复高斯分布 $\vec c_{nft}\sim\mathcal{CN}(\vec 0,\mathbf R_{nft})$，协方差拆成低秩 NMF 功率 $\lambda_{nft}$ 与时不变 $M\times M$ 满秩正定空间矩阵 $\mathbf G_{nf}$ 的乘积。工程上常约束 $\operatorname{tr}(\mathbf G_{nf})=1$ 或 $M$，以消除与 $\lambda_{nft}$ 的标量缩放歧义。混合观测 $\vec x_{ft}=\sum_{n=1}^N\vec c_{nft}$ 的总协方差等于各源协方差之和，负对数似然目标为：</p>
@@ -1393,7 +1393,7 @@ J_{\mathrm{cACG}}^+(\mathbf B\mid\mathbf B^{(r)})
 <p>左右对照读图 153：</p>
 <ul>
 <li><strong>图 153(a) cACGMM 单位球面归一化</strong>：不同响度的多麦向量经径向投影 $\vec z=\vec Y/\|\vec Y\|_2$ 落到同一单位圆上，男声 A 与女声 B 分别收拢为两团方向簇，各向同性底噪散落圆周底部。</li>
-<li><strong>图 153(b) GSS 日志边界漏标反例</strong>：女声 B 在 $3.0\ \mathrm{s}$ 已真实开口，但日志先验在 $3.0$～$4.2\ \mathrm{s}$ 漏标将其门控置零（$\pi_B=0$），硬性门控迫使 B 的语音串入通道 A，同时把通道 B 的起音截断；工程上常给日志起止边界外扩 $\pm 1$～$2\ \mathrm{s}$ 上下文窗或保留微小软先验下限缓解。</li>
+<li><strong>图 153(b) GSS 日志边界漏标反例</strong>：女声 B 在 $3.0\ \mathrm{s}$ 已真实开口，但日志先验在 $3.0$～$4.2\ \mathrm{s}$ 漏标，将帧级活动门控置零 $a_B(t)=0$（对应式(8-19) 中该帧条件激活权重归零），硬性门控迫使 B 的语音串入通道 A，同时把通道 B 的起音截断；工程上常给日志起止边界外扩 $\pm 1$～$2\ \mathrm{s}$ 上下文窗或保留微小软先验下限缓解。</li>
 </ul>
 <p>下面用两帧算例把式(8-19)算熟。按“说话人 1、说话人 2、背景噪声”排序，固定 $\vec\pi=[0.5,\ 0.3,\ 0.2]^\top$，设三类在两帧上的相对方向密度均为 $[2,\ 1,\ 1]$。</p>
 <p>第 $1$ 帧仅说话人 1 开口，活动向量为 $[1,0,1]$，未归一化得分为 $[1,\ 0,\ 0.2]$，除以总和 $1.2$ 得软掩码 $[5/6,\ 0,\ 1/6]$。第 $2$ 帧全员停顿，活动向量为 $[0,0,1]$，得分为 $[0,0,0.2]$，归一化后验顺理成章变为 $[0,0,1]$——若删去常驻背景类，该帧分母就会归零。</p>
@@ -1733,7 +1733,7 @@ s_2 & s_1\\
 <tr>
 <td><strong>④ 端到端波形 / 双路径</strong></td>
 <td>Conv-TasNet、DPRNN、SepFormer、S4M、MossFormer2</td>
-<td>$2\ \mathrm{ms}$ 短卷积编码 + TCN / 双路径 / SSM 潜空间掩码</td>
+<td>$2\ \mathrm{ms}$ 短卷积编码 + 时域卷积网络（TCN）/ 双路径 / SSM 潜空间掩码</td>
 <td>近讲干声与超低编码延迟场景首选；无显式频率轴，强混响远场回落较明显，流式须锁定因果层归一化（<code>cLN</code>）</td>
 </tr>
 </tbody>
@@ -1826,7 +1826,7 @@ g_n&=\arg\min_{g\in\mathbb R}
 <li><strong>图 38(b) 未关联硬拼</strong>：槽 $0$ 在灰色 $0.8$～$1.2\ \mathrm{s}$ 重叠区内 $250\ \mathrm{Hz}$ 主分量持续跌落，被 $625\ \mathrm{Hz}$ 干扰源彻底取代，全段 SI-SDR 跌至约 $-3.34\ \mathrm{dB}$。</li>
 <li><strong>图 38(c) 重叠关联拼接</strong>：交换对齐并交叉淡变后，槽 $0$ 在整个 $2\ \mathrm{s}$ 内稳稳锁住 $250\ \mathrm{Hz}$ 目标源，SI-SDR 恢复至 $+20.00\ \mathrm{dB}$。</li>
 </ul>
-<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">然而，<strong>排列对齐只是跨块拼接的第一步——极性跳变同样致命</strong>。回顾 §8.1 听诊室的第 5 段真实样本（<a href="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">CSS 块边界极性跳变</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="CSS 块边界极性跳变" src="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">请使用上方 WAV 链接下载。</audio>）：哪怕每 $0.6\ \mathrm{s}$ 的窗口把男声 A 都稳稳送进了同一个槽位，只要相邻块输出出现一次正负号翻转，拼接瞬间波形突跳就会在 $0.6/1.2/1.8/2.4/3.0\ \mathrm{s}$ 炸出 $5$ 处刺耳的“咔哒”声。</p>
+<p id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic">然而，<strong>排列对齐只是跨块拼接的第一步——极性跳变同样致命</strong>。回顾 §8.1 G07 第 5 段真实样本（<a href="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">CSS 块边界极性跳变</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="CSS 块边界极性跳变" src="../assets/real_audio_clinic/audio/g07_css_polarity_click.wav">请使用上方 WAV 链接下载。</audio>）：哪怕每 $0.6\ \mathrm{s}$ 的窗口把男声 A 都稳稳送进了同一个槽位，只要相邻块输出出现一次正负号翻转，拼接瞬间波形突跳就会在 $0.6/1.2/1.8/2.4/3.0\ \mathrm{s}$ 炸出 $5$ 处刺耳的“咔哒”声。</p>
 <p>从代数上可以算清为什么仅靠绝对互相关匹配会失效：设重叠区 $[0.8,1.2)\ \mathrm{s}$ 内的线性过渡进度为 $r=(t-0.8)/0.4\in[0,1]$（前块权重 $1-r$、后块权重 $r$）。若第 $2$ 块顺序正确却带着 $-2$ 倍极性翻转与增益跳变，未校正叠合幅度 $(1-r)\cdot 1+r\cdot(-2)=1-3r$ 会在 $r=1/3$（约 $0.933\ \mathrm{s}$）处精确过零相消。</p>
 <p>仅翻极性虽得 $1+r$ 避开零点，却仍留 $+6\ \mathrm{dB}$ 音量台阶；唯有先去直流再按重叠区最小二乘乘以标量 $g_n=-1/2$，才能使包络恒为 $1$，正如图 71 所示（四点手算与完整双窗误差见<a href="#e08-24">练习 E08-24</a> 式(8-39)～(8-40)）：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig71_css_polarity_gain.png"><img alt="图71：槽位排列对齐后的极性与增益跳变校正及相对误差对比" src="../figures/fig71_css_polarity_gain.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>

@@ -722,7 +722,7 @@ window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [[
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="{home_href}">🏠 首页</a> &nbsp;/&nbsp; {crumb}</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="{en_url}" data-lang-peer="{en_peer}" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="{home_href}">🏠 首页</a> &nbsp;/&nbsp; {crumb}</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="{en_url}" data-lang-peer="{en_peer}" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录">{sidebar}</nav>
 <main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录">{toc}</nav></details>
@@ -1842,6 +1842,8 @@ def tag_track_tiers(html: str) -> str:
                     "has_tier": "data-track-tier" in attr_map,
                     "text_parts": [],
                     "has_non_anchor_child": False,
+                    "has_exercise_anchor": False,
+                    "has_audio": False,
                 }
                 if tag in void_tags:
                     self.blocks.append(self.current)
@@ -1849,6 +1851,10 @@ def tag_track_tiers(html: str) -> str:
                     return
             elif self.current is not None:
                 attr_map = dict(attrs)
+                if tag == "a" and "href" not in attr_map and re.fullmatch(r"e\d{2}-\d{2}", attr_map.get("id") or "", re.I):
+                    self.current["has_exercise_anchor"] = True
+                if tag == "audio":
+                    self.current["has_audio"] = True
                 if not (tag == "a" and "href" not in attr_map) and not (
                     tag == "span" and "anchor-alias" in (attr_map.get("class") or "").split()
                 ):
@@ -1863,6 +1869,7 @@ def tag_track_tiers(html: str) -> str:
                 self.blocks.append({
                     "tag": tag, "start": start, "raw": self.get_starttag_text() or "",
                     "has_tier": False, "text_parts": [], "has_non_anchor_child": False,
+                    "has_exercise_anchor": False, "has_audio": False,
                 })
 
         def handle_endtag(self, tag):
@@ -1897,8 +1904,31 @@ def tag_track_tiers(html: str) -> str:
             return True
         return blk["tag"] == "p" and not blk["text"] and not blk["has_non_anchor_child"]
 
-    insertions: list[tuple[int, str, str]] = []  # (start, raw, tier)
+    def is_flow_boundary(index):
+        blk = blocks[index]
+        btag = blk["tag"]
+        if btag in ("h1", "h2", "h3", "h4", "hr", "footer"):
+            return True
+        if blk["has_tier"] or blk["has_exercise_anchor"] or blk["has_audio"]:
+            return True
+        if btag == "span" and ("anchor-alias" in blk["raw"] or "exercise-alias" in blk["raw"]):
+            k = index + 1
+            while k < len(blocks) and blocks[k]["tag"] == "span" and (
+                "anchor-alias" in blocks[k]["raw"] or "exercise-alias" in blocks[k]["raw"]
+            ):
+                k += 1
+            if k >= len(blocks) or blocks[k]["tag"] in ("h1", "h2", "h3", "h4") or blocks[k]["has_exercise_anchor"]:
+                return True
+        if btag in ("p", "blockquote"):
+            if _classify_track_tier(blk["text"], lead_only=True) is not None:
+                return True
+            if re.match(r"^\[★(?!★)", blk["text"]):
+                return True
+        return False
+
+    insertions: list[tuple[int, str, str, str | None]] = []  # (start, raw, tier, group_id)
     consumed: set[int] = set()
+    group_seq = 0
 
     for idx, blk in enumerate(blocks):
         if idx in consumed or blk["has_tier"]:
@@ -1916,18 +1946,33 @@ def tag_track_tiers(html: str) -> str:
                         tier = lead_tier
                         consumed.add(j)
             if tier is not None:
-                insertions.append((blk["start"], blk["raw"], tier))
-        elif tag in ("blockquote", "p"):
+                insertions.append((blk["start"], blk["raw"], tier, None))
+        elif tag == "blockquote":
             tier = _classify_track_tier(blk["text"], lead_only=True)
             if tier is not None:
-                insertions.append((blk["start"], blk["raw"], tier))
+                insertions.append((blk["start"], blk["raw"], tier, None))
+        elif tag == "p":
+            tier = _classify_track_tier(blk["text"], lead_only=True)
+            if tier is not None:
+                group_seq += 1
+                gid = f"tgrp-{group_seq}"
+                insertions.append((blk["start"], blk["raw"], tier, gid))
+                consumed.add(idx)
+                j = idx + 1
+                while j < len(blocks):
+                    if j in consumed or is_flow_boundary(j):
+                        break
+                    insertions.append((blocks[j]["start"], blocks[j]["raw"], tier, gid))
+                    consumed.add(j)
+                    j += 1
 
     if not insertions:
         return html
     out = html
-    for start, raw, tier in sorted(insertions, key=lambda item: item[0], reverse=True):
+    for start, raw, tier, gid in sorted(insertions, key=lambda item: item[0], reverse=True):
         if raw.endswith(">") and not raw.endswith("/>"):
-            updated = raw[:-1] + f' data-track-tier="{tier}">'
+            extra = f' data-track-tier="{tier}"' + (f' data-track-group="{gid}"' if gid else "")
+            updated = raw[:-1] + extra + ">"
             out = out[:start] + updated + out[start + len(raw):]
     return out
 

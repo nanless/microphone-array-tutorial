@@ -165,10 +165,10 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 |---|---|---|---|
 | **AISHELL-3**（OpenSLR SLR93 / HuggingFace `AISHELL/AISHELL-3`） | 中文普通话真实语音（2 男 2 女共 4 句，44.1 kHz，固定提交 `f20d5db4a31fe779ef07bb1af4ea92da5c786622`） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Beijing Shell Shell Technology Co., Ltd. |
 | **LibriSpeech `test-clean`**（OpenSLR SLR12） | 英文真实语音（2 男 2 女共 4 句，16 kHz） | CC BY 4.0（见 `LICENSE-CC-BY-4.0.txt`） | Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur |
-| **OpenSLR SLR28 `RIRS_NOISES`** | 3 组 REVERB 2014 真实 8 通道房间 RIR、1 组 8 通道各向同性房间噪声及 3 组真实点源噪声（经 HTTP Range 定向提取） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur |
-| **SADIE II Subject D2（KU100 仿真人头）**（Zenodo 12092466） | 5 个水平面实测双耳 HRIR（0°、30°、60°、300°、330°，经 HTTP Range 定向提取） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney（University of York） |
+| **OpenSLR SLR28 `RIRS_NOISES`** | 缓存 3 组 REVERB 2014 真实 8 通道房间 RIR（当前 53 段直接引用 `rir_large_8ch`、`rir_small_8ch` 2 组，`rir_medium_8ch` 为同批次缓存预留）、1 组 8 通道各向同性房间噪声及 3 组真实点源噪声（经 HTTP Range 定向提取） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur |
+| **SADIE II Subject D2（KU100 仿真人头）**（Zenodo 12092466） | 缓存 5 个水平面实测双耳 HRIR（0°、30°、60°、300°、330°，经 HTTP Range 定向提取；当前 53 段直接引用 0°、30°、300° 共 3 个，`hrir_060` 与 `hrir_330` 为同批次缓存预留） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney（University of York） |
 
-以上公开声学来源的原有许可条款在独立目录内保持不变，既不表示原作者认可本教程的处理输出，也不改变本仓库原创软件（MIT）与原创正文（CC BY-NC-SA 4.0）的双许可边界。
+外置缓存清单共 20 项，其中 17 项（8 句语音、2 组 REVERB 2014 RIR、4 组噪声与 3 个 SADIE II HRIR）直接用于当前 12 组 53 段听诊音频，其余 3 项（`hrir_060`、`hrir_330`、`rir_medium_8ch`）为上游同批次缓存预留、当前 53 段未直接引用；明细与 SHA-256 摘要记录于 [`assets/real_audio_clinic/MANIFEST.json`](../../../assets/real_audio_clinic/MANIFEST.json) 与 [`NOTICE.txt`](../../../assets/real_audio_clinic/NOTICE.txt)。以上公开声学来源的原有许可条款在独立目录内保持不变，既不表示原作者认可本教程的处理输出，也不改变本仓库原创软件（MIT）与原创正文（CC BY-NC-SA 4.0）的双许可边界。
 
 ## 不能混同的许可范围
 

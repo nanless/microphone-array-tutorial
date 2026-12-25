@@ -6,7 +6,7 @@
 
 **[🚀 15 分钟入门体验](chapters/00a_quickstart.md)** ｜ **[🌐 在线交互教程站 →](https://nanless.github.io/microphone-array-tutorial/)** ｜ **[📄 合订本 PDF（39.6 MiB · 1528 页）](dist/microphone-array-tutorial.pdf)**
 
-**16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图** · **283 段配套 WAV 音频** · **129 项上游 Git 来源索引**（另附 [全书导读目录](chapters/00_overview.md)、[15 分钟入门前哨](chapters/00a_quickstart.md)与按需查阅的[附录 C：进阶数学工具箱](chapters/18_appendix-advanced-math.md)）
+**16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图** · **283 段发布级配套 WAV + 12 组 53 段真实音频听诊室** · **129 项上游 Git 来源索引**（另附 [全书导读目录](chapters/00_overview.md)、[15 分钟入门前哨](chapters/00a_quickstart.md)与按需查阅的[附录 C：进阶数学工具箱](chapters/18_appendix-advanced-math.md)）
 
 原创代码采用 [MIT 许可](LICENSE)，正文与插图采用 [CC BY-NC-SA 4.0 许可](LICENSE-DOCS)。在[最新版发布页](https://github.com/nanless/microphone-array-tutorial/releases/latest)可下载离线网页包、合订本 PDF 与源码包；本地克隆后也可运行 `scripts/serve_site.py` 启动支持音频拖动的本地预览站。
 
@@ -55,7 +55,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 - **[LOCATA 15 麦真实房间实录对比](https://nanless.github.io/microphone-array-tutorial/site/#course-cases)**（电平图见 [`levels.svg`](assets/readme/cases/locata/levels.svg)）：在真实混响房间双人交替讲话录音中，SRP-PHAT 估计说话人 A 为 `35°`（光学实测 `34.4°`）、说话人 B 为 `16°`（实测 `18.5°`）；300～3400 Hz 频带内，MVDR 加后滤波的总录音能量相对延迟求和在 B 单讲评分段低 **12.9 dB**、在 A 单讲评分段低 **1.5 dB**。
 - **[DEMAND 16 麦自然环境同步录音](codes/chapters/ch02/real_audio/MANIFEST.json)**：收录 10 秒 16 通道户外河流噪声及单麦、双麦、16 麦等权平均对比，直观检验空间相关性如何限制平均降噪收益。
-- **[真实音频听诊素材目录](assets/real_audio_clinic/)与全书 283 段合成对照 WAV**：真实录音素材用于听感直觉对比，仓内 32 套确定性合成音频清单（见[`codes/chapters/README.md`](codes/chapters/README.md)）专用于逐项复现栅瓣、极性反相、双讲发散与 100 ppm 时钟漂移等可精确对账的失效边界。
+- **[真实音频听诊室（12 组 53 段真实语音/房间/噪声衍生对比）](assets/real_audio_clinic/)与全书 283 段发布级配套 WAV**：听诊室用于真实听感直觉对比；全书 283 段发布级配套 WAV（31 套共 279 段确定性合成对照 + 1 套 4 段 DEMAND 实录，合计 32 套清单，见[`codes/chapters/README.md`](codes/chapters/README.md)）专用于逐项复现栅瓣、极性反相、双讲发散与 100 ppm 时钟漂移等可精确对账的失效边界。
 
 ---
 
@@ -97,6 +97,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 - **全书轻导读与插图地图**：[`chapters/00_overview.md`](chapters/00_overview.md)
 - **按章代码入口与 283 段音频清单**：[`codes/chapters/README.md`](codes/chapters/README.md)
+- **真实音频听诊室（12 组 53 段 WAV + WebP）**：[`assets/real_audio_clinic/`](assets/real_audio_clinic/)（清单 [`MANIFEST.json`](assets/real_audio_clinic/MANIFEST.json) · 来源与许可 [`NOTICE.txt`](assets/real_audio_clinic/NOTICE.txt)）
 - **算法覆盖矩阵（公式 ↔ 代码 ↔ 测试 ↔ 上游）**：[`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md)
 - **上游开源实现与工业部署研究手册（6 篇）**：[`codes/chapters/ch00/research/README.md`](codes/chapters/ch00/research/README.md)
 - **上游锁表与离线源码说明**：[`codes/chapters/ch00/upstream/README.md`](codes/chapters/ch00/upstream/README.md)

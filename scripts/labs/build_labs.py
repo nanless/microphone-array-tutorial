@@ -11,12 +11,20 @@ from __future__ import annotations
 import argparse
 from html import escape
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 LABS_DIR = Path(__file__).resolve().parent
 CORE_DIR = LABS_DIR / "core"
 OUT_DIR = ROOT / "assets" / "readme" / "lab"
+CHAPTERS_DIR = ROOT / "chapters"
+CHAPTERS_EN_DIR = ROOT / "chapters_en"
+SITE_DIR = ROOT / "site"
+SITE_EN_DIR = ROOT / "site_en"
+
+CHAPTER_PAGE_RE = re.compile(r"""chapterPage\s*:\s*["']([^"']+)["']""")
+COURSE_PAGE_RE = re.compile(r"""data-course-page=["']([^"']+)["']""")
 
 LAB_SPECS = [
     {
@@ -120,6 +128,51 @@ def render_lab_html(spec: dict[str, str], css: str, dsp_js: str, ui_js: str, lab
     return html_text.encode("utf-8")
 
 
+def _validate_chapter_page(source_label: str, chapter_page: str) -> list[str]:
+    errors: list[str] = []
+    if not chapter_page.endswith(".html") or "/" in chapter_page or "\\" in chapter_page:
+        return [f"INVALID chapterPage in {source_label}: {chapter_page!r}"]
+    stem = chapter_page[:-5]
+    zh_md = CHAPTERS_DIR / f"{stem}.md"
+    en_md = CHAPTERS_EN_DIR / f"{stem}.md"
+    if not zh_md.is_file():
+        errors.append(f"BROKEN chapterPage in {source_label}: missing {zh_md.relative_to(ROOT)}")
+    if not en_md.is_file():
+        errors.append(f"BROKEN chapterPage in {source_label}: missing {en_md.relative_to(ROOT)}")
+    if SITE_DIR.is_dir():
+        zh_html = SITE_DIR / chapter_page
+        if not zh_html.is_file():
+            errors.append(f"BROKEN chapterPage in {source_label}: missing {zh_html.relative_to(ROOT)}")
+    if SITE_EN_DIR.is_dir():
+        en_html = SITE_EN_DIR / chapter_page
+        if not en_html.is_file():
+            errors.append(f"BROKEN chapterPage in {source_label}: missing {en_html.relative_to(ROOT)}")
+    return errors
+
+
+def _validate_lab_links(script_path: Path, lab_js: str) -> list[str]:
+    matches = CHAPTER_PAGE_RE.findall(lab_js)
+    if not matches:
+        return [f"MISSING chapterPage in {script_path.relative_to(ROOT)}"]
+    errors: list[str] = []
+    for page in matches:
+        errors.extend(_validate_chapter_page(str(script_path.relative_to(ROOT)), page))
+    return errors
+
+
+def _validate_array_lab_links() -> list[str]:
+    array_lab = OUT_DIR / "array-lab.html"
+    if not array_lab.is_file():
+        return []
+    text = array_lab.read_text(encoding="utf-8")
+    errors: list[str] = []
+    for page in sorted(set(COURSE_PAGE_RE.findall(text))):
+        if page == "index.html":
+            continue
+        errors.extend(_validate_chapter_page(str(array_lab.relative_to(ROOT)), page))
+    return errors
+
+
 def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
     css = _safe_inline_css((CORE_DIR / "lab_style.css").read_text(encoding="utf-8"), "lab_style.css")
     dsp_js = _safe_inline_js((CORE_DIR / "lab_dsp.js").read_text(encoding="utf-8"), "lab_dsp.js")
@@ -132,6 +185,7 @@ def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
 
     built_count = 0
     mismatches: list[str] = []
+    link_errors: list[str] = []
 
     for spec in selected:
         script_path = LABS_DIR / spec["script"]
@@ -142,6 +196,9 @@ def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
             continue
 
         lab_js = _safe_inline_js(script_path.read_text(encoding="utf-8"), script_path.name)
+        link_errors.extend(_validate_lab_links(script_path, lab_js))
+        if link_errors:
+            continue
         payload = render_lab_html(spec, css, dsp_js, ui_js, lab_js)
         out_path = OUT_DIR / spec["output"]
         built_count += 1
@@ -158,6 +215,14 @@ def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
             tmp_path.replace(out_path)
             print(f"Built {out_path.relative_to(ROOT)} ({len(payload):,} bytes)")
 
+    if only_lab is None:
+        link_errors.extend(_validate_array_lab_links())
+
+    if link_errors:
+        for err in link_errors:
+            print(err, file=sys.stderr)
+        return 1
+
     if built_count == 0:
         print("No lab scripts found under scripts/labs/", file=sys.stderr)
         return 1
@@ -168,7 +233,7 @@ def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
                 print(item, file=sys.stderr)
             print("Run `.venv/bin/python scripts/labs/build_labs.py` to regenerate.", file=sys.stderr)
             return 1
-        print(f"Verified {built_count} lab HTML bundle(s): byte-identical.")
+        print(f"Verified {built_count} lab HTML bundle(s) and chapter links: byte-identical.")
     return 0
 
 

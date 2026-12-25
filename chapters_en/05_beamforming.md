@@ -6,6 +6,11 @@
 
 ## 5. Beamforming
 
+| Reading Track | Sections | Learning Goal for This Pass |
+|---|---|---|
+| **Track 1 · Core Backbone (First Pass)** | `§5.1` → `§5.2` → `§5.3` (core superdirectivity) → `§5.4` → `§5.5` (LCMV & SDW-MWF split) → `§5.6` → `§5.7` → `§5.9` → `§5.10` | Master DSB, superdirective, and MVDR/MPDR core, diagonal loading and mismatch guards, GSC architecture, single-channel post-filtering, and neural mask-guided beamforming selection |
+| **Track 2 · `[★★ Advanced]` (Skip on First Pass)** | `§5.3.1` (higher-order DMA equalization roll-off), `§5.5.2` (time-domain Frost), `§5.8` (3D spherical-harmonics & rigid-sphere scattering), `§5.9` (GEV/BAN generalized eigenvalues) | Deep-dive into compact differential white-noise limits, time-domain projected updates, 3D spherical harmonics, and blind analytic normalization (BAN) |
+
 <a name="sec-5-1"></a>
 
 ### 5.1 Unified Problem Formulation
@@ -28,7 +33,7 @@ The first half (§§5.2–5.5) develops constrained minimum-variance beamforming
 
 The second half (§§5.6–5.9) covers the Generalized Sidelobe Canceler (GSC), post-filtering, spherical-harmonics 3D beamforming, and neural mask-guided architectures including Generalized Eigenvalue (GEV) beamforming.
 
-On a first pass, open the zero-install [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html?lang=en) to drag steering angle, spacing, and diagonal loading while listening live. Next, work through the two-microphone calculation in [§5.2](#sec-5-2), then check Worked Example 5-2, Figure 16, and the real dual-talker clinic in [§5.4](#sec-5-4). When hard nulls at specified angles are needed, continue to [§5.5](#sec-5-5).
+On a first pass, open the zero-install [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html) (click the top-right English toggle, or append `?lang=en` when served locally) to drag steering angle, spacing, and diagonal loading—or click the *Spatial Aliasing Alert* and *Superdirective + Loading* presets—while listening live. Next, work through the two-microphone calculation in [§5.2](#sec-5-2), then check Worked Example 5-2, Figure 16, and the real dual-talker clinic in [§5.4](#sec-5-4). When hard nulls at specified angles are needed, continue to [§5.5](#sec-5-5).
 
 | Acronym | Full Term | Role in This Chapter |
 |---|---|---|
@@ -40,7 +45,7 @@ On a first pass, open the zero-install [4-Mic Beamforming Lab](../assets/readme/
 | LMS / NLMS / RLS | Least Mean Squares / Normalized LMS / Recursive Least Squares | Unconstrained adaptive recursive filter update algorithms |
 | ABM | Adaptive Blocking Matrix | Target-blocking matrix adapted online to track observed statistics |
 
-> **Scope & Reproduction Note**: Listening examples in the main text feature real multichannel room recordings (15-mic LOCATA) and a 4-mic real-voice clinic (§5.4), while mathematical verification exercises retain controlled synthetic audio (see the [15-Minute Quick-Start](00a_quickstart.md)); pure-NumPy solvers live in `codes/chapters/ch05/` and third-party library notes in the [Spatial Processing & Tracking Research Manual](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md).
+> **Scope & Reproduction Note**: Listening examples in the main text feature real multichannel room recordings (15-mic LOCATA) and a 4-mic real Mandarin male/female voice clinic (§5.4), while mathematical verification exercises retain controlled synthetic audio (see the [15-Minute Quick-Start](00a_quickstart.md)); pure-NumPy solvers live in `codes/chapters/ch05/` and third-party library notes in the [Spatial Processing & Tracking Research Manual](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md).
 
 Practical acoustic backgrounds are decomposed into three canonical spatial correlation models:
 
@@ -458,14 +463,14 @@ $$\hat{\mathbf R}_{nn,\mathrm{load}}=\hat{\mathbf R}_{nn}+\alpha_{\mathrm{dl}}\,
 - **Left panel `(a) Noise whitening and weight rotation`**: In the original space, colored strong interference stretches the **noise spatial-covariance ellipse** along the interferer principal axis, and whitening $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$ compresses it back to an isotropic unit circle; $\vec w_{\mathrm{MVDR}}$ rotates away from the interferer axis in sensor space while keeping target projection, and its contragrediently transformed counterpart $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$ aligns collinearly with whitened steering $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$.
 - **Right panel `(b) Diagonal-loading continuum`**: For a six-microphone endfire ULA ($d=2.5\ \mathrm{cm}$, $f=1\ \mathrm{kHz}$, spherical diffuse noise), the plotted sweep starts at $\alpha_{\mathrm{dl}}=10^{-4}$ with $\mathrm{DI}=11.86\ \mathrm{dB}$ and $\mathrm{WNG}=-18.30\ \mathrm{dB}$. At the right endpoint, $\alpha_{\mathrm{dl}}=40$, the response approaches DSB: WNG is $7.77\ \mathrm{dB}$ and DI is $3.10\ \mathrm{dB}$. In the shaded band (about $0.05$–$0.6$), WNG starts at $-0.04\ \mathrm{dB}$ at $0.05$ and crosses zero by $0.051$. Further loading improves WNG at the expense of some DI. Score the designed weights on the **unloaded physical covariances**, using independent equal-variance white noise for WNG and diffuse noise for DI.
 
-**Real-Voice Listening Clinic (G04 Dual-Talker 4-Mic Comparison)**: To hear both deep interference nulling and target self-cancellation firsthand, compare this $16\ \mathrm{kHz}$, $3.6\ \mathrm{s}$, common-gain 4-mic real-voice set (real AISHELL-3 male/female speech plus real OpenSLR 28 room noise) mixing a $0^\circ$ target male voice with a $+55^\circ$ interfering female voice at equal level (lower headphone volume first; for live slider tuning, open the [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html?lang=en)):
+**Real-Voice Listening Clinic (G04 Dual-Talker 4-Mic Comparison)**: To hear both deep interference nulling and target self-cancellation firsthand, compare this $16\ \mathrm{kHz}$, $3.6\ \mathrm{s}$, common-gain 4-mic real-voice set (real AISHELL-3 Mandarin male/female speech plus real room noise from OpenSLR SLR28 / REVERB 2014) mixing a $0^\circ$ target male voice with a $+55^\circ$ interfering female voice at equal level (lower headphone volume first; for live slider tuning, open the [4-Mic Beamforming Lab](../assets/readme/lab/array-lab.html), switch to English or append `?lang=en` when served locally, and try the *Spatial Aliasing Alert* and *Superdirective + Loading* presets):
 
 | Listening Clip | Beamformer & Condition | Measured Output SINR | Target Gain | What to Listen For |
 |---|---|---:|---:|---|
 | 1. [Single-Mic Raw Mix](../assets/real_audio_clinic/audio/g04_single_mic.wav) | Raw single microphone | $-0.04\ \mathrm{dB}$ | $0.00\ \mathrm{dB}$ | Male target and $+55^\circ$ female interferer overlap at equal loudness |
 | 2. [4-Mic Delay-and-Sum](../assets/real_audio_clinic/audio/g04_dsb.wav) | Fixed $0^\circ$ DSB | $+0.77\ \mathrm{dB}$ | $0.00\ \mathrm{dB}$ | Wide sidelobes reduce the female interferer only slightly |
-| 3. [4-Mic Exact MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | Adaptive deep null at $+55^\circ$ | **$+26.18\ \mathrm{dB}$** | $0.00\ \mathrm{dB}$ | Interfering voice drops away cleanly ($+26.22\ \mathrm{dB}$ gain) |
-| 4. [$12^\circ$ Mismatched MPDR/MVDR](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | $12^\circ$ pointing error, tiny loading | $+6.54\ \mathrm{dB}$ | **$-5.92\ \mathrm{dB}$** | Adaptive weights mistake the $0^\circ$ target for interference and hollow it out |
+| 3. [Exact MVDR (noise-only covariance $\mathbf R_{nn}$)](../assets/real_audio_clinic/audio/g04_mvdr.wav) | Exact MVDR with noise-only covariance $\mathbf R_{nn}$ (deep null at $+55^\circ$) | **$+26.18\ \mathrm{dB}$** | $0.00\ \mathrm{dB}$ | Interfering voice drops away cleanly ($+26.22\ \mathrm{dB}$ gain) |
+| 4. [$12^\circ$ Mismatched MPDR (total covariance $\mathbf R_{xx}$)](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | $12^\circ$ mismatched MPDR with total covariance $\mathbf R_{xx}$ (tiny loading) | $+6.54\ \mathrm{dB}$ | **$-5.92\ \mathrm{dB}$** | Target-present covariance mistakes the $0^\circ$ target for interference and hollows it out |
 
 **Real multichannel room recording comparison (public LOCATA dataset).** Use [LOCATA dev](https://zenodo.org/records/3630471) Task 2 Recording 1, a $15$-mic $48\ \mathrm{kHz}$ DICIT recording where A is the target, B is the competing talker, and Mic $7$ is the reference. Optically measured loudspeaker and microphone positions give spherical-wave travel times.
 
@@ -726,7 +731,7 @@ Here $\xi_{\mathrm{out}}=\phi_s q$ is precisely the MVDR output a priori SNR, an
 
 ![Figure 146: Decomposition of SDW-MWF into MVDR cascaded with a scalar Wiener post-filter and the μ trade-off](../figures_en/fig146_sdw_mwf_decomposition.png)
 
-**How to read Figure 146 and the $\mu=0.1/1/10$ trade-off**: Panel `(a)` splits rank-$1$ SDW-MWF into a distortionless MVDR spatial stage followed by scalar Wiener gain $G_\mu=\xi_{\mathrm{out}}/(\mu+\xi_{\mathrm{out}})$. Panel `(b)` plots total noise reduction against speech distortion index $v_{\mathrm{sd}}=|1-G_\mu|^2$, marking $\mu=0, 0.1, 1, 10$ along the Pareto frontier. The table below compares three settings at $\xi_{\mathrm{out}}=1$ ($0\ \mathrm{dB}$) and $\xi_{\mathrm{out}}=4$ ($+6.02\ \mathrm{dB}$):
+**How to read Figure 146 and the $\mu=0.1/1/10$ trade-off**: Panel `(a)` follows the input vector $\vec x(k,\ell)$ from Eq. (5-1) and scalar gain $G_\mu$ from Eq. (5-14), splitting rank-$1$ SDW-MWF into a distortionless MVDR spatial stage followed by scalar Wiener gain $G_\mu=\xi_{\mathrm{out}}/(\mu+\xi_{\mathrm{out}})$. Panel `(b)` plots total noise reduction against the speech distortion index displayed in percent (`%`, i.e., $100\times|1-G_\mu|^2\%$), marking $\mu=0, 0.1, 1, 10$ along the Pareto frontier. The table below compares three settings at $\xi_{\mathrm{out}}=1$ ($0\ \mathrm{dB}$) and $\xi_{\mathrm{out}}=4$ ($+6.02\ \mathrm{dB}$):
 
 | Trade-Off $\mu$ | Gain $G_\mu$ at $\xi_{\mathrm{out}}=1$ ($0\ \mathrm{dB}$) | Gain $G_\mu$ at $\xi_{\mathrm{out}}=4$ ($+6\ \mathrm{dB}$) | Fidelity vs. Noise-Reduction Profile |
 |---:|---:|---:|---|

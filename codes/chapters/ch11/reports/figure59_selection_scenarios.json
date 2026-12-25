@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_sha256": "88692f60a034fe8e6ee82da79a009350c502571a516cfe4ed11077e034b4be69",
+  "script_sha256": "5173270ad143c74db8aa7f936e61acd3c9b5af155c3d84d47e0dcff71c878529",
   "audio_manifest_sha256": "a867c6473bc0aa3272b80175c9437b321b11b707e65cd6b6ee03a17283e08c1b",
   "scope": "mathematical tones; scenario-weighted NMSE, not pooled reference energy or mean dB",
   "integer_pcm": {

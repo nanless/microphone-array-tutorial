@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 17 · Appendix B: Literature Map, Triage & Exercises · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="15e2a54e683e"><style>
+<meta name="source-digest" content="a37dfb5e820e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -592,7 +592,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td>Panoramic audiovisual input for MCoRec; one multichannel wearable for ECHI</td>
 <td>Recorded conversations</td>
 <td>Conversation transcription and clustering / low-latency hearing enhancement</td>
-<td><a href="https://www.chimechallenge.org/challenges/chime9/task1/rules">MCoRec</a> averages $(\mathrm{WER}+1-F_1)/2$ over speakers, using each speaker’s conversation-clustering $F_1$. <a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">ECHI</a> ranks systems by listening tests on the sum of three enhanced streams</td>
+<td><a href="https://www.chimechallenge.org/challenges/chime9/task1/rules">MCoRec</a> averages $(\mathrm{WER}+1-F_1)/2$ over speakers, using each speaker's conversation-clustering $F_1$. <a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">ECHI</a> ranks systems by listening tests on the sum of three enhanced streams</td>
 </tr>
 <tr>
 <td><strong>LibriCSS</strong></td>
@@ -1118,8 +1118,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td>§2.4</td>
 </tr>
 <tr>
-<td>$d_c = 0.057\sqrt{QV/T_{60}}$</td>
-<td>Critical distance where direct and reverberant energies match; $Q$ is source directivity factor ($Q=1$ for omnidirectional source)</td>
+<td>$d_c = 0.057\sqrt{Q_{\mathrm{dir}}V/T_{60}}$</td>
+<td>Critical distance where direct and reverberant energies match; $Q_{\mathrm{dir}}$ is source directivity factor ($Q_{\mathrm{dir}}=1$ for omnidirectional source)</td>
 <td>§2.4</td>
 </tr>
 <tr>
@@ -1278,8 +1278,8 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td><a href="15_target-extraction-diarization.html#sec-15-2">§15.2</a>, <a href="15_target-extraction-diarization.html#sec-15-3">§15.3</a></td>
 </tr>
 <tr>
-<td>$\mathrm{DER}=\dfrac{\sum_t(E_{\mathrm{miss}}+E_{\mathrm{FA}}+E_{\mathrm{conf}}^{(\pi^\star)})}{\sum_t N_{\mathrm{ref}}(t)}$; $m_{k,t}^{\mathrm{tar}}=\gamma_{k,t}\prod_{j\ne k}(1-\gamma_{j,t})$</td>
-<td>Diarization Error Rate (requires positive reference speaker time and can exceed $100\%$ under heavy false alarms, Eqs. (15-23)–(15-24)) and the simplified GSS target-only weight (Eq. (15-27)). The weight reduces the influence of overlap on the target covariance. It gives a joint probability when activities are independent given the observations.</td>
+<td>$\mathrm{DER}=\dfrac{\sum_t(E_{\mathrm{miss}}+E_{\mathrm{FA}}+E_{\mathrm{conf}}^{(\pi^\star)})}{\sum_t N_{\mathrm{ref}}(t)}$; $m_{c,\ell}^{\mathrm{tar}}=\gamma_{c,\ell}\prod_{j\ne c}(1-\gamma_{j,\ell})$</td>
+<td>Diarization Error Rate (requires positive reference speaker time and can exceed $100\%$ under heavy false alarms; DER is defined in Eq. (15-23) and the single-label overlap miss lower bound in Eq. (15-24)) and the simplified GSS target-only weight (Eq. (15-27)). The weight reduces the influence of overlap on the target covariance. It gives a joint probability when activities are independent given the observations.</td>
 <td><a href="15_target-extraction-diarization.html#sec-15-4">§15.4</a>, <a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a></td>
 </tr>
 </tbody>
@@ -1401,7 +1401,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 <li>
 <p>Use Sabine's formula to estimate reverberation time $T_{60}$ and critical distance $d_c$ of your room, and determine whether a $3$ m pickup distance sits in the direct-sound-dominated or reverberation-dominated zone.</p>
 <p><strong>Reference example</strong>: For an ordinary living room of length $5$ m, width $4$ m, and height $2.8$ m, volume is $V=5\times4\times2.8=56\ \mathrm{m^3}$ and six-surface area is $S=2(5\times4+5\times2.8+4\times2.8)=90.4\ \mathrm{m^2}$. Approximating uniform average absorption $\bar\alpha=0.2$ gives equivalent absorption area $A=\bar\alpha S=18.08\ \mathrm{m^2}$ and Sabine $T_{60}=0.161V/A=0.161\times56/18.08\approx0.499$ s.</p>
-<p>Approximating an omnidirectional talker ($Q=1$), $d_c=0.057\sqrt{QV/T_{60}}=0.057\sqrt{56/0.499}\approx0.604$ m. A $3$ m pickup range sits well beyond $d_c$ deep inside the reverberation-dominated zone under diffuse assumptions (high-frequency mouth directivity $Q>1$ scales $d_c$ outward by $\sqrt{Q}$). Real rooms exhibit localized furniture absorption and line-of-sight occlusion, so hand estimates provide order-of-magnitude guidance rather than replacing acoustic measurements.</p>
+<p>Approximating an omnidirectional talker ($Q_{\mathrm{dir}}=1$), $d_c=0.057\sqrt{Q_{\mathrm{dir}}V/T_{60}}=0.057\sqrt{56/0.499}\approx0.604$ m. A $3$ m pickup range sits well beyond $d_c$ deep inside the reverberation-dominated zone under diffuse assumptions (high-frequency mouth directivity $Q_{\mathrm{dir}}>1$ scales $d_c$ outward by $\sqrt{Q_{\mathrm{dir}}}$). Real rooms exhibit localized furniture absorption and line-of-sight occlusion, so hand estimates provide order-of-magnitude guidance rather than replacing acoustic measurements.</p>
 </li>
 </ol>
 <p><strong>Chapter 3 (Array Geometry)</strong></p>
@@ -2167,7 +2167,7 @@ P_{\mathrm{dist}}^{(s)}
 &=10\log_{10}\!\left(
 \frac{P_{\mathrm{tar}}}{P_{\mathrm{dist}}^{(s)}}\right).
 \end{aligned}\tag{17-14}$$</p>
-<p>Compute: (1) compare stage-by-stage $\mathrm{SINR}_{\mathrm{dB}}$ between "wrongly tuning downstream WPE ($0.20$ reverb retention) + 2-mic MVDR ($0.50$ diffuse/noise factor) while upstream AEC delay is unlocked ($\mathrm{ERLE} = 0\ \mathrm{dB}$) on a speaker near the target bearing" versus "fixing upstream linear AEC first ($\mathrm{ERLE} = 20\ \mathrm{dB}$), followed by MIMO-WPE ($0.20$ retention) + 4-mic MVDR ($0.25$ factor across disturbances)"; (2) when the measured values are <code>sro_ppm = 80</code>, <code>overlap_speech_ratio = 0.24</code>, and <code>der_percent = 32</code>, use this exercise’s six specified diagnostic rules to determine which module to inspect first.</p>
+<p>Compute: (1) compare stage-by-stage $\mathrm{SINR}_{\mathrm{dB}}$ between "wrongly tuning downstream WPE ($0.20$ reverb retention) + 2-mic MVDR ($0.50$ diffuse/noise factor) while upstream AEC delay is unlocked ($\mathrm{ERLE} = 0\ \mathrm{dB}$) on a speaker near the target bearing" versus "fixing upstream linear AEC first ($\mathrm{ERLE} = 20\ \mathrm{dB}$), followed by MIMO-WPE ($0.20$ retention) + 4-mic MVDR ($0.25$ factor across disturbances)"; (2) when the measured values are <code>sro_ppm = 80</code>, <code>overlap_speech_ratio = 0.24</code>, and <code>der_percent = 32</code>, use this exercise's six specified diagnostic rules to determine which module to inspect first.</p>
 <p><strong>Reference solution</strong>:</p>
 <p><strong>Step 1: Stage-by-stage power ledger comparison</strong>. Raw input disturbance is $P_{\mathrm{dist}}^{(0)} = 10.0 + 0.50 + 0.01 = 10.51$ ($95.15\%$ echo), giving baseline $\mathrm{SINR} = 10\log_{10}(1 / 10.51) \approx -10.22\ \mathrm{dB}$ (verified by the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/diagnostic_roadmap.py">diagnostic roadmap core</a> and <code>E17-13</code>):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Triage Stage / Residual Echo)" aria-description="Scrollable horizontally"><table>
@@ -2225,10 +2225,10 @@ P_{\mathrm{dist}}^{(s)}
 </tbody>
 </table></div>
 <p>Echo accounts for over $95\%$ of the initial interference. In the downstream-only case, WPE and the beamformer reduce reverberation power to one tenth and halve sensor-noise power while echo power remains $10$. The total drops from $10.51$ to $10.055$, a $+0.19\,\mathrm{dB}$ gain in SINR. The $20\,\mathrm{dB}$ AEC attenuation specified for the second path raises SINR by $+12.36\,\mathrm{dB}$ to $+2.15\,\mathrm{dB}$. Late reverb then accounts for $0.50/0.61\approx82.0\%$ of the interference. With the specified WPE and four-microphone MVDR factors, the final SINR is $10\log_{10}(400/21)\approx+12.80\,\mathrm{dB}$. The difference between the two final outputs is $10\log_{10}(4022/21)\approx22.82\,\mathrm{dB}$.</p>
-<p><strong>Step 2: Upstream-first order for this exercise’s six diagnostic rules</strong>. The supplied measurements trigger the clock check (<code>sro_ppm = 80 &gt; 5</code>) and the overlap check (<code>0.24 &gt; 0.10</code> and <code>der_percent = 32 &gt; 20</code>). The clock check takes priority in this exercise. The six rules use the measurements available. If none fires and some measurements are missing, the result is insufficient telemetry.</p>
+<p><strong>Step 2: Upstream-first order for this exercise's six diagnostic rules</strong>. The supplied measurements trigger the clock check (<code>sro_ppm = 80 &gt; 5</code>) and the overlap check (<code>0.24 &gt; 0.10</code> and <code>der_percent = 32 &gt; 20</code>). The clock check takes priority in this exercise. The six rules use the measurements available. If none fires and some measurements are missing, the result is insufficient telemetry.</p>
 <ol>
-<li><strong>Hardware clock &amp; bus synchronization (§10.2, §13.15)</strong>: SRO-induced cross-node phase drift grows with frequency and elapsed time. The exercise’s $80\ \mathrm{ppm}$ exceeds its $5\ \mathrm{ppm}$ check threshold, so inspect shared sampling clocks or continuous resampling first (<code>clock_sro_drift</code>), then assess spatial covariance, IPD, and GSS coherence using the residual drift and statistical window;</li>
-<li><strong>Active hear-through electroacoustic latency (§14.10)</strong>: Check relative electronic/direct-path delay and gain/phase against the exercise’s $100\ \mu\mathrm{s}$ budget. Equal-gain, initially in-phase paths separated by $2000\ \mu\mathrm{s}$ have their first cancellation zero at $250\ \mathrm{Hz}$. Finite post-gain cannot restore that exactly cancelled output component; changing the electronic branch’s gain, phase, or relative delay changes the cancellation itself;</li>
+<li><strong>Hardware clock &amp; bus synchronization (§10.2, §13.15)</strong>: SRO-induced cross-node phase drift grows with frequency and elapsed time. The exercise's $80\ \mathrm{ppm}$ exceeds its $5\ \mathrm{ppm}$ check threshold, so inspect shared sampling clocks or continuous resampling first (<code>clock_sro_drift</code>), then assess spatial covariance, IPD, and GSS coherence using the residual drift and statistical window;</li>
+<li><strong>Active hear-through electroacoustic latency (§14.10)</strong>: Check relative electronic/direct-path delay and gain/phase against the exercise's $100\ \mu\mathrm{s}$ budget. Equal-gain, initially in-phase paths separated by $2000\ \mu\mathrm{s}$ have their first cancellation zero at $250\ \mathrm{Hz}$. Finite post-gain cannot restore that exactly cancelled output component; changing the electronic branch's gain, phase, or relative delay changes the cancellation itself;</li>
 <li><strong>Micro-aperture turbulent wind overload (§14.8, §14.9)</strong>: In this exercise, low-frequency coherence below $0.25$ with a recorded level above $-15\,\mathrm{dB}$ prompts a wind check. Inspect the low-frequency waveform and overload before comparing high-pass filtering, array weighting, or an inner-mic cue;</li>
 <li><strong>Linear AEC loopback &amp; bulk delay alignment (§6.1, §6.4, §6.9)</strong>: Check the reference tap, alignment, and loudspeaker clipping when far-end activity exceeds $0.10$ and measured far-end single-talk ERLE is below $10\,\mathrm{dB}$, or when the absolute reference delay error exceeds $2\,\mathrm{ms}$;</li>
 <li><strong>MIMO-WPE protection delay &amp; tap length (§7.2, §7.6)</strong>: The exercise prompts a WPE check when $T_{60}>0.40\,\mathrm{s}$ and either DRR is below $0\,\mathrm{dB}$ or $\Delta$ is below two frames. Convert frame counts to time and check delay and filter length against the early reflections and late tail;</li>

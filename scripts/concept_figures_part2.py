@@ -375,14 +375,14 @@ def fig102_bss_hierarchy() -> plt.Figure:
         draw_icon_fn: Callable[[float, float], None],
     ) -> None:
         _card(ax, cx, cy, w, h, "", fc="white", ec=ec, lw=1.45, radius=0.14, zorder=3)
-        hdr_h = 0.38
-        hdr_y = cy + h / 2.0 - hdr_h / 2.0 - 0.06
+        hdr_h = 0.34
+        hdr_y = cy + h / 2.0 - hdr_h / 2.0 - 0.05
         _card(
             ax, cx, hdr_y, w - 0.14, hdr_h, title,
             fc=ec, ec=ec, tc="white", fontsize=9.6, fontweight="semibold", radius=0.08, zorder=4,
         )
-        foot_h = 0.35
-        foot_y = cy - h / 2.0 + foot_h / 2.0 + 0.06
+        foot_h = 0.31
+        foot_y = cy - h / 2.0 + foot_h / 2.0 + 0.05
         _card(
             ax, cx, foot_y, w - 0.16, foot_h, premise,
             fc=fc, ec="none", tc=ec, fontsize=9.5, fontweight="semibold", radius=0.07, zorder=4,
@@ -394,30 +394,30 @@ def fig102_bss_hierarchy() -> plt.Figure:
     # --- Node 1 (Row 1, Col 1): FD-ICA -> AuxIVA / OverIVA ---
     def _icon_iva(cx: float, cy: float) -> None:
         # Left: 3 uncoupled freq bars (FD-ICA) -> arrow -> Right: coupled vector box (AuxIVA)
-        for dy in (0.18, 0.0, -0.18):
+        for dy in (0.16, 0.0, -0.16):
             ax.plot([cx - 1.32, cx - 0.98], [cy + dy, cy + dy], color=C_BLUE, lw=1.6, zorder=5)
         _arrow(ax, (cx - 0.94, cy), (cx - 0.68, cy), color=C_MUTED, lw=1.1, ms=7.0, zorder=5)
-        _card(ax, cx - 0.42, cy, 0.44, 0.54, "", fc=TINT_GREEN, ec=C_GREEN, lw=1.15, radius=0.07, zorder=4)
-        for dy in (0.14, 0.0, -0.14):
+        _card(ax, cx - 0.42, cy, 0.44, 0.48, "", fc=TINT_GREEN, ec=C_GREEN, lw=1.15, radius=0.07, zorder=4)
+        for dy in (0.12, 0.0, -0.12):
             ax.plot([cx - 0.56, cx - 0.28], [cy + dy, cy + dy], color=C_GREEN, lw=1.35, zorder=5)
-        ax.text(cx + 0.66, cy + 0.14, "逐频→跨频 $r_n$", ha="center", va="center", fontsize=9.5, color=C_BLUE, fontweight="semibold", zorder=5)
-        ax.text(cx + 0.66, cy - 0.16, "耦合消排列", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+        ax.text(cx + 0.66, cy + 0.13, "逐频→跨频 $r_n$", ha="center", va="center", fontsize=9.5, color=C_BLUE, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.66, cy - 0.15, "耦合消排列", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
-        4.12, 2.40, 3.08, 1.66,
+        4.12, 2.40, 3.08, 1.44,
         "FD-ICA → AuxIVA", "方阵 $M=N$ · OverIVA $M>N$", C_BLUE, TINT_BLUE, _icon_iva,
     )
 
     # --- Node 2 (Row 2, Col 2 left): ILRMA ---
     def _icon_ilrma(cx: float, cy: float) -> None:
-        _card(ax, cx - 1.14, cy, 0.40, 0.54, "$\\mathbf{B}$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
+        _card(ax, cx - 1.14, cy, 0.40, 0.48, "$\\mathbf{B}$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
         ax.text(cx - 0.78, cy, "×", ha="center", va="center", fontsize=10.0, color=C_MAIN, zorder=5)
-        _card(ax, cx - 0.38, cy, 0.52, 0.38, "$\\mathbf{H}$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
-        ax.text(cx + 0.70, cy + 0.14, "低秩 NMF 谱", ha="center", va="center", fontsize=9.5, color=C_ORANGE, fontweight="semibold", zorder=5)
-        ax.text(cx + 0.70, cy - 0.16, "+ 秩一空间", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+        _card(ax, cx - 0.38, cy, 0.52, 0.36, "$\\mathbf{H}$", fc=TINT_ORANGE, ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.05, zorder=4)
+        ax.text(cx + 0.70, cy + 0.13, "低秩 NMF 谱", ha="center", va="center", fontsize=9.5, color=C_ORANGE, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.70, cy - 0.15, "+ 秩一空间", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
-        6.98, 4.30, 3.04, 1.66,
+        6.98, 4.30, 3.04, 1.44,
         "ILRMA", "正定 $M=N$ · 秩一混合", C_ORANGE, TINT_ORANGE, _icon_ilrma,
     )
 
@@ -428,42 +428,42 @@ def fig102_bss_hierarchy() -> plt.Figure:
                 cell_fc = C_PURPLE if r == c else "#D7C3E0"
                 ax.add_patch(
                     Rectangle(
-                        (cx - 1.18 + c * 0.21, cy - 0.26 + (2 - r) * 0.18),
+                        (cx - 1.18 + c * 0.21, cy - 0.23 + (2 - r) * 0.16),
                         0.17,
-                        0.15,
+                        0.135,
                         facecolor=cell_fc,
                         edgecolor="white",
                         lw=0.55,
                         zorder=4,
                     )
                 )
-        ax.text(cx + 0.45, cy + 0.14, "满秩 $\\mathbf{H}_{nf}$ + NMF", ha="center", va="center", fontsize=9.5, color=C_PURPLE, fontweight="semibold", zorder=5)
-        ax.text(cx + 0.45, cy - 0.16, "适配混响与欠定", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+        ax.text(cx + 0.45, cy + 0.13, "满秩 $\\mathbf{H}_{nf}$ + NMF", ha="center", va="center", fontsize=9.5, color=C_PURPLE, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.45, cy - 0.15, "适配混响与欠定", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
-        10.52, 4.30, 3.08, 1.66,
+        10.52, 4.30, 3.08, 1.44,
         "MNMF / FastMNMF", "满秩协方差 · 支持 $M<N$", C_PURPLE, TINT_PURPLE, _icon_mnmf,
     )
 
     # --- Node 4 (Row 3, Col 3): cACGMM / GSS ---
     def _icon_gss(cx: float, cy: float) -> None:
-        circ = Circle((cx - 0.86, cy), 0.28, facecolor=TINT_GREEN, edgecolor=C_GREEN, lw=1.0, zorder=4)
+        circ = Circle((cx - 0.86, cy), 0.25, facecolor=TINT_GREEN, edgecolor=C_GREEN, lw=1.0, zorder=4)
         ax.add_patch(circ)
         ax.scatter(
-            [cx - 1.00, cx - 0.93, cx - 0.95],
-            [cy + 0.12, cy + 0.18, cy + 0.06],
+            [cx - 0.99, cx - 0.92, cx - 0.94],
+            [cy + 0.10, cy + 0.16, cy + 0.05],
             s=12, color=C_BLUE, zorder=5,
         )
         ax.scatter(
-            [cx - 0.73, cx - 0.67, cx - 0.77],
-            [cy - 0.10, cy - 0.15, cy - 0.17],
+            [cx - 0.74, cx - 0.69, cx - 0.78],
+            [cy - 0.09, cy - 0.13, cy - 0.15],
             s=12, color=C_RED, zorder=5,
         )
-        ax.text(cx + 0.42, cy + 0.14, "方向聚类软掩码", ha="center", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold", zorder=5)
-        ax.text(cx + 0.42, cy - 0.16, "驱动 MVDR 波束", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+        ax.text(cx + 0.42, cy + 0.13, "方向聚类软掩码", ha="center", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.42, cy - 0.15, "驱动 MVDR 波束", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
-        10.52, 6.20, 3.08, 1.66,
+        10.52, 6.20, 3.08, 1.44,
         "cACGMM / GSS", "多麦 $M\\geq 2$ · 活动导引", C_GREEN, TINT_GREEN, _icon_gss,
     )
 
@@ -481,46 +481,46 @@ def fig102_bss_hierarchy() -> plt.Figure:
                 cell_fc = C_BLUE if v > 0.6 else ("#9AB8D4" if v > 0.35 else TINT_BLUE)
                 ax.add_patch(
                     Rectangle(
-                        (cx - 1.20 + c * 0.17, cy - 0.26 + (3 - r) * 0.14),
+                        (cx - 1.20 + c * 0.17, cy - 0.23 + (3 - r) * 0.125),
                         0.14,
-                        0.12,
+                        0.105,
                         facecolor=cell_fc,
                         edgecolor="white",
                         lw=0.4,
                         zorder=4,
                     )
                 )
-        ax.text(cx + 0.46, cy + 0.14, "深度掩码 / 复谱", ha="center", va="center", fontsize=9.5, color=C_BLUE, fontweight="semibold", zorder=5)
-        ax.text(cx + 0.46, cy - 0.16, "联合神经波束", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+        ax.text(cx + 0.46, cy + 0.13, "深度掩码 / 复谱", ha="center", va="center", fontsize=9.5, color=C_BLUE, fontweight="semibold", zorder=5)
+        ax.text(cx + 0.46, cy - 0.15, "联合神经波束", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     _method_node(
-        14.08, 6.20, 3.08, 1.66,
+        14.08, 6.20, 3.08, 1.44,
         "神经掩码 / TF-GridNet", "单/多麦 $M\\geq 1$ · 数据驱动", C_BLUE, TINT_BLUE, _icon_tfmask,
     )
 
     # --- Node 6 (Row 4, Col 4): End-to-End Waveform ---
     def _icon_e2e(cx: float, cy: float) -> None:
         t_in = np.linspace(0.0, 1.0, 48)
-        y_mix = 0.14 * np.sin(2 * np.pi * 2.5 * t_in) + 0.09 * np.sin(2 * np.pi * 6.0 * t_in)
+        y_mix = 0.13 * np.sin(2 * np.pi * 2.5 * t_in) + 0.08 * np.sin(2 * np.pi * 6.0 * t_in)
         ax.plot(cx - 1.28 + 0.76 * t_in, cy + y_mix, color=C_CHARCOAL, lw=1.05, zorder=5)
         _arrow(ax, (cx - 0.48, cy), (cx - 0.18, cy), color=C_RED, lw=1.2, ms=7.8, zorder=5)
-        y_s1 = 0.09 * np.sin(2 * np.pi * 2.5 * t_in)
-        y_s2 = 0.09 * np.sin(2 * np.pi * 5.0 * t_in)
-        ax.plot(cx - 0.12 + 0.72 * t_in, cy + 0.14 + y_s1, color=C_BLUE, lw=1.1, zorder=5)
-        ax.plot(cx - 0.12 + 0.72 * t_in, cy - 0.14 + y_s2, color=C_RED, lw=1.1, zorder=5)
+        y_s1 = 0.08 * np.sin(2 * np.pi * 2.5 * t_in)
+        y_s2 = 0.08 * np.sin(2 * np.pi * 5.0 * t_in)
+        ax.plot(cx - 0.12 + 0.72 * t_in, cy + 0.13 + y_s1, color=C_BLUE, lw=1.1, zorder=5)
+        ax.plot(cx - 0.12 + 0.72 * t_in, cy - 0.13 + y_s2, color=C_RED, lw=1.1, zorder=5)
         ax.text(cx + 1.04, cy, "波形\n直出", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold", linespacing=1.12, zorder=5)
 
     _method_node(
-        14.08, 8.10, 3.08, 1.66,
+        14.08, 8.10, 3.08, 1.44,
         "端到端波形（TasNet）", "单/多麦 $M\\geq 1$ · 强依赖数据", C_RED, TINT_RED, _icon_e2e,
     )
 
     # Clean progression arrows along the 2D staircase
-    _arrow(ax, (5.68, 2.95), (6.15, 3.45), color=C_ORANGE, lw=1.6, ms=10.5, zorder=5)
+    _arrow(ax, (5.68, 2.95), (6.15, 3.56), color=C_ORANGE, lw=1.6, ms=10.5, zorder=5)
     _arrow(ax, (8.52, 4.30), (8.95, 4.30), color=C_PURPLE, lw=1.6, ms=10.5, zorder=5)
-    _arrow(ax, (10.52, 5.15), (10.52, 5.35), color=C_GREEN, lw=1.6, ls="--", ms=10.5, zorder=5)
+    _arrow(ax, (10.52, 5.04), (10.52, 5.46), color=C_GREEN, lw=1.6, ls="--", ms=10.5, zorder=5)
     _arrow(ax, (12.08, 6.20), (12.52, 6.20), color=C_BLUE, lw=1.6, ms=10.5, zorder=5)
-    _arrow(ax, (14.08, 7.05), (14.08, 7.25), color=C_RED, lw=1.6, ms=10.5, zorder=5)
+    _arrow(ax, (14.08, 6.94), (14.08, 7.36), color=C_RED, lw=1.6, ms=10.5, zorder=5)
 
     # Generous upper-left takeaway card (cleanly inside open quadrant, zero overflow)
     _card(
@@ -528,7 +528,7 @@ def fig102_bss_hierarchy() -> plt.Figure:
         7.35,
         8.10,
         9.15,
-        1.56,
+        1.44,
         "二维演进规律与工程选型\n• 左下区（免训练统计）：可解释、零域外失真，但受源数与混响制约\n• 右上区（掩码/端到端）：单麦与重度重叠更强，但依赖训练域覆盖",
         fc="white",
         ec=C_BORDER,

@@ -433,6 +433,7 @@ def main(argv: list[str] | None = None) -> int:
         EXERCISES,
         run_experiments,
         argv=argv,
+        chapter_label_en='Chapter 13: Distributed Wireless Microphone Arrays',
     )
 
 

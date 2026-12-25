@@ -115,7 +115,7 @@
 .venv/bin/python scripts/make_real_audio_clinic.py --check
 ```
 
-若需从开放许可上游重拉真实音频听诊室素材并重建 `assets/real_audio_clinic/`，先运行 `fetch_real_audio_sources.py` 将 20 个原始文件下载到仓库外缓存目录（默认 `/tmp/masp_real_audio_cache`），再运行 `make_real_audio_clinic.py`：
+若需从开放许可上游重拉真实音频听诊室素材并重建 `assets/real_audio_clinic/`，先运行 `fetch_real_audio_sources.py` 将 20 个原始文件下载到仓库外缓存目录（默认 `/tmp/masp_real_audio_cache`；其中 17 项直接用于当前 12 组 53 段听诊音频，其余 3 项 `hrir_060`、`hrir_330`、`rir_medium_8ch` 为同批次缓存预留、当前未直接引用），再运行 `make_real_audio_clinic.py`：
 
 ```bash
 .venv/bin/python scripts/fetch_real_audio_sources.py          # 拉取 20 个开放许可原始文件到外部缓存
@@ -157,8 +157,8 @@
 | `../codes/chapters/appendix_b/examples/room_srp_exercise.py` | `--check` 核几何与 Sabine 输入；`--run` 用 `pyroomacoustics==0.10.0` 实算六位置 RIR、$T_{60}$、DRR 与 SRP-PHAT（拒绝覆盖已有目录） | `appendix_b/room_audio/` 的 18 WAV、清单、`ROOM_RESULTS.png` 与 `RESULTS.json` |
 | `../codes/chapters/ch08/examples/gss_teaching_demo.py`、`../codes/chapters/ch09/examples/moving_source_audio.py` | 分别生成受控 GSS 教学链与自由场连续移动双麦音频（纯合成） | `ch08/gss_audio/`（5 WAV + `STATE.npz`）；`ch09/moving_audio/`（3 WAV + 清单） |
 | `../codes/chapters/ch02/examples/prepare_real_recordings.py` | 默认及 `--check` 离线只读；`--prepare` 从本地缓存重建；`--download` 显式下载约 99 MB 归档并重建 | `ch02/real_audio/`（4 WAV、清单、CC BY-SA 3.0 署名与许可） |
-| `fetch_real_audio_sources.py` | 按精确 URL 与 HTTP Range 从 AISHELL-3（Apache-2.0）、LibriSpeech `test-clean`（CC-BY-4.0）、OpenSLR SLR28 `RIRS_NOISES`（Apache-2.0）与 SADIE II D2/KU100（Apache-2.0）抓取 20 个原始真实语音/RIR/噪声/HRIR 到外部缓存目录（默认 `/tmp/masp_real_audio_cache`，支持 `--cache-dir`、`--check`） | 外部缓存目录原始文件与摘要清单（不写入 Git 仓库） |
-| `make_real_audio_clinic.py` | 12 组 53 段真实音频听诊室构建与核验流水线（`--check` 只读核验，支持 `--cache-dir`、`--out-dir`），复用各章纯 NumPy 核心核生成双站共享演示素材 | `assets/real_audio_clinic/`（53 段 16 kHz / 16-bit WAV、53 张 `1200×510` 双栏波形语谱图 WebP、`MANIFEST.json`、`NOTICE.txt` 与双份许可全文） |
+| `fetch_real_audio_sources.py` | 按精确 URL 与 HTTP Range 从 AISHELL-3（Apache-2.0）、LibriSpeech `test-clean`（CC-BY-4.0）、OpenSLR SLR28 `RIRS_NOISES`（Apache-2.0）与 SADIE II D2/KU100（Apache-2.0）抓取 20 个原始真实语音/RIR/噪声/HRIR 到外部缓存目录（其中 17 项直接用于当前 12 组 53 段听诊音频，其余 3 项 `hrir_060`、`hrir_330`、`rir_medium_8ch` 为同批次缓存预留；默认 `/tmp/masp_real_audio_cache`，支持 `--cache-dir`、`--check`） | 外部缓存目录原始文件与摘要清单（不写入 Git 仓库） |
+| `make_real_audio_clinic.py` | 12 组 53 段真实音频听诊室构建与核验流水线（`--check` 只读核验、`--refresh-manifest` 仅在校验既有 WAV/WebP 字节完全不变后刷新 `MANIFEST.json` 与 `NOTICE.txt`，支持 `--cache-dir`、`--out-dir`），复用各章纯 NumPy 核心核生成双站共享演示素材 | `assets/real_audio_clinic/`（53 段 16 kHz / 16-bit WAV、53 张 `1200×510` 双栏波形语谱图 WebP、`MANIFEST.json`、`NOTICE.txt` 与双份许可全文） |
 | `labs/build_labs.py`、`labs/core/`、`labs/*_lab.js` | 将 `labs/core/{lab_dsp.js,lab_style.css,lab_ui.js}` 与 5 个专题实验脚本（`doa`、`aec`、`wpe`、`tracking`、`pipeline`）打包为零依赖单文件双语 HTML（支持 `--check` 只读逐字节核验与 `--lab <id>`）；与同目录 4 麦入门实验 `array-lab.html`（配套 `export-lab.mjs`）共同组成全书 6 个浏览器交互声学实验室 | `assets/readme/lab/{doa,aec,wpe,tracking,pipeline}-lab.html` |
 | `build_site.py` | 构建中文静态站：21 篇当前教程（导读 + 入门前哨 + 16 章正文 + 3 篇附录）+ 8 个旧路径兼容页 + 7 篇研究页（1 篇导读 + 6 篇专题手册，共 36 HTML），按独立清单核验并复制媒体，同步导出 `site/assets/` 运行时与交互索引，在线加载 MathJax | `site/` 网页、媒体副本与 `site/assets/` |
 | `build_site_en.py` | 构建英文静态站：从 `chapters_en/` 与 `research_en/` 生成 36 个英文 HTML（21 篇当前教程 + 8 个旧路径兼容页 + 7 篇研究页），引用 `../figures_en/`、导出 `site_en/assets/` 并复用 `../site/` 与 `../assets/real_audio_clinic/` 音频 | `site_en/` 英文网页与 `site_en/assets/` |

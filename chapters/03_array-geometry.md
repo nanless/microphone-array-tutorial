@@ -467,7 +467,7 @@ B_{\mathrm{ring}}(\Delta\theta,\phi_{\mathrm{el}})
 &\approx\frac{2x_{\mathrm{hp}}}{\pi}
 \frac{\lambda}{D\cos\phi_{\mathrm{el}}}
 \approx\frac{0.717\,\lambda}{D\cos\phi_{\mathrm{el}}}
-\quad(\text{弧度,}D\cos\phi_{\mathrm{el}}\gg\lambda).
+\quad(\mathrm{rad},\; D\cos\phi_{\mathrm{el}}\gg\lambda).
 \end{aligned}$$
 
 式中 $x_{\mathrm{hp}}\approx1.1264$ 是 $J_0(x)=1/\sqrt{2}$ 的正根。直接反解 $2\kappa r\sin(\Delta\theta/2)=x_{\mathrm{hp}}$ 得水平主瓣 $1\ \mathrm{kHz}$ 为 $220.28^\circ$、$4\ \mathrm{kHz}$ 为 $47.31^\circ$，与 6 麦离散值吻合到 $0.05^\circ$ 以内；同时 $J_0$ 第一旁瓣电平达 $|J_0(3.8317)|\approx0.4028$（**$-7.90\ \mathrm{dB}$**），高于均匀线阵的 $-13.26\ \mathrm{dB}$，因为阵元全集中在了外缘。
@@ -645,21 +645,30 @@ $$\begin{aligned}
 
 Pal 与 Vaidyanathan 的解析结构稀疏阵则给出了任意阵元数的闭式连续滞后半跨度 $L$：覆盖 $[-L,L]$ 共 $2L+1$ 个无洞连续滞后，经空间平滑映射为 $(L+1)\times(L+1)$ 半正定虚拟协方差（具体构造见 §3.3.2 与章末 [E03-07](#e03-07)）后，子空间方法最多可分辨 $L$ 个互不相关声源。先明确两组结构整数参数：两级嵌套阵用 $N_1,N_2\ge1$ 分别记内层密集子阵与外层稀疏子阵的阵元数；互质阵用一对满足 $\gcd(M_1,M_2)=1$ 且 $1<M_1<M_2$ 的互质正整数 $M_1,M_2$ 决定两套子阵的步长与阵元数：
 
-$$\begin{aligned}
-&\text{两级嵌套阵:}\\
-&\quad S_1=\{0,\dots,N_1-1\},\quad
-S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
-&\quad M=N_1+N_2,\qquad
-L=N_2(N_1+1)-1,\\
-&\text{原型互质阵:}\\
-&\quad S_p=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
-&\quad M=M_1+M_2-1,\qquad
-L_p=M_1+M_2-1,\\
-&\text{扩展互质阵:}\\
-&\quad S_e=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
-&\quad M_e=2M_1+M_2-1,\qquad
-L_e=M_1M_2+M_1-1.
-\end{aligned}$$
+- **两级嵌套阵**：
+
+    $$\begin{aligned}
+    S_1&=\{0,\dots,N_1-1\},\qquad
+    S_2=\{m(N_1+1)-1\}_{m=1}^{N_2},\\
+    M&=N_1+N_2,\qquad
+    L=N_2(N_1+1)-1.
+    \end{aligned}$$
+
+- **原型互质阵**：
+
+    $$\begin{aligned}
+    S_p&=\{mM_2\}_{m=0}^{M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
+    M&=M_1+M_2-1,\qquad
+    L_p=M_1+M_2-1.
+    \end{aligned}$$
+
+- **扩展互质阵**：
+
+    $$\begin{aligned}
+    S_e&=\{mM_2\}_{m=0}^{2M_1-1}\cup\{nM_1\}_{n=0}^{M_2-1},\\
+    M_e&=2M_1+M_2-1,\qquad
+    L_e=M_1M_2+M_1-1.
+    \end{aligned}$$
 
 为什么两级嵌套阵只需 $O(M)$ 颗物理麦克风就能合成 $O(M^2)$ 个连续滞后？把它想成一把“**$(N_1+1)$ 进制刻度尺**”就能一眼看穿：外层粗刻度 $p_i=m(N_1+1)-1\in S_2$ 减去内层细刻度 $p_j=r\in S_1$，得 $p_i-p_j=(m-1)(N_1+1)+(N_1-r)$，正好扫满每段宽度 $N_1+1$ 内的全部非零余数 $\{1,\dots,N_1\}$；外层粗刻度两两相减则填满全部 $(N_1+1)$ 的整数倍。
 

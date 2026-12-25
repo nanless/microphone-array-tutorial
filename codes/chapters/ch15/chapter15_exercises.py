@@ -504,6 +504,7 @@ def run_experiments() -> dict:
 
 
 CHAPTER_LABEL = "第 15 章：条件目标提取、说话人日志与视听融合"
+CHAPTER_LABEL_EN = "Chapter 15: Conditional Target Extraction, Diarization & AV Fusion"
 
 EXERCISE_ENTRIES: tuple[ExerciseEntry, ...] = (
     ExerciseEntry("E15-01", "目标沉默段 SI-SDR 奇异性与双态地板损失", "Target-Absent SI-SDR Singularity & Dual-State Loss", None),
@@ -530,7 +531,7 @@ def main(argv: list[str] | None = None) -> int:
     id_lookup_ci = {entry.exercise_id.upper(): entry.exercise_id for entry in entries}
 
     parser = argparse.ArgumentParser(
-        description=f"{CHAPTER_LABEL} — dual-track human summary & strict JSON CLI."
+        description=f"{CHAPTER_LABEL_EN} — dual-track human summary & strict JSON CLI."
     )
     parser.add_argument(
         "--list",
@@ -564,12 +565,14 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(args.threshold_db, bool) or not math.isfinite(args.threshold_db):
         raise ValueError("threshold_db must be a finite real number")
 
+    active_label = CHAPTER_LABEL_EN if args.en else CHAPTER_LABEL
+
     if args.list:
         if args.json:
             payload = serialize_strict_json(
                 {
                     "schema_version": 1,
-                    "chapter": CHAPTER_LABEL,
+                    "chapter": active_label,
                     "exercise_ids": [entry.exercise_id for entry in entries],
                     "titles": {entry.exercise_id: entry.title_zh for entry in entries},
                     "titles_en": {entry.exercise_id: entry.title_en for entry in entries},
@@ -577,7 +580,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
         else:
-            print(format_exercise_list(CHAPTER_LABEL, entries, english=args.en))
+            print(format_exercise_list(active_label, entries, english=args.en))
         return 0
 
     canonical: str | None = None
@@ -586,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         if canonical is None:
             valid = ", ".join(entry.exercise_id for entry in entries[:8])
             print(
-                f"Unknown exercise ID {args.exercise!r} for {CHAPTER_LABEL}. "
+                f"Unknown exercise ID {args.exercise!r} for {active_label}. "
                 f"Available: {valid}, ...",
                 file=sys.stderr,
             )
@@ -616,7 +619,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(
                 format_single_exercise(
-                    CHAPTER_LABEL,
+                    active_label,
                     entry_by_id[canonical],
                     canonical,
                     single_data,
@@ -631,7 +634,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         format_exercise_summary(
-            CHAPTER_LABEL,
+            active_label,
             entries,
             result["exercises"],
             english=args.en,

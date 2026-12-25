@@ -110,7 +110,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('跨章增强步骤练习（E06-11/E07-06/E08-07..08）', CHAPTER_EXERCISES, run_exercises, argv)
+    return run_chapter_cli(
+        '跨章增强步骤练习（E06-11/E07-06/E08-07..08）',
+        CHAPTER_EXERCISES,
+        run_exercises,
+        argv,
+        chapter_label_en='Cross-Chapter Enhancement Step Exercises (E06-11/E07-06/E08-07..08)',
+    )
 
 
 if __name__ == '__main__':

@@ -567,7 +567,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 5 章（波束形成与空域滤波）', CHAPTER_EXERCISES, run_exercises, argv)
+    return run_chapter_cli(
+        '第 5 章（波束形成与空域滤波）',
+        CHAPTER_EXERCISES,
+        run_exercises,
+        argv,
+        chapter_label_en='Chapter 5 (Beamforming & Spatial Filtering)',
+    )
 
 
 if __name__ == '__main__':

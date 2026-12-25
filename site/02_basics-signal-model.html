@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 2 章 · 声音到达阵列时发生了什么 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="02_basics-signal-model" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 2 章 · 声音到达阵列时发生了什么</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/02_basics-signal-model.html" data-lang-peer="../site_en/02_basics-signal-model.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 2 章 · 声音到达阵列时发生了什么</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/02_basics-signal-model.html" data-lang-peer="../site_en/02_basics-signal-model.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -487,7 +487,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 \tau_{12}&=t_1-t_2=\frac{d\sin\theta}{c},\\
 \tau_{21}&=t_2-t_1=-\frac{d\sin\theta}{c}.
 \end{aligned}$$</p>
-<p>式中 $d$ 为两麦间距（单位 $\mathrm{m}$），$\theta$ 为声源方位角，$c$ 为声速（单位 $\mathrm{m/s}$）。若只关心时差大小，可写 $|\tau_{12}|=d|\sin\theta|/c$；一旦代入需要辨别左右方向的公式，就必须保留正负号。记住一句六字口诀，就能贯穿全书不翻车：<strong>“近 → 早（$\tau\lt 0$） → 超前（$+\phi$）”</strong>——哪只麦离声源更近，声波就更早到（相对参考麦时延为负），在下一节进入频域后对应的相位就超前（正相移）。</p>
+<p>式中 $d$ 为两麦间距（单位 $\mathrm{m}$），$\theta$ 为声源方位角，$c$ 为声速（单位 $\mathrm{m/s}$）。若只关心时差大小，可写 $|\tau_{12}|=d|\sin\theta|/c$；一旦代入需要辨别左右方向的公式，就必须保留正负号。记住一句六字口诀，就能贯穿全书避免符号出错：<strong>“近 → 早（$\tau\lt 0$） → 超前（$+\phi$）”</strong>——哪只麦离声源更近，声波就更早到（相对参考麦时延为负），在下一节进入频域后对应的相位就超前（正相移）。</p>
 <p>在本节的水平面内，$\theta=0^\circ$ 对应正横方向，两麦同时收到波前，时差为零；沿两麦连线的<strong>端射方向</strong>（endfire）对应 $\theta=\pm90^\circ$，此时路程差幅值等于整个麦距 $d$，时差幅值达到最大。</p>
 <p>后文凡未另行声明的水平方位角均沿用这一约定；三维空间中的俯仰角统一记作 $\phi_{\mathrm{el}}$（从水平面朝 $+z$ 为正），阵元自身的位置角与球谐坐标极角则在各自使用处单独说明。部分文献习惯从阵列轴线起算角度，此时公式写作 $\Delta\tau=d\cos\theta/c$；两种起算零点相差 $90^\circ$，跨文献对照公式前应先核对角度零点与正方向。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig02_dsin_geometry.png"><img alt="图2 时延的几何来源与角度约定" src="../figures/fig02_dsin_geometry.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
@@ -575,9 +575,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li>反过来，对孔径 $D=1.26\ \mathrm{m}$ 的大型会议线阵，在 $1\ \mathrm{kHz}$ 下 $r_F=2\times1.26^2/0.343\approx9.26\ \mathrm{m}$。在几米宽的普通会议室里，说话人其实始终处于该线阵的近场球面波区，直接套用平面波导向矢量会产生明显的相位曲率失配。</li>
 </ul>
 <p>因此，夫琅禾费距离不是声场突变的硬分界线；采用远场平面波模型前，应按最高工作频率同时核对相位曲率尺度、距离孔径比 $r/D$、电距离 $r/\lambda$ 以及各阵元的幅度比（章末 <a href="#e02-09">E02-09</a> 将逐项列数比较）。</p>
-<p>在近讲耳机、手机通话等贴嘴场景中，还要把<strong>辐射菲涅耳近场（radiating Fresnel near field）</strong>与<strong>声学反应近场（reactive near field）</strong>区分开来。按经典孔径波场划分（Balanis，<em>Antenna Theory</em>，第 2 章），电大孔径的辐射菲涅耳区大致落在 $0.62\sqrt{D^3/\lambda} \le r \lt  2D^2/\lambda$。</p>
-<p>对声学小尺寸单极点源，借<a href="00_math-foundations.html#sec-0-2-2">第 0 章 §0.2.2</a>的复相量记号把单频外行球面波声压写作 $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$（波数 $\kappa=\omega/c=2\pi/\lambda$，完整多通道复相量模型将在 §2.3 正式展开）。由声学线性动量方程 $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$（$\rho_0$ 为空气密度，$v_r$ 为径向质点振速），对 $e^{-\mathrm{j}\kappa r}\cdot r^{-1}$ 用乘积求导法则可得：</p>
-<p>$$\begin{aligned}
+<p>在近讲耳机、手机通话等贴嘴场景中，还要把<strong>辐射菲涅耳近场（radiating Fresnel near field）</strong>与<strong>声学反应近场（reactive near field）</strong>区分开来。按经典孔径波场划分（Balanis，<em>Antenna Theory</em>，第 2 章），电大孔径的辐射菲涅耳区大致落在 $0.62\sqrt{D^3/\lambda} \le r \lt  2D^2/\lambda$；而对小尺寸单极点源，一旦进入电距离 $\kappa r = 2\pi r/\lambda \lesssim 1$（男声基频 $150\ \mathrm{Hz}$ 对应半径约 $36\ \mathrm{cm}$，$1\ \mathrm{kHz}$ 收缩至约 $5.5\ \mathrm{cm}$），质点振速里按 $1/r^2$ 衰减的近场惯性分量会迅速压过按 $1/r$ 衰减的远场行波分量。例如嘴唇贴近话筒 $r = 3\ \mathrm{cm}$、发 $f = 150\ \mathrm{Hz}$ 低音时，近场声压梯度分量竟比远场行波分量大 <strong>$12.1$ 倍</strong>（约 $+21.7\ \mathrm{dB}$）——声压梯度随 $1/r^2$ 的抬升速度远超标量声压的 $1/r$，这正是声压梯度话筒和贴嘴一阶差分阵列低频轰鸣增强的<strong>近讲效应（proximity effect）</strong>物理根源（<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3</a>将结合差分阵列进一步分析）。</p>
+<p data-track-tier="2" data-track-group="tgrp-1"><strong>[★★ 进阶选读] 流体动量方程推导近讲效应的 $12.1$ 倍来源（首遍可跳过）</strong>：若想核对上述 $1/(\kappa r)$ 比值的解析由来，可借<a href="00_math-foundations.html#sec-0-2-2">第 0 章 §0.2.2</a>的复相量记号把单频外行球面波声压写作 $p(r) = A\,e^{-\mathrm{j}\kappa r}/r$（波数 $\kappa=\omega/c=2\pi/\lambda$，完整多通道复相量模型将在 §2.3 正式展开）。由声学线性动量方程 $-\partial_r p = \mathrm{j}\omega\rho_0 v_r$（$\rho_0$ 为空气密度，$v_r$ 为径向质点振速），对 $e^{-\mathrm{j}\kappa r}\cdot r^{-1}$ 用乘积求导法则可得：</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
 -\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
 &=\left(\mathrm{j}\kappa + \frac{1}{r}\right)
 \frac{e^{-\mathrm{j}\kappa r}}{r},\\
@@ -586,17 +586,16 @@ v_r(r)
 =\frac{p(r)}{\rho_0 c}
 \left(1 - \frac{\mathrm{j}}{\kappa r}\right).
 \end{aligned}$$</p>
-<p>上式把径向质点振速拆成了两项：实数项 $1$ 对应与声压同相、按 $1/r$ 衰减的远场行波分量；虚数项 $-\mathrm{j}/(\kappa r)$ 对应与声压正交（相差 $90^\circ$）、因乘上 $p(r)\propto 1/r$ 而按 $1/r^2$ 衰减的近场惯性（反应）分量。两项幅值正好在无量纲电距离 $\kappa r = 2\pi r/\lambda = 1$（即 $r = c/(2\pi f)$）处相等。</p>
-<p>按这一尺度估算，男声基频 $150\ \mathrm{Hz}$ 处的反应近场半径宽达约 $36\ \mathrm{cm}$，而在 $1\ \mathrm{kHz}$ 处收缩至约 $5.5\ \mathrm{cm}$。算一个贴嘴近讲的具体数字就能感受到它的威力：当嘴唇距话筒 $r = 3\ \mathrm{cm} = 0.03\ \mathrm{m}$、发 $f = 150\ \mathrm{Hz}$ 低音时，电距离仅为 $\kappa r = 2\pi\times 150\times 0.03 / 343 \approx 0.0824$，倒数比值高达</p>
-<p>$$\frac{1}{\kappa r} \approx \mathbf{12.1}$$</p>
-<p>（约 $+21.7\ \mathrm{dB}$）。也就是说，在离嘴 $3\ \mathrm{cm}$ 处，低频的反应近场振速分量竟是远场行波分量的 $12.1$ 倍！声压梯度随 $1/r^2$ 的抬升速度远超标量声压的 $1/r$——这正是声压梯度话筒和贴嘴一阶差分阵列低频轰鸣增强的<strong>近讲效应（proximity effect）</strong>物理根源（<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3</a>将结合差分阵列进一步分析）。</p>
-<p><a class="figure-original" tabindex="0" href="../figures/fig03_near_far_field.png"><img alt="图3 近场与远场声场模型" src="../figures/fig03_near_far_field.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>图 3 直观对比了这两种传播模型：</p>
-<ul>
+<p data-track-tier="2" data-track-group="tgrp-1">上式把径向质点振速拆成了两项：实数项 $1$ 对应与声压同相、按 $1/r$ 衰减的远场行波分量；虚数项 $-\mathrm{j}/(\kappa r)$ 对应与声压正交（相差 $90^\circ$）、因乘上 $p(r)\propto 1/r$ 而按 $1/r^2$ 衰减的近场惯性（反应）分量。两项幅值正好在无量纲电距离 $\kappa r = 2\pi r/\lambda = 1$（即 $r = c/(2\pi f)$）处相等。代入 $r = 3\ \mathrm{cm} = 0.03\ \mathrm{m}$、$f = 150\ \mathrm{Hz}$，得电距离 $\kappa r = 2\pi\times 150\times 0.03 / 343 \approx 0.0824$，倒数比值即</p>
+<p data-track-tier="2" data-track-group="tgrp-1">$$\frac{1}{\kappa r} \approx \mathbf{12.1}$$</p>
+<p data-track-tier="2" data-track-group="tgrp-1">（约 $+21.7\ \mathrm{dB}$），印证了上文贴嘴近讲低频大幅抬升的定量结果。</p>
+<p data-track-tier="2" data-track-group="tgrp-1"><a class="figure-original" tabindex="0" href="../figures/fig03_near_far_field.png"><img alt="图3 近场与远场声场模型" src="../figures/fig03_near_far_field.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p data-track-tier="2" data-track-group="tgrp-1">图 3 直观对比了这两种传播模型：</p>
+<ul data-track-tier="2" data-track-group="tgrp-1">
 <li><strong>子图 (a) 近场球面波模型</strong>：红色星号标出阵列右上方偏轴处的近场点声源，蓝色同心圆弧为球面波前，橙色虚线标出声源到三只绿色麦克风的传播路径 $r_1>r_2>r_3$。由于距离与入射张角同时变化，三路信号既有非线性曲率时延差，又有按 $1/r_m$ 变化的幅度差，阵列响应同时依赖距离与方向。</li>
 <li><strong>子图 (b) 远场平面波模型</strong>：当声源足够遥远时，到达阵列局部的蓝色波前拉直为一组正交于红色传播箭头的平行线，波前依次扫过三只麦克风，各路幅度近似相等，通道间只留下由入射角决定的线性时延（相位差）。这正是下一节远场向量模型的物理前提。</li>
 </ul>
-<blockquote>
+<blockquote data-track-tier="2" data-track-group="tgrp-1">
 <p><strong>近场精修导引</strong>：本节先建立近场与远场的物理直觉和工程判据；接下来的 §2.3～2.6 将沿着远场平面波主干把频域模型、混响、STFT 协方差与波束指标一次讲透。含 $1/r_m$ 幅度比的完整近场球面导向矢量、二阶菲涅耳曲率展开以及端射退化情形，统一安排在本章末尾的 <strong><a href="#sec-2-7">§2.7 进阶精修</a></strong>，初次阅读可顺着主线推进，学完波束度量后再衔接精读。</p>
 </blockquote>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-2-3">2.3 信号模型：把“声音有先有后”写成数学</h2>
@@ -1139,6 +1138,7 @@ b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
 <li><a href="real_audio/demand_nriver_mean16_10s.wav">16 通道零时延平均</a><audio class="audio-sample" controls preload="none" data-audio-group="real_demand" aria-label="16 通道零时延平均" src="real_audio/demand_nriver_mean16_10s.wav">请使用上方 WAV 链接下载。</audio>（残留噪声比独立白噪预测高 <code>+4.21 dB</code>，仍清晰可闻低频流水声）</li>
 <li><a href="real_audio/demand_nriver_16ch_10s.wav">16 通道同步原始河流录音（供下载分析）</a></li>
 </ul>
+<p>试听抓手：把第一段单麦 <code>ch01</code> 与第三段 <code>mean16</code> 来回切换，先盯高频段——水花飞溅的细密嘶声在 16 麦平均后明显减弱；再把注意力转到低频段——厚重的水流轰鸣声在 <code>mean16</code> 里依然清晰保留。高频波长短、跨麦空间相关性弱容易被平均抵消，而低频波长长、跨麦同相叠加难以消去，耳朵能直接听出低频高空间相关性如何削弱理论 $10\log_{10}M$ 收益。</p>
 <p>因此面对扩散混响、交通或水流等真实环境声场，不能把电路白噪声的“$10\log_{10}M$ 降噪规律”直接套用过去。</p>
 <h3 id="sec-2-5-6">2.5.6 语音信号会改变哪些估计条件</h3>
 <p>前面推导的模型对任意窄带信号都成立，而真实人声有三条独特的时频特性，直接塑造了后续章节的算法形态：</p>

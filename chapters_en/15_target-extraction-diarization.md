@@ -6,6 +6,8 @@
 
 ## Chapter 15: Conditional Target Extraction, Multi-Channel Diarization, and Far-Field Multimodal Front-Ends
 
+> **Dual-Track Reading Guide**: Unmarked subsections form the core track—walking from clue-conditioned TSE and dual-state losses through near-field distance bubbles, DER and spatial–spectral TS-VAD, audio–visual alignment and occlusion fallback, to deployment triage. Subsections marked `[★★ Advanced]` or `[★★★ Specialized]` house speaker-embedding backbones and AF conditioning, miniature-aperture WNG collapse, two-tap causal FIR verification, the single-label overlap lower bound, TS-VAD to GSS/MVDR covariance gating, and cascaded vs. joint meeting architectures; skip them on a first pass and return on demand.
+
 <a name="sec-15-1"></a>
 
 ### 15.1 From Blind Separation to Clue-Driven Extraction: What Do We Actually Know About the Target?
@@ -159,7 +161,7 @@ AF[k,\ell]=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
 
 When direct sound arrives from $\theta_0$, the observed and predicted phase differences agree and $AF[k,\ell]\to +1$. The score measures phase agreement at a frequency. Use it with spectral or voiceprint evidence, because an off-target source can have a similar or identical phase difference.
 
-Check one $4\ \mathrm{cm}$ microphone pair at $c=343\ \mathrm{m/s}$. Put the target and interferer at $+90^\circ$ and $-90^\circ$. The phase mismatch has magnitude $4\pi f(0.04)/343$. At $250\ \mathrm{Hz}$ its cosine is about $0.934$. At $4287.5\ \mathrm{Hz}$ the mismatch reaches $2\pi$, so the score is $1$ at both directions. Chapter 3 explains the spatial aliasing behind this ambiguity.
+Check one $4\ \mathrm{cm}$ microphone pair at $c=343\ \mathrm{m/s}$. Put the target and interferer at $+90^\circ$ and $-90^\circ$. The phase mismatch has magnitude $4\pi f(0.04)/343$. At $250\ \mathrm{Hz}$ its cosine is about $0.934$. At $4287.5\ \mathrm{Hz}$ the mismatch reaches $2\pi$, so the score is $1$ at both directions. [Chapter 3](03_array-geometry.md) explains the spatial aliasing behind this ambiguity.
 
 To organize recent conditional-extraction architectures clearly, trace a three-step **problem evolution axis** before mapping the six models onto it:
 
@@ -404,7 +406,7 @@ $$\vec w_{\mathrm{reg}}
 =\mathbf C\bigl(\mathbf C^H\mathbf C+\delta\mathbf I_2\bigr)^{-1}
 \vec f.\tag{15-18}$$
 
-Why damp the **constraint Gram matrix** via $\delta\mathbf I_2$ rather than adding sensor-space diagonal loading $\epsilon\mathbf I_3$ to $\mathbf R_{nn} = \mathbf I_3$? Replacing $\mathbf I_3$ by $(1 + \epsilon)\mathbf I_3$ merely cancels the scalar factor $(1 + \epsilon)$ inside $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$, leaving the unregularized weights unchanged.
+Why damp the **constraint Gram matrix** via $\delta\mathbf I_2$ rather than adding sensor-space diagonal loading $\varepsilon\mathbf I_3$ to $\mathbf R_{nn} = \mathbf I_3$? Replacing $\mathbf I_3$ by $(1 + \varepsilon)\mathbf I_3$ merely cancels the scalar factor $(1 + \varepsilon)$ inside $\mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$, leaving the unregularized weights unchanged.
 
 By contrast, Eq. (15-18) equals $(\mathbf C\mathbf C^H + \delta\mathbf I_3)^{-1}\mathbf C\vec f$, which solves the soft-constrained objective $\min_{\vec w}\|\mathbf C^H\vec w - \vec f\|_2^2 + \delta\|\vec w\|_2^2$. When $\vec a_1$ and $\vec a_\infty$ are nearly collinear, capping $\|\vec w\|_2$ inevitably relaxes both constraints—reducing near-field target gain $|B(r_1, 0^\circ)|^2 < 1$ and weakening the far-field null simultaneously.
 
@@ -706,11 +708,11 @@ $$\begin{aligned}
 \qquad
 \hat{\mathbf R}_{nn}^{(c)}
 =\hat{\mathbf R}_{nn,0}^{(c)}
-+\frac{\delta\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
++\frac{\alpha_{\mathrm{dl}}\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
 \mathbf I_M.
 \end{aligned}\tag{15-28}$$
 
-Here $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ clips finite-sample negative eigenvalues to zero; $\hat{\mathbf R}_{vv}$ estimates quiet ambient noise from all-silent frames, while $\hat{\mathbf R}_{nn,0}^{(c)}$ and trace-loaded $\hat{\mathbf R}_{nn}^{(c)}$ capture all non-target talkers plus ambient noise (aligned with N2 and [Chapter 5 §5.9](05_beamforming.md#sec-5-9)), with relative loading $\delta \ge 0$. Omitting $\hat{\mathbf R}_{vv}$ subtraction is justifiable only at very high ambient SNR ($\rho \gg 1$).
+Here $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ clips finite-sample negative eigenvalues to zero; $\hat{\mathbf R}_{vv}$ estimates quiet ambient noise from all-silent frames, while $\hat{\mathbf R}_{nn,0}^{(c)}$ and trace-loaded $\hat{\mathbf R}_{nn}^{(c)}$ capture all non-target talkers plus ambient noise (aligned with N2 and [Chapter 5 §5.9](05_beamforming.md#sec-5-9)), with relative loading $\alpha_{\mathrm{dl}} \ge 0$. Omitting $\hat{\mathbf R}_{vv}$ subtraction is justifiable only at very high ambient SNR ($\rho \gg 1$).
 
 Finally, solve the Souden reference-channel distortionless MVDR weights from [Chapter 5 E05-11](05_beamforming.md#e05-11) (unit reference selector $\vec e_r$):
 
@@ -1059,7 +1061,7 @@ Comparing $N_{\mathrm{ref}}(t) = [1, 1, 2, 2, 1, 0]$ against $N_{\mathrm{hyp}}(t
 
 **Solution**: Prior log-odds is $0$. Voiceprint alone gives $\eta_1 = 0.08$ ($\gamma_1 \approx 0.520$) and $\eta_2 = 0.16$ ($\gamma_2 \approx 0.540$), near random guessing.
 
-Adding IPD raises $\eta_1 = 1.73$ ($\gamma_1 \approx 0.849$) and $\eta_2 = 1.84$ ($\gamma_2 \approx 0.863$). The sum $\gamma_1 + \gamma_2 \approx 1.712 > 1$ is the expected number of active speakers given this frame’s observations. With two speakers, a sum above $1$ implies that the model assigns some probability to overlap. The actual activities in the frame remain uncertain.
+Adding IPD raises $\eta_1 = 1.73$ ($\gamma_1 \approx 0.849$) and $\eta_2 = 1.84$ ($\gamma_2 \approx 0.863$). The sum $\gamma_1 + \gamma_2 \approx 1.712 > 1$ is the expected number of active speakers given this frame's observations. With two speakers, a sum above $1$ implies that the model assigns some probability to overlap. The actual activities in the frame remain uncertain.
 
 <a id="e15-10"></a>
 

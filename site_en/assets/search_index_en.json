@@ -5504,10 +5504,10 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav",
-      "title": "4. 12° Mismatched MVDR",
+      "title": "4. 12° Mismatched MPDR (target-present covariance)",
       "sub": "4.8 Comprehensive Comparison and Resolution Boundaries · g04_mvdr_mismatch_12deg.wav · 16000 Hz · 1ch · 3.60s",
       "url": "04_doa-estimation.html#sec-4-8",
-      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 4. 12 Mismatched MVDR",
+      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 4. 12 Mismatched MPDR (target-present covariance)",
       "ch": "Chapter 4 · Sound Source Localization (DOA)"
     },
     {
@@ -6782,19 +6782,19 @@
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g04_mvdr.wav",
-      "title": "4-Mic Exact MVDR",
+      "title": "Exact MVDR (noise-only covariance R_nn)",
       "sub": "Diagonal Loading, WNG Constraint, and LOCATA Real-Recording Comparison · g04_mvdr.wav · 16000 Hz · 1ch · 3.60s",
       "url": "05_beamforming.html#sec-u-f123b61836",
-      "kw": "../assets/real_audio_clinic/audio/g04_mvdr.wav g04_mvdr.wav G04 wav audio 4-Mic Exact MVDR",
+      "kw": "../assets/real_audio_clinic/audio/g04_mvdr.wav g04_mvdr.wav G04 wav audio Exact MVDR (noise-only covariance R nn )",
       "ch": "Chapter 5 · Beamforming"
     },
     {
       "t": "aud",
       "id": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav",
-      "title": "12° Mismatched MPDR/MVDR",
+      "title": "12° Mismatched MPDR (total covariance R_xx)",
       "sub": "Diagonal Loading, WNG Constraint, and LOCATA Real-Recording Comparison · g04_mvdr_mismatch_12deg.wav · 16000 Hz · 1ch · 3.60s",
       "url": "05_beamforming.html#sec-u-f123b61836",
-      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 12 Mismatched MPDR/MVDR",
+      "kw": "../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav g04_mvdr_mismatch_12deg.wav G04 wav audio 12 Mismatched MPDR (total covariance R xx )",
       "ch": "Chapter 5 · Beamforming"
     },
     {
@@ -8294,10 +8294,10 @@
     {
       "t": "fig",
       "id": "fig-147",
-      "title": "Figure 147: Amplifier clipping, Hammerstein nonlinear modeling, and pre- vs. post-Smart-PA reference tap-off",
+      "title": "Figure 147: Amplifier static clipping curve, odd-harmonic linear AEC wall, and pre- vs. post-PA IV-sense reference tap ERLE comparison",
       "sub": "Smart PA Loudspeaker Protection and Shifting the Reference Tap-Off Downstream · fig147_amp_clipping_smartpa_tap.png",
       "url": "06_aec.html#sec-u-5360991619",
-      "kw": "fig147_amp_clipping_smartpa_tap.png fig147 figure 147 Figure 147: Amplifier clipping, Hammerstein nonlinear modeling, and pre- vs. post-Smart-PA reference tap-off",
+      "kw": "fig147_amp_clipping_smartpa_tap.png fig147 figure 147 Figure 147: Amplifier static clipping curve, odd-harmonic linear AEC wall, and pre- vs. post-PA IV-sense reference tap ERLE comparison",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
     },
     {
@@ -8808,7 +8808,7 @@
       "t": "ex",
       "id": "e06-25",
       "title": "E06-25: Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?",
-      "sub": "Generate a 16 kHz, 32000-sample strongly colored AR(1) reference x[n]=0.98x[n-1]+η[n] (η[n] std 0.015) with fixed pseudo-random s…",
+      "sub": "Generate a 16 kHz, 32000-sample strongly colored AR(1) reference x[n]=0.98x[n-1]+η[n] (η[n] std 0.015) using a fixed deterministi…",
       "url": "06_aec.html#e06-25",
       "kw": "E06-25 e06-25 E06-25: Why Can Higher Projection Order Pay a Noise Penalty Under Colored References?",
       "ch": "Chapter 6 · Acoustic Echo Cancellation (AEC)"
@@ -12804,7 +12804,7 @@
       "t": "eq",
       "id": "eq-9-34",
       "title": "Eq. (9-34) · Multi-Frame Hypotheses, Labels, and Track-Before-Detect [★★★ Specialized]",
-      "sub": "- Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and ACCDOA: TBD feeds continuous spatial spectra P_SRP…",
+      "sub": "- Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and Activity-Coupled Cartesian DOA (ACCDOA): TBD feeds…",
       "url": "09_source-tracking.html#eq-9-34",
       "kw": "9-34 (9-34) eq-9-34 g TBD ! (P SRP t (i) ) max ! (P SRP (x t (i) ),0 ) zeta + epsilon 0 exp ! ( zeta , P SRP (x t (i) ) ).",
       "ch": "Chapter 9 · Sound Source Tracking"
@@ -25519,11 +25519,11 @@
     },
     {
       "t": "term",
-      "id": "sym-a577160b",
-      "title": "CSM, R, p_ref (Topic I imaging)",
+      "id": "sym-7e680d91",
+      "title": "CSM, R, p_ref, ν (Topic I imaging)",
       "sub": "Cross-Spectral Matrix (shape (F, M, M)) and airborne reference pressure p_ref=20 μ Pa; uncalibrated digital amplitudes require sensitivity…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "CSM, R , p ref (Topic I imaging) Cross-Spectral Matrix (shape `(F, M, M)`) and airborne reference pressure p ref ",
+      "kw": "CSM, R , p ref , nu (Topic I imaging) Cross-Spectral Matrix (shape `(F, M, M)`) and airborne reference pressure p ref ",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
     },
     {
@@ -25645,11 +25645,11 @@
     },
     {
       "t": "term",
-      "id": "sym-d37d6de3",
-      "title": "γ_c,t, m_c,t^(tar), m_c,t^(int); Δ t_av, α_ℓ (Topic IV)",
-      "sub": "TS-VAD marginal activity posteriors and frame-level target-only and target-absent weights for speaker c (shape (S, T), §15.5; standalone di…",
+      "id": "sym-56df10be",
+      "title": "γ_c,ℓ, m_c,ℓ^(tar), m_c,ℓ^(int); Δ t_av, α_ℓ (Topic IV)",
+      "sub": "TS-VAD marginal activity posteriors and frame-level target-only and target-absent weights for speaker c at frame ℓ (shape (S, T), §15.5; st…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "gamma c,t , m c,t tar , m c,t int ; Delta t av , alpha (Topic IV) TS-VAD marginal activity posteriors and frame-level target-only and target-absen",
+      "kw": "gamma c, , m c, tar , m c, int ; Delta t av , alpha (Topic IV) TS-VAD marginal activity posteriors and frame-level target-only and target-absen",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
     },
     {
@@ -25717,11 +25717,11 @@
     },
     {
       "t": "term",
-      "id": "sym-7c7752b8",
-      "title": "z_u, z_u, z_(-u), F_u (Topic II DANSE)",
+      "id": "sym-3dba78c4",
+      "title": "z_u, z_u, z_(-u), F_u, P_u (Topic II DANSE)",
       "sub": "Locally compressed broadcast of node u: scalar z_u=f_uᴴx_u for Q=1 or z_u=F_uᴴx_u (compression matrix F_u shape (Mu, Q)) in general; z_(-u)…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "z u, z u, z -u , F u (Topic II DANSE) Locally compressed broadcast of node u : scalar z u=f u Hx u for Q=1 or z u=F u ",
+      "kw": "z u, z u, z -u , F u, P u (Topic II DANSE) Locally compressed broadcast of node u : scalar z u=f u Hx u for Q=1 or z u=F u ",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
     },
     {
@@ -25755,7 +25755,7 @@
       "t": "term",
       "id": "sym-e0b124f8",
       "title": "l, m (spherical-harmonic order & degree)",
-      "sub": "Globally unified order l≥ 0 and degree -l≤ m≤ l of spherical harmonics Y_l,m and spherical Bessel/Hankel functions j_l,y_l,h_l⁽²⁾, spanning…",
+      "sub": "Globally unified order l≥ 0 and degree -l≤ m≤ l of spherical harmonics Y_l,m and spherical Bessel/Hankel functions j_l,y_l,h_l⁽²⁾; Chapter…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
       "kw": "l , m (spherical-harmonic order degree) Globally unified order l 0 and degree -l m l of spherical harmonics Y l,m and sp",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
@@ -25771,20 +25771,20 @@
     },
     {
       "t": "term",
-      "id": "sym-2adbd7e2",
-      "title": "b_l(κ R) (Topic III spherical modes)",
-      "sub": "l-th order radial modal strength of a radius-R spherical array in SN3D convention (shape (L+1, F)); an open sphere hits b_0^(open)(π)=0 at…",
+      "id": "sym-14ef098d",
+      "title": "b_l(κ R), λ_reg (Topic III spherical modes)",
+      "sub": "l-th order radial modal strength of a radius-R spherical array in SN3D convention (shape (N+1, F); Chapter 14 writes the maximum HOA order…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "b l( kappa R) (Topic III spherical modes) l -th order radial modal strength of a radius- R spherical array in SN3D convent",
+      "kw": "b l( kappa R) , lambda reg (Topic III spherical modes) l -th order radial modal strength of a radius- R spherical array in SN3D convent",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
     },
     {
       "t": "term",
-      "id": "sym-c72c27a4",
-      "title": "n_src, u; I_a, I_r, E, ψ (Topic III DirAC)",
+      "id": "sym-b6f69886",
+      "title": "n_src, u; I_a, I_r, E, ψ; r_E (Topic III DirAC / HOA)",
       "sub": "Source-direction unit vector n_src, 3D particle-velocity phasor u (shape (3,)), active/reactive intensity, energy density, and diffuseness;…",
       "url": "16_appendix-symbols-math.html#sec-16-1",
-      "kw": "n src , u ; I a, I r , E, psi (Topic III DirAC) Source-direction unit vector n src , 3D particle-velocity phasor u (shape `(3,)`",
+      "kw": "n src , u ; I a, I r , E, psi ; r E (Topic III DirAC / HOA) Source-direction unit vector n src , 3D particle-velocity phasor u (shape `(3,)`",
       "ch": "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"
     },
     {

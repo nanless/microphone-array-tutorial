@@ -350,7 +350,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 7 章（盲去混响 WPE 与 MINT）', CHAPTER_EXERCISES, run_experiments, argv)
+    return run_chapter_cli(
+        '第 7 章（盲去混响 WPE 与 MINT）',
+        CHAPTER_EXERCISES,
+        run_experiments,
+        argv,
+        chapter_label_en='Chapter 7 (Blind Dereverberation: WPE & MINT)',
+    )
 
 
 if __name__ == '__main__':

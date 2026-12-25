@@ -416,6 +416,12 @@
     font-size: 0.72rem;
     color: var(--muted);
   }
+  .slider-hint {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.32;
+    margin-top: 0.05rem;
+  }
 
   /* Aliasing alert ruler */
   .alias-banner {
@@ -549,15 +555,23 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.3rem;
     margin-bottom: 0.32rem;
-    font-size: 0.84rem;
+    font-size: 0.81rem;
     font-weight: 700;
     color: var(--ink-soft);
+  }
+  .canvas-title > span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .canvas-title .lab-tag {
     white-space: nowrap;
     flex-shrink: 0;
+    padding: 0.1rem 0.42rem;
+    font-size: 0.74rem;
   }
   .canvas-box canvas {
     display: block;
@@ -794,6 +808,7 @@
           </div>
           <input id="ctrl-alpha" class="lab-range" type="range" min="-3.00" max="0.00" step="0.05" value="-1.30">
           <div class="slider-ticks"><span>0.001</span><span>0.01</span><span>0.1</span><span>1.0</span></div>
+          <div class="slider-hint" data-label="alphaHint">小=更尖但怕底噪 / 大=更稳但主瓣变宽</div>
         </div>
       </div>
 
@@ -852,14 +867,14 @@
           <div class="canvas-box">
             <div class="canvas-title">
               <span data-label="polarTitle">极坐标波束方向图（-90°～+90°）</span>
-              <span class="lab-tag" id="polar-badge" data-label="polarBadge">0 ～ -30 dB</span>
+              <span class="lab-tag" id="polar-badge" data-label="polarBadge">0～-30 dB</span>
             </div>
             <canvas id="polar-canvas" width="420" height="310" role="img" aria-label="Polar beam pattern"></canvas>
           </div>
           <div class="canvas-box">
             <div class="canvas-title">
               <span data-label="cartTitle">空间响应曲线 |B(θ)|（dB）</span>
-              <span class="lab-tag" id="cart-badge" data-label="cartBadge">0 ～ -40 dB</span>
+              <span class="lab-tag" id="cart-badge" data-label="cartBadge">0～-40 dB</span>
             </div>
             <canvas id="cart-canvas" width="460" height="310" role="img" aria-label="Spatial response curve"></canvas>
           </div>
@@ -1038,6 +1053,7 @@ const Lab = (() => {
     lblF: "信号频率 f",
     lblTheta: "波束指向角 θ₀",
     lblAlpha: "对角加载 α_dl",
+    alphaHint: "小=更尖但怕底噪 / 大=更稳但主瓣变宽",
     rulerHalf: "d = λ/2 警戒红线",
     mAliasFreq: "混叠截止频率 f_alias",
     mHpbwDsb: "DSB -3 dB 波束宽",
@@ -1046,9 +1062,9 @@ const Lab = (() => {
     mWngMvdr: "MVDR 理论白噪增益",
     mGrating: "视野内栅瓣角 θ_GL",
     polarTitle: "极坐标波束方向图（-90°～+90°）",
-    polarBadge: "0 ～ -30 dB",
+    polarBadge: "0～-30 dB",
     cartTitle: "空间响应曲线 |B(θ)|（dB）",
-    cartBadge: "0 ～ -40 dB",
+    cartBadge: "0～-40 dB",
     presetBarAria: "波束形成经典预设",
     legendAria: "图例",
     polarAria: "极坐标波束方向图",
@@ -1120,6 +1136,7 @@ const Lab = (() => {
     lblF: "Frequency f",
     lblTheta: "Steering θ₀",
     lblAlpha: "Diagonal Loading α_dl",
+    alphaHint: "Small = sharper, noisier / Large = stabler, wider lobe",
     rulerHalf: "d = λ/2 aliasing limit",
     mAliasFreq: "Aliasing Cutoff f_alias",
     mHpbwDsb: "DSB -3 dB Beamwidth",
@@ -1650,11 +1667,16 @@ const Lab = (() => {
       ctx.textAlign = deg === -90 ? "right" : deg === 90 ? "left" : "center";
       ctx.textBaseline = deg === 0 ? "bottom" : "middle";
       const label = deg > 0 ? "+" + deg + "°" : deg + "°";
-      ctx.fillText(
-        label,
-        deg === -90 ? cx - radius - 5 : deg === 90 ? cx + radius + 5 : lx,
-        deg === -90 || deg === 90 ? cy - 2 : ly
-      );
+      const tx = deg === -90 ? cx - radius - 5 : deg === 90 ? cx + radius + 5 : lx;
+      const ty = deg === -90 || deg === 90 ? cy - 2 : ly;
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.strokeText(label, tx, ty);
+      ctx.fillStyle = COLORS.muted;
+      ctx.fillText(label, tx, ty);
+      ctx.restore();
     }
 
     // Highlight MVDR -3 dB HPBW sector
@@ -1711,18 +1733,22 @@ const Lab = (() => {
     plotCurve(model.dsbDb, COLORS.blue, 0.13, 1.8);
     plotCurve(model.mvdrDb, COLORS.red, 0.11, 2.3);
 
-    // Ring dB labels placed along a clean ±45° reference ray with light backing pills (never colliding with baseline or curves)
+    // Ring dB labels placed along a clean ±45° reference ray with white stroke halo & light backing pills
     function drawRingPill(txt, px, py, fg) {
       ctx.save();
-      ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.font = "650 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
       const tw = ctx.measureText(txt).width;
       const bw = tw + 6;
       const bh = 13;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
       ctx.fillRect(px - bw * 0.5, py - bh * 0.5, bw, bh);
-      ctx.fillStyle = fg;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.strokeText(txt, px, py + 0.5);
+      ctx.fillStyle = fg;
       ctx.fillText(txt, px, py + 0.5);
       ctx.restore();
     }

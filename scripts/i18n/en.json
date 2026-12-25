@@ -24,6 +24,8 @@
       "searchAria": "Open book search (⌘K or /)",
       "conventionsBtn": "Conventions",
       "conventionsAria": "Open high-risk conventions and pitfalls drawer",
+      "sidebarHide": "Hide Sidebar",
+      "sidebarShow": "Show Sidebar",
       "trackBtn": "Reading Track",
       "trackAria": "Switch reading track mode",
       "navToggle": "Contents",

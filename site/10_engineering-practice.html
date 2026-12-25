@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 10 章 · 工程实现、评测与产业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="10_engineering-practice" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 10 章 · 工程实现、评测与产业实践</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/10_engineering-practice.html" data-lang-peer="../site_en/10_engineering-practice.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 10 章 · 工程实现、评测与产业实践</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/10_engineering-practice.html" data-lang-peer="../site_en/10_engineering-practice.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -1062,7 +1062,7 @@ $$</p>
 <p>只有在同一时间窗内用同一主机计时器同时读取两台硬件的帧增量 $\Delta N_d,\Delta N_r$，公共因子 $1+\eta$ 才会对消而测出真实相对 SRO（不可辨识反例见练习 <a href="#e10-24">E10-24</a>）。</p>
 <p>拿到频偏估计后，离线教学函数 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>resample_sro_to_reference</code></a> 先检查输出点数上限再以两点线性插值核验重采样方向。线性插值高频滚降大（见<a href="17_appendix-guide.html#e17-02">附录 B E17-02 图 36</a>）且阻带抑制弱，降采样场景须配合带抗混叠低通的多相或多项式滤波器（混叠折回算例见练习 <a href="#e10-19">E10-19</a>）。</p>
 <span id="sec-u-38edc89a29" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f9e36547b8" data-track-tier="2">专题：有状态重采样的比率、余量与时间标记 [★★ 进阶选读]</h3>
-<p>流式系统必须在连续分块回调间无缝传递<strong>亚采样分数相位与滤波器历史状态</strong>。如图 158 所示，完整的有状态异步采样率转换器（ASRC）由两级闭环协同工作：左图 (a) 用比例—积分（PI）控制器盯住环形缓冲区水位（目标 $50\%$），防止 $+100\ \mathrm{ppm}$ 频偏在几分钟内冲破上溢爆音区或跌入下溢断流区；右图 (b) 则在相邻四个整数采样点之间，用 4 点 Farrow 三次多项式平滑插出逐帧递增的分数采样点 $\mu_k$。</p>
+<p>流式系统必须在连续分块回调间无缝传递<strong>亚采样分数相位与滤波器历史状态</strong>。如图 158 所示，完整的有状态异步采样率转换器（ASRC）由两级闭环协同工作：左图 (a) 用比例—积分（PI）控制器盯住环形缓冲区水位（目标 $50\%$），防止 $+100\ \mathrm{ppm}$ 频偏在几分钟内冲破上溢爆音区或跌入下溢断流区；右图 (b) 则在相邻四个整数采样点之间，用 4 点 Farrow 三次多项式平滑插出逐帧递增的分数采样点 $\mu_k$；这里的 $\mu_k$ 对应下文式(10-8)～式(10-9) 的分数余量 $\eta_k\in[0,1)$，区别于式(10-7) 的主机计时器频偏 $\eta$。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig158_asrc_ring_buffer_farrow.png"><img alt="图158 有状态异步重采样（ASRC）：环形缓冲 PI 闭环与 Farrow 分数内插" src="../figures/fig158_asrc_ring_buffer_farrow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>设输入流第 $0$ 点对应物理时刻 $t_0$，输入采样率为 $f_d$，目标参考采样率为 $f_s$；第 $k$ 个输出样本对应时刻 $k/f_s$，映射到输入样本轴的连续分数索引 $u_k$、整数基点 $q_k$ 与分数余量 $\eta_k\in[0,1)$ 依次为</p>
 <p id="eq-10-8" class="equation-anchor">$$
@@ -1236,7 +1236,8 @@ $$</p>
 <p>式(10-12)中 $G\in[0,1]$ 为实数幅度增益：取 $\beta=0.04$ 相当于限定任何正能量频点的幅度增益不低于 $\sqrt{0.04}=0.2$（约 $-14\ \mathrm{dB}$），以少量平稳底噪掩蔽离散音乐噪声。末行 $\widehat{X}_{f,t}=GY_{f,t}$ 沿用带噪相位，$P=0$ 时直接输出 $0$，逆 FFT 后按窗平方加权重叠相加还原时域波形。该形式源自 <a href="https://doi.org/10.1109/TASSP.1979.1163209">Boll（1979）</a> 与 <a href="https://doi.org/10.1109/ICASSP.1979.1170788">Berouti 等（1979）</a>；后者谱地板按 $\beta D$ 定义，本书改用 $\beta P$ 以便直接约束最小幅度增益 $\sqrt{\beta}$。</p>
 <p>式(10-12)对应两类典型工作区：当 $P>\alpha D$（如 $P=9,\ D=4,\ \alpha=1$）时按功率差求增益并保留复相位；当 $P\le\alpha D$（如 $P=1,\ D=4$）时由谱地板 $\beta P$ 将增益托底在 $\sqrt{\beta}=0.2$（完整两帧手算见练习 <a href="#e10-13">E10-13</a>）。若中途背景噪声抬升超标，旧模板会漏放大批尖峰；若标定段混入语音导致 $D$ 偏高，弱辅音则会被压至谱底。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig159_spectral_sub_musical_noise.png"><img alt="图159 功率谱减法的“音乐噪声”成因与过减因子/谱下限协同抑制" src="../figures/fig159_spectral_sub_musical_noise.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>结合图 159 可以直接看懂音乐噪声从何而来：图 159(a) 展示单帧含噪功率谱在 $2.5\ \mathrm{kHz}$ 以上的纯噪区剧烈上下起伏，频频冲过平均噪声底 $\hat\lambda_d(f)$；图 159(b) 中传统硬半波整流（红色曲线）把低于均值的位置一刀削死，却把零星冲高的随机毛刺孤立保留下来，逆变换后就是听感刺耳的“水滴状音乐噪声”；加入过减因子与谱下限（绿色曲线，$\alpha=2.4,\ \beta=0.06$）后，既压低了高频残峰高度，又用平稳微底噪掩蔽了跳动感。</p>
+<p>结合图 159 可以直接看懂音乐噪声从何而来：图 159(a) 展示单帧含噪功率谱在 $2.5\ \mathrm{kHz}$ 以上的纯噪区剧烈上下起伏，频频冲过平均噪声底 $\hat\lambda_d(f)$（即式(10-12) 的估计噪声功率谱 $D_f$，沿用全书统一噪声谱记号）；图 159(b) 中传统硬半波整流（红色曲线）把低于均值的位置一刀削死，却把零星冲高的随机毛刺孤立保留下来，逆变换后就是听感刺耳的“水滴状音乐噪声”。</p>
+<p>加入过减因子与谱下限（绿色曲线，$\alpha=2.4,\ \beta=0.06$）后，既压低了高频残峰高度，又用平稳微底噪掩蔽了跳动感。需要注意两处谱下限定义的对照：图 159(b) 遵循 Berouti（1979）原式，以噪声底 $\beta\hat\lambda_d(f)$ 作平坦下限；而上文式(10-12) 按观测功率 $\beta P$ 约束最小幅度增益 $\sqrt{\beta}$，两者在低信噪比频点上的托底基准不同。</p>
 <p><strong>真实人声工程故障听诊室（G09，16 kHz、3.6 s、共用导出增益）。</strong> 把 §10.2 的 ADC 削波、§10.2.1 的 100 ppm SRO 漂移与本节的谱减音乐噪声放在同一段真实男声上并排盲听，能立刻把三个抽象故障名与真实听觉指纹绑在一起（请先调低音量）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（试听成员 / 工程故障与条件）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
@@ -1667,7 +1668,7 @@ $$</p>
 <td style="text-align: right;">$24.0$</td>
 </tr>
 <tr>
-<td>线性 PBFDAF AEC</td>
+<td>线性分块频域自适应滤波（PBFDAF）AEC</td>
 <td>$M=4$、$128\ \mathrm{ms}$ 尾长，$B=16, N_{\mathrm{aec}}=256, F_{\mathrm{aec}}=129$：$1$ 路参考 FFT（$2560$）$+4$ 路滤波/更新与误差 $2$ FFT（$4\times 21\,632$）$\times 125$；延迟线 $16.1$ + 权重 $64.5$ + 缓冲 $5.5\ \mathrm{KiB}$</td>
 <td style="text-align: right;">$11.14$</td>
 <td style="text-align: right;">$86.1$</td>
@@ -1697,13 +1698,13 @@ $$</p>
 <li><strong>逐项算力拆解</strong>：STFT/iSTFT 每次 512 点 RFFT 占 $1.25\times 512\times 9=5760$ 实 MAC，加窗 $512$ 实 MAC，5 路每秒 125 帧合 $3.92\ \mathrm{MMAC/s}$；线性 AEC（$11.14\ \mathrm{MMAC/s}$、$86.1\ \mathrm{KiB}$）与逐帧 MVDR/GEV（$13.36\ \mathrm{MMAC/s}$、$48.2\ \mathrm{KiB}$）合计占去逾八成算力与内存，单通道后滤波不到 $3\%$（$0.84\ \mathrm{MMAC/s}$），全链合计 <strong>$29.26\ \mathrm{MMAC/s}$</strong>、<strong>$166.6\ \mathrm{KiB}$</strong>。</li>
 <li><strong>厄米压缩与神经扩展</strong>：利用 $4\times 4$ 厄米对称性（仅存 $4$ 实对角 $+6$ 复上三角，每矩阵 $64\ \mathrm{B}$），可将两座 SCM 内存从 $64.3\ \mathrm{KiB}$ 压半至 $32.1\ \mathrm{KiB}$。若把传统后滤波换成轻量神经模型（如 $64$ 单元双层 GRU），通常额外增加 $5$～$15\ \mathrm{MMAC/s}$ 与 $40$～$120\ \mathrm{KiB}$ 张量池。上板摸底时，应在同一芯片锁频下为每行补测<strong>最坏帧耗时、实测 RTF、栈/堆峰值与平均/峰值功率</strong>。</li>
 </ol>
-<p>想亲手验证“窗长 $N$ vs 帧移 $H$ 如何把 RTF 低估 $4$ 倍”以及各阶段延迟瀑布如何累加，可以现在打开<a href="../assets/readme/lab/pipeline-lab.html">端到端管线与实时延迟实验室</a>，拖动窗长、帧移和单帧计算耗时实时观察截止期告警。</p>
+<p>想亲手验证“窗长 $N$ vs 帧移 $H$ 如何把 RTF 低估 $4$ 倍”以及各阶段延迟瀑布如何累加，可以现在打开<a href="../assets/readme/lab/pipeline-lab.html">端到端管线与实时延迟实验室</a>，切换窗长 $N$、帧移 $H$ 下拉项并拖动单帧计算耗时滑块实时观察截止期告警。</p>
 <p>在电池供电设备（TWS 耳机、智能眼镜、电池门铃）上，算力最终落到瓦时能量账本。设电池标称电压 $V$（$\mathrm{V}$）、额定容量 $C_{\mathrm{Ah}}$（$\mathrm{Ah}$，$1\ \mathrm{Ah}=1000\ \mathrm{mAh}$），标称能量 $E=VC_{\mathrm{Ah}}$（$\mathrm{Wh}$），连续续航时间 $t$（$\mathrm{h}$）估算为</p>
 <p id="eq-10-21" class="equation-anchor">$$
 t\approx\frac{E\,\eta}{P_{\text{avg}}}.
 \tag{10-21}
 $$</p>
-<p>测点约定须前后一致：若 $P_{\text{avg}}$ 测在 PMIC/DC-DC <strong>负载输出端</strong>，$\eta\in(0,1)$ 应综合计入电池可用放电比例、DC-DC 效率与低温老化裕量；若功率仪直串<strong>电池正负极</strong>，转换损耗已含在 $P_{\text{avg}}$ 内，$\eta$ 只需计入电池可用容量比例。离开标称电压单报毫安时无法核算续航。</p>
+<p>测点约定须前后一致：若 $P_{\text{avg}}$ 测在电源管理芯片（PMIC）/DC-DC <strong>负载输出端</strong>，$\eta\in(0,1)$ 应综合计入电池可用放电比例、DC-DC 效率与低温老化裕量；若功率仪直串<strong>电池正负极</strong>，转换损耗已含在 $P_{\text{avg}}$ 内，$\eta$ 只需计入电池可用容量比例。离开标称电压单报毫安时无法核算续航。</p>
 <p>这也是电池远场终端普遍采用<strong>两级级联唤醒架构</strong>的原因。算一笔直观功耗账：若主应用处理器（AP）开启四麦采集、AEC、波束与大尺寸前端功耗达 $P_{\mathrm{active}}=180\ \mathrm{mW}$，对于 $0.2\ \mathrm{Wh}$（$3.7\ \mathrm{V},54\ \mathrm{mAh}$）的眼镜或耳机电池（取 $\eta=0.85$，可用 $170\ \mathrm{mWh}$），全链常开不到 $1\ \mathrm{h}$（$0.94\ \mathrm{h}$）就会耗尽电量。两级架构将硬件拆为两域：</p>
 <ol>
 <li><strong>第一级常驻超低功耗域（Always-On Island）</strong>：主 AP 与其余三麦休眠断电，仅保留单麦与微瓦级协处理器运行轻量 VAD 和小型第一级唤醒（Stage-1 KWS），并在片上 SRAM 滚动维护 $500$～$800\ \mathrm{ms}$ 预卷缓存，整域常驻功耗仅 $P_{\mathrm{aon}}=1.5\ \mathrm{mW}$；</li>

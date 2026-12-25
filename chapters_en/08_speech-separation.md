@@ -26,9 +26,9 @@ Start by listening to the real two-talker clinic and reviewing the three-way per
 
 Whereas dereverberation removes temporal reflection tails coming from the same speaker, speech separation suppresses overlapping interference from competing speakers occupying the same time instant and frequency band. Picture a four-microphone array on a living-room table: Male Speaker A sits to the left ($-38^\circ$) with a deeper voice, Female Speaker B sits to the right ($+42^\circ$) with a brighter voice, and both speak at once over ambient room noise.
 
-Start by listening to five real-voice clinic clips built from this exact two-talker scene (16 kHz mono, exported at a shared clipping-free gain; lower your volume before listening). Together they let you hear normal separation gains alongside the chapter's two signature failure modes—band permutation inversion and cross-chunk polarity clicks:
+Start by listening to five real-voice clips forming **Real-Speech Overlap Clinic Group G07** (16 kHz mono, exported at a shared clipping-free gain; lower your volume before listening). Together they let you hear normal separation gains alongside the chapter's two signature failure modes—band permutation inversion and cross-chunk polarity clicks. In the table below, **SI-SDR** (Scale-Invariant Signal-to-Distortion Ratio, in $\mathrm{dB}$) measures the ratio of target-aligned speech energy to residual interference and distortion—higher values mean cleaner separation (formally defined in §8.5):
 
-| Real Clinic Clip (Left Male A $-38^\circ$ + Right Female B $+42^\circ$) | Processing Mechanism | Measured SI-SDR (vs. Target) | Listening & Physical Diagnosis |
+| Group G07 Clinic Clip (Left Male A $-38^\circ$ + Right Female B $+42^\circ$) | Processing Mechanism | Measured SI-SDR (vs. Target) | Listening & Physical Diagnosis |
 |---|---|---:|---|
 | 1. [Male + Female Overlapping Mix](../assets/real_audio_clinic/audio/g07_overlap_mix.wav) | Raw reference-mic mixture | Male $-0.02\ \mathrm{dB}$ / Female $-0.02\ \mathrm{dB}$ | Both speakers talk simultaneously at equal loudness; neither is easy to isolate |
 | 2. [Mask-MVDR Output: Male A](../assets/real_audio_clinic/audio/g07_sep_male_a.wav) | Spatial covariance locks onto Male A and nulls Female B | **$+13.21\ \mathrm{dB}$** ($+13.23\ \mathrm{dB}$ gain) | Left male voice emerges cleanly while the overlapping female voice drops far down |
@@ -153,9 +153,9 @@ Frequency-domain blind separation, supervised neural separation, and sliding-win
 
 | Permutation Type | Where It Occurs | Manifestation on "Male A + Female B" | Resolution & Chapter Section |
 |---|---|---|---|
-| **1. FD-ICA Frequency-Band Permutation** | Independent per-bin blind separation | Adjacent frequency bins swap A and B inside one utterance (Clinic Clip 4: $<1.2\ \mathrm{kHz}$ male pitch stitched to $\ge 1.2\ \mathrm{kHz}$ female harmonics, dropping SI-SDR to $+5.58\ \mathrm{dB}$) | Cross-frequency envelope coupling (AuxIVA), spectral templates (ILRMA, §8.3), or activity anchoring (GSS, §8.4) |
+| **1. FD-ICA Frequency-Band Permutation** | Independent per-bin blind separation | Adjacent frequency bins swap A and B inside one utterance (Group G07 Clip 4: $<1.2\ \mathrm{kHz}$ male pitch stitched to $\ge 1.2\ \mathrm{kHz}$ female harmonics, dropping SI-SDR to $+5.58\ \mathrm{dB}$) | Cross-frequency envelope coupling (AuxIVA), spectral templates (ILRMA, §8.3), or activity anchoring (GSS, §8.4) |
 | **2. PIT Training-Slot Permutation** | Supervised neural network training | Network separates A and B cleanly but puts them in swapped heads; fixed-index loss penalizes it harshly and blurs both outputs together | Permutation Invariant Training (PIT / utterance-level uPIT) matching minimum-loss pairing dynamically (Eq. (8-5) below) |
-| **3. CSS Cross-Chunk Permutation** | Long-form sliding-window streaming | Chunk 1 puts Male A in Slot 1, Chunk 2 flips Slot 1 to Female B; even with matched order, a sign flip creates boundary clicks (Clinic Clip 5) | Overlap-region waveform correlation matching plus least-squares polarity/gain calibration and cross-fading (§8.6) |
+| **3. CSS Cross-Chunk Permutation** | Long-form sliding-window streaming | Chunk 1 puts Male A in Slot 1, Chunk 2 flips Slot 1 to Female B; even with matched order, a sign flip creates boundary clicks (Group G07 Clip 5) | Overlap-region waveform correlation matching plus least-squares polarity/gain calibration and cross-fading (§8.6) |
 
 ![Figure 101: Frequency-domain permutation ambiguity in blind separation and permutation invariant training (PIT)](../figures_en/fig101_permutation_pit.png)
 
@@ -249,7 +249,7 @@ $$I(y_1,\dots,y_M)=\sum_{n=1}^{M}H(y_n)-H(\vec y)=\sum_{n=1}^{M}H(y_n)-H(\vec x)
 
 Because the mixture entropy $H(\vec x)$ does not depend on $\mathbf W$, **minimizing output mutual information is equivalent to minimizing the sum of marginal entropies minus the log-determinant volume barrier**. Replacing unknown marginal entropy $H(y_n)$ with a heavy-tailed negative log-prior $-\ln p(y_n)$ yields maximum-likelihood ICA: the prior drives each output toward sparse non-Gaussian speech, while $-2\ln|\det\mathbf W|$ prevents rows from collapsing onto the same speaker.
 
-In classical **frequency-domain ICA (FD-ICA)**, minimizing this cost independently at each bin leaves cross-frequency permutations unaligned (when repair fails, you hear the torn spectrum of Clinic Clip 4). The classic two-stage alignment of [Sawada et al. (*IEEE TSAP*, 2004)](https://doi.org/10.1109/TSA.2004.832994) first infers DOA cues from inter-channel phase ratios of $\hat{\mathbf A}_f=\mathbf W_f^{-1}$ across mid-to-high bins, then resolves ambiguous low-frequency or aliased high-frequency bins via cross-frequency envelope correlation $|y_{nf}(t)|$.
+In classical **frequency-domain ICA (FD-ICA)**, minimizing this cost independently at each bin leaves cross-frequency permutations unaligned (when repair fails, you hear the torn spectrum of Group G07 Clip 4). The classic two-stage alignment of [Sawada et al. (*IEEE TSAP*, 2004)](https://doi.org/10.1109/TSA.2004.832994) first infers DOA cues from inter-channel phase ratios of $\hat{\mathbf A}_f=\mathbf W_f^{-1}$ across mid-to-high bins, then resolves ambiguous low-frequency or aliased high-frequency bins via cross-frequency envelope correlation $|y_{nf}(t)|$.
 
 Rather than minimizing single-bin mutual information and patching permutations afterward, **AuxIVA** replaces scalar $y_{nf}$ with a broadband source vector $\bar{\vec y}_n$ so cross-frequency envelope co-modulation sits directly inside the likelihood objective.
 
@@ -321,7 +321,7 @@ To see concretely how the broadband norm $r_n(t)=\sqrt{\sum_f|y_{nf}(t)|^2}$ in 
 
     $$C_{\mathrm{swapped}}=4\sqrt{4.25}\approx8.246>7.071.$$
 
-Without knowing who is Male A or Female B, the unsupervised cost selects the lower-cost aligned pairing ($7.071<8.246$), actively penalizing frequency swaps like Clinic Clip 4. Geometrically, concave $\sqrt{\cdot}$ rewards concentrating synchronous bursts and penalizes smearing strong and weak bins across slots; if Male A and Female B talk and pause in lockstep, this margin shrinks ([Ono, 2011](https://doi.org/10.1109/ASPAA.2011.6082320)).
+Without knowing who is Male A or Female B, the unsupervised cost selects the lower-cost aligned pairing ($7.071<8.246$), actively penalizing frequency swaps like Group G07 Clip 4. Geometrically, concave $\sqrt{\cdot}$ rewards concentrating synchronous bursts and penalizes smearing strong and weak bins across slots; if Male A and Female B talk and pause in lockstep, this margin shrinks ([Ono, 2011](https://doi.org/10.1109/ASPAA.2011.6082320)).
 
 **[★★ Advanced]** **From the broadband objective to step-size-free Iterative Projection (AuxIVA-IP)**: With cross-frequency coupling clear, how do we optimize $\mathbf W_f$ reliably? Early IVA (Kim et al., 2006) optimized Eq. (8-7) via natural gradient descent with score vector $[\vec\varphi_f(\vec y_t)]_n=y_{nf}(t)/r_n(t)$ and step size $\mu>0$:
 
@@ -355,7 +355,7 @@ Direct multiplication confirms $\vec w_2^H\vec c_1 = w_{21}^*w_{22}^* - w_{22}^*
 
     where $\mathbf V_{nf}\in\mathbb{C}^{M\times M}$ is the $1/r_n^{\mathrm{old}}(t)$-weighted Hermitian positive-definite observation covariance.
 
-2. **Laplace cofactor expansion along row $n$**: Holding the other $M-1$ rows fixed, $(\mathbf W_f)_{nm}=(\vec w_{nf})_m^*$ yields:
+2. **Laplace cofactor expansion along row $n$**: Holding the other $M-1$ rows fixed, by Eq. (8-6) we have $(\mathbf W_f)_{nm}=(\vec w_{nf})_m^*$, which yields:
 
     $$\det\mathbf W_f=\sum_{m=1}^M(\mathbf W_f)_{nm}C_{nm}=\vec w_{nf}^H\vec c_n,$$
 
@@ -923,7 +923,7 @@ Start with Figure 153 to picture both unit-sphere directional clustering and how
 Comparing both panels of Figure 153:
 
 - **Fig. 153(a) cACGMM unit-sphere clustering**: Radial normalization $\vec z=\vec Y/\|\vec Y\|_2$ pulls observations of varying loudness onto the unit circle, concentrating Male A and Female B into separate directional clusters while isotropic noise scatters along the lower arc.
-- **Fig. 153(b) GSS boundary-miss failure**: Speaker B begins speaking at $3.0\ \mathrm{s}$, yet a diarization miss sets $\pi_B=0$ across $3.0$–$4.2\ \mathrm{s}$, forcing B's voice to leak into Channel A while clipping B's onset. Practical systems pad diarization boundaries by $\pm 1$–$2\ \mathrm{s}$ or keep a tiny soft prior floor.
+- **Fig. 153(b) GSS boundary-miss failure**: Speaker B begins speaking at $3.0\ \mathrm{s}$, yet a diarization miss zeros the frame-level activity gate $a_B(t)=0$ across $3.0$–$4.2\ \mathrm{s}$ (driving that speaker's conditioned activation weight to zero in Eq. (8-19)), forcing B's voice to leak into Channel A while clipping B's onset. Practical systems pad diarization boundaries by $\pm 1$–$2\ \mathrm{s}$ or keep a tiny soft prior floor.
 
 Now practice Eq. (8-19) on two frames. Ordering classes as "Speaker 1, Speaker 2, Background," fix $\vec\pi=[0.5,\ 0.3,\ 0.2]^\top$ and let directional densities on both frames be $[2,\ 1,\ 1]$.
 
@@ -1209,7 +1209,7 @@ The table below summarizes all four paradigms side by side for system selection:
 | **1. Statistical BSS** | AuxIVA, ILRMA, OverIVA, FastMNMF | Cross-frequency envelopes, low-rank timbre bases, or shared spatial diagonalization | Training-free separation on determined/overdetermined arrays; limited on single-mic or short bursts |
 | **2. Spatial Clustering / GSS** | cACGMM + Mask-MVDR (GPU-GSS) | Activity-gated unit-sphere clustering + distortionless linear beamforming | Real reverberant multi-mic meeting ASR; depends on upstream activity labels and multi-second context |
 | **3. TF-Mask & Complex-Grid Neural** | TF-GridNet, TF-Locoformer, SpatialNet, MISO-BF-MISO | 2-D STFT complex-grid modeling, natively ingesting `cosIPD/sinIPD` and cascading with MVDR | Strongest default for far-field reverberant multi-mic separation; heavy full-band compute often compressed to Mel bands |
-| **4. End-to-End Waveform / Dual-Path** | Conv-TasNet, DPRNN, SepFormer, S4M, MossFormer2 | $2\ \mathrm{ms}$ 1-D encoder + TCN / dual-path / SSM latent masking | Lowest encoding latency on near-field dry speech; steeper drop in heavy reverb; lock causal layer norm (`cLN`) for streaming |
+| **4. End-to-End Waveform / Dual-Path** | Conv-TasNet, DPRNN, SepFormer, S4M, MossFormer2 | $2\ \mathrm{ms}$ 1-D encoder + temporal convolutional network (TCN) / dual-path / SSM latent masking | Lowest encoding latency on near-field dry speech; steeper drop in heavy reverb; lock causal layer norm (`cLN`) for streaming |
 
 **Selection takeaway**: For ultra-low encoding latency in near-field dry mixtures, start with Paradigm 4; once you enter far-field reverberant multi-microphone rooms, Paradigm 3 (especially hybrid `MISO-BF-MISO` pairing neural complex mapping with analytic MVDR) or diarization-guided Paradigm 2 proves more resilient. The table below contrasts Paradigms 4 and 3 across four system dimensions:
 
@@ -1297,7 +1297,7 @@ Inspecting the three panels of Figure 38:
 - **Fig. 38(b) Unaligned stitching**: Across the gray $0.8$–$1.2\ \mathrm{s}$ overlap, Slot $0$'s $250\ \mathrm{Hz}$ target falls away as the $625\ \mathrm{Hz}$ interferer takes over, dropping full-stream SI-SDR to $\approx -3.34\ \mathrm{dB}$.
 - **Fig. 38(c) Overlap-aligned stitching**: Reordering and cross-fading keep Slot $0$ locked steadily onto $250\ \mathrm{Hz}$ for the full $2\ \mathrm{s}$, restoring $+20.00\ \mathrm{dB}$ SI-SDR.
 
-Correct permutation matching alone is not enough, however—**cross-chunk polarity flips are just as audible**. Revisit Clinic Clip 5 from §8.1 ([CSS boundary polarity flip](../assets/real_audio_clinic/audio/g07_css_polarity_click.wav)): even when Male A stays locked in the same slot across every $0.6\ \mathrm{s}$ block, unaligned sign flips inject $5$ crisp clicks at $0.6, 1.2, 1.8, 2.4,$ and $3.0\ \mathrm{s}$.
+Correct permutation matching alone is not enough, however—**cross-chunk polarity flips are just as audible**. Revisit Group G07 Clip 5 from §8.1 ([CSS boundary polarity flip](../assets/real_audio_clinic/audio/g07_css_polarity_click.wav)): even when Male A stays locked in the same slot across every $0.6\ \mathrm{s}$ block, unaligned sign flips inject $5$ crisp clicks at $0.6, 1.2, 1.8, 2.4,$ and $3.0\ \mathrm{s}$.
 
 Algebraically, let $r=(t-0.8)/0.4\in[0,1]$ be the linear fade progress across $[0.8,1.2)\ \mathrm{s}$ (weights $1-r$ and $r$). If Chunk $2$ has the right slot order yet arrives scaled by $-2$, naive cross-fading yields envelope $(1-r)\cdot 1+r\cdot(-2)=1-3r$, crossing zero at $r=1/3$ ($\approx 0.933\ \mathrm{s}$). Flipping polarity alone yields $1+r$ (still a $+6\ \mathrm{dB}$ jump); only removing DC and multiplying by least-squares scalar $g_n=-1/2$ holds the envelope flat at $1$, as shown in Figure 71 ([Exercise E08-24](#e08-24), Eqs. (8-39)–(8-40)):
 

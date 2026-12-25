@@ -273,7 +273,7 @@ Read Figure 135 left to right: aligned target waveforms stack identically across
 
 **Real-Audio Clinic (G01): Hearing Aligned Denoising vs. Unaligned High-Frequency Roll-Off**
 
-Verify the $+6\ \mathrm{dB}$ rule on real Mandarin male speech mixed with real room and steady ambient noise ($16\ \mathrm{kHz}$, shared export gain across all three clips; lower volume before listening):
+Building on the G01 recording introduced in [Quick-Start Section 1](00a_quickstart.md), revisit these three clips from the mismatch boundary of Eq. (1-4) to verify both aligned denoising and unaligned high-frequency cancellation ($16\ \mathrm{kHz}$ real Mandarin male speech mixed with real room and steady ambient noise, shared export gain; lower volume before listening; data attribution and licenses in the [clinic notice](../assets/real_audio_clinic/NOTICE.txt)):
 
 | Audio Clip (G01 · Shared Export Gain) | Measured SNR | 2–6 kHz Target HF Change | Audible Phenomenon & Physics |
 |---|---:|---:|---|
@@ -397,11 +397,11 @@ Modern psychoacoustics shows that these cues do not flip like a mechanical switc
 
 In controlled headphone experiments, [Brughera, Dunai, and Hartmann (*JASA*, 2013)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3663869/) found that the two most sensitive listeners still resolved pure-tone fine-structure ITDs at $1400\ \mathrm{Hz}$, whereas every listener failed at $1450\ \mathrm{Hz}$. On high-frequency envelopes, [Bernstein and Trahiotis (*JASA*, 2003)](https://doi.org/10.1121/1.1570431) used $4\ \mathrm{kHz}$ transposed stimuli to confirm that slow envelope delays still lateralize cleanly far above the fine-structure limit.
 
-> **[★★ Advanced] How 3-Down, 1-Up Psychoacoustic Staircases Define Threshold**: Each 2IFC trial presents two equal-level $500\ \mathrm{ms}$ tones (with $100\ \mathrm{ms}$ ramps) at $\pm\Delta\mathrm{ITD}/2$. Three consecutive correct answers shrink $\Delta\mathrm{ITD}$ one step while one error widens it; with equal steps, convergence occurs at $p^3 = 1 - p^3 = 0.5$, targeting $p = 0.5^{1/3} \approx 79.4\%$ accuracy.
+> **[★★ Advanced] How 3-Down, 1-Up Psychoacoustic Staircases Define Threshold**: Each Two-Interval Forced-Choice (2IFC) trial presents two equal-level $500\ \mathrm{ms}$ tones (with $100\ \mathrm{ms}$ ramps) at $\pm\Delta\mathrm{ITD}/2$. Three consecutive correct answers shrink $\Delta\mathrm{ITD}$ one step while one error widens it; with equal steps, convergence occurs at $p^3 = 1 - p^3 = 0.5$, targeting $p = 0.5^{1/3} \approx 79.4\%$ accuracy.
 
 **Binaural Real-Audio Clinic (G02 · Headphones Required, Verify L/R)**
 
-Convolving real female speech with measured SADIE II KU100 dummy-head HRIRs ($60^\circ$ right) and separating timing from level cues lets you hear ITD and ILD directly over headphones (shared export gain; lower volume first):
+Convolving real female speech with measured SADIE II KU100 dummy-head Head-Related Impulse Responses (HRIRs—the time-domain counterparts of the Head-Related Transfer Functions, HRTFs, covered in §1.2.3 below) at $60^\circ$ right and separating timing from level cues lets you hear ITD and ILD directly over headphones (shared export gain; lower volume first; data attribution and licenses in the [clinic notice](../assets/real_audio_clinic/NOTICE.txt)):
 
 | Binaural Stereo Clip (G02 · Headphones) | Measured ITD (Right Leads) | Measured ILD (R − L) | Audible Spatial Cue |
 |---|---:|---:|---|

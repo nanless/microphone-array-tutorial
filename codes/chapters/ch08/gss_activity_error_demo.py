@@ -73,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         DEMO_CASES,
         lambda: {"gss_activity_error": run_experiment()},
         argv,
+        chapter_label_en="Chapter 8 (GSS Speaker Activity Error Sensitivity Demo)",
     )
 
 

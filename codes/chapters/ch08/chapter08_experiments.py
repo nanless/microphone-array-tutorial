@@ -513,7 +513,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 8 章（盲源分离与语音提取）', CHAPTER_EXERCISES, run_experiments, argv)
+    return run_chapter_cli(
+        '第 8 章（盲源分离与语音提取）',
+        CHAPTER_EXERCISES,
+        run_experiments,
+        argv,
+        chapter_label_en='Chapter 8 (Blind Source Separation & Speech Extraction)',
+    )
 
 
 if __name__ == '__main__':

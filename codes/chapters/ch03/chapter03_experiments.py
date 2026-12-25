@@ -468,7 +468,13 @@ def _run_full_payload() -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 3 章（阵列几何与校准）', CHAPTER_EXERCISES, _run_full_payload, argv)
+    return run_chapter_cli(
+        '第 3 章（阵列几何与校准）',
+        CHAPTER_EXERCISES,
+        _run_full_payload,
+        argv,
+        chapter_label_en='Chapter 3 (Array Geometry & Calibration)',
+    )
 
 
 if __name__=='__main__':

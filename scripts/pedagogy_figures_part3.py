@@ -776,7 +776,7 @@ def fig158_asrc_ring_buffer_farrow(lang: str = "zh") -> matplotlib.figure.Figure
         _t(
             lang,
             "PI 速率闭环：\n水位偏高 → 调快步进 Δ\n水位偏低 → 调慢步进 Δ",
-            "PI rate loop:\nHigh fill -> faster step Δ\nLow fill -> slower step Δ",
+            "PI rate loop:\nHigh fill $\\to$ faster step $\\Delta$\nLow fill $\\to$ slower step $\\Delta$",
         ),
         fontsize=8.0,
         va="center",
@@ -821,7 +821,7 @@ def fig158_asrc_ring_buffer_farrow(lang: str = "zh") -> matplotlib.figure.Figure
     ax1.scatter(mus, y_q, s=64, marker="D", color=AMBER, edgecolor="#FFFFFF", lw=0.7, zorder=6,
                 label=_t(lang, r"分数相位重采样点 $\mu_k$", r"Fractional resampled $\mu_k$"))
     for k_i, (mk, yk) in enumerate(zip(mus, y_q)):
-        ax1.vlines(mk, -1.05, yk, color=AMBER, ls="--", lw=1.0, alpha=0.8)
+        ax1.vlines(mk, -0.82, yk, color=AMBER, ls="--", lw=1.0, alpha=0.8)
     ax1.annotate(
         "", xy=(0.76, -0.82), xytext=(0.16, -0.82),
         arrowprops=dict(arrowstyle="-|>", color=AMBER, lw=1.5),
@@ -830,6 +830,8 @@ def fig158_asrc_ring_buffer_farrow(lang: str = "zh") -> matplotlib.figure.Figure
         0.46, -0.96,
         _t(lang, r"100 ppm 漂移：$\mu$ 逐帧平滑递增", r"100 ppm drift: $\mu$ creeps smoothly"),
         ha="center", va="top", fontsize=8.0, color=AMBER, fontweight="semibold",
+        bbox=dict(boxstyle="round,pad=0.18", fc=PAPER_BG, ec="none", alpha=0.96),
+        zorder=7,
     )
 
     ax1.text(
@@ -1204,7 +1206,7 @@ def fig161_multitalker_wer_metrics(lang: str = "zh") -> matplotlib.figure.Figure
         _t(
             lang,
             "虚线红框：识别字完全正确，但错贴入对方槽位 → 每次错贴产生“原轨漏删 + 错轨多插”双倍惩罚",
-            "Dashed red: words recognized cleanly, but wrong speaker slot -> deletion + insertion penalty",
+            r"Dashed red: words recognized cleanly, but wrong speaker slot $\to$ deletion + insertion penalty",
         ),
         ha="center", va="center", fontsize=7.8, color=RED, fontweight="medium",
     )
@@ -1213,18 +1215,18 @@ def fig161_multitalker_wer_metrics(lang: str = "zh") -> matplotlib.figure.Figure
     names = [
         _t(lang, "ORC-WER\n(允许跨槽重排)", "ORC-WER\n(free slot assign)"),
         _t(lang, "cpWER\n(全局最优排列)", "cpWER\n(global perm.)"),
-        _t(lang, "sa-WER\n(固定实名/时间)", "sa-WER\n(fixed ID/time)"),
+        _t(lang, "sa-WER\n(固定实名档案\n无时间容差)", "sa-WER\n(fixed named ID,\nno time collar)"),
     ]
     vals = [orc_wer, cp_wer, sa_wer_base]
     cols = [GREEN, AMBER, RED]
     xs = np.arange(3)
 
     bars = ax1.bar(xs, vals, width=0.52, color=cols, edgecolor=INK, lw=0.8)
-    # Dashed extension cap on sa-WER showing extra penalty if speaker IDs are also flipped / unaligned
+    # Dashed extension cap on sa-WER showing extra penalty if named speaker profiles are also swapped
     ax1.bar(
         [2], [sa_wer_worst - sa_wer_base], bottom=[sa_wer_base], width=0.52,
         color=TINT_RED, edgecolor=RED, lw=1.2, ls="--", hatch="///",
-        label=_t(lang, "叠加实名反绑/时差错配", "Extra ID-flip / time-collar miss"),
+        label=_t(lang, r"叠加实名反绑（如甲$\leftrightarrow$乙）", r"Extra named-ID swap (A$\leftrightarrow$B)"),
     )
 
     ax1.text(0, 3.0, "0%\n(0/10)", ha="center", va="bottom", fontsize=8.8, fontweight="semibold", color=GREEN)
@@ -1232,12 +1234,24 @@ def fig161_multitalker_wer_metrics(lang: str = "zh") -> matplotlib.figure.Figure
     ax1.text(2, 54.0, "60%", ha="center", va="top", fontsize=8.6, fontweight="semibold", color="#FFFFFF")
     ax1.text(2, 102.5, _t(lang, "最高 100%", "up to 100%"), ha="center", va="bottom", fontsize=8.2, fontweight="semibold", color=RED)
 
+    ax1.text(
+        -0.36, 84.5,
+        _t(
+            lang,
+            "口径区分：\nsa-WER 仅核实名归属\n时间容差错配归 tcpWER",
+            "Metric boundary:\nsa-WER = fixed ID only\nTime collar $\\to$ tcpWER",
+        ),
+        ha="left", va="center", fontsize=7.3, color=INK,
+        bbox=dict(boxstyle="round,pad=0.26", fc=TINT_BLUE, ec=BLUE, lw=0.85, alpha=0.95),
+        zorder=6,
+    )
+
     ax1.set_xticks(xs)
-    ax1.set_xticklabels(names, fontsize=8.3)
-    ax1.set_ylim(0.0, 118.0)
+    ax1.set_xticklabels(names, fontsize=8.0)
+    ax1.set_ylim(0.0, 122.0)
     ax1.set_ylabel(_t(lang, "词错误率 (%)", "Word Error Rate (%)"))
     ax1.set_title(_t(lang, "(b) 三种多人评测口径得分暴涨对比", "(b) Multi-Talker WER Divergence"), fontsize=FS_TITLE)
-    ax1.legend(loc="upper left", fontsize=7.6, framealpha=0.95)
+    ax1.legend(loc="upper left", fontsize=7.5, framealpha=0.95)
     ax1.grid(axis="y", ls="--", alpha=0.45)
 
     set_clean_suptitle(
@@ -1263,18 +1277,19 @@ def fig162_product_envelope_funnel(lang: str = "zh") -> matplotlib.figure.Figure
     fig.subplots_adjust(left=0.075, right=0.98, bottom=0.145, top=0.82, wspace=0.18)
 
     # --- (a) 4D hardware envelope scatter (aperture x latency x power x cert) ---
-    # (name_zh, name_en, aperture_cm, latency_ms, power_mw, color, cert_zh, cert_en, dx_pt, dy_pt)
+    # Strictly aligned with Ch 11 §11.4 six-morphology table:
+    # (name_zh, name_en, aperture_cm, latency_ms, power_mw_vis, color, cert_zh, cert_en, dx_pt, dy_pt)
     products = [
-        ("TWS 耳机", "TWS Earbuds", 1.5, 18.0, 10.0, BLUE, "BT HFP/SAR\n~10 mW", "BT HFP/SAR\n~10 mW", 14, -26),
-        ("智能眼镜", "Smart Glasses", 4.2, 32.0, 40.0, PURPLE, "BT/温升\n~40 mW", "BT/Thermal\n~40 mW", -2, 34),
-        ("智能音箱", "Smart Speaker", 8.5, 200.0, 3000.0, AMBER, "EMC/唤醒\n~3 W", "EMC/KWS\n~3 W", -8, -36),
-        ("会议条形机", "Meeting Bar", 35.0, 30.0, 15000.0, GREEN, "Teams/G.122\n~15 W", "Teams/G.122\n~15 W", -42, -32),
-        ("车载座舱", "Vehicle Cabin", 110.0, 10.0, 5000.0, RED, "P.1100/AEC-Q\n~5 W", "P.1100/AEC-Q\n~5 W", -46, 22),
-        ("工业声学相机", "Acoustic Camera", 48.0, 85.0, 22000.0, CHARCOAL, "IEC 61000\n~22 W", "IEC 61000\n~22 W", -50, 22),
+        ("医疗/OTC 助听器", "Hearing Aid (OTC)", 1.0, 7.5, 2.0, PURPLE, "IEC 60601/FDA\n约 2 mW", "IEC 60601/FDA\n≈2 mW", 66, 2),
+        ("TWS 与智能眼镜", "TWS & Glasses", 2.2, 35.0, 25.0, BLUE, "BT HFP/SAR\n约 10～40 mW", "BT HFP/SAR\n≈10–40 mW", 62, 6),
+        ("工业 IoT 边缘节点", "Industrial IoT Node", 4.5, 115.0, 10.0, CHARCOAL, "IEC 61000/ATEX\n常开 μW 级", "IEC 61000/ATEX\nμW always-on", -46, 36),
+        ("智能音箱", "Smart Speaker", 8.5, 210.0, 3000.0, AMBER, "EMC/远场唤醒\n约 3 W", "EMC/KWS\n≈3 W", 68, 4),
+        ("会议条形机/吸顶阵", "Meeting Bar/Ceiling", 36.0, 30.0, 15000.0, GREEN, "Teams/G.122\n约 15 W", "Teams/G.122\n≈15 W", 16, 46),
+        ("智能座舱", "Smart Cabin", 110.0, 10.0, 5000.0, RED, "P.1100/AEC-Q100\n约 5 W", "P.1100/AEC-Q100\n≈5 W", -74, 4),
     ]
 
     for zh_n, en_n, ap, lat, pwr, col, cz, ce, dx, dy in products:
-        size = 90.0 + 95.0 * math.log10(pwr / 5.0)
+        size = 78.0 + 78.0 * max(0.0, math.log10(max(pwr, 1.0)))
         ax0.scatter(ap, lat, s=size, color=col, alpha=0.82, edgecolor=INK, lw=1.0, zorder=5)
         lbl = f"{_t(lang, zh_n, en_n)}\n({_t(lang, cz, ce)})"
         ax0.annotate(
@@ -1282,22 +1297,22 @@ def fig162_product_envelope_funnel(lang: str = "zh") -> matplotlib.figure.Figure
             xy=(ap, lat),
             xytext=(dx, dy),
             textcoords="offset points",
-            fontsize=7.6,
+            fontsize=7.3,
             color=INK,
             ha="center",
             va="center",
-            bbox=dict(boxstyle="round,pad=0.20", fc=PAPER_BG, ec=col, lw=0.85, alpha=0.92),
+            bbox=dict(boxstyle="round,pad=0.20", fc=PAPER_BG, ec=col, lw=0.85, alpha=0.95),
             arrowprops=dict(arrowstyle="-", color=col, lw=0.9, shrinkA=2, shrinkB=5),
             zorder=6,
         )
 
     ax0.set_xscale("log")
     ax0.set_yscale("log")
-    ax0.set_xlim(0.85, 240.0)
-    ax0.set_ylim(5.0, 380.0)
+    ax0.set_xlim(0.55, 280.0)
+    ax0.set_ylim(4.0, 460.0)
     ax0.set_xticks([1, 3, 10, 30, 100])
     ax0.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
-    ax0.set_yticks([6, 15, 30, 100, 300])
+    ax0.set_yticks([5, 10, 30, 100, 300])
     ax0.get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax0.set_xlabel(_t(lang, "有效阵列孔径 (cm，对数)", "Effective aperture (cm, log)"))
     ax0.set_ylabel(_t(lang, "系统延迟红线 (ms，对数)", "Latency budget (ms, log)"))

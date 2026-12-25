@@ -6,6 +6,33 @@
   "bit_depth": 16,
   "group_count": 12,
   "clip_count": 53,
+  "source_cache_count": 20,
+  "used_source_count": 17,
+  "used_source_keys": [
+    "zh_male_1",
+    "zh_male_2",
+    "zh_female_1",
+    "zh_female_2",
+    "en_male_1",
+    "en_male_2",
+    "en_female_1",
+    "en_female_2",
+    "rir_large_8ch",
+    "rir_small_8ch",
+    "noise_room_8ch",
+    "noise_mid_steady",
+    "noise_fan_mech",
+    "noise_wind_low",
+    "hrir_000",
+    "hrir_030",
+    "hrir_300"
+  ],
+  "unused_cached_source_keys": [
+    "hrir_060",
+    "hrir_330",
+    "rir_medium_8ch"
+  ],
+  "source_usage_note": "Of the 20 files in the external cache manifest, 17 directly feed the current 12-group, 53-clip clinic (8 speech clips, 2 REVERB 2014 RIRs, 4 noise recordings, and 3 SADIE II HRIRs); the remaining 3 cached files (hrir_060, hrir_330, rir_medium_8ch) are reserved from the same upstream fetch batch and are not referenced by the current 53 clips.",
   "total_wav_bytes": 6965532,
   "total_image_bytes": 2494212,
   "licenses": [
@@ -31,7 +58,14 @@
       "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0073/SSB00730202.wav",
       "language": "zh",
       "gender": "male",
-      "speaker_id": "SSB0073"
+      "speaker_id": "SSB0073",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G01",
+        "G04",
+        "G09",
+        "G12"
+      ]
     },
     "zh_male_2": {
       "key": "zh_male_2",
@@ -51,7 +85,11 @@
       "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0139/SSB01390432.wav",
       "language": "zh",
       "gender": "male",
-      "speaker_id": "SSB0139"
+      "speaker_id": "SSB0139",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G07"
+      ]
     },
     "zh_female_1": {
       "key": "zh_female_1",
@@ -71,7 +109,15 @@
       "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0005/SSB00050353.wav",
       "language": "zh",
       "gender": "female",
-      "speaker_id": "SSB0005"
+      "speaker_id": "SSB0005",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G03",
+        "G04",
+        "G07",
+        "G10",
+        "G12"
+      ]
     },
     "zh_female_2": {
       "key": "zh_female_2",
@@ -91,7 +137,11 @@
       "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0122/SSB01220090.wav",
       "language": "zh",
       "gender": "female",
-      "speaker_id": "SSB0122"
+      "speaker_id": "SSB0122",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G05"
+      ]
     },
     "en_male_1": {
       "key": "en_male_1",
@@ -111,7 +161,12 @@
       "source_url": "https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)",
       "language": "en",
       "gender": "male",
-      "speaker_id": "1320"
+      "speaker_id": "1320",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G05",
+        "G11"
+      ]
     },
     "en_male_2": {
       "key": "en_male_2",
@@ -131,7 +186,11 @@
       "source_url": "https://www.openslr.org/12 (test-clean/7176/92135/7176-92135-0041.flac)",
       "language": "en",
       "gender": "male",
-      "speaker_id": "7176"
+      "speaker_id": "7176",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G08"
+      ]
     },
     "en_female_1": {
       "key": "en_female_1",
@@ -151,7 +210,12 @@
       "source_url": "https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)",
       "language": "en",
       "gender": "female",
-      "speaker_id": "3575"
+      "speaker_id": "3575",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G02",
+        "G11"
+      ]
     },
     "en_female_2": {
       "key": "en_female_2",
@@ -171,7 +235,11 @@
       "source_url": "https://www.openslr.org/12 (test-clean/1284/1180/1284-1180-0024.flac)",
       "language": "en",
       "gender": "female",
-      "speaker_id": "1284"
+      "speaker_id": "1284",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G06"
+      ]
     },
     "rir_large_8ch": {
       "key": "rir_large_8ch",
@@ -189,7 +257,11 @@
       "frames": 16000,
       "duration_s": 1.0,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_largeroom1_far_angla.wav"
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_largeroom1_far_angla.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G06"
+      ]
     },
     "rir_medium_8ch": {
       "key": "rir_medium_8ch",
@@ -207,7 +279,9 @@
       "frames": 16000,
       "duration_s": 1.0,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_mediumroom1_far_angla.wav"
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_mediumroom1_far_angla.wav",
+      "used_in_clinic": false,
+      "used_by_groups": []
     },
     "rir_small_8ch": {
       "key": "rir_small_8ch",
@@ -225,7 +299,11 @@
       "frames": 16000,
       "duration_s": 1.0,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_smallroom1_near_angla.wav"
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_smallroom1_near_angla.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G05"
+      ]
     },
     "noise_room_8ch": {
       "key": "noise_room_8ch",
@@ -243,7 +321,18 @@
       "frames": 480000,
       "duration_s": 30.0,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_noise_largeroom1_1.wav"
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_noise_largeroom1_1.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G01",
+        "G03",
+        "G04",
+        "G05",
+        "G07",
+        "G08",
+        "G10",
+        "G11"
+      ]
     },
     "noise_mid_steady": {
       "key": "noise_mid_steady",
@@ -261,7 +350,13 @@
       "frames": 227773,
       "duration_s": 14.2358,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0003.wav"
+      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0003.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G01",
+        "G08",
+        "G09"
+      ]
     },
     "noise_fan_mech": {
       "key": "noise_fan_mech",
@@ -279,7 +374,11 @@
       "frames": 126037,
       "duration_s": 7.8773,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0017.wav"
+      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0017.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G10"
+      ]
     },
     "noise_wind_low": {
       "key": "noise_wind_low",
@@ -297,7 +396,11 @@
       "frames": 142524,
       "duration_s": 8.9078,
       "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
-      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0029.wav"
+      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0029.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G11"
+      ]
     },
     "hrir_000": {
       "key": "hrir_000",
@@ -315,7 +418,11 @@
       "frames": 256,
       "duration_s": 0.0053,
       "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
-      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_0,0_ele_0,0.wav"
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_0,0_ele_0,0.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G02"
+      ]
     },
     "hrir_030": {
       "key": "hrir_030",
@@ -333,7 +440,11 @@
       "frames": 256,
       "duration_s": 0.0053,
       "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
-      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_30,0_ele_0,0.wav"
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_30,0_ele_0,0.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G11"
+      ]
     },
     "hrir_060": {
       "key": "hrir_060",
@@ -351,7 +462,9 @@
       "frames": 256,
       "duration_s": 0.0053,
       "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
-      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_60,0_ele_0,0.wav"
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_60,0_ele_0,0.wav",
+      "used_in_clinic": false,
+      "used_by_groups": []
     },
     "hrir_300": {
       "key": "hrir_300",
@@ -369,7 +482,12 @@
       "frames": 256,
       "duration_s": 0.0053,
       "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
-      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_300,0_ele_0,0.wav"
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_300,0_ele_0,0.wav",
+      "used_in_clinic": true,
+      "used_by_groups": [
+        "G02",
+        "G11"
+      ]
     },
     "hrir_330": {
       "key": "hrir_330",
@@ -387,7 +505,9 @@
       "frames": 256,
       "duration_s": 0.0053,
       "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
-      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_330,0_ele_0,0.wav"
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_330,0_ele_0,0.wav",
+      "used_in_clinic": false,
+      "used_by_groups": []
     }
   },
   "groups": [
@@ -838,7 +958,8 @@
       "listen_note_en": "Zero arrival delay; only the measured head-shadow level difference pulls high-frequency consonants right.",
       "metrics": {
         "itd_ms": 0.0,
-        "ild_r_minus_l_db": 5.4
+        "ild_r_minus_l_db": 5.4,
+        "note": "Geometric ITD removed by fractional-delay alignment of the measured left-ear HRIR; retains only the measured KU100 head-shadow minimum-phase magnitude and residual group-delay difference."
       }
     },
     {
@@ -1553,7 +1674,11 @@
       "listen_note_en": "Original dry female speech with crisp articulation and clean inter-word pauses.",
       "metrics": {
         "si_sdr_vs_dry_db": 99.0,
-        "rir_t60_s": 0.746
+        "si_sdr_lag_aligned_db": 99.0,
+        "speech_to_pause_db": 25.99,
+        "alignment_lag_samples": 0,
+        "rir_t60_s": 0.746,
+        "alignment_note": "Unaligned si_sdr_vs_dry_db includes a 281-sample (17.56 ms) main-peak lag in the real REVERB 2014 large-room RIR relative to dry_ref_aligned; si_sdr_lag_aligned_db aligns at that cross-correlation peak, and speech_to_pause_db reports the active-speech-to-pause energy ratio measuring late-tail suppression."
       }
     },
     {
@@ -1592,7 +1717,11 @@
       "listen_note_en": "Convolved with the real REVERB 2014 large-room RIR (T60 = 0.75 s); late reflections smear syllable tails.",
       "metrics": {
         "si_sdr_vs_dry_db": -17.14,
-        "rir_t60_s": 0.746
+        "si_sdr_lag_aligned_db": -7.45,
+        "speech_to_pause_db": 7.89,
+        "alignment_lag_samples": 281,
+        "rir_t60_s": 0.746,
+        "alignment_note": "Unaligned si_sdr_vs_dry_db includes a 281-sample (17.56 ms) main-peak lag in the real REVERB 2014 large-room RIR relative to dry_ref_aligned; si_sdr_lag_aligned_db aligns at that cross-correlation peak, and speech_to_pause_db reports the active-speech-to-pause energy ratio measuring late-tail suppression."
       }
     },
     {
@@ -1631,7 +1760,11 @@
       "listen_note_en": "24 ms prediction delay preserves direct/early speech while cutting late reverberation tails.",
       "metrics": {
         "si_sdr_vs_dry_db": -16.0,
-        "delay_frames": 3
+        "si_sdr_lag_aligned_db": -7.23,
+        "speech_to_pause_db": 8.85,
+        "alignment_lag_samples": 281,
+        "delay_frames": 3,
+        "alignment_note": "Unaligned si_sdr_vs_dry_db includes a 281-sample (17.56 ms) main-peak lag in the real REVERB 2014 large-room RIR relative to dry_ref_aligned; si_sdr_lag_aligned_db aligns at that cross-correlation peak, and speech_to_pause_db reports the active-speech-to-pause energy ratio measuring late-tail suppression."
       }
     },
     {
@@ -1670,7 +1803,11 @@
       "listen_note_en": "Joint 4-channel late-tail prediction yields deeper dereverberation and fuller voice timbre than 1-mic WPE.",
       "metrics": {
         "si_sdr_vs_dry_db": -12.67,
-        "delay_frames": 3
+        "si_sdr_lag_aligned_db": -6.43,
+        "speech_to_pause_db": 14.54,
+        "alignment_lag_samples": 281,
+        "delay_frames": 3,
+        "alignment_note": "Unaligned si_sdr_vs_dry_db includes a 281-sample (17.56 ms) main-peak lag in the real REVERB 2014 large-room RIR relative to dry_ref_aligned; si_sdr_lag_aligned_db aligns at that cross-correlation peak, and speech_to_pause_db reports the active-speech-to-pause energy ratio measuring late-tail suppression."
       }
     },
     {
@@ -1709,7 +1846,11 @@
       "listen_note_en": "An 8 ms prediction delay predicts away short-time vowel/pitch correlation, thinning and hollowing the voice.",
       "metrics": {
         "si_sdr_vs_dry_db": -18.62,
-        "delay_frames": 1
+        "si_sdr_lag_aligned_db": -7.74,
+        "speech_to_pause_db": 8.81,
+        "alignment_lag_samples": 281,
+        "delay_frames": 1,
+        "alignment_note": "Unaligned si_sdr_vs_dry_db includes a 281-sample (17.56 ms) main-peak lag in the real REVERB 2014 large-room RIR relative to dry_ref_aligned; si_sdr_lag_aligned_db aligns at that cross-correlation peak, and speech_to_pause_db reports the active-speech-to-pause energy ratio measuring late-tail suppression."
       }
     },
     {
@@ -1966,7 +2107,8 @@
       "listen_note_zh": "真实英文男声在 4 秒内从左前方 -48° 匀速走到右前方 +48°，背景噪声明显。",
       "listen_note_en": "Real English male talker moves linearly from -48° to +48° over 4 s in real ambient noise.",
       "metrics": {
-        "snr_db": 2.0
+        "snr_db": 2.0,
+        "hf_2_6khz_off_axis_db": 0.0
       }
     },
     {
@@ -2016,7 +2158,9 @@
       "listen_note_en": "Clear only while crossing broadside near 2 s; off-axis start and end segments drop sharply in level and highs.",
       "metrics": {
         "snr_db": 10.97,
-        "off_axis_target_db": -1.01
+        "off_axis_target_db": -1.01,
+        "hf_2_6khz_off_axis_db": -15.02,
+        "band_note": "Fullband off_axis_target_db (-1.01 dB) is dominated by wide low-frequency mainlobe energy; off-axis attenuation concentrates in 2–6 kHz (-15.02 dB)."
       }
     },
     {
@@ -2067,7 +2211,9 @@
       "metrics": {
         "snr_db": 11.42,
         "off_axis_target_db": -0.14,
-        "tracking_rmse_deg": 6.09
+        "hf_2_6khz_off_axis_db": -0.4,
+        "tracking_rmse_deg": 6.09,
+        "band_note": "Kalman beam steering preserves 2–6 kHz off-axis target energy (-0.40 dB vs. -15.02 dB for the fixed 0 deg beam)."
       }
     },
     {

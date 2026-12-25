@@ -6,6 +6,11 @@
 
 ## 5. 波束形成（Beamforming）
 
+| 阅读轨道 | 对应小节 | 本遍学习目标 |
+|---|---|---|
+| **第一轨 · 核心主干（首遍顺读）** | `§5.1` → `§5.2` → `§5.3`（不含高阶差分细节）→ `§5.4` → `§5.5`（LCMV 与 SDW-MWF 拆解）→ `§5.6` → `§5.7` → `§5.9` → `§5.10` | 建立 DSB、超指向与 MVDR/MPDR 主线，掌握对角加载与失配保护、GSC 结构、单通道后置滤波与神经掩码混合波束选型 |
+| **第二轨 · `[★★ 进阶选读]`（首遍可跳过）** | `§5.3.1`（高阶 DMA 均衡与滚降）、`§5.5.2`（时域 Frost）、`§5.8`（球谐域三维波束与刚性球散射）、`§5.9`（GEV/BAN 广义特征值） | 深入紧致差分阵列白噪极限、时域约束投影更新、三维球谐展开及广义特征值无参考缩放校准 |
+
 <a name="sec-5-1"></a>
 
 ### 5.1 统一问题表述
@@ -24,7 +29,7 @@ $$a_m(f,\theta)=e^{+\mathrm{j}2\pi f(m-1)d\sin\theta/c}.\tag{5-2}$$
 
 本章前半部分（§5.2～§5.5）围绕约束最小方差展开：先由延迟求和（DSB）、超指向（Superdirective）与最小方差无失真响应（MVDR）建立统一框架，再在 §5.5 扩展至多约束 LCMV，并在 §5.5.1 与 §5.5.2 衔接语音失真加权多通道维纳滤波（SDW-MWF）和时域 Frost 更新。后半部分（§5.6～§5.9）依次讨论广义旁瓣对消器（GSC）、单通道后置滤波、球谐域三维波束，以及结合广义特征值（GEV）与神经网络掩码的现代混合架构。
 
-第一次读本章，可以先打开零安装交互页[四麦波束形成实验室](../assets/readme/lab/array-lab.html)，拖动指向角、阵元间距与对角加载直观感受主瓣、栅瓣与听感变化；再完成[§5.2](#sec-5-2)的双麦手算，并在[§5.4](#sec-5-4)对照算例 5-2、图 16 与真实双人声听诊组核对目标响应、干扰衰减和底噪变化。需要指定多方向硬零陷时，再顺读[§5.5](#sec-5-5)。
+第一次读本章，可以先打开零安装交互页[四麦波束形成实验室](../assets/readme/lab/array-lab.html)，拖动指向角、阵元间距与对角加载，或一键切换“空间混叠栅瓣警戒”与“超指向高加载”预设，直观感受主瓣、栅瓣、白噪代价与听感变化；再完成[§5.2](#sec-5-2)的双麦手算，并在[§5.4](#sec-5-4)对照算例 5-2、图 16 与真实双人声听诊组核对目标响应、干扰衰减和底噪变化。需要指定多方向硬零陷时，再顺读[§5.5](#sec-5-5)。
 
 | 缩写 | 英文全称 | 本章用途 |
 |---|---|---|
@@ -36,7 +41,7 @@ $$a_m(f,\theta)=e^{+\mathrm{j}2\pi f(m-1)d\sin\theta/c}.\tag{5-2}$$
 | LMS / NLMS / RLS | Least Mean Squares / Normalized LMS / Recursive Least Squares | 无约束自适应滤波递推更新算法 |
 | ABM | Adaptive Blocking Matrix | 随观测统计在线调整的目标阻塞矩阵 |
 
-> **适用范围与复现提示**：本章正文试听包含公开真实多麦录音（LOCATA 15 麦实录）与真实中英文人声合成的 4 麦听诊组（详见 §5.4），其余数理核验练习仍保留可控合成音频，通用口径见[15 分钟入门指南](00a_quickstart.md)；纯 NumPy 求解核位于 `codes/chapters/ch05/`，开源库接口差异见[空间处理研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md)。
+> **适用范围与复现提示**：本章正文试听包含公开真实多麦录音（LOCATA 15 麦实录）与真实中文男女声合成的 4 麦听诊组（详见 §5.4），其余数理核验练习仍保留可控合成音频，通用口径见[15 分钟入门指南](00a_quickstart.md)；纯 NumPy 求解核位于 `codes/chapters/ch05/`，开源库接口差异见[空间处理研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md)。
 
 工程声场中的干扰与背景通常拆解为三类空间相关模型：
 
@@ -233,7 +238,7 @@ $$\begin{aligned}
 
 ![图145：一阶与二阶差分麦克风极坐标方向图族及低频均衡白噪声代价](../figures/fig145_dma_patterns_eq_cost.png)
 
-**怎么读图 145**：左子图 `(a)` 在极坐标下并排展示偶极、一阶高心形/超心形/心形与二阶心形方向图；图例使用归一化权重 $\alpha_1=\alpha/(1+\alpha)$，对应上表延迟比 $\alpha=0,1/3,1/\sqrt 3,1$，零陷依次在 $90^\circ,109.47^\circ,125.26^\circ,180^\circ$。
+**怎么读图 145**：左子图 `(a)` 在极坐标下并排展示偶极、一阶超心形/超级心形/心形与二阶心形方向图；图例使用归一化权重 $\alpha_1=\alpha/(1+\alpha)$，对应上表延迟比 $\alpha=0,1/3,1/\sqrt 3,1$，零陷依次在 $90^\circ,109.47^\circ,125.26^\circ,180^\circ$。
 
 右子图 `(b)` 以 $d=1.5\ \mathrm{cm}$ 量化低频均衡代价：把一阶 $+6\ \mathrm{dB/oct}$ 与二阶 $+12\ \mathrm{dB/oct}$ 高通滚降拉平后，$200\ \mathrm{Hz}$ 处一阶心形 WNG 跌至 $-22.8\ \mathrm{dB}$，二阶更深跌至 $-47.4\ \mathrm{dB}$，远低于 $-10\ \mathrm{dB}$ 警戒线与 $+3.0\ \mathrm{dB}$ 的双麦 DSB 基准。
 
@@ -462,14 +467,14 @@ $$\hat{\mathbf R}_{nn,\mathrm{load}}=\hat{\mathbf R}_{nn}+\alpha_{\mathrm{dl}}\,
 - **左子图 `(a) 噪声白化与权重偏转`**：在原空间中，有色强干扰对应一个沿干扰主轴被拉长的**噪声空间协方差椭圆**，白化 $\tilde{\vec x}=\mathbf R_{nn}^{-1/2}\vec x$ 将其压回各向同性单位圆；MVDR 权重 $\vec w_{\mathrm{MVDR}}$ 在原空间主动偏离干扰主轴以压低总噪声并保住目标投影，而在白化空间中反变权重 $\tilde{\vec w}=\mathbf R_{nn}^{+1/2}\vec w$ 自动与白化导向 $\tilde{\vec a}=\mathbf R_{nn}^{-1/2}\vec a$ 共线。
 - **右子图 `(b) 对角加载连续权衡`**：在 $6$ 麦端射线阵（$d=2.5\ \mathrm{cm}$、$f=1\ \mathrm{kHz}$、球面弥散场）上，将 $\alpha_{\mathrm{dl}}$ 从 $10^{-4}$ 增至 $40$。图左端的 DI 为 $11.86\ \mathrm{dB}$，WNG 为 $-18.30\ \mathrm{dB}$；图右端接近 DSB，WNG 为 $7.77\ \mathrm{dB}$，DI 为 $3.10\ \mathrm{dB}$。绿色区间约为 $0.05$～$0.6$，WNG 在 $0.05$ 时约为 $-0.04\ \mathrm{dB}$、到 $0.051$ 时转正，继续增加加载可提高 WNG，但会损失部分 DI。两项增益都用设计后的权重在**未加载的物理协方差**上评分，WNG 采用独立等方差白噪声，DI 采用弥散噪声。
 
-**真实人声听诊室（G04 双人声 4 麦对照）**：为了让“深零陷压干扰”和“导向失配目标自消”不只停留在曲线上，下面这组 $16\ \mathrm{kHz}$、$3.6\ \mathrm{s}$、共用导出增益的真实人声听诊样本（源自 AISHELL-3 真实男女声与 OpenSLR 28 真实房间噪声）把 $0^\circ$ 目标男声与 $+55^\circ$ 干扰女声等响叠在一起，建议先调低耳机音量按序盲听对照（在线交互调参可同步打开[四麦波束形成实验室](../assets/readme/lab/array-lab.html)）：
+**真实人声听诊室（G04 双人声 4 麦对照）**：为了让“深零陷压干扰”和“导向失配目标自消”不只停留在曲线上，下面这组 $16\ \mathrm{kHz}$、$3.6\ \mathrm{s}$、共用导出增益的真实人声听诊样本（源自 AISHELL-3 真实中文男女声与 OpenSLR SLR28 / REVERB 2014 真实房间环境噪声）把 $0^\circ$ 目标男声与 $+55^\circ$ 干扰女声等响叠在一起，建议先调低耳机音量按序盲听对照（在线交互调参可同步打开[四麦波束形成实验室](../assets/readme/lab/array-lab.html)，并切换“空间混叠栅瓣警戒”与“超指向高加载”预设观察边界）：
 
 | 试听成员 | 处理算法与条件 | 实测输出 SINR | 实测目标增益 | 听感要点 |
 |---|---|---:|---:|---|
 | 1. [单麦原始混合](../assets/real_audio_clinic/audio/g04_single_mic.wav) | 原始单麦拾音 | $-0.04\ \mathrm{dB}$ | $0.00\ \mathrm{dB}$ | 男声与 $+55^\circ$ 女声等响重叠，难以专注听清男声 |
 | 2. [4 麦延迟求和 DSB](../assets/real_audio_clinic/audio/g04_dsb.wav) | 4 麦对准 $0^\circ$ 固定相加 | $+0.77\ \mathrm{dB}$ | $0.00\ \mathrm{dB}$ | 主瓣较宽，女声干扰仅略减，清晰残留 |
-| 3. [4 麦精准 MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | 4 麦自适应挖 $+55^\circ$ 深零陷 | **$+26.18\ \mathrm{dB}$** | $0.00\ \mathrm{dB}$ | 女声被强力压净，目标男声干净浮现（净升 $26.22\ \mathrm{dB}$） |
-| 4. [导向失配 $12^\circ$ 的 MPDR/MVDR](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | 导向偏离 $12^\circ$ 且加载极小 | $+6.54\ \mathrm{dB}$ | **$-5.92\ \mathrm{dB}$** | 自适应器误把 $0^\circ$ 目标当干扰压制，男声明显凹陷发虚 |
+| 3. [纯噪协方差 $\mathbf R_{nn}$ 精准 MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | 纯噪协方差 $\mathbf R_{nn}$ 精准 MVDR（$+55^\circ$ 深零陷） | **$+26.18\ \mathrm{dB}$** | $0.00\ \mathrm{dB}$ | 女声被强力压净，目标男声干净浮现（净升 $26.22\ \mathrm{dB}$） |
+| 4. [总观测协方差 $\mathbf R_{xx}$ 失配 $12^\circ$ MPDR](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | 总观测协方差 $\mathbf R_{xx}$ 失配 $12^\circ$ MPDR（加载极小） | $+6.54\ \mathrm{dB}$ | **$-5.92\ \mathrm{dB}$** | 含目标协方差下误把 $0^\circ$ 目标当干扰压制，男声明显凹陷发虚 |
 
 **真实多麦房间录音对照（LOCATA 公开数据集）。** 取 [LOCATA 开发集](https://zenodo.org/records/3630471)任务 2 第 1 条 $15$ 麦 $48\ \mathrm{kHz}$ DICIT 阵列实录，A 为目标，B 为竞争干扰，第 $7$ 麦为参考。用动捕实测的扬声器坐标和阵元位置，按球面波模型计算各路传播时差。
 
@@ -728,9 +733,9 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
 
 ![图146：SDW-MWF 分解为 MVDR 级联单通道维纳后滤及失真权重 μ 权衡](../figures/fig146_sdw_mwf_decomposition.png)
 
-**怎么读图 146 与 $\mu=0.1/1/10$ 数值对照**：左子图 `(a)` 把秩一目标下的 SDW-MWF 拆成“级 1 无失真 MVDR 空域波束”串联“级 2 单通道维纳后置 $G_\mu=\xi_{\mathrm{out}}/(\mu+\xi_{\mathrm{out}})$”。
+**怎么读图 146 与 $\mu=0.1/1/10$ 数值对照**：左子图 `(a)` 沿用式(5-1)输入 $\vec x(k,\ell)$ 与式(5-14)标量增益 $G_\mu$，把秩一目标下的 SDW-MWF 拆成“级 1 无失真 MVDR 空域波束”串联“级 2 单通道维纳后置 $G_\mu=\xi_{\mathrm{out}}/(\mu+\xi_{\mathrm{out}})$”。
 
-右子图 `(b)` 在横轴语音失真指数 $v_{\mathrm{sd}}=|1-G_\mu|^2$ 与纵轴总噪声抑制量之间绘出帕累托权衡曲线，标出 $\mu=0,0.1,1,10$ 四个工作点。下表在 $\xi_{\mathrm{out}}=1$（$0\ \mathrm{dB}$）与 $\xi_{\mathrm{out}}=4$（$+6.02\ \mathrm{dB}$）两处定量对照三档 $\mu$：
+右子图 `(b)` 在横轴语音失真指数（以百分比 `%` 显示，即 $100\times|1-G_\mu|^2\%$）与纵轴总噪声抑制量之间绘出帕累托权衡曲线，标出 $\mu=0,0.1,1,10$ 四个工作点。下表在 $\xi_{\mathrm{out}}=1$（$0\ \mathrm{dB}$）与 $\xi_{\mathrm{out}}=4$（$+6.02\ \mathrm{dB}$）两处定量对照三档 $\mu$：
 
 | 失真权重 $\mu$ | $\xi_{\mathrm{out}}=1$（$0\ \mathrm{dB}$）处增益 $G_\mu$ | $\xi_{\mathrm{out}}=4$（$+6\ \mathrm{dB}$）处增益 $G_\mu$ | 目标衰减 / 残噪压制风格 |
 |---:|---:|---:|---|

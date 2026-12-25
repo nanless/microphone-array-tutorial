@@ -47,6 +47,7 @@ import matplotlib.text as mtext
 import matplotlib.ticker as mticker
 
 import codes.chapters.ch00.io_contracts as io_contracts
+from scripts import plot_style
 
 ENGLISH_SANS_FONTS = ["Helvetica Neue", "Arial", "DejaVu Sans"]
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
@@ -476,6 +477,7 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
     translator = FigureTranslator(TRANSLATIONS_PATH)
     FIGURES_EN_DIR.mkdir(parents=True, exist_ok=True)
     saved_files: list[Path] = []
+    collision_warnings: dict[str, list[dict]] = {}
     canonical_reports = {REPOSITORY_ROOT / item.report_relative for item in FIGURE_REPORTS}
 
     with tempfile.TemporaryDirectory(prefix="masp_fig_en_reports_") as tmp_str:
@@ -605,6 +607,18 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                 for obj in self.findobj(mtext.Text, include_self=True):
                     _set_artist_font(obj, obj.get_text())
 
+                # Diagnostic text-collision / canvas-bounds inspection
+                issues = plot_style.check_figure_text_collisions(self)
+                if issues:
+                    collision_warnings[out_path.name] = issues
+                    summary = "; ".join(item["detail"] for item in issues[:3])
+                    extra = f" (+{len(issues) - 3} more)" if len(issues) > 3 else ""
+                    print(
+                        f"[make_figures_en] collision warning in {out_path.name} "
+                        f"({len(issues)}): {summary}{extra}",
+                        flush=True,
+                    )
+
                 out_path.parent.mkdir(parents=True, exist_ok=True)
                 kwargs["metadata"] = {
                     **(kwargs.get("metadata") or {}),
@@ -616,15 +630,27 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                     or any(c.__class__.__name__ == "QuadMesh" for c in ax.collections)
                     for ax in self.axes
                 )
-                if out_path.exists() and not has_continuous_raster:
+                if out_path.exists():
                     from PIL import Image, PngImagePlugin
 
+                    zh_is_paletted = False
+                    zh_peer = FIGURES_ZH_DIR / out_path.name
+                    if has_continuous_raster and zh_peer.is_file():
+                        with Image.open(zh_peer) as zh_img:
+                            zh_is_paletted = zh_img.mode == "P"
+
                     with Image.open(out_path) as img:
-                        quantized = img.convert("RGB").quantize(
-                            colors=256,
-                            method=Image.Quantize.FASTOCTREE,
-                            dither=Image.Dither.NONE,
-                        )
+                        if (not has_continuous_raster) or zh_is_paletted:
+                            out_img = img.convert("RGB").quantize(
+                                colors=256,
+                                method=Image.Quantize.FASTOCTREE,
+                                dither=Image.Dither.NONE,
+                            )
+                        elif img.mode == "RGBA":
+                            alpha_min, _ = img.getchannel("A").getextrema()
+                            out_img = img.copy() if alpha_min < 255 else img.convert("RGB")
+                        else:
+                            out_img = img.convert("RGB")
                     pnginfo = PngImagePlugin.PngInfo()
                     for m_key, m_val in kwargs["metadata"].items():
                         try:
@@ -634,7 +660,7 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                         except UnicodeEncodeError:
                             pnginfo.add_itxt(str(m_key), str(m_val))
                     dpi_val = int(kwargs.get("dpi", 150))
-                    quantized.save(
+                    out_img.save(
                         out_path,
                         format="PNG",
                         pnginfo=pnginfo,
@@ -678,6 +704,13 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
             io_contracts.write_json_report = orig_write_json_report
             matplotlib.figure.Figure.savefig = orig_savefig
 
+    total_unique = len({p.name for p in saved_files})
+    clean_count = total_unique - len(collision_warnings)
+    print(
+        f"[make_figures_en] Collision diagnostics: {clean_count}/{total_unique} clean, "
+        f"{len(collision_warnings)} with warnings",
+        flush=True,
+    )
     return saved_files
 
 

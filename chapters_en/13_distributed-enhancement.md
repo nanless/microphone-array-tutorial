@@ -1356,7 +1356,7 @@ Solvers detecting a zero broadcast should prune that channel and fall back clean
 <a id="e13-08"></a>
 #### E13-08: Indefinite Matrices, Ill-Conditioning, and Diagonal Loading
 
-**Problem.** Can a $2 \times 2$ symmetric matrix with diagonal $1$ and off-diagonal $2$ be a valid noise covariance? How does it differ from $\operatorname{diag}(1, 10^{-12})$? Is diagonal loading $\delta\mathbf I$ ($\delta > 0$) merely a numerical trick?
+**Problem.** Can a $2 \times 2$ symmetric matrix with diagonal $1$ and off-diagonal $2$ be a valid noise covariance? How does it differ from $\operatorname{diag}(1, 10^{-12})$? Is diagonal loading $\delta\mathbf I$ ($\delta > 0$, where $\delta$ locally denotes the Rule N6 loading $\varepsilon$ to avoid collision with the §13.15 sampling-rate offset $\varepsilon$) merely a numerical trick?
 
 **Solution.** Matrix $\begin{bmatrix}1 & 2 \\ 2 & 1\end{bmatrix}$ has eigenvalues $3$ and $-1 < 0$ (indefinite, predicting negative power along $[1, -1]^\top$) and must be rejected as an upstream statistical error (such as §13.13's pairwise packet-drop bug). In contrast, $\operatorname{diag}(1, 10^{-12})$ is strictly positive definite yet ill-conditioned ($\kappa = 10^{12}$), amplifying estimation noise.
 
@@ -1645,4 +1645,4 @@ The following references and technical specifications underpin this chapter's di
 
 ---
 
-> 📄 Page Info: 9 Figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 9 figures | [Back to Overview](00_overview.md)

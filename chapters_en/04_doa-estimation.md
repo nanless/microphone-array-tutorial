@@ -29,6 +29,13 @@ Throughout this chapter, column vectors are denoted with arrows ($\vec a,\vec w,
 
 In addition, complex conjugate transpose is written $^H$, real transpose $^\top$, the imaginary unit upright $\mathrm{j}$, and expectation $\mathbb{E}[\cdot]$; $M$ denotes the number of microphone channels and $K$ the number of sources. Throughout the chapter, eigenvalues are ordered **descending** by default: $\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_M$. Whenever snapshot statistics, Hermitian eigendecomposition, or complex vector derivatives arise, cross-reference [Chapter 0 Mathematical Foundations](00_math-foundations.md#sec-0-6) and [Appendix A Mathematical Tools](16_appendix-symbols-math.md).
 
+| Reading Track | Sections | Learning Goal for This Pass |
+|---|---|---|
+| **Track 1 · Core Backbone (First Pass)** | `§4.1` → `§4.2` (GCC-PHAT sign & subsample) → `§4.3` → `§4.4` → `§4.5` → `§4.6.1–4.6.2` (ULA MUSIC/ESPRIT) → `§4.6.5` → `§4.8` | Master delay conventions and subsample estimation, SRP-PHAT scanning, geometric/near-field solvers, Capon/MUSIC/ESPRIT core, AIC/MDL source counting, and resolution/CRLB limits |
+| **Track 2 · `[★★ Advanced]` (Skip on First Pass)** | `§4.2` (WDO/DUET), `§4.6.2` (UCA-ESPRIT), `§4.6.3` (wideband focusing), `§4.6.4` (DPD/CDR), `§4.7` (sparse/atomic-norm/neural SELD) | Explore sparse dual-mic TF localization, circular phase modes and Bessel nulls, CSSM/RSS/WAVES/TOPS wideband focusing, direct-path frame screening, and gridless/learned localization |
+
+> **Scope & Reproduction Note**: Companion synthetic WAVs verify delay signs, subsample alignment, and covariance rank behavior (shared conventions in the [15-Minute Quick-Start](00a_quickstart.md); full script index in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)). Run `E04-01`–`E04-07` and `E04-09` via the [cross-chapter spatial exercise module](../codes/chapters/ch00/cross_chapter/exercises_spatial.py), `E04-08` via the [two-source resolution Monte Carlo script](../codes/chapters/ch04/doa_resolution_trials.py), `E04-10`–`E04-11` via the [spatial precision](../codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py) and [spatial model exercise modules](../codes/chapters/ch00/cross_chapter/spatial_model_exercises.py), and `E04-12`–`E04-24` via the [Chapter 4 experiment suite](../codes/chapters/ch04/chapter04_experiments.py).
+
 <a name="sec-4-1"></a>
 
 ### 4.1 Overview: Four Algorithmic Families
@@ -60,7 +67,7 @@ When reading Figure 11, first distinguish the vertical-axis meanings of the uppe
 
 Comparing the two panels directly: without loading, Capon's vertical axis measures physical filtered output power (in dB; loaded scores also include a regularization term, explained in §4.5), whereas MUSIC pseudospectrum height reflects only degree of orthogonality rather than physical source power.
 
-> **Hands-On Sandbox**: Before working through the derivations, open the [DOA Estimation & Spatial Spectrum Sandbox](../assets/readme/lab/doa-lab.html?lang=en) to watch GCC-PHAT, Bartlett, and MUSIC respond live. Drag the two source handles or select the *Close-Pair Super-Resolution* preset to observe mainlobe merging; then toggle **Coherent Reflection** on (or pick *Coherent Reflection Collapse*) to watch the second eigenvalue collapse, MUSIC peaks break down, and the MDL source-count estimate drop from $2$ to $1$.
+> **Hands-On Sandbox**: Before working through the derivations, open the [DOA Estimation & Spatial Spectrum Sandbox](../assets/readme/lab/doa-lab.html) (click the top-right English toggle, or append `?lang=en` when served locally) to watch GCC-PHAT, Bartlett, and MUSIC respond live. Drag the two source handles or select the *Close-Pair Super-Resolution* preset to observe mainlobe merging; then toggle **Coherent Reflection** on (or pick *Coherent Reflection Collapse*) to watch the second eigenvalue collapse, MUSIC peaks break down, and the MDL source-count estimate drop from $2$ to $1$.
 
 Likewise, avoid determining the number of sources merely by counting spectral peaks—strong sidelobes, coherent reflections, or scarce snapshots can spawn false peaks or merge twin peaks into one. Subspace methods such as MUSIC and ESPRIT require estimating the independent signal dimension $K<M$ before localization ([§4.6.5](#sec-4-6-5) derives eigen-gap, AIC, and MDL criteria systematically), whereas dual-channel cross-correlation delay estimation needs no prior source count. We begin with the most fundamental two-microphone case.
 
@@ -361,7 +368,7 @@ Engineering defenses against low-DRR reverberation rely on three main tactics: p
 
 Reading all three panels of Figure 13:
 
-- **Figure 13(a) — Single-frame correlation curves at $\mathrm{DRR}=0\ \mathrm{dB}$** (independent example seed `seed=7`): horizontal axis shows delay ($-4$ to $4\ \mathrm{ms}$), with the dashed black line at true $-0.5625\ \mathrm{ms}$. The solid green curve ($T_{60}=0.1\ \mathrm{s}$) exhibits strong early-reflection side peaks near $0.4$ around $0$–$0.5\ \mathrm{ms}$, whereas the dotted red curve ($T_{60}=0.8\ \mathrm{s}$) spreads reflection energy into lower, more uniform ripples.
+- **Figure 13(a) — Single-frame correlation curves at $\mathrm{DRR}=0\ \mathrm{dB}$** (generated with a fixed deterministic random seed; see the companion script): horizontal axis shows delay ($-4$ to $4\ \mathrm{ms}$), with the dashed black line at true $-0.5625\ \mathrm{ms}$. The solid green curve ($T_{60}=0.1\ \mathrm{s}$) exhibits strong early-reflection side peaks near $0.4$ around $0$–$0.5\ \mathrm{ms}$, whereas the dotted red curve ($T_{60}=0.8\ \mathrm{s}$) spreads reflection energy into lower, more uniform ripples.
 - **Figure 13(b) — Hit rate over $150$ trials with $95\%$ Wilson confidence intervals**: $\mathrm{DRR}=+6\ \mathrm{dB}$ and $0\ \mathrm{dB}$ stay close to $100\%$, while $\mathrm{DRR}=-6\ \mathrm{dB}$ drops to $33\%$–$45\%$ across all three decay times.
 - **Figure 13(c) — Peak-to-median contrast**: vertical axis shows $\max g/(\operatorname{median}|g|+10^{-12})$ (solid markers and shaded bands denote medians and interquartile ranges across $150$ trials), stratifying cleanly across $\mathrm{DRR}=+6,0,-6\ \mathrm{dB}$.
 
@@ -799,9 +806,9 @@ Turning that geometric picture into an algorithm gives the three steps of MUSIC:
 
 **Three-step proof of orthogonality**. First pin down every symbol in the narrowband observation model $\vec x=\mathbf A\vec s+\vec v$: the steering matrix $\mathbf A=[\vec a(\theta_1),\dots,\vec a(\theta_K)]\in\mathbb C^{M\times K}$ stacks the $K$ true steering vectors.
 
-The complex source-amplitude vector is $\vec s=[s_1,\dots,s_K]^\top\in\mathbb C^K$ with covariance $\mathbf R_{ss}=\mathbb E[\vec s\vec s^H]\in\mathbb C^{K\times K}$, and zero-mean additive noise $\vec v\in\mathbb C^M$ has covariance $\mathbf R_{nn}=\mathbb E[\vec v\vec v^H]$.
+The complex source-amplitude vector is $\vec s=[s_1,\dots,s_K]^\top\in\mathbb C^K$ with covariance $\mathbf R_{ss}=\mathbb E[\vec s\vec s^H]\in\mathbb C^{K\times K}$, and zero-mean additive noise $\vec v\in\mathbb C^M$ has covariance $\mathbf R_{nn}=\mathbb E[\vec v\vec v^H]$ (for pure sensor white noise, $\mathbf R_{nn}=\mathbf R_{vv}=\sigma^2\mathbf I_M$).
 
-**Step 1 — Expand the population covariance**. When zero-mean sources and noise are uncorrelated ($\mathbb E[\vec s\vec v^H]=\mathbf 0$) and background noise is spatially white ($\mathbf R_{nn}=\sigma^2\mathbf I_M$), expanding the outer-product expectation term by term gives
+**Step 1 — Expand the population covariance**. When zero-mean sources and noise are uncorrelated ($\mathbb E[\vec s\vec v^H]=\mathbf 0$) and background noise is pure spatially white sensor noise ($\mathbf R_{nn}=\mathbf R_{vv}=\sigma^2\mathbf I_M$), expanding the outer-product expectation term by term gives
 
 $$\begin{aligned}
 \mathbf R_{xx}
@@ -1061,6 +1068,8 @@ Note that this derivation presents horizontal 1D radially equalized phase-mode E
 <a name="sec-4-6-3"></a>
 
 #### 4.6.3 Wideband Coherent Subspace Focusing (CSSM / RSS / WAVES / TOPS) [★★ Advanced]
+
+Think of each frequency bin as a protractor with a different angular scale: the same arrival angle spans coarse phase ticks at low frequencies and dense ticks at high frequencies, so averaging raw covariances across bins blurs peaks just like combining centimeter and inch ruler readings directly. Wideband focusing applies a transformation matrix to rotate every bin's ruler into the common coordinate frame of reference frequency $f_0$ before pooling statistics, simultaneously increasing effective snapshots and averaging out coherent reflection cross-terms across frequency.
 
 Speech spans several kilohertz, so a single arrival angle corresponds to different steering vectors at different bins $f_j$. The **Coherent Signal-Subspace Method (CSSM)** by [Wang and Kaveh (*IEEE TASSP*, 1985)](https://doi.org/10.1109/TASSP.1985.1164667) picks a reference frequency $f_0$ and applies $M\times M$ focusing matrices $\mathbf T_j$ to align manifolds ($\mathbf T_j\mathbf A_j\approx\mathbf A_0$) before averaging covariances across frequency. Writing $\widetilde{\mathbf A}_j=\mathbf T_j\mathbf A_j$, the equal-weight focused total and noise covariances across $J$ bins are
 
@@ -1503,16 +1512,16 @@ With reliable amplitude and phase calibration and enough snapshots, Capon can sc
 
 **Online localization confidence and track-loss criteria**. Production pipelines feeding a Chapter 9 tracker or Chapter 5 beamformer combine three diagnostics. First, **peak prominence** such as $\max g/(\operatorname{median}|g|+10^{-12})$ flags sharp peaks, though a single strong specular reflection can also yield high prominence. Second, **frame-to-frame circular consistency** tracks shortest angular distance across the $\pm 180^\circ$ seam. Third, **beam energy and VAD gating** freeze updates during silence and trigger track release and reacquisition after sustained misses (see Figures 39 and 72 in Chapter 9).
 
-**Real dual-talker listening check: why a $12^\circ$ DOA bias breaks adaptive beamforming**. Localization accuracy directly governs downstream enhancement. The four real-voice clips below ($16\ \mathrm{kHz}$, shared export gain $0.8935$) combine public Mandarin speech (AISHELL-3) and real room noise (REVERB 2014), with a $0^\circ$ target male voice overlapping a $+55^\circ$ interfering female voice at equal loudness:
+**Real dual-talker listening check: why a $12^\circ$ DOA bias breaks adaptive beamforming**. Localization accuracy directly governs downstream enhancement. The four real-voice clips below ($16\ \mathrm{kHz}$, shared export gain $0.8935$) combine public Mandarin male/female speech (AISHELL-3) and real room noise from OpenSLR SLR28 / REVERB 2014, with a $0^\circ$ target male voice overlapping a $+55^\circ$ interfering female voice at equal loudness:
 
 | Real-Voice Clip | Array & Steering State | Output SINR | Target Male Gain | Audible Result |
 |---|---|---:|---:|---|
 | [1. Single-Mic Mix](../assets/real_audio_clinic/audio/g04_single_mic.wav) | $0^\circ$ male + $55^\circ$ female + room noise | `-0.04 dB` | `0.00 dB` | Both talkers overlap at equal loudness |
 | [2. 4-Mic Delay-and-Sum](../assets/real_audio_clinic/audio/g04_dsb.wav) | Mainlobe steered to $0^\circ$ | `+0.77 dB` | `0.00 dB` | Broad sidelobes leave the $+55^\circ$ interferer audible |
-| [3. 4-Mic Exact MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | Accurate $0^\circ$ steering + deep null on $+55^\circ$ | `+26.18 dB` | `0.00 dB` | Interferer drops sharply and the target emerges cleanly |
-| [4. $12^\circ$ Mismatched MVDR](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | Front-end DOA off by $12^\circ$ (tiny loading) | `+6.54 dB` | **`-5.92 dB`** | Adaptive filter mistakes the $0^\circ$ target for interference and cancels it |
+| [3. 4-Mic Exact MVDR](../assets/real_audio_clinic/audio/g04_mvdr.wav) | Accurate $0^\circ$ steering + noise-only covariance deep null | `+26.18 dB` | `0.00 dB` | Interferer drops sharply and the target emerges cleanly |
+| [4. $12^\circ$ Mismatched MPDR (target-present covariance)](../assets/real_audio_clinic/audio/g04_mvdr_mismatch_12deg.wav) | Front-end DOA off by $12^\circ$ (tiny loading) | `+6.54 dB` | **`-5.92 dB`** | Adaptive filter mistakes the $0^\circ$ target for interference and cancels it |
 
-Comparing clips 3 and 4 makes the stakes immediate: accurate DOA enables a $+26\ \mathrm{dB}$ SINR leap with MVDR, whereas a $12^\circ$ bearing error causes self-cancellation that attenuates the target talker by nearly $6\ \mathrm{dB}$. Quantifying resolution thresholds and error floors below—and adding robust loading in Chapter 5—are therefore essential engineering steps.
+Comparing clips 3 and 4 makes the stakes immediate: accurate DOA enables a $+26\ \mathrm{dB}$ SINR leap with noise-only MVDR, whereas when the covariance $\hat{\mathbf R}_{xx}$ contains target speech (the MPDR regime examined in [Chapter 5 §5.4](05_beamforming.md#sec-5-4)), a $12^\circ$ pointing bias causes the adaptive filter to treat the $0^\circ$ target as interference and carve a null that attenuates it by nearly $6\ \mathrm{dB}$ (ideal noise-only MVDR using $\mathbf R_{nn}$ does not suffer this severe self-cancellation). Quantifying resolution thresholds and error floors below—and adding robust loading in Chapter 5—are therefore essential engineering steps.
 
 <a name="sec-4-8-1"></a>
 
@@ -1668,8 +1677,6 @@ This section collects all 24 reproducible exercises for Chapter 4 in their origi
 |---|---|---|
 | **Foundational & Core** | `E04-01`–`E04-12`, `E04-14`–`E04-16`, `E04-19`–`E04-21` | GCC-PHAT sign & subsample alignment, SRP grids & geometric/GLS solvers, MUSIC/root-MUSIC/ESPRIT mechanics, AIC/MDL, two-source resolution, local CRLB, and DP-RTF |
 | **★ Advanced & Research Extensions** | `E04-13`, `E04-17`, `E04-18`, `E04-22`, `E04-23`, `E04-24` | ESPRIT basis invariance, wideband unitary/non-unitary focusing, UCA phase modes & Bessel zeros ([Appendix C §18.6.1](18_appendix-advanced-math.md#sec-18-6-1)), blind CDR screening, $\ell_1$ off-grid mismatch, and SELD $F_{20^\circ}$ coupling |
-
-> **Scope & Reproduction Note**: Companion synthetic WAVs verify delay signs, subsample alignment, and covariance rank behavior (shared conventions in the [15-Minute Quick-Start](00a_quickstart.md); full script index in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)). Run `E04-01`–`E04-07` and `E04-09` via the [cross-chapter spatial exercise module](../codes/chapters/ch00/cross_chapter/exercises_spatial.py), `E04-08` via the [two-source resolution Monte Carlo script](../codes/chapters/ch04/doa_resolution_trials.py), `E04-10`–`E04-11` via the [spatial precision](../codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py) and [spatial model exercise modules](../codes/chapters/ch00/cross_chapter/spatial_model_exercises.py), and `E04-12`–`E04-24` via the [Chapter 4 experiment suite](../codes/chapters/ch04/chapter04_experiments.py).
 
 <a id="e04-01"></a>
 

@@ -343,7 +343,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 6 章（声学回声消除 AEC）', CHAPTER_EXERCISES, run_experiments, argv)
+    return run_chapter_cli(
+        '第 6 章（声学回声消除 AEC）',
+        CHAPTER_EXERCISES,
+        run_experiments,
+        argv,
+        chapter_label_en='Chapter 6 (Acoustic Echo Cancellation / AEC)',
+    )
 
 
 if __name__ == '__main__':

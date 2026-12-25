@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="15e2a54e683e"><style>
+<meta name="source-digest" content="a37dfb5e820e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -749,8 +749,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Acoustic imaging propagation dictionary (shape <code>(M, N_grid)</code>), Point Spread Function (PSF) matrix (shape <code>(N_grid, N_grid)</code>), candidate source strength vector, and dirty map vector (shape <code>(N_grid,)</code>); $P_{ij}=\lvert\vec{w}_i^H\vec{a}_j\rvert^2$; distinct from Kalman $\mathbf{P}$ (§12.4)</td>
 </tr>
 <tr>
-<td>CSM, $\mathbf{R}$, $p_{\mathrm{ref}}$ (Topic I imaging)</td>
-<td>Cross-Spectral Matrix (shape <code>(F, M, M)</code>) and airborne reference pressure $p_{\mathrm{ref}}=20\ \mu\mathrm{Pa}$; uncalibrated digital amplitudes require sensitivity calibration before reporting $\mathrm{Pa}^2$ or dB SPL (§12.3)</td>
+<td>CSM, $\mathbf{R}$, $p_{\mathrm{ref}}$, $\nu$ (Topic I imaging)</td>
+<td>Cross-Spectral Matrix (shape <code>(F, M, M)</code>) and airborne reference pressure $p_{\mathrm{ref}}=20\ \mu\mathrm{Pa}$; uncalibrated digital amplitudes require sensitivity calibration before reporting $\mathrm{Pa}^2$ or dB SPL (§12.3); $\nu\ge 1$ is the functional beamforming order (<code>gamma</code> in Acoular, <a href="12_acoustic-imaging.html#sec-12-11">§12.11</a>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -827,8 +827,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Diarization Error Rate and frame-level missed speech, false alarm, and speaker confusion counts; legitimate $\mathrm{DER}$ can exceed $100\%$ under heavy false alarms (<a href="15_target-extraction-diarization.html#sec-15-4">§15.4</a>)</td>
 </tr>
 <tr>
-<td>$\gamma_{c,t}$, $m_{c,t}^{\mathrm{tar}}$, $m_{c,t}^{\mathrm{int}}$; $\Delta t_{\mathrm{av}}, \alpha_\ell$ (Topic IV)</td>
-<td>TS-VAD marginal activity posteriors and frame-level target-only and target-absent weights for speaker $c$ (shape <code>(S, T)</code>, <a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>; standalone diarization texts also use subscript $k$, whereas $c$ or $s$ avoids bin $k$ alongside STFT $[k,\ell]$); audio–visual camera lag and visual visibility confidence gate (<a href="15_target-extraction-diarization.html#sec-15-6">§15.6</a>)</td>
+<td>$\gamma_{c,\ell}$, $m_{c,\ell}^{\mathrm{tar}}$, $m_{c,\ell}^{\mathrm{int}}$; $\Delta t_{\mathrm{av}}, \alpha_\ell$ (Topic IV)</td>
+<td>TS-VAD marginal activity posteriors and frame-level target-only and target-absent weights for speaker $c$ at frame $\ell$ (shape <code>(S, T)</code>, <a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>; standalone diarization texts also use subscripts $k, t$, whereas $c, \ell$ or $s, \ell$ avoid collision with bin $k$ alongside STFT $[k,\ell]$); audio–visual camera lag and visual visibility confidence gate (<a href="15_target-extraction-diarization.html#sec-15-6">§15.6</a>)</td>
 </tr>
 <tr>
 <td>$\mathbf{P}$, $\mathbf{K}$, $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{F}$, $\mathbf{H}$</td>
@@ -870,8 +870,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Latent common target dimension and per-node broadcast dimension; classical DANSE convergence theorems typically require $Q=S$; distinct from room-acoustics directivity factor $Q_{\mathrm{dir}}$</td>
 </tr>
 <tr>
-<td>$z_u, \vec{z}_u, \vec{z}_{-u}, \mathbf{F}_u$ (Topic II DANSE)</td>
-<td>Locally compressed broadcast of node $u$: scalar $z_u=\vec{f}_u^H\vec{x}_u$ for $Q=1$ or $\vec{z}_u=\mathbf{F}_u^H\vec{x}_u$ (compression matrix $\mathbf{F}_u$ shape <code>(M_u, Q)</code>) in general; $\vec{z}_{-u}$ stacks broadcasts from the other $U-1$ nodes (<a href="13_distributed-enhancement.html#sec-13-5">§13.5</a>, <a href="13_distributed-enhancement.html#sec-13-9">§13.9</a>)</td>
+<td>$z_u, \vec{z}_u, \vec{z}_{-u}, \mathbf{F}_u, \mathbf{P}_u$ (Topic II DANSE)</td>
+<td>Locally compressed broadcast of node $u$: scalar $z_u=\vec{f}_u^H\vec{x}_u$ for $Q=1$ or $\vec{z}_u=\mathbf{F}_u^H\vec{x}_u$ (compression matrix $\mathbf{F}_u$ shape <code>(M_u, Q)</code>) in general; $\vec{z}_{-u}$ stacks broadcasts from the other $U-1$ nodes; $\mathbf{P}_u=\mathbf{F}_u\mathbf{G}_u^{-1}$ is the normalized transmit matrix in tree-based TI-DANSE (<a href="13_distributed-enhancement.html#sec-13-5">§13.5</a>, <a href="13_distributed-enhancement.html#sec-13-9">§13.9</a>, <a href="13_distributed-enhancement.html#sec-13-11">§13.11</a>)</td>
 </tr>
 <tr>
 <td>$\mathbf{T}_u, \vec{h}_u, \vec{f}_u, \vec{g}_u$ (Topic II DANSE)</td>
@@ -887,19 +887,19 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$l$, $m$ (spherical-harmonic order &amp; degree)</td>
-<td>Globally unified order $l\ge 0$ and degree $-l\le m\le l$ of spherical harmonics $Y_{l,m}$ and spherical Bessel/Hankel functions $j_l,y_l,h_l^{(2)}$, spanning $(L+1)^2$ modes up to order $L$; distinct from discrete sample index $n$ (<a href="18_appendix-advanced-math.html#sec-18-6-2">§18.6.2</a>, <a href="05_beamforming.html#sec-5-8">§5.8</a>, <a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>)</td>
+<td>Globally unified order $l\ge 0$ and degree $-l\le m\le l$ of spherical harmonics $Y_{l,m}$ and spherical Bessel/Hankel functions $j_l,y_l,h_l^{(2)}$; Chapter 14 writes the maximum HOA order as $N$ ($(N+1)^2$ channels) and reserves $L$ for loudspeaker count, while single-section derivations or Chapter 5 also write maximum order as $L$ ($(L+1)^2$ modes); distinct from discrete sample index $n$ (<a href="18_appendix-advanced-math.html#sec-18-6-2">§18.6.2</a>, <a href="05_beamforming.html#sec-5-8">§5.8</a>, <a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>)</td>
 </tr>
 <tr>
 <td>$J_n, j_l, y_l, h_l^{(2)}, P_l^m, Y_{l,m}$</td>
 <td>Cylindrical Bessel $J_n$, spherical Bessel $j_l, y_l$, spherical Hankel $h_l^{(2)}=j_l-\mathrm{j}y_l$, associated Legendre $P_l^m$, and spherical harmonics $Y_{l,m}$ (<a href="18_appendix-advanced-math.html#sec-18-6">§18.6</a>, <a href="05_beamforming.html#sec-5-8">§5.8</a>, <a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>); conversion $Y_{l,m}^{\mathrm{N3D}}=\sqrt{2l+1}\,Y_{l,m}^{\mathrm{SN3D}}=\sqrt{4\pi}\,Y_{l,m}^{\mathrm{ortho}}$ introduces factor $4\pi$ between Ch. 14 $b_l(\kappa R)$ and orthonormal $4\pi\mathrm{j}^l j_l(\kappa R)$</td>
 </tr>
 <tr>
-<td>$b_l(\kappa R)$ (Topic III spherical modes)</td>
-<td>$l$-th order radial modal strength of a radius-$R$ spherical array in SN3D convention (shape <code>(L+1, F)</code>); an open sphere hits $b_0^{\mathrm{open}}(\pi)=0$ at $\kappa R=\pi$, whereas a rigid sphere avoids positive real zeros via $h_l^{(2)\prime}(\kappa R)$ (<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>)</td>
+<td>$b_l(\kappa R)$, $\lambda_{\mathrm{reg}}$ (Topic III spherical modes)</td>
+<td>$l$-th order radial modal strength of a radius-$R$ spherical array in SN3D convention (shape <code>(N+1, F)</code>; Chapter 14 writes the maximum HOA order as $N$ and reserves $L$ for loudspeaker count, while single-section derivations or Chapter 5 also write maximum order as $L$); an open sphere hits $b_0^{\mathrm{open}}(\pi)=0$ at $\kappa R=\pi$, whereas a rigid sphere avoids positive real zeros via $h_l^{(2)\prime}(\kappa R)$; $\lambda_{\mathrm{reg}}$ is the Tikhonov radial-equalization regularization parameter, written $\beta$ in code (<a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>)</td>
 </tr>
 <tr>
-<td>$\vec{n}_{\mathrm{src}}, \vec{u}$; $\vec{I}_a, \vec{I}_r$, $E, \psi$ (Topic III DirAC)</td>
-<td>Source-direction unit vector $\vec{n}_{\mathrm{src}}$, 3D particle-velocity phasor $\vec{u}$ (shape <code>(3,)</code>), active/reactive intensity, energy density, and diffuseness; for finite positive $\bar E$, $\psi=1-\|\bar{\vec I}_a\|_2/(c\bar E)\in[0,1]$ (<a href="14_spatial-wearable-arrays.html#sec-14-4">§14.4</a>)</td>
+<td>$\vec{n}_{\mathrm{src}}, \vec{u}$; $\vec{I}_a, \vec{I}_r$, $E, \psi$; $\vec{r}_E$ (Topic III DirAC / HOA)</td>
+<td>Source-direction unit vector $\vec{n}_{\mathrm{src}}$, 3D particle-velocity phasor $\vec{u}$ (shape <code>(3,)</code>), active/reactive intensity, energy density, and diffuseness; for finite positive $\bar E$, $\psi=1-\|\bar{\vec I}_a\|_2/(c\bar E)\in[0,1]$; $\vec{r}_E$ is the Gerzon energy vector used for HOA $\max\text{-}r_E$ decoding weights (<a href="14_spatial-wearable-arrays.html#sec-14-4">§14.4</a>)</td>
 </tr>
 <tr>
 <td>$\mathbf{H}, \vec{p}_e, \vec{\phi}$; $\mathrm{IC}, \beta$ (Topic III BSM / binaural)</td>
@@ -1332,7 +1332,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Guided Source Separation (GSS)</td>
-<td>Meeting separation framework (§8.4). Speaker activity intervals constrain the cACGMM components and help align their identities across frequencies. The estimated masks weight the target and interference covariances for beamforming. In <a href="15_target-extraction-diarization.html#sec-15-5">Extended Topic IV §15.5</a>, the frame-level simplification multiplies TS-VAD marginal probabilities to estimate the target-only weight $m_{c,t}^{\mathrm{tar}}$, assuming speaker activities are conditionally independent given the observed features</td>
+<td>Meeting separation framework (§8.4). Speaker activity intervals constrain the cACGMM components and help align their identities across frequencies. The estimated masks weight the target and interference covariances for beamforming. In <a href="15_target-extraction-diarization.html#sec-15-5">Extended Topic IV §15.5</a>, the frame-level simplification multiplies TS-VAD marginal probabilities to estimate the target-only weight $m_{c,\ell}^{\mathrm{tar}}$, assuming speaker activities are conditionally independent given the observed features</td>
 </tr>
 <tr>
 <td>W-Disjoint Orthogonality (WDO)</td>
@@ -1340,7 +1340,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>FOA / HOA (First- and Higher-Order Ambisonics)</td>
-<td>Spherical-harmonic representation of a local 3D sound field: First-Order Ambisonics (FOA) combines omnidirectional pressure $W$ with three orthogonal dipoles $X,Y,Z$ (ACN order $[W,Y,Z,X]$), while Higher-Order Ambisonics (HOA) extends to $(L+1)^2$ modes up to order $L$ for sharper spatial selectivity (<a href="14_spatial-wearable-arrays.html#sec-14-2">Extended Topic III §14.2</a>)</td>
+<td>Spherical-harmonic representation of a local 3D sound field: First-Order Ambisonics (FOA) combines omnidirectional pressure $W$ with three orthogonal dipoles $X,Y,Z$ (ACN order $[W,Y,Z,X]$), while Higher-Order Ambisonics (HOA) extends to higher orders for sharper spatial selectivity—Chapter 14 writes the maximum HOA order as $N$ ($(N+1)^2$ channels) and reserves $L$ for loudspeaker count, while single-section derivations or Chapter 5 also write maximum order as $L$ (<a href="14_spatial-wearable-arrays.html#sec-14-2">Extended Topic III §14.2</a>)</td>
 </tr>
 <tr>
 <td>Directional Audio Coding (DirAC)</td>

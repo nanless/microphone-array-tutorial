@@ -1308,4 +1308,4 @@ With these tools in place, the monograph's complete mathematical toolbox—from 
 
 ---
 
-> 📄 Chapter info: 7 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 7 figures | [Back to Overview](00_overview.md)

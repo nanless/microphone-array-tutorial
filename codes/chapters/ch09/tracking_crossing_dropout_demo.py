@@ -183,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         EXERCISES,
         lambda: {"E09-06": run_experiment()},
         argv=argv,
+        chapter_label_en="Chapter 9: Crossing-Track Identity Ambiguity & Dropout Demo",
     )
 
 

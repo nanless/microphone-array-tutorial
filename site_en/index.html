@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>From Fundamentals to Industrial Practice · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="15e2a54e683e"><style>
+<meta name="source-digest" content="a37dfb5e820e"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -337,11 +337,15 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 .course a { color:var(--blue); text-underline-offset:.22em; }
 .course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
 
-.course-header { display:flex; align-items:center; justify-content:space-between; gap:12px 20px; padding-block:18px; border-bottom:1px solid var(--line); }
-.course-header nav { display:flex; gap:6px 18px; flex-wrap:wrap; align-items:center; }
-.course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
+.course-header { display:flex; align-items:center; justify-content:space-between; gap:12px 16px; padding-block:18px; border-bottom:1px solid var(--line); }
+.course-header nav { display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
+.course-header a { text-decoration:none; color:#2C2F33; font-size:14.5px; font-weight:560; white-space:nowrap; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
-.course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
+.course-header .course-brand { display:inline-flex; align-items:center; gap:9px; font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
+.course-header .course-search-btn { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:#2C2F33; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.course-header .course-search-btn:hover { border-color:var(--blue); color:var(--blue); background:#EEF3F8; }
+.course-header .course-search-btn kbd { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:0 4px; border-radius:3px; background:#EFEAE0; border:1px solid #D5CFC2; color:#4A4640; }
+.course-header .course-search-btn[hidden] { display:none; }
 .course-header .course-lang { padding:3px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700; }
 .course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
 .course-mark { display:grid; place-items:center; width:30px; height:30px; border-radius:6px; background:var(--graphite); color:#F6F4EF; font-size:20px; line-height:1; }
@@ -351,12 +355,12 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 .course h1 { font-size:clamp(2.65rem,5.3vw,4.45rem); letter-spacing:-.045em; line-height:1.06; margin:0; border:0; padding:0; color:#14171A; }
 .course h1 span { color:var(--blue); }
 .course-deck { margin:18px 0 22px; max-width:34rem; font-size:clamp(1.01rem,1.5vw,1.12rem); color:#323539; line-height:1.74; }
-.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
-.course .course-cta { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:9px 18px; background:var(--blue); color:#fff; text-decoration:none; border-radius:6px; font-weight:680; font-size:.96rem; transition:background .15s ease; }
+.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px 10px; }
+.course .course-cta { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 16px; background:var(--blue); color:#fff; text-decoration:none; border-radius:6px; font-weight:680; font-size:.94rem; white-space:nowrap; transition:background .15s ease; }
 .course .course-cta:hover { background:var(--blue-deep); }
-.course .course-secondary { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px; background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; text-decoration:none; font-weight:620; font-size:.93rem; }
+.course .course-secondary { display:inline-flex; align-items:center; gap:6px; min-height:42px; padding:7px 13px; background:var(--card); color:var(--ink); border:1px solid var(--line-strong); border-radius:6px; text-decoration:none; font-weight:620; font-size:.91rem; white-space:nowrap; }
 .course .course-secondary:hover { border-color:var(--blue); color:var(--blue); background:#FAF8F3; }
-.course-quiet { min-height:44px; display:inline-flex; align-items:center; gap:4px; font-weight:620; font-size:.93rem; padding-inline:4px; color:#3D4147 !important; }
+.course-quiet { min-height:42px; display:inline-flex; align-items:center; gap:4px; font-weight:620; font-size:.91rem; padding-inline:4px; color:#3D4147 !important; white-space:nowrap; }
 .course-quiet:hover { color:var(--blue) !important; }
 
 .course-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; margin:22px 0 10px; }
@@ -562,8 +566,8 @@ main.course .course-online-note { display:block; }
 @media (min-width:1041px) {
   .course-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(28px,5vw,64px); }
   .course-intro > * { grid-column:1; }
+  .course-intro .course-actions { grid-column:1 / -1; margin-top:4px; }
   .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:end; margin:0; }
-  .course-intro .course-note { grid-column:2; grid-row:4; align-self:start; }
 }
 @media (max-width:1040px) {
   .course-hero { gap:28px; }
@@ -601,6 +605,7 @@ main.course .course-online-note { display:block; }
       <a href="#main-content">Overview</a>
       <a href="../dist/microphone-array-tutorial-en.pdf">PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
+      <button type="button" class="course-search-btn" data-course-search-open="1" aria-label="Search monograph (⌘K)" hidden>Search <kbd>⌘K</kbd></button>
       <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
     </nav>
   </header>
@@ -616,9 +621,9 @@ main.course .course-online-note { display:block; }
       <p class="course-deck">The same sound reaches microphones in an array at slightly different times. This tutorial starts with that difference and shows how to find a sound and pick it out from other voices. Listen to a four-mic example in the browser, then run a two-mic experiment in the <strong>15-Minute Quick-Start</strong>. Later chapters cover six processing tasks, hardware selection, and acceptance tests.</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15-Min Quick-Start <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="00_math-foundations.html">Ch 0 · 4-Gate Math Ladder</a>
-        <a class="course-secondary" href="../assets/readme/lab/array-lab.html?lang=en">▶ 4-Mic Browser Lab</a>
-        <a class="course-quiet" href="#course-cases">Hear 15-Mic Room Demo <span aria-hidden="true">↓</span></a>
+        <a class="course-secondary" href="00_math-foundations.html">Ch 0 · Math Ladder</a>
+        <a class="course-secondary" href="../assets/readme/lab/array-lab.html?lang=en">▶ 4-Mic Lab</a>
+        <a class="course-quiet" href="#course-cases">15-Mic Room Demo <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope">
         <div><strong>16 Ch + App A/B/C</strong><span>15-Min Quick-Start &amp; zero-jump proofs</span></div>
@@ -626,7 +631,6 @@ main.course .course-online-note { display:block; }
         <div><strong>53 Real WAVs</strong><span>12 real-audio clinics + 283 numeric baselines</span></div>
         <div><strong>180 Figures</strong><span>Incl. 39 concept &amp; 54 pedagogy diagrams</span></div>
       </div>
-      <p class="course-note">16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures · 12 real-audio clinics · 6 interactive browser labs</p>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
@@ -1192,7 +1196,7 @@ main.course .course-online-note { display:block; }
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-50ba72ce3a" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-3fffce60f7">Microphone Array Signal Processing Tutorial · Overview &amp; Navigation</h2>
 <p>When two microphones pick up the same sound, which one hears it first? Measuring that arrival-time difference lets you estimate direction and align both waveforms before summing to lower noise. From that intuition, the book builds toward overlapping talkers, loudspeaker echo, room reverberation, and real-time clock, latency, and power bounds.</p>
 <ul>
-<li><strong>First-time reader</strong>: Try the four-mic browser lab <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">online</a> or <a href="../assets/readme/lab/array-lab.html?lang=en">locally</a>, complete the 15-minute <a href="00a_quickstart.html">two-mic Quick-Start</a>, then clear <a href="00_math-foundations.html#sec-0-1">Gate 1A</a> into <a href="01_problem-definition.html">Chapter 1</a>.</li>
+<li><strong>First-time reader</strong>: Try the four-mic browser lab <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">online</a> or <a href="../assets/readme/lab/array-lab.html?lang=en">locally</a> (append <code>?lang=en</code> when previewing locally), complete the 15-minute <a href="00a_quickstart.html">two-mic Quick-Start</a>, then clear <a href="00_math-foundations.html#sec-0-1">Gate 1A</a> into <a href="01_problem-definition.html">Chapter 1</a>.</li>
 <li><strong>Looking up an algorithm</strong>: Use the task table below to jump to <a href="04_doa-estimation.html">localization</a>, <a href="05_beamforming.html">beamforming</a>, <a href="06_aec.html">echo cancellation</a>, <a href="07_wpe-dereverberation.html">dereverberation</a>, <a href="08_speech-separation.html">separation</a>, or <a href="09_source-tracking.html">tracking</a>.</li>
 <li><strong>Deployment and troubleshooting</strong>: Go straight to the <a href="10_engineering-practice.html#sec-10-1">Chapter 10 signal chain</a>, <a href="11_selection-guide.html">Chapter 11 selection specs</a>, and the <a href="17_appendix-guide.html#sec-17-4">Appendix B troubleshooting table</a>.</li>
 </ul>
@@ -1261,7 +1265,7 @@ main.course .course-online-note { display:block; }
 </ol>
 <hr />
 <span id="sec-u-47f1558cdc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1ab73f99c1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-4217b590f1">2. All 21 Documents at a Glance</h2>
-<p>The tutorial includes <strong>21 documents</strong> (Overview, Quick-Start, Chapters 0–15, and Appendices A–C), <strong>360 runnable pure-NumPy exercises</strong>, <strong>283 companion WAV clips</strong>, <strong>126 numbered figures</strong> (plus 1 room-simulation figure in Appendix B), and <strong>7 <a href="research/index.html">source research pages</a></strong>.</p>
+<p>The tutorial includes <strong>21 documents</strong> (Overview, Quick-Start, Chapters 0–15, and Appendices A–C), <strong>360 runnable pure-NumPy exercises</strong>, <strong>283 teaching synthetic and DEMAND ambient clips</strong> (279 synthetic + 4 DEMAND), supplemented by 4 LOCATA real-room recordings and 53 real-speech clinic WAVs across 12 groups (<strong>340 WAV clips total</strong>), <strong>180 numbered figures</strong> (including 39 conceptual diagrams <code>Figs. 88–126</code> and 54 pedagogical intuition figures <code>Figs. 127–180</code>, plus 1 room-simulation figure in Appendix B), and <strong>7 <a href="research/index.html">source research pages</a></strong>.</p>
 <p>All chapters follow a unified three-tier reading system: <strong>unmarked sections</strong> form the essential core backbone for a first pass; <strong><code>[★★ Advanced]</code></strong> marks deeper variants you can skip initially; <strong><code>[★★★ Specialized]</code></strong> marks derivations drawing on <a href="18_appendix-advanced-math.html">Appendix C</a>. The table below lists all 21 documents with calibrated difficulty levels:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (No. / File)" aria-description="Scrollable horizontally"><table>
 <thead>
@@ -1284,140 +1288,140 @@ main.course .course-online-note { display:block; }
 <tr>
 <td>Quick-Start</td>
 <td><code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
-<td>0</td>
+<td>Figs. 127–128 (2 total)</td>
 <td>Introductory</td>
 <td>Four-mic browser lab, two-mic starter script &amp; setup fixes</td>
 </tr>
 <tr>
 <td>Chapter 0</td>
 <td><code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
-<td>Figs. 84–88, 116, 118, 120, 123 (9 total)</td>
+<td>Figs. 84–88, 116, 118, 120, 123, 129–133 (14 total)</td>
 <td>Introductory–Intermediate</td>
 <td>Five interleaved math stations (Gates 1A/1B/2A/2B/2C) &amp; §0.6 index</td>
 </tr>
 <tr>
 <td>Chapter 1</td>
 <td><code><a href="01_problem-definition.html">01_problem-definition.md</a></code></td>
-<td>Figs. 1, 90–91 (3 total)</td>
+<td>Figs. 1, 90–91, 134–135 (5 total)</td>
 <td>Introductory</td>
 <td>Far-field tasks, dB &amp; SNR, 4-mic 6 dB gain &amp; binaural cues</td>
 </tr>
 <tr>
 <td>Chapter 2</td>
 <td><code><a href="02_basics-signal-model.html">02_basics-signal-model.md</a></code></td>
-<td>Figs. 2–7, 45, 92 (8 total)</td>
+<td>Figs. 2–7, 45, 92, 136–137 (10 total)</td>
 <td>Intermediate</td>
 <td>Delays &amp; steering vectors; room reverb &amp; STFT; covariance &amp; patterns</td>
 </tr>
 <tr>
 <td>Chapter 3</td>
 <td><code><a href="03_array-geometry.html">03_array-geometry.md</a></code></td>
-<td>Figs. 8–10, 46–47, 93 (6 total)</td>
+<td>Figs. 8–10, 46–47, 93, 138–140 (9 total)</td>
 <td>Intermediate</td>
 <td>Six geometry families; grating lobes; sparse coarrays &amp; calibration</td>
 </tr>
 <tr>
 <td>Chapter 4</td>
 <td><code><a href="04_doa-estimation.html">04_doa-estimation.md</a></code></td>
-<td>Figs. 11–14, 28, 48–49, 94–95 (9 total)</td>
+<td>Figs. 11–14, 28, 48–49, 94–95, 141–144 (13 total)</td>
 <td>Advanced</td>
 <td>TDOA &amp; spatial scanning; near-field DOA; subspaces &amp; resolution bounds</td>
 </tr>
 <tr>
 <td>Chapter 5</td>
 <td><code><a href="05_beamforming.html">05_beamforming.md</a></code></td>
-<td>Figs. 15–17, 50–51, 68, 96–97 (8 total)</td>
+<td>Figs. 15–17, 50–51, 68, 96–97, 145–146 (10 total)</td>
 <td>Advanced</td>
 <td>DSB &amp; superdirective; MVDR/LCMV &amp; diagonal loading; spherical &amp; mask beams</td>
 </tr>
 <tr>
 <td>Chapter 6</td>
 <td><code><a href="06_aec.html">06_aec.md</a></code></td>
-<td>Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124 (14 total; cites Fig. 22)</td>
+<td>Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124, 147–148 (16 total; cites Fig. 22)</td>
 <td>Advanced</td>
 <td>Core Main Track (essential) + <code>[★★ Advanced]</code> (subband/APA/FDKF/stereo)</td>
 </tr>
 <tr>
 <td>Chapter 7</td>
 <td><code><a href="07_wpe-dereverberation.html">07_wpe-dereverberation.md</a></code></td>
-<td>Figs. 20, 23, 54, 70, 99–100 (6 total)</td>
+<td>Figs. 20, 23, 54, 70, 99–100, 149–150 (8 total; cites Fig. 22)</td>
 <td>Intermediate</td>
 <td>Delayed linear prediction intuition; batch &amp; online WPE; guard bounds</td>
 </tr>
 <tr>
 <td>Chapter 8</td>
 <td><code><a href="08_speech-separation.html">08_speech-separation.md</a></code></td>
-<td>Figs. 37–38, 55, 71, 101–103 (7 total; cites Fig. 22)</td>
+<td>Figs. 37–38, 55, 71, 101–103, 151–154 (11 total; cites Fig. 22)</td>
 <td>Advanced</td>
 <td>Permutation &amp; blind separation; guided GSS; neural masks &amp; streaming CSS</td>
 </tr>
 <tr>
 <td>Chapter 9</td>
 <td><code><a href="09_source-tracking.html">09_source-tracking.md</a></code></td>
-<td>Figs. 21, 39, 56, 72, 104–105, 125 (7 total; cites Fig. 22)</td>
+<td>Figs. 21, 39, 56, 72, 104–105, 125, 155–157 (10 total; cites Fig. 22)</td>
 <td>Advanced</td>
 <td>Kalman &amp; particle filtering; multi-target association &amp; track lifecycle</td>
 </tr>
 <tr>
 <td>Chapter 10</td>
 <td><code><a href="10_engineering-practice.html">10_engineering-practice.md</a></code></td>
-<td>Figs. 22, 24, 35, 40, 57–58, 73, 106–107 (9 total)</td>
+<td>Figs. 22, 24, 35, 40, 57–58, 73, 106–107, 158–160 (12 total)</td>
 <td>Intermediate</td>
 <td>Master cascade; clock sync &amp; fixed-point range; latency/compute &amp; scoring</td>
 </tr>
 <tr>
 <td>Chapter 11</td>
 <td><code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
-<td>Figs. 41–42, 59, 74, 108 (5 total)</td>
+<td>Figs. 41–42, 59, 74, 108, 161–162 (7 total; cites Fig. 22)</td>
 <td>Introductory</td>
 <td>Requirements, hard screening, Pareto trade-offs &amp; testable specs</td>
 </tr>
 <tr>
 <td>Chapter 12 (Special Topic I)</td>
 <td><code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
-<td>Figs. 62–64, 75, 109–110 (6 total)</td>
+<td>Figs. 62–64, 75, 109–110, 163–166 (10 total)</td>
 <td>Advanced</td>
 <td>Cross-spectral matrix, PSF, deconvolved source maps &amp; calibration</td>
 </tr>
 <tr>
 <td>Chapter 13 (Special Topic II)</td>
 <td><code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
-<td>Figs. 65–67, 111–112 (5 total)</td>
+<td>Figs. 65–67, 111–112, 167–170 (9 total)</td>
 <td>Advanced</td>
 <td>Node compression broadcast, distributed updates, clock skew &amp; packet loss</td>
 </tr>
 <tr>
 <td>Chapter 14 (Special Topic III)</td>
 <td><code><a href="14_spatial-wearable-arrays.html">14_spatial-wearable-arrays.md</a></code></td>
-<td>Figs. 76–79, 113–114 (6 total)</td>
+<td>Figs. 76–79, 113–114, 171–174 (10 total)</td>
 <td>Advanced</td>
 <td>Ambisonics, binaural matching, wind-robust own-voice fusion &amp; hear-through</td>
 </tr>
 <tr>
 <td>Chapter 15 (Special Topic IV)</td>
 <td><code><a href="15_target-extraction-diarization.html">15_target-extraction-diarization.md</a></code></td>
-<td>Figs. 80–83, 115, 126 (6 total)</td>
+<td>Figs. 80–83, 115, 126, 175–176 (8 total)</td>
 <td>Advanced</td>
 <td>Conditioned extraction, near-field distance bubbles, diarization &amp; AV sync</td>
 </tr>
 <tr>
 <td>Appendix A</td>
 <td><code><a href="16_appendix-symbols-math.html">16_appendix-symbols-math.md</a></code></td>
-<td>Figs. 43–44, 60 (3 total)</td>
+<td>Figs. 43–44, 60, 177 (4 total)</td>
 <td>Reference</td>
 <td>Master notation table, bilingual glossary &amp; numerical pitfall exercises</td>
 </tr>
 <tr>
 <td>Appendix B</td>
 <td><code><a href="17_appendix-guide.html">17_appendix-guide.md</a></code></td>
-<td>Figs. 30, 36, 61 (3 total + 1 room fig)</td>
+<td>Figs. 30, 36, 61, 178 (4 total + 1 room fig)</td>
 <td>Reference</td>
 <td>Extended schedules, field map, troubleshooting tree &amp; capstone labs</td>
 </tr>
 <tr>
 <td>Appendix C</td>
 <td><code><a href="18_appendix-advanced-math.html">18_appendix-advanced-math.md</a></code></td>
-<td>Figs. 89, 117, 119, 121–122 (5 total)</td>
+<td>Figs. 89, 117, 119, 121–122, 179–180 (7 total)</td>
 <td>Advanced Reference</td>
 <td>Gate 3 toolbox (§18.1–§18.6), consulted on demand for frontier topics</td>
 </tr>
@@ -1429,7 +1433,7 @@ main.course .course-online-note { display:block; }
 <span id="sec-u-7cf4370f22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a45f76e598"><a href="00a_quickstart.html">00a · Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</a></h3>
 <p>Audition the four-mic browser lab, set up Python in minutes, and run a two-mic GCC-PHAT localization and delay-and-sum experiment. You will confirm theoretical delay and <code>+3 dB</code> gain directly from terminal output and pick your track.</p>
 <span id="sec-u-52e35b93a4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b9548ddb46"><a href="00_math-foundations.html">00 · Mathematical Foundations and Signal Analysis Preliminaries</a></h3>
-<p>Organizes core prerequisite math into five interleaved stations (§0.1–§0.5, 9 figures, 16 exercises) covering vectors, decibels, phasors, STFT, SVD/Woodbury/GEV, Wirtinger calculus, and complex Gaussian filtering. Clear one station and jump straight into its paired acoustic chapters; look up any topic via <a href="00_math-foundations.html#sec-0-6">§0.6</a>.</p>
+<p>Organizes core prerequisite math into five interleaved stations (§0.1–§0.5, 14 figures, 16 exercises) covering vectors, decibels, phasors, STFT, SVD/Woodbury/GEV, Wirtinger calculus, and complex Gaussian filtering. Clear one station and jump straight into its paired acoustic chapters; look up any topic via <a href="00_math-foundations.html#sec-0-6">§0.6</a>.</p>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-14154617a8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-126b3fda46"><a href="01_problem-definition.html">01 · Problem Definition and Binaural Inspiration</a></h3>
 <p>Starts from a living-room far-field voice scene to build intuition for power, decibels, SNR, and microphone physics, deriving how four mics cut uncorrelated noise by <code>6 dB</code>. Connects human interaural timing, level, and pinna cues to array processing.</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-535b10e632" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8793ad0012"><a href="02_basics-signal-model.html">02 · Basics: What Happens When Sound Reaches an Array</a></h3>
@@ -1465,7 +1469,7 @@ main.course .course-online-note { display:block; }
 <span id="sec-u-ec7064739f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-df0df6b6aa" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-72b906da5d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-73eec943a5"><a href="17_appendix-guide.html">17 · Appendix B: Learning Paths, Domain Map, Frontiers, Troubleshooting, Exercises, and Reproduction</a></h3>
 <p>Gathers extended schedules, textbooks and benchmark challenges, a symptom-to-fix engineering troubleshooting table, a core formula card, 30 capstone/coding problems, and figure reproduction notes.</p>
 <span id="sec-u-a13452f05b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a42b06188a"><a href="18_appendix-advanced-math.html">18 · Appendix C: Advanced Math Toolbox (Gate 3 On Demand)</a></h3>
-<p>Collects all <strong>Gate 3</strong> specialized math (§18.1–§18.6, 5 figures): four-frame 3D coordinates and $\mathrm{SO}(3)$, $z$-domain polyphase banks, Schur complements and tensors, convex/MM optimization, EM/Hungarian assignment, and spherical harmonics.</p>
+<p>Collects all <strong>Gate 3</strong> specialized math (§18.1–§18.6, 7 figures): four-frame 3D coordinates and $\mathrm{SO}(3)$, $z$-domain polyphase banks, Schur complements and tensors, convex/MM optimization, EM/Hungarian assignment, and spherical harmonics.</p>
 <hr />
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8087d6ad6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-77369534de">4. Recommended Reading Order</h2>
 <p>The curriculum uses <strong>five interleaved math stations plus on-demand Gate 3</strong>. After the <a href="00a_quickstart.html">Quick-Start (<code>00a</code>)</a>, clear one compact station in <a href="00_math-foundations.html">Chapter 0</a> and move immediately into its paired acoustic chapters:</p>
@@ -1532,7 +1536,7 @@ main.course .course-online-note { display:block; }
 </ol>
 <hr />
 <span id="sec-u-1e73adb49e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bf0d4d6877" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45eb1ba17e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d200046a3a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd5fecaa8e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d12b48e159" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-10c3704f3f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f96924fd43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8838edd879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-55e537d650" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dccee38a3d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e445ebf98d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-726cf32300" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dacd520d2c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9c77d218fe" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ec3f837100" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8657cda209" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0d7a1562fa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8a5dd76e40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f19f47c7c1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2b17484f3b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb1ede6c60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5edae53c5f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5c63f4d83e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36fa20efde" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3ebc13ca5a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e72416790" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a0278b879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6ef8e18126" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d538d6d0a5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0943a9ed3c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e5d8a2bad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8fd1002de" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-627ed3907e" class="anchor-alias" aria-hidden="true"></span><span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab77fa867d" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-2e45b0adf2">6. Figure Map: Overview of Numbered Figures</h2>
-<p>The book includes <strong>126 script-generated numbered figures</strong> (including 39 conceptual diagrams <code>Figs. 88–126</code>), plus 1 supplementary room-simulation figure in Appendix B. The table below maps figures across all 21 documents:</p>
+<p>The book includes <strong>180 script-generated numbered figures</strong> (including 39 conceptual diagrams <code>Figs. 88–126</code> and 54 pedagogical intuition figures <code>Figs. 127–180</code>), plus 1 supplementary room-simulation figure in Appendix B. The table below maps figures across all 21 documents:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Document / Figure Numbers &amp; Count)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1549,103 +1553,103 @@ main.course .course-online-note { display:block; }
 </tr>
 <tr>
 <td>Quick-Start <code><a href="00a_quickstart.html">00a_quickstart.md</a></code></td>
-<td>0</td>
-<td>Zero-install browser lab and two-mic starter experiment</td>
+<td>Figs. 127–128 (2)</td>
+<td>Two-mic plane-wave TDOA/GCC-PHAT/DSB intuition and four-gate book roadmap</td>
 </tr>
 <tr>
 <td>Chapter 0 <code><a href="00_math-foundations.html">00_math-foundations.md</a></code></td>
-<td>Figs. 84–88, 116, 118, 120, 123 (9)</td>
-<td>3D spherical coords, Euler phasors, STFT/COLA, SVD damping, projection/Woodbury, Rayleigh/GEV, Wirtinger/MVDR/Frost, CRLB, complex Gaussians &amp; Kalman</td>
+<td>Figs. 84–88, 116, 118, 120, 123, 129–133 (14)</td>
+<td>3D coords, Euler phasors, dB scales, STFT window trade-offs, whitening &amp; SVD, Rayleigh/GEV, Wirtinger/MVDR, GN–LM, CRLB &amp; diffuse coherence</td>
 </tr>
 <tr>
 <td>Chapter 1 <code><a href="01_problem-definition.html">01_problem-definition.md</a></code></td>
-<td>Figs. 1, 90–91 (3)</td>
-<td>Binaural ITD &amp; Duplex bands, living-room task map, cone of confusion &amp; pinna notches</td>
+<td>Figs. 1, 90–91, 134–135 (5)</td>
+<td>Binaural ITD &amp; Duplex bands, living-room task map, speech bands &amp; A-weighting, 4-mic +6 dB summation, cone of confusion &amp; pinna notches</td>
 </tr>
 <tr>
 <td>Chapter 2 <code><a href="02_basics-signal-model.html">02_basics-signal-model.md</a></code></td>
-<td>Figs. 2–7, 45, 92 (8)</td>
-<td>Path difference, near/far field, delay–phase, room reverb &amp; ISM, STFT covariance, beampattern &amp; convolution limit</td>
+<td>Figs. 2–7, 45, 92, 136–137 (10)</td>
+<td>Path difference, near/far field &amp; curvature mismatch, delay–phase, room reverb &amp; Schroeder/critical distance, STFT covariance &amp; beampatterns</td>
 </tr>
 <tr>
 <td>Chapter 3 <code><a href="03_array-geometry.html">03_array-geometry.md</a></code></td>
-<td>Figs. 8–10, 46–47, 93 (6)</td>
-<td>Six geometries, WNG curves, sparse coarray, near-planar sensitivity, multi-frequency disambiguation &amp; grating lobes</td>
+<td>Figs. 8–10, 46–47, 93, 138–140 (9)</td>
+<td>Six geometries &amp; unified 3D frames, rank ambiguity &amp; endfire scaling, multi-frequency disambiguation, grating lobes, WNG, coarrays &amp; hardware mismatch</td>
 </tr>
 <tr>
 <td>Chapter 4 <code><a href="04_doa-estimation.html">04_doa-estimation.md</a></code></td>
-<td>Figs. 11–14, 28, 48–49, 94–95 (9)</td>
-<td>Spatial spectra, GCC-PHAT reverb stats, SRP grid, wideband focusing, TDOA hyperbolas &amp; MUSIC subspace</td>
+<td>Figs. 11–14, 28, 48–49, 94–95, 141–144 (13)</td>
+<td>Spatial spectra, GCC-PHAT reverb stats, SRP grid, TDOA hyperbolas, MUSIC/root-MUSIC/ESPRIT, wideband focusing, DPD/MDL, SELD &amp; CRLB</td>
 </tr>
 <tr>
 <td>Chapter 5 <code><a href="05_beamforming.html">05_beamforming.md</a></code></td>
-<td>Figs. 15–17, 50–51, 68, 96–97 (8)</td>
-<td>WNG–DI trade-off, matched-aperture patterns, GSC, derivative constraints, OM-LSA, MVDR whitening &amp; mask beams</td>
+<td>Figs. 15–17, 50–51, 68, 96–97, 145–146 (10)</td>
+<td>WNG–DI trade-off, DMA patterns &amp; EQ cost, matched-aperture patterns, MVDR whitening, derivative constraints, SDW-MWF, GSC, OM-LSA &amp; mask beams</td>
 </tr>
 <tr>
 <td>Chapter 6 <code><a href="06_aec.html">06_aec.md</a></code></td>
-<td>Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124 (14; cites Fig. 22)</td>
-<td>Linear &amp; hybrid AEC, adaptive filter comparisons, reference taps, nonlinear harmonics, PBFDAF &amp; stereo non-uniqueness</td>
+<td>Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124, 147–148 (16; cites Fig. 22)</td>
+<td>Linear &amp; hybrid AEC, adaptive filters, amp clipping &amp; Smart PA taps, reference timing, PBFDAF, PBFDKF reconvergence &amp; stereo non-uniqueness</td>
 </tr>
 <tr>
 <td>Chapter 7 <code><a href="07_wpe-dereverberation.html">07_wpe-dereverberation.md</a></code></td>
-<td>Figs. 20, 23, 54, 70, 99–100 (6)</td>
-<td>WPE spectrograms, prediction frames, regularized MINT, multi-mic guard windows, batch IRLS &amp; online RLS-WPE</td>
+<td>Figs. 20, 23, 54, 70, 99–100, 149–150 (8; cites Fig. 22)</td>
+<td>RIR three-zone cut &amp; WPE taps, spectrograms, batch IRLS, online RLS-WPE, regularized MINT, joint WPD &amp; multi-mic guard windows</td>
 </tr>
 <tr>
 <td>Chapter 8 <code><a href="08_speech-separation.html">08_speech-separation.md</a></code></td>
-<td>Figs. 37–38, 55, 71, 101–103 (7; cites Fig. 22)</td>
-<td>GSS flow, mask bounds, CSS overlap stitching &amp; polarity alignment, permutation/PIT &amp; BSS taxonomy</td>
+<td>Figs. 37–38, 55, 71, 101–103, 151–154 (11; cites Fig. 22)</td>
+<td>Permutation &amp; BSS taxonomy, AuxIVA/ILRMA/OverIVA, FastMNMF, GSS &amp; cACGMM, SI-SDR geometry, mask bounds &amp; CSS stitching</td>
 </tr>
 <tr>
 <td>Chapter 9 <code><a href="09_source-tracking.html">09_source-tracking.md</a></code></td>
-<td>Figs. 21, 39, 56, 72, 104–105, 125 (7; cites Fig. 22)</td>
-<td>Kalman &amp; particle filters, stereo moving tracking, bearings-only observability, lifecycle, multi-target association &amp; IMM</td>
+<td>Figs. 21, 39, 56, 72, 104–105, 125, 155–157 (10; cites Fig. 22)</td>
+<td>Kalman precision &amp; chi-squared gating, EKF/UKF/IMM &amp; particle filters, multi-target association, GM-PHD/OSPA, dual-clock loop &amp; lifecycle</td>
 </tr>
 <tr>
 <td>Chapter 10 <code><a href="10_engineering-practice.html">10_engineering-practice.md</a></code></td>
-<td>Figs. 22, 24, 35, 40, 57–58, 73, 106–107 (9)</td>
-<td>Master cascade (Fig. 22), latency Gantt, clock skew, AGC, dead-mic fallback, lock-free DMA &amp; fixed-point range</td>
+<td>Figs. 22, 24, 35, 40, 57–58, 73, 106–107, 158–160 (12)</td>
+<td>Master cascade (Fig. 22), latency &amp; RTF Gantt, lock-free DMA, clock skew &amp; ASRC, musical noise, AGC, dead-mic fallback &amp; fixed-point range</td>
 </tr>
 <tr>
 <td>Chapter 11 <code><a href="11_selection-guide.html">11_selection-guide.md</a></code></td>
-<td>Figs. 41–42, 59, 74, 108 (5)</td>
-<td>Pareto frontiers, FIR order trade-off, cross-scenario scoring, evidence checks &amp; architecture decision tree</td>
+<td>Figs. 41–42, 59, 74, 108, 161–162 (7; cites Fig. 22)</td>
+<td>Architecture decision tree, multi-talker WER protocols, hard-constraint funnel, Pareto frontiers, FIR order trade-off, scoring &amp; evidence checks</td>
 </tr>
 <tr>
 <td>Chapter 12 <code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
-<td>Figs. 62–64, 75, 109–110 (6)</td>
-<td>PSF dirty maps, deconvolution checks, metrological calibration, CSM objectives, camera flow &amp; DAMAS/CLEAN-SC</td>
+<td>Figs. 62–64, 75, 109–110, 163–166 (10)</td>
+<td>Acoustic camera flow, CSM Welch anatomy, PSF &amp; model mismatch, DAMAS/CLEAN-SC &amp; DR, calibration, spiral/shear-layer &amp; functional beamforming</td>
 </tr>
 <tr>
 <td>Chapter 13 <code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
-<td>Figs. 65–67, 111–112 (5)</td>
-<td>Node compression broadcast, distributed updates, clock skew, packet-loss fallback &amp; WASN/DANSE topology</td>
+<td>Figs. 65–67, 111–112, 167–170 (9)</td>
+<td>WASN/DANSE topology, compressed broadcast &amp; dimension bounds, convergence protocols, mesh/star/tree latency, clock skew &amp; packet-loss fallback</td>
 </tr>
 <tr>
 <td>Chapter 14 <code><a href="14_spatial-wearable-arrays.html">14_spatial-wearable-arrays.md</a></code></td>
-<td>Figs. 76–79, 113–114 (6)</td>
-<td>FOA diffuseness, BSM-LS vs. MagLS, wind-robust own-voice fusion, hear-through comb notches &amp; wearable paths</td>
+<td>Figs. 76–79, 113–114, 171–174 (10)</td>
+<td>Tetrahedral FOA &amp; head-tracked inverse rotation, diffuseness, BSM phase collapse &amp; MagLS, binaural MVDR collapse, own-voice fusion &amp; hear-through</td>
 </tr>
 <tr>
 <td>Chapter 15 <code><a href="15_target-extraction-diarization.html">15_target-extraction-diarization.md</a></code></td>
-<td>Figs. 80–83, 115, 126 (6)</td>
-<td>Conditioned modulation &amp; silence protection, near-field distance bubbles, TS-VAD loop, AV sync &amp; multi-talker designs</td>
+<td>Figs. 80–83, 115, 126, 175–176 (8)</td>
+<td>Multi-talker architectures, Concat/FiLM/Cross-Attention, silence protection, near-field bubbles, overlap DER &amp; EEND, TS-VAD &amp; AV sync</td>
 </tr>
 <tr>
 <td>Appendix A <code><a href="16_appendix-symbols-math.html">16_appendix-symbols-math.md</a></code></td>
-<td>Figs. 43–44, 60 (3)</td>
-<td>8-point DFT bins, linear vs. circular block convolution &amp; inverse-variance BLUE weighting</td>
+<td>Figs. 43–44, 60, 177 (4)</td>
+<td>Multichannel STFT tensor layouts &amp; NumPy traps, 8-point DFT bins, linear vs. circular block convolution &amp; BLUE weighting</td>
 </tr>
 <tr>
 <td>Appendix B <code><a href="17_appendix-guide.html">17_appendix-guide.md</a></code></td>
-<td>Figs. 30, 36, 61 (+ 1 room fig)</td>
-<td>Failure counterexamples, fractional-delay roll-off, equal-DRR comb spectra &amp; six-position room plot</td>
+<td>Figs. 30, 36, 61, 178 (4 + 1 room fig)</td>
+<td>Six-stage upstream-first troubleshooting tree, failure counterexamples, fractional-delay roll-off, equal-DRR spectra &amp; six-position room plot</td>
 </tr>
 <tr>
 <td>Appendix C <code><a href="18_appendix-advanced-math.html">18_appendix-advanced-math.md</a></code></td>
-<td>Figs. 89, 117, 119, 121–122 (5)</td>
-<td>Quaternions &amp; gimbal lock, $z$-plane &amp; polyphase identities, NNLS/shrinkage, MM/EM duality &amp; spherical harmonics</td>
+<td>Figs. 89, 117, 119, 121–122, 179–180 (7)</td>
+<td>Quaternions &amp; gimbal lock, $z$-plane &amp; polyphase, matrix products &amp; Schur complement, NNLS/shrinkage, MM/EM, divergences/Hungarian &amp; spherical harmonics</td>
 </tr>
 </tbody>
 </table></div>
@@ -1672,7 +1676,7 @@ main.course .course-online-note { display:block; }
 .venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python scripts/serve_site.py --lang en --open
 </code></pre>
-<p>Next, list Chapter 0 exercises (<code>chapter00_exercises --list</code>), run the Chapter 6–9 and Chapter 10 cross-chapter baseline modules, or follow the <a href="09_source-tracking.html#sec-9-4">Chapter 9 §9.4</a> two-mic experiment. All 360 exercises (<code>E00-01</code>–<code>E17-13</code>) are indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a>, and reproduction steps for all 126 figures live in <a href="17_appendix-guide.html#sec-17-7">Appendix B §17.7</a>.</p>
+<p>Next, list Chapter 0 exercises (<code>chapter00_exercises --list</code>), run the Chapter 6–9 and Chapter 10 cross-chapter baseline modules, or follow the <a href="09_source-tracking.html#sec-9-4">Chapter 9 §9.4</a> two-mic experiment. All 360 exercises (<code>E00-01</code>–<code>E17-13</code>) are indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a>, and reproduction steps for all 180 numbered figures live in <a href="17_appendix-guide.html#sec-17-7">Appendix B §17.7</a>.</p>
 <p><a id="audio-assets"></a></p>
 <span id="sec-u-93676db70e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d19c314c57">Companion Audio &amp; Listening Index</h3>
 <p>The table below gathers all listening and interactive browser resources. Lower playback volume before listening; full manifest parameters appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and <a href="research/05_exercises_and_audio.html">Audio Experiment Manual</a>:</p>
@@ -1688,12 +1692,12 @@ main.course .course-online-note { display:block; }
 <tr>
 <td>Six Zero-Install Browser Labs</td>
 <td>6 interactive pages</td>
-<td><a href="../assets/readme/lab/array-lab.html?lang=en">4-Mic Beam</a> · <a href="../assets/readme/lab/doa-lab.html?lang=en">DOA</a> · <a href="../assets/readme/lab/aec-lab.html?lang=en">AEC</a> · <a href="../assets/readme/lab/wpe-lab.html?lang=en">WPE</a> · <a href="../assets/readme/lab/tracking-lab.html?lang=en">Tracking</a> · <a href="../assets/readme/lab/pipeline-lab.html?lang=en">Pipeline</a></td>
+<td><a href="../assets/readme/lab/array-lab.html?lang=en">4-Mic Beam</a> · <a href="../assets/readme/lab/doa-lab.html?lang=en">DOA</a> · <a href="../assets/readme/lab/aec-lab.html?lang=en">AEC</a> · <a href="../assets/readme/lab/wpe-lab.html?lang=en">WPE</a> · <a href="../assets/readme/lab/tracking-lab.html?lang=en">Tracking</a> · <a href="../assets/readme/lab/pipeline-lab.html?lang=en">Pipeline</a> (append <code>?lang=en</code> on a local preview server)</td>
 </tr>
 <tr>
 <td>Homepage Real Room &amp; Clinic Assets</td>
-<td>15-mic room + real audio</td>
-<td>LOCATA real-room delay-and-sum vs. MVDR comparison (see <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels-en.svg">LOCATA level plot</a>) and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic">Real-Audio Clinic directory</a></td>
+<td>4 LOCATA + 53 real-speech clinic WAVs</td>
+<td>15-mic LOCATA real-room delay-and-sum vs. MVDR comparison (see <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels-en.svg">LOCATA level plot</a>) and 12-group Real-Audio Clinic (see <a href="../assets/real_audio_clinic/NOTICE.txt">clinic notice</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/real_audio_clinic">directory</a>)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">Main Synthetic Manifest</a></td>
@@ -1732,7 +1736,7 @@ main.course .course-online-note { display:block; }
 <li>[ ] Clear Gate 1A (<a href="00_math-foundations.html#sec-0-1">§0.1</a>) and Chapter 1, verifying <a href="01_problem-definition.html#e01-01">E01-01</a> and <a href="01_problem-definition.html#e01-02">E01-02</a>.</li>
 <li>[ ] Clear Gate 1B (<a href="00_math-foundations.html#sec-0-2">§0.2</a>) and Chapters 2–3, practicing beampattern and aliasing readout on Figures 7 and 93.</li>
 <li>[ ] Step through Gates 2A/2B/2C (<a href="00_math-foundations.html#sec-0-3">§0.3–§0.5</a>) alongside the unmarked core sections of Chapters 4–9.</li>
-<li>[ ] Run the Section 8 starter commands and local preview server, browsing all 126 figures via Section 6.</li>
+<li>[ ] Run the Section 8 starter commands and local preview server, browsing all 180 numbered figures via Section 6.</li>
 <li>[ ] Finish Chapters 10–11 with <a href="17_appendix-guide.html#sec-17-4">Appendix B §17.4</a> and draft a latency and calibration budget for your target device.</li>
 <li>[ ] Explore Special Topics I–IV (Chapters 12–15) with <a href="18_appendix-advanced-math.html">Appendix C</a> on demand, or tackle capstones in <a href="17_appendix-guide.html#sec-17-6">Appendix B §17.6</a>.</li>
 </ul>
@@ -2036,6 +2040,26 @@ main.course .course-online-note { display:block; }
   }
 
   const i18n = resolveI18n();
+
+  const searchBtns = [...document.querySelectorAll("[data-course-search-open]")];
+  if (searchBtns.length) {
+    const hasSiteSearch = Boolean(
+      window.MaspSearch ||
+      document.querySelector('script[src*="search.js"]')
+    );
+    if (hasSiteSearch) {
+      for (const btn of searchBtns) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          if (window.MaspSearch && typeof window.MaspSearch.open === "function") {
+            window.MaspSearch.open();
+          } else {
+            window.dispatchEvent(new CustomEvent("masp:open-search"));
+          }
+        });
+      }
+    }
+  }
 
   const peer = document.querySelector(".course-lang");
   if (peer && !peer.dataset.langPeer) {

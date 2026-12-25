@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 11 章 · 总结与选型指南 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="11_selection-guide" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 11 章 · 总结与选型指南</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/11_selection-guide.html" data-lang-peer="../site_en/11_selection-guide.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 11 章 · 总结与选型指南</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/11_selection-guide.html" data-lang-peer="../site_en/11_selection-guide.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -745,7 +745,8 @@ $$</p>
 </ul>
 <p><strong>比较评分输入</strong>。在原始匿名流上计算 ORC-WER 和 cpWER，在逐词重贴实名标签后计算 sa-WER，三项得分因此反映各自输入的错误。四个词相同，评分分别为 <strong>ORC-WER = 0%</strong>、<strong>cpWER = 50%</strong> 与 <strong>sa-WER = 100%</strong>。ORC-WER 为零仅证明语音内容未遗漏；cpWER 升至 50% 暴露了第 2 段的匿名跨块换槽；sa-WER 升至 100% 说明即便声纹跨槽追上了音色，一旦实名注册档案错绑，会议纪要的发言归属仍会全盘错位。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig161_multitalker_wer_metrics.png"><img alt="图 161：多人会议评分口径对比——ORC-WER、cpWER 与 sa-WER 的约束递进" src="../figures/fig161_multitalker_wer_metrics.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>结合图 161 的 10 词双人账本可以一眼看清“双倍惩罚”与口径递增：左图 (a) 中参考甲说 <code>A1–A5</code>、参考乙说 <code>B1–B5</code>，系统把所有词都认对了，只是后半段把 <code>A4–A5</code> 错贴到槽 2、把 <code>B3–B5</code> 错贴到槽 1（红虚线框）。每错贴一个词，在原轨算漏删、在错轨算多插，于是图 161(b) 里 <strong>ORC-WER = 0%</strong>，<strong>cpWER 跃升至 60%（6/10）</strong>，叠加实名反绑或时差错配后 <strong>sa-WER 最高可达 100%</strong>。</p>
+<p>结合图 161 的 10 词双人账本可以一眼看清“同位替换、单向双倍惩罚”与口径递增：左图 (a) 中参考甲说 <code>A1–A5</code>、参考乙说 <code>B1–B5</code>，系统把全部 10 词都认对了，只是后半段把 <code>A4–A5</code> 错贴到槽 2、把 <code>B3–B5</code> 错贴到槽 1（红虚线框）。图 161(b) 中 <strong>ORC-WER = 0%</strong>；计算 <strong>cpWER</strong> 时，同位互换的 <code>A4–A5</code> 与 <code>B3–B4</code> 在两条流中合计产生 <strong>$4$ 次替换</strong>，而无对应词可替的单向错贴 <code>B5</code> 在原轨算 $1$ 次删除、在错轨算 $1$ 次插入（非重叠单向错贴才逐词触发双倍惩罚），总错误数为 $4+2=6$，故 <strong>cpWER = 6/10（60%）</strong>。</p>
+<p>若在此之上发生整场实名档案错绑（对照上方四词例），禁止排列搜索的 <strong>sa-WER 升至 100%</strong>；至于词级时间容差错配，则由下文的时间约束最小排列词错误率（<code>tcpWER</code>）单独考核。</p>
 <p>工程复现时，除选定指标名称外，还须把话段切分规则、文本规范化流程与评分软件包版本一并固化。例如开源工具 <a href="https://github.com/fgnt/meeteval/blob/main/doc/algorithms.md">MeetEval 算法文档</a>明确定义了 cpWER、ORC-WER、MIMO-WER 与 DI-cpWER，但未内置 sa-WER；涉及实名归属验收时须另行锁定评分脚本版本或发布标签，不能只登记随时变动的分支名 <code>main</code>。</p>
 <p>此外，原始 CSS 的少量输出槽位天生由多位参会者轮流复用。若甲、乙、丙三人先后不重叠地各说一词 <code>a</code>、<code>b</code>、<code>c</code>（$N_{\mathrm{ref}}=3$），而双槽 CSS 输出槽 1 为 <code>a c</code>、槽 2 为 <code>b</code>：逐话段分配下 $\mathrm{ORC\text{-}WER} = 0\%$；但计算 cpWER 时须补一条空流 $\varnothing$ 至 3 路再求全局排列，一个槽无法同时匹配两人，任意全局排列至少产生 1 次插入与 1 次删除，得 $\mathrm{cpWER} = 2/3 \approx 66.67\%$。</p>
 <p>因此，只验收全文内容检索时可选用固定话段边界的 ORC-WER；若要求输出按人分轨的会议纪要，则须在 CSS 之后级联说话人日志（diarization，指标与重叠下界见<a href="15_target-extraction-diarization.html#sec-15-4">§15.4</a>）或声纹关联，再评测 cpWER 或 sa-WER。正如 <a href="https://arxiv.org/pdf/2307.11394">MeetEval 作者论文第 3.2～3.5 节</a>所证，ORC-WER 不允许在单条参考话段内拆词换流且保持话段时序，参考分段边界与同起点排序规则都属于不可事后修改的评测基准。</p>
@@ -842,7 +843,7 @@ $$</p>
 <td>扬声器腔体振动隔离、硅胶密封泡棉防内部声漏</td>
 <td>多核 SoC/DSP；整机 $1$～$5\ \mathrm{W}$，连续被动散热</td>
 <td>唤醒响应 $\lt 200$～$300\ \mathrm{ms}$；通话 $\lt 150\ \mathrm{ms}$</td>
-<td>远场唤醒误触发率（如 $\le 0.05$～$0.1$ 次/h）、EMC</td>
+<td>远场唤醒误触发率（如 $\le 0.05$～$0.1$ 次/h；连续多场景负样本暴露，测试时长按 <a href="#e11-15">E11-15</a> 泊松界核算）、EMC</td>
 </tr>
 <tr>
 <td>会议条形机与吸顶阵</td>
@@ -850,7 +851,7 @@ $$</p>
 <td>靠墙半空间或吸顶刚性障板、$5$～$8\ \mathrm{m}$ 强混响拾音</td>
 <td>中高端 DSP/SoC+NPU；整机 $5$～$25\ \mathrm{W}$，被动/风扇散热</td>
 <td>上行 DSP $20$～$40\ \mathrm{ms}$；端到端 $\lt 150\ \mathrm{ms}$</td>
-<td>Microsoft Teams Rooms（G.122 加权终端耦合损耗 $\mathrm{TCL}_w$、ETSI TS 103 224/3QUEST）、Zoom Rooms</td>
+<td>Microsoft Teams Rooms：G.122 加权终端耦合损耗 $\mathrm{TCL}_w$、ETSI TS 103 224 与三维度背景噪声语音质量评估 3QUEST；Zoom Rooms</td>
 </tr>
 <tr>
 <td>智能座舱</td>
@@ -862,7 +863,7 @@ $$</p>
 </tr>
 <tr>
 <td>TWS 与智能眼镜</td>
-<td>2～4 麦气导+内麦/骨导 VPU（低功耗 PDM/I²S）</td>
+<td>2～4 麦气导+内麦/骨传导语音拾取单元（VPU，低功耗 PDM/I²S）</td>
 <td>耳道闭塞效应、防尘网/防水透气膜高频相移、强风湍流</td>
 <td>超低功耗蓝牙 SoC+DSP；单耳 $5$～$15\ \mathrm{mW}$、眼镜 $20$～$60\ \mathrm{mW}$，无主动散热</td>
 <td>通透等幅两路首陷波 $\ge 5\ \mathrm{kHz}$ 要求 $\le 100\ \mu\mathrm{s}$（见<a href="14_spatial-wearable-arrays.html#sec-14-10">§14.10</a> 式(14-27)与图 114）；语音上行 $\lt 30$～$60\ \mathrm{ms}$</td>
@@ -898,7 +899,7 @@ $$</p>
 <li><strong>会议条形机</strong>：靠墙半空间 $180^\circ$ 拾音优先水平线阵（$30$～$40\ \mathrm{cm}$ 孔径压窄低频主瓣），靠中高端 SoC/NPU 承载 8 麦线性 AEC + WPE + 自适应波束，以冲刺 Teams Rooms 的 $\mathrm{TCL}_w$ 与 <code>3QUEST</code> 认证。</li>
 <li><strong>TWS 耳机</strong>：单耳功耗受限于 $5$～$15\ \mathrm{mW}$、孔径仅 $1.2$～$1.8\ \mathrm{cm}$，外麦配耳内麦或骨导 VPU 解决强风噪，通透模式把端到端延迟压在亚毫秒甚至 $100\ \mu\mathrm{s}$ 量级（详见第 14 章）。</li>
 </ul>
-<p>下表给出一组<strong>教学用工程量级参考 BOM 拆解</strong>（按消费电子十万级出货量级估算，仅用于展示成本结构而非供应商报价；产线标定治具、认证费与研发 NRE 另计）：</p>
+<p>下表给出一组<strong>教学用工程量级参考 BOM 拆解</strong>（按消费电子十万级出货量级估算，仅用于展示成本结构而非供应商报价；产线标定治具、认证费与一次性研发工程费 NRE 另计）：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（音频前端 BOM 科目 / 6 麦智能音箱）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -915,7 +916,7 @@ $$</p>
 <td style="text-align: right;">$\$1.8$～$\$3.0$</td>
 <td style="text-align: right;">$\$3.2$～$\$5.6$</td>
 <td style="text-align: right;">$\$1.5$～$\$2.8$</td>
-<td>66–69 dB 高 SNR 麦与 VPU 单价差</td>
+<td>$66$～$69\ \mathrm{dB}$ 高 SNR 麦与 VPU 单价差</td>
 </tr>
 <tr>
 <td>编解码 / 多路 ADC / TDM</td>
@@ -943,10 +944,11 @@ $$</p>
 <td style="text-align: right;"><strong>$\$5.1$～$\$9.4$</strong></td>
 <td style="text-align: right;"><strong>$\$12.2$～$\$25.1$</strong></td>
 <td style="text-align: right;"><strong>$\$3.9$～$\$7.7$</strong></td>
-<td>产线 EOL 5–30 s 声学盒测试与认证费另列</td>
+<td>产线 EOL $5$～$30\ \mathrm{s}$ 声学盒测试与认证费另列</td>
 </tr>
 </tbody>
 </table></div>
+<p>在敲定具体芯片 BOM 与壳体预算前，建议先回到<a href="10_engineering-practice.html#sec-10-3-2">第 10 章 §10.3.2 真实人声工程故障听诊室 G09</a>盲听 ADC 削波、$100\ \mathrm{ppm}$ 时钟漂移与谱减音乐噪声的实际听感破坏，再打开<a href="../assets/readme/lab/pipeline-lab.html">端到端管线与实时延迟实验室</a>，把上述终端的窗长、帧移、模块开关与单帧耗时代入延迟预算沙盒逐级核算。</p>
 <h3 id="sec-u-8198d86843">场景条件变化与智能座舱硬边界</h3>
 <p>掌握了六类形态的硬件边界后，下表以四类典型声学工况为例，展示如何顺着现场约束的变化推导出系统链路：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（场景 / 条件变化）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:36em">
@@ -1065,7 +1067,8 @@ $$</p>
 <li><strong>闭环回传延迟与最大安全增益</strong>：闭环延迟为 $\tau_{\mathrm{loop}}=t_{\mathrm{elec}}+t_{\mathrm{spk\to mic}}$（上例 $11+5=16\ \mathrm{ms}$，带内有 $50$ 个同相潜在啸叫频点）。预留最小增益裕度 $\mathrm{GM}_{\min}\ge 6\ \mathrm{dB}$ 时，最大安全扩声增益为 $G_{\mathrm{ICC,\max}}=-20\log_{10}|\beta_{\mathrm{fb}}|-\mathrm{GM}_{\min}$；若车厢回传衰减为 $-18\ \mathrm{dB}$，则安全增益上限锁定在 <strong>$12.0\ \mathrm{dB}$</strong>（线性约 $3.98\times$，注意该闭环裕度不同于 P.1150 附录 D 另一测点的残余回声差值条件）。</li>
 </ul>
 <p><a class="figure-original" tabindex="0" href="../figures/fig162_product_envelope_funnel.png"><img alt="图 162：六类硬件产品形态的四维硬约束包络与工程选型漏斗" src="../figures/fig162_product_envelope_funnel.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>把 §11.4 的六类产品矩阵、消费级 BOM 与车载座舱硬边界汇总进图 162 就能一目了然：左图 (a) 用对数坐标横轴（有效孔径）与纵轴（系统延迟红线）标出六类形态的物理边界，气泡大小代表功耗——左下角 TWS 耳机（$\sim 1.5\ \mathrm{cm}$、$10\ \mathrm{mW}$）与右下角车载座舱（$>100\ \mathrm{cm}$ 分布孔径、$\lt 15\ \mathrm{ms}$ ICC 延迟）几乎处于对角极端；右图 (b) 的四级漏斗则把工程选型收束为四道筛子：先卡物理孔径，再卡延迟红线，三卡算力功耗热预算，四卡法规量产认证，最后筛出的才是可落地的阵列与算法组合。</p>
+<p>把 §11.4 的六类产品矩阵、消费级 BOM 与车载座舱硬边界汇总进图 162 就能一目了然：左图 (a) 用对数坐标横轴（有效孔径）与纵轴（系统延迟红线）标出与 §11.4 矩阵严格对应的六类形态——助听器、TWS 与智能眼镜、智能音箱、会议条形机、智能座舱与工业 IoT 边缘节点，气泡大小代表功耗。左下角的毫瓦级助听器（$7$～$12\ \mathrm{mm}$ 孔径、$1$～$3\ \mathrm{mW}$）与 TWS/智能眼镜，同中上部容许较高唤醒延迟的智能音箱与微瓦级常开工业 IoT 节点，以及右侧的大孔径会议条形机与智能座舱（$>100\ \mathrm{cm}$ 分布孔径、$\lt 15\ \mathrm{ms}$ ICC 延迟）各自占据截然不同的物理区间。</p>
+<p>右图 (b) 的四级漏斗把工程选型收束为四道筛子：先卡物理孔径，再卡延迟红线，三卡算力功耗热预算，四卡法规量产认证，最后筛出的才是可落地的阵列与算法组合。</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-11-5">11.5 把候选方案写成可验证的规格</h2>
 <h3 id="sec-11-5-1">11.5.1 先写规格和证据口径</h3>
 <p>选型讨论不能停留在口头形容词上；要把候选方案送上同一张评审桌，规格书必须逐项锁定以下九类信息：</p>
@@ -1127,14 +1130,14 @@ $$</p>
 <p>选择开源项目时应把规范仓库、固定提交或发布、许可证、支持平台、输入输出接口约定、维护状态和最小回归测试一起写入方案（参见 §10.6.1）。</p>
 <p>教学基线通过单元测试，证明的是数学公式约定与退化边界吻合预期，并不替代目标设备上的工程验收；迈向工业量产时，具体开源工具链、外围库语义与嵌入式运行时选型详见<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a>、<a href="10_engineering-practice.html#sec-10-6-1">§10.6.1</a> 及<a href="research/03_industrial_deployment.html">工业部署研究</a>，本章聚焦于把这些条件写成可证伪的验收规则与统计门禁。</p>
 <p>在检验多麦波束形成器对抗真实背景声场的表现时，须先分清两套欧洲电信标准协会（ETSI）背景噪声复现标准的物理本质差异：<strong>ETSI ES 202 396-1</strong> 只用 4 扬声器（加低音炮）回放背景噪声，并在人工头（HATS）双耳处做<strong>单点功率谱均衡</strong>——它能还原单麦或手持终端听到的频谱与响度，却无法保真多麦阵列所需的空间相干结构；而现代多麦会议认证采用的 <strong>ETSI TS 103 224</strong> 在消声或半消声室四周布置 <strong>8 扬声器高保真三维声场环</strong>，在多麦空间网格上做联合均衡，从而精确复现咖啡厅、开放办公区等真实环境的<strong>阵元间空间相干矩阵</strong>，避免波束在实验室里靠虚假低相干噪声刷出虚高降噪分。</p>
-<p>在上述声场复现条件下，实验室通常按 <strong>ETSI TS 103 106（<code>3QUEST</code>）</strong> 标准输出三项含噪质量得分：语音分量质量（<code>S-MOS</code>）、背景噪声抑制度（<code>N-MOS</code>）与综合质量（<code>G-MOS</code>）。</p>
+<p>在上述声场复现条件下，实验室通常按 <strong>ETSI TS 103 106</strong> 定义的三维度背景噪声语音质量评估标准 <code>3QUEST</code>（3-fold Quality Evaluation of Speech in Telecommunications）输出三项含噪质量得分：语音分量质量（<code>S-MOS</code>）、背景噪声抑制度（<code>N-MOS</code>）与综合质量（<code>G-MOS</code>）。</p>
 <p>明确了声场复现与 <code>3QUEST</code> 指标后，才能正确解读企业会议终端的商业认证条款：立项须先锁定规范版本、设备类别、Standard / Premium 等级与声学测点。例如公开的 <a href="https://download.microsoft.com/download/1/2/5/125f0389-d733-4951-9117-d36589f3c86c/V5%20Release.zip">Microsoft Teams Audio Specification v5.0</a> 对共享免提终端的 Standard / Premium 等级分别规定回声耦合损耗 $\mathrm{TCL} > 50 / > 56\ \mathrm{dB}$，对应 <code>3QUEST</code> 的 <code>S-MOS</code> / <code>N-MOS</code> 最低门限分别为 $3.5 / 2.9$ 与 $3.8 / 3.2$。</p>
-<p>这些门限均须连同该版本的信号、音量和测量条件一并使用，不能简写成三项 MOS 统一为 $3.8$，也不能用纯 DSP 耗时替代规范的发送/接收端测点延迟。评审中可将实测区间代入下文式(11-3)三态规则筛查（教学演示见 <a href="#e11-22">E11-22</a>），正式认证仍须以适用规范与授权实验室流程为准。</p>
-<p><strong>主流商业生态语音认证要点（CarPlay / Android Auto / AVS）。</strong> 车载互联与消费级远场语音终端接入主流商业生态时，同样须在立项规格书中把各生态的架构级测试维度前置为硬约束（具体数值门限以对应版本官方文档为准）：</p>
+<p>这里的 Teams <code>TCL</code> 对应 §11.4 表格所列的 ITU-T G.122 加权终端耦合损耗 $\mathrm{TCL}_w$，具体加权与测点以对应规范条款为准。这些门限均须连同该版本的信号、音量和测量条件一并使用，不能简写成三项 MOS 统一为 $3.8$，也不能用纯 DSP 耗时替代规范的发送/接收端测点延迟。评审中可将实测区间代入下文式(11-3)三态规则筛查（教学演示见 <a href="#e11-22">E11-22</a>），正式认证仍须以适用规范与授权实验室流程为准。</p>
+<p><strong>主流商业生态语音认证要点（CarPlay / Android Auto / Alexa Voice Service，AVS）。</strong> 车载互联与消费级远场语音终端接入主流商业生态时，同样须在立项规格书中把各生态的架构级测试维度前置为硬约束（具体数值门限以对应版本官方文档为准）：</p>
 <ul>
 <li><strong>Apple CarPlay</strong>：以 §11.4 所述的车载免提标准 <strong>ITU-T P.1100 / P.1110</strong>（及超宽带扩展）为底座，并叠加 <strong>Apple Accessory Interface Specification（AIS）</strong>，同步考核免提通话与 Siri 唤醒打断（barge-in）——限制发送/接收频响包络、空闲底噪、往返延迟上限以及双讲衰减与回声损耗，并要求在不削波、不破坏后端 ASR 波形的前提下完成播放打断拾音。</li>
 <li><strong>Android Auto</strong>：遵循 <strong>Google Automotive Audio Certification</strong> 框架，要求语音助手采集流配备干净的线性 AEC——保持较高的回声回损（Echo Return Loss，ERL）与回声回损增强（Echo Return Loss Enhancement，ERLE），避免过激非线性削波或门控截断损伤识别流——同时约束硬件拾音至车机主机（head unit）的延迟，并在导航播报与媒体打断期间维持确定性的静音与闪避（mute / ducking）时序协同。</li>
-<li><strong>Amazon AVS（远场 Alexa）</strong>：面向自带扬声器的远场终端，在 $60$～$75\ \mathrm{dB\ SPL}$ 自身音乐播放打断与外部定向噪声下，围绕周向 $360^\circ$ 多方位测试唤醒词检出（统筹约束误唤醒率与漏检率），要求低延迟的 AEC 播放参考对齐，并在唤醒瞬间完成平滑音频闪避交接，防止残留回声尾迹或增益突变损伤后续指令识别。</li>
+<li><strong>Amazon Alexa Voice Service（AVS，远场 Alexa）</strong>：面向自带扬声器的远场终端，在 $60$～$75\ \mathrm{dB\ SPL}$ 自身音乐播放打断与外部定向噪声下，围绕周向 $360^\circ$ 多方位测试唤醒词检出（统筹约束误唤醒率与漏检率），要求低延迟的 AEC 播放参考对齐，并在唤醒瞬间完成平滑音频闪避交接，防止残留回声尾迹或增益突变损伤后续指令识别。</li>
 </ul>
 <p><strong>实录算例：整段平均合格为何掩盖局部最差窗口超标。</strong> 许多验收争议源于“整段汇总达标，但用户在头两秒明显感到异常”。我们用第 2 章整理的真实公开录音 R01（取自 <a href="https://zenodo.org/records/1227121">DEMAND 原始数据集</a>，详见 <a href="real_audio/README.md">R01 采集、许可与复算说明</a>）复算这一现象：该样本是 $16\ \mathrm{kHz}$、时长 $10\ \mathrm{s}$ 的 16 麦同步自然溪流噪声录音，附有 16 路原始 16 位有符号 PCM 文件与零时延等权平均（按最近偶数舍入）的单路 PCM 文件。</p>
 <p>假设某简化模型忽略阵元间噪声互相关，预测 16 路等权平均后的输出噪声功率应为单麦平均功率的 $1/16$，并规定实测输出功率偏离该对角预测值不超过 $6\ \mathrm{dB}$。记第 $m$ 麦第 $n$ 点的原始 PCM 整数为 $x_{m,n}$，16 路平均后的发布整数为 $y_n$。对任意半开采样窗口 $\mathcal{I}$，单麦平均能量与阵列平均输出能量之比只依赖两个整数平方和：</p>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 14 章 · 空间声场与可穿戴阵列 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -323,7 +323,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="14_spatial-wearable-arrays" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 14 章 · 空间声场与可穿戴阵列</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/14_spatial-wearable-arrays.html" data-lang-peer="../site_en/14_spatial-wearable-arrays.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 14 章 · 空间声场与可穿戴阵列</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/14_spatial-wearable-arrays.html" data-lang-peer="../site_en/14_spatial-wearable-arrays.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -476,6 +476,9 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-249721cb95" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-6aa93b0b38">第 14 章：空间声场采集、参数化编码与可穿戴阵列</h1>
+<blockquote>
+<p><strong>双轨阅读提示</strong>：本章默认无标小节为核心主干，沿“四面体 FOA 编码 → 头部追踪旋转与 DirAC → 可穿戴 BSM-MagLS 与双耳参考混合 → 抗风噪气骨融合与微秒通透”四幕推进。标有 <code>[★★ 进阶选读]</code> 或 <code>[★★★ 专题深化]</code> 的小节收拢了实球谐与 SN3D/ACN 约定、开球/刚性球径向模态、扩散度严格界证明、HOA $\max\text{-}r_E$ 解码、交替相位投影单调证明、HOA/BSM-MagLS 对比与跨模态 MVDR/MMSE 推导，首遍可跳过，按需回读。</p>
+</blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-1">14.1 从单路增强走向全向空间采集与随身听觉</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-efa0613a15">两端需求如何统一在同一套物理波动方程下</h3>
 <p>前面各章讨论的桌面圆阵、线性电视阵列与会议吊麦，大多追求同一个单声道目标：把远处目标说话人的语音尽可能干净地提取成一路波形，送给自动语音识别或远端通话对端。在全景声录制、扩展现实（Extended Reality，XR）头显、智能眼镜、真无线立体声（True Wireless Stereo，TWS）耳机与数字助听器中，音频系统面对的任务发生了两个根本转变。</p>
@@ -1276,7 +1279,7 @@ r_{\mathrm{LR}}(0)
 <p>设想坐在咖啡馆里戴着双耳助听器聊天：原本从左右四周柔和环绕的杯碟声和交谈声，经过纯 BMVDR 后突然被一股脑拽进头颅正中央，和面前说话人挤成一团，听久了极易产生压抑与定向迷失。给滤波输出留出一道小比例“原声缝隙”（参考混合 $\beta$），就能让残余背景声重新松弛地退回耳外空间，同时锁住说话人原有的方位线索（见图 174）。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig174_binaural_mvdr_collapse_beta.png"><img alt="图174：双耳 MVDR 空间坍缩机理与参考混合因子 β 的包围感—降噪权衡" src="../figures/fig174_binaural_mvdr_collapse_beta.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 174 可把这一空间感—降噪权衡一眼看清：<strong>子图 (a)</strong> 上方标出纯 BMVDR（$\beta = 0$）下两耳权重共线导致目标与残余噪声挤进头中单点，下方展示混入 $\beta = 0.25$ 参考信号后背景声场重新回到耳外；<strong>子图 (b)</strong> 在多麦双耳算例上画出输出耳间相干度（蓝实线）与单耳 SNR 增益（橙虚线）随 $\beta$ 的折中曲线——在推荐工作点 $\beta = 0.25$ 处，相干度已降至 $0.74$ 而单耳降噪增益仅付出 $0.82\ \mathrm{dB}$ 代价。</p>
-<p><strong>真实人声双耳听诊室（G11 第 1 组：请务必佩戴耳机试听）</strong>：下面两段 $16\ \mathrm{kHz}$、$3.6\ \mathrm{s}$、共用导出增益的立体声样本，基于真实朗读语音与 SADIE II KU100 人工头实测 HRIR 合成，可一耳朵听出“头中坍缩”与“退回耳外”的强烈差别：</p>
+<p><strong>真实人声双耳听诊室（G11 第 1 组：建议佩戴耳机试听）</strong>：下面两段 $16\ \mathrm{kHz}$、$3.6\ \mathrm{s}$、共用导出增益的立体声样本，基于真实朗读语音与 SADIE II KU100 人工头实测 HRIR 合成，可一耳朵听出“头中坍缩”与“退回耳外”的强烈差别：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（立体声试听样本（需戴耳机） / 处理方式）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
 <thead>
 <tr>

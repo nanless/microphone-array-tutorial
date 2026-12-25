@@ -6,7 +6,7 @@ An open bilingual (English & Chinese) textbook and runnable laboratory for begin
 
 **[🚀 15-Minute Quick-Start](chapters_en/00a_quickstart.md)** ｜ **[🌐 Interactive Online Course →](https://nanless.github.io/microphone-array-tutorial/site_en/)** ｜ **[📄 Monograph PDF (39.5 MiB · 1,706 pages)](dist/microphone-array-tutorial-en.pdf)**
 
-**16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures** · **283 companion WAV files** · **129 indexed upstream Git sources** (plus the [Full Overview](chapters_en/00_overview.md), [15-Minute Quick-Start](chapters_en/00a_quickstart.md), and on-demand [Appendix C: Advanced Math Toolbox](chapters_en/18_appendix-advanced-math.md))
+**16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures** · **283 published companion WAVs + 12-group / 53-clip Real-Audio Listening Clinic** · **129 indexed upstream Git sources** (plus the [Full Overview](chapters_en/00_overview.md), [15-Minute Quick-Start](chapters_en/00a_quickstart.md), and on-demand [Appendix C: Advanced Math Toolbox](chapters_en/18_appendix-advanced-math.md))
 
 Original code is licensed under the [MIT License](LICENSE); original prose and figures are licensed under [CC BY-NC-SA 4.0](LICENSE-DOCS). The [latest release](https://github.com/nanless/microphone-array-tutorial/releases/latest) provides offline website ZIPs, monograph PDFs, and source archives. After cloning locally, run `scripts/serve_site.py --lang en` to preview the site with full audio seeking support.
 
@@ -55,7 +55,7 @@ Every interactive lab runs directly in the browser with no Python install and no
 
 - **[LOCATA 15-Mic Real Room Demo](https://nanless.github.io/microphone-array-tutorial/site_en/#course-cases)** (level chart in [`levels-en.svg`](assets/readme/cases/locata/levels-en.svg)): On real reverberant room recordings of two talkers, SRP-PHAT estimates `35°` for speaker A (optical truth `34.4°`) and `16°` for speaker B (truth `18.5°`). Over 300–3400 Hz, total recorded energy with MVDR plus postfiltering is **12.9 dB** lower than delay-and-sum during the B-only segment and **1.5 dB** lower during the A-only segment.
 - **[DEMAND 16-Mic Real Outdoor Recording](codes/chapters/ch02/real_audio/MANIFEST.json)**: A 10-second 16-channel synchronized river recording comparing 1-mic, 2-mic, and 16-mic averaging to show how spatial correlation caps averaging gain.
-- **[Real-Audio Clinic Assets](assets/real_audio_clinic/) & 283 Deterministic Companion WAVs**: Real-world recordings anchor perceptual listening, while 32 deterministic synthetic audio manifests (indexed in [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md)) isolate exact failure modes such as grating lobes, polarity inversion, double-talk divergence, and `100 ppm` clock drift.
+- **[Real-Audio Listening Clinic (12 groups, 53 real speech/room/noise derivative clips)](assets/real_audio_clinic/) & 283 Published Companion WAVs**: Real-world clinic clips anchor perceptual listening, while the 283 published companion WAVs (31 deterministic synthesis suites totaling 279 WAVs + 1 DEMAND real-recording suite of 4 WAVs; 32 manifests indexed in [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md)) isolate exact failure modes such as grating lobes, polarity inversion, double-talk divergence, and `100 ppm` clock drift.
 
 ---
 
@@ -97,6 +97,7 @@ Chapters follow one consistent three-tier marking system so first-time readers s
 
 - **Lightweight Course Overview & Figure Map**: [`chapters_en/00_overview.md`](chapters_en/00_overview.md)
 - **Runnable Code & 283-WAV Inventory by Chapter**: [`codes/chapters/README_EN.md`](codes/chapters/README_EN.md)
+- **Real-Audio Listening Clinic (12 groups / 53 WAVs + WebPs)**: [`assets/real_audio_clinic/`](assets/real_audio_clinic/) ([`MANIFEST.json`](assets/real_audio_clinic/MANIFEST.json) · [`NOTICE.txt`](assets/real_audio_clinic/NOTICE.txt))
 - **Algorithm Coverage Matrix (Equations ↔ Code ↔ Tests ↔ Upstream)**: [`codes/chapters/ch00/COVERAGE_EN.md`](codes/chapters/ch00/COVERAGE_EN.md)
 - **Upstream Source & Industrial Deployment Manuals (6 Guides)**: [`codes/chapters/ch00/research_en/README.md`](codes/chapters/ch00/research_en/README.md)
 - **Upstream Lockfile & Offline Acquisition Guide**: [`codes/chapters/ch00/upstream/README_EN.md`](codes/chapters/ch00/upstream/README_EN.md)

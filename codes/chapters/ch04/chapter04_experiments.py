@@ -613,7 +613,13 @@ CHAPTER_EXERCISES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli('第 4 章（声源定位 DOA）', CHAPTER_EXERCISES, run_exercises, argv)
+    return run_chapter_cli(
+        '第 4 章（声源定位 DOA）',
+        CHAPTER_EXERCISES,
+        run_exercises,
+        argv,
+        chapter_label_en='Chapter 4 (Sound Source Localization / DOA)',
+    )
 
 
 if __name__ == '__main__':

@@ -66,6 +66,26 @@
 
   const i18n = resolveI18n();
 
+  const searchBtns = [...document.querySelectorAll("[data-course-search-open]")];
+  if (searchBtns.length) {
+    const hasSiteSearch = Boolean(
+      window.MaspSearch ||
+      document.querySelector('script[src*="search.js"]')
+    );
+    if (hasSiteSearch) {
+      for (const btn of searchBtns) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          if (window.MaspSearch && typeof window.MaspSearch.open === "function") {
+            window.MaspSearch.open();
+          } else {
+            window.dispatchEvent(new CustomEvent("masp:open-search"));
+          }
+        });
+      }
+    }
+  }
+
   const peer = document.querySelector(".course-lang");
   if (peer && !peer.dataset.langPeer) {
     const peerURL = new URL(peer.href, location.href);

@@ -13,19 +13,12 @@ if __name__ == "__main__" and not __package__:
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-import argparse
 import json
 import hashlib
 from pathlib import Path
-import sys
 import numpy as np
 
-from codes.chapters.ch00.cli_summary import (
-    ExerciseEntry,
-    format_exercise_summary,
-    run_chapter_cli,
-    serialize_strict_json,
-)
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch00.core.audio_samples import alignment_error_case, read_pcm16
 from codes.chapters.ch01.core.spatial_coherence_and_dba import (
     iec61672_a_weighting,
@@ -333,38 +326,14 @@ CHAPTER_EXERCISES = {
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Dual-track CLI preserving direct-subprocess bare JSON compatibility."""
-    parser = argparse.ArgumentParser(
-        description="第 1 章（多麦直觉与基础物理）— dual-track human summary & strict JSON CLI."
+    """Unified dual-track CLI (human summary by default, strict finite JSON with --json)."""
+    return run_chapter_cli(
+        "第 1 章（多麦直觉与基础物理）",
+        CHAPTER_EXERCISES,
+        run_exercises,
+        argv,
+        chapter_label_en="Chapter 1 (Multi-Mic Intuition & Acoustic Physics)",
     )
-    parser.add_argument("--list", action="store_true", help="List exercise IDs and concise topics for this chapter.")
-    parser.add_argument("--exercise", type=str, default=None, metavar="ID", help="Run and display a single exercise by ID (e.g., E01-05).")
-    parser.add_argument("--json", action="store_true", help="Emit strict finite UTF-8 JSON.")
-    parser.add_argument("--en", action="store_true", help="Use English table headings and hints in human summary mode.")
-    parser.add_argument("--summary", action="store_true", help="Force human-readable summary table even when stdout is redirected.")
-    args = parser.parse_args(argv)
-
-    if args.list or args.exercise is not None:
-        forward: list[str] = []
-        if args.list:
-            forward.append("--list")
-        if args.exercise is not None:
-            forward.extend(["--exercise", args.exercise])
-        if args.json:
-            forward.append("--json")
-        if args.en:
-            forward.append("--en")
-        return run_chapter_cli("第 1 章（多麦直觉与基础物理）", CHAPTER_EXERCISES, run_exercises, forward)
-
-    raw_all = serialize_strict_json(run_exercises())
-    want_human = args.summary or args.en or (not args.json and sys.stdout.isatty())
-    if args.json or not want_human:
-        print(json.dumps(raw_all, ensure_ascii=False, indent=2, allow_nan=False))
-        return 0
-
-    entries = [ExerciseEntry(ex_id, spec[0], spec[1], spec[2]) for ex_id, spec in CHAPTER_EXERCISES.items()]
-    print(format_exercise_summary("第 1 章（多麦直觉与基础物理）", entries, raw_all, english=args.en))
-    return 0
 
 
 if __name__ == "__main__":

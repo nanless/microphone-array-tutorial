@@ -3378,7 +3378,7 @@ body.is-embed {
       ],
       audioTip: "提示：请先调低音量。对比「混响输入」与「WPE 输出」，重点听六个音节之间的静音缝隙是否重新变得干脆利落；切到 Δ=0 反例则能听出元音被瞬间抽空。",
       rirTitle: "① RIR 三段物理时间轴（随 T60、Δ 与 K 实时滑动）",
-      rirSub: "绿色：直达声脉冲；灰色：保护豁免区 [0, Δ·H]（保护直达声与早期有益反射不被减除）；蓝色：预测剥离窗 [Δ·H, (Δ+K)·H]（递归预测并消除晚期漫反射拖尾）。",
+      rirSub: "绿色：直达声脉冲；灰色：保护豁免区 [0, Δ·H]（保护直达声与早期有益反射不被减除）；彩色区间（常规蓝 / 归零警报红）：预测剥离窗 [Δ·H, (Δ+K)·H]（递归预测并消除晚期漫反射拖尾）。",
       specTitle: "② 混响输入 vs WPE 输出并排对数语谱图（共享 -62～0 dB 色阶）",
       specSub: "对比左右两图音节之间的纵向静音缝隙：正常 WPE 把横向拖尾擦净而保留饱满共振峰条带；Δ=0 时连元音共振峰也一同被吞噬发暗。",
       specLeft: "混响输入 x[n]（带拖尾）",
@@ -3432,7 +3432,7 @@ body.is-embed {
       ],
       audioTip: "Tip: lower your volume first. Compare Reverb Input vs WPE Output on the silent gaps between the six syllables, then try Δ=0 to hear direct-vowel cancellation.",
       rirTitle: "1 / Three-Zone Physical RIR Timeline (Slides Live with T60, Δ, K)",
-      rirSub: "Green: direct impulse; gray: guard band [0, Δ·H] (spares direct speech & early reflections); blue: prediction span [Δ·H, (Δ+K)·H] (predicts and strips late tail).",
+      rirSub: "Green: direct impulse; gray: guard band [0, Δ·H] (spares direct speech & early reflections); shaded band (blue normally / red when Δ=0): prediction window [Δ·H, (Δ+K)·H] (predicts and strips late tail).",
       specTitle: "2 / Reverb Input vs WPE Output Log-Spectrograms (Shared -62 to 0 dB Scale)",
       specSub: "Inspect the dark vertical gaps between syllables: standard WPE clears smeared horizontal tails while keeping formant bars bright; Δ=0 cancels the vowels themselves.",
       specLeft: "Reverb Input x[n] (Smeared)",
@@ -3530,10 +3530,11 @@ body.is-embed {
   align-items: stretch;
 }
 .masp-wpe-lab .wpe-ctrl { display: flex; flex-direction: column; justify-content: space-between; gap: 0.32rem; }
+.masp-wpe-lab .wpe-ctrl.is-wide { grid-column: 1 / -1; }
 .masp-wpe-lab .wpe-ctrl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.83rem; font-weight: 650; color: #26292E; gap: 0.35rem; white-space: nowrap; }
 .masp-wpe-lab .wpe-ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--a); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 .masp-wpe-lab input[type="range"] { width: 100%; accent-color: var(--a); cursor: pointer; margin: 0.15rem 0; }
-.masp-wpe-lab .wpe-mode-toggle { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.masp-wpe-lab .wpe-mode-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
 .masp-wpe-lab .wpe-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -3569,7 +3570,7 @@ body.is-embed {
   padding: 0.38rem;
   overflow: hidden;
 }
-.masp-wpe-lab .wpe-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.masp-wpe-lab .wpe-spec-grid { display: grid; grid-template-columns: 1fr 1.11fr; gap: 0.7rem; }
 .masp-wpe-lab .wpe-spec-col-title { font-size: 0.83rem; font-weight: 700; color: #26292E; margin: 0 0 0.32rem; }
 .masp-wpe-lab canvas { display: block; width: 100%; }
 @media (max-width: 780px) {
@@ -3719,19 +3720,44 @@ body.is-embed {
     ctx.font = "650 11px system-ui, sans-serif";
     ctx.textBaseline = "top";
     if (delta === 0) {
-      ctx.fillStyle = "#B84A2E";
+      const warnTxt = "⚠ " + t.rirZeroWarn;
+      const bw = Math.min(pw - 12, Math.ceil(ctx.measureText(warnTxt).width) + 18);
+      const bh = 22;
+      const bx = pad.l + 6;
+      const by = pad.t + 6;
+      const rad = 5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(bx + rad, by);
+      ctx.lineTo(bx + bw - rad, by);
+      ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + rad);
+      ctx.lineTo(bx + bw, by + bh - rad);
+      ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - rad, by + bh);
+      ctx.lineTo(bx + rad, by + bh);
+      ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - rad);
+      ctx.lineTo(bx, by + rad);
+      ctx.quadraticCurveTo(bx, by, bx + rad, by);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(253, 242, 238, 0.96)";
+      ctx.fill();
+      ctx.strokeStyle = "#B84A2E";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = "#9E2F18";
       ctx.textAlign = "left";
-      ctx.fillText(t.rirZeroWarn, pad.l + 8, pad.t + 6);
+      ctx.textBaseline = "middle";
+      ctx.fillText(warnTxt, bx + 9, by + bh * 0.5 + 0.5, bw - 16);
+      ctx.restore();
     } else {
       if (pX0 - pad.l > 42) {
         ctx.fillStyle = "#4A463F";
         ctx.textAlign = "center";
-        ctx.fillText("Δ=" + delta + " (" + guardMs.toFixed(0) + "ms)", (pad.l + pX0) * 0.5, pad.t + 6);
+        ctx.fillText("Δ=" + delta + " (" + guardMs.toFixed(0) + " ms)", (pad.l + pX0) * 0.5, pad.t + 6);
       }
       if (pX1 - pX0 > 46) {
         ctx.fillStyle = "#1F5A92";
         ctx.textAlign = "center";
-        ctx.fillText("K=" + taps + " (" + guardMs.toFixed(0) + t.rangeSep + predEndMs.toFixed(0) + "ms)", (pX0 + pX1) * 0.5, pad.t + 6);
+        ctx.fillText("K=" + taps + " (" + guardMs.toFixed(0) + t.rangeSep + predEndMs.toFixed(0) + " ms)", (pX0 + pX1) * 0.5, pad.t + 6);
       }
     }
 
@@ -3777,11 +3803,11 @@ body.is-embed {
     }
   }
 
-  function drawSpectrogram(canvas, dbMatrix, nBins, nFrames, t, playheadSec) {
+  function drawSpectrogram(canvas, dbMatrix, nBins, nFrames, t, playheadSec, showColorbar) {
     const wrapW = canvas.parentElement ? Math.max(240, canvas.parentElement.clientWidth - 10) : 390;
     const targetH = 210;
     const { ctx, w, h } = setupHiDPICanvas(canvas, wrapW, targetH);
-    const pad = { l: 38, r: 16, t: 10, b: 30 };
+    const pad = { l: 38, r: showColorbar ? 64 : 16, t: 10, b: 30 };
     const pw = Math.max(80, Math.floor(w - pad.l - pad.r));
     const ph = Math.max(80, Math.floor(h - pad.t - pad.b));
 
@@ -3798,8 +3824,8 @@ body.is-embed {
       const octx = off.getContext("2d");
       const img = octx.createImageData(nFrames, showBins);
       const data = img.data;
-      const minDb = -60.0;
-      const spanDb = 60.0;
+      const minDb = -62.0;
+      const spanDb = 62.0;
 
       for (let f = 0; f < showBins; f++) {
         const rowY = showBins - 1 - f;
@@ -3833,6 +3859,30 @@ body.is-embed {
     ctx.strokeStyle = "#C5BEB0";
     ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    if (showColorbar) {
+      const cbX = pad.l + pw + 8;
+      const cbW = 10;
+      for (let py = 0; py < ph; py++) {
+        const norm = 1.0 - py / Math.max(1, ph - 1);
+        const lutIdx = Math.round(norm * 255) * 3;
+        ctx.fillStyle = "rgb(" + COLOR_LUT[lutIdx] + "," + COLOR_LUT[lutIdx + 1] + "," + COLOR_LUT[lutIdx + 2] + ")";
+        ctx.fillRect(cbX, pad.t + py, cbW, 1.5);
+      }
+      ctx.strokeStyle = "#C5BEB0";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cbX, pad.t, cbW, ph);
+
+      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "#5A554D";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("0 dB", cbX + cbW + 4, pad.t);
+      ctx.textBaseline = "middle";
+      ctx.fillText("-31", cbX + cbW + 4, pad.t + ph * 0.5);
+      ctx.textBaseline = "bottom";
+      ctx.fillText("-62 dB", cbX + cbW + 4, pad.t + ph);
+    }
 
     ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "#5A554D";
@@ -3929,7 +3979,7 @@ body.is-embed {
         titleEn: COPY.en.title,
         leadZh: COPY.zh.subtitle,
         leadEn: COPY.en.subtitle,
-        chapterPage: "07_dereverberation.html",
+        chapterPage: "07_wpe-dereverberation.html",
         chapterLabelZh: COPY.zh.chapterLabel,
         chapterLabelEn: COPY.en.chapterLabel,
         onLangChange: function (newLang) {
@@ -4047,8 +4097,8 @@ body.is-embed {
 
       const playSec = elAudio ? elAudio.currentTime : 0;
       drawRirTimeline(cvRir, currentSim, t);
-      drawSpectrogram(cvSpecIn, currentSim.spectrogram.inDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, playSec);
-      drawSpectrogram(cvSpecOut, currentSim.spectrogram.outDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, playSec);
+      drawSpectrogram(cvSpecIn, currentSim.spectrogram.inDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, playSec, false);
+      drawSpectrogram(cvSpecOut, currentSim.spectrogram.outDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, playSec, true);
     }
 
     function notifyEmbedHeight() {
@@ -4079,8 +4129,8 @@ body.is-embed {
       }
       if (currentSim) {
         const t = getCopy();
-        drawSpectrogram(cvSpecIn, currentSim.spectrogram.inDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, elAudio.currentTime);
-        drawSpectrogram(cvSpecOut, currentSim.spectrogram.outDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, elAudio.currentTime);
+        drawSpectrogram(cvSpecIn, currentSim.spectrogram.inDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, elAudio.currentTime, false);
+        drawSpectrogram(cvSpecOut, currentSim.spectrogram.outDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, t, elAudio.currentTime, true);
       }
       rafId = global.requestAnimationFrame(tickPlayhead);
     }
@@ -4137,7 +4187,7 @@ body.is-embed {
                 <input type="range" data-ctrl="iterations" min="1" max="3" step="1">
               </div>
 
-              <div class="wpe-ctrl">
+              <div class="wpe-ctrl is-wide">
                 <div class="wpe-ctrl-head"><span>${escHtml(t.weightLabel)}</span></div>
                 <div class="wpe-mode-toggle" role="group" aria-label="${escHtml(t.weightLabel)}">
                   <button type="button" class="wpe-btn" data-wls="1" aria-pressed="true">${escHtml(t.wlsOn)}</button>
@@ -4265,8 +4315,8 @@ body.is-embed {
       elAudio.addEventListener("seeked", () => {
         if (currentSim) {
           const curT = getCopy();
-          drawSpectrogram(cvSpecIn, currentSim.spectrogram.inDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, curT, elAudio.currentTime);
-          drawSpectrogram(cvSpecOut, currentSim.spectrogram.outDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, curT, elAudio.currentTime);
+          drawSpectrogram(cvSpecIn, currentSim.spectrogram.inDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, curT, elAudio.currentTime, false);
+          drawSpectrogram(cvSpecOut, currentSim.spectrogram.outDb, currentSim.spectrogram.nBins, currentSim.spectrogram.nFrames, curT, elAudio.currentTime, true);
         }
       });
     }

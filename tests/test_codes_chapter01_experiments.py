@@ -425,7 +425,7 @@ class Chapter01ExperimentsTest(unittest.TestCase):
         if not portable_ci.is_original_generation_host():
             self.skipTest("direct script evaluates all published assets on the original generation host")
         script = Path(__file__).resolve().parents[1] / 'codes/chapters/ch01/chapter01_experiments.py'
-        proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, check=True)
+        proc = subprocess.run([sys.executable, str(script), '--json'], capture_output=True, text=True, check=True)
         self.assertEqual(set(json.loads(proc.stdout)), set(ex.run_exercises()))
 
 

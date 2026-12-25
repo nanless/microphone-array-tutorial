@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 6 章 · 声学回声消除（AEC） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="96acf84f2d89"><style>
+<meta name="source-digest" content="107b893fe157"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -322,7 +322,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head><body id="top" data-lang="zh" data-page-id="06_aec" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 6 章 · 声学回声消除（AEC）</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/06_aec.html" data-lang-peer="../site_en/06_aec.html" lang="en" hreflang="en">English</a></div></header>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 6 章 · 声学回声消除（AEC）</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="符号约定"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>符号约定</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/06_aec.html" data-lang-peer="../site_en/06_aec.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -509,7 +509,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="06_aec.html#sec-6-11">6.11 延伸阅读</a></li>
 </ul></nav></details>
 <blockquote>
-<p>第 6 章（可独立阅读） ｜ 导读首页：<a href="index.html">🏠 导读与导航</a> ｜ 上一篇：<a href="05_beamforming.html">第 5 章 · 波束形成</a> ｜ 下一篇：<a href="07_wpe-dereverberation.html">第 7 章 · 去混响（WPE）</a></p>
+<p>第 6 章 · <a href="index.html">导读首页</a> ｜ 上一篇：<a href="05_beamforming.html">第 5 章</a> ｜ 下一篇：<a href="07_wpe-dereverberation.html">第 7 章</a></p>
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-44e7e35bd3">6. 声学回声消除（Acoustic Echo Cancellation，AEC）</h1>
@@ -537,7 +537,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>阅读与复现提示</strong>：本章开篇已接入真实双讲听诊音频与浏览器交互实验室（<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html">在线打开 AEC 实验室</a> ｜ <a href="../assets/readme/lab/aec-lab.html">本地离线打开</a>），建议边听边调参数建立直觉。正文手算与单元测试采用固定种子的确定性序列以隔离单一物理机理，全部纯 NumPy 教学代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06">第 6 章代码目录</a>；WebRTC AEC3、SpeexDSP 与前沿开源仓库的逐文件源码走读、完整接口细节与复现命令，集中收录于<a href="research/02_aec_wpe_separation.html#aec">AEC 源码研究手册</a>与<a href="research/05_exercises_and_audio.html">练习及音频手册</a>。</p>
+<p><strong>阅读与复现提示</strong>：本章开篇已接入真实双讲听诊音频与浏览器交互实验室（<a href="../assets/readme/lab/aec-lab.html">打开 AEC 交互实验室</a>），建议边听边调参数建立直觉。正文手算与单元测试采用固定种子的确定性序列以隔离单一物理机理，全部纯 NumPy 教学代码位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06">第 6 章代码目录</a>；WebRTC AEC3、SpeexDSP 与前沿开源仓库的逐文件源码走读、完整接口细节与复现命令，集中收录于<a href="research/02_aec_wpe_separation.html#aec">AEC 源码研究手册</a>与<a href="research/05_exercises_and_audio.html">练习及音频手册</a>。</p>
 </blockquote>
 <p>起步前先区分三个信号量：<strong>真实回声</strong>是播放参考经物理声学与器件链路在麦克风处产生的分量；<strong>估计回声</strong>是自适应滤波器由参考信号生成的数字副本；<strong>残差</strong>是麦克风观测减去估计回声后的输出，其中还包含需要保留的近端语音与环境底噪。下表列出入门阶段的核心术语，频域与学习型概念在后续小节展开。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（术语 / 本章含义）" aria-description="可横向滚动"><table>
@@ -596,7 +596,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><a href="../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav">硬门控 RES（无 CNG）：明显真空抽吸感（前/后段实测 ERLE 21.06 / 25.80 dB）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="硬门控 RES（无 CNG）：明显真空抽吸感（前/后段实测 ERLE 21.06 / 25.80 dB）" src="../assets/real_audio_clinic/audio/g05_aec_res_hard_gate.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav">平滑 RES + 舒适噪声 CNG：自然过渡（前/后段实测 ERLE 17.19 / 18.93 dB）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="平滑 RES + 舒适噪声 CNG：自然过渡（前/后段实测 ERLE 17.19 / 18.93 dB）" src="../assets/real_audio_clinic/audio/g05_aec_res_cng_smooth.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
-<p>试听完 6 段真实对照后，还可以直接打开零安装交互页——<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html">在线声学回声消除实验室</a>（<a href="../assets/readme/lab/aec-lab.html">本地离线打开</a>），亲手开关双讲冻结（DTD）、拉动功放削波上限、把参考延迟推入非因果区，即时观察残差波形与 ERLE 的变化。</p>
+<p>试听完 6 段真实对照后，还可以直接打开零安装交互页——<a href="../assets/readme/lab/aec-lab.html">声学回声消除实验室</a>，一键切换“关闭 DTD：双讲权重发散”“功放削波：ERLE 触顶失效”“参考延迟错位：非因果截断”三组经典预设，或手动调节双讲冻结、削波上限与参考延迟，即时观察残差波形与 ERLE 的变化。</p>
 <p>与未知环境噪声不同，回声消除握有一项关键先验：设备自己保存着即将播放的数字参考信号 $x[n]$。那为什么不能拿麦克风信号 $d[n]$ 直接减去 $x[n]$ 一减了之？物理世界在这里设了三道关：一是<strong>纯延迟</strong>，播放缓冲、声波飞行与采集缓冲让回声晚到几十毫秒，直接相减只会导致相位错位；二是<strong>器件与房体音色染色</strong>，功放、小腔体扬声器与麦克风把不同频率的幅度和相位都改了样；三是<strong>多径反射拖尾</strong>，桌面、墙面和天花板把同一个字拉成上百毫秒的重叠回波。</p>
 <p>更棘手的是，这条声学路径随时在动：顺手调一下手机音量、把水杯摆在音箱前面，或者同事从桌边走过，反射声的强弱与到达时刻就会随之变化。设备真正需要在线学习的，正是把已知 $x[n]$ 变成麦克风里真实回声的那套时变变换。</p>
 <p>本节先建立线性离散卷积模型与基础自适应更新，后续小节依次展开分区块频域自适应（§6.2）、扬声器非线性与保护（§6.3）、延迟与双讲控制（§6.4）、残余抑制与学习型混合结构（§6.5）、进阶线性自适应路线（§6.6）、阵列与多参考（§6.7）、参考取点与工业闭环（§6.8），以及评测与故障诊断（§6.9）。</p>
@@ -639,10 +639,10 @@ y[n]&=\sum_{\ell=0}^{L-1}h[\ell]x[n-\ell].
 <p><a class="figure-original" tabindex="0" href="../figures/fig18_aec.png"><img alt="图18 声学回声形成、线性抵消结构与双讲冻结" src="../figures/fig18_aec.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>观察图18的四个面板，可以把式(6-1)的物理形成机制、单通道线性 AEC 信号流与双讲冻结保护串联起来：</p>
 <ul>
-<li><strong>图18（a）</strong>：按单拍因果顺序绘出线性 AEC 基本结构——已时间对齐的参考 $x[n]$ 一路经扬声器与房间物理路径成为麦克风观测 $d[n]$ 的回声分量，另一路送入旧权重 $\hat{\vec w}[n]$ 合成回声副本 $\hat y[n]$；加法器计算先验残差 $e[n]=d[n]-\hat y[n]$ 输出，双讲检测（DTD）或更新控制开关决定是否允许 $e[n]$ 驱动权重更新；</li>
-<li><strong>图18（b）</strong>：横轴为延迟时间，单位 $\mathrm{ms}$（$16\ \mathrm{kHz}$、$256$ 抽头共 $16\ \mathrm{ms}$），纵轴为归一化路径抽头幅度（$\|h\|_2=0.70$，对应 $\mathrm{ERL}\approx +3.1\ \mathrm{dB}$），依次呈现直达耦合主峰、三条早期反射峰与指数衰减的混响尾声；</li>
-<li><strong>图18（c）</strong>：在 $50\ \mathrm{ms}$ 短时窗内以分泳道形式展开远端参考 $x[n]$、经路径卷积拉长尾部的真实回声 $y[n]$、需要保护的合成近端测试信号 $s[n]$ 以及麦克风拾音 $d[n]=y+s$，直观呈现 AEC“利用已知 $x[n]$ 剥离 $y[n]$、无损保留 $s[n]$”的物理目标；</li>
-<li><strong>图18（d）</strong>：横轴为时间（单位 $\mathrm{s}$），纵轴为远端单讲区间的分块 $\mathrm{ERLE}$（单位 $\mathrm{dB}$），对比“双讲区间冻结更新”与“双讲区间继续更新”两条曲线。阴影区间注入了合成近端信号 $s[n]$，残差理应保留 $s[n]$，故该区间留空不按总功率比计算 $\mathrm{ERLE}$；冻结支路在双讲结束后立即恢复高抵消深度，未冻结支路则因权重被带偏而出现回声泄漏与二次重收敛（逐块 $\mathrm{dB}$ 均值与整窗能量比的区别见练习 <a href="#e06-18">E06-18</a>）。</li>
+<li><strong>图18(a)</strong>：按单拍因果顺序绘出线性 AEC 基本结构——已时间对齐的参考 $x[n]$ 一路经扬声器与房间物理路径成为麦克风观测 $d[n]$ 的回声分量，另一路送入旧权重 $\hat{\vec w}[n]$ 合成回声副本 $\hat y[n]$；加法器计算先验残差 $e[n]=d[n]-\hat y[n]$ 输出，双讲检测（DTD）或更新控制开关决定是否允许 $e[n]$ 驱动权重更新；</li>
+<li><strong>图18(b)</strong>：横轴为延迟时间，单位 $\mathrm{ms}$（$16\ \mathrm{kHz}$、$256$ 抽头共 $16\ \mathrm{ms}$），纵轴为归一化路径抽头幅度（$\|h\|_2=0.70$，对应 $\mathrm{ERL}\approx +3.1\ \mathrm{dB}$），依次呈现直达耦合主峰、三条早期反射峰与指数衰减的混响尾声；</li>
+<li><strong>图18(c)</strong>：在 $50\ \mathrm{ms}$ 短时窗内以分泳道形式展开远端参考 $x[n]$、经路径卷积拉长尾部的真实回声 $y[n]$、需要保护的合成近端测试信号 $s[n]$ 以及麦克风拾音 $d[n]=y+s$，直观呈现 AEC“利用已知 $x[n]$ 剥离 $y[n]$、无损保留 $s[n]$”的物理目标；</li>
+<li><strong>图18(d)</strong>：横轴为时间（单位 $\mathrm{s}$），纵轴为远端单讲区间的分块 $\mathrm{ERLE}$（单位 $\mathrm{dB}$），对比“双讲区间冻结更新”与“双讲区间继续更新”两条曲线。阴影区间注入了合成近端信号 $s[n]$，残差理应保留 $s[n]$，故该区间留空不按总功率比计算 $\mathrm{ERLE}$；冻结支路在双讲结束后立即恢复高抵消深度，未冻结支路则因权重被带偏而出现回声泄漏与二次重收敛（逐块 $\mathrm{dB}$ 均值与整窗能量比的区别见练习 <a href="#e06-18">E06-18</a>）。</li>
 </ul>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-1-2">6.1.2 线性自适应滤波：NLMS 回顾</h3>
 <p>为了在线追踪未知的 $h[\ell]$，我们维护一个长度为 $L$ 的实数自适应滤波器权重列向量 $\hat{\vec w}[n]\in\mathbb{R}^L$，其分量为 $\hat w_0[n],\ldots,\hat w_{L-1}[n]$。同时把当前时刻及过去 $L-1$ 个参考样本按<strong>当前样本在前</strong>的顺序排成列向量 $\vec x[n]=[x[n],x[n-1],\ldots,x[n-L+1]]^\top$，使第 $0$ 个抽头恰好乘在最新样本 $x[n]$ 上，与式(6-1)索引严格对齐。每一拍采样到来时，先用<strong>更新前</strong>的旧权重计算回声预测与先验残差：</p>
@@ -692,7 +692,7 @@ J_{\mathrm{MSE}}(\vec w)
 <p>逐项代读：$\mu'$ 的量纲是信号幅度平方的倒数；$\lambda_i>0$ 是第 $i$ 条主轴方向的输入能量（幅度平方）；无量纲公比 $1-\mu'\lambda_i$ 控制第 $i$ 模态的收敛速度。全部模态均值收敛当且仅当 $|1-\mu'\lambda_i|\lt 1$，即<strong>步长均值稳定区间为 $0\lt \mu'\lt 2/\lambda_{\max}(\mathbf R_{xx})$</strong>。</p>
 <p>令 $r_i=|1-\mu'\lambda_i|$。当 $0\lt r_i\lt 1$ 时，包络时间常数为 $\tau_i=-1/\ln r_i$。若所有模态均满足 $\mu'\lambda_i\ll1$，则 $\tau_i\approx1/(\mu'\lambda_i)$，时间常数的最大值与最小值之比才近似等于条件数。</p>
 <p>看一个强有色的 $2\times 2$ 例子：取自相关矩阵 $\mathbf R_{xx}=\begin{bmatrix}1&0.9\\0.9&1\end{bmatrix}$，其特征值为 $\lambda_{\max}=1.9$（和模方向 $[1,1]^\top/\sqrt{2}$）与 $\lambda_{\min}=0.1$（差模方向 $[1,-1]^\top/\sqrt{2}$），条件数 $\kappa_2=1.9/0.1=19$，稳定步长上限为 $2/1.9\approx 1.053$。</p>
-<p>若取稳健步长 $\mu'=0.5$，快模态公比为 $1-0.5\times 1.9=0.05$（单步缩掉 $95\%$），慢模态公比却高达 $1-0.5\times 0.1=0.95$（需 $\ln(0.01)/\ln(0.95)\approx 90$ 步才缩到 $1\%$）；若把步长拉高到 $\mu'=1.0$ 试图加快慢模态，快模态公比变为 $1-1.9=-0.9$，每拍正负振荡，在狭长的二维均方误差椭圆峡谷两壁来回“之字形”折返，轨迹形态见选读 §6.7.2 的图124（a）。在 $\mu'=0.5$ 的例子中，两个包络时间常数之比为 $\ln(0.05)/\ln(0.95)\approx58.4$。</p>
+<p>若取稳健步长 $\mu'=0.5$，快模态公比为 $1-0.5\times 1.9=0.05$（单步缩掉 $95\%$），慢模态公比却高达 $1-0.5\times 0.1=0.95$（需 $\ln(0.01)/\ln(0.95)\approx 90$ 步才缩到 $1\%$）；若把步长拉高到 $\mu'=1.0$ 试图加快慢模态，快模态公比变为 $1-1.9=-0.9$，每拍正负振荡，在狭长的二维均方误差椭圆峡谷两壁来回“之字形”折返，轨迹形态见选读 §6.7.2 的图124(a)。在 $\mu'=0.5$ 的例子中，两个包络时间常数之比为 $\ln(0.05)/\ln(0.95)\approx58.4$。</p>
 <p>此外，普通 LMS 对播放音量极度敏感：音量放大 $10$ 倍，$\lambda_{\max}(\mathbf R_{xx})$ 放大 $100$ 倍就会瞬间越界发散；音量调小时收敛又近乎停滞。</p>
 <h3 id="sec-u-6f9d092671">NLMS 超平面投影与单步收缩</h3>
 <p>令步长按当前窗口能量自适应缩放 $\mu'=\mu/(\|\vec x[n]\|^2+\varepsilon)$，即可消去输入尺度的二阶变化，得到工业界最常用的时域基线——<strong>归一化最小均方（Normalized Least Mean Squares，NLMS）</strong>算法：</p>
@@ -765,11 +765,11 @@ e'[n]&=d[n]-\bigl(\hat{\vec w}[n]+\Delta\vec w[n]\bigr)^\top\vec x[n]\\
 \end{aligned}$$</p>
 <p>后验残差 $e'[n]=0.6-0.3=0.3$，依然精确等于 $(1-\mu)\,e[n]$。这说明单步后验缩放因子 $1-\mu$ 由正交投影结构决定，不依赖具体数字。但也要清醒看到：一步更新只消除了沿 $\vec x[n]$ 这一个一维方向上的误差分量，与 $\vec x[n]$ 正交的另外 $L-1$ 个子空间方向尚未修正，必须靠后续不同方向的输入向量继续提供梯度才能辨识整条路径。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig25_aec_nlms.png"><img alt="图25 NLMS 自适应过程" src="../figures/fig25_aec_nlms.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>结合图18（d）与图25，可以把 NLMS 的系数逼近过程、失配与能量衰减的加权关系以及步长权衡读透。看图25（无噪、无近端干扰的纯线性路径匹配实验）：</p>
+<p>结合图18(d)与图25，可以把 NLMS 的系数逼近过程、失配与能量衰减的加权关系以及步长权衡读透。看图25（无噪、无近端干扰的纯线性路径匹配实验）：</p>
 <ul>
-<li><strong>图25（a）</strong>：横轴为抽头索引 $\ell$，纵轴为无量纲滤波器系数，依次截取早期递增快照（$0$ 步、$300$ 步、$1200$ 步与 $6000$ 步），直观呈现 $\hat{\vec w}[n]$ 从全零初值出发逐步抬升主峰、补全反射抽头并贴合灰色真实响应 $h[\ell]$ 的渐进过程；</li>
-<li><strong>图25（b）</strong>：采用双纵轴同时绘制<strong>归一化系数失配分贝值</strong> $10\log_{10}(\lVert\hat{\vec w}[n]-\vec h\rVert_2^2 / \lVert\vec h\rVert_2^2)$（左纵轴红色实线）与 $\mathrm{ERLE}$（右纵轴蓝色虚线，单位 $\mathrm{dB}$）。两条曲线整体趋势相反，但并非严格的等量镜像换算：记抽头误差向量为 $\tilde{\vec w}[n]=\vec h-\hat{\vec w}[n]$，在有色参考激励下，残余回声功率等于 $\tilde{\vec w}^\top[n]\mathbf R_{xx}\tilde{\vec w}[n]$，即由输入相关矩阵 $\mathbf R_{xx}$ 加权。举一个二抽头最小例子即可看明：设零均值回归向量的协方差矩阵为 $\mathbf R_{xx}=\operatorname{diag}(100,1)$，现有两组路径误差向量 $[0.1,0]^\top$ 与 $[0,0.1]^\top$；两者的欧氏范数同为 $0.1$，相对失配分贝值完全相同，但前者落在高能量方向上，产生的残余回声功率为 $100\times 0.1^2=1$，后者落在弱能量方向上，残余功率仅为 $1\times 0.1^2=0.01$，两者相差 $20\ \mathrm{dB}$；</li>
-<li><strong>图25（c）</strong>：对比不同步长 $\mu$ 在有限观测时段内的收敛轨迹：无观测噪声时 $\mu$ 越接近 $1$ 下降越陡；但在真实含噪系统中，过大的 $\mu$ 会把底噪持续折算进权重，抬高稳态失调（misadjustment）。</li>
+<li><strong>图25(a)</strong>：横轴为抽头索引 $\ell$，纵轴为无量纲滤波器系数，依次截取早期递增快照（$0$ 步、$300$ 步、$1200$ 步与 $6000$ 步），直观呈现 $\hat{\vec w}[n]$ 从全零初值出发逐步抬升主峰、补全反射抽头并贴合灰色真实响应 $h[\ell]$ 的渐进过程；</li>
+<li><strong>图25(b)</strong>：采用双纵轴同时绘制<strong>归一化系数失配分贝值</strong> $10\log_{10}(\lVert\hat{\vec w}[n]-\vec h\rVert_2^2 / \lVert\vec h\rVert_2^2)$（左纵轴红色实线）与 $\mathrm{ERLE}$（右纵轴蓝色虚线，单位 $\mathrm{dB}$）。两条曲线整体趋势相反，但并非严格的等量镜像换算：记抽头误差向量为 $\tilde{\vec w}[n]=\vec h-\hat{\vec w}[n]$，在有色参考激励下，残余回声功率等于 $\tilde{\vec w}^\top[n]\mathbf R_{xx}\tilde{\vec w}[n]$，即由输入相关矩阵 $\mathbf R_{xx}$ 加权。举一个二抽头最小例子即可看明：设零均值回归向量的协方差矩阵为 $\mathbf R_{xx}=\operatorname{diag}(100,1)$，现有两组路径误差向量 $[0.1,0]^\top$ 与 $[0,0.1]^\top$；两者的欧氏范数同为 $0.1$，相对失配分贝值完全相同，但前者落在高能量方向上，产生的残余回声功率为 $100\times 0.1^2=1$，后者落在弱能量方向上，残余功率仅为 $1\times 0.1^2=0.01$，两者相差 $20\ \mathrm{dB}$；</li>
+<li><strong>图25(c)</strong>：对比不同步长 $\mu$ 在有限观测时段内的收敛轨迹：无观测噪声时 $\mu$ 越接近 $1$ 下降越陡；但在真实含噪系统中，过大的 $\mu$ 会把底噪持续折算进权重，抬高稳态失调（misadjustment）。</li>
 </ul>
 <h3 id="sec-u-fbe21f4372">步长、正则项与充分激励</h3>
 <p>工程调参中，$\mu$、$\varepsilon$ 与参考信号的频谱跨度共同决定了 NLMS 能否稳定收敛到真实物理路径。</p>
@@ -946,11 +946,11 @@ R_m&=\delta+\sum_{q=0}^{P-1}|X_{m-q}|^2,\\
 <p><a class="figure-original" tabindex="0" href="../figures/fig34_aec_pbfdaf_flow.png"><img alt="图34 PBFDAF 的预测、有效误差与分区更新流程" src="../figures/fig34_aec_pbfdaf_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>对照图34的两个子图，可以把“两处截断/补零”的位置与职责分清：</p>
 <ul>
-<li><strong>图34（a）</strong>：上半部为真实声学回声叠加近端与噪声的物理通道，下半部为 PBFDAF 的数字预测通道：参考谱历史 $X_m,\ldots,X_{m-P+1}$ 逐块右移，与旧权重 $W_p(m)$ 相乘累加并做 IFFT 后，在预测支路执行第一次裁剪——<strong>丢弃不属于当前块的前 $N$ 点</strong>，只拿后 $N$ 点去减 $d_m$；</li>
-<li><strong>图34（b）</strong>：展示误差回传与权重更新支路：有效残差 $e_m$ 先在前半块补 $0_N$ 再做 FFT 生成候选增量，若走梯度约束支路，则在时域执行第二次裁剪——<strong>将候选权重后 $N$ 点非法抽头清零</strong>后再变回频域；紫色虚线代表双讲冻结控制，它只切断权重写入，不阻断（a）中的参考移位与先验预测。</li>
+<li><strong>图34(a)</strong>：上半部为真实声学回声叠加近端与噪声的物理通道，下半部为 PBFDAF 的数字预测通道：参考谱历史 $X_m,\ldots,X_{m-P+1}$ 逐块右移，与旧权重 $W_p(m)$ 相乘累加并做 IFFT 后，在预测支路执行第一次裁剪——<strong>丢弃不属于当前块的前 $N$ 点</strong>，只拿后 $N$ 点去减 $d_m$；</li>
+<li><strong>图34(b)</strong>：展示误差回传与权重更新支路：有效残差 $e_m$ 先在前半块补 $0_N$ 再做 FFT 生成候选增量，若走梯度约束支路，则在时域执行第二次裁剪——<strong>将候选权重后 $N$ 点非法抽头清零</strong>后再变回频域；紫色虚线代表双讲冻结控制，它只切断权重写入，不阻断(a)中的参考移位与先验预测。</li>
 </ul>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-2-2">6.2.2 频域多抽头 NLMS：抽头是什么，何时等于 PBFDAF</h3>
-<p>文献与开源讨论中常把某类频域算法称作“频域多抽头 NLMS”。遇到这个名称时，第一件事是追问：<strong>它的“多抽头”究竟沿哪个维度排列？</strong> 下面把最常见的两种数学结构拆开对比，并用矩阵代数导出重叠保存块梯度与无投影更新的同块残差近似式。</p>
+<p>文献与开源讨论中常把某类频域算法称作“频域多抽头 NLMS”。遇到这个名称时，第一件事是追问：<strong>它的“多抽头”究竟沿哪个维度排列？</strong> 记忆重叠保存全部矩阵投影的一句口诀是：<strong>前向丢前 $N$ 点滤循环，反向清后 $N$ 点防分区重叠</strong>。下面把最常见的两种数学结构拆开对比，并用矩阵代数导出重叠保存块梯度与无投影更新的同块残差近似式。</p>
 <p><strong>第一种结构：固定频点上沿 $P$ 个参考块延迟排列。</strong> 固定频点 $k$，把当前至过去 $P-1$ 块的参考谱排成 $P\times 1$ 复列向量 $\vec X_m(k)=[X(k,m),X(k,m-1),\ldots,X(k,m-P+1)]^\top$，把 $P$ 个分区的频域权重排成 $\vec W_m(k)=[W_0(k,m),\ldots,W_{P-1}(k,m)]^\top$。这里采用实转置 $^\top$ 而非共轭转置 $^H$，使频域预测内积直接写成 $\vec W_m^\top(k)\vec X_m(k)$。于是式(6-5)在单频点上合并为向量形式：</p>
 <p>$$\begin{aligned}
 \Delta\vec W_m(k)
@@ -1152,7 +1152,7 @@ J_m&=\frac{1}{2}\|\vec e_m\|_2^2,\\
 <p>把最后一列四个频点作四点 IFFT：第 $0$ 点为 $\frac{1}{4}(3/10 + 1/6 - 1/2 + 1/6)=1/30$；第 $1$ 点乘相位 $[1,\mathrm{j},-1,-\mathrm{j}]$ 后共轭虚部相消，实部求和 $\frac{1}{4}(3/10-2/6+1/2-2/6)=1/30$。完整四点候选序列为 $[1/30,1/30,-2/15,11/30]$，清零后两点非法区后得到合法两抽头更新 $[1/30,\ 1/30]^\top$。</p>
 <p><strong>对比时域块梯度</strong>：如果不做逐频点分母除法，直接算 $\operatorname{IFFT}(X^*\odot E)$，结果是 $[1,0,0,2]$，截取前两点合法抽头为 $[1,0]^\top$——无论外层再除以哪一个公共标量能量，第二个抽头的更新量都恒为 $0$。逐频功率预条件压低了强频点 $k=0$（除以 $10$）、放大了弱频点 $k=2$（除以 $2$），经时域投影耦合后旋转了参数空间的更新方向，激活了第 $1$ 号抽头。这正是频域预条件加速有色信号收敛的代数本质，也说明它与时域 NLMS 具有不同的更新轨迹。</p>
 <h3 id="sec-u-c875bee6d3">算例 6-5：预测残差很小，不一定辨识了路径</h3>
-<p>在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_partitioned_demo.py">分区频域演示脚本</a>中固定随机种子 <code>2094</code>，设真实九抽头稀疏路径为 $h=[0,0,0.7,-0.2,0.08,0,0,0,0.05]$，以无噪直接线性卷积生成麦克风观测；教学 PBFDAF 配置为 $N=16$、$L=9$、$\mu=0.3$、$\delta=0.05$。分别用“标准正态宽带白噪声”与“周期为 $8$ 点的单音正弦”各训练 $4096$ 点，随后冻结权重，换用<strong>同一段</strong> $1024$ 点独立宽带白噪声作留出测试：</p>
+<p>在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_partitioned_demo.py">分区频域演示脚本</a>中采用固定确定性随机种子（见配套脚本），设真实九抽头稀疏路径为 $h=[0,0,0.7,-0.2,0.08,0,0,0,0.05]$，以无噪直接线性卷积生成麦克风观测；教学 PBFDAF 配置为 $N=16$、$L=9$、$\mu=0.3$、$\delta=0.05$。分别用“标准正态宽带白噪声”与“周期为 $8$ 点的单音正弦”各训练 $4096$ 点，随后冻结权重，换用<strong>同一段</strong> $1024$ 点独立宽带白噪声作留出测试：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（训练参考 / 训练末 1024 点先验残差均方）" aria-description="可横向滚动"><table class="aec-readable-table">
 <thead>
 <tr>
@@ -1194,12 +1194,12 @@ Y_{0,m}&=\frac{1}{2}(X_{0,m-1}-X_{1,m-1})
 <p><strong><code>tanh</code> 软饱和映射的最小手算。</strong> 图27采用归一化双曲正切映射 $y=\tanh(1.1x)/\tanh(1.1)$ 模拟功放与扬声器的对称奇次软饱和，分母归一化保证在 $x=1$ 处恰好输出 $y=1$。代入两个代表幅度复算：小幅度 $x=0.3$ 时，$y=\tanh(0.33)/\tanh(1.1)\approx 0.398$，高于割线 $y=x$ 约 $+0.098$；大幅度过载 $x=1.5$ 时，$y=\tanh(1.65)/\tanh(1.1)\approx 1.160$，低于线性参考约 $-0.340$。</p>
 <p>在原点求导可知小信号切线斜率为 $1.1/\tanh(1.1)\approx 1.374$，因此图中虚线 $y=x$ 是连接 $(0,0)$ 与 $(1,1)$ 的割线参考，而非原点切线。线性滤波器在连续语音下会自动寻找最佳等效线性斜率，但只要曲线存在非零曲率，弯曲偏差就会化作无法靠加长抽头 $L$ 消除的残差。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig27_aec_nonlinear.png"><img alt="图27 非线性平台" src="../figures/fig27_aec_nonlinear.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>读图27时将左右两幅子图联动观察：图27（a）在 $3\ \mathrm{s}$ 激励、$256$ 抽头、$\mu=0.3$ 与驱动系数 $1.1$ 下，对比纯线性路径与串入归一化 $\tanh$ 非线性后的 $\mathrm{ERLE}$ 轨迹——线性路径持续攀升，非线性路径迅速撞上水平残差平台；图27（b）画出该 $\tanh$ 曲线相对割线 $y=x$ 的曲率，建立起“静态曲率 → 线性抵消上限”的因果链条。</p>
+<p>读图27时将左右两幅子图联动观察：图27(a)在 $3\ \mathrm{s}$ 激励、$256$ 抽头、$\mu=0.3$ 与驱动系数 $1.1$ 下，对比纯线性路径与串入归一化 $\tanh$ 非线性后的 $\mathrm{ERLE}$ 轨迹——线性路径持续攀升，非线性路径迅速撞上水平残差平台；图27(b)画出该 $\tanh$ 曲线相对割线 $y=x$ 的曲率，建立起“静态曲率 → 线性抵消上限”的因果链条。</p>
 <p>为了从频谱角度看清这个残差平台里究竟剩下什么，图31展示了一个最简三次非线性反例（完整三倍角推导与理论极限 $23.82\ \mathrm{dB}$ 复算见练习 <a href="#e06-06">E06-06</a>）：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig31_nonlinear_echo.png"><img alt="图31 单频三次非线性在线性投影后的残差" src="../figures/fig31_nonlinear_echo.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <ul>
-<li><strong>图31（a）</strong>：将 $500\ \mathrm{Hz}$ 纯正弦送入无记忆三次非线性 $d[n]=x[n]+2x^3[n]$，在局部时域窗口对比失真回声 $d[n]$、最佳标量线性拟合 $\hat d[n]$ 与残差 $e[n]$——线性增益把 $500\ \mathrm{Hz}$ 基波主体贴合掉后，残差里仍留下一列频率翻三倍的 $1500\ \mathrm{Hz}$ 细密正弦波；</li>
-<li><strong>图31（b）</strong>：对整段导出信号作 DFT 幅度谱分析，清晰标出 $500\ \mathrm{Hz}$ 基波归零后孤立耸立的 $1500\ \mathrm{Hz}$ 三次谐波峰，直观展示了为何线性时不变系统无法跨频抵消非线性谐波。</li>
+<li><strong>图31(a)</strong>：将 $500\ \mathrm{Hz}$ 纯正弦送入无记忆三次非线性 $d[n]=x[n]+2x^3[n]$，在局部时域窗口对比失真回声 $d[n]$、最佳标量线性拟合 $\hat d[n]$ 与残差 $e[n]$——线性增益把 $500\ \mathrm{Hz}$ 基波主体贴合掉后，残差里仍留下一列频率翻三倍的 $1500\ \mathrm{Hz}$ 细密正弦波；</li>
+<li><strong>图31(b)</strong>：对整段导出信号作 DFT 幅度谱分析，清晰标出 $500\ \mathrm{Hz}$ 基波归零后孤立耸立的 $1500\ \mathrm{Hz}$ 三次谐波峰，直观展示了为何线性时不变系统无法跨频抵消非线性谐波。</li>
 </ul>
 <h3 id="sec-u-1099198ae1" data-track-tier="2">显式建模非线性 [★★ 进阶选读]</h3>
 <p>既然线性组合不够用，第一条技术路线是把已知播放参考的非线性基展开并入自适应预测器。最一般的无反馈截断展开是<strong>二阶 Volterra（沃尔泰拉）滤波器</strong>：在线性卷积之外加入历史采样之间的两两乘积。利用实数乘积对称性 $x[n-i]x[n-j]=x[n-j]x[n-i]$ 只保留上三角索引 $0\le i\le j\lt L$，并在固定时刻 $n$ 简记 $t_i=x[n-i]$，预测回声写为：</p>
@@ -1327,13 +1327,14 @@ P_5(x)=\frac{1}{8}(63x^5-70x^3+15x).
 <li><strong>机械振动参考</strong>：在盆架或外壳贴装加速度计拾取结构振动，但需承担新增传感器、同步采集与底噪开销。</li>
 </ul>
 <p>软硬件协同设计中，晚参考取点、正交基显式非线性抵消与 §6.5 的残余抑制按成本与算力分层组合；验收时始终分开记录线性段输出与后置抑制最终输出。</p>
-<p><a class="figure-original" tabindex="0" href="../figures/fig147_amp_clipping_smartpa_tap.png"><img alt="图147 功放削波/Hammerstein 非线性模型与 Smart PA 取点前后" src="../figures/fig147_amp_clipping_smartpa_tap.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>结合图147把整节的非线性机理与硬件取点落到同一张直观对照里：</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig147_amp_clipping_smartpa_tap.png"><img alt="图147 功放静态削波曲线、奇次谐波频谱壁垒与 Smart PA 功放前后取点 ERLE 对比" src="../figures/fig147_amp_clipping_smartpa_tap.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>结合图147的三个面板把非线性机理与硬件参考取点落到同一张直观对照里：</p>
 <ul>
-<li><strong>波形削顶与谐波平台</strong>：当扬声器或功放进入饱和削顶区，波形顶部被削平并衍生出线性滤波器无法拟合的奇次谐波；回顾 §6.1 真实双讲听诊室的第 4 段（功放削顶非线性），相同线性 NLMS 在引入削顶后，双讲前实测 ERLE 从 $9.23\ \mathrm{dB}$ 骤降至 $4.58\ \mathrm{dB}$，静音隙清晰漏出嘶哑谐波残余；</li>
-<li><strong>Hammerstein 显式支路补偿</strong>：若无法从硬件避开非线性，在房间路径之前并联正交基支路可把主要奇次失真纳入线性可学空间；</li>
-<li><strong>Smart PA 取点前移与后移的反差</strong>：参考若取在 Smart PA 保护限幅之前，冲程高通与削峰限幅全部落在未知路径侧；把参考环回后移至保护之后（或接入 IV-sense 端子采回），数字限幅立即变为已知输入，直接为线性 AEC 卸下最重的非线性负担。</li>
+<li><strong>静态削波曲线</strong>：左上面板对比理想线性、软削波（$\tanh$）与硬削波（$\pm 0.8$）的输入—输出传输特性，清晰标出大驱动电平进入饱和拐点后的顶部压平；</li>
+<li><strong>奇次谐波频谱壁垒</strong>：右上面板对比线性基频与硬削波输出频谱，削顶衍生出的奇次谐波落在任何线性 FIR 张成空间之外，构成线性 AEC 无法逾越的拟合壁垒；回顾 §6.1 真实双讲听诊室的第 4 段（功放削顶非线性），相同线性 NLMS 在引入削顶后，双讲前实测 ERLE 从 $9.23\ \mathrm{dB}$ 骤降至 $4.58\ \mathrm{dB}$，静音隙清晰漏出嘶哑谐波残余；</li>
+<li><strong>Smart PA 功放前 vs 功放后 IV-sense 取点与 ERLE 增益</strong>：下半部对比取点 A（功放前纯数字参考）与取点 B（功放后 IV-sense 参考）并给出随功放驱动电平变化的线性 ERLE 上限曲线——将参考环回后移至功放之后，数字限幅与功放削顶随即被吸收为已知输入，显著抬高大音量下的线性 ERLE 天花板。</li>
 </ul>
+<p>若受硬件布局或成本约束无法将参考取点后移至功放之后，再配合上文的广义 Hammerstein 正交基支路对主要奇次非线性失真做显式补偿。</p>
 <span id="sec-6-1-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-6-4">6.4 延迟对齐、双讲检测与自适应控制</h2>
 <p>在讨论双讲保护之前，先要确认一个更靠前的前提：<strong>播放参考 $x[n]$ 与麦克风里的真实回声 $y[n]$ 是否对齐在因果滤波器的抽头窗口内？</strong> 操作系统播放缓冲、声卡采集缓冲与空气声波飞行时间共同构成了一段总纯延迟 $D$。</p>
 <p><strong>覆盖跨度的硬性几何条件。</strong> 设参考到麦克风的纯固定延迟为 $D$ 个采样，纯延迟之后的非零混响尾声跨越相对索引 $0$ 到 $R$。若不做预对齐，因果 FIR 要覆盖完整回声必须满足 $L\ge D+R+1$；提前将参考延迟 $D$ 点对齐为 $x_a[n]=x[n-D]$ 后，仅需 $L\ge R+1$ 就能把全部抽头用于拟合混响拖尾。反之，若调度错误或过度延迟补偿导致参考到达 AEC <strong>晚于</strong>真实回声（剩余时延 $r\lt 0$，落入非因果区），哪怕把因果抽头加到一万阶也无法预测未来样本，此时只能减小参考缓冲推迟量（见练习 <a href="#e06-14">E06-14</a>）。</p>
@@ -1395,7 +1396,7 @@ P_5(x)=\frac{1}{8}(63x^5-70x^3+15x).
 <li><strong>图26（c）</strong>：在收敛后的区间注入白高斯合成近端信号，对比“双讲期冻结权重”与“双讲区间继续更新”两条残差轨迹：继续更新支路把近端信号写进抽头，导致双讲结束后的远端恢复段出现明显的残余回声回升与二次收敛拖尾。</li>
 </ul>
 <h3 id="sec-6-4-1">6.4.1 自动双讲检测的四状态实验</h3>
-<p>图26（c）使用的是已知区间真值硬冻结；评估真实自动双讲检测器时，检测器<strong>只读取</strong>对齐参考 $x[n]$ 与麦克风观测 $d[n]$，真实声源活动标签严格隔离在评分侧。本书的<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/core/double_talk.py">双讲状态检测核</a>将 $x[n]$ 与 $d[n]$ 切成互不重叠的 $B=160$ 点短帧（$16\ \mathrm{kHz}$ 下 $10\ \mathrm{ms}$），先用帧内去均值均方根判断两路是否活跃，再按如下决策表输出四类运行标签：</p>
+<p>图26(c)使用的是已知区间真值硬冻结；评估真实自动双讲检测器时，检测器<strong>只读取</strong>对齐参考 $x[n]$ 与麦克风观测 $d[n]$，真实声源活动标签严格隔离在评分侧。本书的<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/core/double_talk.py">双讲状态检测核</a>将 $x[n]$ 与 $d[n]$ 切成互不重叠的 $B=160$ 点短帧（$16\ \mathrm{kHz}$ 下 $10\ \mathrm{ms}$），先用帧内去均值均方根判断两路是否活跃，再按如下决策表输出四类运行标签：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（参考活动 / 麦克风活动）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1448,7 +1449,7 @@ c_{xd}&=\frac{\left|\sum_{b=0}^{B-1}\tilde x_b\tilde d_b\right|}
              {\sqrt{P_x P_d}}.
 \end{aligned}\tag{6-11}$$</p>
 <p>式(6-11)仅在 $P_x P_d>0$ 时计算，取绝对值保证了反相单抽头比例回声 $d_b=-h_0 x_b$ 同样给出 $c_{xd}=1$。将式(6-11)与前文的向量型 Benesty NCC 对照即可预判其局限：式(6-11)只统计零滞后内积，未汇总延迟抽头 $\ell\ge 1$ 的能量，只要回声主峰落在非零滞后，零滞后标量 $c_{xd}$ 就会跌落。</p>
-<p>用可运行的<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_dtd_demo.py">双讲检测演示脚本</a>验证正反两面：在 $16\ \mathrm{kHz}$、固定种子 <code>20260924</code> 下生成独立高斯序列，设零延迟占优路径 $h=[0.6,0.25]$，拼接静音、远端单讲、近端单讲、双讲、远端恢复五个 $20$ 帧阶段共 $100$ 帧；参考与近端幅度系数取 $0.3$ 与 $0.22$，RMS 门限 $0.02$，$c_{xd}$ 门限 $0.85$：</p>
+<p>用可运行的<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_dtd_demo.py">双讲检测演示脚本</a>验证正反两面：在 $16\ \mathrm{kHz}$、固定确定性随机种子（见配套脚本）下生成独立高斯序列，设零延迟占优路径 $h=[0.6,0.25]$，拼接静音、远端单讲、近端单讲、双讲、远端恢复五个 $20$ 帧阶段共 $100$ 帧；参考与近端幅度系数取 $0.3$ 与 $0.22$，RMS 门限 $0.02$，$c_{xd}$ 门限 $0.85$：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（真值状态 / 预测静音）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1508,7 +1509,7 @@ c_{xd}&=\frac{\left|\sum_{b=0}^{B-1}\tilde x_b\tilde d_b\right|}
 \end{aligned}$$</p>
 <p>工业引擎（如 WebRTC AEC3）还会在此基础上叠加指数衰减晚期混响尾模型与饱和非线性裕量因子（见 §6.8.2）；若进阶采用 §6.6.5 的状态空间频域卡尔曼滤波器（<a href="https://doi.org/10.1016/j.sigpro.2005.09.013">Enzner &amp; Vary, 2006</a>），则可直接由其先验路径误差方差 $P_{p,m}^-(k)$ 给出解析估计 $\hat\Phi_{e_{\mathrm{res}}}^{\mathrm{FDKF}}(k,m)=\frac{N}{2N}\sum_{p=0}^{P-1}|X_{m-p}(k)|^2 P_{p,m}^-(k)$。</p>
 <p>使用分式 $|\hat Y(k,m)|^2/\widehat{\mathrm{ERLE}}(k,m)$ 时须留意量纲边界：分母必须代入<strong>线性功率比</strong> $\widehat{\mathrm{ERLE}}_{\mathrm{lin}}=10^{\widehat{\mathrm{ERLE}}_{\mathrm{dB}}/10}\ge 1$，而非分贝数本身——若误将 $20\ \mathrm{dB}$ 直接充当分母（正确线性比应为 $100$），残余回声功率会被高估 $5$ 倍（$+7\ \mathrm{dB}$）而导致近端过度压制；同时应给分母设正下限（如不低于 $1$），防止收敛初期分母趋零。</p>
-<p>遵循 Gustafsson, Martin &amp; Vary（<em>IEEE TSAP</em>, 1998）、Enzner &amp; Vary（2006）与 Hänsler &amp; Schmidt（2004）建立的频域维纳后置滤波框架，构造带过减因子 $\alpha\ge 1$ 与最小增益地板 $G_{\min}\in(0,1)$ 的实数增益 $G_{\mathrm{RES}}(k,m)$，并在远端单讲深度压制时通过<strong>舒适噪声生成（CNG）</strong>按谱包络补足被抽空的环境底噪：</p>
+<p>遵循 Gustafsson, Martin &amp; Vary（<em>IEEE TSAP</em>, 1998）、<a href="https://doi.org/10.1016/j.sigpro.2005.09.013">Enzner &amp; Vary（2006）</a>与 Hänsler &amp; Schmidt（2004）建立的频域维纳后置滤波框架，构造带过减因子 $\alpha\ge 1$ 与最小增益地板 $G_{\min}\in(0,1)$ 的实数增益 $G_{\mathrm{RES}}(k,m)$，并在远端单讲深度压制时通过<strong>舒适噪声生成（CNG）</strong>按谱包络补足被抽空的环境底噪：</p>
 <p id="eq-6-12" class="equation-anchor">$$\begin{aligned}
 G_{\mathrm{RES}}(k,m)
 &=\max\!\left(G_{\min},\;
@@ -1640,8 +1641,8 @@ G_{\mathrm{RES}}(k,m)
 <p><a class="figure-original" tabindex="0" href="../figures/fig19_aec_pipeline.png"><img alt="图19 AEC 系统处理流程" src="../figures/fig19_aec_pipeline.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>对照图19的两个子图理清工程管线与混合架构的模块边界：</p>
 <ul>
-<li><strong>图19（a）</strong>：绘出工业全双工 AEC 的标准前端管线——上方实线框表示功放、扬声器、房间混响与麦克风构成的等效线性物理链路 $h$，下方数字支路先对播放参考做延迟对齐得到 $x_a[n]$，再由自适应滤波器 $\hat{\vec w}$ 与双讲控制生成回声副本并相减输出线性残差 $e[n]$；</li>
-<li><strong>图19（b）</strong>：在图（a）线性段之后串接学习型残余抑制模块（或 §6.5.1 的解析 RES + CNG），由线性残差 $e[n]$ 与可选参考（图中自原参考 $x$ 引出，工程上也可改用对齐参考 $x_a$）联合压制非线性谐波、长尾残余与环境噪声。工程验收时应在“线性残差 $e[n]$”与“最终增强输出”两个节点分别挂表测量。</li>
+<li><strong>图19(a)</strong>：绘出工业全双工 AEC 的标准前端管线——上方实线框表示功放、扬声器、房间混响与麦克风构成的等效线性物理链路 $h$，下方数字支路先对播放参考做延迟对齐得到 $x_a[n]$，再由自适应滤波器 $\hat{\vec w}$ 与双讲控制生成回声副本并相减输出线性残差 $e[n]$；</li>
+<li><strong>图19(b)</strong>：在图(a)线性段之后串接学习型残余抑制模块（或 §6.5.1 的解析 RES + CNG），由线性残差 $e[n]$ 与可选参考（图中自原参考 $x$ 引出，工程上也可改用对齐参考 $x_a$）联合压制非线性谐波、长尾残余与环境噪声。工程验收时应在“线性残差 $e[n]$”与“最终增强输出”两个节点分别挂表测量。</li>
 </ul>
 <p>在具体网络设计上，三类有代表性的公开混合与联合结构各有侧重：</p>
 <ul>
@@ -1856,7 +1857,7 @@ d_{\mathrm{sb},0}[m]&=\frac{u_0[m-1]-u_1[m-1]}{2}
 d_{\mathrm{sb},1}[m]&=\frac{u_0[m-1]-u_1[m-1]}{2}
 -\frac{u_0[m]+u_1[m]}{2}.
 \end{aligned}\tag{6-15}$$</p>
-<p>为与图32（a）的 $z$ 域框图直接对应，对块递推 $\vec d_{\mathrm{sb},m}=\mathbf G_0\vec u_m+\mathbf G_1\vec u_{m-1}$ 取子带速率下的块 $z$ 变换——记子带一步延迟算子为 $z_b^{-1}=z_{\mathrm{full}}^{-2}$（对应一个两样本块延迟，区别于全带单样本延迟 $z_{\mathrm{full}}^{-1}$），将 $\mathbf G_0$ 与 $z_b^{-1}\mathbf G_1$ 相加：</p>
+<p>为与图32(a)的 $z$ 域框图直接对应，对块递推 $\vec d_{\mathrm{sb},m}=\mathbf G_0\vec u_m+\mathbf G_1\vec u_{m-1}$ 取子带速率下的块 $z$ 变换——记子带一步延迟算子为 $z_b^{-1}=z_{\mathrm{full}}^{-2}$（对应一个两样本块延迟，区别于全带单样本延迟 $z_{\mathrm{full}}^{-1}$），将 $\mathbf G_0$ 与 $z_b^{-1}\mathbf G_1$ 相加：</p>
 <p>$$\begin{aligned}
 \mathbf G(z_b)
 &=\mathbf G_0+z_b^{-1}\mathbf G_1
@@ -1885,8 +1886,8 @@ W_{i,j,k}^{+}&=W_{i,j,k}+\Delta W_{i,j,k}.
 <p><a class="figure-original" tabindex="0" href="../figures/fig32_aec_subband.png"><img alt="图32 两带子带模型中的交叉项" src="../figures/fig32_aec_subband.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图32可把子带表示能力与工程折中做一收束：</p>
 <ul>
-<li><strong>图32（a）</strong>：按横向五框链路画出“播放参考 $x[n]$ → 两带 Haar 分析 + $\downarrow 2$ → 全带一拍延迟 $z_{\mathrm{full}}^{-1}$ 的子带映射 $\mathbf G(z_b)$ → 两带 Haar 合成 + $\uparrow 2$ → 回声 $y[n]$”，图中沿用传统简记将子带输出 $d_{\mathrm{sb},0},d_{\mathrm{sb},1}$ 标作 $v_0,v_1$；标出的交叉项 $G_{01}=(1-z_b^{-1})/2$ 与 $G_{10}=(z_b^{-1}-1)/2$ 正来自前文块 $z$ 变换，说明插入一拍延迟后不能只保留同带对角项 $G_{00},G_{11}$；</li>
-<li><strong>图32（b）</strong>：横轴为输出采样索引 $n$，纵轴为无量纲幅度，对比单位脉冲 $x=[1,0,0,0]$ 经一拍延迟路径的输出：保留完整四路子带矩阵精确合成 $[0,1,0,0]$，强行删去交叉项仅留对角项则合成失真序列 $[0,0.5,0,0.5]$（试听见<a href="research/05_exercises_and_audio.html#91-线性-aec-冻结三次非线性与四算法短路径对比主清单-20-wav">两带 Haar 交叉项合成 WAV</a>）。</li>
+<li><strong>图32(a)</strong>：按横向五框链路画出“播放参考 $x[n]$ → 两带 Haar 分析 + $\downarrow 2$ → 全带一拍延迟 $z_{\mathrm{full}}^{-1}$ 的子带映射 $\mathbf G(z_b)$ → 两带 Haar 合成 + $\uparrow 2$ → 回声 $y[n]$”，图中沿用传统简记将子带输出 $d_{\mathrm{sb},0},d_{\mathrm{sb},1}$ 标作 $v_0,v_1$；标出的交叉项 $G_{01}=(1-z_b^{-1})/2$ 与 $G_{10}=(z_b^{-1}-1)/2$ 正来自前文块 $z$ 变换，说明插入一拍延迟后不能只保留同带对角项 $G_{00},G_{11}$；</li>
+<li><strong>图32(b)</strong>：横轴为输出采样索引 $n$，纵轴为无量纲幅度，对比单位脉冲 $x=[1,0,0,0]$ 经一拍延迟路径的输出：保留完整四路子带矩阵精确合成 $[0,1,0,0]$，强行删去交叉项仅留对角项则合成失真序列 $[0,0.5,0,0.5]$（试听见<a href="research/05_exercises_and_audio.html#91-线性-aec-冻结三次非线性与四算法短路径对比主清单-20-wav">两带 Haar 交叉项合成 WAV</a>）。</li>
 </ul>
 <p>无约束全交叉矩阵含 $4K$ 个实参数，反而多于原时域 $L$ 个抽头（见练习 <a href="#e06-10">E06-10</a>）。因此现代工业子带 AEC 通常走两条改进路线：一是设计高阻带衰减的<strong>过采样（oversampled）滤波器组</strong>，令抽取率小于子带数，把相邻通带交叠混叠压到噪声底以下，从而安全退回对角逐带更新；二是采用归一化子带自适应滤波（NSAF；<a href="https://doi.org/10.1109/LSP.2004.833445">Lee &amp; Gan, <em>IEEE SPL</em>, 2004</a>；<a href="https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1587.pdf">EUSIPCO 2004</a>），仅用子带白化误差去更新单一一条<strong>全带时域抽头向量</strong>，从根源避开合成混叠与参数膨胀。</p>
 <span id="sec-6-2-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-6-2" data-track-tier="2">6.6.2 IPNLMS：均匀更新与比例更新如何混合 [★★ 进阶选读]</h3>
@@ -2018,9 +2019,9 @@ J_\delta(\Delta\vec w)
 <p>图53直接用强有色参考下 $K=1,2,4$ 的学习曲线与冻结留出代价验证了这一正反两面（完整参数与音频试听见练习 <a href="#e06-25">E06-25</a>）：</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig53_affine_projection_learning.png"><img alt="图53 同源仿射投影学习与含噪留出代价" src="../figures/fig53_affine_projection_learning.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <ul>
-<li><strong>图53（a）</strong>：无观测噪声时，强有色一阶自回归参考下 $K=2,4$ 的 APA 凭借局部去相关迅速下探至机器精度，远快于单列 NLMS（$K=1$）；</li>
-<li><strong>图53（b）</strong>：加入标准差 $\sigma=0.003$ 的独立观测噪声后，固定相同 $(\mu=0.2,\delta=0.001)$ 时，高阶 APA 虽在初期下降很快，但对病态小矩阵 $(\mathbf G_n+\delta\mathbf I)^{-1}$ 求逆放大了差模方向上的噪声，稳态失调地板反而高于 $K=1$；</li>
-<li><strong>图53（c）</strong>：在 $1.5\ \mathrm{s}$ 后冻结权重的 $8000$ 点留出窗上，干净回声预测误差与总先验残差均随 $K$ 增大而抬升。这一对照表明：工程中使用高阶 APA 时须同步减小稳态步长或增大对角加载 $\delta$，不能直接沿用 $K=1$ 的步长配置。</li>
+<li><strong>图53(a)</strong>：无观测噪声时，强有色一阶自回归参考下 $K=2,4$ 的 APA 凭借局部去相关迅速下探至机器精度，远快于单列 NLMS（$K=1$）；</li>
+<li><strong>图53(b)</strong>：加入标准差 $\sigma=0.003$ 的独立观测噪声后，固定相同 $(\mu=0.2,\delta=0.001)$ 时，高阶 APA 虽在初期下降很快，但对病态小矩阵 $(\mathbf G_n+\delta\mathbf I)^{-1}$ 求逆放大了差模方向上的噪声，稳态失调地板反而高于 $K=1$；</li>
+<li><strong>图53(c)</strong>：在 $1.5\ \mathrm{s}$ 后冻结权重的 $8000$ 点留出窗上，干净回声预测误差与总先验残差均随 $K$ 增大而抬升。这一对照表明：工程中使用高阶 APA 时须同步减小稳态步长或增大对角加载 $\delta$，不能直接沿用 $K=1$ 的步长配置。</li>
 </ul>
 <span id="sec-6-2-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-6-4" data-track-tier="2">6.6.4 RLS：用参考相关矩阵改变更新方向 [★★ 进阶选读]</h3>
 <p>NLMS 只看最近 $1$ 拍，APA 只看最近 $K$ 拍短窗，而<strong>递归最小二乘（Recursive Least Squares，RLS）</strong>把从 $i=0$ 到当前时刻 $n$ 的全部历史观测按遗忘因子 $0\lt \lambda\le 1$ 作指数加权，每拍精确求解整段加权历史的最小二乘解。它等价于用历史样本相关矩阵的逆对梯度做完全白化，摆脱了输入谱条件数对收敛方向的束缚。</p>
@@ -2200,9 +2201,9 @@ P_m(K_m)
 <p><a class="figure-original" tabindex="0" href="../figures/fig33_aec_four_methods.png"><img alt="图33 IPNLMS、RLS 与 Kalman 三类方法的状态与更新控制" src="../figures/fig33_aec_four_methods.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>回看图33的三个子图，可以把 IPNLMS、RLS 与 Kalman 改变自适应更新的三条路线同屏对比：</p>
 <ul>
-<li><strong>图33（a）</strong>：对应 §6.6.2 忽略正则项的两抽头 IPNLMS 手算（$\hat{\vec w}=[0.8,0.2]^\top$），展示 $\kappa$ 从 $-1$（等分 $[0.5,0.5]$）经 $0$（折中 $[0.65,0.35]$）到 $+1$（纯比例 $[0.8,0.2]$）时各抽头分得的更新份额 $g_l$；</li>
-<li><strong>图33（b）</strong>：对应 §6.6.4 两抽头 RLS 手算，绘出逆相关矩阵从对角阵 $\mathbf P_0=\operatorname{diag}(2/3,2)$ 演化到含负非对角耦合项（$-16/19$）矩阵 $\mathbf P_1$ 的全过程；</li>
-<li><strong>图33（c）</strong>：在固定标量参考 $X=1$ 下，用三根柱状图对比三组给定工况下的卡尔曼增益 $K=P^-/(P^-+\Psi)$（贝叶斯状态空间基础见<a href="00_math-foundations.html#sec-0-5">第 0 章 §0.5</a>）：“基准”（$P^-=1,\Psi=1$）得 $K=0.500$，“假定双讲”（$P^-=1,\Psi=10$）收缩至 $K\approx 0.091$，“假定突变”（$P^-=4,\Psi=1$）放大至 $K=0.800$。</li>
+<li><strong>图33(a)</strong>：对应 §6.6.2 忽略正则项的两抽头 IPNLMS 手算（$\hat{\vec w}=[0.8,0.2]^\top$），展示 $\kappa$ 从 $-1$（等分 $[0.5,0.5]$）经 $0$（折中 $[0.65,0.35]$）到 $+1$（纯比例 $[0.8,0.2]$）时各抽头分得的更新份额 $g_l$；</li>
+<li><strong>图33(b)</strong>：对应 §6.6.4 两抽头 RLS 手算，绘出逆相关矩阵从对角阵 $\mathbf P_0=\operatorname{diag}(2/3,2)$ 演化到含负非对角耦合项（$-16/19$）矩阵 $\mathbf P_1$ 的全过程；</li>
+<li><strong>图33(c)</strong>：在固定标量参考 $X=1$ 下，用三根柱状图对比三组给定工况下的卡尔曼增益 $K=P^-/(P^-+\Psi)$（贝叶斯状态空间基础见<a href="00_math-foundations.html#sec-0-5">第 0 章 §0.5</a>）：“基准”（$P^-=1,\Psi=1$）得 $K=0.500$，“假定双讲”（$P^-=1,\Psi=10$）收缩至 $K\approx 0.091$，“假定突变”（$P^-=4,\Psi=1$）放大至 $K=0.800$。</li>
 </ul>
 <p><strong>从标量走向矩阵状态：对角近似丢掉了什么？为什么要用 Joseph 协方差更新式？</strong> 在时域全矩阵模型下，设状态转移矩阵为 $\mathbf A\in\mathbb{R}^{L\times L}$、过程协方差为 $\mathbf Q$、标量观测干扰方差为 $\Psi$，记路径估计误差为 $\vec\delta_n=\vec h_n-\hat{\vec h}_n$，其误差协方差矩阵为 $\mathbf P_n=\mathbb{E}[\vec\delta_n\vec\delta_n^\top]$。注意此处的 $\mathbf P_n$ 与 RLS 中的逆相关阵 $\mathbf R_n^{-1}$ 含义不同，与式(6-27)的标量方差 $P_m$ 维度也不同。完整实数卡尔曼递推写为：</p>
 <p id="eq-6-28" class="equation-anchor">$$\begin{aligned}
@@ -2343,9 +2344,9 @@ P_{p,m}&=\left(1-\frac{N}{2N}\,K_{p,m}X_{m-p}\right)P_{p,m}^-.
 <li>若准确捕获双讲能量将 $\Psi$ 抬升至 $10$，增益骤降为 $1/111$，后验权重稳在 $103/111\approx 0.928$（理想硬冻结保持 $10/11\approx 0.909$）。在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_rls_kalman_comparison.py">RLS 与卡尔曼对比脚本</a>的两抽头仿真中，双讲段固定低 $\Psi$ 时先验均方误差达 $0.1341$，抬升 $\Psi$ 与理想冻结则分别压低至 $1.57\times 10^{-5}$ 与 $9.83\times 10^{-6}$（四法短路径试听见<a href="research/05_exercises_and_audio.html#91-线性-aec-冻结三次非线性与四算法短路径对比主清单-20-wav">合成音频说明</a>）。</li>
 </ul>
 <p><a class="figure-original" tabindex="0" href="../figures/fig148_pbfdkf_step_reconvergence.png"><img alt="图148 频域卡尔曼（PBFDKF）双不确定度自控步长与重收敛" src="../figures/fig148_pbfdkf_step_reconvergence.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>结合图148可以把“路径不确定度 $P_m^-$”与“观测干扰方差 $\Psi_m$”这对双旋钮的动态博弈看清楚：</p>
+<p>结合图148可以把“路径不确定度 $P_m^-$”与“观测干扰方差 $\Psi_m$”这对双旋钮的动态博弈看清楚（图面以 $\Psi_m$——原简记 $\Psi_s$，对应练习 <a href="#e06-31">E06-31</a> 中的 $\Psi_e$——表示双讲观测干扰方差，以 $\mu_{\mathrm{eff}}(t)$ 表示卡尔曼增益折算的等效步长）：</p>
 <ul>
-<li><strong>双讲期免硬切软刹车</strong>：强近端语音突发时，残差能量瞬间抬高观测方差估计 $\hat\Psi_e$，卡尔曼增益自动从近 $1$ 骤缩近百倍，无须依赖脆弱的 0/1 二值开关。例如在练习 <a href="#e06-31">E06-31</a> 的精确复算中，启用 $\hat\Psi_e=|e|^2=4.84$ 使增益从 $0.80$ 压低至 $0.0082$，把无保护双讲 $+17.84\ \mathrm{dB}$ 的权重发散化为 $-0.82\ \mathrm{dB}$ 的温和收敛；</li>
+<li><strong>双讲期免硬切软刹车</strong>：在图中 $7.5$～$9.5\ \mathrm{s}$ 的双讲窗口内，强近端语音突发瞬间抬高观测干扰方差估计 $\hat\Psi_m$（对应 E06-31 中的 $\hat\Psi_e$），等效步长 $\mu_{\mathrm{eff}}(t)$ 自动骤降近百倍完成软冻结，无须依赖脆弱的 0/1 二值开关，与固定大步长 NLMS 的权重发散形成鲜明对照。例如在练习 <a href="#e06-31">E06-31</a> 的精确复算中，启用 $\hat\Psi_e=|e|^2=4.84$ 使增益从 $0.80$ 压低至 $0.0082$，把无保护双讲 $+17.84\ \mathrm{dB}$ 的权重发散化为 $-0.82\ \mathrm{dB}$ 的温和收敛；</li>
 <li><strong>路径突变与遗忘因子权衡</strong>：当水杯遮挡或人影走动改变真实路径时，过程方差 $\Phi_m$（或状态遗忘因子 $A$）推高先验不确定度 $P_m^-$，增益随之上扬实现快速重收敛；把遗忘因子从 $A=0.999$ 放宽到 $A=0.99$ 会把记忆窗口从约 $1000$ 块缩至 $100$ 块、稳态跟踪增益翻倍，代价是稳态误差底抬高 $+3.10\ \mathrm{dB}$（完整代数 Riccati 求解见练习 <a href="#e06-31">E06-31</a>）。</li>
 </ul>
 <p>下表将 §6.1～§6.2 与 §6.6 全部七类线性自适应结构放在同一张工程坐标系中做选型总结：</p>
@@ -2566,8 +2567,8 @@ e[n]&=d[n]-\hat y[n].
 <p><a class="figure-original" tabindex="0" href="../figures/fig124_aec_mse_cascade_stereo.png"><img alt="图124 有色激励二维 MSE 条件数峡谷、阵列级联顺序与立体声非唯一性直线" src="../figures/fig124_aec_mse_cascade_stereo.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图124的左右两幅子图，可以把贯穿 §6.1.2 与本节的病态收敛与多通道架构几何主线一次串联起来：</p>
 <ul>
-<li><strong>图124（a）</strong>：把 §6.1.2 的特征对角化落在二维权重平面 $(w_0,w_1)$ 上——等值椭圆的长短半轴之比等于 $\sqrt{\kappa_2(\mathbf R_{xx})}$。当 $\kappa_2(\mathbf R_{xx})\gg 1$ 时，均方误差等值线拉成狭长椭圆峡谷，负梯度几乎指向对侧峭壁而非谷底，迫使普通 LMS 来回“之字形”折返、沿弱特征轴推进缓慢；施加输入协方差逆矩阵预白化（如 RLS 或 MC-FDAF）后，等值椭圆被拉圆，更新路径直奔谷底最优解 $\vec w^\star$；</li>
-<li><strong>图124（b）</strong>：将 §6.7.1 的阵列级联与 §6.7.2 的立体声病态同屏对照——接收端把自适应波束放在 AEC 前（<code>BF→AEC</code>）会把权重跳变耦合进后置等效路径 $H_{\mathrm{eff}}$，前置逐麦 <code>AEC→BF</code> 则将物理路径与空间滤波解耦；播放端在同源立体声且左右参考完全相关（$|\rho|\to 1$）时，二维等值椭圆拉成无限长的平行谷槽，整条零空间直线 $\vec h+\alpha\vec\zeta$（如上例的 $h_1+h_2=\text{常数}$）都给出零训练残差，需借下文 MC-FDAF 与时变去相关破局。</li>
+<li><strong>图124(a)</strong>：把 §6.1.2 的特征对角化落在二维权重平面 $(w_0,w_1)$ 上——等值椭圆的长短半轴之比等于 $\sqrt{\kappa_2(\mathbf R_{xx})}$。当 $\kappa_2(\mathbf R_{xx})\gg 1$ 时，均方误差等值线拉成狭长椭圆峡谷，负梯度几乎指向对侧峭壁而非谷底，迫使普通 LMS 来回“之字形”折返、沿弱特征轴推进缓慢；施加输入协方差逆矩阵预白化（如 RLS 或 MC-FDAF）后，等值椭圆被拉圆，更新路径直奔谷底最优解 $\vec w^\star$；</li>
+<li><strong>图124(b)</strong>：将 §6.7.1 的阵列级联与 §6.7.2 的立体声病态同屏对照——接收端把自适应波束放在 AEC 前（<code>BF→AEC</code>）会把权重跳变耦合进后置等效路径 $H_{\mathrm{eff}}$，前置逐麦 <code>AEC→BF</code> 则将物理路径与空间滤波解耦；播放端在同源立体声且左右参考完全相关（$|\rho|\to 1$）时，二维等值椭圆拉成无限长的平行谷槽，整条零空间直线 $\vec h+\alpha\vec\zeta$（如上例的 $h_1+h_2=\text{常数}$）都给出零训练残差，需借下文 MC-FDAF 与时变去相关破局。</li>
 </ul>
 <h3 id="sec-u-296d0d2297" data-track-tier="2">多通道频域自适应滤波（MC-FDAF）与去相关预处理 [★★ 进阶选读]</h3>
 <p>在自适应求解器内部应对跨声道相关性，核心路线是 Benesty, Gänsler &amp; Morgan（2001）与 Buchner, Benesty &amp; Kellermann（<em>IEEE TSAP</em>, 2005）提出的<strong>多通道频域自适应滤波（MC-FDAF）</strong>。</p>
@@ -2693,8 +2694,8 @@ A_r(e^{\mathrm{j}\Omega_{\mathrm{d}}},n)
 <p><a class="figure-original" tabindex="0" href="../figures/fig98_aec_delay_tail_tap.png"><img alt="图98 回声大延迟、房间尾长与参考信号取点解剖" src="../figures/fig98_aec_delay_tail_tap.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图98的两个子图建立端到端链路直觉：</p>
 <ul>
-<li><strong>图98（a）</strong>：对照物理播放—声学—采集链路上的两处取点——T2 / 取点 A 落在 <code>EQ / DRC / Smart PA</code> 之前，把非线性与时变增益全部推给自适应滤波器，容易导致收敛变差；T5 / 取点 B（推荐数字环回）位于 <code>EQ / DRC / Smart PA</code> 之后、<code>DAC + 功放</code> 之前，把数字后处理与保护限幅一并纳入已知参考，先经大延迟对齐补偿再送入自适应 AEC 滤波器；</li>
-<li><strong>图98（b）</strong>：将等效回声路径冲激响应拆为两段——前约 $80\ \mathrm{ms}$ 为纯零死区（大延迟 $\tau_{\mathrm{bulk}}$），其后约 $130\ \mathrm{ms}$ 才是房间有效混响尾长 $L_{\mathrm{tail}}$。若不提前对齐，滤波器需消耗 $210\ \mathrm{ms}$ 抽头且前 $80\ \mathrm{ms}$ 白白浪费；完成大延迟补偿后，只需 $130\ \mathrm{ms}$ 抽头即可把全部算力花在真正的混响拖尾上。</li>
+<li><strong>图98(a)</strong>：对照物理播放—声学—采集链路上的两处取点——T2 / 取点 A 落在 <code>EQ / DRC / Smart PA</code> 之前，把非线性与时变增益全部推给自适应滤波器，容易导致收敛变差；T5 / 取点 B（推荐数字环回）位于 <code>EQ / DRC / Smart PA</code> 之后、<code>DAC + 功放</code> 之前，把数字后处理与保护限幅一并纳入已知参考，先经大延迟对齐补偿再送入自适应 AEC 滤波器；</li>
+<li><strong>图98(b)</strong>：将等效回声路径冲激响应拆为两段——前约 $80\ \mathrm{ms}$ 为纯零死区（大延迟 $\tau_{\mathrm{bulk}}$），其后约 $130\ \mathrm{ms}$ 才是房间有效混响尾长 $L_{\mathrm{tail}}$。若不提前对齐，滤波器需消耗 $210\ \mathrm{ms}$ 抽头且前 $80\ \mathrm{ms}$ 白白浪费；完成大延迟补偿后，只需 $130\ \mathrm{ms}$ 抽头即可把全部算力花在真正的混响拖尾上。</li>
 </ul>
 <p><strong>时变增益为何必须先进入参考，再经过声学路径？</strong> 经常有工程师设想：“如果只能在音量滑块或 DRC 之前的 T2/T3 取早参考 $x[n]$，但系统能实时读到当前数字增益 $g[n]$，直接把早参考算出的回声预测 $\hat y_x[n]$ 在输出端乘上当前增益 $g[n]$，是否等价于晚参考？”</p>
 <p>用两步卷积代数就能看清答案：<strong>只要声学路径含非零延迟抽头且增益刚刚发生变化，“先滤波后乘当前增益”就会在每次音量变化边界处算错历史混响尾声。</strong> 设同一采样时钟下，增益前的早参考为 $x[n]$，时变乘法增益为 $g[n]$，真正送往扬声器的晚参考为 $r[n]=g[n]x[n]$，固定因果 FIR 路径为 $h[\ell]$（$\ell=0,\ldots,L-1$）。真实回声 $y[n]$ 与“先滤波再后乘当前增益”的预测 $\hat y_{\mathrm{after}}[n]$ 写作：</p>
@@ -2716,15 +2717,15 @@ e_{\mathrm{a}}[n]
 <p>为了用完整波形同时验证式(6-34)的增益顺序误差与 §6.4.1 的停播纯回声尾声，图69构造了一组 $16\ \mathrm{kHz}$ 冻结路径对照实验（完整解析均方与 PCM 核验见练习 <a href="#e06-28">E06-28</a>）。</p>
 <p>该实验以 $500\ \mathrm{Hz}$ 与 $730\ \mathrm{Hz}$ 双音为源，时长 $2.0\ \mathrm{s}$（$32000$ 点）并补 $100\ \mathrm{ms}$（$1600$ 点）静音尾；稀疏路径取 $h[0]=0.7,\,h[1600]=0.35$ 且全程冻结在真值；数字增益 $g[n]$ 在第 $1.0\ \mathrm{s}$（第 $16000$ 点）处由 $1$ 翻倍为 $2$。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig69_reference_timing.png"><img alt="图69 已知增益的处理顺序与播放停止后的纯回声尾声" src="../figures/fig69_reference_timing.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
-<p>结合图69的四个面板逐项对照上述机制：图69（a）画出当前增益 $g[n]$ 与延迟项增益 $g[n-1600]$ 在 $1.0$～$1.1\ \mathrm{s}$ 之间错开的 $100\ \mathrm{ms}$ 过渡带；图69（b）（c）对比切换窗（$100\ \mathrm{ms}$）与稳态窗（$600\ \mathrm{ms}$）的残差波形及均方功率——T5 晚参考残差恒为零，早参考因漏掉翻倍增益持续残留大误差，后乘支路则如式(6-34)预言在 $100\ \mathrm{ms}$ 记忆期内发生过渡泄漏、待两项增益齐平后才归零。</p>
-<p>到 $2.0$～$2.1\ \mathrm{s}$ 停播尾窗内，图69（d）横轴标出十个 $10\ \mathrm{ms}$ 帧中心 $5$～$95\ \mathrm{ms}$（对应帧末样本 $32160$～$33600$）：虽然当前参考归零使短窗检测器连续十帧误判为“仅近端”（对应 §6.4.1 的帧级操作标签），保留完整历史缓存的晚参考滤波器仍将纯回声尾声精准抵消为零。</p>
+<p>结合图69的四个面板逐项对照上述机制：图69(a)画出当前增益 $g[n]$ 与延迟项增益 $g[n-1600]$ 在 $1.0$～$1.1\ \mathrm{s}$ 之间错开的 $100\ \mathrm{ms}$ 过渡带；图69(b)(c)对比切换窗（$100\ \mathrm{ms}$）与稳态窗（$600\ \mathrm{ms}$）的残差波形及均方功率——T5 晚参考残差恒为零，早参考因漏掉翻倍增益持续残留大误差，后乘支路则如式(6-34)预言在 $100\ \mathrm{ms}$ 记忆期内发生过渡泄漏、待两项增益齐平后才归零。</p>
+<p>到 $2.0$～$2.1\ \mathrm{s}$ 停播尾窗内，图69(d)横轴标出十个 $10\ \mathrm{ms}$ 帧中心 $5$～$95\ \mathrm{ms}$（对应帧末样本 $32160$～$33600$）：虽然当前参考归零使短窗检测器连续十帧误判为“仅近端”（对应 §6.4.1 的帧级操作标签），保留完整历史缓存的晚参考滤波器仍将纯回声尾声精准抵消为零。</p>
 <p>最后从端到端时延角度厘清两类系统边界：</p>
 <ul>
 <li><strong>远程全双工通话（端侧 AEC vs 云端 AES）</strong>：AEC 在上行发送链路内部作数字波形相减；若外接无线音箱、HDMI 电视或云端服务器拿不到与本地麦克风同源时钟对齐的 T5 参考流，云端无法运行高精度线性自适应滤波，应在端侧就近完成硬件环回线性 AEC，云端仅补充声学回声抑制（AES）；</li>
 <li><strong>物理声波叠加的亚毫秒/短时延边界（ANC、ICC 与开放通透）</strong>：主动噪声控制（ANC）依赖空气中反相声波实时抵消，受限于电子处理时延 $\tau_{\mathrm{elec}}\le\tau_{\mathrm{acoust}}-\tau_{\mathrm{sec}}$（通常仅亚毫秒级，与 $8\ \mathrm{ms}$ 分块 PBFDAF 的定量对比见练习 <a href="#e06-30">E06-30</a> 第 2 问）；车载座舱通话增强（ICC）的 ITU-T P.1150 到达差与梳状陷波详见<a href="11_selection-guide.html#sec-11-4">第 11 章 §11.4</a>，开放耳机通透（Hear-Through）的声学耦合分析详见<a href="14_spatial-wearable-arrays.html#sec-14-10">第 14 章 §14.10</a>。</li>
 </ul>
 <h3 id="sec-6-8-2">6.8.2 工业引擎闭环（WebRTC AEC3 / SpeexDSP）</h3>
-<p>回看 §6.5.2 中的图19（a）（b），工业级全双工 AEC 围绕核心线性减法器串联了四项系统级模块：宏观纯延迟对齐（§6.4）、双讲与路径突变自适应控制（§6.4）、频域残余抑制 RES/NLP 与舒适噪声 CNG（§6.5.1）。硬件调校还应守住采集动态余量底线：若<strong>采集侧</strong>麦克风前置放大器或 ADC 因声压过大发生硬削顶（clipping），叠加在回声上的近端人声峰值已永久丢失，事后任何 RES 都无法恢复，应在软件侧挂接削顶标志以冻结更新并回退前端增益。</p>
+<p>回看 §6.5.2 中的图19(a)(b)，工业级全双工 AEC 围绕核心线性减法器串联了四项系统级模块：宏观纯延迟对齐（§6.4）、双讲与路径突变自适应控制（§6.4）、频域残余抑制 RES/NLP 与舒适噪声 CNG（§6.5.1）。硬件调校还应守住采集动态余量底线：若<strong>采集侧</strong>麦克风前置放大器或 ADC 因声压过大发生硬削顶（clipping），叠加在回声上的近端人声峰值已永久丢失，事后任何 RES 都无法恢复，应在软件侧挂接削顶标志以冻结更新并回退前端增益。</p>
 <p><strong>WebRTC AEC3 核心架构与主/阴影双滤波器闭环。</strong> 以公开的 WebRTC AEC3 架构为蓝本，外部宿主以 $10\ \mathrm{ms}$ 为单位送入音频，内部把连续样本重组为 $64$ 点块。在 $16\ \mathrm{kHz}$ 最低子带上，每个处理块是 $4\ \mathrm{ms}$，两帧共 $320$ 点跨帧组成五个处理块。整套引擎围绕四组协同模块运转：</p>
 <ul>
 <li><strong>环形参考缓冲与两级延迟跟踪</strong>：远端流先写入环形参考缓冲。外部延迟估计器运行 §6.4 所述的降采样匹配滤波器与滞后直方图聚合，动态校准缓冲读取偏移；内部滤波器分析器则追踪各采集通道主滤波器高通后冲激响应的主峰，将样本位置向下取整为 $64$ 样本块索引，用以按块对齐参考并辅助残余回声建模。</li>
@@ -3015,7 +3016,7 @@ E_{\Delta}
 <td class="tutorial-short-column" style="--tutorial-column-width:3em">D2</td>
 <td class="tutorial-short-column" style="--tutorial-column-width:9em">ERLE 不再上升</td>
 <td class="tutorial-short-column" style="--tutorial-column-width:10em">延迟失配或非因果</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:20em">互相关峰、图26（a）与延迟估计日志</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:20em">互相关峰、图26(a)与延迟估计日志</td>
 <td class="tutorial-short-column" style="--tutorial-column-width:18em">先核总延迟搜窗与参考缓存，再核对齐后完整路径非零区间落在 $[0,L-1]$</td>
 </tr>
 <tr>
@@ -3092,7 +3093,7 @@ E_{\Delta}
 <p>解释为何临界采样子带（或无重叠短窗变换）中的单拍奇数延迟路径会产生跨子带耦合项，以及现代子带 AEC 如何通过过采样滤波器组或 NSAF 规避该瓶颈。</p>
 </li>
 <li>
-<p>对照图27（a）（b），用子空间正交直觉解释扬声器非线性残差平台从何而来，并说明广义 Hammerstein 模型为何优先选用正交 Legendre 多项式基而非原始幂级数基 $\{x, x^3, x^5\}$，以及 Smart PA 冲程与热保护限幅为何要求参考取点后移。</p>
+<p>对照图27(a)(b)，用子空间正交直觉解释扬声器非线性残差平台从何而来，并说明广义 Hammerstein 模型为何优先选用正交 Legendre 多项式基而非原始幂级数基 $\{x, x^3, x^5\}$，以及 Smart PA 冲程与热保护限幅为何要求参考取点后移。</p>
 </li>
 <li>
 <p>写出 Geigel 双讲判据的参考滑窗峰值定义式(6-9)，解释为何 $T=0.5$ 的电话线路假设不能照搬到房间声学免提终端，并说明向量型 Benesty NCC 及其工程递推式(6-10)为何需要截断保护。</p>
@@ -3137,7 +3138,7 @@ E_{\Delta}
 <p>临界下采样破坏了移不变性，奇数样本延迟会颠倒多相奇偶对齐并跨越块边界，使输出子带同时依赖同带与邻带输入；强行丢弃非对角交叉项会导致混叠无法抵消。现代工程方案或采用阻带高衰减的过采样滤波器组压低交叠混叠，或采用 NSAF 仅借子带白化误差更新单一全带时域抽头向量（见 §6.6.1）。</p>
 </li>
 <li>
-<p>图27（b）中的 $\tanh$ 饱和曲线相对线性割线具有非零曲率，对连续语音激励会产生正交于历史参考线性张成空间的高次谐波与互调分量，故线性抽头即使收敛到最优投影也无法消除该正交残差，形成图27（a）的水平平台。广义 Hammerstein 模型中原始奇次幂基 $\{x,x^3,x^5\}$ 在 $[-1,1]$ 上呈 Hilbert 型病态，改用正交 Legendre 多项式可剥离低阶共线投影、大幅压低条件数。Smart PA 的振膜冲程与音圈热保护限幅会实时引入时变高通与非线性削峰，唯有将参考取点移至保护之后（或采用 IV-sense 端子电压/电流环回）才能防止线性路径失配发散（见 §6.3）。</p>
+<p>图27(b)中的 $\tanh$ 饱和曲线相对线性割线具有非零曲率，对连续语音激励会产生正交于历史参考线性张成空间的高次谐波与互调分量，故线性抽头即使收敛到最优投影也无法消除该正交残差，形成图27(a)的水平平台。广义 Hammerstein 模型中原始奇次幂基 $\{x,x^3,x^5\}$ 在 $[-1,1]$ 上呈 Hilbert 型病态，改用正交 Legendre 多项式可剥离低阶共线投影、大幅压低条件数。Smart PA 的振膜冲程与音圈热保护限幅会实时引入时变高通与非线性削峰，唯有将参考取点移至保护之后（或采用 IV-sense 端子电压/电流环回）才能防止线性路径失配发散（见 §6.3）。</p>
 </li>
 <li>
 <p>参考滑窗峰值为 $M[n]=\max_{0\le\ell\lt L}|x_a[n-\ell]|$。电话网混合线圈通常提供至少 $6\ \mathrm{dB}$ 回声损耗，但房间多径同相叠加易令单讲 $|d|/M>0.5$ 误报冻结，强隔音下轻声插话又易漏检。向量型 Benesty NCC 利用白化二次型汇总整条多抽头路径的真实回声功率；其工程递推式(6-10)用当前权重 $\hat{\vec w}[n]$ 替代 $\mathbf R_{xx}^{-1}\vec r_{xd}$，在冷启动未收敛或路径反相突变时 $\hat{\vec r}_{xd}^\top\hat{\vec w}$ 可能越出 $[0,\hat\sigma_d^2]$ 甚至为负，故须施加 $[0,1]$ 钳位保护与能量门控（见 §6.4）。</p>
@@ -3550,7 +3551,7 @@ E_\Delta
 <p>可见预校准先验或神经初始化虽能填补当前窄带激励的零空间盲区，但先验本身失配时窄带训练残差会给出虚假零误差，唯有宽带多方向留出测试才能暴露零空间误差。</p>
 <p><a id="e06-25"></a></p>
 <h3 id="sec-u-2b8e73019b">E06-25：有色参考中，投影阶数增加为何也可能付出噪声代价？</h3>
-<p>以固定伪随机种子 <code>20261001</code> 生成 $16\ \mathrm{kHz}$、$32000$ 点强有色一阶自回归参考 $x[n]=0.98x[n-1]+\eta[n]$（$\eta[n]$ 标准差 $0.015$）；真实 $16$ 抽头稀疏路径仅在时延 $0,3,7,13$ 处取 $[0.6,-0.2,0.1,0.05]$（保留 $13$ 点卷积尾部，共 $32013$ 点），叠加标准差 $0.003$ 的独立高斯观测噪声 $v[n]$。</p>
+<p>以固定确定性随机种子（见配套脚本）生成 $16\ \mathrm{kHz}$、$32000$ 点强有色一阶自回归参考 $x[n]=0.98x[n-1]+\eta[n]$（$\eta[n]$ 标准差 $0.015$）；真实 $16$ 抽头稀疏路径仅在时延 $0,3,7,13$ 处取 $[0.6,-0.2,0.1,0.05]$（保留 $13$ 点卷积尾部，共 $32013$ 点），叠加标准差 $0.003$ 的独立高斯观测噪声 $v[n]$。</p>
 <p>让 <code>NLMSState</code>（$K=1$）与 $K=2,4$ 的 <code>APAState</code> 统一取全零初值、$\mu=0.2$、$\varepsilon=\delta=0.001$，在 <code>[0, 24000)</code> 训练后冻结，于 <code>[24000, 32000)</code> 的 $N_{\mathcal I}=8000$ 点窗口 $\mathcal I$ 上核算系数相对误差与留出功率分解：</p>
 <p id="eq-6-38" class="equation-anchor">$$\begin{aligned}
 \rho_h&=\frac{\|\vec w_{\mathrm{tr}}-\vec h\|}
@@ -3754,7 +3755,7 @@ P_{c x}&=c^2 P_x.
 </tbody>
 </table></div>
 <p>停播纯尾窗 $[32000,33600)$ 读取源末尾含 $320$ 点淡出包络的延迟样本，真实回声与早参考残差浮点均方分别约为 $0.002163$ 与 $0.000541$（后乘与晚参考残差均为 $0$）。经共同增益 $1$ 量化导出 16 位 PCM 后，切换窗错误后乘残差实际 PCM 均方约为 $0.00061252$，与解析值 $0.0006125$ 在 16 位量化精度内高度吻合。</p>
-<p>将尾窗 $1600$ 点解码送入 §6.4.1 活动检测基线（$160$ 点帧，RMS 门限 $0.001$，绝对 NCC 门限 $0.85$），十个 $10\ \mathrm{ms}$ 帧全部误判为“仅近端”操作标签，对应图69（d）帧中心 $5$～$95\ \mathrm{ms}$ 与帧末样本 $32160$～$33600$，印证停播纯回声尾声不可误作近端语音真值。</p>
+<p>将尾窗 $1600$ 点解码送入 §6.4.1 活动检测基线（$160$ 点帧，RMS 门限 $0.001$，绝对 NCC 门限 $0.85$），十个 $10\ \mathrm{ms}$ 帧全部误判为“仅近端”操作标签，对应图69(d)帧中心 $5$～$95\ \mathrm{ms}$ 与帧末样本 $32160$～$33600$，印证停播纯回声尾声不可误作近端语音真值。</p>
 <p>完整 PCM 整数能量账本与只读校验脚本见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/generate_reference_audio.py">参考时序音频生成脚本</a>与<a href="reference_audio/MANIFEST.json">独立清单</a>，六条试听音频如下：</p>
 <ul id="audio-reference" data-audio-group="reference">
 <li><a href="reference_audio/reference_early.wav">增益前的早参考</a><audio class="audio-sample" controls preload="none" data-audio-group="reference" aria-label="增益前的早参考" src="reference_audio/reference_early.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -3956,12 +3957,12 @@ P_5(x)&=\frac{1}{8}(63x^5-70x^3+15x).
 </ol>
 <p><a id="e06-32"></a></p>
 <h3 id="sec-u-6d7defcea5">E06-32：残余回声抑制维纳地板增益 $G_{\min}$ 与舒适噪声（CNG）电平匹配</h3>
-<p>承接 §6.5.1 的频域残余回声抑制与舒适噪声合成模型（见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/chapter06_experiments.py">第 6 章综合实验脚本</a>中的 RES 与 CNG 匹配复算）：在线性 AEC 输出的单个频点上，记近端语音功率谱密度为 $\hat\Phi_{ss}$、残余回声功率谱密度为 $\hat\Phi_{bb}$（对应 §6.5.1 的 $\hat\Phi_{e_{\mathrm{res}}}$）、平稳背景底噪功率谱密度为 $\hat\Phi_{nn}=0.01$（$-20.00\ \mathrm{dB}$）。采用带最小增益地板 $G_{\min}=0.1$（$-20.00\ \mathrm{dB}$）的维纳 RES 增益：</p>
-<p>$$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\hat\Phi_{bb}+\hat\Phi_{nn}}\right).$$</p>
-<p>对以下两种典型语音帧分别计算未钳位增益、实际增益 $G_{\mathrm{RES}}$、残余回声抑制量（dB）、近端语音衰减量（dB）以及不加 CNG 时的输出背景噪声底，再按 $\Phi_{\mathrm{CNG}}=\max\bigl(0,(1-G_{\mathrm{RES}}^2)\hat\Phi_{nn}\bigr)$ 计算维持恒定背景底噪 $\Phi_{\mathrm{target}}=\hat\Phi_{nn}=0.01$ 所需的舒适噪声注入功率：</p>
+<p>承接 §6.5.1 的频域残余回声抑制与舒适噪声合成模型（见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/chapter06_experiments.py">第 6 章综合实验脚本</a>中的 RES 与 CNG 匹配复算）：在线性 AEC 输出的单个频点上，记近端语音功率谱密度为 $\hat\Phi_{ss}$、残余回声功率谱密度为 $\hat\Phi_{bb}$（对应 §6.5.1 的 $\hat\Phi_{e_{\mathrm{res}}}$）、平稳背景底噪功率谱密度为 $\hat\Phi_{vv}=0.01$（$-20.00\ \mathrm{dB}$）。采用带最小增益地板 $G_{\min}=0.1$（$-20.00\ \mathrm{dB}$）的维纳 RES 增益：</p>
+<p>$$G_{\mathrm{RES}} = \max\!\left(G_{\min},\;\frac{\hat\Phi_{ss}}{\hat\Phi_{ss}+\hat\Phi_{bb}+\hat\Phi_{vv}}\right).$$</p>
+<p>对以下两种典型语音帧分别计算未钳位增益、实际增益 $G_{\mathrm{RES}}$、残余回声抑制量（dB）、近端语音衰减量（dB）以及不加 CNG 时的输出背景噪声底，再按 $\Phi_{\mathrm{CNG}}=\max\bigl(0,(1-G_{\mathrm{RES}}^2)\hat\Phi_{vv}\bigr)$ 计算维持恒定背景底噪 $\Phi_{\mathrm{target}}=\hat\Phi_{vv}=0.01$ 所需的舒适噪声注入功率：</p>
 <ul>
-<li>(a) <strong>远端单讲帧</strong>：$\hat\Phi_{ss}=0$，$\hat\Phi_{bb}=0.25$，$\hat\Phi_{nn}=0.01$；</li>
-<li>(b) <strong>双讲帧</strong>：$\hat\Phi_{ss}=1.0$，$\hat\Phi_{bb}=0.25$，$\hat\Phi_{nn}=0.01$。</li>
+<li>(a) <strong>远端单讲帧</strong>：$\hat\Phi_{ss}=0$，$\hat\Phi_{bb}=0.25$，$\hat\Phi_{vv}=0.01$；</li>
+<li>(b) <strong>双讲帧</strong>：$\hat\Phi_{ss}=1.0$，$\hat\Phi_{bb}=0.25$，$\hat\Phi_{vv}=0.01$。</li>
 </ul>
 <p><strong>参考答案</strong>：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 37（帧类型 / 未钳位增益）" aria-description="可横向滚动"><table>
@@ -3999,7 +4000,7 @@ P_5(x)&=\frac{1}{8}(63x^5-70x^3+15x).
 </table></div>
 <p>逐项核对如下：(a) 远端单讲帧无近端语音，未钳位维纳增益归零，地板钳位输出 $G_{\mathrm{RES}}=G_{\min}=0.1$（$-20.00\ \mathrm{dB}$），将残余回声功率由 $0.25$ 压低 $20.00\ \mathrm{dB}$ 至 $0.0025$；但若不补舒适噪声，平稳底噪会被同步压低 $20.00\ \mathrm{dB}$ 至 $0.1^2\times 0.01=10^{-4}$（$-40.00\ \mathrm{dB}$），在单讲与沉默切换处制造明显的“死寂抽吸（dead-air pumping）”。</p>
 <p>(b) 双讲帧中 $G_{\mathrm{RES}}=1.0/(1.0+0.25+0.01)=50/63\approx 0.793651>G_{\min}$，近端语音仅衰减 $20\log_{10}(50/63)\approx -2.01\ \mathrm{dB}$（残余回声同步衰减 $2.01\ \mathrm{dB}$ 至 $0.157470$），无 CNG 时输出底噪为 $(50/63)^2\times 0.01=25/3969\approx 0.006299$（$-22.01\ \mathrm{dB}$）。</p>
-<p>(c) 注入互不相关舒适噪声后，单讲帧补入 $\Phi_{\mathrm{CNG}}=0.99\times 0.01=0.009900$（幅度系数 $\sqrt{0.99}\approx 0.994987$），双讲帧补入 $\Phi_{\mathrm{CNG}}=(1-(50/63)^2)\times 0.01=1469/396900\approx 0.003701$（幅度系数 $\approx 0.608374$），两帧合成总背景噪声均精确等于 $G_{\mathrm{RES}}^2\hat\Phi_{nn}+\Phi_{\mathrm{CNG}}=0.010000$（$-20.00\ \mathrm{dB}$，起伏 $0.00\ \mathrm{dB}$）。</p>
+<p>(c) 注入互不相关舒适噪声后，单讲帧补入 $\Phi_{\mathrm{CNG}}=0.99\times 0.01=0.009900$（幅度系数 $\sqrt{0.99}\approx 0.994987$），双讲帧补入 $\Phi_{\mathrm{CNG}}=(1-(50/63)^2)\times 0.01=1469/396900\approx 0.003701$（幅度系数 $\approx 0.608374$），两帧合成总背景噪声均精确等于 $G_{\mathrm{RES}}^2\hat\Phi_{vv}+\Phi_{\mathrm{CNG}}=0.010000$（$-20.00\ \mathrm{dB}$，起伏 $0.00\ \mathrm{dB}$）。</p>
 <span id="sec-6-1-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-6-1-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-6-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-6-11">6.11 延伸阅读</h2>
 <p>纵观近年学术与工业演进，声学回声消除的前沿探索主要聚焦在四条脉络上：以轻量深度网络在线估计自适应步长或卡尔曼状态空间噪声协方差、在多麦克风多扬声器阵列中联合优化回声抵消与空间干扰抑制、融合低延迟声纹条件实现个性化全双工拾音，以及构建契合人耳双讲听感的非侵入式可微评价指标。研读新文献时，养成先核查“是否严格因果、总帧级延迟多少毫秒、参考取自播放链何处、双讲信回比分布如何”四个前提的习惯，有助于看清算法的真实工程边界。</p>
 <ol>

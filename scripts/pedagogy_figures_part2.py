@@ -1208,16 +1208,20 @@ def fig145_dma_patterns_eq_cost(lang: str = "zh") -> plt.Figure:
     ax_p.set_facecolor(AXES_BG)
     ax_p.set_theta_zero_location("E")
     ax_p.set_theta_direction(1)
-    ax_p.plot(theta, b_dipole, color=CHARCOAL, lw=1.6, ls="--", label=_t(norm, "一阶偶极 ($\\alpha=0$)", "1st-order dipole ($\\alpha=0$)"))
-    ax_p.plot(theta, b_card, color=BLUE, lw=2.1, ls="-", label=_t(norm, "一阶心形 ($\\alpha=0.5$)", "1st-order cardioid ($\\alpha=0.5$)"))
-    ax_p.plot(theta, b_super, color=AMBER, lw=1.8, ls="-.", label=_t(norm, "一阶超心形 ($\\alpha=0.37$)", "1st-order supercardioid"))
-    ax_p.plot(theta, b_hyper, color=RED, lw=1.7, ls=":", label=_t(norm, "一阶高心形 ($\\alpha=0.25$)", "1st-order hypercardioid"))
+    ax_p.plot(theta, b_dipole, color=CHARCOAL, lw=1.6, ls="--", label=_t(norm, "一阶偶极 ($\\alpha_1=0$)", "1st-order dipole ($\\alpha_1=0$)"))
+    ax_p.plot(theta, b_card, color=BLUE, lw=2.1, ls="-", label=_t(norm, "一阶心形 ($\\alpha_1=0.5$)", "1st-order cardioid ($\\alpha_1=0.5$)"))
+    ax_p.plot(theta, b_super, color=AMBER, lw=1.8, ls="-.", label=_t(norm, "一阶超级心形 ($\\alpha_1=0.37$)", "1st-order supercardioid"))
+    ax_p.plot(theta, b_hyper, color=RED, lw=1.7, ls=":", label=_t(norm, "一阶超心形 ($\\alpha_1=0.25$)", "1st-order hypercardioid"))
     ax_p.plot(theta, b_card2, color=GREEN, lw=2.3, ls="-", label=_t(norm, "二阶心形 ($\\cos$ 平方型)", "2nd-order cardioid"))
 
     ax_p.set_ylim(0.0, 1.08)
     ax_p.set_yticks([0.25, 0.5, 0.75, 1.0])
     ax_p.set_yticklabels(["0.25", "0.5", "0.75", "1.0"], fontsize=7.8, color=MUTED)
-    ax_p.set_rlabel_position(68)
+    ax_p.set_rlabel_position(116)
+    ax_p.yaxis.set_zorder(10)
+    for rlbl in ax_p.get_yticklabels():
+        rlbl.set_bbox(dict(boxstyle="round,pad=0.12", fc=AXES_BG, ec="none", alpha=0.92))
+        rlbl.set_zorder(11)
     ax_p.set_thetagrids([0, 45, 90, 135, 180, 225, 270, 315], ["0°", "45°", "90°", "135°", "180°", "-135°", "-90°", "-45°"], fontsize=8.4)
     ax_p.grid(True, color=GRID, linestyle="--", linewidth=0.7)
     ax_p.set_title(_t(norm, "一阶与二阶差分麦极坐标方向图", "1st- & 2nd-Order DMA Polar Patterns"), fontsize=10.2, pad=10)
@@ -1258,13 +1262,13 @@ def fig145_dma_patterns_eq_cost(lang: str = "zh") -> plt.Figure:
     ax_r.annotate(
         _t(norm, "200 Hz 处一阶 WNG = -22.8 dB\n二阶暴跌至 -47.4 dB（自噪淹没）", "At 200 Hz: 1st-order WNG = -22.8 dB\n2nd-order drops to -47.4 dB"),
         xy=(200.0, -22.8),
-        xytext=(740.0, -24.5),
-        fontsize=7.9,
+        xytext=(112.0, -3.5),
+        fontsize=7.8,
         color=INK,
         ha="left",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.26", fc=PAPER_BG, ec=RED, lw=1.0),
-        arrowprops=dict(arrowstyle="-|>", color=RED, lw=1.2, connectionstyle="arc3,rad=0.10", shrinkB=5),
+        bbox=dict(boxstyle="round,pad=0.26", fc=PAPER_BG, ec=RED, lw=1.0, alpha=0.96),
+        arrowprops=dict(arrowstyle="-|>", color=RED, lw=1.2, connectionstyle="arc3,rad=0.14", shrinkB=5),
         zorder=7,
     )
     ax_r.text(
@@ -1336,8 +1340,8 @@ def fig146_sdw_mwf_decomposition(lang: str = "zh") -> plt.Figure:
         1.78,
         _t(
             norm,
-            "$\\vec{w}_{\\mathrm{SDW}}(\\mu) = \\vec{w}_{\\mathrm{MVDR}} \\cdot W_{\\mathrm{post}}(\\mu) = \\frac{\\mathbf{R}_{vv}^{-1}\\vec{d}}{\\vec{d}^H\\mathbf{R}_{vv}^{-1}\\vec{d}} \\cdot \\frac{\\xi_{\\mathrm{out}}}{\\xi_{\\mathrm{out}} + \\mu}$\n\n空域无失真波束形成  ×  单通道标量维纳后置滤波",
-            "$\\vec{w}_{\\mathrm{SDW}}(\\mu) = \\vec{w}_{\\mathrm{MVDR}} \\cdot W_{\\mathrm{post}}(\\mu) = \\frac{\\mathbf{R}_{vv}^{-1}\\vec{d}}{\\vec{d}^H\\mathbf{R}_{vv}^{-1}\\vec{d}} \\cdot \\frac{\\xi_{\\mathrm{out}}}{\\xi_{\\mathrm{out}} + \\mu}$\n\nDistortionless Spatial MVDR  ×  Scalar Wiener Postfilter",
+            "$\\vec{w}_{\\mathrm{SDW}}(\\mu) = \\vec{w}_{\\mathrm{MVDR}} \\cdot G_\\mu = \\frac{\\mathbf{R}_{nn}^{-1}\\vec{a}}{\\vec{a}^H\\mathbf{R}_{nn}^{-1}\\vec{a}} \\cdot \\frac{\\xi_{\\mathrm{out}}}{\\mu + \\xi_{\\mathrm{out}}}$\n\n空域无失真波束形成  ×  单通道标量维纳后置滤波",
+            "$\\vec{w}_{\\mathrm{SDW}}(\\mu) = \\vec{w}_{\\mathrm{MVDR}} \\cdot G_\\mu = \\frac{\\mathbf{R}_{nn}^{-1}\\vec{a}}{\\vec{a}^H\\mathbf{R}_{nn}^{-1}\\vec{a}} \\cdot \\frac{\\xi_{\\mathrm{out}}}{\\mu + \\xi_{\\mathrm{out}}}$\n\nDistortionless Spatial MVDR  ×  Scalar Wiener Postfilter",
         ),
         fc=TINT_NEUTRAL,
         ec=BORDER,
@@ -1354,7 +1358,7 @@ def fig146_sdw_mwf_decomposition(lang: str = "zh") -> plt.Figure:
         y_flow,
         1.85,
         1.85,
-        _t(norm, "多麦观测\n$\\vec{y}(k,\\ell)$\n目标 + 噪声", "Multi-mic\n$\\vec{y}(k,\\ell)$\nSpeech + Noise"),
+        _t(norm, "多麦观测\n$\\vec{x}(k,\\ell)$\n目标 + 噪声", "Multi-mic\n$\\vec{x}(k,\\ell)$\nSpeech + Noise"),
         fc="#FFFFFF",
         ec=CHARCOAL,
         fontsize=8.3,
@@ -1367,8 +1371,8 @@ def fig146_sdw_mwf_decomposition(lang: str = "zh") -> plt.Figure:
         2.15,
         _t(
             norm,
-            "级 1：MVDR 空域波束\n$\\vec{w}_{\\mathrm{MVDR}}^H \\vec{y}$\n约束 $\\vec{w}^H\\vec{d}=1$\n最大化空域 SNR $\\xi_{\\mathrm{out}}$",
-            "Stage 1: MVDR Spatial\n$\\vec{w}_{\\mathrm{MVDR}}^H \\vec{y}$\nConstraint $\\vec{w}^H\\vec{d}=1$\nMaximizes output SNR $\\xi_{\\mathrm{out}}$",
+            "级 1：MVDR 空域波束\n$\\vec{w}_{\\mathrm{MVDR}}^H \\vec{x}$\n约束 $\\vec{w}^H\\vec{a}=1$\n最大化空域 SNR $\\xi_{\\mathrm{out}}$",
+            "Stage 1: MVDR Spatial\n$\\vec{w}_{\\mathrm{MVDR}}^H \\vec{x}$\nConstraint $\\vec{w}^H\\vec{a}=1$\nMaximizes output SNR $\\xi_{\\mathrm{out}}$",
         ),
         fc=TINT_BLUE,
         ec=BLUE,
@@ -1382,8 +1386,8 @@ def fig146_sdw_mwf_decomposition(lang: str = "zh") -> plt.Figure:
         2.15,
         _t(
             norm,
-            "级 2：单通道维纳后置\n$W_{\\mathrm{post}}(\\mu)=\\frac{\\xi_{\\mathrm{out}}}{\\xi_{\\mathrm{out}}+\\mu}$\n以 $\\mu$ 权衡残噪与失真",
-            "Stage 2: Wiener Postfilter\n$W_{\\mathrm{post}}(\\mu)=\\frac{\\xi_{\\mathrm{out}}}{\\xi_{\\mathrm{out}}+\\mu}$\nTunes residual noise vs dist.",
+            "级 2：单通道维纳后置\n$G_\\mu=\\frac{\\xi_{\\mathrm{out}}}{\\mu+\\xi_{\\mathrm{out}}}$\n以 $\\mu$ 权衡残噪与失真",
+            "Stage 2: Wiener Postfilter\n$G_\\mu=\\frac{\\xi_{\\mathrm{out}}}{\\mu+\\xi_{\\mathrm{out}}}$\nTunes residual noise vs dist.",
         ),
         fc=TINT_AMBER,
         ec=AMBER,
@@ -1498,7 +1502,7 @@ def fig146_sdw_mwf_decomposition(lang: str = "zh") -> plt.Figure:
 
     ax_r.set_xlim(-3.0, 88.0)
     ax_r.set_ylim(2.5, 33.0)
-    ax_r.set_xlabel(_t(norm, "语音失真指数 $v_{\\mathrm{sd}} = |1-W_{\\mathrm{post}}|^2$ (%)", "Speech distortion index $v_{\\mathrm{sd}} = |1-W_{\\mathrm{post}}|^2$ (%)"), fontsize=9.2)
+    ax_r.set_xlabel(_t(norm, "语音失真指数 $v_{\\mathrm{sd}} = |1-G_\\mu|^2$ (%)", "Speech distortion index $v_{\\mathrm{sd}} = |1-G_\\mu|^2$ (%)"), fontsize=9.2)
     ax_r.set_ylabel(_t(norm, "总噪声抑制量 (dB)", "Total noise reduction (dB)"), fontsize=9.6)
     ax_r.set_title(_t(norm, "参数 $\\mu$ 的失真—降噪帕累托权衡", "Distortion vs Noise-Reduction Pareto Curve"), fontsize=10.4, pad=8)
     ax_r.legend(loc="upper left", fontsize=7.5, framealpha=0.95)
@@ -1825,7 +1829,7 @@ def fig148_pbfdkf_step_reconvergence(lang: str = "zh") -> plt.Figure:
         zorder=6,
     )
     ax_top.annotate(
-        _t(norm, "双讲窗口 (7.5～9.5 s)\n近端语音 $\\Psi_s\\uparrow \\Rightarrow$ 自动软冻结", "Double-talk (7.5–9.5 s)\nNear-end $\\Psi_s\\uparrow \\Rightarrow$ soft freeze"),
+        _t(norm, "双讲窗口 (7.5～9.5 s)\n观测干扰 $\\Psi_m\\uparrow \\Rightarrow$ 自动软冻结", "Double-talk (7.5–9.5 s)\nObs. interference $\\Psi_m\\uparrow \\Rightarrow$ soft freeze"),
         xy=(8.45, float(np.mean(mu_kf[dt_start + 10 : dt_end - 10]))),
         xytext=(9.10, 0.34),
         fontsize=8.0,
@@ -2120,7 +2124,7 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
     ax_l.text(
         5.0,
         9.60,
-        _t(norm, "级联 WPE → MVDR 与联合 WPD 结构对比", "Cascaded WPE -> MVDR vs Joint WPD Architecture"),
+        _t(norm, "级联 WPE → MVDR 与联合 WPD 结构对比", r"Cascaded WPE $\to$ MVDR vs Joint WPD Architecture"),
         ha="center",
         va="center",
         fontsize=10.4,
@@ -2146,7 +2150,7 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
     ax_l.text(
         0.55,
         8.62,
-        _t(norm, "方案一：两步级联 WPE → MVDR（分步局部最优）", "Option 1: Two-Stage Cascaded WPE -> MVDR (Locally Optimal)"),
+        _t(norm, "方案一：两步级联 WPE → MVDR（分步独立估计）", r"Option 1: Two-Stage Cascaded WPE $\to$ MVDR (Separate Stages)"),
         ha="left",
         va="center",
         fontsize=8.6,
@@ -2155,9 +2159,10 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
     )
 
     y1 = 7.05
+    card_fs = 7.8 if norm == "zh" else 7.2
     _card(ax_l, 1.15, y1, 1.45, 1.40, _t(norm, "多麦观测\n$\\vec{y}_{k,\\ell}$", "Multi-mic\n$\\vec{y}_{k,\\ell}$"), fc="#FFFFFF", ec=CHARCOAL, fontsize=8.0)
-    _card(ax_l, 3.65, y1, 2.35, 1.65, _t(norm, "步骤 1：多通道 WPE\n估计 $\\mathbf{G}_k$ 剥离混响\n不感知 $\\vec{d}_k$ 与 $\\mathbf{R}_{vv}$", "Stage 1: Multi-ch WPE\nEstimates $\\mathbf{G}_k$\nBlind to $\\vec{d}_k, \\mathbf{R}_{vv}$"), fc=TINT_PURPLE, ec=PURPLE, fontsize=7.8)
-    _card(ax_l, 6.75, y1, 2.35, 1.65, _t(norm, "步骤 2：MVDR 波束\n$\\vec{w}_k^H \\tilde{\\vec{y}}_{k,\\ell}$\n抑制背景与定向干扰", "Stage 2: MVDR Beam.\n$\\vec{w}_k^H \\tilde{\\vec{y}}_{k,\\ell}$\nSuppresses spatial noise"), fc=TINT_BLUE, ec=BLUE, fontsize=7.8)
+    _card(ax_l, 3.65, y1, 2.35, 1.65, _t(norm, "步骤 1：多通道 WPE\n估计 $\\mathbf{G}_k$ 剥离混响\n按多路均值更新 $\\lambda_{k,\\ell}$", "Stage 1: Multi-ch WPE\nEstimates $\\mathbf{G}_k$\nMulti-mic avg $\\lambda_{k,\\ell}$"), fc=TINT_PURPLE, ec=PURPLE, fontsize=card_fs)
+    _card(ax_l, 6.75, y1, 2.35, 1.65, _t(norm, "步骤 2：MVDR 波束\n$\\vec{w}_k^H \\tilde{\\vec{y}}_{k,\\ell}$\n抑制背景与定向干扰", "Stage 2: MVDR Beam.\n$\\vec{w}_k^H \\tilde{\\vec{y}}_{k,\\ell}$\nSuppresses spatial noise"), fc=TINT_BLUE, ec=BLUE, fontsize=card_fs)
     _card(ax_l, 9.10, y1, 1.05, 1.20, "$\\hat{S}_{\\mathrm{cas}}$", fc="#FFFFFF", ec=AMBER, fontsize=8.8, fontweight="semibold")
     _arrow(ax_l, (1.90, y1), (2.44, y1), color=CHARCOAL, lw=1.35, ms=9.0)
     _arrow(ax_l, (4.85, y1), (5.54, y1), color=PURPLE, lw=1.35, ms=9.0)
@@ -2168,21 +2173,21 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
         5.62,
         _t(
             norm,
-            "瓶颈：WPE 阶段目标函数忽略空间噪声与导向矢量，易留下跨步残余与误差传播",
-            "Bottleneck: WPE ignores spatial noise & steering vector, leaving cross-stage residuals",
+            "多轮差异：WPE 阶段用多路平均功率更新方差，易受强定向干扰污染",
+            "Multi-iter gap: Stage-1 variance averages all mics, exposed to directional noise",
         ),
         ha="center",
         va="center",
-        fontsize=7.8,
+        fontsize=7.6,
         color=RED,
     )
 
     # Bottom container: Joint WPD
     ax_l.add_patch(
         FancyBboxPatch(
-            (0.25, 0.45),
+            (0.25, 0.30),
             9.50,
-            4.20,
+            4.45,
             boxstyle="round,pad=0.0,rounding_size=0.20",
             facecolor=TINT_GREEN,
             edgecolor=GREEN,
@@ -2193,8 +2198,8 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
     )
     ax_l.text(
         0.55,
-        4.26,
-        _t(norm, "方案二：联合卷积波束 WPD（单步空时全局优化）", "Option 2: Joint Convolutional WPD (Single-Step Spatio-Temporal)"),
+        4.38,
+        _t(norm, "方案二：联合卷积波束 WPD（增广空时单步求解）", "Option 2: Joint Convolutional WPD (Augmented Spatio-Temporal)"),
         ha="left",
         va="center",
         fontsize=8.6,
@@ -2202,13 +2207,13 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
         color=GREEN,
     )
 
-    y2 = 2.55
+    y2 = 2.82
     _card(
         ax_l,
         1.75,
         y2,
         2.60,
-        1.90,
+        1.85,
         _t(
             norm,
             "空时堆叠长向量 $\\bar{\\vec{y}}_{k,\\ell}$\n$[\\vec{y}_{k,\\ell};\\; \\vec{y}_{k,\\ell-\\Delta};\\dots]$\n维数 $M(K+1)$",
@@ -2223,7 +2228,7 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
         5.65,
         y2,
         4.15,
-        2.15,
+        2.05,
         _t(
             norm,
             "单步联合权重 $\\bar{\\vec{w}}_k$（重加权 $\\lambda_{k,\\ell}$）\n$\\min\\; \\bar{\\vec{w}}_k^H \\mathbf{R}_{\\bar{y}\\bar{y}} \\bar{\\vec{w}}_k,\\;\\;\\vec{w}_{k,0}^H\\vec{d}_k = 1$\n同时实现空域置零 + 晚期混响抵消",
@@ -2231,26 +2236,27 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
         ),
         fc=TINT_GREEN,
         ec=GREEN,
-        fontsize=7.8,
-        linespacing=1.35,
+        fontsize=card_fs,
+        linespacing=1.32,
     )
-    _card(ax_l, 9.05, y2, 1.10, 1.30, "$\\hat{S}_{\\mathrm{WPD}}$", fc="#FFFFFF", ec=GREEN, fontsize=8.8, fontweight="semibold")
+    _card(ax_l, 9.05, y2, 1.10, 1.28, "$\\hat{S}_{\\mathrm{WPD}}$", fc="#FFFFFF", ec=GREEN, fontsize=8.8, fontweight="semibold")
     _arrow(ax_l, (3.08, y2), (3.54, y2), color=CHARCOAL, lw=1.4, ms=9.5)
     _arrow(ax_l, (7.75, y2), (8.48, y2), color=GREEN, lw=1.5, ms=9.5)
 
     ax_l.text(
         5.0,
-        0.92,
+        1.00,
         _t(
             norm,
-            "最优性：精确单目标下 WPD 严格包含级联 WPE→MVDR 为特例，联合下界更优",
-            "Optimality: WPD encompasses cascaded WPE->MVDR as a constrained subset",
+            "舒尔补等价边界：单步无失配加载下 WPD 与 WPE→加权 MPDR 等价；\n多轮迭代时用单路波束输出更新方差可减少干扰污染",
+            "Schur equivalence: 1-step WPD = WPE $\\to$ weighted MPDR (matched loading);\nmulti-iter updates variance via beam output, reducing noise bias",
         ),
         ha="center",
         va="center",
-        fontsize=7.4,
+        fontsize=7.35,
         color=GREEN,
         fontweight="semibold",
+        linespacing=1.28,
     )
 
     # ---- (b) Quantitative 4-mic controlled synthetic gain comparison ----
@@ -2387,7 +2393,7 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
     series = [
         (gains_wpe, PURPLE, _t(norm, "仅 WPE", "WPE only"), -1.5),
         (gains_mv, BLUE, _t(norm, "仅 MVDR", "MVDR only"), -0.5),
-        (gains_cas, AMBER, _t(norm, "级联 WPE→MVDR", "WPE -> MVDR"), 0.5),
+        (gains_cas, AMBER, _t(norm, "级联 WPE→MVDR", r"WPE $\to$ MVDR"), 0.5),
         (gains_wpd, GREEN, _t(norm, "联合 WPD", "Joint WPD"), 1.5),
     ]
     for vals, col, lbl, offset in series:
@@ -2421,7 +2427,7 @@ def fig150_wpe_mvdr_vs_wpd(lang: str = "zh") -> plt.Figure:
         _t(
             norm,
             "联合去混响与波束形成：级联 WPE→MVDR 与单步联合 WPD",
-            "Joint Dereverberation & Beamforming: Cascaded WPE->MVDR vs WPD",
+            r"Joint Dereverberation & Beamforming: Cascaded WPE $\to$ MVDR vs WPD",
         ),
         y=0.975,
     )
@@ -2857,17 +2863,15 @@ def fig153_cacgmm_sphere_gss_error(lang: str = "zh") -> plt.Figure:
     ax_r = fig.add_subplot(gs[0, 1])
 
     # ---- (a) cACGMM normalization onto complex unit sphere ----
-    _setup_canvas_ax(ax_l, (-1.65, 1.65), (-1.65, 1.55))
+    _setup_canvas_ax(ax_l, (-1.65, 1.65), (-1.72, 1.56))
     ax_l.set_aspect("equal", adjustable="box")
-    ax_l.text(
-        0.0,
-        1.42,
+    ax_l.set_anchor("N")
+    ax_l.set_title(
         _t(norm, "cACGMM 单位球面归一化方向聚类", "cACGMM Unit-Sphere Directional Clustering"),
-        ha="center",
-        va="center",
         fontsize=10.2,
         fontweight="semibold",
         color=INK,
+        pad=8,
     )
     plot_style.add_panel_label(ax_l, "a", x=0.0, y=1.03)
 
@@ -2899,14 +2903,14 @@ def fig153_cacgmm_sphere_gss_error(lang: str = "zh") -> plt.Figure:
     ax_l.add_patch(Arc((0.0, 0.0), 2.0, 2.0, angle=0, theta1=20, theta2=56, color=BLUE, lw=3.8, alpha=0.55, zorder=4))
     ax_l.add_patch(Arc((0.0, 0.0), 2.0, 2.0, angle=0, theta1=124, theta2=160, color=GREEN, lw=3.8, alpha=0.55, zorder=4))
 
-    ax_l.text(1.05, 0.96, _t(norm, "说话人 A\n方向簇", "Speaker A\ncluster"), ha="center", va="center", fontsize=8.1, color=BLUE, fontweight="semibold", bbox=dict(boxstyle="round,pad=0.20", fc=TINT_BLUE, ec=BLUE, lw=0.9))
-    ax_l.text(-1.05, 0.96, _t(norm, "说话人 B\n方向簇", "Speaker B\ncluster"), ha="center", va="center", fontsize=8.1, color=GREEN, fontweight="semibold", bbox=dict(boxstyle="round,pad=0.20", fc=TINT_GREEN, ec=GREEN, lw=0.9))
+    ax_l.text(1.08, 1.08, _t(norm, "说话人 A\n方向簇", "Speaker A\ncluster"), ha="center", va="center", fontsize=8.1, color=BLUE, fontweight="semibold", bbox=dict(boxstyle="round,pad=0.20", fc=TINT_BLUE, ec=BLUE, lw=0.9, alpha=0.96), zorder=6)
+    ax_l.text(-1.08, 1.08, _t(norm, "说话人 B\n方向簇", "Speaker B\ncluster"), ha="center", va="center", fontsize=8.1, color=GREEN, fontweight="semibold", bbox=dict(boxstyle="round,pad=0.20", fc=TINT_GREEN, ec=GREEN, lw=0.9, alpha=0.96), zorder=6)
     ax_l.text(0.0, -0.74, _t(norm, "噪声散点（近似各向同性）", "Diffuse noise (isotropic)"), ha="center", va="center", fontsize=7.8, color=MUTED)
 
     _card(
         ax_l,
         0.0,
-        -1.38,
+        -1.42,
         3.15,
         0.48,
         _t(
@@ -2921,16 +2925,13 @@ def fig153_cacgmm_sphere_gss_error(lang: str = "zh") -> plt.Figure:
     )
 
     # ---- (b) GSS diarization boundary error -> crosstalk failure ----
-    _setup_canvas_ax(ax_r, (0.0, 10.0), (0.0, 10.0))
-    ax_r.text(
-        5.0,
-        9.55,
-        _t(norm, "GSS 引导分离：日志边界漏标导致的串台反例", "GSS Failure Mode: Diarization Boundary Miss -> Crosstalk"),
-        ha="center",
-        va="center",
+    _setup_canvas_ax(ax_r, (0.0, 10.0), (0.0, 9.35))
+    ax_r.set_title(
+        _t(norm, "GSS 引导分离：日志边界漏标导致的串台反例", r"GSS Failure Mode: Diarization Boundary Miss $\to$ Crosstalk"),
         fontsize=10.2,
         fontweight="semibold",
         color=INK,
+        pad=8,
     )
     plot_style.add_panel_label(ax_r, "b", x=0.0, y=1.03)
 
@@ -2967,14 +2968,25 @@ def fig153_cacgmm_sphere_gss_error(lang: str = "zh") -> plt.Figure:
 
     # Track 2: Faulty diarization prior fed to GSS (B delayed to 4.2 s!)
     y_t2 = 5.65
-    ax_r.text(1.75, y_t2, _t(norm, "日志先验\n(含漏标)", "Diarization\nprior (err)"), ha="right", va="center", fontsize=8.0, fontweight="semibold", color=RED)
+    ax_r.text(1.75, y_t2, _t(norm, "日志门控\n(含漏标)", "Activity\ngate (err)"), ha="right", va="center", fontsize=8.0, fontweight="semibold", color=RED)
     ax_r.add_patch(FancyBboxPatch((tx(0.4), y_t2 + 0.08), tx(4.8) - tx(0.4), 0.44, boxstyle="round,pad=0.0,rounding_size=0.08", fc=TINT_BLUE, ec=BLUE, lw=1.2, zorder=3))
-    ax_r.text(tx(1.7), y_t2 + 0.30, "$\\pi_A > 0$", ha="center", va="center", fontsize=7.6, color=BLUE, fontweight="semibold", zorder=4)
-    # Missed segment explicitly shown as forced zero prior
+    ax_r.text(tx(1.7), y_t2 + 0.30, "$a_A(t)=1$", ha="center", va="center", fontsize=7.6, color=BLUE, fontweight="semibold", zorder=4)
+    # Missed segment explicitly shown as forced zero activity gate
     ax_r.add_patch(Rectangle((tx(3.0), y_t2 - 0.50), tx(4.2) - tx(3.0), 0.44, fc="#FFFFFF", ec=RED, lw=1.3, ls="--", hatch="///", zorder=3))
-    ax_r.text(0.5 * (tx(3.0) + tx(4.2)), y_t2 - 0.28, "$\\pi_B=0$", ha="center", va="center", fontsize=7.5, color=RED, fontweight="semibold", bbox=dict(boxstyle="square,pad=0.08", fc="#FFFFFF", ec="none"), zorder=5)
+    ax_r.text(
+        0.5 * (tx(3.0) + tx(4.2)),
+        y_t2 - 0.28,
+        "$a_B(t)=0$",
+        ha="center",
+        va="center",
+        fontsize=7.3,
+        color=RED,
+        fontweight="semibold",
+        bbox=dict(boxstyle="round,pad=0.14", fc=PAPER_BG, ec="none", alpha=0.98),
+        zorder=6,
+    )
     ax_r.add_patch(FancyBboxPatch((tx(4.2), y_t2 - 0.50), tx(7.4) - tx(4.2), 0.44, boxstyle="round,pad=0.0,rounding_size=0.08", fc=TINT_GREEN, ec=GREEN, lw=1.2, zorder=3))
-    ax_r.text(tx(5.8), y_t2 - 0.28, "$\\pi_B > 0$", ha="center", va="center", fontsize=7.6, color=GREEN, fontweight="semibold", zorder=4)
+    ax_r.text(tx(5.8), y_t2 - 0.28, "$a_B(t)=1$", ha="center", va="center", fontsize=7.6, color=GREEN, fontweight="semibold", zorder=4)
 
     # Track 3: Resulting GSS Output (Channel A gets B's crosstalk; Channel B gets clipped onset)
     y_t3 = 3.45
@@ -2983,7 +2995,7 @@ def fig153_cacgmm_sphere_gss_error(lang: str = "zh") -> plt.Figure:
     ax_r.add_patch(FancyBboxPatch((tx(0.4), y_t3 + 0.14), tx(2.98) - tx(0.4), 0.48, boxstyle="round,pad=0.0,rounding_size=0.08", fc=TINT_BLUE, ec=BLUE, lw=1.2, zorder=3))
     ax_r.text(tx(1.7), y_t3 + 0.38, _t(norm, "A 通道干净", "Ch A clean"), ha="center", va="center", fontsize=7.5, color=BLUE, zorder=4)
     ax_r.add_patch(FancyBboxPatch((tx(3.0), y_t3 + 0.14), tx(4.2) - tx(3.0), 0.48, boxstyle="round,pad=0.0,rounding_size=0.06", fc=RED, ec=INK, lw=1.0, alpha=0.85, zorder=4))
-    ax_r.text(0.5 * (tx(3.0) + tx(4.2)), y_t3 + 0.38, _t(norm, "B 串入 A", "B->A leak"), ha="center", va="center", fontsize=7.2, color="#FFFFFF", fontweight="semibold", zorder=5)
+    ax_r.text(0.5 * (tx(3.0) + tx(4.2)), y_t3 + 0.38, _t(norm, "B 串入 A", r"B$\to$A leak"), ha="center", va="center", fontsize=7.2, color="#FFFFFF", fontweight="semibold", zorder=5)
     ax_r.add_patch(FancyBboxPatch((tx(4.22), y_t3 + 0.14), tx(4.8) - tx(4.22), 0.48, boxstyle="round,pad=0.0,rounding_size=0.06", fc=TINT_BLUE, ec=BLUE, lw=1.2, zorder=3))
 
     # Channel B output
@@ -3007,8 +3019,8 @@ def fig153_cacgmm_sphere_gss_error(lang: str = "zh") -> plt.Figure:
         1.05,
         _t(
             norm,
-            "机理与缓解：GSS 硬令 $\\pi_B=0 \\Rightarrow$ 后验掩码强制归零，迫使 B 语音归入 A。\n工程对策：对日志起止边界外扩上下文窗（如 $\\pm 1\\sim 2\\,\\mathrm{s}$）或保留微小软先验下限。",
-            "Cause & fix: hard $\\pi_B=0$ zeroes B's posterior mask, forcing B's speech into Ch A.\nMitigation: pad diarization boundaries by $\\pm 1$–$2\\,\\mathrm{s}$ or keep a small soft prior floor.",
+            "机理与缓解：GSS 硬令 $a_B(t)=0 \\Rightarrow$ 后验掩码强制归零，迫使 B 语音归入 A。\n工程对策：对日志起止边界外扩上下文窗（如 $\\pm 1$～$2\\,\\mathrm{s}$）或保留微小软先验下限。",
+            "Cause & fix: hard $a_B(t)=0$ zeroes B's posterior mask, forcing B's speech into Ch A.\nMitigation: pad diarization boundaries by $\\pm 1$–$2\\,\\mathrm{s}$ or keep a small soft prior floor.",
         ),
         fc=TINT_AMBER,
         ec=AMBER,

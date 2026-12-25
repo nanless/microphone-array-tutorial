@@ -4,7 +4,7 @@
 
 When two microphones pick up the same sound, which one hears it first? Measuring that arrival-time difference lets you estimate direction and align both waveforms before summing to lower noise. From that intuition, the book builds toward overlapping talkers, loudspeaker echo, room reverberation, and real-time clock, latency, and power bounds.
 
-- **First-time reader**: Try the four-mic browser lab [online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) or [locally](../assets/readme/lab/array-lab.html?lang=en), complete the 15-minute [two-mic Quick-Start](00a_quickstart.md), then clear [Gate 1A](00_math-foundations.md#sec-0-1) into [Chapter 1](01_problem-definition.md).
+- **First-time reader**: Try the four-mic browser lab [online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) or [locally](../assets/readme/lab/array-lab.html) (append `?lang=en` when previewing locally), complete the 15-minute [two-mic Quick-Start](00a_quickstart.md), then clear [Gate 1A](00_math-foundations.md#sec-0-1) into [Chapter 1](01_problem-definition.md).
 - **Looking up an algorithm**: Use the task table below to jump to [localization](04_doa-estimation.md), [beamforming](05_beamforming.md), [echo cancellation](06_aec.md), [dereverberation](07_wpe-dereverberation.md), [separation](08_speech-separation.md), or [tracking](09_source-tracking.md).
 - **Deployment and troubleshooting**: Go straight to the [Chapter 10 signal chain](10_engineering-practice.md#sec-10-1), [Chapter 11 selection specs](11_selection-guide.md), and the [Appendix B troubleshooting table](17_appendix-guide.md#sec-17-4).
 
@@ -49,33 +49,33 @@ Start with one three-color rule for Figure 29: the **solid blue line** is the ra
 
 ## 2. All 21 Documents at a Glance
 
-The tutorial includes **21 documents** (Overview, Quick-Start, Chapters 0–15, and Appendices A–C), **360 runnable pure-NumPy exercises**, **283 companion WAV clips**, **126 numbered figures** (plus 1 room-simulation figure in Appendix B), and **7 [source research pages](../codes/chapters/ch00/research_en/README.md)**.
+The tutorial includes **21 documents** (Overview, Quick-Start, Chapters 0–15, and Appendices A–C), **360 runnable pure-NumPy exercises**, **283 teaching synthetic and DEMAND ambient clips** (279 synthetic + 4 DEMAND), supplemented by 4 LOCATA real-room recordings and 53 real-speech clinic WAVs across 12 groups (**340 WAV clips total**), **180 numbered figures** (including 39 conceptual diagrams `Figs. 88–126` and 54 pedagogical intuition figures `Figs. 127–180`, plus 1 room-simulation figure in Appendix B), and **7 [source research pages](../codes/chapters/ch00/research_en/README.md)**.
 
 All chapters follow a unified three-tier reading system: **unmarked sections** form the essential core backbone for a first pass; **`[★★ Advanced]`** marks deeper variants you can skip initially; **`[★★★ Specialized]`** marks derivations drawing on [Appendix C](18_appendix-advanced-math.md). The table below lists all 21 documents with calibrated difficulty levels:
 
 | No. | File | Figures | Difficulty | Suggested Study Units |
 |---|---|---|---|---|
 | Overview | `00_overview.md` (this page) | Fig. 29 (1) | Introductory | Task roles, Fig. 29 demo, plot reading guide & routes |
-| Quick-Start | `00a_quickstart.md` | 0 | Introductory | Four-mic browser lab, two-mic starter script & setup fixes |
-| Chapter 0 | `00_math-foundations.md` | Figs. 84–88, 116, 118, 120, 123 (9 total) | Introductory–Intermediate | Five interleaved math stations (Gates 1A/1B/2A/2B/2C) & §0.6 index |
-| Chapter 1 | `01_problem-definition.md` | Figs. 1, 90–91 (3 total) | Introductory | Far-field tasks, dB & SNR, 4-mic 6 dB gain & binaural cues |
-| Chapter 2 | `02_basics-signal-model.md` | Figs. 2–7, 45, 92 (8 total) | Intermediate | Delays & steering vectors; room reverb & STFT; covariance & patterns |
-| Chapter 3 | `03_array-geometry.md` | Figs. 8–10, 46–47, 93 (6 total) | Intermediate | Six geometry families; grating lobes; sparse coarrays & calibration |
-| Chapter 4 | `04_doa-estimation.md` | Figs. 11–14, 28, 48–49, 94–95 (9 total) | Advanced | TDOA & spatial scanning; near-field DOA; subspaces & resolution bounds |
-| Chapter 5 | `05_beamforming.md` | Figs. 15–17, 50–51, 68, 96–97 (8 total) | Advanced | DSB & superdirective; MVDR/LCMV & diagonal loading; spherical & mask beams |
-| Chapter 6 | `06_aec.md` | Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124 (14 total; cites Fig. 22) | Advanced | Core Main Track (essential) + `[★★ Advanced]` (subband/APA/FDKF/stereo) |
-| Chapter 7 | `07_wpe-dereverberation.md` | Figs. 20, 23, 54, 70, 99–100 (6 total) | Intermediate | Delayed linear prediction intuition; batch & online WPE; guard bounds |
-| Chapter 8 | `08_speech-separation.md` | Figs. 37–38, 55, 71, 101–103 (7 total; cites Fig. 22) | Advanced | Permutation & blind separation; guided GSS; neural masks & streaming CSS |
-| Chapter 9 | `09_source-tracking.md` | Figs. 21, 39, 56, 72, 104–105, 125 (7 total; cites Fig. 22) | Advanced | Kalman & particle filtering; multi-target association & track lifecycle |
-| Chapter 10 | `10_engineering-practice.md` | Figs. 22, 24, 35, 40, 57–58, 73, 106–107 (9 total) | Intermediate | Master cascade; clock sync & fixed-point range; latency/compute & scoring |
-| Chapter 11 | `11_selection-guide.md` | Figs. 41–42, 59, 74, 108 (5 total) | Introductory | Requirements, hard screening, Pareto trade-offs & testable specs |
-| Chapter 12 (Special Topic I) | `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110 (6 total) | Advanced | Cross-spectral matrix, PSF, deconvolved source maps & calibration |
-| Chapter 13 (Special Topic II) | `13_distributed-enhancement.md` | Figs. 65–67, 111–112 (5 total) | Advanced | Node compression broadcast, distributed updates, clock skew & packet loss |
-| Chapter 14 (Special Topic III) | `14_spatial-wearable-arrays.md` | Figs. 76–79, 113–114 (6 total) | Advanced | Ambisonics, binaural matching, wind-robust own-voice fusion & hear-through |
-| Chapter 15 (Special Topic IV) | `15_target-extraction-diarization.md` | Figs. 80–83, 115, 126 (6 total) | Advanced | Conditioned extraction, near-field distance bubbles, diarization & AV sync |
-| Appendix A | `16_appendix-symbols-math.md` | Figs. 43–44, 60 (3 total) | Reference | Master notation table, bilingual glossary & numerical pitfall exercises |
-| Appendix B | `17_appendix-guide.md` | Figs. 30, 36, 61 (3 total + 1 room fig) | Reference | Extended schedules, field map, troubleshooting tree & capstone labs |
-| Appendix C | `18_appendix-advanced-math.md` | Figs. 89, 117, 119, 121–122 (5 total) | Advanced Reference | Gate 3 toolbox (§18.1–§18.6), consulted on demand for frontier topics |
+| Quick-Start | `00a_quickstart.md` | Figs. 127–128 (2 total) | Introductory | Four-mic browser lab, two-mic starter script & setup fixes |
+| Chapter 0 | `00_math-foundations.md` | Figs. 84–88, 116, 118, 120, 123, 129–133 (14 total) | Introductory–Intermediate | Five interleaved math stations (Gates 1A/1B/2A/2B/2C) & §0.6 index |
+| Chapter 1 | `01_problem-definition.md` | Figs. 1, 90–91, 134–135 (5 total) | Introductory | Far-field tasks, dB & SNR, 4-mic 6 dB gain & binaural cues |
+| Chapter 2 | `02_basics-signal-model.md` | Figs. 2–7, 45, 92, 136–137 (10 total) | Intermediate | Delays & steering vectors; room reverb & STFT; covariance & patterns |
+| Chapter 3 | `03_array-geometry.md` | Figs. 8–10, 46–47, 93, 138–140 (9 total) | Intermediate | Six geometry families; grating lobes; sparse coarrays & calibration |
+| Chapter 4 | `04_doa-estimation.md` | Figs. 11–14, 28, 48–49, 94–95, 141–144 (13 total) | Advanced | TDOA & spatial scanning; near-field DOA; subspaces & resolution bounds |
+| Chapter 5 | `05_beamforming.md` | Figs. 15–17, 50–51, 68, 96–97, 145–146 (10 total) | Advanced | DSB & superdirective; MVDR/LCMV & diagonal loading; spherical & mask beams |
+| Chapter 6 | `06_aec.md` | Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124, 147–148 (16 total; cites Fig. 22) | Advanced | Core Main Track (essential) + `[★★ Advanced]` (subband/APA/FDKF/stereo) |
+| Chapter 7 | `07_wpe-dereverberation.md` | Figs. 20, 23, 54, 70, 99–100, 149–150 (8 total; cites Fig. 22) | Intermediate | Delayed linear prediction intuition; batch & online WPE; guard bounds |
+| Chapter 8 | `08_speech-separation.md` | Figs. 37–38, 55, 71, 101–103, 151–154 (11 total; cites Fig. 22) | Advanced | Permutation & blind separation; guided GSS; neural masks & streaming CSS |
+| Chapter 9 | `09_source-tracking.md` | Figs. 21, 39, 56, 72, 104–105, 125, 155–157 (10 total; cites Fig. 22) | Advanced | Kalman & particle filtering; multi-target association & track lifecycle |
+| Chapter 10 | `10_engineering-practice.md` | Figs. 22, 24, 35, 40, 57–58, 73, 106–107, 158–160 (12 total) | Intermediate | Master cascade; clock sync & fixed-point range; latency/compute & scoring |
+| Chapter 11 | `11_selection-guide.md` | Figs. 41–42, 59, 74, 108, 161–162 (7 total; cites Fig. 22) | Introductory | Requirements, hard screening, Pareto trade-offs & testable specs |
+| Chapter 12 (Special Topic I) | `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110, 163–166 (10 total) | Advanced | Cross-spectral matrix, PSF, deconvolved source maps & calibration |
+| Chapter 13 (Special Topic II) | `13_distributed-enhancement.md` | Figs. 65–67, 111–112, 167–170 (9 total) | Advanced | Node compression broadcast, distributed updates, clock skew & packet loss |
+| Chapter 14 (Special Topic III) | `14_spatial-wearable-arrays.md` | Figs. 76–79, 113–114, 171–174 (10 total) | Advanced | Ambisonics, binaural matching, wind-robust own-voice fusion & hear-through |
+| Chapter 15 (Special Topic IV) | `15_target-extraction-diarization.md` | Figs. 80–83, 115, 126, 175–176 (8 total) | Advanced | Conditioned extraction, near-field distance bubbles, diarization & AV sync |
+| Appendix A | `16_appendix-symbols-math.md` | Figs. 43–44, 60, 177 (4 total) | Reference | Master notation table, bilingual glossary & numerical pitfall exercises |
+| Appendix B | `17_appendix-guide.md` | Figs. 30, 36, 61, 178 (4 total + 1 room fig) | Reference | Extended schedules, field map, troubleshooting tree & capstone labs |
+| Appendix C | `18_appendix-advanced-math.md` | Figs. 89, 117, 119, 121–122, 179–180 (7 total) | Advanced Reference | Gate 3 toolbox (§18.1–§18.6), consulted on demand for frontier topics |
 
 Longer chapters (Chapters 0, 2, 6, and 10) work well across multiple study sessions. Follow unmarked core sections on your first pass and revisit advanced or specialized derivations when needed.
 
@@ -89,7 +89,7 @@ Audition the four-mic browser lab, set up Python in minutes, and run a two-mic G
 
 ### [00 · Mathematical Foundations and Signal Analysis Preliminaries](00_math-foundations.md)
 
-Organizes core prerequisite math into five interleaved stations (§0.1–§0.5, 9 figures, 16 exercises) covering vectors, decibels, phasors, STFT, SVD/Woodbury/GEV, Wirtinger calculus, and complex Gaussian filtering. Clear one station and jump straight into its paired acoustic chapters; look up any topic via [§0.6](00_math-foundations.md#sec-0-6).
+Organizes core prerequisite math into five interleaved stations (§0.1–§0.5, 14 figures, 16 exercises) covering vectors, decibels, phasors, STFT, SVD/Woodbury/GEV, Wirtinger calculus, and complex Gaussian filtering. Clear one station and jump straight into its paired acoustic chapters; look up any topic via [§0.6](00_math-foundations.md#sec-0-6).
 
 ### [01 · Problem Definition and Binaural Inspiration](01_problem-definition.md)
 
@@ -161,7 +161,7 @@ Gathers extended schedules, textbooks and benchmark challenges, a symptom-to-fix
 
 ### [18 · Appendix C: Advanced Math Toolbox (Gate 3 On Demand)](18_appendix-advanced-math.md)
 
-Collects all **Gate 3** specialized math (§18.1–§18.6, 5 figures): four-frame 3D coordinates and $\mathrm{SO}(3)$, $z$-domain polyphase banks, Schur complements and tensors, convex/MM optimization, EM/Hungarian assignment, and spherical harmonics.
+Collects all **Gate 3** specialized math (§18.1–§18.6, 7 figures): four-frame 3D coordinates and $\mathrm{SO}(3)$, $z$-domain polyphase banks, Schur complements and tensors, convex/MM optimization, EM/Hungarian assignment, and spherical harmonics.
 
 ---
 
@@ -212,31 +212,31 @@ Before diving into the detailed checklists below, match your role to one of the 
 
 ## 6. Figure Map: Overview of Numbered Figures
 
-The book includes **126 script-generated numbered figures** (including 39 conceptual diagrams `Figs. 88–126`), plus 1 supplementary room-simulation figure in Appendix B. The table below maps figures across all 21 documents:
+The book includes **180 script-generated numbered figures** (including 39 conceptual diagrams `Figs. 88–126` and 54 pedagogical intuition figures `Figs. 127–180`), plus 1 supplementary room-simulation figure in Appendix B. The table below maps figures across all 21 documents:
 
 | Document | Figure Numbers & Count | Visual Themes and Inspection Focus |
 |---|---|---|
 | Overview `00_overview.md` | Fig. 29 (1) | Three 16 kHz synthetic waveform & block-RMS demos (alignment, AEC freeze, gated GSC) |
-| Quick-Start `00a_quickstart.md` | 0 | Zero-install browser lab and two-mic starter experiment |
-| Chapter 0 `00_math-foundations.md` | Figs. 84–88, 116, 118, 120, 123 (9) | 3D spherical coords, Euler phasors, STFT/COLA, SVD damping, projection/Woodbury, Rayleigh/GEV, Wirtinger/MVDR/Frost, CRLB, complex Gaussians & Kalman |
-| Chapter 1 `01_problem-definition.md` | Figs. 1, 90–91 (3) | Binaural ITD & Duplex bands, living-room task map, cone of confusion & pinna notches |
-| Chapter 2 `02_basics-signal-model.md` | Figs. 2–7, 45, 92 (8) | Path difference, near/far field, delay–phase, room reverb & ISM, STFT covariance, beampattern & convolution limit |
-| Chapter 3 `03_array-geometry.md` | Figs. 8–10, 46–47, 93 (6) | Six geometries, WNG curves, sparse coarray, near-planar sensitivity, multi-frequency disambiguation & grating lobes |
-| Chapter 4 `04_doa-estimation.md` | Figs. 11–14, 28, 48–49, 94–95 (9) | Spatial spectra, GCC-PHAT reverb stats, SRP grid, wideband focusing, TDOA hyperbolas & MUSIC subspace |
-| Chapter 5 `05_beamforming.md` | Figs. 15–17, 50–51, 68, 96–97 (8) | WNG–DI trade-off, matched-aperture patterns, GSC, derivative constraints, OM-LSA, MVDR whitening & mask beams |
-| Chapter 6 `06_aec.md` | Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124 (14; cites Fig. 22) | Linear & hybrid AEC, adaptive filter comparisons, reference taps, nonlinear harmonics, PBFDAF & stereo non-uniqueness |
-| Chapter 7 `07_wpe-dereverberation.md` | Figs. 20, 23, 54, 70, 99–100 (6) | WPE spectrograms, prediction frames, regularized MINT, multi-mic guard windows, batch IRLS & online RLS-WPE |
-| Chapter 8 `08_speech-separation.md` | Figs. 37–38, 55, 71, 101–103 (7; cites Fig. 22) | GSS flow, mask bounds, CSS overlap stitching & polarity alignment, permutation/PIT & BSS taxonomy |
-| Chapter 9 `09_source-tracking.md` | Figs. 21, 39, 56, 72, 104–105, 125 (7; cites Fig. 22) | Kalman & particle filters, stereo moving tracking, bearings-only observability, lifecycle, multi-target association & IMM |
-| Chapter 10 `10_engineering-practice.md` | Figs. 22, 24, 35, 40, 57–58, 73, 106–107 (9) | Master cascade (Fig. 22), latency Gantt, clock skew, AGC, dead-mic fallback, lock-free DMA & fixed-point range |
-| Chapter 11 `11_selection-guide.md` | Figs. 41–42, 59, 74, 108 (5) | Pareto frontiers, FIR order trade-off, cross-scenario scoring, evidence checks & architecture decision tree |
-| Chapter 12 `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110 (6) | PSF dirty maps, deconvolution checks, metrological calibration, CSM objectives, camera flow & DAMAS/CLEAN-SC |
-| Chapter 13 `13_distributed-enhancement.md` | Figs. 65–67, 111–112 (5) | Node compression broadcast, distributed updates, clock skew, packet-loss fallback & WASN/DANSE topology |
-| Chapter 14 `14_spatial-wearable-arrays.md` | Figs. 76–79, 113–114 (6) | FOA diffuseness, BSM-LS vs. MagLS, wind-robust own-voice fusion, hear-through comb notches & wearable paths |
-| Chapter 15 `15_target-extraction-diarization.md` | Figs. 80–83, 115, 126 (6) | Conditioned modulation & silence protection, near-field distance bubbles, TS-VAD loop, AV sync & multi-talker designs |
-| Appendix A `16_appendix-symbols-math.md` | Figs. 43–44, 60 (3) | 8-point DFT bins, linear vs. circular block convolution & inverse-variance BLUE weighting |
-| Appendix B `17_appendix-guide.md` | Figs. 30, 36, 61 (+ 1 room fig) | Failure counterexamples, fractional-delay roll-off, equal-DRR comb spectra & six-position room plot |
-| Appendix C `18_appendix-advanced-math.md` | Figs. 89, 117, 119, 121–122 (5) | Quaternions & gimbal lock, $z$-plane & polyphase identities, NNLS/shrinkage, MM/EM duality & spherical harmonics |
+| Quick-Start `00a_quickstart.md` | Figs. 127–128 (2) | Two-mic plane-wave TDOA/GCC-PHAT/DSB intuition and four-gate book roadmap |
+| Chapter 0 `00_math-foundations.md` | Figs. 84–88, 116, 118, 120, 123, 129–133 (14) | 3D coords, Euler phasors, dB scales, STFT window trade-offs, whitening & SVD, Rayleigh/GEV, Wirtinger/MVDR, GN–LM, CRLB & diffuse coherence |
+| Chapter 1 `01_problem-definition.md` | Figs. 1, 90–91, 134–135 (5) | Binaural ITD & Duplex bands, living-room task map, speech bands & A-weighting, 4-mic +6 dB summation, cone of confusion & pinna notches |
+| Chapter 2 `02_basics-signal-model.md` | Figs. 2–7, 45, 92, 136–137 (10) | Path difference, near/far field & curvature mismatch, delay–phase, room reverb & Schroeder/critical distance, STFT covariance & beampatterns |
+| Chapter 3 `03_array-geometry.md` | Figs. 8–10, 46–47, 93, 138–140 (9) | Six geometries & unified 3D frames, rank ambiguity & endfire scaling, multi-frequency disambiguation, grating lobes, WNG, coarrays & hardware mismatch |
+| Chapter 4 `04_doa-estimation.md` | Figs. 11–14, 28, 48–49, 94–95, 141–144 (13) | Spatial spectra, GCC-PHAT reverb stats, SRP grid, TDOA hyperbolas, MUSIC/root-MUSIC/ESPRIT, wideband focusing, DPD/MDL, SELD & CRLB |
+| Chapter 5 `05_beamforming.md` | Figs. 15–17, 50–51, 68, 96–97, 145–146 (10) | WNG–DI trade-off, DMA patterns & EQ cost, matched-aperture patterns, MVDR whitening, derivative constraints, SDW-MWF, GSC, OM-LSA & mask beams |
+| Chapter 6 `06_aec.md` | Figs. 18–19, 25–27, 31–34, 52–53, 69, 98, 124, 147–148 (16; cites Fig. 22) | Linear & hybrid AEC, adaptive filters, amp clipping & Smart PA taps, reference timing, PBFDAF, PBFDKF reconvergence & stereo non-uniqueness |
+| Chapter 7 `07_wpe-dereverberation.md` | Figs. 20, 23, 54, 70, 99–100, 149–150 (8; cites Fig. 22) | RIR three-zone cut & WPE taps, spectrograms, batch IRLS, online RLS-WPE, regularized MINT, joint WPD & multi-mic guard windows |
+| Chapter 8 `08_speech-separation.md` | Figs. 37–38, 55, 71, 101–103, 151–154 (11; cites Fig. 22) | Permutation & BSS taxonomy, AuxIVA/ILRMA/OverIVA, FastMNMF, GSS & cACGMM, SI-SDR geometry, mask bounds & CSS stitching |
+| Chapter 9 `09_source-tracking.md` | Figs. 21, 39, 56, 72, 104–105, 125, 155–157 (10; cites Fig. 22) | Kalman precision & chi-squared gating, EKF/UKF/IMM & particle filters, multi-target association, GM-PHD/OSPA, dual-clock loop & lifecycle |
+| Chapter 10 `10_engineering-practice.md` | Figs. 22, 24, 35, 40, 57–58, 73, 106–107, 158–160 (12) | Master cascade (Fig. 22), latency & RTF Gantt, lock-free DMA, clock skew & ASRC, musical noise, AGC, dead-mic fallback & fixed-point range |
+| Chapter 11 `11_selection-guide.md` | Figs. 41–42, 59, 74, 108, 161–162 (7; cites Fig. 22) | Architecture decision tree, multi-talker WER protocols, hard-constraint funnel, Pareto frontiers, FIR order trade-off, scoring & evidence checks |
+| Chapter 12 `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110, 163–166 (10) | Acoustic camera flow, CSM Welch anatomy, PSF & model mismatch, DAMAS/CLEAN-SC & DR, calibration, spiral/shear-layer & functional beamforming |
+| Chapter 13 `13_distributed-enhancement.md` | Figs. 65–67, 111–112, 167–170 (9) | WASN/DANSE topology, compressed broadcast & dimension bounds, convergence protocols, mesh/star/tree latency, clock skew & packet-loss fallback |
+| Chapter 14 `14_spatial-wearable-arrays.md` | Figs. 76–79, 113–114, 171–174 (10) | Tetrahedral FOA & head-tracked inverse rotation, diffuseness, BSM phase collapse & MagLS, binaural MVDR collapse, own-voice fusion & hear-through |
+| Chapter 15 `15_target-extraction-diarization.md` | Figs. 80–83, 115, 126, 175–176 (8) | Multi-talker architectures, Concat/FiLM/Cross-Attention, silence protection, near-field bubbles, overlap DER & EEND, TS-VAD & AV sync |
+| Appendix A `16_appendix-symbols-math.md` | Figs. 43–44, 60, 177 (4) | Multichannel STFT tensor layouts & NumPy traps, 8-point DFT bins, linear vs. circular block convolution & BLUE weighting |
+| Appendix B `17_appendix-guide.md` | Figs. 30, 36, 61, 178 (4 + 1 room fig) | Six-stage upstream-first troubleshooting tree, failure counterexamples, fractional-delay roll-off, equal-DRR spectra & six-position room plot |
+| Appendix C `18_appendix-advanced-math.md` | Figs. 89, 117, 119, 121–122, 179–180 (7) | Quaternions & gimbal lock, $z$-plane & polyphase, matrix products & Schur complement, NNLS/shrinkage, MM/EM, divergences/Hungarian & spherical harmonics |
 
 Pair this table with the three-step visual guide in Section 1: verify axes and sign conventions on geometry plots, units and knees on simulation curves, and every reference arrow on block diagrams.
 
@@ -269,7 +269,7 @@ Set up the virtual environment via the [Quick-Start instructions](00a_quickstart
 .venv/bin/python scripts/serve_site.py --lang en --open
 ```
 
-Next, list Chapter 0 exercises (`chapter00_exercises --list`), run the Chapter 6–9 and Chapter 10 cross-chapter baseline modules, or follow the [Chapter 9 §9.4](09_source-tracking.md#sec-9-4) two-mic experiment. All 360 exercises (`E00-01`–`E17-13`) are indexed in the [Code Directory Guide](../codes/chapters/README_EN.md), and reproduction steps for all 126 figures live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
+Next, list Chapter 0 exercises (`chapter00_exercises --list`), run the Chapter 6–9 and Chapter 10 cross-chapter baseline modules, or follow the [Chapter 9 §9.4](09_source-tracking.md#sec-9-4) two-mic experiment. All 360 exercises (`E00-01`–`E17-13`) are indexed in the [Code Directory Guide](../codes/chapters/README_EN.md), and reproduction steps for all 180 numbered figures live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
 
 <a id="audio-assets"></a>
 
@@ -279,8 +279,8 @@ The table below gathers all listening and interactive browser resources. Lower p
 
 | Listening & Interactive Resource | Scope | Content and Direct Entry |
 |---|---|---|
-| Six Zero-Install Browser Labs | 6 interactive pages | [4-Mic Beam](../assets/readme/lab/array-lab.html?lang=en) · [DOA](../assets/readme/lab/doa-lab.html?lang=en) · [AEC](../assets/readme/lab/aec-lab.html?lang=en) · [WPE](../assets/readme/lab/wpe-lab.html?lang=en) · [Tracking](../assets/readme/lab/tracking-lab.html?lang=en) · [Pipeline](../assets/readme/lab/pipeline-lab.html?lang=en) |
-| Homepage Real Room & Clinic Assets | 15-mic room + real audio | LOCATA real-room delay-and-sum vs. MVDR comparison (see [LOCATA level plot](../assets/readme/cases/locata/levels-en.svg)) and [Real-Audio Clinic directory](../assets/real_audio_clinic/) |
+| Six Zero-Install Browser Labs | 6 interactive pages | [4-Mic Beam](../assets/readme/lab/array-lab.html) · [DOA](../assets/readme/lab/doa-lab.html) · [AEC](../assets/readme/lab/aec-lab.html) · [WPE](../assets/readme/lab/wpe-lab.html) · [Tracking](../assets/readme/lab/tracking-lab.html) · [Pipeline](../assets/readme/lab/pipeline-lab.html) (append `?lang=en` on a local preview server) |
+| Homepage Real Room & Clinic Assets | 4 LOCATA + 53 real-speech clinic WAVs | 15-mic LOCATA real-room delay-and-sum vs. MVDR comparison (see [LOCATA level plot](../assets/readme/cases/locata/levels-en.svg)) and 12-group Real-Audio Clinic (see [clinic notice](../assets/real_audio_clinic/NOTICE.txt) and [directory](../assets/real_audio_clinic/)) |
 | [Main Synthetic Manifest](../codes/chapters/ch00/audio/MANIFEST.json) | 27 groups, 109 WAVs | Covers Figure 29 alignment, AEC double-talk freeze, gated GSC, WPE, polarity inversion, and clock drift |
 | Per-Chapter Specialized Suites | 30 suites, 170 WAVs | Covers binaural cues, sweeps, aliasing, derivative beams, APA, GSS, dead-mic fallback, and Special Topics I–IV |
 | [DEMAND Real Outdoor Recording](../codes/chapters/ch02/real_audio/MANIFEST.json) | 4 WAVs | 10-second 16-channel synchronized river excerpt from [DEMAND v1.0](https://zenodo.org/records/1227121) comparing 1-mic, 2-mic, and 16-mic averages |
@@ -319,7 +319,7 @@ Not when aperture, microphone count, reverberation time, input SNR, or scoring d
 - [ ] Clear Gate 1A ([§0.1](00_math-foundations.md#sec-0-1)) and Chapter 1, verifying [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02).
 - [ ] Clear Gate 1B ([§0.2](00_math-foundations.md#sec-0-2)) and Chapters 2–3, practicing beampattern and aliasing readout on Figures 7 and 93.
 - [ ] Step through Gates 2A/2B/2C ([§0.3–§0.5](00_math-foundations.md#sec-0-3)) alongside the unmarked core sections of Chapters 4–9.
-- [ ] Run the Section 8 starter commands and local preview server, browsing all 126 figures via Section 6.
+- [ ] Run the Section 8 starter commands and local preview server, browsing all 180 numbered figures via Section 6.
 - [ ] Finish Chapters 10–11 with [Appendix B §17.4](17_appendix-guide.md#sec-17-4) and draft a latency and calibration budget for your target device.
 - [ ] Explore Special Topics I–IV (Chapters 12–15) with [Appendix C](18_appendix-advanced-math.md) on demand, or tackle capstones in [Appendix B §17.6](17_appendix-guide.md#sec-17-6).
 

@@ -392,10 +392,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "CSM、$\\mathbf{R}$、$p_{\\mathrm{ref}}$（专题Ⅰ声学成像）",
-      "plain": "CSM、 R 、 p ref （专题Ⅰ声学成像）",
-      "meaning": "互谱矩阵（CSM，shape `(F, M, M)`）与空气参考声压 $p_{\\mathrm{ref}}=20\\ \\mu\\mathrm{Pa}$；未经传声器灵敏度校准的数字幅值不可标为 $\\mathrm{Pa}^2$ 或 dB SPL（§12.3）",
-      "summary": "互谱矩阵（CSM，shape (F, M, M)）与空气参考声压 p_ref=20 μ Pa；未经传声器灵敏度校准的数字幅值不可标为 Pa² 或 dB SPL（§12.3）",
+      "symbol": "CSM、$\\mathbf{R}$、$p_{\\mathrm{ref}}$、$\\nu$（专题Ⅰ声学成像）",
+      "plain": "CSM、 R 、 p ref 、 nu （专题Ⅰ声学成像）",
+      "meaning": "互谱矩阵（CSM，shape `(F, M, M)`）与空气参考声压 $p_{\\mathrm{ref}}=20\\ \\mu\\mathrm{Pa}$；未经传声器灵敏度校准的数字幅值不可标为 $\\mathrm{Pa}^2$ 或 dB SPL（§12.3）；$\\nu\\ge 1$ 为函数波束形成阶数（Acoular 参数记为 `gamma`，[§12.11](12_acoustic-imaging.md#sec-12-11)）",
+      "summary": "互谱矩阵（CSM，shape (F, M, M)）与空气参考声压 p_ref=20 μ Pa；未经传声器灵敏度校准的数字幅值不可标为 Pa² 或 dB SPL（§12.3）；ν≥ 1 为函数波束形成阶数（Acoular 参数记为 gamma，§12.11）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -490,10 +490,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\gamma_{c,t}$，$m_{c,t}^{\\mathrm{tar}}$，$m_{c,t}^{\\mathrm{int}}$；$\\Delta t_{\\mathrm{av}}, \\alpha_\\ell$（专题Ⅳ）",
-      "plain": "gamma c,t ， m c,t tar ， m c,t int ； Delta t av , alpha （专题Ⅳ）",
-      "meaning": "第 $c$ 位说话人的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape `(S, T)`，[§15.5](15_target-extraction-diarization.md#sec-15-5)），单写帧级日志时文献亦用 $k$，与 STFT $[k,\\ell]$ 同现时改记 $c$ 或 $s$；视听管线正滞后与逐帧视觉置信度门控权重（[§15.6](15_target-extraction-diarization.md#sec-15-6)）",
-      "summary": "第 c 位说话人的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape (S, T)，§15.5），单写帧级日志时文献亦用 k，与 STFT [k,ℓ] 同现时改记 c 或 s；视听管线正滞后与逐帧视觉置信度门控权重（§15.6）",
+      "symbol": "$\\gamma_{c,\\ell}$，$m_{c,\\ell}^{\\mathrm{tar}}$，$m_{c,\\ell}^{\\mathrm{int}}$；$\\Delta t_{\\mathrm{av}}, \\alpha_\\ell$（专题Ⅳ）",
+      "plain": "gamma c, ， m c, tar ， m c, int ； Delta t av , alpha （专题Ⅳ）",
+      "meaning": "第 $c$ 位说话人在第 $\\ell$ 帧的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape `(S, T)`，[§15.5](15_target-extraction-diarization.md#sec-15-5)），单写帧级日志时文献亦用 $k, t$，与 STFT $[k,\\ell]$ 同现时改记 $c, \\ell$ 或 $s, \\ell$；视听管线正滞后与逐帧视觉置信度门控权重（[§15.6](15_target-extraction-diarization.md#sec-15-6)）",
+      "summary": "第 c 位说话人在第 ℓ 帧的 TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（shape (S, T)，§15.5），单写帧级日志时文献亦用 k, t，与 STFT [k,ℓ] 同现时改记 c, ℓ 或 s, ℓ；视听管线正滞后与逐帧视觉置信度门控权重（§15.6）",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -546,10 +546,10 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$z_u, \\vec{z}_u, \\vec{z}_{-u}, \\mathbf{F}_u$（专题Ⅱ DANSE）",
-      "plain": "z u, z u, z -u , F u （专题Ⅱ DANSE）",
-      "meaning": "节点 $u$ 的本地压缩广播信号：单路 $Q=1$ 时为标量 $z_u=\\vec{f}_u^H\\vec{x}_u$，一般 $Q$ 维时为 $\\vec{z}_u=\\mathbf{F}_u^H\\vec{x}_u$（压缩矩阵 $\\mathbf{F}_u$ shape `(M_u, Q)`）；$\\vec{z}_{-u}$ 拼接其余 $U-1$ 个远端节点广播（[§13.5](13_distributed-enhancement.md#sec-13-5)、[§13.9](13_distributed-enhancement.md#sec-13-9)）",
-      "summary": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (Mu, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播（§13.5、§13.9）",
+      "symbol": "$z_u, \\vec{z}_u, \\vec{z}_{-u}, \\mathbf{F}_u, \\mathbf{P}_u$（专题Ⅱ DANSE）",
+      "plain": "z u, z u, z -u , F u, P u （专题Ⅱ DANSE）",
+      "meaning": "节点 $u$ 的本地压缩广播信号：单路 $Q=1$ 时为标量 $z_u=\\vec{f}_u^H\\vec{x}_u$，一般 $Q$ 维时为 $\\vec{z}_u=\\mathbf{F}_u^H\\vec{x}_u$（压缩矩阵 $\\mathbf{F}_u$ shape `(M_u, Q)`）；$\\vec{z}_{-u}$ 拼接其余 $U-1$ 个远端节点广播；$\\mathbf{P}_u=\\mathbf{F}_u\\mathbf{G}_u^{-1}$ 为树形 TI-DANSE 归一化发送矩阵（[§13.5](13_distributed-enhancement.md#sec-13-5)、[§13.9](13_distributed-enhancement.md#sec-13-9)、[§13.11](13_distributed-enhancement.md#sec-13-11)）",
+      "summary": "节点 u 的本地压缩广播信号：单路 Q=1 时为标量 z_u=f_uᴴx_u，一般 Q 维时为 z_u=F_uᴴx_u（压缩矩阵 F_u shape (Mu, Q)）；z_(-u) 拼接其余 U-1 个远端节点广播；P_u=F_uG_u⁻¹ 为树形 TI-DANSE 归一化发送…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -576,8 +576,8 @@
     {
       "symbol": "$l$, $m$（球谐阶次与度数）",
       "plain": "l , m （球谐阶次与度数）",
-      "meaning": "球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的全局统一阶次 $l\\ge 0$ 与度数 $-l\\le m\\le l$，截断至 $L$ 阶共 $(L+1)^2$ 个模态；统一用 $l$ 记球谐阶次，与离散采样下标 $n$ 明确区分（[§18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[§5.8](05_beamforming.md#sec-5-8)、[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
-      "summary": "球谐函数 Y_l,m 与球贝塞尔/汉克尔函数 j_l,y_l,h_l⁽²⁾ 的全局统一阶次 l≥ 0 与度数 -l≤ m≤ l，截断至 L 阶共 (L+1)² 个模态；统一用 l 记球谐阶次，与离散采样下标 n 明确区分（§18.6.2、§5.8、§14.2）",
+      "meaning": "球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的全局统一阶次 $l\\ge 0$ 与度数 $-l\\le m\\le l$；第 14 章将 HOA 最高阶数记为 $N$（共 $(N+1)^2$ 通道），并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$（共 $(L+1)^2$ 模态）；统一用 $l$ 记球谐阶次，与离散采样下标 $n$ 明确区分（[§18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[§5.8](05_beamforming.md#sec-5-8)、[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
+      "summary": "球谐函数 Y_l,m 与球贝塞尔/汉克尔函数 j_l,y_l,h_l⁽²⁾ 的全局统一阶次 l≥ 0 与度数 -l≤ m≤ l；第 14 章将 HOA 最高阶数记为 N（共 (N+1)² 通道），并将 L 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 L（共 (L+1)²…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -588,17 +588,17 @@
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$b_l(\\kappa R)$（专题Ⅲ球阵模态）",
-      "plain": "b l( kappa R) （专题Ⅲ球阵模态）",
-      "meaning": "半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重（shape `(L+1, F)`）；开球全向阵在 $\\kappa R=\\pi$ 处出现 $b_0^{\\mathrm{open}}(\\pi)=0$ 零陷，刚性球由 $h_l^{(2)\\prime}(\\kappa R)$ 消除正实轴零点（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
-      "summary": "半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape (L+1, F)）；开球全向阵在 κ R=π 处出现 b_0^(open)(π)=0 零陷，刚性球由 h_l^((2)prime)(κ R) 消除正实轴零点（§14.2）",
+      "symbol": "$b_l(\\kappa R)$，$\\lambda_{\\mathrm{reg}}$（专题Ⅲ球阵模态）",
+      "plain": "b l( kappa R) ， lambda reg （专题Ⅲ球阵模态）",
+      "meaning": "半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重（shape `(N+1, F)`，第 14 章将 HOA 最高阶数记为 $N$ 并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$）；开球全向阵在 $\\kappa R=\\pi$ 处出现 $b_0^{\\mathrm{open}}(\\pi)=0$ 零陷，刚性球由 $h_l^{(2)\\prime}(\\kappa R)$ 消除正实轴零点；$\\lambda_{\\mathrm{reg}}$ 为 Tikhonov 径向均衡正则参数，代码记 $\\beta$（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
+      "summary": "半径 R 球面阵列在 SN3D 口径下的第 l 阶径向模态权重（shape (N+1, F)，第 14 章将 HOA 最高阶数记为 N 并将 L 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 L）；开球全向阵在 κ R=π 处出现 b_0^(open)(π)=0 零陷，刚…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
-      "symbol": "$\\vec{n}_{\\mathrm{src}}, \\vec{u}$；$\\vec{I}_a, \\vec{I}_r$，$E, \\psi$（专题Ⅲ DirAC）",
-      "plain": "n src , u ； I a, I r ， E, psi （专题Ⅲ DirAC）",
-      "meaning": "声源入射方向单位向量 $\\vec{n}_{\\mathrm{src}}$、三维声学质点振速相量 $\\vec{u}$（shape `(3,)`），以及有功/无功声强、声能密度与扩散度；平均能量满足 $0<\\bar E<\\infty$ 时，$\\psi=1-\\|\\bar{\\vec I}_a\\|_2/(c\\bar E)\\in[0,1]$（[§14.4](14_spatial-wearable-arrays.md#sec-14-4)）",
-      "summary": "声源入射方向单位向量 n_src、三维声学质点振速相量 u（shape (3,)），以及有功/无功声强、声能密度与扩散度；平均能量满足 0<Ē<∞ 时，ψ=1-‖Ī_a‖_2/(cĒ)∈[0,1]（§14.4）",
+      "symbol": "$\\vec{n}_{\\mathrm{src}}, \\vec{u}$；$\\vec{I}_a, \\vec{I}_r$，$E, \\psi$；$\\vec{r}_E$（专题Ⅲ DirAC / HOA）",
+      "plain": "n src , u ； I a, I r ， E, psi ； r E （专题Ⅲ DirAC / HOA）",
+      "meaning": "声源入射方向单位向量 $\\vec{n}_{\\mathrm{src}}$、三维声学质点振速相量 $\\vec{u}$（shape `(3,)`），以及有功/无功声强、声能密度与扩散度；平均能量满足 $0<\\bar E<\\infty$ 时，$\\psi=1-\\|\\bar{\\vec I}_a\\|_2/(c\\bar E)\\in[0,1]$；$\\vec{r}_E$ 为 Gerzon 能量矢量，用于 HOA $\\max\\text{-}r_E$ 解码加权（[§14.4](14_spatial-wearable-arrays.md#sec-14-4)）",
+      "summary": "声源入射方向单位向量 n_src、三维声学质点振速相量 u（shape (3,)），以及有功/无功声强、声能密度与扩散度；平均能量满足 0<Ē<∞ 时，ψ=1-‖Ī_a‖_2/(cĒ)∈[0,1]；r_E 为 Gerzon 能量矢量，用于 HOA max-r_E 解码加权…",
       "anchor": "16_appendix-symbols-math.html#sec-16-1"
     },
     {
@@ -2168,8 +2168,8 @@
         "GSS"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。专题Ⅳ §15.5 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 m_c,t^(tar)",
-      "full": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。[专题Ⅳ §15.5](15_target-extraction-diarization.md#sec-15-5) 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 $m_{c,t}^{\\mathrm{tar}}$",
+      "summary": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。专题Ⅳ §15.5 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 m_c,ℓ^(tar)",
+      "full": "会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。[专题Ⅳ §15.5](15_target-extraction-diarization.md#sec-15-5) 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 $m_{c,\\ell}^{\\mathrm{tar}}$",
       "links": [
         {
           "label": "专题Ⅳ §15.5",
@@ -2204,8 +2204,8 @@
         "HOA"
       ],
       "category": "波束形成与阵列度量",
-      "summary": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至 L 阶共 (L+1)² 个模态以提升空间分辨率（专题Ⅲ §14.2）",
-      "full": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至 $L$ 阶共 $(L+1)^2$ 个模态以提升空间分辨率（[专题Ⅲ §14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
+      "summary": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 W 与三个一阶正交偶极分量 X,Y,Z（ACN 序 [W,Y,Z,X]），高阶全景声（HOA）扩展至更高阶数以提升空间分辨率——第 14 章将 HOA 最高阶数记为 N（共 (N+1)² 通道），并将 L 保留给扬声器数量，单节推导或第 5 章亦…",
+      "full": "全景声用球谐基函数展开三维局部声场：一阶全景声（FOA）含零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$（ACN 序 $[W,Y,Z,X]$），高阶全景声（HOA）扩展至更高阶数以提升空间分辨率——第 14 章将 HOA 最高阶数记为 $N$（共 $(N+1)^2$ 通道），并将 $L$ 保留给扬声器数量，单节推导或第 5 章亦记最高阶为 $L$（[专题Ⅲ §14.2](14_spatial-wearable-arrays.md#sec-14-2)）",
       "links": [
         {
           "label": "专题Ⅲ §14.2",

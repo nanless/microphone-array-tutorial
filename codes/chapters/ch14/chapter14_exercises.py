@@ -560,6 +560,7 @@ def main(argv: list[str] | None = None) -> int:
         EXERCISES,
         run_experiments,
         argv=raw_argv,
+        chapter_label_en="Chapter 14: Spatial Audio Capture & Wearable Arrays",
     )
 
 

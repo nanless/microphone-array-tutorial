@@ -192,8 +192,10 @@ DEFAULT_I18N: dict[str, dict[str, str]] = {
         "track.stub.advanced": "进阶推导与工程细节已折叠（{tier}）· 点击展开",
         "track.stub.deep": "深度数学与边界专题已折叠（{tier}）· 点击展开",
         "track.stub.collapse": "收起该进阶区块",
-        "conv.btn": "防撞速查",
-        "conv.title": "高危约定与符号防撞抽屉",
+        "conv.btn": "符号约定",
+        "conv.title": "符号约定与高危防撞抽屉",
+        "sidebar.hide": "收起侧栏",
+        "sidebar.show": "展开侧栏",
         "conv.filter": "筛选规范、符号或陷阱…",
         "conv.tab.polarity": "坐标与极性",
         "conv.tab.rules": "N1–N7 规范",
@@ -252,6 +254,7 @@ DEFAULT_I18N: dict[str, dict[str, str]] = {
         "audio.raw_toggle": "原文件下载与原生播放器（{n} 条）",
         "audio.file_fallback": "当前为 file:// 离线模式，浏览器阻止 Web Audio 解码本地 WAV；已回退原生播放器。运行 python3 scripts/serve_site.py 打开 http://127.0.0.1 即可启用 15 ms 无缝切轨、实时语谱图与盲听对比。",
         "audio.shortcut_hint": "快捷键：1–9 无缝切轨 · 空格 播放/暂停 · 拖拽波形框选循环区间",
+        "audio.canvas_placeholder": "点击「播放」实时解码波形与语谱图 · 数字键 1–9 切轨",
         "audio.blind_banner": "盲听模式已开启：轨道顺序与名称已随机洗牌。切换试听并可标记偏好，完成后点击「揭晓轨道」。",
         "audio.blind_revealed": "盲听揭晓结果",
     },
@@ -282,6 +285,8 @@ DEFAULT_I18N: dict[str, dict[str, str]] = {
         "track.stub.collapse": "Collapse section",
         "conv.btn": "Conventions",
         "conv.title": "Conventions & Sign Guard Drawer",
+        "sidebar.hide": "Hide Sidebar",
+        "sidebar.show": "Show Sidebar",
         "conv.filter": "Filter rules, symbols, or pitfalls…",
         "conv.tab.polarity": "Frames & Signs",
         "conv.tab.rules": "N1–N7 Rules",
@@ -340,6 +345,7 @@ DEFAULT_I18N: dict[str, dict[str, str]] = {
         "audio.raw_toggle": "WAV Downloads & Native Players ({n})",
         "audio.file_fallback": "Running over file:// — browser blocks Web Audio decoding of local WAVs; fell back to native players. Run python3 scripts/serve_site.py to unlock 15 ms seamless A/B switching, live spectrogram, and Blind A/B.",
         "audio.shortcut_hint": "Keys: 1–9 switch tracks · Space play/pause · Drag canvas to loop region",
+        "audio.canvas_placeholder": "Click Play to decode waveform & spectrogram · Keys 1–9 switch tracks",
         "audio.blind_banner": "Blind A/B active: tracks shuffled with anonymous labels. Compare and optionally pick a favorite, then click Reveal Tracks.",
         "audio.blind_revealed": "Blind A/B Reveal",
     },
@@ -1025,7 +1031,7 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 is_real
                 or site_prefix in ("../assets/real_audio_clinic", "../assets/readme/cases/locata", "real_audio")
             )
-            entries[site_path] = _clean_finite({
+            entry_obj: dict[str, object] = {
                 "path": site_path,
                 "folder": site_prefix,
                 "file": filename,
@@ -1044,7 +1050,14 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 "is_real": real_flag,
                 "origin": str(origin_txt)[:200] if origin_txt else "",
                 "limits": str(limits_txt)[:280] if limits_txt else "",
-            })
+            }
+            for tkey in ("title_zh", "title_en"):
+                tval = rec.get(tkey)
+                if isinstance(tval, str) and tval.strip():
+                    cleaned_title = clean_math_preview(tval.strip())
+                    cleaned_title = re.sub(r"(\d+(?:\.\d+)?)\s*\u2218", r"\1°", cleaned_title)
+                    entry_obj[tkey] = cleaned_title
+            entries[site_path] = _clean_finite(entry_obj)
 
         files_field = data.get("files")
         if isinstance(files_field, list):
@@ -1085,6 +1098,7 @@ def build_audio_index(root: Path) -> dict[str, object]:
                     if isinstance(gobj, dict) and gobj.get("group"):
                         groups_by_id[str(gobj["group"])] = gobj
             sources_map = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+            clinic_primary_chapter = {"G10": "ch13"}
             for clip in data["clips"]:
                 if not isinstance(clip, dict) or not clip.get("file"):
                     continue
@@ -1092,7 +1106,9 @@ def build_audio_index(root: Path) -> dict[str, object]:
                 grp = str(clip.get("group") or default_group)
                 gobj = groups_by_id.get(grp)
                 ch_list = clip.get("chapters")
-                if isinstance(ch_list, list) and ch_list:
+                if grp in clinic_primary_chapter:
+                    ch_code = clinic_primary_chapter[grp]
+                elif isinstance(ch_list, list) and ch_list:
                     first_ch = str(ch_list[0])
                     ch_code = first_ch if first_ch.startswith("ch") else f"ch{first_ch}"
                 else:

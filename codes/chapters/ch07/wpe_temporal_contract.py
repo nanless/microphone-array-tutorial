@@ -175,7 +175,13 @@ DEMO_CASES = {
 
 def main(argv: list[str] | None = None) -> int:
     from codes.chapters.ch00.cli_summary import run_chapter_cli
-    return run_chapter_cli("第 7 章（WPE 在线/离线时间契约演示）", DEMO_CASES, report, argv)
+    return run_chapter_cli(
+        "第 7 章（WPE 在线/离线时间契约演示）",
+        DEMO_CASES,
+        report,
+        argv,
+        chapter_label_en="Chapter 7 (WPE Online/Offline Temporal Contract Demo)",
+    )
 
 
 if __name__ == "__main__":

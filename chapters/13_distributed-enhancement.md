@@ -6,6 +6,8 @@
 
 ## 第 13 章：分布式麦克风协同增强
 
+> **双轨阅读提示**：本章无标小节构成核心主干，顺着“集中式 MWF → 压缩投影与无损条件 → 白噪与相关噪手算 → 顺序 DANSE → 带宽/时钟/丢包落地”走完全程。标有 `[★★ 进阶选读]` 或 `[★★★ 专题深化]` 的小节收拢了分块顺序收敛证明、基底对齐与稀疏异步反例、白化 GEVD、DASF 统一框架与 TI-dMWF，首遍可跳过，按需深入。
+
 <a name="sec-13-1"></a>
 
 ### 13.1 多个节点为何要交换声音
@@ -114,7 +116,9 @@ J_u(\vec w)&=\mathbb{E}\big[|d_u-\vec w^H\vec x|^2\big]\\
 
 中间两项 $\vec w^H\vec r_{xd_u}$ 与 $\vec r_{xd_u}^H\vec w$ 互为共轭标量，相加后化为两倍实部 $2\operatorname{Re}(\vec w^H\vec r_{xd_u})$。无论 $\vec w$ 是全局最优解、迭代中途的近似权重，还是远端广播突变后尚未重算的陈旧权重，只要把实际生效的全局权重代入式(13-3)，都能得到准确的真实均方误差。
 
-当全局观测协方差严格正定（$\mathbf R_{xx} \succ 0$）时，对式(13-3)关于共轭权重 $\vec w^*$ 求 Wirtinger 梯度（推导细则见[第 0 章 §0.4.1](00_math-foundations.md#sec-0-4-1)及[附录 A §16.3](16_appendix-symbols-math.md#sec-16-3)），得到 $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$。令梯度为零，导出唯一的集中式维纳—霍夫正规方程、最优权重 $\vec w_u^\star$ 以及最小均方误差下界 $J_u^\star$：
+先看一维实标量抛物线的直觉：若只有单通道 $x$（方差 $R > 0$）、互相关 $r$，代价 $J(w) = \phi_d - 2rw + Rw^2$ 就是一条开口向上的抛物线，求导 $J'(w) = 2Rw - 2r = 0$ 得到唯一谷底 $w^\star = r / R$ 与最小误差 $J^\star = \phi_d - r^2 / R$。
+
+把这一步推广到复数 $M$ 维：当全局观测协方差严格正定（$\mathbf R_{xx} \succ 0$）时，对式(13-3)关于共轭权重 $\vec w^*$ 求 Wirtinger 梯度（推导细则见[第 0 章 §0.4.1](00_math-foundations.md#sec-0-4-1)及[附录 A §16.3](16_appendix-symbols-math.md#sec-16-3)），得到 $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$。令梯度为零，导出唯一的集中式维纳—霍夫正规方程、最优权重 $\vec w_u^\star$ 以及最小均方误差下界 $J_u^\star$：
 
 $$\begin{aligned}
 \mathbf R_{xx}\vec w_u^\star&=\vec r_{xd_u},\qquad
@@ -225,7 +229,33 @@ L_u=M_u+(U-1)Q,\\
 \mathbf T_u\in\mathbb{C}^{M\times L_u}.
 \end{gathered}\tag{13-7}$$
 
-矩阵 $\mathbf T_u$ 的块结构很直观：前 $M_u$ 列在节点 $u$ 的行块填入单位阵 $\mathbf I_{M_u}$（本地通道直通），后 $(U - 1)Q$ 列在各远端节点 $v$ 的行块依次填入 $\mathbf F_v$，其余块全为零。这里 $\mathbf T_u^H\vec x$ 只是把 $M$ 维全局信号降维到节点 $u$ 可见的 $L_u$ 维输入，并不会还原远端各支原始麦克风的波形。
+矩阵 $\mathbf T_u$ 的块结构很直观：前 $M_u$ 列在节点 $u$ 的行块填入单位阵 $\mathbf I_{M_u}$（本地通道直通），后 $(U - 1)Q$ 列在各远端节点 $v$ 的行块依次填入 $\mathbf F_v$，其余块全为零。以最简单的两节点网络为例，节点 $1$ 的压缩投影矩阵就是 $2 \times 2$ 分块模板：
+
+$$\mathbf T_1 =
+\begin{bmatrix}
+\mathbf I_{M_1} & \mathbf 0 \\
+\mathbf 0 & \mathbf F_2
+\end{bmatrix}
+\in\mathbb{C}^{(M_1+M_2)\times(M_1+Q)},
+\qquad
+\mathbf T_1^H\vec x =
+\begin{bmatrix}
+\vec x_1 \\
+\mathbf F_2^H\vec x_2
+\end{bmatrix}
+=\begin{bmatrix}
+\vec x_1 \\
+\vec z_2
+\end{bmatrix}.$$
+
+这里 $\mathbf T_u^H\vec x$ 只是把 $M$ 维全局信号降维到节点 $u$ 可见的 $L_u$ 维输入，并不会还原远端各支原始麦克风的波形。图 167 把 $3$ 节点本地压缩广播与无线带宽节省画成直观对照。
+
+![图167：3节点 DANSE 本地压缩广播拓扑、有效全局权重与无线带宽节省对比](../figures/fig167_danse_compression_broadcast.png)
+
+读图 167 可以一次看清压缩协作的机制与收益：
+
+- **子图 (a) $3$ 节点压缩广播与有效全局权重**：节点 $2$ 与节点 $3$ 各自把本地多路麦克风压缩为单路标量 $z_2 = \vec f_2^H\vec x_2$、$z_3 = \vec f_3^H\vec x_3$ 对外广播；节点 $1$ 将本地 $\vec x_1$ 与两路压缩流拼成 $\tilde{\vec x}_1$ 求解局部权重 $\vec h_1$，等效于在全网通道上施加全局权重 $\vec w_{1,\mathrm{eff}} = \mathbf T_1\vec h_1$。
+- **子图 (b) 全网无线通信带宽开销对比**：集中式全通道传输的广播总路数 $UM_u$ 随每节点麦数线性飙升，而单路 DANSE 广播始终锁定在 $U = 3$ 路；当每节点配 $M_u = 8$ 支麦时，全网带宽开销直降 $87.5\%$。
 
 固定同一组广播矩阵、同一频点与同一统计窗口，将 $\tilde{\vec x}_u = \mathbf T_u^H\vec x$ 代入二阶矩定义，得到节点 $u$ 的局部协方差 $\tilde{\mathbf R}_u \in \mathbb{C}^{L_u \times L_u}$、局部互相关向量 $\tilde{\vec r}_u \in \mathbb{C}^{L_u \times 1}$ 以及 $L_u$ 维局部维纳正规方程：
 
@@ -399,7 +429,7 @@ J_1^\star=\frac{8}{69}\approx 0.116.$$
 - 它对目标说话人 $s$ 的响应为 $\frac{1}{2} \times 2 + 2 \times (-\frac{1}{2}) = 0$——**目标语音被彻底相消为零，监听 $p_2$ 只能听见纯噪声。**
 - 它与本地第 $1$ 路噪声 $n_1$ 的互相关高达 $(1/2)\times(1/5) + 2\times(4/5) = 1.7$——**与本地干扰噪声高度相关。**
 
-物理上，这路不含目标语音的组合 $p_2$ 正扮演了[第 5 章广义旁瓣相消器（GSC）](05_beamforming.md)中**分布式阻塞矩阵纯噪声参考支路**的角色：远端用零陷挡住说话人，提炼出干净干扰探针传给本地，供本地精准对消 $x_1$ 中的同源噪声。把最优远端权重 $[11, -24]^\top$ 沿“纯目标匹配方向”与“纯阻塞噪声参考方向”正交分解：
+物理上，回到会议桌现场就能秒懂这个机制：节点 $1$ 紧挨发言人，而节点 $2$ 的麦 $3$、麦 $4$ 恰好靠在空调出风口旁。组合 $p_2$ 用零陷把发言人挡在门外，让麦 $3$、麦 $4$ 化身一台专职**空调噪声探针**，把纯净的同源风声参考传回节点 $1$，供节点 $1$ 精准对消 $x_1$ 中的干扰——它正是[第 5 章广义旁瓣相消器（GSC）](05_beamforming.md)中**分布式阻塞矩阵纯噪声参考支路**的化身。把最优远端权重 $[11, -24]^\top$ 沿“纯目标匹配方向”与“纯阻塞噪声参考方向”正交分解：
 
 $$\begin{bmatrix}11\\-24\end{bmatrix}
 =8\begin{bmatrix}2\\-\tfrac{1}{2}\end{bmatrix}
@@ -416,7 +446,26 @@ $$\tilde{\mathbf R}_1=
 17 & 17 & 1853
 \end{bmatrix}.$$
 
-节点 $1$ 解出局部权重 $\vec h_1^\star = [25, 4, 1]^\top / 69$，折算回全局恰好恢复集中式最优解 $[25, 4, 11, -24]^\top / 69$ 与最小 MSE $8/69$（若将广播向量先除以 $69$，第 $3$ 接收系数同步放大 $69$ 倍，有效全局权重完全不变）。剩下的问题是：节点 $2$ 事先并不知道跨节点噪声相关性，它如何自动摸索出 $[11, -24]^\top$？下一节的 DANSE 算法正是答案。
+节点 $1$ 解出局部权重 $\vec h_1^\star = [25, 4, 1]^\top / 69$，折算回全局恰好恢复集中式最优解 $[25, 4, 11, -24]^\top / 69$ 与最小 MSE $8/69$（若将广播向量先除以 $69$，第 $3$ 接收系数同步放大 $69$ 倍，有效全局权重完全不变）。
+
+图 168 进一步展示了白噪声与强空间相关干扰下，远端压缩广播维数 $r$ 的无损边界；下方的真实音频听诊室（G10）则让读者亲耳听见这一协同收益。
+
+![图168：分布式压缩维数边界：白噪声单路无损等价与强相关干扰增维恢复](../figures/fig168_distributed_dim_boundary.png)
+
+读图 168 可以抓住分布式压缩维数的两条分界线：
+
+- **子图 (a) 不相关白噪声**：单路标量压缩（$r = 1$，绿色圆圈线）与集中式全网 $8$ 麦 MWF（蓝色实线）完全重合（误差 $0.00\,\mathrm{dB}$），比仅用本地 $4$ 麦稳定高出约 $3\,\mathrm{dB}$。
+- **子图 (b) 强空间相关干扰**：存在 $Q = 2$ 个强相关干扰时，只广播 $r = 1$ 或 $r = 2$ 路都卡在 $5.0\,\mathrm{dB}$；广播维数扩至 $r = 1 + Q = 3$ 路以覆盖“目标 + 两个干扰”子空间后，输出 SINR 跃升至集中式最优上限 $10.9\,\mathrm{dB}$，与 $r = 4$ 全通道回传持平。
+
+**真实分布式协同听诊室（G10，16 kHz / 3.6 s，同组共增益导出）**：在真实普通话女声叠加强机械/风扇噪声与真实多麦房间底噪的 $3$ 节点场景中，先听单麦被风扇轰鸣淹没的原始录音，再对比本地 $2$ 麦独立降噪与 $3$ 节点 DANSE 单路广播协同：
+
+| 试听音频（点击播放） | 处理模式 | 实测输出 SNR | 听感要点 |
+|---|---|---:|---|
+| 1. [节点 1 单麦原始拾音](../assets/real_audio_clinic/audio/g10_node1_raw.wav) | 节点 1 单麦直接拾音 | **$-5.76\,\mathrm{dB}$** | 节点 1 紧邻风扇/机械噪声源，女声几乎被低中频轰鸣淹没 |
+| 2. [仅本地节点 2 麦独立 MWF](../assets/real_audio_clinic/audio/g10_local_node_only.wav) | 仅靠本地 $2$ 麦独立滤波 | **$+19.98\,\mathrm{dB}$** | 较单麦提升 $25.74\,\mathrm{dB}$，但空间自由度受限，机械轰鸣仍明显残留 |
+| 3. [3 节点 DANSE 协同输出](../assets/real_audio_clinic/audio/g10_danse_coop.wav) | 远端两节点各仅广播 $1$ 路 | **$+29.25\,\mathrm{dB}$** | 较本地 $2$ 麦再升 **$9.27\,\mathrm{dB}$**（较单麦净升 $35.01\,\mathrm{dB}$），相关机械噪联合消净、女声清晰浮现 |
+
+剩下的问题是：节点 $2$ 事先并不知道跨节点噪声相关性，它如何自动摸索出 $[11, -24]^\top$？下一节的 DANSE 算法正是答案。
 
 <a name="sec-13-9"></a>
 
@@ -509,7 +558,7 @@ $$\begin{aligned}
 
 ### 13.10 顺序、同时、松弛与异步的保证分别是什么
 
-#### 固定精确统计的顺序收敛
+#### 固定精确统计的顺序收敛 [★★★ 专题深化]
 
 在 §13.9 的白噪声算例里，顺序 DANSE 三步就到达终点；而在 §13.8 的跨节点相关噪声中，两节点存在噪声耦合，需要多轮交替逼近。Bertrand 与 Moonen 在 [Part I §III-B 与 §IV-B](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf) 中证明了顺序更新的全局收敛性，下面在单源单路广播模型（$Q = S = 1$）下用分块矩阵完整拆解其证明。
 
@@ -579,7 +628,7 @@ $$\begin{aligned}
 
 这种做法存在耦合风险：节点 $1$ 假设节点 $2$ 继续发送旧广播 $\vec f_2^i$，与此同时节点 $2$ 假设节点 $1$ 继续发送旧广播 $\vec f_1^i$。当两者同时上线新广播的一刻，彼此求解时依赖的远端输入全都变了——如同两人在走廊迎面让路时同时朝同一侧跨步。
 
-因此，各节点分块各自最优并不自动保证同时切换一定稳定下降。[E13-14](#e13-14) 将用一个简单的 $3 \times 3$ 对称正定 Jacobi 迭代发散反例，直观演示这一代数机理。
+因此，各节点分块各自最优并不自动保证同时切换一定稳定下降。例如在 $3 \times 3$ 对称正定耦合矩阵（主对角 $1$、非对角 $0.9$）上做无松弛 Jacobi 同时替换（$\alpha = 1$），误差按放大因子 $-1.8$ 剧烈震荡发散，迭代分量依次跳出 $1 \to -0.8 \to 2.44 \to -3.392 \to \cdots$；只有把步长压到 $\alpha = 1/2 < 5/7$ 后才平稳收敛（完整推导见 [E13-14](#e13-14)）。
 
 为了阻尼同时更新的震荡，工程上常引入步长 $0 < \alpha_i \le 1$，把旧本地广播权重与刚求出的新局部权重 $\vec f_{u,\mathrm{new}}$ 做凸混合（简化松弛更新）：
 
@@ -590,34 +639,43 @@ $$\begin{aligned}
 
 使用式(13-13)时，实现文档须写清接收系数 $\vec g_u$ 是否同步松弛，以及实时输出采用哪一版系数。在本章四麦相关噪声锚点上，$\alpha_i = 1$ 与 $\alpha_i = 0.5$ 在数值上都能收敛，但“固定步长小于 $1$”本身并不能在理论上保证任意病态矩阵下的全局收敛。
 
-#### 有证明的松弛版本多了一步优化
+图 169 把顺序轮询、同时更新、基底对齐松弛（$rS$-DANSE$^+$）与异步更新（$rA$-DANSE$^+$）四种协议的收敛行为与稳定性边界并排对照。
 
-为什么直接把旧广播与新解线性相加的式(13-13)难以给出一般收敛证明？单看标量广播（$Q = 1$）就能明白：把广播向量 $\vec f_u^i$ 乘上 $-1$ 或任意非零复相位因子，它张成的压缩子空间完全不变；可如果新解 $\vec f_{u,\mathrm{new}}$ 恰好与旧向量反相，按式(13-13)等权相加就会相互抵消，把有效方向抹平。
+![图169：分布式 DANSE 四种更新协议的超额均方误差收敛轨迹与稳定性条件](../figures/fig169_danse_update_convergence.png)
+
+读图 169 可以一眼区分四类更新协议的脾气：
+
+- **子图 (a) 收敛轨迹**：顺序轮询（蓝色实线）单调逼近集中式最优；强耦合下的无松弛同时更新（红色虚线，$\alpha = 1$）因双向同步切换发生过冲振荡发散；引入基底对齐与递减步长的 $rS$-DANSE$^+$（绿点划线）和 $rA$-DANSE$^+$（橙点线）均稳步收敛。
+- **子图 (b) 四类协议要点**：卡片概括了每次激活节点数、并发冲突风险、基底对齐要求与样本时钟前提，便于对照后文定理选型。
+
+#### 有证明的松弛版本多了一步优化 [★★ 进阶选读]
+
+为什么直接把旧广播与新解线性相加的式(13-13)难以给出一般收敛证明？看一个一维标量小例就能立刻明白：假设旧广播恰好带负号 $z^{\mathrm{old}} = -s$，而本轮新解指向正号 $z^{\mathrm{new}} = +s$——两者张成的是一模一样的一维子空间；可若直接取半步混合 $\frac{1}{2}(-s) + \frac{1}{2}(+s) = 0$，有效方向当场抵消归零。只有先求一个对齐因子 $G_{uu} = -1$ 把旧广播翻回 $+s$，再做混合才能保住子空间。
 
 > **多源矩阵记号速览（$Q$ 路广播，衔接 §13.11）**
-> - **本地滤波与压缩矩阵**：单源向量 $\vec f_u$ 推广为粗体矩阵 $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$，即全局权重矩阵 $\mathbf W_u \in \mathbb{C}^{M \times Q}$ 的本地分块（部分文献记 $\mathbf W_{uu}$），§13.11 树形规范化发送矩阵记作 $\mathbf P_u \in \mathbb{C}^{M_u \times Q}$。
-> - **$Q$ 路压缩广播流**：节点 $u$ 将本地观测 $\vec x_u$（部分文献记 $\vec y_u$）压缩为 $\vec z_u = \mathbf F_u^H\vec x_u \in \mathbb{C}^{Q \times 1}$（规范化形式写 $\vec z_u = \mathbf P_u^H\vec x_u$），第 $i$ 轮全网拼接为 $\vec z^i = [(\vec z_1^i)^\top, \ldots, (\vec z_U^i)^\top]^\top \in \mathbb{C}^{UQ \times 1}$。
+> - **本地滤波与压缩矩阵**：全连接 DANSE 全程统一使用粗体 $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$ 表示节点 $u$ 的本地压缩矩阵（单源即 $\vec f_u$，部分文献记 $\mathbf W_{uu}$）；仅在 §13.11 树形 TI-DANSE 中另引入逆归一化发送矩阵 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1} \in \mathbb{C}^{M_u \times Q}$。
+> - **$Q$ 路压缩广播流**：全连接节点 $u$ 将本地观测 $\vec x_u$（部分文献记 $\vec y_u$）压缩为 $\vec z_u = \mathbf F_u^H\vec x_u \in \mathbb{C}^{Q \times 1}$，第 $i$ 轮全网拼接为 $\vec z^i = [(\vec z_1^i)^\top, \ldots, (\vec z_U^i)^\top]^\top \in \mathbb{C}^{UQ \times 1}$。
 > - **多通道目标与接收组合矩阵**：节点 $u$ 待恢复的 $Q$ 路参考目标记为 $\vec d_u \in \mathbb{C}^{Q \times 1}$，对应多通道目标矩阵 $\mathbf D$ 或 §13.11 的 $\mathbf B_u$（$Q = 1$ 时即标量 $d_u$）；下游节点 $v$ 作用于 $\vec z_u$ 的组合矩阵记为 $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$。
 
 下面进一步说明多路广播的基底不变性，以及 Bertrand 与 Moonen 在 **$rS$-DANSE$^+$**（[Part II §IV-B](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)）中如何用子空间基底对齐消除抵消风险。
 
 从几何上看，一组线性压缩流真正传给全网的不是某几个特定坐标数字，而是这 $Q$ 列向量张成的**子空间**。只要在发送端对这 $Q$ 路流做任意可逆的线性混洗（如旋转、缩放或换号），接收端只需做逆混洗就能还原一模一样的增强波形——这正是松弛平均前必须先对齐坐标系的根源。
 
-回看 §13.5 有效全局权重 $\mathbf W_{v,\mathrm{eff}}$ 的分块乘法规则：节点 $u$ 发送 $Q$ 路流 $\vec z_u = \mathbf P_u^H\vec x_u$，下游节点 $v$ 用组合矩阵 $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$ 合成 $\mathbf G_{v,u}^H\vec z_u = (\mathbf P_u\mathbf G_{v,u})^H\vec x_u$。
+回看 §13.5 有效全局权重 $\mathbf W_{v,\mathrm{eff}}$ 的分块乘法规则：节点 $u$ 发送 $Q$ 路流 $\vec z_u = \mathbf F_u^H\vec x_u$，下游节点 $v$ 用组合矩阵 $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$ 合成 $\mathbf G_{v,u}^H\vec z_u = (\mathbf F_u\mathbf G_{v,u})^H\vec x_u$。
 
-据此可以直接验证**广播基底不变性**：将压缩矩阵 $\mathbf P_u \in \mathbb{C}^{M_u \times Q}$ 右乘任意可逆 $\mathbf Q_u \in \mathbb{C}^{Q \times Q}$ 得 $\tilde{\mathbf P}_u = \mathbf P_u\mathbf Q_u$，并令下游组合矩阵取 $\tilde{\mathbf G}_{v,u} = \mathbf Q_u^{-1}\mathbf G_{v,u}$，使线性算子 $\tilde{\mathbf G}_{v,u}^H = \mathbf G_{v,u}^H\mathbf Q_u^{-H}$ 右吸 $\mathbf Q_u^{-H}$：
+据此可以直接验证**广播基底不变性**：将压缩矩阵 $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$ 右乘任意可逆 $\mathbf Q_u \in \mathbb{C}^{Q \times Q}$ 得 $\tilde{\mathbf F}_u = \mathbf F_u\mathbf Q_u$，并令下游组合矩阵取 $\tilde{\mathbf G}_{v,u} = \mathbf Q_u^{-1}\mathbf G_{v,u}$，使线性算子 $\tilde{\mathbf G}_{v,u}^H = \mathbf G_{v,u}^H\mathbf Q_u^{-H}$ 右吸 $\mathbf Q_u^{-H}$：
 
 $$\begin{aligned}
 \tilde{\vec z}_u
-&=\tilde{\mathbf P}_u^H\vec x_u
- =(\mathbf P_u\mathbf Q_u)^H\vec x_u
+&=\tilde{\mathbf F}_u^H\vec x_u
+ =(\mathbf F_u\mathbf Q_u)^H\vec x_u
  =\mathbf Q_u^H\vec z_u,\\
 \tilde{\mathbf G}_{v,u}^H\tilde{\vec z}_u
 &=\big(\mathbf G_{v,u}^H\mathbf Q_u^{-H}\big)\big(\mathbf Q_u^H\vec z_u\big)
  =\mathbf G_{v,u}^H\vec z_u.
 \end{aligned}$$
 
-两行等式清楚表明：右乘可逆 $\mathbf Q_u$ 不改变列空间 $\operatorname{range}(\tilde{\mathbf P}_u) = \operatorname{range}(\mathbf P_u)$。下游节点把 $\mathbf Q_u^{-H}$ 吸收进组合算子 $\mathbf G_{v,u}^H$ 后，有效全局权重分块 $\tilde{\mathbf P}_u\tilde{\mathbf G}_{v,u} = \mathbf P_u\mathbf Q_u\mathbf Q_u^{-1}\mathbf G_{v,u} = \mathbf P_u\mathbf G_{v,u}$ 与物理输出均保持完全不变。
+两行等式清楚表明：右乘可逆 $\mathbf Q_u$ 不改变列空间 $\operatorname{range}(\tilde{\mathbf F}_u) = \operatorname{range}(\mathbf F_u)$。下游节点把 $\mathbf Q_u^{-H}$ 吸收进组合算子 $\mathbf G_{v,u}^H$ 后，有效全局权重分块 $\tilde{\mathbf F}_u\tilde{\mathbf G}_{v,u} = \mathbf F_u\mathbf Q_u\mathbf Q_u^{-1}\mathbf G_{v,u} = \mathbf F_u\mathbf G_{v,u}$ 与物理输出均保持完全不变。
 
 为了在松弛混合前把旧压缩矩阵 $\mathbf F_u^i$ 对齐到本轮新解 $\mathcal F_u(\{\mathbf F_v^i\})$ 的目标坐标系，$rS$-DANSE$^+$ 让节点 $u$ 先在仅包含广播流的空间求解 $UQ$ 维辅助 LMMSE 问题。设 $\mathbf R_{xx}\succ 0$，且本轮每个压缩矩阵 $\mathbf F_v^i$ 均列满秩，则广播协方差 $\mathbf R_{zz,i}$ 可逆。
 
@@ -660,7 +718,7 @@ $$\begin{gathered}
 
 对照原论文阅读时可记一下字母对应：原文用 $J, K, Q$ 依次表示节点数、广播路数与源数，对应本章的 $U, Q, S$，因此原文的 $K = Q$ 在本章记作 $Q = S$。
 
-#### 异步更新仍需样本时间轴
+#### 异步更新仍需样本时间轴 [★★★ 专题深化]
 
 $rA$-DANSE$^+$ 允许各节点在不同的时刻更新滤波参数。[原论文定理 IV.2](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) 沿用前述统计和全局步长条件，式(33)要求每个节点更新无穷多次，脚注 8 要求参与融合的音频采样时刻同步。下面这个算例表明，按式(35)使用全局步长时，允许任意稀疏的更新时刻会留下一个收敛漏洞。
 
@@ -716,11 +774,17 @@ $$\mathbf A=\begin{bmatrix}
 
 在无环**树形拓扑**中，基础通信原语是**逐跳同样本求和（in-network sum）**：各节点生成 $Q$ 维向量 $\vec z_u$，先自叶向根逐层累加（up-cast）得到全网总和 $\vec z_{\mathrm{sum}} = \sum_{v=1}^U \vec z_v$，再自根向叶分发（down-cast）；每个节点减去自身的 $\vec z_u$，就获得其余节点之和 $\vec z_{-u,\mathrm{sum}} = \vec z_{\mathrm{sum}} - \vec z_u$。
 
-例如三节点链 $1 \leftrightarrow 2 \leftrightarrow 3$ 选节点 $2$ 为根，仅用 $2(U - 1) = 4$ 条有向消息即可让每个节点获得其余节点之和。前提是所有相加数据包严格对齐同一采样时刻，不能把不同帧混加在一起。
+拿三节点链 $1 \leftrightarrow 2 \leftrightarrow 3$（根为节点 $1$，同帧标量 $z_1 = 1, z_2 = 2, z_3 = 3$）口算一遍消息流就能看透：上行两跳 $3 \to 2$ 发 $3$、$2 \to 1$ 发 $2 + 3 = 5$，根节点算出总和 $1 + 5 = 6$；下行两跳沿 $1 \to 2 \to 3$ 传回 $6$，各节点减去自身后立刻拿到其余节点之和 $5, 4, 3$——仅用 $2(U - 1) = 4$ 条有向消息，前提是所有相加数据包严格对齐同一采样时刻（[E13-16](#e13-16)）。
 
-需要分清：**树上消息求和本身还不等于完整的拓扑无关 DANSE（TI-DANSE）**。全连接网络允许节点 $u$ 为每个邻居单独配置接收矩阵，而树上求和把所有远端流合并成了同一个 $Q$ 维向量 $\vec z_{-u,\mathrm{sum}}$，局部维数降为 $M_u + Q$。
+图 170 把全连接完全图、星形中心汇聚与树形 TI-DANSE 三种拓扑的通信链路、跳数与局部维数放在一起对比。
 
-为让各节点的发送流能直接相加，Szurley、Bertrand 与 Moonen 在 TI-DANSE（*IEEE TSIPN* 3(1)，2017 / [技术报告 15-87 §III–IV](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)）中引入了**发送端逆变换规范化**：记节点 $u$ 的本地滤波块为 $\mathbf F_u$（原文记作 $\mathbf W_{uu}$）、作用于邻居总和的可逆接收矩阵为 $\mathbf G_u \in \mathbb{C}^{Q \times Q}$，构造发送压缩矩阵 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$。从局部输出中提出公因子 $\mathbf G_u^H$ 即可验证坐标对齐：
+![图170：无线声学传感器网络三种拓扑的链路带宽、跳数延迟与局部维数对照](../figures/fig170_wasn_topology_comm_latency.png)
+
+需要分清：**树上消息求和本身还不等于完整的拓扑无关 DANSE（TI-DANSE）**。全连接网络允许节点 $u$ 为每个邻居单独配置接收矩阵，而树上求和把所有远端流合并成了同一个 $Q$ 维向量 $\vec z_{-u,\mathrm{sum}}$，局部维数恒定为 $M_u + Q$。
+
+先看单路标量（$Q = 1$）下如何把本地项和邻居总和塞进同一把尺子：把局部输出中的非零接收标量 $g_u^*$ 提作公因子，得 $\hat d_u = \vec f_u^H\vec x_u + g_u^*\sum_{v\ne u} z_v = g_u^*\bigl((\vec f_u / g_u)^H\vec x_u + \sum_{v\ne u} z_v\bigr)$——发送端把本地权重除以 $g_u$ 再广播，本地贡献就能直接和邻居总和相加。
+
+推广到多路广播（$Q \ge 1$），Szurley、Bertrand 与 Moonen 在 TI-DANSE（*IEEE TSIPN* 3(1)，2017 / [技术报告 15-87 §III–IV](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)）中把标量除法推广为**发送端逆变换规范化**：记节点 $u$ 的本地滤波块为 $\mathbf F_u$（原文记作 $\mathbf W_{uu}$）、作用于邻居总和的可逆接收矩阵为 $\mathbf G_u \in \mathbb{C}^{Q \times Q}$，构造发送压缩矩阵 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$。从局部输出中提出公因子 $\mathbf G_u^H$ 即可验证坐标对齐：
 
 $$\begin{aligned}
 \hat{\vec d}_u
@@ -737,7 +801,7 @@ $$\begin{aligned}
 
 令 $\vec z_u = \mathbf P_u^H\vec x_u$ 恰好将节点 $u$ 的本地贡献映入与邻居总和 $\sum_{v\ne u}\vec z_v$ 一致的 $Q$ 维全局坐标系，从而支持树上直接累加。[E13-16](#e13-16) 核验了树上路由与断边影响；工程部署还需配合生成树重建与统计过渡。
 
-**自组网节点动态掉线与重连时的协方差维数重构。** 在全连接 $U$ 节点自组网中，节点 $u$ 围绕 $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$ 维护 $L_u \times L_u$ 局部总协方差 $\tilde{\mathbf R}_{xx, u}$ 与噪声协方差 $\tilde{\mathbf R}_{nn, u}$。
+**掉线缩维与重连热启动（自组网协方差动态重构）。** 在全连接 $U$ 节点自组网中，节点 $u$ 围绕 $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$ 维护 $L_u \times L_u$ 局部总协方差 $\tilde{\mathbf R}_{xx, u}$ 与噪声协方差 $\tilde{\mathbf R}_{nn, u}$。
 
 当远端节点 $q$（$q \ne u$）掉线离网时，存活节点无需重置全网，只需删去对应 $\vec z_q$ 的 $Q$ 行与 $Q$ 列，抽取 $(L_u - Q)$ 阶正定主子阵 $\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}$ 与 $\tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$，并构造缩维目标协方差 $\tilde{\mathbf R}_{ss, u}^{\mathrm{red}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{red}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$（或局部 GEVD 低秩重构）。
 
@@ -747,7 +811,7 @@ $$\vec h_u^{\mathrm{red}} = \big(\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}\big)^{
 
 这能保留其余存活节点的已收敛统计，得到剩余固定压缩空间内的最优解（两节点网络即平稳回退到本地 $M_u$ 麦 MWF），避免了 §13.15 中“缺包补零导致增益塌陷或矩阵秩亏”的问题。需要注意，删除掉线节点只给出剩余固定压缩空间内的最优解；若要逼近剩余全部原始通道的集中式最优，存活节点的广播方向仍需继续自适应调整。
 
-当节点 $q$ 重连或有新节点加入时，存活节点按分块对角热启动将协方差扩维至 $(L_u + Q) \times (L_u + Q)$：
+当节点 $q$ 重连或有新节点加入时，就像给刚进会议室的新同事先安排一张**零权重旁听席**——入座瞬间不打断正在发言的成员，等听熟大家节奏后再正式参与。存活节点按分块对角热启动将协方差扩维至 $(L_u + Q) \times (L_u + Q)$：
 
 $$\begin{aligned}
 \tilde{\mathbf R}_{xx, u}^{\mathrm{new}}
@@ -768,7 +832,7 @@ $$\begin{aligned}
 
 ### 13.12 GEVD与近年的扩展：每种方法究竟改变哪一步
 
-#### 白化把噪声度量变成欧氏度量
+#### 白化把噪声度量变成欧氏度量 [★★ 进阶选读]
 
 在 §13.3 中，求解维纳正规方程 $\mathbf R_{xx}\vec w_u = \vec r_{xd_u}$ 依赖目标协方差 $\mathbf R_{ss}$ 的估计（$\vec r_{xd_u} = \mathbf R_{ss}\vec e_{r_u}$）。若简单用语音段估计的 $\hat{\mathbf R}_{xx}$ 减去静音段估计的 $\hat{\mathbf R}_{nn}$，有限快拍涨落既可能产生违背物理意义的负特征值，也会把本应只有低秩 $S$ 维的目标协方差污染成满秩矩阵。
 
@@ -811,7 +875,7 @@ $$\begin{aligned}
 
 取出第 $r_u$ 行（即 $\vec w_u = \mathbf W_{\mathrm{GEVD}}\vec e_{r_u}$）便是参考通道 $r_u$ 的 GEVD-MWF 权重（推导见 [Serizel 等 2014 与 Hassani 等 2016 §III 式(9)～(17)](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)）。若截断秩 $S$ 小于真实目标维数，被舍弃方向上的语音分量也会随之损失。
 
-此外需区分“估计传感器声像 $c_u s$”与“估计未加声道增益的干源 $s$”。哪怕只有单通道 $x = 2s + n$（$\phi_s = 1, \sigma_n^2 = 1$），总功率特征值均为 $\lambda_1 = 5$：恢复声像 $d = 2s$ 直接乘 $1 - 1/\lambda_1 = 4/5$，而估计干源 $s$（$\mathbb{E}[x s^*] = 2$）须乘 $2/5$。广义特征值只反映信噪比，不替设计者选定参考尺度。
+此外需区分“估计传感器声像 $c_u s$”与“估计未加声道增益的干源 $s$”。用最简的一维标量算例即可验算 GEVD 增益公式：设单通道 $x = 2s + n$（$\phi_s = 1, \sigma_n^2 = 1$），则 $R_{nn} = 1$、$R_{ss} = 4$、$R_{xx} = 5$，广义特征值 $\lambda_1 = R_{xx}/R_{nn} = 5$。恢复声像 $d = 2s$ 直接乘 $1 - 1/\lambda_1 = 1 - 1/5 = 4/5$（恰等于直接维纳增益 $R_{ss}/R_{xx} = 4/5$），而估计干源 $s$（$\mathbb{E}[x s^*] = 2$）须乘 $2/5$。广义特征值只反映信噪比，不替设计者选定参考尺度。
 
 #### 一个可手算的小例子
 
@@ -822,7 +886,11 @@ $$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix}.
 
 **路线 1（式(13-6)直接求解）**：$\mathbf R_{nn}^{-1}$ 主对角元为 $4/3$、非对角元为 $-2/3$，右乘 $\vec a = [1, 2]^\top$ 得 $\mathbf R_{nn}^{-1}\vec a = [0, 2]^\top$。于是全局信噪比 $q = \vec a^\top\mathbf R_{nn}^{-1}\vec a = 4$，两个广义特征值为 $\lambda_1 = 1 + q = 5$ 与 $\lambda_2 = 1$。估计干源 $s$ 的最优权重为 $[0, 2/5]^\top$，最小 MSE 为 $1/5 = 0.2$。
 
-**路线 2（Cholesky 三角白化）**：数值代码通常将 $\mathbf R_{nn}$ 做下三角分解 $\mathbf R_{nn} = \mathbf L\mathbf L^H$，左乘 $\mathbf L^{-1}$ 白化观测，白化总协方差写作 $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$。因为下三角阵 $\mathbf L$ 非厄米，右端必须乘共轭转置逆 $\mathbf L^{-H} = (\mathbf L^H)^{-1}$，特征向量映回原坐标时同样乘 $\mathbf L^{-H}$。逐项计算如下：
+**路线 2（Cholesky 三角白化）**：数值代码通常将 $\mathbf R_{nn}$ 做下三角分解 $\mathbf R_{nn} = \mathbf L\mathbf L^H$，左乘 $\mathbf L^{-1}$ 白化观测，白化总协方差写作 $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$。
+
+为何它与式(13-18)的对称平方根白化 $\mathbf C = \mathbf R_{nn}^{-1/2}\mathbf R_{xx}\mathbf R_{nn}^{-1/2}$ 具有完全相同的广义特征值？令 $\mathbf U = \mathbf L^{-1}\mathbf R_{nn}^{1/2}$，核验 $\mathbf U\mathbf U^H = \mathbf L^{-1}\mathbf R_{nn}\mathbf L^{-H} = \mathbf I$ 可知 $\mathbf U$ 为酉矩阵，因此 $\tilde{\mathbf C} = \mathbf U\mathbf C\mathbf U^H$ 是一次酉相似变换，全部特征值严格不变。
+
+因为下三角阵 $\mathbf L$ 非厄米，右端与坐标回映均须乘共轭转置逆 $\mathbf L^{-H} = (\mathbf L^H)^{-1}$：
 
 $$\begin{aligned}
 \mathbf L&=\begin{bmatrix}
@@ -856,7 +924,7 @@ $$\begin{aligned}
 
 更进一步，KU Leuven 团队提出的**分布式自适应信号融合（Distributed Adaptive Signal Fusion，DASF）**框架把 DANSE、分布式 MVDR、线性约束最小方差（Linearly Constrained Minimum Variance，LCMV）、分布式 PCA、分布式 GEVD 与分布式典型相关分析（Canonical Correlation Analysis，CCA）统一进了同一个子空间投影优化母体。
 
-#### DASF统一框架：压缩子空间何时对约束滤波同样无损
+#### DASF统一框架：压缩子空间何时对约束滤波同样无损 [★★★ 专题深化]
 
 除无约束均方误差 $J_u(\vec w)$ 外，语音增强与多传感器融合还常求解 MVDR、最大信噪比（主广义特征向量）、PCA、CCA 以及带干扰零陷的 LCMV 波束形成。Musluoglu 等提出的 **DASF** 框架（*IEEE TSP* vol. 71，2023）把这些看似不同的算法统一成一套通用迭代模板。
 
@@ -921,7 +989,7 @@ $$\begin{aligned}
 
 同时应区分分布式阵列处理的两大范式：DANSE、DASF 与分布式 GSC 属于**信号广播（signal-broadcast）**范式；另一分支是以**扩散最小均方（Diffusion LMS）**（Cattivelli 与 Sayed，2010；Sayed，2014）和平均一致性算法为代表的**参数融合（parameter-fusion）**范式。参数融合假定各节点都能看到针对同一全局参数 $\vec\theta$ 的完整回归向量，适合噪声谱平均或 DOA 共识；而波形级语音增强中各节点只握有局部通道 $\vec x_u$，不交换压缩波形或复谱就无法构成跨节点空间内积 $\vec w^H\vec x$。
 
-#### TI-dMWF：一次发现与估计需要不同的源模型
+#### TI-dMWF：一次发现与估计需要不同的源模型 [★★★ 专题深化]
 
 除了通过多轮迭代逼近最优子空间的 DANSE 家族，能否仅靠**有限趟树上传递**就一次性算出集中式 MWF？**TI-dMWF**（[2026 预印本 §2～3](https://arxiv.org/html/2607.05561v1)）给出了一条非迭代代数路线，但它要求**全局/严格局部源二分模型**。
 
@@ -961,7 +1029,7 @@ $$\begin{aligned}
 
 观察上表的“时刻三”就能发现一类极易隐蔽的在线失配：哪怕说话人与背景噪声完全平稳，只要远端把广播增益放大 $2$ 倍，接收端收到的这路广播方差就会骤增为 $4$ 倍，它与本地通道的互谱也会变为 $2$ 倍。
 
-新旧协方差在各自坐标系下都是合法的正定矩阵，但若不经转换就用遗忘因子直接平均，送入求解器的便是一锅坐标错位的混合统计——求解器不会报错，物理输出却必然多出额外失真。
+新旧协方差在各自坐标系下都是合法的正定矩阵，但若不经转换就用遗忘因子直接平均，送入求解器的便是一锅坐标错位的混合统计——求解器不会报错，物理输出却必然多出额外失真。例如在两通道等方差模型上将远端增益翻倍后直接各取一半平均，混合矩阵依然严格正定（零报警），却把真实物理均方误差从 $1/3$ 隐蔽推高至 $329/961$（平白增加 $26/2883 \approx 0.00902$，完整手算见 [E13-18](#e13-18)）。
 
 只要前后两版局部观测向量 $\vec y$ 与 $\vec y'$ 满足**已知可逆线性变换** $\vec y' = \mathbf C\vec y$（例如增益缩放或满秩基底旋转），而待保护的物理参考目标 $d' = d$ 保持不变，记局部协方差 $\mathbf R = \mathbb{E}[\vec y\vec y^H]$、局部互相关向量 $\vec p = \mathbb{E}[\vec y d^*]$ 与局部接收权重 $\vec h$。由期望的线性性，旧统计与权重须按如下坐标变换律同步搬移到新坐标系：
 
@@ -1083,21 +1151,23 @@ $$\begin{aligned}
 
 在帧移为 $H$ 点的 STFT 域，若两路已经粗对齐，且帧内漂移引起的相位变化可以忽略，第 $\ell$ 帧复谱近似满足 $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$。
 
-沿用全书与式(13-2)一致的互谱约定 $\hat\Gamma_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$，跨节点互谱每推进一帧沿**正向**旋转相位 $+2\pi f_k \varepsilon H / f_s$。取相隔 $L$ 帧的共轭相干乘积 $P_k[\ell] = \hat\Gamma_{12}[k, \ell + L]\,\hat\Gamma_{12}^*[k, \ell]$，静态声学相位与 $\tau_0$ 严格抵消，仅留下与频率 $f_k$ 成正比的线性相位斜坡：
+沿用全书与式(13-2)一致的互谱约定，为避免与下文三维弥散场相干函数 $\Gamma_{uv}(f)$ 混记，此处跨节点互谱记作 $\hat G_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$。跨节点互谱每推进一帧沿**正向**旋转相位 $+2\pi f_k \varepsilon H / f_s$。取相隔 $L$ 帧的共轭相干乘积 $P_k[\ell] = \hat G_{12}[k, \ell + L]\,\hat G_{12}^*[k, \ell]$，静态声学相位与 $\tau_0$ 严格抵消，仅留下与频率 $f_k$ 成正比的线性相位斜坡：
 
 $$\begin{aligned}
-\hat\Gamma_{12}[k,\ell]
+\hat G_{12}[k,\ell]
 &=\hat{\mathbb{E}}\big[X_1[k,\ell]\,X_2^*[k,\ell]\big],\\
 \Delta\phi_k
 &=+2\pi f_k\frac{\varepsilon H}{f_s},\\
 P_k[\ell]
-&=\hat\Gamma_{12}[k,\ell+L]\,\hat\Gamma_{12}^*[k,\ell]
+&=\hat G_{12}[k,\ell+L]\,\hat G_{12}^*[k,\ell]
 \propto\exp\!\left(+\mathrm{j}2\pi f_k\frac{\varepsilon L H}{f_s}\right).
 \end{aligned}\tag{13-23}$$
 
-实现式(13-23)需核对两项约束。第一是**共轭符号约定**：在 $\hat\Gamma_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$ 下，$\varepsilon > 0$ 给出正相位斜率；例如取 $f_s = 16\,\mathrm{kHz}$、$\varepsilon = +100\,\mathrm{ppm}$、$f_k = 2\,\mathrm{kHz}$、$H = 128$、$L = 10$，可得 $\arg P_k \approx +0.1005\,\mathrm{rad}$。若代码改用反向共轭 $\hat{\mathbb{E}}[X_1^* X_2]$ 却未配套取反，送入重采样器反而会把频偏放大一倍。
+实现式(13-23)需核对两项约束。第一是**共轭符号约定**：在 $\hat G_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$ 下，$\varepsilon > 0$ 给出正相位斜率；例如取 $f_s = 16\,\mathrm{kHz}$、$\varepsilon = +100\,\mathrm{ppm}$、$f_k = 2\,\mathrm{kHz}$、$H = 128$、$L = 10$，可得 $\arg P_k \approx +0.1005\,\mathrm{rad}$。若代码改用反向共轭 $\hat{\mathbb{E}}[X_1^* X_2]$ 却未配套取反，送入重采样器反而会把频偏放大一倍。
 
-第二是**逐频主值相位的无卷绕条件**：要使最高分析频率 $f_{\max}$（常取 $f_s / 2$）跨越 $L$ 帧的相位增量留在 $(-\pi, \pi)$ 内，须满足 $|\varepsilon| L H f_{\max} / f_s < 1/2$。例如 $|\varepsilon| = 100\,\mathrm{ppm}$ 且 $f_{\max} = f_s / 2$ 时，须控制 $L H < 10^4$ 点。直接用复数寻峰时可容许个别频点发生主值卷绕，见 [E13-21](#e13-21)。
+第二是**逐频主值相位的无卷绕条件与静音质心偏漂**：要使最高分析频率 $f_{\max}$（常取 $f_s / 2$）跨越 $L$ 帧的相位增量留在 $(-\pi, \pi)$ 内，须满足 $|\varepsilon| L H f_{\max} / f_s < 1/2$（例如 $|\varepsilon| = 100\,\mathrm{ppm}$ 时控制 $L H < 10^4$ 点）。
+
+直接用复数寻峰可容许个别频点卷绕，但仍须配语音活动门控：若两段窗口的静音分布不对称（如前段语音质心在帧 $29.5$、后段在帧 $269.5$），实际语音间距会从名义 $B = 200$ 帧拉长到 $240$ 帧，无门控平均会把 $+100\,\mathrm{ppm}$ 错估成 $+120.1\,\mathrm{ppm}$（$+20\%$ 偏差），而联合活动门控可把误差稳压在 $0.35\,\mathrm{ppm}$ 以内（详见 [E13-21](#e13-21)）。
 
 基于式(13-23)的相干漂移机理，盲 SRO 估计与会议评测基准的主流路线归纳如下：
 
@@ -1143,6 +1213,15 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 - **第一个正号（读指针 $+m_\ell$）**：$\varepsilon > 0$ 时 $m_\ell$ 每增 $1$ 跳过 $1$ 个多余样本，$\varepsilon < 0$ 时每减 $1$ 回退 $1$ 点，把大跨度整数漂移直接消在缓冲区读取处。
 - **第二个正号（相位因子 $+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell$）**：$\Delta_\ell = \delta(\ell) - m_\ell > 0$ 时说明整数滑移还落后 $\Delta_\ell$ 点，正号相位把波形继续向前微调；若四舍五入使 $m_\ell > \delta(\ell)$（滑移略微超前），$\Delta_\ell < 0$ 会自动令指数变负，把相位平稳拉回，精确抵消残余相位滞后 $e^{-\mathrm{j}\frac{2\pi k}{N}\Delta_\ell}$。
 
+编写 SRO 估计与补偿代码时，可按以下四行双正号速查表一键核对符号，防止前后反号把漂移放大一倍：
+
+| 环节 | 表达式 | $\varepsilon > 0$（远端更快）时的符号约定 |
+|---|---|---|
+| 1. 相对频偏定义 | $\varepsilon = (f_{s,q} - f_s)/f_s$ | **正号**：每本地帧多积累 $\varepsilon H$ 个远端样本 |
+| 2. 跨帧互谱相位斜率 | $\hat G_{12} = \hat{\mathbb{E}}[X_1 X_2^*],\; \Delta\phi_k = +2\pi f_k\varepsilon H/f_s$ | **正号**：WACD 复内积匹配核取负指数 $e^{-\mathrm{j}\frac{2\pi k}{N}\tau}$ |
+| 3. 缓冲区整样本滑移 | $m_\ell = \operatorname{round}(\varepsilon\ell H)$，读指针 $+m_\ell$ | **正号**：跳过多采的整样本，消除大跨度漂移 |
+| 4. 频域分数相位补偿 | $\tilde X_q[k,\ell] = X_q^{(\mathrm{slip})}[k,\ell]\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$ | **正号**：$\Delta_\ell = \varepsilon\ell H - m_\ell \in [-0.5, 0.5]$ 自动追平余量 |
+
 代入一组典型参数即可直观感受跳变与回拉：取 $f_s = 16\,\mathrm{kHz}$、$N = 512$、$H = 256$、$\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，考察 $k = 64$（$f_k = 2\,\mathrm{kHz}$）：第 $\ell = 10$ 帧累积漂移 $\delta(10) = 0.256$ 点，故 $m_{10} = 0$、$\Delta_{10} = +0.256$，频域乘以正相移 $+\frac{2\pi\cdot 64}{512}(+0.256) = +0.064\pi \approx +0.201\,\mathrm{rad}$（$+11.52^\circ$）。
 
 推进到第 $\ell = 20$ 帧时 $\delta(20) = 0.512$ 点，此时 $m_{20} = +1$（读指针前移跳过 $1$ 点），余量翻负为 $\Delta_{20} = -0.488$，频域相移自动转为 $-\,0.122\pi \approx -0.383\,\mathrm{rad}$（$-21.96^\circ$），把多跳的 $0.488$ 点顺滑拉回。
@@ -1164,9 +1243,9 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 
 在独立设备临时组网的真实录音中，软件只能拿到各设备各自时钟录下的波形。若声源在观测段内位置固定，传播时差近似恒定，隔一段音频估计一次相对时差 $d_i$，其随参考样本序号 $n_i$ 的变化斜率便是相对频偏 $\varepsilon = (f_d - f_s)/f_s$ 的估计。
 
-**互谱共轭符号与逆 DFT 峰值方向的衔接。** 前文式(13-23)沿用全书互谱 $\hat\Gamma_{12}[k] = \hat{\mathbb{E}}[X_1[k]X_2^*[k]] \propto e^{+\mathrm{j}\frac{2\pi k}{N} D}$（$D = \tau_0 f_s + \varepsilon n > 0$ 表示远端更快、需从远端更靠后的索引读取），因此 WACD 搜索使用**负指数**匹配核 $\sum_k \hat\Gamma_{12}[k] e^{-\mathrm{j}\frac{2\pi k}{N} d}$ 才能在 $d = +D > 0$ 处取峰。
+**互谱共轭符号与逆 DFT 峰值方向的衔接。** 前文式(13-23)沿用全书互谱 $\hat G_{12}[k] = \hat{\mathbb{E}}[X_1[k]X_2^*[k]] \propto e^{+\mathrm{j}\frac{2\pi k}{N} D}$（$D = \tau_0 f_s + \varepsilon n > 0$ 表示远端更快、需从远端更靠后的索引读取），因此 WACD 搜索使用**负指数**匹配核 $\sum_k \hat G_{12}[k] e^{-\mathrm{j}\frac{2\pi k}{N} d}$ 才能在 $d = +D > 0$ 处取峰。
 
-而在标准 GCC-PHAT 时域逆变换实现中，逆 DFT（如 NumPy `irfft`）内置**正指数**核 $e^{+\mathrm{j}\frac{2\pi k}{N} d}$。为使 `irfft` 输出的相关峰同样落在**正横坐标** $d = +D > 0$（与第 10 章 $\varepsilon = (f_d - f_s)/f_s > 0$ 同号），GCC-PHAT 输入须取共轭互谱 $\hat\Gamma_{21}[k] = X_2[k]X_1^*[k] = \hat\Gamma_{12}^*[k] \propto e^{-\mathrm{j}\frac{2\pi k}{N} D}$。
+而在标准 GCC-PHAT 时域逆变换实现中，逆 DFT（如 NumPy `irfft`）内置**正指数**核 $e^{+\mathrm{j}\frac{2\pi k}{N} d}$。为使 `irfft` 输出的相关峰同样落在**正横坐标** $d = +D > 0$（与第 10 章 $\varepsilon = (f_d - f_s)/f_s > 0$ 同号），GCC-PHAT 输入须取共轭互谱 $\hat G_{21}[k] = X_2[k]X_1^*[k] = \hat G_{12}^*[k] \propto e^{-\mathrm{j}\frac{2\pi k}{N} D}$。
 
 可见两者在符号上严格等价：核指数与互谱共轭同时取反，峰值坐标 $d = +D$ 保持不变。
 
@@ -1224,7 +1303,7 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 \mathrm{NMSE}_{\mathrm{PCM}}&=E_{\mathrm{PCM}}/P_{\mathrm{ref}}.
 \end{aligned}\tag{13-25}$$
 
-> **配套代码、合成试听音频与复现入口**：本章纯 NumPy 求解核位于 [`distributed.py`](../codes/chapters/ch13/core/distributed.py)、[`dasf_and_ptp.py`](../codes/chapters/ch13/core/dasf_and_ptp.py) 与 [`distributed_audio.py`](../codes/chapters/ch13/core/distributed_audio.py)（注意代码按行传入映射矩阵 $\mathbf B = \mathbf T^H$）。运行 `.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check` 可只读核验全部 $17$ 份 $16\,\mathrm{kHz}$ 确定性多音对照音频（用于隔离验证压缩方向、PCM16 链路、时钟插值与丢包回退，非自然语音盲分离）及 [`MANIFEST.json`](../codes/chapters/ch13/distributed_audio/MANIFEST.json)。
+> **配套代码、合成试听音频与复现入口**：本章纯 NumPy 求解核位于[分布式核心求解模块](../codes/chapters/ch13/core/distributed.py)、[DASF 与同步模块](../codes/chapters/ch13/core/dasf_and_ptp.py)与[分布式音频核模块](../codes/chapters/ch13/core/distributed_audio.py)（注意代码按行传入映射矩阵 $\mathbf B = \mathbf T^H$）。运行 `.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check` 可只读核验全部 $17$ 份 $16\,\mathrm{kHz}$ 确定性多音对照音频（用于隔离验证压缩方向、PCM16 链路、时钟插值与丢包回退，非自然语音盲分离；真实人声协同听诊组 G10 见 §13.8）及[独立音频清单](../codes/chapters/ch13/distributed_audio/MANIFEST.json)。
 >
 > 参考与混合观测：[节点1参考](../codes/chapters/ch13/distributed_audio/reference_node1.wav) ｜ [节点2参考](../codes/chapters/ch13/distributed_audio/reference_node2.wav) ｜ [四麦白噪混合](../codes/chapters/ch13/distributed_audio/array_white.wav) ｜ [四麦相关噪混合](../codes/chapters/ch13/distributed_audio/array_correlated.wav)。
 >
@@ -1548,9 +1627,9 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 
 本题构造了 DWACD 启发的双窗相位差法合成对照，专门验证互谱漂移斜率与已知活动门控的作用（不含原 DWACD 的相干归一化与递归状态；估计之后的插值重采样与缺包重连流程可回看[§13.15 的三部手机实录](#clock-recovery-recordings)）。
 
-**题目**：沿用 §13.15 式(13-23)的互谱符号约定 $\hat\Gamma_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$，设 $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$（$16\,\mathrm{ms}$），真实频偏 $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，静态时差 $\tau_0 = 1.75$ 样本。
+**题目**：沿用 §13.15 式(13-23)的互谱符号约定 $\hat G_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$，设 $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$（$16\,\mathrm{ms}$），真实频偏 $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，静态时差 $\tau_0 = 1.75$ 样本。
 
-取两段各长 $L_w = 100$ 帧、名义间距 $B = 200$ 帧（$3.2\,\mathrm{s}$）的分析段，在 $k \in [16, 128]$（$500$～$4000\,\mathrm{Hz}$）上用 $P[k] = \bar\Gamma_{12}^{(2)}[k]\big(\bar\Gamma_{12}^{(1)}[k]\big)^*$ 与复内积寻峰估计 $\hat\varepsilon$：
+取两段各长 $L_w = 100$ 帧、名义间距 $B = 200$ 帧（$3.2\,\mathrm{s}$）的分析段，在 $k \in [16, 128]$（$500$～$4000\,\mathrm{Hz}$）上用 $P[k] = \bar G_{12}^{(2)}[k]\big(\bar G_{12}^{(1)}[k]\big)^*$ 与复内积寻峰估计 $\hat\varepsilon$：
 
 （1）手算累积漂移 $\Delta n_{\mathrm{true}}$、相位斜率 $\alpha_{\mathrm{true}}$、端点相位与帧内漂移 $|\varepsilon| N$，并说明为何复内积寻峰不受 $k = 128$ 处 $2\pi$ 主值卷绕影响；（2）活动帧设相干宽带语音加独立底噪（$P_s = 100, P_n = 1$），非活动帧设不相关静音或突发噪，在固定种子 `13021`、$20$ 次重复下对比**联合活动门控双窗估计**与**无门控平均**在对称/非对称静音及突发噪声工况下的精度。
 
@@ -1610,4 +1689,4 @@ $$\widehat{\Delta n} = \arg\max_{\tau}\operatorname{Re}\!\left\{\sum_{k=16}^{128
 
 ---
 
-> 📄 本篇信息：配图 5 张 ｜ [回首页](00_overview.md)
+> 📄 本篇信息：配图 9 张 ｜ [回首页](00_overview.md)

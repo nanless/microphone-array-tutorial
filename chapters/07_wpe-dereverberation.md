@@ -6,37 +6,72 @@
 
 ## 7. 去混响（WPE）
 
-第 6 章讨论了扬声器播放信号耦合回麦克风所形成的声学回声。本章转向另一类由房间传播引起的干扰：声波在墙壁、天花板与家具之间反复反射形成的晚期混响拖尾。我们将重点推导工业界广泛采用的加权预测误差（Weighted Prediction Error，WPE）去混响算法。
+第 6 章讨论了扬声器播放信号耦合回麦克风所形成的声学回声。本章转向另一类由房间传播引起的干扰：声波在墙壁、天花板与家具之间反复反射形成的晚期混响拖尾。我们将重点推导工业界广泛采用的加权预测误差（Weighted Prediction Error，WPE）去混响算法，并在 [§7.6](#sec-7-6) 厘清“线性 AEC → WPE → 波束形成 → 残余非线性抑制（RES/NLP）”的前端级联顺序；多说话人混合分离、时频掩码估计与多路流集成则在[第 8 章](08_speech-separation.md)展开。
 
-[§7.6](#sec-7-6) 将进一步说明“线性 AEC → WPE → 波束形成 → 残余非线性抑制（RES/NLP）”的前端级联顺序；多说话人混合分离、时频掩码估计与多路流集成则在[第 8 章](08_speech-separation.md)展开。
+为避免初次阅读时陷入高阶矩阵推导，本章采用**单文件双轨导航**，你可以按需要分两遍通读：
 
-初读时，先用[§7.1](#sec-7-1) 的图 23 和算例 7-1 数出参与预测的历史帧，再看[§7.8](#sec-7-8) 如何把帧数换成毫秒。若要自己实现预测器，接着读[§7.2](#sec-7-2) 的单通道求解和[§7.3](#sec-7-3) 的多通道堆叠。只有在处理实时音频时，才需要进一步读[§7.4](#sec-7-4) 区分用旧权重输出与用新数据更新权重的时刻。
+| 阅读轨道 | 对应小节 | 本遍学习目标 |
+|---|---|---|
+| **第一轨 · 核心主干（首遍顺读）** | `§7.1` → `§7.2` → `§7.3` → `§7.4`（块在线、先验输出与三帧手算）→ `§7.5` → `§7.6`（级联顺序、失配边界与晚期谱方差单位）→ `§7.7` → `§7.8` → `§7.9` | 听懂混响与去混响听感差异，掌握延迟预测模型、单/多通道离线 WPE 推导、因果先验输出、`nara_wpe` 避坑、前级级联顺序与参数换算 |
+| **第二轨 · `[★★ 进阶选读]` 与 `[★★★ 专题深化]`（首遍可跳过）** | `§7.4`（复数 RLS-WPE Woodbury 递推与静音门控 `[★★]`）、`§7.6`（MINT/CR/倒谱 `[★★★]`、分布式源时刻对齐 `[★★]`、联合卷积波束 WPD `[★★]`） | 深入 $O(D^2)$ 递推与长静音防爆音、精确逆滤波的底噪代价、大间距阵列延迟对齐与 WPD 舒尔补等价定理 |
+
+> **阅读与复现提示**：本章开篇接入真实大会议室 5 段听诊音频（G06）与零安装交互页（[在线打开 WPE 实验室](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html) ｜ [本地离线打开](../assets/readme/lab/wpe-lab.html)），建议先听真声、拖动参数建立直觉再读推导。正文合成算例与单元测试采用固定种子的确定性对照以隔离单一机理，纯 NumPy 教学代码位于[第 7 章代码目录](../codes/chapters/ch07/)；开源源码走读、完整清单与复现细节集中收录于 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe) 与[练习及音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md#101-离线-wpe-稀疏回声与可预测周期目标反例主清单-7-wav关联-e07-01e07-03e07-13)。
 
 <a name="sec-7-1"></a>
 
 ### 7.1 问题、模型与直觉算例
 
-声学回声消除（Acoustic Echo Cancellation，AEC）可以直接利用已知的扬声器播放参考信号做自适应抵消。远场拾音中的去混响却没有说话人嘴边的干净干声作为参考，只能依靠麦克风自身的观测信号挖掘跨帧统计规律。
+在瓷砖浴室或空旷会议室里打电话，人声像蒙了一层湿毛巾，每个字后面都拖着嗡嗡的回荡感，这便是**混响拖尾发闷**；反过来走进贴满吸音棉的消声室，话音干脆却扁平生硬，缺乏空间自然度，这便是**消声室发干**。两者之间的分界线就在直达声到达后的约 $30$～$50\ \mathrm{ms}$：此前到达的稀疏早期反射会与直达声融合、提亮响度；此后密集涌来的晚期混响则会铺进下一个音节，把辅音边界彻底糊掉。
 
-与[第 5 章](05_beamforming.md)的单帧窄带波束形成相比，典型房间的混响时间 $T_{60}$ 常达数百毫秒，远超单帧 STFT 分析窗长（如 $32\ \mathrm{ms}$）。单帧空间滤波能压低偏离目标方向的弥散反射，却无法跨帧剥离沿目标方向迟到的历史残影，因此需要与跨帧时间线性预测形成“先跨帧去拖尾、再单帧定方向”的分工。
+声学回声消除（Acoustic Echo Cancellation，AEC）握有已知的扬声器播放参考信号做自适应抵消，远场去混响却没有说话人嘴边的干声参考，只能从麦克风自身的观测里挖掘跨帧规律。与[第 5 章](05_beamforming.md)单帧波束形成相比，真实房间混响时间 $T_{60}$ 往往长达数百毫秒，远超单帧 STFT 窗长（如 $32\ \mathrm{ms}$）；单帧波束能压低偏离方向的弥散反射，却剥不掉沿目标方向迟到的历史残影，因此需要先做跨帧时间去拖尾，再做单帧空间选方向。
 
-加权预测误差法（WPE）的核心思路非常直观：在短时傅里叶变换（Short-Time Fourier Transform，STFT）域，用过去的观测帧线性预测当前帧里的晚期混响拖尾，再将其从当前观测中减去。为避免把说话人本身的语音包络当成混响一并抵消，算法会在当前帧与预测历史之间留出保护延迟 $\Delta$，尽量保全直达声与有益的早期反射。
+加权预测误差法（WPE）的思路直截了当：在短时傅里叶变换（STFT）域，用过去多帧观测线性预测当前帧里的晚期拖尾并减去它；同时在当前帧与预测历史之间留出**保护延迟 $\Delta$**，避免把说话人自己的直达元音当成混响一并消掉。
+
+在看公式之前，先用一分钟试听下面这组**真实大会议室混响听诊室（G06）**。该组采用真实英文女声经 REVERB 2014 真实大会议室 8 麦 RIR 卷积生成，实测 $T_{60}=0.746\ \mathrm{s}$，采样率 $16\ \mathrm{kHz}$、时长 $3.6\ \mathrm{s}$，同组共增益导出，帮你一次听懂单麦上限、4 麦飞跃以及 $\Delta$ 过小的代价：
+
+- [干声参考：无混响原声（清晰干脆）](../assets/real_audio_clinic/audio/g06_dry_ref.wav)
+- [真实大会议室单麦混响：$T_{60}=0.746\ \mathrm{s}$，实测 SI-SDR `−17.14 dB`](../assets/real_audio_clinic/audio/g06_reverb_1mic.wav)
+- [单麦离线 WPE：$\Delta=3$ 帧 / $24\ \mathrm{ms}$，实测 SI-SDR `−16.00 dB`，净增 `+1.14 dB`](../assets/real_audio_clinic/audio/g06_wpe_1mic.wav)
+- [4 麦 MIMO-WPE：$\Delta=3$ 帧 / $24\ \mathrm{ms}$，实测 SI-SDR `−12.67 dB`，净增 `+4.47 dB`](../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav)
+- [保护间隔过小反例：$\Delta=1$ 帧 / $8\ \mathrm{ms}$，实测 SI-SDR `−18.62 dB`，元音发瘪](../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav)
+
+试听完同源 5 段真声，可以顺手对比 [§7.2 图 20](#fig-20) 的红框语谱图：单麦盲预测受限于单一路径自由度，仅能温和压低停顿区拖尾；一旦扩展为 4 麦 MIMO-WPE，跨通道历史联合预测立刻把真实混响语音的 SI-SDR 从 `-17.14 dB` 拉升到 `-12.67 dB`，拖尾大幅消退而音色饱满。若还想亲手体验参数红线，直接打开[在线盲去混响（WPE）实验室](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html)（[本地离线打开](../assets/readme/lab/wpe-lab.html)），拖动房间混响时间 $T_{60}$、预测抽头 $K$ 与保护间隔 $\Delta$，特别是把 $\Delta$ 拉到 $0$ 或 $1$ 帧，亲眼观察预测器吃掉直达元音的反例。
+
+<a id="fig-149"></a>![图149：房间脉冲响应三段切分与 WPE 保护延迟、预测抽头映射](../figures/fig149_rir_wpe_delay_taps.png)
+
+结合图 149 的上下两个面板，可以把上面的听感直接钉到时间轴和离散帧上（图中沿用部分文献的 $(k,\ell)$ 频点—帧下标，分别对应本章统一记号中的频点 $f$ 与帧号 $n$）：
+
+- **图 149(a)（房间脉冲响应三段切分）**：横轴为相对延迟时间（$\mathrm{ms}$），纵轴为归一化冲激幅度 $h(t)$。深绿主峰是直达声，紧跟其后的橙色区域是需保留的早期反射保护窗 $\Delta$，右侧蓝色密集指数衰减长尾（图中示意 $T_{60}=0.65\ \mathrm{s}$）才是 WPE 线性预测要剥离的目标；
+- **图 149(b)（离散帧保护窗与抽头排布）**：在帧移 $H=8\ \mathrm{ms}$ 下，当前帧左侧先空出 $\Delta=4$ 帧（$32\ \mathrm{ms}$）的橙色豁免保护区，再连续读取 $K=20$ 帧蓝色历史抽头参与预测。底部红框标出了最容易踩中的参数红线：一旦将 $\Delta$ 缩成 $1$ 帧（$8\ \mathrm{ms}$），最近抽头就会直接落进元音短时自相关区内，把直达人声当作混响一起减掉，正是上方 G06 第 5 段 SI-SDR 跌至 `-18.62 dB` 的物理成因。
 
 #### 最小术语与记号
 
+全章 STFT 复谱与时变谱功率方差统一采用离散帧索引与频点索引记号 **$(n,f)$** 与 **$\lambda_{nf}$**（单频点推导省略 $f$ 时简记为 $n$ 与 $\lambda_n$）；个别插图与外部文献以 $t$ 或 $\ell$ 标帧号、以 $k$ 标频点，读图时均就近注明对应关系。
+
 | 记号或术语 | 本章含义 |
 |---|---|
-| $X,E$ | 麦克风观测复谱与减去预测拖尾后的残差复谱；模型希望 $E$ 逼近早期语音，但不保证精确相等 |
-| $n,t$ | 两种常用的离散帧索引记号，均从 $0$ 开始计数，注意不要与时域波形采样点索引混淆 |
-| $f$ | 短时傅里叶变换（STFT）的离散频点索引；在单频点独立推导时常省略 $f$ |
+| $X(n,f),E(n,f)$ | 第 $n$ 帧第 $f$ 频点的麦克风观测复谱与减去预测拖尾后的残差复谱；模型希望 $E$ 逼近早期语音，但不保证精确相等 |
+| $n,f$ | 本章统一的零起始离散 STFT 帧索引与单边离散频点索引；注意与第 6 章时域采样点索引 $n$ 区分 |
 | $\Delta,K$ | 保护延迟（最近预测帧距当前帧的间隔）与预测滤波器阶数（使用的历史帧数），单位均为帧 |
-| $\lambda$ | 早期成分的时变谱功率方差，与复谱模平方 $\lvert E\rvert^2$ 同量纲 |
+| $\lambda_{nf}$ | 第 $n$ 帧第 $f$ 频点早期语音成分的时变谱功率方差（单频点简记 $\lambda_n$），与复谱模平方 $\lvert E\rvert^2$ 同量纲 |
 | $G,g$ | 线性预测滤波器系数；在同一 STFT 归一化尺度下无量纲 |
 | $\mathbf R,\vec r,\mathbf P$ | 逆功率加权的历史自相关矩阵、单通道互相关向量与多通道互相关矩阵；单通道为 $K\times K$ 与 $K\times 1$，多通道为 $MK\times MK$ 与 $MK\times M$ |
-| $\vec q_n,\vec q_t$ | 按滞后帧优先堆叠的 $D=MK$ 维多通道历史观测列向量（单通道 $M=1$ 时亦记为 $\vec x(n)$） |
+| $\vec q_n$ | 按滞后帧优先堆叠的 $D=MK$ 维多通道历史观测列向量（单通道 $M=1$ 时亦记为 $\vec x(n)$） |
 | $\alpha$ | 在线递推 WPE 的指数遗忘因子（$0<\alpha<1$），对应有效记忆窗长 $T_{\mathrm{eff}}\approx 1/(1-\alpha)$ 帧 |
-| $\mathbf\Psi_t$ | 在线 RLS-WPE 递推维护的逆相关矩阵 $\mathbf R_t^{-1}$，与阶数 $K$ 及互相关矩阵 $\mathbf P$ 区分 |
-| 对角加载、功率地板 | 分别以绝对加载 $\varepsilon=\alpha_{\mathrm{dl}}\operatorname{tr}(\mathbf R)/D$ 稳定求逆、以功率地板 $\lambda_{\min}$ 防止 $1/\lambda$ 除零溢出，二者不能互相替代 |
+| $\mathbf\Psi_n$ | 在线 RLS-WPE 递推维护的逆相关矩阵 $\mathbf R_n^{-1}$，与阶数 $K$ 及互相关矩阵 $\mathbf P$ 区分 |
+| 对角加载、功率地板 | 分别以绝对加载 $\varepsilon=\alpha_{\mathrm{dl}}\operatorname{tr}(\mathbf R)/D$ 稳定求逆、以功率地板 $\lambda_{\min}$ 防止 $1/\lambda_{nf}$ 除零溢出，二者不能互相替代 |
+
+刚读完第 6 章 AEC 再切入本章，几个高频字母含义发生了变化。动笔推导前先扫一眼下面这张**第 6 章 AEC vs 第 7 章 WPE 符号防撞牌**：
+
+| 符号 | 第 6 章（AEC）含义 | 第 7 章（WPE）含义 | 防撞要点 |
+|---|---|---|---|
+| $n$ | 时域离散采样点索引 | 离散 STFT 帧索引（全章统一 $(n,f)$） | 时域采样算例局部改写时均显式声明 |
+| $k$ | 离散频点索引（如第 2、6 章） | 延迟预测的**滞后帧数** | 本章离散频点统一改记为 $f$ |
+| $x / X$ | 已知的远端扬声器播放参考 | 麦克风含混响观测复谱 $X(n,f)$ | WPE 为盲处理，没有已知干声参考 |
+| $e / E$ | 减去回声后的近端残差 | 减去晚期拖尾后的早期语音估计 $E(n,f)$ | 同为残差形态，但物理抵消对象不同 |
+| $\lambda$ | §6.6.4 RLS 指数遗忘因子 | 时变早期语音谱功率方差 $\lambda_{nf}$ | 本章在线遗忘因子统一改记为 $\alpha$ |
+| $\mathbf P$ | §6.6.4 RLS 逆相关矩阵 | 多通道加权互相关矩阵（$MK\times M$） | 本章 RLS 逆相关矩阵统一改记为 $\mathbf\Psi_n$ |
+| $D$ | 无固定专指 | 多通道堆叠历史维数 $D=MK$ | 读 `nara_wpe` 文档时注意其 `D` 指麦克风数 $M$ |
 
 本章复谱幅度沿用分析 STFT 的数值尺度，不直接等同于以帕斯卡（Pa）为单位的物理声压。各变量的维度约定将在进入对应小节时逐一写明；上标 $H$ 统一表示复共轭转置，而大写字母 $H$ 表示帧移时会明确标出秒（s）或采样点单位。
 
@@ -61,11 +96,11 @@ REVERB 2014 挑战赛设单麦、双麦和八麦任务，包含 $T_{60}$ 约为 
 
 当房间声学路径在统计窗口内近似不变时，长混响冲激响应在 STFT 域表现为跨帧卷积拖尾。WPE 将第 $n$ 帧观测复谱拆成两部分：希望保留的直达声与早期反射 $E(n,f)$，以及由历史观测帧线性预测出的晚期混响 $\hat r(n,f)$。
 
-人类语音的短时能量在元音、辅音与停顿之间剧烈起伏，与平稳自回归过程截然不同。为此，WPE 引入随帧变化的早期语音谱方差 $\lambda(n,f)$ 刻画非平稳性，并用保护延迟 $\Delta$ 跳过紧邻当前帧的 $\Delta-1$ 个历史帧，防止预测器把语音自身的短时相关性当成混响抹除。
+人类语音的短时能量在元音、辅音与停顿之间剧烈起伏，与平稳自回归过程截然不同。为此，WPE 引入随帧变化的早期语音谱方差 $\lambda_{nf}$ 刻画非平稳性，并用保护延迟 $\Delta$ 跳过紧邻当前帧的 $\Delta-1$ 个历史帧，防止预测器把语音自身的短时相关性当成混响抹除。
 
-这里先厘清一个常见因果性区别：虽然预测公式在计算拖尾时只读取过去帧 $X(n-k)$（$k\ge\Delta$），但**经典批处理 WPE 并不是因果流式算法**。它在求解滤波器系数 $G$ 和功率 $\lambda$ 时汇总了整段录音（含未来帧）的统计量；只有把相关矩阵、抽头与功率全部改为逐帧因果递推，并计入 STFT 攒点等待时间，才能构成真正的因果在线 WPE。
+这里先厘清一个常见因果性区别：虽然预测公式在计算拖尾时只读取过去帧 $X(n-k)$（$k\ge\Delta$），但**经典批处理 WPE 并不是因果流式算法**。它在求解滤波器系数 $G$ 和功率 $\lambda_{nf}$ 时汇总了整段录音（含未来帧）的统计量；只有把相关矩阵、抽头与功率全部改为逐帧因果递推，并计入 STFT 攒点等待时间，才能构成真正的因果在线 WPE。
 
-在展开公式前统一**本章的局部频率与滞后记号**：与主流 WPE 文献及开源代码一致，本章在 $X(n,f)$ 中用无量纲整数 $f\in\{0,1,\dots,\lfloor N/2\rfloor\}$ 表示实信号单边 STFT 的离散频点索引，对应物理频率 $f_{\mathrm{Hz}}=f f_s/N$（$N$ 为 FFT 点数，$f_s$ 为采样率，偶数 $N$ 末项对应 $f_s/2$）。求和下标 $k$ 专指**滞后帧数**，注意与第 2 章表示频点索引的 $k$ 区分；$n$ 或后文的 $t$ 表示帧索引。
+在展开公式前再次确认**本章的局部频率与滞后记号**：与主流 WPE 文献及开源代码一致，本章在 $X(n,f)$ 中用无量纲整数 $n$ 表示帧号、$f\in\{0,1,\dots,\lfloor N/2\rfloor\}$ 表示实信号单边 STFT 的离散频点索引，对应物理频率 $f_{\mathrm{Hz}}=f f_s/N$（$N$ 为 FFT 点数，$f_s$ 为采样率，偶数 $N$ 末项对应 $f_s/2$）。求和下标 $k$ 专指**滞后帧数**，注意与第 2 章表示频点索引的 $k$ 区分。
 
 由于不同频点的混响衰减速率不同，单通道 WPE 对每个频点 $f$ 独立建模并可并行求解。固定频点并省略下标 $f$，此时 $X(n)$、$E(n)$ 与 $G(k)$ 均为复数标量，单通道延迟线性预测模型写为：
 
@@ -100,17 +135,7 @@ m(f_{\mathrm{mod}})
 
 - **避免过度减去目标语音**。若设 $\Delta=0$，当前帧 $X(n)$ 进入自己的预测器，取 $G(0)=1$ 就能让输出 $E(n)\equiv 0$。即使设 $\Delta=1$，声带周期、缓慢变化的共振峰和重叠窗也可能让当前帧与上一帧相似。此时预测器会减去一部分目标。跳过 $\Delta-1$ 帧能降低这种风险，持续纯音仍可能跨过保护延迟而被抵消（见 [E07-13](#e07-13)）。
 
-![图23：WPE 的帧索引与分析窗支撑区间](../figures/fig23_wpe_frames.png)
-
-对照图 23 的两个子图，可以把离散帧号与物理采样时间彻底对上号：
-
-- **图 23(a)（帧索引关系）**：横轴为从左向右递增的帧号，与 `nara_wpe 0.0.11` 离线函数 `build_y_tilde()` 一致。当 $\Delta=3,K=5$ 时，预测当前帧 $t$ 会跳过 $t-1,t-2$ 两帧保护区，送入预测器的五个历史抽头依次为 $t-3$ 至 $t-7$。令 $q=0,\dots,K-1$ 且记 $G_q=G(\Delta+q)$，预测式可紧凑写作
-
-$$\hat r(t)=\sum_{q=0}^{K-1}G_q^*X(t-\Delta-q),$$
-
-其中首项 $q=0$ 对应最近预测帧 $t-\Delta$。
-
-- **图 23(b)（时域分析窗支撑区间）**：在 $16\ \mathrm{kHz}$、$512$ 点（$32\ \mathrm{ms}$）非居中窗与 $128$ 点（$8\ \mathrm{ms}$）帧移下，当前帧 $t$ 覆盖 $[0,32)\ \mathrm{ms}$，而帧起点早了 $\Delta=3$ 帧（$24\ \mathrm{ms}$）的最近历史帧 $t-3$ 覆盖 $[-24,8)\ \mathrm{ms}$。两窗在 $[0,8)\ \mathrm{ms}$ 内**仍有 $8\ \mathrm{ms}$ 波形重叠**，可见帧起点相隔 $\Delta$ 帧并不意味着时域波形之间存在无重叠隔离带，也不构成早期与晚期反射的硬分界。
+下面先用两组极简数字算例把滞后索引与复共轭走通，再对照图 23 把 $\Delta=3$ 下的离散帧号与分析窗时域重叠彻底对上号。
 
 #### 算例 7-1：WPE 的一步直觉数值例（单通道、单频点）
 
@@ -206,6 +231,18 @@ E(n)&=X(n)-\hat r(n)\\
 
 关键启示在于参数职责分离：在固定 $K=2$ 时，把 $\Delta$ 从 $2$ 增至 $3$ **并不减少未知抽头个数**，正规方程仍是二维的；它只是把长度为 $K$ 的历史窗口向更久远的过去推开一帧，给直达声与早期反射留出更宽缓冲带（参数换算见 §7.8）。
 
+![图23：WPE 的帧索引与分析窗支撑区间](../figures/fig23_wpe_frames.png)
+
+结合图 23 的两个子图，可以把 $\Delta=3$ 时的离散帧号与真实采样时间彻底对上号（图面横轴沿用常见文献记号 $t$，对应正文帧号 $n$）：
+
+- **图 23(a)（帧索引关系）**：横轴为从左向右递增的帧号，与 `nara_wpe 0.0.11` 离线函数 `build_y_tilde()` 一致。当 $\Delta=3,K=5$ 时，预测当前帧 $n$ 会跳过 $n-1,n-2$ 两帧保护区，送入预测器的五个历史抽头依次为 $n-3$ 至 $n-7$。令 $q=0,\dots,K-1$ 且记 $G_q=G(\Delta+q)$，预测式可紧凑写作
+
+$$\hat r(n)=\sum_{q=0}^{K-1}G_q^*X(n-\Delta-q),$$
+
+其中首项 $q=0$ 对应最近预测帧 $n-\Delta$。
+
+- **图 23(b)（时域分析窗支撑区间）**：在 $16\ \mathrm{kHz}$、$512$ 点（$32\ \mathrm{ms}$）非居中窗与 $128$ 点（$8\ \mathrm{ms}$）帧移下，当前帧 $n$ 覆盖 $[0,32)\ \mathrm{ms}$，而帧起点早了 $\Delta=3$ 帧（$24\ \mathrm{ms}$）的最近历史帧 $n-3$ 覆盖 $[-24,8)\ \mathrm{ms}$。两窗在 $[0,8)\ \mathrm{ms}$ 内**仍有 $8\ \mathrm{ms}$ 波形重叠**，可见帧起点相隔 $\Delta$ 帧并不意味着时域波形之间存在无重叠隔离带，也不构成早期与晚期反射的硬分界。
+
 <a name="sec-7-2"></a>
 
 ### 7.2 离线 WPE：交替估计预测器与语音功率
@@ -265,31 +302,33 @@ $$L=\prod_{n\in\mathcal V}
 \frac{\exp[-|E(n)|^2/\lambda(n)]}{\pi\lambda(n)}.
 \tag{7-5}$$
 
-这里并不是假设观测序列 $X(n)$ 各帧彼此统计独立；恰恰相反，过去帧 $X(n-k)$ 已作为已知条件进入条件均值 $\vec g^H\vec x(n)$，链式法则据此把联合密度拆为各帧条件新息密度的乘积。还要核对从观测到残差的变量替换雅可比行列式：因为保护延迟 $\Delta\ge 1$，映射 $E(n)=X(n)-\vec g^H\vec x(n)$ 对当前帧 $X(n)$ 的系数恒为 $1$ 且只依赖严格过去帧，对应主对角全为 $1$ 的下三角变换，雅可比行列式恒等于 $1$，因而观测的条件密度精确等于残差密度。
+这里并不是假设观测序列 $X(n)$ 各帧彼此统计独立；恰恰相反，过去帧 $X(n-k)$ 已作为已知条件进入条件均值 $\vec g^H\vec x(n)$，链式法则据此把联合密度拆为各帧条件新息密度的乘积。
+
+这里还有一个决定算法成败的概率关键点：**从观测到残差的变量替换雅可比行列式为何恒等于 $1$？** 如果直接去最小化残差能量，或者允许调整当前帧权重 $g_0$，优化器只要把所有权重压成零就能把信号彻底抹平，掉进毫无物理意义的平凡零解。而因为保护延迟 $\Delta\ge 1$ 且当前帧 $X(n)$ 的系数钉死为 $1$，把整段观测向量映到残差向量的线性变换 $E(n)=X(n)-\vec g^H\vec x(n)$ 对应一张**主对角线全为 $1$ 的下三角矩阵**——它在几何上只做“剪切”而不做“缩放”，体积保真、行列式恒等于 $1$。正因如此，观测数据的真实条件密度精确等于残差密度，我们才能放心最大化残差似然，天然封死平凡零解。
 
 对式(7-5)逐项取负自然对数展开，把乘积化为求和：
 
 $$-\ln L=\sum_{n\in\mathcal V}\left(
-\frac{|E(n)|^2}{\lambda(n)}+\ln\lambda(n)+\ln\pi
+\frac{|E(n)|^2}{\lambda_n}+\ln\lambda_n+\ln\pi
 \right).$$
 
-略去与优化变量无关的常数项 $|\mathcal V|\ln\pi$，得到离线 WPE 的联合代价函数：
+略去与优化变量无关的常数项 $|\mathcal V|\ln\pi$，得到离线 WPE 的联合代价函数（单频点下简记 $\lambda_n=\lambda_{nf}$）：
 
 $$\begin{aligned}
 \mathcal J(\vec g,\lambda)
-&=\sum_{n\in\mathcal V}\frac{|E(n)|^2}{\lambda(n)}
-+\sum_{n\in\mathcal V}\ln\lambda(n).
+&=\sum_{n\in\mathcal V}\frac{|E(n)|^2}{\lambda_n}
++\sum_{n\in\mathcal V}\ln\lambda_n.
 \end{aligned}\tag{7-6}$$
 
-在式(7-6)中，$\vec g$ 与 $\lambda(n)$ 通过除法耦合，无法直接写出联合闭式解；但固定其中一组变量后，另一组的子问题就十分简洁。先固定所有正功率 $\lambda(n)>0$，右侧第二项成为常数，问题退化为标准**加权最小二乘（Weighted Least Squares，WLS）**：
+在式(7-6)中，$\vec g$ 与 $\lambda_n$ 通过除法耦合，无法直接写出联合闭式解；但固定其中一组变量后，另一组的子问题就十分简洁。先固定所有正功率 $\lambda_n>0$，右侧第二项成为常数，问题退化为标准**加权最小二乘（Weighted Least Squares，WLS）**：
 
 $$\begin{aligned}
 J(\vec g)&=\sum_{n\in\mathcal V}
-\frac{|X(n)-\vec g^H\vec x(n)|^2}{\lambda(n)},\\
+\frac{|X(n)-\vec g^H\vec x(n)|^2}{\lambda_n},\\
 \hat{\vec g}&=\arg\min_{\vec g}J(\vec g).
 \end{aligned}\tag{7-7}$$
 
-每一帧的回归权重正是早期语音功率的倒数 $w(n)=1/\lambda(n)$。强元音帧的 $\lambda(n)$ 大、权重 $1/\lambda(n)$ 小，避免强直达语音主导回归并把自己抵消；音节尾声与停顿间隙的直达声消退、$\lambda(n)$ 变小、权重变大，使算法集中去拟合拖在后面的纯混响尾。
+**为什么非要用逆方差 $1/\lambda_n$ 加权，而不能用普通最小二乘（OLS）？** 如果去掉 $1/\lambda_n$（等价于每帧权重全取 $1$），语音里能量最强的重读元音帧比音节尾部的混响高出二三十分贝，会在平方和里独占绝大部分话语权；预测器为了压低总平方误差，会拼命拟合强元音的共振峰，把干净元音削薄伤及音色。乘上 $1/\lambda_n$ 相当于按每帧自身的“正常响度”重新分配投票权：强元音帧方差大、投票权自动缩小；音节结束后的停顿间隙与弱拖尾方差小、投票权成倍放大，迫使预测器把回归精力集中到纯混响拖尾上。
 
 #### 展开复数二次型，再解正规方程
 
@@ -415,19 +454,19 @@ r&=1\times0.8\times1.0+4\times0.5\times0.6+1\times0.4\times0.2\\
 
 #### 图 20：单通道离线 WPE 语谱图对比与双指标检验
 
-在进入多通道 MIMO-WPE 之前，先用一段合成混响音节直观看清**单通道离线 WPE** 的真实表现与能力上限。
+在进入多通道 MIMO-WPE 之前，先用一段合成混响音节直观看清**单通道离线 WPE** 的语谱图变化与单麦能力上限。
 
-![图20：单通道 WPE 去混响语谱图对比](../figures/fig20_wpe.png)
+<a id="fig-20"></a>![图20：单通道 WPE 去混响语谱图对比](../figures/fig20_wpe.png)
 
 **仿真口径**：输入为 $16\ \mathrm{kHz}$、时长 $1.4\ \mathrm{s}$ 的确定性合成谐波音节；合成 RIR 含 $10\ \mathrm{ms}$（$160$ 点）直达传播延迟与指数衰减随机混响尾（$T_{60}=0.6\ \mathrm{s}$，$\mathrm{DRR}=6\ \mathrm{dB}$）。STFT 采用 $512$ 点（$32\ \mathrm{ms}$）对称汉宁窗与 $128$ 点（$8\ \mathrm{ms}$）帧移，全段共 $172$ 帧；单通道离线 WPE 设 $\Delta=6$、$K=10$、迭代 $3$ 次。
 
 为使三幅子图严格对齐在同一接收时间轴上，干净参考信号被因果延迟了 $160$ 点。图面纵轴聚焦展示谐波最密集的 $0$～$2.5\ \mathrm{kHz}$ 频段并共用颜色标尺，客观指标则在全部 $257$ 个单边频点（$0$～$8\ \mathrm{kHz}$）上统计。
 
-沿时间横轴对照阅读三个子图：
+沿时间横轴对照阅读三个子图，重点留意图中的两对红色虚线高亮框：
 
 - **图 20(a)（干净参考）**：每个音节起止边界干脆利落，音节之间的停顿间隙呈深色低能量背景；
-- **图 20(b)（混响输入）**：每个音节结束后，水平谐波亮带后面都拖出明显横向亮雾并渗入下一音节开头，安静帧能量比为 $-17.6\ \mathrm{dB}$；
-- **图 20(c)（WPE 输出）**：停顿间隙里的横向亮雾显著消退，音节之间的深色沟壑重新清晰，安静帧能量比降至 $-20.1\ \mathrm{dB}$。
+- **图 20(b)（混响输入）**：每个音节结束后，水平谐波亮带后面都拖出明显横向亮雾并渗入下一音节开头，左侧红框内“静音缝隙被尾声填满”，右侧红框内“句末晚期混响长尾”清晰可见，安静帧能量比为 $-17.6\ \mathrm{dB}$；
+- **图 20(c)（WPE 输出）**：左侧红框内“缝隙重现清晰暗带”，右侧红框内“晚期拖尾显著抑制”，安静帧能量比降至 $-20.1\ \mathrm{dB}$。
 
 定性观感之外，工程评估应把**停顿区拖尾压制**与**发声区目标保真度**拆成两项独立指标。按干净参考的逐帧全带能量划分集合：不低于峰值 $10\%$ 的 $96$ 帧为有声活动帧 $\mathcal A$，不高于峰值 $1\%$ 的 $61$ 帧为安静停顿帧 $\mathcal Q$（其余 $15$ 帧过渡段不计入）。对待评复谱 $Y$，定义静音区谱能量占比 $L_Q(Y)$：
 
@@ -449,7 +488,11 @@ L_{\mathrm{NMSE}}&=10\log_{10}\mathrm{NMSE}.
 
 编程实现时注意零能量边界：$T(Y)=0$ 或 $\vec s=\vec 0$ 时指标无定义；$\vec s\ne\vec 0$ 且 $\vec y=\vec 0$ 时直接记 $\mathrm{NMSE}=1$；$\mathrm{NMSE}=0$ 时对数值为 $-\infty$。
 
-实测图 20 的有声段 $L_{\mathrm{NMSE}}$ 在混响输入上为 $-8.67\ \mathrm{dB}$，经单通道 WPE 后变为 $-7.70\ \mathrm{dB}$，略微恶化约 $0.97\ \mathrm{dB}$；该仿真采用居中 $5$ 帧功率平滑、功率地板 $10^{-5}$ 与相对加载 $10^{-6}$，完整报告见 [`figure20_wpe.json`](../codes/chapters/ch07/reports/figure20_wpe.json)。这组一升一降的数字说明：**单通道盲线性预测在压低停顿区拖尾的同时，容易对有声段的可预测谐波造成轻微自相消**。下一节引入多通道 MIMO-WPE，正是为了用空间多路自由度大幅缓解这一瓶颈。
+实测图 20 的有声段 $L_{\mathrm{NMSE}}$ 在混响输入上为 $-8.67\ \mathrm{dB}$，经单通道 WPE 后变为 $-7.70\ \mathrm{dB}$，略微恶化约 $0.97\ \mathrm{dB}$；该仿真采用居中 $5$ 帧功率平滑、功率地板 $10^{-5}$ 与相对加载 $10^{-6}$，完整数据见[图 20 数值报告](../codes/chapters/ch07/reports/figure20_wpe.json)。
+
+初看这组数字，初学者容易产生疑问：既然有声段 NMSE 反而变差了 $0.97\ \mathrm{dB}$，WPE 到底值不值得开？答案在于区分**单通道纯谐波合成极限**与**真实多麦语音场景**：图 20 的测试源是高度周期性的稳定谐波，单通道预测器在压低停顿区拖尾的同时，难免略微削弱有声段自身的可预测谐波。
+
+对照 [§7.1 真实会议室听诊室（G06）](#sec-7-1) 的同源实测就能看清全局：在真实大会议室录音（$T_{60}=0.746\ \mathrm{s}$）上，单麦 WPE 已将 SI-SDR 从 `-17.14 dB` 提升至 `-16.00 dB`（`+1.14 dB`），而升到 4 麦 MIMO-WPE 后更直接跃升至 `-12.67 dB`（`+4.47 dB`）。下一节展开多通道 MIMO-WPE，正是为了用空间多路自由度彻底打开这一瓶颈。
 
 <a name="sec-7-3"></a>
 
@@ -489,7 +532,16 @@ $$\begin{aligned}
 \vec E_n&=\vec X_n-\mathbf G^H\vec q_n.
 \end{aligned}\tag{7-14}$$
 
-核对式(7-14)的矩阵形状：$\mathbf R$ 为 $D\times D$，$\mathbf P$ 与 $\mathbf G$ 同为 $D\times M$，末行 $\mathbf G^H\vec q_n$ 为 $(M\times D)(D\times 1)=M\times 1$，与 $\vec X_n$ 严格对齐。由于全部 $M$ 个输出通道共享同一个左端矩阵 $\mathbf R$，每个频点只需对 $\mathbf R$ 做**一次** Cholesky 分解即可同时解出 $\mathbf P$ 的全部 $M$ 列（复数手算见练习 [E07-08](#e07-08)，置换不变性见 [E07-10](#e07-10)）。
+核对式(7-14)的矩阵形状与**单麦到多麦的维度映射**：单支麦克风只能沿着自己一条时间线回看 $K$ 帧；$M$ 支麦克风则在每个滞后帧同时拍下声场的 $M$ 个空间切面，把 $K$ 个滞后打包成 $D=MK$ 维空时历史向量 $\vec q_n$ 后，相当于用一张 $D\times M$ 的“跨空间—跨时间网格”同时预测全部 $M$ 路输出：
+
+| 对象 | 单通道 WPE（$M=1$） | 多通道 MIMO-WPE（$M$ 麦，$D=MK$） | 物理与计算角色 |
+|---|---|---|---|
+| 当前观测 / 输出残差 | 标量 $X(n),E(n)$ | $M\times 1$ 列向量 $\vec X_n,\vec E_n$ | 同帧全部 $M$ 支麦同步输出，完整保留跨麦相位 |
+| 延迟历史回归向量 | $K\times 1$ 向量 $\vec x(n)$ | $MK\times 1$ 滞后优先向量 $\vec q_n$ | 汇集 $M$ 个空间位置过去 $K$ 帧的声场快照 |
+| 预测滤波器系数 | $K\times 1$ 向量 $\vec g$ | $MK\times M$ 矩阵 $\mathbf G$ | 第 $m$ 列用全部 $M$ 麦历史预测第 $m$ 麦拖尾 |
+| 加权自相关 / 互相关 | $K\times K$ 阵 $\mathbf R$、$K\times 1$ 向量 $\vec r$ | $MK\times MK$ 阵 $\mathbf R$、$MK\times M$ 阵 $\mathbf P$ | $M$ 路输出共享同一张 $\mathbf R$，只需一次分解解齐 $M$ 列 |
+
+正因为全部 $M$ 个输出通道共享同一个左端矩阵 $\mathbf R$，每个频点只需对 $\mathbf R$ 做**一次** Cholesky 分解即可同时解出 $\mathbf P$ 的全部 $M$ 列（复数手算见练习 [E07-08](#e07-08)，置换不变性见 [E07-10](#e07-10)）。这也是 G06 真实会议室录音中，4 麦 MIMO-WPE 相对单麦 WPE 额外多赚 `+3.33 dB` SI-SDR 的几何根源。
 
 #### 直接设计矩阵求解：避免条件数平方
 
@@ -544,7 +596,7 @@ $$\begin{aligned}
 
 <a id="fig-99"></a>![图 99：离线 WPE 交替迭代（IRLS）与时变方差加权机理](../figures/fig99_wpe_irls_variance.png)
 
-结合图 99 可以把式(7-14)与式(7-16)组成的多通道离线交替迭代闭环一眼看清（图中沿用多频点 WPE 文献惯例，用下标 $t,f$ 标记帧号与频点）：
+结合图 99 可以把式(7-14)与式(7-16)组成的多通道离线交替迭代闭环一眼看清（图中以 $t,f$ 标帧号与频点，对应正文的 $(n,f)$ 与 $\lambda_{nf}$）：
 
 - **图 99(a)（IRLS 两步交替闭环）**：首轮用混响输入功率初始化方差 $\lambda_{t,f}^{(0)}=\max(\|\vec X_{t,f}\|_2^2/M,\lambda_{\min})$。步骤 1 固定方差、用延迟历史堆叠向量 $\vec q_{t,f}$ 求解加权最小二乘滤波器 $\mathbf G_f$ 并输出残差 $\vec E_{t,f}=\vec X_{t,f}-\mathbf G_f^H\vec q_{t,f}$；步骤 2 按式(7-16)由最新残差更新目标语音方差 $\lambda_{t,f}\leftarrow\max(\|\vec E_{t,f}\|_2^2/M,\lambda_{\min})$ 并送回下一轮。每轮都根据新残差重新分配权重，单帧的残差功率和权重可随迭代升降。
 - **图 99(b)（语音包络与逆方差权重 $1/\lambda_{t,f}$ 互补）**：蓝色实线与橙色虚线示意混响语音包络及其对应的逆方差权重。在强直达音节峰值处（约 $0.2\ \mathrm{s}$ 与 $0.7\ \mathrm{s}$），较低的权重减弱这些帧对加权拟合的影响，能降低目标被抵消的风险。在音节后的衰减段（约 $0.4$～$0.6\ \mathrm{s}$），较高的权重使较弱的残差也能影响拟合，$\lambda_{\min}$ 为逆权重设定上限。持续纯音即使在权重很低时也可被抵消，见 [E07-13](#e07-13)。
@@ -639,128 +691,128 @@ $$\begin{aligned}
 
 #### 递推统计、先验输出与三帧手算
 
-为了与自适应滤波文献一致，本节起将离散帧索引由 $n$ 改记为 $t$（仍从 $0$ 开始计帧）。固定频点，记第 $t$ 帧堆叠历史向量为 $\vec q_t\in\mathbb{C}^{D\times 1}$，单路观测为 $X_t$（多通道时替换为 $\vec X_t^H$ 形成 $\mathbf P_t$），由当前及历史因果估计的早期功率为 $\lambda_t>0$：
+延续全章统一的零起始离散帧索引 $n$，在固定频点处记第 $n$ 帧堆叠历史向量为 $\vec q_n\in\mathbb{C}^{D\times 1}$，单路观测为 $X_n$（多通道时替换为 $\vec X_n^H$ 形成 $\mathbf P_n$），由当前及历史因果估计的早期功率为 $\lambda_n>0$：
 
 $$\begin{aligned}
-\mathbf R_t&=\alpha \mathbf R_{t-1}
-  +\frac{\vec q_t\vec q_t^H}{\lambda_t},\\
-\vec r_t&=\alpha \vec r_{t-1}
-  +\frac{\vec q_tX_t^*}{\lambda_t},\\
-(\mathbf R_t+\varepsilon\mathbf I)\vec g_t&=\vec r_t.
+\mathbf R_n&=\alpha \mathbf R_{n-1}
+  +\frac{\vec q_n\vec q_n^H}{\lambda_n},\\
+\vec r_n&=\alpha \vec r_{n-1}
+  +\frac{\vec q_nX_n^*}{\lambda_n},\\
+(\mathbf R_n+\varepsilon\mathbf I)\vec g_n&=\vec r_n.
 \end{aligned}\tag{7-18}$$
 
-其中 $\alpha\in(0,1)$ 为指数遗忘因子，$\varepsilon\ge 0$ 为同量纲绝对对角加载量。将式(7-18)从起点展开可见，越久远的历史外积被乘上越多次 $\alpha$，初始先验 $\mathbf R_0$ 也按 $\alpha^t$ 衰减（等价批量形式见练习 [E07-11](#e07-11)）。
+其中 $\alpha\in(0,1)$ 为指数遗忘因子，$\varepsilon\ge 0$ 为同量纲绝对对角加载量。将式(7-18)从起点展开可见，越久远的历史外积被乘上越多次 $\alpha$，初始先验 $\mathbf R_0$ 也按 $\alpha^n$ 衰减（等价批量形式见练习 [E07-11](#e07-11)）。
 
 由几何级数之和 $\sum_{k=0}^\infty\alpha^k=1/(1-\alpha)$ 可知，$\alpha$ 对应的**有效记忆窗长**约为 $T_{\mathrm{eff}}\approx 1/(1-\alpha)$ 帧：在 $8\ \mathrm{ms}$ 帧移下，$\alpha=0.99$ 约记忆 $100$ 帧（$0.8\ \mathrm{s}$），$\alpha=0.995$ 约记忆 $200$ 帧（$1.6\ \mathrm{s}$）。
 
 为避免“用刚拟合出的当帧系数反过来消去当帧自身”的数据泄漏，因果在线流程严格遵循**先用上一帧旧系数输出先验残差，再吸收当前帧更新统计量**：
 
-$$E_t^{\mathrm{prior}}=X_t-\vec g_{t-1}^H\vec q_t.
+$$E_n^{\mathrm{prior}}=X_n-\vec g_{n-1}^H\vec q_n.
 \tag{7-19}$$
 
-多通道情形下先验残差写作 $\vec E_t^{\mathrm{prior}}=\vec X_t-\mathbf G_{t-1}^H\vec q_t$。算得先验残差后，即可严格按因果方式估计当前帧的早期语音功率方差 $\lambda_t$：
+多通道情形下先验残差写作 $\vec E_n^{\mathrm{prior}}=\vec X_n-\mathbf G_{n-1}^H\vec q_n$。算得先验残差后，即可严格按因果方式估计当前帧的早期语音功率方差 $\lambda_n$：
 
-$$\lambda_t=\max\!\left\{
-  \frac{1}{M}\bigl\|\vec E_t^{\mathrm{prior}}\bigr\|_2^2,\;
+$$\lambda_n=\max\!\left\{
+  \frac{1}{M}\bigl\|\vec E_n^{\mathrm{prior}}\bigr\|_2^2,\;
   \lambda_{\min}
 \right\}.$$
 
-单通道（$M=1$）时分子退化为 $|E_t^{\mathrm{prior}}|^2$。为抑制单帧谱功率起伏，工程上也可在钳位 $\lambda_{\min}$ 前对 $\frac{1}{M}\|\vec E_t^{\mathrm{prior}}\|_2^2$ 叠加严格因果的一阶指数平滑 $\tilde\lambda_t=\eta_\lambda\tilde\lambda_{t-1}+(1-\eta_\lambda)\frac{1}{M}\|\vec E_t^{\mathrm{prior}}\|_2^2$（$0\le\eta_\lambda<1$），全程不读取任何未来帧。
+单通道（$M=1$）时分子退化为 $|E_n^{\mathrm{prior}}|^2$。为抑制单帧谱功率起伏，工程上也可在钳位 $\lambda_{\min}$ 前对 $\frac{1}{M}\|\vec E_n^{\mathrm{prior}}\|_2^2$ 叠加严格因果的一阶指数平滑 $\tilde\lambda_n=\eta_\lambda\tilde\lambda_{n-1}+(1-\eta_\lambda)\frac{1}{M}\|\vec E_n^{\mathrm{prior}}\|_2^2$（$0\le\eta_\lambda<1$），全程不读取任何未来帧。
 
 在引入复杂的矩阵求逆递推之前，先用最简标量序列手算三帧式(7-18)与式(7-19)，把“先预测、后更新”的因果时序牢牢钉住。
 
-**三帧手算输入与口径**：取单频点、单抽头 $K=1$、保护延迟 $\Delta=3$，六帧实数观测为 $X_{0:5}=[1,\ 2,\ 1,\ 0.8,\ 1.6,\ 1.0]$。自首个有效帧 $t=3$ 起，三帧配对 $(q_t,X_t)=(X_{t-3},X_t)$ 依次为 $(1,0.8)$、$(2,1.6)$ 与 $(1,1.0)$。设 $\alpha=0.5$、$\lambda_t=1$、$\varepsilon=0$ 及零初值 $R_2=r_2=0$，标量更新化为 $R_t=0.5R_{t-1}+q_t^2$、$r_t=0.5r_{t-1}+q_tX_t$ 与 $g_t=r_t/R_t$。
+**三帧手算输入与口径**：取单频点、单抽头 $K=1$、保护延迟 $\Delta=3$，六帧实数观测为 $X_{0:5}=[1,\ 2,\ 1,\ 0.8,\ 1.6,\ 1.0]$。自首个有效帧 $n=3$ 起，三帧配对 $(q_n,X_n)=(X_{n-3},X_n)$ 依次为 $(1,0.8)$、$(2,1.6)$ 与 $(1,1.0)$。设 $\alpha=0.5$、$\lambda_n=1$、$\varepsilon=0$ 及零初值 $R_2=r_2=0$，标量更新化为 $R_n=0.5R_{n-1}+q_n^2$、$r_n=0.5r_{n-1}+q_nX_n$ 与 $g_n=r_n/R_n$。
 
-1. **第 $t=3$ 帧**：尚无旧系数 $g_2$，先旁路输出 $E_3^{\mathrm{prior}}=X_3=0.8$；再吸收 $(1,0.8)$ 得 $R_3=1$、$r_3=0.8$，算出 $g_3=0.8$ 供下一帧使用。
-2. **第 $t=4$ 帧**：先用旧系数 $g_3=0.8$ 输出 $E_4^{\mathrm{prior}}=1.6-0.8\times 2=0$；再吸收 $(2,1.6)$ 得 $R_4=0.5\times 1+4=4.5$、$r_4=0.5\times 0.8+3.2=3.6$，算出 $g_4=3.6/4.5=0.8$。
-3. **第 $t=5$ 帧**：先用旧系数 $g_4=0.8$ 输出 $E_5^{\mathrm{prior}}=1.0-0.8\times 1=0.2$；再吸收 $(1,1.0)$ 得 $R_5=0.5\times 4.5+1=3.25$、$r_5=0.5\times 3.6+1=2.8$，算出 $g_5=2.8/3.25\approx0.8615$。
+1. **第 $n=3$ 帧**：尚无旧系数 $g_2$，先旁路输出 $E_3^{\mathrm{prior}}=X_3=0.8$；再吸收 $(1,0.8)$ 得 $R_3=1$、$r_3=0.8$，算出 $g_3=0.8$ 供下一帧使用。
+2. **第 $n=4$ 帧**：先用旧系数 $g_3=0.8$ 输出 $E_4^{\mathrm{prior}}=1.6-0.8\times 2=0$；再吸收 $(2,1.6)$ 得 $R_4=0.5\times 1+4=4.5$、$r_4=0.5\times 0.8+3.2=3.6$，算出 $g_4=3.6/4.5=0.8$。
+3. **第 $n=5$ 帧**：先用旧系数 $g_4=0.8$ 输出 $E_5^{\mathrm{prior}}=1.0-0.8\times 1=0.2$；再吸收 $(1,1.0)$ 得 $R_5=0.5\times 4.5+1=3.25$、$r_5=0.5\times 3.6+1=2.8$，算出 $g_5=2.8/3.25\approx0.8615$。
 
-注意第 $t=5$ 帧的因果输出是 $0.2$（来自旧系数 $0.8$），而非用更新后的 $g_5\approx 0.8615$ 算出的 $0.1385$。实际在线系统中，$\lambda_t$ 应沿用上面的因果瞬时或因果指数平滑公式，不能混入图 20 那类读取未来两帧的居中平滑。
+注意第 $n=5$ 帧的因果输出是 $0.2$（来自旧系数 $0.8$），而非用更新后的 $g_5\approx 0.8615$ 算出的 $0.1385$。实际在线系统中，$\lambda_n$ 应沿用上面的因果瞬时或因果指数平滑公式，不能混入图 20 那类读取未来两帧的居中平滑。
 
-#### 复数加权 RLS-WPE：Woodbury 递推与静音防膨胀
+#### 复数加权 RLS-WPE：Woodbury 递推与静音防膨胀 [★★ 进阶选读]
 
-**直觉与边界前提**：每帧对 $D\times D$（如 $80\times 80$）矩阵做 $O(D^3)$ 分解在实时嵌入式端往往过重。注意到式(7-18)每来一帧只是把旧相关阵乘 $\alpha$ 再叠加一个秩一外积 $\vec q_t\vec q_t^H/\lambda_t$，只沿一个方向弯曲矩阵，因而可直接用 $O(D^2)$ 代价递推更新逆相关阵。
+**直觉与边界前提**：每帧对 $D\times D$（如 $80\times 80$）矩阵做 $O(D^3)$ 分解在实时嵌入式端往往过重。注意到式(7-18)每来一帧只是把旧相关阵乘 $\alpha$ 再叠加一个秩一外积 $\vec q_n\vec q_n^H/\lambda_n$，只沿一个方向弯曲矩阵，因而可直接用 $O(D^2)$ 代价递推更新逆相关阵。
 
-进入递推前须明确**持续加载与衰减先验的边界**：若每帧都要求保持固定加载 $\varepsilon\mathbf I$，令 $\mathbf A_t=\mathbf R_t+\varepsilon\mathbf I$，展开得 $\mathbf A_t=\alpha\mathbf A_{t-1}+\vec q_t\vec q_t^H/\lambda_t+(1-\alpha)\varepsilon\mathbf I$。末项 $(1-\alpha)\varepsilon\mathbf I$ 满秩且不可省略，因此下面仅含秩一修正的递推严格对应**持续加载 $\varepsilon=0$、仅保留随 $\alpha^t$ 衰减的正定初始先验 $\mathbf R_0$** 的情形。
+进入递推前须明确**持续加载与衰减先验的边界**：若每帧都要求保持固定加载 $\varepsilon\mathbf I$，令 $\mathbf A_n=\mathbf R_n+\varepsilon\mathbf I$，展开得 $\mathbf A_n=\alpha\mathbf A_{n-1}+\vec q_n\vec q_n^H/\lambda_n+(1-\alpha)\varepsilon\mathbf I$。末项 $(1-\alpha)\varepsilon\mathbf I$ 满秩且不可省略，因此下面仅含秩一修正的递推严格对应**持续加载 $\varepsilon=0$、仅保留随 $\alpha^n$ 衰减的正定初始先验 $\mathbf R_0$** 的情形。
 
-记逆相关矩阵为 $\mathbf\Psi_t=\mathbf R_t^{-1}$（与[第 6 章 §6.6.4](06_aec.md#sec-6-6-4) RLS 逆协方差同构，区别于阶数 $K$ 与互相关 $\mathbf P$）。先写出复数加权 RLS-WPE 的完整递推式，再分四步完整展开推导：
+记逆相关矩阵为 $\mathbf\Psi_n=\mathbf R_n^{-1}$（与[第 6 章 §6.6.4](06_aec.md#sec-6-6-4) RLS 逆协方差同构，区别于阶数 $K$ 与互相关 $\mathbf P$）。先写出复数加权 RLS-WPE 的完整递推式，再分四步完整展开推导：
 
 $$\begin{aligned}
-\vec k_t&=\frac{\mathbf\Psi_{t-1}\vec q_t}
-  {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t},\\
-\mathbf\Psi_t&=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{t-1}
-  -\vec k_t\vec q_t^H\mathbf\Psi_{t-1}\Bigr),\\
-\vec g_t&=\vec g_{t-1}
-  +\vec k_t\bigl(E_t^{\mathrm{prior}}\bigr)^*.
+\vec k_n&=\frac{\mathbf\Psi_{n-1}\vec q_n}
+  {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n},\\
+\mathbf\Psi_n&=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{n-1}
+  -\vec k_n\vec q_n^H\mathbf\Psi_{n-1}\Bigr),\\
+\vec g_n&=\vec g_{n-1}
+  +\vec k_n\bigl(E_n^{\mathrm{prior}}\bigr)^*.
 \end{aligned}\tag{7-20}$$
 
 **分步推导式(7-20)**（对照[第 0 章 §0.3.4](00_math-foundations.md#sec-0-3-4) 谢尔曼—莫里森—伍德伯里引理）：
 
-1. **第 1 步（复厄米秩一求逆）**：将 $\mathbf R_t=\alpha\mathbf R_{t-1}+\lambda_t^{-1}\vec q_t\vec q_t^H$ 代入秩一逆公式 $(\mathbf A+\vec u c^{-1}\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{c+\vec u^H\mathbf A^{-1}\vec u}$，取 $\mathbf A=\alpha\mathbf R_{t-1}$（逆为 $\alpha^{-1}\mathbf\Psi_{t-1}$）、$\vec u=\vec q_t$、$c=\lambda_t$，分子分母同乘 $\alpha$ 后整理得到增益与逆矩阵递推：
+1. **第 1 步（复厄米秩一求逆）**：将 $\mathbf R_n=\alpha\mathbf R_{n-1}+\lambda_n^{-1}\vec q_n\vec q_n^H$ 代入秩一逆公式 $(\mathbf A+\vec u c^{-1}\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{c+\vec u^H\mathbf A^{-1}\vec u}$，取 $\mathbf A=\alpha\mathbf R_{n-1}$（逆为 $\alpha^{-1}\mathbf\Psi_{n-1}$）、$\vec u=\vec q_n$、$c=\lambda_n$，分子分母同乘 $\alpha$ 后整理得到增益与逆矩阵递推：
 
     $$\begin{aligned}
-    \mathbf\Psi_t
-    &=\alpha^{-1}\mathbf\Psi_{t-1}
-      -\frac{\alpha^{-1}\mathbf\Psi_{t-1}\vec q_t\,\vec q_t^H\alpha^{-1}\mathbf\Psi_{t-1}}
-        {\lambda_t+\alpha^{-1}\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}\\
-    &=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{t-1}
-      -\underbrace{\frac{\mathbf\Psi_{t-1}\vec q_t}
-        {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}}_{\vec k_t}
-      \vec q_t^H\mathbf\Psi_{t-1}\Bigr).
+    \mathbf\Psi_n
+    &=\alpha^{-1}\mathbf\Psi_{n-1}
+      -\frac{\alpha^{-1}\mathbf\Psi_{n-1}\vec q_n\,\vec q_n^H\alpha^{-1}\mathbf\Psi_{n-1}}
+        {\lambda_n+\alpha^{-1}\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}\\
+    &=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{n-1}
+      -\underbrace{\frac{\mathbf\Psi_{n-1}\vec q_n}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}}_{\vec k_n}
+      \vec q_n^H\mathbf\Psi_{n-1}\Bigr).
     \end{aligned}$$
 
-2. **第 2 步（验证卡尔曼增益恒等式）**：将 $\mathbf\Psi_t$ 右乘 $\lambda_t^{-1}\vec q_t$，把括号内两项通分到公共分母 $\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t$，二次型项正负抵消，分子恰好剩下 $\alpha\lambda_t$ 并与前置 $(\alpha\lambda_t)^{-1}$ 约消：
+2. **第 2 步（验证卡尔曼增益恒等式）**：将 $\mathbf\Psi_n$ 右乘 $\lambda_n^{-1}\vec q_n$，把括号内两项通分到公共分母 $\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n$，二次型项正负抵消，分子恰好剩下 $\alpha\lambda_n$ 并与前置 $(\alpha\lambda_n)^{-1}$ 约消：
 
     $$\begin{aligned}
-    \mathbf\Psi_t\frac{\vec q_t}{\lambda_t}
-    &=\frac{1}{\alpha\lambda_t}\Bigl(\mathbf\Psi_{t-1}\vec q_t
-      -\frac{\mathbf\Psi_{t-1}\vec q_t(\vec q_t^H\mathbf\Psi_{t-1}\vec q_t)}
-        {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}\Bigr)\\
-    &=\frac{1}{\alpha\lambda_t}\cdot
-      \frac{\alpha\lambda_t\,\mathbf\Psi_{t-1}\vec q_t}
-        {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}
-    =\vec k_t.
+    \mathbf\Psi_n\frac{\vec q_n}{\lambda_n}
+    &=\frac{1}{\alpha\lambda_n}\Bigl(\mathbf\Psi_{n-1}\vec q_n
+      -\frac{\mathbf\Psi_{n-1}\vec q_n(\vec q_n^H\mathbf\Psi_{n-1}\vec q_n)}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}\Bigr)\\
+    &=\frac{1}{\alpha\lambda_n}\cdot
+      \frac{\alpha\lambda_n\,\mathbf\Psi_{n-1}\vec q_n}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}
+    =\vec k_n.
     \end{aligned}$$
 
-3. **第 3 步（代入互相关递推）**：把式(7-18)第二行 $\vec r_t=\alpha\vec r_{t-1}+\lambda_t^{-1}\vec q_t X_t^*$ 代入 $\vec g_t=\mathbf\Psi_t\vec r_t$，同时利用 $\alpha\mathbf\Psi_t=\mathbf\Psi_{t-1}-\vec k_t\vec q_t^H\mathbf\Psi_{t-1}$ 与 $\mathbf\Psi_{t-1}\vec r_{t-1}=\vec g_{t-1}$：
+3. **第 3 步（代入互相关递推）**：把式(7-18)第二行 $\vec r_n=\alpha\vec r_{n-1}+\lambda_n^{-1}\vec q_n X_n^*$ 代入 $\vec g_n=\mathbf\Psi_n\vec r_n$，同时利用 $\alpha\mathbf\Psi_n=\mathbf\Psi_{n-1}-\vec k_n\vec q_n^H\mathbf\Psi_{n-1}$ 与 $\mathbf\Psi_{n-1}\vec r_{n-1}=\vec g_{n-1}$：
 
     $$\begin{aligned}
-    \vec g_t&=\mathbf\Psi_t\Bigl(\alpha\vec r_{t-1}+\frac{\vec q_t}{\lambda_t}X_t^*\Bigr)\\
-    &=\bigl(\mathbf\Psi_{t-1}-\vec k_t\vec q_t^H\mathbf\Psi_{t-1}\bigr)\vec r_{t-1}
-      +\Bigl(\mathbf\Psi_t\frac{\vec q_t}{\lambda_t}\Bigr)X_t^*\\
-    &=\vec g_{t-1}-\vec k_t\vec q_t^H\vec g_{t-1}+\vec k_t X_t^*.
+    \vec g_n&=\mathbf\Psi_n\Bigl(\alpha\vec r_{n-1}+\frac{\vec q_n}{\lambda_n}X_n^*\Bigr)\\
+    &=\bigl(\mathbf\Psi_{n-1}-\vec k_n\vec q_n^H\mathbf\Psi_{n-1}\bigr)\vec r_{n-1}
+      +\Bigl(\mathbf\Psi_n\frac{\vec q_n}{\lambda_n}\Bigr)X_n^*\\
+    &=\vec g_{n-1}-\vec k_n\vec q_n^H\vec g_{n-1}+\vec k_n X_n^*.
     \end{aligned}$$
 
-4. **第 4 步（合并出共轭先验残差）**：合并末两项并利用标量共轭性质 $(X_t-\vec g_{t-1}^H\vec q_t)^*=X_t^*-\vec q_t^H\vec g_{t-1}$，得到式(7-20)第三行：
+4. **第 4 步（合并出共轭先验残差）**：合并末两项并利用标量共轭性质 $(X_n-\vec g_{n-1}^H\vec q_n)^*=X_n^*-\vec q_n^H\vec g_{n-1}$，得到式(7-20)第三行：
 
-    $$\vec g_t=\vec g_{t-1}+\vec k_t\bigl(X_t^*-\vec q_t^H\vec g_{t-1}\bigr)
-    =\vec g_{t-1}+\vec k_t\bigl(E_t^{\mathrm{prior}}\bigr)^*.$$
+    $$\vec g_n=\vec g_{n-1}+\vec k_n\bigl(X_n^*-\vec q_n^H\vec g_{n-1}\bigr)
+    =\vec g_{n-1}+\vec k_n\bigl(E_n^{\mathrm{prior}}\bigr)^*.$$
 
-**标量自检与量纲核对**：代回前面手算的第 $t=4,5$ 帧（$\Psi_3=1/R_3=1,\;\alpha=0.5,\;\lambda_t=1$）：在 $t=4$（$q_4=2,E_4^{\mathrm{prior}}=0$）有 $k_4=2/(0.5+4)=4/9$、$\Psi_4=2(1-\frac{8}{9})=2/9=1/4.5$、$g_4=0.8$；在 $t=5$（$q_5=1,E_5^{\mathrm{prior}}=0.2$）有 $k_5=\frac{2/9}{0.5+2/9}=4/13$、$g_5=0.8+\frac{4}{13}\times 0.2=56/65\approx 0.8615$，与直接求逆完全吻合。
+**标量自检与量纲核对**：代回前面手算的第 $n=4,5$ 帧（$\Psi_3=1/R_3=1,\;\alpha=0.5,\;\lambda_n=1$）：在 $n=4$（$q_4=2,E_4^{\mathrm{prior}}=0$）有 $k_4=2/(0.5+4)=4/9$、$\Psi_4=2(1-\frac{8}{9})=2/9=1/4.5$、$g_4=0.8$；在 $n=5$（$q_5=1,E_5^{\mathrm{prior}}=0.2$）有 $k_5=\frac{2/9}{0.5+2/9}=4/13$、$g_5=0.8+\frac{4}{13}\times 0.2=56/65\approx 0.8615$，与直接求逆完全吻合。
 
-量纲上，$\mathbf\Psi_{t-1}\sim\lambda/X^2$、增益 $\vec k_t\sim 1/X$，乘以 $(E_t^{\mathrm{prior}})^*\sim X$ 后保持滤波器抽头无量纲。多通道 MIMO 情形下，$\vec g_t$ 升维为 $D\times M$ 矩阵 $\mathbf G_t$，只需把标量 $(E_t^{\mathrm{prior}})^*$ 换为 $1\times M$ 行向量 $(\vec E_t^{\mathrm{prior}})^H$。
+量纲上，$\mathbf\Psi_{n-1}\sim\lambda/X^2$、增益 $\vec k_n\sim 1/X$，乘以 $(E_n^{\mathrm{prior}})^*\sim X$ 后保持滤波器抽头无量纲。多通道 MIMO 情形下，$\vec g_n$ 升维为 $D\times M$ 矩阵 $\mathbf G_n$，只需把标量 $(E_n^{\mathrm{prior}})^*$ 换为 $1\times M$ 行向量 $(\vec E_n^{\mathrm{prior}})^H$。
 
 ![图100：在线因果 RLS-WPE（先预测后更新）与遗忘因子权衡](../figures/fig100_online_causal_wpe.png)
 
-结合图 100 可以一眼看清因果递推的时序与遗忘因子选型权衡：
+结合图 100 可以一眼看清因果递推的时序与遗忘因子选型权衡（图面横轴以 $t$ 标示帧号，对应正文中的 $n$）：
 
-- **图 100(a)（因果逐帧流程）**：未来帧 $t+1,\dots$ 严格不可见；每帧按“① 用旧滤波器 $\mathbf G_{t-1}$ 预测并输出 $\vec e_t$ → ② 由 $\mathbf R_{t-1}^{-1}$ 与 $\lambda_t$ 算增益 $\vec k_t$ → ③ 以遗忘因子 $\alpha$ 更新 $\mathbf G_t$ 与 $\mathbf R_t^{-1}$”三步闭环推进。
-- **图 100(b)（遗忘因子的指数响应示意）**：三条曲线的设定地板为 $b=3.9(1-\alpha)/(1+\alpha)$。从第 $240$ 帧起叠加单位突变项 $\alpha^{2(t-240)}$，纵轴取总和的十倍常用对数。对 $\alpha=0.980,0.995,0.999$，渐近值依次约为 $-14.05,-20.10,-27.10\ \mathrm{dB}$。最后一条曲线到第 $1800$ 帧仍约为 $-13.37\ \mathrm{dB}$。这些值由设定的地板与衰减率决定，实际 WPE 跟踪误差还取决于声场、激励和功率估计。
+- **图 100(a)（因果逐帧流程）**：未来帧 $n+1,\dots$ 严格不可见；每帧按“① 用旧滤波器 $\mathbf G_{n-1}$ 预测并输出 $\vec e_n$ → ② 由 $\mathbf R_{n-1}^{-1}$ 与 $\lambda_n$ 算增益 $\vec k_n$ → ③ 以遗忘因子 $\alpha$ 更新 $\mathbf G_n$ 与 $\mathbf R_n^{-1}$”三步闭环推进。
+- **图 100(b)（遗忘因子的指数响应示意）**：三条曲线的设定地板为 $b=3.9(1-\alpha)/(1+\alpha)$。从第 $240$ 帧起叠加单位突变项 $\alpha^{2(n-240)}$，纵轴取总和的十倍常用对数。对 $\alpha=0.980,0.995,0.999$，渐近值依次约为 $-14.05,-20.10,-27.10\ \mathrm{dB}$。最后一条曲线到第 $1800$ 帧仍约为 $-13.37\ \mathrm{dB}$。这些值由设定的地板与衰减率决定，实际 WPE 跟踪误差还取决于声场、激励和功率估计。
 
-**长静音失效边界（两类发散机理）与凸对角回拉门控**：在长时间静音或微弱信号段，式(7-18)与式(7-20)同时面临两类截然不同的数值发散机理：
+**长静音失效边界（两类发散机理）与首字炸响实战保护**：在长时间静音或微弱信号段，式(7-18)与式(7-20)同时面临两类截然不同的数值发散机理：
 
-1. **逆矩阵按 $\alpha^{-t}$ 指数膨胀（$\vec q_t\approx\vec 0$）**：当静音使 $\vec q_t\approx\vec 0$ 且 $\vec k_t\approx\vec 0$ 时，式(7-20)第二行失去秩一减项，退化为纯指数放大 $\mathbf\Psi_t\approx\alpha^{-1}\mathbf\Psi_{t-1}$。取 $\alpha=0.95$ 静默约 $110\ \mathrm{s}$（$13838$ 帧）就会溢出为 `Inf`/`NaN`（见练习 [E07-11](#e07-11)）；当 $\alpha=0.99$、连续 $1000$ 帧的历史向量为零时，逆矩阵放大约 $2.32\times10^4$ 倍。恢复输入时若历史仍全零、滤波器有限，则预测项为零，首帧输出等于输入。后续输出取决于进入缓冲的样本和更新后的权重；[E07-20](#e07-20) 用指定的非零回归向量演示一次过冲。
-2. **近零方差触发的增益失控（$\lambda_t\to 0$）**：在静音或先验残差极小的帧上，若未对 $\lambda_t$ 设正数地板 $\lambda_{\min}$，会同时引发两重崩溃：在式(7-18)中 $1/\lambda_t\to\infty$ 把微弱底噪外积放大成巨大尖峰冲进 $\mathbf R_t$；在式(7-20)第一行中 $\alpha\lambda_t\to 0$ 令分母失去正定缓冲项，卡尔曼增益模长退化为 $\|\vec k_t\|\approx\|\mathbf\Psi_{t-1}\vec q_t\|/(\vec q_t^H\mathbf\Psi_{t-1}\vec q_t)\propto 1/\|\vec q_t\|$，微弱输入反而引发抽头巨幅跳变。
+1. **逆矩阵按 $\alpha^{-n}$ 指数膨胀与静音 8 秒后 `+36.8 dB` 首字爆音（$\vec q_n\approx\vec 0$）**：当静音使 $\vec q_n\approx\vec 0$ 且 $\vec k_n\approx\vec 0$ 时，式(7-20)第二行失去秩一减项，退化为纯指数放大 $\mathbf\Psi_n\approx\alpha^{-1}\mathbf\Psi_{n-1}$。在 $\alpha=0.95$ 下静默约 $110\ \mathrm{s}$（$13838$ 帧）就会溢出为 `Inf`/`NaN`（见 [E07-11](#e07-11)）。即使还没溢出，在更温和的 $\alpha=0.99$（$8\ \mathrm{ms}$ 帧移）下仅静音 $8\ \mathrm{s}$（$1000$ 帧），逆矩阵就已经放大到 $0.99^{-1000}\approx 2.32\times 10^4$ 倍。此时说话人一旦复声、微弱非零历史向量（如 $[0.01,0]^\top$）刚落入回归器，卡尔曼增益就会瞬间飙升至约 $70.06$，一步把预测抽头推到 $70.21$，在下一帧直接爆出幅度约 $-69.21$、高达 **`+36.80 dB` 的首字过冲炸响**（完整手算见 [E07-20](#e07-20)）。
+2. **近零方差触发的增益失控（$\lambda_n\to 0$）**：在静音或先验残差极小的帧上，若未对 $\lambda_n$ 设正数地板 $\lambda_{\min}$，会同时引发两重崩溃：在式(7-18)中 $1/\lambda_n\to\infty$ 把微弱底噪外积放大成巨大尖峰冲进 $\mathbf R_n$；在式(7-20)第一行中 $\alpha\lambda_n\to 0$ 令分母失去正定缓冲项，卡尔曼增益模长退化为 $\|\vec k_n\|\approx\|\mathbf\Psi_{n-1}\vec q_n\|/(\vec q_n^H\mathbf\Psi_{n-1}\vec q_n)\propto 1/\|\vec q_n\|$，微弱输入反而引发抽头巨幅跳变。
 
-[Drude 等的逐帧在线 WPE](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf) 给出逐帧递推。本书另用**因果功率地板 $\lambda_{\min}$**控制第 2 类机理，用**能量门控与凸对角回拉**控制第 1 类机理。当帧能量 $e_t=|X_t|^2+\|\vec q_t\|_2^2$ 低于静音门限 $\tau_e$ 时，环形缓冲区照常按帧推进，但禁止 $1/\alpha$ 放大，转而冻结 $\vec g_t=\vec g_{t-1}$ 并将 $\mathbf\Psi_t$ 凸组合拉向目标逆 $\delta^{-1}\mathbf I_D$：
+[Drude 等的逐帧在线 WPE](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf) 给出逐帧递推。工程落地时，需要同时用**因果功率地板 $\lambda_{\min}$** 兜住第 2 类机理，并用**能量门控与凸对角回拉**守住第 1 类机理：当帧能量 $e_n=|X_n|^2+\|\vec q_n\|_2^2$ 低于静音门限 $\tau_e$（实用配置通常设在本底热噪声上方 $6$～$10\ \mathrm{dB}$）时，环形缓冲区照常按帧推进，但禁止 $1/\alpha$ 放大，转而冻结 $\vec g_n=\vec g_{n-1}$ 并将 $\mathbf\Psi_n$ 凸组合拉向目标逆 $\delta^{-1}\mathbf I_D$：
 
 $$\begin{aligned}
-\vec g_t&=\vec g_{t-1}\quad(e_t<\tau_e),\\
-\mathbf\Psi_t&=(1-\beta)\mathbf\Psi_{t-1}
-  +\beta\delta^{-1}\mathbf I_D\quad(0\le\beta\le 1,\;e_t<\tau_e).
+\vec g_n&=\vec g_{n-1}\quad(e_n<\tau_e),\\
+\mathbf\Psi_n&=(1-\beta)\mathbf\Psi_{n-1}
+  +\beta\delta^{-1}\mathbf I_D\quad(0\le\beta\le 1,\;e_n<\tau_e).
 \end{aligned}\tag{7-21}$$
 
-这里的 $\delta>0$ 设定静音回拉的目标先验强度，区别于式(7-18)中持续施加的对角加载 $\varepsilon$。$\beta=0$ 为纯冻结；$0<\beta\le 1$ 严格保持厄米正定并使矩阵迹单调靠拢 $D/\delta$，但 $\delta$ 过小仍会让目标逆矩阵偏大，不能单凭此式保证复声零过冲（精确手算对比见练习 [E07-20](#e07-20)）。
+这里的 $\delta>0$ 设定静音回拉的目标先验强度，区别于式(7-18)中持续施加的对角加载 $\varepsilon$。$\beta=0$ 为纯冻结；$0<\beta\le 1$ 严格保持厄米正定并使矩阵迹单调靠拢 $D/\delta$。回到前面静音 $8\ \mathrm{s}$ 的实战场景，启用式(7-21)门控回拉后，复声帧的卡尔曼增益被稳稳压在 $0.0101$，下一帧残差温和落在 $0.49$，彻底消除首字炸响；不过 $\delta$ 过小仍会让目标逆矩阵偏大，须与本底噪声电平匹配（完整验证见 [E07-20](#e07-20)）。
 
 最后提醒无状态分块处理时的有效帧账本：在 $8\ \mathrm{ms}$ 帧移、$32\ \mathrm{ms}$ 窗且不补零、不跨块延续采样的设定下，$T\ge 32\ \mathrm{ms}$ 的音频块含 $1+\lfloor(T-32)/8\rfloor$ 帧，即 $0.25\ \mathrm{s}$ 块仅 $28$ 帧（$2\ \mathrm{s}$ 块为 $247$ 帧）。在 $\Delta=3,K=10$ 下，若每块丢弃前 $\Delta+K-1=12$ 帧历史，$0.25\ \mathrm{s}$ 块只剩 $16$ 个有效帧，对 $4$ 麦（$MK=40$）必然严重秩亏；跨块持续保留 STFT 重叠缓存与 WPE 历史缓冲，后续音频块才能从第 $1$ 帧起无缝拥有完整历史。
 
@@ -786,40 +838,57 @@ Z = wpe(Y, taps=10, delay=3,   # taps=K（预测阶数），delay=Δ（保护延
 
 #### 同名delay参数不保证同一时间戳
 
-将离线原型迁往流式管线时，工程师常改用 `nara_wpe/wpe.py` 中的状态类 `OnlineWPE.step_frame()`。每次送入形状为 `(频点, 通道)` 的单帧复谱，对象内部跨帧维护逆相关矩阵、抽头与环形缓冲；建议不要每来一块音频就重新实例化该对象，否则算法会一直停留在冷启动状态。
+将离线原型迁往流式管线时，工程师常改用 `nara_wpe` 提供的状态类 `OnlineWPE.step_frame()`。每次送入形状为 `(频点, 通道)` 的单帧复谱，对象内部跨帧维护逆相关矩阵、抽头与环形缓冲；建议不要每来一块音频就重新实例化该对象，否则算法会一直停留在冷启动状态。
 
-移植第三方 WPE 库时还需注意隐蔽的索引偏移：在 `nara-wpe 0.0.11` 中，离线 `build_y_tilde()`、无状态 `online_wpe_step()` 与有状态 `OnlineWPE.step_frame()` 虽接受同名的 `delay` 与 `taps`，但同一 `delay=1` 实际读取的历史时间戳相差 $1$～$2$ 帧（分别为 $X_{t-1}$、$X_{t-2}$ 与 $X_{t-3}$），且多通道展平次序各不相同。
+移植第三方 WPE 库时还需注意隐蔽的索引偏移：在 `nara-wpe 0.0.11` 中，离线 `build_y_tilde()`、无状态 `online_wpe_step()` 与有状态 `OnlineWPE.step_frame()` 虽接受同名的 `delay` 与 `taps`，但同一 `delay=1` 实际读取的历史时间戳相差 $1$～$2$ 帧（分别为 $X_{n-1}$、$X_{n-2}$ 与 $X_{n-3}$），且多通道展平次序各不相同。
 
-因此离线求得的滤波器权重不能直接拷入在线对象使用。工程移植前，可以先送入递增整数探针序列（如 $[10,20,30,40]$）并固定单抽头权重为 $1$，核实真实回溯帧号与通道顺序后再接入主链路（三组接口的逐行对照与 `tf_wpe.py` 细节见 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe)）。
+因此离线求得的滤波器权重不能直接拷入在线对象使用。工程移植前，可以先送入递增整数探针序列（如 $[10,20,30,40]$）并固定单抽头权重为 $1$，核实真实回溯帧号与通道顺序后再接入主链路（三组接口的逐行对照与 TensorFlow 端细节见 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe)）。
 
 <a name="sec-7-6"></a>
 
 ### 7.6 与其他模块组合及失效边界
 
+本节将前面推导出的 WPE 放回真实多麦语音前级系统，并集中交代五类常见失效边界与拓展结构。由于本节涵盖从工程级联到进阶联合优化的多层主题，初读时可按下方分段导航直接取舍：
+
+| 本节子主题 | 轨道定位 | 核心回答的问题 |
+|---|---|---|
+| 网络输出决定模块位置 & 数据与模型失配 | **核心主干（首遍必读）** | `AEC → WPE → BF → RES/NLP` 顺序为何不能乱？DNN-WPE 放哪里？哪些场景必须旁路 WPE？ |
+| 晚期谱方差的单位 | **核心主干（首遍必读）** | 为什么 Polack 混响模型里功率衰减率是幅度衰减率的两倍？ |
+| 前置路线深化（MINT / CR / 倒谱与图 54） | `[★★★ 专题深化]` | 精确房间逆滤波的代数条件是什么？为何近似公共零点会把底噪放大上千倍？ |
+| 分布式通道源时刻对齐 & 联合卷积波束 WPD（含图 150） | `[★★ 进阶选读]` | 大间距阵列如何避免辅助麦吃掉直达声？WPD 与级联 WPE→MVDR 在何种条件下等价？ |
+
 #### 网络输出决定模块位置
 
-在全双工智能音箱、会议终端或车载多麦前端中，去混响通常嵌入[第 10 章 §10.1 图 22](10_engineering-practice.md#sec-10-1) 的标准主干：**多麦采集 `X_raw` → 线性 AEC →（线性残差 `X0`）→ MIMO-WPE →（去混响多通道 `X_wpe`）→ 波束形成 → 残余非线性抑制（RES/NLP）+ NS/AGC**，并由线性 AEC 向链尾 RES/NLP 提供残余回声谱与相干度旁路。这一顺序由各级使用的参考信号与线性前提决定：
+在全双工智能音箱、会议终端或车载多麦前端中，去混响通常嵌入[第 10 章 §10.1 图 22](10_engineering-practice.md#sec-10-1) 的标准主干：**多麦采集 → 线性 AEC →（线性残差）→ MIMO-WPE →（去混响多通道）→ 波束形成 → 残余非线性抑制（RES/NLP）+ NS/AGC**，并由线性 AEC 向链尾 RES/NLP 提供残余回声谱与相干度旁路。这一顺序由各级使用的参考信号与线性前提决定：
 
-1. **先做线性 AEC，再做 MIMO-WPE**：当扬声器回声比远场人声高出 $10$～$30\ \mathrm{dB}$ 时，先用播放参考压低线性回声，可避免强回声主导 WPE 的功率估计 $\lambda(t,f)$ 与预测抽头。若把自适应 WPE 放在 AEC 之前，WPE 系数随时间更新会让后级 AEC 看到时变等效回声路径，加重跟踪负担（仅固定不变的线性滤波才能并入后级 AEC 的等效路径）。
-2. **MIMO-WPE 之前保留线性残差**：逐帧变化的 RES/NLP 增益通常会使原预测系数失配。逐通道不同的复谱处理还可能改变空间相对传递函数（RTF），因此强非线性抑制通常放在波束形成之后的单通道链路。在同一时频格，跨通道共同的非零复增益 $\gamma_t$ 会在各通道的比值中约去。
+1. **先做线性 AEC，再做 MIMO-WPE**：当扬声器回声比远场人声高出 $10$～$30\ \mathrm{dB}$ 时，先用播放参考压低线性回声，可避免强回声主导 WPE 的功率估计 $\lambda_{nf}$ 与预测抽头。若把自适应 WPE 放在 AEC 之前，WPE 系数随时间更新会让后级 AEC 看到时变等效回声路径，加重跟踪负担（仅固定不变的线性滤波才能并入后级 AEC 的等效路径）。
+2. **MIMO-WPE 之前保留线性残差**：逐帧变化的 RES/NLP 增益通常会使原预测系数失配。逐通道不同的复谱处理还可能改变空间相对传递函数（RTF），因此强非线性抑制通常放在波束形成之后的单通道链路。在同一时频格，跨通道共同的非零复增益 $\gamma_n$ 会在各通道的比值中约去。
 
-把第 2 点的跨帧失配写成代数式：设线性 AEC 精确减除回声后的纯净近端混响残差满足 $\vec Z_t=\vec E_t+\sum_{k=\Delta}^{\Delta+K-1}\mathbf G_k^H\vec Z_{t-k}$，其中 $\mathbf G_k\in\mathbb{C}^{M\times M}$ 为式(7-14)中滞后 $k$ 对应的系数子块。若在 WPE 之前给同一频点的各通道乘上非零标量增益，得到 $\widetilde{\vec Z}_t=\gamma_t\vec Z_t$，则加权后的预测关系为：
+把第 2 点的跨帧失配写成代数式：设线性 AEC 精确减除回声后的纯净近端混响残差满足 $\vec Z_n=\vec E_n+\sum_{k=\Delta}^{\Delta+K-1}\mathbf G_k^H\vec Z_{n-k}$，其中 $\mathbf G_k\in\mathbb{C}^{M\times M}$ 为式(7-14)中滞后 $k$ 对应的系数子块。若在 WPE 之前给同一频点的各通道乘上非零标量增益，得到 $\widetilde{\vec Z}_n=\gamma_n\vec Z_n$，则加权后的预测关系为：
 
-$$\widetilde{\vec Z}_t=\gamma_t\vec E_t+
-\sum_{k=\Delta}^{\Delta+K-1}\frac{\gamma_t}{\gamma_{t-k}}\,
-\mathbf G_k^H\widetilde{\vec Z}_{t-k}.$$
+$$\widetilde{\vec Z}_n=\gamma_n\vec E_n+
+\sum_{k=\Delta}^{\Delta+K-1}\frac{\gamma_n}{\gamma_{n-k}}\,
+\mathbf G_k^H\widetilde{\vec Z}_{n-k}.$$
 
-各滞后的增益比一般随帧变化，直接沿用原系数 $\mathbf G_k^H$ 会使预测失配。若增益恰为 $\gamma_t=a r^t$（$a,r\ne0$），比值 $r^k$ 只取决于滞后，可并入另一组固定系数。
+各滞后的增益比一般随帧变化，直接沿用原系数 $\mathbf G_k^H$ 会使预测失配。若增益恰为 $\gamma_n=a r^n$（$a,r\ne0$），比值 $r^k$ 只取决于滞后，可并入另一组固定系数。
 
-每当双讲结束、$\gamma_t$ 从压制态恢复到 $1$ 时，历史缓冲里躺着的仍是几帧前被压低的 $\gamma_{t-k}\vec Z_{t-k}$，迫使预测器 $\mathbf G$ 偏离真实房间响应并在停顿段留下虚假残余（六帧精确分数对比见练习 [E07-21](#e07-21)）。虽然学术界提出过把回声与晚期混响装入同一最大似然框架的联合方案（如 [Togami 与 Kawaguchi，*IEEE/ACM TASLP*，2014](https://doi.org/10.1109/TASLP.2014.2341918)），但联合状态维数随 $M(L_{\mathrm{aec}}+K_{\mathrm{wpe}})$ 膨胀，端侧主干仍以解耦流水线为主。
+每当双讲结束、$\gamma_n$ 从压制态恢复到 $1$ 时，历史缓冲里躺着的仍是几帧前被压低的 $\gamma_{n-k}\vec Z_{n-k}$，迫使预测器 $\mathbf G$ 偏离真实房间响应并在停顿段留下虚假残余。把这一级联顺序放进一组六帧精确分数测试——真实抽头 $\vec g_{\mathrm{true}}=[1/2,1/4]^\top$、远端突发回声叠加近端混响，完整手算见 [E07-21](#e07-21)——三种接法的高下立见分晓：
+
+| 级联顺序方案 | WPE 估得抽头 $\hat{\vec g}$ | 尾音残差平方和 | 工程后果判断 |
+|---|---|---:|---|
+| **线性 AEC → WPE（标准顺序）** | $[1/2,\ 1/4]^\top$（无偏还原） | $0.0000$ | 线性回声先清场，WPE 精准剥离混响尾 |
+| 线性 AEC → 前置 NLP（$\gamma_2=0$）→ WPE | $[8/17,\ 53/136]^\top$ | $0.0460$ | 一帧非线性开关破坏跨帧线性结构，停顿段漏出假尾音 |
+| WPE → 线性 AEC（顺序颠倒） | $[47/246,\ 119/492]^\top$ | $1.9756$ | 强回声劫持 WPE 回归，尾音误差放大逾 $40$ 倍并破坏后级回声路径 |
+
+虽然学术界提出过把回声与晚期混响装入同一最大似然框架的联合方案（如 [Togami 与 Kawaguchi，*IEEE/ACM TASLP*，2014](https://doi.org/10.1109/TASLP.2014.2341918)），但联合状态维数随 $M(L_{\mathrm{aec}}+K_{\mathrm{wpe}})$ 膨胀，端侧主干仍以解耦流水线为主。
 
 神经网络与 WPE 的结合位置同样取决于其输出属性：
 
 - 逐通道独立修改复谱或波形的网络会破坏跨麦相位，通常放在多通道 WPE 与波束形成之后的单通道链路上；
-- **DNN-WPE（神经辅助功率估计）**：若网络仅预测跨通道共享的早期语音实数掩码 $m_{\mathrm{DNN}}(t,f)\in[0,1]$ 或非负功率谱 $\hat\lambda_{\mathrm{DNN}}(t,f)$，而多通道复谱滤波仍交给解析式(7-14)，即可安全嵌入 MIMO-WPE 内部（[Kinoshita 等，Interspeech 2017](https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf)）。该网络通常在成对的混响观测与早期参考语音上监督训练，学会在每个时频格估计目标早期语音的能量占比，而不改写各麦相位：
+- **DNN-WPE（神经辅助功率估计）**：若网络仅预测跨通道共享的早期语音实数掩码 $m_{\mathrm{DNN}}(n,f)\in[0,1]$ 或非负功率谱 $\hat\lambda_{\mathrm{DNN}}(n,f)$，而多通道复谱滤波仍交给解析式(7-14)，即可安全嵌入 MIMO-WPE 内部（[Kinoshita 等，Interspeech 2017](https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf)）。该网络通常在成对的混响观测与早期参考语音上监督训练，学会在每个时频格估计目标早期语音的能量占比，而不改写各麦相位：
 
-    $$\hat\lambda(t,f)=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
-    \bigl|m_{\mathrm{DNN}}(t,f)\,X_m(t,f)\bigr|^2,\;
+    $$\hat\lambda_{nf}=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
+    \bigl|m_{\mathrm{DNN}}(n,f)\,X_m(n,f)\bigr|^2,\;
     \lambda_{\min}\right\}.\tag{7-22}$$
 
     相比传统 WPE 首轮用含混响观测初始化 $\lambda^{(0)}$，DNN-WPE 借助语音先验直接把停顿混响尾与噪声段的方差压小、把强元音段方差留大，常只需**单次闭式求解**式(7-14)便能缓解短句过拟合与底噪退化，同时完整保持线性滤波的跨麦相位一致；
@@ -841,9 +910,9 @@ WPE 的目标是剥离可由延迟历史线性预测的晚期混响，而非消�
 
 除了盲延迟预测自身的谐波自抵消边界，如果退回到精确房间逆滤波或盲通道辨识等前置路线，又会遇到怎样的代数条件与底噪代价？下一小节展开三类前置路线的进阶剖析，并在图 54 给出逆滤波噪声放大的定量权衡。
 
-#### 前置路线深化 [★★★ 进阶深化]：MINT 精确逆、CR 盲辨识与倒谱/谱方差
+#### 前置路线深化：MINT 精确逆、CR 盲辨识与倒谱/谱方差 [★★★ 专题深化]
 
-> **阅读提示**：本小节为进阶理论选读，剖析三类经典前置路线（MINT 精确逆滤波、CR 盲通道辨识、倒谱与谱方差抑制）的代数前提与失效根源，并承接图 54 量化逆滤波的底噪代价。初次入门的读者可先跳至下方“分布式通道”或“WPD”继续阅读，随后再回头对照。
+本小节剖析三类经典前置路线（MINT 精确逆滤波、CR 盲通道辨识、倒谱与谱方差抑制）的代数前提与失效根源，并承接图 54 量化逆滤波的底噪代价。初次入门的读者可先跳过，直接读下方“晚期谱方差的单位”与后续实战章节。
 
 **1. 多通道逆滤波定理（MINT）与 Sylvester 满秩边界**
 
@@ -938,9 +1007,9 @@ $$\begin{bmatrix}\mathbf X_2 & -\mathbf X_1\end{bmatrix}
 - **图 54(b)** 绘制对应的残余反射幅度 $|r|=|au_1+bu_2|$：精确逆恒为 $0$，正则逆在 $|a-b|=0.01$ 处主动保留 $|r|=0.33$ 的轻微反射以换取底噪大幅回落；
 - **图 54(c)** 对比三种典型配置下（练习 [E07-17](#e07-17)）的理论总体 MSE 与有限长 16 位量化音频（PCM）实测总误差：在 $|a-b|=0.01$ 时，正则逆把总误差削减了约三分之二，印证了“盲目追求精确逆不如控制病态放大”的工程原则。
 
-#### 分布式通道：先比较源时刻，再选预测延迟
+#### 分布式通道：先比较源时刻，再选预测延迟 [★★ 进阶选读]
 
-承接前文失配表最后一行的大间距分布式阵列场景：即使各节点已对齐到同一接收时钟，也还需处理时钟频偏、网络抖动与丢包（详见[扩展专题Ⅱ §13.15](13_distributed-enhancement.md#sec-13-15)）。下面先在时钟同步的前提下，把分布式通道的传播时差与保护延迟算清楚。
+承接前文失配表最后一行的大间距分布式阵列场景：即使各节点已对齐到同一接收时钟，也还需处理时钟频偏、网络抖动与丢包（详见[扩展专题Ⅱ §13.15](13_distributed-enhancement.md#sec-13-15)）。下面先在时钟同步的前提下，把分布式通道的传播时差与保护延迟算清楚（本小节与图 70、练习 [E07-19](#e07-19) 局部以 $t$ 记接收帧号，以便与连续波形采样点索引 $n$ 区分）。
 
 在直径几厘米的紧凑圆阵上，声波掠过全阵的时差不足 $0.3\ \mathrm{ms}$，远小于 $8\ \mathrm{ms}$ 帧移，各麦在同一帧 $t$ 看到的是几乎相同的声源时刻。但在会议桌级联麦或全屋分布式场景中，两麦距说话人的距离差可达数米、到达时间相差数十毫秒——此时“接收时钟同步”并不等于“源时刻对齐”，近讲辅助麦的“历史帧”可能正好装着远场参考麦此刻收到的直达语音。
 
@@ -974,11 +1043,13 @@ T_v&=\max(0,T-t_{\min}).
 
 #### 晚期谱方差的单位：功率衰减不是幅度衰减
 
-阅读去混响文献时，应明确区分两类谱方差以及功率与幅度的平方关系：WPE 的 $\lambda(t,f)$ 估计的是**早期目标语音**功率；前文进阶深化介绍的谱方差抑制法估计的 $\sigma_r^2(\tau,f)$ 则是**晚期扩散混响**统计功率。
+阅读去混响文献时，应明确区分两类谱方差以及功率与幅度的平方关系：WPE 的 $\lambda_{nf}$ 估计的是**早期目标语音**功率；前文前置路线介绍的谱方差抑制法估计的 $\sigma_r^2(\tau,f)$ 则是**晚期扩散混响**统计功率。
 
-扩散混响指数衰减源于 **Polack 统计房间冲激响应模型（1988）**：混响尾段建模为指数衰减包络调制的白噪声 $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$，其中 $\mathbf 1_{t\ge 0}$ 为因果指示函数（$t\ge 0$ 取 $1$、$t<0$ 取 $0$）。连续幅度阻尼率记为 $\gamma_{\mathrm d}=3\ln(10)/T_{60}\ (\mathrm{s}^{-1})$，采样率 $f_s$ 下每点阻尼率为 $\gamma_{\mathrm d,s}=3\ln(10)/(T_{60}f_s)$，以此与在线 RLS 遗忘因子 $\alpha$ 区分。
+扩散混响为何会呈现平滑的指数衰减？**Polack 统计房间冲激响应模型（1988）**给出了直观画面：直达声与几次清晰的早期墙面反弹过去之后，声波在墙壁、天花板与桌椅间折射成千上万次，到达方向和相位彻底随机化，在时域波形上就像一团**披着平滑指数衰减外衣的白噪声**，写作 $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$。
 
-考察声源停发后流逝时间 $\tau$（$\mathrm{s}$）的自由衰减：能量下降 $60\ \mathrm{dB}$ 意味着**幅度包络 $A_r$ 缩至 $10^{-60/20}=10^{-3}$**，而**功率谱方差 $\sigma_r^2$ 缩至 $10^{-60/10}=10^{-6}$**：
+上式中 $b(t)$ 为平稳白噪声，$\mathbf 1_{t\ge 0}$ 为因果指示函数（$t\ge 0$ 取 $1$、$t<0$ 取 $0$）；连续幅度阻尼率记为 $\gamma_{\mathrm d}=3\ln(10)/T_{60}\ (\mathrm{s}^{-1})$，采样率 $f_s$ 下每点阻尼率为 $\gamma_{\mathrm d,s}=3\ln(10)/(T_{60}f_s)$，以此与在线 RLS 遗忘因子 $\alpha$ 区分。
+
+考察声源停发后流逝时间 $\tau$（$\mathrm{s}$）的自由衰减：能量下降 $60\ \mathrm{dB}$ 意味着**幅度包络 $A_r$ 缩至千分之一（$10^{-60/20}=10^{-3}$）**，而**功率谱方差 $\sigma_r^2\propto A_r^2$ 缩至百万分之一（$10^{-60/10}=10^{-6}$）**，因此功率的指数衰减率 $2\gamma_{\mathrm d}$ 恰好是幅度衰减率 $\gamma_{\mathrm d}$ 的两倍：
 
 $$\begin{aligned}
 \frac{A_r(\tau,f)}{A_r(0,f)}
@@ -997,41 +1068,48 @@ $$\begin{aligned}
 10\log_{10}\rho(f)&=-60H/T_{60}(f).
 \end{aligned}\tag{7-27}$$
 
-说话人持续发声时，因为 $0<\rho(f)<1$ 满足几何级数 $\sum_{k=0}^\infty \rho(f)^k=\frac{1}{1-\rho(f)}$，在总能量归一的离散 Polack 模型下，总混响功率写为 $\sigma_x^2(t,f)=(1-\rho(f))\sum_{k=0}^{\infty}\rho(f)^k\sigma_s^2(t-k,f)$，其中 $\sigma_s^2(t,f)$ 为**干声源功率谱**。
+说话人持续发声时，因为 $0<\rho(f)<1$ 满足几何级数 $\sum_{k=0}^\infty \rho(f)^k=\frac{1}{1-\rho(f)}$，在总能量归一的离散 Polack 模型下，第 $n$ 帧总混响功率写为 $\sigma_x^2(n,f)=(1-\rho(f))\sum_{k=0}^{\infty}\rho(f)^k\sigma_s^2(n-k,f)$，其中 $\sigma_s^2(n,f)$ 为**干声源功率谱**。
 
 设晚期成分从 $T_e$ 开始，将迟到时间不小于 $T_e$ 的帧归入晚期。第一个满足 $kH\ge T_e$ 的整数帧编号为 $N_e=\lceil T_e/H\rceil$。若 $T_e=50\ \mathrm{ms}$、$H=8\ \mathrm{ms}$，第 $6$ 帧只滞后 $48\ \mathrm{ms}$，应从第 $7$ 帧的 $56\ \mathrm{ms}$ 起计。
 
-将晚期尾部和 $\sigma_r^2(t,f)=(1-\rho)\sum_{k=N_e}^{\infty}\rho^k\sigma_s^2(t-k,f)$ 拆出首项 $k=N_e$，再对剩余项作指标平移 $j=k-1$（即 $t-k=(t-1)-j$）：
+将晚期尾部和 $\sigma_r^2(n,f)=(1-\rho)\sum_{k=N_e}^{\infty}\rho^k\sigma_s^2(n-k,f)$ 拆出首项 $k=N_e$，再对剩余项作指标平移 $j=k-1$（即 $n-k=(n-1)-j$）：
 
 $$\begin{aligned}
-\sigma_r^2(t,f)
-&=(1-\rho)\,\rho^{N_e}\,\sigma_s^2(t-N_e,f)\\
+\sigma_r^2(n,f)
+&=(1-\rho)\,\rho^{N_e}\,\sigma_s^2(n-N_e,f)\\
 &\quad+\rho\,(1-\rho)\sum_{j=N_e}^{\infty}
-  \rho^j\sigma_s^2(t-1-j,f).
+  \rho^j\sigma_s^2(n-1-j,f).
 \end{aligned}$$
 
-第二项中除前置因子 $\rho$ 外的求和恰为上一帧晚期功率 $\sigma_r^2(t-1,f)$，由此得到由**干声功率驱动**的一阶递推及配套单通道维纳实数增益：
+第二项中除前置因子 $\rho$ 外的求和恰为上一帧晚期功率 $\sigma_r^2(n-1,f)$，由此得到由**干声功率驱动**的一阶递推及配套单通道维纳实数增益：
 
 $$\begin{aligned}
-\sigma_r^2(t,f)&=\rho(f)\,\sigma_r^2(t-1,f)\\
+\sigma_r^2(n,f)&=\rho(f)\,\sigma_r^2(n-1,f)\\
 &\quad+\bigl(1-\rho(f)\bigr)\,\rho(f)^{N_e}\,
-  \sigma_s^2(t-N_e,f),\\
-G_{\mathrm{Wiener}}(t,f)&=\max\!\left\{
-  1-\frac{\hat\sigma_r^2(t,f)}{|X(t,f)|^2},\;
+  \sigma_s^2(n-N_e,f),\\
+G_{\mathrm{Wiener}}(n,f)&=\max\!\left\{
+  1-\frac{\hat\sigma_r^2(n,f)}{|X(n,f)|^2},\;
   G_{\min}\right\}.
 \end{aligned}\tag{7-28}$$
 
-干声停止（$\sigma_s^2(t-N_e,f)=0$）时，式(7-28)第一行严格退化回自由衰减式(7-27)。若直接用含混响观测功率 $|X(t-N_e,f)|^2$ 替代输入干声功率，观测中已有的单极点混响尾部会再次通过同一极点。固定频点、零初始状态下，离散 Polack 模型与式(7-28)的递推串联，从第 $N_e$ 帧起的单位冲激响应为 $(1-\rho)^2\rho^{N_e}(n+1)\rho^n$，其中 $n=t-N_e\ge 0$。卷积中共有 $n+1$ 项，每项都含 $\rho^j\rho^{n-j}=\rho^n$。多出的 $n+1$ 因子会拖长衰减，尾部在 $0<\rho<1$ 时仍趋于零。
+干声停止（$\sigma_s^2(n-N_e,f)=0$）时，式(7-28)第一行严格退化回自由衰减式(7-27)。若直接用含混响观测功率 $|X(n-N_e,f)|^2$ 替代输入干声功率，相当于把已经拖过一次指数尾的信号再送进同一衰减器拖第二遍：固定频点、零初始状态下，离散 Polack 模型与式(7-28)串联，从第 $N_e$ 帧起的单位冲激响应变为 $(1-\rho)^2\rho^{N_e}(m+1)\rho^m$（其中 $m=n-N_e\ge 0$）。卷积中共有 $m+1$ 项、每项同含 $\rho^j\rho^{m-j}=\rho^m$，多出的 $(m+1)$ 因子会把拖尾拉长，在 $0<\rho<1$ 时仍趋于零。
 
-实际观测驱动法中，Lebart 等（2001）在纯扩散极限下直接做单次缩放 $\hat\sigma_r^2(t,f)=e^{-2\gamma_{\mathrm d}(f)T_e}\hat\sigma_x^2(t-N_e,f)$，[Habets、Gannot 与 Cohen（*IEEE SPL*，2009，§III 式(10)～(15)）](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf) 则引入依赖 DRR 的参数 $\kappa$ 拆分直达脉冲与扩散尾部。功率与幅度衰减因子的逐帧数值对照见练习 [E07-18](#e07-18)（反向积分 $T_{20}$ 拟合见附录 B [E17-12](17_appendix-guide.md#e17-12)）。
+实际观测驱动法中，Lebart 等（2001）在纯扩散极限下直接做单次缩放 $\hat\sigma_r^2(n,f)=e^{-2\gamma_{\mathrm d}(f)T_e}\hat\sigma_x^2(n-N_e,f)$，[Habets、Gannot 与 Cohen（*IEEE SPL*，2009，§III 式(10)～(15)）](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf) 则引入依赖 DRR 的参数 $\kappa$ 拆分直达脉冲与扩散尾部。功率与幅度衰减因子的逐帧数值对照见练习 [E07-18](#e07-18)（反向积分 $T_{20}$ 拟合见附录 B [E17-12](17_appendix-guide.md#e17-12)）。
 
-#### WPD将历史与空间约束放入同一目标
+#### WPD将历史与空间约束放入同一目标 [★★ 进阶选读]
 
 **直觉与联合目标**：既然“MIMO-WPE 去混响 + MVDR/MPDR 波束形成”在工程中紧密配合，能否把“当前帧空间选方向”和“历史帧消混响”写进同一个约束优化一次求完？加权功率最小无失真响应（WPD，Weighted Power minimization Distortionless response）正是这一思路，详见 [Nakatani 与 Kinoshita，2019](https://doi.org/10.1109/LSP.2019.2911179)。
 
-记当前 $M$ 通道观测列向量为 $\vec x_t$（即式(7-14)的 $\vec X_t$，改用小写以衔接第 5 章的 $\vec w^H\vec x_t$），与延迟历史 $\vec q_t$ 拼成 $(M+MK)\times 1$ 增广时空向量 $\bar{\vec x}_t=[\vec x_t^\top,\vec q_t^\top]^\top$。
+<a id="fig-150"></a>![图150：联合去混响与波束形成：级联 WPE→MVDR 与单步联合 WPD 对比](../figures/fig150_wpe_mvdr_vs_wpd.png)
 
-目标导向矢量 $\vec v\in\mathbb{C}^{M\times 1}$ 补零扩展为 $\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$，仅对当前帧目标方向保持单位无失真，对历史抽头不设硬约束。在正权重 $1/\lambda_t$ 下累加时空协方差 $\bar{\mathbf R}=\sum_t\bar{\vec x}_t\bar{\vec x}_t^H/\lambda_t$，WPD 求解：
+先对照图 150 看清两类方案的结构差异与实测互补关系（图面沿用部分文献的 $(k,\ell)$ 频点—帧下标，分别对应本章的频点 $f$ 与帧号 $n$）：
+
+- **图 150(a)（两步级联 vs 单步联合）**：方案一先由多通道 WPE 盲估 $\mathbf G$ 剥离混响，再交由 MVDR 做空间置零，第一级并不感知目标导向矢量与空间噪声协方差；方案二则把当前帧与过去 $K$ 个滞后帧打包成 $M(K+1)$ 维增广时空向量，在单步重加权优化里同时完成空间置零与晚期混响抵消；
+- **图 150(b)（4 麦混响含噪仿真增益对比）**：纵轴对比去混响增益（$\Delta\mathrm{SRR}$）、降噪增益（$\Delta\mathrm{SNR}$）与综合信干混比增益（$\Delta\mathrm{SINRR}$）。仅开 WPE 时去混响增益清晰可见，但因模型不含加性空间噪声，降噪增益非常有限；接入空间波束后，去混响、降噪与综合增益同步跃升。同时需留意，联合 WPD 将未知参数维数扩大到 $M(K+1)$，在有限样本与固定对角加载下，其相对级联方案的净胜负会随估计方差与正则化设置变化，具体代数等价边界紧接下文展开。
+
+记当前 $M$ 通道观测列向量为 $\vec x_n$（即式(7-14)的 $\vec X_n$，改用小写以衔接第 5 章的 $\vec w^H\vec x_n$），与延迟历史 $\vec q_n$ 拼成 $(M+MK)\times 1$ 增广时空向量 $\bar{\vec x}_n=[\vec x_n^\top,\vec q_n^\top]^\top$。
+
+目标导向矢量 $\vec v\in\mathbb{C}^{M\times 1}$ 补零扩展为 $\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$，仅对当前帧目标方向保持单位无失真，对历史抽头不设硬约束。在正权重 $1/\lambda_n$ 下累加时空协方差 $\bar{\mathbf R}=\sum_n\bar{\vec x}_n\bar{\vec x}_n^H/\lambda_n$，WPD 求解：
 
 $$\begin{aligned}
 &\min_{\bar{\vec w}}\ \bar{\vec w}^H\bar{\mathbf R}\bar{\vec w},\\
@@ -1058,9 +1136,9 @@ $$\bar{\mathbf R}=\begin{bmatrix}
 \vec w\\
 \vec h
 \end{bmatrix},\qquad
-y_t=\vec w^H\vec x_t+\vec h^H\vec q_t,$$
+y_n=\vec w^H\vec x_n+\vec h^H\vec q_n,$$
 
-先逐块对照式(7-14)的符号：$\mathbf A=\sum_t\vec x_t\vec x_t^H/\lambda_t\in\mathbb{C}^{M\times M}$ 为当前块加权协方差，$\mathbf C=\sum_t\vec q_t\vec q_t^H/\lambda_t=\mathbf R\in\mathbb{C}^{D\times D}$ 恰是式(7-14)的历史加权自相关矩阵，$\mathbf B^H=\sum_t\vec q_t\vec x_t^H/\lambda_t=\mathbf P\in\mathbb{C}^{D\times M}$ 恰是式(7-14)的历史—当前互相关矩阵。
+先逐块对照式(7-14)的符号：$\mathbf A=\sum_n\vec x_n\vec x_n^H/\lambda_n\in\mathbb{C}^{M\times M}$ 为当前块加权协方差，$\mathbf C=\sum_n\vec q_n\vec q_n^H/\lambda_n=\mathbf R\in\mathbb{C}^{D\times D}$ 恰是式(7-14)的历史加权自相关矩阵，$\mathbf B^H=\sum_n\vec q_n\vec x_n^H/\lambda_n=\mathbf P\in\mathbb{C}^{D\times M}$ 恰是式(7-14)的历史—当前互相关矩阵。
 
 因为 $\bar{\mathbf R}\succ\mathbf 0$，主子阵 $\mathbf C$ 与舒尔补 $\mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H$ 均严格正定。把拉格朗日平稳条件 $\bar{\mathbf R}\bar{\vec w}=\eta\bar{\vec v}$（其中 $\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$）按行写成两块方程：
 
@@ -1090,13 +1168,13 @@ $$\begin{aligned}
   \qquad \mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H,\\
 \vec w_\star&=\frac{\mathbf S^{-1}\vec v}{\vec v^H\mathbf S^{-1}\vec v},\qquad
 \vec h_\star=-\mathbf G\vec w_\star,\qquad
-y_t=\vec w_\star^H(\vec x_t-\mathbf G^H\vec q_t).
+y_n=\vec w_\star^H(\vec x_n-\mathbf G^H\vec q_n).
 \end{aligned}\tag{7-31}$$
 
-为何舒尔补 $\mathbf S$ 恰好就是第一级 MIMO-WPE 残差 $\vec z_t=\vec x_t-\mathbf G^H\vec q_t$ 的加权协方差？利用 $\mathbf C\mathbf G=\mathbf B^H$ 与 $\mathbf G^H\mathbf C=\mathbf B$ 直接展开即可核验：
+为何舒尔补 $\mathbf S$ 恰好就是第一级 MIMO-WPE 残差 $\vec z_n=\vec x_n-\mathbf G^H\vec q_n$ 的加权协方差？利用 $\mathbf C\mathbf G=\mathbf B^H$ 与 $\mathbf G^H\mathbf C=\mathbf B$ 直接展开即可核验：
 
 $$\begin{aligned}
-\sum_t\frac{\vec z_t\vec z_t^H}{\lambda_t}
+\sum_n\frac{\vec z_n\vec z_n^H}{\lambda_n}
 &=\mathbf A-\mathbf B\mathbf G-\mathbf G^H\mathbf B^H
   +\mathbf G^H\mathbf C\mathbf G\\
 &=\mathbf A-\mathbf B\mathbf G
@@ -1106,7 +1184,7 @@ $$\begin{aligned}
 结合式(7-31)核对三条物理与工程结论；数值手算见练习 [E07-05](#e07-05)、[E07-07](#e07-07)，出处见 [Boeddeker 等，ICASSP 2020](https://doi.org/10.1109/ICASSP40776.2020.9054393) 与 [Nakatani 与 Kinoshita，EUSIPCO 2019](https://doi.org/10.23919/EUSIPCO.2019.8902753)：
 
 - **历史抽头的启用条件**：由第一行 $\vec h=-\mathbf C^{-1}\mathbf B^H\vec w$ 可见，即使互相关块 $\mathbf B\ne\mathbf 0$，只要 $\mathbf B^H$ 在空间波束 $\vec w$ 上的投影为零（$\mathbf B^H\vec w=\vec 0$），历史抽头仍为零。例如取 $\mathbf A=2\mathbf I_2,\mathbf C=\mathbf I_2$、两行分别为 $[1/2,0]$ 与 $[-1/2,0]$ 的反对称 $\mathbf B$ 以及 $\vec v=[1,1]^\top$，同相波束 $\vec w=[1/2,1/2]^\top$ 在空间求和时已把反相历史干扰抵消，故 $\vec h=\vec 0$。
-- **单步等价 vs 多轮迭代分道扬镳**：在共享固定正权重 $1/\lambda_t$、同一有效帧集且**无失配正则化**的前提下，单步 WPD 严格等价于“先跑 MIMO-WPE 得到残差 $\vec z_t=\vec x_t-\mathbf G^H\vec q_t$（加权协方差为 $\mathbf S$），再跑同权加权 MPDR”。但进入**多轮交替迭代**后，WPD 用波束形成后的**单路纯净目标输出**更新方差 $\hat\lambda_t^{\mathrm{WPD}}=\max\{|y_t|^2,\lambda_{\min}\}$，比级联 WPE 只能用多通道均值 $\frac{1}{M}\|\vec E_t\|_2^2$ 更新更能剔除定向干扰人的污染。
+- **单步等价 vs 多轮迭代分道扬镳**：在共享固定正权重 $1/\lambda_n$、同一有效帧集且**无失配正则化**的前提下，单步 WPD 严格等价于“先跑 MIMO-WPE 得到残差 $\vec z_n=\vec x_n-\mathbf G^H\vec q_n$（加权协方差为 $\mathbf S$），再跑同权加权 MPDR”。但进入**多轮交替迭代**后，WPD 用波束形成后的**单路纯净目标输出**更新方差 $\hat\lambda_n^{\mathrm{WPD}}=\max\{|y_n|^2,\lambda_{\min}\}$，比级联 WPE 只能用多通道均值 $\frac{1}{M}\|\vec E_n\|_2^2$ 更新更能剔除定向干扰人的污染。
 - **两项失效边界（独立对角加载与谐波自抵消）**：第一，上述单步等价只在无失配加载时成立；若对联合矩阵整块施加 $\bar{\mathbf R}+\varepsilon\mathbf I$，加载后的舒尔补等于残差经验协方差 $\mathbf R_z$ 加上 $\varepsilon\mathbf I+\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$，因此在 WPE 与 MPDR 两级**各自独立加对角加载**会因漏掉 $\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$ 而偏离联合解（精确对比见练习 [E07-12](#e07-12)）。第二，式(7-29)的无失真约束只锁住当前帧导向 $\vec v$，若保护延迟过短使历史块仍含可预测目标谐波，无约束历史抽头 $\vec h$ 同样会造成目标自抵消。
 
 除批处理/递推 WPD 外，在动态声源与干扰场景下，[Dietzen、Doclo、Moonen 与 van Waterschoot（*IEEE/ACM TASLP*，2020）](https://doi.org/10.1109/TASLP.2020.2966869) 提出了**集成旁瓣抵消与线性预测卡尔曼滤波（ISCLP-KF）**，将广义旁瓣抵消器（GSC，见[第 5 章 §5.6](05_beamforming.md#sec-5-6)）与多通道线性预测（MCLP）去混响纳入同一状态空间联合在线递推（面向空间干扰抑制与去混响，与声学回声消除 AEC 无关）。
@@ -1117,13 +1195,15 @@ $$\begin{aligned}
 
 #### 教学实现与诊断取点
 
-本仓库 [`codes/chapters/ch07/core/dereverberation.py`](../codes/chapters/ch07/core/dereverberation.py) 提供了仅依赖 NumPy 的离线单/多通道 WPE 教学核 `offline_wpe()`。函数接收单通道 `(F, T)` 或多通道 `(F, M, T)` 复数 STFT 张量并返回同形状复谱，完整实现了保护延迟 $\Delta$、滞后帧优先的多通道堆叠、球形共享功率更新、相对对角加载与复共轭预测。
+本仓库[第 7 章离线 WPE 教学核心](../codes/chapters/ch07/core/dereverberation.py)提供了仅依赖 NumPy 的单/多通道函数 `offline_wpe()`。它接收单通道 `(F, T)` 或多通道 `(F, M, T)` 复数 STFT 张量并返回同形状复谱，完整实现了保护延迟 $\Delta$、滞后帧优先的多通道堆叠、球形共享功率更新、相对对角加载与复共轭预测。
 
 求解前逐频点按最大幅度做无损缩放并在输出时还原尺度；遇到 `taps=0`、零迭代、帧数不足或全零静音频点时直接安全旁路。参数 `power_context` 控制功率平滑半径：默认 `0` 为逐帧瞬时更新，`2` 为居中 $5$ 帧滑动均值（图 20 采用此设置）；开启 `return_diagnostics=True` 可查看求解器路径（`normal` 或 `design_lstsq`）、数值秩、条件数与奇异回退计数。
 
-> **适用范围与复现提示**：本章试听音频涵盖本节稀疏回声样本 `ch07/audio/`、练习 E07-17 的已知路径逆滤波样本 `ch07/mint_audio/` 与 E07-19 的分布式到达延迟样本 `ch07/delay_audio/`，均为固定参数、共同导出增益的确定性合成对照，用于隔离检验单一物理机理而非真实会议室录音或工业排名。复现与只读核验可运行 `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments`、`.venv/bin/python -m codes.chapters.ch07.examples.mint_teaching_demo --check` 及 `.venv/bin/python -m codes.chapters.ch07.examples.generate_delay_audio --check`，完整清单与源码细节见 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe) 与[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md#101-离线-wpe-稀疏回声与可预测周期目标反例主清单-7-wav关联-e07-01e07-03e07-13)。
+除了 [§7.1 真实会议室听诊室（G06）](#sec-7-1) 的真实人声录音外，本节稀疏回声样本及练习 E07-17、E07-19 的配套音频均为固定参数、共同导出增益的确定性合成对照，用于隔离检验单一物理机理。
 
-下面可试听一组 $2.25\ \mathrm{s}$、$16\ \mathrm{kHz}$ 单通道稀疏回声对比样本（播放前建议先调低音量；参数记录见[主音频清单](../codes/chapters/ch00/audio/MANIFEST.json)）：
+复现与只读核验可运行 `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments`、`.venv/bin/python -m codes.chapters.ch07.examples.mint_teaching_demo --check` 及 `.venv/bin/python -m codes.chapters.ch07.examples.generate_delay_audio --check`，完整清单与源码细节见 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe) 与[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md#101-离线-wpe-稀疏回声与可预测周期目标反例主清单-7-wav关联-e07-01e07-03e07-13)。
+
+下面可试听一组 $2.25\ \mathrm{s}$、$16\ \mathrm{kHz}$ 单通道稀疏回声合成对照样本（播放前建议先调低音量；参数记录见[主音频清单](../codes/chapters/ch00/audio/MANIFEST.json)）：
 
 - [无回声干声参考](../codes/chapters/ch07/audio/wpe_dry.wav)
 - [含稀疏回声拖尾的观测](../codes/chapters/ch07/audio/wpe_reverberant.wav)
@@ -1137,7 +1217,7 @@ $$\begin{aligned}
 
 跨章节联合基线可通过 `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines` 运行复算。
 
-工业级开源实现（包括 `nara-wpe` 离线与在线接口、ESPnet `DNN-WPE` / WPD 与 GPU 批处理）的源码入口、张量轴序与移植核查清单，统一归档于 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe)。与 `nara-wpe 0.0.11` 的离线复数对齐、在线跨块状态保持及零前瞻因果扰动验证脚本，详见[源码复现手册](../codes/chapters/ch00/research/04_source_reproduction.md)与 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)。
+工业级开源实现（包括 `nara-wpe` 离线与在线接口、ESPnet `DNN-WPE` / WPD 与 GPU 批处理）的源码入口、张量轴序与移植核查清单，统一归档于 [WPE 源码研究手册](../codes/chapters/ch00/research/02_aec_wpe_separation.md#wpe)。与 `nara-wpe 0.0.11` 的离线复数对齐、在线跨块状态保持及零前瞻因果扰动验证脚本，详见[源码复现手册](../codes/chapters/ch00/research/04_source_reproduction.md)与[上游源版本锁表](../codes/chapters/ch00/SOURCES.lock.json)。
 
 <a name="sec-7-8"></a>
 
@@ -1145,9 +1225,9 @@ $$\begin{aligned}
 
 #### 帧时间戳、窗支持与处理等待
 
-调参第一步是把无量纲帧数 $\Delta,K$ 换算为物理毫秒（ms）。设 STFT 帧移为 $H\ \mathrm{ms}$，则最近预测帧 $t-\Delta$ 与当前帧 $t$ 的**帧起点间隔**为 $\Delta H$；全部 $K$ 个抽头覆盖 $t-\Delta$ 至 $t-(\Delta+K-1)$，最远一帧滞后为 $(\Delta+K-1)H$（括号内减 $1$ 是因为 $t-\Delta$ 已占去第 $1$ 个抽头）。
+调参第一步是把无量纲帧数 $\Delta,K$ 换算为物理毫秒（ms）。设 STFT 帧移为 $H\ \mathrm{ms}$，则最近预测帧 $n-\Delta$ 与当前帧 $n$ 的**帧起点间隔**为 $\Delta H$；全部 $K$ 个抽头覆盖 $n-\Delta$ 至 $n-(\Delta+K-1)$，最远一帧滞后为 $(\Delta+K-1)H$（括号内减 $1$ 是因为 $n-\Delta$ 已占去第 $1$ 个抽头）。
 
-以图 20 为例。采样率为 $16\ \mathrm{kHz}$，分析窗长 $512$ 点（$32\ \mathrm{ms}$），帧移 $128$ 点（$8\ \mathrm{ms}$）。取 $\Delta=6$、$K=10$ 时，预测读取 $t-6$ 至 $t-15$ 共 $10$ 帧，起点比当前帧早 $48$～$120\ \mathrm{ms}$。这些数字描述历史窗的起点。目标的实际保留程度需要用图 20 的分量指标和有声段检验。
+以图 20 为例。采样率为 $16\ \mathrm{kHz}$，分析窗长 $512$ 点（$32\ \mathrm{ms}$），帧移 $128$ 点（$8\ \mathrm{ms}$）。取 $\Delta=6$、$K=10$ 时，预测读取 $n-6$ 至 $n-15$ 共 $10$ 帧，起点比当前帧早 $48$～$120\ \mathrm{ms}$。这些数字描述历史窗的起点。目标的实际保留程度需要用图 20 的分量指标和有声段检验。
 
 同时需要区分两类常被混淆的时间概念：
 
@@ -1244,7 +1324,7 @@ WPE 的改进主要围绕四个限制展开：
 | **基础巩固与核心推导** | `E07-01`～`E07-11` | 帧索引与维数、复共轭、对角加载、批处理非因果、WPD 与舒尔补验证、共享方差、复数正规方程、功率地板/平滑、滞后置换、RLS 批量等价（§7.1～§7.6） |
 | **★ 进阶诊断、反例与跨章延伸** | `E07-12`～`E07-21` | 联合 vs 独立加载偏差、周期纯音自抵消、实倒谱相位模糊、QR/SVD 条件数、MINT 噪声权衡与音频（§7.6 图 54）、$T_{60}$ 衰减、分布式源时刻对齐（§7.8 图 70）、长静音爆音与 AEC/NLP/WPE 级联及 $K(f)$ 预算 |
 
-运行 `.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_enhancement` 可一键复算 E07-01～E07-05（实现见 [`exercises_enhancement.py`](../codes/chapters/ch00/cross_chapter/exercises_enhancement.py)）；E07-06 见 [`enhancement_step_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py)，E07-07 见 [`enhancement_structure_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py)，E07-08～E07-21 统一由 `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` 运行。
+运行 `.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_enhancement` 可一键复算 E07-01～E07-05（实现见[跨章增强练习模块](../codes/chapters/ch00/cross_chapter/exercises_enhancement.py)）；E07-06 见[分步练习模块](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py)，E07-07 见[结构练习模块](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py)，E07-08～E07-21 统一由 `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` 运行。
 
 <a id="e07-01"></a>
 
@@ -1309,7 +1389,7 @@ $$\bar{\mathbf R}=\begin{bmatrix}
 
 1. **由似然导出通道平均**：对 $M$ 维圆对称复高斯向量，负对数似然如式(7-16)所示为 $M\ln\lambda+\sum_{m=1}^M|E_m|^2/\lambda$。令一阶导数为零得 $M\lambda=\sum_{m=1}^M|E_m|^2$，故共享方差等于 $M$ 路模平方的算术均值。
 2. **代入初值**：由 $|1+\mathrm{j}|^2=2$、$|2|^2=4$，算得共享方差 $\hat\lambda=(2+4)/2=3$（逐通道独立模型分别给出 $2$ 与 $4$）。
-3. **单路失配与全局缩放**：仅第 $2$ 路翻倍得 $[1+\mathrm{j},\ 4]$，共享功率跃升至 $(2+16)/2=9$（被强通道主导）；两路同乘 $c=2$ 时共享功率按 $|c|^2=4$ 缩放到 $12$，在正规方程式(7-14)中分子与分母的 $|c|^2$ 精确约消，滤波器系数保持不变，而单路增益失配则会改变帧间权重（代码见 [`enhancement_step_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py)）。
+3. **单路失配与全局缩放**：仅第 $2$ 路翻倍得 $[1+\mathrm{j},\ 4]$，共享功率跃升至 $(2+16)/2=9$（被强通道主导）；两路同乘 $c=2$ 时共享功率按 $|c|^2=4$ 缩放到 $12$，在正规方程式(7-14)中分子与分母的 $|c|^2$ 精确约消，滤波器系数保持不变，而单路增益失配则会改变帧间权重（代码见[分步练习实现](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py)）。
 
 <a id="e07-07"></a>
 
@@ -1344,7 +1424,7 @@ $$\bar{\mathbf R}=\begin{bmatrix}
 
 #### E07-08：复数加权求解与加载后的正交性
 
-本题及后续 E07-09～E07-21 统一通过 `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` 运行，实现见 [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)。
+本题及后续 E07-09～E07-21 统一通过 `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` 运行，实现见[第 7 章实验脚本](../codes/chapters/ch07/chapter07_experiments.py)。
 
 两麦、单抽头 $K=1$、$\Delta=3$，共六帧（$n=0,\dots,5$）。前 $3$ 帧两麦观测依次为 $[1,0]^\top$、$[0,1]^\top$、$[1,\mathrm{j}]^\top$；有效帧 $n=3,4,5$ 第 $1$ 麦观测依次为 $0$、$-\mathrm{j}/2$、$3$（第 $2$ 麦全为 $0$）。固定逆功率权重 $w=[1,2,1]$，求解预测第 $1$ 麦的两维滤波器 $\vec g$，并比较无加载与绝对加载 $\varepsilon=1$ 的残差及正交性。
 
@@ -1432,7 +1512,7 @@ $$\vec g^H\vec q=3-13\mathrm{j}+4+12\mathrm{j}+0+11=18-\mathrm{j}.$$
 
 2. **先验输出时序**：三次更新后的新系数为 $0.65,0.77,0.835714$，式(7-19)依次读取旧系数 $0.5,0.65,0.77$，先验残差依次为 $0.3$、$0.3$ 与 $0.23$。
 
-3. **静音遗忘与逆矩阵发散**：后续两帧零历史下，继续遗忘使 $(R,r)$ 缩为 $(7/8,117/160)$，冻结则保持 $(7/2,117/40)$；若使用式(7-20)的 RLS 逆矩阵递推，连续零输入在 $\alpha=0.95$ 下第 $13838$ 步、$\alpha=0.5$ 下第 $1024$ 步即溢出双精度上限（脚本见 [`wpe_silence_boundary.py`](../codes/chapters/ch07/examples/wpe_silence_boundary.py)，门控详算见 [E07-20](#e07-20)）。
+3. **静音遗忘与逆矩阵发散**：后续两帧零历史下，继续遗忘使 $(R,r)$ 缩为 $(7/8,117/160)$，冻结则保持 $(7/2,117/40)$；若使用式(7-20)的 RLS 逆矩阵递推，连续零输入在 $\alpha=0.95$ 下第 $13838$ 步、$\alpha=0.5$ 下第 $1024$ 步即溢出双精度上限（验证脚本见[静音边界示例](../codes/chapters/ch07/examples/wpe_silence_boundary.py)，门控详算见 [E07-20](#e07-20)）。
 
 <a id="e07-12"></a>
 
@@ -1552,7 +1632,7 @@ $$\mathbf A^\top\mathbf A=\begin{bmatrix}
 | `normal` | 舍入后的 $\mathbf A^\top\mathbf A$ | $1$ | $\infty$ | $-2.5\times 10^{-19}$ $\cdot[1,1]^\top$ |
 | `design_lstsq` | 原始设计矩阵 $\mathbf A$ | $2$ | $\approx 2\times 10^9$ | $[1,\ -1]^\top$ |
 
-一旦平方把 $10^{-9}$ 压成 $10^{-18}$ 并被机器精度吞没，即使 `normal` 路径回退求伪逆也再找不回差模方向 $[1,-1]^\top$；而直接对 $\mathbf A$ 作 QR/SVD 分解的 `design_lstsq` 完好保留 $10^{-9}$ 信息并还原真解（求解核见 [`dereverberation.py`](../codes/chapters/ch07/core/dereverberation.py)）。
+一旦平方把 $10^{-9}$ 压成 $10^{-18}$ 并被机器精度吞没，即使 `normal` 路径回退求伪逆也再找不回差模方向 $[1,-1]^\top$；而直接对 $\mathbf A$ 作 QR/SVD 分解的 `design_lstsq` 完好保留 $10^{-9}$ 信息并还原真解（求解核见[第 7 章离线 WPE 核心实现](../codes/chapters/ch07/core/dereverberation.py)）。
 
 <a id="e07-16"></a>
 
@@ -1628,7 +1708,7 @@ u_1+u_2&=1.
 | $b=0.49$，精确逆 $(-49,50)$ | $0.0024505$ | $0.0024653$ | $0.0024653$ | $0.493080$ |
 | $b=0.49$，正则逆 $\varepsilon_{\mathrm{MINT}}=10^{-4}$ | $0.0008170$ | $0.0008199$ | $0.0008199$ | $0.163986$ |
 
-试听对照能直接感受到差异：在 $|a-b|=0.01$ 时，`mint_near_exact.wav` 虽消除了回声，但被放大 $4901$ 倍的底噪几乎淹没乐音；`mint_near_regularized.wav` 留有轻微回声，底噪则明显回落。有限样本浮点 MSE（$0.0008199$）与总体理论值（$0.0008170$）的微小差异源于有限长样本交叉均值不为零（实现见 [`mint_teaching.py`](../codes/chapters/ch07/core/mint_teaching.py)，核验命令见 §7.7 提示框）。
+试听对照能直接感受到差异：在 $|a-b|=0.01$ 时，`mint_near_exact.wav` 虽消除了回声，但被放大 $4901$ 倍的底噪几乎淹没乐音；`mint_near_regularized.wav` 留有轻微回声，底噪则明显回落。有限样本浮点 MSE（$0.0008199$）与总体理论值（$0.0008170$）的微小差异源于有限长样本交叉均值不为零（实现见[MINT 教学实现](../codes/chapters/ch07/core/mint_teaching.py)，核验命令见 §7.7）。
 
 <a id="e07-18"></a>
 
@@ -1680,7 +1760,7 @@ e_t&=y_t-gq_t.
 | $9$ | $6$ | $0$ | $0$ | $0$ |
 
 - **统一延迟（$\Delta_m=3$）**：真实源间隔 $b_m=0$，辅助历史 $\vec q=[0,1,0,0]^\top$ 与目标 $\vec y$ 重合，代入式(7-39)得 $R=1,r=1,g=1$，四帧残差全归零，直达声被完全抹除；
-- **修正延迟（$\Delta_m=6$）**：恢复 $b_m=3$，历史移至 $\vec q=[1,0,0,0]^\top$，算得 $R=1,r=0,g=0$，完好保留目标 $[0,1,0,0]^\top$（若目标改为周期等于保护间隔的纯音仍会发生自抵消；代码见 [`prediction_delays.py`](../codes/chapters/ch07/core/prediction_delays.py)）。
+- **修正延迟（$\Delta_m=6$）**：恢复 $b_m=3$，历史移至 $\vec q=[1,0,0,0]^\top$，算得 $R=1,r=0,g=0$，完好保留目标 $[0,1,0,0]^\top$（若目标改为周期等于保护间隔的纯音仍会发生自抵消；代码见[分布式延迟教学实现](../codes/chapters/ch07/core/prediction_delays.py)）。
 
 **第二部分（六个 PCM 波形对照）**：单脉冲长 $128$ 点（$8\ \mathrm{ms}$，$0\le j<128$）定义为
 
@@ -1698,7 +1778,7 @@ e[j]&=\sin^2(\pi j/127).
 - [统一延迟的一参数拟合残差](../codes/chapters/ch07/delay_audio/delay_common_residual.wav)
 - [修正延迟的一参数拟合残差](../codes/chapters/ch07/delay_audio/delay_aligned_residual.wav)
 
-在稳态窗口 $[1536,30720)$（$19$ 个完整周期、共 $29184$ 点）上按式(7-39)拟合单标量 $g$：单脉冲浮点能量约 $0.238123$，$38$ 个脉冲总能量约 $9.048674$（PCM 参考均方功率约 $3.1004\times 10^{-4}$）。统一延迟下 $q_{\mathrm c}$ 与 $x_{\mathrm{ref}}$ 重合得 $g=1$、残差归零；修正延迟下脉冲支撑错开得 $g=0$、完好保留目标（完整记录见 [`delay_audio/MANIFEST.json`](../codes/chapters/ch07/delay_audio/MANIFEST.json)）：
+在稳态窗口 $[1536,30720)$（$19$ 个完整周期、共 $29184$ 点）上按式(7-39)拟合单标量 $g$：单脉冲浮点能量约 $0.238123$，$38$ 个脉冲总能量约 $9.048674$（PCM 参考均方功率约 $3.1004\times 10^{-4}$）。统一延迟下 $q_{\mathrm c}$ 与 $x_{\mathrm{ref}}$ 重合得 $g=1$、残差归零；修正延迟下脉冲支撑错开得 $g=0$、完好保留目标（完整记录见[延迟音频清单](../codes/chapters/ch07/delay_audio/MANIFEST.json)）：
 
 | 实际 PCM 残差文件 | 拟合系数 $g$ | 实际 PCM 输出均方功率 | 实际 PCM 相对平方误差（NMSE） |
 |---|---:|---:|---:|
@@ -1711,7 +1791,7 @@ e[j]&=\sin^2(\pi j/127).
 
 #### E07-20：长静音下在线 RLS-WPE 逆协方差指数爆炸、首字爆音与凸对角回拉门控
 
-沿用 §7.4 式(7-20)与式(7-21)的记号 $\mathbf\Psi_t=\mathbf R_t^{-1}$，设初值 $\mathbf\Psi_0=\mathbf I_2$、$\vec g_0=[0.5,0]^\top$、$\alpha=0.99$（代码见 [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)）。
+沿用 §7.4 式(7-20)与式(7-21)的记号 $\mathbf\Psi_n=\mathbf R_n^{-1}$，设初值 $\mathbf\Psi_0=\mathbf I_2$、$\vec g_0=[0.5,0]^\top$、$\alpha=0.99$（代码见[第 7 章实验脚本](../codes/chapters/ch07/chapter07_experiments.py)）。
 
 本题直接给定递推器的历史向量，以检查状态恢复时的数值敏感性。若从完全静音的单路波形按正保护延迟构造历史，首个复声帧的历史向量应为零；这里另外指定一个微弱非零历史作为扰动。
 
@@ -1747,7 +1827,7 @@ e[j]&=\sin^2(\pi j/127).
 
 #### E07-21：AEC 与 WPE 线性级联可辨识性、前置 NLP 破坏反例与分频带阶数 K(f) 预算
 
-本题分两部分（代码见 [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py) 的 `E07-21`）：
+本题分两部分（代码见[第 7 章实验脚本](../codes/chapters/ch07/chapter07_experiments.py)的 `E07-21`）：
 
 1. **六帧三种级联次序对比**：单频点、单通道、$\Delta=2,K=2$、$\lambda_t\equiv 1$、零加载，有效帧 $\mathcal V=\{3,4,5\}$。近端早期语音 $S_{0:5}=[1,1,0,0,0,0]$ 经真实抽头 $\vec g_{\mathrm{true}}=[1/2,1/4]^\top$ 生成 $Z_{0:5}=[1,1,1/2,3/4,1/2,1/2]$；远端播放 $U_{0:5}=[0,0,2,0,0,0]$ 经 $h_{\mathrm{aec}}=[1,1/2]$ 产生回声 $Y_{0:5}=[0,0,2,1,0,0]$，混合为 $D_{0:5}=[1,1,5/2,7/4,1/2,1/2]$。对比“线性 AEC → WPE”、“线性 AEC → NLP（$\gamma_2=0$）→ WPE”与“WPE → 线性 AEC”三种顺序的抽头与尾音残差；
 2. **分频带阶数 $K(f)$ 预算**：取 $M=8$ 麦、$F=257$ 频点、`complex128`（$B_c=16\ \mathrm{B}$），对比统一 $K=12$ 与三频带阶梯阶数（低频 $65$ 点 $12$、中频 $64$ 点 $8$、高频 $128$ 点 $4$）的内存与 $O(D^3)$ 节省比例。
@@ -1815,4 +1895,4 @@ C_{\mathrm{chol}}&=\sum_{f=0}^{F-1}D(f)^3.
 
 ---
 
-> 📄 本篇信息：配图 6 张 ｜ [回首页](00_overview.md)
+> 📄 本篇信息：配图 8 张 ｜ [回首页](00_overview.md)

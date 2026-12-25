@@ -6,31 +6,13 @@
 
 ## 10. Engineering Implementation, Evaluation, and Industrial Practice
 
-Chapters 1–9 examined sound source localization, beamforming, acoustic echo cancellation, dereverberation, speech separation, and source tracking individually. When these modules enter commercial hardware, end-user experience is governed by system-level coupling: causal execution order, reference and control tap points, clock drift and driver buffering, fixed-point dynamic range and battery budgets, and acceptance testing that cannot be gamed by a single score.
+A single speech frame has less than $100\ \mathrm{ms}$ to travel from a microphone diaphragm to a speech recognizer or calling codec. Trace one $8\ \mathrm{ms}$ chunk through that real-time chain: sound enters the housing port and waterproof membrane, becomes digital samples via the MEMS sensor, preamplifier, and ADC, moves into memory via hardware DMA, then passes through linear AEC, multichannel WPE, beamforming, and single-channel NS/AGC before its frame deadline expires.
 
-> **Scope and Reproducibility Note**: This chapter traces that complete engineering closed loop. Accompanying mathematically synthesized WAV files and NumPy teaching scripts verify arithmetic, timing semantics, and physical failure boundaries reproducibly; full-device acoustic and real-time performance should always be validated on target hardware. Exercise entry points are collected in [§10.8](#sec-10-8), while upstream source walkthroughs and detailed CLI logs live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md).
+Chapters 1–9 examined each algorithm in isolation. Once assembled inside real hardware, user experience is governed by system-level coupling: causal stage ordering, playback reference tap points, independent crystal drift and driver buffering, fixed-point headroom and battery budgets, and acceptance tests that no single score can game.
 
-Common abbreviations used throughout this chapter are summarized below:
+> **Scope, Dual-Track Guide, and Interactive Entry**: Follow the main track for core hardware pipelines, synchronization, compute budgets, and acceptance testing; three subsections marked `[★★ Advanced]` (stateful SRC equations, distributed nodes, and `Q1.15` rounding details) can be skipped on a first pass. Pair this chapter with the interactive [Pipeline & Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en) and the Group G09 real-speech fault clinic in §10.3.2. Exercise entry points live in [§10.8](#sec-10-8), while upstream C/C++ headers, library walkthroughs, and CLI logs live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md).
 
-| Abbreviation | Full Name and Engineering Role |
-|---|---|
-| AFE | Audio Front End: multichannel signal processing and control subsystem between capture and ASR or communication coding |
-| AEC | Acoustic Echo Cancellation: suppresses loudspeaker-to-microphone echo using on-device playback references |
-| WPE | Weighted Prediction Error dereverberation: predicts and subtracts late reverberation from multi-frame history |
-| NS / AGC | Noise Suppression / Automatic Gain Control |
-| VAD | Voice Activity Detection |
-| KWS / ASR | Keyword Spotting / Automatic Speech Recognition |
-| SRO | Sampling Rate Offset: relative clock frequency deviation between independent crystal oscillators |
-| SRC | Sample Rate Conversion: remaps discrete samples onto a target sampling clock grid |
-| TSE | Target Speaker Extraction: extracts a designated speaker's audio stream conditioned on enrolled voiceprints or directions |
-| FIR | Finite Impulse Response: filter computing outputs from linear combinations of finite-length input history |
-| RTF | Real-Time Factor: ratio of processing wall-clock time to newly advanced source audio duration |
-| STFT | Short-Time Fourier Transform: transforms framed time-domain channels into complex time-frequency coefficients |
-| GSS | Guided Source Separation: uses speaker activity timestamps to guide multichannel spatial mask estimation |
-| cACGMM | Complex Angular Central Gaussian Mixture Model: directional clustering model commonly used inside GSS |
-| SCM | Spatial Covariance Matrix: accumulated from multichannel complex spectra weighted by masks to solve analytic beam weights |
-
-To prevent cross-module ambiguity, `RTF` in this chapter stands exclusively for **Real-Time Factor**; the beamforming concept "target relative transfer function" is always written out in full.
+To prevent cross-chapter ambiguity, **RTF** in this chapter stands exclusively for **Real-Time Factor** (processing time divided by newly advanced source audio duration), while the beamforming term "target relative transfer function" is always written out in full. Other engineering abbreviations (AFE, SRO, SRC, etc.) are expanded where they first appear.
 
 <a name="sec-10-1"></a>
 
@@ -174,19 +156,29 @@ Production audio stacks typically decouple lock-free transport from heavy DSP an
 - **DSP / model-inference worker thread**: pulls hop-sized blocks from the input ring buffer, runs AEC, WPE, beamforming, and ASR/KWS, and writes enhanced audio into the output ring buffer.
 - **Low-priority telemetry thread**: asynchronously aggregates deadline misses, dropped-sample counts, and queue high-water marks without blocking real-time paths.
 
-On microcontrollers or RTOS-driven embedded audio DSPs (e.g., ARM Cortex-M7, Cortex-A, or Cadence HiFi), physical sample transport relies on **DMA Ping-Pong Double Buffering**. A contiguous memory buffer sized to twice one frame period is divided into Ping and Pong halves: when DMA fills Ping and raises a Half-Transfer IRQ, hardware switches smoothly to Pong while the DSP reads Ping; the Transfer-Complete IRQ then swaps roles for a zero-copy pipeline.
+On microcontrollers or RTOS-driven audio DSPs such as ARM Cortex-M7, Cortex-A, or Cadence HiFi, algorithm engineers often wonder how the CPU and audio peripheral can disagree on the exact same memory address. Separating three hardware roles makes the mechanism transparent:
+
+- **DMA (Direct Memory Access)**: a dedicated **hardware mover** shuttling audio blocks between the codec peripheral and main memory without CPU involvement;
+- **Ping / Pong Double Buffer**: a contiguous block twice one frame period, split into two **alternating drawers** (Ping and Pong) so the mover fills one drawer while the CPU safely processes the other;
+- **Write-Back Data Cache**: the CPU's fast **desk scratchpad** that caches recent reads and delays writing new results back to main memory.
+
+One sentence summarizes the hazard: **DMA only sees main memory and cannot see the CPU's scratchpad**. In field bring-up, enabling L1 data cache on a Cortex-M7 prototype frequently triggers rhythmic stuttering or crackles because DMA deposits fresh microphone frames into SRAM while the CPU keeps reading stale lines from its cache.
 
 ![Figure 106: Lock-free real-time audio pipeline and DMA ping-pong double buffering](../figures_en/fig106_realtime_lockfree_dma.png)
 
 [Open Figure 106 at full size (real-time audio pipeline)](../figures_en/fig106_realtime_lockfree_dma.png)
 
-Reading Fig. 106 from left to right aligns all three hardware and software boundaries: hardware DMA Ping/Pong double buffering and the high-priority ISR callback (across the cache-coherency line), the lock-free SPSC ring queue bridged by atomic read/write indices, and the fixed-memory real-time DSP worker ($< T_{\mathrm{hop}}$) paired with a non-blocking low-priority telemetry bypass. On processors with write-back L1/L2 data caches, guard three cache-coherency points carefully:
+Reading Fig. 106 from left to right aligns all three boundaries: hardware DMA Ping/Pong buffers and the ISR callback, the atomic-index SPSC ring queue, and the fixed-memory DSP worker with an async telemetry bypass. Focus on the red dashed **`Cache Coherency Boundary`** on the left and enforce three actions:
 
-- **Capture path (RX)**: DMA writes fresh samples into SRAM or DDR without refreshing CPU caches. Unless the DSP performs a **Cache Invalidate** before reading the newly filled Ping/Pong half, the CPU reads stale cache lines from the prior frame, causing periodic stuttering or noise bursts.
-- **Playback path (TX)**: CPU-computed output waveforms initially sit in write-back cache. Failing to issue a **Cache Clean** before handing the buffer to DMA causes the DAC to play stale memory contents.
-- **Cache-line alignment and non-cacheable SRAM**: Align both base address and half-buffer byte size to processor cache lines ($32\ \mathrm{B}$ or $64\ \mathrm{B}$) so `Invalidate` does not disturb adjacent variables. The cleanest hardware setup maps DMA Ping-Pong buffers into **Non-Cacheable SRAM** via the Memory Protection Unit (MPU), or uses cache-bypassed DTCM once bus reachability from the DMA master is confirmed.
+| Path & Boundary | What Happens in Hardware | Required Cache Action & Failure Symptom |
+|---|---|---|
+| **Capture path (RX)** | DMA writes fresh audio into main SRAM/DDR without notifying the CPU cache | Run **`Cache Invalidate`** before reading a newly filled half-buffer; omitting it causes the CPU to read stale prior frames (rhythmic stuttering or noise bursts) |
+| **Playback path (TX)** | CPU-computed output waveforms remain in write-back cache while main memory holds old samples | Run **`Cache Clean`** before handing the buffer to TX DMA; omitting it makes the DAC replay stale frames |
+| **Cache-line alignment** | Cache maintenance operates in full $32\ \mathrm{B}$ or $64\ \mathrm{B}$ cache lines | Align buffer base address and half-buffer byte size to cache-line multiples so `Invalidate` does not wipe neighboring control variables |
 
-Under variable-size host callbacks where `frameCount` varies per call, advance read and write pointers strictly by the actual `frameCount` while tracking global sample intervals for both captured inputs and committed outputs. This ensures asynchronous worker outputs map cleanly back to exact input capture timestamps (see [PortAudio](https://github.com/PortAudio/portaudio) 19.7.0 `include/portaudio.h`, pinned in [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json), and Exercise [E10-17](#e10-17)).
+The cleanest permanent hardware fix maps DMA Ping-Pong buffers into **Non-Cacheable SRAM** through the Memory Protection Unit (MPU), or places them in cache-bypassed DTCM once DMA bus master reachability is confirmed.
+
+Under variable-size host callbacks where `frameCount` varies per call, advance read and write pointers strictly by the actual `frameCount` while tracking global sample intervals for both captured inputs and committed outputs. Upstream PortAudio callback field layouts and pinned revisions are documented in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md) and the [upstream lock index](../codes/chapters/ch00/SOURCES.lock.json); variable-callback pairing is worked out in Exercise [E10-17](#e10-17).
 
 When burst load fills a ring buffer, choose explicitly among dropping the oldest unread block, dropping the newest block, or bypassing heavy post-filtering to emit linear beamformer audio directly. Silent drops tear FIR history, blocking stalls capture, and unbounded queues inflate interactive latency.
 
@@ -201,16 +193,17 @@ Importantly, driver recovery does not guarantee a gapless physical timeline. Alt
 **Real-hardware loopback and driver-timestamp benchmark (MacBook Air).** To inspect how driver callback timestamps relate to physical acoustic loopback offsets, we opened a $48\ \mathrm{kHz}$ full-duplex Core Audio + PortAudio stream on a MacBook Air (`Mac17,3`), reading one application channel from the built-in input and submitting the same chirp to both channels on the built-in output. The logs do not identify the physical transducers serving those channels (English guide in [MacBook Air latency notes](../codes/chapters/README_EN.md#macbook-audio-latency); immutable original capture archive in `codes/chapters/ch10/examples/macbook_audio_latency/`):
 
 - **Total acoustic round-trip offset (Playback Buffer → Speaker → Air → Mic → Capture Buffer)**: injecting a $20\ \mathrm{ms}$, $900\text{--}4500\ \mathrm{Hz}$ linear chirp at playback index $n_{\mathrm{out}}$ and locating peak normalized cross-correlation $n_{\mathrm{in}}$ on the demeaned capture (muted max correlation $0.109$, active min $0.659$). Across $20$ trials at $128$-frame callbacks, the median offset was $5103$ samples ($106.31\ \mathrm{ms}$; reopening an identical stream gave $105.60\ \mathrm{ms}$); at $480$-frame callbacks, it was $5555$ samples ($115.73\ \mathrm{ms}$).
-- **Forward-relay timestamp pairing and incremental buffer check (Capture → Software Delay Line → Playback)**: on the same $128$-frame stream, we relayed the captured chirp back out through alternating $60\ \mathrm{ms}$ ($2880$ samples) and $100\ \mathrm{ms}$ ($4800$ samples) software delay lines, comparing double-echo acoustic spacing against forward $\mathrm{ADC}\to\mathrm{DAC}$ timestamp estimates:
+- **Forward-relay timestamp pairing and differential offset cancellation (Capture → Software Delay Line → Playback)**: A single absolute loopback mixes acoustic flight time, hidden system buffers, and driver offset into one number. Alternating two known software delays—$60\ \mathrm{ms}$ ($2880$ samples) and $100\ \mathrm{ms}$ ($4800$ samples)—on the same $128$-frame stream isolates incremental accuracy by subtraction:
 
-| Inserted Software Buffer | Trials | Median Double-Echo Acoustic Spacing | Median Forward ADC→DAC Timestamp Estimate |
-|---:|---:|---:|---:|
-| $60\ \mathrm{ms}$ | 16 | $165.60\ \mathrm{ms}$ | $73.58\ \mathrm{ms}$ |
-| $100\ \mathrm{ms}$ | 16 | $205.60\ \mathrm{ms}$ | $113.58\ \mathrm{ms}$ |
+| Inserted Software Buffer | Trials | Median Double-Echo Acoustic Spacing | Median Forward ADC→DAC Timestamp Estimate | Difference (Fixed Bias) |
+|---:|---:|---:|---:|---:|
+| $60\ \mathrm{ms}$ | 16 | $165.60\ \mathrm{ms}$ | $73.58\ \mathrm{ms}$ | $92.02\ \mathrm{ms}$ |
+| $100\ \mathrm{ms}$ | 16 | $205.60\ \mathrm{ms}$ | $113.58\ \mathrm{ms}$ | $92.02\ \mathrm{ms}$ |
+| **Differential ($100 - 60$)** | — | **$+40.00\ \mathrm{ms}$** | **$+40.00\ \mathrm{ms}$** | **$0.00\ \mathrm{ms}$** |
 
-The two definitions differ by about $92\ \mathrm{ms}$, showing a similar offset at the two settings in this run rather than isolating acoustic flight time alone. Increasing the software buffer from $60$ to $100\ \mathrm{ms}$ shifts both columns by about $40\ \mathrm{ms}$, confirming consistent incremental accounting while leaving fixed bias to be calibrated separately ($15{,}314$ total callbacks across four streams with no PortAudio overflow or underflow status flags reported; arithmetic in Exercise [E10-17](#e10-17)).
+The bottom row explains the experimental design: both settings share an almost identical $92\ \mathrm{ms}$ fixed offset between acoustic spacing and driver timestamps. Stepping the software buffer by $+40\ \mathrm{ms}$ shifts both columns by $+40.00\ \mathrm{ms}$, cancelling the $92\ \mathrm{ms}$ bias to confirm incremental accounting while showing that absolute delay still requires physical loopback calibration ($15{,}314$ callbacks with zero overflow or underflow flags; Exercise [E10-17](#e10-17)).
 
-On Android, the audio policy manager maps a recording preset to a capture route and preprocessing effects according to the device configuration. `VOICE_COMMUNICATION` can use echo cancellation or automatic gain control when available. Channel-dependent gain, phase response or nonlinear processing can invalidate a calibrated beamformer or a linear echo-path model. Applying the same linear filter to every channel preserves relative phase where its response is nonzero. See the [Android recording preset](https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_COMMUNICATION) and [AOSP capture configuration](https://source.android.com/docs/core/audio/implement-pre-processing).
+**Field failure: hidden Android HAL preprocessing destroying beam directivity.** Dual-mic arrays tuned in an anechoic chamber often lose their rear null immediately on Android phones when the app selects `VOICE_COMMUNICATION`. The vendor HAL inserts hidden single-mic noise suppression, AEC, or asymmetric gain. As Exercise [E10-27](#e10-27) calculates, a $20\%$ single-channel gain mismatch degrades a $1\ \mathrm{kHz}$ cardioid rear null from $-\infty\ \mathrm{dB}$ to $-6.82\ \mathrm{dB}$; relative phase survives only when identical linear filters act on every channel ([Android recording presets](https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_COMMUNICATION) and [AOSP capture configuration](https://source.android.com/docs/core/audio/implement-pre-processing)).
 
 Although the Android Compatibility Definition Document (CDD) requires `VOICE_RECOGNITION` to disable AGC and noise suppression by default (making it a fallback on older devices), vendors may still keep mono-ASR equalization or pre-emphasis active. When capturing raw arrays via C++ Oboe or native AAudio on Android, lock down a clean path in three steps:
 
@@ -249,31 +242,36 @@ Acoustic Overload Point (AOP) is the incident sound pressure level where microph
 
 Once close clapping or loud playback pushes the diaphragm or preamplifier outside its linear region, harmonic distortion enters before digitization. Using 24-bit integer or 32-bit floating-point audio formats preserves internal DSP headroom, but cannot raise physical mic AOP or undo analog clipping.
 
-**End-to-end A/D gain-staging and dynamic-range budget.** Place microphone EIN, analog Programmable Gain Amplifier (PGA) gain, ADC Effective Number of Bits (ENOB), and near-field barge-in AOP on one shared SPL ruler. High-SNR MEMS mics typically specify $\mathrm{EIN}\approx 26\text{--}30\ \mathrm{dB(A)\ SPL}$ ($64\text{--}68\ \mathrm{dB}$ SNR at $94\ \mathrm{dB\ SPL}$), while near-field barge-in requires $\mathrm{AOP}\approx 120\text{--}130\ \mathrm{dB\ SPL}$; match weighting and bandwidth before computing dynamic span.
-
-Meanwhile, ADC Effective Number of Bits ($\mathrm{ENOB}$) is defined from full-scale sine SINAD, following the full-scale sine quantization SNR convention in [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4) while including both noise and distortion:
+**Worked MEMS → PGA → ADC cascaded gain-tree example.** Place microphone EIN, analog PGA gain, ADC Effective Number of Bits (ENOB), and near-field AOP on one shared SPL ruler. Following [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4), full-scale sine SINAD (including noise and distortion) is:
 
 $$\mathrm{SINAD}\approx 6.02\,\mathrm{ENOB}+1.76\ \mathrm{dB}.$$
 
-For $\mathrm{ENOB}=14.5$, this gives $89.1\ \mathrm{dB}$ SINAD. Only when distortion is negligible and weighting and bandwidth match does placing full scale at $128\ \mathrm{dB\ SPL}$ correspond to an equivalent floor near $38.9\ \mathrm{dB\ SPL}$. Never subtract an A-weighted mic EIN directly from an unweighted ADC figure; inspect matched ADC noise and THD separately rather than trusting nominal 24-bit interface width.
+Assume matched unweighted bandwidth across stages so decibels add directly. Take an analog MEMS mic with sensitivity $-38\ \mathrm{dBV/Pa}$ ($12.59\ \mathrm{mV}_{\mathrm{rms}}$ at $94\ \mathrm{dB\ SPL}$), $\mathrm{EIN}=28\ \mathrm{dB\ SPL}$ ($-104\ \mathrm{dBV}$, $6.31\ \mu\mathrm{V}_{\mathrm{rms}}$), and $\mathrm{AOP}=126\ \mathrm{dB\ SPL}$ ($-6\ \mathrm{dBV}$, $0.501\ \mathrm{V}_{\mathrm{rms}}$). Pair it with a $1.0\ \mathrm{V}_{\mathrm{rms}}$ ($0\ \mathrm{dBV}$) full-scale ADC at $\mathrm{ENOB}=14.5$ ($\mathrm{SINAD}\approx 89.05\ \mathrm{dB}$, floor $-89.05\ \mathrm{dBFS}$):
 
-**Acoustic cavity structure, waterproof membranes, and electromechanical isolation.** Once mounted in an enclosure, the acoustic port and front silicone cavity act as a miniature Helmholtz resonator. With sound speed $c$, port cross-sectional area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$ (including end corrections), and front dead-cavity volume $V$, the first-order resonance frequency is
+| PGA Gain | ADC Full-Scale SPL | Mic EIN at ADC | Combined System EIN | Engineering Trade-Off |
+|---:|---:|---:|---:|---|
+| **$+6\ \mathrm{dB}$** | $126.0\ \mathrm{dB\ SPL}$ | $-98.0\ \mathrm{dBFS}$ | **$37.5\ \mathrm{dB\ SPL}$** ($+9.5\ \mathrm{dB}$ worse) | Preserves $126\ \mathrm{dB\ SPL}$ headroom, but the $-89.05\ \mathrm{dBFS}$ ADC floor buries the microphone |
+| **$+18\ \mathrm{dB}$** | $114.0\ \mathrm{dB\ SPL}$ | $-86.0\ \mathrm{dBFS}$ | **$29.7\ \mathrm{dB\ SPL}$** ($+1.7\ \mathrm{dB}$ worse) | Mic noise dominates the ADC, but loud shouts or playback above $114\ \mathrm{dB\ SPL}$ clip the ADC |
+
+No single PGA setting covers the $98\ \mathrm{dB}$ span from $28$ to $126\ \mathrm{dB\ SPL}$ on a $14.5$-bit ADC; covering both ends requires an ADC with $\ge 104\ \mathrm{dB}$ dynamic range ($\mathrm{ENOB}\gtrsim 17$) or a dual-gain front end. When consulting datasheets, match A-weighting and bandwidth before subtracting EIN from ADC noise; a nominal 24-bit interface does not guarantee a low noise floor.
+
+**Helmholtz cavity resonance, ePTFE membranes, and enclosure precursors (book's primary reference).** Once mounted inside a housing, the acoustic port and front cavity form a miniature Helmholtz resonator (referenced centrally by [Chapter 3, §3.4](03_array-geometry.md#sec-3-4-2) and [Chapter 11, §11.4](11_selection-guide.md#sec-11-4)). With sound speed $c$, port area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$, and front dead-cavity volume $V$, its first resonance frequency is
 
 $$
 f_H=\frac{c}{2\pi}\sqrt{\frac{S}{V L_{\mathrm{eff}}}}.
 \tag{10-3}
 $$
 
-Compare two mechanical designs at $c=343\ \mathrm{m/s}$:
+Convert millimeters to SI meters carefully ($10^{-6}$ for area, $10^{-9}$ for volume). With $c=343\ \mathrm{m/s}$ ($c/(2\pi)\approx 54.59\ \mathrm{m/s}$):
 
-- **Short, wide port with a compact front cavity**: Taking $d=1.0\ \mathrm{mm}$, $L_{\mathrm{eff}}=1.8\ \mathrm{mm}$, and $V=1.5\ \mathrm{mm}^3$ in Eq. (10-3) yields $f_H\approx 29.4\ \mathrm{kHz}$. This first-order resonance lies above the speech band.
-- **Long, narrow port with a large dead cavity**: Taking $d=0.8\ \mathrm{mm}$, $L_{\mathrm{eff}}=5.0\ \mathrm{mm}$, and $V=10\ \mathrm{mm}^3$ puts $f_H\approx 5.47\ \mathrm{kHz}$ inside the wideband speech range. Damping and the full acoustic path determine the magnitude and phase around the resonance. Measure both after assembly.
+- **Short straight port with compact front cavity**: $d=1.0\ \mathrm{mm}=10^{-3}\ \mathrm{m}$ ($S\approx 7.854\times 10^{-7}\ \mathrm{m}^2$), $L_{\mathrm{eff}}=1.8\times 10^{-3}\ \mathrm{m}$, and $V=1.5\ \mathrm{mm}^3=1.5\times 10^{-9}\ \mathrm{m}^3$ give $VL_{\mathrm{eff}}=2.7\times 10^{-12}\ \mathrm{m}^4$, $\sqrt{S/(VL_{\mathrm{eff}})}\approx 539.3\ \mathrm{m}^{-1}$, and $f_H\approx \mathbf{29.4\ \mathrm{kHz}}$. Typical consumer **short straight ports resonate around $8\text{--}15\ \mathrm{kHz}$** (or above $20\ \mathrm{kHz}$ when compact), safely above primary speech.
+- **Long narrow duct or elastomer boot**: $d=0.8\ \mathrm{mm}$ ($S\approx 5.027\times 10^{-7}\ \mathrm{m}^2$), $L_{\mathrm{eff}}=5.0\times 10^{-3}\ \mathrm{m}$, and $V=10\ \mathrm{mm}^3=1.0\times 10^{-8}\ \mathrm{m}^3$ give $VL_{\mathrm{eff}}=5.0\times 10^{-11}\ \mathrm{m}^4$, $\sqrt{S/(VL_{\mathrm{eff}})}\approx 100.3\ \mathrm{m}^{-1}$, and $f_H\approx \mathbf{5.47\ \mathrm{kHz}}$. **Elongated narrow ducts or rubber boots pull resonance down into $3\text{--}8\ \mathrm{kHz}$**, adding in-band gain peaks and steep phase shifts that require post-assembly sweeps.
 
 Outdoor and wearable devices often bond expanded polytetrafluoroethylene (ePTFE) waterproof breathable membranes over pickup ports. In a sub-wavelength lumped model, the membrane and micro-cavity form a series acoustic impedance $Z_a(\omega)=R_a+\mathrm{j}\omega M_a+1/(\mathrm{j}\omega C_a)$, where specific acoustic resistance spans tens to hundreds of $\mathrm{MKS\ Rayl}$ ($\mathrm{Pa\cdot s/m}$). High $R_a$ or thick adhesive rings roll off high frequencies, while lot-to-lot tension scatter introduces several to over ten degrees of inter-channel phase mismatch above $3\text{--}4\ \mathrm{kHz}$, weakening superdirective and deep-null beamformers.
 
-In smart speakers and conference bars with powerful built-in loudspeakers, arrays also require mechanical isolation via flexible printed circuits (FPCs), silicone boots, or foam gaskets plus airtight sealing from the speaker rear chamber. Solid elastic waves travel through plastics, aluminum frames, or PCBs at $c_{\mathrm{solid}}\approx 2000\text{--}5000\ \mathrm{m/s}$ ($6\text{--}15\times$ faster than air), arriving *ahead* of the airborne direct path as an early AEC precursor often mixed with enclosure rattles.
+**Field failure: solid-borne enclosure precursors outrunning air echo.** On high-power smart speakers, even when airborne bulk delay is aligned accurately, loud playback can inject early spikes *ahead* of the main AEC impulse peak. Solid elastic waves travel through plastics, aluminum frames, or PCBs at $c_{\mathrm{solid}}\approx 2000\text{--}5000\ \mathrm{m/s}$ ($6\text{--}15\times$ faster than air), creating early precursors and enclosure rattles.
 
-Moreover, MEMS diaphragms have nonzero mechanical acceleration ($g$-)sensitivity—typically $-100$ to $-125\ \mathrm{dBV/g}$, roughly equivalent to $65\text{--}90\ \mathrm{dB\ SPL/g}$. Even with sealed acoustic ports, chassis vibration still couples directly into electrical echo.
+Moreover, MEMS diaphragms exhibit mechanical acceleration sensitivity around $-100$ to $-125\ \mathrm{dBV/g}$ ($\approx 65\text{--}90\ \mathrm{dB\ SPL/g}$), coupling vibration into electrical echo even with sealed ports. Isolate arrays mechanically using flexible printed circuits (FPCs), silicone boots, and airtight sealing from the speaker rear chamber.
 
 **Selecting a multi-microphone digital audio bus.** Between digital microphones and host processors, hardware designs mainly trade off Pulse-Density Modulation (PDM), Inter-IC Sound (I²S), Time-Division Multiplexing (TDM), MIPI SoundWire, Automotive Audio Bus (A²B), and USB Audio Class 2.0 (UAC2):
 
@@ -332,7 +330,7 @@ $$
 
 2. **Shaped-noise aliasing and passband droop**. Far below $f_{\mathrm{PDM}}$, the ideally shaped noise PSD of an $L_{\Sigma\Delta}$-order modulator rises by about $6L_{\Sigma\Delta}\ \mathrm{dB}$ per octave ($24\ \mathrm{dB}$ for fourth order). For a single-stage CIC, start by evaluating $N\ge L_{\Sigma\Delta}+1$. Another option is to decimate to $2f_s$ or $4f_s$ with $\mathrm{Sinc}^4$, then use half-band FIR stages. Check noise power folded into the target band at each stage and the passband droop of the full chain before choosing the orders and rate changes.
 
-    Take $f_s=16\ \mathrm{kHz}$, $R=64$, and $M=1$, so $f_{\mathrm{PDM}}=1.024\ \mathrm{MHz}$. At $N=5$, Eq. (10-4) still gives a $9\ \mathrm{kHz}$ component about $0.0527$ of its input amplitude ($-25.56\ \mathrm{dB}$) when it folds to $7\ \mathrm{kHz}$. At $7\ \mathrm{kHz}$ the gain per section is about $0.7136$, so a fourth-order CIC droops by **$-11.72\ \mathrm{dB}$**. Multistage decimation can reduce first-stage droop and allow for a compensation FIR and DC blocking afterward. For example, at $3.072\ \mathrm{MHz}$ with $R_1=16$, a fourth-order CIC droops by $-0.0757\ \mathrm{dB}$ at $7\ \mathrm{kHz}$ and has group delay $\tau_g=9.766\ \mu\mathrm{s}$.
+    Take $f_s=16\ \mathrm{kHz}$, $R=64$, and $M=1$ ($f_{\mathrm{PDM}}=1.024\ \mathrm{MHz}$, Nyquist $8\ \mathrm{kHz}$). A $9\ \mathrm{kHz}$ out-of-band component exceeds Nyquist by $1\ \mathrm{kHz}$ and aliases back to $16-9=7\ \mathrm{kHz}$. Plugging $f=9\ \mathrm{kHz}$ into Eq. (10-4) gives single-section gain $0.5551$; even at $N=5$, it folds into $7\ \mathrm{kHz}$ at $0.5551^5\approx 0.0527$ ($-25.56\ \mathrm{dB}$). At $7\ \mathrm{kHz}$, single-section gain is $0.7136$, so $\mathrm{Sinc}^4$ droops by **$-11.72\ \mathrm{dB}$**. Multistage decimation reduces droop: at $3.072\ \mathrm{MHz}$ and $R_1=16$, $\mathrm{Sinc}^4$ droops only $-0.0757\ \mathrm{dB}$ at $7\ \mathrm{kHz}$ ($\tau_g=9.766\ \mu\mathrm{s}$).
 
 3. **Half-clock-cycle edge skew on stereo PDM lines**: Multiplexing Left and Right mics onto one `PDM_DATA` wire latches them on rising vs. falling edges. When residual acoustic skew equals half a bit-clock period, $\Delta t_{\mathrm{PDM}}=1/(2f_{\mathrm{PDM}})$, we get $\Delta t_{\mathrm{PDM}}\approx 0.4883\ \mu\mathrm{s}$ at $1.024\ \mathrm{MHz}$ ($0.1675\ \mathrm{mm}$ path offset, $1.406^\circ$ phase skew at $8\ \mathrm{kHz}$).
 
@@ -355,7 +353,7 @@ $$
 
 Crystal tolerances are quoted in parts per million ($\mathrm{ppm}$, $1\ \mathrm{ppm}=10^{-6}$). A typical $\varepsilon=100\ \mathrm{ppm}$ slips by $\approx 100\ \mu\mathrm{s/s}$, reaching $\approx 60\ \mathrm{ms}$ over $10\ \mathrm{min}$ ($600\ \mathrm{s}$). A faster device ($\varepsilon>0$) captures sample $n$ earlier, giving positive $\Delta t(T)$.
 
-Note that this $60\ \mathrm{ms}$ is cumulative index slip over $10\ \mathrm{min}$, not an acoustic TDOA within one frame. Even tens of $\mathrm{ppm}$ degrade both linear AEC and beamforming:
+**Field failure: USB mic plus HDMI speaker blowing up after 10 minutes.** Pairing a USB array microphone with an independent HDMI display or Bluetooth speaker often sounds crisp for the first minute, then suddenly erupts into echo bursts or rhythmic dulling ten minutes later. Two independent crystals differing by $100\ \mathrm{ppm}$ slip by $60\ \mathrm{ms}$ over $10\ \mathrm{min}$—even though single-frame acoustic TDOA never changed—pushing the echo peak past the AEC filter window and scrambling inter-channel phase:
 
 - **Impulse creep and cancellation ceiling in linear AEC**: At $16\ \mathrm{kHz}$ and $100\ \mathrm{ppm}$, playback and capture drift by about $1.6$ samples per second. In a $4\ \mathrm{kHz}$ tone test with equal echo and estimate amplitudes, $0.1$ sample of timing error ($6.25\ \mu\mathrm{s}$) gives $9^\circ$ phase error. The remaining amplitude fraction is $|1-e^{-\mathrm{j}0.05\pi}|$, or about $16.1\ \mathrm{dB}$ of attenuation for this tone. Measure broadband ERLE from signal energy. The echo peak leaves the FIR window according to its initial margin. For example, $48$ taps of margin allow about $30\ \mathrm{s}$ at this drift rate.
 - **High-frequency comb cancellation and SCM coherence decay**: Across unsynchronized mics, phase drift $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ grows in both $f$ and $T$. Equal-index averaging gives $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$, introducing envelope factor $|\cos(\pi f\Delta t)|$. At $T=1\ \mathrm{s}$ ($\Delta t\approx 99.99\ \mu\mathrm{s}$), $1\ \mathrm{kHz}$ loses just $0.44\ \mathrm{dB}$, whereas $4\ \mathrm{kHz}$ approaches $144^\circ$ shift and loses $10.20\ \mathrm{dB}$. Over an SCM averaging window $T_{\mathrm{avg}}$, constant phase rotation multiplies off-diagonal cross-spectra by ($\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$):
@@ -424,9 +422,13 @@ Reading frame increments $\Delta N_d, \Delta N_r$ from two devices over the same
 
 Offline helper [`resample_sro_to_reference`](../codes/chapters/ch10/core/engineering.py) checks output length limits and applies linear interpolation to verify rate direction. Because linear interpolation rolls off high frequencies ([Appendix B E17-02, Fig. 36](17_appendix-guide.md#e17-02)) with weak stopband rejection, downsampling requires anti-aliasing polyphase or polynomial filtering (Exercise [E10-19](#e10-19)).
 
-#### Special Topic: Rate Direction, Unconsumed Remainders, and Gap Propagation in Stateful SRC
+#### Special Topic: Rate Direction, Unconsumed Remainders, and Gap Propagation in Stateful SRC [★★ Advanced]
 
-Streaming resamplers carry **sub-sample fractional phase and filter state** across chunk callbacks. For device sample $0$ at physical time $t_0$, device rate $f_d$, and reference rate $f_s$, output sample $k$ at $k/f_s$ maps to continuous index $u_k$, base index $q_k$, and fractional remainder $\eta_k\in[0,1)$:
+Streaming resamplers carry **sub-sample fractional phase and filter state** across chunk callbacks. Figure 158 illustrates the complete stateful Asynchronous Sample Rate Converter (ASRC): Panel (a) uses a proportional-integral (PI) loop to hold ring-buffer fill near $50\%$ so $+100\ \mathrm{ppm}$ drift never hits overflow glitches or underflow dropouts; Panel (b) evaluates a 4-point cubic Farrow polynomial across neighboring integer samples to track smoothly advancing fractional phases $\mu_k$.
+
+![Figure 158: Stateful ASRC with ring-buffer PI loop and 4-point Farrow fractional interpolation](../figures_en/fig158_asrc_ring_buffer_farrow.png)
+
+For device sample $0$ at physical time $t_0$, device rate $f_d$, and reference rate $f_s$, output sample $k$ at $k/f_s$ maps to continuous index $u_k$, base index $q_k$, and fractional remainder $\eta_k\in[0,1)$:
 
 $$
 \begin{aligned}
@@ -475,15 +477,23 @@ $$
 \end{bmatrix}.
 $$
 
-Sanity-check the limits: at $\eta_k=0$, row $0$ selects exact $x[q_k]$; at $\eta_k=1$, the column sums give $[0,1,0,0]$ selecting exact $x[q_k+1]$; at $\eta_k=0.5$, the taps equal $[-\frac{1}{16},\frac{9}{16},\frac{9}{16},-\frac{1}{16}]$ (classic symmetric half-sample cubic kernel summing to $1$). Online, Horner's rule needs just $P=3$ scalar MACs per output sample. **Failure boundary**: polynomial interpolation alone does not band-limit; downsampling ($f_s<f_d$) still requires an anti-aliasing low-pass filter below $\min(f_d,f_s)/2$ (Exercise [E10-19](#e10-19)).
+Sanity-check the limits: at $\eta_k=0$, row $0$ selects exact $x[q_k]$; at $\eta_k=1$, the column sums give $[0,1,0,0]$ selecting exact $x[q_k+1]$; at $\eta_k=0.5$, the taps equal $[-\frac{1}{16},\frac{9}{16},\frac{9}{16},-\frac{1}{16}]$.
+
+**Worked 4-point Farrow Horner check.** Take $[x[q_k+2],x[q_k+1],x[q_k],x[q_k-1]]^\top=[0.2,\ 0.8,\ 0.6,\ -0.2]^\top$ at midpoint $\eta_k=0.5$:
+
+1. Constant branch outputs from $\mathbf C$: $v_0=0.6$, $v_1=-\frac{1}{6}(0.2)+0.8-\frac{1}{2}(0.6)-\frac{1}{3}(-0.2)=\frac{8}{15}\approx 0.5333$, $v_2=\frac{1}{2}(0.8)-0.6+\frac{1}{2}(-0.2)=-0.3$, and $v_3=\frac{1}{6}(0.2)-\frac{1}{2}(0.8)+\frac{1}{2}(0.6)-\frac{1}{6}(-0.2)=-\frac{1}{30}\approx -0.0333$;
+2. Three nested Horner MACs: $((-0.0333\times 0.5 - 0.3)\times 0.5 + 0.5333)\times 0.5 + 0.6 = \mathbf{0.7875}$;
+3. Direct half-sample kernel check: $(-0.2 + 9\times 0.8 + 9\times 0.6 + 0.2)/16 = 12.6/16 = \mathbf{0.7875}$ (exact match).
+
+Online, Horner's rule needs just $P=3$ scalar MACs per output sample. **Failure boundary**: polynomial interpolation alone does not band-limit; downsampling ($f_s<f_d$) still requires an anti-aliasing low-pass filter below $\min(f_d,f_s)/2$ (Exercise [E10-19](#e10-19)).
 
 When integrating open-source SRC libraries, check **ratio direction, unconsumed remainders, and EOF draining**:
 
-- **`libsamplerate` (`src_process`)**: defines ratio as **"output rate / input rate"** ([official API docs](https://libsndfile.github.io/libsamplerate/api_full.html)). A $+100\ \mathrm{ppm}$ fast device takes $1/1.0001\approx 0.99990001$, carrying unconsumed tail frames into the next chunk. In our [two-segment `libsamplerate` probe](../codes/chapters/ch00/research_en/03_industrial_deployment.md#executed-probe-two-stage-known-clock-drift-in-libsamplerate) ($+100\ \mathrm{ppm}$ then $+150\ \mathrm{ppm}$), online updates reduced $1\text{--}9\ \mathrm{s}$ drift from $16$ frames to $0$.
-- **Closed-loop estimation and gap isolation**: [`sro_closed_loop_demo.py`](../codes/chapters/ch10/sro_closed_loop_demo.py) chains timestamp regression and $257$-sample chunked resampling ($2000\ \mathrm{Hz}$ reference, $+150\ \mathrm{ppm}$ fast device, $2\ \mathrm{ms}$ startup offset, $1$-sample drop at index $12{,}000$). Regression recovers $-2\ \mathrm{ms}$ intercept and exact $150\ \mathrm{ppm}$ via Eq. (10-6), flags gap-straddling indices $12{,}002,12{,}003$ as `None`, and cuts pre-/post-gap MSE from $0.02869, 0.02131$ to $2.773\times 10^{-6}$ and $2.477\times 10^{-6}$.
-- **Inverted ratio convention in `libsoxr` (`soxr_set_io_ratio`)**: `libsoxr` defines ratio as **"input rate / output rate"** ([libsoxr](https://sourceforge.net/projects/soxr/) example `examples/5-variable-rate.c`), so the same $+100\ \mathrm{ppm}$ input takes $1.0001$—inverting it doubles drift. In our `libsoxr 0.1.3` probe ($48\to 16\ \mathrm{kHz}$), online updates plus draining leave $0$ residual drift after subtracting the $2$-frame group delay, matching full-buffer output sample for sample ([`libsoxr` notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md#executed-probe-fixed-ratio-variable-ratio-slewing-and-output-delay-in-libsoxr)).
+- **`libsamplerate`**: defines ratio as **"output rate / input rate"** ([official API docs](https://libsndfile.github.io/libsamplerate/api_full.html)). A $+100\ \mathrm{ppm}$ fast device takes $1/1.0001\approx 0.99990001$, carrying unconsumed tail frames into the next chunk. In our [two-segment `libsamplerate` probe](../codes/chapters/ch00/research_en/03_industrial_deployment.md#executed-probe-two-stage-known-clock-drift-in-libsamplerate) ($+100\ \mathrm{ppm}$ then $+150\ \mathrm{ppm}$), online updates reduced $1\text{--}9\ \mathrm{s}$ drift from $16$ frames to $0$.
+- **Closed-loop estimation and gap isolation**: Our companion [closed-loop SRO demo](../codes/chapters/ch10/sro_closed_loop_demo.py) chains timestamp regression and $257$-sample chunked resampling ($2000\ \mathrm{Hz}$ reference, $+150\ \mathrm{ppm}$ fast device, $2\ \mathrm{ms}$ startup offset, $1$-sample drop at index $12{,}000$). Regression recovers $-2\ \mathrm{ms}$ intercept and exact $150\ \mathrm{ppm}$ via Eq. (10-6), flags gap-straddling indices $12{,}002,12{,}003$ as `None`, and cuts pre-/post-gap MSE from $0.02869, 0.02131$ to $2.773\times 10^{-6}$ and $2.477\times 10^{-6}$.
+- **Inverted ratio convention in `libsoxr`**: `libsoxr` defines ratio as **"input rate / output rate"**, so the same $+100\ \mathrm{ppm}$ input takes $1.0001$—inverting it doubles drift. In our `libsoxr 0.1.3` probe ($48\to 16\ \mathrm{kHz}$), online updates plus draining leave $0$ residual drift after subtracting the $2$-frame group delay, matching full-buffer output sample for sample (C API examples and probe logs in the [`libsoxr` notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md#executed-probe-fixed-ratio-variable-ratio-slewing-and-output-delay-in-libsoxr)).
 
-#### Cross-Device Scaling to Distributed Nodes
+#### Cross-Device Scaling to Distributed Nodes [★★ Advanced]
 
 When pickup scales from one PCB array to wireless distributed nodes across conference tables, car seats, or ad-hoc mobile devices (full node-specific MWF, lossless compression, and broadcast budgets in [Chapter 13](13_distributed-enhancement.md)), engineering deployment must clear three additional barriers:
 
@@ -600,7 +610,21 @@ Real gain $G\in[0,1]$ floors positive-energy magnitude gain at $\sqrt{\beta}$ (e
 
 Equation (10-12) operates in two regimes: above the noise estimate ($P=9, D=4, \alpha=1$), it subtracts powers and preserves phase; below $\alpha D$ ($P=1, D=4$), floor $\beta P$ holds gain at $\sqrt{\beta}=0.2$ (Exercise [E10-13](#e10-13)). Rising ambient noise leaks musical-noise bursts, whereas speech contaminating $\mathcal{N}$ inflates $D$ and pushes weak consonants onto the floor.
 
-Run [`spectral_subtraction_demo.py`](../codes/chapters/ch10/spectral_subtraction_demo.py) for the single-bin numbers and compare the $16\ \mathrm{kHz}$, $2\ \mathrm{s}$ audio trio ($47$ noise-only intro frames; metadata in the [master manifest](../codes/chapters/ch00/audio/MANIFEST.json)). Lower playback volume before listening:
+![Figure 159: Musical noise origin in spectral subtraction and joint oversubtraction/floor suppression](../figures_en/fig159_spectral_sub_musical_noise.png)
+
+Figure 159 shows how musical noise forms. In Panel (a), the single-frame noisy PSD above $2.5\ \mathrm{kHz}$ fluctuates wildly around mean noise floor $\hat\lambda_d(f)$. In Panel (b), hard half-wave rectification (red) zeroes valleys while leaving isolated narrowband spikes that resynthesize as water-drop blips; joint oversubtraction and flooring (green, $\alpha=2.4, \beta=0.06$) knocks down stray peaks and masks the residue with a gentle steady floor.
+
+**Real-Speech Engineering Fault Clinic (Group G09, 16 kHz, 3.6 s, shared export gain).** Auditioning ADC clipping (§10.2), $100\ \mathrm{ppm}$ SRO drift (§10.2.1), and spectral-subtraction musical noise side by side on the same real male voice permanently links each engineering failure mode to its acoustic signature (lower volume first):
+
+| Clinic Clip | Fault & Condition | Measured Metric | Audible Fingerprint |
+|---|---|---|---|
+| 1. [Clean Speech Reference](../assets/real_audio_clinic/audio/g09_clean_ref.wav) | Undistorted Mandarin male speech | Reference baseline | Natural baseline for comparing the four pipeline faults below |
+| 2. [Over-Subtracted Spectral Subtraction](../assets/real_audio_clinic/audio/g09_specsub_musical_noise.wav) | Noisy speech with $\alpha=2.6$ oversubtraction | SI-SDR **$4.44\ \mathrm{dB}$** | Random warbly water-drop tonal blips matching Fig. 159(b)'s isolated spikes |
+| 3. [ADC Front-End Clipping](../assets/real_audio_clinic/audio/g09_adc_clipping.wav) | Excess front-end gain flattening peaks | SI-SDR **$2.02\ \mathrm{dB}$** | Harsh odd-harmonic crackle that wider digital word length cannot repair |
+| 4. [100 ppm SRO Drift 2-Mic Sum](../assets/real_audio_clinic/audio/g09_sro_100ppm_drift.wav) | $100\ \mathrm{ppm}$ skew ($5.8$-sample slip in $3.6\ \mathrm{s}$) | Late HF $-2.90\ \mathrm{dB}$ | Sweeping comb notches progressively dulling high frequencies |
+| 5. [SRO Estimated & Resampled Sum](../assets/real_audio_clinic/audio/g09_sro_compensated.wav) | Windowed slope estimates **$100.04\ \mathrm{ppm}$** + SRC | Late HF restored to $-1.43\ \mathrm{dB}$ | Restores steady broadband clarity from start to finish |
+
+Run the companion [single-bin spectral subtraction script](../codes/chapters/ch10/spectral_subtraction_demo.py) for exact arithmetic and compare the $16\ \mathrm{kHz}$, $2\ \mathrm{s}$ audio trio ($47$ noise-only intro frames; metadata in the [master manifest](../codes/chapters/ch00/audio/MANIFEST.json)). Lower playback volume before listening:
 
 - [Noisy input](../codes/chapters/ch10/audio/spectral_noisy.wav)
 - [Floored output ($\beta=0.04$)](../codes/chapters/ch10/audio/spectral_floor04.wav)
@@ -672,7 +696,7 @@ U=\sum_{n\in W}u_n^2,\\
 \tag{10-15}
 $$
 
-Across the $6400$-sample pre-step `[9600, 16000)` ($0.6\text{--}1.0\ \mathrm{s}$) and post-step `[22400, 28800)` ($1.4\text{--}1.8\ \mathrm{s}$) steady windows (target power $0.0104$), the four streams break down as follows (float and actual 16-bit PCM total MSE match to four significant digits; full integer sums live in [`noise_audio/MANIFEST.json`](../codes/chapters/ch10/noise_audio/MANIFEST.json)):
+Across the $6400$-sample pre-step `[9600, 16000)` ($0.6\text{--}1.0\ \mathrm{s}$) and post-step `[22400, 28800)` ($1.4\text{--}1.8\ \mathrm{s}$) steady windows (target power $0.0104$), the four streams break down as follows (float and actual 16-bit PCM total MSE match to four significant digits; full integer sums live in the [noise-mismatch audio manifest](../codes/chapters/ch10/noise_audio/MANIFEST.json)):
 
 | Output Stream | Pre-Step $P_d$ / $P_v$ | Pre-Step Total MSE | Post-Step $P_d$ / $P_v$ | Post-Step Total MSE |
 |---|---|---:|---|---:|
@@ -819,9 +843,9 @@ For the original $10\ \mathrm{s}$ tapered burst before gain adjustment, `libebur
 
 #### Valid Frame Sizes and Session State Lifecycles in Control APIs
 
-Integrating open-source control modules requires matching **supported frame sizes and recurrent state lifecycles**: [legacy WebRTC C VAD](https://webrtc.googlesource.com/src/) (`webrtc_vad.h`) accepts mono PCM16 strictly in $10$, $20$, or $30\ \mathrm{ms}$ frames, while recurrent [Silero VAD](https://github.com/snakers4/silero-vad) steps in $512$-sample ($16\ \mathrm{kHz}$) or $256$-sample ($8\ \mathrm{kHz}$) $32\ \mathrm{ms}$ chunks carrying hidden RNN state across chunks.
+Integrating open-source control modules requires matching **supported frame sizes and recurrent state lifecycles**: [legacy WebRTC C VAD](https://webrtc.googlesource.com/src/) accepts mono PCM16 strictly in $10$, $20$, or $30\ \mathrm{ms}$ frames, while recurrent [Silero VAD](https://github.com/snakers4/silero-vad) steps in $512$-sample ($16\ \mathrm{kHz}$) or $256$-sample ($8\ \mathrm{kHz}$) $32\ \mathrm{ms}$ chunks carrying hidden RNN state across chunks.
 
-Feeding $10\ \mathrm{ms}$ ($160$-sample) callbacks into Silero VAD therefore needs an adapter buffer accumulating $512$ samples and stamping output probabilities onto that full $32\ \mathrm{ms}$ capture span. Bind recurrent hidden states 1-to-1 per audio stream—neither resetting every frame nor sharing one instance across concurrent streams ([Industrial Deployment Notes, §2](../codes/chapters/ch00/research_en/03_industrial_deployment.md#2-noise-suppression-voice-activity-detection-and-gain-control)).
+Feeding $10\ \mathrm{ms}$ ($160$-sample) callbacks into Silero VAD therefore needs an adapter buffer accumulating $512$ samples and stamping output probabilities onto that full $32\ \mathrm{ms}$ capture span. Bind recurrent hidden states 1-to-1 per audio stream—neither resetting every frame nor sharing one instance across concurrent streams (C headers and probe details in [Industrial Deployment Notes, §2](../codes/chapters/ch00/research_en/03_industrial_deployment.md#2-noise-suppression-voice-activity-detection-and-gain-control)).
 
 <a name="sec-10-4"></a>
 
@@ -839,11 +863,13 @@ Keep this $90.3\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale 
 
 Power spectra, spatial covariances $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$, and MVDR or WPE solves are sensitive to coarse quantization after squaring (see [§10.2.1](#sec-10-2-1), Fig. 107(b)). For a bin near $-42\ \mathrm{dBFS}$, `Q1.15` code $256$ represents $2^{-7}$. Squaring and storing in the same format represents $2^{-14}$ with code $256^2/32768=2$.
 
-Weaker speech bins or quiet noise floors can underflow completely to zero. With round-to-nearest-even ($\operatorname{rne}$), everything at or below $-48.2\ \mathrm{dBFS}$ ($|X|\le 128$, since $128^2/2^{15}=0.5$ rounds to even $0$) vanishes, which can leave spatial covariances singular. With truncation, this happens at $-45.2\ \mathrm{dBFS}$ ($|X|\le 181$).
+Weaker speech bins or quiet noise floors underflow to zero after squaring at exact thresholds. Under round-to-nearest-even ($\operatorname{rne}$), $|X|=128$ yields $128^2/2^{15}=0.5$, rounding to even $0$ at $20\log_{10}(128/32768)\approx\mathbf{-48.2\ \mathrm{dBFS}}$ (exact $-48.16\ \mathrm{dBFS}$), leaving spatial covariances singular. Under truncation, $181^2/2^{15}=32{,}761/32{,}768\approx 0.9998<1$ zeroes every $|X|\le 181$, shifting the cutoff up to $20\log_{10}(181/32768)\approx\mathbf{-45.2\ \mathrm{dBFS}}$ ($-45.16\ \mathrm{dBFS}$).
 
 For a $512$-point fixed-point FFT, shifting right by one at all nine butterfly stages to prevent overflow applies a total scale of $2^{-9}$. The effect of rounding on small intermediate values depends on the input and implementation. For a constant input with code $256$, the DC branch computes $(256+256)/2=256$ exactly at every stage, and the other bins are zero, matching the normalized FFT.
 
-To keep wide dynamic range at integer throughput, production DSP libraries (XMOS `lib_xcore_math`, ADI SHARC, Cadence HiFi) use **Block Floating-Point (BFP)**: an entire block ($N$ spectral bins or an $M$-mic vector) shares **one integer exponent $e_{\mathrm{blk}}$** with $B_m$-bit signed mantissas $\vec{m}$, representing $\vec{x}=(\vec{m}/2^{B_m-1})\,2^{e_{\mathrm{blk}}}$ (or $e_{\mathrm{int}}=e_{\mathrm{blk}}-(B_m-1)$ for integer mantissas).
+To keep wide dynamic range at integer throughput, production DSP libraries (XMOS `lib_xcore_math`, ADI SHARC, Cadence HiFi) use **Block Floating-Point (BFP)**. As a decimal analogy, instead of attaching an individual exponent to each tiny measurement in $[0.00012,\ 0.00035,\ -0.00028]$, write one shared table header "$\times 10^{-5}$" and store compact integers $[12,\ 35,\ -28]$ with full precision.
+
+In binary hardware, an entire block ($N$ spectral bins or an $M$-mic vector) shares **one integer exponent $e_{\mathrm{blk}}$** with $B_m$-bit signed mantissas $\vec{m}$, representing $\vec{x}=(\vec{m}/2^{B_m-1})\,2^{e_{\mathrm{blk}}}$ (or $e_{\mathrm{int}}=e_{\mathrm{blk}}-(B_m-1)$ for integer mantissas).
 
 Before butterflies, outer products, or additions, BFP scans block `headroom` (redundant leading sign bits excluding the sign bit), subtracts operator guard bits $s_{\mathrm{guard}}$, shifts by $s=\mathrm{headroom}-s_{\mathrm{guard}}$, and updates $e_{\mathrm{blk}}\leftarrow e_{\mathrm{blk}}-s$.
 
@@ -859,7 +885,7 @@ For speech enhancement and complex-spectrum separation, naive per-tensor static 
 
 Before deploying onto edge silicon, freeze input shapes, chunk hops, ONNX opset versions, and quantization scales prior to profiling. Quantizing weights from `FP32` to `INT8` cuts static Flash footprint by $\approx 4\times$, yet **wall-clock inference does not speed up $4\times$ automatically**: realized speedup depends on hardware `INT8` dot-product instructions (ARM DotProd / AVX-VNNI), activation dequantization cost, and operator fusion. Weigh on-device, cloud, and hybrid splits across privacy, offline availability, wireless jitter, OTA updates, and battery draw.
 
-#### Multiplication, Wide Accumulation, and Rounding in `Q1.15`
+#### Multiplication, Wide Accumulation, and Rounding in `Q1.15` [★★ Advanced]
 
 Even inside nominal `Q1.15` inner products, differing **accumulator widths, rounding points, or tie rules** break bit-exactness or create small-signal deadzones. [`q15_quantize`](../codes/chapters/ch10/core/engineering.py) multiplies $[-1,1)$ floats by $2^{15}=32{,}768$, applies **round-to-nearest-even ($\operatorname{rne}$)**, and saturates ($\operatorname{sat}_{16}$) onto $[-32768,32767]$—encoding $-1$ exactly as $-32768$ while clamping $+1$ at $32767/32768\approx 0.9999695$ (explicitly rejecting complex inputs).
 
@@ -882,7 +908,7 @@ Two quick checks on Eq. (10-19):
 - **Two-tap $0.5$ dot product**: $[16384,16384]\cdot[16384,16384]$ sums to $A=536{,}870{,}912$ ($0.5$ in `Q2.30`), dividing cleanly by $2^{15}$ to `16384`.
 - **Negative full-scale saturation**: $[-32768]\cdot[-32768]$ yields $A=2^{30}$ ($+1.0$), $q=32768$, clamped by $\operatorname{sat}_{16}$ to `32767`.
 
-When vectorizing via ARM Cortex-M / Neon SIMD, contiguous memory layout often matters more than peak MAC throughput. Check library rounding conventions too: [ARM CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP) (`arm_fir_q15.c`) uses a 64-bit accumulator (`q63_t`) but truncates on right-shift `>> 15` instead of $\operatorname{rne}$, differing legitimately by up to $1\ \mathrm{LSB}$. Test scalar and SIMD paths on impulses, full-scale saturation, and unaligned tail blocks.
+When vectorizing via ARM Cortex-M / Neon SIMD, contiguous memory layout often matters more than peak MAC throughput. Check library rounding conventions too: [ARM CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP)'s fixed-point FIR likewise uses a 64-bit accumulator but truncates on right-shift `>> 15` instead of $\operatorname{rne}$, differing legitimately by up to $1\ \mathrm{LSB}$ (source file walkthrough in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md)). Test scalar and SIMD paths on impulses, full-scale saturation, and unaligned tail blocks.
 
 <a name="sec-10-4-2"></a>
 
@@ -923,9 +949,12 @@ Follow four denominator rules for Eq. (10-20):
 | Single-Ch Post-Filter | RES/NLP + MCRA/LSA ($24$ rMAC/bin $\times 257$) + time-domain AGC ($4\times 128$), total $6680\times 125$; 8 float spectral states $8.0$ + $4\ \mathrm{ms}$ lookahead $0.25\ \mathrm{KiB}$ | $0.84$ | $8.3$ |
 | **Frontend Total** | Classical 4-mic pipeline (updating beamformer solves every $4$ frames drops total to $\approx 23.5\ \mathrm{MMAC/s}$) | **$29.26$** | **$166.6$** |
 
-Two structural takeaways stand out immediately: linear AEC ($11.14\ \mathrm{MMAC/s}$, $86.1\ \mathrm{KiB}$) and per-frame MVDR/GEV ($13.36\ \mathrm{MMAC/s}$, $48.2\ \mathrm{KiB}$) take over $80\%$ of compute and RAM while the single-channel post-filter stays under $3\%$; compact Hermitian SCM storage ($4$ real diagonals $+6$ complex off-diagonals $=64\ \mathrm{B}$ per $4\times 4$ matrix) halves SCM RAM from $64.3$ to $32.1\ \mathrm{KiB}$.
+Two structural takeaways stand out from the item-by-item tally:
 
-Replacing the classical post-filter with a lightweight neural model (e.g., a 64-unit 2-layer GRU) typically adds $5\text{--}15\ \mathrm{MMAC/s}$ and $40\text{--}120\ \mathrm{KiB}$ of tensor arena. During hardware bring-up under locked clocks, extend each row with measured **worst-case frame time, cumulative RTF, stack/arena peak RAM, and power-analyzer mean/peak draw**.
+1. **Per-stage compute breakdown**: Each 512-point real FFT costs $1.25\times 512\times 9=5760$ real MACs plus $512$ window multiplies, giving $3.92\ \mathrm{MMAC/s}$ across 5 paths at $125\ \mathrm{frames/s}$. Linear AEC ($11.14\ \mathrm{MMAC/s}$, $86.1\ \mathrm{KiB}$) and per-frame MVDR/GEV ($13.36\ \mathrm{MMAC/s}$, $48.2\ \mathrm{KiB}$) take over $80\%$ of compute and RAM while the single-channel post-filter stays under $3\%$ ($0.84\ \mathrm{MMAC/s}$), totaling **$29.26\ \mathrm{MMAC/s}$** and **$166.6\ \mathrm{KiB}$**.
+2. **Hermitian packing and neural add-ons**: Compact Hermitian storage ($4$ real diagonals $+6$ complex off-diagonals $=64\ \mathrm{B}$ per $4\times 4$ matrix) halves SCM RAM from $64.3$ to $32.1\ \mathrm{KiB}$. Swapping the classical post-filter for a lightweight neural model (e.g., a 64-unit 2-layer GRU) adds $5\text{--}15\ \mathrm{MMAC/s}$ and $40\text{--}120\ \mathrm{KiB}$ of tensor arena. Under locked clocks on hardware, add measured **worst-case frame time, cumulative RTF, stack/arena peak RAM, and mean/peak power**.
+
+To test the $4\times$ window-length RTF trap and stage-by-stage latency waterfalls interactively, open the [Pipeline & Latency Lab](../assets/readme/lab/pipeline-lab.html?lang=en) and vary window length $N$, hop $H$, and per-frame compute time live.
 
 On battery-powered devices (TWS earbuds, smart glasses, doorbells), compute maps into Watt-hours. For nominal voltage $V$ ($\mathrm{V}$), capacity $C_{\mathrm{Ah}}$ ($\mathrm{Ah}$), and nominal energy $E=VC_{\mathrm{Ah}}$ ($\mathrm{Wh}$), runtime $t$ ($\mathrm{h}$) is
 
@@ -982,7 +1011,7 @@ $$
 
 with queue wait $w_i$ and response time $\ell_i$. Frame 2 runs until $45\ \mathrm{ms}$, stalling Frames 3 ($\ell_3=19\ \mathrm{ms}$) and 4 ($\ell_4=13\ \mathrm{ms}$) before Frame 5 drains the backlog ($\ell_5=7\ \mathrm{ms}$). Three system lessons stand out:
 
-1. **Throughput passes while deadlines fail**: Total service $45\ \mathrm{ms}$ over $60\ \mathrm{ms}$ source audio gives $\mathrm{RTF}=0.75<1$, yet **3 of 6 frames miss the $10\ \mathrm{ms}$ deadline** (peak $25\ \mathrm{ms}$). At $t=40\ \mathrm{ms}$, in-flight frames hit capacity $3$; a deeper queue avoids drops without fixing missed deadlines. Likewise, under non-preemptive fixed-priority scheduling at $U=0.35$, a $15\ \mathrm{ms}$ low-priority job stalls a $10\ \mathrm{ms}$ audio frame to $16\ \mathrm{ms}$ (worst-case supremum $17\ \mathrm{ms}$; [§10.6](#sec-10-6) Fig. 57(c), Exercise [E10-23](#e10-23)).
+1. **Throughput passes while deadlines fail**: Total service $45\ \mathrm{ms}$ over $60\ \mathrm{ms}$ source audio gives $\mathrm{RTF}=0.75<1$, yet **3 of 6 frames miss the $10\ \mathrm{ms}$ deadline** (peak $25\ \mathrm{ms}$). At $t=40\ \mathrm{ms}$, in-flight frames hit capacity $3$; a deeper queue avoids drops without fixing missed deadlines. Likewise, under non-preemptive fixed-priority scheduling at $U=0.35$, a $15\ \mathrm{ms}$ low-priority job stalls a $10\ \mathrm{ms}$ audio frame to $16\ \mathrm{ms}$ (worst-case supremum $17\ \mathrm{ms}$; Fig. 160(b) and Exercise [E10-23](#e10-23)).
 2. **Concurrent live-buffer peak RAM**: With static states $400$, $200$, and $60\ \mathrm{KiB}$ for AEC, WPE, and beamforming plus $2.5\ \mathrm{KiB}$ per block ($4\times 160\times 4\ \mathrm{B}$), $3$ in-flight blocks add $7.5\ \mathrm{KiB}$ for $667.5\ \mathrm{KiB}$ peak. Generally, for static RAM $M_0$ and live dynamic buffers $\mathcal{A}(t)$ at instant $t$:
 
     $$
@@ -996,6 +1025,12 @@ with queue wait $w_i$ and response time $\ell_i$. Frame 2 runs until $45\ \mathr
     Serial stages reusing a scratchpad take $\max$, while concurrent stages sum: with $512\ \mathrm{KiB}$ static state, $7.5\ \mathrm{KiB}$ in-flight blocks, and $128/96\ \mathrm{KiB}$ scratchpads, serial reuse peaks at $647.5\ \mathrm{KiB}$ versus $743.5\ \mathrm{KiB}$ concurrently.
 
 3. **Passing battery life never excuses clicks**: At $75\%$ busy ($1.2\ \mathrm{W}$) and $25\%$ idle ($0.2\ \mathrm{W}$), $P_{\mathrm{avg}}=0.95\ \mathrm{W}$; on a $3.7\ \mathrm{V}, 2\ \mathrm{Ah}$ ($7.4\ \mathrm{Wh}$) battery at $\eta=0.8$, Eq. (10-21) yields $\approx 6.23\ \mathrm{h}$, yet the three deadline misses still cause audible glitches if the DAC expects $10\ \mathrm{ms}$ delivery.
+
+![Figure 160: Real-time frame-hop deadlines, RTF miscalculation trap, and thread-scheduling Gantt chart](../figures_en/fig160_realtime_frame_rtf_gantt.png)
+
+Figure 160 puts both real-time pitfalls side by side. In Panel (a), a $75\%$-overlap STFT with $10\ \mathrm{ms}$ hop shows true RTF of $0.80$ (light $8\ \mathrm{ms}$ frame) and $1.20$ (heavy $12\ \mathrm{ms}$ frame exceeding $1.0$); dividing by the $40\ \mathrm{ms}$ window length understates the heavy frame as $0.30$ and hides dropouts.
+
+Panel (b) contrasts preemptive real-time threads (delivering A1 and A2 inside the $10\ \mathrm{ms}$ deadline) against non-preemptive scheduling where a $15\ \mathrm{ms}$ background job B stalls audio frame A1 to $16\ \mathrm{ms}$ and triggers an audio XRUN.
 
 **Three runtime checks for edge neural inference engines.** When neural models run inside this budget, profile three runtime behaviors explicitly:
 
@@ -1120,11 +1155,11 @@ Here $E[n]$ sums remaining energy from $n$ to $L-1$, $D[n]$ is decibel decay rel
 
 Avoid two classic traps in Eq. (10-26). First, truncating $L$ subtracts missing tail energy from every backward sum including $E[0]$, bending $D[n]$ sharply down near the end: keeping only $4$ points of $h[n]=2^{-n/2}$ underestimates $T_{60}$ by over $23\%$ (Exercise [E10-22](#e10-22)), and zero-padding afterward recovers nothing. Second, fit strictly after the direct-path step and before the noise floor or truncation cliff (e.g., $-5$ to $-25\ \mathrm{dB}$), logging target $T_{60}$, measured $\widehat{T}_{60}$, coordinates, seeds, and library version.
 
-Placing §10.3.2's MCRA soft recursion, finite-tail RIR truncation, and §10.4.3's non-preemptive blocking side by side (Fig. 57) shows one shared mechanism—**once a control rule or truncation edge leaves steady-state assumptions, local errors compound through recursion or queuing**:
+Placing §10.3.2's MCRA soft recursion and finite-tail RIR truncation side by side (Fig. 57) shows one shared statistical mechanism—**once a recursive gate or truncation edge leaves steady-state assumptions, local errors compound**:
 
-![Figure 57: Noise-tracking gating, tail truncation, and non-preemptive task blocking](../figures_en/fig57_engineering_limits.png)
+![Figure 57: Acoustic statistical boundaries—noise-tracking gating and finite-tail truncation error](../figures_en/fig57_engineering_limits.png)
 
-Reading Fig. 57 connects all three exercises ([E10-21](#e10-21)–[E10-23](#e10-23)): Panel (a) contrasts ungated constant-$\alpha_d$ drift ($4.904$), MCRA soft gating ($3.015$), and hard freeze; Panel (b) contrasts the infinite-tail straight line against the 4-point truncated dive; Panel (c) shows low-priority $15\ \mathrm{ms}$ job B pushing $10\ \mathrm{ms}$-deadline audio Task A to $16\ \mathrm{ms}$ completion, approaching the $17\ \mathrm{ms}$ theoretical bound.
+Reading both panels of Fig. 57 connects Exercises [E10-21](#e10-21)–[E10-22](#e10-22) (non-preemptive blocking now appears in §10.4.3 Fig. 160(b)): Panel (a) contrasts ungated constant-$\alpha_d$ drift ($4.904$), MCRA soft gating ($3.015$), and hard freeze; Panel (b) contrasts the infinite-tail straight line against the 4-point truncated dive.
 
 <a name="sec-10-6-1"></a>
 
@@ -1132,7 +1167,7 @@ Reading Fig. 57 connects all three exercises ([E10-21](#e10-21)–[E10-23](#e10-
 
 Mature open-source projects provide concrete edge-case references across the stack: prototyping and real-time audio layers span WebRTC AEC3, PortAudio, `pyroomacoustics`, `nara-wpe`, and ONNX Runtime, while system and embedded layers cover Linux ALSA/PipeWire, `libsndfile`, streaming resamplers (`libsamplerate`, `libsoxr`, SpeexDSP), VAD/NS, DSP firmware (XMOS `lib_voice`, SOF), and MCU inference (CMSIS-NN, TFLite Micro). Each project covers only a specific slice of the pipeline—passing simulation or unit checks never substitutes for full-device benchmarking on target hardware.
 
-When reusing upstream code, verify two recurring boundaries: silicon-tied or non-code licenses (for example, commercial use of [XMOS `lib_voice`](https://github.com/xmos/lib_voice) is restricted to XMOS chips, and permissive code licenses do not cover model weights or corpora) and low-level I/O counting plus EOF draining (in [`libsndfile`](https://libsndfile.github.io/libsndfile/api.html), `sf_readf_*` counts multichannel frames while `sf_read_*` counts flattened scalar items). The full eight-layer source map, pinned revisions, and per-interface reproduction audits live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md), [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md), and [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json).
+When reusing upstream code, verify two recurring boundaries: silicon-tied or non-code licenses (for example, commercial use of [XMOS `lib_voice`](https://github.com/xmos/lib_voice) is restricted to XMOS chips, and permissive code licenses do not cover model weights or corpora) and low-level I/O counting plus EOF draining (in [`libsndfile`](https://libsndfile.github.io/libsndfile/api.html), `sf_readf_*` counts multichannel frames while `sf_read_*` counts flattened scalar items). The full eight-layer source map, pinned revisions, and per-interface reproduction audits live in the [Industrial Deployment Research Notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md), [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md), and the [upstream lock index](../codes/chapters/ch00/SOURCES.lock.json).
 
 <a name="sec-10-7"></a>
 
@@ -1153,7 +1188,7 @@ Avoid turning on every module at once and tuning blindly; bring up and sign off 
 
 Bind every PRD requirement to **acoustic condition, statistical quantile, and sample size**. Writing "DOA error $<5^\circ$" alone is underspecified; write *"At $T_{60}=0.5\ \mathrm{s}$, $3\ \mathrm{m}$ range, $12$ uniform azimuths, and $10\ \mathrm{dB}$ fan-noise SNR across $500$ utterances, active-frame absolute azimuth error satisfies $\mathrm{p90}<5^\circ$."*
 
-In deployed fleets where privacy and bandwidth forbid uploading user audio, structured telemetry is essential for field triage. [`telemetry_schema.json`](../codes/chapters/ch10/engineering/telemetry_schema.json) defines a zero-PII, audio-free diagnostic schema:
+In deployed fleets where privacy and bandwidth forbid uploading user audio, structured telemetry is essential for field triage. The companion [telemetry schema definition](../codes/chapters/ch10/engineering/telemetry_schema.json) specifies a zero-PII, audio-free diagnostic field set:
 
 | Field Group | Units and Counting Semantics |
 |---|---|
@@ -1274,7 +1309,7 @@ C=2\operatorname{Re}\mathbb{E}\bigl[(g-1)s\,n_y^*\bigr].
 \tag{10-30}
 $$
 
-Inside the orthogonal window $C=0$, yielding the complete effective-weight and 16-bit PCM ledger below (exact integer sums in [`channel_audio/MANIFEST.json`](../codes/chapters/ch10/channel_audio/MANIFEST.json); diagonal-loading extension in Exercise [E10-26](#e10-26)):
+Inside the orthogonal window $C=0$, yielding the complete effective-weight and 16-bit PCM ledger below (exact integer sums in the [bad-mic audio manifest](../codes/chapters/ch10/channel_audio/MANIFEST.json); diagonal-loading extension in Exercise [E10-26](#e10-26)):
 
 | Branch | Effective Weights $(w_0,w_1,w_2)$ | Target Gain $g$ | Target Distortion | Residual Noise | Actual PCM MSE / NMSE |
 |---|---|---:|---:|---:|---:|
@@ -1283,6 +1318,8 @@ Inside the orthogonal window $C=0$, yielding the complete effective-weight and 1
 | Faulty + Recomputed Subarray | $(0,\,+0.5,\,+0.5)$ | $1$ | $0$ | $0.0075$ | $0.007500$ / $1.5001$ |
 
 The bottom two rows expose a sharp evaluation trap: stale weights ($0.0050$ target loss + $0.0025$ noise) and subarray recomputation ($0$ target loss + $0.0075$ noise) produce **nearly identical total MSE ($\approx 0.0075$) and NMSE ($\approx 1.50$)**. Overall waveform MSE alone cannot tell "noisy but clear speech" from "speech completely canceled."
+
+**Practical extension: adding diagonal loading on the surviving subarray.** Surviving microphones are rarely symmetric in real housings. For symmetric $\vec d_{\mathcal I}=[1,1]^\top$, diagonal loading $\varepsilon=0.5$ leaves weights invariant at $[1/2,1/2]^\top$; once steering becomes asymmetric ($\vec d_{\mathcal I}=[1,0.5]^\top$), unloaded MVDR drops the weaker mic to $[1,0]^\top$ ($\mathrm{WNG}=1.00$), whereas $\varepsilon=0.5$ smoothly restores $[16/17,2/17]^\top$, raising $\mathrm{WNG}$ to $1.112$ ($+0.46\ \mathrm{dB}$) at only $+1.0\%$ extra output noise (worked steps in [E10-26](#e10-26)).
 
 ![Figure 73: Effective weights, target preservation, and waveforms after Channel 0 failure](../figures_en/fig73_channel_failure.png)
 
@@ -1307,20 +1344,20 @@ Second, if target relative transfer functions were normalized to a reference mic
 
 This chapter provides $28$ reproducible engineering exercises (`E10-01`–`E10-28`) with all canonical IDs preserved in place. Work out intermediate quantities and physical units on paper first, then choose exercises by tier and verify via the matching scripts:
 
-| Difficulty Tier | Exercise IDs | Core Engineering Skills | Verification Scripts |
+| Difficulty Tier | Exercise IDs | Core Engineering Skills | Verification Modules |
 |---|---|---|---|
-| **Tier 1: Core Foundations (15)** | `E10-01`–`E10-13`, `E10-15`, `E10-16` | Startup offset vs. SRO, VAD hysteresis/pre-roll, ring buffers, queue deadlines, `Q1.15` rounding, peak-protect AGC, frame bytes & mismatched hops, polarity inversion, time-constant scaling, mic position error, `xrun` jump bias, single-bin spectral subtraction | `exercises_engineering.py`, `spectral_subtraction_demo.py`, `tracking_time_exercises.py`, `engineering_boundary_exercises.py` |
-| **Tier 2: Advanced & System Integration (13)** | `E10-14`, `E10-17`–`E10-28` | Coupled peak SRAM & battery runtime, full-duplex timestamps & variable callbacks, spectral-subtraction bias, downsampling aliasing, block AGC ducking, MCRA soft updates, RIR truncation, non-preemptive blocking, clock unidentifiability, 3-term noise mismatch, subarray MVDR & diagonal loading, PDM bit width & skew, P.340/P.808 screening | `exercises_engineering.py`, `engineering_boundary_exercises.py`, `chapter10_experiments.py` |
+| **Tier 1: Core Foundations (15)** | `E10-01`–`E10-13`, `E10-15`, `E10-16` | Startup offset vs. SRO, VAD hysteresis/pre-roll, ring buffers, queue deadlines, `Q1.15` rounding, peak-protect AGC, frame bytes & mismatched hops, polarity inversion, time-constant scaling, mic position error, `xrun` jump bias, single-bin spectral subtraction | Cross-chapter engineering, single-bin spectral subtraction, tracking/time, and engineering-boundary suites |
+| **Tier 2: Advanced & System Integration (13)** | `E10-14`, `E10-17`–`E10-28` | Coupled peak SRAM & battery runtime, full-duplex timestamps & variable callbacks, spectral-subtraction bias, downsampling aliasing, block AGC ducking, MCRA soft updates, RIR truncation, non-preemptive blocking, clock unidentifiability, 3-term noise mismatch, subarray MVDR & diagonal loading, PDM bit width & skew, P.340/P.808 screening | Cross-chapter engineering, engineering-boundary, and Chapter 10 experiment suites |
 
 Run the verification entry points from the repository root:
 
-- **E10-01–E10-12 and E10-14**: run [`exercises_engineering.py`](../codes/chapters/ch00/cross_chapter/exercises_engineering.py):
+- **E10-01–E10-12 and E10-14**: run the [cross-chapter engineering exercise suite](../codes/chapters/ch00/cross_chapter/exercises_engineering.py):
 
         .venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_engineering
 
-- **E10-13, E10-15, and E10-16–E10-17**: E10-13 runs [`spectral_subtraction_demo.py`](../codes/chapters/ch10/spectral_subtraction_demo.py); E10-15 runs [`tracking_time_exercises.py`](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py); E10-16–E10-17 run [`engineering_boundary_exercises.py`](../codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py).
+- **E10-13, E10-15, and E10-16–E10-17**: E10-13 runs the [single-bin spectral subtraction demo](../codes/chapters/ch10/spectral_subtraction_demo.py); E10-15 runs the [tracking and timing exercise suite](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py); E10-16–E10-17 run the [engineering-boundary exercise suite](../codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py).
 
-- **E10-18–E10-28**: run [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py):
+- **E10-18–E10-28**: run the [Chapter 10 experiment suite](../codes/chapters/ch10/chapter10_experiments.py):
 
         .venv/bin/python -m codes.chapters.ch10.chapter10_experiments
 
@@ -1473,7 +1510,7 @@ At $16\ \mathrm{kHz}$, $160$-sample ($10\ \mathrm{ms}$) frames, thresholds $0.08
 
 **Solution**: Frame 2 ($0.04<0.08$) stays `False`; Frame 3 ($0.09$) triggers `True`, Frame 4 ($0.04$) sustains, Frames 5–6 burn hangover, and Frame 7 closes, giving `[False, False, False, True, True, True, True, False, False, False]`.
 
-At Frame 3 trigger, flush pre-roll frames `1, 2` plus trigger `3` (without duplicating `3`), followed by `4, 5, 6`, emitting `[1, 2, 3, 4, 5, 6]` = samples $[160,1120)$ ($960$ samples $=60\ \mathrm{ms}$, ending at $70\ \mathrm{ms}$). Speech-start fires at $40\ \mathrm{ms}$ when Frame 3 finishes (historical pre-roll adds zero future wait), whereas speech-end fires at $80\ \mathrm{ms}$ when Frame 7 confirms closure ([`tracking_time_exercises.py`](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py)).
+At Frame 3 trigger, flush pre-roll frames `1, 2` plus trigger `3` (without duplicating `3`), followed by `4, 5, 6`, emitting `[1, 2, 3, 4, 5, 6]` = samples $[160,1120)$ ($960$ samples $=60\ \mathrm{ms}$, ending at $70\ \mathrm{ms}$). Speech-start fires at $40\ \mathrm{ms}$ when Frame 3 finishes (historical pre-roll adds zero future wait), whereas speech-end fires at $80\ \mathrm{ms}$ when Frame 7 confirms closure (verified in the [tracking and timing suite](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py)).
 
 <a id="e10-16"></a>
 
@@ -1483,7 +1520,7 @@ Across $30$ frames arriving every $0.1\ \mathrm{ms}$ on a capacity-$1$ non-preem
 
 **Solution**: Use $0.01\ \mathrm{ms}$ integer ticks to eliminate floating-point rounding. At $10$ ticks service, frame $i$ runs $[10i,10(i+1)]$; releasing finished slots before admitting simultaneous arrivals admits all $30$ frames with $0$ drops and $0$ misses.
 
-At $11$ ticks service, Frame 0 finishes at tick $11$, dropping Frame 1 at tick $10$; Frame 2 runs $[20,31]$ (deadline miss) and drops Frame 3 at tick $30$. Alternating parity causes all $15$ even frames to miss deadlines and all $15$ odd frames to drop. Report "completed late" separately from "dropped unexecuted" ([`engineering_boundary_exercises.py`](../codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py)).
+At $11$ ticks service, Frame 0 finishes at tick $11$, dropping Frame 1 at tick $10$; Frame 2 runs $[20,31]$ (deadline miss) and drops Frame 3 at tick $30$. Alternating parity causes all $15$ even frames to miss deadlines and all $15$ odd frames to drop. Report "completed late" separately from "dropped unexecuted" (verified in the [engineering-boundary suite](../codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py)).
 
 <a id="e10-17"></a>
 
@@ -1596,7 +1633,7 @@ Dropping tail energy $1/8$ ($n\ge 4$) subtracts $1/8$ from every numerator and d
 
 #### E10-23: Why Low Average CPU Load Still Gets Blocked by Non-Preemptive Tasks
 
-One worker thread runs non-preemptive fixed-priority scheduling for high-priority audio Task A (period and deadline $10\ \mathrm{ms}$, service $2\ \mathrm{ms}$) and low-priority background Task B (period $100\ \mathrm{ms}$, service $15\ \mathrm{ms}$). If B starts at $t=-1\ \mathrm{ms}$ and A releases at $t=0$, find long-run CPU utilization, A's actual response time, and the worst-case response supremum over all release phases (corresponding to §10.6 Fig. 57(c)).
+One worker thread runs non-preemptive fixed-priority scheduling for high-priority audio Task A (period and deadline $10\ \mathrm{ms}$, service $2\ \mathrm{ms}$) and low-priority background Task B (period $100\ \mathrm{ms}$, service $15\ \mathrm{ms}$). If B starts at $t=-1\ \mathrm{ms}$ and A releases at $t=0$, find long-run CPU utilization, A's actual response time, and the worst-case response supremum over all release phases (corresponding to §10.4.3 Fig. 160(b)).
 
 **Solution**: Long-run CPU utilization is just $U=2/10+15/100=\mathbf{0.35}$. When B starts at $t=-1\ \mathrm{ms}$, B holds the core non-preemptively until $t=14\ \mathrm{ms}$, forcing A to run on $[14,16)\ \mathrm{ms}$ for actual response **$16\ \mathrm{ms}$** ($6\ \mathrm{ms}$ past its $10\ \mathrm{ms}$ deadline).
 
@@ -1628,7 +1665,7 @@ Reusing §10.3.2 Fig. 58's setup ($512$-point periodic Hann, $128$-hop centered 
 1. **Expected noise PSD accounting**: The $512$-point periodic Hann window has squared sum $\sum_{\ell=0}^{511}g^2[\ell]=192$. Eq. (10-14) gives pre-step steady expectation $0.03^2\times 192=\mathbf{0.1728}$ and post-step $0.12^2\times 192=\mathbf{2.7648}$; straddling frame $t=150$ spans $[18{,}944,\ 19{,}456)$, weighting its left and right halves by $0.03^2$ and $0.12^2$ to yield exact **$1.47555$**.
 2. **Three-component mismatch diagnosis**: Applying Eq. (10-15) (target power $0.0104$): pre-step, **Target-Polluted** cuts residual noise to $3.072\times 10^{-4}$ yet leaks $500/1500\ \mathrm{Hz}$ target tones into its noise template, raising target distortion to $6.391\times 10^{-3}$ (with cross-term $-5.810\times 10^{-6}$, total MSE reaches $6.693\times 10^{-3}$, over $7\times$ worse than raw mixture $9.193\times 10^{-4}$).
 
-    Post-step, **Fixed-Intro** clings to stale $0.1728$ leaving $1.388\times 10^{-2}$ residual noise ($\mathrm{NMSE}\approx 1.335$), whereas **Known-Variance** tracks $2.7648$ to hold total MSE to $5.346\times 10^{-3}$ (target distortion just $6.608\times 10^{-6}$). Exact integer sums appear in [`noise_audio/MANIFEST.json`](../codes/chapters/ch10/noise_audio/MANIFEST.json).
+    Post-step, **Fixed-Intro** clings to stale $0.1728$ leaving $1.388\times 10^{-2}$ residual noise ($\mathrm{NMSE}\approx 1.335$), whereas **Known-Variance** tracks $2.7648$ to hold total MSE to $5.346\times 10^{-3}$ (target distortion just $6.608\times 10^{-6}$). Exact integer sums appear in the [noise-mismatch audio manifest](../codes/chapters/ch10/noise_audio/MANIFEST.json).
 
 <a id="e10-26"></a>
 
@@ -1645,7 +1682,7 @@ Complete the following two checks:
 
 1. **Three-branch verification (linking §10.7)**: Solving $\mathbf{R}_{nn}\vec{q}=\vec{d}$ yields healthy $\vec{w}=[1,-1/2,1/2]^\top$ (target gain $1$, normalized noise $0.5$). Zeroing Channel $0$ leaves stale effective weights $[-1/2,1/2]^\top$ (target gain $0$, noise $0.5$); Eqs. (10-28)–(10-29) on $\mathcal{I}=(1,2)$ restore $\vec{w}_{\mathcal{I}}=[1/2,1/2]^\top$ (target gain $1$, noise $1.5$).
 
-    Under Eq. (10-30) ($P_s=0.005, C=0$), stale weights yield "$0.005$ target loss $+0.0025$ noise" $=0.0075$ while recomputed subarray yields "$0$ target loss $+0.0075$ noise" $=0.0075$—identical $\mathrm{NMSE}=1.5$ with opposite target fidelity (code in [`channel_selection.py`](../codes/chapters/ch10/core/channel_selection.py); ledger in [`channel_audio/MANIFEST.json`](../codes/chapters/ch10/channel_audio/MANIFEST.json)).
+    Under Eq. (10-30) ($P_s=0.005, C=0$), stale weights yield "$0.005$ target loss $+0.0025$ noise" $=0.0075$ while recomputed subarray yields "$0$ target loss $+0.0075$ noise" $=0.0075$—identical $\mathrm{NMSE}=1.5$ with opposite target fidelity (code in the [subarray-selection core](../codes/chapters/ch10/core/channel_selection.py); ledger in the [bad-mic audio manifest](../codes/chapters/ch10/channel_audio/MANIFEST.json)).
 
 2. **Diagonal-loading extension ($\varepsilon=0.5$), step by step**:
     - **Symmetric steering $\vec{d}_{\mathcal{I}}=[1,1]^\top$**: $\mathbf{R}_{nn,\mathcal{I}}+\varepsilon\mathbf{I}=\begin{bmatrix}2+\varepsilon&1\\1&2+\varepsilon\end{bmatrix}$ has equal row sums $3+\varepsilon$, so $\vec{q}_{\mathcal{I}}=[1/(3+\varepsilon),\,1/(3+\varepsilon)]^\top$ and $\vec{d}_{\mathcal{I}}^\top\vec{q}_{\mathcal{I}}=2/(3+\varepsilon)$. Normalizing cancels $\varepsilon$ completely, leaving $\vec{w}_{\mathcal{I}}=[1/2,\,1/2]^\top$ invariant ($\mathrm{WNG}=1/(1/4+1/4)=2.0$, or $3.01\ \mathrm{dB}$).
@@ -1675,7 +1712,7 @@ Verify the following four items via Eq. (10-4):
 3. Endfire null skew from half-cycle edge offset;
 4. $180^\circ$ vs. $0^\circ$ residual response at $1\ \mathrm{kHz}$ when hidden HAL `VOICE_COMMUNICATION` induces gain mismatch $(1.0, 0.8)$.
 
-**Solution**: Step-by-step verification via §10.2 Eq. (10-4) and [`pdm_and_eval.py`](../codes/chapters/ch10/core/pdm_and_eval.py):
+**Solution**: Step-by-step verification via §10.2 Eq. (10-4) and the [PDM and evaluation core](../codes/chapters/ch10/core/pdm_and_eval.py):
 
 1. **Hogenauer unsigned vs. signed two's-complement register widths**: DC gains are $16^4=65{,}536=2^{16}$ ($16$-bit growth) and $64^4=16{,}777{,}216=2^{24}$ ($24$-bit growth). Unipolar unsigned $\{0,1\}$ ($B_{\mathrm{in}}=1$) needs **$17\ \mathrm{bit}$** and **$25\ \mathrm{bit}$ unsigned** registers. Once mapped to bipolar signed $\{-1,+1\}$ ($B_{\mathrm{in}}=2$), a $k$-bit signed register peaks at $+2^{k-1}-1$ ($65{,}535<65{,}536$ and $16{,}777{,}215<16{,}777{,}216$), so all-$+1$ DC overflows $17/25$-bit signed widths; overflow-free bipolar signed widths are **$18\ \mathrm{bit}$** ($6\ \mathrm{bit}$ headroom inside 24-bit signed) and **$26\ \mathrm{bit}$** ($2\ \mathrm{bit}$ beyond 24-bit signed).
 2. **$7\ \mathrm{kHz}$ passband droop and linear-phase group delay**: Substituting into lines 3–4 of Eq. (10-4):
@@ -1708,7 +1745,7 @@ Use the following synthetic ballots to examine P.808 screening. Each worker give
 | w5 | 3 | (3, 3) | 3, 3, 3, 3 |
 | w6 | 1 | (2, 4) | 1, 2, 1, 2 |
 
-**Solution**: Three-step evaluation via §10.5 Eq. (10-25) and [`pdm_and_eval.py`](../codes/chapters/ch10/core/pdm_and_eval.py):
+**Solution**: Three-step evaluation via §10.5 Eq. (10-25) and the [PDM and evaluation core](../codes/chapters/ch10/core/pdm_and_eval.py):
 
 1. **Teaching estimates grouped by historical limits**: Apply Eq. (10-25) and take the worse direction. The exercise provides neither short-time levels measured under historical §7.1 nor double-talk TELR, so evidence is insufficient for a joint classification:
 
@@ -1738,4 +1775,4 @@ $$
 
 ---
 
-> 📄 Page Info: 9 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 12 figures | [Back to Overview](00_overview.md)

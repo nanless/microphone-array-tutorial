@@ -6,37 +6,72 @@
 
 ## 7. Dereverberation (WPE)
 
-Chapter 6 examined acoustic echo caused by loudspeaker playback coupling back into the microphones. This chapter addresses a second distortion driven by room acoustics: the late reverberation tail formed as sound waves reflect repeatedly off walls, ceilings, and furniture. We focus on deriving the Weighted Prediction Error (WPE) algorithm widely deployed in far-field speech front-ends.
+Chapter 6 examined acoustic echo caused by loudspeaker playback coupling back into the microphones. This chapter addresses a second distortion driven by room acoustics: the late reverberation tail formed as sound waves reflect repeatedly off walls, ceilings, and furniture. We derive the Weighted Prediction Error (WPE) algorithm widely deployed in far-field speech front-ends, and establish in [§7.6](#sec-7-6) why the canonical cascade runs Linear AEC $\to$ WPE $\to$ Beamforming $\to$ Residual Nonlinear Suppression. Multi-speaker speech separation, time–frequency mask estimation, and multi-stream integration follow in [Chapter 8](08_speech-separation.md).
 
-[§7.6](#sec-7-6) further establishes the front-end cascade order ("Linear AEC $\to$ WPE $\to$ Beamforming $\to$ Residual Nonlinear Suppression (RES/NLP)"). Multi-speaker speech separation, time–frequency mask estimation, and multi-stream integration follow in [Chapter 8](08_speech-separation.md).
+To keep your first read focused before entering advanced matrix derivations, this chapter uses a **single-file dual-track roadmap**:
 
-Start with Figure 23 and Example 7-1 in [§7.1](#sec-7-1) to count which frames the predictor uses. Then use [§7.8](#sec-7-8) to convert frame counts to milliseconds. To implement the predictor, follow the single-channel derivation in [§7.2](#sec-7-2) and multichannel stacking in [§7.3](#sec-7-3). For streaming, [§7.4](#sec-7-4) explains when the old weights produce an output and when new data can update them.
+| Reading Track | Sections | Learning Goal for This Pass |
+|---|---|---|
+| **Track 1 · Core Backbone (Read Straight Through)** | `§7.1` → `§7.2` → `§7.3` → `§7.4` (block-online, a priori output & 3-frame hand check) → `§7.5` → `§7.6` (cascade order, mismatch bounds & late variance units) → `§7.7` → `§7.8` → `§7.9` | Hear real reverberation vs. WPE outputs, master delayed linear prediction, mono/MIMO offline WPE, causal a priori timing, `nara_wpe` pitfalls, front-end cascade order, and millisecond parameter conversion |
+| **Track 2 · `[★★ Advanced]` & `[★★★ Specialized]` (Skip on First Pass)** | `§7.4` (complex RLS-WPE Woodbury recursion & silence gating `[★★]`), `§7.6` (MINT/CR/cepstrum `[★★★]`, distributed source-time alignment `[★★]`, joint convolutional beamformer WPD `[★★]`) | Dive into $O(D^2)$ recursions and anti-windup protection, exact-inverse noise blowup, wide-aperture delay alignment, and WPD Schur-complement equivalence |
+
+> **Reading and Reproducibility Guide**: This chapter opens with five real conference-room clinic clips (Group G06) and a zero-install interactive browser lab ([Open WPE Lab Online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) | [Open Offline](../assets/readme/lab/wpe-lab.html?lang=en)) so you can hear reverberation tails and tune $\Delta$ and $K$ before reading the derivations. Deterministic synthetic examples isolate single physical mechanisms, with pure-NumPy instructional code under the [Chapter 7 code directory](../codes/chapters/ch07/); open-source walkthroughs, full manifests, and reproduction scripts live in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe) and the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#101-offline-wpe-on-sparse-echoes-and-predictable-target-counterexample-main-manifest-7-wavs-e07-01e07-03-e07-13).
 
 <a name="sec-7-1"></a>
 
 ### 7.1 Problem Formulation, Model, and Intuition Examples
 
-Acoustic Echo Cancellation (AEC) exploits a known loudspeaker playback reference for adaptive subtraction. Far-field dereverberation has no access to clean dry speech at the talker's lips, so it must mine cross-frame statistical structure directly from the microphone observations.
+Take a call in a tiled bathroom or bare conference room and voices sound muffled under a wet blanket, with every word trailing a hollow tail—**reverberant smearing**. Step into a foam-lined anechoic chamber and speech turns crisp yet unnaturally flat—**anechoic dryness**. The perceptual boundary sits roughly $30$–$50\ \mathrm{ms}$ after the direct sound arrives: sparse early reflections within that window fuse with the direct arrival to lift loudness and clarity, whereas dense late reflections past $50\ \mathrm{ms}$ spill into the next syllable and blur consonant onsets.
 
-Compared with single-frame narrowband beamforming in [Chapter 5](05_beamforming.md), typical room reverberation times $T_{60}$ span hundreds of milliseconds—far longer than a $32\ \mathrm{ms}$ STFT window. Single-frame spatial filtering suppresses diffuse off-axis reflections, yet cannot strip delayed reflections arriving along the look direction across past frames. Temporal linear prediction therefore pairs with spatial filtering: **strip multi-frame tails first, then steer spatial beams**.
+Acoustic Echo Cancellation (AEC) exploits a known loudspeaker playback reference for adaptive subtraction. Far-field dereverberation has no access to clean dry speech at the talker's lips, so it must mine cross-frame statistical structure directly from the microphone observations. Compared with single-frame beamforming in [Chapter 5](05_beamforming.md), typical room reverberation times $T_{60}$ span hundreds of milliseconds—far longer than a $32\ \mathrm{ms}$ STFT window. Single-frame spatial filtering suppresses diffuse off-axis reflections, yet cannot strip delayed reflections arriving along the look direction across past frames, so front-ends pair temporal tail removal ahead of spatial steering.
 
-The idea behind Weighted Prediction Error (WPE) is direct: in the Short-Time Fourier Transform (STFT) domain, linearly predict the current frame's late reverberation tail from past frames and subtract it. To avoid canceling the talker's own speech envelope, WPE leaves a guard delay $\Delta$ between the current frame and the predictor history, protecting direct sound and beneficial early reflections.
+Weighted Prediction Error (WPE) acts directly on that observation: in the Short-Time Fourier Transform (STFT) domain, linearly predict the current frame's late reverberation tail from past frames and subtract it, leaving a **guard delay $\Delta$** between the current frame and the predictor history so the talker's own direct vowels are not canceled along with the tail.
+
+Before touching equations, spend one minute with the **Real Conference-Room Reverberation Clinic (Group G06, real LibriSpeech female speech convolved with the real REVERB 2014 large-room 8-mic RIR, measured $T_{60}=0.746\ \mathrm{s}$, 16 kHz, 3.6 s, shared export gain)** to hear the single-mic ceiling, the 4-mic MIMO jump, and the damage of an overly small $\Delta$:
+
+- [Dry Speech Reference: Anechoic Original (Crisp Articulation)](../assets/real_audio_clinic/audio/g06_dry_ref.wav)
+- [Real Large-Room 1-Mic Reverb ($T_{60}=0.746\ \mathrm{s}$, measured SI-SDR `−17.14 dB`)](../assets/real_audio_clinic/audio/g06_reverb_1mic.wav)
+- [Single-Mic Offline WPE ($\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR `−16.00 dB`, `+1.14 dB` gain)](../assets/real_audio_clinic/audio/g06_wpe_1mic.wav)
+- [4-Mic MIMO-WPE ($\Delta=3$ frames / $24\ \mathrm{ms}$, measured SI-SDR `−12.67 dB`, `+4.47 dB` gain over reverb)](../assets/real_audio_clinic/audio/g06_wpe_4mic_mimo.wav)
+- [Too-Small Delay Counterexample ($\Delta=1$ frame / $8\ \mathrm{ms}$, measured SI-SDR `−18.62 dB`, hollowed vowels)](../assets/real_audio_clinic/audio/g06_wpe_delta1_damage.wav)
+
+Listening to these five matched clips clarifies the spectrogram trade-off you will inspect in [§7.2 Figure 20](#fig-20): a single microphone has limited degrees of freedom and trims pause tails modestly, whereas 4-mic MIMO-WPE pools cross-channel history to raise real-room SI-SDR from `-17.14 dB` to `-12.67 dB` while preserving natural voice fullness. To test those limits interactively, open the zero-install [Blind Dereverberation (WPE) Lab online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en) ([open offline](../assets/readme/lab/wpe-lab.html?lang=en)) and drag $T_{60}$, taps $K$, and guard delay $\Delta$—especially down to $\Delta=0$ or $\Delta=1$ to see the predictor eat into direct vowels.
+
+<a id="fig-149"></a>![Figure 149: Room impulse response three-zone cut and WPE guard delay / prediction taps mapping](../figures_en/fig149_rir_wpe_delay_taps.png)
+
+Figure 149 maps that listening intuition directly onto physical time and discrete STFT frames (using the $(k,\ell)$ bin–frame indices common in several papers, corresponding to $(f,n)$ in this chapter's unified notation):
+
+- **Figure 149(a) (Three-zone RIR cut)**: Relative delay (ms) runs along the horizontal axis against normalized amplitude $h(t)$. The dark-green spike is direct sound, the amber window marks beneficial early reflections protected by guard delay $\Delta$, and the blue exponential tail (illustrated at $T_{60}=0.65\ \mathrm{s}$) is the late reverberation targeted by WPE linear prediction;
+- **Figure 149(b) (Frame guard window and tap layout)**: At hop $H=8\ \mathrm{ms}$, the predictor skips $\Delta=4$ amber guard frames ($32\ \mathrm{ms}$) immediately left of the current frame and reads $K=20$ blue historical frames. The red warning callout highlights the key failure boundary: shrinking $\Delta$ to $1$ frame ($8\ \mathrm{ms}$) drops the leading tap inside the short-time vowel autocorrelation span, causing whitening and hollowing—exactly why clip 5 in Group G06 fell to `-18.62 dB`.
 
 #### Minimal Terminology and Notation
 
+Throughout this chapter, STFT spectra and time-varying early-speech variances use the unified frame–bin notation **$(n,f)$** and **$\lambda_{nf}$** (shortened to $n$ and $\lambda_n$ at a fixed bin). Where an embedded figure or external paper labels frames by $t$ or $\ell$ and bins by $k$, the surrounding text notes the exact correspondence.
+
 | Symbol or Term | Meaning in This Chapter |
 |---|---|
-| $X,E$ | Microphone observed complex spectrum and post-subtraction residual complex spectrum; the model seeks $E$ close to early speech without guaranteeing exact equality |
-| $n,t$ | Two standard zero-based discrete frame indices; keep them distinct from time-domain waveform sample indices |
-| $f$ | Discrete frequency-bin index of the Short-Time Fourier Transform (STFT); often omitted during single-bin derivations |
+| $X(n,f),E(n,f)$ | Observed reverberant spectrum and post-subtraction residual spectrum at frame $n$, bin $f$; the model seeks $E$ close to early speech without guaranteeing exact equality |
+| $n,f$ | Unified zero-based discrete STFT frame index and one-sided frequency-bin index; distinct from time-domain sample index $n$ in Chapter 6 |
 | $\Delta,K$ | Guard delay (frame offset from current frame to the newest predictor frame) and prediction filter order (number of historical frames used), both measured in frames |
-| $\lambda$ | Time-varying spectral power variance of the early speech component, sharing the same dimension as squared magnitude $\lvert E\rvert^2$ |
+| $\lambda_{nf}$ | Time-varying spectral power variance of early speech at frame $n$, bin $f$ (shortened to $\lambda_n$ at a fixed bin), sharing units with $\lvert E\rvert^2$ |
 | $G,g$ | Linear prediction filter coefficients; dimensionless under uniform STFT scaling |
 | $\mathbf R,\vec r,\mathbf P$ | Inverse-power-weighted historical autocorrelation matrix, single-channel cross-correlation vector, and multichannel cross-correlation matrix ($K\times K$, $K\times 1$ for mono; $MK\times MK$, $MK\times M$ for MIMO) |
-| $\vec q_n,\vec q_t$ | Lag-major stacked $D=MK$-dimensional multichannel historical observation vector (also written $\vec x(n)$ when $M=1$) |
+| $\vec q_n$ | Lag-major stacked $D=MK$-dimensional multichannel historical observation vector (also written $\vec x(n)$ when $M=1$) |
 | $\alpha$ | Exponential forgetting factor in online recursive WPE ($0<\alpha<1$), setting effective memory window $T_{\mathrm{eff}}\approx 1/(1-\alpha)$ frames |
-| $\mathbf\Psi_t$ | Inverse correlation matrix $\mathbf R_t^{-1}$ maintained recursively in online RLS-WPE, distinct from prediction order $K$ and cross-correlation matrix $\mathbf P$ |
-| Diagonal loading, power floor | Absolute loading $\varepsilon=\alpha_{\mathrm{dl}}\operatorname{tr}(\mathbf R)/D$ stabilizes normal-matrix inversion, whereas power floor $\lambda_{\min}$ guards $1/\lambda$ against division by zero; neither substitutes for the other |
+| $\mathbf\Psi_n$ | Inverse correlation matrix $\mathbf R_n^{-1}$ maintained recursively in online RLS-WPE, distinct from prediction order $K$ and cross-correlation matrix $\mathbf P$ |
+| Diagonal loading, power floor | Absolute loading $\varepsilon=\alpha_{\mathrm{dl}}\operatorname{tr}(\mathbf R)/D$ stabilizes normal-matrix inversion, whereas power floor $\lambda_{\min}$ guards $1/\lambda_{nf}$ against division by zero; neither substitutes for the other |
+
+Coming straight from Chapter 6 (AEC), several recurring letters change meaning. Scan this **Chapter 6 AEC vs. Chapter 7 WPE Symbol Collision Guard** before reading the equations:
+
+| Symbol | Chapter 6 (AEC) Meaning | Chapter 7 (WPE) Meaning | Disambiguation Rule |
+|---|---|---|---|
+| $n$ | Discrete time-domain sample index | Discrete STFT frame index (unified $(n,f)$) | Time-domain sample examples declare local conventions explicitly |
+| $k$ | Discrete frequency-bin index (Chapters 2 & 6) | Prediction **frame lag** | Frequency bins are denoted $f$ throughout Chapter 7 |
+| $x / X$ | Known far-end loudspeaker reference | Reverberant microphone spectrum $X(n,f)$ | WPE is blind—no dry speech reference exists |
+| $e / E$ | Near-end residual after echo subtraction | Early-speech estimate $E(n,f)$ after tail subtraction | Same residual form, different target interference |
+| $\lambda$ | §6.6.4 RLS exponential forgetting factor | Time-varying early-speech variance $\lambda_{nf}$ | Online forgetting factor is denoted $\alpha$ in Chapter 7 |
+| $\mathbf P$ | §6.6.4 RLS inverse correlation matrix | Multichannel cross-correlation matrix ($MK\times M$) | RLS inverse correlation matrix is denoted $\mathbf\Psi_n$ here |
+| $D$ | No reserved global role | Stacked historical dimension $D=MK$ | In `nara_wpe` docs, `D` denotes mic count $M$ instead |
 
 Complex spectral magnitudes in this chapter follow the numerical scale of the analysis STFT rather than physical pressure in pascals (Pa). Variable dimensions are stated upon entering each subsection; superscript $H$ denotes conjugate transpose, while uppercase $H$ for frame hop always carries explicit units of seconds (s) or samples.
 
@@ -61,11 +96,11 @@ Because array geometry, ASR back-ends, and lookahead vary across studies, always
 
 When room acoustics remain approximately time-invariant over the estimation window, a long impulse response appears in the STFT domain as a cross-frame convolutive tail. WPE splits observed complex spectrum $X(n,f)$ at frame $n$ into desired direct-plus-early speech $E(n,f)$ and late reverberation $\hat r(n,f)$ predicted linearly from past frames.
 
-Unlike stationary autoregressive processes, human speech energy fluctuates sharply across vowels, consonants, and pauses. WPE models this nonstationarity with a frame-varying early-speech variance $\lambda(n,f)$ and skips the $\Delta-1$ frames right before frame $n$ so short-time speech correlation is not mistaken for reverberation.
+Unlike stationary autoregressive processes, human speech energy fluctuates sharply across vowels, consonants, and pauses. WPE models this nonstationarity with a frame-varying early-speech variance $\lambda_{nf}$ and skips the $\Delta-1$ frames right before frame $n$ so short-time speech correlation is not mistaken for reverberation.
 
-Keep one causality point clear up front: even though the prediction sum reads only past frames $X(n-k)$ ($k\ge\Delta$), **classical batch WPE is not a causal streaming algorithm**. Estimating filter taps $G$ and powers $\lambda$ pools statistics across the whole utterance (including future frames); true causal online WPE requires frame-by-frame recursive updates plus STFT frame-gathering latency.
+Keep one causality point clear up front: even though the prediction sum reads only past frames $X(n-k)$ ($k\ge\Delta$), **classical batch WPE is not a causal streaming algorithm**. Estimating filter taps $G$ and variances $\lambda_{nf}$ pools statistics across the whole utterance (including future frames); true causal online WPE requires frame-by-frame recursive updates plus STFT frame-gathering latency.
 
-Fix **local frequency and lag notation** for this chapter: to align with WPE literature and open-source code, $f\in\{0,1,\dots,\lfloor N/2\rfloor\}$ indexes one-sided STFT bins of a real signal, mapping to physical frequency $f_{\mathrm{Hz}}=f f_s/N$ (for FFT length $N$ and sample rate $f_s$, hitting $f_s/2$ at $f=N/2$ for even $N$). Index $k$ denotes **frame lag** exclusively (distinct from bin index $k$ in Chapter 2), and $n$ or $t$ indexes frames.
+Confirm **local frequency and lag notation** for this chapter: to align with WPE literature and open-source code, $n$ indexes frames and $f\in\{0,1,\dots,\lfloor N/2\rfloor\}$ indexes one-sided STFT bins of a real signal, mapping to physical frequency $f_{\mathrm{Hz}}=f f_s/N$ (for FFT length $N$ and sample rate $f_s$, hitting $f_s/2$ at $f=N/2$ for even $N$). Index $k$ denotes **frame lag** exclusively, distinct from bin index $k$ in Chapter 2.
 
 Because reverberation decay varies across frequency, single-channel WPE models and solves each bin $f$ independently. Suppressing $f$ at a fixed bin where $X(n)$, $E(n)$, and $G(k)$ are complex scalars, the single-channel delayed linear prediction model reads:
 
@@ -100,17 +135,7 @@ This low-pass effect weakens the envelope modulation that contributes to the Spe
 
 - **Reducing target-speech cancellation.** With $\Delta=0$, placing the current frame $X(n)$ in its own predictor allows $G(0)=1$ and makes the output $E(n)\equiv 0$. Even with $\Delta=1$, pitch, slowly changing formants and window overlap can make adjacent frames similar, so the prediction may remove part of the target. Skipping $\Delta-1$ frames reduces this risk. A sustained tone can remain predictable across the gap (see [E07-13](#e07-13)).
 
-![Figure 23: Frame indexing and analysis-window support in WPE](../figures_en/fig23_wpe_frames.png)
-
-Figure 23 maps discrete frame indices onto physical time across two panels:
-
-- **Figure 23(a) (Frame index layout)**: Frame indices advance left to right, matching `build_y_tilde()` in `nara_wpe 0.0.11`. With $\Delta=3$ and $K=5$, predicting current frame $t$ skips guard frames $t-1,t-2$ and reads historical taps $t-3$ through $t-7$. Setting $q=0,\dots,K-1$ and $G_q=G(\Delta+q)$ writes prediction compactly as
-
-$$\hat r(t)=\sum_{q=0}^{K-1}G_q^*X(t-\Delta-q),$$
-
-whose leading tap $q=0$ corresponds to newest predictor frame $t-\Delta$.
-
-- **Figure 23(b) (Time-domain analysis-window support)**: At $16\ \mathrm{kHz}$ with a $512$-sample ($32\ \mathrm{ms}$) uncentered window and $128$-sample ($8\ \mathrm{ms}$) hop, current frame $t$ covers $[0,32)\ \mathrm{ms}$, while newest predictor frame $t-3$ (onset $24\ \mathrm{ms}$ earlier) spans $[-24,8)\ \mathrm{ms}$. Both windows still share **$8\ \mathrm{ms}$ of waveform overlap over $[0,8)\ \mathrm{ms}$**, showing that an onset offset of $\Delta$ frames neither creates an overlap-free waveform gap nor draws a hard geometric boundary between early and late reflections.
+Next, walk through two compact numerical examples to verify lag indexing and conjugation before mapping $\Delta=3$ onto discrete frames and window overlap in Figure 23.
 
 #### Worked Example 7-1: One-Step Intuition Example of WPE (Single Channel, Single Bin)
 
@@ -206,6 +231,18 @@ E(n)&=X(n)-\hat r(n)\\
 
 The main lesson is parameter separation: at fixed $K=2$, raising $\Delta$ from $2$ to $3$ **does not change the number of unknown taps**—the normal system stays $2\times 2$—but shifts the length-$K$ history window one frame farther back to widen the buffer around early speech (§7.8).
 
+![Figure 23: Frame indexing and analysis-window support in WPE](../figures_en/fig23_wpe_frames.png)
+
+Figure 23 maps $\Delta=3$ onto discrete frame indices and physical time across two panels (the figure axes label the current frame $t$, matching frame index $n$ in the text):
+
+- **Figure 23(a) (Frame index layout)**: Frame indices advance left to right, matching `build_y_tilde()` in `nara_wpe 0.0.11`. With $\Delta=3$ and $K=5$, predicting current frame $n$ skips guard frames $n-1,n-2$ and reads historical taps $n-3$ through $n-7$. Setting $q=0,\dots,K-1$ and $G_q=G(\Delta+q)$ writes prediction compactly as
+
+$$\hat r(n)=\sum_{q=0}^{K-1}G_q^*X(n-\Delta-q),$$
+
+whose leading tap $q=0$ corresponds to newest predictor frame $n-\Delta$.
+
+- **Figure 23(b) (Time-domain analysis-window support)**: At $16\ \mathrm{kHz}$ with a $512$-sample ($32\ \mathrm{ms}$) uncentered window and $128$-sample ($8\ \mathrm{ms}$) hop, current frame $n$ covers $[0,32)\ \mathrm{ms}$, while newest predictor frame $n-3$ (onset $24\ \mathrm{ms}$ earlier) spans $[-24,8)\ \mathrm{ms}$. Both windows still share **$8\ \mathrm{ms}$ of waveform overlap over $[0,8)\ \mathrm{ms}$**, showing that an onset offset of $\Delta$ frames neither creates an overlap-free waveform gap nor draws a hard geometric boundary between early and late reflections.
+
 <a name="sec-7-2"></a>
 
 ### 7.2 Offline WPE: Alternating Estimation of the Predictor and Speech Power
@@ -265,31 +302,35 @@ $$L=\prod_{n\in\mathcal V}
 \frac{\exp[-|E(n)|^2/\lambda(n)]}{\pi\lambda(n)}.
 \tag{7-5}$$
 
-Equation (7-5) does **not** assume observed frames $X(n)$ are mutually independent: past frames enter the conditional mean $\vec g^H\vec x(n)$ explicitly, so the chain rule factors the joint density into conditional innovation densities. Also check the change-of-variables Jacobian: because guard delay satisfies $\Delta\ge 1$, the map $E(n)=X(n)-\vec g^H\vec x(n)$ carries unit coefficient on $X(n)$ and depends strictly on past frames, forming a unit lower-triangular transform with Jacobian determinant $1$; thus the conditional density of $X(n)$ equals that of $E(n)$ exactly.
+Equation (7-5) does **not** assume observed frames $X(n)$ are mutually independent: past frames enter the conditional mean $\vec g^H\vec x(n)$ explicitly, so the chain rule factors the joint density into conditional innovation densities.
+
+Now check a decisive probabilistic safeguard: **why does the change-of-variables Jacobian from observations to residuals equal $1$?** If we simply minimized residual energy—or allowed current-frame weight $g_0$ to vary freely—the optimizer could shrink all weights to zero and collapse the signal into a trivial all-zero solution.
+
+Because guard delay satisfies $\Delta\ge 1$ and the coefficient on current frame $X(n)$ is pinned to $1$, the linear map $E(n)=X(n)-\vec g^H\vec x(n)$ forms a **unit lower-triangular matrix** with ones down the diagonal. Geometrically, it only shears space without shrinking volume, so its Jacobian determinant is identically $1$: the conditional density of the observations equals the residual density exactly, letting us maximize residual likelihood while ruling out the trivial zero collapse.
 
 Taking $-\ln L$ turns the product in Eq. (7-5) into a sum:
 
 $$-\ln L=\sum_{n\in\mathcal V}\left(
-\frac{|E(n)|^2}{\lambda(n)}+\ln\lambda(n)+\ln\pi
+\frac{|E(n)|^2}{\lambda_n}+\ln\lambda_n+\ln\pi
 \right).$$
 
-Dropping the optimization-independent constant $|\mathcal V|\ln\pi$ yields the joint offline WPE objective:
+Dropping the optimization-independent constant $|\mathcal V|\ln\pi$ yields the joint offline WPE objective (writing $\lambda_n=\lambda_{nf}$ at a fixed bin):
 
 $$\begin{aligned}
 \mathcal J(\vec g,\lambda)
-&=\sum_{n\in\mathcal V}\frac{|E(n)|^2}{\lambda(n)}
-+\sum_{n\in\mathcal V}\ln\lambda(n).
+&=\sum_{n\in\mathcal V}\frac{|E(n)|^2}{\lambda_n}
++\sum_{n\in\mathcal V}\ln\lambda_n.
 \end{aligned}\tag{7-6}$$
 
-Although $\vec g$ and $\lambda(n)$ couple via division in Eq. (7-6), holding either group fixed makes optimizing the other straightforward. Fixing positive variances $\lambda(n)>0$ turns $\sum_{n\in\mathcal V}\ln\lambda(n)$ into a constant and reduces tap estimation to **Weighted Least Squares (WLS)**:
+Although $\vec g$ and $\lambda_n$ couple via division in Eq. (7-6), holding either group fixed makes optimizing the other straightforward. Fixing positive variances $\lambda_n>0$ turns $\sum_{n\in\mathcal V}\ln\lambda_n$ into a constant and reduces tap estimation to **Weighted Least Squares (WLS)**:
 
 $$\begin{aligned}
 J(\vec g)&=\sum_{n\in\mathcal V}
-\frac{|X(n)-\vec g^H\vec x(n)|^2}{\lambda(n)},\\
+\frac{|X(n)-\vec g^H\vec x(n)|^2}{\lambda_n},\\
 \hat{\vec g}&=\arg\min_{\vec g}J(\vec g).
 \end{aligned}\tag{7-7}$$
 
-Each frame receives inverse-power weight $w(n)=1/\lambda(n)$. Energetic vowel frames carry large $\lambda(n)$ and small weight, preventing direct speech from dominating regression and canceling itself; pause gaps and syllable tails carry small $\lambda(n)$ and large weight, focusing regression squarely on pure reverberation tails.
+**Why inverse-variance weighting ($1/\lambda_n$) instead of ordinary least squares (OLS)?** Under unweighted OLS (every frame weight equal to $1$), high-energy stressed vowels tower $20$–$30\ \mathrm{dB}$ above syllable tails and monopolize the sum of squares, pulling the predictor to overfit vowel formants and thin out voice quality. Dividing by $\lambda_n$ normalizes every frame by its own expected speech power: energetic vowels receive small voting weight, while low-energy pauses and decaying tails receive multiplied voting weight—steering the regression straight onto late reverberation.
 
 #### Expanding the Complex Quadratic Form and Solving the Normal Equations
 
@@ -417,19 +458,19 @@ Without weighting ($w=[1,1,1]$), $R=1.05$ and $r=1.18$ give unweighted OLS $\hat
 
 #### Figure 20: Single-Channel Offline WPE Spectrogram Comparison and Dual Metrics
 
-Before moving to multichannel MIMO-WPE, let us examine what **single-channel offline WPE** achieves—and where it hits a ceiling—on synthetic reverberant syllables.
+Before moving to multichannel MIMO-WPE, let us examine the spectrogram changes—and single-mic ceiling—of **single-channel offline WPE** on synthetic reverberant syllables.
 
-![Figure 20: Single-channel WPE dereverberation spectrogram comparison](../figures_en/fig20_wpe.png)
+<a id="fig-20"></a>![Figure 20: Single-channel WPE dereverberation spectrogram comparison](../figures_en/fig20_wpe.png)
 
 **Simulation setup**: $16\ \mathrm{kHz}$, $1.4\ \mathrm{s}$ deterministic synthetic harmonic syllables; synthetic RIR with $10\ \mathrm{ms}$ ($160$-sample) direct propagation delay plus an exponentially decaying stochastic tail ($T_{60}=0.6\ \mathrm{s}$, $\mathrm{DRR}=6\ \mathrm{dB}$). STFT uses a $512$-sample ($32\ \mathrm{ms}$) Hann window and $128$-sample ($8\ \mathrm{ms}$) hop ($172$ frames); single-channel offline WPE runs with $\Delta=6$, $K=10$, and $3$ iterations.
 
 To align all three spectrograms on the microphone arrival timeline, the clean reference is causally delayed by $160$ samples. Plots display the harmonic-rich $0$–$2.5\ \mathrm{kHz}$ band on a shared dB color scale, while objective metrics sum across all $257$ bins ($0$–$8\ \mathrm{kHz}$).
 
-Scanning across time in panels (a)–(c):
+Scanning across time in panels (a)–(c), focus on the two pairs of red dashed highlight boxes:
 
 - **Figure 20(a) (Clean reference)**: Crisp vertical syllable boundaries separated by dark, low-energy inter-syllable pauses;
-- **Figure 20(b) (Reverberant input)**: Horizontal harmonic smears trail behind each syllable into the next onset, with quiet-frame energy ratio $-17.6\ \mathrm{dB}$;
-- **Figure 20(c) (WPE output)**: Inter-syllable smears recede markedly, restoring dark valleys and lowering quiet-frame energy ratio to $-20.1\ \mathrm{dB}$.
+- **Figure 20(b) (Reverberant input)**: Horizontal harmonic smears trail behind each syllable into the next onset; the left red box highlights pause gaps filled by reverberation tails, and the right red box marks the long sentence-end tail, with quiet-frame energy ratio $-17.6\ \mathrm{dB}$;
+- **Figure 20(c) (WPE output)**: Inside the left red box the dark inter-syllable valley re-emerges, and inside the right red box the late tail recedes sharply, lowering quiet-frame energy ratio to $-20.1\ \mathrm{dB}$.
 
 Visual darkening is only qualitative; engineering sign-off separates **pause-region tail suppression** from **active-speech fidelity**. Partitioning frames by clean reference energy: $96$ frames at $\ge 10\%$ of peak form active set $\mathcal A$, and $61$ frames at $\le 1\%$ form quiet set $\mathcal Q$ ($15$ transition frames excluded). For candidate spectrogram $Y$, define quiet-frame energy ratio $L_Q(Y)$:
 
@@ -451,9 +492,9 @@ L_{\mathrm{NMSE}}&=10\log_{10}\mathrm{NMSE}.
 
 Guard zero-energy boundaries in code: metrics are undefined when $T(Y)=0$ or $\vec s=\vec 0$; set $\mathrm{NMSE}=1$ without dividing when $\vec s\ne\vec 0$ and $\vec y=\vec 0$; and report $-\infty\ \mathrm{dB}$ when $\mathrm{NMSE}=0$.
 
-On Figure 20, active-segment $L_{\mathrm{NMSE}}$ moves from $-8.67\ \mathrm{dB}$ on the reverberant input to $-7.70\ \mathrm{dB}$ on single-channel WPE—a mild $0.97\ \mathrm{dB}$ degradation (centered $5$-frame power smoothing, floor $10^{-5}$, relative loading $10^{-6}$; full report in [`figure20_wpe.json`](../codes/chapters/ch07/reports/figure20_wpe.json)).
+On Figure 20, active-segment $L_{\mathrm{NMSE}}$ moves from $-8.67\ \mathrm{dB}$ on the reverberant input to $-7.70\ \mathrm{dB}$ on single-channel WPE—a mild $0.97\ \mathrm{dB}$ degradation (centered $5$-frame power smoothing, floor $10^{-5}$, relative loading $10^{-6}$; full metrics in the [Figure 20 numerical report](../codes/chapters/ch07/reports/figure20_wpe.json)).
 
-These paired numbers show that **single-channel blind linear prediction reduces pause-region tails while mildly attenuating predictable voiced harmonics**, motivating the multichannel MIMO-WPE extension in §7.3.
+At first glance, readers may wonder why active-segment NMSE slipped by $0.97\ \mathrm{dB}$ and whether WPE is still worthwhile. The key is separating a **highly periodic synthetic single-mic test** from **real multichannel speech**: Figure 20's stationary harmonic syllables let a mono predictor slightly attenuate predictable voiced harmonics alongside the pause tails. Comparing back to the matched [§7.1 Real Conference-Room Clinic (G06)](#sec-7-1) resolves the doubt directly—on real large-room speech ($T_{60}=0.746\ \mathrm{s}$), 1-mic WPE raises SI-SDR from `-17.14 dB` to `-16.00 dB` (`+1.14 dB`), and 4-mic MIMO-WPE lifts it further to `-12.67 dB` (`+4.47 dB`). Section 7.3 develops MIMO-WPE to unlock those spatial degrees of freedom.
 
 <a name="sec-7-3"></a>
 
@@ -493,7 +534,16 @@ $$\begin{aligned}
 \vec E_n&=\vec X_n-\mathbf G^H\vec q_n.
 \end{aligned}\tag{7-14}$$
 
-Check dimensions in Eq. (7-14): $\mathbf R\in\mathbb{C}^{D\times D}$, $\mathbf P,\mathbf G\in\mathbb{C}^{D\times M}$, and $\mathbf G^H\vec q_n$ has shape $(M\times D)(D\times 1)=M\times 1$. Because all $M$ output channels share the same matrix $\mathbf R$, **one** Cholesky factorization per bin solves all $M$ columns of $\mathbf P$ at once (hand example in [E07-08](#e07-08); permutation invariance in [E07-10](#e07-10)).
+Check dimensions in Eq. (7-14) through the **mono-to-MIMO dimension map** below. A single microphone looks back $K$ frames along one timeline; an $M$-microphone array captures $M$ spatial snapshots at every lag, stacking $K$ lags into a $D=MK$ spatio-temporal regressor $\vec q_n$ to predict all $M$ output channels jointly:
+
+| Object | Single-Channel WPE ($M=1$) | Multichannel MIMO-WPE ($M$ mics, $D=MK$) | Physical & Computational Role |
+|---|---|---|---|
+| Current obs. / residual | Scalars $X(n),E(n)$ | $M\times 1$ vectors $\vec X_n,\vec E_n$ | Outputs all $M$ channels simultaneously with inter-mic phase intact |
+| Delayed history vector | $K\times 1$ vector $\vec x(n)$ | $MK\times 1$ lag-major vector $\vec q_n$ | Pools $M$ spatial samples across the past $K$ predictor frames |
+| Prediction filter taps | $K\times 1$ vector $\vec g$ | $MK\times M$ matrix $\mathbf G$ | Column $m$ predicts mic $m$'s tail from all $M$ mics' history |
+| Weighted auto / cross-corr. | $K\times K$ $\mathbf R$, $K\times 1$ $\vec r$ | $MK\times MK$ $\mathbf R$, $MK\times M$ $\mathbf P$ | Shared $\mathbf R$ needs just one factorization for all $M$ columns |
+
+Because all $M$ output channels share the same matrix $\mathbf R$, **one** Cholesky factorization per bin solves all $M$ columns of $\mathbf P$ at once (hand example in [E07-08](#e07-08); permutation invariance in [E07-10](#e07-10)). This cross-channel spatial diversity explains why 4-mic MIMO-WPE gained an extra `+3.33 dB` SI-SDR over 1-mic WPE on Group G06.
 
 #### Direct Design-Matrix Solving: Avoiding Squared Condition Numbers
 
@@ -548,7 +598,7 @@ Setting $\ell_n'(\lambda)=0$ yields the shared variance update: the arithmetic m
 
 <a id="fig-99"></a>![Figure 99: Offline WPE alternating IRLS loop and time-varying inverse-variance weighting](../figures_en/fig99_wpe_irls_variance.png)
 
-Figure 99 brings the multichannel alternating loop of Eqs. (7-14) and (7-16) together visually (following multi-bin WPE convention by indexing frames and bins as $t,f$):
+Figure 99 brings the multichannel alternating loop of Eqs. (7-14) and (7-16) together visually (the diagram uses $t,f$ frame–bin labels, matching $(n,f)$ and $\lambda_{nf}$ in the text):
 
 - **Figure 99(a) (Two-step IRLS closed loop)**: Initialize the variance from reverberant input power as $\lambda_{t,f}^{(0)}=\max(\|\vec X_{t,f}\|_2^2/M,\lambda_{\min})$. Step 1 fixes the variance, solves weighted least squares over delayed history $\vec q_{t,f}$ for $\mathbf G_f$, and outputs residual $\vec E_{t,f}=\vec X_{t,f}-\mathbf G_f^H\vec q_{t,f}$; Step 2 updates early-speech variance via Eq. (7-16) as $\lambda_{t,f}\leftarrow\max(\|\vec E_{t,f}\|_2^2/M,\lambda_{\min})$ and feeds it back. Each round redistributes the weights using the new residual. An individual frame's residual power and weight can rise or fall across iterations.
 - **Figure 99(b) (Complementary speech envelope and inverse-variance weight)**: The blue and orange curves illustrate a reverberant speech envelope and its corresponding inverse-variance weight. Lower weights near strong direct syllables ($\approx 0.2\ \mathrm{s}$ and $0.7\ \mathrm{s}$) reduce those frames' influence on the weighted fit and can reduce the risk of target cancellation. Higher weights along late decay tails ($\approx 0.4$–$0.6\ \mathrm{s}$) give weaker residuals more influence, and $\lambda_{\min}$ sets an upper bound on the inverse weight. A sustained tone can still be canceled at very low weights, as shown in [E07-13](#e07-13).
@@ -643,128 +693,128 @@ Compacting indices across a gap maps regressors onto wrong physical lags. Instea
 
 #### Recursive Statistics, A Priori Output, and Three-Frame Hand Example
 
-To align with adaptive-filtering literature, we denote discrete frames by $t$ rather than $n$ from this section onward (still zero-based). At a fixed bin, let $\vec q_t\in\mathbb{C}^{D\times 1}$ be the stacked history vector, $X_t$ the single-channel observation (replaced by $\vec X_t^H$ for multichannel $\mathbf P_t$), and $\lambda_t>0$ a causal early-speech variance estimate:
+Keeping the chapter's unified zero-based discrete frame index $n$, let $\vec q_n\in\mathbb{C}^{D\times 1}$ be the stacked history vector at a fixed bin, $X_n$ the single-channel observation (replaced by $\vec X_n^H$ for multichannel $\mathbf P_n$), and $\lambda_n>0$ a causal early-speech variance estimate:
 
 $$\begin{aligned}
-\mathbf R_t&=\alpha \mathbf R_{t-1}
-  +\frac{\vec q_t\vec q_t^H}{\lambda_t},\\
-\vec r_t&=\alpha \vec r_{t-1}
-  +\frac{\vec q_tX_t^*}{\lambda_t},\\
-(\mathbf R_t+\varepsilon\mathbf I)\vec g_t&=\vec r_t.
+\mathbf R_n&=\alpha \mathbf R_{n-1}
+  +\frac{\vec q_n\vec q_n^H}{\lambda_n},\\
+\vec r_n&=\alpha \vec r_{n-1}
+  +\frac{\vec q_nX_n^*}{\lambda_n},\\
+(\mathbf R_n+\varepsilon\mathbf I)\vec g_n&=\vec r_n.
 \end{aligned}\tag{7-18}$$
 
-Here $\alpha\in(0,1)$ is the exponential forgetting factor and $\varepsilon\ge 0$ is dimensionally matched absolute diagonal loading. Unrolling Eq. (7-18) weights older outer products by powers of $\alpha$ and decays prior $\mathbf R_0$ by $\alpha^t$ (exact batch equivalence in Exercise [E07-11](#e07-11)).
+Here $\alpha\in(0,1)$ is the exponential forgetting factor and $\varepsilon\ge 0$ is dimensionally matched absolute diagonal loading. Unrolling Eq. (7-18) weights older outer products by powers of $\alpha$ and decays prior $\mathbf R_0$ by $\alpha^n$ (exact batch equivalence in Exercise [E07-11](#e07-11)).
 
 From the geometric series $\sum_{k=0}^\infty\alpha^k=1/(1-\alpha)$, forgetting factor $\alpha$ acts like an **effective memory window** of $T_{\mathrm{eff}}\approx 1/(1-\alpha)$ frames: at an $8\ \mathrm{ms}$ hop, $\alpha=0.99$ remembers roughly $100$ frames ($\approx 0.8\ \mathrm{s}$), whereas $\alpha=0.995$ spans roughly $200$ frames ($\approx 1.6\ \mathrm{s}$).
 
-To prevent in-sample data leakage (using taps fitted on frame $t$ to cancel frame $t$ itself), causal streaming strictly **emits the a priori residual with previous taps $\vec g_{t-1}$ before updating statistics with frame $t$**:
+To prevent in-sample data leakage—using taps fitted on frame $n$ to cancel frame $n$ itself—causal streaming strictly **emits the a priori residual with previous taps $\vec g_{n-1}$ before updating statistics with frame $n$**:
 
-$$E_t^{\mathrm{prior}}=X_t-\vec g_{t-1}^H\vec q_t.
+$$E_n^{\mathrm{prior}}=X_n-\vec g_{n-1}^H\vec q_n.
 \tag{7-19}$$
 
-For multichannel arrays, the a priori residual is $\vec E_t^{\mathrm{prior}}=\vec X_t-\mathbf G_{t-1}^H\vec q_t$. Computing it immediately supplies a strictly causal early-speech variance estimate $\lambda_t$:
+For multichannel arrays, the a priori residual is $\vec E_n^{\mathrm{prior}}=\vec X_n-\mathbf G_{n-1}^H\vec q_n$. Computing it immediately supplies a strictly causal early-speech variance estimate $\lambda_n$:
 
-$$\lambda_t=\max\!\left\{
-  \frac{1}{M}\bigl\|\vec E_t^{\mathrm{prior}}\bigr\|_2^2,\;
+$$\lambda_n=\max\!\left\{
+  \frac{1}{M}\bigl\|\vec E_n^{\mathrm{prior}}\bigr\|_2^2,\;
   \lambda_{\min}
 \right\}.$$
 
-For $M=1$, the numerator reduces to $|E_t^{\mathrm{prior}}|^2$. To damp single-frame fluctuations without future lookahead, implementations may optionally apply strictly causal exponential smoothing $\tilde\lambda_t=\eta_\lambda\tilde\lambda_{t-1}+(1-\eta_\lambda)\frac{1}{M}\|\vec E_t^{\mathrm{prior}}\|_2^2$ ($0\le\eta_\lambda<1$) prior to clamping at $\lambda_{\min}$.
+For $M=1$, the numerator reduces to $|E_n^{\mathrm{prior}}|^2$. To damp single-frame fluctuations without future lookahead, implementations may optionally apply strictly causal exponential smoothing $\tilde\lambda_n=\eta_\lambda\tilde\lambda_{n-1}+(1-\eta_\lambda)\frac{1}{M}\|\vec E_n^{\mathrm{prior}}\|_2^2$ ($0\le\eta_\lambda<1$) prior to clamping at $\lambda_{\min}$.
 
 Before introducing matrix-inverse recursions, trace three scalar frames of Eqs. (7-18)–(7-19) by hand to cement the "predict first, update second" timing.
 
-**Three-frame hand example setup**: Single bin, single tap $K=1$, guard delay $\Delta=3$, six zero-indexed real frames $X_{0:5}=[1,\ 2,\ 1,\ 0.8,\ 1.6,\ 1.0]$. Starting at first valid frame $t=3$, pairs $(q_t,X_t)=(X_{t-3},X_t)$ are $(1,0.8)$, $(2,1.6)$, and $(1,1.0)$. Fix $\alpha=0.5$, $\lambda_t=1$, $\varepsilon=0$, and $R_2=r_2=0$, giving $R_t=0.5R_{t-1}+q_t^2$, $r_t=0.5r_{t-1}+q_tX_t$, and $g_t=r_t/R_t$.
+**Three-frame hand example setup**: Single bin, single tap $K=1$, guard delay $\Delta=3$, six zero-indexed real frames $X_{0:5}=[1,\ 2,\ 1,\ 0.8,\ 1.6,\ 1.0]$. Starting at first valid frame $n=3$, pairs $(q_n,X_n)=(X_{n-3},X_n)$ are $(1,0.8)$, $(2,1.6)$, and $(1,1.0)$. Fix $\alpha=0.5$, $\lambda_n=1$, $\varepsilon=0$, and $R_2=r_2=0$, giving $R_n=0.5R_{n-1}+q_n^2$, $r_n=0.5r_{n-1}+q_nX_n$, and $g_n=r_n/R_n$.
 
-1. **Frame $t=3$**: With no prior tap $g_2$, bypass output $E_3^{\mathrm{prior}}=X_3=0.8$; then absorb $(1,0.8)$ to get $R_3=1$, $r_3=0.8$, and $g_3=0.8$ for the next frame.
-2. **Frame $t=4$**: Predict with old $g_3=0.8$ to emit $E_4^{\mathrm{prior}}=1.6-0.8\times 2=0$; then absorb $(2,1.6)$ to get $R_4=0.5\times 1+4=4.5$, $r_4=0.5\times 0.8+3.2=3.6$, and $g_4=3.6/4.5=0.8$.
-3. **Frame $t=5$**: Predict with old $g_4=0.8$ to emit $E_5^{\mathrm{prior}}=1.0-0.8\times 1=0.2$; then absorb $(1,1.0)$ to get $R_5=0.5\times 4.5+1=3.25$, $r_5=0.5\times 3.6+1=2.8$, and $g_5=2.8/3.25\approx0.8615$.
+1. **Frame $n=3$**: With no prior tap $g_2$, bypass output $E_3^{\mathrm{prior}}=X_3=0.8$; then absorb $(1,0.8)$ to get $R_3=1$, $r_3=0.8$, and $g_3=0.8$ for the next frame.
+2. **Frame $n=4$**: Predict with old $g_3=0.8$ to emit $E_4^{\mathrm{prior}}=1.6-0.8\times 2=0$; then absorb $(2,1.6)$ to get $R_4=0.5\times 1+4=4.5$, $r_4=0.5\times 0.8+3.2=3.6$, and $g_4=3.6/4.5=0.8$.
+3. **Frame $n=5$**: Predict with old $g_4=0.8$ to emit $E_5^{\mathrm{prior}}=1.0-0.8\times 1=0.2$; then absorb $(1,1.0)$ to get $R_5=0.5\times 4.5+1=3.25$, $r_5=0.5\times 3.6+1=2.8$, and $g_5=2.8/3.25\approx0.8615$.
 
-Notice that causal output at $t=5$ is $0.2$ (from prior tap $0.8$), not $1.0-0.8615\approx0.1385$ from post-update $g_5$. Online $\lambda_t$ must rely strictly on the causal instantaneous or causal exponentially smoothed formula above, never centered future-frame smoothing such as Figure 20's.
+Notice that causal output at $n=5$ is $0.2$ (from prior tap $0.8$), not $1.0-0.8615\approx0.1385$ from post-update $g_5$. Online $\lambda_n$ must rely strictly on the causal instantaneous or causal exponentially smoothed formula above, never centered future-frame smoothing such as Figure 20's.
 
-#### Complex Weighted RLS-WPE: Woodbury Recursion and Anti-Windup Gating
+#### Complex Weighted RLS-WPE: Woodbury Recursion and Anti-Windup Gating [★★ Advanced]
 
-**Intuition and boundary**: Factoring a $D\times D$ ($80\times 80$) matrix in $O(D^3)$ every $8\ \mathrm{ms}$ frame is expensive on embedded DSPs. Because Eq. (7-18) scales the previous correlation matrix by $\alpha$ and adds just one rank-1 outer product $\vec q_t\vec q_t^H/\lambda_t$, we can update its inverse directly in $O(D^2)$.
+**Intuition and boundary**: Factoring a $D\times D$ ($80\times 80$) matrix in $O(D^3)$ every $8\ \mathrm{ms}$ frame is expensive on embedded DSPs. Because Eq. (7-18) scales the previous correlation matrix by $\alpha$ and adds just one rank-1 outer product $\vec q_n\vec q_n^H/\lambda_n$, we can update its inverse directly in $O(D^2)$.
 
-State the **fixed-loading vs. decaying-prior boundary** first: holding fixed loading $\varepsilon\mathbf I$ every frame gives $\mathbf A_t=\mathbf R_t+\varepsilon\mathbf I=\alpha\mathbf A_{t-1}+\vec q_t\vec q_t^H/\lambda_t+(1-\alpha)\varepsilon\mathbf I$. Because the full-rank $(1-\alpha)\varepsilon\mathbf I$ term cannot be omitted, the pure rank-1 recursion below applies strictly when **continuous loading $\varepsilon=0$** and only an $\alpha^t$-decaying positive definite initial prior $\mathbf R_0$ is present.
+State the **fixed-loading vs. decaying-prior boundary** first: holding fixed loading $\varepsilon\mathbf I$ every frame gives $\mathbf A_n=\mathbf R_n+\varepsilon\mathbf I=\alpha\mathbf A_{n-1}+\vec q_n\vec q_n^H/\lambda_n+(1-\alpha)\varepsilon\mathbf I$. Because the full-rank $(1-\alpha)\varepsilon\mathbf I$ term cannot be omitted, the pure rank-1 recursion below applies strictly when **continuous loading $\varepsilon=0$** and only an $\alpha^n$-decaying positive definite initial prior $\mathbf R_0$ is present.
 
-Denote the inverse correlation matrix by $\mathbf\Psi_t=\mathbf R_t^{-1}$ (isomorphic to RLS inverse covariance in [Chapter 6 §6.6.4](06_aec.md#sec-6-6-4), distinct from order $K$ and cross-correlation $\mathbf P$). The complex weighted RLS-WPE update reads:
+Denote the inverse correlation matrix by $\mathbf\Psi_n=\mathbf R_n^{-1}$ (isomorphic to RLS inverse covariance in [Chapter 6 §6.6.4](06_aec.md#sec-6-6-4), distinct from order $K$ and cross-correlation $\mathbf P$). The complex weighted RLS-WPE update reads:
 
 $$\begin{aligned}
-\vec k_t&=\frac{\mathbf\Psi_{t-1}\vec q_t}
-  {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t},\\
-\mathbf\Psi_t&=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{t-1}
-  -\vec k_t\vec q_t^H\mathbf\Psi_{t-1}\Bigr),\\
-\vec g_t&=\vec g_{t-1}
-  +\vec k_t\bigl(E_t^{\mathrm{prior}}\bigr)^*.
+\vec k_n&=\frac{\mathbf\Psi_{n-1}\vec q_n}
+  {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n},\\
+\mathbf\Psi_n&=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{n-1}
+  -\vec k_n\vec q_n^H\mathbf\Psi_{n-1}\Bigr),\\
+\vec g_n&=\vec g_{n-1}
+  +\vec k_n\bigl(E_n^{\mathrm{prior}}\bigr)^*.
 \end{aligned}\tag{7-20}$$
 
 **Step-by-step derivation of Eq. (7-20)** (via Sherman–Morrison–Woodbury in [Chapter 0 §0.3.4](00_math-foundations.md#sec-0-3-4)):
 
-1. **Step 1 (Complex Hermitian rank-1 inversion)**: Apply $(\mathbf A+\vec u c^{-1}\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{c+\vec u^H\mathbf A^{-1}\vec u}$ to $\mathbf R_t=\alpha\mathbf R_{t-1}+\lambda_t^{-1}\vec q_t\vec q_t^H$ with $\mathbf A=\alpha\mathbf R_{t-1}$ ($\mathbf A^{-1}=\alpha^{-1}\mathbf\Psi_{t-1}$), $\vec u=\vec q_t$, and $c=\lambda_t$; multiplying numerator and denominator by $\alpha$ gives lines 1–2:
+1. **Step 1 (Complex Hermitian rank-1 inversion)**: Apply $(\mathbf A+\vec u c^{-1}\vec u^H)^{-1}=\mathbf A^{-1}-\frac{\mathbf A^{-1}\vec u\vec u^H\mathbf A^{-1}}{c+\vec u^H\mathbf A^{-1}\vec u}$ to $\mathbf R_n=\alpha\mathbf R_{n-1}+\lambda_n^{-1}\vec q_n\vec q_n^H$ with $\mathbf A=\alpha\mathbf R_{n-1}$ ($\mathbf A^{-1}=\alpha^{-1}\mathbf\Psi_{n-1}$), $\vec u=\vec q_n$, and $c=\lambda_n$; multiplying numerator and denominator by $\alpha$ gives lines 1–2:
 
     $$\begin{aligned}
-    \mathbf\Psi_t
-    &=\alpha^{-1}\mathbf\Psi_{t-1}
-      -\frac{\alpha^{-1}\mathbf\Psi_{t-1}\vec q_t\,\vec q_t^H\alpha^{-1}\mathbf\Psi_{t-1}}
-        {\lambda_t+\alpha^{-1}\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}\\
-    &=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{t-1}
-      -\underbrace{\frac{\mathbf\Psi_{t-1}\vec q_t}
-        {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}}_{\vec k_t}
-      \vec q_t^H\mathbf\Psi_{t-1}\Bigr).
+    \mathbf\Psi_n
+    &=\alpha^{-1}\mathbf\Psi_{n-1}
+      -\frac{\alpha^{-1}\mathbf\Psi_{n-1}\vec q_n\,\vec q_n^H\alpha^{-1}\mathbf\Psi_{n-1}}
+        {\lambda_n+\alpha^{-1}\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}\\
+    &=\frac{1}{\alpha}\Bigl(\mathbf\Psi_{n-1}
+      -\underbrace{\frac{\mathbf\Psi_{n-1}\vec q_n}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}}_{\vec k_n}
+      \vec q_n^H\mathbf\Psi_{n-1}\Bigr).
     \end{aligned}$$
 
-2. **Step 2 (Kalman-gain identity)**: Right-multiply $\mathbf\Psi_t$ by $\lambda_t^{-1}\vec q_t$ and place the parenthesized terms over common denominator $\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t$; the quadratic terms cancel, leaving $\alpha\lambda_t$ to cancel $(\alpha\lambda_t)^{-1}$:
+2. **Step 2 (Kalman-gain identity)**: Right-multiply $\mathbf\Psi_n$ by $\lambda_n^{-1}\vec q_n$ and place the parenthesized terms over common denominator $\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n$; the quadratic terms cancel, leaving $\alpha\lambda_n$ to cancel $(\alpha\lambda_n)^{-1}$:
 
     $$\begin{aligned}
-    \mathbf\Psi_t\frac{\vec q_t}{\lambda_t}
-    &=\frac{1}{\alpha\lambda_t}\Bigl(\mathbf\Psi_{t-1}\vec q_t
-      -\frac{\mathbf\Psi_{t-1}\vec q_t(\vec q_t^H\mathbf\Psi_{t-1}\vec q_t)}
-        {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}\Bigr)\\
-    &=\frac{1}{\alpha\lambda_t}\cdot
-      \frac{\alpha\lambda_t\,\mathbf\Psi_{t-1}\vec q_t}
-        {\alpha\lambda_t+\vec q_t^H\mathbf\Psi_{t-1}\vec q_t}
-    =\vec k_t.
+    \mathbf\Psi_n\frac{\vec q_n}{\lambda_n}
+    &=\frac{1}{\alpha\lambda_n}\Bigl(\mathbf\Psi_{n-1}\vec q_n
+      -\frac{\mathbf\Psi_{n-1}\vec q_n(\vec q_n^H\mathbf\Psi_{n-1}\vec q_n)}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}\Bigr)\\
+    &=\frac{1}{\alpha\lambda_n}\cdot
+      \frac{\alpha\lambda_n\,\mathbf\Psi_{n-1}\vec q_n}
+        {\alpha\lambda_n+\vec q_n^H\mathbf\Psi_{n-1}\vec q_n}
+    =\vec k_n.
     \end{aligned}$$
 
-3. **Step 3 (Substitute recursive $\vec r_t$)**: Plug $\vec r_t=\alpha\vec r_{t-1}+\lambda_t^{-1}\vec q_t X_t^*$ from Eq. (7-18) into $\vec g_t=\mathbf\Psi_t\vec r_t$, using $\alpha\mathbf\Psi_t=\mathbf\Psi_{t-1}-\vec k_t\vec q_t^H\mathbf\Psi_{t-1}$ and $\mathbf\Psi_{t-1}\vec r_{t-1}=\vec g_{t-1}$:
+3. **Step 3 (Substitute recursive $\vec r_n$)**: Plug $\vec r_n=\alpha\vec r_{n-1}+\lambda_n^{-1}\vec q_n X_n^*$ from Eq. (7-18) into $\vec g_n=\mathbf\Psi_n\vec r_n$, using $\alpha\mathbf\Psi_n=\mathbf\Psi_{n-1}-\vec k_n\vec q_n^H\mathbf\Psi_{n-1}$ and $\mathbf\Psi_{n-1}\vec r_{n-1}=\vec g_{n-1}$:
 
     $$\begin{aligned}
-    \vec g_t&=\mathbf\Psi_t\Bigl(\alpha\vec r_{t-1}+\frac{\vec q_t}{\lambda_t}X_t^*\Bigr)\\
-    &=\bigl(\mathbf\Psi_{t-1}-\vec k_t\vec q_t^H\mathbf\Psi_{t-1}\bigr)\vec r_{t-1}
-      +\Bigl(\mathbf\Psi_t\frac{\vec q_t}{\lambda_t}\Bigr)X_t^*\\
-    &=\vec g_{t-1}-\vec k_t\vec q_t^H\vec g_{t-1}+\vec k_t X_t^*.
+    \vec g_n&=\mathbf\Psi_n\Bigl(\alpha\vec r_{n-1}+\frac{\vec q_n}{\lambda_n}X_n^*\Bigr)\\
+    &=\bigl(\mathbf\Psi_{n-1}-\vec k_n\vec q_n^H\mathbf\Psi_{n-1}\bigr)\vec r_{n-1}
+      +\Bigl(\mathbf\Psi_n\frac{\vec q_n}{\lambda_n}\Bigr)X_n^*\\
+    &=\vec g_{n-1}-\vec k_n\vec q_n^H\vec g_{n-1}+\vec k_n X_n^*.
     \end{aligned}$$
 
-4. **Step 4 (Factor the conjugated a priori residual)**: Combine the last two terms and apply $(X_t-\vec g_{t-1}^H\vec q_t)^*=X_t^*-\vec q_t^H\vec g_{t-1}$ to obtain line 3 of Eq. (7-20):
+4. **Step 4 (Factor the conjugated a priori residual)**: Combine the last two terms and apply $(X_n-\vec g_{n-1}^H\vec q_n)^*=X_n^*-\vec q_n^H\vec g_{n-1}$ to obtain line 3 of Eq. (7-20):
 
-    $$\vec g_t=\vec g_{t-1}+\vec k_t\bigl(X_t^*-\vec q_t^H\vec g_{t-1}\bigr)
-    =\vec g_{t-1}+\vec k_t\bigl(E_t^{\mathrm{prior}}\bigr)^*.$$
+    $$\vec g_n=\vec g_{n-1}+\vec k_n\bigl(X_n^*-\vec q_n^H\vec g_{n-1}\bigr)
+    =\vec g_{n-1}+\vec k_n\bigl(E_n^{\mathrm{prior}}\bigr)^*.$$
 
-**Scalar & dimensional sanity check**: Re-checking frames $t=4,5$ from the hand example above ($\Psi_3=1,\;\alpha=0.5,\;\lambda_t=1$): at $t=4$ ($q_4=2,E_4^{\mathrm{prior}}=0$), $k_4=2/4.5=4/9$, $\Psi_4=2(1-8/9)=2/9=1/4.5$, and $g_4=0.8$; at $t=5$ ($q_5=1,E_5^{\mathrm{prior}}=0.2$), $k_5=\frac{2/9}{0.5+2/9}=4/13$ and $g_5=0.8+\frac{4}{13}\times 0.2=56/65\approx 0.8615$, matching direct inversion identically.
+**Scalar & dimensional sanity check**: Re-checking frames $n=4,5$ from the hand example above ($\Psi_3=1,\;\alpha=0.5,\;\lambda_n=1$): at $n=4$ ($q_4=2,E_4^{\mathrm{prior}}=0$), $k_4=2/4.5=4/9$, $\Psi_4=2(1-8/9)=2/9=1/4.5$, and $g_4=0.8$; at $n=5$ ($q_5=1,E_5^{\mathrm{prior}}=0.2$), $k_5=\frac{2/9}{0.5+2/9}=4/13$ and $g_5=0.8+\frac{4}{13}\times 0.2=56/65\approx 0.8615$, matching direct inversion identically.
 
-Dimensionally, $\mathbf\Psi_{t-1}\sim\lambda/X^2$ gives $\vec k_t\sim 1/X$, so $\vec k_t(E_t^{\mathrm{prior}})^*$ is dimensionless. For $M$-channel MIMO, $\vec g_t$ becomes $D\times M$ matrix $\mathbf G_t$ and $(E_t^{\mathrm{prior}})^*$ becomes $1\times M$ row vector $(\vec E_t^{\mathrm{prior}})^H$.
+Dimensionally, $\mathbf\Psi_{n-1}\sim\lambda/X^2$ gives $\vec k_n\sim 1/X$, so $\vec k_n(E_n^{\mathrm{prior}})^*$ is dimensionless. For $M$-channel MIMO, $\vec g_n$ becomes $D\times M$ matrix $\mathbf G_n$ and $(E_n^{\mathrm{prior}})^*$ becomes $1\times M$ row vector $(\vec E_n^{\mathrm{prior}})^H$.
 
 ![Figure 100: Online causal RLS-WPE (predict-then-update) and forgetting-factor trade-off](../figures_en/fig100_online_causal_wpe.png)
 
-Figure 100 summarizes the causal cycle and forgetting-factor trade-off visually:
+Figure 100 summarizes the causal cycle and forgetting-factor trade-off visually (the horizontal axis labels frames by $t$, matching $n$ in the text):
 
-- **Figure 100(a) (Frame-causal loop)**: Future frames $t+1,\dots$ remain strictly unseen; each frame runs ① predict $\vec e_t$ using prior $\mathbf G_{t-1}$ $\to$ ② compute gain $\vec k_t$ from $\mathbf R_{t-1}^{-1}$ and $\lambda_t$ $\to$ ③ update $\mathbf G_t$ and $\mathbf R_t^{-1}$ with forgetting factor $\alpha$.
-- **Figure 100(b) (illustrative exponential response)**: Each curve starts at a prescribed floor $b=3.9(1-\alpha)/(1+\alpha)$. From frame $240$ onward the plot adds a unit jump decaying as $\alpha^{2(t-240)}$ and shows ten times the base-ten logarithm of the sum. For $\alpha=0.980,0.995,0.999$ the asymptotes are about $-14.05,-20.10,-27.10\ \mathrm{dB}$. The last curve is still at about $-13.37\ \mathrm{dB}$ at frame $1800$. Measured WPE tracking error additionally depends on the sound field, excitation and power estimates.
+- **Figure 100(a) (Frame-causal loop)**: Future frames $n+1,\dots$ remain strictly unseen; each frame runs ① predict $\vec e_n$ using prior $\mathbf G_{n-1}$ $\to$ ② compute gain $\vec k_n$ from $\mathbf R_{n-1}^{-1}$ and $\lambda_n$ $\to$ ③ update $\mathbf G_n$ and $\mathbf R_n^{-1}$ with forgetting factor $\alpha$.
+- **Figure 100(b) (Illustrative exponential response)**: Each curve starts at a prescribed floor $b=3.9(1-\alpha)/(1+\alpha)$. From frame $240$ onward the plot adds a unit jump decaying as $\alpha^{2(n-240)}$ and shows ten times the base-ten logarithm of the sum. For $\alpha=0.980,0.995,0.999$ the asymptotes are about $-14.05,-20.10,-27.10\ \mathrm{dB}$. The last curve is still at about $-13.37\ \mathrm{dB}$ at frame $1800$. Measured WPE tracking error additionally depends on the sound field, excitation, and power estimates.
 
-**Long-silence failure boundary (two instability mechanisms) and anti-windup gating**: During long silences or near-zero residuals, Eqs. (7-18) and (7-20) face two distinct blowup mechanisms:
+**Long-silence failure boundary (two instability mechanisms) and opening-syllable pop protection**: During long silences or near-zero residuals, Eqs. (7-18) and (7-20) face two distinct blowup mechanisms:
 
-1. **Exponential inverse-matrix windup ($\vec q_t\approx\vec 0$)**: When silence drives $\vec q_t\approx\vec 0$ and $\vec k_t\approx\vec 0$, line 2 of Eq. (7-20) drops its rank-1 downdate and leaves $\mathbf\Psi_t\approx\alpha^{-1}\mathbf\Psi_{t-1}$. At $\alpha=0.95$, $13838$ silent frames ($\approx 110\ \mathrm{s}$) overflow double precision to `Inf`/`NaN` (Exercise [E07-11](#e07-11)). With $\alpha=0.99$, $1000$ frames of zero history multiply the inverse matrix by about $2.32\times10^4$. If the history is still zero and the filter finite when the input resumes, the prediction is zero and the first output equals the input. Subsequent residuals depend on the returning samples and updated taps; [E07-20](#e07-20) illustrates an overshoot for a specified nonzero regressor.
-2. **Near-zero variance blowup ($\lambda_t\to 0$)**: Without a floor $\lambda_{\min}>0$ on silence or near-zero residuals, two failures strike simultaneously: $1/\lambda_t\to\infty$ injects a massive noise-outer-product spike into $\mathbf R_t$ in Eq. (7-18), while $\alpha\lambda_t\to 0$ collapses the regularizing term in the denominator of $\vec k_t$ in Eq. (7-20), leaving $\|\vec k_t\|\approx\|\mathbf\Psi_{t-1}\vec q_t\|/(\vec q_t^H\mathbf\Psi_{t-1}\vec q_t)\propto 1/\|\vec q_t\|$ so tiny regressors trigger huge tap jumps.
+1. **Exponential inverse-matrix windup and the `+36.8 dB` pop after 8 s of silence ($\vec q_n\approx\vec 0$)**: When silence drives $\vec q_n\approx\vec 0$ and $\vec k_n\approx\vec 0$, line 2 of Eq. (7-20) drops its rank-1 downdate and leaves $\mathbf\Psi_n\approx\alpha^{-1}\mathbf\Psi_{n-1}$. At $\alpha=0.95$, $13838$ silent frames ($\approx 110\ \mathrm{s}$) overflow double precision to `Inf`/`NaN` (Exercise [E07-11](#e07-11)). Even well before overflow, $8\ \mathrm{s}$ of silence ($1000$ frames at $8\ \mathrm{ms}$ hop) with $\alpha=0.99$ inflates $\mathbf\Psi$ by $0.99^{-1000}\approx 2.32\times 10^4\times$. The moment speech returns with a tiny nonzero regressor such as $[0.01,0]^\top$, the Kalman gain surges to $\approx 70.06$, jerking the filter tap to $70.21$ and triggering a **`+36.80 dB` opening-syllable pop** ($E^{\mathrm{prior}}\approx -69.21$) on the very next frame (full hand verification in [E07-20](#e07-20)).
+2. **Near-zero variance blowup ($\lambda_n\to 0$)**: Without a floor $\lambda_{\min}>0$ on silence or near-zero residuals, two failures strike simultaneously: $1/\lambda_n\to\infty$ injects a massive noise-outer-product spike into $\mathbf R_n$ in Eq. (7-18), while $\alpha\lambda_n\to 0$ collapses the regularizing term in the denominator of $\vec k_n$ in Eq. (7-20), leaving $\|\vec k_n\|\approx\|\mathbf\Psi_{n-1}\vec q_n\|/(\vec q_n^H\mathbf\Psi_{n-1}\vec q_n)\propto 1/\|\vec q_n\|$ so tiny regressors trigger huge tap jumps.
 
-[Drude et al.](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf) describe the frame-online recursion. This tutorial adds **causal variance flooring $\lambda_{\min}$** for Mechanism 2 and **energy gating with convex diagonal pullback** for Mechanism 1. When frame energy $e_t=|X_t|^2+\|\vec q_t\|_2^2$ drops below threshold $\tau_e$, keep advancing the circular buffer, skip $1/\alpha$ inflation, hold $\vec g_t=\vec g_{t-1}$, and pull $\mathbf\Psi_t$ convexly toward target inverse $\delta^{-1}\mathbf I_D$:
+[Drude et al.](https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf) describe the frame-online recursion. Production implementations pair **causal variance flooring $\lambda_{\min}$** for Mechanism 2 with **energy gating and convex diagonal pullback** for Mechanism 1: when frame energy $e_n=|X_n|^2+\|\vec q_n\|_2^2$ drops below threshold $\tau_e$ (typically set $6$–$10\ \mathrm{dB}$ above the thermal noise floor), keep advancing the circular buffer, skip $1/\alpha$ inflation, hold $\vec g_n=\vec g_{n-1}$, and pull $\mathbf\Psi_n$ convexly toward target inverse $\delta^{-1}\mathbf I_D$:
 
 $$\begin{aligned}
-\vec g_t&=\vec g_{t-1}\quad(e_t<\tau_e),\\
-\mathbf\Psi_t&=(1-\beta)\mathbf\Psi_{t-1}
-  +\beta\delta^{-1}\mathbf I_D\quad(0\le\beta\le 1,\;e_t<\tau_e).
+\vec g_n&=\vec g_{n-1}\quad(e_n<\tau_e),\\
+\mathbf\Psi_n&=(1-\beta)\mathbf\Psi_{n-1}
+  +\beta\delta^{-1}\mathbf I_D\quad(0\le\beta\le 1,\;e_n<\tau_e).
 \end{aligned}\tag{7-21}$$
 
-Here $\delta>0$ sets the silence pullback prior strength, distinct from continuous diagonal loading $\varepsilon$ in Eq. (7-18). Setting $\beta=0$ freezes the inverse; $0<\beta\le 1$ preserves Hermitian positive definiteness and moves the trace monotonically toward $D/\delta$, though choosing $\delta$ too small still leaves a large inverse and cannot guarantee zero speech-return overshoot (exact verification in Exercise [E07-20](#e07-20)).
+Here $\delta>0$ sets the silence pullback prior strength, distinct from continuous diagonal loading $\varepsilon$ in Eq. (7-18). Setting $\beta=0$ freezes the inverse; $0<\beta\le 1$ preserves Hermitian positive definiteness and moves the trace monotonically toward $D/\delta$. Returning to the $8\ \mathrm{s}$ silence test above, enabling Eq. (7-21) keeps the speech-return Kalman gain calm at $0.0101$ and the next-frame residual bounded at $0.49$, eliminating the pop entirely—though choosing $\delta$ too small still leaves a large inverse and must match the noise floor ([E07-20](#e07-20)).
 
 Also count valid frames under stateless chunking: at an $8\ \mathrm{ms}$ hop and $32\ \mathrm{ms}$ unpadded window without cross-chunk carry, a chunk of length $T\ge 32\ \mathrm{ms}$ contains $1+\lfloor(T-32)/8\rfloor$ frames ($28$ frames on $0.25\ \mathrm{s}$; $247$ on $2\ \mathrm{s}$). Resetting history per chunk at $\Delta=3,K=10$ sacrifices $\Delta+K-1=12$ frames, leaving only $16$ valid frames on $0.25\ \mathrm{s}$—rank-deficient for $4$-mic $MK=40$; carry both STFT overlap and WPE history buffers seamlessly across chunks.
 
@@ -790,40 +840,57 @@ Complex STFT array `Y` uses trailing axes `(..., D, T)`. Note carefully that ups
 
 #### Identically Named delay Parameters Do Not Guarantee Identical Timestamps
 
-When moving prototypes to streaming, engineers often switch to `OnlineWPE.step_frame()` in `nara_wpe/wpe.py`, passing single-frame `(F, M)` spectra while the object maintains inverse correlations, taps, and a ring buffer across calls. Keep one persistent instance across chunks; re-instantiating per chunk traps the filter in permanent cold start.
+When moving prototypes to streaming, engineers often switch to `nara_wpe`'s stateful class `OnlineWPE.step_frame()`, passing single-frame `(F, M)` spectra while the object maintains inverse correlations, taps, and a ring buffer across calls. Keep one persistent instance across chunks; re-instantiating per chunk traps the filter in permanent cold start.
 
-Watch for a subtle indexing offset when porting third-party code: in `nara-wpe 0.0.11`, offline `build_y_tilde()`, stateless `online_wpe_step()`, and stateful `OnlineWPE.step_frame()` all accept `delay` and `taps`, yet the same `delay=1` fetches historical timestamps differing by $1$–$2$ frames ($X_{t-1}$, $X_{t-2}$, and $X_{t-3}$) with different multichannel flattening orders.
+Watch for a subtle indexing offset when porting third-party code: in `nara-wpe 0.0.11`, offline `build_y_tilde()`, stateless `online_wpe_step()`, and stateful `OnlineWPE.step_frame()` all accept `delay` and `taps`, yet the same `delay=1` fetches historical timestamps differing by $1$–$2$ frames ($X_{n-1}$, $X_{n-2}$, and $X_{n-3}$) with different multichannel flattening orders.
 
-Consequently, weights fitted offline cannot be copied directly into an online object. Before production integration, feed a monotone integer probe sequence (e.g., $[10,20,30,40]$) with unit single-tap weight $1$ to verify the exact lookback lag and channel ordering (slice comparisons and `tf_wpe.py` notes in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe)).
+Consequently, weights fitted offline cannot be copied directly into an online object. Before production integration, feed a monotone integer probe sequence (e.g., $[10,20,30,40]$) with unit single-tap weight $1$ to verify the exact lookback lag and channel ordering (slice comparisons and TensorFlow backend notes in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe)).
 
 <a name="sec-7-6"></a>
 
 ### 7.6 Module Integration and Failure Boundaries
 
+This section embeds WPE back into a real multi-microphone front-end and gathers five recurring failure boundaries and extensions. Because the topics span practical cascade rules through advanced joint optimization, use the quick guide below to pick your reading track:
+
+| Subsection | Reading Track | Core Question Answered |
+|---|---|---|
+| Network Output Dictates Module Placement & Data/Model Mismatches | **Core Backbone (Read First)** | Why must the backbone run `AEC → WPE → BF → RES/NLP`? Where does DNN-WPE sit? When should WPE be bypassed? |
+| Units of Late Spectral Variance | **Core Backbone (Read First)** | Why is power decay rate twice the amplitude decay rate in Polack's reverberation model? |
+| Deep Dive on Precursor Routes (MINT / CR / Cepstrum & Fig. 54) | `[★★★ Specialized]` | What algebraic conditions govern exact room inversion, and why do near-common zeros blow up sensor noise? |
+| Distributed Microphones & WPD Joint Convolutional Beamformer (Fig. 150) | `[★★ Advanced]` | How do wide-aperture arrays avoid erasing direct speech? When does WPD match cascaded WPE→MVDR? |
+
 #### Network Output Dictates Module Placement
 
-In full-duplex smart speakers, conferencing bars, and automotive arrays, dereverberation fits into the canonical backbone shown in [Chapter 10 §10.1 Fig. 22](10_engineering-practice.md#sec-10-1): **multi-mic capture `X_raw` $\to$ Linear AEC $\to$ (`X0`) $\to$ MIMO-WPE $\to$ (`X_wpe`) $\to$ Beamforming $\to$ Residual Nonlinear Suppression (RES/NLP) + NS/AGC**, with Linear AEC passing residual-echo PSD and coherence side-chain metadata straight to RES/NLP. This ordering follows two linearity rules:
+In full-duplex smart speakers, conferencing bars, and automotive arrays, dereverberation fits into the canonical backbone shown in [Chapter 10 §10.1 Fig. 22](10_engineering-practice.md#sec-10-1): **multi-mic capture $\to$ Linear AEC $\to$ MIMO-WPE $\to$ Beamforming $\to$ Residual Nonlinear Suppression (RES/NLP) + NS/AGC**, with Linear AEC passing residual-echo PSD and coherence side-chain metadata straight to RES/NLP. This ordering follows two linearity rules:
 
-1. **Linear AEC precedes MIMO-WPE**: When playback echo exceeds far-field speech by $10$–$30\ \mathrm{dB}$, subtracting linear echo with the playback reference first prevents strong echo from biasing WPE's variance $\lambda(t,f)$ and predictor taps. Placing adaptive WPE first makes the effective echo path seen by downstream AEC time-varying, hurting tracking (only a fixed LTI prefilter can be absorbed into an echo path).
-2. **Keep linear residuals ahead of multichannel WPE**: Frame-varying RES/NLP gains generally cause a mismatch with the original predictor taps. Channel-dependent processing can also alter spatial RTFs, so strong nonlinear suppression usually follows beamforming on the mono stream. A common nonzero complex gain $\gamma_t$ cancels in each defined channel ratio at the same time–frequency bin.
+1. **Linear AEC precedes MIMO-WPE**: When playback echo exceeds far-field speech by $10$–$30\ \mathrm{dB}$, subtracting linear echo with the playback reference first prevents strong echo from biasing WPE's variance $\lambda_{nf}$ and predictor taps. Placing adaptive WPE first makes the effective echo path seen by downstream AEC time-varying, hurting tracking (only a fixed LTI prefilter can be absorbed into an echo path).
+2. **Keep linear residuals ahead of multichannel WPE**: Frame-varying RES/NLP gains generally cause a mismatch with the original predictor taps. Channel-dependent processing can also alter spatial RTFs, so strong nonlinear suppression usually follows beamforming on the mono stream. A common nonzero complex gain $\gamma_n$ cancels in each defined channel ratio at the same time–frequency bin.
 
-Write out the cross-frame mismatch of Rule 2 directly: let echo-free near-end reverberant speech after linear AEC obey $\vec Z_t=\vec E_t+\sum_{k=\Delta}^{\Delta+K-1}\mathbf G_k^H\vec Z_{t-k}$, where $\mathbf G_k\in\mathbb{C}^{M\times M}$ is the lag-$k$ subblock of Eq. (7-14). Applying a nonzero scalar gain to every channel of that frequency bin gives $\widetilde{\vec Z}_t=\gamma_t\vec Z_t$ and the following prediction relation:
+Write out the cross-frame mismatch of Rule 2 directly: let echo-free near-end reverberant speech after linear AEC obey $\vec Z_n=\vec E_n+\sum_{k=\Delta}^{\Delta+K-1}\mathbf G_k^H\vec Z_{n-k}$, where $\mathbf G_k\in\mathbb{C}^{M\times M}$ is the lag-$k$ subblock of Eq. (7-14). Applying a nonzero scalar gain to every channel of that frequency bin gives $\widetilde{\vec Z}_n=\gamma_n\vec Z_n$ and the following prediction relation:
 
-$$\widetilde{\vec Z}_t=\gamma_t\vec E_t+
-\sum_{k=\Delta}^{\Delta+K-1}\frac{\gamma_t}{\gamma_{t-k}}\,
-\mathbf G_k^H\widetilde{\vec Z}_{t-k}.$$
+$$\widetilde{\vec Z}_n=\gamma_n\vec E_n+
+\sum_{k=\Delta}^{\Delta+K-1}\frac{\gamma_n}{\gamma_{n-k}}\,
+\mathbf G_k^H\widetilde{\vec Z}_{n-k}.$$
 
-The gain ratio at each lag generally changes with the frame, so reusing the original taps $\mathbf G_k^H$ makes the prediction inaccurate. For geometric gains $\gamma_t=a r^t$ with $a,r\ne0$, the ratio $r^k$ depends only on lag and can be absorbed into a different set of fixed taps.
+The gain ratio at each lag generally changes with the frame, so reusing the original taps $\mathbf G_k^H$ makes the prediction inaccurate. For geometric gains $\gamma_n=a r^n$ with $a,r\ne0$, the ratio $r^k$ depends only on lag and can be absorbed into a different set of fixed taps.
 
-When double-talk ends and $\gamma_t$ rebounds to $1$, historical slots still hold attenuated $\gamma_{t-k}\vec Z_{t-k}$, biasing $\mathbf G$ and leaking phantom tails across pauses (exact rational check in Exercise [E07-21](#e07-21)). While joint ML AEC–dereverberation frameworks exist ([Togami & Kawaguchi, *IEEE/ACM TASLP*, 2014](https://doi.org/10.1109/TASLP.2014.2341918)), augmented dimension scales as $M(L_{\mathrm{aec}}+K_{\mathrm{wpe}})$, so embedded devices favor the decoupled backbone.
+When double-talk ends and $\gamma_n$ rebounds to $1$, historical slots still hold attenuated $\gamma_{n-k}\vec Z_{n-k}$, biasing $\mathbf G$ and leaking phantom tails across pauses. Testing all three cascade orders on the same six-frame exact rational benchmark—true taps $\vec g_{\mathrm{true}}=[1/2,1/4]^\top$ with a far-end echo burst atop near-end reverberation; full derivation in [E07-21](#e07-21)—makes the ordering penalty unmistakable:
+
+| Cascade Order | Estimated WPE Taps $\hat{\vec g}$ | Tail Residual Sum of Squares | Practical Consequence |
+|---|---|---:|---|
+| **Linear AEC → WPE (Canonical)** | $[1/2,\ 1/4]^\top$ (exact) | $0.0000$ | Linear echo cleared first; WPE strips reverb tails cleanly |
+| Linear AEC → Pre-WPE NLP ($\gamma_2=0$) → WPE | $[8/17,\ 53/136]^\top$ | $0.0460$ | A single nonlinear gate breaks cross-frame linearity and leaks phantom tails |
+| WPE → Linear AEC (Reversed) | $[47/246,\ 119/492]^\top$ | $1.9756$ | Strong echo hijacks WPE (>40× larger tail error) and distorts the echo path |
+
+While joint ML AEC–dereverberation frameworks exist ([Togami & Kawaguchi, *IEEE/ACM TASLP*, 2014](https://doi.org/10.1109/TASLP.2014.2341918)), augmented dimension scales as $M(L_{\mathrm{aec}}+K_{\mathrm{wpe}})$, so embedded devices favor the decoupled backbone.
 
 Neural integration follows the same linearity principle:
 
 - Networks altering complex spectra or waveforms independently per channel risk breaking inter-mic phase and belong on the mono output after MIMO-WPE and beamforming;
-- **DNN-WPE (neural-assisted power estimation)**: When a network predicts only a cross-channel shared real early-speech mask $m_{\mathrm{DNN}}(t,f)\in[0,1]$ or nonnegative power $\hat\lambda_{\mathrm{DNN}}(t,f)$ while keeping multichannel filtering in analytical Eq. (7-14), it embeds safely inside MIMO-WPE ([Kinoshita et al., Interspeech 2017](https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf)). Such networks are trained supervised on paired reverberant-to-early-speech spectrograms to estimate early-speech energy ratios per time–frequency bin without altering microphone phase:
+- **DNN-WPE (neural-assisted power estimation)**: When a network predicts only a cross-channel shared real early-speech mask $m_{\mathrm{DNN}}(n,f)\in[0,1]$ or nonnegative power $\hat\lambda_{\mathrm{DNN}}(n,f)$ while keeping multichannel filtering in analytical Eq. (7-14), it embeds safely inside MIMO-WPE ([Kinoshita et al., Interspeech 2017](https://www.isca-archive.org/interspeech_2017/kinoshita17_interspeech.pdf)). Such networks are trained supervised on paired reverberant-to-early-speech spectrograms to estimate early-speech energy ratios per time–frequency bin without altering microphone phase:
 
-    $$\hat\lambda(t,f)=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
-    \bigl|m_{\mathrm{DNN}}(t,f)\,X_m(t,f)\bigr|^2,\;
+    $$\hat\lambda_{nf}=\max\!\left\{\frac{1}{M}\sum_{m=1}^{M}
+    \bigl|m_{\mathrm{DNN}}(n,f)\,X_m(n,f)\bigr|^2,\;
     \lambda_{\min}\right\}.\tag{7-22}$$
 
     Unlike classical WPE initialized from reverberant $|X_m|^2$, DNN-WPE assigns tiny variance to pause tails/noise and large variance to strong vowels in one shot—often letting a **single closed-form solve** of Eq. (7-14) replace multiple iterations while preserving exact inter-channel phase consistency;
@@ -847,9 +914,9 @@ Whenever a source contains long steady vowels, musical notes, or periodic tones 
 
 Beyond WPE's harmonic self-cancellation limit, what algebraic walls and noise penalties emerge if we instead revert to exact room inversion or blind channel identification? The optional deep dive below unpacks all three precursor routes and leads directly into Figure 54's noise-amplification trade-off.
 
-#### Deep Dive on Precursor Routes [★★★ Advanced]: Exact MINT Inversion, CR Blind Identification, Cepstrum, and Spectral Variance
+#### Deep Dive on Precursor Routes: Exact MINT Inversion, CR Blind Identification, Cepstrum, and Spectral Variance [★★★ Specialized]
 
-> **Reading Guide**: This optional advanced subsection unpacks the algebraic assumptions and failure modes of three classical precursors (MINT exact inversion, Cross-Relation blind identification, and cepstral/spectral-variance methods), concluding with Figure 54's noise-cost curves. First-time readers may jump ahead to distributed delays or WPD below and revisit this section afterward.
+This specialized subsection unpacks the algebraic assumptions and failure modes of three classical precursors—MINT exact inversion, Cross-Relation blind identification, and cepstral/spectral-variance methods—concluding with Figure 54's noise-cost curves. First-time readers may skip directly to "Units of Late Spectral Variance" below and revisit this section later.
 
 **1. Multiple-input/output INverse Theorem (MINT) and Sylvester Rank Boundaries**
 
@@ -944,9 +1011,9 @@ Figure 54 makes this reflection-versus-noise trade-off visible across three pane
 - **Figure 54(b)** plots residual reflection $|r|=|au_1+bu_2|$: exact inversion holds $0$, while regularized inversion accepts $|r|=0.33$ at $|a-b|=0.01$ to suppress sensor noise;
 - **Figure 54(c)** compares population analytical MSE against 16-bit quantized PCM MSE across the three configurations of Exercise [E07-17](#e07-17): at $|a-b|=0.01$, regularization cuts total MSE by two-thirds, illustrating why controlling ill-conditioned amplification beats chasing an exact inverse.
 
-#### Distributed Microphones: Compare Source Emission Instants Before Selecting Prediction Delays
+#### Distributed Microphones: Compare Source Emission Instants Before Selecting Prediction Delays [★★ Advanced]
 
-Returning to row 4 of the mismatch table above: on wide-aperture distributed arrays, even after clock synchronization, sampling-rate offset (SRO), jitter, and packet loss need dedicated handling ([Chapter 13 §13.15](13_distributed-enhancement.md#sec-13-15)). Let us first derive channel-dependent prediction delays under synchronized clocks.
+Returning to row 4 of the mismatch table above: on wide-aperture distributed arrays, even after clock synchronization, sampling-rate offset (SRO), jitter, and packet loss need dedicated handling ([Chapter 13 §13.15](13_distributed-enhancement.md#sec-13-15)). Let us first derive channel-dependent prediction delays under synchronized clocks (this subsection, Figure 70, and Exercise [E07-19](#e07-19) locally label capture frames by $t$ to distinguish them from waveform sample index $n$).
 
 Across a $5$–$10\ \mathrm{cm}$ compact array, acoustic transit takes $<0.3\ \mathrm{ms}\ll 8\ \mathrm{ms}$ hop, so every microphone sees virtually the same source instant at frame $t$. Across table-linked or room-scale distributed nodes separated by meters, propagation times differ by tens of milliseconds—**synchronized capture clocks do not imply aligned source emission instants**, and a near mic's "past frames" can hold the exact direct speech arriving now at a distant reference mic.
 
@@ -980,11 +1047,11 @@ When comparing [Lohmann et al. (2023, §2–4 Eqs. (4), (16)–(25))](https://ar
 
 #### Units of Late Spectral Variance: Power Decay Is Not Amplitude Decay
 
-Keep two distinct spectral variances and the $2\times$ dB factor between amplitude and power clear: WPE's $\lambda(t,f)$ models **early target-speech power**, whereas $\sigma_r^2(\tau,f)$ in the spectral-variance suppression route above models **late diffuse-reverberation power**.
+Keep two distinct spectral variances and the $2\times$ dB factor between amplitude and power clear: WPE's $\lambda_{nf}$ models **early target-speech power**, whereas $\sigma_r^2(\tau,f)$ in the spectral-variance suppression route above models **late diffuse-reverberation power**.
 
-This exponential decay follows **Polack's statistical RIR model (1988)**, modeling the reverberant tail as white noise shaped by an exponential envelope $h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, where $\mathbf 1_{t\ge 0}$ is the causal indicator ($1$ for $t\ge 0$, $0$ for $t<0$). Continuous amplitude damping rate is $\gamma_{\mathrm d}=3\ln(10)/T_{60}$ ($\mathrm{s}^{-1}$; per-sample $\gamma_{\mathrm d,s}=3\ln(10)/(T_{60}f_s)$), kept distinct from online RLS forgetting factor $\alpha$.
+Why does late reverberation decay along a smooth exponential envelope? **Polack's statistical RIR model (1988)** gives a direct physical picture: once direct sound and a handful of early wall bounces pass, acoustic waves scatter thousands of times across walls, ceilings, and furniture until arrival directions and phases randomize completely, behaving like **stationary white noise wrapped in a decaying exponential envelope**—$h(t)=b(t)e^{-\gamma_{\mathrm d} t}\mathbf 1_{t\ge 0}$, where $b(t)$ is white noise and $\mathbf 1_{t\ge 0}$ is the causal indicator ($1$ for $t\ge 0$, $0$ for $t<0$). Continuous amplitude damping rate is $\gamma_{\mathrm d}=3\ln(10)/T_{60}$ ($\mathrm{s}^{-1}$; per-sample $\gamma_{\mathrm d,s}=3\ln(10)/(T_{60}f_s)$), kept distinct from online RLS forgetting factor $\alpha$.
 
-Over free-decay elapsed time $\tau$ ($\mathrm{s}$) after source cutoff, a $60\ \mathrm{dB}$ drop shrinks **amplitude $A_r$ to $10^{-60/20}=10^{-3}$** and **power variance $\sigma_r^2\propto A_r^2$ to $10^{-60/10}=10^{-6}$**:
+Over free-decay elapsed time $\tau$ ($\mathrm{s}$) after source cutoff, a $60\ \mathrm{dB}$ drop shrinks **amplitude $A_r$ to one thousandth ($10^{-60/20}=10^{-3}$)** and **power variance $\sigma_r^2\propto A_r^2$ to one millionth ($10^{-60/10}=10^{-6}$)**, so the power decay rate $2\gamma_{\mathrm d}$ is exactly twice the amplitude decay rate $\gamma_{\mathrm d}$:
 
 $$\begin{aligned}
 \frac{A_r(\tau,f)}{A_r(0,f)}
@@ -1003,41 +1070,48 @@ $$\begin{aligned}
 10\log_{10}\rho(f)&=-60H/T_{60}(f).
 \end{aligned}\tag{7-27}$$
 
-During continuous speech, because $0<\rho(f)<1$ satisfies the geometric series $\sum_{k=0}^{\infty}\rho(f)^k=\frac{1}{1-\rho(f)}$, the unit-energy discrete Polack model writes total reverberant power as $\sigma_x^2(t,f)=(1-\rho(f))\sum_{k=0}^{\infty}\rho(f)^k\sigma_s^2(t-k,f)$, driven by **dry source PSD** $\sigma_s^2(t,f)$.
+During continuous speech, because $0<\rho(f)<1$ satisfies the geometric series $\sum_{k=0}^{\infty}\rho(f)^k=\frac{1}{1-\rho(f)}$, the unit-energy discrete Polack model writes total reverberant power at frame $n$ as $\sigma_x^2(n,f)=(1-\rho(f))\sum_{k=0}^{\infty}\rho(f)^k\sigma_s^2(n-k,f)$, driven by **dry source PSD** $\sigma_s^2(n,f)$.
 
 Let $T_e$ mark the start of the late component. Include discrete lags whose time satisfies $kH\ge T_e$, so the first late frame is $N_e=\lceil T_e/H\rceil$. With $T_e=50\ \mathrm{ms}$ and $H=8\ \mathrm{ms}$, lag $6$ is only $48\ \mathrm{ms}$. The late sum starts at lag $7$, or $56\ \mathrm{ms}$.
 
-Split the leading term $k=N_e$ from the late sum $\sigma_r^2(t,f)=(1-\rho)\sum_{k=N_e}^{\infty}\rho^k\sigma_s^2(t-k,f)$, then shift the remaining index to $j=k-1$ so that $t-k=(t-1)-j$:
+Split the leading term $k=N_e$ from the late sum $\sigma_r^2(n,f)=(1-\rho)\sum_{k=N_e}^{\infty}\rho^k\sigma_s^2(n-k,f)$, then shift the remaining index to $j=k-1$ so that $n-k=(n-1)-j$:
 
 $$\begin{aligned}
-\sigma_r^2(t,f)
-&=(1-\rho)\,\rho^{N_e}\,\sigma_s^2(t-N_e,f)\\
+\sigma_r^2(n,f)
+&=(1-\rho)\,\rho^{N_e}\,\sigma_s^2(n-N_e,f)\\
 &\quad+\rho\,(1-\rho)\sum_{j=N_e}^{\infty}
-  \rho^j\sigma_s^2(t-1-j,f).
+  \rho^j\sigma_s^2(n-1-j,f).
 \end{aligned}$$
 
-Recognizing the trailing sum as $\sigma_r^2(t-1,f)$ yields the **source-driven** first-order recursion and single-channel Wiener gain:
+Recognizing the trailing sum as $\sigma_r^2(n-1,f)$ yields the **source-driven** first-order recursion and single-channel Wiener gain:
 
 $$\begin{aligned}
-\sigma_r^2(t,f)&=\rho(f)\,\sigma_r^2(t-1,f)\\
+\sigma_r^2(n,f)&=\rho(f)\,\sigma_r^2(n-1,f)\\
 &\quad+\bigl(1-\rho(f)\bigr)\,\rho(f)^{N_e}\,
-  \sigma_s^2(t-N_e,f),\\
-G_{\mathrm{Wiener}}(t,f)&=\max\!\left\{
-  1-\frac{\hat\sigma_r^2(t,f)}{|X(t,f)|^2},\;
+  \sigma_s^2(n-N_e,f),\\
+G_{\mathrm{Wiener}}(n,f)&=\max\!\left\{
+  1-\frac{\hat\sigma_r^2(n,f)}{|X(n,f)|^2},\;
   G_{\min}\right\}.
 \end{aligned}\tag{7-28}$$
 
-When the delayed dry speech input stops ($\sigma_s^2(t-N_e,f)=0$), the first line of Eq. (7-28) reduces to the free decay in Eq. (7-27). Substituting reverberant observation power $|X(t-N_e,f)|^2$ for dry speech power sends the existing one-pole reverberation tail through the same pole again. At a fixed frequency with zero initial states, cascading the discrete Polack model and Eq. (7-28) gives a unit impulse response of $(1-\rho)^2\rho^{N_e}(n+1)\rho^n$ starting at frame $N_e$, where $n=t-N_e\ge 0$. The convolution has $n+1$ terms, each containing $\rho^j\rho^{n-j}=\rho^n$. The extra factor $n+1$ lengthens the tail, which still tends to zero for $0<\rho<1$.
+When the delayed dry speech input stops ($\sigma_s^2(n-N_e,f)=0$), the first line of Eq. (7-28) reduces to the free decay in Eq. (7-27). Substituting reverberant observation power $|X(n-N_e,f)|^2$ for dry speech power feeds an already-tailed signal through the same exponential pole a second time: at a fixed frequency with zero initial states, cascading the discrete Polack model and Eq. (7-28) yields a unit impulse response of $(1-\rho)^2\rho^{N_e}(m+1)\rho^m$ starting at frame $N_e$ (with $m=n-N_e\ge 0$). The convolution sums $m+1$ terms, each containing $\rho^j\rho^{m-j}=\rho^m$; the extra $(m+1)$ factor lengthens the tail, which still tends to zero for $0<\rho<1$.
 
-In observation-driven estimators, Lebart et al. (2001) scale delayed smoothed PSD directly as $\hat\sigma_r^2(t,f)=e^{-2\gamma_{\mathrm d}(f)T_e}\hat\sigma_x^2(t-N_e,f)$, while [Habets, Gannot & Cohen (*IEEE SPL*, 2009, §III Eqs. (10)–(15))](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf) add a DRR-dependent factor $\kappa$ separating direct and diffuse energy. Per-frame power vs. amplitude decay calculations appear in [E07-18](#e07-18) (Schroeder $T_{20}$ fitting in Appendix B [E17-12](17_appendix-guide.md#e17-12)).
+In observation-driven estimators, Lebart et al. (2001) scale delayed smoothed PSD directly as $\hat\sigma_r^2(n,f)=e^{-2\gamma_{\mathrm d}(f)T_e}\hat\sigma_x^2(n-N_e,f)$, while [Habets, Gannot & Cohen (*IEEE SPL*, 2009, §III Eqs. (10)–(15))](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Sep2009.pdf) add a DRR-dependent factor $\kappa$ separating direct and diffuse energy. Per-frame power vs. amplitude decay calculations appear in [E07-18](#e07-18) (Schroeder $T_{20}$ fitting in Appendix B [E17-12](17_appendix-guide.md#e17-12)).
 
-#### WPD Places Historical and Spatial Constraints Inside a Single Objective
+#### WPD Places Historical and Spatial Constraints Inside a Single Objective [★★ Advanced]
 
 **Intuition and joint objective**: Since MIMO-WPE and MVDR/MPDR beamforming pair tightly, can we place **current-frame spatial steering** and **historical tail cancellation** inside one constrained optimization? Weighted Power minimization Distortionless response (WPD; [Nakatani & Kinoshita, 2019](https://doi.org/10.1109/LSP.2019.2911179)) does exactly this.
 
-Stack current $M$-channel vector $\vec x_t$ ($\vec X_t$ of Eq. (7-14), lowercase to match Chapter 5's $\vec w^H\vec x_t$) atop delayed history $\vec q_t$ into $(M+MK)\times 1$ vector $\bar{\vec x}_t=[\vec x_t^\top,\vec q_t^\top]^\top$.
+<a id="fig-150"></a>![Figure 150: Joint dereverberation and beamforming: cascaded WPE to MVDR vs. single-step joint WPD](../figures_en/fig150_wpe_mvdr_vs_wpd.png)
 
-Zero-pad target steering vector $\vec v\in\mathbb{C}^{M\times 1}$ into $\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$ so unity gain applies only on the current target direction while history taps stay unconstrained. With $\bar{\mathbf R}=\sum_t\bar{\vec x}_t\bar{\vec x}_t^H/\lambda_t$, WPD solves:
+Inspect Figure 150 first to compare both architectures and their empirical trade-offs (the figure labels bin–frame indices as $(k,\ell)$, corresponding to $(f,n)$ in this chapter):
+
+- **Figure 150(a) (Two-stage cascade vs. single-step joint optimization)**: Option 1 estimates $\mathbf G$ via blind MIMO-WPE before handing residuals to MVDR, leaving Stage 1 blind to the target steering vector and spatial noise covariance. Option 2 stacks the current frame with $K$ delayed frames into an $M(K+1)$-dimensional spatio-temporal vector and solves one reweighted distortionless filter for simultaneous spatial nulling and late-tail cancellation;
+- **Figure 150(b) (4-mic reverberant + noisy gain comparison)**: The bars compare dereverberation gain ($\Delta\mathrm{SRR}$), denoising gain ($\Delta\mathrm{SNR}$), and combined $\Delta\mathrm{SINRR}$. Standalone WPE improves $\Delta\mathrm{SRR}$ while leaving additive spatial noise largely untouched; adding spatial beamforming lifts all three metrics together. Because WPD expands the unknown vector to dimension $M(K+1)$, its net edge over cascaded WPE→MVDR on finite samples depends on sample support and diagonal-loading match—the exact algebraic boundary derived below.
+
+Stack current $M$-channel vector $\vec x_n$ ($\vec X_n$ of Eq. (7-14), lowercase to match Chapter 5's $\vec w^H\vec x_n$) atop delayed history $\vec q_n$ into $(M+MK)\times 1$ vector $\bar{\vec x}_n=[\vec x_n^\top,\vec q_n^\top]^\top$.
+
+Zero-pad target steering vector $\vec v\in\mathbb{C}^{M\times 1}$ into $\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$ so unity gain applies only on the current target direction while history taps stay unconstrained. With $\bar{\mathbf R}=\sum_n\bar{\vec x}_n\bar{\vec x}_n^H/\lambda_n$, WPD solves:
 
 $$\begin{aligned}
 &\min_{\bar{\vec w}}\ \bar{\vec w}^H\bar{\mathbf R}\bar{\vec w},\\
@@ -1064,9 +1138,9 @@ $$\bar{\mathbf R}=\begin{bmatrix}
 \vec w\\
 \vec h
 \end{bmatrix},\qquad
-y_t=\vec w^H\vec x_t+\vec h^H\vec q_t.$$
+y_n=\vec w^H\vec x_n+\vec h^H\vec q_n.$$
 
-Match each block directly to Eq. (7-14): $\mathbf A=\sum_t\vec x_t\vec x_t^H/\lambda_t\in\mathbb{C}^{M\times M}$ is current weighted covariance, $\mathbf C=\sum_t\vec q_t\vec q_t^H/\lambda_t=\mathbf R\in\mathbb{C}^{D\times D}$ is Eq. (7-14)'s history autocorrelation matrix, and $\mathbf B^H=\sum_t\vec q_t\vec x_t^H/\lambda_t=\mathbf P\in\mathbb{C}^{D\times M}$ is Eq. (7-14)'s cross-correlation matrix.
+Match each block directly to Eq. (7-14): $\mathbf A=\sum_n\vec x_n\vec x_n^H/\lambda_n\in\mathbb{C}^{M\times M}$ is current weighted covariance, $\mathbf C=\sum_n\vec q_n\vec q_n^H/\lambda_n=\mathbf R\in\mathbb{C}^{D\times D}$ is Eq. (7-14)'s history autocorrelation matrix, and $\mathbf B^H=\sum_n\vec q_n\vec x_n^H/\lambda_n=\mathbf P\in\mathbb{C}^{D\times M}$ is Eq. (7-14)'s cross-correlation matrix.
 
 Because $\bar{\mathbf R}\succ\mathbf 0$, both $\mathbf C$ and the Schur complement $\mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H$ are strictly positive definite. Writing Lagrangian stationarity $\bar{\mathbf R}\bar{\vec w}=\eta\bar{\vec v}$ ($\bar{\vec v}=[\vec v^\top,\vec 0^\top]^\top$) in two block rows yields:
 
@@ -1096,13 +1170,13 @@ $$\begin{aligned}
   \qquad \mathbf S=\mathbf A-\mathbf B\mathbf C^{-1}\mathbf B^H,\\
 \vec w_\star&=\frac{\mathbf S^{-1}\vec v}{\vec v^H\mathbf S^{-1}\vec v},\qquad
 \vec h_\star=-\mathbf G\vec w_\star,\qquad
-y_t=\vec w_\star^H(\vec x_t-\mathbf G^H\vec q_t).
+y_n=\vec w_\star^H(\vec x_n-\mathbf G^H\vec q_n).
 \end{aligned}\tag{7-31}$$
 
-Why is the Schur complement $\mathbf S$ identically the weighted covariance of MIMO-WPE residual $\vec z_t=\vec x_t-\mathbf G^H\vec q_t$? Expanding and substituting $\mathbf C\mathbf G=\mathbf B^H$ (and $\mathbf G^H\mathbf C=\mathbf B$) proves it in two lines:
+Why is the Schur complement $\mathbf S$ identically the weighted covariance of MIMO-WPE residual $\vec z_n=\vec x_n-\mathbf G^H\vec q_n$? Expanding and substituting $\mathbf C\mathbf G=\mathbf B^H$ (and $\mathbf G^H\mathbf C=\mathbf B$) proves it in two lines:
 
 $$\begin{aligned}
-\sum_t\frac{\vec z_t\vec z_t^H}{\lambda_t}
+\sum_n\frac{\vec z_n\vec z_n^H}{\lambda_n}
 &=\mathbf A-\mathbf B\mathbf G-\mathbf G^H\mathbf B^H
   +\mathbf G^H\mathbf C\mathbf G\\
 &=\mathbf A-\mathbf B\mathbf G
@@ -1112,7 +1186,7 @@ $$\begin{aligned}
 Read three direct consequences from Eq. (7-31) (numerical checks in [E07-05](#e07-05) and [E07-07](#e07-07); [Boeddeker et al., ICASSP 2020](https://doi.org/10.1109/ICASSP40776.2020.9054393); [Nakatani & Kinoshita, EUSIPCO 2019](https://doi.org/10.23919/EUSIPCO.2019.8902753)):
 
 - **Activation condition for history taps**: Line 1 ($\vec h=-\mathbf C^{-1}\mathbf B^H\vec w$) shows that even when $\mathbf B\ne\mathbf 0$, history taps remain zero whenever $\mathbf B^H\vec w=\vec 0$. For $\mathbf A=2\mathbf I_2,\mathbf C=\mathbf I_2$, skew-symmetric $\mathbf B$ with rows $[1/2,0]$ and $[-1/2,0]$, and $\vec v=[1,1]^\top$, spatial beam $\vec w=[1/2,1/2]^\top$ cancels anti-symmetric historical interference spatially so $\vec h=\vec 0$.
-- **Single-step equivalence vs. multi-iteration divergence**: Under shared positive weights $1/\lambda_t$, identical valid frames, and **zero mismatched loading**, one WPD step equals running MIMO-WPE ($\vec z_t=\vec x_t-\mathbf G^H\vec q_t$, whose weighted covariance equals $\mathbf S$) followed by weighted MPDR. Over **multiple iterations**, however, WPD updates variance from the beamformed single-channel output $\hat\lambda_t^{\mathrm{WPD}}=\max\{|y_t|^2,\lambda_{\min}\}$, where spatial nulls have already suppressed competing talkers—avoiding the interferer contamination of multichannel average $\frac{1}{M}\|\vec E_t\|_2^2$.
+- **Single-step equivalence vs. multi-iteration divergence**: Under shared positive weights $1/\lambda_n$, identical valid frames, and **zero mismatched loading**, one WPD step equals running MIMO-WPE ($\vec z_n=\vec x_n-\mathbf G^H\vec q_n$, whose weighted covariance equals $\mathbf S$) followed by weighted MPDR. Over **multiple iterations**, however, WPD updates variance from the beamformed single-channel output $\hat\lambda_n^{\mathrm{WPD}}=\max\{|y_n|^2,\lambda_{\min}\}$, where spatial nulls have already suppressed competing talkers—avoiding the interferer contamination of multichannel average $\frac{1}{M}\|\vec E_n\|_2^2$.
 - **Two failure boundaries (independent loading and harmonic self-cancellation)**: First, single-step equivalence breaks under independent stage loading: loading joint $\bar{\mathbf R}+\varepsilon\mathbf I$ produces Schur complement $\mathbf R_z+\varepsilon\mathbf I+\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$, so loading WPE and MPDR separately omits $\varepsilon\mathbf G_\varepsilon^H\mathbf G_\varepsilon$ and shifts the weights (Exercise [E07-12](#e07-12)). Second, Eq. (7-29) constrains only current $\vec v$, so an overly short guard delay still lets $\vec h$ cancel predictable target harmonics.
 
 For online tracking of time-varying rooms and dynamic interferers, [Dietzen, Doclo, Moonen & van Waterschoot (*IEEE/ACM TASLP*, 2020)](https://doi.org/10.1109/TASLP.2020.2966869) introduced the **Integrated Sidelobe Cancellation and Linear Prediction Kalman Filter (ISCLP-KF)**, embedding a Generalized Sidelobe Canceler (GSC; [Chapter 5 §5.6](05_beamforming.md#sec-5-6)) and Multi-Channel Linear Prediction (MCLP) inside one augmented Kalman filter (unrelated to acoustic echo cancellation).
@@ -1123,13 +1197,13 @@ For online tracking of time-varying rooms and dynamic interferers, [Dietzen, Doc
 
 #### Teaching Implementation and Diagnostic Probes
 
-Module [`codes/chapters/ch07/core/dereverberation.py`](../codes/chapters/ch07/core/dereverberation.py) provides pure-NumPy offline mono and multichannel WPE in `offline_wpe()`. Accepting `(F, T)` or `(F, M, T)` complex STFT tensors and returning matching shapes, it implements guard delay $\Delta$, lag-major multichannel stacking, spherical shared power updates, relative loading, and conjugated prediction.
+Our [Chapter 7 offline WPE core module](../codes/chapters/ch07/core/dereverberation.py) provides pure-NumPy mono and multichannel WPE in `offline_wpe()`. Accepting `(F, T)` or `(F, M, T)` complex STFT tensors and returning matching shapes, it implements guard delay $\Delta$, lag-major multichannel stacking, spherical shared power updates, relative loading, and conjugated prediction.
 
 Each bin scales losslessly by peak magnitude before solving and restores scale at output, safely bypassing `taps=0`, zero iterations, insufficient frames, and silent zero bins. Parameter `power_context` sets the variance smoothing radius (`0` for instantaneous; `2` for centered $5$-frame averaging as in Figure 20), and `return_diagnostics=True` reports solver mode (`normal` vs. `design_lstsq`), numerical rank, condition number, and fallback counts.
 
-> **Scope and Reproduction Note**: The playable audio clips in this chapter (`ch07/audio/` sparse echoes, `ch07/mint_audio/` known-path inversion in E07-17, and `ch07/delay_audio/` propagation offsets in E07-19) are deterministic synthetic benchmarks exported at shared gain to isolate individual physical mechanisms rather than real conference-room recordings or industrial rankings. Reproduce or verify them read-only via `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments`, `.venv/bin/python -m codes.chapters.ch07.examples.mint_teaching_demo --check`, and `.venv/bin/python -m codes.chapters.ch07.examples.generate_delay_audio --check`; full manifests and source walkthroughs live in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe) and [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#101-offline-wpe-on-sparse-echoes-and-predictable-target-counterexample-main-manifest-7-wavs-e07-01e07-03-e07-13).
+Alongside the real speech clinic in [§7.1 (Group G06)](#sec-7-1), the sparse-echo clips below and the exercise sets in E07-17 and E07-19 are deterministic synthetic benchmarks exported at shared gain to isolate individual physical mechanisms. Reproduce or verify them read-only via `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments`, `.venv/bin/python -m codes.chapters.ch07.examples.mint_teaching_demo --check`, and `.venv/bin/python -m codes.chapters.ch07.examples.generate_delay_audio --check`; full manifests and source walkthroughs live in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe) and [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#101-offline-wpe-on-sparse-echoes-and-predictable-target-counterexample-main-manifest-7-wavs-e07-01e07-03-e07-13).
 
-Listen directly to three $2.25\ \mathrm{s}$, $16\ \mathrm{kHz}$ mono sparse-echo comparison clips (lower volume before playback; metadata in the [main audio manifest](../codes/chapters/ch00/audio/MANIFEST.json)):
+Listen directly to three $2.25\ \mathrm{s}$, $16\ \mathrm{kHz}$ mono sparse-echo synthetic comparison clips (lower volume before playback; metadata in the [main audio manifest](../codes/chapters/ch00/audio/MANIFEST.json)):
 
 - [Dry anechoic reference](../codes/chapters/ch07/audio/wpe_dry.wav)
 - [Observation with sparse echo tail](../codes/chapters/ch07/audio/wpe_reverberant.wav)
@@ -1143,7 +1217,7 @@ All four valid frames $n=2,3,4,5$ share regressor $[1,1]^\top$, forming rank-$1$
 
 Run the Chapters 6–9 baseline suite via `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines`.
 
-Source entry points, tensor axis conventions, and pre-porting checks for production open-source implementations—including `nara-wpe` batch/online APIs, ESPnet `DNN-WPE`/WPD, and GPU-accelerated WPE—are cataloged in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe). Scripts verifying double-precision offline parity, frame-online state persistence, and zero-lookahead future-perturbation causality against pinned `nara-wpe 0.0.11` are documented in the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md) and [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json).
+Source entry points, tensor axis conventions, and pre-porting checks for production open-source implementations—including `nara-wpe` batch/online APIs, ESPnet `DNN-WPE`/WPD, and GPU-accelerated WPE—are cataloged in the [WPE Source Research Manual](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md#wpe). Scripts verifying double-precision offline parity, frame-online state persistence, and zero-lookahead future-perturbation causality against pinned `nara-wpe 0.0.11` are documented in the [Source Reproduction Manual](../codes/chapters/ch00/research_en/04_source_reproduction.md) and the [upstream source lock table](../codes/chapters/ch00/SOURCES.lock.json).
 
 <a name="sec-7-8"></a>
 
@@ -1151,9 +1225,9 @@ Source entry points, tensor axis conventions, and pre-porting checks for product
 
 #### Frame Timestamps, Window Support, and Algorithmic Latency
 
-Tuning starts by converting dimensionless frame counts $\Delta,K$ into milliseconds (ms). With STFT hop $H\ \mathrm{ms}$, the **frame-onset offset** between newest predictor frame $t-\Delta$ and current frame $t$ is $\Delta H$; across $K$ taps from $t-\Delta$ down to $t-(\Delta+K-1)$, the oldest onset lags by $(\Delta+K-1)H$ (the $-1$ accounts for tap $1$ at $t-\Delta$).
+Tuning starts by converting dimensionless frame counts $\Delta,K$ into milliseconds (ms). With STFT hop $H\ \mathrm{ms}$, the **frame-onset offset** between newest predictor frame $n-\Delta$ and current frame $n$ is $\Delta H$; across $K$ taps from $n-\Delta$ down to $n-(\Delta+K-1)$, the oldest onset lags by $(\Delta+K-1)H$ (the $-1$ accounts for tap $1$ at $n-\Delta$).
 
-Figure 20 uses $16\ \mathrm{kHz}$ samples, a $512$-sample ($32\ \mathrm{ms}$) window and a $128$-sample ($8\ \mathrm{ms}$) hop. With $\Delta=6$ and $K=10$, the prediction reads frames $t-6$ through $t-15$, whose windows start $48$–$120\ \mathrm{ms}$ before the current window. These are frame-onset lags. Use Figure 20's component-level measures and voiced segments to check how much of the target remains.
+Figure 20 uses $16\ \mathrm{kHz}$ samples, a $512$-sample ($32\ \mathrm{ms}$) window and a $128$-sample ($8\ \mathrm{ms}$) hop. With $\Delta=6$ and $K=10$, the prediction reads frames $n-6$ through $n-15$, whose windows start $48$–$120\ \mathrm{ms}$ before the current window. These are frame-onset lags. Use Figure 20's component-level measures and voiced segments to check how much of the target remains.
 
 Keep two often-confused timing concepts separate:
 
@@ -1250,7 +1324,7 @@ Pre-release sign-off should jointly check current-frame leakage, active-speech f
 | **Core Foundations & Derivations** | `E07-01`–`E07-11` | Frame indexing, conjugation, loading, batch non-causality, WPD & Schur check, shared variance, complex normal equations, power flooring/smoothing, permutation invariance, RLS batch equivalence (§7.1–§7.6) |
 | **★ Advanced Diagnostics & Extensions** | `E07-12`–`E07-21` | Joint vs. stage loading gap, pure-tone self-cancellation, real cepstrum phase ambiguity, QR/SVD conditioning, MINT noise trade-off & audio (§7.6 Fig. 54), $T_{60}$ decay, distributed timing (§7.8 Fig. 70), silence pop, AEC/NLP/WPE cascade & $K(f)$ budget |
 
-Run `.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_enhancement` for E07-01–E07-05 ([`exercises_enhancement.py`](../codes/chapters/ch00/cross_chapter/exercises_enhancement.py)); E07-06 lives in [`enhancement_step_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py), E07-07 in [`enhancement_structure_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py), and E07-08–E07-21 run via `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments`.
+Run `.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_enhancement` for E07-01–E07-05 ([cross-chapter enhancement exercises](../codes/chapters/ch00/cross_chapter/exercises_enhancement.py)); E07-06 lives in the [step-exercise module](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py), E07-07 in the [structure-exercise module](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py), and E07-08–E07-21 run via `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments`.
 
 <a id="e07-01"></a>
 
@@ -1315,7 +1389,7 @@ At a fixed bin/frame without temporal smoothing, let two-channel residuals be $E
 
 1. **Likelihood derivation**: Under $M$-D spherical proper complex Gaussian $\mathcal{CN}(\vec 0,\lambda\mathbf I_M)$, negative log-likelihood $M\ln\lambda+\sum_{m=1}^M|E_m|^2/\lambda$ in Eq. (7-16) is minimized at the arithmetic mean $\hat\lambda=\frac{1}{M}\sum_{m=1}^M|E_m|^2$.
 2. **Substitution**: $|1+\mathrm{j}|^2=2$ and $|2|^2=4$ give $\hat\lambda=(2+4)/2=3$ (independent channel variances would be $2$ and $4$).
-3. **Single-channel mismatch vs. global scaling**: Doubling channel $2$ alone ($[1+\mathrm{j},4]$) pushes $\hat\lambda$ to $(2+16)/2=9$; scaling all channels by $c=2$ scales $\hat\lambda$ by $|c|^2=4$ to $12$, canceling identically in normal equations (7-14) to leave $\mathbf G$ invariant, whereas per-channel gain mismatch skews frame weights ([`enhancement_step_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py)).
+3. **Single-channel mismatch vs. global scaling**: Doubling channel $2$ alone ($[1+\mathrm{j},4]$) pushes $\hat\lambda$ to $(2+16)/2=9$; scaling all channels by $c=2$ scales $\hat\lambda$ by $|c|^2=4$ to $12$, canceling identically in normal equations (7-14) to leave $\mathbf G$ invariant, whereas per-channel gain mismatch skews frame weights (see [step-exercise module](../codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py)).
 
 <a id="e07-07"></a>
 
@@ -1350,7 +1424,7 @@ Using [E07-05](#e07-05)'s $4\times 4$ matrix at fixed $\lambda_t>0$ and zero loa
 
 #### E07-08: Complex Weighted Solving and Orthogonality Under Diagonal Loading
 
-Exercises E07-08 through E07-21 run via `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` ([`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)).
+Exercises E07-08 through E07-21 run via `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` (see [Chapter 7 experiment runner](../codes/chapters/ch07/chapter07_experiments.py)).
 
 Two mics, $K=1,\Delta=3$, six frames ($n=0,\dots,5$). Leading frames $0,1,2$ are $[1,0]^\top,[0,1]^\top,[1,\mathrm{j}]^\top$; valid frames $3,4,5$ have mic-$1$ targets $0,-\mathrm{j}/2,3$ (mic $2$ all zero) with weights $w=[1,2,1]$. Solve for $2$-D $\vec g$ predicting mic $1$, and compare residuals and orthogonality with and without absolute loading $\varepsilon=1$.
 
@@ -1438,7 +1512,7 @@ Re-run §7.4's sequence $q=[1,2,1],X=[0.8,1.6,1],\lambda_t=1,\alpha=1/2,\varepsi
 
 2. **Causal output trace**: Post-update taps are $0.65,0.77,0.835714$, whereas Eq. (7-19) reads prior taps $0.5,0.65,0.77$ to emit $0.3$, $0.3$, and $0.23$.
 
-3. **Silence forgetting and inverse-matrix blowup**: Two zero frames decay $(R,r)$ to $(7/8,117/160)$ (frozen: $(7/2,117/40)$), whereas Eq. (7-20) RLS inverse recursion overflows double precision on zero input at step $13838$ ($\alpha=0.95$) and step $1024$ ($\alpha=0.5$; [`wpe_silence_boundary.py`](../codes/chapters/ch07/examples/wpe_silence_boundary.py); gating in [E07-20](#e07-20)).
+3. **Silence forgetting and inverse-matrix blowup**: Two zero frames decay $(R,r)$ to $(7/8,117/160)$ (frozen: $(7/2,117/40)$), whereas Eq. (7-20) RLS inverse recursion overflows double precision on zero input at step $13838$ ($\alpha=0.95$) and step $1024$ ($\alpha=0.5$; see [silence-boundary example](../codes/chapters/ch07/examples/wpe_silence_boundary.py); gating in [E07-20](#e07-20)).
 
 <a id="e07-12"></a>
 
@@ -1558,7 +1632,7 @@ In double precision, machine epsilon near $1.0$ is $\approx 2.22\times 10^{-16}\
 | `normal` | Rounded $\mathbf A^\top\mathbf A$ | $1$ | $\infty$ | $-2.5\times 10^{-19}\cdot[1,1]^\top$ |
 | `design_lstsq` | Direct design $\mathbf A$ | $2$ | $\approx 2\times 10^9$ | $[1,\ -1]^\top$ |
 
-Once squaring $10^{-9}\to 10^{-18}$ erases the perturbation inside $\mathbf A^\top\mathbf A$, even falling back to a pseudoinverse loses differential mode $[1,-1]^\top$. Direct QR/SVD on $\mathbf A$ in `design_lstsq` preserves $10^{-9}$ and recovers $[1,-1]^\top$ cleanly ([`dereverberation.py`](../codes/chapters/ch07/core/dereverberation.py)).
+Once squaring $10^{-9}\to 10^{-18}$ erases the perturbation inside $\mathbf A^\top\mathbf A$, even falling back to a pseudoinverse loses differential mode $[1,-1]^\top$. Direct QR/SVD on $\mathbf A$ in `design_lstsq` preserves $10^{-9}$ and recovers $[1,-1]^\top$ cleanly (see [Chapter 7 offline WPE core](../codes/chapters/ch07/core/dereverberation.py)).
 
 <a id="e07-16"></a>
 
@@ -1636,7 +1710,7 @@ Reading back the published 16-bit quantized PCM samples (full records in the [au
 
 Listening confirms the trade-off immediately: at $|a-b|=0.01$, `mint_near_exact.wav` erases the echo yet buries the chord under $4901\times$-amplified hiss, while `mint_near_regularized.wav` leaves a gentle reflection and suppresses the hiss.
 
-The tiny gap between finite float MSE ($0.0008199$) and population expectation ($0.0008170$) comes from nonzero finite-sample cross-means over $27200$ samples (implementation in [`mint_teaching.py`](../codes/chapters/ch07/core/mint_teaching.py); check command in §7.7 note box).
+The tiny gap between finite float MSE ($0.0008199$) and population expectation ($0.0008170$) comes from nonzero finite-sample cross-means over $27200$ samples (implementation in the [MINT teaching module](../codes/chapters/ch07/core/mint_teaching.py); check command in §7.7).
 
 <a id="e07-18"></a>
 
@@ -1688,7 +1762,7 @@ Tabulating reference target $y_t=s[t-3]$ and both auxiliary regressors:
 | $9$ | $6$ | $0$ | $0$ | $0$ |
 
 - **Uniform delay ($\Delta_m=3$)**: Source separation collapses to $b_m=0$, making $\vec q=[0,1,0,0]^\top$ coincide with $\vec y$. Equation (7-39) gives $R=1,r=1,g=1$ and $\vec e=\vec 0$—erasing $100\%$ of the direct arrival;
-- **Aligned delay ($\Delta_m=6$)**: Restores $b_m=3$, shifting $\vec q=[1,0,0,0]^\top$ clear of $\vec y$ to give $R=1,r=0,g=0$ and intact target $[0,1,0,0]^\top$ (periodic tones matching the guard period still self-cancel as in [E07-13](#e07-13); [`prediction_delays.py`](../codes/chapters/ch07/core/prediction_delays.py)).
+- **Aligned delay ($\Delta_m=6$)**: Restores $b_m=3$, shifting $\vec q=[1,0,0,0]^\top$ clear of $\vec y$ to give $R=1,r=0,g=0$ and intact target $[0,1,0,0]^\top$ (periodic tones matching the guard period still self-cancel as in [E07-13](#e07-13); see [distributed-delay module](../codes/chapters/ch07/core/prediction_delays.py)).
 
 **Part 2 (Six PCM files)**: Each $128$-sample ($8\ \mathrm{ms}$, $0\le j<128$) pulse is defined by
 
@@ -1708,7 +1782,7 @@ All six WAVs pad the tail to $33024$ samples ($2.064\ \mathrm{s}$) at shared gai
 
 Over steady window $[1536,30720)$ ($19$ full periods, $29184$ samples), single-pulse energy is $\approx 0.238123$ and $38$ pulses total $\approx 9.048674$ (decoded 16-bit PCM mean-square power $\approx 3.1004\times 10^{-4}$).
 
-Uniform $q_{\mathrm c}\equiv x_{\mathrm{ref}}$ gives $g=1$ and zero residual, whereas aligned $q_{\mathrm a}$ has disjoint support ($g=0$) and preserves $x_{\mathrm{ref}}$ intact (full records in [`delay_audio/MANIFEST.json`](../codes/chapters/ch07/delay_audio/MANIFEST.json)):
+Uniform $q_{\mathrm c}\equiv x_{\mathrm{ref}}$ gives $g=1$ and zero residual, whereas aligned $q_{\mathrm a}$ has disjoint support ($g=0$) and preserves $x_{\mathrm{ref}}$ intact (full records in the [delay audio manifest](../codes/chapters/ch07/delay_audio/MANIFEST.json)):
 
 | Decoded 16-Bit PCM Residual File | Fitted Tap $g$ | Decoded PCM Mean-Square Power | Decoded PCM Relative Squared Error (NMSE) |
 |---|---:|---:|---:|
@@ -1721,7 +1795,7 @@ See Fig. 70 in [§7.8](#sec-7-8) for the three-panel source-time alignment, wave
 
 #### E07-20: Exponential Inverse-Covariance Windup, First-Syllable Pop, and Convex Diagonal Pullback in Online RLS-WPE
 
-Using $\mathbf\Psi_t=\mathbf R_t^{-1}$ from §7.4 Eqs. (7-20)–(7-21), initialize $\mathbf\Psi_0=\mathbf I_2$, $\vec g_0=[0.5,0]^\top$, and $\alpha=0.99$ (`E07-20` in [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)).
+Using $\mathbf\Psi_n=\mathbf R_n^{-1}$ from §7.4 Eqs. (7-20)–(7-21), initialize $\mathbf\Psi_0=\mathbf I_2$, $\vec g_0=[0.5,0]^\top$, and $\alpha=0.99$ (`E07-20` in the [Chapter 7 experiment runner](../codes/chapters/ch07/chapter07_experiments.py)).
 
 This exercise supplies the regressors directly to probe the sensitivity of the recovering filter. For a waveform emerging from complete silence with a positive prediction delay, the first returning frame would have zero history. Here we inject a small nonzero history as a perturbation. After $1000$ zero-silence frames ($8\ \mathrm{s}$ at $8\ \mathrm{ms}$ hop), speech resumes on frame $1001$ ($X_{1001}=1,\;\lambda_{1001}=1,\;\vec q_{1001}=[0.01,0]^\top$) and frame $1002$ receives a separately specified input ($X_{1002}=1,\;\vec q_{1002}=[1,0]^\top$). Compare opening-syllable residuals with and without Eq. (7-21) pullback, and verify two-step contraction from $\mathbf\Psi_0=\operatorname{diag}(4,2)$.
 
@@ -1755,7 +1829,7 @@ This exercise supplies the regressors directly to probe the sensitivity of the r
 
 #### E07-21: Linear AEC + WPE Cascade Identifiability, Pre-WPE NLP Failure Counterexample, and Band-Dependent K(f) Budgets
 
-This exercise has two parts (`E07-21` in [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)):
+This exercise has two parts (`E07-21` in the [Chapter 7 experiment runner](../codes/chapters/ch07/chapter07_experiments.py)):
 
 1. **Six-frame comparison of three AEC/NLP/WPE cascade orders**: Fix single bin, mono, $\Delta=2,K=2$, $\lambda_t\equiv 1$, zero loading, $\mathcal V=\{3,4,5\}$. Near-end early speech $S_{0:5}=[1,1,0,0,0,0]$ drives $\vec g_{\mathrm{true}}=[1/2,1/4]^\top$ to produce $Z_{0:5}=[1,1,1/2,3/4,1/2,1/2]$; far-end burst $U_{0:5}=[0,0,2,0,0,0]$ through $h_{\mathrm{aec}}=[1,1/2]$ yields echo $Y_{0:5}=[0,0,2,1,0,0]$ and mic $D_{0:5}=[1,1,5/2,7/4,1/2,1/2]$. Compare "Linear AEC $\to$ WPE", "Linear AEC $\to$ NLP ($\gamma_2=0$) $\to$ WPE", and "WPE $\to$ Linear AEC";
 2. **Band-dependent $K(f)$ budget**: For $M=8$, $F=257$, `complex128` ($B_c=16\ \mathrm{B}$), compare uniform $K=12$ against stepped orders ($65$ low $K=12$, $64$ mid $K=8$, $128$ high $K=4$) in RAM and $O(D^3)$ savings.
@@ -1823,4 +1897,4 @@ C_{\mathrm{chol}}&=\sum_{f=0}^{F-1}D(f)^3.
 
 ---
 
-> 📄 Page Info: 6 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 8 figures | [Back to Overview](00_overview.md)

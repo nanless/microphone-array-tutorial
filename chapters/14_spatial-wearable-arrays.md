@@ -31,20 +31,14 @@
 
 #### 本章的核心术语与先修路线
 
-本章集中出现的核心术语与缩写汇总如下表，阅读推导时可随时回查：
+本章不再在开头罗列长串缩写，而是把全章内容拆成**四幕递进剧情**，各术语将在首次出场时随物理场景逐一解释：
 
-| 缩写 | 中文名与英文全称 | 在本章中的作用 |
-|---|---|---|
-| FOA / HOA | 一阶 / 高阶全景声（First-Order / Higher-Order Ambisonics） | 用 $(N+1)^2$ 路球谐通道表征三维局部声场；一阶（$N=1$）含全向声压 $W$ 与三轴偶极 $X, Y, Z$ |
-| ACN | 全景声通道编号（Ambisonic Channel Number） | 按球谐阶次 $(l, m)$ 排列的标准通道顺序，一阶对应 $[W, Y, Z, X]^\top$ |
-| SN3D | 施密特半归一化三维球谐约定（Schmidt Semi-Normalized 3D） | 使零阶与一阶实球谐基函数峰值幅度统一为 $1$ 的标准幅度归一化 |
-| DirAC | 定向音频编码（Directional Audio Coding） | 从短时频域声压与振速估计瞬时波达方向及扩散度 $\psi$ 的参数化空间分析框架 |
-| BSM | 双耳信号匹配（Binaural Signal Matching） | 用任意几何可穿戴阵列线性逼近目标头相关传递函数（Head-Related Transfer Function，HRTF）的设计方法 |
-| MagLS | 幅度最小二乘（Magnitude Least-Squares） | 在高频放弃刚性相位拟合、通过交替相位投影优先保障方向幅度平滑的准则 |
-| IC | 耳间相干度（Interaural Coherence；亦称双耳相干度） | 衡量左右耳背景声场归一化互相关模长的感知指标，决定声像宽度与包围感 |
-| OE | 耳道闭塞效应（Occlusion Effect） | 耳塞封闭外耳道后，佩戴者自身发声经颅骨振动在耳道腔内激起低频声压增益的现象 |
+1. **第一幕（§14.2）：全景声采集与球谐编码**——从正方体隔角挑出四支胶囊组成正四面体，把原始四路拾音加减解耦成一阶全景声（FOA），并看清开球零陷与刚性球散射如何划定工作频带。
+2. **第二幕（§14.3～§14.4）：头部追踪旋转、声强分析与扬声器解码**——弄懂为何“头左转 $90^\circ$ 时必须乘转置逆矩阵 $\mathbf R^\top$”，用有功与无功声强区分直达声与混响扩散度（DirAC），再衔接多扬声器高阶全景声（HOA）解码。
+3. **第三幕（§14.5～§14.7）：智能眼镜与耳机的双耳匹配（BSM-MagLS）及耳外空间感**——看透高频硬凑相位为何逼出幅值塌陷，用圆周放宽的 MagLS 救回高频响应，并用参考混合 $\beta$ 把坍缩到头颅中央的背景声放回耳外。
+4. **第四幕（§14.8～§14.10）：抗风噪气骨融合与微秒级通透模式**——拆解毫米级湍流风噪为何被超指向差分越放越大，借气导与耳内/骨导跨模态接力稳住大风通话，并量化 $2\ \mathrm{ms}$ 通透延迟切出的“铁桶”梳状陷波。
 
-阅读本章前，建议先熟悉[第 1 章双耳听觉的三类定位线索](01_problem-definition.md#sec-1-2)、[第 2 章 §2.3 平面波与频域内积约定](02_basics-signal-model.md#sec-2-3)，以及[第 5 章 §5.4 MVDR](05_beamforming.md#sec-5-4)、[§5.5 LCMV 多约束](05_beamforming.md#sec-5-5)与[§5.8 球谐域波束形成](05_beamforming.md#sec-5-8)。三维坐标系与 Wirtinger 求导见[第 0 章 §0.1](00_math-foundations.md#sec-0-1)、[§0.4](00_math-foundations.md#sec-0-4)，旋转矩阵 $\mathrm{SO}(3)$ 与球谐预备见[附录 C §18.1](18_appendix-advanced-math.md#sec-18-1)、[§18.6](18_appendix-advanced-math.md#sec-18-6)与[附录 A](16_appendix-symbols-math.md)。
+首次阅读本章，建议先打开交互实验页[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html)，亲手拖动通透延迟滑块与头部偏航角，直接听出 $2\ \mathrm{ms}$ 梳状滤波和逆旋转锁定的差别。先修基础可按需回查[第 1 章 §1.2 双耳线索](01_problem-definition.md#sec-1-2)、[第 2 章 §2.3 平面波模型](02_basics-signal-model.md#sec-2-3)、[第 5 章 §5.4～§5.5 波束形成](05_beamforming.md#sec-5-4)以及[第 0 章 §0.1/§0.4](00_math-foundations.md#sec-0-1)；三维旋转与球谐推导见[附录 C §18.1](18_appendix-advanced-math.md#sec-18-1)与[§18.6](18_appendix-advanced-math.md#sec-18-6)。
 
 全章严格沿用本书前向傅里叶核 $e^{-\mathrm{j}2\pi f t}$ 以及共轭内积滤波器输出 $y = \vec w^H \vec x$。该核对应正频率复相量时间因子 $e^{+\mathrm{j}\omega t}$，其中角频率 $\omega = 2\pi f$，声波波数 $\kappa = \omega / c$。
 
@@ -52,7 +46,7 @@
 
 ### 14.2 一阶 Ambisonics（FOA）与正四面体阵列编码
 
-#### 球面角、一阶实球谐基与 SN3D / ACN 通道约定
+#### 球面角、一阶实球谐基与 SN3D / ACN 通道约定 [★★★ 专题深化]
 
 进入三维空间声场采集前，先对照三种常见的三维坐标系，理清听者局部坐标与前文平面阵列正横（broadside）零点的换算关系（直观三维几何图示见[第 0 章 §0.1 图 88](00_math-foundations.md#sec-0-1)）：
 
@@ -157,7 +151,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 
 #### 正四面体 A-format 到 B-format 的精确转换矩阵
 
-物理上无法把四个偶极传感器毫无体积地塞进同一个几何点，工程上最经典的紧凑三维采集结构是**正四面体麦克风阵（Tetrahedral Array）**。在单位立方体的八个顶点中交替选取四个不相邻顶点，即可构成内接于球面的正四面体。
+物理上无法把四个偶极传感器毫无体积地塞进同一个几何点，工程上最经典的紧凑三维采集结构是**正四面体麦克风阵（Tetrahedral Array）**。理解它的几何秘诀只需想象一个正方体：在八个顶点中**隔角挑出四个互不相邻的角**，它们天然撑出一个正四面体。
 
 按行业习惯将四支胶囊的朝向单位向量依次排为前左上 FLU、前右下 FRD、后左下 BLD、后右上 BRU（统称 **A-format** 原始四通道），拼成方向矩阵 $\mathbf U \in \mathbb{R}^{4 \times 3}$：
 
@@ -172,7 +166,7 @@ $$\begin{aligned}
 \end{bmatrix}.
 \end{aligned}\tag{14-3}$$
 
-算两步内积就能看清正四面体的对称性：第一，$\mathbf U$ 每列都有两个 $+1$ 和两个 $-1$，故四支胶囊方向之和严格为零向量 $\vec 1_4^\top \mathbf U = \vec 0^\top$；第二，任意两列逐元素相乘后仍是两个 $+1$ 加两个 $-1$，彼此严格正交，而每列自身平方和为 $4/3$，即满足各向同性恒等式 $\mathbf U^\top \mathbf U = \frac{4}{3}\mathbf I_3$。
+这种“隔角挑四点”的排法带来极简的**加减解耦**效果（见图 171(a)）：沿 $x, y, z$ 任意一轴看，四支胶囊都恰好是“两正两负”，全加起来时前后左右上下全部抵消，只剩全向声压 $W$；反过来把前两支减后两支时，全向声压与左右上下同时抵消，干干净净分离出前后分量 $X$。代数上这两件事对应 $\vec 1_4^\top \mathbf U = \vec 0^\top$ 与 $\mathbf U^\top \mathbf U = \frac{4}{3}\mathbf I_3$。
 
 先考察低频共点近似下的指向性胶囊模型。设第 $q$ 支胶囊（$q = 1, 2, 3, 4$）为一阶心形族传感器，混合系数为 $\alpha \in (0, 1)$（标准心形取 $\alpha = 1/2$）。对来自 $\vec n_{\mathrm{src}}$、中心声压为 $p$ 的平面波，其响应等于全向项 $(1 - \alpha)p$ 与方向项 $\alpha(\vec u_q^\top\vec n_{\mathrm{src}})p$ 之和，写成向量 $\vec a = [a_1, a_2, a_3, a_4]^\top$ 为：
 
@@ -203,7 +197,13 @@ g_1 & -g_1 & -g_1 & g_1
 
 做一次退化极限自检就能看清这一模型的物理边界：当 $\alpha \to 0$（四支全向麦重合在同一点）时，$g_1 \to \infty$，系统失去空间梯度可观测性；当 $\alpha \to 1$（四支纯 8 字形偶极麦）时，$g_W \to \infty$，四个偶极子相加恒为零，无法恢复全向声压 $W$。
 
-#### 开球与刚性球径向模态权重及 $\kappa R = \pi$ 禁频零陷
+![图171：正四面体一阶 Ambisonics 编码与球面阵列径向均衡机制](../figures/fig171_tetrahedron_foa_open_rigid_eq.png)
+
+读图 171 可把正四面体编码与下文球面径向均衡一并看清：**子图 (a)** 直观画出立方体隔角挑出的 FLU / FRD / BLD / BRU 四个顶点，底部列出 A-format 到 B-format 的四条加减正交解耦式。
+
+**子图 (b)** 横轴为无量纲波数半径 $\kappa R = 2\pi f R / c$：红色虚线暴露出开球零阶在 $\kappa R = \pi$ 处的深零陷；蓝色与紫色实线展示刚性球散射不仅消除零陷，还把低频一阶灵敏度抬高约 $+3.5\ \mathrm{dB}$；绿色实线 Tikhonov 径向均衡（$\lambda_{\mathrm{reg}} = 0.05$）把低频逆增益封顶在 $+20\ \mathrm{dB}$，防止无正则逆滤波（灰点线）把底噪放爆。
+
+#### 开球与刚性球径向模态权重及 $\kappa R = \pi$ 禁频零陷 [★★ 进阶选读]
 
 真实四面体阵列的四支胶囊分布在半径 $R > 0$ 的球面上而非几何同一点。若在半径为 $R$ 的假想透声球面（**开球阵列**，Open Sphere）上布置全向声压麦克风，来自 $\vec n_{\mathrm{src}}$ 的单位平面波 $p(R,\Omega) = e^{+\mathrm{j}\kappa R\,\vec n_{\mathrm{src}}^\top\vec u(\Omega)}$ 可按雅可比—安格尔级数展开为 $\sum_{l=0}^{\infty}(2l+1)\mathrm{j}^l j_l(\kappa R)P_l(\vec n_{\mathrm{src}}^\top\vec u)$。
 
@@ -233,25 +233,25 @@ b_1^{\mathrm{open}}(\kappa R)
 
 我们用一个小算例把泄漏直接算出来。取水平面 $\theta = 45^\circ$、$\phi = 0^\circ$ 的单位平面波 $\vec n_{\mathrm{src}} = [1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$，代入式(14-3)算得四胶囊方向投影为 $\mathbf U\vec n_{\mathrm{src}} = [\sqrt{2/3}, 0, 0, -\sqrt{2/3}]^\top$。
 
-记 $\psi_0 = \kappa R\sqrt{2/3}$，四胶囊开球声压为 $[e^{+\mathrm{j}\psi_0}, 1, 1, e^{-\mathrm{j}\psi_0}]^\top$。将其代入离散求积 $\frac{1}{4}\mathbf U^\top\vec p$ 并利用欧拉公式化简：
+记四面体斜向相移 $\phi_0 = \kappa R\sqrt{2/3}$，四胶囊开球声压为 $[e^{+\mathrm{j}\phi_0}, 1, 1, e^{-\mathrm{j}\phi_0}]^\top$。将其代入离散求积 $\frac{1}{4}\mathbf U^\top\vec p$ 并利用欧拉公式化简：
 
 $$\begin{aligned}
-X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}+1-1-e^{-\mathrm{j}\psi_0}\bigr)
+X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\phi_0}+1-1-e^{-\mathrm{j}\phi_0}\bigr)
 =\frac{\mathrm{j}}{2\sqrt{3}}\sin\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right),\\
-Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}-1-1+e^{-\mathrm{j}\psi_0}\bigr)
+Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\phi_0}-1-1+e^{-\mathrm{j}\phi_0}\bigr)
 =\frac{1}{2\sqrt{3}}\!\left[\cos\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right)-1\right],\\
-\frac{|Z|}{|X|}&=\frac{1-\cos\psi_0}{|\sin\psi_0|}
-=\left|\tan\!\left(\frac{\psi_0}{2}\right)\right|
-=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\psi_0 \ne 0.
+\frac{|Z|}{|X|}&=\frac{1-\cos\phi_0}{|\sin\phi_0|}
+=\left|\tan\!\left(\frac{\phi_0}{2}\right)\right|
+=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\phi_0 \ne 0.
 \end{aligned}$$
 
 当 $X=0$ 时，泄漏比无定义，应分别报告两路幅值。理想的垂直通道 $Z$ 应为零。实际四点投影在 $\kappa R = 0.5$ 时已出现 $|Z|/|X| \approx 20.70\%$ 的虚假泄漏，到 $\kappa R = 1.0$ 时升至 $43.26\%$。实际商用四面体麦克风常采用心形（而非全向）胶囊，其径向响应结合了单极与径向梯度项，改变了式(14-6)的模态权重，也缓解了开球在 $\kappa R = \pi$ 处的全向零陷。
 
 式(14-6)揭示了球面阵列的两道核心物理边界：开球零阶的第一个正频率零陷（$\kappa R = \pi$）以及低频模态衰减引发的白噪声放大（径向曲线对比见[附录 C §18.6.3 图 89](18_appendix-advanced-math.md#sec-18-6-3)）。下面逐一拆透刚性球散射消零与 Tikhonov 径向均衡两项机制。
 
-先看刚性球如何根除开球零陷。当声波半波长等于开球半径、即 $\kappa R = \pi$（$f_{\mathrm{null}} = \frac{c}{2R}$）时，$\sin(\pi) = 0$ 使 $b_0^{\mathrm{open}}(\pi) = 0$，球面声压积分正负抵消。结合[附录 C §18.6.2 式(18-19)](18_appendix-advanced-math.md#sec-18-6-2)，球坐标亥姆霍兹方程的径向解由原点有限的球贝塞尔函数 $j_l(\kappa r)$ 与向外辐射的第二类球汉克尔函数 $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ 组成。
+先看物理直觉再做推导：开球零陷之所以发生在 $\kappa R = \pi$，是因为此时**球面直径 $2R$ 恰好等于一整段波长 $\lambda$**。声波穿透假想透明球面时，迎波面、赤道带与背波面正好排满一整个正负周期，把整球声压加在一起恰好正负抵消为零。如果换成实心硬球（刚性球），声波无法穿透球心，而是在硬表面激起向外绕射的散射波，破坏了透明球面上的正负对称抵消，从而把所有零陷彻底填平（对照图 171(b)）。
 
-开球不改变入射波。单位平面波在球面各处的声压幅值都是 $1$，只是相位随位置变化。$\kappa R=\pi$ 时，球面平均后的零阶系数恰好抵消。刚性球要求表面法向振速为零，因此出现向外散射场。下面分别计算各阶径向系数，检查这些系数是否有零点。
+结合[附录 C §18.6.2 式(18-19)](18_appendix-advanced-math.md#sec-18-6-2)，球坐标亥姆霍兹方程的径向解由原点有限的球贝塞尔函数 $j_l(\kappa r)$ 与向外辐射的第二类球汉克尔函数 $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ 组成。下面分别计算刚性球各阶径向系数，验证为何不再出现零点。
 
 具体来看，在球外区域 $r \ge R$，将单位平面波的第 $(l, m)$ 阶总声压写成入射波与未知散射系数 $c_l$ 的叠加（先采用与[附录 C §18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[第 5 章 §5.8](05_beamforming.md#sec-5-8) 相同的标准正交 $4\pi$ 口径）：
 
@@ -393,9 +393,9 @@ $$\mathbf D_{\mathrm{HOA}} = \operatorname{blkdiag}\bigl(1, \mathbf D^{(1)}, \ld
 
 #### 声场主动旋转与佩戴者头部追踪逆旋转
 
-在 XR 头显与空间音频耳机中，最容易写反的符号是**“把虚拟声源主动转过去”与“佩戴者自己扭了头”之间的转置逆关系**。用一个极简例子就能算清：假设世界坐标系正前方 $+x$ 处（$\vec n_{\mathrm{world}} = [1, 0, 0]^\top$）站着一位静止不动的演讲者，其世界系 FOA 向量为 $[1, 1, 0, 0]^\top$。
+在 XR 头显与空间音频耳机中，最容易写反的符号是**“把虚拟声源主动转过去”与“佩戴者自己扭了头”之间的转置逆关系**。用客厅看电视的日常画面一秒就能想通：假设正前方 $+x_w$ 处（$\vec n_{\mathrm{world}} = [1, 0, 0]^\top$）摆着一台静止的电视，世界系 FOA 向量为 $[1, 1, 0, 0]^\top$。
 
-现在佩戴者把头向左偏航转过 $\phi_z = +90^\circ$，鼻尖从世界 $+x$ 转向世界 $+y$，右耳朝向世界 $+x$。站在佩戴者的头部局部坐标系看，原本在世界 $+x$ 处的演讲者此刻位于佩戴者**正右方**，即头部坐标系的 $-y_{\mathrm{head}}$ 方向（$\vec n_{\mathrm{head}} = [0, -1, 0]^\top$）。因此当头部姿态相对世界系旋转了 $\mathbf R_{\mathrm{head}} = \mathbf R_{\mathrm{scene}}$ 时，将世界固定声场映射到头部坐标系的矩阵必须是其**逆矩阵（正交转置）** $\mathbf R_{\mathrm{head}}^\top$：
+当你把头向左偏航转过 $\phi_z = +90^\circ$ 时，鼻尖转到了世界 $+y_w$，你的**右耳正好对准了电视**。站在头部局部坐标系里看，电视相对你跑到正右方 $-y_{\mathrm{head}}$（$\vec n_{\mathrm{head}} = [0, -1, 0]^\top$），也就是顺时针转了 $-90^\circ$。因此当头部姿态相对世界系旋转了 $\mathbf R_{\mathrm{head}} = \mathbf R_{\mathrm{scene}}$ 时，将世界固定声场映射到头部坐标系的矩阵必须是其**逆矩阵（正交转置）** $\mathbf R_{\mathrm{head}}^\top$：
 
 $$\vec b_{\mathrm{head}}
 =\begin{bmatrix}
@@ -404,7 +404,11 @@ $$\vec b_{\mathrm{head}}
 \end{bmatrix}\vec b_{\mathrm{world}}.
 \tag{14-9}$$
 
-一旦代码漏掉式(14-9)旋转块的转置 $^\top$，就会把世界 $+x$ 声源错映射到头部 $+y$（左侧），而正确位置是 $-y$（右侧），两者相差 $180^\circ$，导致左右方位颠倒（见[E14-03](#e14-03)）。
+一旦代码漏掉式(14-9)旋转块的转置 $^\top$，就会把电视错映射到头部 $+y_{\mathrm{head}}$（左耳），与正确右耳位置相差 $180^\circ$，头越往左转声音越往左跑（见[E14-03](#e14-03)）。
+
+![图172：Ambisonics 头部追踪稳定渲染：为何必须施加逆旋转矩阵 R^T](../figures/fig172_ambisonic_head_tracking_rt.png)
+
+读图 172 可把这一常见工程漏洞看得一清二楚：**子图 (a)** 展示物理真相（电视在 $+x_w$ 不动，头左转 $+90^\circ$ 后右耳正对电视）；**子图 (b)** 施加正确逆旋转 $\mathbf R^\top$，虚拟声像稳稳锚定在右耳；**子图 (c)** 演示漏写转置误用 $\mathbf R$ 的后果——声像瞬间反跑 $180^\circ$ 跳到左耳。读者可打开[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html)切换偏航角亲自验证。
 
 把旋转后的声场送入双耳头相关冲激响应（HRIR）卷积渲染前，还需核对两项工程边界：第一，校验 `SOFA`（AES69-2022）测量文件的球面或笛卡尔坐标属性及双耳极性，防止角度被误读为米制坐标或左右耳颠倒；第二，将姿态传感、无线传输与音频缓冲构成的“动作到声音（Motion-to-Sound）”总延迟压在动态感知容限内，否则快速转头时的角度滞后会破坏声像世界锁定感（定量核算见 [E14-15](#e14-15)）。
 
@@ -431,7 +435,7 @@ $$\begin{aligned}
 
 式(14-10)厘清了声学文献中最容易混淆的两组正负号：物理质点振速 $\vec u$ 与声压同相时指向**声能流传播方向** $\vec d_{\mathrm{prop}}$，而 FOA 的 $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ 指向**声源所在方向** $\vec n_{\mathrm{src}} = -\vec d_{\mathrm{prop}}$。
 
-定义复声强 $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$，其实部为**时间平均有功声强（Active Intensity）** $\vec I_a$，虚部为来回吞吐而不做净传输的**无功声强（Reactive Intensity）** $\vec I_r$；再将势能密度与动能密度相加，写出**时间平均总声能密度** $E$：
+定义复声强 $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$，可以借水流直觉分开它的实部与虚部：**时间平均有功声强（Active Intensity）** $\vec I_a$ 像稳定向下游奔流的河水，把声能实实在在从声源运往远处；**无功声强（Reactive Intensity）** $\vec I_r$ 则像澡盆里来回晃荡的浪花，局部水体起伏很剧烈，却没有任何净水量流到盆外。再将势能密度与动能密度相加，写出**时间平均总声能密度** $E$：
 
 $$\begin{aligned}
 \vec I_a&=\frac{1}{2}\operatorname{Re}\{p^*\vec u\},\\
@@ -445,7 +449,7 @@ E&=\frac{|p|^2}{4\rho_0 c^2}+\frac{\rho_0\|\vec u\|_2^2}{4}.
 
 记时间平均有功声强为 $\bar{\vec I}_a = \mathbb{E}[\vec I_a]$，只要 $\|\bar{\vec I}_a\|_2 > 0$，指向声源的单位波达方向即为 $\hat{\vec n}_{\mathrm{DOA}} = -\bar{\vec I}_a / \|\bar{\vec I}_a\|_2$。
 
-#### 扩散度 $\psi \in [0, 1]$ 的严格界证明
+#### 扩散度 $\psi \in [0, 1]$ 的严格界证明 [★★ 进阶选读]
 
 在房间混响、驻波或多源干涉场中，一部分声能原地来回振荡或相互抵消，净输运速率 $\|\mathbb{E}[\vec I_a]\|_2$ 低于理论上限 $c\,\mathbb{E}[E]$。据此定义无量纲**声场扩散度（Diffuseness）** $\psi$：
 
@@ -533,9 +537,11 @@ $$\psi
 - **子图 (c) 直达扩散声能比（DDR）映射**：横轴为 $\mathrm{DDR} = 10\log_{10}(E_{\mathrm{dir}}/E_{\mathrm{diff}})$（范围 $-15$～$+20\ \mathrm{dB}$），纵轴为统计扩散度 $\psi$。绿色实线绘出 $\psi = 1/(1 + \mathrm{DDR}_{\mathrm{lin}})$，竖向点线标出 $\mathrm{DDR} = 0\ \mathrm{dB}$ 时 $\psi = 0.5$ 的分界点。注意这里的声能比 $\mathrm{DDR}$ 区别于[第 2 章 §2.4.3](02_basics-signal-model.md#sec-2-4-3)按冲激响应早晚时段积分定义的直达混响比 $\mathrm{DRR}$。
 - **子图 (d) 开球四面体阵列径向模态幅度**：横轴为无量纲波数孔径积 $\kappa R \in [0.05, 4.5]$，纵轴为开球径向模态幅度增益 $|b_l(\kappa R)|$。蓝色实线 $|b_0(\kappa R)|$ 从直流 $1.0$ 回落并在红色点线 $\kappa R = \pi$ 处跌入零点；橙色虚线 $|b_1(\kappa R)|$ 在低频趋零、在 $\kappa R \approx 2.08$ 处达峰约 $0.436$，随后在 $\kappa R \approx 4.493$（$\tan(\kappa R) = \kappa R$）跌入首个偶极零点，框定了紧凑球阵的有效工作频段。
 
-#### 高阶全景声（HOA）扬声器解码与双频段 $\max\text{-}r_E$ 权重
+#### 高阶全景声（HOA）扬声器解码与双频段 $\max\text{-}r_E$ 权重 [★★ 进阶选读]
 
-在多扬声器阵列重放中，参数化 DirAC 常与线性全景声解码配合使用（完整理论见 Zotter 与 Frank 2019 年专著）。设 $L$ 支扬声器位于单位方向 $\{\vec u_\ell\}_{\ell=1}^L$、实馈送增益向量为 $\vec d = [d_1, \ldots, d_L]^\top$，$N$ 阶 HOA 扬声器球谐采样矩阵记为 $\mathbf Y_L \in \mathbb{R}^{L \times K}$（通道数 $K = (N+1)^2$）。面对从均匀球面到不规则影院的各类排布，工程中形成了四类代表性线性解码矩阵 $\mathbf D \in \mathbb{R}^{L \times K}$：
+从上一小节看到，单主方向参数化模型（DirAC）在两个等响说话人同时发声时会坍缩出幻象方向或把声音错判成纯混响。当录音棚、影院或穹顶多扬声器系统需要同时忠实回放多声源与复杂声场、而又不想依赖时变 DOA 判决时，工程上便走向另一条线性路径——**高阶全景声（HOA）多扬声器解码**：用固定矩阵 $\mathbf D$ 把 $K = (N+1)^2$ 路球谐通道直接分配到四周 $L$ 支物理扬声器上（完整理论见 Zotter 与 Frank 2019 年专著）。
+
+设 $L$ 支扬声器位于单位方向 $\{\vec u_\ell\}_{\ell=1}^L$、实馈送增益向量为 $\vec d = [d_1, \ldots, d_L]^\top$，$N$ 阶 HOA 扬声器球谐采样矩阵记为 $\mathbf Y_L \in \mathbb{R}^{L \times K}$。面对从均匀球面到不规则影院的各类排布，工程中形成了四类代表性线性解码矩阵 $\mathbf D \in \mathbb{R}^{L \times K}$：
 
 | 解码器 | 核心公式（N3D 口径） | 适用扬声器布局 | 优势与局限 |
 |---|---|---|---|
@@ -649,13 +655,13 @@ $$\begin{aligned}
 
 #### 复数最小二乘（BSM-LS）的正规方程推导
 
-引入非负方向求积权重对角阵 $\mathbf W_\Omega = \operatorname{diag}(w_{\Omega,1}, \ldots, w_{\Omega,Q})$（用于补偿球面非均匀网格面积或加权正前方视野）以及抑制自噪声放大的 Tikhonov 正则化系数 $\lambda \ge 0$，构造**复数最小二乘双耳信号匹配（BSM-LS）**代价函数：
+引入非负方向求积权重对角阵 $\mathbf W_\Omega = \operatorname{diag}(w_{\Omega,1}, \ldots, w_{\Omega,Q})$（用于补偿球面非均匀网格面积或加权正前方视野）以及遵循全书 N6 规范的绝对对角加载系数 $\varepsilon \ge 0$（抑制自噪声放大，避免与前文波长 $\lambda$ 撞号），构造**复数最小二乘双耳信号匹配（BSM-LS）**代价函数：
 
 $$\begin{aligned}
 J_{\mathrm{LS}}(\vec w_e)
 &=\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)^H
 \mathbf W_\Omega\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)\\
-&\quad+\lambda\|\vec w_e\|_2^2.
+&\quad+\varepsilon\|\vec w_e\|_2^2.
 \end{aligned}\tag{14-15}$$
 
 将式(14-15)完全展开为关于 $\vec w_e$ 和 $\vec w_e^H$ 的二次型：
@@ -663,7 +669,7 @@ J_{\mathrm{LS}}(\vec w_e)
 $$\begin{aligned}
 J_{\mathrm{LS}}(\vec w_e)
 &=\vec w_e^H\bigl(\mathbf H\mathbf W_\Omega\mathbf H^H
-+\lambda\mathbf I_M\bigr)\vec w_e\\
++\varepsilon\mathbf I_M\bigr)\vec w_e\\
 &\quad-\vec w_e^H\mathbf H\mathbf W_\Omega\vec p_e^*
 -\vec p_e^\top\mathbf W_\Omega\mathbf H^H\vec w_e\\
 &\quad+\vec p_e^\top\mathbf W_\Omega\vec p_e^*.
@@ -672,19 +678,23 @@ J_{\mathrm{LS}}(\vec w_e)
 按[第 0 章 §0.4](00_math-foundations.md#sec-0-4)与[附录 A §16.3](16_appendix-symbols-math.md#sec-16-3)的 Wirtinger 复梯度法则，将 $\vec w_e$ 视为常数对共轭向量 $\vec w_e^*$ 求偏导，记加权 Gram 阵为 $\mathbf G = \mathbf H\mathbf W_\Omega\mathbf H^H$、右端向量为 $\vec b_e = \mathbf H\mathbf W_\Omega\vec p_e^*$：
 
 $$\frac{\partial J_{\mathrm{LS}}}{\partial \vec w_e^*}
-=(\mathbf G+\lambda\mathbf I_M)\vec w_e-\vec b_e=\vec 0.$$
+=(\mathbf G+\varepsilon\mathbf I_M)\vec w_e-\vec b_e=\vec 0.$$
 
-当正规矩阵 $\mathbf A = \mathbf G + \lambda\mathbf I_M$ 严格正定时，两边左乘 $\mathbf A^{-1}$ 得到唯一全局最优闭式解：
+当正规矩阵 $\mathbf A = \mathbf G + \varepsilon\mathbf I_M$ 严格正定时，两边左乘 $\mathbf A^{-1}$ 得到唯一全局最优闭式解：
 
 $$\begin{aligned}
 \mathbf A
-&=\mathbf G+\lambda\mathbf I_M,\\
+&=\mathbf G+\varepsilon\mathbf I_M,\\
 \vec w_{e,\mathrm{LS}}
 &=\mathbf A^{-1}\vec b_e
 =\mathbf A^{-1}\mathbf H\mathbf W_\Omega\vec p_e^*.
 \end{aligned}\tag{14-16}$$
 
-在约 $1.5\ \mathrm{kHz}$ 以下的中低频段，声波波长大于头宽，HRTF 相位跨方向变化平缓且人耳对低频 ITD 高度敏感，式(14-16)能够同时高精度还原相位差与幅度包络。然而一旦频率跨过 $1.5$～$2\ \mathrm{kHz}$，复数线性拟合就会出现严重的幅度塌陷。
+在约 $1.5\ \mathrm{kHz}$ 以下的中低频段，声波波长大于头宽，HRTF 相位跨方向变化平缓且人耳对低频 ITD 高度敏感，式(14-16)能够同时高精度还原相位差与幅度包络。然而一旦频率跨过 $1.5$～$2\ \mathrm{kHz}$，复数线性拟合就会出现严重的幅度塌陷（见图 173）。
+
+![图173：可穿戴双耳信号匹配：高频相位失配诱发的幅值坍缩与 MagLS 恢复几何](../figures/fig173_wearable_bsm_phase_collapse.png)
+
+读图 173 可提前看穿 §14.5 到 §14.6 的核心转折：**子图 (a)** 展示智能眼镜非规则微麦（镜框蓝点）远离耳道口 $p_{\mathrm{L}}, p_{\mathrm{R}}$，高频入射波经头颅散射在对侧形成 $-10$～$-20\ \mathrm{dB}$ 头影区且跨方向相位急剧缠绕；**子图 (b)** 在复平面中并排对比两种拟合策略——当固定复目标在 $-1$ 而低维阵列只能输出正实轴时，BSM-LS 宁可把幅值压到 $0$（误差 $1$ 远小于输出 $+1$ 时的误差 $4$），而 BSM-MagLS 把目标放宽为整条虚线圆周 $|z| = m_{e,q}$，将输出沿射线投影到圆周 $+1$，一举救回响度。
 
 还需关注目标声学模型自身的个体失配边界。式(14-14)假定目标耳响应 $\vec p_e$ 与佩戴者解剖结构一致；若直接套用 KEMAR 等标准人工头的非个性化 HRTF，水平左右方位虽可借 ITD/ILD 维持大致准确，但 $6$～$12\ \mathrm{kHz}$ 耳廓反射陷波频点会因耳廓形态差异而偏移，在等时差—等声级差的**混淆锥**上诱发**前后混淆**与**俯仰角坍缩**。为此，实用空间音频系统常将动态头部追踪（借转头时的 ITD 动态梯度解歧义）与 3D 耳廓扫描、人体测量近邻筛选或边界元（BEM）个性化建模结合起来。
 
@@ -707,13 +717,13 @@ $$\begin{aligned}
 
 为什么 BSM-LS 强行拟合复数相位，反而在高频段引起严重的幅度凹陷？根源在于自由度与孔径的悬殊对比：一副智能眼镜通常只有 $M = 4$ 支麦克风，却要拟合 $Q = 72$ 甚至数百个方向的 HRTF。当频率升至 $4\ \mathrm{kHz}$（波长约 $8.6\ \mathrm{cm}$）以上时，机身阵心与耳道口之间几厘米的位移会使目标耳响应 $p_e(\Omega_q)$ 的相位随方位快速旋转缠绕，低维的 $M$ 维阵列流形无法同时跟踪如此密集的高频相位变化。
 
-从复平面几何代价看原因更直观：设某方向目标响应为 $-1$（模长 $1$、相位 $180^\circ$），而低维子空间在该方向受限于几何约束只能输出正实数。如果输出 $+1$，复数距离平方 $|1 - (-1)|^2 = 4$；反之，若求解器直接**把该方向输出幅度压向 $0$**，复数距离平方 $|0 - (-1)|^2 = 1$ 立刻缩小到四分之一。于是 BSM-LS 为了降低复误差，在相位冲突方向挖出极深的幅度凹陷，听感上表现为音色空洞与高频缺失。
+从复平面几何代价看原因最直观（对照图 173(b)）：设某方向目标响应为 $-1$（模长 $1$、相位 $180^\circ$），而低维阵列在该方向受几何限制只能输出非负实数。如果强行输出幅度正确的 $+1$，反相误差平方高达 $|1 - (-1)|^2 = 4$；反之，如果求解器**干脆“闭嘴”输出 $0$**，复误差平方 $|0 - (-1)|^2 = 1$ 立刻降为四分之一。因此高频硬凑相位会逼着 BSM-LS 宁可输出 $0$ 也不愿反相输出 $+1$，在相位冲突方向挖出深凹陷，听起来高频发空发暗。
 
-心理声学的**双工理论（Duplex Theory）**给出了物理突破口：约 $1.5\ \mathrm{kHz}$ 是纯音精细结构 ITD 行为敏感度减弱的常用尺度（并非神经锁相能力的普遍截止频率），更高频段的定位主要依赖头影与耳廓散射决定的**双耳声级差（ILD）与单耳频谱包络幅度** $|p_e(\Omega_q)|$。
+心理声学的**双工理论（Duplex Theory）**给出了物理出路：约 $1.5\ \mathrm{kHz}$ 是纯音精细结构 ITD 行为敏感度减弱的常用尺度（并非神经锁相能力的普遍截止频率），更高频段的定位主要依赖头影与耳廓散射决定的**双耳声级差（ILD）与单耳频谱包络幅度** $|p_e(\Omega_q)|$。
 
-因此，在高频幅度拟合中可以把各方向目标相位释放为自由变量 $\vec\phi = [\phi_1,\ldots,\phi_Q]^\top \in (-\pi, \pi]^Q$，只要求合成幅度 $|\vec w_e^H\vec h(\Omega_q)|$ 贴紧目标幅度 $m_{e,q} = |p_e(\Omega_q)|$——这就是 **BSM-MagLS（幅度最小二乘双耳信号匹配）**（Schörkhuber 等，2018；Madmoni 等，2020 / 2025）。
+用几何语言翻译，**BSM-MagLS（幅度最小二乘双耳信号匹配）**只做了一件聪明事：它把每个方向的目标从复平面上的一个“死点” $p_e(\Omega_q)$，**放宽为以原点为中心、半径等于目标响度 $m_{e,q} = |p_e(\Omega_q)|$ 的一整圈圆周**（图 173(b) 绿色虚线圆）。只要合成复数落在这圈圆周上的任意一点，人耳听到的高频响度与频谱包络就丝毫不差（Schörkhuber 等，2018；Madmoni 等，2020 / 2025）。
 
-#### 交替相位投影算法与目标函数单调不增证明
+#### 交替相位投影算法与目标函数单调不增证明 [★★ 进阶选读]
 
 引入自由目标相位向量 $\vec\phi$ 后，将式(14-15)中的固定复目标 $\vec p_e^*$ 替换为带可变相位的目标共轭向量 $\vec m_e \odot e^{-\mathrm{j}\vec\phi}$，其中 $\vec m_e = [m_{e,1},\ldots,m_{e,Q}]^\top \ge 0$，$\odot$ 表示逐元素 Hadamard 乘积（见[附录 A §16.1](16_appendix-symbols-math.md#sec-16-1)）。联合优化目标写为：
 
@@ -721,7 +731,7 @@ $$\begin{aligned}
 J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &=\bigl\|\mathbf W_\Omega^{1/2}\bigl(\mathbf H^H\vec w_e
 -\vec m_e\odot e^{-\mathrm{j}\vec\phi}\bigr)\bigr\|_2^2\\
-&\quad+\lambda\|\vec w_e\|_2^2.
+&\quad+\varepsilon\|\vec w_e\|_2^2.
 \end{aligned}\tag{14-17}$$
 
 对任意给定的滤波器 $\vec w_e$，展开第 $q$ 项复误差模平方，由反向三角不等式有下界：
@@ -732,7 +742,9 @@ $$\begin{aligned}
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$
 
-当目标幅度 $m_{e,q}$ 和合成幅度 $|\hat p_e(\Omega_q)|$ 均为正时，取等号要求两者相位相同，即 $\phi_q=\angle\hat p_e(\Omega_q)$（按 $2\pi$ 同余）。两种幅度中只要有一种为零，误差就与 $\phi_q$ 无关，可以保留上一步的相位。逐方向选取使误差最小的相位后，式(14-17)化为加权幅度均方误差加正则项。对于这个非凸问题，可复用式(14-16)的正规矩阵 $\mathbf A=\mathbf G+\lambda\mathbf I_M$，交替更新权重和相位。
+当目标幅度 $m_{e,q}$ 和合成幅度 $|\hat p_e(\Omega_q)|$ 均为正时，取等号要求两者相位相同，即 $\phi_q=\angle\hat p_e(\Omega_q)$（按 $2\pi$ 同余）。两种幅度中只要有一种为零，误差就与 $\phi_q$ 无关，可以保留上一步的相位。逐方向选取使误差最小的相位后，式(14-17)化为加权幅度均方误差加正则项。
+
+求解这一非凸问题的交替迭代非常直观，可复用式(14-16)的正规矩阵 $\mathbf A=\mathbf G+\varepsilon\mathbf I_M$，在两步之间来回接力：**第一步“锁靶调旋钮”**——暂时钉死圆周上各方向的靶点相位 $\vec\phi^{(t)}$，用闭式线性方程调出最佳滤波器旋钮 $\vec w_e^{(t+1)}$；**第二步“沿射线滑靶点”**——保持滤波器不变，把每个靶点沿当前合成输出的射线方向滑到圆周上最近的位置 $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$：
 
 $$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
@@ -744,10 +756,10 @@ $$\begin{aligned}
 
 若某方向偶遇 $\vec w_e^{(t+1)H}\vec h(\Omega_q) = 0$，则保持上一轮相位 $\phi_q^{(t+1)} = \phi_q^{(t)}$ 不变。记式(14-17)目标简写为 $J(\vec w, \vec\phi)$，我们来分两步验证目标序列 $J^{(t)} = J(\vec w_e^{(t)}, \vec\phi^{(t)})$ 单调不增：
 
-1. **固定相位更新权重步**：当 $\vec\phi^{(t)}$ 固定且正规矩阵 $\mathbf A$ 正定时，$J(\vec w_e,\vec\phi^{(t)})$ 是关于 $\vec w_e$ 的严格凸二次函数，式(14-18)第一式给出唯一极小点，因此 $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$。
-2. **固定权重投影相位步**：在 $\vec w_e^{(t+1)}$ 固定时，正则项 $\lambda\|\vec w_e^{(t+1)}\|_2^2$ 不变，$Q$ 个方向彼此解耦；令 $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ 将每个方向的复误差压至最小下界 $(|\hat p| - m)^2$，故 $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$。
+1. **固定相位更新权重步（锁靶调旋钮）**：当 $\vec\phi^{(t)}$ 固定且正规矩阵 $\mathbf A$ 正定时，$J(\vec w_e,\vec\phi^{(t)})$ 是关于 $\vec w_e$ 的严格凸二次函数，式(14-18)第一式给出唯一极小点，因此 $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$。
+2. **固定权重投影相位步（沿射线滑靶点）**：在 $\vec w_e^{(t+1)}$ 固定时，正则项 $\varepsilon\|\vec w_e^{(t+1)}\|_2^2$ 不变，$Q$ 个方向彼此解耦；令 $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ 将每个方向的复误差压至最小下界 $(|\hat p| - m)^2$，故 $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$。
 
-合并两步不等式可得 $J^{(t+1)}\le J^{(t)}$。目标非负，因此目标值序列收敛。当 $\lambda=0$、$M=Q$ 且 $\mathbf H$ 可逆时，一步权重更新就能拟合给定的目标相位；当 $\lambda\to\infty$ 时，正则项使 $\|\vec w_e\|_2\to0$。正规矩阵在迭代期间固定，可以在循环外做一次 Cholesky 分解。配套 NumPy 程序每轮分别对下三角因子及其共轭转置调用通用线性方程求解器；专用三角求解器可直接利用这些因子的结构。
+合并两步不等式可得 $J^{(t+1)}\le J^{(t)}$。目标非负，因此目标值序列收敛。当 $\varepsilon=0$、$M=Q$ 且 $\mathbf H$ 可逆时，一步权重更新就能拟合给定的目标相位；当 $\varepsilon\to\infty$ 时，正则项使 $\|\vec w_e\|_2\to0$。正规矩阵在迭代期间固定，可以在循环外做一次 Cholesky 分解。配套 NumPy 程序每轮分别对下三角因子及其共轭转置调用通用线性方程求解器；专用三角求解器可直接利用这些因子的结构。
 
 跨频点求解时，可用上一频点的解初始化，在当前频点继续做局部优化。[Schörkhuber 等，2018，式(12)～(15)](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3) 还用统一的复相位旋转缩小相邻两格滤波器之差。
 
@@ -759,7 +771,7 @@ $$\begin{aligned}
 
 我们用一个横置在镜框前方的 $M = 2$ 支麦克风、$Q = 3$ 个方向的精确手算例子，定量对比 BSM-LS 与 BSM-MagLS 的行为（对应函数 `bsm_ls_weights` 与 `bsm_magls_weights`）。本算例沿用 §14.2 的 SOFA / AmbiX 听者局部方位角约定：左侧端射 $+90^\circ$、正前方正横 $0^\circ$、右侧端射 $-90^\circ$，与[第 3 章 §3.1](03_array-geometry.md#sec-3-1) 顺时针方位角反号。
 
-取等权 $\mathbf W_\Omega = \mathbf I_3$、无正则 $\lambda = 0$，设阵列传递矩阵 $\mathbf H$ 与目标耳复响应向量 $\vec p_e$（三方向真实幅度全为 $1$，仅正横 $0^\circ$ 因耳位偏移带有相位翻转 $-1$）为：
+取等权 $\mathbf W_\Omega = \mathbf I_3$、无正则 $\varepsilon = 0$，设阵列传递矩阵 $\mathbf H$ 与目标耳复响应向量 $\vec p_e$（三方向真实幅度全为 $1$，仅正横 $0^\circ$ 因耳位偏移带有相位翻转 $-1$）为：
 
 $$\mathbf H
 =\begin{bmatrix}
@@ -808,7 +820,7 @@ $$\vec w_{\mathrm{MagLS}}^{(1)}
 
 **结论在哪些条件下不成立？** 在 $1.5\ \mathrm{kHz}$ 以下低频段若直接套用无相位约束的 MagLS，左右耳独立迭代出不一致的自由相位会破坏关键的低频 ITD，因此完整双耳渲染器普遍采用“低频 BSM-LS + 高频 BSM-MagLS”的频带平滑拼接架构。
 
-#### 球谐域 HOA-MagLS 与传声器域 BSM-MagLS 架构对比
+#### 球谐域 HOA-MagLS 与传声器域 BSM-MagLS 架构对比 [★★ 进阶选读]
 
 现在我们已经同时掌握了 §14.2～§14.4 的高阶全景声（HOA）和本节的 BSM-MagLS。当耳机双耳渲染需要把高频幅度放宽思想落地时，工程上形成了两条互补路线——**HOA-MagLS**（Schörkhuber 等，2018）与 **BSM-MagLS**（Madmoni 等，2020 / 2025）：
 
@@ -851,6 +863,19 @@ r_{\mathrm{LR}}(0)
 \end{aligned}$$
 
 无论背景噪声协方差 $\mathbf R_{nn}$ 如何扩散，耳间相干度都被锁死在 $\mathrm{IC}_{\mathrm{out}} \equiv 1$——这正是[第 5 章 §5.5](05_beamforming.md#sec-5-5) 的 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}} \equiv 1$“头中坍缩”现象。
+
+设想坐在咖啡馆里戴着双耳助听器聊天：原本从左右四周柔和环绕的杯碟声和交谈声，经过纯 BMVDR 后突然被一股脑拽进头颅正中央，和面前说话人挤成一团，听久了极易产生压抑与定向迷失。给滤波输出留出一道小比例“原声缝隙”（参考混合 $\beta$），就能让残余背景声重新松弛地退回耳外空间，同时锁住说话人原有的方位线索（见图 174）。
+
+![图174：双耳 MVDR 空间坍缩机理与参考混合因子 β 的包围感—降噪权衡](../figures/fig174_binaural_mvdr_collapse_beta.png)
+
+读图 174 可把这一空间感—降噪权衡一眼看清：**子图 (a)** 上方标出纯 BMVDR（$\beta = 0$）下两耳权重共线导致目标与残余噪声挤进头中单点，下方展示混入 $\beta = 0.25$ 参考信号后背景声场重新回到耳外；**子图 (b)** 在多麦双耳算例上画出输出耳间相干度（蓝实线）与单耳 SNR 增益（橙虚线）随 $\beta$ 的折中曲线——在推荐工作点 $\beta = 0.25$ 处，相干度已降至 $0.74$ 而单耳降噪增益仅付出 $0.82\ \mathrm{dB}$ 代价。
+
+**真实人声双耳听诊室（G11 第 1 组：请务必佩戴耳机试听）**：下面两段 $16\ \mathrm{kHz}$、$3.6\ \mathrm{s}$、共用导出增益的立体声样本，基于真实朗读语音与 SADIE II KU100 人工头实测 HRIR 合成，可一耳朵听出“头中坍缩”与“退回耳外”的强烈差别：
+
+| 立体声试听样本（需戴耳机） | 处理方式 | 实测残余噪声相干度 | 听感要点 |
+|---|---|---|---|
+| 1. [双耳 BMVDR 头中坍缩](../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav) | 纯 BMVDR（$\beta = 0$） | **$0.943$** | 左右耳残余环境噪声高度同相，整个背景缩成头颅中央一团 |
+| 2. [BMVDR + 参考混合 $\beta=0.25$](../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav) | 混入 $25\%$ 原始双耳参考 | **$0.618$** | 降噪量几乎无损，环境声立刻舒展回到自然耳外空间 |
 
 与上节 BSM-MagLS 用时不变滤波器在全方向网格逼近 HRTF 包络不同，助听器自适应降噪既要保留高降噪量，又要恢复宽松的扩散背景感。除[第 5 章 §5.5](05_beamforming.md#sec-5-5) 针对点状干扰的 BLCMV 外，处理漫反射背景噪声最经典且算力极低的工程手段便是下面推导的**参考麦克风混合法**。
 
@@ -933,7 +958,7 @@ $$\mathbf R_{nn}=\begin{bmatrix}1 & -0.5\\ -0.5 & 1\end{bmatrix}$$
 图 77 将 §14.5～§14.7 的高频双耳匹配与背景耳间相干度折中汇总在四幅子图中：
 
 - **子图 (a) 双麦三方向手算算例幅度对比**：横轴为端射 $+90^\circ$、正横 $0^\circ$、端射 $-90^\circ$，纵轴为无量纲合成幅度增益。在正横 $0^\circ$ 处，红色柱（BSM-LS）因目标反相冲突跌至 $0$，两侧端射也衰减至 $1/\sqrt{2} \approx 0.707$；绿色柱（BSM-MagLS）经一步投影便与深灰目标柱在全部三个方向等高重合于 $1.0$。
-- **子图 (b) $4\ \mathrm{kHz}$ 左耳（$+90^\circ$）全方位合成幅度方向图**：横轴为水平方位角（$0^\circ$～$355^\circ$，步长 $5^\circ$ 共 $Q = 72$ 方向），纵轴为幅度响应（单位：$\mathrm{dB}$）。实验模拟半径 $2.5\ \mathrm{cm}$ 正交四麦圆环，在 $\mathbf W_\Omega = \mathbf I_{72}$、$\lambda = 0.05$ 与头影调幅 $1 + 0.55\sin\varphi$ 下拟合 $+90^\circ$ 左耳响应（更粗 $Q = 12$ 网格对照见 [E14-06](#e14-06)）：红色虚线（BSM-LS）在 $210^\circ$～$330^\circ$ 对侧头影区出现逾 $12\ \mathrm{dB}$ 波纹凹陷（平均幅度均方误差 $0.2483$），而绿色点划线（$25$ 轮 BSM-MagLS）平滑贴合目标声影包络（误差压低至 $0.00058$）。
+- **子图 (b) $4\ \mathrm{kHz}$ 左耳（$+90^\circ$）全方位合成幅度方向图**：横轴为水平方位角（$0^\circ$～$355^\circ$，步长 $5^\circ$ 共 $Q = 72$ 方向），纵轴为幅度响应（单位：$\mathrm{dB}$）。实验模拟半径 $2.5\ \mathrm{cm}$ 正交四麦圆环，在 $\mathbf W_\Omega = \mathbf I_{72}$、$\varepsilon = 0.05$ 与头影调幅 $1 + 0.55\sin\varphi$ 下拟合 $+90^\circ$ 左耳响应（更粗 $Q = 12$ 网格对照见 [E14-06](#e14-06)）：红色虚线（BSM-LS）在 $210^\circ$～$330^\circ$ 对侧头影区出现逾 $12\ \mathrm{dB}$ 波纹凹陷（平均幅度均方误差 $0.2483$），而绿色点划线（$25$ 轮 BSM-MagLS）平滑贴合目标声影包络（误差压低至 $0.00058$）。
 - **子图 (c) BSM-MagLS 迭代目标单调下降曲线**：横轴为迭代轮次 $t \in [1, 25]$，纵轴为正则化目标值 $J(\vec w, \vec\phi)$。蓝色折线验证了目标值在前 $10$ 轮内迅速下降，全程满足 $J^{(t+1)} \le J^{(t)}$ 并平稳收敛。
 - **子图 (d) BMVDR 参考混合系数 $\beta$ 折中曲线**：横轴为混合比例 $\beta \in [0, 1]$，采用双纵轴分开展示空间属性与降噪收益。左纵轴紫色实线（标出 $\beta = 0, 0.2, 0.5, 1.0$）显示 $\mathrm{IC}_{\mathrm{out}}(\beta)$ 从 $1.0$ 平滑回落至 $0.2$；右纵轴橙色虚线显示单耳 SNR 增益从 $+2.22\ \mathrm{dB}$ 降至 $0\ \mathrm{dB}$，表明小比例混合（如 $\beta \in [0.3, 0.5]$）可用很小的降噪代价换回显著的背景空间包围感。
 
@@ -945,7 +970,9 @@ $$\mathbf R_{nn}=\begin{bmatrix}1 & -0.5\\ -0.5 & 1\end{bmatrix}$$
 
 戴着 TWS 耳机在户外快步走、骑车或站在微风街口打电话时，最令传统双麦克风波束形成器棘手的干扰是**气流湍流风噪（Wind Noise）**。初学者容易把风声当成远处传来的低频声波，以为用两支相距 $d = 1.5\ \mathrm{cm}$ 的外麦做差分对消就能滤掉风噪。物理事实恰恰相反：麦克风振膜拾取到的轰鸣风噪并不是以声速 $c \approx 343\ \mathrm{m/s}$ 传播的辐射声波，而是气流掠过耳廓和耳机壳体棱角时脱落的**局部湍流边界层伪声压脉动（Hydrodynamic Pseudo-sound）**。
 
-流体力学中的 **Corcos（1964）湍流脉动互谱模型**定量刻画了这一现象：涡旋团以远低于声速的对流速度 $U_c$ 顺流迁移并迅速耗散（$U_c$ 约为来流风速的 $0.6$～$0.8$ 倍，微风步行或慢跑时仅 $2$～$5\ \mathrm{m/s}$）。沿流向相距 $d$ 的两支传感器间，风噪脉动空间相干度模长 $\gamma_{\mathrm{wind}}(f)$ 按对流波数 $\kappa_c = 2\pi f / U_c$ 呈指数衰减，与三维各向同性扩散声场的正弦比值核 $\gamma_{\mathrm{acoustic}}(f)$ 形成鲜明对照：
+流体力学中的 **Corcos（1964）湍流脉动互谱模型**定量刻画了这一现象。可以用“高铁对散步”记住两者的速度鸿沟：远场声波像以 $343\ \mathrm{m/s}$ 飞驰的高铁，掠过 $1.5\ \mathrm{cm}$ 耳机两支麦只花几十微秒，两麦波形几乎一致；风吹过耳廓脱落的涡旋像以 $2$～$5\ \mathrm{m/s}$ 慢悠悠散步的气团（对流速度 $U_c$ 约为风速的 $0.6$～$0.8$ 倍），还没走到下一支麦就已耗散。
+
+沿流向相距 $d$ 的两支传感器间，风噪脉动空间相干度模长 $\gamma_{\mathrm{wind}}(f)$ 按对流波数 $\kappa_c = 2\pi f / U_c$ 呈指数衰减，与三维各向同性扩散声场的正弦比值核 $\gamma_{\mathrm{acoustic}}(f)$ 形成鲜明对照：
 
 $$\begin{aligned}
 \gamma_{\mathrm{wind}}(f)
@@ -1011,14 +1038,14 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 
 读图 113 可同时把握穿戴设备的两套物理约束：**子图 (a)** 展示侧视跨模态路径——外置气导麦克风直接暴露在 Corcos 风噪与环境喧嚣中，却保留宽带清辅音的自然音色；封闭耳道内的反馈麦克风与骨导 VPU 借耳塞隔绝风噪，但频响随频率剧烈起伏。**子图 (b)** 则与 §14.5 呼应，俯视呈现 $a \approx 8.5\ \mathrm{cm}$ 头颅上的 $4$ 支蓝色**镜框微麦（$M = 4$）**如何面对高频头影衰减（ILD）与绕射延时（ITD），从而说明为何 BSM 必须依赖实测头部传递流形。
 
-回到子图 (a) 的气骨跨模态互补特性，两类传感器的频段分工体现在以下两点：
+回到子图 (a) 的气骨跨模态互补特性，试想在大风天念一句“十四、四十”就能立刻体会两路传感器的接力分工：元音里的低频基音稳稳穿过颅骨钻进封闭耳道，完全不怕外面的狂风；但区分“十”与“四”的清擦齿音全在 $2\ \mathrm{kHz}$ 以上，被耳道软组织挡得发闷发糊，而恰好这个高频段外部风噪已经自然消退，正好交由外置气导麦接棒补全。具体体现在以下两点：
 
 - **低频耳道闭塞增益与防风隔离**：在 $100$～$800\ \mathrm{Hz}$ 中低频段，封闭耳道阻断了骨导声能向外泄放，产生显著的**耳道闭塞效应（Occlusion Effect）**，使耳内低频自语音声压明显抬升（实际量值取决于耳塞密封度、插入深度与测点），同时耳塞物理隔绝了外部气流湍流与大部分环境喧嚣。
 - **高频骨导衰减与朴素逆均衡的底噪放大**：在 $2\ \mathrm{kHz}$ 以上的清辅音（如 `/s/`、`/sh/`、`/t/`）频段，骨导振动经软组织与壳体耦合迅速衰减，此时外部风噪恰好自然消退，外置气导麦拥有良好高频清晰度。若仅靠单支耳内麦直接乘上逆滤波 $1/H_{\mathrm{occ}}(f)$ 拉平高频，会把耳内传感器的电路本底热噪声同步放大数十倍，引入明显的高频嘶嘶白噪。
 
 硬件选型时还需留意**耳内反馈麦克风**与**骨导加速度计（VPU）**的差异：虽然后文在统一双通道线性模型中将其合并记作传递函数 $H_{\mathrm{occ}}(f)$，但骨导 VPU 的有效机械带宽通常仅约 $1$～$2\ \mathrm{kHz}$，且灵敏度对耳甲腔贴合压力高度敏感，佩戴松动就会引起 $H_{\mathrm{occ}}(f)$ 幅相漂移。此外，VPU 对外部空气声近乎免疫，却会直接拾取跑步脚底冲击、咀嚼、吞咽及外壳手指摩擦等体导机械伪影，因此工程链路需配合语音活动检测与在线相对传递函数跟踪器共同抑噪。
 
-#### 跨模态无失真 MVDR 与维纳后置滤波（MMSE）融合推导
+#### 跨模态无失真 MVDR 与维纳后置滤波（MMSE）融合推导 [★★ 进阶选读]
 
 怎样在每个频点上自动取长补短，既不引入闷罐音色失真，又不放大高频底噪？把外置参考气导麦复频谱 $Y_{\mathrm{air}}(f)$ 与耳内闭塞麦（或骨导传感器）复频谱 $Y_{\mathrm{in}}(f)$ 拼成二维跨模态观测向量 $\vec y(f)$，并以**外置气导麦上的干净佩戴者自语音 $S_{\mathrm{air}}(f)$** 作为统一音色参考目标（暂省频率记号 $f$）：
 
@@ -1141,6 +1168,14 @@ g_{\mathrm{MVDR},2}
 - **子图 (c) 双频目标幅度保持比（$250\ \mathrm{Hz}$ / $4\ \mathrm{kHz}$）**：以黑色水平虚线标出无失真基准 `1.0`，分频并列对比四组输出在 $250\ \mathrm{Hz}$（蓝柱）与 $4000\ \mathrm{Hz}$（橙斜纹柱）的相对目标幅度增益。外麦受风（`1.00 / 1.00`）、朴素逆均衡（`1.00 / 1.00`）与 MVDR 融合（`1.00 / 1.00`）均保持双频目标平坦；内麦未均衡则呈 `2.00 / 0.10` 的剧烈低频闭塞抬升与高频衰减。
 - **子图 (d) 稳窗参考误差分解（$\mathrm{MSE} \times 10^{-3}$）**：将总均方误差（黑色圆点，单位 $10^{-3}$）拆分为紫斜纹**目标失真**与红斜纹**残余噪声**两层堆叠柱。外麦受风（`20.3`）几乎全为残余风噪；内麦未均衡（`9.45`）以目标音色失真为主；朴素逆均衡把失真清零却令高频底噪膨胀百倍，总误差反升至 `20.0`；唯有跨模态 MVDR 融合同时压平失真与噪声，将总误差降至 `0.30`（相对外麦受风实现 **`−18.3 dB`** 融合降噪）。
 
+**真实人声风噪与气骨融合听诊室（G11 第 2 组）**：下面三段 $16\ \mathrm{kHz}$、$3.6\ \mathrm{s}$、共用导出增益的真实朗读语音（叠真实强低频风噪），直观再现了“强风掩蔽 → 骨导抗风发闷 → 气骨跨模态接力还原”的全过程：
+
+| 真实人声试听样本 | 传感器通道与处理 | 实测输出 SNR | 听感要点 |
+|---|---|---|---|
+| 1. [强风下外置气导麦](../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav) | 暴露在强风中的外部气导麦 | **$-4.00\ \mathrm{dB}$** | $400\ \mathrm{Hz}$ 以下风噪隆隆轰鸣，严重遮蔽基音 |
+| 2. [耳内 / 骨导传感器](../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav) | 封闭耳道内麦 / 骨导拾音 | **$+26.97\ \mathrm{dB}$** | 狂风几乎听不见，但 $1\ \mathrm{kHz}$ 以上齿音缺失、发闷发暗 |
+| 3. [气骨跨模态最优融合](../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav) | 频域跨模态 MVDR + MMSE 融合 | **$+24.59\ \mathrm{dB}$** | 低频借骨导避风、高频借外麦补齿音，兼得抗风干净与清亮自然 |
+
 <a name="sec-14-10"></a>
 
 ### 14.10 真无线耳机通透模式（Hear-Through）与处理延迟梳状滤波
@@ -1191,11 +1226,18 @@ m=0,1,2,\ldots
 
 #### 锚点手算 14-5：2 ms 延迟引发的 250 Hz 陷波与图 79 解读
 
-即便把分帧压得很短，使相对到达延迟降至 $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$（$f_s = 16\ \mathrm{kHz}$ 下恰好对应整数 $D = 32$ 采样点），取等幅同相 $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ 代入式(14-26)～(14-27)手算（对应函数 `hear_through_response`）：
+即便把分帧压得很短，使相对到达延迟降至 $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$（$f_s = 16\ \mathrm{kHz}$ 下恰好对应整数 $D = 32$ 采样点），听感仍像**脑袋扣着一只空铁桶说话**。取等幅同相 $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ 代入式(14-26)～(14-27)，只需三行手算就能看清铁桶音色的精确频谱来源（对应函数 `hear_through_response`，完整设计核算见 [E14-11](#e14-11)）：
 
-- **梳状陷波序列**：首个相消陷波落在 $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$。因为 $250\ \mathrm{Hz}$ 的周期为 $4\ \mathrm{ms}$（$64$ 点），$32$ 点延迟正好等于半个周期，$e^{-\mathrm{j}\pi} = -1$ 使 $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 1 - 1 = 0$，基频完全相消；随后每隔 $1/\tau_{\mathrm{proc}} = 500\ \mathrm{Hz}$，在 $750, 1250, \ldots, 3750\ \mathrm{Hz}$ 等间距出现深度陷波。
-- **高频相长峰**：在 $f = 4000\ \mathrm{Hz}$ 处，$f\tau_{\mathrm{proc}} = 4000 \times 0.002 = 8$ 个完整周期，$e^{-\mathrm{j}16\pi} = +1$，幅度精确翻倍至 $H_{\mathrm{total}}(4000\ \mathrm{Hz}) = 2.0$（功率增益 $4.0$，即 $+6.02\ \mathrm{dB}$）。
-- **首陷波推高条件**：在上述等幅同相模型下，要求 $f_0 \ge 5\ \mathrm{kHz}$ 须满足 $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$；需注意该条件把首陷波推至 $5\ \mathrm{kHz}$ 以上，但较低频段仍会随频率升高而衰减。
+1. **第一陷波与等距凹口**：$f_0 = \frac{1}{2\tau_{\mathrm{proc}}} = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$——延迟 $32$ 点恰为半周期，$e^{-\mathrm{j}\pi} = -1$ 使 $H_{\mathrm{total}} = 0$。此后每隔 $1/\tau_{\mathrm{proc}} = 500\ \mathrm{Hz}$ 切出一个深谷，在 $[0, 4500]\ \mathrm{Hz}$ 语音频带内刻出 $9$ 道陷波（$250, 750, 1250, \ldots, 4250\ \mathrm{Hz}$）。
+2. **偶数倍同相突起**：在 $500, 1000, \ldots, 4000\ \mathrm{Hz}$ 处延迟为整数周期（如 $4000\ \mathrm{Hz}$ 恰为 $8$ 周期，$e^{-\mathrm{j}16\pi} = +1$），幅度翻倍为 $2.0$（$+6.02\ \mathrm{dB}$），峰谷交替形成典型金属腔体共鸣。
+3. **透明通透的微秒红线**：要把第一陷波推到 $5\ \mathrm{kHz}$ 以上须压缩至 $\tau_{\mathrm{proc}} \le 100\ \mu\mathrm{s}$；若进一步要求 $2\ \mathrm{kHz}$ 内两路相位滞后不超过 $30^\circ$（$\pi/6$），上限更收紧至 $\tau_{\max} = 1/(12 \times 2000)\ \mathrm{s} \approx 41.67\ \mu\mathrm{s}$。
+
+**真实人声通透模式听诊室（G11 第 3 组）**：把 $2.0\ \mathrm{ms}$ 与 $0.1\ \mathrm{ms}$ 两条电声通路叠到同一段真实人声直达漏声上，铁桶染色与通透透明一耳即分（也可在[实时链路与可穿戴通透/头追实验室](../assets/readme/lab/pipeline-lab.html)连续拖动延迟微调）：
+
+| 真实人声试听样本 | 通透路径延迟 | 梳状陷波特征 | 听感要点 |
+|---|---|---|---|
+| 1. [通透模式 2.0 ms 延迟](../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav) | $2.0\ \mathrm{ms}$ | 首凹口 $250\ \mathrm{Hz}$，每隔 $500\ \mathrm{Hz}$ 出现深陷 | 明显空洞金属铁桶声，语谱图可见水平条纹 |
+| 2. [通透模式 0.1 ms 超低延迟](../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav) | $0.1\ \mathrm{ms}$ | 首凹口推至 $5000\ \mathrm{Hz}$ | 语音频带内通透自然，铁桶味彻底消失 |
 
 ![图79：TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应](../figures/fig79_hear_through_comb.png)
 
@@ -1232,7 +1274,7 @@ m=0,1,2,\ldots
 
 > **配套代码、合成试听音频与复现入口**：本章纯 NumPy 算法核与 16 道练习入口位于 `codes/chapters/ch14/`（涵盖四面体编码、BSM-MagLS、跨模态融合与 $\max\text{-}r_E$/SOFA 核验），运行 `.venv/bin/python -m codes.chapters.ch14.chapter14_exercises` 与 `generate_wearable_audio --check` 即可只读复算全部习题并校验 $6$ 份 $16\,\mathrm{kHz}$ 确定性双音合成 WAV（供机制演示，非实测耳道或风洞录音；含 $4$～$5\,\mathrm{kHz}$ 纯音，佩戴耳机试听前请先调低音量）。
 >
-> 配套试听与清单：[干净双音参考](../codes/chapters/ch14/wearable_audio/wearable_clean_ref.wav) ｜ [外置双气导麦受风](../codes/chapters/ch14/wearable_audio/wearable_air_wind_2ch.wav) ｜ [耳内闭塞原始观测](../codes/chapters/ch14/wearable_audio/wearable_inear_occluded.wav) ｜ [单内麦朴素逆均衡](../codes/chapters/ch14/wearable_audio/wearable_inear_equalized.wav) ｜ [跨模态分频 MVDR 融合](../codes/chapters/ch14/wearable_audio/wearable_fused_output.wav) ｜ [通透模式 2 ms 梳状](../codes/chapters/ch14/wearable_audio/wearable_hearthrough_comb.wav) ｜ [音频清单 `MANIFEST.json`](../codes/chapters/ch14/wearable_audio/MANIFEST.json)。
+> 配套合成试听与核验清单：[干净双音参考](../codes/chapters/ch14/wearable_audio/wearable_clean_ref.wav) ｜ [外置双气导麦受风](../codes/chapters/ch14/wearable_audio/wearable_air_wind_2ch.wav) ｜ [耳内闭塞原始观测](../codes/chapters/ch14/wearable_audio/wearable_inear_occluded.wav) ｜ [单内麦朴素逆均衡](../codes/chapters/ch14/wearable_audio/wearable_inear_equalized.wav) ｜ [跨模态分频 MVDR 融合](../codes/chapters/ch14/wearable_audio/wearable_fused_output.wav) ｜ [通透模式 2 ms 梳状](../codes/chapters/ch14/wearable_audio/wearable_hearthrough_comb.wav) ｜ [三层核验音频清单](../codes/chapters/ch14/wearable_audio/MANIFEST.json)。
 >
 > 完整模块清单、合成参数、重绘脚本命令与外部库接口校验记录，分别见[练习、音频与复现手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)及[前沿方法与接口核验手册](../codes/chapters/ch00/research/06_frontier_and_verification.md)。
 
@@ -1316,7 +1358,7 @@ $$\mathrm{NMSE}_{\mathrm{PCM}}
 
 #### E14-06：BSM-MagLS 交替相位投影一步精确恢复与目标单调性验证
 
-**题目**：（1）在式(14-19)（锚点手算 14-2）的双麦三方向阵列上，从零相位初值出发执行 $1$ 步 BSM-MagLS 更新，验证其输出幅度与目标幅度完全一致；（2）作为图 77(b) $Q = 72$ 稠密网格的粗网格对照，在半径 $2.5\ \mathrm{cm}$ 四麦圆阵、$4\ \mathrm{kHz}$、$Q = 12$ 个等间隔水平方位角（目标调幅 $1 + 0.60\sin\varphi$）与正则化 $\lambda = 0.05$ 下运行 $25$ 轮 BSM-MagLS，核对目标序列单调不增且加权幅度误差显著低于 BSM-LS。
+**题目**：（1）在式(14-19)（锚点手算 14-2）的双麦三方向阵列上，从零相位初值出发执行 $1$ 步 BSM-MagLS 更新，验证其输出幅度与目标幅度完全一致；（2）作为图 77(b) $Q = 72$ 稠密网格的粗网格对照，在半径 $2.5\ \mathrm{cm}$ 四麦圆阵、$4\ \mathrm{kHz}$、$Q = 12$ 个等间隔水平方位角（目标调幅 $1 + 0.60\sin\varphi$）与正则化 $\varepsilon = 0.05$ 下运行 $25$ 轮 BSM-MagLS，核对目标序列单调不增且加权幅度误差显著低于 BSM-LS。
 
 **参考答案**：分两步验证：
 
@@ -1327,7 +1369,7 @@ $$\mathrm{NMSE}_{\mathrm{PCM}}
 
 #### E14-07：BSM 方向加权矩阵与 Tikhonov 正则化权衡
 
-**题目**：在式(14-19)模型中，若将方向权重改为优先保护正前方正横 $0^\circ$ 的 $\mathbf W_\Omega = \operatorname{diag}(1, 4, 1)$，分别在 $\lambda = 0$ 与 $\lambda = 2.0$ 下求 BSM-LS 权重 $\vec w$、权重范数平方 $\|\vec w\|_2^2$（白噪声放大指标）及正前方合成幅度 $|\hat p_2|$。
+**题目**：在式(14-19)模型中，若将方向权重改为优先保护正前方正横 $0^\circ$ 的 $\mathbf W_\Omega = \operatorname{diag}(1, 4, 1)$，分别在 $\varepsilon = 0$ 与 $\varepsilon = 2.0$ 下求 BSM-LS 权重 $\vec w$、权重范数平方 $\|\vec w\|_2^2$（白噪声放大指标）及正前方合成幅度 $|\hat p_2|$。
 
 **参考答案**：当 $\mathbf W_\Omega = \operatorname{diag}(1, 4, 1)$ 时：
 
@@ -1338,7 +1380,7 @@ $$\begin{aligned}
 &=\begin{bmatrix}-2 & -4\end{bmatrix}^\top.
 \end{aligned}$$
 
-（1）$\lambda = 0$ 时：行列式为 $36 - 16 = 20$，求逆相乘解得 $\vec w = [0.2, -0.8]^\top$，正前方合成响应 $\hat p_2 = 0.2 - 0.8 = -0.6$（幅度回升至 $0.6$，消除了等权时的零陷），$\|\vec w\|_2^2 = 0.04 + 0.64 = 0.68$。（2）$\lambda = 2.0$ 时：正规矩阵对角元增至 $8$（行列式 $48$），解得 $\vec w = [0, -0.5]^\top$，$\|\vec w\|_2^2$ 降至 $0.25$（白噪声放大减小 $4.35\ \mathrm{dB}$），正前方幅度调整为 $0.5$。
+（1）$\varepsilon = 0$ 时：行列式为 $36 - 16 = 20$，求逆相乘解得 $\vec w = [0.2, -0.8]^\top$，正前方合成响应 $\hat p_2 = 0.2 - 0.8 = -0.6$（幅度回升至 $0.6$，消除了等权时的零陷），$\|\vec w\|_2^2 = 0.04 + 0.64 = 0.68$。（2）$\varepsilon = 2.0$ 时：正规矩阵对角元增至 $8$（行列式 $48$），解得 $\vec w = [0, -0.5]^\top$，$\|\vec w\|_2^2$ 降至 $0.25$（白噪声放大减小 $4.35\ \mathrm{dB}$），正前方幅度调整为 $0.5$。
 
 <a id="e14-08"></a>
 
@@ -1442,7 +1484,7 @@ d_\ell(\vec n_s)
 
 对 $f(g_1) = 2g_1 / (1 + D g_1^2)$ 求导，令分子 $2(1 - D g_1^2) = 0$，解得最优权重 $g_1^{\star} = 1 / \sqrt{D}$。二维环阵（$D = 2$）对应二阶切比雪夫多项式 $T_2(g_1) = 2g_1^2 - 1 = 0$ 的正根 $1/\sqrt{2} \approx 0.707107$；三维球面阵（$D = 3$）对应二阶勒让德多项式 $P_2(g_1) = \frac{1}{2}(3g_1^2 - 1) = 0$ 的正根 $1/\sqrt{3} \approx 0.577350$，两者不可混用。
 
-（2）取 $\vec n_s = [1, 0, 0]^\top$ 逐项核对（对应 `ambisonic_sofa_rendering.py` 与 `E14-14`）：
+（2）取 $\vec n_s = [1, 0, 0]^\top$ 逐项核对（对应配套全景声解码核与 `E14-14` 条目）：
 
 - **二维正六边形环阵（$D = 2, L = 6$）**：基础解码（$g_1 = 1$）给出 $\|\vec r_E\|_2 = 2/3 \approx 0.666667$，正后方 $-x$ 增益为 $-1/6 \approx -0.166667$；$\max\text{-}r_E$（$g_1 = 1/\sqrt{2}$）将 $\|\vec r_E\|_2$ 升至 $1/\sqrt{2} \approx 0.707107$（能量散布角 $2\arccos\|\vec r_E\|_2 = 90.00^\circ$），后方增益压低至 $(1 - \sqrt{2})/6 \approx -0.069036$，相对 Basic 的后方馈送功率比 $(\sqrt{2} - 1)^2$ 对应功率变化 $-7.66\ \mathrm{dB}$；同相解码（$g_1 = 0.5$）令后方增益归零并保持 $\|\vec r_E\|_2 = 2/3$。
 - **三维正八面体阵（$D = 3, L = 6$）**：基础解码（$g_1 = 1$）增益为 $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$，$\|\vec r_E\|_2 = 0.500000$，正后方出现 $-1/3$ 反相旁瓣；三维 $\max\text{-}r_E$（$g_1 = 1/\sqrt{3}$）将 $\|\vec r_E\|_2$ 提至 $1/\sqrt{3} \approx 0.577350$，后方增益降至 $(1 - \sqrt{3})/6 \approx -0.122008$，相对 Basic 的后方馈送功率变化为 $-8.73\ \mathrm{dB}$；三维同相解码（$g_1 = 1/3$）给出非负馈送 $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$，后方馈送归零，$\|\vec r_E\|_2$ 回到 $0.5$。
@@ -1592,4 +1634,4 @@ $$\begin{aligned}
 
 ---
 
-> 📄 本篇信息：配图 6 张 ｜ [回首页](00_overview.md)
+> 📄 本篇信息：配图 10 张 ｜ [回首页](00_overview.md)

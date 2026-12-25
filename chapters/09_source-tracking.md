@@ -14,7 +14,7 @@
 
 第 4 章的声源定位回答“这一帧声音从哪里来”，本章的声源追踪则回答“结合此前积累的观测，当前声源位于哪个方向或位置，不确定度有多大”。
 
-初读先用[§9.2](#sec-9-2) 的算例 9-1 分清两步：运动模型给出先验方向，新观测再修正方向与不确定度。然后做 [E09-05](#e09-05)，看角度接缝怎样影响观测门控。如果要把追踪结果交给波束形成器，再读[§9.4](#sec-9-4) 的状态时刻和生效时刻。处理多峰或多人场景时，可继续比较粒子滤波与[§9.3](#sec-9-3) 的多目标关联。
+初读先打开零安装[多目标声源追踪实验室](../assets/readme/lab/tracking-lab.html)（或[在线体验](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html)），亲手拖动 $\chi^2$ 门控阈值并切换双源交叉的 GNN 与 JPDA；接着用[§9.2](#sec-9-2) 的算例 9-1 分清两步：运动模型给出先验方向，新观测再修正方向与不确定度，再做 [E09-05](#e09-05) 看角度接缝怎样影响门控。要把追踪结果交给波束形成器时，顺读[§9.4](#sec-9-4) 的双时钟与真实移动人声听诊；处理多峰或多人场景时，再深入粒子滤波与[§9.3](#sec-9-3) 的多目标关联。标有 `[★★ 进阶选读]` 或 `[★★★ 专题深化]` 的小节可在首遍跳读，待需要非线性位置融合或多目标随机有限集时再回查。
 
 | 术语 | 本章含义 |
 |---|---|
@@ -141,7 +141,25 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 
 本帧收到观测后两格似然为 $[0.2,\ 0.6]$，逐格相乘得 $[0.13,\ 0.21]$，归一化分母为 $0.34$，更新后验变为 $[13/34,\ 21/34]\approx[0.382,\ 0.618]$，重心被新观测拉向 $10^\circ$。在连续高维非高斯场景中，上述积分通常没有闭式解，网格数值积分的开销又随状态维数指数增长，因此实际追踪必须按问题特性选用 KF、EKF、UKF 或 PF 近似求解。
 
-下面先写出**卡尔曼滤波（KF）的五步递推**（以 `[角度, 角速度]` 状态为例）：
+**直觉先行：一维卡尔曼的“精度相加”律。** 在写出多维矩阵递推之前，先用一维标量看透卡尔曼更新的本质。把方差的倒数 $\tau=1/\sigma^2$ 称为**精度**（单位 $\mathrm{deg}^{-2}$）：方差越小，钟形曲线越尖锐，精度越高。设先验预测为高斯 $\mathcal{N}(\hat{s}^-,\sigma_{\mathrm{pred}}^2)$，独立新观测似然为 $\mathcal{N}(s,\sigma_{\mathrm{meas}}^2)$。把两高斯密度相乘时，指数里的二次项直接相加并按 $s$ 整理：
+
+$$\frac{(s-\hat{s}^-)^2}{\sigma_{\mathrm{pred}}^2}+\frac{(z-s)^2}{\sigma_{\mathrm{meas}}^2}
+=\left(\frac{1}{\sigma_{\mathrm{pred}}^2}+\frac{1}{\sigma_{\mathrm{meas}}^2}\right)s^2
+-2\left(\frac{\hat{s}^-}{\sigma_{\mathrm{pred}}^2}+\frac{z}{\sigma_{\mathrm{meas}}^2}\right)s+C_0.$$
+
+其中 $C_0$ 与 $s$ 无关。对照标准高斯二次型 $(s-\hat{s}^+)^2/\sigma_{\mathrm{post}}^2$ 的二次项与一次项系数，立刻读出**精度相加律**与精度加权均值：
+
+$$\begin{aligned}
+\frac{1}{\sigma_{\mathrm{post}}^2}&=\frac{1}{\sigma_{\mathrm{pred}}^2}+\frac{1}{\sigma_{\mathrm{meas}}^2},\\
+\hat{s}^+&=\sigma_{\mathrm{post}}^2\left(\frac{\hat{s}^-}{\sigma_{\mathrm{pred}}^2}+\frac{z}{\sigma_{\mathrm{meas}}^2}\right)
+=\hat{s}^-+\frac{\sigma_{\mathrm{pred}}^2}{\sigma_{\mathrm{pred}}^2+\sigma_{\mathrm{meas}}^2}(z-\hat{s}^-).
+\end{aligned}$$
+
+用一组可心算的数字体验这一机制：假设先验预测在 $18^\circ$、标准差 $\sigma_{\mathrm{pred}}=6.0^\circ$，对应精度 $1/36\approx 0.028\ \mathrm{deg}^{-2}$；当前定位在 $30^\circ$、标准差 $\sigma_{\mathrm{meas}}=3.0^\circ$，对应精度 $1/9\approx 0.111\ \mathrm{deg}^{-2}$。
+
+两份独立证据精度直接相加得 $5/36\approx 0.139\ \mathrm{deg}^{-2}$，后验标准差收窄到 $\sigma_{\mathrm{post}}=\sqrt{36/5}\approx 2.68^\circ$，比先验和观测都准；新息前的权重 $K=36/(36+9)=0.80$ 正是标量卡尔曼增益，把后验均值拉到 $18^\circ+0.80\times(30^\circ-18^\circ)=27.6^\circ$，自然偏向精度高四倍的观测一侧（见下文图 155(a)）。
+
+把上述“先外推、再按不确定度加权融合”的标量直觉推广到多维向量与矩阵，便得到**卡尔曼滤波（KF）的五步递推**（以 `[角度, 角速度]` 状态为例）：
 
 1. **预测状态**：
 
@@ -293,33 +311,16 @@ $$\begin{aligned}
 
 #### 增益为什么按不确定度加权
 
-走通了算例 9-1，我们回过头来回答两个基础问题：卡尔曼增益式(9-5)为什么正好按方差比例分配权重？工程代码又为什么常把式(9-7)换成更长一截的 **Joseph 稳定形式**？
+走通了算例 9-1，我们顺着 §9.2.1 的一维“精度相加”直觉，进一步回答两个基础问题：不依赖高斯假设时，多维矩阵增益式(9-5)为什么同样是最优的？工程代码又为什么常把式(9-7)换成更长一截的 **Joseph 稳定形式**？下面借助半正定矩阵定义与矩阵迹求导规则（见[附录 C §18.4.1](18_appendix-advanced-math.md#sec-18-4-1)）完成一般多维证明。
 
-下面用一维高斯配方、半正定矩阵定义与矩阵迹求导规则（见[附录 C §18.4.1](18_appendix-advanced-math.md#sec-18-4-1)）拆解这两条机制。
+![图155：卡尔曼滤波精度相加更新直觉与二维新息马氏距离门控](../figures/fig155_kalman_precision_chi2_gate.png)
 
-先建立标量“精度相加”的直觉：把方差的倒数 $\tau=1/\sigma^2$ 称为**精度**（单位 $\mathrm{deg}^{-2}$），它直接衡量一条信息有多尖锐可靠。在一维情形下，高斯先验乘以独立高斯观测时，两者的指数二次项直接叠加，相当于把两份独立证据的精度直接相加，后验均值则是以精度为权的加权平均。
+先借图 155 把本节的“更新”与下一节的“门控”放在同一视野里对照：
 
-在一维标量热身（$d=p=1,H=1$）中，设先验 $s\sim\mathcal{N}(\hat{s}^-,\sigma_-^2)$、独立观测 $z\mid s\sim\mathcal{N}(s,\sigma_z^2)$。将两高斯密度相乘，把指数中的二次多项式展开并按 $s$ 的幂次合并：
+- **左图 (a)** 完整复现了 §9.2.1 的精度相加示例：宽先验（$18^\circ,\ \sigma_{\mathrm{pred}}=6.0^\circ$）与较尖观测（$30^\circ,\ \sigma_{\mathrm{meas}}=3.0^\circ$）相乘后，总精度叠至 $0.139\ \mathrm{deg}^{-2}$，绿色后验钟形更尖（$\sigma_{\mathrm{post}}=2.68^\circ$），中心 $27.6^\circ$ 偏向高精观测（$K=0.80$）。
+- **右图 (b)** 展示二维新息平面 $(\nu_\theta,\nu_{\dot\theta})$ 上的 $\chi_2^2$ 门控椭圆（$95\%$ 门限 $5.99$ 与 $99\%$ 门限 $9.21$）：正常量测（蓝点）落在椭圆内被接收，右下角平方马氏距离高达 $d_M^2=24.0>9.21$ 的墙面反射野点（红叉）在进入更新前即被拦截。
 
-$$\begin{aligned}
-\frac{(s-\hat{s}^-)^2}{\sigma_-^2}
-+\frac{(z-s)^2}{\sigma_z^2}
-&=\left(\frac{1}{\sigma_-^2}+\frac{1}{\sigma_z^2}\right)s^2
--2\left(\frac{\hat{s}^-}{\sigma_-^2}+\frac{z}{\sigma_z^2}\right)s
-+C_0.
-\end{aligned}$$
-
-其中 $C_0$ 与 $s$ 无关。对照标准高斯二次型 $(s-\hat{s}^+)^2/\sigma_+^2$ 的二次项与一次项系数，直接读出**精度相加律**与精度加权均值：
-
-$$\begin{aligned}
-\frac{1}{\sigma_+^2}&=\frac{1}{\sigma_-^2}+\frac{1}{\sigma_z^2},\\
-\hat{s}^+&=\sigma_+^2\left(\frac{\hat{s}^-}{\sigma_-^2}+\frac{z}{\sigma_z^2}\right)
-=\hat{s}^-+\frac{\sigma_-^2}{\sigma_-^2+\sigma_z^2}(z-\hat{s}^-).
-\end{aligned}$$
-
-逐项代读：$\sigma_-^2,\sigma_z^2,\sigma_+^2$（单位 $\mathrm{deg}^2$）依次为先验、观测与后验方差，倒数 $1/\sigma_+^2$ 严格大于 $1/\sigma_-^2$ 与 $1/\sigma_z^2$，说明独立无偏观测永远不会降低精度。将第二行改写成“先验加新息”后，新息前面的系数 $\sigma_-^2/(\sigma_-^2+\sigma_z^2)$ 正是标量卡尔曼增益。
-
-现在把上述直觉推广到一般多维矩阵，且不依赖高斯分布假设。对**任意**给定的线性增益矩阵 $\mathbf{K}_t\in\mathbb{R}^{d\times p}$，将观测方程 $\vec{z}_t=\mathbf{H}\vec{s}_t+\vec{w}_t$ 代入更新量 $\mathbf{K}_t(\vec{z}_t-\mathbf{H}\hat{\vec{s}}_t^-)$，后验估计误差 $\vec{e}_t=\vec{s}_t-\hat{\vec{s}}_t$ 可写成先验误差 $\vec{e}_t^-=\vec{s}_t-\hat{\vec{s}}_t^-$ 与观测噪声 $\vec{w}_t$ 的线性组合：
+现在将标量精度加权推广到一般多维矩阵，且不依赖高斯分布假设。对**任意**给定的线性增益矩阵 $\mathbf{K}_t\in\mathbb{R}^{d\times p}$，将观测方程 $\vec{z}_t=\mathbf{H}\vec{s}_t+\vec{w}_t$ 代入更新量 $\mathbf{K}_t(\vec{z}_t-\mathbf{H}\hat{\vec{s}}_t^-)$，后验估计误差 $\vec{e}_t=\vec{s}_t-\hat{\vec{s}}_t$ 可写成先验误差 $\vec{e}_t^-=\vec{s}_t-\hat{\vec{s}}_t^-$ 与观测噪声 $\vec{w}_t$ 的线性组合：
 
 $$\begin{aligned}
 \vec{e}_t
@@ -473,81 +474,38 @@ $$\begin{aligned}
 
 初读追踪文献时容易把两类正交设计混在一起：匀速、阻尼速度与停走切换回答“声源随时间遵循什么运动规律”，而 EKF、UKF 与粒子滤波回答“非线性函数怎样传播概率分布或二阶矩”。两者可以自由组合——例如在分布式阵列位置追踪中，IMM 的每个运动模式内部都可各自运行一个 EKF 或 UKF。
 
-#### 非等间隔运动与过程噪声
+#### 非等间隔运动与过程噪声 [★★ 进阶选读]
 
-算例 9-1 把帧率藏进了“每帧”单位里；真实嵌入式系统中，跳帧、语音门控或跨传感器异步到达都会产生非均匀时间步长 $h>0$（$\mathrm{s}$）。以秒计时，取角运动状态 $\vec{s}=[\theta,\dot{\theta}]^\top$（$\mathrm{deg}$、$\mathrm{deg/s}$）。
+**（1）非均匀步长下的连续白加速度积分。** 算例 9-1 把帧率藏进了“每帧”单位里；真实嵌入式系统中，跳帧、语音门控或跨传感器异步到达都会产生非均匀时间步长 $h>0$（$\mathrm{s}$）。以秒计时，取角运动状态 $\vec{s}=[\theta,\dot{\theta}]^\top$（$\mathrm{deg}$、$\mathrm{deg/s}$）。若角速度受功率谱密度（连续强度）为 $q$ 的连续时间零均值白角加速度驱动，在长度为 $h$ 的区间上积分状态微分方程（详细积分见练习 [E09-04](#e09-04)），得到时间自洽的转移矩阵与过程噪声协方差：
 
-若角速度受功率谱密度（连续强度）为 $q$ 的连续时间零均值白角加速度驱动，在长度为 $h$ 的区间上积分状态微分方程（详细积分见练习 [E09-04](#e09-04)），得到时间自洽的转移矩阵与过程噪声协方差：
-
-$$\begin{aligned}
-\mathbf{F}(h)&=\begin{bmatrix}1&h\\0&1\end{bmatrix},\\
-\mathbf{Q}(h)&=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.
-\end{aligned}\tag{9-13}$$
+$$\mathbf{F}(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
+\mathbf{Q}(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-13}$$
 
 当角度取 $\mathrm{deg}$ 时，$q$ 的量纲为 $\mathrm{deg}^2/\mathrm{s}^3$，矩阵三类元素量纲依次为 $\mathrm{deg}^2$、$\mathrm{deg}^2/\mathrm{s}$ 与 $\mathrm{deg}^2/\mathrm{s}^2$。
 
 按传播律验证 $\mathbf{Q}(2h)=\mathbf{F}(h)\mathbf{Q}(h)\mathbf{F}(h)^\top+\mathbf{Q}(h)$ 可知，走两个半步 $h$ 与走一整步 $2h$ 给出完全一致的总协方差；若误写成 $2\mathbf{Q}(h)$，左上角角度方差会漏掉四分之三。工程代码更改帧移（如从 $10\ \mathrm{ms}$ 改为 $20\ \mathrm{ms}$）时，应同步按式(9-13)重算 $\mathbf{Q}(h)$。
 
-**室内人声常用运动模型：Langevin 阻尼速度、Singer 与 CTR。** 常速度（CV）模型假定速度做无界随机游走，说话人一旦停步静默超过一两秒，带着速度惯性的外推就会让波束滑出目标区。
+**（2）室内人声阻尼速度模型：Langevin（OU）过程。** 常速度（CV）模型假定速度做无界随机游走，说话人一旦停步静默超过一两秒，带着速度惯性的外推就会让波束滑出目标区。为此，室内声源追踪奠基文献 [Ward、Lehmann 与 Williamson 2003（*IEEE TSAP*）](https://doi.org/10.1109/TSA.2003.818112)引入了一阶 **Langevin（Ornstein–Uhlenbeck，OU）阻尼速度过程**：给速度施加阻尼率 $\beta>0$（$\mathrm{s}^{-1}$）与稳态速度标准差 $\bar{v}$，在步长 $h$ 下令 $a=e^{-\beta h}$、$b=\bar{v}\sqrt{1-a^2}$，常用离散近似演进写为
 
-为此，室内声源追踪奠基文献 [Ward、Lehmann 与 Williamson 2003（*IEEE TSAP*）](https://doi.org/10.1109/TSA.2003.818112)引入了一阶 **Langevin（Ornstein–Uhlenbeck，OU）阻尼速度过程**：给速度施加阻尼率 $\beta>0$（$\mathrm{s}^{-1}$）与稳态速度标准差 $\bar{v}$，在步长 $h$ 下令 $a=e^{-\beta h}$、$b=\bar{v}\sqrt{1-a^2}$，常用离散近似演进写为
+$$\dot{\theta}_t=a\,\dot{\theta}_{t-1}+b\,u_t\quad(u_t\sim\mathcal{N}(0,1)),\qquad
+\theta_t=\theta_{t-1}+h\,\dot{\theta}_{t-1}.\tag{9-14}$$
 
-$$\begin{aligned}
-\dot{\theta}_t&=a\,\dot{\theta}_{t-1}+b\,u_t,\qquad u_t\sim\mathcal{N}(0,1),\\
-\theta_t&=\theta_{t-1}+h\,\dot{\theta}_{t-1}.
-\end{aligned}\tag{9-14}$$
+**（3）连续时间 OU 过程的精确离散化。** 当步长 $h$ 随跳帧变化且需要两步 $h$ 与一步 $2h$ 保持严格半群自洽时，可对连续时间 OU 随机微分方程直接积分。**初次阅读只需记住下方的离散转移矩阵 $\mathbf{F}_{\mathrm{OU}}(h)$ 与过程噪声协方差 $\mathbf{Q}_{\mathrm{OU}}(h)$ 结论，以下随机积分推导可先跳过。**
 
-当步长 $h$ 随跳帧或异步到达变化时，若希望两步 $h$ 与一步 $2h$ 保持严格的半群自洽性，可以对连续时间 OU 随机微分方程直接做精确积分。
+物理上，速度受到向零拉回的黏性阻尼 $-\beta\dot{\theta}$ 与白噪声扰动 $\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$ 的共同作用，而角度是速度在时间上的积分。
 
-**[★★ 进阶推导] 连续时间 OU 阻尼速度过程的精确离散化。**
+- **步骤 1**：对 $\mathrm{d}\dot{\theta}+\beta\dot{\theta}\,\mathrm{d}t=\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$ 乘积分因子 $e^{\beta t}$，在 $[0,h]$ 上积分并乘 $e^{-\beta h}$，得 $\dot{\theta}(h)=e^{-\beta h}\dot{\theta}(0)+\sqrt{2\beta}\bar{v}\int_0^h e^{-\beta(h-s)}\,\mathrm{d}W_s$；
+- **步骤 2**：代入 $\theta(h)=\theta(0)+\int_0^h\dot{\theta}(\tau)\,\mathrm{d}\tau$，交换积分次序先对 $\tau\in[s,h]$ 积分得 $[1-e^{-\beta(h-s)}]/\beta$，得 $\theta(h)=\theta(0)+\frac{1-e^{-\beta h}}{\beta}\dot{\theta}(0)+\sqrt{2\beta}\bar{v}\int_0^h\frac{1-e^{-\beta(h-s)}}{\beta}\,\mathrm{d}W_s$；
+- **步骤 3**：令 $u=h-s$、$a=e^{-\beta h}$，由 Itô 等距 $\mathbb{E}[\int_0^h f\,\mathrm{d}W\int_0^h g\,\mathrm{d}W]=\int_0^h fg\,\mathrm{d}u$ 算出普通定积分 $Q_{22},Q_{12},Q_{11}$，汇总为闭式矩阵：
 
-*物理直觉*：速度受到向零拉回的黏性阻尼 $-\beta\dot{\theta}$ 和白噪声扰动 $\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$ 的共同作用，而角度是速度在时间上的积分。在非均匀步长 $h$ 上，我们需要同时算出确定性衰减转移矩阵 $\mathbf{F}_{\mathrm{OU}}(h)$ 与随机扰动累积协方差 $\mathbf{Q}_{\mathrm{OU}}(h)$。
+$$\mathbf{F}_{\mathrm{OU}}(h)=\begin{bmatrix}1&(1-a)/\beta\\0&a\end{bmatrix},\qquad
+\mathbf{Q}_{\mathrm{OU}}(h)=\bar{v}^2\begin{bmatrix}\dfrac{2\beta h-3+4a-a^2}{\beta^2}&\dfrac{(1-a)^2}{\beta}\\\dfrac{(1-a)^2}{\beta}&1-a^2\end{bmatrix}.$$
 
-1. **积分因子解速度方程**：对 $\mathrm{d}\dot{\theta}+\beta\dot{\theta}\,\mathrm{d}t=\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$ 两边同乘积分因子 $e^{\beta t}$，得 $\mathrm{d}(e^{\beta t}\dot{\theta})=\sqrt{2\beta}\bar{v}e^{\beta t}\,\mathrm{d}W_t$。在 $[0,h]$ 上积分并同乘 $e^{-\beta h}$：
+极限与数值自检：当 $\beta h\ll 1$ 时 $(1-a)/\beta\approx h$；例如 $\beta=1\ \mathrm{s}^{-1},h=0.01\ \mathrm{s}$ 时，$a\approx 0.99005$ 且 $(1-a)/\beta\approx 0.00995\ \mathrm{s}$。双精度下 $x=\beta h<10^{-2}$ 时左上分子易发生大数相减抵消，应改用泰勒展开 $\frac{2}{3}x^3-\frac{1}{2}x^4$。
 
-    $$\begin{aligned}
-    \dot{\theta}(h)&=e^{-\beta h}\dot{\theta}(0)
-    +\sqrt{2\beta}\bar{v}\int_0^h e^{-\beta(h-s)}\,\mathrm{d}W_s.
-    \end{aligned}$$
+保持扩散强度 $q=2\beta\bar{v}^2$ 不变令 $\beta\to 0$，精确退化为式(9-13)的常速度随机加速度模型；若固定 $\bar{v}$ 令 $\beta\to 0$，则退化为无噪声匀速运动。只要 $\beta>0$，静默期间速度按 $e^{-\beta t}$ 衰减向零、稳态速度方差锁定在 $\bar{v}^2$，从物理根源抑制长停顿漂移。
 
-2. **对速度积分求角度并交换积分次序**：代入 $\theta(h)=\theta(0)+\int_0^h\dot{\theta}(\tau)\,\mathrm{d}\tau$，对 $s\le\tau\le h$ 先积 $\tau$ 得到 $\int_s^h e^{-\beta(\tau-s)}\,\mathrm{d}\tau=[1-e^{-\beta(h-s)}]/\beta$，再交换积分次序：
-
-    $$\begin{aligned}
-    \theta(h)&=\theta(0)+\frac{1-e^{-\beta h}}{\beta}\dot{\theta}(0)
-    +\sqrt{2\beta}\bar{v}\int_0^h\frac{1-e^{-\beta(h-s)}}{\beta}\,\mathrm{d}W_s.
-    \end{aligned}$$
-
-    令 $a=e^{-\beta h}$，直接从确定性部分读出精确转移矩阵 $\mathbf{F}_{\mathrm{OU}}(h)$。
-
-3. **由 Itô 等距算精确过程噪声协方差**：令剩余时间 $u=h-s\in[0,h]$，两个随机积分核为 $f_\theta(u)=(1-e^{-\beta u})/\beta$ 与 $f_{\dot{\theta}}(u)=e^{-\beta u}$。利用 Itô 等距 $\mathbb{E}[\int_0^h f\,\mathrm{d}W\int_0^h g\,\mathrm{d}W]=\int_0^h fg\,\mathrm{d}u$ 逐项求普通定积分：
-
-    $$\begin{aligned}
-    Q_{22}&=2\beta\bar{v}^2\int_0^h e^{-2\beta u}\,\mathrm{d}u
-    =\bar{v}^2(1-a^2),\\
-    Q_{12}&=2\beta\bar{v}^2\int_0^h\frac{e^{-\beta u}-e^{-2\beta u}}{\beta}\,\mathrm{d}u\\
-    &\quad=\bar{v}^2\frac{2(1-a)-(1-a^2)}{\beta}\\
-    &\quad=\bar{v}^2\frac{(1-a)^2}{\beta},\\
-    Q_{11}&=2\beta\bar{v}^2\int_0^h\frac{1-2e^{-\beta u}+e^{-2\beta u}}{\beta^2}\,\mathrm{d}u\\
-    &\quad=\bar{v}^2\frac{2\beta h-3+4a-a^2}{\beta^2}.
-    \end{aligned}$$
-
-    汇总写为闭式矩阵：
-
-    $$\begin{aligned}
-    \mathbf{F}_{\mathrm{OU}}(h)&=\begin{bmatrix}1&(1-a)/\beta\\0&a\end{bmatrix},\\
-    \mathbf{Q}_{\mathrm{OU}}(h)&=\bar{v}^2\begin{bmatrix}
-    \dfrac{2\beta h-3+4a-a^2}{\beta^2}&\dfrac{(1-a)^2}{\beta}\\
-    \dfrac{(1-a)^2}{\beta}&1-a^2
-    \end{bmatrix}.
-    \end{aligned}$$
-
-*极限与数值自检*：当 $\beta h\ll 1$ 时 $(1-a)/\beta\approx h$——例如 $\beta=1\ \mathrm{s}^{-1},h=0.01\ \mathrm{s}$ 时，$a\approx 0.99005$，$(1-a)/\beta\approx 0.00995\ \mathrm{s}$。在双精度代码里，当 $x=\beta h<10^{-2}$ 时，左上项分子 $2x-3+4e^{-x}-e^{-2x}$ 会因相近大数相减发生有效数字抵消，应改用泰勒展开 $\frac{2}{3}x^3-\frac{1}{2}x^4$。
-
-在保持扩散强度 $q=2\beta\bar{v}^2$ 恒定的前提下令 $\beta\to 0$，将 $Q_{11}\approx\frac{\bar{v}^2}{\beta^2}\cdot\frac{2}{3}\beta^3h^3=\frac{1}{3}qh^3$ 等三项代入，精确退化为式(9-13)的常速度随机加速度模型；若改为固定 $\bar{v}$ 而令 $\beta\to 0$，则 $\mathbf{Q}_{\mathrm{OU}}\to\mathbf{0}$，退化为无噪声匀速运动。
-
-只要 $\beta>0$，静默外推期间速度均值按 $e^{-\beta t}$ 衰减向零、稳态速度方差锁定在 $\bar{v}^2$，从物理根源抑制了长停顿漂移。
-
-下表对比室内与机器人声源追踪中最常用的四类单运动模型：
+**（4）四类单运动模型横向对照与 Singer 转移阵。** 下表对比室内与机器人声源追踪中最常用的四类单运动模型：
 
 | 运动模型 | 状态向量 | 核心动态机制 | 典型适用场景与边界 |
 |---|---|---|---|
@@ -556,327 +514,167 @@ $$\begin{aligned}
 | Singer 相关加速度（Singer 1970） | $[x,\dot{x},\ddot{x}]^\top$（各轴独立） | 加速度服从一阶马尔可夫阻尼 $\ddot{x}_t=e^{-\alpha_{\mathrm{s}}h}\ddot{x}_{t-1}+w_{a,t}$ | 频繁加减速机动，衔接 CV 与常加速度（CA） |
 | 恒定转弯率（CTR） | $[x,y,v_x,v_y,\omega]^\top$ | 速度矢量以角速率 $\omega$ 绕圆弧旋转（非线性转移） | 绕会议桌转弯行走或车载/机器人转弯；需配 EKF/UKF |
 
-其中 Singer 模型（[Singer 1970, *IEEE TAES* AES-6(4):473–483](https://doi.org/10.1109/TAES.1970.310128)）的单轴三维状态转移矩阵为
+其中 Singer 模型（[Singer 1970, *IEEE TAES* AES-6(4):473–483](https://doi.org/10.1109/TAES.1970.310128)）的单轴三维转移矩阵如下，机动衰减率 $\alpha_{\mathrm{s}}>0$ 在 $\alpha_{\mathrm{s}}\to 0$ 时趋近常加速度、在 $\alpha_{\mathrm{s}}\to\infty$ 时退回常速度：
+
+$$\mathbf{F}_{\mathrm{Singer}}(h)=\begin{bmatrix}1&h&(e^{-\alpha_{\mathrm{s}}h}+\alpha_{\mathrm{s}}h-1)/\alpha_{\mathrm{s}}^2\\0&1&(1-e^{-\alpha_{\mathrm{s}}h})/\alpha_{\mathrm{s}}\\0&0&e^{-\alpha_{\mathrm{s}}h}\end{bmatrix}.$$
+
+#### EKF：对本书方位约定求导 [★★ 进阶选读]
+
+**（1）局部切平面线性化与本书方位角雅可比。** 当状态取平面坐标 $[x,y,\dot{x},\dot{y}]^\top$ 而阵列测得方位角 $\theta=\operatorname{atan2}(x-x_0,y-y_0)$ 时，直角坐标网格映射到极坐标呈扇形弯曲。
+
+EKF 采用“以直代曲”的思路：在先验预测均值 $\hat{\vec{s}}_t^-$ 处对非线性观测 $z_t=h(\vec{s}_t)+w_t$ 做一阶泰勒展开 $h(\vec{s}_t)\approx h(\hat{\vec{s}}_t^-)+\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-)$，其中雅可比 $\mathbf{H}_t=\partial h/\partial\vec{s}^\top\big|_{\hat{\vec{s}}_t^-}$。
+
+移项得近似线性残差 $z_t-h(\hat{\vec{s}}_t^-)\approx\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-)+w_t$，随后借用式(9-5)与式(9-9)即可算出新息方差 $S_t$、增益 $\mathbf{K}_t$ 与后验协方差。
+
+设阵列中心位于 $(x_0,y_0)$，相对位移 $a=x-x_0$、$b=y-y_0$，距离平方 $r^2=a^2+b^2>0$。沿用本书“$+y$ 轴为 $0\ \mathrm{rad}$、向 $+x$ 轴顺时针为正”的约定，$h(\vec{s})=\operatorname{atan2}(a,b)$ 在 $b\neq 0$ 处满足 $\tan\theta=a/b$。由链式法则与 $(\arctan u)'=(1+u^2)^{-1}$ 求偏导，且对 $a=r\sin\theta,b=r\cos\theta$ 取全微分可知 $b=0,r>0$ 同样光滑成立、速度偏导为 $0$：
+
+$$\frac{\partial h}{\partial x}=\frac{b^2}{a^2+b^2}\cdot\frac{1}{b}=+\frac{b}{r^2},\qquad
+\frac{\partial h}{\partial y}=\frac{b^2}{a^2+b^2}\cdot\left(-\frac{a}{b^2}\right)=-\frac{a}{r^2}.$$
+
+在预测均值 $\hat{\vec{s}}_t^-$ 处求值，得到 $1\times 4$ 观测雅可比与环绕新息：
+
+$$\mathbf{H}_t=\nabla_{\vec{s}}h(\hat{\vec{s}}_t^-)=\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\qquad
+\nu_t=\operatorname{wrap}_{\pi}\!\bigl(z_t-h(\hat{\vec{s}}_t^-)\bigr).\tag{9-15}$$
+
+量纲与符号自检：$\mathbf{H}_t$ 前两元单位为 $\mathrm{rad/m}$，与标准数学极角 $\varphi=\operatorname{atan2}(y-y_0,x-x_0)$ 的梯度 $[-b/r^2,+a/r^2]$ 恰好反号。以声源在正前偏右 $(a,b)=(1,2)\ \mathrm{m}$（$r^2=5\ \mathrm{m}^2$）为例：向右移使顺时针方位增大（$\partial h/\partial x=+0.4\ \mathrm{rad/m}>0$），向前远离使方位向 $0^\circ$ 回缩，对应 $\partial h/\partial y=-0.2\ \mathrm{rad/m}<0$（一步复算见 [E09-10](#e09-10)）。
+
+**（2）极坐标曲率偏差手算与工程三条边界。** 反看极坐标转直角坐标最容易看出 EKF 丢掉曲率的代价：设距离固定 $r_0$、角度误差 $\delta\theta\sim\mathcal{N}(0,\sigma_\theta^2)$，将 $y=r_0\cos\delta\theta$ 展开至二阶并取期望，得 $\mathbb{E}[y]\approx r_0(1-\sigma_\theta^2/2)<r_0$。
+
+一阶 EKF 丢掉了二次曲率项 $-\frac{1}{2}r_0\delta\theta^2$，把期望纵坐标仍估在切点 $r_0$，而真实概率云沿圆弧向原点内弯（见下文图 125(a)）。代入 $r_0=2\ \mathrm{m}$、$\sigma_\theta=0.4\ \mathrm{rad}$（约 $22.9^\circ$）：一阶 EKF 估得 $2.00\ \mathrm{m}$，二阶近似得 $1.84\ \mathrm{m}$，精确期望为 $2e^{-0.08}\approx 1.846\ \mathrm{m}$——一阶线性化高估了约 $0.15\ \mathrm{m}$。
+
+实现式(9-15)须守住三条边界：① 定位器输出角度制（$\mathrm{deg}$）时，$\mathbf{H}_t$ 整体乘 $180/\pi$（$\mathrm{deg/m}$），方差 $R$ 同步取 $\mathrm{deg}^2$；② $\mathbf{H}_t$ 只用来算 $S_t$ 与 $\mathbf{K}_t$，新息 $\nu_t$ 须代入原非线性函数 $h(\hat{\vec{s}}_t^-)$（实际 $\mathbf{H}_t[a,b,0,0]^\top=0$）；③ 声源逼近阵列中心 $r\to 0$ 时 $\|\mathbf{H}_t\|=1/r\to\infty$，局部线性化失真，原点处方位无定义。
+
+#### UKF：传播代表点与非线性矩 [★★ 进阶选读]
+
+**（1）一维三阶展开：为什么免求导反而多准一阶。** 无迹变换（Unscented Transform，UT）用少量对称代表点（Sigma 点）刻画先验分布，偏移由协方差平方根的列给出（Cholesky 分解见[第 0 章 §0.3](00_math-foundations.md#sec-0-3)），直接把各点代入原非线性函数再加权求矩（如图 125(a) 所示）。
+
+先看一维标量情形（$L=1$）：设 $x\sim\mathcal{N}(\mu,\sigma^2)$，$y=g(x)=a+b(x-\mu)+c(x-\mu)^2+d(x-\mu)^3+\cdots$。利用正态奇次中心矩为零、二阶矩 $\sigma^2$ 与四阶矩 $3\sigma^4$，真实均值与方差分别为 $\mathbb{E}[y]=a+c\sigma^2+O(\sigma^4)$ 与 $\operatorname{Var}(y)=b^2\sigma^2+2c^2\sigma^4+6bd\sigma^4+O(\sigma^6)$。
+
+无迹变换令 $\lambda=\alpha^2(1+\kappa)-1$、$s=\sqrt{1+\lambda}>0$，在 $\chi_0=\mu$ 与 $\chi_{\pm}=\mu\pm s\sigma$ 放置三点，赋均值权重 $W_0^{(m)}=\lambda/(1+\lambda)$、$W_{\pm}^{(m)}=1/[2(1+\lambda)]$，并令 $W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$、$W_{\pm}^{(c)}=W_{\pm}^{(m)}$。代入 $g(\chi_i)$ 求和时，一次项与三次项对称抵消，二次项系数乘 $s^2=1+\lambda$ 与分母约去，给出
 
 $$\begin{aligned}
-\mathbf{F}_{\mathrm{Singer}}(h)&=\begin{bmatrix}
-1&h&(e^{-\alpha_{\mathrm{s}}h}+\alpha_{\mathrm{s}}h-1)/\alpha_{\mathrm{s}}^2\\
-0&1&(1-e^{-\alpha_{\mathrm{s}}h})/\alpha_{\mathrm{s}}\\
-0&0&e^{-\alpha_{\mathrm{s}}h}
-\end{bmatrix}.
+\bar{y}_{\mathrm{UT}}&=a+c\sigma^2+O(\sigma^4),\\
+S_y&=b^2\sigma^2+\bigl(1+\lambda-\alpha^2+\beta\bigr)c^2\sigma^4+2bd(1+\lambda)\sigma^4+O(\sigma^6).
 \end{aligned}$$
 
-其中 $\alpha_{\mathrm{s}}>0$ 是机动加速度时间常数的倒数：$\alpha_{\mathrm{s}}\to 0$ 时趋近常加速度模型，$\alpha_{\mathrm{s}}\to\infty$ 时加速度迅速衰减回常速度模型。
+对照可见：一阶 EKF 给出 $\bar{y}_{\mathrm{EKF}}=a$ 与 $S_{y,\mathrm{EKF}}=b^2\sigma^2$，丢失了二次曲率项；而 UKF **无需任何求导**，均值自动精确到二阶（对称先验下连三阶项也消去），且取 $\kappa=0$（$1+\lambda=\alpha^2$）与 $\beta=2$ 时，$c^2\sigma^4$ 系数恰好为 $2$，与正态下任意二次函数的精确方差一致——这正是高斯先验默认推荐 $\beta=2$ 的原因。
 
-#### EKF：对本书方位约定求导
-
-当状态取平面坐标 $[x,y,\dot{x},\dot{y}]^\top$ 而阵列测得方位角 $\theta=\operatorname{atan2}(x-x_0,y-y_0)$ 时，直角坐标网格映射到极坐标呈扇形弯曲。EKF 采用“以直代曲”的思路：只在先验预测均值 $\hat{\vec{s}}_t^-$ 这一个点上，用局部切平面（雅可比矩阵）替掉弯曲的观测函数，随后套用线性卡尔曼更新。推导需要用到多元一阶泰勒展开 $h(\vec{s})\approx h(\vec{s}_0)+\nabla_{\vec{s}}h(\vec{s}_0)(\vec{s}-\vec{s}_0)$、链式法则以及 $(\arctan u)'=(1+u^2)^{-1}$。
-
-考察非线性观测模型 $z_t=h(\vec{s}_t)+w_t$。在预测均值 $\hat{\vec{s}}_t^-$ 处将 $h(\vec{s}_t)$ 做一阶泰勒展开，保留线性项并舍去二阶及以上曲率项：
+**（2）多维 $2L+1$ 个 Sigma 点构造与观测矩传播。** 推广到 $L$ 维先验均值 $\vec{m}$ 与协方差 $\mathbf{P}$：令 $\lambda=\alpha^2(L+\kappa)-L$（$L+\lambda>0$），做 Cholesky 分解得 $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$，取 $\mathbf{A}$ 的各列 $\vec{A}_i$ 构造 $2L+1$ 个 Sigma 点与权重（偏移下标 $i=1,\ldots,L$，非中心权重下标 $i=1,\ldots,2L$）：
 
 $$\begin{aligned}
-h(\vec{s}_t)
-&\approx h(\hat{\vec{s}}_t^-)
-+\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-),\\
-\mathbf{H}_t
-&=\left.\frac{\partial h(\vec{s})}{\partial\vec{s}^\top}\right|_{\vec{s}=\hat{\vec{s}}_t^-}.
-\end{aligned}$$
-
-移项后得近似线性观测残差 $z_t-h(\hat{\vec{s}}_t^-)\approx\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-)+w_t$，由此直接借用式(9-5)与式(9-9)计算新息方差 $S_t=\mathbf{H}_t\mathbf{P}_t^-\mathbf{H}_t^\top+R$、卡尔曼增益 $\mathbf{K}_t=\mathbf{P}_t^-\mathbf{H}_t^\top S_t^{-1}$ 及后验协方差。
-
-下面针对本书方位约定求出 $\mathbf{H}_t$ 的显式表达式。设阵列几何中心位于 $(x_0,y_0)$，相对位移为 $a=x-x_0$、$b=y-y_0$，水平距离平方 $r^2=a^2+b^2>0$。沿用本书“$+y$ 轴为 $0\ \mathrm{rad}$、向 $+x$ 轴顺时针为正”的约定，弧度制观测函数为 $h(\vec{s})=\operatorname{atan2}(a,b)$。
-
-在 $b\neq 0$ 的局部扇区内，$\theta=\operatorname{atan2}(a,b)$ 满足 $\tan\theta=a/b$。令 $u=a/b$，按链式法则分别对 $x$（即 $a$）与 $y$（即 $b$）求偏导：
-
-$$\begin{aligned}
-\frac{\partial h}{\partial x}
-&=\frac{1}{1+(a/b)^2}\cdot\frac{\partial(a/b)}{\partial a}
-=\frac{b^2}{a^2+b^2}\cdot\frac{1}{b}=+\frac{b}{r^2},\\
-\frac{\partial h}{\partial y}
-&=\frac{1}{1+(a/b)^2}\cdot\frac{\partial(a/b)}{\partial b}
-=\frac{b^2}{a^2+b^2}\cdot\left(-\frac{a}{b^2}\right)
-=-\frac{a}{r^2}.
-\end{aligned}$$
-
-对恒等式 $a=r\sin\theta$、$b=r\cos\theta$ 取全微分（$b\,\mathrm{d}a-a\,\mathrm{d}b=r^2\,\mathrm{d}\theta$）可见，两式在 $b=0,r>0$ 处同样光滑成立；观测不含速度项，对 $\dot{x},\dot{y}$ 的偏导为 $0$。在先验预测均值 $\hat{\vec{s}}_t^-$ 处求值，得到 $1\times 4$ 观测雅可比与环绕新息：
-
-$$\begin{aligned}
-\mathbf{H}_t
-&=\nabla_{\vec{s}}h(\hat{\vec{s}}_t^-)
-=\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\\
-\nu_t
-&=\operatorname{wrap}_{\pi}\!\bigl(z_t-h(\hat{\vec{s}}_t^-)\bigr).
-\end{aligned}\tag{9-15}$$
-
-逐项代读与正负号自检：$\mathbf{H}_t$ 的前两元单位为 $\mathrm{rad/m}$，与标准数学极角 $\varphi=\operatorname{atan2}(y-y_0,x-x_0)$ 的梯度 $[-b/r^2,\ +a/r^2]$ 恰好反号。
-
-以声源在正前偏右 $(a,b)=(1,2)\ \mathrm{m}$（$r^2=5\ \mathrm{m}^2$）为例：向右移（$\Delta x>0$）使顺时针方位增大，故 $\partial h/\partial x=+0.4\ \mathrm{rad/m}>0$；向前远离（$\Delta y>0$）使方位向 $0^\circ$ 回缩，故 $\partial h/\partial y=-0.2\ \mathrm{rad/m}<0$（完整一步复算见练习 [E09-10](#e09-10)）。
-
-**为什么曲率会引发极坐标—直角坐标变换的均值偏差？** 反看极坐标转直角坐标最直观：设距离固定为 $r_0$、角度误差 $\delta\theta\sim\mathcal{N}(0,\sigma_\theta^2)$，纵坐标为 $y=r_0\cos\delta\theta$。将 $\cos\delta\theta$ 展开至二阶并取期望：
-
-$$\begin{aligned}
-\cos\delta\theta&\approx 1-\frac{\delta\theta^2}{2},\\
-\mathbb{E}[y]&=r_0\,\mathbb{E}[\cos\delta\theta]
-\approx r_0\left(1-\frac{\sigma_\theta^2}{2}\right)<r_0.
-\end{aligned}$$
-
-一阶 EKF 丢掉了二次曲率项 $-\frac{1}{2}r_0\delta\theta^2$，把期望纵坐标仍估在切点 $r_0$；而真实概率云沿圆弧向原点内弯（形成“香蕉形”分布），真实质心比切点更靠近阵列（见下文图 125(a)）。
-
-设距离固定为 $r_0=2\ \mathrm{m}$，角度标准差为 $\sigma_\theta=0.4\ \mathrm{rad}$（约 $22.9^\circ$）。一阶 EKF 给出的纵坐标均值为 $2.00\ \mathrm{m}$，保留二阶项则得 $2(1-0.16/2)=1.84\ \mathrm{m}$。精确期望为 $2e^{-0.08}\approx 1.846\ \mathrm{m}$。因此，一阶线性化高估了约 $0.15\ \mathrm{m}$ 的纵坐标均值。算例中每个样本的距离仍为 $2\ \mathrm{m}$。
-
-实现式(9-15)时还需留意三条边界：
-
-- 若定位器输出角度制（$\mathrm{deg}$），$\mathbf{H}_t$ 整体乘 $180/\pi$（单位 $\mathrm{deg/m}$），观测方差 $R$ 同步取 $\mathrm{deg}^2$；
-- $\mathbf{H}_t$ 只用来计算新息方差 $S_t=\mathbf{H}_t\mathbf{P}_t^-\mathbf{H}_t^\top+R$ 与增益 $\mathbf{K}_t$，计算新息 $\nu_t$ 时应直接代入原非线性函数 $h(\hat{\vec{s}}_t^-)$，而非写成 $\mathbf{H}_t\hat{\vec{s}}_t^-$（实际上 $\mathbf{H}_t[a,b,0,0]^\top=0$）；
-- 声源逼近阵列中心 $r\to 0$ 时，$\|\mathbf{H}_t\|=1/r\to\infty$，局部一阶线性化失真，原点处方位无定义。
-
-#### UKF：传播代表点与非线性矩
-
-无迹变换（Unscented Transform，UT）用少量对称的代表点描述先验分布，这些点称为 Sigma 点。点的偏移由协方差平方根的列给出，列方向取决于所用分解。把各点代入非线性函数，再用权重求输出的均值和协方差，如图 125(a) 所示。
-
-下面结合一维三阶泰勒展开、正定矩阵 Cholesky 分解 $\mathbf{P}=\mathbf{L}\mathbf{L}^\top$（见[第 0 章 §0.3](00_math-foundations.md#sec-0-3)）与正态中心矩（奇数阶矩为零，二阶矩 $\sigma^2$，四阶矩 $3\sigma^4$），验证为什么连一次导数都不算，无迹变换就能比 EKF 多准一阶。先看最清晰的一维标量情形（$L=1$）：设 $x\sim\mathcal{N}(\mu,\sigma^2)$，将非线性函数 $y=g(x)$ 在 $\mu$ 处展开：
-
-$$\begin{aligned}
-g(x)&=a+b(x-\mu)+c(x-\mu)^2+d(x-\mu)^3+\cdots
-\end{aligned}$$
-
-先算真实均值与真实方差。利用正态奇次中心矩为零、二阶矩 $\sigma^2$、四阶矩 $3\sigma^4$，展开 $\mathbb{E}[(y-\mathbb{E}[y])^2]$：
-
-$$\begin{aligned}
-\mathbb{E}[y]&=a+c\sigma^2+O(\sigma^4),\\
-\operatorname{Var}(y)&=b^2\sigma^2
-+2c^2\sigma^4+6bd\sigma^4+O(\sigma^6).
-\end{aligned}$$
-
-再看无迹变换怎样用 $3$ 个对称点逼近这两项。引入尺度参数 $\lambda=\alpha^2(1+\kappa)-1$ 与半径系数 $s=\sqrt{1+\lambda}>0$，放置三个点 $\chi_0=\mu$、$\chi_{\pm}=\mu\pm s\sigma$，赋予均值权重 $W_0^{(m)}=\lambda/(1+\lambda)$、$W_{\pm}^{(m)}=1/[2(1+\lambda)]$，并令协方差中心权重 $W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$、侧点权重 $W_{\pm}^{(c)}=W_{\pm}^{(m)}$。
-
-将三点直接代入 $g(\chi_i)$ 按均值权重加权求和：左右对称点的一次项 $\pm bs\sigma$ 与三次项 $\pm ds^3\sigma^3$ 正负严格抵消，二次项系数乘 $s^2=1+\lambda$ 后与分母精确约去：
-
-$$\begin{aligned}
-\bar{y}_{\mathrm{UT}}
-&=W_0^{(m)}a+W_{\pm}^{(m)}
-\bigl[g(\mu+s\sigma)+g(\mu-s\sigma)\bigr]\\
-&=\frac{\lambda}{1+\lambda}a
-+\frac{2a+2c(1+\lambda)\sigma^2}{2(1+\lambda)}+O(\sigma^4)\\
-&=a+c\sigma^2+O(\sigma^4).
-\end{aligned}$$
-
-再算传播方差 $S_y=W_0^{(c)}\delta y_0^2+W_{\pm}^{(c)}(\delta y_+^2+\delta y_-^2)$。三个点的去均值残差依次为 $\delta y_0=-c\sigma^2+O(\sigma^4)$ 与 $\delta y_{\pm}=\pm bs\sigma+c\lambda\sigma^2\pm ds^3\sigma^3+O(\sigma^4)$（利用 $s^2-1=\lambda$）。将平方按权重相加并化简 $c^2\sigma^4$ 项的系数：
-
-$$\begin{aligned}
-W_0^{(c)}+\frac{\lambda^2}{1+\lambda}
-&=\frac{\lambda+\lambda^2}{1+\lambda}+1-\alpha^2+\beta
-=(1+\lambda)-\alpha^2+\beta,\\
-S_y&=b^2\sigma^2
-+\bigl(1+\lambda-\alpha^2+\beta\bigr)c^2\sigma^4\\
-&\quad+2bd(1+\lambda)\sigma^4+O(\sigma^6).
-\end{aligned}$$
-
-逐项对比 EKF 与 UKF 的精度差异：一阶 EKF 给出 $\bar{y}_{\mathrm{EKF}}=a$ 与 $S_{y,\mathrm{EKF}}=b^2\sigma^2$，完全丢掉了二次曲率项 $c\sigma^2$ 与 $2c^2\sigma^4$；而 UKF **无需计算任何导数**，均值自动精确到二阶（对称先验下甚至消去三阶项），且取常见参数 $\kappa=0$（此时 $1+\lambda=\alpha^2$）与 $\beta=2$ 时，$c^2\sigma^4$ 的系数恰好等于 $2$，与正态分布下任意二次函数的精确方差完全一致——这正是高斯先验下默认推荐 $\beta=2$ 的数学原因。
-
-下面把上述构造推广到一般 $L$ 维先验均值 $\vec{m}$ 与协方差 $\mathbf{P}$。定义 $\lambda=\alpha^2(L+\kappa)-L$（要求 $L+\lambda>0$），经 Cholesky 分解求满足 $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$ 的平方根矩阵 $\mathbf{A}\in\mathbb{R}^{L\times L}$。记 $\vec{A}_i$ 为 $\mathbf{A}$ 的第 $i$ 列，构造 $2L+1$ 个 Sigma 点与权重（偏移下标 $i=1,\ldots,L$，非中心权重下标 $i=1,\ldots,2L$）：
-
-$$\begin{aligned}
-\vec{\chi}_0&=\vec{m},\\
-\vec{\chi}_i&=\vec{m}+\vec{A}_i,\qquad
-\vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
-W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad
-W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\\
-W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
+\vec{\chi}_0&=\vec{m},\qquad \vec{\chi}_i=\vec{m}+\vec{A}_i,\qquad \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
+W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\qquad W_i^{(m)}=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 \end{aligned}\tag{9-16}$$
 
-其中 $\alpha$（常取 $10^{-3}$～$1$）与 $\kappa$ 控制张开半径，$\beta$ 补偿高阶矩（高斯先验常取 $\beta=2$）。当 $\lambda<0$ 时 $W_0^{(m)}<0$，说明 Sigma 点是代数求积节点而非非负概率粒子。下面两步验证它精确还原了先验前两阶矩：
+其中 $\alpha\in[10^{-3},1]$ 与 $\kappa$ 控制张开半径，$\beta$ 补偿高阶矩（高斯取 $2$）。易核验权重和为 $1$、对称偏移相消还原均值 $\vec{m}$，每对偏移外积和 $2\vec{A}_i\vec{A}_i^\top/[2(L+\lambda)]$ 求和精确还原协方差 $\mathbf{P}$。将各点送入非线性观测得 $\vec{y}_i=h(\vec{\chi}_i)$，记偏差 $\delta\vec{y}_i=\vec{y}_i-\bar{\vec{y}}$ 与 $\delta\vec{s}_i=\vec{\chi}_i-\vec{m}$，对欧氏观测计算均值、无噪观测协方差与互协方差：
 
-1. **还原先验均值**：权重之和为 $W_0^{(m)}+2L/[2(L+\lambda)]=1$，且对称偏移 $+\vec{A}_i$ 与 $-\vec{A}_i$ 等权相消，故 $\sum_{i=0}^{2L}W_i^{(m)}\vec{\chi}_i=\vec{m}$。
-2. **还原先验协方差**：中心点偏差 $\vec{\chi}_0-\vec{m}=\vec{0}$ 不贡献外积，每对对称偏移 $+\vec{A}_i,-\vec{A}_i$ 的外积和为 $2\vec{A}_i\vec{A}_i^\top$，于是
-
-    $$\begin{aligned}
-    \sum_{i=1}^L\frac{2\vec{A}_i\vec{A}_i^\top}{2(L+\lambda)}
-    &=\frac{1}{L+\lambda}\mathbf{A}\mathbf{A}^\top=\mathbf{P}.
-    \end{aligned}$$
-
-把每个 Sigma 点直接送入非线性观测函数得 $\vec{y}_i=h(\vec{\chi}_i)$。对欧氏向量观测，预测观测均值、无噪观测协方差与状态—观测互协方差为
-
-$$\begin{aligned}
-\bar{\vec{y}}&=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\\
-\delta\vec{y}_i&=\vec{y}_i-\bar{\vec{y}},\qquad
-\delta\vec{s}_i=\vec{\chi}_i-\vec{m},\\
-\mathbf{S}_y&=\sum_{i=0}^{2L}
-W_i^{(c)}\delta\vec{y}_i\delta\vec{y}_i^\top,\\
-\mathbf{P}_{sy}&=\sum_{i=0}^{2L}
-W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.
-\end{aligned}\tag{9-17}$$
+$$\bar{\vec{y}}=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\qquad
+\mathbf{S}_y=\sum_{i=0}^{2L} W_i^{(c)}\delta\vec{y}_i\delta\vec{y}_i^\top,\qquad
+\mathbf{P}_{sy}=\sum_{i=0}^{2L} W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.\tag{9-17}$$
 
 随后令 $\mathbf{S}=\mathbf{S}_y+\mathbf{R}$、$\mathbf{K}=\mathbf{P}_{sy}\mathbf{S}^{-1}$，即可更新 $\vec{m}^+=\vec{m}+\mathbf{K}(\vec{z}-\bar{\vec{y}})$ 与 $\mathbf{P}^+=\mathbf{P}-\mathbf{K}\mathbf{S}\mathbf{K}^\top$。
 
-回到上一小节的极坐标余弦变换 $y=2\cos\theta$（$\theta\sim\mathcal{N}(0,0.4^2)$）做一次手算检验：取 $\alpha=1,\kappa=0,\beta=2$（$\lambda=0$），式(9-16)给出三点 $\chi_0=0,\chi_{\pm}=\pm 0.4\ \mathrm{rad}$ 与均值权重 $[0,\ 1/2,\ 1/2]$。
+回到极坐标余弦变换 $y=2\cos\theta$（$\theta\sim\mathcal{N}(0,0.4^2)$），取 $\alpha=1,\kappa=0,\beta=2$ 得三点 $\chi_0=0,\chi_{\pm}=\pm 0.4\ \mathrm{rad}$ 与均值权重 $[0,1/2,1/2]$，算出 $\bar y_{\mathrm{UT}}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$；相对精确均值 $1.8462\ \mathrm{m}$，误差从 EKF 的 $0.154\ \mathrm{m}$ 骤降至 $0.0041\ \mathrm{m}$。
 
-代入原函数得 $y_0=2$、$y_{\pm}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$，因此 $\bar y_{\mathrm{UT}}=1.8421\ \mathrm{m}$。精确均值是 $1.8462\ \mathrm{m}$。在本例中，无迹近似把纵坐标均值误差从约 $0.154\ \mathrm{m}$ 缩小到约 $0.0041\ \mathrm{m}$。
+**（3）负中心权重与一维正方差手算检验、平方根 UKF。** 当 $\lambda<0$ 时中心权重 $W_0^{(m)}$ 或 $W_0^{(c)}$ 会变成负数，初学者常担心“负权重会不会算出负方差？”。先用一维例子手算打消疑虑：取 $L=1$、$\alpha=0.5$、$\kappa=0$、$\beta=2$，此时 $\lambda=-0.75$、$L+\lambda=0.25$，得中心权重 $W_0^{(m)}=-3$、$W_0^{(c)}=-0.25<0$，两侧权重均为 $2$。
 
-**数值稳定性与平方根 UKF。** 当缩放参数 $\alpha$ 很小时，中心协方差权重的绝对值可能很大。例如四维状态（$L=4$）取 $\alpha=10^{-3},\kappa=0,\beta=2$ 时，$\lambda=-3.999996$，$W_0^{(c)}\approx -999\,996<0$。加权求和的大正项与大负项相消会放大浮点舍入误差，使 $\mathbf{S}_y$ 或 $\mathbf{P}^+$ 丧失正定性，导致 Cholesky 分解失败。
+对 $x\sim\mathcal{N}(0,1)$ 与 $y=x^2$，三点 $\chi_0=0,\chi_{\pm}=\pm 0.5$ 映射为 $y_0=0,y_{\pm}=0.25$，均值 $\bar y=(-3)(0)+2(0.25)+2(0.25)=1.0$，方差为：
 
-在欧氏观测的精确算术中，可检查负权对半正定性的影响。令 $q=L/(L+\lambda)>0$，$\vec{\mu}_+$ 与 $\mathbf C_+$ 分别为 $2L$ 个非中心点观测的普通均值与协方差（各点同权），并令 $\vec{\Delta}=\vec y_0-\vec{\mu}_+$。将式(9-17)按中心点与其余点展开，可得 $\mathbf S_y=q\mathbf C_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^{\top}$。当 $\beta+\alpha^2\kappa/L\ge 0$（包括上述参数）时，两项均为半正定。观测点落在低维子空间时，$\mathbf S_y$ 仍可能奇异。
+$$S_y=(-0.25)(0-1)^2+2(0.25-1)^2+2(0.25-1)^2=-0.25+1.125+1.125=2.0>0.$$
 
-工程上可采用温和参数（如 $\alpha\in[0.1,1],\kappa\ge 0,\beta=2$），减少求和时的数值抵消。**平方根 UKF（SR-UKF）**直接递推协方差的 Cholesky 因子，可改善数值稳定性。有负权时使用 Cholesky 下修，且下修后的矩阵须保持正定。[van der Merwe 与 Wan 2001](https://doi.org/10.1109/ICASSP.2001.940586)
+可见中心项虽带负权（$-0.25$），但两侧正权项（$+2.25$）总能盖过负项，结果不仅严格为正，还精确还原了 $\operatorname{Var}(x^2)=2$！一般欧氏观测下，令 $q=L/(L+\lambda)>0$、$\vec{\mu}_+$ 与 $\mathbf{C}_+$ 为 $2L$ 个非中心点的等权均值与协方差、$\vec{\Delta}=\vec{y}_0-\vec{\mu}_+$，展开式(9-17)恒有 $\mathbf{S}_y=q\mathbf{C}_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^\top$，只要 $\beta+\alpha^2\kappa/L\ge 0$，精确算术下两项均半正定。
 
-方位角 $y_i$ 取值在 $[-\pi,\pi)$ 时，$+179^\circ$ 和 $-179^\circ$ 都接近阵列后方，按普通算术平均却会落到正前方 $0^\circ$。式(9-17)的观测均值可用下面两种方法处理：
+真正的数值风险来自**极端小 $\alpha$ 引发的大数抵消**：例如 $L=4,\alpha=10^{-3},\kappa=0,\beta=2$ 时 $W_0^{(c)}\approx -999\,996$，浮点舍入可能破坏 $\mathbf{S}_y$ 或 $\mathbf{P}^+$ 的正定性并让 Cholesky 分解报错。工程上宜取温和参数（如 $\alpha\in[0.1,1],\kappa\ge 0,\beta=2$），或采用直接递推 Cholesky 因子的**平方根 UKF（SR-UKF）**，遇到负权时执行 Cholesky 下修并校验正定性（[van der Merwe 与 Wan 2001](https://doi.org/10.1109/ICASSP.2001.940586)）。
 
-- 若权重全非负且方向集中，可按后文式(9-30)对单位相量 $(\cos y_i,\sin y_i)$ 求加权合向量角；
-- 当缩放 UT 出现 $W_0^{(m)}<0$，且预测角集中在同一局部弧上时，以中心预测角 $y_0=h(\vec{\chi}_0)$ 为锚点做局部展开 $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$，加权求和后再环绕回主值 $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$。
+**（4）圆周方位角的 Sigma 点局部展开。** 方位角 $y_i\in[-\pi,\pi)$ 跨越 $\pm 180^\circ$ 接缝时，普通算术平均会把 $+179^\circ$ 与 $-179^\circ$ 错算成正前方 $0^\circ$。
 
-无论采用哪一种均值，计算 $\mathbf S_y$ 和 $\mathbf P_{sy}$ 时都使用环绕后的点偏差 $\delta y_i=\operatorname{wrap}_{\pi}(y_i-\bar y)$。收到实测角度 $z$ 后，送入卡尔曼增益的实际新息也用 $\operatorname{wrap}_{\pi}(z-\bar y)$。例如预测 $+179^\circ$、实测 $-179^\circ$，更新应沿 $+2^\circ$ 的最短角差。
+式(9-17)的观测均值应按权重符号分流：权重全非负且方向集中时用式(9-30)求单位相量合向量角；存在 $W_0^{(m)}<0$ 且预测角落在同一局部弧时，以中心角 $y_0=h(\vec{\chi}_0)$ 为锚点做局部展开 $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$，加权求和后再环绕回 $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$。
 
-若状态本身包含圆周角，在角度点集中、可沿同一局部区间展开时，状态角的均值与协方差也用局部角差计算。式(9-17)中该分量的状态偏差应取 $\delta s_i=\operatorname{wrap}_{\pi}(\chi_i-m)$。
+计算 $\mathbf{S}_y$、$\mathbf{P}_{sy}$ 与最终新息时，点偏差一律取 $\delta y_i=\operatorname{wrap}_\pi(y_i-\bar{y})$ 与 $\operatorname{wrap}_\pi(z-\bar{y})$。若状态本身也含圆周角，状态偏差同步取 $\delta s_i=\operatorname{wrap}_\pi(\chi_i-m)$——例如 $m=179^\circ$ 配等权点 $-179^\circ$ 与 $177^\circ$ 时，两侧同环绕得正确互协方差 $+4\ \mathrm{deg}^2$，漏绕状态侧则会错成 $-356\ \mathrm{deg}^2$。
 
-以 $m=179^\circ$ 为例，两个等权角度点 $-179^\circ$、$177^\circ$ 的局部偏差分别是 $+2^\circ$、$-2^\circ$。若传感器直接测同一角度，环绕两边的偏差得到交叉协方差 $+4\ \mathrm{deg}^2$。若只环绕观测偏差，状态侧会把第一项当成 $-358^\circ$，使交叉协方差误成 $-356\ \mathrm{deg}^2$。在局部坐标中更新后，再把状态角映射回主值区间。
+练习 [E09-11](#e09-11) 用 $h(x)=x^2$ 进一步对比了 UT 与 EKF，并揭示对称双峰对单高斯更新的固有边界（详见 [Julier 与 Uhlmann 2004](https://doi.org/10.1109/JPROC.2003.823141)）。
 
-练习 [E09-11](#e09-11) 用 $h(x)=x^2$ 对比了 UT 与 EKF：UT 精确捕获了 EKF 因一阶导数为零而丢失的二阶方差，但也展示了对称双峰后验对任何单高斯更新的固有边界（理论详见 [Julier 与 Uhlmann 2004](https://doi.org/10.1109/JPROC.2003.823141)）。
+#### IMM：先交互，再预测与更新 [★★ 进阶选读]
 
-#### IMM：先交互，再预测与更新
+**（1）高斯混合矩匹配的均值扩散律（引理 9-1）。** 在进入交互多模型（IMM）之前，先证明一条本章将在四处复用的核心引理：把多团高斯点云压成单个高斯时，总协方差不仅取决于各团内部的胖瘦，还取决于各团中心彼此隔多远。先看极小一维例：两个零方差单点（$P_1=P_2=0$）各占 $0.5$ 权重落在 $-1^\circ$ 与 $+1^\circ$，均值 $\bar{m}=0^\circ$，内部方差平均为 $0$，但真实混合方差是 $0.5(-1)^2+0.5(+1)^2=1\ \mathrm{deg}^2$，全部来自两均值分歧。
 
-在进入交互多模型（IMM）之前，我们先证明一条本章将在四处反复用到的基础引理：把若干个高斯分量合并成一个单高斯时，总协方差为什么一定会大于各分量协方差的加权平均？
-
-**引理 9-1（高斯混合矩匹配的均值扩散律）。**
-
-*几何直觉*：把多团各自很紧的点云拼成一团来描述时，总离散度不仅取决于每团内部的胖瘦，还取决于各团中心彼此隔得有多远。
-
-*极小一维玩具例*：设两个零方差单点分布（$P_1=P_2=0$）各占 $0.5$ 权重，分别落在 $-1^\circ$ 与 $+1^\circ$。混合均值是 $\bar{m}=0^\circ$，两分量内部方差平均仍是 $0$，但混合分布的真实方差并不是 $0$，而是 $0.5\times(-1-0)^2+0.5\times(+1-0)^2=1\ \mathrm{deg}^2$——这多出的 $1\ \mathrm{deg}^2$ 完全来自两均值之间的分歧。
-
-*全方差四行证明*：设离散随机指标 $I$ 以概率 $w_i\ge 0$（$\sum_i w_i=1$）取第 $i$ 个分量；给定 $I=i$ 时，随机向量 $\vec{x}$ 具有条件均值 $\vec{m}_i$ 与条件协方差 $\mathbf{P}_i$。记混合总均值为 $\bar{\vec{m}}=\sum_i w_i\vec{m}_i$，各分量相对总均值的偏移为 $\vec{\delta}_i=\vec{m}_i-\bar{\vec{m}}$。把总偏差拆成 $\vec{x}-\bar{\vec{m}}=(\vec{x}-\vec{m}_i)+\vec{\delta}_i$ 并按全期望公式展开：
+设指标 $I$ 以概率 $w_i\ge 0$（$\sum_i w_i=1$）选中分量 $i$，给定 $I=i$ 时 $\vec{x}$ 的条件均值与协方差为 $\vec{m}_i,\mathbf{P}_i$。记总均值 $\bar{\vec{m}}=\sum_i w_i\vec{m}_i$、偏移 $\vec{\delta}_i=\vec{m}_i-\bar{\vec{m}}$，将总偏差拆为 $(\vec{x}-\vec{m}_i)+\vec{\delta}_i$ 按全期望展开（因 $\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]=\vec{0}$，两项交叉期望严格相消）：
 
 $$\begin{aligned}
 \bar{\mathbf{P}}
-&=\mathbb{E}\bigl[(\vec{x}-\bar{\vec{m}})(\vec{x}-\bar{\vec{m}})^\top\bigr]\\
-&=\sum_i w_i\,\mathbb{E}\Bigl[\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)\\
-&\qquad\quad\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)^\top\Bigm| I=i\Bigr]\\
-&=\sum_i w_i\Bigl(\underbrace{\mathbb{E}[(\vec{x}-\vec{m}_i)(\vec{x}-\vec{m}_i)^\top\mid I=i]}_{\mathbf{P}_i}\\
-&\quad +\underbrace{\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]}_{\vec{0}}\vec{\delta}_i^\top\\
-&\quad +\vec{\delta}_i\underbrace{\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]^\top}_{\vec{0}^\top}
-+\vec{\delta}_i\vec{\delta}_i^\top\Bigr)\\
+&=\sum_i w_i\,\mathbb{E}\Bigl[\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)^\top\Bigm| I=i\Bigr]\\
 &=\sum_i w_i\bigl(\mathbf{P}_i+\vec{\delta}_i\vec{\delta}_i^\top\bigr).
 \end{aligned}\tag{9-18}$$
 
-*退化极限与边界*：两项交叉期望因 $\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]=\vec{0}$ 严格相消；当所有分量均值重合（$\vec{\delta}_i=\vec{0}$）时，退化为简单加权平均。注意该引理只匹配一、二阶矩，若原混合呈相隔很远的多峰分布，单高斯矩匹配会把原本空无一人的峰间谷地也包进高概率区。下文将在 **IMM 交互混合（式(9-19)）、IMM 总体融合（式(9-22)）、JPDA 软关联矩匹配（式(9-32)）与 GM-PHD 分量合并（§9.3.2）**四处直接调用式(9-18)。
+所有分量均值重合（$\vec{\delta}_i=\vec{0}$）时退化为简单加权平均；若各峰相隔很远，单高斯矩匹配会把峰间空谷也包入高概率区。下文将在 **IMM 交互混合（式(9-19)）、IMM 总体融合（式(9-22)）、JPDA 软关联矩匹配（式(9-32)）与 GM-PHD 合并（§9.3.2）**四处直接调用式(9-18)。
 
-回到室内机动场景：会议室说话人常站立几分钟后突然走到白板前再停下。单一低噪声模型跟不上起身加速，单一高噪声模型又会让站立期间的方向抖动。交互多模型（IMM，见 [Blom 与 Bar-Shalom 1988, *IEEE TAC* 33(8):780–783](https://doi.org/10.1109/9.1299)）并行维护 $M$ 个预设运动模式，并用马尔可夫链描述模式跳变。
+**（2）IMM 逆向溯源混合与单步概率更新。** 室内说话人常在站立与快走间切换：低噪声模型跟不上起身加速，高噪声模型又会让站立方位抖动。交互多模型（IMM，[Blom 与 Bar-Shalom 1988, *IEEE TAC* 33(8):780–783](https://doi.org/10.1109/9.1299)）并行运行 $M$ 个运动模式并用马尔可夫链描述跳变。
 
-“交互”二字是 IMM 区别于“多滤波器事后加权”的核心。每一帧动态预测开始**之前**，针对本帧假定的目标模式 $j$，滤波器要先做一次**逆向溯源**：“既然本帧处于模式 $j$，上一帧它分别有多大概率是从旧模式 $1,\ldots,M$ 切过来的？”把上一帧各模式的后验按这套溯源概率拌匀，才得到模式 $j$ 合理的起跑线。
-
-借助离散马尔可夫链一步转移矩阵 $T_{ij}=P(m_t=j\mid m_{t-1}=i)$、全概率公式与条件贝叶斯反转公式，可以精确写出这一交互步骤。设 $M$ 个模式共享状态维度与坐标系，全节统一用 $\hat{\vec{s}}$ 表示条件状态均值：上一帧模式 $i$ 的后验概率、状态均值与协方差依次记为 $\mu_i=P(m_{t-1}=i\mid\mathbf{Z}_{1:t-1})$、$\hat{\vec{s}}_i$ 与 $\mathbf{P}_i$（$\sum_{i=1}^M\mu_i=1$）。行随机转移矩阵 $\mathbf{T}$ 的元素 $T_{ij}$ 仅依赖前一时刻模式、与历史观测 $\mathbf{Z}_{1:t-1}$ 条件独立。
-
-对任意可达新模式 $j$（预测先验 $c_j>0$），由贝叶斯公式与全概率公式推导**逆向混合概率** $\mu_{i|j}$：
+每帧预测开始**之前**，每个新模式 $j$ 先做一次**逆向溯源**：设上帧模式 $i$ 的后验概率、均值与协方差为 $\mu_i,\hat{\vec{s}}_i,\mathbf{P}_i$，行随机转移矩阵 $T_{ij}=P(m_t=j\mid m_{t-1}=i)$。由贝叶斯公式把联合路径概率 $[\mu_i T_{ij}]$ **按列归一化**得逆向混合权重 $\mu_{i|j}$，再调用引理 9-1（式(9-18)）拌出模式 $j$ 的起跑初态 $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$：
 
 $$\begin{aligned}
-c_j&=P(m_t=j\mid\mathbf{Z}_{1:t-1})
-=\sum_{k=1}^{M}\mu_k T_{kj},\\
-\mu_{i|j}&=P(m_{t-1}=i\mid m_t=j,\mathbf{Z}_{1:t-1})\\
-&=\frac{P(m_t=j\mid m_{t-1}=i,\mathbf{Z}_{1:t-1})\,
-P(m_{t-1}=i\mid\mathbf{Z}_{1:t-1})}{P(m_t=j\mid\mathbf{Z}_{1:t-1})}
-=\frac{\mu_i T_{ij}}{c_j}.
-\end{aligned}$$
-
-逐项代读：$\mu_i T_{ij}$ 是“上帧在模式 $i$ 且本帧转入模式 $j$”的联合路径概率，按列求和得新模式 $j$ 的先验概率 $c_j$；将联合矩阵 $[\mu_i T_{ij}]$ **按列归一化**便得到满足 $\sum_{i=1}^M\mu_{i|j}=1$ 的混合权重 $\mu_{i|j}$（部分文献亦记作 $\omega_{i|j}$）。以 $\mu_{i|j}$ 为权，直接调用引理 9-1（式(9-18)）混合出模式 $j$ 的初态 $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$：
-
-$$\begin{aligned}
-c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
-\mu_{i|j}&=\frac{\mu_i T_{ij}}{c_j},\\
-\hat{\vec{s}}_j^0&=\sum_{i=1}^{M}\mu_{i|j}\hat{\vec{s}}_i,\\
-\vec{\delta}_{ij}&=\hat{\vec{s}}_i-\hat{\vec{s}}_j^0,\\
-\mathbf{P}_j^0&=\sum_{i=1}^{M}\mu_{i|j}
-\bigl(\mathbf{P}_i+\vec{\delta}_{ij}\vec{\delta}_{ij}^\top\bigr).
+c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\qquad \mu_{i|j}=\frac{\mu_i T_{ij}}{c_j},\\
+\hat{\vec{s}}_j^0&=\sum_{i=1}^{M}\mu_{i|j}\hat{\vec{s}}_i,\qquad
+\vec{\delta}_{ij}=\hat{\vec{s}}_i-\hat{\vec{s}}_j^0,\qquad
+\mathbf{P}_j^0=\sum_{i=1}^{M}\mu_{i|j}\bigl(\mathbf{P}_i+\vec{\delta}_{ij}\vec{\delta}_{ij}^\top\bigr).
 \end{aligned}\tag{9-19}$$
 
-这里末行正是引理 9-1（式(9-18)）的直接应用：即便两个旧模式内部方差都很小，只要均值相差较远，均值分歧外积项 $\vec{\delta}_{ij}\vec{\delta}_{ij}^\top$ 就会如实张开切换瞬间的初态不确定度。
-
-接着，第 $j$ 个滤波器从 $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$ 出发独立完成预测与更新，得到模式 $j$ 的更新后验 $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$ 及本帧观测预测似然密度 $L_j=p(\vec{z}_t\mid m_t=j,\mathbf{Z}_{1:t-1})$，再用贝叶斯公式更新模式后验概率：
+第 $j$ 个滤波器再从 $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$ 独立预测并更新得 $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$ 及本帧观测预测似然密度 $L_j=p(\vec{z}_t\mid m_t=j,\mathbf{Z}_{1:t-1})$，更新模式后验概率：
 
 $$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$
 
-用两模式（1 静止、2 匀速）做一次手算复核：设上帧后验 $\mu_1=0.8,\mu_2=0.2$，转移矩阵 $T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$。四条联合路径概率为 $1\to 1:0.72$、$2\to 1:0.04$、$1\to 2:0.08$、$2\to 2:0.16$；按列求和得 $c_1=0.76,c_2=0.24$。
+两模式（1 静止、2 匀速）手算复核：取上帧 $\mu_1=0.8,\mu_2=0.2$，$T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$。四条路径概率为 $0.72,0.04,0.08,0.16$，按列求和得 $c_1=0.76,c_2=0.24$，按列归一得模式 1 混合权 $(18/19,1/19)\approx(0.947,0.053)$、模式 2 混合权 $(1/3,2/3)$——即便上帧静止占 $80\%$，进入匀速模式仍有 $1/3$ 权重来自刚起步的静止分支（含均值扩散的完整有理数复算见练习 [E09-09](#e09-09)）。部署时注意 $\mathbf{T}$ 与帧移紧密耦合、异维模式须对齐状态空间，圆周角混合应在局部展开角执行。
 
-按列归一化得到逆向混合权重：模式 1 的初态按 $(18/19,\ 1/19)\approx(0.947,\ 0.053)$ 混合旧状态，模式 2 则按 $(1/3,\ 2/3)$ 混合——即便旧模式 1 占 $80\%$ 优势，一旦本帧进入模式 2，仍有 $1/3$ 权重来自刚起步的静止分支（含均值扩散的完整有理数复算见练习 [E09-09](#e09-09)）。
-
-工程部署需注意三条边界：转移矩阵 $\mathbf{T}$ 与帧间隔紧密耦合，$10\ \mathrm{ms}$ 与 $100\ \mathrm{ms}$ 帧移下相同的停留概率 $0.95$ 对应相差十倍的驻留时长；不同维度的模式混合前须对齐状态空间（如给静止模式补零速度维）；圆周方位混合应在局部展开角上执行。
-
-#### IMM 的模式密度、缺测推进与偏置边界
+#### IMM 的模式密度、缺测推进与偏置边界 [★★ 进阶选读]
 
 用式(9-20)评判模式拟合优度时，代入的 $L_j$ 必须是**含归一化系数的完整概率密度**。以标量高斯新息为例，在对数域用 log-sum-exp 稳健更新：
 
-$$\begin{aligned}
-\ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\\
-\ln a_j&=\ln c_j+\ell_j,\qquad b=\ln\sum_k a_k,\\
-\mu_j^+&=\exp(\ln a_j-b).
-\end{aligned}\tag{9-21}$$
+$$\ell_j=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad
+\ln a_j=\ln c_j+\ell_j,\qquad
+\mu_j^+=\exp\!\Bigl(\ln a_j-\ln\sum_k a_k\Bigr).\tag{9-21}$$
 
-二次指数项惩罚大残差，前置项 $-\frac{1}{2}\ln(2\pi S_j)$ 则惩罚预测过宽的大方差模式。如果只比 $\nu_j^2$ 或 $\nu_j^2/S_j$，高机动模式就会永远占优；而保留完整密度后，当两模式残差同为 $0$ 时，更紧凑的平稳模式拥有更高的密度峰值，目标停稳后权重便自然收回。
+二次项惩罚大残差，前置项 $-\frac{1}{2}\ln(2\pi S_j)$ 则惩罚预测过宽的高方差模式；当两模式残差同为 $0$ 时，更紧凑的平稳模式峰值更高，目标停稳后权重便自然收回。随后再次调用引理 9-1（式(9-18)）输出总体均值与协方差：
 
-随后按更新后的模式后验 $\mu_j^+$ 与各模式更新状态 $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$，再次调用引理 9-1（式(9-18)）融合出供下游消费的总体均值与协方差：
+$$\bar{\vec{s}}=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\qquad
+\vec{\delta}_j=\hat{\vec{s}}_j^+-\bar{\vec{s}},\qquad
+\bar{\mathbf{P}}=\sum_{j=1}^{M}\mu_j^+\bigl(\mathbf{P}_j^++\vec{\delta}_j\vec{\delta}_j^\top\bigr).\tag{9-22}$$
 
-$$\begin{aligned}
-\bar{\vec{s}}&=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\\
-\vec{\delta}_j&=\hat{\vec{s}}_j^+-\bar{\vec{s}},\\
-\bar{\mathbf{P}}&=\sum_{j=1}^{M}\mu_j^+
-\bigl(\mathbf{P}_j^++\vec{\delta}_j\vec{\delta}_j^\top\bigr).
-\end{aligned}\tag{9-22}$$
-
-遇到说话人停顿缺测时，当帧不存在观测似然 $L_j$（不应臆造 $\nu_j=0$ 伪造平稳证据），但马尔可夫链仍在演进：每缺测一帧仍照常执行式(9-19)交互与动态预测，令 $\vec{\mu}^+=\vec{\mu}\mathbf{T}$，并按式(9-22)保留均值分歧项（完整复算见练习 [E09-18](#e09-18)）。此外，模式概率只反映预设模型库内的相对拟合，无法把传感器 $3^\circ$ 固定安装偏置与真实运动区分开。
+说话人停顿缺测时无观测似然 $L_j$（不应臆造 $\nu_j=0$），但每缺测一帧仍执行式(9-19)交互与动态预测，令 $\vec{\mu}^+=\vec{\mu}\mathbf{T}$ 并按式(9-22)保留均值分歧项（复算见练习 [E09-18](#e09-18)）；此外，模式权重无法区分传感器固定安装偏置与真实运动。
 
 ![图125：极坐标非线性变换中 EKF 与 UKF 对比及 IMM 四阶段交互混合闭环](../figures/fig125_ekf_ukf_imm_tracking.png)
 
-*图 125：非线性观测近似与多模型交互。(a) 点云的距离和角度扰动互相独立。名义位置为 $(r,\theta)=(2\ \mathrm{m},0)$，一阶线性化给出 $\sigma_x=0.80\ \mathrm{m}$ 与 $\sigma_y=0.035\ \mathrm{m}$，虚线椭圆半轴各取对应标准差的 $1.5$ 倍。角度 Sigma 点给出的纵坐标 $y$ 均值约为 $1.84\ \mathrm{m}$，解析均值约为 $1.85\ \mathrm{m}$。(b) 每帧的 IMM 有交互混合、并行滤波、似然更新和总体融合四步。*
+*图 125：非线性观测近似与多模型交互。(a) 名义位置 $(r,\theta)=(2\ \mathrm{m},0)$ 的距离与角度独立扰动点云，一阶线性化给出 $\sigma_x=0.80\ \mathrm{m},\sigma_y=0.035\ \mathrm{m}$（虚线椭圆半轴取 $1.5\sigma$）；Sigma 点纵坐标均值约 $1.84\ \mathrm{m}$，紧贴解析均值 $1.85\ \mathrm{m}$。(b) IMM 每帧依次执行交互混合、并行滤波、似然更新与总体融合。*
 
-对照图 125 可以把 §9.2.3 的非线性近似与多模型切换两条主线连成一体：
+对照图 125 可将 §9.2.3 的非线性近似与多模型切换两条主线合二为一：**图 125(a)** 对比虚线椭圆中心与星形解析均值——EKF 沿切线展开高估了 $+y$ 均值，UKF 把对称点代入弧线准确逼近弯曲点云质心；**图 125(b)** 把式(9-19)～式(9-22)串成闭环：① 按逆向权重 $\mu_{i|j}$ 混合初态；② 各模式并行执行 KF/EKF/UKF；③ 用完整新息密度更新模式概率 $\mu_j^+$；④ 按引理 9-1 融合输出 $(\bar{\vec{s}},\bar{\mathbf{P}})$。
 
-- **图 125(a)**。先看虚线椭圆的中心，再对照星形标记的解析均值。EKF 沿切线展开，高估的是沿 $+y$ 方向的坐标均值。UKF 把对称点代入曲线，近似得到弯曲点云的质心。
-- **子图 (b)（IMM 四阶段交互混合闭环）**：把式(9-19)～式(9-22)连成完整帧循环——① 按逆向贝叶斯权重 $\mu_{i|j}$ 混合初态（式(9-19)）；② 各模式独立运行 KF/EKF/UKF 预测与更新；③ 用带归一化系数的完整新息似然更新模式概率 $\mu_j^+$（式(9-20)～式(9-21)）；④ 按引理 9-1 融合输出总体估计 $(\bar{\vec{s}},\bar{\mathbf{P}})$（式(9-22)）。
+#### 三维方向：已知姿态、切平面与球面概率 [★★★ 专题深化]
 
-#### 三维方向：已知姿态、切平面与球面概率
+**（1）三维姿态旋转与切平面投影雅可比。** 移动设备或机器人的三维追踪须先明确单位向量所属参考系（若载体自身位姿未知并需同步建图，则进入声学 SLAM，见 [Evers 与 Naylor 2018](https://doi.org/10.1109/TASLP.2018.2828321)）。沿用水平方位 $\theta$（$+y$ 朝 $+x$ 为正）与俯仰角 $\phi_{\mathrm{el}}$（水平面朝 $+z$ 为正，弧度制），已知阵列相对世界系旋转矩阵 $\mathbf{R}_{\mathrm{WA}}\in\mathrm{SO}(3)$ 时，阵列系与世界系下指向声源的单位向量转换关系为
 
-在移动设备或机器人的三维声源追踪中，首先要明确指向声源的单位向量定义在哪一个参考系。若载体自身位姿也未知并需同步建图，则进入声学 SLAM 问题，详见 [Evers 与 Naylor 2018](https://doi.org/10.1109/TASLP.2018.2828321)。
+$$\vec{u}_{\mathrm{A}}=\begin{bmatrix}\cos\phi_{\mathrm{el}}\sin\theta\\\cos\phi_{\mathrm{el}}\cos\theta\\\sin\phi_{\mathrm{el}}\end{bmatrix},\qquad
+\vec{u}_{\mathrm{W}}=\mathbf{R}_{\mathrm{WA}}\vec{u}_{\mathrm{A}}.\tag{9-23}$$
 
-沿用本书约定：水平方位角 $\theta$ 从 $+y$ 朝 $+x$ 为正，俯仰角 $\phi_{\mathrm{el}}$ 从水平面朝 $+z$ 为正（弧度制）。已知阵列相对世界系的姿态旋转矩阵 $\mathbf{R}_{\mathrm{WA}}\in\mathrm{SO}(3)$ 时，阵列系与世界系下由阵列指向声源的单位向量（与波传播方向相反）由下式转换：
+若滤波输出非零三维向量 $\vec{v}$（模长 $r=\|\vec{v}\|_2$）并归一化为 $\vec{u}=\vec{v}/r$，由商法则 $\mathrm{d}(\vec{v}/r)=(\mathrm{d}\vec{v}-\vec{u}\,\mathrm{d}r)/r$（$\mathrm{d}r=\vec{u}^\top\mathrm{d}\vec{v}$）得正交投影雅可比与切平面协方差，因 $\mathbf{J}\vec{u}=\vec{0}$ 而自动滤除径向伸缩扰动：
 
-$$\begin{aligned}
-\vec{u}_{\mathrm{A}}&=\begin{bmatrix}
-\cos\phi_{\mathrm{el}}\sin\theta\\
-\cos\phi_{\mathrm{el}}\cos\theta\\
-\sin\phi_{\mathrm{el}}
-\end{bmatrix},\\
-\vec{u}_{\mathrm{W}}&=\mathbf{R}_{\mathrm{WA}}\vec{u}_{\mathrm{A}}.
-\end{aligned}\tag{9-23}$$
+$$\mathrm{d}\vec{u}=\mathbf{J}\,\mathrm{d}\vec{v},\qquad
+\mathbf{J}=\frac{\mathbf{I}-\vec{u}\vec{u}^\top}{r},\qquad
+\mathbf{C}_u\approx\mathbf{J}\mathbf{C}_v\mathbf{J}^\top.\tag{9-24}$$
 
-若滤波中间状态输出非零三维向量 $\vec{v}$（模长 $r=\|\vec{v}\|_2$），归一化为单位方向 $\vec{u}=\vec{v}/r$ 时，由商法则 $\mathrm{d}(\vec{v}/r)=(\mathrm{d}\vec{v}-\vec{u}\,\mathrm{d}r)/r$（其中 $\mathrm{d}r=\vec{u}^\top\mathrm{d}\vec{v}$）得正交投影雅可比与切平面协方差：
+**（2）极点奇异性与球面 vMF 共轭更新。** 球面几何有两处常见陷阱：① 天顶/天底（$\phi_{\mathrm{el}}=\pm 90^\circ$）处单位向量 $[0,0,\pm 1]^\top$ 良定而方位角 $\theta$ 失去定义，极点附近不应平均噪声扰动的 $\operatorname{atan2}$；② 简记 $\beta=\phi_{\mathrm{el}}$，立体角面积元（单位 $\mathrm{sr}$）为
 
-$$\begin{aligned}
-\mathrm{d}\vec{u}&=\mathbf{J}\,\mathrm{d}\vec{v},\\
-\mathbf{J}&=\frac{\mathbf{I}-\vec{u}\vec{u}^\top}{r},\\
-\mathbf{C}_u&\approx\mathbf{J}\mathbf{C}_v\mathbf{J}^\top.
-\end{aligned}\tag{9-24}$$
+$$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$
 
-由于 $\mathbf{J}\vec{u}=\vec{0}$，该投影自动滤除无意义的径向伸缩扰动，把误差约束在垂直于 $\vec{u}$ 的二维球面切平面内。
+高俯仰网格面积按 $\cos\beta$ 收缩，等步长经纬网格赋等权会在俯仰 $80^\circ$ 处把密度人为垫高至赤道的 $1/\cos 80^\circ\approx 5.76$ 倍。定义在 $\mathbb{S}^2$ 立体角测度上的 **von Mises–Fisher（vMF）分布**彻底消除极点奇异；这里局部记集中方向 $\vec{m}=\vec{\mu}_{\mathrm{vMF}}$、无量纲集中度 $k=\kappa_{\mathrm{vMF}}\ge 0$，以区别于模式权重 $\mu_j$ 与杂波强度 $\kappa_t$：
 
-球面几何与概率建模还有两处常见陷阱：
+$$f(\vec{u};\vec{m},k)=C(k)e^{k\vec{m}^\top\vec{u}},\qquad
+C(k)=\frac{k}{4\pi\sinh k}\ (k>0),\qquad C(0)=\frac{1}{4\pi}.\tag{9-26}$$
 
-1. **天顶与天底极点奇异性**：当声源位于正上方天顶（$\phi_{\mathrm{el}}=+90^\circ$）或正下方天底时，单位向量恒为 $[0,0,\pm 1]^\top$，依然良定且连续，而方位角 $\theta$ 失去定义；在极点附近应避免对受噪声扰动跳变的 $\operatorname{atan2}$ 角度做算术平均。
-2. **球面立体角测度与 vMF 共轭更新**：简记俯仰角 $\beta=\phi_{\mathrm{el}}$，对式(9-23)求偏导得球面立体角面积元（单位：球面度 $\mathrm{sr}$）：
+先验 $\mathrm{vMF}(\vec{m}_0,k_0)$ 乘方向似然 $\propto\exp(k_y\vec{y}^\top\vec{u})$，指数合并得精确闭式后验（$k_+>0$）：
 
-    $$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$
+$$\vec{\eta}^+=k_0\vec{m}_0+k_y\vec{y},\qquad
+k_+=\|\vec{\eta}^+\|_2,\qquad \vec{m}_+=\vec{\eta}^+/k_+.\tag{9-27}$$
 
-    靠近两极的高俯仰网格面积按 $\cos\beta$ 收缩，在等步长经纬网格上赋等权会把概率人为堆向两极（例如俯仰 $80^\circ$ 处密度被垫高至赤道的 $1/\cos 80^\circ\approx 5.76$ 倍）。定义在 $\mathbb{S}^2$ 立体角测度上的 **von Mises–Fisher（vMF）分布**彻底消除了极点奇异；下文局部记集中方向 $\vec{m}=\vec{\mu}_{\mathrm{vMF}}$、无量纲集中度 $k=\kappa_{\mathrm{vMF}}\ge 0$，以区别于模式概率 $\mu_j$ 与杂波强度 $\kappa_t$：
-
-    $$\begin{aligned}
-    f(\vec{u};\vec{m},k)&=C(k)e^{k\vec{m}^\top\vec{u}},\\
-    C(k)&=\frac{k}{4\pi\sinh k}\quad(k>0),\qquad C(0)=\frac{1}{4\pi}.
-    \end{aligned}\tag{9-26}$$
-
-    先验 $\mathrm{vMF}(\vec{m}_0,k_0)$ 乘以方向似然 $\propto\exp(k_y\vec{y}^\top\vec{u})$ 后，指数内合并为 $(k_0\vec{m}_0+k_y\vec{y})^\top\vec{u}$，由此得到精确闭式后验（当 $k_+>0$ 时）：
-
-    $$\begin{aligned}
-    \vec{\eta}^+&=k_0\vec{m}_0+k_y\vec{y},\\
-    k_+&=\|\vec{\eta}^+\|_2,\qquad \vec{m}_+=\vec{\eta}^+/k_+.
-    \end{aligned}\tag{9-27}$$
-
-    其欧氏期望为 $\mathbb{E}[\vec{u}]=A(k_+)\vec{m}_+$，平均长度因子 $A(k)=\coth k-1/k<1$（详见 [Traa 与 Smaragdis 2014](https://www.mit.edu/~paris/pubs/traa-mlsp2014.pdf) 及练习 [E09-20](#e09-20)）。
+其欧氏期望 $\mathbb{E}[\vec{u}]=A(k_+)\vec{m}_+$，平均长度因子 $A(k)=\coth k-1/k<1$（详见 [Traa 与 Smaragdis 2014](https://www.mit.edu/~paris/pubs/traa-mlsp2014.pdf) 及练习 [E09-20](#e09-20)）。
 
 <a name="sec-9-2-4"></a>
 
@@ -941,101 +739,39 @@ $$\begin{aligned}
 
 本帧定位器输出 $\theta^{\mathrm{obs}}=31^\circ$，高斯观测噪声标准差 $\sigma=5^\circ$（$\sigma^2=25\ \mathrm{deg}^2$）。
 
-**第 1 步：计算未归一化似然权重。** 各粒子先验权重相等，高斯前置常数 $(2\pi\sigma^2)^{-1/2}$ 对所有粒子相同，二者在归一化时会约去，因此可直接取指数核计算相对权重 $\tilde{w}_i$：
+**第 1～2 步：似然加权与归一化。** 各粒子先验权重相等，高斯前置常数 $(2\pi\sigma^2)^{-1/2}$ 对所有粒子相同，二者在归一化时会约去，因此可直接取指数核 $\tilde{w}_i=\exp\!\bigl(-(x_i-31)^2/50\bigr)$ 计算相对权重。十个未归一化权重之和为 $\sum_{i=1}^{10}\tilde{w}_i\approx 7.8359$，除以总和得归一化权重 $w_i$，再顺手算出第 5 步重采样要用的累积和 $C_i=\sum_{j=1}^i w_j$（表中四位小数加总 $1.0001$ 系舍入所致，未舍入之和严格为 $1$）：
 
-$$\begin{aligned}
-\tilde{w}_i&=\exp\!\bigl(-(x_i-\theta^{\mathrm{obs}})^2/(2\sigma^2)\bigr)
-=\exp\!\bigl(-(x_i-31)^2/50\bigr).
-\end{aligned}$$
+| 粒子序号 $i$ | 角度 $x_i$（度） | $(x_i-31)^2$ | 未归一化 $\tilde{w}_i$ | 归一化权重 $w_i$ | 累积和 $C_i$ |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 25 | 36 | 0.4868 | 0.0621 | 0.0621 |
+| 2 | 27 | 16 | 0.7261 | 0.0927 | 0.1548 |
+| 3 | 28 | 9 | 0.8353 | 0.1066 | 0.2614 |
+| 4 | 30 | 1 | 0.9802 | 0.1251 | 0.3865 |
+| 5 | 30 | 1 | 0.9802 | 0.1251 | 0.5116 |
+| 6 | 31 | 0 | 1.0000 | 0.1276 | 0.6392 |
+| 7 | 32 | 1 | 0.9802 | 0.1251 | 0.7643 |
+| 8 | 33 | 4 | 0.9231 | 0.1178 | 0.8821 |
+| 9 | 35 | 16 | 0.7261 | 0.0927 | 0.9747 |
+| 10 | 40 | 81 | 0.1979 | 0.0253 | 1.0000 |
 
-逐一列出各粒子偏差平方与指数值（保留四位小数）：
-
-| 粒子 $x_i$（度） | $(x_i-31)^2$ | $\tilde{w}_i=\exp(-(x_i-31)^2/50)$ |
-|---|---|---|
-| 25 | 36 | $\exp(-0.72)=0.4868$ |
-| 27 | 16 | $\exp(-0.32)=0.7261$ |
-| 28 | 9 | $\exp(-0.18)=0.8353$ |
-| 30 | 1 | $\exp(-0.02)=0.9802$ |
-| 30 | 1 | $\exp(-0.02)=0.9802$ |
-| 31 | 0 | $\exp(0)=1.0000$ |
-| 32 | 1 | $\exp(-0.02)=0.9802$ |
-| 33 | 4 | $\exp(-0.08)=0.9231$ |
-| 35 | 16 | $\exp(-0.32)=0.7261$ |
-| 40 | 81 | $\exp(-1.62)=0.1979$ |
-
-十个未归一化权重之和为
-
-$$\begin{aligned}
-\sum_{i=1}^{10}\tilde{w}_i
-&\approx 0.4868+0.7261+0.8353+0.9802+0.9802\\
-&\quad+1.0000+0.9802+0.9231+0.7261+0.1979
-=7.8359.
-\end{aligned}$$
-
-**第 2 步：权重归一化。** 将每项除以总和 $7.8359$，得 $w_i=\tilde{w}_i/\sum_{j=1}^{10}\tilde{w}_j$：
-
-| 粒子序号 $i$ | 角度 $x_i$（度） | 归一化权重 $w_i$ |
-|---|---|---|
-| 1 | 25 | 0.0621 |
-| 2 | 27 | 0.0927 |
-| 3 | 28 | 0.1066 |
-| 4 | 30 | 0.1251 |
-| 5 | 30 | 0.1251 |
-| 6 | 31 | 0.1276 |
-| 7 | 32 | 0.1251 |
-| 8 | 33 | 0.1178 |
-| 9 | 35 | 0.0927 |
-| 10 | 40 | 0.0253 |
-
-未舍入权重之和严格为 $1$（表中四位值相加为 $1.0001$ 系舍入所致）。第 $10$ 号粒子 $40^\circ$ 是先验散布出的**偏远候选状态**（而非观测野点），高斯似然将其权重压至 $0.0253$。
+第 $10$ 号粒子 $40^\circ$ 是先验散布出的**偏远候选状态**（而非观测野点），高斯似然将其权重压至 $0.0253$。
 
 **第 3 步：评估有效粒子数 $N_{\mathrm{eff}}$。** 连续多帧只乘似然不重采样时，绝大多数粒子权重会趋近于零，只剩少数粒子垄断权重，称为**权重退化**。有效样本量（Effective Sample Size，ESS，记作 $N_{\mathrm{eff}}$）衡量当前粒子多样性：
 
 $$N_{\mathrm{eff}}=\frac{1}{\sum_i w_i^2}.\tag{9-29}$$
 
-代入十个权重平方和 $\sum_{i=1}^{10}w_i^2\approx 0.1101$，得
+代入十个权重平方和 $\sum_{i=1}^{10}w_i^2\approx 0.1101$，得 $N_{\mathrm{eff}}\approx 1/0.1101\approx 9.08$。检验两端极限：等权时 $N_{\mathrm{eff}}=N=10$，单粒子独占权重 $1$ 时 $N_{\mathrm{eff}}=1$。实用系统常在 $N_{\mathrm{eff}}<N_{\mathrm{th}}$（通常取 $N/2$）时才按需触发重采样，减少额外抽样方差与样本贫化。
 
-$$\begin{aligned}
-N_{\mathrm{eff}}
-&=\frac{1}{\sum_{i=1}^{10}w_i^2}
-\approx\frac{1}{0.1101}\approx 9.08.
-\end{aligned}$$
+**第 4 步：在重采样之前输出后验均值。** 本例粒子集中在 $25^\circ$～$40^\circ$ 窄扇区内，可直接做加权平均 $\hat{\theta}=\sum_{i=1}^{10}w_i x_i=0.0621\times 25+0.0927\times 27+\cdots+0.0253\times 40\approx 30.65^\circ$，将未加权先验均值 $31.10^\circ$ 收拢向观测 $31^\circ$。点估计应在**重采样之前**用精确权重计算：重采样会引入随机复制波动，且完成后所有新粒子权重都重置为 $1/N$，不应把旧权重再乘到新粒子上。
 
-检验两端极限：等权时（$w_i=1/N$）有 $N_{\mathrm{eff}}=N=10$；单粒子独占权重 $1$ 时 $N_{\mathrm{eff}}=1$。实用系统常在 $N_{\mathrm{eff}}<N_{\mathrm{th}}$（通常取 $N/2$）时才按需触发重采样，减少额外抽样方差与样本贫化。
+**第 5 步：用“等距梳子”走通系统重采样（Systematic Resampling）。** 本例 $N_{\mathrm{eff}}\approx 9.08>5$ 原本不必重采样，为演示过程这里人为执行一次。系统重采样把 $[0,1)$ 按累积和 $C_i$（$C_0=0$）切成 $N$ 段半开区间 $[C_{i-1},C_i)$，从 $\mathcal{U}[0,1/N)$ 只抽**一个**随机起点 $u_0$，生成 $N$ 个等距刻度 $u_k=u_0+(k-1)/N$（$k=1,\ldots,N$），选出满足 $C_{i-1}\le u_k<C_i$ 的序号 $i$ 为新粒子祖先并重置权重为 $1/N$。
 
-**第 4 步：在重采样之前输出后验均值。** 本例粒子集中在 $25^\circ$～$40^\circ$ 窄扇区内，可直接做加权平均：
+取 $u_0=0.0637$，十根梳齿依次落在 $0.0637,0.1637,\ldots,0.9637$：第 1 齿跨过 $C_1=0.0621$ 抽中 $27^\circ$；第 3、4 齿同落入第 4 段（连同第 5 齿共三份 $30^\circ$）；第 7、8 齿同落入第 7 段（两份 $32^\circ$）；偏远的 $25^\circ$ 与 $40^\circ$ 无齿落入而被淘汰。等权新粒子群为 $(27,28,30,30,30,31,32,32,33,35)$。权重最高的 $31^\circ$（宽 $0.1276>0.1$）必然至少占一根梳齿，体现了系统重采样既保期望拷贝数无偏（$\mathbb{E}[n_i]=Nw_i$）又把拷贝数波动压在 $\pm 1$ 内的低方差特性。
 
-$$\begin{aligned}
-\hat{\theta}&=\sum_{i=1}^{10}w_i\,x_i\\
-&=0.0621\times 25+0.0927\times 27+0.1066\times 28\\
-&\quad+0.1251\times 30+\cdots+0.0253\times 40
-\approx 30.65^\circ.
-\end{aligned}$$
+**粒子滤波的两大经典反例：权重退化与样本贫化。**
 
-相比未加权先验均值 $31.10^\circ$，融合 $31^\circ$ 观测后收拢至 $30.65^\circ$。点估计应在**重采样之前**用精确权重计算：重采样会引入随机复制波动，且完成后所有新粒子权重都重置为 $1/N$，不应把旧权重再乘到新粒子上。
-
-**第 5 步：用“等距梳子”走通系统重采样（Systematic Resampling）。** 本例 $N_{\mathrm{eff}}\approx 9.08>5$ 原本不必重采样，为演示过程这里人为执行一次。
-
-系统重采样把 $[0,1)$ 按归一化权重切成 $N$ 段半开区间 $[C_{i-1},C_i)$，其中累积和 $C_i=\sum_{j=1}^i w_j$（$C_0=0$），再用齿距 $1/N$ 的“等距梳子”一次性落点：从 $\mathcal{U}[0,1/N)$ 只抽**一个**随机起点 $u_0$，生成 $N$ 个查询刻度
-
-$$u_k=u_0+\frac{k-1}{N},\qquad k=1,2,\ldots,N.$$
-
-对每个 $u_k$ 查找满足 $C_{i-1}\le u_k<C_i$ 的唯一序号 $i$（对应代码中 `searchsorted(..., side="right")`）作为新粒子祖先，并将新权重重置为 $1/N$。本例累积和 $C_i$ 如下：
-
-| 粒子序号 $i$ | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| 累积和 $C_i$ | 0.0621 | 0.1548 | 0.2614 | 0.3865 | 0.5116 |
-| **粒子序号 $i$** | **6** | **7** | **8** | **9** | **10** |
-| 累积和 $C_i$ | 0.6392 | 0.7643 | 0.8821 | 0.9747 | 1.0000 |
-
-取 $u_0=0.0637$，十根梳齿依次落在 $0.0637,0.1637,\ldots,0.9637$：第 1 齿跨过 $C_1=0.0621$ 抽中 $27^\circ$；第 3、4 齿同落入第 4 段（复制两份 $30^\circ$，连同第 5 齿共三份 $30^\circ$）；第 7、8 齿同落入第 7 段（复制两份 $32^\circ$）；偏远的 $25^\circ$ 与 $40^\circ$ 无齿落入而被淘汰。等权新粒子群为
-
-$$\begin{aligned}
-(x'_1,\ldots,x'_5)&=(27,28,30,30,30),\\
-(x'_6,\ldots,x'_{10})&=(31,32,32,33,35).
-\end{aligned}$$
-
-权重最高的 $31^\circ$（宽 $0.1276>0.1$）必然至少占一根梳齿，本次保留一份——这体现了系统重采样既保证期望拷贝数无偏（$\mathbb{E}[n_i]=Nw_i$），又把拷贝数波动限制在至多相差 $1$ 份的低方差特性。下一帧须给复制出的粒子注入过程噪声做运动传播，防止相同粒子长期重叠造成**样本贫化**。
+- **反例 A（连续多帧不重采样 $\to$ 权重退化）**：设 $3$ 个静止粒子位于 $(29^\circ,30^\circ,31^\circ)$，初权等分为 $[1/3,1/3,1/3]$，连续收到观测 $z_t=30^\circ$（$\sigma=1^\circ$）。单帧似然比为 $[e^{-0.5},1,e^{-0.5}]$；不重采样连乘 $5$ 帧后相对权重跌为 $[e^{-2.5},1,e^{-2.5}]\approx[0.0821,1,0.0821]$，归一化成 $[0.0705,0.8590,0.0705]$，$N_{\mathrm{eff}}$ 骤降至 $1.34$；连乘 $10$ 帧后中央粒子独占 $98.7\%$ 权重（$N_{\mathrm{eff}}\approx 1.03$），其余粒子全部沦为无效计算。
+- **反例 B（重采样后不加过程噪声 $\to$ 样本贫化）**：若重采样将全部 $N$ 个粒子复制为同一个值 $30^\circ$，且下一帧传播时过程噪声设为 $0$，则哪怕随后声源走到 $35^\circ$、单帧观测极准，所有粒子仍被死锁在 $30^\circ$ 单点上无法扩散覆盖新方向——此时表面上权重全等（$N_{\mathrm{eff}}=N$），追踪却已彻底失锁。因此重采样之后必须注入过程噪声（或适度抖动）恢复样本多样性。
 
 #### 圆周均值、重采样与野点的不同问题
 
@@ -1063,17 +799,16 @@ S&=\sum_i w_i\sin\phi_i,\\
 - **粒子滤波器参数**：$N=200$ 个粒子，采用杂波权重 $0.1$ 的混合似然；每步角度与角速度过程噪声标准差分别为 $1^\circ$ 与 $0.25^\circ/\mathrm{frame}$；
 - **盲初始化与有限扇区折回**：第 $0$ 帧在 $[0^\circ,120^\circ]$ 均匀撒点；为演示贴墙阵列的有限搜索域约束，越出 $0^\circ$ 或 $120^\circ$ 端点的粒子按镜面折回扇区内。
 
-![图21 声源追踪示意](../figures/fig21_tracking.png)
+![图21 单目标声源粒子滤波追踪与有效粒子数演化](../figures/fig21_tracking.png)
 
-下面逐一拆读图 21 的三幅子图：
+下面逐一拆读图 21 的两幅子图：
 
-- **子图 (a)（轨迹、野点抑制与缺测外推）**：灰色散点是含墙面反射虚假峰的原始定位输出；红色虚线紧贴黑色正弦真值，说明混合似然中的 $0.1$ 均匀杂波底垫为远端假峰提供了保底解释，未让主流粒子群被拉偏。第 48～57 帧紫色阴影区为连续缺测，真值处于下行段（由 $83.51^\circ$ 降至 $66.26^\circ$），红色虚线靠缺测前学到的负向角速度向右下平滑外推（由 $84.88^\circ$ 降至 $76.70^\circ$），第 58 帧恢复观测后迅速回拢。橙色短竖线标记重采样时刻；图例中的紫色叉号“反射粒子比例 $\ge 5\%$”指的是预测步触碰 $0^\circ/120^\circ$ 搜索域端点并折回的边界粒子比例，与房间墙面声波反射引起的虚假峰粒子群是两回事，读图时应注意区分。
-- **子图 (b)（有效粒子数 $N_{\mathrm{eff}}$ 演化）**：纵轴为重采样前按式(9-29)计算的 $N_{\mathrm{eff}}$，虚线为门限 $N/2=100$。第 $0$ 帧盲撒点遇首帧观测后权重骤分化，$N_{\mathrm{eff}}$ 跌破 $100$ 触发重采样；第 48～57 帧缺测期内因无新似然乘入，权重保持第 47 帧不变，$N_{\mathrm{eff}}$ 平直停在约 $169.0$。不要把缺测期的高 $N_{\mathrm{eff}}$ 误解为“高把握”——它只说明权重未再分化，真实空间散布其实正随过程噪声逐帧变宽。
-- **子图 (c)（多目标 PHD 强度衔接示意）**：横轴为方位角（$-90^\circ$～$+90^\circ$），纵轴为概率假设密度（PHD）强度（单位：期望目标数/度）。曲线在 $-25^\circ$ 与 $+40^\circ$ 处呈两个高斯峰（标准差 $4^\circ,5^\circ$）并叠微弱杂波底，全扇区面积积分精确等于 $2$。这自然引出下一节 §9.3 的多目标追踪核心思想：当两人同时开口时，单目标滤波若把所有粒子硬求一个均值会落到两人之间的空地；而 PHD 直接在角度轴上递推一条面积等于期望人数的强度曲线，把“有几个人”和“各在哪个方向”一次表达出来。
+- **左图 (a)（轨迹、野点抑制与缺测外推）**：灰色散点是含 $20\%$ 墙面反射虚假峰的原始定位输出；红色虚线紧贴黑色正弦真值，说明混合似然中的 $0.1$ 均匀杂波底垫为远端假峰提供了保底解释，未让主流粒子群被拉偏。第 48～57 帧紫色阴影区为连续 $10$ 帧缺测，真值处于下行段（由 $83.51^\circ$ 降至 $66.26^\circ$），红色虚线靠缺测前学到的负向角速度向右下平滑惯性外推（由 $84.88^\circ$ 降至 $76.70^\circ$），第 58 帧恢复观测后迅速回拢；橙色短竖线标记 $N_{\mathrm{eff}}<N/2$ 触发重采样的时刻。
+- **右图 (b)（重采样前有效粒子数 $N_{\mathrm{eff}}$ 与退化监控）**：纵轴为重采样前按式(9-29)计算的 $N_{\mathrm{eff}}$，红色虚线为门限 $N/2=100$。第 $0$ 帧盲撒点遇首帧观测后权重骤分化，$N_{\mathrm{eff}}$ 跌破 $100$ 触发重采样；杂波冲击导致粒子退化时同样跌破阈值即触发重采样。第 48～57 帧缺测期内因无新似然乘入，权重保持第 47 帧不变，$N_{\mathrm{eff}}$ 平直停在约 $169.0$——不要把缺测期的高 $N_{\mathrm{eff}}$ 误解为“高把握”，它只说明权重未再分化，真实空间散布正随过程噪声逐帧变宽。当场景中出现多名同时发声的说话人时，单目标滤波若把所有粒子硬求一个均值会落到两人之间的空地；下一节 §9.3 的图 156(a) 将展示如何改用多目标 PHD 强度曲线同时刻画“有几个人”和“各在哪个方向”。
 
 #### 可执行单目标接口与边界
 
-[`codes/chapters/ch09/core/tracking.py`](../codes/chapters/ch09/core/tracking.py) 实现了常速度角度卡尔曼滤波器 `ConstantVelocityKalman`、$[-180^\circ,180^\circ)$ 最短角环绕算子、系统重采样以及圆周粒子滤波器 `CircularParticleFilter`，跨章基线入口为 `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines`。
+[第 9 章核心追踪模块](../codes/chapters/ch09/core/tracking.py)实现了常速度角度卡尔曼滤波器 `ConstantVelocityKalman`、$[-180^\circ,180^\circ)$ 最短角环绕算子、系统重采样以及圆周粒子滤波器 `CircularParticleFilter`，跨章基线入口为 `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines`。
 
 阅读与复用这两个基础类时，有四处与前文公式直接对应的契约：
 
@@ -1115,274 +850,139 @@ S&=\sum_i w_i\sin\phi_i,\\
 
 ![图105：多目标马氏门控椭圆、匈牙利硬指派与 JPDA 软权重对比](../figures/fig105_multitarget_gating_jpda.png)
 
-读图 105 可以抓住两条关键直觉：左图 (a) 中，马氏门控椭圆（$d_1^2<\gamma, d_2^2<\gamma$）先把远离各轨迹预测位置的新息杂波挡在门外，大幅削减候选配对；当两条轨迹靠近、门控区发生重叠并落入双观测 $z_1,z_2$ 时，右图 (b) 对比了两种处理策略——匈牙利硬指派只能孤注一掷挑出唯一“$0/1$ 互斥”配对，而 JPDA 会把重叠观测按联合事件后验概率（如图中 $0.72/0.28$）算成边缘软权重分摊给两条轨迹，并用均值扩散项诚实放大此时的后验不确定度。
+读图 105 可以抓住两条关键直觉：左图 (a) 中，马氏门控椭圆（$d_1^2<\gamma_G,\ d_2^2<\gamma_G$，图面简记门限为 $\gamma$）先把远离各轨迹预测位置的新息杂波挡在门外，大幅削减候选配对；当两条轨迹靠近、门控区发生重叠并落入双观测 $z_1,z_2$ 时，右图 (b) 对比了两种处理策略——匈牙利硬指派只能孤注一掷挑出唯一“$0/1$ 互斥”配对，而 JPDA 会把重叠观测按联合事件后验概率（如图中 $0.72/0.28$）算成边缘软权重分摊给两条轨迹，并用均值扩散项诚实放大此时的后验不确定度。
 
 #### GNN 与匈牙利增广代价矩阵
 
 收到一帧无标签观测后，先由各轨迹的马氏门控椭圆 $d_{ij}^2=\vec{\nu}_{ij}^\top\mathbf{S}_{ij}^{-1}\vec{\nu}_{ij}$（式(9-11)）剔除明显超距的杂波。对门内候选配对，若按轨迹编号顺序执行“贪心最近邻（NN）”，前序轨迹就近挑走观测后，可能夺走邻近轨迹唯一可用的测量；**全局最近邻（Global Nearest Neighbour，GNN）**则利用线性指派与匈牙利算法（[附录 C §18.5.3](18_appendix-advanced-math.md#sec-18-5-3)），一次性寻找总代价最小的全局一对一配对方案。
 
-设当前有 $T$ 条活跃轨迹、收到 $m$ 条观测，马氏门控阈值为 $\gamma_G$。由于说话停顿或声学遮挡会导致某条轨迹本帧无对应观测，不能强迫它硬配门外杂波；为此，将 $T\times m$ 的观测配对代价块 $\mathbf{C}_{\mathrm{obs}}$ 与右侧一个 $T\times T$ 的**漏检对角块** $\mathbf{C}_{\mathrm{miss}}$ 拼成 $T\times(m+T)$ 的**增广代价矩阵** $\mathbf{C}_{\mathrm{aug}}$：
+设当前有 $T$ 条活跃轨迹、收到 $m$ 条观测，马氏门控阈值记作 $\gamma_G$；全章统一用下标 $G$ 标识门控阈值，与后文 TBD 锐化指数 $\zeta$、PHD 新生强度 $\gamma_{\mathrm{b},t}$ 及 GOSPA 匹配集合 $\mathcal{M}$ 严格区分。
 
-$$\begin{aligned}
-\mathbf{C}_{\mathrm{aug}}
-&=\begin{bmatrix}
-\mathbf{C}_{\mathrm{obs}} & \mathbf{C}_{\mathrm{miss}}
-\end{bmatrix},\\
-(\mathbf{C}_{\mathrm{obs}})_{ij}
-&=\begin{cases}
-d_{ij}^2,& d_{ij}^2\le\gamma_G,\\
-+\infty,& d_{ij}^2>\gamma_G,
-\end{cases}
-\qquad
-(\mathbf{C}_{\mathrm{miss}})_{ik}
-=\begin{cases}
-\gamma_G,& k=i,\\
-+\infty,& k\neq i.
-\end{cases}
-\end{aligned}$$
+由于说话停顿或声学遮挡会导致某条轨迹本帧无对应观测，将 $T\times m$ 的观测配对代价块 $\mathbf{C}_{\mathrm{obs}}$ 与右侧一个 $T\times T$ 的**漏检对角块** $\mathbf{C}_{\mathrm{miss}}$ 拼成 $T\times(m+T)$ 的**增广代价矩阵** $\mathbf{C}_{\mathrm{aug}}=[\mathbf{C}_{\mathrm{obs}}\ \ \mathbf{C}_{\mathrm{miss}}]$：
 
-逐项代读：左块第 $(i,j)$ 元给出轨迹 $i$ 配观测 $j$ 的无量纲平方马氏距离（亦可换用负对数似然代价），超门限填 $+\infty$ 禁止匹配；右块第 $i$ 列是轨迹 $i$ 专属的“漏检虚拟列”，对角元填门限罚值 $\gamma_G$，非对角元填 $+\infty$ 保证不被其他轨迹占用。对 $\mathbf{C}_{\mathrm{aug}}$ 调用匈牙利算法，可在 $O(\max(T,m)^3)$ 时间内（约化不可行边后）求得使总代价 $\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ 最小的一组全局最优分配 $\pi$。
+$$(\mathbf{C}_{\mathrm{obs}})_{ij}=\begin{cases}d_{ij}^2,& d_{ij}^2\le\gamma_G,\\+\infty,& d_{ij}^2>\gamma_G,\end{cases}\qquad
+(\mathbf{C}_{\mathrm{miss}})_{ik}=\begin{cases}\gamma_G,& k=i,\\+\infty,& k\neq i.\end{cases}$$
 
-例如两条轨迹对两条观测的代价都为 $1$，漏检罚值为 $9$，则两种完整配对的总代价同为 $2$；求解器返回其中一组，单凭代价无法判定身份。
+左块第 $(i,j)$ 元给出轨迹 $i$ 配观测 $j$ 的无量纲平方马氏距离（超门限填 $+\infty$）；右块第 $i$ 列是轨迹 $i$ 专属的“漏检虚拟列”，对角元填门限罚值 $\gamma_G$，非对角元填 $+\infty$。对 $\mathbf{C}_{\mathrm{aug}}$ 调用匈牙利算法，可在 $O(\max(T,m)^3)$ 时间内求得总代价最小的全局一对一分配 $\pi$（若两条轨迹对两条观测代价同为 $1$、漏检罚 $9$，两种完整配对总代价同为 $2$，单凭代价无法判定身份）。
 
-看一个两轨两观测的手算例：设门限 $\gamma_G=9$，观测代价块为 $\mathbf{C}_{\mathrm{obs}}=\begin{bmatrix}0&8\\8&+\infty\end{bmatrix}$，拼出 $2\times 4$ 增广矩阵：
+看一个两轨两观测手算例：设门限 $\gamma_G=9$，观测代价块 $\mathbf{C}_{\mathrm{obs}}=\begin{bmatrix}0&8\\8&+\infty\end{bmatrix}$，拼出 $2\times 4$ 增广矩阵 $\mathbf{C}_{\mathrm{aug}}=\begin{bmatrix}0&8&9&+\infty\\8&+\infty&+\infty&9\end{bmatrix}$。双配对方案（轨迹 1 配观测 2、轨迹 2 配观测 1）总代价为 $8+8=16$；单配对加单漏检方案（轨迹 1 配观测 1、轨迹 2 选漏检列）总代价仅为 $0+9=9<16$。
 
-$$\begin{aligned}
-\mathbf{C}_{\mathrm{aug}}
-&=\begin{bmatrix}
-0 & 8 & 9 & +\infty\\
-8 & +\infty & +\infty & 9
-\end{bmatrix}.
-\end{aligned}$$
-
-比较两种合法方案：双配对方案（轨迹 1 配观测 2、轨迹 2 配观测 1）总代价为 $8+8=16$；单配对加单漏检方案（轨迹 1 配观测 1、轨迹 2 选漏检列）总代价仅为 $0+9=9<16$。可见“最小总代价”与“最大配对数优先”并非普遍等价——若业务要求先最大化配对数，须分两步先求最大基数匹配再最小化距离（或把漏检罚值设为大于 $T\gamma_G$ 的常数）。此外，贪心 NN 会让轨迹 1 抢走观测 1 而迫使轨迹 2 漏检；[Stone Soup](https://github.com/dstl/Stone-Soup) 的 `neighbour.py` 即严格区分了 `NearestNeighbour` 与 `GlobalNearestNeighbour`（锁定版本见 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)）。
+可见“最小总代价”与“最大配对数优先”并非等价——若业务要求先最大化配对数，须先求最大基数匹配再最小化距离（或把漏检罚值设为大于 $T\gamma_G$ 的常数）。开源框架 [Stone Soup](https://github.com/dstl/Stone-Soup) 即在近邻关联模块中严格区分了贪心 `NearestNeighbour` 与全局 `GlobalNearestNeighbour`（版本核查见[追踪研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md#tracking-upstream-audit)）。
 
 失效边界：GNN 每帧输出的是“$0/1$ 硬指派”。在图 105(a)(b) 所示的交叉重叠区，微小噪声就可能让硬指派在顺接与交叉之间突然跳变，且后续卡尔曼更新仍按“配对完全确定”收缩协方差，容易造成过度自信。要在交叉区诚实保留归属不确定度，就需要进阶到下文的多假设软关联 **JPDA**。
 
-**三帧关联辅助算例。** 设两条匀速轨迹在 $t=1,2,3$ 三帧的预测方位依次为轨迹 A：$20^\circ,30^\circ,40^\circ$，轨迹 B：$60^\circ,50^\circ,40^\circ$。定位器在三帧输出的观测集合依次为 $Z_1=\{22^\circ,58^\circ\}$、$Z_2=\{15^\circ,31^\circ,48^\circ\}$、$Z_3=\{39^\circ,41^\circ\}$。
+**三帧关联辅助算例。** 设两条匀速轨迹在 $t=1,2,3$ 三帧预测方位依次为轨迹 A：$20^\circ,30^\circ,40^\circ$，轨迹 B：$60^\circ,50^\circ,40^\circ$；三帧观测集依次为 $Z_1=\{22^\circ,58^\circ\}$、$Z_2=\{15^\circ,31^\circ,48^\circ\}$、$Z_3=\{39^\circ,41^\circ\}$，预测残差独立服从零均值高斯分布（$\sigma=3^\circ,S=9\ \mathrm{deg}^2$）：
 
-为聚焦关联计算，设每条轨迹预测残差独立服从零均值高斯分布，标准差均为 $\sigma=3^\circ$（新息方差 $S=\sigma^2=9\ \mathrm{deg}^2$）。先看无漏检、无杂波且先验等权的第 1 帧与第 3 帧：
+- **第 1 帧（相距较远）**：顺接（A 配 $22^\circ$、B 配 $58^\circ$）残差平方和为 $2^2+(-2)^2=8$，似然正比于 $e^{-8/18}\approx 0.641$；交叉错配残差达 $\pm 38^\circ$，归一化后顺接概率在四位小数下为 $1.0000$。
+- **第 3 帧（轨迹交叉）**：两轨预测同为 $40^\circ$，“A 配 $39^\circ$、B 配 $41^\circ$”与“A 配 $41^\circ$、B 配 $39^\circ$”残差平方和同为 $2$，两事件后验各占 $0.5$——单靠这一帧几何角度无法分辨两人。
+- **第 2 帧（混入杂波假峰 $15^\circ$）**：观测数多于轨迹数，只看残差平方和无法回答“$15^\circ$ 是杂波还是某轨偏离”，必须引入检测概率 $p_D$ 与泊松杂波密度 $\lambda_{\mathrm{c}}$。
 
-- **第 1 帧（相距较远）**：“顺接”（A 配 $22^\circ$、B 配 $58^\circ$）的残差平方和为 $2^2+(-2)^2=8$，似然正比于 $e^{-8/18}\approx 0.641$；“交叉错配”（A 配 $58^\circ$、B 配 $22^\circ$）残差达 $\pm 38^\circ$，似然正比于 $e^{-2888/18}$，归一化后顺接概率在四位小数下为 $1.0000$。
-- **第 3 帧（轨迹交叉）**：两轨预测同为 $40^\circ$，“A 配 $39^\circ$、B 配 $41^\circ$”与“A 配 $41^\circ$、B 配 $39^\circ$”的残差平方和均为 $2$，似然同为 $e^{-2/18}\approx 0.895$。两事件后验各占 $0.5$，边缘化到单轨也是对半平分——单靠这一帧几何角度已无法分辨两人。
-- **第 2 帧（混入杂波假峰 $15^\circ$）**：观测数多于轨迹数，只看最近两对残差无法回答“$15^\circ$ 是杂波还是某轨偏离”的概率，必须显式引入检测概率 $p_D$ 与泊松杂波密度 $\lambda_{\mathrm{c}}$。
+#### JPDA 联合概率数据关联 [★★ 进阶选读]
 
-#### JPDA 联合概率数据关联
+交叉区内不能让每条轨迹各自独立打分，否则会出现“两轨同时以 $90\%$ 概率认领同一观测”的矛盾。**联合概率数据关联（JPDA）**先枚举全场景所有合法的一对一**联合关联事件** $A$（每轨至多配一测、每测至多归一轨），基于泊松杂波分布算出每个全局事件的后验概率 $P(A\mid\mathbf{Z}_t)$，再把所有包含配对 $(i,j)$ 的事件概率相加，得到轨迹 $i$ 关联观测 $j$ 的边缘权重 $\beta_{ij}$。
 
-交叉区内不能让每条轨迹各自独立给观测打分，否则可能出现“两条轨迹同时以 $90\%$ 概率认领同一条观测”的矛盾。**联合概率数据关联（JPDA）**先枚举全场景下所有合法的一对一**联合关联事件** $A$（每轨至多配一测、每测至多归一轨），基于泊松分布 $P(K=k)=e^{-\Lambda}\Lambda^k/k!$ 与贝叶斯归一化算出每个全局事件的后验概率 $P(A\mid\mathbf{Z}_t)$，最后把所有包含配对 $(i,j)$ 的事件概率相加，得到轨迹 $i$ 关联观测 $j$ 的边缘权重 $\beta_{ij}$。
+设当前共有 $T$ 条活跃轨迹、观测集 $\mathbf{Z}_t=\{\vec{z}_1,\ldots,\vec{z}_m\}$。在合法事件 $A$ 中，检出轨迹数 $d=|A|\in\{0,\ldots,\min(T,m)\}$，漏检数 $T-d$，剩余 $m_{\mathrm{c}}=m-d$ 条未配对观测归为空间密度 $\lambda_{\mathrm{c}}$ 的均匀泊松杂波，期望杂波数 $\Lambda=\lambda_{\mathrm{c}}V$（非均匀时改用 $\kappa(\vec{z}_j)$）。
 
-设当前共有 $T$ 条活跃轨迹、本帧观测集合为 $\mathbf{Z}_t=\{\vec{z}_1,\ldots,\vec{z}_m\}$。记一个合法的一对一联合关联事件为 $A$，其中被检出的轨迹数为 $d=|A|\in\{0,\ldots,\min(T,m)\}$，漏检轨迹数为 $T-d$，剩余 $m_{\mathrm{c}}=m-d$ 条未配对观测都归为空间密度为 $\lambda_{\mathrm{c}}$ 的均匀泊松杂波，总期望杂波数为 $\Lambda=\lambda_{\mathrm{c}}V$（非均匀杂波时改为空间强度 $\kappa(\vec{z}_j)$）。
+完整联合似然由三部分相乘：
 
-写出消元前的完整联合似然：
+- $d$ 条检出轨迹贡献 $p_D^d\prod_{(i,j)\in A}\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})$；
+- $T-d$ 条漏检轨迹贡献 $(1-p_D)^{T-d}$；
+- $m_{\mathrm{c}}$ 条杂波观测由无序集合个数概率 $e^{-\Lambda}\Lambda^{m_{\mathrm{c}}}/m_{\mathrm{c}}!$、各点空间密度 $(\lambda_{\mathrm{c}}/\Lambda)^{m_{\mathrm{c}}}$ 与 $m_{\mathrm{c}}!$ 相乘。**为什么要多乘一个 $m_{\mathrm{c}}!$**？因为定位器输出的观测带有列表下标 $(\vec{z}_{j_1},\ldots,\vec{z}_{j_{m_{\mathrm{c}}}})$，把 $m_{\mathrm{c}}$ 个无序杂波排进具体槽位共有 $m_{\mathrm{c}}!$ 种等可能排法，乘上 $m_{\mathrm{c}}!$ 恰好把泊松分母的 $m_{\mathrm{c}}!$ 与 $\Lambda^{m_{\mathrm{c}}}$ 一并约去，只剩 $e^{-\Lambda}\lambda_{\mathrm{c}}^{m-d}$。
 
-1. $d$ 条被检出轨迹各自以概率 $p_D$ 产生观测，由新息高斯密度给出 $p_D^d\prod_{(i,j)\in A}\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})$；
-2. 其余 $T-d$ 条未检出轨迹贡献漏检因子 $(1-p_D)^{T-d}$；
-3. 剩下的 $m_{\mathrm{c}}$ 条杂波观测由泊松分布 $e^{-\Lambda}\Lambda^{m_{\mathrm{c}}}/m_{\mathrm{c}}!$、各点独立空间密度 $(\lambda_{\mathrm{c}}/\Lambda)^{m_{\mathrm{c}}}$ 与 $m_{\mathrm{c}}!$ 种无标签排列相乘，阶乘 $m_{\mathrm{c}}!$ 与 $\Lambda^{m_{\mathrm{c}}}$ 恰好约去，剩下 $e^{-\Lambda}\lambda_{\mathrm{c}}^{m-d}$。
-
-三部分相乘得到消元前的完整联合似然：
+将 $\lambda_{\mathrm{c}}^{m-d}=\lambda_{\mathrm{c}}^m/\lambda_{\mathrm{c}}^d$ 中与事件无关的公共全杂波因子 $e^{-\Lambda}\lambda_{\mathrm{c}}^m$ 在归一化时消去，得一般 $T$ 轨下的**联合关联事件权重** $L(A)$ 与**边缘关联概率** $\beta_{ij}$：
 
 $$\begin{aligned}
-p(\mathbf{Z}_t,A\mid\Theta)
-&\propto (1-p_D)^{T-d}\,e^{-\Lambda}\lambda_{\mathrm{c}}^{m-d}
-\prod_{(i,j)\in A}
-p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij}).
-\end{aligned}$$
-
-将 $\lambda_{\mathrm{c}}^{m-d}$ 写作 $\lambda_{\mathrm{c}}^m/\lambda_{\mathrm{c}}^d$，把与具体事件 $A$ 无关的公共全杂波因子 $e^{-\Lambda}\lambda_{\mathrm{c}}^m$ 提出并在归一化时分子分母同时消去，便得到一般 $T$ 条活跃轨迹下的**联合关联事件权重** $L(A)$ 与事件后验概率：
-
-$$\begin{aligned}
-L(A)&=(1-p_D)^{T-d}
-\prod_{(i,j)\in A}
-\frac{p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})}
-{\lambda_{\mathrm{c}}},\\
-P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
+L(A)&=(1-p_D)^{T-d}\prod_{(i,j)\in A}\frac{p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})}{\lambda_{\mathrm{c}}},\qquad
+P(A\mid\mathbf{Z}_t)=\frac{L(A)}{\sum_{A'}L(A')},\\
+\beta_{ij}&=\sum_{A:\,(i,j)\in A}P(A\mid\mathbf{Z}_t),\qquad \beta_{i0}=1-\sum_{j=1}^{m}\beta_{ij}.
 \end{aligned}\tag{9-31}$$
 
-随后对全部包含配对 $(i,j)$ 的合法互斥事件 $A$ 求和，得到轨迹 $i$ 关联到观测 $j$ 的**边缘关联概率** $\beta_{ij}$ 及漏检边缘概率 $\beta_{i0}$：
+注意 $L(A)$ 刻画的是**整个多目标联合事件 $A$** 的相对权重：每把一条观测从杂波划归某轨，权重多乘一份 $p_D\mathcal{N}(\cdot)/\lambda_{\mathrm{c}}$（分子分母同量纲，比值严格无量纲）。
 
-$$\begin{aligned}
-\beta_{ij}&=\sum_{A:\,(i,j)\in A}P(A\mid\mathbf{Z}_t),\\
-\beta_{i0}&=1-\sum_{j=1}^{m}\beta_{ij}.
-\end{aligned}$$
+先用两轨两观测（$T=2,m=2$）走通全部 $7$ 个合法事件：设 $p_D=0.8$、无量纲信杂密度比 $\ell_{ij}=\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})/\lambda_{\mathrm{c}}$，取顺接 $\ell_{11}=\ell_{22}=5$、交叉 $\ell_{12}=\ell_{21}=1$。
 
-逐项代读：$T$ 为活跃轨迹总数，$d=|A|$ 为事件 $A$ 中检出的轨迹数，$T-d$ 为漏检轨迹数；$\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})$ 为轨迹 $i$ 对观测 $\vec{z}_j$ 的预测高斯密度，$\lambda_{\mathrm{c}}$ 为单位观测空间内的杂波密度（非均匀时改用 $\kappa(\vec{z}_j)$），两者同量纲，比值严格无量纲。
+代入式(9-31)得双检项 $A_1$ 权 $(0.8\times 5)^2=16$、交叉 $A_2$ 权 $0.64$，单检四项各 $0.8,0.8,0.16,0.16$，全漏检 $A_7$ 权 $0.04$，总和精确等于 $18.60$。按边缘化求和，轨迹 1 概率为 $\beta_{11}=28/31\approx 0.9032$、$\beta_{12}=4/93\approx 0.0430$、$\beta_{10}=5/93\approx 0.0538$，之和严格为 $1$。
 
-需要注意，$L(A)$ 刻画的是**整个多目标联合事件 $A$** 的相对权重，而非单条轨迹权重：每把一条观测从杂波划归某条轨迹，权重就多乘一份检出概率与目标似然、少乘一份杂波密度。
+回到三帧算例**第 2 帧含杂波情形**（$T=2,m=3$）：取 $p_D=0.9$、$\lambda_{\mathrm{c}}=0.01\ \mathrm{deg}^{-1}$、$g(z\mid\theta)=(3\sqrt{2\pi})^{-1}\exp[-(z-\theta)^2/18]$，得 A 配 $31^\circ$ 信杂比 $12.579$、B 配 $48^\circ$ 信杂比 $10.648$。
 
-先用最简两轨两观测（$T=2,m=2$）走通全部 $7$ 个合法事件与边缘化求和：设 $p_D=0.8$（$1-p_D=0.2$），记无量纲信杂密度比 $\ell_{ij}=\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})/\lambda_{\mathrm{c}}$，取顺接 $\ell_{11}=\ell_{22}=5$、交叉 $\ell_{12}=\ell_{21}=1$。代入式(9-31)逐项计算 $L(A)$：
+全部 $4^2-3=13$ 个合法事件总权重约 $110.600$，三项主导事件依次为“A 配 $31^\circ$ 且 B 配 $48^\circ$”权 $108.499$（占比 $0.9810$）、“A 配 $31^\circ$ 且 B 漏检”权 $1.132$（$0.0102$）、“A 漏检且 B 配 $48^\circ$”权 $0.958$（$0.0087$），其余十项合计约 $0.0001$。边缘求和得 A 配 $31^\circ$ 约 $0.9912$、B 配 $48^\circ$ 约 $0.9897$，$15^\circ$ 假峰几乎全被泊松杂波吸收；实用中应先按门控分簇再仅保留前 $K$ 个主导事件。
 
-- 双检两项（$d=2,T-d=0$）：顺接 $A_1=\{(1,1),(2,2)\}$ 权重 $(0.8\times 5)^2=16$；交叉 $A_2=\{(1,2),(2,1)\}$ 权重 $(0.8\times 1)^2=0.64$；
-- 单检四项（$d=1,T-d=1$）：$A_3=\{(1,1)\}$ 与 $A_4=\{(2,2)\}$ 各为 $0.2\times 4=0.8$；$A_5=\{(1,2)\}$ 与 $A_6=\{(2,1)\}$ 各为 $0.2\times 0.8=0.16$；
-- 全漏检一项（$d=0,T-d=2$）：$A_7=\varnothing$ 权重 $0.2^2=0.04$。
+#### 关联后的均值与协方差 [★★ 进阶选读]
 
-七项权重总和精确等于 $16+0.64+0.8+0.8+0.16+0.16+0.04=18.60$。按边缘化公式求和，轨迹 1 的三条边缘概率依次为 $\beta_{11}=(16+0.8)/18.6=28/31\approx 0.9032$、$\beta_{12}=(0.64+0.16)/18.6=4/93\approx 0.0430$、$\beta_{10}=(0.8+0.16+0.04)/18.6=5/93\approx 0.0538$，三者之和严格为 $1$（轨迹 2 对称）。
+拿到单轨边缘概率 $\beta_j$（$\sum_j\beta_j=1$，$j=0$ 为漏检）后，JPDA 再次调用**引理 9-1（式(9-18)）**，把各条件卡尔曼后验 $\mathcal{N}(\vec{m}_j,\mathbf{P}_j)$ 矩匹配回单高斯，自动补上正半定的**关联不确定度扩散项** $\sum_j\beta_j\vec{\delta}_j\vec{\delta}_j^\top$：
 
-再回到三帧算例的**第 2 帧含杂波情形**（$T=2,m=3$）：取 $p_D=0.9$、$\lambda_{\mathrm{c}}=0.01\ \mathrm{deg}^{-1}$ 与新息高斯密度 $g(z\mid\theta)=(3\sqrt{2\pi})^{-1}\exp[-(z-\theta)^2/18]$。换弧度制时分子分母同乘 $180/\pi$，事件概率严格不变；若加门控截断，须按门内概率 $P_G$ 同步修正 $p_DP_G$ 与截断常数：
+$$\bar{\vec{m}}=\sum_j\beta_j\vec{m}_j,\qquad
+\vec{\delta}_j=\vec{m}_j-\bar{\vec{m}},\qquad
+\bar{\mathbf{P}}=\sum_j\beta_j\bigl(\mathbf{P}_j+\vec{\delta}_j\vec{\delta}_j^\top\bigr).\tag{9-32}$$
 
-- A（$30^\circ$）配 $31^\circ$ 的信杂密度比为 $g(31\mid 30)/\lambda_{\mathrm{c}}\approx 12.579$；
-- B（$50^\circ$）配 $48^\circ$ 的信杂密度比为 $g(48\mid 50)/\lambda_{\mathrm{c}}\approx 10.648$；
-- 三个主导事件权重依次为：“A 配 $31^\circ$ 且 B 配 $48^\circ$”（$15^\circ$ 作杂波）$0.9^2\times 12.579\times 10.648\approx 108.499$；“A 配 $31^\circ$ 且 B 漏检”$0.9\times 0.1\times 12.579\approx 1.132$；“A 漏检且 B 配 $48^\circ$”$0.1\times 0.9\times 10.648\approx 0.958$。
+极简标量检验：先验均值 $0$、方差 $4$、$R=1$（增益 $K=0.8$），面对等权（$\beta_1=\beta_2=0.5$）对称观测 $\pm 2$。两条件后验均值为 $\pm 1.6$、方差同为 $0.8$，式(9-32)给出真实混合方差 $0.8+0.5(-1.6)^2+0.5(+1.6)^2=3.36$；若先平均观测成 $0$ 再跑普通 KF，方差虚降为 $0.8$，漏掉 $2.56$ 的归属不确定度（详见 [Fortmann 等 1983, §II](https://doi.org/10.1109/JOE.1983.1145560) 与练习 [E09-23](#e09-23)）。不过每帧压回单高斯也会在两人交叉并行时引发**轨迹合并**（track coalescence），单靠软关联不能保住身份。
 
-两轨各自从“漏检 + 3 条观测”中选一，扣除争抢同一观测的 $3$ 种冲突，全集共 $4^2-3=13$ 个合法事件，权重总和约 $110.600$。上述三项归一化后分别占 $0.9810$、$0.0102$ 与 $0.0087$，其余十项合计仅约 $0.0001$。
+#### 多帧假设、标签与检测前追踪 [★★★ 专题深化]
 
-把包含同一单轨配对的合法事件概率相加，得到边缘关联概率：A 配 $31^\circ$ 约 $0.9912$，B 配 $48^\circ$ 约 $0.9897$，孤立的 $15^\circ$ 假峰几乎全被泊松杂波吸收。注意单轨边缘概率必须从互斥的合法联合事件求和得到，不能对每条轨迹独立套 `softmax`；且当轨迹数与观测数同时增大时，枚举全部合法事件的开销呈组合级增长，实用中需先按门控分簇再仅保留前 $K$ 个主导事件。
+针对第 3 帧交叉的身份歧义，三类高阶范式给出了各自破局思路：
 
-#### 关联后的均值与协方差
+- **多假设跟踪（MHT）：第 3 帧保留分叉、第 4 帧转向破局与剪枝**：MHT 不急于在交叉瞬间压回单高斯，而是把竞争历史并行留在假设树中，等后续帧拉开差距再延迟裁决（[Reid 1979](https://doi.org/10.1109/TAC.1979.1102177)）。将前文第 3 帧延展到第 4 帧：两轨均预测 $40^\circ$、角速度 $\pm 10^\circ/\mathrm{frame}$，收到 $Z_3=\{39^\circ,41^\circ\}$，设增益 $K_\theta=0.5,\ K_{\dot\theta}=0.5$：
+    - **第 3 帧分叉（平局）**：分裂为 $H_1$ 与 $H_2$ 两分支——$H_1$ 令 A 配 $41^\circ$ 更新至 $(40.5^\circ,+10.5^\circ/\mathrm{frame})$、B 配 $39^\circ$ 更新至 $(39.5^\circ,-10.5^\circ/\mathrm{frame})$；$H_2$ 令 A 配 $39^\circ$ 更新至 $(39.5^\circ,+9.5^\circ/\mathrm{frame})$、B 配 $41^\circ$ 更新至 $(40.5^\circ,-9.5^\circ/\mathrm{frame})$，两分支当帧似然打平。
+    - **第 4 帧转向/加速破局**：两分支向前预测一行——$H_1$ 预测 $(51.0^\circ,29.0^\circ)$，$H_2$ 预测 $(49.0^\circ,31.0^\circ)$。此时两位说话人略微加速拉开间距，第 4 帧测得 $Z_4=\{52^\circ,28^\circ\}$：$H_1$ 顺接残差为 $(+1^\circ,-1^\circ)$、残差平方和仅 **$2\ \mathrm{deg}^2$**；$H_2$ 顺接残差为 $(+3^\circ,-3^\circ)$、残差平方和高达 **$18\ \mathrm{deg}^2$**！在新息方差 $S=9\ \mathrm{deg}^2$ 下，$H_1$ 与 $H_2$ 的似然比一下子拉开到 $\exp\!\bigl((18-2)/18\bigr)=\exp(8/9)\approx 2.43$ 倍（后验权重跃升至 $70.9\%$ 对比 $29.1\%$），顺利打破第 3 帧平局。（若两人始终保持严格镜像对称，纯角度仍难区分，需引入声纹或视觉线索。）工程上主流采用**面向轨迹的 MHT（TOMHT）**：每帧用 **Murty $K$-best 指派**展开前 $K$ 个可行配对，用最大权独立集（MWIS）选无冲突全局组合，并配合 **$N$-scan 剪枝**锁定 $t-N$ 帧根分支、剪除竞争子树。
 
-拿到单条轨迹关联到各候选观测 $j$（含 $j=0$ 漏检）的边缘概率 $\beta_j$（$\sum_j\beta_j=1$）后，JPDA 再次调用**引理 9-1（式(9-18)）**，把各条件卡尔曼后验 $\mathcal{N}(\vec{m}_j,\mathbf{P}_j)$ 通过矩匹配压回单个高斯分布：
+- **持续轨迹标签与单目标空观测存在概率更新**：给每个潜在声源绑定出生时刻生成的不可变标签 $\ell^{(i)}=(t_b,k)$，并用存在概率 $r^{(i)}\in[0,1]$ 与条件密度 $p^{(i)}(\vec{x})$ 联合刻画（多目标带标签扩展即后文的 LMB）。对单个候选声源（存在先验 $r$、检出率 $p_D$）收到空观测 $Z=\varnothing$：“不存在”概率 $1-r$、“存在但漏检”概率 $r(1-p_D)$，全概率为 $1-rp_D$，由贝叶斯公式得单伯努利空观测存在更新式（[Vo 与 Ma 2006 预印本 §II-B](https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf)）：
 
-$$\begin{aligned}
-\bar{\vec{m}}&=\sum_j\beta_j\vec{m}_j,\\
-\vec{\delta}_j&=\vec{m}_j-\bar{\vec{m}},\\
-\bar{\mathbf{P}}&=\sum_j\beta_j
-\bigl(\mathbf{P}_j+\vec{\delta}_j\vec{\delta}_j^\top\bigr).
-\end{aligned}\tag{9-32}$$
+    $$r^+=\Pr(\text{存在}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D},\qquad 0\le r,p_D\le 1,\quad 1-rp_D>0.\tag{9-33}$$
 
-按引理 9-1（式(9-18)），$\bar{\mathbf{P}}$ 除了加权平均各条件协方差 $\mathbf{P}_j$，还自动包含正半定的**关联不确定度扩散项** $\sum_j\beta_j\vec{\delta}_j\vec{\delta}_j^\top$。
+    取 $r=0.8$：高检出率 $p_D=0.9$ 却收空观测时 $r^+$ 骤降至 $0.08/0.28\approx 0.286$；停顿期有效检出率仅 $p_D=0.1$ 时 $r^+$ 稳在 $0.72/0.92\approx 0.783$（与泊松 PHD 的对照见练习 [E09-13](#e09-13)）。
 
-举一个极简标量例：先验均值 $0$、方差 $4$，测量方差 $R=1$（增益 $K=0.8$），面对等概率（$\beta_1=\beta_2=0.5$）的两条对称观测 $-2$ 与 $+2$。两条件后验均值分别为 $-1.6$ 与 $+1.6$、条件方差同为 $0.8$，按式(9-32)算得真实混合方差为 $0.8+0.5\times(-1.6)^2+0.5\times(+1.6)^2=3.36$；若先把两观测平均成 $0$ 再跑普通 KF，虽然均值同为 $0$，方差却虚降为 $0.8$，漏掉了 $2.56$ 的归属不确定度（组合新息等价形式见 [Fortmann 等 1983, §II](https://doi.org/10.1109/JOE.1983.1145560)，对称交叉定量对照见练习 [E09-23](#e09-23)）。
+- **检测前追踪（TBD）直接 SRP-PHAT 伪似然与 ACCDOA**：TBD 跳过硬阈值寻峰，把连续空间谱 $P_{\mathrm{SRP}}(\vec{x})$ 直接送入粒子权重更新（[Ward 等 2003](https://doi.org/10.1109/TSA.2003.818112)）。令 $\zeta>0$ 控制峰锐化温度（区别于门控阈值 $\gamma_G$）、杂波底垫 $\epsilon_0>0$ 防止单帧弱语音塌缩：
 
-也正因每帧都把多假设压回单高斯，当两人交叉并行时，两轨会因共享中间观测而相互吸引靠拢（称为**轨迹合并**，track coalescence），单靠软关联本身不能保住说话人身份。
+    $$g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
+    \propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\zeta+\epsilon_0
+    \quad\text{或}\quad
+    \exp\!\bigl(\zeta\,\widetilde{P}_{\mathrm{SRP}}(\vec{x}_t^{(i)})\bigr).\tag{9-34}$$
 
-#### 多帧假设、标签与检测前追踪
+    其中 $\widetilde{P}_{\mathrm{SRP}}$ 为扣本底并按噪声标准差归一化的校准空间谱；分类网络的 `softmax` 在纯噪声帧也会归一为 $1$，不宜未经校准直接充当似然。工程上常配**随机区域收缩（SRC）**或“粗网格缓存插值 + 局部细搜”降算力；第 4 章的 ACCDOA 亦属逐帧输出，仍需衔接时序滤波与跨帧关联。
 
-针对第 3 帧交叉时的身份歧义，三类高阶范式给出了各自的破局思路：
+#### PHD 强度：人数期望与单帧更新 [★★★ 专题深化]
 
-- **多假设跟踪（MHT）、最小两帧假设树与剪枝**：MHT 不急于在第 3 帧交叉瞬间强行合并，而是把多个竞争历史分支并行留在假设树中，等后续观测分开后再延迟裁决（见 [Reid 1979](https://doi.org/10.1109/TAC.1979.1102177)）。把前文第 3 帧延展到第 4 帧，设观测 $Z_4=\{50^\circ,30^\circ\}$，两轨速度分别为 $+10^\circ/\mathrm{frame}$ 与 $-10^\circ/\mathrm{frame}$：
-    - **第 3 帧分叉（平局）**：分裂为分支 $H_1$（A 配 $41^\circ$、B 配 $39^\circ$）与分支 $H_2$（A 配 $39^\circ$、B 配 $41^\circ$），两分支当帧对数似然相等；
-    - **第 4 帧继续评分（本例仍可能平局）**：每条分支需携带各自更新后的角度、速度与协方差再预测。做一个可心算的简化算例：把第 3 帧关联角作为各分支角度并保留原速度 $\pm 10^\circ/\mathrm{frame}$，则 $H_1$ 预测 $(51^\circ,29^\circ)$、$H_2$ 预测 $(49^\circ,31^\circ)$。对同一顺接观测 $(50^\circ,30^\circ)$，两分支残差平方和均为 $2\ \mathrm{deg}^2$，在同协方差下似然依然平局。MHT 保留了等待后续证据的机会，但真正剪枝还需累计似然拉开差距，或借助声纹与视觉线索。
+会议室同时说话人数 $N_t$ 在 $0,1,2,\ldots$ 间随机增减且无天然顺序。**随机有限集（RFS）** $X_t=\{\vec{x}_{t,1},\ldots,\vec{x}_{t,N_t}\}$ 可直接理解为“装有随机个数无编号小球的口袋”：球数 $N_t$ 与各球位置 $\vec{x}_{t,i}$ 皆为随机变量。
 
-    工程实现中主流采用**面向轨迹的 MHT（TOMHT）**：每帧先用 **Murty $K$-best 线性和指派**在多项式时间内仅展开得分最高的 $K$ 个可行全局配对，再用最大权独立集（MWIS）选出互不冲突的最优全局组合，并配合 **$N$-scan 剪枝**——在第 $t$ 帧锁定最高分假设回溯 $N$ 帧（$t-N$）处的根分支，永久剪除该节点上的竞争子树。
+**概率假设密度（PHD）**只递推其一阶统计矩——强度函数 $D_t(\vec{x})$：它在任意区域 $A$ 上的积分 $\int_A D_t(\vec{x})\,\mathrm{d}\vec{x}$ 等于该区域内的**期望目标个数**，全空间积分 $\hat{N}_t=\int D_t(\vec{x})\,\mathrm{d}\vec{x}$ 给出期望声源总数。PHD 免去显式观测关联枚举，但不维护身份标签也不刻画人数方差；CPHD 同步递推基数分布但仍无标签（见练习 [E09-13](#e09-13)）。
 
-- **持续轨迹标签与单目标空观测存在概率更新**：为在停顿与交叉后保住轨迹身份，可给每个潜在声源绑定一个出生时刻生成的不可变标签 $\ell^{(i)}=(t_b,k)$，并用“存在概率 $r^{(i)}\in[0,1]$ 与存在条件下的状态密度 $p^{(i)}(\vec{x})$”联合刻画该声源（多目标带标签扩展即下一小节末尾总结的 LMB 滤波器）。
+在独立点目标、泊松杂波（强度 $\kappa_t(\vec{z})$）与新生强度 $\gamma_{\mathrm{b},t}(\vec{x})$（下标 $\mathrm{b}$ 明确标示新生 birth，区别于门控阈值 $\gamma_G$）下，记存活强度 $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$，**预测步**为
 
-    先用初等贝叶斯公式看清单个候选声源（存在先验 $r$、检出率 $p_D$）收到空观测 $Z=\varnothing$ 时存在概率怎样更新：“不存在”的概率为 $1-r$，“存在但漏检”的联合概率为 $r(1-p_D)$，两者互斥相加得到收到空观测的全概率 $(1-r)+r(1-p_D)=1-rp_D$。将“存在且漏检”除以全概率，得到单伯努利空观测存在更新式（见 [Vo 与 Ma 2006 预印本 §II-B](https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf)）：
+$$D_{t|t-1}(\vec{x})=\gamma_{\mathrm{b},t}(\vec{x})+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.\tag{9-35}$$
 
-    $$\begin{aligned}
-    r^+&=\Pr(\text{存在}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D},\\
-    &\qquad 0\le r,p_D\le 1,\quad 1-rp_D>0.
-    \end{aligned}\tag{9-33}$$
+简记预测强度 $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ 与可检出强度 $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$，收到观测集 $Z_t$ 后的**闭式更新步**为
 
-    代入一组数字直观感受分母的作用：取 $r=0.8$，若高检出率 $p_D=0.9$ 却收到空观测，存在概率骤降至 $0.08/0.28\approx 0.286$；若说话人停顿期有效检出率仅 $p_D=0.1$，存在概率仍稳在 $0.72/0.92\approx 0.783$。把这一单目标存在更新推广到人数未知的多目标场景，需要先引入下一小节的随机有限集（RFS）与 PHD 强度；待走完 GM-PHD 四步递推后，再统一对照 RFS、PHD 与带标签 LMB 的演进关系（详见练习 [E09-13](#e09-13)）。
+$$\eta_t(\vec{z})=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\qquad
+D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.\tag{9-36}$$
 
-- **检测前追踪（TBD）直接 SRP-PHAT 伪似然与 ACCDOA**：TBD 跳过硬阈值寻峰，把连续空间谱 $P_{\mathrm{SRP}}(\vec{x})$ 直接送入粒子权重更新，让微弱但方向一致的语音尾音跨帧累积浮现（见 [Ward 等 2003](https://doi.org/10.1109/TSA.2003.818112)）。常用幂律或指数伪似然映射如下（$\gamma>0$ 控制峰锐化温度，杂波底垫 $\epsilon_0>0$ 防止粒子群因单帧弱语音塌缩）：
+式(9-36)的物理账本就是**“漏检留存 + 每条观测按贝叶斯责任瓜分”**：第一项保留未检出质量（$Z_t=\varnothing$ 时仅剩此项衰减）；第二项中每条观测 $\vec{z}$ 把 $1$ 份证据按比例分给各候选位置与杂波，目标总份额为 $I_t(\vec{z})/\eta_t(\vec{z})\le 1$，其余 $\kappa_t(\vec{z})/\eta_t(\vec{z})$ 归杂波。
 
-    $$\begin{aligned}
-    g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
-    &\propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\gamma+\epsilon_0\\
-    \text{或}\quad
-    g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
-    &\propto\exp\!\bigl(\gamma\,\widetilde{P}_{\mathrm{SRP}}(\vec{x}_t^{(i)})\bigr).
-    \end{aligned}\tag{9-34}$$
+两格离散手算检查：设预测质量 $\vec{D}^-=[0.8,0.6]^\top$、$p_D=1$、单条观测似然 $\vec{g}=[0.9,0.1]^\top$、杂波 $\kappa=0.1$，总盘子 $\eta=0.1+0.72+0.06=0.88$，瓜分份额依次为网格 1 得 $9/11\approx 0.818$、网格 2 得 $3/44\approx 0.068$、杂波得 $5/44\approx 0.114$。
 
-    式中 $\widetilde{P}_{\mathrm{SRP}}$ 为扣除静默本底并按噪声标准差归一化后的校准空间谱。参数 $\gamma$ 与 $\epsilon_0$ 须在独立验证集上标定；分类网络的 `softmax` 在纯噪声帧也会强行归一为 $1$，不宜未经校准直接充当似然。为降低逐粒子求值开销，工程上常配合**随机区域收缩（SRC）**或“粗网格缓存插值 + 局部细搜”。第 4 章的活动耦合笛卡尔 DOA（ACCDOA）同样属逐帧输出，仍需衔接时序滤波与跨帧标签关联。
+若改 $p_D=0.5$，可检出质量 $[0.4,0.3]^\top$、$\eta_t=0.49$，检出份额 $36/49$ 与 $3/49$ 再加漏检质量 $0.7$，总期望人数为 $733/490\approx 1.496$。注意室内镜面反射与近场宽源可能违背独立杂波与点目标假设。
 
-下面先把随机有限集（RFS）的朴素含义讲透，再展开其一阶矩——PHD 与 GM-PHD 强度递推，看看它如何在不枚举关联配对的情况下同步更新人数期望与方位分布。
+#### GM-PHD 随机有限集递推 [★★★ 专题深化]
 
-#### PHD 强度：人数期望与单帧更新
+在线性高斯模型（式(9-2)）且 $p_S,p_D$ 为常数时，**高斯混合 PHD（GM-PHD）**用加权高斯之和 $D_{t-1}(\vec{x})=\sum_{j=1}^{J_{t-1}}w_{t-1}^{(j)}\mathcal{N}(\vec{x};\vec{m}_{t-1}^{(j)},\mathbf{P}_{t-1}^{(j)})$ 给出式(9-35)～式(9-36)的闭式四步递推（[Vo 与 Ma 2006, *IEEE TSP* 54(11):4091–4104](https://doi.org/10.1109/TSP.2006.881190)），各权重 $w^{(j)}>0$ 为对应峰的期望人数：
 
-普通随机向量 $\vec{s}_t\in\mathbb{R}^d$ 的维度固定，只能装下确定个数的坐标；但会议室里同时说话的人数 $N_t$ 随时间在 $0,1,2,3,\ldots$ 间随机增减，且各人状态没有天然排列顺序。**随机有限集（Random Finite Set，RFS）** $X_t=\{\vec{x}_{t,1},\ldots,\vec{x}_{t,N_t}\}$ 可直接理解为“装有随机个数无编号小球的口袋”：袋中球数（集合基数 $N_t=|X_t|$）是随机变量，每个球在状态空间里的位置 $\vec{x}_{t,i}$ 也是随机变量。
+- **第 1 步（预测）**：将新生强度 $\gamma_{\mathrm{b},t}(\vec{x})=\sum_{i=1}^{J_{\mathrm{b},t}}w_{\mathrm{b},t}^{(i)}\mathcal{N}(\vec{x};\vec{m}_{\mathrm{b},t}^{(i)},\mathbf{P}_{\mathrm{b},t}^{(i)})$ 与经标准 KF 外推并乘以 $p_S$ 的存活分量合并，得 $J_{t|t-1}=J_{t-1}+J_{\mathrm{b},t}$ 个预测分量 $\{w_{t|t-1}^{(j)},\vec{m}_{t|t-1}^{(j)},\mathbf{P}_{t|t-1}^{(j)}\}$。
+- **第 2 步（更新）**：保留 $J_{t|t-1}$ 个漏检分量 $(1-p_D)w_{t|t-1}^{(j)}$，并对每条观测 $\vec{z}\in Z_t$ 与每个预测分量做标准 KF 更新，记新息协方差 $\mathbf{S}_t^{(j)}=\mathbf{H}\mathbf{P}_{t|t-1}^{(j)}\mathbf{H}^\top+\mathbf{R}$ 与观测似然 $q_t^{(j)}(\vec{z})=\mathcal{N}(\vec{z};\mathbf{H}\vec{m}_{t|t-1}^{(j)},\mathbf{S}_t^{(j)})$，赋予归一化权重
 
-直接递推完整随机有限集的多目标后验密度涉及各基数下的高维多重积分，在线实时计算几乎不可行。就像日常用“期望”概括一维随机分布一样，**概率假设密度（PHD）**只递推随机有限集的一阶统计矩。
+    $$w_t^{(j)}(\vec{z})=\frac{p_D w_{t|t-1}^{(j)}q_t^{(j)}(\vec{z})}{\kappa_t(\vec{z})+p_D\sum_{l=1}^{J_{t|t-1}}w_{t|t-1}^{(l)}q_t^{(l)}(\vec{z})}.$$
 
-PHD 强度 $D_t(\vec{x})$ 并不是“某处存在单个目标”的普通概率密度，因此它的全空间积分不必等于 $1$。它在任意状态子区域 $A$ 上的积分 $\int_A D_t(\vec{x})\,\mathrm{d}\vec{x}$ 等于落入区域 $A$ 内的**期望目标个数**，全空间总积分 $\hat{N}_t=\int D_t(\vec{x})\,\mathrm{d}\vec{x}$ 即给出当前时刻的期望声源总数（若需输出整数人数，还须另定四舍五入或门限规则，目标状态则从局部强度峰值或聚类中心提取）。
+- **第 3～4 步（剪枝、引理 9-1 马氏合并与状态提取）**：删除权重低于 $T_{\mathrm{thresh}}$ 的弱分量；以最大权分量 $j$ 为锚点收集平方马氏距离 $\le U$ 的邻近集 $\mathcal{L}$，调用**引理 9-1（式(9-18)）**合并出 $(\tilde{w},\tilde{\vec{m}},\tilde{\mathbf{P}})$，最后提取所有 $\tilde{w}_t^{(k)}>0.5$ 的峰均值组成 $\hat{X}_t$。例如 $(w_1=0.6,m_1=30^\circ,P_1=1)$ 与 $(w_2=0.3,m_2=32^\circ,P_2=1)$ 距离 $4\le U=4$，合并为 $\tilde{w}=0.9>0.5,\tilde{m}\approx 30.67^\circ,\tilde{P}\approx 1.89\ \mathrm{deg}^2$；强非线性场景可改用粒子 PHD，见 [Mahler 2003](https://doi.org/10.1109/TAES.2003.1261119)、[Evers 与 Naylor 2018](https://doi.org/10.1109/TSP.2017.2775590) 及 [Liu 等 2019](https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Audio-Visual-Particle-Flow-SMC-PHD-Filtering-for/99513411302346)。
 
-PHD 避免显式枚举观测—目标关联，但只传播多目标分布的一阶统计矩（强度函数），既不维护目标身份标签，也不刻画具体人数概率分布的宽窄；CPHD 虽然进一步同步递推人数的离散概率分布（基数分布），但依然不含身份标签（练习 [E09-13](#e09-13) 构造了两个强度函数一模一样、人数方差却截然不同的反例）。
+**极简手算：GM-PHD 如何让“1 峰裂变出 2 峰”？** 结合图 156(a) 走通一次新说话人进场：设上帧只有 $1$ 人在 $-20^\circ$（$w_1=1.0$），$p_S=0.95$，新生探索峰放在 $+26^\circ$（权仅 $w_{\mathrm{b}}=0.30$）。预测步得到存续峰 $0.95$（$-20^\circ$）与弱新生峰 $0.30$（$+26^\circ$），对应图 156(a) 的蓝虚线与橙点线。
 
-下面的递推针对标准独立点目标模型：各声源独立演化与检出，每个存活且被检出的声源每帧至多产生一条观测，虚警杂波服从独立泊松随机有限集（空间强度 $\kappa_t(\vec{z})$），新开口说话人由新生强度 $\gamma_t(\vec{x})$ 描述，且预测多目标集近似服从泊松点过程。
+本帧同时收到两处观测 $z_1=-20^\circ$、$z_2=+26^\circ$：设 $p_D=0.9$、杂波 $\kappa=0.001\ \mathrm{deg}^{-1}$，两峰隔了 $46^\circ$ 交叉似然近似 $0$，各峰对自身观测的似然 $q=0.10\ \mathrm{deg}^{-1}$：
 
-先看**预测步**：上一帧强度 $D_{t-1}(\vec{\xi})$ 中每个状态 $\vec{\xi}$ 以存活概率 $p_S(\vec{\xi})$ 留存为 $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$，经转移核 $f_t(\vec{x}\mid\vec{\xi})$ 扩散积分后再叠加上新生强度 $\gamma_t(\vec{x})$：
+- 观测 $z_1=-20^\circ$ 激活存续峰：$w_1(z_1)=\frac{0.9\times 0.95\times 0.10}{0.001+0.0855}\approx 0.988$；
+- 观测 $z_2=+26^\circ$ 激活新生峰：$w_2(z_2)=\frac{0.9\times 0.30\times 0.10}{0.001+0.027}\approx 0.964$（原本 $0.30$ 的弱底峰因匹配观测瞬间长成近 $1$ 的主峰！）；
+- 连同漏检留存项 $(0.095,\ 0.030)$ 合并后，$-20^\circ$ 与 $+26^\circ$ 处耸起两座权均约 $1.0$（均 $>0.5$）的绿色尖峰，总积分接近 $2.0$，顺利实现“1 峰变 2 峰”。
 
-$$\begin{gathered}
-D_{t|t-1}(\vec{x})=\gamma_t(\vec{x})\\
-{}+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.
-\end{gathered}\tag{9-35}$$
+![图156：多目标 GM-PHD 强度函数演化与 OSPA/GOSPA 误差三项直观分解](../figures/fig156_gmphd_intensity_ospa_gospa.png)
 
-再看收到本帧观测集 $Z_t$ 后的**更新步**。简记预测强度 $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$，记“预测存在且可被检出”的强度为 $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$，标准 PHD 闭式更新为
-
-$$\begin{gathered}
-\eta_t(\vec{z})=\kappa_t(\vec{z})\\
-{}+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
-D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
-{}+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.
-\end{gathered}\tag{9-36}$$
-
-式(9-36)的物理账本非常直观，就是**“漏检留存 + 每条观测按贝叶斯责任瓜分”**两笔账相加：
-
-1. **第一项 $[1-p_D(\vec{x})]D_t^-(\vec{x})$（漏检留存账）**：状态 $\vec{x}$ 处的说话人本帧可能因停顿或噪声掩蔽未被检出（漏检概率 $1-p_D(\vec{x})$），这部分期望人数原样留存；当 $Z_t=\varnothing$ 时，全空间强度就只剩这一项衰减。
-2. **第二项求和（按观测分配贝叶斯责任）**。每条点观测 $\vec z\in Z_t$ 至多代表一个真实声源。令 $I_t(\vec z)$ 为式(9-36)中候选目标的似然加权强度积分，则归一化分母是 $\eta_t(\vec z)=\kappa_t(\vec z)+I_t(\vec z)$。当 $\eta_t(\vec z)>0$ 时，所有目标的份额为 $I_t(\vec z)/\eta_t(\vec z)\le 1$，其余 $\kappa_t(\vec z)/\eta_t(\vec z)$ 归于杂波。若杂波强度为零且目标积分为正，目标份额等于 $1$。
-
-下面用两个离散角度网格核对一遍这笔瓜分账。设两网格上的预测期望人数质量为 $\vec{D}^-=[0.8,\ 0.6]^\top$（共期望 $1.4$ 人，已乘网格宽度）。先取理想 $p_D=1$（漏检留存为 $0$），收到 $1$ 条观测 $z$，两网格离散似然为 $\vec{g}=[0.9,\ 0.1]^\top$，同测度杂波强度 $\kappa=0.1$。
-
-总盘子 $\eta=0.1+0.9\times 0.8+0.1\times 0.6=0.88$，三方瓜分这 $1$ 份观测证据的账目如下：
-
-| 竞标主体 | 未归一化竞标权重 | 瓜分后的责任份额 |
-|---|---:|---:|
-| 角度网格 $1$（先验 $0.8$，似然 $0.9$） | $0.72$ | $0.72/0.88=9/11\approx 0.818$ |
-| 角度网格 $2$（先验 $0.6$，似然 $0.1$） | $0.06$ | $0.06/0.88=3/44\approx 0.068$ |
-| 泊松杂波（强度 $\kappa=0.1$） | $0.10$ | $0.10/0.88=5/44\approx 0.114$ |
-
-在 $p_D=1$ 的算例中，目标份额之和 $39/44\approx0.886$ 与杂波份额 $5/44$ 相加恰为 $1$。若改用 $p_D=0.5$，先重算可检出质量和观测分母。此时两格的可检出质量为 $[0.4,0.3]^\top$，$\eta_t=0.49$，两格检出份额为 $36/49$ 和 $3/49$。再加漏检质量 $0.7$，总期望人数为 $733/490\approx1.496$。
-
-室内镜面反射常与直达声成对出现，违背独立杂波假设。近场宽声源也可能在单帧触发多个峰，违背点目标假设。这些情形需要扩展目标或混响感知似然模型。
-
-#### GM-PHD 随机有限集递推
-
-在线性高斯状态空间模型（式(9-2)）且存活概率 $p_S$、检出概率 $p_D$ 为常数的条件下，**高斯混合 PHD（GM-PHD）**把上一帧强度参数化为 $J_{t-1}$ 个加权高斯之和 $D_{t-1}(\vec{x})=\sum_{j=1}^{J_{t-1}}w_{t-1}^{(j)}\mathcal{N}(\vec{x};\vec{m}_{t-1}^{(j)},\mathbf{P}_{t-1}^{(j)})$，给出式(9-35)～式(9-36)的闭式四步递推（见 [Vo 与 Ma 2006, *IEEE TSP* 54(11):4091–4104](https://doi.org/10.1109/TSP.2006.881190)）。各权重 $w_{t-1}^{(j)}>0$ 表示对应高斯峰的期望人数（总和等于期望声源数，不必为 $1$）。
-
-**第 1 步（预测：存活卡尔曼外推 + 新生并入）。** 设新生强度同样表示为 $J_{\gamma,t}$ 个高斯之和 $\gamma_t(\vec{x})=\sum_{i=1}^{J_{\gamma,t}}w_{\gamma,t}^{(i)}\mathcal{N}(\vec{x};\vec{m}_{\gamma,t}^{(i)},\mathbf{P}_{\gamma,t}^{(i)})$。代入式(9-35)，每个旧分量按标准 KF 外推并乘以存活率 $p_S$，与新生分量合并得共 $J_{t|t-1}=J_{t-1}+J_{\gamma,t}$ 个预测分量：
-
-$$\begin{aligned}
-D_{t|t-1}(\vec{x})&=\gamma_t(\vec{x})
-+\sum_{j=1}^{J_{t-1}}p_S w_{t-1}^{(j)}
-\mathcal{N}\!\bigl(\vec{x};\vec{m}_{S,t|t-1}^{(j)},
-\mathbf{P}_{S,t|t-1}^{(j)}\bigr),\\
-\vec{m}_{S,t|t-1}^{(j)}&=\mathbf{F}\vec{m}_{t-1}^{(j)},
-\qquad
-\mathbf{P}_{S,t|t-1}^{(j)}
-=\mathbf{F}\mathbf{P}_{t-1}^{(j)}\mathbf{F}^\top+\mathbf{Q}.
-\end{aligned}$$
-
-**第 2 步（更新：漏检保留 + 逐观测卡尔曼更新）。** 将 $J_{t|t-1}$ 个预测分量统一记为 $\{w_{t|t-1}^{(j)},\vec{m}_{t|t-1}^{(j)},\mathbf{P}_{t|t-1}^{(j)}\}$。代入式(9-36)，得到 $J_{t|t-1}$ 个漏检保留分量，以及每条观测 $\vec{z}\in Z_t$ 与每个预测分量配对生成的 $J_{t|t-1}|Z_t|$ 个更新分量：
-
-$$\begin{aligned}
-D_t(\vec{x})&=(1-p_D)D_{t|t-1}(\vec{x})
-+\sum_{\vec{z}\in Z_t}\sum_{j=1}^{J_{t|t-1}}
-w_t^{(j)}(\vec{z})\,
-\mathcal{N}\!\bigl(\vec{x};\vec{m}_{t|t}^{(j)}(\vec{z}),
-\mathbf{P}_{t|t}^{(j)}\bigr),\\
-q_t^{(j)}(\vec{z})
-&=\mathcal{N}\!\bigl(\vec{z};\mathbf{H}\vec{m}_{t|t-1}^{(j)},
-\mathbf{S}_t^{(j)}\bigr),\\
-w_t^{(j)}(\vec{z})
-&=\frac{p_D w_{t|t-1}^{(j)}q_t^{(j)}(\vec{z})}
-{\kappa_t(\vec{z})
-+p_D\sum_{l=1}^{J_{t|t-1}}w_{t|t-1}^{(l)}q_t^{(l)}(\vec{z})}.
-\end{aligned}$$
-
-式中新息协方差 $\mathbf{S}_t^{(j)}=\mathbf{H}\mathbf{P}_{t|t-1}^{(j)}\mathbf{H}^\top+\mathbf{R}$，每个观测更新分量 $(\vec{m}_{t|t}^{(j)}(\vec{z}),\mathbf{P}_{t|t}^{(j)})$ 直接由式(9-5)～式(9-7)标准卡尔曼更新算出。
-
-**第 3 步（剪枝与马氏距离合并）与第 4 步（状态提取）。** 由于分量数每帧按 $J_t=J_{t|t-1}(1+|Z_t|)$ 指数膨胀，实用 GM-PHD 在每帧末尾先删除权重低于剪枝门限 $T_{\mathrm{thresh}}$ 的极弱分量；再循环选取剩余分量中权重最大的锚点 $j$，找出落入马氏距离门限 $U$ 内的邻近集合 $\mathcal{L}$，调用**引理 9-1（式(9-18)）**合并为单个高斯分量，并按权重门限提取本帧多目标状态集合 $\hat{X}_t$。
-
-先看一个一维两分量手算检查：两个邻近分量 $(w_1=0.6,m_1=30^\circ,P_1=1\ \mathrm{deg}^2)$ 与 $(w_2=0.3,m_2=32^\circ,P_2=1\ \mathrm{deg}^2)$，相对锚点 $30^\circ$ 的平方马氏距离为 $(32-30)^2/1=4\le U=4$。
-
-合并后总权重 $\tilde{w}=0.9>0.5$、均值 $\tilde{m}=92/3\approx 30.67^\circ$、方差 $\tilde{P}=1+8/9\approx 1.89\ \mathrm{deg}^2$，在第 4 步成功提取 $1$ 个声源；而远端杂波分量 $w_3=0.08$ 既落于门外又低于 $0.5$，不会产生误报。合并与提取的闭式公式为
-
-$$\begin{aligned}
-\mathcal{L}&=\Bigl\{i:\;
-(\vec{m}_t^{(i)}-\vec{m}_t^{(j)})^\top
-(\mathbf{P}_t^{(i)})^{-1}
-(\vec{m}_t^{(i)}-\vec{m}_t^{(j)})\le U\Bigr\},\\
-\tilde{w}&=\sum_{i\in\mathcal{L}}w_t^{(i)},\qquad
-\tilde{\vec{m}}=\frac{1}{\tilde{w}}\sum_{i\in\mathcal{L}}w_t^{(i)}\vec{m}_t^{(i)},\\
-\tilde{\mathbf{P}}&=\frac{1}{\tilde{w}}\sum_{i\in\mathcal{L}}w_t^{(i)}
-\bigl[\mathbf{P}_t^{(i)}+\vec{\delta}^{(i)}(\vec{\delta}^{(i)})^\top\bigr],\\
-\hat{X}_t&=\bigl\{\tilde{\vec{m}}_t^{(k)}:\;\tilde{w}_t^{(k)}>0.5\bigr\},
-\end{aligned}$$
-
-其中 $\vec{\delta}^{(i)}=\vec{m}_t^{(i)}-\tilde{\vec{m}}$，集合 $\hat{X}_t$ 提取所有合并后权重超 $0.5$ 的分量均值（若某峰超 $1.5$ 可按四舍五入输出多份，总分量截断至 $J_{\max}$）。若运动或观测呈强非线性，则改用粒子 PHD（SMC-PHD）以带权粒子近似强度积分；理论与声学扩展见 [Mahler 2003](https://doi.org/10.1109/TAES.2003.1261119)、[Evers 与 Naylor 2018](https://doi.org/10.1109/TSP.2017.2775590) 及 [Liu 等 2019](https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Audio-Visual-Particle-Flow-SMC-PHD-Filtering-for/99513411302346)。
-
-这些方法分别处理关联、目标数或标签，评价时也要分开检查。下表将随机有限集路线从基础概念到带标签实用滤波做一次总结对比（$\delta$-GLMB 在更新步保留多关联历史加权和，LMB 可视为其按标签边缘化的高效近似）；最优子模式分配距离（Optimal Subpattern Assignment，OSPA）同时度量定位误差和目标数误差，但不评价身份连续性，下一节的交叉实验将单独统计身份错配。
+读图 156 可把本节的强度递推与下一节的多目标评测连成闭环：**左图 (a)** 完整呈现上述 GM-PHD “预测（积分 $\approx 0.95$）+ 新生（积分 $\approx 0.30$）$\to$ 更新裂变出目标 1（$-20^\circ$）与新生目标 2（$+26^\circ$）、总积分 $2.00$”的过程；**右图 (b)** 则预告下一节将推导的 **OSPA 与 GOSPA** 核心差异——当场景同时出现 $1$ 个漏检与 $1$ 个虚警（人数恰巧相等）时，GOSPA 把定位、漏检（$c/2$）与虚警（$c/2$）拆成三段堆叠明账（$2+5+5=12$），而 OSPA 经基数归一化后为 $6.0$。下表汇总从基础 RFS 到带标签实用滤波的演进层级：
 
 | RFS → PHD → LMB 递进层级 | 递推对象与数学表示 | 人数估计机制 | 轨迹身份与声学适用边界 |
 |---|---|---|---|
@@ -1399,7 +999,7 @@ $$\begin{aligned}
 
 #### 两目标交叉、短暂缺测与控制限速
 
-[`tracking_crossing_dropout_demo.py`](../codes/chapters/ch09/tracking_crossing_dropout_demo.py) 用确定性角度序列演示双目标交叉、单源停顿与波束限速，可通过 `.venv/bin/python -m codes.chapters.ch09.tracking_crossing_dropout_demo` 运行。
+[双目标交叉与限速演示脚本](../codes/chapters/ch09/tracking_crossing_dropout_demo.py)用确定性角度序列演示双目标交叉、单源停顿与波束限速，可通过 `.venv/bin/python -m codes.chapters.ch09.tracking_crossing_dropout_demo` 运行。
 
 为便于心算，取步长 $\Delta t=1\ \mathrm{s}$：轨迹 A 初态 $[20^\circ,+10^\circ/\mathrm{s}]^\top$，轨迹 B 初态 $[60^\circ,-10^\circ/\mathrm{s}]^\top$，初始协方差均为 $\mathbf{I}$，过程噪声 $\mathbf{Q}=\operatorname{diag}(0.1,0.01)$，观测方差 $R=1\ \mathrm{deg}^2$。
 
@@ -1426,6 +1026,8 @@ $$\begin{aligned}
 
 同一脚本也核算了无观测外推期间**波束转向限速**的滞后账：从 $[20^\circ,10^\circ/\mathrm{s}]^\top$、$\mathbf{P}_0=\mathbf{I}$ 连续两秒缺测，预测角走到 $30^\circ$ 与 $40^\circ$，角度方差按式(9-4)增至 $2.10\ \mathrm{deg}^2$ 与 $5.21\ \mathrm{deg}^2$。若下游波束限速 $5^\circ/\mathrm{s}$，实际波束指向只能走到 $25^\circ$ 与 $30^\circ$，产生 $5^\circ$ 与 $10^\circ$ 确定性滞后。因此转向限速需结合帧移、正常最大角速度与波束主瓣宽度联合整定。
 
+**动手交互体验交叉与门控**：打开[多目标声源追踪实验室](../assets/readme/lab/tracking-lab.html)（或[在线体验](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html)），选择“双源交叉”场景：先用 **GNN 硬指派**运行，可以看到两条轨迹在交叉瞬间触发身份互换（`IDSW = 2`）；切换为 **JPDA 软关联**，可直观对比 `IDSW = 0` 的轨迹平滑保真效果，并拖动 $\chi^2$ 马氏门控阈值观察反射杂波拒识率与漏检率的实时权衡。
+
 #### OSPA：集合位置与人数的归一化误差
 
 多目标追踪每帧输出估计集合 $Y=\{y_1,\ldots,y_n\}$，真值集合为 $X=\{x_1,\ldots,x_m\}$；当 $m\neq n$ 时普通单目标 RMSE 无法定义。**最优子模式分配距离（OSPA）**把“位置偏了多少”与“人数错几个”统一折算为带物理量纲的度量（见 [Schuhmacher、Vo 与 Vo 2008, *IEEE TSP* 56(8):3447–3457](https://doi.org/10.1109/TSP.2008.920469)）。
@@ -1444,15 +1046,15 @@ d_p^{(c)}(X,Y)&=\left(\frac{J_*+C}{n}\right)^{1/p}.
 
 #### GOSPA：把定位、漏检与虚警分开
 
-OSPA 除以 $\max(m,n)$ 会带来稀释效应：算法原本漏掉 $1$ 人或冒出 $1$ 个虚警，只要场景多站进几个容易测准的静止目标，分母变大就会让 OSPA 看起来更小。**广义 OSPA（GOSPA）**去掉了人数归一，并在 $\alpha=2$（$p\ge 1,c>0$）时把总误差精确拆成**定位、漏检与虚警**三笔明账（见 [Rahmathullah 等 2017](https://arxiv.org/abs/1601.05585)）。
+OSPA 除以 $\max(m,n)$ 会带来稀释效应：算法原本漏掉 $1$ 人或冒出 $1$ 个虚警，只要场景多站进几个容易测准的静止目标，分母变大就会让 OSPA 看起来更小。**广义 OSPA（GOSPA）**去掉了人数归一，并在 $\alpha=2$（$p\ge 1,c>0$）时把总误差精确拆成**定位、漏检与虚警**三笔明账（对照上文图 156(b)，见 [Rahmathullah 等 2017](https://arxiv.org/abs/1601.05585)）。
 
-令 $\gamma$ 遍历 $X$（$m$ 点）与 $Y$（$n$ 点）之间的任意部分一对一匹配，成功配对 $|\gamma|$ 对，余下 $(m-|\gamma|)$ 个漏检与 $(n-|\gamma|)$ 个虚警各罚 $c^p/2$。GOSPA 的 $p$ 次方定义为
+令 $\mathcal{M}$ 遍历 $X$（$m$ 点）与 $Y$（$n$ 点）之间的任意部分一对一匹配集合，成功配对 $|\mathcal{M}|$ 对，余下 $(m-|\mathcal{M}|)$ 个漏检与 $(n-|\mathcal{M}|)$ 个虚警各罚 $c^p/2$。GOSPA 的 $p$ 次方定义为
 
 $$\begin{aligned}
-J_{\mathrm{loc}}&=\sum_{(i,j)\in\gamma}d(x_i,y_j)^p,\\
-J_{\mathrm{card}}&=\frac{c^p}{2}(m+n-2|\gamma|),\\
-J&=J_{\mathrm{loc}}+J_{\mathrm{card}},\\
-D_{\mathrm{G}}^p&=\min_\gamma J.
+J_{\mathrm{loc}}&=\sum_{(i,j)\in\mathcal{M}}d(x_i,y_j)^p,\qquad
+J_{\mathrm{card}}=\frac{c^p}{2}(m+n-2|\mathcal{M}|),\\
+J&=J_{\mathrm{loc}}+J_{\mathrm{card}},\qquad
+D_{\mathrm{G}}^p=\min_{\mathcal{M}} J.
 \end{aligned}\tag{9-38}$$
 
 最后开根得 $D_{\mathrm{G}}=(D_{\mathrm{G}}^p)^{1/p}$（$p>1$ 时具有可加性的是开根前的 $D_{\mathrm{G}}^p$）。式(9-38)无需显式截断 $d(x_i,y_j)$：只要 $d>c$，拆成“$1$ 漏检 + $1$ 虚警”的代价 $c^p/2+c^p/2=c^p<d^p$ 更低，优化会自动放弃超距配对。
@@ -1479,7 +1081,7 @@ E_{\mathrm{tot}}
 
 把雷达或平面视觉教程代码迁移到麦克风阵列方向追踪时，至少要同步改写三处底层接口：观测残差与新息门控必须接入圆周角环绕算子；空间杂波强度 $\kappa$ 的量纲须从“每平方米假点数”切换为角空间测度（每弧度或每立体角的反射假峰数）；检测概率 $p_D$ 则须同时反映定位器漏检与人类说话的音节停顿，不能照搬雷达的恒定高 $p_D$。
 
-MHT 已有可阅读的受限参考：[Stone Soup](https://github.com/dstl/Stone-Soup) 的 `mht_example.py` 结合 `MFAHypothesiser` 与 OR-Tools 整数规划求解器实现三帧滑窗分配与 N-scan 剪枝（固定三个目标，未接入动态出生与消亡；锁定版本见 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)）。
+MHT 已有可阅读的受限参考：[Stone Soup](https://github.com/dstl/Stone-Soup) 的多帧指派示例结合 `MFAHypothesiser` 与 OR-Tools 整数规划求解器实现三帧滑窗分配与 N-scan 剪枝（固定三个目标，未接入动态出生与消亡；锁定版本见[上游源码版本清单](../codes/chapters/ch00/SOURCES.lock.json)）。
 
 另一条在声学阵列中很实用的折中是 **Rao–Blackwell 化蒙特卡洛数据关联（RBMCDA）**：让粒子只采样离散的“关联历史及出生/消亡假设”，而在给定关联历史条件下，各目标的连续运动交由闭式卡尔曼滤波精确递推。开源空间音频框架 SAF 即采用此混合架构（见 [McCormack 等 EUSIPCO 2021, §III](https://eurasip.org/Proceedings/Eusipco/Eusipco2021/pdfs/0000206.pdf)）。至于 CPHD 与 LMB/$\delta$-GLMB，可参考 [Ba-Tuong Vo 研究主页](https://ba-tuong.vo-au.com/codes.html)的学术 MATLAB 源码，商用部署需依据发表公式独立实现并回归参数标定。
 
@@ -1528,7 +1130,11 @@ $$\begin{aligned}
     \end{cases}
     \end{aligned}\tag{9-41}$$
 
-    纯远端播放期清空喇叭扇区假峰；一旦 DTD 判出近端双讲（$I_{\mathrm{dt}}=1$），立即解除屏蔽，避免误伤站在设备正前方的真实说话人（复算见练习 [E09-21](#e09-21)）。
+    纯远端播放期清空喇叭扇区假峰；一旦 DTD 判出近端双讲（$I_{\mathrm{dt}}=1$），立即解除屏蔽，避免误伤站在设备正前方的真实说话人。
+
+    **实战洞察（为什么要设“回声禁区”而不止靠 NIS 门控）**：设想智能音箱正播报导航，真实近端用户在 $+20^\circ$ 暂停说话，本机扬声器位于 $-45^\circ$（排斥半宽 $10^\circ$）并每帧冒出 $-45^\circ$ 残余回声伪峰。
+
+    实算表明：① 不加门控时，既有轨短短 $2$ 步就被拽偏逾 $56^\circ$ 至 $-36.4^\circ$，波束彻底被音箱吸走；② 只启单轨 NIS 门控（$\epsilon_\nu\le 9$）虽凭 $\epsilon_\nu=422.5\gg 9$ 护住旧轨，但被拒收的 $-45^\circ$ 峰会流入新生池，连撞 $3$ 帧后仍孵化出锁定音箱的“幽灵假轨”；③ 唯有在关联与新生前执行式(9-41)的禁区扇区屏蔽，纯远端清空音箱扇区、双讲立刻放行，才能同时堵住两处缺口（详见练习 [E09-21](#e09-21)）。
 
 - **视听多模态融合：外参视差、活跃说话人检测（ASD）与延迟回溯**：带摄像头的会议终端引入视觉线索辅助追踪时（早期框架见 Vermaak 等 2001, *Proc. IEEE ICCV*），需协同解开三处失配：
 
@@ -1616,7 +1222,24 @@ $$\begin{aligned}
 
 此外，概率更新与状态机还须区分三种“本帧没有关联观测”的物理成因：**音频块丢包未送达**、**音频块正常处理但未检出峰值**、以及**检出峰值但被门控拒绝**。第一种未发生观测机会，只做时间预测而不乘似然；第二种拥有检测机会却得空集，须按 $(1-p_D)$ 更新存在概率或模式权重——例如两模式先验同为 $0.5$、检出率 $0.9$ 与 $0.1$，实测确认无峰后后验立刻变为 $[0.1,\ 0.9]$，而丢包（无模式转移）则保持 $[0.5,\ 0.5]$ 不变（详见练习 [E09-13](#e09-13) 与 [E09-18](#e09-18)）。
 
-图 22(b) 提供两个定位取点。下面的双麦稀疏反射合成实验中，线性 AEC 后加 WPE 改善了波形分数，但方向和追踪误差有所上升。十五麦 LOCATA 实录中，同样在 AEC 后加 WPE，方向和追踪误差均降至原先一半以下。这两例可用来制定项目测试：同时衡量波形与角度，再为目标设备选择取点。
+图 22(b) 提供两个定位取点。先看图 157 梳理清真实会议条的快慢双时钟闭环与状态机护栏，再用一组**真实人声移动追踪听诊室（G08）**直观听清“固定指向漏音”与“卡尔曼追踪锁定”的真实听感差异，随后通过双麦稀疏反射合成实验与十五麦 LOCATA 实录比较 `X0` 与 `X_wpe` 两个定位取点。
+
+![图157：定位—追踪—波束双时钟闭环架构、轨迹四态状态机与角速度限速防跳变](../figures/fig157_doa_track_beam_dual_clock.png)
+
+读图 157 可以迅速把握两条工程护栏：
+
+- **左图 (a)** 展示了快慢双时钟如何咬合：上方 $100\ \mathrm{Hz}$（$10\ \mathrm{ms}$）快路径逐帧输出增强语音，下方 $10\ \mathrm{Hz}$（$100\ \mathrm{ms}$）慢路径分块累积后完成 DOA 粗定位、门控滤波与状态机维护，再经角速度限幅与快帧插值器把平滑指向 $\hat{\theta}(t)$ 回送给波束权重切换。
+- **右图 (b)** 把上方四态状态机（`候选 → 确认锁定 ↔ 滑行保持 → 终止`）与下方时间曲线对照：面对 $2.2$～$3.0\ \mathrm{s}$ 的瞬态反射干扰脉冲，无限速波束瞬间跳偏近 $50^\circ$，叠加门控与限速保护（$\omega_{\max}$）后的绿色实线则稳稳压在真实声源虚线上。
+
+**真实人声听诊室（G08 移动说话人追踪对照）**：以下三段 $16\ \mathrm{kHz}$、$4.0\ \mathrm{s}$、共用导出增益的真实人声听诊样本（源自 LibriSpeech `test-clean` 真实男声与 OpenSLR 28 真实房间/稳态环境噪声）模拟说话人在 $4\ \mathrm{s}$ 内从左前方 $-48^\circ$ 匀速走到右前方 $+48^\circ$。试听前请先调低耳机音量，对比首尾偏轴段（$0$～$1.1\ \mathrm{s}$ 与 $2.9$～$4.0\ \mathrm{s}$）的人声响度与高频清晰度（也可同步打开[多目标声源追踪实验室](../assets/readme/lab/tracking-lab.html)调节门控与运动参数）：
+
+| 试听样本（G08 共用导出增益） | 实测信噪比 SNR | 偏轴目标电平 / 追踪误差 | 听感要点 |
+|---|---:|---|---|
+| 1. [单麦移动人声 + 环境噪声](../assets/real_audio_clinic/audio/g08_single_mic_moving.wav) | `2.00 dB` | 单麦基准 | 人声从 $-48^\circ$ 匀速移至 $+48^\circ$，背景噪声始终明显 |
+| 2. [固定指向 $0^\circ$ 波束](../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav) | `10.97 dB` | 偏轴目标 `−1.01 dB` | 仅中段 $1.5$～$2.5\ \mathrm{s}$ 过正前方时清晰，首尾偏离主瓣区明显漏音发闷 |
+| 3. [GCC-PHAT + Kalman 追踪锁定波束](../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav) | **`11.42 dB`** | 偏轴 `−0.14 dB` · `RMSE = 6.09°` | 卡尔曼追踪器实时牵引波束指向，4 秒全程人声明亮平稳 |
+
+听完真实人声移动锁定的直观收益，再回到系统取点问题：在下面的双麦稀疏反射合成实验中，线性 AEC 后加 WPE 改善了波形分数，但方向和追踪误差有所上升；而在十五麦 LOCATA 实录中，同样在 AEC 后加 WPE，方向和追踪误差均降至原先一半以下。这两例说明项目评测须同时衡量波形与角度，再为目标设备选择取点。
 
 <a id="same-recording-front-end"></a>
 
@@ -1751,7 +1374,7 @@ r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 
 亚音速条件下 $|r'_m(u)|\le\|\vec{v}\|<c$ 保证 $\mathrm{d}t/\mathrm{d}u>0$，存在唯一反函数 $u(t)$。单频分量 $\cos(2\pi f_0 u)$ 在接收端呈现多普勒频移 $f_0\,\mathrm{d}u/\mathrm{d}t$：前半程靠近阵列中心时 $r'_m(u)<0$，音高略升；后半程远离时 $r'_m(u)>0$，音高略降（本例马赫数约 $0.00233$；高速单极子的对流幅度因子见 [Kayser 与 Dragna 2026](https://acoustique.ec-lyon.fr/publi/kayser_applacoust26.pdf)）。
 
-清单每 $160$ 样点（$10\ \mathrm{ms}$）记录一次声源真值（生成源码见 [`moving_source_audio.py`](../codes/chapters/ch09/examples/moving_source_audio.py)）：
+清单每 $160$ 样点（$10\ \mathrm{ms}$）记录一次声源真值（生成实现见[移动发声源码](../codes/chapters/ch09/examples/moving_source_audio.py)）：
 
 - **方位角演化**：$u=0\ \mathrm{s}$ 在 $(-0.8,1.5)\ \mathrm{m}$，方位角 $\theta_0\approx -28.07^\circ$；$u=0.99\ \mathrm{s}$ 逼近正前方 $-0.31^\circ$；$u=1.99\ \mathrm{s}$ 转至 $+27.83^\circ$。
 - **有符号 TDOA 翻转**：定义同一发射波前到达麦 1 与麦 0 的时差 $\tau_{1-0}(u)=[r_1(u)-r_0(u)]/343$。起点偏左离麦 0 更近，$\tau_{1-0}(0)\approx +0.1372\ \mathrm{ms}$（约 $+2.19$ 采样点，麦 1 晚收到）；末段偏右离麦 1 更近，翻转为 $\tau_{1-0}(1.99)\approx -0.1361\ \mathrm{ms}$（约 $-2.18$ 采样点），印证定位接口应保留 TDOA 符号。
@@ -1760,7 +1383,7 @@ r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 
 #### 从带噪双麦波形到定位与追踪
 
-下面走通完整的“**带噪双麦 PCM 波形 $\to$ 能量门控 $\to$ GCC-PHAT 定位 $\to$ 卡尔曼滤波与缺测外推**”闭环实验（清单见[追踪波形清单](../codes/chapters/ch09/tracking_audio/MANIFEST.json)，核心代码见 [`tracking_audio.py`](../codes/chapters/ch09/core/tracking_audio.py)）。试听前请先调低音量：
+下面走通完整的“**带噪双麦 PCM 波形 $\to$ 能量门控 $\to$ GCC-PHAT 定位 $\to$ 卡尔曼滤波与缺测外推**”闭环实验（清单见[追踪波形清单](../codes/chapters/ch09/tracking_audio/MANIFEST.json)，核心实现见[双麦波形追踪模块](../codes/chapters/ch09/core/tracking_audio.py)）。试听前请先调低音量：
 
 - [源参考：32音调与一次静默](../codes/chapters/ch09/tracking_audio/source.wav)
 - [运动传播后的带噪双麦信号](../codes/chapters/ch09/tracking_audio/array_noisy.wav)
@@ -1814,7 +1437,9 @@ $$\begin{aligned}
 
 现在把 §9.4 介绍的轨迹生命周期状态机直接运行到刚刚构造的这 $197$ 帧 16 位双麦 PCM 录音上（第 0～81 帧与第 106～196 帧有效、第 82～105 帧静默缺测），看看实时因果时钟与离线窗中心时钟会在超时退役边界上产生怎样的差别。
 
-因果系统只能在整窗采齐时刻 $t_{\mathrm{avail}}$ 做出检测与状态机判决，而观测证据所属时刻仍是有效窗中心 $t_{\mathrm{last}}$（缺测帧不刷新 $t_{\mathrm{last}}$）。为彻底消除二进制浮点数比较超时门限时的舍入歧义，引入每秒 $2f_s$ 个刻度的**半采样整数时钟**（tick）。设当前帧起点为 $n_0$、窗长 $N_w$、最近有效帧起点为 $n_\ell$、超时上限为 $T_{\max}$——如 $f_s=16\ \mathrm{kHz}$、$N_w=512$、$T_{\max}=0.20\ \mathrm{s}$ 时 $2f_s=32000$、$a_{\max}=6400$——各整数时刻与观测龄期刻度 $a_k$ 为
+因果系统只能在整窗采齐时刻 $t_{\mathrm{avail}}$ 做出检测与状态机判决，而观测证据所属时刻仍是有效窗中心 $t_{\mathrm{last}}$（缺测帧不刷新 $t_{\mathrm{last}}$）。对于偶数窗长 $N_w=512$（覆盖样点 $n_0,\ldots,n_0+511$），窗口几何中心落在两采样正中间 $n_0+(N_w-1)/2=n_0+255.5$，自带 `.5` 的半采样小数。
+
+把全部采样序号统一**乘以 $2$**，就得到每秒 $2f_s$ 个刻度的**半采样整数时钟**（tick）：如 $f_s=16\ \mathrm{kHz}$ 时每秒 $32\,000$ 刻度，$255.5\times 2=511$ 彻底消除了 `.5` 浮点尾数歧义。设当前帧起点为 $n_0$、窗长 $N_w$、最近有效帧起点为 $n_\ell$、超时上限为 $T_{\max}$（$0.20\ \mathrm{s}$ 对应 $a_{\max}=6400$），各整数时刻与观测龄期刻度 $a_k$ 为
 
 $$\begin{aligned}
 k_{\mathrm{state}}&=2n_0+N_w-1,\\
@@ -1830,7 +1455,7 @@ a_{\max}&=T_{\max}(2f_s).
 
 ![图72：实际双麦PCM检测及两个时钟下的单槽候选、确认与退役](../figures/fig72_tracking_lifecycle.png)
 
-结合图 72 的三幅子图（演示见 [`tracking_lifecycle_demo.py`](../codes/chapters/ch09/examples/tracking_lifecycle_demo.py)）可以把生命周期状态机看得一清二楚：
+结合图 72 的三幅子图（演示源码见[生命周期演示脚本](../codes/chapters/ch09/examples/tracking_lifecycle_demo.py)）可以把生命周期状态机看得一清二楚：
 
 - **上子图 (a)** 展示图 39 同一段双麦 PCM 筛出的有效 GCC-PHAT 散点、灰色阴影标出的 $24$ 帧缺测区与连续卡尔曼参考轨迹；
 - **中子图 (b)** 用离散阶梯线画出从首帧可用时刻 $0.032\ \mathrm{s}$ 起步的单槽状态，依次经过 `候选 ID 1` $\to$ `确认 ID 1` $\to$ `无轨迹` $\to$ `候选 ID 2` $\to$ `确认 ID 2`；这说明同一声源停顿 $0.26\ \mathrm{s}$ 后在同一运动线上复出，仅凭方位与能量门控的单槽状态机也会将其切分为两段独立局部 ID；
@@ -1849,7 +1474,7 @@ a_{\max}&=T_{\max}(2f_s).
 
 #### 练习实现说明与复现边界
 
-第一层练习分别归口于 `codes.chapters.ch00.cross_chapter.exercises_enhancement`（E09-01～E09-05）、`codes.chapters.ch09.tracking_crossing_dropout_demo`（E09-06）、`tracking_time_exercises.py`（E09-07～E09-08）与 `enhancement_structure_exercises.py`（E09-09）。
+第一层练习分别归口于 `codes.chapters.ch00.cross_chapter.exercises_enhancement`（E09-01～E09-05）、`codes.chapters.ch09.tracking_crossing_dropout_demo`（E09-06）、[追踪时序练习模块](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py)（E09-07～E09-08）与[增强结构练习模块](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py)（E09-09）。
 
 第二层 E09-10～E09-23 统一由 `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments` 运行复算；其中 E09-16 与 E09-19 直接读取配套双麦 PCM 波形，全部练习均基于物理方位或真实传播时延，完整索引见[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md)。
 
@@ -1908,7 +1533,7 @@ $$\begin{aligned}
 
 在分段恒定加速度模型中，整步恒定加速度 $a$ 使角度改变 $\frac{1}{2}a\Delta t^2$、角速度改变 $a\Delta t$，噪声增益向量 $\vec{G}=[\Delta t^2/2,\ \Delta t]^\top=[0.005,\ 0.1]^\top$，离散协方差为 $\mathbf{Q}_d=\sigma_a^2\vec{G}\vec{G}^\top=[0.0001,0.002;\ 0.002,0.04]$，三类元素单位依次为 $\mathrm{deg}^2$、$\mathrm{deg}^2/\mathrm{s}$ 与 $\mathrm{deg}^2/\mathrm{s}^2$。
 
-可见 $q$ 与 $\sigma_a^2$ 量纲不同（$\mathbf{Q}_c$ 满秩正定，单步 $\mathbf{Q}_d$ 秩为 $1$），调用第三方库时应分清连续与离散白噪声接口（对照 [FilterPy `discretization.py`](https://filterpy.readthedocs.io/en/latest/_modules/filterpy/common/discretization.html)）。
+可见 $q$ 与 $\sigma_a^2$ 量纲不同（$\mathbf{Q}_c$ 满秩正定，单步 $\mathbf{Q}_d$ 秩为 $1$），调用第三方库时应分清连续与离散白噪声接口（对照 [FilterPy 离散化文档](https://filterpy.readthedocs.io/en/latest/_modules/filterpy/common/discretization.html)）。
 
 <a id="e09-05"></a>
 
@@ -1951,7 +1576,7 @@ $$\begin{aligned}
 &\approx\begin{bmatrix}4.2179&1.7264\\1.7264&9.16\end{bmatrix}.
 \end{aligned}$$
 
-若上游在发布前已代为预测至 $1.08\ \mathrm{s}$，发布消息中的 `state_time` 须同步改为 $1.08\ \mathrm{s}$ 以防重复外推；若消费延迟到 $1.20\ \mathrm{s}$（超出 $0.10\ \mathrm{s}$ 有效期），则拒绝使用并触发降级搜索。E09-07～E09-08 的复算入口见 [`tracking_time_exercises.py`](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py)，乱序观测对比见 [Stone Soup OOSM 示例](https://stonesoup.readthedocs.io/en/v1.9.1/auto_examples/oosm/KalmanFilterOOSMExample.html)。
+若上游在发布前已代为预测至 $1.08\ \mathrm{s}$，发布消息中的 `state_time` 须同步改为 $1.08\ \mathrm{s}$ 以防重复外推；若消费延迟到 $1.20\ \mathrm{s}$（超出 $0.10\ \mathrm{s}$ 有效期），则拒绝使用并触发降级搜索。E09-07～E09-08 的复算入口见[追踪时序练习模块](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py)，乱序观测对比见 [Stone Soup OOSM 示例](https://stonesoup.readthedocs.io/en/v1.9.1/auto_examples/oosm/KalmanFilterOOSMExample.html)。
 
 <a id="e09-09"></a>
 
@@ -1974,7 +1599,7 @@ $$\begin{aligned}
 
 以新模式 1 为例，均值分歧项为 $(27/29)(0-20/29)^2+(2/29)(10-20/29)^2=5400/841$，用“总二阶矩减均值平方”复核一致。混合总方差 $7.63\ \mathrm{deg}^2$ 同时大于原方差 $1$ 和 $4$ 很正常，因为 $0^\circ$ 与 $10^\circ$ 的均值跨度本身构成了主要不确定度；若漏掉分歧项只留 $1.21\ \mathrm{deg}^2$，就会严重低估切换瞬间的风险。
 
-3. **融入模式似然与开源核对**：若两模式随后给出本帧似然 $L_1=0.2,L_2=0.8$，按式(9-20)得归一化后验 $\vec{\mu}^+=[29/73,\ 44/73]\approx [0.3973,\ 0.6027]$。边界核对：$\mathbf{T}=\mathbf{I}$ 时各模式互不串流；$c_j=0$ 时跳过除零；跨 $\pm 180^\circ$ 先局部展开。阅读 [FilterPy](https://github.com/rlabbe/filterpy) 的 `IMM.py` 时注意其注释与 `mu @ M` 存在出入，接入前宜用非对称 $\mathbf{T}$ 实测核对（源码见 [`enhancement_structure_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py)，上游核查见[追踪研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md#tracking-upstream-audit)）。
+3. **融入模式似然与开源核对**：若两模式随后给出本帧似然 $L_1=0.2,L_2=0.8$，按式(9-20)得归一化后验 $\vec{\mu}^+=[29/73,\ 44/73]\approx [0.3973,\ 0.6027]$。边界核对：$\mathbf{T}=\mathbf{I}$ 时各模式互不串流；$c_j=0$ 时跳过除零；跨 $\pm 180^\circ$ 先局部展开。阅读 [FilterPy](https://github.com/rlabbe/filterpy) 的 IMM 实现时注意其注释与 `mu @ M` 存在出入，接入前宜用非对称 $\mathbf{T}$ 实测核对（复算源码见[增强结构练习模块](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py)，上游核查见[追踪研究手册](../codes/chapters/ch00/research/01_spatial_and_tracking.md#tracking-upstream-audit)）。
 
 <a id="e09-10"></a>
 
@@ -2151,7 +1776,7 @@ $$\begin{aligned}
 | 2（仅预测） | 0.5852 | 0.4148 | 1.9497 | 2.5564 |
 | 3（仅预测） | 0.6097 | 0.3903 | 1.9497 | 4.1178 |
 
-因 $F=1$ 时无损交互保持总体一二阶矩不变，每步方差增量恰等于 $Q_2$ 乘当步模式 2 预测概率（实现核见 [`imm_teaching.py`](../codes/chapters/ch09/core/imm_teaching.py)）。
+因 $F=1$ 时无损交互保持总体一二阶矩不变，每步方差增量恰等于 $Q_2$ 乘当步模式 2 预测概率（实现核见[IMM 教学模块](../codes/chapters/ch09/core/imm_teaching.py)）。
 
 <a id="e09-19"></a>
 
@@ -2183,7 +1808,7 @@ $$\begin{aligned}
 1. **姿态旋转与符号自检**：代入式(9-23)得 $\vec{u}_{\mathrm{A}}=[1/2,\ \sqrt{3}/2,\ 0]^\top$，左乘 $\mathbf{R}_{\mathrm{WA}}$ 得 $\vec{u}_{\mathrm{W}}=[-\sqrt{3}/2,\ 1/2,\ 0]^\top$，反解世界方位 $\theta_{\mathrm{W}}=-60^\circ$、俯仰 $0^\circ$（逆旋转左乘 $\mathbf{R}_{\mathrm{WA}}^\top$ 还原）。因 $\theta$ 顺时针为正而右手偏航逆时针为正，水平差角为 $\operatorname{wrap}_{180}(30^\circ-90^\circ)=-60^\circ$。
 2. **切平面协方差投影**：$r=2,\ \vec{u}=[0,\ 1,\ 0]^\top$，式(9-24)得 $\mathbf{J}=\operatorname{diag}(0.5,\ 0,\ 0.5)$，故 $\mathbf{C}_u\approx\operatorname{diag}(0.01,\ 0,\ 0.01)$，滤除了径向扰动。
 3. **天顶极点与球面测度**：$\phi_{\mathrm{el}}=90^\circ$ 时方位无定义。由式(9-25)，等经纬等权网格在俯仰 $80^\circ$ 处把真实密度放大了 $1/\cos 80^\circ\approx 5.7588$ 倍；半锥角 $10^\circ$ 天顶球冠占整球面积比例为 $(1-\cos 10^\circ)/2\approx 0.007596$。
-4. **vMF 共轭更新与期望长度**：式(9-27)得 $\vec{\eta}^+=[4,\ 3,\ 0]^\top$、$k_+=5$、$\vec{m}_+=[0.8,\ 0.6,\ 0]^\top$，世界方位 $\theta_+\approx 53.1301^\circ$（不同于 $3:4$ 线性平均的 $51.43^\circ$）。平均长度因子 $A(5)=\coth 5-1/5\approx 0.8001<1$，故 $\mathbb{E}[\vec{u}]=A(5)\vec{m}_+$ 落在单位球内（实现见 [`spherical_tracking.py`](../codes/chapters/ch09/core/spherical_tracking.py)）。
+4. **vMF 共轭更新与期望长度**：式(9-27)得 $\vec{\eta}^+=[4,\ 3,\ 0]^\top$、$k_+=5$、$\vec{m}_+=[0.8,\ 0.6,\ 0]^\top$，世界方位 $\theta_+\approx 53.1301^\circ$（不同于 $3:4$ 线性平均的 $51.43^\circ$）。平均长度因子 $A(5)=\coth 5-1/5\approx 0.8001<1$，故 $\mathbb{E}[\vec{u}]=A(5)\vec{m}_+$ 落在单位球内（实现见[球面追踪模块](../codes/chapters/ch09/core/spherical_tracking.py)）。
 
 <a id="e09-21"></a>
 
@@ -2206,7 +1831,7 @@ $$\begin{aligned}
 两步即偏离原方向逾 $56^\circ$。
 
 2. **仅靠 NIS 挡不住假轨新生**：按式(9-11)得 $\epsilon_{\nu,1}=422.5>9$，既有轨确实拒收了 $-45^\circ$；但未关联观测会自动流入新生池，连续 $3$ 帧凑齐命中后孵化出假轨 `ID_echo`。
-3. **式(9-41)扇区屏蔽与双讲放行**：纯远端播放期清空 $-45^\circ$，既有轨在 $[20^\circ,\ 0^\circ/\mathrm{s}]^\top$ 平滑外推（方差 $4\to 6\to 10\ \mathrm{deg}^2$），假轨数为 $0$；双讲期解除屏蔽，既有轨以 $\nu=2^\circ$（$\epsilon_\nu=0.4\le 9$）吸收 $+22^\circ$ 更新至 $[21.2^\circ,\ +0.2^\circ/\mathrm{s}]^\top$（代码见 [`echo_av_fusion.py`](../codes/chapters/ch09/core/echo_av_fusion.py)）。
+3. **式(9-41)扇区屏蔽与双讲放行**：纯远端播放期清空 $-45^\circ$，既有轨在 $[20^\circ,\ 0^\circ/\mathrm{s}]^\top$ 平滑外推（方差 $4\to 6\to 10\ \mathrm{deg}^2$），假轨数为 $0$；双讲期解除屏蔽，既有轨以 $\nu=2^\circ$（$\epsilon_\nu=0.4\le 9$）吸收 $+22^\circ$ 更新至 $[21.2^\circ,\ +0.2^\circ/\mathrm{s}]^\top$（代码见[回声门控与视听融合模块](../codes/chapters/ch09/core/echo_av_fusion.py)）。
 
 <a id="e09-22"></a>
 
@@ -2238,7 +1863,7 @@ $$\begin{aligned}
 | 仅第 2 帧两轨互换 ID | $0^\circ$ / $0^\circ$ | $0$ | $0$ | $2$ | $1-2/4=0.50$ |
 | 互换 ID 加第 2 帧 $-45^\circ$ 虚警 | $0^\circ$ / $10/3^\circ$（约 $3.33^\circ$） | $0$ | $1$ | $2$ | $1-3/4=0.25$ |
 
-无标签 `OSPA` 对纯身份互换不敏感，唯有 `MOTA` 捕获了 $\mathrm{IDSW}=2$（实现见 [`echo_av_fusion.py`](../codes/chapters/ch09/core/echo_av_fusion.py)）。
+无标签 `OSPA` 对纯身份互换不敏感，唯有 `MOTA` 捕获了 $\mathrm{IDSW}=2$（实现见[回声门控与视听融合模块](../codes/chapters/ch09/core/echo_av_fusion.py)）。
 
 <a id="e09-23"></a>
 
@@ -2280,7 +1905,7 @@ $$\begin{aligned}
    | 扩散方差增量 $\tilde P_1$（$\mathrm{deg}^2$） | $0.000000$ | $+0.039603$ |
    | 总后验方差 $P_1^+$（$\mathrm{deg}^2$） | $1.000000$（过度自信） | $1.039603$ |
 
-   因为两条件后验共享方差 $P_c=1.0\ \mathrm{deg}^2$，式(9-32)矩匹配等价于 $\tilde P_1=K^2\beta_{11}\beta_{21}(\nu_{21}-\nu_{11})^2\approx 0.039603\ \mathrm{deg}^2>0$。JPDA 避免了硬 GNN 的虚假自信，代价是单高斯矩匹配使两轨间距由 $0.90^\circ$ 收窄至 $0.54^\circ$（轨迹合并效应，代码验证见 [`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py)）。
+   因为两条件后验共享方差 $P_c=1.0\ \mathrm{deg}^2$，式(9-32)矩匹配等价于 $\tilde P_1=K^2\beta_{11}\beta_{21}(\nu_{21}-\nu_{11})^2\approx 0.039603\ \mathrm{deg}^2>0$。JPDA 避免了硬 GNN 的虚假自信，代价是单高斯矩匹配使两轨间距由 $0.90^\circ$ 收窄至 $0.54^\circ$（轨迹合并效应，代码验证见[第 9 章实验入口](../codes/chapters/ch09/chapter09_experiments.py)）。
 
 #### 进阶概念自测
 
@@ -2324,4 +1949,4 @@ $$\begin{aligned}
 
 ---
 
-> 📄 本篇信息：配图 7 张（另跨章引用第 10 章图 22） ｜ [回首页](00_overview.md)
+> 📄 本篇信息：配图 10 张（另跨章引用第 10 章图 22） ｜ [回首页](00_overview.md)

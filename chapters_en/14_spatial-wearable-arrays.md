@@ -31,20 +31,14 @@ Despite diverse form factors, all four systems share the same pressure–velocit
 
 #### Core Terminology and Prerequisite Roadmap
 
-Core abbreviations appearing throughout this chapter are collected below:
+Rather than fronting a long glossary of acronyms, this chapter unfolds as a **four-act progression** where each term enters alongside its physical scene:
 
-| Abbreviation | Full Term | Role in This Chapter |
-|---|---|---|
-| FOA / HOA | First-Order / Higher-Order Ambisonics | Represents a local 3D sound field via $(N+1)^2$ spherical-harmonic channels; first order ($N=1$) pairs monopole $W$ with dipoles $X, Y, Z$ |
-| ACN | Ambisonic Channel Number | Standardized spherical-harmonic $(l, m)$ channel ordering; first order maps to $[W, Y, Z, X]^\top$ |
-| SN3D | Schmidt Semi-Normalized 3D | Spherical harmonic normalization setting directional peak magnitudes of zeroth- and first-order real bases uniformly to $1$ |
-| DirAC | Directional Audio Coding | Parametric spatial analysis estimating instantaneous DOA and diffuseness $\psi$ from short-time pressure and particle velocity |
-| BSM | Binaural Signal Matching | Synthesizes target Head-Related Transfer Functions (HRTFs) linearly from arbitrary-geometry wearable arrays |
-| MagLS | Magnitude Least-Squares | High-frequency matching criterion relaxing rigid phase targets via alternating phase projection to preserve smooth directional magnitudes |
-| IC | Interaural Coherence | Magnitude of normalized interaural cross-correlation governing perceived background width and envelopment |
-| OE | Occlusion Effect | Low-frequency ear-canal sound pressure boost induced by skull-conducted own-voice vibrations when an eartip seals the ear canal |
+1. **Act I (§14.2): Panoramic capture and spherical-harmonic encoding**—picking four non-adjacent corners of a cube to decouple tetrahedral capsules into First-Order Ambisonics (FOA), and comparing open-sphere nulls against rigid-sphere scattering.
+2. **Act II (§§14.3–14.4): Head-tracked rotation, intensity coding, and loudspeaker decoding**—seeing why turning your head left $+90^\circ$ requires the inverse matrix $\mathbf R^\top$, separating direct flux from diffuse reverberation via DirAC, and scaling to Higher-Order Ambisonics (HOA) playback.
+3. **Act III (§§14.5–14.7): Wearable BSM-MagLS and externalized binaural space**—understanding why rigid high-frequency phase matching collapses magnitude toward zero, recovering loudness on the MagLS circle, and restoring out-of-head ambience with reference mixing $\beta$.
+4. **Act IV (§§14.8–14.10): Wind-robust air–bone fusion and microsecond Hear-Through**—explaining why superdirective subtraction amplifies millimeter-scale wind turbulence, fusing outer air and inner bone sensors across bands, and quantifying $2\ \mathrm{ms}$ comb-filter notches.
 
-Before reading further, review [Chapter 1's binaural localization cues](01_problem-definition.md#sec-1-2), [Chapter 2, §2.3](02_basics-signal-model.md#sec-2-3), and [Chapter 5, §5.4](05_beamforming.md#sec-5-4), [§5.5](05_beamforming.md#sec-5-5), and [§5.8](05_beamforming.md#sec-5-8). For 3D coordinates and Wirtinger gradients, refer to [Chapter 0, §0.1](00_math-foundations.md#sec-0-1) and [§0.4](00_math-foundations.md#sec-0-4); for $\mathrm{SO}(3)$ rotations and spherical harmonics, refer to [Appendix C, §18.1](18_appendix-advanced-math.md#sec-18-1), [§18.6](18_appendix-advanced-math.md#sec-18-6), and [Appendix A](16_appendix-symbols-math.md).
+On a first pass, open the interactive [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?lang=en) to drag Hear-Through delay and head-yaw sliders live. Review [Chapter 1, §1.2](01_problem-definition.md#sec-1-2), [Chapter 2, §2.3](02_basics-signal-model.md#sec-2-3), [Chapter 5, §§5.4–5.5](05_beamforming.md#sec-5-4), and [Chapter 0, §0.1/§0.4](00_math-foundations.md#sec-0-1) as needed; $\mathrm{SO}(3)$ rotations and spherical harmonics appear in [Appendix C, §18.1](18_appendix-advanced-math.md#sec-18-1) and [§18.6](18_appendix-advanced-math.md#sec-18-6).
 
 Throughout this chapter we use the book's forward Fourier kernel $e^{-\mathrm{j}2\pi f t}$ and conjugate inner-product beamformer output $y = \vec w^H \vec x$. This convention corresponds to the positive-frequency phasor factor $e^{+\mathrm{j}\omega t}$, with angular frequency $\omega = 2\pi f$ and wavenumber $\kappa = \omega / c$.
 
@@ -52,7 +46,7 @@ Throughout this chapter we use the book's forward Fourier kernel $e^{-\mathrm{j}
 
 ### 14.2 First-Order Ambisonics (FOA) and Tetrahedral Array Encoding
 
-#### Spherical Angles, First-Order Real Spherical Harmonics, and SN3D / ACN Conventions
+#### Spherical Angles, First-Order Real Spherical Harmonics, and SN3D / ACN Conventions [★★★ Specialized]
 
 Before modeling 3D spatial sound capture, align the three coordinate conventions encountered across this book (visualized geometrically in [Chapter 0, §0.1, Fig. 88](00_math-foundations.md#sec-0-1)):
 
@@ -157,7 +151,7 @@ Checking the Addition Theorem gives $\frac{4\pi}{3}\cdot\frac{3}{8\pi}(e^{-\math
 
 #### Exact A-Format to B-Format Encoding Matrix for a Regular Tetrahedron
 
-Because four physical dipole capsules cannot occupy one mathematical point simultaneously, the classic compact 3D capture geometry is the **Regular Tetrahedral Microphone Array**. Selecting four non-adjacent vertices of a unit cube inscribes a regular tetrahedron on the sphere.
+Because four physical dipole capsules cannot occupy one mathematical point simultaneously, the classic compact 3D capture geometry is the **Regular Tetrahedral Microphone Array**. Picture a cube and **pick four non-adjacent corners**: they automatically inscribe a regular tetrahedron on the sphere.
 
 Ordering the four capsule look-direction unit vectors conventionally as Front-Left-Up (`FLU`), Front-Right-Down (`FRD`), Back-Left-Down (`BLD`), and Back-Right-Up (`BRU`)—collectively raw **A-format**—produces the direction matrix $\mathbf U \in \mathbb{R}^{4 \times 3}$:
 
@@ -172,7 +166,7 @@ $$\begin{aligned}
 \end{bmatrix}.
 \end{aligned}\tag{14-3}$$
 
-Two quick inner products confirm exact tetrahedral isotropy: every column has two $+1$s and two $-1$s, so $\vec 1_4^\top \mathbf U = \vec 0^\top$; distinct columns multiply entry-wise to two $+1$s and two $-1$s (orthogonal), while each column's squared norm is $4/3$, yielding $\mathbf U^\top \mathbf U = \frac{4}{3}\mathbf I_3$.
+This alternating-corner layout unlocks clean **sum-and-difference decoupling** (Fig. 171(a)): along every axis ($x, y, z$), two capsules point positive and two point negative. Adding all four cancels every directional term to leave omnidirectional pressure $W$, while subtracting the rear pair from the front pair cancels $W$, left–right, and up–down to isolate $X$. Algebraically, those two symmetries are $\vec 1_4^\top \mathbf U = \vec 0^\top$ and $\mathbf U^\top \mathbf U = \frac{4}{3}\mathbf I_3$.
 
 Under the low-frequency coincident-capsule model, let capsule $q \in \{1..4\}$ have first-order cardioid directivity parameter $\alpha \in (0, 1)$ (standard cardioid $\alpha = 1/2$). Its response to a plane wave from $\vec n_{\mathrm{src}}$ with origin pressure $p$ sums omnidirectional $(1 - \alpha)p$ and directional $\alpha(\vec u_q^\top\vec n_{\mathrm{src}})p$:
 
@@ -203,7 +197,11 @@ with omnidirectional gain $g_W = \frac{1}{4(1 - \alpha)}$ and dipole gain $g_1 =
 
 Checking the two singular limits clarifies physical observability: as $\alpha \to 0$ (four coincident omnis), $g_1 \to \infty$ because spatial pressure gradients disappear; as $\alpha \to 1$ (four pure figure-of-eights), $g_W \to \infty$ because the four dipoles sum identically to zero and lose $W$.
 
-#### Open-Sphere vs. Rigid-Sphere Radial Modal Weights and the $\kappa R = \pi$ Forbidden Null
+![Figure 171: Tetrahedral first-order Ambisonics encoding and spherical-array radial equalization](../figures_en/fig171_tetrahedron_foa_open_rigid_eq.png)
+
+Figure 171 pairs tetrahedral encoding with the spherical radial equalization analyzed next. **Panel (a)** maps the four alternating cube corners (`FLU`, `FRD`, `BLD`, `BRU`) and the orthogonal sum/difference A-format-to-B-format equations. **Panel (b)** plots magnitude and equalization gain versus $\kappa R = 2\pi f R / c$: the open-sphere zeroth mode (dashed red) plunges to a deep null at $\kappa R = \pi$, rigid-sphere scattering (solid blue/purple) removes every null while adding $+3.5\ \mathrm{dB}$ first-order low-frequency sensitivity, and Tikhonov radial EQ (solid green, $\lambda_{\mathrm{reg}} = 0.05$) caps low-frequency boost at $+20\ \mathrm{dB}$ instead of letting unregularized inversion (dotted gray) blow up sensor noise.
+
+#### Open-Sphere vs. Rigid-Sphere Radial Modal Weights and the $\kappa R = \pi$ Forbidden Null [★★ Advanced]
 
 Physical tetrahedral capsules sit at finite radius $R > 0$ rather than a zero-volume point. On an acoustically transparent **open sphere** of radius $R$ with omnidirectional pressure sensors, an incident unit plane wave $p(R,\Omega) = e^{+\mathrm{j}\kappa R\,\vec n_{\mathrm{src}}^\top\vec u(\Omega)}$ expands via Jacobi–Anger into $\sum_{l=0}^{\infty}(2l+1)\mathrm{j}^l j_l(\kappa R)P_l(\vec n_{\mathrm{src}}^\top\vec u)$.
 
@@ -231,25 +229,25 @@ Approximating this continuous integral by discrete equal-weight quadrature $\fra
 
 Although Eq. (14-3) satisfies $\frac{1}{4}\mathbf U^\top\mathbf U = \frac{1}{3}\mathbf I_3$, a four-point tetrahedron is only a **spherical $2$-design**—exact only for harmonic products with $l_1 + l_2 \le 2$, while third-order moments remain nonzero. Second-order quadrupole modes ($l = 2$) therefore alias into first-order channels ($l = 1$) even below $\kappa R = 1$.
 
-A quick hand check makes this concrete: for a horizontal wave at $\theta = 45^\circ, \phi = 0^\circ$ ($\vec n_{\mathrm{src}} = [1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$), the capsule projections are $\mathbf U\vec n_{\mathrm{src}} = [\sqrt{2/3}, 0, 0, -\sqrt{2/3}]^\top$. Setting $\psi_0 = \kappa R\sqrt{2/3}$, the four open-sphere pressures are $[e^{+\mathrm{j}\psi_0}, 1, 1, e^{-\mathrm{j}\psi_0}]^\top$; applying $\frac{1}{4}\mathbf U^\top\vec p$ and Euler's identities gives:
+A quick hand check makes this concrete: for a horizontal wave at $\theta = 45^\circ, \phi = 0^\circ$ ($\vec n_{\mathrm{src}} = [1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$), the capsule projections are $\mathbf U\vec n_{\mathrm{src}} = [\sqrt{2/3}, 0, 0, -\sqrt{2/3}]^\top$. Setting the tetrahedral phase shift $\phi_0 = \kappa R\sqrt{2/3}$, the four open-sphere pressures are $[e^{+\mathrm{j}\phi_0}, 1, 1, e^{-\mathrm{j}\phi_0}]^\top$; applying $\frac{1}{4}\mathbf U^\top\vec p$ and Euler's identities gives:
 
 $$\begin{aligned}
-X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}+1-1-e^{-\mathrm{j}\psi_0}\bigr)
+X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\phi_0}+1-1-e^{-\mathrm{j}\phi_0}\bigr)
 =\frac{\mathrm{j}}{2\sqrt{3}}\sin\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right),\\
-Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}-1-1+e^{-\mathrm{j}\psi_0}\bigr)
+Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\phi_0}-1-1+e^{-\mathrm{j}\phi_0}\bigr)
 =\frac{1}{2\sqrt{3}}\!\left[\cos\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right)-1\right],\\
-\frac{|Z|}{|X|}&=\frac{1-\cos\psi_0}{|\sin\psi_0|}
-=\left|\tan\!\left(\frac{\psi_0}{2}\right)\right|
-=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\psi_0 \ne 0.
+\frac{|Z|}{|X|}&=\frac{1-\cos\phi_0}{|\sin\phi_0|}
+=\left|\tan\!\left(\frac{\phi_0}{2}\right)\right|
+=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\phi_0 \ne 0.
 \end{aligned}$$
 
 When $X=0$, the ratio is undefined. Report the two magnitudes separately in that case. Before equalization, the vertical channel $Z$ should ideally be zero, yet it exhibits $|Z|/|X| \approx 20.70\%$ spurious leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.
 
 Equation (14-6) exposes two physical boundaries for spherical arrays: the first positive-frequency null of the zeroth-order open-sphere mode at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in [Appendix C, §18.6.3, Fig. 89](18_appendix-advanced-math.md#sec-18-6-3)). We unpack rigid-sphere scattering and Tikhonov radial equalization step by step below.
 
-First, consider how a rigid sphere removes open-sphere nulls. When half a wavelength matches the open-sphere radius ($\kappa R = \pi$, $f_{\mathrm{null}} = \frac{c}{2R}$), $\sin(\pi) = 0$ drives $b_0^{\mathrm{open}}(\pi) = 0$ so omnidirectional pressures cancel across the sphere. Using [Appendix C, §18.6.2 Eq. (18-19)](18_appendix-advanced-math.md#sec-18-6-2), radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$.
+Look at the physical intuition before the algebra: the open-sphere null lands at $\kappa R = \pi$ because **the sphere diameter $2R$ equals one exact wavelength $\lambda$**. As a plane wave passes through a transparent sphere, positive and negative halves of the cycle cancel across the surface so the sphere average vanishes. Mounting capsules on a solid rigid ball stops waves from passing through the interior and excites an outgoing scattered field that fills every null (Fig. 171(b)).
 
-On an acoustically transparent sphere, a unit plane wave has unit pressure magnitude at every point. The phase varies across the surface, and the spherical average cancels at $\kappa R=\pi$. A rigid sphere adds a scattered field that enforces zero normal air velocity at the surface. The calculation below checks the coefficient of each radial mode.
+Using [Appendix C, §18.6.2 Eq. (18-19)](18_appendix-advanced-math.md#sec-18-6-2), radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$. Let us compute the exact rigid-sphere modal weights and confirm why no zeros remain.
 
 Specifically, for $r \ge R$, write the $(l, m)$ total pressure as incident plus scattered wave with unknown coefficient $c_l$ (starting in the $4\pi$-normalized orthonormal convention of [Appendix C, §18.6.2](18_appendix-advanced-math.md#sec-18-6-2) and [Chapter 5, §5.8](05_beamforming.md#sec-5-8)):
 
@@ -391,9 +389,9 @@ Each $(2l+1) \times (2l+1)$ real Wigner-D block $\mathbf D^{(l)}$ can be built r
 
 #### Active Scene Rotation Versus Inverse Head-Tracking Counter-Rotation
 
-In XR headsets and head-tracked earbuds, the most common sign error confuses **"rotating a virtual source actively"** with **"counter-rotating a static world scene when the wearer turns their head."** Check a minimal example: a stationary talker stands straight ahead at world $+x$ ($\vec n_{\mathrm{world}} = [1, 0, 0]^\top$, $\vec b_{\mathrm{world}} = [1, 1, 0, 0]^\top$).
+In XR headsets and head-tracked earbuds, the most common sign error confuses **"rotating a virtual source actively"** with **"counter-rotating a static world scene when the wearer turns their head."** Picture sitting in front of a living-room TV at world $+x_w$ ($\vec n_{\mathrm{world}} = [1, 0, 0]^\top$, $\vec b_{\mathrm{world}} = [1, 1, 0, 0]^\top$).
 
-Now the wearer yaws their head left by $\phi_z = +90^\circ$, turning their nose from world $+x$ to world $+y$ so the right ear faces world $+x$. In the wearer's **head-locked frame**, that world-$+x$ talker now sits **due right** along $-y_{\mathrm{head}}$ ($\vec n_{\mathrm{head}} = [0, -1, 0]^\top$). Whenever head pose relative to the world is $\mathbf R_{\mathrm{head}} = \mathbf R_{\mathrm{scene}}$, transforming a world-locked scene into head coordinates applies the **inverse (transpose)** $\mathbf R_{\mathrm{head}}^\top$:
+When you turn your head left by $\phi_z = +90^\circ$, your nose points along $+y_w$ and your **right ear faces the TV**. Relative to your head, the stationary TV has swung clockwise $-90^\circ$ to due right along $-y_{\mathrm{head}}$ ($\vec n_{\mathrm{head}} = [0, -1, 0]^\top$). Whenever head pose relative to the world is $\mathbf R_{\mathrm{head}} = \mathbf R_{\mathrm{scene}}$, mapping a world-locked scene into head coordinates requires the **inverse (transpose)** $\mathbf R_{\mathrm{head}}^\top$:
 
 $$\vec b_{\mathrm{head}}
 =\begin{bmatrix}
@@ -402,7 +400,11 @@ $$\vec b_{\mathrm{head}}
 \end{bmatrix}\vec b_{\mathrm{world}}.
 \tag{14-9}$$
 
-Omitting the transpose $^\top$ in Eq. (14-9) maps the world-$+x$ source to head-$+y$ (left) instead of head-$-y$ (right)—a $180^\circ$ left–right reversal ([E14-03](#e14-03)).
+Omitting the transpose $^\top$ in Eq. (14-9) maps the TV to head-$+y_{\mathrm{head}}$ (left ear) instead of $-y_{\mathrm{head}}$ (right ear)—a $180^\circ$ left–right reversal ([E14-03](#e14-03)).
+
+![Figure 172: Ambisonics head-tracked rendering: why inverse rotation R^T is required](../figures_en/fig172_ambisonic_head_tracking_rt.png)
+
+Figure 172 contrasts the three views directly: **Panel (a)** shows the physical scene (TV fixed at $+x_w$ while the head turns left $+90^\circ$); **Panel (b)** applies $\mathbf R^\top$ so the virtual TV stays anchored at the right ear; **Panel (c)** shows the missing-transpose bug $\mathbf R$, which flips the sound image $180^\circ$ to the left ear. Test this live in the [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?lang=en).
 
 Before binaural HRIR convolution, verify two additional engineering boundaries: first, validate `SOFA` (AES69-2022) spherical-vs.-Cartesian attributes and left/right ear polarity; second, keep total Motion-to-Sound latency (IMU + wireless link + audio buffer) within dynamic perceptual limits so rapid head turns do not drag world-locked images ([E14-15](#e14-15)).
 
@@ -427,7 +429,7 @@ $$\begin{aligned}
 
 Equation (14-10) separates two frequently confused signs: in-phase particle velocity $\vec u$ points along **net acoustic energy propagation** $\vec d_{\mathrm{prop}}$, whereas FOA $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ points **back toward the source** $\vec n_{\mathrm{src}} = -\vec d_{\mathrm{prop}}$.
 
-Splitting complex intensity $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$ separates time-averaged **active intensity** $\vec I_a$ (net propagating flux) from **reactive intensity** $\vec I_r$ (local oscillatory sloshing). Summing potential and kinetic densities gives **time-averaged total energy density** $E$:
+Splitting complex intensity $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$ separates two physical motions: **active intensity** $\vec I_a$ behaves like steady river current carrying acoustic energy downstream, whereas **reactive intensity** $\vec I_r$ behaves like bathtub waves sloshing back and forth with zero net flow out of the tub. Summing potential and kinetic densities gives **time-averaged total energy density** $E$:
 
 $$\begin{aligned}
 \vec I_a&=\frac{1}{2}\operatorname{Re}\{p^*\vec u\},\\
@@ -439,7 +441,7 @@ The $1/4$ factor combines $1/2$ (converting peak squared to time-mean-square) wi
 
 Check a single free-field traveling wave ($\|\vec u\|_2 = |p|/(\rho_0 c)$): potential and kinetic densities each equal $\frac{|p|^2}{4\rho_0 c^2}$, giving $E = \frac{|p|^2}{2\rho_0 c^2}$ and $\|\vec I_a\|_2 = \frac{|p|^2}{2\rho_0 c} = cE$—all acoustic energy flows forward at speed $c$. Writing $\bar{\vec I}_a = \mathbb{E}[\vec I_a]$, whenever $\|\bar{\vec I}_a\|_2 > 0$ the unit source DOA is $\hat{\vec n}_{\mathrm{DOA}} = -\bar{\vec I}_a / \|\bar{\vec I}_a\|_2$.
 
-#### Rigorous Proof That Diffuseness $\psi \in [0, 1]$
+#### Rigorous Proof That Diffuseness $\psi \in [0, 1]$ [★★ Advanced]
 
 In reverberant, standing-wave, or multi-source fields where energy sloshes locally or cancels partially, net flux $\|\mathbb{E}[\vec I_a]\|_2$ falls below $c\,\mathbb{E}[E]$, motivating dimensionless **diffuseness** $\psi$:
 
@@ -525,9 +527,11 @@ Figure 76 connects dual-wave interference, DDR mapping, and spherical modal boun
 - **Panel (c) Direct-to-Diffuse Ratio (DDR) mapping**: Plots $\psi = 1/(1 + \mathrm{DDR}_{\mathrm{lin}})$ against $\mathrm{DDR} = 10\log_{10}(E_{\mathrm{dir}}/E_{\mathrm{diff}}) \in [-15, +20]\ \mathrm{dB}$, crossing $\psi = 0.5$ at $\mathrm{DDR} = 0\ \mathrm{dB}$. Note that this steady-field energy ratio $\mathrm{DDR}$ is distinct from the early/late RIR ratio $\mathrm{DRR}$ in [Chapter 2, §2.4.3](02_basics-signal-model.md#sec-2-4-3).
 - **Panel (d) Open-sphere radial modal magnitudes**: Over $\kappa R \in [0.05, 4.5]$, solid blue $|b_0(\kappa R)|$ plunges to zero at $\kappa R = \pi$ (red dotted), while dashed orange $|b_1(\kappa R)|$ vanishes as $\kappa R \to 0$, peaks at $\approx 0.436$ near $\kappa R \approx 2.08$, and hits its first dipole null at $\kappa R \approx 4.493$ ($\tan(\kappa R) = \kappa R$), framing the usable bandwidth of compact spherical arrays.
 
-#### Higher-Order Ambisonic (HOA) Loudspeaker Decoding and Dual-Band $\max\text{-}r_E$ Weights
+#### Higher-Order Ambisonic (HOA) Loudspeaker Decoding and Dual-Band $\max\text{-}r_E$ Weights [★★ Advanced]
 
-In multi-loudspeaker playback, parametric DirAC pairs with linear Ambisonic decoding (see Zotter & Frank, 2019). For $L$ loudspeakers at unit directions $\{\vec u_\ell\}_{\ell=1}^L$ with real feed-gain vector $\vec d = [d_1, \ldots, d_L]^\top$, let $\mathbf Y_L \in \mathbb{R}^{L \times K}$ denote the $N$-th-order HOA spherical-harmonic sampling matrix ($K = (N+1)^2$). Four linear decoder families $\mathbf D \in \mathbb{R}^{L \times K}$ cover uniform to irregular layouts:
+As seen above, single-direction parametric coding (DirAC) collapses overlapping equal-power talkers into phantom directions or false diffuseness. When studios, cinemas, or VR domes need to reproduce multiple simultaneous sources over $L$ physical loudspeakers without relying on time-varying DOA estimates, engineers turn to linear **Higher-Order Ambisonic (HOA) loudspeaker decoding** (see Zotter & Frank, 2019), distributing $K = (N+1)^2$ harmonic channels via a fixed matrix $\mathbf D$.
+
+For $L$ loudspeakers at unit directions $\{\vec u_\ell\}_{\ell=1}^L$ with real feed-gain vector $\vec d = [d_1, \ldots, d_L]^\top$, let $\mathbf Y_L \in \mathbb{R}^{L \times K}$ denote the $N$-th-order HOA spherical-harmonic sampling matrix. Four linear decoder families $\mathbf D \in \mathbb{R}^{L \times K}$ cover uniform to irregular layouts:
 
 | Decoder | Core Formula (N3D Convention) | Target Layout | Strengths & Limitations |
 |---|---|---|---|
@@ -635,13 +639,13 @@ Check the conjugation carefully under $\hat p_e(\Omega_q) = \vec w_e^H \vec h(\O
 
 #### Normal Equations for Complex Least-Squares BSM (BSM-LS)
 
-Introduce non-negative directional quadrature weights $\mathbf W_\Omega = \operatorname{diag}(w_{\Omega,1}, \ldots, w_{\Omega,Q})$ (compensating grid solid angles or emphasizing the frontal field of view) and Tikhonov regularization $\lambda \ge 0$ to limit self-noise amplification. **BSM-LS** minimizes:
+Introduce non-negative directional quadrature weights $\mathbf W_\Omega = \operatorname{diag}(w_{\Omega,1}, \ldots, w_{\Omega,Q})$ (compensating grid solid angles or emphasizing the frontal view) and absolute diagonal loading $\varepsilon \ge 0$ per book convention N6 (limiting self-noise amplification without colliding with acoustic wavelength $\lambda$). **BSM-LS** minimizes:
 
 $$\begin{aligned}
 J_{\mathrm{LS}}(\vec w_e)
 &=\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)^H
 \mathbf W_\Omega\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)\\
-&\quad+\lambda\|\vec w_e\|_2^2.
+&\quad+\varepsilon\|\vec w_e\|_2^2.
 \end{aligned}\tag{14-15}$$
 
 Expanding Eq. (14-15) into a Hermitian quadratic form in $\vec w_e$ and $\vec w_e^H$:
@@ -649,7 +653,7 @@ Expanding Eq. (14-15) into a Hermitian quadratic form in $\vec w_e$ and $\vec w_
 $$\begin{aligned}
 J_{\mathrm{LS}}(\vec w_e)
 &=\vec w_e^H\bigl(\mathbf H\mathbf W_\Omega\mathbf H^H
-+\lambda\mathbf I_M\bigr)\vec w_e\\
++\varepsilon\mathbf I_M\bigr)\vec w_e\\
 &\quad-\vec w_e^H\mathbf H\mathbf W_\Omega\vec p_e^*
 -\vec p_e^\top\mathbf W_\Omega\mathbf H^H\vec w_e\\
 &\quad+\vec p_e^\top\mathbf W_\Omega\vec p_e^*.
@@ -658,19 +662,23 @@ J_{\mathrm{LS}}(\vec w_e)
 Taking the Wirtinger gradient with respect to $\vec w_e^*$ ([Chapter 0, §0.4](00_math-foundations.md#sec-0-4); [Appendix A, §16.3](16_appendix-symbols-math.md#sec-16-3)), let $\mathbf G = \mathbf H\mathbf W_\Omega\mathbf H^H$ and $\vec b_e = \mathbf H\mathbf W_\Omega\vec p_e^*$:
 
 $$\frac{\partial J_{\mathrm{LS}}}{\partial \vec w_e^*}
-=(\mathbf G+\lambda\mathbf I_M)\vec w_e-\vec b_e=\vec 0.$$
+=(\mathbf G+\varepsilon\mathbf I_M)\vec w_e-\vec b_e=\vec 0.$$
 
-Whenever $\mathbf A = \mathbf G + \lambda\mathbf I_M$ is strictly positive definite, left-multiplying by $\mathbf A^{-1}$ yields the unique closed-form minimizer:
+Whenever $\mathbf A = \mathbf G + \varepsilon\mathbf I_M$ is strictly positive definite, left-multiplying by $\mathbf A^{-1}$ yields the unique closed-form minimizer:
 
 $$\begin{aligned}
 \mathbf A
-&=\mathbf G+\lambda\mathbf I_M,\\
+&=\mathbf G+\varepsilon\mathbf I_M,\\
 \vec w_{e,\mathrm{LS}}
 &=\mathbf A^{-1}\vec b_e
 =\mathbf A^{-1}\mathbf H\mathbf W_\Omega\vec p_e^*.
 \end{aligned}\tag{14-16}$$
 
-Below $\approx 1.5\ \mathrm{kHz}$, wavelengths exceed head width, HRTF phase varies gently across angle, and human ITD sensitivity peaks; BSM-LS Eq. (14-16) fits both phase and magnitude accurately. Above $1.5$–$2\ \mathrm{kHz}$, however, rigid complex LS suffers severe magnitude collapse.
+Below $\approx 1.5\ \mathrm{kHz}$, wavelengths exceed head width, HRTF phase varies gently across angle, and human ITD sensitivity peaks; BSM-LS Eq. (14-16) fits both phase and magnitude accurately. Above $1.5$–$2\ \mathrm{kHz}$, however, rigid complex LS suffers severe magnitude collapse (Fig. 173).
+
+![Figure 173: Wearable binaural signal matching: high-frequency phase-mismatch magnitude collapse and MagLS circle projection](../figures_en/fig173_wearable_bsm_phase_collapse.png)
+
+Figure 173 previews the bridge from §14.5 to §14.6: **Panel (a)** illustrates irregular smart-glasses microphones displaced centimeters from eardrums $p_{\mathrm{L}}, p_{\mathrm{R}}$ under $10$–$20\ \mathrm{dB}$ contralateral head shadow and rapid phase wrapping; **Panel (b)** shows complex-plane geometry where rigid BSM-LS collapses output to $0$ (error $1 < 4$ versus $+1$), whereas BSM-MagLS relaxes the target to the dashed magnitude circle $|z| = m_{e,q}$ and projects output radially onto $+1$ to restore full loudness.
 
 Individual anatomical mismatch creates a second boundary. Equation (14-14) assumes $\vec p_e$ matches the wearer's ears; substituting a generic dummy-head HRTF (such as KEMAR) preserves coarse left–right ITD/ILD cues, but shifts individual $6$–$12\ \mathrm{kHz}$ pinna notches—triggering **front–back reversals** and **elevation collapse** on the **Cone of Confusion**. Production spatial engines therefore pair dynamic head tracking (resolving front/back via live ITD gradients) with 3D pinna scans, anthropometric nearest-neighbor selection, or personalized BEM modeling.
 
@@ -693,11 +701,11 @@ Together, these studies show that accurate head-scattering manifold calibration 
 
 Why does fitting complex phase hurt high-frequency magnitude so severely? Compare degrees of freedom: smart glasses carry roughly $M = 4$ microphones to fit $Q = 72+$ HRTF directions. Above $4\ \mathrm{kHz}$ ($\lambda \approx 8.6\ \mathrm{cm}$), a few centimeters of offset between eyeglass mics and the ear canal makes $p_e(\Omega_q)$ wrap rapidly in phase across angle—far faster than a $4$-dimensional subspace can follow.
 
-Complex-plane geometry explains the collapse directly. Suppose a direction has target response $-1$ (unit magnitude, $180^\circ$ phase) where the low-dimensional subspace can only emit positive reals. Outputting $+1$ incurs squared error $|1 - (-1)|^2 = 4$, whereas **collapsing magnitude to $0$** cuts squared error fourfold to $|0 - (-1)|^2 = 1$. To lower complex error, BSM-LS systematically digs deep magnitude notches wherever phases conflict, causing hollow coloration and dull treble.
+Complex-plane geometry exposes the collapse immediately (Fig. 173(b)). Suppose a direction targets $-1$ (unit magnitude, $180^\circ$ phase) where the low-dimensional array can only emit non-negative reals. Outputting $+1$ incurs squared error $|1 - (-1)|^2 = 4$, whereas **going silent at $0$** cuts squared error fourfold to $|0 - (-1)|^2 = 1$. Forced to match rigid phase, BSM-LS prefers shutting off ($0$) over the opposite sign ($+1$), digging deep notches that sound hollow and dull.
 
-Psychoacoustic **Duplex Theory** provides the way out: behavioral sensitivity to pure-tone fine-structure ITD weakens around $1.5\ \mathrm{kHz}$ (a perceptual scale rather than a universal neural phase-locking cutoff), while higher-frequency localization relies primarily on **ILD and monaural pinna spectral magnitudes** $|p_e(\Omega_q)|$. Releasing directional target phases as free auxiliary variables $\vec\phi = [\phi_1,\ldots,\phi_Q]^\top \in (-\pi, \pi]^Q$ yields **BSM-MagLS** (Schörkhuber et al., 2018; Madmoni et al., 2020 / 2025).
+Psychoacoustic **Duplex Theory** unlocks the solution: behavioral sensitivity to pure-tone fine-structure ITD weakens around $1.5\ \mathrm{kHz}$, while higher-frequency localization relies primarily on **ILD and monaural spectral magnitudes** $|p_e(\Omega_q)|$. Geometrically, **BSM-MagLS** relaxes each target from a single rigid point $p_e(\Omega_q)$ to **the entire circle of radius $m_{e,q} = |p_e(\Omega_q)|$** (Fig. 173(b)): any point on that circle preserves exact high-frequency loudness and timbre (Schörkhuber et al., 2018; Madmoni et al., 2020 / 2025).
 
-#### Alternating Phase Projection and Proof of Monotonic Descent
+#### Alternating Phase Projection and Proof of Monotonic Descent [★★ Advanced]
 
 Replacing fixed $\vec p_e^*$ in Eq. (14-15) with variable-phase $\vec m_e \odot e^{-\mathrm{j}\vec\phi}$ (where $\vec m_e = [m_{e,1},\ldots,m_{e,Q}]^\top \ge 0$ and $\odot$ denotes entry-wise Hadamard multiplication; cf. [Appendix A, §16.1](16_appendix-symbols-math.md#sec-16-1)) gives:
 
@@ -705,7 +713,7 @@ $$\begin{aligned}
 J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &=\bigl\|\mathbf W_\Omega^{1/2}\bigl(\mathbf H^H\vec w_e
 -\vec m_e\odot e^{-\mathrm{j}\vec\phi}\bigr)\bigr\|_2^2\\
-&\quad+\lambda\|\vec w_e\|_2^2.
+&\quad+\varepsilon\|\vec w_e\|_2^2.
 \end{aligned}\tag{14-17}$$
 
 By the reverse triangle inequality, every direction $q$ satisfies:
@@ -716,7 +724,9 @@ $$\begin{aligned}
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$
 
-If both the target magnitude $m_{e,q}$ and the synthesized magnitude $|\hat p_e(\Omega_q)|$ are positive, equality requires the same phase, $\phi_q=\angle\hat p_e(\Omega_q)$ modulo $2\pi$. If either magnitude is zero, every phase gives the same error and the previous phase can be retained. Choosing a minimizing phase in each direction reduces Eq. (14-17) to weighted magnitude MSE plus the regularizer. Alternating updates of the weights and phases reuse the normal matrix $\mathbf A=\mathbf G+\lambda\mathbf I_M$ from Eq. (14-16).
+If both the target magnitude $m_{e,q}$ and the synthesized magnitude $|\hat p_e(\Omega_q)|$ are positive, equality requires the same phase, $\phi_q=\angle\hat p_e(\Omega_q)$ modulo $2\pi$. If either magnitude is zero, every phase gives the same error and the previous phase can be retained. Choosing a minimizing phase in each direction reduces Eq. (14-17) to weighted magnitude MSE plus the regularizer.
+
+The alternating solver reuses $\mathbf A=\mathbf G+\varepsilon\mathbf I_M$ from Eq. (14-16) in two intuitive moves: **Step 1 (lock targets, turn filter knobs)** holds target phases $\vec\phi^{(t)}$ fixed and solves one closed-form linear system for $\vec w_e^{(t+1)}$; **Step 2 (slide each target radially to the nearest point on the circle)** keeps $\vec w_e^{(t+1)}$ fixed and sets $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$:
 
 $$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
@@ -728,10 +738,10 @@ $$\begin{aligned}
 
 Whenever $\vec w_e^{(t+1)H}\vec h(\Omega_q) = 0$, retain the previous phase $\phi_q^{(t+1)} = \phi_q^{(t)}$. Writing $J^{(t)} = J(\vec w_e^{(t)}, \vec\phi^{(t)})$, monotonic descent follows in two steps:
 
-1. **Weight update at fixed phase.** For fixed $\vec\phi^{(t)}$ and positive definite $\mathbf A$, the cost $J(\vec w_e,\vec\phi^{(t)})$ is strictly convex in $\vec w_e$. The first line of Eq. (14-18) gives the unique minimizer, so $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$.
-2. **Phase projection (fixed $\vec w_e^{(t+1)}$)**: $\lambda\|\vec w_e^{(t+1)}\|_2^2$ stays constant and all $Q$ directions decouple; setting $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ achieves the lower bound $(|\hat p| - m)^2$ at every direction, so $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$.
+1. **Weight update at fixed phase (lock targets, turn knobs).** For fixed $\vec\phi^{(t)}$ and positive definite $\mathbf A$, the cost $J(\vec w_e,\vec\phi^{(t)})$ is strictly convex in $\vec w_e$. The first line of Eq. (14-18) gives the unique minimizer, so $J(\vec w_e^{(t+1)},\vec\phi^{(t)})\le J^{(t)}$.
+2. **Phase projection at fixed weights (slide targets onto circle).** $\varepsilon\|\vec w_e^{(t+1)}\|_2^2$ stays constant and all $Q$ directions decouple; setting $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ achieves the lower bound $(|\hat p| - m)^2$ at every direction, so $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$.
 
-Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values converge because they are bounded below by zero. When $\lambda=0$, $M=Q$, and $\mathbf H$ is invertible, one weight update matches the prescribed phases. As $\lambda\to\infty$, the penalty drives $\|\vec w_e\|_2$ to zero. The normal matrix stays fixed, so its Cholesky factorization can be computed once before iteration. The accompanying NumPy code calls a general linear solver on the lower triangular factor and on its conjugate transpose in each iteration. A dedicated triangular solver can exploit their structure directly.
+Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values converge because they are bounded below by zero. When $\varepsilon=0$, $M=Q$, and $\mathbf H$ is invertible, one weight update matches the prescribed phases. As $\varepsilon\to\infty$, the penalty drives $\|\vec w_e\|_2$ to zero. The normal matrix stays fixed, so its Cholesky factorization can be computed once before iteration. The accompanying NumPy code calls a general linear solver on the lower triangular factor and on its conjugate transpose in each iteration. A dedicated triangular solver can exploit their structure directly.
 
 Use the preceding bin's solution to initialize local optimization at the current bin. [Schörkhuber et al., 2018, Eqs. (12)–(15)](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3) also apply a common phase rotation to reduce the difference between neighboring filters.
 
@@ -743,7 +753,7 @@ For dynamic head tracking, head-tracked BSM counter-rotates the target HRTF grid
 
 Consider $M = 2$ brow-mounted microphones across $Q = 3$ directions (`bsm_ls_weights` & `bsm_magls_weights`). Following §14.2's SOFA / AmbiX listener-local azimuth convention, left endfire is $+90^\circ$, frontal broadside is $0^\circ$, and right endfire is $-90^\circ$ (opposite in sign to the clockwise $\theta$ in [Chapter 3, §3.1](03_array-geometry.md#sec-3-1)).
 
-With equal weights $\mathbf W_\Omega = \mathbf I_3$, $\lambda = 0$, and unit-magnitude $\vec p_e$ carrying phase flip $-1$ at broadside $0^\circ$:
+With equal weights $\mathbf W_\Omega = \mathbf I_3$, $\varepsilon = 0$, and unit-magnitude $\vec p_e$ carrying phase flip $-1$ at broadside $0^\circ$:
 
 $$\mathbf H
 =\begin{bmatrix}
@@ -792,7 +802,7 @@ Checking $\vec w_{\mathrm{MagLS}}^{(1)H}\mathbf H = [1, 1, 1]$ confirms flat $0\
 
 **Boundary note**: Applying unconstrained MagLS below $1.5\ \mathrm{kHz}$ allows independent left/right free phases to corrupt low-frequency ITDs, so production binaural renderers cross over smoothly from **low-frequency BSM-LS to high-frequency BSM-MagLS**.
 
-#### Architectural Comparison: SH-Domain HOA-MagLS vs. Sensor-Domain BSM-MagLS
+#### Architectural Comparison: SH-Domain HOA-MagLS vs. Sensor-Domain BSM-MagLS [★★ Advanced]
 
 With both HOA (§§14.2–14.4) and BSM-MagLS (§14.6) established, we can contrast the two complementary binaural MagLS architectures—**HOA-MagLS** (Schörkhuber et al., 2018) and **BSM-MagLS** (Madmoni et al., 2020 / 2025):
 
@@ -835,6 +845,19 @@ r_{\mathrm{LR}}(0)
 \end{aligned}$$
 
 Regardless of how diffuse $\mathbf R_{nn}$ is, output interaural coherence locks strictly to $\mathrm{IC}_{\mathrm{out}} \equiv 1$—the $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}} \equiv 1$ "in-head collapse" of [Chapter 5, §5.5](05_beamforming.md#sec-5-5).
+
+Picture wearing hearing aids in a lively café: under pure BMVDR, clinking dishes and background chatter collapse from around the room into one cramped point inside your skull, right on top of the talker. Blending in a small fraction $\beta$ of raw ear microphones opens an acoustic vent that returns background ambience outside the head while keeping target localization exact (Fig. 174).
+
+![Figure 174: Binaural MVDR spatial collapse mechanism and reference-mixing factor β envelopment–SNR trade-off](../figures_en/fig174_binaural_mvdr_collapse_beta.png)
+
+Figure 174 summarizes this trade-off: **Panel (a)** contrasts rank-one in-head collapse at $\beta = 0$ against restored externalization at $\beta = 0.25$; **Panel (b)** plots residual-noise coherence (solid blue) against monaural SNR gain (dashed orange), showing $\mathrm{IC}_{\mathrm{out}}$ falling to $0.74$ at $\beta = 0.25$ for only $0.82\ \mathrm{dB}$ of SNR cost.
+
+**Real-Voice Binaural Listening Clinic (G11 Part 1 — Headphones Required)**: Compare these two $16\ \mathrm{kHz}$, $3.6\ \mathrm{s}$, common-gain stereo clips synthesized from real speech and measured SADIE II KU100 HRIRs:
+
+| Stereo Clip (Use Headphones) | Processing | Measured Residual Noise Coherence | What to Listen For |
+|---|---|---|---|
+| 1. [Binaural BMVDR Collapse](../assets/real_audio_clinic/audio/g11_bmvdr_collapse.wav) | Pure BMVDR ($\beta = 0$) | **$0.943$** | Residual room noise pulls tightly inside the center of the head |
+| 2. [BMVDR + Ref Mix $\beta = 0.25$](../assets/real_audio_clinic/audio/g11_bmvdr_mix_beta025.wav) | $25\%$ raw binaural mix | **$0.618$** | Noise reduction stays strong while ambience opens naturally outside the head |
 
 Unlike BSM-MagLS above, which uses fixed filters to fit full-sphere HRTFs, adaptive hearing-aid noise reduction must keep high noise attenuation while restoring diffuse ambience. Alongside BLCMV for directional interferers ([Chapter 5, §5.5](05_beamforming.md#sec-5-5)), the classic ultra-low-complexity solution for diffuse noise is **reference microphone mixing**.
 
@@ -917,7 +940,7 @@ Beyond scalar reference mixing, Marquardt, Hohmann, & Doclo (2015) and Marquardt
 Figure 77 synthesizes §§14.5–14.7 across four panels:
 
 - **Panel (a) Two-mic three-direction benchmark**: At broadside $0^\circ$, red BSM-LS drops to $0$ while endfires drop to $1/\sqrt{2} \approx 0.707$; green BSM-MagLS matches gray target $1.0$ across all three angles in one step.
-- **Panel (b) $4\ \mathrm{kHz}$ left-ear ($+90^\circ$) azimuthal pattern**: A $2.5\ \mathrm{cm}$-radius 4-mic ring ($Q = 72$ angles, $\mathbf W_\Omega = \mathbf I_{72}, \lambda = 0.05$, head-shadow envelope $1 + 0.55\sin\varphi$; see [E14-06](#e14-06) for the coarser $Q = 12$ check) fits the left-ear target (solid gray). Dashed red BSM-LS suffers $> 12\ \mathrm{dB}$ contralateral ripples across $210^\circ$–$330^\circ$ (MSE $0.2483$), whereas dash-dot green $25$-iter BSM-MagLS tracks the envelope smoothly (MSE $0.00058$).
+- **Panel (b) $4\ \mathrm{kHz}$ left-ear ($+90^\circ$) azimuthal pattern**: A $2.5\ \mathrm{cm}$-radius 4-mic ring ($Q = 72$ angles, $\mathbf W_\Omega = \mathbf I_{72}, \varepsilon = 0.05$, head-shadow envelope $1 + 0.55\sin\varphi$; see [E14-06](#e14-06) for the coarser $Q = 12$ check) fits the left-ear target (solid gray). Dashed red BSM-LS suffers $> 12\ \mathrm{dB}$ contralateral ripples across $210^\circ$–$330^\circ$ (MSE $0.2483$), whereas dash-dot green $25$-iter BSM-MagLS tracks the envelope smoothly (MSE $0.00058$).
 - **Panel (c) Monotonic BSM-MagLS descent**: Confirms $J^{(t+1)} \le J^{(t)}$ across $t = 1..25$, with most reduction occurring in the first $10$ iterations.
 - **Panel (d) BMVDR reference-mixing $\beta$ trade-off**: Dual y-axes separate spatial fidelity from noise reduction over $\beta \in [0, 1]$. The solid purple curve (left axis; markers at $\beta = 0, 0.2, 0.5, 1.0$) drops smoothly from $1.0$ to $0.2$, while the dashed orange curve (right axis) tracks monaural SNR gain from $+2.22\ \mathrm{dB}$ to $0\ \mathrm{dB}$—showing that modest mixing ($\beta \in [0.3, 0.5]$) recovers wide ambience at tiny SNR cost.
 
@@ -929,7 +952,7 @@ Figure 77 synthesizes §§14.5–14.7 across four panels:
 
 When walking briskly, cycling, or taking calls on a breezy street wearing TWS earbuds, the primary disturbance facing two-microphone beamformers is **turbulent wind noise**. Beginners often picture wind as a far-field low-frequency acoustic wave that a $d = 1.5\ \mathrm{cm}$ differential pair should cancel cleanly. Physically, the opposite occurs: wind rumble at a microphone diaphragm is *not* an acoustic wave traveling at $c \approx 343\ \mathrm{m/s}$, but **local turbulent boundary-layer hydrodynamic pseudo-sound** shed across pinna folds and earbud edges.
 
-The **Corcos (1964) turbulent wall-pressure cross-spectral model** quantifies this gap: turbulent eddies convect downstream at speed $U_c \approx 0.6\text{–}0.8\,U_\infty$ ($2$–$5\ \mathrm{m/s}$ while walking or jogging—two orders of magnitude slower than sound) and decay quickly. Across streamwise spacing $d$, wind spatial coherence magnitude $\gamma_{\mathrm{wind}}(f)$ decays exponentially with convective wavenumber $\kappa_c = 2\pi f / U_c$, in stark contrast to 3D isotropic acoustic diffuse coherence $\gamma_{\mathrm{acoustic}}(f)$:
+The **Corcos (1964) turbulent wall-pressure cross-spectral model** captures this speed gap like a **bullet train versus a slow stroll**: acoustic waves cross a $1.5\ \mathrm{cm}$ earbud at $343\ \mathrm{m/s}$ in tens of microseconds so both mics see nearly identical pressure, whereas shed wind eddies drift at $U_c \approx 2$–$5\ \mathrm{m/s}$ ($0.6$–$0.8\,U_\infty$) and break apart before reaching the second mic. Across streamwise spacing $d$, wind spatial coherence magnitude $\gamma_{\mathrm{wind}}(f)$ decays exponentially with convective wavenumber $\kappa_c = 2\pi f / U_c$, in stark contrast to 3D isotropic acoustic diffuse coherence $\gamma_{\mathrm{acoustic}}(f)$:
 
 $$\begin{aligned}
 \gamma_{\mathrm{wind}}(f)
@@ -995,14 +1018,14 @@ When the wearer speaks, own-voice energy reaches an earbud along two complementa
 
 Figure 113 links both wearable acoustic regimes side by side. **Panel (a)** illustrates cross-modal own-voice pathways: outer air-conduction mics sit directly in Corcos wind while capturing natural broadband fricatives, whereas occluded in-ear mics and bone-conduction VPUs remain shielded behind the eartip. **Panel (b)** connects back to §14.5, showing four blue **Frame mics ($M = 4$)** arrayed along the front brow of an $a \approx 8.5\ \mathrm{cm}$ head, where high-frequency head shadow (ILD) and diffraction delay (ITD) mandate head-mounted BSM manifolds.
 
-Focusing on Panel (a)'s air–bone synergy highlights two complementary frequency bands:
+Focusing on Panel (a)'s air–bone synergy, imagine saying crisp sibilants like "sixty-four" in a stiff breeze: low-frequency vowel energy travels cleanly through skull tissue into the sealed ear canal without wind interference, while the high-frequency `/s/` hiss above $2\ \mathrm{kHz}$ cannot cross bone and relies on the outer air mic once wind turbulence fades. Two complementary bands emerge:
 
 - **Low-frequency occlusion boost and wind isolation**: Across $100$–$800\ \mathrm{Hz}$, sealing the ear canal traps bone-conducted energy via the **Occlusion Effect (OE)**, elevating low-frequency in-ear own-voice pressure (by an amount depending on seal, insertion depth, and sensor placement) while physically shielding the canal from external wind and ambient noise.
 - **High-frequency bone roll-off and naive-equalization hiss**: Above $2\ \mathrm{kHz}$ across unvoiced fricatives and plosives (`/s/`, `/sh/`, `/t/`), soft-tissue and housing coupling steeply attenuates bone conduction—precisely where outdoor wind turbulence fades and outer air mics retain clean SNR. Multiplying a single in-ear sensor by naive inverse gain $1/H_{\mathrm{occ}}(f)$ boosts internal circuit thermal noise tens-fold into loud high-frequency hiss.
 
 During hardware selection, distinguish an **in-ear feedback microphone** from a **bone-conduction accelerometer (VPU)**. Although the unified linear model below combines both into $H_{\mathrm{occ}}(f)$, a bone-conduction VPU's mechanical bandwidth typically rolls off above $1$–$2\ \mathrm{kHz}$ and depends heavily on contact pressure against concha cartilage, so loose fit causes amplitude and phase drift. Moreover, while a VPU rejects airborne noise, it directly picks up footsteps, chewing, swallowing, and housing rubs, requiring voice activity detection and online relative-transfer-function tracking.
 
-#### Derivation of Distortionless Cross-Modal MVDR and Wiener Post-Filtered (MMSE) Fusion
+#### Derivation of Distortionless Cross-Modal MVDR and Wiener Post-Filtered (MMSE) Fusion [★★ Advanced]
 
 Stack outer reference air-mic spectrum $Y_{\mathrm{air}}(f)$ atop occluded in-ear / VPU spectrum $Y_{\mathrm{in}}(f)$ into $\vec y(f) \in \mathbb{C}^{2 \times 1}$, choosing **clean outer-mic own-voice $S_{\mathrm{air}}(f)$** as our natural-timbre reference (suppressing $f$):
 
@@ -1125,6 +1148,14 @@ Figure 78 aligns theoretical wind coherence, wideband fusion SINR, dual-tone tar
 - **Panel (c) Dual-frequency target amplitude gain ($250\ \mathrm{Hz}$ / $4\ \mathrm{kHz}$)**: Grouped bars compare $250\ \mathrm{Hz}$ (blue) and $4000\ \mathrm{Hz}$ (hatched orange) target amplitude ratios against the dashed distortionless baseline `1.0`. Outer wind (`1.00 / 1.00`), naive inverse EQ (`1.00 / 1.00`), and MVDR fusion (`1.00 / 1.00`) keep both tones flat, whereas raw occluded in-ear distorts them to `2.00 / 0.10`.
 - **Panel (d) Steady-window reference MSE breakdown ($\mathrm{MSE} \times 10^{-3}$)**: Stacked bars split total PCM MSE (black dots, in units of $10^{-3}$) into target distortion (hatched purple) and residual noise (hatched red). Outer wind (`20.3`) is pure wind noise; raw occluded in-ear (`9.45`) is dominated by timbre distortion; naive inverse EQ eliminates distortion yet inflates high-frequency noise $100\times$ back to `20.0`; cross-modal MVDR fusion collapses both terms to `0.30` (**`−18.3 dB`** noise reduction relative to outer wind).
 
+**Real-Voice Wind & Air–Bone Fusion Clinic (G11 Part 2)**: Compare these three $16\ \mathrm{kHz}$, $3.6\ \mathrm{s}$, common-gain clips built from real speech and real low-frequency wind noise:
+
+| Real-Voice Clip | Sensor Path & Processing | Measured Output SNR | What to Listen For |
+|---|---|---|---|
+| 1. [Outer Air Mic in Strong Wind](../assets/real_audio_clinic/audio/g11_wind_outer_mic.wav) | Exposed outer air-conduction mic | **$-4.00\ \mathrm{dB}$** | Heavy sub-$400\ \mathrm{Hz}$ wind rumble masks vocal pitch |
+| 2. [In-Ear / Bone Sensor](../assets/real_audio_clinic/audio/g11_inner_bone_muffled.wav) | Sealed ear-canal / bone pickup | **$+26.97\ \mathrm{dB}$** | Wind vanishes, yet tissue roll-off above $1\ \mathrm{kHz}$ muffles consonants |
+| 3. [Cross-Modal Air–Bone Fusion](../assets/real_audio_clinic/audio/g11_air_bone_fusion.wav) | Cross-modal MVDR + MMSE fusion | **$+24.59\ \mathrm{dB}$** | Draws clean lows from bone and crisp highs from air simultaneously |
+
 <a name="sec-14-10"></a>
 
 ### 14.10 TWS Hear-Through (Transparency Mode) and Processing-Delay Comb Filtering
@@ -1173,11 +1204,18 @@ Inside a complete hearable control loop, feedforward Hear-Through interacts with
 
 #### Worked Calculation 14-5: 250 Hz Comb Notch at 2 ms Latency and Reading Figure 79
 
-Even at a tight $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$ ($D = 32$ samples at $f_s = 16\ \mathrm{kHz}$) with $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ (`hear_through_response`):
+Even at $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$ ($D = 32$ samples at $f_s = 16\ \mathrm{kHz}$), speech still sounds like **talking inside a tin bucket**. Setting $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ in Eqs. (14-26)–(14-27) exposes the exact comb spectrum in three quick checks (`hear_through_response`; full design budget in [E14-11](#e14-11)):
 
-- **Comb-notch series**: The first notch lands at $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$ ($4\ \mathrm{ms} = 64$-sample period, so a $32$-sample delay spans half a period and gives $e^{-\mathrm{j}\pi} = -1$ and $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 0$), repeating every $500\ \mathrm{Hz}$ at $750, 1250, \ldots, 3750\ \mathrm{Hz}$.
-- **Constructive peak**: At $f = 4000\ \mathrm{Hz}$, $f\tau_{\mathrm{proc}} = 8$ full cycles ($e^{-\mathrm{j}16\pi} = +1$) doubles amplitude to $H_{\mathrm{total}}(4000\ \mathrm{Hz}) = 2.0$ ($+6.02\ \mathrm{dB}$).
-- **First-notch design ceiling**: Under this equal-gain same-polarity model, pushing $f_0 \ge 5\ \mathrm{kHz}$ requires $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$; below $5\ \mathrm{kHz}$, the response still falls toward the first notch.
+1. **First notch and notch grid**: $f_0 = \frac{1}{2\tau_{\mathrm{proc}}} = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$ ($32$ samples equals half a cycle, so $e^{-\mathrm{j}\pi} = -1$ cancels $H_{\mathrm{total}}$ to $0$), carving $9$ notches spaced every $500\ \mathrm{Hz}$ across $[0, 4500]\ \mathrm{Hz}$ ($250, 750, \ldots, 4250\ \mathrm{Hz}$).
+2. **Constructive peaks**: Even multiples ($500, 1000, \ldots, 4000\ \mathrm{Hz}$) align in phase ($8$ full cycles at $4000\ \mathrm{Hz}$), doubling amplitude to $2.0$ ($+6.02\ \mathrm{dB}$) and reinforcing the metallic coloration.
+3. **Microsecond transparency ceiling**: Pushing $f_0 \ge 5\ \mathrm{kHz}$ demands $\tau_{\mathrm{proc}} \le 100\ \mu\mathrm{s}$; limiting phase lag below $30^\circ$ ($\pi/6$) up to $2\ \mathrm{kHz}$ tightens the bound further to $\tau_{\max} = 1/(12 \times 2000)\ \mathrm{s} \approx 41.67\ \mu\mathrm{s}$.
+
+**Real-Voice Hear-Through Clinic (G11 Part 3)**: Auditioning $2.0\ \mathrm{ms}$ versus $0.1\ \mathrm{ms}$ path latency on real speech makes the tin-bucket comb coloration unmistakable (you can also sweep delay live in the [Pipeline, Hear-Through & Head-Tracking Lab](../assets/readme/lab/pipeline-lab.html?lang=en)):
+
+| Real-Voice Clip | Path Latency | Comb-Notch Spacing | What to Listen For |
+|---|---|---|---|
+| 1. [Hear-Through 2.0 ms Comb](../assets/real_audio_clinic/audio/g11_hearthrough_2ms_comb.wav) | $2.0\ \mathrm{ms}$ | First notch $250\ \mathrm{Hz}$; every $500\ \mathrm{Hz}$ | Distinct hollow metallic bucket coloration across voice |
+| 2. [Hear-Through 0.1 ms Transparent](../assets/real_audio_clinic/audio/g11_hearthrough_01ms_transparent.wav) | $0.1\ \mathrm{ms}$ | First notch pushed to $5000\ \mathrm{Hz}$ | Natural transparent timbre with no metallic ringing |
 
 ![Figure 79: TWS Hear-Through processing delay and passive-leakage comb-filtering artifacts](../figures_en/fig79_hear_through_comb.png)
 
@@ -1214,7 +1252,7 @@ The LC3 example uses BAP configuration `48_2_1`. Its per-channel payload rate is
 
 > **Companion Code, Synthetic Listening Audio, and Reproducibility**: Pure-NumPy kernels and all 16 exercise runners reside under `codes/chapters/ch14/` (covering tetrahedral FOA, BSM-MagLS, cross-modal fusion, and $\max\text{-}r_E$/SOFA verification). Run `.venv/bin/python -m codes.chapters.ch14.chapter14_exercises` and `generate_wearable_audio --check` to reproduce exercises and audit $6$ deterministic $16\,\mathrm{kHz}$ dual-tone WAVs read-only (teaching mechanism benchmarks rather than real ear-canal or wind-tunnel recordings; lower headphone volume before listening because of $4$–$5\,\mathrm{kHz}$ pure tones).
 >
-> Listening clips & manifest: [Clean Dual-Tone Ref](../codes/chapters/ch14/wearable_audio/wearable_clean_ref.wav) | [Outer 2-Mic Wind](../codes/chapters/ch14/wearable_audio/wearable_air_wind_2ch.wav) | [Raw Occluded In-Ear](../codes/chapters/ch14/wearable_audio/wearable_inear_occluded.wav) | [Naive Equalized In-Ear](../codes/chapters/ch14/wearable_audio/wearable_inear_equalized.wav) | [Cross-Modal MVDR Fused](../codes/chapters/ch14/wearable_audio/wearable_fused_output.wav) | [Hear-Through 2 ms Comb](../codes/chapters/ch14/wearable_audio/wearable_hearthrough_comb.wav) | [Manifest `MANIFEST.json`](../codes/chapters/ch14/wearable_audio/MANIFEST.json).
+> Synthetic listening clips & verification ledger: [Clean Dual-Tone Ref](../codes/chapters/ch14/wearable_audio/wearable_clean_ref.wav) | [Outer 2-Mic Wind](../codes/chapters/ch14/wearable_audio/wearable_air_wind_2ch.wav) | [Raw Occluded In-Ear](../codes/chapters/ch14/wearable_audio/wearable_inear_occluded.wav) | [Naive Equalized In-Ear](../codes/chapters/ch14/wearable_audio/wearable_inear_equalized.wav) | [Cross-Modal MVDR Fused](../codes/chapters/ch14/wearable_audio/wearable_fused_output.wav) | [Hear-Through 2 ms Comb](../codes/chapters/ch14/wearable_audio/wearable_hearthrough_comb.wav) | [Three-tier audio manifest](../codes/chapters/ch14/wearable_audio/MANIFEST.json).
 >
 > Complete module lists, synthesis parameters, plotting commands, and external library interface audits live in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md) and the [Frontier & Verification Manual](../codes/chapters/ch00/research_en/06_frontier_and_verification.md).
 
@@ -1298,7 +1336,7 @@ Left-multiplying Eq. (14-5) ($g_W = 1/2, g_1 = \sqrt{3}/2$) yields $W = 1, X = 1
 
 #### E14-06: One-Step BSM-MagLS Exact Recovery and Monotonicity Verification
 
-**Problem.** (1) On the two-mic three-direction array of Eq. (14-19) (Worked Calculation 14-2), run $1$ step of BSM-MagLS from zero initial phase and verify exact match to target magnitudes; (2) as a coarse-grid check alongside Figure 77(b)'s $Q = 72$ grid, run $25$ iterations of BSM-MagLS on a $2.5\ \mathrm{cm}$ 4-mic ring at $4\ \mathrm{kHz}$ across $Q = 12$ azimuths (target $1 + 0.60\sin\varphi$, $\lambda = 0.05$), checking monotonic objective descent and lower magnitude MSE than BSM-LS.
+**Problem.** (1) On the two-mic three-direction array of Eq. (14-19) (Worked Calculation 14-2), run $1$ step of BSM-MagLS from zero initial phase and verify exact match to target magnitudes; (2) as a coarse-grid check alongside Figure 77(b)'s $Q = 72$ grid, run $25$ iterations of BSM-MagLS on a $2.5\ \mathrm{cm}$ 4-mic ring at $4\ \mathrm{kHz}$ across $Q = 12$ azimuths (target $1 + 0.60\sin\varphi$, $\varepsilon = 0.05$), checking monotonic objective descent and lower magnitude MSE than BSM-LS.
 
 **Solution.**
 
@@ -1309,7 +1347,7 @@ Left-multiplying Eq. (14-5) ($g_W = 1/2, g_1 = \sqrt{3}/2$) yields $W = 1, X = 1
 
 #### E14-07: Directional Quadrature Weighting vs. Tikhonov Regularization in BSM
 
-**Problem.** On Eq. (14-19) with frontal priority $\mathbf W_\Omega = \operatorname{diag}(1, 4, 1)$, compare $\vec w$, $\|\vec w\|_2^2$, and frontal $|\hat p_2|$ at $\lambda = 0$ vs. $\lambda = 2.0$.
+**Problem.** On Eq. (14-19) with frontal priority $\mathbf W_\Omega = \operatorname{diag}(1, 4, 1)$, compare $\vec w$, $\|\vec w\|_2^2$, and frontal $|\hat p_2|$ at $\varepsilon = 0$ vs. $\varepsilon = 2.0$.
 
 **Solution.**
 
@@ -1320,7 +1358,7 @@ $$\begin{aligned}
 &=\begin{bmatrix}-2 & -4\end{bmatrix}^\top.
 \end{aligned}$$
 
-(1) $\lambda = 0$ ($\det = 20$): $\vec w = [0.2, -0.8]^\top$, $\hat p_2 = -0.6$ ($|\hat p_2| = 0.6$, eliminating the null), $\|\vec w\|_2^2 = 0.68$. (2) $\lambda = 2.0$ (diagonals $8, \det = 48$): $\vec w = [0, -0.5]^\top$, cutting $\|\vec w\|_2^2$ to $0.25$ ($4.35\ \mathrm{dB}$ less WNG amplification) with $|\hat p_2| = 0.5$.
+(1) $\varepsilon = 0$ ($\det = 20$): $\vec w = [0.2, -0.8]^\top$, $\hat p_2 = -0.6$ ($|\hat p_2| = 0.6$, eliminating the null), $\|\vec w\|_2^2 = 0.68$. (2) $\varepsilon = 2.0$ (diagonals $8, \det = 48$): $\vec w = [0, -0.5]^\top$, cutting $\|\vec w\|_2^2$ to $0.25$ ($4.35\ \mathrm{dB}$ less WNG amplification) with $|\hat p_2| = 0.5$.
 
 <a id="e14-08"></a>
 
@@ -1418,7 +1456,7 @@ d_\ell(\vec n_s)
 
 Differentiating $f(g_1) = 2g_1 / (1 + Dg_1^2)$ sets $2(1 - D g_1^2) = 0$, giving $g_1^{\star} = 1 / \sqrt{D}$. Thus 2D rings ($D = 2$) follow the positive root of Chebyshev polynomial $T_2(g_1) = 2g_1^2 - 1 = 0$ ($1/\sqrt{2} \approx 0.707107$), while 3D spheres ($D = 3$) follow the positive root of Legendre polynomial $P_2(g_1) = \frac{1}{2}(3g_1^2 - 1) = 0$ ($1/\sqrt{3} \approx 0.577350$); do not interchange the two.
 
-(2) Evaluating at $\vec n_s = [1, 0, 0]^\top$ (`ambisonic_sofa_rendering.py` & `E14-14`):
+(2) Evaluating at $\vec n_s = [1, 0, 0]^\top$ (matching the companion Ambisonic decoding kernel and `E14-14`):
 
 - **2D Regular Hexagon ($D = 2, L = 6$)**: Basic ($g_1 = 1$) gives $\|\vec r_E\|_2 = 2/3 \approx 0.666667$ and rear gain $-1/6 \approx -0.166667$; $\max\text{-}r_E$ ($g_1 = 1/\sqrt{2}$) raises $\|\vec r_E\|_2$ to $1/\sqrt{2} \approx 0.707107$ (energy spread $2\arccos\|\vec r_E\|_2 = 90.00^\circ$), lowers rear gain to $(1 - \sqrt{2})/6 \approx -0.069036$, and yields rear feed power $7.66\ \mathrm{dB}$ below Basic; in-phase ($g_1 = 0.5$) zeroes rear gain while keeping $\|\vec r_E\|_2 = 2/3$.
 - **3D Regular Octahedron ($D = 3, L = 6$)**: Basic ($g_1 = 1$) gives $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$, $\|\vec r_E\|_2 = 0.500000$, and a $-1/3$ rear lobe; 3D $\max\text{-}r_E$ ($g_1 = 1/\sqrt{3}$) lifts $\|\vec r_E\|_2$ to $1/\sqrt{3} \approx 0.577350$, cuts rear gain to $(1 - \sqrt{3})/6 \approx -0.122008$, with rear feed power $8.73\ \mathrm{dB}$ below Basic; 3D in-phase ($g_1 = 1/3$) gives non-negative $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$, with zero rear feed and $\|\vec r_E\|_2=0.5$.
@@ -1556,4 +1594,4 @@ Applying $\lambda_{\mathrm{reg}} = 0.05$ automatically folds $l = 2$ gain back t
 
 ---
 
-> 📄 Page Info: 6 figures | [Back to Overview](00_overview.md)
+> 📄 Page Info: 10 figures | [Back to Overview](00_overview.md)

@@ -14,7 +14,7 @@
 
 Whereas Chapter 4's sound source localization answers "where did the sound come from in this frame?", this chapter's source tracking answers "combining previously accumulated observations, in which direction or position does the source currently reside, and how uncertain is that estimate?"
 
-Start with Example 9-1 in [§9.2](#sec-9-2). Follow the motion prior, then see how a measurement updates both direction and uncertainty. Use [E09-05](#e09-05) to check what happens at the angular seam. If a beamformer consumes the track, read the state and application timestamps in [§9.4](#sec-9-4). For multiple peaks or speakers, continue with particle filtering and the association methods in [§9.3](#sec-9-3).
+Start by opening the zero-install [Multi-Target Source Tracking Lab](../assets/readme/lab/tracking-lab.html?lang=en) ([open online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en)) to drag the $\chi^2$ gate threshold and compare GNN versus JPDA across a two-source crossing. Next, follow Worked Example 9-1 in [§9.2](#sec-9-2) to separate the motion prior from the measurement update, then check [E09-05](#e09-05) at the angular seam. When a beamformer consumes the track, read the dual-clock timing and real moving-talker clinic in [§9.4](#sec-9-4); subsections marked `[★★ Advanced]` or `[★★★ Specialized]` can be skipped on a first pass and revisited for nonlinear position fusion or random finite sets.
 
 | Term | Meaning in This Chapter |
 |---|---|
@@ -143,9 +143,25 @@ The four filters introduced across this chapter are not four isolated formulas, 
 
 To see one cycle in action, trace a two-bin discrete bearing space $\{0^\circ,10^\circ\}$: start from previous posterior $[0.8,\ 0.2]$ with transition rule "$0.75$ stay in the same bin, $0.25$ step to the neighbor." Discrete summation in the prediction step yields prior $[0.8\times 0.75+0.2\times 0.25,\ 0.8\times 0.25+0.2\times 0.75]=[0.65,\ 0.35]$, flattening the distribution.
 
-Now suppose the current observation gives bin likelihoods $[0.2,\ 0.6]$. Multiplying elementwise produces $[0.13,\ 0.21]$ with normalizing denominator $0.34$, updating the posterior to $[13/34,\ 21/34]\approx[0.382,\ 0.618]$ and shifting mass toward $10^\circ$. In continuous high-dimensional non-Gaussian problems, these integrals rarely admit closed-form solutions and grid integration scales exponentially with dimension, so practical trackers pick among KF, EKF, UKF, or PF according to model structure.
+Now suppose the current observation gives bin likelihoods $[0.2,\ 0.6]$. Multiplying elementwise produces $[0.13,\ 0.21]$ with normalizing denominator $0.34$, updating the posterior to $[13/34,\ 21/34]\approx[0.382,\ 0.618]$ and shifting mass toward $10^\circ$. In continuous high-dimensional non-Gaussian problems, these integrals rarely admit closed forms and grid integration scales exponentially with dimension, so practical trackers pick KF, EKF, UKF, or PF according to model structure.
 
-The **Five-Step Kalman Filter (KF) Recursion** (for `[angle, angular velocity]` state) is:
+**Intuition First: 1-D Kalman "Precision Addition."** Before writing the multivariate matrices, look at how a scalar Kalman update works. Define **precision** as inverse variance $\tau=1/\sigma^2$ ($\mathrm{deg}^{-2}$): tighter uncertainty means a sharper bell curve and higher precision. Multiplying a Gaussian prior $\mathcal{N}(\hat{s}^-,\sigma_{\mathrm{pred}}^2)$ by an independent measurement likelihood $\mathcal{N}(s,\sigma_{\mathrm{meas}}^2)$ adds their quadratic exponents directly:
+
+$$\frac{(s-\hat{s}^-)^2}{\sigma_{\mathrm{pred}}^2}+\frac{(z-s)^2}{\sigma_{\mathrm{meas}}^2}
+=\left(\frac{1}{\sigma_{\mathrm{pred}}^2}+\frac{1}{\sigma_{\mathrm{meas}}^2}\right)s^2
+-2\left(\frac{\hat{s}^-}{\sigma_{\mathrm{pred}}^2}+\frac{z}{\sigma_{\mathrm{meas}}^2}\right)s+C_0,$$
+
+where $C_0$ does not depend on $s$. Matching $(s-\hat{s}^+)^2/\sigma_{\mathrm{post}}^2$ reads off the **precision-addition law** and precision-weighted mean:
+
+$$\begin{aligned}
+\frac{1}{\sigma_{\mathrm{post}}^2}&=\frac{1}{\sigma_{\mathrm{pred}}^2}+\frac{1}{\sigma_{\mathrm{meas}}^2},\\
+\hat{s}^+&=\sigma_{\mathrm{post}}^2\left(\frac{\hat{s}^-}{\sigma_{\mathrm{pred}}^2}+\frac{z}{\sigma_{\mathrm{meas}}^2}\right)
+=\hat{s}^-+\frac{\sigma_{\mathrm{pred}}^2}{\sigma_{\mathrm{pred}}^2+\sigma_{\mathrm{meas}}^2}(z-\hat{s}^-).
+\end{aligned}$$
+
+Check this with quick numbers: take prior $\hat{s}^-=18^\circ$ with $\sigma_{\mathrm{pred}}=6.0^\circ$ (precision $1/36\approx 0.028\ \mathrm{deg}^{-2}$) and measurement $z=30^\circ$ with $\sigma_{\mathrm{meas}}=3.0^\circ$ (precision $1/9\approx 0.111\ \mathrm{deg}^{-2}$). Their precisions sum to $5/36\approx 0.139\ \mathrm{deg}^{-2}$, tightening posterior std to $\sigma_{\mathrm{post}}=\sqrt{36/5}\approx 2.68^\circ$. The innovation weight $K=36/(36+9)=0.80$ is the scalar Kalman gain, pulling the mean to $18^\circ+0.80(30^\circ-18^\circ)=27.6^\circ$, closer to the four-times-sharper measurement (see Fig. 155(a) below).
+
+Lifting this scalar "extrapolate, then weight by uncertainty" rule to vectors and matrices yields the **Five-Step Kalman Filter (KF) Recursion** (for `[angle, angular velocity]` state):
 
 1. **Predict state**:
 
@@ -297,31 +313,14 @@ If the speaker pauses on the next frame, Steps 3–5 are skipped while Steps 1�
 
 #### Why the Gain Weights by Uncertainty
 
-Having worked through one cycle by hand, we can answer two foundational questions: where does the optimal gain Eq. (9-5) come from, and why does production code prefer the longer **Joseph stabilized form** over Eq. (9-7)?
+Building on §9.2.1's 1-D precision-addition intuition, two foundational questions remain: why does matrix gain Eq. (9-5) remain optimal even without Gaussianity, and why does production code prefer the longer **Joseph stabilized form** over Eq. (9-7)? Both follow from positive-semidefinite matrices and trace differentiation rules ([Appendix C, §18.4.1](18_appendix-advanced-math.md#sec-18-4-1)).
 
-Both answers follow cleanly from completing the square in a 1-D Gaussian exponent, the definition of symmetric positive-semidefinite matrices, and matrix trace differentiation rules (see [Appendix C, §18.4.1](18_appendix-advanced-math.md#sec-18-4-1)).
+![Figure 155: 1-D Kalman precision-addition intuition and 2-D Mahalanobis chi-squared innovation gating](../figures_en/fig155_kalman_precision_chi2_gate.png)
 
-Start with the scalar intuition of **precision addition**: call the reciprocal of variance $\tau=1/\sigma^2$ the **precision** (units $\mathrm{deg}^{-2}$), measuring how sharp and reliable an estimate is. In 1-D, multiplying a Gaussian prior by an independent Gaussian measurement adds their quadratic exponents directly—so the two precisions simply add, and the posterior mean is their precision-weighted average.
+Figure 155 pairs the update intuition with the gating rule developed next:
 
-In the 1-D scalar warm-up ($d=p=1,H=1$), take prior $s\sim\mathcal{N}(\hat{s}^-,\sigma_-^2)$ and independent measurement $z\mid s\sim\mathcal{N}(s,\sigma_z^2)$. Multiplying the two densities expands and collects powers of $s$ in the exponent:
-
-$$\begin{aligned}
-\frac{(s-\hat{s}^-)^2}{\sigma_-^2}
-+\frac{(z-s)^2}{\sigma_z^2}
-&=\left(\frac{1}{\sigma_-^2}+\frac{1}{\sigma_z^2}\right)s^2
--2\left(\frac{\hat{s}^-}{\sigma_-^2}+\frac{z}{\sigma_z^2}\right)s
-+C_0,
-\end{aligned}$$
-
-where $C_0$ does not depend on $s$. Matching the quadratic and linear coefficients to the standard Gaussian quadratic form $(s-\hat{s}^+)^2/\sigma_+^2$ reads off the **precision-addition law** and precision-weighted mean:
-
-$$\begin{aligned}
-\frac{1}{\sigma_+^2}&=\frac{1}{\sigma_-^2}+\frac{1}{\sigma_z^2},\\
-\hat{s}^+&=\sigma_+^2\left(\frac{\hat{s}^-}{\sigma_-^2}+\frac{z}{\sigma_z^2}\right)
-=\hat{s}^-+\frac{\sigma_-^2}{\sigma_-^2+\sigma_z^2}(z-\hat{s}^-).
-\end{aligned}$$
-
-Reading every term: $\sigma_-^2,\sigma_z^2,\sigma_+^2$ ($\mathrm{deg}^2$) are the prior, measurement, and posterior variances. Because $1/\sigma_+^2$ strictly exceeds both $1/\sigma_-^2$ and $1/\sigma_z^2$, an independent unbiased measurement never degrades precision; rewriting the second line as prior plus innovation identifies $\sigma_-^2/(\sigma_-^2+\sigma_z^2)$ as the scalar Kalman gain.
+- **Panel (a)** illustrates §9.2.1's exact numbers: multiplying the broad prior ($18^\circ,\ \sigma_{\mathrm{pred}}=6.0^\circ$) by the sharper measurement ($30^\circ,\ \sigma_{\mathrm{meas}}=3.0^\circ$) sums precision to $0.139\ \mathrm{deg}^{-2}$, sharpening posterior std to $\sigma_{\mathrm{post}}=2.68^\circ$ and pulling the center to $27.6^\circ$ with gain $K=0.80$.
+- **Panel (b)** shows the 2-D innovation plane $(\nu_\theta,\nu_{\dot\theta})$ with $\chi_2^2$ ellipses ($95\%$ gate $5.99$, $99\%$ gate $9.21$): normal detections fall inside while a reverberant outlier at $d_M^2=24.0>9.21$ is rejected before updating.
 
 Now lift this intuition to general multivariate matrices without assuming Gaussianity. For **any** linear gain matrix $\mathbf{K}_t\in\mathbb{R}^{d\times p}$, substituting $\vec{z}_t=\mathbf{H}\vec{s}_t+\vec{w}_t$ into $\mathbf{K}_t(\vec{z}_t-\mathbf{H}\hat{\vec{s}}_t^-)$ expresses posterior error $\vec{e}_t=\vec{s}_t-\hat{\vec{s}}_t$ in terms of prior error $\vec{e}_t^-=\vec{s}_t-\hat{\vec{s}}_t^-$ and measurement noise $\vec{w}_t$:
 
@@ -477,77 +476,34 @@ Selection progresses along two axes: **kinematic complexity**—a two-state cons
 
 Beginners often conflate two orthogonal design axes: constant-velocity, damped-velocity, and IMM answer "what temporal kinematics does the source follow?", whereas EKF, UKF, and particle filters answer "how are distributions or moments propagated through nonlinear mappings?" The two combine freely—for example, each kinematic mode inside a distributed-array IMM can run its own EKF or UKF.
 
-#### Nonuniform Time Steps and Continuous-Time Process Noise
+#### Nonuniform Time Steps and Continuous-Time Process Noise [★★ Advanced]
 
-Worked Example 9-1 hid frame duration inside "per-frame" units; real embedded pipelines experience variable intervals $h>0$ ($\mathrm{s}$) from dropped frames, VAD gating, or asynchronous sensors. Working in seconds with angular state $\vec{s}=[\theta,\dot{\theta}]^\top$ ($\mathrm{deg}$, $\mathrm{deg/s}$) driven by continuous zero-mean white angular acceleration of power spectral density $q$, integrating across interval $h$ (derived step-by-step in Exercise [E09-04](#e09-04)) yields time-consistent matrices:
+**Step 1: Continuous White-Acceleration Integral Over Variable Steps.** Worked Example 9-1 hid frame duration inside "per-frame" units; real embedded pipelines experience variable intervals $h>0$ ($\mathrm{s}$) from dropped frames, VAD gating, or asynchronous sensors. Working in seconds with $\vec{s}=[\theta,\dot{\theta}]^\top$ ($\mathrm{deg}$, $\mathrm{deg/s}$) driven by continuous white angular acceleration of PSD $q$, integrating across $h$ (see Exercise [E09-04](#e09-04)) yields:
 
-$$\begin{aligned}
-\mathbf{F}(h)&=\begin{bmatrix}1&h\\0&1\end{bmatrix},\\
-\mathbf{Q}(h)&=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.
-\end{aligned}\tag{9-13}$$
+$$\mathbf{F}(h)=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
+\mathbf{Q}(h)=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.\tag{9-13}$$
 
-With angle in $\mathrm{deg}$, $q$ has units $\mathrm{deg}^2/\mathrm{s}^3$, placing entries in $\mathrm{deg}^2$, $\mathrm{deg}^2/\mathrm{s}$, and $\mathrm{deg}^2/\mathrm{s}^2$.
+With angle in $\mathrm{deg}$, $q$ has units $\mathrm{deg}^2/\mathrm{s}^3$, placing matrix entries in $\mathrm{deg}^2$, $\mathrm{deg}^2/\mathrm{s}$, and $\mathrm{deg}^2/\mathrm{s}^2$. Checking $\mathbf{Q}(2h)=\mathbf{F}(h)\mathbf{Q}(h)\mathbf{F}(h)^\top+\mathbf{Q}(h)$ confirms that two steps of $h$ match one step of $2h$ identically; mistakenly writing $2\mathbf{Q}(h)$ drops three-quarters of angle variance. Whenever code changes hop size, recompute $\mathbf{Q}(h)$ via Eq. (9-13).
 
-Checking $\mathbf{Q}(2h)=\mathbf{F}(h)\mathbf{Q}(h)\mathbf{F}(h)^\top+\mathbf{Q}(h)$ confirms that two half-steps of $h$ match one step of $2h$ identically; mistakenly writing $2\mathbf{Q}(h)$ drops three-quarters of the top-left angle variance. Whenever code changes hop size (say from $10\ \mathrm{ms}$ to $20\ \mathrm{ms}$), recompute $\mathbf{Q}(h)$ via Eq. (9-13).
+**Step 2: Damped-Velocity Motion for Indoor Speech (Langevin / OU).** Constant-velocity models let nonzero velocity inertia drift the beam out of the room during pauses. To fix this, [Ward, Lehmann & Williamson (2003, *IEEE TSAP*)](https://doi.org/10.1109/TSA.2003.818112) introduced a first-order **Langevin (Ornstein–Uhlenbeck, OU) damped-velocity process** with damping rate $\beta>0$ ($\mathrm{s}^{-1}$), steady-state velocity std $\bar{v}$, $a=e^{-\beta h}$, and $b=\bar{v}\sqrt{1-a^2}$:
 
-**Indoor human-speech motion models: Langevin damped velocity, Singer, and CTR.** Constant-velocity (CV) models treat velocity as an unbounded random walk, so coasting across a one- or two-second pause lets nonzero velocity inertia drift the beam out of the room.
+$$\dot{\theta}_t=a\,\dot{\theta}_{t-1}+b\,u_t\quad(u_t\sim\mathcal{N}(0,1)),\qquad
+\theta_t=\theta_{t-1}+h\,\dot{\theta}_{t-1}.\tag{9-14}$$
 
-To solve this, [Ward, Lehmann & Williamson (2003, *IEEE TSAP*)](https://doi.org/10.1109/TSA.2003.818112) introduced a first-order **Langevin (Ornstein–Uhlenbeck, OU) damped-velocity process**: assigning damping rate $\beta>0$ ($\mathrm{s}^{-1}$) and steady-state velocity std $\bar{v}$, with $a=e^{-\beta h}$ and $b=\bar{v}\sqrt{1-a^2}$, a common discrete update is:
+**Step 3: Exact Discretization of the Continuous-Time OU Process.** When step $h$ varies and exact semigroup consistency between two steps of $h$ and one step of $2h$ is needed, integrate the continuous-time OU stochastic differential equation directly. **On a first pass, you only need the closed-form discrete matrices $\mathbf{F}_{\mathrm{OU}}(h)$ and $\mathbf{Q}_{\mathrm{OU}}(h)$ below; feel free to skip the stochastic-integral derivation.**
 
-$$\begin{aligned}
-\dot{\theta}_t&=a\,\dot{\theta}_{t-1}+b\,u_t,\qquad u_t\sim\mathcal{N}(0,1),\\
-\theta_t&=\theta_{t-1}+h\,\dot{\theta}_{t-1}.
-\end{aligned}\tag{9-14}$$
+Physically, velocity undergoes viscous damping $-\beta\dot{\theta}$ plus white agitation $\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$, while angle integrates velocity:
 
-When step size $h$ varies across frames and exact semigroup consistency between two steps of $h$ and one step of $2h$ is desired, integrate the continuous-time OU stochastic differential equation directly.
+- **Integrating factor**: Multiply $\mathrm{d}\dot{\theta}+\beta\dot{\theta}\,\mathrm{d}t=\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$ by $e^{\beta t}$, integrate over $[0,h]$, and multiply by $e^{-\beta h}$ to get $\dot{\theta}(h)=e^{-\beta h}\dot{\theta}(0)+\sqrt{2\beta}\bar{v}\int_0^h e^{-\beta(h-s)}\,\mathrm{d}W_s$.
+- **Swapping integrals**: Integrate $\theta(h)=\theta(0)+\int_0^h\dot{\theta}(\tau)\,\mathrm{d}\tau$ over $\tau\in[s,h]$ first to get $\theta(h)=\theta(0)+\frac{1-e^{-\beta h}}{\beta}\dot{\theta}(0)+\sqrt{2\beta}\bar{v}\int_0^h\frac{1-e^{-\beta(h-s)}}{\beta}\,\mathrm{d}W_s$.
+- **Itô isometry**: Letting $u=h-s$ and $a=e^{-\beta h}$, evaluate $\mathbb{E}[\int_0^h f\,\mathrm{d}W\int_0^h g\,\mathrm{d}W]=\int_0^h fg\,\mathrm{d}u$ to obtain:
 
-**[★★ Advanced Derivation] Exact Discretization of the Continuous-Time OU Damped-Velocity Process.**
+$$\mathbf{F}_{\mathrm{OU}}(h)=\begin{bmatrix}1&(1-a)/\beta\\0&a\end{bmatrix},\qquad
+\mathbf{Q}_{\mathrm{OU}}(h)=\bar{v}^2\begin{bmatrix}\dfrac{2\beta h-3+4a-a^2}{\beta^2}&\dfrac{(1-a)^2}{\beta}\\\dfrac{(1-a)^2}{\beta}&1-a^2\end{bmatrix}.$$
 
-*Physical intuition*: Velocity is pulled back toward zero by viscous damping $-\beta\dot{\theta}$ while agitated by white noise $\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$, and angle integrates velocity over time. Across variable interval $h$, we seek both the exact transition matrix $\mathbf{F}_{\mathrm{OU}}(h)$ and accumulated process covariance $\mathbf{Q}_{\mathrm{OU}}(h)$.
+When $x=\beta h<10^{-2}$ in double precision, evaluate the top-left numerator via its Taylor series $\frac{2}{3}x^3-\frac{1}{2}x^4$ to avoid cancellation. Holding $q=2\beta\bar{v}^2$ fixed as $\beta\to 0$ recovers Eq. (9-13) identically, while holding $\bar{v}$ fixed yields noiseless constant velocity. For any $\beta>0$, coasted velocity decays as $e^{-\beta t}$ and steady-state variance stays capped at $\bar{v}^2$.
 
-1. **Integrating factor for velocity**: Multiply $\mathrm{d}\dot{\theta}+\beta\dot{\theta}\,\mathrm{d}t=\sqrt{2\beta}\bar{v}\,\mathrm{d}W_t$ by $e^{\beta t}$ to obtain $\mathrm{d}(e^{\beta t}\dot{\theta})=\sqrt{2\beta}\bar{v}e^{\beta t}\,\mathrm{d}W_t$. Integrating from $0$ to $h$ and multiplying by $e^{-\beta h}$ yields:
-
-    $$\begin{aligned}
-    \dot{\theta}(h)&=e^{-\beta h}\dot{\theta}(0)
-    +\sqrt{2\beta}\bar{v}\int_0^h e^{-\beta(h-s)}\,\mathrm{d}W_s.
-    \end{aligned}$$
-
-2. **Integrating angle and swapping order of integration**: Substituting into $\theta(h)=\theta(0)+\int_0^h\dot{\theta}(\tau)\,\mathrm{d}\tau$ and integrating $\tau\in[s,h]$ first gives $\int_s^h e^{-\beta(\tau-s)}\,\mathrm{d}\tau=[1-e^{-\beta(h-s)}]/\beta$:
-
-    $$\begin{aligned}
-    \theta(h)&=\theta(0)+\frac{1-e^{-\beta h}}{\beta}\dot{\theta}(0)
-    +\sqrt{2\beta}\bar{v}\int_0^h\frac{1-e^{-\beta(h-s)}}{\beta}\,\mathrm{d}W_s.
-    \end{aligned}$$
-
-    With $a=e^{-\beta h}$, the deterministic terms directly give $\mathbf{F}_{\mathrm{OU}}(h)$.
-
-3. **Exact process covariance via Itô isometry**: Letting remaining time $u=h-s\in[0,h]$, the stochastic kernels are $f_\theta(u)=(1-e^{-\beta u})/\beta$ and $f_{\dot{\theta}}(u)=e^{-\beta u}$. Applying Itô isometry $\mathbb{E}[\int_0^h f\,\mathrm{d}W\int_0^h g\,\mathrm{d}W]=\int_0^h fg\,\mathrm{d}u$ yields ordinary definite integrals:
-
-    $$\begin{aligned}
-    Q_{22}&=2\beta\bar{v}^2\int_0^h e^{-2\beta u}\,\mathrm{d}u
-    =\bar{v}^2(1-a^2),\\
-    Q_{12}&=2\beta\bar{v}^2\int_0^h\frac{e^{-\beta u}-e^{-2\beta u}}{\beta}\,\mathrm{d}u\\
-    &\quad=\bar{v}^2\frac{2(1-a)-(1-a^2)}{\beta}\\
-    &\quad=\bar{v}^2\frac{(1-a)^2}{\beta},\\
-    Q_{11}&=2\beta\bar{v}^2\int_0^h\frac{1-2e^{-\beta u}+e^{-2\beta u}}{\beta^2}\,\mathrm{d}u\\
-    &\quad=\bar{v}^2\frac{2\beta h-3+4a-a^2}{\beta^2}.
-    \end{aligned}$$
-
-    Assembling both matrices in closed form:
-
-    $$\begin{aligned}
-    \mathbf{F}_{\mathrm{OU}}(h)&=\begin{bmatrix}1&(1-a)/\beta\\0&a\end{bmatrix},\\
-    \mathbf{Q}_{\mathrm{OU}}(h)&=\bar{v}^2\begin{bmatrix}
-    \dfrac{2\beta h-3+4a-a^2}{\beta^2}&\dfrac{(1-a)^2}{\beta}\\
-    \dfrac{(1-a)^2}{\beta}&1-a^2
-    \end{bmatrix}.
-    \end{aligned}$$
-
-*Limit and numerical check*: When $\beta h\ll 1$, $(1-a)/\beta\approx h$—for instance, at $\beta=1\ \mathrm{s}^{-1}$ and $h=0.01\ \mathrm{s}$, $a\approx 0.99005$ and $(1-a)/\beta\approx 0.00995\ \mathrm{s}$. In double-precision code, whenever $x=\beta h<10^{-2}$, the top-left numerator $2x-3+4e^{-x}-e^{-2x}$ suffers catastrophic cancellation and should be evaluated via its Taylor series $\frac{2}{3}x^3-\frac{1}{2}x^4$.
-
-Holding diffusion intensity $q=2\beta\bar{v}^2$ fixed as $\beta\to 0$ sends $Q_{11}\approx\frac{\bar{v}^2}{\beta^2}\cdot\frac{2}{3}\beta^3h^3=\frac{1}{3}qh^3$, recovering Eq. (9-13) identically; holding $\bar{v}$ fixed as $\beta\to 0$ instead sends $\mathbf{Q}_{\mathrm{OU}}\to\mathbf{0}$, reducing to noiseless constant velocity.
-
-For any $\beta>0$, coasted velocity decays toward zero as $e^{-\beta t}$ while steady-state velocity variance stays bounded at $\bar{v}^2$, preventing long-pause coasting drift at its physical source. The table below compares four common single-motion models:
+**Step 4: Comparing Four Single-Motion Models and the Singer Transition.** The table compares four indoor and robotic motion models:
 
 | Motion Model | State Vector | Core Dynamical Mechanism | Typical Scenarios and Boundaries |
 |---|---|---|---|
@@ -556,327 +512,147 @@ For any $\beta>0$, coasted velocity decays toward zero as $e^{-\beta t}$ while s
 | Singer Correlated Acceleration (Singer, 1970) | $[x,\dot{x},\ddot{x}]^\top$ (per axis) | First-order Markov damped acceleration $\ddot{x}_t=e^{-\alpha_{\mathrm{s}}h}\ddot{x}_{t-1}+w_{a,t}$ | Frequent acceleration/deceleration maneuvers, bridging CV and constant acceleration (CA) |
 | Constant Turn Rate (CTR) | $[x,y,v_x,v_y,\omega]^\top$ | Velocity vector rotates along a circular arc at angular rate $\omega$ (nonlinear transition) | Walking around a conference table or turning vehicles/robots; requires EKF/UKF |
 
-In the Singer model ([Singer, 1970, *IEEE TAES* AES-6(4):473–483](https://doi.org/10.1109/TAES.1970.310128)), the per-axis $3\times 3$ transition matrix is
+In the Singer model ([Singer, 1970, *IEEE TAES* AES-6(4):473–483](https://doi.org/10.1109/TAES.1970.310128)), the per-axis $3\times 3$ transition matrix approaches CA as $\alpha_{\mathrm{s}}\to 0$ and reverts to CV as $\alpha_{\mathrm{s}}\to\infty$:
+
+$$\mathbf{F}_{\mathrm{Singer}}(h)=\begin{bmatrix}1&h&(e^{-\alpha_{\mathrm{s}}h}+\alpha_{\mathrm{s}}h-1)/\alpha_{\mathrm{s}}^2\\0&1&(1-e^{-\alpha_{\mathrm{s}}h})/\alpha_{\mathrm{s}}\\0&0&e^{-\alpha_{\mathrm{s}}h}\end{bmatrix}.$$
+
+#### EKF: Differentiating Under Our Azimuth Convention [★★ Advanced]
+
+**Step 1: Local Tangent Linearization and Our Azimuth Jacobian.** Mapping planar coordinates $[x,y,\dot{x},\dot{y}]^\top$ to azimuth $\theta=\operatorname{atan2}(x-x_0,y-y_0)$ bends rectangular grids into polar fans. The EKF replaces $z_t=h(\vec{s}_t)+w_t$ with a first-order tangent plane at $\hat{\vec{s}}_t^-$: $h(\vec{s}_t)\approx h(\hat{\vec{s}}_t^-)+\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-)$ where $\mathbf{H}_t=\partial h/\partial\vec{s}^\top\big|_{\hat{\vec{s}}_t^-}$, then applies Eqs. (9-5) and (9-9) for $S_t$, $\mathbf{K}_t$, and $\mathbf{P}_t$.
+
+Setting $a=x-x_0$, $b=y-y_0$, and $r^2=a^2+b^2>0$ under our clockwise-from-$+y$ convention, $\tan\theta=a/b$ wherever $b\neq 0$. Applying $(\arctan u)'=(1+u^2)^{-1}$ via the chain rule (and confirming smooth extension across $b=0$ from $b\,\mathrm{d}a-a\,\mathrm{d}b=r^2\,\mathrm{d}\theta$) gives:
+
+$$\frac{\partial h}{\partial x}=\frac{b^2}{a^2+b^2}\cdot\frac{1}{b}=+\frac{b}{r^2},\qquad
+\frac{\partial h}{\partial y}=\frac{b^2}{a^2+b^2}\cdot\left(-\frac{a}{b^2}\right)=-\frac{a}{r^2}.$$
+
+Evaluating at $\hat{\vec{s}}_t^-$ gives the $1\times 4$ Jacobian and wrapped innovation:
+
+$$\mathbf{H}_t=\nabla_{\vec{s}}h(\hat{\vec{s}}_t^-)=\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\qquad
+\nu_t=\operatorname{wrap}_{\pi}\!\bigl(z_t-h(\hat{\vec{s}}_t^-)\bigr).\tag{9-15}$$
+
+Units and sign check: the first two entries carry $\mathrm{rad/m}$ and oppose standard polar $\operatorname{atan2}(y-y_0,x-x_0)$. At $(a,b)=(1,2)\ \mathrm{m}$ ($r^2=5\ \mathrm{m}^2$), stepping right increases clockwise azimuth ($\partial h/\partial x=+0.4\ \mathrm{rad/m}$) while stepping forward pulls azimuth toward $0^\circ$ ($\partial h/\partial y=-0.2\ \mathrm{rad/m}$; see Exercise [E09-10](#e09-10)).
+
+**Step 2: Polar Curvature Bias and Three Implementation Safeguards.** In reverse, fixing range at $r_0$ with $\delta\theta\sim\mathcal{N}(0,\sigma_\theta^2)$ yields $y=r_0\cos\delta\theta$ and $\mathbb{E}[y]\approx r_0(1-\sigma_\theta^2/2)<r_0$. First-order EKF drops $-\frac{1}{2}r_0\delta\theta^2$ and leaves the mean on the tangent at $r_0$, whereas the real probability cloud bends inward into a banana shape (Fig. 125(a)). At $r_0=2\ \mathrm{m}$ and $\sigma_\theta=0.4\ \mathrm{rad}$ ($\approx 22.9^\circ$), EKF predicts $2.00\ \mathrm{m}$, second-order expansion gives $1.84\ \mathrm{m}$, and exact $\mathbb{E}[y]=2e^{-0.08}\approx 1.846\ \mathrm{m}$—a $0.15\ \mathrm{m}$ EKF overestimate.
+
+When coding Eq. (9-15), keep three checks: multiply $\mathbf{H}_t$ by $180/\pi$ if measurements are in degrees; compute innovation $\nu_t$ from exact $h(\hat{\vec{s}}_t^-)$ rather than $\mathbf{H}_t\hat{\vec{s}}_t^-$; and remember $\|\mathbf{H}_t\|=1/r\to\infty$ as $r\to 0$.
+
+#### UKF: Propagating Sigma Points and Nonlinear Moments [★★ Advanced]
+
+**Step 1: 1-D Third-Order Expansion—Why Zero Derivatives Gain an Order.** The Unscented Transform (UT) represents the prior with symmetric Sigma points offset by columns of a covariance square root (Cholesky factor $\mathbf{P}=\mathbf{L}\mathbf{L}^\top$, [Chapter 0, §0.3](00_math-foundations.md#sec-0-3)), maps each point through $h$, and combines moments by weighted sum (Fig. 125(a)).
+
+For 1-D $x\sim\mathcal{N}(\mu,\sigma^2)$ and $y=g(x)=a+b(x-\mu)+c(x-\mu)^2+d(x-\mu)^3+\cdots$, Gaussian moments yield exact $\mathbb{E}[y]=a+c\sigma^2+O(\sigma^4)$ and $\operatorname{Var}(y)=b^2\sigma^2+2c^2\sigma^4+6bd\sigma^4+O(\sigma^6)$. Setting $\lambda=\alpha^2(1+\kappa)-1$, $s=\sqrt{1+\lambda}>0$, points $\chi_0=\mu,\chi_{\pm}=\mu\pm s\sigma$, mean weights $W_0^{(m)}=\lambda/(1+\lambda),W_{\pm}^{(m)}=1/[2(1+\lambda)]$, and $W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$, odd powers cancel symmetrically and $s^2=1+\lambda$ cancels the denominator:
 
 $$\begin{aligned}
-\mathbf{F}_{\mathrm{Singer}}(h)&=\begin{bmatrix}
-1&h&(e^{-\alpha_{\mathrm{s}}h}+\alpha_{\mathrm{s}}h-1)/\alpha_{\mathrm{s}}^2\\
-0&1&(1-e^{-\alpha_{\mathrm{s}}h})/\alpha_{\mathrm{s}}\\
-0&0&e^{-\alpha_{\mathrm{s}}h}
-\end{bmatrix},
+\bar{y}_{\mathrm{UT}}&=a+c\sigma^2+O(\sigma^4),\\
+S_y&=b^2\sigma^2+\bigl(1+\lambda-\alpha^2+\beta\bigr)c^2\sigma^4+2bd(1+\lambda)\sigma^4+O(\sigma^6).
 \end{aligned}$$
 
-where $\alpha_{\mathrm{s}}>0$ is the reciprocal maneuver-acceleration time constant, approaching constant acceleration as $\alpha_{\mathrm{s}}\to 0$ and reverting to constant velocity as $\alpha_{\mathrm{s}}\to\infty$.
+Unlike first-order EKF ($\bar{y}=a, S_y=b^2\sigma^2$), UKF captures curvature without derivatives, and at $\kappa=0, \beta=2$ matches the exact Gaussian variance $2c^2\sigma^4$ of any quadratic function—explaining why $\beta=2$ is standard for Gaussian priors.
 
-#### EKF: Differentiating Under Our Azimuth Convention
-
-When the state stores planar coordinates $[x,y,\dot{x},\dot{y}]^\top$ while the array measures azimuth $\theta=\operatorname{atan2}(x-x_0,y-y_0)$, a rectangular grid warps into a curved polar fan. The EKF replaces curves with straight lines locally: at one point—the prior predicted mean $\hat{\vec{s}}_t^-$—it substitutes the local tangent plane (Jacobian matrix) for the curved observation map, then applies the linear Kalman update, using multivariate first-order Taylor expansion $h(\vec{s})\approx h(\vec{s}_0)+\nabla_{\vec{s}}h(\vec{s}_0)(\vec{s}-\vec{s}_0)$, the multivariate chain rule, and $(\arctan u)'=(1+u^2)^{-1}$.
-
-Consider nonlinear observation $z_t=h(\vec{s}_t)+w_t$. Expanding $h(\vec{s}_t)$ to first order around $\hat{\vec{s}}_t^-$ and dropping second- and higher-order curvature terms yields:
+**Step 2: Multivariate $2L+1$ Sigma Points and Moment Propagation.** For an $L$-dimensional prior $(\vec{m},\mathbf{P})$, set $\lambda=\alpha^2(L+\kappa)-L$ ($L+\lambda>0$), factor $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$, and take columns $\vec{A}_i$ ($i=1,\ldots,L$; non-central weights $i=1,\ldots,2L$):
 
 $$\begin{aligned}
-h(\vec{s}_t)
-&\approx h(\hat{\vec{s}}_t^-)
-+\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-),\\
-\mathbf{H}_t
-&=\left.\frac{\partial h(\vec{s})}{\partial\vec{s}^\top}\right|_{\vec{s}=\hat{\vec{s}}_t^-}.
-\end{aligned}$$
-
-Rearranging gives approximate linear residual $z_t-h(\hat{\vec{s}}_t^-)\approx\mathbf{H}_t(\vec{s}_t-\hat{\vec{s}}_t^-)+w_t$, letting us apply Eqs. (9-5) and (9-9) directly for innovation variance $S_t=\mathbf{H}_t\mathbf{P}_t^-\mathbf{H}_t^\top+R$, gain $\mathbf{K}_t=\mathbf{P}_t^-\mathbf{H}_t^\top S_t^{-1}$, and posterior covariance.
-
-Now compute $\mathbf{H}_t$ explicitly under our azimuth convention. For array center $(x_0,y_0)$, set $a=x-x_0$, $b=y-y_0$, and $r^2=a^2+b^2>0$. With $+y$ as $0\ \mathrm{rad}$ positive clockwise toward $+x$, the radian measurement function is $h(\vec{s})=\operatorname{atan2}(a,b)$.
-
-Where $b\neq 0$, $\tan\theta=a/b$; applying $(\arctan u)'=(1+u^2)^{-1}$ with $u=a/b$ via the chain rule yields:
-
-$$\begin{aligned}
-\frac{\partial h}{\partial x}
-&=\frac{1}{1+(a/b)^2}\cdot\frac{\partial(a/b)}{\partial a}
-=\frac{b^2}{a^2+b^2}\cdot\frac{1}{b}=+\frac{b}{r^2},\\
-\frac{\partial h}{\partial y}
-&=\frac{1}{1+(a/b)^2}\cdot\frac{\partial(a/b)}{\partial b}
-=\frac{b^2}{a^2+b^2}\cdot\left(-\frac{a}{b^2}\right)
-=-\frac{a}{r^2}.
-\end{aligned}$$
-
-Total differentiation of $a=r\sin\theta, b=r\cos\theta$ ($b\,\mathrm{d}a-a\,\mathrm{d}b=r^2\,\mathrm{d}\theta$) confirms smooth extension across $b=0$ wherever $r>0$, and velocity partials vanish. Evaluating at $\hat{\vec{s}}_t^-$ gives the $1\times 4$ Jacobian and wrapped innovation:
-
-$$\begin{aligned}
-\mathbf{H}_t
-&=\nabla_{\vec{s}}h(\hat{\vec{s}}_t^-)
-=\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\\
-\nu_t
-&=\operatorname{wrap}_{\pi}\!\bigl(z_t-h(\hat{\vec{s}}_t^-)\bigr).
-\end{aligned}\tag{9-15}$$
-
-Reading units and checking signs: the first two entries of $\mathbf{H}_t$ carry units $\mathrm{rad/m}$ and have opposite signs to standard polar angle $\varphi=\operatorname{atan2}(y-y_0,x-x_0)$, whose gradient is $[-b/r^2,\ +a/r^2]$.
-
-At $(a,b)=(1,2)\ \mathrm{m}$ ($r^2=5\ \mathrm{m}^2$), moving right ($\Delta x>0$) increases clockwise azimuth ($\partial h/\partial x=+0.4\ \mathrm{rad/m}>0$), whereas moving forward ($\Delta y>0$) pulls azimuth back toward $0^\circ$ ($\partial h/\partial y=-0.2\ \mathrm{rad/m}<0$; see Exercise [E09-10](#e09-10)).
-
-**Why does curvature create a mean bias in polar-to-Cartesian conversion?** Looking in the reverse direction makes the geometry transparent: fix range at $r_0$ with zero-mean angular error $\delta\theta\sim\mathcal{N}(0,\sigma_\theta^2)$, so forward position is $y=r_0\cos\delta\theta$. Expanding $\cos\delta\theta$ to second order and taking expectations gives:
-
-$$\begin{aligned}
-\cos\delta\theta&\approx 1-\frac{\delta\theta^2}{2},\\
-\mathbb{E}[y]&=r_0\,\mathbb{E}[\cos\delta\theta]
-\approx r_0\left(1-\frac{\sigma_\theta^2}{2}\right)<r_0.
-\end{aligned}$$
-
-First-order EKF drops the quadratic curvature term $-\frac{1}{2}r_0\delta\theta^2$ and leaves the predicted $y$-mean sitting on the tangent point $r_0$. In reality, the probability cloud bends inward along the circular arc into a "banana shape," pulling its true centroid closer to the array (see Fig. 125(a) below).
-
-Take a fixed range $r_0=2\ \mathrm{m}$ and angular standard deviation $\sigma_\theta=0.4\ \mathrm{rad}$ (about $22.9^\circ$). First-order linearization gives mean $y=2.00\ \mathrm{m}$. Retaining the quadratic term gives $2(1-0.16/2)=1.84\ \mathrm{m}$, close to the exact mean $2e^{-0.08}\approx1.846\ \mathrm{m}$. The EKF overestimates the mean forward coordinate by about $0.15\ \mathrm{m}$. Each sample still lies at range $2\ \mathrm{m}$.
-
-Keep three implementation rules in mind when coding Eq. (9-15):
-
-- If the localizer outputs degrees, multiply $\mathbf{H}_t$ by $180/\pi$ ($\mathrm{deg/m}$) and express $R$ in $\mathrm{deg}^2$;
-- Use $\mathbf{H}_t$ only for $S_t=\mathbf{H}_t\mathbf{P}_t^-\mathbf{H}_t^\top+R$ and $\mathbf{K}_t$; compute innovation $\nu_t$ from exact $h(\hat{\vec{s}}_t^-)$ rather than $\mathbf{H}_t\hat{\vec{s}}_t^-$ (indeed $\mathbf{H}_t[a,b,0,0]^\top=0$);
-- As $r\to 0$, $\|\mathbf{H}_t\|=1/r\to\infty$, breaking first-order linearization, and bearing is undefined at the origin.
-
-#### UKF: Propagating Sigma Points and Nonlinear Moments
-
-The unscented transform (UT) represents the prior distribution with a small symmetric set of sigma points. Its offsets are columns of a covariance square root, so their directions depend on the chosen factorization. Pass each point through the nonlinear map, then use the weights to estimate the transformed mean and covariance, as in Fig. 125(a).
-
-Using third-order Taylor expansion, positive-definite Cholesky factorization $\mathbf{P}=\mathbf{L}\mathbf{L}^\top$ (see [Chapter 0, §0.3](00_math-foundations.md#sec-0-3)), and Gaussian central moments (zero odd moments, $\sigma^2$, and $3\sigma^4$), we can verify why UT gains an extra order of accuracy without computing a single derivative. Examine the 1-D case ($L=1$) with $x\sim\mathcal{N}(\mu,\sigma^2)$ and expand $y=g(x)$ around $\mu$:
-
-$$\begin{aligned}
-g(x)&=a+b(x-\mu)+c(x-\mu)^2+d(x-\mu)^3+\cdots
-\end{aligned}$$
-
-First find the exact mean and variance. Using zero odd central moments, second moment $\sigma^2$, and fourth moment $3\sigma^4$ in $\mathbb{E}[(y-\mathbb{E}[y])^2]$ gives:
-
-$$\begin{aligned}
-\mathbb{E}[y]&=a+c\sigma^2+O(\sigma^4),\\
-\operatorname{Var}(y)&=b^2\sigma^2
-+2c^2\sigma^4+6bd\sigma^4+O(\sigma^6).
-\end{aligned}$$
-
-Now trace how UT approximates both moments with three symmetric points. Set scaling $\lambda=\alpha^2(1+\kappa)-1$ and radius factor $s=\sqrt{1+\lambda}>0$, place $\chi_0=\mu$ and $\chi_{\pm}=\mu\pm s\sigma$, assign mean weights $W_0^{(m)}=\lambda/(1+\lambda)$ and $W_{\pm}^{(m)}=1/[2(1+\lambda)]$, and set covariance weights $W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta$ and $W_{\pm}^{(c)}=W_{\pm}^{(m)}$.
-
-Passing all three points through $g(\chi_i)$ and summing with mean weights cancels linear terms $\pm bs\sigma$ and cubic terms $\pm ds^3\sigma^3$ symmetrically, while $s^2=1+\lambda$ cancels the denominator on the quadratic term:
-
-$$\begin{aligned}
-\bar{y}_{\mathrm{UT}}
-&=W_0^{(m)}a+W_{\pm}^{(m)}
-\bigl[g(\mu+s\sigma)+g(\mu-s\sigma)\bigr]\\
-&=\frac{\lambda}{1+\lambda}a
-+\frac{2a+2c(1+\lambda)\sigma^2}{2(1+\lambda)}+O(\sigma^4)\\
-&=a+c\sigma^2+O(\sigma^4).
-\end{aligned}$$
-
-Next compute propagated variance $S_y=W_0^{(c)}\delta y_0^2+W_{\pm}^{(c)}(\delta y_+^2+\delta y_-^2)$. The centered residuals are $\delta y_0=-c\sigma^2+O(\sigma^4)$ and $\delta y_{\pm}=\pm bs\sigma+c\lambda\sigma^2\pm ds^3\sigma^3+O(\sigma^4)$ (since $s^2-1=\lambda$). Summing weighted squares simplifies the $c^2\sigma^4$ coefficient:
-
-$$\begin{aligned}
-W_0^{(c)}+\frac{\lambda^2}{1+\lambda}
-&=\frac{\lambda+\lambda^2}{1+\lambda}+1-\alpha^2+\beta
-=(1+\lambda)-\alpha^2+\beta,\\
-S_y&=b^2\sigma^2
-+\bigl(1+\lambda-\alpha^2+\beta\bigr)c^2\sigma^4\\
-&\quad+2bd(1+\lambda)\sigma^4+O(\sigma^6).
-\end{aligned}$$
-
-Compare EKF and UKF term by term: first-order EKF yields $\bar{y}_{\mathrm{EKF}}=a$ and $S_{y,\mathrm{EKF}}=b^2\sigma^2$, dropping curvature terms $c\sigma^2$ and $2c^2\sigma^4$ altogether. Without computing any derivatives, UKF matches the mean through second order (canceling cubic terms under symmetric priors too), and at standard settings $\kappa=0$ ($1+\lambda=\alpha^2$) and $\beta=2$, the $c^2\sigma^4$ coefficient equals $2$ exactly—matching the exact Gaussian variance of any quadratic map and explaining why $\beta=2$ is standard for Gaussian priors.
-
-Generalizing to an $L$-dimensional prior $(\vec{m},\mathbf{P})$, set $\lambda=\alpha^2(L+\kappa)-L$ ($L+\lambda>0$), compute Cholesky factor $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$, and use columns $\vec{A}_i$ of $\mathbf{A}$ to form $2L+1$ Sigma points and weights (offset index $i=1,\ldots,L$; non-central weights $i=1,\ldots,2L$):
-
-$$\begin{aligned}
-\vec{\chi}_0&=\vec{m},\\
-\vec{\chi}_i&=\vec{m}+\vec{A}_i,\qquad
-\vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
-W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad
-W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\\
-W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
+\vec{\chi}_0&=\vec{m},\qquad \vec{\chi}_i=\vec{m}+\vec{A}_i,\qquad \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
+W_0^{(m)}&=\frac{\lambda}{L+\lambda},\qquad W_0^{(c)}=W_0^{(m)}+1-\alpha^2+\beta,\qquad W_i^{(m)}=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 \end{aligned}\tag{9-16}$$
 
-Here $\alpha$ ($10^{-3}$–$1$) and $\kappa$ control spread radius while $\beta$ incorporates higher-order moments ($\beta=2$ for Gaussians). When $\lambda<0$, $W_0^{(m)}<0$, showing Sigma points are cubature nodes rather than probability weights. Two checks confirm exact prior-moment recovery:
+Weights sum to $1$, symmetric offsets cancel to recover $\vec{m}$, and pairwise outer products recover $\mathbf{P}$. Passing each point through $h$ gives $\vec{y}_i=h(\vec{\chi}_i)$; with $\delta\vec{y}_i=\vec{y}_i-\bar{\vec{y}}$ and $\delta\vec{s}_i=\vec{\chi}_i-\vec{m}$, Euclidean transformed moments are:
 
-1. **Prior mean**: Weights sum to $W_0^{(m)}+2L/[2(L+\lambda)]=1$, and symmetric offsets $\pm\vec{A}_i$ cancel equally, giving $\sum_{i=0}^{2L}W_i^{(m)}\vec{\chi}_i=\vec{m}$.
-2. **Prior covariance**: Central deviation $\vec{\chi}_0-\vec{m}=\vec{0}$ contributes zero outer product, while each symmetric pair contributes $2\vec{A}_i\vec{A}_i^\top$:
+$$\bar{\vec{y}}=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\qquad
+\mathbf{S}_y=\sum_{i=0}^{2L} W_i^{(c)}\delta\vec{y}_i\delta\vec{y}_i^\top,\qquad
+\mathbf{P}_{sy}=\sum_{i=0}^{2L} W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.\tag{9-17}$$
 
-    $$\begin{aligned}
-    \sum_{i=1}^L\frac{2\vec{A}_i\vec{A}_i^\top}{2(L+\lambda)}
-    &=\frac{1}{L+\lambda}\mathbf{A}\mathbf{A}^\top=\mathbf{P}.
-    \end{aligned}$$
+Setting $\mathbf{S}=\mathbf{S}_y+\mathbf{R}$ and $\mathbf{K}=\mathbf{P}_{sy}\mathbf{S}^{-1}$ gives $\vec{m}^+=\vec{m}+\mathbf{K}(\vec{z}-\bar{\vec{y}})$ and $\mathbf{P}^+=\mathbf{P}-\mathbf{K}\mathbf{S}\mathbf{K}^\top$. On $y=2\cos\theta$ ($\theta\sim\mathcal{N}(0,0.4^2)$, $\alpha=1,\kappa=0,\beta=2$), three points $0,\pm 0.4\ \mathrm{rad}$ yield $\bar y_{\mathrm{UT}}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$ versus exact $1.8462\ \mathrm{m}$, shrinking error from $0.154\ \mathrm{m}$ to $0.0041\ \mathrm{m}$.
 
-Passing each point through $h$ gives $\vec{y}_i=h(\vec{\chi}_i)$, and for Euclidean observations the transformed moments read:
+**Step 3: Negative Central Weights, 1-D Positive-Variance Check, and SR-UKF.** When $\lambda<0$, $W_0^{(m)}$ or $W_0^{(c)}$ turns negative, raising a natural fear of negative variance. Test $L=1, \alpha=0.5, \kappa=0, \beta=2$: $\lambda=-0.75$ gives $W_0^{(m)}=-3$, $W_0^{(c)}=-0.25<0$, and side weights $2$. Passing $x\sim\mathcal{N}(0,1)$ through $y=x^2$ places $\chi_0=0, \chi_{\pm}=\pm 0.5$ with outputs $y_0=0, y_{\pm}=0.25$, mean $\bar{y}=(-3)(0)+2(0.25)+2(0.25)=1.0$, and variance:
 
-$$\begin{aligned}
-\bar{\vec{y}}&=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\\
-\delta\vec{y}_i&=\vec{y}_i-\bar{\vec{y}},\qquad
-\delta\vec{s}_i=\vec{\chi}_i-\vec{m},\\
-\mathbf{S}_y&=\sum_{i=0}^{2L}
-W_i^{(c)}\delta\vec{y}_i\delta\vec{y}_i^\top,\\
-\mathbf{P}_{sy}&=\sum_{i=0}^{2L}
-W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.
-\end{aligned}\tag{9-17}$$
+$$S_y=(-0.25)(0-1)^2+2(0.25-1)^2+2(0.25-1)^2=-0.25+1.125+1.125=2.0>0.$$
 
-Setting $\mathbf{S}=\mathbf{S}_y+\mathbf{R}$ and $\mathbf{K}=\mathbf{P}_{sy}\mathbf{S}^{-1}$ then yields $\vec{m}^+=\vec{m}+\mathbf{K}(\vec{z}-\bar{\vec{y}})$ and $\mathbf{P}^+=\mathbf{P}-\mathbf{K}\mathbf{S}\mathbf{K}^\top$.
+Although the center term is $-0.25$, the two positive side terms ($+2.25$) outweigh it and recover exact $\operatorname{Var}(x^2)=2$! More generally, letting $q=L/(L+\lambda)>0$, with $\vec{\mu}_+, \mathbf{C}_+$ the unweighted mean and covariance of the $2L$ side outputs and $\vec{\Delta}=\vec{y}_0-\vec{\mu}_+$, Eq. (9-17) rearranges to $\mathbf{S}_y=q\mathbf{C}_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^\top$, which stays positive semidefinite in exact arithmetic whenever $\beta+\alpha^2\kappa/L\ge 0$.
 
-Returning to the polar cosine map $y=2\cos\theta$ ($\theta\sim\mathcal{N}(0,0.4^2)$) for a direct hand check: choosing $\alpha=1,\kappa=0,\beta=2$ ($\lambda=0$), Eq. (9-16) places three points $\chi_0=0,\chi_{\pm}=\pm 0.4\ \mathrm{rad}$ with mean weights $[0,\ 1/2,\ 1/2]$.
+Numerical danger stems instead from **tiny $\alpha$ causing floating-point cancellation** (for $L=4, \alpha=10^{-3}, \kappa=0, \beta=2$, $W_0^{(c)}\approx -999{,}996$), which can break positive definiteness and fail Cholesky. Prefer moderate $\alpha\in[0.1,1], \kappa\ge 0, \beta=2$ or use a **Square-Root UKF (SR-UKF)** that updates Cholesky factors directly with checked downdates ([van der Merwe & Wan, 2001](https://doi.org/10.1109/ICASSP.2001.940586)).
 
-Evaluating the nonlinear map gives $y_0=2$ and $y_\pm=2\cos(0.4)\approx1.8421\ \mathrm{m}$, so the unscented mean is $1.8421\ \mathrm{m}$. Against the exact expectation $1.8462\ \mathrm{m}$, the error falls from about $0.154\ \mathrm{m}$ for the tangent approximation to about $0.0041\ \mathrm{m}$.
+**Step 4: Local Unwrapping for Circular Azimuths.** Across $\pm 180^\circ$, arithmetic averaging puts $+179^\circ$ and $-179^\circ$ at $0^\circ$. Use unit-phasor mean Eq. (9-30) when all weights are nonnegative; when $W_0^{(m)}<0$ on one local arc, unwrap around $y_0=h(\vec{\chi}_0)$ via $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$ and wrap the weighted sum back to $\bar{y}$. Wrap point residuals $\delta y_i=\operatorname{wrap}_\pi(y_i-\bar{y})$, actual innovation $\operatorname{wrap}_\pi(z-\bar{y})$, and circular state residuals $\delta s_i=\operatorname{wrap}_\pi(\chi_i-m)$ alike—at $m=179^\circ$ with points $-179^\circ, 177^\circ$, wrapping both sides yields $+4\ \mathrm{deg}^2$ instead of $-356\ \mathrm{deg}^2$. See Exercise [E09-11](#e09-11) and [Julier & Uhlmann (2004)](https://doi.org/10.1109/JPROC.2003.823141).
 
-**Numerical stability and the square-root UKF.** A very small $\alpha$ can give the central covariance weight a large magnitude. At $L=4, \alpha=10^{-3}, \kappa=0, \beta=2$, we get $\lambda=-3.999996$ and $W_0^{(c)}\approx -999{,}996<0$. Large positive and negative terms can cancel in the weighted sum, amplifying floating-point error. Then $\mathbf{S}_y$ or $\mathbf{P}^+$ can lose positive definiteness and cause Cholesky factorization to fail.
+#### IMM: Interacting Mixing Before Prediction and Update [★★ Advanced]
 
-For Euclidean observations, the effect of the negative weight can be checked in exact arithmetic. Let $q=L/(L+\lambda)>0$, let $\vec{\mu}_+$ and $\mathbf C_+$ be the mean and covariance of the $2L$ equally weighted noncentral observations, and set $\vec{\Delta}=\vec y_0-\vec{\mu}_+$. Expanding Eq. (9-17) by separating the central point from the others gives $\mathbf S_y=q\mathbf C_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^{\top}$. Both terms are positive semidefinite when $\beta+\alpha^2\kappa/L\ge 0$, as in the example. $\mathbf S_y$ may still be singular when the observations lie in a lower-dimensional subspace.
+**Step 1: Spread-of-Means Covariance Law (Lemma 9-1).** Merging multiple Gaussian clouds into one ellipse must capture both internal spread and center separation. For two zero-variance point masses ($P_1=P_2=0$) of weight $0.5$ at $\pm 1^\circ$, average internal variance is $0$ yet true variance is $0.5(-1)^2+0.5(+1)^2=1\ \mathrm{deg}^2$.
 
-Moderate parameters such as $\alpha\in[0.1,1],\kappa\ge 0,\beta=2$ can reduce numerical cancellation. The **square-root UKF (SR-UKF)** propagates the Cholesky factor directly to improve numerical stability. A negative weight requires a Cholesky downdate, which must leave the matrix positive definite. [van der Merwe and Wan (2001)](https://doi.org/10.1109/ICASSP.2001.940586)
-
-With azimuths $y_i\in[-\pi,\pi)$, angles $+179^\circ$ and $-179^\circ$ both lie behind the array. Ordinary averaging gives the forward direction $0^\circ$. There are two ways to handle the observation mean in Eq. (9-17):
-
-- When all weights are nonnegative and directions cluster tightly, compute the weighted unit-phasor resultant angle via Eq. (9-30);
-- When $W_0^{(m)}<0$ and the predicted angles occupy one local arc, unwrap around $y_0=h(\vec{\chi}_0)$ via $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$, and form $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$.
-
-Use wrapped point residuals $\delta y_i=\operatorname{wrap}_{\pi}(y_i-\bar y)$ for $\mathbf S_y$ and $\mathbf P_{sy}$ with either mean. On receiving the actual angle $z$, pass the wrapped innovation $\operatorname{wrap}_{\pi}(z-\bar y)$ to the Kalman gain as well. A prediction of $+179^\circ$ and a measurement of $-179^\circ$ give a $+2^\circ$ update innovation.
-
-If the state includes a circular angle and its sigma points are clustered within a common local interval, use local angular differences for its mean and covariance. In Eq. (9-17), that state component has residual $\delta s_i=\operatorname{wrap}_{\pi}(\chi_i-m)$.
-
-With $m=179^\circ$, two equally weighted points of $-179^\circ$ and $177^\circ$ have local residuals of $+2^\circ$ and $-2^\circ$. If the sensor measures the same angle directly, wrapping residuals on both sides gives a cross-covariance of $+4\ \mathrm{deg}^2$. Wrapping the observation alone leaves a state residual of $-358^\circ$ for the first point and gives the wrong cross-covariance, $-356\ \mathrm{deg}^2$. After updating in local coordinates, map the state angle back to its principal interval.
-
-Exercise [E09-11](#e09-11) compares UT against EKF on $h(x)=x^2$: UT recovers the exact second-order variance missed by EKF, while highlighting why symmetric bimodal posteriors remain beyond any unimodal Gaussian update (see [Julier & Uhlmann, 2004](https://doi.org/10.1109/JPROC.2003.823141)).
-
-#### IMM: Interacting Mixing Before Prediction and Update
-
-Before introducing the Interacting Multiple Model (IMM) filter, let us prove one foundational lemma used in four separate places throughout this chapter: when collapsing a mixture of Gaussians into a single Gaussian, why must the merged covariance exceed the weighted average of the component covariances?
-
-**Lemma 9-1 (Spread-of-Means Covariance Law for Gaussian Mixtures).**
-
-*Geometric intuition*: Describing several tight point clouds with one combined ellipse captures both how wide each cloud is internally and how far apart the cloud centers sit from one another.
-
-*Minimal 1-D toy example*: Take two zero-variance point masses ($P_1=P_2=0$) with equal weights $0.5, 0.5$ at $-1^\circ$ and $+1^\circ$. Their mixture mean is $\bar{m}=0^\circ$ and average internal variance is $0$, yet the true mixture variance is $0.5(-1-0)^2+0.5(+1-0)^2=1\ \mathrm{deg}^2$—coming entirely from the separation between their means.
-
-*Four-line law-of-total-covariance proof*: Let discrete index $I$ select component $i$ with weight $w_i\ge 0$ ($\sum_i w_i=1$), and conditioned on $I=i$, let $\vec{x}$ have mean $\vec{m}_i$ and covariance $\mathbf{P}_i$. Writing $\bar{\vec{m}}=\sum_i w_i\vec{m}_i$, $\vec{\delta}_i=\vec{m}_i-\bar{\vec{m}}$, and splitting $\vec{x}-\bar{\vec{m}}=(\vec{x}-\vec{m}_i)+\vec{\delta}_i$:
+Let index $I$ pick component $i$ with probability $w_i$ ($\sum_i w_i=1$) and conditional moments $(\vec{m}_i,\mathbf{P}_i)$. Writing $\bar{\vec{m}}=\sum_i w_i\vec{m}_i$, $\vec{\delta}_i=\vec{m}_i-\bar{\vec{m}}$, and $\vec{x}-\bar{\vec{m}}=(\vec{x}-\vec{m}_i)+\vec{\delta}_i$, cross-terms vanish since $\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]=\vec{0}$:
 
 $$\begin{aligned}
 \bar{\mathbf{P}}
-&=\mathbb{E}\bigl[(\vec{x}-\bar{\vec{m}})(\vec{x}-\bar{\vec{m}})^\top\bigr]\\
-&=\sum_i w_i\,\mathbb{E}\Bigl[\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)\\
-&\qquad\quad\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)^\top\Bigm| I=i\Bigr]\\
-&=\sum_i w_i\Bigl(\underbrace{\mathbb{E}[(\vec{x}-\vec{m}_i)(\vec{x}-\vec{m}_i)^\top\mid I=i]}_{\mathbf{P}_i}\\
-&\quad +\underbrace{\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]}_{\vec{0}}\vec{\delta}_i^\top\\
-&\quad +\vec{\delta}_i\underbrace{\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]^\top}_{\vec{0}^\top}
-+\vec{\delta}_i\vec{\delta}_i^\top\Bigr)\\
+&=\sum_i w_i\,\mathbb{E}\Bigl[\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)^\top\Bigm| I=i\Bigr]\\
 &=\sum_i w_i\bigl(\mathbf{P}_i+\vec{\delta}_i\vec{\delta}_i^\top\bigr).
 \end{aligned}\tag{9-18}$$
 
-*Degenerate limit and boundary*: Both cross-terms vanish identically because $\mathbb{E}[\vec{x}-\vec{m}_i\mid I=i]=\vec{0}$, and when all component means coincide ($\vec{\delta}_i=\vec{0}$), Eq. (9-18) reduces to simple covariance averaging. Note that moment matching preserves only the first two moments; if component modes are widely separated, a single Gaussian also puts mass in the empty valley between peaks. We invoke Lemma 9-1 directly in **IMM interacting mixing (Eq. (9-19)), IMM overall fusion (Eq. (9-22)), JPDA moment matching (Eq. (9-32)), and GM-PHD component merging (§9.3.2)**.
+This collapses to simple averaging when $\vec{\delta}_i=\vec{0}$, while placing mass in the valley if modes are far apart. We invoke Lemma 9-1 directly in **IMM mixing Eq. (9-19), IMM fusion Eq. (9-22), JPDA Eq. (9-32), and GM-PHD merging (§9.3.2)**.
 
-Turning to maneuvering indoor speakers: talkers often stand still for minutes, walk briskly to a whiteboard, and stop again. A low-noise model lags behind sudden motion, while a high-noise model jitters at rest. The Interacting Multiple Model (IMM; [Blom & Bar-Shalom, 1988, *IEEE TAC* 33(8):780–783](https://doi.org/10.1109/9.1299)) runs $M$ parallel kinematic modes linked by a Markov chain.
-
-The word *Interacting* separates IMM from post-hoc averaging of independent filters. **Before** each frame's kinematic prediction starts, each candidate target mode $j$ performs a **backward traceback**: "Given that the source is in mode $j$ this frame, how likely did it arrive from each old mode $1,\ldots,M$?" Blending the old posteriors with those traceback probabilities forms a consistent starting point for mode $j$.
-
-Using a discrete one-step Markov transition matrix $T_{ij}=P(m_t=j\mid m_{t-1}=i)$, the law of total probability, and conditional Bayes inversion makes this step exact. Let all $M$ modes share one state space and coordinate frame, using $\hat{\vec{s}}$ uniformly for model-conditioned state means: denote mode $i$'s previous posterior probability, mean, and covariance by $\mu_i=P(m_{t-1}=i\mid\mathbf{Z}_{1:t-1})$, $\hat{\vec{s}}_i$, and $\mathbf{P}_i$ ($\sum_{i=1}^M\mu_i=1$). Row-stochastic transition probabilities $T_{ij}$ depend only on the previous mode and are conditionally independent of $\mathbf{Z}_{1:t-1}$.
-
-For any reachable new mode $j$ ($c_j>0$), Bayes' rule and total probability yield the **backward mixing probabilities** $\mu_{i|j}$:
+**Step 2: Backward Mixing and Mode Probability Updates.** Indoor speakers alternate between standing and brisk walking. The Interacting Multiple Model (IMM; [Blom & Bar-Shalom, 1988, *IEEE TAC* 33(8):780–783](https://doi.org/10.1109/9.1299)) runs $M$ parallel modes linked by Markov transition matrix $T_{ij}=P(m_t=j\mid m_{t-1}=i)$. Before prediction, each target mode $j$ normalizes joint path weights $[\mu_i T_{ij}]$ **column-wise** into backward weights $\mu_{i|j}$ and invokes Lemma 9-1 to mix its initial state $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$:
 
 $$\begin{aligned}
-c_j&=P(m_t=j\mid\mathbf{Z}_{1:t-1})
-=\sum_{k=1}^{M}\mu_k T_{kj},\\
-\mu_{i|j}&=P(m_{t-1}=i\mid m_t=j,\mathbf{Z}_{1:t-1})\\
-&=\frac{P(m_t=j\mid m_{t-1}=i,\mathbf{Z}_{1:t-1})\,
-P(m_{t-1}=i\mid\mathbf{Z}_{1:t-1})}{P(m_t=j\mid\mathbf{Z}_{1:t-1})}
-=\frac{\mu_i T_{ij}}{c_j}.
-\end{aligned}$$
-
-Reading every term: $\mu_i T_{ij}$ is the joint probability of sitting in mode $i$ last frame and switching to mode $j$ this frame, summing down column $j$ gives predicted mode prior $c_j$, and **normalizing matrix $[\mu_i T_{ij}]$ column-wise** gives mixing weights $\mu_{i|j}$ summing to $1$ (also written $\omega_{i|j}$ in some references). Invoking Lemma 9-1 (Eq. (9-18)) with weights $\mu_{i|j}$ builds mode $j$'s mixed initial state $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$:
-
-$$\begin{aligned}
-c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
-\mu_{i|j}&=\frac{\mu_i T_{ij}}{c_j},\\
-\hat{\vec{s}}_j^0&=\sum_{i=1}^{M}\mu_{i|j}\hat{\vec{s}}_i,\\
-\vec{\delta}_{ij}&=\hat{\vec{s}}_i-\hat{\vec{s}}_j^0,\\
-\mathbf{P}_j^0&=\sum_{i=1}^{M}\mu_{i|j}
-\bigl(\mathbf{P}_i+\vec{\delta}_{ij}\vec{\delta}_{ij}^\top\bigr).
+c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\qquad \mu_{i|j}=\frac{\mu_i T_{ij}}{c_j},\\
+\hat{\vec{s}}_j^0&=\sum_{i=1}^{M}\mu_{i|j}\hat{\vec{s}}_i,\qquad
+\vec{\delta}_{ij}=\hat{\vec{s}}_i-\hat{\vec{s}}_j^0,\qquad
+\mathbf{P}_j^0=\sum_{i=1}^{M}\mu_{i|j}\bigl(\mathbf{P}_i+\vec{\delta}_{ij}\vec{\delta}_{ij}^\top\bigr).
 \end{aligned}\tag{9-19}$$
 
-The last line is a direct instance of Lemma 9-1 (Eq. (9-18)): even when each old mode has tiny internal variance, separated mode means widen transition uncertainty honestly.
-
-Filter $j$ then predicts and updates independently from $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$ to produce updated mode posterior $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$ and predictive observation density $L_j=p(\vec{z}_t\mid m_t=j,\mathbf{Z}_{1:t-1})$, updating mode probabilities via Bayes' rule:
+Filter $j$ predicts and updates independently to yield $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$ and predictive observation density $L_j=p(\vec{z}_t\mid m_t=j,\mathbf{Z}_{1:t-1})$, updating mode probabilities by Bayes' rule:
 
 $$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$
 
-Verify this on two modes (1 static, 2 constant velocity) with previous weights $\mu_1=0.8,\mu_2=0.2$ and transition matrix $T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$. The four joint paths are $1\to 1:0.72$, $2\to 1:0.04$, $1\to 2:0.08$, and $2\to 2:0.16$; summing columns gives $c_1=0.76$ and $c_2=0.24$.
+Two-mode check (1 static, 2 CV): with $\vec{\mu}=[0.8,0.2]$ and $T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$, path weights $0.72,0.04,0.08,0.16$ sum column-wise to $c_1=0.76, c_2=0.24$, giving backward weights $(18/19,1/19)\approx(0.947,0.053)$ for Mode 1 and $(1/3,2/3)$ for Mode 2 (full rational arithmetic in Exercise [E09-09](#e09-09)). Keep $\mathbf{T}$ matched to hop duration, embed unequal state dimensions before mixing, and unwrap azimuths locally.
 
-Normalizing each column yields backward mixing weights $(18/19,\ 1/19)\approx(0.947,\ 0.053)$ for Mode 1 and $(1/3,\ 2/3)$ for Mode 2—so even though static Mode 1 held $80\%$ weight last frame, once the source enters Mode 2, a full $1/3$ weight comes from a newly accelerating static branch (full rational arithmetic with spread of means in Exercise [E09-09](#e09-09)).
+#### Mode Likelihood Normalization, Coasting Through Dropouts, and Bias Boundaries in IMM [★★ Advanced]
 
-In deployment, keep three points in view: $\mathbf{T}$ couples tightly to hop length ($0.95$ self-transition at $10\ \mathrm{ms}$ implies a $10\times$ shorter dwell time than at $100\ \mathrm{ms}$); modes of different dimensions must embed into a common state vector before mixing; and circular azimuths should be unwrapped locally first.
+In Eq. (9-20), $L_j$ must be the **full normalized density including its prefactor**, evaluated stably in the log domain via log-sum-exp:
 
-#### Mode Likelihood Normalization, Coasting Through Dropouts, and Bias Boundaries in IMM
+$$\ell_j=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad
+\ln a_j=\ln c_j+\ell_j,\qquad
+\mu_j^+=\exp\!\Bigl(\ln a_j-\ln\sum_k a_k\Bigr).\tag{9-21}$$
 
-When evaluating Eq. (9-20), $L_j$ **must be the full normalized probability density including its prefactor**. For scalar Gaussian innovations, evaluate stably in the log domain via log-sum-exp:
+The prefactor $-\frac{1}{2}\ln(2\pi S_j)$ penalizes overly wide high-variance modes so the tighter stationary mode reclaims weight at $\nu_j=0$. A second call to Lemma 9-1 then outputs the overall fused estimate:
 
-$$\begin{aligned}
-\ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\\
-\ln a_j&=\ln c_j+\ell_j,\qquad b=\ln\sum_k a_k,\\
-\mu_j^+&=\exp(\ln a_j-b).
-\end{aligned}\tag{9-21}$$
+$$\bar{\vec{s}}=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\qquad
+\vec{\delta}_j=\hat{\vec{s}}_j^+-\bar{\vec{s}},\qquad
+\bar{\mathbf{P}}=\sum_{j=1}^{M}\mu_j^+\bigl(\mathbf{P}_j^++\vec{\delta}_j\vec{\delta}_j^\top\bigr).\tag{9-22}$$
 
-The quadratic term penalizes large residuals, while $-\frac{1}{2}\ln(2\pi S_j)$ penalizes overly wide high-variance modes. Comparing raw $\nu_j^2$ or NIS $\nu_j^2/S_j$ alone favors high-noise modes indefinitely; keeping the full density lets the tighter stationary mode peak higher at $\nu_1=\nu_2=0$ and naturally reclaim weight once motion stops.
-
-Downstream consumers then receive an overall fused state and covariance via a second call to Lemma 9-1 (Eq. (9-18)), combining updated mode probabilities $\mu_j^+$ with updated mode posteriors $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$:
-
-$$\begin{aligned}
-\bar{\vec{s}}&=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\\
-\vec{\delta}_j&=\hat{\vec{s}}_j^+-\bar{\vec{s}},\\
-\bar{\mathbf{P}}&=\sum_{j=1}^{M}\mu_j^+
-\bigl(\mathbf{P}_j^++\vec{\delta}_j\vec{\delta}_j^\top\bigr).
-\end{aligned}\tag{9-22}$$
-
-During speech-pause dropouts, no likelihood $L_j$ exists (avoid fabricating $\nu_j=0$ as fake stationary evidence), yet the Markov chain still advances: execute Eq. (9-19) mixing and prediction, update $\vec{\mu}^+=\vec{\mu}\mathbf{T}$, and keep spread-of-means terms in Eq. (9-22) (see Exercise [E09-18](#e09-18)). Remember also that mode weights gauge relative fit only within the preset bank and cannot distinguish a fixed $3^\circ$ mounting bias from actual movement.
+During speech pauses, skip $L_j$, propagate $\vec{\mu}^+=\vec{\mu}\mathbf{T}$ alongside Eq. (9-19) mixing and prediction, and retain spread-of-means terms in Eq. (9-22) (Exercise [E09-18](#e09-18)). Note that mode weights judge relative fit only within the bank and cannot separate a fixed mounting bias from motion.
 
 ![Figure 125: EKF vs. UKF under polar nonlinear transformation and the four-stage IMM interacting-mixing loop](../figures_en/fig125_ekf_ukf_imm_tracking.png)
 
-*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$. The EKF ellipse has semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$. Angular sigma points predict a mean forward coordinate $y$ of about $1.84\ \mathrm{m}$, close to the analytic value of $1.85\ \mathrm{m}$. (b) The four stages of an IMM update.*
+*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$: EKF ellipse semiaxes are $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$, while angular sigma points predict mean $y\approx 1.84\ \mathrm{m}$ near the analytic $1.85\ \mathrm{m}$. (b) The four-stage IMM loop.*
 
-Figure 125 brings together both main threads of §9.2.3—nonlinear moment propagation and motion-mode switching:
+Figure 125 connects both threads of §9.2.3: **Panel (a)** contrasts the tangent-linearized EKF ellipse center against the analytic star and curved UKF centroid; **Panel (b)** links Eqs. (9-19)–(9-22) into a closed cycle of backward mixing, parallel filtering, full-density mode reweighting, and Lemma 9-1 fusion.
 
-- **Figure 125(a).** Compare the center of the dashed ellipse with the star marking the analytic mean. The EKF linearizes along a tangent and overestimates the mean forward coordinate. The UKF maps symmetric points through the curved function to approximate the center of the bent cloud.
-- **Panel (b) (Four-stage IMM interacting-mixing loop)**: Links Eqs. (9-19)–(9-22) into one closed per-frame cycle: (1) mix initial states with backward Bayes weights $\mu_{i|j}$ (Eq. (9-19)); (2) run each mode's KF, EKF, or UKF prediction and update independently; (3) update mode probabilities $\mu_j^+$ using full normalized innovation densities (Eqs. (9-20)–(9-21)); and (4) fuse the overall estimate $(\bar{\vec{s}},\bar{\mathbf{P}})$ via Lemma 9-1 (Eq. (9-22)).
+#### 3-D Directions: Known Pose, Tangent Planes, and Spherical Distributions [★★★ Specialized]
 
-#### 3-D Directions: Known Pose, Tangent Planes, and Spherical Distributions
+**Step 1: Pose Rotation and Tangent-Plane Projection.** For 3-D tracking on mobile devices or robots, state which coordinate frame hosts the unit look vector (unknown ego-pose enters Acoustic SLAM; [Evers & Naylor, 2018](https://doi.org/10.1109/TASLP.2018.2828321)). With azimuth $\theta$ clockwise from $+y$ toward $+x$, elevation $\phi_{\mathrm{el}}$ upward toward $+z$, and known rotation $\mathbf{R}_{\mathrm{WA}}\in\mathrm{SO}(3)$:
 
-For 3-D tracking on mobile devices or robots, specify first which coordinate frame hosts the unit look vector. When a robot jointly estimates unknown ego-pose alongside a source map, the task extends to Acoustic SLAM (see [Evers & Naylor, 2018](https://doi.org/10.1109/TASLP.2018.2828321)).
+$$\vec{u}_{\mathrm{A}}=\begin{bmatrix}\cos\phi_{\mathrm{el}}\sin\theta\\\cos\phi_{\mathrm{el}}\cos\theta\\\sin\phi_{\mathrm{el}}\end{bmatrix},\qquad
+\vec{u}_{\mathrm{W}}=\mathbf{R}_{\mathrm{WA}}\vec{u}_{\mathrm{A}}.\tag{9-23}$$
 
-With horizontal azimuth $\theta$ positive clockwise from $+y$ toward $+x$ and elevation $\phi_{\mathrm{el}}$ positive upward toward $+z$ (in radians), known rotation $\mathbf{R}_{\mathrm{WA}}\in\mathrm{SO}(3)$ transforms the array-local look vector (pointing from array to source) into world coordinates:
+Normalizing a nonzero 3-D vector $\vec{v}$ ($r=\|\vec{v}\|_2$) to $\vec{u}=\vec{v}/r$ via the quotient rule gives the orthogonal tangent-plane Jacobian ($\mathbf{J}\vec{u}=\vec{0}$ removes radial perturbations):
 
-$$\begin{aligned}
-\vec{u}_{\mathrm{A}}&=\begin{bmatrix}
-\cos\phi_{\mathrm{el}}\sin\theta\\
-\cos\phi_{\mathrm{el}}\cos\theta\\
-\sin\phi_{\mathrm{el}}
-\end{bmatrix},\\
-\vec{u}_{\mathrm{W}}&=\mathbf{R}_{\mathrm{WA}}\vec{u}_{\mathrm{A}}.
-\end{aligned}\tag{9-23}$$
+$$\mathrm{d}\vec{u}=\mathbf{J}\,\mathrm{d}\vec{v},\qquad
+\mathbf{J}=\frac{\mathbf{I}-\vec{u}\vec{u}^\top}{r},\qquad
+\mathbf{C}_u\approx\mathbf{J}\mathbf{C}_v\mathbf{J}^\top.\tag{9-24}$$
 
-Whenever an intermediate filter produces a nonzero 3-D vector $\vec{v}$ ($r=\|\vec{v}\|_2$) normalized to $\vec{u}=\vec{v}/r$, the quotient rule $\mathrm{d}(\vec{v}/r)=(\mathrm{d}\vec{v}-\vec{u}\,\mathrm{d}r)/r$ (with $\mathrm{d}r=\vec{u}^\top\mathrm{d}\vec{v}$) gives the orthogonal tangent-plane projection Jacobian and covariance:
+**Step 2: Polar Singularities and Conjugate vMF Updating.** Two spherical traps deserve care: at zenith/nadir ($\phi_{\mathrm{el}}=\pm 90^\circ$), $\vec{u}=[0,0,\pm 1]^\top$ stays smooth while $\theta$ becomes undefined; second, writing $\beta=\phi_{\mathrm{el}}$, the solid-angle area element ($\mathrm{sr}$) shrinks toward the poles as $\cos\beta$:
 
-$$\begin{aligned}
-\mathrm{d}\vec{u}&=\mathbf{J}\,\mathrm{d}\vec{v},\\
-\mathbf{J}&=\frac{\mathbf{I}-\vec{u}\vec{u}^\top}{r},\\
-\mathbf{C}_u&\approx\mathbf{J}\mathbf{C}_v\mathbf{J}^\top.
-\end{aligned}\tag{9-24}$$
+$$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$
 
-Because $\mathbf{J}\vec{u}=\vec{0}$, radial perturbations are removed cleanly and uncertainty lives on the 2-D tangent plane perpendicular to $\vec{u}$.
+Equal weights on equispaced lat–lon grids inflate polar density by $1/\cos 80^\circ\approx 5.76\times$ at $\phi_{\mathrm{el}}=80^\circ$. Defined on $\mathbb{S}^2$ solid-angle measure, the **von Mises–Fisher (vMF) distribution** avoids polar singularities (denoting mean direction $\vec{m}=\vec{\mu}_{\mathrm{vMF}}$ and concentration $k=\kappa_{\mathrm{vMF}}\ge 0$ to distinguish from $\mu_j$ and clutter $\kappa_t$):
 
-Two spherical pitfalls merit care:
+$$f(\vec{u};\vec{m},k)=C(k)e^{k\vec{m}^\top\vec{u}},\qquad
+C(k)=\frac{k}{4\pi\sinh k}\ (k>0),\qquad C(0)=\frac{1}{4\pi}.\tag{9-26}$$
 
-1. **Zenith and nadir singularities**: At $\phi_{\mathrm{el}}=\pm 90^\circ$, $\vec{u}=[0,0,\pm 1]^\top$ remains smooth and well-defined while azimuth $\theta$ becomes undefined; avoid averaging noisy $\operatorname{atan2}$ angles near the poles.
-2. **Solid-angle measure and conjugate vMF updating**: Writing $\beta=\phi_{\mathrm{el}}$, differentiating Eq. (9-23) gives the solid-angle area element (in steradians $\mathrm{sr}$):
+Multiplying prior $\mathrm{vMF}(\vec{m}_0,k_0)$ by directional likelihood $\propto\exp(k_y\vec{y}^\top\vec{u})$ yields the closed-form conjugate posterior ($k_+>0$):
 
-    $$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$
+$$\vec{\eta}^+=k_0\vec{m}_0+k_y\vec{y},\qquad
+k_+=\|\vec{\eta}^+\|_2,\qquad \vec{m}_+=\vec{\eta}^+/k_+,\tag{9-27}$$
 
-    Patch area shrinks toward the poles as $\cos\beta$, so equal weights on equispaced lat–lon grids over-concentrate probability near the poles (by $1/\cos 80^\circ\approx 5.76\times$ at $\phi_{\mathrm{el}}=80^\circ$). Defined with respect to solid-angle measure on $\mathbb{S}^2$, the **von Mises–Fisher (vMF) distribution** eliminates polar singularities; here we denote unit mean direction by $\vec{m}=\vec{\mu}_{\mathrm{vMF}}$ and concentration by $k=\kappa_{\mathrm{vMF}}\ge 0$ (distinct from mode weights $\mu_j$ and clutter intensity $\kappa_t$):
-
-    $$\begin{aligned}
-    f(\vec{u};\vec{m},k)&=C(k)e^{k\vec{m}^\top\vec{u}},\\
-    C(k)&=\frac{k}{4\pi\sinh k}\quad(k>0),\qquad C(0)=\frac{1}{4\pi}.
-    \end{aligned}\tag{9-26}$$
-
-    Multiplying prior $\mathrm{vMF}(\vec{m}_0,k_0)$ by directional likelihood $\propto\exp(k_y\vec{y}^\top\vec{u})$ combines exponents into $(k_0\vec{m}_0+k_y\vec{y})^\top\vec{u}$, yielding the closed-form conjugate posterior (for $k_+>0$):
-
-    $$\begin{aligned}
-    \vec{\eta}^+&=k_0\vec{m}_0+k_y\vec{y},\\
-    k_+&=\|\vec{\eta}^+\|_2,\qquad \vec{m}_+=\vec{\eta}^+/k_+.
-    \end{aligned}\tag{9-27}$$
-
-    Its Euclidean expectation is $\mathbb{E}[\vec{u}]=A(k_+)\vec{m}_+$ with $A(k)=\coth k-1/k<1$ (see [Traa & Smaragdis, 2014](https://www.mit.edu/~paris/pubs/traa-mlsp2014.pdf) and Exercise [E09-20](#e09-20)).
+with Euclidean expectation $\mathbb{E}[\vec{u}]=A(k_+)\vec{m}_+$ and $A(k)=\coth k-1/k<1$ ([Traa & Smaragdis, 2014](https://www.mit.edu/~paris/pubs/traa-mlsp2014.pdf); Exercise [E09-20](#e09-20)).
 
 <a name="sec-9-2-4"></a>
 
@@ -941,101 +717,39 @@ $$\begin{aligned}
 
 The localizer outputs $\theta^{\mathrm{obs}}=31^\circ$ with Gaussian measurement std $\sigma=5^\circ$ ($\sigma^2=25\ \mathrm{deg}^2$).
 
-**Step 1: Unnormalized likelihood weights.** Common equal prior weights and Gaussian prefactor $(2\pi\sigma^2)^{-1/2}$ cancel upon normalization, leaving:
+**Steps 1–2: Likelihood Weighting and Normalization.** Common equal prior weights and Gaussian prefactor $(2\pi\sigma^2)^{-1/2}$ cancel upon normalization, leaving $\tilde{w}_i=\exp\!\bigl(-(x_i-31)^2/50\bigr)$. Dividing by $\sum_{i=1}^{10}\tilde{w}_i\approx 7.8359$ produces normalized weights $w_i$ and cumulative sums $C_i=\sum_{j=1}^i w_j$ for Step 5 (unrounded weights sum strictly to $1$):
 
-$$\begin{aligned}
-\tilde{w}_i&=\exp\!\bigl(-(x_i-\theta^{\mathrm{obs}})^2/(2\sigma^2)\bigr)
-=\exp\!\bigl(-(x_i-31)^2/50\bigr).
-\end{aligned}$$
+| Particle $i$ | Angle $x_i$ ($\mathrm{deg}$) | $(x_i-31)^2$ | Unnormalized $\tilde{w}_i$ | Normalized $w_i$ | Cumulative $C_i$ |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 25 | 36 | 0.4868 | 0.0621 | 0.0621 |
+| 2 | 27 | 16 | 0.7261 | 0.0927 | 0.1548 |
+| 3 | 28 | 9 | 0.8353 | 0.1066 | 0.2614 |
+| 4 | 30 | 1 | 0.9802 | 0.1251 | 0.3865 |
+| 5 | 30 | 1 | 0.9802 | 0.1251 | 0.5116 |
+| 6 | 31 | 0 | 1.0000 | 0.1276 | 0.6392 |
+| 7 | 32 | 1 | 0.9802 | 0.1251 | 0.7643 |
+| 8 | 33 | 4 | 0.9231 | 0.1178 | 0.8821 |
+| 9 | 35 | 16 | 0.7261 | 0.0927 | 0.9747 |
+| 10 | 40 | 81 | 0.1979 | 0.0253 | 1.0000 |
 
-Tabulating squared deviations and kernels (four decimals):
+Particle $10$ at $40^\circ$ is a **far prior candidate** (not a measurement outlier) whose weight drops to $0.0253$.
 
-| Particle $x_i$ ($\mathrm{deg}$) | $(x_i-31)^2$ | $\tilde{w}_i=\exp(-(x_i-31)^2/50)$ |
-|---|---|---|
-| 25 | 36 | $\exp(-0.72)=0.4868$ |
-| 27 | 16 | $\exp(-0.32)=0.7261$ |
-| 28 | 9 | $\exp(-0.18)=0.8353$ |
-| 30 | 1 | $\exp(-0.02)=0.9802$ |
-| 30 | 1 | $\exp(-0.02)=0.9802$ |
-| 31 | 0 | $\exp(0)=1.0000$ |
-| 32 | 1 | $\exp(-0.02)=0.9802$ |
-| 33 | 4 | $\exp(-0.08)=0.9231$ |
-| 35 | 16 | $\exp(-0.32)=0.7261$ |
-| 40 | 81 | $\exp(-1.62)=0.1979$ |
-
-Summing all ten values gives:
-
-$$\begin{aligned}
-\sum_{i=1}^{10}\tilde{w}_i
-&\approx 0.4868+0.7261+0.8353+0.9802+0.9802\\
-&\quad+1.0000+0.9802+0.9231+0.7261+0.1979
-=7.8359.
-\end{aligned}$$
-
-**Step 2: Weight normalization.** Dividing each entry by $7.8359$ yields $w_i=\tilde{w}_i/\sum_{j=1}^{10}\tilde{w}_j$:
-
-| Particle Index $i$ | Angle $x_i$ ($\mathrm{deg}$) | Normalized Weight $w_i$ |
-|---|---|---|
-| 1 | 25 | 0.0621 |
-| 2 | 27 | 0.0927 |
-| 3 | 28 | 0.1066 |
-| 4 | 30 | 0.1251 |
-| 5 | 30 | 0.1251 |
-| 6 | 31 | 0.1276 |
-| 7 | 32 | 0.1251 |
-| 8 | 33 | 0.1178 |
-| 9 | 35 | 0.0927 |
-| 10 | 40 | 0.0253 |
-
-Unrounded weights sum strictly to $1$ (the displayed $1.0001$ reflects rounding). Particle $10$ at $40^\circ$ is a **far prior candidate** (not a measurement outlier) whose weight drops to $0.0253$.
-
-**Step 3: Effective sample size $N_{\mathrm{eff}}$.** Multiplying likelihoods without resampling eventually collapses almost all weights onto one or two particles (**weight degeneracy**). Effective Sample Size (ESS, $N_{\mathrm{eff}}$) tracks active diversity:
+**Step 3: Effective sample size $N_{\mathrm{eff}}$.** Multiplying likelihoods without resampling eventually collapses weights onto one or two particles (**weight degeneracy**). Effective Sample Size (ESS, $N_{\mathrm{eff}}$) tracks active diversity:
 
 $$N_{\mathrm{eff}}=\frac{1}{\sum_i w_i^2}.\tag{9-29}$$
 
-With $\sum_{i=1}^{10}w_i^2\approx 0.1101$, we obtain
+With $\sum_{i=1}^{10}w_i^2\approx 0.1101$, $N_{\mathrm{eff}}\approx 9.08$ (ranging from $1$ for one dominant particle to $N=10$ for uniform weights). Practical filters resample only when $N_{\mathrm{eff}}<N_{\mathrm{th}}$ (often $N/2$).
 
-$$\begin{aligned}
-N_{\mathrm{eff}}
-&=\frac{1}{\sum_{i=1}^{10}w_i^2}
-\approx\frac{1}{0.1101}\approx 9.08.
-\end{aligned}$$
+**Step 4: Extract posterior mean before resampling.** Weighted averaging inside the narrow $25^\circ$–$40^\circ$ sector yields $\hat{\theta}=\sum_{i=1}^{10}w_i x_i\approx 30.65^\circ$, pulling the prior mean $31.10^\circ$ toward $31^\circ$. Always extract point estimates **before** resampling, since resampling adds random duplication jitter and resets weights to $1/N$.
 
-At the extremes, uniform weights $w_i=1/N$ give $N_{\mathrm{eff}}=N=10$, while a single weight-$1$ particle gives $N_{\mathrm{eff}}=1$. Practical filters resample only when $N_{\mathrm{eff}}<N_{\mathrm{th}}$ (often $N/2$) to limit Monte Carlo variance and sample impoverishment.
+**Step 5: Systematic Resampling via an "equispaced comb."** Although $N_{\mathrm{eff}}\approx 9.08>5$ would normally skip resampling, we run one pass to trace index selection. Partition $[0,1)$ into $[C_{i-1},C_i)$ ($C_0=0$), draw **one** offset $u_0\sim\mathcal{U}[0,1/N)$, and place comb teeth at $u_k=u_0+(k-1)/N$ ($k=1,\ldots,N$) to pick each ancestor $i$ satisfying $C_{i-1}\le u_k<C_i$, resetting all weights to $1/N$.
 
-**Step 4: Extract posterior mean before resampling.** Because particles sit inside the narrow $25^\circ$–$40^\circ$ sector, weighted arithmetic averaging applies directly:
+Drawing $u_0=0.0637$ places teeth at $0.0637,0.1637,\ldots,0.9637$, producing equal-weight particles $(27,28,30,30,30,31,32,32,33,35)$ while dropping $25^\circ$ and $40^\circ$. Highest-weight particle $31^\circ$ ($0.1276>0.1$) is guaranteed at least one tooth, reflecting systematic resampling's unbiased expectation ($\mathbb{E}[n_i]=Nw_i$) with copy counts bounded within $\pm 1$.
 
-$$\begin{aligned}
-\hat{\theta}&=\sum_{i=1}^{10}w_i\,x_i\\
-&=0.0621\times 25+0.0927\times 27+0.1066\times 28\\
-&\quad+0.1251\times 30+\cdots+0.0253\times 40
-\approx 30.65^\circ,
-\end{aligned}$$
+**Two Classic Particle-Filter Counterexamples: Degeneracy and Impoverishment.**
 
-pulling the prior mean $31.10^\circ$ smoothly to $30.65^\circ$. Always extract point estimates **before** resampling: resampling adds random duplication jitter and resets all weights to $1/N$, so stale pre-resampling weights should not be multiplied back onto resampled particles.
-
-**Step 5: Systematic Resampling via an "equispaced comb."** Although $N_{\mathrm{eff}}\approx 9.08>5$ would normally skip resampling, we run one pass to trace index selection.
-
-Partition $[0,1)$ into $N$ half-open intervals $[C_{i-1},C_i)$ via cumulative sums $C_i=\sum_{j=1}^i w_j$ ($C_0=0$), draw **one** offset $u_0\sim\mathcal{U}[0,1/N)$, and place $N$ comb teeth at
-
-$$u_k=u_0+\frac{k-1}{N},\qquad k=1,2,\ldots,N.$$
-
-Each tooth $u_k$ picks the unique index $i$ with $C_{i-1}\le u_k<C_i$ (matching `searchsorted(..., side="right")`), resetting all new weights to $1/N$:
-
-| Particle Index $i$ | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Cumulative Sum $C_i$ | 0.0621 | 0.1548 | 0.2614 | 0.3865 | 0.5116 |
-| **Particle Index $i$** | **6** | **7** | **8** | **9** | **10** |
-| Cumulative Sum $C_i$ | 0.6392 | 0.7643 | 0.8821 | 0.9747 | 1.0000 |
-
-Drawing $u_0=0.0637$ places teeth at $0.0637,0.1637,\ldots,0.9637$: tooth 1 selects bin 2 ($27^\circ$); teeth 3–4 land in bin 4 (two copies of $30^\circ$, plus tooth 5 for three $30^\circ$ copies); teeth 7–8 land in bin 7 (two copies of $32^\circ$); while narrow bins 1 ($25^\circ$) and 10 ($40^\circ$) are eliminated. The resampled equal-weight set is:
-
-$$\begin{aligned}
-(x'_1,\ldots,x'_5)&=(27,28,30,30,30),\\
-(x'_6,\ldots,x'_{10})&=(31,32,32,33,35).
-\end{aligned}$$
-
-Notice that highest-weight particle $31^\circ$ (width $0.1276>0.1$) is guaranteed at least one tooth and gets one here—reflecting systematic resampling's unbiased expectation ($\mathbb{E}[n_i]=Nw_i$) with copy counts bounded within $\pm 1$. Process noise on the next frame then spreads duplicated particles apart to prevent **sample impoverishment**.
+- **Counterexample A (Repeated updates without resampling $\to$ weight degeneracy)**: Take three fixed particles at $(29^\circ,30^\circ,31^\circ)$ with uniform weights $[1/3,1/3,1/3]$ observing $z_t=30^\circ$ ($\sigma=1^\circ$) repeatedly. Single-frame likelihood ratios are $[e^{-0.5},1,e^{-0.5}]$; after $5$ frames without resampling, normalized weights shrink to $[0.0705,0.8590,0.0705]$ ($N_{\mathrm{eff}}\approx 1.34$), and after $10$ frames the center particle holds $98.7\%$ of all mass ($N_{\mathrm{eff}}\approx 1.03$).
+- **Counterexample B (Zero process noise after resampling $\to$ sample impoverishment)**: If resampling copies all $N$ particles onto $30^\circ$ and the next propagation step adds zero process noise, particles stay locked at $30^\circ$ forever even if the speaker moves to $35^\circ$. Despite uniform weights ($N_{\mathrm{eff}}=N$), tracking has completely failed; injecting process noise restores diversity.
 
 #### Circular Mean, Resampling, and Outliers Are Distinct Problems
 
@@ -1063,17 +777,16 @@ Figure 21 illustrates how a "Gaussian target + uniform clutter" mixture likeliho
 - **Particle filter settings**: $N=200$ particles, $0.1$ uniform clutter weight, and per-frame process noise stds of $1^\circ$ (angle) and $0.25^\circ/\mathrm{frame}$ (velocity);
 - **Blind initialization and finite-sector fold-back**: Frame $0$ scatters particles uniformly across $[0^\circ,120^\circ]$; to represent a wall-mounted finite search domain, particles crossing $0^\circ$ or $120^\circ$ fold specularly back inside the sector.
 
-![Figure 21: Acoustic source tracking illustration](../figures_en/fig21_tracking.png)
+![Figure 21: Single-target particle-filter acoustic tracking and effective sample size monitoring](../figures_en/fig21_tracking.png)
 
-Walking through the three panels of Fig. 21:
+Walking through both panels of Fig. 21:
 
-- **Panel (a) (Trajectory, outlier rejection, and dropout coasting)**: Gray dots show raw readings with wall-reflection outliers; the dashed red posterior mean hugs the black sine curve because the $0.1$ clutter floor absorbs far outliers without collapsing the main cluster. Across the shaded 10-frame dropout (frames 48–57, descending from $83.51^\circ$ to $66.26^\circ$), the red curve coasts smoothly downward-right (from $84.88^\circ$ to $76.70^\circ$) on pre-pause velocity inertia before reconverging at frame 58. Orange ticks mark resampling instants; note that the purple-cross legend label for $\ge 5\%$ boundary-reflected particles refers strictly to particles folding back at the $0^\circ/120^\circ$ search-sector endpoints, distinct from acoustic wall-reflection spurious-peak particles.
-- **Panel (b) (Effective sample size $N_{\mathrm{eff}}$)**: Aligned horizontally with (a), plotting pre-resampling $N_{\mathrm{eff}}$ from Eq. (9-29) against threshold $N/2=100$. At frame $0$, uniform initialization collapses onto $z_0$ and triggers immediate resampling; across frames 48–57, no likelihoods enter, so weights stay frozen at their frame-47 values and $N_{\mathrm{eff}}$ holds flat near $169.0$. Avoid reading high $N_{\mathrm{eff}}$ during a dropout as "high confidence"—it merely reflects zero new weight differentiation while spatial spread widens every frame.
-- **Panel (c) (Multi-target PHD intensity bridge to §9.3)**: Plotting azimuth ($-90^\circ$ to $+90^\circ$) versus Probability Hypothesis Density (PHD) intensity (expected targets per degree), two Gaussian peaks at $-25^\circ$ (std $4^\circ$) and $+40^\circ$ (std $5^\circ$) atop a faint clutter floor integrate to an exact expected count of $2$. This bridges naturally into §9.3: when two speakers talk simultaneously, forcing all particles into one mean lands in the empty gap between them, whereas PHD propagates an intensity curve whose area equals expected speaker count and whose peaks locate each speaker.
+- **Panel (a) (Trajectory, outlier rejection, and dropout coasting)**: Gray dots show raw readings with $20\%$ wall-reflection outliers; the dashed red posterior mean hugs the black sine curve because the $0.1$ clutter floor absorbs far outliers without pulling the main cluster away. Across the shaded 10-frame dropout (frames 48–57, descending from $83.51^\circ$ to $66.26^\circ$), the red curve coasts smoothly downward-right (from $84.88^\circ$ to $76.70^\circ$) on pre-pause velocity inertia before reconverging at frame 58; orange ticks mark resampling instants triggered whenever $N_{\mathrm{eff}}<N/2$.
+- **Panel (b) (Pre-resampling effective sample size $N_{\mathrm{eff}}$)**: Aligned horizontally with (a), plotting $N_{\mathrm{eff}}$ from Eq. (9-29) against threshold $N/2=100$. Uniform initialization at frame $0$ and clutter bursts drive $N_{\mathrm{eff}}$ below $100$ and trigger resampling. Across frames 48–57, weights stay frozen at their frame-47 values and $N_{\mathrm{eff}}$ holds flat near $169.0$—do not mistake high dropout $N_{\mathrm{eff}}$ for high confidence, as spatial spread widens every frame. When multiple speakers talk simultaneously, forcing all particles into one mean lands in the empty gap between them; Fig. 156(a) in §9.3 shows how PHD intensity represents both speaker count and bearings together.
 
 #### Executable Single-Target Interfaces and Safeguards
 
-[`codes/chapters/ch09/core/tracking.py`](../codes/chapters/ch09/core/tracking.py) implements constant-velocity filter `ConstantVelocityKalman`, $[-180^\circ,180^\circ)$ circular wrapping, systematic resampling, and circular particle filter `CircularParticleFilter`, runnable via `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines`.
+The [Chapter 9 core tracking module](../codes/chapters/ch09/core/tracking.py) implements constant-velocity filter `ConstantVelocityKalman`, $[-180^\circ,180^\circ)$ circular wrapping, systematic resampling, and circular particle filter `CircularParticleFilter`, runnable via `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines`.
 
 Four API contracts mirror our derivations directly:
 
@@ -1115,276 +828,133 @@ Before running hand numbers, Fig. 105 contrasts the three geometric building blo
 
 ![Figure 105: Multi-target Mahalanobis gating ellipses, Hungarian hard assignment, and JPDA soft association weights](../figures_en/fig105_multitarget_gating_jpda.png)
 
-In Figure 105(a), the Mahalanobis gates retain candidates satisfying $d_1^2<\gamma$ or $d_2^2<\gamma$ for the respective track. Distant clutter is discarded before assignment.
+In Figure 105(a), the Mahalanobis gates retain candidates satisfying $d_1^2<\gamma_G$ or $d_2^2<\gamma_G$ (abbreviated as $\gamma$ on the plot) for the respective track. Distant clutter is discarded before assignment.
 
 In panel (b), the two gates overlap and share measurements $z_1,z_2$. A Hungarian assignment selects one mutually exclusive pairing. JPDA sums joint-event probabilities to obtain marginal weights such as $0.72/0.28$. The spread between the candidate updated means contributes to the track's uncertainty.
 
 #### GNN and the Augmented Hungarian Cost Matrix
 
-Once each track's Mahalanobis validation ellipse $d_{ij}^2=\vec{\nu}_{ij}^\top\mathbf{S}_{ij}^{-1}\vec{\nu}_{ij}$ (Eq. (9-11)) filters out distant clutter, running greedy sequential Nearest Neighbour (NN) in track-index order lets an earlier track grab a nearby detection and steal the only feasible measurement from an adjacent track. **Global Nearest Neighbour (GNN)** instead applies linear bipartite assignment via the Hungarian algorithm ([Appendix C, §18.5.3](18_appendix-advanced-math.md#sec-18-5-3)) to find a single one-to-one assignment with minimum total cost across all tracks jointly.
+Once each track's Mahalanobis validation ellipse $d_{ij}^2=\vec{\nu}_{ij}^\top\mathbf{S}_{ij}^{-1}\vec{\nu}_{ij}$ (Eq. (9-11)) filters out distant clutter, greedy sequential Nearest Neighbour (NN) lets an earlier track steal the only feasible measurement from an adjacent track. **Global Nearest Neighbour (GNN)** instead applies linear bipartite assignment via the Hungarian algorithm ([Appendix C, §18.5.3](18_appendix-advanced-math.md#sec-18-5-3)) to find a globally minimum-cost one-to-one assignment.
 
-Suppose $T$ active tracks face $m$ measurements under Mahalanobis gate threshold $\gamma_G$. Because pauses or masking can leave a track genuinely undetected, we should not force it onto distant clutter. Concatenate the $T\times m$ gated measurement cost block $\mathbf{C}_{\mathrm{obs}}$ on the left with a $T\times T$ diagonal **missed-detection block** $\mathbf{C}_{\mathrm{miss}}$ on the right to form the $T\times(m+T)$ **augmented cost matrix** $\mathbf{C}_{\mathrm{aug}}$:
+Suppose $T$ active tracks face $m$ measurements under Mahalanobis gate threshold $\gamma_G$ (subscript $G$ keeps the gate distinct from TBD temperature $\zeta$, PHD birth intensity $\gamma_{\mathrm{b},t}$, and GOSPA matching set $\mathcal{M}$). Concatenating the $T\times m$ gated measurement block $\mathbf{C}_{\mathrm{obs}}$ with a $T\times T$ diagonal **missed-detection block** $\mathbf{C}_{\mathrm{miss}}$ forms $\mathbf{C}_{\mathrm{aug}}=[\mathbf{C}_{\mathrm{obs}}\ \ \mathbf{C}_{\mathrm{miss}}]$:
 
-$$\begin{aligned}
-\mathbf{C}_{\mathrm{aug}}
-&=\begin{bmatrix}
-\mathbf{C}_{\mathrm{obs}} & \mathbf{C}_{\mathrm{miss}}
-\end{bmatrix},\\
-(\mathbf{C}_{\mathrm{obs}})_{ij}
-&=\begin{cases}
-d_{ij}^2,& d_{ij}^2\le\gamma_G,\\
-+\infty,& d_{ij}^2>\gamma_G,
-\end{cases}
-\qquad
-(\mathbf{C}_{\mathrm{miss}})_{ik}
-=\begin{cases}
-\gamma_G,& k=i,\\
-+\infty,& k\neq i.
-\end{cases}
-\end{aligned}$$
+$$(\mathbf{C}_{\mathrm{obs}})_{ij}=\begin{cases}d_{ij}^2,& d_{ij}^2\le\gamma_G,\\+\infty,& d_{ij}^2>\gamma_G,\end{cases}\qquad
+(\mathbf{C}_{\mathrm{miss}})_{ik}=\begin{cases}\gamma_G,& k=i,\\+\infty,& k\neq i.\end{cases}$$
 
-Reading each block: entry $(i,j)$ of the left block holds the dimensionless squared Mahalanobis distance (or negative log-likelihood cost) for pairing track $i$ with measurement $j$, setting $+\infty$ outside the gate to forbid invalid matches. Column $i$ of the right block is track $i$'s dedicated dummy missed-detection column, carrying gate penalty $\gamma_G$ on the diagonal and $+\infty$ off-diagonal so no other track can claim it.
+Entry $(i,j)$ of the left block holds the squared Mahalanobis distance (setting $+\infty$ outside the gate), while column $i$ of the right block is track $i$'s dedicated miss column carrying penalty $\gamma_G$ on the diagonal and $+\infty$ off-diagonal. Running the Hungarian algorithm solves $\min\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ in $O(\max(T,m)^3)$ time; if all pairing costs equal $1$ and the miss penalty is $9$, both complete assignments tie at $2$ and costs alone cannot establish identity.
 
-Running the Hungarian algorithm on $\mathbf{C}_{\mathrm{aug}}$ finds a one-to-one assignment minimizing $\sum_{i=1}^T(\mathbf{C}_{\mathrm{aug}})_{i,\pi(i)}$ in $O(\max(T,m)^3)$ time after pruning infeasible edges.
+Test a two-track, two-detection example with $\gamma_G=9$ and $\mathbf{C}_{\mathrm{obs}}=\begin{bmatrix}0&8\\8&+\infty\end{bmatrix}$, forming $\mathbf{C}_{\mathrm{aug}}=\begin{bmatrix}0&8&9&+\infty\\8&+\infty&+\infty&9\end{bmatrix}$. Matching both tracks costs $8+8=16$, whereas matching Track 1 to $z_1$ and leaving Track 2 missed costs only $0+9=9<16$. Thus minimum total cost does not always maximize match count first—cardinality priority needs a two-stage pass or miss penalty $>T\gamma_G$. The [Stone Soup](https://github.com/dstl/Stone-Soup) neighbor-association module separates `NearestNeighbour` from `GlobalNearestNeighbour` explicitly (see [Spatial & Tracking Research Notes](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#tracking-upstream-audit)).
 
-For two tracks and two observations with every pairing cost equal to $1$ and a miss penalty of $9$, both complete assignments cost $2$. The solver can return either, and the costs alone cannot establish identity.
+Failure boundary: GNN emits a hard $0/1$ decision every frame. Inside an overlap zone like Fig. 105(a)–(b), slight measurement noise can flip hard pairings abruptly while each Kalman update shrinks covariance as if pairing were certain, creating overconfidence. Retaining honest attribution uncertainty motivates soft **JPDA** below.
 
-Consider a concrete two-track, two-detection example with gate $\gamma_G=9$ and gated cost block $\mathbf{C}_{\mathrm{obs}}=\begin{bmatrix}0&8\\8&+\infty\end{bmatrix}$, forming the $2\times 4$ augmented matrix:
+**Three-frame association worked example.** Let two constant-velocity tracks predict azimuths across frames $t=1,2,3$ at Track A: $20^\circ,30^\circ,40^\circ$ and Track B: $60^\circ,50^\circ,40^\circ$, observing $Z_1=\{22^\circ,58^\circ\}$, $Z_2=\{15^\circ,31^\circ,48^\circ\}$, and $Z_3=\{39^\circ,41^\circ\}$ with independent zero-mean Gaussian residuals ($\sigma=3^\circ, S=9\ \mathrm{deg}^2$):
 
-$$\begin{aligned}
-\mathbf{C}_{\mathrm{aug}}
-&=\begin{bmatrix}
-0 & 8 & 9 & +\infty\\
-8 & +\infty & +\infty & 9
-\end{bmatrix}.
-\end{aligned}$$
+- **Frame 1 (well separated)**: Straight pairing (A$\to 22^\circ$, B$\to 58^\circ$) has squared residual sum $2^2+(-2)^2=8$ (likelihood $\propto e^{-8/18}\approx 0.641$), while swapped residuals reach $\pm 38^\circ$, normalizing straight pairing to $1.0000$.
+- **Frame 3 (exact crossing)**: Both tracks predict $40^\circ$; straight and swapped pairings tie at squared sum $2$, giving equal posterior $0.5$ each—single-frame geometry cannot tell who is who.
+- **Frame 2 (clutter peak at $15^\circ$)**: With three detections for two tracks, exact posteriors require detection probability $p_D$ and Poisson clutter spatial density $\lambda_{\mathrm{c}}$.
 
-Compare both feasible solutions: matching both tracks (Track 1$\to z_2$, Track 2$\to z_1$) costs $8+8=16$, whereas one match plus one miss (Track 1$\to z_1$, Track 2$\to$ miss) costs only $0+9=9<16$. Thus minimum total cost is not always equivalent to maximizing match count first—prioritizing match cardinality needs a two-stage pass (maximize cardinality first, then minimize cost, or raise the miss penalty above $T\gamma_G$). Greedy NN likewise lets Track 1 take $z_1$ and leave Track 2 missed; [Stone Soup](https://github.com/dstl/Stone-Soup) (`neighbour.py`, pinned in [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)) separates `NearestNeighbour` from `GlobalNearestNeighbour` explicitly.
+#### JPDA: Joint Probabilistic Data Association [★★ Advanced]
 
-Failure boundary: GNN emits a hard $0/1$ decision every frame. Inside an overlap zone like Fig. 105(a)–(b), slight measurement noise can flip hard pairings abruptly between straight and swapped assignments while each Kalman update still shrinks covariance as if pairing were certain, creating overconfidence. Retaining honest attribution uncertainty across crossings motivates soft **JPDA** below.
+Scoring measurements independently per track creates contradictions such as two tracks simultaneously claiming the same peak with $90\%$ probability. **Joint Probabilistic Data Association (JPDA)** instead enumerates every valid one-to-one **joint association event** $A$ (at most one measurement per track and one track per measurement), computes each global posterior $P(A\mid\mathbf{Z}_t)$, and sums probabilities over all events containing pair $(i,j)$ to obtain marginal weight $\beta_{ij}$.
 
-**Three-frame association worked example.** Let two constant-velocity tracks predict azimuths across frames $t=1,2,3$ at Track A: $20^\circ,30^\circ,40^\circ$ and Track B: $60^\circ,50^\circ,40^\circ$, while the localizer emits $Z_1=\{22^\circ,58^\circ\}$, $Z_2=\{15^\circ,31^\circ,48^\circ\}$, and $Z_3=\{39^\circ,41^\circ\}$.
+Suppose $T$ active tracks face $\mathbf{Z}_t=\{\vec{z}_1,\ldots,\vec{z}_m\}$. In event $A$, $d=|A|\in\{0,\ldots,\min(T,m)\}$ tracks are detected, $T-d$ are missed, and the remaining $m_{\mathrm{c}}=m-d$ unassigned measurements come from uniform Poisson clutter of spatial density $\lambda_{\mathrm{c}}$ with expected count $\Lambda=\lambda_{\mathrm{c}}V$ (or $\kappa(\vec{z}_j)$ if non-uniform).
 
-Assume independent zero-mean Gaussian prediction residuals with std $\sigma=3^\circ$ (innovation variance $S=\sigma^2=9\ \mathrm{deg}^2$). Inspect Frames 1 and 3 first under zero misses, zero clutter, and equal priors:
+The pre-cancellation joint likelihood multiplies three factors:
 
-- **Frame 1 (well separated)**: Straight pairing (A$\to 22^\circ$, B$\to 58^\circ$) has squared residual sum $2^2+(-2)^2=8$ and likelihood $\propto e^{-8/18}\approx 0.641$; swapped pairing has residuals $\pm 38^\circ$ and likelihood $\propto e^{-2888/18}$, normalizing straight pairing to $1.0000$.
-- **Frame 3 (exact crossing)**: Both tracks predict $40^\circ$; (A$\to 39^\circ$, B$\to 41^\circ$) and (A$\to 41^\circ$, B$\to 39^\circ$) tie with squared sum $2$ and likelihood $\propto e^{-2/18}\approx 0.895$. Each global event and each single-track marginal equals $0.5$—single-frame geometry cannot tell who is who.
-- **Frame 2 (clutter peak at $15^\circ$ mixed in)**: With three detections for two tracks, residual sums alone cannot weigh clutter versus a missed track; exact posteriors require detection probability $p_D$ and Poisson clutter spatial density $\lambda_{\mathrm{c}}$.
+- The $d$ detected tracks contribute $p_D^d\prod_{(i,j)\in A}\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})$;
+- The $T-d$ missed tracks contribute $(1-p_D)^{T-d}$;
+- The $m_{\mathrm{c}}$ clutter points multiply unordered Poisson count probability $e^{-\Lambda}\Lambda^{m_{\mathrm{c}}}/m_{\mathrm{c}}!$, spatial densities $(\lambda_{\mathrm{c}}/\Lambda)^{m_{\mathrm{c}}}$, and $m_{\mathrm{c}}!$. **Why multiply by $m_{\mathrm{c}}!$?** Because the localizer emits an ordered list of $m_{\mathrm{c}}$ slots $(\vec{z}_{j_1},\ldots,\vec{z}_{j_{m_{\mathrm{c}}}})$; placing $m_{\mathrm{c}}$ unordered clutter points into those indexed slots admits $m_{\mathrm{c}}!$ equally likely permutations, canceling the Poisson $m_{\mathrm{c}}!$ and $\Lambda^{m_{\mathrm{c}}}$ to leave $e^{-\Lambda}\lambda_{\mathrm{c}}^{m-d}$.
 
-#### JPDA: Joint Probabilistic Data Association
-
-Inside a crossing zone, scoring measurements independently per track creates contradictions such as two tracks simultaneously claiming the same peak with $90\%$ probability. **Joint Probabilistic Data Association (JPDA)** instead enumerates every valid one-to-one **joint association event** $A$ across the whole scene (at most one measurement per track and at most one track per measurement), computes each global posterior $P(A\mid\mathbf{Z}_t)$ from the Poisson clutter law $P(K=k)=e^{-\Lambda}\Lambda^k/k!$ and Bayes normalization, and sums probabilities over all events containing pair $(i,j)$ to obtain marginal weight $\beta_{ij}$.
-
-Suppose there are $T$ active tracks and measurement set $\mathbf{Z}_t=\{\vec{z}_1,\ldots,\vec{z}_m\}$. In a valid one-to-one joint event $A$, $d=|A|\in\{0,\ldots,\min(T,m)\}$ tracks are detected, $T-d$ tracks are missed, and the remaining $m_{\mathrm{c}}=m-d$ unassigned measurements come from uniform Poisson clutter of spatial density $\lambda_{\mathrm{c}}$ with expected count $\Lambda=\lambda_{\mathrm{c}}V$ (replace $\lambda_{\mathrm{c}}$ with spatial intensity $\kappa(\vec{z}_j)$ for non-uniform clutter).
-
-Assemble the three factors of the pre-cancellation joint likelihood:
-
-1. The $d$ detected tracks each generate a measurement with probability $p_D$ and Gaussian innovation density, giving $p_D^d\prod_{(i,j)\in A}\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})$;
-2. The remaining $T-d$ missed tracks contribute the miss factor $(1-p_D)^{T-d}$;
-3. The $m_{\mathrm{c}}$ clutter points multiply Poisson count probability $e^{-\Lambda}\Lambda^{m_{\mathrm{c}}}/m_{\mathrm{c}}!$, independent spatial densities $(\lambda_{\mathrm{c}}/\Lambda)^{m_{\mathrm{c}}}$, and $m_{\mathrm{c}}!$ unlabeled permutations; both $m_{\mathrm{c}}!$ and $\Lambda^{m_{\mathrm{c}}}$ cancel cleanly, leaving $e^{-\Lambda}\lambda_{\mathrm{c}}^{m-d}$.
-
-Multiplying all three factors produces the pre-cancellation joint likelihood:
+Canceling the event-independent all-clutter product $e^{-\Lambda}\lambda_{\mathrm{c}}^m$ upon normalization gives the **general $T$-track joint event weight** $L(A)$ and **marginal association probabilities** $\beta_{ij}$:
 
 $$\begin{aligned}
-p(\mathbf{Z}_t,A\mid\Theta)
-&\propto (1-p_D)^{T-d}\,e^{-\Lambda}\lambda_{\mathrm{c}}^{m-d}
-\prod_{(i,j)\in A}
-p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij}).
-\end{aligned}$$
-
-Writing $\lambda_{\mathrm{c}}^{m-d}=\lambda_{\mathrm{c}}^m/\lambda_{\mathrm{c}}^d$, the event-independent all-clutter product $e^{-\Lambda}\lambda_{\mathrm{c}}^m$ cancels between numerator and denominator upon normalization, giving the **general $T$-track joint association event weight** $L(A)$ and event posterior:
-
-$$\begin{aligned}
-L(A)&=(1-p_D)^{T-d}
-\prod_{(i,j)\in A}
-\frac{p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})}
-{\lambda_{\mathrm{c}}},\\
-P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
+L(A)&=(1-p_D)^{T-d}\prod_{(i,j)\in A}\frac{p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})}{\lambda_{\mathrm{c}}},\qquad
+P(A\mid\mathbf{Z}_t)=\frac{L(A)}{\sum_{A'}L(A')},\\
+\beta_{ij}&=\sum_{A:\,(i,j)\in A}P(A\mid\mathbf{Z}_t),\qquad \beta_{i0}=1-\sum_{j=1}^{m}\beta_{ij}.
 \end{aligned}\tag{9-31}$$
 
-Summing over all mutually exclusive valid events containing pair $(i,j)$ then gives the **marginal association probability** $\beta_{ij}$ for track $i$ and measurement $j$, along with missed-detection marginal $\beta_{i0}$:
+Remember that $L(A)$ weights an **entire multi-target joint event $A$**: moving one detection from clutter to a track multiplies by dimensionless ratio $p_D\mathcal{N}(\cdot)/\lambda_{\mathrm{c}}$.
 
-$$\begin{aligned}
-\beta_{ij}&=\sum_{A:\,(i,j)\in A}P(A\mid\mathbf{Z}_t),\\
-\beta_{i0}&=1-\sum_{j=1}^{m}\beta_{ij}.
-\end{aligned}$$
+Walk through all $7$ valid events for $T=2, m=2$ with $p_D=0.8$ and density ratios $\ell_{11}=\ell_{22}=5, \ell_{12}=\ell_{21}=1$. Equation (9-31) gives double-detection weights $16$ and $0.64$, single-detection weights $0.8, 0.8, 0.16, 0.16$, and all-miss weight $0.04$, summing exactly to $18.60$. Marginalizing Track 1 yields $\beta_{11}=28/31\approx 0.9032$, $\beta_{12}=4/93\approx 0.0430$, and $\beta_{10}=5/93\approx 0.0538$, summing to $1$.
 
-Reading every term: $T$ is total active track count, $d=|A|$ is detected track count in event $A$, and $T-d$ is missed count. Here $\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})$ is track $i$'s predictive Gaussian density at $\vec{z}_j$ and $\lambda_{\mathrm{c}}$ is clutter density per unit measurement volume (or $\kappa(\vec{z}_j)$ if non-uniform); both share identical physical units so their ratio is dimensionless.
+Returning to **Frame 2 with clutter** ($T=2, m=3$, $p_D=0.9$, $\lambda_{\mathrm{c}}=0.01\ \mathrm{deg}^{-1}$, $g(z\mid\theta)=(3\sqrt{2\pi})^{-1}\exp[-(z-\theta)^2/18]$): Track A ($30^\circ\to 31^\circ$) yields ratio $12.579$ and Track B ($50^\circ\to 48^\circ$) yields $10.648$.
 
-Keep in mind that $L(A)$ weights an **entire multi-target joint event $A$**, not a single track: assigning a measurement to a track instead of clutter gains one factor of $p_D$ times target density and removes one factor of clutter density.
+All $4^2-3=13$ valid events sum to $\approx 110.600$, led by "A$\to 31^\circ$, B$\to 48^\circ$" ($108.499$, weight $0.9810$), "A$\to 31^\circ$, B missed" ($1.132$, $0.0102$), and "A missed, B$\to 48^\circ$" ($0.958$, $0.0087$). Summing marginals gives A$\to 31^\circ\approx 0.9912$ and B$\to 48^\circ\approx 0.9897$, letting clutter absorb $15^\circ$; for larger scenes, cluster gates first and keep only top-$K$ events.
 
-First walk through all $7$ valid events and exact marginals for $T=2$ tracks and $m=2$ detections: take $p_D=0.8$ ($1-p_D=0.2$) and dimensionless signal-to-clutter density ratios $\ell_{ij}=\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})/\lambda_{\mathrm{c}}$ with straight $\ell_{11}=\ell_{22}=5$ and cross $\ell_{12}=\ell_{21}=1$. Evaluating $L(A)$ via Eq. (9-31):
+#### Post-Association Mean and Covariance Moment Matching [★★ Advanced]
 
-- Two double-detection events ($d=2,T-d=0$): straight $A_1=\{(1,1),(2,2)\}$ has weight $(0.8\times 5)^2=16$; cross $A_2=\{(1,2),(2,1)\}$ has weight $(0.8\times 1)^2=0.64$;
-- Four single-detection events ($d=1,T-d=1$): $A_3=\{(1,1)\}$ and $A_4=\{(2,2)\}$ each carry $0.2\times 4=0.8$; $A_5=\{(1,2)\}$ and $A_6=\{(2,1)\}$ each carry $0.2\times 0.8=0.16$;
-- One all-missed event ($d=0,T-d=2$): $A_7=\varnothing$ carries $0.2^2=0.04$.
+Given single-track marginals $\beta_j$ ($\sum_j\beta_j=1$, $j=0$ for miss), JPDA invokes **Lemma 9-1 (Eq. (9-18))** to collapse conditioned posteriors $\mathcal{N}(\vec{m}_j,\mathbf{P}_j)$ into one Gaussian, adding the **association spread-of-means term** $\sum_j\beta_j\vec{\delta}_j\vec{\delta}_j^\top$:
 
-All seven weights sum to exactly $16+0.64+0.8+0.8+0.16+0.16+0.04=18.60$. Marginalizing for Track 1 yields $\beta_{11}=(16+0.8)/18.6=28/31\approx 0.9032$, $\beta_{12}=(0.64+0.16)/18.6=4/93\approx 0.0430$, and $\beta_{10}=(0.8+0.16+0.04)/18.6=5/93\approx 0.0538$, summing identically to $1$ (Track 2 is symmetric).
+$$\bar{\vec{m}}=\sum_j\beta_j\vec{m}_j,\qquad
+\vec{\delta}_j=\vec{m}_j-\bar{\vec{m}},\qquad
+\bar{\mathbf{P}}=\sum_j\beta_j\bigl(\mathbf{P}_j+\vec{\delta}_j\vec{\delta}_j^\top\bigr).\tag{9-32}$$
 
-Now return to **Frame 2 with clutter** in our three-frame example ($T=2,m=3$): set $p_D=0.9$, $\lambda_{\mathrm{c}}=0.01\ \mathrm{deg}^{-1}$, and $g(z\mid\theta)=(3\sqrt{2\pi})^{-1}\exp[-(z-\theta)^2/18]$. Converting to radians scales numerator and denominator equally by $180/\pi$, leaving probabilities invariant (with finite gating, scale $p_D$ by gate probability $P_G$ and renormalize truncated densities):
+Check a 1-D scalar track (prior mean $0$, variance $4$, $R=1$, gain $K=0.8$) facing equal-weight ($\beta_1=\beta_2=0.5$) readings $\pm 2$: conditioned means are $\pm 1.6$ with variance $0.8$, so Eq. (9-32) yields $0.8+0.5(-1.6)^2+0.5(+1.6)^2=3.36$, whereas pre-averaging readings to $0$ misreports $0.8$ ([Fortmann et al., 1983, §II](https://doi.org/10.1109/JOE.1983.1145560); Exercise [E09-23](#e09-23)). Collapsing to one Gaussian every frame can still pull crossing tracks together (**track coalescence**).
 
-- Track A ($30^\circ$) with $31^\circ$ yields $g(31\mid 30)/\lambda_{\mathrm{c}}\approx 12.579$;
-- Track B ($50^\circ$) with $48^\circ$ yields $g(48\mid 50)/\lambda_{\mathrm{c}}\approx 10.648$;
-- The three dominant event weights are: "A$\to 31^\circ$, B$\to 48^\circ$" ($15^\circ$ clutter) $=0.9^2\times 12.579\times 10.648\approx 108.499$; "A$\to 31^\circ$, B missed" $=0.9\times 0.1\times 12.579\approx 1.132$; and "A missed, B$\to 48^\circ$" $=0.1\times 0.9\times 10.648\approx 0.958$.
-
-Choosing from "miss + 3 measurements" for each of two tracks minus $3$ same-measurement collisions yields $4^2-3=13$ valid joint events summing to $\approx 110.600$. The top three normalize to $0.9810$, $0.0102$, and $0.0087$, while the remaining ten total $\approx 0.0001$.
-
-Summing probabilities over valid events containing each pairing gives the marginal association probabilities: A$\to 31^\circ$ is $\approx 0.9912$, B$\to 48^\circ$ is $\approx 0.9897$, and the $15^\circ$ outlier is absorbed almost completely by clutter. Always obtain single-track marginals by summing over mutually exclusive joint events rather than applying independent per-track `softmax`; because exhaustive enumeration grows combinatorially with $T$ and $m$, practical trackers first partition gates into clusters and keep only the top-$K$ dominant events.
-
-#### Post-Association Mean and Covariance Moment Matching
-
-Given single-track marginal probabilities $\beta_j$ ($\sum_j\beta_j=1$, with $j=0$ for missed detection), JPDA invokes **Lemma 9-1 (Eq. (9-18))** to collapse the conditioned Kalman posteriors $\mathcal{N}(\vec{m}_j,\mathbf{P}_j)$ back into a single Gaussian:
-
-$$\begin{aligned}
-\bar{\vec{m}}&=\sum_j\beta_j\vec{m}_j,\\
-\vec{\delta}_j&=\vec{m}_j-\bar{\vec{m}},\\
-\bar{\mathbf{P}}&=\sum_j\beta_j
-\bigl(\mathbf{P}_j+\vec{\delta}_j\vec{\delta}_j^\top\bigr).
-\end{aligned}\tag{9-32}$$
-
-By Lemma 9-1 (Eq. (9-18)), $\bar{\mathbf{P}}$ automatically adds the positive-semidefinite **association spread-of-means term** $\sum_j\beta_j\vec{\delta}_j\vec{\delta}_j^\top$ onto the weighted conditional covariances.
-
-Consider a 1-D scalar track with prior mean $0$, variance $4$, and $R=1$ (gain $K=0.8$) facing equal-weight ($\beta_1=\beta_2=0.5$) symmetric measurements at $-2$ and $+2$: conditioned posteriors have means $\pm 1.6$ and variance $0.8$ each, so Eq. (9-32) gives true variance $0.8+0.5(-1.6)^2+0.5(+1.6)^2=3.36$. Averaging the readings to $0$ before running a plain KF reports an overconfident variance of $0.8$, dropping $2.56$ of association uncertainty (see [Fortmann et al., 1983, §II](https://doi.org/10.1109/JOE.1983.1145560) and Exercise [E09-23](#e09-23)).
-
-Precisely because JPDA merges hypotheses into unimodal Gaussians every frame, crossing tracks share middle detections and pull toward each other (**track coalescence**), so soft association alone cannot guarantee identity continuity across crossings.
-
-#### Multi-Frame Hypotheses, Labels, and Track-Before-Detect
+#### Multi-Frame Hypotheses, Labels, and Track-Before-Detect [★★★ Specialized]
 
 Three advanced paradigms tackle the Frame 3 crossing ambiguity:
 
-- **Multiple Hypothesis Tracking (MHT), minimal two-frame tree, and pruning**: Rather than merging immediately at Frame 3, MHT retains competing history branches in parallel and defers pruning until later frames separate cleanly ([Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)). Extending Frame 3 to Frame 4 with $Z_4=\{50^\circ,30^\circ\}$ and track velocities $+10^\circ/\mathrm{frame}$ and $-10^\circ/\mathrm{frame}$:
-    - **Frame 3 fork (exact tie)**: Splits into $H_1$ (A$\to 41^\circ$, B$\to 39^\circ$) and $H_2$ (A$\to 39^\circ$, B$\to 41^\circ$) with equal single-frame log-likelihoods;
-    - **Frame 4 scoring (still tied in this symmetric test case)**: Each branch must propagate its updated angle, velocity, and covariance. In a simplified mental arithmetic test keeping velocities $\pm 10^\circ/\mathrm{frame}$ from the assigned Frame 3 angles, $H_1$ predicts $(51^\circ,29^\circ)$ and $H_2$ predicts $(49^\circ,31^\circ)$—both incur squared residual sum $2\ \mathrm{deg}^2$ against $(50^\circ,30^\circ)$ and stay tied. MHT preserves the window to wait for disambiguating evidence, while decisive pruning requires cumulative likelihood separation or voice/visual cues.
+- **Multiple Hypothesis Tracking (MHT)—Frame 3 fork, Frame 4 maneuver resolution, and pruning**: Rather than merging at Frame 3, MHT retains competing history branches and defers pruning ([Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)). Extending Frame 3—both tracks predict $40^\circ$ at velocities $\pm 10^\circ/\mathrm{frame}$, observing $Z_3=\{39^\circ,41^\circ\}$ with gains $K_\theta=0.5, K_{\dot\theta}=0.5$—into Frame 4:
+    - **Frame 3 fork (exact tie)**: Splits into $H_1$ (A$\to 41^\circ$ updates to $(40.5^\circ,+10.5^\circ/\mathrm{frame})$, B$\to 39^\circ$ to $(39.5^\circ,-10.5^\circ/\mathrm{frame})$) and $H_2$ (A$\to 39^\circ$ to $(39.5^\circ,+9.5^\circ/\mathrm{frame})$, B$\to 41^\circ$ to $(40.5^\circ,-9.5^\circ/\mathrm{frame})$), with equal single-frame likelihoods.
+    - **Frame 4 turn/acceleration tie-breaker**: Propagating one step predicts $(51.0^\circ,29.0^\circ)$ for $H_1$ and $(49.0^\circ,31.0^\circ)$ for $H_2$. When both speakers pull slightly faster apart to $Z_4=\{52^\circ,28^\circ\}$, $H_1$ incurs squared residual sum $1^2+(-1)^2=\mathbf{2\ \mathrm{deg}^2}$, whereas $H_2$ incurs $3^2+(-3)^2=\mathbf{18\ \mathrm{deg}^2}$. At $S=9\ \mathrm{deg}^2$, the likelihood ratio jumps to $\exp\!\bigl((18-2)/18\bigr)=\exp(8/9)\approx 2.43$ ($70.9\%$ vs. $29.1\%$), breaking the Frame 3 tie (strictly mirror-symmetric paths still need voice or visual cues). Production **Track-Oriented MHT (TOMHT)** uses **Murty's $K$-best assignment**, Maximum Weight Independent Set (MWIS) selection, and **$N$-scan pruning**.
 
-    Production systems use **Track-Oriented MHT (TOMHT)**: each frame calls **Murty's $K$-best assignment** to expand only the top-$K$ global pairings in polynomial time, solves a Maximum Weight Independent Set (MWIS) problem for the best conflict-free global hypothesis, and applies **$N$-scan pruning** to lock the root branch at $t-N$ while discarding rival subtrees.
+- **Persistent track labels and single-target empty-observation existence update**: Bind each source to an immutable birth label $\ell^{(i)}=(t_b,k)$ with existence probability $r^{(i)}\in[0,1]$ and conditional density $p^{(i)}(\vec{x})$ (extended to multi-target LMB below). For one candidate (prior $r$, detection $p_D$) receiving $Z=\varnothing$, total probability $(1-r)+r(1-p_D)=1-rp_D$ gives the single-Bernoulli update ([Vo & Ma, 2006 preprint, §II-B](https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf)):
 
-- **Persistent track labels and single-target empty-observation existence update**: To preserve track identity across pauses and crossings, bind each potential source to an immutable birth label $\ell^{(i)}=(t_b,k)$ and describe it jointly by existence probability $r^{(i)}\in[0,1]$ and conditional state density $p^{(i)}(\vec{x})$ (its multi-target labeled RFS extension is the LMB filter summarized at the end of the next subsection).
+    $$r^+=\Pr(\text{present}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D},\qquad 0\le r,p_D\le 1,\quad 1-rp_D>0.\tag{9-33}$$
 
-    First examine via elementary Bayes' rule how a single candidate source (prior existence $r$, detection probability $p_D$) updates on an empty observation $Z=\varnothing$: "absent" has probability $1-r$, "present yet missed" has joint probability $r(1-p_D)$, and these two mutually exclusive cases sum to total probability $(1-r)+r(1-p_D)=1-rp_D$. Dividing "present yet missed" by total probability yields the single-Bernoulli empty-observation existence update (see [Vo & Ma, 2006 preprint, §II-B](https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf)):
+    Starting from $r=0.8$, high detectability $p_D=0.9$ drops $r^+$ sharply to $0.08/0.28\approx 0.286$, whereas pause-regime $p_D=0.1$ keeps $r^+$ near $0.72/0.92\approx 0.783$ (see Exercise [E09-13](#e09-13)).
 
-    $$\begin{aligned}
-    r^+&=\Pr(\text{present}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D},\\
-    &\qquad 0\le r,p_D\le 1,\quad 1-rp_D>0.
-    \end{aligned}\tag{9-33}$$
+- **Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and ACCDOA**: TBD feeds continuous spatial spectra $P_{\mathrm{SRP}}(\vec{x})$ directly into particle weights ([Ward et al., 2003](https://doi.org/10.1109/TSA.2003.818112)). With peak-sharpening temperature $\zeta>0$ (distinct from gate $\gamma_G$) and clutter floor $\epsilon_0>0$:
 
-    Plugging in two numbers reveals the role of the denominator: starting from $r=0.8$, an empty frame under high detectability $p_D=0.9$ drops existence sharply to $0.08/0.28\approx 0.286$, whereas during a speech pause with low effective detectability $p_D=0.1$, existence stays steady at $0.72/0.92\approx 0.783$. Extending this single-target existence update to an unknown number of speakers first requires introducing Random Finite Sets (RFS) and PHD intensity in the next subsection; after stepping through GM-PHD's four-step recursion, we will compare RFS, PHD, and labeled LMB side by side (see Exercise [E09-13](#e09-13)).
+    $$g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
+    \propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\zeta+\epsilon_0
+    \quad\text{or}\quad
+    \exp\!\bigl(\zeta\,\widetilde{P}_{\mathrm{SRP}}(\vec{x}_t^{(i)})\bigr).\tag{9-34}$$
 
-- **Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and ACCDOA**: TBD skips hard peak thresholds and feeds continuous spatial spectra $P_{\mathrm{SRP}}(\vec{x})$ straight into particle weights so faint, consistent speech tails accumulate across frames ([Ward et al., 2003](https://doi.org/10.1109/TSA.2003.818112)). Calibrated power-law or exponential pseudo-likelihoods use peak-sharpening temperature $\gamma>0$ and clutter floor $\epsilon_0>0$:
+    Here $\widetilde{P}_{\mathrm{SRP}}$ is the calibrated noise-normalized spectrum; uncalibrated neural `softmax` scores normalize to $1$ even on noise and cannot act directly as likelihoods. Practical TBD pairs with **Stochastic Region Contraction (SRC)** or coarse-grid interpolation, and Chapter 4's ACCDOA still needs downstream tracking and label association.
 
-    $$\begin{aligned}
-    g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
-    &\propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\gamma+\epsilon_0\\
-    \text{or}\quad
-    g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
-    &\propto\exp\!\bigl(\gamma\,\widetilde{P}_{\mathrm{SRP}}(\vec{x}_t^{(i)})\bigr).
-    \end{aligned}\tag{9-34}$$
+#### PHD Intensity: Expected Target Count and Single-Frame Update [★★★ Specialized]
 
-    Here $\widetilde{P}_{\mathrm{SRP}}$ is the silence-baseline-calibrated spectrum normalized by noise std. Calibrate $\gamma$ and $\epsilon_0$ on a held-out validation set; uncalibrated neural `softmax` scores normalize to $1$ even on pure noise and are unsuitable as direct likelihoods. Practical TBD pairs with **Stochastic Region Contraction (SRC)** or cached coarse-grid interpolation to save compute, and Chapter 4's ACCDOA likewise requires downstream temporal filtering and label association.
+Active speaker count $N_t$ fluctuates randomly over $0,1,2,\ldots$ with no natural ordering. A **Random Finite Set (RFS)** $X_t=\{\vec{x}_{t,1},\ldots,\vec{x}_{t,N_t}\}$ behaves like a bag holding a random number of unlabeled marbles, where both count $N_t$ and locations $\vec{x}_{t,i}$ are random.
 
-Next, we first unpack the intuitive meaning of Random Finite Sets (RFS) and then derive their first-order moment—the PHD and GM-PHD intensity recursions—to see how expected speaker count and bearing distribution update jointly without enumerating association pairings.
+The **Probability Hypothesis Density (PHD)** propagates only the first-order intensity $D_t(\vec{x})$: $\int_A D_t(\vec{x})\,\mathrm{d}\vec{x}$ equals the **expected target count** in region $A$, and $\hat{N}_t=\int D_t(\vec{x})\,\mathrm{d}\vec{x}$ gives total expected speakers. PHD skips explicit association enumeration but carries neither track IDs nor cardinality variance; CPHD adds cardinality variance yet still carries no IDs (Exercise [E09-13](#e09-13)).
 
-#### PHD Intensity: Expected Target Count and Single-Frame Update
+Under independent point targets, Poisson clutter $\kappa_t(\vec{z})$, and birth intensity $\gamma_{\mathrm{b},t}(\vec{x})$ (subscript $\mathrm{b}$ denotes birth, distinct from gate $\gamma_G$), with surviving intensity $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$, **prediction** reads:
 
-An ordinary random vector $\vec{s}_t\in\mathbb{R}^d$ has fixed dimension and stores a fixed number of coordinates, whereas the number of active speakers $N_t$ in a meeting room fluctuates randomly over $0,1,2,3,\ldots$ with no natural ordering among talkers. A **Random Finite Set (RFS)** $X_t=\{\vec{x}_{t,1},\ldots,\vec{x}_{t,N_t}\}$ can be pictured directly as a bag holding a random number of unlabeled marbles: both the marble count (set cardinality $N_t=|X_t|$) and each marble's location $\vec{x}_{t,i}$ in state space are random variables.
+$$D_{t|t-1}(\vec{x})=\gamma_{\mathrm{b},t}(\vec{x})+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.\tag{9-35}$$
 
-Propagating the full multi-target RFS posterior density directly requires high-dimensional multiple integrals across every cardinality, making real-time computation infeasible. Much like summarizing a 1-D random variable by its expectation, the **Probability Hypothesis Density (PHD)** propagates only the first-order statistical moment of the RFS.
+Writing $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ and $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$, the closed-form **PHD update** is:
 
-A PHD intensity $D_t(\vec{x})$ is *not* an ordinary single-target probability density, so its integral over the full state space need not equal $1$. Instead, $\int_A D_t(\vec{x})\,\mathrm{d}\vec{x}$ equals the **expected number of targets** in region $A$, and total integral $\hat{N}_t=\int D_t(\vec{x})\,\mathrm{d}\vec{x}$ gives the expected total speaker count (emitting an integer count requires rounding or thresholding, with source bearings extracted from local peaks or clusters).
+$$\eta_t(\vec{z})=\kappa_t(\vec{z})+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\qquad
+D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.\tag{9-36}$$
 
-While PHD avoids explicit measurement-to-track association, it propagates only the first-order moment (intensity), carrying neither persistent track IDs nor cardinality variance; CPHD propagates a discrete cardinality distribution alongside intensity, yet still carries no identity labels (see Exercise [E09-13](#e09-13)).
+Equation (9-36) splits cleanly into **missed-detection retention** plus **per-measurement Bayesian bidding**, where each measurement allocates share $I_t(\vec{z})/\eta_t(\vec{z})\le 1$ across targets and $\kappa_t(\vec{z})/\eta_t(\vec{z})$ to clutter.
 
-The recursion below assumes independent point targets evolving and detected independently, at most one measurement per target per frame, an independent Poisson clutter RFS of intensity $\kappa_t(\vec{z})$, spontaneous birth intensity $\gamma_t(\vec{x})$, and a Poisson-approximated predicted multi-target RFS.
+Check two discrete cells with predicted masses $\vec{D}^-=[0.8,0.6]^\top$, $p_D=1$, likelihoods $\vec{g}=[0.9,0.1]^\top$, and clutter $\kappa=0.1$: total pool $\eta=0.1+0.72+0.06=0.88$ awards cell 1 $9/11\approx 0.818$, cell 2 $3/44\approx 0.068$, and clutter $5/44\approx 0.114$. Changing to $p_D=0.5$ gives detectable masses $[0.4,0.3]^\top$, $\eta_t=0.49$, detected shares $36/49$ and $3/49$, plus missed mass $0.7$, totaling $733/490\approx 1.496$. Note that specular reflections and extended near-field sources can violate independent clutter and point-target assumptions.
 
-In the **prediction step**, surviving intensity $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$ propagates through Markov kernel $f_t(\vec{x}\mid\vec{\xi})$ and adds birth intensity $\gamma_t(\vec{x})$:
+#### GM-PHD Random Finite Set Recursion [★★★ Specialized]
 
-$$\begin{gathered}
-D_{t|t-1}(\vec{x})=\gamma_t(\vec{x})\\
-{}+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.
-\end{gathered}\tag{9-35}$$
+Under linear-Gaussian model Eq. (9-2) with constant $p_S, p_D$, **Gaussian-Mixture PHD (GM-PHD)** parameterizes $D_{t-1}(\vec{x})=\sum_{j=1}^{J_{t-1}}w_{t-1}^{(j)}\mathcal{N}(\vec{x};\vec{m}_{t-1}^{(j)},\mathbf{P}_{t-1}^{(j)})$ in four closed-form steps ([Vo & Ma, 2006, *IEEE TSP* 54(11):4091–4104](https://doi.org/10.1109/TSP.2006.881190)):
 
-In the **update step** for measurement set $Z_t$, writing $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ and detectable intensity $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$, the closed-form PHD update reads:
+- **Step 1 (Prediction)**: Combine birth Gaussians $\gamma_{\mathrm{b},t}(\vec{x})=\sum_{i=1}^{J_{\mathrm{b},t}}w_{\mathrm{b},t}^{(i)}\mathcal{N}(\vec{x};\vec{m}_{\mathrm{b},t}^{(i)},\mathbf{P}_{\mathrm{b},t}^{(i)})$ with KF-predicted surviving components scaled by $p_S$ into $J_{t|t-1}=J_{t-1}+J_{\mathrm{b},t}$ predicted components.
+- **Step 2 (Update)**: Keep $J_{t|t-1}$ missed-detection components $(1-p_D)w_{t|t-1}^{(j)}$, and pair each $\vec{z}\in Z_t$ with each predicted component via standard KF updates ($\mathbf{S}_t^{(j)}=\mathbf{H}\mathbf{P}_{t|t-1}^{(j)}\mathbf{H}^\top+\mathbf{R}$, $q_t^{(j)}(\vec{z})=\mathcal{N}(\vec{z};\mathbf{H}\vec{m}_{t|t-1}^{(j)},\mathbf{S}_t^{(j)})$):
 
-$$\begin{gathered}
-\eta_t(\vec{z})=\kappa_t(\vec{z})\\
-{}+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
-D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
-{}+\sum_{\vec{z}\in Z_t}\frac{g_t(\vec{z}\mid\vec{x})u_t(\vec{x})}{\eta_t(\vec{z})}.
-\end{gathered}\tag{9-36}$$
+    $$w_t^{(j)}(\vec{z})=\frac{p_D w_{t|t-1}^{(j)}q_t^{(j)}(\vec{z})}{\kappa_t(\vec{z})+p_D\sum_{l=1}^{J_{t|t-1}}w_{t|t-1}^{(l)}q_t^{(l)}(\vec{z})}.$$
 
-Equation (9-36) has a transparent physical ledger—**"missed-detection retention + per-measurement Bayesian bidding"**:
+- **Steps 3–4 (Pruning, Lemma 9-1 merging, and extraction)**: Drop components below $T_{\mathrm{thresh}}$; gather neighbors $\mathcal{L}$ within Mahalanobis distance $U$ around the heaviest anchor $j$, merge via **Lemma 9-1 (Eq. (9-18))**—for example, $(w_1=0.6,m_1=30^\circ,P_1=1)$ and $(w_2=0.3,m_2=32^\circ,P_2=1)$ at distance $4\le U=4$ merge into $\tilde{w}=0.9>0.5,\tilde{m}\approx 30.67^\circ,\tilde{P}\approx 1.89\ \mathrm{deg}^2$—and extract all means with $\tilde{w}_t^{(k)}>0.5$ (under strong nonlinearities, use SMC-PHD; [Mahler, 2003](https://doi.org/10.1109/TAES.2003.1261119); [Evers & Naylor, 2018](https://doi.org/10.1109/TSP.2017.2775590); [Liu et al., 2019](https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Audio-Visual-Particle-Flow-SMC-PHD-Filtering-for/99513411302346)).
 
-1. **First term $[1-p_D(\vec{x})]D_t^-(\vec{x})$ (missed-detection ledger)**: A speaker at $\vec{x}$ may pause or be masked with miss probability $1-p_D(\vec{x})$; that undetected mass stays intact, and when $Z_t=\varnothing$ the intensity decays cleanly by $1-p_D(\vec{x})$.
-2. **Second sum (Bayesian responsibilities per measurement).** Each point measurement $\vec z\in Z_t$ represents at most one source. Let $I_t(\vec z)$ be the integral of the targets' likelihood-weighted intensity in Eq. (9-36), so the denominator is $\eta_t(\vec z)=\kappa_t(\vec z)+I_t(\vec z)$. When $\eta_t(\vec z)>0$, targets collectively receive $I_t(\vec z)/\eta_t(\vec z)\le 1$ and clutter receives the remaining $\kappa_t(\vec z)/\eta_t(\vec z)$. With zero clutter intensity and positive target intensity, the target share is $1$.
+**Minimal Hand Check: How GM-PHD Splits 1 Peak into 2 Peaks.** Tracing Fig. 156(a), suppose one confirmed talker sits at $-20^\circ$ ($w_1=1.0, p_S=0.95$) alongside a weak birth probe at $+26^\circ$ ($w_{\mathrm{b}}=0.30$). Prediction yields surviving mass $0.95$ at $-20^\circ$ and birth mass $0.30$ at $+26^\circ$ (dashed blue and dotted orange curves in Fig. 156(a)).
 
-Check this ledger on two discrete angle cells with predicted masses $\vec{D}^-=[0.8,\ 0.6]^\top$ ($1.4$ expected sources, bin width already included). Setting $p_D=1$ and receiving one measurement $z$ with likelihoods $\vec{g}=[0.9,\ 0.1]^\top$ and clutter $\kappa=0.1$, total bid pool $\eta=0.1+0.9(0.8)+0.1(0.6)=0.88$ divides the $1$ unit of evidence as:
+Now two detections arrive at $z_1=-20^\circ$ and $z_2=+26^\circ$ ($p_D=0.9$, $\kappa=0.001\ \mathrm{deg}^{-1}$, negligible cross-likelihood across $46^\circ$, matched likelihood $q=0.10\ \mathrm{deg}^{-1}$):
 
-| Bidder | Unnormalized Bid Weight | Claimed Responsibility Share |
-|---|---:|---:|
-| Angle Bin $1$ (prior $0.8$, likelihood $0.9$) | $0.72$ | $0.72/0.88=9/11\approx 0.818$ |
-| Angle Bin $2$ (prior $0.6$, likelihood $0.1$) | $0.06$ | $0.06/0.88=3/44\approx 0.068$ |
-| Poisson Clutter (intensity $\kappa=0.1$) | $0.10$ | $0.10/0.88=5/44\approx 0.114$ |
+- Detection $z_1=-20^\circ$ lifts the surviving peak to $w_1(z_1)=0.0855/(0.001+0.0855)\approx 0.988$;
+- Detection $z_2=+26^\circ$ lifts the $0.30$ birth probe to $w_2(z_2)=0.027/(0.001+0.027)\approx 0.964$;
+- Merging with missed-detection remnants $(0.095,0.030)$ raises two crisp green peaks near weight $1.0$ each (total integral $\approx 2.0$), turning $1$ peak into $2$ extracted talkers.
 
-With $p_D=1$, the total target share $39/44\approx0.886$ and the clutter share $5/44$ sum to $1$. Changing to $p_D=0.5$ requires recalculating the detectable masses and denominator first. The two masses are $[0.4,0.3]^\top$ and $\eta_t=0.49$, giving detected shares of $36/49$ and $3/49$. Adding the missed-detection mass of $0.7$ gives a total expected count of $733/490\approx1.496$.
+![Figure 156: Multi-target GM-PHD intensity evolution and three-way OSPA vs. GOSPA error decomposition](../figures_en/fig156_gmphd_intensity_ospa_gospa.png)
 
-Specular reflections co-occur with direct sound, violating the independent clutter assumption. An extended near-field source can emit several peaks per frame, violating the point-target assumption. These cases call for reverberation-aware or extended-target likelihoods.
-
-#### GM-PHD Random Finite Set Recursion
-
-Under linear-Gaussian model Eq. (9-2) with constant survival $p_S$ and detection $p_D$, **Gaussian-Mixture PHD (GM-PHD)** represents the previous intensity as $J_{t-1}$ weighted Gaussians $D_{t-1}(\vec{x})=\sum_{j=1}^{J_{t-1}}w_{t-1}^{(j)}\mathcal{N}(\vec{x};\vec{m}_{t-1}^{(j)},\mathbf{P}_{t-1}^{(j)})$, solving Eqs. (9-35)–(9-36) in four closed-form steps ([Vo & Ma, 2006, *IEEE TSP* 54(11):4091–4104](https://doi.org/10.1109/TSP.2006.881190)). Each weight $w_{t-1}^{(j)}>0$ equals the expected target count under that peak (their sum equals expected speaker count, not necessarily $1$).
-
-**Step 1 (Prediction: surviving Kalman propagation + births).** Parameterize birth intensity likewise as $J_{\gamma,t}$ Gaussians $\gamma_t(\vec{x})=\sum_{i=1}^{J_{\gamma,t}}w_{\gamma,t}^{(i)}\mathcal{N}(\vec{x};\vec{m}_{\gamma,t}^{(i)},\mathbf{P}_{\gamma,t}^{(i)})$. Substituting into Eq. (9-35), every surviving component runs standard KF prediction scaled by $p_S$ and joins the birth components to form $J_{t|t-1}=J_{t-1}+J_{\gamma,t}$ predicted components:
-
-$$\begin{aligned}
-D_{t|t-1}(\vec{x})&=\gamma_t(\vec{x})
-+\sum_{j=1}^{J_{t-1}}p_S w_{t-1}^{(j)}
-\mathcal{N}\!\bigl(\vec{x};\vec{m}_{S,t|t-1}^{(j)},
-\mathbf{P}_{S,t|t-1}^{(j)}\bigr),\\
-\vec{m}_{S,t|t-1}^{(j)}&=\mathbf{F}\vec{m}_{t-1}^{(j)},
-\qquad
-\mathbf{P}_{S,t|t-1}^{(j)}
-=\mathbf{F}\mathbf{P}_{t-1}^{(j)}\mathbf{F}^\top+\mathbf{Q}.
-\end{aligned}$$
-
-**Step 2 (Update: missed retention + per-measurement Kalman updates).** Index all $J_{t|t-1}$ predicted components as $\{w_{t|t-1}^{(j)},\vec{m}_{t|t-1}^{(j)},\mathbf{P}_{t|t-1}^{(j)}\}$. Substituting into Eq. (9-36) yields $J_{t|t-1}$ missed-detection components plus $J_{t|t-1}|Z_t|$ updated components pairing each $\vec{z}\in Z_t$ with every predicted component:
-
-$$\begin{aligned}
-D_t(\vec{x})&=(1-p_D)D_{t|t-1}(\vec{x})
-+\sum_{\vec{z}\in Z_t}\sum_{j=1}^{J_{t|t-1}}
-w_t^{(j)}(\vec{z})\,
-\mathcal{N}\!\bigl(\vec{x};\vec{m}_{t|t}^{(j)}(\vec{z}),
-\mathbf{P}_{t|t}^{(j)}\bigr),\\
-q_t^{(j)}(\vec{z})
-&=\mathcal{N}\!\bigl(\vec{z};\mathbf{H}\vec{m}_{t|t-1}^{(j)},
-\mathbf{S}_t^{(j)}\bigr),\\
-w_t^{(j)}(\vec{z})
-&=\frac{p_D w_{t|t-1}^{(j)}q_t^{(j)}(\vec{z})}
-{\kappa_t(\vec{z})
-+p_D\sum_{l=1}^{J_{t|t-1}}w_{t|t-1}^{(l)}q_t^{(l)}(\vec{z})}.
-\end{aligned}$$
-
-Here $\mathbf{S}_t^{(j)}=\mathbf{H}\mathbf{P}_{t|t-1}^{(j)}\mathbf{H}^\top+\mathbf{R}$, and each updated component $(\vec{m}_{t|t}^{(j)}(\vec{z}),\mathbf{P}_{t|t}^{(j)})$ comes straight from standard Kalman update Eqs. (9-5)–(9-7).
-
-**Step 3 (Pruning & Mahalanobis merging) and Step 4 (State extraction).** Because component count grows exponentially as $J_t=J_{t|t-1}(1+|Z_t|)$, practical GM-PHD discards weak components below threshold $T_{\mathrm{thresh}}$ at frame end, iteratively chooses the highest-weight anchor $j$, gathers nearby components $\mathcal{L}$ within Mahalanobis threshold $U$, collapses them into one Gaussian via **Lemma 9-1 (Eq. (9-18))**, and extracts the multi-target estimate $\hat{X}_t$ by weight thresholding.
-
-Check a 1-D two-component example by hand: nearby components $(w_1=0.6,m_1=30^\circ,P_1=1\ \mathrm{deg}^2)$ and $(w_2=0.3,m_2=32^\circ,P_2=1\ \mathrm{deg}^2)$ have squared Mahalanobis distance $(32-30)^2/1=4\le U=4$ relative to anchor $30^\circ$.
-
-Merging gives combined weight $\tilde{w}=0.9>0.5$, mean $\tilde{m}=92/3\approx 30.67^\circ$, and variance $\tilde{P}=1+8/9\approx 1.89\ \mathrm{deg}^2$, extracting $1$ clean speaker in Step 4; meanwhile, a distant clutter component $w_3=0.08$ lies outside the gate and below $0.5$, triggering no false alarm. The closed-form merging and extraction equations read:
-
-$$\begin{aligned}
-\mathcal{L}&=\Bigl\{i:\;
-(\vec{m}_t^{(i)}-\vec{m}_t^{(j)})^\top
-(\mathbf{P}_t^{(i)})^{-1}
-(\vec{m}_t^{(i)}-\vec{m}_t^{(j)})\le U\Bigr\},\\
-\tilde{w}&=\sum_{i\in\mathcal{L}}w_t^{(i)},\qquad
-\tilde{\vec{m}}=\frac{1}{\tilde{w}}\sum_{i\in\mathcal{L}}w_t^{(i)}\vec{m}_t^{(i)},\\
-\tilde{\mathbf{P}}&=\frac{1}{\tilde{w}}\sum_{i\in\mathcal{L}}w_t^{(i)}
-\bigl[\mathbf{P}_t^{(i)}+\vec{\delta}^{(i)}(\vec{\delta}^{(i)})^\top\bigr],\\
-\hat{X}_t&=\bigl\{\tilde{\vec{m}}_t^{(k)}:\;\tilde{w}_t^{(k)}>0.5\bigr\},
-\end{aligned}$$
-
-where $\vec{\delta}^{(i)}=\vec{m}_t^{(i)}-\tilde{\vec{m}}$, and $\hat{X}_t$ extracts the mean of every merged component exceeding $0.5$ (peaks above $1.5$ can emit rounded multiple copies, capping total components at $J_{\max}$). Under strong nonlinearities, SMC-PHD approximates intensity integrals with weighted particles; foundational theory and acoustic extensions appear in [Mahler (2003)](https://doi.org/10.1109/TAES.2003.1261119), [Evers & Naylor (2018)](https://doi.org/10.1109/TSP.2017.2775590), and [Liu et al. (2019)](https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Audio-Visual-Particle-Flow-SMC-PHD-Filtering-for/99513411302346).
-
-Because these methods handle association, cardinality, and labels differently, evaluation must examine them separately too. The table below summarizes the progression from foundational Random Finite Sets to practical labeled RFS filters ($\delta$-GLMB retains exact weighted sums over multi-association histories, while LMB serves as its efficient per-label marginal approximation); Optimal Subpattern Assignment (OSPA) jointly scores localization and cardinality while ignoring identity continuity, which the crossing experiment below evaluates explicitly.
+Figure 156 bridges intensity recursion into multi-target scoring: **Panel (a)** visualizes the exact 1-to-2 peak split above (predicted $\approx 0.95$ + birth $\approx 0.30 \to$ updated integral $2.00$ at $-20^\circ$ and $+26^\circ$), while **Panel (b)** previews §9.3.3's **OSPA vs. GOSPA** contrast—when one miss and one false alarm leave total count unchanged, GOSPA exposes all three terms explicitly ($2+5+5=12$) whereas normalized OSPA reads $6.0$. The table below summarizes the RFS hierarchy:
 
 | RFS → PHD → LMB Progression | Propagated Object & Representation | Cardinality Estimation Mechanism | Track Identity & Acoustic Scope |
 |---|---|---|---|
@@ -1401,7 +971,7 @@ Next, a hand-verifiable two-target crossing experiment illustrates the classic t
 
 #### Two-Target Crossing, Brief Dropout, and Beam Slew-Rate Limiting
 
-[`tracking_crossing_dropout_demo.py`](../codes/chapters/ch09/tracking_crossing_dropout_demo.py) demonstrates two-target crossing, single-source pause, and beam slew limiting on deterministic trajectories, runnable via `.venv/bin/python -m codes.chapters.ch09.tracking_crossing_dropout_demo`.
+The [two-target crossing and slew-rate demo script](../codes/chapters/ch09/tracking_crossing_dropout_demo.py) demonstrates two-target crossing, single-source pause, and beam slew limiting on deterministic trajectories, runnable via `.venv/bin/python -m codes.chapters.ch09.tracking_crossing_dropout_demo`.
 
 Setting $\Delta t=1\ \mathrm{s}$ for mental arithmetic: Track A starts at $[20^\circ,+10^\circ/\mathrm{s}]^\top$ and Track B at $[60^\circ,-10^\circ/\mathrm{s}]^\top$, both with $\mathbf{P}_0=\mathbf{I}$, $\mathbf{Q}=\operatorname{diag}(0.1,0.01)$, and $R=1\ \mathrm{deg}^2$.
 
@@ -1428,6 +998,8 @@ Three key patterns emerge along the timeline:
 
 The same script checks **beam slew-rate limiting** during coasting: coasting two seconds from $[20^\circ,10^\circ/\mathrm{s}]^\top, \mathbf{P}_0=\mathbf{I}$ advances predicted bearings to $30^\circ, 40^\circ$ and angle variances via Eq. (9-4) to $2.10, 5.21\ \mathrm{deg}^2$. Capping beam steering at $5^\circ/\mathrm{s}$ limits actual look directions to $25^\circ$ and $30^\circ$, producing $5^\circ$ and $10^\circ$ deterministic lag; slew caps must therefore be tuned jointly with hop length, peak speaker speed, and beamwidth.
 
+**Interactive Crossing & Gating Experiment**: Open the [Multi-Target Source Tracking Lab](../assets/readme/lab/tracking-lab.html?lang=en) ([open online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en)) and select the two-source crossing preset. Run **hard GNN** first to observe an identity swap at the crossing (`IDSW = 2`), then switch to **soft JPDA** to compare `IDSW = 0` continuity while dragging the $\chi^2$ gate threshold to see clutter rejection versus missed detections in real time.
+
 #### OSPA: Normalized Set Distance Across Localization and Cardinality
 
 On each frame, multi-target trackers output an estimated set $Y=\{y_1,\ldots,y_n\}$ against ground truth $X=\{x_1,\ldots,x_m\}$; whenever $m\neq n$, ordinary RMSE is undefined. **Optimal Subpattern Assignment (OSPA)** unifies localization error and cardinality error into one metric with physical angle/distance units ([Schuhmacher, Vo & Vo, 2008, *IEEE TSP* 56(8):3447–3457](https://doi.org/10.1109/TSP.2008.920469)).
@@ -1446,15 +1018,15 @@ When $m>n>0$, swap $X$ and $Y$ for symmetry; empty-to-empty scores $0$, and empt
 
 #### GOSPA: Decomposing Localization, Missed Targets, and False Alarms Without Dilution
 
-Dividing by $\max(m,n)$ creates a dilution effect in OSPA: adding several easily localized stationary speakers inflates $\max(m,n)$ and lowers OSPA even though a missed target or false alarm was never fixed. **Generalized OSPA (GOSPA)** drops cardinality normalization and, at $\alpha=2$ ($p\ge 1,c>0$), cleanly splits total $p$-th power error into **localization, missed-target, and false-alarm costs** ([Rahmathullah et al., 2017](https://arxiv.org/abs/1601.05585)).
+Dividing by $\max(m,n)$ creates a dilution effect in OSPA: adding several easily localized stationary speakers inflates $\max(m,n)$ and lowers OSPA even though a missed target or false alarm was never fixed. **Generalized OSPA (GOSPA)** drops cardinality normalization and, at $\alpha=2$ ($p\ge 1,c>0$), cleanly splits total $p$-th power error into **localization, missed-target, and false-alarm costs** (visualized in Fig. 156(b) above; [Rahmathullah et al., 2017](https://arxiv.org/abs/1601.05585)).
 
-Letting $\gamma$ range over partial one-to-one matchings of size $|\gamma|$ between $X$ ($m$ points) and $Y$ ($n$ points), each of the $(m-|\gamma|)$ misses and $(n-|\gamma|)$ false alarms incurs penalty $c^p/2$:
+Letting $\mathcal{M}$ range over partial one-to-one matchings of size $|\mathcal{M}|$ between $X$ ($m$ points) and $Y$ ($n$ points), each of the $(m-|\mathcal{M}|)$ misses and $(n-|\mathcal{M}|)$ false alarms incurs penalty $c^p/2$:
 
 $$\begin{aligned}
-J_{\mathrm{loc}}&=\sum_{(i,j)\in\gamma}d(x_i,y_j)^p,\\
-J_{\mathrm{card}}&=\frac{c^p}{2}(m+n-2|\gamma|),\\
-J&=J_{\mathrm{loc}}+J_{\mathrm{card}},\\
-D_{\mathrm{G}}^p&=\min_\gamma J.
+J_{\mathrm{loc}}&=\sum_{(i,j)\in\mathcal{M}}d(x_i,y_j)^p,\qquad
+J_{\mathrm{card}}=\frac{c^p}{2}(m+n-2|\mathcal{M}|),\\
+J&=J_{\mathrm{loc}}+J_{\mathrm{card}},\qquad
+D_{\mathrm{G}}^p=\min_{\mathcal{M}} J.
 \end{aligned}\tag{9-38}$$
 
 Taking the root yields $D_{\mathrm{G}}=(D_{\mathrm{G}}^p)^{1/p}$ (additivity holds on pre-root $D_{\mathrm{G}}^p$ when $p>1$). Equation (9-38) needs no explicit $\min\{c,\cdot\}$ cap: whenever $d>c$, leaving the pair unmatched costs $c^p/2+c^p/2=c^p<d^p$, so optimization automatically rejects pairs beyond $c$.
@@ -1485,7 +1057,7 @@ Do not assume identical conventions simply because class names match textbook te
 
 Porting radar or 2-D vision code to microphone arrays requires adapting three contracts at once: apply circular angle wrapping to innovations and NIS gates; convert clutter intensity $\kappa$ from false alarms per $\mathrm{m}^2$ into angular measure (expected reflection peaks per radian or steradian); and reflect both localizer misses and natural speech pauses in $p_D$ instead of constant high radar $p_D$.
 
-For MHT reference reading, [Stone Soup](https://github.com/dstl/Stone-Soup) (`mht_example.py`, pinned in [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)) combines `MFAHypothesiser` with an OR-Tools integer-programming `MFADataAssociator` for 3-scan sliding assignment and N-scan pruning on three fixed targets without dynamic birth/death.
+For MHT reference reading, [Stone Soup](https://github.com/dstl/Stone-Soup)'s multi-frame assignment example (pinned in the [upstream source manifest](../codes/chapters/ch00/SOURCES.lock.json)) combines `MFAHypothesiser` with an OR-Tools integer-programming `MFADataAssociator` for 3-scan sliding assignment and N-scan pruning on three fixed targets without dynamic birth/death.
 
 A practical acoustic hybrid is **Rao–Blackwellized Monte Carlo Data Association (RBMCDA)**: particles sample discrete association histories and birth/death events, while conditioned on each particle's association history, continuous kinematics propagate analytically via closed-form Kalman filters. The Spatial Audio Framework (SAF) adopts this split ([McCormack et al., EUSIPCO 2021, §III](https://eurasip.org/Proceedings/Eusipco/Eusipco2021/pdfs/0000206.pdf)). Academic MATLAB reference codes for CPHD and LMB/$\delta$-GLMB are available at [Ba-Tuong Vo's research page](https://ba-tuong.vo-au.com/codes.html); commercial deployments should re-implement from published equations and benchmark parameter calibration.
 
@@ -1534,7 +1106,9 @@ Two control-plane safeguards are essential in commercial smart speakers, confere
     \end{cases}
     \end{aligned}\tag{9-41}$$
 
-    During far-end-only playback, peaks inside the speaker sector are removed; once DTD signals near-end double-talk ($I_{\mathrm{dt}}=1$), the sector immediately opens so a person speaking directly in front of the device is not muted (see Exercise [E09-21](#e09-21)).
+    During far-end-only playback, peaks inside the speaker sector are removed; once DTD signals near-end double-talk ($I_{\mathrm{dt}}=1$), the sector immediately opens so a person speaking directly in front of the device is not muted.
+
+    **Field Insight (Why an Exclusion Sector Beats NIS Gating Alone)**: Imagine a smart speaker playing audio from $-45^\circ$ (exclusion half-width $10^\circ$) while a near-end user at $+20^\circ$ pauses. Without gating, residual $-45^\circ$ echo drags the $+20^\circ$ track more than $56^\circ$ off course to $-36.4^\circ$ in two steps, pulling the beam straight onto the loudspeaker. Single-track NIS gating ($\epsilon_\nu=422.5>9$) protects the $+20^\circ$ track, yet unclaimed $-45^\circ$ peaks flow into track birth and confirm a ghost track after $3$ frames; only pre-association sector gating Eq. (9-41) blocks both hijacking and ghost birth while unblocking immediately on double-talk (worked out in Exercise [E09-21](#e09-21)).
 
 - **Audio-visual multimodal fusion: parallax calibration, Active Speaker Detection (ASD), and lag retrodiction**: Conference bars combining camera boxes with acoustic tracking (Vermaak et al., 2001, *Proc. IEEE ICCV*) must resolve three mismatches:
 
@@ -1622,7 +1196,24 @@ Reading the bottom row settles the distinction: even though remaining extrapolat
 
 State machines and probabilistic updates must also separate three causes of "no associated measurement on frame $t$": **dropped audio packet**, **processed audio packet with zero peaks**, and **detected peak rejected by gating**. Case 1 had no observation opportunity and runs prediction only; Case 2 observed $\varnothing$ and multiplies existence or mode weights by $(1-p_D)$—for example, two modes at $[0.5,\ 0.5]$ with $p_D=[0.9,\ 0.1]$ shift to $[0.1,\ 0.9]$ on an empty detection, whereas a dropped packet leaves $[0.5,\ 0.5]$ unchanged (Exercises [E09-13](#e09-13) and [E09-18](#e09-18)).
 
-Figure 22(b) provides two localization taps. In the synthetic two-mic example with sparse reflections, WPE after AEC improves the waveform score while localization and tracking errors both rise. In one 15-mic LOCATA recording, adding WPE after AEC more than halves both angular errors. These examples show why tap selection should consider waveform and angle scores on the target device.
+Figure 22(b) provides two localization taps. First inspect Figure 157's dual-clock loop and slew-rate guardrail, then listen to the **Real Moving-Talker Clinic (G08)** to hear fixed-beam drop-off versus Kalman-tracked lock before comparing `X0` and `X_wpe` across synthetic two-mic and 15-mic LOCATA recordings.
+
+![Figure 157: Dual-clock DOA–tracking–beamforming loop, four-state lifecycle machine, and slew-rate guard against transient interference](../figures_en/fig157_doa_track_beam_dual_clock.png)
+
+Figure 157 highlights two deployment guardrails:
+
+- **Panel (a)** connects the $100\ \mathrm{Hz}$ ($10\ \mathrm{ms}$) fast beamforming path with the $10\ \mathrm{Hz}$ ($100\ \mathrm{ms}$) slow localization-and-tracking block, passing rate-limited interpolated bearings $\hat{\theta}(t)$ back up to beam weight switching.
+- **Panel (b)** links the four-state lifecycle (`Tentative → Confirmed ↔ Coasting → Deleted`) to steering protection: during a $2.2$–$3.0\ \mathrm{s}$ transient interference pulse, an unlimited beam jumps nearly $50^\circ$ off target, whereas gated, slew-limited tracking ($\omega_{\max}$) stays locked onto the true trajectory.
+
+**Real-Voice Listening Clinic (G08 Moving-Talker Tracking Comparison)**: These three $16\ \mathrm{kHz}$, $4.0\ \mathrm{s}$, common-gain clips (LibriSpeech `test-clean` male speech plus OpenSLR 28 real room/steady noise) move a speaker linearly from $-48^\circ$ to $+48^\circ$ over $4\ \mathrm{s}$. Lower headphone volume first and listen to off-axis segments ($0$–$1.1\ \mathrm{s}$ and $2.9$–$4.0\ \mathrm{s}$), or open the [Multi-Target Source Tracking Lab](../assets/readme/lab/tracking-lab.html?lang=en) to test gating interactively:
+
+| Listening Clip (G08 Shared Export Gain) | Measured SNR | Off-Axis Level / Tracking Error | What to Hear |
+|---|---:|---|---|
+| 1. [Single-Mic Moving Talker + Noise](../assets/real_audio_clinic/audio/g08_single_mic_moving.wav) | `2.00 dB` | Single-mic baseline | Real speech sweeps from $-48^\circ$ to $+48^\circ$ in steady ambient noise |
+| 2. [Fixed $0^\circ$ Beamformer](../assets/real_audio_clinic/audio/g08_fixed_beam_0deg.wav) | `10.97 dB` | Off-axis target `−1.01 dB` | Crisp near $2\ \mathrm{s}$ broadside crossing; muffled level drop on start/end edges |
+| 3. [GCC-PHAT + Kalman Tracked Beam](../assets/real_audio_clinic/audio/g08_tracked_kalman_beam.wav) | **`11.42 dB`** | Off-axis `−0.14 dB` · `RMSE = 6.09°` | Continuous Kalman steering keeps speech bright and steady end-to-end |
+
+Turning to tap selection in Fig. 22(b): in the synthetic two-mic example with sparse reflections below, WPE after AEC improves the waveform score while localization and tracking errors rise slightly; in the 15-mic LOCATA recording, adding WPE after AEC more than halves both angular errors, showing why target-device tests must score waveforms and bearings together.
 
 <a id="same-recording-front-end"></a>
 
@@ -1757,7 +1348,7 @@ r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 
 Subsonic speed ($|r'_m(u)|\le\|\vec{v}\|<c$) guarantees $\mathrm{d}t/\mathrm{d}u>0$ and a unique inverse $u(t)$. A sinusoid $\cos(2\pi f_0 u)$ arrives with Doppler-shifted frequency $f_0\,\mathrm{d}u/\mathrm{d}t$: approaching broadside ($r'_m(u)<0$) nudges pitch slightly higher, while receding ($r'_m(u)>0$) lowers it slightly (Mach number here is $\approx 0.00233$; for high-Mach convective monopole factors, see [Kayser & Dragna, 2026](https://acoustique.ec-lyon.fr/publi/kayser_applacoust26.pdf)).
 
-Ground-truth checkpoints are logged every $160$ samples ($10\ \mathrm{ms}$; generator in [`moving_source_audio.py`](../codes/chapters/ch09/examples/moving_source_audio.py)):
+Ground-truth checkpoints are logged every $160$ samples ($10\ \mathrm{ms}$; generator in the [moving-source synthesis script](../codes/chapters/ch09/examples/moving_source_audio.py)):
 
 - **Azimuth sweep**: Starting at $(-0.8,1.5)\ \mathrm{m}$ ($u=0\ \mathrm{s}$) gives $\theta_0\approx -28.07^\circ$; $u=0.99\ \mathrm{s}$ passes near broadside at $-0.31^\circ$; $u=1.99\ \mathrm{s}$ reaches $+27.83^\circ$.
 - **Signed TDOA flip**: Defining same-wavefront delay $\tau_{1-0}(u)=[r_1(u)-r_0(u)]/343$: starting on the left gives $\tau_{1-0}(0)\approx +0.1372\ \mathrm{ms}$ ($+2.19$ samples, mic 1 lagging); finishing on the right flips sign to $\tau_{1-0}(1.99)\approx -0.1361\ \mathrm{ms}$ ($-2.18$ samples), illustrating why localizers should preserve TDOA sign.
@@ -1766,7 +1357,7 @@ Note that this manifest column records same-wavefront delays by emission time $u
 
 #### End-to-End Closed Loop from Noisy Two-Mic PCM Waveforms to Localization and Tracking
 
-Next we run the complete closed loop—"**noisy two-mic PCM waveform $\to$ RMS energy gating $\to$ GCC-PHAT localization $\to$ Kalman filtering & silence coasting**"—archived with per-frame logs in the [tracking-audio manifest](../codes/chapters/ch09/tracking_audio/MANIFEST.json) and core code in [`tracking_audio.py`](../codes/chapters/ch09/core/tracking_audio.py). Lower playback volume before listening:
+Next we run the complete closed loop—"**noisy two-mic PCM waveform $\to$ RMS energy gating $\to$ GCC-PHAT localization $\to$ Kalman filtering & silence coasting**"—archived with per-frame logs in the [tracking-audio manifest](../codes/chapters/ch09/tracking_audio/MANIFEST.json) and core implementation in the [two-mic waveform tracking module](../codes/chapters/ch09/core/tracking_audio.py). Lower playback volume before listening:
 
 - [Source reference: 32-tone harmonic stack with one pause](../codes/chapters/ch09/tracking_audio/source.wav)
 - [Noisy two-mic received array signal after moving propagation](../codes/chapters/ch09/tracking_audio/array_noisy.wav)
@@ -1820,7 +1411,9 @@ The $197$ total frames split into $173$ active frames ($1$ initialization + $172
 
 Now run §9.4's track lifecycle state machine directly on the exact same $197$-frame 16-bit two-mic PCM recording just constructed (frames 0–81 and 106–196 active, frames 82–105 silent) to observe how causal availability clocks and offline window-center clocks diverge at the retirement threshold.
 
-A causal tracker makes detection and lifecycle decisions only at full-window availability $t_{\mathrm{avail}}$, while the observation evidence belongs to window center $t_{\mathrm{last}}$ (not refreshed during dropouts). To eliminate floating-point threshold ambiguity, introduce an exact **half-sample integer clock** running at $2f_s$ ticks per second. For window start $n_0$, length $N_w$, last active start $n_\ell$, and timeout $T_{\max}$—at $f_s=16\ \mathrm{kHz}, N_w=512, T_{\max}=0.20\ \mathrm{s}$, we have $2f_s=32{,}000$ and $a_{\max}=6400$—integer ticks and age $a_k$ are:
+A causal tracker makes detection and lifecycle decisions only at full-window availability $t_{\mathrm{avail}}$, while the observation evidence belongs to window center $t_{\mathrm{last}}$ (not refreshed during dropouts). For an even window $N_w=512$ covering $n_0,\ldots,n_0+511$, the geometric center falls at half-sample index $n_0+(N_w-1)/2=n_0+255.5$.
+
+Multiplying every sample index by $2$ defines an exact **half-sample integer clock** running at $2f_s$ ticks per second ($32{,}000\ \mathrm{ticks/s}$ at $16\ \mathrm{kHz}$), turning $255.5\times 2$ into exact integer $511$ and eliminating `.5` floating-point ambiguity. For window start $n_0$, length $N_w$, last active start $n_\ell$, and timeout $T_{\max}$ ($0.20\ \mathrm{s}\Rightarrow a_{\max}=6400$), integer ticks and age $a_k$ are:
 
 $$\begin{aligned}
 k_{\mathrm{state}}&=2n_0+N_w-1,\\
@@ -1834,7 +1427,7 @@ Retirement becomes the exact integer inequality $a_k>a_{\max}$ (retaining on equ
 
 ![Figure 72: Disk two-mic PCM detections and single-slot tentative, confirmed, and retired states across two clock conventions](../figures_en/fig72_tracking_lifecycle.png)
 
-Inspecting all three panels of Fig. 72 (demo in [`tracking_lifecycle_demo.py`](../codes/chapters/ch09/examples/tracking_lifecycle_demo.py)) ties the lifecycle state machine together:
+Inspecting all three panels of Fig. 72 (demo in the [lifecycle demo script](../codes/chapters/ch09/examples/tracking_lifecycle_demo.py)) ties the lifecycle state machine together:
 
 - **Top panel (a)** overlays the same disk two-mic PCM GCC-PHAT detections from Fig. 39, the $24$-frame gray silent dropout region, and the continuous Kalman reference track;
 - **Middle panel (b)** traces the discrete single-slot staircase from first causal availability $0.032\ \mathrm{s}$ through `Tentative ID 1` $\to$ `Confirmed ID 1` $\to$ `No Track` $\to$ `Tentative ID 2` $\to$ `Confirmed ID 2`, showing why even the same speaker resuming along the same path after a $0.26\ \mathrm{s}$ pause splits into two local IDs under bearing-and-energy gating;
@@ -1853,7 +1446,7 @@ This chapter provides $23$ reproducible exercises (`E09-01`–`E09-23`) plus $4$
 
 #### Implementation Notes and Reproducibility Scope
 
-Tier 1 exercises execute via `codes.chapters.ch00.cross_chapter.exercises_enhancement` (E09-01–E09-05), `codes.chapters.ch09.tracking_crossing_dropout_demo` (E09-06), `tracking_time_exercises.py` (E09-07–E09-08), and `enhancement_structure_exercises.py` (E09-09); Tier 2 exercises E09-10–E09-23 run uniformly via `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments` (E09-16 and E09-19 read the companion two-mic PCM WAV directly from disk, and every exercise models physical bearings or true acoustic propagation delays; full index in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
+Tier 1 exercises execute via `codes.chapters.ch00.cross_chapter.exercises_enhancement` (E09-01–E09-05), `codes.chapters.ch09.tracking_crossing_dropout_demo` (E09-06), the [tracking-timing exercise module](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py) (E09-07–E09-08), and the [enhancement-structure exercise module](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py) (E09-09); Tier 2 exercises E09-10–E09-23 run uniformly via `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments` (full index in the [Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_and_audio.md)).
 
 <a id="e09-01"></a>
 
@@ -1910,7 +1503,7 @@ $$\begin{aligned}
 
 Under piecewise-constant acceleration $a$, angle shifts by $\frac{1}{2}a\Delta t^2$ and velocity by $a\Delta t$ along $\vec{G}=[\Delta t^2/2,\ \Delta t]^\top=[0.005,\ 0.1]^\top$, giving $\mathbf{Q}_d=\sigma_a^2\vec{G}\vec{G}^\top=[0.0001,0.002;\ 0.002,0.04]$ with units $\mathrm{deg}^2$, $\mathrm{deg}^2/\mathrm{s}$, and $\mathrm{deg}^2/\mathrm{s}^2$.
 
-Notice $q$ and $\sigma_a^2$ have different dimensions ($\mathbf{Q}_c$ is rank $2$, single-step $\mathbf{Q}_d$ is rank $1$); distinguish `Q_continuous_white_noise()` from `Q_discrete_white_noise()` in libraries such as [FilterPy `discretization.py`](https://filterpy.readthedocs.io/en/latest/_modules/filterpy/common/discretization.html).
+Notice $q$ and $\sigma_a^2$ have different dimensions ($\mathbf{Q}_c$ is rank $2$, single-step $\mathbf{Q}_d$ is rank $1$); distinguish `Q_continuous_white_noise()` from `Q_discrete_white_noise()` in libraries such as [FilterPy's discretization module](https://filterpy.readthedocs.io/en/latest/_modules/filterpy/common/discretization.html).
 
 <a id="e09-05"></a>
 
@@ -1953,7 +1546,7 @@ $$\begin{aligned}
 &\approx\begin{bmatrix}4.2179&1.7264\\1.7264&9.16\end{bmatrix}.
 \end{aligned}$$
 
-If upstream pre-predicts to $1.08\ \mathrm{s}$, it must stamp `state_time = 1.08` to prevent double extrapolation; if consumption slips to $1.20\ \mathrm{s}$ ($>0.10\ \mathrm{s}$), reject and trigger fallback search. Recomputation code for E09-07–E09-08 lives in [`tracking_time_exercises.py`](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py) (compare [Stone Soup's OOSM example](https://stonesoup.readthedocs.io/en/v1.9.1/auto_examples/oosm/KalmanFilterOOSMExample.html)).
+If upstream pre-predicts to $1.08\ \mathrm{s}$, it must stamp `state_time = 1.08` to prevent double extrapolation; if consumption slips to $1.20\ \mathrm{s}$ ($>0.10\ \mathrm{s}$), reject and trigger fallback search. Recomputation code for E09-07–E09-08 lives in the [tracking-timing exercise module](../codes/chapters/ch00/cross_chapter/tracking_time_exercises.py) (compare [Stone Soup's OOSM example](https://stonesoup.readthedocs.io/en/v1.9.1/auto_examples/oosm/KalmanFilterOOSMExample.html)).
 
 <a id="e09-09"></a>
 
@@ -1976,7 +1569,7 @@ To test Lemma 9-1 (Eq. (9-18)) and IMM mixing Eq. (9-19) in isolation, let two m
 
 For Target Mode 1, spread of means $(27/29)(0-20/29)^2+(2/29)(10-20/29)^2=5400/841$ matches second-moment minus squared mean identically. Total variance $7.63\ \mathrm{deg}^2$ exceeding both $1$ and $4$ is expected because the $10^\circ$ mean gap carries most of the uncertainty; omitting it leaves just $1.21\ \mathrm{deg}^2$ and underestimates switch risk.
 
-3. **Mode likelihood update and upstream check**: Given $L_1=0.2, L_2=0.8$, Eq. (9-20) gives $\vec{\mu}^+=[29/73,\ 44/73]\approx [0.3973,\ 0.6027]$. Boundary checks: $\mathbf{T}=\mathbf{I}$ prevents mixing; skip division if $c_j=0$; unwrap locally across $\pm 180^\circ$. In [FilterPy](https://github.com/rlabbe/filterpy) (`IMM.py`), check asymmetric $\mathbf{T}$ numerically because its docstring orientation differs from `mu @ M` (script: [`enhancement_structure_exercises.py`](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py); upstream notes in [Spatial & Tracking Research Notes](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#tracking-upstream-audit)).
+3. **Mode likelihood update and upstream check**: Given $L_1=0.2, L_2=0.8$, Eq. (9-20) gives $\vec{\mu}^+=[29/73,\ 44/73]\approx [0.3973,\ 0.6027]$. Boundary checks: $\mathbf{T}=\mathbf{I}$ prevents mixing; skip division if $c_j=0$; unwrap locally across $\pm 180^\circ$. In [FilterPy](https://github.com/rlabbe/filterpy)'s IMM implementation, check asymmetric $\mathbf{T}$ numerically because its docstring orientation differs from `mu @ M` (script in the [enhancement-structure exercise module](../codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py); upstream notes in [Spatial & Tracking Research Notes](../codes/chapters/ch00/research_en/01_spatial_and_tracking.md#tracking-upstream-audit)).
 
 <a id="e09-10"></a>
 
@@ -2153,7 +1746,7 @@ Two scalar random-walk modes ($1\ \mathrm{s}$ step) have $Q_1=0, Q_2=4\ \mathrm{
 | 2 (prediction only) | 0.5852 | 0.4148 | 1.9497 | 2.5564 |
 | 3 (prediction only) | 0.6097 | 0.3903 | 1.9497 | 4.1178 |
 
-Because lossless mixing at $F=1$ preserves overall moments, each dropout step adds exactly $Q_2$ times Mode 2's predicted probability (code in [`imm_teaching.py`](../codes/chapters/ch09/core/imm_teaching.py)).
+Because lossless mixing at $F=1$ preserves overall moments, each dropout step adds exactly $Q_2$ times Mode 2's predicted probability (code in the [IMM teaching module](../codes/chapters/ch09/core/imm_teaching.py)).
 
 <a id="e09-19"></a>
 
@@ -2185,7 +1778,7 @@ Complete four calculations:
 1. **Pose rotation**: Eq. (9-23) gives $\vec{u}_{\mathrm{A}}=[1/2,\ \sqrt{3}/2,\ 0]^\top$; multiplying by $\mathbf{R}_{\mathrm{WA}}$ gives $\vec{u}_{\mathrm{W}}=[-\sqrt{3}/2,\ 1/2,\ 0]^\top$, i.e., world azimuth $\theta_{\mathrm{W}}=-60^\circ$, elevation $0^\circ$ ($\mathbf{R}_{\mathrm{WA}}^\top$ inverts it; clockwise $\theta$ minus counterclockwise yaw gives $\operatorname{wrap}_{180}(30^\circ-90^\circ)=-60^\circ$).
 2. **Tangent-plane projection**: $r=2, \vec{u}=[0,\ 1,\ 0]^\top$ gives $\mathbf{J}=\operatorname{diag}(0.5,\ 0,\ 0.5)$ and $\mathbf{C}_u\approx\operatorname{diag}(0.01,\ 0,\ 0.01)$ via Eq. (9-24), stripping radial perturbations.
 3. **Polar singularity and solid angle**: At $\phi_{\mathrm{el}}=90^\circ$, azimuth is undefined. By Eq. (9-25), equal lat–lon grid weights inflate density at $80^\circ$ by $1/\cos 80^\circ\approx 5.7588\times$, and a $10^\circ$ zenith cap covers only $(1-\cos 10^\circ)/2\approx 0.007596$ of the sphere.
-4. **Conjugate vMF update**: Eq. (9-27) yields $\vec{\eta}^+=[4,\ 3,\ 0]^\top$, $k_+=5$, $\vec{m}_+=[0.8,\ 0.6,\ 0]^\top$, and $\theta_+\approx 53.1301^\circ$ (distinct from $3:4$ linear average $51.43^\circ$). Since $A(5)=\coth 5-1/5\approx 0.8001<1$, $\mathbb{E}[\vec{u}]=A(5)\vec{m}_+$ lies inside the unit ball (code in [`spherical_tracking.py`](../codes/chapters/ch09/core/spherical_tracking.py)).
+4. **Conjugate vMF update**: Eq. (9-27) yields $\vec{\eta}^+=[4,\ 3,\ 0]^\top$, $k_+=5$, $\vec{m}_+=[0.8,\ 0.6,\ 0]^\top$, and $\theta_+\approx 53.1301^\circ$ (distinct from $3:4$ linear average $51.43^\circ$). Since $A(5)=\coth 5-1/5\approx 0.8001<1$, $\mathbb{E}[\vec{u}]=A(5)\vec{m}_+$ lies inside the unit ball (code in the [spherical tracking module](../codes/chapters/ch09/core/spherical_tracking.py)).
 
 <a id="e09-21"></a>
 
@@ -2208,7 +1801,7 @@ $$\begin{aligned}
 dragging the track over $56^\circ$ off course in two steps.
 
 2. **Why NIS alone cannot block ghost birth**: Eq. (9-11) gives $\epsilon_{\nu,1}=422.5>9$, shielding the $+20^\circ$ track, yet unclaimed detections flow into track birth where $3$ consecutive $-45^\circ$ echo peaks confirm a ghost track `ID_echo`.
-3. **Sector gating Eq. (9-41) and double-talk unblocking**: During far-end-only playback, $-45^\circ$ is stripped before association and birth, coasting $[20^\circ,\ 0^\circ/\mathrm{s}]^\top$ cleanly (variance $4\to 6\to 10\ \mathrm{deg}^2$) with zero ghost births; during double-talk, unblocking lets $+22^\circ$ update the track ($\nu=2^\circ, \epsilon_\nu=0.4\le 9$) to $[21.2^\circ,\ +0.2^\circ/\mathrm{s}]^\top$ (code in [`echo_av_fusion.py`](../codes/chapters/ch09/core/echo_av_fusion.py)).
+3. **Sector gating Eq. (9-41) and double-talk unblocking**: During far-end-only playback, $-45^\circ$ is stripped before association and birth, coasting $[20^\circ,\ 0^\circ/\mathrm{s}]^\top$ cleanly (variance $4\to 6\to 10\ \mathrm{deg}^2$) with zero ghost births; during double-talk, unblocking lets $+22^\circ$ update the track ($\nu=2^\circ, \epsilon_\nu=0.4\le 9$) to $[21.2^\circ,\ +0.2^\circ/\mathrm{s}]^\top$ (code in the [echo-gating and AV-fusion module](../codes/chapters/ch09/core/echo_av_fusion.py)).
 
 <a id="e09-22"></a>
 
@@ -2240,7 +1833,7 @@ matching backward-replay-and-forward-propagation entry for entry.
 | Frame 2 ID swap only | $0^\circ$ / $0^\circ$ | $0$ | $0$ | $2$ | $1-2/4=0.50$ |
 | ID swap + Frame 2 $-45^\circ$ false track | $0^\circ$ / $10/3^\circ$ ($\approx 3.33^\circ$) | $0$ | $1$ | $2$ | $1-3/4=0.25$ |
 
-Unlabeled `OSPA` misses pure ID swaps while `MOTA` catches $\mathrm{IDSW}=2$ (code in [`echo_av_fusion.py`](../codes/chapters/ch09/core/echo_av_fusion.py)).
+Unlabeled `OSPA` misses pure ID swaps while `MOTA` catches $\mathrm{IDSW}=2$ (code in the [echo-gating and AV-fusion module](../codes/chapters/ch09/core/echo_av_fusion.py)).
 
 <a id="e09-23"></a>
 
@@ -2282,7 +1875,7 @@ Consider single-frame 1-D updates for two symmetric crossing tracks (§9.3.1–�
    | Spread-of-means inflation $\tilde P_1$ ($\mathrm{deg}^2$) | $0.000000$ | $+0.039603$ |
    | Total posterior variance $P_1^+$ ($\mathrm{deg}^2$) | $1.000000$ (overconfident) | $1.039603$ |
 
-   Since both conditioned posteriors share variance $P_c=1.0\ \mathrm{deg}^2$, Eq. (9-32) equals $\tilde P_1=K^2\beta_{11}\beta_{21}(\nu_{21}-\nu_{11})^2\approx 0.039603\ \mathrm{deg}^2>0$. JPDA avoids hard GNN's overconfidence at the cost of pulling track separation inward from $0.90^\circ$ to $0.54^\circ$ (track coalescence; verified in [`chapter09_experiments.py`](../codes/chapters/ch09/chapter09_experiments.py)).
+   Since both conditioned posteriors share variance $P_c=1.0\ \mathrm{deg}^2$, Eq. (9-32) equals $\tilde P_1=K^2\beta_{11}\beta_{21}(\nu_{21}-\nu_{11})^2\approx 0.039603\ \mathrm{deg}^2>0$. JPDA avoids hard GNN's overconfidence at the cost of pulling track separation inward from $0.90^\circ$ to $0.54^\circ$ (track coalescence; verified in the [Chapter 9 experiment runner](../codes/chapters/ch09/chapter09_experiments.py)).
 
 #### Advanced Conceptual Self-Check Problems
 
@@ -2326,4 +1919,4 @@ Starting from single-frame localization jitter and speech pauses, this chapter b
 
 ---
 
-> 📄 Page Info: 7 figures (plus cross-reference to Fig. 22 in Ch. 10) | [Back to Overview](00_overview.md)
+> 📄 Page Info: 10 figures (plus cross-reference to Fig. 22 in Ch. 10) | [Back to Overview](00_overview.md)

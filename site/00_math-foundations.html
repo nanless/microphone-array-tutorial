@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 0 章 · 全书数学基础与信号分析预备 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -498,7 +498,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>适用范围与复现提示</strong>：本章正文提供五组可纸笔复算的<strong>锚点手算</strong>（<code>锚点手算 0-1</code>～<code>0-5</code>）与 14 张核心配图。其中图 84～87 将练习数值可视化，与锚点算例交叉印证；图 88、116、118、120、123 与图 129～133 为几何、时频、优化与声场机理示意图；其余高阶原理图收录于<a href="18_appendix-advanced-math.html">附录 C</a>。章末 §0.6.3 保留全部十六道纯 NumPy 练习（<code>E00-01</code>～<code>E00-16</code>），并提供对应的命令行核对入口。</p>
+<p><strong>适用范围与复现提示</strong>：本章正文提供五组可纸笔复算的<strong>锚点手算</strong>（<code>锚点手算 0-1</code>～<code>0-5</code>）与 14 张核心配图。其中图 84～87 将练习数值可视化，与锚点算例交叉印证；图 88、116、118、120、123 与图 129～133 为几何、时频、优化与声场机理示意图；其余高阶原理图收录于<a href="18_appendix-advanced-math.html">附录 C</a>。章末 <a href="#sec-0-6-3">§0.6.3</a> 保留全部十六道纯 NumPy 练习（<code>E00-01</code>～<code>E00-16</code>），并提供对应的命令行核对入口。</p>
 </blockquote>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-0-1">0.1 关卡 1A：三维实向量、分贝与初等方差（解锁第 1 章）</h2>
@@ -1860,7 +1860,7 @@ p(u, v) &= \frac{1}{(2\pi)^{2/2}\sqrt{(\sigma^2/2)^2}}\\
 <p>系数中的两处 $2$ 全部精确抵消！再借助厄米谱分解四步推出一般 $M$ 维 <strong>Proper 复高斯 $\mathcal{CN}(\vec\mu, \mathbf R_{zz})$</strong> 密度：</p>
 <ol>
 <li>对 $\mathbf R_{zz} \succ \mathbf 0$ 作谱分解 $\mathbf R_{zz} = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$（$\lambda_m > 0$），作酉旋转坐标变换 $\tilde{\vec z} = \mathbf U^H(\vec z - \vec\mu)$；</li>
-<li>将酉阵拆为实虚部 $\mathbf U = \mathbf A + \mathrm{j}\mathbf B$，其在 $2M$ 维实虚坐标下对应实分块阵 $\mathbf Q_{\mathrm{real}} = \begin{bmatrix}\mathbf A & -\mathbf B\\ \mathbf B & \mathbf A\end{bmatrix}$；由 $\mathbf U^H\mathbf U = \mathbf I_M$ 可直接验证 $\mathbf Q_{\mathrm{real}}^\top\mathbf Q_{\mathrm{real}} = \mathbf I_{2M}$，故雅可比行列式绝对值 $\lvert\det\mathbf Q_{\mathrm{real}}\rvert = 1$，为刚性保体积正交旋转，概率密度不变 $p(\vec z) = p(\tilde{\vec z})$；</li>
+<li>将逆变换 $\vec z - \vec\mu = \mathbf U\tilde{\vec z}$ 的酉阵拆为实虚部 $\mathbf U = \mathbf A + \mathrm{j}\mathbf B$，其在 $2M$ 维实虚坐标下对应实分块阵 $\mathbf Q_{\mathrm{real}} = \begin{bmatrix}\mathbf A & -\mathbf B\\ \mathbf B & \mathbf A\end{bmatrix}$（第 1 步前向变换 $\mathbf U^H = \mathbf A^\top - \mathrm{j}\mathbf B^\top$ 对应其转置 $\mathbf Q_{\mathrm{real}}^\top$）；由 $\mathbf U^H\mathbf U = \mathbf I_M$ 可验证 $\mathbf Q_{\mathrm{real}}^\top\mathbf Q_{\mathrm{real}} = \mathbf I_{2M}$，因此两者均为正交阵且雅可比行列式绝对值 $\lvert\det\mathbf Q_{\mathrm{real}}\rvert = \lvert\det\mathbf Q_{\mathrm{real}}^\top\rvert = 1$，对应刚性保体积正交旋转，概率密度不变 $p(\vec z) = p(\tilde{\vec z})$；</li>
 <li>检查变换后的二阶矩：协方差化为对角阵 $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^H] = \mathbf U^H\mathbf R_{zz}\mathbf U = \boldsymbol{\Lambda}$；求伪协方差时需用<strong>普通转置</strong>（不取共轭）$\tilde{\vec z}^\top = (\vec z - \vec\mu)^\top(\mathbf U^H)^\top = (\vec z - \vec\mu)^\top\mathbf U^*$，因此 $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^\top] = \mathbf U^H\mathbf C_{zz}\mathbf U^* = \mathbf 0$，各分量 $\tilde z_m \sim \mathcal{CN}(0, \lambda_m)$ 彼此独立；</li>
 <li>把 $M$ 个标量密度直接连乘，并代回 $\prod_{m=1}^M \lambda_m = \det\mathbf R_{zz}$ 与 $\tilde{\vec z}^H\boldsymbol{\Lambda}^{-1}\tilde{\vec z} = (\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)$：</li>
 </ol>

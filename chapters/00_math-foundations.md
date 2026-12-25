@@ -19,7 +19,7 @@
 | **【关卡 2C】复统计与滤波底座** | [§0.5](#sec-0-5)（§0.5.1–§0.5.4） | 贝叶斯与复高斯、Fisher 信息与 CRLB、GLS/维纳/卡尔曼滤波、三维弥散场 $\operatorname{sinc}$ | [第 7～10 章](07_wpe-dereverberation.md)主线与[第 11 章](11_selection-guide.md) |
 | **【关卡 3】专题深化工具箱** | [附录 C](18_appendix-advanced-math.md)（[§18.1](18_appendix-advanced-math.md#sec-18-1)–[§18.6](18_appendix-advanced-math.md#sec-18-6)） | 四系坐标桥与 $\mathrm{SO}(3)$/四元数、Z 域/多相、低秩截断/舒尔补/张量积、矩阵复微分/凸优化/MM、EM/非高斯/PF/匈牙利/统计门控、贝塞尔与球谐函数 | [第 12～15 章](12_acoustic-imaging.md)扩展专题与 `[★★★ 专题深化]`（**首遍可直接跳过**） |
 
-> **适用范围与复现提示**：本章正文提供五组可纸笔复算的**锚点手算**（`锚点手算 0-1`～`0-5`）与 14 张核心配图。其中图 84～87 将练习数值可视化，与锚点算例交叉印证；图 88、116、118、120、123 与图 129～133 为几何、时频、优化与声场机理示意图；其余高阶原理图收录于[附录 C](18_appendix-advanced-math.md)。章末 §0.6.3 保留全部十六道纯 NumPy 练习（`E00-01`～`E00-16`），并提供对应的命令行核对入口。
+> **适用范围与复现提示**：本章正文提供五组可纸笔复算的**锚点手算**（`锚点手算 0-1`～`0-5`）与 14 张核心配图。其中图 84～87 将练习数值可视化，与锚点算例交叉印证；图 88、116、118、120、123 与图 129～133 为几何、时频、优化与声场机理示意图；其余高阶原理图收录于[附录 C](18_appendix-advanced-math.md)。章末 [§0.6.3](#sec-0-6-3) 保留全部十六道纯 NumPy 练习（`E00-01`～`E00-16`），并提供对应的命令行核对入口。
 
 ---
 
@@ -1687,7 +1687,7 @@ p(u, v) &= \frac{1}{(2\pi)^{2/2}\sqrt{(\sigma^2/2)^2}}\\
 系数中的两处 $2$ 全部精确抵消！再借助厄米谱分解四步推出一般 $M$ 维 **Proper 复高斯 $\mathcal{CN}(\vec\mu, \mathbf R_{zz})$** 密度：
 
 1. 对 $\mathbf R_{zz} \succ \mathbf 0$ 作谱分解 $\mathbf R_{zz} = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$（$\lambda_m > 0$），作酉旋转坐标变换 $\tilde{\vec z} = \mathbf U^H(\vec z - \vec\mu)$；
-2. 将酉阵拆为实虚部 $\mathbf U = \mathbf A + \mathrm{j}\mathbf B$，其在 $2M$ 维实虚坐标下对应实分块阵 $\mathbf Q_{\mathrm{real}} = \begin{bmatrix}\mathbf A & -\mathbf B\\ \mathbf B & \mathbf A\end{bmatrix}$；由 $\mathbf U^H\mathbf U = \mathbf I_M$ 可直接验证 $\mathbf Q_{\mathrm{real}}^\top\mathbf Q_{\mathrm{real}} = \mathbf I_{2M}$，故雅可比行列式绝对值 $\lvert\det\mathbf Q_{\mathrm{real}}\rvert = 1$，为刚性保体积正交旋转，概率密度不变 $p(\vec z) = p(\tilde{\vec z})$；
+2. 将逆变换 $\vec z - \vec\mu = \mathbf U\tilde{\vec z}$ 的酉阵拆为实虚部 $\mathbf U = \mathbf A + \mathrm{j}\mathbf B$，其在 $2M$ 维实虚坐标下对应实分块阵 $\mathbf Q_{\mathrm{real}} = \begin{bmatrix}\mathbf A & -\mathbf B\\ \mathbf B & \mathbf A\end{bmatrix}$（第 1 步前向变换 $\mathbf U^H = \mathbf A^\top - \mathrm{j}\mathbf B^\top$ 对应其转置 $\mathbf Q_{\mathrm{real}}^\top$）；由 $\mathbf U^H\mathbf U = \mathbf I_M$ 可验证 $\mathbf Q_{\mathrm{real}}^\top\mathbf Q_{\mathrm{real}} = \mathbf I_{2M}$，因此两者均为正交阵且雅可比行列式绝对值 $\lvert\det\mathbf Q_{\mathrm{real}}\rvert = \lvert\det\mathbf Q_{\mathrm{real}}^\top\rvert = 1$，对应刚性保体积正交旋转，概率密度不变 $p(\vec z) = p(\tilde{\vec z})$；
 3. 检查变换后的二阶矩：协方差化为对角阵 $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^H] = \mathbf U^H\mathbf R_{zz}\mathbf U = \boldsymbol{\Lambda}$；求伪协方差时需用**普通转置**（不取共轭）$\tilde{\vec z}^\top = (\vec z - \vec\mu)^\top(\mathbf U^H)^\top = (\vec z - \vec\mu)^\top\mathbf U^*$，因此 $\mathbb{E}[\tilde{\vec z}\tilde{\vec z}^\top] = \mathbf U^H\mathbf C_{zz}\mathbf U^* = \mathbf 0$，各分量 $\tilde z_m \sim \mathcal{CN}(0, \lambda_m)$ 彼此独立；
 4. 把 $M$ 个标量密度直接连乘，并代回 $\prod_{m=1}^M \lambda_m = \det\mathbf R_{zz}$ 与 $\tilde{\vec z}^H\boldsymbol{\Lambda}^{-1}\tilde{\vec z} = (\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)$：
 

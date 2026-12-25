@@ -310,33 +310,252 @@
 
   var TRACK_BADGE_STRIP_RE = /^\s*\[★{1,3}[^\]]*\]\s*/;
 
+  var TEX_SYMBOL_MAP = {
+    alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε",
+    zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", iota: "ι", kappa: "κ",
+    lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ",
+    tau: "τ", upsilon: "υ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
+    Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π",
+    Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
+    times: "×", cdot: "·", cdots: "…", ldots: "…", dots: "…", pm: "±", mp: "∓",
+    lt: "<", gt: ">", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠",
+    approx: "≈", equiv: "≡", triangleq: "≜", cong: "≅", propto: "∝",
+    ll: "≪", gg: "≫", succ: "≻", prec: "≺",
+    "in": "∈", notin: "∉", subset: "⊂", subseteq: "⊆", cup: "∪", cap: "∩",
+    to: "→", rightarrow: "→", longrightarrow: "→", leftarrow: "←", mapsto: "↦",
+    implies: "⇒", iff: "⇔", Longleftrightarrow: "⇔",
+    infty: "∞", partial: "∂", nabla: "∇", sum: "∑", prod: "∏", "int": "∫",
+    ell: "ℓ", prime: "′", circ: "°", star: "★", ast: "*",
+    otimes: "⊗", odot: "⊙", oplus: "⊕", diamond: "◇", top: "ᵀ",
+    mid: "|", lvert: "|", rvert: "|",
+    max: "max", min: "min", arg: "arg", det: "det", exp: "exp",
+    ln: "ln", log: "log", sin: "sin", cos: "cos", tan: "tan",
+    lim: "lim", inf: "inf", sup: "sup", tr: "tr", diag: "diag", rank: "rank"
+  };
+
+  function texExprToPlain(expr) {
+    var s = String(expr || "");
+    if (!s.trim()) return "";
+    // Drop multi-line environments / matrices rather than leaking raw TeX into stub labels
+    if (/\\begin\s*\{/.test(s)) return "";
+    s = s.replace(/\\(?:tag|label)\s*\{[^{}]*\}/g, " ");
+    s = s.replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr|biggl|biggr|Biggl|Biggr|big|Big|bigg|Bigg|displaystyle|textstyle|scriptstyle|limits|nolimits)\b/g, " ");
+    s = s.replace(/\\\|/g, "‖");
+    s = s.replace(/\\\{/g, "\uE001").replace(/\\\}/g, "\uE002");
+    s = s.replace(/\\([%&_#])/g, "$1");
+    s = s.replace(/\\\$/g, "");
+    s = s.replace(/\\\\/g, " ");
+    s = s.replace(/\\(?:qquad|quad|enspace|thickspace|medspace|thinspace)\b/g, " ");
+    s = s.replace(/\\[,;:! ]/g, " ");
+
+    var simpleAtomRe = /^(?:[A-Za-z0-9_]+|\\[A-Za-z]+)$/;
+    for (var fp = 0; fp < 2; fp++) {
+      s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, function (_, num, den) {
+        var n = num.trim();
+        var d = den.trim();
+        var nOut = simpleAtomRe.test(n) ? n : "(" + n + ")";
+        var dOut = simpleAtomRe.test(d) ? d : "(" + d + ")";
+        return " " + nOut + "/" + dOut + " ";
+      });
+    }
+
+    for (var sp = 0; sp < 2; sp++) {
+      s = s.replace(/\\sqrt(?:\[[^\]]*\])?\s*\{([^{}]*)\}/g, function (_, inner) {
+        var tInner = inner.trim();
+        if (/^[A-Za-z0-9]$/.test(tInner)) return "√" + tInner;
+        return "√(" + tInner + ")";
+      });
+    }
+
+    s = s.replace(/\\underset\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, " $1 ");
+
+    var wrapBraceRe = /\\(?:mathrm|mathbf|mathit|mathsf|mathtt|mathbb|mathcal|mathfrak|boldsymbol|bm|text|textbf|textit|textrm|operatorname|vec|hat|bar|tilde|overline|underline|widebar|widehat|widetilde)\s*\{([^{}]*)\}/g;
+    var wrapSingleRe = /\\(?:mathrm|mathbf|mathit|mathsf|mathtt|mathbb|mathcal|mathfrak|boldsymbol|bm|vec|hat|bar|tilde)\s+([A-Za-z0-9]|\\[A-Za-z]+)/g;
+    for (var wp = 0; wp < 3; wp++) {
+      s = s.replace(wrapBraceRe, function (_, inner) { return " " + inner; });
+      s = s.replace(wrapSingleRe, function (_, tok) { return " " + tok; });
+    }
+
+    s = s.replace(/\\([A-Za-z]+)/g, function (_, name) {
+      if (Object.prototype.hasOwnProperty.call(TEX_SYMBOL_MAP, name)) {
+        return " " + TEX_SYMBOL_MAP[name] + " ";
+      }
+      return " ";
+    });
+
+    s = s.replace(/\\/g, "");
+
+    for (var bp = 0; bp < 3; bp++) {
+      s = s.replace(/_\s*\{([^{}]*)\}/g, function (_, sub) {
+        return "_" + sub.replace(/\s+/g, "");
+      });
+      s = s.replace(/\^\s*\{([^{}]*)\}/g, function (_, sup) {
+        return "^" + sup.replace(/\s+/g, "");
+      });
+      s = s.replace(/\{([^{}]*)\}/g, "$1");
+    }
+    s = s.replace(/[{}]/g, "");
+    s = s.replace(/\uE001/g, "{").replace(/\uE002/g, "}");
+
+    s = s.replace(/\s+/g, " ").trim();
+    s = s.replace(/\s*([_^])\s*/g, "$1");
+    s = s.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+    s = s.replace(/\[\s+/g, "[").replace(/\s+\]/g, "]");
+    s = s.replace(/\s+([,;:.!?])/g, "$1");
+    s = s.replace(/√\(\s*([^()]+?)\s*\)/g, "√($1)");
+    s = s.replace(/\s*([=<>≤≥≠≈≡∈→←⇒⇔])\s*/g, " $1 ");
+    s = s.replace(/\s*\/\s*/g, "/");
+    s = s.replace(/([A-Za-z0-9])\s*-\s*([A-Za-z0-9])/g, "$1-$2");
+    s = s.replace(/([A-Za-z0-9])\s+([×°′ᵀ])/g, "$1$2");
+    s = s.replace(/([A-Za-z0-9])\s+\(/g, "$1(");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function sanitizeTrackStubText(raw) {
+    var s = String(raw || "");
+    // 1. Remove display math blocks ($$...$$ and \[...\])
+    s = s.replace(/\$\$[\s\S]*?\$\$/g, " ");
+    s = s.replace(/\\\[[\s\S]*?\\\]/g, " ");
+    // 2. Convert inline math ($...$ and \(...\)) to readable plain text
+    s = s.replace(/\$([^$\n]+?)\$/g, function (_, inner) {
+      return texExprToPlain(inner);
+    });
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, function (_, inner) {
+      return texExprToPlain(inner);
+    });
+    // 3. Safety net: never leak unclosed $, stray TeX delimiters, or \cmd sequences
+    if (/[\$\\]/.test(s)) {
+      s = s.replace(/\$\$/g, " ");
+      s = s.replace(/\$([^$\n]*)$/g, function (_, tail) {
+        return texExprToPlain(tail);
+      });
+      s = s.replace(/\\\(([\s\S]*)$/g, function (_, tail) {
+        return texExprToPlain(tail);
+      });
+      s = s.replace(/\\\[[\s\S]*$/g, " ");
+      s = s.replace(/\$/g, "");
+      s = s.replace(/\\(?:left|right|bigl|bigr|vec|mathbf|mathrm|mathbb|mathcal|operatorname|sqrt|frac|dfrac|text|begin|end)\b/g, " ");
+      s = s.replace(/\\([A-Za-z]+)/g, function (_, name) {
+        return Object.prototype.hasOwnProperty.call(TEX_SYMBOL_MAP, name) ? TEX_SYMBOL_MAP[name] : "";
+      });
+      s = s.replace(/[\\{}]/g, "");
+    }
+    s = s.replace(/\s+/g, " ").trim();
+    s = s.replace(/\s+([，。、；：！？）】」』,.!?;:])/g, "$1");
+    s = s.replace(/([（【「『])\s+/g, "$1");
+    s = s.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+    s = s.replace(/\(\s*\)|（\s*）/g, "");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function truncateTrackStubTitle(text, fromStrong) {
+    var s = String(text || "").trim();
+    if (!s) return "";
+    var hasCjk = /[\u4e00-\u9fff]/.test(s);
+    var maxLen = hasCjk ? (fromStrong ? 40 : 34) : (fromStrong ? 80 : 68);
+    if (s.length <= maxLen) return s;
+
+    var cut = s.slice(0, maxLen);
+
+    // Prefer complete sentence boundary when available
+    var sentEnd = -1;
+    var sentRe = /[。！？.?!](?=\s|$|[（(])/g;
+    var m;
+    while ((m = sentRe.exec(cut)) !== null) {
+      if (m.index >= Math.floor(maxLen * 0.42)) {
+        sentEnd = m.index + 1;
+      }
+    }
+    if (sentEnd !== -1) {
+      return cut.slice(0, sentEnd).trim();
+    }
+
+    // Otherwise prefer clause boundary
+    var clauseCut = -1;
+    var clauseRe = /[，、；：,:;（(]/g;
+    while ((m = clauseRe.exec(cut)) !== null) {
+      if (m.index >= Math.floor(maxLen * 0.45)) {
+        clauseCut = m.index;
+      }
+    }
+    if (clauseCut !== -1) {
+      cut = cut.slice(0, clauseCut);
+    } else if (!hasCjk || /[A-Za-z0-9_-]$/.test(cut)) {
+      if (/[A-Za-z0-9_-]/.test(s.charAt(maxLen))) {
+        var lastSp = cut.lastIndexOf(" ");
+        if (lastSp >= Math.floor(maxLen * 0.45)) {
+          cut = cut.slice(0, lastSp);
+        }
+      }
+    }
+
+    // Close or drop dangling unbalanced brackets/quotes
+    var pairs = [["(", ")"], ["（", "）"], ["“", "”"], ["「", "」"]];
+    for (var p = 0; p < pairs.length; p++) {
+      var openCh = pairs[p][0];
+      var closeCh = pairs[p][1];
+      var opens = cut.split(openCh).length - 1;
+      var closes = cut.split(closeCh).length - 1;
+      if (opens > closes) {
+        var idx = cut.lastIndexOf(openCh);
+        if (idx >= 6) cut = cut.slice(0, idx);
+      }
+    }
+
+    // Trim trailing punctuation and dangling connectors
+    cut = cut.replace(/[\s，、；：,:;\-–—/+=]+$/g, "");
+    if (hasCjk) {
+      cut = cut.replace(/(?:以及|或者|并且|其中|关于|对于|通过|的|与|和|及|或|在|对|将|把|由|为|于)$/g, "");
+    } else {
+      cut = cut.replace(/\b(?:a|an|the|of|in|on|at|to|for|with|by|from|as|and|or|is|are|was|were|that|which|where|into|inside|over|under|about|between|through)\s*$/i, "");
+    }
+    cut = cut.replace(/[\s，、；：,:;\-–—/+=]+$/g, "").trim();
+    return cut ? cut + "…" : "";
+  }
+
+  function readStubNodeText(node) {
+    if (!node) return "";
+    if (typeof node.querySelector === "function" && typeof node.cloneNode === "function" && node.querySelector("mjx-container")) {
+      var clone = node.cloneNode(true);
+      var assistive = clone.querySelectorAll("mjx-assistive-mml");
+      for (var i = 0; i < assistive.length; i++) {
+        if (assistive[i].parentNode) assistive[i].parentNode.removeChild(assistive[i]);
+      }
+      return clone.textContent || "";
+    }
+    return node.textContent || "";
+  }
+
   function extractTrackStubTitle(el) {
-    if (/^H[2-4]$/.test(el.tagName)) {
-      return el.textContent.trim();
+    if (!el) return "";
+    if (/^H[2-4]$/i.test(el.tagName || "")) {
+      return sanitizeTrackStubText(readStubNodeText(el));
     }
     var candidate = "";
-    var strongs = el.querySelectorAll("strong");
+    var fromStrong = false;
+    var strongs = typeof el.querySelectorAll === "function" ? el.querySelectorAll("strong") : [];
     for (var s = 0; s < strongs.length; s++) {
-      var st = (strongs[s].textContent || "").replace(TRACK_BADGE_STRIP_RE, "").trim();
-      st = st.replace(/[：:]\s*$/, "").trim();
+      var st = readStubNodeText(strongs[s]).replace(TRACK_BADGE_STRIP_RE, "").trim();
+      st = sanitizeTrackStubText(st).replace(/[：:]\s*$/, "").trim();
       if (st) {
         candidate = st;
+        fromStrong = true;
         break;
       }
     }
     if (!candidate) {
-      var raw = (el.textContent || "").replace(TRACK_BADGE_STRIP_RE, "").replace(/\s+/g, " ").trim();
+      var raw = sanitizeTrackStubText(readStubNodeText(el).replace(TRACK_BADGE_STRIP_RE, ""));
+      var colonMax = /[\u4e00-\u9fff]/.test(raw) ? 40 : 64;
       var colonIdx = raw.search(/[：:]/);
-      if (colonIdx >= 3 && colonIdx <= 40) {
+      if (colonIdx >= 3 && colonIdx <= colonMax) {
         candidate = raw.slice(0, colonIdx).trim();
       } else {
         candidate = raw;
       }
     }
-    if (candidate.length > 32) {
-      candidate = candidate.slice(0, 32).trim() + "…";
-    }
-    return candidate;
+    return truncateTrackStubTitle(candidate, fromStrong);
   }
 
   function isTrackFlowBoundary(node, groupId) {

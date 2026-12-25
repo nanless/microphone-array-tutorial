@@ -350,24 +350,26 @@ def gcc_phat_doa(x1, x2, fs, d, c=343.0, eps=1e-12):
     nfft = 1 << (n1 + n2 - 2).bit_length()
     # 2. 单边实 FFT 与共轭互谱（共轭必加在 X2 上，防翻号）
     G = np.fft.rfft(x1, n=nfft) * np.fft.rfft(x2, n=nfft).conj()
-    # 3. PHAT 相位白化并加相对下限保护弱频点
-    G_phat = G / np.maximum(np.abs(G), eps * (np.max(np.abs(G)) + eps))
+    # 3. 拦截零能量静音输入，并按相对下限做尺度不变 PHAT 白化
+    g_max = np.max(np.abs(G))
+    if g_max == 0.0:
+        raise ValueError("zero-energy input")
+    G_phat = G / np.maximum(np.abs(G), eps * g_max)
     # 4. 逆变换并将尾部负滞后拼回头部左侧，对齐滞后轴 [-(N2-1), +(N1-1)]
     cc = np.fft.irfft(G_phat, n=nfft)
     cc = np.concatenate([cc[nfft - (n2 - 1):], cc[:n1]])
     lags = np.arange(-(n2 - 1), n1)
-    # 5. 裁剪至物理可见域 |lag|/fs <= d/c 后搜峰，并做三点抛物线插值
-    max_lag = int(np.floor(fs * d / c))
-    mask = np.abs(lags) <= max_lag
-    cc_vis, lags_vis = cc[mask], lags[mask]
-    idx = int(np.argmax(cc_vis))
+    # 5. 在覆盖物理可见域的整数滞后 |lag| <= ceil(fs*d/c) 内搜峰，并用完整 cc 三点抛物线插值
+    max_lag = int(np.ceil(fs * d / c))
+    vis_idx = np.flatnonzero(np.abs(lags) <= max_lag)
+    idx = int(vis_idx[np.argmax(cc[vis_idx])])
     delta = 0.0
-    if 0 < idx < len(cc_vis) - 1:
-        denom = 2.0 * (cc_vis[idx - 1] - 2.0 * cc_vis[idx] + cc_vis[idx + 1])
+    if 0 < idx < len(cc) - 1:
+        denom = 2.0 * (cc[idx - 1] - 2.0 * cc[idx] + cc[idx + 1])
         if abs(denom) > 1e-15:
-            delta = (cc_vis[idx - 1] - cc_vis[idx + 1]) / denom
+            delta = (cc[idx - 1] - cc[idx + 1]) / denom
     # 6. 换算秒级时延并按式(4-4)反演方位角（度）
-    tau_12 = (lags_vis[idx] + delta) / fs
+    tau_12 = (lags[idx] + delta) / fs
     return tau_12, float(np.degrees(np.arcsin(np.clip(c * tau_12 / d, -1.0, 1.0))))
 ```
 

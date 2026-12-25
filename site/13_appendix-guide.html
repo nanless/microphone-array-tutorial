@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 17 章 · 附录 B：路径地图与练习 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1026,17 +1026,17 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>STFT 逆变换后音量周期起伏</strong> → 检查合成端是否逐样点除以分析窗与合成窗的重叠乘积和。周期 Hann 双窗在 $50\%$ 重叠（$H=N/2$）下稳态窗积和落在 $[0.5,1]$，当 $N$ 被 $4$ 整除时固定增益峰谷差约 $6.02\ \mathrm{dB}$；改用周期平方根 Hann 配 $H=N/2$，或周期 Hann 配 $H=N/4$ 即可实现恒定重建（详见 <a href="00_math-foundations.html#sec-0-2-4">§0.2.4</a> 与 §2.5）。</li>
 </ol>
 <p><strong>第 3 级 · AEC 线性收敛与非线性残余</strong></p>
-<p>一分钟量化自检——<strong>绿线</strong>：远端单讲稳态线性 $\mathrm{ERLE} \ge 10$～$15\ \mathrm{dB}$ 且参考与采集块时延偏差 $\le 2\ \mathrm{ms}$；<strong>红线</strong>：单讲 $\mathrm{ERLE} \lt  10\ \mathrm{dB}$、块时延漂移超 $2\ \mathrm{ms}$ 或微型扬声器发生非线性削波。</p>
+<p>一分钟量化自检——<strong>绿线</strong>：远端单讲稳态线性 $\mathrm{ERLE}$ 达到 $10$～$15\ \mathrm{dB}$ 以上且参考与采集块时延偏差 $\le 2\ \mathrm{ms}$；<strong>红线</strong>：单讲 $\mathrm{ERLE} \lt  10\ \mathrm{dB}$、块时延漂移超 $2\ \mathrm{ms}$ 或微型扬声器发生非线性削波。</p>
 <ol start="6">
 <li><strong>AEC 残余回声较大或双讲发散</strong> → 按信号流顺序核查：数字参考取点是否漏掉系统音效或后级 EQ、参考与采集块时延是否对齐、扬声器是否发生非线性饱和削波，以及自适应滤波器抽头总长是否覆盖主要回声尾长。若线性段已收敛而残余仍带明显远端谐波失真，再调整<a href="06_aec.html#sec-6-5">非线性残余抑制（RES/NLP）工作点</a>或评估学习型 AEC；WebRTC AEC3 架构排查对照 <a href="06_aec.html#sec-6-8">§6.8</a>。</li>
 </ol>
 <p><strong>第 4 级 · WPE 保护间隔与早反保护</strong></p>
-<p>一分钟量化自检——<strong>绿线</strong>：保护延迟 $\Delta \ge 20$～$50\ \mathrm{ms}$（按帧移换算通常为 $2$～$6$ 帧，避开早期反射）且静音帧功率下界 $\varepsilon > 0$；<strong>红线</strong>：$\Delta$ 过小伤及直达与早反、或静音段底噪突然抬升。</p>
+<p>一分钟量化自检——<strong>绿线</strong>：保护延迟时长 $\Delta H/f_s$ 落在 $20$～$50\ \mathrm{ms}$（约 $\Delta=2$～$6$ 帧，避开早期反射）且静音帧功率下界 $\varepsilon > 0$；<strong>红线</strong>：$\Delta$ 过小伤及直达与早反、或静音段底噪突然抬升。</p>
 <ol start="7">
 <li><strong>去混响后直达语音发闷、辅音削弱或静音段底噪突然抬升</strong> → 首先核查预测保护延迟 $\Delta$ 是否过小（例如 $\Delta=1$ 会连带抵消有益早期反射，见图 23 与题 11）；其次核查时变功率估计的正则下界 $\varepsilon$，防止静音帧病态求逆引起首字或暂停段底噪冲高；最后确认帧长、抽头阶数 $K$ 与迭代轮数匹配房间混响尾长（详见 §7.2、§7.3）。</li>
 </ol>
 <p><strong>第 5 级 · DOA、阵元标定与导向失配</strong></p>
-<p>一分钟量化自检——<strong>绿线</strong>：快拍数满足 $L > M$（中心化减均值时取 $L > M+1$）、协方差条件数受控且主峰稳定落在物理有效角域；<strong>红线</strong>：$L \le M$ 引起协方差奇异、镜像假峰压过主峰或实测通道相位误差超 $\pi/8$。</p>
+<p>一分钟量化自检——<strong>绿线</strong>：快拍数满足未中心化 $L \ge M$、中心化减均值 $L > M$（工程建议 $L \ge 2M$）、协方差条件数受控且主峰稳定落在物理有效角域；<strong>红线</strong>：未中心化 $L \lt  M$ 或中心化 $L \le M$ 导致协方差奇异、镜像假峰压过主峰或实测通道相位误差超 $\pi/8$。</p>
 <ol start="8">
 <li><strong>MUSIC 没有峰或峰位剧烈抖动</strong> → 先查样本协方差矩阵秩与二范数条件数：未中心化二阶矩在快拍数 $L\lt M$ 时必然奇异，减均值中心化后在 $L\le M$ 时必然奇异；再核对源数 $K$ 与噪声子空间特征值台阶，并排查强墙面镜面反射与直达声相干。前后向空间平滑仅适用于具备平移不变子阵的规则几何（如 ULA），且会折损孔径（详见 §2.5、§4.6）。</li>
 <li><strong>GCC-PHAT 峰位在离散时延格点间跳变</strong> → 常见原因是缺少亚采样时延细化或互相关网格过粗，也可能是强反射峰压过直达峰（图 13）。图 12 采用 16 倍频域互谱补零插值，工程上可按算力选用时域插值或频域加权相位斜率拟合（详见 §4.2）。</li>

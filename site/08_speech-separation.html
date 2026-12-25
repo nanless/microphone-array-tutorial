@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -798,7 +798,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 \begin{bmatrix}0.4&3.1\\2.8&0.6\end{bmatrix}.
 $$</p>
 <p>枚举 $2!=2$ 种排列：顺排 $\pi=(1,2)$（主对角线之和）总损失为 $0.4+0.6=1.0$；反排 $\pi=(2,1)$（副对角线之和）总损失为 $3.1+2.8=5.9$。因为 $1.0\lt 5.9$，顺排胜出，本步训练损失取 $\mathcal L_{\mathrm{PIT}}=1.0$。</p>
-<p>式(8-5)的反向传播按<strong>活动排列分支</strong>执行：当最小损失对应的排列 $\pi^\star$ 唯一且成对损失可微时，局部梯度就沿胜出配对 $(\hat s_n,s_{\pi^\star(n)})$ 传回输出头。若多个排列并列且分支梯度不同，目标在该点不可微，程序须约定选支或合并规则。若梯度相同，一阶导数仍可存在，例如两条参考均为零、两个估计为 $u,v$ 时，任一排列的平方误差和都是 $u^2+v^2$。因为几个损失取最小值得到的折线往往是向上折弯的非凸函数（例如 $\min(x,-x)=-|x|$ 呈倒 V 尖顶），交点处并不具备凸优化那样的全局次梯度性质，沿胜出分支回传只是深度学习框架的常规自动微分约定。</p>
+<p>式(8-5)的反向传播按<strong>活动排列分支</strong>执行：当最小损失对应的排列 $\pi^\star$ 唯一且成对损失可微时，局部梯度就沿胜出配对 $(\hat s_n,s_{\pi^\star(n)})$ 传回输出头。若多个排列并列且分支梯度不同，目标在该点不可微，程序须约定选支或合并规则。若梯度相同，一阶导数仍可存在，例如两条参考均为零、两个估计为 $u,v$ 时，任一排列的平方误差和都是 $u^2+v^2$。因为几个损失取最小值得到的折线往往是向下折弯（开口朝下）的非凸函数（例如 $\min(x,-x)=-|x|$ 呈倒 V 尖顶），交点处并不具备凸优化那样的全局次梯度性质，沿胜出分支回传只是深度学习框架的常规自动微分约定。</p>
 <p>理解了排列分支开关，就能看清为什么早期逐帧独立 PIT 听感不佳，必须升级为<strong>整句级置换不变训练（utterance-level PIT，uPIT）</strong>：</p>
 <ul>
 <li><strong>逐帧 PIT 的跳变风险</strong>：若每帧独立选最小排列，在清辅音、停顿或能量接近的过渡帧上，两套排列代价非常接近，开关 $\pi^\star$ 容易在相邻帧来回跳变，同一声道上一秒男声、下一秒女声。</li>
@@ -857,7 +857,7 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 </ol>
 <p>反过来说，只要声源具备<strong>非高斯重尾分布</strong>（如语音的超高斯稀疏性）、<strong>不同的时变方差包络</strong>或<strong>不同的跨时间自相关结构</strong>，盲分离就能重新锁定剩余的酉旋转角。中心极限定理给出了直观的物理画面：单人说话大部分时刻在静音或弱音附近徘徊、开口瞬间才陡然冲高，幅度直方图是一座高耸的尖塔；一旦把两三位说话人叠在一起，独立随机变量相加会让分布越加越圆润、趋近钟形高斯曲线。ICA 寻找的正是“最像尖塔、最不像钟形”的投影方向，从而逆向拆出单人语音。</p>
 <p><strong>从 ICA 最小互信息到似然目标的桥梁</strong>：怎样把“两路输出尽可能统计独立”写成可优化的函数？信息论借用两个直观标尺：<strong>微分熵 $H(y)$</strong> 衡量信号的随机分散程度（越尖锐集中熵越小，越散漫宽胖熵越大），<strong>互信息 $I(y_1,\dots,y_M)$</strong> 衡量各路输出之间共享了多少重复信息（完全独立时为 $0$，仍混在一起时大于 $0$）。</p>
-<p>为何线性变换 $\vec y=\mathbf W\vec x$ 会让熵多出对数行列式？先看一维实数缩放 $y=ax$（$a\ne 0$）：把坐标拉长 $|a|$ 倍后，概率密度必须压矮到 $1/|a|$ 才能保持总面积为 $1$，即 $p_Y(y)=\frac{1}{|a|}p_X(y/a)$，代入熵定义 $-\mathbb{E}[\ln p_Y(Y)]$ 便多出 $\ln|a|$，得到热身关系 $H(ax)=H(x)+\ln|a|$。推广到 $M$ 维复向量 $\vec y=\mathbf W\vec x$，二维实平面上的体积缩放倍数为 $|\det\mathbf W|^2$，使微分熵增加 $\ln|\det\mathbf W|^2=2\ln|\det\mathbf W|$，展开互信息得：</p>
+<p>为何线性变换 $\vec y=\mathbf W\vec x$ 会让熵多出对数行列式？先看一维实数缩放 $y=ax$（$a\ne 0$）：把坐标拉长 $|a|$ 倍后，概率密度必须压矮到 $1/|a|$ 才能保持总面积为 $1$，即 $p_Y(y)=\frac{1}{|a|}p_X(y/a)$，代入熵定义 $-\mathbb{E}[\ln p_Y(Y)]$ 便多出 $\ln|a|$，得到热身关系 $H(ax)=H(x)+\ln|a|$。推广到 $M$ 维复向量 $\vec y=\mathbf W\vec x$，$2M$ 维实空间 $\mathbb R^{2M}$ 上的体积缩放倍数为 $|\det\mathbf W|^2$（详见紧接下文的 $2M\times 2M$ 实雅可比推导），使微分熵增加 $\ln|\det\mathbf W|^2=2\ln|\det\mathbf W|$，展开互信息得：</p>
 <p>$$I(y_1,\dots,y_M)=\sum_{n=1}^{M}H(y_n)-H(\vec y)=\sum_{n=1}^{M}H(y_n)-H(\vec x)-2\ln|\det\mathbf W|.$$</p>
 <p>因为输入观测的熵 $H(\vec x)$ 与待求的 $\mathbf W$ 无关，<strong>最小化各路输出的互信息，恰好等价于最小化“各路边缘熵之和减去对数行列式体积屏障”</strong>。在频率域用语音的非高斯先验密度 $-\ln p(y_n)$ 近似未知的边缘熵 $H(y_n)$，便直接桥接到最大似然（最小负对数似然）框架：先验项把各路输出拉向尖峰重尾的独立语音分布，对数行列式项 $-2\ln|\det\mathbf W|$ 则阻止所有行塌缩成同一路输出。</p>
 <p>在进入跨频联合模型前，经典<strong>频域独立成分分析（FD-ICA）</strong>在每个频点独立最小化上述互信息，只能事后修补第一重频带置换（若修补失败，就会听出 G07 第 4 段那样低频男声、高频女声的撕裂怪声）。代表方案 <a href="https://doi.org/10.1109/TSA.2004.832994">Sawada 等（<em>IEEE TSAP</em>，2004）</a> 分两阶段执行：先由估计混合矩阵 $\hat{\mathbf A}_f=\mathbf W_f^{-1}$ 各列的通道相位比反推 DOA 归槽；再对低频分辨率不足或高频空间混叠频点，利用同一说话人跨频包络 $|y_{nf}(t)|$ 的时间相关性补齐排列。</p>
@@ -887,7 +887,7 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 \det\mathbf J_{\mathbb{R}}
 &=\det(\mathbf W_f)\det(\mathbf W_f^*)=|\det\mathbf W_f|^2.
 \end{aligned}$$</p>
-<p data-track-tier="2" data-track-group="tgrp-1">现在把上文的最小互信息桥梁落成精确负对数似然。设统计帧数为 $T$，先并排对比两种拉普拉斯先验如何决定频点各自为战还是捆成一体：经典 FD-ICA 假设各频点独立，联合密度是逐频连乘 $\prod_f\exp(-2|y_{nf}|)=\exp\bigl(-2\sum_f|y_{nf}|\bigr)$，交换频点顺序毫无代价；AuxIVA 则用球对称复拉普拉斯先验 $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$，把全部频点打包进同一个根号，形成 $\exp\bigl(-2\sqrt{\sum_f|y_{nf}|^2}\bigr)$。</p>
+<p data-track-tier="2" data-track-group="tgrp-1">现在把上文的最小互信息桥梁落成精确负对数似然。设统计帧数为 $T$，先并排对比两种拉普拉斯先验如何决定频点各自为战还是捆成一体：经典 FD-ICA 假设各频点独立，联合密度正比于逐频连乘 $\prod_f\exp(-2|y_{nf}|)=\exp\bigl(-2\sum_f|y_{nf}|\bigr)$，交换频点顺序毫无代价；AuxIVA 则用球对称复拉普拉斯先验 $p(\bar{\vec y}_n)=C_F\exp(-r_n/\sigma)$，把全部频点打包进同一个根号，形成 $\exp\bigl(-2\sqrt{\sum_f|y_{nf}|^2}\bigr)$。</p>
 <p data-track-tier="2" data-track-group="tgrp-1">这里的尺度参数 $\sigma=1/2$ 只是把分布宽度定在 $1/2$ 的常规约定（改取其他正数 $\sigma$ 仅按常数倍缩放第一项，不改变跨频耦合本质），选 $\sigma=1/2$ 恰好在负对数里给出系数 $2$，与雅可比项系数对齐，其中全带二范数 $r_n(t)=\|\bar{\vec y}_n(t)\|_2$ 把同一说话人所有频点耦合在一起。</p>
 <p data-track-tier="2" data-track-group="tgrp-1">由各帧与各源独立，以及逐频变量代换 $p(\{\vec x_f(t)\}_f)=\prod_{n=1}^M p(\bar{\vec y}_n(t))\cdot\prod_{f=1}^F|\det\mathbf W_f|^2$，对全部 $T$ 帧取负对数再除以 $T$（常数项略去）：</p>
 <p data-track-tier="2" data-track-group="tgrp-1">$$\begin{aligned}
@@ -1754,7 +1754,7 @@ s_2 & s_1\\
 </table></div>
 <p><strong>工程选型一句话决策</strong>：追求极低编码延迟且环境接近干声近讲，先试范式④；只要进入真实远场多麦混响会议室，范式③（及其与解析 MVDR 级联的 <code>MISO-BF-MISO</code>）或离线带日志的范式②通常更稳健。</p>
 <p><strong>解剖 TF-GridNet 端到端闭环（范式③的完整数据流）</strong>：以当前远场多麦分离代表 <strong>TF-GridNet</strong> 为例，走通一次“从多麦录音到多路人声”的完整端到端流程。首先把 $M$ 支麦的 STFT 实部与虚部沿通道轴拼接成形状 <code>(2M, F, T)</code> 的 Stacked RI 张量，经一层 2D 卷积与归一化融合局部跨麦相位差与宽带纹理，映射为隐藏特征网格 <code>(C, F, T)</code>。</p>
-<p>接着特征依次穿过 $B$ 个堆叠的 <strong>GridNet 块</strong>，每块内做三步交替扫描：① <strong>帧内跨频双向扫描</strong>（沿频率轴 $F$ 串联同一时刻的基音与高次泛音，防高低频串槽）；② <strong>子带跨时间双向扫描</strong>（沿时间轴 $T$ 追踪单一频点的连续能量轨迹并压低混响尾）；③ <strong>跨帧全频自注意力</strong>（压缩帧级摘要做全局关联，借独白段锁定整句说话人身份）。末端经反卷积直接输出参考麦上 $N$ 路复谱实虚部 <code>(2N, F, T)</code>，逆 STFT 还原 $N$ 路波形后，直接送入 §8.1 整句级 <strong>uPIT</strong> 与 §8.5 <strong>负 SI-SDR</strong> 损失端到端训练。</p>
+<p>接着特征依次穿过 $B$ 个堆叠的 <strong>GridNet 块</strong>，每块内做三步交替扫描（标准版为离线双向，流式部署时将时间维与注意力改为单向因果）：① <strong>帧内跨频双向扫描</strong>（沿频率轴 $F$ 串联同一时刻的基音与高次泛音，防高低频串槽）；② <strong>子带跨时间双向扫描</strong>（沿时间轴 $T$ 追踪单一频点的连续能量轨迹并压低混响尾）；③ <strong>跨帧全频自注意力</strong>（压缩帧级摘要做全局关联，借独白段锁定整句说话人身份）。末端经反卷积直接输出参考麦上 $N$ 路复谱实虚部 <code>(2N, F, T)</code>，逆 STFT 还原 $N$ 路波形后，直接送入 §8.1 整句级 <strong>uPIT</strong> 与 §8.5 <strong>负 SI-SDR</strong> 损失端到端训练。</p>
 <p>下表进一步从四个系统维度对比范式④与范式③两类主流神经路线：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（对比维度 / 时域端到端编解码分离（Conv-TasNet / DPRNN / SepFormer））" aria-description="可横向滚动"><table>
 <thead>

@@ -254,19 +254,19 @@ One-minute quantitative check—**Green**: cross-device $|\mathrm{SRO}| < 5\ \ma
 
 **Stage 3 · AEC Linear Convergence & Nonlinear Residual**
 
-One-minute quantitative check—**Green**: steady far-end single-talk linear $\mathrm{ERLE} \ge 10$–$15\ \mathrm{dB}$ with playback-to-capture bulk delay error $\le 2\ \mathrm{ms}$; **Red**: $\mathrm{ERLE} < 10\ \mathrm{dB}$, delay drift $> 2\ \mathrm{ms}$, or nonlinear micro-speaker clipping.
+One-minute quantitative check—**Green**: steady far-end single-talk linear $\mathrm{ERLE}$ reaching $10$–$15\ \mathrm{dB}$ or higher with playback-to-capture bulk delay error $\le 2\ \mathrm{ms}$; **Red**: $\mathrm{ERLE} < 10\ \mathrm{dB}$, delay drift $> 2\ \mathrm{ms}$, or nonlinear micro-speaker clipping.
 
 6. **High residual echo or double-talk divergence** → Trace the chain in order: check whether the digital reference tap misses OS effects or post-EQ, whether bulk playback-to-capture delay is aligned, whether the micro-speaker clips nonlinearly, and whether filter taps cover the dominant echo tail. Once linear convergence holds yet harmonics correlated with playback remain, tune [nonlinear RES/NLP](06_aec.md#sec-6-5) or neural-assisted AEC; consult [§6.8](06_aec.md#sec-6-8) for WebRTC AEC3 diagnostics.
 
 **Stage 4 · WPE Prediction Delay & Early Reflections**
 
-One-minute quantitative check—**Green**: protection delay $\Delta \ge 20$–$50\ \mathrm{ms}$ (typically $2$–$6$ frames, sparing early reflections) with positive variance floor $\varepsilon > 0$; **Red**: overly short $\Delta$ eroding direct speech/early reflections or silence-frame noise surges.
+One-minute quantitative check—**Green**: protection delay duration $\Delta H/f_s$ in $20$–$50\ \mathrm{ms}$ (roughly $\Delta=2$–$6$ frames, sparing early reflections) with positive variance floor $\varepsilon > 0$; **Red**: overly short $\Delta$ eroding direct speech/early reflections or silence-frame noise surges.
 
 7. **Dull direct speech, clipped consonants, or pause noise surges after WPE** → Check whether prediction delay $\Delta$ is too small (e.g., $\Delta=1$ strips useful early reflections; Figure 23 & Problem 11), verify the time-varying variance floor $\varepsilon$ to prevent ill-conditioned inversion on silence frames, and match frame size, tap order $K$, and iterations to the room's reverb tail (§7.2, §7.3).
 
 **Stage 5 · DOA, Array Calibration & Steering Mismatch**
 
-One-minute quantitative check—**Green**: snapshot count $L > M$ ($L > M+1$ when mean-centered), controlled covariance condition number, and stable peaks inside the valid FOV; **Red**: singular $L \le M$ covariance, mirror ghost peaks outvoting the true bearing, or calibration phase error exceeding $\pi/8$.
+One-minute quantitative check—**Green**: snapshot count $L \ge M$ when uncentered and $L > M$ when mean-centered (with $L \ge 2M$ recommended in practice), controlled covariance condition number, and stable peaks inside the valid FOV; **Red**: singular covariance ($L < M$ uncentered or $L \le M$ mean-centered), mirror ghost peaks outvoting the true bearing, or calibration phase error exceeding $\pi/8$.
 
 8. **MUSIC shows no peak or jittery peaks** → Check sample covariance rank and 2-norm condition number first: uncentered matrices are singular when $L<M$, and mean-centered matrices when $L\le M$. Next verify source count $K$ against the eigenvalue gap and check for coherent wall reflections. Forward–backward spatial smoothing applies only to shift-invariant geometries such as ULAs and trades away aperture (§2.5, §4.6).
 9. **GCC-PHAT peak jumps between integer lags** → Usually caused by missing subsample refinement, coarse delay grids, or a strong reflection outvoting the direct path (Fig. 13). Figure 12 uses $16\times$ frequency-domain zero-padded interpolation; production code may use time-domain parabolic/sinc interpolation or weighted phase-slope fitting (§4.2).

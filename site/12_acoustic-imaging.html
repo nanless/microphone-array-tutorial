@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 12 章 · 声学成像与噪声源诊断 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1512,7 +1512,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <ol>
 <li><strong>不适用对角删除</strong>：分数幂算子依赖半正定矩阵的非负特征值（$\lambda_m \ge 0$）。按 §12.6 删去主对角线后矩阵出现负特征值，实数分数幂失效，因此 Acoular 的 <code>BeamformerFunctional</code> 将 <code>r_diag</code> 固定为 <code>False</code>。</li>
 <li><strong>多源积分功率不守恒</strong>：当 $\nu > 1$ 时矩阵开方不满足加法分配律，$(\mathbf R_1 + \mathbf R_2)^{1/2} \ne \mathbf R_1^{1/2} + \mathbf R_2^{1/2}$。多源 FB 输出既不等于各单源 FB 图之和，也不能靠除以单源 PSF 列和还原总功率（见 <a href="#e12-18">E12-18</a> 手算）。</li>
-<li><strong>离网格弱源会被指数级低估</strong>：一般输出为 $b_{\mathrm{FB},i} = \bigl(\sum_m\lambda_m^{1/\nu}|\vec u_m^H\tilde{\vec a}_i|^2\bigr)^\nu / \|\vec a_i\|_2^2$。设空间存在真实功率为 $q_2$ 的弱源且恰对应某一特征模态 $\lambda_2$，而离散扫描格点的单位导向向量 $\vec v_{\mathrm{s}}$ 与真实弱源单位向量 $\vec v_{\mathrm{t}}$ 存在离网格失配，记离网格能量捕获比为 $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 \in [0, 1]$。当扫描向量与其他信号模态正交且余下 $1 - \eta$ 能量落入零空间时，压缩扫描仅捕获 $\eta\lambda_2^{1/\nu}$，外层取 $\nu$ 次幂后变为 $(\eta\lambda_2^{1/\nu})^\nu = \eta^\nu\lambda_2$，再除以 $\|\vec a_i\|_2^2$ 便得到衰减后的弱源读数 $\eta^\nu q_2$；在一般非正交多源场中则须按完整模态投影逐项计算。</li>
+<li><strong>离网格弱源会被指数级低估</strong>：一般输出为 $b_{\mathrm{FB},i} = \bigl(\sum_m\lambda_m^{1/\nu}|\vec u_m^H\tilde{\vec a}_i|^2\bigr)^\nu / \|\vec a_i\|_2^2$。设空间存在真实功率为 $q_2$ 的弱源且恰对应某一特征模态 $\lambda_2$，而离散扫描格点的单位导向向量 $\vec v_{\mathrm{s}}$ 与真实弱源单位向量 $\vec v_{\mathrm{t}}$ 存在离网格失配，记离网格能量捕获比为 $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 \in [0, 1]$。当扫描向量与其他信号模态正交且余下 $1 - \eta$ 能量落入零空间时，压缩扫描仅捕获 $\eta\lambda_2^{1/\nu}$，外层取 $\nu$ 次幂后变为 $(\eta\lambda_2^{1/\nu})^\nu = \eta^\nu\lambda_2$，在等范数条件（$\lambda_2=q_2\|\vec a_i\|_2^2$）下再除以 $\|\vec a_i\|_2^2$ 便得到衰减后的弱源读数 $\eta^\nu q_2$；在一般非正交多源场中则须按完整模态投影逐项计算。</li>
 </ol>
 <p>下表汇总了 <a href="#e12-17">E12-17</a>（单源基准 $P_{21} = 1/4$）与 <a href="#e12-18">E12-18</a>（离网格弱源 $\eta = 0.8$）随阶数 $\nu$ 变化的“压旁瓣收益”与“伤弱源代价”，方便现场选取折中阶数：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（阶数 / 单源旁瓣级（））" aria-description="可横向滚动"><table>
@@ -1574,7 +1574,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 </tr>
 <tr>
 <td>DAMAS（§12.5）</td>
-<td>非负投影 Gauss–Seidel 迭代（完整 CSM 下等价最小化 $\|\mathbf M(\vec q)-\hat{\mathbf R}\|_F^2$）</td>
+<td>非负投影 Gauss–Seidel 迭代（完整 CSM 下等价最小化 $\|\sum_j q_j\vec a_j\vec a_j^H-\hat{\mathbf R}\|_F^2$）</td>
 <td>是（强依赖理论 $\mathbf P$）</td>
 <td>支持（须同步改用 DR PSF）</td>
 <td>在非相干、在网格与模型匹配时近似守恒</td>

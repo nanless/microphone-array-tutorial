@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 2 · Acoustic Propagation & Array Signal Model · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="fad66d19096e"><style>
+<meta name="source-digest" content="2822021d1758"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -540,15 +540,15 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>Far-field model</strong> (source range much larger than array aperture): the small patch of spherical wavefront hitting the array is nearly flat and approximated as a plane wave, sensor amplitudes are treated as equal, and inter-channel differences reduce to direction-dependent <strong>relative time delays</strong>.</li>
 </ul>
 <p>Why does spherical-wave pressure amplitude decay strictly as $1/r$? Energy conservation makes this transparent: in lossless free space, total acoustic power $W$ radiated by an omnidirectional point source spreads uniformly across a sphere of area $4\pi r^2$, so intensity drops as $I(r)=W/(4\pi r^2)\propto 1/r^2$. Because intensity scales with squared pressure amplitude, pressure falls as $p\propto\sqrt{I}\propto 1/r$—doubling distance halves pressure and cuts intensity to one-quarter ($\approx -6.02\ \mathrm{dB}$ per doubling).</p>
-<p>In the wave equation, write $\partial_r^2$ for taking two partial derivatives with respect to radius $r$ at fixed time $t$. Applying the product rule checks the spherical radial Laplacian:</p>
+<p>In the wave equation, write $\partial_r^2$ for taking two partial derivatives with respect to radius $r$ at fixed time $t$. A spherically symmetric free-field pressure wave satisfies the 3D wave equation $\nabla_r^2 p \triangleq \frac{1}{r^2}\partial_r\!\bigl(r^2\partial_r p\bigr) = c^{-2}\partial_t^2 p$, where $\nabla_r^2$ is the spherical radial Laplacian. Multiplying both sides by $r$ (the right-hand side becomes $c^{-2}\partial_t^2(rp)$ since $r$ does not depend on $t$) and applying the product rule to the left-hand side gives:</p>
 <p>$$\begin{aligned}
-\frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
+r\nabla_r^2 p = \frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
 &= \frac{1}{r}\bigl(2r\partial_r p + r^2\partial_r^2 p\bigr) \\
 &= 2\partial_r p + r\partial_r^2 p
 = \partial_r(p + r\partial_r p)
 = \partial_r^2(rp),
 \end{aligned}$$</p>
-<p>so spherically symmetric pressure obeys the 1D-form radial wave equation $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$. Setting $u(r,t)=rp=A\,s_0(t-r/c)$, the chain rule multiplies by $-1/c$ per $r$-derivative to give $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$ alongside $u_{tt}=A\,s_0''(t-r/c)$, satisfying $u_{rr}=c^{-2}u_{tt}$. Dividing by $r$ yields the outward spherical solution</p>
+<p>which yields the 1D-form radial wave equation $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$. Setting $u(r,t)=rp=A\,s_0(t-r/c)$, the chain rule multiplies by $-1/c$ per $r$-derivative to give $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$ alongside $u_{tt}=A\,s_0''(t-r/c)$, satisfying $u_{rr}=c^{-2}u_{tt}$. Dividing by $r$ yields the outward spherical solution</p>
 <p>$$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$</p>
 <p>where $s_0(\cdot)$ is the emitted waveform and $A$ is a scale constant. Why does the minus sign in $t-r/c$ denote an <strong>outward</strong> wave? Tracking one wave crest holds $t-r/c = C$, or $r = c(t-C)$: as time $t$ increases, radius $r$ expands outward at speed $c$ (whereas $t+r/c$ shrinks inward). Together, $1/r$ and $r/c$ capture spreading loss and arrival delay.</p>
 <h3 id="sec-2-2-2">2.2.2 Deriving Phase Tolerance from Path-Length Error</h3>

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 9 · Sound Source Tracking · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="fad66d19096e"><style>
+<meta name="source-digest" content="2822021d1758"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -813,7 +813,7 @@ p=1:\quad\epsilon_\nu&=\nu_t^2/S_t.
 <p>$$\begin{aligned}
 \mathbb{E}[\tilde{\vec{\nu}}_t]&=\mathbf{L}^{-1}\mathbb{E}[\vec{\nu}_t]=\vec{0},\\
 \mathbb{E}[\tilde{\vec{\nu}}_t\tilde{\vec{\nu}}_t^\top]&=\mathbf{L}^{-1}\mathbf{S}_t\mathbf{L}^{-\top}=\mathbf{L}^{-1}(\mathbf{L}\mathbf{L}^\top)\mathbf{L}^{-\top}=\mathbf{I}_p,\\
-\epsilon_\nu&=\vec{\nu}_t^\top(\mathbf{L}\mathbf{L}^\top)^{-1}\vec{\nu}_t=(\mathbf{L}^{-1}\vec{\nu}_t)^\top(\mathbf{L}^{-1}\vec{\nu}_t),\\
+\epsilon_\nu&=\vec{\nu}_t^\top(\mathbf{L}\mathbf{L}^\top)^{-1}\vec{\nu}_t=(\mathbf{L}^{-1}\vec{\nu}_t)^\top(\mathbf{L}^{-1}\vec{\nu}_t)\\
 &=\|\tilde{\vec{\nu}}_t\|_2^2=\sum_{i=1}^p \tilde{\nu}_{t,i}^2.
 \end{aligned}$$</p>
 <p>A linear transform preserves Gaussianity, and covariance $\mathbf{I}_p$ means the $p$ whitened components are independent standard normals $\mathcal{N}(0,1)$, whose sum of squares follows $\chi_p^2$ by definition. As a quick 2-D diagonal check, for uncorrelated $\vec{\nu}=[4^\circ,\ 1^\circ/\mathrm{frame}]^\top$ and $\mathbf{S}=\operatorname{diag}(4,\ 0.25)$ (stds $2^\circ$ and $0.5^\circ/\mathrm{frame}$), whitening divides each entry by its std to give $[2,\ 2]^\top$, so $\epsilon_\nu=2^2+2^2=8$, falling outside the $95\%$ ellipse ($5.99$) yet inside the $99\%$ ellipse ($9.21$) of Fig. 155(b). For $p=1$, $\epsilon_\nu\le 9$ matches a $3\sigma$ interval with $\approx 0.27\%$ false-rejection rate (for NIS/NEES consistency tests, see Bar-Shalom, Li &amp; Kirubarajan, 2001).</p>
@@ -1041,10 +1041,10 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\qquad \mu_{i|j}=\frac{\mu_i T_{ij}}{c_j},\\
 <p>Two-mode check (1 static, 2 CV): with $\vec{\mu}=[0.8,0.2]$ and $T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$, path weights $0.72,0.04,0.08,0.16$ sum column-wise to $c_1=0.76, c_2=0.24$, giving backward weights $(18/19,1/19)\approx(0.947,0.053)$ for Mode 1 and $(1/3,2/3)$ for Mode 2 (full rational arithmetic in Exercise <a href="#e09-09">E09-09</a>). Keep $\mathbf{T}$ matched to hop duration, embed unequal state dimensions before mixing, and unwrap azimuths locally.</p>
 <span id="sec-u-86d0647966" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2d9793f97b" data-track-tier="2">Mode Likelihood Normalization, Coasting Through Dropouts, and Bias Boundaries in IMM [★★ Advanced]</h3>
 <p>In Eq. (9-20), $L_j$ must be the <strong>full normalized density including its prefactor</strong>. To prevent floating-point underflow to zero when exponentiating small likelihoods, subtract the maximum log-weight $m=\max_k \ln a_k$ (keeping the largest exponential at $e^0=1$) in the log-sum-exp update:</p>
-<p id="eq-9-21" class="equation-anchor">$$\ell_j=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad
-\ln a_j=\ln c_j+\ell_j,\qquad
-m=\max_k \ln a_k,\qquad
-\mu_j^+=\exp\!\Bigl(\ln a_j-m-\ln\sum_k e^{\ln a_k-m}\Bigr).\tag{9-21}$$</p>
+<p id="eq-9-21" class="equation-anchor">$$\begin{aligned}
+\ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad \ln a_j=\ln c_j+\ell_j,\\
+m&=\max_k \ln a_k,\qquad \mu_j^+=\exp\!\Bigl(\ln a_j-m-\ln\sum_k e^{\ln a_k-m}\Bigr).
+\end{aligned}\tag{9-21}$$</p>
 <p>The prefactor $-\frac{1}{2}\ln(2\pi S_j)$ penalizes overly wide high-variance modes so the tighter stationary mode reclaims weight at $\nu_j=0$. A second call to Lemma 9-1 then outputs the overall fused estimate:</p>
 <p id="eq-9-22" class="equation-anchor">$$\bar{\vec{s}}=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\qquad
 \vec{\delta}_j=\hat{\vec{s}}_j^+-\bar{\vec{s}},\qquad
@@ -1273,7 +1273,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 </tr>
 <tr>
 <td>Multi-Target Particle Methods</td>
-<td>Particle-level association or joint state sampling (incl. RBMCDA)</td>
+<td>Particle-level association or joint state sampling (incl. RBMCDA, particle–Kalman hybrid association)</td>
 <td>Splits kinematic, association, and cardinality uncertainties across particles and analytic Kalman filters</td>
 <td>Complexity and cardinality priors depend on exact Rao–Blackwell factorization rather than naive "one particle cloud per target"</td>
 </tr>

@@ -3296,7 +3296,8 @@
     "fig70_prediction_delays.png": {
       "Pulses Overlap\n→ Target Cancelled": "Overlap →\nCancelled",
       "Shifted +24 ms\nAvoids Direct Path": "Shift +24 ms\nClears Direct",
-      "0.00 (Target Preserved)": "0.00 (Preserved)"
+      "0.00 (Target Preserved)": "0.00\n(Preserved)",
+      "Synthetic Waveform Check": "Waveform Check"
     },
     "fig78_own_voice_fusion.png": {
       "(d) Steady-State Reference Error Breakdown (MSE $\\times 10^{-3}$)": "(d) Steady-State Reference Error (MSE $\\times 10^{-3}$)"

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 11 章 · 总结与选型指南 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -734,7 +734,7 @@ $$</p>
 <li><strong>计算 cpWER</strong>：全局排列集合 $\mathcal{P}_2$ 只有两种选择。若流 1 配甲、流 2 配乙，甲的“秋天→冬天”与乙的“冬天→秋天”各发生 1 次替换，编辑和为 $1+1=2$；若流 2 配甲、流 1 配乙，第 1 段的“春天→夏天”与“夏天→春天”同样各发生 1 次替换，编辑和仍为 $1+1=2$。故 $\mathrm{cpWER} = \min\{2, 2\}/4 = 50\%$。</li>
 <li><strong>计算 ORC-WER</strong>：共有 $U=4$ 条单词话段。令第 1 段的“春天”指派给流 1、“夏天”指派给流 2，第 2 段的“秋天”指派给流 2、“冬天”指派给流 1，则重组参考序列 $R_1^{\mathrm{orc}} =$“春天 冬天”$= H_1$，$R_2^{\mathrm{orc}} =$“夏天 秋天”$= H_2$，编辑距离之和为 $0+0=0$，得 $\mathrm{ORC\text{-}WER} = 0/4 = 0\%$。</li>
 <li><strong>计算 sa-WER（情形 A：同输出槽位直绑基准）</strong>：直接把输出槽 1 固定绑定为甲、槽 2 固定绑定为乙，记作 $\hat{H}_{\text{甲}} = H_1 =$“春天 冬天”、$\hat{H}_{\text{乙}} = H_2 =$“夏天 秋天”。因式(11-1)第三行禁止交换实名，甲在第二段错 1 词（“秋天→冬天”）、乙在第二段错 1 词（“冬天→秋天”），总错误 $1 + 1 = 2$，得 $\mathrm{sa\text{-}WER} = 2/4 = 50\% = \mathrm{cpWER}$。这组同输入结果精确验证了约束递进不等式 $\mathrm{ORC\text{-}WER}\ (0\%) \le \mathrm{cpWER}\ (50\%) \le \mathrm{sa\text{-}WER}\ (50\%)$。</li>
-<li><strong>计算 sa-WER（情形 B：叠加声纹反绑极端例）</strong>：若会前录入声纹库时把甲、乙档案录反，下游声纹检索把甲说的词全标成乙、乙说的词全标成甲，则 $\hat{H}_{\text{甲}} =$“夏天 冬天”、$\hat{H}_{\text{乙}} =$“春天 秋天”。按实名对齐时，甲的“春天 秋天”与“夏天 冬天”需 2 次替换，乙的“夏天 冬天”与“春天 秋天”同样需 2 次替换，总错误数为 $2 + 2 = 4$，得 $\mathrm{sa\text{-}WER} = 4/4 = 100\%$。</li>
+<li><strong>计算 sa-WER（情形 B：叠加声纹反绑极端例）</strong>：下游声纹检索虽按音色跨槽追对了各人全部词，但因会前档案录反将甲说的词全标成乙、乙说的词全标成甲，则 $\hat{H}_{\text{甲}} =$“夏天 冬天”、$\hat{H}_{\text{乙}} =$“春天 秋天”。按实名对齐时，甲的“春天 秋天”与“夏天 冬天”需 2 次替换，乙的“夏天 冬天”与“春天 秋天”同样需 2 次替换，总错误数为 $2 + 2 = 4$，得 $\mathrm{sa\text{-}WER} = 4/4 = 100\%$。</li>
 </ul>
 <p><strong>比较评分口径与输入差异</strong>。同输出基准下三项得分为 <strong>ORC-WER = 0%</strong>、<strong>cpWER = 50%</strong>、<strong>sa-WER = 50%</strong>；一旦叠加声纹反绑，实名归属指标跃升至 <strong>sa-WER = 100%</strong>。ORC-WER 为零仅证明内容未遗漏；cpWER 升至 50% 暴露了匿名跨块换槽；sa-WER 进一步说明，即便声纹跨槽追上了音色，只要实名档案错绑，会议纪要的发言归属仍会全盘错位。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig161_multitalker_wer_metrics.png"><img alt="图 161：多人会议评分口径对比——ORC-WER、cpWER 与 sa-WER 的约束递进" src="../figures/fig161_multitalker_wer_metrics.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
@@ -860,7 +860,7 @@ $$</p>
 <td>ITU-T P.1100～P.1150、车规芯片 AEC-Q100</td>
 </tr>
 <tr>
-<td>TWS 与智能眼镜</td>
+<td>TWS（真无线立体声，True Wireless Stereo）与智能眼镜</td>
 <td>2～4 麦气导+内麦/骨传导语音拾取单元（VPU，低功耗 PDM/I²S）</td>
 <td>耳道闭塞效应、防尘网/防水透气膜高频相移、强风湍流</td>
 <td>超低功耗蓝牙 SoC+DSP；单耳 $5$～$15\ \mathrm{mW}$、眼镜 $20$～$60\ \mathrm{mW}$，无主动散热</td>
@@ -876,7 +876,7 @@ $$</p>
 <td>IEC 60601-2-66 医电安全、FDA 21 CFR 800.30 / ANSI/CTA-2051、最大输出声压级 OSPL90 硬限幅</td>
 </tr>
 <tr>
-<td>工业 IoT 边缘声学节点</td>
+<td>工业 IoT（物联网，Internet of Things）边缘声学节点</td>
 <td>1～4 麦或超声 MEMS（模拟/低速 PDM + SPI/I²C）</td>
 <td>壳体声孔亥姆霍兹谐振、IP67 防水膜衰减与相位漂移、粉尘宽温</td>
 <td>双级架构：常开模拟/数字 VAD 核（$10$～$200\ \mu\mathrm{W}$）+ 休眠 MCU/NPU（唤醒态 $10$～$100\ \mathrm{mW}$）</td>
@@ -1013,7 +1013,7 @@ f_m &= \frac{2m + 1}{2\Delta_{\mathrm{Rx}}},
 \end{aligned}\tag{11-2}
 $$</p>
 <p>式(11-2)拆开了座舱选型的三重硬边界。先看梳状凹陷与纹波跨度的来历：在式(11-2)第二行中，当 $\cos(2\pi f\Delta_{\mathrm{Rx}}) = -1$ 即 $2\pi f\Delta_{\mathrm{Rx}} = (2m+1)\pi$ 时，叠加能量跌到谷底 $(1-g)^2$，解出正是第三行的凹陷频点 $f_m = (2m+1)/(2\Delta_{\mathrm{Rx}})$；当 $\cos = +1$ 时能量升到波峰 $(1+g)^2$，一峰一谷的声级跨度为 $20\log_{10}\frac{1+g}{1-g}$（如 $g=0.8$ 时峰谷差高达 $19.1\ \mathrm{dB}$）。</p>
-<p>再看第一行的音区隔离度 $\mathrm{LCR}_{z,q}$：头枕距本区嘴部仅约 $15$～$25\ \mathrm{cm}$，而距邻座嘴部约 $70$～$100\ \mathrm{cm}$ 且有人头声影遮挡，单靠近场衰减与双麦 DSB 即可获得约 $10$～$15\ \mathrm{dB}$ 原始隔离。下表提炼自 <a href="#e11-21">E11-21</a> 的五套座舱方案同条件对照，硬门槛设为 $\mathrm{LCR}_{1,2}\ge 25\ \mathrm{dB}$、$\mathrm{WNG}\ge -3\ \mathrm{dB}$ 且双讲损失 $\le 1\ \mathrm{dB}$，一眼看清各架构为什么卡壳：</p>
+<p>再看第一行的音区隔离度 $\mathrm{LCR}_{z,q}$：头枕距本区嘴部仅约 $15$～$25\ \mathrm{cm}$，而距邻座嘴部约 $70$～$100\ \mathrm{cm}$ 且有人头声影遮挡，单靠近场衰减与双麦延迟求和波束（DSB）即可获得约 $10$～$15\ \mathrm{dB}$ 原始隔离。下表提炼自 <a href="#e11-21">E11-21</a> 的五套座舱方案同条件对照，硬门槛设为 $\mathrm{LCR}_{1,2}\ge 25\ \mathrm{dB}$、$\mathrm{WNG}\ge -3\ \mathrm{dB}$ 且双讲损失 $\le 1\ \mathrm{dB}$，一眼看清各架构为什么卡壳：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（座舱五套候选方案 / WNG）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
@@ -1600,7 +1600,7 @@ $$</p>
 </tr>
 <tr>
 <td>播放音乐或双讲时回声反弹、近端语音被吞字</td>
-<td>排查 AEC 播放参考是否漏掉 EQ 与功放削波、块时延抖动以及双讲冻结策略</td>
+<td>排查 AEC 播放参考是否漏掉均衡（EQ）与功放削波、块时延抖动以及双讲冻结策略</td>
 <td>§11.4、<a href="10_engineering-practice.html#sec-10-2-2">第 10 章 §10.2.2</a>、<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a></td>
 </tr>
 <tr>

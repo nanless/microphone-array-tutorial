@@ -69,16 +69,16 @@ A common accounting mistake is stating unconditionally that **STFT / WOLA steady
 
     $$T_{\mathrm{WOLA}}=\frac{H+(N-H)}{f_s}=\frac{N}{f_s}=32\ \mathrm{ms},$$
 
-    rather than $8\ \mathrm{ms}$. Readers often ask why sample $x[0]$ (arriving at $t=0$) cannot be played out right after Frame $0$ ($8\ \mathrm{ms}$) finishes processing it. Tracing the life of single sample $x[0]$ across four overlapping frames makes the $32\ \mathrm{ms}$ wait concrete:
+    rather than $8\ \mathrm{ms}$. Readers often ask why the first new hop $[0,128)$ cannot be played out right after Frame $0$ ($8\ \mathrm{ms}$) finishes processing it. Under a normalized periodic $\sqrt{\mathrm{Hann}/2}$ analysis/synthesis window, the per-frame squared overlap weight is $w^2[n]=\frac{1}{4}\bigl(1-\cos\frac{2\pi n}{512}\bigr)$. Tracing the hop's trailing sample $x[127]$ across all four overlapping frames shows four strictly nonzero weights and makes the $32\ \mathrm{ms}$ wait concrete:
 
-    | Frame | Ready Time | Window Sample Span | Position & Window Weight of $x[0]$ | Ready to Emit $x[0]$? |
+    | Frame | Ready Time | Window Sample Span | Index & Squared Weight of $x[127]$ | Ready to Emit Block $[0,128)$? |
     |---:|---:|---|---|---|
-    | Frame 0 | $8\ \mathrm{ms}$ | $[-384,128)$ | Tapered right edge (index $384$); only 1st tiny window weight applied | No (heavily attenuated) |
-    | Frame 1 | $16\ \mathrm{ms}$ | $[-256,256)$ | Near window center (index $256$); 2nd overlap weight added | No (still missing 2 frames) |
-    | Frame 2 | $24\ \mathrm{ms}$ | $[-128,384)$ | Left half (index $128$); 3rd overlap weight added | No (still missing last frame) |
-    | Frame 3 | $32\ \mathrm{ms}$ | $[0,512)$ | Far left edge (index $0$); 4th weight completes COLA sum $=1$ | **Yes (exact reconstruction)** |
+    | Frame 0 | $8\ \mathrm{ms}$ | $[-384,128)$ | Tapered right edge (index $511$); 1st squared weight $\approx 0.00002$ | No (heavily attenuated) |
+    | Frame 1 | $16\ \mathrm{ms}$ | $[-256,256)$ | Right half (index $383$); adds 2nd squared weight $\approx 0.253$ | No (cumulative $\approx 0.253$; missing 2 frames) |
+    | Frame 2 | $24\ \mathrm{ms}$ | $[-128,384)$ | Window center (index $255$); adds 3rd squared weight $\approx 0.500$ | No (cumulative $\approx 0.753$; missing last frame) |
+    | Frame 3 | $32\ \mathrm{ms}$ | $[0,512)$ | Left half (index $127$); adds 4th squared weight $\approx 0.247$; exact 4-frame sum $=1.000$ | **Yes (full hop reconstructed)** |
 
-    Under symmetric WOLA, halving $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ at fixed $H=8\ \mathrm{ms}$ cuts steady-state delay by $16\ \mathrm{ms}$ at the expense of coarser frequency resolution and shorter reverb coverage. Any additional right context of $K_{\mathrm{look}}$ future frames adds $K_{\mathrm{look}}H/f_s$ on top.
+    Note that although the hop's leading sample $x[0]$ visits indices $384\to 256\to 128\to 0$ with periodic Hann squared weights $0.25,0.50,0.25,0$ (vanishing at index $0$ in Frame 3), blockwise delivery must wait until the entire hop $[0,128)$—through $x[127]$—completes its four-frame overlap sum at Frame 3 ($t=32\ \mathrm{ms}$); hence $x[0]$, arriving at $t=0$, incurs the full $32\ \mathrm{ms}$ structural delay. Under symmetric WOLA, halving $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ at fixed $H=8\ \mathrm{ms}$ cuts steady-state delay by $16\ \mathrm{ms}$ at the expense of coarser frequency resolution and shorter reverb coverage. Any additional right context of $K_{\mathrm{look}}$ future frames adds $K_{\mathrm{look}}H/f_s$ on top.
 
 2. **Analysis-only processing, overlap-save, and asymmetric short-synthesis windows can reduce structural delay.** For downstream tasks that consume only spectral features, such as DOA, VAD, and KWS, the analysis can run as soon as the current hop's $H$ new samples arrive. The block wait can be as short as $T_{\mathrm{hop}}=8\ \mathrm{ms}$.
 
@@ -347,8 +347,8 @@ $$
 
 **Failure boundary**: $B\ge B_{\max}$ guarantees that every full-range input has a representable output. With fewer bits, an individual result still recovers exactly if it fits. In the four-sample example, an 8-bit register restores the sum of four $+20$ inputs as $+80$. The sum of four $+40$ inputs, $+160$, wraps to $-96$. Check three practical details from Eq. (10-4):
 
-1. **Unsigned vs. signed two's-complement input width**: Inside a PDM mic, a high-order $\Sigma\Delta$ modulator runs at $f_{\mathrm{PDM}}=Rf_s$ (e.g., $3.072\ \mathrm{MHz}$ for $48\ \mathrm{kHz}, R=64$; $1.024\ \mathrm{MHz}$ for $16\ \mathrm{kHz}, R=64$), pushing quantization noise upward. With maximum DC gain $G_{\max}=(RM)^N$, register growth is $\lceil N\log_2(RM)\rceil$ bits, splitting by input coding:
-    - **Unipolar unsigned $\{0,1\}$ ($B_{\mathrm{in}}=1\ \mathrm{bit}$)**: For $\mathrm{Sinc}^4$ ($N=4, M=1$), first-stage $R_1=16$ ($G_{\max}=2^{16}$) needs $1+16=\mathbf{17\ \mathrm{bit}}$ unsigned registers and single-stage $R_2=64$ ($G_{\max}=2^{24}$) needs $1+24=\mathbf{25\ \mathrm{bit}}$ unsigned registers. Hardware RTL often accumulates modulo-unsigned and subtracts constant DC offset $(RM)^N/2$ afterward to save $1\ \mathrm{bit}$.
+1. **Unsigned vs. signed two's-complement input width**: Inside a PDM mic, an internal ASIC (application-specific integrated circuit) runs a high-order $\Sigma\Delta$ modulator at $f_{\mathrm{PDM}}=Rf_s$ (e.g., $3.072\ \mathrm{MHz}$ for $48\ \mathrm{kHz}, R=64$; $1.024\ \mathrm{MHz}$ for $16\ \mathrm{kHz}, R=64$), pushing quantization noise upward. With maximum DC gain $G_{\max}=(RM)^N$, register growth is $\lceil N\log_2(RM)\rceil$ bits, splitting by input coding:
+    - **Unipolar unsigned $\{0,1\}$ ($B_{\mathrm{in}}=1\ \mathrm{bit}$)**: For $\mathrm{Sinc}^4$ ($N=4, M=1$), first-stage $R_1=16$ ($G_{\max}=2^{16}$) needs $1+16=\mathbf{17\ \mathrm{bit}}$ unsigned registers and single-stage $R_2=64$ ($G_{\max}=2^{24}$) needs $1+24=\mathbf{25\ \mathrm{bit}}$ unsigned registers. Hardware RTL (register-transfer-level logic) often accumulates modulo-unsigned and subtracts constant DC offset $(RM)^N/2$ afterward to save $1\ \mathrm{bit}$.
     - **Bipolar signed two's complement $\{-1,+1\}$ ($B_{\mathrm{in}}=2\ \mathrm{bit}$)**: A 1-bit signed word can represent only $\{0,-1\}$ and cannot encode $+1$, so representing both $+1$ (`01`) and $-1$ (`11`) requires $B_{\mathrm{in}}=2\ \mathrm{bit}$. Because a $k$-bit signed ceiling is only $2^{k-1}-1$ ($2^{16}-1=65{,}535<65{,}536$), full-scale $+1$ overflows $17/25$-bit signed registers; overflow-free widths are $2+16=\mathbf{18\ \mathrm{bit}}$ ($6\ \mathrm{bit}$ headroom in a 24-bit signed register) and $2+24=\mathbf{26\ \mathrm{bit}}$ ($2\ \mathrm{bit}$ past 24-bit; see Exercise [E10-27](#e10-27)).
 
 2. **Shaped-noise aliasing and passband droop**. Far below $f_{\mathrm{PDM}}$, the ideally shaped noise PSD of an $L_{\Sigma\Delta}$-order modulator rises by about $6L_{\Sigma\Delta}\ \mathrm{dB}$ per octave ($24\ \mathrm{dB}$ for fourth order). For a single-stage CIC, start by evaluating $N\ge L_{\Sigma\Delta}+1$. Another option is to decimate to $2f_s$ or $4f_s$ with $\mathrm{Sinc}^4$, then use half-band FIR stages. Check noise power folded into the target band at each stage and the passband droop of the full chain before choosing the orders and rate changes.
@@ -582,7 +582,7 @@ In modular front ends, single-channel Noise Suppression (NS) sits after mono bea
 | Subspace Methods | Splits signal-plus-noise principal subspace from noise subspace | Rank selection sensitivity and eigendecomposition cost |
 | Minimum Mean-Square Error Short-Time Spectral Amplitude (MMSE-STSA) | Minimizes MSE of linear spectral magnitudes | Statistical distribution and parameter mismatch |
 | Minimum Mean-Square Error Log-Spectral Amplitude (MMSE-LSA) | Minimizes MSE of log-spectral magnitudes | Target speech distortion at very low SNR |
-| Hybrid Signal Processing & Lightweight Neural Baseline (e.g., RNNoise) | Bark-band features and pitch comb filtering paired with a lightweight GRU predicting band gains | Coarse band resolution limits suppression of strong narrowband interferers |
+| Hybrid Signal Processing & Lightweight Neural Baseline (e.g., RNNoise) | Bark-band (psychoacoustic critical-band) features and pitch comb filtering paired with a lightweight GRU predicting band gains | Coarse band resolution limits suppression of strong narrowband interferers |
 | Neural Complex-Spectrum / TF Masking or Mapping | Learns complex spectral gains or waveform mappings directly from corpora | Out-of-domain noise artifacts, phonetic hallucinations, compute, and lookahead latency |
 
 Four distinctions help when reading the table above:
@@ -892,7 +892,7 @@ Porting floating-point prototypes onto MCUs, earbud DSPs, or integer NPUs crosse
 
 **Fixed-point `Qm.n` notation.** Signed **`Qm.n`** represents a real number $x=X\cdot 2^{-n}$ using a $B=m+n$-bit two's-complement integer $X\in[-2^{B-1},\,2^{B-1}-1]$, where $m$ counts the sign and integer bits and $n$ counts fractional bits. Standard 16-bit audio format **`Q1.15`** ($m=1,\ n=15$) scales by $2^{15}=32{,}768$, covers $[-1,\,1-2^{-15}]$, and has minimum nonzero step $2^{-15}\approx -90.3\ \mathrm{dBFS}$.
 
-Keep this $90.31\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale sine quantization SNR $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.09\ \mathrm{dB}$ derived in [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4). With full-scale peak $A_{\mathrm{FS}}=1$ and step $\Delta=2^{-15}$, three lines show why the two numbers always differ by $7.78\ \mathrm{dB}$:
+Keep this $90.31\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale sine quantization SNR $\mathrm{SQNR}=20\times 16\log_{10}2+10\log_{10}(1.5)\approx 98.09\ \mathrm{dB}$ (engineering rule of thumb: $6.02\times 16+1.76=98.08\ \mathrm{dB}$) derived in [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4). With full-scale peak $A_{\mathrm{FS}}=1$ and step $\Delta=2^{-15}$, three lines show why the two numbers always differ by $7.78\ \mathrm{dB}$:
 
 $$
 \begin{aligned}
@@ -1121,7 +1121,7 @@ For laboratory certification of full-duplex hands-free and denoising terminals, 
 
     Historical §8.2 separately categorizes double-talk Talker Echo Loudness Rating ($\mathrm{TELR}_{\mathrm{dt}}$), with lower boundaries of $37$, $33$, $27$, and $21\ \mathrm{dB}$ for Types 1, 2a, 2b, and 2c. Measure this echo performance separately. Single-talk ERLE or attenuation alone does not establish duplex performance. The exercise records insufficient evidence when this measurement is missing.
 
-2. **ITU-T P.501 (Composite Source Signal, CSS)**: Natural speech varies frame by frame while white noise gets clamped by smart VADs. P.501's $350\ \mathrm{ms}$ **CSS** cycle joins a $48.62\ \mathrm{ms}$ voiced harmonic segment (activating speech paths), a $200\ \mathrm{ms}$ deterministic-spectrum PN segment (for variance-free transfer-function measurement), and a $101.38\ \mathrm{ms}$ pause, alternating $180^\circ$ polarity to remove DC bias.
+2. **ITU-T P.501 (Composite Source Signal, CSS)**: Natural speech varies frame by frame while white noise gets clamped by smart VADs. P.501's $350\ \mathrm{ms}$ **CSS** (distinct from Continuous Speech Separation in §10.1) cycle joins a $48.62\ \mathrm{ms}$ voiced harmonic segment (activating speech paths), a $200\ \mathrm{ms}$ deterministic-spectrum PN segment (for variance-free transfer-function measurement), and a $101.38\ \mathrm{ms}$ pause, alternating $180^\circ$ polarity to remove DC bias.
 
 3. **ITU-T P.58 and P.57 (Standardized fixtures)**: **P.58** defines the Head and Torso Simulator (HATS) mouth directivity and pinna geometry; **P.57** defines artificial-ear couplers (Types 1–4.4) for in-ear, supra-aural, and circumaural devices, keeping lab measurements comparable.
 
@@ -1295,7 +1295,7 @@ Dust, oil, moisture, finger occlusion, or ESD-damaged PDM lines are routine fiel
 
     **Single-frame $K_{\mathrm{snap}}=1$ trap and high-dimensional geometry**: Eq. (10-27) requires averaging over multiple snapshots ($K_{\mathrm{snap}}\ge 2$, typically $16\text{--}32$ frames). On a single frame ($K_{\mathrm{snap}}=1$), $|X_m X_k^*|^2=|X_m|^2|X_k|^2$ cancels the denominator identically so $\gamma_{mk}^2(f)\equiv 1$ even for completely uncorrelated noise from a dead mic. Treating the $K_{\mathrm{snap}}$ complex bins of channels $m$ and $k$ as two vectors $\vec{x}_m,\vec{x}_k\in\mathbb{C}^{K_{\mathrm{snap}}}$, Eq. (10-27) is literally their squared cosine similarity $\cos^2\angle(\vec{x}_m,\vec{x}_k)$: low-frequency wavelengths vastly exceed mic spacing so healthy neighbors stay nearly collinear ($\gamma_{mk}^2\approx 1$; $\operatorname{sinc}^2(2fd/c)\approx 0.975$ in a 3-D diffuse field at $300\ \mathrm{Hz}, d=5\ \mathrm{cm}, c=343\ \mathrm{m/s}$), whereas uncorrelated fault noise is nearly orthogonal to its neighbor in high dimensions ($\cos^2\to 0$), with chance alignment shrinking exponentially as $K_{\mathrm{snap}}$ grows.
 
-    **Null-hypothesis fault threshold**: Conversely, if a dead channel outputs uncorrelated noise ($H_0:\gamma^2=0$), estimating Eq. (10-27) from $K_{\mathrm{snap}}\ge 2$ non-overlapping iid zero-mean proper complex Gaussian snapshots (uncentered) yields $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$ (Goodman, 1957; Carter, 1987), with upper tail
+    **Null-hypothesis fault threshold**: Conversely, if a dead channel outputs uncorrelated noise ($H_0:\gamma^2=0$), estimating Eq. (10-27) from $K_{\mathrm{snap}}\ge 2$ non-overlapping iid zero-mean proper complex Gaussian (equal-variance uncorrelated real/imag) snapshots (uncentered) yields $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$ (Goodman, 1957; Carter, 1987), with upper tail
 
     $$
     \Pr(\hat\gamma^2>\tau\mid H_0)=(1-\tau)^{K_{\mathrm{snap}}-1}.

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 7 章 · 去混响（WPE） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -515,7 +515,7 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p>在瓷砖浴室或空旷会议室里打电话，人声像蒙了一层湿毛巾，每个字后面都拖着嗡嗡的回荡感，这便是<strong>混响拖尾发闷</strong>；反过来走进贴满吸音棉的消声室，话音干脆却扁平生硬，缺乏空间自然度，这便是<strong>消声室发干</strong>。两者之间的分界线就在直达声到达后的约 $30$～$50\ \mathrm{ms}$：此前到达的稀疏早期反射会与直达声融合、提亮响度；此后密集涌来的晚期混响则会铺进下一个音节，把辅音边界彻底糊掉。</p>
 <p>声学回声消除（Acoustic Echo Cancellation，AEC）握有已知的扬声器播放参考信号做自适应抵消，远场去混响却没有说话人嘴边的干声参考，只能从麦克风自身的观测里挖掘跨帧规律。与<a href="05_beamforming.html">第 5 章</a>单帧波束形成相比，真实房间混响时间 $T_{60}$ 往往长达数百毫秒，远超单帧 STFT 窗长（如 $32\ \mathrm{ms}$）；单帧波束能压低偏离方向的弥散反射，却剥不掉沿目标方向迟到的历史残影，因此需要先做跨帧时间去拖尾，再做单帧空间选方向。</p>
 <p>加权预测误差法（WPE）的思路直截了当：在短时傅里叶变换（STFT）域，用过去多帧观测线性预测当前帧里的晚期拖尾并减去它；同时在当前帧与预测历史之间留出<strong>保护延迟 $\Delta$</strong>，避免把说话人自己的直达元音当成混响一并消掉。</p>
-<p>在看公式之前，先用一分钟试听下面这组<strong>真实大会议室混响听诊室（G06）</strong>。该组采用真实英文女声经 REVERB 2014（OpenSLR SLR28）真实大会议室 8 麦 RIR 卷积生成，实测 $T_{60}=0.746\ \mathrm{s}$，采样率 $16\ \mathrm{kHz}$、时长 $3.6\ \mathrm{s}$，同组共增益导出，帮你一次听懂单麦上限、4 麦飞跃以及 $\Delta$ 过小的代价：</p>
+<p>在看公式之前，先用一分钟试听下面这组<strong>真实大会议室混响听诊室（G06）</strong>。该组采用真实英文女声经 REVERB 2014（OpenSLR SLR28）真实大会议室 8 麦 RIR 卷积生成，实测 $T_{60}=0.746\ \mathrm{s}$，采样率 $16\ \mathrm{kHz}$、时长 $3.6\ \mathrm{s}$，同组共增益导出，帮你一次听懂单麦上限、4 麦飞跃以及 $\Delta$ 过小的代价。下面条目中的尺度不变信号失真比（SI-SDR）先将输出按单标量对齐干声参考，再衡量对齐目标能量与残余失真能量的分贝比，数值越高代表拖尾与失真越小（严格定义见<a href="08_speech-separation.html#sec-8-5">第 8 章 §8.5</a>）：</p>
 <ul id="audio-real-audio-clinic" data-audio-group="real_audio_clinic">
 <li><a href="../assets/real_audio_clinic/audio/g06_dry_ref.wav">干声参考：无混响原声（清晰干脆）</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="干声参考：无混响原声（清晰干脆）" src="../assets/real_audio_clinic/audio/g06_dry_ref.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">真实大会议室单麦混响：$T_{60}=0.746\ \mathrm{s}$，实测 SI-SDR <code>−17.14 dB</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="真实大会议室单麦混响：$T_{60}=0.746\ \mathrm{s}$，实测 SI-SDR −17.14 dB" src="../assets/real_audio_clinic/audio/g06_reverb_1mic.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -705,7 +705,7 @@ G^*(k)X(n-k).
 <li>$G(k)$ 是第 $k$ 个滞后抽头的复数预测系数，乘在历史观测 $X(n-k)$ 前面的是其<strong>复共轭 $G^*(k)$</strong>；写成向量内积 $\vec g^H\vec x(n)$ 时，恰好与第 5 章波束形成的 $\vec w^H\vec x$ 保持同一习惯；</li>
 <li>求和从 $k=\Delta$ 起算、共取 $K$ 项到 $k=\Delta+K-1$ 结束，即把紧邻当前帧的 $n-1,\dots,n-\Delta+1$ 共 $\Delta-1$ 帧划入保护区，仅用更早的连续 $K$ 帧做回归；$\Delta$ 与 $K$ 需结合 STFT 帧移、语句时长与失真容忍度共同选定。</li>
 </ul>
-<p>初次见到式(7-1)常有两个直觉疑问。第一，<strong>过去帧 $X(n-k)$ 本身也含混响，拿它去减当前帧会不会像套娃一样算重？</strong> 用理想指数回声即可看清：设每推进一帧能量按常数 $a$ 衰减，观测满足 $X(n)=s(n)+aX(n-1)$；顺着递推展开 $\Delta$ 步得 $X(n)=s(n)+a s(n-1)+\dots+a^{\Delta-1}s(n-\Delta+1)+a^\Delta X(n-\Delta)$。可见滞后 $\Delta$ 帧之前的整条无限长混响尾，早已打包在单个历史帧 $X(n-\Delta)$ 里——减去 $a^\Delta X(n-\Delta)$ 就能“一锅端”剪掉全部晚期拖尾，同时原样保留直达声与前 $\Delta-1$ 帧早期反射，不会算重。</p>
+<p>初次见到式(7-1)常有两个直觉疑问。第一，<strong>过去帧 $X(n-k)$ 本身也含混响，拿它去减当前帧会不会像套娃一样算重？</strong> 用理想指数回声即可看清：设每推进一帧复谱幅度按常数 $a$（$|a|\lt 1$，对应能量按 $|a|^2$ 衰减）衰减，观测满足 $X(n)=s(n)+aX(n-1)$；顺着递推展开 $\Delta$ 步得 $X(n)=s(n)+a s(n-1)+\dots+a^{\Delta-1}s(n-\Delta+1)+a^\Delta X(n-\Delta)$。可见滞后 $\Delta$ 帧之前的整条无限长混响尾，早已打包在单个历史帧 $X(n-\Delta)$ 里——减去 $a^\Delta X(n-\Delta)$ 就能“一锅端”剪掉全部晚期拖尾，同时原样保留直达声与前 $\Delta-1$ 帧早期反射，不会算重。</p>
 <p>第二，系数上的<strong>共轭星号 $G^*(k)$</strong> 只是复数内积的记账习惯，并无额外物理魔力：这样写可使求和写成 $\vec g^H\vec x(n)$，直接复用第 5 章波束形成的复数求导规则，工程实现时只要建方程与做预测两端保持同一共轭约定即可。</p>
 <p>为什么要刻意保留直达声之后约 $30$～$50\ \mathrm{ms}$ 的早期反射，而集中削弱超过 $50\ \mathrm{ms}$ 的晚期混响？这源于听觉、清晰度指标与统计预测三方面的共同机理：</p>
 <ul>
@@ -856,11 +856,11 @@ p(a)p(b)
 \frac{\exp[-|E(n)|^2/\lambda(n)]}{\pi\lambda(n)}.
 \tag{7-5}$$</p>
 <p>这里并不是假设观测序列 $X(n)$ 各帧彼此统计独立；恰恰相反，过去帧 $X(n-k)$ 已作为已知条件进入条件均值 $\vec g^H\vec x(n)$，链式法则据此把联合密度拆为各帧条件新息密度的乘积。</p>
-<p>这里还有一个决定算法成败的概率关键点：<strong>从观测到残差的变量替换雅可比行列式为何恒等于 $1$？</strong> 用 $3$ 帧观测与单抽头（$K=1$）直接写出变换矩阵就能看清：当保护延迟 $\Delta=1$ 时，$E(1)=X(1)$、$E(2)=X(2)-g^*X(1)$、$E(3)=X(3)-g^*X(2)$，写成矩阵即为：</p>
+<p>这里还有一个决定算法成败的概率关键点：<strong>从观测到残差的变量替换雅可比行列式为何恒等于 $1$？</strong> 用 $3$ 帧观测与单抽头（$K=1$）直接写出变换矩阵就能看清：局部以 $1,2,3$ 标帧并取启动边界 $X(0)=0$，当保护延迟 $\Delta=1$ 时，$E(1)=X(1)$、$E(2)=X(2)-g^*X(1)$、$E(3)=X(3)-g^*X(2)$，写成矩阵即为：</p>
 <p>$$\begin{bmatrix}E(1)\\E(2)\\E(3)\end{bmatrix}
 =\begin{bmatrix}1&0&0\\-g^*&1&0\\0&-g^*&1\end{bmatrix}
 \begin{bmatrix}X(1)\\X(2)\\X(3)\end{bmatrix}.$$</p>
-<p>只要 $\Delta\ge 1$ 且当前帧系数钉死为 $1$，整段映射矩阵始终是主对角线全为 $1$ 的下三角矩阵，行列式等于对角元之积 $1\times 1\times 1=1$——几何上只做剪切而不压缩体积，因此观测的条件密度精确等于残差密度，优化时天然封死平凡零解。反之，若违规取 $\Delta=0$ 让当前帧也乘上待估权重 $g_0^*$，主对角元立刻变为 $1-g_0^*$、行列式变成 $(1-g_0^*)^3$；优化器只需取 $g_0^*=1$ 就能把残差与直达语音一并吃光，塌缩到毫无意义的零解。</p>
+<p>只要 $\Delta\ge 1$ 且当前帧系数钉死为 $1$，整段映射矩阵 $\mathbf J$ 始终是主对角线全为 $1$ 的下三角矩阵，行列式等于对角元之积 $1\times 1\times 1=1$（实空间体积因子 $|\det\mathbf J|^2=1$）——几何上只做剪切而不压缩体积，因此观测的条件密度精确等于残差密度，优化时天然封死平凡零解。反之，若违规取 $\Delta=0$ 让当前帧也乘上待估权重 $g_0^*$，主对角元立刻变为 $1-g_0^*$，复矩阵行列式为 $\det\mathbf J=(1-g_0^*)^3$，复变量代换进入实概率密度的雅可比因子为 $|\det\mathbf J|^2=|1-g_0^*|^6$，观测似然不再等于残差似然；此时<strong>若仍沿用不含雅可比屏障的残差代价式(7-6)/(7-7)</strong>，优化器只需取 $g_0^*=1$ 就能令映射奇异并把残差与直达语音一并吃光、塌缩到零解。</p>
 <p>对式(7-5)逐项取负自然对数展开，把乘积化为求和：</p>
 <p>$$-\ln L=\sum_{n\in\mathcal V}\left(
 \frac{|E(n)|^2}{\lambda_n}+\ln\lambda_n+\ln\pi
@@ -1442,7 +1442,7 @@ Z = wpe(Y, taps=10, delay=3,   # taps=K（预测阶数），delay=Δ（保护延
 <p>本小节剖析三类经典前置路线（MINT 精确逆滤波、CR 盲通道辨识、倒谱与谱方差抑制）的代数前提与失效根源，并承接图 54 量化逆滤波的底噪代价。初次入门的读者可先跳过，直接读下方“晚期谱方差的单位”与后续实战章节。</p>
 <p><strong>1. 多通道逆滤波定理（MINT）与 Sylvester 满秩边界</strong></p>
 <p>多通道逆滤波定理（Multiple-input/output INverse Theorem，MINT）回答的是：若房间冲激响应（RIR）完全已知，能否用有限长滤波器把混响彻底抵消？前置 Z 变换与极零点基础可复习<a href="18_appendix-advanced-math.html#sec-18-2">附录 C §18.2</a> 与图 117(a)。记 $z^{-1}$ 为单采样点延迟算子，第 $m$ 麦阶数为 $N_h$（抽头长 $N_h+1$，与第 8 章的 $L_h$ 区分）的 FIR 传递函数为 $H_m(z)=\sum_{\tau=0}^{N_h}h_m[\tau]z^{-\tau}$。</p>
-<p>先看单麦（$M=1$）为何无法直接求逆。真实房间响应通常是非最小相位系统，单位圆外存在零点（见附录 C 图 117(a)）。取极简两抽头路径 $H_1(z)=1-2z^{-1}$（零点 $z_0=2$ 落在单位圆外），对应的时域房间方程是 $y[n]=x[n]-2x[n-1]$（回声比直达声强 $2$ 倍）。若想在时域因果反解原声 $x[n]=y[n]+2x[n-1]$，哪怕第 $0$ 帧只混进 $0.001$ 的传感器微噪，误差也会按 $0.001\to 0.002\to 0.004\to\cdots$ 每步翻倍，不到 $20$ 步就炸成逾千倍失控噪声；换成 Z 域因果级数展开同样如此：</p>
+<p>先看单麦（$M=1$）为何无法直接求逆。真实房间响应通常是非最小相位系统，单位圆外存在零点（见附录 C 图 117(a)）。取极简两抽头路径 $H_1(z)=1-2z^{-1}$（零点 $z_0=2$ 落在单位圆外），对应的时域房间方程是 $y[n]=x[n]-2x[n-1]$（此处局部以 $x[n]$ 记时域干声输入、$y[n]$ 记麦克风时域输出），其中回声比直达声强 $2$ 倍。若想在时域因果反解原声 $x[n]=y[n]+2x[n-1]$，哪怕第 $0$ 个采样点只混进 $0.001$ 的传感器微噪，误差也会按 $0.001\to 0.002\to 0.004\to\cdots$ 每步翻倍，短短 $10$ 步就放大逾千倍（$2^{10}=1024$，误差涨至 $1.024$），$20$ 步后更暴涨逾百万倍（绝对值破千）；换成 Z 域因果级数展开同样如此：</p>
 <p>$$\frac{1}{H_1(z)}=\frac{1}{1-2z^{-1}}
 =1+2z^{-1}+4z^{-2}+8z^{-3}+\cdots,$$</p>
 <p>脉冲响应系数按 $2^n$ 指数发散，任何有限噪声都会令因果单通道直接逆瞬间崩溃。</p>

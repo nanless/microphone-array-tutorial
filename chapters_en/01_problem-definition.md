@@ -145,7 +145,7 @@ $$
 \end{aligned}
 $$
 
-Hence $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$, creating both the figure-of-eight $\cos\theta$ pattern and low-frequency roll-off. Adding omnidirectional pressure ($1$) and gradient ($\cos\theta$) equally forms a **cardioid** pattern $1+\cos\theta$: $1+1=2$ straight ahead ($0^\circ$), $1+0=1$ at the sides ($90^\circ$), and $1-1=0$ directly behind ($180^\circ$), tracing a heart shape on a polar plot. Sensitivity to plosives, wind, and close-talk bass boost keeps omnidirectional MEMS sensors dominant in compact consumer arrays.
+Hence $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$, creating both the figure-of-eight $\cos\theta$ pattern and low-frequency roll-off. After aligning the $90^\circ$ phase difference and frequency-response slope between the two paths via an internal acoustic resistance–delay network or equalization, adding the normalized omnidirectional pressure response ($1$) and pressure-gradient response ($\cos\theta$) in equal proportion forms a **cardioid** pattern $1+\cos\theta$: $1+1=2$ straight ahead ($0^\circ$), $1+0=1$ at the sides ($90^\circ$), and $1-1=0$ directly behind ($180^\circ$), tracing a heart shape on a polar plot. Sensitivity to plosives, wind, and close-talk bass boost keeps omnidirectional MEMS sensors dominant in compact consumer arrays.
 
 **2. Sound-pressure ruler arithmetic: sensitivity, dBFS, and Acoustic Overload Point (AOP)**
 

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 2 章 · 声音到达阵列时发生了什么 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -540,15 +540,15 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <li><strong>远场模型</strong>（声源距离远大于阵列孔径）：截取到阵列局部的一小片球面几乎平坦，可近似为平面波，各麦克风收到的幅度基本相等，信号差异只剩下由入射方向决定的<strong>相对时延</strong>。</li>
 </ul>
 <p>为什么球面波幅度严格按距离倒数 $1/r$ 衰减？从能量守恒看最直观：在无损耗自由空间中，全向点声源每秒辐射的总声功率 $W$ 均匀摊在半径为 $r$ 的球面 $4\pi r^2$ 上，单位面积声强为 $I(r)=W/(4\pi r^2)\propto 1/r^2$。因为声强正比于声压幅度的平方，声压幅度随之按 $p\propto\sqrt{I}\propto 1/r$ 衰减——距离每翻一倍，声压减半、声强降为四分之一，声压级下降约 $6.02\ \mathrm{dB}$。</p>
-<p>在波动方程层面，记偏导记号 $\partial_r^2$ 表示固定时间 $t$、对径向距离 $r$ 连续求两次偏导。用乘积求导法则验算球面径向拉普拉斯算子：</p>
+<p>在波动方程层面，记偏导记号 $\partial_r^2$ 表示固定时间 $t$、对径向距离 $r$ 连续求两次偏导。球对称自由场声压满足三维波动方程 $\nabla_r^2 p \triangleq \frac{1}{r^2}\partial_r\!\bigl(r^2\partial_r p\bigr) = c^{-2}\partial_t^2 p$，其中 $\nabla_r^2$ 为球坐标下的径向拉普拉斯算子。方程两边同乘 $r$（右端因 $r$ 不依赖 $t$ 可直接写成 $c^{-2}\partial_t^2(rp)$），再用乘积求导法则化简左端：</p>
 <p>$$\begin{aligned}
-\frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
+r\nabla_r^2 p = \frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
 &= \frac{1}{r}\bigl(2r\partial_r p + r^2\partial_r^2 p\bigr) \\
 &= 2\partial_r p + r\partial_r^2 p
 = \partial_r(p + r\partial_r p)
 = \partial_r^2(rp),
 \end{aligned}$$</p>
-<p>于是球对称自由场声压满足与一维弦振动同构的径向波动方程 $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$。令 $u(r,t)=rp=A\,s_0(t-r/c)$，按链式法则对 $r$ 求导两次每次从括号里多乘一个 $-1/c$ 得 $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$，对 $t$ 求导两次得 $u_{tt}=A\,s_0''(t-r/c)$，恰好满足 $u_{rr}=c^{-2}u_{tt}$。两边除以 $r$ 便得到球面波外行通解</p>
+<p>由此得到与一维弦振动同构的径向波动方程 $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$。令 $u(r,t)=rp=A\,s_0(t-r/c)$，按链式法则对 $r$ 求导两次每次从括号里多乘一个 $-1/c$ 得 $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$，对 $t$ 求导两次得 $u_{tt}=A\,s_0''(t-r/c)$，恰好满足 $u_{rr}=c^{-2}u_{tt}$。两边除以 $r$ 便得到球面波外行通解</p>
 <p>$$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$</p>
 <p>其中 $s_0(\cdot)$ 为声源发射波形、$A$ 为幅值常数。为什么括号里是减号 $t-r/c$ 代表<strong>向外传播</strong>？追踪某一个波峰相当于保持括号内相位不变，即 $t-r/c = C \Longrightarrow r = c(t-C)$：随着时间 $t$ 增加，波峰所在半径 $r$ 以速度 $c$ 向外扩张（若是加号 $t+r/c$ 则波峰向球心收缩）。式中的 $1/r$ 与 $r/c$ 同时刻画了几何扩散衰减与传播延迟。</p>
 <h3 id="sec-2-2-2">2.2.2 从路程误差推导相位容限</h3>

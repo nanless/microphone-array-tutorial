@@ -12689,7 +12689,7 @@
       "title": "式 (9-21) · IMM 的模式密度、缺测推进与偏置边界 [★★ 进阶选读]",
       "sub": "用式(9-20)评判模式拟合优度时，代入的 L_j 必须是含归一化系数的完整概率密度。直接把极小似然取指数相加容易引发浮点下溢归零，工程上先在对数域平移最大值 m=max_k ln a_k（保证指数最大项恒为 e⁰=1…",
       "url": "09_source-tracking.html#eq-9-21",
-      "kw": "9-21 (9-21) eq-9-21 j= ln L j=- 1 2 ln (2 pi S j)- nu j 2 2S j , ln a j= ln c j+ j, m= max k ln a k, mu j += exp ! ( ln a j-m- ln k e ln a k-m ).",
+      "kw": "9-21 (9-21) eq-9-21 j = ln L j=- 1 2 ln (2 pi S j)- nu j 2 2S j , ln a j= ln c j+ j, m = max k ln a k, mu j += exp ! ( ln a j-m- ln k e ln a k-m ).",
       "ch": "第 9 章 · 声源追踪"
     },
     {

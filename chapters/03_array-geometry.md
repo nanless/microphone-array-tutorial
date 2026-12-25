@@ -208,7 +208,7 @@ $$\begin{aligned}
 
 分子分母的 $\mathrm{j}\phi_{\mathrm d}$ 精确约去，归一化波束形状收敛到与频率无关的经典心形曲线（在 $0^\circ,90^\circ,180^\circ$ 处依次为 $1,0.5,0$）。
 
-按白噪声增益定义 $\mathrm{WNG}(f)=|\vec w^H\vec a|^2/\|\vec w\|_2^2$ 核对式(3-2)：该差分器的权重向量为 $\vec w=[1,\,-e^{+\mathrm{j}\phi_{\mathrm d}}]^\top$（满足 $\vec w^H\vec x=X_1-e^{-\mathrm{j}\phi_{\ d}}X_2$），其模长平方为 $\|\vec w\|_2^2=|1|^2+|-e^{+\mathrm{j}\phi_{\mathrm d}}|^2=1+1=2$，前方目标功率增益为 $|Y|^2=(2\sin\phi_{\mathrm d})^2=4\sin^2\phi_{\mathrm d}$，两者相除即得线性白噪声增益 $\mathrm{WNG}(f)=4\sin^2\phi_{\mathrm d}/2=2\sin^2\phi_{\mathrm d}$（$1\ \mathrm{kHz}$ 处即 $-11.78\ \mathrm{dB}$）。
+按白噪声增益定义 $\mathrm{WNG}(f)=|\vec w^H\vec a|^2/\|\vec w\|_2^2$ 核对式(3-2)：该差分器的权重向量为 $\vec w=[1,\,-e^{+\mathrm{j}\phi_{\mathrm d}}]^\top$（满足 $\vec w^H\vec x=X_1-e^{-\mathrm{j}\phi_{\mathrm d}}X_2$），其模长平方为 $\|\vec w\|_2^2=|1|^2+|-e^{+\mathrm{j}\phi_{\mathrm d}}|^2=1+1=2$，前方目标功率增益为 $|Y|^2=(2\sin\phi_{\mathrm d})^2=4\sin^2\phi_{\mathrm d}$，两者相除即得线性白噪声增益 $\mathrm{WNG}(f)=4\sin^2\phi_{\mathrm d}/2=2\sin^2\phi_{\mathrm d}$（$1\ \mathrm{kHz}$ 处即 $-11.78\ \mathrm{dB}$）。
 
 后端即使串接低频提升均衡器拉平语音频响，也会把目标与自噪声按同一倍率放大而不改善 $\mathrm{WNG}_{\mathrm{dB}}$。更一般的任意角心形／超心形极坐标推导、高阶差分与低频 $1/f^3$ 噪声预算详见[第 5 章 §5.3.1](05_beamforming.md#sec-5-3-1)。
 
@@ -959,8 +959,8 @@ $$\begin{aligned}
 配套[自校准演示脚本](../codes/chapters/ch03/examples/self_calibration_demo.py)与[通道校准核心实现](../codes/chapters/ch03/core/calibration.py)在 4 麦 ULA 上演示了受锚自校准：录制 $3$ 个未知单源场景（每场景 $48$ 帧，角度在 $[-60^\circ,60^\circ]$ 内），固定 $g_0=1$ 并给定麦 1 相对麦 0 的外部相位锚以锁死线性斜率，随后按 3 步交替最小化循环反复更新（运行命令见本章练习提示框）：
 
 1. **固定方向 $\theta_q$ 与通道增益 $\vec g$，闭式更新源复谱 $s_{qt}$**：令 $\vec h_q=\operatorname{diag}(\vec g)\vec a(\theta_q)$，逐帧做一维最小二乘投影 $s_{qt}=(\vec h_q^H\vec x_{qt})/\|\vec h_q\|_2^2$；
-2. **固定源谱 $s_{qt}$ 与增益 $\vec g$，一维搜索更新各场景方向 $\theta_q$**：扫描候选角网格并局部细化，挑出令该场景残差最小的 $\theta_q$；
-3. **固定源谱 $s_{qt}$ 与方向 $\theta_q$，按式(3-12)闭式更新各通道增益 $g_m$**：同时保持参考 $g_0=1$ 与麦 1 外部相位锚不变，反复循环直至代价函数 $J$ 收敛。
+2. **固定增益 $\vec g$（按第 1 步闭式消去 $s_{qt}$ 做变量投影），更新各场景方向 $\theta_q$**：对各场景做一维角网格扫描与局部细化，挑出令该场景投影残差最小的 $\theta_q$；
+3. **固定源谱 $s_{qt}$ 与方向 $\theta_q$，按式(3-12)闭式更新各通道增益 $g_m$**：同时保持 $g_0=1$ 并固定麦 1 外部相位锚（沿该相位射线仅更新其正幅度），反复循环直至代价函数 $J$ 收敛。
 
 在复高斯噪声均方根为 $0.005$ 的一组数值对照中，正确的 $0^\circ$ 相位锚经 21 轮收敛，将 $[-40^\circ,0^\circ,35^\circ]$ 恢复为 $[-39.994^\circ,-0.012^\circ,34.997^\circ]$，目标值从 $0.011823$ 降至 $0.011719$。反过来，在无噪数据上把相位锚故意设错为 $+5^\circ$，残差虽低至 $1.1\times10^{-28}$，三方向却整体偏到 $[-49.631^\circ,-6.840^\circ,27.031^\circ]$——再次印证**残差极小只说明模型自洽，不能证明外部锚点正确**。
 

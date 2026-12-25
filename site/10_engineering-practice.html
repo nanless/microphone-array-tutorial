@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 10 章 · 工程实现、评测与产业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -550,15 +550,15 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <p><strong>标准对称 WOLA 的稳态结构延迟等于整窗长 $N$</strong>：在<a href="00_math-foundations.html#sec-0-2-4">第 0 章 §0.2.4</a> 式(0-16)的对称 WOLA（如 $\sqrt{\mathrm{Hann}}$ 或双 Hann COLA）中，分析与合成窗均跨完整 $N$ 点并在两端平滑衰减至零。</p>
 <p>每新到 $H=128$ 个样本（$T_{\mathrm{hop}}=8\ \mathrm{ms}$），虽可拼上环形缓冲里 $N-H=384$ 个旧样本完成变换滤波，但这批新样本处于当前帧右端衰减边沿，必须等待后续 $N/H-1=3$ 帧（额外 $24\ \mathrm{ms}$）依次滑过并加权重叠相加，才能精确还原输出。因此稳态结构延迟为</p>
 <p>$$T_{\mathrm{WOLA}}=\frac{H+(N-H)}{f_s}=\frac{N}{f_s}=32\ \mathrm{ms},$$</p>
-<p>而非单帧移 $8\ \mathrm{ms}$。初学时常疑惑：“既然第 0 帧（$8\ \mathrm{ms}$）就已经算过新样本 $x[0]$ 了，为什么不能此刻就播出来？”追踪单个样本 $x[0]$（$t=0$ 到达）的一生即可一眼看清：</p>
+<p>而非单帧移 $8\ \mathrm{ms}$。初学时常疑惑：“既然第 0 帧在 $8\ \mathrm{ms}$ 时已经算过首批新块 $[0,128)$ 了，为什么不能此刻就播出来？”以归一化 $\sqrt{\mathrm{Hann}/2}$ 周期分析与合成窗为例，其等效平方窗权为 $w^2[n]=\frac{1}{4}\bigl(1-\cos\frac{2\pi n}{512}\bigr)$。追踪该新块的块尾样本 $x[127]$ 跨越四帧的完整非零窗权，即可看清原因：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（帧号 / 收齐时刻）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">帧号</th>
 <th scope="col" style="text-align: right;">收齐时刻</th>
 <th scope="col">本帧覆盖采样范围</th>
-<th scope="col">$x[0]$ 在窗内位置与状态</th>
-<th scope="col">能否输出 $x[0]$？</th>
+<th scope="col">$x[127]$ 窗内索引与本帧平方窗权</th>
+<th scope="col">能否交付块 $[0,128)$？</th>
 </tr>
 </thead>
 <tbody>
@@ -566,33 +566,33 @@ window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$',
 <td style="text-align: right;">第 0 帧</td>
 <td style="text-align: right;">$8\ \mathrm{ms}$</td>
 <td>$[-384,128)$</td>
-<td>位于右端衰减边沿（索引 $384$），仅乘上第 $1$ 份微弱窗权</td>
+<td>位于右端衰减边沿（索引 $511$），第 $1$ 份平方窗权仅约 $0.00002$</td>
 <td>否（振幅严重偏小）</td>
 </tr>
 <tr>
 <td style="text-align: right;">第 1 帧</td>
 <td style="text-align: right;">$16\ \mathrm{ms}$</td>
 <td>$[-256,256)$</td>
-<td>移至窗中心附近（索引 $256$），累加第 $2$ 份窗权</td>
-<td>否（仍缺后两帧叠加）</td>
+<td>移入右半窗（索引 $383$），累加第 $2$ 份平方窗权约 $0.253$</td>
+<td>否（累计仅约 $0.253$，缺后两帧）</td>
 </tr>
 <tr>
 <td style="text-align: right;">第 2 帧</td>
 <td style="text-align: right;">$24\ \mathrm{ms}$</td>
 <td>$[-128,384)$</td>
-<td>移至左半窗（索引 $128$），累加第 $3$ 份窗权</td>
-<td>否（仍缺末帧补齐）</td>
+<td>抵达窗中心（索引 $255$），累加第 $3$ 份平方窗权约 $0.500$</td>
+<td>否（累计仅约 $0.753$，缺末帧补齐）</td>
 </tr>
 <tr>
 <td style="text-align: right;">第 3 帧</td>
 <td style="text-align: right;">$32\ \mathrm{ms}$</td>
 <td>$[0,512)$</td>
-<td>抵达左端（索引 $0$），累加第 $4$ 份窗权，四帧窗权平方和精确等于 $1$</td>
-<td><strong>是（完整还原交付）</strong></td>
+<td>移至左半窗（索引 $127$），累加第 $4$ 份平方窗权约 $0.247$，四帧精确总和 $=1.000$</td>
+<td><strong>是（整块完整还原交付）</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>保持 $H=8\ \mathrm{ms}$ 不变而将窗长 $N$ 从 $32\ \mathrm{ms}$ 缩至 $16\ \mathrm{ms}$，延迟会直接减少 $16\ \mathrm{ms}$，代价是频率分辨率变粗、混响覆盖变短。若网络还向右偷看 $K_{\mathrm{look}}$ 个未来帧，则会再叠加 $K_{\mathrm{look}}H/f_s$。</p>
+<p>需要注意，尽管块首样本 $x[0]$ 在周期 Hann 窗下历经索引 $384\to 256\to 128\to 0$ 时的平方窗权依次为 $0.25,0.50,0.25,0$，第 3 帧索引 $0$ 处窗权为 $0$，但按块交付必须等到整块 $[0,128)$ 直至块尾 $x[127]$ 在第 3 帧（$t=32\ \mathrm{ms}$）全部补齐四帧重叠权后才可输出，因此 $t=0$ 到达的块首样本 $x[0]$ 承受完整的 $32\ \mathrm{ms}$ 结构延迟。保持 $H=8\ \mathrm{ms}$ 不变而将窗长 $N$ 从 $32\ \mathrm{ms}$ 缩至 $16\ \mathrm{ms}$，延迟会直接减少 $16\ \mathrm{ms}$，代价是频率分辨率变粗、混响覆盖变短。若网络还向右偷看 $K_{\mathrm{look}}$ 个未来帧，则会再叠加 $K_{\mathrm{look}}H/f_s$。</p>
 </li>
 <li>
 <p><strong>仅分析、重叠保留与非对称短合成窗可以缩短结构延迟</strong>：后端若只消费频域特征（如 DOA、VAD、KWS），收齐当前帧移的 $H$ 个新样本即可计算特征。仅考虑分块等待时，延迟低至 $T_{\mathrm{hop}}=8\ \mathrm{ms}$。</p>
@@ -1031,9 +1031,9 @@ $$</p>
 <p><strong>失效边界</strong>：$B\ge B_{\max}$ 保证全范围输入下的真实输出均可表示。位宽更小时，只要某个真实输出仍在表示范围内，该点依然能够准确恢复。以上面的四点求和为例，8 位寄存器可恢复四个 $+20$ 的和 $+80$，四个 $+40$ 的和 $+160$ 则回绕成 $-96$。围绕式(10-4)，硬件配置需核实三项细节：</p>
 <ol>
 <li>
-<p><strong>有符号与无符号输入编码位宽差异</strong>：数字 PDM 麦克风内部 ASIC 以高频位时钟 $f_{\mathrm{PDM}}=Rf_s$ 运行高阶 $\Sigma\Delta$ 调制器，将量化噪声推向高频；如取 $R=64$ 时，$f_s=48/16\ \mathrm{kHz}$ 分别对应 $3.072/1.024\ \mathrm{MHz}$。由于 CIC 直流最大增益为 $G_{\max}=(RM)^N$，位宽增长上界为 $\lceil N\log_2(RM)\rceil$ 位，需按输入编码区分口径：</p>
+<p><strong>有符号与无符号输入编码位宽差异</strong>：数字 PDM 麦克风内部 ASIC（专用集成电路芯片）以高频位时钟 $f_{\mathrm{PDM}}=Rf_s$ 运行高阶 $\Sigma\Delta$ 调制器，将量化噪声推向高频；如取 $R=64$ 时，$f_s=48/16\ \mathrm{kHz}$ 分别对应 $3.072/1.024\ \mathrm{MHz}$。由于 CIC 直流最大增益为 $G_{\max}=(RM)^N$，位宽增长上界为 $\lceil N\log_2(RM)\rceil$ 位，需按输入编码区分口径：</p>
 <ul>
-<li><strong>单极性无符号编码 $\{0,1\}$（$B_{\mathrm{in}}=1\ \mathrm{bit}$）</strong>：对四阶 $\mathrm{Sinc}^4$（$N=4, M=1$），首级 $R_1=16$（$G_{\max}=2^{16}$）需 $1+16=\mathbf{17\ \mathrm{bit}}$ 无符号寄存器，单级直抽 $R_2=64$（$G_{\max}=2^{24}$）需 $1+24=\mathbf{25\ \mathrm{bit}}$ 无符号寄存器。硬件 RTL 常做无符号模累加并在末级减去直流偏置 $(RM)^N/2$ 以省 $1\ \mathrm{bit}$ 面积。</li>
+<li><strong>单极性无符号编码 $\{0,1\}$（$B_{\mathrm{in}}=1\ \mathrm{bit}$）</strong>：对四阶 $\mathrm{Sinc}^4$（$N=4, M=1$），首级 $R_1=16$（$G_{\max}=2^{16}$）需 $1+16=\mathbf{17\ \mathrm{bit}}$ 无符号寄存器，单级直抽 $R_2=64$（$G_{\max}=2^{24}$）需 $1+24=\mathbf{25\ \mathrm{bit}}$ 无符号寄存器。硬件 RTL（寄存器传输级电路）常做无符号模累加并在末级减去直流偏置 $(RM)^N/2$ 以省 $1\ \mathrm{bit}$ 面积。</li>
 <li><strong>双极性有符号补码 $\{-1,+1\}$（$B_{\mathrm{in}}=2\ \mathrm{bit}$）</strong>：$1$ 位有符号补码只能表达 $\{0,-1\}$ 而装不下 $+1$，同时表示 $+1$（<code>01</code>）与 $-1$（<code>11</code>）的最小补码宽度为 $B_{\mathrm{in}}=2\ \mathrm{bit}$。因 $k$ 位有符号正端上限仅达 $2^{k-1}-1$（$2^{16}-1=65\,535\lt 65\,536$），全 $+1$ 满幅会冲破 $17/25$ 位有符号上限，故无溢出位宽须取 $2+16=\mathbf{18\ \mathrm{bit}}$（24 位仅余 $6\ \mathrm{bit}$）与 $2+24=\mathbf{26\ \mathrm{bit}}$（超 24 位 $2\ \mathrm{bit}$，见练习 <a href="#e10-27">E10-27</a>）。</li>
 </ul>
 </li>
@@ -1247,7 +1247,7 @@ $$</p>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:18em">混合信号处理与轻量神经基线（如 RNNoise）</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:14em">Bark 频带特征与基音梳状滤波结合轻量 GRU 预测频带增益</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:14em">Bark 频带（按人耳临界带宽划分）特征与基音梳状滤波结合轻量 GRU 预测频带增益</td>
 <td class="tutorial-short-column" style="--tutorial-column-width:14em">粗频带增益在窄带强干扰下分辨率受限</td>
 </tr>
 <tr>
@@ -1654,7 +1654,7 @@ $$</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-4-1">10.4.1 从浮点实现到目标芯片</h3>
 <p>在微控制器（MCU）、蓝牙耳机音频 DSP 或神经网络处理器（NPU）上部署前端算法时，从浮点原型走向定点或整数量化必须闯过四道门槛：<strong>信号动态范围定标、乘累加器防溢出位宽、非线性函数（$\sqrt{\cdot},1/x,\ln,\exp$）查表逼近，以及跨模块尺度对齐</strong>。</p>
 <p><strong>定点 <code>Qm.n</code> 记法约定。</strong> 在音频定点运算中，有符号 <strong><code>Qm.n</code></strong> 格式用 $B=m+n$ 位二进制补码整数 $X\in[-2^{B-1},\,2^{B-1}-1]$ 表示实数 $x=X\cdot 2^{-n}$，其中 $m$ 含符号位和整数位，$n$ 为二进制小数位。最常用的 16 位有符号音频格式 <strong><code>Q1.15</code></strong>（$m=1,\ n=15$）对应缩放因子 $2^{15}=32\,768$，覆盖范围 $[-1,\,1-2^{-15}]$，最小非零步阶幅度为 $2^{-15}\approx -90.3\ \mathrm{dBFS}$。</p>
-<p>需要注意将其与<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 式(0-4) 给出的满幅正弦均匀量化信噪比 $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.09\ \mathrm{dB}$ 区分开。取满幅峰值 $A_{\mathrm{FS}}=1$、量化步阶 $\Delta=2^{-15}$，三行对照立刻看出两者为何恒差 $7.78\ \mathrm{dB}$：</p>
+<p>需要注意将其与<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 式(0-4) 给出的满幅正弦均匀量化信噪比 $\mathrm{SQNR}=20\times 16\log_{10}2+10\log_{10}(1.5)\approx 98.09\ \mathrm{dB}$（工程速算 $6.02\times 16+1.76=98.08\ \mathrm{dB}$）区分开。取满幅峰值 $A_{\mathrm{FS}}=1$、量化步阶 $\Delta=2^{-15}$，三行对照立刻看出两者为何恒差 $7.78\ \mathrm{dB}$：</p>
 <p>$$
 \begin{aligned}
 \mathrm{DR}_{\mathrm{FS/LSB}}&=20\log_{10}\!\left(\frac{A_{\mathrm{FS}}}{\Delta}\right)=10\log_{10}\!\left(\frac{1}{\Delta^2}\right)=15\times 20\log_{10}2\approx 90.31\ \mathrm{dB},\\
@@ -1957,7 +1957,7 @@ $$</p>
 <p>历史版 §8.2 还按双讲通话回声响度评定值 $\mathrm{TELR}_{\mathrm{dt}}$ 分档，Type 1、2a、2b、2c 的下限分别为 $37$、$33$、$27$、$21\ \mathrm{dB}$。应另测这项回声表现，单讲 ERLE 或单凭衰减分档无法支持整机双工判断。练习缺少这一项时记录为证据不足。</p>
 </li>
 <li>
-<p><strong>ITU-T P.501（测试信号规范与复合源信号 CSS）</strong>：自然语音难以逐帧重现稳态谱，平稳白噪声又会被智能前端的 VAD 当成背景抑掉。ITU-T P.501 定义的<strong>复合源信号（CSS）</strong>每周期 $350\ \mathrm{ms}$，由 $48.62\ \mathrm{ms}$ 拟浊音激励段（激活语音通路）、$200\ \mathrm{ms}$ 确定性谱伪随机噪声（PN）段（无方差测传递函数与冲激响应）及 $101.38\ \mathrm{ms}$ 静音段拼接而成，相邻周期 $180^\circ$ 反相消直流，可重复探查 AEC 收敛、双讲恢复与 AGC 瞬态。</p>
+<p><strong>ITU-T P.501（测试信号规范与复合源信号 CSS）</strong>：自然语音难以逐帧重现稳态谱，平稳白噪声又会被智能前端的 VAD 当成背景抑掉。ITU-T P.501 定义的<strong>复合源信号（CSS，区别于 §10.1 的连续语音分离 CSS）</strong>每周期 $350\ \mathrm{ms}$，由 $48.62\ \mathrm{ms}$ 拟浊音激励段（激活语音通路）、$200\ \mathrm{ms}$ 确定性谱伪随机噪声（PN）段（无方差测传递函数与冲激响应）及 $101.38\ \mathrm{ms}$ 静音段拼接而成，相邻周期 $180^\circ$ 反相消直流，可重复探查 AEC 收敛、双讲恢复与 AGC 瞬态。</p>
 </li>
 <li>
 <p><strong>ITU-T P.58 与 P.57（实验室标准声学工装）</strong>：<strong>ITU-T P.58</strong> 规定头部和躯干模拟器（HATS）的人工嘴指向性与耳廓散射几何；<strong>ITU-T P.57</strong> 规定涵盖入耳、贴耳与包耳设备的人工耳耦合器（Type 1～4.4），消除不同实验室工装差异。</p>
@@ -2260,7 +2260,7 @@ $$</p>
     \tag{10-27}
     $$</p>
 <p><strong>单帧失效陷阱与高维几何直觉</strong>：计算式(10-27)必须跨多帧平均（$K_{\mathrm{snap}}\ge 2$，工程常用 $16$～$32$ 帧）——若误用单帧快拍（$K_{\mathrm{snap}}=1$），分子 $|X_m X_k^*|^2=|X_m|^2|X_k|^2$ 与分母精确约去，$\gamma_{mk}^2(f)\equiv 1$ 恒成立，哪怕坏麦输出完全无关的白噪声也会被误判为满分相干。把两通道在 $K_{\mathrm{snap}}$ 帧上的复频点序列看成两条 $K_{\mathrm{snap}}$ 维复向量 $\vec{x}_m,\vec{x}_k$，式(10-27)恰好是这两条高维向量夹角余弦的平方 $\cos^2\angle(\vec{x}_m,\vec{x}_k)$：低频波长远大于麦距，健康相邻麦感应到的声波近乎同步、两向量近乎共线（相干度接近 $1$；三维各向同性扩散场理论值为 $\operatorname{sinc}^2(2fd/c)$，如 $f=300\ \mathrm{Hz},d=5\ \mathrm{cm},c=343\ \mathrm{m/s}$ 时高达 $0.975$）；反之，坏麦输出的独立噪声在高维空间里与邻居近似正交（夹角趋近 $90^\circ$），相干度跌向 $0$，且快拍维数 $K_{\mathrm{snap}}$ 越高，随机向量碰巧共线的概率越低。</p>
-<p><strong>零相干故障统计门限</strong>：当故障通道输出与邻居无关的独立噪声（$H_0:\gamma^2=0$），且两路为独立同分布、零均值 proper 复高斯信号、采用 $K_{\mathrm{snap}}\ge 2$ 个无重叠快拍（不另减均值）估计式(10-27)时，统计量精确服从 $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$（Goodman 1957；Carter 1987），其上尾概率为</p>
+<p><strong>零相干故障统计门限</strong>：当故障通道输出与邻居无关的独立噪声（$H_0:\gamma^2=0$），且两路为独立同分布、零均值 proper 复高斯信号（实虚部等方差不相关）、采用 $K_{\mathrm{snap}}\ge 2$ 个无重叠快拍（不另减均值）估计式(10-27)时，统计量精确服从 $\hat\gamma^2\sim\mathrm{Beta}(1,K_{\mathrm{snap}}-1)$（Goodman 1957；Carter 1987），其上尾概率为</p>
 <p>$$
     \Pr(\hat\gamma^2>\tau\mid H_0)=(1-\tau)^{K_{\mathrm{snap}}-1}.
     $$</p>

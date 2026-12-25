@@ -409,7 +409,7 @@ Under a consistent linear-Gaussian model, accurate association, and positive-def
 $$\begin{aligned}
 \mathbb{E}[\tilde{\vec{\nu}}_t]&=\mathbf{L}^{-1}\mathbb{E}[\vec{\nu}_t]=\vec{0},\\
 \mathbb{E}[\tilde{\vec{\nu}}_t\tilde{\vec{\nu}}_t^\top]&=\mathbf{L}^{-1}\mathbf{S}_t\mathbf{L}^{-\top}=\mathbf{L}^{-1}(\mathbf{L}\mathbf{L}^\top)\mathbf{L}^{-\top}=\mathbf{I}_p,\\
-\epsilon_\nu&=\vec{\nu}_t^\top(\mathbf{L}\mathbf{L}^\top)^{-1}\vec{\nu}_t=(\mathbf{L}^{-1}\vec{\nu}_t)^\top(\mathbf{L}^{-1}\vec{\nu}_t),\\
+\epsilon_\nu&=\vec{\nu}_t^\top(\mathbf{L}\mathbf{L}^\top)^{-1}\vec{\nu}_t=(\mathbf{L}^{-1}\vec{\nu}_t)^\top(\mathbf{L}^{-1}\vec{\nu}_t)\\
 &=\|\tilde{\vec{\nu}}_t\|_2^2=\sum_{i=1}^p \tilde{\nu}_{t,i}^2.
 \end{aligned}$$
 
@@ -635,10 +635,10 @@ Two-mode check (1 static, 2 CV): with $\vec{\mu}=[0.8,0.2]$ and $T_{11}=0.9,T_{1
 
 In Eq. (9-20), $L_j$ must be the **full normalized density including its prefactor**. To prevent floating-point underflow to zero when exponentiating small likelihoods, subtract the maximum log-weight $m=\max_k \ln a_k$ (keeping the largest exponential at $e^0=1$) in the log-sum-exp update:
 
-$$\ell_j=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad
-\ln a_j=\ln c_j+\ell_j,\qquad
-m=\max_k \ln a_k,\qquad
-\mu_j^+=\exp\!\Bigl(\ln a_j-m-\ln\sum_k e^{\ln a_k-m}\Bigr).\tag{9-21}$$
+$$\begin{aligned}
+\ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad \ln a_j=\ln c_j+\ell_j,\\
+m&=\max_k \ln a_k,\qquad \mu_j^+=\exp\!\Bigl(\ln a_j-m-\ln\sum_k e^{\ln a_k-m}\Bigr).
+\end{aligned}\tag{9-21}$$
 
 The prefactor $-\frac{1}{2}\ln(2\pi S_j)$ penalizes overly wide high-variance modes so the tighter stationary mode reclaims weight at $\nu_j=0$. A second call to Lemma 9-1 then outputs the overall fused estimate:
 
@@ -841,7 +841,7 @@ Multi-target acoustic tracking must therefore solve two coupled problems jointly
 | Method Family | Representatives | Core Idea | Acoustic Behavior |
 |---|---|---|---|
 | Data Association + Single-Target Filters | Joint Probabilistic Data Association (JPDA), Multiple Hypothesis Tracking (MHT) | Enumerates soft single-frame association probabilities or multi-frame hypothesis trees | Combinatorial hypotheses grow rapidly with dense clutter and crossing tracks |
-| Multi-Target Particle Methods | Particle-level association or joint state sampling (incl. RBMCDA) | Splits kinematic, association, and cardinality uncertainties across particles and analytic Kalman filters | Complexity and cardinality priors depend on exact Rao–Blackwell factorization rather than naive "one particle cloud per target" |
+| Multi-Target Particle Methods | Particle-level association or joint state sampling (incl. RBMCDA, particle–Kalman hybrid association) | Splits kinematic, association, and cardinality uncertainties across particles and analytic Kalman filters | Complexity and cardinality priors depend on exact Rao–Blackwell factorization rather than naive "one particle cloud per target" |
 | **Random Finite Set (RFS) / Probability Hypothesis Density (PHD) Filters** | PHD, Cardinalized PHD (CPHD), Sequential Monte Carlo PHD (SMC-PHD) | PHD propagates first-order intensity whose integral gives expected target count; CPHD propagates full cardinality distribution alongside | Avoids explicit association enumeration, but carries no persistent track IDs natively; state extraction relies on peak picking/clustering (see [Liu et al. 2018 particle-flow acoustic PHD](https://arxiv.org/pdf/1812.01570)) |
 | Labeled Multi-Bernoulli (LMB) / $\delta$-Generalized Labeled Multi-Bernoulli ($\delta$-GLMB) | Birth-labeled RFS filters | Attaches unique birth labels to candidate sources, propagating existence probabilities and spatial densities | Natively outputs persistent labeled trajectories; compute scales with hypothesis truncation budgets |
 | Track-Before-Detect (TBD) | Propagates directly over calibrated continuous spatial spectra or likelihood maps | Bypasses hard peak-picking thresholds to preserve weak sub-threshold directional cues at low SNR | Requires cross-frame scale-calibrated spectra and explicit clutter statistics; uncalibrated neural `softmax` scores cannot serve directly as likelihoods |

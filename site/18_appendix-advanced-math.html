@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 18 章 · 附录 C：进阶数学工具箱 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1020,7 +1020,7 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 &\mathrm{d}\Bigl(\ln\det\mathbf R + \operatorname{tr}(\mathbf R^{-1}\hat{\mathbf R})\Bigr)\\
 &\quad = \operatorname{tr}\!\Bigl(\bigl(\mathbf R^{-1} - \mathbf R^{-1}\hat{\mathbf R}\mathbf R^{-1}\bigr)\mathrm{d}\mathbf R\Bigr).
 \end{aligned}\tag{18-8}$$</p>
-<p>将式(18-8)中第二条与第三条联用，可直接推出<a href="08_speech-separation.html#sec-8-3">第 8 章 §8.3</a> AuxIVA 的免步长迭代投影（IP）方程。在每个频点，AuxIVA 的二次代理目标为 $Q(\mathbf W_f) = -\ln\lvert\det\mathbf W_f\rvert^2 + \sum_{n=1}^M \vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}$，其中 $\vec w_{nf}^H$ 为解混矩阵 $\mathbf W_f$ 的第 $n$ 行、$\mathbf V_{nf} \succ \mathbf 0$ 为该声源的加权输入协方差；按式(18-8)对第 $n$ 行求共轭偏导并置零，得 $\vec w_{nf}^H\mathbf V_{nf} = (\mathbf W_f^{-1})_{n,:}$，即 $\mathbf W_f\mathbf V_{nf}\vec w_{nf} = \vec e_n$，从而将非凸盲分离转化为逐行求解线性方程并归一化的闭式更新。</p>
+<p>将式(18-8)中第二条与第三条联用，可直接推出<a href="08_speech-separation.html#sec-8-3">第 8 章 §8.3</a> AuxIVA 的免步长迭代投影（IP）方程。在每个频点，AuxIVA 的二次代理目标为 $Q(\mathbf W_f) = -\ln\lvert\det\mathbf W_f\rvert^2 + \sum_{n=1}^M \vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}$，其中 $\vec w_{nf}^H$ 为解混矩阵 $\mathbf W_f$ 的第 $n$ 行、$\mathbf V_{nf} \succ \mathbf 0$ 为该声源的加权输入协方差；按式(18-8)对第 $n$ 行求共轭偏导并置零，得 $\vec w_{nf}^H\mathbf V_{nf} = (\mathbf W_f^{-H})_{n,:}$（两边取共轭转置即 $\mathbf V_{nf}\vec w_{nf} = (\mathbf W_f^{-1})_{:,n} = \mathbf W_f^{-1}\vec e_n$，左乘 $\mathbf W_f$ 便得 $\mathbf W_f\mathbf V_{nf}\vec w_{nf} = \vec e_n$），从而将非凸盲分离转化为逐行求解线性方程并归一化的闭式更新。</p>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-4-2">18.4.2 凸集、詹森不等式、SOCP 与 NNLS 的 KKT 条件</h3>
 <p><strong>凸集、凸函数、詹森不等式与 SOCP / Pareto 几何</strong></p>
 <p>若集合 $\mathcal C$ 内任意两点连线仍完全落在 $\mathcal C$ 内，称 $\mathcal C$ 为<strong>凸集</strong>。若函数对任意 $\theta \in [0, 1]$ 满足 $f(\theta\vec x + (1-\theta)\vec y) \le \theta f(\vec x) + (1-\theta)f(\vec y)$，称其为<strong>凸函数</strong>（二阶可微时等价于海森阵半正定 $\nabla^2 f \succeq \mathbf 0$；反号称凹函数）。凸优化最宝贵的性质是<strong>任何局部极小点必为全局极小点</strong>。</p>

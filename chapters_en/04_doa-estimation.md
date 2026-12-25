@@ -346,24 +346,26 @@ def gcc_phat_doa(x1, x2, fs, d, c=343.0, eps=1e-12):
     nfft = 1 << (n1 + n2 - 2).bit_length()
     # 2. One-sided real FFT and cross-spectrum (conjugate X2 to preserve sign)
     G = np.fft.rfft(x1, n=nfft) * np.fft.rfft(x2, n=nfft).conj()
-    # 3. PHAT whitening with relative denominator floor for weak bins
-    G_phat = G / np.maximum(np.abs(G), eps * (np.max(np.abs(G)) + eps))
+    # 3. Reject zero-energy silence and apply scale-invariant relative PHAT floor
+    g_max = np.max(np.abs(G))
+    if g_max == 0.0:
+        raise ValueError("zero-energy input")
+    G_phat = G / np.maximum(np.abs(G), eps * g_max)
     # 4. Inverse FFT and prepend tail negative lags onto [-(N2-1), +(N1-1)]
     cc = np.fft.irfft(G_phat, n=nfft)
     cc = np.concatenate([cc[nfft - (n2 - 1):], cc[:n1]])
     lags = np.arange(-(n2 - 1), n1)
-    # 5. Crop to visible region |lag|/fs <= d/c and refine peak via 3-point parabola
-    max_lag = int(np.floor(fs * d / c))
-    mask = np.abs(lags) <= max_lag
-    cc_vis, lags_vis = cc[mask], lags[mask]
-    idx = int(np.argmax(cc_vis))
+    # 5. Search integer lags covering |lag| <= ceil(fs*d/c), then fit 3-point parabola on full cc
+    max_lag = int(np.ceil(fs * d / c))
+    vis_idx = np.flatnonzero(np.abs(lags) <= max_lag)
+    idx = int(vis_idx[np.argmax(cc[vis_idx])])
     delta = 0.0
-    if 0 < idx < len(cc_vis) - 1:
-        denom = 2.0 * (cc_vis[idx - 1] - 2.0 * cc_vis[idx] + cc_vis[idx + 1])
+    if 0 < idx < len(cc) - 1:
+        denom = 2.0 * (cc[idx - 1] - 2.0 * cc[idx] + cc[idx + 1])
         if abs(denom) > 1e-15:
-            delta = (cc_vis[idx - 1] - cc_vis[idx + 1]) / denom
+            delta = (cc[idx - 1] - cc[idx + 1]) / denom
     # 6. Convert lag to seconds and invert azimuth via Eq. (4-4)
-    tau_12 = (lags_vis[idx] + delta) / fs
+    tau_12 = (lags[idx] + delta) / fs
     return tau_12, float(np.degrees(np.arcsin(np.clip(c * tau_12 / d, -1.0, 1.0))))
 ```
 

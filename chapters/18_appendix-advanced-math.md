@@ -726,7 +726,7 @@ $$\begin{aligned}
 &\quad = \operatorname{tr}\!\Bigl(\bigl(\mathbf R^{-1} - \mathbf R^{-1}\hat{\mathbf R}\mathbf R^{-1}\bigr)\mathrm{d}\mathbf R\Bigr).
 \end{aligned}\tag{18-8}$$
 
-将式(18-8)中第二条与第三条联用，可直接推出[第 8 章 §8.3](08_speech-separation.md#sec-8-3) AuxIVA 的免步长迭代投影（IP）方程。在每个频点，AuxIVA 的二次代理目标为 $Q(\mathbf W_f) = -\ln\lvert\det\mathbf W_f\rvert^2 + \sum_{n=1}^M \vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}$，其中 $\vec w_{nf}^H$ 为解混矩阵 $\mathbf W_f$ 的第 $n$ 行、$\mathbf V_{nf} \succ \mathbf 0$ 为该声源的加权输入协方差；按式(18-8)对第 $n$ 行求共轭偏导并置零，得 $\vec w_{nf}^H\mathbf V_{nf} = (\mathbf W_f^{-1})_{n,:}$，即 $\mathbf W_f\mathbf V_{nf}\vec w_{nf} = \vec e_n$，从而将非凸盲分离转化为逐行求解线性方程并归一化的闭式更新。
+将式(18-8)中第二条与第三条联用，可直接推出[第 8 章 §8.3](08_speech-separation.md#sec-8-3) AuxIVA 的免步长迭代投影（IP）方程。在每个频点，AuxIVA 的二次代理目标为 $Q(\mathbf W_f) = -\ln\lvert\det\mathbf W_f\rvert^2 + \sum_{n=1}^M \vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}$，其中 $\vec w_{nf}^H$ 为解混矩阵 $\mathbf W_f$ 的第 $n$ 行、$\mathbf V_{nf} \succ \mathbf 0$ 为该声源的加权输入协方差；按式(18-8)对第 $n$ 行求共轭偏导并置零，得 $\vec w_{nf}^H\mathbf V_{nf} = (\mathbf W_f^{-H})_{n,:}$（两边取共轭转置即 $\mathbf V_{nf}\vec w_{nf} = (\mathbf W_f^{-1})_{:,n} = \mathbf W_f^{-1}\vec e_n$，左乘 $\mathbf W_f$ 便得 $\mathbf W_f\mathbf V_{nf}\vec w_{nf} = \vec e_n$），从而将非凸盲分离转化为逐行求解线性方程并归一化的闭式更新。
 
 <a name="sec-18-4-2"></a>
 

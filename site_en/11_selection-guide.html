@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 11 · System Synthesis & Selection Guide · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="fad66d19096e"><style>
+<meta name="source-digest" content="2822021d1758"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -736,7 +736,7 @@ $$</p>
 <li><strong>Computing cpWER</strong>: $\mathcal{P}_2$ has two permutations. Pairing Stream 1 with A and Stream 2 with B incurs 2 substitutions in Segment 2 (<code>autumn</code> $\rightarrow$ <code>winter</code>, <code>winter</code> $\rightarrow$ <code>autumn</code>); swapping streams incurs 2 substitutions in Segment 1. Hence $\mathrm{cpWER} = \min\{2, 2\}/4 = 50\%$.</li>
 <li><strong>Computing ORC-WER</strong>: There are $U=4$ single-word utterances. Assigning Segment 1 <code>spring</code> to Stream 1, <code>summer</code> to Stream 2, Segment 2 <code>autumn</code> to Stream 2, and <code>winter</code> to Stream 1 matches $H_1$ and $H_2$ with zero edits, so $\mathrm{ORC\text{-}WER} = 0/4 = 0\%$.</li>
 <li><strong>Computing sa-WER (Case A: direct slot-to-name baseline)</strong>: Bind Slot 1 globally to A and Slot 2 to B ($\hat{H}_{\mathrm{A}} = H_1 =$ "<code>spring winter</code>", $\hat{H}_{\mathrm{B}} = H_2 =$ "<code>summer autumn</code>"). With permutation forbidden, A and B each incur 1 substitution in Segment 2, yielding $\mathrm{sa\text{-}WER} = (1 + 1)/4 = 50\% = \mathrm{cpWER}$ and verifying $\mathrm{ORC\text{-}WER}\ (0\%) \le \mathrm{cpWER}\ (50\%) \le \mathrm{sa\text{-}WER}\ (50\%)$ on identical outputs.</li>
-<li><strong>Computing sa-WER (Case B: added voiceprint swap extreme)</strong>: Suppose an operator swapped A's and B's enrolled voiceprints before the meeting so speaker ID tags A's words as B and B's words as A ($\hat{H}_{\mathrm{A}} =$ "<code>summer winter</code>", $\hat{H}_{\mathrm{B}} =$ "<code>spring autumn</code>"). Aligning $R_{\mathrm{A}}$ with $\hat{H}_{\mathrm{A}}$ and $R_{\mathrm{B}}$ with $\hat{H}_{\mathrm{B}}$ each takes 2 substitutions, giving $\mathrm{sa\text{-}WER} = (2 + 2)/4 = 100\%$.</li>
+<li><strong>Computing sa-WER (Case B: added voiceprint swap extreme)</strong>: Although downstream voiceprint retrieval tracks each talker's timbre accurately across slots and recovers every word, swapping A's and B's enrolled voiceprints before the meeting causes speaker ID to tag all of A's words as B and all of B's words as A ($\hat{H}_{\mathrm{A}} =$ "<code>summer winter</code>", $\hat{H}_{\mathrm{B}} =$ "<code>spring autumn</code>"). Aligning $R_{\mathrm{A}}$ with $\hat{H}_{\mathrm{A}}$ and $R_{\mathrm{B}}$ with $\hat{H}_{\mathrm{B}}$ each takes 2 substitutions, giving $\mathrm{sa\text{-}WER} = (2 + 2)/4 = 100\%$.</li>
 </ul>
 <p><strong>Comparing protocols and inputs.</strong> On the same directly bound output, scores follow <strong>ORC-WER = 0%</strong>, <strong>cpWER = 50%</strong>, and <strong>sa-WER = 50%</strong>; adding a voiceprint swap pushes <strong>sa-WER to 100%</strong>. Zero ORC-WER shows no word was dropped; 50% cpWER exposes the mid-session slot swap; 100% sa-WER shows misbound enrollment breaks real-name attribution even when timbre tracking follows every word.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig161_multitalker_wer_metrics.png"><img alt="Figure 161: Multi-talker meeting WER protocols—progressive tightening across ORC-WER, cpWER, and sa-WER" src="../figures_en/fig161_multitalker_wer_metrics.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
@@ -863,7 +863,7 @@ $$</p>
 <td>ITU-T P.1100–P.1150, automotive silicon AEC-Q100</td>
 </tr>
 <tr>
-<td>TWS earbuds &amp; smart glasses</td>
+<td>True Wireless Stereo (TWS) earbuds &amp; smart glasses</td>
 <td>2–4 air-conduction mics + in-ear / bone-conduction Voice Pickup Unit (VPU; low-power PDM/I²S)</td>
 <td>Ear-canal occlusion effect, dust mesh / waterproof membrane high-frequency phase shift, strong wind turbulence</td>
 <td>Ultra-low-power Bluetooth SoC + DSP; $5\text{–}15\ \mathrm{mW}$ per earbud, $20\text{–}60\ \mathrm{mW}$ for glasses, zero active cooling</td>
@@ -879,7 +879,7 @@ $$</p>
 <td>IEC 60601-2-66 medical electrical safety, FDA 21 CFR 800.30 / ANSI/CTA-2051, OSPL90 hard limiting</td>
 </tr>
 <tr>
-<td>Industrial IoT edge acoustic node</td>
+<td>Industrial Internet of Things (IoT) edge acoustic node</td>
 <td>1–4 mics or ultrasonic MEMS (analog / low-rate PDM + SPI/I²C)</td>
 <td>Housing acoustic-port Helmholtz resonance, IP67 waterproof membrane attenuation &amp; phase drift, dust &amp; wide temperature</td>
 <td>Dual-stage architecture: always-on analog/digital VAD core ($10\text{–}200\ \mu\mathrm{W}$) + sleeping MCU/NPU ($10\text{–}100\ \mathrm{mW}$ awake)</td>
@@ -1015,7 +1015,7 @@ f_m &= \frac{2m + 1}{2\Delta_{\mathrm{Rx}}},
 \end{aligned}\tag{11-2}
 $$</p>
 <p>Equation (11-2) captures three cabin boundaries. First, for comb notches and ripple: setting $\cos(2\pi f\Delta_{\mathrm{Rx}}) = -1$, i.e. $2\pi f\Delta_{\mathrm{Rx}} = (2m+1)\pi$, drops power to valley $(1-g)^2$ at the notch frequencies $f_m = (2m+1)/(2\Delta_{\mathrm{Rx}})$; setting $\cos = +1$ hits peak $(1+g)^2$, giving peak-to-valley ripple $20\log_{10}\frac{1+g}{1-g}$ ($19.1\ \mathrm{dB}$ at $g=0.8$).</p>
-<p>Next, for $\mathrm{LCR}_{z,q}$: a headrest sits $15\text{–}25\ \mathrm{cm}$ from its occupant versus $70\text{–}100\ \mathrm{cm}$ from the adjacent occupant with head-shadow occlusion, giving $10\text{–}15\ \mathrm{dB}$ of raw isolation from near-field spreading and DSB alone. Distilling the matched-input five-array comparison in <a href="#e11-21">E11-21</a> (hard limits: $\mathrm{LCR}_{1,2}\ge 25\ \mathrm{dB}$, $\mathrm{WNG}\ge -3\ \mathrm{dB}$, double-talk loss $\le 1\ \mathrm{dB}$) pinpoints why each architecture succeeds or fails:</p>
+<p>Next, for $\mathrm{LCR}_{z,q}$: a headrest sits $15\text{–}25\ \mathrm{cm}$ from its occupant versus $70\text{–}100\ \mathrm{cm}$ from the adjacent occupant with head-shadow occlusion, giving $10\text{–}15\ \mathrm{dB}$ of raw isolation from near-field spreading and a delay-and-sum beamformer (DSB) alone. Distilling the matched-input five-array comparison in <a href="#e11-21">E11-21</a> (hard limits: $\mathrm{LCR}_{1,2}\ge 25\ \mathrm{dB}$, $\mathrm{WNG}\ge -3\ \mathrm{dB}$, double-talk loss $\le 1\ \mathrm{dB}$) pinpoints why each architecture succeeds or fails:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Five Cabin Array Candidates / WNG)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -1598,7 +1598,7 @@ $$</p>
 </tr>
 <tr>
 <td>Echo rebounds or near-end speech clips during music playback or double-talk</td>
-<td>Verify the AEC playback tap covers EQ and amplifier clipping, check bulk-delay jitter, and inspect double-talk freeze logic</td>
+<td>Verify the AEC playback tap covers equalization (EQ) and amplifier clipping, check bulk-delay jitter, and inspect double-talk freeze logic</td>
 <td>§11.4, <a href="10_engineering-practice.html#sec-10-2-2">Chapter 10, §10.2.2</a>, <a href="17_appendix-guide.html#sec-17-4">Appendix B, §17.4</a></td>
 </tr>
 <tr>

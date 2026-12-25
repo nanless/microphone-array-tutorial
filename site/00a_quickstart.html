@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>入门前哨 · 15 分钟动手上手 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -618,8 +618,8 @@ y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 <p>上面 17 行省略了偶数长度奈奎斯特频点对称处理，完整可复现实现已内置在 <code>codes.chapters.ch00.quickstart_two_mic</code> 模块中，频谱插值边界与非整数延迟的细节分别在<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>与<a href="02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>展开。</p>
 <p>先用符号核对一次方向：$30^\circ$ 时声波先到第 2 麦，所以 $\hat{\tau}_{12}$ 为正。离线实验握有整段录音，可以直接把较晚的第 1 麦提前；实时系统无法预知未来采样点，会把较早的第 2 麦延迟同样时间后再相加。</p>
 <p>再留意一个初学者常困惑的几何边界：<strong>为什么正前方定位很准，声音靠近阵列两侧端射方向时角度误差会突然变大？</strong></p>
-<p>打一个生活中的比方：地上竖着一根木杆，<strong>正午太阳</strong>高挂在头顶附近时，太阳只要偏转几度，地上影子的长度变化最明显；到了<strong>黄昏斜阳</strong>贴近地平时，太阳角度再变几度，水平投影长度几乎贴近极限、不再灵敏变化。反过来，如果你只靠测量影子长度来反推太阳角度，黄昏时量错一小格长度，算出来的角度就会偏出好几度。</p>
-<p>两麦测角服从完全相同的正弦投影律：声程差对应的到达时差 $\tau_{12} = (d/c)\sin\theta$ 就是声波方向在两麦连线上的“影子”。在正前方 $\theta = 0^\circ$ 附近，$\sin\theta$ 随角度变化最陡，一点时差网格误差只折算为很小角度；逼近两侧端射方向 $|\theta| \to 90^\circ$ 时，$\sin\theta$ 曲线趋平，反推公式 $\hat{\theta} = \arcsin(c\hat{\tau}_{12}/d)$ 的斜率 $1/\sqrt{1-\sin^2\theta}$ 急剧增大。</p>
+<p>打一个生活中的比方：看一根固定长度 $d$ 的时钟指针，以 12 点为 $0^\circ$，观察针尖在水平轴上的横向投影 $d\sin\theta$。指针经过 <strong>12 点</strong>附近（对应正横 $\theta = 0^\circ$）时几乎竖直，每偏转 $1^\circ$，针尖的水平坐标移动最快；当指针转到逼近 <strong>3 点或 9 点</strong>（对应端射 $\theta = \pm 90^\circ$）时已近乎水平，再偏转几度，横向投影也几乎停在极限 $\pm d$ 附近不再变化。反过来，如果只靠测量针尖的水平投影来反推指针角度，在 3 点或 9 点附近量错一小格距离，算出来的角度就会偏出好几度。</p>
+<p>两麦测角服从完全相同的正弦投影律：声程差对应的到达时差 $\tau_{12} = (d/c)\sin\theta$ 就是声波方向在两麦连线上的横向投影。在正前方 $\theta = 0^\circ$ 附近，$\sin\theta$ 随角度变化最陡，一点时差网格误差只折算为很小角度；逼近两侧端射方向 $|\theta| \to 90^\circ$ 时，$\sin\theta$ 曲线趋平，反推公式 $\hat{\theta} = \arcsin(c\hat{\tau}_{12}/d)$ 的斜率 $1/\sqrt{1-\sin^2\theta}$ 急剧增大。</p>
 <p>用内置脚本把角度改为 <code>80°</code> 即可直接印证：真实时差 <code>114.85 μs</code> 只因离散格点落在最外侧合法值 <code>113.28 μs</code> 偏了 <code>-1.57 μs</code>，反推角度却直接掉到 <code>76.26°</code>、偏出 <code>-3.74°</code>。此外，反正弦只返回前半平面 $[-90^\circ, +90^\circ]$，$60^\circ$ 与 $120^\circ$ 正弦相同，单对两麦无法区分前后镜像，原因见<a href="03_array-geometry.html#sec-3-1">第 3 章 §3.1</a>。</p>
 <p>无需改写代码，直接给同一条命令换参数试跑四组对照，就能把阵列定位与降噪的物理规律一次看清：</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（命令行试参（接在 quickstart_two_mic 后） / 实测结果）" aria-description="可横向滚动"><table>

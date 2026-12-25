@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 1 章 · 问题定义与双耳启示 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -521,7 +521,7 @@ $$</p>
 \end{aligned}
 $$</p>
 <p>由此可见，压差幅值满足 $\Delta p \propto (\Delta x/\lambda)\cos\theta \propto f\cos\theta$——这既造就了天然的 $\cos\theta$“8 字形”双向指向，也带来了低频随频率 $f$ 滚降的代价。</p>
-<p>把全向声压响应（各方向同为 $1$）与声压梯度响应（$\cos\theta$）等比例相加，就得到经典的<strong>心形（cardioid）</strong>指向 $1+\cos\theta$：正前方 $\theta=0^\circ$ 相加得 $1+1=2$ 最响，正侧面 $\theta=90^\circ$ 得 $1+0=1$ 降为一半，正后方 $\theta=180^\circ$ 得 $1-1=0$ 完全抵消，画在极坐标上恰好形似一颗桃心。不过双面开口结构易受气流喷麦、风噪与近讲低频隆起影响，因此在紧凑消费电子阵列中远不如全向 MEMS 硅麦普及。</p>
+<p>经内部声阻延迟网络或均衡将两路 $90^\circ$ 相位差与频响斜率对齐后，再把归一化全向声压响应（各方向同为 $1$）与声压梯度响应（$\cos\theta$）等比例相加，就得到经典的<strong>心形（cardioid）</strong>指向 $1+\cos\theta$：正前方 $\theta=0^\circ$ 相加得 $1+1=2$ 最响，正侧面 $\theta=90^\circ$ 得 $1+0=1$ 降为一半，正后方 $\theta=180^\circ$ 得 $1-1=0$ 完全抵消，画在极坐标上恰好形似一颗桃心。不过双面开口结构易受气流喷麦、风噪与近讲低频隆起影响，因此在紧凑消费电子阵列中远不如全向 MEMS 硅麦普及。</p>
 <p><strong>2. 声压标尺加减法：灵敏度、dBFS 换算与声学过载点（AOP）</strong></p>
 <p>看懂硅麦规格书里的分贝参数，不必死记公式，只要在脑海里竖起一把<strong>声压标尺</strong>做加减法即可。声学上把人耳听阈 $p_0 = 20\ \mu\mathrm{Pa}$ 定为 $0\ \mathrm{dB\ SPL}$；日常生活中安静卧室约 $30\ \mathrm{dB\ SPL}$，面对面交谈约 $60\ \mathrm{dB\ SPL}$。</p>
 <p>代入幅度分贝换算，有效声压 $1\ \mathrm{Pa}$ 落在 $20\log_{10}(1 / 2\times10^{-5}) \approx 93.98\ \mathrm{dB\ SPL}$。行业统一把接近近距吸尘器轰鸣响度的 <strong>$94\ \mathrm{dB\ SPL}$</strong> 定为通用零基准刻度，而 $120\ \mathrm{dB\ SPL}$ 则已接近雷声或喷气机起飞的人耳痛阈。</p>

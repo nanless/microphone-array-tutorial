@@ -98,17 +98,17 @@ A point source in free space radiates expanding concentric spherical waves. Depe
 
 Why does spherical-wave pressure amplitude decay strictly as $1/r$? Energy conservation makes this transparent: in lossless free space, total acoustic power $W$ radiated by an omnidirectional point source spreads uniformly across a sphere of area $4\pi r^2$, so intensity drops as $I(r)=W/(4\pi r^2)\propto 1/r^2$. Because intensity scales with squared pressure amplitude, pressure falls as $p\propto\sqrt{I}\propto 1/r$—doubling distance halves pressure and cuts intensity to one-quarter ($\approx -6.02\ \mathrm{dB}$ per doubling).
 
-In the wave equation, write $\partial_r^2$ for taking two partial derivatives with respect to radius $r$ at fixed time $t$. Applying the product rule checks the spherical radial Laplacian:
+In the wave equation, write $\partial_r^2$ for taking two partial derivatives with respect to radius $r$ at fixed time $t$. A spherically symmetric free-field pressure wave satisfies the 3D wave equation $\nabla_r^2 p \triangleq \frac{1}{r^2}\partial_r\!\bigl(r^2\partial_r p\bigr) = c^{-2}\partial_t^2 p$, where $\nabla_r^2$ is the spherical radial Laplacian. Multiplying both sides by $r$ (the right-hand side becomes $c^{-2}\partial_t^2(rp)$ since $r$ does not depend on $t$) and applying the product rule to the left-hand side gives:
 
 $$\begin{aligned}
-\frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
+r\nabla_r^2 p = \frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
 &= \frac{1}{r}\bigl(2r\partial_r p + r^2\partial_r^2 p\bigr) \\
 &= 2\partial_r p + r\partial_r^2 p
 = \partial_r(p + r\partial_r p)
 = \partial_r^2(rp),
 \end{aligned}$$
 
-so spherically symmetric pressure obeys the 1D-form radial wave equation $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$. Setting $u(r,t)=rp=A\,s_0(t-r/c)$, the chain rule multiplies by $-1/c$ per $r$-derivative to give $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$ alongside $u_{tt}=A\,s_0''(t-r/c)$, satisfying $u_{rr}=c^{-2}u_{tt}$. Dividing by $r$ yields the outward spherical solution
+which yields the 1D-form radial wave equation $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$. Setting $u(r,t)=rp=A\,s_0(t-r/c)$, the chain rule multiplies by $-1/c$ per $r$-derivative to give $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$ alongside $u_{tt}=A\,s_0''(t-r/c)$, satisfying $u_{rr}=c^{-2}u_{tt}$. Dividing by $r$ yields the outward spherical solution
 
 $$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$
 

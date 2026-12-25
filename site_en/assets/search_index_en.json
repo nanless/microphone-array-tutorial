@@ -12689,7 +12689,7 @@
       "title": "Eq. (9-21) · Mode Likelihood Normalization, Coasting Through Dropouts, and Bias Boundaries in IMM [★★ Advanced]",
       "sub": "In Eq. (9-20), L_j must be the full normalized density including its prefactor. To prevent floating-point und…",
       "url": "09_source-tracking.html#eq-9-21",
-      "kw": "9-21 (9-21) eq-9-21 j= ln L j=- 1 2 ln (2 pi S j)- nu j 2 2S j , ln a j= ln c j+ j, m= max k ln a k, mu j += exp ! ( ln a j-m- ln k e ln a k-m ).",
+      "kw": "9-21 (9-21) eq-9-21 j = ln L j=- 1 2 ln (2 pi S j)- nu j 2 2S j , ln a j= ln c j+ j, m = max k ln a k, mu j += exp ! ( ln a j-m- ln k e ln a k-m ).",
       "ch": "Chapter 9 · Sound Source Tracking"
     },
     {

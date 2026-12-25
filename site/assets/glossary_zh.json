@@ -3687,7 +3687,7 @@
       },
       {
         "api": "BSM / MagLS 与球谐库（AmbiX / `SOFA` / `sph_harm_y`）",
-        "trap": "AmbiX 与 `SOFA` 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN `[W,Y,Z,X]` 而非 `[W,X,Y,Z]`；SciPy 新接口 `sph_harm_y(n, m, theta, phi)` 按阶次 `n`、度数 `m`、余纬角 `theta`、方位角 `phi` 排列（旧版 `sph_harm(m, n, theta, phi)` 已弃用且把阶次/度数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\\sqrt{2l+1}$ 与 $\\sqrt{4\\pi}$；BSM 线性方程 $\\mathbf H^H\\vec w_e\\approx\\vec p_e^*$ 右端须取共轭",
+        "trap": "AmbiX 与 `SOFA` 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN `[W,Y,Z,X]` 而非 `[W,X,Y,Z]`；SciPy 新接口 `sph_harm_y(n, m, theta, phi)` 依次接收全书阶次 $l$（SciPy 称 degree `n`）、次数 $m$（SciPy 称 order `m`）、余纬角 `theta`、方位角 `phi`（旧版 `sph_harm(m, n, theta, phi)` 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\\sqrt{2l+1}$ 与 $\\sqrt{4\\pi}$；BSM 线性方程 $\\mathbf H^H\\vec w_e\\approx\\vec p_e^*$ 右端须取共轭",
         "fix": "入库前先按 $\\alpha=\\pi/2-\\theta$、$\\vartheta=\\pi/2-\\phi_{\\mathrm{el}}$ 换算角度，调用 `sph_harm_y` 核验 `(n, m, theta, phi)` 顺序、ACN 序与球谐归一化；BSM 高频出现幅度凹坑时切换 MagLS 释放绝对相位，岭加载遵循规范 N6（$\\varepsilon/\\alpha_{\\mathrm{dl}}$）",
         "ref": "[§14.2](14_spatial-wearable-arrays.md#sec-14-2)、[§14.5～§14.6](14_spatial-wearable-arrays.md#sec-14-5)"
       }

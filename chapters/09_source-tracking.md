@@ -407,7 +407,7 @@ p=1:\quad\epsilon_\nu&=\nu_t^2/S_t.
 $$\begin{aligned}
 \mathbb{E}[\tilde{\vec{\nu}}_t]&=\mathbf{L}^{-1}\mathbb{E}[\vec{\nu}_t]=\vec{0},\\
 \mathbb{E}[\tilde{\vec{\nu}}_t\tilde{\vec{\nu}}_t^\top]&=\mathbf{L}^{-1}\mathbf{S}_t\mathbf{L}^{-\top}=\mathbf{L}^{-1}(\mathbf{L}\mathbf{L}^\top)\mathbf{L}^{-\top}=\mathbf{I}_p,\\
-\epsilon_\nu&=\vec{\nu}_t^\top(\mathbf{L}\mathbf{L}^\top)^{-1}\vec{\nu}_t=(\mathbf{L}^{-1}\vec{\nu}_t)^\top(\mathbf{L}^{-1}\vec{\nu}_t),\\
+\epsilon_\nu&=\vec{\nu}_t^\top(\mathbf{L}\mathbf{L}^\top)^{-1}\vec{\nu}_t=(\mathbf{L}^{-1}\vec{\nu}_t)^\top(\mathbf{L}^{-1}\vec{\nu}_t)\\
 &=\|\tilde{\vec{\nu}}_t\|_2^2=\sum_{i=1}^p \tilde{\nu}_{t,i}^2.
 \end{aligned}$$
 
@@ -655,10 +655,10 @@ $$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$
 
 用式(9-20)评判模式拟合优度时，代入的 $L_j$ 必须是**含归一化系数的完整概率密度**。直接把极小似然取指数相加容易引发浮点下溢归零，工程上先在对数域平移最大值 $m=\max_k \ln a_k$（保证指数最大项恒为 $e^0=1$），再以 log-sum-exp 稳健更新（以标量高斯新息为例）：
 
-$$\ell_j=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad
-\ln a_j=\ln c_j+\ell_j,\qquad
-m=\max_k \ln a_k,\qquad
-\mu_j^+=\exp\!\Bigl(\ln a_j-m-\ln\sum_k e^{\ln a_k-m}\Bigr).\tag{9-21}$$
+$$\begin{aligned}
+\ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\qquad \ln a_j=\ln c_j+\ell_j,\\
+m&=\max_k \ln a_k,\qquad \mu_j^+=\exp\!\Bigl(\ln a_j-m-\ln\sum_k e^{\ln a_k-m}\Bigr).
+\end{aligned}\tag{9-21}$$
 
 二次项惩罚大残差，前置项 $-\frac{1}{2}\ln(2\pi S_j)$ 则惩罚预测过宽的高方差模式；当两模式残差同为 $0$ 时，更紧凑的平稳模式峰值更高，目标停稳后权重便自然收回。随后再次调用引理 9-1（式(9-18)）输出总体均值与协方差：
 
@@ -861,7 +861,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 | 方法族 | 代表 | 思想 | 声学表现 |
 |---|---|---|---|
 | 数据关联+单目标滤波 | 联合概率数据关联（Joint Probabilistic Data Association，JPDA）、多假设跟踪（Multiple Hypothesis Tracking，MHT） | 枚举观测归属轨迹的软概率或跨帧假设树 | 假设组合数随密集观测与轨迹数快速膨胀 |
-| 多目标粒子方法 | 粒子级关联或联合状态采样（含 RBMCDA） | 将运动、关联或目标数的不确定性拆配给粒子与解析滤波器 | 复杂度与目标数先验依具体分解而定，并非简单“每目标一簇粒子” |
+| 多目标粒子方法 | 粒子级关联或联合状态采样（含粒子-卡尔曼混合关联 RBMCDA） | 将运动、关联或目标数的不确定性拆配给粒子与解析滤波器 | 复杂度与目标数先验依具体分解而定，并非简单“每目标一簇粒子” |
 | **随机有限集（Random Finite Set，RFS）/概率假设密度（Probability Hypothesis Density，PHD）滤波** | PHD、势概率假设密度（Cardinalized PHD，CPHD）、序贯蒙特卡洛 PHD（Sequential Monte Carlo PHD，SMC-PHD） | PHD 递推一阶强度函数，空间积分给出期望目标数；CPHD 同时递推人数分布 | 免去显式观测关联枚举，但本身不维护轨迹身份；峰值提取依赖门限与聚类（见 [Liu 等 2018 基于粒子流的声学 PHD 滤波实例](https://arxiv.org/pdf/1812.01570)） |
 | 标签多伯努利（Labeled Multi-Bernoulli，LMB）/δ-广义标签多伯努利（delta-Generalized Labeled Multi-Bernoulli，δ-GLMB） | 带唯一出生标签的 RFS 滤波器 | 为每个潜在声源绑定唯一标签，递推存在概率与空间分布 | 原生输出带持续身份标签的轨迹；计算开销随假设截断策略变化 |
 | 检测前追踪（Track-Before-Detect，TBD） | 直接在经校准的连续空间谱或似然场上递推 | 跳过硬阈值寻峰，保留低信噪比下未过门限的弱方向证据 | 要求空间谱跨帧尺度自洽且具备杂波统计模型，未经校准的神经网络分类分数不可直接当似然 |

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 16 章 · 附录 A：符号术语数学 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1942,7 +1942,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>BSM / MagLS 与球谐库（AmbiX / <code>SOFA</code> / <code>sph_harm_y</code>）</td>
-<td>AmbiX 与 <code>SOFA</code> 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN <code>[W,Y,Z,X]</code> 而非 <code>[W,X,Y,Z]</code>；SciPy 新接口 <code>sph_harm_y(n, m, theta, phi)</code> 按阶次 <code>n</code>、度数 <code>m</code>、余纬角 <code>theta</code>、方位角 <code>phi</code> 排列（旧版 <code>sph_harm(m, n, theta, phi)</code> 已弃用且把阶次/度数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\sqrt{2l+1}$ 与 $\sqrt{4\pi}$；BSM 线性方程 $\mathbf H^H\vec w_e\approx\vec p_e^*$ 右端须取共轭</td>
+<td>AmbiX 与 <code>SOFA</code> 方位角从 $+x$ 逆时针起算（与本书平面阵 $+y$ 顺时针相反），通道序为 ACN <code>[W,Y,Z,X]</code> 而非 <code>[W,X,Y,Z]</code>；SciPy 新接口 <code>sph_harm_y(n, m, theta, phi)</code> 依次接收全书阶次 $l$（SciPy 称 degree <code>n</code>）、次数 $m$（SciPy 称 order <code>m</code>）、余纬角 <code>theta</code>、方位角 <code>phi</code>（旧版 <code>sph_harm(m, n, theta, phi)</code> 已弃用且把阶次/次数与方位/极角顺序均写反）；球谐归一化在 N3D、SN3D 与正交基间差因子 $\sqrt{2l+1}$ 与 $\sqrt{4\pi}$；BSM 线性方程 $\mathbf H^H\vec w_e\approx\vec p_e^*$ 右端须取共轭</td>
 <td>入库前先按 $\alpha=\pi/2-\theta$、$\vartheta=\pi/2-\phi_{\mathrm{el}}$ 换算角度，调用 <code>sph_harm_y</code> 核验 <code>(n, m, theta, phi)</code> 顺序、ACN 序与球谐归一化；BSM 高频出现幅度凹坑时切换 MagLS 释放绝对相位，岭加载遵循规范 N6（$\varepsilon/\alpha_{\mathrm{dl}}$）</td>
 <td><a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2</a>、<a href="14_spatial-wearable-arrays.html#sec-14-5">§14.5～§14.6</a></td>
 </tr>

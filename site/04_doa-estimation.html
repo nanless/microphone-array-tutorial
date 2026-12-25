@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>第 4 章 · 声源定位（DOA 估计） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="586b84908ad2"><style>
+<meta name="source-digest" content="648d37d5938c"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -899,24 +899,26 @@ def gcc_phat_doa(x1, x2, fs, d, c=343.0, eps=1e-12):
     nfft = 1 &lt;&lt; (n1 + n2 - 2).bit_length()
     # 2. 单边实 FFT 与共轭互谱（共轭必加在 X2 上，防翻号）
     G = np.fft.rfft(x1, n=nfft) * np.fft.rfft(x2, n=nfft).conj()
-    # 3. PHAT 相位白化并加相对下限保护弱频点
-    G_phat = G / np.maximum(np.abs(G), eps * (np.max(np.abs(G)) + eps))
+    # 3. 拦截零能量静音输入，并按相对下限做尺度不变 PHAT 白化
+    g_max = np.max(np.abs(G))
+    if g_max == 0.0:
+        raise ValueError(&quot;zero-energy input&quot;)
+    G_phat = G / np.maximum(np.abs(G), eps * g_max)
     # 4. 逆变换并将尾部负滞后拼回头部左侧，对齐滞后轴 [-(N2-1), +(N1-1)]
     cc = np.fft.irfft(G_phat, n=nfft)
     cc = np.concatenate([cc[nfft - (n2 - 1):], cc[:n1]])
     lags = np.arange(-(n2 - 1), n1)
-    # 5. 裁剪至物理可见域 |lag|/fs &lt;= d/c 后搜峰，并做三点抛物线插值
-    max_lag = int(np.floor(fs * d / c))
-    mask = np.abs(lags) &lt;= max_lag
-    cc_vis, lags_vis = cc[mask], lags[mask]
-    idx = int(np.argmax(cc_vis))
+    # 5. 在覆盖物理可见域的整数滞后 |lag| &lt;= ceil(fs*d/c) 内搜峰，并用完整 cc 三点抛物线插值
+    max_lag = int(np.ceil(fs * d / c))
+    vis_idx = np.flatnonzero(np.abs(lags) &lt;= max_lag)
+    idx = int(vis_idx[np.argmax(cc[vis_idx])])
     delta = 0.0
-    if 0 &lt; idx &lt; len(cc_vis) - 1:
-        denom = 2.0 * (cc_vis[idx - 1] - 2.0 * cc_vis[idx] + cc_vis[idx + 1])
+    if 0 &lt; idx &lt; len(cc) - 1:
+        denom = 2.0 * (cc[idx - 1] - 2.0 * cc[idx] + cc[idx + 1])
         if abs(denom) &gt; 1e-15:
-            delta = (cc_vis[idx - 1] - cc_vis[idx + 1]) / denom
+            delta = (cc[idx - 1] - cc[idx + 1]) / denom
     # 6. 换算秒级时延并按式(4-4)反演方位角（度）
-    tau_12 = (lags_vis[idx] + delta) / fs
+    tau_12 = (lags[idx] + delta) / fs
     return tau_12, float(np.degrees(np.arcsin(np.clip(c * tau_12 / d, -1.0, 1.0))))
 </code></pre>
 <p><strong>四麦亚采样时差对照</strong>：把上述分数延迟推广到多通道阵列。以四元均匀线阵 $x=0,0.04,0.08,0.12\ \mathrm{m}$、远场 $\theta=30^\circ$、$c=343\ \mathrm{m/s}$、$f_s=16\ \mathrm{kHz}$ 为例，相邻阵元时差恰同为 $58.309\ \mu\mathrm{s}$（$0.932945$ 点）。若要把先到的麦 2～4 因果推迟至与最晚的麦 1 同相对齐，各通道到达时差与所需补偿延迟如下：</p>

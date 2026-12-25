@@ -98,17 +98,17 @@ $$\begin{aligned}
 
 为什么球面波幅度严格按距离倒数 $1/r$ 衰减？从能量守恒看最直观：在无损耗自由空间中，全向点声源每秒辐射的总声功率 $W$ 均匀摊在半径为 $r$ 的球面 $4\pi r^2$ 上，单位面积声强为 $I(r)=W/(4\pi r^2)\propto 1/r^2$。因为声强正比于声压幅度的平方，声压幅度随之按 $p\propto\sqrt{I}\propto 1/r$ 衰减——距离每翻一倍，声压减半、声强降为四分之一，声压级下降约 $6.02\ \mathrm{dB}$。
 
-在波动方程层面，记偏导记号 $\partial_r^2$ 表示固定时间 $t$、对径向距离 $r$ 连续求两次偏导。用乘积求导法则验算球面径向拉普拉斯算子：
+在波动方程层面，记偏导记号 $\partial_r^2$ 表示固定时间 $t$、对径向距离 $r$ 连续求两次偏导。球对称自由场声压满足三维波动方程 $\nabla_r^2 p \triangleq \frac{1}{r^2}\partial_r\!\bigl(r^2\partial_r p\bigr) = c^{-2}\partial_t^2 p$，其中 $\nabla_r^2$ 为球坐标下的径向拉普拉斯算子。方程两边同乘 $r$（右端因 $r$ 不依赖 $t$ 可直接写成 $c^{-2}\partial_t^2(rp)$），再用乘积求导法则化简左端：
 
 $$\begin{aligned}
-\frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
+r\nabla_r^2 p = \frac{1}{r}\partial_r\!\bigl(r^2\partial_r p\bigr)
 &= \frac{1}{r}\bigl(2r\partial_r p + r^2\partial_r^2 p\bigr) \\
 &= 2\partial_r p + r\partial_r^2 p
 = \partial_r(p + r\partial_r p)
 = \partial_r^2(rp),
 \end{aligned}$$
 
-于是球对称自由场声压满足与一维弦振动同构的径向波动方程 $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$。令 $u(r,t)=rp=A\,s_0(t-r/c)$，按链式法则对 $r$ 求导两次每次从括号里多乘一个 $-1/c$ 得 $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$，对 $t$ 求导两次得 $u_{tt}=A\,s_0''(t-r/c)$，恰好满足 $u_{rr}=c^{-2}u_{tt}$。两边除以 $r$ 便得到球面波外行通解
+由此得到与一维弦振动同构的径向波动方程 $\partial_r^2(rp) = c^{-2}\partial_t^2(rp)$。令 $u(r,t)=rp=A\,s_0(t-r/c)$，按链式法则对 $r$ 求导两次每次从括号里多乘一个 $-1/c$ 得 $u_{rr}=\frac{A}{c^2}s_0''(t-r/c)$，对 $t$ 求导两次得 $u_{tt}=A\,s_0''(t-r/c)$，恰好满足 $u_{rr}=c^{-2}u_{tt}$。两边除以 $r$ 便得到球面波外行通解
 
 $$p(r,t) = \frac{A}{r}\,s_0\!\left(t - \frac{r}{c}\right),$$
 

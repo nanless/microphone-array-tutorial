@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231F5A92'/%3E%3Cpath%20d='M5%2015c3-6%206-6%209%200s6%206%209%200%204-3%204-3'%20fill='none'%20stroke='%23FAF8F3'%20stroke-width='2.6'%20stroke-linecap='round'/%3E%3Ccircle%20cx='7'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='13'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='19'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3Ccircle%20cx='25'%20cy='24'%20r='2'%20fill='%23FAF8F3'/%3E%3C/svg%3E">
 <title>Chapter 12 · Acoustic Imaging & Noise Diagnostics · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="fad66d19096e"><style>
+<meta name="source-digest" content="2822021d1758"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -1499,7 +1499,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 <ol>
 <li><strong>Incompatible with Diagonal Removal</strong>: Real fractional powers require non-negative eigenvalues ($\lambda_m \ge 0$). Zeroing the diagonal (§12.6) introduces negative eigenvalues where real roots break down, so Acoular's <code>BeamformerFunctional</code> locks <code>r_diag = False</code>.</li>
 <li><strong>Multi-source integrated power is not conserved</strong>: For $\nu > 1$, $(\mathbf R_1 + \mathbf R_2)^{1/2} \ne \mathbf R_1^{1/2} + \mathbf R_2^{1/2}$. Multi-source FB outputs neither sum single-source maps linearly nor recover total power via PSF column sums (<a href="#e12-18">E12-18</a>).</li>
-<li><strong>Off-grid weak sources suffer exponential attenuation</strong>: In general, $b_{\mathrm{FB},i} = \bigl(\sum_m\lambda_m^{1/\nu}|\vec u_m^H\tilde{\vec a}_i|^2\bigr)^\nu / \|\vec a_i\|_2^2$. Suppose a weak source of true power $q_2$ defines one eigenmode $\lambda_2$, while discrete scan unit vector $\vec v_{\mathrm{s}}$ has off-grid energy capture ratio $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 \in [0, 1]$ against true unit vector $\vec v_{\mathrm{t}}$. When $\vec v_{\mathrm{s}}$ is orthogonal to other signal modes and the remaining $1 - \eta$ spills into the nullspace, the compressed scan captures $\eta\lambda_2^{1/\nu}$; raising to power $\nu$ gives $(\eta\lambda_2^{1/\nu})^\nu = \eta^\nu\lambda_2$, which divides by $\|\vec a_i\|_2^2$ to yield $\eta^\nu q_2$. General non-orthogonal scenes must sum all modal projections explicitly.</li>
+<li><strong>Off-grid weak sources suffer exponential attenuation</strong>: In general, $b_{\mathrm{FB},i} = \bigl(\sum_m\lambda_m^{1/\nu}|\vec u_m^H\tilde{\vec a}_i|^2\bigr)^\nu / \|\vec a_i\|_2^2$. Suppose a weak source of true power $q_2$ defines one eigenmode $\lambda_2$, while discrete scan unit vector $\vec v_{\mathrm{s}}$ has off-grid energy capture ratio $\eta = |\vec v_{\mathrm{s}}^H\vec v_{\mathrm{t}}|^2 \in [0, 1]$ against true unit vector $\vec v_{\mathrm{t}}$. When $\vec v_{\mathrm{s}}$ is orthogonal to other signal modes and the remaining $1 - \eta$ spills into the nullspace, the compressed scan captures $\eta\lambda_2^{1/\nu}$; raising to power $\nu$ gives $(\eta\lambda_2^{1/\nu})^\nu = \eta^\nu\lambda_2$, which under equal column norms ($\lambda_2=q_2\|\vec a_i\|_2^2$) divides by $\|\vec a_i\|_2^2$ to yield $\eta^\nu q_2$. General non-orthogonal scenes must sum all modal projections explicitly.</li>
 </ol>
 <p>The table below pairs the sidelobe gain of <a href="#e12-17">E12-17</a> ($P_{21} = 1/4$) against the off-grid weak-source penalty of <a href="#e12-18">E12-18</a> ($\eta = 0.8$) across exponent $\nu$:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Exponent / Single-Source Sidelobe ())" aria-description="Scrollable horizontally"><table>
@@ -1561,7 +1561,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 </tr>
 <tr>
 <td>DAMAS (§12.5)</td>
-<td>Projected Gauss–Seidel (matches full-CSM $\|\mathbf M(\vec q)-\hat{\mathbf R}\|_F^2$)</td>
+<td>Projected Gauss–Seidel (matches full-CSM $\|\sum_j q_j\vec a_j\vec a_j^H-\hat{\mathbf R}\|_F^2$)</td>
 <td>Yes (strongly relies on $\mathbf P$)</td>
 <td>Yes (requires matching DR PSF)</td>
 <td>Conserved for incoherent, on-grid matched sources</td>

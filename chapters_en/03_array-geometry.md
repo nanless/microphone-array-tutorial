@@ -949,8 +949,8 @@ Keep two vectors distinct: the **fitted residual** $\vec r=\vec y-\hat g\vec z$ 
 The companion [self-calibration demo](../codes/chapters/ch03/examples/self_calibration_demo.py) and [channel calibration module](../codes/chapters/ch03/core/calibration.py) demonstrate anchored self-calibration on a 4-mic ULA across $3$ unknown scenarios ($48$ snapshots each inside $[-60^\circ,60^\circ]$), fixing $g_0=1$ and anchoring Mic 1's phase relative to Mic 0 before running a 3-step alternating-minimization loop (reproduction command in the Chapter Exercises note box):
 
 1. **Fix $\theta_q$ and $\vec g$, update source spectra $s_{qt}$ in closed form**: Setting $\vec h_q=\operatorname{diag}(\vec g)\vec a(\theta_q)$, project each snapshot via $s_{qt}=(\vec h_q^H\vec x_{qt})/\|\vec h_q\|_2^2$;
-2. **Fix $s_{qt}$ and $\vec g$, update each scenario DOA $\theta_q$**: Run a 1D angular grid search plus local refinement to minimize that scenario's residual;
-3. **Fix $s_{qt}$ and $\theta_q$, update channel gains $g_m$ via Eq. (3-12)**: Keep $g_0=1$ and Mic 1's external phase anchor fixed, iterating until cost $J$ converges.
+2. **Fix $\vec g$ (profiling out $s_{qt}$ in closed form via step 1), update each scenario DOA $\theta_q$**: Run a 1D angular grid search plus local refinement for each scenario to minimize its profiled residual;
+3. **Fix $s_{qt}$ and $\theta_q$, update channel gains $g_m$ via Eq. (3-12)**: Keep $g_0=1$ and hold Mic 1's external phase anchor fixed (updating only its positive magnitude along that phase ray), iterating until cost $J$ converges.
 
 In a numerical check with complex Gaussian noise RMS $0.005$, the true $0^\circ$ anchor converges in 21 iterations, recovering $[-40^\circ,0^\circ,35^\circ]$ as $[-39.994^\circ,-0.012^\circ,34.997^\circ]$ (cost $0.011823\to 0.011719$). Feeding a $+5^\circ$ anchor error on noiseless data still converges to residual $1.1\times10^{-28}$ while shifting angles to $[-49.631^\circ,-6.840^\circ,27.031^\circ]$—confirming that **tiny residuals prove internal consistency, not anchor accuracy**.
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" role="img" aria-labelledby="title desc">
-  <title id="title">Make the four copies of source A arrive together</title>
-  <desc id="desc">On microphones M1 to M4, source A starts at samples 0, 2, 4 and 6. Adding waits of 6, 4, 2 and 0 samples moves the four arrivals to sample 6.</desc>
+  <title id="title">让声源 A 的四路副本同时对齐到达</title>
+  <desc id="desc">在麦克风 M1 至 M4 上，声源 A 分别于第 0、2、4、6 格采样点到达。依次补等 6、4、2、0 格后，四路波形对齐到第 6 格。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="m0 0 10 5-10 5z" fill="#6F695E"/>

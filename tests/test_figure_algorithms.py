@@ -669,14 +669,15 @@ class FigureAlgorithmTest(unittest.TestCase):
         self.assertLessEqual(figure.get_size_inches()[0], figures.MAX_FIGURE_WIDTH)
         self.assertEqual(len(figure._pipeline_panel_axes), 2)
         text = " ".join(item.get_text() for axis in figure.axes for item in axis.texts)
-        for signal in ("R_ref：播放参考", "X_raw：多麦采集", "X0", "X_wpe：WPE 后多通道",
-                       "A_echo：房间声学回声路径",
-                       "残余回声谱 / 相干度旁路（线性 AEC → 逐流 RES / NLP）",
-                       "D → 解析波束", "C_ctrl：活动 / 远端\n双讲控制"):
+        for signal in ("播放参考信号", "多麦同步采集\n几何与增益标定",
+                       "线性 AEC\n逐麦消线性回声", "WPE 去混响\n抑制晚期尾声",
+                       "房间声学回声闭环（扬声器声波经房间与机壳返回麦克风）",
+                       "残余回声谱与相干度旁路（辅助后级非线性抑制）",
+                       "引导波束转向\n锁定目标方向", "双讲与语音活动门控"):
             with self.subTest(signal=signal):
                 self.assertIn(signal, text)
-        self.assertIn("X_wpe+活动→掩码", text)
-        self.assertIn("X_wpe + 掩码", text)
+        self.assertIn("导引空间聚类\n估计时频掩码", text)
+        self.assertIn("神经分离 / CSS\n直接分离多流", text)
 
     def test_pipeline_node_text_stays_inside_boxes_and_layers_are_separate(self):
         figure = self.capture_figure(figures.fig_pipeline)
@@ -699,8 +700,9 @@ class FigureAlgorithmTest(unittest.TestCase):
         figure = self.capture_figure(figures.fig_gcc_reverb)
         self.assertGreater(figure._panel_vertical_gap, 0.055)
         renderer = figure.canvas.get_renderer()
-        for upper, lower in zip(figure.axes[:-1], figure.axes[1:]):
-            upper_xlabel = upper.xaxis.label.get_window_extent(renderer)
+        upper = figure.axes[0]
+        upper_xlabel = upper.xaxis.label.get_window_extent(renderer)
+        for lower in figure.axes[1:]:
             lower_title = lower.title.get_window_extent(renderer)
             self.assertGreater(upper_xlabel.y0, lower_title.y1)
 

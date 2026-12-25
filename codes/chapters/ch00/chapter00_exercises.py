@@ -16,9 +16,15 @@ if __name__ == "__main__" and not __package__:
 import argparse
 import json
 import math
+import sys
 from typing import Callable
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import (
+    ExerciseEntry,
+    format_exercise_summary,
+    format_single_exercise,
+)
 from codes.chapters.ch00.core.chapter00_math import (
     bessel_legendre_and_spherical_harmonics_example,
     dft_parseval_and_zero_padded_conv_example,
@@ -123,37 +129,97 @@ def run_experiments() -> dict:
     )
 
 
+EXERCISE_TITLES_EN: dict[str, str] = {
+    "E00-01": "Spherical/AES69 coordinates, direction cosines & Fresnel approximation",
+    "E00-02": "3D SO(3) rotation composition, orthogonality & rigid-body mapping",
+    "E00-03": "Complex phasor synthesis, microsecond delay phase slope & dB budget",
+    "E00-04": "Unitary DFT Parseval energy, circular aliasing & zero-padded linear conv",
+    "E00-05": "Hann & sqrt-Hann COLA overlap-add perfect reconstruction check",
+    "E00-06": "Complex orthogonal projection, idempotence & four fundamental subspaces",
+    "E00-07": "SVD condition number, ill-conditioned noise amplification & Tikhonov loading",
+    "E00-08": "Sherman-Morrison-Woodbury identity, rank-1 recursion & Schur determinant",
+    "E00-09": "Hermitian Rayleigh quotient, GEV & whitening joint diagonalization",
+    "E00-10": "Column-major vec(AXB), Kronecker spectrum & Khatri-Rao covariance identity",
+    "E00-11": "Wirtinger derivative & complex Lagrange closed-form MVDR/LCMV",
+    "E00-12": "NNLS KKT complementarity & MM majorizer monotone descent",
+    "E00-13": "Proper vs improper complex Gaussian pseudo-covariance & scalar delay CRLB",
+    "E00-14": "LMMSE Wiener-Hopf orthogonality & linear Kalman Joseph covariance update",
+    "E00-15": "Permutation-invariant cost, greedy suboptimality & Hungarian assignment",
+    "E00-16": "Bessel recurrence, odd-Legendre orthogonality & spherical harmonics addition",
+}
+
+CHAPTER_LABEL_ZH = "第 0 章（数学与信号分析预备）"
+CHAPTER_LABEL_EN = "Chapter 0 (Mathematical & Signal Analysis Foundations)"
+
+
+def _exercise_entries() -> list[ExerciseEntry]:
+    return [
+        ExerciseEntry(
+            ex_id,
+            EXERCISE_TITLES[ex_id],
+            EXERCISE_TITLES_EN[ex_id],
+            EXERCISE_DISPATCH[ex_id],
+        )
+        for ex_id in EXERCISE_IDS
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="list available E00-01..E00-16 exercise IDs")
-    parser.add_argument("--exercise", choices=EXERCISE_IDS, help="run a single exercise by ID")
+    parser.add_argument("--exercise", type=str, default=None, metavar="ID", help="run a single exercise by ID (e.g., E00-11)")
     parser.add_argument("--json", action="store_true", help="emit strict finite UTF-8 JSON output")
+    parser.add_argument("--en", action="store_true", help="display human-readable titles and summary tables in English")
     args = parser.parse_args(argv)
+
+    entries = _exercise_entries()
+    chapter_label = CHAPTER_LABEL_EN if args.en else CHAPTER_LABEL_ZH
 
     if args.list:
         if args.json:
             payload = {
                 "schema_version": 1,
+                "chapter": chapter_label,
                 "exercise_ids": list(EXERCISE_IDS),
                 "titles": EXERCISE_TITLES,
+                "titles_en": EXERCISE_TITLES_EN,
             }
             print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
         else:
+            titles = EXERCISE_TITLES_EN if args.en else EXERCISE_TITLES
             for ex_id in EXERCISE_IDS:
-                print(f"{ex_id}: {EXERCISE_TITLES[ex_id]}")
+                print(f"{ex_id}: {titles[ex_id]}")
         return 0
 
-    if args.exercise:
-        payload = {
-            "schema_version": 1,
-            "scope": "Chapter 0 deterministic pure-NumPy mathematical foundations exercises (E00-01..E00-16)",
-            "complex_encoding": "complex scalar -> [real,imag], complex arrays -> trailing [real,imag] axis",
-            "exercises": {args.exercise: run_exercise(args.exercise)},
-        }
-    else:
-        payload = run_experiments()
+    if args.exercise is not None:
+        id_lookup_ci = {ex_id.upper(): ex_id for ex_id in EXERCISE_IDS}
+        canonical = id_lookup_ci.get(args.exercise.strip().upper())
+        if canonical is None:
+            valid = ", ".join(EXERCISE_IDS[:8])
+            print(
+                f"Unknown exercise ID {args.exercise!r} for {chapter_label}. Available: {valid}, ...",
+                file=sys.stderr,
+            )
+            return 2
+        single_data = run_exercise(canonical)
+        if args.json:
+            payload = {
+                "schema_version": 1,
+                "scope": "Chapter 0 deterministic pure-NumPy mathematical foundations exercises (E00-01..E00-16)",
+                "complex_encoding": "complex scalar -> [real,imag], complex arrays -> trailing [real,imag] axis",
+                "exercises": {canonical: single_data},
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+        else:
+            entry = next(e for e in entries if e.exercise_id == canonical)
+            print(format_single_exercise(chapter_label, entry, canonical, single_data, english=args.en))
+        return 0
 
-    print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    payload = run_experiments()
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    else:
+        print(format_exercise_summary(chapter_label, entries, payload["exercises"], english=args.en))
     return 0
 
 

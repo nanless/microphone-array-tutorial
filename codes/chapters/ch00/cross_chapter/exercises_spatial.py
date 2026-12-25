@@ -8,6 +8,11 @@ are dimensionless mean-square quantities relative to the stated input.
 
 from __future__ import annotations
 
+if __name__ == "__main__" and not __package__:
+    import sys as _chapter_entry_sys
+    from pathlib import Path as _ChapterEntryPath
+    _chapter_entry_sys.path.insert(0, str(_ChapterEntryPath(__file__).resolve().parents[4]))
+
 import json
 from pathlib import Path
 import sys
@@ -534,5 +539,39 @@ def run_exercises() -> dict:
     return {identifier: function() for identifier, function in functions.items()}
 
 
+CHAPTER_EXERCISES = {
+    "E01-01": ("四麦对齐通道的相关噪声精确协方差", "4-Channel Correlated Noise Covariance", correlated_noise),
+    "E01-02": ("共同比例缩放下的幅值与功率关系", "Amplitude & Power under Common Scale", amplitude_and_power),
+    "E01-03": ("不等方差噪声通道的等权平均与最优化加权", "Unequal Noise Variance Averaging", unequal_noise_average),
+    "E02-01": ("STFT 边界延拓与帧内补零辨析", "STFT Boundary Extension vs Zero-Padding", stft_framing),
+    "E02-02": ("30° 相位超前双通道复空间协方差", "Complex Spatial Covariance (30 deg Lead)", complex_covariance),
+    "E02-03": ("1 秒周期汉宁窗 STFT 往返重建检验", "1 s Periodic-Hann STFT Roundtrip Check", stft_roundtrip),
+    "E02-04": ("掩码支撑数不等于空间协方差矩阵秩", "Masked Snapshot Support vs Covariance Rank", masked_snapshot_rank),
+    "E02-05": ("零初值递推协方差启动权重质量偏差", "Recursive Covariance Startup Bias", recursive_startup),
+    "E02-06": ("公共非零掩码缩放不代表统计置信度", "Common Mask Scale vs Statistical Confidence", mask_common_scale),
+    "E03-01": ("半波长格点差分协同阵有序对集合", "Half-Wavelength Difference Coarray Pairs", difference_coarray),
+    "E03-02": ("端射方向反演放大与超域越界拒识", "Endfire Inversion & Out-of-Domain Rejection", endfire_error),
+    "E03-03": ("上半球 +y 法向方位角正反变换往返", "Upper-Hemisphere Azimuth Roundtrip", azimuth_roundtrip),
+    "E03-04": ("近场球面波到远场平面波的距离与增益误差", "Near-to-Far Distance & Gain Error", near_to_far_error),
+    "E03-05": ("通道实增益失配破坏差分阵法向零陷", "Differential Gain Mismatch & Broadside Null", differential_gain_pattern),
+    "E03-06": ("已知角度复增益标定与未知角度模糊性", "Known-Angle Complex Gain Calibration", complex_gain_calibration),
+    "E04-01": ("GCC-PHAT 3 采样延迟符号与静音保护", "GCC-PHAT Delay Sign & Silence Guard", gcc_sign_and_silence),
+    "E04-02": ("相干双源导致的信号子空间降秩", "Coherent Sources & Covariance Rank Drop", coherent_source_rank),
+    "E04-03": ("一倍波长间距下的对称方向空间混叠", "One-Wavelength Spacing Spatial Aliasing", spatial_alias),
+    "E04-04": ("两子阵前向空间平滑解相干推导", "Two-Subarray Forward Spatial Smoothing", coherent_spatial_smoothing),
+    "E04-05": ("给定正特征值谱的 MDL 候选信源数评分", "MDL Candidate Source-Count Scores", mdl_candidate_scores),
+    "E04-06": ("MDL 重复抽样检测频率统计", "MDL Repeated Resampling Trials", mdl_repeated_trials),
+    "E04-07": ("四麦分数时延扫描对齐与 PCM 对比", "4-Mic Fractional Delay & PCM Comparison", four_mic_fractional_delay),
+    "E04-09": ("单源两行最小二乘 ESPRIT 旋转与扰动", "Small Single-Source LS-ESPRIT Rotation", esprit_least_squares_small),
+    "E05-01": ("复线性约束 C^H w = f 的共轭响应约定", "Complex Constraint Conjugate Response", complex_constraint_response),
+    "E05-02": ("有限干噪比下 MVDR 干扰方向残余响应", "Finite-INR MVDR Residual Interferer Response", mvdr_finite_noise_null),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章空域基础练习（第 1～5 章 E01-01..E05-02）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), indent=2, ensure_ascii=False, allow_nan=False))
+    raise SystemExit(main())

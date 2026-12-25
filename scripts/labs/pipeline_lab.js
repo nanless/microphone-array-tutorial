@@ -1,0 +1,1557 @@
+/*!
+ * MASP Interactive Lab — Chapters 10, 11 & 14:
+ *   Panel A: Real-Time Front-End Cascade Latency Waterfall & RTF Budgeter
+ *   Panel B: Wearable Hear-Through Comb Filtering (with 16-bit WAV) & Head-Tracking Inverse Rotation
+ * Zero external dependencies; compatible with window.LabDSP / window.LabUI if present.
+ * Standard entry: window.MaspLabInit(rootEl, opts)
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'masp-pipeline-lab-css';
+
+  // ---------------------------------------------------------------------------
+  // Utility & Escaping
+  // ---------------------------------------------------------------------------
+  function escHtml(str) {
+    if (global.LabUI && typeof global.LabUI.escHtml === 'function') {
+      return global.LabUI.escHtml(str);
+    }
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function wrapDeg180(deg) {
+    var d = ((deg + 180) % 360 + 360) % 360 - 180;
+    return d === -180 ? 180 : d;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Panel A Math Core: Cascade Latency Waterfall & True vs Misleading RTF
+  // ---------------------------------------------------------------------------
+  var PRODUCT_PRESETS = {
+    tws: {
+      id: 'tws',
+      zhName: 'TWS 耳机（上行通话）',
+      enName: 'TWS Earbuds (Uplink Voice)',
+      fs: 16000,
+      N: 256,
+      H: 128,
+      maxLatencyMs: 25.0,
+      maxRtf: 0.50,
+      modules: { dma: true, aec: false, wpe: false, mvdr: true, neural: true, agc: true },
+      neuralLookahead: 0,
+      tProcMs: 3.4,
+      zhNote: '电池受限且需兼容蓝牙链路；本地 AFE 关键路径宜控在 25 ms 内、RTF ≤ 0.50（留足中断与蓝牙抖动余量）。',
+      enNote: 'Battery-constrained BLE link; keep local AFE latency ≤ 25 ms and RTF ≤ 0.50.'
+    },
+    speaker: {
+      id: 'speaker',
+      zhName: '智能音箱（远场唤醒/通话）',
+      enName: 'Smart Speaker (Far-Field)',
+      fs: 16000,
+      N: 512,
+      H: 128,
+      maxLatencyMs: 60.0,
+      maxRtf: 0.70,
+      modules: { dma: true, aec: true, wpe: true, mvdr: true, neural: true, agc: true },
+      neuralLookahead: 1,
+      tProcMs: 4.8,
+      zhNote: '强自播回声 + 家庭混响场景，必开 AEC；远场唤醒与云端交互通常容许 60 ms 以内本地前端延迟。',
+      enNote: 'Strong playback echo + room reverberation; AEC mandatory, local AFE budget up to 60 ms.'
+    },
+    soundbar: {
+      id: 'soundbar',
+      zhName: '会议条形机（全双工远场）',
+      enName: 'Conference Soundbar',
+      fs: 16000,
+      N: 512,
+      H: 128,
+      maxLatencyMs: 40.0,
+      maxRtf: 0.65,
+      modules: { dma: true, aec: true, wpe: true, mvdr: true, neural: true, agc: true },
+      neuralLookahead: 0,
+      tProcMs: 4.5,
+      zhNote: '遵循 ITU-T G.114 150 ms 口到耳总预算，扣除编解码与网络抖动后，本机 AFE 关键路径通常仅余 20～40 ms。',
+      enNote: 'Within ITU-T G.114 150 ms mouth-to-ear target, local AFE gets roughly 20–40 ms.'
+    },
+    automotive: {
+      id: 'automotive',
+      zhName: '车载座舱（ICC 扩声/语音）',
+      enName: 'Automotive Cabin (ICC / Voice)',
+      fs: 16000,
+      N: 256,
+      H: 64,
+      maxLatencyMs: 18.0,
+      maxRtf: 0.55,
+      modules: { dma: true, aec: true, wpe: false, mvdr: true, neural: false, agc: true },
+      neuralLookahead: 0,
+      tProcMs: 1.8,
+      zhNote: '车内前排到后排实时扩声（ICC）延迟极严（≤ 18 ms），须压短窗长与帧移，避免直达声与扩声产生回声错位。',
+      enNote: 'In-Car Communication (ICC) requires ultra-low latency (≤ 18 ms) to avoid acoustic echo against direct voice.'
+    }
+  };
+
+  var MODULE_META = [
+    { id: 'dma',    zh: 'DMA 乒乓缓冲',   en: 'DMA Ping-Pong',    baseCostMs: 0.15, usesStft: false },
+    { id: 'aec',    zh: 'AEC PBFDAF',    en: 'AEC PBFDAF',       baseCostMs: 0.95, usesStft: true },
+    { id: 'wpe',    zh: '在线 WPE 去混响', en: 'Online WPE',      baseCostMs: 1.25, usesStft: true },
+    { id: 'mvdr',   zh: 'MVDR 波束形成',  en: 'MVDR Beamformer',  baseCostMs: 0.70, usesStft: true },
+    { id: 'neural', zh: '轻量神经后滤',   en: 'Neural Postfilter', baseCostMs: 2.10, usesStft: true },
+    { id: 'agc',    zh: '因果 AGC / 限幅', en: 'Causal AGC / Limiter', baseCostMs: 0.20, usesStft: false }
+  ];
+
+  function estimateSuggestedTProc(modules, fs, N) {
+    var scale = (fs / 16000) * (N / 512);
+    var sum = 0.05;
+    for (var i = 0; i < MODULE_META.length; i++) {
+      var m = MODULE_META[i];
+      if (!modules[m.id]) continue;
+      if (m.usesStft) {
+        sum += m.baseCostMs * Math.max(0.45, Math.min(2.6, 0.35 + 0.65 * scale));
+      } else {
+        sum += m.baseCostMs;
+      }
+    }
+    return Number(clamp(sum, 0.2, 20.0).toFixed(2));
+  }
+
+  function computePipelineBudget(cfg) {
+    var fs = Math.max(8000, Number(cfg.fs) || 16000);
+    var N = Math.max(64, Number(cfg.N) || 512);
+    var H = clamp(Number(cfg.H) || 128, 16, Math.floor(N / 2));
+    var tProcMs = clamp(Number(cfg.tProcMs) || 4.0, 0.1, 30.0);
+    var mods = cfg.modules || {};
+    var preset = PRODUCT_PRESETS[cfg.presetId] || PRODUCT_PRESETS.soundbar;
+    var usesStft = !!(mods.aec || mods.wpe || mods.mvdr || mods.neural);
+
+    var frameHopMs = (H / fs) * 1000.0;
+    var windowMs = (N / fs) * 1000.0;
+
+    // 1) Hardware ADC/DAC + DMA ping-pong input buffering
+    var adcDacMs = 0.8;
+    var dmaPingPongMs = mods.dma ? frameHopMs : 0.0;
+
+    // 2) STFT Symmetric WOLA structural delay = N/fs = H/fs (hop fill) + (N-H)/fs (synthesis overlap tail)
+    var wolaHopMs = usesStft ? frameHopMs : 0.0;
+    var wolaOverlapTailMs = usesStft ? ((N - H) / fs) * 1000.0 : 0.0;
+    var wolaTotalMs = wolaHopMs + wolaOverlapTailMs;
+
+    // Note: if DMA is aligned with H, DMA half-buffer fills the exact first H samples needed by STFT,
+    // while symmetric WOLA still incurs the remaining (N - H)/fs synthesis overlap tail.
+    // To prevent double-counting the initial H fill, separate clearly:
+    //   - DMA input acquisition wait (if DMA enabled): H/fs; else STFT hop acquisition: H/fs
+    //   - Symmetric WOLA overlap-add tail (if STFT enabled): (N - H)/fs
+    var segAdcDac = adcDacMs;
+    var segHopFill = (mods.dma || usesStft) ? frameHopMs : 0.0;
+    var segWolaTail = usesStft ? wolaOverlapTailMs : 0.0;
+    var segLookahead = (mods.neural && cfg.neuralLookahead > 0 ? cfg.neuralLookahead * frameHopMs : 0.0) +
+                       (mods.agc ? 1.5 : 0.0);
+    var segCompute = tProcMs;
+
+    var totalLatencyMs = segAdcDac + segHopFill + segWolaTail + segLookahead + segCompute;
+
+    // Alternative: analysis-only / asymmetric short synthesis window lower bound (drops overlap tail)
+    var shortWindowLowerBoundMs = segAdcDac + segHopFill + segLookahead + segCompute;
+
+    // Strict RTF definition (Ch.10 §10.4): processing time / newly added audio duration (H / fs)
+    var trueRtf = tProcMs / Math.max(1e-6, frameHopMs);
+    // Common pitfall: dividing by window length N / fs
+    var wrongWindowRtf = tProcMs / Math.max(1e-6, windowMs);
+    var understatementFactor = windowMs / Math.max(1e-6, frameHopMs);
+
+    var latencyPass = totalLatencyMs <= preset.maxLatencyMs;
+    var rtfHardRealtimePass = trueRtf < 1.0;
+    var rtfPresetPass = trueRtf <= preset.maxRtf;
+    var overallPass = latencyPass && rtfPresetPass && rtfHardRealtimePass;
+
+    // Trap alert: true RTF violates budget (or >= 1.0) while wrong window-length RTF looks falsely green
+    var falseGreenTrap = (!rtfPresetPass && wrongWindowRtf <= preset.maxRtf) || (!rtfHardRealtimePass && wrongWindowRtf < 1.0);
+
+    return {
+      fs: fs,
+      N: N,
+      H: H,
+      tProcMs: tProcMs,
+      usesStft: usesStft,
+      frameHopMs: frameHopMs,
+      windowMs: windowMs,
+      wolaTotalMs: wolaTotalMs,
+      segments: {
+        adcDacMs: segAdcDac,
+        hopFillMs: segHopFill,
+        wolaTailMs: segWolaTail,
+        lookaheadMs: segLookahead,
+        computeMs: segCompute
+      },
+      totalLatencyMs: totalLatencyMs,
+      shortWindowLowerBoundMs: shortWindowLowerBoundMs,
+      trueRtf: trueRtf,
+      wrongWindowRtf: wrongWindowRtf,
+      understatementFactor: understatementFactor,
+      preset: preset,
+      latencyPass: latencyPass,
+      rtfHardRealtimePass: rtfHardRealtimePass,
+      rtfPresetPass: rtfPresetPass,
+      overallPass: overallPass,
+      falseGreenTrap: falseGreenTrap
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Panel B Math Core 1: Hear-Through Comb Filter (Ch.14 §14.10 Eq. 14-26, 14-27)
+  // ---------------------------------------------------------------------------
+  function computeCombResponse(tauMs, leakRatio, invertPolarity, fMaxHz, nPoints) {
+    var tauSec = clamp(Number(tauMs) || 0.5, 0.05, 8.0) * 1e-3;
+    var rLeak = clamp(Number(leakRatio), 0.0, 1.0);
+    var gLeak = rLeak;
+    var gHt = (1.0 - rLeak) * (invertPolarity ? -1.0 : 1.0);
+    var fMax = fMaxHz || 8000;
+    var N = nPoints || 401;
+
+    var freqs = new Float64Array(N);
+    var magDb = new Float64Array(N);
+    var absGLeak = Math.abs(gLeak);
+    var absGHt = Math.abs(gHt);
+    var peakAmp = Math.max(1e-6, absGLeak + absGHt);
+    var minAmp = Math.abs(absGLeak - absGHt);
+
+    for (var i = 0; i < N; i++) {
+      var f = (i / (N - 1)) * fMax;
+      freqs[i] = f;
+      var phase = 2.0 * Math.PI * f * tauSec;
+      var p2 = gLeak * gLeak + gHt * gHt + 2.0 * gLeak * gHt * Math.cos(phase);
+      var mag = Math.sqrt(Math.max(0.0, p2));
+      magDb[i] = 20.0 * Math.log10(Math.max(1e-3, mag)); // floor at -60 dB
+    }
+
+    // Analytical notches in [0, fMax]
+    var notches = [];
+    var firstNotchHz;
+    if (!invertPolarity) {
+      // f_m = (2m + 1) / (2 * tau)
+      firstNotchHz = 1.0 / (2.0 * tauSec);
+      for (var m = 0; m < 200; m++) {
+        var fn = (2 * m + 1) / (2.0 * tauSec);
+        if (fn > fMax) break;
+        notches.push(fn);
+      }
+    } else {
+      // Inverted polarity: notches at f_m = m / tau (including DC = 0 Hz!)
+      firstNotchHz = 0.0;
+      for (var mi = 0; mi < 200; mi++) {
+        var fni = mi / tauSec;
+        if (fni > fMax) break;
+        notches.push(fni);
+      }
+    }
+
+    var notchDepthDb = (absGLeak > 1e-4 && absGHt > 1e-4)
+      ? 20.0 * Math.log10(Math.max(1e-3, minAmp / peakAmp))
+      : 0.0;
+
+    return {
+      tauMs: tauSec * 1e3,
+      gLeak: gLeak,
+      gHt: gHt,
+      invertPolarity: !!invertPolarity,
+      freqs: freqs,
+      magDb: magDb,
+      firstNotchHz: firstNotchHz,
+      notches: notches,
+      notchCount: notches.length,
+      notchDepthDb: notchDepthDb,
+      transparentPass: !invertPolarity && (tauSec * 1e3 <= 0.105)
+    };
+  }
+
+  // Deterministic 48 kHz rich speech-like + broadband test signal for clear comb audition
+  var AUDIO_FS = 48000;
+  var AUDIO_DUR_S = 2.6;
+  var cachedBaseSignal = null;
+
+  function getHearThroughBaseSignal() {
+    if (cachedBaseSignal) return cachedBaseSignal;
+    var len = Math.round(AUDIO_FS * AUDIO_DUR_S);
+    var x = new Float64Array(len);
+
+    // Deterministic LCG noise for fricative/broadband texture (makes comb coloration unmistakable)
+    var lcg = 123456789;
+    function nextNoise() {
+      lcg = (Math.imul(lcg, 1664525) + 1013904223) >>> 0;
+      return (lcg / 2147483648.0) - 1.0;
+    }
+
+    // 1-pole smoothed broadband pink-ish noise
+    var lp1 = 0, lp2 = 0;
+    var syllables = [
+      { t0: 0.08, dur: 0.42, f0Start: 135, f0End: 165, f1: 680, f2: 1450 },
+      { t0: 0.58, dur: 0.38, f0Start: 170, f0End: 140, f1: 520, f2: 2150 },
+      { t0: 1.05, dur: 0.46, f0Start: 145, f0End: 185, f1: 780, f2: 1280 },
+      { t0: 1.62, dur: 0.44, f0Start: 160, f0End: 125, f1: 480, f2: 1920 },
+      { t0: 2.12, dur: 0.38, f0Start: 130, f0End: 150, f1: 620, f2: 1680 }
+    ];
+
+    var phase = 0;
+    for (var n = 0; n < len; n++) {
+      var t = n / AUDIO_FS;
+      var w = nextNoise();
+      lp1 = 0.65 * lp1 + 0.35 * w;
+      lp2 = 0.88 * lp2 + 0.12 * lp1;
+      var wideNoise = lp1 - 0.3 * lp2; // rich 400 Hz - 7 kHz spectrum
+
+      var val = 0.10 * wideNoise * (0.5 + 0.5 * Math.sin(2.0 * Math.PI * 1.6 * t));
+
+      for (var s = 0; s < syllables.length; s++) {
+        var sy = syllables[s];
+        var u = t - sy.t0;
+        if (u <= 0 || u >= sy.dur) continue;
+        var frac = u / sy.dur;
+        var env = Math.sin(Math.PI * frac);
+        env = env * env;
+        var f0 = sy.f0Start + (sy.f0End - sy.f0Start) * frac;
+        phase += 2.0 * Math.PI * f0 / AUDIO_FS;
+
+        // Glottal-like rich harmonics shaped around two vocal formants
+        var harm = 0;
+        for (var h = 1; h <= 18; h++) {
+          var fh = h * f0;
+          var r1 = Math.exp(-0.5 * Math.pow((fh - sy.f1) / 260.0, 2));
+          var r2 = Math.exp(-0.5 * Math.pow((fh - sy.f2) / 420.0, 2));
+          var weight = (0.28 / Math.sqrt(h)) + 0.65 * r1 + 0.45 * r2;
+          harm += weight * Math.sin(h * phase);
+        }
+        // Add consonant burst at onset of each syllable
+        var burst = u < 0.045 ? (1.0 - u / 0.045) * 0.45 * wideNoise : 0.0;
+        val += env * (0.14 * harm + 0.16 * wideNoise) + burst;
+      }
+
+      // Soft master scaling well below clipping
+      x[n] = clamp(val * 0.55, -0.85, 0.85);
+    }
+
+    cachedBaseSignal = x;
+    return x;
+  }
+
+  function renderHearThroughSamples(tauMs, leakRatio, invertPolarity, mode) {
+    var base = getHearThroughBaseSignal();
+    var len = base.length;
+    var out = new Float64Array(len);
+
+    if (mode === 'direct') {
+      // Uncolored direct reference at identical nominal 1.0 peak-gain scale
+      for (var i = 0; i < len; i++) {
+        out[i] = base[i] * 0.85;
+      }
+      return out;
+    }
+
+    var rLeak = clamp(Number(leakRatio), 0.0, 1.0);
+    var gLeak = rLeak;
+    var gHt = (1.0 - rLeak) * (invertPolarity ? -1.0 : 1.0);
+    var delaySamples = clamp(Number(tauMs) || 0.5, 0.05, 8.0) * 1e-3 * AUDIO_FS;
+    var dInt = Math.floor(delaySamples);
+    var frac = delaySamples - dInt;
+
+    // Shared export scale = 0.85 (no per-mode auto peak normalization, preserving true comb attenuation)
+    for (var n = 0; n < len; n++) {
+      var direct = base[n];
+      var delayed = 0.0;
+      var idx = n - dInt;
+      if (idx >= 1) {
+        delayed = (1.0 - frac) * base[idx] + frac * base[idx - 1];
+      } else if (idx === 0) {
+        delayed = (1.0 - frac) * base[0];
+      }
+      out[n] = (gLeak * direct + gHt * delayed) * 0.85;
+    }
+    return out;
+  }
+
+  function encodeWav16(samples, sampleRate) {
+    if (global.LabDSP && typeof global.LabDSP.encodeWav16 === 'function') {
+      return global.LabDSP.encodeWav16(samples, sampleRate);
+    }
+    var n = samples.length;
+    var bytes = new Uint8Array(44 + n * 2);
+    var view = new DataView(bytes.buffer);
+    function writeStr(off, s) {
+      for (var i = 0; i < s.length; i++) bytes[off + i] = s.charCodeAt(i);
+    }
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + n * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, n * 2, true);
+    for (var k = 0; k < n; k++) {
+      var v = Math.round(clamp(samples[k], -1.0, 1.0) * 32767);
+      view.setInt16(44 + 2 * k, clamp(v, -32768, 32767), true);
+    }
+    return bytes;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Panel B Math Core 2: Head-Tracking Inverse Rotation R_z^T vs Wrong R_z
+  // Ch.14 §14.3: right-hand Z-Y-X, +x forward, +y left, yaw phi_z > 0 = turn left
+  // ---------------------------------------------------------------------------
+  var ROOM_SOURCES = [
+    { id: 'A', zh: '演讲者 A（房间正前 +x）', en: 'Speaker A (World +x)', worldDeg: 0.0, color: '#1F5A92' },
+    { id: 'B', zh: '吉他 B（房间左前 +42°）', en: 'Guitar B (World +42°)', worldDeg: 42.0, color: '#237263' }
+  ];
+
+  function computeHeadTracking(yawDeg, useInverseTranspose) {
+    var phi = clamp(Number(yawDeg) || 0, -180, 180) * Math.PI / 180.0;
+    var c = Math.cos(phi);
+    var s = Math.sin(phi);
+
+    // R_z(phi) = [[c, -s], [s, c]]; R_z^T(phi) = [[c, s], [-s, c]]
+    var mat = useInverseTranspose
+      ? [[c, s], [-s, c]]
+      : [[c, -s], [s, c]];
+
+    var results = ROOM_SOURCES.map(function (src) {
+      var thW = src.worldDeg * Math.PI / 180.0;
+      var wx = Math.cos(thW);
+      var wy = Math.sin(thW);
+
+      var hx = mat[0][0] * wx + mat[0][1] * wy;
+      var hy = mat[1][0] * wx + mat[1][1] * wy;
+      var perceivedDeg = wrapDeg180(Math.atan2(hy, hx) * 180.0 / Math.PI);
+      var trueRelDeg = wrapDeg180(src.worldDeg - yawDeg);
+      var errDeg = wrapDeg180(perceivedDeg - trueRelDeg);
+
+      return {
+        id: src.id,
+        zh: src.zh,
+        en: src.en,
+        color: src.color,
+        worldDeg: src.worldDeg,
+        worldVec: [wx, wy],
+        headVec: [hx, hy],
+        perceivedDeg: perceivedDeg,
+        trueRelDeg: trueRelDeg,
+        errDeg: errDeg
+      };
+    });
+
+    return {
+      yawDeg: yawDeg,
+      useInverseTranspose: !!useInverseTranspose,
+      matrix2x2: mat,
+      sources: results
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scoped CSS
+  // ---------------------------------------------------------------------------
+  function injectStyles() {
+    if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+    var css = [
+      '.ppl-lab{--p-bg:#F6F4EF;--p-panel:#FFFFFF;--p-soft:#FAF8F3;--p-ink:#1C1E21;--p-muted:#5A554D;--p-line:#DDD7CB;--p-line2:#C5BEB0;--p-blue:#1F5A92;--p-red:#B84A2E;--p-green:#237263;--p-amber:#B5741A;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--p-ink);background:var(--p-bg);border:1px solid var(--p-line);border-top:3px solid #262A30;border-radius:10px;padding:16px 18px;box-sizing:border-box;line-height:1.55;}',
+      '.ppl-lab *,.ppl-lab *::before,.ppl-lab *::after{box-sizing:border-box;}',
+      '.ppl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--p-line);}',
+      '.ppl-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--p-red);margin-bottom:2px;}',
+      '.ppl-title{font-size:19px;font-weight:750;color:#14171A;letter-spacing:-.015em;}',
+      '.ppl-sub{font-size:13px;color:var(--p-muted);margin-top:2px;}',
+      '.ppl-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--p-line);padding-bottom:10px;}',
+      '.ppl-tab{min-height:38px;padding:6px 15px;border-radius:7px;border:1px solid var(--p-line2);background:var(--p-panel);color:var(--p-ink);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:all .14s;}',
+      '.ppl-tab:hover{border-color:var(--p-blue);color:var(--p-blue);}',
+      '.ppl-tab[aria-selected="true"]{background:var(--p-blue);border-color:var(--p-blue);color:#FFFFFF;}',
+      '.ppl-panel[hidden]{display:none !important;}',
+      '.ppl-btn{min-height:32px;padding:4px 11px;border-radius:6px;border:1px solid var(--p-line2);background:var(--p-panel);color:var(--p-ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .14s;}',
+      '.ppl-btn:hover{border-color:var(--p-blue);color:var(--p-blue);}',
+      '.ppl-btn[aria-pressed="true"]{background:var(--p-blue);border-color:var(--p-blue);color:#FFFFFF;}',
+      '.ppl-btn.warn-btn[aria-pressed="true"]{background:var(--p-red);border-color:var(--p-red);color:#FFFFFF;}',
+      '.ppl-btn.ok-btn[aria-pressed="true"]{background:var(--p-green);border-color:var(--p-green);color:#FFFFFF;}',
+      '.ppl-row-wrap{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px;}',
+      '.ppl-grid-2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,0.95fr);gap:12px;align-items:stretch;}',
+      '.ppl-grid-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;}',
+      '.ppl-card{background:var(--p-panel);border:1px solid var(--p-line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;min-width:0;}',
+      '.ppl-card-title{font-size:14px;font-weight:720;color:#181B1F;margin-bottom:4px;}',
+      '.ppl-card-sub{font-size:12px;color:var(--p-muted);margin-bottom:9px;}',
+      '.ppl-modules{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}',
+      '.ppl-chk{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;border:1px solid var(--p-line);background:var(--p-soft);font-size:12.5px;font-weight:600;cursor:pointer;user-select:none;}',
+      '.ppl-chk input{accent-color:var(--p-blue);width:15px;height:15px;margin:0;cursor:pointer;}',
+      '.ppl-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px 14px;padding:10px 12px;background:var(--p-soft);border:1px solid var(--p-line);border-radius:7px;margin-bottom:12px;}',
+      '.ppl-ctrl{display:flex;flex-direction:column;gap:3px;}',
+      '.ppl-ctrl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:620;}',
+      '.ppl-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:750;color:var(--p-blue);font-variant-numeric:tabular-nums;}',
+      '.ppl-lab input[type="range"]{width:100%;accent-color:var(--p-blue);cursor:pointer;margin:2px 0;}',
+      '.ppl-lab select{min-height:30px;border:1px solid var(--p-line2);border-radius:5px;padding:2px 7px;background:#FFFFFF;font:inherit;font-size:12.5px;color:var(--p-ink);}',
+      '.ppl-canvas-wrap{position:relative;width:100%;min-height:230px;flex:1 1 auto;}',
+      '.ppl-canvas-wrap.tall{min-height:265px;}',
+      '.ppl-canvas{display:block;width:100%;height:100%;border-radius:6px;border:1px solid #E4DFD4;background:#FCFBF8;}',
+      '.ppl-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;}',
+      '.ppl-lamp{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;border:1px solid var(--p-line);background:var(--p-soft);}',
+      '.ppl-lamp.pass{border-color:#A8D3C8;background:#F1F8F5;}',
+      '.ppl-lamp.fail{border-color:#E5B2A2;background:#FDF3F0;}',
+      '.ppl-dot{width:13px;height:13px;border-radius:50%;flex:none;}',
+      '.ppl-lamp.pass .ppl-dot{background:#1F8A6B;box-shadow:0 0 0 3px rgba(31,138,107,0.2);}',
+      '.ppl-lamp.fail .ppl-dot{background:#C23B22;box-shadow:0 0 0 3px rgba(194,59,34,0.22);}',
+      '.ppl-lamp-k{font-size:11px;color:var(--p-muted);font-weight:600;}',
+      '.ppl-lamp-v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;}',
+      '.ppl-trap{padding:10px 12px;border-radius:7px;border:1px solid #E8C58E;border-left:4px solid var(--p-amber);background:#FFF9EE;margin-bottom:10px;}',
+      '.ppl-trap.danger{border-color:#E5A898;border-left-color:var(--p-red);background:#FDF2EE;}',
+      '.ppl-trap-title{font-size:12.5px;font-weight:750;color:#7A3B12;margin-bottom:5px;}',
+      '.ppl-trap.danger .ppl-trap-title{color:#9C2B18;}',
+      '.ppl-trap-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:5px;}',
+      '.ppl-trap-box{background:#FFFFFF;border:1px solid #EADCC6;border-radius:6px;padding:6px 8px;}',
+      '.ppl-trap-box .k{font-size:11px;color:var(--p-muted);}',
+      '.ppl-trap-box .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;}',
+      '.ppl-note{margin-top:8px;padding:8px 11px;border-radius:6px;background:#F4F6F4;border:1px solid #D8E0DC;border-left:3.5px solid var(--p-green);font-size:12.5px;color:#22262A;}',
+      '.ppl-audio-box{margin-top:9px;padding:9px 11px;border-radius:7px;background:var(--p-soft);border:1px solid var(--p-line);}',
+      '.ppl-audio-box audio{width:100%;margin-top:7px;display:block;height:36px;}',
+      '.ppl-mini-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px;}',
+      '.ppl-mk{background:var(--p-soft);border:1px solid var(--p-line);border-radius:6px;padding:6px 8px;}',
+      '.ppl-mk .k{font-size:10.5px;color:var(--p-muted);}',
+      '.ppl-mk .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;}',
+      '.ppl-readout-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--p-soft);border:1px solid var(--p-line);border-radius:6px;padding:7px 10px;margin-top:8px;white-space:pre-wrap;line-height:1.5;}',
+      '@media (max-width:920px){.ppl-grid-2,.ppl-grid-eq{grid-template-columns:1fr;}}'
+    ].join('\n');
+    var style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Canvas Utilities & Drawing
+  // ---------------------------------------------------------------------------
+  function setupCanvas(canvas, minW, minH) {
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(minW || 260, Math.round(rect.width || 560));
+    var h = Math.max(minH || 210, Math.round(rect.height || 240));
+    var dpr = Math.min(2.5, global.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawWaterfallCanvas(canvas, b, isEn) {
+    var s = setupCanvas(canvas, 300, 225);
+    var ctx = s.ctx, W = s.w, H = s.h;
+    var pad = { l: 118, r: 22, t: 26, b: 36 };
+    var pw = W - pad.l - pad.r;
+    var ph = H - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(0, 0, W, H);
+
+    var maxAxisMs = Math.max(b.totalLatencyMs * 1.18, b.preset.maxLatencyMs * 1.18, 25.0);
+    function xOf(ms) { return pad.l + (ms / maxAxisMs) * pw; }
+
+    // Grid lines
+    var step = maxAxisMs <= 30 ? 5 : maxAxisMs <= 70 ? 10 : 20;
+    ctx.strokeStyle = '#EAE5DB';
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#5A554D';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var m = 0; m <= maxAxisMs; m += step) {
+      var xm = xOf(m);
+      ctx.beginPath();
+      ctx.moveTo(xm, pad.t);
+      ctx.lineTo(xm, pad.t + ph);
+      ctx.stroke();
+      ctx.fillText(m + ' ms', xm, pad.t + ph + 5);
+    }
+
+    // Waterfall rows
+    var rows = [
+      {
+        label: isEn ? 'ADC/DAC Conv.' : 'ADC/DAC 转换',
+        start: 0,
+        dur: b.segments.adcDacMs,
+        color: '#6E7781'
+      },
+      {
+        label: isEn ? 'Hop Fill (H/fs)' : '帧移凑帧 H/fs',
+        start: b.segments.adcDacMs,
+        dur: b.segments.hopFillMs,
+        color: '#1F5A92'
+      },
+      {
+        label: isEn ? 'WOLA Tail (N-H)/fs' : '对称 WOLA 尾 (N-H)/fs',
+        start: b.segments.adcDacMs + b.segments.hopFillMs,
+        dur: b.segments.wolaTailMs,
+        color: '#B84A2E'
+      },
+      {
+        label: isEn ? 'Lookahead (NN/AGC)' : '算法前瞻 (神经/AGC)',
+        start: b.segments.adcDacMs + b.segments.hopFillMs + b.segments.wolaTailMs,
+        dur: b.segments.lookaheadMs,
+        color: '#B5741A'
+      },
+      {
+        label: isEn ? 'Compute t_proc' : '单帧计算 t_proc',
+        start: b.segments.adcDacMs + b.segments.hopFillMs + b.segments.wolaTailMs + b.segments.lookaheadMs,
+        dur: b.segments.computeMs,
+        color: '#237263'
+      }
+    ];
+
+    var rowH = ph / (rows.length + 1.25);
+    var barH = Math.min(22, rowH * 0.62);
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var cy = pad.t + (i + 0.5) * rowH;
+      ctx.fillStyle = '#2A2D31';
+      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(r.label, pad.l - 8, cy);
+
+      var x1 = xOf(r.start);
+      var x2 = xOf(r.start + r.dur);
+      var bw = Math.max(r.dur > 0 ? 3 : 0, x2 - x1);
+      if (bw > 0) {
+        ctx.fillStyle = r.color;
+        ctx.fillRect(x1, cy - barH * 0.5, bw, barH);
+      }
+      ctx.fillStyle = '#26292E';
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(r.dur.toFixed(1) + ' ms', Math.min(x2 + 5, pad.l + pw - 42), cy);
+    }
+
+    // Total stacked summary bar at bottom
+    var ty = pad.t + (rows.length + 0.65) * rowH;
+    ctx.fillStyle = '#14171A';
+    ctx.font = '700 11.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isEn ? 'Total E2E' : '端到端总延迟', pad.l - 8, ty);
+
+    var acc = 0;
+    for (var j = 0; j < rows.length; j++) {
+      var seg = rows[j];
+      if (seg.dur <= 0) continue;
+      ctx.fillStyle = seg.color;
+      ctx.fillRect(xOf(acc), ty - barH * 0.55, Math.max(1.5, xOf(acc + seg.dur) - xOf(acc)), barH * 1.1);
+      acc += seg.dur;
+    }
+    ctx.fillStyle = b.latencyPass ? '#237263' : '#B84A2E';
+    ctx.font = '750 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(b.totalLatencyMs.toFixed(1) + ' ms', Math.min(xOf(acc) + 6, pad.l + pw - 48), ty);
+
+    // Product latency redline vertical marker
+    var rx = xOf(b.preset.maxLatencyMs);
+    ctx.strokeStyle = '#C23B22';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.moveTo(rx, pad.t - 4);
+    ctx.lineTo(rx, pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#C23B22';
+    ctx.font = '700 10.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = rx > pad.l + pw * 0.72 ? 'right' : 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(
+      (isEn ? 'Budget Limit ' : '产品红线 ') + b.preset.maxLatencyMs.toFixed(0) + ' ms',
+      rx + (rx > pad.l + pw * 0.72 ? -4 : 4),
+      pad.t - 4
+    );
+
+    // WOLA vs Hop comparison bracket annotation at bottom
+    ctx.fillStyle = '#5A554D';
+    ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    var foot = isEn
+      ? ('Symmetric WOLA N/fs = ' + b.windowMs.toFixed(1) + ' ms vs Hop H/fs = ' + b.frameHopMs.toFixed(1) + ' ms (overlap tail adds +' + b.segments.wolaTailMs.toFixed(1) + ' ms)')
+      : ('对称 WOLA 整窗延迟 N/fs = ' + b.windowMs.toFixed(1) + ' ms vs 帧移周期 H/fs = ' + b.frameHopMs.toFixed(1) + ' ms（合成重叠尾多出 +' + b.segments.wolaTailMs.toFixed(1) + ' ms）');
+    ctx.fillText(foot, pad.l, H - 2);
+  }
+
+  function drawCombCanvas(canvas, comb, isEn) {
+    var s = setupCanvas(canvas, 280, 225);
+    var ctx = s.ctx, W = s.w, H = s.h;
+    var pad = { l: 46, r: 16, t: 22, b: 34 };
+    var pw = W - pad.l - pad.r;
+    var ph = H - pad.t - pad.b;
+
+    function xOfF(f) { return pad.l + (f / 8000.0) * pw; }
+    function yOfDb(db) { return pad.t + ((6.0 - clamp(db, -36.0, 6.0)) / 42.0) * ph; }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(0, 0, W, H);
+
+    // Core voice band shading (300 - 3400 Hz)
+    ctx.fillStyle = 'rgba(31, 90, 146, 0.07)';
+    ctx.fillRect(xOfF(300), pad.t, xOfF(3400) - xOfF(300), ph);
+    ctx.fillStyle = '#4B6B8A';
+    ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(isEn ? 'Core Voice Band (0.3–3.4 kHz)' : '核心语音频带 (0.3～3.4 kHz)', xOfF(1850), pad.t + 4);
+
+    // Grid
+    ctx.strokeStyle = '#EAE5DB';
+    ctx.lineWidth = 1;
+    var dbTicks = [6, 0, -6, -12, -20, -30];
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#5A554D';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (var yi = 0; yi < dbTicks.length; yi++) {
+      var y = yOfDb(dbTicks[yi]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y);
+      ctx.stroke();
+      ctx.fillText(dbTicks[yi] + ' dB', pad.l - 5, y);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var f = 0; f <= 8000; f += 1000) {
+      var xf = xOfF(f);
+      ctx.beginPath();
+      ctx.moveTo(xf, pad.t); ctx.lineTo(xf, pad.t + ph);
+      ctx.stroke();
+      ctx.fillText((f / 1000) + 'k', xf, pad.t + ph + 5);
+    }
+
+    // 0 dB reference line
+    ctx.strokeStyle = '#C9C2B5';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOfDb(0)); ctx.lineTo(pad.l + pw, yOfDb(0));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw frequency response curve
+    ctx.strokeStyle = comb.transparentPass ? '#237263' : '#B84A2E';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    for (var i = 0; i < comb.freqs.length; i++) {
+      var xp = xOfF(comb.freqs[i]);
+      var yp = yOfDb(comb.magDb[i]);
+      if (i === 0) ctx.moveTo(xp, yp);
+      else ctx.lineTo(xp, yp);
+    }
+    ctx.stroke();
+
+    // Mark first notch f0 prominently if within 0..8000 Hz
+    if (comb.firstNotchHz <= 8000 && Math.abs(comb.gLeak) > 0.02 && Math.abs(comb.gHt) > 0.02) {
+      var fnX = xOfF(comb.firstNotchHz);
+      ctx.strokeStyle = '#1F5A92';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(fnX, pad.t + 16); ctx.lineTo(fnX, pad.t + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      var f0Text = 'f₀ = ' + (comb.firstNotchHz >= 1000
+        ? (comb.firstNotchHz / 1000).toFixed(2) + ' kHz'
+        : comb.firstNotchHz.toFixed(0) + ' Hz');
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      var tw = ctx.measureText(f0Text).width + 10;
+      var bx = clamp(fnX - tw * 0.5, pad.l + 2, pad.l + pw - tw - 2);
+      ctx.fillStyle = '#1F5A92';
+      ctx.fillRect(bx, pad.t + 16, tw, 17);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(f0Text, bx + tw * 0.5, pad.t + 24.5);
+    } else if (comb.firstNotchHz > 8000) {
+      ctx.fillStyle = '#237263';
+      ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        (isEn ? 'First notch pushed beyond 8 kHz (' : '首陷波推至 8 kHz 以外（') +
+        (comb.firstNotchHz / 1000).toFixed(1) + ' kHz）',
+        pad.l + pw - 4,
+        pad.t + 18
+      );
+    }
+
+    // Axis title
+    ctx.fillStyle = '#4B4842';
+    ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(isEn ? 'Frequency f (Hz, 0–8 kHz)' : '频率 f（Hz，0～8 kHz）', pad.l + pw * 0.5, H - 2);
+  }
+
+  function drawHeadTrackingCanvas(canvas, ht, isEn) {
+    var s = setupCanvas(canvas, 300, 240);
+    var ctx = s.ctx, W = s.w, H = s.h;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(0, 0, W, H);
+
+    // Split into Left (World Frame) and Right (Head Frame)
+    var midX = W * 0.5;
+    ctx.strokeStyle = '#E4DFD4';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(midX, 12); ctx.lineTo(midX, H - 12);
+    ctx.stroke();
+
+    var radius = Math.min(midX * 0.36, (H - 58) * 0.42);
+    var cLeft = { x: midX * 0.5, y: H * 0.54 };
+    var cRight = { x: midX + midX * 0.5, y: H * 0.54 };
+
+    // Convert math azimuth (0 = +x UP on canvas, +90 deg = +y LEFT on canvas) to canvas (dx, dy)
+    function dirToCanvas(deg, r) {
+      var rad = deg * Math.PI / 180.0;
+      // Forward (+x, 0 deg) is UP (-y canvas); Left (+y, +90 deg) is LEFT (-x canvas)
+      return { dx: -Math.sin(rad) * r, dy: -Math.cos(rad) * r };
+    }
+
+    function drawHeadIcon(cx, cy, headYawDeg, scaleR) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Positive yaw = turn LEFT = counter-clockwise on top-down canvas
+      ctx.rotate(-headYawDeg * Math.PI / 180.0);
+
+      // Ears (Left ear at -x, Right ear at +x)
+      ctx.fillStyle = '#237263';
+      ctx.beginPath();
+      ctx.ellipse(-scaleR * 0.98, 0, scaleR * 0.20, scaleR * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#B84A2E';
+      ctx.beginPath();
+      ctx.ellipse(scaleR * 0.98, 0, scaleR * 0.20, scaleR * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head circle
+      ctx.fillStyle = '#EFEAE0';
+      ctx.strokeStyle = '#2A2E34';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, scaleR * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Nose pointer pointing UP (+x_head)
+      ctx.fillStyle = '#1F5A92';
+      ctx.beginPath();
+      ctx.moveTo(0, -scaleR * 1.32);
+      ctx.lineTo(-scaleR * 0.32, -scaleR * 0.78);
+      ctx.lineTo(scaleR * 0.32, -scaleR * 0.78);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ear labels L / R
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 9px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('L', -scaleR * 0.98, 0);
+      ctx.fillText('R', scaleR * 0.98, 0);
+      ctx.restore();
+    }
+
+    function drawCompassRing(cx, cy, r, title, subAxis) {
+      ctx.fillStyle = '#181B1F';
+      ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(title, cx, 8);
+
+      ctx.strokeStyle = '#DED8CC';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crosshairs (+x up, +y left)
+      ctx.strokeStyle = '#ECE7DD';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r - 8); ctx.lineTo(cx, cy + r + 8);
+      ctx.moveTo(cx - r - 8, cy); ctx.lineTo(cx + r + 8, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#6E685F';
+      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('+x (0°)', cx, cy - r - 4);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+y (+90°)', cx - r - 4, cy);
+      ctx.textAlign = 'left';
+      ctx.fillText('-y (-90°)', cx + r + 4, cy);
+      if (subAxis) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(subAxis, cx, cy + r + 8);
+      }
+    }
+
+    // LEFT: World Room Frame
+    drawCompassRing(
+      cLeft.x, cLeft.y, radius,
+      isEn ? 'World Frame (Room Fixed)' : '世界坐标系（房间俯视）',
+      (isEn ? 'Head yaw φ_z = ' : '头部偏航 φ_z = ') + (ht.yawDeg >= 0 ? '+' : '') + ht.yawDeg.toFixed(0) + '°'
+    );
+
+    // Yaw arc in world frame
+    if (Math.abs(ht.yawDeg) > 1) {
+      ctx.strokeStyle = 'rgba(31, 90, 146, 0.45)';
+      ctx.lineWidth = 2;
+      var aStart = -Math.PI * 0.5;
+      var aEnd = aStart - ht.yawDeg * Math.PI / 180.0;
+      ctx.beginPath();
+      ctx.arc(cLeft.x, cLeft.y, radius * 0.52, aStart, aEnd, ht.yawDeg > 0);
+      ctx.stroke();
+    }
+
+    drawHeadIcon(cLeft.x, cLeft.y, ht.yawDeg, radius * 0.28);
+
+    // Draw fixed world sources
+    for (var i = 0; i < ht.sources.length; i++) {
+      var sw = ht.sources[i];
+      var p = dirToCanvas(sw.worldDeg, radius * 0.96);
+      var sx = cLeft.x + p.dx, sy = cLeft.y + p.dy;
+      ctx.fillStyle = sw.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 9.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sw.id, sx, sy);
+    }
+
+    // RIGHT: Head Subjective Frame
+    drawCompassRing(
+      cRight.x, cRight.y, radius,
+      ht.useInverseTranspose
+        ? (isEn ? 'Head Frame: Rᵀ (World-Locked ✓)' : '头部坐标系：正确逆旋转 Rᵀ ✓')
+        : (isEn ? 'Head Frame: Wrong R (Mirrored ✗)' : '头部坐标系：错误正旋转 R ✗'),
+      ht.useInverseTranspose
+        ? (isEn ? 'Sources stay anchored in room' : '声源准确锁在真实物理方位')
+        : (isEn ? 'Mirror flip error = 2φ_z!' : '镜像翻转故障！方位偏差 = 2φ_z')
+    );
+
+    drawHeadIcon(cRight.x, cRight.y, 0, radius * 0.28);
+
+    for (var j = 0; j < ht.sources.length; j++) {
+      var sh = ht.sources[j];
+      // Draw ghost of true physical relative direction if wrong rotation is enabled
+      if (!ht.useInverseTranspose && Math.abs(sh.errDeg) > 1.0) {
+        var ptTrue = dirToCanvas(sh.trueRelDeg, radius * 0.96);
+        var tx = cRight.x + ptTrue.dx, ty = cRight.y + ptTrue.dy;
+        ctx.strokeStyle = 'rgba(35, 114, 99, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.arc(tx, ty, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      var ptPerc = dirToCanvas(sh.perceivedDeg, radius * 0.96);
+      var px = cRight.x + ptPerc.dx, py = cRight.y + ptPerc.dy;
+
+      // Connecting ray
+      ctx.strokeStyle = ht.useInverseTranspose ? sh.color : '#B84A2E';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cRight.x, cRight.y);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = ht.useInverseTranspose ? sh.color : '#B84A2E';
+      ctx.beginPath();
+      ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 9.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sh.id, px, py);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lab Mount Entry
+  // ---------------------------------------------------------------------------
+  function initPipelineLab(rootEl, opts) {
+    if (!rootEl) return null;
+    injectStyles();
+
+    var lang = (opts && opts.lang === 'en') ? 'en' : 'zh';
+    var isEn = lang === 'en';
+
+    var state = {
+      activeTab: (opts && opts.tab === 'wearable') ? 'wearable' : 'budget',
+      // Panel A
+      presetId: 'soundbar',
+      fs: 16000,
+      N: 512,
+      H: 128,
+      tProcMs: 4.5,
+      neuralLookahead: 0,
+      modules: { dma: true, aec: true, wpe: true, mvdr: true, neural: true, agc: true },
+      // Panel B1 (Hear-Through)
+      tauMs: 2.0,
+      leakRatio: 0.5,
+      invertPolarity: false,
+      audioMode: 'comb', // 'direct' | 'comb'
+      // Panel B2 (Head Tracking)
+      yawDeg: 90,
+      useInverseTranspose: true,
+      animatingYaw: false
+    };
+
+    var presetBtnsHtml = Object.keys(PRODUCT_PRESETS).map(function (pid) {
+      var pr = PRODUCT_PRESETS[pid];
+      return '<button type="button" class="ppl-btn" data-prod="' + escHtml(pid) + '" aria-pressed="' + (state.presetId === pid ? 'true' : 'false') + '">' + escHtml(isEn ? pr.enName : pr.zhName) + '</button>';
+    }).join('');
+
+    var modChecksHtml = MODULE_META.map(function (m) {
+      return '<label class="ppl-chk"><input type="checkbox" data-mod="' + escHtml(m.id) + '"' + (state.modules[m.id] ? ' checked' : '') + '><span>' + escHtml(isEn ? m.en : m.zh) + '</span></label>';
+    }).join('');
+
+    rootEl.innerHTML = [
+      '<div class="ppl-lab" role="region" aria-label="' + escHtml(isEn ? 'Real-Time Pipeline & Wearable Audio Lab' : '实时级联选型与可穿戴通透/头追实验室') + '">',
+      '  <div class="ppl-head">',
+      '    <div>',
+      '      <div class="ppl-kicker">' + escHtml(isEn ? 'Chapters 10, 11 & 14 · Engineering & Wearable Interactive Lab' : '第 10、11、14 章 · 实时工程选型与可穿戴声学交互实验室') + '</div>',
+      '      <div class="ppl-title">' + escHtml(isEn ? 'Real-Time Cascade Budgeter + Hear-Through Comb & Head Tracking' : '实时前端级联预算器 · 通透梳状滤波与头追逆旋转实验室') + '</div>',
+      '      <div class="ppl-sub">' + escHtml(isEn ? 'Compare symmetric WOLA N/fs vs Hop H/fs, avoid the RTF window-length trap, audition 0.1 ms vs 2.0 ms comb coloration, and test Rᵀ vs R head tracking.' : '拆解对称 WOLA 整窗延迟与帧移周期、避开窗长算 RTF 陷阱、亲耳对比 0.1 ms 与 2.0 ms 通透染色，并验证头部逆旋转 Rᵀ。') + '</div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="ppl-tabs" role="tablist">',
+      '    <button type="button" class="ppl-tab" role="tab" data-tab="budget" aria-selected="' + (state.activeTab === 'budget' ? 'true' : 'false') + '">' + escHtml(isEn ? 'Panel A · Real-Time Cascade Latency & RTF Budgeter' : '面板 A · 实时前端级联延迟与 RTF 预算器') + '</button>',
+      '    <button type="button" class="ppl-tab" role="tab" data-tab="wearable" aria-selected="' + (state.activeTab === 'wearable' ? 'true' : 'false') + '">' + escHtml(isEn ? 'Panel B · Wearable Hear-Through Comb & Head Tracking' : '面板 B · 可穿戴通透梳状滤波 & 头追逆旋转') + '</button>',
+      '  </div>',
+
+      // ======================= PANEL A =======================
+      '  <div class="ppl-panel" role="tabpanel" data-panel="budget"' + (state.activeTab !== 'budget' ? ' hidden' : '') + '>',
+      '    <div class="ppl-row-wrap">' + presetBtnsHtml + '</div>',
+      '    <div class="ppl-modules">' + modChecksHtml,
+      '      <label class="ppl-chk"><input type="checkbox" data-in="nn-lookahead"><span>' + escHtml(isEn ? 'Neural 1-Frame Lookahead (+H/fs)' : '神经后滤开 1 帧前瞻 (+H/fs)') + '</span></label>',
+      '    </div>',
+      '    <div class="ppl-sliders">',
+      '      <div class="ppl-ctrl">',
+      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Sample Rate f_s' : '采样率 f_s') + '</span><span class="ppl-val" data-out="fs"></span></div>',
+      '        <select data-in="fs"><option value="8000">8000 Hz</option><option value="16000" selected>16000 Hz</option><option value="32000">32000 Hz</option><option value="48000">48000 Hz</option></select>',
+      '      </div>',
+      '      <div class="ppl-ctrl">',
+      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Window Length N' : 'STFT 窗长 N') + '</span><span class="ppl-val" data-out="N"></span></div>',
+      '        <select data-in="N"><option value="128">128</option><option value="256">256</option><option value="512" selected>512</option><option value="1024">1024</option></select>',
+      '      </div>',
+      '      <div class="ppl-ctrl">',
+      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Frame Hop H' : '帧移 H') + '</span><span class="ppl-val" data-out="H"></span></div>',
+      '        <select data-in="H"><option value="32">32</option><option value="64">64</option><option value="128" selected>128</option><option value="256">256</option><option value="512">512</option></select>',
+      '      </div>',
+      '      <div class="ppl-ctrl">',
+      '        <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Per-Frame Compute t_proc' : '单帧算力耗时 t_proc') + '</span><span class="ppl-val" data-out="tproc"></span></div>',
+      '        <input type="range" data-in="tproc" min="0.2" max="16.0" step="0.1" value="4.5">',
+      '      </div>',
+      '    </div>',
+      '    <div class="ppl-grid-2">',
+      '      <div class="ppl-card">',
+      '        <div class="ppl-card-title">' + escHtml(isEn ? 'End-to-End Latency Waterfall (Symmetric WOLA vs Hop)' : '端到端关键路径延迟瀑布条（区分 WOLA N/fs 与帧移 H/fs）') + '</div>',
+      '        <div class="ppl-card-sub">' + escHtml(isEn ? 'Symmetric WOLA requires N/fs structural latency; causal WPE/MVDR use past history only and add zero future lookahead.' : '对称 WOLA 的稳态结构延迟等于整窗长 N/fs；因果在线 WPE 与递归 MVDR 只读取历史帧，不增未来前瞻延迟。') + '</div>',
+      '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="waterfall"></canvas></div>',
+      '      </div>',
+      '      <div class="ppl-card">',
+      '        <div class="ppl-status-grid">',
+      '          <div class="ppl-lamp" data-lamp="latency"><span class="ppl-dot"></span><div><div class="ppl-lamp-k">' + escHtml(isEn ? 'Latency Budget' : '端到端延迟验收') + '</div><div class="ppl-lamp-v" data-out="lat-status">—</div></div></div>',
+      '          <div class="ppl-lamp" data-lamp="rtf"><span class="ppl-dot"></span><div><div class="ppl-lamp-k">' + escHtml(isEn ? 'Real-Time Factor' : '实时因子 RTF 验收') + '</div><div class="ppl-lamp-v" data-out="rtf-status">—</div></div></div>',
+      '        </div>',
+      '        <div class="ppl-trap" data-box="trap">',
+      '          <div class="ppl-trap-title" data-out="trap-title"></div>',
+      '          <div class="ppl-trap-nums">',
+      '            <div class="ppl-trap-box"><div class="k">' + escHtml(isEn ? 'True RTF = t_proc / (H/fs)' : '真实口径 t_proc / (H/fs)') + '</div><div class="v" data-out="rtf-true">—</div></div>',
+      '            <div class="ppl-trap-box"><div class="k">' + escHtml(isEn ? 'Wrong RTF = t_proc / (N/fs)' : '误用窗长 t_proc / (N/fs)') + '</div><div class="v" data-out="rtf-wrong">—</div></div>',
+      '          </div>',
+      '          <div style="font-size:12px;" data-out="trap-desc"></div>',
+      '        </div>',
+      '        <div class="ppl-note" data-out="budget-note"></div>',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+
+      // ======================= PANEL B =======================
+      '  <div class="ppl-panel" role="tabpanel" data-panel="wearable"' + (state.activeTab !== 'wearable' ? ' hidden' : '') + '>',
+      '    <div class="ppl-grid-eq">',
+      '      <div class="ppl-card">',
+      '        <div class="ppl-card-title">' + escHtml(isEn ? 'B1 · Hear-Through Comb Filter (0–8 kHz) & 16-bit WAV Audition' : 'B1 · 通透模式双路径梳状滤波（0～8 kHz）与 16-bit WAV 实听') + '</div>',
+      '        <div class="ppl-card-sub">' + escHtml(isEn ? 'H(f) = g_leak + g_ht · exp(-j2πfτ). Compare 0.1 ms transparent hear-through vs 2.0 ms metallic tin-can comb coloration.' : '鼓膜双路径叠加 H(f) = g_leak + g_ht·e^(-j2πfτ)。拖动延迟并点击下方切换试听，亲耳感受 0.1 ms 透明与 2.0 ms 铁桶金属感。') + '</div>',
+      '        <div class="ppl-row-wrap">',
+      '          <button type="button" class="ppl-btn" data-tau="0.10">0.10 ms (' + escHtml(isEn ? 'Transparent' : '透明基准') + ')</button>',
+      '          <button type="button" class="ppl-btn" data-tau="0.50">0.50 ms (' + escHtml(isEn ? '1 kHz Notch' : '1 kHz 首谷') + ')</button>',
+      '          <button type="button" class="ppl-btn" data-tau="2.00">2.00 ms (' + escHtml(isEn ? 'Tin-Can' : '铁桶金属感') + ')</button>',
+      '          <button type="button" class="ppl-btn" data-tau="6.00">6.00 ms (' + escHtml(isEn ? 'Frame Delay' : '分帧灾难') + ')</button>',
+      '        </div>',
+      '        <div class="ppl-sliders" style="margin-bottom:9px;">',
+      '          <div class="ppl-ctrl">',
+      '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Processing Delay τ_proc' : '通透净延迟 τ_proc') + '</span><span class="ppl-val" data-out="tau"></span></div>',
+      '            <input type="range" data-in="tau" min="0.05" max="8.00" step="0.05" value="2.00">',
+      '          </div>',
+      '          <div class="ppl-ctrl">',
+      '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Direct Leakage Ratio g_leak' : '直达漏声比例 g_leak') + '</span><span class="ppl-val" data-out="leak"></span></div>',
+      '            <input type="range" data-in="leak" min="0.00" max="1.00" step="0.05" value="0.50">',
+      '          </div>',
+      '        </div>',
+      '        <div class="ppl-row-wrap" style="margin-bottom:7px;">',
+      '          <label class="ppl-chk"><input type="checkbox" data-in="invert-pol"><span>' + escHtml(isEn ? 'Invert Receiver Polarity (g_ht < 0: DC Bass Null!)' : '受话器反相接反（演示低频直流空洞）') + '</span></label>',
+      '        </div>',
+      '        <div class="ppl-mini-kpis">',
+      '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'First Notch f₀' : '第一陷波 f₀') + '</div><div class="v" data-out="f0">—</div></div>',
+      '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'Notches (0–8 kHz)' : '0～8 kHz 凹口总数') + '</div><div class="v" data-out="notches">—</div></div>',
+      '          <div class="ppl-mk"><div class="k">' + escHtml(isEn ? 'Max Notch Depth' : '最大峰谷深度') + '</div><div class="v" data-out="depth">—</div></div>',
+      '        </div>',
+      '        <div class="ppl-canvas-wrap"><canvas class="ppl-canvas" data-canvas="comb"></canvas></div>',
+      '        <div class="ppl-audio-box">',
+      '          <div class="ppl-row-wrap" style="margin-bottom:0;">',
+      '            <button type="button" class="ppl-btn ok-btn" data-audiomode="direct" aria-pressed="false">' + escHtml(isEn ? 'Listen: Original Direct Sound' : '试听：原始直达声（无梳状）') + '</button>',
+      '            <button type="button" class="ppl-btn warn-btn" data-audiomode="comb" aria-pressed="true">' + escHtml(isEn ? 'Listen: Delayed Comb Colored' : '试听：叠加延迟梳状染色声') + '</button>',
+      '            <span style="font-size:11.5px;color:#5A554D;" data-out="audio-tag"></span>',
+      '          </div>',
+      '          <audio controls preload="auto" data-el="audio"></audio>',
+      '        </div>',
+      '      </div>',
+
+      '      <div class="ppl-card">',
+      '        <div class="ppl-card-title">' + escHtml(isEn ? 'B2 · Head-Tracking Inverse Rotation Rᵀ vs Wrong R' : 'B2 · 头部追踪逆旋转 Rᵀ 与误用正旋转 R 对比动画') + '</div>',
+      '        <div class="ppl-card-sub">' + escHtml(isEn ? 'Turning the head left (+φ_z) moves a front world source to the right ear (-φ_z). Forgetting the transpose flips the soundstage backward.' : '头向左偏航 (+φ_z) 时，房间正前声源应落到佩戴者右耳 (-φ_z)。若漏写矩阵转置，声场将随头反向镜像甩飞！') + '</div>',
+      '        <div class="ppl-row-wrap">',
+      '          <button type="button" class="ppl-btn ok-btn" data-rot="inv" aria-pressed="true">' + escHtml(isEn ? 'Correct Inverse Rᵀ (World-Locked)' : '正确逆旋转 Rᵀ（世界锁定）') + '</button>',
+      '          <button type="button" class="ppl-btn warn-btn" data-rot="fwd" aria-pressed="false">' + escHtml(isEn ? 'Wrong Forward R (Mirror Flip Bug)' : '错误正旋转 R（镜像甩飞故障）') + '</button>',
+      '          <button type="button" class="ppl-btn" data-action="toggle-anim">' + escHtml(isEn ? '▶ Auto Head Turn' : '▶ 自动摇头动画') + '</button>',
+      '        </div>',
+      '        <div class="ppl-sliders" style="margin-bottom:8px;">',
+      '          <div class="ppl-ctrl">',
+      '            <div class="ppl-ctrl-head"><span>' + escHtml(isEn ? 'Head Yaw Angle φ_z' : '头部偏航角 φ_z（正值向左转）') + '</span><span class="ppl-val" data-out="yaw"></span></div>',
+      '            <input type="range" data-in="yaw" min="-180" max="180" step="1" value="90">',
+      '          </div>',
+      '        </div>',
+      '        <div class="ppl-row-wrap" style="margin-bottom:8px;">',
+      '          <button type="button" class="ppl-btn" data-yaw="0">0°</button>',
+      '          <button type="button" class="ppl-btn" data-yaw="45">+45° (' + escHtml(isEn ? 'Left' : '左转') + ')</button>',
+      '          <button type="button" class="ppl-btn" data-yaw="90">+90° (' + escHtml(isEn ? 'Left' : '左转') + ')</button>',
+      '          <button type="button" class="ppl-btn" data-yaw="-90">-90° (' + escHtml(isEn ? 'Right' : '右转') + ')</button>',
+      '        </div>',
+      '        <div class="ppl-canvas-wrap tall"><canvas class="ppl-canvas" data-canvas="head"></canvas></div>',
+      '        <div class="ppl-readout-mono" data-out="ht-readout"></div>',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    function qs(sel) { return rootEl.querySelector(sel); }
+    function qsa(sel) { return rootEl.querySelectorAll(sel); }
+
+    var wfCanvas = qs('[data-canvas="waterfall"]');
+    var combCanvas = qs('[data-canvas="comb"]');
+    var headCanvas = qs('[data-canvas="head"]');
+    var audioEl = qs('[data-el="audio"]');
+    var currentBlobUrl = null;
+    var animTimer = null;
+    var animPhase = 0;
+
+    function revokeAudioUrl() {
+      if (currentBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        try { URL.revokeObjectURL(currentBlobUrl); } catch (_) { /* ignore */ }
+      }
+      currentBlobUrl = null;
+    }
+
+    function rebuildAudioClip(autoPlay) {
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        return;
+      }
+      var samples = renderHearThroughSamples(state.tauMs, state.leakRatio, state.invertPolarity, state.audioMode);
+      var wavBytes = encodeWav16(samples, AUDIO_FS);
+      revokeAudioUrl();
+      var blob = new Blob([wavBytes], { type: 'audio/wav' });
+      currentBlobUrl = URL.createObjectURL(blob);
+      var wasPlaying = !audioEl.paused;
+      audioEl.src = currentBlobUrl;
+      audioEl.load();
+      if (autoPlay || wasPlaying) {
+        var playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(function () { /* ignore autoplay restriction */ });
+        }
+      }
+      qs('[data-out="audio-tag"]').textContent = state.audioMode === 'direct'
+        ? (isEn ? '48 kHz 16-bit WAV · Clean Direct' : '48 kHz 16-bit WAV · 原始直达参考')
+        : ('48 kHz 16-bit WAV · τ = ' + state.tauMs.toFixed(2) + ' ms');
+    }
+
+    function syncHopOptions() {
+      var hSel = qs('[data-in="H"]');
+      var maxH = Math.floor(state.N / 2);
+      if (state.H > maxH) state.H = maxH;
+      for (var i = 0; i < hSel.options.length; i++) {
+        var val = parseInt(hSel.options[i].value, 10);
+        hSel.options[i].disabled = val > maxH;
+      }
+      hSel.value = String(state.H);
+    }
+
+    function renderBudgetPanel() {
+      syncHopOptions();
+      qs('[data-in="fs"]').value = String(state.fs);
+      qs('[data-in="N"]').value = String(state.N);
+      qs('[data-in="tproc"]').value = String(state.tProcMs);
+      qs('[data-in="nn-lookahead"]').checked = state.neuralLookahead > 0;
+
+      qsa('[data-prod]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-prod') === state.presetId ? 'true' : 'false');
+      });
+      qsa('[data-mod]').forEach(function (chk) {
+        chk.checked = !!state.modules[chk.getAttribute('data-mod')];
+      });
+
+      var b = computePipelineBudget(state);
+      qs('[data-out="fs"]').textContent = (b.fs / 1000).toFixed(0) + ' kHz';
+      qs('[data-out="N"]').textContent = b.N + ' (' + b.windowMs.toFixed(1) + ' ms)';
+      qs('[data-out="H"]').textContent = b.H + ' (' + b.frameHopMs.toFixed(1) + ' ms)';
+      qs('[data-out="tproc"]').textContent = b.tProcMs.toFixed(1) + ' ms';
+
+      var latLamp = qs('[data-lamp="latency"]');
+      latLamp.classList.toggle('pass', b.latencyPass);
+      latLamp.classList.toggle('fail', !b.latencyPass);
+      qs('[data-out="lat-status"]').textContent =
+        b.totalLatencyMs.toFixed(1) + ' / ' + b.preset.maxLatencyMs.toFixed(0) + ' ms ' + (b.latencyPass ? '✓' : '✗');
+
+      var rtfLamp = qs('[data-lamp="rtf"]');
+      var rtfOk = b.rtfPresetPass && b.rtfHardRealtimePass;
+      rtfLamp.classList.toggle('pass', rtfOk);
+      rtfLamp.classList.toggle('fail', !rtfOk);
+      qs('[data-out="rtf-status"]').textContent =
+        b.trueRtf.toFixed(2) + ' / ' + b.preset.maxRtf.toFixed(2) + ' ' + (rtfOk ? '✓' : '✗');
+
+      // RTF Pitfall Alert Card
+      var trapBox = qs('[data-box="trap"]');
+      trapBox.classList.toggle('danger', !b.rtfHardRealtimePass || b.falseGreenTrap);
+      qs('[data-out="rtf-true"]').textContent = b.trueRtf.toFixed(3);
+      qs('[data-out="rtf-true"]').style.color = !b.rtfHardRealtimePass ? '#B84A2E' : (!b.rtfPresetPass ? '#B5741A' : '#237263');
+      qs('[data-out="rtf-wrong"]').textContent = b.wrongWindowRtf.toFixed(3);
+
+      if (isEn) {
+        qs('[data-out="trap-title"]').textContent = b.falseGreenTrap
+          ? '⚠ CRITICAL TRAP: Window-Length RTF Hides a Real-Time Violation!'
+          : 'RTF Denominator Pitfall Check (Understated by ' + b.understatementFactor.toFixed(1) + '×)';
+        qs('[data-out="trap-desc"]').textContent = !b.rtfHardRealtimePass
+          ? ('Real RTF = ' + b.trueRtf.toFixed(2) + ' ≥ 1.0 causes frame overrun/dropouts every hop (' + b.frameHopMs.toFixed(1) + ' ms), yet dividing by window N/fs (' + b.windowMs.toFixed(1) + ' ms) falsely reports ' + b.wrongWindowRtf.toFixed(2) + '!')
+          : ('Each call advances only H/fs = ' + b.frameHopMs.toFixed(1) + ' ms of new audio. Dividing t_proc by window N/fs = ' + b.windowMs.toFixed(1) + ' ms understates true compute load by ' + b.understatementFactor.toFixed(1) + '×.');
+        qs('[data-out="budget-note"]').textContent = b.preset.enNote +
+          ' (Short-synthesis / analysis-only lower bound: ' + b.shortWindowLowerBoundMs.toFixed(1) + ' ms.)';
+      } else {
+        qs('[data-out="trap-title"]').textContent = b.falseGreenTrap
+          ? '⚠ 严重指标陷阱：误用窗长算 RTF 正在掩盖实时违约！'
+          : 'RTF 口径防坑警示（误用窗长会虚低 ' + b.understatementFactor.toFixed(1) + ' 倍）';
+        qs('[data-out="trap-desc"]').textContent = !b.rtfHardRealtimePass
+          ? ('真实 RTF = ' + b.trueRtf.toFixed(2) + ' ≥ 1.0，每帧移周期（' + b.frameHopMs.toFixed(1) + ' ms）都会超时爆帧丢音；但若错误除以窗长 N/fs（' + b.windowMs.toFixed(1) + ' ms），报表竟虚报为 ' + b.wrongWindowRtf.toFixed(2) + '！')
+          : ('重叠 STFT 每次只推进 H/fs = ' + b.frameHopMs.toFixed(1) + ' ms 新增音频，因此 RTF 必须除以帧移 H/fs；错除窗长 N/fs = ' + b.windowMs.toFixed(1) + ' ms 会把真实算力负载低估 ' + b.understatementFactor.toFixed(1) + ' 倍。');
+        qs('[data-out="budget-note"]').textContent = b.preset.zhNote +
+          '（若改用仅分析/非对称短合成窗去掉重叠尾，延迟下界可降至 ' + b.shortWindowLowerBoundMs.toFixed(1) + ' ms。）';
+      }
+
+      if (state.activeTab === 'budget') {
+        drawWaterfallCanvas(wfCanvas, b, isEn);
+      }
+    }
+
+    function renderCombSection(refreshAudio, autoPlay) {
+      qs('[data-in="tau"]').value = state.tauMs.toFixed(2);
+      qs('[data-in="leak"]').value = state.leakRatio.toFixed(2);
+      qs('[data-in="invert-pol"]').checked = state.invertPolarity;
+
+      qs('[data-out="tau"]').textContent = state.tauMs.toFixed(2) + ' ms';
+      qs('[data-out="leak"]').textContent = (state.leakRatio * 100).toFixed(0) + '% (g_ht=' + ((1 - state.leakRatio) * (state.invertPolarity ? -1 : 1)).toFixed(2) + ')';
+
+      qsa('[data-audiomode]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-audiomode') === state.audioMode ? 'true' : 'false');
+      });
+
+      var comb = computeCombResponse(state.tauMs, state.leakRatio, state.invertPolarity, 8000, 401);
+      qs('[data-out="f0"]').textContent = comb.firstNotchHz >= 1000
+        ? (comb.firstNotchHz / 1000).toFixed(2) + ' kHz'
+        : comb.firstNotchHz.toFixed(0) + ' Hz';
+      qs('[data-out="notches"]').textContent = String(comb.notchCount);
+      qs('[data-out="depth"]').textContent = comb.notchDepthDb <= -59.5 ? '<-60 dB' : comb.notchDepthDb.toFixed(1) + ' dB';
+
+      if (state.activeTab === 'wearable') {
+        drawCombCanvas(combCanvas, comb, isEn);
+      }
+      if (refreshAudio) {
+        rebuildAudioClip(!!autoPlay);
+      }
+    }
+
+    function renderHeadSection() {
+      qs('[data-in="yaw"]').value = String(Math.round(state.yawDeg));
+      qs('[data-out="yaw"]').textContent = (state.yawDeg >= 0 ? '+' : '') + Math.round(state.yawDeg) + '°';
+
+      qsa('[data-rot]').forEach(function (b) {
+        var wantInv = b.getAttribute('data-rot') === 'inv';
+        b.setAttribute('aria-pressed', wantInv === state.useInverseTranspose ? 'true' : 'false');
+      });
+
+      var ht = computeHeadTracking(state.yawDeg, state.useInverseTranspose);
+      if (state.activeTab === 'wearable') {
+        drawHeadTrackingCanvas(headCanvas, ht, isEn);
+      }
+
+      var sA = ht.sources[0];
+      var m = ht.matrix2x2;
+      var matLabel = ht.useInverseTranspose ? 'R_zᵀ(φ_z)' : 'R_z(φ_z) [WRONG]';
+      var lines = [
+        matLabel + ' = [[' + m[0][0].toFixed(2) + ', ' + m[0][1].toFixed(2) + '], [' + m[1][0].toFixed(2) + ', ' + m[1][1].toFixed(2) + ']]',
+        (isEn ? 'Speaker A (World 0°): head vec = [' : '演讲者 A（世界 0°）：头部系方向 = [') +
+          sA.headVec[0].toFixed(2) + ', ' + sA.headVec[1].toFixed(2) + ']ᵀ  →  ' +
+          (sA.perceivedDeg >= 0 ? '+' : '') + sA.perceivedDeg.toFixed(1) + '°  (' +
+          (isEn ? 'True rel ' : '物理真值 ') + (sA.trueRelDeg >= 0 ? '+' : '') + sA.trueRelDeg.toFixed(1) + '°, ' +
+          (isEn ? 'Error ' : '误差 ') + Math.abs(sA.errDeg).toFixed(1) + '°)'
+      ];
+      qs('[data-out="ht-readout"]').textContent = lines.join('\n');
+    }
+
+    function stopYawAnim() {
+      state.animatingYaw = false;
+      if (animTimer !== null) {
+        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(animTimer);
+        else clearInterval(animTimer);
+        animTimer = null;
+      }
+      var btn = qs('[data-action="toggle-anim"]');
+      if (btn) btn.textContent = isEn ? '▶ Auto Head Turn' : '▶ 自动摇头动画';
+    }
+
+    function startYawAnim() {
+      stopYawAnim();
+      state.animatingYaw = true;
+      animPhase = Math.asin(clamp(state.yawDeg / 110.0, -1, 1));
+      var btn = qs('[data-action="toggle-anim"]');
+      if (btn) btn.textContent = isEn ? '⏸ Pause Head Turn' : '⏸ 暂停摇头动画';
+      var lastTs = Date.now();
+      function step() {
+        if (!state.animatingYaw) return;
+        var now = Date.now();
+        var dtSec = Math.min(0.08, (now - lastTs) / 1000.0);
+        lastTs = now;
+        animPhase += dtSec * 1.15;
+        state.yawDeg = Math.round(110.0 * Math.sin(animPhase));
+        renderHeadSection();
+        if (typeof requestAnimationFrame === 'function') {
+          animTimer = requestAnimationFrame(step);
+        } else {
+          animTimer = setTimeout(step, 33);
+        }
+      }
+      step();
+    }
+
+    // Tabs
+    qsa('[data-tab]').forEach(function (tabBtn) {
+      tabBtn.addEventListener('click', function () {
+        var target = tabBtn.getAttribute('data-tab');
+        state.activeTab = target;
+        qsa('[data-tab]').forEach(function (b) {
+          b.setAttribute('aria-selected', b.getAttribute('data-tab') === target ? 'true' : 'false');
+        });
+        qsa('[data-panel]').forEach(function (p) {
+          p.hidden = p.getAttribute('data-panel') !== target;
+        });
+        if (target === 'budget') {
+          stopYawAnim();
+          renderBudgetPanel();
+        } else {
+          renderCombSection(false, false);
+          renderHeadSection();
+        }
+      });
+    });
+
+    // Panel A events
+    qsa('[data-prod]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-prod');
+        var pr = PRODUCT_PRESETS[pid];
+        if (!pr) return;
+        state.presetId = pid;
+        state.fs = pr.fs;
+        state.N = pr.N;
+        state.H = pr.H;
+        state.modules = Object.assign({}, pr.modules);
+        state.neuralLookahead = pr.neuralLookahead;
+        state.tProcMs = pr.tProcMs;
+        renderBudgetPanel();
+      });
+    });
+
+    qsa('[data-mod]').forEach(function (chk) {
+      chk.addEventListener('change', function () {
+        state.modules[chk.getAttribute('data-mod')] = chk.checked;
+        state.tProcMs = estimateSuggestedTProc(state.modules, state.fs, state.N);
+        renderBudgetPanel();
+      });
+    });
+
+    qs('[data-in="nn-lookahead"]').addEventListener('change', function (e) {
+      state.neuralLookahead = e.target.checked ? 1 : 0;
+      renderBudgetPanel();
+    });
+    qs('[data-in="fs"]').addEventListener('change', function (e) {
+      state.fs = parseInt(e.target.value, 10) || 16000;
+      renderBudgetPanel();
+    });
+    qs('[data-in="N"]').addEventListener('change', function (e) {
+      state.N = parseInt(e.target.value, 10) || 512;
+      renderBudgetPanel();
+    });
+    qs('[data-in="H"]').addEventListener('change', function (e) {
+      state.H = parseInt(e.target.value, 10) || 128;
+      renderBudgetPanel();
+    });
+    qs('[data-in="tproc"]').addEventListener('input', function (e) {
+      state.tProcMs = parseFloat(e.target.value) || 1.0;
+      renderBudgetPanel();
+    });
+
+    // Panel B1 events (Hear-Through)
+    var audioDebounce = null;
+    function scheduleAudioRebuild() {
+      if (audioDebounce) clearTimeout(audioDebounce);
+      audioDebounce = setTimeout(function () {
+        rebuildAudioClip(false);
+      }, 120);
+    }
+
+    qsa('[data-tau]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.tauMs = parseFloat(btn.getAttribute('data-tau'));
+        state.audioMode = 'comb';
+        renderCombSection(true, false);
+      });
+    });
+    qs('[data-in="tau"]').addEventListener('input', function (e) {
+      state.tauMs = parseFloat(e.target.value);
+      renderCombSection(false, false);
+      scheduleAudioRebuild();
+    });
+    qs('[data-in="leak"]').addEventListener('input', function (e) {
+      state.leakRatio = parseFloat(e.target.value);
+      renderCombSection(false, false);
+      scheduleAudioRebuild();
+    });
+    qs('[data-in="invert-pol"]').addEventListener('change', function (e) {
+      state.invertPolarity = e.target.checked;
+      renderCombSection(true, false);
+    });
+    qsa('[data-audiomode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.audioMode = btn.getAttribute('data-audiomode');
+        renderCombSection(true, true);
+      });
+    });
+
+    // Panel B2 events (Head Tracking)
+    qsa('[data-rot]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.useInverseTranspose = btn.getAttribute('data-rot') === 'inv';
+        renderHeadSection();
+      });
+    });
+    qs('[data-in="yaw"]').addEventListener('input', function (e) {
+      stopYawAnim();
+      state.yawDeg = parseFloat(e.target.value) || 0;
+      renderHeadSection();
+    });
+    qsa('[data-yaw]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        stopYawAnim();
+        state.yawDeg = parseFloat(btn.getAttribute('data-yaw')) || 0;
+        renderHeadSection();
+      });
+    });
+    qs('[data-action="toggle-anim"]').addEventListener('click', function () {
+      if (state.animatingYaw) stopYawAnim();
+      else startYawAnim();
+    });
+
+    var onResize = function () {
+      if (state.activeTab === 'budget') renderBudgetPanel();
+      else {
+        renderCombSection(false, false);
+        renderHeadSection();
+      }
+    };
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('resize', onResize);
+    }
+
+    // Initial render + pre-generate WAV so audio player is immediately playable
+    renderBudgetPanel();
+    renderCombSection(true, false);
+    renderHeadSection();
+
+    return {
+      destroy: function () {
+        stopYawAnim();
+        revokeAudioUrl();
+        if (audioDebounce) clearTimeout(audioDebounce);
+        if (typeof global.removeEventListener === 'function') {
+          global.removeEventListener('resize', onResize);
+        }
+      },
+      getState: function () { return Object.assign({}, state); }
+    };
+  }
+
+  // Register standard entry and named registry
+  global.MaspLabs = global.MaspLabs || {};
+  global.MaspLabs.pipeline = initPipelineLab;
+  global.MaspLabInit = initPipelineLab;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      init: initPipelineLab,
+      computePipelineBudget: computePipelineBudget,
+      computeCombResponse: computeCombResponse,
+      renderHearThroughSamples: renderHearThroughSamples,
+      encodeWav16: encodeWav16,
+      computeHeadTracking: computeHeadTracking,
+      PRODUCT_PRESETS: PRODUCT_PRESETS,
+      escHtml: escHtml
+    };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

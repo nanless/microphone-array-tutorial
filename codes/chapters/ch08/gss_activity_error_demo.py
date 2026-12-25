@@ -50,9 +50,31 @@ def run_experiment() -> dict:
     }
 
 
-def main() -> None:
-    print(json.dumps(run_experiment(), ensure_ascii=False, indent=2, allow_nan=False))
+DEMO_CASES = {
+    "gss_activity_error": (
+        "GSS 引导活动标注漏检与虚警对后验概率的影响",
+        "GSS Missing & False Activity Label Impact on Posteriors",
+        run_experiment,
+    ),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    import sys
+
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--json" in argv and "--list" not in argv and "--exercise" not in argv:
+        print(json.dumps(run_experiment(), ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    return run_chapter_cli(
+        "第 8 章（GSS 说话人活动误差灵敏度演示）",
+        DEMO_CASES,
+        lambda: {"gss_activity_error": run_experiment()},
+        argv,
+    )
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

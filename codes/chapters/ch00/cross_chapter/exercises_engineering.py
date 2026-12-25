@@ -272,5 +272,39 @@ def run_exercises() -> dict:
     return results
 
 
+CHAPTER_EXERCISES = {
+    "E10-01": ("帧长、帧移与算法延迟累加预算", "Frame Length, Hop & Algorithmic Latency Budget", None),
+    "E10-02": ("环形缓冲块消耗与半开采样区间", "Ring-Buffer Block Consumption & Half-Open Ranges", None),
+    "E10-03": ("实时因子（RTF）严格按帧移时长口径", "RTF Strictly Divided by Hop Duration", None),
+    "E10-04": ("定点 Q15 量化动态范围与削波阈值", "Fixed-Point Q15 Dynamic Range & Clipping", None),
+    "E10-05": ("多麦同步采样率漂移（SRO）累积样点", "Multi-Mic SRO Cumulative Sample Drift", None),
+    "E10-06": ("通道失效检测与子阵降维自由度", "Channel Failure Detection & Subarray DOF", None),
+    "E10-07": ("STFT 重叠相加重建边界条件", "STFT Overlap-Add Reconstruction Boundary", None),
+    "E10-08": ("流式滤波状态延续与零填充伪影", "Streaming State Carryover vs Zero-Pad Artifact", None),
+    "E10-09": ("低延迟最小相位 vs 线性相位群延迟", "Minimum-Phase vs Linear-Phase Group Delay", None),
+    "E10-10": ("多核音频管线内存带宽与缓存行预算", "Multi-Core Audio Pipeline Memory Bandwidth", None),
+    "E10-11": ("端到端回环时延与缓冲抖动裕度", "End-to-End Loopback Latency & Jitter Margin", None),
+    "E10-12": ("溢出保护、非有限值拒识与安全回退", "Overflow Protection & Non-Finite Rejection", None),
+    "E10-14": ("串行算力、在途内存与周期调度能耗预算", "Serial Compute, In-Flight Memory & Energy Budget", coupled_resource_budget),
+    "E11-01": ("多指标加权选型与硬约束淘汰门槛", "Multi-Metric Weighted Selection & Hard Gates", None),
+    "E11-02": ("百分点下降 vs 相对错误率下降口径", "Percentage-Point vs Relative Error Reduction", None),
+    "E11-03": ("场景加权均分与最差子场景兜底检查", "Scenario-Weighted Mean vs Worst-Case Gate", None),
+    "E11-04": ("样本量与置信区间宽度估算", "Sample Size & Confidence Interval Width", None),
+    "E11-05": ("前端增益/时延对齐前后评分差异", "Score Shift Before/After Gain & Delay Alignment", None),
+    "E11-06": ("成本—算力—延迟帕累托前沿筛选", "Cost-Compute-Latency Pareto Screening", None),
+    "E11-07": ("端到端验收门禁失败项分母核算", "End-to-End Acceptance Failure Denominator", None),
+    "E16-01": ("厄米矩阵特征值实性与正交性校验", "Hermitian Eigenvalue Reality & Orthogonality", None),
+    "E16-02": ("分块矩阵求逆与 Schur 补核验", "Block Matrix Inversion & Schur Complement", None),
+    "E16-03": ("复导数 Wirtinger 梯度与共轭约定", "Complex Wirtinger Gradient & Conjugate Rule", None),
+    "E16-04": ("对角加载条件数改善与偏置权衡", "Diagonal Loading Conditioning vs Bias", None),
+    "E17-01": ("同组共享安全导出增益 vs 逐文件峰值归一", "Shared Safe Export Gain vs Per-File Peak Norm", None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章工程与附录练习（第 10～11 章及附录）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

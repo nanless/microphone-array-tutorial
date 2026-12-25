@@ -16,6 +16,7 @@ import hashlib
 from pathlib import Path
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch00.core.audio_samples import interpolation_case, prepare_exports, read_pcm16
 from codes.chapters.appendix_b.examples.check_main_interpolation import check_main_interpolation_assets
 
@@ -95,5 +96,23 @@ def run_exercises() -> dict:
     }}
 
 
+EXERCISES = {
+    'E17-02': (
+        '两次半采样线性插值与整采样延迟 PCM 对照',
+        'Two-Pass Half-Sample Linear Interpolation vs Unit Delay',
+        None,
+    ),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '附录 B：分数延迟插值失真练习',
+        EXERCISES,
+        run_exercises,
+        argv=argv,
+    )
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

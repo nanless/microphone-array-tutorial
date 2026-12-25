@@ -6,6 +6,11 @@ No files are written. TDOA units are microseconds; covariance uses their square.
 
 from __future__ import annotations
 
+if __name__ == "__main__" and not __package__:
+    import sys as _chapter_entry_sys
+    from pathlib import Path as _ChapterEntryPath
+    _chapter_entry_sys.path.insert(0, str(_ChapterEntryPath(__file__).resolve().parents[4]))
+
 import json
 
 import numpy as np
@@ -90,5 +95,17 @@ def run_exercises() -> dict:
     return results
 
 
+CHAPTER_EXERCISES = {
+    "E02-07": ("指数遗忘递推时间常数换算", "Exponential Forgetting Time Constant", forgetting_time),
+    "E04-10": ("三麦 TDOA 闭合回路一致性与协方差", "Three-Mic TDOA Loop Consistency", tdoa_consistency),
+    "E05-03": ("导向失配下的波束响应扰动上界", "Steering Mismatch Response Bound", mismatch_bound),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章空域精算练习（E02-07/E04-10/E05-03）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

@@ -594,5 +594,27 @@ def run_exercises():
     return {f'E04-{i:02d}': function() for i, function in enumerate(functions, 12)}
 
 
+CHAPTER_EXERCISES = {
+    'E04-12': ('SRP-PHAT 频点等权与近场网格搜索', 'SRP-PHAT Frequency Weighting & Near-Field Grid', srp_frequency_and_grid),
+    'E04-13': ('ESPRIT 混合子空间相似变换与空间混叠', 'ESPRIT Basis Similarity & Spatial Aliasing', esprit_basis_and_alias),
+    'E04-14': ('四麦近场 Gauss-Newton 步进与相关 TDOA GLS', '4-Mic Gauss-Newton Step & Correlated TDOA GLS', gauss_newton_and_gls),
+    'E04-15': ('已知余弦局部时延估计 CRLB', 'Local Delay Estimation CRLB for Known Cosine', local_delay_crlb),
+    'E04-16': ('单音相位模糊与宽带解模糊（PCM 核验）', 'Tone Phase Ambiguity vs Broadband Resolution (PCM)', audio_phase_ambiguity),
+    'E04-17': ('非酉聚焦矩阵的白噪声着色与白化修复', 'Non-Unitary Focusing Noise Coloring & Whitening', nonunitary_focusing_noise),
+    'E04-18': ('双频酉聚焦相干源解相干与音频核验', 'Dual-Frequency Unitary Coherent Focusing & Audio', unitary_coherent_focusing),
+    'E04-19': ('解析 root-MUSIC 互易根与重根数值分裂', 'Analytic Root-MUSIC Reciprocal & Repeated-Root Splitting', root_music_polynomial),
+    'E04-20': ('同源相干镜面反射下的秩一假峰诊断', 'Coherent Specular Reflection Rank-1 False Peak', coherent_reflection_false_peak),
+    'E04-21': ('精确两抽头帧域 CTF 交叉关系与稳态单音秩亏', 'Exact 2-Tap Frame-Domain CTF Cross-Relation', exact_ctf_cross_relation),
+    'E04-22': ('圆阵相位模式变换、混叠与贝塞尔零点', 'UCA Phase-Mode Transform, Aliasing & Bessel Zeros', exercise_04_22),
+    'E04-23': ('两麦盲相干扩散比（CDR）估计', 'Blind Two-Mic Coherent-to-Diffuse Ratio (CDR)', exercise_04_23),
+    'E04-24': ('离网格 l1 稀疏定位（ISTA）与 SELD F20 耦合', 'Off-Grid l1 Sparse DOA (ISTA) & SELD F20 Coupling', exercise_04_24),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 4 章（声源定位 DOA）', CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

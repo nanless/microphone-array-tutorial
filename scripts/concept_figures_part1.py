@@ -12,9 +12,13 @@ from __future__ import annotations
 
 import hashlib
 import math
-import os
 from pathlib import Path
+import sys
 from typing import Callable
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import matplotlib
 matplotlib.use("Agg")
@@ -31,72 +35,81 @@ from matplotlib.patches import (
 import matplotlib.pyplot as plt
 import numpy as np
 
+try:
+    from scripts.plot_style import (
+        AMBER,
+        AXES_BG,
+        BLUE,
+        BORDER,
+        FS_SUP,
+        FS_TITLE,
+        GREEN,
+        GRID,
+        INK,
+        MAX_FIGURE_WIDTH,
+        MUTED,
+        PAPER_BG,
+        PURPLE,
+        RED,
+        TINT_AMBER,
+        TINT_BLUE,
+        TINT_GREEN,
+        TINT_NEUTRAL,
+        TINT_PURPLE,
+        TINT_RED,
+        apply_book_style,
+        save_book_figure,
+        set_clean_suptitle,
+    )
+except ModuleNotFoundError:
+    from plot_style import (
+        AMBER,
+        AXES_BG,
+        BLUE,
+        BORDER,
+        FS_SUP,
+        FS_TITLE,
+        GREEN,
+        GRID,
+        INK,
+        MAX_FIGURE_WIDTH,
+        MUTED,
+        PAPER_BG,
+        PURPLE,
+        RED,
+        TINT_AMBER,
+        TINT_BLUE,
+        TINT_GREEN,
+        TINT_NEUTRAL,
+        TINT_PURPLE,
+        TINT_RED,
+        apply_book_style,
+        save_book_figure,
+        set_clean_suptitle,
+    )
+
 # ---------------------------------------------------------------------------
-# Self-contained warm academic visual charter (mirrors repository palette)
+# Unified warm academic palette (reused from scripts/plot_style.py)
 # ---------------------------------------------------------------------------
-C_MAIN = "#1E242B"
-C_BLUE = "#1F5A92"
-C_RED = "#B84A2E"
-C_GREEN = "#237263"
-C_ORANGE = "#C67B1E"
-C_PURPLE = "#764B84"
-C_BG_CARD = "#FAF9F6"
-C_GRID = "#DFDCD4"
-C_MUTED = "#5E6670"
-C_BORDER = "#CFC9BE"
+C_MAIN = INK
+C_BLUE = BLUE
+C_RED = RED
+C_GREEN = GREEN
+C_ORANGE = AMBER
+C_PURPLE = PURPLE
+C_BG_CARD = PAPER_BG
+C_AXES_BG = AXES_BG
+C_GRID = GRID
+C_MUTED = MUTED
+C_BORDER = BORDER
 
-TINT_BLUE = "#EDF3F8"
-TINT_RED = "#FAF0EC"
-TINT_GREEN = "#EBF4F1"
-TINT_ORANGE = "#FBF4E8"
-TINT_PURPLE = "#F4EFF6"
-TINT_GRAY = "#F2F1ED"
-
-FONT_SANS = [
-    "PingFang SC",
-    "Hiragino Sans GB",
-    "Noto Sans CJK SC",
-    "Microsoft YaHei",
-    "Arial Unicode MS",
-    "DejaVu Sans",
-]
-
-STYLE_RC = {
-    "font.family": "sans-serif",
-    "font.sans-serif": FONT_SANS,
-    "axes.unicode_minus": False,
-    "font.size": 10.8,
-    "axes.titlesize": 11.8,
-    "axes.labelsize": 10.8,
-    "legend.fontsize": 10.0,
-    "xtick.labelsize": 9.8,
-    "ytick.labelsize": 9.8,
-    "text.color": C_MAIN,
-    "axes.labelcolor": C_MAIN,
-    "axes.edgecolor": "#4A5058",
-    "axes.linewidth": 0.9,
-    "axes.axisbelow": True,
-    "xtick.color": "#3A3F45",
-    "ytick.color": "#3A3F45",
-    "grid.color": C_GRID,
-    "grid.linestyle": "--",
-    "grid.linewidth": 0.65,
-    "grid.alpha": 0.7,
-    "legend.facecolor": C_BG_CARD,
-    "legend.edgecolor": "#DDD8CE",
-    "legend.framealpha": 0.94,
-    "figure.facecolor": "#FFFFFF",
-    "axes.facecolor": "#FFFFFF",
-}
-
-MAX_FIGURE_WIDTH = 9.5
-FS_SUP = 13.5
-FS_TITLE = 11.8
+TINT_ORANGE = TINT_AMBER
+TINT_GRAY = TINT_NEUTRAL
 
 
 def apply_style() -> None:
-    """Apply the self-contained warm academic rcParams."""
-    plt.rcParams.update(STYLE_RC)
+    """Apply the unified warm academic rcParams from plot_style."""
+    apply_book_style("zh")
 
 
 apply_style()
@@ -226,12 +239,15 @@ def _draw_person_icon(ax: plt.Axes, cx: float, cy: float, color: str, scale: flo
 
 
 def _finalize(fig: plt.Figure) -> plt.Figure:
-    """Apply consistent spine cleanup and canvas bounds without distorting custom layouts."""
+    """Apply warm-paper canvas fill, spine cleanup, and width bounds."""
+    fig.patch.set_facecolor(PAPER_BG)
+    fig.patch.set_edgecolor(PAPER_BG)
     w, h = fig.get_size_inches()
     if w > MAX_FIGURE_WIDTH:
         fig.set_size_inches(MAX_FIGURE_WIDTH, h * MAX_FIGURE_WIDTH / w)
     for ax in fig.axes:
         if ax.axison:
+            ax.set_facecolor(AXES_BG)
             has_mesh = any(c.__class__.__name__ in ("QuadMesh", "QuadContourSet") for c in ax.collections)
             if not has_mesh and len(ax.images) == 0:
                 if "top" in ax.spines:
@@ -247,8 +263,8 @@ def _finalize(fig: plt.Figure) -> plt.Figure:
 
 
 def fig88_spherical_coords_so3() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.1, 4.25), gridspec_kw={"width_ratios": [1.06, 1.02]})
-    fig.suptitle("图88  三维球面坐标系与刚体姿态预览", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.35), gridspec_kw={"width_ratios": [1.05, 1.05]})
+    set_clean_suptitle(fig, "三维球面坐标系与刚体姿态预览", y=0.98)
 
     proj_a, depth_a = _ortho_projector((0.36, 0.85, 0.38))
     proj_b, depth_b = _ortho_projector((0.54, 0.76, 0.36))
@@ -256,8 +272,8 @@ def fig88_spherical_coords_so3() -> plt.Figure:
     # --- Panel (a): Book spherical reference frame ---
     ax = axes[0]
     ax.set_title("(a) 本书平面阵球面参考系", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-1.82, 1.56)
-    ax.set_ylim(-1.42, 1.24)
+    ax.set_xlim(-1.90, 1.66)
+    ax.set_ylim(-1.48, 1.24)
     ax.set_aspect("equal")
     ax.axis("off")
 
@@ -302,7 +318,7 @@ def fig88_spherical_coords_so3() -> plt.Figure:
         va="top",
         fontsize=10.0,
         color=C_MAIN,
-        bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.85),
+        bbox=dict(boxstyle="round,pad=0.06", fc=PAPER_BG, ec="none", alpha=0.88),
         zorder=6,
     )
     ax.text(pz[0] + 0.08, pz[1] + 0.01, "天顶 $+z$", ha="left", va="center", fontsize=10.0, color=C_MAIN)
@@ -356,7 +372,7 @@ def fig88_spherical_coords_so3() -> plt.Figure:
         fontweight="semibold",
         ha="right",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.88),
+        bbox=dict(boxstyle="round,pad=0.08", fc=PAPER_BG, ec="none", alpha=0.88),
         zorder=6,
     )
 
@@ -372,28 +388,28 @@ def fig88_spherical_coords_so3() -> plt.Figure:
         fontweight="semibold",
         ha="center",
         va="bottom",
-        bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.82),
+        bbox=dict(boxstyle="round,pad=0.10", fc=PAPER_BG, ec="none", alpha=0.86),
     )
 
     _card(
         ax,
         -0.12,
-        -1.24,
-        2.94,
-        0.28,
+        -1.26,
+        3.28,
+        0.34,
         r"$\theta_{\mathrm{book}}$ 从 $+y$ 向 $+x$ 顺时针；$\phi_{\mathrm{el}}$ 离水平面向上",
-        fc=C_BG_CARD,
+        fc=AXES_BG,
         ec=C_BORDER,
         fontsize=9.5,
-        lw=0.9,
+        lw=0.95,
         radius=0.06,
     )
 
     # --- Panel (b): Pure 3D geometric yaw/pitch/roll orientation preview (Aerospace/AmbiX +x_A forward) ---
     ax = axes[1]
     ax.set_title(r"(b) 刚体姿态旋转：阵列系 $A \to$ 世界系 $W$", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-1.62, 1.62)
-    ax.set_ylim(-1.42, 1.24)
+    ax.set_xlim(-1.72, 1.72)
+    ax.set_ylim(-1.48, 1.24)
     ax.set_aspect("equal")
     ax.axis("off")
 
@@ -476,14 +492,14 @@ def fig88_spherical_coords_so3() -> plt.Figure:
     _card(
         ax,
         0.0,
-        -1.24,
-        2.98,
-        0.28,
-        "三维姿态角直觉预览（旋转矩阵见附录 C §18.1）",
-        fc=C_BG_CARD,
+        -1.26,
+        3.26,
+        0.34,
+        "三维姿态角几何直觉：偏航、俯仰与横滚刚体旋转",
+        fc=AXES_BG,
         ec=C_BORDER,
         fontsize=9.5,
-        lw=0.9,
+        lw=0.95,
         radius=0.06,
     )
 
@@ -533,59 +549,59 @@ def _draw_polar_lobe(
 
 
 def fig89_spherical_harmonics_bessel() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.10), gridspec_kw={"width_ratios": [1.06, 1.12]})
-    fig.suptitle(r"图89  低阶实球谐基函数 $Y_l^m$ 与球贝塞尔径向模态 $j_l(\kappa R)$", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.20), gridspec_kw={"width_ratios": [1.08, 1.10]})
+    set_clean_suptitle(fig, r"低阶实球谐基函数 $Y_l^m$ 与球贝塞尔径向模态 $j_l(\kappa R)$", y=0.98)
 
     # --- Panel (a): Polar lobe silhouettes l=0, 1, 2 with explicit xy / xz plane tags ---
     ax = axes[0]
     ax.set_title(r"(a) 低阶实球谐方向图截面（$l=0,1,2$）", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-0.15, 11.45)
-    ax.set_ylim(-0.10, 8.20)
+    ax.set_xlim(-0.20, 11.80)
+    ax.set_ylim(-0.18, 8.40)
     ax.set_aspect("equal")
     ax.axis("off")
 
     # Plane tags distinguishing horizontal (xy) vs vertical (xz) cross-sections
-    _card(ax, 1.48, 7.66, 2.72, 0.56, "水平面 ($xy$)", fc=TINT_BLUE, ec="#B8CEE0", tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
-    _card(ax, 1.48, 3.62, 2.72, 0.56, "纵剖面 ($xz$)", fc=TINT_GREEN, ec="#B5D4CC", tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
+    _card(ax, 1.72, 7.82, 3.40, 0.72, "水平面 ($xy$)", fc=TINT_BLUE, ec="#B8CEE0", tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
+    _card(ax, 1.72, 3.66, 3.40, 0.72, "纵剖面 ($xz$)", fc=TINT_GREEN, ec="#B5D4CC", tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=0.95, radius=0.10, zorder=2)
 
-    s = 0.90
-    y_top = 5.82
+    s = 0.88
+    y_top = 5.88
     _draw_polar_lobe(ax, 1.55, y_top, s * 0.82, lambda p: np.ones_like(p), r"$l=0$: $W$ 全向", horiz_lbl="$+x$", vert_lbl="$+y$")
     ax.text(1.55, y_top, "$+$", ha="center", va="center", fontsize=11.0, color=C_BLUE, fontweight="semibold", zorder=5)
 
-    _draw_polar_lobe(ax, 5.15, y_top, s, lambda p: np.cos(p), r"$l=1$: $X$ 偶极", horiz_lbl="$+x$", vert_lbl="$+y$")
-    ax.text(5.61, y_top, "$+$", ha="center", va="center", fontsize=10.2, color=C_BLUE, fontweight="semibold", zorder=5)
-    ax.text(4.69, y_top, "$-$", ha="center", va="center", fontsize=10.2, color=C_RED, fontweight="semibold", zorder=5)
+    _draw_polar_lobe(ax, 5.20, y_top, s, lambda p: np.cos(p), r"$l=1$: $X$ 偶极", horiz_lbl="$+x$", vert_lbl="$+y$")
+    ax.text(5.65, y_top, "$+$", ha="center", va="center", fontsize=10.2, color=C_BLUE, fontweight="semibold", zorder=5)
+    ax.text(4.75, y_top, "$-$", ha="center", va="center", fontsize=10.2, color=C_RED, fontweight="semibold", zorder=5)
 
-    _draw_polar_lobe(ax, 8.85, y_top, s, lambda p: np.sin(p), r"$l=1$: $Y$ 偶极", horiz_lbl="$+x$", vert_lbl="$+y$")
-    ax.text(8.85, y_top + 0.46, "$+$", ha="center", va="center", fontsize=10.2, color=C_BLUE, fontweight="semibold", zorder=5)
-    ax.text(8.85, y_top - 0.46, "$-$", ha="center", va="center", fontsize=10.2, color=C_RED, fontweight="semibold", zorder=5)
+    _draw_polar_lobe(ax, 8.95, y_top, s, lambda p: np.sin(p), r"$l=1$: $Y$ 偶极", horiz_lbl="$+x$", vert_lbl="$+y$")
+    ax.text(8.95, y_top + 0.45, "$+$", ha="center", va="center", fontsize=10.2, color=C_BLUE, fontweight="semibold", zorder=5)
+    ax.text(8.95, y_top - 0.45, "$-$", ha="center", va="center", fontsize=10.2, color=C_RED, fontweight="semibold", zorder=5)
 
-    y_bot = 1.74
+    y_bot = 1.70
     _draw_polar_lobe(ax, 1.55, y_bot, s, lambda th: np.cos(th), r"$l=1$: $Z$ 偶极", vertical_axis=True, horiz_lbl="$+x$", vert_lbl="$+z$")
-    ax.text(1.55, y_bot + 0.46, "$+$", ha="center", va="center", fontsize=10.2, color=C_BLUE, fontweight="semibold", zorder=5)
-    ax.text(1.55, y_bot - 0.46, "$-$", ha="center", va="center", fontsize=10.2, color=C_RED, fontweight="semibold", zorder=5)
+    ax.text(1.55, y_bot + 0.45, "$+$", ha="center", va="center", fontsize=10.2, color=C_BLUE, fontweight="semibold", zorder=5)
+    ax.text(1.55, y_bot - 0.45, "$-$", ha="center", va="center", fontsize=10.2, color=C_RED, fontweight="semibold", zorder=5)
 
     _draw_polar_lobe(
         ax,
-        5.15,
+        5.20,
         y_bot,
-        s * 1.02,
+        s * 1.00,
         lambda th: 0.5 * (3.0 * np.cos(th) ** 2 - 1.0),
         r"$l=2$: $Y_2^0$ 四极",
         vertical_axis=True,
         horiz_lbl="$+x$",
         vert_lbl="$+z$",
     )
-    ax.text(5.15, y_bot + 0.54, "$+$", ha="center", va="center", fontsize=9.8, color=C_BLUE, fontweight="semibold", zorder=5)
-    ax.text(5.15, y_bot - 0.54, "$+$", ha="center", va="center", fontsize=9.8, color=C_BLUE, fontweight="semibold", zorder=5)
+    ax.text(5.20, y_bot + 0.52, "$+$", ha="center", va="center", fontsize=9.8, color=C_BLUE, fontweight="semibold", zorder=5)
+    ax.text(5.20, y_bot - 0.52, "$+$", ha="center", va="center", fontsize=9.8, color=C_BLUE, fontweight="semibold", zorder=5)
 
-    _card(ax, 9.25, 1.85, 3.84, 2.08, "", fc=C_BG_CARD, ec=C_BORDER, lw=1.0, radius=0.14)
-    ax.add_patch(Rectangle((7.62, 2.22), 0.44, 0.30, facecolor="#C7DCF0", edgecolor=C_BLUE, lw=1.1, zorder=4))
-    ax.text(8.22, 2.37, "同相正瓣 ($+$)", ha="left", va="center", fontsize=9.5, color=C_MAIN, zorder=5)
-    ax.add_patch(Rectangle((7.62, 1.70), 0.44, 0.30, facecolor="#F3D3C8", edgecolor=C_RED, lw=1.1, zorder=4))
-    ax.text(8.22, 1.85, "反相负瓣 ($-$)", ha="left", va="center", fontsize=9.5, color=C_MAIN, zorder=5)
-    ax.text(9.25, 1.18, "球面正交完备基", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
+    _card(ax, 9.52, 1.82, 4.18, 2.24, "", fc=AXES_BG, ec=C_BORDER, lw=1.0, radius=0.14)
+    ax.add_patch(Rectangle((7.70, 2.24), 0.44, 0.30, facecolor="#C7DCF0", edgecolor=C_BLUE, lw=1.1, zorder=4))
+    ax.text(8.30, 2.39, "同相正瓣 ($+$)", ha="left", va="center", fontsize=9.5, color=C_MAIN, zorder=5)
+    ax.add_patch(Rectangle((7.70, 1.68), 0.44, 0.30, facecolor="#F3D3C8", edgecolor=C_RED, lw=1.1, zorder=4))
+    ax.text(8.30, 1.83, "反相负瓣 ($-$)", ha="left", va="center", fontsize=9.5, color=C_MAIN, zorder=5)
+    ax.text(9.52, 1.12, "球面正交完备基", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=5)
 
     # --- Panel (b): j_0, j_1, j_2 and rigid-sphere non-vanishing magnitude ---
     ax = axes[1]
@@ -651,27 +667,27 @@ def fig89_spherical_harmonics_bessel() -> plt.Figure:
 
 
 def fig90_cocktail_party_tasks() -> plt.Figure:
-    fig, ax = plt.subplots(1, 1, figsize=(9.0, 4.25))
-    fig.suptitle("客厅远场语音场景与五大前端核心任务", fontsize=FS_SUP, fontweight="semibold", y=0.97)
-    ax.set_xlim(0.0, 10.4)
-    ax.set_ylim(0.0, 5.20)
+    fig, ax = plt.subplots(1, 1, figsize=(9.4, 4.35))
+    set_clean_suptitle(fig, "客厅远场语音场景与五大前端核心任务", y=0.97)
+    ax.set_xlim(-0.08, 10.68)
+    ax.set_ylim(0.0, 5.28)
     ax.axis("off")
 
     room = FancyBboxPatch(
-        (0.28, 0.70),
-        9.84,
-        4.28,
+        (0.20, 0.72),
+        10.22,
+        4.32,
         boxstyle="round,pad=0.0,rounding_size=0.16",
-        facecolor=C_BG_CARD,
+        facecolor=AXES_BG,
         edgecolor="#88919B",
-        linewidth=1.7,
+        linewidth=1.6,
         zorder=1,
     )
     ax.add_patch(room)
-    ax.text(0.54, 4.74, "客厅多声源声学环境", fontsize=9.8, color=C_MUTED, fontweight="semibold", ha="left", va="center", zorder=2)
+    ax.text(0.46, 4.80, "客厅多声源声学环境", fontsize=9.8, color=C_MUTED, fontweight="semibold", ha="left", va="center", zorder=2)
 
     # Microphone array housing (center-bottom)
-    arr_cx, arr_cy = 4.65, 1.38
+    arr_cx, arr_cy = 4.75, 1.40
     _card(ax, arr_cx, arr_cy, 1.72, 0.42, "", fc="#2B333C", ec=C_MAIN, lw=1.2, radius=0.10, zorder=5)
     for dx in (-0.52, -0.17, 0.17, 0.52):
         ax.add_patch(Circle((arr_cx + dx, arr_cy), 0.08, facecolor="#74B0E3", edgecolor="white", lw=0.8, zorder=6))
@@ -680,10 +696,10 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
     # Task 1 pill (DOA / Tracking)
     _card(
         ax,
-        1.90,
-        1.32,
-        2.58,
-        0.72,
+        1.88,
+        1.34,
+        2.86,
+        0.78,
         "① 声源定位与追踪\n(DOA / Tracking)",
         fc=TINT_BLUE,
         ec=C_BLUE,
@@ -693,29 +709,29 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
         radius=0.10,
         zorder=5,
     )
-    _arrow(ax, (3.76, 1.38), (3.22, 1.35), color=C_BLUE, lw=1.3, ms=10, zorder=5)
+    _arrow(ax, (3.86, 1.40), (3.34, 1.36), color=C_BLUE, lw=1.3, ms=10, zorder=5)
 
     # Target talker (top-left)
-    tx, ty = 1.40, 3.68
+    tx, ty = 1.40, 3.74
     _draw_person_icon(ax, tx, ty, C_GREEN, scale=1.02)
     ax.text(tx, ty - 0.42, "目标说话人", ha="center", va="top", fontsize=10.2, color=C_GREEN, fontweight="semibold", zorder=6)
 
     # Direct path
-    _arrow(ax, (1.84, 3.44), (4.16, 1.64), color=C_GREEN, lw=2.3, ms=13.5, zorder=4)
-    _card(ax, 3.16, 2.75, 1.12, 0.34, "直达声", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.6, lw=1.0, radius=0.07, zorder=6)
+    _arrow(ax, (1.84, 3.48), (4.24, 1.66), color=C_GREEN, lw=2.3, ms=13.5, zorder=4)
+    _card(ax, 3.24, 2.78, 1.24, 0.38, "直达声", fc=AXES_BG, ec=C_GREEN, tc=C_GREEN, fontsize=9.6, lw=1.0, radius=0.07, zorder=6)
 
     # Wall reflection path -> WPE (top wall bounce)
-    bounce = (4.35, 4.94)
-    ax.plot([1.78, bounce[0]], [3.92, bounce[1]], color=C_PURPLE, lw=1.6, ls="--", zorder=3)
-    _arrow(ax, bounce, (4.55, 1.64), color=C_PURPLE, lw=1.6, ls="--", ms=12, zorder=3)
+    bounce = (4.42, 5.00)
+    ax.plot([1.78, bounce[0]], [3.98, bounce[1]], color=C_PURPLE, lw=1.6, ls="--", zorder=3)
+    _arrow(ax, bounce, (4.62, 1.66), color=C_PURPLE, lw=1.6, ls="--", ms=12, zorder=3)
     ax.scatter([bounce[0]], [bounce[1]], s=26, color=C_PURPLE, zorder=5)
-    ax.text(3.22, 4.02, "墙面反射（多径混响）", ha="center", va="center", fontsize=9.3, color=C_PURPLE, zorder=5)
+    ax.text(3.26, 4.08, "墙面反射（多径混响）", ha="center", va="center", fontsize=9.5, color=C_PURPLE, zorder=5)
     _card(
         ax,
-        6.08,
-        4.22,
-        2.44,
-        0.74,
+        6.22,
+        4.26,
+        2.68,
+        0.80,
         "③ 去混响 (WPE)\n抑制晚期混响拖尾",
         fc=TINT_PURPLE,
         ec=C_PURPLE,
@@ -725,19 +741,19 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
         radius=0.10,
         zorder=5,
     )
-    _arrow(ax, (4.52, 4.22), (4.84, 4.22), color=C_PURPLE, lw=1.15, ms=8.5, zorder=5)
+    _arrow(ax, (4.58, 4.26), (4.86, 4.26), color=C_PURPLE, lw=1.15, ms=8.5, zorder=5)
 
-    # Side interfering talker (top-right) — ray clears Task 2/4 card (>=0.35) and Acoustic echo completely
-    ix, iy = 9.00, 3.92
+    # Side interfering talker (top-right)
+    ix, iy = 9.26, 3.96
     _draw_person_icon(ax, ix, iy, C_ORANGE, scale=1.02)
     ax.text(ix, iy - 0.42, "旁侧干扰人声", ha="center", va="top", fontsize=10.2, color=C_ORANGE, fontweight="semibold", zorder=6)
-    _arrow(ax, (8.46, 3.74), (5.02, 1.74), color=C_ORANGE, lw=1.9, ls="--", ms=12.5, zorder=4)
+    _arrow(ax, (8.70, 3.78), (5.12, 1.76), color=C_ORANGE, lw=1.9, ls="--", ms=12.5, zorder=4)
     _card(
         ax,
-        8.46,
-        2.20,
-        2.82,
-        0.68,
+        8.66,
+        2.26,
+        3.04,
+        0.76,
         "② 波束形成 / ④ 语音分离\n空间定向抑制旁侧干扰",
         fc=TINT_ORANGE,
         ec=C_ORANGE,
@@ -747,10 +763,10 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
         radius=0.10,
         zorder=5,
     )
-    _arrow(ax, (6.82, 2.77), (7.28, 2.56), color=C_ORANGE, lw=1.15, ms=8.5, zorder=5)
+    _arrow(ax, (6.92, 2.82), (7.38, 2.66), color=C_ORANGE, lw=1.15, ms=8.5, zorder=5)
 
     # Smart speaker playback -> Echo loop (bottom-right)
-    sx, sy = 6.58, 1.32
+    sx, sy = 6.62, 1.34
     cone = Polygon(
         [(sx - 0.14, sy - 0.12), (sx + 0.04, sy - 0.12), (sx + 0.22, sy - 0.23), (sx + 0.22, sy + 0.23), (sx + 0.04, sy + 0.12), (sx - 0.14, sy + 0.12)],
         closed=True,
@@ -761,25 +777,25 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
     )
     ax.add_patch(cone)
     ax.text(sx + 0.05, sy - 0.30, "本机扬声器", ha="center", va="top", fontsize=9.5, color=C_RED, fontweight="semibold", zorder=6)
-    _arrow(ax, (6.36, 1.44), (5.54, 1.44), color=C_RED, lw=2.0, rad=0.32, ms=11.5, zorder=5)
+    _arrow(ax, (6.40, 1.46), (5.64, 1.46), color=C_RED, lw=2.0, rad=0.32, ms=11.5, zorder=5)
     ax.text(
-        6.14,
-        1.68,
+        6.18,
+        1.70,
         "声学回声",
         ha="center",
         va="bottom",
-        fontsize=9.1,
+        fontsize=9.5,
         color=C_RED,
         fontweight="semibold",
-        bbox=dict(boxstyle="round,pad=0.08", fc=C_BG_CARD, ec="none", alpha=0.92),
+        bbox=dict(boxstyle="round,pad=0.08", fc=AXES_BG, ec="none", alpha=0.94),
         zorder=6,
     )
     _card(
         ax,
-        8.58,
-        1.24,
-        2.52,
-        0.70,
+        8.76,
+        1.26,
+        2.74,
+        0.76,
         "⑤ 回声消除 (AEC)\n抵消本机回放泄漏",
         fc=TINT_RED,
         ec=C_RED,
@@ -789,33 +805,33 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
         radius=0.10,
         zorder=5,
     )
-    _arrow(ax, (6.88, 1.30), (7.28, 1.28), color=C_RED, lw=1.2, ms=9, zorder=5)
+    _arrow(ax, (6.92, 1.32), (7.36, 1.30), color=C_RED, lw=1.2, ms=9, zorder=5)
 
-    # Diffuse ambient noise (left middle) — wide clean gap from Direct path pill
+    # Diffuse ambient noise (left middle)
     _card(
         ax,
-        1.36,
-        2.18,
-        1.84,
-        0.50,
+        1.42,
+        2.24,
+        2.12,
+        0.56,
         "空调 / 扩散环境噪声",
         fc=TINT_GRAY,
         ec="#969EA6",
         tc=C_MUTED,
-        fontsize=9.3,
+        fontsize=9.5,
         ls="--",
         lw=1.0,
         radius=0.12,
         zorder=4,
     )
-    _arrow(ax, (2.32, 2.12), (3.76, 1.64), color="#8B939B", lw=1.2, ls=":", ms=9, zorder=3)
+    _arrow(ax, (2.52, 2.16), (3.86, 1.66), color="#8B939B", lw=1.2, ls=":", ms=9, zorder=3)
 
     _card(
         ax,
-        5.20,
+        5.30,
         0.30,
-        9.40,
-        0.44,
+        9.90,
+        0.48,
         "五大前端任务协同：在混响、干扰、回声与噪声共存的远场环境中提取清晰目标语音",
         fc=TINT_BLUE,
         ec="#B8CEE0",
@@ -836,14 +852,14 @@ def fig90_cocktail_party_tasks() -> plt.Figure:
 
 
 def fig91_cone_of_confusion_pinna() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.95), gridspec_kw={"width_ratios": [1.0, 1.12]})
-    fig.suptitle("双耳混淆锥与耳廓高频谱凹口线索", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.15), gridspec_kw={"width_ratios": [1.14, 1.06]})
+    set_clean_suptitle(fig, "双耳混淆锥与耳廓高频谱凹口线索", y=0.98)
 
     # --- Panel (a): Cone of Confusion in consistent front-3/4 oblique 3D view ---
     ax = axes[0]
-    ax.set_title("(a) 等 ITD 混淆锥（前/后、上/下歧义）", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-2.06, 3.04)
-    ax.set_ylim(-1.86, 1.88)
+    ax.set_title("(a) 等 ITD 混淆锥（前/后、上/下歧义）", fontsize=11.4, x=0.54, pad=5)
+    ax.set_xlim(-2.14, 3.20)
+    ax.set_ylim(-1.92, 1.92)
     ax.set_aspect("equal")
     ax.axis("off")
 
@@ -866,9 +882,9 @@ def fig91_cone_of_confusion_pinna() -> plt.Figure:
         "双耳连线轴",
         ha="right",
         va="top",
-        fontsize=9.4,
+        fontsize=9.5,
         color=C_MUTED,
-        bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.95),
+        bbox=dict(boxstyle="round,pad=0.12", fc=PAPER_BG, ec="none", alpha=0.95),
         zorder=6,
     )
 
@@ -961,15 +977,15 @@ def fig91_cone_of_confusion_pinna() -> plt.Figure:
 
     _card(
         ax,
-        0.49,
-        -1.58,
-        4.78,
-        0.44,
+        0.53,
+        -1.60,
+        5.26,
+        0.50,
         r"同锥面上双耳程差 $\Delta r$ 相同，单靠 ITD 无法分辨 A、B、C",
-        fc=C_BG_CARD,
+        fc=AXES_BG,
         ec=C_BORDER,
-        fontsize=9.3,
-        lw=0.9,
+        fontsize=9.5,
+        lw=0.95,
         radius=0.08,
     )
 
@@ -1010,7 +1026,7 @@ def fig91_cone_of_confusion_pinna() -> plt.Figure:
     # Place legend cleanly in wide-open lower-right empty quadrant!
     ax.legend(loc="lower right", frameon=True, fontsize=9.2, borderpad=0.35, labelspacing=0.25)
 
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.15, wspace=0.16)
+    fig.subplots_adjust(left=0.04, right=0.98, top=0.84, bottom=0.14, wspace=0.16)
     return _finalize(fig)
 
 
@@ -1020,12 +1036,12 @@ def fig91_cone_of_confusion_pinna() -> plt.Figure:
 
 
 def fig92_ism_rir_anatomy() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.95), gridspec_kw={"width_ratios": [0.96, 1.18]})
-    fig.suptitle("镜像源法（ISM）几何与房间脉冲响应三段结构", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.15), gridspec_kw={"width_ratios": [1.08, 1.12]})
+    set_clean_suptitle(fig, "镜像源法（ISM）几何与房间脉冲响应三段结构", y=0.98)
 
     # --- Panel (a): 2D rectangular room + 1st & 2nd order image sources ---
     ax = axes[0]
-    ax.set_title("(a) 矩形房间一阶与二阶镜像虚源", fontsize=FS_TITLE, pad=5)
+    ax.set_title("(a) 矩形房间一阶与二阶镜像虚源", fontsize=11.4, x=0.54, pad=5)
     ax.set_xlim(-0.10, 5.12)
     ax.set_ylim(-0.15, 3.98)
     ax.set_aspect("equal")
@@ -1034,8 +1050,8 @@ def fig92_ism_rir_anatomy() -> plt.Figure:
     W, H = 2.4, 1.8
     x0, y0 = 0.2, 0.2
     for rx, ry in ((x0, y0 + H), (x0 + W, y0), (x0 + W, y0 + H)):
-        ax.add_patch(Rectangle((rx, ry), W, H, facecolor="#FAF9F6", edgecolor="#AEB5BD", lw=1.0, ls="--", alpha=0.65, zorder=1))
-    ax.add_patch(Rectangle((x0, y0), W, H, facecolor="#F3F7FB", edgecolor=C_MAIN, lw=2.0, zorder=2))
+        ax.add_patch(Rectangle((rx, ry), W, H, facecolor=AXES_BG, edgecolor="#AEB5BD", lw=1.0, ls="--", alpha=0.72, zorder=1))
+    ax.add_patch(Rectangle((x0, y0), W, H, facecolor=TINT_BLUE, edgecolor=C_MAIN, lw=2.0, zorder=2))
     ax.text(x0 + 0.14, y0 + 0.14, "真实房间", fontsize=9.5, color=C_MAIN, fontweight="semibold", ha="left", va="bottom", zorder=3)
     ax.text(x0 + 2 * W - 0.12, y0 + 2 * H - 0.12, "镜像虚拟空间", fontsize=9.4, color=C_MUTED, ha="right", va="top", zorder=3)
 
@@ -1139,18 +1155,18 @@ def fig92_ism_rir_anatomy() -> plt.Figure:
         zorder=8,
     )
 
-    ax.text(14.0, 4.0, "直达", ha="center", va="center", fontsize=9.2, color=C_GREEN, fontweight="semibold")
-    ax.text(46.0, 4.0, "早期反射", ha="center", va="center", fontsize=9.2, color="#8C530E", fontweight="semibold")
-    ax.text(185.0, 4.0, "稠密晚期混响尾", ha="center", va="center", fontsize=9.2, color=C_PURPLE, fontweight="semibold")
+    ax.text(3.0, 6.2, "直达", ha="left", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold")
+    ax.text(42.0, 0.6, "早期反射", ha="center", va="center", fontsize=9.5, color="#8C530E", fontweight="semibold")
+    ax.text(185.0, 6.2, "稠密晚期混响尾", ha="center", va="center", fontsize=9.5, color=C_PURPLE, fontweight="semibold")
 
     ax.set_xlim(0.0, 310.0)
-    ax.set_ylim(floor_db, 7.8)
+    ax.set_ylim(floor_db, 10.6)
     ax.set_xlabel("到达时间 (ms)")
     ax.set_ylabel("相对能量 (dB)")
     ax.grid(True)
-    ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.88), frameon=True, fontsize=9.2)
+    ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.85), frameon=True, fontsize=9.5)
 
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.15, wspace=0.18)
+    fig.subplots_adjust(left=0.05, right=0.98, top=0.84, bottom=0.14, wspace=0.18)
     return _finalize(fig)
 
 
@@ -1160,14 +1176,14 @@ def fig92_ism_rir_anatomy() -> plt.Figure:
 
 
 def fig93_spatial_aliasing_grating() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.95), gridspec_kw={"width_ratios": [0.96, 1.18]})
-    fig.suptitle("图93  空间混叠机理与均匀线阵栅瓣图谱", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.3, 4.10), gridspec_kw={"width_ratios": [0.98, 1.16]})
+    set_clean_suptitle(fig, "空间混叠机理与均匀线阵栅瓣图谱", y=0.98)
 
     # --- Panel (a): d = lambda physical wavefront aliasing ---
     ax = axes[0]
     ax.set_title(r"(a) $d=\lambda$ 时 $0^\circ$ 与 $90^\circ$ 阵元相位全同", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-0.56, 3.94)
-    ax.set_ylim(-1.22, 2.34)
+    ax.set_xlim(-0.62, 4.02)
+    ax.set_ylim(-1.28, 2.38)
     ax.set_aspect("equal")
     ax.axis("off")
 
@@ -1183,7 +1199,7 @@ def fig93_spatial_aliasing_grating() -> plt.Figure:
         fontweight="semibold",
         ha="left",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.96),
+        bbox=dict(boxstyle="round,pad=0.15", fc=PAPER_BG, ec="none", alpha=0.96),
         zorder=6,
     )
 
@@ -1200,7 +1216,7 @@ def fig93_spatial_aliasing_grating() -> plt.Figure:
         fontweight="semibold",
         ha="right",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.96),
+        bbox=dict(boxstyle="round,pad=0.15", fc=PAPER_BG, ec="none", alpha=0.96),
         zorder=6,
     )
 
@@ -1210,14 +1226,14 @@ def fig93_spatial_aliasing_grating() -> plt.Figure:
 
     _arrow(ax, (0.0, -0.52), (1.0, -0.52), color=C_MAIN, lw=1.25, style="<->", ms=9, zorder=5)
     ax.text(0.5, -0.60, r"$d = \lambda$", ha="center", va="top", fontsize=10.0, color=C_MAIN, fontweight="semibold")
-    ax.text(2.35, -0.56, r"相位差 $= 2\pi$ 整数倍", ha="center", va="center", fontsize=9.4, color=C_RED)
+    ax.text(2.35, -0.56, r"相位差 $= 2\pi$ 整数倍", ha="center", va="center", fontsize=9.5, color=C_RED)
 
     _card(
         ax,
-        1.64,
-        -1.02,
-        4.26,
-        0.38,
+        1.68,
+        -1.04,
+        4.48,
+        0.44,
         "两方向在各阵元波峰重合 → 产生虚假栅瓣",
         fc=TINT_RED,
         ec="#E0B4A6",
@@ -1309,8 +1325,8 @@ def fig93_spatial_aliasing_grating() -> plt.Figure:
 
 
 def fig94_tdoa_hyperbolas_gdop() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.95))
-    fig.suptitle("TDOA 双曲线交汇与远场几何精度稀释（GDOP）", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.05))
+    set_clean_suptitle(fig, "TDOA 双曲线交汇与远场几何精度稀释（GDOP）", y=0.98)
 
     # Orthogonal L-shaped 3-mic array -> near-orthogonal crossing in near field,
     # collapsing to narrow grazing angle (huge radial GDOP) in far field!
@@ -1450,14 +1466,14 @@ def fig94_tdoa_hyperbolas_gdop() -> plt.Figure:
 
 
 def fig95_music_subspace_smoothing() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 4.0), gridspec_kw={"width_ratios": [1.0, 1.08]})
-    fig.suptitle("MUSIC 子空间正交性与相干多径空间平滑", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.20), gridspec_kw={"width_ratios": [0.92, 1.18]})
+    set_clean_suptitle(fig, "MUSIC 子空间正交性与相干多径空间平滑", y=0.98)
 
     # --- Panel (a): Signal subspace U_s perp Noise subspace U_n ---
     ax = axes[0]
     ax.set_title(r"(a) 信号子空间 $\mathcal{U}_s \perp$ 噪声子空间 $\mathcal{U}_n$", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-0.22, 5.36)
-    ax.set_ylim(-0.22, 4.22)
+    ax.set_xlim(-0.26, 5.42)
+    ax.set_ylim(-0.26, 4.24)
     ax.axis("off")
 
     plane = Polygon([(0.12, 0.95), (4.15, 0.72), (5.20, 2.15), (1.17, 2.38)], closed=True, facecolor=TINT_BLUE, edgecolor=C_BLUE, lw=1.45, zorder=1)
@@ -1488,23 +1504,23 @@ def fig95_music_subspace_smoothing() -> plt.Figure:
         0.58,
         2.42,
         r"$\mathbf{E}_n^H\vec{a}(\theta)\neq \vec{0}$",
-        fontsize=9.2,
+        fontsize=9.5,
         color=C_RED,
         ha="right",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.84),
+        bbox=dict(boxstyle="round,pad=0.10", fc=PAPER_BG, ec="none", alpha=0.88),
     )
 
     _card(
         ax,
-        2.50,
-        0.18,
-        4.95,
-        0.52,
+        2.56,
+        0.16,
+        5.20,
+        0.58,
         r"真方向满足 $\|\mathbf{E}_n^H\vec{a}(\theta_i)\|=0 \Rightarrow$ MUSIC 伪谱出现尖峰",
-        fc=C_BG_CARD,
+        fc=AXES_BG,
         ec=C_BORDER,
-        fontsize=9.4,
+        fontsize=9.5,
         lw=0.95,
         radius=0.08,
     )
@@ -1512,16 +1528,16 @@ def fig95_music_subspace_smoothing() -> plt.Figure:
     # --- Panel (b): Coherent rank collapse & overlapping FBSS subarrays ---
     ax = axes[1]
     ax.set_title("(b) 相干多径秩坍缩与前后向空间平滑", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(0.0, 10.0)
-    ax.set_ylim(0.0, 7.9)
+    ax.set_xlim(-0.18, 10.18)
+    ax.set_ylim(-0.08, 8.05)
     ax.axis("off")
 
     _card(
         ax,
         5.0,
-        6.62,
-        9.4,
-        1.88,
+        6.72,
+        9.96,
+        1.94,
         "相干多径（直达声 + 完全相关反射）\n"
         r"合并为单合成导向矢量 $\vec{a}(\theta_1)+\gamma\vec{a}(\theta_2)$"
         "\n信号协方差秩 $2 \\to 1$（子空间坍缩，双峰合并失效）",
@@ -1533,45 +1549,45 @@ def fig95_music_subspace_smoothing() -> plt.Figure:
         radius=0.14,
     )
 
-    _arrow(ax, (5.0, 5.62), (5.0, 4.98), color=C_MAIN, lw=1.6, ms=11.5, zorder=5)
-    ax.text(5.28, 5.30, "重叠子阵前后向平均 (FBSS)", ha="left", va="center", fontsize=9.4, color=C_MAIN, fontweight="semibold")
+    _arrow(ax, (5.0, 5.70), (5.0, 5.04), color=C_MAIN, lw=1.6, ms=11.5, zorder=5)
+    ax.text(5.28, 5.38, "重叠子阵前后向平均 (FBSS)", ha="left", va="center", fontsize=9.5, color=C_MAIN, fontweight="semibold")
 
-    _card(ax, 5.0, 2.55, 9.4, 4.62, "", fc=C_BG_CARD, ec=C_BORDER, lw=1.1, radius=0.14, zorder=1)
+    _card(ax, 5.0, 2.54, 9.96, 4.82, "", fc=AXES_BG, ec=C_BORDER, lw=1.1, radius=0.14, zorder=1)
 
     xs = np.linspace(1.65, 8.35, 6)
-    ym = 4.44
+    ym = 4.52
     ax.plot([xs[0] - 0.3, xs[-1] + 0.3], [ym, ym], color="#B0B7BF", lw=1.2, zorder=2)
     for idx, xm in enumerate(xs, start=1):
         ax.scatter([xm], [ym], s=105, color=C_BLUE, edgecolor="white", lw=1.0, zorder=4)
-        ax.text(xm, ym, str(idx), ha="center", va="center", fontsize=9.0, color="white", fontweight="semibold", zorder=5)
+        ax.text(xm, ym, str(idx), ha="center", va="center", fontsize=9.5, color="white", fontweight="semibold", zorder=5)
 
     subarrays = [
-        (xs[0] - 0.28, xs[3] + 0.28, 3.74, C_BLUE, "子阵 1 {1,2,3,4}"),
-        (xs[1] - 0.28, xs[4] + 0.28, 2.98, C_GREEN, "子阵 2 {2,3,4,5}"),
-        (xs[2] - 0.28, xs[5] + 0.28, 2.22, C_ORANGE, "子阵 3 {3,4,5,6}"),
+        (xs[0] - 0.28, xs[3] + 0.28, 3.80, C_BLUE, "子阵 1 {1,2,3,4}"),
+        (xs[1] - 0.28, xs[4] + 0.28, 3.04, C_GREEN, "子阵 2 {2,3,4,5}"),
+        (xs[2] - 0.28, xs[5] + 0.28, 2.28, C_ORANGE, "子阵 3 {3,4,5,6}"),
     ]
     for x1, x2, yb, col, lbl in subarrays:
         ax.plot([x1, x1, x2, x2], [yb + 0.16, yb, yb, yb + 0.16], color=col, lw=1.75, zorder=4)
-        ax.text(0.5 * (x1 + x2), yb - 0.06, lbl, ha="center", va="top", fontsize=9.2, color=col, fontweight="semibold", zorder=5)
+        ax.text(0.5 * (x1 + x2), yb - 0.06, lbl, ha="center", va="top", fontsize=9.5, color=col, fontweight="semibold", zorder=5)
 
     _card(
         ax,
         5.0,
-        0.96,
-        8.8,
-        1.04,
+        0.92,
+        9.60,
+        1.16,
         "平均子阵与共轭倒序协方差 → 恢复满秩 2\n（代价：有效阵元孔径缩小）",
         fc=TINT_GREEN,
         ec=C_GREEN,
         tc=C_GREEN,
-        fontsize=9.4,
+        fontsize=9.5,
         fontweight="semibold",
         lw=1.1,
         radius=0.10,
         zorder=4,
     )
 
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.03, wspace=0.05)
+    fig.subplots_adjust(left=0.02, right=0.99, top=0.85, bottom=0.03, wspace=0.04)
     return _finalize(fig)
 
 
@@ -1581,19 +1597,19 @@ def fig95_music_subspace_smoothing() -> plt.Figure:
 
 
 def fig96_mvdr_whitening_loading() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.3, 4.30), gridspec_kw={"width_ratios": [1.22, 1.00]})
-    fig.suptitle("MVDR 噪声白化几何直觉与对角加载连续权衡", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.45), gridspec_kw={"width_ratios": [1.28, 0.96]})
+    set_clean_suptitle(fig, "MVDR 噪声白化几何直觉与对角加载连续权衡", y=0.98)
 
     # --- Panel (a): Noise covariance ellipse -> Whitened unit circle with dual transforms ---
     ax = axes[0]
     ax.set_title("(a) 噪声白化与 MVDR 权重偏转几何", fontsize=FS_TITLE, pad=6)
-    ax.set_xlim(0.0, 11.4)
-    ax.set_ylim(0.0, 8.2)
+    ax.set_xlim(-0.18, 11.58)
+    ax.set_ylim(-0.12, 8.42)
     ax.axis("off")
 
     # Left card: original space with noise covariance ellipse x^H R_nn^{-1} x = 1
-    _card(ax, 2.20, 4.72, 4.24, 5.75, "", fc=C_BG_CARD, ec=C_BORDER, lw=1.0, radius=0.14, zorder=1)
-    ax.text(2.20, 7.22, "原空间（有色强干扰）", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold", zorder=3)
+    _card(ax, 2.25, 4.78, 4.62, 6.18, "", fc=AXES_BG, ec=C_BORDER, lw=1.0, radius=0.14, zorder=1)
+    ax.text(2.25, 7.46, "原空间（有色强干扰）", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold", zorder=3)
 
     ang_int = math.radians(30.0)
     U = np.array([[math.cos(ang_int), -math.sin(ang_int)], [math.sin(ang_int), math.cos(ang_int)]])
@@ -1605,7 +1621,7 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
     w_mvdr = R_inv @ a_vec
     w_mvdr = w_mvdr / np.linalg.norm(w_mvdr) * 1.48
 
-    oL = np.array([2.20, 4.70])
+    oL = np.array([2.25, 4.78])
     th_e = np.linspace(0, 2 * np.pi, 120)
     ell = (U @ np.vstack([1.62 * np.cos(th_e), 0.45 * np.sin(th_e)])).T + oL
     ax.fill(ell[:, 0], ell[:, 1], facecolor=TINT_RED, edgecolor=C_RED, lw=1.45, alpha=0.88, zorder=2)
@@ -1620,10 +1636,10 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
         alpha=0.75,
         zorder=3,
     )
-    ax.text(oL[0] + 1.10, oL[1] - 0.52, "强干扰主轴", fontsize=9.5, color=C_RED, ha="center", va="top", zorder=4)
+    ax.text(oL[0] + 1.12, oL[1] - 0.52, "强干扰主轴", fontsize=9.5, color=C_RED, ha="center", va="top", zorder=4)
     ax.text(
-        2.20,
-        3.01,
+        2.25,
+        3.16,
         "噪声协方差椭圆\n" + r"$\vec{x}^H\mathbf{R}_{nn}^{-1}\vec{x}=1$",
         fontsize=9.5,
         color=C_RED,
@@ -1639,24 +1655,24 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
     _arrow(ax, tuple(oL), tuple(w_end), color=C_GREEN, lw=2.0, ms=11.5, zorder=5)
     ax.text(a_end[0] + 0.14, a_end[1] + 0.02, r"$\vec{a}$", fontsize=10.5, color=C_BLUE, fontweight="semibold", ha="left", va="center")
     ax.text(w_end[0] - 0.10, w_end[1] + 0.06, r"$\vec{w}_{\mathrm{MVDR}}$", fontsize=10.0, color=C_GREEN, fontweight="semibold", ha="right", va="bottom")
-    ax.text(2.20, 2.22, "避开干扰主轴且无失真", ha="center", va="center", fontsize=9.5, color=C_MUTED)
+    ax.text(2.25, 2.26, "避开干扰主轴\n且保持无失真", ha="center", va="center", fontsize=9.5, color=C_MUTED, linespacing=1.16)
 
     # Middle dual-transform zone: explicit covariant whitening & contravariant weight transform
-    _arrow(ax, (4.42, 5.75), (6.98, 5.75), color=C_BLUE, lw=1.65, ms=11.0, zorder=5)
-    ax.text(5.70, 6.00, "数据/导向白化", ha="center", va="bottom", fontsize=9.5, color=C_BLUE, fontweight="semibold")
-    ax.text(5.70, 5.52, r"$\tilde{\vec{a}}=\mathbf{R}_{nn}^{-1/2}\vec{a}$", ha="center", va="top", fontsize=9.5, color=C_BLUE)
+    _arrow(ax, (4.66, 5.80), (6.74, 5.80), color=C_BLUE, lw=1.65, ms=11.0, zorder=5)
+    ax.text(5.70, 6.06, "数据/导向白化", ha="center", va="bottom", fontsize=9.5, color=C_BLUE, fontweight="semibold")
+    ax.text(5.70, 5.56, r"$\tilde{\vec{a}}=\mathbf{R}_{nn}^{-1/2}\vec{a}$", ha="center", va="top", fontsize=9.5, color=C_BLUE)
 
-    _arrow(ax, (4.42, 3.65), (6.98, 3.65), color=C_GREEN, lw=1.65, ms=11.0, zorder=5)
-    ax.text(5.70, 3.90, "反变权重", ha="center", va="bottom", fontsize=9.5, color=C_GREEN, fontweight="semibold")
-    ax.text(5.70, 3.42, r"$\tilde{\vec{w}}=\mathbf{R}_{nn}^{+1/2}\vec{w}$", ha="center", va="top", fontsize=9.5, color=C_GREEN)
+    _arrow(ax, (4.66, 3.70), (6.74, 3.70), color=C_GREEN, lw=1.65, ms=11.0, zorder=5)
+    ax.text(5.70, 3.96, "反变权重", ha="center", va="bottom", fontsize=9.5, color=C_GREEN, fontweight="semibold")
+    ax.text(5.70, 3.46, r"$\tilde{\vec{w}}=\mathbf{R}_{nn}^{+1/2}\vec{w}$", ha="center", va="top", fontsize=9.5, color=C_GREEN)
 
     # Right card: whitened isotropic space
-    _card(ax, 9.20, 4.72, 4.24, 5.75, "", fc=C_BG_CARD, ec=C_BORDER, lw=1.0, radius=0.14, zorder=1)
-    ax.text(9.20, 7.22, "白化空间（各向同性）", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold", zorder=3)
+    _card(ax, 9.15, 4.78, 4.62, 6.18, "", fc=AXES_BG, ec=C_BORDER, lw=1.0, radius=0.14, zorder=1)
+    ax.text(9.15, 7.46, "白化空间（各向同性）", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold", zorder=3)
 
-    oR = np.array([9.20, 4.65])
+    oR = np.array([9.15, 4.72])
     ax.add_patch(Circle(tuple(oR), 0.96, facecolor=TINT_RED, edgecolor=C_RED, lw=1.45, alpha=0.82, zorder=2))
-    ax.text(9.20, 3.07, "白噪声圆\n" + r"$\|\tilde{\vec{x}}\|_2^2=1$", fontsize=9.5, color=C_RED, ha="center", va="center", linespacing=1.18, zorder=4)
+    ax.text(9.15, 3.16, "白噪声圆\n" + r"$\|\tilde{\vec{x}}\|_2^2=1$", fontsize=9.5, color=C_RED, ha="center", va="center", linespacing=1.18, zorder=4)
 
     a_tilde = R_invhalf @ a_vec
     a_tilde = a_tilde / np.linalg.norm(a_tilde)
@@ -1668,14 +1684,14 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
     tip_w = oR + perp + 1.62 * a_tilde
     ax.text(tip_a[0] + 0.14, tip_a[1] - 0.02, r"$\tilde{\vec{a}}$", fontsize=10.5, color=C_BLUE, fontweight="semibold", ha="left", va="center")
     ax.text(tip_w[0] - 0.12, tip_w[1] + 0.06, r"$\tilde{\vec{w}}$", fontsize=10.5, color=C_GREEN, fontweight="semibold", ha="right", va="bottom")
-    ax.text(9.20, 2.22, r"退化为匹配滤波（$\tilde{\vec{w}} \parallel \tilde{\vec{a}}$）", ha="center", va="center", fontsize=9.5, color=C_MUTED)
+    ax.text(9.15, 2.26, r"退化为匹配滤波（$\tilde{\vec{w}} \parallel \tilde{\vec{a}}$）", ha="center", va="center", fontsize=9.5, color=C_MUTED)
 
     _card(
         ax,
         5.70,
-        0.78,
-        11.20,
-        1.04,
+        0.72,
+        11.46,
+        1.10,
         r"$\tilde{\vec{w}} \propto \tilde{\vec{a}} \Leftrightarrow \mathbf{R}_{nn}^{+1/2}\vec{w} \propto \mathbf{R}_{nn}^{-1/2}\vec{a} \Leftrightarrow \vec{w}_{\mathrm{MVDR}} \propto \mathbf{R}_{nn}^{-1}\vec{a}$",
         fc=TINT_BLUE,
         ec="#B8CEE0",
@@ -1731,18 +1747,18 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
 
 
 def fig97_mask_guided_beamforming() -> plt.Figure:
-    fig, ax = plt.subplots(1, 1, figsize=(9.0, 3.85))
-    fig.suptitle("图97  神经时频掩码导引解析波束形成（混合架构桥）", fontsize=FS_SUP, fontweight="semibold", y=0.97)
-    ax.set_xlim(0.0, 10.6)
-    ax.set_ylim(0.0, 4.65)
+    fig, ax = plt.subplots(1, 1, figsize=(9.5, 4.05))
+    set_clean_suptitle(fig, "神经时频掩码导引解析波束形成（混合架构桥）", y=0.97)
+    ax.set_xlim(0.0, 11.20)
+    ax.set_ylim(0.0, 4.82)
     ax.axis("off")
 
     side_box = FancyBboxPatch(
-        (1.90, 2.22),
-        6.75,
-        2.25,
+        (1.88, 2.24),
+        9.10,
+        2.40,
         boxstyle="round,pad=0.0,rounding_size=0.14",
-        facecolor=C_BG_CARD,
+        facecolor=AXES_BG,
         edgecolor=C_BLUE,
         linewidth=1.35,
         linestyle="--",
@@ -1751,7 +1767,7 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
     ax.add_patch(side_box)
     ax.text(
         2.12,
-        4.22,
+        4.34,
         "非线性旁路：仅估计空间统计量与权重（不直接修改语音波形）",
         ha="left",
         va="center",
@@ -1761,17 +1777,17 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
         zorder=2,
     )
 
-    _card(ax, 3.08, 3.12, 2.02, 1.15, "神经网络估计掩码\n$m_s(k,\\ell),\\,m_n(k,\\ell)$", fc=TINT_BLUE, ec=C_BLUE, fontsize=9.8, radius=0.10)
-    _card(ax, 5.42, 3.12, 1.98, 1.15, "加权空间协方差\n$\\hat{\\mathbf{R}}_{ss}(k),\\,\\hat{\\mathbf{R}}_{nn}(k)$", fc=TINT_PURPLE, ec=C_PURPLE, fontsize=9.8, radius=0.10)
-    _card(ax, 7.60, 3.12, 1.68, 1.15, "解析求解\nMVDR / GEV\n复权重 $\\vec{w}(k)$", fc=TINT_ORANGE, ec=C_ORANGE, fontsize=9.6, radius=0.10)
+    _card(ax, 3.24, 3.16, 2.32, 1.24, "神经网络估计掩码\n$m_s(k,\\ell),\\,m_n(k,\\ell)$", fc=TINT_BLUE, ec=C_BLUE, fontsize=9.8, radius=0.10)
+    _card(ax, 5.96, 3.16, 2.34, 1.24, "加权空间协方差\n$\\hat{\\mathbf{R}}_{ss}(k),\\,\\hat{\\mathbf{R}}_{nn}(k)$", fc=TINT_PURPLE, ec=C_PURPLE, fontsize=9.8, radius=0.10)
+    _card(ax, 8.54, 3.16, 2.02, 1.24, "解析求解\nMVDR / GEV\n复权重 $\\vec{w}(k)$", fc=TINT_ORANGE, ec=C_ORANGE, fontsize=9.6, radius=0.10)
 
-    _arrow(ax, (4.10, 3.12), (4.42, 3.12), color=C_MAIN, lw=1.5, ms=11)
-    _arrow(ax, (6.42, 3.12), (6.75, 3.12), color=C_MAIN, lw=1.5, ms=11)
+    _arrow(ax, (4.42, 3.16), (4.77, 3.16), color=C_MAIN, lw=1.5, ms=11)
+    _arrow(ax, (7.15, 3.16), (7.51, 3.16), color=C_MAIN, lw=1.5, ms=11)
 
     main_box = FancyBboxPatch(
-        (0.15, 0.28),
-        10.30,
-        1.64,
+        (0.15, 0.24),
+        10.90,
+        1.72,
         boxstyle="round,pad=0.0,rounding_size=0.14",
         facecolor=TINT_GREEN,
         edgecolor=C_GREEN,
@@ -1781,7 +1797,7 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
     ax.add_patch(main_box)
     ax.text(
         0.38,
-        0.52,
+        0.48,
         "权重固定时，主路对各通道的复频谱作线性组合",
         ha="left",
         va="center",
@@ -1791,26 +1807,27 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
         zorder=2,
     )
 
-    _card(ax, 1.00, 1.24, 1.42, 0.86, "多通道 STFT\n$\\vec{x}(k,\\ell)$", fc="white", ec=C_GREEN, fontsize=9.8, fontweight="semibold", radius=0.10)
+    _card(ax, 1.18, 1.24, 1.84, 0.90, "多通道 STFT\n$\\vec{x}(k,\\ell)$", fc=AXES_BG, ec=C_GREEN, fontsize=9.8, fontweight="semibold", radius=0.10)
 
-    ax.plot([1.00, 1.00], [1.67, 3.12], color=C_BLUE, lw=1.5, zorder=4)
-    _arrow(ax, (1.00, 3.12), (2.06, 3.12), color=C_BLUE, lw=1.5, ms=11, zorder=4)
-    ax.text(1.12, 2.48, "特征输入", ha="left", va="center", fontsize=9.3, color=C_BLUE)
+    ax.plot([1.18, 1.18], [1.70, 3.16], color=C_BLUE, lw=1.5, zorder=4)
+    _arrow(ax, (1.18, 3.16), (2.06, 3.16), color=C_BLUE, lw=1.5, ms=11, zorder=4)
+    ax.text(1.30, 2.50, "特征输入", ha="left", va="center", fontsize=9.5, color=C_BLUE)
 
-    mul_x, mul_y = 7.60, 1.24
-    ax.add_patch(Circle((mul_x, mul_y), 0.36, facecolor="white", edgecolor=C_GREEN, lw=2.0, zorder=5))
+    mul_x, mul_y = 8.10, 1.24
+    ax.add_patch(Circle((mul_x, mul_y), 0.36, facecolor=AXES_BG, edgecolor=C_GREEN, lw=2.0, zorder=5))
     ax.text(mul_x, mul_y, r"$\vec{w}^H\vec{x}$", ha="center", va="center", fontsize=10.5, color=C_GREEN, fontweight="semibold", zorder=6)
 
-    _arrow(ax, (1.72, 1.24), (mul_x - 0.37, 1.24), color=C_GREEN, lw=2.2, ms=13, zorder=4)
-    ax.text(4.55, 1.40, "原始多通道复频谱直通（未经神经网络改写）", ha="center", va="bottom", fontsize=9.6, color=C_GREEN)
+    _arrow(ax, (2.12, 1.24), (mul_x - 0.38, 1.24), color=C_GREEN, lw=2.2, ms=13, zorder=4)
+    ax.text(4.92, 1.42, "原始多通道复频谱直通（未经神经网络改写）", ha="center", va="bottom", fontsize=9.6, color=C_GREEN)
 
-    _arrow(ax, (7.60, 2.54), (7.60, 1.62), color=C_ORANGE, lw=1.95, ms=12.5, zorder=5)
-    ax.text(7.76, 2.08, "注入复权重", ha="left", va="center", fontsize=9.3, color="#8C530E", fontweight="semibold")
+    ax.plot([8.54, 8.54, mul_x], [2.52, 2.08, 2.08], color=C_ORANGE, lw=1.95, zorder=5)
+    _arrow(ax, (mul_x, 2.08), (mul_x, 1.62), color=C_ORANGE, lw=1.95, ms=12.5, zorder=5)
+    ax.text(8.70, 2.10, "注入复权重", ha="left", va="center", fontsize=9.5, color="#8C530E", fontweight="semibold")
 
-    _arrow(ax, (mul_x + 0.37, 1.24), (8.45, 1.24), color=C_GREEN, lw=2.0, ms=12, zorder=4)
-    _card(ax, 8.95, 1.24, 0.96, 0.72, "iSTFT", fc="white", ec=C_GREEN, fontsize=10.0, fontweight="semibold", radius=0.09)
-    _arrow(ax, (9.44, 1.24), (9.80, 1.24), color=C_GREEN, lw=2.0, ms=12, zorder=4)
-    ax.text(10.12, 1.24, "估计\n$\\hat{s}[n]$", ha="center", va="center", fontsize=10.0, color=C_MAIN, fontweight="semibold")
+    _arrow(ax, (mul_x + 0.38, 1.24), (8.80, 1.24), color=C_GREEN, lw=2.0, ms=12, zorder=4)
+    _card(ax, 9.34, 1.24, 1.04, 0.76, "iSTFT", fc=AXES_BG, ec=C_GREEN, fontsize=10.0, fontweight="semibold", radius=0.09)
+    _arrow(ax, (9.88, 1.24), (10.18, 1.24), color=C_GREEN, lw=2.0, ms=12, zorder=4)
+    ax.text(10.58, 1.24, "估计\n$\\hat{s}[n]$", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold")
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.89, bottom=0.02)
     return _finalize(fig)
@@ -1822,52 +1839,52 @@ def fig97_mask_guided_beamforming() -> plt.Figure:
 
 
 def fig98_aec_delay_tail_tap() -> plt.Figure:
-    fig = plt.figure(figsize=(9.2, 4.40))
-    fig.suptitle("图98  回声大延迟、房间尾长与参考信号取点解剖", fontsize=FS_SUP, fontweight="semibold", y=0.98)
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.24, 1.0], hspace=0.24, left=0.07, right=0.97, top=0.88, bottom=0.13)
+    fig = plt.figure(figsize=(9.5, 4.70))
+    set_clean_suptitle(fig, "回声大延迟、房间尾长与参考信号取点解剖", y=0.98)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.30, 1.0], hspace=0.25, left=0.07, right=0.97, top=0.88, bottom=0.12)
 
     ax = fig.add_subplot(gs[0])
-    ax.set_xlim(0.0, 10.80)
-    ax.set_ylim(0.0, 3.12)
+    ax.set_xlim(0.0, 11.40)
+    ax.set_ylim(0.0, 3.45)
     ax.axis("off")
-    ax.text(0.04, 2.92, "(a) 物理播放—声学—采集链路与参考取点对比", fontsize=10.8, fontweight="semibold", color=C_MAIN, ha="left", va="center")
+    ax.text(0.04, 3.24, "(a) 物理播放—声学—采集链路与参考取点对比", fontsize=10.8, fontweight="semibold", color=C_MAIN, ha="left", va="center")
 
     # Hardware-accurate playback-acoustic-capture chain:
     # 远端流 -> [T2 / 取点 A] -> EQ/DRC/Smart PA (非线性) -> [T5 / 取点 B (推荐数字环回)] -> DAC + 功放 -> 扬声器 -> 声学传播 -> 麦克风 + ADC -> AEC
-    y_top = 2.26
+    y_top = 2.48
     blocks = [
-        (0.56, 1.00, "远端流", TINT_BLUE, C_BLUE),
-        (2.40, 1.84, "EQ / DRC / Smart PA\n(非线性)", TINT_ORANGE, C_ORANGE),
-        (4.36, 1.18, "DAC + 功放", TINT_ORANGE, C_ORANGE),
-        (5.68, 0.88, "扬声器", TINT_RED, C_RED),
-        (8.08, 1.08, "麦克风\n+ ADC", TINT_BLUE, C_BLUE),
-        (9.84, 1.68, "自适应 AEC\n滤波器", TINT_GREEN, C_GREEN),
+        (0.56, 1.04, "远端流", TINT_BLUE, C_BLUE),
+        (2.58, 2.20, "EQ / DRC / Smart PA\n(非线性)", TINT_ORANGE, C_ORANGE),
+        (4.78, 1.26, "DAC + 功放", TINT_ORANGE, C_ORANGE),
+        (6.18, 0.94, "扬声器", TINT_RED, C_RED),
+        (8.56, 1.24, "麦克风\n+ ADC", TINT_BLUE, C_BLUE),
+        (10.38, 1.84, "自适应 AEC\n滤波器", TINT_GREEN, C_GREEN),
     ]
     for cx, bw, txt, fc, ec in blocks:
-        _card(ax, cx, y_top, bw, 0.74, txt, fc=fc, ec=ec, fontsize=9.5, radius=0.09)
+        _card(ax, cx, y_top, bw, 0.94, txt, fc=fc, ec=ec, fontsize=9.5, radius=0.09)
 
-    _arrow(ax, (1.07, y_top), (1.47, y_top), color=C_MAIN, lw=1.4, ms=10)
-    _arrow(ax, (3.33, y_top), (3.76, y_top), color=C_MAIN, lw=1.4, ms=10)
-    _arrow(ax, (4.96, y_top), (5.23, y_top), color=C_MAIN, lw=1.4, ms=10)
-    _arrow(ax, (8.63, y_top), (8.99, y_top), color=C_MAIN, lw=1.4, ms=10)
+    _arrow(ax, (1.09, y_top), (1.47, y_top), color=C_MAIN, lw=1.4, ms=10)
+    _arrow(ax, (3.69, y_top), (4.14, y_top), color=C_MAIN, lw=1.4, ms=10)
+    _arrow(ax, (5.42, y_top), (5.70, y_top), color=C_MAIN, lw=1.4, ms=10)
+    _arrow(ax, (9.19, y_top), (9.45, y_top), color=C_MAIN, lw=1.4, ms=10)
 
-    xw = np.linspace(6.16, 7.36, 60)
-    yw = y_top + 0.09 * np.sin(2.0 * np.pi * 3.5 * (xw - 6.16) / 1.20)
+    xw = np.linspace(6.68, 7.78, 60)
+    yw = y_top + 0.09 * np.sin(2.0 * np.pi * 3.5 * (xw - 6.68) / 1.10)
     ax.plot(xw, yw, color=C_RED, lw=1.6, zorder=4)
-    _arrow(ax, (7.28, y_top), (7.53, y_top), color=C_RED, lw=1.5, ms=10)
-    ax.text(6.82, y_top + 0.28, "声学传播与反射", ha="center", va="bottom", fontsize=9.5, color=C_RED, fontweight="semibold")
+    _arrow(ax, (7.70, y_top), (7.93, y_top), color=C_RED, lw=1.5, ms=10)
+    ax.text(7.28, y_top + 0.34, "声学传播与反射", ha="center", va="bottom", fontsize=9.5, color=C_RED, fontweight="semibold")
 
     # Early Tap A (T2, before EQ/DRC/Smart PA)
-    tx_a = 1.27
+    tx_a = 1.28
     ax.scatter([tx_a], [y_top], s=34, color=C_RED, zorder=6)
-    ax.plot([tx_a, tx_a], [y_top, 0.40], color=C_RED, lw=1.35, ls="--", zorder=3)
-    _arrow(ax, (tx_a, 0.40), (1.76, 0.40), color=C_RED, lw=1.35, ls="--", ms=9.5, zorder=4)
+    ax.plot([tx_a, tx_a], [y_top, 0.42], color=C_RED, lw=1.35, ls="--", zorder=3)
+    _arrow(ax, (tx_a, 0.42), (1.80, 0.42), color=C_RED, lw=1.35, ls="--", ms=9.5, zorder=4)
     _card(
         ax,
-        4.26,
-        0.40,
-        4.92,
-        0.54,
+        4.60,
+        0.42,
+        5.56,
+        0.64,
         "T2 / 取点 A（EQ 前）：含非线性失配，收敛差",
         fc=TINT_RED,
         ec=C_RED,
@@ -1879,13 +1896,13 @@ def fig98_aec_delay_tail_tap() -> plt.Figure:
     )
 
     # Recommended Digital Loopback Tap B (T5, STRICTLY BEFORE DAC + 功放!)
-    tx_b = 3.54
+    tx_b = 3.92
     ax.scatter([tx_b], [y_top], s=38, color=C_GREEN, zorder=6)
-    ax.plot([tx_b, tx_b], [y_top, 1.24], color=C_GREEN, lw=1.85, zorder=4)
-    _arrow(ax, (tx_b, 1.24), (6.72, 1.24), color=C_GREEN, lw=1.85, ms=11, zorder=4)
+    ax.plot([tx_b, tx_b], [y_top, 1.30], color=C_GREEN, lw=1.85, zorder=4)
+    _arrow(ax, (tx_b, 1.30), (7.06, 1.30), color=C_GREEN, lw=1.85, ms=11, zorder=4)
     ax.text(
-        5.14,
-        1.35,
+        5.50,
+        1.42,
         "T5 / 取点 B（推荐数字环回）",
         ha="center",
         va="bottom",
@@ -1893,9 +1910,9 @@ def fig98_aec_delay_tail_tap() -> plt.Figure:
         color=C_GREEN,
         fontweight="semibold",
     )
-    _card(ax, 7.66, 1.24, 1.84, 0.56, "大延迟对齐补偿", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", radius=0.08)
-    ax.plot([8.59, 9.84], [1.24, 1.24], color=C_GREEN, lw=1.85, zorder=4)
-    _arrow(ax, (9.84, 1.24), (9.84, 1.88), color=C_GREEN, lw=1.85, ms=11, zorder=4)
+    _card(ax, 8.15, 1.30, 2.16, 0.66, "大延迟对齐补偿", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", radius=0.08)
+    ax.plot([9.24, 10.38], [1.30, 1.30], color=C_GREEN, lw=1.85, zorder=4)
+    _arrow(ax, (10.38, 1.30), (10.38, 2.00), color=C_GREEN, lw=1.85, ms=11, zorder=4)
 
     # --- Bottom tier ---
     ax2 = fig.add_subplot(gs[1])
@@ -1919,7 +1936,7 @@ def fig98_aec_delay_tail_tap() -> plt.Figure:
         "系统与声学大延迟\n$\\tau_{\\mathrm{bulk}} \\approx 80\\ \\mathrm{ms}$（纯零死区）",
         ha="center",
         va="center",
-        fontsize=9.3,
+        fontsize=9.5,
         color="#8C530E",
         fontweight="semibold",
     )
@@ -1929,19 +1946,19 @@ def fig98_aec_delay_tail_tap() -> plt.Figure:
         "有效房间冲激尾长 $L_{\\mathrm{tail}} \\approx 130\\ \\mathrm{ms}$",
         ha="center",
         va="center",
-        fontsize=9.3,
+        fontsize=9.5,
         color=C_BLUE,
         fontweight="semibold",
     )
 
-    _arrow(ax2, (0.0, -0.27), (t_tail_end, -0.27), color=C_RED, lw=1.45, style="<->", ms=9, zorder=5)
-    ax2.text(105.0, -0.21, "未对齐：须覆盖 210 ms（前 80 ms 抽头全浪费）", ha="center", va="bottom", fontsize=9.2, color=C_RED, fontweight="semibold")
+    _arrow(ax2, (0.0, -0.29), (t_tail_end, -0.29), color=C_RED, lw=1.45, style="<->", ms=9, zorder=5)
+    ax2.text(105.0, -0.23, "未对齐：须覆盖 210 ms（前 80 ms 抽头全浪费）", ha="center", va="bottom", fontsize=9.5, color=C_RED, fontweight="semibold")
 
-    _arrow(ax2, (t_bulk, -0.58), (t_tail_end, -0.58), color=C_GREEN, lw=1.55, style="<->", ms=9, zorder=5)
-    ax2.text(145.0, -0.52, "先对齐大延迟：仅需 130 ms 有效尾长", ha="center", va="bottom", fontsize=9.2, color=C_GREEN, fontweight="semibold")
+    _arrow(ax2, (t_bulk, -0.62), (t_tail_end, -0.62), color=C_GREEN, lw=1.55, style="<->", ms=9, zorder=5)
+    ax2.text(145.0, -0.56, "先对齐大延迟：仅需 130 ms 有效尾长", ha="center", va="bottom", fontsize=9.5, color=C_GREEN, fontweight="semibold")
 
     ax2.set_xlim(0.0, 230.0)
-    ax2.set_ylim(-0.72, 1.12)
+    ax2.set_ylim(-0.78, 1.16)
     ax2.set_yticks([0.0, 0.5, 1.0])
     ax2.set_xlabel("延迟时间 (ms)")
     ax2.set_ylabel("相对幅度")
@@ -1956,81 +1973,81 @@ def fig98_aec_delay_tail_tap() -> plt.Figure:
 
 
 def fig99_wpe_irls_variance() -> plt.Figure:
-    fig = plt.figure(figsize=(9.2, 4.15))
-    fig.suptitle(r"离线 WPE 交替迭代（IRLS）与时变方差加权 $1/\lambda_{t,f}$", fontsize=FS_SUP, fontweight="semibold", y=0.98)
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.12, 1.14], left=0.02, right=0.98, top=0.85, bottom=0.14, wspace=0.18)
+    fig = plt.figure(figsize=(9.5, 4.35))
+    set_clean_suptitle(fig, r"离线 WPE 交替迭代（IRLS）与时变方差加权 $1/\lambda_{t,f}$", y=0.98)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.16, 1.12], left=0.02, right=0.96, top=0.84, bottom=0.14, wspace=0.18)
 
     # --- Panel (a): 2-step IRLS alternating loop ---
     ax = fig.add_subplot(gs[0])
     ax.set_title("(a) IRLS 两步交替优化闭环", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-1.18, 11.78)
-    ax.set_ylim(0.0, 7.9)
+    ax.set_xlim(-1.42, 12.22)
+    ax.set_ylim(-0.08, 8.15)
     ax.axis("off")
 
-    ax.text(-0.92, 7.34, r"混响输入 $\vec{X}_{t,f}$", ha="left", va="center", fontsize=9.5, color=C_MAIN, fontweight="semibold")
-    _arrow(ax, (2.68, 7.30), (3.58, 6.66), color=C_MAIN, lw=1.4, ms=10.5)
+    ax.text(-1.18, 7.52, r"混响输入 $\vec{X}_{t,f}$", ha="left", va="center", fontsize=9.5, color=C_MAIN, fontweight="semibold")
+    _arrow(ax, (2.48, 7.46), (3.48, 6.82), color=C_MAIN, lw=1.4, ms=10.5)
 
-    # Generously wide cards (w=8.65) so ZH/EN formulas fit cleanly; consistently use \mathbf{G}_f^H
+    # Generously wide cards (w=9.40) so ZH/EN formulas at FS >= 9.5 fit cleanly
     _card(
         ax,
-        5.25,
-        5.55,
-        8.65,
-        2.12,
+        5.30,
+        5.68,
+        9.40,
+        2.28,
         "步骤 1：固定方差 $\\lambda_{t,f}$，求解加权最小二乘\n"
         r"$\mathbf{G}_f = \arg\min_{\mathbf{G}_f}\sum_t \|\vec{X}_{t,f}-\mathbf{G}_f^H\vec{q}_{t,f}\|^2 / \lambda_{t,f}$",
         fc=TINT_BLUE,
         ec=C_BLUE,
         tc=C_MAIN,
-        fontsize=8.8,
+        fontsize=9.5,
         lw=1.35,
         radius=0.14,
-        linespacing=1.75,
+        linespacing=1.65,
     )
 
     _card(
         ax,
-        5.25,
-        2.46,
-        8.65,
-        1.90,
+        5.30,
+        2.50,
+        9.40,
+        2.02,
         "步骤 2：固定滤波 $\\mathbf{G}_f$，更新目标语音方差\n"
         r"$\lambda_{t,f} \leftarrow \max\!\left(\|\vec{E}_{t,f}\|^2 / M,\ \lambda_{\min}\right)$",
         fc=TINT_GREEN,
         ec=C_GREEN,
         tc=C_MAIN,
-        fontsize=8.8,
+        fontsize=9.5,
         lw=1.35,
         radius=0.14,
         linespacing=1.45,
     )
 
-    _arrow(ax, (9.70, 5.18), (9.70, 2.82), color=C_BLUE, lw=1.75, rad=-0.22, ms=11.5)
-    ax.text(11.02, 4.00, "残差\n$\\vec{E}_{t,f}$", ha="center", va="center", fontsize=9.2, color=C_BLUE, fontweight="semibold")
+    _arrow(ax, (10.12, 5.26), (10.12, 2.90), color=C_BLUE, lw=1.75, rad=-0.22, ms=11.5)
+    ax.text(11.38, 4.08, "残差\n$\\vec{E}_{t,f}$", ha="center", va="center", fontsize=9.5, color=C_BLUE, fontweight="semibold")
 
-    _arrow(ax, (0.80, 2.82), (0.80, 5.18), color=C_GREEN, lw=1.75, rad=-0.22, ms=11.5)
-    ax.text(-0.42, 4.00, "迭代\n3–5 轮", ha="center", va="center", fontsize=9.2, color=C_GREEN, fontweight="semibold")
+    _arrow(ax, (0.48, 2.90), (0.48, 5.26), color=C_GREEN, lw=1.75, rad=-0.22, ms=11.5)
+    ax.text(-0.68, 4.08, "迭代\n3–5 轮", ha="center", va="center", fontsize=9.5, color=C_GREEN, fontweight="semibold")
 
-    _arrow(ax, (5.25, 1.48), (5.25, 0.94), color=C_MAIN, lw=1.45, ms=10.5)
+    _arrow(ax, (5.30, 1.46), (5.30, 0.96), color=C_MAIN, lw=1.45, ms=10.5)
     _card(
         ax,
-        5.25,
-        0.50,
-        10.70,
-        0.74,
+        5.30,
+        0.48,
+        11.50,
+        0.82,
         r"收敛输出：$\vec{E}_{t,f} = \vec{X}_{t,f} - \mathbf{G}_f^H\vec{q}_{t,f}$（去混响语音）",
-        fc=C_BG_CARD,
+        fc=AXES_BG,
         ec=C_BORDER,
-        fontsize=9.1,
+        fontsize=9.5,
         lw=1.0,
         radius=0.10,
     )
 
-    # --- Panel (b): Aligned 2-strip view (top: envelope, bottom: 1/lambda) -> zero crossing arrows! ---
-    gs_b = gs[1].subgridspec(2, 1, height_ratios=[0.88, 1.16], hspace=0.14)
+    # --- Panel (b): Aligned 2-strip view (top: envelope, bottom: 1/lambda) ---
+    gs_b = gs[1].subgridspec(2, 1, height_ratios=[0.88, 1.18], hspace=0.14)
     ax_top = fig.add_subplot(gs_b[0])
     ax_bot = fig.add_subplot(gs_b[1], sharex=ax_top)
-    ax_top.set_title(r"(b) 语音包络与逆方差权重 $1/\lambda_{t,f}$ 的互补机制", fontsize=FS_TITLE, pad=6)
+    ax_top.set_title(r"(b) 语音包络与逆方差权重 $1/\lambda_{t,f}$ 的互补机制", fontsize=11.3, x=0.40, pad=6)
 
     t = np.linspace(0.0, 1.0, 320)
     s1 = np.maximum(np.sin(np.pi * (t - 0.08) / 0.16), 0.0)
@@ -2055,10 +2072,10 @@ def fig99_wpe_irls_variance() -> plt.Figure:
         sub.grid(True)
         sub.set_xlim(0.0, 1.0)
 
-    # Top strip: Reverberant speech amplitude envelope + single unified 2-column legend cleanly above curves
+    # Top strip: Reverberant speech amplitude envelope + unified 2-column legend cleanly above curves
     ax_top.fill_between(t, 0.0, env, facecolor="#C7DCF0", alpha=0.58, zorder=2)
     (h_env,) = ax_top.plot(t, env, color=C_BLUE, lw=2.0, label="混响语音幅值包络", zorder=4)
-    ax_top.set_ylim(0.0, 1.46)
+    ax_top.set_ylim(0.0, 1.48)
     ax_top.set_yticks([0.0, 0.5, 1.0])
     ax_top.set_ylabel("幅值包络")
     ax_top.tick_params(axis="x", labelbottom=False)
@@ -2070,60 +2087,60 @@ def fig99_wpe_irls_variance() -> plt.Figure:
     ax_top.legend(
         handles=[h_env, h_inv],
         loc="upper center",
-        bbox_to_anchor=(0.50, 1.01),
+        bbox_to_anchor=(0.50, 1.02),
         ncol=2,
         frameon=True,
-        fontsize=9.0,
+        fontsize=9.2,
         borderpad=0.26,
         columnspacing=0.9,
         handlelength=1.8,
     )
 
-    # Annotate flat cap at 0-0.1 s as lambda_min clamping (cleanly in wide-open pocket BELOW flat segment!)
+    # Annotate flat cap at 0-0.1 s as lambda_min clamping cleanly in lower-left pocket
     ax_bot.annotate(
         r"$\lambda_{\min}$" + "\n限幅",
-        xy=(0.05, 0.87),
-        xytext=(0.05, 0.38),
+        xy=(0.045, 0.87),
+        xytext=(0.02, 0.34),
         fontsize=9.5,
         color=C_MUTED,
         fontweight="semibold",
-        ha="center",
+        ha="left",
         va="center",
         linespacing=1.1,
-        bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.86),
+        bbox=dict(boxstyle="round,pad=0.06", fc=AXES_BG, ec="none", alpha=0.88),
         arrowprops=dict(arrowstyle="->", color=C_MUTED, lw=1.15),
         zorder=7,
     )
 
-    # Route orange annotation cleanly ABOVE the t=0.2 s trough (zero crossing of any curve!)
+    # Route direct-speech and late-reverb callouts cleanly above the trough with generous horizontal spacing
     ax_bot.annotate(
         "强直达段：权重较小\n降低目标抵消风险",
         xy=(0.20, 0.11),
-        xytext=(0.27, 1.04),
+        xytext=(0.35, 1.12),
         fontsize=9.5,
         color=C_BLUE,
         fontweight="semibold",
         ha="center",
         va="bottom",
-        bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.88),
+        bbox=dict(boxstyle="round,pad=0.10", fc=AXES_BG, ec="none", alpha=0.90),
         arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.35),
         zorder=7,
     )
     ax_bot.annotate(
         "晚期混响段：权重增大\n重点拟合混响尾",
         xy=(0.50, 0.83),
-        xytext=(0.76, 1.04),
+        xytext=(0.79, 1.12),
         fontsize=9.5,
         color=C_RED,
         fontweight="semibold",
         ha="center",
         va="bottom",
-        bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.88),
+        bbox=dict(boxstyle="round,pad=0.10", fc=AXES_BG, ec="none", alpha=0.90),
         arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.25),
         zorder=7,
     )
 
-    ax_bot.set_ylim(0.0, 1.54)
+    ax_bot.set_ylim(0.0, 1.70)
     ax_bot.set_yticks([0.0, 0.5, 1.0])
     ax_bot.set_xlabel("时间 (s)")
     ax_bot.set_ylabel(r"逆权重 $1/\lambda$")
@@ -2137,37 +2154,37 @@ def fig99_wpe_irls_variance() -> plt.Figure:
 
 
 def fig100_online_causal_wpe() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.95), gridspec_kw={"width_ratios": [1.06, 1.06]})
-    fig.suptitle("在线因果 RLS-WPE（先预测后更新）与遗忘因子权衡", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.18), gridspec_kw={"width_ratios": [1.14, 1.00]})
+    set_clean_suptitle(fig, "在线因果 RLS-WPE（先预测后更新）与遗忘因子权衡", y=0.98)
 
     # --- Panel (a): Causal sliding-memory RLS flow ---
     ax = axes[0]
     ax.set_title("(a) 因果逐帧流程（零未来前瞻）", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(-0.06, 10.90)
-    ax.set_ylim(0.0, 7.7)
+    ax.set_xlim(-0.12, 11.48)
+    ax.set_ylim(-0.08, 7.90)
     ax.axis("off")
 
-    y_tl = 6.32
-    _card(ax, 2.04, y_tl, 3.92, 1.15, "历史回归窗\n$t-\\Delta-K+1 \\dots t-\\Delta$", fc=TINT_BLUE, ec=C_BLUE, fontsize=9.2, radius=0.09)
-    _card(ax, 5.02, y_tl, 1.78, 1.15, "保护区\n($\\Delta-1$ 帧)", fc=TINT_ORANGE, ec=C_ORANGE, fontsize=9.2, radius=0.09)
-    _card(ax, 6.66, y_tl, 1.24, 1.15, "当前\n帧 $t$", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontweight="semibold", fontsize=9.2, radius=0.09)
-    _card(ax, 9.02, y_tl, 3.20, 1.15, "未来帧 $t+1\\dots$\n（严格不可见）", fc=TINT_GRAY, ec="#9AA2AA", tc=C_MUTED, ls="--", fontsize=9.1, radius=0.09)
+    y_tl = 6.42
+    _card(ax, 2.02, y_tl, 4.08, 1.28, "历史回归窗\n$t-\\Delta-K+1 \\dots t-\\Delta$", fc=TINT_BLUE, ec=C_BLUE, fontsize=9.5, radius=0.09)
+    _card(ax, 5.14, y_tl, 1.88, 1.28, "保护区\n($\\Delta-1$ 帧)", fc=TINT_ORANGE, ec=C_ORANGE, fontsize=9.5, radius=0.09)
+    _card(ax, 6.90, y_tl, 1.34, 1.28, "当前\n帧 $t$", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontweight="semibold", fontsize=9.5, radius=0.09)
+    _card(ax, 9.48, y_tl, 3.48, 1.28, "未来帧 $t+1\\dots$\n（严格不可见）", fc=TINT_GRAY, ec="#9AA2AA", tc=C_MUTED, ls="--", fontsize=9.5, radius=0.09)
 
-    _arrow(ax, (2.02, 5.70), (1.76, 4.35), color=C_BLUE, lw=1.4, ms=10)
-    _arrow(ax, (6.58, 5.70), (2.36, 4.35), color=C_GREEN, lw=1.4, ls="--", ms=10)
+    _arrow(ax, (2.02, 5.74), (1.76, 4.46), color=C_BLUE, lw=1.4, ms=10)
+    _arrow(ax, (6.80, 5.74), (2.42, 4.46), color=C_GREEN, lw=1.4, ls="--", ms=10)
 
-    yc = 3.28
-    _card(ax, 1.82, yc, 3.08, 2.02, "① 先预测\n用旧滤波 $\\mathbf{G}_{t-1}$\n得输出 $\\vec{e}_t$", fc=TINT_BLUE, ec=C_BLUE, fontsize=9.3, radius=0.12)
-    _card(ax, 5.40, yc, 3.08, 2.02, "② 算增益\n由 $\\mathbf{R}_{t-1}^{-1}$ 与 $\\lambda_t$\n求增益 $\\vec{k}_t$", fc=TINT_ORANGE, ec=C_ORANGE, fontsize=9.3, radius=0.12)
-    _card(ax, 8.98, yc, 3.08, 2.02, "③ 后更新\n更新 $\\mathbf{G}_t, \\mathbf{R}_t^{-1}$\n（遗忘因子 $\\alpha$）", fc=TINT_GREEN, ec=C_GREEN, fontsize=9.3, radius=0.12)
+    yc = 3.34
+    _card(ax, 1.82, yc, 3.36, 2.16, "① 先预测\n用旧滤波 $\\mathbf{G}_{t-1}$\n得输出 $\\vec{e}_t$", fc=TINT_BLUE, ec=C_BLUE, fontsize=9.5, radius=0.12)
+    _card(ax, 5.66, yc, 3.36, 2.16, "② 算增益\n由 $\\mathbf{R}_{t-1}^{-1}$ 与 $\\lambda_t$\n求增益 $\\vec{k}_t$", fc=TINT_ORANGE, ec=C_ORANGE, fontsize=9.5, radius=0.12)
+    _card(ax, 9.50, yc, 3.36, 2.16, "③ 后更新\n更新 $\\mathbf{G}_t, \\mathbf{R}_t^{-1}$\n（遗忘因子 $\\alpha$）", fc=TINT_GREEN, ec=C_GREEN, fontsize=9.5, radius=0.12)
 
-    _arrow(ax, (3.38, yc), (3.84, yc), color=C_MAIN, lw=1.55, ms=11)
-    _arrow(ax, (6.96, yc), (7.42, yc), color=C_MAIN, lw=1.55, ms=11)
+    _arrow(ax, (3.52, yc), (3.96, yc), color=C_MAIN, lw=1.55, ms=11)
+    _arrow(ax, (7.36, yc), (7.80, yc), color=C_MAIN, lw=1.55, ms=11)
 
-    ax.plot([8.98, 8.98, 1.82], [2.22, 1.15, 1.15], color=C_MAIN, lw=1.45, zorder=2)
-    _arrow(ax, (1.82, 1.15), (1.82, 2.22), color=C_MAIN, lw=1.45, ms=11, zorder=4)
-    # Generously wide card masking the horizontal return line cleanly
-    _card(ax, 5.40, 1.15, 6.20, 0.72, r"递推至下一帧 $t+1$（仅存历史状态）", fc=C_BG_CARD, ec=C_BORDER, fontsize=9.3, lw=1.0, radius=0.09, zorder=5)
+    ax.plot([9.50, 9.50, 1.82], [2.22, 1.08, 1.08], color=C_MAIN, lw=1.45, zorder=2)
+    _arrow(ax, (1.82, 1.08), (1.82, 2.22), color=C_MAIN, lw=1.45, ms=11, zorder=4)
+    # Generously wide card masking the horizontal return line cleanly for both ZH and EN
+    _card(ax, 5.66, 1.08, 7.60, 0.84, r"递推至下一帧 $t+1$（仅存历史状态）", fc=AXES_BG, ec=C_BORDER, fontsize=9.5, lw=1.0, radius=0.09, zorder=5)
 
     # --- Panel (b): Tracking speed vs steady-state variance for alpha in {0.98, 0.995, 0.999} ---
     ax = axes[1]
@@ -2190,13 +2207,13 @@ def fig100_online_causal_wpe() -> plt.Figure:
         ax.plot(frames, 10.0 * np.log10(err), color=col, lw=2.0, ls=ls, label=lbl, zorder=4)
 
     ax.axvline(t_step, color=C_MAIN, lw=1.15, ls=":", alpha=0.8, zorder=2)
-    ax.text(t_step + 35, 1.25, "第 240 帧：单位突变", ha="left", va="center", fontsize=9.2, color=C_MAIN, fontweight="semibold")
+    ax.text(t_step + 35, 1.25, "第 240 帧：单位突变", ha="left", va="center", fontsize=9.5, color=C_MAIN, fontweight="semibold")
 
     ax.annotate(
         "恢复快，但稳态误差高",
         xy=(480, -14.0),
         xytext=(580, -9.8),
-        fontsize=9.1,
+        fontsize=9.5,
         color=C_RED,
         fontweight="semibold",
         arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.15),
@@ -2205,7 +2222,7 @@ def fig100_online_causal_wpe() -> plt.Figure:
         "稳态最精，但突变收敛慢",
         xy=(1100, -7.2),
         xytext=(920, -2.5),
-        fontsize=9.1,
+        fontsize=9.5,
         color=C_GREEN,
         fontweight="semibold",
         arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.15),
@@ -2216,9 +2233,9 @@ def fig100_online_causal_wpe() -> plt.Figure:
     ax.set_xlabel("帧号 $t$")
     ax.set_ylabel("模型误差功率 (dB)")
     ax.grid(True)
-    ax.legend(loc="lower right", frameon=True, fontsize=9.1, borderpad=0.35)
+    ax.legend(loc="lower right", frameon=True, fontsize=9.5, borderpad=0.35)
 
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.15, wspace=0.17)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.14, wspace=0.16)
     return _finalize(fig)
 
 
@@ -2228,21 +2245,21 @@ def fig100_online_causal_wpe() -> plt.Figure:
 
 
 def fig101_permutation_pit() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.95), gridspec_kw={"width_ratios": [1.02, 1.06]})
-    fig.suptitle("频域盲分离排列模糊与置换不变训练（PIT）", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.18), gridspec_kw={"width_ratios": [1.08, 1.04]})
+    set_clean_suptitle(fig, "频域盲分离排列模糊与置换不变训练（PIT）", y=0.98)
 
     # --- Panel (a): Cross-frequency permutation ambiguity ---
     ax = axes[0]
-    ax.set_title("(a) 频域独立分离导致跨频排列错位", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(0.0, 10.6)
-    ax.set_ylim(0.0, 7.6)
+    ax.set_title("(a) 频域独立分离导致跨频排列错位", fontsize=11.2, x=0.54, pad=5)
+    ax.set_xlim(-0.12, 11.12)
+    ax.set_ylim(-0.08, 7.80)
     ax.axis("off")
 
-    fx = [2.75, 4.95, 7.15, 9.35]
-    y_slot1, y_slot2 = 5.05, 2.75
+    fx = [2.88, 5.20, 7.52, 9.84]
+    y_slot1, y_slot2 = 5.14, 2.82
 
-    ax.text(0.95, y_slot1, "输出槽 1", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold")
-    ax.text(0.95, y_slot2, "输出槽 2", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold")
+    ax.text(0.88, y_slot1, "输出槽 1", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold")
+    ax.text(0.88, y_slot2, "输出槽 2", ha="center", va="center", fontsize=9.8, color=C_MAIN, fontweight="semibold")
 
     bins = [
         ("$f_1$", ("说话人 A", TINT_BLUE, C_BLUE), ("说话人 B", TINT_ORANGE, C_ORANGE)),
@@ -2251,38 +2268,38 @@ def fig101_permutation_pit() -> plt.Figure:
         ("$f_4$", ("说话人 B", TINT_ORANGE, C_ORANGE), ("说话人 A", TINT_BLUE, C_BLUE)),
     ]
     for x, (flbl, top_s, bot_s) in zip(fx, bins):
-        ax.text(x, 6.42, flbl, ha="center", va="center", fontsize=10.6, color=C_MAIN, fontweight="semibold")
-        _card(ax, x, y_slot1, 1.62, 1.24, top_s[0], fc=top_s[1], ec=top_s[2], tc=top_s[2], fontsize=9.4, fontweight="semibold", radius=0.10)
-        _card(ax, x, y_slot2, 1.62, 1.24, bot_s[0], fc=bot_s[1], ec=bot_s[2], tc=bot_s[2], fontsize=9.4, fontweight="semibold", radius=0.10)
+        ax.text(x, 6.52, flbl, ha="center", va="center", fontsize=10.6, color=C_MAIN, fontweight="semibold")
+        _card(ax, x, y_slot1, 1.90, 1.28, top_s[0], fc=top_s[1], ec=top_s[2], tc=top_s[2], fontsize=9.5, fontweight="semibold", radius=0.10)
+        _card(ax, x, y_slot2, 1.90, 1.28, bot_s[0], fc=bot_s[1], ec=bot_s[2], tc=bot_s[2], fontsize=9.5, fontweight="semibold", radius=0.10)
 
     for i in range(3):
-        xL = fx[i] + 0.83
-        xR = fx[i + 1] - 0.83
-        _arrow(ax, (xL, y_slot1 - 0.25), (xR, y_slot2 + 0.25), color=C_RED, lw=1.3, ms=9, zorder=5)
-        _arrow(ax, (xL, y_slot2 + 0.25), (xR, y_slot1 - 0.25), color=C_RED, lw=1.3, ms=9, zorder=5)
+        xL = fx[i] + 0.97
+        xR = fx[i + 1] - 0.97
+        _arrow(ax, (xL, y_slot1 - 0.26), (xR, y_slot2 + 0.26), color=C_RED, lw=1.3, ms=9, zorder=5)
+        _arrow(ax, (xL, y_slot2 + 0.26), (xR, y_slot1 - 0.26), color=C_RED, lw=1.3, ms=9, zorder=5)
 
-    ax.text(6.05, 6.98, "相邻频点槽位随机互换！", ha="center", va="center", fontsize=9.6, color=C_RED, fontweight="semibold")
+    ax.text(6.36, 7.12, "相邻频点槽位随机互换！", ha="center", va="center", fontsize=9.6, color=C_RED, fontweight="semibold")
 
     _card(
         ax,
-        5.30,
+        5.50,
         0.92,
-        10.0,
-        1.04,
+        10.96,
+        1.14,
         "各频点虽已分开，但直接逆 STFT 会把 A、B 声音重新混在一起",
         fc=TINT_RED,
         ec="#E0B4A6",
         tc=C_MAIN,
-        fontsize=9.4,
+        fontsize=9.5,
         lw=1.0,
         radius=0.10,
     )
 
     # --- Panel (b): 2-talker PIT bipartite matching ---
     ax = axes[1]
-    ax.set_title("(b) 两说话人 PIT 二部图匹配（择优最小损失）", fontsize=FS_TITLE, pad=5)
-    ax.set_xlim(0.0, 10.4)
-    ax.set_ylim(0.0, 7.6)
+    ax.set_title("(b) 两说话人 PIT 二部图匹配（择优最小损失）", fontsize=11.2, pad=5)
+    ax.set_xlim(-0.10, 10.60)
+    ax.set_ylim(-0.08, 7.80)
     ax.axis("off")
 
     def _draw_pit_card(x_center: float, title: str, chosen: bool) -> None:
@@ -2290,11 +2307,11 @@ def fig101_permutation_pit() -> plt.Figure:
         ec = C_GREEN if chosen else "#A8A298"
         ls = "-" if chosen else "--"
         tc_head = C_GREEN if chosen else C_RED
-        _card(ax, x_center, 4.55, 4.75, 4.95, "", fc=fc, ec=ec, lw=1.55 if chosen else 1.2, ls=ls, radius=0.14, zorder=1)
-        ax.text(x_center, 6.62, title, ha="center", va="center", fontsize=10.0, color=tc_head, fontweight="semibold", zorder=3)
+        _card(ax, x_center, 4.64, 4.90, 5.05, "", fc=fc, ec=ec, lw=1.55 if chosen else 1.2, ls=ls, radius=0.14, zorder=1)
+        ax.text(x_center, 6.76, title, ha="center", va="center", fontsize=10.0, color=tc_head, fontweight="semibold", zorder=3)
 
-        xL, xR = x_center - 1.62, x_center + 1.62
-        y1, y2 = 5.45, 3.55
+        xL, xR = x_center - 1.66, x_center + 1.66
+        y1, y2 = 5.56, 3.62
 
         for xn, yn, lbl, col in (
             (xL, y1, r"$\hat{s}_1$", C_BLUE),
@@ -2302,7 +2319,7 @@ def fig101_permutation_pit() -> plt.Figure:
             (xR, y1, r"$s_1$", C_BLUE),
             (xR, y2, r"$s_2$", C_ORANGE),
         ):
-            ax.add_patch(Circle((xn, yn), 0.42, facecolor="white", edgecolor=col, lw=1.6, zorder=4))
+            ax.add_patch(Circle((xn, yn), 0.42, facecolor=AXES_BG, edgecolor=col, lw=1.6, zorder=4))
             ax.text(xn, yn, lbl, ha="center", va="center", fontsize=10.2, color=col, fontweight="semibold", zorder=5)
 
         if chosen:
@@ -2310,7 +2327,7 @@ def fig101_permutation_pit() -> plt.Figure:
             _arrow(ax, (xL + 0.44, y2), (xR - 0.44, y2), color=C_GREEN, lw=1.9, style="<->", ms=10, zorder=4)
             ax.text(x_center, y1 + 0.20, "0.12", ha="center", va="bottom", fontsize=9.8, color=C_GREEN, fontweight="semibold")
             ax.text(x_center, y2 + 0.20, "0.15", ha="center", va="bottom", fontsize=9.8, color=C_GREEN, fontweight="semibold")
-            _card(ax, x_center, 2.55, 3.80, 0.64, "总损失 = 0.27（选中）", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.09)
+            _card(ax, x_center, 2.60, 4.10, 0.70, "总损失 = 0.27（选中）", fc=AXES_BG, ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.2, radius=0.09)
         else:
             p1_a, p1_b = (xL + 0.36, y1 - 0.24), (xR - 0.36, y2 + 0.24)
             p2_a, p2_b = (xL + 0.36, y2 + 0.24), (xR - 0.36, y1 - 0.24)
@@ -2331,7 +2348,7 @@ def fig101_permutation_pit() -> plt.Figure:
                 fontsize=9.5,
                 color=C_RED,
                 fontweight="semibold",
-                bbox=dict(boxstyle="round,pad=0.09", fc="white", ec=C_RED, lw=0.75, alpha=0.96),
+                bbox=dict(boxstyle="round,pad=0.09", fc=AXES_BG, ec=C_RED, lw=0.75, alpha=0.96),
                 zorder=6,
             )
             ax.text(
@@ -2343,29 +2360,29 @@ def fig101_permutation_pit() -> plt.Figure:
                 fontsize=9.5,
                 color=C_RED,
                 fontweight="semibold",
-                bbox=dict(boxstyle="round,pad=0.09", fc="white", ec=C_RED, lw=0.75, alpha=0.96),
+                bbox=dict(boxstyle="round,pad=0.09", fc=AXES_BG, ec=C_RED, lw=0.75, alpha=0.96),
                 zorder=6,
             )
-            _card(ax, x_center, 2.55, 3.80, 0.64, "总损失 = 2.75（舍弃）", fc="white", ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.1, ls="--", radius=0.09)
+            _card(ax, x_center, 2.60, 4.10, 0.70, "总损失 = 2.75（舍弃）", fc=AXES_BG, ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.1, ls="--", radius=0.09)
 
-    _draw_pit_card(2.60, r"候选排列 $\pi_1$（直连）", chosen=True)
-    _draw_pit_card(7.80, r"候选排列 $\pi_2$（交叉）", chosen=False)
+    _draw_pit_card(2.58, r"候选排列 $\pi_1$（直连）", chosen=True)
+    _draw_pit_card(7.92, r"候选排列 $\pi_2$（交叉）", chosen=False)
 
     _card(
         ax,
-        5.20,
+        5.25,
         0.92,
-        10.0,
-        1.04,
+        10.35,
+        1.14,
         r"PIT 损失：$\mathcal{L}_{\mathrm{PIT}} = \min_{\pi \in \mathcal{S}_2}\sum_{n=1}^{2}\mathcal{L}(\hat{s}_n,\,s_{\pi(n)}) = \min(0.27,\ 2.75) = 0.27$",
-        fc=C_BG_CARD,
+        fc=AXES_BG,
         ec=C_BORDER,
         fontsize=9.5,
         lw=1.0,
         radius=0.10,
     )
 
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.85, bottom=0.04, wspace=0.05)
+    fig.subplots_adjust(left=0.04, right=0.98, top=0.84, bottom=0.04, wspace=0.06)
     return _finalize(fig)
 
 
@@ -2391,37 +2408,12 @@ FIGURES: list[tuple[str, Callable[[], plt.Figure]]] = [
 FIGURE_FUNCS: list[tuple[str, Callable[[], plt.Figure]]] = FIGURES
 
 
-def _optimize_png_palette(path: Path, metadata: dict[str, str], dpi: int = 150) -> None:
-    """Losslessly quantize flat academic diagrams to 256-color PNG with full metadata."""
-    from PIL import Image, PngImagePlugin
-
-    with Image.open(path) as img:
-        rgb = img.convert("RGB")
-        quantized = rgb.quantize(
-            colors=256,
-            method=Image.Quantize.FASTOCTREE,
-            dither=Image.Dither.NONE,
-        )
-    pnginfo = PngImagePlugin.PngInfo()
-    for key, val in metadata.items():
-        pnginfo.add_text(str(key), str(val))
-    quantized.save(
-        path,
-        format="PNG",
-        pnginfo=pnginfo,
-        dpi=(dpi, dpi),
-        optimize=True,
-        compress_level=9,
-    )
-
-
 def save_all(out_dir: Path | None = None, dpi: int = 150) -> list[Path]:
     """Render and save all 14 conceptual diagrams in Part 1."""
     apply_style()
-    target_dir = Path(out_dir) if out_dir is not None else Path(__file__).resolve().parent.parent / "figures"
+    target_dir = Path(out_dir) if out_dir is not None else ROOT / "figures"
     target_dir.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-    unpatched_savefig = matplotlib.figure.Figure.savefig.__module__ == "matplotlib.figure"
     saved: list[Path] = []
     for filename, builder in FIGURES:
         fig = builder()
@@ -2431,19 +2423,16 @@ def save_all(out_dir: Path | None = None, dpi: int = 150) -> list[Path]:
             "SourceScript": "scripts/concept_figures_part1.py",
             "SourceScriptDigest": digest,
         }
-        fig.savefig(
+        save_book_figure(
+            fig,
             dest,
             dpi=dpi,
-            bbox_inches="tight",
-            facecolor="white",
+            quantize=True,
             metadata=metadata,
-            pil_kwargs={"optimize": True, "compress_level": 9},
+            facecolor=PAPER_BG,
+            close=True,
         )
-        if unpatched_savefig:
-            _optimize_png_palette(dest, metadata, dpi=dpi)
-        os.chmod(dest, 0o644)
-        plt.close(fig)
-        size_kib = dest.stat().st_size / 1024.0
+        size_kib = dest.stat().st_size / 1024.0 if dest.exists() else 0.0
         print(f"  {filename:42s}  {size_kib:6.1f} KiB")
         saved.append(dest)
     return saved

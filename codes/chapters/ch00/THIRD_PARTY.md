@@ -159,6 +159,17 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 
 首页另在 `assets/readme/cases/locata/` 发布 4 个 LOCATA 实录摘录及派生 WAV，按 Open Data Commons Attribution 1.0 保留独立署名、处理说明和摘要；见[案例说明](../../../assets/readme/cases/locata/NOTICE.txt)及[案例清单](../../../assets/readme/cases/locata/MANIFEST.json)。这组首页试听与第 2 章 DEMAND 目录分开保存。
 
+真实音频听诊台（`assets/real_audio_clinic/`）采用独立目录隔离保存，与本仓库原创 MIT 代码、CC BY-NC-SA 4.0 教材正文、第 2 章 DEMAND（CC BY-SA 3.0）以及首页 LOCATA（ODC-By 1.0）分开管理。多 GB 原始上游归档仅由[`scripts/fetch_real_audio_sources.py`](../../../scripts/fetch_real_audio_sources.py)按需缓存于仓库外部（默认 `/tmp/masp_real_audio_cache`），不提交进 Git；该目录选用的四类公开声学来源均采用宽松或仅署名许可（无 ShareAlike 条款），并随目录附带完整许可全文（[`LICENSE-APACHE-2.0.txt`](../../../assets/real_audio_clinic/LICENSE-APACHE-2.0.txt) 与 [`LICENSE-CC-BY-4.0.txt`](../../../assets/real_audio_clinic/LICENSE-CC-BY-4.0.txt)）：
+
+| 数据来源 | 听诊台用途与选取范围 | 数据许可 | 署名 |
+|---|---|---|---|
+| **AISHELL-3**（OpenSLR SLR93 / HuggingFace `AISHELL/AISHELL-3`） | 中文普通话真实语音（2 男 2 女共 4 句，44.1 kHz，固定提交 `f20d5db4a31fe779ef07bb1af4ea92da5c786622`） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Beijing Shell Shell Technology Co., Ltd. |
+| **LibriSpeech `test-clean`**（OpenSLR SLR12） | 英文真实语音（2 男 2 女共 4 句，16 kHz） | CC BY 4.0（见 `LICENSE-CC-BY-4.0.txt`） | Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur |
+| **OpenSLR SLR28 `RIRS_NOISES`** | 3 组 REVERB 2014 真实 8 通道房间 RIR、1 组 8 通道各向同性房间噪声及 3 组真实点源噪声（经 HTTP Range 定向提取） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur |
+| **SADIE II Subject D2（KU100 仿真人头）**（Zenodo 12092466） | 5 个水平面实测双耳 HRIR（0°、30°、60°、300°、330°，经 HTTP Range 定向提取） | Apache-2.0（见 `LICENSE-APACHE-2.0.txt`） | Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney（University of York） |
+
+以上公开声学来源的原有许可条款在独立目录内保持不变，既不表示原作者认可本教程的处理输出，也不改变本仓库原创软件（MIT）与原创正文（CC BY-NC-SA 4.0）的双许可边界。
+
 ## 不能混同的许可范围
 
 - **MetaAF**：已取得 `metaaf/` 核心、`zoo/aec/`、`zoo/wpe/` 及所选公共依赖和许可。核心为 University of Illinois/NCSA；任务配方另受其 [Adobe Research License](https://github.com/adobe-research/MetaAF/blob/56c4665bdc51c2e0595a7c0cd9b1266408adceff/zoo/LICENSE) 约束，限非商业研究、教学与测试，不能由核心许可推定 zoo 可用于商业产品。核心里的 `optimizer_rls.py` 是通用更新器；AEC 与 WPE 配方的源码已取得，但未加载权重、训练或执行完整网络推理。受控原函数诊断另见增强研究 W09/W11。

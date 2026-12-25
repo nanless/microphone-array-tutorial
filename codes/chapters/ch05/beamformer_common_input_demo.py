@@ -112,9 +112,38 @@ def run_experiment() -> dict:
     }
 
 
-def main() -> None:
-    print(json.dumps(run_experiment(), ensure_ascii=False, indent=2))
+def _summary_payload() -> dict:
+    raw = run_experiment()
+    return {
+        row["method"]: {
+            "true_target_gain_db": row["true_target_gain_db"],
+            "interferer_response_abs": row["interferer_response_abs"],
+            "white_noise_gain_db": row["white_noise_gain_db"],
+            "true_target_output_sinr_db": row["true_target_output_sinr_db"],
+        }
+        for row in raw["results"]
+    }
+
+
+DEMO_CASES = {
+    "DSB": ("延迟求和波束形成（DSB）", "Delay-and-Sum Beamformer (DSB)", lambda: _summary_payload()["DSB"]),
+    "MVDR": ("无加载最小方差无失真响应（MVDR）", "Unloaded MVDR Beamformer", lambda: _summary_payload()["MVDR"]),
+    "MVDR_loaded": ("对角加载 MVDR（α_dl=1.0）", "Diagonally Loaded MVDR (alpha_dl=1.0)", lambda: _summary_payload()["MVDR_loaded"]),
+    "LCMV": ("线性约束最小方差（LCMV 零陷干扰）", "LCMV Beamformer with Interferer Null", lambda: _summary_payload()["LCMV"]),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    import sys
+
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--json" in argv and "--list" not in argv and "--exercise" not in argv:
+        print(json.dumps(run_experiment(), ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    return run_chapter_cli("第 5 章（同输入 DSB/MVDR/LCMV 对比演示）", DEMO_CASES, _summary_payload, argv)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

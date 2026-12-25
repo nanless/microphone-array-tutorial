@@ -132,7 +132,7 @@ class AecFiguresTest(unittest.TestCase):
             figure33 = figures["fig33_aec_four_methods.png"]
             self.assertEqual(len(figure33.axes), 3)
             self.assertEqual(figure33.axes[0].get_ylabel(), "归一化份额 g（无量纲）")
-            self.assertEqual(figure33.axes[1].get_ylabel(), "P 元素（本例无量纲）")
+            self.assertEqual(figure33.axes[1].get_ylabel(), "抽头权重 $w_1$")
             self.assertEqual(figure33.axes[2].get_ylabel(), "K，X=1（无量纲）")
 
             figure34 = figures["fig34_aec_pbfdaf_flow.png"]

@@ -1,0 +1,475 @@
+{
+  "courseHome": {
+    "modeNotes": {
+      "mvdr": "当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。",
+      "left": "延迟求和补齐 A 的到达时差（M1→M4），再将四路平均。输出仍含有一部分 B。白噪声增益为 6.02 dB。",
+      "right": "延迟求和改为对准 +30° 的 B（M4→M3→M2→M1）。A 在各路仍有时差，衰减多少取决于频率。"
+    },
+    "scanLabels": {
+      "a": "A · 估计 35°，实测 34.4°",
+      "b": "B · 估计 16°，实测 18.5°"
+    },
+    "seekStatus": {
+      "seeking": "准备跳到 {time} 秒…",
+      "allReached": "已同步定位到 {time} 秒。点击任一路的播放按钮即可试听。",
+      "partialReached": "{names}未能跳到 {time} 秒。可试听已定位的录音，或再次点跳转重试。",
+      "noneReached": "无法跳到 {time} 秒。再次点跳转可重试，也可使用播放器手动定位。",
+      "listSeparator": "、"
+    }
+  },
+  "siteUi": {
+    "topbar": {
+      "searchBtn": "检索",
+      "searchShortcut": "⌘K",
+      "searchAria": "打开全书检索（⌘K 或 /）",
+      "conventionsBtn": "高危约定",
+      "conventionsAria": "打开高危符号与口径防撞抽屉",
+      "trackBtn": "阅读轨道",
+      "trackAria": "切换阅读轨道模式",
+      "navToggle": "目录",
+      "tocToggle": "本页导览",
+      "langSwitchLabel": "English",
+      "skipToContent": "跳到正文"
+    },
+    "rightRail": {
+      "title": "本页导览",
+      "progressLabel": "阅读进度",
+      "progressValue": "{percent}%",
+      "backToTop": "回到顶部",
+      "chapterProgress": "本章练习 {done} / {total}",
+      "emptyToc": "本页无二级节标题"
+    },
+    "search": {
+      "dialogTitle": "全书即时检索",
+      "placeholder": "输入章节、公式号、符号、术语或练习号（如 MVDR、E05-03、式 2-1）…",
+      "clearBtn": "清空",
+      "closeBtn": "关闭",
+      "resultCount": "共找到 {count} 条结果",
+      "emptyPrompt": "输入关键词或点击下方分类胶囊筛选全书内容",
+      "noResults": "未找到与“{query}”匹配的内容，可切换分类或精简关键词重试。",
+      "loading": "正在加载检索索引…",
+      "loadError": "检索索引加载失败，请刷新页面或通过本地静态服务打开。",
+      "filters": {
+        "all": "全部",
+        "chapter": "章节小节",
+        "equation": "核心公式",
+        "symbol": "符号约定",
+        "term": "术语词条",
+        "exercise": "计算练习",
+        "figure": "编号插图",
+        "audio": "配套音频"
+      },
+      "shortcuts": {
+        "navigate": "↑↓ 选择",
+        "open": "↵ 跳转",
+        "close": "Esc 关闭",
+        "focus": "⌘K / 打开"
+      }
+    },
+    "glossaryCard": {
+      "ariaLabel": "术语与符号悬浮速查卡",
+      "symbolTag": "符号",
+      "termTag": "术语",
+      "conventionTag": "约定",
+      "goToDefinition": "查看完整定义 →",
+      "openConventions": "打开防撞抽屉",
+      "pinBtn": "固定卡片",
+      "unpinBtn": "取消固定",
+      "closeBtn": "关闭"
+    },
+    "conventionsDrawer": {
+      "title": "高危约定防撞抽屉",
+      "subtitle": "推导公式与编写代码前先核对正负号、张量轴序、共轭位置与评价口径",
+      "closeBtn": "关闭抽屉",
+      "appendixLink": "阅读附录 A 完整速查 →",
+      "tabs": {
+        "fourierSteering": "傅里叶与导向符号",
+        "notationAxes": "N1–N7 与张量轴序",
+        "conjugateUnits": "共轭与量纲",
+        "taskMetrics": "AEC / WPE / 分离口径"
+      }
+    },
+    "readingTrack": {
+      "label": "阅读轨道",
+      "modes": {
+        "full": "完整全本",
+        "core": "核心主干",
+        "advanced": "进阶高亮"
+      },
+      "modeDescriptions": {
+        "full": "按原书顺序完整展示全部基础与进阶内容",
+        "core": "折叠 [★★ 进阶] 模块，聚焦主线物理直觉与核心推导",
+        "advanced": "高亮标出进阶推导、扩展专题与深水细节"
+      },
+      "collapsedBanner": "已折叠进阶模块：{title}",
+      "expandBlock": "展开此节",
+      "collapseBlock": "重新折叠",
+      "collapsedCount": "本页已折叠 {count} 处进阶内容",
+      "advancedBadge": "进阶选读"
+    },
+    "exercises": {
+      "showAnswer": "展开参考答案",
+      "hideAnswer": "收起参考答案",
+      "expandAll": "展开本章全部答案",
+      "collapseAll": "收起本章全部答案",
+      "markDone": "标记已复算",
+      "markedDone": "已完成复算",
+      "progressSummary": "全书练习打卡：{done} / {total}（{percent}%）",
+      "chapterSummary": "本章练习：{done} / {total}",
+      "resetConfirm": "确认清空当前页面的练习打卡记录？",
+      "resetBtn": "重置打卡",
+      "copyCmd": "复制复算命令"
+    },
+    "codeBlock": {
+      "copy": "复制代码",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "viewSource": "原地查看源码",
+      "hideSource": "收起源码",
+      "openGithub": "在 GitHub 打开",
+      "loadingSource": "正在读取源码…",
+      "sourceError": "无法原地加载源码，请点击外部链接查看。",
+      "lineCount": "共 {count} 行",
+      "wrapToggle": "自动换行"
+    },
+    "lightbox": {
+      "dialogAria": "插图放大查看器",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "resetZoom": "重置比例",
+      "fitWidth": "适应窗口",
+      "prevFigure": "上一张图",
+      "nextFigure": "下一张图",
+      "openRaw": "新窗口打开原图",
+      "close": "关闭",
+      "counter": "{current} / {total}",
+      "zoomPercent": "{percent}%",
+      "hint": "滚轮缩放 · 拖拽平移 · ←/→ 切图 · Esc 关闭"
+    },
+    "audioStage": {
+      "play": "播放",
+      "pause": "暂停",
+      "stop": "停止",
+      "loop": "循环",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "volumeAria": "音量调节",
+      "timeDisplay": "{current} / {duration}",
+      "viewWaveform": "波形",
+      "viewSpectrogram": "语谱图",
+      "viewSplit": "波形 + 语谱",
+      "abCompare": "A/B 同步对比",
+      "switchTrack": "切换音轨",
+      "blindMode": "盲听 A/B",
+      "blindReveal": "揭晓音轨名称",
+      "blindHide": "重新隐藏名称",
+      "blindReshuffle": "重新洗牌",
+      "blindTrackLabel": "候选 {slot}",
+      "channelLabel": "声道",
+      "channelMix": "混合 / 全通道",
+      "channelLeft": "左声道 (Ch 1)",
+      "channelRight": "右声道 (Ch 2)",
+      "channelSingle": "通道 {index}",
+      "playbackRate": "倍速",
+      "fileProtocolNotice": "当前通过 file:// 直接打开，浏览器安全策略限制 Web Audio 波形与语谱解码，已降级为原生播放器。若需体验波形图、语谱图与无缝同步切轨，请用本地静态服务打开（例如 python -m http.server）。",
+      "decodeError": "音频解码失败，已回退为原生播放器。",
+      "loadingAudio": "正在解码音频并绘制频谱…",
+      "gainSyncNote": "同组音轨共用显式固定导出增益，可直接对比响度与残余干扰。"
+    }
+  },
+  "conventions": {
+    "fourierSteering": {
+      "id": "fourierSteering",
+      "title": "傅里叶与导向符号",
+      "summary": "全书统一采用信号处理前向傅里叶核与麦 1 原点平面波约定，避免与物理声学简谐时间因子反转。",
+      "items": [
+        {
+          "label": "前向傅里叶核与时移相位",
+          "formula": "X(f) = ∫ x(t) e^(−j2πft) dt,  s(t − τ) ↔ e^(−j2πfτ) S(f)",
+          "rule": "前向核取负指数、逆变换合成核取正指数；晚到（τ > 0）对应负相位滞后。",
+          "pitfall": "物理声学专著常取 e^(−jωt) 简谐时间因子，其延迟与导向矢量指数正负号与本书相反。",
+          "refHref": "02_basics-signal-model.html#sec-2-3-2",
+          "refLabel": "§2.3.2"
+        },
+        {
+          "label": "阵列参考系与有向 TDOA",
+          "formula": "τ_m1 = t_m − t_1 = −(r_m − r_1)^⊤ u(θ) / c",
+          "rule": "麦 1 位于原点，麦 2 位于 +x；0° 为 +y 正横方向，正角顺时针偏向麦 2；u(θ) 指向声源，波传播方向为 −u。",
+          "pitfall": "θ > 0° 时麦 2 更靠近声源而先到，故 τ_21 < 0、τ_12 > 0；从阵列轴线起算角度的文献相差 90°（cos 与 sin 互换）。",
+          "refHref": "02_basics-signal-model.html#sec-2-1-1",
+          "refLabel": "§2.1.1"
+        },
+        {
+          "label": "远场平面波导向矢量",
+          "formula": "a_m(f, θ) = e^(−j2πf τ_m1) = e^(+jκ (r_m − r_1)^⊤ u(θ)),  a_1 = 1",
+          "rule": "波数 κ = 2πf / c（rad/m），导向矢量无量纲，等幅远场下 ||a||_2^2 = M。",
+          "pitfall": "将 τ_m1 误写为 +(r_m − r_1)^⊤ u / c 会让波束指向左右镜像翻转。",
+          "refHref": "02_basics-signal-model.html#sec-2-3-3",
+          "refLabel": "§2.3.3"
+        },
+        {
+          "label": "DFT 单双边频轴与负频率",
+          "formula": "f_k = k f_s / N (0 ≤ k < ⌈N/2⌉),  (k − N) f_s / N (⌈N/2⌉ ≤ k < N)",
+          "rule": "单边谱取 0 ≤ k ≤ ⌊N/2⌋；完整 N 点 DFT 后半区与 NumPy fftfreq 一致表示负频率。",
+          "pitfall": "不要把完整 DFT 末尾下标（如 k = N − 1）误读为接近 +f_s 的高频，也不要将无量纲下标 k 直接代入 e^(−j2πfτ)。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-1",
+          "refLabel": "§16.1 式(16-1)"
+        },
+        {
+          "label": "球谐与 AmbiX / FOA 坐标换算",
+          "formula": "α = π/2 − θ,  ϑ = π/2 − φ_el;  AmbiX: +x 前, +y 左, +z 上",
+          "rule": "对接球谐基函数或 AmbiX/FOA（ACN 序 [W, Y, Z, X]^⊤）前，须先将本书 (θ, φ_el) 换算到目标坐标系。",
+          "pitfall": "直接把本书正横 0° 顺时针方位角代入逆时针 +x 起算的球谐或开源库接口，会导致方位错位 90° 并镜像。",
+          "refHref": "14_spatial-wearable-arrays.html#sec-14-2",
+          "refLabel": "§14.2"
+        }
+      ]
+    },
+    "notationAxes": {
+      "id": "notationAxes",
+      "title": "N1–N7 与张量轴序",
+      "summary": "跨章消歧规范 N1–N7 固定记号分工；调用教学代码前先核对 (C, F, T) 与 (F, C, T) 轴序。",
+      "items": [
+        {
+          "label": "N1 阵元索引与 N2 噪声协方差",
+          "formula": "m = 1,…,M (默认 1-based);  v_m[n], R_vv (底噪) vs R_nn (总干扰加噪)",
+          "rule": "仅几何级数、DFT、UCA 与第 3 章坐标/协同阵显式声明 0-based；时域加性噪声恒记 v_m[n]，有限快拍估计算符加帽 R̂_xx。",
+          "pitfall": "勿用 n_m[n] 造成噪声与采样下标 n 冲突；勿混淆传感器白噪 R_vv、总噪声干扰 R_nn 与标量互相关 R_x1x2(τ)。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-1",
+          "refLabel": "§16.1 N1–N2"
+        },
+        {
+          "label": "N3 矩阵乘积与按列拉直",
+          "formula": "⊙ (Hadamard 逐元素) · ⋄ (按列 Khatri–Rao) · ⊗ (Kronecker)",
+          "rule": "vec(A diag(q) A^H) = (A* ⋄ A) q；所有 vec(·) 在 NumPy 中显式使用 ravel(order='F')。",
+          "pitfall": "NumPy 默认 C 序（按行）展平会颠倒复厄米矩阵非对角共轭项，破坏 Roth 引理与 CMF/协同阵字典。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-2",
+          "refLabel": "§16.3.2"
+        },
+        {
+          "label": "N4 残余噪声谱与 N6 对角加载",
+          "formula": "λ̂_d (残余噪声谱);  R + εI (绝对) vs R + α_dl σ̄² I (相对)",
+          "rule": "绝对加载 ε 与协方差同量纲；相对加载 α_dl 无量纲（σ̄² = tr(R)/M），输入整体缩放时权重与条件数不变。",
+          "pitfall": "不再使用裸 α 表示对角加载；静音帧 tr(R) = 0 时相对加载仍须配正底限，切勿把无量纲 rcond 当加性岭参数 δ。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-3",
+          "refLabel": "§16.3.3"
+        },
+        {
+          "label": "N5 STFT 下标与 N7 频率记号",
+          "formula": "X_m[k, ℓ];  f (Hz),  ω = 2πf (rad/s),  Ω_d = 2πf / f_s (rad/sample)",
+          "rule": "数学公式主记号频点 k 在前、帧 ℓ 在后；虚数单位正体 j，实转置 ^⊤，共轭转置 ^H，期望 E[·]。",
+          "pitfall": "不要用采样下标 n 兼作 STFT 帧号；区分连续模拟角频率 ω 与离散数字角频率 Ω_d。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-1",
+          "refLabel": "§16.1 N5/N7"
+        },
+        {
+          "label": "代码张量维序防撞表",
+          "formula": "conventions.py: (C, F, T)  ↔  WPE/BSS: (F, C, T);  a, w: (F, C);  R: (F, C, C)",
+          "rule": "基础 STFT 输出通道在前 (C, F, T)；第 7 章 WPE 与第 8 章分离接口期望频点在前 (F, C, T)，交界处显式 swapaxes(0, 1)。",
+          "pitfall": "轴序未转换直接传入会静默把麦克风通道维当成频率维，尤其在数值恰好可广播时难以察觉。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-1",
+          "refLabel": "§16.1 维序表"
+        }
+      ]
+    },
+    "conjugateUnits": {
+      "id": "conjugateUnits",
+      "title": "共轭与量纲",
+      "summary": "复数内积、互相关、LCMV 约束、分贝参考基准与科学计算库默认行为是最常见的静默错误源。",
+      "items": [
+        {
+          "label": "复内积、互相关与 Wirtinger 梯度",
+          "formula": "||x||_2^2 = x^H x;  R_12[q] = Σ x_1[n] x_2*[n − q];  ∂(w^H R w)/∂w* = Rw",
+          "rule": "离散互相关对第二路取共轭（与 scipy.signal.correlate 一致），第 1 路晚到 q > 0 时主峰落在正滞后 q。",
+          "pitfall": "复向量求模方或外积误用普通转置会算出非物理负能量；手写复相关漏掉共轭会让峰值实虚部抵消归零。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-2",
+          "refLabel": "§16.3.2 式(16-2)"
+        },
+        {
+          "label": "LCMV 约束共轭与奇异协方差伪逆",
+          "formula": "w^H c_k = g_k ⇔ C^H w = f (f_k = g_k*);  w_MVDR ≠ R^+ a / (a^H R^+ a)",
+          "rule": "指定复响应 g_k 写入 C^H w = f 时须取共轭 f_k = g_k*；协方差奇异时应走对角加载极限 ε → 0^+。",
+          "pitfall": "若目标导向在奇异 R 的零空间有非零投影，直接用 Moore–Penrose 伪逆 R^+ 会抹除零空间方向，给出与真 MVDR 相悖的解。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-3",
+          "refLabel": "§16.3.3 / E16-05"
+        },
+        {
+          "label": "分贝系数与参考基准后缀",
+          "formula": "功率比 10 log10(P_2/P_1),  幅度比 20 log10(|A_2|/|A_1|);  p_ref = 20 μPa",
+          "rule": "显式保留 dB SPL、dBFS（≤ 0）、dBA 与 dBm 后缀；仅在同阻抗下功率比与幅度平方比分贝一致。",
+          "pitfall": "未经灵敏度标定的数字幅值不可标为 dB SPL 或 Pa²；芯片手册 A 计权 dBA 底噪不可与线性未计权 dB SPL 直接相减。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-1",
+          "refLabel": "§16.3.1"
+        },
+        {
+          "label": "eigh、lstsq 与 sinc 接口陷阱",
+          "formula": "sinc(x) = sin(πx) / (πx);  先验 ||R̂ − R̂^H||_F 再调 eigh",
+          "rule": "三维弥散场相干矩阵为 sinc(2fd_ij/c)，二维水平面为 J_0(2πfd_ij/c)；最小二乘残差须显式计算 ||Ax̂ − b||_2。",
+          "pitfall": "np.linalg.eigh 默认仅读半三角且不报错；np.linalg.lstsq 秩亏时返回空 residuals=[] 不代表零误差；切勿混淆未归一化 sin(x)/x。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-4",
+          "refLabel": "§16.3.4"
+        },
+        {
+          "label": "空间白化与分块卷积防混叠",
+          "formula": "W = L^(−1) 须同乘 A 与 b;  分块 FFT 长度 N ≥ B + L_h − 1",
+          "rule": "Cholesky 空间白化同步变换噪声与导向模型；重叠相加/保留按块长 B 与滤波器长 L_h 留足线性卷积长度。",
+          "pitfall": "只白化观测而漏改导向矢量会静默抵消目标；GCC-PHAT 仅均衡单对频谱幅度，不等价于多通道空间噪声白化。",
+          "refHref": "16_appendix-symbols-math.html#sec-16-3-4",
+          "refLabel": "§16.3.4 / E16-04"
+        }
+      ]
+    },
+    "taskMetrics": {
+      "id": "taskMetrics",
+      "title": "AEC / WPE / 分离口径",
+      "summary": "跨任务对比指标前先锁死定义公式、对齐规则、统计时段与实时计算口径。",
+      "items": [
+        {
+          "label": "实时因子 RTF 与端到端延迟",
+          "formula": "RTF = T_compute / (H / f_s);  L_e2e = max_p L_p",
+          "rule": "RTF 严格除以新增帧移时长 H/f_s；端到端延迟取依赖图关键路径的前瞻、缓冲、计算、调度与解码之和。",
+          "pitfall": "不要用窗长 N/f_s 当分母（重叠帧会虚低 RTF），也不要把分母乘通道数 M。",
+          "refHref": "10_engineering-practice.html#sec-10-1",
+          "refLabel": "§10.1"
+        },
+        {
+          "label": "AEC 信号角色与 ERLE 统计窗口",
+          "formula": "d[n] = s[n] + y[n] + v[n],  e[n] = d[n] − ŷ[n];  ERLE = 10 log10(E_y / E_e)",
+          "rule": "x[n] 为播放参考、y[n] 为真实回声、ŷ[n] 为线性估计回声；明确区分线性残差输出与后置 NLP/RES 输出。",
+          "pitfall": "双讲时段无法剥离纯回声与近端语音时，不要把混合输入与混合残差的总功率比误报为 ERLE。",
+          "refHref": "06_aec.html#sec-6-9",
+          "refLabel": "§6.9"
+        },
+        {
+          "label": "WPE 保护延迟 Δ 与滞后记号",
+          "formula": "X(n, f) − Σ_{k=Δ}^{Δ+K−1} G(k, f)^H X(n − k, f)",
+          "rule": "保护间隔 Δ 跳过紧邻历史帧以保留直达声与早期反射；第 7 章公式帧号 n 在前、频点 f 在后，代码按 (F, C, T) 对齐。",
+          "pitfall": "Δ 过短会利用元音等准周期自相关将目标直达语音一并削弱；第 7 章的 k 是滞后帧号而非频点索引。",
+          "refHref": "07_wpe-dereverberation.html#sec-7-1",
+          "refLabel": "§7.1"
+        },
+        {
+          "label": "语音分离 SDR 与多说话人 WER 口径",
+          "formula": "SI-SDR (标量投影) vs CI-SDR (短 FIR 投影);  cpWER / tcpWER / ORC-WER / sa-WER",
+          "rule": "区分绝对值 SI-SDR 与增量 SI-SDRi；汇报 BSS Eval SDR 时注明版本与滤波对齐约定；会议转写按任务注明对应 WER 口径。",
+          "pitfall": "不要把允许短滤波对齐的旧版 SDR 与严格标量投影的 SI-SDR 直接横向混比，也不要混淆各流 WER 排列规则。",
+          "refHref": "10_engineering-practice.html#sec-10-5",
+          "refLabel": "§10.5"
+        },
+        {
+          "label": "百分点与多目标追踪误差口径",
+          "formula": "20% → 15% = 降 5 个百分点 (相对降 25%);  OSPA / GOSPA vs IDSW / MOTA",
+          "rule": "比例变化同时说明百分点差与相对变化；追踪评测区分集合定位与基数误差（OSPA/GOSPA）和身份切换（IDSW）。",
+          "pitfall": "把 20% 降到 15% 含糊写成“下降 5%”会造成 5 倍歧义；PHD 局部峰值个数不恒等于真实目标数。",
+          "refHref": "09_source-tracking.html#sec-9-3-3",
+          "refLabel": "§9.3.3"
+        }
+      ]
+    }
+  },
+  "labs": {
+    "common": {
+      "play": "播放",
+      "pause": "暂停",
+      "stop": "停止",
+      "reset": "恢复默认",
+      "preset": "预设场景",
+      "presets": "典型场景",
+      "params": "参数控制",
+      "readout": "实时读数",
+      "compare": "模式对比",
+      "export": "导出配置",
+      "backToCourse": "← 返回课程首页",
+      "readChapter": "阅读对应章节 →",
+      "langToggle": "English",
+      "noscript": "此互动实验室需要启用 JavaScript。",
+      "volumeWarning": "试听前请先调低音量，避免切换模式时突发响声。",
+      "audioFallback": "当前环境不支持 Web Audio 实时合成，已切换为仅曲线演示模式。",
+      "statusReady": "就绪",
+      "statusRunning": "运行中",
+      "statusPaused": "已暂停",
+      "unitHz": "Hz",
+      "unitMs": "ms",
+      "unitDb": "dB",
+      "unitDeg": "°",
+      "unitCm": "cm",
+      "unitSamples": "采样点",
+      "unitSec": "s",
+      "unitMps": "m/s"
+    },
+    "array": {
+      "title": "4 麦时延对齐与波束实验室",
+      "subtitle": "拨动转向角、阵元间距与干扰频率，实时听清延迟求和与低频空间混叠边界。",
+      "modeSingle": "单支麦 M1",
+      "modeLeft": "对准左边 A",
+      "modeRight": "对准右边 B",
+      "modeMvdr": "MVDR 自适应",
+      "paramSpacing": "阵元间距 d",
+      "paramSteer": "波束指向角 θ₀",
+      "paramFreq": "干扰频率 f",
+      "metricWng": "白噪声增益 WNG",
+      "metricGainA": "目标 A 保留功率",
+      "metricGainB": "干扰 B 保留功率"
+    },
+    "doa": {
+      "title": "声源定位与空间谱实验室",
+      "subtitle": "对比 GCC-PHAT、SRP-PHAT 与 MUSIC 在混响、低信噪比与双源接近时的分辨极限。",
+      "algoGcc": "GCC-PHAT",
+      "algoSrp": "SRP-PHAT",
+      "algoMusic": "MUSIC 子空间",
+      "paramAzimuth": "真实方位角 θ",
+      "paramSnr": "输入信噪比 SNR",
+      "paramT60": "房间混响 T₆₀",
+      "metricEst": "估计方位角",
+      "metricError": "绝对测角误差",
+      "metricPeakRatio": "主旁峰比"
+    },
+    "aec": {
+      "title": "声学回声消除与双讲实验室",
+      "subtitle": "观察 NLMS 与 PBFDAF 的收敛速度、双讲发散保护及回声路径突变后的重收敛。",
+      "algoNlms": "时域 NLMS",
+      "algoPbfdaf": "分区频域 PBFDAF",
+      "paramStep": "归一化步长 μ",
+      "paramReg": "正则常数 ε",
+      "paramDoubleTalk": "模拟近端双讲",
+      "paramPathJump": "触发路径突变",
+      "metricErle": "当前 ERLE",
+      "metricMisalign": "滤波器失配",
+      "metricDtdState": "双讲门控状态"
+    },
+    "wpe": {
+      "title": "WPE 盲去混响实验室",
+      "subtitle": "调节保护间隔 Δ 与预测阶数 K，验证晚期混响消除与直达声周期成分保留的折中。",
+      "paramDelay": "保护间隔 Δ（帧）",
+      "paramTaps": "预测阶数 K（帧）",
+      "paramIters": "交替迭代次数",
+      "paramT60": "输入混响 T₆₀",
+      "metricDrr": "估计 DRR 变化",
+      "metricC50": "清晰度指数 C₅₀",
+      "metricGuardWarn": "直达声保护状态"
+    },
+    "tracking": {
+      "title": "声源追踪与滤波实验室",
+      "subtitle": "在说话人移动、静默停顿与强反射野点下体验卡尔曼滤波、±180° 卷绕与马氏门控。",
+      "algoKalman": "卡尔曼滤波",
+      "algoParticle": "粒子滤波",
+      "paramSpeed": "目标角速度",
+      "paramOutlier": "反射野点比例",
+      "paramGate": "马氏门控阈值",
+      "metricMae": "轨迹平均误差",
+      "metricRejected": "拦截野点数",
+      "metricState": "航迹生命周期"
+    },
+    "pipeline": {
+      "title": "音频前端级联与延迟预算实验室",
+      "subtitle": "编排 AEC、WPE、波束形成与后置降噪顺序，实时核算端到端延迟、RTF 与坏麦容错。",
+      "paramFrameLen": "分析窗长 N",
+      "paramHopLen": "帧移 H",
+      "paramMicCount": "麦克风通道数 M",
+      "paramDeadMic": "模拟单麦失效",
+      "metricLatency": "关键路径总延迟",
+      "metricRtf": "估算实时因子 RTF",
+      "metricBudget": "预算达标状态"
+    }
+  }
+}

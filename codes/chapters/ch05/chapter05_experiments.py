@@ -538,5 +538,37 @@ def run_exercises() -> dict:
     return results
 
 
+def _pack_single_exercise(ex_id: str, function):
+    result = function()
+    result['metadata'] = {
+        'kind': 'original deterministic teaching experiment',
+        'numpy_version': np.__version__,
+        'randomness': 'fixed white-noise seed 20260522' if ex_id == 'E05-14' else 'none',
+    }
+    return _pack(result)
+
+
+CHAPTER_EXERCISES = {
+    'E05-05': ('GSC 零空间等价性与单快拍/相关干扰边界', 'GSC-LCMV Equivalence & Statistical Boundary', lambda: _pack_single_exercise('E05-05', gsc_equivalence_and_boundary)),
+    'E05-06': ('Frost 约束 LMS 单步投影与复代数检验', 'Frost Constrained LMS Single-Step Projection', lambda: _pack_single_exercise('E05-06', frost_finite_step)),
+    'E05-07': ('Zelinski / McCowan 噪声谱与 OM-LSA 增益', 'Zelinski / McCowan Postfilter & OM-LSA Gain', lambda: _pack_single_exercise('E05-07', postfilter_noise_models)),
+    'E05-08': ('目标泄露污染噪声协方差与导向失配抵消', 'Target Contamination in Noise SCM & Mismatch', lambda: _pack_single_exercise('E05-08', target_covariance_contamination)),
+    'E05-09': ('赤道圆阵与正四面体一阶空间采样矩阵秩', 'Equator vs Tetrahedron First-Order Spatial Rank', lambda: _pack_single_exercise('E05-09', first_order_spatial_rank)),
+    'E05-10': ('GSC 目标存在门控冻结与已发布 PCM 核验', 'GSC Gate-Freeze & Published PCM Measurements', lambda: _pack_single_exercise('E05-10', gsc_audio_results)),
+    'E05-11': ('GEV/MVDR/MWF 标度 MSE 与 Souden 参考通道', 'GEV/MVDR/MWF Scale & Souden Reference Channel', lambda: _pack_single_exercise('E05-11', gev_souden_mwf_scale)),
+    'E05-12': ('非负掩码有效性、Kish 有效帧数与逐通道预滤波', 'Non-Negative Mask SCM Validity & Channel Prefilter', lambda: _pack_single_exercise('E05-12', mask_scm_validity_and_rank)),
+    'E05-13': ('白噪声范数球鲁棒波束形成闭式解', 'White-Noise Norm-Ball Robust Beamforming', lambda: _pack_single_exercise('E05-13', norm_ball_robust)),
+    'E05-14': ('导数约束 LCMV 主瓣平坦度与双音音频核验', 'Derivative-Constrained LCMV & Published Audio', lambda: _pack_single_exercise('E05-14', derivative_lcmv_and_audio)),
+    'E05-15': ('逐频相位模糊与等功率波形畸变（PCM 核验）', 'Per-Frequency Phase Ambiguity & Waveform Error', lambda: _pack_single_exercise('E05-15', frequency_phase_ambiguity)),
+    'E05-16': ('一阶差分阵频率无关零陷、WNG 衰减与泄漏', 'First-Order DMA Null Synthesis & WNG Roll-Off', lambda: _pack_single_exercise('E05-16', exercise_05_16)),
+    'E05-17': ('平面 Kronecker 可分 MVDR 与点干扰 LCMV', 'Separable Kronecker MVDR vs Non-Separable LCMV', lambda: _pack_single_exercise('E05-17', exercise_05_17)),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 5 章（波束形成与空域滤波）', CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

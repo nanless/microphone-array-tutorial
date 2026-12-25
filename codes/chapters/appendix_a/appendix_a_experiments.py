@@ -17,6 +17,7 @@ import json
 
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.appendix_a.examples.check_main_math_audio import check_main_math_assets, ROOT
 from codes.chapters.appendix_a.examples.generate_weighted_audio import check_assets, OUTPUT
 from codes.chapters.appendix_a.core.weighted_audio import build_fixture, analyze_fixture, analytic_results
@@ -324,5 +325,28 @@ def run_experiments(*, repo_root=ROOT, weighted_directory=OUTPUT) -> dict:
     return results
 
 
+EXERCISES = {
+    'E16-06': ('有符号 FFT 与单边 rFFT 频率格对照', 'Signed FFT vs One-Sided rFFT Frequency Bins', None),
+    'E16-07': ('分块重叠相加与循环混叠及脉冲 PCM 核验', 'Block Overlap-Add vs Circular Wrap & PCM Audit', None),
+    'E16-08': ('奇异噪声协方差下 SDW-MWF 极限行为', 'SDW-MWF Limit Under Singular vs HPD Noise Cov', None),
+    'E16-09': ('绝对加载与迹相对对角加载缩放行为', 'Absolute vs Trace-Relative Diagonal Loading', None),
+    'E16-10': ('复数最小二乘残差正交与转置陷阱', 'Complex LS Residual Orthogonality & Transpose Trap', None),
+    'E16-11': ('TSVD rcond 截断与 Ridge 软收缩对比', 'TSVD rcond Truncation vs Ridge Soft Shrinkage', None),
+    'E16-12': ('复互相关滞后符号、交换与漏共轭抵消', 'Complex Cross-Correlation Sign & Conjugation Trap', None),
+    'E16-13': ('eigh UPLO 单三角读取与虚对角静默丢弃', 'eigh UPLO Triangle Read & Imaginary-Diag Drop', None),
+    'E16-14': ('已知对角噪声加权最小二乘与 5-WAV PCM', 'Known Diagonal Noise WLS & 5-WAV PCM Audit', None),
+    'E16-15': ('相关噪声负权重与 Cholesky 同步白化 GLS', 'Correlated Noise Negative Weight & Cholesky GLS', correlated_gls_demo),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '附录 A：全书符号总表与数学数值陷阱',
+        EXERCISES,
+        run_experiments,
+        argv=argv,
+    )
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

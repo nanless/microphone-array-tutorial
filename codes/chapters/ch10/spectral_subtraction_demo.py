@@ -16,6 +16,7 @@ import json
 
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch00.core.audio_samples import build_cases
 from codes.chapters.ch10.core.noise_suppression import power_spectral_subtraction
 
@@ -46,5 +47,23 @@ def run_demo() -> dict:
     }
 
 
+EXERCISES = {
+    'E10-13': (
+        '功率谱减地板与前导纯噪段 RMS 对比',
+        'Power Spectral Subtraction Floor & Preamble Noise RMS',
+        run_demo,
+    ),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '第 10 章：功率谱减与地板演示',
+        EXERCISES,
+        lambda: {'E10-13': run_demo()},
+        argv=argv,
+    )
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_demo(), indent=2, allow_nan=False))
+    raise SystemExit(main())

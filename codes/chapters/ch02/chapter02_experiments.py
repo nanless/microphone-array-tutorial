@@ -410,5 +410,26 @@ def run_exercises() -> dict:
             'E02-20': fractional_delay_notch_example()}
 
 
+CHAPTER_EXERCISES = {
+    'E02-09': ('近场球面波与远场平面波幅相误差', 'Near-Field vs Far-Field Phase & Amplitude Errors', near_far_errors),
+    'E02-10': ('三维扩散场 DI 与水平环积分对比', '3D Diffuse Field DI vs Horizontal Ring Integral', diffuse_integration),
+    'E02-11': ('短 RIR 归一化能量衰减曲线与房间音频', 'RIR Normalized EDC & Published Room-Decay Audio', rir_decay),
+    'E02-12': ('四点 STFT、WOLA 支撑与端点实数投影', '4-Sample STFT, WOLA Support & Endpoint Projection', four_sample_stft),
+    'E02-13': ('短 FIR 线性卷积全尾与直达/反射交叉项', 'Short FIR Full Tail & Direct-Reflection Cross Term', short_fir_convolution),
+    'E02-14': ('有限窗卷积与乘性传递函数（MTF）近似边界', 'Finite-Window Convolution & MTF Approximation', finite_window_convolution),
+    'E02-15': ('空间白噪声与源相关时的协方差交叉项', 'Spatially White yet Source-Correlated Covariance', correlated_source_noise),
+    'E02-16': ('窗函数相干幅度归一化（G）与噪声功率归一化（U）', 'Window Coherent Amplitude (G) vs Noise Energy (U)', window_calibration),
+    'E02-17': ('已知扫频激励正则反卷积与 PCM 音频核验', 'Known-Excitation Regularized Inverse & Sweep Audio', known_excitation_inverse),
+    'E02-18': ('三帧 STFT 一致性投影边界', '3-Frame STFT Consistency Boundary', consistency_example),
+    'E02-19': ('扩散场相干失配与白噪声假设对比', 'Diffuse-Field Coherence Mismatch vs White Noise', diffuse_field_mismatch_example),
+    'E02-20': ('分数时延插值与频率凹口畸变', 'Fractional-Delay Interpolation & Spectral Notch', fractional_delay_notch_example),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 2 章（声学模型与频域分析）', CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

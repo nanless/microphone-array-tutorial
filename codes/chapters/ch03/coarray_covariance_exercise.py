@@ -8,6 +8,11 @@ checked before it is called a usable covariance matrix.
 
 from __future__ import annotations
 
+if __name__ == "__main__" and not __package__:
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
+
 import json
 
 import numpy as np
@@ -138,5 +143,26 @@ def run_exercise() -> dict:
     }
 
 
+CHAPTER_EXERCISES = {
+    "E03-07": (
+        "差分协同阵虚拟滞后平均与有限快拍非半正定反例",
+        "Difference Coarray Virtual Lags & Finite-Snapshot Indefinite Counterexample",
+        run_exercise,
+    ),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    import sys
+
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--json" in argv and "--list" not in argv and "--exercise" not in argv:
+        print(json.dumps(run_exercise(), ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    return run_chapter_cli("第 3 章（E03-07 差分协同阵协方差）", CHAPTER_EXERCISES, lambda: {"E03-07": run_exercise()}, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercise(), ensure_ascii=False, indent=2))
+    raise SystemExit(main())

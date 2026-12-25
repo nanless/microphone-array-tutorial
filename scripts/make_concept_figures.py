@@ -7,6 +7,7 @@ Usage (from repository root):
     .venv/bin/python scripts/make_concept_figures.py --part 2     # fig102..fig115
     .venv/bin/python scripts/make_concept_figures.py --part 3     # fig116..fig126
     .venv/bin/python scripts/make_concept_figures.py --only fig88 fig95
+    .venv/bin/python scripts/make_concept_figures.py --only fig116,fig117
     .venv/bin/python scripts/make_concept_figures.py --list
 
 Architecture & Provenance Contract:
@@ -45,6 +46,7 @@ import importlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 from typing import Callable
 
@@ -57,6 +59,59 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+try:
+    from scripts.plot_style import (
+        AMBER,
+        AXES_BG,
+        BLUE,
+        BORDER,
+        CHARCOAL,
+        DEFAULT_DPI,
+        GREEN,
+        GRID,
+        INK,
+        MAX_FIGURE_WIDTH,
+        MUTED,
+        PAPER_BG,
+        PURPLE,
+        RED,
+        TINT_AMBER,
+        TINT_BLUE,
+        TINT_GREEN,
+        TINT_NEUTRAL,
+        TINT_PURPLE,
+        TINT_RED,
+        apply_book_style,
+        save_book_figure,
+        strip_figure_prefix,
+    )
+except ModuleNotFoundError:
+    from plot_style import (  # type: ignore[no-redef]
+        AMBER,
+        AXES_BG,
+        BLUE,
+        BORDER,
+        CHARCOAL,
+        DEFAULT_DPI,
+        GREEN,
+        GRID,
+        INK,
+        MAX_FIGURE_WIDTH,
+        MUTED,
+        PAPER_BG,
+        PURPLE,
+        RED,
+        TINT_AMBER,
+        TINT_BLUE,
+        TINT_GREEN,
+        TINT_NEUTRAL,
+        TINT_PURPLE,
+        TINT_RED,
+        apply_book_style,
+        save_book_figure,
+        strip_figure_prefix,
+    )
 
 # ---------------------------------------------------------------------------
 # Paths, canonical filenames, and multi-file provenance manifest
@@ -121,29 +176,31 @@ PART3_FILENAMES: tuple[str, ...] = (
 CONCEPT_FIGURE_FILENAMES: tuple[str, ...] = PART1_FILENAMES + PART2_FILENAMES + PART3_FILENAMES
 
 # ---------------------------------------------------------------------------
-# Plot Charter warm academic palette & typography (independent of make_figures.py)
+# Plot Charter warm academic palette & typography (aligned with plot_style.py)
 # ---------------------------------------------------------------------------
-C_MAIN = "#1E242B"
-C_BLUE = "#1F5A92"
-C_RED = "#B84A2E"
-C_GREEN = "#237263"
-C_ORANGE = "#C67B1E"
-C_PURPLE = "#764B84"
-C_BG = "#FAF9F6"
-C_BORDER = "#DDD8CE"
-C_GRID = "#DFDCD4"
-C_MUTED = "#5C646E"
+C_MAIN = INK
+C_BLUE = BLUE
+C_RED = RED
+C_GREEN = GREEN
+C_ORANGE = AMBER
+C_PURPLE = PURPLE
+C_CHARCOAL = CHARCOAL
+C_BG = PAPER_BG
+C_AXES_BG = AXES_BG
+C_BORDER = BORDER
+C_GRID = GRID
+C_MUTED = MUTED
 
 # Soft pastel fills for schematic cards and shaded regions
-C_LIGHT_BLUE = "#EAF1F8"
-C_LIGHT_RED = "#FBECE8"
-C_LIGHT_GREEN = "#E7F4F1"
-C_LIGHT_ORANGE = "#FBF2E4"
-C_LIGHT_PURPLE = "#F3ECF6"
+C_LIGHT_BLUE = TINT_BLUE
+C_LIGHT_RED = TINT_RED
+C_LIGHT_GREEN = TINT_GREEN
+C_LIGHT_ORANGE = TINT_AMBER
+C_LIGHT_PURPLE = TINT_PURPLE
+C_LIGHT_NEUTRAL = TINT_NEUTRAL
 
-MAX_FIGURE_WIDTH = 9.5
 TARGET_MAX_KIB = 150.0
-DPI = 150
+DPI = DEFAULT_DPI
 
 FS_SUP = 13.5
 FS_TITLE = 12.0
@@ -153,44 +210,8 @@ FS_MIN_TEXT = 9.5
 
 
 def apply_concept_style() -> None:
-    """Configure deterministic warm academic Matplotlib defaults."""
-    plt.rcParams.update(
-        {
-            "font.family": "sans-serif",
-            "font.sans-serif": [
-                "PingFang SC",
-                "Hiragino Sans GB",
-                "Noto Sans CJK SC",
-                "Microsoft YaHei",
-                "Arial Unicode MS",
-                "DejaVu Sans",
-            ],
-            "axes.unicode_minus": False,
-            "font.size": 11,
-            "axes.titlesize": 12,
-            "axes.labelsize": 11,
-            "legend.fontsize": 10.5,
-            "xtick.labelsize": 10,
-            "ytick.labelsize": 10,
-            "text.color": C_MAIN,
-            "axes.labelcolor": C_MAIN,
-            "axes.edgecolor": "#4A5058",
-            "axes.linewidth": 0.9,
-            "axes.axisbelow": True,
-            "xtick.color": "#3A3F45",
-            "ytick.color": "#3A3F45",
-            "grid.color": C_GRID,
-            "grid.linestyle": "--",
-            "grid.linewidth": 0.65,
-            "grid.alpha": 0.65,
-            "legend.facecolor": C_BG,
-            "legend.edgecolor": C_BORDER,
-            "legend.framealpha": 0.94,
-            "axes.prop_cycle": matplotlib.cycler(
-                color=[C_BLUE, C_ORANGE, C_GREEN, C_RED, C_PURPLE, C_MAIN]
-            ),
-        }
-    )
+    """Configure deterministic warm academic Matplotlib defaults via plot_style."""
+    apply_book_style(lang="zh")
 
 
 apply_concept_style()
@@ -337,11 +358,30 @@ def concept_png_metadata(filename: str, *, allow_partial: bool = False) -> dict[
     }
 
 
+def _strip_figure_title_prefixes(fig: matplotlib.figure.Figure) -> None:
+    """Strip any leading '图XX' / 'Fig. XX' numbering from figure-level titles."""
+    suptitle_obj = getattr(fig, "_suptitle", None)
+    if suptitle_obj is not None and suptitle_obj.get_text():
+        cleaned = strip_figure_prefix(suptitle_obj.get_text())
+        if cleaned != suptitle_obj.get_text():
+            suptitle_obj.set_text(cleaned)
+
+    for ftxt in getattr(fig, "texts", ()):
+        raw = ftxt.get_text()
+        if raw:
+            cleaned = strip_figure_prefix(raw)
+            if cleaned != raw:
+                ftxt.set_text(cleaned)
+
+
 def finalize_figure(fig: matplotlib.figure.Figure) -> matplotlib.figure.Figure:
-    """Apply consistent canvas width cap, spine styling, and readable font floors."""
+    """Apply consistent canvas width cap, warm-paper background, spine styling, and readable font floors."""
     width, height = fig.get_size_inches()
     if width > MAX_FIGURE_WIDTH:
         fig.set_size_inches(MAX_FIGURE_WIDTH, height * MAX_FIGURE_WIDTH / width)
+
+    fig.patch.set_facecolor(PAPER_BG)
+    fig.patch.set_edgecolor(PAPER_BG)
 
     for ax in fig.axes:
         if ax.title.get_text():
@@ -371,6 +411,9 @@ def finalize_figure(fig: matplotlib.figure.Figure) -> matplotlib.figure.Figure:
                 ax.spines["right"].set_visible(False)
 
         if not ax.axison:
+            fc = ax.patch.get_facecolor()
+            if isinstance(fc, tuple) and len(fc) == 4 and fc[:3] == (1.0, 1.0, 1.0):
+                ax.patch.set_facecolor("none")
             for patch in ax.patches:
                 ec = patch.get_edgecolor()
                 if (
@@ -431,7 +474,7 @@ def save_concept_figure(
     metadata: dict[str, str] | None = None,
     allow_partial: bool = False,
 ) -> Path:
-    """Finalize, attach provenance metadata, save at 150 DPI, and close ``fig``."""
+    """Finalize, strip redundant figure-number prefixes, save 256-color PNG at 150 DPI, and close ``fig``."""
     name = Path(filename).name
     if name not in CONCEPT_FIGURE_FILENAMES:
         raise ValueError(f"Unexpected concept figure filename: {name}")
@@ -448,18 +491,21 @@ def save_concept_figure(
     png_meta["FigureFilename"] = name
 
     finalize_figure(fig)
-    fig.savefig(
+    _strip_figure_title_prefixes(fig)
+
+    save_book_figure(
+        fig,
         dest,
         dpi=DPI,
-        bbox_inches="tight",
-        facecolor="white",
+        quantize=True,
         metadata=png_meta,
-        pil_kwargs={"optimize": True, "compress_level": 9},
+        bbox_inches="tight",
+        pad_inches=0.12,
+        facecolor=PAPER_BG,
+        close=True,
     )
-    if matplotlib.figure.Figure.savefig.__module__.startswith("matplotlib") and dest.exists():
-        _optimize_png_palette(dest, png_meta, dpi=DPI)
+    # Keep os.chmod call for make_figures_en.py's patched_chmod redirection.
     os.chmod(dest, 0o644)
-    plt.close(fig)
 
     # Note: when executed under make_figures_en.py, patched_savefig redirects
     # output from figures/ to figures_en/, so dest itself might not be written.
@@ -489,15 +535,32 @@ def _import_part(module_stem: str):
         return importlib.import_module(module_stem)
 
 
-def _matches_filter(filename: str, only_filters: list[str] | None) -> bool:
+def _normalize_only_filters(only_filters: list[str] | str | None) -> list[str] | None:
+    """Normalize space- or comma-separated ``--only`` tokens into a flat list."""
     if not only_filters:
+        return None
+    raw_items = [only_filters] if isinstance(only_filters, str) else list(only_filters)
+    tokens: list[str] = []
+    for item in raw_items:
+        for part in str(item).split(","):
+            tok = part.strip()
+            if tok:
+                tokens.append(tok)
+    return tokens or None
+
+
+_FIG_NUM_TOKEN_RE = re.compile(r"^fig\d+$")
+
+
+def _matches_filter(filename: str, only_filters: list[str] | None) -> bool:
+    tokens = _normalize_only_filters(only_filters)
+    if not tokens:
         return True
     stem = Path(filename).stem
-    for token in only_filters:
-        tok = token.strip()
-        if not tok:
-            continue
-        if filename == tok or stem == tok or filename.startswith(tok + "_") or filename.startswith(tok):
+    for tok in tokens:
+        if filename == tok or stem == tok or filename.startswith(tok + "_"):
+            return True
+        if not _FIG_NUM_TOKEN_RE.match(tok) and filename.startswith(tok):
             return True
     return False
 
@@ -651,7 +714,7 @@ def main(argv: list[str] | None = None) -> int:
         "--only",
         nargs="+",
         default=None,
-        help="Filter by figure prefix or filename (e.g. --only fig88 fig95).",
+        help="Filter by figure prefix or filename, space- or comma-separated (e.g. --only fig116,fig117 or --only fig88 fig95).",
     )
     parser.add_argument(
         "--out-dir",
@@ -682,10 +745,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     selected_parts = (args.part,) if args.part is not None else (1, 2, 3)
+    only_tokens = _normalize_only_filters(args.only)
     saved = generate_all(
         out_dir=args.out_dir,
         parts=selected_parts,
-        only_filters=args.only,
+        only_filters=only_tokens,
         allow_partial=args.allow_partial,
     )
     print(f"[make_concept_figures] Generated {len(saved)} figure(s).")

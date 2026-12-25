@@ -40,6 +40,29 @@ model according to content type:
    - `assets/readme/cases/locata/` (short room-recording excerpts and metadata
      from the IEEE-AASP LOCATA Challenge corpus): Open Data Commons Attribution 1.0
      (ODC-By 1.0) — see `assets/readme/cases/locata/NOTICE.txt`.
+   - `assets/real_audio_clinic/` (isolated real-audio listening clinic directory
+     for curated excerpts and processed comparisons, kept separate from original
+     MIT code, CC BY-NC-SA 4.0 textbook prose, the Chapter 2 DEMAND CC BY-SA 3.0
+     directory, and the homepage LOCATA directory; full upstream archives are
+     cached outside Git by `scripts/fetch_real_audio_sources.py` and never
+     committed; all sources use permissive or attribution-only licenses with no
+     ShareAlike obligation):
+     * AISHELL-3 Mandarin speech excerpts (OpenSLR SLR93 / HuggingFace
+       `AISHELL/AISHELL-3`, Beijing Shell Shell Technology Co., Ltd.):
+       Apache License 2.0 — see `assets/real_audio_clinic/LICENSE-APACHE-2.0.txt`.
+     * LibriSpeech `test-clean` English speech excerpts (OpenSLR SLR12,
+       Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur):
+       Creative Commons Attribution 4.0 International (CC BY 4.0) — see
+       `assets/real_audio_clinic/LICENSE-CC-BY-4.0.txt`.
+     * OpenSLR SLR28 `RIRS_NOISES` real 8-channel REVERB 2014 room impulse
+       responses, isotropic room noise, and pointsource noises (Tom Ko,
+       Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev
+       Khudanpur): Apache License 2.0 — see
+       `assets/real_audio_clinic/LICENSE-APACHE-2.0.txt`.
+     * SADIE II Database Subject D2 (KU100 Dummy Head) measured horizontal-plane
+       binaural HRIRs (Zenodo 12092466, Calum Armstrong, Lewis Thresh, Damian
+       Murphy, Gavin Kearney, University of York): Apache License 2.0 — see
+       `assets/real_audio_clinic/LICENSE-APACHE-2.0.txt`.
    - Ignored local upstream source checkouts under
      `codes/chapters/ch00/upstream/_downloads/` are never redistributed by this
      repository and remain governed solely by each upstream project's license

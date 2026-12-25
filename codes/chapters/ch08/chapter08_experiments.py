@@ -489,5 +489,32 @@ def run_experiments() -> dict:
     return _plain(result)
 
 
+CHAPTER_EXERCISES = {
+    'E08-10': ('AuxIVA 顺序 IP vs 同步更新加权格拉姆阵', 'AuxIVA Sequential IP vs Simultaneous Row Update', None),
+    'E08-11': ('多源投影回传联合最小二乘 vs 独立标量增益', 'Projection Back Joint LS vs Individual Scalar Gains', None),
+    'E08-12': ('活动引导 cACGMM 后验概率与静音帧先验漂移', 'Guided Activity Posterior & Inactive-Frame Prior Shift', None),
+    'E08-13': ('单基 Itakura-Saito NMF 乘法更新单调下降', 'Single-Basis IS-NMF Multiplicative Update Monotonicity', None),
+    'E08-14': ('同观测协方差下不同源空间模型的维纳像差异', 'Same Observation SCM, Different Wiener Source Images', None),
+    'E08-15': ('FastMNMF 联合相合对角化与麦克风像重构', 'FastMNMF Joint Congruence Diagonalization & Images', None),
+    'E08-16': ('CSS 重叠区拼接与已发布 PCM SI-SDR 核验', 'CSS Overlap Stitching & Published PCM SI-SDR', None),
+    'E08-17': ('非高斯白化不等价于统计独立（四点反例）', 'Whitening Does Not Imply Independence (4-Point Case)', lambda: _plain(whitening_minicase())),
+    'E08-18': ('三矩阵联合相合对角化不可交换边界', '3-Matrix Joint Congruence Non-Commuting Boundary', lambda: _plain(congruence_model_boundary())),
+    'E08-19': ('FastMNMF 尺度不变性与雅可比对数行列式项', 'FastMNMF Scale Invariance & Jacobian Log-Det Term', lambda: _plain(fastmnmf_scale_objective())),
+    'E08-20': ('混合一致性加权 KKT 投影与等权投影对比', 'Weighted KKT vs Equal Mixture Consistency Projection', lambda: _plain(mixture_consistency_minicase())),
+    'E08-21': ('复数理想掩码 vs 有界实掩码与已发布音频核验', 'Complex vs Bounded Real Mask & Published Audio', None),
+    'E08-22': ('STFT 一致性与混合一致性投影次序教学例', 'STFT & Mixture Consistency Ordering Example', None),
+    'E08-23': ('OverIVA 背景子空间正交约束教学例', 'OverIVA Background Subspace Orthogonality Example', None),
+    'E08-24': ('CSS 极性翻转与增益跳变对齐（已发布音频核验）', 'CSS Polarity/Gain Alignment & Published Audio', None),
+    'E08-25': ('卷积不变 CI-SDR 与尺度不变 SI-SDR 对比', 'Convolutive CI-SDR vs Scale-Invariant SI-SDR', lambda: _plain(ci_sdr_vs_si_sdr_experiment())),
+    'E08-26': ('流式分离 MAC 算力与零重叠旁路门控', 'Streaming Separation MACs & Zero-Overlap Bypass', lambda: _plain(streaming_mac_and_bypass_experiment())),
+    'E08-27': ('AuxIVA 无求逆 ISS 秩一更新 vs IP 收敛', 'AuxIVA Inversion-Free ISS vs IP Convergence', lambda: _plain(auxiva_iss_vs_ip_experiment())),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 8 章（盲源分离与语音提取）', CHAPTER_EXERCISES, run_experiments, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

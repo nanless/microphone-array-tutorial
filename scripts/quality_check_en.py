@@ -291,8 +291,9 @@ def check_site_en(errors: list[str]) -> None:
     parsed_pages = {}
     for rel in sorted(actual):
         p = SITE_EN / rel
+        page_text = p.read_text("utf-8")
         parser = quality_check.PageParser()
-        parser.feed(p.read_text("utf-8"))
+        parser.feed(page_text)
         parsed_pages[p.resolve()] = parser
         if parser.html_lang != "en":
             errors.append(f"site_en/{rel}: expected lang='en', got {parser.html_lang!r}")
@@ -303,13 +304,40 @@ def check_site_en(errors: list[str]) -> None:
         dups = [k for k, c in Counter(parser.ids).items() if c > 1]
         if dups:
             errors.append(f"site_en/{rel}: duplicate HTML ids: {dups[:5]}")
+        dup_audio_ids = quality_check.duplicate_audio_anchor_ids(parser.ids)
+        if dup_audio_ids:
+            errors.append(f"site_en/{rel}: duplicate audio-* anchor ids: {dup_audio_ids[:5]}")
+        if not quality_check.page_has_focus_visible_style(page_text, parser.stylesheets, p, SITE_EN):
+            errors.append(f"site_en/{rel}: missing :focus-visible keyboard focus style")
 
     for path, parser in parsed_pages.items():
         rel = path.relative_to(SITE_EN.resolve()).as_posix()
+        for issue in quality_check.url_scheme_issues(
+            parser.links
+            + [src for src, _alt in parser.images]
+            + parser.audios
+            + parser.scripts
+            + parser.stylesheets
+        ):
+            errors.append(f"site_en/{rel}: invalid URL scheme: {issue}")
+        for issue in quality_check.site_mathjax_issues(parser.scripts, path, SITE_EN):
+            errors.append(f"site_en/{rel}: MathJax script error: {issue}")
+        for script_src in parser.scripts:
+            surl = urlparse(script_src.strip())
+            if not surl.scheme and not surl.netloc and surl.path:
+                starget = quality_check._resolve_site_local_target(path, SITE_EN, surl.path)
+                if not starget.is_file() and "mathjax" not in script_src.lower():
+                    errors.append(f"site_en/{rel}: missing local script {script_src}")
+        for css_href in parser.stylesheets:
+            curl = urlparse(css_href.strip())
+            if not curl.scheme and not curl.netloc and curl.path:
+                ctarget = quality_check._resolve_site_local_target(path, SITE_EN, curl.path)
+                if not ctarget.is_file():
+                    errors.append(f"site_en/{rel}: missing local stylesheet {css_href}")
         for audio_src in parser.audios:
             aurl = urlparse(audio_src)
             if not aurl.scheme and not aurl.netloc:
-                atarget = (path.parent / unquote(aurl.path)).resolve()
+                atarget = quality_check._resolve_site_local_target(path, SITE_EN, aurl.path)
                 if not atarget.is_file():
                     errors.append(f"site_en/{rel}: missing audio {audio_src}")
         if rel == "index.html":
@@ -319,7 +347,7 @@ def check_site_en(errors: list[str]) -> None:
         for src, alt in parser.images:
             iurl = urlparse(src)
             if not iurl.scheme and not iurl.netloc:
-                itarget = (path.parent / unquote(iurl.path)).resolve()
+                itarget = quality_check._resolve_site_local_target(path, SITE_EN, iurl.path)
                 if not itarget.is_file():
                     errors.append(f"site_en/{rel}: missing image {src}")
             if not alt or not alt.strip():
@@ -328,7 +356,7 @@ def check_site_en(errors: list[str]) -> None:
             url = urlparse(href)
             if url.scheme or url.netloc:
                 continue
-            target = ((path.parent / unquote(url.path)) if url.path else path).resolve()
+            target = quality_check._resolve_site_local_target(path, SITE_EN, url.path)
             if not target.is_file():
                 errors.append(f"site_en/{rel}: broken link {href}")
                 continue
@@ -468,9 +496,25 @@ def check_pdfs(errors: list[str]) -> None:
                 f"dist/{pdf_name} contains {len(dirty_bookmarks)} unsanitized TeX bookmarks "
                 f"(e.g. {dirty_bookmarks[0]!r})"
             )
-        last_txt = reader.pages[-1].extract_text() or ""
+        last_txt = quality_check.extract_pdf_body_text(reader.pages[-1])
         if end_marker not in last_txt:
             errors.append(f"dist/{pdf_name} final page missing marker {end_marker!r}")
+        elif quality_check.norm(last_txt) == quality_check.norm(end_marker):
+            errors.append(f"dist/{pdf_name} final page contains only end marker {end_marker!r} without body text")
+
+
+def check_portable_exports_en(errors: list[str]) -> None:
+    """Verify portable course-intro-en.html matches course_home_en + shared sources."""
+    try:
+        from scripts.course_home_en import export_portable
+        template, css, script, course_home_i18n = export_portable.load_sources()
+        target = export_portable.DEST / "course-intro-en.html"
+        if not target.is_file() or target.read_text(encoding="utf-8") != export_portable.portable(
+            template, css, script, course_home_i18n
+        ):
+            errors.append("assets/readme/course-intro-en.html differs from scripts/course_home_en sources")
+    except (OSError, ValueError) as exc:
+        errors.append(f"Portable English course export verification failed: {exc}")
 
 
 def check_language_bars(errors: list[str]) -> None:
@@ -488,6 +532,7 @@ def main() -> None:
     check_paired_corpus(RESEARCH_ZH, RESEARCH_EN, "research_en", errors)
     check_en_repo_docs(errors)
     check_figures_and_svgs(errors)
+    check_portable_exports_en(errors)
     check_site_en(errors)
     check_pdfs(errors)
     if errors:

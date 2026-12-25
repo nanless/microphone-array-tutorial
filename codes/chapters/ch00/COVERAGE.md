@@ -1,21 +1,21 @@
-# 算法—源码—验证覆盖表
+# 全书正文—代码—习题—音频—单测映射覆盖总表
 
 🌐 **简体中文** ｜ [English](COVERAGE_EN.md)
 
-本表覆盖全书第 0～15 章与附录 A～C 中定义、推导或用于工程选型的全部核心方法，以及源码研究手册中明确说明收录理由的扩展条目。每行限定具体计算步骤、算法变体或工业机制；同一算法的教学实现与外部对照共享一行，不重复计入不同状态。
+**[← 返回项目主页](../../../README.md)** · **[代码运行与音频导航](../README.md)** · **[6 篇源码研究手册](research/README.md)** · **[上游锁表 SOURCES.lock.json](SOURCES.lock.json)** · **[第三方许可 THIRD_PARTY.md](THIRD_PARTY.md)**
 
-四种覆盖状态：
+本表汇总全书第 0～15 章、入门前哨与附录 A～C 的**算法实现、习题映射、音频资产、交互工具链与回归测试**对应关系。日常运行命令与双轨 CLI 用法见[代码运行导航](../README.md)，上游逐行源码分析见[空间与追踪](research/01_spatial_and_tracking.md)、[AEC、WPE 与分离](research/02_aec_wpe_separation.md)、[工业部署](research/03_industrial_deployment.md)与[复现记录](research/04_source_reproduction.md)。
 
-- **本仓库可运行基线**：有教学实现、示例与回归测试；只覆盖该行说明的范围，不代表完整论文系统或产品。
-- **外部参考实现**：已定位官方或作者实现并登记许可、版本；可能仍缺依赖、模型、数据或硬件，也可能存在已记录的实现疑点。
-- **原理索引**：已有原理或来源依据，但尚未形成唯一、许可明确且承担对应计算的源码映射；代码可见而许可不明时也保留此状态，并说明原因。
-- **明确排除**：指定软件的身份或许可不满足本书当前收录方式；不表示删除相应方法的学术讨论。
+**算法表共 388 行：本仓库可运行基线 102 行、外部参考实现 197 行、原理索引 88 行、明确排除 1 行。**同一算法的教学核与外部对照共享一行，不重复计次；习题、交互工具与浏览器实验室单独映射，不改变 388 行统计。
 
-算法表共 388 行：本仓库可运行基线 102 行、外部参考实现 197 行、原理索引 88 行、明确排除 1 行。练习映射单独计数。双耳波束包含本地可复算对照（复用 MVDR/LCMV 求解器）与 `openMHA` 固定源码参照；已知激励逐频正则反卷积在同一行配对本地核与 `pyfar` 外部对照；第 6 章已知播放增益与历史尾声对照复用 NLMS 与 NCC；扩展专题 Ⅲ、Ⅳ 覆盖空间参数化采集、双耳匹配、跨模态融合、条件目标提取、近场距离气泡、空谱 TS-VAD/GSS 门控与视听异步回退。表中的“原理索引”不表示相应算法已经运行。
+| 覆盖状态 | 含义与边界 |
+|---|---|
+| **本仓库可运行基线** | 仓内纯 NumPy 教学核、可运行示例与回归测试；仅覆盖该行声明条件，不代表商业产品 |
+| **外部参考实现** | 已定位官方/作者仓库并锁定 40 位提交与许可（见 [`SOURCES.lock.json`](SOURCES.lock.json) 与 [`SOURCE_STATUS.json`](SOURCE_STATUS.json)）；可能缺权重、数据或硬件 |
+| **原理索引** | 已有论文或正文推导依据，但无唯一且许可明确的源码映射（含代码可见而许可不明条目），不代表已运行 |
+| **明确排除** | 泛称软件名缺少唯一算法/仓库身份或相容许可，不删学术讨论 |
 
-源码取得与入口核对见 [SOURCE_STATUS.json](SOURCE_STATUS.json)；该文件中的依赖验证和执行字段未开展时为 `not_run`，不承载方法级数值实验结果。实际运行及数值对照见[复现记录](research/04_source_reproduction.md)、[增强研究记录](research/02_aec_wpe_separation.md)和 [WPE 独立对照脚本](../ch07/examples/compare_wpe_reference.py)。各章限定实验报告按主题放在 `codes/chapters/**/reports/`，实际调用外部代码不将其改列为本仓库教学基线。完整提交、官方地址、许可与来源 ID 见 [SOURCES.lock.json](SOURCES.lock.json)。表内本仓库教学源文件使用相对于仓库根目录的完整路径；第三方项目内部路径相对于各自项目根目录；“同文件”仅继承上一行文件路径。
-
-详细模型、源码阅读与实验设计见[空间与追踪](research/01_spatial_and_tracking.md)、[AEC、WPE 与分离](research/02_aec_wpe_separation.md)和[工业部署](research/03_industrial_deployment.md)。表中“研究扩展”不表示正文已有完整推导；所有小节编号已对齐当前正文标题结构，源码取得与数值运行分别记录。
+表内本仓库路径均相对于仓库根目录，第三方路径相对于各自项目根目录；“同文件”仅继承上一行文件路径。限定接口审计报告归档于 `codes/chapters/**/reports/`，实际调用外部代码不将其改列为本仓库教学基线。
 
 ## 基础模型、几何与统计
 
@@ -461,89 +461,66 @@
 
 [LOCATA 对照](../ch05/examples/locata_estimated_steering.py)把第 4 章 SRP-PHAT 的估计方位用于第 5 章 DSB 和 MVDR。第 13 章 [LibriWASN 对照](../ch13/examples/clock_recovery.py)比较固定时差和逐块更新的重采样。第 15 章 [转写对照](../ch15/examples/score_meeting_transcripts.py)调用 MeetEval 评分，与外部识别系统分开运行。
 
-## 章节代码练习与音频映射
+## 交互工具链、本地预览与六大浏览器实验室映射
 
-全书共 360 道代码练习（`E00-01`～`E17-13`）与 **126 张编号图**（含图 1～87 数值与实验图、图 88～126 概念与高难数学图解），练习使用稳定 ID。下表只登记学习入口，不改变上面的 388 行算法统计（其中第 0 章 `codes/chapters/ch00/core/chapter00_math.py` 与 `chapter00_exercises.py` 承载全书共用的 16 道数学与信号分析预备练习，不重复计作新的阵列估计算法行）。补充的空间精算、增强步骤、时间状态模块分别提供 3/4/4 道题，双耳波束另有 3 道题。三个原有 `exercises_` 模块各自提供 `run_exercises()`，分别有 25/22/25 道题；AEC 边界小例另有 1 道，进阶 AEC 手算另有 3 道；E03-07、E04-08、E09-06 与 E10-13 由独立实验入口提供。E04-08 的 200 次独立双源抽样只说明固定模型中的分辨事件频率和 Wilson 区间。E04-04 是固定矩阵的前向空间平滑演示，不扩称为支持任意阵列的公共估计接口。
+下表登记面向读者的入门演示、双轨 CLI 辅助、本地静态预览服务、站点交互数据构建器与六大零安装浏览器实验室，独立于上方 388 行算法统计：
 
-| 章节与稳定 ID | 练习入口 | 回归测试 |
+| 组件 / 实验室 | 权威路径与构建/运行入口 | 对应章节与核心能力 | 回归测试与校验入口 |
+|---|---|---|---|
+| **两麦 15 分钟入门演示** | [`codes/chapters/ch00/quickstart_two_mic.py`](quickstart_two_mic.py)（`-m codes.chapters.ch00.quickstart_two_mic`） | [入门前哨](../../../chapters/00a_quickstart.md)：纯 NumPy 两麦 GCC-PHAT 定位 + DSB 降噪，支持默认中文表、`--en`、`--json` 与 `--save-dir` 同增益 WAV 导出 | [`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
+| **统一双轨 CLI 辅助模块** | [`codes/chapters/ch00/cli_summary.py`](cli_summary.py)（`run_chapter_cli`） | 全书章节练习统一终端接口：默认人类摘要表、`--list`、`--exercise <ID>`、`--json`（严格有限 UTF-8）与 `--en` | [`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
+| **本地静态预览服务** | [`scripts/serve_site.py`](../../../scripts/serve_site.py)（`--lang zh\|en`、`--bind`、`--port`） | 全站 `site/`、`site_en/` 与音频拖动试听；零第三方依赖，完整支持 RFC 9110 §14.2 HTTP `206 Partial Content`、`416` 与路径穿越 `403` 防护 | [`test_serve_site.py`](../../../tests/test_serve_site.py)、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **站点交互数据构建器** | [`scripts/build_site_data.py`](../../../scripts/build_site_data.py)（`--dry-run` / `--check`） | 为 `site/assets/` 与 `site_en/assets/` 生成全站检索、术语表、音频索引与双语无 CORS `.js`/`.json` 数据包 | [`scripts/frontend_check.py`](../../../scripts/frontend_check.py)、[`test_cli_and_lint_upgrades.py`](../../../tests/test_cli_and_lint_upgrades.py) |
+| **实验室 1：四麦波束形成** | [`assets/readme/lab/array-lab.html`](../../../assets/readme/lab/array-lab.html)（说明见 [lab/README.md](../../../assets/readme/lab/README.md)） | 入门前哨、第 3/5 章：实时切换单麦/左 A/右 B 延迟求和与 `250 Hz` 低频混叠对照，附 3 段同增益 WAV | `node assets/readme/lab/export-lab.mjs --check` |
+| **实验室 2：DOA 定位沙盒** | [`assets/readme/lab/doa-lab.html`](../../../assets/readme/lab/doa-lab.html)（源 [`scripts/labs/doa_lab.js`](../../../scripts/labs/doa_lab.js)） | 第 4 章：阵元几何、GCC-PHAT、SRP-PHAT 与 Capon/MUSIC 空间谱交互沙盒 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 3：AEC 回声消除** | [`assets/readme/lab/aec-lab.html`](../../../assets/readme/lab/aec-lab.html)（源 [`scripts/labs/aec_lab.js`](../../../scripts/labs/aec_lab.js)） | 第 6 章：自适应回声抵消、双讲冻结与残余回声/ERLE 交互实验 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 4：WPE 盲去混响** | [`assets/readme/lab/wpe-lab.html`](../../../assets/readme/lab/wpe-lab.html)（源 [`scripts/labs/wpe_lab.js`](../../../scripts/labs/wpe_lab.js)） | 第 7 章：混响尾拖尾、保护间隔 $\Delta$ 与滤波器阶数对直达声/混响抑制的交互对照 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 5：多目标声源追踪** | [`assets/readme/lab/tracking-lab.html`](../../../assets/readme/lab/tracking-lab.html)（源 [`scripts/labs/tracking_lab.js`](../../../scripts/labs/tracking_lab.js)） | 第 9 章：Kalman/粒子滤波、轨迹交叉与短时缺测维持交互沙盒 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+| **实验室 6：端到端前端管线** | [`assets/readme/lab/pipeline-lab.html`](../../../assets/readme/lab/pipeline-lab.html)（源 [`scripts/labs/pipeline_lab.js`](../../../scripts/labs/pipeline_lab.js)） | 第 10～11 章：AEC → WPE → 波束形成 → 降噪级联次序与端到端延迟/预算联调 | `scripts/labs/build_labs.py --check`、[`scripts/frontend_check.py`](../../../scripts/frontend_check.py) |
+
+后 5 个浏览器实验室共享 [`scripts/labs/core/`](../../../scripts/labs/core/lab_dsp.js)（`lab_dsp.js`、`lab_ui.js`、`lab_style.css`），统一由 [`scripts/labs/build_labs.py`](../../../scripts/labs/build_labs.py) 打包为零外部依赖单文件 HTML。
+
+## 章节代码练习、音频与测试映射
+
+全书共 **360 道稳定编号代码练习**（`E00-01`～`E17-13`）、**126 张编号图**（图 1～87 数值与实验图、图 88～126 概念与高难数学图解）与 **283 段发布级 WAV**（主清单 27 组 109 段 + 30 套独立合成 170 段 + DEMAND 实录 4 段；另含首页 LOCATA 4 段独立归档）。运行命令与双轨 CLI 参数见[代码运行导航](../README.md)，完整音频参数与 `--check` 校验入口见[283 段音频清单](../README.md#audio-inventory)和[练习与音频实验手册](research/05_exercises_and_audio.md)。
+
+| 章节与稳定 ID | 练习入口与配套音频/报告 | 回归测试 |
 |---|---|---|
 | 第 0 章：E00-01～16（16题） | [数学基础逐步复算](chapter00_exercises.py)、[十六道数学基础数值核](core/chapter00_math.py)、[图84～87生成脚本](../../../scripts/make_math_figures.py) | [独立数学基础测试](../../../tests/test_codes_ch00_math_foundations.py)、[发布与图84～87溯源测试](../../../tests/test_ch00_math_publication.py) |
-| 扩展专题Ⅰ：E12-01～18（18题） | [成像逐层复算](../ch12/chapter12_exercises.py)、[五份快拍音频](../ch12/imaging_audio/MANIFEST.json)、[原源审计](../ch12/reports/upstream_imaging_contracts_current.json) | [独立教学/PCM测试](../../../tests/test_codes_imaging.py)、[原源和目标测试](../../../tests/test_codes_imaging_contracts.py) |
-| 扩展专题Ⅱ：E13-01～21（21题） | [分布式逐步复算](../ch13/chapter13_exercises.py)、[17份分布式对照音频](../ch13/distributed_audio/MANIFEST.json)、[固定原源审计](../ch13/reports/upstream_distributed_contracts_current.json) | [独立数学/状态测试](../../../tests/test_codes_distributed.py)、[PCM资产测试](../../../tests/test_codes_distributed_audio.py)、[上游接口测试](../../../tests/test_codes_distributed_contracts.py) |
-| 扩展专题Ⅲ：E14-01～16（16题） | [可穿戴与空间阵列逐步复算](../ch14/chapter14_exercises.py)、[六份可穿戴对照音频](../ch14/wearable_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch14.py)、[发布与图表溯源测试](../../../tests/test_ch14_wearable_publication.py) |
-| 扩展专题Ⅳ：E15-01～15（15题） | [条件目标提取与日志逐步复算](../ch15/chapter15_exercises.py)、[六份近场距离气泡音频](../ch15/tse_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch15.py)、[发布与图表溯源测试](../../../tests/test_ch15_tse_publication.py) |
-| 第6章：E06-21～25（5题） | [APA四个完整缩例](../ch06/aec_affine_projection_demo.py)（E06-21～24）、[有色参考训练/留出](../ch06/examples/generate_apa_audio.py)（E06-25） | [状态/手算测试](../../../tests/test_codes_aec_affine_projection.py)、[PCM实验测试](../../../tests/test_codes_aec_apa_audio.py) |
-| 第6章：E06-26～32（7题） | [增益与尾声逐样本核验](../ch06/core/reference_timing.py)、[章节入口](../ch06/chapter06_experiments.py)（E06-26～27、29～32）、[六份PCM生成/只读核验](../ch06/examples/generate_reference_audio.py)（E06-28） | [独立手算边界](../../../tests/test_codes_ch06_reference_timing.py)、[完整PCM回放](../../../tests/test_codes_ch06_reference_audio.py)、[发布与整数评分](../../../tests/test_ch06_reference_publication.py) |
-| 第 6 章：E06-12～20（9题） | [AEC 状态、数值与指标实验](../ch06/chapter06_experiments.py) | [独立测试](../../../tests/test_codes_chapter06_experiments.py)、[数值边界](../../../tests/test_codes_aec_numerical_boundaries.py) |
+| 第 1 章：E01-04～11（8题） | [基础逐步实验](../ch01/chapter01_experiments.py) | [独立测试](../../../tests/test_codes_chapter01_experiments.py) |
+| 第 2 章：E02-09～20（12题） | [声学模型逐步实验](../ch02/chapter02_experiments.py) | [独立测试](../../../tests/test_codes_chapter02_experiments.py) |
+| 第 3 章：E03-08～18（11题） | [几何与校准逐步实验](../ch03/chapter03_experiments.py)、[已知方向唯一逆核](../ch03/core/baseline_calibration.py)、[六PCM训练/留出清单](../ch03/baseline_audio/MANIFEST.json)、[当前原方法审计](../ch03/reports/upstream_coarray_contracts.json) | [独立题目测试](../../../tests/test_codes_chapter03_experiments.py)、[独立逆核测试](../../../tests/test_codes_ch03_baseline_calibration.py)、[完整音频回放](../../../tests/test_codes_baseline_audio.py)、[来源与写入边界](../../../tests/test_codes_ch03_upstream_coarray.py) |
+| 第 4 章：E04-12～24（13题） | [定位逐步实验](../ch04/chapter04_experiments.py) | [原逐步实验测试](../../../tests/test_codes_chapter04_experiments.py)、[直达路径与CTF独立测试](../../../tests/test_codes_ch04_direct_path.py)、[相干反射PCM测试](../../../tests/test_codes_ch04_reflection_audio.py) |
 | 第 5 章：E05-05～17（13题） | [约束、谱估计与状态实验](../ch05/chapter05_experiments.py) | [独立测试](../../../tests/test_codes_chapter05_experiments.py)、[GSC状态测试](../../../tests/test_codes_gsc.py)、[相位/掩码独立模型](../../../tests/test_codes_ch05_phase_mask_models.py)、[三PCM全回放](../../../tests/test_codes_ch05_phase_audio.py) |
 | 第 5 章：E05-18～20（3题） | [双耳波束逐步演示与四份PCM](../ch05/examples/binaural_beamforming_demo.py) | [双耳波束独立测试](../../../tests/test_codes_binaural_beamforming.py) |
-| 第 4 章：E04-12～24（13题） | [定位逐步实验](../ch04/chapter04_experiments.py) | [原逐步实验测试](../../../tests/test_codes_chapter04_experiments.py)、[直达路径与CTF独立测试](../../../tests/test_codes_ch04_direct_path.py)、[相干反射PCM测试](../../../tests/test_codes_ch04_reflection_audio.py) |
-| 第 3 章：E03-08～18（11题） | [几何与校准逐步实验](../ch03/chapter03_experiments.py)、[已知方向唯一逆核](../ch03/core/baseline_calibration.py)、[六PCM训练/留出清单](../ch03/baseline_audio/MANIFEST.json)、[当前原方法审计](../ch03/reports/upstream_coarray_contracts.json) | [独立题目测试](../../../tests/test_codes_chapter03_experiments.py)、[独立逆核测试](../../../tests/test_codes_ch03_baseline_calibration.py)、[完整音频回放](../../../tests/test_codes_baseline_audio.py)、[来源与写入边界](../../../tests/test_codes_ch03_upstream_coarray.py) |
-| 第 2 章：E02-09～20（12题） | [声学模型逐步实验](../ch02/chapter02_experiments.py) | [独立测试](../../../tests/test_codes_chapter02_experiments.py) |
-| 第 1 章：E01-04～11（8题） | [基础逐步实验](../ch01/chapter01_experiments.py) | [独立测试](../../../tests/test_codes_chapter01_experiments.py) |
-| 附录 A：E16-06～15（10题） | [数学与边界逐步实验](../appendix_a/appendix_a_experiments.py)，[分块卷积实现](../appendix_a/core/math_foundations.py)，[实际主PCM检查](../appendix_a/examples/check_main_math_audio.py)，[五路已知权重音频](../appendix_a/weighted_audio/MANIFEST.json)，[原求解器执行审计](../appendix_a/reports/upstream_solver_contracts_current.json) | [独立数学测试](../../../tests/test_codes_appendix_a_experiments.py)、[完整相关噪声与白化](../../../tests/test_codes_appendix_a_correlated_gls.py)、[FFT支持边界](../../../tests/test_codes_appendix_a_boundaries.py)、[完整音频回放](../../../tests/test_codes_weighted_audio.py)、[原核身份与执行](../../../tests/test_codes_upstream_solver_contracts.py)、[源码字节与写入边界](../../../tests/test_codes_appendix_a_source_guards.py)、[固定音频写前检查](../../../tests/test_codes_weighted_fixture.py) |
-| 附录 B：E17-03～13（11题） | [房间、相位、PCM评分窗、频谱反例、来源证据与有限尾部EDC实验](../appendix_b/appendix_b_experiments.py)，[房间数值报告](../appendix_b/room_audio/RESULTS.json) | [独立测试](../../../tests/test_codes_appendix_b_experiments.py) |
-| 第 1～5 章：`E01-01`～`E01-03`、`E02-01`～`E02-06`、`E03-01`～`E03-07`、`E04-01`～`E04-09`、`E05-01`～`E05-02`（27 题） | [exercises_spatial.py](cross_chapter/exercises_spatial.py)（25 题）；[协同阵 E03-07](../ch03/coarray_covariance_exercise.py)、[分辨率 E04-08](../ch04/doa_resolution_trials.py) | [test_codes_exercises_spatial.py](../../../tests/test_codes_exercises_spatial.py)、[空间扩展测试](../../../tests/test_codes_spatial_expansion.py) |
-| 第 6～9 章：`E06-01`～`E06-10`、`E07-01`～`E07-05`、`E08-01`～`E08-06`、`E09-01`～`E09-06`（27 题） | [exercises_enhancement.py](cross_chapter/exercises_enhancement.py)（22 题）；[AEC 边界小例](../ch06/aec_algorithm_minicases.py)（`E06-07`）；[AEC 三个进阶手算](../ch06/aec_advanced_exercises.py)（`E06-08`～`E06-10`）；[交叉追踪 E09-06](../ch09/tracking_crossing_dropout_demo.py) | [test_codes_exercises_enhancement.py](../../../tests/test_codes_exercises_enhancement.py)、[test_codes_aec_minicases.py](../../../tests/test_codes_aec_minicases.py)、[test_codes_aec_advanced_exercises.py](../../../tests/test_codes_aec_advanced_exercises.py)、[test_codes_tracking_crossing_dropout.py](../../../tests/test_codes_tracking_crossing_dropout.py) |
-| 第 10～11 章、附录 A/B：`E10-01`～`E10-14`、`E11-01`～`E11-07`、`E16-01`～`E16-04`、`E17-01`（26 题） | [exercises_engineering.py](cross_chapter/exercises_engineering.py)（25 题）；[谱减 E10-13](../ch10/spectral_subtraction_demo.py)（1 题） | [test_codes_exercises_engineering.py](../../../tests/test_codes_exercises_engineering.py)、[test_codes_spectral_subtraction.py](../../../tests/test_codes_spectral_subtraction.py) |
-| E02-07、E04-10、E05-03（3题） | [空间精算](cross_chapter/spatial_precision_exercises.py) | [独立测试](../../../tests/test_codes_spatial_precision.py) |
-| E09-10～23（14题） | [第9章逐步计算](../ch09/chapter09_experiments.py) | [独立解析测试](../../../tests/test_codes_chapter09_experiments.py)、[PCM音频](../../../tests/test_codes_tracking_audio.py) |
-| E10-18～28（11题） | [第10章工程逐步计算](../ch10/chapter10_experiments.py) | [独立解析与PCM测试](../../../tests/test_codes_chapter10_experiments.py)、[数值边界](../../../tests/test_codes_engineering_ch10_boundaries.py) |
-| E11-10～22（13题） | [第11章约束与选型逐步计算](../ch11/chapter11_experiments.py)；[小规模选型与评分模型](../ch11/core/selection.py)；[同一物理阵列选型](../ch11/core/selection_physics.py)；[四路同增益FIR音频](audio/MANIFEST.json)、[独立双场景八WAV](../ch11/scenario_audio/MANIFEST.json)；[原词编辑核审计](../ch11/reports/meeting_kernel_contracts_current.json) | [独立解析、整数边界与PCM测试](../../../tests/test_codes_chapter11_experiments.py)、[完整资产回放](../../../tests/test_codes_selection_audio.py)、[事件与独立物理闭式](../../../tests/test_codes_selection_evidence.py)、[写前模型保护](../../../tests/test_codes_ch11_selection_fixture_guard.py)、[原核身份与执行](../../../tests/test_codes_meeting_kernel_contracts.py) |
-| E08-10～27（18题） | [第8章逐步计算](../ch08/chapter08_experiments.py) | [独立测试](../../../tests/test_codes_chapter08_experiments.py) |
-| E07-08～21（14题） | [第7章逐步计算](../ch07/chapter07_experiments.py) | [独立测试](../../../tests/test_codes_chapter07_experiments.py) |
-| E06-11、E07-06、E08-07～08（4题） | [增强逐步计算](cross_chapter/enhancement_step_exercises.py) | [独立测试](../../../tests/test_codes_enhancement_steps.py) |
-| E09-07～08、E10-15、E11-08（4题） | [时间与状态](cross_chapter/tracking_time_exercises.py) | [独立测试](../../../tests/test_codes_time_state_exercises.py) |
+| 第 6 章：E06-12～20（9题） | [AEC 状态、数值与指标实验](../ch06/chapter06_experiments.py) | [独立测试](../../../tests/test_codes_chapter06_experiments.py)、[数值边界](../../../tests/test_codes_aec_numerical_boundaries.py) |
+| 第 6 章：E06-21～25（5题） | [APA四个完整缩例](../ch06/aec_affine_projection_demo.py)（E06-21～24）、[有色参考训练/留出](../ch06/examples/generate_apa_audio.py)（E06-25） | [状态/手算测试](../../../tests/test_codes_aec_affine_projection.py)、[PCM实验测试](../../../tests/test_codes_aec_apa_audio.py) |
+| 第 6 章：E06-26～32（7题） | [增益与尾声逐样本核验](../ch06/core/reference_timing.py)、[章节入口](../ch06/chapter06_experiments.py)（E06-26～27、29～32）、[六份PCM生成/只读核验](../ch06/examples/generate_reference_audio.py)（E06-28） | [独立手算边界](../../../tests/test_codes_ch06_reference_timing.py)、[完整PCM回放](../../../tests/test_codes_ch06_reference_audio.py)、[发布与整数评分](../../../tests/test_ch06_reference_publication.py) |
+| 第 7 章：E07-08～21（14题） | [第7章逐步计算](../ch07/chapter07_experiments.py) | [独立测试](../../../tests/test_codes_chapter07_experiments.py) |
+| 第 8 章：E08-10～27（18题） | [第8章逐步计算](../ch08/chapter08_experiments.py)、[六份已知掩码表示WAV](../ch08/mask_audio/MANIFEST.json)（E08-21） | [独立测试](../../../tests/test_codes_chapter08_experiments.py) |
+| 第 9 章：E09-10～23（14题） | [第9章逐步计算](../ch09/chapter09_experiments.py) | [独立解析测试](../../../tests/test_codes_chapter09_experiments.py)、[PCM音频](../../../tests/test_codes_tracking_audio.py) |
+| 第 10 章：E10-18～28（11题） | [第10章工程逐步计算](../ch10/chapter10_experiments.py) | [独立解析与PCM测试](../../../tests/test_codes_chapter10_experiments.py)、[数值边界](../../../tests/test_codes_engineering_ch10_boundaries.py) |
+| 第 11 章：E11-10～22（13题） | [第11章约束与选型逐步计算](../ch11/chapter11_experiments.py)；[小规模选型与评分模型](../ch11/core/selection.py)；[同一物理阵列选型](../ch11/core/selection_physics.py)；[四路同增益FIR音频](audio/MANIFEST.json)、[独立双场景八WAV](../ch11/scenario_audio/MANIFEST.json)；[原词编辑核审计](../ch11/reports/meeting_kernel_contracts_current.json) | [独立解析、整数边界与PCM测试](../../../tests/test_codes_chapter11_experiments.py)、[完整资产回放](../../../tests/test_codes_selection_audio.py)、[事件与独立物理闭式](../../../tests/test_codes_selection_evidence.py)、[写前模型保护](../../../tests/test_codes_ch11_selection_fixture_guard.py)、[原核身份与执行](../../../tests/test_codes_meeting_kernel_contracts.py) |
+| 扩展专题Ⅰ（第 12 章）：E12-01～18（18题） | [成像逐层复算](../ch12/chapter12_exercises.py)、[五份快拍音频](../ch12/imaging_audio/MANIFEST.json)、[原源审计](../ch12/reports/upstream_imaging_contracts_current.json) | [独立教学/PCM测试](../../../tests/test_codes_imaging.py)、[原源和目标测试](../../../tests/test_codes_imaging_contracts.py) |
+| 扩展专题Ⅱ（第 13 章）：E13-01～21（21题） | [分布式逐步复算](../ch13/chapter13_exercises.py)、[17份分布式对照音频](../ch13/distributed_audio/MANIFEST.json)、[固定原源审计](../ch13/reports/upstream_distributed_contracts_current.json) | [独立数学/状态测试](../../../tests/test_codes_distributed.py)、[PCM资产测试](../../../tests/test_codes_distributed_audio.py)、[上游接口测试](../../../tests/test_codes_distributed_contracts.py) |
+| 扩展专题Ⅲ（第 14 章）：E14-01～16（16题） | [可穿戴与空间阵列逐步复算](../ch14/chapter14_exercises.py)、[六份可穿戴对照音频](../ch14/wearable_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch14.py)、[发布与图表溯源测试](../../../tests/test_ch14_wearable_publication.py) |
+| 扩展专题Ⅳ（第 15 章）：E15-01～15（15题） | [条件目标提取与日志逐步复算](../ch15/chapter15_exercises.py)、[六份近场距离气泡音频](../ch15/tse_audio/MANIFEST.json) | [独立手算与PCM测试](../../../tests/test_codes_ch15.py)、[发布与图表溯源测试](../../../tests/test_ch15_tse_publication.py) |
+| 附录 A（第 16 章）：E16-06～15（10题） | [数学与边界逐步实验](../appendix_a/appendix_a_experiments.py)、[分块卷积实现](../appendix_a/core/math_foundations.py)、[实际主PCM检查](../appendix_a/examples/check_main_math_audio.py)、[五路已知权重音频](../appendix_a/weighted_audio/MANIFEST.json)、[原求解器执行审计](../appendix_a/reports/upstream_solver_contracts_current.json) | [独立数学测试](../../../tests/test_codes_appendix_a_experiments.py)、[完整相关噪声与白化](../../../tests/test_codes_appendix_a_correlated_gls.py)、[FFT支持边界](../../../tests/test_codes_appendix_a_boundaries.py)、[完整音频回放](../../../tests/test_codes_weighted_audio.py)、[原核身份与执行](../../../tests/test_codes_upstream_solver_contracts.py)、[源码字节与写入边界](../../../tests/test_codes_appendix_a_source_guards.py)、[固定音频写前检查](../../../tests/test_codes_weighted_fixture.py) |
+| 附录 B（第 17 章）：E17-03～13（11题） | [房间、相位、PCM评分窗、频谱反例、来源证据与有限尾部EDC实验](../appendix_b/appendix_b_experiments.py)、[房间数值报告](../appendix_b/room_audio/RESULTS.json) | [独立测试](../../../tests/test_codes_appendix_b_experiments.py) |
+| 跨章基础（第 1～5 章）：`E01-01`～`E01-03`、`E02-01`～`E02-06`、`E03-01`～`E03-07`、`E04-01`～`E04-09`、`E05-01`～`E05-02`（27题） | [`exercises_spatial.py`](cross_chapter/exercises_spatial.py)（25题）；[协同阵 E03-07](../ch03/coarray_covariance_exercise.py)、[分辨率 E04-08](../ch04/doa_resolution_trials.py)（200 次双源分辨事件与 Wilson 区间） | [`test_codes_exercises_spatial.py`](../../../tests/test_codes_exercises_spatial.py)、[空间扩展测试](../../../tests/test_codes_spatial_expansion.py) |
+| 跨章基础（第 6～9 章）：`E06-01`～`E06-10`、`E07-01`～`E07-05`、`E08-01`～`E08-06`、`E09-01`～`E09-06`（27题） | [`exercises_enhancement.py`](cross_chapter/exercises_enhancement.py)（22题）；[AEC 边界小例](../ch06/aec_algorithm_minicases.py)（`E06-07`）；[AEC 三个进阶手算](../ch06/aec_advanced_exercises.py)（`E06-08`～`E06-10`）；[交叉追踪 E09-06](../ch09/tracking_crossing_dropout_demo.py) | [`test_codes_exercises_enhancement.py`](../../../tests/test_codes_exercises_enhancement.py)、[`test_codes_aec_minicases.py`](../../../tests/test_codes_aec_minicases.py)、[`test_codes_aec_advanced_exercises.py`](../../../tests/test_codes_aec_advanced_exercises.py)、[`test_codes_tracking_crossing_dropout.py`](../../../tests/test_codes_tracking_crossing_dropout.py) |
+| 跨章基础（第 10～11 章、附录 A/B）：`E10-01`～`E10-14`、`E11-01`～`E11-07`、`E16-01`～`E16-04`、`E17-01`（26题） | [`exercises_engineering.py`](cross_chapter/exercises_engineering.py)（25题）；[谱减 E10-13](../ch10/spectral_subtraction_demo.py)（1题） | [`test_codes_exercises_engineering.py`](../../../tests/test_codes_exercises_engineering.py)、[`test_codes_spectral_subtraction.py`](../../../tests/test_codes_spectral_subtraction.py) |
+| 跨章专项：E02-07、E04-10、E05-03（3题） | [空间精算](cross_chapter/spatial_precision_exercises.py) | [独立测试](../../../tests/test_codes_spatial_precision.py) |
+| 跨章专项：E06-11、E07-06、E08-07～08（4题） | [增强逐步计算](cross_chapter/enhancement_step_exercises.py) | [独立测试](../../../tests/test_codes_enhancement_steps.py) |
+| 跨章专项：E09-07～08、E10-15、E11-08（4题） | [时间与状态](cross_chapter/tracking_time_exercises.py) | [独立测试](../../../tests/test_codes_time_state_exercises.py) |
+| 跨章模型与边界：E02-08、E04-11、E05-04、E16-05（4题） | [空间模型](cross_chapter/spatial_model_exercises.py) | [空间模型测试](../../../tests/test_codes_spatial_model.py) |
+| 跨章模型与边界：E07-07、E08-09、E09-09（3题） | [增强结构](cross_chapter/enhancement_structure_exercises.py) | [增强结构测试](../../../tests/test_codes_enhancement_structure.py) |
+| 跨章模型与边界：E10-16、E10-17、E11-09（3题） | [工程边界](cross_chapter/engineering_boundary_exercises.py) | [工程边界测试](../../../tests/test_codes_engineering_boundaries.py) |
+| 附录 B 插值边界：E17-02（1题） | [插值失真](../appendix_b/interpolation_exercise.py)（4 段主清单 `interpolation` WAV 验证固定滤波误差） | [插值测试](../../../tests/test_codes_interpolation.py) |
+| 真实录音对照：R01（独立于 360 题） | [prepare_real_recordings.py](../ch02/examples/prepare_real_recordings.py)、[real_recordings.py](../ch02/core/real_recordings.py)、[DEMAND R01 说明](../ch02/real_audio/README.md) | [test_codes_real_recordings.py](../../../tests/test_codes_real_recordings.py) |
 
-在仓库根目录使用模块入口：
+## 未完成项与统计边界
 
-```bash
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
-.venv/bin/python -m codes.chapters.ch09.chapter09_experiments
-.venv/bin/python -m codes.chapters.ch11.chapter11_experiments
-.venv/bin/python -m codes.chapters.ch08.chapter08_experiments
-.venv/bin/python -m codes.chapters.ch07.chapter07_experiments
-.venv/bin/python -m codes.chapters.ch06.chapter06_experiments
-.venv/bin/python -m codes.chapters.ch05.chapter05_experiments
-.venv/bin/python -m codes.chapters.ch04.chapter04_experiments
-.venv/bin/python -m codes.chapters.ch03.chapter03_experiments
-.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_spatial
-.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_enhancement
-.venv/bin/python -m codes.chapters.ch06.aec_algorithm_minicases
-.venv/bin/python -m codes.chapters.ch06.aec_advanced_exercises
-.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_engineering
-.venv/bin/python -m codes.chapters.ch09.tracking_crossing_dropout_demo
-.venv/bin/python -m codes.chapters.ch10.spectral_subtraction_demo
-.venv/bin/python -m codes.chapters.ch03.coarray_covariance_exercise
-.venv/bin/python -m codes.chapters.ch04.doa_resolution_trials
-.venv/bin/python -m codes.chapters.ch14.chapter14_exercises
-.venv/bin/python -m codes.chapters.ch15.chapter15_exercises
-```
-
-题目、答案和 27 组、109 个合成音频的对应关系见[练习与音频实验](research/05_exercises_and_audio.md)。音频由 [generate_audio_samples.py](examples/generate_audio_samples.py) 生成，参数和摘要见 [MANIFEST.json](audio/MANIFEST.json)；它们只展示特定条件下的现象，不作为完整算法、工业性能或自然语音听测的新增覆盖证据。
-
-另有三十套独立合成资产，共170个WAV；逐套清单、用途与边界见[导读完整音频表](../../../chapters/00_overview.md#audio-assets)。它们不计入主109；GSS的STATE与房间结果报告不是额外WAV，合成模型及评分条件各自独立，不等于真实语音或设备验证。
-
-第8章另有[六份已知掩码表示WAV](../ch08/mask_audio/MANIFEST.json)，对应E08-21与图55；全记录FFT和已知目标构造只检验表示范围，27200点实际PCM评分与解析、浮点结果分开，不计为新分离算法或工业性能覆盖。
-
-## 未完成项怎样保留
-
-外部参考实现可以存在构建失败、兼容性问题或算法缺陷；CSSM/WAVES/TOPS 的静态问题与 WPE 已完成的合成数值对照应分别阅读，不能把项目数量当成通过率。只有骨干结构时，覆盖的是结构源码，不是完整训练、checkpoint 推理或论文表格。
-
-原理索引明确保留下一步所需证据：唯一作者实现、明确许可、原模型配置，或与正文模型一致的最小代码。不得仅因为框架大、copyleft 或权重未授权就将许可明确的源码降为“没有实现”；也不得因同名函数存在就将整个算法家族标为已覆盖。
-
-本仓库不提交下载缓存、模型权重或未经授权的第三方语料。109 个自行合成的教学 WAV 按章放在 `codes/chapters/*/audio/`，单一总清单位于 `codes/chapters/ch00/audio/MANIFEST.json`；许可明确的 DEMAND 小型摘录和派生文件位于 `codes/chapters/ch02/real_audio/`，不包含完整下载归档。独立上游工作目录的取得、许可保留与未执行项目按来源状态记录报告。算法、源码或排除范围变化时，同步修改本表、研究说明、来源清单和真实验证记录。
-
-
-真实数据练习 R01 使用 [prepare_real_recordings.py](../ch02/examples/prepare_real_recordings.py) 与 [real_recordings.py](../ch02/core/real_recordings.py)，测试见 [test_codes_real_recordings.py](../../../tests/test_codes_real_recordings.py)。R01 比较 DEMAND 录音的数字域二阶矩、交叉项与零延时均值，不是新增定位或增强算法，亦不计入上述 360 道合成/手算代码题。数据来源和许可另见 [real_audio/](../ch02/real_audio/README.md)。
-
-四组模型与边界练习对应以下独立实现；主音频新增的 4 个 interpolation 文件验证固定滤波误差，不是完整采样率转换性能。
-
-| 稳定 ID | 实现 | 独立测试 |
-|---|---|---|
-| E02-08、E04-11、E05-04、E16-05 | [空间模型](cross_chapter/spatial_model_exercises.py) | [空间模型测试](../../../tests/test_codes_spatial_model.py) |
-| E07-07、E08-09、E09-09 | [增强结构](cross_chapter/enhancement_structure_exercises.py) | [增强结构测试](../../../tests/test_codes_enhancement_structure.py) |
-| E10-16、E10-17、E11-09 | [工程边界](cross_chapter/engineering_boundary_exercises.py) | [工程边界测试](../../../tests/test_codes_engineering_boundaries.py) |
-| E17-02 | [插值失真](../appendix_b/interpolation_exercise.py) | [插值测试](../../../tests/test_codes_interpolation.py) |
-
-**计数与边界补充**：新增练习与独立音频套件均复用对应章节的唯一数值核，不按练习数量重复增加 388 行算法统计（如第 10 章 `E10-21`～`26` 复用谱减与第 5 章 MVDR，附录 B `E17-12` 复用唯一房间指标核，第 12 章 `E12-15`～`16` 复用 `ch12/core/imaging.py`）。各章当前上游接口审计报告（`*_current.json`）均与历史报告分开保存，详见[源码复现手册](research/04_source_reproduction.md)。
+- **外部参考实现的边界**：外部实现可能存在构建失败、依赖版本冲突或算法边界问题（如 `CSSM`/`WAVES`/`TOPS` 的静态索引错位），项目数量不等于通过率；仅收录网络骨干文件时，不代表已复现训练配方、预训练权重或论文榜单。
+- **原理索引的晋升条件**：`原理索引` 须明示缺少哪项证据（唯一作者仓库、明确许可、模型配置或最小教学核）；不因框架庞大或 copyleft 降级许可清晰的源码，也不因函数同名把整个算法家族标为已覆盖。
+- **计数口径**：复用已有章节数值核的新练习与独立音频套件不重复增加 388 行算法统计；本仓库不提交下载缓存、模型权重或未授权语料，各章当前上游接口审计（`*_current.json`）均与历史报告分开保存（见[源码复现手册](research/04_source_reproduction.md)）。

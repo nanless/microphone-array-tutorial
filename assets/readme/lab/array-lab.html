@@ -7,73 +7,670 @@
 <style>
   :root {
     color-scheme: light;
-    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
-    --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263;
-    --line:#DDD7CB; --line-strong:#C5BEB0;
+    --bg: #F6F4EF;
+    --panel: #FFFFFF;
+    --panel-soft: #FAF9F6;
+    --stone: #EFEAE0;
+    --stone-deep: #E5DFD2;
+    --ink: #1C1E21;
+    --ink-soft: #2E3238;
+    --muted: #5A554D;
+    --a: #1F5A92;
+    --a-deep: #16436E;
+    --a-soft: #EEF4FA;
+    --b: #B84A2E;
+    --b-soft: #FDF2EE;
+    --ok: #237263;
+    --ok-soft: #EFF6F4;
+    --warn: #C67B1E;
+    --warn-soft: #FCF6EC;
+    --line: #DDD7CB;
+    --line-strong: #C5BEB0;
+    --graphite: #24282E;
+    --radius: 0.5rem;
+    --radius-sm: 0.36rem;
+    --shadow: 0 6px 20px rgba(28, 30, 33, 0.045);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
-  * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.66 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:58rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.5rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.9rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
-  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; text-underline-offset:.22em; }
-  .top-nav a:hover { text-decoration:underline; }
-  header { margin-bottom:1.35rem; }
-  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.09em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.95rem,4.8vw,2.8rem); line-height:1.12; letter-spacing:-.035em; margin:.38rem 0 .6rem; color:#14171A; }
-  h2 { font-size:1.12rem; margin:0 0 .55rem; color:#181B1F; letter-spacing:-.01em; }
-  p { margin:.6rem 0; }
-  .sub, small { color:var(--muted); }
-  .grid-two { display:grid; grid-template-columns:1.08fr .92fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.15rem 1.25rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.5rem; flex-wrap:wrap; margin:.75rem 0; }
-  button { min-height:40px; border-radius:.38rem; padding:.42rem .9rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; transition:all .14s ease; }
-  button:hover { border-color:var(--a); color:var(--a); }
-  button[aria-pressed="true"] { background:var(--a); color:#FFFFFF; border-color:var(--a); font-weight:700; }
-  :focus-visible { outline:2.5px solid var(--b); outline-offset:3px; }
-  audio { width:100%; display:block; margin:.75rem 0; }
-  label { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.3rem .78rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.2rem; font-size:.93rem; color:#26292E; }
-  input { width:1.12rem; height:1.12rem; accent-color:var(--b); flex:none; }
-  .readout { display:grid; grid-template-columns:minmax(6.8rem,auto) minmax(2rem,1fr) 4.4rem; gap:.65rem; align-items:center; margin:.75rem 0; }
-  .a { color:var(--a); font-weight:650; } .b { color:var(--b); font-weight:650; }
-  .meter { height:.66rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
-  .meter span { display:block; height:100%; border-radius:999px; background:currentColor; transition:width .2s ease-out; }
-  output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; text-align:right; font-weight:750; font-size:.93rem; }
-  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); color:#22262A; font-size:.92rem; margin-top:.85rem; }
-  .viz-wrap { overflow-x:auto; margin:.75rem 0 .95rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem .85rem; }
-  .viz-wrap svg { display:block; width:100%; height:auto; }
-  .mic-grid { width:100%; border-collapse:collapse; text-align:center; font-variant-numeric:tabular-nums; font-size:.93rem; border-top:1.5px solid #2A2E34; border-bottom:1.5px solid #2A2E34; }
-  .mic-grid th,.mic-grid td { padding:.48rem .3rem; border-bottom:1px solid #E4DFD4; }
-  .mic-grid thead th { background:#F5F2EB; border-bottom:1px solid #8A8275; color:#26292E; font-weight:700; }
-  .mic-grid th[scope=row] { text-align:left; font-weight:620; padding-left:.45rem; }
-  .mic-grid th[scope=col] { font-size:.86rem; }
-  .mic-grid th[scope=col]:not(:first-child) { width:13%; }
-  details { margin-top:.95rem; border-top:1px solid var(--line); padding-top:.75rem; }
-  summary { cursor:pointer; font-weight:700; color:#26292E; }
-  @media (max-width:760px) {
-    .grid-two { grid-template-columns:1fr; }
-    .viz-wrap svg { min-width:620px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font: 15.5px/1.64 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--a); text-underline-offset: 0.22em; }
+  a:hover { color: var(--a-deep); }
+  :focus-visible { outline: 2.5px solid var(--b); outline-offset: 2px; }
+
+  main.lab-shell {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: clamp(0.95rem, 2.8vw, 2.1rem);
+  }
+
+  /* Top navigation (standalone) */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem 1rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .top-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1.2rem;
+  }
+  .top-nav-links a { text-decoration: none; font-weight: 620; }
+  .top-nav-links a:hover { text-decoration: underline; }
+  .top-nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  /* Header */
+  header.lab-header { margin-bottom: 1.1rem; }
+  .lab-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+  .kicker {
+    color: var(--b);
+    font-weight: 750;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    margin: 0.3rem 0 0.45rem;
+    color: #14171A;
+  }
+  h2 {
+    font-size: 1.06rem;
+    line-height: 1.3;
+    margin: 0 0 0.55rem;
+    color: #181B1F;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 0.94rem;
+    line-height: 1.32;
+    margin: 0 0 0.4rem;
+    color: #20242A;
+  }
+  p { margin: 0.5rem 0; }
+  .sub, small { color: var(--muted); font-size: 0.9rem; }
+  .lab-lead { margin: 0; color: var(--muted); max-width: 58rem; font-size: 0.95rem; }
+  .lab-embed-actions {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  /* Layout & cards */
+  .grid-two {
+    display: grid;
+    grid-template-columns: 1.06fr 0.94fr;
+    gap: 0.95rem;
+    margin-bottom: 0.95rem;
+  }
+  .lab-grid-main {
+    display: grid;
+    grid-template-columns: minmax(275px, 335px) minmax(0, 1fr);
+    gap: 0.95rem;
+    align-items: start;
+  }
+  .canvas-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 0.85rem;
+    margin-top: 0.7rem;
+  }
+  section.lab-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 2.5px solid var(--graphite);
+    border-radius: var(--radius);
+    padding: 1rem 1.12rem;
+    margin: 0 0 0.95rem;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  section.lab-card.accent-a { border-top-color: var(--a); }
+  section.lab-card.accent-b { border-top-color: var(--b); }
+  section.lab-card.accent-ok { border-top-color: var(--ok); }
+  .grid-two > section.lab-card { margin: 0; }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    margin-bottom: 0.55rem;
+  }
+  .card-head h2 { margin: 0; }
+  .lab-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    background: var(--stone);
+    border: 1px solid var(--line-strong);
+    font-family: var(--mono);
+    font-size: 0.77rem;
+    font-weight: 650;
+    color: var(--ink-soft);
+  }
+  .lab-tag.is-a { background: var(--a-soft); border-color: #BDD2E6; color: var(--a-deep); }
+  .lab-tag.is-b { background: var(--b-soft); border-color: #E8C0B4; color: var(--b); }
+  .lab-tag.is-ok { background: var(--ok-soft); border-color: #B7D8D1; color: var(--ok); }
+
+  /* Buttons */
+  .actions { display: flex; gap: 0.48rem; flex-wrap: wrap; margin: 0.65rem 0; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    border-radius: var(--radius-sm);
+    padding: 0.36rem 0.78rem;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  button:hover { border-color: var(--a); color: var(--a); background: var(--a-soft); }
+  button[aria-pressed="true"],
+  button.is-active {
+    background: var(--a);
+    color: #FFFFFF;
+    border-color: var(--a);
+    font-weight: 680;
+  }
+  button.is-sm {
+    min-height: 31px;
+    padding: 0.22rem 0.62rem;
+    font-size: 0.82rem;
+  }
+  button.is-warn[aria-pressed="true"] {
+    background: var(--b);
+    border-color: var(--b);
+    color: #FFFFFF;
+  }
+
+  /* Classic audio & toggle */
+  audio { width: 100%; display: block; margin: 0.65rem 0; }
+  .wav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.85rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0.25rem 0 0.55rem;
+  }
+  .wav-links a { font-family: var(--mono); font-weight: 600; text-decoration: none; }
+  .wav-links a:hover { text-decoration: underline; }
+
+  label.check-pill {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    padding: 0.3rem 0.74rem;
+    border-radius: var(--radius-sm);
+    background: var(--stone);
+    border: 1px solid #D5CEC0;
+    margin-top: 0.2rem;
+    font-size: 0.89rem;
+    color: #26292E;
+  }
+  label.check-pill input {
+    width: 1.08rem;
+    height: 1.08rem;
+    accent-color: var(--b);
+    flex: none;
+    margin: 0;
+  }
+
+  /* Power meters */
+  .readout {
+    display: grid;
+    grid-template-columns: minmax(6.6rem, auto) minmax(2rem, 1fr) 4.4rem;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0.7rem 0;
+  }
+  .a { color: var(--a); font-weight: 650; }
+  .b { color: var(--b); font-weight: 650; }
+  .meter {
+    height: 0.66rem;
+    background: #ECE8DE;
+    border: 1px solid #D5CFC2;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: currentColor;
+    transition: width 0.2s ease-out;
+  }
+  .readout output {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-weight: 750;
+    font-size: 0.91rem;
+  }
+
+  .note-box {
+    padding: 0.62rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--ok-soft);
+    border: 1px solid #D0E1DC;
+    border-left: 3.5px solid var(--ok);
+    color: #20252A;
+    font-size: 0.89rem;
+    line-height: 1.56;
+    margin-top: 0.72rem;
+  }
+  .note-box.is-b {
+    background: var(--b-soft);
+    border-color: #E7C6BA;
+    border-left-color: var(--b);
+  }
+  .note-box.is-warn {
+    background: var(--warn-soft);
+    border-color: #E8D2AE;
+    border-left-color: var(--warn);
+  }
+
+  /* Timing SVG & table */
+  .viz-wrap {
+    overflow-x: auto;
+    margin: 0.65rem 0 0.85rem;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.42rem;
+    padding: 0.7rem 0.8rem;
+  }
+  .viz-wrap svg { display: block; width: 100%; height: auto; }
+  .table-wrap { overflow-x: auto; }
+  .mic-grid {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    border-top: 1.5px solid #2A2E34;
+    border-bottom: 1.5px solid #2A2E34;
+  }
+  .mic-grid th, .mic-grid td {
+    padding: 0.44rem 0.32rem;
+    border-bottom: 1px solid #E4DFD4;
+  }
+  .mic-grid thead th {
+    background: #F5F2EB;
+    border-bottom: 1px solid #8A8275;
+    color: #26292E;
+    font-weight: 700;
+  }
+  .mic-grid th[scope=row] {
+    text-align: left;
+    font-weight: 620;
+    padding-left: 0.45rem;
+  }
+  .mic-grid th[scope=col] { font-size: 0.85rem; }
+  .mic-grid th[scope=col]:not(:first-child) { width: 13%; }
+
+  /* Continuous beam-pattern sandbox controls */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.55rem 0 0.85rem;
+    padding: 0.58rem 0.78rem;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .preset-label {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 0.2rem;
+  }
+  .control-panel {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.82rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.87rem;
+  }
+  .slider-head label {
+    font-weight: 620;
+    color: var(--ink-soft);
+  }
+  .slider-head output {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 720;
+    font-size: 0.86rem;
+    color: var(--a-deep);
+  }
+  input.lab-range {
+    width: 100%;
+    margin: 0;
+    height: 22px;
+    accent-color: var(--a);
+    cursor: pointer;
+  }
+  input.lab-range.is-b { accent-color: var(--b); }
+  input.lab-range.is-ok { accent-color: var(--ok); }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* Aliasing alert ruler */
+  .alias-banner {
+    border-radius: var(--radius-sm);
+    border: 1px solid #C8DDD7;
+    background: var(--ok-soft);
+    padding: 0.6rem 0.82rem;
+    margin-bottom: 0.65rem;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .alias-banner.is-alert {
+    border-color: #DF9E8E;
+    border-left: 4px solid var(--b);
+    background: var(--b-soft);
+  }
+  .alias-banner.is-safe {
+    border-left: 4px solid var(--ok);
+  }
+  .alias-banner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .alias-banner.is-alert .alias-banner-top { color: #8A2B14; }
+  .alias-banner-sub {
+    font-size: 0.81rem;
+    color: var(--muted);
+    margin-top: 0.22rem;
+  }
+  .alias-banner.is-alert .alias-banner-sub { color: #6B2716; }
+  .alias-ruler {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #CFE4DE 0%, #CFE4DE 40%, #F2C9BE 40%, #E79B88 100%);
+    border: 1px solid #C9C1B3;
+    margin-top: 0.45rem;
+    overflow: visible;
+  }
+  .alias-ruler-threshold {
+    position: absolute;
+    left: 40%;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    background: var(--b);
+  }
+  .alias-ruler-pin {
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ok);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1.5px var(--ok);
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease-out;
+  }
+  .alias-banner.is-alert .alias-ruler-pin {
+    background: var(--b);
+    box-shadow: 0 0 0 1.5px var(--b);
+  }
+  .alias-ruler-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: var(--muted);
+    margin-top: 0.28rem;
+  }
+
+  /* Metrics strip */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+  .metric-card {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--a);
+    border-radius: var(--radius-sm);
+    padding: 0.48rem 0.65rem;
+    min-width: 0;
+  }
+  .metric-card.is-b { border-left-color: var(--b); }
+  .metric-card.is-ok { border-left-color: var(--ok); }
+  .metric-card.is-warn { border-left-color: var(--warn); }
+  .metric-card.is-alert {
+    border-left-color: var(--b);
+    background: var(--b-soft);
+    border-color: #E6BCAE;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.28;
+  }
+  .metric-value {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.02rem;
+    font-weight: 760;
+    color: var(--ink);
+    margin-top: 0.1rem;
+    line-height: 1.25;
+  }
+  .metric-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.08rem;
+    font-family: var(--mono);
+  }
+
+  /* Canvas panels */
+  .canvas-box {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.42rem;
+    padding: 0.48rem 0.52rem 0.42rem;
+    min-width: 0;
+  }
+  .canvas-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-bottom: 0.32rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .canvas-box canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .lab-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.38rem 0.95rem;
+    margin-top: 0.55rem;
+    font-size: 0.81rem;
+    color: var(--muted);
+  }
+  .lab-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+  }
+  .lab-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 3.5px;
+    border-radius: 2px;
+  }
+  .lab-swatch.is-dash {
+    height: 0;
+    border-top: 2px dashed currentColor;
+    background: transparent;
+  }
+  .lab-swatch.is-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+  }
+
+  details {
+    margin-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.68rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #26292E;
+    font-size: 0.91rem;
+  }
+  details p { font-size: 0.88rem; color: var(--muted); }
+
+  footer.lab-footer {
+    margin-top: 1.15rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+
+  /* Embedded iframe mode (?embed=1) */
+  html.is-embed, body.is-embed { background: var(--bg); }
+  .is-embed .top-nav,
+  .is-embed .lab-footer { display: none !important; }
+  .is-embed main.lab-shell {
+    max-width: 100%;
+    padding: 0.55rem 0.65rem 0.75rem;
+  }
+  .is-embed header.lab-header { margin-bottom: 0.65rem; }
+  .is-embed h1 { font-size: clamp(1.22rem, 2.4vw, 1.55rem); margin: 0.15rem 0 0.25rem; }
+  .is-embed .lab-lead { font-size: 0.87rem; }
+  .is-embed .lab-embed-actions { display: flex; }
+  .is-embed section.lab-card { padding: 0.82rem 0.92rem; margin-bottom: 0.72rem; }
+
+  @media (max-width: 960px) {
+    .lab-grid-main { grid-template-columns: 1fr; }
+    .canvas-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .grid-two { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .viz-wrap svg { min-width: 600px; }
   }
 </style>
 </head>
 <body>
-<main>
+<main class="lab-shell">
   <nav id="course-nav" class="top-nav" aria-label="课程导航">
-    <div>
+    <div class="top-nav-links">
       <a href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-course-page="index.html" data-label="backCourse">← 返回课程首页</a>
-      <a href="https://nanless.github.io/microphone-array-tutorial/site/05_beamforming.html" data-course-page="05_beamforming.html" data-label="readCh5">阅读第 5 章：波束形成推导 →</a>
+      <a href="https://nanless.github.io/microphone-array-tutorial/site/03_array-geometry.html" data-course-page="03_array-geometry.html" data-label="readCh3">第 3 章：阵列几何</a>
+      <a href="https://nanless.github.io/microphone-array-tutorial/site/05_beamforming.html" data-course-page="05_beamforming.html" data-label="readCh5">第 5 章：波束形成推导 →</a>
     </div>
-    <button id="language" type="button" lang="en" aria-label="Switch to English">English</button>
+    <div class="top-nav-actions">
+      <button id="copy-link" type="button" class="is-sm" data-label="copyLink">复制当前参数链接</button>
+      <button id="language" type="button" class="is-sm" lang="en" aria-label="Switch to English">English</button>
+    </div>
   </nav>
-  <header>
-    <p class="kicker" data-label="eyebrow">麦克风阵列 · 零安装互动实验</p>
-    <h1 data-label="title">四支麦，听哪边？</h1>
-    <p class="sub" data-label="intro">在浏览器里模拟四支麦克风。左边 A 是长音，右边 B 是 3 kHz 和 5 kHz 组成的敲击音。先听单麦，再选“对准左边 A”，比较 B 的变化。</p>
+
+  <header class="lab-header">
+    <div class="lab-header-row">
+      <div>
+        <p class="kicker" data-label="eyebrow">麦克风阵列 · 零安装互动实验</p>
+        <h1 data-label="title">四支麦，听哪边？</h1>
+        <p class="lab-lead" data-label="intro">上半部分在浏览器里模拟四支麦克风的时延对齐与试听：左边 A 是长音，右边 B 是 3 kHz 和 5 kHz 组成的敲击音。下半部分提供连续阵列波束方向图沙盒，实时对比 DSB 与正则化 MVDR 的主瓣宽度、白噪增益和空间混叠栅瓣。</p>
+      </div>
+      <div class="lab-embed-actions">
+        <button id="copy-link-embed" type="button" class="is-sm" data-label="copyLink">复制当前参数链接</button>
+        <button id="language-embed" type="button" class="is-sm" lang="en" aria-label="Switch to English">English</button>
+      </div>
+    </div>
   </header>
+
   <div class="grid-two">
-    <section aria-labelledby="control-title">
+    <section class="lab-card accent-a" aria-labelledby="control-title">
       <h2 id="control-title" data-label="try">01 / 选择拾音模式并试听</h2>
       <div class="actions" role="group" aria-labelledby="control-title">
         <button type="button" data-mode="single" data-label="single" aria-pressed="true">单支麦 M1</button>
@@ -82,10 +679,17 @@
       </div>
       <p class="sub" data-label="volume">先调低音量。每次切换会把播放器重置到片段开头，点播放后再试听。</p>
       <audio id="audio" controls preload="metadata" aria-labelledby="control-title"></audio>
-      <label><input id="bass" type="checkbox"><span data-label="bass">关键反例：把右边 B 换成 250 Hz 低音（波长变长）</span></label>
-      <noscript>此实验需要启用 JavaScript。 This lab requires JavaScript.</noscript>
+      <div class="wav-links">
+        <span data-label="wavStatic">同源静态 WAV：</span>
+        <a href="single.wav" download="single.wav">single.wav</a>
+        <a href="left.wav" download="left.wav">left.wav</a>
+        <a href="right.wav" download="right.wav">right.wav</a>
+      </div>
+      <label class="check-pill"><input id="bass" type="checkbox"><span data-label="bass">关键反例：把右边 B 换成 250 Hz 低音（波长变长）</span></label>
+      <noscript><p>此实验需要启用 JavaScript。 This lab requires JavaScript.</p></noscript>
     </section>
-    <section aria-labelledby="result-title">
+
+    <section class="lab-card accent-ok" aria-labelledby="result-title">
       <h2 id="result-title" data-label="result">02 / 两路声音各自保留了多少功率？</h2>
       <p class="sub" data-label="power">相对单支麦 M1 的输出能量百分比（0%～100%）。理想无失真对准应保持 100%。</p>
       <div id="meters" aria-live="polite" aria-atomic="true">
@@ -95,7 +699,8 @@
       <p id="result-note" class="note-box"></p>
     </section>
   </div>
-  <section aria-labelledby="timing-title">
+
+  <section class="lab-card" aria-labelledby="timing-title">
     <h2 id="timing-title" data-label="timing">03 / 时延对齐几何：哪支麦补等了多久？</h2>
     <p class="sub" data-label="samples">横轴单位为采样点（16 kHz 下每点为 62.5 微秒）。蓝圆表示 A，赤陶圆表示 B。单麦模式显示原始到达时刻；选定方向后，圆点显示补偿后的时刻，选中的声源对齐到索引为 6 的采样点（虚线处）。窄屏可横向滚动图表。</p>
     <div class="viz-wrap" tabindex="0" role="region" aria-labelledby="timing-title">
@@ -105,16 +710,18 @@
         <g id="timing-dots"></g>
       </svg>
     </div>
-    <table class="mic-grid">
-      <thead><tr><th scope="col" data-label="timingCol">时间（采样点）</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th><th scope="col">M4</th></tr></thead>
-      <tbody>
-        <tr class="a"><th scope="row" data-label="arriveA">A 原始到达时刻</th><td>0</td><td>2</td><td>4</td><td>6</td></tr>
-        <tr class="b"><th scope="row" data-label="arriveB">B 原始到达时刻</th><td>6</td><td>4</td><td>2</td><td>0</td></tr>
-        <tr><th scope="row" data-label="wait">当前人为补等延迟</th><td data-wait>—</td><td data-wait>—</td><td data-wait>—</td><td data-wait>—</td></tr>
-        <tr class="a"><th scope="row" data-label="landA">补等后 A 落点</th><td data-land-a>0</td><td data-land-a>2</td><td data-land-a>4</td><td data-land-a>6</td></tr>
-        <tr class="b"><th scope="row" data-label="landB">补等后 B 落点</th><td data-land-b>6</td><td data-land-b>4</td><td data-land-b>2</td><td data-land-b>0</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table class="mic-grid">
+        <thead><tr><th scope="col" data-label="timingCol">时间（采样点）</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th><th scope="col">M4</th></tr></thead>
+        <tbody>
+          <tr class="a"><th scope="row" data-label="arriveA">A 原始到达时刻</th><td>0</td><td>2</td><td>4</td><td>6</td></tr>
+          <tr class="b"><th scope="row" data-label="arriveB">B 原始到达时刻</th><td>6</td><td>4</td><td>2</td><td>0</td></tr>
+          <tr><th scope="row" data-label="wait">当前人为补等延迟</th><td data-wait>—</td><td data-wait>—</td><td data-wait>—</td><td data-wait>—</td></tr>
+          <tr class="a"><th scope="row" data-label="landA">补等后 A 落点</th><td data-land-a>0</td><td data-land-a>2</td><td data-land-a>4</td><td data-land-a>6</td></tr>
+          <tr class="b"><th scope="row" data-label="landB">补等后 B 落点</th><td data-land-b>6</td><td data-land-b>4</td><td data-land-b>2</td><td data-land-b>0</td></tr>
+        </tbody>
+      </table>
+    </div>
     <p id="timing-note" class="sub"></p>
     <details>
       <summary data-label="model">实验物理假设与精确复算说明</summary>
@@ -122,6 +729,159 @@
       <p data-label="model2">程序对 A、B 两个已知分量施加完全相同的通道延迟并求四路均值，再将整段输出（含完整延迟尾部）的平方和除以单麦对应分量的平方和得到保留功率比。播放器输出为两分量相加后按同一增益量化的 16-bit PCM WAV，不做逐段峰值归一化。</p>
     </details>
   </section>
+
+  <section class="lab-card accent-b" aria-labelledby="beam-title">
+    <div class="card-head">
+      <h2 id="beam-title" data-label="beamTitle">04 / 连续阵列波束方向图与空间混叠沙盒（DSB vs. 正则化 MVDR）</h2>
+      <span class="lab-tag is-a" id="aperture-tag">L = 12.0 cm · λ = 17.2 cm</span>
+    </div>
+    <p class="sub" data-label="beamIntro">拖动阵元数 M、间距 d、频率 f、波束指向角 θ₀ 与相对对角加载 α_dl，在极坐标和直角坐标中同步观察延迟求和（DSB）与球面扩散场正则化 MVDR 的主瓣宽度、白噪增益（WNG）及空间混叠栅瓣。</p>
+
+    <div class="preset-bar" role="group" aria-label="波束形成经典预设">
+      <span class="preset-label" data-label="presetLabel">一键预设：</span>
+      <button type="button" class="is-sm" data-preset="standard" data-label="presetStandard" aria-pressed="true">标准 4 麦</button>
+      <button type="button" class="is-sm is-warn" data-preset="aliasing" data-label="presetAliasing" aria-pressed="false">空间混叠栅瓣警戒</button>
+      <button type="button" class="is-sm" data-preset="superdirective" data-label="presetSuper" aria-pressed="false">超指向高加载</button>
+    </div>
+
+    <div class="lab-grid-main">
+      <div class="control-panel">
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="ctrl-m" data-label="lblM">阵元数 M</label>
+            <output id="out-m" for="ctrl-m">4</output>
+          </div>
+          <input id="ctrl-m" class="lab-range" type="range" min="2" max="8" step="1" value="4">
+          <div class="slider-ticks"><span>2</span><span>4</span><span>6</span><span>8</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="ctrl-d" data-label="lblD">阵元间距 d</label>
+            <output id="out-d" for="ctrl-d">4.0 cm</output>
+          </div>
+          <input id="ctrl-d" class="lab-range is-b" type="range" min="1.5" max="12.0" step="0.1" value="4.0">
+          <div class="slider-ticks"><span>1.5 cm</span><span>4.0 cm</span><span>8.0 cm</span><span>12.0 cm</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="ctrl-f" data-label="lblF">信号频率 f</label>
+            <output id="out-f" for="ctrl-f">2000 Hz</output>
+          </div>
+          <input id="ctrl-f" class="lab-range is-b" type="range" min="500" max="8000" step="50" value="2000">
+          <div class="slider-ticks"><span>500 Hz</span><span>2 kHz</span><span>5 kHz</span><span>8 kHz</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="ctrl-theta" data-label="lblTheta">波束指向角 θ₀</label>
+            <output id="out-theta" for="ctrl-theta">0°</output>
+          </div>
+          <input id="ctrl-theta" class="lab-range is-ok" type="range" min="-75" max="75" step="1" value="0">
+          <div class="slider-ticks"><span>-75°</span><span>-30°</span><span>0°</span><span>+30°</span><span>+75°</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="ctrl-alpha" data-label="lblAlpha">对角加载 α_dl</label>
+            <output id="out-alpha" for="ctrl-alpha">0.050</output>
+          </div>
+          <input id="ctrl-alpha" class="lab-range" type="range" min="-3.00" max="0.00" step="0.05" value="-1.30">
+          <div class="slider-ticks"><span>0.001</span><span>0.01</span><span>0.1</span><span>1.0</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div id="alias-banner" class="alias-banner is-safe" aria-live="polite">
+          <div class="alias-banner-top">
+            <span id="alias-title">空间采样安全：d ≤ λ/2（无混叠栅瓣）</span>
+            <span id="alias-ratio" style="font-family:var(--mono)">d / (λ/2) = 0.47</span>
+          </div>
+          <div id="alias-sub" class="alias-banner-sub"></div>
+          <div class="alias-ruler" aria-hidden="true">
+            <div class="alias-ruler-threshold" title="d = λ/2"></div>
+            <div id="alias-pin" class="alias-ruler-pin" style="left:18.8%"></div>
+          </div>
+          <div class="alias-ruler-labels">
+            <span>0</span>
+            <span data-label="rulerHalf">d = λ/2 警戒红线</span>
+            <span>d = 1.25λ (2.5× λ/2)</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card" id="card-alias">
+            <div class="metric-label" data-label="mAliasFreq">混叠截止频率 f_alias</div>
+            <div class="metric-value" id="val-falias">4288 Hz</div>
+            <div class="metric-sub" id="sub-falias">c / (2d)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-label="mHpbwDsb">DSB -3 dB 波束宽</div>
+            <div class="metric-value" id="val-hpbw-dsb">58.5°</div>
+            <div class="metric-sub" id="sub-hpbw-dsb">HPBW</div>
+          </div>
+          <div class="metric-card is-b">
+            <div class="metric-label" data-label="mHpbwMvdr">MVDR -3 dB 波束宽</div>
+            <div class="metric-value" id="val-hpbw-mvdr">44.0°</div>
+            <div class="metric-sub" id="sub-hpbw-mvdr">HPBW</div>
+          </div>
+          <div class="metric-card is-ok">
+            <div class="metric-label" data-label="mWngDsb">DSB 理论白噪增益</div>
+            <div class="metric-value" id="val-wng-dsb">+6.0 dB</div>
+            <div class="metric-sub">10 log₁₀(M)</div>
+          </div>
+          <div class="metric-card is-b" id="card-wng-mvdr">
+            <div class="metric-label" data-label="mWngMvdr">MVDR 理论白噪增益</div>
+            <div class="metric-value" id="val-wng-mvdr">+3.7 dB</div>
+            <div class="metric-sub" id="sub-wng-mvdr">WNG = 1 / ‖w‖₂²</div>
+          </div>
+          <div class="metric-card" id="card-gl">
+            <div class="metric-label" data-label="mGrating">视野内栅瓣角 θ_GL</div>
+            <div class="metric-value" id="val-gl">—</div>
+            <div class="metric-sub" id="sub-gl">[-90°, +90°]</div>
+          </div>
+        </div>
+
+        <div class="canvas-grid">
+          <div class="canvas-box">
+            <div class="canvas-title">
+              <span data-label="polarTitle">极坐标波束方向图（-90°～+90°）</span>
+              <span class="lab-tag" id="polar-badge">0 ～ -30 dB</span>
+            </div>
+            <canvas id="polar-canvas" width="420" height="310" role="img" aria-label="Polar beam pattern"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-title">
+              <span data-label="cartTitle">空间响应曲线 |B(θ)|（dB）</span>
+              <span class="lab-tag" id="cart-badge">0 ～ -40 dB</span>
+            </div>
+            <canvas id="cart-canvas" width="460" height="310" role="img" aria-label="Spatial response curve"></canvas>
+          </div>
+        </div>
+
+        <div class="lab-legend" aria-label="图例">
+          <span class="lab-legend-item"><span class="lab-swatch" style="background:var(--a)"></span><span data-label="legDsb">延迟求和 DSB</span></span>
+          <span class="lab-legend-item"><span class="lab-swatch" style="background:var(--b)"></span><span data-label="legMvdr">正则化 MVDR（球面扩散场）</span></span>
+          <span class="lab-legend-item" style="color:var(--ok)"><span class="lab-swatch is-dash"></span><span data-label="legSteer">主瓣指向 θ₀ 与 -3 dB 基准</span></span>
+          <span class="lab-legend-item" style="color:var(--b)"><span class="lab-swatch is-dot" style="background:var(--b)"></span><span data-label="legGl">空间混叠栅瓣警示</span></span>
+        </div>
+
+        <p id="beam-note" class="note-box"></p>
+      </div>
+    </div>
+
+    <details>
+      <summary data-label="beamModel">连续方向图与正则化 MVDR 数学模型说明</summary>
+      <p data-label="beamModel1">声速取 c = 343 m/s，均匀线阵（ULA）阵元位置 x_m = m·d（m = 0,…,M-1），导向矢量元素 a_m(θ) = exp(j·2πf·m·d·sinθ / c)。延迟求和权重 w_DSB = a(θ₀)/M，其理论白噪增益恒为 WNG = M（10 log₁₀ M dB）。</p>
+      <p data-label="beamModel2">正则化 MVDR 采用球面各向同性扩散噪声场的空间相干矩阵 Γ_pq = sinc(2fd|p-q|/c)，加入相对对角加载构成 R_reg = Γ + α_dl·I_M（因 tr(Γ)/M = 1，α_dl 即相对迹加载比），权重为 w_MVDR = R_reg⁻¹ a(θ₀) / [aᴴ(θ₀) R_reg⁻¹ a(θ₀)]，无失真约束满足 wᴴ a(θ₀) = 1，白噪增益 WNG = 1 / ‖w‖₂²。当 d &gt; λ/2 时，若存在非零整数 k 使 |sinθ₀ + kλ/d| ≤ 1，则 θ_GL = arcsin(sinθ₀ + kλ/d) 处出现 0 dB 栅瓣。</p>
+    </details>
+  </section>
+
+  <footer class="lab-footer">
+    <span data-label="footerText">《麦克风阵列信号处理：从入门到工业实践》交互实验 · 浏览器本地纯计算，零外部依赖</span>
+    <a href="https://nanless.github.io/microphone-array-tutorial/site/05_beamforming.html" data-course-page="05_beamforming.html" data-label="readCh5">第 5 章：波束形成推导 →</a>
+  </footer>
 </main>
 <!-- export-lab.mjs executes this same model to produce the README's three WAV files. -->
 <script id="lab-model">
@@ -194,158 +954,1276 @@ const Lab = (() => {
 })();
 </script>
 <script>
-const zh = {
-  navigation:"课程导航", backCourse:"← 返回课程首页", readCh5:"阅读第 5 章：波束形成推导 →",
-  eyebrow:"麦克风阵列 · 零安装互动实验", title:"四支麦，听哪边？",
-  intro:"在浏览器里模拟四支麦克风。左边 A 是长音，右边 B 是 3 kHz 和 5 kHz 组成的敲击音。先听单麦，再选“对准左边 A”，比较 B 的变化。",
-  try:"01 / 选择拾音模式并试听", single:"单支麦 M1", left:"对准左边 A", right:"对准右边 B",
-  volume:"先调低音量。每次切换会把播放器重置到片段开头，点播放后再试听。",
-  bass:"关键反例：把右边 B 换成 250 Hz 低音（波长变长）",
-  result:"02 / 两路声音各自保留了多少功率？",
-  power:"相对单支麦 M1 的输出能量百分比（0%～100%）。理想无失真对准应保持 100%。",
-  sourceA:"A · 左边长音", sourceB:"B · 右边短音",
-  timing:"03 / 时延对齐几何：哪支麦补等了多久？",
-  samples:"横轴单位为采样点（16 kHz 下每点为 62.5 微秒）。蓝圆表示 A，赤陶圆表示 B。单麦模式显示原始到达时刻；选定方向后，圆点显示补偿后的时刻，选中的声源对齐到索引为 6 的采样点（虚线处）。窄屏可横向滚动图表。",
-  timingCol:"时间（采样点）", arriveA:"A 原始到达时刻", arriveB:"B 原始到达时刻", wait:"当前人为补等延迟",
-  landA:"补等后 A 落点", landB:"补等后 B 落点",
-  model:"实验物理假设与精确复算说明",
-  model1:"两路声源均为确定性数学合成信号。模型模拟四支等间距麦克风的整数采样到达时差，各通道等增益，不含墙面反射、传感器底噪或盲方向估计。",
-  model2:"程序对 A、B 两个已知分量施加完全相同的通道延迟并求四路均值，再将整段输出（含完整延迟尾部）的平方和除以单麦对应分量的平方和得到保留功率比。播放器输出为两分量相加后按同一增益量化的 16-bit PCM WAV，不做逐段峰值归一化。",
-  baseline:"单支麦基准：A 的长音与 B 的成对短音以 100% 原始能量混合在同一条单声道里。",
-  matched:"对准的一侧在四路中同时到达第 6 格，输出保留 100%。另一侧错开到第 0、4、8、12 格，以实验选用的频率相加时，大部分能量被抵消。",
-  low:"低频波长陷阱：250 Hz 的周期是 64 个采样点。最早和最晚到达的 B 相差 12 个采样点，不到五分之一个周期。四路 B 仍接近同相，输出保留单麦 B 能量的 82.1%。",
-  timingSingle:"未启用阵列对齐：仅直接输出最左端 M1 单支麦克风拾取的混合波形。",
-  timingLeft:"对准左边 A：让最早收到 A 的 M1 等待 6 格、M2 等 4 格、M3 等 2 格，四路 A 全部精准落在第 6 格同相叠加；而反方向 B 被拉开到第 12、8、4、0 格。",
-  timingRight:"对准右边 B：让最早收到 B 的 M4 等待 6 格、M3 等 4 格、M2 等 2 格，四路 B 全部精准落在第 6 格同相叠加；而左边 A 被拉开到第 0、4、8、12 格。"
-};
-const en = {
-  navigation:"Course navigation", backCourse:"← Back to Course Home", readCh5:"Read Chapter 5: Beamforming →",
-  eyebrow:"Microphone Arrays · Zero-Install Interactive Lab", title:"Which side should four mics listen to?",
-  intro:"Simulate four microphones in the browser. A on the left plays sustained tones. B on the right plays paired taps made of 3 and 5 kHz tones. Listen to the single mic, then steer left toward A and compare how clearly you can hear B.",
-  try:"01 / Pick a steering mode and listen", single:"Single mic M1", left:"Steer left to A", right:"Steer right to B",
-  volume:"Turn your volume down first. Switching modes resets the player to the start of the clip. Press Play to listen again.",
-  bass:"Key counterexample: switch B on the right to a 250 Hz low tone (long wavelength)",
-  result:"02 / How much power of each source remains?",
-  power:"Retained output energy of each component relative to single mic M1 (0% to 100%). Distortionless alignment preserves 100%.",
-  sourceA:"A · Left tone", sourceB:"B · Right taps",
-  timing:"03 / Delay-and-Sum Geometry: How long does each mic wait?",
-  samples:"The horizontal axis shows sample indices (62.5 μs per sample at 16 kHz). Blue circles mark A and terracotta circles mark B. Single-mic mode shows the original arrivals. Steering shows the times after compensation, with the chosen source aligned at the dashed line at sample 6. On narrow screens, scroll the chart sideways.",
-  timingCol:"Time (samples)", arriveA:"A raw arrival", arriveB:"B raw arrival", wait:"Added wait delay",
-  landA:"A after wait", landB:"B after wait",
-  model:"Physical assumptions & exact calculation",
-  model1:"Both rhythms are deterministic synthetic signals across four equally spaced, equal-gain microphones with integer sample arrival offsets—no room reflections, sensor noise, or blind DOA estimation.",
-  model2:"The exact same channel delays are applied to each known source component separately. Retained power divides the full output sum of squares (including delay tail) by the single-mic sum of squares. The audio player renders their sum quantized to 16-bit PCM WAV with one shared gain.",
-  baseline:"Single-mic reference: both the sustained tone A and double-tap B remain at 100% power in one channel.",
-  matched:"The selected source aligns at sample 6 on all four channels and retains 100% of its energy. The other source arrives at samples 0, 4, 8, and 12. For the frequencies used here, adding those copies cancels most of their energy.",
-  low:"Low-frequency aperture limit: a period at 250 Hz spans 64 samples. The earliest and latest copies of B are 12 samples apart, less than one-fifth of a period. They remain nearly in phase and retain 82.1% of B’s single-mic energy.",
-  timingSingle:"Single-mic mode: outputs channel M1 directly without multi-mic delay compensation.",
-  timingLeft:"Steered left to A: M1 waits 6 samples, M2 waits 4, M3 waits 2, M4 waits 0. All four copies of A stack at sample 6; B spreads to 12, 8, 4, 0.",
-  timingRight:"Steered right to B: M4 waits 6 samples, M3 waits 4, M2 waits 2, M1 waits 0. All four copies of B stack at sample 6; A spreads to 0, 4, 8, 12."
-};
-const baseArrivalsA = [0, 2, 4, 6];
-const baseArrivalsB = [6, 4, 2, 0];
-let isEnglish = new URLSearchParams(location.search).get("lang") === "en";
-let mode = "single";
-let clipURL;
-const byId = id => document.getElementById(id);
-const controls = document.querySelectorAll("[data-mode]");
-const language = byId("language");
-const courseNav = byId("course-nav");
-const bundlePath = location.pathname.match(/^(.*\/)assets\/readme\/lab(?:\/[^/]+)?\/?$/i);
-const courseRoot = bundlePath
-  ? new URL(bundlePath[1], location.href)
-  : new URL("https://nanless.github.io/microphone-array-tutorial/");
+(() => {
+  "use strict";
 
-function drawTimingDiagram(wait) {
-  const grid = byId("timing-grid");
-  const labels = byId("timing-labels");
-  const dots = byId("timing-dots");
-  const x0 = 72, xSpan = 510;
-  const xOf = sample => x0 + (sample / 12) * xSpan;
-  const yOf = m => 28 + m * 28;
-  let gridHTML = "";
-  let labelHTML = "";
-  for (let s = 0; s <= 12; s += 2) {
-    const x = xOf(s).toFixed(1);
-    gridHTML += `<line x1="${x}" y1="14" x2="${x}" y2="124" stroke="${s === 6 && wait ? '#237263' : '#DFDAD0'}" stroke-width="${s === 6 && wait ? '2' : '1'}" stroke-dasharray="${s === 6 && wait ? '4 3' : 'none'}"/>`;
-    labelHTML += `<text x="${x}" y="144" text-anchor="middle">${s}</text>`;
-  }
-  for (let m = 0; m < 4; m++) {
-    const y = yOf(m);
-    const active = !wait ? m === 0 : true;
-    gridHTML += `<line x1="${x0}" y1="${y}" x2="${x0 + xSpan}" y2="${y}" stroke="${active ? '#C5BEB0' : '#E5E0D6'}" stroke-width="1.4"/>`;
-    labelHTML += `<text x="20" y="${y + 4}" fill="${active ? '#1C1E21' : '#8E887D'}" font-weight="700">M${m + 1}</text>`;
-  }
-  let dotsHTML = "";
-  for (let m = 0; m < 4; m++) {
-    const y = yOf(m);
-    const op = !wait && m > 0 ? "0.24" : "1";
-    const la = baseArrivalsA[m] + (wait ? wait[m] : 0);
-    const lb = baseArrivalsB[m] + (wait ? wait[m] : 0);
-    dotsHTML += `<circle cx="${xOf(la).toFixed(1)}" cy="${y - 4}" r="5.5" fill="#1F5A92" stroke="#FFFFFF" stroke-width="1.2" opacity="${op}"/>`;
-    dotsHTML += `<circle cx="${xOf(lb).toFixed(1)}" cy="${y + 4}" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.2" opacity="${op}"/>`;
-  }
-  grid.innerHTML = gridHTML;
-  labels.innerHTML = labelHTML;
-  dots.innerHTML = dotsHTML;
-}
+  const LAB_ID = "array";
+  const SPEED_OF_SOUND = 343.0;
+  const COLORS = {
+    ink: "#1C1E21",
+    muted: "#5A554D",
+    grid: "#E2DDD2",
+    axis: "#B5AEA0",
+    white: "#FFFFFF",
+    blue: "#1F5A92",
+    red: "#B84A2E",
+    green: "#237263",
+    amber: "#C67B1E"
+  };
 
-function paint({audioChanged = true} = {}) {
-  const bass = byId("bass").checked;
-  const labels = isEnglish ? en : zh;
-  const {output, fractions, wait} = Lab.render(Lab.synthesize(bass), mode);
-  if (audioChanged) {
-    const audio = byId("audio");
-    audio.pause();
-    if (clipURL) URL.revokeObjectURL(clipURL);
-    clipURL = URL.createObjectURL(new Blob([Lab.wav(output)], {type:"audio/wav"}));
-    audio.src = clipURL;
+  function escHtml(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
-  controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
-  for (const [i, key] of ["a", "b"].entries()) {
-    const pct = 100 * fractions[i];
-    byId("bar-" + key).style.width = Math.min(100, pct) + "%";
-    byId("power-" + key).textContent = pct < .01 ? "<0.01%" : pct.toFixed(pct >= 99.95 ? 0 : 1) + "%";
-  }
-  document.querySelectorAll("[data-wait]").forEach((cell, i) => cell.textContent = wait ? "+" + wait[i] : "—");
-  document.querySelectorAll("[data-land-a]").forEach((cell, i) => cell.textContent = baseArrivalsA[i] + (wait ? wait[i] : 0));
-  document.querySelectorAll("[data-land-b]").forEach((cell, i) => cell.textContent = baseArrivalsB[i] + (wait ? wait[i] : 0));
-  drawTimingDiagram(wait);
-  byId("result-note").textContent = labels[mode === "single" ? "baseline" : bass && mode === "left" ? "low" : "matched"];
-  byId("timing-note").textContent = labels[{single:"timingSingle", left:"timingLeft", right:"timingRight"}[mode]];
-}
-controls.forEach(button => button.addEventListener("click", () => { mode = button.dataset.mode; paint(); }));
-byId("bass").addEventListener("change", () => paint());
-function renderLanguage() {
-  const labels = isEnglish ? en : zh;
-  document.documentElement.lang = isEnglish ? "en" : "zh-CN";
-  document.title = labels.title;
-  language.lang = isEnglish ? "zh-CN" : "en";
-  language.textContent = isEnglish ? "简体中文" : "English";
-  language.setAttribute("aria-label", isEnglish ? "切换到简体中文" : "Switch to English");
-  courseNav.setAttribute("aria-label", labels.navigation);
-  document.querySelectorAll("[data-label]").forEach(node => node.textContent = labels[node.dataset.label]);
-  const siteDir = isEnglish ? "site_en/" : "site/";
-  for (const link of courseNav.querySelectorAll("[data-course-page]")) {
-    link.href = new URL(siteDir + link.dataset.coursePage, courseRoot).href;
-  }
-}
 
-language.addEventListener("click", () => {
-  isEnglish = !isEnglish;
-  const url = new URL(location.href);
-  url.searchParams.set("lang", isEnglish ? "en" : "zh");
-  try {
-    history.replaceState(history.state, "", url);
-  } catch (error) {
-    if (error.name !== "SecurityError") throw error;
-    // A local browser may disallow updating the query. Keep the current experiment.
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
   }
+
+  const zh = {
+    navigation: "课程导航",
+    backCourse: "← 返回课程首页",
+    readCh3: "第 3 章：阵列几何",
+    readCh5: "第 5 章：波束形成推导 →",
+    copyLink: "复制当前参数链接",
+    copiedLink: "已复制参数链接",
+    eyebrow: "麦克风阵列 · 零安装互动实验",
+    title: "四支麦，听哪边？",
+    intro: "上半部分在浏览器里模拟四支麦克风的时延对齐与试听：左边 A 是长音，右边 B 是 3 kHz 和 5 kHz 组成的敲击音。下半部分提供连续阵列波束方向图沙盒，实时对比 DSB 与正则化 MVDR 的主瓣宽度、白噪增益和空间混叠栅瓣。",
+    try: "01 / 选择拾音模式并试听",
+    single: "单支麦 M1",
+    left: "对准左边 A",
+    right: "对准右边 B",
+    volume: "先调低音量。每次切换会把播放器重置到片段开头，点播放后再试听。",
+    wavStatic: "同源静态 WAV：",
+    bass: "关键反例：把右边 B 换成 250 Hz 低音（波长变长）",
+    result: "02 / 两路声音各自保留了多少功率？",
+    power: "相对单支麦 M1 的输出能量百分比（0%～100%）。理想无失真对准应保持 100%。",
+    sourceA: "A · 左边长音",
+    sourceB: "B · 右边短音",
+    timing: "03 / 时延对齐几何：哪支麦补等了多久？",
+    samples: "横轴单位为采样点（16 kHz 下每点为 62.5 微秒）。蓝圆表示 A，赤陶圆表示 B。单麦模式显示原始到达时刻；选定方向后，圆点显示补偿后的时刻，选中的声源对齐到索引为 6 的采样点（虚线处）。窄屏可横向滚动图表。",
+    timingCol: "时间（采样点）",
+    arriveA: "A 原始到达时刻",
+    arriveB: "B 原始到达时刻",
+    wait: "当前人为补等延迟",
+    landA: "补等后 A 落点",
+    landB: "补等后 B 落点",
+    model: "实验物理假设与精确复算说明",
+    model1: "两路声源均为确定性数学合成信号。模型模拟四支等间距麦克风的整数采样到达时差，各通道等增益，不含墙面反射、传感器底噪或盲方向估计。",
+    model2: "程序对 A、B 两个已知分量施加完全相同的通道延迟并求四路均值，再将整段输出（含完整延迟尾部）的平方和除以单麦对应分量的平方和得到保留功率比。播放器输出为两分量相加后按同一增益量化的 16-bit PCM WAV，不做逐段峰值归一化。",
+    baseline: "单支麦基准：A 的长音与 B 的成对短音以 100% 原始能量混合在同一条单声道里。",
+    matched: "对准的一侧在四路中同时到达第 6 格，输出保留 100%。另一侧错开到第 0、4、8、12 格，以实验选用的频率相加时，大部分能量被抵消。",
+    low: "低频波长陷阱：250 Hz 的周期是 64 个采样点。最早和最晚到达的 B 相差 12 个采样点，不到五分之一个周期。四路 B 仍接近同相，输出保留单麦 B 能量的 82.1%。",
+    timingSingle: "未启用阵列对齐：仅直接输出最左端 M1 单支麦克风拾取的混合波形。",
+    timingLeft: "对准左边 A：让最早收到 A 的 M1 等待 6 格、M2 等 4 格、M3 等 2 格，四路 A 全部精准落在第 6 格同相叠加；而反方向 B 被拉开到第 12、8、4、0 格。",
+    timingRight: "对准右边 B：让最早收到 B 的 M4 等待 6 格、M3 等 4 格、M2 等 2 格，四路 B 全部精准落在第 6 格同相叠加；而左边 A 被拉开到第 0、4、8、12 格。",
+    beamTitle: "04 / 连续阵列波束方向图与空间混叠沙盒（DSB vs. 正则化 MVDR）",
+    beamIntro: "拖动阵元数 M、间距 d、频率 f、波束指向角 θ₀ 与相对对角加载 α_dl，在极坐标和直角坐标中同步观察延迟求和（DSB）与球面扩散场正则化 MVDR 的主瓣宽度、白噪增益（WNG）及空间混叠栅瓣。",
+    presetLabel: "一键预设：",
+    presetStandard: "标准 4 麦",
+    presetAliasing: "空间混叠栅瓣警戒",
+    presetSuper: "超指向高加载",
+    lblM: "阵元数 M",
+    lblD: "阵元间距 d",
+    lblF: "信号频率 f",
+    lblTheta: "波束指向角 θ₀",
+    lblAlpha: "对角加载 α_dl",
+    rulerHalf: "d = λ/2 警戒红线",
+    mAliasFreq: "混叠截止频率 f_alias",
+    mHpbwDsb: "DSB -3 dB 波束宽",
+    mHpbwMvdr: "MVDR -3 dB 波束宽",
+    mWngDsb: "DSB 理论白噪增益",
+    mWngMvdr: "MVDR 理论白噪增益",
+    mGrating: "视野内栅瓣角 θ_GL",
+    polarTitle: "极坐标波束方向图（-90°～+90°）",
+    cartTitle: "空间响应曲线 |B(θ)|（dB）",
+    legDsb: "延迟求和 DSB",
+    legMvdr: "正则化 MVDR（球面扩散场）",
+    legSteer: "主瓣指向 θ₀ 与 -3 dB 基准",
+    legGl: "空间混叠栅瓣警示",
+    beamModel: "连续方向图与正则化 MVDR 数学模型说明",
+    beamModel1: "声速取 c = 343 m/s，均匀线阵（ULA）阵元位置 x_m = m·d（m = 0,…,M-1），导向矢量元素 a_m(θ) = exp(j·2πf·m·d·sinθ / c)。延迟求和权重 w_DSB = a(θ₀)/M，其理论白噪增益恒为 WNG = M（10 log₁₀ M dB）。",
+    beamModel2: "正则化 MVDR 采用球面各向同性扩散噪声场的空间相干矩阵 Γ_pq = sinc(2fd|p-q|/c)，加入相对对角加载构成 R_reg = Γ + α_dl·I_M（因 tr(Γ)/M = 1，α_dl 即相对迹加载比），权重为 w_MVDR = R_reg⁻¹ a(θ₀) / [aᴴ(θ₀) R_reg⁻¹ a(θ₀)]，无失真约束满足 wᴴ a(θ₀) = 1，白噪增益 WNG = 1 / ‖w‖₂²。当 d > λ/2 时，若存在非零整数 k 使 |sinθ₀ + kλ/d| ≤ 1，则 θ_GL = arcsin(sinθ₀ + kλ/d) 处出现 0 dB 栅瓣。",
+    footerText: "《麦克风阵列信号处理：从入门到工业实践》交互实验 · 浏览器本地纯计算，零外部依赖",
+    safeTitle: "空间采样安全：d ≤ λ/2（无混叠栅瓣）",
+    alertTitle: "空间混叠警戒：d > λ/2（已超过半波长红线）",
+    omniLabel: "全向 (> -3 dB)",
+    noGlLabel: "无",
+    pendingGlLabel: "偏转即现",
+    xAxisAngle: "方位角 θ (°)",
+    yAxisDb: "响应 (dB)",
+    micsWord: "阵元"
+  };
+
+  const en = {
+    navigation: "Course navigation",
+    backCourse: "← Back to Course Home",
+    readCh3: "Ch. 3: Array Geometry",
+    readCh5: "Ch. 5: Beamforming →",
+    copyLink: "Copy link",
+    copiedLink: "Link copied",
+    eyebrow: "Microphone Arrays · Zero-Install Interactive Lab",
+    title: "Which side should four mics listen to?",
+    intro: "The upper section simulates four-microphone delay-and-sum audio in the browser: A on the left plays sustained tones and B on the right plays 3 & 5 kHz paired taps. The lower sandbox plots continuous polar and Cartesian beam patterns for DSB and regularized MVDR, showing HPBW, white noise gain (WNG), and spatial aliasing grating lobes.",
+    try: "01 / Pick a steering mode and listen",
+    single: "Single mic M1",
+    left: "Steer left to A",
+    right: "Steer right to B",
+    volume: "Turn your volume down first. Switching modes resets the player to the start of the clip. Press Play to listen again.",
+    wavStatic: "Identical static WAVs:",
+    bass: "Key counterexample: switch B on the right to a 250 Hz low tone (long wavelength)",
+    result: "02 / How much power of each source remains?",
+    power: "Retained output energy of each component relative to single mic M1 (0% to 100%). Distortionless alignment preserves 100%.",
+    sourceA: "A · Left tone",
+    sourceB: "B · Right taps",
+    timing: "03 / Delay-and-Sum Geometry: How long does each mic wait?",
+    samples: "The horizontal axis shows sample indices (62.5 μs per sample at 16 kHz). Blue circles mark A and terracotta circles mark B. Single-mic mode shows the original arrivals. Steering shows the times after compensation, with the chosen source aligned at the dashed line at sample 6. On narrow screens, scroll the chart sideways.",
+    timingCol: "Time (samples)",
+    arriveA: "A raw arrival",
+    arriveB: "B raw arrival",
+    wait: "Added wait delay",
+    landA: "A after wait",
+    landB: "B after wait",
+    model: "Physical assumptions & exact calculation",
+    model1: "Both rhythms are deterministic synthetic signals across four equally spaced, equal-gain microphones with integer sample arrival offsets—no room reflections, sensor noise, or blind DOA estimation.",
+    model2: "The exact same channel delays are applied to each known source component separately. Retained power divides the full output sum of squares (including delay tail) by the single-mic sum of squares. The audio player renders their sum quantized to 16-bit PCM WAV with one shared gain.",
+    baseline: "Single-mic reference: both the sustained tone A and double-tap B remain at 100% power in one channel.",
+    matched: "The selected source aligns at sample 6 on all four channels and retains 100% of its energy. The other source arrives at samples 0, 4, 8, and 12. For the frequencies used here, adding those copies cancels most of their energy.",
+    low: "Low-frequency aperture limit: a period at 250 Hz spans 64 samples. The earliest and latest copies of B are 12 samples apart, less than one-fifth of a period. They remain nearly in phase and retain 82.1% of B's single-mic energy.",
+    timingSingle: "Single-mic mode: outputs channel M1 directly without multi-mic delay compensation.",
+    timingLeft: "Steered left to A: M1 waits 6 samples, M2 waits 4, M3 waits 2, M4 waits 0. All four copies of A stack at sample 6; B spreads to 12, 8, 4, 0.",
+    timingRight: "Steered right to B: M4 waits 6 samples, M3 waits 4, M2 waits 2, M1 waits 0. All four copies of B stack at sample 6; A spreads to 0, 4, 8, 12.",
+    beamTitle: "04 / Continuous Array Beam Pattern & Spatial Aliasing Sandbox (DSB vs. Regularized MVDR)",
+    beamIntro: "Adjust element count M, spacing d, frequency f, steering angle θ₀, and diagonal loading α_dl to compare Delay-and-Sum (DSB) against isotropic diffuse-field regularized MVDR across polar and Cartesian plots.",
+    presetLabel: "Presets:",
+    presetStandard: "Standard 4-Mic",
+    presetAliasing: "Spatial Aliasing Alert",
+    presetSuper: "Superdirective + Loading",
+    lblM: "Elements M",
+    lblD: "Spacing d",
+    lblF: "Frequency f",
+    lblTheta: "Steering θ₀",
+    lblAlpha: "Diagonal Loading α_dl",
+    rulerHalf: "d = λ/2 aliasing limit",
+    mAliasFreq: "Aliasing Cutoff f_alias",
+    mHpbwDsb: "DSB -3 dB Beamwidth",
+    mHpbwMvdr: "MVDR -3 dB Beamwidth",
+    mWngDsb: "DSB White Noise Gain",
+    mWngMvdr: "MVDR White Noise Gain",
+    mGrating: "Visible Grating Lobes",
+    polarTitle: "Polar Beam Pattern (-90° to +90°)",
+    cartTitle: "Spatial Response |B(θ)| (dB)",
+    legDsb: "Delay-and-Sum (DSB)",
+    legMvdr: "Regularized MVDR (Diffuse Field)",
+    legSteer: "Mainlobe θ₀ & -3 dB line",
+    legGl: "Spatial Aliasing Grating Lobe",
+    beamModel: "Continuous Beam Pattern & Regularized MVDR Equations",
+    beamModel1: "With speed of sound c = 343 m/s and ULA element positions x_m = m·d (m = 0,…,M-1), the steering vector is a_m(θ) = exp(j·2πf·m·d·sinθ / c). DSB weights w_DSB = a(θ₀)/M achieve theoretical WNG = M (10 log₁₀ M dB).",
+    beamModel2: "Regularized MVDR models spherical isotropic diffuse noise with spatial coherence Γ_pq = sinc(2fd|p-q|/c) and adds relative diagonal loading R_reg = Γ + α_dl·I_M (since tr(Γ)/M = 1). Weights w_MVDR = R_reg⁻¹ a(θ₀) / [aᴴ(θ₀) R_reg⁻¹ a(θ₀)] satisfy wᴴ a(θ₀) = 1 with WNG = 1 / ‖w‖₂². Whenever d > λ/2, any non-zero integer k satisfying |sinθ₀ + kλ/d| ≤ 1 produces a 0 dB grating lobe at θ_GL = arcsin(sinθ₀ + kλ/d).",
+    footerText: "Microphone Array Signal Processing Interactive Lab · Runs locally in your browser with zero external dependencies",
+    safeTitle: "Spatial Sampling Safe: d ≤ λ/2 (No Grating Lobes)",
+    alertTitle: "Spatial Aliasing Alert: d > λ/2 (Half-Wavelength Exceeded)",
+    omniLabel: "Omni (> -3 dB)",
+    noGlLabel: "None",
+    pendingGlLabel: "Steer to reveal",
+    xAxisAngle: "Azimuth θ (°)",
+    yAxisDb: "Response (dB)",
+    micsWord: "mics"
+  };
+
+  const PRESETS = {
+    standard: { M: 4, dCm: 4.0, freq: 2000, theta0: 0, alphaLog: -1.30 },
+    aliasing: { M: 4, dCm: 8.0, freq: 4000, theta0: 25, alphaLog: -1.30 },
+    superdirective: { M: 6, dCm: 2.0, freq: 1500, theta0: 0, alphaLog: -0.82 }
+  };
+
+  const baseArrivalsA = [0, 2, 4, 6];
+  const baseArrivalsB = [6, 4, 2, 0];
+
+  const byId = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const isEmbed = qs.get("embed") === "1" || qs.get("embed") === "true";
+  let isEnglish = qs.get("lang") === "en";
+
+  const state = {
+    mode: ["single", "left", "right"].includes(qs.get("mode")) ? qs.get("mode") : "single",
+    bass: qs.get("bass") === "1" || qs.get("bass") === "true",
+    M: Math.round(clamp(Number(qs.get("m")) || PRESETS.standard.M, 2, 8)),
+    dCm: Number(clamp(Number(qs.get("d")) || PRESETS.standard.dCm, 1.5, 12.0).toFixed(1)),
+    freq: Math.round(clamp(Number(qs.get("f")) || PRESETS.standard.freq, 500, 8000) / 50) * 50,
+    theta0: Math.round(clamp(qs.has("theta") ? Number(qs.get("theta")) : PRESETS.standard.theta0, -75, 75)),
+    alphaLog: qs.has("alpha")
+      ? Number(clamp(Math.log10(Math.max(0.001, Number(qs.get("alpha")) || 0.05)), -3.0, 0.0).toFixed(2))
+      : PRESETS.standard.alphaLog,
+    activePreset: qs.has("m") || qs.has("d") || qs.has("f") || qs.has("theta") || qs.has("alpha") ? "" : "standard"
+  };
+
+  let clipURL = null;
+  let lastPostedHeight = 0;
+  let resizeTimer = null;
+
+  const controls = document.querySelectorAll("[data-mode]");
+  const presetBtns = document.querySelectorAll("[data-preset]");
+  const courseNav = byId("course-nav");
+  const langBtn = byId("language");
+  const langBtnEmbed = byId("language-embed");
+  const copyBtn = byId("copy-link");
+  const copyBtnEmbed = byId("copy-link-embed");
+  const audioEl = byId("audio");
+
+  const bundlePath = location.pathname.match(/^(.*\/)assets\/readme\/lab(?:\/[^/]+)?\/?$/i);
+  const courseRoot = bundlePath
+    ? new URL(bundlePath[1], location.href)
+    : new URL("https://nanless.github.io/microphone-array-tutorial/");
+
+  if (isEmbed) {
+    document.documentElement.classList.add("is-embed");
+    document.body.classList.add("is-embed");
+  }
+
+  /* ---------- Cross-iframe postMessage: resize & audio mutex ---------- */
+  function notifyHeight(force) {
+    const shell = document.querySelector("main.lab-shell") || document.body;
+    const h = Math.ceil(shell.getBoundingClientRect().height + (isEmbed ? 8 : 16));
+    if (!force && Math.abs(h - lastPostedHeight) < 2) return;
+    lastPostedHeight = h;
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "masp:lab:resize", labId: LAB_ID, height: h }, "*");
+      }
+    } catch (_err) {
+      // Ignore cross-origin restrictions
+    }
+  }
+
+  function scheduleResizeNotify() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      drawBeamVisuals();
+      notifyHeight(false);
+    }, 40);
+  }
+
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(scheduleResizeNotify);
+    ro.observe(document.body);
+  }
+  window.addEventListener("resize", scheduleResizeNotify);
+  window.addEventListener("load", () => {
+    drawBeamVisuals();
+    notifyHeight(true);
+  });
+
+  audioEl.addEventListener("play", () => {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "masp:audio:play", labId: LAB_ID }, "*");
+      }
+    } catch (_err) {
+      // Ignore
+    }
+  });
+
+  window.addEventListener("message", ev => {
+    const data = ev && ev.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "masp:audio:pause") {
+      if (!data.labId || data.labId !== LAB_ID) {
+        if (!audioEl.paused) audioEl.pause();
+      }
+    }
+  });
+
+  /* ---------- URL parameter sync & share link ---------- */
+  function alphaValue() {
+    return Math.pow(10, state.alphaLog);
+  }
+
+  function buildShareUrl(stripEmbed) {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", isEnglish ? "en" : "zh");
+    if (stripEmbed) url.searchParams.delete("embed");
+    url.searchParams.set("mode", state.mode);
+    url.searchParams.set("bass", state.bass ? "1" : "0");
+    url.searchParams.set("m", String(state.M));
+    url.searchParams.set("d", state.dCm.toFixed(1));
+    url.searchParams.set("f", String(state.freq));
+    url.searchParams.set("theta", String(state.theta0));
+    url.searchParams.set("alpha", alphaValue().toFixed(3));
+    return url.href;
+  }
+
+  function syncHistoryUrl() {
+    try {
+      history.replaceState(history.state, "", buildShareUrl(false));
+    } catch (error) {
+      if (error && error.name !== "SecurityError") throw error;
+    }
+  }
+
+  function copyLinkHandler(btn) {
+    const shareUrl = buildShareUrl(true);
+    const labels = isEnglish ? en : zh;
+    function flash() {
+      btn.textContent = labels.copiedLink;
+      btn.classList.add("is-active");
+      setTimeout(() => {
+        btn.textContent = (isEnglish ? en : zh).copyLink;
+        btn.classList.remove("is-active");
+      }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(flash).catch(() => fallbackCopy(shareUrl, flash));
+    } else {
+      fallbackCopy(shareUrl, flash);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (_err) {
+      // Ignore if clipboard unavailable
+    }
+  }
+
+  /* ---------- Classic 4-Mic Timing Diagram & Audio ---------- */
+  function drawTimingDiagram(wait) {
+    const grid = byId("timing-grid");
+    const labels = byId("timing-labels");
+    const dots = byId("timing-dots");
+    const x0 = 72;
+    const xSpan = 510;
+    const xOf = sample => x0 + (sample / 12) * xSpan;
+    const yOf = m => 28 + m * 28;
+    let gridHTML = "";
+    let labelHTML = "";
+    for (let s = 0; s <= 12; s += 2) {
+      const x = escHtml(xOf(s).toFixed(1));
+      const hi = s === 6 && wait;
+      gridHTML += `<line x1="${x}" y1="14" x2="${x}" y2="124" stroke="${hi ? "#237263" : "#DFDAD0"}" stroke-width="${hi ? "2" : "1"}" stroke-dasharray="${hi ? "4 3" : "none"}"/>`;
+      labelHTML += `<text x="${x}" y="144" text-anchor="middle">${escHtml(s)}</text>`;
+    }
+    for (let m = 0; m < 4; m++) {
+      const y = yOf(m);
+      const active = !wait ? m === 0 : true;
+      gridHTML += `<line x1="${x0}" y1="${y}" x2="${x0 + xSpan}" y2="${y}" stroke="${active ? "#C5BEB0" : "#E5E0D6"}" stroke-width="1.4"/>`;
+      labelHTML += `<text x="20" y="${y + 4}" fill="${active ? "#1C1E21" : "#8E887D"}" font-weight="700">M${escHtml(m + 1)}</text>`;
+    }
+    let dotsHTML = "";
+    for (let m = 0; m < 4; m++) {
+      const y = yOf(m);
+      const op = !wait && m > 0 ? "0.24" : "1";
+      const la = baseArrivalsA[m] + (wait ? wait[m] : 0);
+      const lb = baseArrivalsB[m] + (wait ? wait[m] : 0);
+      dotsHTML += `<circle cx="${escHtml(xOf(la).toFixed(1))}" cy="${y - 4}" r="5.5" fill="#1F5A92" stroke="#FFFFFF" stroke-width="1.2" opacity="${op}"/>`;
+      dotsHTML += `<circle cx="${escHtml(xOf(lb).toFixed(1))}" cy="${y + 4}" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.2" opacity="${op}"/>`;
+    }
+    grid.innerHTML = gridHTML;
+    labels.innerHTML = labelHTML;
+    dots.innerHTML = dotsHTML;
+  }
+
+  function paintClassic({ audioChanged = true } = {}) {
+    const labels = isEnglish ? en : zh;
+    byId("bass").checked = state.bass;
+    const { output, fractions, wait } = Lab.render(Lab.synthesize(state.bass), state.mode);
+    if (audioChanged) {
+      audioEl.pause();
+      if (clipURL) URL.revokeObjectURL(clipURL);
+      clipURL = URL.createObjectURL(new Blob([Lab.wav(output)], { type: "audio/wav" }));
+      audioEl.src = clipURL;
+    }
+    controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === state.mode)));
+    for (const [i, key] of ["a", "b"].entries()) {
+      const pct = 100 * fractions[i];
+      byId("bar-" + key).style.width = Math.min(100, pct) + "%";
+      byId("power-" + key).textContent = pct < 0.01 ? "<0.01%" : pct.toFixed(pct >= 99.95 ? 0 : 1) + "%";
+    }
+    document.querySelectorAll("[data-wait]").forEach((cell, i) => {
+      cell.textContent = wait ? "+" + wait[i] : "—";
+    });
+    document.querySelectorAll("[data-land-a]").forEach((cell, i) => {
+      cell.textContent = String(baseArrivalsA[i] + (wait ? wait[i] : 0));
+    });
+    document.querySelectorAll("[data-land-b]").forEach((cell, i) => {
+      cell.textContent = String(baseArrivalsB[i] + (wait ? wait[i] : 0));
+    });
+    drawTimingDiagram(wait);
+    byId("result-note").textContent = labels[state.mode === "single" ? "baseline" : state.bass && state.mode === "left" ? "low" : "matched"];
+    byId("timing-note").textContent = labels[{ single: "timingSingle", left: "timingLeft", right: "timingRight" }[state.mode]];
+  }
+
+  /* ---------- Continuous Array Beamforming Math Core ---------- */
+  function solveRealLinear(A, b) {
+    const n = b.length;
+    const M = new Array(n);
+    for (let i = 0; i < n; i++) {
+      M[i] = new Float64Array(n + 1);
+      for (let j = 0; j < n; j++) M[i][j] = A[i][j];
+      M[i][n] = b[i];
+    }
+    for (let i = 0; i < n; i++) {
+      let pivot = i;
+      let maxAbs = Math.abs(M[i][i]);
+      for (let r = i + 1; r < n; r++) {
+        const v = Math.abs(M[r][i]);
+        if (v > maxAbs) {
+          maxAbs = v;
+          pivot = r;
+        }
+      }
+      if (pivot !== i) {
+        const tmp = M[i];
+        M[i] = M[pivot];
+        M[pivot] = tmp;
+      }
+      const diag = Math.abs(M[i][i]) < 1e-15 ? 1e-15 : M[i][i];
+      for (let j = i; j <= n; j++) M[i][j] /= diag;
+      for (let r = 0; r < n; r++) {
+        if (r === i) continue;
+        const factor = M[r][i];
+        if (factor === 0) continue;
+        for (let j = i; j <= n; j++) M[r][j] -= factor * M[i][j];
+      }
+    }
+    const x = new Float64Array(n);
+    for (let i = 0; i < n; i++) x[i] = M[i][n];
+    return x;
+  }
+
+  function computeBeamModel() {
+    const M = state.M;
+    const d = state.dCm / 100.0;
+    const f = state.freq;
+    const theta0Deg = state.theta0;
+    const theta0Rad = (theta0Deg * Math.PI) / 180.0;
+    const alpha = alphaValue();
+    const lambda = SPEED_OF_SOUND / f;
+    const halfLambda = 0.5 * lambda;
+    const dOverHalfLam = d / halfLambda;
+    const fAlias = SPEED_OF_SOUND / (2.0 * d);
+    const isAliased = d > halfLambda + 1e-9;
+
+    const aRe = new Float64Array(M);
+    const aIm = new Float64Array(M);
+    const k0 = (2.0 * Math.PI * f) / SPEED_OF_SOUND;
+    const sin0 = Math.sin(theta0Rad);
+    for (let m = 0; m < M; m++) {
+      const ph = k0 * m * d * sin0;
+      aRe[m] = Math.cos(ph);
+      aIm[m] = Math.sin(ph);
+    }
+
+    // DSB weights
+    const wDsbRe = new Float64Array(M);
+    const wDsbIm = new Float64Array(M);
+    for (let m = 0; m < M; m++) {
+      wDsbRe[m] = aRe[m] / M;
+      wDsbIm[m] = aIm[m] / M;
+    }
+    const wngDsbDb = 10.0 * Math.log10(M);
+
+    // Regularized diffuse-field MVDR weights: R_reg = Gamma + alpha * I
+    const R = new Array(M);
+    for (let p = 0; p < M; p++) {
+      R[p] = new Float64Array(M);
+      for (let q = 0; q < M; q++) {
+        const arg = k0 * d * Math.abs(p - q);
+        const sincVal = arg === 0 ? 1.0 : Math.sin(arg) / arg;
+        R[p][q] = sincVal + (p === q ? alpha : 0.0);
+      }
+    }
+    const uRe = solveRealLinear(R, aRe);
+    const uIm = solveRealLinear(R, aIm);
+    let denom = 0.0;
+    for (let m = 0; m < M; m++) denom += aRe[m] * uRe[m] + aIm[m] * uIm[m];
+    denom = Math.max(denom, 1e-15);
+
+    const wMvdrRe = new Float64Array(M);
+    const wMvdrIm = new Float64Array(M);
+    let norm2 = 0.0;
+    for (let m = 0; m < M; m++) {
+      wMvdrRe[m] = uRe[m] / denom;
+      wMvdrIm[m] = uIm[m] / denom;
+      norm2 += wMvdrRe[m] * wMvdrRe[m] + wMvdrIm[m] * wMvdrIm[m];
+    }
+    const wngMvdrDb = 10.0 * Math.log10(1.0 / Math.max(norm2, 1e-15));
+
+    // Evaluate response over -90..90 deg at 0.25 deg step (721 points)
+    const stepDeg = 0.25;
+    const count = 721;
+    const anglesDeg = new Float64Array(count);
+    const dsbDb = new Float64Array(count);
+    const mvdrDb = new Float64Array(count);
+
+    for (let i = 0; i < count; i++) {
+      const deg = -90.0 + i * stepDeg;
+      anglesDeg[i] = deg;
+      const sinT = Math.sin((deg * Math.PI) / 180.0);
+      let dRe = 0, dIm = 0, mRe = 0, mIm = 0;
+      for (let m = 0; m < M; m++) {
+        const ph = k0 * m * d * sinT;
+        const cr = Math.cos(ph);
+        const ci = Math.sin(ph);
+        // w^H a = sum (wRe - j wIm)(cr + j ci)
+        dRe += wDsbRe[m] * cr + wDsbIm[m] * ci;
+        dIm += wDsbRe[m] * ci - wDsbIm[m] * cr;
+        mRe += wMvdrRe[m] * cr + wMvdrIm[m] * ci;
+        mIm += wMvdrRe[m] * ci - wMvdrIm[m] * cr;
+      }
+      dsbDb[i] = 20.0 * Math.log10(Math.max(Math.hypot(dRe, dIm), 1e-6));
+      mvdrDb[i] = 20.0 * Math.log10(Math.max(Math.hypot(mRe, mIm), 1e-6));
+    }
+
+    function measureHpbw(respArr) {
+      const centerIdx = Math.round((theta0Deg + 90.0) / stepDeg);
+      const thr = -3.0103;
+      let leftDeg = null;
+      let rightDeg = null;
+      for (let i = centerIdx; i > 0; i--) {
+        if (respArr[i - 1] <= thr && respArr[i] >= thr) {
+          const frac = (respArr[i] - thr) / Math.max(respArr[i] - respArr[i - 1], 1e-9);
+          leftDeg = anglesDeg[i] - frac * stepDeg;
+          break;
+        }
+      }
+      for (let i = centerIdx; i < count - 1; i++) {
+        if (respArr[i + 1] <= thr && respArr[i] >= thr) {
+          const frac = (respArr[i] - thr) / Math.max(respArr[i] - respArr[i + 1], 1e-9);
+          rightDeg = anglesDeg[i] + frac * stepDeg;
+          break;
+        }
+      }
+      const width = leftDeg !== null && rightDeg !== null ? rightDeg - leftDeg : null;
+      return { leftDeg, rightDeg, width };
+    }
+
+    const hpbwDsb = measureHpbw(dsbDb);
+    const hpbwMvdr = measureHpbw(mvdrDb);
+
+    // Exact visible grating lobes in [-90, 90]
+    const gratingLobes = [];
+    const ratioLamOverD = lambda / d;
+    const maxK = Math.ceil(2.5 / Math.max(ratioLamOverD, 0.05));
+    for (let k = -maxK; k <= maxK; k++) {
+      if (k === 0) continue;
+      const sinGl = sin0 + k * ratioLamOverD;
+      if (Math.abs(sinGl) <= 1.0) {
+        gratingLobes.push((Math.asin(sinGl) * 180.0) / Math.PI);
+      }
+    }
+    gratingLobes.sort((a, b) => a - b);
+
+    return {
+      M,
+      d,
+      dCm: state.dCm,
+      apertureCm: (M - 1) * state.dCm,
+      f,
+      theta0Deg,
+      alpha,
+      lambda,
+      halfLambda,
+      dOverHalfLam,
+      fAlias,
+      isAliased,
+      wngDsbDb,
+      wngMvdrDb,
+      anglesDeg,
+      dsbDb,
+      mvdrDb,
+      hpbwDsb,
+      hpbwMvdr,
+      gratingLobes
+    };
+  }
+
+  /* ---------- High-DPI Canvas Helpers ---------- */
+  function prepareCanvas(canvas, cssHeight) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const parentW = canvas.parentElement ? canvas.parentElement.clientWidth - 18 : 420;
+    const w = Math.max(240, Math.floor(parentW));
+    const h = Math.max(220, Math.floor(cssHeight));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawPolarCanvas(model) {
+    const canvas = byId("polar-canvas");
+    const { ctx, w, h } = prepareCanvas(canvas, 310);
+    const minDb = -30;
+    const maxDb = 0;
+
+    // Semicircle centered near bottom, leaving room below for mic array diagram
+    const marginTop = 28;
+    const micBarH = 54;
+    const availH = h - marginTop - micBarH;
+    const radius = Math.min(w * 0.44, availH * 0.94);
+    const cx = w * 0.5;
+    const cy = marginTop + radius + 8;
+
+    // White plot card background
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(0, 0, w, h);
+
+    // Concentric dB semicircular rings
+    const ringDbs = [-30, -20, -10, 0];
+    ctx.lineWidth = 1;
+    for (const dbVal of ringDbs) {
+      const r = ((dbVal - minDb) / (maxDb - minDb)) * radius;
+      if (r <= 0.5) continue;
+      ctx.beginPath();
+      ctx.strokeStyle = dbVal === 0 ? COLORS.axis : COLORS.grid;
+      ctx.arc(cx, cy, r, Math.PI, 0, false);
+      ctx.stroke();
+    }
+
+    // -3 dB dashed reference arc
+    const r3 = ((-3.0103 - minDb) / (maxDb - minDb)) * radius;
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = COLORS.green;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r3, Math.PI, 0, false);
+    ctx.stroke();
+    ctx.restore();
+
+    // Radial spokes every 30 deg
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = COLORS.muted;
+    for (let deg = -90; deg <= 90; deg += 30) {
+      const rad = (deg * Math.PI) / 180.0;
+      const xEnd = cx + radius * Math.sin(rad);
+      const yEnd = cy - radius * Math.cos(rad);
+      ctx.beginPath();
+      ctx.strokeStyle = deg === 0 ? "#CCC5B8" : COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(xEnd, yEnd);
+      ctx.stroke();
+
+      const lx = cx + (radius + 15) * Math.sin(rad);
+      const ly = cy - (radius + 14) * Math.cos(rad);
+      ctx.textAlign = deg === -90 ? "right" : deg === 90 ? "left" : "center";
+      ctx.textBaseline = deg === 0 ? "bottom" : "middle";
+      const label = deg > 0 ? "+" + deg + "°" : deg + "°";
+      ctx.fillText(label, deg === -90 ? cx - radius - 4 : deg === 90 ? cx + radius + 4 : lx, deg === -90 || deg === 90 ? cy - 2 : ly);
+    }
+
+    // Ring dB labels along +0 deg or right baseline
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    for (const dbVal of [-20, -10]) {
+      const r = ((dbVal - minDb) / (maxDb - minDb)) * radius;
+      ctx.fillText(dbVal + "dB", cx + r - 12, cy - 3);
+    }
+    ctx.fillStyle = COLORS.green;
+    ctx.fillText("-3dB", cx + r3 - 22, cy - 14);
+
+    // Highlight MVDR -3 dB HPBW sector
+    if (model.hpbwMvdr.leftDeg !== null && model.hpbwMvdr.rightDeg !== null) {
+      const aL = -Math.PI / 2 + (model.hpbwMvdr.leftDeg * Math.PI) / 180.0;
+      const aR = -Math.PI / 2 + (model.hpbwMvdr.rightDeg * Math.PI) / 180.0;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, aL, aR, false);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Helper to draw polar curve
+    function plotCurve(respArr, color, fillAlpha, lineWidth) {
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < model.anglesDeg.length; i++) {
+        const rad = (model.anglesDeg[i] * Math.PI) / 180.0;
+        const norm = clamp((respArr[i] - minDb) / (maxDb - minDb), 0, 1);
+        const r = norm * radius;
+        const px = cx + r * Math.sin(rad);
+        const py = cy - r * Math.cos(rad);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.globalAlpha = fillAlpha;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.beginPath();
+      for (let i = 0; i < model.anglesDeg.length; i++) {
+        const rad = (model.anglesDeg[i] * Math.PI) / 180.0;
+        const norm = clamp((respArr[i] - minDb) / (maxDb - minDb), 0, 1);
+        const r = norm * radius;
+        const px = cx + r * Math.sin(rad);
+        const py = cy - r * Math.cos(rad);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    plotCurve(model.dsbDb, COLORS.blue, 0.13, 1.8);
+    plotCurve(model.mvdrDb, COLORS.red, 0.11, 2.3);
+
+    // Steering angle ray
+    const th0Rad = (model.theta0Deg * Math.PI) / 180.0;
+    const sx = cx + radius * Math.sin(th0Rad);
+    const sy = cy - radius * Math.cos(th0Rad);
+    ctx.save();
+    ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = COLORS.green;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(sx, sy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = COLORS.green;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Grating lobe alert rays if d > lambda/2
+    if (model.isAliased) {
+      for (const glDeg of model.gratingLobes) {
+        const glRad = (glDeg * Math.PI) / 180.0;
+        const gx = cx + radius * Math.sin(glRad);
+        const gy = cy - radius * Math.cos(glRad);
+        ctx.save();
+        ctx.setLineDash([3, 2]);
+        ctx.strokeStyle = COLORS.red;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(gx, gy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = COLORS.red;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = COLORS.white;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const tag = "GL " + (glDeg > 0 ? "+" : "") + glDeg.toFixed(0) + "°";
+        ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const tw = ctx.measureText(tag).width + 8;
+        const bx = clamp(gx - tw / 2, 4, w - tw - 4);
+        const by = clamp(gy - 18, 4, cy - 20);
+        ctx.fillStyle = "rgba(253,242,238,0.95)";
+        ctx.strokeStyle = COLORS.red;
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, tw, 15);
+        ctx.strokeRect(bx, by, tw, 15);
+        ctx.fillStyle = COLORS.red;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tag, bx + tw / 2, by + 8);
+        ctx.restore();
+      }
+
+      // Red corner alert pill
+      const badgeTxt = isEnglish ? "ALIASING d > λ/2" : "混叠警戒 d > λ/2";
+      ctx.save();
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const bw = ctx.measureText(badgeTxt).width + 12;
+      ctx.fillStyle = "#FDF2EE";
+      ctx.strokeStyle = COLORS.red;
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(6, 6, bw, 19);
+      ctx.strokeRect(6, 6, bw, 19);
+      ctx.fillStyle = COLORS.red;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeTxt, 12, 16);
+      ctx.restore();
+    }
+
+    // Bottom ULA microphone schematic bar
+    const barY = cy + 20;
+    const maxSpan = Math.min(w - 64, radius * 1.65);
+    const scaleSpan = clamp(model.apertureCm / 60.0, 0.25, 1.0) * maxSpan;
+    const xLeft = cx - scaleSpan / 2;
+    const xRight = cx + scaleSpan / 2;
+    ctx.strokeStyle = "#8A8275";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xLeft, barY);
+    ctx.lineTo(xRight, barY);
+    ctx.stroke();
+
+    for (let m = 0; m < model.M; m++) {
+      const mx = model.M === 1 ? cx : xLeft + (m / (model.M - 1)) * scaleSpan;
+      ctx.fillStyle = COLORS.ink;
+      ctx.beginPath();
+      ctx.arc(mx, barY, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = COLORS.white;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const labels = isEnglish ? en : zh;
+    ctx.fillText(
+      `ULA: ${model.M} ${labels.micsWord}, d = ${model.dCm.toFixed(1)} cm, L = ${model.apertureCm.toFixed(1)} cm`,
+      cx,
+      barY + 9
+    );
+  }
+
+  function drawCartesianCanvas(model) {
+    const canvas = byId("cart-canvas");
+    const { ctx, w, h } = prepareCanvas(canvas, 310);
+    const labels = isEnglish ? en : zh;
+
+    const minDb = -40;
+    const maxDb = 0;
+    const box = {
+      x: 46,
+      y: model.isAliased ? 28 : 14,
+      w: w - 60,
+      h: h - (model.isAliased ? 66 : 52)
+    };
+    const mapX = deg => box.x + ((deg + 90.0) / 180.0) * box.w;
+    const mapY = dbv => box.y + box.h - ((dbv - minDb) / (maxDb - minDb)) * box.h;
+
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(0, 0, w, h);
+
+    // Top aliasing red ruler strip when d > lambda/2
+    if (model.isAliased) {
+      ctx.save();
+      ctx.fillStyle = "#FDF2EE";
+      ctx.strokeStyle = "#DF9E8E";
+      ctx.lineWidth = 1;
+      ctx.fillRect(box.x, 4, box.w, 18);
+      ctx.strokeRect(box.x, 4, box.w, 18);
+      ctx.fillStyle = COLORS.red;
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const glInfo = model.gratingLobes.length
+        ? (isEnglish ? `Grating lobes: ${model.gratingLobes.map(v => (v > 0 ? "+" : "") + v.toFixed(1) + "°").join(", ")}`
+          : `栅瓣位置：${model.gratingLobes.map(v => (v > 0 ? "+" : "") + v.toFixed(1) + "°").join("，")}`)
+        : (isEnglish ? "d > λ/2 exceeded (steer to reveal grating lobe)" : "已超 d > λ/2 红线（偏转指向角将出现栅瓣）");
+      ctx.fillText(`! d/(λ/2)=${model.dOverHalfLam.toFixed(2)} · ${glInfo}`, box.x + 6, 13.5);
+      ctx.restore();
+    }
+
+    // Grid
+    const xTicks = [-90, -60, -30, 0, 30, 60, 90];
+    const yTicks = [-40, -30, -20, -10, 0];
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const xt of xTicks) {
+      const px = Math.round(mapX(xt)) + 0.5;
+      ctx.moveTo(px, box.y);
+      ctx.lineTo(px, box.y + box.h);
+    }
+    for (const yt of yTicks) {
+      const py = Math.round(mapY(yt)) + 0.5;
+      ctx.moveTo(box.x, py);
+      ctx.lineTo(box.x + box.w, py);
+    }
+    ctx.stroke();
+
+    // Border
+    ctx.strokeStyle = COLORS.axis;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+    // -3 dB horizontal reference line
+    const y3 = mapY(-3.0103);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = COLORS.green;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(box.x, y3);
+    ctx.lineTo(box.x + box.w, y3);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = COLORS.green;
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("-3 dB", box.x + 4, y3 - 2);
+
+    // Highlight MVDR HPBW band
+    if (model.hpbwMvdr.leftDeg !== null && model.hpbwMvdr.rightDeg !== null) {
+      const xL = mapX(model.hpbwMvdr.leftDeg);
+      const xR = mapX(model.hpbwMvdr.rightDeg);
+      ctx.save();
+      ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+      ctx.fillRect(xL, box.y, xR - xL, box.h);
+      // HPBW double arrow at -3 dB
+      ctx.strokeStyle = COLORS.green;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(xL, y3);
+      ctx.lineTo(xR, y3);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Steering line
+    const xSteer = mapX(model.theta0Deg);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = COLORS.green;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(xSteer, box.y);
+    ctx.lineTo(xSteer, box.y + box.h);
+    ctx.stroke();
+    ctx.restore();
+
+    // Grating lobe vertical alert markers
+    if (model.isAliased) {
+      for (const glDeg of model.gratingLobes) {
+        const xg = mapX(glDeg);
+        ctx.save();
+        ctx.setLineDash([3, 2]);
+        ctx.strokeStyle = COLORS.red;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(xg, box.y);
+        ctx.lineTo(xg, box.y + box.h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const tag = "GL " + (glDeg > 0 ? "+" : "") + glDeg.toFixed(1) + "°";
+        ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const tw = ctx.measureText(tag).width + 8;
+        const px = clamp(xg - tw / 2, box.x + 2, box.x + box.w - tw - 2);
+        const py = box.y + box.h - 20;
+        ctx.fillStyle = "rgba(253,242,238,0.95)";
+        ctx.strokeStyle = COLORS.red;
+        ctx.lineWidth = 1;
+        ctx.fillRect(px, py, tw, 15);
+        ctx.strokeRect(px, py, tw, 15);
+        ctx.fillStyle = COLORS.red;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tag, px + tw / 2, py + 8);
+        ctx.restore();
+      }
+    }
+
+    // Plot DSB & MVDR curves clipped inside plot box
+    function plotSeries(arr, color, width, dash) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(box.x, box.y, box.w, box.h);
+      ctx.clip();
+      if (dash) ctx.setLineDash(dash);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      for (let i = 0; i < model.anglesDeg.length; i++) {
+        const px = mapX(model.anglesDeg[i]);
+        const py = mapY(clamp(arr[i], minDb, maxDb));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    plotSeries(model.dsbDb, COLORS.blue, 1.9, null);
+    plotSeries(model.mvdrDb, COLORS.red, 2.3, null);
+
+    // Steering pill at top inside plot
+    ctx.save();
+    const sTag = "θ₀=" + (model.theta0Deg > 0 ? "+" : "") + model.theta0Deg + "°";
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const sw = ctx.measureText(sTag).width + 8;
+    const spx = clamp(xSteer - sw / 2, box.x + 2, box.x + box.w - sw - 2);
+    ctx.fillStyle = "rgba(239,246,244,0.94)";
+    ctx.strokeStyle = COLORS.green;
+    ctx.lineWidth = 1;
+    ctx.fillRect(spx, box.y + 4, sw, 15);
+    ctx.strokeRect(spx, box.y + 4, sw, 15);
+    ctx.fillStyle = COLORS.green;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sTag, spx + sw / 2, box.y + 12);
+    ctx.restore();
+
+    // Axis ticks & titles
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (const xt of xTicks) {
+      ctx.fillText((xt > 0 ? "+" : "") + xt + "°", mapX(xt), box.y + box.h + 5);
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (const yt of yTicks) {
+      ctx.fillText(String(yt), box.x - 6, mapY(yt));
+    }
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "600 11.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(labels.xAxisAngle, box.x + box.w * 0.5, h - 3);
+    ctx.save();
+    ctx.translate(13, box.y + box.h * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(labels.yAxisDb, 0, 0);
+    ctx.restore();
+  }
+
+  function formatHpbw(res) {
+    const labels = isEnglish ? en : zh;
+    if (res.width !== null) return res.width.toFixed(1) + "°";
+    if (res.leftDeg !== null) return ">" + (90.0 - res.leftDeg).toFixed(0) + "°";
+    if (res.rightDeg !== null) return ">" + (res.rightDeg + 90.0).toFixed(0) + "°";
+    return labels.omniLabel;
+  }
+
+  function fmtSignedDb(val) {
+    const r = Number(val.toFixed(1));
+    return (r > 0 ? "+" : "") + r.toFixed(1) + " dB";
+  }
+
+  function drawBeamVisuals() {
+    const labels = isEnglish ? en : zh;
+    const model = computeBeamModel();
+
+    // Sync slider values & outputs
+    byId("ctrl-m").value = String(state.M);
+    byId("ctrl-d").value = state.dCm.toFixed(1);
+    byId("ctrl-f").value = String(state.freq);
+    byId("ctrl-theta").value = String(state.theta0);
+    byId("ctrl-alpha").value = state.alphaLog.toFixed(2);
+
+    byId("out-m").textContent = String(state.M);
+    byId("out-d").textContent = state.dCm.toFixed(1) + " cm";
+    byId("out-f").textContent = state.freq + " Hz";
+    byId("out-theta").textContent = (state.theta0 > 0 ? "+" : "") + state.theta0 + "°";
+    byId("out-alpha").textContent = model.alpha < 0.01 ? model.alpha.toFixed(4) : model.alpha.toFixed(3);
+
+    byId("aperture-tag").textContent = `L = ${model.apertureCm.toFixed(1)} cm · λ = ${(model.lambda * 100).toFixed(1)} cm`;
+
+    presetBtns.forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.preset === state.activePreset));
+    });
+
+    // Aliasing alert banner & linear ruler (d/(lambda/2) mapped 0..2.5 -> 0..100%, threshold 1.0 at 40%)
+    const banner = byId("alias-banner");
+    banner.classList.toggle("is-alert", model.isAliased);
+    banner.classList.toggle("is-safe", !model.isAliased);
+    byId("alias-title").textContent = model.isAliased ? labels.alertTitle : labels.safeTitle;
+    byId("alias-ratio").textContent = `d / (λ/2) = ${model.dOverHalfLam.toFixed(2)}`;
+    const pinPct = clamp((model.dOverHalfLam / 2.5) * 100.0, 2, 98);
+    byId("alias-pin").style.left = pinPct.toFixed(1) + "%";
+
+    if (model.isAliased) {
+      if (model.gratingLobes.length > 0) {
+        const glStr = model.gratingLobes.map(v => (v > 0 ? "+" : "") + v.toFixed(1) + "°").join(isEnglish ? ", " : "、");
+        byId("alias-sub").textContent = isEnglish
+          ? `d = ${model.dCm.toFixed(1)} cm exceeds λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm (cutoff ${Math.round(model.fAlias)} Hz). Visible 0 dB grating lobe(s) at ${glStr}.`
+          : `当前间距 d = ${model.dCm.toFixed(1)} cm 已大于半波长 λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm（临界频率 ${Math.round(model.fAlias)} Hz），视野内出现 0 dB 栅瓣：${glStr}。`;
+      } else {
+        byId("alias-sub").textContent = isEnglish
+          ? `d = ${model.dCm.toFixed(1)} cm exceeds λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm. Steering θ₀ away from 0° will pull a 0 dB grating lobe into view.`
+          : `当前间距 d = ${model.dCm.toFixed(1)} cm 已超过半波长 λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm；虽然正法向尚未扫入端射栅瓣，继续偏转指向角 θ₀ 就会立刻把 0 dB 假主瓣拖入视野。`;
+      }
+    } else {
+      byId("alias-sub").textContent = isEnglish
+        ? `d = ${model.dCm.toFixed(1)} cm ≤ λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm. No grating lobes appear at any steering angle below ${Math.round(model.fAlias)} Hz.`
+        : `当前间距 d = ${model.dCm.toFixed(1)} cm ≤ λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm，在 ${Math.round(model.fAlias)} Hz 以下任意指向角均不会产生空间混叠栅瓣。`;
+    }
+
+    // Metrics
+    byId("val-falias").textContent = Math.round(model.fAlias) + " Hz";
+    byId("sub-falias").textContent = `λ/2 = ${(model.halfLambda * 100).toFixed(2)} cm`;
+    byId("card-alias").classList.toggle("is-alert", model.isAliased);
+
+    byId("val-hpbw-dsb").textContent = formatHpbw(model.hpbwDsb);
+    byId("val-hpbw-mvdr").textContent = formatHpbw(model.hpbwMvdr);
+    byId("val-wng-dsb").textContent = fmtSignedDb(model.wngDsbDb);
+    byId("val-wng-mvdr").textContent = fmtSignedDb(model.wngMvdrDb);
+
+    const wngCard = byId("card-wng-mvdr");
+    wngCard.classList.toggle("is-alert", model.wngMvdrDb < 0);
+    wngCard.classList.toggle("is-warn", model.wngMvdrDb >= 0 && model.wngMvdrDb < 2.0);
+    byId("sub-wng-mvdr").textContent = model.wngMvdrDb < 0
+      ? (isEnglish ? "Amplifies self-noise!" : "底噪被放大")
+      : `α_dl = ${model.alpha < 0.01 ? model.alpha.toFixed(4) : model.alpha.toFixed(3)}`;
+
+    const glCard = byId("card-gl");
+    glCard.classList.toggle("is-alert", model.gratingLobes.length > 0);
+    if (model.gratingLobes.length > 0) {
+      byId("val-gl").textContent = model.gratingLobes.map(v => (v > 0 ? "+" : "") + v.toFixed(1) + "°").join(", ");
+      byId("sub-gl").textContent = isEnglish ? `${model.gratingLobes.length} grating lobe(s)` : `共 ${model.gratingLobes.length} 个栅瓣`;
+    } else if (model.isAliased) {
+      byId("val-gl").textContent = labels.pendingGlLabel;
+      byId("sub-gl").textContent = "d > λ/2";
+    } else {
+      byId("val-gl").textContent = labels.noGlLabel;
+      byId("sub-gl").textContent = "d ≤ λ/2";
+    }
+
+    // Dynamic physical interpretation box
+    const noteEl = byId("beam-note");
+    noteEl.className = "note-box";
+    if (model.isAliased && model.gratingLobes.length > 0) {
+      noteEl.classList.add("is-b");
+      const glStr = model.gratingLobes.map(v => (v > 0 ? "+" : "") + v.toFixed(1) + "°").join(isEnglish ? ", " : "、");
+      noteEl.textContent = isEnglish
+        ? `Spatial aliasing active: because d / (λ/2) = ${model.dOverHalfLam.toFixed(2)} > 1, steering to ${model.theta0Deg}° produces identical steering phases at ${glStr}. Both DSB and MVDR pass interference from those directions at 0 dB.`
+        : `空间混叠已触发：由于 d / (λ/2) = ${model.dOverHalfLam.toFixed(2)} > 1，阵列对 ${model.theta0Deg}° 与 ${glStr} 产生的相邻阵元相位差相差整数倍 2π，因此 DSB 与 MVDR 都会把栅瓣方向的干扰按 0 dB 原样放过。`;
+    } else if (model.wngMvdrDb < 0) {
+      noteEl.classList.add("is-warn");
+      noteEl.textContent = isEnglish
+        ? `Superdirective noise penalty: MVDR narrows the mainlobe to ${formatHpbw(model.hpbwMvdr)} (vs. DSB ${formatHpbw(model.hpbwDsb)}), but WNG drops to ${fmtSignedDb(model.wngMvdrDb)} — meaning microphone self-noise and gain/phase mismatch are amplified. Raise α_dl to trade a slightly wider beam for positive WNG.`
+        : `超指向底噪代价：正则化 MVDR 将主瓣压窄到 ${formatHpbw(model.hpbwMvdr)}（DSB 为 ${formatHpbw(model.hpbwDsb)}），但理论白噪增益跌至 ${fmtSignedDb(model.wngMvdrDb)}，意味着麦克风本底噪声与通道失配会被放大。向右提高对角加载 α_dl，可将 WNG 拉回正 dB 稳健区。`;
+    } else {
+      noteEl.textContent = isEnglish
+        ? `Well-conditioned regime: d ≤ λ/2 avoids grating lobes, while regularized MVDR (α_dl = ${model.alpha.toFixed(3)}) achieves ${formatHpbw(model.hpbwMvdr)} beamwidth (DSB: ${formatHpbw(model.hpbwDsb)}) with robust WNG of ${fmtSignedDb(model.wngMvdrDb)} (DSB upper bound: ${fmtSignedDb(model.wngDsbDb)}).`
+        : `稳健工作区：d ≤ λ/2 避开了空间混叠栅瓣；正则化 MVDR（α_dl = ${model.alpha.toFixed(3)}）将 -3 dB 波束宽收窄到 ${formatHpbw(model.hpbwMvdr)}（DSB 为 ${formatHpbw(model.hpbwDsb)}），同时保持 ${fmtSignedDb(model.wngMvdrDb)} 的稳健白噪增益（DSB 理论上限为 ${fmtSignedDb(model.wngDsbDb)}）。`;
+    }
+
+    drawPolarCanvas(model);
+    drawCartesianCanvas(model);
+  }
+
+  /* ---------- Language & Navigation Binding ---------- */
+  function renderLanguage() {
+    const labels = isEnglish ? en : zh;
+    document.documentElement.lang = isEnglish ? "en" : "zh-CN";
+    document.title = labels.title;
+    const langText = isEnglish ? "简体中文" : "English";
+    const langCode = isEnglish ? "zh-CN" : "en";
+    const aria = isEnglish ? "切换到简体中文" : "Switch to English";
+    for (const btn of [langBtn, langBtnEmbed]) {
+      btn.lang = langCode;
+      btn.textContent = langText;
+      btn.setAttribute("aria-label", aria);
+    }
+    courseNav.setAttribute("aria-label", labels.navigation);
+    document.querySelectorAll("[data-label]").forEach(node => {
+      const key = node.dataset.label;
+      if (labels[key] !== undefined) node.textContent = labels[key];
+    });
+    const siteDir = isEnglish ? "site_en/" : "site/";
+    for (const link of document.querySelectorAll("[data-course-page]")) {
+      link.href = new URL(siteDir + link.dataset.coursePage, courseRoot).href;
+    }
+  }
+
+  function toggleLanguage() {
+    isEnglish = !isEnglish;
+    syncHistoryUrl();
+    renderLanguage();
+    paintClassic({ audioChanged: false });
+    drawBeamVisuals();
+    notifyHeight(true);
+  }
+
+  /* ---------- Event Listeners (Zero Inline onclick) ---------- */
+  controls.forEach(button => {
+    button.addEventListener("click", () => {
+      state.mode = button.dataset.mode;
+      syncHistoryUrl();
+      paintClassic({ audioChanged: true });
+    });
+  });
+
+  byId("bass").addEventListener("change", () => {
+    state.bass = byId("bass").checked;
+    syncHistoryUrl();
+    paintClassic({ audioChanged: true });
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pid = btn.dataset.preset;
+      const p = PRESETS[pid];
+      if (!p) return;
+      state.M = p.M;
+      state.dCm = p.dCm;
+      state.freq = p.freq;
+      state.theta0 = p.theta0;
+      state.alphaLog = p.alphaLog;
+      state.activePreset = pid;
+      syncHistoryUrl();
+      drawBeamVisuals();
+      notifyHeight(false);
+    });
+  });
+
+  function onSliderChange() {
+    state.M = Math.round(clamp(Number(byId("ctrl-m").value), 2, 8));
+    state.dCm = Number(clamp(Number(byId("ctrl-d").value), 1.5, 12.0).toFixed(1));
+    state.freq = Math.round(clamp(Number(byId("ctrl-f").value), 500, 8000));
+    state.theta0 = Math.round(clamp(Number(byId("ctrl-theta").value), -75, 75));
+    state.alphaLog = Number(clamp(Number(byId("ctrl-alpha").value), -3.0, 0.0).toFixed(2));
+    state.activePreset = "";
+    syncHistoryUrl();
+    drawBeamVisuals();
+  }
+
+  for (const id of ["ctrl-m", "ctrl-d", "ctrl-f", "ctrl-theta", "ctrl-alpha"]) {
+    byId(id).addEventListener("input", onSliderChange);
+  }
+
+  langBtn.addEventListener("click", toggleLanguage);
+  langBtnEmbed.addEventListener("click", toggleLanguage);
+  copyBtn.addEventListener("click", () => copyLinkHandler(copyBtn));
+  copyBtnEmbed.addEventListener("click", () => copyLinkHandler(copyBtnEmbed));
+
   renderLanguage();
-  paint({audioChanged:false});
-});
-renderLanguage();
-paint();
+  paintClassic({ audioChanged: true });
+  drawBeamVisuals();
+  setTimeout(() => notifyHeight(true), 60);
+})();
 </script>
 </body>
 </html>

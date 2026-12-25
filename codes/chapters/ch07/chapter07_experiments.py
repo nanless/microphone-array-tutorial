@@ -330,5 +330,28 @@ def run_experiments(*, repo_root=ROOT, mint_directory=None, delay_directory=None
     return result
 
 
+CHAPTER_EXERCISES = {
+    'E07-08': ('复时变加权预测拟合与绝对对角加载', 'Complex Weighted Prediction Fit & Diagonal Loading', complex_weighted_fit),
+    'E07-09': ('WPE 方差下限、平滑与零能量无界对数似然', 'WPE Power Floor, Smoothing & Zero-Energy Boundary', power_floor_and_smoothing),
+    'E07-10': ('历史回归向量滞后优先与通道优先置换等价性', 'Lag-Major vs Channel-Major History Permutation', history_permutation),
+    'E07-11': ('指数遗忘递推统计量、批量等价与静音冻结策略', 'Exponential Forgetting Statistics & Silence Freeze', exponential_statistics),
+    'E07-12': ('对角加载 WPD Schur 补分解与修正项', 'Loaded WPD Factorization & Schur Correction', loaded_wpd_factorization),
+    'E07-13': ('可预测纯音目标被 WPE 抵消（已发布 PCM 核验）', 'Predictable-Target Cancellation (Published PCM)', predictable_target_audio),
+    'E07-14': ('实倒谱最小/最大相位模糊与因果逆发散', 'Real-Cepstrum Phase Ambiguity & Inverse Divergence', real_cepstrum_phase_ambiguity),
+    'E07-15': ('设计矩阵最小二乘 vs 法方程条件数平方对比', 'Design Matrix LS vs Normal-Equation Conditioning', design_normal_comparison),
+    'E07-16': ('受限双路精确/正则 MINT 逆滤波权衡', 'Constrained Exact vs Regularized MINT Trade-Off', constrained_regularized_mint),
+    'E07-17': ('MINT 教学音频已发布 PCM 核验', 'Published MINT Teaching Audio Check', actual_mint_audio),
+    'E07-18': ('后期混响功率衰减与预测延迟单位换算', 'Late Reverberation Power Decay & Delay Units', late_power_unit_conversion),
+    'E07-19': ('保护延迟音频 PCM 核验与离散源时钟对照', 'Prediction-Delay Audio PCM & Source-Clock Control', actual_delay_audio),
+    'E07-20': ('在线 RLS-WPE 长静音凸对角回拉稳定边界', 'Online RLS-WPE Silence Diagonal Pullback', online_silence_pullback),
+    'E07-21': ('级联 AEC-WPE 顺序与预测抽头预算', 'Cascaded AEC-WPE Ordering & Tap Budget', cascade_ordering_and_tap_budget),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 7 章（盲去混响 WPE 与 MINT）', CHAPTER_EXERCISES, run_experiments, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

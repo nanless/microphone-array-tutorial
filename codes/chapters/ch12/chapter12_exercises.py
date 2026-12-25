@@ -13,6 +13,7 @@ if __name__ == '__main__' and not __package__:
 import argparse
 import json
 import numpy as np
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch02.core.spectral import stft, periodic_hann
 from codes.chapters.ch00.core.audio_samples import pcm16_bytes, read_pcm16
 from codes.chapters.ch12.core.imaging import (
@@ -197,15 +198,35 @@ def run_experiments():
                   'exercises': exercises})
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--exercise', choices=EXERCISE_IDS)
-    args = parser.parse_args(argv)
-    result = run_experiments()
-    if args.exercise:
-        result['exercises'] = {args.exercise: result['exercises'][args.exercise]}
-    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-    return 0
+EXERCISES = {
+    'E12-01': ('复幅度均方功率与 CSM 缩放', 'Complex Amplitude Mean Square & CSM Scaling', None),
+    'E12-02': ('DAMAS 前向/双向迭代与病态收敛', 'DAMAS Forward vs Symmetric GS & Slow Convergence', None),
+    'E12-03': ('正交同频源谱相干性与 PCM 核验', 'Quadrature Same-Freq Spectral Coherence & PCM', None),
+    'E12-04': ('相干源扫描残差与完整 CSM 残差', 'Coherent-Source Scan Residual vs Full CSM Residual', None),
+    'E12-05': ('重复列、离网格与 441 格球面扫描', 'Duplicate Columns, Off-Grid & 441-Cell Sphere Scan', None),
+    'E12-06': ('删对角 CSM 的负特征值与 PSF 变化', 'Diagonal-Removed CSM Eigenvalues & PSF Shift', None),
+    'E12-07': ('通道增益校准对扫描绝对值的影响', 'Channel Gain Calibration Impact on Scan Power', None),
+    'E12-08': ('区域功率积分、分贝换算与 PCM 读回', 'Region Power Total, dB & Actual PCM Readback', None),
+    'E12-09': ('完整 CSM 的 CLEAN-SC 逐步剥离', 'CLEAN-SC Full-CSM Iterative Deconvolution', None),
+    'E12-10': ('完整 Frobenius、半三角拟合与截距', 'Full Frobenius vs Upper-Triangular CSM Fit', None),
+    'E12-11': ('窗能量、单边 PSD 与端点因子', 'Window Energy, One-Sided PSD & Endpoint Factors', None),
+    'E12-12': ('参考点变化对源功率与 CSM 的影响', 'Reference Position Shift vs Sensor CSM Invariance', None),
+    'E12-13': ('频带宽度积分与格面积密度聚合', 'Frequency-Band Integration & Cell-Area Density', None),
+    'E12-14': ('已知白噪声模型下源与底噪联合拟合', 'Joint Single-Source & White-Noise CSM Fit', None),
+    'E12-15': ('扫描 NNLS 与 CSM 目标函数对比', 'Scan NNLS vs Full-CSM Deconvolution Objective', None),
+    'E12-16': ('不同传播列间的不可辨识歧义', 'Distinct Steering-Column Ambiguity Control', None),
+    'E12-17': ('函数波束形成峰值保持与旁瓣压低', 'Functional Beamforming Peak & Sidelobe Exponent', None),
+    'E12-18': ('矩阵平方根手算、积分失衡与弱源低估', 'Matrix Sqrt Hand Check, Power Non-Conservation', None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '第 12 章：声学成像与反卷积波束形成',
+        EXERCISES,
+        run_experiments,
+        argv=argv,
+    )
 
 
 if __name__ == '__main__':

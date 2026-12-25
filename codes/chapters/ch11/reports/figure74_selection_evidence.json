@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "exercise_id": "E11-20",
-  "script_sha256": "c383f7c613119abf6b33dba7d3e62963fd818bb2739b38fed60939b8f198f3ca",
+  "script_sha256": "aefe9681c246a6480a5ba222a57c6d8ae9b740420cc861921b26192fda84d5e1",
   "source_sha256": {
-    "scripts/make_selection_figures.py": "c383f7c613119abf6b33dba7d3e62963fd818bb2739b38fed60939b8f198f3ca",
+    "scripts/make_selection_figures.py": "aefe9681c246a6480a5ba222a57c6d8ae9b740420cc861921b26192fda84d5e1",
     "codes/chapters/ch11/core/selection_physics.py": "70a2d908422e0b8861ca3ab6759334a488c40d5eb76073ad43a4105355f81eac",
     "codes/chapters/ch11/core/selection.py": "987e61d30e9300941d55816629447110b92d28efa342dfbde895b2912df8e2cf",
     "codes/chapters/ch03/core/geometry.py": "c5ed71e1d89d88a6894d9f036999af9bd07aa6c47bfb997221d79d9eb9ed45ac",

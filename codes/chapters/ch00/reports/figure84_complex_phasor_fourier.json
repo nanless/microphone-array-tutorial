@@ -9,8 +9,8 @@
     "codes/chapters/ch00/core/chapter00_math.py": "63807b6dffe4e1d09b6df56e7e967e52811b814f2d47724cace6f7282f08e198",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
-    "scripts/make_figures.py": "f6b33dfcb2e1a0c88eac1ba9c85e3f38ad8d931e2d7a4c43bccf06e7e6901f72",
-    "scripts/make_math_figures.py": "a5943617efd68ed77fef415d56847155f44c26a925d45d5e845f561448c096a5"
+    "scripts/make_figures.py": "7639c7eb81fad35f19b6fec2cc2b8f6ca3c373fadba7db3bb54869425896c9f2",
+    "scripts/make_math_figures.py": "f44088333abfe0acb493622b40174e4cdc74e147a5cb175316bad8becf2460b3"
   },
   "anchors": {
     "quadrature_phasor_magnitude": 1.4142135623730951,

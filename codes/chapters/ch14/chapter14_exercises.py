@@ -10,10 +10,10 @@ if __name__ == "__main__" and not __package__:
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-import argparse
-import json
+import sys
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch00.core.audio_samples import pcm16_bytes, read_pcm16
 from codes.chapters.ch00.core.chapter00_math import (
     spherical_bessel_derivative,
@@ -522,15 +522,45 @@ def run_experiments() -> dict:
     )
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exercise", choices=EXERCISE_IDS)
-    args = parser.parse_args(argv)
-    result = run_experiments()
-    if args.exercise:
-        result["exercises"] = {args.exercise: result["exercises"][args.exercise]}
-    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-    return 0
+EXERCISES = {
+    "E14-01": ("正四面体 A-format 到 SN3D B-format 编码", "Tetrahedral A-to-B SN3D Encoding & Ordering", _ex01_tetra_encoding),
+    "E14-02": ("开球四面体模态零陷与空间混叠边界", "Open-Sphere Modal Null & Spatial Aliasing Limit", _ex02_open_sphere_radial),
+    "E14-03": ("三维声场旋转与头部追踪逆旋转", "3D FOA Scene Rotation vs Head-Tracking Inverse", _ex03_foa_rotation),
+    "E14-04": ("有功/无功声强与扩散度边界验证", "Active/Reactive Intensity & Diffuseness Bounds", _ex04_intensity_bounds),
+    "E14-05": ("DirAC 主分量与扩散分量能量分解", "DirAC Directional vs Diffuse Energy Split", _ex05_dirac_stream_split),
+    "E14-06": ("BSM-MagLS 交替投影与单调性验证", "BSM-MagLS Phase Projection & Monotonicity", _ex06_bsm_magls_monotonic),
+    "E14-07": ("BSM 方向加权与 Tikhonov 正则权衡", "BSM Directional Weighting & Tikhonov Tradeoff", _ex07_bsm_weighting_regularization),
+    "E14-08": ("参考麦混合系数与耳间相干/降噪折中", "Reference Mixing Tradeoff: IC vs Noise Reduction", _ex08_reference_mixing_tradeoff),
+    "E14-09": ("Corcos 湍流风噪与扩散声场相干度", "Corcos Wind Coherence vs Acoustic Diffuse Field", _ex09_wind_coherence),
+    "E14-10": ("气导与耳道内麦跨模态 MVDR/MMSE 融合", "Cross-Modal Air/In-Ear MVDR & MMSE Fusion", _ex10_cross_modal_fusion),
+    "E14-11": ("TWS 通透模式处理延迟与梳状陷波", "TWS Hear-Through Latency & Comb-Filter Notches", _ex11_hearthrough_comb),
+    "E14-12": ("可穿戴超低功耗算力、内存与帧预算", "Wearable Low-Power Compute, Memory & Frame Budget", _ex12_wearable_resource_budget),
+    "E14-13": ("6 组可穿戴合成音频三层误差对账", "6-File Wearable Audio 3-Tier Error Audit", _ex13_audio_three_tier_audit),
+    "E14-14": ("一阶 Ambisonics 能量矢量解码与旁瓣抑制", "FOA max-rE Loudspeaker Decoding & Rear Suppression", _ex14_ambisonics_max_re_decoding),
+    "E14-15": ("SOFA 双耳测量坐标约定与头部追踪延迟", "SOFA Free-Field Geometry & Head-Tracking Latency", _ex15_sofa_and_head_tracking_latency),
+    "E14-16": ("刚性球高阶全景声径向提升与 WNG 权衡", "Rigid-Sphere HOA Radial Boost & Tikhonov WNG", _ex16_hoa_radial_boost_wng),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    # Preserve legacy non-TTY `--exercise <ID>` JSON contract tested by
+    # tests/test_codes_ch14.py (which patches sys.stdout with io.StringIO
+    # without passing `--json`), while defaulting to human summary tables
+    # for bare runs, `--list`, `--en`, or interactive terminals.
+    has_exercise = any(
+        arg == "--exercise" or arg.startswith("--exercise=") for arg in raw_argv
+    )
+    wants_json = "--json" in raw_argv
+    wants_human = any(flag in raw_argv for flag in ("--en", "--list", "-h", "--help"))
+    if has_exercise and not wants_json and not wants_human and not sys.stdout.isatty():
+        raw_argv.append("--json")
+    return run_chapter_cli(
+        "第 14 章：空间音频采集与可穿戴阵列",
+        EXERCISES,
+        run_experiments,
+        argv=raw_argv,
+    )
 
 
 if __name__ == "__main__":

@@ -1749,69 +1749,213 @@ def normalize_pdf_semantics(writer, outline, aliases=None):
     metadata[NameObject("/Subtype")] = NameObject("/XML")
 
 
+def _png_up_flate_compress(arr_2d, zlib_module, np_module):
+    """Apply lossless PNG Up filter (type 2) per scanline and Flate level 9."""
+    height, stride = arr_2d.shape
+    up = np_module.empty((height, stride + 1), dtype=np_module.uint8)
+    up[:, 0] = 2  # PNG Up filter per scanline
+    up[0, 1:] = arr_2d[0]
+    if height > 1:
+        np_module.subtract(arr_2d[1:], arr_2d[:-1], out=up[1:, 1:], casting="unsafe")
+    return zlib_module.compress(up.tobytes(), 9)
+
+
+def _icc_profile_dedup_key(icc_obj, colors):
+    """Build a content-and-metadata key for lossless ICCBased stream deduplication."""
+    icc_digest = hashlib.sha256(icc_obj.get_data()).hexdigest()
+    extra = []
+    for key in sorted(icc_obj.keys()):
+        if key in ("/N", "/Length", "/Filter", "/DecodeParms"):
+            continue
+        val = icc_obj.get(key)
+        if hasattr(val, "get_object"):
+            val = val.get_object()
+        extra.append((str(key), repr(val)))
+    return (colors, icc_digest, tuple(extra))
+
+
+def _resolve_image_colorspace(writer, obj, is_smask_target, icc_dedup):
+    """Parse supported image /ColorSpace and deduplicate identical ICCBased streams."""
+    from pypdf.generic import ArrayObject, IndirectObject, NameObject, StreamObject
+
+    if "/ColorSpace" not in obj:
+        return None
+    raw_cs = obj.raw_get("/ColorSpace")
+    cs_is_indirect = isinstance(raw_cs, IndirectObject)
+    cs = raw_cs.get_object() if cs_is_indirect else raw_cs
+
+    if cs == "/DeviceGray":
+        return 1, raw_cs
+    if is_smask_target:
+        return None
+    if cs == "/DeviceRGB":
+        return 3, raw_cs
+
+    if isinstance(cs, ArrayObject) and len(cs) == 2:
+        cs_name = cs[0].get_object() if isinstance(cs[0], IndirectObject) else cs[0]
+        if cs_name != "/ICCBased":
+            return None
+        icc_entry = cs[1]
+        icc_obj = icc_entry.get_object() if isinstance(icc_entry, IndirectObject) else icc_entry
+        if not isinstance(icc_obj, StreamObject):
+            return None
+        n_val = icc_obj.get("/N")
+        if isinstance(n_val, IndirectObject):
+            n_val = n_val.get_object()
+        if isinstance(n_val, bool) or not isinstance(n_val, int) or n_val not in (1, 3):
+            return None
+        colors = int(n_val)
+        icc_key = _icc_profile_dedup_key(icc_obj, colors)
+        if isinstance(icc_entry, IndirectObject):
+            icc_ref = icc_entry
+        elif getattr(icc_obj, "indirect_reference", None) is not None:
+            icc_ref = icc_obj.indirect_reference
+        else:
+            icc_ref = writer._add_object(icc_obj)
+        canonical_icc_ref = icc_dedup.setdefault(icc_key, icc_ref)
+        if cs_is_indirect:
+            if cs[1] != canonical_icc_ref:
+                cs[1] = canonical_icc_ref
+            base_cs = raw_cs
+        else:
+            base_cs = ArrayObject([NameObject("/ICCBased"), canonical_icc_ref])
+            if cs[1] != canonical_icc_ref:
+                obj[NameObject("/ColorSpace")] = base_cs
+        return colors, base_cs
+
+    return None
+
+
 def recompress_pdf_images_losslessly(writer):
-    """Apply lossless PNG Up predictor (/Predictor 12) + zlib level 9 to raw 8-bit Flate images."""
+    """Losslessly recompress 8-bit Flate images (DeviceRGB/Gray/ICCBased N=1,3) with palette + PNG Up selection."""
     import zlib
     try:
         import numpy as np
     except ImportError:
         return 0, 0
-    from pypdf.generic import (DictionaryObject, EncodedStreamObject,
-                               IndirectObject, NameObject, NumberObject, StreamObject)
+    from pypdf.generic import (ArrayObject, ByteStringObject, DictionaryObject,
+                               EncodedStreamObject, IndirectObject, NameObject,
+                               NumberObject, StreamObject)
 
+    def _deref(val):
+        return val.get_object() if isinstance(val, IndirectObject) else val
+
+    def _png_up_decode_parms(num_colors, columns):
+        return DictionaryObject({
+            NameObject("/Predictor"): NumberObject(12),
+            NameObject("/Colors"): NumberObject(num_colors),
+            NameObject("/BitsPerComponent"): NumberObject(8),
+            NameObject("/Columns"): NumberObject(columns),
+        })
+
+    smask_targets = set()
+    for candidate_obj in writer._objects:
+        if isinstance(candidate_obj, DictionaryObject) and "/SMask" in candidate_obj:
+            smask_ref = candidate_obj.raw_get("/SMask")
+            if isinstance(smask_ref, IndirectObject):
+                smask_targets.add(smask_ref.idnum)
+            elif getattr(smask_ref, "indirect_reference", None) is not None:
+                smask_targets.add(smask_ref.indirect_reference.idnum)
+
+    icc_dedup = {}
     saved_bytes = 0
     updated_count = 0
-    for idx, obj in enumerate(writer._objects):
-        if not isinstance(obj, StreamObject) or obj.get("/Subtype") != "/Image":
+    num_objects = len(writer._objects)
+    for idx in range(num_objects):
+        obj = writer._objects[idx]
+        if not isinstance(obj, StreamObject) or _deref(obj.get("/Subtype")) != "/Image":
             continue
-        if obj.get("/DecodeParms") is not None or obj.get("/SMaskInData") is not None:
+        if (_deref(obj.get("/DecodeParms")) is not None
+                or _deref(obj.get("/SMaskInData")) is not None
+                or bool(_deref(obj.get("/ImageMask")))):
             continue
-        flt = obj.get("/Filter")
+        flt = _deref(obj.get("/Filter"))
         if flt not in (None, "/FlateDecode", [NameObject("/FlateDecode")]):
             continue
-        bpc = obj.get("/BitsPerComponent")
-        width = obj.get("/Width")
-        height = obj.get("/Height")
-        if bpc != 8 or not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+        bpc = _deref(obj.get("/BitsPerComponent"))
+        width = _deref(obj.get("/Width"))
+        height = _deref(obj.get("/Height"))
+        if (isinstance(bpc, bool) or bpc != 8
+                or isinstance(width, bool) or not isinstance(width, int) or width <= 0
+                or isinstance(height, bool) or not isinstance(height, int) or height <= 0):
             continue
-        cs = obj.get("/ColorSpace")
-        if cs == "/DeviceRGB":
-            colors = 3
-        elif cs == "/DeviceGray":
-            colors = 1
-        else:
+
+        obj_idnum = (obj.indirect_reference.idnum
+                     if getattr(obj, "indirect_reference", None) is not None
+                     else idx + 1)
+        is_smask_target = (idx + 1) in smask_targets or obj_idnum in smask_targets
+
+        resolved_cs = _resolve_image_colorspace(writer, obj, is_smask_target, icc_dedup)
+        if resolved_cs is None:
             continue
+        colors, base_cs = resolved_cs
+
         raw_pixels = obj.get_data()
         stride = width * colors
         if len(raw_pixels) != stride * height:
             continue
         old_encoded = getattr(obj, "_data", None)
-        old_len = (len(old_encoded) if isinstance(old_encoded, (bytes, bytearray)) and flt is not None
+        old_len = (len(old_encoded)
+                   if isinstance(old_encoded, (bytes, bytearray)) and flt is not None
                    else len(zlib.compress(raw_pixels, 6)))
+
         arr = np.frombuffer(raw_pixels, dtype=np.uint8).reshape(height, stride)
-        up = np.empty((height, stride + 1), dtype=np.uint8)
-        up[:, 0] = 2  # PNG Up filter per scanline
-        up[0, 1:] = arr[0]
-        if height > 1:
-            np.subtract(arr[1:], arr[:-1], out=up[1:, 1:], casting="unsafe")
-        compressed = zlib.compress(up.tobytes(), 9)
-        if len(compressed) + 96 < old_len:
+        raw9 = zlib.compress(raw_pixels, 9)
+        up9 = _png_up_flate_compress(arr, zlib, np)
+        candidates = [
+            (len(raw9), raw9, None, False),
+            (len(up9), up9, _png_up_decode_parms(colors, width), False),
+        ]
+
+        indexed_cs = None
+        if (colors == 3
+                and "/Decode" not in obj
+                and "/Mask" not in obj
+                and not is_smask_target):
+            rgb = arr.reshape(height * width, 3)
+            packed = (
+                (rgb[:, 0].astype(np.uint32) << 16)
+                | (rgb[:, 1].astype(np.uint32) << 8)
+                | rgb[:, 2].astype(np.uint32)
+            )
+            uniq, inv = np.unique(packed, return_inverse=True)
+            if 1 <= len(uniq) <= 256:
+                pal_arr = np.empty((len(uniq), 3), dtype=np.uint8)
+                pal_arr[:, 0] = (uniq >> 16) & 0xFF
+                pal_arr[:, 1] = (uniq >> 8) & 0xFF
+                pal_arr[:, 2] = uniq & 0xFF
+                palette_bytes = pal_arr.tobytes()
+                hival = len(uniq) - 1
+                idx_arr = inv.astype(np.uint8).reshape(height, width)
+                indexed_cs = ArrayObject([
+                    NameObject("/Indexed"),
+                    base_cs,
+                    NumberObject(hival),
+                    ByteStringObject(palette_bytes),
+                ])
+                idx_raw9 = zlib.compress(idx_arr.tobytes(), 9)
+                idx_up9 = _png_up_flate_compress(idx_arr, zlib, np)
+                pal_len = len(palette_bytes)
+                candidates.append((len(idx_raw9) + pal_len, idx_raw9, None, True))
+                candidates.append((len(idx_up9) + pal_len, idx_up9, _png_up_decode_parms(1, width), True))
+
+        best_cost, best_data, best_decode_parms, best_is_indexed = min(
+            candidates, key=lambda item: item[0]
+        )
+        if best_cost + 64 < old_len:
             encoded = EncodedStreamObject()
             for k, v in obj.items():
-                if k not in ("/Length", "/Filter", "/DecodeParms"):
+                if k not in ("/Length", "/Filter", "/DecodeParms", "/ColorSpace"):
                     encoded[NameObject(k)] = v
-            encoded._data = compressed
+            encoded._data = best_data
             encoded[NameObject("/Filter")] = NameObject("/FlateDecode")
-            encoded[NameObject("/DecodeParms")] = DictionaryObject({
-                NameObject("/Predictor"): NumberObject(12),
-                NameObject("/Colors"): NumberObject(colors),
-                NameObject("/BitsPerComponent"): NumberObject(8),
-                NameObject("/Columns"): NumberObject(width),
-            })
-            encoded[NameObject("/Length")] = NumberObject(len(compressed))
+            if best_decode_parms is not None:
+                encoded[NameObject("/DecodeParms")] = best_decode_parms
+            encoded[NameObject("/ColorSpace")] = indexed_cs if best_is_indexed else base_cs
+            encoded[NameObject("/Length")] = NumberObject(len(best_data))
             encoded.indirect_reference = obj.indirect_reference or IndirectObject(idx + 1, 0, writer)
             writer._objects[idx] = encoded
-            saved_bytes += old_len - len(compressed)
+            saved_bytes += old_len - best_cost
             updated_count += 1
     return updated_count, saved_bytes
 

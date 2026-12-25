@@ -129,5 +129,18 @@ def run_exercises():
     }
 
 
+CHAPTER_EXERCISES = {
+    "E09-07": ("多目标追踪时间步关联与航迹维护", "Multi-Target Tracking Time-Step Association", None),
+    "E09-08": ("陈旧角速度延迟对卡尔曼状态更新的影响", "Stale Angular Lag in Kalman State Update", None),
+    "E10-15": ("实时 VAD 挂起时间与事件起止边界", "Real-Time VAD Hangover & Event Boundaries", None),
+    "E11-08": ("零失败试验次数的二项置信上界（95% CL）", "Zero-Failure Binomial 95% Upper Bound", None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章追踪与统计时间练习（E09-07..08/E10-15/E11-08）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), indent=2, ensure_ascii=False))
+    raise SystemExit(main())

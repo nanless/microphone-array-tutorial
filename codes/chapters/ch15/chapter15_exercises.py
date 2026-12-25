@@ -13,8 +13,16 @@ if __name__ == "__main__" and not __package__:
 import argparse
 import json
 import math
+import sys
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import (
+    ExerciseEntry,
+    format_exercise_list,
+    format_exercise_summary,
+    format_single_exercise,
+    serialize_strict_json,
+)
 from codes.chapters.ch00.core.audio_samples import pcm16_bytes, read_pcm16
 from codes.chapters.ch15.core.av_alignment import map_video_to_audio_frames
 from codes.chapters.ch15.core.conditional_tse import (
@@ -495,14 +503,95 @@ def run_experiments() -> dict:
     )
 
 
+CHAPTER_LABEL = "第 15 章：条件目标提取、说话人日志与视听融合"
+
+EXERCISE_ENTRIES: tuple[ExerciseEntry, ...] = (
+    ExerciseEntry("E15-01", "目标沉默段 SI-SDR 奇异性与双态地板损失", "Target-Absent SI-SDR Singularity & Dual-State Loss", None),
+    ExerciseEntry("E15-02", "单人语音零重叠旁路门限与清擦音保护", "Zero-Overlap Bypass Threshold & Fricative Protection", None),
+    ExerciseEntry("E15-03", "三麦正横距离气泡权重、WNG 与远场抑制", "3-Mic Broadside Distance Bubble, WNG & Far Rejection", None),
+    ExerciseEntry("E15-04", "纯相位与 1/r 球面扩散距离气泡失配", "Phase-Only vs 1/r Spherical Spreading Mismatch", None),
+    ExerciseEntry("E15-05", "小孔径病态距离气泡 Tikhonov 正则权衡", "Small-Aperture Distance Bubble Tikhonov Sweep", None),
+    ExerciseEntry("E15-06", "六帧重叠会议 DER 分解与标签置换不变性", "Overlapped Meeting DER & Permutation Invariance", None),
+    ExerciseEntry("E15-07", "硬单标签聚类重叠帧最低 DER 下界", "Single-Label Clustering Overlap DER Lower Bound", None),
+    ExerciseEntry("E15-08", "虚警与漏检叠加导致合法 DER 超过 100%", "Valid Over-100% DER Under Over-Triggering", None),
+    ExerciseEntry("E15-09", "空间相位差与声纹 TS-VAD 对数几率融合", "TS-VAD Spatial IPD & Embedding Log-Odds Fusion", None),
+    ExerciseEntry("E15-10", "TS-VAD 软后验排他掩码驱动 GSS-MVDR", "GSS Exclusive-Mask Soft-Gated MVDR Beamforming", None),
+    ExerciseEntry("E15-11", "摄像头滞后对词首辅音截断定量计算", "Camera-Lag Onset Consonant Clipping Sweep", None),
+    ExerciseEntry("E15-12", "二抽头因果距离气泡与三层误差核验", "2-Tap Causal Distance Bubble & 3-Tier PCM Audit", None),
+    ExerciseEntry("E15-13", "EEND-EDA 吸引子存在门控与固定槽位下界", "EEND-EDA Variable Attractors vs 2-Slot PIT Bound", None),
+    ExerciseEntry("E15-14", "注册声纹串音污染与排他门控池化", "Enrollment Crosstalk & Diarization-Gated Pooling", None),
+    ExerciseEntry("E15-15", "FiLM 仿射条件调制与唇部遮挡视觉门控", "FiLM Conditioning & Occlusion Visual Confidence Gate", None),
+)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exercise", choices=EXERCISE_IDS)
-    parser.add_argument("--json", action="store_true", help="emit JSON output (default)")
-    parser.add_argument("--threshold-db", type=float, default=-18.0, help="bypass threshold in dB for E15-02 check")
+    entries = list(EXERCISE_ENTRIES)
+    entry_by_id = {entry.exercise_id: entry for entry in entries}
+    id_lookup_ci = {entry.exercise_id.upper(): entry.exercise_id for entry in entries}
+
+    parser = argparse.ArgumentParser(
+        description=f"{CHAPTER_LABEL} — dual-track human summary & strict JSON CLI."
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        help="List exercise IDs and concise topics for this chapter.",
+    )
+    parser.add_argument(
+        "--exercise",
+        type=str,
+        default=None,
+        metavar="ID",
+        help="Run and display a single exercise by ID (e.g., E15-02).",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit strict finite UTF-8 JSON (100%% compatible with machine regression tests).",
+    )
+    parser.add_argument(
+        "--en",
+        action="store_true",
+        help="Use English table headings and hints in human summary mode.",
+    )
+    parser.add_argument(
+        "--threshold-db",
+        type=float,
+        default=-18.0,
+        help="Bypass threshold in dB for E15-02 check (default: -18.0).",
+    )
     args = parser.parse_args(argv)
     if isinstance(args.threshold_db, bool) or not math.isfinite(args.threshold_db):
         raise ValueError("threshold_db must be a finite real number")
+
+    if args.list:
+        if args.json:
+            payload = serialize_strict_json(
+                {
+                    "schema_version": 1,
+                    "chapter": CHAPTER_LABEL,
+                    "exercise_ids": [entry.exercise_id for entry in entries],
+                    "titles": {entry.exercise_id: entry.title_zh for entry in entries},
+                    "titles_en": {entry.exercise_id: entry.title_en for entry in entries},
+                }
+            )
+            print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+        else:
+            print(format_exercise_list(CHAPTER_LABEL, entries, english=args.en))
+        return 0
+
+    canonical: str | None = None
+    if args.exercise is not None:
+        canonical = id_lookup_ci.get(args.exercise.strip().upper())
+        if canonical is None:
+            valid = ", ".join(entry.exercise_id for entry in entries[:8])
+            print(
+                f"Unknown exercise ID {args.exercise!r} for {CHAPTER_LABEL}. "
+                f"Available: {valid}, ...",
+                file=sys.stderr,
+            )
+            return 2
+
     result = run_experiments()
     if args.threshold_db != -18.0:
         y_pri = np.array([1.0, 0.0, -1.0, 0.0], dtype=np.float64)
@@ -518,9 +607,36 @@ def main(argv: list[str] | None = None) -> int:
                 ),
             }
         )
-    if args.exercise:
-        result["exercises"] = {args.exercise: result["exercises"][args.exercise]}
-    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+
+    if canonical is not None:
+        single_data = result["exercises"][canonical]
+        if args.json:
+            result["exercises"] = {canonical: single_data}
+            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        else:
+            print(
+                format_single_exercise(
+                    CHAPTER_LABEL,
+                    entry_by_id[canonical],
+                    canonical,
+                    single_data,
+                    english=args.en,
+                )
+            )
+        return 0
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+
+    print(
+        format_exercise_summary(
+            CHAPTER_LABEL,
+            entries,
+            result["exercises"],
+            english=args.en,
+        )
+    )
     return 0
 
 

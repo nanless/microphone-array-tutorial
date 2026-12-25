@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Bundle interactive acoustic labs into zero-dependency single-file bilingual HTML pages.
+
+Usage (from repository root):
+    .venv/bin/python scripts/labs/build_labs.py
+    .venv/bin/python scripts/labs/build_labs.py --check
+    .venv/bin/python scripts/labs/build_labs.py --lab doa
+"""
+from __future__ import annotations
+
+import argparse
+from html import escape
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+LABS_DIR = Path(__file__).resolve().parent
+CORE_DIR = LABS_DIR / "core"
+OUT_DIR = ROOT / "assets" / "readme" / "lab"
+
+LAB_SPECS = [
+    {
+        "id": "doa",
+        "script": "doa_lab.js",
+        "output": "doa-lab.html",
+        "title_zh": "DOA 声源定位与空间谱沙盒",
+        "title_en": "DOA Estimation & Spatial Spectrum Sandbox",
+    },
+    {
+        "id": "aec",
+        "script": "aec_lab.js",
+        "output": "aec-lab.html",
+        "title_zh": "声学回声消除（AEC）交互实验室",
+        "title_en": "Acoustic Echo Cancellation (AEC) Interactive Lab",
+    },
+    {
+        "id": "wpe",
+        "script": "wpe_lab.js",
+        "output": "wpe-lab.html",
+        "title_zh": "WPE 盲去混响交互实验室",
+        "title_en": "WPE Blind Dereverberation Interactive Lab",
+    },
+    {
+        "id": "tracking",
+        "script": "tracking_lab.js",
+        "output": "tracking-lab.html",
+        "title_zh": "多目标声源追踪沙盒",
+        "title_en": "Multi-Source Acoustic Tracking Sandbox",
+    },
+    {
+        "id": "pipeline",
+        "script": "pipeline_lab.js",
+        "output": "pipeline-lab.html",
+        "title_zh": "端到端多麦语音前端管线实验室",
+        "title_en": "End-to-End Multi-Mic Front-End Pipeline Lab",
+    },
+]
+
+
+def _safe_inline_js(code: str, source_name: str) -> str:
+    if "</script" in code.lower():
+        raise ValueError(f"Inline JS {source_name} contains forbidden '</script' sequence")
+    return code.rstrip() + "\n"
+
+
+def _safe_inline_css(code: str, source_name: str) -> str:
+    if "</style" in code.lower():
+        raise ValueError(f"Inline CSS {source_name} contains forbidden '</style' sequence")
+    return code.rstrip() + "\n"
+
+
+def render_lab_html(spec: dict[str, str], css: str, dsp_js: str, ui_js: str, lab_js: str) -> bytes:
+    title = f"{spec['title_zh']} / {spec['title_en']}"
+    extra_css_path = LABS_DIR / f"{spec['id']}_lab.css"
+    extra_css = ""
+    if extra_css_path.is_file():
+        extra_css = "\n" + _safe_inline_css(extra_css_path.read_text(encoding="utf-8"), extra_css_path.name)
+
+    html_text = (
+        "<!doctype html>\n"
+        "<html lang=\"zh-CN\">\n"
+        "<head>\n"
+        "<meta charset=\"utf-8\">\n"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        f"<title>{escape(title)}</title>\n"
+        "<style>\n"
+        f"{css}{extra_css}"
+        "</style>\n"
+        "</head>\n"
+        "<body>\n"
+        f"<div id=\"lab-root\" data-lab-id=\"{escape(spec['id'], quote=True)}\"></div>\n"
+        "<noscript><p style=\"padding:1rem;font-family:system-ui,sans-serif\">"
+        "此交互实验需要启用 JavaScript。 / This interactive lab requires JavaScript."
+        "</p></noscript>\n"
+        "<script>\n"
+        f"{dsp_js}"
+        "</script>\n"
+        "<script>\n"
+        f"{ui_js}"
+        "</script>\n"
+        "<script>\n"
+        f"{lab_js}"
+        "</script>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+    return html_text.encode("utf-8")
+
+
+def build_or_check(check: bool = False, only_lab: str | None = None) -> int:
+    css = _safe_inline_css((CORE_DIR / "lab_style.css").read_text(encoding="utf-8"), "lab_style.css")
+    dsp_js = _safe_inline_js((CORE_DIR / "lab_dsp.js").read_text(encoding="utf-8"), "lab_dsp.js")
+    ui_js = _safe_inline_js((CORE_DIR / "lab_ui.js").read_text(encoding="utf-8"), "lab_ui.js")
+
+    selected = [s for s in LAB_SPECS if (only_lab is None or s["id"] == only_lab)]
+    if only_lab is not None and not selected:
+        print(f"Unknown lab id: {only_lab}", file=sys.stderr)
+        return 2
+
+    built_count = 0
+    mismatches: list[str] = []
+
+    for spec in selected:
+        script_path = LABS_DIR / spec["script"]
+        if not script_path.is_file():
+            if only_lab is not None:
+                print(f"Lab script not found: {script_path}", file=sys.stderr)
+                return 2
+            continue
+
+        lab_js = _safe_inline_js(script_path.read_text(encoding="utf-8"), script_path.name)
+        payload = render_lab_html(spec, css, dsp_js, ui_js, lab_js)
+        out_path = OUT_DIR / spec["output"]
+        built_count += 1
+
+        if check:
+            if not out_path.is_file():
+                mismatches.append(f"MISSING: {out_path.relative_to(ROOT)}")
+            elif out_path.read_bytes() != payload:
+                mismatches.append(f"DIFFERS: {out_path.relative_to(ROOT)}")
+        else:
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            tmp_path = out_path.with_suffix(".html.tmp")
+            tmp_path.write_bytes(payload)
+            tmp_path.replace(out_path)
+            print(f"Built {out_path.relative_to(ROOT)} ({len(payload):,} bytes)")
+
+    if built_count == 0:
+        print("No lab scripts found under scripts/labs/", file=sys.stderr)
+        return 1
+
+    if check:
+        if mismatches:
+            for item in mismatches:
+                print(item, file=sys.stderr)
+            print("Run `.venv/bin/python scripts/labs/build_labs.py` to regenerate.", file=sys.stderr)
+            return 1
+        print(f"Verified {built_count} lab HTML bundle(s): byte-identical.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Read-only byte-identity check without writing files.")
+    parser.add_argument("--lab", type=str, default=None, help="Optional single lab id (e.g. doa, aec, wpe, tracking, pipeline).")
+    args = parser.parse_args()
+    return build_or_check(check=args.check, only_lab=args.lab)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

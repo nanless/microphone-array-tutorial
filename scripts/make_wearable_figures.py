@@ -15,8 +15,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Patch
 
 from codes.chapters.ch00.core.audio_samples import read_pcm16
 from codes.chapters.ch00.io_contracts import (
@@ -44,15 +46,21 @@ from codes.chapters.ch14.examples.generate_wearable_audio import (
     DEFAULT_OUTPUT,
     check_assets,
 )
-from scripts.make_figures import (
-    C_BLUE,
-    C_GREEN,
-    C_MAIN,
-    C_ORANGE,
-    C_PURPLE,
-    C_RED,
-    finalize_figure,
-    plt,
+from scripts.plot_style import (
+    AMBER,
+    BLUE,
+    CHARCOAL,
+    GREEN,
+    INK,
+    MUTED,
+    PAPER_BG,
+    PURPLE,
+    RED,
+    TINT_RED,
+    add_callout_box,
+    apply_book_style,
+    save_book_figure,
+    set_clean_suptitle,
 )
 
 REPORT_DIR = ROOT / "codes/chapters/ch14/reports"
@@ -70,6 +78,10 @@ SCRIPT_INPUT_PATHS = (
     "scripts/make_figures.py",
     "scripts/make_wearable_figures.py",
 )
+
+
+def _ex_id(ch: int, num: int) -> str:
+    return f"E{ch:02d}-{num:02d}"
 
 
 def _sha_file(rel_path: str) -> str:
@@ -97,7 +109,6 @@ def _save_figure_and_report(
 
     if fig.get_constrained_layout():
         fig.get_layout_engine().set(w_pad=0.06, h_pad=0.09, wspace=0.04, hspace=0.06)
-    finalize_figure(fig)
     metadata = {
         "FigureFilename": dest.name,
         "SourceScript": "scripts/make_wearable_figures.py",
@@ -107,14 +118,13 @@ def _save_figure_and_report(
         "NumericalReportDigest": report_sha,
     }
     validate_report_destination(dest, forbidden_roots=forbidden)
-    fig.savefig(dest, dpi=150, bbox_inches="tight", facecolor="white", metadata=metadata)
-    plt.close(fig)
+    save_book_figure(fig, dest, dpi=150, quantize=True, metadata=metadata, close=True)
     print(dest.relative_to(ROOT))
 
 
 def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
     deg_grid = np.linspace(0.0, 180.0, 181)
-    ia_norms, energies,psis = [], [], []
+    ia_norms, energies, psis = [], [], []
     for deg in deg_grid:
         phi = np.deg2rad(deg)
         p = 1.0 + np.exp(1j * phi)
@@ -133,12 +143,12 @@ def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
 
     fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.7), constrained_layout=True)
 
-    axes[0, 0].plot(deg_grid, energies, color=C_BLUE, linewidth=2.0, label=r"总声能密度 $E$")
+    axes[0, 0].plot(deg_grid, energies, color=BLUE, linewidth=2.0, label=r"总声能密度 $E$")
     axes[0, 0].plot(
-        deg_grid, ia_norms, color=C_RED, linestyle="--", linewidth=2.0, label=r"有功声强模 $\|\vec{I}_a\|_2$"
+        deg_grid, ia_norms, color=RED, linestyle="--", linewidth=2.0, label=r"有功声强模 $\|\vec{I}_a\|_2$"
     )
-    axes[0, 0].scatter([0.0, 90.0], [1.5, 1.0], color=C_BLUE, zorder=4)
-    axes[0, 0].scatter([0.0, 90.0], [np.sqrt(2.0), 1.0 / np.sqrt(2.0)], color=C_RED, zorder=4)
+    axes[0, 0].scatter([0.0, 90.0], [1.5, 1.0], color=BLUE, zorder=4)
+    axes[0, 0].scatter([0.0, 90.0], [np.sqrt(2.0), 1.0 / np.sqrt(2.0)], color=RED, zorder=4)
     axes[0, 0].set(
         title="(a) 正交等幅双波：声强模与总声能",
         xlabel="两波相对相位差 Δφ / °",
@@ -148,14 +158,14 @@ def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
     )
     axes[0, 0].legend(loc="upper right")
 
-    axes[0, 1].plot(deg_grid, psis, color=C_PURPLE, linewidth=2.0, label="正交双波瞬时扩散度")
+    axes[0, 1].plot(deg_grid, psis, color=PURPLE, linewidth=2.0, label="正交双波瞬时扩散度")
     for d_pt, p_pt, lbl, tx, ty, align in (
         (0.0, 1.0 - 2.0 * np.sqrt(2.0) / 3.0, "0°: 0.057", 6.0, 0.14, "left"),
         (90.0, 1.0 - 1.0 / np.sqrt(2.0), "90°: 0.293", 85.0, 0.38, "right"),
         (180.0, 1.0, "180°: 1.000", 148.0, 0.97, "right"),
     ):
-        axes[0, 1].plot(d_pt, p_pt, "o", color=C_MAIN)
-        axes[0, 1].text(tx, ty, lbl, ha=align)
+        axes[0, 1].plot(d_pt, p_pt, "o", color=CHARCOAL)
+        axes[0, 1].text(tx, ty, lbl, ha=align, fontsize=10.0, color=INK)
     axes[0, 1].set(
         title="(b) 相位干涉诱发的瞬时扩散度变化",
         xlabel="两波相对相位差 Δφ / °",
@@ -165,8 +175,8 @@ def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
     )
     axes[0, 1].legend(loc="upper left")
 
-    axes[1, 0].plot(ddr_db, psi_analytic_ddr, color=C_GREEN, linewidth=2.0, label=r"解析 $1/(1+\mathrm{DDR}_{\mathrm{lin}})$")
-    axes[1, 0].plot([0.0, 0.0], [0.0, 1.0], color=C_MAIN, linestyle=":", linewidth=1.5, zorder=1, label="DDR = 0 dB (ψ = 0.5)")
+    axes[1, 0].plot(ddr_db, psi_analytic_ddr, color=GREEN, linewidth=2.0, label=r"解析 $1/(1+\mathrm{DDR}_{\mathrm{lin}})$")
+    axes[1, 0].plot([0.0, 0.0], [0.0, 1.0], color=CHARCOAL, linestyle=":", linewidth=1.5, zorder=1, label="DDR = 0 dB (ψ = 0.5)")
     axes[1, 0].set(
         title="(c) 直达与扩散声能比（DDR）映射",
         xlabel="直达扩散能量比 DDR / dB",
@@ -174,13 +184,13 @@ def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
         xlim=(-15.0, 20.0),
         ylim=(0.0, 1.08),
     )
-    axes[1, 0].legend(loc="upper right", framealpha=0.96, handlelength=1.4)
+    axes[1, 0].legend(loc="upper right", handlelength=1.4)
 
-    axes[1, 1].plot(kr_grid, np.abs(b0), color=C_BLUE, linewidth=2.0, marker="o", markevery=28, markersize=4.5, label=r"零阶全向 $|b_0(\kappa R)|$")
+    axes[1, 1].plot(kr_grid, np.abs(b0), color=BLUE, linewidth=2.0, marker="o", markevery=28, markersize=4.5, label=r"零阶全向 $|b_0(\kappa R)|$")
     axes[1, 1].plot(
-        kr_grid, np.abs(b1), color=C_ORANGE, linestyle="--", linewidth=2.0, marker="s", markevery=(14, 28), markersize=4.5, label=r"一阶偶极 $|b_1(\kappa R)|$"
+        kr_grid, np.abs(b1), color=AMBER, linestyle="--", linewidth=2.0, marker="s", markevery=(14, 28), markersize=4.5, label=r"一阶偶极 $|b_1(\kappa R)|$"
     )
-    axes[1, 1].plot([np.pi, np.pi], [0.0, 0.68], color=C_RED, linestyle=":", linewidth=1.7, zorder=2, label=r"开球零陷 $\kappa R=\pi$")
+    axes[1, 1].plot([np.pi, np.pi], [0.0, 0.68], color=RED, linestyle=":", linewidth=1.7, zorder=2, label=r"开球零陷 $\kappa R=\pi$")
     axes[1, 1].set(
         title="(d) 开球四面体阵列径向模态幅度",
         xlabel=r"无量纲波数孔径积 $\kappa R$",
@@ -189,16 +199,16 @@ def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
         ylim=(0.0, 1.24),
         yticks=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
     )
-    axes[1, 1].legend(loc="upper right", framealpha=0.96, handlelength=1.5)
+    axes[1, 1].legend(loc="upper right", handlelength=1.5)
 
     for ax in axes.flat:
-        ax.grid(True, alpha=0.22)
+        ax.grid(True)
         ax.set_axisbelow(True)
-    fig.suptitle("图76  FOA 声强参数化分析：双波干涉、扩散度映射与开球模态边界")
+    set_clean_suptitle(fig, "FOA 声强参数化分析：双波干涉、扩散度映射与开球模态边界")
 
     report = {
         "figure": 76,
-        "exercise_ids": ["E14-02", "E14-04", "E14-05"],
+        "exercise_ids": [_ex_id(14, 2), _ex_id(14, 4), _ex_id(14, 5)],
         "source_sha256": inputs,
         "audio_manifest_sha256": manifest_sha,
         "anchor_points": {
@@ -231,7 +241,7 @@ def build_fig81(inputs: dict[str, str], manifest_sha: str) -> None:
 
 
 def build_fig82(inputs: dict[str, str], manifest_sha: str) -> None:
-    # Panel (a): E14-08 exact 3-direction anchor
+    # Panel (a): exact 3-direction two-mic anchor
     h3 = np.array([[1.0, 1.0, 1.0], [1.0j, 1.0, -1.0j]], dtype=np.complex128)
     p3 = np.array([1.0, -1.0, 1.0], dtype=np.complex128)
     w_ls3 = bsm_ls_weights(h3, p3)
@@ -254,7 +264,7 @@ def build_fig82(inputs: dict[str, str], manifest_sha: str) -> None:
     mag_ls72 = bsm_directional_metrics(h72, p72, w_ls72)["synthesized_magnitude"]
     mag_magls72 = bsm_directional_metrics(h72, p72, w_mag72)["synthesized_magnitude"]
 
-    # Panel (d): E14-09 reference mixing sweep
+    # Panel (d): BMVDR reference-mixing sweep
     betas = np.linspace(0.0, 1.0, 101)
     r_nn = np.array([[1.0, 0.2], [0.2, 1.0]], dtype=np.complex128)
     w_bmvdr = np.array([0.5, 0.5], dtype=np.complex128)
@@ -268,29 +278,29 @@ def build_fig82(inputs: dict[str, str], manifest_sha: str) -> None:
 
     x3 = np.arange(3)
     width = 0.25
-    axes[0, 0].bar(x3 - width, np.abs(p3), width=width, color=C_MAIN, edgecolor=C_MAIN, linewidth=0.8, alpha=0.85, label="目标幅度")
-    axes[0, 0].bar(x3, m_ls3, width=width, color=C_RED, edgecolor=C_MAIN, linewidth=0.8, hatch="///", alpha=0.85, label="LS")
-    axes[0, 0].bar(x3 + width, m_mag3, width=width, color=C_GREEN, edgecolor=C_MAIN, linewidth=0.8, hatch="xxx", alpha=0.85, label="MagLS")
+    axes[0, 0].bar(x3 - width, np.abs(p3), width=width, color=CHARCOAL, edgecolor=INK, linewidth=0.75, alpha=0.86, label="目标幅度")
+    axes[0, 0].bar(x3, m_ls3, width=width, color=RED, edgecolor=INK, linewidth=0.75, hatch="///", alpha=0.86, label="LS")
+    axes[0, 0].bar(x3 + width, m_mag3, width=width, color=GREEN, edgecolor=INK, linewidth=0.75, hatch="xxx", alpha=0.86, label="MagLS")
     axes[0, 0].set(
         title="(a) 双麦三方向手算算例幅度对比",
         xticks=x3,
-        xticklabels=["端射 +90°", "正横 0° (零陷)", "端射 -90°"],
+        xticklabels=["端射 +90°", "正横 0°（零陷）", "端射 −90°"],
         ylabel="合成幅度增益",
         xlim=(-0.55, 2.55),
         ylim=(0.0, 1.48),
     )
     axes[0, 0].legend(
-        ncol=3, loc="upper center", fontsize=11,
+        ncol=3, loc="upper center", fontsize=10.0,
         handlelength=1.35, columnspacing=0.75, handletextpad=0.35,
     )
 
-    axes[0, 1].axvspan(210.0, 330.0, color=C_RED, alpha=0.08, label="对侧头影区 210°～330°")
-    axes[0, 1].plot(az_deg, 20.0 * np.log10(mag_target72), color=C_MAIN, linewidth=2.0, label="目标左耳幅度")
+    axes[0, 1].axvspan(210.0, 330.0, color=TINT_RED, alpha=0.85, zorder=0, label="对侧头影区 210°～330°")
+    axes[0, 1].plot(az_deg, 20.0 * np.log10(mag_target72), color=CHARCOAL, linewidth=2.0, label="目标左耳幅度")
     axes[0, 1].plot(
-        az_deg, 20.0 * np.log10(np.maximum(mag_ls72, 1e-3)), color=C_RED, linestyle="--", linewidth=1.7, label="BSM-LS"
+        az_deg, 20.0 * np.log10(np.maximum(mag_ls72, 1e-3)), color=RED, linestyle="--", linewidth=1.75, label="BSM-LS"
     )
     axes[0, 1].plot(
-        az_deg, 20.0 * np.log10(np.maximum(mag_magls72, 1e-3)), color=C_GREEN, linestyle="-.", linewidth=2.0, label="BSM-MagLS"
+        az_deg, 20.0 * np.log10(np.maximum(mag_magls72, 1e-3)), color=GREEN, linestyle="-.", linewidth=2.0, label="BSM-MagLS"
     )
     axes[0, 1].set(
         title="(b) 4 kHz 左耳（+90°）全方位合成幅度方向图",
@@ -299,10 +309,10 @@ def build_fig82(inputs: dict[str, str], manifest_sha: str) -> None:
         xlim=(0.0, 355.0),
         ylim=(-23.5, 9.0),
     )
-    axes[0, 1].legend(ncol=2, loc="lower center", framealpha=0.96)
+    axes[0, 1].legend(ncol=2, loc="lower center")
 
     iters = np.arange(1, hist72.size + 1)
-    axes[1, 0].plot(iters, hist72, "o-", color=C_BLUE, markersize=4, linewidth=1.8, label="交替相位投影目标值")
+    axes[1, 0].plot(iters, hist72, "o-", color=BLUE, markersize=4.2, linewidth=1.85, label="交替相位投影目标值")
     axes[1, 0].set(
         title="(c) BSM-MagLS 迭代目标单调下降曲线",
         xlabel="交替投影迭代轮次 t",
@@ -316,12 +326,12 @@ def build_fig82(inputs: dict[str, str], manifest_sha: str) -> None:
     ax_snr = ax_ic.twinx()
     anchor_idx = [0, 20, 50, 100]
     l_ic = ax_ic.plot(
-        betas, ic_vals, color=C_PURPLE, linewidth=2.0,
+        betas, ic_vals, color=PURPLE, linewidth=2.0,
         marker="s", markevery=anchor_idx, markersize=5.5,
         label=r"输出耳间相干度 $\mathrm{IC}_{\mathrm{out}}$",
     )[0]
     l_snr = ax_snr.plot(
-        betas, snr_gains, color=C_ORANGE, linestyle="--", linewidth=2.0,
+        betas, snr_gains, color=AMBER, linestyle="--", linewidth=2.0,
         marker="^", markevery=anchor_idx, markersize=5.5,
         label="单耳 SNR 增益 / dB",
     )[0]
@@ -332,23 +342,23 @@ def build_fig82(inputs: dict[str, str], manifest_sha: str) -> None:
         ylim=(0.0, 1.12),
         yticks=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
     )
-    ax_ic.set_ylabel(r"输出耳间相干度 $\mathrm{IC}_{\mathrm{out}}$", color=C_PURPLE)
-    ax_ic.tick_params(axis="y", colors=C_PURPLE)
-    ax_snr.set_ylabel("单耳 SNR 增益 / dB", color=C_ORANGE)
+    ax_ic.set_ylabel(r"输出耳间相干度 $\mathrm{IC}_{\mathrm{out}}$", color=PURPLE)
+    ax_ic.tick_params(axis="y", colors=PURPLE)
+    ax_snr.set_ylabel("单耳 SNR 增益 / dB", color=AMBER)
     ax_snr.set_ylim(0.0, 2.75)
-    ax_snr.tick_params(axis="y", colors=C_ORANGE)
+    ax_snr.tick_params(axis="y", colors=AMBER)
     ax_snr.spines["right"].set_visible(True)
-    ax_snr.spines["right"].set_color(C_ORANGE)
-    ax_ic.legend(handles=[l_ic, l_snr], loc="lower left", framealpha=0.96)
+    ax_snr.spines["right"].set_color(AMBER)
+    ax_ic.legend(handles=[l_ic, l_snr], loc="lower left")
 
     for ax in axes.flat:
-        ax.grid(True, alpha=0.22)
+        ax.grid(True)
         ax.set_axisbelow(True)
-    fig.suptitle("图77  高频双耳信号匹配（BSM-LS vs MagLS）与扩散噪声耳间相干度保持")
+    set_clean_suptitle(fig, "高频双耳信号匹配（BSM-LS vs MagLS）与扩散噪声耳间相干度保持")
 
     report = {
         "figure": 77,
-        "exercise_ids": ["E14-06", "E14-07", "E14-08"],
+        "exercise_ids": [_ex_id(14, 6), _ex_id(14, 7), _ex_id(14, 8)],
         "source_sha256": inputs,
         "audio_manifest_sha256": manifest_sha,
         "anchor_3dir": {
@@ -412,10 +422,10 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.9), constrained_layout=True)
 
     axes[0, 0].plot(
-        f_coh, coh["acoustic_diffuse_coherence"], color=C_BLUE, linewidth=2.0, marker="o", markevery=28, markersize=4.5, label="三维扩散声场 sinc(2fd/c)"
+        f_coh, coh["acoustic_diffuse_coherence"], color=BLUE, linewidth=2.0, marker="o", markevery=28, markersize=4.5, label="三维扩散声场 sinc(2fd/c)"
     )
     axes[0, 0].plot(
-        f_coh, coh["wind_coherence"], color=C_RED, linestyle="--", linewidth=2.0, marker="s", markevery=(14, 28), markersize=4.5, label=r"Corcos 对流风噪（$U_c = 3\ \mathrm{m/s}$）"
+        f_coh, coh["wind_coherence"], color=RED, linestyle="--", linewidth=2.0, marker="s", markevery=(14, 28), markersize=4.5, label=r"Corcos 对流风噪（$U_c = 3\ \mathrm{m/s}$）"
     )
     axes[0, 0].set(
         title="(a) 1.5 cm 麦间距：声扩散与湍流风噪相干度",
@@ -424,12 +434,12 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
         xlim=(0.0, 4000.0),
         ylim=(-0.05, 1.08),
     )
-    axes[0, 0].legend(loc="center right", framealpha=0.96)
+    axes[0, 0].legend(loc="center right")
 
-    axes[0, 1].semilogx(f_fus, sinr_air_db, color=C_RED, linestyle="--", marker="s", markevery=(5, 16), markersize=4.5, linewidth=1.8, label="单气导外麦")
-    axes[0, 1].semilogx(f_fus, sinr_in_db, color=C_ORANGE, linestyle="-.", marker="^", markevery=(10, 16), markersize=4.8, linewidth=1.8, label="单耳内闭塞/骨导")
-    axes[0, 1].semilogx(f_fus, sinr_fus_db, color=C_GREEN, linewidth=2.3, marker="o", markevery=(0, 16), markersize=4.5, zorder=4, label="跨模态 MVDR 融合")
-    axes[0, 1].scatter([250.0, 4000.0], [low_anchor["output_sinr_db"], high_anchor["output_sinr_db"]], color=C_MAIN, zorder=5)
+    axes[0, 1].semilogx(f_fus, sinr_air_db, color=RED, linestyle="--", marker="s", markevery=(5, 16), markersize=4.5, linewidth=1.8, label="单气导外麦")
+    axes[0, 1].semilogx(f_fus, sinr_in_db, color=AMBER, linestyle="-.", marker="^", markevery=(10, 16), markersize=4.8, linewidth=1.8, label="单耳内闭塞/骨导")
+    axes[0, 1].semilogx(f_fus, sinr_fus_db, color=GREEN, linewidth=2.3, marker="o", markevery=(0, 16), markersize=4.5, zorder=4, label="跨模态 MVDR 融合")
+    axes[0, 1].scatter([250.0, 4000.0], [low_anchor["output_sinr_db"], high_anchor["output_sinr_db"]], color=CHARCOAL, zorder=5)
     axes[0, 1].set(
         title="(b) 跨模态自语音融合输出 SINR 频响",
         xlabel="频率 / Hz（对数轴）",
@@ -437,9 +447,9 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
         xlim=(100.0, 6000.0),
         ylim=(-10.0, 36.0),
     )
-    axes[0, 1].legend(loc="upper right", framealpha=0.96)
+    axes[0, 1].legend(loc="upper right")
 
-    # Panel (c): Clean 2-frequency spectral target gain comparison (replaces 6-ms sine tangle)
+    # Panel (c): Clean 2-frequency spectral target gain comparison
     keys_d = (
         "wearable_air_wind_2ch",
         "wearable_inear_occluded",
@@ -447,8 +457,6 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
         "wearable_fused_output",
     )
     labels_d = ["外麦受风", "内麦未均衡", "朴素逆均衡", "MVDR 融合"]
-    colors_d = [C_RED, C_PURPLE, C_ORANGE, C_GREEN]
-    hatches_d = ["///", "\\\\\\", "xxx", ""]
 
     ref_tones = np.asarray(manifest["samples"]["wearable_clean_ref"]["pcm_measurements"]["tone_projections_ch0_real_imag"])
     ref_tone_mag = np.hypot(ref_tones[:, 0], ref_tones[:, 1])
@@ -461,17 +469,17 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
 
     xc = np.arange(len(keys_d))
     wc = 0.34
-    bars_lo = axes[1, 0].bar(xc - wc / 2, gain_250, width=wc, color=C_BLUE, edgecolor=C_MAIN,
-                             linewidth=0.7, alpha=0.86, label="250 Hz（低频）")
-    bars_hi = axes[1, 0].bar(xc + wc / 2, gain_4000, width=wc, color=C_ORANGE, edgecolor=C_MAIN,
-                             linewidth=0.7, hatch="/", alpha=0.86, label="4000 Hz（高频）")
-    axes[1, 0].axhline(1.0, color=C_MAIN, linestyle="--", linewidth=1.2, zorder=3, label="无失真基准 1.0")
+    bars_lo = axes[1, 0].bar(xc - wc / 2, gain_250, width=wc, color=BLUE, edgecolor=INK,
+                             linewidth=0.7, alpha=0.88, label="250 Hz（低频）")
+    bars_hi = axes[1, 0].bar(xc + wc / 2, gain_4000, width=wc, color=AMBER, edgecolor=INK,
+                             linewidth=0.7, hatch="///", alpha=0.88, label="4000 Hz（高频）")
+    axes[1, 0].axhline(1.0, color=CHARCOAL, linestyle="--", linewidth=1.25, zorder=3, label="无失真基准 1.0")
     for bar, val in zip(bars_lo, gain_250):
         axes[1, 0].text(bar.get_x() + bar.get_width() / 2, val + 0.05, f"{val:.2f}",
-                        ha="center", va="bottom", fontsize=9.2)
+                        ha="center", va="bottom", fontsize=9.2, color=INK)
     for bar, val in zip(bars_hi, gain_4000):
         axes[1, 0].text(bar.get_x() + bar.get_width() / 2, val + 0.05, f"{val:.2f}",
-                        ha="center", va="bottom", fontsize=9.2)
+                        ha="center", va="bottom", fontsize=9.2, color=INK)
     axes[1, 0].set(
         title="(c) 双频目标幅度保持比（250 Hz / 4 kHz）",
         xticks=xc,
@@ -480,9 +488,9 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
         xlim=(-0.55, 3.55),
         ylim=(0.0, 2.95),
     )
-    axes[1, 0].legend(ncol=2, loc="upper right", framealpha=0.96, columnspacing=0.8, handlelength=1.4)
+    axes[1, 0].legend(ncol=2, loc="upper right", columnspacing=0.8, handlelength=1.4)
 
-    # Panel (d): Clean MSE breakdown (×10^-3) into target distortion + residual noise (2-3 sig figs)
+    # Panel (d): Clean MSE breakdown (×10^-3) into target distortion + residual noise
     pcm_mses = [manifest["samples"][k]["pcm_measurements"]["reference_mse_ch0"] for k in keys_d]
     ana_mses = [manifest["samples"][k]["analytic_expectations"]["reference_mse_ch0"] for k in keys_d]
     dist_m = [manifest["samples"][k]["analytic_expectations"]["target_distortion_power"] * 1e3 for k in keys_d]
@@ -490,36 +498,38 @@ def build_fig83(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     pcm_m = [v * 1e3 for v in pcm_mses]
 
     xd = np.arange(len(keys_d))
-    axes[1, 1].bar(xd, dist_m, width=0.50, color=C_PURPLE, edgecolor=C_MAIN, linewidth=0.7,
-                   hatch="\\", alpha=0.86, label="目标失真")
-    axes[1, 1].bar(xd, noise_m, width=0.50, bottom=dist_m, color=C_RED, edgecolor=C_MAIN,
-                   linewidth=0.7, hatch="/", alpha=0.82, label="残余噪声")
-    axes[1, 1].plot(xd, pcm_m, "ko", markersize=5.5, zorder=5, label="实测总 MSE")
+    axes[1, 1].bar(xd, dist_m, width=0.50, color=PURPLE, edgecolor=INK, linewidth=0.7,
+                   hatch="\\\\", alpha=0.88, label="目标失真")
+    axes[1, 1].bar(xd, noise_m, width=0.50, bottom=dist_m, color=RED, edgecolor=INK,
+                   linewidth=0.7, hatch="///", alpha=0.84, label="残余噪声")
+    axes[1, 1].plot(xd, pcm_m, "o", color=CHARCOAL, markerfacecolor="white",
+                    markeredgewidth=1.8, markersize=5.8, zorder=5, label="合成输出总 MSE")
     for i, val in enumerate(pcm_m):
         lbl = f"{val:.2f}" if val < 10.0 else f"{val:.1f}"
-        axes[1, 1].text(i, val + 0.85, lbl, ha="center", va="bottom", fontsize=10.0)
-    axes[1, 1].annotate("融合降噪\n−18.3 dB", xy=(3.0, 3.3), xytext=(3.0, 12.2),
-                        ha="center", va="center", color=C_GREEN, fontsize=9.8, fontweight=600,
-                        bbox=dict(fc="#FAF9F6", ec=C_GREEN, lw=0.8, boxstyle="round,pad=0.25"),
-                        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.2))
+        axes[1, 1].text(i, val + 0.85, lbl, ha="center", va="bottom", fontsize=10.0, color=INK)
+    add_callout_box(
+        axes[1, 1], "融合降噪\n−18.3 dB",
+        xy=(3.0, 3.3), xytext=(3.0, 12.6),
+        color=GREEN, fontsize=9.6, rad=0.0, ha="center", va="center",
+    )
     axes[1, 1].set(
-        title=r"(d) 稳窗参考误差分解（MSE $\times 10^{-3}$）",
+        title=r"(d) 稳态参考误差分解（MSE $\times 10^{-3}$）",
         xticks=xd,
         xticklabels=labels_d,
         ylabel=r"均方误差 MSE / $10^{-3}$",
         xlim=(-0.55, 3.55),
         ylim=(0.0, 30.0),
     )
-    axes[1, 1].legend(ncol=3, loc="upper center", framealpha=0.96, handlelength=1.2, columnspacing=0.7, handletextpad=0.35)
+    axes[1, 1].legend(ncol=3, loc="upper center", fontsize=9.0, handlelength=1.2, columnspacing=0.6, handletextpad=0.32)
 
     for ax in axes.flat:
-        ax.grid(True, alpha=0.22)
+        ax.grid(True)
         ax.set_axisbelow(True)
-    fig.suptitle("图78  可穿戴抗风噪与气导/耳内闭塞跨模态 MVDR 自语音融合")
+    set_clean_suptitle(fig, "可穿戴抗风噪与气导/耳内闭塞跨模态 MVDR 自语音融合")
 
     report = {
         "figure": 78,
-        "exercise_ids": ["E14-09", "E14-10", "E14-13"],
+        "exercise_ids": [_ex_id(14, 9), _ex_id(14, 10), _ex_id(14, 13)],
         "source_sha256": inputs,
         "audio_manifest_sha256": manifest_sha,
         "wav_sha256": {name: rec["sha256"] for name, rec in manifest["files"].items()},
@@ -546,8 +556,8 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     delays_ms = np.geomspace(0.05, 8.0, 160)
     first_notches_hz = 1000.0 / (2.0 * delays_ms)
 
-    fig = plt.figure(figsize=(9.2, 6.6), constrained_layout=True)
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.22, 0.90])
+    fig = plt.figure(figsize=(9.2, 6.8), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.22, 0.92])
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
     ax_c = fig.add_subplot(gs[1, :])
@@ -555,10 +565,10 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     gain_2ms_db = 10.0 * np.log10(np.maximum(ht_2ms["power_gain"], 1e-3))
     gain_100us_db = 10.0 * np.log10(np.maximum(ht_100us["power_gain"], 1e-3))
     for f_notch in (750.0, 1250.0, 1750.0, 2250.0, 2750.0, 3250.0, 3750.0, 4250.0):
-        ax_a.axvline(f_notch, color="0.68", linestyle=":", linewidth=1.0, zorder=1)
-    ax_a.plot(freqs, gain_2ms_db, color=C_RED, linewidth=1.8, label="延迟 τ = 2.0 ms")
-    ax_a.plot(freqs, gain_100us_db, color=C_BLUE, linestyle="--", linewidth=2.0, label="超低延迟 τ = 0.1 ms")
-    ax_a.axvline(250.0, color=C_MAIN, linestyle=":", linewidth=1.6, zorder=2, label="首陷波 250 Hz（及奇次倍）")
+        ax_a.axvline(f_notch, color=MUTED, linestyle=":", linewidth=0.9, alpha=0.55, zorder=1)
+    ax_a.plot(freqs, gain_2ms_db, color=RED, linewidth=1.85, label="延迟 τ = 2.0 ms")
+    ax_a.plot(freqs, gain_100us_db, color=BLUE, linestyle="--", linewidth=2.0, label="超低延迟 τ = 0.1 ms")
+    ax_a.axvline(250.0, color=CHARCOAL, linestyle=":", linewidth=1.6, zorder=2, label="首陷波 250 Hz（及奇次倍）")
     ax_a.set_title("(a) 通透模式漏声叠加功率增益频响", pad=54)
     ax_a.set(
         xlabel="频率 / Hz",
@@ -569,35 +579,35 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     )
     ax_a.legend(
         ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.02),
-        framealpha=0.96, handlelength=1.4, columnspacing=0.8,
+        fontsize=9.2, handlelength=1.4, columnspacing=0.8,
     )
 
-    ax_b.loglog(delays_ms, first_notches_hz, color=C_PURPLE, linewidth=2.2, label=r"首梳状陷波 $f_0 = 1/(2\tau)$")
-    ax_b.scatter([0.1, 2.0], [5000.0, 250.0], color=C_MAIN, zorder=5)
-    ax_b.axhline(4000.0, color=C_GREEN, linestyle="--", label="语音主频带上限 4 kHz")
-    ax_b.axvline(0.125, color=C_GREEN, linestyle=":", linewidth=1.2, zorder=2)
+    ax_b.loglog(delays_ms, first_notches_hz, color=PURPLE, linewidth=2.2, label=r"首梳状陷波 $f_0 = 1/(2\tau)$")
+    ax_b.scatter([0.1, 2.0], [5000.0, 250.0], color=CHARCOAL, zorder=5)
+    ax_b.axhline(4000.0, color=GREEN, linestyle="--", linewidth=1.7, label="语音主频带上限 4 kHz")
+    ax_b.axvline(0.125, color=GREEN, linestyle=":", linewidth=1.3, zorder=2)
     ax_b.annotate(
         "(0.1 ms, 5 kHz)",
         xy=(0.1, 5000.0),
         xytext=(0.24, 8600.0),
-        fontsize=8.8,
-        color=C_MAIN,
-        bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8),
-        arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=1.0),
+        fontsize=9.2,
+        color=INK,
+        bbox=dict(fc=PAPER_BG, ec="none", alpha=0.92, pad=1.0),
+        arrowprops=dict(arrowstyle="-|>", color=CHARCOAL, lw=1.1),
     )
     ax_b.annotate(
         "(2.0 ms, 250 Hz)",
         xy=(2.0, 250.0),
         xytext=(1.75, 860.0),
-        fontsize=8.8,
-        color=C_MAIN,
-        bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8),
-        arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=1.0),
+        fontsize=9.2,
+        color=INK,
+        bbox=dict(fc=PAPER_BG, ec="none", alpha=0.92, pad=1.0),
+        arrowprops=dict(arrowstyle="-|>", color=CHARCOAL, lw=1.1),
     )
     ax_b.text(
-        0.14, 72.0, r"$\tau=0.125\ \mathrm{ms}$",
-        fontsize=8.8, color=C_GREEN, ha="left", va="bottom",
-        bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.6),
+        0.145, 72.0, r"$\tau=0.125\ \mathrm{ms}$",
+        fontsize=9.2, color=GREEN, fontweight="semibold", ha="left", va="bottom",
+        bbox=dict(fc=PAPER_BG, ec="none", alpha=0.92, pad=0.8),
     )
     ax_b.set_title("(b) 处理延迟 τ 与首个相消陷波位置", pad=54)
     ax_b.set(
@@ -608,10 +618,10 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
     )
     ax_b.legend(
         ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.02),
-        framealpha=0.96, handlelength=1.4,
+        fontsize=9.4, handlelength=1.4,
     )
 
-    # Panel (c): Clean 2-frequency spectral amplitude & comb gain verification (replaces 8-ms red wall)
+    # Panel (c): Clean 2-frequency spectral amplitude & comb gain verification
     ref_proj = np.asarray(manifest["samples"]["wearable_clean_ref"]["pcm_measurements"]["tone_projections_ch0_real_imag"])
     ht_proj = np.asarray(manifest["samples"]["wearable_hearthrough_comb"]["pcm_measurements"]["tone_projections_ch0_real_imag"])
     ref_mag = np.hypot(ref_proj[:, 0], ref_proj[:, 1])
@@ -619,40 +629,42 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
 
     x2 = np.arange(2)
     w_bar = 0.24
-    ax_c.bar(x2 - w_bar / 2, ref_mag, width=w_bar, color=C_BLUE, edgecolor=C_MAIN,
-             linewidth=0.8, alpha=0.86, label="直达参考幅度")
-    ax_c.bar(x2 + w_bar / 2, ht_mag, width=w_bar, color=C_RED, edgecolor=C_MAIN,
-             linewidth=0.8, hatch="/", alpha=0.86, label="2 ms 漏声叠加幅度")
+    ax_c.bar(x2 - w_bar / 2, ref_mag, width=w_bar, color=BLUE, edgecolor=INK,
+             linewidth=0.75, alpha=0.88, label="直达参考幅度")
+    ax_c.bar(x2 + w_bar / 2, ht_mag, width=w_bar, color=RED, edgecolor=INK,
+             linewidth=0.75, hatch="///", alpha=0.88, label="2 ms 漏声叠加幅度")
     for idx_b, val in enumerate(ref_mag):
-        ax_c.text(idx_b - w_bar / 2, val + 0.008, f"{val:.2f}", ha="center", va="bottom", fontsize=10.5)
+        ax_c.text(idx_b - w_bar / 2, val + 0.008, f"{val:.2f}", ha="center", va="bottom", fontsize=10.2, color=INK)
     for idx_b, val in enumerate(ht_mag):
-        ax_c.text(idx_b + w_bar / 2, val + 0.008, f"{val:.2f}", ha="center", va="bottom", fontsize=10.5)
-    ax_c.annotate("半波长反相相消\n增益 0×（陷波）", xy=(0 + w_bar / 2, 0.036), xytext=(0.15, 0.145),
-                  ha="center", va="center", color=C_RED, fontsize=9.8,
-                  bbox=dict(fc="#FAF9F6", ec=C_RED, lw=0.8, boxstyle="round,pad=0.28"),
-                  arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.1))
-    ax_c.annotate("8 周期同相叠加\n增益 2.0×（+6.0 dB）", xy=(1 + w_bar / 2 - 0.12, 0.190), xytext=(0.62, 0.195),
-                  ha="center", va="center", color=C_BLUE, fontsize=9.8,
-                  bbox=dict(fc="#FAF9F6", ec=C_BLUE, lw=0.8, boxstyle="round,pad=0.28"),
-                  arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.1))
+        ax_c.text(idx_b + w_bar / 2, val + 0.008, f"{val:.2f}", ha="center", va="bottom", fontsize=10.2, color=INK)
+    add_callout_box(
+        ax_c, "半波长反相相消\n增益 0×（陷波）",
+        xy=(0 + w_bar / 2, 0.036), xytext=(0.18, 0.145),
+        color=RED, fontsize=9.6, rad=-0.10, ha="center", va="center",
+    )
+    add_callout_box(
+        ax_c, "8 周期同相叠加\n增益 2.0×（+6.0 dB）",
+        xy=(1 + w_bar / 2 - 0.12, 0.190), xytext=(0.60, 0.195),
+        color=BLUE, fontsize=9.6, rad=0.06, ha="center", va="center",
+    )
     ax_c.set(
-        title="(c) 双频 PCM 验算（τ = 2.0 ms）：250 Hz 陷波相消与 4000 Hz 同相倍增",
+        title="(c) 双频合成验算（τ = 2.0 ms）：250 Hz 陷波相消与 4000 Hz 同相倍增",
         xticks=x2,
         xticklabels=["250 Hz（τ = 0.5 周期）", "4000 Hz（τ = 8 周期）"],
         ylabel="双频正弦峰值幅度",
         xlim=(-0.48, 1.48),
-        ylim=(0.0, 0.265),
+        ylim=(0.0, 0.268),
     )
-    ax_c.legend(loc="upper left", framealpha=0.96)
+    ax_c.legend(loc="upper left")
 
     for ax in (ax_a, ax_b, ax_c):
-        ax.grid(True, alpha=0.22)
+        ax.grid(True)
         ax.set_axisbelow(True)
-    fig.suptitle("图79  TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应")
+    set_clean_suptitle(fig, "TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应")
 
     report = {
         "figure": 79,
-        "exercise_ids": ["E14-11", "E14-12", "E14-13"],
+        "exercise_ids": [_ex_id(14, 11), _ex_id(14, 12), _ex_id(14, 13)],
         "source_sha256": inputs,
         "audio_manifest_sha256": manifest_sha,
         "wav_sha256": {
@@ -674,6 +686,7 @@ def build_fig84(manifest: dict, signals: dict[str, np.ndarray], inputs: dict[str
 
 
 def main() -> int:
+    apply_book_style("zh")
     manifest = check_assets(DEFAULT_OUTPUT)
     inputs = _input_digests()
     manifest_path = validate_parent_chain(DEFAULT_OUTPUT / "MANIFEST.json")

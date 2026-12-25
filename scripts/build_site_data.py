@@ -1,0 +1,1514 @@
+#!/usr/bin/env python3
+"""Build static site interactive data payloads (search, glossary, audio, i18n).
+
+Pure Python standard-library pipeline emitting both JSON and CORS-free `.js`
+bundles (compatible with `file://` as well as `http://`) for `site/assets/`
+and `site_en/assets/`.
+
+Usage:
+    .venv/bin/python scripts/build_site_data.py              # write site/assets & site_en/assets
+    .venv/bin/python scripts/build_site_data.py --dry-run    # compute & print counts only
+    .venv/bin/python scripts/build_site_data.py --check      # verify existing assets match source
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+import wave
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+CHAPTERS_ZH: list[tuple[str, str]] = [
+    ("00a_quickstart.md", "入门前哨 · 15 分钟动手上手"),
+    ("00_math-foundations.md", "第 0 章 · 全书数学基础与信号分析预备"),
+    ("01_problem-definition.md", "第 1 章 · 问题定义与双耳启示"),
+    ("02_basics-signal-model.md", "第 2 章 · 声音到达阵列时发生了什么"),
+    ("03_array-geometry.md", "第 3 章 · 阵列几何形态"),
+    ("04_doa-estimation.md", "第 4 章 · 声源定位（DOA 估计）"),
+    ("05_beamforming.md", "第 5 章 · 波束形成"),
+    ("06_aec.md", "第 6 章 · 声学回声消除（AEC）"),
+    ("07_wpe-dereverberation.md", "第 7 章 · 去混响（WPE）"),
+    ("08_speech-separation.md", "第 8 章 · 语音分离"),
+    ("09_source-tracking.md", "第 9 章 · 声源追踪"),
+    ("10_engineering-practice.md", "第 10 章 · 工程实现、评测与产业实践"),
+    ("11_selection-guide.md", "第 11 章 · 总结与选型指南"),
+    ("12_acoustic-imaging.md", "第 12 章 · 声学成像与噪声源诊断"),
+    ("13_distributed-enhancement.md", "第 13 章 · 分布式麦克风协同增强"),
+    ("14_spatial-wearable-arrays.md", "第 14 章 · 空间声场与可穿戴阵列"),
+    ("15_target-extraction-diarization.md", "第 15 章 · 条件目标提取与多通道日志"),
+    ("16_appendix-symbols-math.md", "第 16 章 · 附录 A：符号术语数学"),
+    ("17_appendix-guide.md", "第 17 章 · 附录 B：路径地图与练习"),
+    ("18_appendix-advanced-math.md", "第 18 章 · 附录 C：进阶数学工具箱"),
+]
+
+CHAPTERS_EN: list[tuple[str, str]] = [
+    ("00a_quickstart.md", "Quick-Start · 15-Minute Hands-On Lab"),
+    ("00_math-foundations.md", "Chapter 0 · Mathematical & Signal Analysis Foundations"),
+    ("01_problem-definition.md", "Chapter 1 · Problem Formulation & Binaural Cues"),
+    ("02_basics-signal-model.md", "Chapter 2 · Acoustic Propagation & Array Signal Model"),
+    ("03_array-geometry.md", "Chapter 3 · Microphone Array Geometry"),
+    ("04_doa-estimation.md", "Chapter 4 · Sound Source Localization (DOA)"),
+    ("05_beamforming.md", "Chapter 5 · Beamforming"),
+    ("06_aec.md", "Chapter 6 · Acoustic Echo Cancellation (AEC)"),
+    ("07_wpe-dereverberation.md", "Chapter 7 · Dereverberation (WPE)"),
+    ("08_speech-separation.md", "Chapter 8 · Multichannel Speech Separation"),
+    ("09_source-tracking.md", "Chapter 9 · Sound Source Tracking"),
+    ("10_engineering-practice.md", "Chapter 10 · Real-Time Systems, Evaluation & Deployment"),
+    ("11_selection-guide.md", "Chapter 11 · System Synthesis & Selection Guide"),
+    ("12_acoustic-imaging.md", "Chapter 12 · Acoustic Imaging & Noise Diagnostics"),
+    ("13_distributed-enhancement.md", "Chapter 13 · Distributed Wireless Microphone Arrays"),
+    ("14_spatial-wearable-arrays.md", "Chapter 14 · Spatial Sound Fields & Wearable Arrays"),
+    ("15_target-extraction-diarization.md", "Chapter 15 · Conditioned Target Extraction & Diarization"),
+    ("16_appendix-symbols-math.md", "Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup"),
+    ("17_appendix-guide.md", "Chapter 17 · Appendix B: Literature Map, Triage & Exercises"),
+    ("18_appendix-advanced-math.md", "Chapter 18 · Appendix C: Advanced Math Toolbox"),
+]
+
+RESEARCH_ZH: list[tuple[str, str]] = [
+    ("README.md", "源码研究导读"),
+    ("01_spatial_and_tracking.md", "空间处理与追踪源码研究"),
+    ("02_aec_wpe_separation.md", "AEC、WPE 与分离源码研究"),
+    ("03_industrial_deployment.md", "工业音频实现研究"),
+    ("04_source_reproduction.md", "源码获取与独立复现记录"),
+    ("05_exercises_and_audio.md", "章节代码练习与音频实验"),
+    ("06_frontier_and_verification.md", "第 0 章核验与第 12–15 章前沿源码"),
+]
+
+RESEARCH_EN: list[tuple[str, str]] = [
+    ("README.md", "Upstream Source Manuals"),
+    ("01_spatial_and_tracking.md", "Spatial Processing & Tracking Sources"),
+    ("02_aec_wpe_separation.md", "AEC, WPE & Separation Sources"),
+    ("03_industrial_deployment.md", "Industrial Audio Deployment Manual"),
+    ("04_source_reproduction.md", "Upstream Acquisition & Reproduction"),
+    ("05_exercises_and_audio.md", "Chapter Code Exercises & Audio Suites"),
+    ("06_frontier_and_verification.md", "Ch. 0 Verification & Ch. 12–15 Frontier Sources"),
+]
+
+HOME_FNAME = "00_overview.md"
+
+MAIN_AUDIO_GROUP_CHAPTER: dict[str, str] = {
+    "spatial": "ch01",
+    "alignment_error": "ch02",
+    "interpolation": "ch02",
+    "dma_calibration": "ch03",
+    "polarity": "ch03",
+    "fractional_array": "ch04",
+    "doa_ambiguity": "ch04",
+    "gsc_gate": "ch05",
+    "correlation": "ch05",
+    "aec": "ch06",
+    "aec_methods": "ch06",
+    "aec_subband": "ch06",
+    "aec_dropout": "ch06",
+    "nonlinear": "ch06",
+    "wpe": "ch07",
+    "wpe_predictable": "ch07",
+    "room_decay": "ch07",
+    "separation": "ch08",
+    "css_overlap": "ch08",
+    "tracking": "ch09",
+    "engineering": "ch10",
+    "clock_drift": "ch10",
+    "spectral_subtraction": "ch10",
+    "agc_blocks": "ch10",
+    "selection_tradeoff": "ch11",
+    "conditioning": "appendix_a",
+    "math_block": "appendix_a",
+}
+
+# (source_dir_relative_to_root, site_url_prefix, chapter_code, default_group)
+AUDIO_MANIFEST_SPECS: list[tuple[str, str, str, str]] = [
+    ("codes/chapters/ch00/audio", "audio", "ch00", "main"),
+    ("codes/chapters/ch01/binaural_audio", "binaural_audio", "ch01", "binaural"),
+    ("codes/chapters/ch01/spectral_audio", "spectral_audio", "ch01", "spectral"),
+    ("codes/chapters/ch02/real_audio", "real_audio", "ch02", "real_demand"),
+    ("codes/chapters/ch02/stft_audio", "stft_audio", "ch02", "stft"),
+    ("codes/chapters/ch02/sweep_audio", "sweep_audio", "ch02", "sweep"),
+    ("codes/chapters/ch03/baseline_audio", "baseline_audio", "ch03", "baseline"),
+    ("codes/chapters/ch03/geometry_audio", "geometry_audio", "ch03", "geometry"),
+    ("codes/chapters/ch04/focus_audio", "focus_audio", "ch04", "focus"),
+    ("codes/chapters/ch04/reflection_audio", "reflection_audio", "ch04", "reflection"),
+    ("codes/chapters/ch05/binaural_beamforming_audio", "binaural_beamforming_audio", "ch05", "binaural_beamforming"),
+    ("codes/chapters/ch05/derivative_audio", "derivative_audio", "ch05", "derivative"),
+    ("codes/chapters/ch05/phase_audio", "phase_audio", "ch05", "phase"),
+    ("codes/chapters/ch06/apa_audio", "apa_audio", "ch06", "apa"),
+    ("codes/chapters/ch06/reference_audio", "reference_audio", "ch06", "reference"),
+    ("codes/chapters/ch07/delay_audio", "delay_audio", "ch07", "delay"),
+    ("codes/chapters/ch07/mint_audio", "mint_audio", "ch07", "mint"),
+    ("codes/chapters/ch08/css_audio", "css_audio", "ch08", "css"),
+    ("codes/chapters/ch08/gss_audio", "gss_audio", "ch08", "gss"),
+    ("codes/chapters/ch08/mask_audio", "mask_audio", "ch08", "mask"),
+    ("codes/chapters/ch09/moving_audio", "moving_audio", "ch09", "moving"),
+    ("codes/chapters/ch09/tracking_audio", "tracking_audio", "ch09", "tracking_obs"),
+    ("codes/chapters/ch10/channel_audio", "channel_audio", "ch10", "channel"),
+    ("codes/chapters/ch10/noise_audio", "noise_audio", "ch10", "noise"),
+    ("codes/chapters/ch11/scenario_audio", "scenario_audio", "ch11", "scenario"),
+    ("codes/chapters/ch12/imaging_audio", "imaging_audio", "ch12", "imaging"),
+    ("codes/chapters/ch13/distributed_audio", "distributed_audio", "ch13", "distributed"),
+    ("codes/chapters/ch14/wearable_audio", "wearable_audio", "ch14", "wearable"),
+    ("codes/chapters/ch15/tse_audio", "tse_audio", "ch15", "tse"),
+    ("codes/chapters/appendix_a/weighted_audio", "weighted_audio", "appendix_a", "weighted"),
+    ("codes/chapters/appendix_b/response_audio", "response_audio", "appendix_b", "response"),
+    ("codes/chapters/appendix_b/room_audio", "room_audio", "appendix_b", "room"),
+    ("assets/readme/cases/locata", "../assets/readme/cases/locata", "home", "locata"),
+    ("assets/real_audio_clinic", "../assets/real_audio_clinic", "clinic", "real_audio_clinic"),
+]
+
+
+DEFAULT_I18N: dict[str, dict[str, str]] = {
+    "zh": {
+        "search.open": "全站检索",
+        "search.placeholder": "搜索章节、公式号（如 5-9）、术语（如 MVDR）、插图、音频或练习（E05-08）…",
+        "search.empty": "输入关键词开始检索，支持多词组合（如 “MVDR 对角加载” 或 “E16-05”）。",
+        "search.no_results": "未找到与 “{query}” 匹配的结果。",
+        "search.loading": "正在载入全站索引…",
+        "search.error": "索引加载失败，请确认 assets/search_index_zh.js 存在。",
+        "search.count": "共 {n} 条匹配",
+        "search.hint": "↑↓ 选择 · Enter 跳转 · Esc 关闭",
+        "search.cat.all": "全部",
+        "search.cat.sec": "小节",
+        "search.cat.eq": "公式",
+        "search.cat.term": "术语",
+        "search.cat.fig": "插图",
+        "search.cat.aud": "音频",
+        "search.cat.ex": "练习",
+        "toc.title": "本页目录",
+        "toc.progress": "阅读进度 {pct}%",
+        "track.label": "阅读轨道",
+        "track.core": "精读",
+        "track.standard": "标准",
+        "track.full": "完整",
+        "track.stub.advanced": "进阶推导与工程细节已折叠（{tier}）· 点击展开",
+        "track.stub.deep": "深度数学与边界专题已折叠（{tier}）· 点击展开",
+        "track.stub.collapse": "收起该进阶区块",
+        "conv.btn": "防撞速查",
+        "conv.title": "高危约定与符号防撞抽屉",
+        "conv.filter": "筛选规范、符号或陷阱…",
+        "conv.tab.polarity": "坐标与极性",
+        "conv.tab.rules": "N1–N7 规范",
+        "conv.tab.tensors": "张量维序",
+        "conv.tab.pitfalls": "数值陷阱",
+        "conv.goto_appendix": "打开附录 A 完整表 →",
+        "glossary.goto_appendix": "查看附录 A 详释 →",
+        "glossary.aliases": "别名",
+        "ex.show_solution": "展开参考答案",
+        "ex.hide_solution": "收起参考答案",
+        "ex.expand_all": "全部展开解答",
+        "ex.collapse_all": "全部折叠解答",
+        "ex.progress": "本章练习打卡：{done} / {total}",
+        "ex.mark_done": "标记已掌握",
+        "ex.marked_done": "已掌握 ✓",
+        "code.copy": "复制",
+        "code.copied": "已复制",
+        "code.copy_fail": "复制受限，请手动选中复制",
+        "code.view_source": "原地查看",
+        "source.title": "仓库源码查看器",
+        "source.loading": "正在读取仓库源码…",
+        "source.open_github": "在 GitHub 打开 ↗",
+        "source.file_fallback": "当前以 file:// 协议打开，浏览器禁止本地脚本 fetch 读取源码。请运行 python3 scripts/serve_site.py 后预览，或点击右上角前往 GitHub 查看。",
+        "source.fetch_fail": "未能读取本地源码文件（{status}），请改用 GitHub 原链接查看。",
+        "lightbox.close": "关闭",
+        "lightbox.prev": "上一张",
+        "lightbox.next": "下一张",
+        "lightbox.zoom_in": "放大",
+        "lightbox.zoom_out": "缩小",
+        "lightbox.reset": "重置缩放",
+        "lightbox.open_raw": "新窗口原图 ↗",
+        "lab.expand": "在本页展开 4 麦交互实验室",
+        "lab.collapse": "收起交互实验室",
+        "lab.open_tab": "新窗口打开实验室 ↗",
+        "audio.deck_title": "同步 A/B 音频对比台",
+        "audio.play": "播放",
+        "audio.pause": "暂停",
+        "audio.stop": "停止",
+        "audio.loading": "正在解码同组 WAV…",
+        "audio.view_wave": "波形",
+        "audio.view_spec": "语谱图",
+        "audio.view_both": "双联",
+        "audio.view_plot": "预渲染图",
+        "audio.blind_on": "盲听 A/B",
+        "audio.blind_reveal": "揭晓轨道",
+        "audio.blind_exit": "退出盲听",
+        "audio.blind_pick": "标记更清晰",
+        "audio.blind_picked": "已选为偏好 ★",
+        "audio.loop_off": "区间循环：关",
+        "audio.loop_on": "区间循环：开",
+        "audio.loop_clear": "清除选区",
+        "audio.ch_all": "立体声 / 默认",
+        "audio.ch_mono": "混单 (Mono)",
+        "audio.ch_n": "通道 {n}",
+        "audio.gain_badge": "同组增益 ×{gain}",
+        "audio.raw_toggle": "原文件下载与原生播放器（{n} 条）",
+        "audio.file_fallback": "当前为 file:// 离线模式，浏览器阻止 Web Audio 解码本地 WAV；已回退原生播放器。运行 python3 scripts/serve_site.py 打开 http://127.0.0.1 即可启用 15 ms 无缝切轨、实时语谱图与盲听对比。",
+        "audio.shortcut_hint": "快捷键：1–9 无缝切轨 · 空格 播放/暂停 · 拖拽波形框选循环区间",
+        "audio.blind_banner": "盲听模式已开启：轨道顺序与名称已随机洗牌。切换试听并可标记偏好，完成后点击「揭晓轨道」。",
+        "audio.blind_revealed": "盲听揭晓结果",
+    },
+    "en": {
+        "search.open": "Search",
+        "search.placeholder": "Search sections, equations (5-9), terms (MVDR), figures, audio, or exercises (E05-08)…",
+        "search.empty": "Type keywords to search across the entire book (e.g., 'MVDR diagonal loading' or 'E16-05').",
+        "search.no_results": "No matches found for “{query}”.",
+        "search.loading": "Loading search index…",
+        "search.error": "Failed to load search index (assets/search_index_en.js).",
+        "search.count": "{n} matches",
+        "search.hint": "↑↓ Navigate · Enter Open · Esc Close",
+        "search.cat.all": "All",
+        "search.cat.sec": "Sections",
+        "search.cat.eq": "Equations",
+        "search.cat.term": "Terms",
+        "search.cat.fig": "Figures",
+        "search.cat.aud": "Audio",
+        "search.cat.ex": "Exercises",
+        "toc.title": "On this page",
+        "toc.progress": "Progress {pct}%",
+        "track.label": "Track",
+        "track.core": "Core",
+        "track.standard": "Standard",
+        "track.full": "Full",
+        "track.stub.advanced": "Advanced derivation collapsed ({tier}) · Click to expand",
+        "track.stub.deep": "Deep math & boundary topic collapsed ({tier}) · Click to expand",
+        "track.stub.collapse": "Collapse section",
+        "conv.btn": "Conventions",
+        "conv.title": "Conventions & Sign Guard Drawer",
+        "conv.filter": "Filter rules, symbols, or pitfalls…",
+        "conv.tab.polarity": "Frames & Signs",
+        "conv.tab.rules": "N1–N7 Rules",
+        "conv.tab.tensors": "Tensor Axes",
+        "conv.tab.pitfalls": "NumPy Traps",
+        "conv.goto_appendix": "Open Appendix A full reference →",
+        "glossary.goto_appendix": "See Appendix A entry →",
+        "glossary.aliases": "Aliases",
+        "ex.show_solution": "Show Solution",
+        "ex.hide_solution": "Hide Solution",
+        "ex.expand_all": "Expand All Solutions",
+        "ex.collapse_all": "Collapse All Solutions",
+        "ex.progress": "Chapter exercises completed: {done} / {total}",
+        "ex.mark_done": "Mark done",
+        "ex.marked_done": "Done ✓",
+        "code.copy": "Copy",
+        "code.copied": "Copied",
+        "code.copy_fail": "Copy unavailable; select text manually",
+        "code.view_source": "View code",
+        "source.title": "Repository Source Viewer",
+        "source.loading": "Loading repository source…",
+        "source.open_github": "Open on GitHub ↗",
+        "source.file_fallback": "Opened over file://; browsers block local fetch of source files. Run python3 scripts/serve_site.py for inline viewing, or open on GitHub.",
+        "source.fetch_fail": "Could not load local source ({status}); use the GitHub link instead.",
+        "lightbox.close": "Close",
+        "lightbox.prev": "Previous",
+        "lightbox.next": "Next",
+        "lightbox.zoom_in": "Zoom in",
+        "lightbox.zoom_out": "Zoom out",
+        "lightbox.reset": "Reset zoom",
+        "lightbox.open_raw": "Open full PNG ↗",
+        "lab.expand": "Open 4-Mic Interactive Lab Inline",
+        "lab.collapse": "Collapse Interactive Lab",
+        "lab.open_tab": "Open Lab in New Tab ↗",
+        "audio.deck_title": "Synchronized A/B Audio Compare Deck",
+        "audio.play": "Play",
+        "audio.pause": "Pause",
+        "audio.stop": "Stop",
+        "audio.loading": "Decoding WAV tracks…",
+        "audio.view_wave": "Waveform",
+        "audio.view_spec": "Spectrogram",
+        "audio.view_both": "Split",
+        "audio.view_plot": "Analysis Plot",
+        "audio.blind_on": "Blind A/B",
+        "audio.blind_reveal": "Reveal Tracks",
+        "audio.blind_exit": "Exit Blind",
+        "audio.blind_pick": "Mark Preferred",
+        "audio.blind_picked": "Preferred ★",
+        "audio.loop_off": "Loop Region: Off",
+        "audio.loop_on": "Loop Region: On",
+        "audio.loop_clear": "Clear Loop",
+        "audio.ch_all": "Stereo / Default",
+        "audio.ch_mono": "Downmix Mono",
+        "audio.ch_n": "Channel {n}",
+        "audio.gain_badge": "Common gain ×{gain}",
+        "audio.raw_toggle": "WAV Downloads & Native Players ({n})",
+        "audio.file_fallback": "Running over file:// — browser blocks Web Audio decoding of local WAVs; fell back to native players. Run python3 scripts/serve_site.py to unlock 15 ms seamless A/B switching, live spectrogram, and Blind A/B.",
+        "audio.shortcut_hint": "Keys: 1–9 switch tracks · Space play/pause · Drag canvas to loop region",
+        "audio.blind_banner": "Blind A/B active: tracks shuffled with anonymous labels. Compare and optionally pick a favorite, then click Reveal Tracks.",
+        "audio.blind_revealed": "Blind A/B Reveal",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Pure-stdlib Markdown / Heading / Text Utilities (matching build_site.py)
+# ---------------------------------------------------------------------------
+
+def _shield_math_simple(text: str) -> tuple[str, list[str]]:
+    tokens: list[str] = []
+
+    def hold(match: re.Match[str]) -> str:
+        tokens.append(match.group(0))
+        return f"\u0000M{len(tokens) - 1}\u0000"
+
+    protected = re.sub(r"\$\$[\s\S]*?\$\$|(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)(?<!\\)\$", hold, text)
+    return protected, tokens
+
+
+def _restore_math_simple(text: str, tokens: list[str]) -> str:
+    return re.sub(r"\u0000M(\d+)\u0000", lambda m: tokens[int(m.group(1))], text)
+
+
+def clean_label(text: str) -> str:
+    """Match build_site.clean_label without requiring third-party packages."""
+    try:
+        from scripts.build_site import clean_label as site_clean_label
+        return site_clean_label(text)
+    except Exception:
+        protected, tokens = _shield_math_simple(text)
+        protected = re.sub(r"!\[.*?\]\(.*?\)", "", protected)
+        protected = re.sub(r"[`*_~]", "", protected)
+        protected = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", protected)
+        restored = _restore_math_simple(protected, tokens)
+        return re.sub(r"\s+", " ", restored).strip()
+
+
+def parse_headings_stdlib(md: str) -> list[tuple[int, str]]:
+    """Fallback ATX heading parser skipping fenced code blocks."""
+    try:
+        from scripts.build_site import parse_headings as site_parse_headings
+        return site_parse_headings(md)
+    except Exception:
+        pass
+    heads: list[tuple[int, str]] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for line in md.splitlines():
+        stripped = line.lstrip()
+        if not in_fence:
+            fm = re.match(r"^(`{3,}|~{3,})", stripped)
+            if fm:
+                in_fence = True
+                fence_char = fm.group(1)[0]
+                fence_len = len(fm.group(1))
+                continue
+            hm = re.match(r"^(#{1,4})\s+(.+?)\s*#*\s*$", stripped)
+            if hm:
+                heads.append((len(hm.group(1)), clean_label(hm.group(2))))
+        else:
+            if stripped.startswith(fence_char * fence_len) and stripped.strip() == fence_char * len(stripped.strip()):
+                in_fence = False
+    return heads
+
+
+def heading_anchor(text: str, fallback_index: int) -> str:
+    label = clean_label(re.sub(r"<[^>]+>", "", text))
+    numbered = re.match(r"^(\d+(?:\.\d+)+)(?=\s|$)", label)
+    if numbered:
+        return "sec-" + numbered.group(1).replace(".", "-")
+    if label:
+        token = hashlib.sha1(label.encode("utf-8")).hexdigest()[:10]
+        return f"sec-u-{token}"
+    return f"sec-{fallback_index}"
+
+
+def heading_records(heads: list[tuple[int, str]]) -> list[tuple[int, str, str, str]]:
+    seen: Counter[str] = Counter()
+    records: list[tuple[int, str, str, str]] = []
+    for index, (level, text) in enumerate(heads, 1):
+        base = heading_anchor(text, index)
+        seen[base] += 1
+        primary = base if seen[base] == 1 else f"{base}-{seen[base]}"
+        records.append((level, text, primary, f"sec-{index}"))
+    return records
+
+
+def plain_excerpt(text: str, max_len: int = 160) -> str:
+    """Strip Markdown links/markup while keeping math and readable symbols."""
+    s = re.sub(r"<[^>]+>", " ", text)
+    s = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"[`*_]", "", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) > max_len:
+        s = s[: max_len - 1].rstrip() + "…"
+    return s
+
+
+def strip_tex_for_search(tex: str) -> str:
+    """Turn LaTeX expressions into searchable plain keywords without destroying symbols."""
+    s = re.sub(r"\\tag\{[^}]*\}", " ", tex)
+    s = re.sub(r"\\(?:begin|end)\{[^}]*\}", " ", s)
+    s = re.sub(r"\\(?:mathrm|mathbf|boldsymbol|vec|hat|bar|tilde|operatorname|text|mathcal)\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\[a-zA-Z]+", " ", s)
+    s = re.sub(r"[{}\[\]\\&^_~]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _safe_js_json(obj: object) -> str:
+    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    return (
+        raw.replace("<", r"\u003c")
+        .replace("\u2028", r"\u2028")
+        .replace("\u2029", r"\u2029")
+    )
+
+
+def _pretty_json(obj: object) -> str:
+    return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+
+def _clean_finite(val: object) -> object:
+    if isinstance(val, float):
+        return round(val, 6) if math.isfinite(val) else None
+    if isinstance(val, dict):
+        return {k: _clean_finite(v) for k, v in val.items()}
+    if isinstance(val, list):
+        return [_clean_finite(v) for v in val]
+    return val
+
+
+# ---------------------------------------------------------------------------
+# 1. Audio Index Builder (32+ manifests)
+# ---------------------------------------------------------------------------
+
+def _probe_wav_header(path: Path) -> dict[str, object]:
+    if not path.is_file():
+        return {}
+    try:
+        with wave.open(str(path), "rb") as w:
+            fs = w.getframerate()
+            ch = w.getnchannels()
+            frames = w.getnframes()
+            dur = round(frames / fs, 6) if fs > 0 else 0.0
+            return {
+                "fs": fs,
+                "channels": ch,
+                "samples": frames,
+                "duration_s": dur,
+            }
+    except Exception:
+        return {}
+
+
+def _extract_windows(obj: object, fs: int) -> list[dict[str, object]]:
+    """Extract named analysis/score windows from a manifest or group dict."""
+    windows: list[dict[str, object]] = []
+    if not isinstance(obj, dict) or fs <= 0:
+        return windows
+
+    seen: set[tuple[str, float, float]] = set()
+
+    def add_win(label: str, start_s: float, end_s: float) -> None:
+        s0 = round(float(start_s), 4)
+        s1 = round(float(end_s), 4)
+        if not (math.isfinite(s0) and math.isfinite(s1)) or s1 <= s0:
+            return
+        key = (label, s0, s1)
+        if key not in seen:
+            seen.add(key)
+            windows.append({"label": label, "start_s": s0, "end_s": s1})
+
+    def scan_dict(d: dict[str, object], prefix: str = "") -> None:
+        for k, v in d.items():
+            kl = k.lower()
+            if isinstance(v, dict):
+                if "score_window" in kl or "windows_samples" in kl or kl == "windows":
+                    for wk, wv in v.items():
+                        if isinstance(wv, list) and len(wv) == 2 and all(isinstance(x, (int, float)) for x in wv):
+                            if "sample" in kl or wv[1] > 30:
+                                add_win(wk, wv[0] / fs, wv[1] / fs)
+                            else:
+                                add_win(wk, wv[0], wv[1])
+                elif kl in ("parameters", "pcm_analysis"):
+                    scan_dict(v, prefix)
+            elif isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v):
+                if any(tok in kl for tok in ("window_samples", "interval_samples", "overlap_half_open_samples", "steady_samples")):
+                    name = re.sub(r"_(?:half_open_)?samples$", "", k)
+                    add_win(name, v[0] / fs, v[1] / fs)
+                elif any(tok in kl for tok in ("window_s", "interval_s", "window_sec")):
+                    name = re.sub(r"_(?:s|sec)$", "", k)
+                    add_win(name, v[0], v[1])
+            elif isinstance(v, list) and v and all(isinstance(item, dict) and "start_s" in item and "end_s" in item for item in v):
+                for item in v:
+                    add_win(str(item.get("label") or k), float(item["start_s"]), float(item["end_s"]))
+
+    scan_dict(obj)
+    return windows
+
+
+def _extract_compact_metrics(record: dict[str, object], extra_metrics: dict[str, object] | None = None) -> dict[str, object]:
+    """Keep scalar metrics compact so audio_index stays fast and readable."""
+    out: dict[str, object] = {}
+    skip = {
+        "file", "sha256", "sample_rate_hz", "channels", "samples", "samples_per_channel",
+        "frames", "duration_s", "common_export_gain", "sample_width_bytes", "compression",
+        "group", "chapter", "rms", "peak", "peak_after_gain", "peak_before_gain",
+        "quantization_max_abs_error", "quantization_max_abs_error_bound",
+    }
+    for src in (record, extra_metrics or {}):
+        if not isinstance(src, dict):
+            continue
+        for k, v in src.items():
+            if k in skip or k in out:
+                continue
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                if math.isfinite(float(v)):
+                    out[k] = round(float(v), 5) if isinstance(v, float) else v
+            elif isinstance(v, str) and len(v) <= 64:
+                out[k] = v
+            elif isinstance(v, list) and 1 <= len(v) <= 4 and all(isinstance(x, (int, float)) for x in v):
+                out[k] = [round(float(x), 4) if isinstance(x, float) else x for x in v]
+    return out
+
+
+def build_audio_index(root: Path) -> dict[str, object]:
+    """Scan all 32+ audio MANIFEST.json files and emit normalized site-path metadata."""
+    entries: dict[str, dict[str, object]] = {}
+    manifests_scanned = 0
+
+    for rel_dir, site_prefix, chapter, default_group in AUDIO_MANIFEST_SPECS:
+        folder = root / rel_dir
+        manifest_path = folder / "MANIFEST.json"
+        if not manifest_path.is_file():
+            continue
+        manifests_scanned += 1
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        top_fs = data.get("sample_rate_hz") or data.get("sample_rate") or 0
+        top_gain = (
+            data.get("common_export_gain")
+            if data.get("common_export_gain") is not None
+            else (
+                data.get("common_gain")
+                if data.get("common_gain") is not None
+                else data.get("export_gain")
+            )
+        )
+        top_origin = data.get("origin") or data.get("provenance") or ""
+        top_limits = data.get("limits") or ""
+        top_plot_meta = data.get("plot_meta") or data.get("level_plot")
+
+        # Build lookup of auxiliary per-file metrics if present
+        aux_samples: dict[str, dict[str, object]] = {}
+        if isinstance(data.get("samples"), dict):
+            for sk, sv in data["samples"].items():
+                if isinstance(sv, dict):
+                    fname = sv.get("file") or (f"{sk}.wav" if not sk.endswith(".wav") else sk)
+                    aux_samples[str(fname)] = sv
+
+        def register_file(
+            filename: str,
+            rec: dict[str, object],
+            *,
+            group: str,
+            ch_code: str,
+            wav_disk_path: Path,
+            group_obj: dict[str, object] | None = None,
+        ) -> None:
+            if not filename.endswith(".wav"):
+                return
+            site_path = f"{site_prefix}/{filename}"
+            fs = rec.get("sample_rate_hz") or rec.get("sample_rate") or top_fs or 0
+            channels = rec.get("channels")
+            samples = rec.get("samples") or rec.get("samples_per_channel") or rec.get("frames") or data.get("samples_per_channel") or data.get("samples")
+            duration_s = rec.get("duration_s")
+            if not (fs and channels and samples):
+                probed = _probe_wav_header(wav_disk_path)
+                fs = fs or probed.get("fs", 0)
+                channels = channels or probed.get("channels", 1)
+                samples = samples or probed.get("samples", 0)
+                duration_s = duration_s or probed.get("duration_s", 0.0)
+            if not duration_s and fs and samples:
+                duration_s = round(float(samples) / float(fs), 6)
+
+            gain = rec.get("common_export_gain")
+            if gain is None and isinstance(group_obj, dict):
+                gain = group_obj.get("common_export_gain")
+            if gain is None:
+                gain = top_gain
+
+            rms = rec.get("rms")
+            peak = rec.get("peak") if rec.get("peak") is not None else rec.get("peak_after_gain")
+            win_source = group_obj if isinstance(group_obj, dict) else data
+            windows = _extract_windows(win_source, int(fs or 0))
+            if not windows and isinstance(rec.get("windows"), list):
+                windows = _extract_windows({"windows": rec["windows"]}, int(fs or 0))
+
+            extra_m = aux_samples.get(filename)
+            if isinstance(group_obj, dict):
+                stem = Path(filename).stem
+                for score_key in ("pcm_to_pcm_reference_scores", "float_truth_scores"):
+                    sc = group_obj.get("parameters", {}).get(score_key) if isinstance(group_obj.get("parameters"), dict) else None
+                    if isinstance(sc, dict) and isinstance(sc.get("files"), dict) and stem in sc["files"]:
+                        extra_m = {**(extra_m or {}), **sc["files"][stem]}
+                        break
+
+            metrics = _extract_compact_metrics(rec, extra_m)
+            plot_meta = rec.get("plot_meta")
+            if plot_meta is None and isinstance(top_plot_meta, dict):
+                plot_meta = top_plot_meta
+            if site_prefix == "../assets/readme/cases/locata" and isinstance(plot_meta, dict):
+                # Normalize locata SVG path relative to site root
+                plot_meta = {
+                    **plot_meta,
+                    "image": "../assets/readme/cases/locata/levels.svg",
+                    "image_en": "../assets/readme/cases/locata/levels-en.svg",
+                }
+
+            limits_txt = (group_obj.get("limits") if isinstance(group_obj, dict) else None) or top_limits
+            entries[site_path] = _clean_finite({
+                "path": site_path,
+                "folder": site_prefix,
+                "file": filename,
+                "group": group,
+                "chapter": ch_code,
+                "fs": int(fs or 0),
+                "channels": int(channels or 1),
+                "samples": int(samples or 0),
+                "duration_s": round(float(duration_s or 0.0), 4),
+                "gain": gain,
+                "rms": rms,
+                "peak": peak,
+                "windows": windows,
+                "metrics": metrics,
+                "plot_meta": plot_meta,
+                "origin": str(top_origin)[:200] if top_origin else "",
+                "limits": str(limits_txt)[:280] if limits_txt else "",
+            })
+
+        files_field = data.get("files")
+        if isinstance(files_field, list):
+            groups_map = data.get("groups") if isinstance(data.get("groups"), dict) else {}
+            for rec in files_field:
+                if not isinstance(rec, dict) or not rec.get("file"):
+                    continue
+                fname = str(rec["file"])
+                grp = str(rec.get("group") or rec.get("case") or default_group)
+                ch_code = str(rec.get("chapter") or MAIN_AUDIO_GROUP_CHAPTER.get(grp, chapter))
+                if site_prefix == "audio":
+                    wav_disk = root / "codes" / "chapters" / ch_code / "audio" / fname
+                else:
+                    wav_disk = folder / fname
+                grp_obj = groups_map.get(grp) if isinstance(groups_map, dict) else None
+                register_file(fname, rec, group=grp, ch_code=ch_code, wav_disk_path=wav_disk, group_obj=grp_obj)
+        elif isinstance(files_field, dict):
+            for fname, rec in files_field.items():
+                if not isinstance(rec, dict):
+                    continue
+                register_file(str(fname), rec, group=default_group, ch_code=chapter, wav_disk_path=folder / str(fname))
+        elif isinstance(data.get("measurements"), dict):
+            # e.g. ch05/binaural_beamforming_audio/MANIFEST.json
+            for mk, rec in data["measurements"].items():
+                if isinstance(rec, dict) and rec.get("file"):
+                    fname = str(rec["file"])
+                    register_file(fname, rec, group=default_group, ch_code=chapter, wav_disk_path=folder / fname)
+        elif isinstance(data.get("files_sha256"), dict):
+            # e.g. assets/readme/cases/locata/MANIFEST.json
+            for fname in data["files_sha256"]:
+                if str(fname).endswith(".wav"):
+                    register_file(str(fname), {}, group=default_group, ch_code=chapter, wav_disk_path=folder / str(fname))
+        elif isinstance(data.get("cases"), list):
+            # Future extensibility: real_audio_clinic style
+            for case in data["cases"]:
+                if not isinstance(case, dict):
+                    continue
+                grp = str(case.get("id") or case.get("group") or default_group)
+                for rec in case.get("tracks", case.get("files", [])):
+                    if isinstance(rec, dict) and rec.get("file"):
+                        fname = str(rec["file"])
+                        register_file(fname, rec, group=grp, ch_code=chapter, wav_disk_path=folder / fname, group_obj=case)
+
+    return {
+        "version": 1,
+        "manifest_count": manifests_scanned,
+        "count": len(entries),
+        "items": entries,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 2. Glossary & Conventions Parser (Appendix A §16.1–§16.3)
+# ---------------------------------------------------------------------------
+
+def _split_md_row(line: str) -> list[str]:
+    """Split a Markdown table row on unescaped `|` while preserving `\\|` inside math."""
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith(r"\|"):
+        s = s[:-1]
+    cells: list[str] = []
+    buf: list[str] = []
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n and s[i + 1] == "|":
+            buf.append(r"\|")
+            i += 2
+            continue
+        if ch == "|":
+            cells.append("".join(buf).strip())
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    cells.append("".join(buf).strip())
+    return cells
+
+
+def _parse_md_table(lines: list[str]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for line in lines:
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cells = _split_md_row(s)
+        if all(re.fullmatch(r":?-{2,}:?", c.replace(" ", "")) for c in cells if c != ""):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def _extract_aliases(term_raw: str, lang: str) -> list[str]:
+    """Extract clean canonical terms and acronyms for matching and search."""
+    aliases: list[str] = []
+    seen: set[str] = set()
+
+    def add(tok: str) -> None:
+        t = re.sub(r"\s+", " ", tok).strip(" ,，；;：:()（）`")
+        if not t or len(t) < 2:
+            return
+        # Skip raw LaTeX-only tokens
+        if t.startswith("$") and t.endswith("$"):
+            return
+        key = t.lower()
+        if key not in seen:
+            seen.add(key)
+            aliases.append(t)
+
+    cleaned = re.sub(r"\$[^$]*\$", "", term_raw).strip()
+    # Extract parenthetical acronyms or full names
+    for m in re.finditer(r"[（(]([^）)]+)[）)]", cleaned):
+        inner = m.group(1)
+        for part in re.split(r"[,，、/]|(?:\s+and\s+)|(?:与)", inner):
+            p = part.strip()
+            if p:
+                add(p)
+    outside = re.sub(r"[（(][^）)]*[）)]", "", cleaned).strip()
+    for part in re.split(r"\s*/\s*|\s+与\s+|\s+and\s+|、", outside):
+        p = part.strip()
+        if p:
+            add(p)
+    # Also scan uppercase / mixed technical acronyms inside raw text
+    for m in re.finditer(r"\b(?:[A-Z]{2,}[0-9A-Za-z-]*|[a-z]{1,3}[A-Z]{2,}[A-Za-z-]*)\b", term_raw):
+        ac = m.group(0)
+        if ac not in {"II", "III", "IV", "Hz", "Pa"}:
+            add(ac)
+    return aliases
+
+
+def _extract_md_links(text: str) -> list[dict[str, str]]:
+    links: list[dict[str, str]] = []
+    for m in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", text):
+        label, href = m.group(1), m.group(2)
+        if href.startswith("http"):
+            continue
+        href = re.sub(r"\.md(#|$)", r".html\1", href)
+        links.append({"label": clean_label(label), "href": href})
+    return links
+
+
+def build_glossary(root: Path, lang: str) -> dict[str, object]:
+    """Parse Appendix A (16_appendix-symbols-math.md) for rules, symbols, terms, and conventions."""
+    src_dir = root / ("chapters" if lang == "zh" else "chapters_en")
+    app_path = src_dir / "16_appendix-symbols-math.md"
+    md = app_path.read_text(encoding="utf-8")
+
+    sec_16_1_start = md.index("### 16.1")
+    sec_16_2_start = md.index("### 16.2")
+    sec_16_3_start = md.index("### 16.3")
+    sec_16_4_start = md.index("### 16.4")
+
+    s161 = md[sec_16_1_start:sec_16_2_start]
+    s162 = md[sec_16_2_start:sec_16_3_start]
+    s163 = md[sec_16_3_start:sec_16_4_start]
+
+    # Parse tables in §16.1: [0] N1-N7 rules, [1] STFT tensor axes, [2] Symbols table
+    def split_tables(block: str) -> list[list[list[str]]]:
+        tables: list[list[list[str]]] = []
+        buf: list[str] = []
+        for line in block.splitlines():
+            if line.strip().startswith("|"):
+                buf.append(line)
+            else:
+                if buf:
+                    parsed = _parse_md_table(buf)
+                    if len(parsed) >= 2:
+                        tables.append(parsed)
+                    buf = []
+        if buf:
+            parsed = _parse_md_table(buf)
+            if len(parsed) >= 2:
+                tables.append(parsed)
+        return tables
+
+    s161_tables = split_tables(s161)
+
+    rules: list[dict[str, str]] = []
+    tensors: list[dict[str, str]] = []
+    symbols: list[dict[str, str]] = []
+
+    for tbl in s161_tables:
+        hdr = " ".join(tbl[0]).lower()
+        body = tbl[1:]
+        if len(tbl[0]) == 3 and ("规范" in hdr or "rule" in hdr):
+            for row in body:
+                if len(row) >= 3:
+                    rid_m = re.search(r"(N\d)", row[0])
+                    rid = rid_m.group(1) if rid_m else clean_label(row[0])
+                    rules.append({
+                        "id": rid,
+                        "title": clean_label(row[0]),
+                        "rule": row[1],
+                        "note": row[2],
+                        "anchor": "16_appendix-symbols-math.html#sec-16-1",
+                    })
+        elif len(tbl[0]) == 4 and "stft" in hdr:
+            for row in body:
+                if len(row) >= 4:
+                    tensors.append({
+                        "notation": row[0],
+                        "math_order": row[1],
+                        "code_shape": row[2],
+                        "scope": row[3],
+                    })
+        elif len(tbl[0]) == 2 and ("符号" in hdr or "symbol" in hdr):
+            for row in body:
+                if len(row) >= 2:
+                    symbols.append({
+                        "symbol": row[0],
+                        "plain": strip_tex_for_search(clean_label(row[0])),
+                        "meaning": row[1],
+                        "summary": plain_excerpt(row[1], 140),
+                        "anchor": "16_appendix-symbols-math.html#sec-16-1",
+                    })
+
+    # Parse §16.2 seven-category glossary
+    terms: list[dict[str, object]] = []
+    categories: list[str] = []
+    cur_cat = ""
+    cat_blocks = re.split(r"(?m)^####\s+(.+)$", s162)
+    # cat_blocks: [intro, cat1, body1, cat2, body2, ...]
+    term_idx = 0
+    for i in range(1, len(cat_blocks), 2):
+        cur_cat = clean_label(cat_blocks[i])
+        categories.append(cur_cat)
+        body_text = cat_blocks[i + 1] if i + 1 < len(cat_blocks) else ""
+        for tbl in split_tables(body_text):
+            for row in tbl[1:]:
+                if len(row) < 2:
+                    continue
+                term_idx += 1
+                raw_term, raw_desc = row[0], row[1]
+                aliases = _extract_aliases(raw_term, lang)
+                # Ensure concise display title
+                display = clean_label(raw_term)
+                terms.append({
+                    "id": f"term-{term_idx:03d}",
+                    "term": display,
+                    "raw_term": raw_term,
+                    "aliases": aliases,
+                    "category": cur_cat,
+                    "summary": plain_excerpt(raw_desc, 160),
+                    "full": raw_desc,
+                    "links": _extract_md_links(raw_desc)[:4],
+                    "anchor": "16_appendix-symbols-math.html#sec-16-2",
+                })
+
+    # Supplement key cross-chapter acronyms from Appendix A §16.1 so hover popovers cover every core term
+    existing_alias_upper = {
+        str(a).upper()
+        for item in terms
+        for a in (item.get("aliases") or [])
+    }
+    for item in terms:
+        raw_up = str(item.get("raw_term", "")).upper()
+        if "FOA" in raw_up and "HOA" not in existing_alias_upper:
+            item["aliases"].append("HOA")  # type: ignore[union-attr]
+            existing_alias_upper.add("HOA")
+
+    supplement_defs = (
+        [
+            ("GSC（广义旁瓣相消器）", ["GSC", "广义旁瓣相消器"], categories[3] if len(categories) > 3 else "", "将线性约束波束分解为固定无失真支路与阻塞矩阵 B 引导的自适应旁瓣相消支路，满足 B^H a(θ_0) = 0（§5.6、§16.1）。", "05_beamforming.html#sec-5-6"),
+            ("LCMV（线性约束最小方差波束形成器）", ["LCMV", "线性约束最小方差"], categories[3] if len(categories) > 3 else "", "在多组线性约束 C^H w = f 下最小化输出噪声方差的自适应波束形成器；约束自由度消耗与共轭口径见 §5.5、§16.1。", "05_beamforming.html#sec-5-5"),
+            ("BSS（盲源分离）", ["BSS", "盲源分离"], categories[2] if len(categories) > 2 else "", "在未知混合信道与源信号先验条件下，从多通道混合观测中分离各独立声源的方法族（含 ICA、IVA、AuxIVA、ILRMA、MNMF，见 §8.1～§8.3）。", "08_speech-separation.html#sec-8-1"),
+        ]
+        if lang == "zh"
+        else [
+            ("GSC (Generalized Sidelobe Canceller)", ["GSC", "Generalized Sidelobe Canceller"], categories[3] if len(categories) > 3 else "", "Decomposes linearly constrained beamforming into a fixed distortionless branch and an adaptive sidelobe-cancelling branch behind blocking matrix B with B^H a(θ_0) = 0 (§5.6, §16.1).", "05_beamforming.html#sec-5-6"),
+            ("LCMV (Linearly Constrained Minimum Variance)", ["LCMV", "Linearly Constrained Minimum Variance"], categories[3] if len(categories) > 3 else "", "Adaptive beamformer minimizing output noise variance subject to linear constraints C^H w = f; see §5.5 and §16.1 for conjugation and DOF limits.", "05_beamforming.html#sec-5-5"),
+            ("BSS (Blind Source Separation)", ["BSS", "Blind Source Separation"], categories[2] if len(categories) > 2 else "", "Family of methods recovering individual sources from multichannel mixtures without known mixing channels (ICA, IVA, AuxIVA, ILRMA, MNMF; §8.1–§8.3).", "08_speech-separation.html#sec-8-1"),
+        ]
+    )
+    for display_name, sup_aliases, sup_cat, sup_desc, sup_anchor in supplement_defs:
+        if any(a.upper() in existing_alias_upper for a in sup_aliases[:1]):
+            continue
+        term_idx += 1
+        terms.append({
+            "id": f"term-{term_idx:03d}",
+            "term": display_name,
+            "raw_term": display_name,
+            "aliases": sup_aliases,
+            "category": sup_cat,
+            "summary": sup_desc,
+            "full": sup_desc,
+            "links": [{"label": "§16.1", "href": "16_appendix-symbols-math.html#sec-16-1"}],
+            "anchor": sup_anchor,
+        })
+        for a in sup_aliases:
+            existing_alias_upper.add(a.upper())
+
+    # Parse §16.3.4 NumPy/SciPy numerical pitfalls table
+    pitfalls: list[dict[str, str]] = []
+    s163_tables = split_tables(s163)
+    if s163_tables:
+        for row in s163_tables[-1][1:]:
+            if len(row) >= 3:
+                pitfalls.append({
+                    "api": row[0],
+                    "trap": row[1],
+                    "fix": row[2],
+                    "ref": row[3] if len(row) > 3 else "",
+                })
+
+    # Polarity & coordinate frame cards for the Conventions Guard Drawer (Tab 1)
+    if lang == "zh":
+        polarity_cards = [
+            {
+                "title": "傅里叶核与时延相位极性",
+                "formula": "e^{-j 2π f t}  ⇒  x(t - τ) ↔ X(f) · e^{-j 2π f τ}",
+                "detail": "全书统一前向傅里叶核 e^{-j2πft}；远场导向分量 a_m = e^{-j2πfτ_{m1}} = e^{+j2πf(r_m-r_1)^T u / c}。符号反了会导致 DOA 镜像翻转或波束背向指向。",
+                "anchor": "16_appendix-symbols-math.html#sec-16-1",
+            },
+            {
+                "title": "平面阵坐标系（默认参考系）",
+                "formula": "麦1=(0,0), 麦2∈+x, 0°=+y(正横), +θ 顺时针朝 +x",
+                "detail": "单位向量 u 指向声源，波传播方向为 -u；端射方向为 ±90°。与球谐坐标换算：α = π/2 - θ，余纬 ϑ = π/2 - φ_el。",
+                "anchor": "01_problem-definition.html#sec-1-2",
+            },
+            {
+                "title": "AmbiX / FOA 坐标系与 ACN 序",
+                "formula": "+x 正前, +y 正左, +z 正上; ACN = [W, Y, Z, X]^T",
+                "detail": "水平方位角从 +x 逆时针转向 +y（与本书平面阵顺时针方向相反），仰角朝 +z 为正；注意区分直觉序 WXYZ 与标准 ACN 序 WYZX。",
+                "anchor": "14_spatial-wearable-arrays.html#sec-14-2",
+            },
+            {
+                "title": "TDOA / ITD / ILD 正负号口径",
+                "formula": "τ_{ij} = t_i - t_j; ITD = t_L - t_R; ILD = L_R - L_L (dB)",
+                "detail": "右偏声源（+θ）先到右耳后到左耳，故 ITD > 0 且 ILD > 0。互相关 R_{12}[q] = Σ x_1[n] x_2^*[n-q] 对第二路取共轭，第 1 路晚到时主峰在正滞后 +q。",
+                "anchor": "16_appendix-symbols-math.html#sec-16-3-2",
+            },
+            {
+                "title": "LCMV 共轭约束与对角加载",
+                "formula": "C^H w = f (f_k = g_k^*);  R + ε I  vs  R + α_dl (tr R / M) I",
+                "detail": "期望响应 g_k = w^H c_k 须取共轭填入 f_k = g_k^*；相对加载 α_dl 无量纲且缩放不变，绝对加载 ε 与协方差同量纲。",
+                "anchor": "16_appendix-symbols-math.html#sec-16-3-2",
+            },
+        ]
+    else:
+        polarity_cards = [
+            {
+                "title": "Fourier Kernel & Delay Phase Sign",
+                "formula": "e^{-j 2π f t}  ⇒  x(t - τ) ↔ X(f) · e^{-j 2π f τ}",
+                "detail": "Forward kernel is e^{-j2πft} globally; far-field steering a_m = e^{-j2πfτ_{m1}} = e^{+j2πf(r_m-r_1)^T u / c}. Flipping this sign mirrors DOA estimates.",
+                "anchor": "16_appendix-symbols-math.html#sec-16-1",
+            },
+            {
+                "title": "Default Planar Array Frame",
+                "formula": "Mic 1=(0,0), Mic 2∈+x, 0°=+y (broadside), +θ CW toward +x",
+                "detail": "Unit vector u points toward the source; wave propagates along -u; endfire is ±90°. Convert to spherical harmonics via α = π/2 - θ, ϑ = π/2 - φ_el.",
+                "anchor": "01_problem-definition.html#sec-1-2",
+            },
+            {
+                "title": "AmbiX / FOA Frame & ACN Order",
+                "formula": "+x front, +y left, +z up; ACN = [W, Y, Z, X]^T",
+                "detail": "Azimuth runs counterclockwise from +x to +y (opposite to the planar frame), elevation positive upward. Never mix WXYZ order with standard ACN WYZX.",
+                "anchor": "14_spatial-wearable-arrays.html#sec-14-2",
+            },
+            {
+                "title": "TDOA / ITD / ILD Sign Conventions",
+                "formula": "τ_{ij} = t_i - t_j; ITD = t_L - t_R; ILD = L_R - L_L (dB)",
+                "detail": "A right-side source (+θ) reaches the right ear first: ITD > 0 and ILD > 0. Cross-correlation R_{12}[q] = Σ x_1[n] x_2^*[n-q] conjugates the second channel.",
+                "anchor": "16_appendix-symbols-math.html#sec-16-3-2",
+            },
+            {
+                "title": "LCMV Conjugation & Diagonal Loading",
+                "formula": "C^H w = f (f_k = g_k^*);  R + ε I  vs  R + α_dl (tr R / M) I",
+                "detail": "Desired response g_k = w^H c_k enters as f_k = g_k^*. Relative loading α_dl is dimensionless and scale-invariant; absolute loading ε carries covariance units.",
+                "anchor": "16_appendix-symbols-math.html#sec-16-3-2",
+            },
+        ]
+
+    return {
+        "lang": lang,
+        "version": 1,
+        "categories": categories,
+        "rules": rules,
+        "symbols": symbols,
+        "terms": terms,
+        "conventions": {
+            "polarity": polarity_cards,
+            "rules": rules,
+            "tensors": tensors,
+            "pitfalls": pitfalls,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3. Search Index Builder (6 entity types: sec, eq, term, fig, aud, ex)
+# ---------------------------------------------------------------------------
+
+def _iter_pages(root: Path, lang: str) -> list[tuple[Path, str, str, bool]]:
+    """Return list of (md_path, site_rel_html, chapter_label, is_research)."""
+    src_dir = root / ("chapters" if lang == "zh" else "chapters_en")
+    res_dir = root / "codes" / "chapters" / "ch00" / ("research" if lang == "zh" else "research_en")
+    chapters = CHAPTERS_ZH if lang == "zh" else CHAPTERS_EN
+    research = RESEARCH_ZH if lang == "zh" else RESEARCH_EN
+    home_label = "导读与导航（首页）" if lang == "zh" else "Course Overview (Home)"
+
+    pages: list[tuple[Path, str, str, bool]] = [
+        (src_dir / HOME_FNAME, "index.html", home_label, False)
+    ]
+    for fname, label in chapters:
+        pages.append((src_dir / fname, fname.replace(".md", ".html"), label, False))
+    for fname, label in research:
+        html_name = "research/index.html" if fname == "README.md" else "research/" + fname.replace(".md", ".html")
+        pages.append((res_dir / fname, html_name, label, True))
+    return pages
+
+
+def _nearest_heading(pos: int, heading_spans: list[tuple[int, str, str]]) -> tuple[str, str]:
+    best_id, best_title = "", ""
+    for hpos, hid, htitle in heading_spans:
+        if hpos <= pos:
+            best_id, best_title = hid, htitle
+        else:
+            break
+    return best_id, best_title
+
+
+def _locate_headings_in_md(md: str, records: list[tuple[int, str, str, str]]) -> list[tuple[int, str, str]]:
+    """Map each parsed heading record to its character offset in Markdown."""
+    spans: list[tuple[int, str, str]] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    rec_idx = 0
+    offset = 0
+    for line in md.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if not in_fence:
+            fm = re.match(r"^(`{3,}|~{3,})", stripped)
+            if fm:
+                in_fence = True
+                fence_char = fm.group(1)[0]
+                fence_len = len(fm.group(1))
+            elif re.match(r"^#{1,4}\s+", stripped) and rec_idx < len(records):
+                _lvl, text, primary, _legacy = records[rec_idx]
+                spans.append((offset, primary, text))
+                rec_idx += 1
+        else:
+            if stripped.startswith(fence_char * fence_len) and stripped.strip() == fence_char * len(stripped.strip()):
+                in_fence = False
+        offset += len(line)
+    return spans
+
+
+def _normalize_md_audio_href(href: str) -> str | None:
+    """Resolve Markdown audio link to normalized site path matching audio_index."""
+    path = href.split("#")[0].split("?")[0]
+    if not path.endswith(".wav"):
+        return None
+    name = Path(path).name
+    if name == "demand_nriver_16ch_10s.wav":
+        return "real_audio/" + name
+    # Match ../codes/chapters/<ch>/<folder>/<file>.wav
+    m = re.search(r"codes/chapters/[^/]+/([^/]+)/([a-z0-9_]+\.wav)$", path)
+    if m:
+        folder, fname = m.group(1), m.group(2)
+        if folder == "audio":
+            return f"audio/{fname}"
+        return f"{folder}/{fname}"
+    m2 = re.search(r"assets/readme/cases/locata/([a-z0-9_]+\.wav)$", path)
+    if m2:
+        return f"../assets/readme/cases/locata/{m2.group(1)}"
+    m3 = re.search(r"assets/real_audio_clinic/([a-z0-9_./-]+\.wav)$", path)
+    if m3:
+        return f"../assets/real_audio_clinic/{m3.group(1)}"
+    return None
+
+
+def build_search_index(
+    root: Path,
+    lang: str,
+    glossary: dict[str, object],
+    audio_index: dict[str, object],
+) -> dict[str, object]:
+    items: list[dict[str, object]] = []
+    seen_figs: set[tuple[str, str]] = set()
+    seen_auds: set[tuple[str, str]] = set()
+    audio_lookup: dict[str, dict[str, object]] = audio_index.get("items", {})  # type: ignore[assignment]
+    pages = _iter_pages(root, lang)
+
+    for md_path, html_url, ch_label, is_research in pages:
+        if not md_path.is_file():
+            continue
+        md = md_path.read_text(encoding="utf-8")
+        heads = parse_headings_stdlib(md)
+        records = heading_records(heads)
+        h_spans = _locate_headings_in_md(md, records)
+
+        # 1. Sections (sec)
+        for lvl, text, primary, _legacy in records:
+            items.append({
+                "t": "sec",
+                "id": f"{html_url}#{primary}",
+                "title": text,
+                "sub": ch_label,
+                "url": f"{html_url}#{primary}",
+                "kw": f"h{lvl} {strip_tex_for_search(text)}",
+                "ch": ch_label,
+            })
+
+        # 2. Numbered display equations (eq) - chapter pages only (matches build_site.py)
+        if not is_research:
+            for m in re.finditer(r"\$\$([\s\S]*?)\$\$", md):
+                formula = m.group(1)
+                tag_m = re.search(r"\\tag\{(\d+-\d+)\}", formula)
+                if not tag_m:
+                    continue
+                eq_num = tag_m.group(1)
+                hid, htitle = _nearest_heading(m.start(), h_spans)
+                # Preceding context paragraph
+                before = md[max(0, m.start() - 260): m.start()].strip().splitlines()
+                ctx = ""
+                for line in reversed(before):
+                    ls = line.strip()
+                    if ls and not ls.startswith(("#", "<a ", "|", "```", "$$")):
+                        ctx = plain_excerpt(ls, 110)
+                        break
+                eq_label = f"式 ({eq_num})" if lang == "zh" else f"Eq. ({eq_num})"
+                title = f"{eq_label} · {htitle}" if htitle else eq_label
+                items.append({
+                    "t": "eq",
+                    "id": f"eq-{eq_num}",
+                    "title": title,
+                    "sub": ctx or strip_tex_for_search(formula)[:120],
+                    "url": f"{html_url}#eq-{eq_num}",
+                    "kw": f"{eq_num} ({eq_num}) eq-{eq_num} {strip_tex_for_search(formula)[:160]}",
+                    "ch": ch_label,
+                })
+
+        # 3. Figures (fig)
+        for m in re.finditer(r"!\[([^\]]+)\]\(([^)]+\.png)\)", md):
+            alt, src = clean_label(m.group(1)), m.group(2)
+            fname = Path(src.split("?")[0]).name
+            key = (html_url, fname)
+            if key in seen_figs:
+                continue
+            seen_figs.add(key)
+            hid, htitle = _nearest_heading(m.start(), h_spans)
+            fig_m = re.search(r"fig(\d+)", fname, re.I)
+            fig_num = fig_m.group(1) if fig_m else ""
+            url = f"{html_url}#{hid}" if hid else html_url
+            items.append({
+                "t": "fig",
+                "id": f"fig-{fig_num}" if fig_num else fname,
+                "title": alt,
+                "sub": f"{htitle} · {fname}" if htitle else fname,
+                "url": url,
+                "kw": f"{fname} fig{fig_num} 图{fig_num} figure {fig_num}",
+                "ch": ch_label,
+            })
+
+        # 4. Audio samples linked in pages (aud)
+        for m in re.finditer(r"\[([^\]]+)\]\(([^)]+\.wav)\)", md):
+            label, href = clean_label(m.group(1)), m.group(2)
+            norm = _normalize_md_audio_href(href)
+            if not norm:
+                continue
+            key = (html_url, norm)
+            if key in seen_auds:
+                continue
+            seen_auds.add(key)
+            hid, htitle = _nearest_heading(m.start(), h_spans)
+            meta = audio_lookup.get(norm, {})
+            fs = meta.get("fs")
+            ch_n = meta.get("channels")
+            dur = meta.get("duration_s")
+            grp = meta.get("group", "")
+            spec_bits = []
+            if fs:
+                spec_bits.append(f"{fs} Hz")
+            if ch_n:
+                spec_bits.append(f"{ch_n}ch")
+            if dur:
+                spec_bits.append(f"{dur:.2f}s")
+            spec = " · ".join(spec_bits)
+            sub_parts = [p for p in (htitle, Path(norm).name, spec) if p]
+            items.append({
+                "t": "aud",
+                "id": norm,
+                "title": label or Path(norm).name,
+                "sub": " · ".join(sub_parts),
+                "url": f"{html_url}#{hid}" if hid else html_url,
+                "kw": f"{norm} {Path(norm).name} {grp} wav audio 音频",
+                "ch": ch_label,
+            })
+
+        # 5. Exercises (ex) - all 360 anchored exercises <a id="eXX-YY">
+        if not is_research:
+            for m in re.finditer(r'<a\s+id="(e\d{2}-\d{2})"[^>]*>\s*</a>', md):
+                ex_anchor = m.group(1)
+                ex_code = ex_anchor.upper()
+                tail = md[m.end(): m.end() + 900]
+                lines = [ln.strip() for ln in tail.splitlines() if ln.strip()]
+                title_line = ""
+                first_sent = ""
+                for ln in lines:
+                    if ln.startswith("<a ") or ln.startswith("<!--"):
+                        continue
+                    if not title_line:
+                        title_line = clean_label(re.sub(r"^#{1,6}\s+", "", ln))
+                    else:
+                        if ln.startswith(("#", "```", "|")):
+                            continue
+                        first_sent = plain_excerpt(ln, 130)
+                        break
+                if ex_code not in title_line.upper():
+                    title_line = f"{ex_code} · {title_line}" if title_line else ex_code
+                items.append({
+                    "t": "ex",
+                    "id": ex_anchor,
+                    "title": title_line,
+                    "sub": first_sent or ch_label,
+                    "url": f"{html_url}#{ex_anchor}",
+                    "kw": f"{ex_code} {ex_anchor} {strip_tex_for_search(title_line)}",
+                    "ch": ch_label,
+                })
+
+    # Also ensure any audio files in audio_index not linked on chapter pages (e.g. LOCATA on home) are searchable
+    linked_norms = {it["id"] for it in items if it["t"] == "aud"}
+    for norm, meta in audio_lookup.items():
+        if norm in linked_norms:
+            continue
+        ch_code = str(meta.get("chapter") or "")
+        url = "index.html#demo-listening" if ch_code == "home" else "research/05_exercises_and_audio.html"
+        items.append({
+            "t": "aud",
+            "id": norm,
+            "title": str(meta.get("file", norm)),
+            "sub": f"{meta.get('group', '')} · {meta.get('fs', '')} Hz · {meta.get('channels', '')}ch · {meta.get('duration_s', '')}s",
+            "url": url,
+            "kw": f"{norm} {meta.get('group', '')} wav audio",
+            "ch": ch_code,
+        })
+
+    # 6. Terms, Symbols & Rules from Appendix A (term)
+    app_ch = CHAPTERS_ZH[17][1] if lang == "zh" else CHAPTERS_EN[17][1]
+    for rule in glossary.get("rules", []):  # type: ignore[union-attr]
+        items.append({
+            "t": "term",
+            "id": f"rule-{rule['id']}",
+            "title": rule["title"],
+            "sub": plain_excerpt(rule["rule"], 130),
+            "url": rule["anchor"],
+            "kw": f"{rule['id']} {strip_tex_for_search(rule['rule'])}",
+            "ch": app_ch,
+        })
+    for sym in glossary.get("symbols", []):  # type: ignore[union-attr]
+        items.append({
+            "t": "term",
+            "id": f"sym-{hashlib.sha1(sym['symbol'].encode('utf-8')).hexdigest()[:8]}",
+            "title": clean_label(sym["symbol"]),
+            "sub": sym["summary"],
+            "url": sym["anchor"],
+            "kw": f"{sym['plain']} {strip_tex_for_search(sym['meaning'])[:80]}",
+            "ch": app_ch,
+        })
+    for term in glossary.get("terms", []):  # type: ignore[union-attr]
+        aliases = term.get("aliases") or []
+        items.append({
+            "t": "term",
+            "id": term["id"],
+            "title": term["term"],
+            "sub": term["summary"],
+            "url": term["anchor"],
+            "kw": " ".join(aliases) + " " + str(term.get("category", "")),
+            "ch": app_ch,
+        })
+
+    counts = dict(Counter(item["t"] for item in items))
+    return {
+        "lang": lang,
+        "version": 1,
+        "counts": counts,
+        "total": len(items),
+        "items": items,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 4. i18n Loader & Bundler
+# ---------------------------------------------------------------------------
+
+def load_i18n(root: Path, lang: str) -> dict[str, object]:
+    """Load scripts/i18n/{lang}.json (preserving nested namespaces) merged with flat fallback keys."""
+    merged: dict[str, object] = dict(DEFAULT_I18N[lang])
+    custom_path = root / "scripts" / "i18n" / f"{lang}.json"
+    if custom_path.is_file():
+        custom = json.loads(custom_path.read_text(encoding="utf-8"))
+        if isinstance(custom, dict):
+            for k, v in custom.items():
+                merged[k] = v
+    return merged
+
+
+# ---------------------------------------------------------------------------
+# Public Orchestrator
+# ---------------------------------------------------------------------------
+
+def _atomic_write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(content)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def build_all_site_data(
+    root: Path | str = ROOT,
+    *,
+    out_zh: Path | None = None,
+    out_en: Path | None = None,
+    dry_run: bool = False,
+    check: bool = False,
+) -> dict[str, object]:
+    """Generate all 4 data outputs for Chinese and English static sites.
+
+    Returns a summary dictionary with entity counts and generated file paths.
+    """
+    root = Path(root).resolve()
+    dest_zh = Path(out_zh) if out_zh is not None else root / "site" / "assets"
+    dest_en = Path(out_en) if out_en is not None else root / "site_en" / "assets"
+
+    audio_idx = build_audio_index(root)
+    glossary_zh = build_glossary(root, "zh")
+    glossary_en = build_glossary(root, "en")
+    search_zh = build_search_index(root, "zh", glossary_zh, audio_idx)
+    search_en = build_search_index(root, "en", glossary_en, audio_idx)
+    i18n_zh = load_i18n(root, "zh")
+    i18n_en = load_i18n(root, "en")
+
+    audio_json = _pretty_json(audio_idx)
+    audio_js = f"window.__MASP_AUDIO_INDEX__={_safe_js_json(audio_idx)};\n"
+
+    payloads: dict[Path, str] = {
+        dest_zh / "search_index_zh.json": _pretty_json(search_zh),
+        dest_zh / "search_index_zh.js": f"window.__MASP_SEARCH_INDEX__={_safe_js_json(search_zh)};\n",
+        dest_zh / "glossary_zh.json": _pretty_json(glossary_zh),
+        dest_zh / "glossary_zh.js": f"window.__MASP_GLOSSARY__={_safe_js_json(glossary_zh)};\n",
+        dest_zh / "audio_index.json": audio_json,
+        dest_zh / "audio_index.js": audio_js,
+        dest_zh / "i18n_zh.js": f"window.__MASP_I18N__={_safe_js_json(i18n_zh)};\n",
+        dest_en / "search_index_en.json": _pretty_json(search_en),
+        dest_en / "search_index_en.js": f"window.__MASP_SEARCH_INDEX__={_safe_js_json(search_en)};\n",
+        dest_en / "glossary_en.json": _pretty_json(glossary_en),
+        dest_en / "glossary_en.js": f"window.__MASP_GLOSSARY__={_safe_js_json(glossary_en)};\n",
+        dest_en / "audio_index.json": audio_json,
+        dest_en / "audio_index.js": audio_js,
+        dest_en / "i18n_en.js": f"window.__MASP_I18N__={_safe_js_json(i18n_en)};\n",
+    }
+
+    mismatches: list[str] = []
+    if check:
+        for path, expected_content in payloads.items():
+            if not path.is_file():
+                mismatches.append(f"missing: {path}")
+            elif path.read_text(encoding="utf-8") != expected_content:
+                mismatches.append(f"stale: {path}")
+        if mismatches:
+            raise ValueError("站点数据资产与当前源不一致：\n" + "\n".join(mismatches))
+    elif not dry_run:
+        for path, content in payloads.items():
+            _atomic_write(path, content)
+
+    return {
+        "dry_run": dry_run,
+        "check": check,
+        "audio": {
+            "manifests": audio_idx["manifest_count"],
+            "tracks": audio_idx["count"],
+        },
+        "glossary": {
+            "zh": {
+                "categories": len(glossary_zh["categories"]),  # type: ignore[arg-type]
+                "rules": len(glossary_zh["rules"]),  # type: ignore[arg-type]
+                "symbols": len(glossary_zh["symbols"]),  # type: ignore[arg-type]
+                "terms": len(glossary_zh["terms"]),  # type: ignore[arg-type]
+            },
+            "en": {
+                "categories": len(glossary_en["categories"]),  # type: ignore[arg-type]
+                "rules": len(glossary_en["rules"]),  # type: ignore[arg-type]
+                "symbols": len(glossary_en["symbols"]),  # type: ignore[arg-type]
+                "terms": len(glossary_en["terms"]),  # type: ignore[arg-type]
+            },
+        },
+        "search": {
+            "zh": {"total": search_zh["total"], "counts": search_zh["counts"]},
+            "en": {"total": search_en["total"], "counts": search_en["counts"]},
+        },
+        "i18n": {"zh_keys": len(i18n_zh), "en_keys": len(i18n_en)},
+        "files_count": len(payloads),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build interactive static-site data payloads.")
+    parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
+    parser.add_argument("--out-zh", type=Path, default=None, help="Override ZH assets output dir")
+    parser.add_argument("--out-en", type=Path, default=None, help="Override EN assets output dir")
+    parser.add_argument("--dry-run", action="store_true", help="Compute data and print stats without writing files")
+    parser.add_argument("--check", action="store_true", help="Verify existing generated files match current sources")
+    args = parser.parse_args(argv)
+
+    summary = build_all_site_data(
+        args.root,
+        out_zh=args.out_zh,
+        out_en=args.out_en,
+        dry_run=args.dry_run,
+        check=args.check,
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -129,5 +129,18 @@ def run_demo() -> dict:
     }
 
 
+CHAPTER_EXERCISES = {
+    "E06-21": ("APA 因果观测窗预热与正则投影手算", "APA Causal Warm-Up & Regularized Projection", projection_hand_case),
+    "E06-22": ("同权重误差窗重算 vs 复用旧先验残差陷阱", "Same-Weight Error Window vs Stale Prior Error", same_weight_errors),
+    "E06-23": ("秩亏观测窗的正则化量纲与零加载拒识", "Rank-Deficient Window Regularization & Scaling", rank_and_units),
+    "E06-24": ("零空间方向先验选择与留出验证误差", "Path Prior Selection & Holdout Error", path_prior_and_holdout),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("第 6 章（APA 仿射投影 E06-21..24）", CHAPTER_EXERCISES, run_demo, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_demo(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

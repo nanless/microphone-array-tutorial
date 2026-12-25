@@ -16,6 +16,7 @@ import json
 import math
 from pathlib import Path
 import numpy as np
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch02.core.conventions import finite_real_array, finite_real_scalar
 from codes.chapters.ch09.core.echo_av_fusion import (
     small_set_distances,
@@ -388,5 +389,32 @@ def run_experiments(*, audio_directory=TRACKING_OUTPUT):
     return _plain(result)
 
 
+EXERCISES = {
+    'E09-10': ('方位观测的 EKF 一步更新', 'Bearing-Only EKF One-Step Update', None),
+    'E09-11': ('无迹变换与 EKF 二次观测对比', 'Unscented Transform vs EKF on Quadratic Obs', None),
+    'E09-12': ('圆周均值、对跖歧义与先验支持', 'Circular Mean, Antipodal Ambiguity & Log Support', None),
+    'E09-13': ('PHD 人数方差与伯努利空观测更新', 'PHD Cardinality Variance & Bernoulli Empty Update', None),
+    'E09-14': ('OSPA 与 GOSPA 归一化差别及边界', 'OSPA vs GOSPA Normalization & Metric Boundary', None),
+    'E09-15': ('固定滞后 RTS 平滑与乱序观测融合', 'Fixed-Lag RTS Smoothing & OOSM Late Replay', None),
+    'E09-16': ('双麦 PCM 追踪时间轴与评分分母', 'Dual-Mic PCM Tracking Timeline & Denominators', None),
+    'E09-17': ('相关观测与仅测方位尺度歧义边界', 'Correlated Obs & Bearing-Only Scale Ambiguity', None),
+    'E09-18': ('完整对数似然与连续缺测 IMM 递推', 'Full Log-Likelihood IMM & Missing-Obs Coasting', None),
+    'E09-19': ('双麦 PCM 半采样时钟与轨迹退役边界', 'Dual-Mic Half-Sample Clock & Track Lifecycle', None),
+    'E09-20': ('三维姿态旋转、切平面投影与球面 vMF', '3D Attitude Rotation, Tangent Cov & vMF Update', None),
+    'E09-21': ('本机扬声器残余回声杂波扇区门控', 'Residual-Echo Clutter Sector Gating & Double-Talk', None),
+    'E09-22': ('视听延迟回溯、视场盲区与 MOT 指标', 'Audio-Visual OOSM Retrodiction, FoV & MOT', None),
+    'E09-23': ('对称交叉轨迹 JPDA 边缘关联与 GNN 对照', 'Symmetric Crossing JPDA Marginal vs Hard GNN', None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '第 9 章：多源定位跟踪与动态场景',
+        EXERCISES,
+        run_experiments,
+        argv=argv,
+    )
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

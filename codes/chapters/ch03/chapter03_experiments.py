@@ -440,7 +440,36 @@ def run_exercises():
          known_direction_baseline,rigid_baffle_aperture_example,mems_gasket_leakage_example),8)}
 
 
+CHAPTER_EXERCISES = {
+    'E03-08': ('六麦正六边形高频空间流形模糊对', '6-Mic Hexagon High-Frequency Manifold Ambiguity', hexagon_ambiguity),
+    'E03-09': ('互耦混合矩阵逆解与 Tikhonov 正则权衡', 'Mutual-Coupling Inversion vs Tikhonov Regularization', coupling_regularization),
+    'E03-10': ('复通道增益最小二乘与共轭正交残差', 'Complex Relative Gain Least Squares & Residual', gain_least_squares),
+    'E03-11': ('ULA / 嵌套阵 / 互质阵差分滞后与空洞比较', 'ULA / Nested / Coprime Coarray Lags & Holes', coprime_holes),
+    'E03-12': ('差分阵（DMA）增益失配与已发布 PCM 核验', 'DMA Gain Mismatch & Published PCM Measurements', dma_gain_mismatch),
+    'E03-13': ('含噪参考通道下的变量误差（EIV）衰减偏置', 'Noisy Calibration Reference Errors-in-Variables Bias', noisy_calibration_reference),
+    'E03-14': ('共面镜像模糊与近共面高度灵敏度', 'Coplanar Mirror Ambiguity & Near-Planar Conditioning', nearly_planar_geometry),
+    'E03-15': ('双频六麦消歧与谐波 ULA 反例', 'Dual-Frequency Ambiguity Resolution & Harmonic Counterexample', multi_frequency_ambiguity),
+    'E03-16': ('已知方向三维基线标定、留出预测与同仰角秩亏', 'Known-Direction 3D Baseline Calibration & Rank Deficiency', known_direction_baseline),
+    'E03-17': ('刚性障板衍射与等效声学孔径变化', 'Rigid Baffle Diffraction & Effective Aperture', rigid_baffle_aperture_example),
+    'E03-18': ('MEMS 密封垫声学泄漏高通模型', 'MEMS Acoustic Gasket Leakage High-Pass Model', mems_gasket_leakage_example),
+}
+
+
+def _run_full_payload() -> dict:
+    return {
+        'exercises': run_exercises(),
+        'E03-07_extension': coarray_companion(),
+        'metadata': {
+            'exact_beamwidths': exact_beamwidths(),
+            'fair_aperture_comparison': fair_aperture_comparison(),
+        },
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 3 章（阵列几何与校准）', CHAPTER_EXERCISES, _run_full_payload, argv)
+
+
 if __name__=='__main__':
-    print(json.dumps({'exercises':run_exercises(),'E03-07_extension':coarray_companion(),
-                      'metadata':{'exact_beamwidths':exact_beamwidths(),
-                                  'fair_aperture_comparison':fair_aperture_comparison()}},ensure_ascii=False,indent=2,allow_nan=False))
+    raise SystemExit(main())

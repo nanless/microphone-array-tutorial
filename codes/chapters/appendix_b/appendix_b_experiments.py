@@ -21,6 +21,7 @@ import wave
 
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch02.core.spectral import stft
 from codes.chapters.ch04.core.doa import srp_phat
 from codes.chapters.appendix_b.core.diagnostic_roadmap import diagnostic_roadmap_controls
@@ -417,5 +418,29 @@ def run_exercises() -> dict:
     }
 
 
+EXERCISES = {
+    "E17-03": ("固定房间六位置远近配对 DRR 与定位误差", "Paired Room Near/Far DRR & DOA Error Comparison", None),
+    "E17-04": ("四麦 DRR 中位数与合并能量比及卷积交叉项", "4-Mic Median vs Pooled DRR & Convolution Cross-Term", None),
+    "E17-05": ("双麦单频点 SRP-PHAT 候选相位打分核验", "2-Mic Single-Frequency SRP-PHAT Phase Check", None),
+    "E17-06": ("封存房间 WAV 共同增益与分数延迟峰时延", "Room PCM Common Gain & Fractional-Delay Lag", None),
+    "E17-07": ("开源复现五级证据链声明边界判定", "5-Stage Evidence-Level Claim Boundary Check", None),
+    "E17-08": ("封存房间前 1 秒与整段 PCM SRP-PHAT 对比", "Room PCM First-Second vs Full-Span SRP-PHAT", None),
+    "E17-09": ("TAC 通道置换等变与复制单通道差异", "TAC Permutation Equivariance vs Channel Duplication", None),
+    "E17-10": ("共同缩放不变的 DRR 与 T60 数值条件化", "Scale-Free DRR & T60 Under Extreme Amplitudes", None),
+    "E17-11": ("同 DRR 短 RIR 频响差异与 5-WAV PCM 对账", "Equal-DRR Different Spectra & 5-WAV PCM Audit", None),
+    "E17-12": ("T20 斜率外推、时间条件化与截断尾长效应", "T20 Slope, Time Conditioning & Truncated EDC", None),
+    "E17-13": ("全链路级联故障归因与优先级排障核算", "End-to-End Cascaded Fault Attribution Controls", None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        "附录 B：学习路线、排错表与房间综合练习",
+        EXERCISES,
+        run_exercises,
+        argv=argv,
+    )
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

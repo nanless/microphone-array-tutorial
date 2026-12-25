@@ -40,14 +40,35 @@ def common_sources(root: Path, source: Path, research: Path, research_names) -> 
 
 def site_sources(root: Path, source: Path, research: Path, research_names) -> list[Path]:
     paths = common_sources(root, source, research, research_names)
-    paths.append(root / "scripts/build_site_en.py")
-    paths += [root / "scripts/course_home_en" / name
-              for name in ("index.html", "home.css", "home.js")]
+    paths += [
+        root / "scripts/build_site_en.py",
+        root / "scripts/build_site_data.py",
+        root / "scripts/course_home_en/export_portable.py",
+    ]
+    paths += [
+        p for p in (root / "scripts/course_home_en" / name
+                    for name in ("index.html", "home.css", "home.js"))
+        if p.is_file()
+    ]
+    paths += sorted(
+        p for p in (root / "scripts/course_home/shared").glob("*") if p.is_file()
+    )
+    paths += sorted(
+        p for p in (root / "scripts/site_assets").glob("*") if p.is_file()
+    )
+    paths += sorted(
+        p for p in (root / "scripts/i18n").glob("*.json") if p.is_file()
+    )
     paths += [root / "assets/readme/cases/locata" / name for name in
               ("MANIFEST.json", "NOTICE.txt", "before.wav", "after.wav",
                "mvdr.wav", "focus.wav", "levels-en.svg")]
-    paths += [root / "assets/readme/lab" / name
-              for name in ("array-lab.html", "single.wav", "left.wav", "right.wav")]
+    lab_dir = root / "assets/readme/lab"
+    paths += sorted(p for p in lab_dir.glob("*-lab.html") if p.is_file())
+    paths += [lab_dir / name for name in ("single.wav", "left.wav", "right.wav")
+              if (lab_dir / name).is_file()]
+    clinic_dir = root / "assets/real_audio_clinic"
+    if clinic_dir.is_dir():
+        paths += sorted(p for p in clinic_dir.rglob("*") if p.is_file())
     # English players link to these same chapter assets through the Chinese site.
     for manifest in sorted((root / "codes/chapters").glob("*/*/MANIFEST.json")):
         paths += sorted(p for p in manifest.parent.iterdir() if p.is_file())

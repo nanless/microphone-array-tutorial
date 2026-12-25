@@ -194,5 +194,36 @@ def run_exercises() -> dict:
     return results
 
 
+CHAPTER_EXERCISES = {
+    'E06-01': ('LMS 步长稳定性与收敛边界', 'LMS Step-Size Stability & Convergence Bound', None),
+    'E06-02': ('NLMS 归一化步长与双讲发散', 'NLMS Normalized Step & Double-Talk Divergence', None),
+    'E06-03': ('回声路径延迟对齐与因果窗长度', 'Echo Path Delay Alignment & Causal Window', None),
+    'E06-04': ('双讲检测冻结与误冻结权衡', 'Double-Talk Freeze & False-Freeze Trade-Off', None),
+    'E06-05': ('分块频域卷积（PBFDAF）混叠检验', 'Partitioned Block Frequency-Domain Convolution', None),
+    'E06-06': ('线性残余回声与后置压制分账', 'Linear Residual Echo vs Post-Suppression Accounting', None),
+    'E07-01': ('WPE 预测延迟与保护间隔选择', 'WPE Prediction Delay & Guard Interval', None),
+    'E07-02': ('WPE 多通道逆滤波自由度分析', 'WPE Multi-Channel Degrees of Freedom', None),
+    'E07-03': ('WPE 迭代权重更新与方差地板', 'WPE Iterative Weight Update & Variance Floor', None),
+    'E07-04': ('多抽头时延回归矩阵维度与条件数', 'Multi-Tap History Regressor Shape & Conditioning', None),
+    'E07-05': ('在线 WPE 指数遗忘窗口有效长度', 'Online WPE Exponential Forgetting Horizon', None),
+    'E08-01': ('瞬时线性混合与逆矩阵分离检验', 'Instantaneous Linear Mixing & Demixing Check', None),
+    'E08-02': ('宽带频率置换模糊与相关性对齐', 'Broadband Frequency Permutation Ambiguity', None),
+    'E08-03': ('IVA 联合跨频源先验耦合项', 'IVA Joint Broadband Source Prior Coupling', None),
+    'E08-04': ('时频掩码软硬判决与失真/串音权衡', 'Soft vs Binary TF Mask Distortion Trade-Off', None),
+    'E08-05': ('SI-SDR 标度不变性与反相符号检验', 'SI-SDR Scale Invariance & Polarity Sign Check', None),
+    'E08-06': ('多通道维纳像重构（投影回传）', 'Multi-Channel Projection Back Image Reconstruction', None),
+    'E09-01': ('一维匀速卡尔曼预测与状态更新', '1D Constant-Velocity Kalman Predict & Update', None),
+    'E09-02': ('马氏距离门控与量测关联阈值', 'Mahalanobis Gating & Association Threshold', None),
+    'E09-03': ('多目标代价矩阵与贪心/最优指派', 'Multi-Target Cost Matrix & Assignment', None),
+    'E09-04': ('粒子滤波权重退化与有效粒子数', 'Particle Filter Degeneracy & ESS', None),
+    'E09-05': ('圆周角度缠绕新息与马氏门控', 'Wrapped Circular Innovation & Mahalanobis Gate', None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('跨章增强练习（第 6～9 章 E06-01..E09-05）', CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_exercises(),ensure_ascii=False,indent=2,allow_nan=False))
+    raise SystemExit(main())

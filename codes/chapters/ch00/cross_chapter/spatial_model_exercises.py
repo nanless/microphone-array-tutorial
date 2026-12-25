@@ -175,5 +175,18 @@ def run_exercises() -> dict:
     return results
 
 
+CHAPTER_EXERCISES = {
+    "E02-08": ("DFT 帕塞瓦尔功率归一化一致性", "DFT Parseval Power Normalization", parseval_power),
+    "E04-11": ("有色噪声下的 MUSIC 伪峰与预白化恢复", "Colored-Noise MUSIC Bias & Pre-Whitening", colored_noise_music),
+    "E05-04": ("由白噪声增益（WNG）反推 MVDR 对角加载", "Deriving MVDR Diagonal Loading from WNG", loading_from_wng),
+    "E16-05": ("奇异协方差 MVDR 反例与正则求解边界", "Singular Covariance MVDR Counterexample", singular_mvdr_counterexample),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章空间模型边界练习（E02-08/E04-11/E05-04/E16-05）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

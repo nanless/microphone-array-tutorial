@@ -166,16 +166,69 @@ def run_experiment(trials: int = 200, seed: int = DEFAULT_SEED,
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import (
+        ExerciseEntry,
+        format_exercise_list,
+        format_single_exercise,
+        serialize_strict_json,
+    )
+    import sys
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trials", type=int, default=200)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--snapshots", type=int, default=400)
     parser.add_argument("--snr-db", type=float, default=20.0)
-    args = parser.parse_args()
-    print(json.dumps(run_experiment(args.trials, args.seed, args.snapshots, args.snr_db),
-                     ensure_ascii=False, indent=2))
+    parser.add_argument("--list", action="store_true", help="List available exercise IDs and topics.")
+    parser.add_argument("--exercise", type=str, default=None, metavar="ID", help="Run a single exercise by ID (E04-08).")
+    parser.add_argument("--json", action="store_true", help="Emit strict finite UTF-8 JSON.")
+    parser.add_argument("--en", action="store_true", help="Use English table headings in human summary mode.")
+    args = parser.parse_args(argv)
+
+    chapter_label = "Chapter 4 (E04-08 DOA Resolution Trials)" if args.en else "第 4 章（E04-08 双源分辨率蒙特卡洛试验）"
+    entry = ExerciseEntry(
+        "E04-08",
+        "8 麦 ULA 双源 Bartlett/Capon/MUSIC 分辨率试验与 Wilson 区间",
+        "8-Mic ULA Two-Source Bartlett/Capon/MUSIC Resolution & Wilson CI",
+        None,
+    )
+
+    if args.list:
+        if args.json:
+            payload = serialize_strict_json({
+                "schema_version": 1,
+                "chapter": chapter_label,
+                "exercise_ids": [entry.exercise_id],
+                "titles": {entry.exercise_id: entry.title_zh},
+                "titles_en": {entry.exercise_id: entry.title_en},
+            })
+            print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+        else:
+            print(format_exercise_list(chapter_label, [entry], english=args.en))
+        return 0
+
+    if args.exercise is not None and args.exercise.strip().upper() != "E04-08":
+        print(f"Unknown exercise ID {args.exercise!r} for {chapter_label}. Available: E04-08", file=sys.stderr)
+        return 2
+
+    raw = serialize_strict_json(run_experiment(args.trials, args.seed, args.snapshots, args.snr_db))
+    if args.json:
+        print(json.dumps(raw, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+
+    summary_view = {
+        "trials": raw["trials"],
+        "snapshots_per_trial": raw["snapshots_per_trial"],
+        "array_input_snr_db": raw["array_input_snr_db"],
+        **{
+            f"{c['method']}_sep{int(c['separation_deg'])}deg_success_pct": round(100.0 * c["success_rate"], 2)
+            for c in raw["cases"]
+        },
+    }
+    print(format_single_exercise(chapter_label, entry, "E04-08", summary_view, english=args.en))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

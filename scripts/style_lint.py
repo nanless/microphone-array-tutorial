@@ -3,8 +3,12 @@
 
 Usage (from repository root):
     .venv/bin/python scripts/style_lint.py                     # scan chapters/*.md
+    .venv/bin/python scripts/style_lint.py --en                # scan chapters_en/*.md
     .venv/bin/python scripts/style_lint.py --strict            # fail on soft warnings too
     .venv/bin/python scripts/style_lint.py --verbose           # show per-line soft warnings
+    .venv/bin/python scripts/style_lint.py --layer1-audit      # audit Layer 2/3 leaks in visible prose
+    .venv/bin/python scripts/style_lint.py --max-no-fig-gap 400 # report long figure-free spans
+    .venv/bin/python scripts/style_lint.py --figures-audit     # audit figure generator scripts
     .venv/bin/python scripts/style_lint.py chapters/06_aec.md  # scan specific files
 """
 from __future__ import annotations
@@ -55,7 +59,63 @@ SPEEDRUN_JUMP_RE = re.compile(
     r"(?:立得|即得|两行(?:证明|即)|一步(?:即|算出|化简|导出)|显然|易得|当场拆穿)"
 )
 ALARMIST_PROHIBITION_RE = re.compile(r"(?:绝不能|决不能|严禁|切勿|千万不要)")
+EN_SPEEDRUN_JUMP_RE = re.compile(
+    r"\b(?:obviously|trivially|it\s+follows\s+immediately)\b"
+    r"|(?:^|[.!?]\s+|\n\s*)clearly\b"
+    r"|\bclearly\s+(?:follows|implies|yields|shows|gives|holds|reduces|simplifies)\b",
+    re.IGNORECASE,
+)
+EN_ALARMIST_PROHIBITION_RE = re.compile(
+    r"\b(?:strictly\s+forbidden|never\s+ever|must\s+never)\b",
+    re.IGNORECASE,
+)
+EN_SAFE_INNER_PAREN_RE = re.compile(
+    r"(?:Eqs?\.|Figs?\.|Figures?|Tables?|Secs?\.)\s*[A-Za-z0-9._-]*\s*\([A-Za-z0-9._-]+\)"
+    r"|\b(?:SO|SE|SU|GL|SL|O|U)\(\d+\)"
+    r"|\b\d+\(\d+[A-Za-z]?\)"
+    r"|\b[A-Za-z_][A-Za-z0-9_]*\([^()\n]{1,20}\)"
+    r"|\([a-z0-9]\)"
+    r"|\(\d+-\d+\)"
+)
+EN_NESTED_PAREN_RE = re.compile(r"\([^()\n]*\([^()\n]*\)[^()\n]*\)")
+EN_ABBR_RE = re.compile(
+    r"\b(?:e\.g\.|i\.e\.|et al\.|Fig\.|Figs\.|Eq\.|Eqs\.|Sec\.|Secs\.|Dr\.|Mr\.|vs\.|No\.|Vol\.)",
+    re.IGNORECASE,
+)
 FOUR_DIGIT_YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
+
+# ---------------------------------------------------------------------------
+# Layer 1 leak audit patterns (visible prose, outside fenced code / refs)
+# ---------------------------------------------------------------------------
+LAYER1_CI_SCRIPT_RE = re.compile(
+    r"\b(?:style_lint|run_portable_ci|quality_check(?:_en)?|"
+    r"build_(?:site|pdf)(?:_en)?|make_[a-z_]*figures(?:_en)?|"
+    r"language_bars|frontend_check)\.py\b"
+)
+LAYER1_MANIFEST_LOCK_RE = re.compile(
+    r"\b(?:MANIFEST\.json|SOURCES\.lock\.json|ARCHIVE_SOURCES\.lock\.json|"
+    r"[A-Za-z0-9_.-]*STATUS\.json|chapter_numbering\.json|legacy_sequential_anchors\.json)\b"
+)
+LAYER1_FIGURE_JSON_RE = re.compile(
+    r"\b(?:figure\d+_[A-Za-z0-9_]+\.json|figure_en_translations\.json)\b"
+)
+LAYER1_CODE_FILENAME_RE = re.compile(
+    r"(?<![A-Za-z0-9_/.-])[A-Za-z0-9_-]*[A-Za-z][A-Za-z0-9_-]*\.(?:py|cc|cpp|cxx|c|h|hpp)\b"
+)
+
+# ---------------------------------------------------------------------------
+# Figure-gap & figure-script audit patterns
+# ---------------------------------------------------------------------------
+EXERCISE_SECTION_HEADING_RE = re.compile(
+    r"^###\s+\d+\.\d+\s+.*(?:练习|习题|\bExercises\b)",
+    re.IGNORECASE,
+)
+FIGURE_MARKDOWN_RE = re.compile(r"!\[[^\]]*\]\([^)]+\)|<(?:img|figure|svg)\b", re.IGNORECASE)
+FIG_AUDIT_PCM_RE = re.compile(
+    r"实际\s*PCM|实测\s*PCM|未量化总误差|\bE_PCM\b|28800\s*点|题设组成区间"
+)
+FIG_AUDIT_EXERCISE_RE = re.compile(r"\bE\d{2}-\d{2}\b")
+FIG_AUDIT_TITLE_PREFIX_RE = re.compile(r"图\s*\d+")
 
 PROSE_CHAR_LIMIT = 350
 EN_PROSE_WORD_LIMIT = 100
@@ -101,6 +161,24 @@ class FileReport:
             "survey_wall": 0,
         }
     )
+
+
+@dataclass
+class NoFigGapReport:
+    path: str
+    body_lines: int
+    figure_count: int
+    max_gap: int
+    gap_start_line: int
+    gap_end_line: int
+
+
+@dataclass
+class FigureAuditReport:
+    path: str
+    pcm_findings: list[Finding] = field(default_factory=list)
+    exercise_findings: list[Finding] = field(default_factory=list)
+    title_prefix_findings: list[Finding] = field(default_factory=list)
 
 
 def _fallback_fence_ranges(text: str) -> list[tuple[int, int]]:
@@ -238,6 +316,14 @@ def _compact_snippet(text: str, limit: int = 72) -> str:
     return clean if len(clean) <= limit else clean[: limit - 1] + "…"
 
 
+def _mask_preserving_newlines(text: str, pattern: re.Pattern[str]) -> str:
+    """Replace regex matches with spaces while keeping exact line numbers."""
+    def _repl(m: re.Match[str]) -> str:
+        return "".join(ch if ch in ("\n", "\r") else " " for ch in m.group(0))
+
+    return pattern.sub(_repl, text)
+
+
 def english_paragraph_length(visible: str) -> tuple[int, int]:
     """Count a formula or code span as one reading unit; ignore dots in common abbreviations."""
     prose = EN_INLINE_ATOM.sub(" item ", visible)
@@ -246,6 +332,21 @@ def english_paragraph_length(visible: str) -> tuple[int, int]:
                    flags=re.IGNORECASE)
     sentences = sum(bool(part.strip()) for part in re.split(r'[.!?]+(?=\s|$)', prose))
     return words, sentences
+
+
+def english_max_sentence_words(visible: str) -> int:
+    """Return the maximum word count of any single sentence in an English paragraph."""
+    prose = EN_INLINE_ATOM.sub(" item ", visible)
+    prose = EN_ABBR_RE.sub("abbr", prose)
+    max_words = 0
+    for part in re.split(r"[.!?]+(?=\s|$)", prose):
+        part = part.strip()
+        if not part:
+            continue
+        count = len(EN_WORD.findall(part))
+        if count > max_words:
+            max_words = count
+    return max_words
 
 
 def lint_text(text: str, display_path: str, *, english: bool = False) -> FileReport:
@@ -304,6 +405,17 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
                         f"{length_detail}: {_compact_snippet(visible, 56)}",
                     )
                 )
+            elif english:
+                max_sent_words = english_max_sentence_words(visible)
+                if max_sent_words > EN_SINGLE_SENTENCE_WORD_LIMIT:
+                    report.soft_warnings.append(
+                        Finding(
+                            display_path,
+                            block_line,
+                            "en_long_sentence",
+                            f"{max_sent_words} words in a single sentence: {_compact_snippet(visible, 56)}",
+                        )
+                    )
             years = FOUR_DIGIT_YEAR_RE.findall(visible)
             if len(visible) > SURVEY_WALL_CHAR_LIMIT and len(years) >= SURVEY_WALL_MIN_YEARS:
                 report.soft_counts["survey_wall"] += 1
@@ -365,9 +477,182 @@ def lint_text(text: str, display_path: str, *, english: bool = False) -> FileRep
             )
         )
 
+    # English-specific soft warnings (pedagogical jumps, harsh prohibitions, nested ASCII parens)
+    if english:
+        body_en_prose = _mask_preserving_newlines(body_no_urls, EN_INLINE_ATOM)
+        for m in EN_SPEEDRUN_JUMP_RE.finditer(body_en_prose):
+            report.soft_counts["speedrun"] += 1
+            report.soft_warnings.append(
+                Finding(
+                    display_path,
+                    _line_number_at(body, m.start()),
+                    "speedrun",
+                    _compact_snippet(m.group(0), 40),
+                )
+            )
+        for m in EN_ALARMIST_PROHIBITION_RE.finditer(body_en_prose):
+            report.soft_counts["alarmist"] += 1
+            report.soft_warnings.append(
+                Finding(
+                    display_path,
+                    _line_number_at(body, m.start()),
+                    "alarmist",
+                    _compact_snippet(m.group(0), 40),
+                )
+            )
+        body_en_parens = _mask_preserving_newlines(
+            body_en_prose, re.compile(r"!?\[[^\]]*\]\([^)]*\)")
+        )
+        body_en_parens = _mask_preserving_newlines(body_en_parens, EN_SAFE_INNER_PAREN_RE)
+        for m in EN_NESTED_PAREN_RE.finditer(body_en_parens):
+            report.soft_counts["nested_paren"] += 1
+            report.soft_warnings.append(
+                Finding(
+                    display_path,
+                    _line_number_at(body, m.start()),
+                    "nested_paren",
+                    _compact_snippet(m.group(0), 60),
+                )
+            )
+
     report.hard_fails.sort(key=lambda item: (item.line, item.rule))
     report.soft_warnings.sort(key=lambda item: (item.line, item.rule))
     return report
+
+
+def audit_layer1_leaks(text: str, display_path: str) -> list[Finding]:
+    """Scan visible chapter prose (outside fenced code and reference lists) for Layer 2/3 leaks."""
+    no_fences = mask_fenced_code(text)
+    body = mask_reference_sections(no_fences)
+    # Strip markdown link/image URL targets while keeping visible label text and exact line numbers.
+    md_target_re = re.compile(r"(\]\()([^)\n]+)(\))")
+    visible = md_target_re.sub(
+        lambda m: m.group(1) + (" " * len(m.group(2))) + m.group(3),
+        body,
+    )
+    visible = _mask_preserving_newlines(visible, URL_RE)
+
+    findings: list[Finding] = []
+    occupied_spans: list[tuple[int, int]] = []
+
+    def _overlaps(start: int, end: int) -> bool:
+        return any(not (end <= s or start >= e) for s, e in occupied_spans)
+
+    patterns = (
+        ("ci_lint_script", LAYER1_CI_SCRIPT_RE),
+        ("manifest_lock", LAYER1_MANIFEST_LOCK_RE),
+        ("figure_json", LAYER1_FIGURE_JSON_RE),
+        ("code_filename", LAYER1_CODE_FILENAME_RE),
+    )
+    lines = text.splitlines()
+    for category, pattern in patterns:
+        for m in pattern.finditer(visible):
+            if _overlaps(m.start(), m.end()):
+                continue
+            occupied_spans.append((m.start(), m.end()))
+            line_no = _line_number_at(visible, m.start())
+            ctx = _compact_snippet(lines[line_no - 1], 72) if 1 <= line_no <= len(lines) else ""
+            findings.append(
+                Finding(
+                    display_path,
+                    line_no,
+                    category,
+                    f"{m.group(0)} | {ctx}",
+                )
+            )
+
+    findings.sort(key=lambda item: (item.line, item.rule, item.detail))
+    return findings
+
+
+def measure_no_fig_gap(text: str, display_path: str) -> NoFigGapReport:
+    """Measure longest consecutive figure-free line span before the exercises section."""
+    lines = text.splitlines()
+    body_end = len(lines)
+    for idx, line in enumerate(lines):
+        if EXERCISE_SECTION_HEADING_RE.match(line):
+            body_end = idx
+            break
+    body_lines = lines[:body_end]
+    fig_indices = [idx for idx, line in enumerate(body_lines) if FIGURE_MARKDOWN_RE.search(line)]
+
+    if not body_lines:
+        return NoFigGapReport(display_path, 0, 0, 0, 0, 0)
+    if not fig_indices:
+        return NoFigGapReport(display_path, len(body_lines), 0, len(body_lines), 1, len(body_lines))
+
+    best_gap = -1
+    best_start = 1
+    best_end = 1
+    prev = -1
+    for fig_idx in fig_indices:
+        gap = fig_idx - prev - 1
+        if gap > best_gap:
+            best_gap = gap
+            best_start = prev + 2
+            best_end = fig_idx
+        prev = fig_idx
+    tail_gap = len(body_lines) - prev - 1
+    if tail_gap > best_gap:
+        best_gap = tail_gap
+        best_start = prev + 2
+        best_end = len(body_lines)
+
+    return NoFigGapReport(
+        path=display_path,
+        body_lines=len(body_lines),
+        figure_count=len(fig_indices),
+        max_gap=best_gap,
+        gap_start_line=best_start,
+        gap_end_line=best_end,
+    )
+
+
+def discover_figure_scripts(root: Path | None = None) -> list[Path]:
+    """Return all figure generator scripts audited by --figures-audit."""
+    base = (root or ROOT) / "scripts"
+    found: dict[Path, None] = {}
+    main_fig = base / "make_figures.py"
+    if main_fig.is_file():
+        found[main_fig] = None
+    for pattern in ("make_*_figures.py", "concept_figures_part*.py"):
+        for path in sorted(base.glob(pattern)):
+            if path.is_file():
+                found[path] = None
+    return sorted(found.keys())
+
+
+def audit_figure_script_text(text: str, display_path: str) -> FigureAuditReport:
+    """Audit a single figure generator script for PCM audit terms, exercise IDs, and 图N prefixes."""
+    report = FigureAuditReport(path=display_path)
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        snippet = _compact_snippet(line, 76)
+        for m in FIG_AUDIT_PCM_RE.finditer(line):
+            report.pcm_findings.append(
+                Finding(display_path, line_no, "pcm_audit_term", f"{m.group(0)} | {snippet}")
+            )
+        for m in FIG_AUDIT_EXERCISE_RE.finditer(line):
+            report.exercise_findings.append(
+                Finding(display_path, line_no, "exercise_id", f"{m.group(0)} | {snippet}")
+            )
+        for m in FIG_AUDIT_TITLE_PREFIX_RE.finditer(line):
+            report.title_prefix_findings.append(
+                Finding(display_path, line_no, "fig_title_prefix", f"{m.group(0)} | {snippet}")
+            )
+    return report
+
+
+def audit_figure_scripts(root: Path | None = None) -> list[FigureAuditReport]:
+    """Audit all figure generator scripts under scripts/."""
+    base_root = root or ROOT
+    reports: list[FigureAuditReport] = []
+    for path in discover_figure_scripts(base_root):
+        try:
+            rel = path.resolve().relative_to(base_root.resolve()).as_posix()
+        except ValueError:
+            rel = str(path)
+        reports.append(audit_figure_script_text(path.read_text(encoding="utf-8"), rel))
+    return reports
 
 
 def resolve_input_files(raw_paths: list[str], use_en: bool = False) -> list[Path]:
@@ -465,6 +750,97 @@ def print_summary(reports: list[FileReport], *, verbose: bool = False) -> None:
         print(f"Hard-fail breakdown: {breakdown}")
 
 
+def print_layer1_audit(all_findings: list[Finding], file_count: int) -> None:
+    print(f"=== LAYER 1 LEAK AUDIT ({len(all_findings)} findings across {file_count} files) ===")
+    by_cat: dict[str, int] = {}
+    by_file: dict[str, int] = {}
+    for item in all_findings:
+        by_cat[item.rule] = by_cat.get(item.rule, 0) + 1
+        by_file[item.path] = by_file.get(item.path, 0) + 1
+        print(f"  [LEAK] {item.path}:{item.line}: ({item.rule}) {item.detail}")
+    if all_findings:
+        print()
+    print("--- Category Breakdown ---")
+    if by_cat:
+        for cat, cnt in sorted(by_cat.items()):
+            print(f"  {cat:<20}: {cnt}")
+    else:
+        print("  (none)")
+    print("--- File Breakdown ---")
+    if by_file:
+        for path, cnt in sorted(by_file.items()):
+            print(f"  {path:<44}: {cnt}")
+    else:
+        print("  (none)")
+
+
+def print_no_fig_gap_report(reports: list[NoFigGapReport], threshold: int) -> list[NoFigGapReport]:
+    exceeded = [r for r in reports if r.max_gap > threshold]
+    header = (
+        f"{'File':<44} | {'BodyLn':>6} | {'Figs':>4} | {'MaxGap':>6} | {'Span':<15} | {'Status'}"
+    )
+    sep = "-" * len(header)
+    print(f"=== MAX NO-FIGURE GAP AUDIT (threshold={threshold} lines, exceeded={len(exceeded)}) ===")
+    print(header)
+    print(sep)
+    for rep in reports:
+        name = rep.path if len(rep.path) <= 44 else "…" + rep.path[-43:]
+        span = f"L{rep.gap_start_line}-L{rep.gap_end_line}" if rep.max_gap > 0 else "-"
+        status = "EXCEED" if rep.max_gap > threshold else "OK"
+        print(
+            f"{name:<44} | {rep.body_lines:>6} | {rep.figure_count:>4} | "
+            f"{rep.max_gap:>6} | {span:<15} | {status}"
+        )
+    print(sep)
+    if exceeded:
+        print("Exceeded chapters:")
+        for rep in exceeded:
+            print(
+                f"  - {rep.path}: {rep.max_gap} lines (L{rep.gap_start_line}-L{rep.gap_end_line}, "
+                f"total before exercises={rep.body_lines}, figs={rep.figure_count})"
+            )
+    return exceeded
+
+
+def print_figures_audit(reports: list[FigureAuditReport], *, verbose: bool = False) -> None:
+    total_pcm = sum(len(r.pcm_findings) for r in reports)
+    total_ex = sum(len(r.exercise_findings) for r in reports)
+    total_prefix = sum(len(r.title_prefix_findings) for r in reports)
+
+    header = f"{'Figure Script':<44} | {'PCM':>5} | {'ExID':>5} | {'FigNo':>6}"
+    sep = "-" * len(header)
+    print(f"=== FIGURE SCRIPTS AUDIT ({len(reports)} scripts) ===")
+    print(header)
+    print(sep)
+    for rep in reports:
+        name = rep.path if len(rep.path) <= 44 else "…" + rep.path[-43:]
+        print(
+            f"{name:<44} | {len(rep.pcm_findings):>5} | "
+            f"{len(rep.exercise_findings):>5} | {len(rep.title_prefix_findings):>6}"
+        )
+    print(sep)
+    print(
+        f"{'TOTAL (' + str(len(reports)) + ' scripts)':<44} | {total_pcm:>5} | "
+        f"{total_ex:>5} | {total_prefix:>6}"
+    )
+
+    if total_pcm:
+        print(f"\n--- Layer 3 PCM Audit Terms ({total_pcm}) ---")
+        for rep in reports:
+            for item in rep.pcm_findings:
+                print(f"  [PCM] {item.path}:{item.line}: {item.detail}")
+    if total_ex:
+        print(f"\n--- Hardcoded Exercise IDs ({total_ex}) ---")
+        for rep in reports:
+            for item in rep.exercise_findings:
+                print(f"  [EX ] {item.path}:{item.line}: {item.detail}")
+    if verbose and total_prefix:
+        print(f"\n--- Figure Title Prefixes 图N ({total_prefix}) ---")
+        for rep in reports:
+            for item in rep.title_prefix_findings:
+                print(f"  [FIG] {item.path}:{item.line}: {item.detail}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Read-only editorial & pedagogical style linter for tutorial chapters."
@@ -477,20 +853,74 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--en",
         action="store_true",
-        help="Apply English paragraph metrics and default to chapters_en/*.md.",
+        help="Apply English paragraph & pedagogical style rules and default to chapters_en/*.md.",
     )
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="Exit with code 1 if any soft-warning metric is non-zero (in addition to hard fails).",
+        help="Exit with code 1 if any soft-warning or audit violation is non-zero.",
     )
     parser.add_argument(
         "--verbose",
         "-v",
         action="store_true",
-        help="Print every individual soft-warning file:line entry.",
+        help="Print every individual soft-warning or audit file:line entry.",
+    )
+    parser.add_argument(
+        "--layer1-audit",
+        action="store_true",
+        help="Audit visible chapter text for Layer 2/3 filename, manifest, and script leaks.",
+    )
+    parser.add_argument(
+        "--max-no-fig-gap",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Report longest consecutive figure-free line span (before exercises) exceeding N.",
+    )
+    parser.add_argument(
+        "--figures-audit",
+        action="store_true",
+        help="Audit scripts/make_*_figures.py and concept_figures_part*.py for PCM terms, E##-##, and 图N.",
     )
     args = parser.parse_args(argv)
+
+    audit_mode = bool(args.layer1_audit or args.max_no_fig_gap is not None or args.figures_audit)
+    if audit_mode:
+        strict_failed = False
+        if args.layer1_audit or args.max_no_fig_gap is not None:
+            try:
+                targets = resolve_input_files(args.files, use_en=args.en)
+            except FileNotFoundError as exc:
+                print(f"style_lint error: {exc}", file=sys.stderr)
+                return 2
+            if not targets:
+                print("style_lint error: no Markdown files found to scan.", file=sys.stderr)
+                return 2
+            if args.layer1_audit:
+                leaks: list[Finding] = []
+                for path in targets:
+                    leaks.extend(audit_layer1_leaks(path.read_text(encoding="utf-8"), format_rel(path)))
+                print_layer1_audit(leaks, len(targets))
+                if args.strict and leaks:
+                    strict_failed = True
+            if args.max_no_fig_gap is not None:
+                if args.max_no_fig_gap < 0:
+                    print("style_lint error: --max-no-fig-gap must be >= 0.", file=sys.stderr)
+                    return 2
+                gap_reports = [
+                    measure_no_fig_gap(path.read_text(encoding="utf-8"), format_rel(path))
+                    for path in targets
+                ]
+                exceeded = print_no_fig_gap_report(gap_reports, args.max_no_fig_gap)
+                if args.strict and exceeded:
+                    strict_failed = True
+        if args.figures_audit:
+            fig_reports = audit_figure_scripts(ROOT)
+            print_figures_audit(fig_reports, verbose=args.verbose)
+            if args.strict and any(r.pcm_findings or r.exercise_findings for r in fig_reports):
+                strict_failed = True
+        return 1 if strict_failed else 0
 
     try:
         targets = resolve_input_files(args.files, use_en=args.en)

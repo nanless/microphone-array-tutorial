@@ -409,6 +409,8 @@ class PageParser(HTMLParser):
         self.nav_links: list[str] = []
         self.images: list[tuple[str, str | None]] = []
         self.audios: list[str] = []
+        self.scripts: list[str] = []
+        self.stylesheets: list[str] = []
         self.heading_levels: list[int] = []
         self.h1_count = 0
         self.tags: Counter[str] = Counter()
@@ -442,6 +444,12 @@ class PageParser(HTMLParser):
             self.images.append((data["src"], data.get("alt")))
         if tag == "audio" and "src" in data:
             self.audios.append(data["src"])
+        if tag == "script" and "src" in data:
+            self.scripts.append(data["src"])
+        if tag == "link" and "href" in data:
+            rels = {part.lower() for part in data.get("rel", "").split()}
+            if "stylesheet" in rels:
+                self.stylesheets.append(data["href"])
 
     def handle_endtag(self, tag):
         if tag == "nav" and self.nav_depth:
@@ -812,6 +820,75 @@ def url_scheme_issues(urls):
         elif scheme and scheme not in ALLOWED_LINK_SCHEMES:
             issues.append(f"不安全或不支持的链接协议 {scheme}：{value}")
     return issues
+
+
+def duplicate_audio_anchor_ids(ids: list[str]) -> list[str]:
+    """Return duplicate ``id='audio-*'`` anchor names on a single page."""
+    return sorted(
+        key for key, count in Counter(ids).items()
+        if count > 1 and key.startswith("audio-")
+    )
+
+
+def _resolve_site_local_target(page_path: Path, site_root: Path, raw_path: str) -> Path:
+    """Resolve a local relative/site-root URL path to a filesystem path."""
+    rel = unquote(raw_path)
+    target = (
+        (site_root / rel.lstrip("/")) if rel.startswith("/")
+        else (page_path.parent / rel) if rel
+        else page_path
+    ).resolve()
+    if target.is_file():
+        return target
+    # Temporary-directory test builds often symlink figures/dist/assets but not scripts/.
+    # Allow fallback to ROOT only for vendored MathJax under non-ROOT temp builds.
+    site_parent = site_root.resolve().parent
+    if site_parent != ROOT.resolve():
+        try:
+            rel_from_parent = target.relative_to(site_parent).as_posix()
+        except ValueError:
+            rel_from_parent = ""
+        if rel_from_parent.startswith("scripts/vendor/mathjax-3.2.2/"):
+            fallback = (ROOT / rel_from_parent).resolve()
+            if fallback.is_file():
+                return fallback
+    return target
+
+
+def site_mathjax_issues(scripts: list[str], page_path: Path, site_root: Path) -> list[str]:
+    """Allow local offline MathJax (preferred) or external CDN MathJax; verify local files exist."""
+    issues = []
+    for src in scripts:
+        parsed = urlparse(src.strip())
+        if "mathjax" not in src.lower():
+            continue
+        if parsed.scheme or parsed.netloc:
+            if parsed.scheme.lower() not in {"http", "https"}:
+                issues.append(f"MathJax 外部脚本协议非法：{src}")
+            continue
+        target = _resolve_site_local_target(page_path, site_root, parsed.path)
+        if not target.is_file():
+            issues.append(f"本地离线 MathJax 脚本不存在：{src}")
+    return issues
+
+
+def page_has_focus_visible_style(page_text: str, stylesheets: list[str],
+                                 page_path: Path, site_root: Path) -> bool:
+    """Accept :focus-visible either in inline <style> or in a linked local stylesheet."""
+    if ":focus-visible" in page_text:
+        return True
+    for href in stylesheets:
+        parsed = urlparse(href.strip())
+        if parsed.scheme or parsed.netloc or not parsed.path:
+            continue
+        target = _resolve_site_local_target(page_path, site_root, parsed.path)
+        if target.is_file():
+            try:
+                if ":focus-visible" in target.read_text(encoding="utf-8"):
+                    return True
+            except OSError:
+                continue
+    return False
 
 
 def expected_site_content(name: str, source: str):
@@ -1527,9 +1604,11 @@ def check_site(errors: list[str]):
         current_count = page_text.count('aria-current="page"')
         if current_count != 1:
             fail(errors, f"页面应有且仅有一个当前导航项：{path.name}: {current_count}")
-        if ":focus-visible" not in page_text:
+        if not page_has_focus_visible_style(page_text, parser.stylesheets, path, SITE):
             fail(errors, f"页面缺少键盘焦点样式：{path.name}")
-        for issue in url_scheme_issues(parser.links + [src for src, _alt in parser.images]):
+        for issue in url_scheme_issues(
+            parser.links + [src for src, _alt in parser.images] + parser.scripts + parser.stylesheets
+        ):
             fail(errors, f"站点链接协议错误：{path.name}: {issue}")
         source_name = source_by_page.get(path.name)
         if source_name and source_name in documents:
@@ -1616,7 +1695,7 @@ def check_research_site(errors: list[str]):
         if parser.th_without_scope:
             fail(errors, f"研究页面表头缺少 scope：{prefix}")
         if ("main-content" not in parser.ids or "#main-content" not in parser.links
-                or ":focus-visible" not in text):
+                or not page_has_focus_visible_style(text, parser.stylesheets, path, SITE)):
             fail(errors, f"研究页面缺少键盘跳转或焦点样式：{prefix}")
         if text.count('aria-current="page"') != 1:
             fail(errors, f"研究页面须有唯一当前导航项：{prefix}")
@@ -1639,21 +1718,43 @@ def check_site_links(errors: list[str]):
         parsed[path.resolve()] = parser
     for path, parser in parsed.items():
         name = path.relative_to(SITE.resolve()).as_posix()
-        for issue in url_scheme_issues(parser.links + [src for src, _alt in parser.images] + parser.audios):
+        dup_audio_ids = duplicate_audio_anchor_ids(parser.ids)
+        if dup_audio_ids:
+            fail(errors, f"同页音频锚点 id 重复（audio-*）：{name}: {dup_audio_ids[:5]}")
+        for issue in url_scheme_issues(
+            parser.links
+            + [src for src, _alt in parser.images]
+            + parser.audios
+            + parser.scripts
+            + parser.stylesheets
+        ):
             fail(errors, f"站点链接协议错误：{name}: {issue}")
+        for issue in site_mathjax_issues(parser.scripts, path, SITE):
+            fail(errors, f"站点 MathJax 脚本错误：{name}: {issue}")
+        for script_src in parser.scripts:
+            surl = urlparse(script_src.strip())
+            if not surl.scheme and not surl.netloc and surl.path:
+                starget = _resolve_site_local_target(path, SITE, surl.path)
+                if not starget.is_file():
+                    if "mathjax" not in script_src.lower():
+                        fail(errors, f"站点脚本不存在：{name} -> {script_src}")
+        for css_href in parser.stylesheets:
+            curl = urlparse(css_href.strip())
+            if not curl.scheme and not curl.netloc and curl.path:
+                ctarget = _resolve_site_local_target(path, SITE, curl.path)
+                if not ctarget.is_file():
+                    fail(errors, f"站点样式表不存在：{name} -> {css_href}")
         for audio_src in parser.audios:
             aurl = urlparse(audio_src)
             if not aurl.scheme and not aurl.netloc:
-                atarget = (SITE / unquote(aurl.path).lstrip("/") if aurl.path.startswith("/")
-                           else path.parent / unquote(aurl.path))
-                if not atarget.resolve().is_file():
+                atarget = _resolve_site_local_target(path, SITE, aurl.path)
+                if not atarget.is_file():
                     fail(errors, f"站点音频不存在：{name} -> {audio_src}")
         for href in parser.links:
             url = urlparse(href)
             if url.scheme or url.netloc:
                 continue
-            target = ((SITE / unquote(url.path).lstrip("/")) if url.path.startswith("/")
-                      else (path.parent / unquote(url.path)) if url.path else path).resolve()
+            target = _resolve_site_local_target(path, SITE, url.path)
             if not target.is_file():
                 fail(errors, f"站内链接目标不存在：{name} -> {href}")
                 continue
@@ -1670,9 +1771,8 @@ def check_site_links(errors: list[str]):
         for src, alt in parser.images:
             url = urlparse(src)
             if not url.scheme and not url.netloc:
-                target = (SITE / unquote(url.path).lstrip("/") if url.path.startswith("/")
-                          else path.parent / unquote(url.path))
-                if not target.resolve().is_file():
+                target = _resolve_site_local_target(path, SITE, url.path)
+                if not target.is_file():
                     fail(errors, f"站点图片不存在：{name} -> {src}")
             if alt is None or not alt.strip():
                 fail(errors, f"站点图片缺少非空替代文本：{name} -> {src}")
@@ -1779,14 +1879,91 @@ def pdf_outline_tree(items):
     return result
 
 
-def pdf_page_is_empty(extracted_text: str, image_count: int) -> bool:
-    """Flag a page with neither searchable text nor raster content."""
-    return not extracted_text.strip() and image_count == 0
+def _is_pagination_artifact_bdc(operands, res_properties) -> bool:
+    """Return True when a PDF BDC operator opens ``/Artifact << /Type /Pagination ... >>``."""
+    if not operands or str(operands[0]) != "/Artifact" or len(operands) < 2:
+        return False
+    prop = operands[1]
+    if hasattr(prop, "get_object"):
+        prop = prop.get_object()
+    if isinstance(prop, str) and isinstance(res_properties, dict) and prop in res_properties:
+        prop = res_properties[prop]
+        if hasattr(prop, "get_object"):
+            prop = prop.get_object()
+    if isinstance(prop, dict):
+        artifact_type = prop.get("/Type")
+        if hasattr(artifact_type, "get_object"):
+            artifact_type = artifact_type.get_object()
+        return str(artifact_type) == "/Pagination"
+    return False
 
 
-def pdf_page_is_sparse(extracted_text: str, image_count: int, page_no: int) -> bool:
-    """Catch near-empty body pages left by a split closing paragraph or callout."""
-    visible = re.sub(r"\s+", "", extracted_text)
+def extract_pdf_body_text(page) -> str:
+    """Extract PDF page text while excluding ``/Artifact << /Type /Pagination ... >>`` headers/footers.
+
+    Pages without pagination artifacts return the exact same text as
+    ``page.extract_text()`` for full backward compatibility.
+    """
+    res_properties = {}
+    if hasattr(page, "get"):
+        resources = page.get("/Resources")
+        if resources is not None:
+            if hasattr(resources, "get_object"):
+                resources = resources.get_object()
+            if isinstance(resources, dict):
+                props = resources.get("/Properties")
+                if props is not None:
+                    res_properties = props.get_object() if hasattr(props, "get_object") else props
+
+    stack: list[bool] = []
+    kept: list[str] = []
+    saw_pagination = False
+
+    def _before(op, args, _cm, _tm):
+        nonlocal saw_pagination
+        if op == b"BDC":
+            is_pag = _is_pagination_artifact_bdc(args, res_properties)
+            if is_pag:
+                saw_pagination = True
+            stack.append(is_pag)
+        elif op == b"BMC":
+            stack.append(False)
+        elif op == b"EMC":
+            if stack:
+                stack.pop()
+
+    def _visit_text(text, _cm, _tm, _font_dict, _font_size):
+        if not any(stack):
+            kept.append(text)
+
+    try:
+        raw_text = page.extract_text(
+            visitor_operand_before=_before,
+            visitor_text=_visit_text,
+        ) or ""
+    except TypeError:
+        return page.extract_text() or ""
+    return "".join(kept) if saw_pagination else raw_text
+
+
+def pdf_page_is_empty(extracted_text: str | None, image_count: int, *, page=None) -> bool:
+    """Flag a page with neither searchable body text nor raster content.
+
+    When ``page`` is provided, running headers/footers marked as
+    ``/Artifact << /Type /Pagination ... >>`` are excluded before evaluation.
+    """
+    text = extract_pdf_body_text(page) if page is not None else (extracted_text or "")
+    return not text.strip() and image_count == 0
+
+
+def pdf_page_is_sparse(extracted_text: str | None, image_count: int, page_no: int, *, page=None) -> bool:
+    """Catch near-empty body pages left by a split closing paragraph or callout.
+
+    When ``page`` is provided, running headers/footers marked as
+    ``/Artifact << /Type /Pagination ... >>`` are excluded before evaluation.
+    """
+    text = extract_pdf_body_text(page) if page is not None else (extracted_text or "")
+    visible = re.sub(r"\s+", "", text)
     return page_no > 5 and image_count == 0 and 0 < len(visible) < 120
 
 
@@ -1918,9 +2095,11 @@ def check_pdf(errors: list[str], notices: list[str]):
     height = float(reader.pages[0].mediabox.height)
     if abs(width - 595.28) > 2 or abs(height - 841.89) > 2:
         fail(errors, f"PDF 纸型不是 A4：{width:.1f}×{height:.1f} pt")
-    extracted, formula_index = [], None
+    extracted, raw_extracted, formula_index = [], [], None
     for page_no, page in enumerate(reader.pages, 1):
-        page_text = page.extract_text() or ""
+        raw_page_text = page.extract_text() or ""
+        page_text = extract_pdf_body_text(page)
+        raw_extracted.append(raw_page_text)
         extracted.append(page_text)
         assessment_text = page_text
         image_count = len(page.images)
@@ -1945,7 +2124,7 @@ def check_pdf(errors: list[str], notices: list[str]):
             uri = str(action.get("/URI")) if action and action.get("/URI") else ""
             if uri.startswith("file:"):
                 fail(errors, f"PDF 本地路径链接：p{page_no}: {uri}")
-    text = "\n".join(extracted)
+    text = "\n".join(raw_extracted)
     if not extracted or "全书完" not in extracted[-1]:
         fail(errors, "PDF 末页缺少固定结束标记“全书完”")
     elif norm(extracted[-1]) == "全书完":
@@ -2219,7 +2398,8 @@ def check_real_audio(errors):
         parser = VisibleMediaParser()
         parser.feed((SITE / "research/05_exercises_and_audio.html").read_text(encoding="utf-8"))
         allowed_audio_roots = ("../audio/", "../real_audio/", "../room_audio/",
-                               "../gss_audio/", "../moving_audio/", "../tracking_audio/", "../binaural_audio/", "../spectral_audio/", "../stft_audio/", "../sweep_audio/", "../baseline_audio/", "../reflection_audio/", "../phase_audio/", "../binaural_beamforming_audio/", "../geometry_audio/", "../focus_audio/", "../derivative_audio/", "../apa_audio/", "../reference_audio/", "../delay_audio/", "../css_audio/", "../mint_audio/", "../mask_audio/", "../noise_audio/", "../channel_audio/", "../scenario_audio/", "../weighted_audio/", "../response_audio/", "../imaging_audio/", "../distributed_audio/", "../wearable_audio/", "../tse_audio/")
+                               "../gss_audio/", "../moving_audio/", "../tracking_audio/", "../binaural_audio/", "../spectral_audio/", "../stft_audio/", "../sweep_audio/", "../baseline_audio/", "../reflection_audio/", "../phase_audio/", "../binaural_beamforming_audio/", "../geometry_audio/", "../focus_audio/", "../derivative_audio/", "../apa_audio/", "../reference_audio/", "../delay_audio/", "../css_audio/", "../mint_audio/", "../mask_audio/", "../noise_audio/", "../channel_audio/", "../scenario_audio/", "../weighted_audio/", "../response_audio/", "../imaging_audio/", "../distributed_audio/", "../wearable_audio/", "../tse_audio/",
+                               "../assets/real_audio_clinic/", "../../assets/real_audio_clinic/")
         if any(not (p.get("src") or "").startswith(allowed_audio_roots)
                for p in parser.items):
             fail(errors, "未知试听控件来源")
@@ -3073,15 +3253,30 @@ def _check_visible_audio(page, prefix, directory, names, links, *, expected_coun
     base = prefix+directory+'/'
     label = {"binaural_audio": "双耳线索", "stft_audio": "STFT卷积",
              "geometry_audio": "多频几何", "focus_audio": "已知酉聚焦",
-             "phase_audio": "已知逐频相位", "derivative_audio": "导数约束"}.get(directory, directory)
+             "phase_audio": "已知逐频相位", "derivative_audio": "导数约束",
+             "assets/real_audio_clinic": "真实音频听诊台"}.get(directory, directory)
     players = [p for p in parser.items if (p.get('src') or '').startswith(base)]
-    required = ({base+n: 1 for n in names} if expected_counts is None else
-                {base+n: count for n, count in expected_counts.items()})
-    if set(required) != {base+n for n in names} or Counter(p.get('src') for p in players) != required:
-        raise ValueError('缺少'+label+'播放器或可见播放器缺失或重复（集合不符）：'+page.name)
+    actual_counts = Counter(p.get('src') for p in players)
+    is_real_audio_clinic = (
+        directory.strip('/') == 'assets/real_audio_clinic'
+        or directory.strip('/').startswith('assets/real_audio_clinic/')
+        or 'assets/real_audio_clinic/' in base
+    )
+    if is_real_audio_clinic and expected_counts is None:
+        expected_set = {base + n for n in names}
+        if set(actual_counts) != expected_set or any(count < 1 for count in actual_counts.values()):
+            raise ValueError('缺少'+label+'播放器或可见播放器集合不符：'+page.name)
+    else:
+        required = ({base+n: 1 for n in names} if expected_counts is None else
+                    {base+n: count for n, count in expected_counts.items()})
+        if set(required) != {base+n for n in names} or actual_counts != required:
+            raise ValueError('缺少'+label+'播放器或可见播放器缺失或重复（集合不符）：'+page.name)
     if any('autoplay' in p or 'controls' not in p or p.get('preload') != 'none' or
            not (p.get('aria-label') or '').strip() for p in players):
         raise ValueError(label+'播放器标签或控件不同（控制/加载属性不符）：'+page.name)
+    dup_audio_ids = duplicate_audio_anchor_ids([p['id'] for p in parser.items if 'id' in p])
+    if dup_audio_ids:
+        raise ValueError(label+'同页音频锚点 id 重复：'+page.name+': '+','.join(dup_audio_ids[:5]))
     if not {base+n for n in links} <= parser.links:
         raise ValueError('缺少'+label+'独立清单：可见独立资产链接缺失（独立清单链接缺失）：'+page.name)
 
@@ -5360,14 +5555,13 @@ def check_stft_figure50_report(errors):
 
 
 def check_portable_exports(errors):
-    """Verify portable course-intro.html and README cover SVGs match scripts/course_home sources."""
+    """Verify portable course-intro.html and README cover SVGs match course_home + shared sources."""
     try:
         from scripts.course_home import export_portable
-        template, css, script = (
-            (export_portable.SOURCE / name).read_text(encoding="utf-8")
-            for name in ("index.html", "home.css", "home.js")
-        )
-        if (export_portable.DEST / "course-intro.html").read_text(encoding="utf-8") != export_portable.portable(template, css, script):
+        template, css, script, course_home_i18n = export_portable.load_sources()
+        if (export_portable.DEST / "course-intro.html").read_text(encoding="utf-8") != export_portable.portable(
+            template, css, script, course_home_i18n
+        ):
             raise ValueError("assets/readme/course-intro.html differs from scripts/course_home")
         if (export_portable.DEST / "course-cover.svg").read_text(encoding="utf-8") != export_portable.cover(template, still=False):
             raise ValueError("assets/readme/course-cover.svg differs from scripts/course_home")

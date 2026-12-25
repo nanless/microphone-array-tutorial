@@ -202,5 +202,17 @@ def run_exercises():
     }
 
 
+CHAPTER_EXERCISES = {
+    "E10-16": ("事件起止边界与非重叠帧统计口径", "Event Boundary & Non-Overlapping Frame Scope", None),
+    "E10-17": ("变长音频回调时间戳与流式处理边界", "Variable-Length Audio Callback Timestamp Scope", None),
+    "E11-09": ("成对符号检验与池化词错率（WER）下降", "Paired Sign Test & Pooled WER Reduction", None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章工程边界练习（E10-16..17/E11-09）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

@@ -1,0 +1,4511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多目标声源追踪沙盒 / Multi-Source Acoustic Tracking Sandbox</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF9F6;
+  --stone: #EFEAE0;
+  --stone-deep: #E5DFD2;
+  --ink: #1C1E21;
+  --ink-soft: #2E3238;
+  --muted: #5A554D;
+  --a: #1F5A92;
+  --a-deep: #16436E;
+  --a-soft: #EEF4FA;
+  --b: #B84A2E;
+  --b-soft: #FDF2EE;
+  --ok: #237263;
+  --ok-soft: #EFF6F4;
+  --warn: #C67B1E;
+  --warn-soft: #FCF6EC;
+  --line: #DDD7CB;
+  --line-strong: #C5BEB0;
+  --graphite: #24282E;
+  --radius: 0.5rem;
+  --radius-sm: 0.36rem;
+  --shadow: 0 6px 20px rgba(28, 30, 33, 0.045);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 15.5px/1.64 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--a);
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--a-deep);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--b);
+  outline-offset: 2px;
+}
+
+.lab-shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(0.95rem, 2.8vw, 2.1rem);
+}
+
+/* Top navigation (standalone mode) */
+.lab-topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.lab-topnav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.2rem;
+}
+
+.lab-topnav-links a {
+  text-decoration: none;
+  font-weight: 620;
+}
+
+.lab-topnav-links a:hover {
+  text-decoration: underline;
+}
+
+.lab-topnav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Header */
+.lab-header {
+  margin-bottom: 1.1rem;
+}
+
+.lab-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.lab-kicker {
+  margin: 0;
+  color: var(--b);
+  font-weight: 750;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-header h1 {
+  margin: 0.3rem 0 0.45rem;
+  font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: #14171A;
+}
+
+.lab-lead {
+  margin: 0;
+  color: var(--muted);
+  max-width: 56rem;
+  font-size: 0.96rem;
+}
+
+.lab-embed-actions {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Cards & layout grids */
+.lab-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 2.5px solid var(--graphite);
+  border-radius: var(--radius);
+  padding: 1rem 1.12rem;
+  margin-bottom: 0.95rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.lab-card.accent-a { border-top-color: var(--a); }
+.lab-card.accent-b { border-top-color: var(--b); }
+.lab-card.accent-ok { border-top-color: var(--ok); }
+.lab-card.accent-warn { border-top-color: var(--warn); }
+
+.lab-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  margin-bottom: 0.65rem;
+}
+
+.lab-card h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #181B1F;
+}
+
+.lab-card h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.96rem;
+  line-height: 1.32;
+  color: #20242A;
+}
+
+.lab-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--stone);
+  border: 1px solid var(--line-strong);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.lab-tag.is-a { background: var(--a-soft); border-color: #BDD2E6; color: var(--a-deep); }
+.lab-tag.is-b { background: var(--b-soft); border-color: #E8C0B4; color: var(--b); }
+.lab-tag.is-ok { background: var(--ok-soft); border-color: #B7D8D1; color: var(--ok); }
+.lab-tag.is-warn { background: var(--warn-soft); border-color: #E7CEAA; color: #8F5610; }
+
+.lab-grid-main {
+  display: grid;
+  grid-template-columns: minmax(280px, 345px) minmax(0, 1fr);
+  gap: 0.95rem;
+  margin-bottom: 0.95rem;
+  align-items: start;
+}
+
+.lab-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 0.95rem;
+}
+
+.lab-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 0.95rem;
+}
+
+.lab-grid-main > .lab-card,
+.lab-grid-2 > .lab-card,
+.lab-grid-3 > .lab-card {
+  margin-bottom: 0;
+}
+
+.lab-sub {
+  margin: 0.25rem 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.89rem;
+}
+
+/* Buttons & presets */
+.lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 36px;
+  padding: 0.36rem 0.78rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  text-decoration: none;
+}
+
+.lab-btn:hover:not(:disabled) {
+  border-color: var(--a);
+  color: var(--a);
+  background: var(--a-soft);
+}
+
+.lab-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lab-btn[aria-pressed="true"],
+.lab-btn.is-active {
+  background: var(--a);
+  border-color: var(--a);
+  color: #FFFFFF;
+  font-weight: 680;
+}
+
+.lab-btn.is-primary {
+  background: var(--a);
+  border-color: var(--a);
+  color: #FFFFFF;
+}
+
+.lab-btn.is-primary:hover:not(:disabled) {
+  background: var(--a-deep);
+  border-color: var(--a-deep);
+  color: #FFFFFF;
+}
+
+.lab-btn.is-danger[aria-pressed="true"] {
+  background: var(--b);
+  border-color: var(--b);
+  color: #FFFFFF;
+}
+
+.lab-btn.is-sm {
+  min-height: 31px;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.82rem;
+}
+
+.lab-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-presets-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+
+/* Controls: sliders, toggles, selects */
+.lab-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.lab-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lab-control-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.89rem;
+}
+
+.lab-control-head label {
+  font-weight: 620;
+  color: var(--ink-soft);
+}
+
+.lab-control-head output {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  font-size: 0.88rem;
+  color: var(--a-deep);
+}
+
+.lab-range {
+  width: 100%;
+  margin: 0;
+  height: 22px;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.lab-range.is-b {
+  accent-color: var(--b);
+}
+
+.lab-range.is-ok {
+  accent-color: var(--ok);
+}
+
+.lab-range.is-warn {
+  accent-color: var(--warn);
+}
+
+.lab-control-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.lab-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 38px;
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: var(--stone);
+  border: 1px solid #D5CEC0;
+  font-size: 0.88rem;
+  font-weight: 560;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.lab-toggle input[type="checkbox"] {
+  width: 1.08rem;
+  height: 1.08rem;
+  accent-color: var(--b);
+  flex: none;
+  margin: 0;
+  cursor: pointer;
+}
+
+.lab-toggle.is-checked {
+  background: var(--b-soft);
+  border-color: #DFB5A7;
+  color: #6B2716;
+}
+
+.lab-select {
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+/* Metric tiles */
+.lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 0.58rem;
+  margin: 0.65rem 0;
+}
+
+.lab-metric {
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--a);
+  border-radius: var(--radius-sm);
+  padding: 0.52rem 0.68rem;
+  min-width: 0;
+}
+
+.lab-metric.is-b { border-left-color: var(--b); }
+.lab-metric.is-ok { border-left-color: var(--ok); }
+.lab-metric.is-warn { border-left-color: var(--warn); }
+
+.lab-metric-label {
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.lab-metric-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.08rem;
+  font-weight: 760;
+  color: var(--ink);
+  margin-top: 0.12rem;
+  line-height: 1.25;
+}
+
+.lab-metric-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+  font-family: var(--mono);
+}
+
+/* Canvas visual frame */
+.lab-canvas-wrap {
+  position: relative;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  padding: 0.35rem;
+  overflow: hidden;
+}
+
+.lab-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-canvas-wrap.is-interactive canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lab-canvas-wrap.is-interactive.is-dragging canvas {
+  cursor: grabbing;
+}
+
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.95rem;
+  margin-top: 0.45rem;
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+
+.lab-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.lab-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3.5px;
+  border-radius: 2px;
+}
+
+.lab-swatch.is-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.lab-swatch.is-dash {
+  background: transparent !important;
+  border-top: 2px dashed currentColor;
+  height: 0;
+}
+
+/* Callout note */
+.lab-note {
+  margin: 0.65rem 0 0;
+  padding: 0.62rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  border: 1px solid #D0E1DC;
+  border-left: 3.5px solid var(--ok);
+  color: #20252A;
+  font-size: 0.89rem;
+  line-height: 1.56;
+}
+
+.lab-note.is-a {
+  background: var(--a-soft);
+  border-color: #CADBEB;
+  border-left-color: var(--a);
+}
+
+.lab-note.is-b {
+  background: var(--b-soft);
+  border-color: #E7C6BA;
+  border-left-color: var(--b);
+}
+
+.lab-note.is-warn {
+  background: var(--warn-soft);
+  border-color: #E8D2AE;
+  border-left-color: var(--warn);
+}
+
+/* Multi-track Web Audio bar */
+.lab-audio-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.72rem 0.85rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.lab-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+}
+
+.lab-audio-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lab-audio-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 200px;
+}
+
+.lab-audio-seek {
+  flex: 1;
+  min-width: 90px;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.lab-audio-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Tables & collapsible details */
+.lab-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.6rem;
+}
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+  border-top: 1.5px solid #2A2E34;
+  border-bottom: 1.5px solid #2A2E34;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: 0.44rem 0.55rem;
+  border-bottom: 1px solid #E4DFD4;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lab-table thead th {
+  background: #F4F1EA;
+  border-bottom: 1px solid #8A8275;
+  color: #26292E;
+  font-weight: 700;
+}
+
+.lab-table td.num,
+.lab-table th.num {
+  text-align: right;
+  font-family: var(--mono);
+}
+
+.lab-details {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.65rem;
+}
+
+.lab-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.lab-details p {
+  margin: 0.48rem 0;
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+
+/* Footer */
+.lab-footer {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* Embedded iframe mode (?embed=1) */
+html.is-embed,
+body.is-embed {
+  background: var(--bg);
+}
+
+.is-embed .lab-topnav,
+.is-embed .lab-footer {
+  display: none !important;
+}
+
+.is-embed .lab-shell {
+  max-width: 100%;
+  padding: 0.55rem 0.65rem 0.75rem;
+}
+
+.is-embed .lab-header {
+  margin-bottom: 0.65rem;
+}
+
+.is-embed .lab-header h1 {
+  font-size: clamp(1.22rem, 2.4vw, 1.55rem);
+  margin: 0.15rem 0 0.25rem;
+}
+
+.is-embed .lab-lead {
+  font-size: 0.87rem;
+}
+
+.is-embed .lab-embed-actions {
+  display: flex;
+}
+
+.is-embed .lab-card {
+  padding: 0.82rem 0.92rem;
+  margin-bottom: 0.72rem;
+}
+
+.is-embed .lab-presets {
+  padding: 0.48rem 0.68rem;
+  margin-bottom: 0.72rem;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .lab-grid-main {
+    grid-template-columns: 1fr;
+  }
+  .lab-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .lab-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .lab-shell {
+    padding: 0.75rem;
+  }
+}
+</style>
+</head>
+<body>
+<div id="lab-root" data-lab-id="tracking"></div>
+<noscript><p style="padding:1rem;font-family:system-ui,sans-serif">此交互实验需要启用 JavaScript。 / This interactive lab requires JavaScript.</p></noscript>
+<script>
+/* Zero-dependency DSP & Web Audio core for interactive microphone array labs.
+ * Exposes window.LabDSP (and globalThis.LabDSP for Node verification).
+ */
+(function (root) {
+  "use strict";
+
+  const SPEED_OF_SOUND = 343.0;
+
+  /* ---------- Deterministic PRNG ---------- */
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randn(rng) {
+    let u = 0;
+    let v = 0;
+    while (u <= 1e-12) u = rng();
+    v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  /* ---------- Complex arithmetic ---------- */
+  function c(re, im) {
+    return { re: re, im: im || 0 };
+  }
+  function cAdd(a, b) {
+    return { re: a.re + b.re, im: a.im + b.im };
+  }
+  function cSub(a, b) {
+    return { re: a.re - b.re, im: a.im - b.im };
+  }
+  function cMul(a, b) {
+    return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re };
+  }
+  function cDiv(a, b) {
+    const d = b.re * b.re + b.im * b.im;
+    if (d === 0) return { re: 0, im: 0 };
+    return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+  }
+  function cConj(a) {
+    return { re: a.re, im: -a.im };
+  }
+  function cAbs2(a) {
+    return a.re * a.re + a.im * a.im;
+  }
+  function cAbs(a) {
+    return Math.hypot(a.re, a.im);
+  }
+  function cArg(a) {
+    return Math.atan2(a.im, a.re);
+  }
+  function cExp(theta) {
+    return { re: Math.cos(theta), im: Math.sin(theta) };
+  }
+  function cScale(a, s) {
+    return { re: a.re * s, im: a.im * s };
+  }
+
+  /* ---------- Radix-2 FFT / IFFT / Hann / STFT ---------- */
+  function nextPow2(n) {
+    let p = 1;
+    while (p < n) p <<= 1;
+    return p;
+  }
+
+  function fftInPlace(re, im, inverse) {
+    const n = re.length;
+    if ((n & (n - 1)) !== 0 || n === 0) {
+      throw new Error("FFT length must be a positive power of 2");
+    }
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+        tmp = im[i]; im[i] = im[j]; im[j] = tmp;
+      }
+    }
+    const sign = inverse ? 1 : -1;
+    for (let len = 2; len <= n; len <<= 1) {
+      const half = len >> 1;
+      const angle = (sign * 2 * Math.PI) / len;
+      const wStepRe = Math.cos(angle);
+      const wStepIm = Math.sin(angle);
+      for (let i = 0; i < n; i += len) {
+        let wRe = 1.0;
+        let wIm = 0.0;
+        for (let j = 0; j < half; j++) {
+          const uRe = re[i + j];
+          const uIm = im[i + j];
+          const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+          const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+          re[i + j] = uRe + vRe;
+          im[i + j] = uIm + vIm;
+          re[i + j + half] = uRe - vRe;
+          im[i + j + half] = uIm - vIm;
+          const nextRe = wRe * wStepRe - wIm * wStepIm;
+          wIm = wRe * wStepIm + wIm * wStepRe;
+          wRe = nextRe;
+        }
+      }
+    }
+    if (inverse) {
+      for (let i = 0; i < n; i++) {
+        re[i] /= n;
+        im[i] /= n;
+      }
+    }
+    return { re: re, im: im };
+  }
+
+  function fft(reIn, imIn) {
+    const n = nextPow2(reIn.length);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    re.set(reIn);
+    if (imIn) im.set(imIn);
+    return fftInPlace(re, im, false);
+  }
+
+  function ifft(reIn, imIn) {
+    const n = nextPow2(reIn.length);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    re.set(reIn);
+    if (imIn) im.set(imIn);
+    return fftInPlace(re, im, true);
+  }
+
+  function rfft(signal, nfft) {
+    const n = nextPow2(nfft || signal.length);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    const copyLen = Math.min(signal.length, n);
+    for (let i = 0; i < copyLen; i++) re[i] = signal[i];
+    return fftInPlace(re, im, false);
+  }
+
+  function hannWindow(length, symmetric) {
+    const w = new Float64Array(length);
+    if (length <= 1) {
+      if (length === 1) w[0] = 1;
+      return w;
+    }
+    const denom = symmetric ? length - 1 : length;
+    for (let n = 0; n < length; n++) {
+      w[n] = 0.5 * (1 - Math.cos((2 * Math.PI * n) / denom));
+    }
+    return w;
+  }
+
+  function stft(signal, opts) {
+    const cfg = opts || {};
+    const fftSize = nextPow2(cfg.fftSize || 512);
+    const hopSize = cfg.hopSize || (fftSize >> 2);
+    const win = cfg.window || hannWindow(fftSize, false);
+    const numBins = (fftSize >> 1) + 1;
+    const numFrames = signal.length >= fftSize
+      ? Math.floor((signal.length - fftSize) / hopSize) + 1
+      : 1;
+    const framesRe = new Float64Array(numFrames * numBins);
+    const framesIm = new Float64Array(numFrames * numBins);
+    const magDb = new Float32Array(numFrames * numBins);
+    const bufRe = new Float64Array(fftSize);
+    const bufIm = new Float64Array(fftSize);
+    let maxDb = -160;
+    const norm = 2.0 / fftSize;
+
+    for (let f = 0; f < numFrames; f++) {
+      const start = f * hopSize;
+      bufRe.fill(0);
+      bufIm.fill(0);
+      const lim = Math.min(fftSize, signal.length - start);
+      for (let i = 0; i < lim; i++) {
+        bufRe[i] = signal[start + i] * win[i];
+      }
+      fftInPlace(bufRe, bufIm, false);
+      const offset = f * numBins;
+      for (let k = 0; k < numBins; k++) {
+        const re = bufRe[k];
+        const im = bufIm[k];
+        framesRe[offset + k] = re;
+        framesIm[offset + k] = im;
+        const mag = Math.hypot(re, im) * norm;
+        const dbVal = 20 * Math.log10(Math.max(mag, 1e-8));
+        magDb[offset + k] = dbVal;
+        if (dbVal > maxDb) maxDb = dbVal;
+      }
+    }
+    return {
+      fftSize: fftSize,
+      hopSize: hopSize,
+      numFrames: numFrames,
+      numBins: numBins,
+      re: framesRe,
+      im: framesIm,
+      magDb: magDb,
+      maxDb: maxDb
+    };
+  }
+
+  /* ---------- Hermitian eigensolver (Cyclic Jacobi) ---------- */
+  /**
+   * Computes eigenvalues (descending) and orthonormal complex eigenvectors of an M x M
+   * Hermitian matrix stored in row-major Float64Arrays (R_re, R_im).
+   * Returns { values: Float64Array(M), vecRe: Float64Array(M*M), vecIm: Float64Array(M*M) }
+   * where column j of vec (index r*M + j) is the eigenvector for values[j].
+   */
+  function hermitianEigen(R_re, R_im, M) {
+    const A_re = new Float64Array(M * M);
+    const A_im = new Float64Array(M * M);
+    const V_re = new Float64Array(M * M);
+    const V_im = new Float64Array(M * M);
+
+    // Enforce exact Hermitian symmetry on a working copy
+    let maxAbs = 0;
+    for (let i = 0; i < M; i++) {
+      V_re[i * M + i] = 1.0;
+      const d = R_re[i * M + i];
+      A_re[i * M + i] = d;
+      A_im[i * M + i] = 0;
+      if (Math.abs(d) > maxAbs) maxAbs = Math.abs(d);
+      for (let j = i + 1; j < M; j++) {
+        const re = 0.5 * (R_re[i * M + j] + R_re[j * M + i]);
+        const im = 0.5 * (R_im[i * M + j] - R_im[j * M + i]);
+        A_re[i * M + j] = re;
+        A_im[i * M + j] = im;
+        A_re[j * M + i] = re;
+        A_im[j * M + i] = -im;
+        const mag = Math.hypot(re, im);
+        if (mag > maxAbs) maxAbs = mag;
+      }
+    }
+
+    const tol = Math.max(1e-13 * maxAbs, 1e-18);
+    const maxSweeps = 40;
+    for (let sweep = 0; sweep < maxSweeps; sweep++) {
+      let maxOff = 0;
+      for (let p = 0; p < M - 1; p++) {
+        for (let q = p + 1; q < M; q++) {
+          const apqRe = A_re[p * M + q];
+          const apqIm = A_im[p * M + q];
+          const apqMag = Math.hypot(apqRe, apqIm);
+          if (apqMag > maxOff) maxOff = apqMag;
+          if (apqMag <= tol) continue;
+
+          // Phase factor e^{j phi} = apq / |apq|
+          const phRe = apqRe / apqMag;
+          const phIm = apqIm / apqMag;
+          const app = A_re[p * M + p];
+          const aqq = A_re[q * M + q];
+          const tau = (aqq - app) / (2.0 * apqMag);
+          const t = tau >= 0
+            ? 1.0 / (tau + Math.sqrt(1.0 + tau * tau))
+            : -1.0 / (-tau + Math.sqrt(1.0 + tau * tau));
+          const cos = 1.0 / Math.sqrt(1.0 + t * t);
+          const sin = t * cos;
+
+          // Unitary 2x2 rotation G acting on (p, q):
+          // x_p' = cos*x_p - sin*conj(ph)*x_q
+          // x_q' = sin*ph*x_p + cos*x_q
+          // Apply A <- G^H A G (update rows p,q then cols p,q)
+          const spRe = sin * phRe;
+          const spIm = sin * phIm;
+
+          for (let k = 0; k < M; k++) {
+            if (k === p || k === q) continue;
+            const akpRe = A_re[k * M + p];
+            const akpIm = A_im[k * M + p];
+            const akqRe = A_re[k * M + q];
+            const akqIm = A_im[k * M + q];
+
+            // A <- G^H A G where G = [[c, s*ph], [-s*conj(ph), c]]
+            // new_kp = cos*akp - sin*conj(ph)*akq
+            const nkpRe = cos * akpRe - (spRe * akqRe + spIm * akqIm);
+            const nkpIm = cos * akpIm - (spRe * akqIm - spIm * akqRe);
+            // new_kq = sin*ph*akp + cos*akq
+            const nkqRe = (spRe * akpRe - spIm * akpIm) + cos * akqRe;
+            const nkqIm = (spRe * akpIm + spIm * akpRe) + cos * akqIm;
+
+            A_re[k * M + p] = nkpRe; A_im[k * M + p] = nkpIm;
+            A_re[p * M + k] = nkpRe; A_im[p * M + k] = -nkpIm;
+            A_re[k * M + q] = nkqRe; A_im[k * M + q] = nkqIm;
+            A_re[q * M + k] = nkqRe; A_im[q * M + k] = -nkqIm;
+          }
+
+          A_re[p * M + p] = app - t * apqMag;
+          A_im[p * M + p] = 0;
+          A_re[q * M + q] = aqq + t * apqMag;
+          A_im[q * M + q] = 0;
+          A_re[p * M + q] = 0; A_im[p * M + q] = 0;
+          A_re[q * M + p] = 0; A_im[q * M + p] = 0;
+
+          // Accumulate eigenvectors V <- V G
+          for (let k = 0; k < M; k++) {
+            const vkpRe = V_re[k * M + p];
+            const vkpIm = V_im[k * M + p];
+            const vkqRe = V_re[k * M + q];
+            const vkqIm = V_im[k * M + q];
+            V_re[k * M + p] = cos * vkpRe - (spRe * vkqRe + spIm * vkqIm);
+            V_im[k * M + p] = cos * vkpIm - (spRe * vkqIm - spIm * vkqRe);
+            V_re[k * M + q] = (spRe * vkpRe - spIm * vkpIm) + cos * vkqRe;
+            V_im[k * M + q] = (spRe * vkpIm + spIm * vkpRe) + cos * vkqIm;
+          }
+        }
+      }
+      if (maxOff <= tol) break;
+    }
+
+    // Sort eigenvalues descending
+    const order = [];
+    for (let i = 0; i < M; i++) order.push(i);
+    order.sort(function (a, b) {
+      return A_re[b * M + b] - A_re[a * M + a];
+    });
+
+    const values = new Float64Array(M);
+    const vecRe = new Float64Array(M * M);
+    const vecIm = new Float64Array(M * M);
+    for (let j = 0; j < M; j++) {
+      const src = order[j];
+      values[j] = A_re[src * M + src];
+      for (let r = 0; r < M; r++) {
+        vecRe[r * M + j] = V_re[r * M + src];
+        vecIm[r * M + j] = V_im[r * M + src];
+      }
+    }
+    return { values: values, vecRe: vecRe, vecIm: vecIm };
+  }
+
+  /* ---------- Array geometry & basic acoustic helpers ---------- */
+  function ulaPositions(M, spacingM) {
+    const pos = [];
+    const center = 0.5 * (M - 1);
+    for (let m = 0; m < M; m++) {
+      pos.push({ x: (m - center) * spacingM, y: 0 });
+    }
+    return pos;
+  }
+
+  function ucaPositions(M, radiusM) {
+    const pos = [];
+    for (let m = 0; m < M; m++) {
+      const phi = (2 * Math.PI * m) / M;
+      pos.push({ x: radiusM * Math.cos(phi), y: radiusM * Math.sin(phi) });
+    }
+    return pos;
+  }
+
+  /**
+   * Matches ch03/core/geometry.py:
+   * azimuth 0 is broadside (+y), positive azimuth turns toward +x.
+   * unit = [sin(az), cos(az)], tau[m] = -dot(unit, pos[m] - pos[ref]) / c.
+   */
+  function planeWaveDelays(positions, azimuthRad, opts) {
+    const cfg = opts || {};
+    const refIndex = cfg.refIndex || 0;
+    const cSound = cfg.soundSpeed || SPEED_OF_SOUND;
+    const ux = Math.sin(azimuthRad);
+    const uy = Math.cos(azimuthRad);
+    const rx = positions[refIndex].x;
+    const ry = positions[refIndex].y;
+    const delays = new Float64Array(positions.length);
+    for (let m = 0; m < positions.length; m++) {
+      const dx = positions[m].x - rx;
+      const dy = positions[m].y - ry;
+      delays[m] = -(ux * dx + uy * dy) / cSound;
+    }
+    return delays;
+  }
+
+  function steeringVector(positions, freqHz, azimuthRad, opts) {
+    const delays = planeWaveDelays(positions, azimuthRad, opts);
+    const M = positions.length;
+    const re = new Float64Array(M);
+    const im = new Float64Array(M);
+    const twoPiF = 2 * Math.PI * freqHz;
+    for (let m = 0; m < M; m++) {
+      const phase = -twoPiF * delays[m];
+      re[m] = Math.cos(phase);
+      im[m] = Math.sin(phase);
+    }
+    return { re: re, im: im, delays: delays };
+  }
+
+  /**
+   * Windowed-sinc fractional delay: y[n] = x(n - delaySamples).
+   */
+  function fractionalDelay(signal, delaySamples, halfTaps) {
+    const N = signal.length;
+    const out = new Float64Array(N);
+    const K = halfTaps || 8;
+    const intDelay = Math.floor(delaySamples);
+    const frac = delaySamples - intDelay;
+
+    if (Math.abs(frac) < 1e-9) {
+      for (let n = 0; n < N; n++) {
+        const idx = n - intDelay;
+        if (idx >= 0 && idx < N) out[n] = signal[idx];
+      }
+      return out;
+    }
+
+    const kernelLen = 2 * K + 1;
+    const kernel = new Float64Array(kernelLen);
+    let wSum = 0;
+    for (let k = -K; k <= K; k++) {
+      const x = k - frac;
+      const sinc = Math.abs(x) < 1e-12 ? 1.0 : Math.sin(Math.PI * x) / (Math.PI * x);
+      const win = 0.5 * (1 + Math.cos((Math.PI * x) / (K + 1)));
+      const val = sinc * win;
+      kernel[k + K] = val;
+      wSum += val;
+    }
+    for (let i = 0; i < kernelLen; i++) kernel[i] /= wSum;
+
+    for (let n = 0; n < N; n++) {
+      const base = n - intDelay;
+      let acc = 0;
+      for (let k = -K; k <= K; k++) {
+        const idx = base - k;
+        if (idx >= 0 && idx < N) acc += signal[idx] * kernel[k + K];
+      }
+      out[n] = acc;
+    }
+    return out;
+  }
+
+  /**
+   * Simple deterministic early-reflection + decaying late-tail room impulse response.
+   */
+  function simpleRoomIR(sampleRate, opts) {
+    const cfg = opts || {};
+    const rt60 = cfg.rt60 !== undefined ? cfg.rt60 : 0.35;
+    const duration = cfg.duration !== undefined ? cfg.duration : Math.max(0.15, Math.min(rt60 * 1.2, 0.8));
+    const N = Math.max(16, Math.round(duration * sampleRate));
+    const ir = new Float64Array(N);
+    ir[0] = 1.0;
+
+    const reflections = cfg.earlyReflections || [
+      { delayMs: 7.5, gain: 0.42 },
+      { delayMs: 13.2, gain: -0.31 },
+      { delayMs: 21.8, gain: 0.24 },
+      { delayMs: 31.0, gain: -0.17 }
+    ];
+    for (let i = 0; i < reflections.length; i++) {
+      const tap = Math.round((reflections[i].delayMs * 1e-3) * sampleRate);
+      if (tap > 0 && tap < N) ir[tap] += reflections[i].gain;
+    }
+
+    if (rt60 > 0.05) {
+      const rng = mulberry32(cfg.seed || 2026);
+      const tailStart = Math.round(0.025 * sampleRate);
+      const decay = Math.log(1e-3) / (rt60 * sampleRate);
+      const tailGain = cfg.tailGain !== undefined ? cfg.tailGain : 0.12;
+      for (let n = tailStart; n < N; n++) {
+        ir[n] += tailGain * Math.exp(decay * (n - tailStart)) * randn(rng);
+      }
+    }
+    return ir;
+  }
+
+  function convolve(signal, kernel) {
+    const out = new Float64Array(signal.length);
+    const M = kernel.length;
+    for (let n = 0; n < signal.length; n++) {
+      let acc = 0;
+      const lim = Math.min(M, n + 1);
+      for (let k = 0; k < lim; k++) acc += signal[n - k] * kernel[k];
+      out[n] = acc;
+    }
+    return out;
+  }
+
+  /* ---------- Realistic multi-formant speech-like synthesizer + real WAV loader ---------- */
+  function biquadResonator(input, sampleRate, freqHz, bwHz) {
+    const N = input.length;
+    const out = new Float64Array(N);
+    const r = Math.exp((-Math.PI * bwHz) / sampleRate);
+    const cosW = Math.cos((2 * Math.PI * freqHz) / sampleRate);
+    const a1 = -2 * r * cosW;
+    const a2 = r * r;
+    const gain = 1 - r;
+    let y1 = 0;
+    let y2 = 0;
+    for (let n = 0; n < N; n++) {
+      const y = gain * input[n] - a1 * y1 - a2 * y2;
+      y2 = y1;
+      y1 = y;
+      out[n] = y;
+    }
+    return out;
+  }
+
+  /**
+   * Generates deterministic, speech-like formant bursts with pitch contour and fricatives.
+   * Useful as zero-network fallback or dry source across DOA / AEC / WPE / Pipeline labs.
+   */
+  function synthesizeSpeechLike(sampleRate, durationSec, opts) {
+    const cfg = opts || {};
+    const N = Math.max(64, Math.round(durationSec * sampleRate));
+    const rng = mulberry32(cfg.seed || 104729);
+    const f0Base = cfg.f0Base || 145;
+    const syllableRate = cfg.syllableRate || 3.4;
+    const glottal = new Float64Array(N);
+    const fric = new Float64Array(N);
+
+    let phase = 0;
+    let prevNoise = 0;
+    for (let n = 0; n < N; n++) {
+      const t = n / sampleRate;
+      const cyc = (t * syllableRate) % 1.0;
+      const env = cyc < 0.72
+        ? Math.pow(Math.sin((Math.PI * cyc) / 0.72), 1.4)
+        : 0.0;
+      const f0 = f0Base * (1 + 0.14 * Math.sin(2 * Math.PI * 1.15 * t) + 0.05 * Math.cos(2 * Math.PI * 2.7 * t));
+      phase += f0 / sampleRate;
+      if (phase >= 1.0) phase -= 1.0;
+      // Rich glottal-like sawtooth/pulse blend
+      const pulse = Math.pow(1 - phase, 2.2) - 0.32 + 0.25 * Math.sin(2 * Math.PI * phase);
+      glottal[n] = env * pulse;
+
+      // High-passed consonant burst near syllable onset
+      const rawN = randn(rng);
+      const hp = rawN - 0.82 * prevNoise;
+      prevNoise = rawN;
+      const onset = cyc < 0.12 ? Math.sin((Math.PI * cyc) / 0.12) : 0;
+      fric[n] = 0.26 * onset * hp;
+    }
+
+    const formants = cfg.formants || [
+      [560, 85, 0.55],
+      [1520, 120, 0.35],
+      [2680, 180, 0.20]
+    ];
+    const out = new Float64Array(N);
+    for (let f = 0; f < formants.length; f++) {
+      const band = biquadResonator(glottal, sampleRate, formants[f][0], formants[f][1]);
+      const w = formants[f][2];
+      for (let n = 0; n < N; n++) out[n] += w * band[n];
+    }
+    for (let n = 0; n < N; n++) out[n] += fric[n];
+
+    // Peak normalize to 0.72 for clean headroom
+    let peak = 0;
+    for (let n = 0; n < N; n++) {
+      const a = Math.abs(out[n]);
+      if (a > peak) peak = a;
+    }
+    const scale = peak > 1e-12 ? 0.72 / peak : 1.0;
+    for (let n = 0; n < N; n++) out[n] *= scale;
+    return out;
+  }
+
+  function resampleLinear(samples, srcRate, dstRate) {
+    if (srcRate === dstRate) return new Float64Array(samples);
+    const ratio = srcRate / dstRate;
+    const outLen = Math.max(1, Math.round(samples.length / ratio));
+    const out = new Float64Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const i0 = Math.floor(pos);
+      const i1 = Math.min(samples.length - 1, i0 + 1);
+      const frac = pos - i0;
+      out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+    }
+    return out;
+  }
+
+  /**
+   * Asynchronously fetches & decodes an external dry WAV file; returns Float64Array
+   * at targetSampleRate, or null if unavailable (caller can use synthesizeSpeechLike fallback).
+   */
+  async function loadAudioUrl(url, targetSampleRate) {
+    if (typeof fetch !== "function") return null;
+    const AudioCtx = root.AudioContext || root.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return null;
+      const arr = await resp.arrayBuffer();
+      const ctx = new AudioCtx();
+      try {
+        const decoded = await ctx.decodeAudioData(arr);
+        const ch0 = decoded.getChannelData(0);
+        const dstRate = targetSampleRate || decoded.sampleRate;
+        return resampleLinear(ch0, decoded.sampleRate, dstRate);
+      } finally {
+        if (typeof ctx.close === "function") ctx.close().catch(function () {});
+      }
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function rms(signal) {
+    if (!signal.length) return 0;
+    let sum = 0;
+    for (let i = 0; i < signal.length; i++) sum += signal[i] * signal[i];
+    return Math.sqrt(sum / signal.length);
+  }
+
+  function db(powerRatio) {
+    return 10 * Math.log10(Math.max(powerRatio, 1e-15));
+  }
+
+  /* ---------- 16-bit PCM WAV Encoder (Mono & Stereo) + Blob URL Registry ---------- */
+  function encodeWav(channelsInput, sampleRate, opts) {
+    const cfg = opts || {};
+    const channels = Array.isArray(channelsInput) ? channelsInput : [channelsInput];
+    const numChannels = channels.length;
+    if (numChannels !== 1 && numChannels !== 2) {
+      throw new Error("encodeWav supports 1 (mono) or 2 (stereo) channels");
+    }
+    const numSamples = channels[0].length;
+    const gain = cfg.gain !== undefined ? cfg.gain : 1.0;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataSize = numSamples * blockAlign;
+    const bytes = new Uint8Array(44 + dataSize);
+    const view = new DataView(bytes.buffer);
+
+    function writeAscii(offset, str) {
+      for (let i = 0; i < str.length; i++) bytes[offset + i] = str.charCodeAt(i);
+    }
+
+    writeAscii(0, "RIFF");
+    view.setUint32(4, 36 + dataSize, true);
+    writeAscii(8, "WAVE");
+    writeAscii(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, "data");
+    view.setUint32(40, dataSize, true);
+
+    let offset = 44;
+    for (let n = 0; n < numSamples; n++) {
+      for (let ch = 0; ch < numChannels; ch++) {
+        const s = Math.round(channels[ch][n] * gain * 32767);
+        view.setInt16(offset, Math.max(-32768, Math.min(32767, s)), true);
+        offset += 2;
+      }
+    }
+    return bytes;
+  }
+
+  function createBlobRegistry() {
+    const urls = new Set();
+    return {
+      createWavUrl: function (channelsInput, sampleRate, opts) {
+        const wavBytes = encodeWav(channelsInput, sampleRate, opts);
+        const blob = new Blob([wavBytes], { type: "audio/wav" });
+        const url = URL.createObjectURL(blob);
+        urls.add(url);
+        return url;
+      },
+      revoke: function (url) {
+        if (urls.has(url)) {
+          URL.revokeObjectURL(url);
+          urls.delete(url);
+        }
+      },
+      revokeAll: function () {
+        urls.forEach(function (u) { URL.revokeObjectURL(u); });
+        urls.clear();
+      }
+    };
+  }
+
+  /* ---------- Web Audio Real-Time Multi-Track Player + Cross-Iframe Mutex ---------- */
+  function createAudioPlayer(opts) {
+    const cfg = opts || {};
+    const labId = cfg.labId || "lab";
+    const onStateChange = typeof cfg.onStateChange === "function" ? cfg.onStateChange : function () {};
+    const onTimeUpdate = typeof cfg.onTimeUpdate === "function" ? cfg.onTimeUpdate : function () {};
+
+    let ctx = null;
+    let sourceNode = null;
+    let gainNode = null;
+    let tracks = new Map();
+    let activeTrackId = null;
+    let isPlaying = false;
+    let loop = cfg.loop !== undefined ? Boolean(cfg.loop) : true;
+    let startCtxTime = 0;
+    let pauseOffset = 0;
+    let duration = 0;
+    let rafId = null;
+
+    function ensureContext() {
+      if (!ctx) {
+        const AudioCtx = root.AudioContext || root.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+        gainNode = ctx.createGain();
+        gainNode.gain.value = 0.85;
+        gainNode.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+        ctx.resume().catch(function () {});
+      }
+      return ctx;
+    }
+
+    function buildBuffer(track) {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return null;
+      const chList = Array.isArray(track.channels) ? track.channels : [track.channels];
+      const len = chList[0].length;
+      const sr = track.sampleRate || 16000;
+      const buf = audioCtx.createBuffer(chList.length, len, sr);
+      for (let cIdx = 0; cIdx < chList.length; cIdx++) {
+        const dest = buf.getChannelData(cIdx);
+        const src = chList[cIdx];
+        for (let i = 0; i < len; i++) {
+          dest[i] = Math.max(-1, Math.min(1, src[i]));
+        }
+      }
+      return buf;
+    }
+
+    function currentTime() {
+      if (!duration) return 0;
+      if (!isPlaying || !ctx) return Math.min(pauseOffset, duration);
+      const elapsed = ctx.currentTime - startCtxTime;
+      const pos = pauseOffset + elapsed;
+      return loop ? (pos % duration) : Math.min(pos, duration);
+    }
+
+    function stopRaf() {
+      if (rafId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function tick() {
+      if (!isPlaying) return;
+      onTimeUpdate(currentTime(), duration);
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function stopNode() {
+      if (sourceNode) {
+        sourceNode.onended = null;
+        try { sourceNode.stop(); } catch (_e) {}
+        try { sourceNode.disconnect(); } catch (_e) {}
+        sourceNode = null;
+      }
+    }
+
+    function notifyParentPlay() {
+      try {
+        if (root.parent && root.parent !== root) {
+          root.parent.postMessage({ type: "masp:audio:play", labId: labId }, "*");
+        }
+      } catch (_e) {}
+    }
+
+    function startAt(offsetSec) {
+      const track = tracks.get(activeTrackId);
+      if (!track) return;
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (!track.buffer) track.buffer = buildBuffer(track);
+      if (!track.buffer) return;
+
+      stopNode();
+      duration = track.buffer.duration;
+      const clamped = duration > 0 ? Math.max(0, Math.min(offsetSec, duration - 1e-4)) : 0;
+
+      const node = audioCtx.createBufferSource();
+      node.buffer = track.buffer;
+      node.loop = loop;
+      node.connect(gainNode);
+      node.onended = function () {
+        if (sourceNode === node && !loop) {
+          isPlaying = false;
+          pauseOffset = 0;
+          sourceNode = null;
+          stopRaf();
+          onTimeUpdate(0, duration);
+          onStateChange(getState());
+        }
+      };
+
+      pauseOffset = clamped;
+      startCtxTime = audioCtx.currentTime;
+      node.start(0, clamped);
+      sourceNode = node;
+      isPlaying = true;
+      notifyParentPlay();
+      stopRaf();
+      tick();
+      onStateChange(getState());
+    }
+
+    function pause() {
+      if (!isPlaying) return;
+      pauseOffset = currentTime();
+      isPlaying = false;
+      stopNode();
+      stopRaf();
+      onTimeUpdate(pauseOffset, duration);
+      onStateChange(getState());
+    }
+
+    function stop() {
+      isPlaying = false;
+      pauseOffset = 0;
+      stopNode();
+      stopRaf();
+      onTimeUpdate(0, duration);
+      onStateChange(getState());
+    }
+
+    function setTracks(trackList) {
+      const wasPlaying = isPlaying;
+      const prevTime = currentTime();
+      tracks = new Map();
+      for (let i = 0; i < trackList.length; i++) {
+        const t = trackList[i];
+        const chList = Array.isArray(t.channels) ? t.channels : [t.channels];
+        tracks.set(t.id, {
+          id: t.id,
+          channels: chList,
+          sampleRate: t.sampleRate || 16000,
+          duration: chList[0].length / (t.sampleRate || 16000),
+          buffer: null
+        });
+      }
+      if (!activeTrackId || !tracks.has(activeTrackId)) {
+        activeTrackId = trackList.length ? trackList[0].id : null;
+      }
+      const cur = tracks.get(activeTrackId);
+      duration = cur ? cur.duration : 0;
+      if (wasPlaying && cur) {
+        startAt(duration > 0 ? prevTime % duration : 0);
+      } else {
+        pauseOffset = Math.min(prevTime, duration);
+        onTimeUpdate(pauseOffset, duration);
+        onStateChange(getState());
+      }
+    }
+
+    function selectTrack(trackId) {
+      if (!tracks.has(trackId) || trackId === activeTrackId) return;
+      const offset = currentTime();
+      activeTrackId = trackId;
+      const cur = tracks.get(activeTrackId);
+      duration = cur ? cur.duration : 0;
+      if (isPlaying) {
+        startAt(duration > 0 ? offset % duration : 0);
+      } else {
+        pauseOffset = Math.min(offset, duration);
+        onTimeUpdate(pauseOffset, duration);
+        onStateChange(getState());
+      }
+    }
+
+    function play(trackId) {
+      if (trackId && tracks.has(trackId)) activeTrackId = trackId;
+      startAt(pauseOffset);
+    }
+
+    function togglePlay() {
+      if (isPlaying) pause();
+      else play();
+    }
+
+    function seek(sec) {
+      const clamped = Math.max(0, Math.min(sec, duration));
+      if (isPlaying) startAt(clamped);
+      else {
+        pauseOffset = clamped;
+        onTimeUpdate(pauseOffset, duration);
+      }
+    }
+
+    function setLoop(val) {
+      loop = Boolean(val);
+      if (sourceNode) sourceNode.loop = loop;
+      onStateChange(getState());
+    }
+
+    function getWavBlob(trackId) {
+      const t = tracks.get(trackId || activeTrackId);
+      if (!t) return null;
+      return new Blob([encodeWav(t.channels, t.sampleRate)], { type: "audio/wav" });
+    }
+
+    function getState() {
+      return {
+        labId: labId,
+        activeTrackId: activeTrackId,
+        isPlaying: isPlaying,
+        loop: loop,
+        currentTime: currentTime(),
+        duration: duration
+      };
+    }
+
+    function onWindowMessage(ev) {
+      const data = ev && ev.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "masp:audio:pause") {
+        if (!data.labId || data.labId !== labId) {
+          pause();
+        }
+      }
+    }
+
+    if (typeof root.addEventListener === "function") {
+      root.addEventListener("message", onWindowMessage);
+    }
+
+    function dispose() {
+      stop();
+      if (typeof root.removeEventListener === "function") {
+        root.removeEventListener("message", onWindowMessage);
+      }
+      if (ctx && typeof ctx.close === "function") {
+        ctx.close().catch(function () {});
+        ctx = null;
+      }
+    }
+
+    return {
+      setTracks: setTracks,
+      selectTrack: selectTrack,
+      play: play,
+      pause: pause,
+      stop: stop,
+      togglePlay: togglePlay,
+      seek: seek,
+      setLoop: setLoop,
+      getWavBlob: getWavBlob,
+      getState: getState,
+      dispose: dispose
+    };
+  }
+
+  root.LabDSP = {
+    SPEED_OF_SOUND: SPEED_OF_SOUND,
+    mulberry32: mulberry32,
+    randn: randn,
+    c: c,
+    cAdd: cAdd,
+    cSub: cSub,
+    cMul: cMul,
+    cDiv: cDiv,
+    cConj: cConj,
+    cAbs: cAbs,
+    cAbs2: cAbs2,
+    cArg: cArg,
+    cExp: cExp,
+    cScale: cScale,
+    nextPow2: nextPow2,
+    fftInPlace: fftInPlace,
+    fft: fft,
+    ifft: ifft,
+    rfft: rfft,
+    hannWindow: hannWindow,
+    stft: stft,
+    hermitianEigen: hermitianEigen,
+    ulaPositions: ulaPositions,
+    ucaPositions: ucaPositions,
+    planeWaveDelays: planeWaveDelays,
+    steeringVector: steeringVector,
+    fractionalDelay: fractionalDelay,
+    simpleRoomIR: simpleRoomIR,
+    convolve: convolve,
+    biquadResonator: biquadResonator,
+    synthesizeSpeechLike: synthesizeSpeechLike,
+    resampleLinear: resampleLinear,
+    loadAudioUrl: loadAudioUrl,
+    rms: rms,
+    db: db,
+    encodeWav: encodeWav,
+    encodeWav16: encodeWav,
+    createBlobRegistry: createBlobRegistry,
+    createAudioPlayer: createAudioPlayer
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* Shared UI, bilingual, URL state, iframe embed resize, and high-DPI Canvas library.
+ * Exposes window.LabUI (and globalThis.LabUI for Node verification).
+ */
+(function (root) {
+  "use strict";
+
+  const COLORS = {
+    bg: "#F6F4EF",
+    panel: "#FAF9F6",
+    white: "#FFFFFF",
+    stone: "#EFEAE0",
+    ink: "#1C1E21",
+    muted: "#5A554D",
+    grid: "#E2DDD2",
+    axis: "#B5AEA0",
+    blue: "#1F5A92",
+    blueDeep: "#16436E",
+    red: "#B84A2E",
+    green: "#237263",
+    amber: "#C67B1E",
+    graphite: "#24282E"
+  };
+
+  /* ---------- Safe HTML escaping & formatting ---------- */
+  function escHtml(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function fmt(num, digits) {
+    if (!Number.isFinite(num)) return "—";
+    return Number(num).toFixed(digits === undefined ? 1 : digits);
+  }
+
+  function fmtSigned(num, digits) {
+    if (!Number.isFinite(num)) return "—";
+    const d = digits === undefined ? 1 : digits;
+    const rounded = Number(num.toFixed(d));
+    if (Math.abs(rounded) < Math.pow(10, -(d + 1))) return (0).toFixed(d);
+    return (rounded > 0 ? "+" : "") + rounded.toFixed(d);
+  }
+
+  /* ---------- DOM builder (no inline onclick) ---------- */
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      const keys = Object.keys(attrs);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const v = attrs[k];
+        if (v === undefined || v === null || v === false) continue;
+        if (k === "class" || k === "className") node.className = String(v);
+        else if (k === "text") node.textContent = String(v);
+        else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
+        else if (k.indexOf("on") === 0 && typeof v === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (k === "dataset" && typeof v === "object") {
+          const dKeys = Object.keys(v);
+          for (let j = 0; j < dKeys.length; j++) node.dataset[dKeys[j]] = String(v[dKeys[j]]);
+        } else if (v === true) {
+          node.setAttribute(k, "");
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const list = Array.isArray(children) ? children : [children];
+      for (let i = 0; i < list.length; i++) {
+        const ch = list[i];
+        if (ch === undefined || ch === null || ch === false) continue;
+        if (typeof ch === "string" || typeof ch === "number") {
+          node.appendChild(document.createTextNode(String(ch)));
+        } else {
+          node.appendChild(ch);
+        }
+      }
+    }
+    return node;
+  }
+
+  /* ---------- Language & Course URL ---------- */
+  let currentLang = "zh";
+  if (typeof location !== "undefined" && location.search) {
+    const p = new URLSearchParams(location.search).get("lang");
+    if (p === "en") currentLang = "en";
+  }
+
+  function getLang() {
+    return currentLang;
+  }
+
+  function isEn() {
+    return currentLang === "en";
+  }
+
+  function pick(zh, en) {
+    return currentLang === "en" ? en : zh;
+  }
+
+  function setLang(lang, onChange) {
+    currentLang = lang === "en" ? "en" : "zh";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
+    }
+    if (typeof location !== "undefined" && typeof history !== "undefined") {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("lang", currentLang);
+        history.replaceState(history.state, "", url);
+      } catch (_err) {
+        // Local file:// origins may disallow replaceState; ignore safely.
+      }
+    }
+    if (typeof onChange === "function") onChange(currentLang);
+  }
+
+  function resolveCourseUrl(pagePath, lang) {
+    const useEn = (lang || currentLang) === "en";
+    const siteDir = useEn ? "site_en/" : "site/";
+    const fallbackRoot = "https://nanless.github.io/microphone-array-tutorial/";
+    if (typeof location === "undefined") return fallbackRoot + siteDir + pagePath;
+    const match = location.pathname.match(/^(.*\/)assets\/readme\/lab(?:\/[^/]+)?\/?$/i);
+    const base = match ? new URL(match[1], location.href) : new URL(fallbackRoot);
+    return new URL(siteDir + pagePath, base).href;
+  }
+
+  /* ---------- URL query state read / write / copy ---------- */
+  function readParams(schema) {
+    const out = {};
+    const params = typeof location !== "undefined"
+      ? new URLSearchParams(location.search)
+      : new URLSearchParams();
+    const keys = Object.keys(schema);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const spec = schema[key];
+      const raw = params.get(key);
+      if (raw === null) {
+        out[key] = spec.default;
+        continue;
+      }
+      if (spec.type === "boolean") {
+        out[key] = raw === "1" || raw === "true";
+      } else if (spec.type === "number") {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed)) {
+          let val = parsed;
+          if (spec.min !== undefined) val = Math.max(spec.min, val);
+          if (spec.max !== undefined) val = Math.min(spec.max, val);
+          if (spec.integer) val = Math.round(val);
+          out[key] = val;
+        } else {
+          out[key] = spec.default;
+        }
+      } else {
+        out[key] = spec.options && spec.options.indexOf(raw) === -1 ? spec.default : raw;
+      }
+    }
+    return out;
+  }
+
+  function buildShareUrl(state, schema, opts) {
+    const cfg = opts || {};
+    const url = new URL(location.href);
+    url.searchParams.set("lang", currentLang);
+    if (cfg.stripEmbed !== false) url.searchParams.delete("embed");
+    const keys = Object.keys(schema);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const spec = schema[key];
+      const val = state[key];
+      if (spec.type === "boolean") {
+        url.searchParams.set(key, val ? "1" : "0");
+      } else if (spec.type === "number") {
+        url.searchParams.set(key, spec.integer ? String(Math.round(val)) : String(Number(val.toFixed(2))));
+      } else {
+        url.searchParams.set(key, String(val));
+      }
+    }
+    return url.href;
+  }
+
+  function writeParams(state, schema) {
+    if (typeof location === "undefined" || typeof history === "undefined") return;
+    try {
+      const url = new URL(location.href);
+      const keys = Object.keys(schema);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const spec = schema[key];
+        const val = state[key];
+        if (spec.type === "boolean") {
+          url.searchParams.set(key, val ? "1" : "0");
+        } else if (spec.type === "number") {
+          url.searchParams.set(key, spec.integer ? String(Math.round(val)) : String(Number(val.toFixed(2))));
+        } else {
+          url.searchParams.set(key, String(val));
+        }
+      }
+      history.replaceState(history.state, "", url);
+    } catch (_err) {
+      // Ignore file:// SecurityError
+    }
+  }
+
+  function copyShareLink(btnEl, state, schema) {
+    const shareUrl = buildShareUrl(state, schema, { stripEmbed: true });
+    function flash() {
+      if (!btnEl) return;
+      const orig = btnEl.dataset.origLabel || btnEl.textContent;
+      btnEl.dataset.origLabel = orig;
+      btnEl.textContent = pick("已复制参数链接", "Link copied");
+      btnEl.classList.add("is-active");
+      setTimeout(function () {
+        btnEl.textContent = pick("复制当前参数链接", "Copy link");
+        btnEl.classList.remove("is-active");
+      }, 1500);
+    }
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(flash).catch(function () {
+        fallbackCopy(shareUrl, flash);
+      });
+    } else {
+      fallbackCopy(shareUrl, flash);
+    }
+    return shareUrl;
+  }
+
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (_e) {}
+  }
+
+  /* ---------- Embed detection & ResizeObserver auto-height ---------- */
+  function isEmbed() {
+    if (typeof location === "undefined") return false;
+    const v = new URLSearchParams(location.search).get("embed");
+    return v === "1" || v === "true";
+  }
+
+  let embedLabId = "lab";
+  let lastPostedHeight = 0;
+  let resizeTimer = null;
+
+  function notifyHeight(force) {
+    if (typeof document === "undefined" || typeof root === "undefined") return;
+    const shell = document.querySelector(".lab-shell") || document.body;
+    const h = Math.ceil(shell.getBoundingClientRect().height + (isEmbed() ? 6 : 16));
+    if (!force && Math.abs(h - lastPostedHeight) < 2) return;
+    lastPostedHeight = h;
+    try {
+      if (root.parent && root.parent !== root) {
+        root.parent.postMessage({ type: "masp:lab:resize", labId: embedLabId, height: h }, "*");
+      }
+    } catch (_e) {}
+  }
+
+  function initEmbed(labId) {
+    embedLabId = labId || "lab";
+    if (isEmbed() && typeof document !== "undefined") {
+      document.documentElement.classList.add("is-embed");
+      if (document.body) document.body.classList.add("is-embed");
+    }
+    const schedule = function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { notifyHeight(false); }, 40);
+    };
+    if (typeof ResizeObserver === "function" && typeof document !== "undefined" && document.body) {
+      const ro = new ResizeObserver(schedule);
+      ro.observe(document.body);
+    }
+    if (typeof root.addEventListener === "function") {
+      root.addEventListener("resize", schedule);
+      root.addEventListener("load", function () { notifyHeight(true); });
+    }
+    setTimeout(function () { notifyHeight(true); }, 60);
+  }
+
+  /* ---------- High-DPI Canvas setup & plotting helpers ---------- */
+  function setupCanvas(canvas, cssHeight) {
+    const dpr = Math.min(root.devicePixelRatio || 1, 2.5);
+    const parentW = canvas.parentElement ? canvas.parentElement.clientWidth - 10 : 600;
+    const w = Math.max(240, Math.floor(canvas.clientWidth || parentW));
+    const h = Math.max(120, Math.floor(cssHeight || 220));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+
+  function mapX(val, xMin, xMax, box) {
+    return box.x + ((val - xMin) / (xMax - xMin)) * box.w;
+  }
+
+  function mapY(val, yMin, yMax, box) {
+    return box.y + box.h - ((val - yMin) / (yMax - yMin)) * box.h;
+  }
+
+  function drawAxes(ctx, box, opts) {
+    const cfg = opts || {};
+    const xMin = cfg.xMin;
+    const xMax = cfg.xMax;
+    const yMin = cfg.yMin;
+    const yMax = cfg.yMax;
+    const xTicks = cfg.xTicks || [];
+    const yTicks = cfg.yTicks || [];
+
+    // Plot area background
+    ctx.save();
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+
+    // Grid lines
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < xTicks.length; i++) {
+      const px = Math.round(mapX(xTicks[i], xMin, xMax, box)) + 0.5;
+      ctx.moveTo(px, box.y);
+      ctx.lineTo(px, box.y + box.h);
+    }
+    for (let i = 0; i < yTicks.length; i++) {
+      const py = Math.round(mapY(yTicks[i], yMin, yMax, box)) + 0.5;
+      ctx.moveTo(box.x, py);
+      ctx.lineTo(box.x + box.w, py);
+    }
+    ctx.stroke();
+
+    // Border frame
+    ctx.strokeStyle = COLORS.axis;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+    // Tick labels
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i < xTicks.length; i++) {
+      const px = mapX(xTicks[i], xMin, xMax, box);
+      const txt = cfg.xFormat ? cfg.xFormat(xTicks[i]) : String(xTicks[i]);
+      ctx.fillText(txt, px, box.y + box.h + 5);
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < yTicks.length; i++) {
+      const py = mapY(yTicks[i], yMin, yMax, box);
+      const txt = cfg.yFormat ? cfg.yFormat(yTicks[i]) : String(yTicks[i]);
+      ctx.fillText(txt, box.x - 6, py);
+    }
+
+    // Axis titles
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "600 11.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
+    if (cfg.xLabel) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(cfg.xLabel, box.x + box.w * 0.5, box.y + box.h + 31);
+    }
+    if (cfg.yLabel) {
+      ctx.save();
+      ctx.translate(13, box.y + box.h * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(cfg.yLabel, 0, 0);
+      ctx.restore();
+    }
+    if (cfg.title) {
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = "700 12.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillText(cfg.title, box.x, 6);
+    }
+    ctx.restore();
+  }
+
+  function drawLineSeries(ctx, box, xs, ys, opts) {
+    const cfg = opts || {};
+    const xMin = cfg.xMin;
+    const xMax = cfg.xMax;
+    const yMin = cfg.yMin;
+    const yMax = cfg.yMax;
+    const color = cfg.color || COLORS.blue;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+
+    if (cfg.fillAlpha && cfg.fillAlpha > 0 && xs.length > 1) {
+      ctx.beginPath();
+      for (let i = 0; i < xs.length; i++) {
+        const px = mapX(xs[i], xMin, xMax, box);
+        const py = mapY(clamp(ys[i], yMin, yMax), yMin, yMax, box);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.lineTo(mapX(xs[xs.length - 1], xMin, xMax, box), box.y + box.h);
+      ctx.lineTo(mapX(xs[0], xMin, xMax, box), box.y + box.h);
+      ctx.closePath();
+      ctx.globalAlpha = cfg.fillAlpha;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.beginPath();
+    if (cfg.dash) ctx.setLineDash(cfg.dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = cfg.lineWidth || 2;
+    ctx.lineJoin = "round";
+    for (let i = 0; i < xs.length; i++) {
+      const px = mapX(xs[i], xMin, xMax, box);
+      const py = mapY(clamp(ys[i], yMin, yMax), yMin, yMax, box);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawVerticalMarker(ctx, box, xVal, opts) {
+    const cfg = opts || {};
+    if (xVal < cfg.xMin || xVal > cfg.xMax) return;
+    const px = mapX(xVal, cfg.xMin, cfg.xMax, box);
+    const color = cfg.color || COLORS.red;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = cfg.lineWidth || 1.5;
+    if (cfg.dash !== false) ctx.setLineDash(cfg.dash || [4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px, box.y);
+    ctx.lineTo(px, box.y + box.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (cfg.label) {
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const tw = ctx.measureText(cfg.label).width;
+      const padX = 4;
+      const pillW = tw + padX * 2;
+      const pillH = 16;
+      const pillX = clamp(px - pillW / 2, box.x + 2, box.x + box.w - pillW - 2);
+      const yOff = cfg.row ? cfg.row * 19 : 0;
+      const pillY = cfg.position === "bottom"
+        ? box.y + box.h - pillH - 4 - yOff
+        : box.y + 4 + yOff;
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.fillRect(pillX, pillY, pillW, pillH);
+      ctx.strokeRect(pillX, pillY, pillW, pillH);
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(cfg.label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+    }
+    ctx.restore();
+  }
+
+  function drawPolarPattern(ctx, cx, cy, radius, anglesRad, valuesDb, opts) {
+    const cfg = opts || {};
+    const minDb = cfg.minDb !== undefined ? cfg.minDb : -30;
+    const maxDb = cfg.maxDb !== undefined ? cfg.maxDb : 0;
+    const color = cfg.color || COLORS.blue;
+
+    ctx.save();
+    // Concentric rings
+    const rings = [0.33, 0.66, 1.0];
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < rings.length; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * rings[i], 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Radial spokes every 30 deg
+    for (let deg = 0; deg < 360; deg += 30) {
+      const rad = (deg * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + radius * Math.sin(rad), cy - radius * Math.cos(rad));
+      ctx.stroke();
+    }
+
+    // Pattern curve (azimuth 0 = up/+y, positive = right/+x)
+    ctx.beginPath();
+    for (let i = 0; i < anglesRad.length; i++) {
+      const norm = clamp((valuesDb[i] - minDb) / (maxDb - minDb), 0, 1);
+      const r = norm * radius;
+      const px = cx + r * Math.sin(anglesRad[i]);
+      const py = cy - r * Math.cos(anglesRad[i]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    if (cfg.closed !== false) ctx.closePath();
+    ctx.globalAlpha = cfg.fillAlpha !== undefined ? cfg.fillAlpha : 0.14;
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWaveform(ctx, box, samples, opts) {
+    const cfg = opts || {};
+    const maxAbs = cfg.maxAbs || 1.0;
+    const color = cfg.color || COLORS.blue;
+
+    ctx.save();
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    const midY = box.y + box.h * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(box.x, midY);
+    ctx.lineTo(box.x + box.w, midY);
+    ctx.stroke();
+
+    ctx.strokeStyle = COLORS.axis;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+    const N = samples.length;
+    if (N > 0) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      const cols = Math.max(1, Math.floor(box.w));
+      const step = N / cols;
+      ctx.beginPath();
+      for (let x = 0; x < cols; x++) {
+        const i0 = Math.floor(x * step);
+        const i1 = Math.min(N, Math.max(i0 + 1, Math.floor((x + 1) * step)));
+        let lo = 1e9;
+        let hi = -1e9;
+        for (let i = i0; i < i1; i++) {
+          const v = samples[i];
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+        }
+        const yHi = midY - clamp(hi / maxAbs, -1, 1) * (box.h * 0.45);
+        const yLo = midY - clamp(lo / maxAbs, -1, 1) * (box.h * 0.45);
+        ctx.moveTo(box.x + x + 0.5, yHi);
+        ctx.lineTo(box.x + x + 0.5, Math.max(yHi + 0.8, yLo));
+      }
+      ctx.stroke();
+    }
+    if (cfg.label) {
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = "600 11px system-ui, -apple-system, 'PingFang SC', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(cfg.label, box.x + 6, box.y + 4);
+    }
+    ctx.restore();
+  }
+
+  function warmColorMap(t) {
+    // Warm paper-to-deep-blueprint/terracotta perceptual ramp for spectrograms
+    const x = clamp(t, 0, 1);
+    let r, g, b;
+    if (x < 0.35) {
+      const u = x / 0.35;
+      r = 250 - u * 44;
+      g = 248 - u * 36;
+      b = 242 - u * 26;
+    } else if (x < 0.7) {
+      const u = (x - 0.35) / 0.35;
+      r = 206 - u * 155;
+      g = 212 - u * 110;
+      b = 216 - u * 66;
+    } else {
+      const u = (x - 0.7) / 0.3;
+      r = 51 + u * 133;
+      g = 102 - u * 28;
+      b = 150 - u * 104;
+    }
+    return [Math.round(r), Math.round(g), Math.round(b)];
+  }
+
+  function drawSpectrogram(ctx, box, stftRes, opts) {
+    const cfg = opts || {};
+    const minDb = cfg.minDb !== undefined ? cfg.minDb : -70;
+    const maxDb = cfg.maxDb !== undefined ? cfg.maxDb : 0;
+    const numFrames = stftRes.numFrames;
+    const numBins = stftRes.numBins;
+
+    ctx.save();
+    if (typeof document !== "undefined" && numFrames > 0 && numBins > 0) {
+      const off = document.createElement("canvas");
+      off.width = numFrames;
+      off.height = numBins;
+      const octx = off.getContext("2d");
+      const img = octx.createImageData(numFrames, numBins);
+      const data = img.data;
+      const span = Math.max(1, maxDb - minDb);
+      for (let f = 0; f < numFrames; f++) {
+        for (let k = 0; k < numBins; k++) {
+          const val = stftRes.magDb[f * numBins + k];
+          const rgb = warmColorMap((val - minDb) / span);
+          const row = numBins - 1 - k;
+          const idx = (row * numFrames + f) * 4;
+          data[idx] = rgb[0];
+          data[idx + 1] = rgb[1];
+          data[idx + 2] = rgb[2];
+          data[idx + 3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, box.x, box.y, box.w, box.h);
+    }
+    ctx.strokeStyle = COLORS.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+    ctx.restore();
+  }
+
+  /* ---------- Reusable Shell & Audio Transport ---------- */
+  function mountShell(container, spec) {
+    container.textContent = "";
+    const shell = el("main", { class: "lab-shell" });
+
+    // Standalone topnav
+    const backLink = el("a", { href: resolveCourseUrl("index.html") });
+    const chapterLink = spec.chapterPage
+      ? el("a", { href: resolveCourseUrl(spec.chapterPage) })
+      : null;
+
+    const copyBtnTop = el("button", { type: "button", class: "lab-btn is-sm" });
+    const langBtnTop = el("button", { type: "button", class: "lab-btn is-sm" });
+
+    const navLinks = el("div", { class: "lab-topnav-links" }, [backLink, chapterLink]);
+    const navActions = el("div", { class: "lab-topnav-actions" }, [copyBtnTop, langBtnTop]);
+    const topNav = el("nav", { class: "lab-topnav" }, [navLinks, navActions]);
+
+    // Embed compact action strip
+    const copyBtnEmbed = el("button", { type: "button", class: "lab-btn is-sm" });
+    const langBtnEmbed = el("button", { type: "button", class: "lab-btn is-sm" });
+    const embedActions = el("div", { class: "lab-embed-actions" }, [copyBtnEmbed, langBtnEmbed]);
+
+    const kicker = el("p", { class: "lab-kicker" });
+    const h1 = el("h1");
+    const lead = el("p", { class: "lab-lead" });
+    const headerLeft = el("div", {}, [kicker, h1, lead]);
+    const header = el("header", { class: "lab-header" }, [
+      el("div", { class: "lab-header-row" }, [headerLeft, embedActions])
+    ]);
+
+    const bodySlot = el("div", { class: "lab-body" });
+    const footerText = el("span");
+    const footerChapter = spec.chapterPage
+      ? el("a", { href: resolveCourseUrl(spec.chapterPage) })
+      : null;
+    const footer = el("footer", { class: "lab-footer" }, [footerText, footerChapter]);
+
+    shell.appendChild(topNav);
+    shell.appendChild(header);
+    shell.appendChild(bodySlot);
+    shell.appendChild(footer);
+    container.appendChild(shell);
+
+    function syncText() {
+      const en = isEn();
+      document.documentElement.lang = en ? "en" : "zh-CN";
+      document.title = en ? spec.titleEn : spec.titleZh;
+      topNav.setAttribute("aria-label", pick("课程导航", "Course navigation"));
+      backLink.textContent = pick("← 返回课程首页", "← Back to Course Home");
+      backLink.href = resolveCourseUrl("index.html");
+      if (chapterLink) {
+        chapterLink.textContent = pick(spec.chapterLabelZh, spec.chapterLabelEn);
+        chapterLink.href = resolveCourseUrl(spec.chapterPage);
+      }
+      const copyTxt = pick("复制当前参数链接", "Copy link");
+      copyBtnTop.textContent = copyTxt;
+      copyBtnEmbed.textContent = copyTxt;
+      const langTxt = en ? "简体中文" : "English";
+      langBtnTop.textContent = langTxt;
+      langBtnTop.lang = en ? "zh-CN" : "en";
+      langBtnEmbed.textContent = langTxt;
+      langBtnEmbed.lang = en ? "zh-CN" : "en";
+      kicker.textContent = pick(spec.kickerZh, spec.kickerEn);
+      h1.textContent = pick(spec.titleZh, spec.titleEn);
+      lead.textContent = pick(spec.leadZh, spec.leadEn);
+      footerText.textContent = pick(
+        "《麦克风阵列信号处理：从入门到工业实践》交互实验 · 浏览器本地纯计算，零外部依赖",
+        "Microphone Array Signal Processing Interactive Lab · Runs locally in your browser with zero external dependencies"
+      );
+      if (footerChapter) {
+        footerChapter.textContent = pick(spec.chapterLabelZh, spec.chapterLabelEn);
+        footerChapter.href = resolveCourseUrl(spec.chapterPage);
+      }
+    }
+
+    function handleLangToggle() {
+      setLang(isEn() ? "zh" : "en", function () {
+        syncText();
+        if (typeof spec.onLangChange === "function") spec.onLangChange(currentLang);
+        notifyHeight(true);
+      });
+    }
+
+    function handleCopy(ev) {
+      if (typeof spec.onCopyLink === "function") spec.onCopyLink(ev.currentTarget);
+    }
+
+    langBtnTop.addEventListener("click", handleLangToggle);
+    langBtnEmbed.addEventListener("click", handleLangToggle);
+    copyBtnTop.addEventListener("click", handleCopy);
+    copyBtnEmbed.addEventListener("click", handleCopy);
+
+    syncText();
+    return {
+      shell: shell,
+      body: bodySlot,
+      syncText: syncText
+    };
+  }
+
+  function mountAudioBar(container, player, trackDefs, opts) {
+    const cfg = opts || {};
+    const bar = el("div", { class: "lab-audio-bar" });
+    const playBtn = el("button", { type: "button", class: "lab-btn is-primary is-sm" });
+    const stopBtn = el("button", { type: "button", class: "lab-btn is-sm" });
+    const loopBtn = el("button", { type: "button", class: "lab-btn is-sm" });
+    const dlBtn = el("button", { type: "button", class: "lab-btn is-sm" });
+
+    const seek = el("input", {
+      type: "range",
+      class: "lab-audio-seek",
+      min: "0",
+      max: "1000",
+      value: "0"
+    });
+    const timeOut = el("span", { class: "lab-audio-time", text: "0.0s / 0.0s" });
+    const trackWrap = el("div", { class: "lab-audio-tracks" });
+    const trackBtns = {};
+
+    for (let i = 0; i < trackDefs.length; i++) {
+      const td = trackDefs[i];
+      const b = el("button", {
+        type: "button",
+        class: "lab-btn is-sm",
+        "aria-pressed": "false",
+        onClick: function () {
+          if (typeof cfg.beforePlay === "function") cfg.beforePlay();
+          player.selectTrack(td.id);
+        }
+      });
+      trackBtns[td.id] = b;
+      trackWrap.appendChild(b);
+    }
+
+    playBtn.addEventListener("click", function () {
+      if (typeof cfg.beforePlay === "function") cfg.beforePlay();
+      player.togglePlay();
+    });
+    stopBtn.addEventListener("click", function () { player.stop(); });
+    loopBtn.addEventListener("click", function () {
+      player.setLoop(!player.getState().loop);
+    });
+    seek.addEventListener("input", function () {
+      const st = player.getState();
+      if (st.duration > 0) player.seek((Number(seek.value) / 1000) * st.duration);
+    });
+    dlBtn.addEventListener("click", function () {
+      if (typeof cfg.beforePlay === "function") cfg.beforePlay();
+      const blob = player.getWavBlob();
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (cfg.downloadPrefix || "lab-audio") + "-" + (player.getState().activeTrackId || "track") + ".wav";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    const row1 = el("div", { class: "lab-audio-row" }, [
+      playBtn,
+      stopBtn,
+      loopBtn,
+      el("div", { class: "lab-audio-progress" }, [seek, timeOut]),
+      dlBtn
+    ]);
+    const row2 = el("div", { class: "lab-audio-row" }, [trackWrap]);
+    bar.appendChild(row1);
+    bar.appendChild(row2);
+    container.appendChild(bar);
+
+    function sync(state) {
+      const st = state || player.getState();
+      playBtn.textContent = st.isPlaying
+        ? pick("⏸ 暂停", "⏸ Pause")
+        : pick("▶ 播放对比", "▶ Play");
+      stopBtn.textContent = pick("■ 停止", "■ Stop");
+      loopBtn.textContent = pick("循环", "Loop");
+      loopBtn.setAttribute("aria-pressed", String(st.loop));
+      dlBtn.textContent = pick("下载 WAV", "Download WAV");
+      for (let i = 0; i < trackDefs.length; i++) {
+        const td = trackDefs[i];
+        const b = trackBtns[td.id];
+        b.textContent = pick(td.labelZh, td.labelEn);
+        b.setAttribute("aria-pressed", String(st.activeTrackId === td.id));
+      }
+      updateTime(st.currentTime, st.duration);
+    }
+
+    function updateTime(cur, dur) {
+      timeOut.textContent = fmt(cur, 1) + "s / " + fmt(dur, 1) + "s";
+      seek.value = dur > 0 ? String(Math.round((cur / dur) * 1000)) : "0";
+    }
+
+    sync();
+    return { el: bar, sync: sync, updateTime: updateTime };
+  }
+
+  root.LabUI = {
+    COLORS: COLORS,
+    escHtml: escHtml,
+    clamp: clamp,
+    fmt: fmt,
+    fmtSigned: fmtSigned,
+    el: el,
+    getLang: getLang,
+    isEn: isEn,
+    pick: pick,
+    setLang: setLang,
+    resolveCourseUrl: resolveCourseUrl,
+    readParams: readParams,
+    writeParams: writeParams,
+    buildShareUrl: buildShareUrl,
+    copyShareLink: copyShareLink,
+    isEmbed: isEmbed,
+    initEmbed: initEmbed,
+    notifyHeight: notifyHeight,
+    setupCanvas: setupCanvas,
+    mapX: mapX,
+    mapY: mapY,
+    drawAxes: drawAxes,
+    drawLineSeries: drawLineSeries,
+    drawVerticalMarker: drawVerticalMarker,
+    drawPolarPattern: drawPolarPattern,
+    drawWaveform: drawWaveform,
+    drawSpectrogram: drawSpectrogram,
+    mountShell: mountShell,
+    mountAudioBar: mountAudioBar
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/*!
+ * MASP Interactive Lab — Chapter 9: Multi-Target Source Tracking, Mahalanobis Gating & Crossing IDSW
+ * Zero external dependencies; compatible with window.LabDSP / window.LabUI if present.
+ * Standard entry: window.MaspLabInit(rootEl, opts)
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'masp-tracking-lab-css';
+
+  // ---------------------------------------------------------------------------
+  // Utility & HTML Escaping (compatible with window.LabUI)
+  // ---------------------------------------------------------------------------
+  function escHtml(str) {
+    if (global.LabUI && typeof global.LabUI.escHtml === 'function') {
+      return global.LabUI.escHtml(str);
+    }
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function isFiniteNum(v) {
+    return typeof v === 'number' && isFinite(v);
+  }
+
+  function wrapAngleDeg(deg) {
+    var d = ((deg + 180) % 360 + 360) % 360 - 180;
+    return d;
+  }
+
+  function angleDiffDeg(a, b) {
+    return wrapAngleDeg(a - b);
+  }
+
+  // Deterministic PRNG (Mulberry32) + Box-Muller Gaussian
+  function createRng(seed) {
+    var s = (seed >>> 0) || 1;
+    function next() {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function randn() {
+      var u1 = Math.max(1e-12, next());
+      var u2 = next();
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    }
+    return { next: next, randn: randn };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2x2 Matrix & Linear Algebra Core for Angle-Velocity Tracking
+  // State vector x = [theta_deg, omega_deg_s]^T, H = [1, 0]
+  // ---------------------------------------------------------------------------
+  function mat2Mul(A, B) {
+    return [
+      A[0] * B[0] + A[1] * B[2],
+      A[0] * B[1] + A[1] * B[3],
+      A[2] * B[0] + A[3] * B[2],
+      A[2] * B[1] + A[3] * B[3]
+    ];
+  }
+
+  function mat2MulT(A, B) {
+    // A * B^T
+    return [
+      A[0] * B[0] + A[1] * B[1],
+      A[0] * B[2] + A[1] * B[3],
+      A[2] * B[0] + A[3] * B[1],
+      A[2] * B[2] + A[3] * B[3]
+    ];
+  }
+
+  function mat2Add(A, B) {
+    return [A[0] + B[0], A[1] + B[1], A[2] + B[2], A[3] + B[3]];
+  }
+
+  function mat2SymClamp(P) {
+    var p01 = 0.5 * (P[1] + P[2]);
+    var p00 = Math.max(1e-4, isFiniteNum(P[0]) ? P[0] : 1.0);
+    var p11 = Math.max(1e-4, isFiniteNum(P[3]) ? P[3] : 1.0);
+    // Ensure positive semi-definiteness: p01^2 <= p00 * p11 * (1 - eps)
+    var maxOff = Math.sqrt(p00 * p11) * 0.999;
+    p01 = clamp(isFiniteNum(p01) ? p01 : 0, -maxOff, maxOff);
+    return [p00, p01, p01, p11];
+  }
+
+  function buildMotionModel(modelType, dt, qAcc) {
+    var q = Math.max(0.5, qAcc);
+    if (modelType === 'langevin') {
+      // Ward, Lehmann & Williamson (2003), Ch.9 Eq. (9-14)
+      var beta = 1.25;
+      var a = Math.exp(-beta * dt);
+      var vBar = Math.max(6.0, 1.35 * q);
+      var b2 = vBar * vBar * (1.0 - a * a);
+      var F = [1.0, (1.0 - a) / beta, 0.0, a];
+      var Q = [
+        0.25 * dt * dt * b2 + 0.04 * dt * q * q * 0.02,
+        0.5 * dt * b2,
+        0.5 * dt * b2,
+        b2 + 1e-3
+      ];
+      return { F: F, Q: mat2SymClamp(Q) };
+    }
+    if (modelType === 'dwell') {
+      // Stationary / strong damping mode for IMM
+      var betaD = 3.8;
+      var aD = Math.exp(-betaD * dt);
+      var vBarD = Math.max(1.8, 0.25 * q);
+      var b2D = vBarD * vBarD * (1.0 - aD * aD);
+      var FD = [1.0, (1.0 - aD) / betaD, 0.0, aD];
+      var QD = [
+        0.25 * dt * dt * b2D + 0.02,
+        0.5 * dt * b2D,
+        0.5 * dt * b2D,
+        b2D + 1e-3
+      ];
+      return { F: FD, Q: mat2SymClamp(QD) };
+    }
+    // Constant Velocity (CV)
+    var q2 = q * q;
+    var Fcv = [1.0, dt, 0.0, 1.0];
+    var Qcv = [
+      q2 * (dt * dt * dt) / 3.0 + 0.01,
+      q2 * (dt * dt) / 2.0,
+      q2 * (dt * dt) / 2.0,
+      q2 * dt + 0.01
+    ];
+    return { F: Fcv, Q: mat2SymClamp(Qcv) };
+  }
+
+  function kfPredict(state, P, F, Q) {
+    var xPred = [
+      F[0] * state[0] + F[1] * state[1],
+      F[2] * state[0] + F[3] * state[1]
+    ];
+    var FP = mat2Mul(F, P);
+    var PPred = mat2SymClamp(mat2Add(mat2MulT(FP, F), Q));
+    return { x: xPred, P: PPred };
+  }
+
+  function kfUpdateScalar(xPred, PPred, z, R) {
+    var nu = angleDiffDeg(z, xPred[0]);
+    var S = Math.max(1e-4, PPred[0] + R);
+    var K0 = PPred[0] / S;
+    var K1 = PPred[2] / S;
+    var xPost = [xPred[0] + K0 * nu, xPred[1] + K1 * nu];
+    // Joseph-form stabilized 2x2 update for H = [1, 0]
+    var I_KH = [1.0 - K0, 0.0, -K1, 1.0];
+    var tmp = mat2MulT(mat2Mul(I_KH, PPred), I_KH);
+    var KRK = [K0 * K0 * R, K0 * K1 * R, K1 * K0 * R, K1 * K1 * R];
+    var PPost = mat2SymClamp(mat2Add(tmp, KRK));
+    var nis = (nu * nu) / S;
+    var likelihood = Math.exp(-0.5 * Math.min(nis, 60.0)) / Math.sqrt(2.0 * Math.PI * S);
+    return { x: xPost, P: PPost, nu: nu, S: S, nis: nis, K: [K0, K1], likelihood: Math.max(1e-15, likelihood) };
+  }
+
+  // Moment-matching Gaussian mixture reduction (Lemma 9-1, Eq. 9-18)
+  function momentMatch(weights, means, covs) {
+    var wSum = 0;
+    for (var i = 0; i < weights.length; i++) wSum += weights[i];
+    if (wSum <= 1e-15) {
+      return { x: means[0].slice(), P: mat2SymClamp(covs[0]) };
+    }
+    var mx = 0, mv = 0;
+    for (var j = 0; j < weights.length; j++) {
+      var w = weights[j] / wSum;
+      mx += w * means[j][0];
+      mv += w * means[j][1];
+    }
+    var p00 = 0, p01 = 0, p11 = 0;
+    for (var k = 0; k < weights.length; k++) {
+      var wk = weights[k] / wSum;
+      var dx = means[k][0] - mx;
+      var dv = means[k][1] - mv;
+      p00 += wk * (covs[k][0] + dx * dx);
+      p01 += wk * (covs[k][1] + dx * dv);
+      p11 += wk * (covs[k][3] + dv * dv);
+    }
+    return { x: [mx, mv], P: mat2SymClamp([p00, p01, p01, p11]) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Track Filter Wrapper: CV / Langevin / IMM
+  // ---------------------------------------------------------------------------
+  function createTrack(id, initTheta, initVel, filterType) {
+    var initP = [9.0, 0.0, 0.0, 36.0];
+    if (filterType === 'imm') {
+      return {
+        id: id,
+        filterType: 'imm',
+        mu: [0.45, 0.55], // [dwell, cv_maneuver]
+        modes: [
+          { type: 'dwell', x: [initTheta, initVel], P: initP.slice() },
+          { type: 'cv', x: [initTheta, initVel], P: initP.slice() }
+        ],
+        x: [initTheta, initVel],
+        P: initP.slice()
+      };
+    }
+    return {
+      id: id,
+      filterType: filterType,
+      x: [initTheta, initVel],
+      P: initP.slice()
+    };
+  }
+
+  var IMM_TRANS = [
+    [0.92, 0.08],
+    [0.10, 0.90]
+  ];
+
+  function predictTrack(track, dt, qAcc) {
+    if (track.filterType === 'imm') {
+      var mu = track.mu;
+      var c = [
+        IMM_TRANS[0][0] * mu[0] + IMM_TRANS[1][0] * mu[1],
+        IMM_TRANS[0][1] * mu[0] + IMM_TRANS[1][1] * mu[1]
+      ];
+      c[0] = Math.max(1e-9, c[0]);
+      c[1] = Math.max(1e-9, c[1]);
+
+      var mixed = [];
+      for (var j = 0; j < 2; j++) {
+        var w0 = (IMM_TRANS[0][j] * mu[0]) / c[j];
+        var w1 = (IMM_TRANS[1][j] * mu[1]) / c[j];
+        mixed.push(momentMatch(
+          [w0, w1],
+          [track.modes[0].x, track.modes[1].x],
+          [track.modes[0].P, track.modes[1].P]
+        ));
+      }
+
+      var m0 = buildMotionModel('dwell', dt, qAcc);
+      var m1 = buildMotionModel('cv', dt, qAcc * 1.35);
+      var p0 = kfPredict(mixed[0].x, mixed[0].P, m0.F, m0.Q);
+      var p1 = kfPredict(mixed[1].x, mixed[1].P, m1.F, m1.Q);
+      track.predModes = [p0, p1];
+      track.predC = c;
+
+      var fusedPred = momentMatch(c, [p0.x, p1.x], [p0.P, p1.P]);
+      track.xPred = fusedPred.x;
+      track.PPred = fusedPred.P;
+      return;
+    }
+
+    var mdl = buildMotionModel(track.filterType, dt, qAcc);
+    var pred = kfPredict(track.x, track.P, mdl.F, mdl.Q);
+    track.xPred = pred.x;
+    track.PPred = pred.P;
+  }
+
+  // Update track with weighted soft measurements: [{z, beta}], plus miss weight beta0
+  function updateTrackWeighted(track, weightedObs, beta0, R) {
+    if (track.filterType === 'imm') {
+      var modePosts = [];
+      var modeLikes = [1.0, 1.0];
+
+      for (var m = 0; m < 2; m++) {
+        var pm = track.predModes[m];
+        var compWeights = [];
+        var compMeans = [];
+        var compCovs = [];
+        var avgLike = 0;
+
+        if (beta0 > 1e-12) {
+          compWeights.push(beta0);
+          compMeans.push(pm.x);
+          compCovs.push(pm.P);
+          avgLike += beta0 * (1.0 / Math.sqrt(2.0 * Math.PI * (pm.P[0] + R)));
+        }
+        for (var k = 0; k < weightedObs.length; k++) {
+          var item = weightedObs[k];
+          if (item.beta <= 1e-12) continue;
+          var upd = kfUpdateScalar(pm.x, pm.P, item.z, R);
+          compWeights.push(item.beta);
+          compMeans.push(upd.x);
+          compCovs.push(upd.P);
+          avgLike += item.beta * upd.likelihood;
+        }
+        var postM = momentMatch(compWeights, compMeans, compCovs);
+        modePosts.push(postM);
+        modeLikes[m] = Math.max(1e-15, avgLike);
+      }
+
+      if (weightedObs.length === 0) {
+        // Pure coasting: preserve predicted mode probabilities
+        track.mu = [track.predC[0], track.predC[1]];
+      } else {
+        var u0 = track.predC[0] * modeLikes[0];
+        var u1 = track.predC[1] * modeLikes[1];
+        var uSum = u0 + u1;
+        track.mu = uSum > 1e-18 ? [clamp(u0 / uSum, 0.03, 0.97), clamp(u1 / uSum, 0.03, 0.97)] : [0.5, 0.5];
+      }
+      track.modes[0].x = modePosts[0].x;
+      track.modes[0].P = modePosts[0].P;
+      track.modes[1].x = modePosts[1].x;
+      track.modes[1].P = modePosts[1].P;
+
+      var fused = momentMatch(track.mu, [modePosts[0].x, modePosts[1].x], [modePosts[0].P, modePosts[1].P]);
+      track.x = fused.x;
+      track.P = fused.P;
+      return;
+    }
+
+    // Single-model CV / Langevin update (handles both GNN hard and JPDA soft)
+    var cw = [];
+    var cm = [];
+    var cc = [];
+    if (beta0 > 1e-12) {
+      cw.push(beta0);
+      cm.push(track.xPred);
+      cc.push(track.PPred);
+    }
+    for (var j = 0; j < weightedObs.length; j++) {
+      var wo = weightedObs[j];
+      if (wo.beta <= 1e-12) continue;
+      var u = kfUpdateScalar(track.xPred, track.PPred, wo.z, R);
+      cw.push(wo.beta);
+      cm.push(u.x);
+      cc.push(u.P);
+    }
+    var merged = momentMatch(cw, cm, cc);
+    track.x = merged.x;
+    track.P = merged.P;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scenario Generators (Deterministic Ground Truth + Measurements)
+  // ---------------------------------------------------------------------------
+  var DT = 0.1;
+  var NUM_STEPS = 101; // 0.0s .. 10.0s
+
+  function generateScenarioTruth(scenarioId) {
+    var times = [];
+    var truths = []; // array of target descriptors
+    var dropoutWindows = []; // [{tStart, tEnd, targetIndex}]
+
+    for (var k = 0; k < NUM_STEPS; k++) {
+      times.push(Number((k * DT).toFixed(2)));
+    }
+
+    if (scenarioId === 'dual_crossing') {
+      var tA = [];
+      var tB = [];
+      for (var i = 0; i < NUM_STEPS; i++) {
+        var t = times[i];
+        // Smooth opposing trajectories crossing at t = 5.0 s around 0 deg
+        var thetaA = -54.0 + 10.8 * t + 3.2 * Math.sin(0.55 * t);
+        var thetaB = 54.0 - 10.8 * t - 2.6 * Math.sin(0.55 * t);
+        tA.push({ theta: thetaA, active: true });
+        tB.push({ theta: thetaB, active: true });
+      }
+      truths.push({
+        id: 'A',
+        initTheta: tA[0].theta,
+        initVel: (tA[1].theta - tA[0].theta) / DT,
+        frames: tA
+      });
+      truths.push({
+        id: 'B',
+        initTheta: tB[0].theta,
+        initVel: (tB[1].theta - tB[0].theta) / DT,
+        frames: tB
+      });
+    } else if (scenarioId === 'dropout_coast') {
+      // Target moves -48 -> +16 deg over 0..4.0s, pauses/silences 4.0..5.5s (1.5s dropout),
+      // then resumes from +18 -> +44 deg over 5.5..10.0s
+      var tC = [];
+      for (var j = 0; j < NUM_STEPS; j++) {
+        var tc = times[j];
+        var angle;
+        var active = true;
+        if (tc <= 4.0) {
+          angle = -48.0 + 16.0 * tc;
+        } else if (tc < 5.5) {
+          // Physically slows and stops during speech pause
+          var u = tc - 4.0;
+          angle = 16.0 + 3.5 * (1.0 - Math.exp(-2.2 * u));
+          active = false;
+        } else {
+          var u2 = tc - 5.5;
+          angle = 19.37 + 5.8 * u2;
+        }
+        tC.push({ theta: angle, active: active });
+      }
+      truths.push({
+        id: 'A',
+        initTheta: tC[0].theta,
+        initVel: 16.0,
+        frames: tC
+      });
+      dropoutWindows.push({ tStart: 4.0, tEnd: 5.5, targetIndex: 0 });
+    } else {
+      // 'single_reflect': single speaker moving, pausing, reversing with wall reflections
+      var tS = [];
+      for (var m = 0; m < NUM_STEPS; m++) {
+        var ts = times[m];
+        var ang;
+        if (ts < 3.5) {
+          ang = -52.0 + 26.0 * ts; // -52 -> +39
+        } else if (ts < 5.0) {
+          // Brief pause near whiteboard
+          ang = 39.0 + 2.0 * Math.sin(Math.PI * (ts - 3.5) / 1.5);
+        } else {
+          ang = 39.0 - 14.5 * (ts - 5.0); // +39 -> -33.5
+        }
+        tS.push({ theta: ang, active: true });
+      }
+      truths.push({
+        id: 'A',
+        initTheta: tS[0].theta,
+        initVel: 26.0,
+        frames: tS
+      });
+    }
+
+    return { times: times, truths: truths, dropoutWindows: dropoutWindows };
+  }
+
+  function generateMeasurements(scenarioId, base, params, customOutliers) {
+    var rng = createRng((params.seed || 2026) * 97 + (scenarioId === 'dual_crossing' ? 17 : scenarioId === 'dropout_coast' ? 31 : 7));
+    var sigma = clamp(params.sigmaTheta, 1.0, 15.0);
+    var clutterRate = clamp(params.clutterDensity, 0.0, 2.5); // expected clutter detections per frame
+    var framesObs = [];
+
+    for (var k = 0; k < NUM_STEPS; k++) {
+      var t = base.times[k];
+      var obsList = [];
+
+      // True target measurements
+      for (var ti = 0; ti < base.truths.length; ti++) {
+        var tr = base.truths[ti];
+        var f = tr.frames[k];
+        if (!f.active) continue;
+
+        // Small detection miss chance outside dropout (except crossing frames where we keep clean observability)
+        var noise = rng.randn() * sigma;
+        // In dual_crossing, inject a realistic acoustic crossing ambiguity around t = 4.9..5.2s
+        if (scenarioId === 'dual_crossing' && Math.abs(t - 5.0) <= 0.16) {
+          // Slight symmetric pull that exposes GNN hard-assignment ambiguity when sigma >= 2.5
+          var pull = (ti === 0 ? -1.0 : 1.0) * Math.min(3.8, 0.65 * sigma);
+          noise = pull + rng.randn() * (0.45 * sigma);
+        }
+        var z = clamp(f.theta + noise, -89.5, 89.5);
+        obsList.push({
+          z: z,
+          isClutter: false,
+          isCustom: false,
+          truthId: tr.id
+        });
+      }
+
+      // Deterministic wall-reflection bursts for single_reflect so the effect is vivid
+      if (scenarioId === 'single_reflect' && clutterRate > 0.05) {
+        if ((k >= 16 && k <= 24 && k % 2 === 0) || (k >= 62 && k <= 72 && k % 2 === 0)) {
+          var srcTheta = base.truths[0].frames[k].theta;
+          // Mirror reflection across side wall at +72 or -72 deg
+          var mirrorZ = clamp(-srcTheta * 0.85 + (k < 40 ? 22 : -18) + rng.randn() * 3.0, -86, 86);
+          if (Math.abs(mirrorZ - srcTheta) > 16) {
+            obsList.push({ z: mirrorZ, isClutter: true, isCustom: false, isReflection: true, truthId: null });
+          }
+        }
+      }
+
+      // Poisson random clutter
+      var L = Math.exp(-clutterRate);
+      var p = 1.0;
+      var nClutter = 0;
+      while (nClutter < 6) {
+        p *= rng.next();
+        if (p <= L) break;
+        nClutter++;
+      }
+      for (var c = 0; c < nClutter; c++) {
+        var cz = -86.0 + 172.0 * rng.next();
+        obsList.push({ z: cz, isClutter: true, isCustom: false, truthId: null });
+      }
+
+      // User-clicked custom reflection outliers assigned to nearest frame
+      if (customOutliers && customOutliers.length > 0) {
+        for (var u = 0; u < customOutliers.length; u++) {
+          if (customOutliers[u].frameIdx === k) {
+            obsList.push({
+              z: clamp(customOutliers[u].theta, -89, 89),
+              isClutter: true,
+              isCustom: true,
+              truthId: null
+            });
+          }
+        }
+      }
+
+      // Deliberately reverse observation arrival order near crossing to stress GNN tie/swap
+      if (scenarioId === 'dual_crossing' && k >= 49 && k <= 52 && obsList.length >= 2) {
+        var tmp = obsList[0];
+        obsList[0] = obsList[1];
+        obsList[1] = tmp;
+      }
+
+      framesObs.push(obsList);
+    }
+
+    return framesObs;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Data Association: GNN (Global Nearest Neighbor) & JPDA (Soft Marginal Weights)
+  // ---------------------------------------------------------------------------
+  function associateGNN(tracks, obsList, R, gamma) {
+    var T = tracks.length;
+    var M = obsList.length;
+    var nisMat = [];
+    var SArr = [];
+    for (var i = 0; i < T; i++) {
+      var Si = Math.max(1e-4, tracks[i].PPred[0] + R);
+      SArr.push(Si);
+      var row = [];
+      for (var j = 0; j < M; j++) {
+        var nu = angleDiffDeg(obsList[j].z, tracks[i].xPred[0]);
+        row.push((nu * nu) / Si);
+      }
+      nisMat.push(row);
+    }
+
+    // Exact minimum augmented cost for T <= 2
+    // Cost of assigning track i to obs j is nisMat[i][j] (if <= gamma), or miss cost = gamma
+    var bestAssign = new Array(T).fill(-1);
+    var bestCost = T * gamma + 1e-9;
+
+    if (T === 1) {
+      for (var j1 = 0; j1 < M; j1++) {
+        if (nisMat[0][j1] <= gamma && nisMat[0][j1] < bestCost) {
+          bestCost = nisMat[0][j1];
+          bestAssign[0] = j1;
+        }
+      }
+    } else if (T === 2) {
+      // Enumerate all pairs (a0, a1) in {-1, 0..M-1}^2 with a0 !== a1 when both >= 0
+      for (var a0 = -1; a0 < M; a0++) {
+        var c0 = a0 === -1 ? gamma : nisMat[0][a0];
+        if (a0 !== -1 && c0 > gamma) continue;
+        for (var a1 = -1; a1 < M; a1++) {
+          if (a0 !== -1 && a1 === a0) continue;
+          var c1 = a1 === -1 ? gamma : nisMat[1][a1];
+          if (a1 !== -1 && c1 > gamma) continue;
+          var total = c0 + c1;
+          if (total < bestCost - 1e-12) {
+            bestCost = total;
+            bestAssign = [a0, a1];
+          }
+        }
+      }
+    }
+
+    var trackWeights = [];
+    var obsAccepted = new Array(M).fill(false);
+    var obsInAnyGate = new Array(M).fill(false);
+    for (var jCheck = 0; jCheck < M; jCheck++) {
+      for (var iCheck = 0; iCheck < T; iCheck++) {
+        if (nisMat[iCheck][jCheck] <= gamma) obsInAnyGate[jCheck] = true;
+      }
+    }
+
+    for (var tIdx = 0; tIdx < T; tIdx++) {
+      var chosen = bestAssign[tIdx];
+      if (chosen >= 0) {
+        obsAccepted[chosen] = true;
+        trackWeights.push({ weightedObs: [{ z: obsList[chosen].z, beta: 1.0, obsIdx: chosen }], beta0: 0.0 });
+      } else {
+        trackWeights.push({ weightedObs: [], beta0: 1.0 });
+      }
+    }
+
+    return {
+      trackWeights: trackWeights,
+      nisMat: nisMat,
+      SArr: SArr,
+      obsAccepted: obsAccepted,
+      obsInAnyGate: obsInAnyGate
+    };
+  }
+
+  function associateJPDA(tracks, obsList, R, gamma, clutterDensity) {
+    var T = tracks.length;
+    var M = obsList.length;
+    var nisMat = [];
+    var SArr = [];
+    var gatedIdx = [];
+    var obsInAnyGate = new Array(M).fill(false);
+
+    for (var i = 0; i < T; i++) {
+      var Si = Math.max(1e-4, tracks[i].PPred[0] + R);
+      SArr.push(Si);
+      var row = [];
+      var gList = [];
+      for (var j = 0; j < M; j++) {
+        var nu = angleDiffDeg(obsList[j].z, tracks[i].xPred[0]);
+        var d2 = (nu * nu) / Si;
+        row.push(d2);
+        if (d2 <= gamma) {
+          gList.push(j);
+          obsInAnyGate[j] = true;
+        }
+      }
+      nisMat.push(row);
+      gatedIdx.push(gList);
+    }
+
+    // Detection probability & spatial clutter density per degree
+    var Pd = 0.90;
+    var Pg = 0.98;
+    var lambdaC = Math.max(0.002, (clutterDensity + 0.15) / 180.0);
+
+    // Enumerate valid joint association events A = (a_0, ..., a_{T-1}), a_i in {-1} U gatedIdx[i]
+    var events = [];
+    if (T === 1) {
+      var opts0 = [-1].concat(gatedIdx[0]);
+      for (var k0 = 0; k0 < opts0.length; k0++) {
+        events.push([opts0[k0]]);
+      }
+    } else if (T === 2) {
+      var o0 = [-1].concat(gatedIdx[0]);
+      var o1 = [-1].concat(gatedIdx[1]);
+      for (var p0 = 0; p0 < o0.length; p0++) {
+        for (var p1 = 0; p1 < o1.length; p1++) {
+          if (o0[p0] !== -1 && o0[p0] === o1[p1]) continue;
+          events.push([o0[p0], o1[p1]]);
+        }
+      }
+    }
+
+    var eventProbs = [];
+    var maxLogW = -Infinity;
+    var logWeights = [];
+
+    for (var e = 0; e < events.length; e++) {
+      var ev = events[e];
+      var logW = 0.0;
+      for (var ti = 0; ti < T; ti++) {
+        var aj = ev[ti];
+        if (aj === -1) {
+          logW += Math.log(Math.max(1e-6, (1.0 - Pd * Pg) * lambdaC));
+        } else {
+          var Si2 = SArr[ti];
+          var d2Val = nisMat[ti][aj];
+          var logLik = -0.5 * Math.log(2.0 * Math.PI * Si2) - 0.5 * d2Val;
+          logW += Math.log(Pd) + logLik;
+        }
+      }
+      logWeights.push(logW);
+      if (logW > maxLogW) maxLogW = logW;
+    }
+
+    var sumW = 0;
+    for (var e2 = 0; e2 < events.length; e2++) {
+      var w = Math.exp(Math.max(-60, logWeights[e2] - maxLogW));
+      eventProbs.push(w);
+      sumW += w;
+    }
+    if (sumW <= 1e-18) sumW = 1.0;
+    for (var e3 = 0; e3 < events.length; e3++) {
+      eventProbs[e3] /= sumW;
+    }
+
+    // Marginalize per track
+    var trackWeights = [];
+    var obsAccepted = new Array(M).fill(false);
+
+    for (var tr = 0; tr < T; tr++) {
+      var betaMiss = 0.0;
+      var obsBetaMap = {};
+      for (var e4 = 0; e4 < events.length; e4++) {
+        var assigned = events[e4][tr];
+        var prob = eventProbs[e4];
+        if (assigned === -1) {
+          betaMiss += prob;
+        } else {
+          obsBetaMap[assigned] = (obsBetaMap[assigned] || 0) + prob;
+        }
+      }
+      var weightedObs = [];
+      var keys = Object.keys(obsBetaMap);
+      for (var ki = 0; ki < keys.length; ki++) {
+        var obsIdx = Number(keys[ki]);
+        var bVal = obsBetaMap[obsIdx];
+        if (bVal > 1e-4) {
+          weightedObs.push({ z: obsList[obsIdx].z, beta: bVal, obsIdx: obsIdx });
+          if (bVal > 0.15) obsAccepted[obsIdx] = true;
+        }
+      }
+      trackWeights.push({ weightedObs: weightedObs, beta0: betaMiss });
+    }
+
+    return {
+      trackWeights: trackWeights,
+      nisMat: nisMat,
+      SArr: SArr,
+      obsAccepted: obsAccepted,
+      obsInAnyGate: obsInAnyGate
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Metrics: OSPA (Eq. 9-37), RMSE, IDSW, Gate Rejection Rate
+  // ---------------------------------------------------------------------------
+  function computeFrameOSPA(truthAngles, estAngles, cutoffC) {
+    var m = truthAngles.length;
+    var n = estAngles.length;
+    if (m === 0 && n === 0) return 0.0;
+    if (m === 0 || n === 0) return cutoffC;
+
+    // For m, n <= 2, exact optimal assignment
+    var nMax = Math.max(m, n);
+    var p = 2;
+    var bestSum = Infinity;
+
+    if (m === 1 && n === 1) {
+      var d = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[0], estAngles[0])));
+      bestSum = d * d;
+    } else if (m === 2 && n === 2) {
+      var d00 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[0], estAngles[0])));
+      var d11 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[1], estAngles[1])));
+      var d01 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[0], estAngles[1])));
+      var d10 = Math.min(cutoffC, Math.abs(angleDiffDeg(truthAngles[1], estAngles[0])));
+      bestSum = Math.min(d00 * d00 + d11 * d11, d01 * d01 + d10 * d10);
+    } else {
+      // One has 1, other has 2
+      var small = m < n ? truthAngles : estAngles;
+      var big = m < n ? estAngles : truthAngles;
+      var da = Math.min(cutoffC, Math.abs(angleDiffDeg(small[0], big[0])));
+      var db = Math.min(cutoffC, Math.abs(angleDiffDeg(small[0], big[1])));
+      bestSum = Math.min(da * da, db * db) + cutoffC * cutoffC;
+    }
+
+    return Math.pow(bestSum / nMax, 1.0 / p);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Full Simulation Runner
+  // ---------------------------------------------------------------------------
+  function runSimulation(params, customOutliers) {
+    var scenarioId = params.scenario || 'dual_crossing';
+    var filterType = params.filterType || 'cv';
+    var assocType = params.assocType || 'gnn';
+    var sigmaTheta = clamp(Number(params.sigmaTheta) || 4.0, 1.0, 15.0);
+    var gamma = clamp(Number(params.gamma) || 9.0, 1.5, 16.0);
+    var qAcc = clamp(Number(params.processNoise) || 12.0, 2.0, 45.0);
+    var clutterDensity = clamp(Number(params.clutterDensity) || 0.45, 0.0, 2.5);
+    var R = sigmaTheta * sigmaTheta;
+
+    var base = generateScenarioTruth(scenarioId);
+    var framesObs = generateMeasurements(scenarioId, base, {
+      sigmaTheta: sigmaTheta,
+      clutterDensity: clutterDensity,
+      seed: params.seed || 2026
+    }, customOutliers || []);
+
+    var tracks = [];
+    for (var ti = 0; ti < base.truths.length; ti++) {
+      var tr = base.truths[ti];
+      tracks.push(createTrack(tr.id, tr.initTheta, tr.initVel, filterType));
+    }
+
+    var history = [];
+    var sqErrSum = 0.0;
+    var sqErrCount = 0;
+    var ospaSum = 0.0;
+    var ospaCount = 0;
+    var totalClutter = 0;
+    var rejectedClutter = 0;
+    var totalTrueObs = 0;
+    var rejectedTrueObs = 0;
+    var totalObsAll = 0;
+    var rejectedObsAll = 0;
+
+    // Track-to-truth identity matching for IDSW detection
+    var prevAssignedTruth = new Array(tracks.length).fill(null);
+    var idswEvents = []; // [{frameIdx, t, trackIdx, theta, fromId, toId}]
+
+    for (var k = 0; k < NUM_STEPS; k++) {
+      var t = base.times[k];
+      var obsList = framesObs[k];
+
+      if (k > 0) {
+        for (var p = 0; p < tracks.length; p++) {
+          predictTrack(tracks[p], DT, qAcc);
+        }
+      } else {
+        for (var p0 = 0; p0 < tracks.length; p0++) {
+          tracks[p0].xPred = tracks[p0].x.slice();
+          tracks[p0].PPred = tracks[p0].P.slice();
+          if (tracks[p0].filterType === 'imm') {
+            tracks[p0].predModes = [
+              { x: tracks[p0].modes[0].x.slice(), P: tracks[p0].modes[0].P.slice() },
+              { x: tracks[p0].modes[1].x.slice(), P: tracks[p0].modes[1].P.slice() }
+            ];
+            tracks[p0].predC = tracks[p0].mu.slice();
+          }
+        }
+      }
+
+      var assoc = assocType === 'jpda'
+        ? associateJPDA(tracks, obsList, R, gamma, clutterDensity)
+        : associateGNN(tracks, obsList, R, gamma);
+
+      // Snapshot pre-update predictions for Mahalanobis ellipse inspector
+      var predSnapshots = tracks.map(function (tr, idx) {
+        return {
+          id: tr.id,
+          xPred: tr.xPred.slice(),
+          PPred: tr.PPred.slice(),
+          S: assoc.SArr[idx],
+          gateHalfWidth: Math.sqrt(gamma * assoc.SArr[idx]),
+          weights: assoc.trackWeights[idx]
+        };
+      });
+
+      // Perform track update
+      for (var u = 0; u < tracks.length; u++) {
+        var tw = assoc.trackWeights[u];
+        updateTrackWeighted(tracks[u], tw.weightedObs, tw.beta0, R);
+      }
+
+      // Gating statistics
+      var obsRecords = [];
+      for (var j = 0; j < obsList.length; j++) {
+        var o = obsList[j];
+        var inGate = assoc.obsInAnyGate[j];
+        var minNis = Infinity;
+        for (var iN = 0; iN < tracks.length; iN++) {
+          if (assoc.nisMat[iN][j] < minNis) minNis = assoc.nisMat[iN][j];
+        }
+        totalObsAll++;
+        if (!inGate) rejectedObsAll++;
+        if (o.isClutter) {
+          totalClutter++;
+          if (!inGate) rejectedClutter++;
+        } else {
+          totalTrueObs++;
+          if (!inGate) rejectedTrueObs++;
+        }
+        obsRecords.push({
+          z: o.z,
+          isClutter: o.isClutter,
+          isCustom: o.isCustom,
+          isReflection: !!o.isReflection,
+          inGate: inGate,
+          accepted: assoc.obsAccepted[j],
+          minNis: minNis
+        });
+      }
+
+      // Compute frame metrics (active truths vs track estimates)
+      var truthAngles = [];
+      var truthIds = [];
+      for (var ti2 = 0; ti2 < base.truths.length; ti2++) {
+        truthAngles.push(base.truths[ti2].frames[k].theta);
+        truthIds.push(base.truths[ti2].id);
+      }
+      var estAngles = tracks.map(function (tr) { return tr.x[0]; });
+      var frameOspa = computeFrameOSPA(truthAngles, estAngles, 20.0);
+      ospaSum += frameOspa;
+      ospaCount++;
+
+      // Optimal 1-to-1 match between estimated tracks and truths for IDSW & RMSE
+      var matchedTruthIdx = new Array(tracks.length).fill(-1);
+      if (tracks.length === 1 && truthAngles.length === 1) {
+        matchedTruthIdx[0] = 0;
+        var err0 = angleDiffDeg(estAngles[0], truthAngles[0]);
+        sqErrSum += err0 * err0;
+        sqErrCount++;
+      } else if (tracks.length === 2 && truthAngles.length === 2) {
+        var e00 = Math.abs(angleDiffDeg(estAngles[0], truthAngles[0]));
+        var e11 = Math.abs(angleDiffDeg(estAngles[1], truthAngles[1]));
+        var e01 = Math.abs(angleDiffDeg(estAngles[0], truthAngles[1]));
+        var e10 = Math.abs(angleDiffDeg(estAngles[1], truthAngles[0]));
+        // Only update identity attribution when truths are separated (> 3.5 deg) to avoid crossing jitter false counts
+        var truthSep = Math.abs(angleDiffDeg(truthAngles[0], truthAngles[1]));
+        if (e00 * e00 + e11 * e11 <= e01 * e01 + e10 * e10) {
+          matchedTruthIdx = [0, 1];
+        } else {
+          matchedTruthIdx = [1, 0];
+        }
+        // RMSE against own original track identity (exposes IDSW penalty!)
+        sqErrSum += e00 * e00 + e11 * e11;
+        sqErrCount += 2;
+
+        if (truthSep > 3.5) {
+          for (var tk = 0; tk < 2; tk++) {
+            var curId = truthIds[matchedTruthIdx[tk]];
+            if (prevAssignedTruth[tk] !== null && prevAssignedTruth[tk] !== curId) {
+              idswEvents.push({
+                frameIdx: k,
+                t: t,
+                trackIdx: tk,
+                theta: estAngles[tk],
+                fromId: prevAssignedTruth[tk],
+                toId: curId
+              });
+            }
+            prevAssignedTruth[tk] = curId;
+          }
+        }
+      }
+
+      history.push({
+        k: k,
+        t: t,
+        truths: base.truths.map(function (tr) {
+          return { id: tr.id, theta: tr.frames[k].theta, active: tr.frames[k].active };
+        }),
+        estimates: tracks.map(function (tr, idx) {
+          return {
+            id: tr.id,
+            theta: tr.x[0],
+            vel: tr.x[1],
+            sigmaTheta: Math.sqrt(Math.max(1e-6, tr.P[0])),
+            P: tr.P.slice(),
+            mu: tr.mu ? tr.mu.slice() : null,
+            matchedTruthId: matchedTruthIdx[idx] >= 0 ? truthIds[matchedTruthIdx[idx]] : tr.id
+          };
+        }),
+        preds: predSnapshots,
+        observations: obsRecords,
+        ospa: frameOspa
+      });
+    }
+
+    var rmse = sqErrCount > 0 ? Math.sqrt(sqErrSum / sqErrCount) : 0.0;
+    var meanOspa = ospaCount > 0 ? ospaSum / ospaCount : 0.0;
+    var clutterRejectRate = totalClutter > 0 ? (100.0 * rejectedClutter / totalClutter) : 0.0;
+    var allRejectRate = totalObsAll > 0 ? (100.0 * rejectedObsAll / totalObsAll) : 0.0;
+
+    return {
+      scenario: scenarioId,
+      params: {
+        sigmaTheta: sigmaTheta,
+        gamma: gamma,
+        processNoise: qAcc,
+        clutterDensity: clutterDensity,
+        filterType: filterType,
+        assocType: assocType
+      },
+      times: base.times,
+      dropoutWindows: base.dropoutWindows,
+      history: history,
+      idswEvents: idswEvents,
+      metrics: {
+        rmseDeg: rmse,
+        ospaDeg: meanOspa,
+        idswCount: idswEvents.length,
+        clutterRejectRate: clutterRejectRate,
+        allRejectRate: allRejectRate,
+        totalClutter: totalClutter,
+        rejectedClutter: rejectedClutter,
+        totalTrueObs: totalTrueObs,
+        rejectedTrueObs: rejectedTrueObs
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scoped CSS Injection
+  // ---------------------------------------------------------------------------
+  function injectStyles() {
+    if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+    var css = [
+      '.trk-lab{--t-bg:#F6F4EF;--t-panel:#FFFFFF;--t-soft:#FAF8F3;--t-ink:#1C1E21;--t-muted:#5A554D;--t-line:#DDD7CB;--t-line2:#C5BEB0;--t-blue:#1F5A92;--t-red:#B84A2E;--t-green:#237263;--t-amber:#B5741A;--t-purple:#6A4C93;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--t-ink);background:var(--t-bg);border:1px solid var(--t-line);border-top:3px solid #262A30;border-radius:10px;padding:16px 18px;box-sizing:border-box;line-height:1.55;}',
+      '.trk-lab *,.trk-lab *::before,.trk-lab *::after{box-sizing:border-box;}',
+      '.trk-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--t-line);}',
+      '.trk-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--t-red);margin-bottom:2px;}',
+      '.trk-title{font-size:19px;font-weight:750;color:#14171A;letter-spacing:-.015em;}',
+      '.trk-sub{font-size:13px;color:var(--t-muted);margin-top:3px;}',
+      '.trk-presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}',
+      '.trk-btn{min-height:34px;padding:5px 12px;border-radius:6px;border:1px solid var(--t-line2);background:var(--t-panel);color:var(--t-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .14s,border-color .14s,color .14s;}',
+      '.trk-btn:hover{border-color:var(--t-blue);color:var(--t-blue);}',
+      '.trk-btn[aria-pressed="true"],.trk-btn.active{background:var(--t-blue);border-color:var(--t-blue);color:#FFFFFF;}',
+      '.trk-btn.secondary{background:var(--t-soft);font-size:12px;min-height:30px;padding:4px 10px;}',
+      '.trk-btn.danger:hover{border-color:var(--t-red);color:var(--t-red);}',
+      '.trk-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px 14px;background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px;padding:12px 14px;margin-bottom:12px;}',
+      '.trk-ctrl{display:flex;flex-direction:column;gap:4px;}',
+      '.trk-ctrl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:620;color:#26292E;}',
+      '.trk-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:700;color:var(--t-blue);font-variant-numeric:tabular-nums;}',
+      '.trk-lab input[type="range"]{width:100%;accent-color:var(--t-blue);cursor:pointer;margin:2px 0;}',
+      '.trk-seg{display:flex;gap:4px;flex-wrap:wrap;}',
+      '.trk-seg .trk-btn{flex:1 1 auto;min-height:30px;padding:3px 8px;font-size:12px;text-align:center;}',
+      '.trk-stage{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(260px,0.95fr);gap:12px;align-items:stretch;}',
+      '.trk-card{background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px;padding:11px 13px;display:flex;flex-direction:column;min-width:0;}',
+      '.trk-card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;}',
+      '.trk-card-title{font-size:13.5px;font-weight:700;color:#181B1F;}',
+      '.trk-hint{font-size:11.5px;color:var(--t-muted);}',
+      '.trk-canvas-wrap{position:relative;width:100%;flex:1 1 auto;min-height:310px;}',
+      '.trk-canvas-wrap.small{min-height:205px;flex:0 0 auto;}',
+      '.trk-canvas{display:block;width:100%;height:100%;border-radius:6px;border:1px solid #E4DFD4;background:#FCFBF8;cursor:crosshair;}',
+      '.trk-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;}',
+      '.trk-kpi{background:var(--t-soft);border:1px solid var(--t-line);border-radius:7px;padding:8px 10px;}',
+      '.trk-kpi-label{font-size:11px;color:var(--t-muted);font-weight:600;}',
+      '.trk-kpi-num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;font-weight:750;color:#14171A;font-variant-numeric:tabular-nums;margin-top:1px;}',
+      '.trk-kpi-sub{font-size:11px;color:var(--t-muted);margin-top:2px;}',
+      '.trk-kpi.warn{border-color:#E5B8A8;background:#FDF5F2;}',
+      '.trk-kpi.warn .trk-kpi-num{color:var(--t-red);}',
+      '.trk-kpi.ok{border-color:#B7D7CF;background:#F2F8F6;}',
+      '.trk-kpi.ok .trk-kpi-num{color:var(--t-green);}',
+      '.trk-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11.5px;color:#3C3A36;margin-top:8px;padding-top:7px;border-top:1px solid #ECE7DD;}',
+      '.trk-leg-item{display:inline-flex;align-items:center;gap:5px;}',
+      '.trk-swatch{display:inline-block;width:14px;height:3px;border-radius:2px;}',
+      '.trk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;}',
+      '.trk-note{margin-top:10px;padding:9px 12px;border-radius:7px;background:#F4F6F4;border:1px solid #D8E0DC;border-left:3.5px solid var(--t-green);font-size:12.5px;color:#22262A;}',
+      '.trk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}',
+      '.trk-probe-row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--t-muted);}',
+      '.trk-probe-row input[type="range"]{flex:1 1 auto;}',
+      '@media (max-width:920px){.trk-stage{grid-template-columns:1fr;}}'
+    ].join('\n');
+    var style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bilingual Text Table
+  // ---------------------------------------------------------------------------
+  var TEXT = {
+    zh: {
+      kicker: '第 9 章 · 多目标声源追踪互动实验室',
+      title: '多目标声源追踪、马氏门控与交叉 IDSW 仿真画布',
+      sub: '点击主画布任意位置可注入临时反射野点；对比 CV / 阻尼 Langevin / IMM 与 GNN / JPDA 在野点、交叉与静默滑行下的真实行为。',
+      presets: [
+        { id: 'single_reflect', label: '① 单源折返 + 强反射野点' },
+        { id: 'dual_crossing', label: '② 双源迎面交叉（观察 GNN IDSW）' },
+        { id: 'dropout_coast', label: '③ 中途静默 1.5 s 滑行与重捕获' }
+      ],
+      sigmaLabel: '观测噪声 σ_θ',
+      clutterLabel: '杂波 / 反射密度 λ',
+      gammaLabel: '马氏门控阈值 γ (NIS)',
+      qLabel: '运动过程噪声 q',
+      filterLabel: '运动与滤波模型',
+      assocLabel: '数据关联方式',
+      filters: [
+        { id: 'cv', label: 'CV 卡尔曼' },
+        { id: 'langevin', label: '阻尼 Langevin' },
+        { id: 'imm', label: 'IMM 切换' }
+      ],
+      assocs: [
+        { id: 'gnn', label: 'GNN 硬指派' },
+        { id: 'jpda', label: 'JPDA 软权重' }
+      ],
+      mainTitle: '角度–时间轨迹与 ±2σ 不确定度带',
+      mainHint: '左键点击画布注入反射野点 · 拖动右侧时间探针检查任意帧门控截面',
+      ellipseTitle: '单帧马氏门控椭圆 (θ, θ̇)',
+      probeLabel: '检查时刻 t',
+      btnClearOutliers: '清除自定义野点',
+      btnReseed: '换一组随机噪声',
+      kpiRmse: '轨道 RMSE',
+      kpiOspa: 'OSPA 集合距离',
+      kpiIdsw: 'IDSW 身份交换',
+      kpiRej: '杂波门控拒收率',
+      legTruth: '真值轨迹（虚线）',
+      legEstA: '轨迹 A（实线 + ±2σ）',
+      legEstB: '轨迹 B（实线 + ±2σ）',
+      legObs: '门内观测点',
+      legRej: '门外被拒野点 (×)',
+      legCustom: '手动注入野点 (◆)',
+      legIdsw: 'IDSW 身份交换点',
+      axisTime: '时间 t (s)',
+      axisAngle: '方位角 θ (°)',
+      axisVel: '角速度 θ̇ (°/s)',
+      dropoutTag: '静默 1.5 s（无观测）',
+      noClutter: '无杂波样本',
+      trueMissed: '真值误拒'
+    },
+    en: {
+      kicker: 'Chapter 9 · Multi-Target Source Tracking Interactive Lab',
+      title: 'Multi-Target Tracking, Mahalanobis Gating & Crossing IDSW Canvas',
+      sub: 'Click anywhere on the main canvas to inject a reflection outlier; compare CV / Langevin / IMM and GNN / JPDA under clutter, crossing, and 1.5 s speech dropout.',
+      presets: [
+        { id: 'single_reflect', label: '1. Single Turnaround + Strong Reflections' },
+        { id: 'dual_crossing', label: '2. Dual Crossing (GNN IDSW)' },
+        { id: 'dropout_coast', label: '3. 1.5 s Dropout Coast & Re-capture' }
+      ],
+      sigmaLabel: 'Measurement Noise σ_θ',
+      clutterLabel: 'Clutter / Reflection Rate λ',
+      gammaLabel: 'Mahalanobis Gate γ (NIS)',
+      qLabel: 'Process Noise q',
+      filterLabel: 'Motion Filter',
+      assocLabel: 'Data Association',
+      filters: [
+        { id: 'cv', label: 'CV Kalman' },
+        { id: 'langevin', label: 'Damped Langevin' },
+        { id: 'imm', label: 'IMM Switching' }
+      ],
+      assocs: [
+        { id: 'gnn', label: 'GNN Hard' },
+        { id: 'jpda', label: 'JPDA Soft' }
+      ],
+      mainTitle: 'Angle–Time Trajectories & ±2σ Uncertainty Bands',
+      mainHint: 'Click canvas to inject reflection outlier · Scrub frame probe on right to inspect gating ellipse',
+      ellipseTitle: 'Mahalanobis Gate Ellipse (θ, θ̇)',
+      probeLabel: 'Inspect time t',
+      btnClearOutliers: 'Clear Custom Outliers',
+      btnReseed: 'New Noise Seed',
+      kpiRmse: 'Track RMSE',
+      kpiOspa: 'OSPA Distance',
+      kpiIdsw: 'ID Switches (IDSW)',
+      kpiRej: 'Clutter Gate Rejection',
+      legTruth: 'Ground truth (dashed)',
+      legEstA: 'Track A (solid + ±2σ)',
+      legEstB: 'Track B (solid + ±2σ)',
+      legObs: 'Gated observation',
+      legRej: 'Rejected outlier (×)',
+      legCustom: 'User outlier (◆)',
+      legIdsw: 'IDSW event',
+      axisTime: 'Time t (s)',
+      axisAngle: 'Azimuth θ (°)',
+      axisVel: 'Angular vel θ̇ (°/s)',
+      dropoutTag: '1.5 s Silence (No obs)',
+      noClutter: 'No clutter',
+      trueMissed: 'True missed'
+    }
+  };
+
+  // ---------------------------------------------------------------------------
+  // Canvas Rendering Helpers
+  // ---------------------------------------------------------------------------
+  function setupHiDPICanvas(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(240, Math.round(rect.width || 600));
+    var h = Math.max(180, Math.round(rect.height || 320));
+    var dpr = Math.min(2.5, (global.devicePixelRatio || 1));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawMainTrajectory(canvas, sim, probeIdx, tStr) {
+    var setup = setupHiDPICanvas(canvas);
+    var ctx = setup.ctx, W = setup.w, H = setup.h;
+    var pad = { l: 48, r: 16, t: 18, b: 34 };
+    var pw = W - pad.l - pad.r;
+    var ph = H - pad.t - pad.b;
+
+    function xOfT(t) { return pad.l + (t / 10.0) * pw; }
+    function yOfDeg(deg) { return pad.t + ((90.0 - clamp(deg, -90, 90)) / 180.0) * ph; }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(0, 0, W, H);
+
+    // Dropout silence region shading
+    for (var d = 0; d < sim.dropoutWindows.length; d++) {
+      var dw = sim.dropoutWindows[d];
+      var x1 = xOfT(dw.tStart);
+      var x2 = xOfT(dw.tEnd);
+      ctx.fillStyle = 'rgba(138, 130, 117, 0.14)';
+      ctx.fillRect(x1, pad.t, x2 - x1, ph);
+      ctx.strokeStyle = 'rgba(138, 130, 117, 0.45)';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x1, pad.t); ctx.lineTo(x1, pad.t + ph);
+      ctx.moveTo(x2, pad.t); ctx.lineTo(x2, pad.t + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#5A554D';
+      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(tStr.dropoutTag, 0.5 * (x1 + x2), pad.t + 14);
+    }
+
+    // Grid lines
+    ctx.strokeStyle = '#E8E3D9';
+    ctx.lineWidth = 1;
+    var yTicks = [-90, -60, -30, 0, 30, 60, 90];
+    ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#5A554D';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (var yi = 0; yi < yTicks.length; yi++) {
+      var yy = yOfDeg(yTicks[yi]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yy);
+      ctx.lineTo(pad.l + pw, yy);
+      ctx.stroke();
+      ctx.fillText(yTicks[yi] + '°', pad.l - 6, yy);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (var ti = 0; ti <= 10; ti += 2) {
+      var xx = xOfT(ti);
+      ctx.beginPath();
+      ctx.moveTo(xx, pad.t);
+      ctx.lineTo(xx, pad.t + ph);
+      ctx.stroke();
+      ctx.fillText(ti + 's', xx, pad.t + ph + 5);
+    }
+
+    // Zero line emphasis
+    ctx.strokeStyle = '#D4CEC1';
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOfDeg(0));
+    ctx.lineTo(pad.l + pw, yOfDeg(0));
+    ctx.stroke();
+
+    // Probe time vertical cursor
+    var probeT = sim.times[clamp(probeIdx, 0, sim.times.length - 1)];
+    var px = xOfT(probeT);
+    ctx.strokeStyle = 'rgba(106, 76, 147, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px, pad.t);
+    ctx.lineTo(px, pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var trackColors = ['#1F5A92', '#237263'];
+    var trackBands = ['rgba(31, 90, 146, 0.16)', 'rgba(35, 114, 99, 0.16)'];
+    var nTracks = sim.history[0].estimates.length;
+
+    // 1) Draw ±2sigma uncertainty bands
+    for (var tr = 0; tr < nTracks; tr++) {
+      ctx.fillStyle = trackBands[tr % 2];
+      ctx.beginPath();
+      for (var k = 0; k < sim.history.length; k++) {
+        var est = sim.history[k].estimates[tr];
+        var xk = xOfT(sim.history[k].t);
+        var yu = yOfDeg(est.theta + 2.0 * est.sigmaTheta);
+        if (k === 0) ctx.moveTo(xk, yu);
+        else ctx.lineTo(xk, yu);
+      }
+      for (var k2 = sim.history.length - 1; k2 >= 0; k2--) {
+        var est2 = sim.history[k2].estimates[tr];
+        var xk2 = xOfT(sim.history[k2].t);
+        var yl = yOfDeg(est2.theta - 2.0 * est2.sigmaTheta);
+        ctx.lineTo(xk2, yl);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 2) Draw ground truth dashed trajectories
+    for (var tr2 = 0; tr2 < sim.history[0].truths.length; tr2++) {
+      ctx.strokeStyle = '#3B3D42';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (var kt = 0; kt < sim.history.length; kt++) {
+        var th = sim.history[kt].truths[tr2].theta;
+        var xt = xOfT(sim.history[kt].t);
+        var yt = yOfDeg(th);
+        if (kt === 0) ctx.moveTo(xt, yt);
+        else ctx.lineTo(xt, yt);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 3) Draw observations (gated dots vs rejected red crosses vs user diamonds)
+    for (var ko = 0; ko < sim.history.length; ko++) {
+      var hFrame = sim.history[ko];
+      var xo = xOfT(hFrame.t);
+      for (var jo = 0; jo < hFrame.observations.length; jo++) {
+        var obs = hFrame.observations[jo];
+        var yo = yOfDeg(obs.z);
+        if (obs.isCustom) {
+          // User-injected outlier: amber/red diamond + optional red X if rejected
+          ctx.save();
+          ctx.translate(xo, yo);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = obs.inGate ? '#D97706' : '#B84A2E';
+          ctx.fillRect(-4, -4, 8, 8);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(-4, -4, 8, 8);
+          ctx.restore();
+          if (!obs.inGate) {
+            ctx.strokeStyle = '#B84A2E';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(xo - 6, yo - 6); ctx.lineTo(xo + 6, yo + 6);
+            ctx.moveTo(xo + 6, yo - 6); ctx.lineTo(xo - 6, yo + 6);
+            ctx.stroke();
+          }
+        } else if (!obs.inGate) {
+          // Rejected outlier: red cross
+          ctx.strokeStyle = '#B84A2E';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(xo - 3.5, yo - 3.5); ctx.lineTo(xo + 3.5, yo + 3.5);
+          ctx.moveTo(xo + 3.5, yo - 3.5); ctx.lineTo(xo - 3.5, yo + 3.5);
+          ctx.stroke();
+        } else {
+          // Gated observation dot
+          ctx.fillStyle = obs.isClutter ? 'rgba(181, 116, 26, 0.78)' : 'rgba(60, 68, 78, 0.58)';
+          ctx.beginPath();
+          ctx.arc(xo, yo, obs.isClutter ? 3.2 : 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 4) Draw filtered solid track lines
+    for (var tr3 = 0; tr3 < nTracks; tr3++) {
+      ctx.strokeStyle = trackColors[tr3 % 2];
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var ke = 0; ke < sim.history.length; ke++) {
+        var ePt = sim.history[ke].estimates[tr3];
+        var xe = xOfT(sim.history[ke].t);
+        var ye = yOfDeg(ePt.theta);
+        if (ke === 0) ctx.moveTo(xe, ye);
+        else ctx.lineTo(xe, ye);
+      }
+      ctx.stroke();
+
+      // End label badge
+      var lastEst = sim.history[sim.history.length - 1].estimates[tr3];
+      ctx.fillStyle = trackColors[tr3 % 2];
+      ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('T-' + lastEst.id, pad.l + pw - 3, clamp(yOfDeg(lastEst.theta) - 9, pad.t + 10, pad.t + ph - 10));
+    }
+
+    // 5) Highlight IDSW markers vividly
+    var drawnIdswSlots = {};
+    for (var s = 0; s < sim.idswEvents.length; s++) {
+      var ev = sim.idswEvents[s];
+      var sx = xOfT(ev.t);
+      var sy = yOfDeg(ev.theta);
+      ctx.fillStyle = '#B84A2E';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      var bucket = Math.round(ev.t * 2);
+      if (!drawnIdswSlots[bucket]) {
+        drawnIdswSlots[bucket] = true;
+        var labelY = sy > pad.t + 36 ? sy - 16 : sy + 20;
+        var tagText = 'IDSW ' + ev.fromId + '→' + ev.toId;
+        ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        var tw = ctx.measureText(tagText).width + 10;
+        var bx = clamp(sx - tw * 0.5, pad.l + 2, pad.l + pw - tw - 2);
+        ctx.fillStyle = '#B84A2E';
+        ctx.fillRect(bx, labelY - 9, tw, 17);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tagText, bx + tw * 0.5, labelY);
+      }
+    }
+
+    // Axis titles
+    ctx.fillStyle = '#4B4842';
+    ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(tStr.axisTime, pad.l + pw * 0.5, H - 3);
+
+    ctx.save();
+    ctx.translate(13, pad.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(tStr.axisAngle, 0, 0);
+    ctx.restore();
+
+    // Return coordinate mapper for click-to-inject outlier
+    return {
+      pad: pad,
+      pw: pw,
+      ph: ph,
+      tOfX: function (x) { return clamp(((x - pad.l) / pw) * 10.0, 0, 10); },
+      degOfY: function (y) { return clamp(90.0 - ((y - pad.t) / ph) * 180.0, -89, 89); }
+    };
+  }
+
+  function drawMahalanobisEllipse(canvas, sim, probeIdx, tStr) {
+    var setup = setupHiDPICanvas(canvas);
+    var ctx = setup.ctx, W = setup.w, H = setup.h;
+    var pad = { l: 42, r: 14, t: 18, b: 30 };
+    var pw = W - pad.l - pad.r;
+    var ph = H - pad.t - pad.b;
+
+    var frame = sim.history[clamp(probeIdx, 0, sim.history.length - 1)];
+    var gamma = sim.params.gamma;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFBF8';
+    ctx.fillRect(0, 0, W, H);
+
+    // Center view around mean of tracks at this frame
+    var cTheta = 0, cVel = 0;
+    for (var i = 0; i < frame.preds.length; i++) {
+      cTheta += frame.preds[i].xPred[0];
+      cVel += frame.preds[i].xPred[1];
+    }
+    cTheta /= frame.preds.length;
+    cVel /= frame.preds.length;
+
+    var spanTheta = 36.0; // +/- 36 deg window
+    var spanVel = 36.0;   // +/- 36 deg/s window
+    function xOfTh(th) { return pad.l + ((th - (cTheta - spanTheta)) / (2 * spanTheta)) * pw; }
+    function yOfVl(vl) { return pad.t + (((cVel + spanVel) - vl) / (2 * spanVel)) * ph; }
+
+    // Grid
+    ctx.strokeStyle = '#ECE7DD';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOfVl(cVel)); ctx.lineTo(pad.l + pw, yOfVl(cVel));
+    ctx.moveTo(xOfTh(cTheta), pad.t); ctx.lineTo(xOfTh(cTheta), pad.t + ph);
+    ctx.stroke();
+
+    var colors = ['#1F5A92', '#237263'];
+    var fills = ['rgba(31, 90, 146, 0.14)', 'rgba(35, 114, 99, 0.14)'];
+
+    // Draw each track's 1D innovation gate band + 2D state covariance ellipse (scaled by sqrt(gamma))
+    for (var ti = 0; ti < frame.preds.length; ti++) {
+      var pr = frame.preds[ti];
+      var th0 = pr.xPred[0];
+      var vl0 = pr.xPred[1];
+      var P = pr.PPred;
+
+      // 1D Mahalanobis gate strip in angle space [th0 - sqrt(gamma*S), th0 + sqrt(gamma*S)]
+      var gL = clamp(xOfTh(th0 - pr.gateHalfWidth), pad.l, pad.l + pw);
+      var gR = clamp(xOfTh(th0 + pr.gateHalfWidth), pad.l, pad.l + pw);
+      ctx.fillStyle = fills[ti % 2];
+      ctx.fillRect(gL, pad.t, Math.max(1, gR - gL), ph);
+
+      // 2x2 eigen-decomposition of P for state covariance ellipse
+      var trP = P[0] + P[3];
+      var diffP = P[0] - P[3];
+      var disc = Math.sqrt(Math.max(0, diffP * diffP + 4 * P[1] * P[1]));
+      var lam1 = Math.max(1e-4, 0.5 * (trP + disc));
+      var lam2 = Math.max(1e-4, 0.5 * (trP - disc));
+      var phi = 0.5 * Math.atan2(2 * P[1], diffP);
+      var scale = Math.sqrt(gamma);
+
+      ctx.strokeStyle = colors[ti % 2];
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (var a = 0; a <= 48; a++) {
+        var ang = (a / 48) * Math.PI * 2;
+        var u = scale * Math.sqrt(lam1) * Math.cos(ang);
+        var v = scale * Math.sqrt(lam2) * Math.sin(ang);
+        var dTh = u * Math.cos(phi) - v * Math.sin(phi);
+        var dVl = u * Math.sin(phi) + v * Math.cos(phi);
+        var ex = clamp(xOfTh(th0 + dTh), pad.l, pad.l + pw);
+        var ey = clamp(yOfVl(vl0 + dVl), pad.t, pad.t + ph);
+        if (a === 0) ctx.moveTo(ex, ey);
+        else ctx.lineTo(ex, ey);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Predicted center dot
+      ctx.fillStyle = colors[ti % 2];
+      ctx.beginPath();
+      ctx.arc(clamp(xOfTh(th0), pad.l, pad.l + pw), clamp(yOfVl(vl0), pad.t, pad.t + ph), 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Plot current frame observations as vertical dashed lines (angle-only measurement z)
+    for (var j = 0; j < frame.observations.length; j++) {
+      var obs = frame.observations[j];
+      var ox = xOfTh(obs.z);
+      if (ox < pad.l - 2 || ox > pad.l + pw + 2) continue;
+      ctx.strokeStyle = obs.inGate ? '#237263' : '#B84A2E';
+      ctx.lineWidth = obs.isCustom ? 2.0 : 1.3;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(ox, pad.t);
+      ctx.lineTo(ox, pad.t + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Marker at top
+      ctx.fillStyle = obs.inGate ? '#237263' : '#B84A2E';
+      ctx.beginPath();
+      ctx.arc(ox, pad.t + 8, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ticks & axis labels
+    ctx.strokeStyle = '#D4CEC1';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    ctx.fillStyle = '#5A554D';
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText((cTheta - spanTheta).toFixed(0) + '°', pad.l + 10, pad.t + ph + 4);
+    ctx.fillText(cTheta.toFixed(0) + '°', pad.l + pw * 0.5, pad.t + ph + 4);
+    ctx.fillText((cTheta + spanTheta).toFixed(0) + '°', pad.l + pw - 10, pad.t + ph + 4);
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((cVel + spanVel).toFixed(0), pad.l - 4, pad.t + 8);
+    ctx.fillText(cVel.toFixed(0), pad.l - 4, pad.t + ph * 0.5);
+    ctx.fillText((cVel - spanVel).toFixed(0), pad.l - 4, pad.t + ph - 8);
+
+    ctx.fillStyle = '#4B4842';
+    ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(tStr.axisAngle + '  (t = ' + frame.t.toFixed(1) + ' s)', pad.l + pw * 0.5, H - 1);
+
+    ctx.save();
+    ctx.translate(10, pad.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(tStr.axisVel, 0, 0);
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Diagnostic Explanation Text
+  // ---------------------------------------------------------------------------
+  function buildInsightText(sim, isEn) {
+    var m = sim.metrics;
+    var p = sim.params;
+    if (isEn) {
+      if (sim.scenario === 'dual_crossing') {
+        if (m.idswCount > 0) {
+          return 'Crossing IDSW detected (' + m.idswCount + '×): OSPA remains low (' + m.ospaDeg.toFixed(2) + '°) because unlabeled positions stay close to truth, while track-labeled RMSE jumps to ' + m.rmseDeg.toFixed(2) + '°. Try switching GNN → JPDA Soft or tightening σ_θ.';
+        }
+        return 'No IDSW under current settings (' + p.assocType.toUpperCase() + ' + ' + p.filterType.toUpperCase() + '). Notice how JPDA widens the ±2σ uncertainty band honestly across the crossing zone instead of overconfidently snapping to a single hypothesis.';
+      }
+      if (sim.scenario === 'dropout_coast') {
+        return p.filterType === 'cv'
+          ? 'During the 1.5 s silence (t = 4.0–5.5 s), Constant-Velocity coasting drifts past the stopped speaker by inertia; switch to Damped Langevin or IMM to brake smoothly and re-capture cleanly.'
+          : 'With ' + p.filterType.toUpperCase() + ', angular velocity damps during the 1.5 s silence while the ±2σ band expands to prepare for reliable re-capture at t = 5.5 s.';
+      }
+      return 'Mahalanobis gate γ = ' + p.gamma.toFixed(1) + ' rejected ' + m.rejectedClutter + '/' + m.totalClutter + ' reflection/clutter points (' + m.clutterRejectRate.toFixed(0) + '%), with ' + m.rejectedTrueObs + ' true observations missed. Click the plot near or far from the track to test gating in real time.';
+    }
+
+    if (sim.scenario === 'dual_crossing') {
+      if (m.idswCount > 0) {
+        return '已触发交叉身份交换（IDSW ' + m.idswCount + ' 次）：注意无标签 OSPA 仅为 ' + m.ospaDeg.toFixed(2) + '°（集合位置几乎重合），但按原轨道标签核算的 RMSE 跃升至 ' + m.rmseDeg.toFixed(2) + '°——这正是第 9 章强调“OSPA 必须与 IDSW 联用”的经典陷阱。可切换「JPDA 软权重」观察交叉区不确定度带如何诚实展宽并抑制硬跳变。';
+      }
+      return '当前配置（' + (p.assocType === 'jpda' ? 'JPDA 软权重' : 'GNN 硬指派') + ' + ' + p.filterType.toUpperCase() + '）平稳度过交叉区（IDSW = 0，RMSE = ' + m.rmseDeg.toFixed(2) + '°）。可切回「GNN 硬指派」或略微增大观测噪声 σ_θ 复现经典交叉互换。';
+    }
+    if (sim.scenario === 'dropout_coast') {
+      if (p.filterType === 'cv') {
+        return '在 t = 4.0～5.5 s 的 1.5 s 静默无观测区，CV 匀速模型因速度惯性继续向前冲出停步说话人的真实方位（RMSE = ' + m.rmseDeg.toFixed(2) + '°）。切换至「阻尼 Langevin」或「IMM 切换」，可直观看到速度按 e^(-βh) 自然刹停并在 5.5 s 重新开口时稳健重捕获。';
+      }
+      return '当前「' + (p.filterType === 'imm' ? 'IMM 交互多模型' : '阻尼 Langevin') + '」在 1.5 s 静默期内自动衰减速度惯性，并同步放宽 ±2σ 不确定度门限，在 t = 5.5 s 重新开口时顺利重捕获目标（RMSE = ' + m.rmseDeg.toFixed(2) + '°）。';
+    }
+    return '马氏门控阈值 γ = ' + p.gamma.toFixed(1) + ' 共拒收杂波与反射野点 ' + m.rejectedClutter + '/' + m.totalClutter + ' 个（拒收率 ' + m.clutterRejectRate.toFixed(0) + '%），真值误拒 ' + m.rejectedTrueObs + ' 次。点击轨迹附近或远离轨迹的画布区域，可实时体验“落入门内拉偏轨迹 vs 落于门外红叉拒收”。';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lab Mount Entry
+  // ---------------------------------------------------------------------------
+  function initTrackingLab(rootEl, opts) {
+    if (!rootEl) return null;
+    injectStyles();
+
+    var lang = (opts && opts.lang === 'en') ? 'en' : 'zh';
+    var isEn = lang === 'en';
+    var tStr = TEXT[lang] || TEXT.zh;
+
+    var state = {
+      scenario: (opts && opts.scenario) || 'dual_crossing',
+      sigmaTheta: 4.5,
+      clutterDensity: 0.45,
+      gamma: 9.0,
+      processNoise: 12.0,
+      filterType: 'cv',
+      assocType: 'gnn',
+      seed: 2026,
+      probeIdx: 50,
+      customOutliers: []
+    };
+
+    var presetDefaults = {
+      single_reflect: { sigmaTheta: 3.5, clutterDensity: 0.70, gamma: 9.0, processNoise: 14.0, filterType: 'imm', assocType: 'gnn', probeIdx: 20 },
+      dual_crossing: { sigmaTheta: 4.5, clutterDensity: 0.30, gamma: 9.0, processNoise: 10.0, filterType: 'cv', assocType: 'gnn', probeIdx: 50 },
+      dropout_coast: { sigmaTheta: 3.0, clutterDensity: 0.25, gamma: 9.0, processNoise: 12.0, filterType: 'cv', assocType: 'gnn', probeIdx: 55 }
+    };
+
+    if (presetDefaults[state.scenario]) {
+      var def = presetDefaults[state.scenario];
+      state.sigmaTheta = def.sigmaTheta;
+      state.clutterDensity = def.clutterDensity;
+      state.gamma = def.gamma;
+      state.processNoise = def.processNoise;
+      state.filterType = def.filterType;
+      state.assocType = def.assocType;
+      state.probeIdx = def.probeIdx;
+    }
+
+    var presetBtnsHtml = tStr.presets.map(function (pr) {
+      return '<button type="button" class="trk-btn" data-preset="' + escHtml(pr.id) + '" aria-pressed="' + (state.scenario === pr.id ? 'true' : 'false') + '">' + escHtml(pr.label) + '</button>';
+    }).join('');
+
+    var filterBtnsHtml = tStr.filters.map(function (fl) {
+      return '<button type="button" class="trk-btn" data-filter="' + escHtml(fl.id) + '" aria-pressed="' + (state.filterType === fl.id ? 'true' : 'false') + '">' + escHtml(fl.label) + '</button>';
+    }).join('');
+
+    var assocBtnsHtml = tStr.assocs.map(function (as) {
+      return '<button type="button" class="trk-btn" data-assoc="' + escHtml(as.id) + '" aria-pressed="' + (state.assocType === as.id ? 'true' : 'false') + '">' + escHtml(as.label) + '</button>';
+    }).join('');
+
+    rootEl.innerHTML = [
+      '<div class="trk-lab" role="region" aria-label="' + escHtml(tStr.title) + '">',
+      '  <div class="trk-header">',
+      '    <div>',
+      '      <div class="trk-kicker">' + escHtml(tStr.kicker) + '</div>',
+      '      <div class="trk-title">' + escHtml(tStr.title) + '</div>',
+      '      <div class="trk-sub">' + escHtml(tStr.sub) + '</div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="trk-presets" role="group" aria-label="presets">' + presetBtnsHtml + '</div>',
+      '  <div class="trk-controls">',
+      '    <div class="trk-ctrl">',
+      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.sigmaLabel) + '</span><span class="trk-val" data-out="sigma"></span></div>',
+      '      <input type="range" data-in="sigma" min="1" max="15" step="0.5" value="' + escHtml(state.sigmaTheta) + '">',
+      '    </div>',
+      '    <div class="trk-ctrl">',
+      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.clutterLabel) + '</span><span class="trk-val" data-out="clutter"></span></div>',
+      '      <input type="range" data-in="clutter" min="0" max="2.0" step="0.05" value="' + escHtml(state.clutterDensity) + '">',
+      '    </div>',
+      '    <div class="trk-ctrl">',
+      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.gammaLabel) + '</span><span class="trk-val" data-out="gamma"></span></div>',
+      '      <input type="range" data-in="gamma" min="1.5" max="16.0" step="0.5" value="' + escHtml(state.gamma) + '">',
+      '    </div>',
+      '    <div class="trk-ctrl">',
+      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.qLabel) + '</span><span class="trk-val" data-out="q"></span></div>',
+      '      <input type="range" data-in="q" min="2" max="40" step="1" value="' + escHtml(state.processNoise) + '">',
+      '    </div>',
+      '    <div class="trk-ctrl">',
+      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.filterLabel) + '</span></div>',
+      '      <div class="trk-seg" role="group">' + filterBtnsHtml + '</div>',
+      '    </div>',
+      '    <div class="trk-ctrl">',
+      '      <div class="trk-ctrl-head"><span>' + escHtml(tStr.assocLabel) + '</span></div>',
+      '      <div class="trk-seg" role="group">' + assocBtnsHtml + '</div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="trk-stage">',
+      '    <div class="trk-card">',
+      '      <div class="trk-card-head">',
+      '        <div class="trk-card-title">' + escHtml(tStr.mainTitle) + '</div>',
+      '        <div class="trk-hint">' + escHtml(tStr.mainHint) + '</div>',
+      '      </div>',
+      '      <div class="trk-canvas-wrap"><canvas class="trk-canvas" data-canvas="main"></canvas></div>',
+      '      <div class="trk-toolbar">',
+      '        <button type="button" class="trk-btn secondary danger" data-action="clear-outliers">' + escHtml(tStr.btnClearOutliers) + ' (<span data-out="outlier-count">0</span>)</button>',
+      '        <button type="button" class="trk-btn secondary" data-action="reseed">' + escHtml(tStr.btnReseed) + '</button>',
+      '      </div>',
+      '      <div class="trk-legend">',
+      '        <span class="trk-leg-item"><span class="trk-swatch" style="border-top:2px dashed #3B3D42;height:0;"></span>' + escHtml(tStr.legTruth) + '</span>',
+      '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#1F5A92;"></span>' + escHtml(tStr.legEstA) + '</span>',
+      '        <span class="trk-leg-item"><span class="trk-swatch" style="background:#237263;"></span>' + escHtml(tStr.legEstB) + '</span>',
+      '        <span class="trk-leg-item"><span class="trk-dot" style="background:rgba(60,68,78,0.65);"></span>' + escHtml(tStr.legObs) + '</span>',
+      '        <span class="trk-leg-item"><span style="color:#B84A2E;font-weight:700;">×</span>' + escHtml(tStr.legRej) + '</span>',
+      '        <span class="trk-leg-item"><span style="color:#D97706;font-weight:700;">◆</span>' + escHtml(tStr.legCustom) + '</span>',
+      '        <span class="trk-leg-item"><span class="trk-dot" style="background:#B84A2E;"></span>' + escHtml(tStr.legIdsw) + '</span>',
+      '      </div>',
+      '    </div>',
+      '    <div class="trk-card">',
+      '      <div class="trk-metrics">',
+      '        <div class="trk-kpi" data-kpi="rmse"><div class="trk-kpi-label">' + escHtml(tStr.kpiRmse) + '</div><div class="trk-kpi-num" data-out="rmse">—</div><div class="trk-kpi-sub" data-out="rmse-sub"></div></div>',
+      '        <div class="trk-kpi" data-kpi="ospa"><div class="trk-kpi-label">' + escHtml(tStr.kpiOspa) + '</div><div class="trk-kpi-num" data-out="ospa">—</div><div class="trk-kpi-sub">c = 20°, p = 2</div></div>',
+      '        <div class="trk-kpi" data-kpi="idsw"><div class="trk-kpi-label">' + escHtml(tStr.kpiIdsw) + '</div><div class="trk-kpi-num" data-out="idsw">—</div><div class="trk-kpi-sub" data-out="idsw-sub"></div></div>',
+      '        <div class="trk-kpi" data-kpi="rej"><div class="trk-kpi-label">' + escHtml(tStr.kpiRej) + '</div><div class="trk-kpi-num" data-out="rej">—</div><div class="trk-kpi-sub" data-out="rej-sub"></div></div>',
+      '      </div>',
+      '      <div class="trk-card-head">',
+      '        <div class="trk-card-title">' + escHtml(tStr.ellipseTitle) + '</div>',
+      '        <div class="trk-val" data-out="probe-readout"></div>',
+      '      </div>',
+      '      <div class="trk-canvas-wrap small"><canvas class="trk-canvas" data-canvas="ellipse"></canvas></div>',
+      '      <div class="trk-probe-row">',
+      '        <span>' + escHtml(tStr.probeLabel) + '</span>',
+      '        <input type="range" data-in="probe" min="0" max="' + (NUM_STEPS - 1) + '" step="1" value="' + escHtml(state.probeIdx) + '">',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="trk-note" data-out="insight"></div>',
+      '</div>'
+    ].join('\n');
+
+    var mainCanvas = rootEl.querySelector('[data-canvas="main"]');
+    var ellCanvas = rootEl.querySelector('[data-canvas="ellipse"]');
+    var lastMapper = null;
+    var lastSim = null;
+
+    function qs(sel) { return rootEl.querySelector(sel); }
+    function qsa(sel) { return rootEl.querySelectorAll(sel); }
+
+    function syncControlUI() {
+      qs('[data-in="sigma"]').value = state.sigmaTheta;
+      qs('[data-in="clutter"]').value = state.clutterDensity;
+      qs('[data-in="gamma"]').value = state.gamma;
+      qs('[data-in="q"]').value = state.processNoise;
+      qs('[data-in="probe"]').value = state.probeIdx;
+
+      qs('[data-out="sigma"]').textContent = state.sigmaTheta.toFixed(1) + '°';
+      qs('[data-out="clutter"]').textContent = state.clutterDensity.toFixed(2) + (isEn ? ' /frame' : ' /帧');
+      qs('[data-out="gamma"]').textContent = state.gamma.toFixed(1) + ' (≈' + Math.sqrt(state.gamma).toFixed(1) + 'σ)';
+      qs('[data-out="q"]').textContent = state.processNoise.toFixed(0) + ' °/s²';
+      qs('[data-out="outlier-count"]').textContent = String(state.customOutliers.length);
+
+      qsa('[data-preset]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-preset') === state.scenario ? 'true' : 'false');
+      });
+      qsa('[data-filter]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-filter') === state.filterType ? 'true' : 'false');
+      });
+      qsa('[data-assoc]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-assoc') === state.assocType ? 'true' : 'false');
+      });
+    }
+
+    function updateProbeOnly() {
+      if (!lastSim) return;
+      var fr = lastSim.history[clamp(state.probeIdx, 0, lastSim.history.length - 1)];
+      var pr0 = fr.preds[0];
+      qs('[data-out="probe-readout"]').textContent =
+        't=' + fr.t.toFixed(1) + 's | ±' + pr0.gateHalfWidth.toFixed(1) + '°';
+      lastMapper = drawMainTrajectory(mainCanvas, lastSim, state.probeIdx, tStr);
+      drawMahalanobisEllipse(ellCanvas, lastSim, state.probeIdx, tStr);
+    }
+
+    function recomputeAndRender() {
+      syncControlUI();
+      lastSim = runSimulation(state, state.customOutliers);
+      var m = lastSim.metrics;
+
+      qs('[data-out="rmse"]').textContent = m.rmseDeg.toFixed(2) + '°';
+      qs('[data-out="rmse-sub"]').textContent = state.filterType.toUpperCase() + ' · ' + state.assocType.toUpperCase();
+      qs('[data-out="ospa"]').textContent = m.ospaDeg.toFixed(2) + '°';
+      qs('[data-out="idsw"]').textContent = String(m.idswCount);
+      qs('[data-out="idsw-sub"]').textContent = m.idswCount > 0
+        ? (isEn ? 'Identity swapped!' : '发生跨轨身份交换')
+        : (isEn ? 'Identity preserved' : '轨迹身份保持连续');
+      qs('[data-out="rej"]').textContent = m.totalClutter > 0 ? m.clutterRejectRate.toFixed(0) + '%' : '—';
+      qs('[data-out="rej-sub"]').textContent = m.totalClutter > 0
+        ? (m.rejectedClutter + '/' + m.totalClutter + ' · ' + tStr.trueMissed + ' ' + m.rejectedTrueObs)
+        : tStr.noClutter;
+
+      var idswCard = qs('[data-kpi="idsw"]');
+      idswCard.classList.toggle('warn', m.idswCount > 0);
+      idswCard.classList.toggle('ok', m.idswCount === 0);
+
+      var rmseCard = qs('[data-kpi="rmse"]');
+      rmseCard.classList.toggle('warn', m.rmseDeg > 12.0);
+      rmseCard.classList.toggle('ok', m.rmseDeg <= 5.0);
+
+      qs('[data-out="insight"]').textContent = buildInsightText(lastSim, isEn);
+      updateProbeOnly();
+    }
+
+    // Event Bindings (strictly addEventListener, zero inline onclick)
+    qsa('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-preset');
+        state.scenario = pid;
+        state.customOutliers = [];
+        var d = presetDefaults[pid];
+        if (d) {
+          state.sigmaTheta = d.sigmaTheta;
+          state.clutterDensity = d.clutterDensity;
+          state.gamma = d.gamma;
+          state.processNoise = d.processNoise;
+          state.filterType = d.filterType;
+          state.assocType = d.assocType;
+          state.probeIdx = d.probeIdx;
+        }
+        recomputeAndRender();
+      });
+    });
+
+    qsa('[data-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.filterType = btn.getAttribute('data-filter');
+        recomputeAndRender();
+      });
+    });
+
+    qsa('[data-assoc]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.assocType = btn.getAttribute('data-assoc');
+        recomputeAndRender();
+      });
+    });
+
+    qs('[data-in="sigma"]').addEventListener('input', function (e) {
+      state.sigmaTheta = parseFloat(e.target.value);
+      recomputeAndRender();
+    });
+    qs('[data-in="clutter"]').addEventListener('input', function (e) {
+      state.clutterDensity = parseFloat(e.target.value);
+      recomputeAndRender();
+    });
+    qs('[data-in="gamma"]').addEventListener('input', function (e) {
+      state.gamma = parseFloat(e.target.value);
+      recomputeAndRender();
+    });
+    qs('[data-in="q"]').addEventListener('input', function (e) {
+      state.processNoise = parseFloat(e.target.value);
+      recomputeAndRender();
+    });
+    qs('[data-in="probe"]').addEventListener('input', function (e) {
+      state.probeIdx = parseInt(e.target.value, 10) || 0;
+      updateProbeOnly();
+    });
+
+    qs('[data-action="clear-outliers"]').addEventListener('click', function () {
+      state.customOutliers = [];
+      recomputeAndRender();
+    });
+    qs('[data-action="reseed"]').addEventListener('click', function () {
+      state.seed = (state.seed + 137) % 99991;
+      recomputeAndRender();
+    });
+
+    // Click main canvas to inject reflection outlier and jump probe to that frame
+    mainCanvas.addEventListener('click', function (ev) {
+      if (!lastMapper) return;
+      var rect = mainCanvas.getBoundingClientRect();
+      var cx = ev.clientX - rect.left;
+      var cy = ev.clientY - rect.top;
+      if (cx < lastMapper.pad.l || cx > lastMapper.pad.l + lastMapper.pw ||
+          cy < lastMapper.pad.t || cy > lastMapper.pad.t + lastMapper.ph) {
+        return;
+      }
+      var tClick = lastMapper.tOfX(cx);
+      var degClick = lastMapper.degOfY(cy);
+      var frameIdx = clamp(Math.round(tClick / DT), 0, NUM_STEPS - 1);
+      state.customOutliers.push({ frameIdx: frameIdx, theta: degClick });
+      state.probeIdx = frameIdx;
+      recomputeAndRender();
+    });
+
+    var onResize = function () { updateProbeOnly(); };
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('resize', onResize);
+    }
+
+    recomputeAndRender();
+
+    return {
+      destroy: function () {
+        if (typeof global.removeEventListener === 'function') {
+          global.removeEventListener('resize', onResize);
+        }
+      },
+      getState: function () { return Object.assign({}, state); },
+      getLastResult: function () { return lastSim; }
+    };
+  }
+
+  // Register standard entry and named registry
+  global.MaspLabs = global.MaspLabs || {};
+  global.MaspLabs.tracking = initTrackingLab;
+  global.MaspLabInit = initTrackingLab;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      init: initTrackingLab,
+      runSimulation: runSimulation,
+      computeFrameOSPA: computeFrameOSPA,
+      escHtml: escHtml
+    };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+</body>
+</html>

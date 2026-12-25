@@ -84,25 +84,30 @@ CSS_EN = build_site.CSS.replace(
     'font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
 )
 
-PAGE_EN = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+PAGE_EN = """<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Microphone Array Signal Processing</title>
 <meta name="source-digest" content="{source_digest}"><style>{css}</style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 {inline_layout_script}
-window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayMath: [['$$', '$$']]}}, startup: {{pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}}}};
+window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayMath: [['$$', '$$']], packages: {{'[+]': ['boldsymbol']}}}}, svg: {{fontCache: 'local'}}, startup: {{pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}}}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="{home_href}">🏠 Home</a> &nbsp;/&nbsp; {crumb}</span><a class="lang-switch" tabindex="0" href="{zh_url}" data-lang-peer="{zh_peer}" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="{home_href}">🏠 Home</a> &nbsp;/&nbsp; {crumb}</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="{zh_url}" data-lang-peer="{zh_peer}" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
 <div class="wrap"><nav class="side" aria-label="Course contents">{sidebar}</nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page">{toc}</nav></details>
 {body}{pn}
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
-</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><!--MASP_TOC_RAIL--></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>{site_navigation_script}</script>
+<script defer src="assets/i18n_en.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>
 """
 
@@ -171,6 +176,14 @@ def rewrite_images_en(html: str, source_path: Path, current: str) -> str:
             and target.suffix.lower() == ".png"
         ):
             output = "../figures_en/" + target.name
+        elif (
+            target is not None
+            and build_site.CLINIC_AUDIO_ROOT.is_dir()
+            and target.is_relative_to(build_site.CLINIC_AUDIO_ROOT.resolve())
+            and target.is_file()
+        ):
+            rel_clinic = target.relative_to(build_site.CLINIC_AUDIO_ROOT.resolve()).as_posix()
+            output = "../assets/real_audio_clinic/" + rel_clinic
         else:
             return match.group(0)
         relative = os.path.relpath(output, Path(current).parent).replace(os.sep, "/")
@@ -256,13 +269,33 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
             if target.parent == root_dir.resolve() and (allowed_set is None or target.name in allowed_set):
                 relative = os.path.relpath(f"../site/{folder_name}/{target.name}", Path(current).parent).replace(os.sep, "/")
                 return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if (
+            target.parent == build_site.LOCATA_AUDIO_ROOT.resolve()
+            and re.fullmatch(r"[a-z0-9_]+\.wav", target.name)
+            and target.is_file()
+        ):
+            relative = os.path.relpath("../assets/readme/cases/locata/" + target.name, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if (
+            build_site.CLINIC_AUDIO_ROOT.is_dir()
+            and target.is_relative_to(build_site.CLINIC_AUDIO_ROOT.resolve())
+            and target.is_file()
+        ):
+            rel_clinic = target.relative_to(build_site.CLINIC_AUDIO_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../assets/real_audio_clinic/" + rel_clinic, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         return build_site.repository_url(parsed, target)
 
     html = build_site.rewrite_href_targets(html, transform)
     html = rewrite_images_en(html, source_path, current)
 
     audio_folders = "|".join(["audio"] + [folder for _, _, folder in AUDIO_DIR_MAP])
-    audio_re = re.compile(rf"^(?:\.\./)+site/(?:{audio_folders})/[a-z0-9_]+\.wav$")
+    audio_re = re.compile(
+        rf"^(?:(?:\.\./)+site/(?:{audio_folders})/[a-z0-9_]+\.wav"
+        rf"|(?:\.\./)+assets/readme/cases/locata/[a-z0-9_]+\.wav"
+        rf"|(?:\.\./)+assets/real_audio_clinic/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.wav)$"
+    )
+    main_groups = build_site.main_audio_groups()
 
     def player(match):
         href, label = unescape(match.group(1)), match.group(2)
@@ -273,13 +306,16 @@ def rewrite_site_links_en(html: str, source_path: Path) -> str:
             return match.group(0)
         safe_href = escape(href, quote=True)
         safe_label = escape(re.sub(r"<[^>]+>", "", unescape(label)), quote=True)
+        group = build_site.audio_group_for_path(parsed.path, main_groups)
         return (
             match.group(0)
             + f'<audio class="audio-sample" controls preload="none" '
+            f'data-audio-group="{escape(group, quote=True)}" '
             f'aria-label="{safe_label}" src="{safe_href}">Use the WAV link above to download.</audio>'
         )
 
-    return re.sub(r'<a href="([^"]+)">(.*?)</a>', player, html, flags=re.S)
+    html = re.sub(r'<a href="([^"]+)">(.*?)</a>', player, html, flags=re.S)
+    return build_site.annotate_audio_containers(html)
 
 
 def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
@@ -376,7 +412,10 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
     html = map_table_cell_text(
         html, lambda text: re.sub(r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text)
     )
-    return build_site.link_numbered_figures(html, "View full-size figure"), counter[0]
+    html = build_site.link_numbered_figures(html, "View full-size figure")
+    if not is_research:
+        html = build_site.tag_track_tiers(html)
+    return html, counter[0]
 
 
 def sidebar_en(current: str | None, heads) -> str:
@@ -414,9 +453,10 @@ def research_sidebar_en(current: str, heads) -> str:
 
 
 def with_course_landing_en(page: str) -> str:
-    template, css, script = (
-        (COURSE_HOME_EN_ROOT / name).read_text(encoding="utf-8") for name in COURSE_HOME_FILES
-    )
+    from scripts.course_home_en import export_portable as course_home_en_export
+
+    template, css, script, course_home_i18n = course_home_en_export.load_sources()
+    i18n_tag = course_home_en_export.serialize_i18n_tag(course_home_i18n)
     if "</header>\n" not in template or not template.endswith("</div>\n"):
         raise ValueError("English course home template missing </header> or closing </div>")
     template_main = template.replace(
@@ -424,19 +464,17 @@ def with_course_landing_en(page: str) -> str:
         '</header>\n</div>\n<main id="course-page-main">\n<div class="course">\n',
         1,
     )
+    page = re.sub(r'<header class="topbar">.*?</header>\n', "", page, count=1, flags=re.S)
+    page = re.sub(r'<aside class="toc-rail\b[^>]*>.*?</aside>', "", page, count=1, flags=re.S)
+    page = page.replace("<!--MASP_TOC_RAIL-->", "", 1)
     return (
         page.replace("</head>", "<style>" + css + "</style></head>", 1)
-        .replace('<body id="top">', '<body id="top" class="course-page">', 1)
+        .replace('<body id="top"', '<body id="top" class="course-page"', 1)
         .replace('href="#main-content">Skip to main content', 'href="#course-title">Skip to course content', 1)
-        .replace(
-            '<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Course Overview</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>\n',
-            "",
-            1,
-        )
         .replace('<div class="wrap">', template_main + '<div class="wrap">', 1)
         .replace('<main class="main" id="main-content" tabindex="-1">', '<div class="main" id="main-content" tabindex="-1">', 1)
         .replace('</main></div><a class="topbtn"', '</div></div></main><a class="topbtn"', 1)
-        .replace("</body>", "<script>" + script + "</script></body>", 1)
+        .replace("</body>", i18n_tag + "\n<script>" + script + "</script></body>", 1)
     )
 
 
@@ -454,20 +492,23 @@ def main() -> None:
         assert home_n == len(home_heads), f"Home anchors {home_n} vs headings {len(home_heads)}"
         toc, _ = build_site.sub_list("index.html", home_heads)
         home_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", home_html, count=1, flags=re.S)
-        home_page = PAGE_EN.format(
-            title="From Fundamentals to Industrial Practice",
-            css=CSS_EN,
-            crumb="Course Overview",
-            home_href="index.html",
-            zh_url=pages_zh_base + "index.html",
-            zh_peer="../site/index.html",
-            source_digest=build_digest,
-            inline_layout_script=inline_layout_script,
-            site_navigation_script=build_site.paired_navigation_script(home_html, home_heads, SRC_ZH / HOME_FNAME, overview=True),
-            sidebar=sidebar_en(None, home_heads),
-            toc=toc,
-            body=home_html,
-            pn="",
+        home_page = build_site.apply_page_chrome(
+            PAGE_EN.format(
+                title="From Fundamentals to Industrial Practice",
+                css=CSS_EN,
+                crumb="Course Overview",
+                home_href="index.html",
+                zh_url=pages_zh_base + "index.html",
+                zh_peer="../site/index.html",
+                source_digest=build_digest,
+                inline_layout_script=inline_layout_script,
+                site_navigation_script=build_site.paired_navigation_script(home_html, home_heads, SRC_ZH / HOME_FNAME, overview=True),
+                sidebar=sidebar_en(None, home_heads),
+                toc=toc,
+                body=home_html,
+                pn="",
+            ),
+            page_id="index",
         )
         (temp_out / "index.html").write_text(with_course_landing_en(home_page), encoding="utf-8")
 
@@ -491,7 +532,7 @@ def main() -> None:
                 else '<a href="index.html">Back to Home →</a>'
             )
             pn = f'<div class="pn"><span>{prev}</span><span>{nxt}</span></div>'
-            (temp_out / html_name).write_text(
+            chapter_page = build_site.apply_page_chrome(
                 PAGE_EN.format(
                     title=label,
                     css=CSS_EN,
@@ -507,8 +548,10 @@ def main() -> None:
                     body=body,
                     pn=pn,
                 ),
-                encoding="utf-8",
+                page_id=fname.removesuffix(".md"),
+                toc_rail=build_site.build_toc_rail(heads, english=True),
             )
+            (temp_out / html_name).write_text(chapter_page, encoding="utf-8")
 
         for old, current in LEGACY_HTML_ROUTES.items():
             legacy = (temp_out / current).read_text(encoding="utf-8")
@@ -524,7 +567,7 @@ def main() -> None:
             body, n = render_en(md, source)
             assert n == len(heads), f"research_en/{fname}: anchors {n} vs headings {len(heads)}"
             html_name = "index.html" if fname == "README.md" else fname.replace(".md", ".html")
-            (temp_out / "research" / html_name).write_text(
+            research_page = build_site.apply_page_chrome(
                 PAGE_EN.format(
                     title=label,
                     css=CSS_EN,
@@ -540,25 +583,36 @@ def main() -> None:
                     body=body,
                     pn="",
                 ),
-                encoding="utf-8",
+                page_id="research/" + html_name.removesuffix(".html"),
+                is_research=True,
+                toc_rail=build_site.build_toc_rail(heads, english=True),
             )
+            (temp_out / "research" / html_name).write_text(research_page, encoding="utf-8")
 
         built = {path.relative_to(temp_out).as_posix() for path in temp_out.rglob("*.html")}
         if built != expected:
             raise SystemExit(f"English site page set mismatch: expected {sorted(expected)}, got {sorted(built)}")
 
+        asset_names = build_site.stage_site_assets(temp_out / "assets", lang="en")
         OUT_EN.mkdir(exist_ok=True)
         (OUT_EN / "research").mkdir(exist_ok=True)
+        (OUT_EN / "assets").mkdir(exist_ok=True)
         stale = [path for path in OUT_EN.glob("*.html") if path.name not in expected]
         stale += [
             path
             for path in (OUT_EN / "research").glob("*.html")
             if "research/" + path.name not in expected
         ]
+        stale += [
+            path
+            for path in (OUT_EN / "assets").iterdir()
+            if path.is_file() and path.name not in asset_names
+        ]
         if source_digest_en() != build_digest:
             raise SystemExit("English site inputs changed during the build. The existing site was kept. Re-run the build.")
         build_site.publish_files(
-            [(temp_out / name, OUT_EN / name) for name in sorted(expected)],
+            [(temp_out / name, OUT_EN / name) for name in sorted(expected)]
+            + [(temp_out / "assets" / name, OUT_EN / "assets" / name) for name in sorted(asset_names)],
             stale,
             boundary=OUT_EN,
         )

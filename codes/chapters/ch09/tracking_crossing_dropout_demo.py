@@ -20,6 +20,7 @@ import json
 
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch09.core.tracking import ConstantVelocityKalman, angle_difference, wrap_angle
 
 
@@ -167,9 +168,23 @@ def run_experiment() -> dict:
     }
 
 
-def main() -> None:
-    print(json.dumps(run_experiment(), ensure_ascii=False, indent=2))
+EXERCISES = {
+    "E09-06": (
+        "交叉轨迹身份歧义与缺测控制滞后",
+        "Crossing-Track Identity Ambiguity & Dropout Control Lag",
+        run_experiment,
+    ),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        "第 9 章：交叉轨迹身份歧义与缺测演示",
+        EXERCISES,
+        lambda: {"E09-06": run_experiment()},
+        argv=argv,
+    )
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

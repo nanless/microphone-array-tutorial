@@ -159,5 +159,24 @@ def report() -> dict:
     return result
 
 
+DEMO_CASES = {
+    "adapted_numpy_reference": (
+        "纯 NumPy 在线 WPE 因果性与跨块状态延续核验",
+        "Pure-NumPy Online WPE Causality & Cross-Chunk Continuity",
+        lambda: temporal_summary(_numpy_factory),
+    ),
+    "locked_upstream": (
+        "锁定上游 nara-wpe 在线因果 vs 离线未来帧影响对照",
+        "Locked Upstream nara-wpe Online vs Offline Future Influence",
+        None,
+    ),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("第 7 章（WPE 在线/离线时间契约演示）", DEMO_CASES, report, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(report(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

@@ -13,11 +13,19 @@ if __name__ == "__main__" and not __package__:
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+import argparse
 import json
 import hashlib
 from pathlib import Path
+import sys
 import numpy as np
 
+from codes.chapters.ch00.cli_summary import (
+    ExerciseEntry,
+    format_exercise_summary,
+    run_chapter_cli,
+    serialize_strict_json,
+)
 from codes.chapters.ch00.core.audio_samples import alignment_error_case, read_pcm16
 from codes.chapters.ch01.core.spatial_coherence_and_dba import (
     iec61672_a_weighting,
@@ -312,5 +320,52 @@ def run_exercises() -> dict:
             "E01-11": sensor_dba_noise_budget()}
 
 
+CHAPTER_EXERCISES = {
+    "E01-04": ("有限记录二次展开交叉项", "Finite-Record Cross Terms", finite_record_cross_terms),
+    "E01-05": ("单采样残余延迟与已发布对齐 WAV", "Residual 1-Sample Delay & Alignment WAVs", residual_sample_delay),
+    "E01-06": ("刚球头 Woodworth ITD vs 自由点模型", "Woodworth Sphere vs Free-Point ITD", woodworth_comparison),
+    "E01-07": ("有限记录混合功率与可辨识性", "Mixture Power & Identifiability", mixture_power_and_identifiability),
+    "E01-08": ("双耳电平差与时延（PCM16 读回）", "Binaural ILD & Delay (PCM16 Readback)", binaural_level_and_delay),
+    "E01-09": ("目标保真与白噪声增益（WNG）边界", "Target Preservation & White Noise Gain", white_noise_gain),
+    "E01-10": ("频率相关方向谱响应与零支撑反例", "Frequency-Dependent Spectral Cues & Zero Support", spectral_response_and_source_spectrum),
+    "E01-11": ("IEC 61672 A 计权与 1/f 硅麦自噪预算", "IEC 61672 A-Weighting & 1/f Self-Noise Budget", sensor_dba_noise_budget),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Dual-track CLI preserving direct-subprocess bare JSON compatibility."""
+    parser = argparse.ArgumentParser(
+        description="第 1 章（多麦直觉与基础物理）— dual-track human summary & strict JSON CLI."
+    )
+    parser.add_argument("--list", action="store_true", help="List exercise IDs and concise topics for this chapter.")
+    parser.add_argument("--exercise", type=str, default=None, metavar="ID", help="Run and display a single exercise by ID (e.g., E01-05).")
+    parser.add_argument("--json", action="store_true", help="Emit strict finite UTF-8 JSON.")
+    parser.add_argument("--en", action="store_true", help="Use English table headings and hints in human summary mode.")
+    parser.add_argument("--summary", action="store_true", help="Force human-readable summary table even when stdout is redirected.")
+    args = parser.parse_args(argv)
+
+    if args.list or args.exercise is not None:
+        forward: list[str] = []
+        if args.list:
+            forward.append("--list")
+        if args.exercise is not None:
+            forward.extend(["--exercise", args.exercise])
+        if args.json:
+            forward.append("--json")
+        if args.en:
+            forward.append("--en")
+        return run_chapter_cli("第 1 章（多麦直觉与基础物理）", CHAPTER_EXERCISES, run_exercises, forward)
+
+    raw_all = serialize_strict_json(run_exercises())
+    want_human = args.summary or args.en or (not args.json and sys.stdout.isatty())
+    if args.json or not want_human:
+        print(json.dumps(raw_all, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+
+    entries = [ExerciseEntry(ex_id, spec[0], spec[1], spec[2]) for ex_id, spec in CHAPTER_EXERCISES.items()]
+    print(format_exercise_summary("第 1 章（多麦直觉与基础物理）", entries, raw_all, english=args.en))
+    return 0
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

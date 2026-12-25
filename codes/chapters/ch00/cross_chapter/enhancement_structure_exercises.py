@@ -203,5 +203,17 @@ def run_exercises():
     }
 
 
+CHAPTER_EXERCISES = {
+    "E07-07": ("联合加权功率最小化波束（WPD）结构分解", "WPD Joint Dereverberation-Beamforming Structure", None),
+    "E08-09": ("复角中心高斯（cACG）形状矩阵尺度不变密度", "cACG Shape Scale-Invariant Relative Density", None),
+    "E09-09": ("交互多模型（IMM）混合与后验模式概率更新", "IMM Mixing & Mode Posterior Update", None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("跨章增强结构练习（E07-07/E08-09/E09-09）", CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_exercises(), ensure_ascii=False, indent=2))
+    raise SystemExit(main())

@@ -15,6 +15,7 @@ import json
 import math
 from fractions import Fraction
 import numpy as np
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch11.core.selection import (upper_limit_verdict, pareto_minima,
                                             small_slot_word_errors)
 from codes.chapters.ch00.cross_chapter.tracking_time_exercises import zero_failure_upper_bound
@@ -226,5 +227,31 @@ def run_experiments(*, scenario_directory=None):
     return {f'E11-{i}': function() for i, function in enumerate(functions, 10)}
 
 
+EXERCISES = {
+    'E11-10': ('硬约束筛选与 Pareto 前沿权重交叉', 'Hard Constraints, Pareto Front & Weight Crossing', pareto_anchor),
+    'E11-11': ('多场景联合风险上界与截止期验收', 'Simultaneous Multi-Scenario Risk & Deadline Audit', simultaneous_risk_anchor),
+    'E11-12': ('级联模块负交互效应分析', 'Cascaded Module Interaction Effect', interaction_anchor),
+    'E11-13': ('FIR 降噪与总误差 PCM 读回对照', 'FIR Noise Reduction vs Total Error PCM Audit', audio_anchor),
+    'E11-14': ('区间确定支配与跨硬阈值判定', 'Interval Dominance vs Hard-Limit Verdict', interval_dominance_anchor),
+    'E11-15': ('零误触发泊松暴露时长风险上界', 'Zero-Event Poisson False-Alarm Upper Bound', poisson_exposure_anchor),
+    'E11-16': ('参考话段切分对 ORC 词错率的影响', 'Utterance Boundary Impact on ORC-WER', utterance_boundary_anchor),
+    'E11-17': ('时间约束编辑距离与时窗宽容度', 'Time-Constrained Edit Distance & Collar', time_edit_anchor),
+    'E11-18': ('双场景成分变化与 8 段音频选型', 'Dual-Scenario Mix Shift & 8-WAV FIR Selection', scenario_audio_anchor),
+    'E11-19': ('空输出、缺测与评分异常会话统计', 'Empty Output, Missing & Failed-Scorer Accounting', scoring_events_anchor),
+    'E11-20': ('四候选波束噪声、3D 扩散 DI 与硬筛选', '4-Candidate Noise, 3D Diffuse DI & Hard Screening', physical_selection_anchor),
+    'E11-21': ('车载多音区总线同步与头枕双讲保护', 'Automotive Multi-Zone Bus Sync & Headrest DT', multizone_cabin_anchor),
+    'E11-22': ('车载 ICC 强化延迟与啸叫稳定裕度', 'Automotive ICC Latency & Howling Margin', icc_certification_anchor),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '第 11 章：系统选型、评估与验收',
+        EXERCISES,
+        run_experiments,
+        argv=argv,
+    )
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 
 from codes.chapters.ch00.core.chapter00_math import (
@@ -41,16 +45,27 @@ from codes.chapters.ch00.io_contracts import (
     validate_report_destination,
     write_json_report,
 )
-from scripts.make_figures import (
-    C_BLUE,
-    C_GREEN,
-    C_MAIN,
-    C_ORANGE,
-    C_PURPLE,
-    C_RED,
-    finalize_figure,
-    plt,
+from scripts.plot_style import (
+    AMBER,
+    BLUE,
+    BORDER,
+    CHARCOAL,
+    FS_CALLOUT,
+    FS_LEGEND,
+    GREEN,
+    INK,
+    MUTED,
+    PAPER_BG,
+    PURPLE,
+    RED,
+    TINT_NEUTRAL,
+    add_callout_box,
+    apply_book_style,
+    save_book_figure,
+    set_clean_suptitle,
 )
+
+apply_book_style("zh")
 
 REPORT_DIR = ROOT / "codes/chapters/ch00/reports"
 FIG_DIR = ROOT / "figures"
@@ -64,6 +79,11 @@ SCRIPT_INPUT_PATHS = (
 )
 
 FIGURE_SEED_GAUSSIAN = 20260089
+
+
+def _exercise_ids(chapter: int, numbers: tuple[int, ...]) -> list[str]:
+    """Build Layer-3 JSON exercise identifiers without embedding IDs in figure prose."""
+    return [f"E{chapter:02d}-{num:02d}" for num in numbers]
 
 
 def _sha_file(rel_path: str) -> str:
@@ -93,8 +113,7 @@ def _save_report_and_png(
     report_sha = hashlib.sha256(validate_parent_chain(report_path).read_bytes()).hexdigest()
 
     if fig.get_constrained_layout():
-        fig.get_layout_engine().set(w_pad=0.06, h_pad=0.09, wspace=0.04, hspace=0.06)
-    finalize_figure(fig)
+        fig.get_layout_engine().set(w_pad=0.07, h_pad=0.09, wspace=0.05, hspace=0.07)
     metadata = {
         "FigureFilename": dest.name,
         "SourceScript": "scripts/make_math_figures.py",
@@ -103,9 +122,17 @@ def _save_report_and_png(
         "NumericalReportDigest": report_sha,
     }
     validate_report_destination(dest)
-    fig.savefig(dest, dpi=150, bbox_inches="tight", facecolor="white", metadata=metadata)
-    os.chmod(dest, 0o644)
-    plt.close(fig)
+    save_book_figure(
+        fig,
+        dest,
+        dpi=150,
+        quantize=True,
+        metadata=metadata,
+        bbox_inches="tight",
+        pad_inches=0.12,
+        facecolor=PAPER_BG,
+        close=True,
+    )
     print(dest.relative_to(ROOT))
 
 
@@ -114,121 +141,100 @@ def _build_fig89(sources: dict[str, str]) -> None:
     ex04 = dft_parseval_and_zero_padded_conv_example()
     ex05 = stft_cola_window_reconstruction_example()
 
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.8), constrained_layout=True)
+    # Refactored 1x3 layout: removes the phasor panel duplicated by fig116.
+    fig, axes = plt.subplots(1, 3, figsize=(9.5, 4.15), constrained_layout=True)
 
-    # (a) Complex phasor sum on unit circle
-    ax = axes[0, 0]
-    theta_grid = np.linspace(0.0, 2.0 * np.pi, 240)
-    ax.plot(np.cos(theta_grid), np.sin(theta_grid), color="#9aa5b1", linestyle=":", linewidth=1.3, label="单位圆 $|Z|=1$")
-    ax.axhline(0.0, color="#cbd2d9", linewidth=0.9)
-    ax.axvline(0.0, color="#cbd2d9", linewidth=0.9)
-    ax.annotate(
-        "",
-        xy=(1.0, 0.0),
-        xytext=(0.0, 0.0),
-        arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=2.2),
-    )
-    ax.annotate(
-        "",
-        xy=(1.0, -1.0),
-        xytext=(1.0, 0.0),
-        arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=2.2, linestyle="--"),
-    )
-    ax.annotate(
-        "",
-        xy=(1.0, -1.0),
-        xytext=(0.0, 0.0),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=2.4),
-    )
-    ax.plot([0.0, 1.0, 1.0], [0.0, 0.0, -1.0], "o", color=C_MAIN, markersize=5)
-    ax.text(1.07, 0.12, r"$Z_1=1$", color=C_BLUE)
-    ax.text(1.08, -0.55, r"$Z_2=-\mathrm{j}$", color=C_ORANGE)
-    ax.annotate(
-        r"$Z=1-\mathrm{j}$" + "\n" + r"$(|Z|=\sqrt{2},\ -45^\circ)$",
-        xy=(0.56, -0.56),
-        xytext=(-1.62, -1.42),
-        bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.2),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.3),
-        color=C_RED,
-    )
-    ax.set_aspect("equal", adjustable="box")
-    ax.set(
-        title="(a) 复平面相量合成（1 kHz，Δτ=250 μs）",
-        xlabel=r"实部 $\mathrm{Re}\{Z\}$",
-        ylabel=r"虚部 $\mathrm{Im}\{Z\}$",
-        xlim=(-1.80, 1.95),
-        ylim=(-1.65, 1.48),
-    )
-    ax.legend(loc="upper left")
-
-    # (b) Linear phase delay slope across frequencies
-    ax = axes[0, 1]
+    # (a) Linear phase delay slope across frequencies
+    ax = axes[0]
     f_khz = np.linspace(0.0, 4.0, 161)
     f_hz = f_khz * 1000.0
     for tau_us, color, ls, lbl in (
-        (62.5, C_GREEN, "-.", r"$\tau_0 = 62.5\ \mu\mathrm{s}$（1 点）"),
-        (125.0, C_BLUE, "-", r"$\tau_0 = 125\ \mu\mathrm{s}$（2 点）"),
-        (250.0, C_RED, "--", r"$\tau_0 = 250\ \mu\mathrm{s}$（4 点）"),
+        (62.5, GREEN, "-.", r"$\tau_0 = 62.5\ \mu\mathrm{s}$（1 点）"),
+        (125.0, BLUE, "-", r"$\tau_0 = 125\ \mu\mathrm{s}$（2 点）"),
+        (250.0, RED, "--", r"$\tau_0 = 250\ \mu\mathrm{s}$（4 点）"),
     ):
         phase_rad = -2.0 * np.pi * f_hz * (tau_us * 1e-6)
         ax.plot(f_khz, phase_rad, color=color, linestyle=ls, linewidth=2.0, label=lbl)
-    ax.scatter([0.5, 1.5, 2.5], ex03["unwrapped_phases_rad"], color=C_BLUE, zorder=4, label="E00-03 三频点采样")
+    ax.scatter(
+        [0.5, 1.5, 2.5],
+        ex03["unwrapped_phases_rad"],
+        color=BLUE,
+        s=36,
+        zorder=4,
+        label="三频点采样核验",
+    )
+    ax.set_title(r"(a) 纯时延相位斜率（$f_s=16\ \mathrm{kHz}$）", fontsize=10.8)
     ax.set(
-        title=r"(b) 纯时延传递函数的线性相位斜率（$f_s=16\ \mathrm{kHz}$）",
         xlabel=r"频率 $f$ / kHz",
         ylabel=r"解缠绕相位 $\phi(f)$ / rad",
         xlim=(0.0, 4.0),
         ylim=(-7.35, 0.45),
     )
-    ax.legend(loc="lower left")
+    ax.legend(loc="lower left", fontsize=8.4, handlelength=1.8, borderpad=0.35)
 
-    # (c) Circular aliasing vs zero-padded linear convolution (offset discrete stem plots)
-    ax = axes[1, 0]
+    # (b) Circular aliasing vs zero-padded linear convolution (offset discrete stem plots)
+    ax = axes[1]
     y_lin = ex04["linear_convolution"]
     y_zp = ex04["zero_padded_fft_convolution"]
     y_circ = ex04["circular_convolution_no_pad"]
     n_idx = np.arange(y_lin.size, dtype=float)
     n_circ = np.arange(4, dtype=float)
-    ax.axhline(0.0, color="#9aa5b1", linewidth=1.0, zorder=1)
-    # Offset discrete stems: linear truth (-0.15), zero-padded FFT (0.0), circular (+0.15)
-    ax.vlines(n_idx - 0.15, 0.0, y_lin, color=C_BLUE, linewidth=2.1, zorder=3)
+    ax.axhline(0.0, color=BORDER, linewidth=1.0, zorder=1)
+    ax.vlines(n_idx - 0.16, 0.0, y_lin, color=BLUE, linewidth=2.0, zorder=3)
     ax.plot(
-        n_idx - 0.15, y_lin, "o", color=C_BLUE, markerfacecolor="white",
-        markeredgewidth=2.0, markersize=7.2, zorder=4,
-        label="时域线性卷积真值（6 点）",
+        n_idx - 0.16,
+        y_lin,
+        "o",
+        color=BLUE,
+        markerfacecolor="white",
+        markeredgewidth=1.9,
+        markersize=6.6,
+        zorder=4,
+        label="时域线性卷积（6 点）",
     )
-    ax.vlines(n_idx, 0.0, y_zp, color=C_GREEN, linestyles="--", linewidth=1.9, zorder=3)
+    ax.vlines(n_idx, 0.0, y_zp, color=GREEN, linestyles="--", linewidth=1.8, zorder=3)
     ax.plot(
-        n_idx, y_zp, "s", color=C_GREEN, markersize=5.6, zorder=4,
-        label=r"补零 FFT 乘积（$N_{\mathrm{pad}}=8$）",
+        n_idx,
+        y_zp,
+        "s",
+        color=GREEN,
+        markersize=5.2,
+        zorder=4,
+        label=r"补零 FFT（$N_{\mathrm{pad}}=8$）",
     )
-    ax.vlines(n_circ + 0.15, 0.0, y_circ[:4], color=C_RED, linestyles="-", linewidth=2.1, zorder=4)
+    ax.vlines(n_circ + 0.16, 0.0, y_circ[:4], color=RED, linestyles="-", linewidth=2.0, zorder=4)
     ax.plot(
-        n_circ + 0.15, y_circ[:4], "^", color=C_RED, markersize=6.2, zorder=5,
-        label=r"未补零循环卷积（$N=4$）",
+        n_circ + 0.16,
+        y_circ[:4],
+        "^",
+        color=RED,
+        markersize=5.8,
+        zorder=5,
+        label=r"未补零循环（$N=4$）",
     )
-    ax.annotate(
-        "尾部 y[4]=0.5\n折回混叠至 n=0",
-        xy=(0.15, 1.58),
-        xytext=(-0.44, 3.15),
+    add_callout_box(
+        ax,
+        "尾部 y[4]=0.5\n折回至 n=0",
+        xy=(0.16, 1.56),
+        xytext=(-0.44, 3.25),
+        color=RED,
+        fontsize=8.3,
+        rad=0.10,
         ha="left",
         va="center",
-        bbox=dict(fc="white", ec="none", alpha=0.88, pad=1.0),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.4),
-        color=C_RED,
     )
+    ax.set_title("(b) 循环卷积缠绕与补零卷积", fontsize=10.8)
     ax.set(
-        title="(c) 循环卷积尾部缠绕与补零线性卷积",
         xlabel=r"离散采样索引 $n$",
         ylabel=r"序列幅值 $y[n]$",
         xticks=np.arange(6),
-        xlim=(-0.55, 5.55),
-        ylim=(-2.25, 3.85),
+        xlim=(-0.58, 5.58),
+        ylim=(-2.25, 4.15),
     )
-    ax.legend(loc="upper right")
+    ax.legend(loc="upper right", fontsize=8.3, handlelength=1.4, borderpad=0.35)
 
-    # (d) COLA / WOLA steady-state denominator comparison
-    ax = axes[1, 1]
+    # (c) COLA / WOLA steady-state denominator comparison
+    ax = axes[2]
     n_win = 32
     sig = np.ones(128, dtype=np.float64)
     w_hann = periodic_hann_window(n_win)
@@ -240,34 +246,60 @@ def _build_fig89(sources: dict[str, str]) -> None:
     sq_75 = stft_wola_roundtrip(sig, w_hann, w_hann, n_win // 4)["cola_denominator"][32:96]
     sample_axis = np.arange(64)
     ax.plot(
-        sample_axis, ola_50, color=C_BLUE, linewidth=2.2,
-        marker="o", markevery=(0, 8), markerfacecolor="none", markersize=6.0,
-        label="50% 重叠周期汉宁 OLA（恒为 1.0）",
+        sample_axis,
+        ola_50,
+        color=BLUE,
+        linewidth=2.1,
+        marker="o",
+        markevery=(0, 10),
+        markerfacecolor="none",
+        markersize=5.6,
+        label="50% 周期汉宁 OLA（1.0）",
     )
     ax.plot(
-        sample_axis, wola_50, color=C_GREEN, linestyle="--", linewidth=2.0,
-        marker="x", markevery=(4, 8), markersize=6.0,
-        label="50% 重叠开方汉宁 WOLA（恒为 1.0）",
+        sample_axis,
+        wola_50,
+        color=GREEN,
+        linestyle="--",
+        linewidth=1.9,
+        marker="x",
+        markevery=(5, 10),
+        markersize=5.6,
+        label="50% 开方汉宁 WOLA（1.0）",
     )
-    ax.plot(sample_axis, sq_50, color=C_RED, linestyle="-.", linewidth=1.9, label="50% 重叠平方汉宁（0.50 至 1.00 波纹）")
-    ax.plot(sample_axis, sq_75, color=C_PURPLE, linestyle=":", linewidth=2.0, label="75% 重叠平方汉宁（恒为 1.5）")
+    ax.plot(
+        sample_axis,
+        sq_50,
+        color=RED,
+        linestyle="-.",
+        linewidth=1.9,
+        label="50% 平方汉宁（0.50～1.00）",
+    )
+    ax.plot(
+        sample_axis,
+        sq_75,
+        color=PURPLE,
+        linestyle=":",
+        linewidth=2.0,
+        label="75% 平方汉宁（恒为 1.5）",
+    )
+    ax.set_title(r"(c) STFT 合成窗分母（$N=32$）", fontsize=10.8)
     ax.set(
-        title=r"(d) STFT 重叠相加合成窗分母包络（窗长 $N=32$）",
-        xlabel=r"稳定窗内局部采样索引 $n$",
+        xlabel=r"稳态局部采样索引 $n$",
         ylabel=r"叠加分母增益 $g[n]$",
         xlim=(0, 63),
-        ylim=(0.35, 2.45),
+        ylim=(0.35, 2.75),
     )
-    ax.legend(loc="upper right")
+    ax.legend(loc="upper center", fontsize=8.3, handlelength=1.7, borderpad=0.35)
 
     for ax_i in axes.flat:
-        ax_i.grid(True, alpha=0.22)
+        ax_i.grid(True)
         ax_i.set_axisbelow(True)
-    fig.suptitle("图84  复数相量旋转、时延线性相位斜率、补零线性卷积与 COLA 重叠相加重建")
+    set_clean_suptitle(fig, "时延线性相位斜率、补零线性卷积与 COLA 重叠相加重建")
 
     report = {
         "figure": 84,
-        "exercise_ids": ["E00-03", "E00-04", "E00-05"],
+        "exercise_ids": _exercise_ids(0, (3, 4, 5)),
         "source_sha256": sources,
         "anchors": {
             "quadrature_phasor_magnitude": ex03["quadrature_magnitude"],
@@ -294,9 +326,9 @@ def _build_fig90(sources: dict[str, str]) -> None:
     ex07 = svd_condition_and_tikhonov_loading_example()
     ex08 = woodbury_and_schur_complement_example()
 
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.8), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.6), constrained_layout=True)
 
-    # (a) Column-space orthogonal decomposition & Pythagoras check (exact E00-06 lengths!)
+    # (a) Column-space orthogonal decomposition & Pythagoras check
     ax = axes[0, 0]
     u_dir = np.array([2.0, 1.0], dtype=np.float64) / math.sqrt(5.0)
     u_perp = np.array([-u_dir[1], u_dir[0]], dtype=np.float64)
@@ -306,11 +338,17 @@ def _build_fig90(sources: dict[str, str]) -> None:
     b_perp_2d = len_perp * u_perp
     b_2d = b_par_2d + b_perp_2d
     t_line = np.linspace(-0.28, 1.65, 50)
-    ax.plot(t_line * u_dir[0], t_line * u_dir[1], color=C_BLUE, linestyle="--", linewidth=1.6, label=r"列空间 $\mathcal{R}(\mathbf{A})$")
-    ax.annotate("", xy=b_2d, xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="->", color=C_MAIN, lw=2.3))
-    ax.annotate("", xy=b_par_2d, xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=2.3))
-    ax.annotate("", xy=b_2d, xytext=b_par_2d, arrowprops=dict(arrowstyle="->", color=C_RED, lw=2.2))
-    # Right-angle square marker at foot of perpendicular
+    ax.plot(
+        t_line * u_dir[0],
+        t_line * u_dir[1],
+        color=BLUE,
+        linestyle="--",
+        linewidth=1.6,
+        label=r"列空间 $\mathcal{R}(\mathbf{A})$",
+    )
+    ax.annotate("", xy=b_2d, xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="->", color=CHARCOAL, lw=2.3))
+    ax.annotate("", xy=b_par_2d, xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="->", color=GREEN, lw=2.3))
+    ax.annotate("", xy=b_2d, xytext=b_par_2d, arrowprops=dict(arrowstyle="->", color=RED, lw=2.2))
     sq_sz = 0.085
     ra_pts = np.array(
         [
@@ -319,21 +357,27 @@ def _build_fig90(sources: dict[str, str]) -> None:
             b_par_2d + sq_sz * u_perp,
         ]
     )
-    ax.plot(ra_pts[:, 0], ra_pts[:, 1], color=C_MAIN, linewidth=1.2)
-    ax.text(0.18, 0.82, r"$\vec{b}$", color=C_MAIN)
-    ax.text(0.55, 0.14, r"$\vec{b}_\parallel = \mathbf{P}_{\mathcal{R}(\mathbf{A})}\vec{b}$", color=C_GREEN)
-    ax.text(0.95, 0.96, r"$\vec{b}_\perp \in \mathcal{N}(\mathbf{A}^H)$", color=C_RED)
+    ax.plot(ra_pts[:, 0], ra_pts[:, 1], color=CHARCOAL, linewidth=1.2)
+    ax.text(0.18, 0.82, r"$\vec{b}$", color=CHARCOAL)
+    ax.text(0.55, 0.14, r"$\vec{b}_\parallel = \mathbf{P}_{\mathcal{R}(\mathbf{A})}\vec{b}$", color=GREEN)
+    ax.text(0.95, 0.96, r"$\vec{b}_\perp \in \mathcal{N}(\mathbf{A}^H)$", color=RED)
     ax.text(
         -0.24,
         1.78,
-        f"E00-06 正交截面（$\\|\\vec{{b}}\\|_2^2={ex06['norm_sq_b']:.3f}$）：\n"
+        f"正交分解能量守恒（$\\|\\vec{{b}}\\|_2^2={ex06['norm_sq_b']:.3f}$）：\n"
         f"$\\|\\vec{{b}}_\\parallel\\|_2^2={ex06['norm_sq_parallel']:.3f},\\ "
         f"\\|\\vec{{b}}_\\perp\\|_2^2={ex06['norm_sq_orthogonal']:.3f}$",
-        color=C_MAIN,
-        fontsize=8.2,
+        color=INK,
+        fontsize=8.6,
         ha="left",
         va="top",
-        bbox=dict(fc="white", ec="#d9e2ec", alpha=0.92, pad=2.2),
+        bbox=dict(
+            boxstyle="round,pad=0.34,rounding_size=0.16",
+            fc=TINT_NEUTRAL,
+            ec=BORDER,
+            linewidth=0.9,
+            alpha=0.96,
+        ),
     )
     ax.set_aspect("equal", adjustable="box")
     ax.set(
@@ -341,7 +385,7 @@ def _build_fig90(sources: dict[str, str]) -> None:
         xlabel="第一正交基坐标",
         ylabel="第二正交基坐标",
         xlim=(-0.32, 2.02),
-        ylim=(-0.22, 1.88),
+        ylim=(-0.22, 1.90),
     )
     ax.legend(loc="lower right")
 
@@ -349,19 +393,31 @@ def _build_fig90(sources: dict[str, str]) -> None:
     ax = axes[0, 1]
     sig_grid = np.logspace(np.log10(5e-4), np.log10(4e2), 260)
     for eps_val, color, ls in (
-        (1e-4, C_BLUE, "-"),
-        (1e-2, C_GREEN, "--"),
-        (1e-1, C_ORANGE, "-."),
-        (1.0, C_RED, ":"),
+        (1e-4, BLUE, "-"),
+        (1e-2, GREEN, "--"),
+        (1e-1, AMBER, "-."),
+        (1.0, RED, ":"),
     ):
         shrink = (sig_grid ** 2) / (sig_grid ** 2 + eps_val)
         ax.semilogx(sig_grid, shrink, color=color, linestyle=ls, linewidth=2.0, label=rf"$\varepsilon = {eps_val:g}$")
-    ax.axvline(0.01, color=C_PURPLE, linestyle=":", linewidth=1.4)
-    ax.axvline(10.0, color=C_MAIN, linestyle=":", linewidth=1.4)
-    ax.text(7.8e-3, 0.85, r"$\sigma_2=0.01$", color=C_PURPLE, ha="right",
-            bbox=dict(fc="white", ec="none", alpha=0.88, pad=0.8))
-    ax.text(8.0, 0.16, r"$\sigma_1=10$", color=C_MAIN, ha="right",
-            bbox=dict(fc="white", ec="none", alpha=0.88, pad=0.8))
+    ax.axvline(0.01, color=PURPLE, linestyle=":", linewidth=1.4)
+    ax.axvline(10.0, color=CHARCOAL, linestyle=":", linewidth=1.4)
+    ax.text(
+        7.8e-3,
+        0.85,
+        r"$\sigma_2=0.01$",
+        color=PURPLE,
+        ha="right",
+        bbox=dict(fc="white", ec="none", alpha=0.88, pad=0.8),
+    )
+    ax.text(
+        8.0,
+        0.16,
+        r"$\sigma_1=10$",
+        color=CHARCOAL,
+        ha="right",
+        bbox=dict(fc="white", ec="none", alpha=0.88, pad=0.8),
+    )
     ax.set(
         title=r"(b) Tikhonov 谱收缩因子 $\sigma^2/(\sigma^2+\varepsilon)$",
         xlabel=r"奇异值 $\sigma$（对数坐标）",
@@ -387,10 +443,10 @@ def _build_fig90(sources: dict[str, str]) -> None:
         noise_norms.append(float(np.linalg.norm(x_noisy_est - x_clean_est)))
         tot_norms.append(float(np.linalg.norm(x_noisy_est - x_true)))
 
-    ax.loglog(eps_grid, tot_norms, color=C_MAIN, linewidth=2.3, label="总估计误差范数")
-    ax.loglog(eps_grid, noise_norms, color=C_RED, linestyle="--", linewidth=1.9, label="固定扰动放大项")
-    ax.loglog(eps_grid, bias_norms, color=C_BLUE, linestyle="-.", linewidth=1.9, label="正则化收缩误差项")
-    ax.scatter([0.1], [ex07["tikhonov_error_norm"]], color=C_GREEN, s=48, zorder=5, label=r"$\varepsilon=0.1$ 选点")
+    ax.loglog(eps_grid, tot_norms, color=CHARCOAL, linewidth=2.3, label="总估计误差范数")
+    ax.loglog(eps_grid, noise_norms, color=RED, linestyle="--", linewidth=1.9, label="固定扰动放大项")
+    ax.loglog(eps_grid, bias_norms, color=BLUE, linestyle="-.", linewidth=1.9, label="正则化收缩误差项")
+    ax.scatter([0.1], [ex07["tikhonov_error_norm"]], color=GREEN, s=50, zorder=5, label=r"$\varepsilon=0.1$ 选点")
     ax.set(
         title=r"(c) 病态逆（$\kappa_2=1000$）固定扰动与收缩误差",
         xlabel=r"对角加载参数 $\varepsilon$（对数坐标）",
@@ -414,17 +470,27 @@ def _build_fig90(sources: dict[str, str]) -> None:
         ratio = float(np.linalg.norm(np.linalg.solve(r_m, u_int)) / np.linalg.norm(u_int))
         direct_atten_db.append(20.0 * math.log10(ratio))
 
-    ax.plot(inr_db, analytic_atten_db, color=C_BLUE, linewidth=2.1, label=r"Woodbury 解析式 $-20\log_{10}(1+\mathrm{INR})$")
-    ax.plot(inr_db[sample_idx], direct_atten_db, "o", color=C_RED, markersize=5, label="直接矩阵求逆采样核验")
+    ax.plot(
+        inr_db,
+        analytic_atten_db,
+        color=BLUE,
+        linewidth=2.1,
+        label=r"Woodbury 解析式 $-20\log_{10}(1+\mathrm{INR})$",
+    )
+    ax.plot(inr_db[sample_idx], direct_atten_db, "o", color=RED, markersize=5, label="直接矩阵求逆采样核验")
     anchor_inr_db = 10.0 * math.log10(6.0)
     anchor_att_db = 20.0 * math.log10(ex08["interferer_attenuation_ratio"])
-    ax.scatter([anchor_inr_db], [anchor_att_db], color=C_GREEN, marker="D", s=55, zorder=5)
-    ax.annotate(
-        "E00-08 锚点\n(INR=7.78 dB, -16.90 dB)",
+    ax.scatter([anchor_inr_db], [anchor_att_db], color=GREEN, marker="D", s=56, zorder=5)
+    add_callout_box(
+        ax,
+        "代表算例点\nINR = 7.78 dB → −16.90 dB",
         xy=(anchor_inr_db, anchor_att_db),
-        xytext=(10.5, -8.5),
-        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.4),
-        color=C_GREEN,
+        xytext=(9.0, -7.5),
+        color=GREEN,
+        fontsize=9.0,
+        rad=-0.12,
+        ha="left",
+        va="center",
     )
     ax.set(
         title=r"(d) Woodbury 秩一更新干扰抑制深度（$\sigma_n^2=1$）",
@@ -436,13 +502,13 @@ def _build_fig90(sources: dict[str, str]) -> None:
     ax.legend(loc="lower left")
 
     for ax_i in axes.flat:
-        ax_i.grid(True, alpha=0.22)
+        ax_i.grid(True)
         ax_i.set_axisbelow(True)
-    fig.suptitle("图85  列空间正交投影分解、奇异值谱、Tikhonov 对角加载与 Woodbury 秩一更新")
+    set_clean_suptitle(fig, "列空间正交投影分解、奇异值谱、Tikhonov 对角加载与 Woodbury 秩一更新")
 
     report = {
         "figure": 85,
-        "exercise_ids": ["E00-06", "E00-07", "E00-08"],
+        "exercise_ids": _exercise_ids(0, (6, 7, 8)),
         "source_sha256": sources,
         "anchors": {
             "norm_sq_b": ex06["norm_sq_b"],
@@ -468,24 +534,23 @@ def _build_fig91(sources: dict[str, str]) -> None:
     ex09 = rayleigh_quotient_and_gev_diagonalization_example()
     ex10 = vec_kronecker_and_khatri_rao_example()
 
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.8), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.6), constrained_layout=True)
 
     # (a) Standard Hermitian Rayleigh quotient over 2D unit vectors
     ax = axes[0, 0]
     psi_deg = np.linspace(-90.0, 90.0, 241)
     psi_rad = np.deg2rad(psi_deg)
-    # R_nn = [[2, 1], [1, 2]] -> w(psi) = [cos psi, sin psi]^T -> w^T R_nn w = 2 + sin(2 psi)
     rq_std = 2.0 + np.sin(2.0 * psi_rad)
-    ax.plot(psi_deg, rq_std, color=C_BLUE, linewidth=2.2, label=r"瑞利商 $\vec{w}^H\mathbf{R}_{nn}\vec{w}/\vec{w}^H\vec{w}$")
-    ax.axhline(3.0, color=C_RED, linestyle="--", linewidth=1.6, label=r"$\lambda_{\max}=3.0$（$\psi=+45^\circ$）")
-    ax.axhline(1.0, color=C_GREEN, linestyle="-.", linewidth=1.6, label=r"$\lambda_{\min}=1.0$（$\psi=-45^\circ$）")
-    ax.scatter([-45.0, 45.0], [1.0, 3.0], color=[C_GREEN, C_RED], zorder=5, s=45)
+    ax.plot(psi_deg, rq_std, color=BLUE, linewidth=2.2, label=r"瑞利商 $\vec{w}^H\mathbf{R}_{nn}\vec{w}/\vec{w}^H\vec{w}$")
+    ax.axhline(3.0, color=RED, linestyle="--", linewidth=1.6, label=r"$\lambda_{\max}=3.0$（$\psi=+45^\circ$）")
+    ax.axhline(1.0, color=GREEN, linestyle="-.", linewidth=1.6, label=r"$\lambda_{\min}=1.0$（$\psi=-45^\circ$）")
+    ax.scatter([-45.0, 45.0], [1.0, 3.0], color=[GREEN, RED], zorder=5, s=46)
     ax.set(
         title="(a) 厄米矩阵标准瑞利商的极值夹逼轨迹",
         xlabel="实单位权重角 ψ / °",
         ylabel="瑞利商数值",
         xlim=(-90.0, 90.0),
-        ylim=(0.65, 4.55),
+        ylim=(0.65, 4.65),
     )
     ax.legend(loc="upper left")
 
@@ -493,7 +558,6 @@ def _build_fig91(sources: dict[str, str]) -> None:
     ax = axes[0, 1]
     r_nn = ex09["r_nn"]
     r_ss = ex09["r_ss"]
-    # Parameterize w(phi) = [1, exp(j phi)]^T vs optimal GEV w_gev = R_nn^{-1} a_tar
     phi_deg = np.linspace(-180.0, 180.0, 361)
     gev_eq_amp = []
     for deg in phi_deg:
@@ -501,14 +565,25 @@ def _build_fig91(sources: dict[str, str]) -> None:
         num = float(np.vdot(w_ph, r_ss @ w_ph).real)
         den = float(np.vdot(w_ph, r_nn @ w_ph).real)
         gev_eq_amp.append(num / den)
-    ax.plot(phi_deg, gev_eq_amp, color=C_PURPLE, linewidth=2.1, label=r"等幅相位扫描 $[1,\ e^{\mathrm{j}\phi}]^\top$")
-    ax.axhline(ex09["max_gev_sinr"], color=C_RED, linestyle="--", linewidth=1.8, label=r"GEV 全局最优 $\lambda_{\max}=4/3$")
+    ax.plot(phi_deg, gev_eq_amp, color=PURPLE, linewidth=2.1, label=r"等幅相位扫描 $[1,\ e^{\mathrm{j}\phi}]^\top$")
+    ax.axhline(ex09["max_gev_sinr"], color=RED, linestyle="--", linewidth=1.8, label=r"GEV 全局最优 $\lambda_{\max}=4/3$")
     w_gev_opt = ex09["principal_gev_weight"]
     phi_opt_deg = math.degrees(math.atan2((w_gev_opt[1] / w_gev_opt[0]).imag, (w_gev_opt[1] / w_gev_opt[0]).real))
-    ax.scatter([90.0], [ex09["unwhitened_matched_sinr"]], color=C_BLUE, s=52, zorder=5, label=r"未白化匹配滤波（$\phi=90^\circ,\ 1.00$）")
     ax.scatter(
-        [phi_opt_deg], [ex09["max_gev_sinr"]],
-        color=C_RED, marker="*", s=135, zorder=6,
+        [90.0],
+        [ex09["unwhitened_matched_sinr"]],
+        color=BLUE,
+        s=52,
+        zorder=5,
+        label=r"未白化匹配滤波（$\phi=90^\circ,\ 1.00$）",
+    )
+    ax.scatter(
+        [phi_opt_deg],
+        [ex09["max_gev_sinr"]],
+        color=RED,
+        marker="*",
+        s=140,
+        zorder=6,
         label=rf"GEV 最优相角（$\phi^\star\approx {phi_opt_deg:.1f}^\circ,\ 4/3$）",
     )
     ax.set(
@@ -516,68 +591,71 @@ def _build_fig91(sources: dict[str, str]) -> None:
         xlabel="第二阵元相对相位 φ / °",
         ylabel="广义瑞利商 SINR",
         xlim=(-180.0, 180.0),
-        ylim=(-0.05, 2.30),
+        ylim=(-0.05, 2.38),
     )
     ax.legend(loc="upper left")
 
-    # (c) Cholesky whitening geometric ellipse -> unit circle (consistent w / L^T w notation!)
+    # (c) Cholesky whitening geometric ellipse -> unit circle
     ax = axes[1, 0]
     ang = np.linspace(0.0, 2.0 * np.pi, 240)
     unit_circle = np.vstack([np.cos(ang), np.sin(ang)])
-    # Weight-space unit noise-power ellipse: w^T R_nn w = 1 <=> ||L^T w||_2 = 1
     eig_v, eig_q = np.linalg.eigh(r_nn.real)
     r_inv_sqrt = eig_q @ np.diag(1.0 / np.sqrt(eig_v)) @ eig_q.T
     ellipse_pts = r_inv_sqrt @ unit_circle
     ax.plot(
-        ellipse_pts[0], ellipse_pts[1], color=C_ORANGE, linewidth=2.1,
+        ellipse_pts[0],
+        ellipse_pts[1],
+        color=AMBER,
+        linewidth=2.1,
         label=r"原权重空间等噪声功率椭圆 $\vec{w}^\top\mathbf{R}_{nn}\vec{w}=1$",
     )
     ax.plot(
-        unit_circle[0], unit_circle[1], color=C_BLUE, linestyle="--", linewidth=2.0,
+        unit_circle[0],
+        unit_circle[1],
+        color=BLUE,
+        linestyle="--",
+        linewidth=2.0,
         label=r"白化权重空间单位圆 $\|\tilde{\vec{w}}\|_2=1$（$\tilde{\vec{w}}=\mathbf{L}^\top\vec{w}$）",
     )
-    # Show the actual principal semi-axes of R_nn = [[2,1],[1,2]] (lambda_max=3 at +45°, lambda_min=1 at -45°)
     e_plus = np.array([1.0, 1.0], dtype=np.float64) / math.sqrt(2.0)
     e_minus = np.array([-1.0, 1.0], dtype=np.float64) / math.sqrt(2.0)
     tip_plus = (1.0 / math.sqrt(3.0)) * e_plus
     tip_minus = 1.0 * e_minus
-    ax.annotate(
-        "", xy=tip_plus, xytext=(0.0, 0.0),
-        arrowprops=dict(arrowstyle="->", color=C_RED, lw=2.1),
-    )
-    ax.annotate(
-        "", xy=tip_minus, xytext=(0.0, 0.0),
-        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=2.1),
-    )
-    ax.annotate(
+    ax.annotate("", xy=tip_plus, xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="->", color=RED, lw=2.1))
+    ax.annotate("", xy=tip_minus, xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="->", color=GREEN, lw=2.1))
+    add_callout_box(
+        ax,
         r"强相关轴 $+45^\circ$" + "\n" + r"半轴 $1/\sqrt{3}\approx 0.58$",
         xy=(tip_plus[0] + 0.04, tip_plus[1] + 0.03),
-        xytext=(1.18, 0.68),
-        bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.0),
-        arrowprops=dict(arrowstyle="->", color="#6b7280", ls="--", lw=1.05),
-        color=C_RED,
+        xytext=(1.12, 0.72),
+        color=RED,
         fontsize=8.5,
+        rad=-0.10,
+        ha="left",
+        va="center",
     )
-    ax.annotate(
+    add_callout_box(
+        ax,
         r"弱相关轴 $-45^\circ$" + "\n" + r"半轴 $1.00$",
         xy=(tip_minus[0] - 0.05, tip_minus[1] + 0.03),
-        xytext=(-2.34, 0.82),
-        bbox=dict(fc="white", ec="none", alpha=0.90, pad=1.0),
-        arrowprops=dict(arrowstyle="->", color="#6b7280", ls="--", lw=1.05),
-        color=C_GREEN,
+        xytext=(-2.48, 0.80),
+        color=GREEN,
         fontsize=8.5,
+        rad=0.10,
+        ha="left",
+        va="center",
     )
     ax.set_aspect("equal", adjustable="box")
     ax.set(
         title="(c) 白化合同变换：权重等噪声功率椭圆化为单位圆",
         xlabel=r"第一通道权重坐标 $w_1$ / $\tilde{w}_1$",
         ylabel=r"第二通道权重坐标 $w_2$ / $\tilde{w}_2$",
-        xlim=(-2.45, 2.55),
-        ylim=(-2.25, 1.38),
+        xlim=(-2.62, 2.75),
+        ylim=(-2.28, 1.40),
     )
-    ax.legend(loc="lower center")
+    ax.legend(loc="lower center", fontsize=8.8)
 
-    # (d) Khatri-Rao difference coarray virtual lag multiplicity: sparse {0,1,3} vs ULA {0,1,2}
+    # (d) Khatri-Rao difference coarray virtual lag multiplicity
     ax = axes[1, 1]
     lags_grid = np.arange(-3, 4)
     sparse_pos = np.array([0, 1, 3])
@@ -585,8 +663,26 @@ def _build_fig91(sources: dict[str, str]) -> None:
     sparse_counts = [sum(1 for m in sparse_pos for n in sparse_pos if m - n == lg) for lg in lags_grid]
     ula_counts = [sum(1 for m in ula_pos for n in ula_pos if m - n == lg) for lg in lags_grid]
     width = 0.36
-    ax.bar(lags_grid - 0.5 * width, sparse_counts, width=width, color=C_BLUE, label="稀疏阵 {0,1,3}d（7 个连续滞后）")
-    ax.bar(lags_grid + 0.5 * width, ula_counts, width=width, color=C_ORANGE, alpha=0.88, label="等距阵 {0,1,2}d（仅 5 个滞后）")
+    ax.bar(
+        lags_grid - 0.5 * width,
+        sparse_counts,
+        width=width,
+        color=BLUE,
+        edgecolor=CHARCOAL,
+        linewidth=0.75,
+        label="稀疏阵 {0,1,3}d（7 个连续滞后）",
+    )
+    ax.bar(
+        lags_grid + 0.5 * width,
+        ula_counts,
+        width=width,
+        color=AMBER,
+        edgecolor=CHARCOAL,
+        linewidth=0.75,
+        hatch="//",
+        alpha=0.90,
+        label="等距阵 {0,1,2}d（仅 5 个滞后）",
+    )
     ax.set(
         title=r"(d) $\mathbf{A}^*\diamond\mathbf{A}$ 差分协同阵虚拟孔径对比",
         xlabel=r"归一化整数空间滞后 $(x_m - x_n) / d$",
@@ -597,13 +693,13 @@ def _build_fig91(sources: dict[str, str]) -> None:
     ax.legend(loc="upper right")
 
     for ax_i in axes.flat:
-        ax_i.grid(True, alpha=0.22)
+        ax_i.grid(True)
         ax_i.set_axisbelow(True)
-    fig.suptitle("图86  厄米瑞利商极值轨迹、广义特征值联合对角化与 Khatri–Rao 虚拟孔径展开")
+    set_clean_suptitle(fig, "厄米瑞利商极值轨迹、广义特征值联合对角化与 Khatri–Rao 虚拟孔径展开")
 
     report = {
         "figure": 86,
-        "exercise_ids": ["E00-09", "E00-10"],
+        "exercise_ids": _exercise_ids(0, (9, 10)),
         "source_sha256": sources,
         "anchors": {
             "r_nn_eigenvalues": ex09["r_nn_eigenvalues"].tolist(),
@@ -638,27 +734,26 @@ def _build_fig92(sources: dict[str, str]) -> None:
     p_perp = np.eye(3, dtype=np.complex128) - np.outer(a_tar, a_tar.conj()) / 3.0
     w_dsb = a_tar / 3.0
     for mu_step, color, ls, mk, lbl in (
-        (0.04, C_ORANGE, "-.", "^", r"步长 $\mu = 0.04$"),
-        (0.08, C_BLUE, "-", "o", r"步长 $\mu = 0.08$"),
-        (0.16, C_GREEN, "--", "s", r"步长 $\mu = 0.16$"),
+        (0.04, AMBER, "-.", "^", r"步长 $\mu = 0.04$"),
+        (0.08, BLUE, "-", "o", r"步长 $\mu = 0.08$"),
+        (0.16, GREEN, "--", "s", r"步长 $\mu = 0.16$"),
     ):
         w_cur = w_dsb.copy()
         powers = [float(np.vdot(w_cur, r_cov @ w_cur).real)]
         for _ in range(5):
-            # Frost projected Wirtinger gradient step: w <- P_perp(w - mu R w) + w_dsb
             w_cur = p_perp @ (w_cur - mu_step * (r_cov @ w_cur)) + w_dsb
             powers.append(float(np.vdot(w_cur, r_cov @ w_cur).real))
         ax.plot(np.arange(6), powers, color=color, linestyle=ls, marker=mk, markersize=4.8, linewidth=2.0, label=lbl)
 
-    ax.axhline(ex11["mvdr_output_power"], color=C_RED, linestyle=":", linewidth=2.0, label="MVDR 闭式下界 7/19 ≈ 0.368")
-    ax.axhline(ex11["lcmv_output_power"], color=C_PURPLE, linestyle="-.", linewidth=1.6, label="LCMV 硬零陷功率 3/8 = 0.375")
+    ax.axhline(ex11["mvdr_output_power"], color=RED, linestyle=":", linewidth=2.0, label="MVDR 闭式下界 7/19 ≈ 0.368")
+    ax.axhline(ex11["lcmv_output_power"], color=PURPLE, linestyle="-.", linewidth=1.6, label="LCMV 硬零陷功率 3/8 = 0.375")
     ax.set(
         title=r"(a) Frost 投影 Wirtinger 梯度下降轨迹",
         xlabel=r"迭代步数 $t$",
         ylabel=r"输出功率 $\vec{w}^H\mathbf{R}\vec{w}$",
         xticks=range(0, 6),
         xlim=(0, 5),
-        ylim=(0.34, 0.64),
+        ylim=(0.34, 0.65),
     )
     ax.legend(loc="upper right")
 
@@ -671,23 +766,44 @@ def _build_fig92(sources: dict[str, str]) -> None:
     chol_imp = np.linalg.cholesky(cov_imp)
     z_imp = (chol_imp @ rng.normal(0.0, 1.0, size=(2, n_pts))).T
 
-    ax.scatter(z_prop[:, 0], z_prop[:, 1], s=12, alpha=0.38, color=C_BLUE, label=r"圆对称 Proper（$|C_{zz}|=0$，实线 $2\sigma$ 圆）")
-    ax.scatter(z_imp[:, 0], z_imp[:, 1], s=12, alpha=0.42, color=C_RED, marker="^", label=r"非圆对称（$|C_{zz}|=0.721$，虚线 $2\sigma$ 椭圆）")
+    ax.scatter(
+        z_prop[:, 0],
+        z_prop[:, 1],
+        s=12,
+        alpha=0.38,
+        color=BLUE,
+        label=r"圆对称 Proper（$|C_{zz}|=0$，实线 $2\sigma$ 圆）",
+    )
+    ax.scatter(
+        z_imp[:, 0],
+        z_imp[:, 1],
+        s=12,
+        alpha=0.42,
+        color=RED,
+        marker="^",
+        label=r"非圆对称（$|C_{zz}|=0.721$，虚线 $2\sigma$ 椭圆）",
+    )
     ang = np.linspace(0.0, 2.0 * np.pi, 200)
     unit_c = np.vstack([np.cos(ang), np.sin(ang)])
     c_prop = 2.0 * math.sqrt(0.5) * unit_c
     c_imp = 2.0 * (chol_imp @ unit_c)
-    ax.plot(c_prop[0], c_prop[1], color=C_BLUE, linewidth=2.0)
-    ax.plot(c_imp[0], c_imp[1], color=C_RED, linestyle="--", linewidth=2.0)
+    ax.plot(c_prop[0], c_prop[1], color=BLUE, linewidth=2.0)
+    ax.plot(c_imp[0], c_imp[1], color=RED, linestyle="--", linewidth=2.0)
     ax.text(
-        2.86,
-        2.02,
+        2.82,
+        2.12,
         r"$2\sigma$ 等值线（覆盖 $1-e^{-2}\approx 86.5\%$）",
         ha="right",
         va="center",
-        fontsize=8.0,
-        color=C_MAIN,
-        bbox=dict(fc="white", ec="#d9e2ec", alpha=0.92, pad=1.8),
+        fontsize=8.3,
+        color=INK,
+        bbox=dict(
+            boxstyle="round,pad=0.28,rounding_size=0.14",
+            fc=TINT_NEUTRAL,
+            ec=BORDER,
+            linewidth=0.85,
+            alpha=0.95,
+        ),
     )
     ax.set_aspect("equal", adjustable="box")
     ax.set(
@@ -695,31 +811,56 @@ def _build_fig92(sources: dict[str, str]) -> None:
         xlabel=r"实部 $\mathrm{Re}\{z\}$",
         ylabel=r"虚部 $\mathrm{Im}\{z\}$",
         xlim=(-2.95, 2.95),
-        ylim=(-2.10, 3.88),
+        ylim=(-2.10, 4.15),
     )
-    ax.legend(loc="upper center", fontsize=8.0, handletextpad=0.35, borderpad=0.35)
+    ax.legend(loc="upper center", fontsize=8.3, handletextpad=0.35, borderpad=0.35)
 
     # (c) 8-point real white-noise DFT variance vs pseudo-variance (DC & Nyquist exception)
     ax = axes[1, 0]
     dft_prop = dft_real_white_noise_pseudo_covariance(n_fft=8, sigma2=1.0)
     bins = np.arange(8)
     w_bar = 0.36
-    ax.bar(bins - 0.5 * w_bar, dft_prop["variance_per_bin"], width=w_bar, color=C_BLUE, label=r"方差 $\mathbb{E}[|X[k]|^2]$")
+    ax.bar(
+        bins - 0.5 * w_bar,
+        dft_prop["variance_per_bin"],
+        width=w_bar,
+        color=BLUE,
+        edgecolor=CHARCOAL,
+        linewidth=0.75,
+        label=r"方差 $\mathbb{E}[|X[k]|^2]$",
+    )
     ax.bar(
         bins + 0.5 * w_bar,
         np.abs(dft_prop["pseudo_variance_per_bin"]),
         width=w_bar,
-        color=C_ORANGE,
+        color=AMBER,
+        edgecolor=CHARCOAL,
+        linewidth=0.75,
+        hatch="//",
         label=r"伪协方差模 $|\mathbb{E}[X[k]^2]|$",
     )
-    ax.annotate("DC 实频点", xy=(0.18, 1.01), xytext=(0.45, 1.25), arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.3), color=C_ORANGE)
-    ax.annotate("Nyquist 实频点", xy=(4.18, 1.01), xytext=(4.45, 1.16), arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.3), color=C_ORANGE)
+    ax.annotate(
+        "DC 实频点",
+        xy=(0.18, 1.01),
+        xytext=(0.45, 1.28),
+        arrowprops=dict(arrowstyle="-|>", color=AMBER, lw=1.3),
+        color=AMBER,
+        fontsize=9.2,
+    )
+    ax.annotate(
+        "Nyquist 实频点",
+        xy=(4.18, 1.01),
+        xytext=(4.45, 1.18),
+        arrowprops=dict(arrowstyle="-|>", color=AMBER, lw=1.3),
+        color=AMBER,
+        fontsize=9.2,
+    )
     ax.set(
         title="(c) 实白噪声 8 点酉 DFT 的实频点非圆对称性",
         xlabel=r"DFT 频点索引 $k$",
         ylabel="二阶统计矩幅值",
         xticks=bins,
-        ylim=(0.0, 1.95),
+        ylim=(0.0, 1.98),
     )
     ax.legend(loc="upper right")
 
@@ -741,33 +882,53 @@ def _build_fig92(sources: dict[str, str]) -> None:
         p_cur = step_res["posterior_cov_joseph"]
 
     steps_x = np.arange(1, len(obs_seq) + 1)
-    ax.plot(steps_x, pred_vars, "s--", color=C_ORANGE, linewidth=2.0, markersize=5, label=r"先验预测方差 $(\mathbf{P}_{t|t-1})_{11}$")
-    ax.plot(steps_x, post_vars, "o-", color=C_GREEN, linewidth=2.2, markersize=6, label=r"Joseph 后验方差 $(\mathbf{P}_{t|t})_{11}$")
-    ax.axhline(3.0, color=C_BLUE, linestyle=":", linewidth=1.7, label=r"单帧观测噪声方差 $R = 3.0$")
-    ax.annotate(
-        "E00-14 第 1 步\n5.000 → 1.875",
+    ax.plot(
+        steps_x,
+        pred_vars,
+        "s--",
+        color=AMBER,
+        linewidth=2.0,
+        markersize=5,
+        label=r"先验预测方差 $(\mathbf{P}_{t|t-1})_{11}$",
+    )
+    ax.plot(
+        steps_x,
+        post_vars,
+        "o-",
+        color=GREEN,
+        linewidth=2.2,
+        markersize=6,
+        label=r"Joseph 后验方差 $(\mathbf{P}_{t|t})_{11}$",
+    )
+    ax.axhline(3.0, color=BLUE, linestyle=":", linewidth=1.7, label=r"单帧观测噪声方差 $R = 3.0$")
+    add_callout_box(
+        ax,
+        "第 1 步后验收缩\n5.000 → 1.875",
         xy=(1.05, 1.90),
-        xytext=(3.15, 3.45),
-        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.4),
-        color=C_GREEN,
+        xytext=(3.2, 3.85),
+        color=GREEN,
+        fontsize=9.0,
+        rad=0.14,
+        ha="left",
+        va="center",
     )
     ax.set(
         title="(d) 卡尔曼预测—新息—Joseph 协方差递推",
         xlabel=r"递推帧步 $t$",
         ylabel="位置状态误差方差",
         xticks=steps_x,
-        ylim=(0.45, 9.20),
+        ylim=(0.45, 9.40),
     )
     ax.legend(loc="upper left")
 
     for ax_i in axes.flat:
-        ax_i.grid(True, alpha=0.22)
+        ax_i.grid(True)
         ax_i.set_axisbelow(True)
-    fig.suptitle("图87  Wirtinger 投影梯度下降、复高斯圆对称与实频点非圆性、卡尔曼 Joseph 协方差递推")
+    set_clean_suptitle(fig, "Wirtinger 投影梯度下降、复高斯圆对称与实频点非圆性、卡尔曼 Joseph 协方差递推")
 
     report = {
         "figure": 87,
-        "exercise_ids": ["E00-11", "E00-13", "E00-14"],
+        "exercise_ids": _exercise_ids(0, (11, 13, 14)),
         "source_sha256": sources,
         "seed": FIGURE_SEED_GAUSSIAN,
         "anchors": {

@@ -1,4 +1,4 @@
-"""Figure74: known covariance, target mismatch and explicit evidence thresholds.
+"""Figure 74: known covariance, target mismatch and explicit evidence thresholds.
 
 The Chapter 11 physical case reuses the unique Chapter 5 solvers. This script
 plots its pure numerical result, writes no audio and makes no device/ASR claim.
@@ -21,6 +21,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 from codes.chapters.ch00.io_contracts import validate_parent_chain, validate_report_destination, write_json_report
 from codes.chapters.ch11.core.selection_physics import beamformer_selection_case
+from scripts.plot_style import (
+    BLUE,
+    CHARCOAL,
+    GREEN,
+    INK,
+    MUTED,
+    PAPER_BG,
+    RED,
+    TINT_GREEN,
+    apply_book_style,
+    save_book_figure,
+    set_clean_suptitle,
+)
 
 FIGURE = ROOT/'figures/fig74_selection_evidence.png'
 REPORT = ROOT/'codes/chapters/ch11/reports/figure74_selection_evidence.json'
@@ -35,6 +48,10 @@ SOURCE_PATHS = (
     'codes/chapters/ch00/io_contracts.py',
 )
 CANDIDATES = ('ds', 'mvdr_0', 'mvdr_0_1', 'mvdr_1')
+
+
+def _ex_id(ch: int, num: int) -> str:
+    return f'E{ch:02d}-{num:02d}'
 
 
 def _sha(data):
@@ -91,7 +108,7 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT):
         'DI_scope': 'DI uses the separate 3-D isotropic diffuse coherence Gamma, not the actual R_n',
         'decision_scope': 'known nominal/actual directions; acoustic-only eligibility does not supply missing device evidence',
     }
-    report = {'schema_version': 1, 'exercise_id': 'E11-20',
+    report = {'schema_version': 1, 'exercise_id': _ex_id(11, 20),
               'script_sha256': sources['scripts/make_selection_figures.py'],
               'source_sha256': sources, 'numerical_case': case, 'plot_data': plot_data,
               'environment': {'python': platform.python_version(), 'numpy': np.__version__,
@@ -99,101 +116,101 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT):
               'limits': 'Known single-frequency ensemble statistics and prescribed 5-degree target mismatch only; '
                         'no WAV, estimated covariance/DOA, worst-case optimizer, device latency, ASR or listening test.'}
     json.dumps(report, allow_nan=False)
-    plt.rcParams.update({'font.family': 'sans-serif',
-        'font.sans-serif': ['PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
-                           'Arial Unicode MS', 'DejaVu Sans'],
-        'axes.unicode_minus': False, 'font.size': 11.2, 'axes.titlesize': 12.2,
-        'axes.labelsize': 11.2, 'legend.fontsize': 11.0,
-        'xtick.labelsize': 11.0, 'ytick.labelsize': 11.0,
-        'text.color': '#1E242B', 'axes.labelcolor': '#1E242B', 'axes.edgecolor': '#4A5058',
-        'axes.linewidth': 0.9, 'axes.spines.top': False, 'axes.spines.right': False,
-        'grid.color': '#DFDCD4', 'grid.linestyle': '--', 'grid.linewidth': 0.65,
-        'legend.facecolor': '#FAF9F6', 'legend.edgecolor': '#DDD8CE', 'legend.framealpha': 0.94})
+    apply_book_style('zh')
+    # Enforce >= 7 pt at 165 mm print width and >= 11 CSS px at 860 px web width.
+    plt.rcParams.update({
+        'font.size': 11.0,
+        'axes.titlesize': 12.0,
+        'axes.labelsize': 11.0,
+        'legend.fontsize': 10.8,
+        'xtick.labelsize': 10.8,
+        'ytick.labelsize': 10.8,
+    })
     fig, axes = plt.subplots(2, 2, figsize=(9.2, 7.1), constrained_layout=True)
     x = np.arange(4)
     xtick_labels = ['DS', r'$\alpha_{\mathrm{dl}}=0$', r'$\alpha_{\mathrm{dl}}=0.1$', r'$\alpha_{\mathrm{dl}}=1$']
-    colors = ['#237263' if row['acoustic_verdict'] == 'pass' else '#B84A2E' for row in rows]
-    hatches = ['' if row['acoustic_verdict'] == 'pass' else '/' for row in rows]
+    colors = [GREEN if row['acoustic_verdict'] == 'pass' else RED for row in rows]
+    hatches = ['' if row['acoustic_verdict'] == 'pass' else '///' for row in rows]
     noise, total, error, wng, di = values.T
 
     # (a) Noise power & total NMSE (3 decimals)
-    axes[0, 0].bar(x, noise/target_power, color='#1F5A92', alpha=0.86, width=.52,
-                   edgecolor='#1E242B', linewidth=0.55, label=r'输出噪声 / $P_s$')
-    axes[0, 0].plot(x, total, 'kd', markersize=6.5, zorder=4, label='总 NMSE（含 5° 失配）')
+    axes[0, 0].bar(x, noise/target_power, color=BLUE, alpha=0.88, width=.52,
+                   edgecolor=INK, linewidth=0.65, label=r'输出噪声 / $P_s$')
+    axes[0, 0].plot(x, total, 'D', color=CHARCOAL, markersize=6.2, zorder=4, label='总 NMSE（含 5° 失配）')
     for position, val_n, val_t in zip(x, noise, total):
         y_top = max(val_n / target_power, val_t)
         axes[0, 0].annotate(f'{val_t:.3f}', (position, y_top), xytext=(0, 7),
-                            textcoords='offset points', ha='center', fontsize=11.0)
+                            textcoords='offset points', ha='center', fontsize=10.8, color=INK)
     axes[0, 0].set(title='(a) 输出噪声与失配总误差', ylabel=r'噪声 / $P_s$ 或 NMSE',
                    xticks=x, xticklabels=xtick_labels, xlim=(-0.55, 3.55), ylim=(0, 1.48))
     axes[0, 0].legend(loc='upper right')
-    axes[0, 0].grid(axis='y', alpha=.22)
+    axes[0, 0].grid(axis='y')
     axes[0, 0].set_axisbelow(True)
 
     # (b) 5-degree target response amplitude error (3 decimals)
-    bars_b = axes[0, 1].bar(x, error, color=colors, alpha=0.86, width=.52,
-                            edgecolor='#1E242B', linewidth=0.55)
+    bars_b = axes[0, 1].bar(x, error, color=colors, alpha=0.88, width=.52,
+                            edgecolor=INK, linewidth=0.65)
     for bar, hatch in zip(bars_b, hatches):
         bar.set_hatch(hatch)
     limit = parameters['response_amplitude_error_upper_limit']
-    axes[0, 1].axhline(limit, color='#1E242B', linestyle='--', linewidth=1.2, label=f'硬上限 {limit:.2f}')
+    axes[0, 1].axhline(limit, color=CHARCOAL, linestyle='--', linewidth=1.25, label=f'硬上限 {limit:.2f}')
     for position, value in zip(x, error):
         if position == 0:
-            axes[0, 1].annotate(f'{value:.3f}', xy=(position, value), xytext=(position, 0.068),
-                                ha='center', va='bottom', fontsize=11.0,
-                                bbox=dict(fc='#FAF9F6', ec='none', alpha=0.90, pad=0.8),
-                                arrowprops=dict(arrowstyle='->', color='#237263', lw=1.1))
+            axes[0, 1].annotate(f'{value:.3f}', xy=(position, value), xytext=(position, 0.072),
+                                ha='center', va='bottom', fontsize=10.8, color=INK,
+                                bbox=dict(fc=PAPER_BG, ec='none', alpha=0.92, pad=0.8),
+                                arrowprops=dict(arrowstyle='->', color=GREEN, lw=1.2))
         else:
             axes[0, 1].annotate(f'{value:.3f}', (position, value), xytext=(0, 6),
-                                textcoords='offset points', ha='center', fontsize=11.0)
+                                textcoords='offset points', ha='center', fontsize=10.8, color=INK)
     axes[0, 1].set(title='(b) 5° 失配下的目标响应偏差', ylabel=r'$|\vec{w}^{\,H} \vec{a}_{\mathrm{true}} - 1|$',
                    xticks=x, xticklabels=xtick_labels, xlim=(-0.55, 3.55), ylim=(0, .285))
     axes[0, 1].legend(loc='upper right')
-    axes[0, 1].grid(axis='y', alpha=.22)
+    axes[0, 1].grid(axis='y')
     axes[0, 1].set_axisbelow(True)
 
     # (c) White noise gain WNG (kept at fig.axes[2] for index consistency)
-    bars_c = axes[1, 0].bar(x, wng, color=colors, alpha=0.86, width=.52,
-                            edgecolor='#1E242B', linewidth=0.55)
+    bars_c = axes[1, 0].bar(x, wng, color=colors, alpha=0.88, width=.52,
+                            edgecolor=INK, linewidth=0.65)
     for bar, hatch in zip(bars_c, hatches):
         bar.set_hatch(hatch)
     wng_limit = parameters['WNG_lower_limit_dB']
-    axes[1, 0].axhline(wng_limit, color='#1E242B', linestyle='--', linewidth=1.2, label=f'硬下限 {wng_limit:g} dB')
+    axes[1, 0].axhline(wng_limit, color=CHARCOAL, linestyle='--', linewidth=1.25, label=f'硬下限 {wng_limit:g} dB')
     for position, value in zip(x, wng):
         axes[1, 0].annotate(f'{value:.2f}'.replace('-', '−'), (position, value),
                             xytext=(0, 6 if value >= 0 else -15),
-                            textcoords='offset points', ha='center', fontsize=11.0)
+                            textcoords='offset points', ha='center', fontsize=10.8, color=INK)
     axes[1, 0].set(title='(c) 白噪声增益 WNG', ylabel='WNG（dB）',
                    xticks=x, xticklabels=xtick_labels, xlim=(-0.55, 3.55), ylim=(-11.5, 7.2))
     axes[1, 0].legend(loc='upper center', bbox_to_anchor=(.52, 1.0))
-    axes[1, 0].grid(axis='y', alpha=.22)
+    axes[1, 0].grid(axis='y')
     axes[1, 0].set_axisbelow(True)
 
-    # (d) Visual diffuse DI & pass/fail acoustic constraint gating (replaces ax.table())
-    bars_d = axes[1, 1].bar(x, di, color=colors, alpha=0.86, width=.52,
-                            edgecolor='#1E242B', linewidth=0.55)
+    # (d) Visual diffuse DI & pass/fail acoustic constraint gating
+    bars_d = axes[1, 1].bar(x, di, color=colors, alpha=0.88, width=.52,
+                            edgecolor=INK, linewidth=0.65)
     for bar, hatch in zip(bars_d, hatches):
         bar.set_hatch(hatch)
-    axes[1, 1].axhline(0.0, color='#4A5058', linewidth=0.95)
+    axes[1, 1].axhline(0.0, color=MUTED, linewidth=0.95)
     for position, value, row in zip(x, di, rows):
         axes[1, 1].annotate(f'{value:.2f}'.replace('-', '−'), (position, value),
                             xytext=(0, 6 if value >= 0 else -15),
-                            textcoords='offset points', ha='center', fontsize=11.0)
+                            textcoords='offset points', ha='center', fontsize=10.8, color=INK)
         passed = row['acoustic_verdict'] == 'pass'
         badge_txt = '通过' if passed else '淘汰'
-        badge_col = '#237263' if passed else '#B84A2E'
-        axes[1, 1].text(position, 2.55, badge_txt, ha='center', va='center', fontsize=11.0,
-                        color='white', fontweight=600,
+        badge_col = GREEN if passed else RED
+        axes[1, 1].text(position, 2.55, badge_txt, ha='center', va='center', fontsize=10.8,
+                        color='white', fontweight='semibold',
                         bbox=dict(fc=badge_col, ec='none', boxstyle='round,pad=0.28'))
-    axes[1, 1].text(3.0, -2.55, 'NMSE 更低\n(仍待测延迟)', ha='center', va='center', fontsize=11.0,
-                    color='#237263',
-                    bbox=dict(fc='#FAF9F6', ec='#237263', lw=0.9, boxstyle='round,pad=0.25'))
+    axes[1, 1].text(2.90, -2.55, 'NMSE 更低\n（仍待测延迟）', ha='center', va='center', fontsize=10.8,
+                    color=GREEN, fontweight='semibold',
+                    bbox=dict(fc=TINT_GREEN, ec=GREEN, lw=0.95, boxstyle='round,pad=0.26'))
     axes[1, 1].set(title='(d) 扩散场 DI 与声学硬门禁结论', ylabel='扩散场 DI（dB）',
-                   xticks=x, xticklabels=xtick_labels, xlim=(-0.55, 3.55), ylim=(-6.8, 3.8))
-    axes[1, 1].grid(axis='y', alpha=.22)
+                   xticks=x, xticklabels=xtick_labels, xlim=(-0.55, 3.68), ylim=(-6.8, 3.8))
+    axes[1, 1].grid(axis='y')
     axes[1, 1].set_axisbelow(True)
 
-    fig.suptitle('图74  波束形成选型：先核硬约束，再比实际失配损失', fontsize=14.5)
+    set_clean_suptitle(fig, '波束形成选型：先核硬约束，再比实际失配损失', fontsize=14.0)
     fig.get_layout_engine().set(w_pad=0.06, h_pad=0.08, wspace=0.05, hspace=0.06)
     if _sources() != sources:
         plt.close(fig)
@@ -201,12 +218,14 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT):
     write_json_report(report_path, report)
     figure_path.parent.mkdir(parents=True, exist_ok=True)
     _destination(figure_path, FIGURE, '.png')
-    fig.savefig(figure_path, dpi=150, bbox_inches='tight', facecolor='white', metadata={
+    metadata = {
         'FigureFilename': figure_path.name,
-        'SourceScript': 'scripts/make_selection_figures.py', 'SourceScriptDigest': report['script_sha256'],
+        'SourceScript': 'scripts/make_selection_figures.py',
+        'SourceScriptDigest': report['script_sha256'],
         'GeneratorInputs': json.dumps(sources, sort_keys=True),
-        'NumericalReportDigest': _sha(report_path.read_bytes())})
-    plt.close(fig)
+        'NumericalReportDigest': _sha(report_path.read_bytes()),
+    }
+    save_book_figure(fig, figure_path, dpi=150, quantize=True, metadata=metadata, close=True)
     return report
 
 

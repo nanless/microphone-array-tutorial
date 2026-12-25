@@ -1,11 +1,14 @@
 """Export the portable course introduction and GitHub diagram from the course sources."""
 import argparse
 from html import escape
+import json
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).resolve().parent
+SHARED = SOURCE / "shared"
+I18N_PATH = ROOT / "scripts/i18n/zh.json"
 DEST = ROOT / "assets/readme"
 REPOSITORY = "https://github.com/nanless/microphone-array-tutorial"
 RELEASES = REPOSITORY + "/releases/latest"
@@ -18,7 +21,30 @@ CASE_SOURCES = {
 }
 
 
-def portable(template, css, script):
+def load_course_home_i18n(path=I18N_PATH):
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "courseHome" not in data or not isinstance(data["courseHome"], dict):
+        raise ValueError(f"Missing 'courseHome' object in i18n file: {path}")
+    return data["courseHome"]
+
+
+def serialize_i18n_tag(course_home_i18n):
+    payload = json.dumps(course_home_i18n, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/json" id="course-home-i18n">{payload}</script>'
+
+
+def load_sources():
+    template = (SOURCE / "index.html").read_text(encoding="utf-8")
+    css = (SHARED / "home.css").read_text(encoding="utf-8")
+    script = (SHARED / "home.js").read_text(encoding="utf-8")
+    course_home_i18n = load_course_home_i18n()
+    return template, css, script, course_home_i18n
+
+
+def portable(template, css, script, course_home_i18n=None):
+    if course_home_i18n is None:
+        course_home_i18n = load_course_home_i18n()
+
     def link(match):
         path = match[1]
         if path == "#main-content":
@@ -54,6 +80,7 @@ def portable(template, css, script):
         + template[len(root_open):-len("</div>\n")]
         + "</main>\n"
     )
+    i18n_tag = serialize_i18n_tag(course_home_i18n)
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -69,7 +96,7 @@ def portable(template, css, script):
 </head>
 <body>
 <a class="skip-link" tabindex="0" href="#course-title">跳到课程正文</a>
-{template}
+{template}{i18n_tag}
 <script>{script}</script>
 </body>
 </html>
@@ -102,10 +129,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    template, css, script = ((SOURCE / name).read_text(encoding="utf-8")
-                             for name in ("index.html", "home.css", "home.js"))
+    template, css, script, course_home_i18n = load_sources()
     for name, output in {
-        "course-intro.html": portable(template, css, script),
+        "course-intro.html": portable(template, css, script, course_home_i18n),
         "course-cover.svg": cover(template, still=False),
         "course-cover-still.svg": cover(template, still=True),
     }.items():

@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import numpy as np
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch00.core.audio_samples import pcm16_bytes, read_pcm16
 from codes.chapters.ch04.core.covariance import _load_covariance
 from codes.chapters.ch13.core.distributed import (
@@ -401,15 +402,38 @@ def run_experiments():
                   'exercises': exercises})
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--exercise', choices=EXERCISE_IDS)
-    args = parser.parse_args(argv)
-    result = run_experiments()
-    if args.exercise:
-        result['exercises'] = {args.exercise: result['exercises'][args.exercise]}
-    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-    return 0
+EXERCISES = {
+    'E13-01': ('复参考节点 MWF 共轭与分量分解', 'Complex-Reference MWF Conjugation & MSE Split', None),
+    'E13-02': ('广播压缩尺度不变性与条件数控制', 'Broadcast Compression Scale Invariance & Cond', None),
+    'E13-03': ('分布式轮转更新轨迹核验', 'Sequential Round-Robin Distributed Updates', None),
+    'E13-04': ('有限预算轮转方向与全局残差', 'Finite-Budget Round-Robin Residual Audit', None),
+    'E13-05': ('同时更新与松弛因子对照算例', 'Simultaneous vs Relaxed Distributed Updates', None),
+    'E13-06': ('多目标广播压缩秩不足分析', 'Multi-Target Broadcast Compression Rank Deficit', None),
+    'E13-07': ('零压缩向量与本地回退策略', 'Zero Peer Compression & Local Fallback Policy', None),
+    'E13-08': ('非半正定噪声拒识与对角加载目标', 'Indefinite Covariance Rejection & Loading Cost', None),
+    'E13-09': ('PCM/浮点/复谱带宽与拓扑资源核算', 'PCM, Float & STFT Bandwidth / Memory Budget', None),
+    'E13-10': ('每节点矩阵维度与实测求解次数', 'Per-Node Matrix Scale & Observed Solve Counts', None),
+    'E13-11': ('已知 SRO 与线性 SRC 补偿对照', 'Known SRO vs Linear SRC Compensation Control', None),
+    'E13-12': ('丢包补零与本地回退同分母评分', 'Packet Loss Zero-Fill vs Local Fallback Audit', None),
+    'E13-13': ('PCM16 远端传输与三层稳窗对账', 'PCM16 Transport & 3-Tier Steady-Window Audit', None),
+    'E13-14': ('固定 Jacobi 耦合发散与松弛稳定', 'Fixed Jacobi Coupling Divergence vs Relaxation', None),
+    'E13-15': ('分布式迭代步长三条件验证', 'Distributed Step-Size Convergence Conditions', None),
+    'E13-16': ('树拓扑同样本求和消息路径', 'Tree-Topology Sum Aggregation Message Path', None),
+    'E13-17': ('GEVD 白化与直接 MWF 交叉核对', 'GEVD Whitening vs Direct MWF Cross-Check', None),
+    'E13-18': ('广播版本切换后跨坐标统计对齐', 'Broadcast Version Switch Coordinate Alignment', None),
+    'E13-19': ('AES67/PTPv2 硬件同步与软件 SRO 对比', 'AES67/PTPv2 Phase Budget vs Software SRO', None),
+    'E13-20': ('DASF 统一子空间 MWF/MVDR/GEVD/LCMV', 'DASF Unified Subspace Across Spatial Filters', None),
+    'E13-21': ('DWACD 双窗互谱斜率与语音活动门控', 'DWACD Two-Window Cross-PSD Slope & VAD Gating', None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '第 13 章：分布式无线麦克风阵列',
+        EXERCISES,
+        run_experiments,
+        argv=argv,
+    )
 
 
 if __name__ == '__main__':

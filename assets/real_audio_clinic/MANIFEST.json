@@ -1,0 +1,2842 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/make_real_audio_clinic.py",
+  "fetcher": "scripts/fetch_real_audio_sources.py",
+  "sample_rate_hz": 16000,
+  "bit_depth": 16,
+  "group_count": 12,
+  "clip_count": 53,
+  "total_wav_bytes": 6965532,
+  "total_image_bytes": 2494212,
+  "licenses": [
+    "Apache-2.0",
+    "CC-BY-4.0"
+  ],
+  "sources": {
+    "zh_male_1": {
+      "key": "zh_male_1",
+      "kind": "speech",
+      "dataset": "AISHELL-3",
+      "utterance_id": "SSB00730202",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Beijing Shell Shell Technology Co., Ltd. (AISHELL-3, OpenSLR SLR93 / HuggingFace AISHELL/AISHELL-3)",
+      "filename": "zh_male_1_SSB00730202.wav",
+      "bytes": 520954,
+      "sha256": "923a215b81d7cc8a3d708fd9e711ae232b160ef3128fd0a24a694c61b0e5c69c",
+      "sample_rate": 44100,
+      "channels": 1,
+      "frames": 260455,
+      "duration_s": 5.906,
+      "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0073/SSB00730202.wav",
+      "language": "zh",
+      "gender": "male",
+      "speaker_id": "SSB0073"
+    },
+    "zh_male_2": {
+      "key": "zh_male_2",
+      "kind": "speech",
+      "dataset": "AISHELL-3",
+      "utterance_id": "SSB01390432",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Beijing Shell Shell Technology Co., Ltd. (AISHELL-3, OpenSLR SLR93 / HuggingFace AISHELL/AISHELL-3)",
+      "filename": "zh_male_2_SSB01390432.wav",
+      "bytes": 369854,
+      "sha256": "172e8f06b39089ed0002f9c00040ee86f978708873fc097fa94d203047394d0d",
+      "sample_rate": 44100,
+      "channels": 1,
+      "frames": 184905,
+      "duration_s": 4.1929,
+      "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0139/SSB01390432.wav",
+      "language": "zh",
+      "gender": "male",
+      "speaker_id": "SSB0139"
+    },
+    "zh_female_1": {
+      "key": "zh_female_1",
+      "kind": "speech",
+      "dataset": "AISHELL-3",
+      "utterance_id": "SSB00050353",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Beijing Shell Shell Technology Co., Ltd. (AISHELL-3, OpenSLR SLR93 / HuggingFace AISHELL/AISHELL-3)",
+      "filename": "zh_female_1_SSB00050353.wav",
+      "bytes": 438052,
+      "sha256": "e5f8e2417a89ce2418c59d419be999b46206890d1f094b76f77ad4d41b365bca",
+      "sample_rate": 44100,
+      "channels": 1,
+      "frames": 219004,
+      "duration_s": 4.9661,
+      "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0005/SSB00050353.wav",
+      "language": "zh",
+      "gender": "female",
+      "speaker_id": "SSB0005"
+    },
+    "zh_female_2": {
+      "key": "zh_female_2",
+      "kind": "speech",
+      "dataset": "AISHELL-3",
+      "utterance_id": "SSB01220090",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Beijing Shell Shell Technology Co., Ltd. (AISHELL-3, OpenSLR SLR93 / HuggingFace AISHELL/AISHELL-3)",
+      "filename": "zh_female_2_SSB01220090.wav",
+      "bytes": 423410,
+      "sha256": "fdb586d8089233ff64a0c49405188faa5d2078c4d65e2342dc63469fc9298ab5",
+      "sample_rate": 44100,
+      "channels": 1,
+      "frames": 211683,
+      "duration_s": 4.8001,
+      "source_url": "https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0122/SSB01220090.wav",
+      "language": "zh",
+      "gender": "female",
+      "speaker_id": "SSB0122"
+    },
+    "en_male_1": {
+      "key": "en_male_1",
+      "kind": "speech",
+      "dataset": "LibriSpeech test-clean (OpenSLR SLR12)",
+      "utterance_id": "1320-122617-0005",
+      "license": "CC-BY-4.0",
+      "license_file": "LICENSE-CC-BY-4.0.txt",
+      "attribution": "Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur (LibriSpeech ASR Corpus, OpenSLR SLR12)",
+      "filename": "en_male_1_1320-122617-0005.flac",
+      "bytes": 90658,
+      "sha256": "4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 70400,
+      "duration_s": 4.4,
+      "source_url": "https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)",
+      "language": "en",
+      "gender": "male",
+      "speaker_id": "1320"
+    },
+    "en_male_2": {
+      "key": "en_male_2",
+      "kind": "speech",
+      "dataset": "LibriSpeech test-clean (OpenSLR SLR12)",
+      "utterance_id": "7176-92135-0041",
+      "license": "CC-BY-4.0",
+      "license_file": "LICENSE-CC-BY-4.0.txt",
+      "attribution": "Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur (LibriSpeech ASR Corpus, OpenSLR SLR12)",
+      "filename": "en_male_2_7176-92135-0041.flac",
+      "bytes": 94711,
+      "sha256": "2265029594cab2a6edcf39451402e34eb2603708b05bd0149a98ac4fa371a32e",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 79040,
+      "duration_s": 4.94,
+      "source_url": "https://www.openslr.org/12 (test-clean/7176/92135/7176-92135-0041.flac)",
+      "language": "en",
+      "gender": "male",
+      "speaker_id": "7176"
+    },
+    "en_female_1": {
+      "key": "en_female_1",
+      "kind": "speech",
+      "dataset": "LibriSpeech test-clean (OpenSLR SLR12)",
+      "utterance_id": "3575-170457-0051",
+      "license": "CC-BY-4.0",
+      "license_file": "LICENSE-CC-BY-4.0.txt",
+      "attribution": "Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur (LibriSpeech ASR Corpus, OpenSLR SLR12)",
+      "filename": "en_female_1_3575-170457-0051.flac",
+      "bytes": 102179,
+      "sha256": "d3c356176722ca068d7bf932fc054316fae97499cc7656cadd84cabdd4e767b5",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 78640,
+      "duration_s": 4.915,
+      "source_url": "https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)",
+      "language": "en",
+      "gender": "female",
+      "speaker_id": "3575"
+    },
+    "en_female_2": {
+      "key": "en_female_2",
+      "kind": "speech",
+      "dataset": "LibriSpeech test-clean (OpenSLR SLR12)",
+      "utterance_id": "1284-1180-0024",
+      "license": "CC-BY-4.0",
+      "license_file": "LICENSE-CC-BY-4.0.txt",
+      "attribution": "Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur (LibriSpeech ASR Corpus, OpenSLR SLR12)",
+      "filename": "en_female_2_1284-1180-0024.flac",
+      "bytes": 99073,
+      "sha256": "919b3d6546b2cacd06beca3c256520e7b8c0bb2817036aa622576fb62dfbf59d",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 84160,
+      "duration_s": 5.26,
+      "source_url": "https://www.openslr.org/12 (test-clean/1284/1180/1284-1180-0024.flac)",
+      "language": "en",
+      "gender": "female",
+      "speaker_id": "1284"
+    },
+    "rir_large_8ch": {
+      "key": "rir_large_8ch",
+      "kind": "rir",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
+      "utterance_id": "RVB2014_type1_rir_largeroom1_far_angla",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "rir_large_8ch_RVB2014_largeroom1_far_angla.wav",
+      "bytes": 256080,
+      "sha256": "1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca",
+      "sample_rate": 16000,
+      "channels": 8,
+      "frames": 16000,
+      "duration_s": 1.0,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_largeroom1_far_angla.wav"
+    },
+    "rir_medium_8ch": {
+      "key": "rir_medium_8ch",
+      "kind": "rir",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
+      "utterance_id": "RVB2014_type1_rir_mediumroom1_far_angla",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "rir_medium_8ch_RVB2014_mediumroom1_far_angla.wav",
+      "bytes": 256080,
+      "sha256": "3418f759b70712ff09a8868e04250e4e5db81bfa78bde1b8487670d55db480e2",
+      "sample_rate": 16000,
+      "channels": 8,
+      "frames": 16000,
+      "duration_s": 1.0,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_mediumroom1_far_angla.wav"
+    },
+    "rir_small_8ch": {
+      "key": "rir_small_8ch",
+      "kind": "rir",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR)",
+      "utterance_id": "RVB2014_type1_rir_smallroom1_near_angla",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "rir_small_8ch_RVB2014_smallroom1_near_angla.wav",
+      "bytes": 256080,
+      "sha256": "234b6432832f85919100c4fdfcd41887cb8f860250117409da42b6062ac70fe9",
+      "sample_rate": 16000,
+      "channels": 8,
+      "frames": 16000,
+      "duration_s": 1.0,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_smallroom1_near_angla.wav"
+    },
+    "noise_room_8ch": {
+      "key": "noise_room_8ch",
+      "kind": "noise",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise)",
+      "utterance_id": "RVB2014_type1_noise_largeroom1_1",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "noise_room_8ch_RVB2014_largeroom1_1.wav",
+      "bytes": 7680080,
+      "sha256": "89b9fbd99dffa6887c246330b704e9bd15182013c3f944e0cc0233a0aedb6395",
+      "sample_rate": 16000,
+      "channels": 8,
+      "frames": 480000,
+      "duration_s": 30.0,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_noise_largeroom1_1.wav"
+    },
+    "noise_mid_steady": {
+      "key": "noise_mid_steady",
+      "kind": "noise",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise)",
+      "utterance_id": "noise-free-sound-0003",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "noise_mid_steady_0003.wav",
+      "bytes": 455590,
+      "sha256": "d0d6eb43054994b91263d8cc5caf277c9622d2903144347e7f7736b3c228711f",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 227773,
+      "duration_s": 14.2358,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0003.wav"
+    },
+    "noise_fan_mech": {
+      "key": "noise_fan_mech",
+      "kind": "noise",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (Pointsource Real Mechanical/Fan Noise)",
+      "utterance_id": "noise-free-sound-0017",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "noise_fan_mech_0017.wav",
+      "bytes": 252118,
+      "sha256": "00846a41a13af09782f74e23d0a282b2a2ce4d8cfad0b2160a726d484d83a358",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 126037,
+      "duration_s": 7.8773,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0017.wav"
+    },
+    "noise_wind_low": {
+      "key": "noise_wind_low",
+      "kind": "noise",
+      "dataset": "OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise)",
+      "utterance_id": "noise-free-sound-0029",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur (OpenSLR SLR28 RIRS_NOISES, Apache-2.0)",
+      "filename": "noise_wind_low_0029.wav",
+      "bytes": 285092,
+      "sha256": "a967efd52a32fca543bbed1a3239e3f0ba5927d10e6c0a4567679ebf4f2b2c55",
+      "sample_rate": 16000,
+      "channels": 1,
+      "frames": 142524,
+      "duration_s": 8.9078,
+      "source_url": "https://openslr.elda.org/resources/28/rirs_noises.zip",
+      "archive_member": "RIRS_NOISES/pointsource_noises/noise-free-sound-0029.wav"
+    },
+    "hrir_000": {
+      "key": "hrir_000",
+      "kind": "hrir",
+      "dataset": "SADIE II Database Subject D2 (KU100 Dummy Head)",
+      "utterance_id": "D2_HRIR_48K_azi_0,0_ele_0,0",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York SADIE II Database, Zenodo 12092466, Apache-2.0)",
+      "filename": "hrir_sadie_d2_azi_000.wav",
+      "bytes": 1580,
+      "sha256": "eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad",
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 256,
+      "duration_s": 0.0053,
+      "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_0,0_ele_0,0.wav"
+    },
+    "hrir_030": {
+      "key": "hrir_030",
+      "kind": "hrir",
+      "dataset": "SADIE II Database Subject D2 (KU100 Dummy Head)",
+      "utterance_id": "D2_HRIR_48K_azi_30,0_ele_0,0",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York SADIE II Database, Zenodo 12092466, Apache-2.0)",
+      "filename": "hrir_sadie_d2_azi_030.wav",
+      "bytes": 1580,
+      "sha256": "fbe6b0600aba0d204c36097a32a7e67dd3a3a70f59c6811423a7bb4180836798",
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 256,
+      "duration_s": 0.0053,
+      "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_30,0_ele_0,0.wav"
+    },
+    "hrir_060": {
+      "key": "hrir_060",
+      "kind": "hrir",
+      "dataset": "SADIE II Database Subject D2 (KU100 Dummy Head)",
+      "utterance_id": "D2_HRIR_48K_azi_60,0_ele_0,0",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York SADIE II Database, Zenodo 12092466, Apache-2.0)",
+      "filename": "hrir_sadie_d2_azi_060.wav",
+      "bytes": 1580,
+      "sha256": "549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe",
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 256,
+      "duration_s": 0.0053,
+      "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_60,0_ele_0,0.wav"
+    },
+    "hrir_300": {
+      "key": "hrir_300",
+      "kind": "hrir",
+      "dataset": "SADIE II Database Subject D2 (KU100 Dummy Head)",
+      "utterance_id": "D2_HRIR_48K_azi_300,0_ele_0,0",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York SADIE II Database, Zenodo 12092466, Apache-2.0)",
+      "filename": "hrir_sadie_d2_azi_300.wav",
+      "bytes": 1580,
+      "sha256": "336266008f061068571225ffd5e60b8d5a6111cea3abdb916b37c93f01bbb41b",
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 256,
+      "duration_s": 0.0053,
+      "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_300,0_ele_0,0.wav"
+    },
+    "hrir_330": {
+      "key": "hrir_330",
+      "kind": "hrir",
+      "dataset": "SADIE II Database Subject D2 (KU100 Dummy Head)",
+      "utterance_id": "D2_HRIR_48K_azi_330,0_ele_0,0",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE-APACHE-2.0.txt",
+      "attribution": "Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York SADIE II Database, Zenodo 12092466, Apache-2.0)",
+      "filename": "hrir_sadie_d2_azi_330.wav",
+      "bytes": 1580,
+      "sha256": "c8d710bb923aaab09264355a960cd055947f9980ae54b6771a9598dd9372454e",
+      "sample_rate": 48000,
+      "channels": 2,
+      "frames": 256,
+      "duration_s": 0.0053,
+      "source_url": "https://zenodo.org/api/records/12092466/files/D2.zip/content",
+      "archive_member": "D2/D2_HRIR_WAV/48K_24bit/azi_330,0_ele_0,0.wav"
+    }
+  },
+  "groups": [
+    {
+      "group": "G01",
+      "chapters": [
+        "00a",
+        "01"
+      ],
+      "title_zh": "多麦相干叠加：对齐降噪 vs 未对齐高频发闷",
+      "title_en": "Coherent 4-Mic Addition: Aligned Denoising vs Unaligned HF Roll-off",
+      "common_export_gain": 0.90379808,
+      "source_keys": [
+        "zh_male_1",
+        "noise_room_8ch",
+        "noise_mid_steady"
+      ],
+      "clip_ids": [
+        "g01_single_mic",
+        "g01_unaligned_4mic",
+        "g01_aligned_4mic"
+      ]
+    },
+    {
+      "group": "G02",
+      "chapters": [
+        "01"
+      ],
+      "title_zh": "双耳听觉线索（请佩戴耳机）：真实 KU100 HRIR 的 ITD / ILD 分解",
+      "title_en": "Binaural Cues (Headphones): ITD / ILD Decomposition of Measured KU100 HRIR",
+      "common_export_gain": 3.00036387,
+      "source_keys": [
+        "en_female_1",
+        "hrir_000",
+        "hrir_300"
+      ],
+      "clip_ids": [
+        "g02_itd_only",
+        "g02_ild_only",
+        "g02_synergy_right",
+        "g02_conflict"
+      ]
+    },
+    {
+      "group": "G03",
+      "chapters": [
+        "02",
+        "03"
+      ],
+      "title_zh": "硬件极性反相灾难与半采样插值失真",
+      "title_en": "Polarity Inversion Disaster & Half-Sample Interpolation Roll-off",
+      "common_export_gain": 1.03994047,
+      "source_keys": [
+        "zh_female_1",
+        "noise_room_8ch"
+      ],
+      "clip_ids": [
+        "g03_polarity_flip_disaster",
+        "g03_polarity_fixed",
+        "g03_half_sample_linear",
+        "g03_half_sample_sinc"
+      ]
+    },
+    {
+      "group": "G04",
+      "chapters": [
+        "04",
+        "05"
+      ],
+      "title_zh": "双人声 4 麦波束形成：DSB / MVDR 与 12° 导向失配目标自消",
+      "title_en": "Dual-Talker 4-Mic Beamforming: DSB, MVDR & 12° Steering-Mismatch Self-Cancellation",
+      "common_export_gain": 0.89353149,
+      "source_keys": [
+        "zh_male_1",
+        "zh_female_1",
+        "noise_room_8ch"
+      ],
+      "clip_ids": [
+        "g04_single_mic",
+        "g04_dsb",
+        "g04_mvdr",
+        "g04_mvdr_mismatch_12deg"
+      ]
+    },
+    {
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "title_zh": "声学回声消除 AEC：双讲冻结、发散啃字、功放削顶与 RES+CNG",
+      "title_en": "Acoustic Echo Cancellation: Double-Talk Freeze, Divergence, Clipping & RES+CNG",
+      "common_export_gain": 0.72390547,
+      "source_keys": [
+        "en_male_1",
+        "zh_female_2",
+        "rir_small_8ch",
+        "noise_room_8ch"
+      ],
+      "clip_ids": [
+        "g05_mic_mixed",
+        "g05_aec_dt_frozen",
+        "g05_aec_unfrozen_diverge",
+        "g05_aec_amp_clipping",
+        "g05_aec_res_hard_gate",
+        "g05_aec_res_cng_smooth"
+      ]
+    },
+    {
+      "group": "G06",
+      "chapters": [
+        "07"
+      ],
+      "title_zh": "盲去混响 WPE（真实大会议室 RIR, T60 = 0.75 s）",
+      "title_en": "Blind Dereverberation with WPE (Real Large Room RIR, T60 = 0.75 s)",
+      "common_export_gain": 0.71217911,
+      "source_keys": [
+        "en_female_2",
+        "rir_large_8ch"
+      ],
+      "clip_ids": [
+        "g06_dry_ref",
+        "g06_reverb_1mic",
+        "g06_wpe_1mic",
+        "g06_wpe_4mic_mimo",
+        "g06_wpe_delta1_damage"
+      ]
+    },
+    {
+      "group": "G07",
+      "chapters": [
+        "08"
+      ],
+      "title_zh": "双人重叠语音分离：掩码 MVDR、频带排列反转与 CSS 块边界咔哒声",
+      "title_en": "Overlapped Speech Separation: Mask-MVDR, Band Permutation Swap & CSS Boundary Clicks",
+      "common_export_gain": 0.85144703,
+      "source_keys": [
+        "zh_male_2",
+        "zh_female_1",
+        "noise_room_8ch"
+      ],
+      "clip_ids": [
+        "g07_overlap_mix",
+        "g07_sep_male_a",
+        "g07_sep_female_b",
+        "g07_perm_inversion",
+        "g07_css_polarity_click"
+      ]
+    },
+    {
+      "group": "G08",
+      "chapters": [
+        "09"
+      ],
+      "title_zh": "移动声源追踪（-48° → +48°）：固定指向漏音 vs Kalman 追踪锁定",
+      "title_en": "Moving-Source Tracking (-48° → +48°): Fixed Beam Loss vs Kalman-Tracked Lock",
+      "common_export_gain": 1.12293765,
+      "source_keys": [
+        "en_male_2",
+        "noise_room_8ch",
+        "noise_mid_steady"
+      ],
+      "clip_ids": [
+        "g08_single_mic_moving",
+        "g08_fixed_beam_0deg",
+        "g08_tracked_kalman_beam"
+      ]
+    },
+    {
+      "group": "G09",
+      "chapters": [
+        "10",
+        "11"
+      ],
+      "title_zh": "实时工程典型故障：音乐噪声、ADC 削波与 100 ppm SRO 漂移",
+      "title_en": "Real-Time Engineering Faults: Musical Noise, ADC Clipping & 100 ppm SRO Drift",
+      "common_export_gain": 0.93232777,
+      "source_keys": [
+        "zh_male_1",
+        "noise_mid_steady"
+      ],
+      "clip_ids": [
+        "g09_clean_ref",
+        "g09_specsub_musical_noise",
+        "g09_adc_clipping",
+        "g09_sro_100ppm_drift",
+        "g09_sro_compensated"
+      ]
+    },
+    {
+      "group": "G10",
+      "chapters": [
+        "12",
+        "13"
+      ],
+      "title_zh": "分布式无线阵列 DANSE：单节点受困机械噪声 vs 3 节点压缩协同",
+      "title_en": "Distributed Wireless Array (DANSE): Single Node vs 3-Node Compressed Cooperation",
+      "common_export_gain": 1.10871441,
+      "source_keys": [
+        "zh_female_1",
+        "noise_fan_mech",
+        "noise_room_8ch"
+      ],
+      "clip_ids": [
+        "g10_node1_raw",
+        "g10_local_node_only",
+        "g10_danse_coop"
+      ]
+    },
+    {
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "title_zh": "空间可穿戴耳塞：双耳坍缩、通透铁桶梳状与强风气骨融合",
+      "title_en": "Spatial Wearable Earbuds: Binaural Collapse, Hear-Through Comb & Air-Bone Wind Fusion",
+      "common_export_gain": 0.9150605,
+      "source_keys": [
+        "en_female_1",
+        "en_male_1",
+        "hrir_030",
+        "hrir_300",
+        "noise_wind_low",
+        "noise_room_8ch"
+      ],
+      "clip_ids": [
+        "g11_bmvdr_collapse",
+        "g11_bmvdr_mix_beta025",
+        "g11_hearthrough_2ms_comb",
+        "g11_hearthrough_01ms_transparent",
+        "g11_wind_outer_mic",
+        "g11_inner_bone_muffled",
+        "g11_air_bone_fusion"
+      ]
+    },
+    {
+      "group": "G12",
+      "chapters": [
+        "15"
+      ],
+      "title_zh": "条件目标提取 TSE：前 1.5 s 沉默防漏与 160 ms 视觉滞后切词首",
+      "title_en": "Conditional TSE: 1.5 s Target Silence Leakage & 160 ms Visual-Lag Onset Clipping",
+      "common_export_gain": 0.71098068,
+      "source_keys": [
+        "zh_male_1",
+        "zh_female_1"
+      ],
+      "clip_ids": [
+        "g12_mix_target_silent_1p5s",
+        "g12_tse_silence_floor_clean",
+        "g12_tse_pure_sisdr_leak",
+        "g12_av_lag_160ms_clipped"
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "id": "g01_single_mic",
+      "group": "G01",
+      "chapters": [
+        "00a",
+        "01"
+      ],
+      "file": "audio/g01_single_mic.wav",
+      "image": "plots/g01_single_mic.webp",
+      "sha256": "fb12ebf9ea30a221aa07d31c0cedece020e5a33d7e6fda0d96712fbc6b4f5d77",
+      "image_sha256": "15e78d425c937eaab324815d74571f8db05c7df40b45d9a310cbba1accfa36c6",
+      "wav_bytes": 115244,
+      "image_bytes": 55724,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.90379808,
+      "rms_dbfs": -16.63,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "单麦原始混合（+2.5 dB）",
+      "title_en": "Single-Mic Raw Mixture (+2.5 dB)",
+      "listen_note_zh": "真实男声叠加真实房间与宽带环境噪声，背景稳态嘶声清晰可闻。",
+      "listen_note_en": "Real Mandarin male voice mixed with real room and steady ambient noise at +2.5 dB SNR.",
+      "metrics": {
+        "snr_db": 2.5,
+        "hf_2_6khz_db": 0.0
+      }
+    },
+    {
+      "id": "g01_unaligned_4mic",
+      "group": "G01",
+      "chapters": [
+        "00a",
+        "01"
+      ],
+      "file": "audio/g01_unaligned_4mic.wav",
+      "image": "plots/g01_unaligned_4mic.webp",
+      "sha256": "cef0ae029ed96e40d1a808e2b9544687348023cd59fd3f7b41831a6816ec3beb",
+      "image_sha256": "09b02c9e4a3d1cdc57665a3960952575beeed59be7cd2be6263d30085fd48fd0",
+      "wav_bytes": 115244,
+      "image_bytes": 46364,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.90379808,
+      "rms_dbfs": -18.4,
+      "peak_dbfs": -3.43,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "未对齐 4 麦直接相加（高频发闷）",
+      "title_en": "Unaligned 4-Mic Sum (Muffled Highs)",
+      "listen_note_zh": "未做时延补偿直接相加：底噪略降，但 48° 斜入射人声在 2–6 kHz 发生相位相消，明显发闷发薄。",
+      "listen_note_en": "Direct summation without delay compensation attenuates 2–6 kHz target speech via destructive phase interference.",
+      "metrics": {
+        "snr_db": 6.63,
+        "hf_2_6khz_db": -12.58
+      }
+    },
+    {
+      "id": "g01_aligned_4mic",
+      "group": "G01",
+      "chapters": [
+        "00a",
+        "01"
+      ],
+      "file": "audio/g01_aligned_4mic.wav",
+      "image": "plots/g01_aligned_4mic.webp",
+      "sha256": "dec25e661e76df110c4bf9554b21bfdc8ff207d98f5cbf3e6fbd4b004a6e2d0f",
+      "image_sha256": "16964f60de6f1c187aac7c262d3f2e93854d27d622dd25d49631b034cbadfdf4",
+      "wav_bytes": 115244,
+      "image_bytes": 51404,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.90379808,
+      "rms_dbfs": -17.86,
+      "peak_dbfs": -1.69,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "精确对齐 4 麦相加（清晰降噪）",
+      "title_en": "Time-Aligned 4-Mic Sum (Clear Denoising)",
+      "listen_note_zh": "补偿每路几何时延后再叠加：人声高频完整保真，非相干环境噪声下降约 5–6 dB。",
+      "listen_note_en": "Delay-and-sum restores flat high-frequency speech timbre while suppressing ambient noise by ~5–6 dB.",
+      "metrics": {
+        "snr_db": 7.32,
+        "hf_2_6khz_db": -0.0
+      }
+    },
+    {
+      "id": "g02_itd_only",
+      "group": "G02",
+      "chapters": [
+        "01"
+      ],
+      "file": "audio/g02_itd_only.wav",
+      "image": "plots/g02_itd_only.webp",
+      "sha256": "8fd60ce610009444229d9a1645328dff7d6c9dc364b98ec2febda968c7445cdf",
+      "image_sha256": "b452a51d9de1b8fd43e52c863e1a14cc5700f40f0a5d2e3813eeed2ad06b1786",
+      "wav_bytes": 230444,
+      "image_bytes": 45944,
+      "fs": 16000,
+      "channels": 2,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 3.00036387,
+      "rms_dbfs": -21.3,
+      "peak_dbfs": -5.21,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "仅双耳时间差 ITD（右耳领先）",
+      "title_en": "ITD Only (Right Ear Leads)",
+      "listen_note_zh": "双耳声级一致，仅保留真实测得的 0.53 ms 右耳领先到达差，声像明显偏右。",
+      "listen_note_en": "Equal ear levels with only the measured 0.53 ms right-ear lead shifts the image rightward.",
+      "metrics": {
+        "itd_ms": 0.526,
+        "ild_r_minus_l_db": 0.0
+      }
+    },
+    {
+      "id": "g02_ild_only",
+      "group": "G02",
+      "chapters": [
+        "01"
+      ],
+      "file": "audio/g02_ild_only.wav",
+      "image": "plots/g02_ild_only.webp",
+      "sha256": "ed13b9c063b5cf3c9f92c78bdf7a70c2ed67c445c55f06f30f522321006f885a",
+      "image_sha256": "7ffedbd59cb8d08c7b213d40b5fcae00d7684cf2c51310b66ba09bdd4022994d",
+      "wav_bytes": 230444,
+      "image_bytes": 50012,
+      "fs": 16000,
+      "channels": 2,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 3.00036387,
+      "rms_dbfs": -19.96,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "仅双耳声级差 ILD（头影高频衰减）",
+      "title_en": "ILD Only (Head-Shadow Attenuation)",
+      "listen_note_zh": "消除到达时间差，仅保留真实人工头阴影造成的右强左弱声级差（尤其高频辅音偏右）。",
+      "listen_note_en": "Zero arrival delay; only the measured head-shadow level difference pulls high-frequency consonants right.",
+      "metrics": {
+        "itd_ms": 0.0,
+        "ild_r_minus_l_db": 5.4
+      }
+    },
+    {
+      "id": "g02_synergy_right",
+      "group": "G02",
+      "chapters": [
+        "01"
+      ],
+      "file": "audio/g02_synergy_right.wav",
+      "image": "plots/g02_synergy_right.webp",
+      "sha256": "c825349d49f8c4b9a7f7a8892109ad412b5c85752027a96b7bcca4258718370e",
+      "image_sha256": "2bc77c9f8e5cc059bde5c539c2264828d3fc1e790786461fed54134cc25aa03d",
+      "wav_bytes": 230444,
+      "image_bytes": 51112,
+      "fs": 16000,
+      "channels": 2,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 3.00036387,
+      "rms_dbfs": -19.97,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "完整真实 HRIR（ITD + ILD 协同右移 60°）",
+      "title_en": "Full Real KU100 HRIR (ITD + ILD Right 60°)",
+      "listen_note_zh": "直接卷积 SADIE II KU100 实测右前方 60° 双耳脉冲响应，声像自然外部化并清晰锁定右侧。",
+      "listen_note_en": "Direct convolution with measured SADIE II KU100 HRIR at 60° right yields a crisp externalized right-side image.",
+      "metrics": {
+        "itd_ms": 0.526,
+        "ild_r_minus_l_db": 5.44
+      }
+    },
+    {
+      "id": "g02_conflict",
+      "group": "G02",
+      "chapters": [
+        "01"
+      ],
+      "file": "audio/g02_conflict.wav",
+      "image": "plots/g02_conflict.webp",
+      "sha256": "0299eabdc11f10855d43dbc57ea18c8612ec4752249565ce98c5d1b4bb5c42ff",
+      "image_sha256": "ddb1bfddcd5885c3e4a1275dd7f18970ee152c33051563ed45f9d44f64fb68b7",
+      "wav_bytes": 230444,
+      "image_bytes": 50192,
+      "fs": 16000,
+      "channels": 2,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 3.00036387,
+      "rms_dbfs": -19.96,
+      "peak_dbfs": -1.28,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "线索冲突（ITD 指向右、ILD 指向左）",
+      "title_en": "Cue Conflict (ITD Right vs ILD Left)",
+      "listen_note_zh": "低频相位到达时间拉向右耳，而高频响度被反转到左耳，佩戴耳机可感知声像拉扯与分裂。",
+      "listen_note_en": "Right-leading ITD opposes left-dominant ILD, creating a split, unstable intracranial localization.",
+      "metrics": {
+        "itd_ms": 0.526,
+        "ild_r_minus_l_db": -5.4
+      }
+    },
+    {
+      "id": "g03_polarity_flip_disaster",
+      "group": "G03",
+      "chapters": [
+        "02",
+        "03"
+      ],
+      "file": "audio/g03_polarity_flip_disaster.wav",
+      "image": "plots/g03_polarity_flip_disaster.webp",
+      "sha256": "0ba1415730a51ed9bd7dec4125f448d4b0fe0031fc7a6ce13e64943422ee9408",
+      "image_sha256": "f791bbf29ddb5857b9b57dbcaeac9ee89fcbf6f1960f93c2e4d5cac650f3b113",
+      "wav_bytes": 115244,
+      "image_bytes": 41824,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.03994047,
+      "rms_dbfs": -48.95,
+      "peak_dbfs": -33.07,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "1 麦极性反相叠加（目标声暴跌）",
+      "title_en": "1-Mic Inverted Polarity Sum (Target Collapse)",
+      "listen_note_zh": "双麦正前方拾音时若 1 路极性接反，直达人声相互抵消暴跌 20 dB 以上，只剩空洞发薄的残余。",
+      "listen_note_en": "A single inverted-polarity channel cancels broadside speech by >20 dB, leaving thin residual leakage.",
+      "metrics": {
+        "level_vs_fixed_db": -32.42
+      }
+    },
+    {
+      "id": "g03_polarity_fixed",
+      "group": "G03",
+      "chapters": [
+        "02",
+        "03"
+      ],
+      "file": "audio/g03_polarity_fixed.wav",
+      "image": "plots/g03_polarity_fixed.webp",
+      "sha256": "050cf09032cc1e8d6b8512ce8b2c6278fb2786e3aae13faa6ed982cb996499ac",
+      "image_sha256": "38bf332e59524127d8f19f105b33d2e5576c89775fc76190a5a500ff5096c406",
+      "wav_bytes": 115244,
+      "image_bytes": 46222,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.03994047,
+      "rms_dbfs": -16.54,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "极性校正后同相叠加（满血恢复）",
+      "title_en": "Polarity Corrected Sum (Restored)",
+      "listen_note_zh": "翻转反相通道符号后同相相加，清晰自然的真实女声立刻完整恢复。",
+      "listen_note_en": "Restoring the inverted sign recovers full-level, natural female speech immediately.",
+      "metrics": {
+        "level_vs_fixed_db": 0.0
+      }
+    },
+    {
+      "id": "g03_half_sample_linear",
+      "group": "G03",
+      "chapters": [
+        "02",
+        "03"
+      ],
+      "file": "audio/g03_half_sample_linear.wav",
+      "image": "plots/g03_half_sample_linear.webp",
+      "sha256": "a9865766a69fa63c2be1aeb50183bf67cb11f868291391d86a6359e0855c4f54",
+      "image_sha256": "0250132dc6079b3466bfb82810bfb9c5442509ee7e8e5fc7219d49aa6ed1382f",
+      "wav_bytes": 115244,
+      "image_bytes": 41850,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.03994047,
+      "rms_dbfs": -16.81,
+      "peak_dbfs": -1.36,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "半采样线性插值（4–7.5 kHz 唇齿音发闷）",
+      "title_en": "Half-Sample Linear Interp (Muffled Sibilants)",
+      "listen_note_zh": "用相邻两点平均实现 0.5 采样延迟相当于低通滤波 cos(πf/fs)，女声高频齿音与空气感明显变暗。",
+      "listen_note_en": "Two-point linear interpolation for a 0.5-sample delay imposes a cos(pi*f/fs) low-pass, dulling 4–7.5 kHz sibilants.",
+      "metrics": {
+        "hf_4_7p5khz_db": -6.35
+      }
+    },
+    {
+      "id": "g03_half_sample_sinc",
+      "group": "G03",
+      "chapters": [
+        "02",
+        "03"
+      ],
+      "file": "audio/g03_half_sample_sinc.wav",
+      "image": "plots/g03_half_sample_sinc.webp",
+      "sha256": "ffff930f8de47c3f0ab1f77a417a9efa13a38ae22cccf8ced0c8e4f76f63e8d1",
+      "image_sha256": "c6b47cdfb2ce5881ede3e0c1f80fda1d052ca50b39f243073c56b32a3badca36",
+      "wav_bytes": 115244,
+      "image_bytes": 45134,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.03994047,
+      "rms_dbfs": -16.74,
+      "peak_dbfs": -1.2,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "加窗 Sinc 分数时延（全频段清脆透明）",
+      "title_en": "Windowed-Sinc Fractional Delay (Transparent)",
+      "listen_note_zh": "采用 31 抽头加窗 Sinc 滤波器实现同样 0.5 采样延迟，全频带幅度平坦，高频齿音清脆如初。",
+      "listen_note_en": "A 31-tap windowed-sinc kernel delivers the same 0.5-sample delay with flat magnitude up to Nyquist.",
+      "metrics": {
+        "hf_4_7p5khz_db": -0.03
+      }
+    },
+    {
+      "id": "g04_single_mic",
+      "group": "G04",
+      "chapters": [
+        "04",
+        "05"
+      ],
+      "file": "audio/g04_single_mic.wav",
+      "image": "plots/g04_single_mic.webp",
+      "sha256": "dae2d5c9d1c577f925cc7d8e314d60a9debbd7f029e52e14f255a5010bff207f",
+      "image_sha256": "d61c3a713160ba5dfa0d5b2c64fcc70c5991423199c47b42bd6ed0490d6e2f97",
+      "wav_bytes": 115244,
+      "image_bytes": 53618,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.89353149,
+      "rms_dbfs": -16.05,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "单麦混合（0° 男声 + 55° 女声干扰）",
+      "title_en": "Single-Mic Mix (0° Male + 55° Female Interferer)",
+      "listen_note_zh": "目标男声与侧向 55° 干扰女声等响重叠（SIR ≈ 0 dB），难以专注听清男声。",
+      "listen_note_en": "Target male speech (0°) and interfering female speech (+55°) overlap at ~0 dB SIR.",
+      "metrics": {
+        "sinr_db": -0.04,
+        "target_gain_db": 0.0
+      }
+    },
+    {
+      "id": "g04_dsb",
+      "group": "G04",
+      "chapters": [
+        "04",
+        "05"
+      ],
+      "file": "audio/g04_dsb.wav",
+      "image": "plots/g04_dsb.webp",
+      "sha256": "2382caa6bdc376a1b0b4f8b652ceaf7215add56dc93c0456f1f34978af2a20b8",
+      "image_sha256": "277c5470bae94165eb8e045455861547cb624e89846cbb64decc0aaa7cf809bd",
+      "wav_bytes": 115244,
+      "image_bytes": 49626,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.89353149,
+      "rms_dbfs": -16.44,
+      "peak_dbfs": -1.03,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "4 麦延迟求和 DSB（干扰略减）",
+      "title_en": "4-Mic Delay-and-Sum (Moderate Suppression)",
+      "listen_note_zh": "主瓣对准 0°，但 4 麦 DSB 旁瓣较宽，55° 方向女声干扰仍清晰残留。",
+      "listen_note_en": "Broad DSB sidelobes attenuate the +55° female interferer only moderately.",
+      "metrics": {
+        "sinr_db": 0.77,
+        "target_gain_db": 0.0
+      }
+    },
+    {
+      "id": "g04_mvdr",
+      "group": "G04",
+      "chapters": [
+        "04",
+        "05"
+      ],
+      "file": "audio/g04_mvdr.wav",
+      "image": "plots/g04_mvdr.webp",
+      "sha256": "684609b01e9f11fefafabcff97dbf3341b0d8aaf61832a511653251989bfa459",
+      "image_sha256": "1c8d8027b06e81bd5761c7f0c3f13575e52ec7191808b6ddf97883f52b958af5",
+      "wav_bytes": 115244,
+      "image_bytes": 44584,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.89353149,
+      "rms_dbfs": -19.03,
+      "peak_dbfs": -2.37,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "4 麦精准 MVDR（深零陷净除干扰）",
+      "title_en": "4-Mic Exact MVDR (Deep Null on Interferer)",
+      "listen_note_zh": "自适应权重在 55° 精准挖出深零陷，女声干扰被强力压低，目标男声干净浮现。",
+      "listen_note_en": "Adaptive MVDR places a deep spatial null at +55°, isolating the target male voice cleanly.",
+      "metrics": {
+        "sinr_db": 26.18,
+        "target_gain_db": 0.0
+      }
+    },
+    {
+      "id": "g04_mvdr_mismatch_12deg",
+      "group": "G04",
+      "chapters": [
+        "04",
+        "05"
+      ],
+      "file": "audio/g04_mvdr_mismatch_12deg.wav",
+      "image": "plots/g04_mvdr_mismatch_12deg.webp",
+      "sha256": "f3d9c6c4c5d4342a78892cfe32c47ccd138e934b8875931b300cc42b35c800ec",
+      "image_sha256": "14956125e4ae229b9e4c14b7c7151e7f25be87c5672840dd2711d699fadd18fb",
+      "wav_bytes": 115244,
+      "image_bytes": 24780,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.89353149,
+      "rms_dbfs": -24.16,
+      "peak_dbfs": -7.07,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "导向失配 12° 的 MPDR/MVDR（目标自消灾难）",
+      "title_en": "12° Mismatched MPDR/MVDR (Target Self-Cancellation)",
+      "listen_note_zh": "导向矢量偏离真实方向 12° 且加载极小，自适应器把 0° 目标男声误当干扰压制，男声严重凹陷发虚。",
+      "listen_note_en": "A 12° steering error with tiny diagonal loading makes MPDR treat the 0° target as interference and cancel it.",
+      "metrics": {
+        "sinr_db": 6.54,
+        "target_gain_db": -5.92
+      }
+    },
+    {
+      "id": "g05_mic_mixed",
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "file": "audio/g05_mic_mixed.wav",
+      "image": "plots/g05_mic_mixed.webp",
+      "sha256": "3a0015fd62f35c6688c34ceb02ca72add0f718586226f4d4f0bf1b8e05d54ba4",
+      "image_sha256": "3d80f63940773664e85a8a209f1d708290a69a8194269b19bb33c7b55267478f",
+      "wav_bytes": 128044,
+      "image_bytes": 48650,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.72390547,
+      "rms_dbfs": -21.33,
+      "peak_dbfs": -4.21,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 1.45,
+          "end_s": 3.15,
+          "color": "#237263",
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
+        }
+      ],
+      "title_zh": "麦克风原始混合（远端回声 + 中段近端双讲）",
+      "title_en": "Microphone Mixture (Far-End Echo + Mid Double-Talk)",
+      "listen_note_zh": "全程含经真实小房间 RIR 传播的远端英文男声回声，1.45–3.15 s 叠加近端中文女声双讲。",
+      "listen_note_en": "Far-end English male echo through a real room RIR throughout, with near-end Mandarin female double-talk at 1.45–3.15 s.",
+      "metrics": {
+        "erle_pre_dt_db": 0.0,
+        "erle_post_dt_db": 0.0
+      }
+    },
+    {
+      "id": "g05_aec_dt_frozen",
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "file": "audio/g05_aec_dt_frozen.wav",
+      "image": "plots/g05_aec_dt_frozen.webp",
+      "sha256": "403cfa2fefcc448dbe33d851b22d94b0555a98b19289345edaecf5f7979c47f0",
+      "image_sha256": "d35c7ab5a1e8cf450d526f6d73278d913d4e588282a0b9af3b6a85d3985b95df",
+      "wav_bytes": 128044,
+      "image_bytes": 43060,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.72390547,
+      "rms_dbfs": -22.55,
+      "peak_dbfs": -4.23,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 1.45,
+          "end_s": 3.15,
+          "color": "#237263",
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
+        }
+      ],
+      "title_zh": "双讲冻结 NLMS 干净输出",
+      "title_en": "Double-Talk Frozen NLMS (Clean Output)",
+      "listen_note_zh": "前段快速收敛消去远端回声，1.45–3.15 s 冻结权重无损放行近端女声，后段继续干净消回声。",
+      "listen_note_en": "Converges rapidly, freezes weights during 1.45–3.15 s to preserve near-end speech, and keeps post-DT echo cancelled.",
+      "metrics": {
+        "erle_pre_dt_db": 9.23,
+        "erle_post_dt_db": 10.66
+      }
+    },
+    {
+      "id": "g05_aec_unfrozen_diverge",
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "file": "audio/g05_aec_unfrozen_diverge.wav",
+      "image": "plots/g05_aec_unfrozen_diverge.webp",
+      "sha256": "a7a01432bef624d201714ef1dd1cb4cc1e6123fe19c87b0b55db67930532178f",
+      "image_sha256": "f3583d1e8c876ac6bda9a4937f2dc00fe57b854aac8a47d9fbf856da7a36e26d",
+      "wav_bytes": 128044,
+      "image_bytes": 46626,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.72390547,
+      "rms_dbfs": -12.87,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 1.45,
+          "end_s": 3.15,
+          "color": "#237263",
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
+        }
+      ],
+      "title_zh": "未冻结双讲（滤波器发散啃字 + 后段漏回声）",
+      "title_en": "Unfrozen Double-Talk (Divergence & Echo Leak)",
+      "listen_note_zh": "双讲期间未冻结更新，近端女声把滤波器系数冲散，导致双讲后 3.2 s 起远端回声猛烈回涌。",
+      "listen_note_en": "Updating during double-talk corrupts filter weights, causing near-end distortion and severe post-DT echo resurgence.",
+      "metrics": {
+        "erle_pre_dt_db": 8.22,
+        "erle_post_dt_db": -14.43
+      }
+    },
+    {
+      "id": "g05_aec_amp_clipping",
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "file": "audio/g05_aec_amp_clipping.wav",
+      "image": "plots/g05_aec_amp_clipping.webp",
+      "sha256": "df3a28d5b072dc9f7cc8f3466c025f00dcb8e97f44dcb3cf7242ef6b6ab1698f",
+      "image_sha256": "1eb921b96d2d15b9c2770b44063b1bbf87c982faa6acdfe41d66880bf39ee894",
+      "wav_bytes": 128044,
+      "image_bytes": 49678,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.72390547,
+      "rms_dbfs": -22.44,
+      "peak_dbfs": -4.22,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 1.45,
+          "end_s": 3.15,
+          "color": "#237263",
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
+        }
+      ],
+      "title_zh": "功放削顶非线性（线性 AEC 漏出嘶哑谐波残余）",
+      "title_en": "Amplifier Clipping (Nonlinear Harmonic Residual)",
+      "listen_note_zh": "扬声器功放削顶引入奇次谐波，线性 NLMS 无法拟合，0–1.45 s 与 3.2–4.0 s 清晰漏出失真回声。",
+      "listen_note_en": "Loudspeaker amplifier clipping generates nonlinear harmonics that linear NLMS cannot cancel.",
+      "metrics": {
+        "erle_pre_dt_db": 4.58,
+        "erle_post_dt_db": 7.89
+      }
+    },
+    {
+      "id": "g05_aec_res_hard_gate",
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "file": "audio/g05_aec_res_hard_gate.wav",
+      "image": "plots/g05_aec_res_hard_gate.webp",
+      "sha256": "31afabf926b4c98baf9f7989cba18fb135b084a51f0e4b92599bf9a938da12dd",
+      "image_sha256": "c80d9bdf0c608c5e4270fed14ed3af1b2580a5249f4ea9bed00a570d840e13a1",
+      "wav_bytes": 128044,
+      "image_bytes": 30884,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.72390547,
+      "rms_dbfs": -22.61,
+      "peak_dbfs": -4.22,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 1.45,
+          "end_s": 3.15,
+          "color": "#237263",
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
+        }
+      ],
+      "title_zh": "硬门控 RES（无 CNG，明显真空抽吸感）",
+      "title_en": "Hard-Gate RES (No CNG, Pumping Artifacts)",
+      "listen_note_zh": "单讲段被硬开关一刀切成绝对死寂，1.45 s 双讲切换瞬间底噪突兀跳起，呼吸抽吸感强烈。",
+      "listen_note_en": "Hard gating slams single-talk segments to digital silence, producing abrupt noise-floor pumping at speech transitions.",
+      "metrics": {
+        "erle_pre_dt_db": 21.06,
+        "erle_post_dt_db": 25.8
+      }
+    },
+    {
+      "id": "g05_aec_res_cng_smooth",
+      "group": "G05",
+      "chapters": [
+        "06"
+      ],
+      "file": "audio/g05_aec_res_cng_smooth.wav",
+      "image": "plots/g05_aec_res_cng_smooth.webp",
+      "sha256": "657ba2f7924ad2dd66498712cb482602a4bc78236e0d7722732050fd8dfb805b",
+      "image_sha256": "2d420efef8af4b83159681558d441109f4d511ce31ae90d069facd02b4f30dca",
+      "wav_bytes": 128044,
+      "image_bytes": 41484,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.72390547,
+      "rms_dbfs": -22.6,
+      "peak_dbfs": -4.22,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 1.45,
+          "end_s": 3.15,
+          "color": "#237263",
+          "label_zh": "双讲段",
+          "label_en": "Double-talk"
+        }
+      ],
+      "title_zh": "平滑 RES + 舒适噪声 CNG（自然过渡）",
+      "title_en": "Smooth RES + Comfort Noise CNG (Natural)",
+      "listen_note_zh": "温和频域残余抑制配合同谱舒适噪声填充，既消去非线性回声残余，又彻底消除死寂抽吸感。",
+      "listen_note_en": "Gentle frequency-domain RES paired with spectrally matched CNG removes residual echo without unnatural dropouts.",
+      "metrics": {
+        "erle_pre_dt_db": 17.19,
+        "erle_post_dt_db": 18.93
+      }
+    },
+    {
+      "id": "g06_dry_ref",
+      "group": "G06",
+      "chapters": [
+        "07"
+      ],
+      "file": "audio/g06_dry_ref.wav",
+      "image": "plots/g06_dry_ref.webp",
+      "sha256": "32b2dae940483b768606f1d2fdfc16de392eb9af3940137026219f82247a128c",
+      "image_sha256": "30db400a65ce92f85dd8eb96d57136c08a7d5f76b0e355cb6c006b0b43858b88",
+      "wav_bytes": 115244,
+      "image_bytes": 49246,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.71217911,
+      "rms_dbfs": -20.03,
+      "peak_dbfs": -4.31,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "干声参考（无混响）",
+      "title_en": "Dry Speech Reference (Anechoic)",
+      "listen_note_zh": "未加房间混响的真实英文女声干声，咬字清脆、停顿处干净利落。",
+      "listen_note_en": "Original dry female speech with crisp articulation and clean inter-word pauses.",
+      "metrics": {
+        "si_sdr_vs_dry_db": 99.0,
+        "rir_t60_s": 0.746
+      }
+    },
+    {
+      "id": "g06_reverb_1mic",
+      "group": "G06",
+      "chapters": [
+        "07"
+      ],
+      "file": "audio/g06_reverb_1mic.wav",
+      "image": "plots/g06_reverb_1mic.webp",
+      "sha256": "525f891257806937a0b6c68fbff79e08f53231341bddc02f7e71ab5f9882da8a",
+      "image_sha256": "c512de64e32db14ad4ea6f82076b8a4d90ee834a16bfb6a09b891ef180b6b4bc",
+      "wav_bytes": 115244,
+      "image_bytes": 50028,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.71217911,
+      "rms_dbfs": -18.09,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "真实大会议室单麦混响（T60 = 0.75 s）",
+      "title_en": "Real Large-Room 1-Mic Reverb (T60 = 0.75 s)",
+      "listen_note_zh": "经真实 REVERB 2014 大会议室 RIR 卷积后拖尾浓重，字与字之间被晚期混响糊成一片。",
+      "listen_note_en": "Convolved with the real REVERB 2014 large-room RIR (T60 = 0.75 s); late reflections smear syllable tails.",
+      "metrics": {
+        "si_sdr_vs_dry_db": -17.14,
+        "rir_t60_s": 0.746
+      }
+    },
+    {
+      "id": "g06_wpe_1mic",
+      "group": "G06",
+      "chapters": [
+        "07"
+      ],
+      "file": "audio/g06_wpe_1mic.wav",
+      "image": "plots/g06_wpe_1mic.webp",
+      "sha256": "3029f5af7e32c9c501763614e4e74d4a01fee0538e3dcc9281361e5a3005f7f9",
+      "image_sha256": "6edb6e9a55b321942f3b2fc0d1e3857d22d996e7e9b5eae65d1744ba235b9d10",
+      "wav_bytes": 115244,
+      "image_bytes": 50702,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.71217911,
+      "rms_dbfs": -19.29,
+      "peak_dbfs": -2.46,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "单麦离线 WPE（Δ = 3 帧保护）",
+      "title_en": "Single-Mic Offline WPE (Δ = 3 frames)",
+      "listen_note_zh": "24 ms 保护间隔保留直达与早期反射，有效削减晚期拖尾，语谱图停顿处明显变黑变净。",
+      "listen_note_en": "24 ms prediction delay preserves direct/early speech while cutting late reverberation tails.",
+      "metrics": {
+        "si_sdr_vs_dry_db": -16.0,
+        "delay_frames": 3
+      }
+    },
+    {
+      "id": "g06_wpe_4mic_mimo",
+      "group": "G06",
+      "chapters": [
+        "07"
+      ],
+      "file": "audio/g06_wpe_4mic_mimo.wav",
+      "image": "plots/g06_wpe_4mic_mimo.webp",
+      "sha256": "8dd91820a4bfe9917d9c2d8cd284225b86181f5ab8fb0c7555565ecf0514a48b",
+      "image_sha256": "902c5b0279f46c6e76e37be495d280fd3c022f84fdc764c4f035a6b661642c64",
+      "wav_bytes": 115244,
+      "image_bytes": 48290,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.71217911,
+      "rms_dbfs": -22.89,
+      "peak_dbfs": -6.5,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "4 麦 MIMO-WPE（多通道协同去混响）",
+      "title_en": "4-Mic MIMO-WPE (Multichannel Joint Dereverb)",
+      "listen_note_zh": "联合 4 个空间麦克风通道预测晚期混响，比单麦 WPE 拖尾压制更深、音色更饱满贴近干声。",
+      "listen_note_en": "Joint 4-channel late-tail prediction yields deeper dereverberation and fuller voice timbre than 1-mic WPE.",
+      "metrics": {
+        "si_sdr_vs_dry_db": -12.67,
+        "delay_frames": 3
+      }
+    },
+    {
+      "id": "g06_wpe_delta1_damage",
+      "group": "G06",
+      "chapters": [
+        "07"
+      ],
+      "file": "audio/g06_wpe_delta1_damage.wav",
+      "image": "plots/g06_wpe_delta1_damage.webp",
+      "sha256": "7cfeeef77021bc9ffaf6d3a5abb134ed60e68be3ef6b81133338f488d5049cdf",
+      "image_sha256": "551817aa4842c058a0c9e85b96e3fed63cfa0a55272db0788aa1c849ce4b5eb7",
+      "wav_bytes": 115244,
+      "image_bytes": 46900,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.71217911,
+      "rms_dbfs": -25.5,
+      "peak_dbfs": -8.74,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "保护间隔 Δ = 1 过小（元音被预测掏空损伤）",
+      "title_en": "Too-Small Delay Δ = 1 (Vowel Hollowing Damage)",
+      "listen_note_zh": "保护间隔缩至仅 8 ms，线性预测把元音自身的短时基音相关性一并减掉，声音发干发瘪。",
+      "listen_note_en": "An 8 ms prediction delay predicts away short-time vowel/pitch correlation, thinning and hollowing the voice.",
+      "metrics": {
+        "si_sdr_vs_dry_db": -18.62,
+        "delay_frames": 1
+      }
+    },
+    {
+      "id": "g07_overlap_mix",
+      "group": "G07",
+      "chapters": [
+        "08"
+      ],
+      "file": "audio/g07_overlap_mix.wav",
+      "image": "plots/g07_overlap_mix.webp",
+      "sha256": "b984c02704c4c4390e90ff18ce2b772f5593fc35b4f7204cf84f784c44384a6f",
+      "image_sha256": "ce121b7f07029bc86361cba1f4d8fa8f2e5b058209f8f10eb0cf92cccb7cd665",
+      "wav_bytes": 115244,
+      "image_bytes": 55384,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.85144703,
+      "rms_dbfs": -16.45,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "男女双人重叠混合（-38° 男 + +42° 女）",
+      "title_en": "Male + Female Overlapping Mix",
+      "listen_note_zh": "真实中文男声与女声全程同时说话，几乎完全重叠交织。",
+      "listen_note_en": "Real Mandarin male (-38°) and female (+42°) speakers talk simultaneously throughout.",
+      "metrics": {
+        "si_sdr_male_db": -0.02,
+        "si_sdr_female_db": -0.02
+      }
+    },
+    {
+      "id": "g07_sep_male_a",
+      "group": "G07",
+      "chapters": [
+        "08"
+      ],
+      "file": "audio/g07_sep_male_a.wav",
+      "image": "plots/g07_sep_male_a.webp",
+      "sha256": "c60523200b78e46a5a28c50b8e7af62382e7537d1503f81071bd08d65cbdc74b",
+      "image_sha256": "908974e9ea82d697f833a17051bbb4607f35a8b40adf5090b66372e88295c65c",
+      "wav_bytes": 115244,
+      "image_bytes": 49962,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.85144703,
+      "rms_dbfs": -18.52,
+      "peak_dbfs": -1.32,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "掩码 MVDR 分离输出：男声 A",
+      "title_en": "Mask-MVDR Separated Output: Male A",
+      "listen_note_zh": "利用空间协方差零陷分离出左侧男声，右侧女声被深度抑制。",
+      "listen_note_en": "Spatial mask-MVDR isolates the male voice while nulling the overlapping female speaker.",
+      "metrics": {
+        "si_sdr_male_db": 13.21
+      }
+    },
+    {
+      "id": "g07_sep_female_b",
+      "group": "G07",
+      "chapters": [
+        "08"
+      ],
+      "file": "audio/g07_sep_female_b.wav",
+      "image": "plots/g07_sep_female_b.webp",
+      "sha256": "3038b0265cf7ae36faf0178680382cb26a743bb34716ecbb0b4ae6cb1cc07aee",
+      "image_sha256": "0e01e8e8f91cd010ab0e6d38b39aca56a66379c5254b73e789ffee70e79e5763",
+      "wav_bytes": 115244,
+      "image_bytes": 45938,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.85144703,
+      "rms_dbfs": -18.74,
+      "peak_dbfs": -3.58,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "掩码 MVDR 分离输出：女声 B",
+      "title_en": "Mask-MVDR Separated Output: Female B",
+      "listen_note_zh": "同一混合输入切换掩码角色后分离出右侧女声，男声被压低。",
+      "listen_note_en": "Swapping target/interference masks extracts the female speaker cleanly from the same mix.",
+      "metrics": {
+        "si_sdr_female_db": 17.27
+      }
+    },
+    {
+      "id": "g07_perm_inversion",
+      "group": "G07",
+      "chapters": [
+        "08"
+      ],
+      "file": "audio/g07_perm_inversion.wav",
+      "image": "plots/g07_perm_inversion.webp",
+      "sha256": "60876e08cce17abd8f0dd459e5527be0dac8fc40c9635dd86fccff641629f54f",
+      "image_sha256": "16d24272ac27d9b17e650b9c4329dc82955222536b95ef0d3e2331052086c6cc",
+      "wav_bytes": 115244,
+      "image_bytes": 48362,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.85144703,
+      "rms_dbfs": -18.95,
+      "peak_dbfs": -4.66,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "高低频排列反转（<1.2 kHz 男声 + ≥1.2 kHz 女声）",
+      "title_en": "Frequency Permutation Inversion (<1.2 kHz Male / ≥1.2 kHz Female)",
+      "listen_note_zh": "盲分离频点排列未对齐时，低频是男声基音、高频却串台成女声齿音，听感诡异撕裂。",
+      "listen_note_en": "Unaligned frequency permutation stitches male fundamentals below 1.2 kHz to female harmonics above 1.2 kHz.",
+      "metrics": {
+        "crossover_hz": 1200.0,
+        "si_sdr_male_db": 5.58
+      }
+    },
+    {
+      "id": "g07_css_polarity_click",
+      "group": "G07",
+      "chapters": [
+        "08"
+      ],
+      "file": "audio/g07_css_polarity_click.wav",
+      "image": "plots/g07_css_polarity_click.webp",
+      "sha256": "8e299fd1576dd79a975e6068ed307ab466c3c70e6a66ce4e10053d3534f85b94",
+      "image_sha256": "fce543f6cd78cb0c75fb1065e9f7d856ec6b69638325f648cfe7d495df67d755",
+      "wav_bytes": 115244,
+      "image_bytes": 52154,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.85144703,
+      "rms_dbfs": -18.52,
+      "peak_dbfs": -1.32,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.58,
+          "end_s": 0.62,
+          "color": "#B84A2E"
+        },
+        {
+          "start_s": 1.18,
+          "end_s": 1.22,
+          "color": "#B84A2E"
+        },
+        {
+          "start_s": 1.78,
+          "end_s": 1.82,
+          "color": "#B84A2E"
+        },
+        {
+          "start_s": 2.38,
+          "end_s": 2.42,
+          "color": "#B84A2E"
+        },
+        {
+          "start_s": 2.98,
+          "end_s": 3.02,
+          "color": "#B84A2E"
+        }
+      ],
+      "title_zh": "CSS 块边界极性跳变（每 0.6 s 咔哒冲击）",
+      "title_en": "CSS Block-Boundary Polarity Flip (0.6 s Clicks)",
+      "listen_note_zh": "连续语音分离每 0.6 s 窗口输出若未统一相位极性，拼接处波形突跳产生清晰可闻的“咔哒”声。",
+      "listen_note_en": "Unaligned polarity across 0.6 s CSS blocks creates sharp waveform discontinuities and audible boundary clicks.",
+      "metrics": {
+        "block_duration_s": 0.6,
+        "boundary_count": 5
+      }
+    },
+    {
+      "id": "g08_single_mic_moving",
+      "group": "G08",
+      "chapters": [
+        "09"
+      ],
+      "file": "audio/g08_single_mic_moving.wav",
+      "image": "plots/g08_single_mic_moving.webp",
+      "sha256": "a48415dca92eb88748133ed95731e32b976006f0785972691a757337b238af26",
+      "image_sha256": "66d59d1a67b5b6149f92d416c267e9cbb942f5fdce6ae7c86b425f11862e7265",
+      "wav_bytes": 128044,
+      "image_bytes": 59624,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 1.12293765,
+      "rms_dbfs": -15.11,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "单麦移动人声 + 环境噪声",
+      "title_en": "Single-Mic Moving Talker + Noise",
+      "listen_note_zh": "真实英文男声在 4 秒内从左前方 -48° 匀速走到右前方 +48°，背景噪声明显。",
+      "listen_note_en": "Real English male talker moves linearly from -48° to +48° over 4 s in real ambient noise.",
+      "metrics": {
+        "snr_db": 2.0
+      }
+    },
+    {
+      "id": "g08_fixed_beam_0deg",
+      "group": "G08",
+      "chapters": [
+        "09"
+      ],
+      "file": "audio/g08_fixed_beam_0deg.wav",
+      "image": "plots/g08_fixed_beam_0deg.webp",
+      "sha256": "dd880079a5d624b001d3b970aac0cc0aa5a2bdc43bcebf85cfc762cf3b141f01",
+      "image_sha256": "9280a84ca0f49b012cf9a115bf221cd5550d041da16e854c030992edbea6a045",
+      "wav_bytes": 128044,
+      "image_bytes": 46848,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 1.12293765,
+      "rms_dbfs": -17.37,
+      "peak_dbfs": -2.66,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.1,
+          "color": "#B84A2E"
+        },
+        {
+          "start_s": 2.9,
+          "end_s": 4.0,
+          "color": "#B84A2E"
+        }
+      ],
+      "title_zh": "固定指向 0° 波束（首尾偏轴严重漏音发闷）",
+      "title_en": "Fixed 0° Beamformer (Severe Off-Axis Drop)",
+      "listen_note_zh": "仅中段 1.5–2.5 s 经过正前方时清晰，首尾偏离主瓣区人声高频和音量明显衰落。",
+      "listen_note_en": "Clear only while crossing broadside near 2 s; off-axis start and end segments drop sharply in level and highs.",
+      "metrics": {
+        "snr_db": 10.97,
+        "off_axis_target_db": -1.01
+      }
+    },
+    {
+      "id": "g08_tracked_kalman_beam",
+      "group": "G08",
+      "chapters": [
+        "09"
+      ],
+      "file": "audio/g08_tracked_kalman_beam.wav",
+      "image": "plots/g08_tracked_kalman_beam.webp",
+      "sha256": "5407510f266c8bfa4f7e7c4f98b39ed7a3edb4765d4b8e8728b80b73c9b7326c",
+      "image_sha256": "3765d3472e7bcb149767b95d5d0170f0d2b65d5b20f2ba0d8762cfb0e830942e",
+      "wav_bytes": 128044,
+      "image_bytes": 51244,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 1.12293765,
+      "rms_dbfs": -16.98,
+      "peak_dbfs": -2.24,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.1,
+          "color": "#B84A2E"
+        },
+        {
+          "start_s": 2.9,
+          "end_s": 4.0,
+          "color": "#B84A2E"
+        }
+      ],
+      "title_zh": "GCC-PHAT + Kalman 追踪锁定波束（全程清晰平稳）",
+      "title_en": "GCC-PHAT + Kalman Tracked Beam (Locked Throughout)",
+      "listen_note_zh": "Kalman 追踪器实时更新波束指向（均方根跟踪误差 6.1°），4 秒全程人声明亮稳健。",
+      "listen_note_en": "Kalman tracking steers the beam continuously (RMSE 6.1°), keeping speech bright and steady end-to-end.",
+      "metrics": {
+        "snr_db": 11.42,
+        "off_axis_target_db": -0.14,
+        "tracking_rmse_deg": 6.09
+      }
+    },
+    {
+      "id": "g09_clean_ref",
+      "group": "G09",
+      "chapters": [
+        "10",
+        "11"
+      ],
+      "file": "audio/g09_clean_ref.wav",
+      "image": "plots/g09_clean_ref.webp",
+      "sha256": "51ad39b7c644bd2ff3175b821348117f3d0c21049d431c683c87610e1a70980d",
+      "image_sha256": "49dfc022a25c20eb88a1137b3efc29e0dcb094f2a93264596049391e8e6c7221",
+      "wav_bytes": 115244,
+      "image_bytes": 45960,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.93232777,
+      "rms_dbfs": -17.69,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "干净真实人声参考",
+      "title_en": "Clean Speech Reference",
+      "listen_note_zh": "未受工程链路失真污染的原始男声，用作下面四种故障听诊的基准参照。",
+      "listen_note_en": "Undistorted Mandarin male speech serving as reference for the four pipeline faults below.",
+      "metrics": {
+        "si_sdr_db": 99.0
+      }
+    },
+    {
+      "id": "g09_specsub_musical_noise",
+      "group": "G09",
+      "chapters": [
+        "10",
+        "11"
+      ],
+      "file": "audio/g09_specsub_musical_noise.wav",
+      "image": "plots/g09_specsub_musical_noise.webp",
+      "sha256": "d34ed75f30fe6ca577e21dc505d855be1a98052a5a42e87a7b293e1cb4486215",
+      "image_sha256": "3cb1e6b93e39fe38b8b70a021666075034def73aa5d53aada248f0ca40e0aed0",
+      "wav_bytes": 115244,
+      "image_bytes": 54904,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.93232777,
+      "rms_dbfs": -16.67,
+      "peak_dbfs": -1.44,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "过减谱减法（水滴状音乐噪声）",
+      "title_en": "Over-Subtracted Spectral Subtraction (Musical Noise)",
+      "listen_note_zh": "对含噪人声施以 α=2.6 谱减法，背景出现随机闪烁的孤立“叮咚/水滴”状短促音调（语谱图可见孤立亮点）。",
+      "listen_note_en": "Aggressive spectral subtraction (alpha=2.6) leaves random isolated tonal 'water-drop' blips across the spectrogram.",
+      "metrics": {
+        "oversubtraction": 2.6,
+        "si_sdr_db": 4.44
+      }
+    },
+    {
+      "id": "g09_adc_clipping",
+      "group": "G09",
+      "chapters": [
+        "10",
+        "11"
+      ],
+      "file": "audio/g09_adc_clipping.wav",
+      "image": "plots/g09_adc_clipping.webp",
+      "sha256": "951e11bd53330e8d6660ea059e148d0fc8d8dc6bad9a0c10b159a2d9426cad7a",
+      "image_sha256": "a7a9757573a54dfe1ec8eb8be519bb35666e982d45867f4d704ce2bbc9a443d9",
+      "wav_bytes": 115244,
+      "image_bytes": 47762,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.93232777,
+      "rms_dbfs": -17.69,
+      "peak_dbfs": -15.99,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "ADC 前置过载削波（刺耳破音与奇次谐波）",
+      "title_en": "ADC Front-End Clipping (Harsh Harmonic Distortion)",
+      "listen_note_zh": "波形顶部被削成平顶，语谱图高频段炸出成片垂直谐波毛刺，人声粗糙破音。",
+      "listen_note_en": "Flat-topped waveform clipping sprays dense vertical harmonic distortion bands across high frequencies.",
+      "metrics": {
+        "si_sdr_db": 2.02
+      }
+    },
+    {
+      "id": "g09_sro_100ppm_drift",
+      "group": "G09",
+      "chapters": [
+        "10",
+        "11"
+      ],
+      "file": "audio/g09_sro_100ppm_drift.wav",
+      "image": "plots/g09_sro_100ppm_drift.webp",
+      "sha256": "ea63c94be745c8e38d1173b9f8b0e06f0d18d09495b1dcbf187e94a60dc3673e",
+      "image_sha256": "9bfa46abbf124c52171fc7667851ee895eb93ffb24568c1b9ea58c4bb6dc1eb5",
+      "wav_bytes": 115244,
+      "image_bytes": 41364,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.93232777,
+      "rms_dbfs": -18.26,
+      "peak_dbfs": -3.27,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "100 ppm 采样率偏移双麦相加（相位渐闷扫频）",
+      "title_en": "100 ppm SRO Drift 2-Mic Sum (Progressive Phase Muffling)",
+      "listen_note_zh": "两麦时钟差 100 ppm，3.6 秒内累计漂移 5.8 采样，相加后高频随时间周期性发闷凹陷。",
+      "listen_note_en": "A 100 ppm clock skew accumulates 5.8 samples over 3.6 s, sweeping comb notches across high frequencies.",
+      "metrics": {
+        "sro_ppm": 100.0,
+        "late_hf_db": -2.9
+      }
+    },
+    {
+      "id": "g09_sro_compensated",
+      "group": "G09",
+      "chapters": [
+        "10",
+        "11"
+      ],
+      "file": "audio/g09_sro_compensated.wav",
+      "image": "plots/g09_sro_compensated.webp",
+      "sha256": "07a720c009de735761d6273c032b4a9befddb9d67ea9bea99404d698ab0f97c6",
+      "image_sha256": "0ce1a82034bf3d54376f5078b7027081f48200ecd6682356f4391e84afc926fb",
+      "wav_bytes": 115244,
+      "image_bytes": 43958,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.93232777,
+      "rms_dbfs": -17.73,
+      "peak_dbfs": -1.13,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "SRO 估计与重采样补偿后相加（高频稳定恢复）",
+      "title_en": "SRO Estimated & Resampled Sum (Restored Clarity)",
+      "listen_note_zh": "经滑窗时延斜率估得 100.0 ppm 并重采样同步后，全程高频清亮稳定如初。",
+      "listen_note_en": "Estimating 100.0 ppm from windowed delay slope and resampling restores flat broadband clarity.",
+      "metrics": {
+        "estimated_sro_ppm": 100.04,
+        "late_hf_db": -1.43
+      }
+    },
+    {
+      "id": "g10_node1_raw",
+      "group": "G10",
+      "chapters": [
+        "12",
+        "13"
+      ],
+      "file": "audio/g10_node1_raw.wav",
+      "image": "plots/g10_node1_raw.webp",
+      "sha256": "a602002cf5d21ebc4f7a93d35320f590ed3bfecbd8d8e3e9f9b0503d3d9b4076",
+      "image_sha256": "6e86dfbdd7267ad7c3add38bf15f892d4f5969da565e2115e789679425fbd01f",
+      "wav_bytes": 115244,
+      "image_bytes": 56014,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.10871441,
+      "rms_dbfs": -12.9,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "节点 1 单麦原始拾音（强机械/风扇噪声）",
+      "title_en": "Node-1 Single-Mic Raw (Strong Mechanical Noise)",
+      "listen_note_zh": "节点 1 紧邻真实风扇/机械噪声源，女声几乎被低中频轰鸣淹没。",
+      "listen_note_en": "Node 1 sits close to a real mechanical/fan noise source, burying the female speaker.",
+      "metrics": {
+        "snr_db": -5.76
+      }
+    },
+    {
+      "id": "g10_local_node_only",
+      "group": "G10",
+      "chapters": [
+        "12",
+        "13"
+      ],
+      "file": "audio/g10_local_node_only.wav",
+      "image": "plots/g10_local_node_only.webp",
+      "sha256": "fcf6728b0014cd7f7b43f4dbb5d1b438ac6df8cb72769fc9ded1a512debe7ddb",
+      "image_sha256": "852b427a92234c6b7c6d7f37aa40c59bc9114980ae69a6860b75bd779146042b",
+      "wav_bytes": 115244,
+      "image_bytes": 47298,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.10871441,
+      "rms_dbfs": -20.19,
+      "peak_dbfs": -4.36,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "仅本地节点 2 麦独立 MWF",
+      "title_en": "Local 2-Mic Node Only (MWF)",
+      "listen_note_zh": "仅靠本地 2 麦自由度有限，虽削弱部分噪声，背景机械轰鸣仍明显残留。",
+      "listen_note_en": "Local 2-mic MWF has limited spatial degrees of freedom and leaves audible mechanical rumble.",
+      "metrics": {
+        "snr_db": 19.98
+      }
+    },
+    {
+      "id": "g10_danse_coop",
+      "group": "G10",
+      "chapters": [
+        "12",
+        "13"
+      ],
+      "file": "audio/g10_danse_coop.wav",
+      "image": "plots/g10_danse_coop.webp",
+      "sha256": "3a575c2a2708e88a1a58f399638b02bf464a45317826923ffae352f6ee8074cc",
+      "image_sha256": "c912b7b7b61982d99a33cd7088caec4c4f4ee90c2d3030598ac643bff9497e34",
+      "wav_bytes": 115244,
+      "image_bytes": 45146,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 1.10871441,
+      "rms_dbfs": -19.77,
+      "peak_dbfs": -4.25,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "3 节点 DANSE 协同输出（每节点仅广播 1 路压缩信号）",
+      "title_en": "3-Node DANSE Cooperative MWF (1-Ch Broadcast/Node)",
+      "listen_note_zh": "远端两节点各自仅广播 1 路融合信号，联合抵消空间相关机械噪声，女声清晰度大幅跃升。",
+      "listen_note_en": "Broadcasting just one compressed channel per remote node cancels correlated mechanical noise and restores clear speech.",
+      "metrics": {
+        "snr_db": 29.25
+      }
+    },
+    {
+      "id": "g11_bmvdr_collapse",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_bmvdr_collapse.wav",
+      "image": "plots/g11_bmvdr_collapse.webp",
+      "sha256": "91dd9f0f9a22f89683df0ab8b79018b15ab48e8d030dbecdbaad5aa9b9f2b104",
+      "image_sha256": "e55f9011608ad1be12091e41b8acda0d7e93bde1275c8c54f78eb8a9831efbf9",
+      "wav_bytes": 230444,
+      "image_bytes": 50260,
+      "fs": 16000,
+      "channels": 2,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -19.18,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "双耳 BMVDR（立体声：残余声场坍缩到头中）",
+      "title_en": "Binaural BMVDR (Stereo: Noise Collapses Inside Head)",
+      "listen_note_zh": "单目标约束使左右耳残余噪声高度相干（|IC|=0.94），佩戴耳机感到环境声坍缩到头颅中央。",
+      "listen_note_en": "Single-target BMVDR collapses residual noise coherence to |IC|=0.94, pulling the scene inside the head.",
+      "metrics": {
+        "residual_noise_ic": 0.943
+      }
+    },
+    {
+      "id": "g11_bmvdr_mix_beta025",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_bmvdr_mix_beta025.wav",
+      "image": "plots/g11_bmvdr_mix_beta025.webp",
+      "sha256": "c3f8325a40f26c146d11666f0e20726f0e6f9d068a7cf890beaa26e4f5ffb9a3",
+      "image_sha256": "83f0087a63f6e23e6677e3b42513f6826b11806468a01cf57e448c5d64a735d2",
+      "wav_bytes": 230444,
+      "image_bytes": 51234,
+      "fs": 16000,
+      "channels": 2,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -19.02,
+      "peak_dbfs": -1.04,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "BMVDR + 参考混合 β = 0.25（立体声：空间感回耳外）",
+      "title_en": "BMVDR + Reference Mix β = 0.25 (Stereo: Externalized)",
+      "listen_note_zh": "混入 25% 原始双耳参考后残余相干度降至 0.62，兼顾降噪与自然耳外空间感。",
+      "listen_note_en": "Blending 25% reference mic lowers noise coherence to 0.62, restoring natural out-of-head space.",
+      "metrics": {
+        "residual_noise_ic": 0.618,
+        "beta": 0.25
+      }
+    },
+    {
+      "id": "g11_hearthrough_2ms_comb",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_hearthrough_2ms_comb.wav",
+      "image": "plots/g11_hearthrough_2ms_comb.webp",
+      "sha256": "c5b6c56fd5c17e86694cfcdda7a80138b1eece52d2126718f64663b97a48f44d",
+      "image_sha256": "484479fbca55094fc8fa4faa5291d74e86d97ac3ca7606cc2546b0b0925ea835",
+      "wav_bytes": 115244,
+      "image_bytes": 51870,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -22.49,
+      "peak_dbfs": -6.55,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "通透模式 2.0 ms 延迟（铁桶状梳状滤波）",
+      "title_en": "Hear-Through 2.0 ms Latency (Metallic Comb Filter)",
+      "listen_note_zh": "直达漏声与 2 ms 延迟电声叠加，每 500 Hz 出现深凹口（语谱图可见水平条纹），人声像隔着铁桶说话。",
+      "listen_note_en": "Direct leak plus 2.0 ms electronic path carves 500 Hz comb notches (horizontal stripes), sounding hollow and metallic.",
+      "metrics": {
+        "latency_ms": 2.0,
+        "notch_spacing_hz": 500.0
+      }
+    },
+    {
+      "id": "g11_hearthrough_01ms_transparent",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_hearthrough_01ms_transparent.wav",
+      "image": "plots/g11_hearthrough_01ms_transparent.webp",
+      "sha256": "83217c1db5bf8fa26a3b6d550e21550caabb1c388e2fc71aec56570c9d2e1876",
+      "image_sha256": "eee542214ffca5042f9e463fabc641ca39fde3849d3e3f2dae51cbccfcf29613",
+      "wav_bytes": 115244,
+      "image_bytes": 46710,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -17.99,
+      "peak_dbfs": -2.93,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "通透模式 0.1 ms 超低延迟（透明自然）",
+      "title_en": "Hear-Through 0.1 ms Latency (Transparent)",
+      "listen_note_zh": "延迟压缩至 0.1 ms 后首个凹口推至 5 kHz 以上，语音频带内通透自然、铁桶味彻底消失。",
+      "listen_note_en": "Reducing path latency to 0.1 ms pushes the first comb notch above 5 kHz, yielding transparent natural speech.",
+      "metrics": {
+        "latency_ms": 0.1,
+        "first_notch_hz": 5000.0
+      }
+    },
+    {
+      "id": "g11_wind_outer_mic",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_wind_outer_mic.wav",
+      "image": "plots/g11_wind_outer_mic.webp",
+      "sha256": "71d38cd3f4aad9a833dd40dfd2b77a0766f644dda4ecc3fe9ceabbdec8010d21",
+      "image_sha256": "1594bc0776e640d246874c374ab6698dcb57133decbdabd7687e68ad672ec2f3",
+      "wav_bytes": 115244,
+      "image_bytes": 56564,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -16.66,
+      "peak_dbfs": -3.62,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "强风下外置气导麦（低频风噪轰鸣遮蔽）",
+      "title_en": "Outer Air Mic in Strong Wind (Low-Freq Rumble)",
+      "listen_note_zh": "真实强低频风噪冲击外麦，400 Hz 以下隆隆声淹没语音基音（语谱图底部通亮）。",
+      "listen_note_en": "Real low-frequency wind rumble overwhelms the outer air microphone below 400 Hz.",
+      "metrics": {
+        "snr_db": -4.0
+      }
+    },
+    {
+      "id": "g11_inner_bone_muffled",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_inner_bone_muffled.wav",
+      "image": "plots/g11_inner_bone_muffled.webp",
+      "sha256": "048e9c70622fb2952f5a1b5b6d62d1ad61af6c29cae8e8f2c7d1afd300a2a91a",
+      "image_sha256": "9c1cebfaa073c5b1f13915a4a4264a75d8a978bedc4d26ea2ed151aaa1c0a422",
+      "wav_bytes": 115244,
+      "image_bytes": 45298,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -22.72,
+      "peak_dbfs": -9.92,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "耳内/骨导传感器（抗风极强但高频发闷）",
+      "title_en": "In-Ear / Bone Sensor (Wind-Immune but Muffled)",
+      "listen_note_zh": "风噪几乎全消，但受颅骨与耳道组织陡峭低通衰减，1 kHz 以上齿音丢失、听起来发闷。",
+      "listen_note_en": "Wind disappears, but steep tissue low-pass above 1 kHz removes consonants and leaves a muffled voice.",
+      "metrics": {
+        "snr_db": 26.97
+      }
+    },
+    {
+      "id": "g11_air_bone_fusion",
+      "group": "G11",
+      "chapters": [
+        "14"
+      ],
+      "file": "audio/g11_air_bone_fusion.wav",
+      "image": "plots/g11_air_bone_fusion.webp",
+      "sha256": "293c66cab1fa01a97d501389d13e056a64aee37216c825fed1ee6b42ff91e68b",
+      "image_sha256": "07814c44eba4215ae8c080d1d482e4374920c503812b0bb18ccdbe97e66c43d4",
+      "wav_bytes": 115244,
+      "image_bytes": 52544,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 57600,
+      "duration_s": 3.6,
+      "common_export_gain": 0.9150605,
+      "rms_dbfs": -22.06,
+      "peak_dbfs": -6.69,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [],
+      "title_zh": "气骨跨模态最优融合（干净抗风 + 高频清亮）",
+      "title_en": "Cross-Modal Air-Bone Fusion (Clean & Crisp)",
+      "listen_note_zh": "频域跨模态 MVDR+MMSE 低频借骨导避风、高频借外麦补全齿音，同时兼得干净与清亮。",
+      "listen_note_en": "Frequency-wise cross-modal MVDR+MMSE draws clean lows from bone and crisp highs from air.",
+      "metrics": {
+        "snr_db": 24.59
+      }
+    },
+    {
+      "id": "g12_mix_target_silent_1p5s",
+      "group": "G12",
+      "chapters": [
+        "15"
+      ],
+      "file": "audio/g12_mix_target_silent_1p5s.wav",
+      "image": "plots/g12_mix_target_silent_1p5s.webp",
+      "sha256": "248a616017f1ba5a91cb140e50fa02029d90c59254e367f454db3448015500af",
+      "image_sha256": "9b06d0361ae52651b83614e9560fa7d33e59f8aab25d8cef41e332517f75c471",
+      "wav_bytes": 128044,
+      "image_bytes": 49096,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.71098068,
+      "rms_dbfs": -18.85,
+      "peak_dbfs": -1.0,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.5,
+          "color": "#C67B1E"
+        }
+      ],
+      "title_zh": "双人混合（前 1.5 s 仅干扰男声，1.5 s 后目标女声开口）",
+      "title_en": "Mix (Target Silent 0–1.5 s; Enters at 1.5 s)",
+      "listen_note_zh": "0–1.5 s 仅有干扰男声说话、目标女声完全沉默；1.5 s 起目标女声加入形成双人重叠。",
+      "listen_note_en": "Only the male interferer speaks during 0–1.5 s; the target female joins at 1.5 s.",
+      "metrics": {
+        "silence_rms_dbfs": -17.08
+      }
+    },
+    {
+      "id": "g12_tse_silence_floor_clean",
+      "group": "G12",
+      "chapters": [
+        "15"
+      ],
+      "file": "audio/g12_tse_silence_floor_clean.wav",
+      "image": "plots/g12_tse_silence_floor_clean.webp",
+      "sha256": "77974158e664542136305ef018516f2635e04a9ae1d6d2dd506d68ac1fb28034",
+      "image_sha256": "53f570553210b05c800f4e9532a79089bc7b47dfe6c182987c5a57c0bc16e58d",
+      "wav_bytes": 128044,
+      "image_bytes": 29642,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.71098068,
+      "rms_dbfs": -23.11,
+      "peak_dbfs": -5.78,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.5,
+          "color": "#C67B1E"
+        }
+      ],
+      "title_zh": "含沉默能量地板的双态 TSE（前段静谧、1.5 s 完整开口）",
+      "title_en": "Silence-Floor Dual-State TSE (Clean Onset)",
+      "listen_note_zh": "前 1.5 s 稳健保持安静不漏串音，1.5 s 准时完整提取目标女声字头与正文。",
+      "listen_note_en": "Stays silent during 0–1.5 s without bleed-through and captures the full female onset at 1.5 s.",
+      "metrics": {
+        "silence_rms_dbfs": -71.06,
+        "onset_160ms_db": 0.0
+      }
+    },
+    {
+      "id": "g12_tse_pure_sisdr_leak",
+      "group": "G12",
+      "chapters": [
+        "15"
+      ],
+      "file": "audio/g12_tse_pure_sisdr_leak.wav",
+      "image": "plots/g12_tse_pure_sisdr_leak.webp",
+      "sha256": "1e83987ec83311b31cfab31a2c564947cd3ba7aa0931ed78df84c81878d0f1bd",
+      "image_sha256": "dfc4656b9eef0d963c85c1397467ba9851dcbdeae0ac3eca0522ee573319aa35",
+      "wav_bytes": 128044,
+      "image_bytes": 38130,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.71098068,
+      "rms_dbfs": -23.04,
+      "peak_dbfs": -5.78,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.5,
+          "color": "#C67B1E"
+        }
+      ],
+      "title_zh": "纯 SI-SDR 病态输出（前 1.5 s 沉默段明显漏声串台）",
+      "title_en": "Pure SI-SDR Pathology (Target-Silent Leakage)",
+      "listen_note_zh": "仅用尺度不变损失训练时，前 1.5 s 目标沉默段无法压零，清晰漏出干扰男声残余。",
+      "listen_note_en": "Scale-invariant SI-SDR fails to penalize non-zero leakage during target silence, letting male speech bleed through.",
+      "metrics": {
+        "silence_rms_dbfs": -33.45
+      }
+    },
+    {
+      "id": "g12_av_lag_160ms_clipped",
+      "group": "G12",
+      "chapters": [
+        "15"
+      ],
+      "file": "audio/g12_av_lag_160ms_clipped.wav",
+      "image": "plots/g12_av_lag_160ms_clipped.webp",
+      "sha256": "f63a9a290362e4fa4fd7d9c1c7cae135942915f17fb0be0367471ebd26546e5f",
+      "image_sha256": "fa9a55da9ebe6a2fa5bb3f5133e4648eafcd1149313965b3c39f54511396223f",
+      "wav_bytes": 128044,
+      "image_bytes": 27004,
+      "fs": 16000,
+      "channels": 1,
+      "samples": 64000,
+      "duration_s": 4.0,
+      "common_export_gain": 0.71098068,
+      "rms_dbfs": -24.88,
+      "peak_dbfs": -5.78,
+      "plot_meta": {
+        "width_px": 1200,
+        "height_px": 510,
+        "plot_x0_pct": 6.8,
+        "plot_x1_pct": 97.3,
+        "wave_y0_pct": 6.0,
+        "wave_y1_pct": 38.5,
+        "spec_y0_pct": 43.0,
+        "spec_y1_pct": 88.5
+      },
+      "highlights": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.5,
+          "color": "#C67B1E"
+        },
+        {
+          "start_s": 1.5,
+          "end_s": 1.66,
+          "color": "#B84A2E"
+        }
+      ],
+      "title_zh": "视觉唇动滞后 160 ms（1.50–1.66 s 词首辅音被生生切掉）",
+      "title_en": "160 ms Visual-Lag Gate (Word-Initial Consonants Clipped)",
+      "listen_note_zh": "摄像头/ISP 延迟 160 ms 使唇动门控晚开，1.50–1.66 s 词首声母与起音被硬生生吞字切除。",
+      "listen_note_en": "A 160 ms camera/ISP lag delays the lip-activity gate, clipping 1.50–1.66 s word-initial consonants.",
+      "metrics": {
+        "av_lag_ms": 160.0,
+        "silence_rms_dbfs": -93.0,
+        "onset_160ms_db": -21.94
+      }
+    }
+  ]
+}

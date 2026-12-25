@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 384" role="img" aria-labelledby="title desc">
-  <title id="title">Two sources, one microphone array</title>
-  <desc id="desc">The left source A reaches M1 first; the right source B reaches M4 first. The Prussian blue and terracotta paths are schematic, not drawn to scale.</desc>
+  <title id="title">两个声源与一组四麦阵列</title>
+  <desc id="desc">左侧声源 A 先到达 M1，右侧声源 B 先到达 M4。普鲁士蓝与赤陶红的传播路径为几何示意图，未按实际比例绘制。</desc>
   <defs>
     <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
       <path d="M28 0H0V28" fill="none" stroke="#8D8577" stroke-opacity=".14"/>

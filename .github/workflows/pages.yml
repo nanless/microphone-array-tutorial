@@ -13,6 +13,12 @@ on:
       - 'dist/microphone-array-tutorial-en.pdf'
       - 'assets/readme/lab/**'
       - 'assets/readme/cases/**'
+      - 'assets/real_audio_clinic/**'
+      - 'scripts/vendor/mathjax-3.2.2/**'
+      - 'scripts/site_assets/**'
+      - 'scripts/i18n/**'
+      - 'scripts/course_home/shared/**'
+      - 'scripts/build_site_data.py'
       - 'scripts/figure_report_contracts.py'
       - 'scripts/portable_figure_report_checks.py'
       - 'scripts/pdf_input_identity.py'
@@ -61,16 +67,24 @@ jobs:
                   sys.exit(f"Expected at least 36 HTML pages in {site_dir}/, got {len(html_pages)}")
               if not (pathlib.Path(site_dir) / "index.html").is_file():
                   sys.exit(f"Missing {site_dir}/index.html")
+              if not (pathlib.Path(site_dir) / "assets" / "style.css").is_file():
+                  sys.exit(f"Missing {site_dir}/assets/style.css")
               print(f"Verified {len(html_pages)} HTML pages in {site_dir}/")
+          if not pathlib.Path("scripts/vendor/mathjax-3.2.2/tex-svg.js").is_file():
+              sys.exit("Missing offline MathJax bundle: scripts/vendor/mathjax-3.2.2/tex-svg.js")
           PY
       - uses: actions/configure-pages@v6
       - name: Stage Chinese and English course editions and media
         shell: bash
         run: |
-          mkdir -p _pages/assets/readme/lab _pages/dist _pages/en
+          mkdir -p _pages/assets/readme _pages/scripts/vendor _pages/dist _pages/en
           cp -R site site_en figures figures_en _pages/
-          cp assets/readme/lab/{array-lab.html,single.wav,left.wav,right.wav} _pages/assets/readme/lab/
+          cp -R assets/readme/lab _pages/assets/readme/
           cp -R assets/readme/cases _pages/assets/readme/
+          if [ -d assets/real_audio_clinic ]; then
+            cp -R assets/real_audio_clinic _pages/assets/
+          fi
+          cp -R scripts/vendor/mathjax-3.2.2 _pages/scripts/vendor/
           cp dist/microphone-array-tutorial.pdf dist/microphone-array-tutorial-en.pdf _pages/dist/
           cat > _pages/index.html <<'HTML'
           <!doctype html>

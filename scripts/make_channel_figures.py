@@ -1,4 +1,4 @@
-"""Figure73: prescribed channel failure, known covariance and actual PCM.
+"""Figure 73: prescribed channel failure, stale weights and subarray recomputation.
 
 Only the explicit current figure/report or ordinary external paths are written.
 This is a fixed time-domain teaching control, not fault diagnosis or a
@@ -22,13 +22,29 @@ import numpy as np
 from codes.chapters.ch00.io_contracts import validate_parent_chain, validate_report_destination, write_json_report
 from codes.chapters.ch10.examples.generate_channel_audio import (
     DEFAULT_OUTPUT, FILE_NAMES, SOURCE_PATHS as AUDIO_SOURCES, check_assets, integer_measurements, _codes)
+from scripts.plot_style import (
+    BLUE,
+    CHARCOAL,
+    GREEN,
+    INK,
+    MUTED,
+    RED,
+    TINT_RED,
+    apply_book_style,
+    save_book_figure,
+    set_clean_suptitle,
+)
 
 FIGURE = ROOT/'figures/fig73_channel_failure.png'
 REPORT = ROOT/'codes/chapters/ch10/reports/figure73_channel_failure.json'
 SOURCE_PATHS = ('scripts/make_channel_figures.py', *AUDIO_SOURCES)
 OUTPUT_ROLES = ('healthy_output', 'stale_output', 'recomputed_output')
 LABELS = ('健康全阵', '故障后旧权重', '故障后子阵重算')
-COLORS = ('#1F5A92', '#B84A2E', '#237263')
+COLORS = (BLUE, RED, GREEN)
+
+
+def _ex_id(ch: int, num: int) -> str:
+    return f'E{ch:02d}-{num:02d}'
 
 
 def _sha(blob):
@@ -72,7 +88,7 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT, *, audio_directory=D
     diagnostic = [integers[name]['projection_gain_per_channel'][0] for name in OUTPUT_ROLES]
     nmse_analytic = [data['analytic'][name]['reference_NMSE'] for name in OUTPUT_ROLES]
     nmse_pcm = [integers[name]['reference_NMSE_per_channel'][0] for name in OUTPUT_ROLES]
-    report = {'schema_version': 1, 'exercise_id': 'E10-26', 'script_sha256': sources['scripts/make_channel_figures.py'],
+    report = {'schema_version': 1, 'exercise_id': _ex_id(10, 26), 'script_sha256': sources['scripts/make_channel_figures.py'],
         'source_sha256': sources, 'input_sha256': input_sha,
         'parameters': data['parameters'], 'model': data['model'], 'analytic': data['analytic'],
         'samples': data['samples'], 'files': data['files'], 'limits': data['limits'],
@@ -87,99 +103,94 @@ def generate_figure(figure_path=FIGURE, report_path=REPORT, *, audio_directory=D
             'scoring_interval_samples': [2400, 29600], 'samples_per_channel': 27200,
             'known_covariance_units': 'waveform amplitude squared; broadband time-window covariance, not per-frequency SCM'}}
     json.dumps(report, allow_nan=False)
-    plt.rcParams.update({'font.family': 'sans-serif',
-        'font.sans-serif': ['PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
-                           'Arial Unicode MS', 'DejaVu Sans'],
-        'axes.unicode_minus': False, 'font.size': 11, 'axes.titlesize': 12, 'axes.labelsize': 11,
-        'legend.fontsize': 10, 'xtick.labelsize': 10, 'ytick.labelsize': 10,
-        'text.color': '#1E242B', 'axes.labelcolor': '#1E242B', 'axes.edgecolor': '#4A5058',
-        'axes.linewidth': 0.9, 'axes.spines.top': False, 'axes.spines.right': False,
-        'grid.color': '#DFDCD4', 'grid.linestyle': '--', 'grid.linewidth': 0.65,
-        'legend.facecolor': '#FAF9F6', 'legend.edgecolor': '#DDD8CE', 'legend.framealpha': 0.92})
+    apply_book_style('zh')
     fig = plt.figure(figsize=(9.2, 7.2), constrained_layout=True)
     gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1.0])
     ax_w = fig.add_subplot(gs[0, 0])
     ax_m = fig.add_subplot(gs[0, 1])
     ax_wav = fig.add_subplot(gs[1, :])
 
-    # (a) Visual 3-channel effective weight status schematic (replaces raster table)
+    # (a) Visual 3-channel effective weight status schematic
     eff_w = np.asarray(report['plot_data']['effective_weights_after_prescribed_fault'])
     ch_x = np.arange(3)
     w_bar = 0.24
-    ax_w.axvspan(-0.45, 0.45, color='#B84A2E', alpha=0.10, zorder=0)
-    ax_w.axhline(0.0, color='#4A5058', linewidth=0.9, zorder=1)
-    hatches_w = ('', '/', '.')
+    ax_w.axvspan(-0.45, 0.45, color=TINT_RED, alpha=0.95, zorder=0)
+    ax_w.axhline(0.0, color=MUTED, linewidth=0.95, zorder=1)
+    hatches_w = ('', '///', '..')
     for idx_s, (label, color, hatch) in enumerate(zip(LABELS, COLORS, hatches_w)):
         bars_w = ax_w.bar(ch_x + (idx_s - 1) * w_bar, eff_w[idx_s], width=w_bar,
-                          color=color, alpha=0.86, hatch=hatch,
-                          edgecolor='#1E242B', linewidth=0.55, label=label, zorder=3)
+                          color=color, alpha=0.88, hatch=hatch,
+                          edgecolor=INK, linewidth=0.65, label=label, zorder=3)
         for ch_i, bar in enumerate(bars_w):
             val = eff_w[idx_s, ch_i]
             if abs(val) > 1e-9:
-                dy = 0.08 if val > 0 else -0.15
+                dy = 0.09 if val > 0 else -0.15
                 dx = -0.04 if (ch_i == 1 and idx_s == 0) else (0.04 if (ch_i == 1 and idx_s == 1) else 0.0)
                 ax_w.text(bar.get_x() + bar.get_width()/2 + dx, val + dy,
-                          f'{val:+.1f}'.replace('-', '−'), ha='center', va='center', fontsize=8.5)
+                          f'{val:+.1f}'.replace('-', '−'), ha='center', va='center', fontsize=8.8, color=INK)
     ax_w.text(0.0, -0.78, '故障通道\n输入置零', ha='center', va='center',
-              fontsize=9.2, color='#B84A2E',
-              bbox=dict(fc='#FAF9F6', ec='#B84A2E', lw=0.8, alpha=0.92, boxstyle='round,pad=0.25'))
+              fontsize=9.2, color=RED, fontweight='semibold',
+              bbox=dict(fc=TINT_RED, ec=RED, lw=0.95, alpha=0.96, boxstyle='round,pad=0.28'))
     ax_w.set(title='(a) 通道 0 失效后的有效通道权重',
-             xticks=ch_x, xticklabels=['通道 0 (失效)', '通道 1', '通道 2'],
+             xticks=ch_x, xticklabels=['通道 0（失效）', '通道 1', '通道 2'],
              ylabel='有效权重系数', xlim=(-0.52, 2.52), ylim=(-1.05, 1.55))
-    ax_w.grid(axis='y', alpha=.25)
+    ax_w.grid(axis='y')
     ax_w.set_axisbelow(True)
-    ax_w.legend(loc='upper right', fontsize=9.2, framealpha=0.95)
+    ax_w.legend(loc='upper right', fontsize=9.2)
 
     # (b) Target preservation vs total NMSE (rounded to 2 decimals)
     x = np.arange(3)
     width = .32
-    bars1 = ax_m.bar(x - width/2, diagnostic, width, color='#1F5A92', alpha=0.86,
-                     edgecolor='#1E242B', linewidth=0.55, label='目标保留（投影增益）')
-    bars2 = ax_m.bar(x + width/2, nmse_pcm, width, color='#B84A2E', alpha=0.86, hatch='/',
-                     edgecolor='#1E242B', linewidth=0.55, label='总参考误差 NMSE')
-    ax_m.plot(x - width/2, target_gain, 'k_', markersize=14, markeredgewidth=2.0, zorder=4,
+    bars1 = ax_m.bar(x - width/2, diagnostic, width, color=BLUE, alpha=0.88,
+                     edgecolor=INK, linewidth=0.65, label='目标保留（投影增益）')
+    bars2 = ax_m.bar(x + width/2, nmse_pcm, width, color=RED, alpha=0.88, hatch='///',
+                     edgecolor=INK, linewidth=0.65, label='总参考误差 NMSE')
+    ax_m.plot(x - width/2, target_gain, '_', color=CHARCOAL, markersize=14, markeredgewidth=2.1, zorder=4,
               label='解析基准')
-    ax_m.plot(x + width/2, nmse_analytic, 'k_', markersize=14, markeredgewidth=2.0, zorder=4)
+    ax_m.plot(x + width/2, nmse_analytic, '_', color=CHARCOAL, markersize=14, markeredgewidth=2.1, zorder=4)
     for bars in (bars1, bars2):
         for bar in bars:
             h = bar.get_height()
-            ax_m.text(bar.get_x() + bar.get_width()/2, h + 0.05, f'{h:.2f}',
-                      ha='center', va='bottom', fontsize=10.0)
+            ax_m.text(bar.get_x() + bar.get_width()/2, h + 0.055, f'{h:.2f}',
+                      ha='center', va='bottom', fontsize=10.0, color=INK)
     ax_m.set(title='(b) 目标保留与总误差对比',
              xticks=x, xticklabels=['健康全阵', '旧权重', '子阵重算'],
-             ylabel='无量纲比值', xlim=(-0.55, 2.55), ylim=(0.0, 2.15))
-    ax_m.grid(axis='y', alpha=.25)
+             ylabel='无量纲比值', xlim=(-0.55, 2.55), ylim=(0.0, 2.18))
+    ax_m.grid(axis='y')
     ax_m.set_axisbelow(True)
-    ax_m.legend(loc='upper left', fontsize=9.2, framealpha=0.95)
+    ax_m.legend(loc='upper left', fontsize=9.2)
 
     # (c) Clean 2-cycle (4.0 ms = 64 samples) waveform comparison
     n_plot = 64
     time_rel = np.arange(n_plot) * 1000.0 / 16000.0
     ax_wav.plot(time_rel, report['plot_data']['waveform_pcm']['reference'][:n_plot],
-                color='#1E242B', linewidth=2.2, zorder=4, label='目标参考 (500 Hz)')
+                color=CHARCOAL, linewidth=2.2, zorder=4, label='目标参考（500 Hz）')
     for name, label, color, style in zip(OUTPUT_ROLES, LABELS, COLORS, ('-', '--', '-.')):
         ax_wav.plot(time_rel, report['plot_data']['waveform_pcm'][name][:n_plot],
-                    style, color=color, linewidth=1.45, alpha=.90, label=label)
+                    style, color=color, linewidth=1.55, alpha=.92, label=label)
     ax_wav.set(title='(c) 两个 500 Hz 周期波形对比（4 ms 片段）',
                xlabel='相对时间 / ms', ylabel='归一化幅度',
-               xlim=(0.0, time_rel[-1]), ylim=(-.23, .31))
-    ax_wav.grid(True, alpha=.28)
+               xlim=(0.0, time_rel[-1]), ylim=(-.23, .32))
+    ax_wav.grid(True)
     ax_wav.set_axisbelow(True)
-    ax_wav.legend(ncol=4, loc='upper center', fontsize=9.5, framealpha=0.95,
+    ax_wav.legend(ncol=4, loc='upper center', fontsize=9.5,
                   handlelength=1.5, columnspacing=0.9)
 
-    fig.suptitle('图73  通道 0 失效后：旧权重失效与子阵重算对比', fontsize=14.5)
+    set_clean_suptitle(fig, '通道 0 失效后：旧权重失效与子阵重算对比')
     fig.get_layout_engine().set(w_pad=0.06, h_pad=0.08, wspace=0.05, hspace=0.06)
     # All numerical/metadata work succeeds before either output is touched.
     write_json_report(report_path, report, forbidden_roots=(audio_directory,))
     figure_path.parent.mkdir(parents=True, exist_ok=True)
     _destination(figure_path, FIGURE, '.png')
-    fig.savefig(figure_path, dpi=150, bbox_inches='tight', facecolor='white', metadata={
+    metadata = {
         'FigureFilename': figure_path.name,
-        'SourceScript': 'scripts/make_channel_figures.py', 'SourceScriptDigest': report['script_sha256'],
+        'SourceScript': 'scripts/make_channel_figures.py',
+        'SourceScriptDigest': report['script_sha256'],
         'GeneratorInputs': json.dumps(sources, sort_keys=True),
-        'AudioManifestDigest': input_sha['MANIFEST.json'], 'NumericalReportDigest': _sha(report_path.read_bytes())})
-    plt.close(fig)
+        'AudioManifestDigest': input_sha['MANIFEST.json'],
+        'NumericalReportDigest': _sha(report_path.read_bytes()),
+    }
+    save_book_figure(fig, figure_path, dpi=150, quantize=True, metadata=metadata, close=True)
     return report
 
 

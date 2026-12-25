@@ -9,6 +9,11 @@ https://www.eurasip.org/Proceedings/Eusipco/Eusipco2004/defevent/papers/cr1026.p
 
 from __future__ import annotations
 
+if __name__ == "__main__" and not __package__:
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
+
 import json
 
 import numpy as np
@@ -165,5 +170,18 @@ def run_demo() -> dict:
     }
 
 
+CHAPTER_EXERCISES = {
+    "overlap_save": ("两分区 Overlap-Save 有效输出与块延迟（E06-07）", "Two-Partition Overlap-Save Valid Half & Delay", overlap_save_two_partitions),
+    "ipnlms": ("两抽头 IPNLMS 比例分配与 κ=1 零初值边界", "Two-Tap IPNLMS Allocation & Zero-Start Boundary", ipnlms_two_tap_case),
+    "geigel": ("Geigel 双讲峰值比多径误判与零参考边界", "Geigel Peak-Ratio Multipath & Zero-Reference Bounds", geigel_two_boundaries),
+    "delay_polarity": ("负倒相时延互相关有符号峰 vs 绝对值峰", "Signed vs Absolute Delay Correlation Polarity Case", signed_delay_polarity_case),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli("第 6 章（AEC 核心算法手算小例 E06-07）", CHAPTER_EXERCISES, run_demo, argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_demo(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

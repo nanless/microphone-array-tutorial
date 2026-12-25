@@ -9,7 +9,7 @@
 以及 4 个真实录音/派生 WAV；源码按章保存，发布 URL 保持原样。
 左侧边栏 = 首页 + 20 篇 + 每篇的二级及以下小节锚点，顶部面包屑，
 文末上一篇/下一篇（首页不输出该盒）。图片直接引用 ../figures/（不复制）。
-数学公式用 MathJax 渲染（离线时显示源码，页面顶部有提示）。
+数学公式使用仓库内置的本地离线 MathJax 3.2.2（`tex-svg.js`），不依赖外部 CDN。
 """
 import os
 import posixpath
@@ -225,7 +225,13 @@ CHAPTERS = [
 ]
 HOME_FNAME = "00_overview.md"
 COURSE_HOME_ROOT = ROOT / "scripts" / "course_home"
+COURSE_HOME_SHARED_ROOT = COURSE_HOME_ROOT / "shared"
 COURSE_HOME_FILES = ("index.html", "home.css", "home.js")
+SITE_ASSETS_ROOT = ROOT / "scripts" / "site_assets"
+SITE_ASSET_FILES = ("style.css", "app.js", "search.js", "glossary.js", "audio_compare.js")
+LAB_ROOT = ROOT / "assets" / "readme" / "lab"
+LOCATA_AUDIO_ROOT = ROOT / "assets" / "readme" / "cases" / "locata"
+CLINIC_AUDIO_ROOT = ROOT / "assets" / "real_audio_clinic"
 RESEARCH = [
     ("README.md", "源码研究导读"),
     ("01_spatial_and_tracking.md", "空间处理与追踪源码研究"),
@@ -439,9 +445,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -464,7 +473,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -480,8 +488,20 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 """
 
 SITE_NAVIGATION_SCRIPT = r"""(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map(/* page fragments */ []);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -690,25 +710,30 @@ SITE_NAVIGATION_SCRIPT = r"""(() => {
 })();"""
 
 
-PAGE = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+PAGE = """<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · 麦克风阵列信号处理教程</title>
 <meta name="source-digest" content="{source_digest}"><style>{css}</style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 {inline_layout_script}
-window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayMath: [['$$', '$$']]}}, startup: {{pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}}}};
+window.MathJax = {{loader: {{load: ['[tex]/boldsymbol']}}, tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayMath: [['$$', '$$']], packages: {{'[+]': ['boldsymbol']}}}}, svg: {{fontCache: 'local'}}, startup: {{pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}}}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="{home_href}">🏠 首页</a> &nbsp;/&nbsp; {crumb}</span><a class="lang-switch" tabindex="0" href="{en_url}" data-lang-peer="{en_peer}" lang="en" hreflang="en">English</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="{home_href}">🏠 首页</a> &nbsp;/&nbsp; {crumb}</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="{en_url}" data-lang-peer="{en_peer}" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录">{sidebar}</nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">当前离线：公式显示为源码，正文讲解不受影响。</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录">{toc}</nav></details>
 {body}{pn}
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
-</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><!--MASP_TOC_RAIL--></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>{site_navigation_script}</script>
+<script defer src="assets/i18n_zh.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>
 """
 
@@ -1527,11 +1552,19 @@ def source_digest():
                        TRACKING_AUDIO_ROOT, GSS_AUDIO_ROOT, BINAURAL_AUDIO_ROOT, SPECTRAL_AUDIO_ROOT, STFT_AUDIO_ROOT, SWEEP_AUDIO_ROOT, BASELINE_AUDIO_ROOT, REFLECTION_AUDIO_ROOT, PHASE_AUDIO_ROOT, BINAURAL_BEAMFORMING_ROOT, GEOMETRY_AUDIO_ROOT, FOCUS_AUDIO_ROOT, DERIVATIVE_AUDIO_ROOT, APA_AUDIO_ROOT, REFERENCE_AUDIO_ROOT, DELAY_AUDIO_ROOT, CSS_AUDIO_ROOT, MINT_AUDIO_ROOT, MASK_AUDIO_ROOT, NOISE_AUDIO_ROOT, CHANNEL_AUDIO_ROOT, SCENARIO_AUDIO_ROOT, WEIGHTED_AUDIO_ROOT, RESPONSE_AUDIO_ROOT, IMAGING_AUDIO_ROOT, DISTRIBUTED_AUDIO_ROOT, WEARABLE_AUDIO_ROOT, TSE_AUDIO_ROOT):
         paths += sorted(asset_root.glob("*"), key=path_order)
     paths += sorted((ROOT / "figures").glob("fig*.png"), key=path_order)
-    paths += [COURSE_HOME_ROOT / name for name in COURSE_HOME_FILES]
-    paths += [ROOT / "assets/readme/lab" / name for name in ("array-lab.html", "single.wav", "left.wav", "right.wav")]
-    paths += [ROOT / "assets/readme/cases/locata" / name for name in
+    paths += [p for p in (COURSE_HOME_ROOT / name for name in COURSE_HOME_FILES) if p.is_file()]
+    paths += sorted((p for p in COURSE_HOME_SHARED_ROOT.glob("*") if p.is_file()), key=path_order)
+    paths += [COURSE_HOME_ROOT / "export_portable.py"]
+    paths += sorted((p for p in SITE_ASSETS_ROOT.glob("*") if p.is_file()), key=path_order)
+    paths += sorted((p for p in (ROOT / "scripts" / "i18n").glob("*.json") if p.is_file()), key=path_order)
+    paths += sorted((p for p in LAB_ROOT.glob("*-lab.html") if p.is_file()), key=path_order)
+    paths += [LAB_ROOT / name for name in ("single.wav", "left.wav", "right.wav") if (LAB_ROOT / name).is_file()]
+    paths += [LOCATA_AUDIO_ROOT / name for name in
               ("MANIFEST.json", "NOTICE.txt", "before.wav", "after.wav", "mvdr.wav", "focus.wav", "levels.svg")]
-    paths += [Path(__file__), ROOT / "scripts" / "build_markdown_helpers.py",
+    if CLINIC_AUDIO_ROOT.is_dir():
+        paths += sorted((p for p in CLINIC_AUDIO_ROOT.rglob("*") if p.is_file()), key=path_order)
+    paths += [Path(__file__), ROOT / "scripts" / "build_site_data.py",
+              ROOT / "scripts" / "build_markdown_helpers.py",
               INLINE_LAYOUT_PATH,
               ROOT / "scripts" / "heading_aliases.py",
               ROOT / "scripts" / "chapter_identity.py",
@@ -1692,10 +1725,12 @@ def local_link_target(href, source_path):
 
 
 def published_lab_url(parsed, target, *, page=None, english=False):
-    """The browser lab is an executable Pages asset shared by both editions."""
-    asset = "assets/readme/lab/array-lab.html"
-    if target != (ROOT / asset).resolve():
+    """Browser labs (`assets/readme/lab/*-lab.html`) are executable Pages assets shared by both editions."""
+    if (target.parent != LAB_ROOT.resolve()
+            or not re.fullmatch(r"[a-z0-9_-]+-lab\.html", target.name)
+            or not target.is_file()):
         return None
+    asset = "assets/readme/lab/" + target.name
     query = parsed.query
     if english and not any(key == "lang" for key, _ in parse_qsl(query, keep_blank_values=True)):
         query = query + "&lang=en" if query else "lang=en"
@@ -1704,6 +1739,373 @@ def published_lab_url(parsed, target, *, page=None, english=False):
                            query, parsed.fragment))
     relative = os.path.relpath("../" + asset, Path(page).parent).replace(os.sep, "/")
     return urlunsplit(("", "", relative, query, parsed.fragment))
+
+
+def main_audio_groups():
+    """Map main audio WAV filenames to their canonical group slugs."""
+    manifest = _read_asset_manifest(main_audio_manifest_path(CODE_CHAPTERS))
+    return {record["file"]: record["group"] for record in manifest["files"]}
+
+
+AUDIO_FOLDER_GROUP = {
+    "real_audio": "real_demand",
+    "tracking_audio": "tracking_obs",
+    "binaural_beamforming_audio": "binaural_beamforming",
+}
+
+
+def audio_group_for_path(wav_path, main_groups=None):
+    """Resolve a published WAV path to its canonical audio group key."""
+    clean = wav_path.split("#")[0].split("?")[0]
+    if "assets/readme/cases/locata/" in clean:
+        return "locata"
+    if "assets/real_audio_clinic/" in clean:
+        rel = clean.split("assets/real_audio_clinic/", 1)[1]
+        parts = [p for p in rel.split("/") if p]
+        if len(parts) >= 2 and parts[0] != "audio":
+            return re.sub(r"[^a-z0-9_]+", "_", parts[0].lower()).strip("_") or "real_audio_clinic"
+        return "real_audio_clinic"
+    clean = re.sub(r"^(?:\.\./)+site/", "", clean)
+    clean = re.sub(r"^(?:\.\./)+", "", clean)
+    parts = clean.split("/")
+    if len(parts) >= 2:
+        folder, fname = parts[-2], parts[-1]
+        if folder == "audio":
+            groups = main_groups if main_groups is not None else main_audio_groups()
+            if fname in groups:
+                return groups[fname]
+        if folder in AUDIO_FOLDER_GROUP:
+            return AUDIO_FOLDER_GROUP[folder]
+        if folder.endswith("_audio"):
+            return folder[:-len("_audio")]
+        return folder
+    return "audio"
+
+
+TRACK_TIER3_RE = re.compile(
+    r"\[★★★\s*(?:专题深化|进阶深化|进阶按需|进阶选读|进阶推导|按需进阶|Specialized|Advanced|Deep|Stage\s*3|Optional)",
+    re.I,
+)
+TRACK_TIER2_RE = re.compile(
+    r"\[★★\s*(?:进阶选读|进阶推导|进阶直觉|进阶|专题深化|Advanced|Intermediate\s+Optional|Optional|Specialized)",
+    re.I,
+)
+
+
+def _classify_track_tier(text: str, *, lead_only: bool = False) -> str | None:
+    stripped = text.strip()
+    if not stripped:
+        return None
+    if lead_only:
+        if TRACK_TIER3_RE.match(stripped):
+            return "3"
+        if TRACK_TIER2_RE.match(stripped):
+            return "2"
+        return None
+    if TRACK_TIER3_RE.search(stripped):
+        return "3"
+    if TRACK_TIER2_RE.search(stripped):
+        return "2"
+    return None
+
+
+def tag_track_tiers(html: str) -> str:
+    """Annotate tier-2/3 headings and callout blocks with `data-track-tier=\"2\"|\"3\"`."""
+    line_offsets = [0] + [m.end() for m in re.finditer(r"\n", html)]
+    void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+    class BlockCollector(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.depth = 0
+            self.current = None
+            self.blocks = []
+
+        def handle_starttag(self, tag, attrs):
+            if self.depth == 0:
+                line, col = self.getpos()
+                start = line_offsets[line - 1] + col
+                raw = self.get_starttag_text() or ""
+                attr_map = dict(attrs)
+                self.current = {
+                    "tag": tag,
+                    "start": start,
+                    "raw": raw,
+                    "has_tier": "data-track-tier" in attr_map,
+                    "text_parts": [],
+                    "has_non_anchor_child": False,
+                }
+                if tag in void_tags:
+                    self.blocks.append(self.current)
+                    self.current = None
+                    return
+            elif self.current is not None:
+                attr_map = dict(attrs)
+                if not (tag == "a" and "href" not in attr_map) and not (
+                    tag == "span" and "anchor-alias" in (attr_map.get("class") or "").split()
+                ):
+                    self.current["has_non_anchor_child"] = True
+            if tag not in void_tags:
+                self.depth += 1
+
+        def handle_startendtag(self, tag, attrs):
+            if self.depth == 0:
+                line, col = self.getpos()
+                start = line_offsets[line - 1] + col
+                self.blocks.append({
+                    "tag": tag, "start": start, "raw": self.get_starttag_text() or "",
+                    "has_tier": False, "text_parts": [], "has_non_anchor_child": False,
+                })
+
+        def handle_endtag(self, tag):
+            if self.depth > 0:
+                self.depth -= 1
+            if self.depth == 0 and self.current is not None:
+                self.blocks.append(self.current)
+                self.current = None
+
+        def handle_data(self, data):
+            if self.current is not None:
+                self.current["text_parts"].append(data)
+
+        def handle_entityref(self, name):
+            if self.current is not None:
+                self.current["text_parts"].append(unescape(f"&{name};"))
+
+        def handle_charref(self, name):
+            if self.current is not None:
+                self.current["text_parts"].append(unescape(f"&#{name};"))
+
+    parser = BlockCollector()
+    parser.feed(html)
+    parser.close()
+
+    blocks = parser.blocks
+    for block in blocks:
+        block["text"] = "".join(block["text_parts"]).strip()
+
+    def is_anchor_or_empty(blk):
+        if blk["tag"] == "span" and "anchor-alias" in blk["raw"]:
+            return True
+        return blk["tag"] == "p" and not blk["text"] and not blk["has_non_anchor_child"]
+
+    insertions: list[tuple[int, str, str]] = []  # (start, raw, tier)
+    consumed: set[int] = set()
+
+    for idx, blk in enumerate(blocks):
+        if idx in consumed or blk["has_tier"]:
+            continue
+        tag = blk["tag"]
+        if tag in ("h2", "h3", "h4"):
+            tier = _classify_track_tier(blk["text"], lead_only=False)
+            if tier is None:
+                j = idx + 1
+                while j < len(blocks) and is_anchor_or_empty(blocks[j]):
+                    j += 1
+                if j < len(blocks) and blocks[j]["tag"] in ("blockquote", "p"):
+                    lead_tier = _classify_track_tier(blocks[j]["text"], lead_only=True)
+                    if lead_tier is not None:
+                        tier = lead_tier
+                        consumed.add(j)
+            if tier is not None:
+                insertions.append((blk["start"], blk["raw"], tier))
+        elif tag in ("blockquote", "p"):
+            tier = _classify_track_tier(blk["text"], lead_only=True)
+            if tier is not None:
+                insertions.append((blk["start"], blk["raw"], tier))
+
+    if not insertions:
+        return html
+    out = html
+    for start, raw, tier in sorted(insertions, key=lambda item: item[0], reverse=True):
+        if raw.endswith(">") and not raw.endswith("/>"):
+            updated = raw[:-1] + f' data-track-tier="{tier}">'
+            out = out[:start] + updated + out[start + len(raw):]
+    return out
+
+
+def annotate_audio_containers(html: str) -> str:
+    """Attach stable unique `id=\"audio-<slug>\"` and `data-audio-group` to each audio group container."""
+    line_offsets = [0] + [m.end() for m in re.finditer(r"\n", html)]
+    void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+    used_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
+
+    class AudioContainerParser(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.depth = 0
+            self.active_container = None
+            self.active_depth = -1
+            self.containers = []
+
+        def handle_starttag(self, tag, attrs):
+            attr_map = dict(attrs)
+            classes = set((attr_map.get("class") or "").split())
+            if self.active_container is None:
+                is_list = tag in ("ul", "ol")
+                is_table_scroll = tag == "div" and "table-scroll" in classes
+                is_top_p = tag == "p" and self.depth == 0
+                if is_list or is_table_scroll or is_top_p:
+                    line, col = self.getpos()
+                    start = line_offsets[line - 1] + col
+                    raw = self.get_starttag_text() or ""
+                    self.active_container = {
+                        "kind": "p" if is_top_p else ("table" if is_table_scroll else "list"),
+                        "tag": tag,
+                        "start": start,
+                        "raw": raw,
+                        "end": start + len(raw),
+                        "has_id": "id" in attr_map,
+                        "has_group": "data-audio-group" in attr_map,
+                        "groups": [],
+                    }
+                    self.active_depth = self.depth
+            if tag == "audio" and "audio-sample" in classes and self.active_container is not None:
+                grp = attr_map.get("data-audio-group") or audio_group_for_path(attr_map.get("src") or "")
+                if grp:
+                    self.active_container["groups"].append(grp)
+            if tag not in void_tags:
+                self.depth += 1
+
+        def handle_endtag(self, tag):
+            if self.depth > 0:
+                self.depth -= 1
+            if self.active_container is not None and self.depth == self.active_depth:
+                line, col = self.getpos()
+                self.active_container["end"] = line_offsets[line - 1] + col + len(f"</{tag}>")
+                self.containers.append(self.active_container)
+                self.active_container = None
+                self.active_depth = -1
+
+    parser = AudioContainerParser()
+    parser.feed(html)
+    parser.close()
+
+    def alloc_audio_id(group: str) -> str:
+        slug = re.sub(r"[^a-z0-9]+", "-", group.lower()).strip("-") or "sample"
+        base = f"audio-{slug}"
+        candidate = base
+        suffix = 2
+        while candidate in used_ids:
+            candidate = f"{base}-{suffix}"
+            suffix += 1
+        used_ids.add(candidate)
+        return candidate
+
+    edits: list[tuple[int, str, str, str]] = []  # (start, raw, audio_id, group)
+    last_p_end = -1
+    last_p_group = None
+
+    for item in parser.containers:
+        if not item["groups"]:
+            if item["kind"] == "p":
+                last_p_end = -1
+                last_p_group = None
+            continue
+        group = item["groups"][0]
+        if item["kind"] == "p":
+            between = html[last_p_end:item["start"]] if last_p_end >= 0 else None
+            contiguous = between is not None and not between.strip() and last_p_group == group
+            last_p_end = item["end"]
+            last_p_group = group
+            if contiguous:
+                continue
+        else:
+            last_p_end = -1
+            last_p_group = None
+        if item["has_id"] and item["has_group"]:
+            continue
+        aid = "" if item["has_id"] else alloc_audio_id(group)
+        edits.append((item["start"], item["raw"], aid, "" if item["has_group"] else group))
+
+    if not edits:
+        return html
+    out = html
+    for start, raw, aid, grp in sorted(edits, key=lambda e: e[0], reverse=True):
+        if raw.endswith(">") and not raw.endswith("/>"):
+            add = ""
+            if aid:
+                add += f' id="{escape(aid, quote=True)}"'
+            if grp:
+                add += f' data-audio-group="{escape(grp, quote=True)}"'
+            out = out[:start] + raw[:-1] + add + ">" + out[start + len(raw):]
+    return out
+
+
+def build_toc_rail(heads, *, english=False):
+    """Build static right-hand `<aside class=\"toc-rail toc-right\">` skeleton (no <nav>, no h1-h6, no <img>)."""
+    items = []
+    for lvl, text, primary, _legacy in heading_records(heads):
+        if lvl not in (2, 3):
+            continue
+        if re.match(r"^E\d{2}-\d{2}\b", text):
+            continue
+        items.append((lvl, text, primary))
+    if len(items) < 2:
+        return ""
+    title = "On this page" if english else "本页目录"
+    rows = []
+    for index, (lvl, text, primary) in enumerate(items):
+        item_cls = "toc-right-item is-h3" if lvl == 3 else "toc-right-item"
+        link_cls = "toc-right-link is-active" if index == 0 else "toc-right-link"
+        current_attr = ' aria-current="location"' if index == 0 else ""
+        rows.append(
+            f'<li class="{item_cls}"><a class="{link_cls}"{current_attr} '
+            f'href="#{escape(primary, quote=True)}">{escape(text)}</a></li>'
+        )
+    return (
+        f'<aside class="toc-rail toc-right" aria-label="{escape(title, quote=True)}">'
+        f'<div class="toc-right-head"><span>{escape(title)}</span>'
+        f'<span class="toc-right-pct">0%</span></div>'
+        f'<ul class="toc-right-list">{"".join(rows)}</ul></aside>'
+    )
+
+
+def apply_page_chrome(page_html: str, *, page_id: str, is_research: bool = False, toc_rail: str = "") -> str:
+    """Bind per-page `data-page-id`, depth-relative asset/MathJax URLs, and optional right TOC rail."""
+    out = page_html.replace('data-page-id=""', f'data-page-id="{escape(page_id, quote=True)}"')
+    if is_research:
+        out = out.replace('data-asset-prefix="assets/"', 'data-asset-prefix="../assets/"')
+        out = out.replace('href="assets/style.css"', 'href="../assets/style.css"', 1)
+        out = out.replace('src="assets/', 'src="../assets/')
+        out = out.replace(
+            'src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"',
+            'src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"',
+            1,
+        )
+    return out.replace("<!--MASP_TOC_RAIL-->", toc_rail, 1)
+
+
+def stage_site_assets(destination: Path, *, lang: str) -> set[str]:
+    """Copy static runtime CSS/JS and export language-scoped search/glossary/audio/i18n bundles."""
+    if lang not in ("zh", "en"):
+        raise ValueError(f"Unsupported site asset language: {lang}")
+    destination = validate_parent_chain(destination)
+    if destination.exists():
+        raise ValueError("site assets staging destination already exists")
+    for name in SITE_ASSET_FILES:
+        src = validate_parent_chain(SITE_ASSETS_ROOT / name)
+        if src.is_symlink() or not src.is_file():
+            raise ValueError(f"站点前端资产缺失或非常规文件：{src}")
+    destination.mkdir()
+    names: set[str] = set()
+    for name in SITE_ASSET_FILES:
+        shutil.copy2(SITE_ASSETS_ROOT / name, destination / name)
+        names.add(name)
+    try:
+        from scripts import build_site_data
+    except ModuleNotFoundError:
+        import build_site_data
+    with tempfile.TemporaryDirectory(prefix=".site-data-unused-", dir=destination.parent) as unused:
+        if lang == "zh":
+            build_site_data.build_all_site_data(ROOT, out_zh=destination, out_en=Path(unused))
+        else:
+            build_site_data.build_all_site_data(ROOT, out_zh=Path(unused), out_en=destination)
+    for child in destination.iterdir():
+        if child.is_symlink() or not child.is_file():
+            raise ValueError(f"站点数据资产非法成员：{child}")
+        names.add(child.name)
+    return names
 
 
 def repository_url(parsed, target):
@@ -1730,6 +2132,11 @@ def rewrite_room_image_src(html, source_path, current):
         elif (target is not None and target.parent == (ROOT / "figures").resolve()
               and target.suffix.lower() == ".png" and target.is_file()):
             output = "../figures/" + target.name
+        elif (target is not None and CLINIC_AUDIO_ROOT.is_dir()
+              and target.is_relative_to(CLINIC_AUDIO_ROOT.resolve())
+              and target.is_file()):
+            rel_clinic = target.relative_to(CLINIC_AUDIO_ROOT.resolve()).as_posix()
+            output = "../assets/real_audio_clinic/" + rel_clinic
         else:
             return match.group(0)
         relative = os.path.relpath(output, Path(current).parent).replace(os.sep, "/")
@@ -1908,10 +2315,22 @@ def rewrite_site_links(html, source_path):
         if target.parent == FOCUS_AUDIO_ROOT.resolve() and target.name in (set(FOCUS_AUDIO_WAVS) | {"MANIFEST.json"}):
             relative = os.path.relpath("focus_audio/" + target.name, Path(current).parent).replace(os.sep, "/")
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if (target.parent == LOCATA_AUDIO_ROOT.resolve()
+                and re.fullmatch(r"[a-z0-9_]+\.wav", target.name)
+                and target.is_file()):
+            relative = os.path.relpath("../assets/readme/cases/locata/" + target.name, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+        if (CLINIC_AUDIO_ROOT.is_dir()
+                and target.is_relative_to(CLINIC_AUDIO_ROOT.resolve())
+                and target.is_file()):
+            rel_clinic = target.relative_to(CLINIC_AUDIO_ROOT.resolve()).as_posix()
+            relative = os.path.relpath("../assets/real_audio_clinic/" + rel_clinic, Path(current).parent).replace(os.sep, "/")
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         return repository_url(parsed, target)
 
     html = rewrite_href_targets(html, transform)
     html = rewrite_room_image_src(html, source_path, current)
+    main_groups = main_audio_groups()
     # Only generated local WAV links gain controls; no autoplay and no remote media.
     def player(match):
         href, label = unescape(match.group(1)), match.group(2)
@@ -1920,13 +2339,24 @@ def rewrite_site_links(html, source_path):
         # input as a download link; only the explicit mono derivatives play.
         if parsed.path.endswith("real_audio/demand_nriver_16ch_10s.wav"):
             return match.group(0)
-        if parsed.scheme or parsed.query or parsed.fragment or not re.fullmatch(r"(?:\.\./)?(?:audio|real_audio|room_audio|moving_audio|tracking_audio|gss_audio|binaural_audio|spectral_audio|stft_audio|sweep_audio|baseline_audio|reflection_audio|phase_audio|binaural_beamforming_audio|geometry_audio|focus_audio|derivative_audio|apa_audio|reference_audio|delay_audio|css_audio|mint_audio|mask_audio|noise_audio|channel_audio|scenario_audio|weighted_audio|response_audio|imaging_audio|distributed_audio|wearable_audio|tse_audio)/[a-z0-9_]+\.wav", parsed.path):
+        allowed_wav = bool(
+            re.fullmatch(
+                r"(?:\.\./)?(?:audio|real_audio|room_audio|moving_audio|tracking_audio|gss_audio|binaural_audio|spectral_audio|stft_audio|sweep_audio|baseline_audio|reflection_audio|phase_audio|binaural_beamforming_audio|geometry_audio|focus_audio|derivative_audio|apa_audio|reference_audio|delay_audio|css_audio|mint_audio|mask_audio|noise_audio|channel_audio|scenario_audio|weighted_audio|response_audio|imaging_audio|distributed_audio|wearable_audio|tse_audio)/[a-z0-9_]+\.wav",
+                parsed.path,
+            )
+            or re.fullmatch(r"(?:\.\./)+assets/readme/cases/locata/[a-z0-9_]+\.wav", parsed.path)
+            or re.fullmatch(r"(?:\.\./)+assets/real_audio_clinic/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.wav", parsed.path)
+        )
+        if parsed.scheme or parsed.query or parsed.fragment or not allowed_wav:
             return match.group(0)
         safe_href = escape(href, quote=True)
         safe_label = escape(re.sub(r'<[^>]+>', '', unescape(label)), quote=True)
+        group = audio_group_for_path(parsed.path, main_groups)
         return (match.group(0) + f'<audio class="audio-sample" controls preload="none" '
+                f'data-audio-group="{escape(group, quote=True)}" '
                 f'aria-label="{safe_label}" src="{safe_href}">请使用上方 WAV 链接下载。</audio>')
-    return re.sub(r'<a href="([^"]+)">(.*?)</a>', player, html, flags=re.S)
+    html = re.sub(r'<a href="([^"]+)">(.*?)</a>', player, html, flags=re.S)
+    return annotate_audio_containers(html)
 
 
 def anchor_numbered_equations(html: str) -> str:
@@ -2208,7 +2638,10 @@ def render(md_text, source_path=None):
 
     html = map_table_cell_text(html, lambda text: re.sub(
         r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text))
-    return link_numbered_figures(html, "查看原尺寸图"), counter[0]
+    html = link_numbered_figures(html, "查看原尺寸图")
+    if not is_research:
+        html = tag_track_tiers(html)
+    return html, counter[0]
 
 
 def promote_content_headings(html, heads):
@@ -2312,7 +2745,7 @@ def _validate_site_output(directory):
     validate_imaging(directory / 'reference_audio', REFERENCE_AUDIO_WAVS | {'MANIFEST.json'}, check=False)
     validate_imaging(directory / 'delay_audio', DELAY_AUDIO_WAVS | {'MANIFEST.json'}, check=False)
     validate_imaging(directory / 'css_audio', CSS_AUDIO_WAVS | {'MANIFEST.json'}, check=False)
-    subdirectories = ('research', 'audio', 'real_audio', 'room_audio', 'moving_audio',
+    subdirectories = ('assets', 'research', 'audio', 'real_audio', 'room_audio', 'moving_audio',
                       'tracking_audio', 'gss_audio', 'binaural_audio', 'spectral_audio', 'stft_audio', 'sweep_audio', 'baseline_audio', 'reflection_audio', 'phase_audio', 'binaural_beamforming_audio',
                       'geometry_audio', 'focus_audio', 'derivative_audio', 'apa_audio', 'reference_audio', 'delay_audio', 'css_audio',
                       'mint_audio', 'mask_audio', 'noise_audio', 'channel_audio', 'scenario_audio', 'weighted_audio', 'response_audio', 'imaging_audio', 'distributed_audio', 'wearable_audio', 'tse_audio')
@@ -2367,9 +2800,16 @@ def publish_files(replacements, removals=(), *, boundary=None):
 
 def with_course_landing(page):
     """Put the course before the guide with top-level <header> and a single <main>."""
-    template, css, script = (
-        (COURSE_HOME_ROOT / name).read_text(encoding="utf-8") for name in COURSE_HOME_FILES
-    )
+    try:
+        from scripts.course_home import export_portable as course_home_export
+    except ModuleNotFoundError:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "course_home_export", COURSE_HOME_ROOT / "export_portable.py")
+        course_home_export = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(course_home_export)
+    template, css, script, course_home_i18n = course_home_export.load_sources()
+    i18n_tag = course_home_export.serialize_i18n_tag(course_home_i18n)
     if "</header>\n" not in template or not template.endswith("</div>\n"):
         raise ValueError("课程主页模板缺少顶栏闭合标签或外层容器结尾")
     template_main = template.replace(
@@ -2377,14 +2817,16 @@ def with_course_landing(page):
         "</header>\n</div>\n<main id=\"course-page-main\">\n<div class=\"course\">\n",
         1,
     )
+    page = re.sub(r'<header class="topbar">.*?</header>\n', '', page, count=1, flags=re.S)
+    page = re.sub(r'<aside class="toc-rail\b[^>]*>.*?</aside>', '', page, count=1, flags=re.S)
+    page = page.replace('<!--MASP_TOC_RAIL-->', '', 1)
     return (page.replace('</head>', '<style>' + css + '</style></head>', 1)
-            .replace('<body id="top">', '<body id="top" class="course-page">', 1)
+            .replace('<body id="top"', '<body id="top" class="course-page"', 1)
             .replace('href="#main-content">跳到正文', 'href="#course-title">跳到课程正文', 1)
-            .replace('<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 导读与导航</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a></header>\n', '', 1)
             .replace('<div class="wrap">', template_main + '<div class="wrap">', 1)
             .replace('<main class="main" id="main-content" tabindex="-1">', '<div class="main" id="main-content" tabindex="-1">', 1)
             .replace('</main></div><a class="topbtn"', '</div></div></main><a class="topbtn"', 1)
-            .replace('</body>', '<script>' + script + '</script></body>', 1))
+            .replace('</body>', i18n_tag + '\n<script>' + script + '</script></body>', 1))
 
 
 def main():
@@ -2402,16 +2844,19 @@ def main():
         toc, _ = sub_list("index.html", home_heads)
         home_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", home_html, count=1, flags=re.S)
         pages_en_base = PUBLISHED_PAGES_BASE + "site_en/"
-        home_page = PAGE.format(
-            title="从入门到工业实践", css=CSS, crumb="导读与导航",
-            home_href="index.html",
-            en_url=pages_en_base + "index.html",
-            en_peer="../site_en/index.html",
-            source_digest=build_digest,
-            inline_layout_script=inline_layout_script,
-            site_navigation_script=paired_navigation_script(home_html, home_heads, SRC_EN / HOME_FNAME, overview=True),
-            sidebar=sidebar_with_anchors(None, home_heads), toc=toc,
-            body=home_html, pn="")
+        home_page = apply_page_chrome(
+            PAGE.format(
+                title="从入门到工业实践", css=CSS, crumb="导读与导航",
+                home_href="index.html",
+                en_url=pages_en_base + "index.html",
+                en_peer="../site_en/index.html",
+                source_digest=build_digest,
+                inline_layout_script=inline_layout_script,
+                site_navigation_script=paired_navigation_script(home_html, home_heads, SRC_EN / HOME_FNAME, overview=True),
+                sidebar=sidebar_with_anchors(None, home_heads), toc=toc,
+                body=home_html, pn=""),
+            page_id="index",
+        )
         (temp_out / "index.html").write_text(with_course_landing(home_page), encoding="utf-8")
         for i, (fname, label) in enumerate(CHAPTERS):
             md = (SRC / fname).read_text(encoding="utf-8")
@@ -2427,16 +2872,21 @@ def main():
             nxt = (f'<a href="{names[i+1].replace(".md", ".html")}">下一篇 →</a>'
                    if i < len(names) - 1 else '<a href="index.html">回首页 →</a>')
             pn = f'<div class="pn"><span>{prev}</span><span>{nxt}</span></div>'
-            (temp_out / html_name).write_text(PAGE.format(
-                title=label, css=CSS, crumb=label,
-                home_href="index.html",
-                en_url=pages_en_base + html_name,
-                en_peer="../site_en/" + html_name,
-                source_digest=build_digest,
-                inline_layout_script=inline_layout_script,
-                site_navigation_script=navigation,
-                sidebar=sidebar_with_anchors(fname, heads), toc=toc,
-                body=body, pn=pn), encoding="utf-8")
+            chapter_page = apply_page_chrome(
+                PAGE.format(
+                    title=label, css=CSS, crumb=label,
+                    home_href="index.html",
+                    en_url=pages_en_base + html_name,
+                    en_peer="../site_en/" + html_name,
+                    source_digest=build_digest,
+                    inline_layout_script=inline_layout_script,
+                    site_navigation_script=navigation,
+                    sidebar=sidebar_with_anchors(fname, heads), toc=toc,
+                    body=body, pn=pn),
+                page_id=fname.removesuffix(".md"),
+                toc_rail=build_toc_rail(heads, english=False),
+            )
+            (temp_out / html_name).write_text(chapter_page, encoding="utf-8")
         # Old routes render the current topic with its current navigation. The
         # complete page and topic-local aliases work without JavaScript.
         for old, current in LEGACY_HTML_ROUTES.items():
@@ -2453,14 +2903,20 @@ def main():
             body, n = render(md, source)
             assert n == len(heads), f"{fname}: 锚点 {n} vs 标题 {len(heads)}"
             html_name = "index.html" if fname == "README.md" else fname.replace(".md", ".html")
-            (temp_out / "research" / html_name).write_text(PAGE.format(
-                title=label, css=CSS, crumb=label, home_href="../index.html",
-                en_url=pages_en_base + "research/" + html_name,
-                en_peer="../../site_en/research/" + html_name,
-                source_digest=build_digest, sidebar=research_sidebar(fname, heads),
-                inline_layout_script=inline_layout_script,
-                site_navigation_script=paired_navigation_script(body, heads, RESEARCH_EN_ROOT / fname),
-                toc=sub_list(html_name, heads)[0], body=body, pn=""), encoding="utf-8")
+            research_page = apply_page_chrome(
+                PAGE.format(
+                    title=label, css=CSS, crumb=label, home_href="../index.html",
+                    en_url=pages_en_base + "research/" + html_name,
+                    en_peer="../../site_en/research/" + html_name,
+                    source_digest=build_digest, sidebar=research_sidebar(fname, heads),
+                    inline_layout_script=inline_layout_script,
+                    site_navigation_script=paired_navigation_script(body, heads, RESEARCH_EN_ROOT / fname),
+                    toc=sub_list(html_name, heads)[0], body=body, pn=""),
+                page_id="research/" + html_name.removesuffix(".html"),
+                is_research=True,
+                toc_rail=build_toc_rail(heads, english=False),
+            )
+            (temp_out / "research" / html_name).write_text(research_page, encoding="utf-8")
         built = {path.relative_to(temp_out).as_posix() for path in temp_out.rglob("*.html")}
         if built != expected:
             raise SystemExit(f"站点产物集合异常：期望 {sorted(expected)}，实际 {sorted(built)}")
@@ -2609,9 +3065,15 @@ def main():
         (OUT / 'phase_audio').mkdir(exist_ok=True)
         stale += [path for path in (OUT / "phase_audio").iterdir()
                   if path.is_file() and path.name not in phase_names]
+        asset_names = stage_site_assets(temp_out / "assets", lang="zh")
+        (OUT / "assets").mkdir(exist_ok=True)
+        stale += [path for path in (OUT / "assets").iterdir()
+                  if path.is_file() and path.name not in asset_names]
         if source_digest() != build_digest:
             raise SystemExit("中文站点构建期间发布输入发生变化。现有站点已保留，请重新构建。")
         publish_files([(temp_out / name, OUT / name) for name in sorted(expected)] +
+                      [(temp_out / "assets" / name, OUT / "assets" / name)
+                       for name in sorted(asset_names)] +
                       [(temp_out / "audio" / name, OUT / "audio" / name) for name in audio_names] +
                       [(temp_out / "real_audio" / name, OUT / "real_audio" / name)
                        for name in sorted(real_names)] +

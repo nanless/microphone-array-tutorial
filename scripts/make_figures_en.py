@@ -591,6 +591,8 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                     if new_s != orig_s:
                         obj.set_text(new_s)
                         was_translated.add(id(obj))
+                    if obj.get_fontweight() in ("semibold", "demibold", "demi"):
+                        obj.set_fontweight("normal")
                     _set_artist_font(obj, new_s)
 
                 _apply_figure_text_overrides(self, out_path.name, translator.figure_overrides)
@@ -609,10 +611,12 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                     **translation_metadata(out_path.name),
                 }
                 result = orig_savefig(self, out_path, *args, **kwargs)
-                if (
-                    kwargs["metadata"].get("SourceScript") == "scripts/make_concept_figures.py"
-                    and out_path.exists()
-                ):
+                has_continuous_raster = any(
+                    len(ax.images) > 0
+                    or any(c.__class__.__name__ == "QuadMesh" for c in ax.collections)
+                    for ax in self.axes
+                )
+                if out_path.exists() and not has_continuous_raster:
                     from PIL import Image, PngImagePlugin
 
                     with Image.open(out_path) as img:
@@ -623,7 +627,12 @@ def generate_all_english_figures(only_scripts: tuple[str, ...] = FIGURE_SCRIPTS)
                         )
                     pnginfo = PngImagePlugin.PngInfo()
                     for m_key, m_val in kwargs["metadata"].items():
-                        pnginfo.add_text(str(m_key), str(m_val))
+                        try:
+                            str(m_key).encode("latin-1")
+                            str(m_val).encode("latin-1")
+                            pnginfo.add_text(str(m_key), str(m_val))
+                        except UnicodeEncodeError:
+                            pnginfo.add_itxt(str(m_key), str(m_val))
                     dpi_val = int(kwargs.get("dpi", 150))
                     quantized.save(
                         out_path,

@@ -1,0 +1,4116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOA 声源定位与空间谱沙盒 / DOA Estimation &amp; Spatial Spectrum Sandbox</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF9F6;
+  --stone: #EFEAE0;
+  --stone-deep: #E5DFD2;
+  --ink: #1C1E21;
+  --ink-soft: #2E3238;
+  --muted: #5A554D;
+  --a: #1F5A92;
+  --a-deep: #16436E;
+  --a-soft: #EEF4FA;
+  --b: #B84A2E;
+  --b-soft: #FDF2EE;
+  --ok: #237263;
+  --ok-soft: #EFF6F4;
+  --warn: #C67B1E;
+  --warn-soft: #FCF6EC;
+  --line: #DDD7CB;
+  --line-strong: #C5BEB0;
+  --graphite: #24282E;
+  --radius: 0.5rem;
+  --radius-sm: 0.36rem;
+  --shadow: 0 6px 20px rgba(28, 30, 33, 0.045);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 15.5px/1.64 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--a);
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--a-deep);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--b);
+  outline-offset: 2px;
+}
+
+.lab-shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(0.95rem, 2.8vw, 2.1rem);
+}
+
+/* Top navigation (standalone mode) */
+.lab-topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.lab-topnav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.2rem;
+}
+
+.lab-topnav-links a {
+  text-decoration: none;
+  font-weight: 620;
+}
+
+.lab-topnav-links a:hover {
+  text-decoration: underline;
+}
+
+.lab-topnav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Header */
+.lab-header {
+  margin-bottom: 1.1rem;
+}
+
+.lab-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.lab-kicker {
+  margin: 0;
+  color: var(--b);
+  font-weight: 750;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-header h1 {
+  margin: 0.3rem 0 0.45rem;
+  font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: #14171A;
+}
+
+.lab-lead {
+  margin: 0;
+  color: var(--muted);
+  max-width: 56rem;
+  font-size: 0.96rem;
+}
+
+.lab-embed-actions {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Cards & layout grids */
+.lab-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 2.5px solid var(--graphite);
+  border-radius: var(--radius);
+  padding: 1rem 1.12rem;
+  margin-bottom: 0.95rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.lab-card.accent-a { border-top-color: var(--a); }
+.lab-card.accent-b { border-top-color: var(--b); }
+.lab-card.accent-ok { border-top-color: var(--ok); }
+.lab-card.accent-warn { border-top-color: var(--warn); }
+
+.lab-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  margin-bottom: 0.65rem;
+}
+
+.lab-card h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #181B1F;
+}
+
+.lab-card h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.96rem;
+  line-height: 1.32;
+  color: #20242A;
+}
+
+.lab-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--stone);
+  border: 1px solid var(--line-strong);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.lab-tag.is-a { background: var(--a-soft); border-color: #BDD2E6; color: var(--a-deep); }
+.lab-tag.is-b { background: var(--b-soft); border-color: #E8C0B4; color: var(--b); }
+.lab-tag.is-ok { background: var(--ok-soft); border-color: #B7D8D1; color: var(--ok); }
+.lab-tag.is-warn { background: var(--warn-soft); border-color: #E7CEAA; color: #8F5610; }
+
+.lab-grid-main {
+  display: grid;
+  grid-template-columns: minmax(280px, 345px) minmax(0, 1fr);
+  gap: 0.95rem;
+  margin-bottom: 0.95rem;
+  align-items: start;
+}
+
+.lab-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 0.95rem;
+}
+
+.lab-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 0.95rem;
+}
+
+.lab-grid-main > .lab-card,
+.lab-grid-2 > .lab-card,
+.lab-grid-3 > .lab-card {
+  margin-bottom: 0;
+}
+
+.lab-sub {
+  margin: 0.25rem 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.89rem;
+}
+
+/* Buttons & presets */
+.lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 36px;
+  padding: 0.36rem 0.78rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  text-decoration: none;
+}
+
+.lab-btn:hover:not(:disabled) {
+  border-color: var(--a);
+  color: var(--a);
+  background: var(--a-soft);
+}
+
+.lab-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lab-btn[aria-pressed="true"],
+.lab-btn.is-active {
+  background: var(--a);
+  border-color: var(--a);
+  color: #FFFFFF;
+  font-weight: 680;
+}
+
+.lab-btn.is-primary {
+  background: var(--a);
+  border-color: var(--a);
+  color: #FFFFFF;
+}
+
+.lab-btn.is-primary:hover:not(:disabled) {
+  background: var(--a-deep);
+  border-color: var(--a-deep);
+  color: #FFFFFF;
+}
+
+.lab-btn.is-danger[aria-pressed="true"] {
+  background: var(--b);
+  border-color: var(--b);
+  color: #FFFFFF;
+}
+
+.lab-btn.is-sm {
+  min-height: 31px;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.82rem;
+}
+
+.lab-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-presets-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+
+/* Controls: sliders, toggles, selects */
+.lab-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.lab-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lab-control-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.89rem;
+}
+
+.lab-control-head label {
+  font-weight: 620;
+  color: var(--ink-soft);
+}
+
+.lab-control-head output {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  font-size: 0.88rem;
+  color: var(--a-deep);
+}
+
+.lab-range {
+  width: 100%;
+  margin: 0;
+  height: 22px;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.lab-range.is-b {
+  accent-color: var(--b);
+}
+
+.lab-range.is-ok {
+  accent-color: var(--ok);
+}
+
+.lab-range.is-warn {
+  accent-color: var(--warn);
+}
+
+.lab-control-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.lab-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 38px;
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: var(--stone);
+  border: 1px solid #D5CEC0;
+  font-size: 0.88rem;
+  font-weight: 560;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.lab-toggle input[type="checkbox"] {
+  width: 1.08rem;
+  height: 1.08rem;
+  accent-color: var(--b);
+  flex: none;
+  margin: 0;
+  cursor: pointer;
+}
+
+.lab-toggle.is-checked {
+  background: var(--b-soft);
+  border-color: #DFB5A7;
+  color: #6B2716;
+}
+
+.lab-select {
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+/* Metric tiles */
+.lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 0.58rem;
+  margin: 0.65rem 0;
+}
+
+.lab-metric {
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--a);
+  border-radius: var(--radius-sm);
+  padding: 0.52rem 0.68rem;
+  min-width: 0;
+}
+
+.lab-metric.is-b { border-left-color: var(--b); }
+.lab-metric.is-ok { border-left-color: var(--ok); }
+.lab-metric.is-warn { border-left-color: var(--warn); }
+
+.lab-metric-label {
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.lab-metric-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.08rem;
+  font-weight: 760;
+  color: var(--ink);
+  margin-top: 0.12rem;
+  line-height: 1.25;
+}
+
+.lab-metric-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+  font-family: var(--mono);
+}
+
+/* Canvas visual frame */
+.lab-canvas-wrap {
+  position: relative;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  padding: 0.35rem;
+  overflow: hidden;
+}
+
+.lab-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-canvas-wrap.is-interactive canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lab-canvas-wrap.is-interactive.is-dragging canvas {
+  cursor: grabbing;
+}
+
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.95rem;
+  margin-top: 0.45rem;
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+
+.lab-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.lab-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3.5px;
+  border-radius: 2px;
+}
+
+.lab-swatch.is-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.lab-swatch.is-dash {
+  background: transparent !important;
+  border-top: 2px dashed currentColor;
+  height: 0;
+}
+
+/* Callout note */
+.lab-note {
+  margin: 0.65rem 0 0;
+  padding: 0.62rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  border: 1px solid #D0E1DC;
+  border-left: 3.5px solid var(--ok);
+  color: #20252A;
+  font-size: 0.89rem;
+  line-height: 1.56;
+}
+
+.lab-note.is-a {
+  background: var(--a-soft);
+  border-color: #CADBEB;
+  border-left-color: var(--a);
+}
+
+.lab-note.is-b {
+  background: var(--b-soft);
+  border-color: #E7C6BA;
+  border-left-color: var(--b);
+}
+
+.lab-note.is-warn {
+  background: var(--warn-soft);
+  border-color: #E8D2AE;
+  border-left-color: var(--warn);
+}
+
+/* Multi-track Web Audio bar */
+.lab-audio-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.72rem 0.85rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.lab-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+}
+
+.lab-audio-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lab-audio-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 200px;
+}
+
+.lab-audio-seek {
+  flex: 1;
+  min-width: 90px;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.lab-audio-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Tables & collapsible details */
+.lab-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.6rem;
+}
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+  border-top: 1.5px solid #2A2E34;
+  border-bottom: 1.5px solid #2A2E34;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: 0.44rem 0.55rem;
+  border-bottom: 1px solid #E4DFD4;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lab-table thead th {
+  background: #F4F1EA;
+  border-bottom: 1px solid #8A8275;
+  color: #26292E;
+  font-weight: 700;
+}
+
+.lab-table td.num,
+.lab-table th.num {
+  text-align: right;
+  font-family: var(--mono);
+}
+
+.lab-details {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.65rem;
+}
+
+.lab-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.lab-details p {
+  margin: 0.48rem 0;
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+
+/* Footer */
+.lab-footer {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* Embedded iframe mode (?embed=1) */
+html.is-embed,
+body.is-embed {
+  background: var(--bg);
+}
+
+.is-embed .lab-topnav,
+.is-embed .lab-footer {
+  display: none !important;
+}
+
+.is-embed .lab-shell {
+  max-width: 100%;
+  padding: 0.55rem 0.65rem 0.75rem;
+}
+
+.is-embed .lab-header {
+  margin-bottom: 0.65rem;
+}
+
+.is-embed .lab-header h1 {
+  font-size: clamp(1.22rem, 2.4vw, 1.55rem);
+  margin: 0.15rem 0 0.25rem;
+}
+
+.is-embed .lab-lead {
+  font-size: 0.87rem;
+}
+
+.is-embed .lab-embed-actions {
+  display: flex;
+}
+
+.is-embed .lab-card {
+  padding: 0.82rem 0.92rem;
+  margin-bottom: 0.72rem;
+}
+
+.is-embed .lab-presets {
+  padding: 0.48rem 0.68rem;
+  margin-bottom: 0.72rem;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .lab-grid-main {
+    grid-template-columns: 1fr;
+  }
+  .lab-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .lab-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .lab-shell {
+    padding: 0.75rem;
+  }
+}
+</style>
+</head>
+<body>
+<div id="lab-root" data-lab-id="doa"></div>
+<noscript><p style="padding:1rem;font-family:system-ui,sans-serif">此交互实验需要启用 JavaScript。 / This interactive lab requires JavaScript.</p></noscript>
+<script>
+/* Zero-dependency DSP & Web Audio core for interactive microphone array labs.
+ * Exposes window.LabDSP (and globalThis.LabDSP for Node verification).
+ */
+(function (root) {
+  "use strict";
+
+  const SPEED_OF_SOUND = 343.0;
+
+  /* ---------- Deterministic PRNG ---------- */
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randn(rng) {
+    let u = 0;
+    let v = 0;
+    while (u <= 1e-12) u = rng();
+    v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  /* ---------- Complex arithmetic ---------- */
+  function c(re, im) {
+    return { re: re, im: im || 0 };
+  }
+  function cAdd(a, b) {
+    return { re: a.re + b.re, im: a.im + b.im };
+  }
+  function cSub(a, b) {
+    return { re: a.re - b.re, im: a.im - b.im };
+  }
+  function cMul(a, b) {
+    return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re };
+  }
+  function cDiv(a, b) {
+    const d = b.re * b.re + b.im * b.im;
+    if (d === 0) return { re: 0, im: 0 };
+    return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+  }
+  function cConj(a) {
+    return { re: a.re, im: -a.im };
+  }
+  function cAbs2(a) {
+    return a.re * a.re + a.im * a.im;
+  }
+  function cAbs(a) {
+    return Math.hypot(a.re, a.im);
+  }
+  function cArg(a) {
+    return Math.atan2(a.im, a.re);
+  }
+  function cExp(theta) {
+    return { re: Math.cos(theta), im: Math.sin(theta) };
+  }
+  function cScale(a, s) {
+    return { re: a.re * s, im: a.im * s };
+  }
+
+  /* ---------- Radix-2 FFT / IFFT / Hann / STFT ---------- */
+  function nextPow2(n) {
+    let p = 1;
+    while (p < n) p <<= 1;
+    return p;
+  }
+
+  function fftInPlace(re, im, inverse) {
+    const n = re.length;
+    if ((n & (n - 1)) !== 0 || n === 0) {
+      throw new Error("FFT length must be a positive power of 2");
+    }
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+        tmp = im[i]; im[i] = im[j]; im[j] = tmp;
+      }
+    }
+    const sign = inverse ? 1 : -1;
+    for (let len = 2; len <= n; len <<= 1) {
+      const half = len >> 1;
+      const angle = (sign * 2 * Math.PI) / len;
+      const wStepRe = Math.cos(angle);
+      const wStepIm = Math.sin(angle);
+      for (let i = 0; i < n; i += len) {
+        let wRe = 1.0;
+        let wIm = 0.0;
+        for (let j = 0; j < half; j++) {
+          const uRe = re[i + j];
+          const uIm = im[i + j];
+          const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+          const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+          re[i + j] = uRe + vRe;
+          im[i + j] = uIm + vIm;
+          re[i + j + half] = uRe - vRe;
+          im[i + j + half] = uIm - vIm;
+          const nextRe = wRe * wStepRe - wIm * wStepIm;
+          wIm = wRe * wStepIm + wIm * wStepRe;
+          wRe = nextRe;
+        }
+      }
+    }
+    if (inverse) {
+      for (let i = 0; i < n; i++) {
+        re[i] /= n;
+        im[i] /= n;
+      }
+    }
+    return { re: re, im: im };
+  }
+
+  function fft(reIn, imIn) {
+    const n = nextPow2(reIn.length);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    re.set(reIn);
+    if (imIn) im.set(imIn);
+    return fftInPlace(re, im, false);
+  }
+
+  function ifft(reIn, imIn) {
+    const n = nextPow2(reIn.length);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    re.set(reIn);
+    if (imIn) im.set(imIn);
+    return fftInPlace(re, im, true);
+  }
+
+  function rfft(signal, nfft) {
+    const n = nextPow2(nfft || signal.length);
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    const copyLen = Math.min(signal.length, n);
+    for (let i = 0; i < copyLen; i++) re[i] = signal[i];
+    return fftInPlace(re, im, false);
+  }
+
+  function hannWindow(length, symmetric) {
+    const w = new Float64Array(length);
+    if (length <= 1) {
+      if (length === 1) w[0] = 1;
+      return w;
+    }
+    const denom = symmetric ? length - 1 : length;
+    for (let n = 0; n < length; n++) {
+      w[n] = 0.5 * (1 - Math.cos((2 * Math.PI * n) / denom));
+    }
+    return w;
+  }
+
+  function stft(signal, opts) {
+    const cfg = opts || {};
+    const fftSize = nextPow2(cfg.fftSize || 512);
+    const hopSize = cfg.hopSize || (fftSize >> 2);
+    const win = cfg.window || hannWindow(fftSize, false);
+    const numBins = (fftSize >> 1) + 1;
+    const numFrames = signal.length >= fftSize
+      ? Math.floor((signal.length - fftSize) / hopSize) + 1
+      : 1;
+    const framesRe = new Float64Array(numFrames * numBins);
+    const framesIm = new Float64Array(numFrames * numBins);
+    const magDb = new Float32Array(numFrames * numBins);
+    const bufRe = new Float64Array(fftSize);
+    const bufIm = new Float64Array(fftSize);
+    let maxDb = -160;
+    const norm = 2.0 / fftSize;
+
+    for (let f = 0; f < numFrames; f++) {
+      const start = f * hopSize;
+      bufRe.fill(0);
+      bufIm.fill(0);
+      const lim = Math.min(fftSize, signal.length - start);
+      for (let i = 0; i < lim; i++) {
+        bufRe[i] = signal[start + i] * win[i];
+      }
+      fftInPlace(bufRe, bufIm, false);
+      const offset = f * numBins;
+      for (let k = 0; k < numBins; k++) {
+        const re = bufRe[k];
+        const im = bufIm[k];
+        framesRe[offset + k] = re;
+        framesIm[offset + k] = im;
+        const mag = Math.hypot(re, im) * norm;
+        const dbVal = 20 * Math.log10(Math.max(mag, 1e-8));
+        magDb[offset + k] = dbVal;
+        if (dbVal > maxDb) maxDb = dbVal;
+      }
+    }
+    return {
+      fftSize: fftSize,
+      hopSize: hopSize,
+      numFrames: numFrames,
+      numBins: numBins,
+      re: framesRe,
+      im: framesIm,
+      magDb: magDb,
+      maxDb: maxDb
+    };
+  }
+
+  /* ---------- Hermitian eigensolver (Cyclic Jacobi) ---------- */
+  /**
+   * Computes eigenvalues (descending) and orthonormal complex eigenvectors of an M x M
+   * Hermitian matrix stored in row-major Float64Arrays (R_re, R_im).
+   * Returns { values: Float64Array(M), vecRe: Float64Array(M*M), vecIm: Float64Array(M*M) }
+   * where column j of vec (index r*M + j) is the eigenvector for values[j].
+   */
+  function hermitianEigen(R_re, R_im, M) {
+    const A_re = new Float64Array(M * M);
+    const A_im = new Float64Array(M * M);
+    const V_re = new Float64Array(M * M);
+    const V_im = new Float64Array(M * M);
+
+    // Enforce exact Hermitian symmetry on a working copy
+    let maxAbs = 0;
+    for (let i = 0; i < M; i++) {
+      V_re[i * M + i] = 1.0;
+      const d = R_re[i * M + i];
+      A_re[i * M + i] = d;
+      A_im[i * M + i] = 0;
+      if (Math.abs(d) > maxAbs) maxAbs = Math.abs(d);
+      for (let j = i + 1; j < M; j++) {
+        const re = 0.5 * (R_re[i * M + j] + R_re[j * M + i]);
+        const im = 0.5 * (R_im[i * M + j] - R_im[j * M + i]);
+        A_re[i * M + j] = re;
+        A_im[i * M + j] = im;
+        A_re[j * M + i] = re;
+        A_im[j * M + i] = -im;
+        const mag = Math.hypot(re, im);
+        if (mag > maxAbs) maxAbs = mag;
+      }
+    }
+
+    const tol = Math.max(1e-13 * maxAbs, 1e-18);
+    const maxSweeps = 40;
+    for (let sweep = 0; sweep < maxSweeps; sweep++) {
+      let maxOff = 0;
+      for (let p = 0; p < M - 1; p++) {
+        for (let q = p + 1; q < M; q++) {
+          const apqRe = A_re[p * M + q];
+          const apqIm = A_im[p * M + q];
+          const apqMag = Math.hypot(apqRe, apqIm);
+          if (apqMag > maxOff) maxOff = apqMag;
+          if (apqMag <= tol) continue;
+
+          // Phase factor e^{j phi} = apq / |apq|
+          const phRe = apqRe / apqMag;
+          const phIm = apqIm / apqMag;
+          const app = A_re[p * M + p];
+          const aqq = A_re[q * M + q];
+          const tau = (aqq - app) / (2.0 * apqMag);
+          const t = tau >= 0
+            ? 1.0 / (tau + Math.sqrt(1.0 + tau * tau))
+            : -1.0 / (-tau + Math.sqrt(1.0 + tau * tau));
+          const cos = 1.0 / Math.sqrt(1.0 + t * t);
+          const sin = t * cos;
+
+          // Unitary 2x2 rotation G acting on (p, q):
+          // x_p' = cos*x_p - sin*conj(ph)*x_q
+          // x_q' = sin*ph*x_p + cos*x_q
+          // Apply A <- G^H A G (update rows p,q then cols p,q)
+          const spRe = sin * phRe;
+          const spIm = sin * phIm;
+
+          for (let k = 0; k < M; k++) {
+            if (k === p || k === q) continue;
+            const akpRe = A_re[k * M + p];
+            const akpIm = A_im[k * M + p];
+            const akqRe = A_re[k * M + q];
+            const akqIm = A_im[k * M + q];
+
+            // A <- G^H A G where G = [[c, s*ph], [-s*conj(ph), c]]
+            // new_kp = cos*akp - sin*conj(ph)*akq
+            const nkpRe = cos * akpRe - (spRe * akqRe + spIm * akqIm);
+            const nkpIm = cos * akpIm - (spRe * akqIm - spIm * akqRe);
+            // new_kq = sin*ph*akp + cos*akq
+            const nkqRe = (spRe * akpRe - spIm * akpIm) + cos * akqRe;
+            const nkqIm = (spRe * akpIm + spIm * akpRe) + cos * akqIm;
+
+            A_re[k * M + p] = nkpRe; A_im[k * M + p] = nkpIm;
+            A_re[p * M + k] = nkpRe; A_im[p * M + k] = -nkpIm;
+            A_re[k * M + q] = nkqRe; A_im[k * M + q] = nkqIm;
+            A_re[q * M + k] = nkqRe; A_im[q * M + k] = -nkqIm;
+          }
+
+          A_re[p * M + p] = app - t * apqMag;
+          A_im[p * M + p] = 0;
+          A_re[q * M + q] = aqq + t * apqMag;
+          A_im[q * M + q] = 0;
+          A_re[p * M + q] = 0; A_im[p * M + q] = 0;
+          A_re[q * M + p] = 0; A_im[q * M + p] = 0;
+
+          // Accumulate eigenvectors V <- V G
+          for (let k = 0; k < M; k++) {
+            const vkpRe = V_re[k * M + p];
+            const vkpIm = V_im[k * M + p];
+            const vkqRe = V_re[k * M + q];
+            const vkqIm = V_im[k * M + q];
+            V_re[k * M + p] = cos * vkpRe - (spRe * vkqRe + spIm * vkqIm);
+            V_im[k * M + p] = cos * vkpIm - (spRe * vkqIm - spIm * vkqRe);
+            V_re[k * M + q] = (spRe * vkpRe - spIm * vkpIm) + cos * vkqRe;
+            V_im[k * M + q] = (spRe * vkpIm + spIm * vkpRe) + cos * vkqIm;
+          }
+        }
+      }
+      if (maxOff <= tol) break;
+    }
+
+    // Sort eigenvalues descending
+    const order = [];
+    for (let i = 0; i < M; i++) order.push(i);
+    order.sort(function (a, b) {
+      return A_re[b * M + b] - A_re[a * M + a];
+    });
+
+    const values = new Float64Array(M);
+    const vecRe = new Float64Array(M * M);
+    const vecIm = new Float64Array(M * M);
+    for (let j = 0; j < M; j++) {
+      const src = order[j];
+      values[j] = A_re[src * M + src];
+      for (let r = 0; r < M; r++) {
+        vecRe[r * M + j] = V_re[r * M + src];
+        vecIm[r * M + j] = V_im[r * M + src];
+      }
+    }
+    return { values: values, vecRe: vecRe, vecIm: vecIm };
+  }
+
+  /* ---------- Array geometry & basic acoustic helpers ---------- */
+  function ulaPositions(M, spacingM) {
+    const pos = [];
+    const center = 0.5 * (M - 1);
+    for (let m = 0; m < M; m++) {
+      pos.push({ x: (m - center) * spacingM, y: 0 });
+    }
+    return pos;
+  }
+
+  function ucaPositions(M, radiusM) {
+    const pos = [];
+    for (let m = 0; m < M; m++) {
+      const phi = (2 * Math.PI * m) / M;
+      pos.push({ x: radiusM * Math.cos(phi), y: radiusM * Math.sin(phi) });
+    }
+    return pos;
+  }
+
+  /**
+   * Matches ch03/core/geometry.py:
+   * azimuth 0 is broadside (+y), positive azimuth turns toward +x.
+   * unit = [sin(az), cos(az)], tau[m] = -dot(unit, pos[m] - pos[ref]) / c.
+   */
+  function planeWaveDelays(positions, azimuthRad, opts) {
+    const cfg = opts || {};
+    const refIndex = cfg.refIndex || 0;
+    const cSound = cfg.soundSpeed || SPEED_OF_SOUND;
+    const ux = Math.sin(azimuthRad);
+    const uy = Math.cos(azimuthRad);
+    const rx = positions[refIndex].x;
+    const ry = positions[refIndex].y;
+    const delays = new Float64Array(positions.length);
+    for (let m = 0; m < positions.length; m++) {
+      const dx = positions[m].x - rx;
+      const dy = positions[m].y - ry;
+      delays[m] = -(ux * dx + uy * dy) / cSound;
+    }
+    return delays;
+  }
+
+  function steeringVector(positions, freqHz, azimuthRad, opts) {
+    const delays = planeWaveDelays(positions, azimuthRad, opts);
+    const M = positions.length;
+    const re = new Float64Array(M);
+    const im = new Float64Array(M);
+    const twoPiF = 2 * Math.PI * freqHz;
+    for (let m = 0; m < M; m++) {
+      const phase = -twoPiF * delays[m];
+      re[m] = Math.cos(phase);
+      im[m] = Math.sin(phase);
+    }
+    return { re: re, im: im, delays: delays };
+  }
+
+  /**
+   * Windowed-sinc fractional delay: y[n] = x(n - delaySamples).
+   */
+  function fractionalDelay(signal, delaySamples, halfTaps) {
+    const N = signal.length;
+    const out = new Float64Array(N);
+    const K = halfTaps || 8;
+    const intDelay = Math.floor(delaySamples);
+    const frac = delaySamples - intDelay;
+
+    if (Math.abs(frac) < 1e-9) {
+      for (let n = 0; n < N; n++) {
+        const idx = n - intDelay;
+        if (idx >= 0 && idx < N) out[n] = signal[idx];
+      }
+      return out;
+    }
+
+    const kernelLen = 2 * K + 1;
+    const kernel = new Float64Array(kernelLen);
+    let wSum = 0;
+    for (let k = -K; k <= K; k++) {
+      const x = k - frac;
+      const sinc = Math.abs(x) < 1e-12 ? 1.0 : Math.sin(Math.PI * x) / (Math.PI * x);
+      const win = 0.5 * (1 + Math.cos((Math.PI * x) / (K + 1)));
+      const val = sinc * win;
+      kernel[k + K] = val;
+      wSum += val;
+    }
+    for (let i = 0; i < kernelLen; i++) kernel[i] /= wSum;
+
+    for (let n = 0; n < N; n++) {
+      const base = n - intDelay;
+      let acc = 0;
+      for (let k = -K; k <= K; k++) {
+        const idx = base - k;
+        if (idx >= 0 && idx < N) acc += signal[idx] * kernel[k + K];
+      }
+      out[n] = acc;
+    }
+    return out;
+  }
+
+  /**
+   * Simple deterministic early-reflection + decaying late-tail room impulse response.
+   */
+  function simpleRoomIR(sampleRate, opts) {
+    const cfg = opts || {};
+    const rt60 = cfg.rt60 !== undefined ? cfg.rt60 : 0.35;
+    const duration = cfg.duration !== undefined ? cfg.duration : Math.max(0.15, Math.min(rt60 * 1.2, 0.8));
+    const N = Math.max(16, Math.round(duration * sampleRate));
+    const ir = new Float64Array(N);
+    ir[0] = 1.0;
+
+    const reflections = cfg.earlyReflections || [
+      { delayMs: 7.5, gain: 0.42 },
+      { delayMs: 13.2, gain: -0.31 },
+      { delayMs: 21.8, gain: 0.24 },
+      { delayMs: 31.0, gain: -0.17 }
+    ];
+    for (let i = 0; i < reflections.length; i++) {
+      const tap = Math.round((reflections[i].delayMs * 1e-3) * sampleRate);
+      if (tap > 0 && tap < N) ir[tap] += reflections[i].gain;
+    }
+
+    if (rt60 > 0.05) {
+      const rng = mulberry32(cfg.seed || 2026);
+      const tailStart = Math.round(0.025 * sampleRate);
+      const decay = Math.log(1e-3) / (rt60 * sampleRate);
+      const tailGain = cfg.tailGain !== undefined ? cfg.tailGain : 0.12;
+      for (let n = tailStart; n < N; n++) {
+        ir[n] += tailGain * Math.exp(decay * (n - tailStart)) * randn(rng);
+      }
+    }
+    return ir;
+  }
+
+  function convolve(signal, kernel) {
+    const out = new Float64Array(signal.length);
+    const M = kernel.length;
+    for (let n = 0; n < signal.length; n++) {
+      let acc = 0;
+      const lim = Math.min(M, n + 1);
+      for (let k = 0; k < lim; k++) acc += signal[n - k] * kernel[k];
+      out[n] = acc;
+    }
+    return out;
+  }
+
+  /* ---------- Realistic multi-formant speech-like synthesizer + real WAV loader ---------- */
+  function biquadResonator(input, sampleRate, freqHz, bwHz) {
+    const N = input.length;
+    const out = new Float64Array(N);
+    const r = Math.exp((-Math.PI * bwHz) / sampleRate);
+    const cosW = Math.cos((2 * Math.PI * freqHz) / sampleRate);
+    const a1 = -2 * r * cosW;
+    const a2 = r * r;
+    const gain = 1 - r;
+    let y1 = 0;
+    let y2 = 0;
+    for (let n = 0; n < N; n++) {
+      const y = gain * input[n] - a1 * y1 - a2 * y2;
+      y2 = y1;
+      y1 = y;
+      out[n] = y;
+    }
+    return out;
+  }
+
+  /**
+   * Generates deterministic, speech-like formant bursts with pitch contour and fricatives.
+   * Useful as zero-network fallback or dry source across DOA / AEC / WPE / Pipeline labs.
+   */
+  function synthesizeSpeechLike(sampleRate, durationSec, opts) {
+    const cfg = opts || {};
+    const N = Math.max(64, Math.round(durationSec * sampleRate));
+    const rng = mulberry32(cfg.seed || 104729);
+    const f0Base = cfg.f0Base || 145;
+    const syllableRate = cfg.syllableRate || 3.4;
+    const glottal = new Float64Array(N);
+    const fric = new Float64Array(N);
+
+    let phase = 0;
+    let prevNoise = 0;
+    for (let n = 0; n < N; n++) {
+      const t = n / sampleRate;
+      const cyc = (t * syllableRate) % 1.0;
+      const env = cyc < 0.72
+        ? Math.pow(Math.sin((Math.PI * cyc) / 0.72), 1.4)
+        : 0.0;
+      const f0 = f0Base * (1 + 0.14 * Math.sin(2 * Math.PI * 1.15 * t) + 0.05 * Math.cos(2 * Math.PI * 2.7 * t));
+      phase += f0 / sampleRate;
+      if (phase >= 1.0) phase -= 1.0;
+      // Rich glottal-like sawtooth/pulse blend
+      const pulse = Math.pow(1 - phase, 2.2) - 0.32 + 0.25 * Math.sin(2 * Math.PI * phase);
+      glottal[n] = env * pulse;
+
+      // High-passed consonant burst near syllable onset
+      const rawN = randn(rng);
+      const hp = rawN - 0.82 * prevNoise;
+      prevNoise = rawN;
+      const onset = cyc < 0.12 ? Math.sin((Math.PI * cyc) / 0.12) : 0;
+      fric[n] = 0.26 * onset * hp;
+    }
+
+    const formants = cfg.formants || [
+      [560, 85, 0.55],
+      [1520, 120, 0.35],
+      [2680, 180, 0.20]
+    ];
+    const out = new Float64Array(N);
+    for (let f = 0; f < formants.length; f++) {
+      const band = biquadResonator(glottal, sampleRate, formants[f][0], formants[f][1]);
+      const w = formants[f][2];
+      for (let n = 0; n < N; n++) out[n] += w * band[n];
+    }
+    for (let n = 0; n < N; n++) out[n] += fric[n];
+
+    // Peak normalize to 0.72 for clean headroom
+    let peak = 0;
+    for (let n = 0; n < N; n++) {
+      const a = Math.abs(out[n]);
+      if (a > peak) peak = a;
+    }
+    const scale = peak > 1e-12 ? 0.72 / peak : 1.0;
+    for (let n = 0; n < N; n++) out[n] *= scale;
+    return out;
+  }
+
+  function resampleLinear(samples, srcRate, dstRate) {
+    if (srcRate === dstRate) return new Float64Array(samples);
+    const ratio = srcRate / dstRate;
+    const outLen = Math.max(1, Math.round(samples.length / ratio));
+    const out = new Float64Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const i0 = Math.floor(pos);
+      const i1 = Math.min(samples.length - 1, i0 + 1);
+      const frac = pos - i0;
+      out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+    }
+    return out;
+  }
+
+  /**
+   * Asynchronously fetches & decodes an external dry WAV file; returns Float64Array
+   * at targetSampleRate, or null if unavailable (caller can use synthesizeSpeechLike fallback).
+   */
+  async function loadAudioUrl(url, targetSampleRate) {
+    if (typeof fetch !== "function") return null;
+    const AudioCtx = root.AudioContext || root.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return null;
+      const arr = await resp.arrayBuffer();
+      const ctx = new AudioCtx();
+      try {
+        const decoded = await ctx.decodeAudioData(arr);
+        const ch0 = decoded.getChannelData(0);
+        const dstRate = targetSampleRate || decoded.sampleRate;
+        return resampleLinear(ch0, decoded.sampleRate, dstRate);
+      } finally {
+        if (typeof ctx.close === "function") ctx.close().catch(function () {});
+      }
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function rms(signal) {
+    if (!signal.length) return 0;
+    let sum = 0;
+    for (let i = 0; i < signal.length; i++) sum += signal[i] * signal[i];
+    return Math.sqrt(sum / signal.length);
+  }
+
+  function db(powerRatio) {
+    return 10 * Math.log10(Math.max(powerRatio, 1e-15));
+  }
+
+  /* ---------- 16-bit PCM WAV Encoder (Mono & Stereo) + Blob URL Registry ---------- */
+  function encodeWav(channelsInput, sampleRate, opts) {
+    const cfg = opts || {};
+    const channels = Array.isArray(channelsInput) ? channelsInput : [channelsInput];
+    const numChannels = channels.length;
+    if (numChannels !== 1 && numChannels !== 2) {
+      throw new Error("encodeWav supports 1 (mono) or 2 (stereo) channels");
+    }
+    const numSamples = channels[0].length;
+    const gain = cfg.gain !== undefined ? cfg.gain : 1.0;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataSize = numSamples * blockAlign;
+    const bytes = new Uint8Array(44 + dataSize);
+    const view = new DataView(bytes.buffer);
+
+    function writeAscii(offset, str) {
+      for (let i = 0; i < str.length; i++) bytes[offset + i] = str.charCodeAt(i);
+    }
+
+    writeAscii(0, "RIFF");
+    view.setUint32(4, 36 + dataSize, true);
+    writeAscii(8, "WAVE");
+    writeAscii(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, "data");
+    view.setUint32(40, dataSize, true);
+
+    let offset = 44;
+    for (let n = 0; n < numSamples; n++) {
+      for (let ch = 0; ch < numChannels; ch++) {
+        const s = Math.round(channels[ch][n] * gain * 32767);
+        view.setInt16(offset, Math.max(-32768, Math.min(32767, s)), true);
+        offset += 2;
+      }
+    }
+    return bytes;
+  }
+
+  function createBlobRegistry() {
+    const urls = new Set();
+    return {
+      createWavUrl: function (channelsInput, sampleRate, opts) {
+        const wavBytes = encodeWav(channelsInput, sampleRate, opts);
+        const blob = new Blob([wavBytes], { type: "audio/wav" });
+        const url = URL.createObjectURL(blob);
+        urls.add(url);
+        return url;
+      },
+      revoke: function (url) {
+        if (urls.has(url)) {
+          URL.revokeObjectURL(url);
+          urls.delete(url);
+        }
+      },
+      revokeAll: function () {
+        urls.forEach(function (u) { URL.revokeObjectURL(u); });
+        urls.clear();
+      }
+    };
+  }
+
+  /* ---------- Web Audio Real-Time Multi-Track Player + Cross-Iframe Mutex ---------- */
+  function createAudioPlayer(opts) {
+    const cfg = opts || {};
+    const labId = cfg.labId || "lab";
+    const onStateChange = typeof cfg.onStateChange === "function" ? cfg.onStateChange : function () {};
+    const onTimeUpdate = typeof cfg.onTimeUpdate === "function" ? cfg.onTimeUpdate : function () {};
+
+    let ctx = null;
+    let sourceNode = null;
+    let gainNode = null;
+    let tracks = new Map();
+    let activeTrackId = null;
+    let isPlaying = false;
+    let loop = cfg.loop !== undefined ? Boolean(cfg.loop) : true;
+    let startCtxTime = 0;
+    let pauseOffset = 0;
+    let duration = 0;
+    let rafId = null;
+
+    function ensureContext() {
+      if (!ctx) {
+        const AudioCtx = root.AudioContext || root.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+        gainNode = ctx.createGain();
+        gainNode.gain.value = 0.85;
+        gainNode.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+        ctx.resume().catch(function () {});
+      }
+      return ctx;
+    }
+
+    function buildBuffer(track) {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return null;
+      const chList = Array.isArray(track.channels) ? track.channels : [track.channels];
+      const len = chList[0].length;
+      const sr = track.sampleRate || 16000;
+      const buf = audioCtx.createBuffer(chList.length, len, sr);
+      for (let cIdx = 0; cIdx < chList.length; cIdx++) {
+        const dest = buf.getChannelData(cIdx);
+        const src = chList[cIdx];
+        for (let i = 0; i < len; i++) {
+          dest[i] = Math.max(-1, Math.min(1, src[i]));
+        }
+      }
+      return buf;
+    }
+
+    function currentTime() {
+      if (!duration) return 0;
+      if (!isPlaying || !ctx) return Math.min(pauseOffset, duration);
+      const elapsed = ctx.currentTime - startCtxTime;
+      const pos = pauseOffset + elapsed;
+      return loop ? (pos % duration) : Math.min(pos, duration);
+    }
+
+    function stopRaf() {
+      if (rafId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function tick() {
+      if (!isPlaying) return;
+      onTimeUpdate(currentTime(), duration);
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function stopNode() {
+      if (sourceNode) {
+        sourceNode.onended = null;
+        try { sourceNode.stop(); } catch (_e) {}
+        try { sourceNode.disconnect(); } catch (_e) {}
+        sourceNode = null;
+      }
+    }
+
+    function notifyParentPlay() {
+      try {
+        if (root.parent && root.parent !== root) {
+          root.parent.postMessage({ type: "masp:audio:play", labId: labId }, "*");
+        }
+      } catch (_e) {}
+    }
+
+    function startAt(offsetSec) {
+      const track = tracks.get(activeTrackId);
+      if (!track) return;
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (!track.buffer) track.buffer = buildBuffer(track);
+      if (!track.buffer) return;
+
+      stopNode();
+      duration = track.buffer.duration;
+      const clamped = duration > 0 ? Math.max(0, Math.min(offsetSec, duration - 1e-4)) : 0;
+
+      const node = audioCtx.createBufferSource();
+      node.buffer = track.buffer;
+      node.loop = loop;
+      node.connect(gainNode);
+      node.onended = function () {
+        if (sourceNode === node && !loop) {
+          isPlaying = false;
+          pauseOffset = 0;
+          sourceNode = null;
+          stopRaf();
+          onTimeUpdate(0, duration);
+          onStateChange(getState());
+        }
+      };
+
+      pauseOffset = clamped;
+      startCtxTime = audioCtx.currentTime;
+      node.start(0, clamped);
+      sourceNode = node;
+      isPlaying = true;
+      notifyParentPlay();
+      stopRaf();
+      tick();
+      onStateChange(getState());
+    }
+
+    function pause() {
+      if (!isPlaying) return;
+      pauseOffset = currentTime();
+      isPlaying = false;
+      stopNode();
+      stopRaf();
+      onTimeUpdate(pauseOffset, duration);
+      onStateChange(getState());
+    }
+
+    function stop() {
+      isPlaying = false;
+      pauseOffset = 0;
+      stopNode();
+      stopRaf();
+      onTimeUpdate(0, duration);
+      onStateChange(getState());
+    }
+
+    function setTracks(trackList) {
+      const wasPlaying = isPlaying;
+      const prevTime = currentTime();
+      tracks = new Map();
+      for (let i = 0; i < trackList.length; i++) {
+        const t = trackList[i];
+        const chList = Array.isArray(t.channels) ? t.channels : [t.channels];
+        tracks.set(t.id, {
+          id: t.id,
+          channels: chList,
+          sampleRate: t.sampleRate || 16000,
+          duration: chList[0].length / (t.sampleRate || 16000),
+          buffer: null
+        });
+      }
+      if (!activeTrackId || !tracks.has(activeTrackId)) {
+        activeTrackId = trackList.length ? trackList[0].id : null;
+      }
+      const cur = tracks.get(activeTrackId);
+      duration = cur ? cur.duration : 0;
+      if (wasPlaying && cur) {
+        startAt(duration > 0 ? prevTime % duration : 0);
+      } else {
+        pauseOffset = Math.min(prevTime, duration);
+        onTimeUpdate(pauseOffset, duration);
+        onStateChange(getState());
+      }
+    }
+
+    function selectTrack(trackId) {
+      if (!tracks.has(trackId) || trackId === activeTrackId) return;
+      const offset = currentTime();
+      activeTrackId = trackId;
+      const cur = tracks.get(activeTrackId);
+      duration = cur ? cur.duration : 0;
+      if (isPlaying) {
+        startAt(duration > 0 ? offset % duration : 0);
+      } else {
+        pauseOffset = Math.min(offset, duration);
+        onTimeUpdate(pauseOffset, duration);
+        onStateChange(getState());
+      }
+    }
+
+    function play(trackId) {
+      if (trackId && tracks.has(trackId)) activeTrackId = trackId;
+      startAt(pauseOffset);
+    }
+
+    function togglePlay() {
+      if (isPlaying) pause();
+      else play();
+    }
+
+    function seek(sec) {
+      const clamped = Math.max(0, Math.min(sec, duration));
+      if (isPlaying) startAt(clamped);
+      else {
+        pauseOffset = clamped;
+        onTimeUpdate(pauseOffset, duration);
+      }
+    }
+
+    function setLoop(val) {
+      loop = Boolean(val);
+      if (sourceNode) sourceNode.loop = loop;
+      onStateChange(getState());
+    }
+
+    function getWavBlob(trackId) {
+      const t = tracks.get(trackId || activeTrackId);
+      if (!t) return null;
+      return new Blob([encodeWav(t.channels, t.sampleRate)], { type: "audio/wav" });
+    }
+
+    function getState() {
+      return {
+        labId: labId,
+        activeTrackId: activeTrackId,
+        isPlaying: isPlaying,
+        loop: loop,
+        currentTime: currentTime(),
+        duration: duration
+      };
+    }
+
+    function onWindowMessage(ev) {
+      const data = ev && ev.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "masp:audio:pause") {
+        if (!data.labId || data.labId !== labId) {
+          pause();
+        }
+      }
+    }
+
+    if (typeof root.addEventListener === "function") {
+      root.addEventListener("message", onWindowMessage);
+    }
+
+    function dispose() {
+      stop();
+      if (typeof root.removeEventListener === "function") {
+        root.removeEventListener("message", onWindowMessage);
+      }
+      if (ctx && typeof ctx.close === "function") {
+        ctx.close().catch(function () {});
+        ctx = null;
+      }
+    }
+
+    return {
+      setTracks: setTracks,
+      selectTrack: selectTrack,
+      play: play,
+      pause: pause,
+      stop: stop,
+      togglePlay: togglePlay,
+      seek: seek,
+      setLoop: setLoop,
+      getWavBlob: getWavBlob,
+      getState: getState,
+      dispose: dispose
+    };
+  }
+
+  root.LabDSP = {
+    SPEED_OF_SOUND: SPEED_OF_SOUND,
+    mulberry32: mulberry32,
+    randn: randn,
+    c: c,
+    cAdd: cAdd,
+    cSub: cSub,
+    cMul: cMul,
+    cDiv: cDiv,
+    cConj: cConj,
+    cAbs: cAbs,
+    cAbs2: cAbs2,
+    cArg: cArg,
+    cExp: cExp,
+    cScale: cScale,
+    nextPow2: nextPow2,
+    fftInPlace: fftInPlace,
+    fft: fft,
+    ifft: ifft,
+    rfft: rfft,
+    hannWindow: hannWindow,
+    stft: stft,
+    hermitianEigen: hermitianEigen,
+    ulaPositions: ulaPositions,
+    ucaPositions: ucaPositions,
+    planeWaveDelays: planeWaveDelays,
+    steeringVector: steeringVector,
+    fractionalDelay: fractionalDelay,
+    simpleRoomIR: simpleRoomIR,
+    convolve: convolve,
+    biquadResonator: biquadResonator,
+    synthesizeSpeechLike: synthesizeSpeechLike,
+    resampleLinear: resampleLinear,
+    loadAudioUrl: loadAudioUrl,
+    rms: rms,
+    db: db,
+    encodeWav: encodeWav,
+    encodeWav16: encodeWav,
+    createBlobRegistry: createBlobRegistry,
+    createAudioPlayer: createAudioPlayer
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* Shared UI, bilingual, URL state, iframe embed resize, and high-DPI Canvas library.
+ * Exposes window.LabUI (and globalThis.LabUI for Node verification).
+ */
+(function (root) {
+  "use strict";
+
+  const COLORS = {
+    bg: "#F6F4EF",
+    panel: "#FAF9F6",
+    white: "#FFFFFF",
+    stone: "#EFEAE0",
+    ink: "#1C1E21",
+    muted: "#5A554D",
+    grid: "#E2DDD2",
+    axis: "#B5AEA0",
+    blue: "#1F5A92",
+    blueDeep: "#16436E",
+    red: "#B84A2E",
+    green: "#237263",
+    amber: "#C67B1E",
+    graphite: "#24282E"
+  };
+
+  /* ---------- Safe HTML escaping & formatting ---------- */
+  function escHtml(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function fmt(num, digits) {
+    if (!Number.isFinite(num)) return "—";
+    return Number(num).toFixed(digits === undefined ? 1 : digits);
+  }
+
+  function fmtSigned(num, digits) {
+    if (!Number.isFinite(num)) return "—";
+    const d = digits === undefined ? 1 : digits;
+    const rounded = Number(num.toFixed(d));
+    if (Math.abs(rounded) < Math.pow(10, -(d + 1))) return (0).toFixed(d);
+    return (rounded > 0 ? "+" : "") + rounded.toFixed(d);
+  }
+
+  /* ---------- DOM builder (no inline onclick) ---------- */
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      const keys = Object.keys(attrs);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const v = attrs[k];
+        if (v === undefined || v === null || v === false) continue;
+        if (k === "class" || k === "className") node.className = String(v);
+        else if (k === "text") node.textContent = String(v);
+        else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
+        else if (k.indexOf("on") === 0 && typeof v === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (k === "dataset" && typeof v === "object") {
+          const dKeys = Object.keys(v);
+          for (let j = 0; j < dKeys.length; j++) node.dataset[dKeys[j]] = String(v[dKeys[j]]);
+        } else if (v === true) {
+          node.setAttribute(k, "");
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const list = Array.isArray(children) ? children : [children];
+      for (let i = 0; i < list.length; i++) {
+        const ch = list[i];
+        if (ch === undefined || ch === null || ch === false) continue;
+        if (typeof ch === "string" || typeof ch === "number") {
+          node.appendChild(document.createTextNode(String(ch)));
+        } else {
+          node.appendChild(ch);
+        }
+      }
+    }
+    return node;
+  }
+
+  /* ---------- Language & Course URL ---------- */
+  let currentLang = "zh";
+  if (typeof location !== "undefined" && location.search) {
+    const p = new URLSearchParams(location.search).get("lang");
+    if (p === "en") currentLang = "en";
+  }
+
+  function getLang() {
+    return currentLang;
+  }
+
+  function isEn() {
+    return currentLang === "en";
+  }
+
+  function pick(zh, en) {
+    return currentLang === "en" ? en : zh;
+  }
+
+  function setLang(lang, onChange) {
+    currentLang = lang === "en" ? "en" : "zh";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
+    }
+    if (typeof location !== "undefined" && typeof history !== "undefined") {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("lang", currentLang);
+        history.replaceState(history.state, "", url);
+      } catch (_err) {
+        // Local file:// origins may disallow replaceState; ignore safely.
+      }
+    }
+    if (typeof onChange === "function") onChange(currentLang);
+  }
+
+  function resolveCourseUrl(pagePath, lang) {
+    const useEn = (lang || currentLang) === "en";
+    const siteDir = useEn ? "site_en/" : "site/";
+    const fallbackRoot = "https://nanless.github.io/microphone-array-tutorial/";
+    if (typeof location === "undefined") return fallbackRoot + siteDir + pagePath;
+    const match = location.pathname.match(/^(.*\/)assets\/readme\/lab(?:\/[^/]+)?\/?$/i);
+    const base = match ? new URL(match[1], location.href) : new URL(fallbackRoot);
+    return new URL(siteDir + pagePath, base).href;
+  }
+
+  /* ---------- URL query state read / write / copy ---------- */
+  function readParams(schema) {
+    const out = {};
+    const params = typeof location !== "undefined"
+      ? new URLSearchParams(location.search)
+      : new URLSearchParams();
+    const keys = Object.keys(schema);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const spec = schema[key];
+      const raw = params.get(key);
+      if (raw === null) {
+        out[key] = spec.default;
+        continue;
+      }
+      if (spec.type === "boolean") {
+        out[key] = raw === "1" || raw === "true";
+      } else if (spec.type === "number") {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed)) {
+          let val = parsed;
+          if (spec.min !== undefined) val = Math.max(spec.min, val);
+          if (spec.max !== undefined) val = Math.min(spec.max, val);
+          if (spec.integer) val = Math.round(val);
+          out[key] = val;
+        } else {
+          out[key] = spec.default;
+        }
+      } else {
+        out[key] = spec.options && spec.options.indexOf(raw) === -1 ? spec.default : raw;
+      }
+    }
+    return out;
+  }
+
+  function buildShareUrl(state, schema, opts) {
+    const cfg = opts || {};
+    const url = new URL(location.href);
+    url.searchParams.set("lang", currentLang);
+    if (cfg.stripEmbed !== false) url.searchParams.delete("embed");
+    const keys = Object.keys(schema);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const spec = schema[key];
+      const val = state[key];
+      if (spec.type === "boolean") {
+        url.searchParams.set(key, val ? "1" : "0");
+      } else if (spec.type === "number") {
+        url.searchParams.set(key, spec.integer ? String(Math.round(val)) : String(Number(val.toFixed(2))));
+      } else {
+        url.searchParams.set(key, String(val));
+      }
+    }
+    return url.href;
+  }
+
+  function writeParams(state, schema) {
+    if (typeof location === "undefined" || typeof history === "undefined") return;
+    try {
+      const url = new URL(location.href);
+      const keys = Object.keys(schema);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const spec = schema[key];
+        const val = state[key];
+        if (spec.type === "boolean") {
+          url.searchParams.set(key, val ? "1" : "0");
+        } else if (spec.type === "number") {
+          url.searchParams.set(key, spec.integer ? String(Math.round(val)) : String(Number(val.toFixed(2))));
+        } else {
+          url.searchParams.set(key, String(val));
+        }
+      }
+      history.replaceState(history.state, "", url);
+    } catch (_err) {
+      // Ignore file:// SecurityError
+    }
+  }
+
+  function copyShareLink(btnEl, state, schema) {
+    const shareUrl = buildShareUrl(state, schema, { stripEmbed: true });
+    function flash() {
+      if (!btnEl) return;
+      const orig = btnEl.dataset.origLabel || btnEl.textContent;
+      btnEl.dataset.origLabel = orig;
+      btnEl.textContent = pick("已复制参数链接", "Link copied");
+      btnEl.classList.add("is-active");
+      setTimeout(function () {
+        btnEl.textContent = pick("复制当前参数链接", "Copy link");
+        btnEl.classList.remove("is-active");
+      }, 1500);
+    }
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(flash).catch(function () {
+        fallbackCopy(shareUrl, flash);
+      });
+    } else {
+      fallbackCopy(shareUrl, flash);
+    }
+    return shareUrl;
+  }
+
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (_e) {}
+  }
+
+  /* ---------- Embed detection & ResizeObserver auto-height ---------- */
+  function isEmbed() {
+    if (typeof location === "undefined") return false;
+    const v = new URLSearchParams(location.search).get("embed");
+    return v === "1" || v === "true";
+  }
+
+  let embedLabId = "lab";
+  let lastPostedHeight = 0;
+  let resizeTimer = null;
+
+  function notifyHeight(force) {
+    if (typeof document === "undefined" || typeof root === "undefined") return;
+    const shell = document.querySelector(".lab-shell") || document.body;
+    const h = Math.ceil(shell.getBoundingClientRect().height + (isEmbed() ? 6 : 16));
+    if (!force && Math.abs(h - lastPostedHeight) < 2) return;
+    lastPostedHeight = h;
+    try {
+      if (root.parent && root.parent !== root) {
+        root.parent.postMessage({ type: "masp:lab:resize", labId: embedLabId, height: h }, "*");
+      }
+    } catch (_e) {}
+  }
+
+  function initEmbed(labId) {
+    embedLabId = labId || "lab";
+    if (isEmbed() && typeof document !== "undefined") {
+      document.documentElement.classList.add("is-embed");
+      if (document.body) document.body.classList.add("is-embed");
+    }
+    const schedule = function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { notifyHeight(false); }, 40);
+    };
+    if (typeof ResizeObserver === "function" && typeof document !== "undefined" && document.body) {
+      const ro = new ResizeObserver(schedule);
+      ro.observe(document.body);
+    }
+    if (typeof root.addEventListener === "function") {
+      root.addEventListener("resize", schedule);
+      root.addEventListener("load", function () { notifyHeight(true); });
+    }
+    setTimeout(function () { notifyHeight(true); }, 60);
+  }
+
+  /* ---------- High-DPI Canvas setup & plotting helpers ---------- */
+  function setupCanvas(canvas, cssHeight) {
+    const dpr = Math.min(root.devicePixelRatio || 1, 2.5);
+    const parentW = canvas.parentElement ? canvas.parentElement.clientWidth - 10 : 600;
+    const w = Math.max(240, Math.floor(canvas.clientWidth || parentW));
+    const h = Math.max(120, Math.floor(cssHeight || 220));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h, dpr: dpr };
+  }
+
+  function mapX(val, xMin, xMax, box) {
+    return box.x + ((val - xMin) / (xMax - xMin)) * box.w;
+  }
+
+  function mapY(val, yMin, yMax, box) {
+    return box.y + box.h - ((val - yMin) / (yMax - yMin)) * box.h;
+  }
+
+  function drawAxes(ctx, box, opts) {
+    const cfg = opts || {};
+    const xMin = cfg.xMin;
+    const xMax = cfg.xMax;
+    const yMin = cfg.yMin;
+    const yMax = cfg.yMax;
+    const xTicks = cfg.xTicks || [];
+    const yTicks = cfg.yTicks || [];
+
+    // Plot area background
+    ctx.save();
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+
+    // Grid lines
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < xTicks.length; i++) {
+      const px = Math.round(mapX(xTicks[i], xMin, xMax, box)) + 0.5;
+      ctx.moveTo(px, box.y);
+      ctx.lineTo(px, box.y + box.h);
+    }
+    for (let i = 0; i < yTicks.length; i++) {
+      const py = Math.round(mapY(yTicks[i], yMin, yMax, box)) + 0.5;
+      ctx.moveTo(box.x, py);
+      ctx.lineTo(box.x + box.w, py);
+    }
+    ctx.stroke();
+
+    // Border frame
+    ctx.strokeStyle = COLORS.axis;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+    // Tick labels
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i < xTicks.length; i++) {
+      const px = mapX(xTicks[i], xMin, xMax, box);
+      const txt = cfg.xFormat ? cfg.xFormat(xTicks[i]) : String(xTicks[i]);
+      ctx.fillText(txt, px, box.y + box.h + 5);
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < yTicks.length; i++) {
+      const py = mapY(yTicks[i], yMin, yMax, box);
+      const txt = cfg.yFormat ? cfg.yFormat(yTicks[i]) : String(yTicks[i]);
+      ctx.fillText(txt, box.x - 6, py);
+    }
+
+    // Axis titles
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "600 11.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
+    if (cfg.xLabel) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(cfg.xLabel, box.x + box.w * 0.5, box.y + box.h + 31);
+    }
+    if (cfg.yLabel) {
+      ctx.save();
+      ctx.translate(13, box.y + box.h * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(cfg.yLabel, 0, 0);
+      ctx.restore();
+    }
+    if (cfg.title) {
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = "700 12.5px system-ui, -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillText(cfg.title, box.x, 6);
+    }
+    ctx.restore();
+  }
+
+  function drawLineSeries(ctx, box, xs, ys, opts) {
+    const cfg = opts || {};
+    const xMin = cfg.xMin;
+    const xMax = cfg.xMax;
+    const yMin = cfg.yMin;
+    const yMax = cfg.yMax;
+    const color = cfg.color || COLORS.blue;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+
+    if (cfg.fillAlpha && cfg.fillAlpha > 0 && xs.length > 1) {
+      ctx.beginPath();
+      for (let i = 0; i < xs.length; i++) {
+        const px = mapX(xs[i], xMin, xMax, box);
+        const py = mapY(clamp(ys[i], yMin, yMax), yMin, yMax, box);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.lineTo(mapX(xs[xs.length - 1], xMin, xMax, box), box.y + box.h);
+      ctx.lineTo(mapX(xs[0], xMin, xMax, box), box.y + box.h);
+      ctx.closePath();
+      ctx.globalAlpha = cfg.fillAlpha;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.beginPath();
+    if (cfg.dash) ctx.setLineDash(cfg.dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = cfg.lineWidth || 2;
+    ctx.lineJoin = "round";
+    for (let i = 0; i < xs.length; i++) {
+      const px = mapX(xs[i], xMin, xMax, box);
+      const py = mapY(clamp(ys[i], yMin, yMax), yMin, yMax, box);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawVerticalMarker(ctx, box, xVal, opts) {
+    const cfg = opts || {};
+    if (xVal < cfg.xMin || xVal > cfg.xMax) return;
+    const px = mapX(xVal, cfg.xMin, cfg.xMax, box);
+    const color = cfg.color || COLORS.red;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = cfg.lineWidth || 1.5;
+    if (cfg.dash !== false) ctx.setLineDash(cfg.dash || [4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px, box.y);
+    ctx.lineTo(px, box.y + box.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (cfg.label) {
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const tw = ctx.measureText(cfg.label).width;
+      const padX = 4;
+      const pillW = tw + padX * 2;
+      const pillH = 16;
+      const pillX = clamp(px - pillW / 2, box.x + 2, box.x + box.w - pillW - 2);
+      const yOff = cfg.row ? cfg.row * 19 : 0;
+      const pillY = cfg.position === "bottom"
+        ? box.y + box.h - pillH - 4 - yOff
+        : box.y + 4 + yOff;
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.fillRect(pillX, pillY, pillW, pillH);
+      ctx.strokeRect(pillX, pillY, pillW, pillH);
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(cfg.label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+    }
+    ctx.restore();
+  }
+
+  function drawPolarPattern(ctx, cx, cy, radius, anglesRad, valuesDb, opts) {
+    const cfg = opts || {};
+    const minDb = cfg.minDb !== undefined ? cfg.minDb : -30;
+    const maxDb = cfg.maxDb !== undefined ? cfg.maxDb : 0;
+    const color = cfg.color || COLORS.blue;
+
+    ctx.save();
+    // Concentric rings
+    const rings = [0.33, 0.66, 1.0];
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < rings.length; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * rings[i], 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Radial spokes every 30 deg
+    for (let deg = 0; deg < 360; deg += 30) {
+      const rad = (deg * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + radius * Math.sin(rad), cy - radius * Math.cos(rad));
+      ctx.stroke();
+    }
+
+    // Pattern curve (azimuth 0 = up/+y, positive = right/+x)
+    ctx.beginPath();
+    for (let i = 0; i < anglesRad.length; i++) {
+      const norm = clamp((valuesDb[i] - minDb) / (maxDb - minDb), 0, 1);
+      const r = norm * radius;
+      const px = cx + r * Math.sin(anglesRad[i]);
+      const py = cy - r * Math.cos(anglesRad[i]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    if (cfg.closed !== false) ctx.closePath();
+    ctx.globalAlpha = cfg.fillAlpha !== undefined ? cfg.fillAlpha : 0.14;
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWaveform(ctx, box, samples, opts) {
+    const cfg = opts || {};
+    const maxAbs = cfg.maxAbs || 1.0;
+    const color = cfg.color || COLORS.blue;
+
+    ctx.save();
+    ctx.fillStyle = COLORS.white;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    const midY = box.y + box.h * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(box.x, midY);
+    ctx.lineTo(box.x + box.w, midY);
+    ctx.stroke();
+
+    ctx.strokeStyle = COLORS.axis;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+
+    const N = samples.length;
+    if (N > 0) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      const cols = Math.max(1, Math.floor(box.w));
+      const step = N / cols;
+      ctx.beginPath();
+      for (let x = 0; x < cols; x++) {
+        const i0 = Math.floor(x * step);
+        const i1 = Math.min(N, Math.max(i0 + 1, Math.floor((x + 1) * step)));
+        let lo = 1e9;
+        let hi = -1e9;
+        for (let i = i0; i < i1; i++) {
+          const v = samples[i];
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+        }
+        const yHi = midY - clamp(hi / maxAbs, -1, 1) * (box.h * 0.45);
+        const yLo = midY - clamp(lo / maxAbs, -1, 1) * (box.h * 0.45);
+        ctx.moveTo(box.x + x + 0.5, yHi);
+        ctx.lineTo(box.x + x + 0.5, Math.max(yHi + 0.8, yLo));
+      }
+      ctx.stroke();
+    }
+    if (cfg.label) {
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = "600 11px system-ui, -apple-system, 'PingFang SC', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(cfg.label, box.x + 6, box.y + 4);
+    }
+    ctx.restore();
+  }
+
+  function warmColorMap(t) {
+    // Warm paper-to-deep-blueprint/terracotta perceptual ramp for spectrograms
+    const x = clamp(t, 0, 1);
+    let r, g, b;
+    if (x < 0.35) {
+      const u = x / 0.35;
+      r = 250 - u * 44;
+      g = 248 - u * 36;
+      b = 242 - u * 26;
+    } else if (x < 0.7) {
+      const u = (x - 0.35) / 0.35;
+      r = 206 - u * 155;
+      g = 212 - u * 110;
+      b = 216 - u * 66;
+    } else {
+      const u = (x - 0.7) / 0.3;
+      r = 51 + u * 133;
+      g = 102 - u * 28;
+      b = 150 - u * 104;
+    }
+    return [Math.round(r), Math.round(g), Math.round(b)];
+  }
+
+  function drawSpectrogram(ctx, box, stftRes, opts) {
+    const cfg = opts || {};
+    const minDb = cfg.minDb !== undefined ? cfg.minDb : -70;
+    const maxDb = cfg.maxDb !== undefined ? cfg.maxDb : 0;
+    const numFrames = stftRes.numFrames;
+    const numBins = stftRes.numBins;
+
+    ctx.save();
+    if (typeof document !== "undefined" && numFrames > 0 && numBins > 0) {
+      const off = document.createElement("canvas");
+      off.width = numFrames;
+      off.height = numBins;
+      const octx = off.getContext("2d");
+      const img = octx.createImageData(numFrames, numBins);
+      const data = img.data;
+      const span = Math.max(1, maxDb - minDb);
+      for (let f = 0; f < numFrames; f++) {
+        for (let k = 0; k < numBins; k++) {
+          const val = stftRes.magDb[f * numBins + k];
+          const rgb = warmColorMap((val - minDb) / span);
+          const row = numBins - 1 - k;
+          const idx = (row * numFrames + f) * 4;
+          data[idx] = rgb[0];
+          data[idx + 1] = rgb[1];
+          data[idx + 2] = rgb[2];
+          data[idx + 3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, box.x, box.y, box.w, box.h);
+    }
+    ctx.strokeStyle = COLORS.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+    ctx.restore();
+  }
+
+  /* ---------- Reusable Shell & Audio Transport ---------- */
+  function mountShell(container, spec) {
+    container.textContent = "";
+    const shell = el("main", { class: "lab-shell" });
+
+    // Standalone topnav
+    const backLink = el("a", { href: resolveCourseUrl("index.html") });
+    const chapterLink = spec.chapterPage
+      ? el("a", { href: resolveCourseUrl(spec.chapterPage) })
+      : null;
+
+    const copyBtnTop = el("button", { type: "button", class: "lab-btn is-sm" });
+    const langBtnTop = el("button", { type: "button", class: "lab-btn is-sm" });
+
+    const navLinks = el("div", { class: "lab-topnav-links" }, [backLink, chapterLink]);
+    const navActions = el("div", { class: "lab-topnav-actions" }, [copyBtnTop, langBtnTop]);
+    const topNav = el("nav", { class: "lab-topnav" }, [navLinks, navActions]);
+
+    // Embed compact action strip
+    const copyBtnEmbed = el("button", { type: "button", class: "lab-btn is-sm" });
+    const langBtnEmbed = el("button", { type: "button", class: "lab-btn is-sm" });
+    const embedActions = el("div", { class: "lab-embed-actions" }, [copyBtnEmbed, langBtnEmbed]);
+
+    const kicker = el("p", { class: "lab-kicker" });
+    const h1 = el("h1");
+    const lead = el("p", { class: "lab-lead" });
+    const headerLeft = el("div", {}, [kicker, h1, lead]);
+    const header = el("header", { class: "lab-header" }, [
+      el("div", { class: "lab-header-row" }, [headerLeft, embedActions])
+    ]);
+
+    const bodySlot = el("div", { class: "lab-body" });
+    const footerText = el("span");
+    const footerChapter = spec.chapterPage
+      ? el("a", { href: resolveCourseUrl(spec.chapterPage) })
+      : null;
+    const footer = el("footer", { class: "lab-footer" }, [footerText, footerChapter]);
+
+    shell.appendChild(topNav);
+    shell.appendChild(header);
+    shell.appendChild(bodySlot);
+    shell.appendChild(footer);
+    container.appendChild(shell);
+
+    function syncText() {
+      const en = isEn();
+      document.documentElement.lang = en ? "en" : "zh-CN";
+      document.title = en ? spec.titleEn : spec.titleZh;
+      topNav.setAttribute("aria-label", pick("课程导航", "Course navigation"));
+      backLink.textContent = pick("← 返回课程首页", "← Back to Course Home");
+      backLink.href = resolveCourseUrl("index.html");
+      if (chapterLink) {
+        chapterLink.textContent = pick(spec.chapterLabelZh, spec.chapterLabelEn);
+        chapterLink.href = resolveCourseUrl(spec.chapterPage);
+      }
+      const copyTxt = pick("复制当前参数链接", "Copy link");
+      copyBtnTop.textContent = copyTxt;
+      copyBtnEmbed.textContent = copyTxt;
+      const langTxt = en ? "简体中文" : "English";
+      langBtnTop.textContent = langTxt;
+      langBtnTop.lang = en ? "zh-CN" : "en";
+      langBtnEmbed.textContent = langTxt;
+      langBtnEmbed.lang = en ? "zh-CN" : "en";
+      kicker.textContent = pick(spec.kickerZh, spec.kickerEn);
+      h1.textContent = pick(spec.titleZh, spec.titleEn);
+      lead.textContent = pick(spec.leadZh, spec.leadEn);
+      footerText.textContent = pick(
+        "《麦克风阵列信号处理：从入门到工业实践》交互实验 · 浏览器本地纯计算，零外部依赖",
+        "Microphone Array Signal Processing Interactive Lab · Runs locally in your browser with zero external dependencies"
+      );
+      if (footerChapter) {
+        footerChapter.textContent = pick(spec.chapterLabelZh, spec.chapterLabelEn);
+        footerChapter.href = resolveCourseUrl(spec.chapterPage);
+      }
+    }
+
+    function handleLangToggle() {
+      setLang(isEn() ? "zh" : "en", function () {
+        syncText();
+        if (typeof spec.onLangChange === "function") spec.onLangChange(currentLang);
+        notifyHeight(true);
+      });
+    }
+
+    function handleCopy(ev) {
+      if (typeof spec.onCopyLink === "function") spec.onCopyLink(ev.currentTarget);
+    }
+
+    langBtnTop.addEventListener("click", handleLangToggle);
+    langBtnEmbed.addEventListener("click", handleLangToggle);
+    copyBtnTop.addEventListener("click", handleCopy);
+    copyBtnEmbed.addEventListener("click", handleCopy);
+
+    syncText();
+    return {
+      shell: shell,
+      body: bodySlot,
+      syncText: syncText
+    };
+  }
+
+  function mountAudioBar(container, player, trackDefs, opts) {
+    const cfg = opts || {};
+    const bar = el("div", { class: "lab-audio-bar" });
+    const playBtn = el("button", { type: "button", class: "lab-btn is-primary is-sm" });
+    const stopBtn = el("button", { type: "button", class: "lab-btn is-sm" });
+    const loopBtn = el("button", { type: "button", class: "lab-btn is-sm" });
+    const dlBtn = el("button", { type: "button", class: "lab-btn is-sm" });
+
+    const seek = el("input", {
+      type: "range",
+      class: "lab-audio-seek",
+      min: "0",
+      max: "1000",
+      value: "0"
+    });
+    const timeOut = el("span", { class: "lab-audio-time", text: "0.0s / 0.0s" });
+    const trackWrap = el("div", { class: "lab-audio-tracks" });
+    const trackBtns = {};
+
+    for (let i = 0; i < trackDefs.length; i++) {
+      const td = trackDefs[i];
+      const b = el("button", {
+        type: "button",
+        class: "lab-btn is-sm",
+        "aria-pressed": "false",
+        onClick: function () {
+          if (typeof cfg.beforePlay === "function") cfg.beforePlay();
+          player.selectTrack(td.id);
+        }
+      });
+      trackBtns[td.id] = b;
+      trackWrap.appendChild(b);
+    }
+
+    playBtn.addEventListener("click", function () {
+      if (typeof cfg.beforePlay === "function") cfg.beforePlay();
+      player.togglePlay();
+    });
+    stopBtn.addEventListener("click", function () { player.stop(); });
+    loopBtn.addEventListener("click", function () {
+      player.setLoop(!player.getState().loop);
+    });
+    seek.addEventListener("input", function () {
+      const st = player.getState();
+      if (st.duration > 0) player.seek((Number(seek.value) / 1000) * st.duration);
+    });
+    dlBtn.addEventListener("click", function () {
+      if (typeof cfg.beforePlay === "function") cfg.beforePlay();
+      const blob = player.getWavBlob();
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (cfg.downloadPrefix || "lab-audio") + "-" + (player.getState().activeTrackId || "track") + ".wav";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    const row1 = el("div", { class: "lab-audio-row" }, [
+      playBtn,
+      stopBtn,
+      loopBtn,
+      el("div", { class: "lab-audio-progress" }, [seek, timeOut]),
+      dlBtn
+    ]);
+    const row2 = el("div", { class: "lab-audio-row" }, [trackWrap]);
+    bar.appendChild(row1);
+    bar.appendChild(row2);
+    container.appendChild(bar);
+
+    function sync(state) {
+      const st = state || player.getState();
+      playBtn.textContent = st.isPlaying
+        ? pick("⏸ 暂停", "⏸ Pause")
+        : pick("▶ 播放对比", "▶ Play");
+      stopBtn.textContent = pick("■ 停止", "■ Stop");
+      loopBtn.textContent = pick("循环", "Loop");
+      loopBtn.setAttribute("aria-pressed", String(st.loop));
+      dlBtn.textContent = pick("下载 WAV", "Download WAV");
+      for (let i = 0; i < trackDefs.length; i++) {
+        const td = trackDefs[i];
+        const b = trackBtns[td.id];
+        b.textContent = pick(td.labelZh, td.labelEn);
+        b.setAttribute("aria-pressed", String(st.activeTrackId === td.id));
+      }
+      updateTime(st.currentTime, st.duration);
+    }
+
+    function updateTime(cur, dur) {
+      timeOut.textContent = fmt(cur, 1) + "s / " + fmt(dur, 1) + "s";
+      seek.value = dur > 0 ? String(Math.round((cur / dur) * 1000)) : "0";
+    }
+
+    sync();
+    return { el: bar, sync: sync, updateTime: updateTime };
+  }
+
+  root.LabUI = {
+    COLORS: COLORS,
+    escHtml: escHtml,
+    clamp: clamp,
+    fmt: fmt,
+    fmtSigned: fmtSigned,
+    el: el,
+    getLang: getLang,
+    isEn: isEn,
+    pick: pick,
+    setLang: setLang,
+    resolveCourseUrl: resolveCourseUrl,
+    readParams: readParams,
+    writeParams: writeParams,
+    buildShareUrl: buildShareUrl,
+    copyShareLink: copyShareLink,
+    isEmbed: isEmbed,
+    initEmbed: initEmbed,
+    notifyHeight: notifyHeight,
+    setupCanvas: setupCanvas,
+    mapX: mapX,
+    mapY: mapY,
+    drawAxes: drawAxes,
+    drawLineSeries: drawLineSeries,
+    drawVerticalMarker: drawVerticalMarker,
+    drawPolarPattern: drawPolarPattern,
+    drawWaveform: drawWaveform,
+    drawSpectrogram: drawSpectrogram,
+    mountShell: mountShell,
+    mountAudioBar: mountAudioBar
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* P0 Interactive Lab: DOA Estimation & Spatial Spectrum Sandbox.
+ * Compares GCC-PHAT, Bartlett/SRP, and MUSIC alongside covariance eigenvalues
+ * on a uniform linear array with interactive 2D soundfield dragging.
+ */
+(function (root) {
+  "use strict";
+
+  const DSP = root.LabDSP;
+  const UI = root.LabUI;
+
+  const LAB_ID = "doa";
+  const SR = 16000;
+  const F0 = 3000.0; // Narrowband frequency for Bartlett / MUSIC (d/lambda = 0.394 < 0.5)
+  const SPACING_M = 0.045; // 4.5 cm inter-mic spacing (zero grating lobes across [-80, 80] deg)
+  const SNAPSHOTS = 200;
+  const ANGLE_MIN = -80;
+  const ANGLE_MAX = 80;
+  const ANGLE_STEP = 0.5;
+
+  const PARAM_SCHEMA = {
+    theta1: { type: "number", default: -25, min: -80, max: 80 },
+    s2On: { type: "boolean", default: false },
+    theta2: { type: "number", default: 28, min: -80, max: 80 },
+    coherent: { type: "boolean", default: false },
+    snr: { type: "number", default: 18, min: -10, max: 30 },
+    m: { type: "number", default: 6, min: 2, max: 8, integer: true },
+    kHat: { type: "number", default: 1, min: 1, max: 4, integer: true }
+  };
+
+  const PRESETS = [
+    {
+      id: "single",
+      labelZh: "单源精确定位",
+      labelEn: "Single-Source Precision",
+      values: { theta1: -25, s2On: false, theta2: 28, coherent: false, snr: 18, m: 6, kHat: 1 }
+    },
+    {
+      id: "superres",
+      labelZh: "近距双源超分辨",
+      labelEn: "Close-Pair Super-Resolution",
+      values: { theta1: -8, s2On: true, theta2: 8, coherent: false, snr: 20, m: 6, kHat: 2 }
+    },
+    {
+      id: "coherent",
+      labelZh: "相干反射致 MUSIC 坍缩",
+      labelEn: "Coherent Reflection Collapse",
+      values: { theta1: -24, s2On: true, theta2: 32, coherent: true, snr: 20, m: 6, kHat: 2 }
+    },
+    {
+      id: "wrongk",
+      labelZh: "错估源数 K",
+      labelEn: "Mismatched Source Count K",
+      values: { theta1: -28, s2On: true, theta2: 24, coherent: false, snr: 18, m: 6, kHat: 1 }
+    }
+  ];
+
+  // Prebuild angle scan grid (-80..80 in 0.5 deg steps = 321 points)
+  const SCAN_DEGREES = [];
+  const SCAN_RAD = [];
+  for (let d = ANGLE_MIN; d <= ANGLE_MAX + 1e-9; d += ANGLE_STEP) {
+    SCAN_DEGREES.push(d);
+    SCAN_RAD.push((d * Math.PI) / 180);
+  }
+
+  // Pre-synthesize two distinct broadband speech-like dry waveforms (cached once)
+  const DRY_GCC_LEN = 4096; // 0.256 s for fast real-time GCC-PHAT
+  const DRY_AUDIO_SEC = 2.4;
+  const DRY_S1_AUDIO = DSP.synthesizeSpeechLike(SR, DRY_AUDIO_SEC, {
+    seed: 101,
+    f0Base: 138,
+    syllableRate: 3.1,
+    formants: [[520, 80, 0.58], [1420, 115, 0.34], [2580, 175, 0.22]]
+  });
+  const DRY_S2_AUDIO = DSP.synthesizeSpeechLike(SR, DRY_AUDIO_SEC, {
+    seed: 211,
+    f0Base: 225,
+    syllableRate: 4.3,
+    formants: [[710, 95, 0.52], [1880, 130, 0.36], [3020, 210, 0.24]]
+  });
+  // Broadband speech-envelope signals (active across 200-5500 Hz) for crisp GCC-PHAT TDOA estimation
+  function buildBroadbandSpeechBurst(seed, drySpeech) {
+    const out = new Float64Array(DRY_GCC_LEN);
+    const rng = DSP.mulberry32(seed);
+    let lp = 0;
+    for (let i = 0; i < DRY_GCC_LEN; i++) {
+      const env = 0.35 + 0.65 * Math.min(1, Math.abs(drySpeech[i]) * 2.5);
+      const w = DSP.randn(rng);
+      lp = 0.52 * lp + 0.48 * w;
+      out[i] = 0.65 * drySpeech[i] + 0.35 * env * lp;
+    }
+    return out;
+  }
+  const DRY_S1_GCC = buildBroadbandSpeechBurst(5101, DRY_S1_AUDIO.subarray(800, 800 + DRY_GCC_LEN));
+  const DRY_S2_GCC = buildBroadbandSpeechBurst(6211, DRY_S2_AUDIO.subarray(1200, 1200 + DRY_GCC_LEN));
+
+  /* ---------- Core DOA Mathematical Computation ---------- */
+  function computeMdlSourceCount(eigenvaluesDesc, snapshots) {
+    const M = eigenvaluesDesc.length;
+    const logs = new Float64Array(M);
+    for (let i = 0; i < M; i++) {
+      logs[i] = Math.log(Math.max(eigenvaluesDesc[i], 1e-18));
+    }
+    let bestK = 0;
+    let bestScore = Infinity;
+    for (let k = 0; k < M; k++) {
+      const tailLen = M - k;
+      const head = logs[k];
+      let expSum = 0;
+      let logSum = 0;
+      for (let i = k; i < M; i++) {
+        const s = logs[i] - head;
+        expSum += Math.exp(s);
+        logSum += s;
+      }
+      const amLog = Math.log(expSum / tailLen);
+      const gmLog = logSum / tailLen;
+      const gap = Math.max(0, amLog - gmLog);
+      const score = snapshots * tailLen * gap + 0.5 * k * (2 * M - k) * Math.log(snapshots);
+      if (score < bestScore) {
+        bestScore = score;
+        bestK = k;
+      }
+    }
+    return bestK;
+  }
+
+  function findPeaks(xs, ys, maxCount, minSepDeg, promDb) {
+    const cands = [];
+    const n = xs.length;
+    for (let i = 1; i < n - 1; i++) {
+      if (ys[i] >= ys[i - 1] && ys[i] >= ys[i + 1] && (ys[i] > ys[i - 1] || ys[i] > ys[i + 1])) {
+        cands.push({ idx: i, x: xs[i], y: ys[i] });
+      }
+    }
+    if (!cands.length) {
+      let bestI = 0;
+      for (let i = 1; i < n; i++) if (ys[i] > ys[bestI]) bestI = i;
+      return [{ x: xs[bestI], y: ys[bestI] }];
+    }
+    cands.sort(function (a, b) { return b.y - a.y; });
+    const topVal = cands[0].y;
+    const picked = [];
+    for (let i = 0; i < cands.length && picked.length < maxCount; i++) {
+      const cand = cands[i];
+      if (picked.length > 0 && promDb !== undefined && (topVal - cand.y) > promDb) continue;
+      let tooClose = false;
+      for (let j = 0; j < picked.length; j++) {
+        if (Math.abs(cand.x - picked[j].x) < minSepDeg) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (!tooClose) {
+        // Parabolic refinement around peak
+        const k = cand.idx;
+        let xRef = cand.x;
+        if (k > 0 && k < n - 1) {
+          const denom = ys[k - 1] - 2 * ys[k] + ys[k + 1];
+          if (Math.abs(denom) > 1e-12) {
+            const delta = UI.clamp(0.5 * (ys[k - 1] - ys[k + 1]) / denom, -0.5, 0.5);
+            xRef = cand.x + delta * ANGLE_STEP;
+          }
+        }
+        picked.push({ x: xRef, y: cand.y });
+      }
+    }
+    return picked;
+  }
+
+  function computeGccPhatOuterPair(state, positions) {
+    const M = state.m;
+    const baseline = positions[M - 1].x - positions[0].x;
+    const maxTau = baseline / DSP.SPEED_OF_SOUND;
+    const N = DRY_GCC_LEN;
+
+    const az1 = (state.theta1 * Math.PI) / 180;
+    const delays1 = DSP.planeWaveDelays(positions, az1, { refIndex: 0 });
+    const d1_0 = 0;
+    const d1_end = delays1[M - 1] * SR;
+
+    const x0 = new Float64Array(N);
+    const xEnd = new Float64Array(N);
+
+    // Shift signals by positive offset so negative delays stay inside buffer
+    const baseShift = 18;
+    const s1_m0 = DSP.fractionalDelay(DRY_S1_GCC, baseShift + d1_0);
+    const s1_me = DSP.fractionalDelay(DRY_S1_GCC, baseShift + d1_end);
+    for (let i = 0; i < N; i++) {
+      x0[i] = s1_m0[i];
+      xEnd[i] = s1_me[i];
+    }
+
+    if (state.s2On) {
+      const az2 = (state.theta2 * Math.PI) / 180;
+      const delays2 = DSP.planeWaveDelays(positions, az2, { refIndex: 0 });
+      const d2_end = delays2[M - 1] * SR;
+      if (state.coherent) {
+        // Coherent mirror reflection: slightly delayed (6.5 ms) attenuated copy of source 1
+        const reflDelaySamples = 0.0065 * SR;
+        const reflGain = 0.85;
+        const r_m0 = DSP.fractionalDelay(DRY_S1_GCC, baseShift + reflDelaySamples);
+        const r_me = DSP.fractionalDelay(DRY_S1_GCC, baseShift + reflDelaySamples + d2_end);
+        for (let i = 0; i < N; i++) {
+          x0[i] += reflGain * r_m0[i];
+          xEnd[i] += reflGain * r_me[i];
+        }
+      } else {
+        const s2_m0 = DSP.fractionalDelay(DRY_S2_GCC, baseShift);
+        const s2_me = DSP.fractionalDelay(DRY_S2_GCC, baseShift + d2_end);
+        for (let i = 0; i < N; i++) {
+          x0[i] += 0.85 * s2_m0[i];
+          xEnd[i] += 0.85 * s2_me[i];
+        }
+      }
+    }
+
+    // Add spatially uncorrelated white Gaussian noise matching SNR relative to S1
+    const s1Rms = DSP.rms(s1_m0);
+    const noiseStd = s1Rms * Math.pow(10, -state.snr / 20);
+    const rng = DSP.mulberry32(9103);
+    for (let i = 0; i < N; i++) {
+      x0[i] += noiseStd * DSP.randn(rng);
+      xEnd[i] += noiseStd * DSP.randn(rng);
+    }
+
+    // FFT-based GCC-PHAT with 4x frequency-domain zero padding for smooth sub-sample lag curve
+    const nfft = 8192;
+    const interp = 4;
+    const nfftInterp = nfft * interp;
+    const X0 = DSP.rfft(x0, nfft);
+    const XE = DSP.rfft(xEnd, nfft);
+
+    const G_re = new Float64Array(nfftInterp);
+    const G_im = new Float64Array(nfftInterp);
+    let maxMag = 0;
+    const mags = new Float64Array(nfft);
+    const cRe = new Float64Array(nfft);
+    const cIm = new Float64Array(nfft);
+    for (let k = 0; k < nfft; k++) {
+      const re = X0.re[k] * XE.re[k] + X0.im[k] * XE.im[k];
+      const im = X0.im[k] * XE.re[k] - X0.re[k] * XE.im[k];
+      const m = Math.hypot(re, im);
+      cRe[k] = re;
+      cIm[k] = im;
+      mags[k] = m;
+      if (m > maxMag) maxMag = m;
+    }
+    const floor = Math.max(0.015 * maxMag, 1e-18);
+    // Band-limit regularized PHAT weighting to speech band (200 Hz .. 5600 Hz)
+    const half = nfft >> 1;
+    for (let k = 0; k <= half; k++) {
+      const freq = (k * SR) / nfft;
+      if (freq < 200 || freq > 5600) continue;
+      const d = mags[k] + floor;
+      const pr = cRe[k] / d;
+      const pi = cIm[k] / d;
+      G_re[k] = pr;
+      G_im[k] = pi;
+      if (k > 0 && k < half) {
+        G_re[nfftInterp - k] = pr;
+        G_im[nfftInterp - k] = -pi;
+      }
+    }
+
+    DSP.fftInPlace(G_re, G_im, true);
+
+    // Map scan angles theta -> lag tau = (baseline * sin(theta)) / c -> sample index in G_re
+    const srInterp = SR * interp;
+    const curve = new Float64Array(SCAN_DEGREES.length);
+    let peakVal = -Infinity;
+    for (let i = 0; i < SCAN_DEGREES.length; i++) {
+      const tau = (baseline * Math.sin(SCAN_RAD[i])) / DSP.SPEED_OF_SOUND;
+      const lagIdx = tau * srInterp;
+      const i0 = Math.floor(lagIdx);
+      const frac = lagIdx - i0;
+      const idx0 = ((i0 % nfftInterp) + nfftInterp) % nfftInterp;
+      const idx1 = (idx0 + 1) % nfftInterp;
+      const val = G_re[idx0] * (1 - frac) + G_re[idx1] * frac;
+      curve[i] = val;
+      if (val > peakVal) peakVal = val;
+    }
+    // Normalize peak to 1.0 for clean reading, preserving negative sidelobes
+    const scale = peakVal > 1e-9 ? 1.0 / peakVal : 1.0;
+    for (let i = 0; i < curve.length; i++) curve[i] *= scale;
+
+    const peaks = findPeaks(SCAN_DEGREES, curve, state.s2On ? 2 : 1, 7, 0.55);
+    return {
+      curve: curve,
+      peaks: peaks,
+      baseline: baseline,
+      maxTauMs: maxTau * 1000
+    };
+  }
+
+  function computeNarrowbandSubspace(state, positions) {
+    const M = state.m;
+    const az1 = (state.theta1 * Math.PI) / 180;
+    const a1 = DSP.steeringVector(positions, F0, az1, { refIndex: 0 });
+    const az2 = (state.theta2 * Math.PI) / 180;
+    const a2 = state.s2On ? DSP.steeringVector(positions, F0, az2, { refIndex: 0 }) : null;
+
+    const noiseVar = Math.pow(10, -state.snr / 10);
+    const noiseStd = Math.sqrt(noiseVar * 0.5);
+    const rng = DSP.mulberry32(4049);
+
+    const R_re = new Float64Array(M * M);
+    const R_im = new Float64Array(M * M);
+    const xRe = new Float64Array(M);
+    const xIm = new Float64Array(M);
+
+    const reflGain = 0.88;
+    const reflCos = Math.cos(Math.PI / 3);
+    const reflSin = Math.sin(Math.PI / 3);
+    const s2Amp = 0.85;
+
+    for (let t = 0; t < SNAPSHOTS; t++) {
+      const s1Re = DSP.randn(rng) * Math.SQRT1_2;
+      const s1Im = DSP.randn(rng) * Math.SQRT1_2;
+      let s2Re = 0;
+      let s2Im = 0;
+      if (state.s2On) {
+        if (state.coherent) {
+          s2Re = reflGain * (s1Re * reflCos - s1Im * reflSin);
+          s2Im = reflGain * (s1Re * reflSin + s1Im * reflCos);
+        } else {
+          s2Re = s2Amp * DSP.randn(rng) * Math.SQRT1_2;
+          s2Im = s2Amp * DSP.randn(rng) * Math.SQRT1_2;
+        }
+      }
+      for (let m = 0; m < M; m++) {
+        let re = a1.re[m] * s1Re - a1.im[m] * s1Im + noiseStd * DSP.randn(rng);
+        let im = a1.re[m] * s1Im + a1.im[m] * s1Re + noiseStd * DSP.randn(rng);
+        if (a2) {
+          re += a2.re[m] * s2Re - a2.im[m] * s2Im;
+          im += a2.re[m] * s2Im + a2.im[m] * s2Re;
+        }
+        xRe[m] = re;
+        xIm[m] = im;
+      }
+      for (let i = 0; i < M; i++) {
+        for (let j = 0; j < M; j++) {
+          R_re[i * M + j] += xRe[i] * xRe[j] + xIm[i] * xIm[j];
+          R_im[i * M + j] += xIm[i] * xRe[j] - xRe[i] * xIm[j];
+        }
+      }
+    }
+    const invN = 1.0 / SNAPSHOTS;
+    for (let idx = 0; idx < M * M; idx++) {
+      R_re[idx] *= invN;
+      R_im[idx] *= invN;
+    }
+
+    const eig = DSP.hermitianEigen(R_re, R_im, M);
+    const kEff = Math.min(state.kHat, M - 1);
+    const mdlK = computeMdlSourceCount(eig.values, SNAPSHOTS);
+
+    // Precompute noise subspace projection P_n = U_n U_n^H
+    const Pn_re = new Float64Array(M * M);
+    const Pn_im = new Float64Array(M * M);
+    for (let i = 0; i < M; i++) {
+      for (let j = 0; j < M; j++) {
+        let re = 0;
+        let im = 0;
+        for (let c = kEff; c < M; c++) {
+          const uiRe = eig.vecRe[i * M + c];
+          const uiIm = eig.vecIm[i * M + c];
+          const ujRe = eig.vecRe[j * M + c];
+          const ujIm = eig.vecIm[j * M + c];
+          re += uiRe * ujRe + uiIm * ujIm;
+          im += uiIm * ujRe - uiRe * ujIm;
+        }
+        Pn_re[i * M + j] = re;
+        Pn_im[i * M + j] = im;
+      }
+    }
+
+    const nAng = SCAN_DEGREES.length;
+    const bartlettRaw = new Float64Array(nAng);
+    const musicRaw = new Float64Array(nAng);
+    let maxBart = 1e-15;
+    let maxMusic = 1e-15;
+
+    for (let idx = 0; idx < nAng; idx++) {
+      const sv = DSP.steeringVector(positions, F0, SCAN_RAD[idx], { refIndex: 0 });
+      const ar = sv.re;
+      const ai = sv.im;
+
+      // Bartlett: a^H R a
+      let bSum = 0;
+      let mDen = 0;
+      for (let i = 0; i < M; i++) {
+        let rRe = 0;
+        let rIm = 0;
+        let pRe = 0;
+        let pIm = 0;
+        for (let j = 0; j < M; j++) {
+          const k = i * M + j;
+          rRe += R_re[k] * ar[j] - R_im[k] * ai[j];
+          rIm += R_re[k] * ai[j] + R_im[k] * ar[j];
+          pRe += Pn_re[k] * ar[j] - Pn_im[k] * ai[j];
+          pIm += Pn_re[k] * ai[j] + Pn_im[k] * ar[j];
+        }
+        bSum += ar[i] * rRe + ai[i] * rIm;
+        mDen += ar[i] * pRe + ai[i] * pIm;
+      }
+      const bVal = Math.max(bSum / (M * M), 1e-15);
+      const mVal = 1.0 / Math.max(mDen / M, 1e-12);
+      bartlettRaw[idx] = bVal;
+      musicRaw[idx] = mVal;
+      if (bVal > maxBart) maxBart = bVal;
+      if (mVal > maxMusic) maxMusic = mVal;
+    }
+
+    const bartlettDb = new Float64Array(nAng);
+    const musicDb = new Float64Array(nAng);
+    let musicMinDb = Infinity;
+    let musicMaxDb = -Infinity;
+    for (let i = 0; i < nAng; i++) {
+      bartlettDb[i] = Math.max(-35, 10 * Math.log10(bartlettRaw[i] / maxBart));
+      const absMusicDb = UI.clamp(10 * Math.log10(musicRaw[i]), 0, 40);
+      musicDb[i] = absMusicDb;
+      if (absMusicDb < musicMinDb) musicMinDb = absMusicDb;
+      if (absMusicDb > musicMaxDb) musicMaxDb = absMusicDb;
+    }
+
+    const bartPeaks = findPeaks(SCAN_DEGREES, bartlettDb, state.s2On ? 2 : 1, 6, 12);
+    const musicPeaks = findPeaks(SCAN_DEGREES, musicDb, Math.max(kEff, state.s2On ? 2 : 1), 5, 18);
+
+    const lambda = DSP.SPEED_OF_SOUND / F0;
+    const rayleighDeg = (0.89 * lambda / (M * SPACING_M)) * (180 / Math.PI);
+
+    return {
+      eigenvalues: eig.values,
+      noiseVar: noiseVar,
+      kEff: kEff,
+      mdlK: mdlK,
+      bartlettDb: bartlettDb,
+      musicDb: musicDb,
+      musicSpanDb: musicMaxDb - musicMinDb,
+      bartPeaks: bartPeaks,
+      musicPeaks: musicPeaks,
+      rayleighDeg: rayleighDeg
+    };
+  }
+
+  function evaluateErrors(peaks, state) {
+    const trueAngles = state.s2On ? [state.theta1, state.theta2] : [state.theta1];
+    if (!peaks.length) {
+      return { primary: NaN, secondary: NaN, resolved: false, summaryZh: "无显著峰", summaryEn: "No peak" };
+    }
+    if (trueAngles.length === 1) {
+      const err = Math.abs(peaks[0].x - trueAngles[0]);
+      return {
+        primary: peaks[0].x,
+        err1: err,
+        resolved: true,
+        summaryZh: UI.fmtSigned(peaks[0].x, 1) + "°（误差 " + UI.fmt(err, 1) + "°）",
+        summaryEn: UI.fmtSigned(peaks[0].x, 1) + "° (err " + UI.fmt(err, 1) + "°)"
+      };
+    }
+    if (peaks.length < 2) {
+      const eA = Math.abs(peaks[0].x - trueAngles[0]);
+      const eB = Math.abs(peaks[0].x - trueAngles[1]);
+      return {
+        primary: peaks[0].x,
+        err1: Math.min(eA, eB),
+        resolved: false,
+        summaryZh: "仅检出 1 峰：" + UI.fmtSigned(peaks[0].x, 1) + "°（未分辨）",
+        summaryEn: "1 peak: " + UI.fmtSigned(peaks[0].x, 1) + "° (merged)"
+      };
+    }
+    // Pair top-2 peaks to [theta1, theta2] with minimum total angular error
+    const p0 = peaks[0].x;
+    const p1 = peaks[1].x;
+    const directCost = Math.abs(p0 - trueAngles[0]) + Math.abs(p1 - trueAngles[1]);
+    const swapCost = Math.abs(p1 - trueAngles[0]) + Math.abs(p0 - trueAngles[1]);
+    const est1 = directCost <= swapCost ? p0 : p1;
+    const est2 = directCost <= swapCost ? p1 : p0;
+    const err1 = Math.abs(est1 - trueAngles[0]);
+    const err2 = Math.abs(est2 - trueAngles[1]);
+    const maxErr = Math.max(err1, err2);
+    return {
+      primary: est1,
+      secondary: est2,
+      err1: err1,
+      err2: err2,
+      maxErr: maxErr,
+      resolved: true,
+      summaryZh: UI.fmtSigned(est1, 1) + "° / " + UI.fmtSigned(est2, 1) + "°（最大误差 " + UI.fmt(maxErr, 1) + "°）",
+      summaryEn: UI.fmtSigned(est1, 1) + "° / " + UI.fmtSigned(est2, 1) + "° (max err " + UI.fmt(maxErr, 1) + "°)"
+    };
+  }
+
+  /* ---------- Synthesize playable audio tracks for the current DOA scene ---------- */
+  function buildSceneAudioTracks(state, positions, steerDeg) {
+    const M = state.m;
+    const N = DRY_S1_AUDIO.length;
+    const az1 = (state.theta1 * Math.PI) / 180;
+    const delays1 = DSP.planeWaveDelays(positions, az1, { refIndex: 0 });
+    const az2 = (state.theta2 * Math.PI) / 180;
+    const delays2 = state.s2On ? DSP.planeWaveDelays(positions, az2, { refIndex: 0 }) : null;
+
+    const baseShift = 20;
+    const channels = [];
+    const s1Rms = DSP.rms(DRY_S1_AUDIO);
+    const noiseStd = s1Rms * Math.pow(10, -state.snr / 20);
+    const rng = DSP.mulberry32(7331);
+
+    for (let m = 0; m < M; m++) {
+      const sig = DSP.fractionalDelay(DRY_S1_AUDIO, baseShift + delays1[m] * SR, 6);
+      if (state.s2On) {
+        if (state.coherent) {
+          const refl = DSP.fractionalDelay(DRY_S1_AUDIO, baseShift + 0.0065 * SR + delays2[m] * SR, 6);
+          for (let i = 0; i < N; i++) sig[i] += 0.85 * refl[i];
+        } else {
+          const s2 = DSP.fractionalDelay(DRY_S2_AUDIO, baseShift + delays2[m] * SR, 6);
+          for (let i = 0; i < N; i++) sig[i] += 0.85 * s2[i];
+        }
+      }
+      for (let i = 0; i < N; i++) sig[i] += noiseStd * DSP.randn(rng);
+      channels.push(sig);
+    }
+
+    // Delay-and-sum steered toward estimated DOA
+    const steerRad = (steerDeg * Math.PI) / 180;
+    const steerDelays = DSP.planeWaveDelays(positions, steerRad, { refIndex: 0 });
+    let maxDelay = -Infinity;
+    for (let m = 0; m < M; m++) if (steerDelays[m] > maxDelay) maxDelay = steerDelays[m];
+    const dsb = new Float64Array(N);
+    for (let m = 0; m < M; m++) {
+      const compSamples = (maxDelay - steerDelays[m]) * SR;
+      const aligned = DSP.fractionalDelay(channels[m], compSamples, 6);
+      for (let i = 0; i < N; i++) dsb[i] += aligned[i] / M;
+    }
+
+    // Shared gain across all tracks so volume comparison stays honest
+    let peak = 0;
+    for (let i = 0; i < N; i++) {
+      const a0 = Math.abs(channels[0][i]);
+      const aE = Math.abs(channels[M - 1][i]);
+      const aD = Math.abs(dsb[i]);
+      if (a0 > peak) peak = a0;
+      if (aE > peak) peak = aE;
+      if (aD > peak) peak = aD;
+    }
+    const g = peak > 1e-9 ? 0.82 / peak : 1.0;
+    const m1Out = new Float32Array(N);
+    const mEndOut = new Float32Array(N);
+    const dsbOut = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      m1Out[i] = channels[0][i] * g;
+      mEndOut[i] = channels[M - 1][i] * g;
+      dsbOut[i] = dsb[i] * g;
+    }
+
+    return [
+      { id: "m1", channels: [m1Out], sampleRate: SR },
+      { id: "dsb", channels: [dsbOut], sampleRate: SR },
+      { id: "stereo", channels: [m1Out, mEndOut], sampleRate: SR }
+    ];
+  }
+
+  /* ---------- Interactive 2D Top-Down Soundfield Canvas ---------- */
+  function drawSoundfield(canvas, state, result, dragState) {
+    const info = UI.setupCanvas(canvas, 290);
+    const ctx = info.ctx;
+    const w = info.w;
+    const h = info.h;
+    const C = UI.COLORS;
+
+    const cx = w * 0.5;
+    const cy = h - 42;
+    const maxR = Math.min(w * 0.44, h - 68);
+
+    // Subtle paper fill
+    ctx.fillStyle = C.white;
+    ctx.fillRect(0, 0, w, h);
+
+    // Angular sector grid (-80..80)
+    const rings = [0.35, 0.68, 1.0];
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < rings.length; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * rings[i], Math.PI, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const spokeDegs = [-80, -60, -40, -20, 0, 20, 40, 60, 80];
+    ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < spokeDegs.length; i++) {
+      const deg = spokeDegs[i];
+      const rad = (deg * Math.PI) / 180;
+      const sx = Math.sin(rad);
+      const cyDir = -Math.cos(rad);
+      ctx.strokeStyle = deg === 0 ? "#C9C2B4" : C.grid;
+      ctx.lineWidth = deg === 0 ? 1.3 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + maxR * sx, cy + maxR * cyDir);
+      ctx.stroke();
+
+      const lblR = maxR + 15;
+      ctx.fillStyle = deg === 0 ? C.ink : C.muted;
+      ctx.fillText((deg > 0 ? "+" : "") + deg + "°", cx + lblR * sx, cy + lblR * cyDir);
+    }
+
+    // Coherent mirror reflector wall visual cue
+    if (state.s2On && state.coherent) {
+      const r2 = (state.theta2 * Math.PI) / 180;
+      const wx = cx + maxR * 0.94 * Math.sin(r2);
+      const wy = cy - maxR * 0.94 * Math.cos(r2);
+      const tx = Math.cos(r2) * 24;
+      const ty = Math.sin(r2) * 24;
+      ctx.save();
+      ctx.strokeStyle = C.amber;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(wx - tx, wy - ty);
+      ctx.lineTo(wx + tx, wy + ty);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Estimated MUSIC DOA rays (teal dashed)
+    const mPeaks = result.sub.musicPeaks;
+    for (let i = 0; i < mPeaks.length; i++) {
+      const rad = (mPeaks[i].x * Math.PI) / 180;
+      ctx.save();
+      ctx.strokeStyle = C.green;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + maxR * 0.98 * Math.sin(rad), cy - maxR * 0.98 * Math.cos(rad));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Source rays & draggable tokens
+    const handles = [];
+    const srcList = [
+      { id: "s1", deg: state.theta1, color: C.blue, tag: "S1", rFrac: 0.78 }
+    ];
+    if (state.s2On) {
+      srcList.push({
+        id: "s2",
+        deg: state.theta2,
+        color: state.coherent ? C.amber : C.red,
+        tag: state.coherent ? UI.pick("反射", "Refl") : "S2",
+        rFrac: 0.78
+      });
+    }
+
+    for (let i = 0; i < srcList.length; i++) {
+      const s = srcList[i];
+      const rad = (s.deg * Math.PI) / 180;
+      const sx = cx + maxR * s.rFrac * Math.sin(rad);
+      const sy = cy - maxR * s.rFrac * Math.cos(rad);
+      handles.push({ id: s.id, x: sx, y: sy, r: 16 });
+
+      // Propagating wavefront arcs
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 1.4;
+      const toArr = Math.atan2(cy - sy, cx - sx);
+      for (let k = 1; k <= 3; k++) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 14 + k * 14, toArr - 0.55, toArr + 0.55);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Solid ray from source to array center
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2;
+      if (s.id === "s2" && state.coherent) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Token circle
+      const isHot = dragState.active === s.id;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sx, sy, isHot ? 14.5 : 12.5, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      ctx.lineWidth = isHot ? 3 : 2;
+      ctx.strokeStyle = C.white;
+      ctx.stroke();
+
+      ctx.fillStyle = C.white;
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.tag, sx, sy + 0.5);
+
+      // Angle readout pill next to handle
+      const pillTxt = UI.fmtSigned(s.deg, 1) + "°";
+      ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const tw = ctx.measureText(pillTxt).width + 8;
+      const py = sy - 22;
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 1;
+      ctx.fillRect(sx - tw / 2, py - 8, tw, 15);
+      ctx.strokeRect(sx - tw / 2, py - 8, tw, 15);
+      ctx.fillStyle = s.color;
+      ctx.fillText(pillTxt, sx, py);
+      ctx.restore();
+    }
+
+    // ULA bar & microphones at y = cy
+    const M = state.m;
+    const barHalf = Math.min(w * 0.28, Math.max(44, (M - 1) * 18));
+    ctx.strokeStyle = C.graphite;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - barHalf - 10, cy);
+    ctx.lineTo(cx + barHalf + 10, cy);
+    ctx.stroke();
+
+    for (let m = 0; m < M; m++) {
+      const frac = M === 1 ? 0 : (m / (M - 1)) * 2 - 1;
+      const mx = cx + frac * barHalf;
+      ctx.beginPath();
+      ctx.arc(mx, cy, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = C.graphite;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = C.white;
+      ctx.stroke();
+      if (m === 0 || m === M - 1 || M <= 5) {
+        ctx.fillStyle = C.muted;
+        ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("M" + (m + 1), mx, cy + 8);
+      }
+    }
+
+    // Bottom geometry caption inside canvas
+    ctx.fillStyle = C.muted;
+    ctx.font = "11px system-ui, -apple-system, 'PingFang SC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    const aperCm = UI.fmt((M - 1) * SPACING_M * 100, 1);
+    ctx.fillText(
+      UI.pick(
+        "均匀线阵 M=" + M + "（间距 4.5 cm，总孔径 " + aperCm + " cm）· 可直接拖拽圆点改变来波方位",
+        "ULA M=" + M + " (4.5 cm spacing, aperture " + aperCm + " cm) · Drag source dots directly"
+      ),
+      cx,
+      h - 4
+    );
+
+    dragState.cx = cx;
+    dragState.cy = cy;
+    dragState.handles = handles;
+  }
+
+  /* ---------- Spectrum & Eigenvalue Charts ---------- */
+  function drawSpectrumPlot(canvas, xs, ys, opts, state, peaks) {
+    const info = UI.setupCanvas(canvas, 215);
+    const ctx = info.ctx;
+    const C = UI.COLORS;
+    const box = { x: 48, y: 14, w: info.w - 62, h: info.h - 48 };
+
+    UI.drawAxes(ctx, box, {
+      xMin: ANGLE_MIN,
+      xMax: ANGLE_MAX,
+      yMin: opts.yMin,
+      yMax: opts.yMax,
+      xTicks: [-80, -60, -40, -20, 0, 20, 40, 60, 80],
+      yTicks: opts.yTicks,
+      xLabel: UI.pick("方位角 θ（度）", "Azimuth θ (deg)"),
+      yLabel: opts.yLabel,
+      xFormat: function (v) { return (v > 0 ? "+" : "") + v + "°"; }
+    });
+
+    // Ground truth vertical markers
+    UI.drawVerticalMarker(ctx, box, state.theta1, {
+      xMin: ANGLE_MIN,
+      xMax: ANGLE_MAX,
+      color: C.blue,
+      dash: [4, 3],
+      label: "θ₁=" + UI.fmtSigned(state.theta1, 0) + "°",
+      row: 0
+    });
+    if (state.s2On) {
+      UI.drawVerticalMarker(ctx, box, state.theta2, {
+        xMin: ANGLE_MIN,
+        xMax: ANGLE_MAX,
+        color: state.coherent ? C.amber : C.red,
+        dash: [4, 3],
+        label: (state.coherent ? "R=" : "θ₂=") + UI.fmtSigned(state.theta2, 0) + "°",
+        row: Math.abs(state.theta1 - state.theta2) < 22 ? 1 : 0
+      });
+    }
+
+    UI.drawLineSeries(ctx, box, xs, ys, {
+      xMin: ANGLE_MIN,
+      xMax: ANGLE_MAX,
+      yMin: opts.yMin,
+      yMax: opts.yMax,
+      color: opts.color,
+      lineWidth: 2.2,
+      fillAlpha: 0.11
+    });
+
+    // Highlight detected peaks as circles
+    for (let i = 0; i < peaks.length; i++) {
+      const px = UI.mapX(peaks[i].x, ANGLE_MIN, ANGLE_MAX, box);
+      const py = UI.mapY(UI.clamp(peaks[i].y, opts.yMin, opts.yMax), opts.yMin, opts.yMax, box);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = C.green;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = C.white;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawEigenPlot(canvas, state, sub) {
+    const info = UI.setupCanvas(canvas, 215);
+    const ctx = info.ctx;
+    const C = UI.COLORS;
+    const M = state.m;
+    const vals = sub.eigenvalues;
+    const valsDb = [];
+    let maxDb = -40;
+    let minDb = 0;
+    for (let i = 0; i < M; i++) {
+      const d = 10 * Math.log10(Math.max(vals[i], 1e-6));
+      valsDb.push(d);
+      if (d > maxDb) maxDb = d;
+      if (d < minDb) minDb = d;
+    }
+    const noiseDb = 10 * Math.log10(Math.max(sub.noiseVar, 1e-6));
+    const yMax = Math.ceil(Math.max(maxDb + 4, noiseDb + 8, 10) / 5) * 5;
+    const yMin = Math.floor(Math.min(minDb - 5, noiseDb - 6, -25) / 5) * 5;
+
+    const box = { x: 48, y: 14, w: info.w - 62, h: info.h - 48 };
+    const yTicks = [];
+    const step = (yMax - yMin) > 45 ? 15 : 10;
+    for (let v = yMin; v <= yMax; v += step) yTicks.push(v);
+
+    UI.drawAxes(ctx, box, {
+      xMin: 0.5,
+      xMax: M + 0.5,
+      yMin: yMin,
+      yMax: yMax,
+      xTicks: [],
+      yTicks: yTicks,
+      xLabel: UI.pick("特征值序数 i（降序 λ₁ ≥ … ≥ λ_M）", "Eigenvalue index i (λ₁ ≥ … ≥ λ_M)"),
+      yLabel: "dB"
+    });
+
+    // Noise floor horizontal line
+    const ny = UI.mapY(UI.clamp(noiseDb, yMin, yMax), yMin, yMax, box);
+    ctx.save();
+    ctx.strokeStyle = C.red;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.moveTo(box.x, ny);
+    ctx.lineTo(box.x + box.w, ny);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.red;
+    ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("σ_v²=" + UI.fmt(noiseDb, 1) + " dB", box.x + box.w - 4, ny - 3);
+    ctx.restore();
+
+    // Eigenvalue bars
+    const slotW = box.w / M;
+    const barW = Math.min(36, slotW * 0.58);
+    for (let i = 0; i < M; i++) {
+      const cx = box.x + (i + 0.5) * slotW;
+      const topY = UI.mapY(UI.clamp(valsDb[i], yMin, yMax), yMin, yMax, box);
+      const isSig = i < sub.kEff;
+      ctx.fillStyle = isSig ? C.blue : "#9B968C";
+      ctx.fillRect(cx - barW / 2, topY, barW, box.y + box.h - topY);
+
+      ctx.fillStyle = C.ink;
+      ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(UI.fmt(valsDb[i], 1), cx, Math.max(box.y + 11, topY - 2));
+
+      ctx.fillStyle = isSig ? C.blueDeep : C.muted;
+      ctx.textBaseline = "top";
+      ctx.fillText("λ" + (i + 1), cx, box.y + box.h + 5);
+    }
+
+    // Subspace split boundary line between kEff and kEff + 1
+    if (sub.kEff > 0 && sub.kEff < M) {
+      const splitX = box.x + sub.kEff * slotW;
+      ctx.save();
+      ctx.strokeStyle = C.graphite;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(splitX, box.y);
+      ctx.lineTo(splitX, box.y + box.h);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ---------- Physical Diagnosis Message ---------- */
+  function buildDiagnosis(state, result) {
+    const kTrue = state.s2On ? 2 : 1;
+    const sep = Math.abs(state.theta1 - state.theta2);
+    const ray = result.sub.rayleighDeg;
+
+    if (state.kHat >= state.m) {
+      return {
+        tone: "is-b",
+        zh: "当前设定源数 K̂=" + state.kHat + " 已达到或超过阵元数 M=" + state.m + "，噪声子空间维度 M−K̂≤0，MUSIC 无法构造正交投影；程序已自动封顶为 K_eff=" + result.sub.kEff + "。",
+        en: "Selected K̂=" + state.kHat + " meets or exceeds M=" + state.m + ", leaving zero noise subspace; MUSIC is clamped to K_eff=" + result.sub.kEff + "."
+      };
+    }
+    if (state.s2On && state.coherent) {
+      return {
+        tone: "is-warn",
+        zh: "相干反射触发秩塌陷：声源 2 是声源 1 的相干镜面反射，两列导向矢量线性合并为单个方向向量，协方差矩阵信号秩从 2 塌缩为 1（见特征值柱状图：仅 λ₁ 显著高于噪声底 σ_v²，MDL 估计 K̂_MDL=" + result.sub.mdlK + "）。经典窄带 MUSIC 的子空间正交假设失效，空间谱发生严重偏移或坍塌；工程中需配合前后向空间平滑（FBSS）或宽带聚焦。",
+        en: "Coherent reflection triggers rank collapse: source 2 is phase-locked to source 1, collapsing the signal subspace rank from 2 to 1 (only λ₁ rises above σ_v²; MDL estimates K̂_MDL=" + result.sub.mdlK + "). Classic narrowband MUSIC loses orthogonality and collapses; forward-backward spatial smoothing (FBSS) is required."
+      };
+    }
+    if (state.s2On && state.kHat < kTrue) {
+      return {
+        tone: "is-b",
+        zh: "源数低估（真实 K=2，设定 K̂=" + state.kHat + "）：第 2 个声源对应的强特征向量被错误划入噪声子空间 U_n，导致 MUSIC 伪谱分母在真实方向不再趋近于零，至少一个声源的尖峰被压扁或完全丢失。请对比右侧特征值谱（明显有 2 根柱子高出 σ_v²，MDL 建议 K̂_MDL=" + result.sub.mdlK + "）。",
+        en: "Source count underestimated (true K=2, set K̂=" + state.kHat + "): the second source eigenvector leaks into the noise subspace U_n, flattening or erasing true MUSIC peaks. Compare with the eigenvalue chart (two bars clearly exceed σ_v²; MDL suggests K̂_MDL=" + result.sub.mdlK + ")."
+      };
+    }
+    if (state.kHat > kTrue) {
+      return {
+        tone: "is-warn",
+        zh: "源数过估（真实 K=" + kTrue + "，设定 K̂=" + state.kHat + "）：噪声子空间被压缩，部分噪声特征向量进入信号子空间，MUSIC 容易在无声源方位产生额外伪峰；实际系统应参考特征值拐点或 MDL 准则（当前 K̂_MDL=" + result.sub.mdlK + "）。",
+        en: "Source count overestimated (true K=" + kTrue + ", set K̂=" + state.kHat + "): noise eigenvectors enter the signal subspace and can trigger spurious peaks. Use the eigenvalue knee or MDL (currently K̂_MDL=" + result.sub.mdlK + ")."
+      };
+    }
+    if (state.s2On && sep < ray * 1.05) {
+      return {
+        tone: "is-ok",
+        zh: "超分辨演示：两声源夹角 Δθ=" + UI.fmt(sep, 1) + "°，小于当前孔径的瑞利半功率波束宽度（约 " + UI.fmt(ray, 1) + "°）。传统 Bartlett/SRP 受孔径衍射极限限制把两源混成一个宽峰；而在足够信噪比与非相干前提下，MUSIC 利用噪声子空间正交性仍能把两个近距峰值清晰劈开。",
+        en: "Super-resolution regime: source separation Δθ=" + UI.fmt(sep, 1) + "° is narrower than the Rayleigh beamwidth (~" + UI.fmt(ray, 1) + "°). Bartlett/SRP merges both targets into one broad lobe, whereas MUSIC exploits noise-subspace orthogonality to resolve both peaks."
+      };
+    }
+    if (state.snr <= 0) {
+      return {
+        tone: "is-warn",
+        zh: "低信噪比退化区（SNR=" + state.snr + " dB）：噪声基底逼近信号特征值，子空间边界变模糊，MUSIC 锐利优势迅速回落，甚至出现异常大误差；此时稳健的宽带 GCC-PHAT 与波束扫描往往更抗波动。",
+        en: "Low-SNR threshold regime (SNR=" + state.snr + " dB): the noise floor approaches the signal eigenvalues, eroding MUSIC's subspace margin while broadband GCC-PHAT and Bartlett degrade more gracefully."
+      };
+    }
+    return {
+      tone: "is-ok",
+      zh: "常规非相干定位区（M=" + state.m + "，SNR=" + state.snr + " dB）：特征值谱中前 " + kTrue + " 个主特征值明显高出噪声基底（MDL 建议 K̂_MDL=" + result.sub.mdlK + "），GCC-PHAT、Bartlett 与 MUSIC 均能稳定锁定真实方位。",
+      en: "Well-conditioned incoherent regime (M=" + state.m + ", SNR=" + state.snr + " dB): the top " + kTrue + " eigenvalue(s) stand well above the noise floor (MDL suggests K̂_MDL=" + result.sub.mdlK + "), and GCC-PHAT, Bartlett, and MUSIC all lock accurately onto the true direction(s)."
+    };
+  }
+
+  /* ---------- Mount & Wire Interactive UI ---------- */
+  function mount() {
+    const rootEl = document.getElementById("lab-root");
+    if (!rootEl) return;
+
+    UI.initEmbed(LAB_ID);
+    const state = UI.readParams(PARAM_SCHEMA);
+    if (state.coherent && !state.s2On) state.s2On = true;
+
+    let activePreset = detectPreset(state);
+    let audioDirty = true;
+    const dragState = { active: null, cx: 0, cy: 0, handles: [] };
+
+    const shell = UI.mountShell(rootEl, {
+      labId: LAB_ID,
+      chapterPage: "04_doa.html",
+      chapterLabelZh: "阅读第 4 章：声源定位（DOA）推导 →",
+      chapterLabelEn: "Read Chapter 4: DOA Estimation →",
+      kickerZh: "第 4 章 · 交互式声学实验",
+      kickerEn: "Chapter 4 · Interactive Acoustic Lab",
+      titleZh: "DOA 声源定位与空间谱沙盒",
+      titleEn: "DOA Estimation & Spatial Spectrum Sandbox",
+      leadZh: "拖拽 2D 声场里的声源或调节下方参数，实时对比宽带 GCC-PHAT、经典波束扫描 Bartlett/SRP 与子空间超分辨 MUSIC 的空间谱、定位误差与协方差特征值分布。",
+      leadEn: "Drag sources directly in the 2D soundfield or adjust the controls below to compare broadband GCC-PHAT, Bartlett/SRP, and MUSIC spatial spectra alongside sample-covariance eigenvalues.",
+      onLangChange: function () {
+        syncAllLabels();
+        render(false);
+      },
+      onCopyLink: function (btn) {
+        UI.copyShareLink(btn, state, PARAM_SCHEMA);
+      }
+    });
+
+    // Preset bar
+    const presetLabel = UI.el("span", { class: "lab-presets-label" });
+    const presetBtns = {};
+    const presetBar = UI.el("div", { class: "lab-presets" }, [presetLabel]);
+    for (let i = 0; i < PRESETS.length; i++) {
+      const p = PRESETS[i];
+      const btn = UI.el("button", {
+        type: "button",
+        class: "lab-btn is-sm",
+        "aria-pressed": "false",
+        onClick: function () {
+          Object.assign(state, p.values);
+          activePreset = p.id;
+          syncInputsFromState();
+          UI.writeParams(state, PARAM_SCHEMA);
+          audioDirty = true;
+          render(true);
+        }
+      });
+      presetBtns[p.id] = btn;
+      presetBar.appendChild(btn);
+    }
+    shell.body.appendChild(presetBar);
+
+    // Main top grid: Controls (left) + 2D Soundfield & KPIs (right)
+    const ctrlTitle = UI.el("h2");
+    const ctrlTag = UI.el("span", { class: "lab-tag is-a", text: "f₀ = 3 kHz · d = 4.5 cm" });
+
+    function makeRangeControl(id, min, max, step, accentClass) {
+      const lbl = UI.el("label", { for: id });
+      const out = UI.el("output", { for: id });
+      const input = UI.el("input", {
+        id: id,
+        type: "range",
+        class: "lab-range" + (accentClass ? " " + accentClass : ""),
+        min: String(min),
+        max: String(max),
+        step: String(step)
+      });
+      const ticks = UI.el("div", { class: "lab-control-ticks" }, [
+        UI.el("span", { text: String(min) }),
+        UI.el("span", { text: String(max) })
+      ]);
+      const wrap = UI.el("div", { class: "lab-control" }, [
+        UI.el("div", { class: "lab-control-head" }, [lbl, out]),
+        input,
+        ticks
+      ]);
+      return { wrap: wrap, lbl: lbl, out: out, input: input, ticks: ticks };
+    }
+
+    const cTheta1 = makeRangeControl("ctrl-theta1", -80, 80, 1, "");
+    const cTheta2 = makeRangeControl("ctrl-theta2", -80, 80, 1, "is-b");
+    const cSnr = makeRangeControl("ctrl-snr", -10, 30, 1, "is-ok");
+    const cM = makeRangeControl("ctrl-m", 2, 8, 1, "");
+    const cKHat = makeRangeControl("ctrl-khat", 1, 4, 1, "is-warn");
+
+    const s2Check = UI.el("input", { id: "ctrl-s2on", type: "checkbox" });
+    const s2Text = UI.el("span");
+    const s2Toggle = UI.el("label", { class: "lab-toggle" }, [s2Check, s2Text]);
+
+    const cohCheck = UI.el("input", { id: "ctrl-coherent", type: "checkbox" });
+    const cohText = UI.el("span");
+    const cohToggle = UI.el("label", { class: "lab-toggle" }, [cohCheck, cohText]);
+
+    const ctrlCard = UI.el("section", { class: "lab-card accent-a" }, [
+      UI.el("div", { class: "lab-card-head" }, [ctrlTitle, ctrlTag]),
+      UI.el("div", { class: "lab-controls" }, [
+        cTheta1.wrap,
+        s2Toggle,
+        cTheta2.wrap,
+        cohToggle,
+        cSnr.wrap,
+        cM.wrap,
+        cKHat.wrap
+      ])
+    ]);
+
+    // Right panel: 2D Soundfield + metrics + diagnosis
+    const fieldTitle = UI.el("h2");
+    const fieldTag = UI.el("span", { class: "lab-tag is-ok" });
+    const fieldCanvas = UI.el("canvas");
+    const fieldWrap = UI.el("div", { class: "lab-canvas-wrap is-interactive" }, [fieldCanvas]);
+
+    const mGcc = makeMetricTile("is-a");
+    const mBart = makeMetricTile("is-warn");
+    const mMusic = makeMetricTile("is-ok");
+    const mRank = makeMetricTile("is-b");
+    const metricsGrid = UI.el("div", { class: "lab-metrics" }, [mGcc.el, mBart.el, mMusic.el, mRank.el]);
+    const diagBox = UI.el("p", { class: "lab-note is-ok" });
+
+    const fieldCard = UI.el("section", { class: "lab-card accent-ok" }, [
+      UI.el("div", { class: "lab-card-head" }, [fieldTitle, fieldTag]),
+      fieldWrap,
+      metricsGrid,
+      diagBox
+    ]);
+
+    shell.body.appendChild(UI.el("div", { class: "lab-grid-main" }, [ctrlCard, fieldCard]));
+
+    // Spectra 2x2 grid: GCC-PHAT, Bartlett, MUSIC, Eigenvalues
+    const gccCard = makeChartCard("accent-a");
+    const bartCard = makeChartCard("accent-warn");
+    const musicCard = makeChartCard("accent-ok");
+    const eigCard = makeChartCard("accent-b");
+
+    shell.body.appendChild(UI.el("div", { class: "lab-grid-2" }, [gccCard.card, bartCard.card]));
+    shell.body.appendChild(UI.el("div", { class: "lab-grid-2" }, [musicCard.card, eigCard.card]));
+
+    // Audio listening & Technical model card
+    const audioTitle = UI.el("h2");
+    const audioTag = UI.el("span", { class: "lab-tag", text: "16 kHz PCM · Web Audio" });
+    const audioSub = UI.el("p", { class: "lab-sub" });
+    const audioSlot = UI.el("div");
+
+    const detailsSummary = UI.el("summary");
+    const detailsP1 = UI.el("p");
+    const detailsP2 = UI.el("p");
+    const detailsEl = UI.el("details", { class: "lab-details" }, [detailsSummary, detailsP1, detailsP2]);
+    detailsEl.addEventListener("toggle", function () { UI.notifyHeight(true); });
+
+    const audioCard = UI.el("section", { class: "lab-card" }, [
+      UI.el("div", { class: "lab-card-head" }, [audioTitle, audioTag]),
+      audioSub,
+      audioSlot,
+      detailsEl
+    ]);
+    shell.body.appendChild(audioCard);
+
+    // Web Audio player
+    let latestResult = null;
+    const trackDefs = [
+      { id: "m1", labelZh: "单麦 M1 混合音", labelEn: "Single Mic M1 Mix" },
+      { id: "dsb", labelZh: "对准主峰延迟求和输出", labelEn: "Delay-and-Sum to Peak" },
+      { id: "stereo", labelZh: "立体声双端（左 M1 / 右 MM）", labelEn: "Stereo Ends (L: M1 / R: MM)" }
+    ];
+    let audioBar = null;
+    const player = DSP.createAudioPlayer({
+      labId: LAB_ID,
+      loop: true,
+      onStateChange: function (st) { if (audioBar) audioBar.sync(st); },
+      onTimeUpdate: function (cur, dur) { if (audioBar) audioBar.updateTime(cur, dur); }
+    });
+    function ensureAudioFresh() {
+      if (!audioDirty || !latestResult) return;
+      const steer = Number.isFinite(latestResult.musicEval.primary)
+        ? latestResult.musicEval.primary
+        : state.theta1;
+      const tracks = buildSceneAudioTracks(state, latestResult.positions, steer);
+      player.setTracks(tracks);
+      audioDirty = false;
+    }
+    audioBar = UI.mountAudioBar(audioSlot, player, trackDefs, {
+      downloadPrefix: "doa-lab",
+      beforePlay: ensureAudioFresh
+    });
+
+    function makeMetricTile(cls) {
+      const label = UI.el("div", { class: "lab-metric-label" });
+      const value = UI.el("div", { class: "lab-metric-value", text: "—" });
+      const sub = UI.el("div", { class: "lab-metric-sub", text: "" });
+      const node = UI.el("div", { class: "lab-metric " + cls }, [label, value, sub]);
+      return { el: node, label: label, value: value, sub: sub };
+    }
+
+    function makeChartCard(accent) {
+      const title = UI.el("h2");
+      const tag = UI.el("span", { class: "lab-tag" });
+      const sub = UI.el("p", { class: "lab-sub" });
+      const canvas = UI.el("canvas");
+      const wrap = UI.el("div", { class: "lab-canvas-wrap" }, [canvas]);
+      const card = UI.el("section", { class: "lab-card " + accent }, [
+        UI.el("div", { class: "lab-card-head" }, [title, tag]),
+        sub,
+        wrap
+      ]);
+      return { card: card, title: title, tag: tag, sub: sub, canvas: canvas };
+    }
+
+    function detectPreset(st) {
+      for (let i = 0; i < PRESETS.length; i++) {
+        const v = PRESETS[i].values;
+        if (
+          Math.abs(st.theta1 - v.theta1) < 0.5 &&
+          st.s2On === v.s2On &&
+          (!st.s2On || Math.abs(st.theta2 - v.theta2) < 0.5) &&
+          st.coherent === v.coherent &&
+          st.snr === v.snr &&
+          st.m === v.m &&
+          st.kHat === v.kHat
+        ) {
+          return PRESETS[i].id;
+        }
+      }
+      return null;
+    }
+
+    function syncInputsFromState() {
+      cTheta1.input.value = String(state.theta1);
+      cTheta2.input.value = String(state.theta2);
+      cTheta2.input.disabled = !state.s2On;
+      cTheta2.wrap.style.opacity = state.s2On ? "1" : "0.52";
+      s2Check.checked = state.s2On;
+      s2Toggle.classList.toggle("is-checked", state.s2On);
+      cohCheck.checked = state.coherent;
+      cohToggle.classList.toggle("is-checked", state.coherent);
+      cSnr.input.value = String(state.snr);
+      cM.input.value = String(state.m);
+      cKHat.input.value = String(state.kHat);
+
+      cTheta1.out.textContent = UI.fmtSigned(state.theta1, 0) + "°";
+      cTheta2.out.textContent = state.s2On ? UI.fmtSigned(state.theta2, 0) + "°" : UI.pick("已关闭", "Off");
+      cSnr.out.textContent = UI.fmtSigned(state.snr, 0) + " dB";
+      cM.out.textContent = state.m + UI.pick(" 支", " mics");
+      cKHat.out.textContent = "K̂ = " + state.kHat;
+
+      for (let i = 0; i < PRESETS.length; i++) {
+        const id = PRESETS[i].id;
+        presetBtns[id].setAttribute("aria-pressed", String(activePreset === id));
+      }
+    }
+
+    function syncAllLabels() {
+      presetLabel.textContent = UI.pick("教学预设场景：", "Presets:");
+      for (let i = 0; i < PRESETS.length; i++) {
+        const p = PRESETS[i];
+        presetBtns[p.id].textContent = UI.pick(p.labelZh, p.labelEn);
+      }
+      ctrlTitle.textContent = UI.pick("01 / 声场与阵列参数", "01 / Scene & Array Controls");
+      cTheta1.lbl.textContent = UI.pick("声源 1 方位角 θ₁", "Source 1 Azimuth θ₁");
+      s2Text.textContent = UI.pick("启用第 2 个声源（或反射来波）", "Enable 2nd Source / Reflection");
+      cTheta2.lbl.textContent = UI.pick("声源 2 / 反射方位角 θ₂", "Source 2 / Reflection θ₂");
+      cohText.textContent = UI.pick("相干反射开关（模拟强镜面反射秩塌陷）", "Coherent Reflection (Rank Collapse)");
+      cSnr.lbl.textContent = UI.pick("传感器信噪比 SNR", "Sensor SNR");
+      cM.lbl.textContent = UI.pick("均匀线阵阵元数 M", "ULA Microphones M");
+      cKHat.lbl.textContent = UI.pick("MUSIC 设定源数 K̂", "MUSIC Assumed Sources K̂");
+
+      fieldTitle.textContent = UI.pick("02 / 2D 俯视声场与定位汇总", "02 / 2D Top-Down Soundfield & Readout");
+      mGcc.label.textContent = UI.pick("GCC-PHAT 估计", "GCC-PHAT Est.");
+      mBart.label.textContent = UI.pick("Bartlett/SRP 估计", "Bartlett/SRP Est.");
+      mMusic.label.textContent = UI.pick("MUSIC 估计", "MUSIC Est.");
+      mRank.label.textContent = UI.pick("协方差特征值 / MDL", "Eigenvalues / MDL");
+
+      gccCard.title.textContent = UI.pick("03 / GCC-PHAT 宽带互相关峰", "03 / Broadband GCC-PHAT Peak");
+      bartCard.title.textContent = UI.pick("04 / Bartlett (SRP) 传统波束空间谱", "04 / Bartlett (SRP) Spatial Spectrum");
+      musicCard.title.textContent = UI.pick("05 / MUSIC 子空间伪谱", "05 / MUSIC Subspace Pseudospectrum");
+      eigCard.title.textContent = UI.pick("06 / 样本协方差特征值谱（相干塌陷透视）", "06 / Covariance Eigenvalues (Rank View)");
+
+      audioTitle.textContent = UI.pick("07 / 阵列实时试听（可选）", "07 / Live Array Listening (Optional)");
+      audioSub.textContent = UI.pick(
+        "用当前方位、阵元数与信噪比即时合成宽带语音混合信号，可无缝切换单麦、对准主峰的延迟求和以及左右两端立体声（体验到达时差）。",
+        "Synthesizes broadband speech mixtures for the active angles, M, and SNR. Switch seamlessly between M1, Delay-and-Sum steered to the peak, and L/R stereo endpoints."
+      );
+      detailsSummary.textContent = UI.pick("实验物理模型与复算口径说明", "Physical Model & Calculation Notes");
+      detailsP1.textContent = UI.pick(
+        "坐标与导向矢量沿用第 3 章约定：0° 为线阵法线方向（正前方），正角偏向 +x 右侧，阵元间距 d = 4.5 cm，声速 c = 343 m/s。Bartlett 与 MUSIC 在 f₀ = 3000 Hz（d/λ = 0.394 < 0.5，无栅瓣混叠）下采集 N = 200 独立快拍构造样本协方差矩阵 R̂，采用复厄米特雅可比分解求特征值与噪声子空间，并同步计算 Wax–Kailath MDL 源数估计。",
+        "Coordinates follow Chapter 3: 0° is broadside (+y) and positive azimuth turns toward +x, with spacing d = 4.5 cm and c = 343 m/s. Bartlett and MUSIC form a 200-snapshot sample covariance at f₀ = 3000 Hz (d/λ = 0.394 < 0.5, grating-lobe free), compute Hermitian eigendecomposition via cyclic Jacobi, and evaluate Wax–Kailath MDL."
+      );
+      detailsP2.textContent = UI.pick(
+        "GCC-PHAT 在 16 kHz 宽带多共振峰合成语音上，取最外侧阵元对 (M1, MM) 施加窗口化 sinc 分数延迟，经 4 倍频域零填充 IFFT 将物理时延 τ ∈ [−L/c, +L/c] 映射到方位角 θ = arcsin(cτ/L)。开启相干反射时，第二来波为源 1 的同相/固定相移镜面副本（幅值 0.88），直接触发窄带协方差矩阵秩塌陷。",
+        "GCC-PHAT operates on 16 kHz broadband formant-synthesized speech across outer pair (M1, MM) with windowed-sinc fractional delays and 4x zero-padded PHAT IFFT mapped via θ = arcsin(cτ/L). Enabling coherent reflection locks source 2 as a 0.88-amplitude mirror copy of source 1, triggering narrowband covariance rank collapse."
+      );
+      audioBar.sync();
+      syncInputsFromState();
+    }
+
+    function render(markAudioDirty) {
+      if (markAudioDirty) audioDirty = true;
+      const positions = DSP.ulaPositions(state.m, SPACING_M);
+      const gcc = computeGccPhatOuterPair(state, positions);
+      const sub = computeNarrowbandSubspace(state, positions);
+      const gccEval = evaluateErrors(gcc.peaks, state);
+      const bartEval = evaluateErrors(sub.bartPeaks, state);
+      const musicEval = evaluateErrors(sub.musicPeaks, state);
+
+      latestResult = {
+        positions: positions,
+        gcc: gcc,
+        sub: sub,
+        gccEval: gccEval,
+        bartEval: bartEval,
+        musicEval: musicEval
+      };
+
+      // Update tags & KPIs
+      fieldTag.textContent = UI.pick(
+        "瑞利波束宽 ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°",
+        "Rayleigh BW ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°"
+      );
+
+      mGcc.value.textContent = UI.fmtSigned(gccEval.primary, 1) + "°";
+      mGcc.sub.textContent = UI.pick(gccEval.summaryZh, gccEval.summaryEn);
+
+      mBart.value.textContent = UI.fmtSigned(bartEval.primary, 1) + "°";
+      mBart.sub.textContent = UI.pick(bartEval.summaryZh, bartEval.summaryEn);
+
+      mMusic.value.textContent = UI.fmtSigned(musicEval.primary, 1) + "°";
+      mMusic.sub.textContent = UI.pick(musicEval.summaryZh, musicEval.summaryEn);
+
+      const eigRatio = sub.eigenvalues.length > 1
+        ? 10 * Math.log10(Math.max(sub.eigenvalues[0], 1e-12) / Math.max(sub.eigenvalues[1], 1e-12))
+        : 0;
+      mRank.value.textContent = "MDL K̂ = " + sub.mdlK;
+      mRank.sub.textContent = "λ₁/λ₂ = " + UI.fmt(eigRatio, 1) + " dB · K_eff=" + sub.kEff;
+
+      const diag = buildDiagnosis(state, latestResult);
+      diagBox.className = "lab-note " + diag.tone;
+      diagBox.textContent = UI.pick(diag.zh, diag.en);
+
+      // Chart subtitles & tags
+      gccCard.tag.textContent = UI.pick(
+        "对 (M1, M" + state.m + ") · ±" + UI.fmt(gcc.maxTauMs, 2) + " ms",
+        "Pair (M1, M" + state.m + ") · ±" + UI.fmt(gcc.maxTauMs, 2) + " ms"
+      );
+      gccCard.sub.textContent = UI.pick("峰值：", "Peaks: ") + UI.pick(gccEval.summaryZh, gccEval.summaryEn);
+
+      bartCard.tag.textContent = "HPBW ≈ " + UI.fmt(sub.rayleighDeg, 1) + "°";
+      bartCard.sub.textContent = UI.pick("峰值：", "Peaks: ") + UI.pick(bartEval.summaryZh, bartEval.summaryEn);
+
+      musicCard.tag.textContent = "K_eff=" + sub.kEff + " · ΔP=" + UI.fmt(sub.musicSpanDb, 1) + " dB";
+      musicCard.sub.textContent = UI.pick("峰值：", "Peaks: ") + UI.pick(musicEval.summaryZh, musicEval.summaryEn);
+
+      eigCard.tag.textContent = UI.pick(
+        "蓝=信号子空间 · 灰=噪声子空间",
+        "Blue=Signal · Gray=Noise Subspace"
+      );
+      eigCard.sub.textContent = UI.pick(
+        "真实源数 K=" + (state.s2On ? 2 : 1) + (state.coherent ? "（相干秩=1）" : "") + " · MDL 估计 K̂_MDL=" + sub.mdlK,
+        "True K=" + (state.s2On ? 2 : 1) + (state.coherent ? " (coherent rank=1)" : "") + " · MDL K̂=" + sub.mdlK
+      );
+
+      // Draw canvases
+      drawSoundfield(fieldCanvas, state, latestResult, dragState);
+      drawSpectrumPlot(
+        gccCard.canvas,
+        SCAN_DEGREES,
+        gcc.curve,
+        { yMin: -0.4, yMax: 1.1, yTicks: [-0.4, 0, 0.5, 1.0], yLabel: "R_PHAT", color: UI.COLORS.blue },
+        state,
+        gcc.peaks
+      );
+      drawSpectrumPlot(
+        bartCard.canvas,
+        SCAN_DEGREES,
+        sub.bartlettDb,
+        { yMin: -35, yMax: 2, yTicks: [-30, -20, -10, 0], yLabel: "dB", color: UI.COLORS.amber },
+        state,
+        sub.bartPeaks
+      );
+      drawSpectrumPlot(
+        musicCard.canvas,
+        SCAN_DEGREES,
+        sub.musicDb,
+        { yMin: 0, yMax: 42, yTicks: [0, 10, 20, 30, 40], yLabel: "dB", color: UI.COLORS.green },
+        state,
+        sub.musicPeaks
+      );
+      drawEigenPlot(eigCard.canvas, state, sub);
+
+      // If audio is actively playing, refresh tracks smoothly
+      if (player.getState().isPlaying) ensureAudioFresh();
+      UI.notifyHeight(false);
+    }
+
+    function onParamChange() {
+      activePreset = detectPreset(state);
+      syncInputsFromState();
+      UI.writeParams(state, PARAM_SCHEMA);
+      render(true);
+    }
+
+    cTheta1.input.addEventListener("input", function () {
+      state.theta1 = Number(cTheta1.input.value);
+      onParamChange();
+    });
+    cTheta2.input.addEventListener("input", function () {
+      state.theta2 = Number(cTheta2.input.value);
+      onParamChange();
+    });
+    s2Check.addEventListener("change", function () {
+      state.s2On = s2Check.checked;
+      if (!state.s2On) state.coherent = false;
+      onParamChange();
+    });
+    cohCheck.addEventListener("change", function () {
+      state.coherent = cohCheck.checked;
+      if (state.coherent && !state.s2On) state.s2On = true;
+      onParamChange();
+    });
+    cSnr.input.addEventListener("input", function () {
+      state.snr = Number(cSnr.input.value);
+      onParamChange();
+    });
+    cM.input.addEventListener("input", function () {
+      state.m = Math.round(Number(cM.input.value));
+      onParamChange();
+    });
+    cKHat.input.addEventListener("input", function () {
+      state.kHat = Math.round(Number(cKHat.input.value));
+      onParamChange();
+    });
+
+    // Interactive pointer dragging on 2D soundfield canvas
+    function pointerPos(ev) {
+      const rect = fieldCanvas.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    }
+
+    function updateDraggedAngle(pt) {
+      const dx = pt.x - dragState.cx;
+      const dy = dragState.cy - pt.y;
+      if (dy < 6 && Math.abs(dx) < 6) return;
+      const deg = Math.round(UI.clamp((Math.atan2(dx, Math.max(6, dy)) * 180) / Math.PI, ANGLE_MIN, ANGLE_MAX));
+      if (dragState.active === "s1") state.theta1 = deg;
+      else if (dragState.active === "s2") state.theta2 = deg;
+      onParamChange();
+    }
+
+    fieldCanvas.addEventListener("pointerdown", function (ev) {
+      const pt = pointerPos(ev);
+      let chosen = null;
+      let bestDist = 26;
+      for (let i = 0; i < dragState.handles.length; i++) {
+        const h = dragState.handles[i];
+        const dist = Math.hypot(pt.x - h.x, pt.y - h.y);
+        if (dist < bestDist) {
+          bestDist = dist;
+          chosen = h.id;
+        }
+      }
+      if (!chosen) return;
+      dragState.active = chosen;
+      fieldWrap.classList.add("is-dragging");
+      if (fieldCanvas.setPointerCapture) fieldCanvas.setPointerCapture(ev.pointerId);
+      updateDraggedAngle(pt);
+    });
+
+    fieldCanvas.addEventListener("pointermove", function (ev) {
+      if (!dragState.active) return;
+      updateDraggedAngle(pointerPos(ev));
+    });
+
+    function endDrag(ev) {
+      if (!dragState.active) return;
+      dragState.active = null;
+      fieldWrap.classList.remove("is-dragging");
+      if (fieldCanvas.releasePointerCapture && ev && ev.pointerId !== undefined) {
+        try { fieldCanvas.releasePointerCapture(ev.pointerId); } catch (_e) {}
+      }
+      render(false);
+    }
+
+    fieldCanvas.addEventListener("pointerup", endDrag);
+    fieldCanvas.addEventListener("pointercancel", endDrag);
+
+    // Re-render canvases cleanly on window resize
+    let redrawTimer = null;
+    root.addEventListener("resize", function () {
+      if (redrawTimer) clearTimeout(redrawTimer);
+      redrawTimer = setTimeout(function () { render(false); }, 60);
+    });
+
+    syncAllLabels();
+    render(true);
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mount);
+    } else {
+      mount();
+    }
+  }
+
+  // Export testable pure math helpers if loaded in Node
+  root.DOALabCore = {
+    computeGccPhatOuterPair: computeGccPhatOuterPair,
+    computeNarrowbandSubspace: computeNarrowbandSubspace,
+    computeMdlSourceCount: computeMdlSourceCount,
+    evaluateErrors: evaluateErrors,
+    PRESETS: PRESETS
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+</body>
+</html>

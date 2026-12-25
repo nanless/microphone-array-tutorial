@@ -1,0 +1,121 @@
+REAL AUDIO LISTENING CLINIC — THIRD-PARTY ATTRIBUTION & PROVENANCE NOTICE
+=========================================================================
+
+All audio clips in assets/real_audio_clinic/audio/ are derived offline from
+genuine open-licensed human speech recordings, measured room impulse responses
+(RIRs), real ambient/mechanical/wind noise recordings, and measured binaural
+head-related impulse responses (HRIRs), processed using the pure-NumPy array
+signal processing kernels in codes/chapters/ via scripts/make_real_audio_clinic.py.
+
+Licenses included in this directory:
+  - LICENSE-APACHE-2.0.txt : Apache License, Version 2.0
+  - LICENSE-CC-BY-4.0.txt  : Creative Commons Attribution 4.0 International
+
+Upstream Datasets Used:
+  1. AISHELL-3 (Apache-2.0) — Mandarin multi-speaker speech corpus
+     Copyright Beijing Shell Shell Technology Co., Ltd.
+     https://huggingface.co/datasets/AISHELL/AISHELL-3
+  2. LibriSpeech ASR Corpus, test-clean (CC BY 4.0, OpenSLR SLR12)
+     Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur
+     https://www.openslr.org/12
+  3. OpenSLR SLR28 RIRS_NOISES (Apache-2.0) — REVERB 2014 real room RIRs & real noises
+     Tom Ko, Vijayaditya Peddinti, Daniel Povey, Michael L. Seltzer, Sanjeev Khudanpur
+     https://www.openslr.org/28
+  4. SADIE II Database, Subject D2 KU100 Dummy Head (Apache-2.0)
+     Calum Armstrong, Lewis Thresh, Damian Murphy, Gavin Kearney (University of York)
+     https://zenodo.org/records/12092466
+
+Exact Source Files & SHA-256 Digests:
+-------------------------------------
+- [zh_male_1] AISHELL-3 | ID: SSB00730202 | License: Apache-2.0
+  URL: https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0073/SSB00730202.wav
+  Format: 44100 Hz, 1 ch, 5.906 s, 520954 bytes
+  SHA-256: 923a215b81d7cc8a3d708fd9e711ae232b160ef3128fd0a24a694c61b0e5c69c
+- [zh_male_2] AISHELL-3 | ID: SSB01390432 | License: Apache-2.0
+  URL: https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0139/SSB01390432.wav
+  Format: 44100 Hz, 1 ch, 4.1929 s, 369854 bytes
+  SHA-256: 172e8f06b39089ed0002f9c00040ee86f978708873fc097fa94d203047394d0d
+- [zh_female_1] AISHELL-3 | ID: SSB00050353 | License: Apache-2.0
+  URL: https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0005/SSB00050353.wav
+  Format: 44100 Hz, 1 ch, 4.9661 s, 438052 bytes
+  SHA-256: e5f8e2417a89ce2418c59d419be999b46206890d1f094b76f77ad4d41b365bca
+- [zh_female_2] AISHELL-3 | ID: SSB01220090 | License: Apache-2.0
+  URL: https://huggingface.co/datasets/AISHELL/AISHELL-3/resolve/f20d5db4a31fe779ef07bb1af4ea92da5c786622/test/wav/SSB0122/SSB01220090.wav
+  Format: 44100 Hz, 1 ch, 4.8001 s, 423410 bytes
+  SHA-256: fdb586d8089233ff64a0c49405188faa5d2078c4d65e2342dc63469fc9298ab5
+- [en_male_1] LibriSpeech test-clean (OpenSLR SLR12) | ID: 1320-122617-0005 | License: CC-BY-4.0
+  URL: https://www.openslr.org/12 (test-clean/1320/122617/1320-122617-0005.flac)
+  Format: 16000 Hz, 1 ch, 4.4 s, 90658 bytes
+  SHA-256: 4042ebefc5c7fc9173dc68bd52377dc4d2c17b68b5c5f1c9c5b7f9d04c305a51
+- [en_male_2] LibriSpeech test-clean (OpenSLR SLR12) | ID: 7176-92135-0041 | License: CC-BY-4.0
+  URL: https://www.openslr.org/12 (test-clean/7176/92135/7176-92135-0041.flac)
+  Format: 16000 Hz, 1 ch, 4.94 s, 94711 bytes
+  SHA-256: 2265029594cab2a6edcf39451402e34eb2603708b05bd0149a98ac4fa371a32e
+- [en_female_1] LibriSpeech test-clean (OpenSLR SLR12) | ID: 3575-170457-0051 | License: CC-BY-4.0
+  URL: https://www.openslr.org/12 (test-clean/3575/170457/3575-170457-0051.flac)
+  Format: 16000 Hz, 1 ch, 4.915 s, 102179 bytes
+  SHA-256: d3c356176722ca068d7bf932fc054316fae97499cc7656cadd84cabdd4e767b5
+- [en_female_2] LibriSpeech test-clean (OpenSLR SLR12) | ID: 1284-1180-0024 | License: CC-BY-4.0
+  URL: https://www.openslr.org/12 (test-clean/1284/1180/1284-1180-0024.flac)
+  Format: 16000 Hz, 1 ch, 5.26 s, 99073 bytes
+  SHA-256: 919b3d6546b2cacd06beca3c256520e7b8c0bb2817036aa622576fb62dfbf59d
+- [rir_large_8ch] OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR) | ID: RVB2014_type1_rir_largeroom1_far_angla | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_largeroom1_far_angla.wav
+  Format: 16000 Hz, 8 ch, 1.0 s, 256080 bytes
+  SHA-256: 1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca
+- [rir_medium_8ch] OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR) | ID: RVB2014_type1_rir_mediumroom1_far_angla | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_mediumroom1_far_angla.wav
+  Format: 16000 Hz, 8 ch, 1.0 s, 256080 bytes
+  SHA-256: 3418f759b70712ff09a8868e04250e4e5db81bfa78bde1b8487670d55db480e2
+- [rir_small_8ch] OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real RIR) | ID: RVB2014_type1_rir_smallroom1_near_angla | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_smallroom1_near_angla.wav
+  Format: 16000 Hz, 8 ch, 1.0 s, 256080 bytes
+  SHA-256: 234b6432832f85919100c4fdfcd41887cb8f860250117409da42b6062ac70fe9
+- [noise_room_8ch] OpenSLR SLR28 RIRS_NOISES (REVERB 2014 Real Isotropic Room Noise) | ID: RVB2014_type1_noise_largeroom1_1 | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_noise_largeroom1_1.wav
+  Format: 16000 Hz, 8 ch, 30.0 s, 7680080 bytes
+  SHA-256: 89b9fbd99dffa6887c246330b704e9bd15182013c3f944e0cc0233a0aedb6395
+- [noise_mid_steady] OpenSLR SLR28 RIRS_NOISES (Pointsource Real Noise) | ID: noise-free-sound-0003 | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/pointsource_noises/noise-free-sound-0003.wav
+  Format: 16000 Hz, 1 ch, 14.2358 s, 455590 bytes
+  SHA-256: d0d6eb43054994b91263d8cc5caf277c9622d2903144347e7f7736b3c228711f
+- [noise_fan_mech] OpenSLR SLR28 RIRS_NOISES (Pointsource Real Mechanical/Fan Noise) | ID: noise-free-sound-0017 | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/pointsource_noises/noise-free-sound-0017.wav
+  Format: 16000 Hz, 1 ch, 7.8773 s, 252118 bytes
+  SHA-256: 00846a41a13af09782f74e23d0a282b2a2ce4d8cfad0b2160a726d484d83a358
+- [noise_wind_low] OpenSLR SLR28 RIRS_NOISES (Pointsource Real Low-Frequency Rumble/Wind Noise) | ID: noise-free-sound-0029 | License: Apache-2.0
+  URL: https://openslr.elda.org/resources/28/rirs_noises.zip
+  Archive member: RIRS_NOISES/pointsource_noises/noise-free-sound-0029.wav
+  Format: 16000 Hz, 1 ch, 8.9078 s, 285092 bytes
+  SHA-256: a967efd52a32fca543bbed1a3239e3f0ba5927d10e6c0a4567679ebf4f2b2c55
+- [hrir_000] SADIE II Database Subject D2 (KU100 Dummy Head) | ID: D2_HRIR_48K_azi_0,0_ele_0,0 | License: Apache-2.0
+  URL: https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Archive member: D2/D2_HRIR_WAV/48K_24bit/azi_0,0_ele_0,0.wav
+  Format: 48000 Hz, 2 ch, 0.0053 s, 1580 bytes
+  SHA-256: eaf501cb4abb76c55cf312dd11d205b3bf55b66cb28dcd030bf809f0746688ad
+- [hrir_030] SADIE II Database Subject D2 (KU100 Dummy Head) | ID: D2_HRIR_48K_azi_30,0_ele_0,0 | License: Apache-2.0
+  URL: https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Archive member: D2/D2_HRIR_WAV/48K_24bit/azi_30,0_ele_0,0.wav
+  Format: 48000 Hz, 2 ch, 0.0053 s, 1580 bytes
+  SHA-256: fbe6b0600aba0d204c36097a32a7e67dd3a3a70f59c6811423a7bb4180836798
+- [hrir_060] SADIE II Database Subject D2 (KU100 Dummy Head) | ID: D2_HRIR_48K_azi_60,0_ele_0,0 | License: Apache-2.0
+  URL: https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Archive member: D2/D2_HRIR_WAV/48K_24bit/azi_60,0_ele_0,0.wav
+  Format: 48000 Hz, 2 ch, 0.0053 s, 1580 bytes
+  SHA-256: 549e22dadaa80717d3b227fd56962e6316f9bb7c96c08a19855140350460edfe
+- [hrir_300] SADIE II Database Subject D2 (KU100 Dummy Head) | ID: D2_HRIR_48K_azi_300,0_ele_0,0 | License: Apache-2.0
+  URL: https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Archive member: D2/D2_HRIR_WAV/48K_24bit/azi_300,0_ele_0,0.wav
+  Format: 48000 Hz, 2 ch, 0.0053 s, 1580 bytes
+  SHA-256: 336266008f061068571225ffd5e60b8d5a6111cea3abdb916b37c93f01bbb41b
+- [hrir_330] SADIE II Database Subject D2 (KU100 Dummy Head) | ID: D2_HRIR_48K_azi_330,0_ele_0,0 | License: Apache-2.0
+  URL: https://zenodo.org/api/records/12092466/files/D2.zip/content
+  Archive member: D2/D2_HRIR_WAV/48K_24bit/azi_330,0_ele_0,0.wav
+  Format: 48000 Hz, 2 ch, 0.0053 s, 1580 bytes
+  SHA-256: c8d710bb923aaab09264355a960cd055947f9980ae54b6771a9598dd9372454e

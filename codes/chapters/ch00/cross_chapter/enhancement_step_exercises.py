@@ -100,5 +100,18 @@ def run_exercises() -> dict:
     }
 
 
+CHAPTER_EXERCISES = {
+    'E06-11': ('自适应滤波先验/后验单步更新核验', 'Adaptive Filter Prior/Posterior Step Check', None),
+    'E07-06': ('WPE 单步加权最小二乘与零功率边界', 'WPE Single-Step WLS & Zero-Power Bound', None),
+    'E08-07': ('AuxIVA 迭代投影（IP）行归一化核验', 'AuxIVA IP Row Weighted-Norm Check', None),
+    'E08-08': ('NMF 基矩阵与激活矩阵尺度不变性', 'NMF Basis-Activation Scale Invariance', None),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('跨章增强步骤练习（E06-11/E07-06/E08-07..08）', CHAPTER_EXERCISES, run_exercises, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_exercises(), indent=2, allow_nan=False))
+    raise SystemExit(main())

@@ -18,6 +18,7 @@ import wave
 from fractions import Fraction
 from pathlib import Path
 import numpy as np
+from codes.chapters.ch00.cli_summary import run_chapter_cli
 from codes.chapters.ch10.core.engineering import resample_sro_to_reference
 from codes.chapters.ch10.core.noise_suppression import power_spectral_subtraction
 from codes.chapters.ch00.core.audio_samples import agc_blocks_case, prepare_exports
@@ -320,5 +321,29 @@ def run_experiments():
     return {f'E10-{number:02d}': function() for number, function in enumerate(functions, 18)}
 
 
+EXERCISES = {
+    'E10-18': ('无偏功率谱减截断偏差分析', 'Power Spectral Subtraction Clipping Bias', subtraction_anchor),
+    'E10-19': ('无抗混叠重采样混叠算例', 'Resampling Aliasing Without Anti-Alias Filter', alias_anchor),
+    'E10-20': ('分块 AGC 时间常数与 PCM 校验', 'Block AGC Time Constants & PCM Audit', agc_anchor),
+    'E10-21': ('MCRA 软控制噪声递归污染抑制', 'MCRA Soft-Gated Noise Recursion', noise_update_anchor),
+    'E10-22': ('有限 RIR 尾部 Schroeder 衰减外推', 'Finite RIR Tail Schroeder Decay Extrapolation', finite_rir_anchor),
+    'E10-23': ('低平均负载不可抢占任务阻塞分析', 'Nonpreemptive Task Blocking Under Low Load', blocking_anchor),
+    'E10-24': ('单设备计数与外部计时时钟可辨识性', 'Clock Error Identifiability With External Timer', clock_identifiability_anchor),
+    'E10-25': ('非平稳噪声统计失配与三分量分解', 'Nonstationary Noise Mismatch & 3-Term Split', noise_mismatch_anchor),
+    'E10-26': ('坏麦置零后子阵重算 MVDR 对比', 'Faulty-Mic Zeroing vs Subarray MVDR Recompute', channel_selection_anchor),
+    'E10-27': ('PDM 抽取位宽、滚降与边沿偏斜', 'PDM-CIC Bit-Width, Droop & Edge Skew', pdm_cic_anchor),
+    'E10-28': ('P.340 双工分级与 P.808 听测筛查', 'ITU-T P.340 Duplex & P.808 Crowdsourcing Audit', p340_p808_anchor),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_chapter_cli(
+        '第 10 章：实时工程实现与硬件约束',
+        EXERCISES,
+        run_experiments,
+        argv=argv,
+    )
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

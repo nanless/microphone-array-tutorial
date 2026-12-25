@@ -32,11 +32,15 @@ class ChapterLayoutTest(unittest.TestCase):
         self.assertEqual(directories, EXPECTED_DIRS)
         implementations = [path for path in sorted(CHAPTERS.glob("*/*.py"))
                            if path.name != "__init__.py"]
-        infrastructure = {CHAPTERS / "ch00/io_contracts.py"}
+        infrastructure = {
+            CHAPTERS / "ch00/io_contracts.py",
+            CHAPTERS / "ch00/cli_summary.py",
+        }
         self.assertEqual(infrastructure & set(implementations), infrastructure)
         teaching_entries = set(implementations) - infrastructure
-        self.assertEqual(len(teaching_entries), 41)
+        self.assertEqual(len(teaching_entries), 42)
         self.assertIn(CHAPTERS / "ch00/chapter00_exercises.py", implementations)
+        self.assertIn(CHAPTERS / "ch00/quickstart_two_mic.py", implementations)
         self.assertIn(CHAPTERS / "ch06/aec_affine_projection_demo.py", implementations)
         for path in implementations:
             with self.subTest(path=path):

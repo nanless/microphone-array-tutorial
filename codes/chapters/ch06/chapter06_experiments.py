@@ -322,5 +322,29 @@ def run_experiments() -> dict:
     return cases
 
 
+CHAPTER_EXERCISES = {
+    'E06-12': ('共享参考联合归一化 vs 分开坐标步长', 'Shared-Reference Joint vs Separate Normalization', shared_reference_normalization),
+    'E06-13': ('双通道相同参考不可辨识性与留出测试发散', 'Reference Identifiability & Holdout Divergence', reference_identifiability),
+    'E06-14': ('因果 FIR 延迟支撑与参考过度延迟', 'Causal Delay Support & Over-Delayed Reference', causal_delay_support),
+    'E06-15': ('250 ppm 时钟漂移累积相位误差与残差比', '250 ppm Clock-Drift Phase & Residual Power Ratio', clock_drift_phase),
+    'E06-16': ('参考丢块冻结下的历史恢复延迟', 'Missing Reference Block & History Recovery', missing_reference_block),
+    'E06-17': ('标量卡尔曼先验残差与后验拟合分贝差陷阱', 'Scalar Kalman Prior vs Posterior Scoring Trap', prior_posterior_scoring),
+    'E06-18': ('分块 dB 算术平均 vs 合并总能量比 dB', 'Block-Mean dB vs Pooled Energy Ratio dB', block_db_aggregation),
+    'E06-19': ('NLMS 归一化期望偏置与批量最小二乘对比', 'NLMS Normalized Update Expectation vs Batch LS', normalized_update_expectation),
+    'E06-20': ('近端增量正交投影分解（增益误差 vs 正交残差）', 'Increment Orthogonal Decomposition', increment_orthogonal_decomposition),
+    'E06-26': ('播放增益跳变前后参考采样次序核验', 'Playback Gain Step & Reference Order', reference_gain_order),
+    'E06-27': ('远端停播后的回声尾声活跃窗口', 'Post-Playback Echo Tail Activity', echo_tail_activity),
+    'E06-29': ('非线性 Hammerstein 幂级数与正交基条件数', 'Hammerstein Orthogonal Basis Conditioning', hammerstein_orthogonal_basis),
+    'E06-30': ('立体声 AEC 去相关与实时环路截止期', 'Stereo AEC Decorrelation & Loop Deadlines', stereo_decorrelation_and_loop_deadlines),
+    'E06-31': ('PBFDKF 双讲观测方差抬升与遗忘因子稳态失调', 'PBFDKF Double-Talk Variance Inflation & Forgetting', pbfdkf_double_talk_and_forgetting),
+    'E06-32': ('残余回声抑制（RES）维纳下限与 CNG 底噪匹配', 'RES Wiener Floor & CNG Level Matching', res_wiener_and_cng_matching),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    from codes.chapters.ch00.cli_summary import run_chapter_cli
+    return run_chapter_cli('第 6 章（声学回声消除 AEC）', CHAPTER_EXERCISES, run_experiments, argv)
+
+
 if __name__ == '__main__':
-    print(json.dumps(run_experiments(), ensure_ascii=False, indent=2, allow_nan=False))
+    raise SystemExit(main())

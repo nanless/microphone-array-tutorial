@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
 """New pedagogical hard-math conceptual diagrams — Part 3 (fig116–fig126).
 
-Publication-grade geometric and algebraic visualizations for Chapters 00, 06, 09, 15:
-  - fig116_euler_rotating_phasor.png            (Ch 00 §0.2.1 Euler formula, conjugate, phasors)
-  - fig117_zplane_polyphase_geometry.png        (Ch 00 §0.2.5 Z-plane poles/zeros & Noble identity)
-  - fig118_svd_geometry_conditioning.png        (Ch 00 §0.3.4 SVD 3-step geometry & Tikhonov damping)
-  - fig119_so3_quaternion_slerp_gimbal.png      (Ch 00 §0.3.7 SO(3) gimbal lock & quaternion SLERP)
-  - fig120_wirtinger_mvdr_frost_geometry.png    (Ch 00 §0.5.1–0.5.2 Wirtinger & MVDR/Frost geometry)
-  - fig121_convex_kkt_magls_shrinkage.png       (Ch 00 §0.5.3 NNLS KKT, MagLS & complex soft-threshold)
-  - fig122_mm_em_duality_geometry.png           (Ch 00 §0.5.4 & §0.6.1 MM upper bound vs EM ELBO)
-  - fig123_fisher_curvature_schur_crlb.png      (Ch 00 §0.6.2 Fisher curvature & 2D Schur CRLB)
-  - fig124_aec_mse_cascade_stereo.png           (Ch 06 §6.6.2 MSE valley, AEC/BF cascade & stereo)
-  - fig125_ekf_ukf_imm_tracking.png             (Ch 09 §9.2.3 Polar EKF vs UKF & IMM 4-stage loop)
-  - fig126_nearfield_distance_bubble_geometry.png (Ch 15 §15.3 Spherical wavefront & distance bubble)
+Publication-grade geometric and algebraic visualizations for Ch 00, Ch 06, Ch 09, Ch 15 & Appendix C:
+  - fig116_euler_rotating_phasor.png            (Ch 00: Euler formula, conjugate mirror & phasors)
+  - fig117_zplane_polyphase_geometry.png        (Appendix C: Z-plane poles/zeros & Noble identity)
+  - fig118_svd_geometry_conditioning.png        (Ch 00: SVD 3-step geometry & Tikhonov damping)
+  - fig119_so3_quaternion_slerp_gimbal.png      (Appendix C: SO(3) gimbal lock & quaternion SLERP)
+  - fig120_wirtinger_mvdr_frost_geometry.png    (Ch 00: Wirtinger steepest descent & MVDR/Frost geometry)
+  - fig121_convex_kkt_magls_shrinkage.png       (Appendix C: NNLS KKT, MagLS & complex soft-threshold)
+  - fig122_mm_em_duality_geometry.png           (Appendix C: MM/IRLS upper-bound descent vs EM ELBO ascent)
+  - fig123_fisher_curvature_schur_crlb.png      (Ch 00: Fisher curvature intuition & 2D Schur CRLB)
+  - fig124_aec_mse_cascade_stereo.png           (Ch 06: MSE valley, AEC/BF cascade & stereo non-uniqueness)
+  - fig125_ekf_ukf_imm_tracking.png             (Ch 09: Polar EKF vs UKF & IMM 4-stage closed loop)
+  - fig126_nearfield_distance_bubble_geometry.png (Ch 15: Spherical wavefront & distance bubble)
 
 Zero imports from ``scripts/make_figures.py``. All palette tokens and base
 primitives are imported from ``scripts.make_concept_figures``.
@@ -77,6 +77,8 @@ try:
         draw_badge,
         draw_box,
         finalize_figure,
+        save_book_figure,
+        strip_figure_prefix,
     )
 except ModuleNotFoundError:
     from make_concept_figures import (  # type: ignore[no-redef]
@@ -108,6 +110,8 @@ except ModuleNotFoundError:
         draw_badge,
         draw_box,
         finalize_figure,
+        save_book_figure,
+        strip_figure_prefix,
     )
 
 apply_concept_style()
@@ -117,16 +121,16 @@ apply_concept_style()
 # Local geometry & typography helpers (no cross-module side effects)
 # ---------------------------------------------------------------------------
 def _style_axes(ax: plt.Axes, *, grid: bool = True) -> None:
-    """Apply clean textbook spines and subtle grid."""
+    """Apply clean warm-paper textbook spines and subtle grid aligned with plot_style."""
     ax.set_facecolor("#FFFFFF")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#4A5058")
-    ax.spines["bottom"].set_color("#4A5058")
+    ax.spines["left"].set_color(C_BORDER)
+    ax.spines["bottom"].set_color(C_BORDER)
     ax.spines["left"].set_linewidth(0.95)
     ax.spines["bottom"].set_linewidth(0.95)
     if grid:
-        ax.grid(True, linestyle="--", linewidth=0.65, color=C_GRID, alpha=0.72)
+        ax.grid(True, linestyle="--", linewidth=0.70, color=C_GRID, alpha=0.85)
     else:
         ax.grid(False)
 
@@ -286,9 +290,9 @@ def _rx(deg: float) -> np.ndarray:
 # fig116: Euler rotation, conjugate mirror, and rotating phasor superposition
 # ---------------------------------------------------------------------------
 def fig116_euler_rotating_phasor() -> plt.Figure:
-    fig = plt.figure(figsize=(9.4, 4.50), facecolor="white")
+    fig = plt.figure(figsize=(9.4, 4.50), facecolor=C_BG)
     fig.suptitle(
-        "图116  复平面欧拉旋转、共轭镜像与相量投影叠加",
+        "复平面欧拉旋转、共轭镜像与相量投影叠加",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.975,
@@ -340,7 +344,7 @@ def fig116_euler_rotating_phasor() -> plt.Figure:
         va="top",
         fontsize=9.6,
         color=C_BLUE,
-        bbox=dict(boxstyle="round,pad=0.04", fc="white", ec="none", alpha=0.85),
+        bbox=dict(boxstyle="round,pad=0.08", fc=C_BG, ec="none", alpha=0.88),
         zorder=6,
     )
     ax.text(zx + 0.07, 0.48 * zy, r"$\sin\phi$", ha="left", va="center", fontsize=9.8, color=C_BLUE)
@@ -417,7 +421,7 @@ def fig116_euler_rotating_phasor() -> plt.Figure:
         color=C_GREEN,
         fontweight="semibold",
         linespacing=1.06,
-        bbox=dict(boxstyle="round,pad=0.07", fc="white", ec="none", alpha=0.86),
+        bbox=dict(boxstyle="round,pad=0.10", fc=C_BG, ec="none", alpha=0.88),
         zorder=6,
     )
 
@@ -425,13 +429,13 @@ def fig116_euler_rotating_phasor() -> plt.Figure:
         ax,
         0.04,
         -1.33,
-        2.78,
-        0.27,
+        2.82,
+        0.31,
         r"$e^{\mathrm{j}\phi} = \cos\phi + \mathrm{j}\sin\phi$；$|z|^2 = z z^* = 1$",
-        fc=C_BG,
+        fc="#FFFFFF",
         ec=C_BORDER,
         fontsize=9.6,
-        radius=0.05,
+        radius=0.06,
     )
 
     # --- Panel (b): Left sub-axes (tip-to-tail phasors + rotation) & Right sub-axes (cosine projection) ---
@@ -496,7 +500,7 @@ def fig116_euler_rotating_phasor() -> plt.Figure:
         fontsize=9.5,
         color=C_ORANGE,
         linespacing=1.1,
-        bbox=dict(boxstyle="round,pad=0.05", fc="white", ec="none", alpha=0.94),
+        bbox=dict(boxstyle="round,pad=0.08", fc=C_BG, ec="none", alpha=0.94),
         zorder=8,
     )
 
@@ -546,7 +550,7 @@ def fig116_euler_rotating_phasor() -> plt.Figure:
         fontsize=9.5,
         color=C_PURPLE,
         linespacing=1.12,
-        bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.92),
+        bbox=dict(boxstyle="round,pad=0.09", fc=C_BG, ec="none", alpha=0.92),
         zorder=6,
     )
 
@@ -599,9 +603,10 @@ def fig116_euler_rotating_phasor() -> plt.Figure:
         framealpha=0.95,
         fontsize=9.2,
         handlelength=1.7,
-        borderpad=0.28,
-        labelspacing=0.20,
+        borderpad=0.34,
+        labelspacing=0.22,
     )
+    _style_axes(ax_w, grid=True)
 
     return finalize_figure(fig)
 
@@ -613,22 +618,23 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
     fig, (ax_a, ax_b) = plt.subplots(
         1,
         2,
-        figsize=(9.4, 4.45),
+        figsize=(9.4, 4.55),
         gridspec_kw={"width_ratios": [1.06, 1.12], "wspace": 0.14},
     )
-    fig.subplots_adjust(left=0.055, right=0.98, top=0.83, bottom=0.12)
+    fig.patch.set_facecolor(C_BG)
+    fig.subplots_adjust(left=0.065, right=0.98, top=0.83, bottom=0.12)
     fig.suptitle(
-        "图117  Z 平面极零点几何与多相分解 Noble 恒等式",
+        "Z 平面极零点几何与多相分解 Noble 恒等式",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.975,
     )
 
     # --- Panel (a): Z-plane unit circle, stable poles, NMP zero, MINT coprime, Root-MUSIC ---
-    ax_a.set_xlim(-1.58, 3.52)
-    ax_a.set_ylim(-1.90, 1.90)
+    ax_a.set_xlim(-1.58, 3.62)
+    ax_a.set_ylim(-2.06, 2.02)
     ax_a.set_aspect("equal")
-    ax_a.grid(True, alpha=0.45)
+    _style_axes(ax_a, grid=True)
 
     pos_a = ax_a.get_position()
     pos_b = ax_b.get_position()
@@ -641,62 +647,80 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
     )
     ax_a.axhline(0.0, color="#6A737C", lw=0.9, zorder=1)
     ax_a.axvline(0.0, color="#6A737C", lw=0.9, zorder=1)
-    ax_a.text(-0.34, 0.24, "稳定域\n" + r"$|z|<1$", ha="center", va="center", fontsize=9.5, color=C_GREEN, linespacing=1.1, zorder=3)
+    ax_a.text(-0.34, 0.24, "稳定域\n" + r"$|z|<1$", ha="center", va="center", fontsize=9.5, color=C_GREEN, linespacing=1.12, zorder=3)
 
     # 1) Stable conjugate poles inside unit circle (r=0.68, +-50 deg)
     r_p, th_p = 0.68, math.radians(50.0)
     px, py = r_p * math.cos(th_p), r_p * math.sin(th_p)
     ax_a.scatter([px, px], [py, -py], marker="x", s=64, linewidths=2.1, color=C_GREEN, zorder=6)
-    ax_a.annotate(
+    ax_a.text(
+        1.12,
+        1.68,
         "稳定极点 " + r"$|p|<1$",
-        xy=(px, py),
-        xytext=(1.15, 1.38),
         fontsize=9.6,
         color=C_GREEN,
         fontweight="semibold",
-        ha="left",
+        ha="center",
         va="center",
-        arrowprops=dict(arrowstyle="-|>", color=C_GREEN, lw=1.15, shrinkA=2, shrinkB=4),
+        zorder=7,
+    )
+    draw_arrow(
+        ax_a,
+        (0.96, 1.48),
+        (px + 0.03, py + 0.12),
+        color=C_GREEN,
+        lw=1.18,
+        mutation_scale=10.5,
         zorder=7,
     )
 
     # 2) Non-minimum-phase zero z1 = 2 (H1 = 1 - 2z^-1) & MINT coprime zero z2 = 3 (H2 = 1 - 3z^-1)
     ax_a.scatter([2.0], [0.0], s=68, facecolor="white", edgecolor=C_RED, lw=2.1, zorder=6)
     ax_a.scatter([3.0], [0.0], s=68, facecolor="white", edgecolor=C_ORANGE, lw=2.1, zorder=6)
-    ax_a.annotate(
+    ax_a.text(
+        2.44,
+        0.96,
         "非最小相位零点\n" + r"$z_1 = 2$（单路逆发散）",
-        xy=(2.0, 0.09),
-        xytext=(2.18, 0.78),
         fontsize=9.5,
         color=C_RED,
         ha="center",
         va="center",
-        linespacing=1.15,
-        arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.15, shrinkA=2, shrinkB=4),
+        linespacing=1.16,
         zorder=7,
     )
-    ax_a.annotate(
+    draw_arrow(
+        ax_a,
+        (2.30, 0.62),
+        (2.03, 0.13),
+        color=C_RED,
+        lw=1.18,
+        mutation_scale=10.5,
+        zorder=7,
+    )
+    ax_a.text(
+        2.36,
+        -1.54,
         "MINT 双路互素零点\n" + r"$z_2 = 3 \neq z_1$（可稳逆）",
-        xy=(3.0, -0.10),
-        xytext=(2.66, -1.24),
         fontsize=9.5,
         color=C_ORANGE,
         ha="center",
         va="center",
-        linespacing=1.15,
-        arrowprops=dict(
-            arrowstyle="-|>",
-            color=C_ORANGE,
-            lw=1.15,
-            connectionstyle="arc3,rad=0.24",
-            shrinkA=2,
-            shrinkB=4,
-        ),
+        linespacing=1.16,
+        zorder=7,
+    )
+    draw_arrow(
+        ax_a,
+        (2.82, -1.20),
+        (3.00, -0.13),
+        color=C_ORANGE,
+        lw=1.20,
+        rad=0.18,
+        mutation_scale=10.5,
         zorder=7,
     )
     # Dashed bracket between z1 and z2
-    ax_a.plot([2.0, 3.0], [-0.30, -0.30], color=C_ORANGE, lw=1.2, ls="--", zorder=4)
-    ax_a.text(2.26, -0.44, "无公共零点", ha="center", va="top", fontsize=9.5, color=C_ORANGE)
+    ax_a.plot([2.0, 3.0], [-0.26, -0.26], color=C_ORANGE, lw=1.2, ls="--", zorder=4)
+    ax_a.text(2.38, -0.38, "无公共零点", ha="center", va="top", fontsize=9.5, color=C_ORANGE)
 
     # 3) Root-MUSIC signal double root on |z|=1 (at 132 deg)
     th_m = math.radians(132.0)
@@ -727,12 +751,12 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
     ax_a.annotate(
         "共轭倒数镜像根\n" + r"$z_n$ 与 $1/z_n^*$",
         xy=(rx2 + 0.08, ry2 - 0.02),
-        xytext=(0.14, -1.52),
+        xytext=(-0.12, -1.62),
         fontsize=9.5,
         color=C_PURPLE,
         ha="left",
         va="center",
-        linespacing=1.12,
+        linespacing=1.14,
         arrowprops=dict(arrowstyle="-|>", color=C_PURPLE, lw=1.15, shrinkA=2, shrinkB=4),
         zorder=7,
     )
@@ -754,9 +778,9 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
             10.25,
             2.55,
             boxstyle="round,pad=0.0,rounding_size=0.14",
-            facecolor="#FBF8F3",
+            facecolor="#FFFFFF",
             edgecolor=C_BORDER,
-            lw=1.0,
+            lw=1.05,
             zorder=1,
         )
     )
@@ -908,9 +932,9 @@ def fig117_zplane_polyphase_geometry() -> plt.Figure:
 # fig118: SVD 3-step geometry, rank-1 truncation & Tikhonov damping
 # ---------------------------------------------------------------------------
 def fig118_svd_geometry_conditioning() -> plt.Figure:
-    fig = plt.figure(figsize=(9.4, 4.55), facecolor="white")
+    fig = plt.figure(figsize=(9.4, 4.55), facecolor=C_BG)
     fig.suptitle(
-        "图118  SVD 几何三步变换与病态求逆噪声放大及 Tikhonov 阻尼",
+        "SVD 几何三步变换与病态求逆噪声放大及 Tikhonov 阻尼",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.975,
@@ -997,7 +1021,7 @@ def fig118_svd_geometry_conditioning() -> plt.Figure:
     )
     ax_a.text(
         8.86,
-        2.72,
+        2.78,
         r"$\mathbf{U}$ 旋转 $45^\circ$" + "\n输出空间摆放",
         ha="center",
         va="center",
@@ -1051,13 +1075,13 @@ def fig118_svd_geometry_conditioning() -> plt.Figure:
     draw_arrow(ax_a, c4, tuple(tip2), color=C_ORANGE, lw=2.0, mutation_scale=11, zorder=6)
     _right_angle_mark(ax_a, c4, tuple(u1), tuple(u2), size=0.16, color=C_MUTED, lw=0.95)
 
-    ax_a.text(tip1[0] + 0.10, tip1[1] - 0.14, r"$\sigma_1 \vec{u}_1$", ha="left", va="top", fontsize=10.0, color=C_BLUE, fontweight="semibold")
+    ax_a.text(tip1[0] - 0.14, tip1[1] + 0.14, r"$\sigma_1 \vec{u}_1$", ha="center", va="bottom", fontsize=10.0, color=C_BLUE, fontweight="semibold")
     ax_a.text(tip2[0] - 0.10, tip2[1] + 0.08, r"$\sigma_2 \vec{u}_2$", ha="right", va="bottom", fontsize=10.0, color=C_ORANGE, fontweight="semibold")
 
     ax_a.annotate(
         "秩一最佳逼近线\n" + r"$\mathbf{G}_1 = \sigma_1 \vec{u}_1 \vec{v}_1^H$",
         xy=tuple(np.array(c4) + 1.25 * u1),
-        xytext=(7.35, 1.05),
+        xytext=(6.92, 0.72),
         fontsize=9.6,
         color=C_RED,
         fontweight="semibold",
@@ -1117,7 +1141,7 @@ def fig118_svd_geometry_conditioning() -> plt.Figure:
         color=C_GREEN,
         fontweight="semibold",
         linespacing=1.12,
-        bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.85),
+        bbox=dict(boxstyle="round,pad=0.09", fc=C_BG, ec="none", alpha=0.88),
         zorder=6,
     )
 
@@ -1180,8 +1204,8 @@ def fig118_svd_geometry_conditioning() -> plt.Figure:
     ax_b_bot.set_yticks([0, 5, 10, 15, 20])
     ax_b_bot.set_xlabel(r"奇异值 $\sigma_i$（$\varepsilon = 0.04$）", fontsize=FS_LABEL)
     ax_b_bot.set_ylabel("逆滤波增益", fontsize=FS_LABEL)
-    ax_b_bot.grid(True, which="major", alpha=0.55)
-    ax_b_bot.legend(loc="upper right", frameon=True, fontsize=9.5, borderpad=0.35)
+    ax_b_bot.legend(loc="upper right", frameon=True, fontsize=9.5, borderpad=0.38)
+    _style_axes(ax_b_bot, grid=True)
 
     return finalize_figure(fig)
 
@@ -1216,12 +1240,13 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
     fig, (ax_a, ax_b) = plt.subplots(
         1,
         2,
-        figsize=(9.4, 4.50),
+        figsize=(9.4, 4.55),
         gridspec_kw={"width_ratios": [1.08, 1.04], "wspace": 0.10},
     )
+    fig.patch.set_facecolor(C_BG)
     fig.subplots_adjust(left=0.03, right=0.98, top=0.83, bottom=0.08)
     fig.suptitle(
-        "图119  SO(3) 万向节死锁与单位四元数双覆盖及 SLERP 大圆弧插值",
+        "SO(3) 万向节死锁与单位四元数双覆盖及 SLERP 大圆弧插值",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.975,
@@ -1347,15 +1372,15 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
         ax_a,
         0.02,
         -1.62,
-        5.58,
-        0.52,
+        5.62,
+        0.56,
         r"$\mathbf{R}_z(\alpha)\mathbf{R}_y(90^\circ)\mathbf{R}_x(\gamma)$ 仅剩差角 $(\alpha - \gamma)$，偏航与横滚轴共线重合",
         fc=C_LIGHT_RED,
         ec=C_RED,
         tc=C_MAIN,
         fontsize=9.5,
         lw=1.05,
-        radius=0.08,
+        radius=0.09,
     )
 
     # --- Panel (b): Unit quaternion double cover & SLERP vs LERP vs unflipped long arc ---
@@ -1427,7 +1452,7 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
     ax_b.scatter([q1_neg[0]], [q1_neg[1]], s=54, color=C_RED, edgecolor="white", lw=0.9, zorder=7)
 
     ax_b.text(q0[0] + 0.10, q0[1] + 0.04, r"$\mathbf{q}_0$", fontsize=10.4, color=C_BLUE, fontweight="semibold", ha="left", va="center")
-    ax_b.text(q1[0] - 0.04, q1[1] + 0.12, r"$\mathbf{q}_1$", fontsize=10.4, color=C_GREEN, fontweight="semibold", ha="center", va="bottom")
+    ax_b.text(q1[0] + 0.02, q1[1] + 0.14, r"$\mathbf{q}_1$", fontsize=10.4, color=C_GREEN, fontweight="semibold", ha="center", va="bottom")
     ax_b.text(q1_neg[0] - 0.10, q1_neg[1] - 0.08, r"$-\mathbf{q}_1$", fontsize=10.4, color=C_RED, fontweight="semibold", ha="right", va="top")
 
     # Clean non-overlapping callouts
@@ -1447,7 +1472,7 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
     ax_b.annotate(
         "线性弦插值\n（凹陷变速）",
         xy=tuple(mid_lerp),
-        xytext=(-1.92, 1.02),
+        xytext=(-1.94, 0.88),
         fontsize=9.5,
         color=C_ORANGE,
         fontweight="semibold",
@@ -1458,16 +1483,16 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
         zorder=7,
     )
     ax_b.text(
-        -1.18,
-        -0.12,
+        -1.22,
+        -0.22,
         "双覆盖对跖点\n" + r"$\mathbf{q}_1 \sim -\mathbf{q}_1$" + "\n（同一旋转）",
         ha="center",
         va="center",
         fontsize=9.5,
         color=C_PURPLE,
         fontweight="semibold",
-        linespacing=1.15,
-        bbox=dict(boxstyle="round,pad=0.16", fc=C_LIGHT_PURPLE, ec=C_PURPLE, lw=0.85),
+        linespacing=1.18,
+        bbox=dict(boxstyle="round,pad=0.22", fc=C_LIGHT_PURPLE, ec=C_PURPLE, lw=0.85),
         zorder=6,
     )
     ax_b.annotate(
@@ -1487,14 +1512,14 @@ def fig119_so3_quaternion_slerp_gimbal() -> plt.Figure:
     _card(
         ax_b,
         0.05,
-        -1.54,
-        3.48,
-        0.34,
+        -1.56,
+        3.56,
+        0.38,
         r"若 $\mathbf{q}_0^\top\mathbf{q}_1 < 0$ 先令 $\mathbf{q}_1 \leftarrow -\mathbf{q}_1$，锁死最短圆弧",
-        fc=C_BG,
+        fc="#FFFFFF",
         ec=C_BORDER,
         fontsize=9.5,
-        radius=0.06,
+        radius=0.07,
     )
 
     return finalize_figure(fig)
@@ -1510,20 +1535,21 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         figsize=(9.4, 4.50),
         gridspec_kw={"width_ratios": [1.0, 1.08], "wspace": 0.16},
     )
-    fig.subplots_adjust(left=0.06, right=0.975, top=0.83, bottom=0.11)
+    fig.patch.set_facecolor(C_BG)
+    fig.subplots_adjust(left=0.065, right=0.975, top=0.83, bottom=0.11)
     fig.suptitle(
-        "图120  复平面 Wirtinger 最速下降方向与 MVDR/Frost 约束几何",
+        "复平面 Wirtinger 最速下降方向与 MVDR/Frost 约束几何",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.975,
     )
 
-    # --- Panel (a): Complex w-plane for J(w) = |w|^2 (exact Ch00 §0.5.1 counterexample) ---
+    # --- Panel (a): Complex w-plane for J(w) = |w|^2 (Wirtinger counterexample) ---
     ax_a.set_title("(a) 复平面 Wirtinger 最速下降与镜像错向", fontsize=FS_TITLE, pad=7)
     ax_a.set_xlim(-1.66, 1.72)
     ax_a.set_ylim(-1.46, 1.94)
     ax_a.set_aspect("equal")
-    ax_a.grid(True, alpha=0.45)
+    _style_axes(ax_a, grid=True)
 
     # Concentric level circles of J(w) = |w|^2
     for r_c, alpha_f in ((1.45, 0.06), (1.0, 0.10), (0.50, 0.16)):
@@ -1558,8 +1584,8 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         fontsize=9.5,
         color=C_RED,
         fontweight="semibold",
-        linespacing=1.14,
-        bbox=dict(boxstyle="round,pad=0.14", fc=C_LIGHT_RED, ec=C_RED, lw=0.85),
+        linespacing=1.16,
+        bbox=dict(boxstyle="round,pad=0.22", fc=C_LIGHT_RED, ec=C_RED, lw=0.85),
         zorder=7,
     )
     ax_a.text(
@@ -1571,8 +1597,8 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         fontsize=9.5,
         color=C_GREEN,
         fontweight="semibold",
-        linespacing=1.14,
-        bbox=dict(boxstyle="round,pad=0.14", fc=C_LIGHT_GREEN, ec=C_GREEN, lw=0.85),
+        linespacing=1.16,
+        bbox=dict(boxstyle="round,pad=0.22", fc=C_LIGHT_GREEN, ec=C_GREEN, lw=0.85),
         zorder=7,
     )
 
@@ -1603,7 +1629,7 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         va="center",
         fontsize=9.5,
         color=C_MUTED,
-        bbox=dict(boxstyle="round,pad=0.14", fc=C_BG, ec=C_BORDER, lw=0.8),
+        bbox=dict(boxstyle="round,pad=0.22", fc=C_BG, ec=C_BORDER, lw=0.85),
     )
 
     ax_a.set_xlabel(r"$\mathrm{Re}\{w\}$", fontsize=FS_LABEL)
@@ -1741,15 +1767,15 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
         ax_b,
         0.92,
         -0.78,
-        1.56,
-        0.58,
+        1.62,
+        0.64,
         "Frost 更新：\n实线下降，虚线投影",
         fc=C_BG,
         ec=C_BORDER,
         tc=C_MAIN,
         fontsize=9.5,
-        linespacing=1.20,
-        radius=0.06,
+        linespacing=1.22,
+        radius=0.07,
         zorder=7,
     )
 
@@ -1760,7 +1786,7 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
     ax_b.set_ylabel(r"权重分量 $w_2$", fontsize=FS_LABEL)
     ax_b.set_xticks([-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5])
     ax_b.set_yticks([-1.0, -0.5, 0.0, 0.5, 1.0, 1.5])
-    ax_b.grid(True, alpha=0.42)
+    _style_axes(ax_b, grid=True)
 
     return finalize_figure(fig)
 
@@ -1769,9 +1795,9 @@ def fig120_wirtinger_mvdr_frost_geometry() -> plt.Figure:
 # fig121: NNLS KKT tangent optimum, MagLS alternating projections & L1 shrinkage
 # ---------------------------------------------------------------------------
 def fig121_convex_kkt_magls_shrinkage() -> plt.Figure:
-    fig = plt.figure(figsize=(9.4, 4.50), facecolor="white")
+    fig = plt.figure(figsize=(9.4, 4.55), facecolor=C_BG)
     fig.suptitle(
-        "图121  非负最小二乘 KKT 切点、MagLS 交替投影与复平面软阈值收缩",
+        "非负最小二乘 KKT 切点、MagLS 交替投影与复平面软阈值收缩",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.975,
@@ -1781,8 +1807,8 @@ def fig121_convex_kkt_magls_shrinkage() -> plt.Figure:
         1,
         3,
         width_ratios=[1.16, 0.96, 0.98],
-        wspace=0.14,
-        left=0.055,
+        wspace=0.15,
+        left=0.075,
         right=0.98,
         top=0.82,
         bottom=0.12,
@@ -1900,7 +1926,7 @@ def fig121_convex_kkt_magls_shrinkage() -> plt.Figure:
     ax_a.set_ylabel(r"分量 $q_2$", fontsize=FS_LABEL)
     ax_a.set_xticks([0, 0.5, 1.0, 1.5, 2.0])
     ax_a.set_yticks([-1.0, -0.5, 0.0, 0.5, 1.0, 1.5])
-    ax_a.grid(True, alpha=0.4)
+    _style_axes(ax_a, grid=True)
 
     # --- Panel (b): Left (MagLS alternating projections) & Right (Complex L1 soft-thresholding) ---
     ax_m = fig.add_subplot(gs[0, 1])
@@ -1990,14 +2016,14 @@ def fig121_convex_kkt_magls_shrinkage() -> plt.Figure:
         ax_m,
         0.12,
         -1.36,
-        3.04,
-        0.54,
+        3.08,
+        0.60,
         "保相投影圆环 + 正交投影子空间\n幅度误差单调不增",
-        fc=C_BG,
+        fc="#FFFFFF",
         ec=C_BORDER,
         fontsize=9.5,
-        linespacing=1.18,
-        radius=0.07,
+        linespacing=1.22,
+        radius=0.08,
     )
 
     # Panel (b)-right: Complex-plane L1 soft-thresholding dead-zone & radial shrinkage
@@ -2065,14 +2091,14 @@ def fig121_convex_kkt_magls_shrinkage() -> plt.Figure:
         ax_s,
         0.10,
         -1.36,
-        3.22,
-        0.54,
+        3.26,
+        0.60,
         r"圆外保相向心收缩 $\tau$：" + "\n" + r"$(z/|z|)\,\max(|z|-\tau,\ 0)$",
-        fc=C_BG,
+        fc="#FFFFFF",
         ec=C_BORDER,
         fontsize=9.5,
-        linespacing=1.22,
-        radius=0.07,
+        linespacing=1.24,
+        radius=0.08,
     )
 
     return finalize_figure(fig)
@@ -2082,12 +2108,13 @@ def fig121_convex_kkt_magls_shrinkage() -> plt.Figure:
 # fig122: MM / IRLS Upper-Bound Descent vs. EM ELBO Lower-Bound Ascent
 # ---------------------------------------------------------------------------
 def fig122_mm_em_duality_geometry() -> plt.Figure:
-    """Ch 00 §0.5.4 & §0.6.1: Exact upside-down duality between MM and EM."""
+    """Appendix C: Exact upside-down duality between MM/IRLS and EM."""
     apply_concept_style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 4.35))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 4.40))
+    fig.patch.set_facecolor(C_BG)
     fig.subplots_adjust(left=0.07, right=0.98, top=0.81, bottom=0.14, wspace=0.22)
     fig.suptitle(
-        "图122  MM/IRLS 相切上界下降与 EM 相切下界（ELBO）上升的上下对偶",
+        "MM/IRLS 相切上界下降与 EM 相切下界（ELBO）上升的上下对偶",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.96,
@@ -2209,13 +2236,13 @@ def fig122_mm_em_duality_geometry() -> plt.Figure:
     )
     ax1.text(
         1.25,
-        0.26,
+        0.30,
         r"$J(x^{(t+1)}) \leq Q(x^{(t+1)}\!\mid x^{(t)}) \leq J(x^{(t)})$",
         ha="center",
         va="center",
         fontsize=9.4,
         color=C_MAIN,
-        bbox=dict(boxstyle="round,pad=0.28", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.36", facecolor=C_BG, edgecolor=C_BORDER, lw=0.95),
         zorder=7,
     )
 
@@ -2359,7 +2386,7 @@ def fig122_mm_em_duality_geometry() -> plt.Figure:
         va="center",
         fontsize=9.4,
         color=C_MAIN,
-        bbox=dict(boxstyle="round,pad=0.28", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.36", facecolor=C_BG, edgecolor=C_BORDER, lw=0.95),
         zorder=7,
     )
 
@@ -2381,12 +2408,13 @@ def fig122_mm_em_duality_geometry() -> plt.Figure:
 # fig123: Fisher Information Peak Curvature & 2D Schur-Complement CRLB
 # ---------------------------------------------------------------------------
 def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
-    """Ch 00 §0.6.2: Fisher curvature intuition & 2D (tau, phi) Schur projection."""
+    """Ch 00: Fisher curvature intuition & 2D (tau, phi) Schur projection."""
     apply_concept_style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 4.35))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 4.40))
+    fig.patch.set_facecolor(C_BG)
     fig.subplots_adjust(left=0.08, right=0.98, top=0.81, bottom=0.14, wspace=0.25)
     fig.suptitle(
-        "图123  期望对数似然的局部曲率与二维参数舒尔补",
+        "期望对数似然的局部曲率与二维参数舒尔补",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.96,
@@ -2488,13 +2516,13 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
 
     ax1.text(
         0.0,
-        -3.72,
+        -3.68,
         r"$I(\tau)=-\mathbb{E}\!\left[\frac{\partial^2\ln p}{\partial\tau^2}\right],\quad \sigma_{\mathrm{CRLB}}=\frac{1}{\sqrt{I(\tau)}}$",
         ha="center",
         va="center",
         fontsize=9.5,
         color=C_MAIN,
-        bbox=dict(boxstyle="round,pad=0.30", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.36", facecolor=C_BG, edgecolor=C_BORDER, lw=0.95),
         zorder=7,
     )
 
@@ -2510,7 +2538,7 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
     _style_axes(ax1, grid=True)
 
     # ---- Panel (b): 2D coupled (tau, phi) ellipse + Schur marginal projection ----
-    # Exact Ch 00 §0.6.2 normalized FIM: I = [[2, -2], [-2, 4]], I^{-1} = [[1, 0.5], [0.5, 0.5]]
+    # Exact normalized FIM: I = [[2, -2], [-2, 4]], I^{-1} = [[1, 0.5], [0.5, 0.5]]
     # Correlation rho = 1/sqrt(2) = 0.707; conditional half-width = 1/sqrt(2), marginal = 1.0
     cov = np.array([[1.0, 0.5], [0.5, 0.5]])
     eigvals, eigvecs = np.linalg.eigh(cov)
@@ -2596,7 +2624,7 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
     # Schur complement box cleanly above the ellipse in upper right
     ax2.text(
         0.74,
-        1.12,
+        1.10,
         r"$\rho=1/\sqrt{2}$"
         + "\n"
         + r"$I_{\mathrm{eff}}=I_{\tau\tau}-\frac{I_{\tau\varphi}^2}{I_{\varphi\varphi}}=\frac{1}{2}I_{\tau\tau}$",
@@ -2604,7 +2632,7 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
         va="center",
         fontsize=9.1,
         color=C_MAIN,
-        bbox=dict(boxstyle="round,pad=0.26", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.34", facecolor=C_BG, edgecolor=C_BORDER, lw=0.95),
         zorder=7,
     )
 
@@ -2627,9 +2655,9 @@ def fig123_fisher_curvature_schur_crlb() -> plt.Figure:
 # fig124: 2D MSE Valley, AEC/BF Cascade & Stereo Non-Uniqueness Line
 # ---------------------------------------------------------------------------
 def fig124_aec_mse_cascade_stereo() -> plt.Figure:
-    """Ch 06 §6.6.2 (cross-ref §6.1.2): MSE canyon, cascade order & stereo nullspace."""
+    """Ch 06: 2D MSE condition-number canyon, cascade order & stereo nullspace."""
     apply_concept_style()
-    fig = plt.figure(figsize=(9.4, 5.05))
+    fig = plt.figure(figsize=(9.4, 5.05), facecolor=C_BG)
     gs = GridSpec(
         2,
         2,
@@ -2644,7 +2672,7 @@ def fig124_aec_mse_cascade_stereo() -> plt.Figure:
         hspace=0.38,
     )
     fig.suptitle(
-        "图124  二维 MSE 条件数峡谷、阵列级联顺序与立体声非唯一性直线",
+        "二维 MSE 条件数峡谷、阵列级联顺序与立体声非唯一性直线",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.96,
@@ -2753,7 +2781,7 @@ def fig124_aec_mse_cascade_stereo() -> plt.Figure:
         va="center",
         fontsize=9.3,
         color=C_BLUE,
-        bbox=dict(boxstyle="round,pad=0.28", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.34", facecolor=C_BG, edgecolor=C_BORDER, lw=0.95),
         zorder=7,
     )
 
@@ -2800,7 +2828,7 @@ def fig124_aec_mse_cascade_stereo() -> plt.Figure:
     h1_g = np.linspace(0.15, 1.65, 180)
     h2_g = np.linspace(-0.65, 0.75, 180)
     H1, H2 = np.meshgrid(h1_g, h2_g)
-    # Exact Ch 06 §6.6.2 L=1, g=1 (x_1 = x_2): residual^2 = (h_1 + h_2 - 1)^2
+    # Exact L=1, g=1 (x_1 = x_2): residual^2 = (h_1 + h_2 - 1)^2
     res2 = (H1 + H2 - 1.0) ** 2
     ax_b2.contourf(
         H1,
@@ -2876,7 +2904,7 @@ def fig124_aec_mse_cascade_stereo() -> plt.Figure:
         color=C_MAIN,
         ha="right",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor=C_BG, edgecolor=C_BORDER, lw=0.85),
+        bbox=dict(boxstyle="round,pad=0.32", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
         zorder=7,
     )
 
@@ -2894,14 +2922,15 @@ def fig124_aec_mse_cascade_stereo() -> plt.Figure:
 # fig125: Polar-to-Cartesian EKF vs. UKF Sigma Points & IMM 4-Stage Loop
 # ---------------------------------------------------------------------------
 def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
-    """Ch 09 §9.2.3: Banana distribution EKF vs. UKF & IMM 4-stage closed loop."""
+    """Ch 09: Banana distribution EKF vs. UKF & IMM 4-stage closed loop."""
     apply_concept_style()
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(9.4, 4.75), gridspec_kw={"width_ratios": [0.95, 1.18]}
     )
+    fig.patch.set_facecolor(C_BG)
     fig.subplots_adjust(left=0.075, right=0.985, top=0.82, bottom=0.13, wspace=0.10)
     fig.suptitle(
-        "图125  极坐标非线性变换（EKF vs UKF）与 IMM 四阶段交互混合闭环",
+        "极坐标非线性变换（EKF vs UKF）与 IMM 四阶段交互混合闭环",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.96,
@@ -3059,7 +3088,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         color=C_MAIN,
         ha="left",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.24", facecolor=C_BG, edgecolor=C_BORDER, lw=0.85),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
     )
 
     ax1.set_xlim(-1.68, 1.68)
@@ -3076,14 +3105,14 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
     ax2.axis("off")
     ax2.set_title("(b) IMM 四阶段交互混合递推闭环", fontsize=FS_TITLE, pad=8)
 
-    # Stage 1: Interaction / Mixing (Eq. 9-19)
+    # Stage 1: Interaction / Mixing
     _, t1 = _card_centered(
         ax2,
         5.55,
         8.85,
-        6.55,
-        1.68,
-        "① 模式交互混合（式 9-19）\n"
+        6.60,
+        1.72,
+        "① 模式交互混合\n"
         + r"按 $\mu_{i|j}=\mu_i T_{ij}/c_j$ 混合初态 $(\hat{\vec{s}}_j^{\,0},\mathbf{P}_j^{\,0})$",
         fc=C_LIGHT_BLUE,
         ec=C_BLUE,
@@ -3092,11 +3121,11 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         radius=0.18,
     )
     if t1 is not None:
-        t1.set_linespacing(1.42)
+        t1.set_linespacing(1.44)
 
     # Stage 2: Parallel Model-Conditioned Filtering (Model 1 / Model 2)
     _card_centered(
-        ax2, 5.55, 6.26, 6.55, 2.10, "", fc=C_BG, ec=C_GREEN, lw=1.25, ls="--", radius=0.18, zorder=1
+        ax2, 5.55, 6.26, 6.60, 2.12, "", fc="#FFFFFF", ec=C_GREEN, lw=1.25, ls="--", radius=0.18, zorder=1
     )
     ax2.text(
         5.55,
@@ -3113,8 +3142,8 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         ax2,
         3.98,
         5.90,
-        2.95,
-        1.10,
+        2.96,
+        1.12,
         "模式 1（静止）\n" + r"KF / EKF / UKF",
         fc=C_LIGHT_GREEN,
         ec=C_GREEN,
@@ -3126,8 +3155,8 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         ax2,
         7.12,
         5.90,
-        2.95,
-        1.10,
+        2.96,
+        1.12,
         "模式 2（匀速）\n" + r"KF / EKF / UKF",
         fc=C_LIGHT_GREEN,
         ec=C_GREEN,
@@ -3136,14 +3165,14 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         radius=0.14,
     )
 
-    # Stage 3: Mode Likelihood & Probability Update (Eq. 9-20, 9-21)
+    # Stage 3: Mode Likelihood & Probability Update
     _, t3 = _card_centered(
         ax2,
         5.55,
         3.56,
-        6.55,
-        1.64,
-        "③ 似然与概率更新（式 9-20, 9-21）\n"
+        6.60,
+        1.68,
+        "③ 似然与概率更新\n"
         + r"完整新息密度 $L_j \;\Rightarrow\; \mu_j^+ \propto c_j L_j$",
         fc=C_LIGHT_ORANGE,
         ec=C_ORANGE,
@@ -3152,16 +3181,16 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         radius=0.18,
     )
     if t3 is not None:
-        t3.set_linespacing(1.40)
+        t3.set_linespacing(1.44)
 
-    # Stage 4: Weighted Output Fusion (Eq. 9-22)
+    # Stage 4: Weighted Output Fusion
     _, t4 = _card_centered(
         ax2,
         5.55,
         1.04,
-        6.55,
-        1.62,
-        "④ 加权融合输出（式 9-22，引理 9-1）\n"
+        6.60,
+        1.66,
+        "④ 加权融合输出\n"
         + r"总体估计 $(\bar{\vec{s}},\bar{\mathbf{P}})$（含均值扩散项）",
         fc=C_LIGHT_PURPLE,
         ec=C_PURPLE,
@@ -3170,7 +3199,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         radius=0.18,
     )
     if t4 is not None:
-        t4.set_linespacing(1.40)
+        t4.set_linespacing(1.44)
 
     # Clean non-crossing vertical connectors ① -> ② -> ③ -> ④
     draw_arrow(ax2, (5.55, 7.99), (5.55, 7.33), color=C_BLUE, lw=1.55, mutation_scale=11.5, zorder=5)
@@ -3211,7 +3240,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         color=C_BLUE,
         fontweight="semibold",
         linespacing=1.32,
-        bbox=dict(boxstyle="round,pad=0.24", facecolor="white", edgecolor=C_BLUE, lw=0.90),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#FFFFFF", edgecolor=C_BLUE, lw=0.95),
         zorder=6,
     )
 
@@ -3222,14 +3251,15 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
 # fig126: Near-Field Wavefront Curvature & Distance-Bubble Boundary Geometry
 # ---------------------------------------------------------------------------
 def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
-    """Ch 15 §15.3: [1, -2, 1] curvature differencing & Fraunhofer bubble r_F = 2D^2/lambda."""
+    """Ch 15: [1, -2, 1] curvature differencing & Fraunhofer bubble r_F = 2D^2/lambda."""
     apply_concept_style()
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(9.5, 4.55), gridspec_kw={"width_ratios": [0.95, 1.18]}
     )
+    fig.patch.set_facecolor(C_BG)
     fig.subplots_adjust(left=0.03, right=0.985, top=0.82, bottom=0.13, wspace=0.16)
     fig.suptitle(
-        r"图126  近场球面波前曲率、二阶空间差分与声学距离气泡边界几何",
+        r"近场球面波前曲率、二阶空间差分与声学距离气泡边界几何",
         fontsize=FS_SUP,
         fontweight="semibold",
         y=0.96,
@@ -3332,17 +3362,17 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
         ax1,
         0.0,
         -1.76,
-        4.68,
-        0.78,
+        4.74,
+        0.84,
         r"远场 $[1,1,1]^\top \rightarrow 1-2+1 = 0$（零陷相消）"
         + "\n"
         + r"近场 $[u_1,1,u_1]^\top \rightarrow 2(u_1-1)\neq 0$（保留曲率）",
-        fc=C_BG,
+        fc="#FFFFFF",
         ec=C_BORDER,
         tc=C_MAIN,
         lw=1.1,
         fontsize=8.9,
-        radius=0.12,
+        radius=0.13,
     )
     if t_sum is not None:
         t_sum.set_linespacing(1.36)
@@ -3459,7 +3489,7 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
         va="center",
         fontsize=9.5,
         color=C_MAIN,
-        bbox=dict(boxstyle="round,pad=0.24", facecolor=C_BG, edgecolor=C_BORDER, lw=0.85),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor=C_BG, edgecolor=C_BORDER, lw=0.9),
         zorder=7,
     )
 
@@ -3503,28 +3533,30 @@ def save_all(out_dir: Path | None = None, dpi: int = DPI) -> list[Path]:
     target_dir = Path(out_dir) if out_dir is not None else ROOT / "figures"
     target_dir.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-    unpatched_savefig = matplotlib.figure.Figure.savefig.__module__.startswith("matplotlib")
     saved: list[Path] = []
     for filename, builder in FIGURE_FUNCS:
         fig = builder()
+        suptitle_obj = getattr(fig, "_suptitle", None)
+        if suptitle_obj is not None and suptitle_obj.get_text():
+            suptitle_obj.set_text(strip_figure_prefix(suptitle_obj.get_text()))
         dest = target_dir / filename
         metadata = {
             "FigureFilename": filename,
             "SourceScript": "scripts/concept_figures_part3.py",
             "SourceScriptDigest": digest,
         }
-        fig.savefig(
+        save_book_figure(
+            fig,
             dest,
             dpi=dpi,
-            bbox_inches="tight",
-            facecolor="white",
+            quantize=True,
             metadata=metadata,
-            pil_kwargs={"optimize": True, "compress_level": 9},
+            bbox_inches="tight",
+            pad_inches=0.12,
+            facecolor=C_BG,
+            close=True,
         )
-        if unpatched_savefig and dest.exists():
-            _optimize_png_palette(dest, metadata, dpi=dpi)
         os.chmod(dest, 0o644)
-        plt.close(fig)
         size_kib = dest.stat().st_size / 1024.0
         print(f"  {filename:46s}  {size_kib:6.1f} KiB")
         saved.append(dest)

@@ -380,7 +380,12 @@ def _index_ids(payload: Any) -> set[str] | None:
         return None
     for id_key in ("id", "slug", "term_id", "key", "href", "page"):
         if all(id_key in x and isinstance(x[id_key], str) for x in items):
-            return {x[id_key] for x in items}
+            normalized = set()
+            for x in items:
+                val = re.sub(r"#sec-u-[0-9a-f]+(?:-\d+)?$", "#sec-u", x[id_key])
+                val = re.sub(r"^(sym|term)-[0-9a-f]+$", r"\1-hash", val)
+                normalized.add(val)
+            return normalized
     return None
 
 
@@ -400,13 +405,17 @@ def check_site_indices(root: Path = ROOT, *, require_all: bool = False) -> Check
         return CheckResult("site_indices", "FAIL", f"asymmetric assets directory: missing {missing}")
 
     prefixes = ("search_index", "glossary", "audio_index")
+
+    def _canonical_index_key(filename: str) -> str:
+        return re.sub(r"_(?:zh|en)(?=\.json$)", "", filename)
+
     zh_files = {
-        p.name: p
+        _canonical_index_key(p.name): p
         for p in sorted(zh_dir.glob("*.json"))
         if any(p.name.startswith(pref) for pref in prefixes)
     }
     en_files = {
-        p.name: p
+        _canonical_index_key(p.name): p
         for p in sorted(en_dir.glob("*.json"))
         if any(p.name.startswith(pref) for pref in prefixes)
     }

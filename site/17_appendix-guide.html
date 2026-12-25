@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="17_appendix-guide" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 17 章 · 附录 B：路径地图与练习 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="b540903d79c6"><style>
+<meta name="source-digest" content="3b06cb68bb28"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -47,9 +47,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -72,7 +75,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -86,13 +88,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -149,7 +152,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -190,18 +193,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -236,7 +240,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -274,6 +278,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -308,12 +317,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 17 章 · 附录 B：路径地图与练习</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/17_appendix-guide.html" data-lang-peer="../site_en/17_appendix-guide.html" lang="en" hreflang="en">English</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="17_appendix-guide" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 17 章 · 附录 B：路径地图与练习</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/17_appendix-guide.html" data-lang-peer="../site_en/17_appendix-guide.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -375,7 +383,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
 <div class="chap"><a href="research/index.html">源码研究</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">当前离线：公式显示为源码，正文讲解不受影响。</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="17_appendix-guide.html#sec-u-18ff3cd376">第 17 章 · 附录 B：学习路径、领域地图、排错、练习与复现</a></li>
 <li><a href="17_appendix-guide.html#sec-17-1">17.1 研究生学习路径</a></li>
@@ -421,27 +429,22 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-u-636d9cd65b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-46e4e43b0d" class="anchor-alias" aria-hidden="true"></span><span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-18ff3cd376">第 17 章 · 附录 B：学习路径、领域地图、排错、练习与复现</h1>
 <span id="sec-13-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-1">17.1 研究生学习路径</h2>
-<p>如果你准备系统开展麦克风阵列方向的研究或工程研发，不必一次通读全部前置数学，建议按需分阶推进：先用<a href="00a_quickstart.html">15 分钟入门指南</a>快速跑通直觉与示例，再顺着<a href="00_math-foundations.html">第 0 章 核心数学基础</a>逐关解锁<strong>关卡 1A～关卡 2</strong>（覆盖第 1～11 章主线所需的向量、时频、矩阵与统计底座）。</p>
-<p>学到第 12～15 章扩展专题或各章高阶小节时，再按需查阅<a href="18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>（<strong>关卡 3</strong>，涵盖四坐标系、Z 域、$\mathrm{SO}(3)$、张量积、凸优化与球谐特殊函数），随后逐步过渡到开源基线、公开数据集与真实多通道硬件实验。</p>
-<p>在吃透主线模型后，可结合下列经典文献与递进实验路线继续深入：</p>
+<p>如果你刚接触多麦克风阵列，请先按<a href="index.html">全书导读</a>与<a href="00a_quickstart.html">15 分钟入门指南</a>中的四关卡路径（配图 128 全书学习路线图）跑通第 0～11 章核心主干；本节承接主线之后，面向研究生与研发工程师整理<strong>进阶专题阅读、开源基线复现与真实多通道硬件实测的递进路线</strong>。</p>
+<p>在掌握第 1～11 章主线后，可按需查阅<a href="18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>（关卡 3）解锁高阶推导，并结合下列经典文献与五步递进实验继续深入：</p>
 <ol>
 <li><strong>基础阅读</strong>：Van Veen &amp; Buckley, <a href="https://doi.org/10.1109/53.665"><em>Beamforming: A Versatile Approach to Spatial Filtering</em></a>，刊于 <em>IEEE ASSP Magazine</em>（1988）；Krim &amp; Viberg, <a href="https://doi.org/10.1109/79.526899"><em>Two Decades of Array Signal Processing Research: The Parametric Approach</em></a>，刊于 <em>IEEE Signal Processing Magazine</em>（1996）。</li>
 <li><strong>语音场景综述</strong>：Kumatani、McDonough 与 Raj, <a href="https://doi.org/10.1109/MSP.2012.2205285"><em>Microphone Array Processing for Distant Speech Recognition: From Close-Talking Microphones to Far-Field Sensors</em></a>，刊于 <em>IEEE Signal Processing Magazine</em> 29(6):127–140（2012）；Gannot 等，<em>A Consolidated Perspective on Multimicrophone Speech Enhancement and Source Separation</em>，刊于 <em>IEEE/ACM TASLP</em>（2017）。Kumatani 等另有主标题相同、副标题为 <em>Towards Real-World Deployment</em> 的文章，检索时请连同副标题核对。</li>
-<li><strong>奠基论文</strong>：Capon（1969）；<a href="https://doi.org/10.1109/TAP.1982.1142739">Griffiths &amp; Jim 的 GSC</a>（1982），提出线性约束自适应波束的等效无约束结构；<a href="https://doi.org/10.1109/TAP.1986.1143830">Schmidt 的 MUSIC</a>（1986）；Roy &amp; Kailath 的 ESPRIT（1989）；Allen &amp; Berkley 的镜像声源法（1979）；<a href="https://doi.org/10.1109/TASL.2010.2052251">Nakatani 等的 WPE</a>（2010）；<a href="https://doi.org/10.1109/TSP.2010.2049264">Pal &amp; Vaidyanathan 的嵌套阵</a>（2010）。阅读原始文献时，建议回到本书对应章节核对傅里叶符号、导向矢量共轭和归一化约定。</li>
-<li><strong>回声消除</strong>：Hänsler &amp; Schmidt, <em>Acoustic Echo and Noise Control</em>（Wiley，2004）；近年工业界与学界进展可结合 ICASSP AEC Challenge 系列评测报告阅读。</li>
-<li><strong>深度学习方向</strong>：Chakrabarty 与 Habets, <a href="https://doi.org/10.1109/JSTSP.2019.2901664"><em>Multi-Speaker DOA Estimation Using Deep Convolutional Networks Trained With Noise Signals</em></a>，刊于 <em>IEEE JSTSP</em> 13(1):8–21（2019）；Gu 等，<em>Towards Unified All-Neural Beamforming for Time and Frequency Domain Speech Separation</em>，刊于 <em>IEEE/ACM TASLP</em> 31:849–862（2023，DOI <code>10.1109/TASLP.2022.3229261</code>），代表时频域统一全神经波束框架。</li>
-<li>
-<p><strong>递进实验路线</strong>：建议每次只引入一类新变量，并把前一步的确定性输出留作下一步的基准对照。</p>
-<ol>
-<li>运行 <code>codes/</code> 中仅依赖 NumPy 的教学实现（含<a href="00_math-foundations.html#sec-0-6-3">第 0 章 §0.6.3</a> 的 <code>E00-01</code>～<code>E00-16</code> 数学基础核验），逐项核对手算算例、张量维度与退化边界。</li>
-<li>在隔离环境中用 <code>pyroomacoustics</code> 验证 DSB、MVDR、MUSIC 和 SRP-PHAT 基线，完整记录房间尺寸、阵列坐标与随机种子。</li>
-<li>按 §17.7 复现所需合成音频与全书编号插图，并对照正文逐图核验成立条件。</li>
-<li>围绕具体任务选定公开数据集与固定版本参考系统，分别核实源码、模型权重和数据集的使用许可与评分口径。</li>
-<li>在多通道采集硬件上实测处理延迟、时钟同步与幅相标定；仿真指标不能代替真实设备测量。</li>
+<li><strong>奠基论文</strong>：Capon（1969）；<a href="https://doi.org/10.1109/TAP.1982.1142739">Griffiths &amp; Jim 的 GSC</a>（1982）；<a href="https://doi.org/10.1109/TAP.1986.1143830">Schmidt 的 MUSIC</a>（1986）；Roy &amp; Kailath 的 ESPRIT（1989）；Allen &amp; Berkley 的镜像声源法（1979）；<a href="https://doi.org/10.1109/TASL.2010.2052251">Nakatani 等的 WPE</a>（2010）；<a href="https://doi.org/10.1109/TSP.2010.2049264">Pal &amp; Vaidyanathan 的嵌套阵</a>（2010）。阅读原文时，建议对照<a href="16_appendix-symbols-math.html#sec-16-1">附录 A §16.1</a> 核对傅里叶符号、导向矢量共轭与归一化约定。</li>
+<li><strong>回声消除与深度学习</strong>：Hänsler &amp; Schmidt, <em>Acoustic Echo and Noise Control</em>（Wiley，2004）配合 ICASSP AEC Challenge 综述；深度学习定位与分离方向可读 Chakrabarty 与 Habets（<a href="https://doi.org/10.1109/JSTSP.2019.2901664"><em>IEEE JSTSP</em> 2019</a>）以及 Gu 等（<em>IEEE/ACM TASLP</em> 2023，DOI <code>10.1109/TASLP.2022.3229261</code>）。</li>
+<li><strong>五步递进实验路线</strong>：每次只引入一类新变量，把前一步的确定性输出留作下一步对照基线：<ol>
+<li><strong>纯 NumPy 教学核验证</strong>：运行<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录</a>中的纯 NumPy 算例与练习，逐项核对张量维序与退化边界；</li>
+<li><strong>受控房间仿真基线</strong>：在隔离环境中用 <code>pyroomacoustics</code> 验证 DSB、MVDR、MUSIC 与 SRP-PHAT，固定并记录房间尺寸、阵元坐标与随机种子；</li>
+<li><strong>公开语料与版本锁基线</strong>：围绕目标任务选定公开数据集与固定版本开源基线，分别核查源码、预训练权重和语料的许可与评分口径；</li>
+<li><strong>扩展专题按需深耕</strong>：按业务方向切入四篇扩展专题——第 2、3、5 章后读<a href="12_acoustic-imaging.html">专题Ⅰ 声学成像</a>；第 2、5、10 章后读<a href="13_distributed-enhancement.html">专题Ⅱ 分布式协同</a>；第 1、2、5 章后读<a href="14_spatial-wearable-arrays.html">专题Ⅲ 空间与可穿戴阵列</a>；第 5、8、9、10 章后读<a href="15_target-extraction-diarization.html">专题Ⅳ 条件目标提取与日志</a>；</li>
+<li><strong>真实多通道硬件实测</strong>：在目标板卡上实测端到端延迟、时钟同步与幅相标定；仿真指标不能代替真实硬件测量。</li>
 </ol>
 </li>
 </ol>
-<p>四篇扩展专题面向不同工程方向，完成对应前置章节后按需选读即可，不必在首遍入门时逐篇读完：读完第 2、3、5 章可选读<a href="12_acoustic-imaging.html">扩展专题Ⅰ：声学成像与噪声源诊断</a>；读完第 2、5、10 章可选读<a href="13_distributed-enhancement.html">扩展专题Ⅱ：分布式麦克风协同增强</a>；读完第 1、2、5 章可选读<a href="14_spatial-wearable-arrays.html">扩展专题Ⅲ：空间声场采集、参数化编码与可穿戴阵列</a>；读完第 5、8、9、10 章可选读<a href="15_target-extraction-diarization.html">扩展专题Ⅳ：条件目标提取、多通道日志与远场多模态前端</a>。</p>
 <span id="sec-13-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-2">17.2 领域地图：教材、会议、期刊与挑战赛</h2>
 <p>本节整理了本领域的经典教材与专著、公开数据集与基准、核心开源软件库、核心会议、主流期刊、公开挑战赛及技术演进脉络，供按需检索。</p>
 <p><strong>教材、专著与权威综述</strong>（教材与专著按阅读难度由浅入深排列，末行附两篇核心综述）：</p>
@@ -823,180 +826,221 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>查阅文献时注意，<a href="https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation">DCASE 2024 Task 3 官方说明</a>使用的开发集与评测集名称固定为 STARSS23，数据集后缀年份不随挑战赛举办年份更改。</p>
 <span id="sec-13-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-3">17.3 研究前沿速览（2024—）</h2>
-<p>本节将前文建立的经典阵列模型与 2024 年以来的代表性研究方向衔接起来。文中引用均指向原论文与公开源码仓；本教程对外部神经系统仅梳理方法边界与静态接口契约，未在本机下载模型权重或运行深度网络推理，锁定版本哈希记录在 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 中。各项实验成绩均以对应论文的数据集、实现细节与评分脚本为前提，赛事日程以官方最新公告为准。</p>
-<p>下表先按九个研究方向速览各自的核心难题、关键思路与代表方法，便于按需直达对应小节：</p>
+<p>本节把前文经典阵列模型与 2024 年以来的九个代表性前沿方向衔接起来。每个方向均按“<strong>干什么用 / 对应哪章 / 适用前提</strong>”三句速览，帮助读者快速判断哪些值得深入；本教程对外部神经系统仅核查方法边界与静态接口，未在本地下载权重或跑分，全部锁定版本提交、分支差异、复现参数与复杂许可条款统一归档在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">外部源码锁定清单</a>、<a href="research/04_source_reproduction.html#appendix-b-reproduction">源码复现研究手册</a>与<a href="research/02_aec_wpe_separation.html">语音分离研究手册</a>。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（研究方向 / 核心问题）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">研究方向</th>
 <th scope="col">核心问题</th>
-<th scope="col">关键思路</th>
 <th scope="col">代表方法 / 基准</th>
+<th scope="col">对应正文</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>方向一：预训练模型后端</strong></td>
 <td>远场混响叠讲下单一识别器易失效</td>
-<td>经典统计波束与 GSS 净化前端，再接预训练大模型识别</td>
 <td>Whisper、WavLM + GSS（CHiME-7/8）</td>
+<td><a href="05_beamforming.html#sec-5-9">§5.9</a>、<a href="08_speech-separation.html#sec-8-4">§8.4</a></td>
 </tr>
 <tr>
 <td><strong>方向二：阵列无关系统</strong></td>
-<td>跨异构设备、变麦数与未知几何部署</td>
-<td>统一跨设备日志、增强与识别流水线并评估域外泛化</td>
-<td>CHiME-8 DASR（ESPnet / NeMo）</td>
+<td>跨异构设备与未知阵型部署</td>
+<td>CHiME-8 DASR（ESPnet / NeMo 基线）</td>
+<td><a href="08_speech-separation.html#sec-8-6">§8.6</a>、<a href="11_selection-guide.html#sec-11-4">§11.4</a></td>
 </tr>
 <tr>
 <td><strong>方向三：目标说话人提取</strong></td>
 <td>多人混合中只提取指定目标说话人</td>
-<td>声纹、跨注意力、空间气泡或被动微结构提供目标条件</td>
 <td>TEA-PSE、CIENet、SonicSieve</td>
+<td><a href="06_aec.html#sec-6-5">§6.5</a>、<a href="15_target-extraction-diarization.html#sec-15-1">§15.1～§15.3</a></td>
 </tr>
 <tr>
 <td><strong>方向四：生成式语音增强</strong></td>
-<td>极低信噪比下判别式滤波易残噪发闷</td>
-<td>在复 STFT 或隐空间用扩散/流匹配先验采样并加速</td>
+<td>极低信噪比下判别式滤波易发闷残噪</td>
 <td>SGMSE+、StoRM、FlowSep</td>
+<td><a href="05_beamforming.html#sec-5-9">§5.9</a>、<a href="10_engineering-practice.html#sec-10-5">§10.5</a></td>
 </tr>
 <tr>
 <td><strong>方向五：复数谱映射骨干</strong></td>
 <td>线性盲分离受限于统计独立假设</td>
-<td>沿频轴、时轴与全频带自注意力交替回归目标复谱</td>
 <td>TF-GridNet、TF-Locoformer</td>
+<td><a href="08_speech-separation.html#sec-8-3">§8.3</a>、<a href="08_speech-separation.html#sec-8-6">§8.6</a></td>
 </tr>
 <tr>
 <td><strong>方向六：几何无关会议前端</strong></td>
-<td>真实长会议缺少预设阵元三维坐标</td>
-<td>日志+声纹聚类+TS-VAD 联动 EV/$C_{50}$ 选麦与 WPE/GSS/SP-MWF</td>
-<td>Kamo 等（<em>CSL</em> 2026）</td>
+<td>真实长会议缺少预设三维阵元坐标</td>
+<td>Kamo 等（<em>CSL</em> 2026）日志 + EV/$C_{50}$ 选麦</td>
+<td><a href="07_wpe-dereverberation.html#sec-7-3">§7.3</a>、<a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a></td>
 </tr>
 <tr>
 <td><strong>方向七：CHiME-9 与条件大模型</strong></td>
-<td>多会话全景转写与 20 ms 流式助听</td>
-<td>将日志活动掩码直接注入 Whisper 编码器端到端转写</td>
+<td>全景多会话转写与 20 ms 助听增强</td>
 <td>MCoRec、ECHI、DiCoW</td>
+<td><a href="14_spatial-wearable-arrays.html#sec-14-7">§14.7</a>、<a href="15_target-extraction-diarization.html#sec-15-7">§15.7</a></td>
 </tr>
 <tr>
 <td><strong>方向八：扩散先验盲分离</strong></td>
-<td>无阵型先验、无成对标签的多麦分离</td>
-<td>用单人扩散先验做后验采样，并联合估计相对 RIR</td>
+<td>无阵型、无成对标签的多麦无监督分离</td>
 <td>ArrayDPS（ICML 2025）</td>
+<td><a href="08_speech-separation.html#sec-8-3">§8.3</a></td>
 </tr>
 <tr>
 <td><strong>方向九：语音/空间大模型前端</strong></td>
-<td>全双工对话与空间听觉模型的离散词元输入</td>
-<td>按下游任务配置线性 AEC、近场分辨与保相前端</td>
+<td>全双工对话与空间听觉的离散词元输入</td>
 <td>Moshi、Qwen2-Audio、Mimi / DAC</td>
+<td><a href="06_aec.html#sec-6-1">§6.1</a>、<a href="10_engineering-practice.html#sec-10-3">§10.3</a></td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-u-9c2338a3cc">研究方向一：预训练模型用作远场识别后端</h3>
-<p>在 CHiME-7/8（2023/2024）远场多说话人识别评测中，不少参赛团队采用 Whisper、WavLM 等大规模预训练模型作为识别后端，同时仍有许多高排名系统在前端保留 GSS（导引源分离，详见 §8.4）与解析统计波束形成。这些方案说明预训练后端与经典阵列前端在该评测条件下能够有效互补，并不意味着远场语音处理已简化为单一端到端模型（参见 <a href="https://arxiv.org/abs/2507.18161">CHiME-7/8 综述预印本，arXiv:2507.18161</a>）。</p>
-<h3 id="sec-u-c7dafdd43e">研究方向二：阵列无关系统</h3>
-<p>Cornell 等在 <a href="https://www.isca-archive.org/chime_2024/cornell24_chime.pdf">CHiME-8 DASR 任务报告</a>中定义了跨异构设备的远场多说话人识别任务，并提供了 ESPnet 与 NeMo 两条官方基线。该报告并非针对某一特定通道聚合网络的算法论文，两条基线在说话人日志、多通道前端增强与识别后端上的具体配置需要对照原文 §5 与 §6 分别查阅，其跨设备泛化表现也以该任务的训练语料、测试硬件与评分脚本为界。</p>
-<h3 id="sec-u-3cf63cbc55">研究方向三：目标说话人提取</h3>
-<p>目标说话人提取（Target Speaker Extraction，TSE）利用预先录制的注册语音、视觉口型或空间方向提示来刻画目标说话人，再从多源混合语音中分离出对应的单人语音轨。头戴式 AR 眼镜阵列与低成本有线耳机附加被动声学微结构进一步拓展了空间条件线索；有关 FiLM 调制、目标沉默段双态能量地板损失与近场球面波声学距离气泡的完整推导见<a href="15_target-extraction-diarization.html#sec-15-1">扩展专题Ⅳ §15.1～§15.3</a>。</p>
-<p>查阅文献时需注意版本演进：ICASSP 2022 的 <a href="https://doi.org/10.1109/ICASSP43922.2022.9747765">TEA-PSE 原工作</a>与后续评测迭代的 <a href="https://arxiv.org/abs/2303.07704">TEA-PSE 3.0</a> 在网络结构与训练配置上存在差异，不宜混为一谈。ICASSP 2024 的 <a href="https://cmsworkshops.com/ICASSP2024/view_paper.php?PaperNum=3147">CIENet</a>（<a href="https://arxiv.org/abs/2402.17146">作者预印本</a>）则将注册语音与混合语音的时频表示送入跨注意力模块，逐帧计算随时间变化的目标关联权重，而非只把注册语音压成单一静态嵌入后拼接。</p>
-<p>SonicSieve（CHI 2026，见<a href="https://www.witechlab.com/sonicsieve.html">项目主页</a>与<a href="https://arxiv.org/abs/2504.10793v3">作者论文 v3</a>）展示了另一条物理辅助思路：该方案摒弃依赖特定机型的手机壳体，改为在<strong>低成本有线耳机线控麦克风上附加 3D 打印被动声学微结构</strong>，与手机内置麦组成双麦系统，使神经网络依靠方向相关谱特征提取目标语音，而非由注册声纹指定身份。</p>
-<p>这种能力依赖配套物理微结构与对应训练数据，无法仅靠普通耳机加载纯软件获得。此外，§6.5 介绍的个性化 AEC 虽同样引入目标说话人条件，但多出扬声器回声参考支路与双讲保护目标，训练损失与网络接口仍需单独设计。</p>
-<h3 id="sec-u-652f8c5a21">研究方向四：生成式语音增强与推理加速</h3>
-<p>以 SGMSE+（Richter 等，<em>IEEE/ACM TASLP</em> 2023，<a href="https://github.com/sp-uhh/sgmse">源码仓</a>）和 StoRM（Lemercier 等，<em>IEEE/ACM TASLP</em> 2023，<a href="https://github.com/sp-uhh/storm">源码仓</a>）为代表的生成式增强方法，在复数 STFT 域构建基于随机微分方程（SDE）的扩散先验。StoRM 先用判别式网络给出粗估计，再交由扩散过程细化以减轻采样步数负担；近年流匹配、分布蒸馏与一致性模型也在持续压缩反向采样开销。</p>
-<p>与判别式滤波相比，生成式模型在强噪声下常能改善主观听感，但存在“幻觉”风险——在极低信噪比区间补全出参考语音中并不存在的音素细节，因此评测时需同时考核感知质量、内容一致性与下游 WER。例如，FlowSep（ICASSP 2025，<a href="https://doi.org/10.1109/ICASSP49660.2025.10890129">原论文</a>与<a href="https://github.com/Audio-AGI/FlowSep">源码仓</a>）将整流流用于 VAE 隐空间的文本查询通用音效分离，其单通道隐空间机制与再分发许可边界均不能直接外推至保相多通道语音前端。</p>
-<p>若把生成模型扩展到多通道并与 §5.9 的“时频掩码 + 解析波束”对比，除对齐前瞻帧数、采样步数和算力预算外，还需核查跨通道相位与空间协方差是否自洽。使用开源扩散增强参考脚本时，也应留意默认采样器配置以及入口按波形峰值归一化遇到全零静音帧时的除零边界（实现细节见<a href="research/04_source_reproduction.html#appendix-b-reproduction">源码复现研究手册</a>）。</p>
-<h3 id="sec-u-f9566375e1">研究方向五：TF-GridNet 与复数谱映射骨干</h3>
-<p>第 8 章的解析盲源分离依靠源信号统计独立性与线性卷积混合模型；TF-GridNet（<a href="https://arxiv.org/abs/2211.12433">期刊版预印本</a>）则直接在复数短时频谱域做端到端映射，把混合频谱的实部与虚部拼作输入特征，直接回归各目标源的复数频谱再经逆 STFT 还原波形。每个基本模块依次沿帧内频率轴、子带内时间轴与全频带跨帧自注意力交换上下文，“时频网格（Grid）”之名即源于此。</p>
-<p>阅读与对比时应区分两个版本：Wang 等在 <a href="https://doi.org/10.1109/ICASSP49357.2023.10094992">ICASSP 2023 会议版</a>中聚焦无混响单通道分离，在 <a href="https://doi.org/10.1109/TASLP.2023.3304482"><em>IEEE/ACM TASLP</em> 2023 期刊版</a>中扩展到带噪、混响与多通道联合增强分离。对比前应锁定版本、通道数、源数与 STFT 参数；在 <a href="https://github.com/espnet/espnet">ESPnet 源码仓</a>的 <code>TFGridNet</code> 分离器中，还需核对方差归一化开关，避免把不同口径的 SI-SDRi 混排比较。</p>
-<p>沿同一复数谱双路径范式继续演进，<strong>TF-Locoformer</strong>（Saijo 等，MERL，<a href="https://arxiv.org/abs/2408.03440">IWAENC 2024</a>）用多头自注意力与卷积前馈模块替代双向 LSTM，构造出不含循环层的时频分离骨干，兼顾高并行度与局部—全局上下文建模（静态结构与复谱接口核查见<a href="research/02_aec_wpe_separation.html#tflocoformer">语音分离研究手册的 TF-Locoformer 专题</a>）。</p>
-<h3 id="sec-u-2b8cb2d1b5">研究方向六：几何无关前端的期刊研究</h3>
-<p>Kamo 等在 <em>Computer Speech &amp; Language</em> 95:101820（2026，<a href="https://www.sciencedirect.com/science/article/pii/S0885230825000452">期刊页</a>与<a href="https://arxiv.org/html/2502.09859v2">作者全文</a>）中梳理了一套面向真实会议的几何无关多说话人远场识别流水线。系统并非由单个端到端分离掩码包办一切：前端先做局部日志并由初步 GSS 输出提取声纹嵌入，再经跨块全局聚类确定说话人数，最后由目标说话人语音活动检测（TS-VAD，详见<a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>）精细修正每人的发声区间。</p>
-<p>在多通道增强环节，系统先按空间协方差主特征值（EV）与早晚混响能量比（$C_{50}$）筛选通道，再串联 WPE 去混响、GSS 分离与空间预测多通道维纳滤波（SP-MWF），并按估计输出信噪比挑出参考通道、施加盲解析归一化（BAN）送入识别后端。此处“几何无关”指不依赖预设阵列三维坐标，但仍要求参与融合的通道同步对齐，并不能自动免疫跨设备时钟漂移或剧烈声学域失配。</p>
-<h3 id="sec-u-10eb2b38cb">研究方向七：CHiME-9 与大模型后端</h3>
-<p><a href="https://www.chimechallenge.org/challenges/chime9/index">CHiME-9 官方任务页</a>设置了两项输入模态与优化目标截然不同的赛道：MCoRec 利用房间中央的 360° 全景音视频，要求转写多人对话并聚类出会话群组；ECHI 面向助听场景，要求以流式因果方式增强对话对象语音，<a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">官方规则</a>规定算法总延迟不超过 20 ms。两项赛道得分不宜合并为同一张语音增强榜单。</p>
-<p>围绕多人重叠语音中“只转写指定说话人”的任务，DiCoW（Polok 等，<em>CSL</em> 2026，<a href="https://doi.org/10.1016/j.csl.2025.101841">DOI</a>）直接把日志给出的时序活动标签注入 Whisper 模型，端到端输出目标说话人文本，跳过了“先分离波形、再送常规识别器”的中间环节（与级联链路及 SOT 的对比见<a href="15_target-extraction-diarization.html#sec-15-7">§15.7</a>）。</p>
-<p>查阅 <a href="https://github.com/BUTSpeechFIT/DiCoW">DiCoW 演示仓</a>与独立维护的<a href="https://github.com/BUTSpeechFIT/TS-ASR-Whisper">训练推理仓 <code>TS-ASR-Whisper</code></a>时需区分版本入口：锁定版本中演示脚本分别调用了 DiCoW v1 与 v2（均配合 Pyannote 3.1），而后续分支新增的 DiariZen 依赖并非早期提交前提（锁定提交见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）。</p>
-<p>同时须分开核查代码与权重许可：源码采用 Apache-2.0，<a href="https://huggingface.co/BUT-FIT/DiCoW_v1">DiCoW v1</a>/<a href="https://huggingface.co/BUT-FIT/DiCoW_v2">v2 权重</a>采用 CC BY 4.0，<a href="https://github.com/BUTSpeechFIT/DiariZen/blob/main/MODEL_LICENSE">DiariZen 权重</a>为非商用 CC BY-NC 4.0，<a href="https://huggingface.co/pyannote/speaker-diarization-3.1">Pyannote 3.1</a>设有门控申请。实验对比应固定日志来源、切片与文本规范化规则，并留意离线转写架构不能直接充当 ECHI 的 20 ms 流式助听基线。</p>
-<h3 id="sec-u-0a5abcc280">研究方向八：扩散先验用于无监督盲分离</h3>
-<p>ArrayDPS（Xu 等，ICML 2025，<a href="https://proceedings.mlr.press/v267/xu25f.html">PMLR 267 正式论文</a>）探索了无阵列几何、无 RIR 先验且无成对干净标签的多通道盲源分离。不同于 AuxIVA 仅凭统计独立性迭代解混，ArrayDPS 借助预训练单说话人扩散先验做后验采样，在每步反向去噪中联合估计相对房间冲激响应（Relative RIR）以计算重构似然梯度。该框架仍要求已知说话人数、通道同步、线性卷积混合，且先验覆盖测试声学域。</p>
-<p>阅读原文 §2 需注意目标定义：模型恢复的是参考麦处各说话人的<strong>混响源图像（reverberant source image）</strong>，而非消去混响的干声，评测参考须按同一参考阵元对齐。开展最小复现时，可对照<a href="https://github.com/ArrayDPS/ArrayDPS">作者公开仓</a>中的 SMS-WSJ 双说话人、3 通道、8 kHz 与 400 步采样配方，与 IVA 初始化同口径对比，并记录耗时、种子与峰值显存（官方说明显存需求超 7 GB，定位于离线研究而非低延迟流式部署）。</p>
-<p>复现时还需留意两处论文与开源实现的口径差异：其一，论文正文中的前向卷积投影（FCP）采用 512 点 FFT、64 点帧移，而公开实现默认采用 512 点窗长、128 点帧移；其二，内部后验采样本身不读取干净真值，但外层评测流程会借参考真值计算 SDR 以作早停或重跑诊断，这一离线辅助逻辑在无参考真实部署中无法沿用。</p>
-<p>此外，原文 §4.2 区分了五次独立采样得分的均值/标准差（Mean，非波形平均）、借真值选最高分的诊断上界（Max），以及仅凭混合重构似然选样的无监督准则（ML），引用数据时需分清口径（静态参数与契约核查见<a href="research/02_aec_wpe_separation.html">语音分离研究手册</a>）。</p>
-<h3 id="sec-u-abc168e214">研究方向九：全双工语音大模型（Audio-LLM / Speech-to-Speech）与空间听觉大模型（Spatial-LLM）时代的前端定位</h3>
-<p>语音大模型已有不同的输入输出形式。<a href="https://kyutai.org/assets/pdfs/Moshi.pdf">Moshi</a> 同时建模用户与系统语音流，用于全双工语音对话；<a href="https://qwenlm.github.io/blog/qwen2-audio/">Qwen2-Audio</a> 接收音频与文本，生成文本回答。BAT、Spatial-AST 等模型则进一步研究双耳与空间声场理解。做前端处理时，先看后端需要听清哪些声音、保留哪些空间线索。</p>
 <ul>
-<li><strong>播放参考、阵列与采样时钟</strong>：免提设备的麦克风同时收到近端说话声和扬声器回声，只看混合波形无法唯一拆解两路信号。线性 AEC 用数字播放参考估计回声路径并相减（见<a href="06_aec.html#sec-6-1">第 6 章</a>）；波前曲率和多麦活动证据可区分近处主讲人与同向远声源（<a href="15_target-extraction-diarization.html#sec-15-3">§15.3～§15.4</a>）；合并多设备录音前应校正时差与采样率偏移（见<a href="10_engineering-practice.html#sec-10-2">§10.2</a>）。</li>
-<li><strong>按后端任务比较前端输出</strong>：<a href="https://kyutai.org/assets/pdfs/Moshi.pdf#page=10">Mimi</a>、<a href="https://arxiv.org/abs/2210.13438">EnCodec</a> 和 <a href="https://arxiv.org/abs/2306.06546">DAC</a> 都把音频编码为离散词元，前端谱形或相位改动会影响编码结果。可在同批录音上对照基本前端、加后滤波与观测加回版本（<a href="10_engineering-practice.html#sec-10-3-1">§10.3.1</a>），按后端任务核查 WER、打断开头或方位判断；若并行传入 DOA 轨迹与发言时段，应注明时钟基准。</li>
+<li><strong>干什么用</strong>：把大规模预训练语音识别模型（如 Whisper、WavLM）接在经典导引源分离（GSS）与统计波束之后，兼顾强语言先验与前端空间抗混响能力（参见 <a href="https://arxiv.org/abs/2507.18161">CHiME-7/8 综述，arXiv:2507.18161</a>）。</li>
+<li><strong>对应哪章</strong>：衔接 <a href="05_beamforming.html#sec-5-9">§5.9</a> 掩码统计波束与 <a href="08_speech-separation.html#sec-8-4">§8.4</a> 导引源分离。</li>
+<li><strong>适用前提</strong>：评测表明大模型后端与物理前端互补而非互相替代；对比不同系统时需固定识别解码器、日志来源与文本规范化规则。</li>
+</ul>
+<h3 id="sec-u-c7dafdd43e">研究方向二：阵列无关系统</h3>
+<ul>
+<li><strong>干什么用</strong>：在阵元数、摆放拓扑和硬件未知的跨设备会议录音上，统一完成说话人日志、多通道增强与远场识别（见 Cornell 等 <a href="https://www.isca-archive.org/chime_2024/cornell24_chime.pdf">CHiME-8 DASR 任务报告</a>及 ESPnet / NeMo 官方基线）。</li>
+<li><strong>对应哪章</strong>：衔接 <a href="08_speech-separation.html#sec-8-6">§8.6</a> 连续分离与 <a href="11_selection-guide.html#sec-11-4">§11.4</a> 跨场景选型。</li>
+<li><strong>适用前提</strong>：该报告重在定义跨设备任务与两条参考基线，跨硬件泛化力受训练语料覆盖、时钟同步状态与官方评分脚本共同约束。</li>
+</ul>
+<h3 id="sec-u-3cf63cbc55">研究方向三：目标说话人提取</h3>
+<ul>
+<li><strong>干什么用</strong>：借助预注册声纹、视觉口型或空间方向提示，从多人混音中仅提取指定目标语音；代表架构包括 <a href="https://doi.org/10.1109/ICASSP43922.2022.9747765">TEA-PSE</a> / <a href="https://arxiv.org/abs/2303.07704">3.0</a>、跨注意力逐帧关联的 <a href="https://arxiv.org/abs/2402.17146">CIENet</a>，以及在有线耳机线控麦加装 3D 打印被动微结构的 <a href="https://arxiv.org/abs/2504.10793v3">SonicSieve</a>（CHI 2026）。</li>
+<li><strong>对应哪章</strong>：FiLM 调制、目标沉默双态损失与近场距离气泡推导见<a href="15_target-extraction-diarization.html#sec-15-1">专题Ⅳ §15.1～§15.3</a>；引入回声参考的个性化 AEC 见 <a href="06_aec.html#sec-6-5">§6.5</a>。</li>
+<li><strong>适用前提</strong>：跨版本网络结构不可混谈；依赖被动微结构的方向提取需要对应物理壳体与匹配训练数据，无法靠纯软件在普通耳机上复现。</li>
+</ul>
+<h3 id="sec-u-652f8c5a21">研究方向四：生成式语音增强与推理加速</h3>
+<ul>
+<li><strong>干什么用</strong>：在复数 STFT 或隐空间用扩散、随机微分方程（SDE）或流匹配先验采样重建人声，改善极低信噪比下的听感自然度；代表作有 <a href="https://github.com/sp-uhh/sgmse">SGMSE+</a>、判别粗估加扩散细化的 <a href="https://github.com/sp-uhh/storm">StoRM</a>（<em>IEEE/ACM TASLP</em> 2023）与文本查询流匹配 <a href="https://doi.org/10.1109/ICASSP49660.2025.10890129">FlowSep</a>（ICASSP 2025）。</li>
+<li><strong>对应哪章</strong>：与 <a href="05_beamforming.html#sec-5-9">§5.9</a> 解析波束和 <a href="10_engineering-practice.html#sec-10-5">§10.5</a> 评测指标对照。</li>
+<li><strong>适用前提</strong>：极低信噪比下存在“音素幻觉”风险，评测须同时查内容一致性与下游 WER；多通道扩展需核对采样步数、前瞻延迟与跨麦相位自洽，参考脚本采样器及静音归一化细节见<a href="research/04_source_reproduction.html#appendix-b-reproduction">源码复现手册</a>。</li>
+</ul>
+<h3 id="sec-u-f9566375e1">研究方向五：TF-GridNet 与复数谱映射骨干</h3>
+<ul>
+<li><strong>干什么用</strong>：在复 STFT 域直接回归各目标源的实部与虚部频谱，借频轴、时轴与全频带自注意力交替建模突破线性盲分离瓶颈；代表作为 <a href="https://doi.org/10.1109/TASLP.2023.3304482">TF-GridNet</a>（ICASSP / <em>TASLP</em> 2023）与去掉循环层、改用卷积前馈的 <a href="https://arxiv.org/abs/2408.03440">TF-Locoformer</a>（IWAENC 2024）。</li>
+<li><strong>对应哪章</strong>：衔接 <a href="08_speech-separation.html#sec-8-3">§8.3</a> 卷积混合模型与 <a href="08_speech-separation.html#sec-8-6">§8.6</a> 神经多通道分离。</li>
+<li><strong>适用前提</strong>：对比前须区分单通道无混响会议版与多通道带噪混响期刊版，并锁定通道数、STFT 窗移与方差归一化开关；结构与复谱契约核查见<a href="research/02_aec_wpe_separation.html#tflocoformer">语音分离研究手册</a>。</li>
+</ul>
+<h3 id="sec-u-2b8cb2d1b5">研究方向六：几何无关前端的期刊研究</h3>
+<ul>
+<li><strong>干什么用</strong>：面向缺少预设阵元三维坐标的真实长会议，串联局部日志、全局声纹聚类与目标说话人活动检测（TS-VAD），再以主特征值（EV）和 $C_{50}$ 选麦并级联 WPE、GSS 与空间预测多通道维纳滤波（Kamo 等，<a href="https://arxiv.org/html/2502.09859v2"><em>CSL</em> 2026</a>）。</li>
+<li><strong>对应哪章</strong>：融合 <a href="07_wpe-dereverberation.html#sec-7-3">§7.3</a> 多通道 WPE、<a href="08_speech-separation.html#sec-8-4">§8.4</a> GSS 与 <a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a> TS-VAD。</li>
+<li><strong>适用前提</strong>：“几何无关”只免除了预先标定三维坐标，仍要求参与融合的通道采样时钟同步，并不能自动免疫跨设备时钟漂移或剧烈声学域失配。</li>
+</ul>
+<h3 id="sec-u-10eb2b38cb">研究方向七：CHiME-9 与大模型后端</h3>
+<ul>
+<li><strong>干什么用</strong>：<a href="https://www.chimechallenge.org/challenges/chime9/index">CHiME-9</a> 的 MCoRec 面向全景多会话转写，ECHI 面向 $20\ \mathrm{ms}$ 以内低延迟流式助听；代表模型 <a href="https://doi.org/10.1016/j.csl.2025.101841">DiCoW</a>（<em>CSL</em> 2026）直接把日志活动掩码注入 Whisper 编码器端到端输出目标说话人文本，跳过中间波形分离。</li>
+<li><strong>对应哪章</strong>：流式低延迟助听衔接<a href="14_spatial-wearable-arrays.html#sec-14-7">专题Ⅲ §14.7</a>，条件转写与级联链路对比见<a href="15_target-extraction-diarization.html#sec-15-7">专题Ⅳ §15.7</a>。</li>
+<li><strong>适用前提</strong>：两项赛事延迟与模态口径不同，榜单不可混排；DiCoW 属离线转写架构，不能充当 $20\ \mathrm{ms}$ 助听前端，其多版本分支入口与代码/权重分层许可详见<a href="research/04_source_reproduction.html#appendix-b-reproduction">源码复现手册</a>。</li>
+</ul>
+<h3 id="sec-u-0a5abcc280">研究方向八：扩散先验用于无监督盲分离</h3>
+<ul>
+<li><strong>干什么用</strong>：在既无阵列几何也无成对干净训练标签的条件下，利用预训练单说话人扩散先验执行后验采样，并同步估计相对房间冲激响应完成多麦盲分离（<a href="https://proceedings.mlr.press/v267/xu25f.html">ArrayDPS</a>，ICML 2025）。</li>
+<li><strong>对应哪章</strong>：直接对照 <a href="08_speech-separation.html#sec-8-3">§8.3</a> AuxIVA 独立向量分析。</li>
+<li><strong>适用前提</strong>：输出目标为参考麦处的混响源像而非干声，仍要求已知说话人数、通道同步与线性混合，且显存与 400 步采样开销仅适于离线研究；开源实现的帧移差异与评测准则（Mean / Max / ML）核查见<a href="research/02_aec_wpe_separation.html">语音分离研究手册</a>。</li>
+</ul>
+<h3 id="sec-u-abc168e214">研究方向九：全双工语音大模型（Audio-LLM / Speech-to-Speech）与空间听觉大模型（Spatial-LLM）时代的前端定位</h3>
+<ul>
+<li><strong>干什么用</strong>：为全双工语音对话模型（如 <a href="https://kyutai.org/assets/pdfs/Moshi.pdf">Moshi</a>）、多模态音频理解模型（如 <a href="https://qwenlm.github.io/blog/qwen2-audio/">Qwen2-Audio</a>）及离散音频编解码器（<a href="https://kyutai.org/assets/pdfs/Moshi.pdf#page=10">Mimi</a>、<a href="https://arxiv.org/abs/2210.13438">EnCodec</a>、<a href="https://arxiv.org/abs/2306.06546">DAC</a>）提供干净、低失真且保留必要空间线索的前端输入。</li>
+<li><strong>对应哪章</strong>：线性回声消除见<a href="06_aec.html#sec-6-1">第 6 章</a>，时钟校准与观测加回见 <a href="10_engineering-practice.html#sec-10-2">§10.2～§10.3</a>，近场分辨见 <a href="15_target-extraction-diarization.html#sec-15-3">§15.3～§15.4</a>。</li>
+<li><strong>适用前提</strong>：免提场景单靠混合波形无法唯一拆解扬声器回声，仍需接入数字播放参考做线性 AEC；前端谱形或相位改动会改变离散词元序列，应在同批录音上对照观测加回版本核查 WER、打断起音与空间方位。</li>
 </ul>
 <span id="sec-u-b74f82c81d" class="anchor-alias" aria-hidden="true"></span><span id="sec-13-3-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36ad23ae3f">专题：神经网络前端的泛化失配与四类对策</h3>
-<p>在实验室固定阵列和仿真房间里调优的神经网络前端，迁移到陌生阵型、真实混响或新下游任务时性能常明显滑坡，称为<strong>泛化失配</strong>。下面从三类失配来源与四类工程对策加以拆解。</p>
-<p><strong>三类典型失配来源</strong>：</p>
+<p>实验室固定阵列与仿真房间里调优的神经前端，迁移到陌生阵型、真实混响或新后端时常出现性能滑坡，即<strong>泛化失配</strong>。其根源集中在三类变化：</p>
 <ol>
-<li><strong>阵列物理失配</strong>：部署设备的阵元排布、通道数、幅相一致性或采样时钟与训练集不一致。若输入层隐式绑定了固定通道序与特定基线相位差，更换外壳或间距后空间特征即失效，直接回归权重的全神经波束对此尤为敏感（见 §5.9）。</li>
-<li><strong>声学环境失配</strong>：测试房间的混响衰减、非平稳噪声结构或拾音距离超出训练分布。掩码估计的漏检与误判会直接污染目标与干扰协方差矩阵，拉低后端 MVDR 的空间抑制比。</li>
-<li><strong>任务与数据域失配</strong>：仿真训练集忽略阵元位置公差、外壳衍射与频响起伏，测试语种或口音迁移，或把面向人耳听感优化的增强网络直接串在 ASR 前端（生成式前端还需防范低信噪比音素篡改）。</li>
+<li><strong>阵列物理失配</strong>：阵元几何、通道数、幅相公差或时钟同步与训练集不一致，使依赖固定通道序的权重网络失效（见 §5.9）。</li>
+<li><strong>声学环境失配</strong>：真实房间混响尾长、非平稳噪声或拾音距离超出训练分布，掩码误差污染空间协方差并削弱 MVDR 抑制。</li>
+<li><strong>任务与数据域失配</strong>：仿真忽略外壳衍射与频响起伏，或面向听感训练的增强网络直接串接 ASR 前端引入音素失真。</li>
 </ol>
-<p><strong>四类缓解对策</strong>：</p>
-<ol>
-<li><strong>多样化数据增广与微调</strong>：训练期混合多种阵列拓扑、房间尺寸、混响时间与真实噪声，再配合少量目标硬件实录做域自适应，核心是拓宽跨通道幅相流形分布。</li>
-<li><strong>解耦中间表示与解析滤波</strong>：让网络估计对绝对坐标不敏感的中间统计量（掩码、协方差或活动后验），再把空间滤波交还给解析算法。例如 MVDR 严格满足无失真约束，GSS 借助活动先验稳定空间聚类后再波束提取（详见 §5.9 与 §8.4）；中间表示本身的跨阵列泛化度仍须实测检验。</li>
-<li><strong>面向对称性的结构与训练正则</strong>：训练中随机丢弃通道、打乱通道次序并微扰阵元坐标，同时在架构层面保证通道维度的置换不变性或置换等变性。</li>
-<li><strong>部署期标定与置信度回退</strong>：上机前完成通道幅相校准，运行期结合信噪比、掩码熵或协方差条件数评估风险，置信度不足或算力受限时平滑回退至解析波束基线。</li>
-</ol>
-<p><strong>阵列无关前端的通用积木：TAC 与 VarArray</strong>。跨设备系统常先用共享权重提取单通道时频特征，再经跨通道池化或自注意力聚合全局上下文。代表模块变换—平均—拼接（TAC，Yi Luo 等，<a href="https://arxiv.org/html/1910.14104v3">ICASSP 2020 §2.1</a>）对共享变换后的特征做跨通道算术平均，再拼回各通道特征：算术平均满足<strong>置换不变性</strong>，拼回后的逐通道输出则满足<strong>置换等变性</strong>。</p>
-<p>需要留心的是，“支持任意通道数接入”不等于“增减麦克风后输出数值恒定”——哪怕只把第 1 路原样复制一份接入，它在跨通道均值中的权重也会从 $1/M$ 变为 $2/(M+1)$，从而改变全部通道输出（标量手算见 <a href="#e17-09">E17-09</a>）。</p>
-<p>VarArray（Takuya Yoshioka 等，<a href="https://doi.org/10.1109/ICASSP43922.2022.9746876">ICASSP 2022</a>）将 TAC 跨通道交互、Conformer 序列建模与通道间相位差（IPD）结合，用于几何无关连续语音分离并在 AMI 语料上验证了 sa-WER。复现此类复合系统时，建议先画完整数据流框图，标清哪些模块依赖训练分布、哪些执行通道聚合、哪些施加了解析约束。</p>
+<p>工程上通常组合四类对策缓解：第一，<strong>多拓扑增广与少量目标硬件微调</strong>，拓宽跨通道幅相分布；第二，<strong>解耦中间统计与解析波束</strong>，让网络预测掩码或活动度，由 MVDR / GSS 执行可解释空间滤波（见 §5.9、§8.4）；第三，<strong>置换对称架构与随机丢通道正则</strong>，在结构上适配变麦数输入；第四，<strong>上机标定与置信度回退</strong>，低信噪比或协方差病态时平滑切回稳健解析波束。</p>
+<p>跨设备神经前端的经典积木是<strong>变换—平均—拼接（TAC）</strong>（Luo 等，<a href="https://arxiv.org/html/1910.14104v3">ICASSP 2020</a>）及其与 Conformer 结合的 <strong>VarArray</strong>（Yoshioka 等，<a href="https://doi.org/10.1109/ICASSP43922.2022.9746876">ICASSP 2022</a>）。TAC 的跨通道均值满足<strong>置换不变性</strong>，拼回后的逐通道输出满足<strong>置换等变性</strong>；但支持变麦数不等于增减通道后数值恒定——哪怕只复制一路通道，也会改写全局均值权重并改变全部输出（手算与补零掩码陷阱见 <a href="#e17-09">E17-09</a>）。</p>
 <span id="sec-13-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-4">17.4 常见问题与调试指南</h2>
-<p>工程联调与算法复现中常遇到“跑通了代码，输出指标或听感却异常”的情况。下面先按“典型现象 → 优先排查顺序”列出基础链路与硬件流式采集最常见的十二类问题，再用一张扩展速查表覆盖去混响、分离、追踪、声学成像、分布式阵列、空间可穿戴以及条件目标提取与多人日志的排错要点。</p>
+<p>工程联调中常遇到“代码跑通无报错，听感或指标却全面退化”。面对级联多麦链路，最有效的纪律是<strong>上游优先排障</strong>：先核查硬件削波、极性与时钟同步，再逐级向下排查 AEC、WPE、DOA 与波束参数，因为下游算子无法挽救上游已经造成的物理失真。</p>
+<p>下面用 <a href="#e17-13">E17-13</a> 中的免提全链路能量账直观说明为何不能颠倒顺序（完整推导见章末 <a href="#e17-13">E17-13</a>）：设参考麦目标语音功率 $P_{\mathrm{tar}}=1.0$，初始总干扰 $P_{\mathrm{dist}}^{(0)}=10.51$，其中远端回声独占 $10.0$（占 $95.15\%$）、晚期混响 $0.50$、传感器底噪 $0.01$，基准信干噪比 $\mathrm{SINR}=-10.22\ \mathrm{dB}$。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（排障路径 / 残余回声）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">排障路径</th>
+<th scope="col" style="text-align: right;">残余回声</th>
+<th scope="col" style="text-align: right;">残余混响</th>
+<th scope="col" style="text-align: right;">底噪</th>
+<th scope="col" style="text-align: right;">输出 SINR（dB）</th>
+<th scope="col">关键诊断启示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始单麦输入</td>
+<td style="text-align: right;">10.0000</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.0100</td>
+<td style="text-align: right;">−10.22</td>
+<td>远端回声占总干扰 $95.15\%$</td>
+</tr>
+<tr>
+<td>错误：跳过 AEC，仅调 WPE + 双麦波束</td>
+<td style="text-align: right;">10.0000</td>
+<td style="text-align: right;">0.0500</td>
+<td style="text-align: right;">0.0050</td>
+<td style="text-align: right;">−10.02</td>
+<td>混响压至 $1/10$，总 SINR 仅涨 $0.19\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>正确第 1 级：先修好 20 dB 线性 AEC</td>
+<td style="text-align: right;">0.1000</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.0100</td>
+<td style="text-align: right;">+2.15</td>
+<td>单步跃升 $+12.36\ \mathrm{dB}$，混响转为主矛盾</td>
+</tr>
+<tr>
+<td>正确第 2～3 级：再串 MIMO-WPE + 四麦 MVDR</td>
+<td style="text-align: right;">0.0250</td>
+<td style="text-align: right;">0.0250</td>
+<td style="text-align: right;">0.0025</td>
+<td style="text-align: right;">+12.80</td>
+<td>较错误路径净高 <strong>$22.82\ \mathrm{dB}$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>顺着这条能量账本，图 178 将麦克风阵列系统的排障流程固化为全书统一的<strong>六级上游优先决策树</strong>：</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig178_upstream_first_troubleshooting.png"><img alt="图178 麦克风阵列系统六级上游优先排障决策树" src="../figures/fig178_upstream_first_troubleshooting.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>读图 178 时按“<strong>从上到下逐关过筛，遇红箭头立刻横跳处置</strong>”两步操作：左侧 01～06 六个圆角方框为主干诊断关卡，每个框内标出了本关必查的物理量或日志指标；只有确认当前关通过（沿绿色“正常 ↓”箭头下行），才进入下一级算法模块；一旦异常，立刻按右侧对应红箭头指向的处置动作闭环修复后再复测。</p>
+<p>下面按图 178 的六级顺位展开十二类高频故障的定位与修复细则：</p>
+<p><strong>第 1 级 · 硬件 / ADC 削波、极性反相与声学密封</strong></p>
 <ol>
-<li>
-<p><strong>MUSIC 没有峰 / 峰位置不稳定</strong> → 先核查样本协方差矩阵的秩与二范数条件数。若直接用 $L$ 个 $M$ 维频域快拍计算未中心化二阶矩，矩阵秩至多为 $L$，因此 $L\lt M$ 时必然奇异；若先减去样本均值，中心化后的 $L$ 个向量满足零和约束，矩阵秩至多为 $\min(M,L-1)$，故 $L\le M$ 时必然奇异。即便快拍数越过了这一代数下界，快拍过少仍会导致特征子空间剧烈抖动。</p>
-<p>再检查源数 $K$ 的设定与噪声子空间特征值台阶是否清晰可分，最后排查直达声与强墙面反射是否高度相干。需要留意，前后向或子阵空间平滑仅适用于具备平移不变重叠子阵的规则几何（如均匀线阵），且会折损有效物理孔径，并非所有混响场景的通用解药（详见 §2.5、§4.6）。</p>
-</li>
-<li>
-<p><strong>GCC-PHAT 峰位置在离散时延格点间跳变</strong> → 多半是没有做亚采样时延细化，或原始互相关时延网格过粗；另一常见原因是室内强反射径的相关峰压过了直达径（见图 13）。本书图 12 采用 16 倍频域互谱补零插值（而非三点抛物线拟合），工程实现中也可按算力选用时域相关峰插值或频域加权相位斜率拟合（详见 §4.2）。</p>
-</li>
-<li>
-<p><strong>波束形成后目标语音反而失真</strong> → 优先核查目标波达方向（DOA）、相对传递函数（RTF）与通道幅相标定是否自洽，再重点排查空间协方差矩阵里是否混入了目标语音成分（目标相消）。</p>
-<p>噪声协方差既可由确认无目标语音的纯噪声帧统计，也可借助时频掩码加权估计；核心原则是在保留充足有效快拍与避免目标能量泄漏之间取得平衡。在强混响室内，还应核实无失真约束对象是否需从自由场平面波导向矢量切换为包含早期反射的 RTF（详见 §5.4、§5.9）。</p>
-</li>
-<li>
-<p><strong>超指向输出噪声很大</strong> → 重点检查白噪声增益（WNG）、弥散噪声相干矩阵的条件数、麦克风通道幅相一致性及阵列流形误差。工程上并不存在一个放之四海皆准的“容许失配 dB 常数”，而应根据目标 WNG 下限、最高工作频率与实测波束方向图反推允许公差，并通过对角加载或显式 WNG 不等式约束控制低频病态放大（详见 §5.3、§5.4）。</p>
-</li>
-<li>
-<p><strong>AEC 残余回声较大</strong> → 按信号流依次排查数字参考信号取点是否遗漏了系统音效或后处理、参考路与采集路的块固定延迟是否对齐、微型扬声器是否发生饱和削波，以及自适应滤波器抽头长度是否覆盖了主要早期回声路径。参考时延失配是常见诱因之一，但不能未经核查就假定所有残余回声都源于时延错位。</p>
-<p>若线性路径已收敛而听感上仍残留与远端播放强相关的谐波或互调失真，再进一步评估<a href="06_aec.html#sec-6-5">非线性残余抑制（RES/NLP）的工作点权衡</a>或<a href="06_aec.html#sec-6-5">神经辅助/学习型 AEC</a>；WebRTC AEC3 的工程抑制架构可对照 <a href="06_aec.html#sec-6-8">§6.8</a> 排查。</p>
-</li>
-<li>
-<p><strong>SRP-PHAT 出现镜像假峰</strong> → 出现对称双峰或多峰时，应先区分以下三类物理根源，不要一律归咎于阵元间距过大：</p>
-<ul>
-<li>几何不可辨识：均匀线阵天然存在前后对称或三维锥面等时延歧义，平面阵则存在上下半球镜像歧义；单纯拓宽信号频带无法消除几何上完全相同的到达时间差（TDOA），详见 §3.1。</li>
-<li>空间混叠：联立检查最高分析频率、阵元间距与扫描角域；间距超过半波长将失去全视场无混叠保证，但具体转向角是否落出可见栅瓣仍需定量计算，详见 §2.6 与本章练习 2。</li>
-<li>多径反射：镜面墙体强反射会等效出虚声源相关峰，应结合直达路径遮挡情况、房间几何与搜索边界综合研判。缩小角度搜索区间须有明确的安装先验（如靠墙贴装），不能只为抹掉异常峰而人为裁剪网格。</li>
-</ul>
-</li>
-<li>
-<p><strong>多麦录音各通道逐渐错位</strong> → 先甄别是恒定的初始触发时差、偶发驱动丢帧，还是跨晶振的采样率偏移（SRO）。单机多麦应优先由硬件主时钟统一驱动同步采样；多台独立设备缺乏共享时钟时，必须持续估计相对采样率偏差并做高精度分数延迟重采样。需要注意，PDM 与 TDM 只是数字音频总线传输协议，本身并不能自动消除跨独立设备的晶振漂移（详见 §10.2）。</p>
-</li>
-<li>
-<p><strong>仿真很好、实测很差</strong> → 建议采用控制变量法，在仿真链路中逐项注入阵元位置公差、通道幅相失配、设备外壳散射、麦克风频响起伏、采样时钟漂移与扬声器非线性，定位哪一项非理想因素主导了实测退化。</p>
-<p>位置容差应按最高工作频率所允许的相位误差上限（如 $\pi/12$ 或 $\pi/8$）换算为物理毫米数，不同频段与波束算法并不共用同一个固定毫米阈值。完成幅相与几何标定后，还应在公差包络与多个方位距离点上交叉复测。</p>
-</li>
-<li>
-<p><strong>STFT 逆变换后音量周期起伏</strong> → 先看合成端是否逐样点除以分析窗与合成窗的重叠乘积和。周期 Hann 双窗在 $50\%$ 重叠（$H=N/2$）时，稳态窗积和为 $\tfrac12[1+\cos^2(2\pi n/N)]$，落在 $[0.5,1]$。当 $N$ 可被 $4$ 整除，最小值才恰为 $0.5$，固定增益下的峰谷差约为 $6.02\ \mathrm{dB}$。例如 $N=6$ 时最小值为 $0.625$，峰谷差约为 $4.08\ \mathrm{dB}$。</p>
-<p>用周期平方根 Hann 双窗配合 $H=N/2$，或用周期 Hann 双窗配合整数帧移 $H=N/4$，都可使稳态窗积和恒定。逐点归一化则要核查窗积和是否始终非零，以及开头和结尾是否完全覆盖。见 <a href="00_math-foundations.html#sec-0-2-4">§0.2.4</a> 和 §2.5。</p>
-</li>
-<li>
-<p><strong>MEMS 差分阵 / 超指向波束低频完全失去指向性</strong> → 重点排查整机结构装配中的<strong>硅麦（MEMS）声学密封垫圈是否漏气</strong>。差分阵与低频超指向完全依赖相邻拾音口之间极微小的气压相位差；一旦防尘网或橡胶垫圈密封不严造成机身内腔声学短路串音，两麦低频相位差瞬间被拉平，波束零陷彻底消失且低频自噪声被急剧放大（详见 §5.3、§10.2）。</p>
-</li>
-<li>
-<p><strong>PDM / TDM 数字阵列输出满幅尖啸、直流饱和或声道错位</strong> → 依次排查总线硬件时序与直流偏置：① PDM 麦 <code>L/R</code> 选通脚接反或上下时钟边沿错配，使双路比特流交叉混叠；② TDM 帧同步（<code>FSYNC</code>）极性、字长（16/24/32 bit）或时隙（slot）错位 1 bit 导致符号位误读与满幅爆音；③ 采集首级漏加高通去直流滤波器，引起低频偏置漂移与定点饱和（详见 §10.2）。</p>
-</li>
-<li>
-<p><strong>实时 AEC 在静止房间里突然出现短促回声</strong> → 对照驱动的 <code>xrun</code> 日志、帧计数和队列水位。若一侧丢掉一块音频且后续样本紧排，两路相对延迟可能跳变一个块长；若填零保留原采样时间轴，则先排查暂时失去有效数据造成的自适应异常。参见 <a href="10_engineering-practice.html#sec-10-2-1">§10.2.1</a> 的时间轴跳变例和 <a href="06_aec.html#sec-6-4">§6.4</a> 的回声对齐检查。</p>
-</li>
+<li><strong>PDM / TDM 数字阵列满幅尖啸、直流饱和或声道错位</strong> → 依次排查总线时序与偏置：① PDM 麦 <code>L/R</code> 选通脚接反或上下时钟边沿错配引起双路混叠；② TDM 帧同步（<code>FSYNC</code>）极性、字长（16/24/32 bit）或时隙错位 1 bit 导致符号位翻转爆音；③ 采集首级漏加高通去直流滤波器引起偏置漂移与定点饱和；同步确认峰值留足余量（低于 $-1\ \mathrm{dBFS}$）并核对零滞后麦间互相关极性（详见 §10.2）。</li>
+<li><strong>MEMS 差分阵 / 超指向低频完全失去指向性</strong> → 优先排查整机结构中的<strong>硅麦声学密封垫圈是否漏气</strong>。差分阵与低频超指向依赖相邻拾音口之间微小的气压相位差；一旦防尘网或橡胶垫圈密封不严造成内腔声学短路串音，低频相位差瞬间拉平，波束零陷消失且自噪声剧烈放大（详见 §5.3、§10.2）。</li>
 </ol>
-<p>对于后半部章节涉及的去混响、多源分离、动态追踪以及四篇扩展专题，若调试中遇到输出退化，可按下面这张扩展速查表逐列对照排查：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（模块与任务 / 典型异常现象）" aria-description="可横向滚动"><table>
+<p><strong>第 2 级 · SRO 时钟漂移、驱动丢块与参考时延对齐</strong></p>
+<ol start="3">
+<li><strong>多麦录音各通道逐渐错位</strong> → 先区分恒定初始触发时差、偶发驱动丢帧与跨晶振采样率偏移（SRO）。单机多麦应由同一硬件主时钟统一驱动同步采样；多台无共享时钟设备须持续估计相对采样率偏差并施加分数延迟重采样。PDM 与 TDM 仅是板级串行传输协议，不能自动消除独立设备间的晶振漂移（详见 §10.2）。</li>
+<li><strong>实时 AEC 在静止房间突然出现短促回声</strong> → 对照驱动 <code>xrun</code> 日志、帧计数与队列水位。若一侧丢块后样本紧排，参考与采集的相对延迟会跳变一个块长；若填零维持采样时间轴，则排查短时无效数据造成的自适应异常（见 <a href="10_engineering-practice.html#sec-10-2-1">§10.2.1</a> 与 <a href="06_aec.html#sec-6-4">§6.4</a>）。</li>
+<li><strong>STFT 逆变换后音量周期起伏</strong> → 检查合成端是否逐样点除以分析窗与合成窗的重叠乘积和。周期 Hann 双窗在 $50\%$ 重叠（$H=N/2$）下稳态窗积和落在 $[0.5,1]$，当 $N$ 被 $4$ 整除时固定增益峰谷差约 $6.02\ \mathrm{dB}$；改用周期平方根 Hann 配 $H=N/2$，或周期 Hann 配 $H=N/4$ 即可实现恒定重建（详见 <a href="00_math-foundations.html#sec-0-2-4">§0.2.4</a> 与 §2.5）。</li>
+</ol>
+<p><strong>第 3 级 · AEC 线性收敛与非线性残余</strong></p>
+<ol start="6">
+<li><strong>AEC 残余回声较大或双讲发散</strong> → 按信号流顺序核查：数字参考取点是否漏掉系统音效或后级 EQ、参考与采集块时延是否对齐、扬声器是否发生非线性饱和削波，以及自适应滤波器抽头总长是否覆盖主要回声尾长。若线性段已收敛而残余仍带明显远端谐波失真，再调整<a href="06_aec.html#sec-6-5">非线性残余抑制（RES/NLP）工作点</a>或评估学习型 AEC；WebRTC AEC3 架构排查对照 <a href="06_aec.html#sec-6-8">§6.8</a>。</li>
+</ol>
+<p><strong>第 4 级 · WPE 保护间隔与早反保护</strong></p>
+<ol start="7">
+<li><strong>去混响后直达语音发闷、辅音削弱或静音段底噪突然抬升</strong> → 首先核查预测保护延迟 $\Delta$ 是否过小（例如 $\Delta=1$ 会连带抵消有益早期反射，见图 23 与题 11）；其次核查时变功率估计的正则下界 $\varepsilon$，防止静音帧病态求逆引起首字或暂停段底噪冲高；最后确认帧长、抽头阶数 $K$ 与迭代轮数匹配房间混响尾长（详见 §7.2、§7.3）。</li>
+</ol>
+<p><strong>第 5 级 · DOA、阵元标定与导向失配</strong></p>
+<ol start="8">
+<li><strong>MUSIC 没有峰或峰位剧烈抖动</strong> → 先查样本协方差矩阵秩与二范数条件数：未中心化二阶矩在快拍数 $L\lt M$ 时必然奇异，减均值中心化后在 $L\le M$ 时必然奇异；再核对源数 $K$ 与噪声子空间特征值台阶，并排查强墙面镜面反射与直达声相干。前后向空间平滑仅适用于具备平移不变子阵的规则几何（如 ULA），且会折损孔径（详见 §2.5、§4.6）。</li>
+<li><strong>GCC-PHAT 峰位在离散时延格点间跳变</strong> → 常见原因是缺少亚采样时延细化或互相关网格过粗，也可能是强反射峰压过直达峰（图 13）。图 12 采用 16 倍频域互谱补零插值，工程上可按算力选用时域插值或频域加权相位斜率拟合（详见 §4.2）。</li>
+<li><strong>SRP-PHAT 出现镜像假峰</strong> → 区分三类根源，不要一概归咎于阵元间距过大：① <strong>几何不可辨识</strong>：ULA 存在前后/锥面歧义，平面阵存在上下半球镜像，拓宽带宽无法消除（§3.1）；② <strong>空间混叠</strong>：联立核对最高频率、麦距与转向角，超过半波长后仍需定量验算当前角是否生出可见栅瓣（§2.6 与题 2）；③ <strong>多径反射</strong>：结合墙面几何与遮挡判断虚源峰，仅在具备真实安装先验时才收窄扫描角域。</li>
+<li><strong>仿真很好、实测很差</strong> → 采用控制变量法在仿真中逐项注入阵元位置公差、幅相失配、外壳散射、频响起伏、SRO 与扬声器非线性，定位主导退化项。物理毫米容差应由最高工作频率允许的相位误差上限（如 $\pi/12$ 或 $\pi/8$）反推，并在多方位多距离点复核标定结果。</li>
+</ol>
+<p><strong>第 6 级 · 波束对角加载与后置降噪</strong></p>
+<ol start="12">
+<li><strong>波束输出目标失真或超指向底噪暴涨</strong> → 若目标发闷失真，先查 DOA、相对传递函数（RTF）与幅相标定是否自洽，再排查目标语音是否泄漏进噪声协方差导致目标相消，强混响室内应核查是否需把平面波导向切换为早期反射 RTF（§5.4、§5.9）。若超指向输出底噪很大，重点核查白噪声增益（WNG）与弥散相干矩阵条件数，改用迹相对对角加载 $\alpha_{\mathrm{dl}}$ 或显式 WNG 下限约束，并调优后置谱平滑系数控制音乐噪声（§5.3、§5.4）。</li>
+</ol>
+<p>对于后半部章节涉及的多源分离、动态追踪及四篇扩展专题，按下面这张专题扩展速查表继续定位：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（模块与任务 / 典型异常现象）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">模块与任务</th>
@@ -1007,52 +1051,46 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </thead>
 <tbody>
 <tr>
-<td>WPE 盲去混响</td>
-<td>处理后直达语音发闷、辅音能量受损，或静音段底噪突然抬升</td>
-<td>检查预测延迟 $\Delta$ 是否过小（如 $\Delta=1$ 消除了早期反射，见图 23 与题 11）；排查时变功率分母下界 $\varepsilon$ 防止静音帧病态求逆；核对帧长、抽头数 $K$ 与迭代次数是否匹配混响尾长</td>
-<td>§7.2、§7.3</td>
-</tr>
-<tr>
 <td>语音分离（GSS / CSS / IVA）</td>
-<td>单块内分离尚可，但跨块拼接处说话人串槽、极性反转或音量跳变</td>
-<td>在 CSS 中先后核对块间排列对齐、重叠窗相位极性与幅度尺度（见图 71）；在 AuxIVA 中核查频点间排列对齐；在掩码波束中检查目标泄漏是否污染干扰协方差</td>
+<td>单块内分离尚可，跨块拼接处说话人串槽、极性反转或音量跳变</td>
+<td>CSS 依次查块间排列对齐、重叠窗极性与幅度尺度（图 71）；AuxIVA 查跨频排列对齐；掩码波束查目标泄漏污染干扰协方差</td>
 <td>§8.3～§8.6</td>
 </tr>
 <tr>
 <td>多声源追踪</td>
-<td>轨迹明显滞后于说话人走动、短暂停顿即断轨重分配 ID，或粒子坍缩</td>
-<td>区分关联门控过严与过程噪声过小；核查航迹生命周期是否混用了观测可用龄期与物理状态龄期（图 72）；在粒子滤波中检查 $N_{\mathrm{eff}}$ 重采样触发率与扇区反射边界</td>
+<td>轨迹滞后走动说话人、短暂停顿断轨换 ID 或粒子坍缩</td>
+<td>区分关联门控过严与过程噪声过小；核查航迹龄期是否混用观测可用龄期与物理状态龄期（图 72）；查粒子 $N_{\mathrm{eff}}$ 重采样率与边界反射</td>
 <td>§9.2～§9.4</td>
 </tr>
 <tr>
 <td>声学成像（DAS / DAMAS / CMF）</td>
-<td>常规空间谱主瓣宽大、旁瓣伪峰密集，或反卷积源强和与目标声压级不符</td>
-<td>先绘当前频带下的阵列 PSF 排查分辨率极限；检查强相干反射是否破坏 CSM 不相关源假设；核查对角剥离是否破坏半正定性，并区分逐格峰值与区域积分口径（图 62～64、75）</td>
+<td>空间谱主瓣宽、旁瓣伪峰密或反卷积源强与声压级不符</td>
+<td>先绘频带阵列 PSF 查分辨率极限；查相干反射是否破坏 CSM 独立假设；核查对角剥离半正定性并区分峰值与区域积分（图 62～64、75）</td>
 <td>§12.3～§12.10</td>
 </tr>
 <tr>
 <td>分布式阵列协同增强</td>
-<td>多节点融合信噪比反低于单节点本地波束，或随时间推移出现梳状滤波失真</td>
-<td>首要排查跨节点采样率偏移（SRO）与块起始时差是否破坏跨设备相干性；其次检查无线丢包缺口窗是否混入陈旧统计量；在 DANSE 中确认广播更新后接收端同步重组了缓存权重（图 65～67）</td>
+<td>多节点融合信噪比反低于单节点，或随时间出现梳状失真</td>
+<td>首查跨节点 SRO 与块起始时差破坏相干性；再查无线丢包缺口窗混入陈旧统计量；DANSE 核对广播后缓存权重即时重组（图 65～67）</td>
 <td>§13.5～§13.15</td>
 </tr>
 <tr>
-<td>空间采集与可穿戴阵列（FOA / BSM / 跨模态 / 通透）</td>
-<td>高频球阵全向能量塌陷、眼镜高频音色空洞、助听背景缩进头中、低频风噪暴涨或通透金属声</td>
-<td>核查开球 $\kappa R=\pi$ 零陷；高频切 BSM-MagLS 释放绝对相位；调 BMVDR 混合系数 $\beta$ 恢复双耳相干度；用低频相干度检风噪并切入耳内麦 MVDR 融合；核查通透电声时差（等幅同相下 $100\,\mu\mathrm{s}$ 首个零点不低于 $5\,\mathrm{kHz}$）</td>
+<td>空间采集与可穿戴阵列（FOA / BSM / 抗风 / 通透）</td>
+<td>开球高频塌陷、眼镜高频空洞、背景缩进头中、风噪暴涨或通透金属声</td>
+<td>查开球 $\kappa R=\pi$ 零陷；高频切 BSM-MagLS 放开绝对相位；调 BMVDR 混合系数 $\beta$ 复原双耳相干度；低频相干度检风噪切入耳内麦融合；查通透电声时差（等幅同相 $100\,\mu\mathrm{s}$ 首零点 $\ge 5\,\mathrm{kHz}$）</td>
 <td><a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2～§14.10</a></td>
 </tr>
 <tr>
 <td>条件目标提取与多人日志（TSE / 距离气泡 / TS-VAD / 视听）</td>
-<td>目标沉默漏旁人声、单人擦音发闷、小孔径距离气泡底噪大、DER 卡在 $25\%$ 以上或视听吞词首</td>
-<td>启用式(15-6)双态静音损失；开启式(15-8)零重叠旁路；核验 $r_F=2D^2/\lambda$ 防 $\mathrm{WNG}\propto d^4$ 塌缩；升至多标签 TS-VAD 与式(15-27)排他 GSS 掩码；补偿摄像头滞后 $\Delta t_{\mathrm{av}}$ 并加遮挡回退</td>
+<td>目标沉默漏旁人声、单人擦音发闷、小孔径气泡底噪大、DER 卡在 $25\%$ 以上或视听吞词首</td>
+<td>启用式(15-6)双态静音损失与式(15-8)零重叠旁路；核验 $r_F=2D^2/\lambda$ 防 $\mathrm{WNG}\propto d^4$ 塌缩；升至多标签 TS-VAD 与式(15-27)排他 GSS 掩码；补偿摄像头滞后 $\Delta t_{\mathrm{av}}$ 并加遮挡回退</td>
 <td><a href="15_target-extraction-diarization.html#sec-15-2">§15.2～§15.6</a></td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-13-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-5">17.5 核心公式速查卡</h2>
-<p>下表按章节脉络汇总全书正文及四篇扩展专题的核心阵列公式与物理边界，纯数学恒等式与复矩阵求导集中查<a href="00_math-foundations.html">第 0 章</a>及<a href="16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>。各项严格前提以对应章节正文为准。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（公式 / 含义与关键成立边界）" aria-description="可横向滚动"><table>
+<p>本节<strong>专管声学物理与多麦阵列算法公式速查</strong>，按章节脉络汇总第 1～15 章的核心表达式与成立边界；纯数学恒等式、分贝量纲、复矩阵求导与 NumPy/SciPy 数值陷阱集中归口在<a href="16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>与<a href="00_math-foundations.html">第 0 章</a>，两处各司其职、互不重复。各项完整前提以对应正文为准。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（公式 / 含义与关键成立边界）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">公式</th>
@@ -1265,30 +1303,35 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 <p><strong>单状态格数值手算示例</strong>。将连续状态空间退化为单个离散状态格以便心算验证：设上一帧该格后验强度为 $0.6$，存活概率 $p_S=0.9$ 且状态转移完全留在本格，本帧新生强度 $\gamma_t=0.26$，则预测先验强度为 $D_{t\vert t-1}=0.26+0.9\times0.6=0.8$。</p>
 <p>再设本帧收到单条观测 $Z_t=\{z_1\}$，该格检测概率 $p_D=0.75$、观测似然 $g_t(z_1\mid x)=0.5$，同量纲杂波强度 $\kappa_t(z_1)=0.1$。代入更新式：漏检留存项为 $(1-0.75)\times0.8=0.2$；似然分子为 $0.75\times 0.5\times 0.8=0.3$，分母 $\eta_t(z_1)=0.1+0.3=0.4$，更新项为 $0.3/0.4=0.75$；相加得后验强度 $D_t=0.2+0.75=0.95$。它代表该格后验期望目标数为 $0.95$，不能解读为“观测 $z_1$ 有 $95\%$ 的概率源自真目标”。</p>
 <span id="sec-13-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-6">17.6 思考与练习</h2>
-<p>本节分为两部分：<strong>第一部分（<code>17.6.1</code>～<code>17.6.6</code>）</strong>按章节脉络编排 17 道跨章综合思考、推导与动手实验题（题 1～17），<strong>第二部分（<code>17.6.7</code>～<code>17.6.8</code> 及 <code>E17-03</code>～<code>E17-13</code>）</strong>集中提供 13 道配套脚本的定量核验与反例练习（<code>E17-01</code>～<code>E17-13</code>）。可按下表分层按需练习：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（难度层级 / 推荐题号）" aria-description="可横向滚动"><table>
+<p>本节分为两部分：<strong>第一部分（<code>17.6.1</code>～<code>17.6.6</code>）</strong>按章节脉络编排 17 道跨章综合思考、推导与动手实验题（题 1～17），<strong>第二部分（<code>17.6.7</code>～<code>17.6.8</code> 及 <code>E17-03</code>～<code>E17-13</code>）</strong>集中提供 13 道配套脚本的定量核验与反例练习（<code>E17-01</code>～<code>E17-13</code>）。下表按全书<strong>四关卡学习进度</strong>分组索引，学完对应关卡即可按需刷题：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（对应数学与知识关卡 / 推荐题号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
-<th scope="col">难度层级</th>
+<th scope="col">对应数学与知识关卡</th>
 <th scope="col">推荐题号</th>
-<th scope="col">核心目标与脚本入口</th>
+<th scope="col">核心训练目标</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>基础巩固</strong></td>
-<td>题 1～4、题 10、题 12；<a href="#e17-01">E17-01</a>、<a href="#e17-02">E17-02</a>、<a href="#e17-04">E17-04</a>、<a href="#e17-05">E17-05</a></td>
-<td>概念直觉、基本阵列手算、峰值归一化、分数延迟与单频 SRP 打分</td>
+<td><strong>关卡 1A–1B（基础物理与阵列几何）</strong></td>
+<td>题 1～4；<a href="#e17-01">E17-01</a>、<a href="#e17-02">E17-02</a>、<a href="#e17-04">E17-04</a>、<a href="#e17-05">E17-05</a></td>
+<td>双耳直觉、赛宾混响、阵列孔径、峰值归一化、分数延迟滚降与单频 SRP 打分</td>
 </tr>
 <tr>
-<td><strong>核心推导与动手实验</strong></td>
-<td>题 5～9、题 11、题 13、题 16；<a href="#e17-03">E17-03</a>、<a href="#e17-06">E17-06</a>、<a href="#e17-08">E17-08</a>、<a href="#e17-10">E17-10</a>、<a href="#e17-11">E17-11</a>、<a href="#e17-12">E17-12</a></td>
-<td>定位与波束参数实验、PBFDAF 混叠手算、房间仿真及 DRR/$T_{60}$ 边界（<code>appendix_b_experiments</code>）</td>
+<td><strong>关卡 2A–2B（定位、波束与回声消除）</strong></td>
+<td>题 5～10；<a href="#e17-03">E17-03</a>、<a href="#e17-06">E17-06</a>、<a href="#e17-08">E17-08</a></td>
+<td>GCC/MUSIC 分辨率、MPDR 导向失配加载、PBFDAF 循环混叠、房间截窗与群延迟</td>
 </tr>
 <tr>
-<td><strong>★ 进阶与跨章延伸</strong></td>
-<td>题 14～15、题 17；<a href="#e17-07">E17-07</a>、<a href="#e17-09">E17-09</a>、<a href="#e17-13">E17-13</a></td>
-<td>实时延迟预算、整车选型、公开系统复核、TAC 置换等变与全链路级联排障</td>
+<td><strong>关卡 2C（去混响、分离、追踪与工程落地）</strong></td>
+<td>题 11～16；<a href="#e17-10">E17-10</a>、<a href="#e17-11">E17-11</a>、<a href="#e17-12">E17-12</a>、<a href="#e17-13">E17-13</a></td>
+<td>WPE 保护间隔、PIT/CSS、粒子滤波、实时延迟预算、房间仿真、DRR/$T_{60}$ 边界与全链路排障</td>
+</tr>
+<tr>
+<td><strong>关卡 3（前沿扩展与公开系统审计）</strong></td>
+<td>题 17；<a href="#e17-07">E17-07</a>、<a href="#e17-09">E17-09</a>（专题习题见 <code>E12</code>～<code>E15</code>）</td>
+<td>会议系统架构对照、复现证据分级、TAC 通道等变与变长补零掩码契约</td>
 </tr>
 </tbody>
 </table></div>
@@ -1296,7 +1339,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 <p><strong>适用范围与复现提示</strong>：改写 <code>scripts/</code> 绘图函数做参数对比实验（题 4～6、8、11、13）时，建议把脚本复制到个人实验目录中运行，并将新图、图注及数据输出到独立路径，避免覆盖仓库出版插图或各章基线报告；第 16 题如需重跑房间镜像仿真，请在隔离虚拟环境中安装 <code>pyroomacoustics==0.10.0</code>。正文各章的稳定编号计算题（形如 <code>E01-01</code>）另汇于<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>，建议先纸笔推导再运行对应脚本核对。</p>
 </blockquote>
 <p>动手题对应的绘图入口函数速查如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（函数名 / 绘制内容）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（函数名 / 绘制内容）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">函数名</th>
@@ -1507,13 +1550,13 @@ $$</p>
 \mathrm{DRR}&=10\log_{10}\!\left(
 \frac{E_{\mathrm{direct}}}{E_{\mathrm{reverb}}}\right).
 \end{aligned}\tag{17-2}$$</p>
-<p>当直达声与反射声能量相等时 $\mathrm{DRR}=0$ dB，反射越微弱则 DRR 正值越大。之所以不直接用零阶极短序列后补零去减完整序列，是因为不同序列长度经 <code>pyroomacoustics</code> 内置零相位高通滤波时会产生不一致的边界振铃（锁定版源码细节记于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）。汇总四麦指标时，先按式(17-2)算每麦 dB 值再取中位数，不要与“合并四麦能量再取对数”混用（见 <a href="#e17-04">E17-04</a>）。</p>
+<p>当直达声与反射声能量相等时 $\mathrm{DRR}=0$ dB，反射越微弱则 DRR 正值越大。之所以不直接用零阶极短序列后补零去减完整序列，是因为不同序列长度经 <code>pyroomacoustics</code> 内置零相位高通滤波时会产生不一致的边界振铃（锁定版源码细节记于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">外部源码锁定清单</a>）。汇总四麦指标时，先按式(17-2)算每麦 dB 值再取中位数，不要与“合并四麦能量再取对数”混用（见 <a href="#e17-04">E17-04</a>）。</p>
 <p><strong>混响时间 $T_{20}$ 外推口径</strong>。对每只麦克风的完整 RIR 计算 Schroeder 倒向能量积分曲线（$t=0$ 归一为 $0$ dB），截取首次跌破 $-5$ dB 至 $-25$ dB 衰减段作线性最小二乘拟合。记斜率 $\beta\lt 0$（dB/s），按该斜率下降 $60$ dB 所需的外推混响时间为 $-60/\beta$；其中“20”指拟合衰减区间，$-20/\beta$ 仅是下降 $20$ dB 的历时（截断与底噪边界见 <a href="#e17-12">E17-12</a>）。</p>
 <p>以“固定近左”（距离 $1$ m、方位 $-30^\circ$）第 1 号麦为例验算：直达能量 $E_{\mathrm{direct}}\approx0.96774$、反射能量 $E_{\mathrm{reverb}}\approx0.24448$，式(17-2)给出单麦 $\mathrm{DRR}\approx5.975$ dB，四麦中位数 $5.755\ \mathrm{dB}$；同通道在 $-5$～$-25$ dB 区间斜率 $\beta\approx-109.682$ dB/s，外推混响时间 $-60/(-109.682)\approx0.547$ s（正文展示代表性有效数字）。</p>
 <p><strong>第 16 题：六个位置的汇总结果与图形导读</strong></p>
 <p>基线数据在锁定隔离环境（<code>pyroomacoustics==0.10.0</code>、40 阶镜像、固定 RIR 构建线程数为 2）下生成并归档；固定线程数用于避免 <code>float32</code> 累加顺序随线程分块漂移。<a href="room_audio/RESULTS.json">机器可读结果报告</a>记录了环境参数与源码摘要。</p>
 <p>下表汇报六个源位的汇总指标：$T_{20}$ 法外推混响时间与 DRR 均取四麦中位数，保留三位小数，六个源位 SRP 输出依次为 $[-29,29,-32,32,-40,3]^\circ$，复算差值请读取 JSON 双精度原值：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（声源位置 / 距离 (m)）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（声源位置 / 距离 (m)）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">声源位置</th>
@@ -1582,35 +1625,39 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="本题六个声源位置的房间仿真结果，依次比较 DRR、T20 外推混响时间与 SRP-PHAT 方位绝对误差" src="room_audio/ROOM_RESULTS.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>因该房间仿真图与锁定版本的 <code>pyroomacoustics 0.10.0</code> 音频资产共同封存校验，图面保持原始英文坐标标注，中文图例对照如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（面板位置 / 图面英文标注）" aria-description="可横向滚动"><table>
+<p><img alt="本题六个声源位置的房间仿真 2×2 综合结果图：俯视几何布局、四麦 DRR 中位数、T20 外推混响时间与前 1 秒 SRP-PHAT 方位绝对误差" src="room_audio/ROOM_RESULTS.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>该图与锁定版本的 <code>pyroomacoustics 0.10.0</code> 房间音频资产共同归档，采用 $2\times 2$ 四栏排版并以可读编号 <code>1 Near L</code>～<code>6 Seed 2</code> 依次对应上表六个源位，各栏中英标注对照如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（面板位置 / 图面英文标题）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">面板位置</th>
-<th scope="col">图面英文标注</th>
-<th scope="col">中文含义说明</th>
+<th scope="col">图面英文标题</th>
+<th scope="col">中文含义与读图重点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>上栏</td>
-<td><code>Median microphone DRR (dB)</code></td>
-<td>四只麦克风直达混响比（DRR）的中位数（dB）</td>
+<td>左上 <code>(a)</code></td>
+<td><code>Top-Down Sound-Field Geometry (1:1 Scale)</code></td>
+<td>$12\times 10\ \mathrm{m}$ 房间（$z=3.0\ \mathrm{m}$）等比例俯视图，中心为 4 麦正方形阵，标注 $r=1.0/2.5\ \mathrm{m}$ 距离弧与 1～6 号声源</td>
 </tr>
 <tr>
-<td>中栏</td>
-<td><code>T20-method RT (s)</code> / <code>0.6 s design target</code></td>
-<td>$T_{20}$ 法外推混响时间（s），红色虚线标出建模目标 <code>0.6 s</code></td>
+<td>右上 <code>(b)</code></td>
+<td><code>Direct-to-Reverberant Ratio (with 4-Mic Range)</code></td>
+<td>四麦 DRR 中位数与极差误差棒；标注出 6 号源（$1.97\ \mathrm{m}$）处 $\mathrm{DRR}\approx -0.003\ \mathrm{dB}$，接近直达与混响能量相等的临界点</td>
 </tr>
 <tr>
-<td>下栏</td>
-<td><code>Absolute SRP-PHAT error (°)</code></td>
-<td>$1^\circ$ 扫描网格下的 SRP-PHAT 方位绝对误差（°）</td>
+<td>左下 <code>(c)</code></td>
+<td><code>Measured T20 Decay vs 0.6 s Sabine Input</code></td>
+<td>四麦实测 $T_{20}$ 外推混响时间（$0.546$～$0.563\ \mathrm{s}$）全部低于红色虚线标出的 $0.6\ \mathrm{s}$ 赛宾建模输入</td>
+</tr>
+<tr>
+<td>右下 <code>(d)</code></td>
+<td><code>First-1 s SRP-PHAT DOA Error (1° Grid)</code></td>
+<td>$1^\circ$ 扫描网格下的前 1 s 方位绝对误差；特别标出 6 号源虽在 $1.97\ \mathrm{m}$ 远端，因贴近正横且取整偏置小，误差反仅 $0.60^\circ$</td>
 </tr>
 </tbody>
 </table></div>
-<p>读图时横轴从左到右对应上表六个源位（括号标出距离与真方位）：上栏可见“种子位置 2”（$1.973$ m）的 DRR 为 $-0.00304$ dB，接近直达与混响能量相等的临界点；中栏六个位置的实测 $T_{20}$ 均落在 0.546～0.563 s，低于红色虚线标出的 0.6 s 建模输入，直观印证赛宾输入不能代替波形实测衰减；下栏显示各点方位绝对误差。</p>
 <p><strong>第 16 题：镜像阶数收敛性抽检、配套音频与结论边界</strong></p>
 <p>默认脚本对“固定近左”补算了 32 阶镜像并与 40 阶对照：四麦 $T_{20}$ 法混响时间中位数相差约 $2.08\times10^{-6}$ s，DRR 中位数相差约 $7.55\times10^{-7}$ dB，远低于预设的 $0.02$ s 与 $0.5$ dB 容差。若需全面核查 48 阶下六个源位的细部变化，可在隔离环境附加 <code>--max-order 48</code> 重跑并比对 <code>RESULTS.json</code>。</p>
 <p>配套 18 份 PCM16 WAV（每位置含单声道干声源、四麦完整房间输出与四麦纯直达输出）归档于 <code>codes/chapters/appendix_b/room_audio/</code>，公共增益与 SHA256 记录于<a href="room_audio/MANIFEST.json">房间音频清单</a>，逐组试听入口见<a href="research/05_exercises_and_audio.html#201-六位置镜像源房间仿真与-srp-phat独立清单-18-wav关联-e17-03e17-08综合题-16">练习与音频手册</a>第 20.1 节。全部文件共用单一导出增益，保留实际传播时延和相对电平。六份干声各为 $1$ s，十二份四麦输出保留完整线性卷积长度。复算上表的 SRP 方位时，取完整房间输出每通道索引满足 $0\le n\lt 16000$ 的采样点（$1$ s）。试听白噪声前请调低音量。</p>
@@ -1661,7 +1708,7 @@ H_{1/2}^2(e^{\mathrm{j}\Omega_{\mathrm{d}}})
 &=e^{-\mathrm{j}\Omega_{\mathrm{d}}}\cos^2(\Omega_{\mathrm{d}}/2).
 \end{aligned}\tag{17-5}$$</p>
 <p>在基带 $0\le f\lt f_s/2$ 内，$\cos(\Omega_{\mathrm{d}}/2)>0$，单次与两次级联的相移分别精确对应 $0.5$ 与 $1$ 个采样延迟。但理想整延迟 $z^{-1}$ 的全频带幅度恒为 $1$，而两次级联的幅度额外乘了 $\cos^2(\Omega_{\mathrm{d}}/2)$（奈奎斯特频率处彻底归零）。代入 $500$ Hz 与 $6000$ Hz 计算幅度比与分贝增益：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（正弦频率 / 半角）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（正弦频率 / 半角）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">正弦频率 $f$</th>
@@ -1707,7 +1754,7 @@ H_{1/2}^2(e^{\mathrm{j}\Omega_{\mathrm{d}}})
 <p>构造四麦直达与反射 RIR 能量对 $(E_{\mathrm d},E_{\mathrm r})$ 依次为 $(1,1)$、$(4,1)$、$(1,4)$ 与 $(4,1)$，分别按“逐麦取中位数”与“合并总能量再取比值”计算 DRR；再取短序列 $h_{\mathrm d}=[1,0]$、$h_{\mathrm r}=[0,1/2]$ 与激励 $x=[1,1]$，验证总卷积输出能量为何不等于直达输出能量与反射输出能量之和。</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：对比“逐麦取中位数”与“合并总能量再取比值”</strong>。代入式(17-2)逐麦计算：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（麦克风编号 / 直达能量）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（麦克风编号 / 直达能量）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">麦克风编号</th>
@@ -1757,7 +1804,7 @@ $$</p>
 <p>沿用 §4.2 的互谱共轭约定 $X_1(f)X_2^*(f)$ 与时延差定义 $\tau_{12}=t_1-t_2$：设两只全向麦沿 $x$ 轴相距 $d=0.04$ m，声速 $c=343$ m/s，频率 $f=1000$ Hz，远场平面波从真方位 $\theta_{\mathrm{true}}=+30^\circ$ 入射。计算真实相对时延 $\tau_{12}$ 与 PHAT 归一化互谱相位，并核对候选扫描角 $-30^\circ, 0^\circ, +30^\circ$ 的单频实部打分。</p>
 <p><strong>参考答案</strong>：水平角从正横方向 $+y$ 偏向 $+x$（第 2 麦一侧）记为正。真方位 $+30^\circ$ 的平面波先到达第 2 麦、后到达第 1 麦，故 $t_1>t_2$，相对时延 $\tau_{12}=d\sin 30^\circ/c=0.020/343\ \mathrm{s}$（约 $58.3090\ \mu\mathrm{s}$）。</p>
 <p>在 $f=1000$ Hz 下，理想无噪 PHAT 归一化互谱的相位为 $-\phi$，其中 $\phi=2\pi f\tau_{12}\approx0.366366$ rad。记候选方向相位 $\psi(\theta)=2\pi fd\sin\theta/c$，单麦对单频实部打分为 $s(\theta)=\cos[\psi(\theta)-\phi]$，代入三个候选角：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（候选扫描方向 / 候选补偿时延）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（候选扫描方向 / 候选补偿时延）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">候选扫描方向 $\theta$</th>
@@ -1799,7 +1846,7 @@ $$</p>
 <span id="sec-u-84c390b4b7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7325fcb112" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ddb3293a1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-471e180f3e">E17-07：看见开源代码就算复现论文了吗？</h3>
 <p>在撰写技术调研或实验报告时，给定三档不同深度的核查证据包 A、B、C（见下表），请界定各自允许写出的最高结论口径，并说明为何不能跳过前置阶段。</p>
 <p><strong>参考答案</strong>：证据包 <strong>A</strong> 仅核实论文仓库链接、完整提交哈希与许可证，未在本地拉取；证据包 <strong>B</strong> 在 A 的基础上校验提交、编译通过并用短序列跑通单入口，未跑论文测试集与官方评分器；证据包 <strong>C</strong> 进一步合规取得权重与测试集，对齐预处理、划分与官方评分器并保存基线对照：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（证据层级 / 锁定作者源码版本与许可）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（证据层级 / 锁定作者源码版本与许可）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">证据层级</th>
@@ -1839,7 +1886,7 @@ $$</p>
 <p>针对第 16 题已归档的六份四通道完整房间输出 <code>*_full.wav</code>，在相同 STFT（512 点周期 Hann 窗、128 点帧移、<code>center=True</code>）与 300～2000 Hz 频带下，分别用接收时轴的前 $16000$ 点（前 1 s）和整段 WAV 执行 SRP-PHAT 定位，分析为何五个位置的峰值方位发生系统性偏移。</p>
 <p><strong>参考答案</strong>：先核验<a href="room_audio/MANIFEST.json">房间音频清单</a>的 SHA256 与 16 kHz PCM16 格式，再除以 $32768$ 解码回浮点波形。短窗组先裁剪 PCM，再计算居中 STFT。短窗最后两帧越过裁剪点的部分以零填充，整段组对应两帧则使用实际采样。</p>
 <p>以“固定近左”为例，截取前 $16000$ 点得峰值方位 $-29^\circ$（归一化分数 $0.843335$），扫过整段 $38497$ 点后漂移至 $-35^\circ$（分数降至 $0.460251$，该分数为余弦对齐均值而非后验概率），相差 $-6^\circ$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（声源位置 / 完整 WAV 帧数）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（声源位置 / 完整 WAV 帧数）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">声源位置</th>
@@ -1906,7 +1953,7 @@ $$</p>
 $$</p>
 <p>取线性映射 $P(x)=2x$、$R(z)=z$、$S([u,v])=u+v$。针对基准输入 $x=[1,3]$，依次手算“原顺序”“交换两通道”“仅复制首通道为三通道”及“整体等倍复制为四通道”四种情形的均值与输出，并说明变长批次补零时的掩码陷阱。</p>
 <p><strong>参考答案</strong>：对基准输入 $x=[1,3]$，变换特征 $u=[2,6]$，均值 $\bar u=(2+6)/2=4$，故 $o_1=1+2+4=7$、$o_2=3+6+4=13$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（输入通道序列 / 变换后全局均值）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（输入通道序列 / 变换后全局均值）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输入通道序列</th>
@@ -1962,7 +2009,7 @@ $$</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：等 DRR 短 RIR 的端点频响分化。</strong> 两条反射序列能量均为 $1/2$，直达能量为 $1$，信道 DRR 同为 $10\log_{10}2\approx 3.0103\ \mathrm{dB}$。</p>
 <p>写出反射频响 $H_{\mathrm r}^{(A)}(e^{\mathrm{j}\Omega_{\mathrm d}})=0.5(e^{-\mathrm{j}\Omega_{\mathrm d}}+e^{-\mathrm{j}2\Omega_{\mathrm d}})$ 与 $H_{\mathrm r}^{(B)}(e^{\mathrm{j}\Omega_{\mathrm d}})=0.5(e^{-\mathrm{j}\Omega_{\mathrm d}}-e^{-\mathrm{j}2\Omega_{\mathrm d}})$，代入端点得：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（短 RIR 编号 / 反射频响）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（短 RIR 编号 / 反射频响）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">短 RIR 编号</th>
@@ -1998,7 +2045,7 @@ E_{y_{\mathrm r}}&=\frac{1}{2\pi}\int_{-\pi}^{\pi}
 \end{aligned}\tag{17-8}$$</p>
 <p><strong>第二步：双音平稳窗解析手算与 PCM16 读回对照。</strong> 在 $f_s=16\ \mathrm{kHz}$ 下，$2000$ 与 $4000\ \mathrm{Hz}$ 对应 $\Omega_{\mathrm{d},1}=\pi/4$ 与 $\Omega_{\mathrm{d},2}=\pi/2$。平稳窗内两频含整数周期且正交，单频功率 $0.1^2/2=0.005$（参考总功率 $0.01$）。</p>
 <p>两条反射核的功率增益为 $|H_{\mathrm r}^{(A)}|^2=\cos^2(\Omega_{\mathrm d}/2)$ 与 $|H_{\mathrm r}^{(B)}|^2=\sin^2(\Omega_{\mathrm d}/2)$。解析值与五份 $32002$ 点 PCM16 合成音频（共同导出增益 $1$，整数账本见<a href="response_audio/MANIFEST.json">同 DRR 频谱响应音频清单</a>）对照如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（反射信道类型 / / 反射增益平方）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（反射信道类型 / / 反射增益平方）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">反射信道类型</th>
@@ -2031,12 +2078,12 @@ E_{y_{\mathrm r}}&=\frac{1}{2\pi}\int_{-\pi}^{\pi}
 <p>尽管两信道 DRR 标量同为 $3.0103\ \mathrm{dB}$，实际反射干扰功率相差逾两倍；PCM16 读回的极微尾数差异仅源于 16 位定点量化。复算运行 <code>appendix_b_experiments</code> 中的 <code>E17-11</code>，只读资产校验运行 <code>.venv/bin/python -m codes.chapters.appendix_b.examples.generate_response_audio --check</code>。</p>
 <p><a class="figure-original" tabindex="0" href="../figures/fig61_equal_drr_response.png"><img alt="图61 同DRR短RIR的解析频响与同源输出误差" src="../figures/fig61_equal_drr_response.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>观察图 61 的三栏对照：左栏 (a) 用棒状图画出反射 A（蓝圆）与反射 B（橙方）的时域抽头极性；中栏 (b) 分组对比功率增益 $|H_{\mathrm r}|^2$，$4000\ \mathrm{Hz}$ 同为 $0.500$，$2000\ \mathrm{Hz}$ 处 A 为 $0.854$、B 仅 $0.146$；右栏 (c) 以绿色柱绘制解析反射功率比（$0.677$ 对 $0.323$），叠加白色菱形标记实际 PCM 读回 NMSE，两者高度重合。调低音量后可依次试听以下五份音频：</p>
-<ul>
-<li><a href="response_audio/response_source.wav">同源双频参考音频</a><audio class="audio-sample" controls preload="none" aria-label="同源双频参考音频" src="response_audio/response_source.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><a href="response_audio/response_reflection_a.wav">信道 A 纯反射分量</a><audio class="audio-sample" controls preload="none" aria-label="信道 A 纯反射分量" src="response_audio/response_reflection_a.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><a href="response_audio/response_reflection_b.wav">信道 B 纯反射分量</a><audio class="audio-sample" controls preload="none" aria-label="信道 B 纯反射分量" src="response_audio/response_reflection_b.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><a href="response_audio/response_full_a.wav">信道 A 完整接收输出</a><audio class="audio-sample" controls preload="none" aria-label="信道 A 完整接收输出" src="response_audio/response_full_a.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><a href="response_audio/response_full_b.wav">信道 B 完整接收输出</a><audio class="audio-sample" controls preload="none" aria-label="信道 B 完整接收输出" src="response_audio/response_full_b.wav">请使用上方 WAV 链接下载。</audio></li>
+<ul id="audio-response" data-audio-group="response">
+<li><a href="response_audio/response_source.wav">同源双频参考音频</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="同源双频参考音频" src="response_audio/response_source.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="response_audio/response_reflection_a.wav">信道 A 纯反射分量</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="信道 A 纯反射分量" src="response_audio/response_reflection_a.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="response_audio/response_reflection_b.wav">信道 B 纯反射分量</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="信道 B 纯反射分量" src="response_audio/response_reflection_b.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="response_audio/response_full_a.wav">信道 A 完整接收输出</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="信道 A 完整接收输出" src="response_audio/response_full_a.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><a href="response_audio/response_full_b.wav">信道 B 完整接收输出</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="信道 B 完整接收输出" src="response_audio/response_full_b.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
 <p><span id="e13-13" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-13" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e13-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e17-12"></a></p>
 <span id="sec-u-69adc71a3e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d44d703e08" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-def2767fe6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-199b14fd60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6bac564963" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-68046aa090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d48fc3234f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f5745ca938" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0be34c7472" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7db9df573f">E17-12：T20 斜率外推、时间条件化与截断尾长为何会改变 T60？</h3>
@@ -2083,7 +2130,7 @@ $$</p>
               {\sum_i(t_i-\bar t)^2}.\tag{17-13}
 $$</p>
 <p>三档保存长度的拟合结果如下，下表保留 5 位有效数字，完整双精度由<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">逐步实验 <code>E17-12</code></a>复核：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（保存点数 / 名义时长（s））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（保存点数 / 名义时长（s））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">保存点数 $N$</th>
@@ -2142,8 +2189,8 @@ P_{\mathrm{dist}}^{(s)}
 \end{aligned}\tag{17-14}$$</p>
 <p>求：（1）对比“上游 AEC 失锁（$\mathrm{ERLE}=0\ \mathrm{dB}$）且扬声器近目标方向时，仅调下游 WPE（混响保留比 $0.20$）与双麦 MVDR（混响与底噪因子 $0.50$）”与“按上游优先修复 AEC（$\mathrm{ERLE}=20\ \mathrm{dB}$），再经 MIMO-WPE（保留比 $0.20$）与四麦 MVDR（全干扰因子 $0.25$）”的逐级 $\mathrm{SINR}_{\mathrm{dB}}$；（2）当遥测同时给出 <code>sro_ppm = 80</code>、<code>overlap_speech_ratio = 0.24</code> 和 <code>der_percent = 32</code> 时，按六条规则确定首查模块。</p>
 <p><strong>参考答案</strong>：</p>
-<p><strong>第一步：逐级功率账本手算对比</strong>。原始单麦总干扰功率为 $P_{\mathrm{dist}}^{(0)} = 10.0 + 0.50 + 0.01 = 10.51$（远端回声占 $95.15\%$），基准信干噪比为 $10\log_{10}(1 / 10.51) \approx -10.22\ \mathrm{dB}$。两条排障路径对照如下（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/diagnostic_roadmap.py"><code>diagnostic_roadmap.py</code></a> 与 <code>E17-13</code>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（排障阶段 / 残余回声）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:58em">
+<p><strong>第一步：逐级功率账本手算对比</strong>。原始单麦总干扰功率为 $P_{\mathrm{dist}}^{(0)} = 10.0 + 0.50 + 0.01 = 10.51$（远端回声占 $95.15\%$），基准信干噪比为 $10\log_{10}(1 / 10.51) \approx -10.22\ \mathrm{dB}$。两条排障路径对照如下（核验见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/diagnostic_roadmap.py">级联诊断核</a>与 <code>E17-13</code>）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（排障阶段 / 残余回声）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:58em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:12em">排障阶段</th>
@@ -2209,61 +2256,63 @@ P_{\mathrm{dist}}^{(s)}
 <li><strong>多人重叠日志与排他掩码门控（§8.4、§15.5）</strong>：重叠占比 $>0.10$ 且 $\mathrm{DER}>20\%$ 时提示查日志与分离级，对照单标签与多标签空谱 TS-VAD 及式(15-27)排他 GSS 掩码在同一协议下评估升级收益。</li>
 </ol>
 <span id="sec-13-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-7">17.7 复现说明</h2>
-<p>先按<a href="00a_quickstart.html">入门前哨</a>配置 Python 虚拟环境，再从仓库根目录按需运行下表命令。Windows PowerShell 下用 <code>.\.venv\Scripts\python.exe</code> 替换 <code>.venv/bin/python</code>。日常跨平台核验从第 5 行开始，完整回归见第 1 行。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（任务分组 / 代表性入口命令）" aria-description="可横向滚动"><table>
+<p>先按<a href="00a_quickstart.html">入门前哨</a>配置 Python 虚拟环境，再从仓库根目录按需运行下表中的教学复现命令。Windows PowerShell 下将 <code>.venv/bin/python</code> 替换为 <code>.\.venv\Scripts\python.exe</code>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（任务分组 / 代表性教学模块入口）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">任务分组</th>
-<th scope="col">代表性入口命令</th>
-<th scope="col">覆盖范围与完整清单入口</th>
+<th scope="col">代表性教学模块入口</th>
+<th scope="col">覆盖范围与补充入口</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>1. 完整回归入口</strong></td>
-<td><code>.venv/bin/python -m unittest discover -s tests</code></td>
-<td>完整覆盖需满足<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md#optional-verification">测试说明</a>中的源码缓存、可选依赖与原生成宿主条件。查看输出中的跳过记录。</td>
+<td><strong>1. 核心数学与跨章基线</strong></td>
+<td><code>.venv/bin/python -m codes.chapters.ch00.chapter00_exercises</code><br><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines</code><br><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines</code></td>
+<td>核验第 0 章数学基础与第 2～9 章定位、波束、AEC、WPE、分离与追踪核心基线</td>
 </tr>
 <tr>
-<td><strong>2. 单章与跨章练习</strong></td>
-<td><code>.venv/bin/python -m codes.chapters.ch00.chapter00_exercises</code><br><code>.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines</code><br><code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code></td>
-<td>核验第 0 章数学基础、第 10 章工程基线、跨章练习与附录 B <code>E17-03</code>～<code>E17-13</code>；各章入口见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录</a>。附录 B 的完整音频回放需使用清单记录的原生成环境。</td>
+<td><strong>2. 工程基线与附录 B 实验</strong></td>
+<td><code>.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines</code><br><code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code></td>
+<td>核验第 10 章工程状态机、跨章边界与附录 B <code>E17-03</code>～<code>E17-13</code>；各章入口见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录</a></td>
 </tr>
 <tr>
-<td><strong>3. 插图与音频校验</strong></td>
-<td><code>.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py</code><br><code>.venv/bin/python scripts/make_figures.py</code><br><code>.venv/bin/python scripts/make_concept_figures.py</code></td>
-<td>主清单音频、常用数据图和概念图 88～126 的生成示例。重绘其他图须选相应脚本，例如图 80～83 由 <code>make_tse_figures.py</code> 生成。见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md">全部图号与绘图脚本</a>。音频只读核对时用 <code>--check</code></td>
-</tr>
-<tr>
-<td><strong>4. 站点与 PDF 构建</strong></td>
-<td><code>.venv/bin/python scripts/make_figures_en.py</code><br><code>.venv/bin/python scripts/build_site.py</code><br><code>.venv/bin/python scripts/build_site_en.py</code><br><code>.venv/bin/python scripts/build_pdf.py</code><br><code>.venv/bin/python scripts/build_pdf_en.py</code></td>
-<td>生成英文插图、中英双语静态站点与双语印刷版 PDF</td>
-</tr>
-<tr>
-<td><strong>5. 便携 CI 校验</strong></td>
-<td><code>.venv/bin/python scripts/run_portable_ci.py --simulate-portable</code></td>
-<td>更新双语合订 HTML，核验已提交的站点和 PDF、音频清单、数值报告与题目，然后运行跨章基线和按环境筛选的单测。完整 CI 还核验实验室与双语首页导出，见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/.github/workflows/ci.yml">工作流</a></td>
+<td><strong>3. 房间资产与教学单测</strong></td>
+<td><code>.venv/bin/python -m codes.chapters.appendix_b.examples.check_room_assets</code><br><code>.venv/bin/python -m unittest discover -s tests</code></td>
+<td>只读核验第 16 题房间资产并运行教学单测套件；可选依赖与跳过项说明见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md#optional-verification">脚本与验证手册</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>常用跨章教学入口的分工如下：</p>
+<p>常用跨章教学模块的分工如下：</p>
 <ul>
 <li><strong>第 10 章工程基线（<code>ch10_engineering_baselines</code>）</strong>：涵盖 SRO 线性重采样、带迟滞与尾音保持的 VAD、峰值保护 AGC、定长环形缓冲、非抢占帧排队模拟与 <code>Q1.15</code> 饱和量化。纯 NumPy 教学模块用于厘清状态机与记账逻辑，量产部署应替换为带抗混叠多相滤波的重采样器与目标芯片实测。</li>
-<li><strong>附录 B 逐步实验（<code>appendix_b_experiments</code>）</strong>：复核 <code>E17-03</code>～<code>E17-13</code> 的手算中间值与只读 PCM 摘要核验。脚本不重跑第 16 题的 <code>pyroomacoustics</code> 镜像仿真，重跑请按第 16 题说明在隔离环境中执行并对照<a href="room_audio/RESULTS.json">房间仿真结果报告</a>。</li>
-<li><strong>状态时钟与工程边界练习</strong>：<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py">状态与时间练习脚本</a>及配套单元测试核验 <code>E09-07</code>～<code>E09-08</code>、<code>E10-15</code> 与 <code>E11-08</code>；<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py">工程边界练习脚本</a>辨析 <code>E10-16</code>～<code>E10-17</code> 实时截止时间轴与 <code>E11-09</code> 配对检验。</li>
+<li><strong>附录 B 逐步实验（<code>appendix_b_experiments</code>）</strong>：复核 <code>E17-03</code>～<code>E17-13</code> 的手算中间值与只读 PCM 摘要核验。模块不重跑第 16 题的 <code>pyroomacoustics</code> 镜像仿真，重跑请按第 16 题说明在隔离环境中执行并对照<a href="room_audio/RESULTS.json">房间仿真结果报告</a>。</li>
+<li><strong>状态时钟与工程边界练习</strong>：<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py">状态与时间练习模块</a>及配套单测核验 <code>E09-07</code>～<code>E09-08</code>、<code>E10-15</code> 与 <code>E11-08</code>；<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py">工程边界练习模块</a>辨析 <code>E10-16</code>～<code>E10-17</code> 实时截止时间轴与 <code>E11-09</code> 配对检验。</li>
 </ul>
-<p>若开展真实硬件或公开评测复现，可查阅<a href="research/03_industrial_deployment.html">工业实现研究手册</a>按需切入采集路由、重采样、定点固件或端侧推理，并区分“源码已拉取”“本地已编译”与“目标板已实测”三级状态。复现多说话人会议转写时须锁定预处理与文本规范化版本，例如 <a href="https://github.com/chimechallenge/chime-utils">CHiME-8 官方评分工具 <code>chime-utils</code></a> 定义了 SegLST 格式与 cpWER/tcpWER 口径（锁定提交记于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>），正式跑分前建议先用短算例核实评分行为。</p>
-<p>全书全部编号插图（外加第 16 题独立房间仿真图 <code>ROOM_RESULTS.png</code>）与配套合成音频资产的完整索引及分层复现地图，已统一归口至<a href="index.html">全书导读</a>与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md"><code>scripts/README.md</code></a>。其中部分插图由确定性解析模型直接绘出，另一部分则依托带校验清单的合成 PCM16 WAV（可通过各音频生成脚本加 <code>--check</code> 做只读核验）。</p>
-<p>全仓库核心教学代码仅依赖 <code>numpy</code>，绘图脚本仅依赖 <code>numpy</code> 与 <code>matplotlib</code> 并统一锁定随机种子，因此在相同软件版本与输入参数下具备确定性复现能力。各章节源码映射、练习入口、锁定参考仓库及开源许可证边界详见 <code>codes/chapters/README.md</code>、<code>codes/chapters/ch00/COVERAGE.md</code> 与 <code>codes/chapters/ch00/SOURCES.lock.json</code>。</p>
+<p>若开展真实硬件或公开评测复现，可查阅<a href="research/03_industrial_deployment.html">工业实现研究手册</a>切入采集路由、重采样、定点固件或端侧推理，并区分“源码已拉取”“本地已编译”与“目标板已实测”三级状态。复现多说话人会议转写时须锁定预处理与文本规范化版本，例如 <a href="https://github.com/chimechallenge/chime-utils">CHiME-8 官方评分工具 <code>chime-utils</code></a> 定义了 SegLST 格式与 cpWER/tcpWER 口径（锁定提交记于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">外部源码锁定清单</a>），正式跑分前建议先用短算例核实评分行为。</p>
+<p>全书插图重绘、音频只读核验、双语静态站点与 PDF 编译以及便携持续集成校验等维护流程，统一归口至<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md">构建脚本与绘图映射说明</a>与<a href="research/04_source_reproduction.html">源码复现研究手册</a>，本节不再重复罗列运维构建命令。</p>
+<p>全仓库核心教学代码仅依赖 <code>numpy</code>，绘图代码仅依赖 <code>numpy</code> 与 <code>matplotlib</code> 并统一锁定随机种子，在相同软件版本与输入参数下可确定性复现。各章节源码映射、练习覆盖矩阵与外部开源许可证边界集中维护在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录</a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE.md">练习覆盖索引</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">外部源码锁定清单</a>。</p>
 <hr />
 <blockquote>
-<p>📄 本篇信息：编号图 3 张（图30、图36、图61），另有房间题结果图 ｜ <a href="index.html">回首页</a></p>
+<p>📄 本篇信息：编号图 4 张（图30、图36、图61、图178），另有房间题结果图 ｜ <a href="index.html">回首页</a></p>
 </blockquote><div class="pn"><span><a href="16_appendix-symbols-math.html">← 上一篇</a></span><span><a href="18_appendix-advanced-math.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
-</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-17-1">17.1 研究生学习路径</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-2">17.2 领域地图：教材、会议、期刊与挑战赛</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-3">17.3 研究前沿速览（2024—）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9c2338a3cc">研究方向一：预训练模型用作远场识别后端</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c7dafdd43e">研究方向二：阵列无关系统</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3cf63cbc55">研究方向三：目标说话人提取</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-652f8c5a21">研究方向四：生成式语音增强与推理加速</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f9566375e1">研究方向五：TF-GridNet 与复数谱映射骨干</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2b8cb2d1b5">研究方向六：几何无关前端的期刊研究</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-10eb2b38cb">研究方向七：CHiME-9 与大模型后端</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0a5abcc280">研究方向八：扩散先验用于无监督盲分离</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-abc168e214">研究方向九：全双工语音大模型（Audio-LLM / Speech-to-Speech）与空间听觉大模型（Spatial-LLM）时代的前端定位</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-36ad23ae3f">专题：神经网络前端的泛化失配与四类对策</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-4">17.4 常见问题与调试指南</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-5">17.5 核心公式速查卡</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-6">17.6 思考与练习</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-1">17.6.1 基础与几何：第 1～3 章的题 1～4</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-2">17.6.2 定位与波束：第 4、5 章的题 5～8</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-3">17.6.3 增强、分离与追踪：第 6～9 章的题 9～13</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-4">17.6.4 工程预算与方案选型：题 14～15</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-5">17.6.5 房间仿真：第 16 题的输入、测量和结果</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-6">17.6.6 公开系统复核：题 17</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-7">17.6.7 补充计算：试听归一化</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-8">17.6.8 分数延迟：时延对了，幅度为何仍会变</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-7">17.7 复现说明</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["e17-01","e17-01"],["e17-02","e17-02"],["e17-03","e17-03"],["e17-04","e17-04"],["e17-05","e17-05"],["e17-06","e17-06"],["e17-07","e17-07"],["e17-08","e17-08"],["e17-09","e17-09"],["e17-10","e17-10"],["e17-11","e17-11"],["e17-12","e17-12"],["e17-13","e17-13"],["eq-17-1","eq-17-1"],["eq-17-10","eq-17-10"],["eq-17-11","eq-17-11"],["eq-17-12","eq-17-12"],["eq-17-13","eq-17-13"],["eq-17-14","eq-17-14"],["eq-17-2","eq-17-2"],["eq-17-3","eq-17-3"],["eq-17-4","eq-17-4"],["eq-17-5","eq-17-5"],["eq-17-6","eq-17-6"],["eq-17-7","eq-17-7"],["eq-17-8","eq-17-8"],["eq-17-9","eq-17-9"],["sec-17-1","sec-17-1"],["sec-17-2","sec-17-2"],["sec-17-3","sec-17-3"],["sec-17-4","sec-17-4"],["sec-17-5","sec-17-5"],["sec-17-6","sec-17-6"],["sec-17-6-1","sec-17-6-1"],["sec-17-6-2","sec-17-6-2"],["sec-17-6-3","sec-17-6-3"],["sec-17-6-4","sec-17-6-4"],["sec-17-6-5","sec-17-6-5"],["sec-17-6-6","sec-17-6-6"],["sec-17-6-7","sec-17-6-7"],["sec-17-6-8","sec-17-6-8"],["sec-17-7","sec-17-7"],["sec-u-032701b632","sec-u-4791228995"],["sec-u-057df74953","sec-u-a36c7052ec"],["sec-u-0a5abcc280","sec-u-fc31a8c2a9"],["sec-u-10eb2b38cb","sec-u-0f14048ebc"],["sec-u-16608f4cde","sec-u-2c8e17e40f"],["sec-u-18ff3cd376","sec-u-446c6bca24"],["sec-u-2b8cb2d1b5","sec-u-d272dba833"],["sec-u-36ad23ae3f","sec-u-6bf06b2e60"],["sec-u-3cf63cbc55","sec-u-819e1499c0"],["sec-u-459edf7e20","sec-u-4800da17f3"],["sec-u-471e180f3e","sec-u-b696a4cafc"],["sec-u-652f8c5a21","sec-u-0addf1ca9d"],["sec-u-69358b3568","sec-u-e93c61f811"],["sec-u-69a1412d8e","sec-u-efe332e593"],["sec-u-7db9df573f","sec-u-700c7b363b"],["sec-u-990d0e2aed","sec-u-0a7bb9d11e"],["sec-u-9c2338a3cc","sec-u-28f002015b"],["sec-u-abc168e214","sec-u-7094e0a48d"],["sec-u-c7dafdd43e","sec-u-9173ca1980"],["sec-u-e78e69cadc","sec-u-1d8711ca1a"],["sec-u-f9566375e1","sec-u-2881118693"],["sec-u-fe30a89239","sec-u-c2e1dc7899"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -2470,4 +2519,9 @@ P_{\mathrm{dist}}^{(s)}
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_zh.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

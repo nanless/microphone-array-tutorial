@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="zh-CN"><head>
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="13_distributed-enhancement" data-asset-prefix="assets/"><head>
 <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site/13_distributed-enhancement.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 13 章 · 分布式麦克风协同增强 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="b540903d79c6"><style>
+<meta name="source-digest" content="3b06cb68bb28"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -48,9 +48,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -73,7 +76,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -87,13 +89,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -150,7 +153,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -191,18 +194,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -237,7 +241,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -275,6 +279,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -309,12 +318,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 13 章 · 分布式麦克风协同增强</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/13_distributed-enhancement.html" data-lang-peer="../site_en/13_distributed-enhancement.html" lang="en" hreflang="en">English</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="13_distributed-enhancement" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 13 章 · 分布式麦克风协同增强</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/13_distributed-enhancement.html" data-lang-peer="../site_en/13_distributed-enhancement.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -362,19 +370,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-dcf48b0643">三次更新的精确手算</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-462f257cca">陈旧接收权重会暂时增加误差</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-10">13.10 顺序、同时、松弛与异步的保证分别是什么</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-18078c5ddf">固定精确统计的顺序收敛</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-18078c5ddf">固定精确统计的顺序收敛 [★★★ 专题深化]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-dafaec3692">同时更新使用的输入马上改变</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0595fda27a">有证明的松弛版本多了一步优化</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-bd727c439b">异步更新仍需样本时间轴</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0595fda27a">有证明的松弛版本多了一步优化 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-bd727c439b">异步更新仍需样本时间轴 [★★★ 专题深化]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-11">13.11 多目标与网络拓扑：广播维数决定保留哪些方向</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-d141bfeb3b">两个目标不能只检查一个权重</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-14a12325b7">完全图、树与通信求和不是同一个实现</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-12">13.12 GEVD与近年的扩展：每种方法究竟改变哪一步</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a7484a25be">白化把噪声度量变成欧氏度量</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a7484a25be">白化把噪声度量变成欧氏度量 [★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0fdd37155e">一个可手算的小例子</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-ea55a6c7fc">扩展方法的条件与实现边界</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a1013a1f18">DASF统一框架：压缩子空间何时对约束滤波同样无损</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0edc390d98">TI-dMWF：一次发现与估计需要不同的源模型</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a1013a1f18">DASF统一框架：压缩子空间何时对约束滤波同样无损 [★★★ 专题深化]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0edc390d98">TI-dMWF：一次发现与估计需要不同的源模型 [★★★ 专题深化]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-13">13.13 有限WOLA：统计更新、广播更新与波形生效有三个时刻</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a69f72f365">从单频模型到有边界的波形</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-c344423309">广播版本改变后，旧统计要先换坐标</a></li>
@@ -418,7 +426,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <div class="chap"><a href="17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
 <div class="chap"><a href="research/index.html">源码研究</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">当前离线：公式显示为源码，正文讲解不受影响。</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="13_distributed-enhancement.html#sec-u-232577b03e">第 13 章：分布式麦克风协同增强</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-1">13.1 多个节点为何要交换声音</a></li>
@@ -450,19 +458,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-dcf48b0643">三次更新的精确手算</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-462f257cca">陈旧接收权重会暂时增加误差</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-10">13.10 顺序、同时、松弛与异步的保证分别是什么</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-18078c5ddf">固定精确统计的顺序收敛</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-18078c5ddf">固定精确统计的顺序收敛 [★★★ 专题深化]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-dafaec3692">同时更新使用的输入马上改变</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0595fda27a">有证明的松弛版本多了一步优化</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-bd727c439b">异步更新仍需样本时间轴</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0595fda27a">有证明的松弛版本多了一步优化 [★★ 进阶选读]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-bd727c439b">异步更新仍需样本时间轴 [★★★ 专题深化]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-11">13.11 多目标与网络拓扑：广播维数决定保留哪些方向</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-d141bfeb3b">两个目标不能只检查一个权重</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-14a12325b7">完全图、树与通信求和不是同一个实现</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-12">13.12 GEVD与近年的扩展：每种方法究竟改变哪一步</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a7484a25be">白化把噪声度量变成欧氏度量</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a7484a25be">白化把噪声度量变成欧氏度量 [★★ 进阶选读]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0fdd37155e">一个可手算的小例子</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-ea55a6c7fc">扩展方法的条件与实现边界</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a1013a1f18">DASF统一框架：压缩子空间何时对约束滤波同样无损</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0edc390d98">TI-dMWF：一次发现与估计需要不同的源模型</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a1013a1f18">DASF统一框架：压缩子空间何时对约束滤波同样无损 [★★★ 专题深化]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-0edc390d98">TI-dMWF：一次发现与估计需要不同的源模型 [★★★ 专题深化]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-13">13.13 有限WOLA：统计更新、广播更新与波形生效有三个时刻</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a69f72f365">从单频模型到有边界的波形</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-c344423309">广播版本改变后，旧统计要先换坐标</a></li>
@@ -505,6 +513,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0d79586b40" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-232577b03e">第 13 章：分布式麦克风协同增强</h1>
+<blockquote>
+<p><strong>双轨阅读提示</strong>：本章无标小节构成核心主干，顺着“集中式 MWF → 压缩投影与无损条件 → 白噪与相关噪手算 → 顺序 DANSE → 带宽/时钟/丢包落地”走完全程。标有 <code>[★★ 进阶选读]</code> 或 <code>[★★★ 专题深化]</code> 的小节收拢了分块顺序收敛证明、基底对齐与稀疏异步反例、白化 GEVD、DASF 统一框架与 TI-dMWF，首遍可跳过，按需深入。</p>
+</blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-1">13.1 多个节点为何要交换声音</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bb6beac295">先确定协作的输出目标</h3>
 <p>想象一张长会议桌上摆着两台拾音设备，每台各有两支麦克风：第一台紧挨主讲人，第二台靠近空调出风口或投影仪风扇。从信号处理的角度看，远端设备的录音有两种协作价值——它可能更靠近目标说话人，提供高信噪比的语音观测；也可能紧挨干扰源，为本地设备提供纯净的噪声参考。</p>
@@ -639,7 +650,8 @@ J_u(\vec w)&=\mathbb{E}\big[|d_u-\vec w^H\vec x|^2\big]\\
 +\vec w^H\mathbf R_{xx}\vec w.
 \end{aligned}\tag{13-3}$$</p>
 <p>中间两项 $\vec w^H\vec r_{xd_u}$ 与 $\vec r_{xd_u}^H\vec w$ 互为共轭标量，相加后化为两倍实部 $2\operatorname{Re}(\vec w^H\vec r_{xd_u})$。无论 $\vec w$ 是全局最优解、迭代中途的近似权重，还是远端广播突变后尚未重算的陈旧权重，只要把实际生效的全局权重代入式(13-3)，都能得到准确的真实均方误差。</p>
-<p>当全局观测协方差严格正定（$\mathbf R_{xx} \succ 0$）时，对式(13-3)关于共轭权重 $\vec w^*$ 求 Wirtinger 梯度（推导细则见<a href="00_math-foundations.html#sec-0-4-1">第 0 章 §0.4.1</a>及<a href="16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>），得到 $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$。令梯度为零，导出唯一的集中式维纳—霍夫正规方程、最优权重 $\vec w_u^\star$ 以及最小均方误差下界 $J_u^\star$：</p>
+<p>先看一维实标量抛物线的直觉：若只有单通道 $x$（方差 $R > 0$）、互相关 $r$，代价 $J(w) = \phi_d - 2rw + Rw^2$ 就是一条开口向上的抛物线，求导 $J'(w) = 2Rw - 2r = 0$ 得到唯一谷底 $w^\star = r / R$ 与最小误差 $J^\star = \phi_d - r^2 / R$。</p>
+<p>把这一步推广到复数 $M$ 维：当全局观测协方差严格正定（$\mathbf R_{xx} \succ 0$）时，对式(13-3)关于共轭权重 $\vec w^*$ 求 Wirtinger 梯度（推导细则见<a href="00_math-foundations.html#sec-0-4-1">第 0 章 §0.4.1</a>及<a href="16_appendix-symbols-math.html#sec-16-3">附录 A §16.3</a>），得到 $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$。令梯度为零，导出唯一的集中式维纳—霍夫正规方程、最优权重 $\vec w_u^\star$ 以及最小均方误差下界 $J_u^\star$：</p>
 <p id="eq-13-4" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}\vec w_u^\star&=\vec r_{xd_u},\qquad
 \vec w_u^\star=\mathbf R_{xx}^{-1}\vec r_{xd_u},\\
@@ -711,7 +723,30 @@ L_u=M_u+(U-1)Q,\\
 \tilde{\vec x}_u=\mathbf T_u^H\vec x,\qquad
 \mathbf T_u\in\mathbb{C}^{M\times L_u}.
 \end{gathered}\tag{13-7}$$</p>
-<p>矩阵 $\mathbf T_u$ 的块结构很直观：前 $M_u$ 列在节点 $u$ 的行块填入单位阵 $\mathbf I_{M_u}$（本地通道直通），后 $(U - 1)Q$ 列在各远端节点 $v$ 的行块依次填入 $\mathbf F_v$，其余块全为零。这里 $\mathbf T_u^H\vec x$ 只是把 $M$ 维全局信号降维到节点 $u$ 可见的 $L_u$ 维输入，并不会还原远端各支原始麦克风的波形。</p>
+<p>矩阵 $\mathbf T_u$ 的块结构很直观：前 $M_u$ 列在节点 $u$ 的行块填入单位阵 $\mathbf I_{M_u}$（本地通道直通），后 $(U - 1)Q$ 列在各远端节点 $v$ 的行块依次填入 $\mathbf F_v$，其余块全为零。以最简单的两节点网络为例，节点 $1$ 的压缩投影矩阵就是 $2 \times 2$ 分块模板：</p>
+<p>$$\mathbf T_1 =
+\begin{bmatrix}
+\mathbf I_{M_1} & \mathbf 0 \\
+\mathbf 0 & \mathbf F_2
+\end{bmatrix}
+\in\mathbb{C}^{(M_1+M_2)\times(M_1+Q)},
+\qquad
+\mathbf T_1^H\vec x =
+\begin{bmatrix}
+\vec x_1 \\
+\mathbf F_2^H\vec x_2
+\end{bmatrix}
+=\begin{bmatrix}
+\vec x_1 \\
+\vec z_2
+\end{bmatrix}.$$</p>
+<p>这里 $\mathbf T_u^H\vec x$ 只是把 $M$ 维全局信号降维到节点 $u$ 可见的 $L_u$ 维输入，并不会还原远端各支原始麦克风的波形。图 167 把 $3$ 节点本地压缩广播与无线带宽节省画成直观对照。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig167_danse_compression_broadcast.png"><img alt="图167：3节点 DANSE 本地压缩广播拓扑、有效全局权重与无线带宽节省对比" src="../figures/fig167_danse_compression_broadcast.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>读图 167 可以一次看清压缩协作的机制与收益：</p>
+<ul>
+<li><strong>子图 (a) $3$ 节点压缩广播与有效全局权重</strong>：节点 $2$ 与节点 $3$ 各自把本地多路麦克风压缩为单路标量 $z_2 = \vec f_2^H\vec x_2$、$z_3 = \vec f_3^H\vec x_3$ 对外广播；节点 $1$ 将本地 $\vec x_1$ 与两路压缩流拼成 $\tilde{\vec x}_1$ 求解局部权重 $\vec h_1$，等效于在全网通道上施加全局权重 $\vec w_{1,\mathrm{eff}} = \mathbf T_1\vec h_1$。</li>
+<li><strong>子图 (b) 全网无线通信带宽开销对比</strong>：集中式全通道传输的广播总路数 $UM_u$ 随每节点麦数线性飙升，而单路 DANSE 广播始终锁定在 $U = 3$ 路；当每节点配 $M_u = 8$ 支麦时，全网带宽开销直降 $87.5\%$。</li>
+</ul>
 <p>固定同一组广播矩阵、同一频点与同一统计窗口，将 $\tilde{\vec x}_u = \mathbf T_u^H\vec x$ 代入二阶矩定义，得到节点 $u$ 的局部协方差 $\tilde{\mathbf R}_u \in \mathbb{C}^{L_u \times L_u}$、局部互相关向量 $\tilde{\vec r}_u \in \mathbb{C}^{L_u \times 1}$ 以及 $L_u$ 维局部维纳正规方程：</p>
 <p id="eq-13-8" class="equation-anchor">$$\begin{aligned}
 \tilde{\mathbf R}_u&=\mathbb{E}[\tilde{\vec x}_u\tilde{\vec x}_u^H]
@@ -825,7 +860,7 @@ J_1^\star=\frac{8}{69}\approx 0.116.$$</p>
 <li>它对目标说话人 $s$ 的响应为 $\frac{1}{2} \times 2 + 2 \times (-\frac{1}{2}) = 0$——<strong>目标语音被彻底相消为零，监听 $p_2$ 只能听见纯噪声。</strong></li>
 <li>它与本地第 $1$ 路噪声 $n_1$ 的互相关高达 $(1/2)\times(1/5) + 2\times(4/5) = 1.7$——<strong>与本地干扰噪声高度相关。</strong></li>
 </ul>
-<p>物理上，这路不含目标语音的组合 $p_2$ 正扮演了<a href="05_beamforming.html">第 5 章广义旁瓣相消器（GSC）</a>中<strong>分布式阻塞矩阵纯噪声参考支路</strong>的角色：远端用零陷挡住说话人，提炼出干净干扰探针传给本地，供本地精准对消 $x_1$ 中的同源噪声。把最优远端权重 $[11, -24]^\top$ 沿“纯目标匹配方向”与“纯阻塞噪声参考方向”正交分解：</p>
+<p>物理上，回到会议桌现场就能秒懂这个机制：节点 $1$ 紧挨发言人，而节点 $2$ 的麦 $3$、麦 $4$ 恰好靠在空调出风口旁。组合 $p_2$ 用零陷把发言人挡在门外，让麦 $3$、麦 $4$ 化身一台专职<strong>空调噪声探针</strong>，把纯净的同源风声参考传回节点 $1$，供节点 $1$ 精准对消 $x_1$ 中的干扰——它正是<a href="05_beamforming.html">第 5 章广义旁瓣相消器（GSC）</a>中<strong>分布式阻塞矩阵纯噪声参考支路</strong>的化身。把最优远端权重 $[11, -24]^\top$ 沿“纯目标匹配方向”与“纯阻塞噪声参考方向”正交分解：</p>
 <p>$$\begin{bmatrix}11\\-24\end{bmatrix}
 =8\begin{bmatrix}2\\-\tfrac{1}{2}\end{bmatrix}
 -10\begin{bmatrix}\tfrac{1}{2}\\2\end{bmatrix}.$$</p>
@@ -837,7 +872,46 @@ J_1^\star=\frac{8}{69}\approx 0.116.$$</p>
 1/2 & 5/4 & 17\\
 17 & 17 & 1853
 \end{bmatrix}.$$</p>
-<p>节点 $1$ 解出局部权重 $\vec h_1^\star = [25, 4, 1]^\top / 69$，折算回全局恰好恢复集中式最优解 $[25, 4, 11, -24]^\top / 69$ 与最小 MSE $8/69$（若将广播向量先除以 $69$，第 $3$ 接收系数同步放大 $69$ 倍，有效全局权重完全不变）。剩下的问题是：节点 $2$ 事先并不知道跨节点噪声相关性，它如何自动摸索出 $[11, -24]^\top$？下一节的 DANSE 算法正是答案。</p>
+<p>节点 $1$ 解出局部权重 $\vec h_1^\star = [25, 4, 1]^\top / 69$，折算回全局恰好恢复集中式最优解 $[25, 4, 11, -24]^\top / 69$ 与最小 MSE $8/69$（若将广播向量先除以 $69$，第 $3$ 接收系数同步放大 $69$ 倍，有效全局权重完全不变）。</p>
+<p>图 168 进一步展示了白噪声与强空间相关干扰下，远端压缩广播维数 $r$ 的无损边界；下方的真实音频听诊室（G10）则让读者亲耳听见这一协同收益。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig168_distributed_dim_boundary.png"><img alt="图168：分布式压缩维数边界：白噪声单路无损等价与强相关干扰增维恢复" src="../figures/fig168_distributed_dim_boundary.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>读图 168 可以抓住分布式压缩维数的两条分界线：</p>
+<ul>
+<li><strong>子图 (a) 不相关白噪声</strong>：单路标量压缩（$r = 1$，绿色圆圈线）与集中式全网 $8$ 麦 MWF（蓝色实线）完全重合（误差 $0.00\,\mathrm{dB}$），比仅用本地 $4$ 麦稳定高出约 $3\,\mathrm{dB}$。</li>
+<li><strong>子图 (b) 强空间相关干扰</strong>：存在 $Q = 2$ 个强相关干扰时，只广播 $r = 1$ 或 $r = 2$ 路都卡在 $5.0\,\mathrm{dB}$；广播维数扩至 $r = 1 + Q = 3$ 路以覆盖“目标 + 两个干扰”子空间后，输出 SINR 跃升至集中式最优上限 $10.9\,\mathrm{dB}$，与 $r = 4$ 全通道回传持平。</li>
+</ul>
+<p><strong>真实分布式协同听诊室（G10，16 kHz / 3.6 s，同组共增益导出）</strong>：在真实普通话女声叠加强机械/风扇噪声与真实多麦房间底噪的 $3$ 节点场景中，先听单麦被风扇轰鸣淹没的原始录音，再对比本地 $2$ 麦独立降噪与 $3$ 节点 DANSE 单路广播协同：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（试听音频（点击播放） / 处理模式）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">试听音频（点击播放）</th>
+<th scope="col">处理模式</th>
+<th scope="col" style="text-align: right;">实测输出 SNR</th>
+<th scope="col">听感要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g10_node1_raw.wav">节点 1 单麦原始拾音</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="节点 1 单麦原始拾音" src="../assets/real_audio_clinic/audio/g10_node1_raw.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>节点 1 单麦直接拾音</td>
+<td style="text-align: right;"><strong>$-5.76\,\mathrm{dB}$</strong></td>
+<td>节点 1 紧邻风扇/机械噪声源，女声几乎被低中频轰鸣淹没</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic/audio/g10_local_node_only.wav">仅本地节点 2 麦独立 MWF</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="仅本地节点 2 麦独立 MWF" src="../assets/real_audio_clinic/audio/g10_local_node_only.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>仅靠本地 $2$ 麦独立滤波</td>
+<td style="text-align: right;"><strong>$+19.98\,\mathrm{dB}$</strong></td>
+<td>较单麦提升 $25.74\,\mathrm{dB}$，但空间自由度受限，机械轰鸣仍明显残留</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic/audio/g10_danse_coop.wav">3 节点 DANSE 协同输出</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="3 节点 DANSE 协同输出" src="../assets/real_audio_clinic/audio/g10_danse_coop.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>远端两节点各仅广播 $1$ 路</td>
+<td style="text-align: right;"><strong>$+29.25\,\mathrm{dB}$</strong></td>
+<td>较本地 $2$ 麦再升 <strong>$9.27\,\mathrm{dB}$</strong>（较单麦净升 $35.01\,\mathrm{dB}$），相关机械噪联合消净、女声清晰浮现</td>
+</tr>
+</tbody>
+</table></div>
+<p>剩下的问题是：节点 $2$ 事先并不知道跨节点噪声相关性，它如何自动摸索出 $[11, -24]^\top$？下一节的 DANSE 算法正是答案。</p>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-9">13.9 顺序DANSE：本地估计与向外广播分别更新</h2>
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-783f86d92f">单路广播的状态与一次更新</h3>
 <p>当每个节点只能看见本地麦克风和邻居压缩广播时，如何自动把广播方向调整到包含全局最优权重的子空间？Bertrand 与 Moonen 提出的顺序 DANSE（Sequential DANSE）给出了简洁的轮转机制。</p>
@@ -904,7 +978,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <li><strong>子图 (b) 相关噪声</strong>：四麦集中式借助跨节点噪声相关性将总 NMSE 进一步压至 $8/69 \approx 0.116$；若远端沿用白噪声旧方向，因丢失阻塞噪声参考支路而停留在 $2/13 \approx 0.154$；改发融合目标与阻塞参考方向的单路适配广播 $11x_3 - 24x_4$ 后，再次恢复集中式下界 $8/69 \approx 0.116$。各方案的白色菱形实测值均与解析柱顶紧密吻合。</li>
 </ul>
 <span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-10" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-10">13.10 顺序、同时、松弛与异步的保证分别是什么</h2>
-<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-18078c5ddf">固定精确统计的顺序收敛</h3>
+<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-18078c5ddf" data-track-tier="3">固定精确统计的顺序收敛 [★★★ 专题深化]</h3>
 <p>在 §13.9 的白噪声算例里，顺序 DANSE 三步就到达终点；而在 §13.8 的跨节点相关噪声中，两节点存在噪声耦合，需要多轮交替逼近。Bertrand 与 Moonen 在 <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Part I §III-B 与 §IV-B</a> 中证明了顺序更新的全局收敛性，下面在单源单路广播模型（$Q = S = 1$）下用分块矩阵完整拆解其证明。</p>
 <p>为什么各节点只在自己的压缩低维空间里埋头求解，全网却能共同落到集中式全局最优？关键在于两件事：第一，除掉各自的参考尺度 $c_u$ 后，所有节点其实在轮流优化<strong>同一张</strong>严格凸二次碗面 $J_s(\tilde{\vec w})$；第二，每次轮转激活节点 $u$ 时，上一轮的全网权重已经落在当前压缩子空间 $\operatorname{range}(\mathbf T_u^{(i)})$ 里，且本地块 $\mathbf I_{M_u}$ 完整覆盖了节点 $u$ 的全部自由度，像接力坐标下降一样把误差一步步推向碗底。</p>
 <p>在精确平稳二阶统计、$\mathbf R_{xx} \succ 0$（不要求源传递向量满秩）及各节点参考目标 $d_u = c_u s$（$c_u \ne 0$）的设定下，结合 §13.3 的严格凸二次代价式(13-3)与 §13.5 的块稀疏投影 $\mathbf T_u$ 及有效全局权重式(13-9)，定义公共干源目标 $s$ 的互相关向量 $\vec r_{xs} = \mathbb{E}[\vec x s^*] = \phi_s\vec a$ 与公共全局代理代价 $J_s(\tilde{\vec w}) = \mathbb{E}[|s - \tilde{\vec w}^H\vec x|^2]$，按三步完成分块矩阵不动点证明：</p>
@@ -960,35 +1034,42 @@ z_u&=\vec f_u^H\vec x_u,\\
 <span id="sec-32" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dafaec3692">同时更新使用的输入马上改变</h3>
 <p>顺序轮转每次只激活一个节点，其余 $U - 1$ 个节点都在等待。能否让全网 $U$ 个节点同时基于上一轮的广播解局部方程，再一起切换成新广播？这就是<strong>同时更新（Simultaneous DANSE）</strong>。</p>
 <p>这种做法存在耦合风险：节点 $1$ 假设节点 $2$ 继续发送旧广播 $\vec f_2^i$，与此同时节点 $2$ 假设节点 $1$ 继续发送旧广播 $\vec f_1^i$。当两者同时上线新广播的一刻，彼此求解时依赖的远端输入全都变了——如同两人在走廊迎面让路时同时朝同一侧跨步。</p>
-<p>因此，各节点分块各自最优并不自动保证同时切换一定稳定下降。<a href="#e13-14">E13-14</a> 将用一个简单的 $3 \times 3$ 对称正定 Jacobi 迭代发散反例，直观演示这一代数机理。</p>
+<p>因此，各节点分块各自最优并不自动保证同时切换一定稳定下降。例如在 $3 \times 3$ 对称正定耦合矩阵（主对角 $1$、非对角 $0.9$）上做无松弛 Jacobi 同时替换（$\alpha = 1$），误差按放大因子 $-1.8$ 剧烈震荡发散，迭代分量依次跳出 $1 \to -0.8 \to 2.44 \to -3.392 \to \cdots$；只有把步长压到 $\alpha = 1/2 \lt  5/7$ 后才平稳收敛（完整推导见 <a href="#e13-14">E13-14</a>）。</p>
 <p>为了阻尼同时更新的震荡，工程上常引入步长 $0 \lt  \alpha_i \le 1$，把旧本地广播权重与刚求出的新局部权重 $\vec f_{u,\mathrm{new}}$ 做凸混合（简化松弛更新）：</p>
 <p id="eq-13-13" class="equation-anchor">$$\begin{aligned}
 \vec f_u^{i+1}
 &=(1-\alpha_i)\vec f_u^i+\alpha_i\vec f_{u,\mathrm{new}}.
 \end{aligned}\tag{13-13}$$</p>
 <p>使用式(13-13)时，实现文档须写清接收系数 $\vec g_u$ 是否同步松弛，以及实时输出采用哪一版系数。在本章四麦相关噪声锚点上，$\alpha_i = 1$ 与 $\alpha_i = 0.5$ 在数值上都能收敛，但“固定步长小于 $1$”本身并不能在理论上保证任意病态矩阵下的全局收敛。</p>
-<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0595fda27a">有证明的松弛版本多了一步优化</h3>
-<p>为什么直接把旧广播与新解线性相加的式(13-13)难以给出一般收敛证明？单看标量广播（$Q = 1$）就能明白：把广播向量 $\vec f_u^i$ 乘上 $-1$ 或任意非零复相位因子，它张成的压缩子空间完全不变；可如果新解 $\vec f_{u,\mathrm{new}}$ 恰好与旧向量反相，按式(13-13)等权相加就会相互抵消，把有效方向抹平。</p>
+<p>图 169 把顺序轮询、同时更新、基底对齐松弛（$rS$-DANSE$^+$）与异步更新（$rA$-DANSE$^+$）四种协议的收敛行为与稳定性边界并排对照。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig169_danse_update_convergence.png"><img alt="图169：分布式 DANSE 四种更新协议的超额均方误差收敛轨迹与稳定性条件" src="../figures/fig169_danse_update_convergence.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>读图 169 可以一眼区分四类更新协议的脾气：</p>
+<ul>
+<li><strong>子图 (a) 收敛轨迹</strong>：顺序轮询（蓝色实线）单调逼近集中式最优；强耦合下的无松弛同时更新（红色虚线，$\alpha = 1$）因双向同步切换发生过冲振荡发散；引入基底对齐与递减步长的 $rS$-DANSE$^+$（绿点划线）和 $rA$-DANSE$^+$（橙点线）均稳步收敛。</li>
+<li><strong>子图 (b) 四类协议要点</strong>：卡片概括了每次激活节点数、并发冲突风险、基底对齐要求与样本时钟前提，便于对照后文定理选型。</li>
+</ul>
+<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0595fda27a" data-track-tier="2">有证明的松弛版本多了一步优化 [★★ 进阶选读]</h3>
+<p>为什么直接把旧广播与新解线性相加的式(13-13)难以给出一般收敛证明？看一个一维标量小例就能立刻明白：假设旧广播恰好带负号 $z^{\mathrm{old}} = -s$，而本轮新解指向正号 $z^{\mathrm{new}} = +s$——两者张成的是一模一样的一维子空间；可若直接取半步混合 $\frac{1}{2}(-s) + \frac{1}{2}(+s) = 0$，有效方向当场抵消归零。只有先求一个对齐因子 $G_{uu} = -1$ 把旧广播翻回 $+s$，再做混合才能保住子空间。</p>
 <blockquote>
 <p><strong>多源矩阵记号速览（$Q$ 路广播，衔接 §13.11）</strong>
-- <strong>本地滤波与压缩矩阵</strong>：单源向量 $\vec f_u$ 推广为粗体矩阵 $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$，即全局权重矩阵 $\mathbf W_u \in \mathbb{C}^{M \times Q}$ 的本地分块（部分文献记 $\mathbf W_{uu}$），§13.11 树形规范化发送矩阵记作 $\mathbf P_u \in \mathbb{C}^{M_u \times Q}$。
-- <strong>$Q$ 路压缩广播流</strong>：节点 $u$ 将本地观测 $\vec x_u$（部分文献记 $\vec y_u$）压缩为 $\vec z_u = \mathbf F_u^H\vec x_u \in \mathbb{C}^{Q \times 1}$（规范化形式写 $\vec z_u = \mathbf P_u^H\vec x_u$），第 $i$ 轮全网拼接为 $\vec z^i = [(\vec z_1^i)^\top, \ldots, (\vec z_U^i)^\top]^\top \in \mathbb{C}^{UQ \times 1}$。
+- <strong>本地滤波与压缩矩阵</strong>：全连接 DANSE 全程统一使用粗体 $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$ 表示节点 $u$ 的本地压缩矩阵（单源即 $\vec f_u$，部分文献记 $\mathbf W_{uu}$）；仅在 §13.11 树形 TI-DANSE 中另引入逆归一化发送矩阵 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1} \in \mathbb{C}^{M_u \times Q}$。
+- <strong>$Q$ 路压缩广播流</strong>：全连接节点 $u$ 将本地观测 $\vec x_u$（部分文献记 $\vec y_u$）压缩为 $\vec z_u = \mathbf F_u^H\vec x_u \in \mathbb{C}^{Q \times 1}$，第 $i$ 轮全网拼接为 $\vec z^i = [(\vec z_1^i)^\top, \ldots, (\vec z_U^i)^\top]^\top \in \mathbb{C}^{UQ \times 1}$。
 - <strong>多通道目标与接收组合矩阵</strong>：节点 $u$ 待恢复的 $Q$ 路参考目标记为 $\vec d_u \in \mathbb{C}^{Q \times 1}$，对应多通道目标矩阵 $\mathbf D$ 或 §13.11 的 $\mathbf B_u$（$Q = 1$ 时即标量 $d_u$）；下游节点 $v$ 作用于 $\vec z_u$ 的组合矩阵记为 $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$。</p>
 </blockquote>
 <p>下面进一步说明多路广播的基底不变性，以及 Bertrand 与 Moonen 在 <strong>$rS$-DANSE$^+$</strong>（<a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Part II §IV-B</a>）中如何用子空间基底对齐消除抵消风险。</p>
 <p>从几何上看，一组线性压缩流真正传给全网的不是某几个特定坐标数字，而是这 $Q$ 列向量张成的<strong>子空间</strong>。只要在发送端对这 $Q$ 路流做任意可逆的线性混洗（如旋转、缩放或换号），接收端只需做逆混洗就能还原一模一样的增强波形——这正是松弛平均前必须先对齐坐标系的根源。</p>
-<p>回看 §13.5 有效全局权重 $\mathbf W_{v,\mathrm{eff}}$ 的分块乘法规则：节点 $u$ 发送 $Q$ 路流 $\vec z_u = \mathbf P_u^H\vec x_u$，下游节点 $v$ 用组合矩阵 $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$ 合成 $\mathbf G_{v,u}^H\vec z_u = (\mathbf P_u\mathbf G_{v,u})^H\vec x_u$。</p>
-<p>据此可以直接验证<strong>广播基底不变性</strong>：将压缩矩阵 $\mathbf P_u \in \mathbb{C}^{M_u \times Q}$ 右乘任意可逆 $\mathbf Q_u \in \mathbb{C}^{Q \times Q}$ 得 $\tilde{\mathbf P}_u = \mathbf P_u\mathbf Q_u$，并令下游组合矩阵取 $\tilde{\mathbf G}_{v,u} = \mathbf Q_u^{-1}\mathbf G_{v,u}$，使线性算子 $\tilde{\mathbf G}_{v,u}^H = \mathbf G_{v,u}^H\mathbf Q_u^{-H}$ 右吸 $\mathbf Q_u^{-H}$：</p>
+<p>回看 §13.5 有效全局权重 $\mathbf W_{v,\mathrm{eff}}$ 的分块乘法规则：节点 $u$ 发送 $Q$ 路流 $\vec z_u = \mathbf F_u^H\vec x_u$，下游节点 $v$ 用组合矩阵 $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$ 合成 $\mathbf G_{v,u}^H\vec z_u = (\mathbf F_u\mathbf G_{v,u})^H\vec x_u$。</p>
+<p>据此可以直接验证<strong>广播基底不变性</strong>：将压缩矩阵 $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$ 右乘任意可逆 $\mathbf Q_u \in \mathbb{C}^{Q \times Q}$ 得 $\tilde{\mathbf F}_u = \mathbf F_u\mathbf Q_u$，并令下游组合矩阵取 $\tilde{\mathbf G}_{v,u} = \mathbf Q_u^{-1}\mathbf G_{v,u}$，使线性算子 $\tilde{\mathbf G}_{v,u}^H = \mathbf G_{v,u}^H\mathbf Q_u^{-H}$ 右吸 $\mathbf Q_u^{-H}$：</p>
 <p>$$\begin{aligned}
 \tilde{\vec z}_u
-&=\tilde{\mathbf P}_u^H\vec x_u
- =(\mathbf P_u\mathbf Q_u)^H\vec x_u
+&=\tilde{\mathbf F}_u^H\vec x_u
+ =(\mathbf F_u\mathbf Q_u)^H\vec x_u
  =\mathbf Q_u^H\vec z_u,\\
 \tilde{\mathbf G}_{v,u}^H\tilde{\vec z}_u
 &=\big(\mathbf G_{v,u}^H\mathbf Q_u^{-H}\big)\big(\mathbf Q_u^H\vec z_u\big)
  =\mathbf G_{v,u}^H\vec z_u.
 \end{aligned}$$</p>
-<p>两行等式清楚表明：右乘可逆 $\mathbf Q_u$ 不改变列空间 $\operatorname{range}(\tilde{\mathbf P}_u) = \operatorname{range}(\mathbf P_u)$。下游节点把 $\mathbf Q_u^{-H}$ 吸收进组合算子 $\mathbf G_{v,u}^H$ 后，有效全局权重分块 $\tilde{\mathbf P}_u\tilde{\mathbf G}_{v,u} = \mathbf P_u\mathbf Q_u\mathbf Q_u^{-1}\mathbf G_{v,u} = \mathbf P_u\mathbf G_{v,u}$ 与物理输出均保持完全不变。</p>
+<p>两行等式清楚表明：右乘可逆 $\mathbf Q_u$ 不改变列空间 $\operatorname{range}(\tilde{\mathbf F}_u) = \operatorname{range}(\mathbf F_u)$。下游节点把 $\mathbf Q_u^{-H}$ 吸收进组合算子 $\mathbf G_{v,u}^H$ 后，有效全局权重分块 $\tilde{\mathbf F}_u\tilde{\mathbf G}_{v,u} = \mathbf F_u\mathbf Q_u\mathbf Q_u^{-1}\mathbf G_{v,u} = \mathbf F_u\mathbf G_{v,u}$ 与物理输出均保持完全不变。</p>
 <p>为了在松弛混合前把旧压缩矩阵 $\mathbf F_u^i$ 对齐到本轮新解 $\mathcal F_u(\{\mathbf F_v^i\})$ 的目标坐标系，$rS$-DANSE$^+$ 让节点 $u$ 先在仅包含广播流的空间求解 $UQ$ 维辅助 LMMSE 问题。设 $\mathbf R_{xx}\succ 0$，且本轮每个压缩矩阵 $\mathbf F_v^i$ 均列满秩，则广播协方差 $\mathbf R_{zz,i}$ 可逆。</p>
 <p>$$\begin{aligned}
 \hat{\mathbf G}_u^{i+1}
@@ -1016,7 +1097,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>设两节点分别观测 $(x_{11},x_{12})$ 和 $x_2$，三路均为零均值、互不相关且方差为 $1$。两个节点都估计 $s=x_{11}+\eta$，其中 $\eta$ 为独立的零均值、单位方差噪声。起始广播为 $x_{11}$ 和 $x_2$，所以首轮 $\mathbf R_{zz,0}=\mathbf I_2$。节点 2 的对齐系数和新局部权重均为零，节点 1 仍广播 $x_{11}$。于是次轮 $\mathbf R_{zz,1}=\operatorname{diag}(1,0)$，辅助逆矩阵不存在。</p>
 <p>单个对齐子块奇异时，应检查它与新局部解混合后的广播是否仍列满秩。实际遇到零广播可参考 <a href="#e13-07">E13-07</a> 剔除无信息支路并回退。</p>
 <p>对照原论文阅读时可记一下字母对应：原文用 $J, K, Q$ 依次表示节点数、广播路数与源数，对应本章的 $U, Q, S$，因此原文的 $K = Q$ 在本章记作 $Q = S$。</p>
-<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bd727c439b">异步更新仍需样本时间轴</h3>
+<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bd727c439b" data-track-tier="3">异步更新仍需样本时间轴 [★★★ 专题深化]</h3>
 <p>$rA$-DANSE$^+$ 允许各节点在不同的时刻更新滤波参数。<a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">原论文定理 IV.2</a> 沿用前述统计和全局步长条件，式(33)要求每个节点更新无穷多次，脚注 8 要求参与融合的音频采样时刻同步。下面这个算例表明，按式(35)使用全局步长时，允许任意稀疏的更新时刻会留下一个收敛漏洞。</p>
 <p>设节点 1 观测 $x_{11},x_{12}$，节点 2 观测 $x_2$，三路观测均为零均值、互不相关且方差为 $1$。两个节点的共同目标为 $s=x_{11}+x_2+\eta$，其中 $\eta$ 是独立的零均值、单位方差噪声。每个节点广播一路。节点 2 每轮更新，广播一直是 $x_2$。节点 1 以 $[1,1]^\top$ 初始化，只在 $i=2^m$（$m=0,1,\ldots$）更新。全局步长 $\alpha_i=1/(i+1)$ 满足式(13-15)，但节点 1 的有效步长之和有限，因为 $1/(2^m+1)\lt 2^{-m}$。</p>
 <p>节点 1 直接使用本地观测时，新解在本地的权重为 $[1,0]^\top$。若旧广播权重的斜率为 $r>0$，辅助解对齐后的本地权重为 $[1,r]^\top/(1+r^2)$，即 $[1,0]^\top$ 投影到旧广播方向。按式(13-14)混合后，新斜率为 $r(1-\alpha_i)/(1+\alpha_i r^2)$。</p>
@@ -1048,9 +1129,12 @@ z_u&=\vec f_u^H\vec x_u,\\
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-14a12325b7">完全图、树与通信求和不是同一个实现</h3>
 <p>前面讨论的经典 DANSE 假定网络是<strong>全连接图（fully connected）</strong>：每个节点的广播都能被其余 $U - 1$ 个节点直接收到。在大跨度会议厅、车载总线或多跳物联网中，节点常只能与相邻节点通信，形成链、星、树或一般连通图。</p>
 <p>在无环<strong>树形拓扑</strong>中，基础通信原语是<strong>逐跳同样本求和（in-network sum）</strong>：各节点生成 $Q$ 维向量 $\vec z_u$，先自叶向根逐层累加（up-cast）得到全网总和 $\vec z_{\mathrm{sum}} = \sum_{v=1}^U \vec z_v$，再自根向叶分发（down-cast）；每个节点减去自身的 $\vec z_u$，就获得其余节点之和 $\vec z_{-u,\mathrm{sum}} = \vec z_{\mathrm{sum}} - \vec z_u$。</p>
-<p>例如三节点链 $1 \leftrightarrow 2 \leftrightarrow 3$ 选节点 $2$ 为根，仅用 $2(U - 1) = 4$ 条有向消息即可让每个节点获得其余节点之和。前提是所有相加数据包严格对齐同一采样时刻，不能把不同帧混加在一起。</p>
-<p>需要分清：<strong>树上消息求和本身还不等于完整的拓扑无关 DANSE（TI-DANSE）</strong>。全连接网络允许节点 $u$ 为每个邻居单独配置接收矩阵，而树上求和把所有远端流合并成了同一个 $Q$ 维向量 $\vec z_{-u,\mathrm{sum}}$，局部维数降为 $M_u + Q$。</p>
-<p>为让各节点的发送流能直接相加，Szurley、Bertrand 与 Moonen 在 TI-DANSE（<em>IEEE TSIPN</em> 3(1)，2017 / <a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">技术报告 15-87 §III–IV</a>）中引入了<strong>发送端逆变换规范化</strong>：记节点 $u$ 的本地滤波块为 $\mathbf F_u$（原文记作 $\mathbf W_{uu}$）、作用于邻居总和的可逆接收矩阵为 $\mathbf G_u \in \mathbb{C}^{Q \times Q}$，构造发送压缩矩阵 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$。从局部输出中提出公因子 $\mathbf G_u^H$ 即可验证坐标对齐：</p>
+<p>拿三节点链 $1 \leftrightarrow 2 \leftrightarrow 3$（根为节点 $1$，同帧标量 $z_1 = 1, z_2 = 2, z_3 = 3$）口算一遍消息流就能看透：上行两跳 $3 \to 2$ 发 $3$、$2 \to 1$ 发 $2 + 3 = 5$，根节点算出总和 $1 + 5 = 6$；下行两跳沿 $1 \to 2 \to 3$ 传回 $6$，各节点减去自身后立刻拿到其余节点之和 $5, 4, 3$——仅用 $2(U - 1) = 4$ 条有向消息，前提是所有相加数据包严格对齐同一采样时刻（<a href="#e13-16">E13-16</a>）。</p>
+<p>图 170 把全连接完全图、星形中心汇聚与树形 TI-DANSE 三种拓扑的通信链路、跳数与局部维数放在一起对比。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig170_wasn_topology_comm_latency.png"><img alt="图170：无线声学传感器网络三种拓扑的链路带宽、跳数延迟与局部维数对照" src="../figures/fig170_wasn_topology_comm_latency.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>需要分清：<strong>树上消息求和本身还不等于完整的拓扑无关 DANSE（TI-DANSE）</strong>。全连接网络允许节点 $u$ 为每个邻居单独配置接收矩阵，而树上求和把所有远端流合并成了同一个 $Q$ 维向量 $\vec z_{-u,\mathrm{sum}}$，局部维数恒定为 $M_u + Q$。</p>
+<p>先看单路标量（$Q = 1$）下如何把本地项和邻居总和塞进同一把尺子：把局部输出中的非零接收标量 $g_u^*$ 提作公因子，得 $\hat d_u = \vec f_u^H\vec x_u + g_u^*\sum_{v\ne u} z_v = g_u^*\bigl((\vec f_u / g_u)^H\vec x_u + \sum_{v\ne u} z_v\bigr)$——发送端把本地权重除以 $g_u$ 再广播，本地贡献就能直接和邻居总和相加。</p>
+<p>推广到多路广播（$Q \ge 1$），Szurley、Bertrand 与 Moonen 在 TI-DANSE（<em>IEEE TSIPN</em> 3(1)，2017 / <a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">技术报告 15-87 §III–IV</a>）中把标量除法推广为<strong>发送端逆变换规范化</strong>：记节点 $u$ 的本地滤波块为 $\mathbf F_u$（原文记作 $\mathbf W_{uu}$）、作用于邻居总和的可逆接收矩阵为 $\mathbf G_u \in \mathbb{C}^{Q \times Q}$，构造发送压缩矩阵 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$。从局部输出中提出公因子 $\mathbf G_u^H$ 即可验证坐标对齐：</p>
 <p>$$\begin{aligned}
 \hat{\vec d}_u
 &=\mathbf F_u^H\vec x_u
@@ -1064,12 +1148,12 @@ z_u&=\vec f_u^H\vec x_u,\\
  =\mathbf G_u^{-H}\mathbf F_u^H\vec x_u.
 \end{aligned}$$</p>
 <p>令 $\vec z_u = \mathbf P_u^H\vec x_u$ 恰好将节点 $u$ 的本地贡献映入与邻居总和 $\sum_{v\ne u}\vec z_v$ 一致的 $Q$ 维全局坐标系，从而支持树上直接累加。<a href="#e13-16">E13-16</a> 核验了树上路由与断边影响；工程部署还需配合生成树重建与统计过渡。</p>
-<p><strong>自组网节点动态掉线与重连时的协方差维数重构。</strong> 在全连接 $U$ 节点自组网中，节点 $u$ 围绕 $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$ 维护 $L_u \times L_u$ 局部总协方差 $\tilde{\mathbf R}_{xx, u}$ 与噪声协方差 $\tilde{\mathbf R}_{nn, u}$。</p>
+<p><strong>掉线缩维与重连热启动（自组网协方差动态重构）。</strong> 在全连接 $U$ 节点自组网中，节点 $u$ 围绕 $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$ 维护 $L_u \times L_u$ 局部总协方差 $\tilde{\mathbf R}_{xx, u}$ 与噪声协方差 $\tilde{\mathbf R}_{nn, u}$。</p>
 <p>当远端节点 $q$（$q \ne u$）掉线离网时，存活节点无需重置全网，只需删去对应 $\vec z_q$ 的 $Q$ 行与 $Q$ 列，抽取 $(L_u - Q)$ 阶正定主子阵 $\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}$ 与 $\tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$，并构造缩维目标协方差 $\tilde{\mathbf R}_{ss, u}^{\mathrm{red}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{red}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$（或局部 GEVD 低秩重构）。</p>
 <p>由于本地通道 $\vec x_u$ 始终位于 $\tilde{\vec x}_u$ 的前 $M_u$ 维，节点 $u$ 参考麦的<strong>本地索引</strong> $r_u^{\mathrm{loc}} \in \{1, \ldots, M_u\}$ 在缩维前后保持不变（不应误用全局下标 $r_u$，掉线后维度已变为 $L_u - Q$）。因此用 $(L_u - Q)$ 维本地坐标选择向量 $\vec e_{r_u^{\mathrm{loc}}}$ 求解缩维正规方程：</p>
 <p>$$\vec h_u^{\mathrm{red}} = \big(\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}\big)^{-1}\tilde{\mathbf R}_{ss, u}^{\mathrm{red}}\vec e_{r_u^{\mathrm{loc}}}.$$</p>
 <p>这能保留其余存活节点的已收敛统计，得到剩余固定压缩空间内的最优解（两节点网络即平稳回退到本地 $M_u$ 麦 MWF），避免了 §13.15 中“缺包补零导致增益塌陷或矩阵秩亏”的问题。需要注意，删除掉线节点只给出剩余固定压缩空间内的最优解；若要逼近剩余全部原始通道的集中式最优，存活节点的广播方向仍需继续自适应调整。</p>
-<p>当节点 $q$ 重连或有新节点加入时，存活节点按分块对角热启动将协方差扩维至 $(L_u + Q) \times (L_u + Q)$：</p>
+<p>当节点 $q$ 重连或有新节点加入时，就像给刚进会议室的新同事先安排一张<strong>零权重旁听席</strong>——入座瞬间不打断正在发言的成员，等听熟大家节奏后再正式参与。存活节点按分块对角热启动将协方差扩维至 $(L_u + Q) \times (L_u + Q)$：</p>
 <p>$$\begin{aligned}
 \tilde{\mathbf R}_{xx, u}^{\mathrm{new}}
 &=\begin{bmatrix}
@@ -1084,7 +1168,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \end{aligned}$$</p>
 <p>该分块对角初始化确保扩维矩阵在 $\sigma_0^2 > 0$ 下立即可逆，且因新分支的互协方差块为零、总协方差与噪声协方差的新对角块相同，相减后的扩维目标协方差 $\tilde{\mathbf R}_{ss, u}^{\mathrm{new}}$ 在新块中全为零，从而让新节点入网瞬间的接收权重精确为零、存活节点的实时输出不产生任何跳变。随后在短暂过渡期内按常规递推更新（可适度加快遗忘因子并辅以 Cholesky 正定性核验），跨节点互协方差便会逐步累积非零值，使重连节点平滑融入分布式协同。</p>
 <span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-12">13.12 GEVD与近年的扩展：每种方法究竟改变哪一步</h2>
-<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a7484a25be">白化把噪声度量变成欧氏度量</h3>
+<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a7484a25be" data-track-tier="2">白化把噪声度量变成欧氏度量 [★★ 进阶选读]</h3>
 <p>在 §13.3 中，求解维纳正规方程 $\mathbf R_{xx}\vec w_u = \vec r_{xd_u}$ 依赖目标协方差 $\mathbf R_{ss}$ 的估计（$\vec r_{xd_u} = \mathbf R_{ss}\vec e_{r_u}$）。若简单用语音段估计的 $\hat{\mathbf R}_{xx}$ 减去静音段估计的 $\hat{\mathbf R}_{nn}$，有限快拍涨落既可能产生违背物理意义的负特征值，也会把本应只有低秩 $S$ 维的目标协方差污染成满秩矩阵。</p>
 <p><strong>广义特征值分解（GEVD）</strong>先将观测空间切换到“噪声白化坐标系”，把各向异性的噪声椭球拉回标准单位球，再按欧氏正交方向截断低秩目标子空间。设 $\mathbf R_{nn} \succ 0$，取其唯一的厄米正定平方根 $\mathbf R_{nn}^{1/2}$ 与逆 $\mathbf W_n = \mathbf R_{nn}^{-1/2}$。左乘 $\mathbf W_n$ 后噪声协方差变为单位阵 $\mathbf I$，白化总观测协方差 $\mathbf C$ 的标准特征分解直接等价于广义特征值问题：</p>
 <p id="eq-13-18" class="equation-anchor">$$\begin{aligned}
@@ -1115,13 +1199,15 @@ z_u&=\vec f_u^H\vec x_u,\\
 \end{aligned}$$</p>
 <p>从右向左看这一算子作用在 $\vec x$ 上的物理链条十分清楚：先以 $\mathbf R_{nn}^{-1/2}$ 白化观测，再用 $\mathbf V_S^H$ 投影到 $S$ 维主目标子空间，对每维乘上维纳收缩增益 $1 - 1/\lambda_j$，再由 $\mathbf V_S$ 张回白化空间，最后经 $\mathbf R_{nn}^{1/2}$ 映回原物理坐标。</p>
 <p>取出第 $r_u$ 行（即 $\vec w_u = \mathbf W_{\mathrm{GEVD}}\vec e_{r_u}$）便是参考通道 $r_u$ 的 GEVD-MWF 权重（推导见 <a href="https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf">Serizel 等 2014 与 Hassani 等 2016 §III 式(9)～(17)</a>）。若截断秩 $S$ 小于真实目标维数，被舍弃方向上的语音分量也会随之损失。</p>
-<p>此外需区分“估计传感器声像 $c_u s$”与“估计未加声道增益的干源 $s$”。哪怕只有单通道 $x = 2s + n$（$\phi_s = 1, \sigma_n^2 = 1$），总功率特征值均为 $\lambda_1 = 5$：恢复声像 $d = 2s$ 直接乘 $1 - 1/\lambda_1 = 4/5$，而估计干源 $s$（$\mathbb{E}[x s^*] = 2$）须乘 $2/5$。广义特征值只反映信噪比，不替设计者选定参考尺度。</p>
+<p>此外需区分“估计传感器声像 $c_u s$”与“估计未加声道增益的干源 $s$”。用最简的一维标量算例即可验算 GEVD 增益公式：设单通道 $x = 2s + n$（$\phi_s = 1, \sigma_n^2 = 1$），则 $R_{nn} = 1$、$R_{ss} = 4$、$R_{xx} = 5$，广义特征值 $\lambda_1 = R_{xx}/R_{nn} = 5$。恢复声像 $d = 2s$ 直接乘 $1 - 1/\lambda_1 = 1 - 1/5 = 4/5$（恰等于直接维纳增益 $R_{ss}/R_{xx} = 4/5$），而估计干源 $s$（$\mathbb{E}[x s^*] = 2$）须乘 $2/5$。广义特征值只反映信噪比，不替设计者选定参考尺度。</p>
 <span id="sec-40" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0fdd37155e">一个可手算的小例子</h3>
 <p>用两通道相关噪声算例把 GEVD 白化与直接 MWF 两条路线对表算通。取传递向量 $\vec a = [1, 2]^\top$、干源功率 $\phi_s = 1$，噪声协方差为：</p>
 <p id="eq-13-19" class="equation-anchor">$$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix}.
 \tag{13-19}$$</p>
 <p><strong>路线 1（式(13-6)直接求解）</strong>：$\mathbf R_{nn}^{-1}$ 主对角元为 $4/3$、非对角元为 $-2/3$，右乘 $\vec a = [1, 2]^\top$ 得 $\mathbf R_{nn}^{-1}\vec a = [0, 2]^\top$。于是全局信噪比 $q = \vec a^\top\mathbf R_{nn}^{-1}\vec a = 4$，两个广义特征值为 $\lambda_1 = 1 + q = 5$ 与 $\lambda_2 = 1$。估计干源 $s$ 的最优权重为 $[0, 2/5]^\top$，最小 MSE 为 $1/5 = 0.2$。</p>
-<p><strong>路线 2（Cholesky 三角白化）</strong>：数值代码通常将 $\mathbf R_{nn}$ 做下三角分解 $\mathbf R_{nn} = \mathbf L\mathbf L^H$，左乘 $\mathbf L^{-1}$ 白化观测，白化总协方差写作 $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$。因为下三角阵 $\mathbf L$ 非厄米，右端必须乘共轭转置逆 $\mathbf L^{-H} = (\mathbf L^H)^{-1}$，特征向量映回原坐标时同样乘 $\mathbf L^{-H}$。逐项计算如下：</p>
+<p><strong>路线 2（Cholesky 三角白化）</strong>：数值代码通常将 $\mathbf R_{nn}$ 做下三角分解 $\mathbf R_{nn} = \mathbf L\mathbf L^H$，左乘 $\mathbf L^{-1}$ 白化观测，白化总协方差写作 $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$。</p>
+<p>为何它与式(13-18)的对称平方根白化 $\mathbf C = \mathbf R_{nn}^{-1/2}\mathbf R_{xx}\mathbf R_{nn}^{-1/2}$ 具有完全相同的广义特征值？令 $\mathbf U = \mathbf L^{-1}\mathbf R_{nn}^{1/2}$，核验 $\mathbf U\mathbf U^H = \mathbf L^{-1}\mathbf R_{nn}\mathbf L^{-H} = \mathbf I$ 可知 $\mathbf U$ 为酉矩阵，因此 $\tilde{\mathbf C} = \mathbf U\mathbf C\mathbf U^H$ 是一次酉相似变换，全部特征值严格不变。</p>
+<p>因为下三角阵 $\mathbf L$ 非厄米，右端与坐标回映均须乘共轭转置逆 $\mathbf L^{-H} = (\mathbf L^H)^{-1}$：</p>
 <p>$$\begin{aligned}
 \mathbf L&=\begin{bmatrix}
 1 & 0\\
@@ -1139,7 +1225,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>白化目标 $[1, \sqrt{3}]^\top$ 范数平方为 $1 + 3 = 4$，故沿 $[1, \sqrt{3}]^\top$ 的特征值为 $1 + 4 = 5$，沿正交方向 $[-\sqrt{3}, 1]^\top$ 的特征值为 $1$。最终权重 $[0, 2/5]^\top$ 中第 $1$ 支麦权重恰为零：第 $1$ 路目标幅度为第 $2$ 路的一半，噪声耦合系数同为 $1/2$，使第 $2$ 支麦已独自构成充分统计量（三条路线完整核验见 <a href="#e13-17">E13-17</a>）。</p>
 <span id="sec-41" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ea55a6c7fc">扩展方法的条件与实现边界</h3>
 <p>围绕基础 DANSE，近年研究从低秩子空间估计、异步晶振补偿与非全连接拓扑三个方向展开。下表把四项代表性扩展的核心改动、理论覆盖范围与工程边界整理到一起：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（扩展方法 / 改变的关键算法步骤）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（扩展方法 / 改变的关键算法步骤）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">扩展方法</th>
@@ -1172,7 +1258,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 </table></div>
 <p>选型时先定拓扑与同步约束，再定是否叠加低秩重构：固定有线全连接优先基础 DANSE 或 GEVD-DANSE，无硬件锁相的无线自组网必配 SRO 估计与补偿，多跳树形网络则按根节点算力在 TI-GEVD-DANSE 与 TI-DANSE$^+$ 之间权衡。</p>
 <p>更进一步，KU Leuven 团队提出的<strong>分布式自适应信号融合（Distributed Adaptive Signal Fusion，DASF）</strong>框架把 DANSE、分布式 MVDR、线性约束最小方差（Linearly Constrained Minimum Variance，LCMV）、分布式 PCA、分布式 GEVD 与分布式典型相关分析（Canonical Correlation Analysis，CCA）统一进了同一个子空间投影优化母体。</p>
-<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a1013a1f18">DASF统一框架：压缩子空间何时对约束滤波同样无损</h3>
+<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a1013a1f18" data-track-tier="3">DASF统一框架：压缩子空间何时对约束滤波同样无损 [★★★ 专题深化]</h3>
 <p>除无约束均方误差 $J_u(\vec w)$ 外，语音增强与多传感器融合还常求解 MVDR、最大信噪比（主广义特征向量）、PCA、CCA 以及带干扰零陷的 LCMV 波束形成。Musluoglu 等提出的 <strong>DASF</strong> 框架（<em>IEEE TSP</em> vol. 71，2023）把这些看似不同的算法统一成一套通用迭代模板。</p>
 <p>沿用 §13.5 的块稀疏投影矩阵 $\mathbf T_u \in \mathbb{C}^{M \times L_u}$，设每个节点向外广播 $R$ 路线性压缩流（单源 MWF 时 $R = Q = 1$），全连接局部观测维数为 $L_u = M_u + (U - 1)R$。</p>
 <p>为避免与 §13.12 前文的白化矩阵 $\mathbf C$、广播向量 $\vec f_u$、总麦数 $M$ 及源数 $S$ 撞车，下文统一记 LCMV 约束矩阵为 $\mathbf C_{\mathrm c} \in \mathbb{C}^{M \times P}$、响应向量为 $\vec g_{\mathrm c} \in \mathbb{C}^{P \times 1}$、约束 Gram 矩阵为 $\mathbf\Psi_{\mathrm c} = \mathbf C_{\mathrm c}^H\mathbf R_{nn}^{-1}\mathbf C_{\mathrm c}$（习题 <a href="#e13-20">E13-20</a> 沿用简写 $\mathbf C, \vec f$）。</p>
@@ -1201,7 +1287,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \text{s.t.}\;\tilde{\mathbf C}_{\mathrm c,u}^H\vec h_u=\vec g_{\mathrm c}.
 \end{aligned}$$</p>
 <p>下表将五类典型阵列与多视图优化问题统一映射到这一 DASF 模板中：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（问题类别 / 集中式目标函数）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（问题类别 / 集中式目标函数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">问题类别</th>
@@ -1251,7 +1337,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>约束型 DASF 有一条<strong>局部剩余自由度失效边界</strong>：局部观测维数须严格满足 $L_u > P$。一旦再增一条约束使 $L_u = P = 3$，方阵方程 $\tilde{\mathbf C}_{\mathrm c,u}^H\vec h_u = \vec g_{\mathrm c}$ 会把 $\vec h_u$ 唯一锁定（剩余自由度 $L_u - P = 0$），交替更新在第 $1$ 步即锁死；必须增至 $R = 2$（配合 Gram–Schmidt 正交补足第二列使 $L_u = 4 > 3$）方能解锁（完整三阶段手算见 <a href="#e13-20">E13-20</a>）。</p>
 <p>从方法谱系看，更早的分布式多约束 GSC/LCMV（Markovich-Golan、Gannot 与 Cohen，<em>IEEE TASLP</em> 2013）在各节点分离固定波束与阻塞矩阵支路并交换低维投影，衔接了<a href="05_beamforming.html">第 5 章 GSC</a>与上述 DASF-LCMV 理论。</p>
 <p>同时应区分分布式阵列处理的两大范式：DANSE、DASF 与分布式 GSC 属于<strong>信号广播（signal-broadcast）</strong>范式；另一分支是以<strong>扩散最小均方（Diffusion LMS）</strong>（Cattivelli 与 Sayed，2010；Sayed，2014）和平均一致性算法为代表的<strong>参数融合（parameter-fusion）</strong>范式。参数融合假定各节点都能看到针对同一全局参数 $\vec\theta$ 的完整回归向量，适合噪声谱平均或 DOA 共识；而波形级语音增强中各节点只握有局部通道 $\vec x_u$，不交换压缩波形或复谱就无法构成跨节点空间内积 $\vec w^H\vec x$。</p>
-<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0edc390d98">TI-dMWF：一次发现与估计需要不同的源模型</h3>
+<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0edc390d98" data-track-tier="3">TI-dMWF：一次发现与估计需要不同的源模型 [★★★ 专题深化]</h3>
 <p>除了通过多轮迭代逼近最优子空间的 DANSE 家族，能否仅靠<strong>有限趟树上传递</strong>就一次性算出集中式 MWF？<strong>TI-dMWF</strong>（<a href="https://arxiv.org/html/2607.05561v1">2026 预印本 §2～3</a>）给出了一条非迭代代数路线，但它要求<strong>全局/严格局部源二分模型</strong>。</p>
 <p>该模型假定每个潜在语音源或干扰源要么被全网所有节点观测到（全局源），要么只被单个节点单独观测到（严格局部源），各源互不相关、全局混合矩阵列满秩，且根节点阵元数不小于包含全局干扰在内的全部全局源维数。在此前提下，算法经“自根向叶发现参考”与“自叶向根逐级局部 LMMSE 压缩”两趟传递即在根节点合成集中式 MWF。</p>
 <p>需要留意其物理边界：无需固定统计迭代不等于省去了样本协方差累积或多跳延迟；一旦出现“只被两三个相邻节点听见、其余节点听不见”的局部跨节点干扰，二分假设被破坏，精确无损性质即不再成立。</p>
@@ -1267,7 +1353,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <li><strong>时钟 2（广播更新与生效）</strong>：系数更新在 $t_{\mathrm{upd}}$ 到达后，先暂存至下一帧边界 $t_{\mathrm{apply}} / \ell_{\mathrm{eff}}$ 再生效以避免帧内突变；蓝色横条标示生效后的持续窗口，顶部的“缓存最新接收权重 $\vec h_u$”锚定在时钟 2 的生效区间上，持续驱动后续帧的融合输出。</li>
 <li><strong>时钟 3（远端 SRO 与丢包）</strong>：远端节点在帧 $0$～$3$ 期间累积晶振频偏 $\Delta t = \varepsilon t$，使帧边界相对本地网格逐步漂移；无线中断形成丢包缺口时，本地即刻无阻塞触发本地 MWF 回退；链路恢复后，远端帧 6、7 并非沿旧漂移位置硬拼，而是经采样率转换（Sample Rate Conversion，SRC）重对齐后恢复（图中“经 SRC 重对齐后恢复”的“恢复 6”“恢复 7”已重新贴齐本地帧 $\ell+6, \ell+7$ 边界）。</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（帧时序阶段 / 远端广播信道与时钟 3 状态）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（帧时序阶段 / 远端广播信道与时钟 3 状态）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">帧时序阶段</th>
@@ -1300,7 +1386,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>对比之下，前文的离线固定统计模型每次改完 $\mathbf T_u$ 都能立刻按 $\mathbf T_u^H\mathbf R_{xx}\mathbf T_u$ 算出无偏新统计，从而把空间子空间的纯代数性质剥离出来；而真实 WOLA 流式程序必须显式管理上述三阶段时序与活动帧积累。</p>
 <span id="sec-46" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c344423309">广播版本改变后，旧统计要先换坐标</h3>
 <p>观察上表的“时刻三”就能发现一类极易隐蔽的在线失配：哪怕说话人与背景噪声完全平稳，只要远端把广播增益放大 $2$ 倍，接收端收到的这路广播方差就会骤增为 $4$ 倍，它与本地通道的互谱也会变为 $2$ 倍。</p>
-<p>新旧协方差在各自坐标系下都是合法的正定矩阵，但若不经转换就用遗忘因子直接平均，送入求解器的便是一锅坐标错位的混合统计——求解器不会报错，物理输出却必然多出额外失真。</p>
+<p>新旧协方差在各自坐标系下都是合法的正定矩阵，但若不经转换就用遗忘因子直接平均，送入求解器的便是一锅坐标错位的混合统计——求解器不会报错，物理输出却必然多出额外失真。例如在两通道等方差模型上将远端增益翻倍后直接各取一半平均，混合矩阵依然严格正定（零报警），却把真实物理均方误差从 $1/3$ 隐蔽推高至 $329/961$（平白增加 $26/2883 \approx 0.00902$，完整手算见 <a href="#e13-18">E13-18</a>）。</p>
 <p>只要前后两版局部观测向量 $\vec y$ 与 $\vec y'$ 满足<strong>已知可逆线性变换</strong> $\vec y' = \mathbf C\vec y$（例如增益缩放或满秩基底旋转），而待保护的物理参考目标 $d' = d$ 保持不变，记局部协方差 $\mathbf R = \mathbb{E}[\vec y\vec y^H]$、局部互相关向量 $\vec p = \mathbb{E}[\vec y d^*]$ 与局部接收权重 $\vec h$。由期望的线性性，旧统计与权重须按如下坐标变换律同步搬移到新坐标系：</p>
 <p id="eq-13-20" class="equation-anchor">$$\begin{aligned}
 \vec y'&=\mathbf C\vec y,\qquad d'=d,\\
@@ -1376,20 +1462,21 @@ B_{\mathrm{spec}}
 <p>上面假定 $\varepsilon = +100\,\mathrm{ppm}$ 已知；在无硬件锁相的消费级无线组网中，必须从异步音频流中<strong>盲估计采样率偏移 $\varepsilon$</strong>。设两节点间有固定初始时差 $\tau_0$ 与恒定频偏 $\varepsilon = (f_{s,2} - f_{s,1}) / f_{s,1}$（基准 $f_s = f_{s,1}$，$\varepsilon > 0$ 表示节点 $2$ 更快）。</p>
 <p>对单频分量 $s(t) = e^{\mathrm{j}2\pi f_k t}$，节点 $1$ 采得 $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$，而节点 $2$ 采得 $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$（$|\varepsilon| \ll 1$）。</p>
 <p>在帧移为 $H$ 点的 STFT 域，若两路已经粗对齐，且帧内漂移引起的相位变化可以忽略，第 $\ell$ 帧复谱近似满足 $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$。</p>
-<p>沿用全书与式(13-2)一致的互谱约定 $\hat\Gamma_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$，跨节点互谱每推进一帧沿<strong>正向</strong>旋转相位 $+2\pi f_k \varepsilon H / f_s$。取相隔 $L$ 帧的共轭相干乘积 $P_k[\ell] = \hat\Gamma_{12}[k, \ell + L]\,\hat\Gamma_{12}^*[k, \ell]$，静态声学相位与 $\tau_0$ 严格抵消，仅留下与频率 $f_k$ 成正比的线性相位斜坡：</p>
+<p>沿用全书与式(13-2)一致的互谱约定，为避免与下文三维弥散场相干函数 $\Gamma_{uv}(f)$ 混记，此处跨节点互谱记作 $\hat G_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$。跨节点互谱每推进一帧沿<strong>正向</strong>旋转相位 $+2\pi f_k \varepsilon H / f_s$。取相隔 $L$ 帧的共轭相干乘积 $P_k[\ell] = \hat G_{12}[k, \ell + L]\,\hat G_{12}^*[k, \ell]$，静态声学相位与 $\tau_0$ 严格抵消，仅留下与频率 $f_k$ 成正比的线性相位斜坡：</p>
 <p id="eq-13-23" class="equation-anchor">$$\begin{aligned}
-\hat\Gamma_{12}[k,\ell]
+\hat G_{12}[k,\ell]
 &=\hat{\mathbb{E}}\big[X_1[k,\ell]\,X_2^*[k,\ell]\big],\\
 \Delta\phi_k
 &=+2\pi f_k\frac{\varepsilon H}{f_s},\\
 P_k[\ell]
-&=\hat\Gamma_{12}[k,\ell+L]\,\hat\Gamma_{12}^*[k,\ell]
+&=\hat G_{12}[k,\ell+L]\,\hat G_{12}^*[k,\ell]
 \propto\exp\!\left(+\mathrm{j}2\pi f_k\frac{\varepsilon L H}{f_s}\right).
 \end{aligned}\tag{13-23}$$</p>
-<p>实现式(13-23)需核对两项约束。第一是<strong>共轭符号约定</strong>：在 $\hat\Gamma_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$ 下，$\varepsilon > 0$ 给出正相位斜率；例如取 $f_s = 16\,\mathrm{kHz}$、$\varepsilon = +100\,\mathrm{ppm}$、$f_k = 2\,\mathrm{kHz}$、$H = 128$、$L = 10$，可得 $\arg P_k \approx +0.1005\,\mathrm{rad}$。若代码改用反向共轭 $\hat{\mathbb{E}}[X_1^* X_2]$ 却未配套取反，送入重采样器反而会把频偏放大一倍。</p>
-<p>第二是<strong>逐频主值相位的无卷绕条件</strong>：要使最高分析频率 $f_{\max}$（常取 $f_s / 2$）跨越 $L$ 帧的相位增量留在 $(-\pi, \pi)$ 内，须满足 $|\varepsilon| L H f_{\max} / f_s \lt  1/2$。例如 $|\varepsilon| = 100\,\mathrm{ppm}$ 且 $f_{\max} = f_s / 2$ 时，须控制 $L H \lt  10^4$ 点。直接用复数寻峰时可容许个别频点发生主值卷绕，见 <a href="#e13-21">E13-21</a>。</p>
+<p>实现式(13-23)需核对两项约束。第一是<strong>共轭符号约定</strong>：在 $\hat G_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$ 下，$\varepsilon > 0$ 给出正相位斜率；例如取 $f_s = 16\,\mathrm{kHz}$、$\varepsilon = +100\,\mathrm{ppm}$、$f_k = 2\,\mathrm{kHz}$、$H = 128$、$L = 10$，可得 $\arg P_k \approx +0.1005\,\mathrm{rad}$。若代码改用反向共轭 $\hat{\mathbb{E}}[X_1^* X_2]$ 却未配套取反，送入重采样器反而会把频偏放大一倍。</p>
+<p>第二是<strong>逐频主值相位的无卷绕条件与静音质心偏漂</strong>：要使最高分析频率 $f_{\max}$（常取 $f_s / 2$）跨越 $L$ 帧的相位增量留在 $(-\pi, \pi)$ 内，须满足 $|\varepsilon| L H f_{\max} / f_s \lt  1/2$（例如 $|\varepsilon| = 100\,\mathrm{ppm}$ 时控制 $L H \lt  10^4$ 点）。</p>
+<p>直接用复数寻峰可容许个别频点卷绕，但仍须配语音活动门控：若两段窗口的静音分布不对称（如前段语音质心在帧 $29.5$、后段在帧 $269.5$），实际语音间距会从名义 $B = 200$ 帧拉长到 $240$ 帧，无门控平均会把 $+100\,\mathrm{ppm}$ 错估成 $+120.1\,\mathrm{ppm}$（$+20\%$ 偏差），而联合活动门控可把误差稳压在 $0.35\,\mathrm{ppm}$ 以内（详见 <a href="#e13-21">E13-21</a>）。</p>
 <p>基于式(13-23)的相干漂移机理，盲 SRO 估计与会议评测基准的主流路线归纳如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（路线 / 基准 / 核心机理或任务设定）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（路线 / 基准 / 核心机理或任务设定）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">路线 / 基准</th>
@@ -1442,11 +1529,43 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <li><strong>第一个正号（读指针 $+m_\ell$）</strong>：$\varepsilon > 0$ 时 $m_\ell$ 每增 $1$ 跳过 $1$ 个多余样本，$\varepsilon \lt  0$ 时每减 $1$ 回退 $1$ 点，把大跨度整数漂移直接消在缓冲区读取处。</li>
 <li><strong>第二个正号（相位因子 $+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell$）</strong>：$\Delta_\ell = \delta(\ell) - m_\ell > 0$ 时说明整数滑移还落后 $\Delta_\ell$ 点，正号相位把波形继续向前微调；若四舍五入使 $m_\ell > \delta(\ell)$（滑移略微超前），$\Delta_\ell \lt  0$ 会自动令指数变负，把相位平稳拉回，精确抵消残余相位滞后 $e^{-\mathrm{j}\frac{2\pi k}{N}\Delta_\ell}$。</li>
 </ul>
+<p>编写 SRO 估计与补偿代码时，可按以下四行双正号速查表一键核对符号，防止前后反号把漂移放大一倍：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（环节 / 表达式）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">环节</th>
+<th scope="col">表达式</th>
+<th scope="col">$\varepsilon > 0$（远端更快）时的符号约定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 相对频偏定义</td>
+<td>$\varepsilon = (f_{s,q} - f_s)/f_s$</td>
+<td><strong>正号</strong>：每本地帧多积累 $\varepsilon H$ 个远端样本</td>
+</tr>
+<tr>
+<td>2. 跨帧互谱相位斜率</td>
+<td>$\hat G_{12} = \hat{\mathbb{E}}[X_1 X_2^*],\; \Delta\phi_k = +2\pi f_k\varepsilon H/f_s$</td>
+<td><strong>正号</strong>：WACD 复内积匹配核取负指数 $e^{-\mathrm{j}\frac{2\pi k}{N}\tau}$</td>
+</tr>
+<tr>
+<td>3. 缓冲区整样本滑移</td>
+<td>$m_\ell = \operatorname{round}(\varepsilon\ell H)$，读指针 $+m_\ell$</td>
+<td><strong>正号</strong>：跳过多采的整样本，消除大跨度漂移</td>
+</tr>
+<tr>
+<td>4. 频域分数相位补偿</td>
+<td>$\tilde X_q[k,\ell] = X_q^{(\mathrm{slip})}[k,\ell]\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$</td>
+<td><strong>正号</strong>：$\Delta_\ell = \varepsilon\ell H - m_\ell \in [-0.5, 0.5]$ 自动追平余量</td>
+</tr>
+</tbody>
+</table></div>
 <p>代入一组典型参数即可直观感受跳变与回拉：取 $f_s = 16\,\mathrm{kHz}$、$N = 512$、$H = 256$、$\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，考察 $k = 64$（$f_k = 2\,\mathrm{kHz}$）：第 $\ell = 10$ 帧累积漂移 $\delta(10) = 0.256$ 点，故 $m_{10} = 0$、$\Delta_{10} = +0.256$，频域乘以正相移 $+\frac{2\pi\cdot 64}{512}(+0.256) = +0.064\pi \approx +0.201\,\mathrm{rad}$（$+11.52^\circ$）。</p>
 <p>推进到第 $\ell = 20$ 帧时 $\delta(20) = 0.512$ 点，此时 $m_{20} = +1$（读指针前移跳过 $1$ 点），余量翻负为 $\Delta_{20} = -0.488$，频域相移自动转为 $-\,0.122\pi \approx -0.383\,\mathrm{rad}$（$-21.96^\circ$），把多跳的 $0.488$ 点顺滑拉回。</p>
 <p>这一近似要求单帧内漂移满足 $|\varepsilon|N\ll1$。取 $N=512$、$\varepsilon=100\,\mathrm{ppm}$，窗末 $r=511$ 处漏计的漂移是 $0.0511$ 个样本。若帧内漂移超过相位误差预算，应使用逐样本重采样。信号还应严格带限于 Nyquist 频率以下。以 $x[n]=(-1)^n$ 为例，Nyquist 系数经旋转并取实部后，幅度乘以 $\cos(\pi\Delta_\ell)$；当 $|\Delta_\ell|=0.5$ 时，因 $\cos(\pi/2)=0$ 而完全消失。</p>
 <p>若系统除盲 DANSE 外还需跨节点定位或 DASF-LCMV 零陷控制，则需先完成<strong>节点几何自定位</strong>：常见方法包括多源 TDOA 距离约束的多维标度（MDS）反演，或利用三维扩散声场相干模型 $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$ 盲估节点间距 $d_{uv}$。下表对比了四类传输物理层的同步与丢包特征：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（传输物理层 / 协议 / 典型净载荷与编码形态）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（传输物理层 / 协议 / 典型净载荷与编码形态）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">传输物理层 / 协议</th>
@@ -1490,8 +1609,8 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <p><a id="clock-recovery-recordings"></a></p>
 <span id="sec-55" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6136ceaff8">三部手机实录：估计时钟偏差，缺包后重新对齐</h3>
 <p>在独立设备临时组网的真实录音中，软件只能拿到各设备各自时钟录下的波形。若声源在观测段内位置固定，传播时差近似恒定，隔一段音频估计一次相对时差 $d_i$，其随参考样本序号 $n_i$ 的变化斜率便是相对频偏 $\varepsilon = (f_d - f_s)/f_s$ 的估计。</p>
-<p><strong>互谱共轭符号与逆 DFT 峰值方向的衔接。</strong> 前文式(13-23)沿用全书互谱 $\hat\Gamma_{12}[k] = \hat{\mathbb{E}}[X_1[k]X_2^*[k]] \propto e^{+\mathrm{j}\frac{2\pi k}{N} D}$（$D = \tau_0 f_s + \varepsilon n > 0$ 表示远端更快、需从远端更靠后的索引读取），因此 WACD 搜索使用<strong>负指数</strong>匹配核 $\sum_k \hat\Gamma_{12}[k] e^{-\mathrm{j}\frac{2\pi k}{N} d}$ 才能在 $d = +D > 0$ 处取峰。</p>
-<p>而在标准 GCC-PHAT 时域逆变换实现中，逆 DFT（如 NumPy <code>irfft</code>）内置<strong>正指数</strong>核 $e^{+\mathrm{j}\frac{2\pi k}{N} d}$。为使 <code>irfft</code> 输出的相关峰同样落在<strong>正横坐标</strong> $d = +D > 0$（与第 10 章 $\varepsilon = (f_d - f_s)/f_s > 0$ 同号），GCC-PHAT 输入须取共轭互谱 $\hat\Gamma_{21}[k] = X_2[k]X_1^*[k] = \hat\Gamma_{12}^*[k] \propto e^{-\mathrm{j}\frac{2\pi k}{N} D}$。</p>
+<p><strong>互谱共轭符号与逆 DFT 峰值方向的衔接。</strong> 前文式(13-23)沿用全书互谱 $\hat G_{12}[k] = \hat{\mathbb{E}}[X_1[k]X_2^*[k]] \propto e^{+\mathrm{j}\frac{2\pi k}{N} D}$（$D = \tau_0 f_s + \varepsilon n > 0$ 表示远端更快、需从远端更靠后的索引读取），因此 WACD 搜索使用<strong>负指数</strong>匹配核 $\sum_k \hat G_{12}[k] e^{-\mathrm{j}\frac{2\pi k}{N} d}$ 才能在 $d = +D > 0$ 处取峰。</p>
+<p>而在标准 GCC-PHAT 时域逆变换实现中，逆 DFT（如 NumPy <code>irfft</code>）内置<strong>正指数</strong>核 $e^{+\mathrm{j}\frac{2\pi k}{N} d}$。为使 <code>irfft</code> 输出的相关峰同样落在<strong>正横坐标</strong> $d = +D > 0$（与第 10 章 $\varepsilon = (f_d - f_s)/f_s > 0$ 同号），GCC-PHAT 输入须取共轭互谱 $\hat G_{21}[k] = X_2[k]X_1^*[k] = \hat G_{12}^*[k] \propto e^{-\mathrm{j}\frac{2\pi k}{N} D}$。</p>
 <p>可见两者在符号上严格等价：核指数与互谱共轭同时取反，峰值坐标 $d = +D$ 保持不变。</p>
 <p>在三部手机的 <a href="https://doi.org/10.5281/zenodo.7960972">LibriWASN 1.0.0</a> 实录对照中，程序将参考与远端切为 $8192$ 点块（$0.512\,\mathrm{s}$），在 $300$～$4000\,\mathrm{Hz}$ 做 GCC-PHAT 寻峰（搜索范围 $\pm 128$ 点），用最近最多 $12$ 个有效峰拟合直线 $d_i \approx b + \varepsilon n_i$：</p>
 <p>$$\hat{\varepsilon}=\operatorname{median}_{i\lt j}\frac{d_j-d_i}{n_j-n_i},
@@ -1499,7 +1618,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 \hat b=\operatorname{median}_i(d_i-\hat{\varepsilon}n_i).$$</p>
 <p>常数项 $\hat b$ 吸收起录时差与固定传播时差，补偿时在 $m(n) = n + \hat b + \hat{\varepsilon}n$ 处两点线性插值。遇到缺包、弱峰或本块预测残差超过 $2$ 样点时，放弃旧拟合让远端退出，待连续积累 $4$ 块有效观测且斜率落在 $\pm 500\,\mathrm{ppm}$ 内（并留 $130$ 点缓冲）再重新接入。</p>
 <p>人为标记第 $12$～$14$ 块缺失后，第 $15$～$18$ 块重建拟合，最早在第 $19$ 块加缓冲处交出对齐结果，距缺口结束 $2.568\,\mathrm{s}$。下表对比固定时差与逐块更新的残差。LibriWASN200 实录为 $25$ 个 $8192$ 点块的单讲摘录，所在房间的混响时间约为 $T_{60}\approx200\,\mathrm{ms}$（<a href="https://ris.uni-paderborn.de/download/48270/48483/SchTgbHaeb2023Final.pdf#page=1">数据集论文 §2</a>）。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（输入及参考时钟 / 频偏估计中位数（ppm））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（输入及参考时钟 / 频偏估计中位数（ppm））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输入及参考时钟</th>
@@ -1537,7 +1656,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 </table></div>
 <p>在合成对照上，对齐后的波形相对干净真值的 NMSE 从 $1.883$ 降至 $0.0105$（$+100\,\mathrm{ppm}$）与从 $1.824$ 降至 $0.0108$（$-75\,\mathrm{ppm}$）。若说话人移动，声程变化也会引起峰位缓移，单靠两通道斜率难以区分运动与晶振频偏。</p>
 <p>在同一段三部手机录音上，我们也将开源 <code>paderwasn</code> 的原版 <code>DynamicWACD</code> 与 <code>compensate_sro</code> 拿来对照：前 $16$ 块约 $8.19\,\mathrm{s}$ 用于估计频偏（默认 $40$ 对窗门槛约需 $6.02\,\mathrm{s}$ 才给出首估），在后 $8$ 块测重采样前后的时差漂移斜率：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（输入及参考时钟 / DWACD 估计（ppm））" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（输入及参考时钟 / DWACD 估计（ppm））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输入及参考时钟</th>
@@ -1591,15 +1710,15 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 \mathrm{NMSE}_{\mathrm{PCM}}&=E_{\mathrm{PCM}}/P_{\mathrm{ref}}.
 \end{aligned}\tag{13-25}$$</p>
 <blockquote>
-<p><strong>配套代码、合成试听音频与复现入口</strong>：本章纯 NumPy 求解核位于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed.py"><code>distributed.py</code></a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/dasf_and_ptp.py"><code>dasf_and_ptp.py</code></a> 与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed_audio.py"><code>distributed_audio.py</code></a>（注意代码按行传入映射矩阵 $\mathbf B = \mathbf T^H$）。运行 <code>.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check</code> 可只读核验全部 $17$ 份 $16\,\mathrm{kHz}$ 确定性多音对照音频（用于隔离验证压缩方向、PCM16 链路、时钟插值与丢包回退，非自然语音盲分离）及 <a href="distributed_audio/MANIFEST.json"><code>MANIFEST.json</code></a>。</p>
-<p>参考与混合观测：<a href="distributed_audio/reference_node1.wav">节点1参考</a><audio class="audio-sample" controls preload="none" aria-label="节点1参考" src="distributed_audio/reference_node1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/reference_node2.wav">节点2参考</a><audio class="audio-sample" controls preload="none" aria-label="节点2参考" src="distributed_audio/reference_node2.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/array_white.wav">四麦白噪混合</a><audio class="audio-sample" controls preload="none" aria-label="四麦白噪混合" src="distributed_audio/array_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/array_correlated.wav">四麦相关噪混合</a><audio class="audio-sample" controls preload="none" aria-label="四麦相关噪混合" src="distributed_audio/array_correlated.wav">请使用上方 WAV 链接下载。</audio>。</p>
-<p>协同压缩与节点输出：<a href="distributed_audio/local_node1.wav">白噪仅本地</a><audio class="audio-sample" controls preload="none" aria-label="白噪仅本地" src="distributed_audio/local_node1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/central_white.wav">白噪集中式</a><audio class="audio-sample" controls preload="none" aria-label="白噪集中式" src="distributed_audio/central_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/compressed_white.wav">白噪正确压缩</a><audio class="audio-sample" controls preload="none" aria-label="白噪正确压缩" src="distributed_audio/compressed_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/central_correlated.wav">相关噪集中式</a><audio class="audio-sample" controls preload="none" aria-label="相关噪集中式" src="distributed_audio/central_correlated.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/compressed_correlated.wav">相关噪适配压缩</a><audio class="audio-sample" controls preload="none" aria-label="相关噪适配压缩" src="distributed_audio/compressed_correlated.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/stale_correlated.wav">相关噪旧方向</a><audio class="audio-sample" controls preload="none" aria-label="相关噪旧方向" src="distributed_audio/stale_correlated.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/central_node2_correlated.wav">相关噪集中式节点2</a><audio class="audio-sample" controls preload="none" aria-label="相关噪集中式节点2" src="distributed_audio/central_node2_correlated.wav">请使用上方 WAV 链接下载。</audio>。</p>
-<p>链路量化、时钟与丢包：<a href="distributed_audio/remote_scalar_white.wav">远端标量广播</a><audio class="audio-sample" controls preload="none" aria-label="远端标量广播" src="distributed_audio/remote_scalar_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/transport_pcm16_white.wav">PCM16传输后融合</a><audio class="audio-sample" controls preload="none" aria-label="PCM16传输后融合" src="distributed_audio/transport_pcm16_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/clock_misaligned_white.wav">时钟错位融合</a><audio class="audio-sample" controls preload="none" aria-label="时钟错位融合" src="distributed_audio/clock_misaligned_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/clock_linear_corrected_white.wav">已知速率线性补偿</a><audio class="audio-sample" controls preload="none" aria-label="已知速率线性补偿" src="distributed_audio/clock_linear_corrected_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/packet_zerofill_white.wav">丢包补零</a><audio class="audio-sample" controls preload="none" aria-label="丢包补零" src="distributed_audio/packet_zerofill_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/packet_local_fallback_white.wav">丢包本地回退</a><audio class="audio-sample" controls preload="none" aria-label="丢包本地回退" src="distributed_audio/packet_local_fallback_white.wav">请使用上方 WAV 链接下载。</audio>。</p>
+<p><strong>配套代码、合成试听音频与复现入口</strong>：本章纯 NumPy 求解核位于<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed.py">分布式核心求解模块</a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/dasf_and_ptp.py">DASF 与同步模块</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed_audio.py">分布式音频核模块</a>（注意代码按行传入映射矩阵 $\mathbf B = \mathbf T^H$）。运行 <code>.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check</code> 可只读核验全部 $17$ 份 $16\,\mathrm{kHz}$ 确定性多音对照音频（用于隔离验证压缩方向、PCM16 链路、时钟插值与丢包回退，非自然语音盲分离；真实人声协同听诊组 G10 见 §13.8）及<a href="distributed_audio/MANIFEST.json">独立音频清单</a>。</p>
+<p>参考与混合观测：<a href="distributed_audio/reference_node1.wav">节点1参考</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="节点1参考" src="distributed_audio/reference_node1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/reference_node2.wav">节点2参考</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="节点2参考" src="distributed_audio/reference_node2.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/array_white.wav">四麦白噪混合</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="四麦白噪混合" src="distributed_audio/array_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/array_correlated.wav">四麦相关噪混合</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="四麦相关噪混合" src="distributed_audio/array_correlated.wav">请使用上方 WAV 链接下载。</audio>。</p>
+<p>协同压缩与节点输出：<a href="distributed_audio/local_node1.wav">白噪仅本地</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="白噪仅本地" src="distributed_audio/local_node1.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/central_white.wav">白噪集中式</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="白噪集中式" src="distributed_audio/central_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/compressed_white.wav">白噪正确压缩</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="白噪正确压缩" src="distributed_audio/compressed_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/central_correlated.wav">相关噪集中式</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="相关噪集中式" src="distributed_audio/central_correlated.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/compressed_correlated.wav">相关噪适配压缩</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="相关噪适配压缩" src="distributed_audio/compressed_correlated.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/stale_correlated.wav">相关噪旧方向</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="相关噪旧方向" src="distributed_audio/stale_correlated.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/central_node2_correlated.wav">相关噪集中式节点2</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="相关噪集中式节点2" src="distributed_audio/central_node2_correlated.wav">请使用上方 WAV 链接下载。</audio>。</p>
+<p>链路量化、时钟与丢包：<a href="distributed_audio/remote_scalar_white.wav">远端标量广播</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="远端标量广播" src="distributed_audio/remote_scalar_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/transport_pcm16_white.wav">PCM16传输后融合</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="PCM16传输后融合" src="distributed_audio/transport_pcm16_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/clock_misaligned_white.wav">时钟错位融合</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="时钟错位融合" src="distributed_audio/clock_misaligned_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/clock_linear_corrected_white.wav">已知速率线性补偿</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="已知速率线性补偿" src="distributed_audio/clock_linear_corrected_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/packet_zerofill_white.wav">丢包补零</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="丢包补零" src="distributed_audio/packet_zerofill_white.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="distributed_audio/packet_local_fallback_white.wav">丢包本地回退</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="丢包本地回退" src="distributed_audio/packet_local_fallback_white.wav">请使用上方 WAV 链接下载。</audio>。</p>
 <p>完整合成配方、三层误差对账、三部手机 LibriWASN 实录、原版 DWACD、DUST 包迹与 UDP 回放脚本明细，见<a href="research/03_industrial_deployment.html">工业实现手册</a>、<a href="research/05_exercises_and_audio.html">练习、音频与复现手册</a>及<a href="research/06_frontier_and_verification.html">前沿方法与接口核验手册</a>。</p>
 </blockquote>
 <span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae60fe614c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2277f09c0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-990fd59df5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9493aad880" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a123bcf090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b7dac779da" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c8f4d1ccc4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b01a879a4a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-db8a2119c9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ada0f6befb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-275e8f69e6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f09bd925b" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fb9fa91dc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a558204011" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6159884015" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d99ad75e5b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f67d6decb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f2c5e4265b" class="anchor-alias" aria-hidden="true"></span><span id="e15-01" class="anchor-alias" aria-hidden="true"></span><span id="e15-02" class="anchor-alias" aria-hidden="true"></span><span id="e15-03" class="anchor-alias" aria-hidden="true"></span><span id="e15-04" class="anchor-alias" aria-hidden="true"></span><span id="e15-05" class="anchor-alias" aria-hidden="true"></span><span id="e15-06" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-16">13.16 二十一道练习：从压缩方向到完整系统检验</h2>
 <p>本节二十一道练习按难度原地分为两层，全部题号均由 <code>chapter13_exercises.run_experiments()</code> 复算。除题干另注外，标量目标默认 $d = s$、$\phi_s = 1$，每次求得有效全局权重后均代回式(13-3)核对总均方误差：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（练习层级 / 题号范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（练习层级 / 题号范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">练习层级</th>
@@ -1812,8 +1931,8 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <p><a id="e13-21"></a></p>
 <span id="sec-78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2eb67a5ed" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a140fa5661">E13-21：DWACD启发的双窗互谱斜率估计与语音活动门控</h3>
 <p>本题构造了 DWACD 启发的双窗相位差法合成对照，专门验证互谱漂移斜率与已知活动门控的作用（不含原 DWACD 的相干归一化与递归状态；估计之后的插值重采样与缺包重连流程可回看<a href="#clock-recovery-recordings">§13.15 的三部手机实录</a>）。</p>
-<p><strong>题目</strong>：沿用 §13.15 式(13-23)的互谱符号约定 $\hat\Gamma_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$，设 $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$（$16\,\mathrm{ms}$），真实频偏 $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，静态时差 $\tau_0 = 1.75$ 样本。</p>
-<p>取两段各长 $L_w = 100$ 帧、名义间距 $B = 200$ 帧（$3.2\,\mathrm{s}$）的分析段，在 $k \in [16, 128]$（$500$～$4000\,\mathrm{Hz}$）上用 $P[k] = \bar\Gamma_{12}^{(2)}[k]\big(\bar\Gamma_{12}^{(1)}[k]\big)^*$ 与复内积寻峰估计 $\hat\varepsilon$：</p>
+<p><strong>题目</strong>：沿用 §13.15 式(13-23)的互谱符号约定 $\hat G_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$，设 $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$（$16\,\mathrm{ms}$），真实频偏 $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$，静态时差 $\tau_0 = 1.75$ 样本。</p>
+<p>取两段各长 $L_w = 100$ 帧、名义间距 $B = 200$ 帧（$3.2\,\mathrm{s}$）的分析段，在 $k \in [16, 128]$（$500$～$4000\,\mathrm{Hz}$）上用 $P[k] = \bar G_{12}^{(2)}[k]\big(\bar G_{12}^{(1)}[k]\big)^*$ 与复内积寻峰估计 $\hat\varepsilon$：</p>
 <p>（1）手算累积漂移 $\Delta n_{\mathrm{true}}$、相位斜率 $\alpha_{\mathrm{true}}$、端点相位与帧内漂移 $|\varepsilon| N$，并说明为何复内积寻峰不受 $k = 128$ 处 $2\pi$ 主值卷绕影响；（2）活动帧设相干宽带语音加独立底噪（$P_s = 100, P_n = 1$），非活动帧设不相关静音或突发噪，在固定种子 <code>13021</code>、$20$ 次重复下对比<strong>联合活动门控双窗估计</strong>与<strong>无门控平均</strong>在对称/非对称静音及突发噪声工况下的精度。</p>
 <p><strong>参考答案</strong>：分三步核对：</p>
 <p><strong>第一步：闭式漂移、相位斜率与搜索范围。</strong> 跨越 $B = 200$ 帧推进 $B H = 51200$ 样本（$3.2\,\mathrm{s}$），真实漂移与相位斜率为：</p>
@@ -1830,7 +1949,7 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <p>当静音分布打破对称——第 1 段在帧 $0$～$59$ 活动（质心 $29.5$）、第 2 段在帧 $240$～$299$ 活动（质心 $269.5$）——实际语音质心间距拉长至 $240$ 帧而非名义 $B = 200$ 帧。联合活动门控双窗估计仅配对精确相隔 $B = 200$ 帧的 $20$ 组联合活动帧，仍稳稳给出 $+99.905\,\mathrm{ppm}$（20 次 RMSE $0.129\,\mathrm{ppm}$）；无门控平均则把 $240$ 帧漂移除以名义 $B = 200$，在本例产生约 $+20\%$ 的系统偏差（单次 $+120.077\,\mathrm{ppm}$，20 次 RMSE $19.955\,\mathrm{ppm}$）。</p>
 <p>若改成对两窗各自独立筛选活动帧，应在基准采样时间轴上计算加权活动帧的中心时刻，用两者的间隔换算频偏。等权连续活动帧且各频点仍在平均核的首零点以内时，中心时刻给出这个模型的相位。活动权重不对称时，窗内相位变化还须足够小才能采用质心近似。</p>
 <p><strong>第三步：本地不相关突发噪声下的互谱塌陷。</strong> 语音停顿期出现高方差单侧突发噪声时，无门控互谱被非活动项淹没，带均幅度平方相干性（Magnitude-Squared Coherence，MSC）急剧塌陷。四种工况的定量结果汇总如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（工况（） / 策略）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（工况（） / 策略）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">工况（$\varepsilon = +100\,\mathrm{ppm}$）</th>
@@ -1899,13 +2018,25 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 </ul>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 5 张 ｜ <a href="index.html">回首页</a></p>
+<p>📄 本篇信息：配图 9 张 ｜ <a href="index.html">回首页</a></p>
 </blockquote><div class="pn"><span><a href="12_acoustic-imaging.html">← 上一篇</a></span><span><a href="14_spatial-wearable-arrays.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
-</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-13-1">13.1 多个节点为何要交换声音</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-bb6beac295">先确定协作的输出目标</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-11d086e33e">本篇的术语与先修内容</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-2">13.2 把本地观测与节点参考分别写出来</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-52d90c84e3">全局列向量按节点分块</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0c4a79c42a">功率单位与零均值条件</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-3">13.3 集中式MWF究竟最小化什么</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-abd016302e">对任意权重先写完整代价</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d3d14e7a97">参考目标不能从混合录音直接读出</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-4">13.4 秩一模型中的参考尺度与共轭</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-16913f1e5b">一个公共源，各节点仍有不同目标</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-dd70b69ef3">为什么不能平均所有节点的绝对MSE来排名</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-5">13.5 压缩后的协方差与有效全局权重</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1fa7d3692b">广播是一组线性组合</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-296c10ba07">局部系数与全局作用不是同一向量</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-6">13.6 怎样证明固定压缩对指定任务无损</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-85716ef645">平方误差给出可检查的判据</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-459047cd8c">“无损”应限定到哪个估计问题</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-7">13.7 白噪声锚点：两支远端麦何时能合成一路</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-5600ae9460">集中式与只用本地的差别</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ff435a667b">压缩矩阵与局部方程逐项计算</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-8">13.8 相关噪声反例：目标方向之外也有有用观测</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-eb290022db">只改噪声，旧广播便不再足够</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-88dc8b011b">没有目标的组合为何还能帮助增强</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-9">13.9 顺序DANSE：本地估计与向外广播分别更新</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-783f86d92f">单路广播的状态与一次更新</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-dcf48b0643">三次更新的精确手算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-462f257cca">陈旧接收权重会暂时增加误差</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-10">13.10 顺序、同时、松弛与异步的保证分别是什么</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-18078c5ddf">固定精确统计的顺序收敛 [★★★ 专题深化]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-dafaec3692">同时更新使用的输入马上改变</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0595fda27a">有证明的松弛版本多了一步优化 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-bd727c439b">异步更新仍需样本时间轴 [★★★ 专题深化]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-11">13.11 多目标与网络拓扑：广播维数决定保留哪些方向</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d141bfeb3b">两个目标不能只检查一个权重</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-14a12325b7">完全图、树与通信求和不是同一个实现</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-12">13.12 GEVD与近年的扩展：每种方法究竟改变哪一步</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a7484a25be">白化把噪声度量变成欧氏度量 [★★ 进阶选读]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0fdd37155e">一个可手算的小例子</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ea55a6c7fc">扩展方法的条件与实现边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a1013a1f18">DASF统一框架：压缩子空间何时对约束滤波同样无损 [★★★ 专题深化]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0edc390d98">TI-dMWF：一次发现与估计需要不同的源模型 [★★★ 专题深化]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-13">13.13 有限WOLA：统计更新、广播更新与波形生效有三个时刻</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a69f72f365">从单频模型到有边界的波形</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-c344423309">广播版本改变后，旧统计要先换坐标</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7b11ea0af8">在线流式实现的平滑延迟、窗归一化与门控对齐</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-14">13.14 通信、矩阵存储与更新预算怎样算</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3888e3de9b">先声明计数的信号表示</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d1363d3ac6">每节点更小不保证全网更小</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1cbaf1e53e">残差必须检查当前有效权重</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-15">13.15 音频、采样率偏差与丢包：有限记录怎样诚实评分</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-87bec6abd7">采样率偏差补偿改变观测统计，而非只改标签</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7d2b30c94f">盲 SRO 估计、节点几何自定位与无线物理层选型</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6136ceaff8">三部手机实录：估计时钟偏差，缺包后重新对齐</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f78297cb89">PCM16远端传输的误差界</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-16">13.16 二十一道练习：从压缩方向到完整系统检验</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-17">13.17 原始资料与继续阅读</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["clock-recovery-recordings","clock-recovery-recordings"],["e13-01","e13-01"],["e13-02","e13-02"],["e13-03","e13-03"],["e13-04","e13-04"],["e13-05","e13-05"],["e13-06","e13-06"],["e13-07","e13-07"],["e13-08","e13-08"],["e13-09","e13-09"],["e13-10","e13-10"],["e13-11","e13-11"],["e13-12","e13-12"],["e13-13","e13-13"],["e13-14","e13-14"],["e13-15","e13-15"],["e13-16","e13-16"],["e13-17","e13-17"],["e13-18","e13-18"],["e13-19","e13-19"],["e13-20","e13-20"],["e13-21","e13-21"],["eq-13-1","eq-13-1"],["eq-13-10","eq-13-10"],["eq-13-11","eq-13-11"],["eq-13-12","eq-13-12"],["eq-13-13","eq-13-13"],["eq-13-14","eq-13-14"],["eq-13-15","eq-13-15"],["eq-13-16","eq-13-16"],["eq-13-17","eq-13-17"],["eq-13-18","eq-13-18"],["eq-13-19","eq-13-19"],["eq-13-2","eq-13-2"],["eq-13-20","eq-13-20"],["eq-13-21","eq-13-21"],["eq-13-22","eq-13-22"],["eq-13-23","eq-13-23"],["eq-13-24","eq-13-24"],["eq-13-25","eq-13-25"],["eq-13-26","eq-13-26"],["eq-13-27","eq-13-27"],["eq-13-28","eq-13-28"],["eq-13-29","eq-13-29"],["eq-13-3","eq-13-3"],["eq-13-30","eq-13-30"],["eq-13-31","eq-13-31"],["eq-13-32","eq-13-32"],["eq-13-4","eq-13-4"],["eq-13-5","eq-13-5"],["eq-13-6","eq-13-6"],["eq-13-7","eq-13-7"],["eq-13-8","eq-13-8"],["eq-13-9","eq-13-9"],["sec-13-1","sec-13-1"],["sec-13-10","sec-13-10"],["sec-13-11","sec-13-11"],["sec-13-12","sec-13-12"],["sec-13-13","sec-13-13"],["sec-13-14","sec-13-14"],["sec-13-15","sec-13-15"],["sec-13-16","sec-13-16"],["sec-13-17","sec-13-17"],["sec-13-2","sec-13-2"],["sec-13-3","sec-13-3"],["sec-13-4","sec-13-4"],["sec-13-5","sec-13-5"],["sec-13-6","sec-13-6"],["sec-13-7","sec-13-7"],["sec-13-8","sec-13-8"],["sec-13-9","sec-13-9"],["sec-u-01d67224fd","sec-u-8ac3a04856"],["sec-u-0595fda27a","sec-u-5ef04cce8e"],["sec-u-0c4a79c42a","sec-u-0ee8fb3be5"],["sec-u-0edc390d98","sec-u-ce92d53417"],["sec-u-0fdd37155e","sec-u-eebb68cb7e"],["sec-u-11d086e33e","sec-u-3788d6a7b6"],["sec-u-1339e48bd7","sec-u-a008024252"],["sec-u-14a12325b7","sec-u-f0a5664717"],["sec-u-16913f1e5b","sec-u-06bf18fe6c"],["sec-u-16ab690f45","sec-u-498cef2ddb"],["sec-u-18078c5ddf","sec-u-a4b8963cb6"],["sec-u-1cbaf1e53e","sec-u-f17b2a9539"],["sec-u-1fa7d3692b","sec-u-046f36f540"],["sec-u-232577b03e","sec-u-85a673abdc"],["sec-u-243b80151f","sec-u-b843ce88c3"],["sec-u-296c10ba07","sec-u-aee0967662"],["sec-u-3631413245","sec-u-9586a35bc3"],["sec-u-3888e3de9b","sec-u-9b785d2ad9"],["sec-u-45389cc58a","sec-u-c699dc4bde"],["sec-u-459047cd8c","sec-u-a19a1aed1f"],["sec-u-462f257cca","sec-u-805f05fab9"],["sec-u-52d90c84e3","sec-u-d788a59e39"],["sec-u-5600ae9460","sec-u-7de7445d38"],["sec-u-6136ceaff8","sec-u-016fd7e9db"],["sec-u-63cbc678eb","sec-u-e17a130350"],["sec-u-641c7c2c6a","sec-u-f0c926c715"],["sec-u-745773ac58","sec-u-c4ffc58860"],["sec-u-75575e4f83","sec-u-9fd318bd06"],["sec-u-77723688f3","sec-u-947c82a00c"],["sec-u-783f86d92f","sec-u-0a497f497b"],["sec-u-7af8af3cc0","sec-u-cddbfb527d"],["sec-u-7b11ea0af8","sec-u-9de9132d53"],["sec-u-7d2b30c94f","sec-u-d8ffd1bee7"],["sec-u-7ec15b4413","sec-u-e90d52ce75"],["sec-u-826f17e30f","sec-u-45bfda4f11"],["sec-u-85716ef645","sec-u-ed6ce9ad17"],["sec-u-87bec6abd7","sec-u-4a1895565f"],["sec-u-88dc8b011b","sec-u-291ee67b05"],["sec-u-97a3c2617d","sec-u-c06e454f04"],["sec-u-a1013a1f18","sec-u-feca4ecf5f"],["sec-u-a140fa5661","sec-u-e1c36cb19a"],["sec-u-a69f72f365","sec-u-e371ad9438"],["sec-u-a7484a25be","sec-u-f3a3f13c44"],["sec-u-abd016302e","sec-u-e7c4ad50a3"],["sec-u-bb6beac295","sec-u-90709411f3"],["sec-u-bd727c439b","sec-u-98936dc1e1"],["sec-u-c344423309","sec-u-9d4cfd2ba6"],["sec-u-c4927d5b7e","sec-u-16f8763129"],["sec-u-ce0e0d840a","sec-u-5bb605a126"],["sec-u-d07c497049","sec-u-54026bb142"],["sec-u-d1363d3ac6","sec-u-6820a7782d"],["sec-u-d141bfeb3b","sec-u-2af1be99cb"],["sec-u-d3d14e7a97","sec-u-1c27a6f391"],["sec-u-dafaec3692","sec-u-59ada50761"],["sec-u-dcf48b0643","sec-u-3caf917af6"],["sec-u-dd70b69ef3","sec-u-0c12c0e742"],["sec-u-e712089bd9","sec-u-f0b26d839b"],["sec-u-ea55a6c7fc","sec-u-6eb50e1f71"],["sec-u-eb290022db","sec-u-629a2558cc"],["sec-u-ee42fea78d","sec-u-5442814286"],["sec-u-f78297cb89","sec-u-6dca7a76e5"],["sec-u-ff435a667b","sec-u-cad58a5eb2"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -2112,4 +2243,9 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_zh.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

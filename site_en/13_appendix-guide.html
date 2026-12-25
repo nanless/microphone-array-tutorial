@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="17_appendix-guide" data-asset-prefix="assets/"><head>
 <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site_en/17_appendix-guide.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 17 · Appendix B: Literature Map, Triage & Exercises · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="e2fde5afd643"><style>
+<meta name="source-digest" content="de9477be0c0d"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -48,9 +48,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -73,7 +76,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -87,13 +89,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -150,7 +153,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -191,18 +194,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -237,7 +241,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -275,6 +279,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -309,12 +318,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 17 · Appendix B: Literature Map, Triage & Exercises</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/17_appendix-guide.html" data-lang-peer="../site/17_appendix-guide.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="17_appendix-guide" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 17 · Appendix B: Literature Map, Triage & Exercises</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/17_appendix-guide.html" data-lang-peer="../site/17_appendix-guide.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -376,7 +384,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <div class="chap"><a href="18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
 <div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="17_appendix-guide.html#sec-u-446c6bca24">Chapter 17 · Appendix B: Learning Roadmap, Field Map, Debugging, Exercises, and Reproducibility</a></li>
 <li><a href="17_appendix-guide.html#sec-17-1">17.1 Graduate Study Roadmap</a></li>
@@ -422,27 +430,22 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-u-636d9cd65b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-46e4e43b0d" class="anchor-alias" aria-hidden="true"></span><span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-18ff3cd376" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-446c6bca24">Chapter 17 · Appendix B: Learning Roadmap, Field Map, Debugging, Exercises, and Reproducibility</h1>
 <span id="sec-13-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-1">17.1 Graduate Study Roadmap</h2>
-<p>If you are preparing for systematic research or engineering R&amp;D in microphone array signal processing, there is no need to read every mathematical prerequisite up front. Start with the <a href="00a_quickstart.html">15-Minute Quickstart Guide</a> for rapid hands-on intuition, then unlock <strong>Gates 1A–2</strong> on demand in <a href="00_math-foundations.html">Chapter 0: Core Mathematical Foundations</a> to support the Chapters 1–11 core track.</p>
-<p>Once you reach Extended Topics I–IV (Chapters 12–15) or advanced subsections, consult <a href="18_appendix-advanced-math.html">Appendix C: Advanced Math Toolbox</a> (<strong>Gate 3</strong>: coordinate frames, $z$-domain, $\mathrm{SO}(3)$, Khatri–Rao products, convex optimization, and spherical harmonics) on demand before moving to open-source baselines, public benchmarks, and real multi-channel hardware experiments.</p>
-<p>Once comfortable with the main track, deepen your background with the classic literature and progressive experiments below:</p>
+<p>If you are new to microphone arrays, follow the four-gate core path in the <a href="index.html">Overview</a> and <a href="00a_quickstart.html">15-Minute Quickstart Guide</a> (see Figure 128 for the book-wide track map) through Chapters 0–11 first. This section picks up after the core track, mapping out <strong>advanced topic study, open-source baseline reproduction, and real multi-channel hardware validation</strong> for graduate researchers and systems engineers.</p>
+<p>After mastering Chapters 1–11, consult <a href="18_appendix-advanced-math.html">Appendix C: Advanced Math Toolbox</a> (Gate 3) on demand and follow the classic literature and five-stage experimental progression below:</p>
 <ol>
 <li><strong>Foundational tutorials</strong>: Van Veen &amp; Buckley, <a href="https://doi.org/10.1109/53.665"><em>Beamforming: A Versatile Approach to Spatial Filtering</em></a>, <em>IEEE ASSP Magazine</em> (1988); Krim &amp; Viberg, <a href="https://doi.org/10.1109/79.526899"><em>Two Decades of Array Signal Processing Research: The Parametric Approach</em></a>, <em>IEEE Signal Processing Magazine</em> (1996).</li>
-<li><strong>Speech-focused surveys</strong>: Kumatani, McDonough &amp; Raj, <a href="https://doi.org/10.1109/MSP.2012.2205285"><em>Microphone Array Processing for Distant Speech Recognition: From Close-Talking Microphones to Far-Field Sensors</em></a>, <em>IEEE Signal Processing Magazine</em> 29(6):127–140 (2012); Gannot et al., <em>A Consolidated Perspective on Multimicrophone Speech Enhancement and Source Separation</em>, <em>IEEE/ACM TASLP</em> (2017). Note that Kumatani et al. published a separate article sharing the same main title with the subtitle <em>Towards Real-World Deployment</em>; verify the subtitle when retrieving citations.</li>
-<li><strong>Seminal papers</strong>: Capon (1969), <a href="https://doi.org/10.1109/TAP.1982.1142739">Griffiths &amp; Jim's GSC</a> (1982), <a href="https://doi.org/10.1109/TAP.1986.1143830">Schmidt's MUSIC</a> (1986), Roy &amp; Kailath's ESPRIT (1989), Allen &amp; Berkley's Image-Source Method (1979), <a href="https://doi.org/10.1109/TASL.2010.2052251">Nakatani et al.'s WPE</a> (2010), and <a href="https://doi.org/10.1109/TSP.2010.2049264">Pal &amp; Vaidyanathan's Nested Arrays</a> (2010). Cross-check Fourier kernel signs, steering-vector conjugation, and normalization conventions against the corresponding chapters.</li>
-<li><strong>Acoustic echo cancellation</strong>: Hänsler &amp; Schmidt, <em>Acoustic Echo and Noise Control</em> (Wiley, 2004); pair with recent ICASSP AEC Challenge overview papers.</li>
-<li><strong>Deep learning approaches</strong>: Chakrabarty &amp; Habets, <a href="https://doi.org/10.1109/JSTSP.2019.2901664"><em>Multi-Speaker DOA Estimation Using Deep Convolutional Networks Trained With Noise Signals</em></a>, <em>IEEE JSTSP</em> 13(1):8–21 (2019); Gu et al., <em>Towards Unified All-Neural Beamforming for Time and Frequency Domain Speech Separation</em>, <em>IEEE/ACM TASLP</em> 31:849–862 (2023, DOI <code>10.1109/TASLP.2022.3229261</code>).</li>
-<li>
-<p><strong>Progressive experimental sequence</strong>: Introduce only one new factor at a time, retaining the deterministic output of each step as the control reference for the next.</p>
-<ol>
-<li>Run the NumPy-only pedagogical implementations under <code>codes/</code> (including <code>E00-01</code>–<code>E00-16</code> in <a href="00_math-foundations.html#sec-0-6-3">Chapter 0 §0.6.3</a>), checking hand-worked examples, tensor shapes, and degenerate boundaries.</li>
-<li>Validate DSB, MVDR, MUSIC, and SRP-PHAT baselines using <code>pyroomacoustics</code> inside an isolated environment, logging room dimensions, coordinates, and random seeds.</li>
-<li>Reproduce the synthetic audio fixtures and numbered figures per §17.7 and check each figure's validity conditions against the text.</li>
-<li>Select a public corpus and version-pinned reference baseline for your task, auditing source-code licenses, model-checkpoint licenses, dataset terms, and scoring protocols separately.</li>
-<li>Measure processing latency, clock synchronization, and gain/phase calibration directly on multi-channel capture hardware; simulation metrics do not replace physical measurements.</li>
+<li><strong>Speech-focused surveys</strong>: Kumatani, McDonough &amp; Raj, <a href="https://doi.org/10.1109/MSP.2012.2205285"><em>Microphone Array Processing for Distant Speech Recognition: From Close-Talking Microphones to Far-Field Sensors</em></a>, <em>IEEE Signal Processing Magazine</em> 29(6):127–140 (2012); Gannot et al., <em>A Consolidated Perspective on Multimicrophone Speech Enhancement and Source Separation</em>, <em>IEEE/ACM TASLP</em> (2017). Verify the subtitle when citing Kumatani et al., as a companion article shares the same main title with the subtitle <em>Towards Real-World Deployment</em>.</li>
+<li><strong>Seminal papers</strong>: Capon (1969), <a href="https://doi.org/10.1109/TAP.1982.1142739">Griffiths &amp; Jim's GSC</a> (1982), <a href="https://doi.org/10.1109/TAP.1986.1143830">Schmidt's MUSIC</a> (1986), Roy &amp; Kailath's ESPRIT (1989), Allen &amp; Berkley's Image-Source Method (1979), <a href="https://doi.org/10.1109/TASL.2010.2052251">Nakatani et al.'s WPE</a> (2010), and <a href="https://doi.org/10.1109/TSP.2010.2049264">Pal &amp; Vaidyanathan's Nested Arrays</a> (2010). Cross-check Fourier kernel signs, steering-vector conjugation, and normalization conventions against <a href="16_appendix-symbols-math.html#sec-16-1">Appendix A §16.1</a>.</li>
+<li><strong>Echo cancellation and deep learning</strong>: Hänsler &amp; Schmidt, <em>Acoustic Echo and Noise Control</em> (Wiley, 2004) alongside ICASSP AEC Challenge reports; for neural localization and beamforming, see Chakrabarty &amp; Habets (<a href="https://doi.org/10.1109/JSTSP.2019.2901664"><em>IEEE JSTSP</em> 2019</a>) and Gu et al. (<em>IEEE/ACM TASLP</em> 2023, DOI <code>10.1109/TASLP.2022.3229261</code>).</li>
+<li><strong>Five-stage experimental progression</strong>: Introduce one new factor at a time and preserve each deterministic step as the control reference for the next:<ol>
+<li><strong>NumPy-only core verification</strong>: Run the pedagogical implementations in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">code directory</a>, verifying tensor shapes and degenerate limits.</li>
+<li><strong>Controlled room-simulation baselines</strong>: Validate DSB, MVDR, MUSIC, and SRP-PHAT inside an isolated <code>pyroomacoustics</code> environment, logging room geometry, coordinates, and random seeds.</li>
+<li><strong>Public corpora and version-pinned baselines</strong>: Select a task-specific benchmark and pinned open-source baseline, auditing code licenses, checkpoint licenses, corpus terms, and scoring scripts separately.</li>
+<li><strong>Selective extended special topics</strong>: Enter each special topic after its prerequisites—<a href="12_acoustic-imaging.html">Topic I: Acoustic Imaging</a> after Chs. 2, 3, 5; <a href="13_distributed-enhancement.html">Topic II: Distributed Enhancement</a> after Chs. 2, 5, 10; <a href="14_spatial-wearable-arrays.html">Topic III: Spatial &amp; Wearable Arrays</a> after Chs. 1, 2, 5; and <a href="15_target-extraction-diarization.html">Topic IV: Conditional Target Extraction &amp; Diarization</a> after Chs. 5, 8, 9, 10.</li>
+<li><strong>Real multi-channel hardware measurement</strong>: Profile end-to-end latency, clock sync, and gain/phase calibration on physical capture boards; simulation metrics never substitute for hardware measurements.</li>
 </ol>
 </li>
 </ol>
-<p>The four extended special topics target specialized domains and can be studied selectively after their prerequisites: <a href="12_acoustic-imaging.html">Extended Topic I: Acoustic Imaging</a> after Chapters 2, 3, and 5; <a href="13_distributed-enhancement.html">Extended Topic II: Distributed Enhancement</a> after Chapters 2, 5, and 10; <a href="14_spatial-wearable-arrays.html">Extended Topic III: Spatial Capture and Wearable Arrays</a> after Chapters 1, 2, and 5; and <a href="15_target-extraction-diarization.html">Extended Topic IV: Conditional Target Extraction and Multi-Channel Diarization</a> after Chapters 5, 8, 9, and 10.</p>
 <span id="sec-13-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-2">17.2 Field Map: Textbooks, Conferences, Journals, and Challenges</h2>
 <p>This section surveys classic textbooks and monographs, public datasets and benchmarks, core open-source software libraries, core conferences, archival journals, public challenges, and key historical milestones across the field for rapid reference.</p>
 <p><strong>Textbooks, monographs, and authoritative surveys</strong>. Textbooks and monographs are ordered from accessible entry to advanced mathematical rigor, followed by two core surveys in the final row:</p>
@@ -825,180 +828,221 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>When searching literature, note that the <a href="https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation">DCASE 2024 Task 3 specification</a> retains the dataset name STARSS23—the corpus year suffix does not increment with the challenge edition year.</p>
 <span id="sec-13-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-3">17.3 Snapshot of Research Frontiers (2024–)</h2>
-<p>This section connects the classical array models developed in earlier chapters to representative research directions from 2024 onward. Every citation links to the primary publication and public repository; for external neural systems, this monograph audits algorithmic assumptions and static API contracts only, without downloading model checkpoints or running deep neural inference locally, while exact pinned commits are recorded in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. Reported benchmark scores remain conditioned on each paper's exact corpus, implementation details, and scoring scripts.</p>
-<p>The table below gives a quick overview of all nine research directions—their core problems, key ideas, and representative methods—before diving into each subsection:</p>
+<p>This section bridges classical array models to nine representative frontier directions from 2024 onward. Each direction follows a concise three-point scan—<strong>What it does / Matching chapter / Validity conditions</strong>—while pinned commit hashes, branch differences, reproduction parameters, and detailed checkpoint license terms live in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">external source lock manifest</a>, the <a href="research/04_source_reproduction.html#appendix-b-reproduction">Source Reproduction Research Manual</a>, and the <a href="research/02_aec_wpe_separation.html">Speech Separation Research Manual</a>.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Research Direction / Core Problem)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Research Direction</th>
 <th scope="col">Core Problem</th>
-<th scope="col">Key Idea</th>
 <th scope="col">Representative Methods / Benchmarks</th>
+<th scope="col">Matching Chapters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Direction 1: Foundation ASR Back-Ends</strong></td>
-<td>Single ASR decoders degrade in far-field reverb &amp; overlap</td>
-<td>Pair classical statistical beamforming/GSS front-ends with large pretrained ASR</td>
+<td>Single ASR decoders degrade in reverb &amp; overlap</td>
 <td>Whisper, WavLM + GSS (CHiME-7/8)</td>
+<td><a href="05_beamforming.html#sec-5-9">§5.9</a>, <a href="08_speech-separation.html#sec-8-4">§8.4</a></td>
 </tr>
 <tr>
 <td><strong>Direction 2: Array-Agnostic Systems</strong></td>
-<td>Deployment across heterogeneous devices and unknown layouts</td>
-<td>Unified multi-device diarization, enhancement, and ASR pipelines tested cross-device</td>
-<td>CHiME-8 DASR (ESPnet / NeMo)</td>
+<td>Heterogeneous devices and unknown array layouts</td>
+<td>CHiME-8 DASR (ESPnet / NeMo baselines)</td>
+<td><a href="08_speech-separation.html#sec-8-6">§8.6</a>, <a href="11_selection-guide.html#sec-11-4">§11.4</a></td>
 </tr>
 <tr>
 <td><strong>Direction 3: Target Speaker Extraction</strong></td>
 <td>Isolate one designated talker from mixtures</td>
-<td>Condition on voiceprints, cross-attention, distance bubbles, or passive microstructures</td>
 <td>TEA-PSE, CIENet, SonicSieve</td>
+<td><a href="06_aec.html#sec-6-5">§6.5</a>, <a href="15_target-extraction-diarization.html#sec-15-1">§15.1–§15.3</a></td>
 </tr>
 <tr>
 <td><strong>Direction 4: Generative Enhancement</strong></td>
-<td>Discriminative filters sound muffled or noisy at low SNR</td>
-<td>Sample complex-STFT or latent diffusion/flow priors with accelerated reverse steps</td>
+<td>Discriminative filters sound muffled at low SNR</td>
 <td>SGMSE+, StoRM, FlowSep</td>
+<td><a href="05_beamforming.html#sec-5-9">§5.9</a>, <a href="10_engineering-practice.html#sec-10-5">§10.5</a></td>
 </tr>
 <tr>
 <td><strong>Direction 5: Complex Spectral Backbones</strong></td>
-<td>Linear blind separation hits static independence limits</td>
-<td>Alternate frequency, subband-time, and full-band attention to regress complex spectra</td>
+<td>Linear blind separation hits independence limits</td>
 <td>TF-GridNet, TF-Locoformer</td>
+<td><a href="08_speech-separation.html#sec-8-3">§8.3</a>, <a href="08_speech-separation.html#sec-8-6">§8.6</a></td>
 </tr>
 <tr>
 <td><strong>Direction 6: Geometry-Agnostic Pipelines</strong></td>
 <td>Real meetings lack hardcoded 3D mic coordinates</td>
-<td>Cascade diarization + clustering + TS-VAD with EV/$C_{50}$ pruning and WPE/GSS/SP-MWF</td>
-<td>Kamo et al. (<em>CSL</em> 2026)</td>
+<td>Kamo et al. (<em>CSL</em> 2026) EV/$C_{50}$ pruning</td>
+<td><a href="07_wpe-dereverberation.html#sec-7-3">§7.3</a>, <a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a></td>
 </tr>
 <tr>
 <td><strong>Direction 7: CHiME-9 &amp; Conditioned LLMs</strong></td>
-<td>Multi-conversation transcription &amp; 20 ms streaming hearing aids</td>
-<td>Inject diarization masks directly into Whisper encoders for end-to-end target text</td>
+<td>Panoramic transcription &amp; 20 ms hearing aids</td>
 <td>MCoRec, ECHI, DiCoW</td>
+<td><a href="14_spatial-wearable-arrays.html#sec-14-7">§14.7</a>, <a href="15_target-extraction-diarization.html#sec-15-7">§15.7</a></td>
 </tr>
 <tr>
 <td><strong>Direction 8: Diffusion Blind Separation</strong></td>
-<td>Unsupervised multi-mic separation with no geometry or clean pairs</td>
-<td>Run posterior sampling under a single-talker diffusion prior while estimating relative RIRs</td>
+<td>Unsupervised multi-mic separation with no labels</td>
 <td>ArrayDPS (ICML 2025)</td>
+<td><a href="08_speech-separation.html#sec-8-3">§8.3</a></td>
 </tr>
 <tr>
 <td><strong>Direction 9: Audio/Spatial-LLM Front-Ends</strong></td>
-<td>Discrete audio tokens for full-duplex and spatial dialogue models</td>
-<td>Match linear AEC, near-field separation, and phase preservation to downstream task needs</td>
+<td>Discrete audio tokens for full-duplex dialogue</td>
 <td>Moshi, Qwen2-Audio, Mimi / DAC</td>
+<td><a href="06_aec.html#sec-6-1">§6.1</a>, <a href="10_engineering-practice.html#sec-10-3">§10.3</a></td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-u-9c2338a3cc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-28f002015b">Direction 1: Pretrained Foundation Models as Distant ASR Back-Ends</h3>
-<p>Across the CHiME-7/8 (2023/2024) distant multi-speaker ASR evaluations, many teams paired large pretrained foundation back-ends such as Whisper and WavLM with classical GSS (§8.4) and analytical statistical beamforming in the front-end. These systems demonstrate synergy between pretrained back-ends and physics-based spatial front-ends under those evaluation conditions rather than a collapse into one monolithic model (see <a href="https://arxiv.org/abs/2507.18161">arXiv:2507.18161</a>).</p>
-<span id="sec-u-c7dafdd43e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9173ca1980">Direction 2: Array-Agnostic Systems</h3>
-<p>Cornell et al.'s <a href="https://www.isca-archive.org/chime_2024/cornell24_chime.pdf">CHiME-8 DASR task paper</a> defines distant multi-speaker transcription across heterogeneous recording devices and provides official ESPnet and NeMo baselines. Rather than proposing a single channel-aggregation layer, §§5–6 of that report detail distinct diarization, multi-channel enhancement, and ASR configurations across the two baselines, whose cross-device generalization remains bounded by the task's training corpora, test hardware, and scoring protocol.</p>
-<span id="sec-u-3cf63cbc55" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-819e1499c0">Direction 3: Target Speaker Extraction</h3>
-<p>Target Speaker Extraction (TSE) characterizes a designated speaker via pre-enrolled utterances, visual lip motion, or spatial directional prompts to isolate a single target voice stream from mixtures. Head-worn AR eyeglass arrays and passive acoustic microstructures attached to low-cost wired earphones broaden spatial conditioning cues; complete derivations of FiLM, dual-state silent energy-floor losses, and near-field distance bubbles appear in <a href="15_target-extraction-diarization.html#sec-15-1">Extended Topic IV §15.1–§15.3</a>.</p>
-<p>Track model revisions carefully: the original ICASSP 2022 <a href="https://doi.org/10.1109/ICASSP43922.2022.9747765">TEA-PSE architecture</a> and later challenge iteration <a href="https://arxiv.org/abs/2303.07704">TEA-PSE 3.0</a> differ in topology and training recipes. ICASSP 2024's <a href="https://cmsworkshops.com/ICASSP2024/view_paper.php?PaperNum=3147">CIENet</a> (<a href="https://arxiv.org/abs/2402.17146">preprint</a>) feeds time–frequency features of enrollment and mixture speech into cross-attention blocks to compute frame-varying target relevance weights rather than concatenating one static enrollment vector.</p>
-<p>SonicSieve (CHI 2026; <a href="https://www.witechlab.com/sonicsieve.html">project page</a> and <a href="https://arxiv.org/abs/2504.10793v3">preprint v3</a>) illustrates a complementary physical-assist design: eschewing device-specific phone cases, it attaches a <strong>3D-printed passive acoustic microstructure onto the inline microphone of a wired earphone</strong>, pairing it with the smartphone's built-in microphone so a neural network extracts target speech from directional spectral cues rather than an enrolled voiceprint.</p>
-<p>This capability relies on the physical microstructure plus matched training data and cannot be replicated by software alone on ordinary earphones. Personalized AEC (§6.5) also conditions on a target talker alongside a loudspeaker reference branch and double-talk objectives, requiring dedicated loss and interface design.</p>
-<span id="sec-u-652f8c5a21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0addf1ca9d">Direction 4: Generative Speech Enhancement and Sampling Acceleration</h3>
-<p>Generative enhancement frameworks such as SGMSE+ (Richter et al., <em>IEEE/ACM TASLP</em> 2023; <a href="https://github.com/sp-uhh/sgmse">repo</a>) and StoRM (Lemercier et al., <em>IEEE/ACM TASLP</em> 2023; <a href="https://github.com/sp-uhh/storm">repo</a>) build SDE diffusion priors in the complex STFT domain; StoRM prepends a discriminative predictor for a coarse estimate refined by fewer diffusion steps. Flow Matching, distillation, and consistency models further reduce sampling steps.</p>
-<p>Compared with discriminative masks, generative models often improve perceptual naturalness at low SNR yet carry a <strong>hallucination risk</strong>—synthesizing plausible phonetic details absent from the ground truth—so evaluations should jointly check perceptual quality, content faithfulness, and downstream ASR WER. FlowSep (ICASSP 2025; <a href="https://doi.org/10.1109/ICASSP49660.2025.10890129">paper</a>, <a href="https://github.com/Audio-AGI/FlowSep">repo</a>), for instance, applies Rectified Flow in a VAE latent space for text-queried general audio separation; neither its single-channel latent synthesis nor its redistribution license posture extends directly to phase-preserving multi-channel speech front-ends.</p>
-<p>Extending generative priors to multi-channel arrays against §5.9's "TF mask + analytical beamformer" requires matching lookahead, sampling steps, and compute while checking inter-channel phase consistency. When testing open-source diffusion baselines, also verify the configured reverse sampler and guard against peak normalization dividing by zero on all-zero silent inputs (implementation audit details in <a href="research/04_source_reproduction.html#appendix-b-reproduction">Source Reproduction Research</a>).</p>
-<span id="sec-u-f9566375e1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2881118693">Direction 5: TF-GridNet and Complex Spectral Mapping Backbones</h3>
-<p>Whereas analytical blind separation in Chapter 8 relies on statistical independence and linear convolutive mixing, TF-GridNet (<a href="https://arxiv.org/abs/2211.12433">journal preprint</a>) performs end-to-end complex spectral mapping directly in the STFT domain, stacking real and imaginary mixture spectra to regress real and imaginary target spectra before inverse STFT. Each block alternates intra-frame frequency modeling, subband temporal modeling, and cross-frame full-band self-attention.</p>
-<p>Distinguish its two published editions: Wang et al.'s <a href="https://doi.org/10.1109/ICASSP49357.2023.10094992">ICASSP 2023 conference paper</a> focused on anechoic monaural separation, whereas the <a href="https://doi.org/10.1109/TASLP.2023.3304482"><em>IEEE/ACM TASLP</em> 2023 journal article</a> expanded to noisy reverberant multi-channel separation and enhancement. Pin exact edition, channel count, source count, and STFT parameters before benchmarking; in <a href="https://github.com/espnet/espnet">ESPnet's</a> <code>TFGridNet</code> separator, check mixture and reference variance-normalization switches so SI-SDRi numbers stay comparable.</p>
-<p>Advancing the same dual-path complex spectral mapping paradigm, <strong>TF-Locoformer</strong> (Saijo et al., MERL, <a href="https://arxiv.org/abs/2408.03440">IWAENC 2024</a>) replaces TF-GridNet's bidirectional LSTMs with multi-head self-attention and convolutional feed-forward blocks (SwiGLU / Conv-FFN), forming an RNN-free backbone that improves parallelizability while capturing local and global context (see <a href="research/02_aec_wpe_separation.html#tflocoformer">the TF-Locoformer study in the Speech Separation Research Manual</a>).</p>
-<span id="sec-u-2b8cb2d1b5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d272dba833">Direction 6: Journal Studies on Geometry-Agnostic Front-Ends</h3>
-<p>Kamo et al. (<em>Computer Speech &amp; Language</em> 95:101820, 2026; <a href="https://www.sciencedirect.com/science/article/pii/S0885230825000452">journal page</a>, <a href="https://arxiv.org/html/2502.09859v2">author full text</a>) present a geometry-agnostic multi-speaker distant ASR pipeline for real meetings. Rather than relying on one monolithic separator, local diarization feeds preliminary GSS outputs into speaker-embedding extraction, cross-block global clustering estimates speaker count, and Target-Speaker VAD (TS-VAD; <a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>) refines per-speaker activity boundaries.</p>
-<p>During multi-channel enhancement, channels are pruned via maximum spatial covariance eigenvalue (EV) and early-to-late ratio ($C_{50}$), followed by cascaded WPE, GSS, and Spatially Pre-processed MWF (SP-MWF), then SNR-based reference selection and Blind Analytic Normalization (BAN) ahead of ASR. Here "geometry-agnostic" means no hardcoded 3D coordinates are needed, yet fused channels still require sample-level clock synchronization and remain exposed to clock drift or severe domain shift.</p>
-<span id="sec-u-10eb2b38cb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0f14048ebc">Direction 7: CHiME-9 and Conditioned Foundation Back-Ends</h3>
-<p>The <a href="https://www.chimechallenge.org/challenges/chime9/index">CHiME-9 task specification</a> defines two tracks with distinct modalities and latency budgets: MCoRec uses a central 360° audio–visual rig for multi-party transcription and conversation clustering, whereas ECHI targets causal hearing-aid enhancement under a <a href="https://www.chimechallenge.org/challenges/chime9/task2/rules">$\le 20\ \mathrm{ms}$ total algorithmic latency cap</a>. Scores across the two tracks should not be merged into one speech-enhancement table.</p>
-<p>For transcribing a designated speaker directly out of overlapping speech, DiCoW (Polok et al., <em>CSL</em> 2026, <a href="https://doi.org/10.1016/j.csl.2025.101841">DOI</a>) injects diarization activity masks directly into Whisper encoder blocks to emit target-speaker text end-to-end without intermediate waveform separation (comparison with cascaded GSS and SOT in <a href="15_target-extraction-diarization.html#sec-15-7">§15.7</a>).</p>
-<p>When inspecting the <a href="https://github.com/BUTSpeechFIT/DiCoW">DiCoW demo repository</a> and the companion <a href="https://github.com/BUTSpeechFIT/TS-ASR-Whisper">training/inference codebase <code>TS-ASR-Whisper</code></a>, separate entry points and revisions carefully: in the pinned release, different demo scripts invoke DiCoW v1 and v2 (both paired with Pyannote 3.1), while later main-branch DiariZen additions are not prerequisites of the pinned commits (recorded in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</p>
-<p>Audit code and checkpoint licenses separately: source code is Apache-2.0, <a href="https://huggingface.co/BUT-FIT/DiCoW_v1">DiCoW v1</a>/<a href="https://huggingface.co/BUT-FIT/DiCoW_v2">v2</a> weights are CC BY 4.0, <a href="https://github.com/BUTSpeechFIT/DiariZen/blob/main/MODEL_LICENSE">DiariZen weights</a> are non-commercial CC BY-NC 4.0, and <a href="https://huggingface.co/pyannote/speaker-diarization-3.1">Pyannote 3.1</a> is gated. Fix diarization mask sources, chunking, and text normalizers during benchmarks, and note that this offline transcription model cannot serve as a $20\ \mathrm{ms}$ ECHI hearing-aid enhancer.</p>
-<span id="sec-u-0a5abcc280" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fc31a8c2a9">Direction 8: Diffusion Priors for Unsupervised Blind Source Separation</h3>
-<p>ArrayDPS (Xu et al., ICML 2025; <a href="https://proceedings.mlr.press/v267/xu25f.html">PMLR 267 paper</a>) studies multi-channel blind separation given neither array geometry/RIR priors nor paired clean separation labels. Unlike AuxIVA relying purely on statistical independence, ArrayDPS performs posterior sampling under a pretrained single-speaker diffusion prior while jointly estimating Relative RIRs at each reverse step to compute reconstruction likelihood gradients. It still requires a known speaker count, synchronous sampling, linear convolutive mixing, and acoustic domain coverage by the prior.</p>
-<p>Check the target definition in §2: ArrayDPS reconstructs each talker's <strong>reverberant source image</strong> at the reference microphone rather than dry speech, so evaluation references must align to that sensor. A minimal reproduction against the <a href="https://github.com/ArrayDPS/ArrayDPS">author repository</a> aligns with the SMS-WSJ 2-speaker, 3-channel, $8\ \mathrm{kHz}$, 400-step sampling recipe against IVA initialization while logging runtime, seeds, and peak VRAM (documented at $>7\ \mathrm{GB}$, targeting offline research rather than streaming).</p>
-<p>Two paper-versus-code differences also warrant care: first, the paper specifies Forward Convolutive Projection (FCP) with a 512-point FFT and 64-sample hop, whereas the public default uses a 512-sample window and 128-sample hop; second, while core posterior sampling never reads clean references, the outer evaluation workflow checks reference SDR for diagnostic early stopping and restarts, which cannot be carried over to blind deployment.</p>
-<p>Finally, §4.2 distinguishes Mean/SD across five independent sampling runs (averaging scalar scores rather than waveforms), oracle Max selection using ground truth, and unsupervised Maximum-Likelihood (ML) selection using mixture reconstruction loss (static contract details in <a href="research/02_aec_wpe_separation.html">Speech Separation Research Manual</a>).</p>
-<span id="sec-u-abc168e214" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7094e0a48d">Direction 9: Front-End Positioning in the Era of Full-Duplex Audio-LLMs and Spatial-LLMs</h3>
-<p>Audio language models differ in their input and output modalities. <a href="https://kyutai.org/assets/pdfs/Moshi.pdf">Moshi</a> models user and system speech streams for full-duplex spoken dialogue. <a href="https://qwenlm.github.io/blog/qwen2-audio/">Qwen2-Audio</a> accepts audio and text and generates text responses. BAT and Spatial-AST investigate binaural and spatial-sound understanding. The downstream task determines which sounds the front end should make clear and which spatial cues it should preserve.</p>
 <ul>
-<li><strong>Playback reference, array cues, and sample timing</strong>: A hands-free microphone receives nearby speech together with loudspeaker echo, and their sum alone does not determine the two waveforms. Linear AEC uses the digital playback reference to estimate the echo path and subtract predicted echo (<a href="06_aec.html#sec-6-1">Chapter 6</a>). Wavefront curvature and multichannel activity help separate a nearby primary speaker from a distant co-directional source (<a href="15_target-extraction-diarization.html#sec-15-3">§15.3–§15.4</a>), and multi-device recordings require timing and sampling-rate offset alignment before fusion (<a href="10_engineering-practice.html#sec-10-2">§10.2</a>).</li>
-<li><strong>Comparing front-end outputs for the downstream task</strong>: <a href="https://kyutai.org/assets/pdfs/Moshi.pdf#page=10">Mimi</a>, <a href="https://arxiv.org/abs/2210.13438">EnCodec</a>, and <a href="https://arxiv.org/abs/2306.06546">DAC</a> encode audio as discrete tokens, so spectral or phase edits can alter the token stream. Compare a baseline front end, a post-filtered version, and an observation-adding version (<a href="10_engineering-practice.html#sec-10-3-1">§10.3.1</a>) on the same recordings for WER, barge-in onset preservation, or spatial bearing; if passing DOA tracks and activity intervals alongside audio, state which device clock defines the timestamps.</li>
+<li><strong>What it does</strong>: Pairs large pretrained ASR decoders (Whisper, WavLM) with classical Guided Source Separation (GSS) and statistical beamformers to combine strong language priors with spatial dereverberation (<a href="https://arxiv.org/abs/2507.18161">CHiME-7/8 survey, arXiv:2507.18161</a>).</li>
+<li><strong>Matching chapter</strong>: Connects to mask-guided beamforming (<a href="05_beamforming.html#sec-5-9">§5.9</a>) and GSS (<a href="08_speech-separation.html#sec-8-4">§8.4</a>).</li>
+<li><strong>Validity conditions</strong>: Pretrained back-ends complement rather than replace spatial front-ends; fair comparisons must fix the ASR decoder, diarization input, and text normalizer.</li>
+</ul>
+<span id="sec-u-c7dafdd43e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9173ca1980">Direction 2: Array-Agnostic Systems</h3>
+<ul>
+<li><strong>What it does</strong>: Unifies diarization, multi-channel enhancement, and ASR across heterogeneous devices with unknown array layouts (Cornell et al., <a href="https://www.isca-archive.org/chime_2024/cornell24_chime.pdf">CHiME-8 DASR report</a>, with official ESPnet and NeMo baselines).</li>
+<li><strong>Matching chapter</strong>: Connects to continuous separation (<a href="08_speech-separation.html#sec-8-6">§8.6</a>) and scenario sizing (<a href="11_selection-guide.html#sec-11-4">§11.4</a>).</li>
+<li><strong>Validity conditions</strong>: Defines a benchmark and two reference pipelines rather than a single universal layer; cross-device generalization remains bounded by training corpora, clock alignment, and task scoring rules.</li>
+</ul>
+<span id="sec-u-3cf63cbc55" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-819e1499c0">Direction 3: Target Speaker Extraction</h3>
+<ul>
+<li><strong>What it does</strong>: Uses enrolled voiceprints, lip motion, or directional cues to isolate one designated talker, represented by <a href="https://doi.org/10.1109/ICASSP43922.2022.9747765">TEA-PSE</a> / <a href="https://arxiv.org/abs/2303.07704">3.0</a>, frame-varying cross-attention <a href="https://arxiv.org/abs/2402.17146">CIENet</a>, and <a href="https://arxiv.org/abs/2504.10793v3">SonicSieve</a> (CHI 2026, attaching a 3D-printed passive acoustic microstructure to a wired earphone mic).</li>
+<li><strong>Matching chapter</strong>: FiLM conditioning, dual-state silent losses, and distance bubbles are derived in <a href="15_target-extraction-diarization.html#sec-15-1">Topic IV §15.1–§15.3</a>; personalized AEC with playback reference appears in <a href="06_aec.html#sec-6-5">§6.5</a>.</li>
+<li><strong>Validity conditions</strong>: Separate model revisions carefully; microstructure-based directional extraction requires matched physical hardware and training data and cannot be reproduced by software alone.</li>
+</ul>
+<span id="sec-u-652f8c5a21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0addf1ca9d">Direction 4: Generative Speech Enhancement and Sampling Acceleration</h3>
+<ul>
+<li><strong>What it does</strong>: Applies complex-STFT diffusion or latent flow-matching priors to improve perceptual naturalness at very low SNR, exemplified by <a href="https://github.com/sp-uhh/sgmse">SGMSE+</a>, <a href="https://github.com/sp-uhh/storm">StoRM</a> (<em>IEEE/ACM TASLP</em> 2023), and text-queried <a href="https://doi.org/10.1109/ICASSP49660.2025.10890129">FlowSep</a> (ICASSP 2025).</li>
+<li><strong>Matching chapter</strong>: Contrasts with analytical beamforming (<a href="05_beamforming.html#sec-5-9">§5.9</a>) and evaluation protocols (<a href="10_engineering-practice.html#sec-10-5">§10.5</a>).</li>
+<li><strong>Validity conditions</strong>: Carries phoneme hallucination risk at low SNR, so audit content faithfulness and WER jointly; multi-channel comparisons must match lookahead, sampling steps, and inter-channel phase consistency (sampler and zero-input normalization details in the <a href="research/04_source_reproduction.html#appendix-b-reproduction">Source Reproduction Manual</a>).</li>
+</ul>
+<span id="sec-u-f9566375e1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2881118693">Direction 5: TF-GridNet and Complex Spectral Mapping Backbones</h3>
+<ul>
+<li><strong>What it does</strong>: Regresses target real and imaginary STFT spectra end-to-end by alternating frequency, subband-time, and full-band self-attention, exemplified by <a href="https://doi.org/10.1109/TASLP.2023.3304482">TF-GridNet</a> (ICASSP / <em>TASLP</em> 2023) and the RNN-free <a href="https://arxiv.org/abs/2408.03440">TF-Locoformer</a> (IWAENC 2024).</li>
+<li><strong>Matching chapter</strong>: Builds on convolutive mixing (<a href="08_speech-separation.html#sec-8-3">§8.3</a>) and neural multi-channel separation (<a href="08_speech-separation.html#sec-8-6">§8.6</a>).</li>
+<li><strong>Validity conditions</strong>: Distinguish the anechoic monaural conference version from the noisy reverberant multi-channel journal version, pinning channel count, STFT settings, and variance-normalization switches (static contract audit in the <a href="research/02_aec_wpe_separation.html#tflocoformer">Speech Separation Manual</a>).</li>
+</ul>
+<span id="sec-u-2b8cb2d1b5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d272dba833">Direction 6: Journal Studies on Geometry-Agnostic Front-Ends</h3>
+<ul>
+<li><strong>What it does</strong>: Cascades local diarization, global speaker clustering, and TS-VAD with eigenvalue (EV) and $C_{50}$ channel pruning followed by WPE, GSS, and SP-MWF for real meetings without preset 3D mic coordinates (Kamo et al., <a href="https://arxiv.org/html/2502.09859v2"><em>CSL</em> 2026</a>).</li>
+<li><strong>Matching chapter</strong>: Combines MIMO-WPE (<a href="07_wpe-dereverberation.html#sec-7-3">§7.3</a>), GSS (<a href="08_speech-separation.html#sec-8-4">§8.4</a>), and TS-VAD (<a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>).</li>
+<li><strong>Validity conditions</strong>: "Geometry-agnostic" removes hardcoded 3D coordinates only; fused channels still require sample-level clock sync and remain sensitive to clock drift or severe domain shift.</li>
+</ul>
+<span id="sec-u-10eb2b38cb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0f14048ebc">Direction 7: CHiME-9 and Conditioned Foundation Back-Ends</h3>
+<ul>
+<li><strong>What it does</strong>: <a href="https://www.chimechallenge.org/challenges/chime9/index">CHiME-9</a> separates 360° audiovisual transcription (MCoRec) from $\le 20\ \mathrm{ms}$ causal hearing-aid enhancement (ECHI), while <a href="https://doi.org/10.1016/j.csl.2025.101841">DiCoW</a> (<em>CSL</em> 2026) injects diarization masks directly into Whisper encoders for end-to-end target-speaker transcription.</li>
+<li><strong>Matching chapter</strong>: Low-latency hearing enhancement connects to <a href="14_spatial-wearable-arrays.html#sec-14-7">Topic III §14.7</a>; conditioned ASR vs. cascaded separation is analyzed in <a href="15_target-extraction-diarization.html#sec-15-7">Topic IV §15.7</a>.</li>
+<li><strong>Validity conditions</strong>: Never merge MCoRec and ECHI into one table; offline DiCoW cannot serve as a $20\ \mathrm{ms}$ streaming hearing aid, and version branches plus layered code/checkpoint licenses are documented in the <a href="research/04_source_reproduction.html#appendix-b-reproduction">Source Reproduction Manual</a>.</li>
+</ul>
+<span id="sec-u-0a5abcc280" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fc31a8c2a9">Direction 8: Diffusion Priors for Unsupervised Blind Source Separation</h3>
+<ul>
+<li><strong>What it does</strong>: Performs unsupervised multi-channel blind separation without array geometry or clean paired labels by combining a pretrained single-speaker diffusion prior with per-step Relative RIR estimation (<a href="https://proceedings.mlr.press/v267/xu25f.html">ArrayDPS</a>, ICML 2025).</li>
+<li><strong>Matching chapter</strong>: Contrasts directly with AuxIVA statistical blind separation (<a href="08_speech-separation.html#sec-8-3">§8.3</a>).</li>
+<li><strong>Validity conditions</strong>: Recovers reverberant source images at the reference mic rather than dry speech, assumes known speaker count and synchronous linear mixing, and targets offline study given $>7\ \mathrm{GB}$ VRAM and 400-step sampling (paper-vs-code hop details and Mean/Max/ML protocols in the <a href="research/02_aec_wpe_separation.html">Speech Separation Manual</a>).</li>
+</ul>
+<span id="sec-u-abc168e214" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7094e0a48d">Direction 9: Front-End Positioning in the Era of Full-Duplex Audio-LLMs and Spatial-LLMs</h3>
+<ul>
+<li><strong>What it does</strong>: Supplies clean, phase-appropriate audio inputs to full-duplex dialogue models (<a href="https://kyutai.org/assets/pdfs/Moshi.pdf">Moshi</a>), multimodal audio LLMs (<a href="https://qwenlm.github.io/blog/qwen2-audio/">Qwen2-Audio</a>), and discrete neural codecs (<a href="https://kyutai.org/assets/pdfs/Moshi.pdf#page=10">Mimi</a>, <a href="https://arxiv.org/abs/2210.13438">EnCodec</a>, <a href="https://arxiv.org/abs/2306.06546">DAC</a>).</li>
+<li><strong>Matching chapter</strong>: Linear AEC (<a href="06_aec.html#sec-6-1">Chapter 6</a>), clock alignment and observation adding (<a href="10_engineering-practice.html#sec-10-2">§10.2–§10.3</a>), and near-field separation (<a href="15_target-extraction-diarization.html#sec-15-3">§15.3–§15.4</a>).</li>
+<li><strong>Validity conditions</strong>: Hands-free echo cannot be separated uniquely from a single mix without the digital playback reference; because spectral or phase edits alter discrete tokens, benchmark baseline, post-filtered, and observation-added outputs on the same recordings for WER, barge-in onset, or bearing accuracy.</li>
 </ul>
 <span id="sec-u-b74f82c81d" class="anchor-alias" aria-hidden="true"></span><span id="sec-13-3-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36ad23ae3f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6bf06b2e60">Special Focus: Generalization Mismatch in Neural Front-Ends and Four Engineering Countermeasures</h3>
-<p>Neural front-ends tuned on a fixed laboratory array and simulated rooms often lose performance on unfamiliar array geometries, real rooms, or new downstream consumers—a phenomenon termed <strong>generalization mismatch</strong>. Below we break mismatch into three sources and four countermeasures.</p>
-<p><strong>Three primary sources of mismatch</strong>:</p>
+<p>Neural front-ends tuned on a fixed laboratory array and simulated rooms often lose accuracy on unfamiliar geometries, real rooms, or new back-ends—termed <strong>generalization mismatch</strong>. Its roots fall into three categories:</p>
 <ol>
-<li><strong>Physical array mismatch</strong>: Sensor layout, channel count, gain/phase tolerances, or clock sync on the target device differ from training. Whenever an input layer memorizes fixed channel order and baseline phase differences, changing enclosures or spacing breaks learned spatial filters, especially in direct weight-regressing beamformers (§5.9).</li>
-<li><strong>Acoustic environment mismatch</strong>: Room $T_{60}$, nonstationary noise, or talker distance exceeds training distributions. Missed detections and false alarms in TF masks contaminate target and interference covariances, eroding downstream MVDR nulling.</li>
-<li><strong>Task and domain mismatch</strong>: Synthetic training omits coordinate tolerances, baffle diffraction, and mic frequency ripple; language or accent shifts; or a perceptual enhancer sits unadapted ahead of an ASR decoder (with generative front-ends also risking low-SNR hallucination).</li>
+<li><strong>Physical array mismatch</strong>: Target layout, channel count, gain/phase tolerances, or clock sync differ from training, breaking networks tied to fixed channel ordering (§5.9).</li>
+<li><strong>Acoustic environment mismatch</strong>: Real $T_{60}$, nonstationary noise, or distance exceeds training coverage, so mask errors pollute covariance estimates and weaken MVDR nulling.</li>
+<li><strong>Task and domain mismatch</strong>: Synthetic training omits baffle diffraction and response ripple, or a perceptual enhancer feeds an unadapted ASR decoder and introduces phoneme distortion.</li>
 </ol>
-<p><strong>Four engineering countermeasures</strong>:</p>
-<ol>
-<li><strong>Diverse physical data augmentation and domain fine-tuning</strong>: Randomize array topologies, room sizes, $T_{60}$, and real noises during training, followed by adaptation on small hardware captures to broaden cross-channel gain–phase exposure.</li>
-<li><strong>Decoupling intermediate neural estimation from analytical spatial filtering</strong>: Use networks to estimate coordinate-insensitive statistics (TF masks, covariances, activity posteriors) while handing spatial filtering to transparent analytical solvers such as MVDR and GSS (§5.9, §8.4); verify mask generalization across arrays empirically.</li>
-<li><strong>Symmetry-preserving architectures and training regularization</strong>: Apply random channel dropout, random channel permutation, and coordinate jitter during training while enforcing channel permutation invariance or equivariance in network layers.</li>
-<li><strong>In-field calibration and confidence-gated fallback</strong>: Calibrate gain/phase offsets before deployment and monitor runtime SNR, mask entropy, or covariance condition numbers online, falling back smoothly to a robust analytical beamformer when confidence drops or compute tightens.</li>
-</ol>
-<p><strong>Universal building blocks for array-agnostic front-ends: TAC and VarArray</strong>. Cross-device architectures typically apply shared per-channel encoders followed by permutation-invariant pooling or self-attention. Transform–Average–Concatenate (TAC; Yi Luo et al., <a href="https://arxiv.org/html/1910.14104v3">ICASSP 2020 §2.1</a>) averages shared per-channel nonlinear features across active channels and concatenates the pooled summary back onto each channel: arithmetic averaging is <strong>permutation-invariant</strong>, making per-channel outputs <strong>permutation-equivariant</strong>.</p>
-<p>Keep one distinction in mind: accepting arbitrary channel counts does not make numerical outputs invariant to adding or duplicating microphones—duplicating Channel 1 shifts its weight in the mean from $1/M$ to $2/(M+1)$, changing every channel's output (worked by hand in <a href="#e17-09">E17-09</a>).</p>
-<p>VarArray (Takuya Yoshioka et al., <a href="https://doi.org/10.1109/ICASSP43922.2022.9746876">ICASSP 2022</a>) combines TAC blocks, Conformer sequence modeling, and IPD features for geometry-agnostic continuous speech separation, validating sa-WER on AMI meetings. When reproducing such pipelines, sketch the dataflow first, marking which stages depend on learned distributions, which aggregate across channels, and which enforce analytical constraints.</p>
+<p>Four engineering countermeasures work best in combination: (1) <strong>multi-topology data augmentation and light hardware fine-tuning</strong> to widen gain–phase coverage; (2) <strong>decoupling neural mask/activity estimation from analytical spatial filtering</strong> such as MVDR and GSS (§5.9, §8.4); (3) <strong>permutation-symmetric layers and random channel dropout</strong> to accept variable mic counts; and (4) <strong>in-field calibration with confidence-gated fallback</strong> to a robust analytical beamformer when SNR drops or covariances turn ill-conditioned.</p>
+<p>A canonical cross-device building block is <strong>Transform–Average–Concatenate (TAC)</strong> (Luo et al., <a href="https://arxiv.org/html/1910.14104v3">ICASSP 2020</a>), combined with Conformer layers in <strong>VarArray</strong> (Yoshioka et al., <a href="https://doi.org/10.1109/ICASSP43922.2022.9746876">ICASSP 2022</a>). TAC's cross-channel mean is <strong>permutation-invariant</strong>, making per-channel outputs <strong>permutation-equivariant</strong>; however, accepting arbitrary mic counts does not keep numerical outputs invariant when channels are duplicated or added (worked by hand with zero-padding mask traps in <a href="#e17-09">E17-09</a>).</p>
 <span id="sec-13-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-4">17.4 Common Pitfalls and Debugging Guide</h2>
-<p>During hardware bring-up and algorithm reproduction, engineers routinely encounter "the code runs without crashing, yet metrics or audio quality look wrong." Below we first list the twelve most common foundational and real-time hardware-streaming symptoms in "Observed Symptom → Priority Diagnostic Order," followed by an extended troubleshooting table covering dereverberation, separation, tracking, acoustic imaging, distributed arrays, spatial/wearable audio, and conditional target extraction / diarization.</p>
+<p>During bring-up and reproduction, code often runs cleanly while audio quality or metrics fail. In any cascaded multi-microphone front-end, the most reliable discipline is <strong>upstream-first triage</strong>: fix hardware clipping, polarity, and clock drift before tuning downstream algorithms, because downstream filters cannot undo upstream physical distortion.</p>
+<p>The power ledger distilled from <a href="#e17-13">E17-13</a> shows why order matters (full derivation in <a href="#e17-13">E17-13</a> below). Normalize target near-end speech to $P_{\mathrm{tar}}=1.0$ amid total input disturbance $P_{\mathrm{dist}}^{(0)}=10.51$—comprising $10.0$ far-end echo ($95.15\%$), $0.50$ late reverb, and $0.01$ sensor noise ($\mathrm{SINR}=-10.22\ \mathrm{dB}$):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Triage Path / Residual Echo)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Triage Path</th>
+<th scope="col" style="text-align: right;">Residual Echo</th>
+<th scope="col" style="text-align: right;">Residual Reverb</th>
+<th scope="col" style="text-align: right;">Sensor Noise</th>
+<th scope="col" style="text-align: right;">Output SINR (dB)</th>
+<th scope="col">Key Diagnostic Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw single-mic input</td>
+<td style="text-align: right;">10.0000</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.0100</td>
+<td style="text-align: right;">−10.22</td>
+<td>Far-end echo accounts for $95.15\%$ of disturbance</td>
+</tr>
+<tr>
+<td>Wrong: skip AEC, tune WPE + 2-mic BF only</td>
+<td style="text-align: right;">10.0000</td>
+<td style="text-align: right;">0.0500</td>
+<td style="text-align: right;">0.0050</td>
+<td style="text-align: right;">−10.02</td>
+<td>Cutting reverb $10\times$ lifts SINR by only $+0.19\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>Correct Stage 1: fix 20 dB linear AEC first</td>
+<td style="text-align: right;">0.1000</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.0100</td>
+<td style="text-align: right;">+2.15</td>
+<td>Single-step $+12.36\ \mathrm{dB}$ jump; reverb now dominates</td>
+</tr>
+<tr>
+<td>Correct Stages 2–3: add MIMO-WPE + 4-mic MVDR</td>
+<td style="text-align: right;">0.0250</td>
+<td style="text-align: right;">0.0250</td>
+<td style="text-align: right;">0.0025</td>
+<td style="text-align: right;">+12.80</td>
+<td>Outperforms downstream-only tuning by <strong>$22.82\ \mathrm{dB}$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Following this accounting, Figure 178 consolidates array diagnostics into the book's unified <strong>six-stage upstream-first decision tree</strong>:</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig178_upstream_first_troubleshooting.png"><img alt="Figure 178: Six-stage upstream-first troubleshooting decision tree for microphone array systems" src="../figures_en/fig178_upstream_first_troubleshooting.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Read Figure 178 <strong>top-to-bottom along the left column, branching right immediately on failure</strong>: boxes 01–06 list the mandatory verification checks at each gate. Advance down a green "Pass" arrow only after the current gate clears; whenever a check fails, follow the red arrow to the immediate corrective action on the right and re-verify before touching downstream parameters.</p>
+<p>Below we expand the twelve most common front-end failures in strict Figure 178 upstream-first order:</p>
+<p><strong>Stage 1 · Hardware / ADC Clipping, Polarity &amp; Acoustic Sealing</strong></p>
 <ol>
-<li>
-<p><strong>MUSIC shows no peak or unstable peak locations</strong> → Check sample covariance rank and 2-norm condition number first. Forming an uncentered second-moment matrix from $L$ snapshots in $\mathbb{C}^M$ caps rank at $L$ (singular whenever $L\lt M$); subtracting the sample mean imposes a zero-sum constraint across the $L$ centered vectors, capping rank at $\min(M,L-1)$ (singular whenever $L\le M$). Even past this algebraic threshold, snapshot starvation causes severe subspace jitter.</p>
-<p>Next verify configured source count $K$ against eigenvalue gap separation, and check whether strong specular wall reflections are coherent with the direct path. Remember that forward–backward or subarray spatial smoothing applies only to shift-invariant regular geometries (such as ULAs) at the cost of reduced effective aperture—it is not a universal cure for arbitrary reverberant arrays (§2.5, §4.6).</p>
-</li>
-<li>
-<p><strong>GCC-PHAT peak jumps between discrete sample lags</strong> → Typically caused by omitting fractional-sample peak refinement or using too coarse a correlation grid; another frequent culprit is a strong room reflection outvoting the direct path (Fig. 13). Figure 12 uses $16\times$ frequency-domain zero-padded cross-spectrum interpolation (rather than 3-point parabolic fitting); production systems may choose time-domain sinc/parabolic interpolation or frequency-domain weighted phase-slope fitting per compute budget (§4.2).</p>
-</li>
-<li>
-<p><strong>Target speech sounds distorted or muffled after beamforming</strong> → Audit target DOA, Relative Transfer Function (RTF), and inter-channel gain/phase calibration consistency first, then check whether target speech leaked into the noise covariance matrix (<strong>target signal cancellation</strong>).</p>
-<p>Noise covariance may be accumulated over confirmed target-absent frames or weighted via TF masks, balancing sufficient snapshot support against target leakage. In reverberant rooms, check whether the distortionless constraint should switch from an anechoic plane-wave vector to an early-reflection RTF (§5.4, §5.9).</p>
-</li>
-<li>
-<p><strong>Superdirective beamformer outputs loud hiss</strong> → Inspect White Noise Gain (WNG), diffuse coherence matrix condition number, sensor gain/phase matching, and manifold tolerances. No universal "allowable mismatch dB constant" exists across all hardware; derive tolerances backward from your minimum WNG target, highest operating frequency, and measured beampatterns, applying diagonal loading or explicit WNG norm constraints at low frequencies (§5.3, §5.4).</p>
-</li>
-<li>
-<p><strong>High residual echo after AEC</strong> → Trace the signal chain sequentially: check whether the digital loopback reference missed OS audio effects or post-EQ, whether fixed bulk delay between playback and capture is aligned, whether the micro-speaker is clipping nonlinearly, and whether adaptive filter tap length covers the dominant early echo path. Bulk delay mismatch is common, though never assume without checking that every residual echo stems from delay offset.</p>
-<p>If the linear path has converged yet audible harmonics or intermodulation correlated with far-end playback persist, tune the <a href="06_aec.html#sec-6-5">Non-Linear Residual Echo Suppression (RES/NLP) operating point</a> or evaluate <a href="06_aec.html#sec-6-5">neural-assisted / learning-based AEC</a>; see <a href="06_aec.html#sec-6-8">§6.8</a> for WebRTC AEC3 suppression architecture diagnostics.</p>
-</li>
-<li>
-<p><strong>Symmetric ghost peaks in SRP-PHAT</strong> → Separate three distinct physical causes before blaming sensor spacing:</p>
-<ul>
-<li>Geometric unidentifiability: ULAs exhibit intrinsic front–back / 3D cone-of-confusion TDOA symmetry, while planar arrays exhibit upper/lower hemisphere mirror symmetry; widening signal bandwidth cannot break geometrically identical TDOAs (§3.1).</li>
-<li>Spatial aliasing: Jointly check upper analysis frequency, sensor spacing, and scan range; exceeding $\lambda/2$ forfeits full-FOV alias-free guarantees, though whether a specific look angle spawns a visible grating lobe requires explicit calculation (§2.6 and Problem 2 below).</li>
-<li>Specular multipath: Strong wall reflections create virtual image-source peaks; evaluate alongside line-of-sight occlusion, room geometry, and mounting boundaries. Restricting angular scan sectors requires genuine mounting priors (e.g., flush wall mounting)—never crop scan grids merely to hide inconvenient peaks.</li>
-</ul>
-</li>
-<li>
-<p><strong>Multi-channel recordings drift out of alignment over time</strong> → Distinguish a constant initial trigger offset, sporadic driver buffer drops, and cross-crystal Sampling Rate Offset (SRO). Single-enclosure arrays should lock all ADCs/PDM mics onto a single hardware master clock; separate wireless devices lacking a shared clock require continuous online SRO estimation plus fractional-delay resampling. Remember that PDM and TDM are board-level serial bus protocols—they do not synchronize independent oscillators across separate devices (§10.2).</p>
-</li>
-<li>
-<p><strong>Great in simulation, poor on real hardware</strong> → Inject controlled non-idealities one at a time into simulation—sensor position tolerances, gain/phase mismatch, enclosure diffraction, transducer frequency-response ripple, SRO clock drift, and speaker nonlinearity—to isolate the dominant degradation factor.</p>
-<p>Convert allowable phase error budgets (e.g., $\pi/12$ or $\pi/8$ at maximum frequency) into physical millimeter tolerances rather than applying one fixed millimeter rule across all bands and beamformers, and cross-validate calibrated hardware across tolerance envelopes and multiple range/azimuth test points.</p>
-</li>
-<li>
-<p><strong>Amplitude ripples after inverse STFT</strong> → Check how synthesis normalizes overlap. With periodic Hann windows at analysis and synthesis and $50\%$ overlap ($H=N/2$), the steady-state overlap sum is $\tfrac12[1+\cos^2(2\pi n/N)]$, within $[0.5,1]$. Its minimum reaches $0.5$ when $N$ is divisible by $4$, giving about $6.02\ \mathrm{dB}$ peak-to-valley ripple with fixed gain. For example, $N=6$ gives a minimum of $0.625$ and about $4.08\ \mathrm{dB}$ of ripple.</p>
-<p>A periodic square-root Hann pair with $H=N/2$ or a periodic Hann pair with integer hop $H=N/4$ makes the steady-state sum constant. With sample-by-sample normalization, check that the sum of window products stays nonzero and that the boundaries are covered. See <a href="00_math-foundations.html#sec-0-2-4">§0.2.4</a> and §2.5.</p>
-</li>
-<li>
-<p><strong>MEMS differential / superdirective array loses low-frequency directivity completely</strong> → Inspect the enclosure assembly for <strong>acoustic gasket seal leaks around the MEMS microphone ports</strong>. Differential and low-frequency superdirective arrays depend critically on minute acoustic pressure phase differences between adjacent ports; if a dust mesh or rubber gasket leaks and causes internal-cavity acoustic short-circuit crosstalk, the low-frequency inter-mic phase difference collapses immediately, erasing beam nulls while severely amplifying low-frequency self-noise (see §5.3, §10.2).</p>
-</li>
-<li>
-<p><strong>PDM / TDM digital array outputs full-scale screech, DC saturation, or channel swaps</strong> → Audit bus timing and DC offsets sequentially: (1) inverted PDM <code>L/R</code> select strapping or mismatched rising/falling clock edges interleave and corrupt the two bitstreams; (2) a 1-bit shift in TDM frame sync (<code>FSYNC</code>) polarity, word length (16/24/32 bit), or slot alignment corrupts sign bits into full-scale pops; (3) omitting a front-end DC-blocking high-pass filter causes low-frequency offset drift and fixed-point saturation (see §10.2).</p>
-</li>
-<li>
-<p><strong>Short echo bursts in a static room</strong> → Compare driver <code>xrun</code> logs, frame counts, and queue watermarks. If one side drops a block and packs subsequent samples together, the relative delay can jump by one block. If zero filling preserves sample timestamps, check how adaptation handles the gap in valid data. See the timing example in <a href="10_engineering-practice.html#sec-10-2-1">§10.2.1</a> and the alignment checks in <a href="06_aec.html#sec-6-4">§6.4</a>.</p>
-</li>
+<li><strong>PDM / TDM digital array emits full-scale screech, DC saturation, or channel swaps</strong> → Audit bus timing and DC offsets sequentially: (1) inverted PDM <code>L/R</code> strapping or mismatched clock edges interleave bitstreams; (2) a 1-bit shift in TDM <code>FSYNC</code> polarity, word width (16/24/32 bit), or slot alignment flips sign bits into full-scale pops; (3) omitting a front-end DC-blocking high-pass filter triggers offset drift and saturation. Confirm peak headroom below $-1\ \mathrm{dBFS}$ and check zero-lag inter-mic correlation polarity (§10.2).</li>
+<li><strong>MEMS differential / superdirective array loses low-frequency directivity completely</strong> → Inspect <strong>acoustic gasket seals around the MEMS ports</strong>. Differential and low-frequency superdirective beams rely on tiny inter-port pressure phase differences; an enclosure leak causes internal acoustic short-circuit crosstalk that collapses low-frequency phase differences, erasing nulls and magnifying self-noise (§5.3, §10.2).</li>
 </ol>
-<p>For dereverberation, multi-source separation, dynamic tracking, and the four extended special topics in the second half of this monograph, consult the extended diagnostic table below column by column:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Module &amp; Task / Typical Failure Symptom)" aria-description="Scrollable horizontally"><table>
+<p><strong>Stage 2 · Clock Drift (SRO), Driver Drops &amp; Reference Delay Alignment</strong></p>
+<ol start="3">
+<li><strong>Multi-channel recordings drift out of alignment over time</strong> → Distinguish constant startup offset, sporadic buffer drops, and cross-crystal Sampling Rate Offset (SRO). Lock single-enclosure arrays onto one hardware master clock; synchronize independent wireless devices via continuous SRO estimation and fractional-delay resampling. PDM and TDM are serial bus protocols and do not lock independent oscillators (§10.2).</li>
+<li><strong>Short echo bursts appear in a static room</strong> → Inspect driver <code>xrun</code> logs, frame counters, and queue watermarks. Dropping a block and packing later samples shifts relative reference delay by one block; zero-filling preserves the sample timeline but still disrupts adaptive updates during the gap (<a href="10_engineering-practice.html#sec-10-2-1">§10.2.1</a>, <a href="06_aec.html#sec-6-4">§6.4</a>).</li>
+<li><strong>Periodic amplitude ripples after inverse STFT</strong> → Verify overlap-add window normalization. A periodic Hann analysis–synthesis pair at $50\%$ overlap ($H=N/2$) has steady-state overlap sum in $[0.5,1]$, creating $\approx 6.02\ \mathrm{dB}$ ripple whenever $N$ is divisible by $4$. Switch to periodic square-root Hann at $H=N/2$ or periodic Hann at $H=N/4$ for constant reconstruction (<a href="00_math-foundations.html#sec-0-2-4">§0.2.4</a>, §2.5).</li>
+</ol>
+<p><strong>Stage 3 · AEC Linear Convergence &amp; Nonlinear Residual</strong></p>
+<ol start="6">
+<li><strong>High residual echo or double-talk divergence</strong> → Trace the chain in order: check whether the digital reference tap misses OS effects or post-EQ, whether bulk playback-to-capture delay is aligned, whether the micro-speaker clips nonlinearly, and whether filter taps cover the dominant echo tail. Once linear convergence holds yet harmonics correlated with playback remain, tune <a href="06_aec.html#sec-6-5">nonlinear RES/NLP</a> or neural-assisted AEC; consult <a href="06_aec.html#sec-6-8">§6.8</a> for WebRTC AEC3 diagnostics.</li>
+</ol>
+<p><strong>Stage 4 · WPE Prediction Delay &amp; Early Reflections</strong></p>
+<ol start="7">
+<li><strong>Dull direct speech, clipped consonants, or pause noise surges after WPE</strong> → Check whether prediction delay $\Delta$ is too small (e.g., $\Delta=1$ strips useful early reflections; Figure 23 &amp; Problem 11), verify the time-varying variance floor $\varepsilon$ to prevent ill-conditioned inversion on silence frames, and match frame size, tap order $K$, and iterations to the room's reverb tail (§7.2, §7.3).</li>
+</ol>
+<p><strong>Stage 5 · DOA, Array Calibration &amp; Steering Mismatch</strong></p>
+<ol start="8">
+<li><strong>MUSIC shows no peak or jittery peaks</strong> → Check sample covariance rank and 2-norm condition number first: uncentered matrices are singular when $L\lt M$, and mean-centered matrices when $L\le M$. Next verify source count $K$ against the eigenvalue gap and check for coherent wall reflections. Forward–backward spatial smoothing applies only to shift-invariant geometries such as ULAs and trades away aperture (§2.5, §4.6).</li>
+<li><strong>GCC-PHAT peak jumps between integer lags</strong> → Usually caused by missing subsample refinement, coarse delay grids, or a strong reflection outvoting the direct path (Fig. 13). Figure 12 uses $16\times$ frequency-domain zero-padded interpolation; production code may use time-domain parabolic/sinc interpolation or weighted phase-slope fitting (§4.2).</li>
+<li><strong>Symmetric ghost peaks in SRP-PHAT</strong> → Separate three distinct causes rather than blaming spacing alone: (1) <strong>geometric unidentifiability</strong> (ULA front–back cone or planar hemisphere symmetry, unaffected by bandwidth, §3.1); (2) <strong>spatial aliasing</strong> (check upper frequency, spacing, and steering angle explicitly for visible grating lobes, §2.6 &amp; Problem 2); and (3) <strong>specular multipath</strong> (evaluate wall geometry and line-of-sight occlusion; restrict scan sectors only with true mounting priors).</li>
+<li><strong>Great in simulation, poor on hardware</strong> → Inject non-idealities one at a time in simulation—position tolerances, gain/phase mismatch, baffle diffraction, transducer ripple, SRO, and speaker nonlinearity—to isolate the dominant cause. Derive physical millimeter tolerances from allowable phase error at maximum frequency (such as $\pi/12$ or $\pi/8$) and cross-check calibrated arrays across multiple bearings and ranges.</li>
+</ol>
+<p><strong>Stage 6 · Beamformer Diagonal Loading &amp; Post-Filtering</strong></p>
+<ol start="12">
+<li><strong>Distorted target speech or loud superdirective hiss</strong> → For muffled targets, audit DOA, RTF, and gain/phase calibration first, then check for target leakage into the noise covariance (target cancellation) and consider switching from plane-wave steering to an early-reflection RTF in reverberant rooms (§5.4, §5.9). For loud low-frequency hiss, inspect WNG and diffuse coherence conditioning, apply trace-relative diagonal loading $\alpha_{\mathrm{dl}}$ or explicit WNG constraints, and tune post-filter smoothing to curb musical noise (§5.3, §5.4).</li>
+</ol>
+<p>For multi-source separation, dynamic tracking, and the four extended special topics, continue with the module-level diagnostic table below:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Module &amp; Task / Typical Failure Symptom)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Module &amp; Task</th>
@@ -1009,52 +1053,46 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </thead>
 <tbody>
 <tr>
-<td>WPE Blind Dereverberation</td>
-<td>Direct speech sounds dull/clipped on consonants, or noise floor surges during pauses</td>
-<td>Check whether prediction delay $\Delta$ is too small (e.g., $\Delta=1$ predicts away early reflections needed for intelligibility; Figure 23 &amp; Problem 11); check variance floor $\varepsilon$ on silence frames against ill-conditioned inversion; match frame size, taps $K$, and iterations to $T_{60}$</td>
-<td>§7.2, §7.3</td>
-</tr>
-<tr>
 <td>Speech Separation (GSS / CSS / IVA)</td>
-<td>Clean intra-chunk separation, but speaker swaps, polarity flips, or level jumps at chunk seams</td>
-<td>In Continuous Speech Separation (CSS), verify inter-chunk permutation alignment, overlap polarity sign, and gain scaling sequentially (correct permutation alone does not fix sign or gain; Fig. 71); check inter-frequency alignment in AuxIVA and target leakage in mask beamforming</td>
+<td>Clean intra-chunk separation, but speaker swaps, polarity flips, or level jumps at seams</td>
+<td>In CSS, verify inter-chunk permutation, overlap polarity sign, and gain scaling in order (Fig. 71); in AuxIVA check cross-frequency alignment; in mask BF check target leakage</td>
 <td>§8.3–§8.6</td>
 </tr>
 <tr>
 <td>Multi-Source Tracking</td>
-<td>Tracks lag walking talkers, brief pauses cause track fragmentation/ID switches, or particle collapse</td>
-<td>Separate overly tight gating thresholds from overly small process noise; check whether track lifecycle conflates "measurement-arrival age" with "physical state-clock age" (Fig. 72); inspect particle $N_{\mathrm{eff}}$ resampling rate and bounded-sector boundary reflections</td>
+<td>Tracks lag walking talkers, brief pauses break IDs, or particle collapse</td>
+<td>Separate tight gating from small process noise; avoid conflating measurement-arrival age with physical state-clock age (Fig. 72); check $N_{\mathrm{eff}}$ resampling and boundary reflections</td>
 <td>§9.2–§9.4</td>
 </tr>
 <tr>
 <td>Acoustic Imaging (DAS / DAMAS / CMF)</td>
 <td>Fat mainlobes, dense sidelobe ghosts, or deconvolved source sum mismatching SPL</td>
-<td>Plot array Point Spread Function (PSF) over the active band/grid first; check whether coherent reflections violate uncorrelated-source CSM premises; check whether diagonal removal breaks PSD structure, and distinguish peak vs. integrated zone power (Figs. 62–64, 75)</td>
+<td>Plot array PSF over the active band first; check whether coherent reflections violate uncorrelated CSM premises; verify PSD after diagonal removal and distinguish peak vs. zone integrals (Figs. 62–64, 75)</td>
 <td>§12.3–§12.10</td>
 </tr>
 <tr>
 <td>Distributed Array Enhancement</td>
-<td>Multi-node fusion SNR worse than single-node local beam, or progressive comb filtering</td>
-<td>Check inter-node SRO and block-start offsets destroying cross-device coherence first; check whether packet-drop gap windows inject zeros or stale statistics into covariances; in DANSE, verify cached receive weights reassemble immediately upon broadcast updates (Figs. 65–67)</td>
+<td>Multi-node SNR worse than single-node local beam, or progressive comb filtering</td>
+<td>Check inter-node SRO and block-start offsets first; ensure packet-drop gaps do not inject zeros or stale statistics; in DANSE reassemble cached receive weights immediately after broadcast updates (Figs. 65–67)</td>
 <td>§13.5–§13.15</td>
 </tr>
 <tr>
-<td>Spatial Capture &amp; Wearable Arrays (FOA / BSM / Cross-Modal / Hear-Through)</td>
-<td>High-frequency omnidirectional sphere notches, hollow eyeglass treble, in-head background localization, outdoor wind roar, or metallic hear-through coloration</td>
-<td>Check open-sphere $\kappa R=\pi$ nulls and spatial aliasing; switch to BSM-MagLS at high frequencies; tune BMVDR reference mix $\beta$ to restore IC; detect wind via low-frequency coherence drop and fuse occluded inner mic via MVDR (avoid unregularized high-frequency bone-mic inverse EQ); check the relative delay and gain/phase of electronic and direct sound; in the equal-gain, initially in-phase two-path model, $100\,\mu\mathrm{s}$ places the first cancellation zero at or above $5\,\mathrm{kHz}$</td>
+<td>Spatial Capture &amp; Wearable Arrays (FOA / BSM / Wind / Hear-Through)</td>
+<td>Open-sphere treble notches, hollow eyeglass treble, in-head background, wind roar, or metallic coloration</td>
+<td>Check open-sphere $\kappa R=\pi$ nulls; switch to BSM-MagLS at high frequencies; tune BMVDR mix $\beta$ to restore IC; detect wind via low-frequency coherence and fuse inner mic via MVDR; check hear-through delay ($100\,\mu\mathrm{s}$ keeps first notch $\ge 5\,\mathrm{kHz}$ under equal gain)</td>
 <td><a href="14_spatial-wearable-arrays.html#sec-14-2">§14.2–§14.10</a></td>
 </tr>
 <tr>
-<td>Conditional Target Extraction &amp; Diarization (TSE / Distance Bubble / TS-VAD / AV)</td>
-<td>Bystander bleed during target silence, muffled solo fricatives, small-aperture bubble roar, meeting DER stuck $>25\%$, or AV front-end swallowing utterance-initial consonants</td>
-<td>Enable Eq. (15-6) dual-state floor loss with target-silent training clips; enable Eq. (15-8) zero-overlap bypass; check Fresnel $r_F=2D^2/\lambda$ against $\mathrm{WNG}\propto d^4$ collapse; upgrade single-label clustering to multi-label spatial–spectral TS-VAD + Eq. (15-27) exclusive GSS masks; calibrate camera lag $\Delta t_{\mathrm{av}}$ and lip-occlusion fallback</td>
+<td>Conditional Target Extraction &amp; Diarization (TSE / Bubble / TS-VAD / AV)</td>
+<td>Bystander bleed in silence, muffled solo fricatives, small-aperture roar, DER $>25\%$, or clipped initial consonants</td>
+<td>Enable Eq. (15-6) dual-state silent loss and Eq. (15-8) zero-overlap bypass; check $r_F=2D^2/\lambda$ against $\mathrm{WNG}\propto d^4$ collapse; upgrade to multi-label TS-VAD + Eq. (15-27) exclusive GSS masks; calibrate camera lag $\Delta t_{\mathrm{av}}$ and occlusion fallback</td>
 <td><a href="15_target-extraction-diarization.html#sec-15-2">§15.2–§15.6</a></td>
 </tr>
 </tbody>
 </table></div>
 <span id="sec-13-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-5">17.5 Core Formula Quick-Reference Card</h2>
-<p>The table below consolidates core array equations and validity boundaries across all main chapters and four extended special topics in chapter order; pure mathematical identities and complex-matrix calculus reside in <a href="00_math-foundations.html">Chapter 0</a> and <a href="16_appendix-symbols-math.html#sec-16-3">Appendix A §16.3</a>. Consult each linked chapter for complete regularity assumptions.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Formula / Physical Meaning &amp; Key Validity Boundaries)" aria-description="Scrollable horizontally"><table>
+<p>This card focuses <strong>exclusively on acoustic physics and multi-microphone array algorithm formulas</strong> across Chapters 1–15 with their validity bounds. Pure mathematical identities, decibel unit conversions, complex-matrix calculus, and NumPy/SciPy numerical traps reside in <a href="16_appendix-symbols-math.html#sec-16-3">Appendix A §16.3</a> and <a href="00_math-foundations.html">Chapter 0</a> with zero overlap. Consult each linked chapter for complete regularity assumptions.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Formula / Physical Meaning &amp; Key Validity Boundaries)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Formula</th>
@@ -1267,30 +1305,35 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 <p><strong>Single-cell mental-arithmetic check</strong>. Collapsing state space to a single discrete cell: let prior posterior intensity be $0.6$, survival probability $p_S=0.9$ staying wholly in-cell, and birth intensity $\gamma_t=0.26$, giving predicted intensity $D_{t\vert t-1}=0.26+0.9\times0.6=0.8$.</p>
 <p>Suppose measurement set $Z_t=\{z_1\}$ arrives with cell detection probability $p_D=0.75$, likelihood $g_t(z_1\mid x)=0.5$, and clutter intensity $\kappa_t(z_1)=0.1$. Missed-detection retention equals $(1-0.75)\times0.8=0.2$; measurement numerator is $0.75\times 0.5\times 0.8=0.3$ over denominator $\eta_t(z_1)=0.1+0.3=0.4$, contributing $0.3/0.4=0.75$; summing gives posterior intensity $D_t=0.2+0.75=0.95$. This figure represents $0.95$ expected targets in the cell rather than a $95\%$ probability that $z_1$ is a true target.</p>
 <span id="sec-13-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-6">17.6 Conceptual Questions and Exercises</h2>
-<p>This section is organized into two parts: <strong>Part 1 (<code>17.6.1</code>–<code>17.6.6</code>)</strong> arranges 17 cross-chapter conceptual, analytical, and hands-on experimental problems (Problems 1–17) in chapter order; <strong>Part 2 (<code>17.6.7</code>–<code>17.6.8</code> and <code>E17-03</code>–<code>E17-13</code>)</strong> provides 13 quantitative verification and counterexample exercises (<code>E17-01</code>–<code>E17-13</code>) paired with executable scripts. Use the tiering guide below to select exercises on demand:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Difficulty Tier / Recommended Problems)" aria-description="Scrollable horizontally"><table>
+<p>This section is organized into two parts: <strong>Part 1 (<code>17.6.1</code>–<code>17.6.6</code>)</strong> arranges 17 cross-chapter conceptual, analytical, and hands-on experimental problems (Problems 1–17) in chapter order; <strong>Part 2 (<code>17.6.7</code>–<code>17.6.8</code> and <code>E17-03</code>–<code>E17-13</code>)</strong> provides 13 quantitative verification and counterexample exercises (<code>E17-01</code>–<code>E17-13</code>) paired with executable modules. The index below groups all exercises by the book's <strong>four study gates</strong> so you can practice right after each milestone:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Study Gate / Recommended Problems)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
-<th scope="col">Difficulty Tier</th>
+<th scope="col">Study Gate</th>
 <th scope="col">Recommended Problems</th>
-<th scope="col">Core Focus &amp; Entry Point</th>
+<th scope="col">Core Practice Focus</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Foundations</strong></td>
-<td>Problems 1–4, 10, 12; <a href="#e17-01">E17-01</a>, <a href="#e17-02">E17-02</a>, <a href="#e17-04">E17-04</a>, <a href="#e17-05">E17-05</a></td>
-<td>Physical intuition, hand array calculations, peak normalization, fractional delay, single-bin SRP</td>
+<td><strong>Gates 1A–1B (Physics &amp; Array Geometry)</strong></td>
+<td>Problems 1–4; <a href="#e17-01">E17-01</a>, <a href="#e17-02">E17-02</a>, <a href="#e17-04">E17-04</a>, <a href="#e17-05">E17-05</a></td>
+<td>Binaural cues, Sabine RT, array aperture, peak normalization, fractional delay, single-bin SRP</td>
 </tr>
 <tr>
-<td><strong>Core Derivations &amp; Labs</strong></td>
-<td>Problems 5–9, 11, 13, 16; <a href="#e17-03">E17-03</a>, <a href="#e17-06">E17-06</a>, <a href="#e17-08">E17-08</a>, <a href="#e17-10">E17-10</a>, <a href="#e17-11">E17-11</a>, <a href="#e17-12">E17-12</a></td>
-<td>DOA/beamforming sweeps, PBFDAF aliasing, room simulation, and DRR/$T_{60}$ bounds (<code>appendix_b_experiments</code>)</td>
+<td><strong>Gates 2A–2B (DOA, Beamforming &amp; AEC)</strong></td>
+<td>Problems 5–10; <a href="#e17-03">E17-03</a>, <a href="#e17-06">E17-06</a>, <a href="#e17-08">E17-08</a></td>
+<td>GCC/MUSIC resolution, MPDR loading, PBFDAF circular aliasing, room cropping &amp; group delay</td>
 </tr>
 <tr>
-<td><strong>★ Advanced &amp; Cross-Chapter</strong></td>
-<td>Problems 14–15, 17; <a href="#e17-07">E17-07</a>, <a href="#e17-09">E17-09</a>, <a href="#e17-13">E17-13</a></td>
-<td>Real-time latency budgets, automotive sizing, system audits, TAC equivariance, and full-chain triage</td>
+<td><strong>Gate 2C (WPE, Separation, Tracking &amp; Systems)</strong></td>
+<td>Problems 11–16; <a href="#e17-10">E17-10</a>, <a href="#e17-11">E17-11</a>, <a href="#e17-12">E17-12</a>, <a href="#e17-13">E17-13</a></td>
+<td>WPE delay, PIT/CSS, particle filtering, latency budgets, room simulation, DRR/$T_{60}$ bounds &amp; triage</td>
+</tr>
+<tr>
+<td><strong>Gate 3 (Frontiers, System Audits &amp; Symmetry)</strong></td>
+<td>Problem 17; <a href="#e17-07">E17-07</a>, <a href="#e17-09">E17-09</a> (special-topic sets <code>E12</code>–<code>E15</code>)</td>
+<td>Meeting front-end auditing, reproduction evidence tiers, TAC equivariance &amp; padding masks</td>
 </tr>
 </tbody>
 </table></div>
@@ -1298,7 +1341,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 <p><strong>Scope &amp; Reproduction Tips</strong>: When editing plotting functions under <code>scripts/</code> for parameter sweeps (Problems 4–6, 8, 11, 13), copy the script to a personal scratch folder and save new plots, updated captions, and JSON logs to separate paths so repository publication figures and chapter baseline reports remain intact. Re-running Problem 16's room synthesis requires <code>pyroomacoustics==0.10.0</code> in an isolated virtual environment. Main-chapter stably numbered exercises (<code>E01-01</code>, etc.) are indexed separately in the <a href="research/05_exercises_and_audio.html">Exercises and Audio Experiments Manual</a>; work each calculation on paper first before checking with its script.</p>
 </blockquote>
 <p>Hands-on problems map to the following plotting entry functions:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Function Name / Plot Content)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Function Name / Plot Content)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Function Name</th>
@@ -1509,7 +1552,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 \approx0.38360.\tag{17-1}
 $$</p>
 <p>Maximum reflection order follows that release's image-radius coverage rule: evaluating pairwise face-altitude scales $ab/\sqrt{a^2+b^2}$ across room dimensions yields minimum $10\cdot6/\sqrt{10^2+6^2}=60/\sqrt{136}\approx5.145$ m; substituting the unrounded value into the ceiling formula (avoid pre-rounding intermediate decimals near integer thresholds) gives <code>max_order</code> $= \lceil343\cdot0.6/(60/\sqrt{136})-1\rceil=40$.</p>
-<p>Random phase jitter, hybrid ray tracing, and air absorption are disabled throughout, with <code>max_order</code> recorded in <code>RESULTS.json</code>. Crucially, $\alpha$ in Eq. (17-1) and nominal <code>"0.6 s"</code> are image-source <strong>input parameters</strong>; actual decay time must be re-measured from synthesized RIR waveforms (pinned release tracked in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</p>
+<p>Random phase jitter, hybrid ray tracing, and air absorption are disabled throughout, with <code>max_order</code> recorded in <code>RESULTS.json</code>. Crucially, $\alpha$ in Eq. (17-1) and nominal <code>"0.6 s"</code> are image-source <strong>input parameters</strong>; actual decay time must be re-measured from synthesized RIR waveforms (pinned release tracked in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">external source lock manifest</a>).</p>
 <p><strong>Problem 16: Execution command and three physical metric protocols</strong></p>
 <p>To re-run room synthesis from scratch, create an isolated virtual environment installing <code>pyroomacoustics==0.10.0</code> and <code>matplotlib</code>, then invoke its interpreter from the repo root: <code>python -m codes.chapters.appendix_b.examples.room_srp_exercise --run --plot /tmp/room_srp_exercise.png</code>. <code>--run</code> prints full JSON metrics across all six positions to stdout, while <code>--plot</code> renders a three-panel chart of 4-mic median DRR, median reverberation time estimated by the $T_{20}$ method, and SRP-PHAT absolute azimuth error.</p>
 <p>Window cropping during localization evaluation is pivotal: after linearly convolving the $1$ s dry noise with full 4-mic RIRs, the script <strong>passes only the leading half-open interval $[0,16000)$ samples per channel</strong> into SRP-PHAT, excluding decaying reverb tails (see <a href="#e17-08">E17-08</a>).</p>
@@ -1520,12 +1563,12 @@ $$</p>
 \mathrm{DRR}&=10\log_{10}\!\left(
 \frac{E_{\mathrm{direct}}}{E_{\mathrm{reverb}}}\right).
 \end{aligned}\tag{17-2}$$</p>
-<p>Because time-domain RIRs are real-valued, squaring requires no modulus bars; equal direct and reflected energy gives $\mathrm{DRR}=0$ dB, with weaker reflections yielding larger positive dB. Generating a short order-0 RIR and zero-padding afterward would create mismatched $10$ Hz zero-phase high-pass boundary ringing upon subtraction (see <code>pyroomacoustics</code> 0.10.0 release details in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>). Array-level summary takes the <strong>median across the four per-mic dB values</strong> rather than pooling raw energies before taking $10\log_{10}$ (see <a href="#e17-04">E17-04</a>).</p>
-<p><strong>Reverberation time estimated by the $T_{20}$ method</strong>. On each microphone's full RIR, compute the normalized Schroeder backward energy integration curve ($0$ dB at $t=0$), fit an ordinary least-squares line of dB level versus time from the first sample $\le -5$ dB through the first sample $\le -25$ dB with slope $\beta\lt 0$ (dB/s), and extrapolate $60$ dB decay time as $-60/\beta$—the $T_{20}$-method reverberation time; the subscript 20 identifies the fitted decay range, while $-20/\beta$ is only the time taken to decay by $20$ dB (noisy/truncated failure modes analyzed in <a href="#e17-12">E17-12</a>).</p>
+<p>Because time-domain RIRs are real-valued, squaring requires no modulus bars; equal direct and reflected energy gives $\mathrm{DRR}=0$ dB, with weaker reflections yielding larger positive dB. Generating a short order-0 RIR and zero-padding afterward would create mismatched $10$ Hz zero-phase high-pass boundary ringing upon subtraction (see <code>pyroomacoustics</code> 0.10.0 release details in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">external source lock manifest</a>). Array-level summary takes the <strong>median across the four per-mic dB values</strong> rather than pooling raw energies before taking $10\log_{10}$ (see <a href="#e17-04">E17-04</a>).</p>
+<p><strong>Reverberation time estimated by the $T_{20}$ method</strong>. On each microphone's full RIR, compute the normalized Schroeder backward energy integration curve ($0$ dB at $t=0$). Fit an ordinary least-squares line of dB level versus time from the first sample $\le -5$ dB through the first sample $\le -25$ dB with slope $\beta\lt 0$ (dB/s), and extrapolate $60$ dB decay time as $-60/\beta$. Here the subscript 20 denotes the fitted decay range, whereas $-20/\beta$ is only the $20$ dB decay interval (noisy and truncated failure modes are analyzed in <a href="#e17-12">E17-12</a>).</p>
 <p>Checking Mic 1 at <code>"fixed_near_left"</code> ($1$ m, $-30^\circ$): $E_{\mathrm{direct}}\approx0.96774$ and $E_{\mathrm{reverb}}\approx0.24448$ give $\mathrm{DRR}\approx5.975$ dB, with 4-mic median $5.755\ \mathrm{dB}$; fitting $[-5,-25]$ dB gives slope $\beta\approx-109.682$ dB/s and extrapolated $-60/(-109.682)\approx0.547$ s.</p>
 <p><strong>Problem 16: Six-position summary table and figure walkthrough</strong></p>
 <p>Baseline assets were generated in an isolated environment running <code>pyroomacoustics==0.10.0</code> at order 40 with a fixed RIR construction thread count of 2 so <code>float32</code> accumulation order stays reproducible. <a href="../site/room_audio/RESULTS.json"><code>RESULTS.json</code></a> archives environment metadata and source digests. The table below reports the four-microphone medians of $T_{20}$-method reverberation time and DRR to three decimal places alongside SRP grid outputs $[-29,29,-32,32,-40,3]^\circ$; read unrounded <code>float64</code> values from <code>RESULTS.json</code> when differencing:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Source Position / Distance (m))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Source Position / Distance (m))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Position</th>
@@ -1594,11 +1637,12 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Room simulation results across six source positions comparing 4-mic median DRR, T20-method reverberation time, and SRP-PHAT absolute azimuth error" src="../site/room_audio/ROOM_RESULTS.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p>Each panel uses the same six positions from left to right. The top panel shows the median DRR across four microphones. At “Seeded Position 2” ($1.973$ m), its unrounded value is $-0.00304$ dB, close to the $0$ dB critical-distance boundary. The middle panel compares the $0.6$ s Sabine input (dashed line) with median reverberation times estimated from the simulated RIRs by the $T_{20}$ method ($0.546$–$0.563$ s). The bottom panel shows the absolute azimuth error of SRP-PHAT on a $1^\circ$ grid.</p>
+<p><img alt="Four-panel 2×2 room simulation summary across six source positions: top-down 1:1 geometry, 4-mic median DRR with range, T20-method reverberation time vs. 0.6 s target, and first-1 s SRP-PHAT error" src="../site/room_audio/ROOM_RESULTS.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>The $2\times 2$ summary figure labels the six positions uniformly as <code>1 Near L</code> through <code>6 Seed 2</code>. Panel <strong>(a)</strong> plots the 1:1 top-down $12\times 10\ \mathrm{m}$ floor plan ($z=3.0\ \mathrm{m}$) with the central 4-mic square and the $r=1.0\ \mathrm{m}$ and $2.5\ \mathrm{m}$ arcs, while panel <strong>(b)</strong> shows 4-mic median DRR with range bars, highlighting <code>6 Seed 2</code> ($1.97\ \mathrm{m}$) right at the $0\ \mathrm{dB}$ critical-distance boundary ($-0.00304\ \mathrm{dB}$).</p>
+<p>Panel <strong>(c)</strong> confirms all six $T_{20}$-method reverberation times ($0.546$–$0.563\ \mathrm{s}$) fall below the dashed $0.6\ \mathrm{s}$ Sabine input. Panel <strong>(d)</strong> compares first-$1\ \mathrm{s}$ SRP-PHAT errors on the $1^\circ$ grid, highlighting the <code>6 Seed 2</code> counterexample ($0.60^\circ$ error at $1.97\ \mathrm{m}$ near broadside).</p>
 <p><strong>Problem 16: Image-order convergence spot-check, companion audio, and interpretation boundaries</strong></p>
 <p>On <code>"Fixed Near Left"</code>, comparing order 32 against order 40 alters the four-microphone median $T_{20}$-method reverberation time by just $\approx 2.08\times10^{-6}$ s and median DRR by $\approx 7.55\times10^{-7}$ dB—well inside the $0.02$ s and $0.5$ dB tolerances. To audit order 48 across all six positions, run <code>python -m codes.chapters.appendix_b.examples.room_srp_exercise --run --max-order 48</code> in an isolated environment against <code>RESULTS.json</code>.</p>
-<p>Companion audio comprising 18 PCM16 WAVs—6 mono dry sources, 6 four-channel full room outputs, and 6 four-channel direct-only outputs—is archived in <code>codes/chapters/appendix_b/room_audio/</code>. Metadata, common gain, and SHA256 hashes reside in <a href="../site/room_audio/MANIFEST.json"><code>MANIFEST.json</code></a>, with a listening guide in <a href="research/05_exercises_and_audio.html#201-six-position-image-source-room-simulation-and-srp-phat-dedicated-manifest-18-wavs-e17-03e17-08-capstone-16">six-position room simulation listening guide</a>.</p>
+<p>Companion audio comprising 18 PCM16 WAVs—6 mono dry sources, 6 four-channel full room outputs, and 6 four-channel direct-only outputs—is archived in <code>codes/chapters/appendix_b/room_audio/</code>. Metadata, common gain, and SHA256 hashes reside in the <a href="../site/room_audio/MANIFEST.json">room audio manifest</a>, with a listening guide in <a href="research/05_exercises_and_audio.html#201-six-position-image-source-room-simulation-and-srp-phat-dedicated-manifest-18-wavs-e17-03e17-08-capstone-16">six-position room simulation listening guide</a>.</p>
 <p>All 18 WAVs share one export gain, preserving propagation delays and relative levels. The six dry sources last $1$ s each. The twelve four-channel outputs preserve the full linear-convolution length. To reproduce the SRP bearings in the table, use samples with indices $0\le n\lt 16000$ ($1$ s) from each channel of the full room output. Lower playback volume before listening to the white-noise stimuli.</p>
 <p>Avoid over-extrapolating these six rows: moving from $1$ m to $2.5$ m along $\pm30^\circ$ lowers DRR while raising error from $1^\circ$ to $2^\circ$, yet simultaneously alters wall-reflection geometry and independent noise realizations; gain/phase mismatch, ambient noise, and 3D elevation are excluded.</p>
 <span id="sec-13-6-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-6-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-17-6-6">17.6.6 Open-Source System Audit: Problem 17</h3>
@@ -1608,7 +1652,7 @@ $$</p>
 <p>Verify the presence and exact ordering of DOA localization, diarization, GSS/statistical beamforming, single-channel post-filtering, and pretrained ASR back-end (do not assume all top systems share a single template), identifying whether cross-array generalization stems from multi-geometry training data or analytical spatial clustering at inference.</p>
 </li>
 </ol>
-<p>Below begins <strong>Part 2 of this section (quantitative verification and counterexample exercises <code>E17-01</code>–<code>E17-13</code>)</strong>: <code>E17-01</code> (<code>exercises_engineering.py</code>) and <code>E17-02</code> (<code>interpolation_exercise.py</code>) dissect audio normalization and fractional-delay distortion; <code>E17-03</code>–<code>E17-06</code>, <code>E17-08</code>, and <code>E17-10</code>–<code>E17-12</code> audit the room-acoustics and reverberation metric boundaries of Problem 16; and <code>E17-07</code>, <code>E17-09</code>, and <code>E17-13</code> cover reproduction evidence tiers, TAC channel symmetry, and full-chain cascaded fault attribution. Exercises <code>E17-03</code>–<code>E17-13</code> are verified jointly via <code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code>.</p>
+<p>Below begins <strong>Part 2 of this section (quantitative verification and counterexample exercises <code>E17-01</code>–<code>E17-13</code>)</strong>: <code>E17-01</code> (<code>exercises_engineering</code>) and <code>E17-02</code> (<code>interpolation_exercise</code>) dissect audio normalization and fractional-delay distortion; <code>E17-03</code>–<code>E17-06</code>, <code>E17-08</code>, and <code>E17-10</code>–<code>E17-12</code> audit the room-acoustics and reverberation metric boundaries of Problem 16; and <code>E17-07</code>, <code>E17-09</code>, and <code>E17-13</code> cover reproduction evidence tiers, TAC channel symmetry, and full-chain cascaded fault attribution. Exercises <code>E17-03</code>–<code>E17-13</code> are verified jointly via <code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code>.</p>
 <span id="sec-13-6-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-6-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-17-6-7">17.6.7 Supplementary Calculation: Peak Normalization in Listening Tests</h3>
 <p><a id="e17-01"></a></p>
 <p><strong>E17-01: What physical quantity does per-file peak normalization erase?</strong> This exercise is the WAV-level counterpart to <a href="01_problem-definition.html#e01-02">Chapter 1 E01-02</a>: whereas <code>E01-02</code> shows uniform scaling leaves SNR unchanged, here we audit how independent per-file peak normalization erases physical level attenuation across exported WAVs. Consider two 4-sample sequences $a=[0,0.4,-0.4,0]$ and $b=[0,0.2,-0.2,0]$ (arithmetic fixture, not speech). Compute their level difference in dB, and contrast exporting with "common fixed gain $2$" versus "independent per-file peak normalization."</p>
@@ -1648,7 +1692,7 @@ H_{1/2}^2(e^{\mathrm{j}\Omega_{\mathrm{d}}})
 &=e^{-\mathrm{j}\Omega_{\mathrm{d}}}\cos^2(\Omega_{\mathrm{d}}/2).
 \end{aligned}\tag{17-5}$$</p>
 <p>Over $0\le f\lt f_s/2$, $\cos(\Omega_{\mathrm{d}}/2)>0$, so single-stage phase matches $0.5$ samples and two-stage phase matches $1$ sample; yet whereas pure delay $z^{-1}$ has unit magnitude $|e^{-\mathrm{j}\Omega_{\mathrm{d}}}|=1$ everywhere, cascading two half-sample interpolators multiplies magnitude by $\cos^2(\Omega_{\mathrm{d}}/2)$ (vanishing at Nyquist $\Omega_{\mathrm{d}}=\pi$). Evaluating Eq. (17-5) at $500$ Hz and $6000$ Hz ($20\log_{10}|H|$ doubles upon cascading):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Tone Frequency / Half-Angle)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Tone Frequency / Half-Angle)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tone Frequency $f$</th>
@@ -1688,13 +1732,13 @@ H_{1/2}^2(e^{\mathrm{j}\Omega_{\mathrm{d}}})
 <p><strong>Inputs and audit protocol</strong>. Reading Problem 16's archived six-row summary and unrounded <a href="../site/room_audio/RESULTS.json"><code>RESULTS.json</code></a> without re-running synthesis, compare $1$ m near versus $2.5$ m far pairs along $\pm30^\circ$ first, then inspect the two seeded positions to test whether localization error increases monotonically with distance.</p>
 <p><strong>Reference solution</strong>: Along symmetric $\pm30^\circ$, displayed DRR drops from $5.755$ dB to $-2.113$ dB—a shift of $-7.868$ dB from 3-decimal rounded entries, or $\Delta\mathrm{DRR}=-7.869$ dB on both sides when differencing unrounded <code>float64</code> JSON values first—while SRP error rises from $1.000^\circ$ to $2.000^\circ$ ($+1.000^\circ$). Note two coupled confounders: left and right halves inhabit one mirror-symmetric shoebox rather than two independent rooms, and all six positions draw independent white-noise realizations rather than reusing one dry waveform—mixing stimulus realization variance with wall-proximity reflection geometry.</p>
 <p>Now inspect the two seeded positions: <code>"Seeded Position 1"</code> at $1.099$ m has $1.244^\circ$ error, whereas <code>"Seeded Position 2"</code> nearly twice as far away at $1.973$ m ($\mathrm{DRR}\approx 0$ dB) has <strong>smaller</strong> error $0.604^\circ$, sitting at $+2.396^\circ$ near broadside with a smaller $1^\circ$-grid rounding offset to $+3^\circ$. This counterexample refutes naive monotonic error-versus-range assumptions without implying greater distance helps localization either—bearing, grid alignment, and mirror reflections all co-vary.</p>
-<p>Run <code>E17-03</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a> to audit the unrounded deltas. Isolating a pure single-factor range effect requires fixing one excitation along a fixed ray, refining the azimuth grid to sub-degree steps, and logging individual wall reflection DOAs.</p>
+<p>Run <code>E17-03</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a> to audit the unrounded deltas. Isolating a pure single-factor range effect requires fixing one excitation along a fixed ray, refining the azimuth grid to sub-degree steps, and logging individual wall reflection DOAs.</p>
 <p><a id="e17-04"></a></p>
 <span id="sec-u-060a92560a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e00531ea3b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-69358b3568" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e93c61f811">E17-04: Can Pooled 4-Mic Energy Replace the Median of Per-Mic DRRs?</h3>
 <p>Construct four-microphone direct and reverberant RIR energy pairs $(E_{\mathrm d},E_{\mathrm r})$ equal to $(1,1)$, $(4,1)$, $(1,4)$, and $(4,1)$, computing DRR via both "median of per-mic DRRs" and "ratio of pooled total energies"; then take short sequences $h_{\mathrm d}=[1,0]$, $h_{\mathrm r}=[0,1/2]$, and excitation $x=[1,1]$ to verify why total convolved output energy does not equal the sum of direct-only and reverberant-only output energies.</p>
 <p><strong>Reference solution</strong>:</p>
 <p><strong>Step 1: Per-microphone median versus pooled-energy ratio</strong>. Evaluate Eq. (17-2) per sensor:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Mic # / Direct Energy)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Mic # / Direct Energy)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Mic #</th>
@@ -1738,13 +1782,13 @@ H_{1/2}^2(e^{\mathrm{j}\Omega_{\mathrm{d}}})
 +2\langle y_{\mathrm d},y_{\mathrm r}\rangle
 =2+\tfrac12+1=\tfrac72.
 $$</p>
-<p>Constructive overlap at $n=1$ adds cross-term $2\langle y_{\mathrm d},y_{\mathrm r}\rangle=1$, showing total output energy under colored or finite-length inputs generally differs from $\|y_{\mathrm d}\|^2+\|y_{\mathrm r}\|^2$ (<code>E17-04</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>).</p>
+<p>Constructive overlap at $n=1$ adds cross-term $2\langle y_{\mathrm d},y_{\mathrm r}\rangle=1$, showing total output energy under colored or finite-length inputs generally differs from $\|y_{\mathrm d}\|^2+\|y_{\mathrm r}\|^2$ (verified by <code>E17-04</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>).</p>
 <p><a id="e17-05"></a></p>
 <span id="sec-u-ddd1562ee5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ed97781131" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b371f71f02" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-459edf7e20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4800da17f3">E17-05: How One Microphone Pair and One Frequency Bin Score an SRP Candidate Direction</h3>
 <p>Following §4.2's cross-spectrum conjugation convention $X_1(f)X_2^*(f)$ and TDOA definition $\tau_{12}=t_1-t_2$: place two omnidirectional microphones $d=0.04$ m apart along the $x$-axis at $c=343$ m/s and $f=1000$ Hz, receiving a far-field plane wave from $\theta_{\mathrm{true}}=+30^\circ$. Compute the true relative delay $\tau_{12}$, ideal PHAT-normalized cross-spectrum phase, and single-bin real SRP scores at candidate bearings $-30^\circ, 0^\circ, +30^\circ$.</p>
 <p><strong>Reference solution</strong>: Azimuth is positive clockwise from broadside $+y$ toward $+x$ (Mic 2 side). A plane wave from $+30^\circ$ hits Mic 2 before Mic 1 ($t_1>t_2$), giving positive TDOA $\tau_{12}=d\sin 30^\circ/c = 0.020/343\ \mathrm{s} \approx 58.3090\ \mu\mathrm{s}$.</p>
 <p>At $f=1000$ Hz, ideal noiseless PHAT-normalized cross-spectrum phase is $-\phi$ where $\phi=2\pi f\tau_{12}\approx0.366366$ rad. With candidate steering phase $\psi(\theta)=2\pi fd\sin\theta/c$, the single-pair single-bin real SRP contribution $s(\theta)=\cos[\psi(\theta)-\phi] = \operatorname{Re}\{e^{\mathrm{j}[\psi(\theta)-\phi]}\}$ (§4.3) evaluates across three symmetric candidates to:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Candidate Bearing / Candidate Delay)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Candidate Bearing / Candidate Delay)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate Bearing $\theta$</th>
@@ -1774,19 +1818,19 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>At true bearing $+30^\circ$, compensating shift $+\phi$ cancels $-\phi$ to reach the theoretical ceiling $1$; swapping Mic 1 and Mic 2 indices requires negating both cross-spectrum phase and candidate delay together lest bearings mirror left-to-right. Because a single high-frequency bin suffers $2\pi$ wrapping and a single linear baseline suffers cone-of-confusion ambiguity, Problem 16 pools all 6 pairs of the 4-mic square across all discrete bins in $300$–$2000$ Hz (<code>E17-05</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>).</p>
+<p>At true bearing $+30^\circ$, compensating shift $+\phi$ cancels $-\phi$ to reach the theoretical ceiling $1$; swapping Mic 1 and Mic 2 indices requires negating both cross-spectrum phase and candidate delay together lest bearings mirror left-to-right. Because a single high-frequency bin suffers $2\pi$ wrapping and a single linear baseline suffers cone-of-confusion ambiguity, Problem 16 pools all 6 pairs of the 4-mic square across all discrete bins in $300$–$2000$ Hz (<code>E17-05</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>).</p>
 <p><a id="e17-06"></a></p>
 <span id="sec-u-fd4c1380d6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-15b2b5a118" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-14fddc2280" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-032701b632" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4791228995">E17-06: What Shared Export Gain and Peak Correlation Lag Reveal in the Room WAVs</h3>
-<p>Parse <a href="../site/room_audio/MANIFEST.json"><code>MANIFEST.json</code></a> and the three published $16$ kHz PCM16 WAVs for <code>"Fixed Near Left"</code>—the mono $16000$-sample dry source, 4-channel $38497$-frame full room output, and 4-channel $38497$-frame direct-only output—read-only without re-running synthesis. Answer two questions: (1) why do the three files exhibit different peak amplitudes despite sharing one export gain? (2) can the source-to-microphone cross-correlation peak lag be multiplied directly by sound speed to recover room distance?</p>
+<p>Parse the <a href="../site/room_audio/MANIFEST.json">room audio manifest</a> and the three published $16$ kHz PCM16 WAVs for <code>"Fixed Near Left"</code>—the mono $16000$-sample dry source, 4-channel $38497$-frame full room output, and 4-channel $38497$-frame direct-only output—read-only without re-running synthesis. Answer two questions: (1) why do the three files exhibit different peak amplitudes despite sharing one export gain? (2) can the source-to-microphone cross-correlation peak lag be multiplied directly by sound speed to recover room distance?</p>
 <p><strong>Reference solution</strong>:</p>
 <p><strong>Question 1: Why do the three files have different peaks despite sharing one export gain?</strong> Pre-quantization <code>float64</code> peak amplitudes are $\approx 4.11995$ (dry source), $5.15997$ (full room), and $4.05164$ (direct-only); to fit all 18 room WAVs inside $[-1,1)$ without clipping, the exporter multiplies all 18 files by a single shared scalar $g\approx0.151697$, scaling those peaks to $\approx 0.624984$, $0.782752$, and $0.614621$ (up to $1/32768$ PCM16 rounding). Distinct file peaks confirm that <strong>true room multipath superposition and $1/r$ attenuation ratios are preserved</strong> rather than erased by per-file normalization, though instantaneous peak ratios never substitute for integrated squared-energy DRR.</p>
 <p><strong>Question 2: Can the source-to-microphone cross-correlation peak lag be multiplied directly by sound speed to recover room range?</strong> From manifest coordinates, Euclidean distance from <code>"Fixed Near Left"</code> to Mic 1 is $\approx 1.011811$ m, or $1.011811\times16000/343\approx47.198$ acoustic propagation samples. Yet cross-correlating the published dry PCM against the 4-channel direct-only PCM peaks at lags $+87, +89, +85, +86$ samples—Mic 1's $87$ samples exceed pure acoustic flight by <strong>$40$ samples</strong>.</p>
-<p>The extra offset comes from <code>pyroomacoustics</code>'s default $81$-tap symmetric windowed fractional-delay filter, whose causal group delay adds $(81-1)/2=40$ samples to every channel. That shared offset cancels out in pairwise TDOAs across microphones, whereas multiplying raw lag $87$ by $c/f_s$ yields an erroneous $1.865$ m range (<code>E17-06</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>).</p>
+<p>The extra offset comes from <code>pyroomacoustics</code>'s default $81$-tap symmetric windowed fractional-delay filter, whose causal group delay adds $(81-1)/2=40$ samples to every channel. That shared offset cancels out in pairwise TDOAs across microphones, whereas multiplying raw lag $87$ by $c/f_s$ yields an erroneous $1.865$ m range (<code>E17-06</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>).</p>
 <p><a id="e17-07"></a></p>
 <span id="sec-u-84c390b4b7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7325fcb112" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ddb3293a1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-471e180f3e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b696a4cafc">E17-07: Does Seeing Public Source Code Mean Reproducing a Paper?</h3>
 <p>In technical surveys or experimental reports, given three verification evidence packages A, B, and C of increasing depth (table below), define the strongest permissible claim each package supports and explain why earlier stages cannot be skipped.</p>
 <p><strong>Reference solution.</strong> Package A records the official source URL, the complete commit identifier, and the license text. Package B also checks out and builds that revision with its dependencies, then runs one inference entry point on a short synthetic sequence. This establishes that the entry point ran in the recorded environment. Package C obtains the weights and evaluation corpus under their licenses. It matches the preprocessing, splits, hyperparameters, baselines, and official scorer, and archives per-utterance scores, failures, and hardware details for comparison with the paper.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Evidence Tier / Pinned Source &amp; License)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Evidence Tier / Pinned Source &amp; License)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Evidence Tier</th>
@@ -1820,13 +1864,13 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Public readability, toy execution, and leaderboard reproduction sit on three separate rungs—and an open-source code license (such as Apache-2.0) never automatically grants commercial rights over model checkpoints or evaluation corpora (<code>E17-07</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>).</p>
+<p>Public readability, toy execution, and leaderboard reproduction sit on three separate rungs—and an open-source code license (such as Apache-2.0) never automatically grants commercial rights over model checkpoints or evaluation corpora (<code>E17-07</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>).</p>
 <p><a id="e17-08"></a></p>
 <span id="sec-u-290348b839" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-abe16bf972" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-98a1d69c6e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-16608f4cde" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2c8e17e40f">E17-08: Why Scoring the Leading 1 Second vs. the Full Room WAV Yields Different SRP Bearings</h3>
 <p>Across all six archived 4-channel <code>*_full.wav</code> files from Problem 16, run identical SRP-PHAT localization using a 512-sample periodic Hann window, 128-sample hop, <code>center=True</code>, and the $300$–$2000$ Hz band. Evaluate first on the leading $16000$ samples ($1$ s on the receiver timeline) and then on the full WAV. Analyze why five of six positions exhibit systematic bearing shifts.</p>
-<p><strong>Reference solution.</strong> Verify SHA256 digests, channel ordering, and $16$ kHz PCM16 format against <a href="../site/room_audio/MANIFEST.json"><code>MANIFEST.json</code></a> first, decoding via $/ 32768$. Crop the PCM before running the centered STFT. The cropped run's last two frames are zero-padded where they extend beyond the cut. The corresponding frames in the full run contain actual samples there.</p>
+<p><strong>Reference solution.</strong> Verify SHA256 digests, channel ordering, and $16$ kHz PCM16 format against the <a href="../site/room_audio/MANIFEST.json">room audio manifest</a> first, decoding via $/ 32768$. Crop the PCM before running the centered STFT. The cropped run's last two frames are zero-padded where they extend beyond the cut. The corresponding frames in the full run contain actual samples there.</p>
 <p>At <code>"Fixed Near Left"</code>, cropping <code>[0, 16000)</code> peaks at $-29^\circ$ with a mean cosine alignment score of $\approx 0.843335$. Scanning all $38497$ samples lowers the score to $\approx 0.460251$ and shifts the peak by $-6^\circ$ to $-35^\circ$.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Source Position / Full WAV Frames)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Source Position / Full WAV Frames)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Position</th>
@@ -1881,7 +1925,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>The table above is recomputed independently from <strong>quantized PCM</strong> by <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>E17-08</code> in <code>appendix_b_experiments.py</code></a>. It matches Problem 16's pre-quantization <code>float64</code> leading-16000-sample peaks on the $1^\circ$ grid despite tiny floating-point spectrum differences, showing why data provenance should always be stated explicitly.</p>
+<p>The table above is recomputed independently from <strong>quantized PCM</strong> by <code>E17-08</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>. It matches Problem 16's pre-quantization <code>float64</code> leading-16000-sample peaks on the $1^\circ$ grid despite tiny floating-point spectrum differences, showing why data provenance should always be stated explicitly.</p>
 <p>Five of the six bearings shift by $6^\circ$–$9^\circ$ when scoring the full file. The dry excitation stops at $1$ s on the source timeline. Propagation delay puts the final direct arrivals after $1$ s on the receiver timeline, followed by a reverberation tail.</p>
 <p>For each microphone pair, PHAT retains the unit-magnitude phase only in time-frequency bins above the magnitude gate and assigns zero to the rest. Reflections that pass the gate can move the peak, while zero-valued frames can also lower the full-window mean score. In speech localization, voice activity detection (VAD) can help select intervals for accumulating the spatial spectrum.</p>
 <p><span id="e13-11" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-11" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e17-09"></a></p>
@@ -1893,7 +1937,7 @@ $$</p>
 $$</p>
 <p>Fix deterministic linear maps $P(x)=2x$, $R(z)=z$, and $S([u,v])=u+v$. On baseline 2-channel input $x=[1,3]$, hand-calculate $\bar u$ and $o$ for "original order," "swapped channels," "duplicating Channel 1 only ($M=3$)," and "balanced duplication of both channels ($M=4$)," and explain the variable-channel zero-padding mask trap.</p>
 <p><strong>Reference solution</strong>: On $x=[1,3]$, $u=[2,6]$ and $\bar u=(2+6)/2=4$, giving $o_1=1+2+4=7$ and $o_2=3+6+4=13$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Input Channel Vector / Pooled Global Mean)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Input Channel Vector / Pooled Global Mean)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input Channel Vector</th>
@@ -1924,7 +1968,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Three structural properties stand out: (1) permuting channel order leaves $\bar u=4$ <strong>permutation-invariant</strong>, while per-channel residuals and $P,S$ permute outputs synchronously to $[13,7]$ (<strong>permutation-equivariant</strong>); (2) duplicating Channel 1 alone into $[1,1,3]$ inflates its mean weight from $1/2$ to $2/3$, altering <strong>every</strong> channel's output; (3) only balanced replication $[1,3,1,3]$ scales numerator and denominator equally by $2$ to preserve $\bar u=4$ (<code>E17-09</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>).</p>
+<p>Three structural properties stand out: (1) permuting channel order leaves $\bar u=4$ <strong>permutation-invariant</strong>, while per-channel residuals and $P,S$ permute outputs synchronously to $[13,7]$ (<strong>permutation-equivariant</strong>); (2) duplicating Channel 1 alone into $[1,1,3]$ inflates its mean weight from $1/2$ to $2/3$, altering <strong>every</strong> channel's output; (3) only balanced replication $[1,3,1,3]$ scales numerator and denominator equally by $2$ to preserve $\bar u=4$ (<code>E17-09</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>).</p>
 <p><strong>Variable-microphone zero-padding and upstream contract traps</strong>. Padding 2-mic sample $[1,3]$ to 3-channel batch tensor $[1,3,0]$ requires a valid-channel mask averaging only the first two active channels ($\bar u=4$); averaging unmasked zeros drags the mean down to $(2+6+0)/3=8/3$. Even subtler: permuting a padded tensor to $[0,3,1]$ requires permuting the validity mask alongside it rather than hardcoding a prefix slice <code>[:num_mic]</code>.</p>
 <p>Auditing pinned FaSNet source in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/reports/tac_contracts_current.json"><code>tac_contracts_current.json</code></a> confirms that its variable-mic branch slices prefixes <code>[:num_mic]</code> while its outer wrapper hardcodes Channel 0 as the output waveform reference—proving that local block equivariance does not automatically render an entire end-to-end network immune to arbitrary channel reordering or padding placement.</p>
 <p><span id="e13-12" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-12" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e17-10"></a></p>
@@ -1935,10 +1979,10 @@ $$</p>
 \mathrm{DRR}&=20(\log_{10}s_{\mathrm d}-\log_{10}s_{\mathrm r})\\
 &\quad+10(\log_{10}q_{\mathrm d}-\log_{10}q_{\mathrm r}).
 \end{aligned}\tag{17-7}$$</p>
-<p>Equation (17-7) shifts order-of-magnitude spans into linear $20\log_{10}s$ subtraction without forming extreme squared ratios. If either component is identically zero, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/room_metrics.py"><code>room_metrics.py</code></a> raises an explicit zero-energy exception rather than fabricating a finite sentinel.</p>
+<p>Equation (17-7) shifts order-of-magnitude spans into linear $20\log_{10}s$ subtraction without forming extreme squared ratios. If either component is identically zero, the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/room_metrics.py">room metrics core</a> raises an explicit zero-energy exception rather than fabricating a finite sentinel.</p>
 <ul>
 <li><strong>Extreme common scaling and cross-scale ratios</strong>: On $h_{\mathrm d}=[1,0], h_{\mathrm r}=[0,1/2]$ (exact $\mathrm{DRR}=10\log_{10}4\approx6.0206\ \mathrm{dB}$), scaling both well beyond the <code>float64</code> squaring ceiling ($10^{\pm 160}$ and beyond) still outputs $6.0206\ \mathrm{dB}$ cleanly; with single-sample amplitudes $10^{160}$ and $10^{-160}$, Eq. (17-7) yields exact $6400\ \mathrm{dB}$ even though energy ratio $10^{640}$ exceeds <code>float64</code> range.</li>
-<li><strong>Scale invariance of Schroeder backward integration</strong>: Dividing by $\max_n\lvert h[n]\rvert$ before computing $10\log_{10}(E[n]/E[0])$ makes the $32000$-sample ($f_s=16000\ \mathrm{Hz}$) exponential yield identical extrapolated $T_{60}$ under arbitrary extreme common amplitude scaling (<code>E17-10</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>).</li>
+<li><strong>Scale invariance of Schroeder backward integration</strong>: Dividing by $\max_n\lvert h[n]\rvert$ before computing $10\log_{10}(E[n]/E[0])$ makes the $32000$-sample ($f_s=16000\ \mathrm{Hz}$) exponential yield identical extrapolated $T_{60}$ under arbitrary extreme common amplitude scaling (<code>E17-10</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>).</li>
 <li><strong>Additive absorption boundary</strong>: Distinguish post-hoc squaring overflow from input loss via floating-point absorption—if direct $1$ and reflection $10^{-20}$ are added at the same sample before storage in <code>float64</code>, the sum rounds to exact <code>1.0</code> and no log formula can recover the vanished component afterward.</li>
 </ul>
 <p><span id="e13-14" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-14" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e17-11"></a></p>
@@ -1946,7 +1990,7 @@ $$</p>
 <p>Take two causal length-3 real discrete RIRs sharing direct path $h_{\mathrm d}=[1,0,0]$ with same-sign reflections $h_{\mathrm r}^{(A)}=[0,\tfrac12,\tfrac12]$ versus opposite-sign reflections $h_{\mathrm r}^{(B)}=[0,\tfrac12,-\tfrac12]$, forming $h^{(i)}=h_{\mathrm d}+h_{\mathrm r}^{(i)}$ ($i\in\{A,B\}$). (1) Find their channel DRRs and compare frequency responses at DC ($\Omega_{\mathrm d}=0$) and Nyquist ($\Omega_{\mathrm d}=\pi$); (2) convolve both channels linearly with a $16\ \mathrm{kHz}$, $32000$-sample ($2\ \mathrm{s}$, $20\ \mathrm{ms}$ end tapers) equal-amplitude ($0.1$) $2000\ \mathrm{Hz}+4000\ \mathrm{Hz}$ two-tone dry source, comparing steady-window ($[1600,30400)$, $N=28800$) analytical reflection errors against readback errors of the five published PCM16 WAVs.</p>
 <p><strong>Reference solution</strong>:</p>
 <p><strong>Step 1: Opposite endpoint frequency responses at identical DRR</strong>. Both reflection sequences have energy $(1/2)^2+(1/2)^2=1/2$ against unit direct energy $1$, yielding identical $\mathrm{DRR}=10\log_{10}2\approx 3.0103\ \mathrm{dB}$. Yet writing $H_{\mathrm r}^{(A)}(e^{\mathrm{j}\Omega_{\mathrm d}})=0.5(e^{-\mathrm{j}\Omega_{\mathrm d}}+e^{-\mathrm{j}2\Omega_{\mathrm d}})$ and $H_{\mathrm r}^{(B)}(e^{\mathrm{j}\Omega_{\mathrm d}})=0.5(e^{-\mathrm{j}\Omega_{\mathrm d}}-e^{-\mathrm{j}2\Omega_{\mathrm d}})$ and evaluating at $\Omega_{\mathrm d}=0$ and $\Omega_{\mathrm d}=\pi$ yields:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Short RIR / Reflection)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Short RIR / Reflection)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Short RIR</th>
@@ -1981,8 +2025,8 @@ E_{y_{\mathrm r}}&=\frac{1}{2\pi}\int_{-\pi}^{\pi}
 \,\mathrm{d}\Omega_{\mathrm{d}}.
 \end{aligned}\tag{17-8}$$</p>
 <p><strong>Step 2: Steady-window two-tone analytical check versus PCM16 readback</strong>. At $f_s=16\ \mathrm{kHz}$, $2000\ \mathrm{Hz}$ and $4000\ \mathrm{Hz}$ correspond to $\Omega_{\mathrm{d},1}=\pi/4$ and $\Omega_{\mathrm{d},2}=\pi/2$; over $N=28800$ samples both tones contain integer cycles and are strictly orthogonal, each carrying mean-square power $0.1^2/2=0.005$ (reference total power $0.01$).</p>
-<p>Weighting by $|H_{\mathrm r}^{(A)}|^2=\cos^2(\Omega_{\mathrm d}/2)$ and $|H_{\mathrm r}^{(B)}|^2=\sin^2(\Omega_{\mathrm d}/2)$ compares with the five full $32002$-sample PCM16 WAVs, exported at common gain $1$ and decoded via $/32768$; exact big-integer squared error sums and SHA digests reside in <a href="../site/response_audio/MANIFEST.json"><code>response_audio/MANIFEST.json</code></a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Reflection Channel / / Squared Gain)" aria-description="Scrollable horizontally"><table>
+<p>Weighting by $|H_{\mathrm r}^{(A)}|^2=\cos^2(\Omega_{\mathrm d}/2)$ and $|H_{\mathrm r}^{(B)}|^2=\sin^2(\Omega_{\mathrm d}/2)$ compares with the five full $32002$-sample PCM16 WAVs, exported at common gain $1$ and decoded via $/32768$; exact big-integer squared error sums and SHA digests reside in the <a href="../site/response_audio/MANIFEST.json">equal-DRR response audio manifest</a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Reflection Channel / / Squared Gain)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reflection Channel</th>
@@ -2014,13 +2058,13 @@ E_{y_{\mathrm r}}&=\frac{1}{2\pi}\int_{-\pi}^{\pi}
 </table></div>
 <p>Despite identical scalar DRR ($3.0103\ \mathrm{dB}$), actual reflected output interference power differs by <strong>more than $2\times$</strong>. Actual PCM16 readback differs from analytical values only in tiny trailing digits from independent 16-bit quantization. Recompute and verify read-only via <code>E17-11</code> in <code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code> and <code>.venv/bin/python -m codes.chapters.appendix_b.examples.generate_response_audio --check</code>.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig61_equal_drr_response.png"><img alt="Figure 61: Analytical frequency responses and common-source output errors of two equal-DRR short RIRs" src="../figures_en/fig61_equal_drr_response.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Inspecting Figure 61's three panels: left panel (a) draws stem plots contrasting the reflection taps of A (blue circles) and B (orange squares); middle panel (b) compares grouped reflection power gains $|H_{\mathrm r}|^2$ across both tones—identical $0.500$ at $4000\ \mathrm{Hz}$ versus sharp divergence at $2000\ \mathrm{Hz}$ ($0.854$ for A vs. $0.146$ for B); right panel (c) draws green bars for analytical reflection-to-source power ratio ($0.677$ vs. $0.323$) overlaid with white diamonds marking actual PCM16 readback NMSE in tight agreement. Lower playback volume and audition the five synthetic WAVs at fixed volume to hear opposite tonal coloration under identical DRR:</p>
-<ul>
-<li><a href="../site/response_audio/response_source.wav">Common two-tone source reference</a><audio class="audio-sample" controls preload="none" aria-label="Common two-tone source reference" src="../site/response_audio/response_source.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../site/response_audio/response_reflection_a.wav">Channel A reflection-only component</a><audio class="audio-sample" controls preload="none" aria-label="Channel A reflection-only component" src="../site/response_audio/response_reflection_a.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../site/response_audio/response_reflection_b.wav">Channel B reflection-only component</a><audio class="audio-sample" controls preload="none" aria-label="Channel B reflection-only component" src="../site/response_audio/response_reflection_b.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../site/response_audio/response_full_a.wav">Channel A full output</a><audio class="audio-sample" controls preload="none" aria-label="Channel A full output" src="../site/response_audio/response_full_a.wav">Use the WAV link above to download.</audio></li>
-<li><a href="../site/response_audio/response_full_b.wav">Channel B full output</a><audio class="audio-sample" controls preload="none" aria-label="Channel B full output" src="../site/response_audio/response_full_b.wav">Use the WAV link above to download.</audio></li>
+<p>Inspecting Figure 61's three panels: left panel (a) draws stem plots contrasting the reflection taps of A (blue circles) and B (orange squares). Middle panel (b) compares grouped reflection power gains $|H_{\mathrm r}|^2$ across both tones—identical $0.500$ at $4000\ \mathrm{Hz}$ versus sharp divergence at $2000\ \mathrm{Hz}$ ($0.854$ for A vs. $0.146$ for B). Right panel (c) draws green bars for analytical reflection-to-source power ratio ($0.677$ vs. $0.323$) overlaid with white diamonds marking actual PCM16 readback NMSE in tight agreement. Lower playback volume and audition the five synthetic WAVs at fixed volume to hear opposite tonal coloration under identical DRR:</p>
+<ul id="audio-response" data-audio-group="response">
+<li><a href="../site/response_audio/response_source.wav">Common two-tone source reference</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="Common two-tone source reference" src="../site/response_audio/response_source.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../site/response_audio/response_reflection_a.wav">Channel A reflection-only component</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="Channel A reflection-only component" src="../site/response_audio/response_reflection_a.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../site/response_audio/response_reflection_b.wav">Channel B reflection-only component</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="Channel B reflection-only component" src="../site/response_audio/response_reflection_b.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../site/response_audio/response_full_a.wav">Channel A full output</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="Channel A full output" src="../site/response_audio/response_full_a.wav">Use the WAV link above to download.</audio></li>
+<li><a href="../site/response_audio/response_full_b.wav">Channel B full output</a><audio class="audio-sample" controls preload="none" data-audio-group="response" aria-label="Channel B full output" src="../site/response_audio/response_full_b.wav">Use the WAV link above to download.</audio></li>
 </ul>
 <p><span id="e13-13" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-13" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e13-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><span id="e15-15" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e17-12"></a></p>
 <span id="sec-u-69adc71a3e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d44d703e08" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-def2767fe6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-199b14fd60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6bac564963" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-68046aa090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d48fc3234f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f5745ca938" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0be34c7472" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7db9df573f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-700c7b363b">E17-12: Why Do T20 Slope Extrapolation, Timestamp Conditioning, and Truncated Tail Length Alter T60?</h3>
@@ -2060,13 +2104,13 @@ $$</p>
  d_{3200}[1600]&=-10\log_{10}11\approx-10.4139\ \mathrm{dB}.
 \end{aligned}\tag{17-12}
 $$</p>
-<p>Where the infinite record sits at exact $-10\ \mathrm{dB}$, losing the post-$0.2\ \mathrm{s}$ tail already pulls $d_{3200}[1600]$ down by $\approx 0.414\ \mathrm{dB}$. Following <code>measured_t60_from_t20</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/room_metrics.py"><code>room_metrics.py</code></a>, OLS regression across inclusive integer crossings from $\le -5\ \mathrm{dB}$ through $\le -25\ \mathrm{dB}$ yields centered slope:</p>
+<p>Where the infinite record sits at exact $-10\ \mathrm{dB}$, losing the post-$0.2\ \mathrm{s}$ tail already pulls $d_{3200}[1600]$ down by $\approx 0.414\ \mathrm{dB}$. Following <code>measured_t60_from_t20</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/room_metrics.py">room metrics core</a>, OLS regression across inclusive integer crossings from $\le -5\ \mathrm{dB}$ through $\le -25\ \mathrm{dB}$ yields centered slope:</p>
 <p id="eq-17-13" class="equation-anchor">$$
  \beta=\frac{\sum_i(t_i-\bar t)(d_i-\bar d)}
               {\sum_i(t_i-\bar t)^2}.\tag{17-13}
 $$</p>
-<p>Results across the three saved lengths are summarized below to 5 significant digits; full <code>float64</code> values across all five tail lengths are verified in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>E17-12</code> of <code>appendix_b_experiments.py</code></a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Saved Samples / Nominal Duration (s))" aria-description="Scrollable horizontally"><table>
+<p>Results across the three saved lengths are summarized below to 5 significant digits; full <code>float64</code> values across all five tail lengths are verified by <code>E17-12</code> in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py">Appendix B experiments module</a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Saved Samples / Nominal Duration (s))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Saved Samples $N$</th>
@@ -2124,8 +2168,8 @@ P_{\mathrm{dist}}^{(s)}
 \end{aligned}\tag{17-14}$$</p>
 <p>Compute: (1) compare stage-by-stage $\mathrm{SINR}_{\mathrm{dB}}$ between "wrongly tuning downstream WPE ($0.20$ reverb retention) + 2-mic MVDR ($0.50$ diffuse/noise factor) while upstream AEC delay is unlocked ($\mathrm{ERLE} = 0\ \mathrm{dB}$) on a speaker near the target bearing" versus "fixing upstream linear AEC first ($\mathrm{ERLE} = 20\ \mathrm{dB}$), followed by MIMO-WPE ($0.20$ retention) + 4-mic MVDR ($0.25$ factor across disturbances)"; (2) when the measured values are <code>sro_ppm = 80</code>, <code>overlap_speech_ratio = 0.24</code>, and <code>der_percent = 32</code>, use this exercise’s six specified diagnostic rules to determine which module to inspect first.</p>
 <p><strong>Reference solution</strong>:</p>
-<p><strong>Step 1: Stage-by-stage power ledger comparison</strong>. Raw input disturbance is $P_{\mathrm{dist}}^{(0)} = 10.0 + 0.50 + 0.01 = 10.51$ ($95.15\%$ echo), giving baseline $\mathrm{SINR} = 10\log_{10}(1 / 10.51) \approx -10.22\ \mathrm{dB}$ (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/diagnostic_roadmap.py"><code>diagnostic_roadmap.py</code></a> and <code>E17-13</code>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Triage Stage / Residual Echo)" aria-description="Scrollable horizontally"><table>
+<p><strong>Step 1: Stage-by-stage power ledger comparison</strong>. Raw input disturbance is $P_{\mathrm{dist}}^{(0)} = 10.0 + 0.50 + 0.01 = 10.51$ ($95.15\%$ echo), giving baseline $\mathrm{SINR} = 10\log_{10}(1 / 10.51) \approx -10.22\ \mathrm{dB}$ (verified by the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/core/diagnostic_roadmap.py">diagnostic roadmap core</a> and <code>E17-13</code>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Triage Stage / Residual Echo)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Triage Stage</th>
@@ -2190,40 +2234,30 @@ P_{\mathrm{dist}}^{(s)}
 <li><strong>Overlapped diarization &amp; target-exclusive gating (§8.4, §15.5)</strong>: This exercise flags the diarization and separation stage when the overlap fraction is above $0.10$ and DER exceeds $20\%$. Compare single-label and multi-label outputs and inspect the overlap DER components. Multi-label spatial–spectral TS-VAD and Eq. (15-27) exclusive GSS masks aim to reduce contaminated overlap statistics; compare recognition, confusion, and misses on the same recording and scoring protocol.</li>
 </ol>
 <span id="sec-13-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-17-7">17.7 Reproducibility Notes</h2>
-<p>Set up your Python virtual environment using the <a href="00a_quickstart.html">Quick-Start</a>, then run the commands below from the repository root. In Windows PowerShell, use <code>.\.venv\Scripts\python.exe</code> in place of <code>.venv/bin/python</code>. For routine cross-platform checks, start at row 5. For the full regression suite, see row 1.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Task Group / Representative Entry Commands)" aria-description="Scrollable horizontally"><table>
+<p>Set up your Python virtual environment using the <a href="00a_quickstart.html">Quick-Start</a>, then run the pedagogical verification commands below from the repository root. In Windows PowerShell, substitute <code>.\.venv\Scripts\python.exe</code> for <code>.venv/bin/python</code>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (Task Group / Representative Pedagogical Modules)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Task Group</th>
-<th scope="col">Representative Entry Commands</th>
-<th scope="col">Scope &amp; Complete Reference Index</th>
+<th scope="col">Representative Pedagogical Modules</th>
+<th scope="col">Scope &amp; Reference Index</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>1. Full Regression Suite</strong></td>
-<td><code>.venv/bin/python -m unittest discover -s tests</code></td>
-<td>Full coverage requires the source caches, optional dependencies, and original generation host described in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md#optional-verification">testing notes</a>. Read the skip records.</td>
+<td><strong>1. Core Math &amp; Cross-Chapter Baselines</strong></td>
+<td><code>.venv/bin/python -m codes.chapters.ch00.chapter00_exercises</code><br><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines</code><br><code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines</code></td>
+<td>Verifies Ch. 0 math foundations and Ch. 2–9 localization, beamforming, AEC, WPE, separation, and tracking baselines</td>
 </tr>
 <tr>
-<td><strong>2. Chapter &amp; Cross-Chapter Exercises</strong></td>
-<td><code>.venv/bin/python -m codes.chapters.ch00.chapter00_exercises</code><br><code>.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines</code><br><code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code></td>
-<td>Verifies Ch. 0 math foundations, Ch. 10 baselines, cross-chapter checks, and Appendix B <code>E17-03</code>–<code>E17-13</code>; See the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">code directory</a>. Full Appendix B audio replay requires the original generation environment recorded in the manifest.</td>
+<td><strong>2. Engineering Baselines &amp; Appendix B Labs</strong></td>
+<td><code>.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines</code><br><code>.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments</code></td>
+<td>Verifies Ch. 10 real-time state machines and Appendix B <code>E17-03</code>–<code>E17-13</code>; per-chapter entry points live in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">code directory</a></td>
 </tr>
 <tr>
-<td><strong>3. Figure &amp; Audio Verification</strong></td>
-<td><code>.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py</code><br><code>.venv/bin/python scripts/make_figures.py</code><br><code>.venv/bin/python scripts/make_concept_figures.py</code></td>
-<td>Examples for the main audio manifest, selected data plots, and conceptual figures 88–126. Other figures have their own scripts: <code>make_tse_figures.py</code> generates Figs. 80–83. See the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md">complete figure-to-script map</a>. Use <code>--check</code> for read-only audio verification</td>
-</tr>
-<tr>
-<td><strong>4. Site &amp; PDF Builds</strong></td>
-<td><code>.venv/bin/python scripts/make_figures_en.py</code><br><code>.venv/bin/python scripts/build_site.py</code><br><code>.venv/bin/python scripts/build_site_en.py</code><br><code>.venv/bin/python scripts/build_pdf.py</code><br><code>.venv/bin/python scripts/build_pdf_en.py</code></td>
-<td>Regenerates English figures, bilingual static websites, and bilingual print-ready PDFs</td>
-</tr>
-<tr>
-<td><strong>5. Portable CI checks</strong></td>
-<td><code>.venv/bin/python scripts/run_portable_ci.py --simulate-portable</code></td>
-<td>Updates the combined HTML and checks the committed sites, PDFs, audio manifests, figure reports and exercise catalog before running cross-chapter baselines and selected tests. The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/.github/workflows/ci.yml">CI workflow</a> also checks the lab and both home-page exports</td>
+<td><strong>3. Room Assets &amp; Unit Tests</strong></td>
+<td><code>.venv/bin/python -m codes.chapters.appendix_b.examples.check_room_assets</code><br><code>.venv/bin/python -m unittest discover -s tests</code></td>
+<td>Read-only audit of Problem 16 room assets and the pedagogical unit-test suite; optional dependencies and skip rules appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md#optional-verification">testing notes</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -2231,20 +2265,32 @@ P_{\mathrm{dist}}^{(s)}
 <ul>
 <li><strong>Chapter 10 engineering baselines (<code>ch10_engineering_baselines</code>)</strong>: Covers SRO line fitting and linear resampling, hysteresis/hangover VAD, peak-protected AGC, fixed-capacity ring buffers, non-preemptive frame queue simulation, and <code>Q1.15</code> saturating quantization. These are pure NumPy teaching models; production firmware substitutes polyphase anti-aliased resamplers, lock-free queues, and on-chip profiling.</li>
 <li><strong>Appendix B step-by-step experiments (<code>appendix_b_experiments</code>)</strong>: Verifies all hand-calculated intermediate quantities and read-only PCM SHA digests across <code>E17-03</code>–<code>E17-13</code>. It does not re-run Problem 16's <code>pyroomacoustics</code> synthesis, which runs separately in an isolated environment against <a href="../site/room_audio/RESULTS.json"><code>RESULTS.json</code></a>.</li>
-<li><strong>State-clock and engineering boundary runners</strong>: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py"><code>tracking_time_exercises.py</code></a> (with its companion boundary unit tests) verifies <code>E09-07</code>–<code>E09-08</code>, <code>E10-15</code>, and <code>E11-08</code>; <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py"><code>engineering_boundary_exercises.py</code></a> verifies <code>E10-16</code>–<code>E10-17</code> real-time deadline timelines and <code>E11-09</code> paired sign tests.</li>
+<li><strong>State-clock and engineering boundary runners</strong>: The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py">tracking and time exercises module</a> verifies <code>E09-07</code>–<code>E09-08</code>, <code>E10-15</code>, and <code>E11-08</code>, while the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py">engineering boundary exercises module</a> verifies <code>E10-16</code>–<code>E10-17</code> real-time deadline timelines and <code>E11-09</code> paired sign tests.</li>
 </ul>
-<p>For real-hardware bring-up or upstream benchmark audits, consult <a href="research/03_industrial_deployment.html">Industrial Deployment Research</a> for capture routing, continuous resampling, fixed-point DSP firmware, or edge neural runtimes, keeping "source fetched," "locally compiled," and "measured on target silicon" strictly distinct. When reproducing distant meeting transcription (such as CHiME-8), pin data-prep and text-normalizer versions: official <a href="https://github.com/chimechallenge/chime-utils"><code>chime-utils</code></a> defines SegLST formatting and <code>cpWER</code>/<code>tcpWER</code> collars (exact pinned commit archived in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>); validate scorer behavior on tiny synthetic swap/deletion fixtures before running full benchmarks.</p>
-<p>The complete numbered-figure index (plus Problem 16's standalone <code>ROOM_RESULTS.png</code>) and synthetic-audio dependency map are maintained centrally in the <a href="index.html">Overview</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md"><code>scripts/README_EN.md</code></a>. Plotting scripts draw either directly from deterministic closed-form models or from manifest-checked synthetic PCM16 WAV fixtures (auditable read-only via each generator's <code>--check</code> flag).</p>
-<p>All core pedagogical modules across this repository depend solely on <code>numpy</code>, while plotting scripts depend solely on <code>numpy</code> and <code>matplotlib</code> with pinned random seeds, guaranteeing deterministic reproducibility under identical library versions and inputs. Per-chapter code layouts, exercise runners, commit-pinned upstream reference repositories, and open-source license boundaries are cataloged in <code>codes/chapters/README_EN.md</code>, <code>codes/chapters/ch00/COVERAGE_EN.md</code>, and <code>codes/chapters/ch00/SOURCES.lock.json</code>.</p>
+<p>For real-hardware bring-up or upstream benchmark audits, consult <a href="research/03_industrial_deployment.html">Industrial Deployment Research</a> for capture routing, continuous resampling, fixed-point DSP firmware, or edge neural runtimes, keeping "source fetched," "locally compiled," and "measured on target silicon" strictly distinct. When reproducing distant meeting transcription (such as CHiME-8), pin data-prep and text-normalizer versions: official <a href="https://github.com/chimechallenge/chime-utils"><code>chime-utils</code></a> defines SegLST formatting and <code>cpWER</code>/<code>tcpWER</code> collars (exact pinned commit archived in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">external source lock manifest</a>); validate scorer behavior on tiny synthetic swap/deletion fixtures before running full benchmarks.</p>
+<p>Maintenance workflows—including figure regeneration, read-only audio manifest verification, bilingual site and PDF builds, and portable CI checks—are documented centrally in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md">scripts and figure map guide</a> and the <a href="research/04_source_reproduction.html">Source Reproduction Research Manual</a> rather than repeated here.</p>
+<p>All core pedagogical modules across this repository depend solely on <code>numpy</code>, while plotting modules depend solely on <code>numpy</code> and <code>matplotlib</code> with pinned random seeds, guaranteeing deterministic reproducibility under identical library versions and inputs. Per-chapter code layouts, exercise coverage, and commit-pinned upstream license records live in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">code directory</a>, the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE_EN.md">exercise coverage index</a>, and the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">external source lock manifest</a>.</p>
 <hr />
 <blockquote>
-<p>📄 Page Info: 3 numbered figures (Figures 30, 36, 61), plus the room-simulation figure | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 4 numbered figures (Figures 30, 36, 61, 178), plus the room-simulation figure | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="16_appendix-symbols-math.html">← Previous Chapter</a></span><span><a href="18_appendix-advanced-math.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
-</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-17-1">17.1 Graduate Study Roadmap</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-2">17.2 Field Map: Textbooks, Conferences, Journals, and Challenges</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-3">17.3 Snapshot of Research Frontiers (2024–)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-28f002015b">Direction 1: Pretrained Foundation Models as Distant ASR Back-Ends</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9173ca1980">Direction 2: Array-Agnostic Systems</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-819e1499c0">Direction 3: Target Speaker Extraction</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0addf1ca9d">Direction 4: Generative Speech Enhancement and Sampling Acceleration</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2881118693">Direction 5: TF-GridNet and Complex Spectral Mapping Backbones</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d272dba833">Direction 6: Journal Studies on Geometry-Agnostic Front-Ends</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0f14048ebc">Direction 7: CHiME-9 and Conditioned Foundation Back-Ends</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-fc31a8c2a9">Direction 8: Diffusion Priors for Unsupervised Blind Source Separation</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7094e0a48d">Direction 9: Front-End Positioning in the Era of Full-Duplex Audio-LLMs and Spatial-LLMs</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6bf06b2e60">Special Focus: Generalization Mismatch in Neural Front-Ends and Four Engineering Countermeasures</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-4">17.4 Common Pitfalls and Debugging Guide</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-5">17.5 Core Formula Quick-Reference Card</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-6">17.6 Conceptual Questions and Exercises</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-1">17.6.1 Fundamentals and Geometry: Problems 1–4 (Chapters 1–3)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-2">17.6.2 Localization and Beamforming: Problems 5–8 (Chapters 4–5)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-3">17.6.3 Enhancement, Separation, and Tracking: Problems 9–13 (Chapters 6–9)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-4">17.6.4 Engineering Budgets and Architecture Selection: Problems 14–15</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-5">17.6.5 Room Simulation: Inputs, Measurements, and Results for Problem 16</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-6">17.6.6 Open-Source System Audit: Problem 17</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-7">17.6.7 Supplementary Calculation: Peak Normalization in Listening Tests</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-17-6-8">17.6.8 Fractional Delay: Why Amplitude Changes Even When Delay Is Exact</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-17-7">17.7 Reproducibility Notes</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["e17-01","e17-01"],["e17-02","e17-02"],["e17-03","e17-03"],["e17-04","e17-04"],["e17-05","e17-05"],["e17-06","e17-06"],["e17-07","e17-07"],["e17-08","e17-08"],["e17-09","e17-09"],["e17-10","e17-10"],["e17-11","e17-11"],["e17-12","e17-12"],["e17-13","e17-13"],["eq-17-1","eq-17-1"],["eq-17-10","eq-17-10"],["eq-17-11","eq-17-11"],["eq-17-12","eq-17-12"],["eq-17-13","eq-17-13"],["eq-17-14","eq-17-14"],["eq-17-2","eq-17-2"],["eq-17-3","eq-17-3"],["eq-17-4","eq-17-4"],["eq-17-5","eq-17-5"],["eq-17-6","eq-17-6"],["eq-17-7","eq-17-7"],["eq-17-8","eq-17-8"],["eq-17-9","eq-17-9"],["sec-17-1","sec-17-1"],["sec-17-2","sec-17-2"],["sec-17-3","sec-17-3"],["sec-17-4","sec-17-4"],["sec-17-5","sec-17-5"],["sec-17-6","sec-17-6"],["sec-17-6-1","sec-17-6-1"],["sec-17-6-2","sec-17-6-2"],["sec-17-6-3","sec-17-6-3"],["sec-17-6-4","sec-17-6-4"],["sec-17-6-5","sec-17-6-5"],["sec-17-6-6","sec-17-6-6"],["sec-17-6-7","sec-17-6-7"],["sec-17-6-8","sec-17-6-8"],["sec-17-7","sec-17-7"],["sec-u-0a7bb9d11e","sec-u-990d0e2aed"],["sec-u-0addf1ca9d","sec-u-652f8c5a21"],["sec-u-0f14048ebc","sec-u-10eb2b38cb"],["sec-u-1d8711ca1a","sec-u-e78e69cadc"],["sec-u-2881118693","sec-u-f9566375e1"],["sec-u-28f002015b","sec-u-9c2338a3cc"],["sec-u-2c8e17e40f","sec-u-16608f4cde"],["sec-u-446c6bca24","sec-u-18ff3cd376"],["sec-u-4791228995","sec-u-032701b632"],["sec-u-4800da17f3","sec-u-459edf7e20"],["sec-u-6bf06b2e60","sec-u-36ad23ae3f"],["sec-u-700c7b363b","sec-u-7db9df573f"],["sec-u-7094e0a48d","sec-u-abc168e214"],["sec-u-819e1499c0","sec-u-3cf63cbc55"],["sec-u-9173ca1980","sec-u-c7dafdd43e"],["sec-u-a36c7052ec","sec-u-057df74953"],["sec-u-b696a4cafc","sec-u-471e180f3e"],["sec-u-c2e1dc7899","sec-u-fe30a89239"],["sec-u-d272dba833","sec-u-2b8cb2d1b5"],["sec-u-e93c61f811","sec-u-69358b3568"],["sec-u-efe332e593","sec-u-69a1412d8e"],["sec-u-fc31a8c2a9","sec-u-0a5abcc280"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -2451,4 +2497,9 @@ P_{\mathrm{dist}}^{(s)}
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_en.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

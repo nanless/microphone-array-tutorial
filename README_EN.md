@@ -6,7 +6,7 @@ An open bilingual (English & Chinese) textbook and runnable laboratory for begin
 
 **[🚀 15-Minute Quick-Start](chapters_en/00a_quickstart.md)** ｜ **[🌐 Interactive Online Course →](https://nanless.github.io/microphone-array-tutorial/site_en/)** ｜ **[📄 Monograph PDF (39.5 MiB · 1,706 pages)](dist/microphone-array-tutorial-en.pdf)**
 
-**16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures** · **283 companion WAV files** · **129 indexed upstream Git sources** (plus the [Full Overview](chapters_en/00_overview.md), [15-Minute Quick-Start](chapters_en/00a_quickstart.md), and on-demand [Appendix C: Advanced Math Toolbox](chapters_en/18_appendix-advanced-math.md))
+**16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures** · **283 companion WAV files** · **129 indexed upstream Git sources** (plus the [Full Overview](chapters_en/00_overview.md), [15-Minute Quick-Start](chapters_en/00a_quickstart.md), and on-demand [Appendix C: Advanced Math Toolbox](chapters_en/18_appendix-advanced-math.md))
 
 Original code is licensed under the [MIT License](LICENSE); original prose and figures are licensed under [CC BY-NC-SA 4.0](LICENSE-DOCS). The [latest release](https://github.com/nanless/microphone-array-tutorial/releases/latest) provides offline website ZIPs, monograph PDFs, and source archives. After cloning locally, run `scripts/serve_site.py --lang en` to preview the site with full audio seeking support.
 

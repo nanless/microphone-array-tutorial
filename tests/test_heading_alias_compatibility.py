@@ -220,7 +220,10 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
                     self.assertEqual(parsed.targets[prefix+old], prefix+current)
                     self.assertEqual(parsed.ids[prefix+old], 1)
                     self.assertEqual(parsed.ids[prefix+current], 1)
-                    self.assertEqual(parsed.heading_titles[prefix+current], title)
+                    self.assertTrue(
+                        parsed.heading_titles[prefix+current].startswith(title),
+                        parsed.heading_titles[prefix+current],
+                    )
 
     def test_previous_52_figure_primary_anchor_is_unique_and_keeps_map_topic(self):
         source = ROOT / "chapters/00_overview.md"

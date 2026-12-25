@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="18_appendix-advanced-math" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 18 · Appendix C: Advanced Math Toolbox · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="e2fde5afd643"><style>
+<meta name="source-digest" content="de9477be0c0d"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -47,9 +47,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -72,7 +75,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -86,13 +88,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -149,7 +152,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -190,18 +193,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -236,7 +240,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -274,6 +278,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -308,12 +317,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 18 · Appendix C: Advanced Math Toolbox</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/18_appendix-advanced-math.html" data-lang-peer="../site/18_appendix-advanced-math.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="18_appendix-advanced-math" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 18 · Appendix C: Advanced Math Toolbox</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/18_appendix-advanced-math.html" data-lang-peer="../site/18_appendix-advanced-math.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -366,7 +374,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="18_appendix-advanced-math.html#sec-18-6-3">18.6.3 Legendre Polynomials, Real/Complex Spherical Harmonics, and Gauss–Legendre Quadrature</a></li>
 </ul>
 <div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="18_appendix-advanced-math.html#sec-u-b25017209c">Appendix C: Advanced Mathematical Toolbox (Gate 3 On-Demand Reference)</a></li>
 <li><a href="18_appendix-advanced-math.html#sec-18-1">18.1 Multi-Frame 3D Coordinates, SO(3) Rigid Rotations, and Unit Quaternions</a></li>
@@ -439,8 +447,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 <tr>
 <td><a href="#sec-18-5">§18.5</a></td>
-<td>EM &amp; ELBO, KL/IS divergences &amp; IS-NMF, non-Gaussian priors, particle filtering/PHD, Hungarian assignment &amp; statistical gating</td>
-<td><a href="08_speech-separation.html#sec-8-3">Chapter 8 §8.3–§8.6</a>, <a href="09_source-tracking.html#sec-9-2">Chapter 9 §9.2–§9.3</a>, <a href="11_selection-guide.html#sec-11-5">Chapter 11 §11.5</a>, <a href="15_target-extraction-diarization.html#sec-15-4">Chapter 15 §15.4</a></td>
+<td>EM &amp; ELBO, KL/IS divergences &amp; IS-NMF, heavy-tailed priors, EKF/UKF/PF &amp; PHD, Hungarian assignment, statistical gating, and graph convergence tools</td>
+<td><a href="08_speech-separation.html#sec-8-3">Chapter 8 §8.3–§8.6</a>, <a href="09_source-tracking.html#sec-9-2">Chapter 9 §9.2–§9.3</a>, <a href="11_selection-guide.html#sec-11-5">Chapter 11 §11.5</a>, <a href="13_distributed-enhancement.html#sec-13-10">Chapter 13 §13.10–§13.11</a>, <a href="15_target-extraction-diarization.html#sec-15-4">Chapter 15 §15.4</a></td>
 <td><a href="00_math-foundations.html#e00-15">E00-15</a></td>
 </tr>
 <tr>
@@ -452,7 +460,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Scope and Reproducibility Note</strong>: This appendix includes 5 advanced mechanism figures (Figures 119, 117, 121, 122, and 89) and shares the pure-NumPy numerical core <code>codes/chapters/ch00/core/chapter00_math.py</code> and verification CLI <code>.venv/bin/python codes/chapters/ch00/chapter00_exercises.py --list</code> with <a href="00_math-foundations.html">Chapter 0</a>. Foundational references for all sections are listed in <a href="00_math-foundations.html#sec-0-6-2">Chapter 0 §0.6.2</a>.</p>
+<p><strong>Scope and Reproducibility Note</strong>: This appendix includes 7 advanced mechanism figures (Figures 119, 117, 179, 121, 122, 180, and 89) and shares the same pure-NumPy numerical core and runnable CLI verification entries with <a href="00_math-foundations.html">Chapter 0</a> (see <a href="00_math-foundations.html#sec-0-6-3">Chapter 0 §0.6.3</a>). Foundational references for all sections are listed in <a href="00_math-foundations.html#sec-0-6-2">Chapter 0 §0.6.2</a>.</p>
 </blockquote>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-18-1">18.1 Multi-Frame 3D Coordinates, SO(3) Rigid Rotations, and Unit Quaternions</h2>
@@ -603,13 +611,24 @@ q_{w,2}\vec q_{v,1} + q_{w,1}\vec q_{v,2} + \vec q_{v,2}\times\vec q_{v,1}
 \end{aligned}$$</p>
 <p><strong>Why the Half-Angle $\phi/2$ and Sandwich Product $\mathbf q \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} \mathbf q^*$?</strong></p>
 <p>Embed any 3D vector $\vec v$ as a pure imaginary quaternion $\mathbf v = [0, \vec v^\top]^\top$; a unit quaternion's inverse is its conjugate $\mathbf q^{-1} = \mathbf q^* = [q_w, -\vec q_v^\top]^\top$. A single-sided product $\mathbf q \circ_{\mathrm H} \mathbf v$ creates a nonzero scalar part $-\vec q_v^\top\vec v$ and leaves 3D space.</p>
-<p>Using the two-sided <strong>sandwich product</strong> $\mathbf v' = \mathbf q \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} \mathbf q^*$, applying the Hamilton product twice, and simplifying with $\vec q_v\times(\vec v\times\vec q_v) = \|\vec q_v\|_2^2\vec v - (\vec q_v^\top\vec v)\vec q_v$ cancels the scalar part identically and yields the rotated 3D vector:</p>
+<p>Using the two-sided <strong>sandwich product</strong> $\mathbf v' = \mathbf q \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} \mathbf q^*$, expand the Hamilton product in two explicit steps. First evaluate the left product $\mathbf p = \mathbf q \circ_{\mathrm H} \mathbf v$:</p>
+<p>$$\mathbf p = \mathbf q \circ_{\mathrm H} \mathbf v
+= \begin{bmatrix}-\vec q_v^\top\vec v\\ q_w\vec v + \vec q_v\times\vec v\end{bmatrix}.$$</p>
+<p>Next right-multiply by $\mathbf q^* = [q_w, -\vec q_v^\top]^\top$ to check scalar-part cancellation and vector-part collection separately:</p>
 <p>$$\begin{aligned}
-\vec v' &= \bigl(q_w^2 - \|\vec q_v\|_2^2\bigr)\vec v
-+ 2(\vec q_v^\top\vec v)\vec q_v\\
-&\quad + 2q_w(\vec q_v\times\vec v)
+v'_w &= (-\vec q_v^\top\vec v)q_w - (q_w\vec v + \vec q_v\times\vec v)^\top(-\vec q_v)\\
+&= -q_w(\vec q_v^\top\vec v) + q_w(\vec v^\top\vec q_v) + \underbrace{(\vec q_v\times\vec v)^\top\vec q_v}_{=\,0}
+= 0,\\
+\vec v' &= (-\vec q_v^\top\vec v)(-\vec q_v) + q_w(q_w\vec v + \vec q_v\times\vec v)\\
+&\quad + (q_w\vec v + \vec q_v\times\vec v)\times(-\vec q_v)\\
+&= (\vec q_v^\top\vec v)\vec q_v + q_w^2\vec v + 2q_w(\vec q_v\times\vec v) + \vec q_v\times(\vec q_v\times\vec v)\\
+&= \bigl(q_w^2 - \|\vec q_v\|_2^2\bigr)\vec v
++ 2(\vec q_v^\top\vec v)\vec q_v
++ 2q_w(\vec q_v\times\vec v)
 = \mathbf R(\mathbf q)\vec v.
 \end{aligned}$$</p>
+<p>The scalar part vanishes because $\vec q_v\times\vec v$ is orthogonal to $\vec q_v$. The vector part uses $-\vec v\times\vec q_v = +\vec q_v\times\vec v$ and the triple product $-(\vec q_v\times\vec v)\times\vec q_v = \vec q_v\times(\vec q_v\times\vec v) = (\vec q_v^\top\vec v)\vec q_v - \|\vec q_v\|_2^2\vec v$.</p>
+<p>As a quick check, rotate $\vec v = [1, 2, 3]^\top$ by $+90^\circ$ around $+z$ using $\mathbf q = [\frac{\sqrt 2}{2}, 0, 0, \frac{\sqrt 2}{2}]^\top$: first $\mathbf p = [-\frac{3\sqrt 2}{2}, -\frac{\sqrt 2}{2}, \frac{3\sqrt 2}{2}, \frac{3\sqrt 2}{2}]^\top$, then right-multiplying by $\mathbf q^*$ gives $v'_w = 0$ and $\vec v' = [-2, 1, 3]^\top$, matching $\mathbf R_z(90^\circ)\vec v$.</p>
 <p>Substituting $q_w = \cos(\phi/2)$ and $\vec q_v = \sin(\phi/2)\vec k$ and applying $\cos^2(\phi/2) - \sin^2(\phi/2) = \cos\phi$, $2\sin^2(\phi/2) = 1 - \cos\phi$, and $2\sin(\phi/2)\cos(\phi/2) = \sin\phi$ recovers the classic <strong>Rodrigues rotation formula</strong>:</p>
 <p>$$\vec v' = (\cos\phi)\vec v + (1 - \cos\phi)(\vec k^\top\vec v)\vec k + (\sin\phi)(\vec k\times\vec v).$$</p>
 <p>Multiplying on both sides adds the half-angle twice ($\phi/2 + \phi/2 = \phi$), and $(-\mathbf q) \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} (-\mathbf q)^* = (-1)^2\mathbf q \circ_{\mathrm H} \mathbf v \circ_{\mathrm H} \mathbf q^*$ shows the <strong>double cover</strong>: antipodal quaternions $\mathbf q$ and $-\mathbf q$ represent angles $\phi$ and $\phi - 2\pi$ of the exact same 3D rotation.</p>
@@ -754,22 +773,33 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 \min_{\operatorname{rank}(\mathbf B)\le K}\|\mathbf G - \mathbf B\|_2
 &= \|\mathbf G - \mathbf G_K\|_2 = \sigma_{K+1}.
 \end{aligned}$$</p>
-<p>To verify the spectral lower bound, note that any $\mathbf B$ with $\operatorname{rank}(\mathbf B) \le K$ has a nullspace $\mathcal N(\mathbf B)$ of dimension at least $N - K$. Its dimension sum with the $(K+1)$-dimensional subspace $\operatorname{span}\{\vec v_1, \ldots, \vec v_{K+1}\}$ is at least $N + 1 > N$, so the two subspaces intersect in some unit vector $\vec z$, giving:</p>
+<p>Both lower bounds follow from one unified <strong>Weyl singular-value interlacing inequality</strong>: for any same-sized $\mathbf X, \mathbf Y \in \mathbb{C}^{M\times N}$ and indices $i + j - 1 \le \min(M, N)$, $\sigma_{i+j-1}(\mathbf X + \mathbf Y) \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$.</p>
+<p>Its geometric proof is a dimension count: the orthogonal complement of $\mathbf X$'s top $i - 1$ right singular vectors (dimension $N - i + 1$), the matching complement for $\mathbf Y$ (dimension $N - j + 1$), and the top $i + j - 1$ right singular subspace of $\mathbf X + \mathbf Y$ share a unit vector $\vec z$, so $\sigma_{i+j-1}(\mathbf X+\mathbf Y) \le \|(\mathbf X+\mathbf Y)\vec z\|_2 \le \|\mathbf X\vec z\|_2 + \|\mathbf Y\vec z\|_2 \le \sigma_i(\mathbf X) + \sigma_j(\mathbf Y)$.</p>
+<p>Split $\mathbf G = (\mathbf G - \mathbf B) + \mathbf B$. Because $\operatorname{rank}(\mathbf B) \le K$, its $(K+1)$-th singular value vanishes ($\sigma_{K+1}(\mathbf B) = 0$). Applying the Weyl bound in two steps establishes both norms:</p>
+<ul>
+<li><strong>Step 1 (Spectral-norm lower bound)</strong>: Setting $i = 1, j = K + 1$ gives:</li>
+</ul>
 <p>$$\begin{aligned}
-\|(\mathbf G - \mathbf B)\vec z\|_2
-&= \|\mathbf G\vec z\|_2\\
-&= \sqrt{\sum_{i=1}^{K+1}\sigma_i^2\lvert\vec v_i^H\vec z\rvert^2}
-\ge \sigma_{K+1},
-\end{aligned}$$</p>
-<p>which is achieved by $\mathbf B = \mathbf G_K$.</p>
-<p>For the Frobenius-norm lower bound, let $\mathbf P$ be the orthogonal projection onto the column space of $\mathbf B$. Since $(\mathbf I-\mathbf P)\mathbf B=\mathbf 0$, the error includes all of the energy in $\mathbf G$ outside that space:</p>
+  \sigma_{K+1}(\mathbf G)
+  &= \sigma_{1+(K+1)-1}\bigl((\mathbf G - \mathbf B) + \mathbf B\bigr)\\
+  &\le \sigma_1(\mathbf G - \mathbf B) + \underbrace{\sigma_{K+1}(\mathbf B)}_{=\,0}
+  = \|\mathbf G - \mathbf B\|_2.
+  \end{aligned}$$</p>
+<ul>
+<li><strong>Step 2 (Frobenius-norm lower bound)</strong>: Applying $(i, K+1)$ for each $i = 1, \ldots, r - K$, then squaring and summing, yields:</li>
+</ul>
 <p>$$\begin{aligned}
-\|\mathbf G-\mathbf B\|_F^2
-&\ge \|(\mathbf I-\mathbf P)\mathbf G\|_F^2\\
-&=\|\mathbf G\|_F^2-\sum_{i=1}^r \sigma_i^2\|\mathbf P\vec u_i\|_2^2.
-\end{aligned}$$</p>
-<p>Each projection weight $\|\mathbf P\vec u_i\|_2^2$ lies in $[0,1]$, and their sum is at most $\operatorname{rank}(\mathbf P)\le K$. The subtracted energy is therefore at most the sum of the $K$ largest squared singular values. The truncated SVD retains exactly those terms and attains the lower bound $\sum_{i=K+1}^r\sigma_i^2$.</p>
-<p>On the $\sigma_1 = 3, \sigma_2 = 1$ $2\times 2$ toy matrix in <a href="00_math-foundations.html#sec-0-3-3">Chapter 0 §0.3.3</a>, the rank-1 approximation $\mathbf G_1 = 3\vec u_1\vec v_1^H$ achieves exact Frobenius and spectral error $\sigma_2 = 1$. When $\sigma_K>\sigma_{K+1}$, the best rank-$K$ approximation is unique in the Frobenius norm. The spectral norm can admit ties. For $\mathbf G=\operatorname{diag}(3,1)$ and $\mathbf B=\operatorname{diag}(b,0)$, the spectral error is $\max(|3-b|,1)$, so every $2\le b\le4$ attains the minimum error of $1$. The truncated SVD supplies one minimizer and is used in TLS-ESPRIT (<a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>) and low-rank subspace denoising.</p>
+  \sigma_{K+i}(\mathbf G)
+  &\le \sigma_i(\mathbf G - \mathbf B) + \underbrace{\sigma_{K+1}(\mathbf B)}_{=\,0}
+  = \sigma_i(\mathbf G - \mathbf B),\\
+  \|\mathbf G - \mathbf B\|_F^2
+  &= \sum_{i=1}^{\min(M,N)} \sigma_i^2(\mathbf G - \mathbf B)\\
+  &\ge \sum_{i=1}^{r-K}\sigma_i^2(\mathbf G - \mathbf B)
+  \ge \sum_{i=1}^{r-K}\sigma_{K+i}^2(\mathbf G)
+  = \sum_{j=K+1}^r \sigma_j^2(\mathbf G).
+  \end{aligned}$$</p>
+<p>Setting $\mathbf B = \mathbf G_K$ gives residual singular values $\sigma_{K+1}, \ldots, \sigma_r$, attaining both bounds simultaneously. On $\mathbf G = \operatorname{diag}(3, 2, 1)$ with $K = 1$, every rank-$1$ matrix $\mathbf B$ satisfies $\sigma_1(\mathbf G - \mathbf B) \ge 2$ and $\sigma_2(\mathbf G - \mathbf B) \ge 1$, so $\|\mathbf G - \mathbf B\|_2 \ge 2$ and $\|\mathbf G - \mathbf B\|_F^2 \ge 2^2 + 1^2 = 5$, both achieved by $\mathbf G_1 = \operatorname{diag}(3, 0, 0)$.</p>
+<p>When $\sigma_K > \sigma_{K+1}$, the Frobenius best rank-$K$ minimizer is unique. The spectral norm can admit ties: for $\mathbf G = \operatorname{diag}(3,1)$ and $\mathbf B = \operatorname{diag}(b,0)$, the spectral error is $\max(|3-b|,1)$, so every $2 \le b \le 4$ attains error $1$. Truncated SVD supplies one minimizer for TLS-ESPRIT (<a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>) and low-rank denoising.</p>
 <p><strong>Total Least Squares (TLS) and Weyl / Davis–Kahan Subspace Perturbation Bounds</strong></p>
 <p>Ordinary least squares (OLS) assumes the design matrix $\mathbf A \in \mathbb{C}^{m\times n}$ ($m > n$) is noise-free and all errors sit in $\vec b$. In TLS-ESPRIT (<a href="04_doa-estimation.html#sec-4-6">Chapter 4 §4.6</a>), however, both subarray eigenbases carry finite-snapshot noise, causing OLS attenuation bias. <strong>Total Least Squares (TLS)</strong> seeks the smallest joint Frobenius perturbation to both $\mathbf A$ and $\vec b$ that makes the system consistent:</p>
 <p>$$\begin{aligned}
@@ -778,12 +808,24 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 &\qquad \text{s.t.}\quad
 (\mathbf A + \Delta\mathbf A)\vec x = \vec b + \Delta\vec b.
 \end{aligned}$$</p>
-<p>Rewriting the constraint as an augmented homogeneous system shows that the perturbed augmented matrix has rank at most $n$:</p>
-<p>$$[\mathbf A + \Delta\mathbf A,\ \vec b + \Delta\vec b]\begin{bmatrix}\vec x\\ -1\end{bmatrix} = \vec 0.$$</p>
-<p>Take the SVD of $[\mathbf A, \vec b] \in \mathbb{C}^{m\times(n+1)}$ and partition its trailing right singular vector as $\vec v_{n+1} = [\vec v_{1:n,\,n+1}^\top,\ v_{n+1,n+1}]^\top$. By Eckart–Young–Mirsky, the best rank-$n$ approximation removes the smallest mode $\sigma_{n+1}\vec u_{n+1}\vec v_{n+1}^H$, placing $\vec v_{n+1}$ into the nullspace. Whenever $\sigma_n(\mathbf A) > \sigma_{n+1}([\mathbf A, \vec b])$ (guaranteeing $v_{n+1,n+1} \neq 0$), scaling the last entry to $-1$ gives the unique TLS solution:</p>
-<p>$$\hat{\vec x}_{\mathrm{TLS}} = -\frac{1}{v_{n+1,n+1}}\,\vec v_{1:n,\,n+1}.$$</p>
+<p>Define the augmented matrix $\mathbf C \triangleq [\mathbf A, \vec b] \in \mathbb{C}^{m\times(n+1)}$, perturbation $\Delta\mathbf C \triangleq [\Delta\mathbf A, \Delta\vec b]$, and approximation $\hat{\mathbf C} \triangleq \mathbf C + \Delta\mathbf C$. The objective equals $\|\Delta\mathbf C\|_F^2 = \|\mathbf C - \hat{\mathbf C}\|_F^2$, while the constraint becomes:</p>
+<p>$$\hat{\mathbf C}\begin{bmatrix}\vec x\\ -1\end{bmatrix}
+= [\mathbf A + \Delta\mathbf A,\ \vec b + \Delta\vec b]\begin{bmatrix}\vec x\\ -1\end{bmatrix} = \vec 0,$$</p>
+<p>forcing $\hat{\mathbf C}$ to have a nontrivial nullspace and hence $\operatorname{rank}(\hat{\mathbf C}) \le n$. Take the SVD $\mathbf C = \sum_{i=1}^{n+1}\sigma_i\vec u_i\vec v_i^H$, where right singular vectors are orthonormal ($\vec v_i^H\vec v_{n+1} = 0$ for all $i \le n$), and partition $\vec v_{n+1} = [\vec v_{1:n,\,n+1}^\top,\ v_{n+1,n+1}]^\top$.</p>
+<p>By Eckart–Young–Mirsky, the Frobenius-optimal rank-$n$ matrix is $\hat{\mathbf C} = \mathbf C_n = \sum_{i=1}^n \sigma_i\vec u_i\vec v_i^H$ with minimum cost $\|\Delta\mathbf C\|_F^2 = \sigma_{n+1}^2$. Right-multiplying $\hat{\mathbf C}$ by $\vec v_{n+1}$ annihilates every term by orthogonality:</p>
+<p>$$\begin{aligned}
+\hat{\mathbf C}\vec v_{n+1}
+&= \left(\sum_{i=1}^n \sigma_i\vec u_i\vec v_i^H\right)\vec v_{n+1}
+= \sum_{i=1}^n \sigma_i\vec u_i\underbrace{\bigl(\vec v_i^H\vec v_{n+1}\bigr)}_{=\,0}
+= \vec 0.
+\end{aligned}$$</p>
+<p>Under the non-degeneracy condition $\sigma_n(\mathbf A) > \sigma_{n+1}(\mathbf C)$, we must have $v_{n+1,n+1} \neq 0$; otherwise unit vector $\vec v_{1:n,\,n+1}$ would satisfy $\|\mathbf A\vec v_{1:n,\,n+1}\|_2 = \|\mathbf C\vec v_{n+1}\|_2 = \sigma_{n+1}(\mathbf C) \lt  \sigma_n(\mathbf A)$, contradicting the definition of $\sigma_n(\mathbf A)$. Dividing by $-v_{n+1,n+1}$ scales the last entry to $-1$ and yields the unique TLS solution:</p>
+<p>$$\begin{aligned}
+\hat{\mathbf C}\begin{bmatrix}-\dfrac{1}{v_{n+1,n+1}}\,\vec v_{1:n,\,n+1}\\ -1\end{bmatrix} &= \vec 0,\\
+\hat{\vec x}_{\mathrm{TLS}} &= -\frac{1}{v_{n+1,n+1}}\,\vec v_{1:n,\,n+1}.
+\end{aligned}$$</p>
 <p>Check a small numerical comparison: taking noise-free $\mathbf A_0 = [1, 2, 2]^\top$, $\vec b_0 = [2, 4, 4]^\top$ ($x_{\mathrm{true}} = 2$) with balanced perturbations $\mathbf A = [1.4, 1.6, 2.2]^\top$ and $\vec b = [1.8, 4.2, 3.9]^\top$, OLS underestimates at $\hat x_{\mathrm{OLS}} \approx 1.9038$.</p>
-<p>Meanwhile, the augmented SVD gives $\sigma_1(\mathbf A) \approx 3.0594 > \sigma_2([\mathbf A, \vec b]) \approx 0.6708$ and trailing right singular vector $[0.8944, -0.4472]^\top$, recovering $\hat x_{\mathrm{TLS}} = 2.0000$ exactly. Always inspect both the singular-value separation and $\lvert v_{n+1,n+1}\rvert$, since a tiny denominator blows up normalization error.</p>
+<p>Meanwhile, the augmented SVD gives $\sigma_1(\mathbf A) \approx 3.0594 > \sigma_2([\mathbf A, \vec b]) \approx 0.6708$ (joint perturbation cost $\|\Delta\mathbf C\|_F^2 = \sigma_2^2 = 0.4500$) and $\vec v_2 = [0.8944, -0.4472]^\top$, verifying $\hat{\mathbf C}\vec v_2 = \vec 0$ and recovering $\hat x_{\mathrm{TLS}} = 2.0000$ exactly. Always inspect both the singular-value gap and $\lvert v_{n+1,n+1}\rvert$, since a tiny denominator magnifies normalization error.</p>
 <p>For a finite-snapshot sample covariance $\hat{\mathbf R} = \mathbf R + \mathbf E$ ($\mathbf R, \mathbf E$ Hermitian $M\times M$ with descending eigenvalues), two classical bounds quantify eigenvalue and subspace sensitivity:</p>
 <p>$$\begin{aligned}
 \bigl\lvert\lambda_i(\hat{\mathbf R}) - \lambda_i(\mathbf R)\bigr\rvert &\le \|\mathbf E\|_2\quad(i = 1, \ldots, M),\\
@@ -794,8 +836,14 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 <p>Comparing wide and narrow gaps in $2\times 2$: perturbing $\mathbf R = \operatorname{diag}(5, 1)$ with $E_{12} = E_{21} = 0.5$ ($\|\mathbf E\|_2 = 0.5$) gives $\hat\lambda = [5.0616, 0.9384]$, $\Delta_{\mathrm{gap}} = 4.0616$, and actual rotation $\sin\Theta = 0.1222 \le 0.5/4.0616 = 0.1231$.</p>
 <p>Narrowing the true matrix to $\mathbf R = \operatorname{diag}(1.2, 1.0)$ under the identical perturbation shrinks $\Delta_{\mathrm{gap}}$ to $0.6099$ and drives $\sin\Theta$ up to $0.6340$ ($39.3^\circ$ tilt). Remember that a loose upper bound indicates risk rather than guaranteed subspace swapping—for example, adding $\mathbf E = \mathbf I_2$ to $\mathbf R = \operatorname{diag}(3, 1)$ gives $\|\mathbf E\|_2 = \Delta_{\mathrm{gap}} = 1$ yet leaves all eigenvectors completely unchanged.</p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-3-2">18.3.2 Block LDU Factorization, Schur Complement Inversion, and Sylvester's Identity</h3>
-<p>Given a $2\times 2$ block matrix $\mathbf M$ partitioned into $(\mathbf A_{11}, \mathbf A_{12}, \mathbf A_{21}, \mathbf A_{22})$ with invertible $\mathbf A_{11}$, we want to eliminate both off-diagonal blocks $\mathbf A_{21}$ and $\mathbf A_{12}$. Defining the <strong>Schur complement</strong> $\mathbf S_2 \triangleq \mathbf A_{22} - \mathbf A_{21}\mathbf A_{11}^{-1}\mathbf A_{12}$, two-sided block Gaussian elimination produces a <strong>block LDU diagonalization</strong> $\mathbf M = \mathbf L_{\mathrm B}\mathbf D_{\mathrm B}\mathbf U_{\mathrm B}$.</p>
-<p>Unit block-triangular matrices have determinant $1$ and invert simply by negating the off-diagonal block, since:</p>
+<p>The quickest intuition for the Schur complement comes from high-school substitution on two scalar equations: $a_{11}x_1 + a_{12}x_2 = b_1$ and $a_{21}x_1 + a_{22}x_2 = b_2$ ($a_{11} \neq 0$). Solving $x_1 = a_{11}^{-1}(b_1 - a_{12}x_2)$ from row 1 and substituting into row 2 gives:</p>
+<p>$$\underbrace{\bigl(a_{22} - a_{21}a_{11}^{-1}a_{12}\bigr)}_{s_2}\,x_2 = b_2 - a_{21}a_{11}^{-1}b_1.$$</p>
+<p>That leftover coefficient $s_2$ is the effective coefficient of $x_2$ after eliminating $x_1$. For $2x_1 + x_2 = 5$ and $4x_1 + 5x_2 = 13$, subtracting $4/2 = 2$ times row 1 from row 2 gives $s_2 = 5 - 4\cdot\frac{1}{2}\cdot 1 = 3$, yielding $3x_2 = 3 \Rightarrow x_2 = 1, x_1 = 2$ and determinant $a_{11}s_2 = 2\times 3 = 6$.</p>
+<p>Now promote the four scalars directly to matrix blocks $(\mathbf A_{11}, \mathbf A_{12}, \mathbf A_{21}, \mathbf A_{22})$ with invertible $\mathbf A_{11}$, keeping left/right multiplication order intact. Left-multiplying $\mathbf M$ by the lower block-triangular factor $\mathbf L_{\mathrm B}^{-1}$ zeroes out $\mathbf A_{21}$ and leaves the <strong>Schur complement</strong> $\mathbf S_2 \triangleq \mathbf A_{22} - \mathbf A_{21}\mathbf A_{11}^{-1}\mathbf A_{12}$ in the bottom-right corner:</p>
+<p>$$\begin{bmatrix}\mathbf I & \mathbf 0\\ -\mathbf A_{21}\mathbf A_{11}^{-1} & \mathbf I\end{bmatrix}
+\begin{bmatrix}\mathbf A_{11} & \mathbf A_{12}\\ \mathbf A_{21} & \mathbf A_{22}\end{bmatrix}
+= \begin{bmatrix}\mathbf A_{11} & \mathbf A_{12}\\ \mathbf 0 & \mathbf S_2\end{bmatrix}.$$</p>
+<p>Right-multiplying next by $\mathbf U_{\mathrm B}^{-1}$ clears $\mathbf A_{12}$ as well, yielding $\mathbf L_{\mathrm B}^{-1}\mathbf M\mathbf U_{\mathrm B}^{-1} = \operatorname{blkdiag}(\mathbf A_{11}, \mathbf S_2)$, or the <strong>block LDU diagonalization</strong> $\mathbf M = \mathbf L_{\mathrm B}\mathbf D_{\mathrm B}\mathbf U_{\mathrm B}$. Unit block-triangular matrices have determinant $1$ and invert simply by negating the off-diagonal block, since:</p>
 <p>$$\begin{aligned}
 \begin{bmatrix}\mathbf I & \mathbf 0\\ \mathbf L_{21} & \mathbf I\end{bmatrix}
 \begin{bmatrix}\mathbf I & \mathbf 0\\ -\mathbf L_{21} & \mathbf I\end{bmatrix} &= \mathbf I,\\
@@ -907,6 +955,12 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 </tr>
 </tbody>
 </table></div>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig179_matrix_products_schur.png"><img alt="Figure 179 Matrix products (Hadamard, Kronecker, Khatri-Rao), sparse coarray aperture, and block Schur complement" src="../figures_en/fig179_matrix_products_schur.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>When reading Figure 179, pair the three matrix products on the left with the block elimination flow from §18.3.2 on the right:</p>
+<ul>
+<li><strong>Panel (a) Matrix products and sparse coarray</strong>: The top contrasts entry layouts and shapes of $\mathbf P\odot\mathbf Q$ ($2\times 2$), $\mathbf P\diamond\mathbf Q$ ($4\times 2$), and $\mathbf P\otimes\mathbf Q$ ($4\times 4$); the bottom shows how Eq. (18-7) maps the $3$ physical sensors at $\{0, 1, 3\}d$ into a hole-free $7$-element virtual ULA spanning $-3d$ to $+3d$.</li>
+<li><strong>Panel (b) Block elimination to Schur complement</strong>: Using compact labels $(\mathbf A, \mathbf B, \mathbf C, \mathbf D)$ for $(\mathbf A_{11}, \mathbf A_{12}, \mathbf A_{21}, \mathbf A_{22})$ in Eq. (18-5), three steps track left-multiplication by the lower block factor to zero out $\mathbf C$ and condense coupling into $\mathbf S = \mathbf D - \mathbf C\mathbf A^{-1}\mathbf B$.</li>
+</ul>
 <p>Distinguish two concepts carefully: the <strong>Kruskal rank</strong> $k_{\mathbf A}$ is the largest integer $k$ such that every $k$ columns of $\mathbf A$ are linearly independent. For a consecutive-power ULA Vandermonde matrix, <a href="00_math-foundations.html#sec-0-3-5">Chapter 0 §0.3.5</a> Eq. (0-25) guarantees $k_{\mathbf A} = \min(M, K)$; for the sparse array $\{0, 1, 3\}d$, the missing $z^2$ power means full Kruskal rank is not automatic, and the Sidiropoulos–Bro bound $k_{\mathbf A^*\diamond\mathbf A} \ge \min(k_{\mathbf A^*} + k_{\mathbf A} - 1, K)$ reaches at most $3 + 3 - 1 = 5$ for $M = 3$.</p>
 <p>What genuinely gives $\{0, 1, 3\}d$ its $7$ consecutive virtual elements is that the deduplicated, sorted lags $\{-3, \ldots, +3\}d$ form a <strong>$7$-element consecutive-power virtual ULA Vandermonde matrix</strong>. Applying spatial smoothing (<a href="03_array-geometry.html#sec-3-3-2">Chapter 3 §3.3.2</a>) builds a $4\times 4$ full-rank covariance matrix capable of resolving up to $3$ uncorrelated sources—breaking the classical $M - 1 = 2$ physical-sensor limit.</p>
 <p>For a full numerical check of all three tensor products and sparse-coarray aperture reconstruction, pair this section with <a href="00_math-foundations.html#sec-0-3-6">Chapter 0 §0.3.6 Figure 86(d)</a> and exercise <a href="00_math-foundations.html#e00-10">E00-10</a>.</p>
@@ -1074,8 +1128,10 @@ w_i^{(t)} &= \frac{1}{\sqrt{\lvert x_i^{(t)}\rvert^2 + \delta^2}}.
 <p>Exercise <a href="00_math-foundations.html#e00-12">E00-12</a> verifies both NNLS complementary slackness and the monotonic smooth-$\ell_1$ IRLS majorization chain.</p>
 <hr />
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-18-5">18.5 Advanced Statistical Inference: EM/IS-NMF, Non-Gaussian Models, Particle Filtering, and Assignment</h2>
+<p>This section organizes five core statistical and combinatorial toolkits used across separation, tracking, and distributed arrays: divergences and NMF, heavy-tailed speech priors, nonlinear Kalman and particle propagation, Hungarian optimal assignment, and statistical gating with graph convergence tools.</p>
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-5-1">18.5.1 EM Algorithm, ELBO, KL / Itakura–Saito Divergences, and IS-NMF</h3>
-<p>With probability densities and Jensen's inequality (Eq. (18-9)) in hand, we can derive the <strong>Expectation–Maximization (EM)</strong> engine behind blind separation and spatial mixture models (<a href="08_speech-separation.html#sec-8-3">Chapter 8 §8.3–§8.4</a>) without skipping a step. When observations $\vec x$ involve hidden variables $z$ (such as speaker cluster assignments), maximizing the marginal log-likelihood $\ln p(\vec x; \theta) = \ln\sum_z p(\vec x, z; \theta)$ directly is awkward because the sum sits inside the logarithm.</p>
+<p><strong>(1) Divergences and Non-Negative Factorization: EM, ELBO, and KL / IS Divergences</strong></p>
+<p>With probability densities and Jensen's inequality (Eq. (18-9)) in hand, we can derive the <strong>Expectation–Maximization (EM)</strong> engine behind blind separation and spatial mixture models (<a href="08_speech-separation.html#sec-8-3">Chapter 8 §8.3–§8.4</a>) without skipping a step. When observations $\vec x$ involve hidden variables $z$ (such as speaker labels), maximizing $\ln p(\vec x; \theta) = \ln\sum_z p(\vec x, z; \theta)$ directly is awkward because the sum sits inside the logarithm.</p>
 <p>Introduce any distribution $q(z) \ge 0$ ($\sum_z q(z) = 1$), rewrite the sum as an expectation, and apply Jensen's inequality (Eq. (18-9)) to the concave function $\ln$ to obtain the <strong>Evidence Lower Bound (ELBO)</strong>:</p>
 <p>$$\begin{aligned}
 \ln p(\vec x; \theta)
@@ -1085,29 +1141,46 @@ w_i^{(t)} &= \frac{1}{\sqrt{\lvert x_i^{(t)}\rvert^2 + \delta^2}}.
 &= \ln p(\vec x; \theta) - D_{\mathrm{KL}}\bigl(q(z)\,\|\,p(z\mid\vec x;\theta)\bigr).
 \end{aligned}$$</p>
 <p>Here the <strong>Kullback–Leibler (KL) divergence</strong> $D_{\mathrm{KL}}(q \| p) = \sum_z q(z)\ln\frac{q(z)}{p(z)}$ measures discrepancy between distributions. Applying Jensen to strictly convex $-\ln$ gives $D_{\mathrm{KL}}(q \| p) = \sum_z q(z)\bigl(-\ln\frac{p(z)}{q(z)}\bigr) \ge -\ln\sum_z q(z)\frac{p(z)}{q(z)} = -\ln 1 = 0$, with equality if and only if $q(z) = p(z\mid\vec x;\theta)$.</p>
-<p>Denote the evidence lower bound above by $\mathcal F(q, \theta) \triangleq \sum_z q(z)\ln p(\vec x, z; \theta) - \sum_z q(z)\ln q(z)$, where the second term is the entropy of $q$ (independent of $\theta$).</p>
-<p>EM thus splits naturally into two steps: the <strong>E-step</strong> fixes $\theta^{(t)}$ and sets $q^{(t)}(z) = p(z\mid\vec x;\theta^{(t)})$ so KL vanishes and the lower bound touches the true log-likelihood tightly; the <strong>M-step</strong> fixes $q^{(t)}(z)$ and maximizes the expected complete-data log-likelihood $Q(\theta\mid\theta^{(t)}) = \sum_z q^{(t)}(z)\ln p(\vec x, z; \theta)$ to obtain $\theta^{(t+1)}$. The resulting monotonic ascent chain matches Figure 122(b) (the exact vertical dual of MM in Figure 122a):</p>
+<p>Denote the evidence lower bound by $\mathcal F(q, \theta) \triangleq \sum_z q(z)\ln p(\vec x, z; \theta) - \sum_z q(z)\ln q(z)$, where the second term is the entropy of $q$ (independent of $\theta$). The <strong>E-step</strong> fixes $\theta^{(t)}$ and sets $q^{(t)}(z) = p(z\mid\vec x;\theta^{(t)})$ so KL vanishes and the lower bound touches the true log-likelihood; the <strong>M-step</strong> fixes $q^{(t)}(z)$ and maximizes $Q(\theta\mid\theta^{(t)}) = \sum_z q^{(t)}(z)\ln p(\vec x, z; \theta)$ to obtain $\theta^{(t+1)}$, yielding the monotonic ascent chain in Figure 122(b):</p>
 <p>$$\begin{aligned}
 \ln p(\vec x; \theta^{(t+1)})
 &\underbrace{\ge}_{\text{lower bound}} \mathcal F\bigl(q^{(t)}, \theta^{(t+1)}\bigr)\\
 &\underbrace{\ge}_{\text{M-step}} \mathcal F\bigl(q^{(t)}, \theta^{(t)}\bigr)\\
 &\underbrace{=}_{\text{E-step tangency}} \ln p(\vec x; \theta^{(t)}).
 \end{aligned}$$</p>
-<p>In spectral non-negative matrix factorization (NMF / ILRMA, $\mathbf V \approx \mathbf W\mathbf H$ with non-negative entries), the following finite-valued derivation assumes positive observed powers $v_{ft}$ and model variances $\hat v_{ft}$, with positive initialization of the participating factors. The scale-invariant discrepancy between observed power $v_{ft}$ and model variance $\hat v_{ft} = \sum_k W_{fk}H_{kt}$ is the <strong>Itakura–Saito (IS) divergence</strong> $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$.</p>
-<p>Comparing with the scalar proper complex Gaussian negative log-likelihood $\ln\hat v + v/\hat v$ in <a href="00_math-foundations.html#sec-0-5-1">Chapter 0 §0.5.1</a> Eq. (0-38) shows they differ only by $-\ln v - 1$, so minimizing IS divergence equals complex-Gaussian MLE. At $v=0$ and $\hat v>0$, the negative log-likelihood is still $\ln\hat v$, whereas the IS divergence tends to positive infinity. For zero-power observations one can use the Gaussian likelihood directly; flooring observed powers instead defines a criterion on the modified observations.</p>
-<p>Four MM steps derive the <strong>IS-NMF multiplicative update</strong> explicitly. Let $\hat v_{ft}^{(r)} = \sum_k W_{fk}H_{kt}^{(r)}$ and normalized weights $\alpha_{fkt} \triangleq \frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}}$ ($\sum_k \alpha_{fkt} = 1$):</p>
+<p>In spectral non-negative matrix factorization (NMF / ILRMA), we approximate observed power $\mathbf V$ by $\hat{\mathbf V} = \mathbf W\mathbf H$ with non-negative entries. Euclidean distance $\frac{1}{2}(v - \hat v)^2$ focuses almost entirely on loud low-frequency bins, while generalized KL $v\ln(v/\hat v) - v + \hat v$ sits in between. The <strong>Itakura–Saito (IS) divergence</strong> $D_{\mathrm{IS}}(v \| \hat v) = \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0$ is strictly <strong>scale-invariant</strong> ($D_{\mathrm{IS}}(\alpha v \| \alpha\hat v) = D_{\mathrm{IS}}(v \| \hat v)$ for $\alpha > 0$) and penalizes under-estimation steeply, preserving weak high-frequency fricatives (Figure 180a).</p>
+<p>Assuming positive $v_{ft}, \hat v_{ft}$ and positive initialization, comparing $D_{\mathrm{IS}}$ with the scalar complex Gaussian negative log-likelihood $\ln\hat v + v/\hat v$ in <a href="00_math-foundations.html#sec-0-5-1">Chapter 0 §0.5.1</a> Eq. (0-38) shows they differ only by $-\ln v - 1$, so IS-NMF equals complex-Gaussian MLE. At $v=0$ and $\hat v>0$, the Gaussian criterion stays finite at $\ln\hat v$ while $D_{\mathrm{IS}} \to +\infty$; for zero-power bins use the Gaussian likelihood directly or report any positive power floor explicitly.</p>
+<p><strong>Zero-Skip Four-Step Derivation of the IS-NMF Auxiliary Function</strong></p>
+<p>Let $\hat v_{ft}^{(r)} = \sum_k W_{fk}H_{kt}^{(r)}$ and $\alpha_{fkt} \triangleq \frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}} > 0$ ($\sum_k \alpha_{fkt} = 1$). Holding $\mathbf W$ fixed, majorize $\sum_{f,t}\bigl(\frac{v_{ft}}{\hat v_{ft}} + \ln\hat v_{ft}\bigr)$ step by step:</p>
 <ol>
-<li><strong>Jensen upper bound on convex $1/\hat v_{ft}$</strong>: Since $u \mapsto 1/u$ is strictly convex on $(0, \infty)$, Eq. (18-9) gives $\frac{1}{\hat v_{ft}} = \frac{1}{\sum_k \alpha_{fkt}(W_{fk}H_{kt}/\alpha_{fkt})} \le \sum_k \frac{\alpha_{fkt}^2}{W_{fk}H_{kt}} = \sum_k \frac{W_{fk}(H_{kt}^{(r)})^2}{(\hat v_{ft}^{(r)})^2 H_{kt}}$;</li>
-<li><strong>Tangent upper bound on concave $\ln\hat v_{ft}$</strong>: Concavity of $\ln$ gives $\ln\hat v_{ft} \le \ln\hat v_{ft}^{(r)} + \frac{\hat v_{ft} - \hat v_{ft}^{(r)}}{\hat v_{ft}^{(r)}} = \sum_k \frac{W_{fk}}{\hat v_{ft}^{(r)}}H_{kt} + \text{const}$;</li>
-<li><strong>Separable entrywise surrogate</strong>: Summing over frequency $f$ combines both terms into $Q(H_{kt}\mid\mathbf H^{(r)}) = \frac{c_1}{H_{kt}} + c_2 H_{kt} + \text{const}$, where:</li>
+<li><strong>Explicit Jensen substitution for convex $1/\hat v_{ft}$</strong>: Since $\varphi(u) = 1/u$ is strictly convex on $(0, \infty)$, rewrite $\hat v_{ft} = \sum_k \alpha_{fkt}\bigl(\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\bigr)$, apply Eq. (18-9), and substitute $\alpha_{fkt}$ back explicitly:</li>
+</ol>
+<p>$$\begin{aligned}
+   \frac{1}{\hat v_{ft}}
+   &= \varphi\!\left(\sum_k \alpha_{fkt}\,\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\right)
+   \le \sum_k \alpha_{fkt}\,\varphi\!\left(\frac{W_{fk}H_{kt}}{\alpha_{fkt}}\right)\\
+   &= \sum_k \frac{\alpha_{fkt}^2}{W_{fk}H_{kt}}
+   = \sum_k \frac{1}{W_{fk}H_{kt}}\left(\frac{W_{fk}H_{kt}^{(r)}}{\hat v_{ft}^{(r)}}\right)^2\\
+   &= \sum_k \frac{W_{fk}\bigl(H_{kt}^{(r)}\bigr)^2}{\bigl(\hat v_{ft}^{(r)}\bigr)^2 H_{kt}}.
+   \end{aligned}$$</p>
+<p>Check tangency at $H_{kt} = H_{kt}^{(r)}$: the right-hand sum simplifies to $\frac{1}{(\hat v_{ft}^{(r)})^2}\sum_k W_{fk}H_{kt}^{(r)} = \frac{1}{\hat v_{ft}^{(r)}}$, matching the left-hand side identically.</p>
+<ol start="2">
+<li><strong>First-order tangent bound on concave $\ln\hat v_{ft}$</strong>: Concavity of $\ln$ places the curve below its tangent line:</li>
+</ol>
+<p>$$\ln\hat v_{ft} \le \ln\hat v_{ft}^{(r)} + \frac{\hat v_{ft} - \hat v_{ft}^{(r)}}{\hat v_{ft}^{(r)}}
+   = \sum_k \frac{W_{fk}}{\hat v_{ft}^{(r)}}H_{kt} + \text{const}.$$</p>
+<ol start="3">
+<li><strong>Entrywise separable surrogate</strong>: Weighting the first bound by $v_{ft}$ and summing over frequency $f$ decouples every $H_{kt}$ into $Q(H_{kt}\mid\mathbf H^{(r)}) = \frac{c_1}{H_{kt}} + c_2 H_{kt} + \text{const}$, where:</li>
 </ol>
 <p>$$\begin{aligned}
    c_1 &= \bigl(H_{kt}^{(r)}\bigr)^2\sum_f W_{fk}\frac{v_{ft}}{\bigl(\hat v_{ft}^{(r)}\bigr)^2},\\
-   c_2 &= \sum_f \frac{W_{fk}}{\hat v_{ft}^{(r)}};
+   c_2 &= \sum_f \frac{W_{fk}}{\hat v_{ft}^{(r)}}.
    \end{aligned}$$</p>
 <ol start="4">
-<li><strong>Zero-derivative closed form</strong>: Setting $\frac{\partial Q}{\partial H_{kt}} = -\frac{c_1}{H_{kt}^2} + c_2 = 0$ solves $H_{kt} = \sqrt{c_1/c_2}$. Factoring $H_{kt}^{(r)}$ outside the square root in Hadamard matrix notation produces the final line of Eq. (18-12) (Févotte &amp; Idier 2011; <a href="08_speech-separation.html#sec-8-3">Chapter 8 Eq. (8-12)</a>):</li>
+<li><strong>Stationary point and explicit transpose transition</strong>: Setting $\frac{\partial Q}{\partial H_{kt}} = -\frac{c_1}{H_{kt}^2} + c_2 = 0$ solves $H_{kt}^{(r+1)} = \sqrt{c_1/c_2}$:</li>
 </ol>
+<p>$$H_{kt}^{(r+1)} = H_{kt}^{(r)}\sqrt{\frac{\sum_f W_{fk}\bigl(\hat v_{ft}^{(r)}\bigr)^{-2} v_{ft}}{\sum_f W_{fk}\bigl(\hat v_{ft}^{(r)}\bigr)^{-1}}}.$$</p>
+<p>Notice that the summation index $f$ sits in the first slot of $W_{fk}$: because $(\mathbf W^\top)_{kf} = W_{fk}$, any sum $\sum_f W_{fk}A_{ft} = \sum_f (\mathbf W^\top)_{kf}A_{ft}$ equals entry $(k, t)$ of $\mathbf W^\top\mathbf A$. Applying this to $\mathbf A = \hat{\mathbf V}^{\odot(-2)} \odot \mathbf V$ in the numerator and $\mathbf A = \hat{\mathbf V}^{\odot(-1)}$ in the denominator yields the matrix multiplicative update in Eq. (18-12) (Févotte &amp; Idier 2011; <a href="08_speech-separation.html#sec-8-3">Chapter 8 Eq. (8-12)</a>):</p>
 <p id="eq-18-12" class="equation-anchor">$$\begin{aligned}
 D_{\mathrm{KL}}(q \| p) &= \sum_i q_i\ln\frac{q_i}{p_i} \ge 0,\\
 D_{\mathrm{IS}}(v \| \hat v) &= \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0,\\
@@ -1115,29 +1188,32 @@ D_{\mathrm{IS}}(v \| \hat v) &= \frac{v}{\hat v} - \ln\frac{v}{\hat v} - 1 \ge 0
 &\quad \odot \left(\frac{\mathbf W^\top\bigl(\hat{\mathbf V}^{\odot(-2)} \odot \mathbf V\bigr)}{\mathbf W^\top\hat{\mathbf V}^{\odot(-1)}}\right)^{\odot(1/2)},\\
 \hat{\mathbf V} &\triangleq \mathbf W\mathbf H.
 \end{aligned}\tag{18-12}$$</p>
+<p><strong>Tiny Hand-Check (Single-Step IS-NMF Descent).</strong> Take $\mathbf V = [4, 1]^\top$, $\mathbf W = \begin{bmatrix}1 & 2\\ 2 & 1\end{bmatrix}$, and $\mathbf H^{(0)} = [1, 1]^\top$, giving $\hat{\mathbf V}^{(0)} = [3, 3]^\top$ and $D_{\mathrm{IS}}^{(0)} \approx 0.4776$. Eq. (18-12) yields numerator $\mathbf W^\top[4/9, 1/9]^\top = [2/3, 1]^\top$ and denominator $\mathbf W^\top[1/3, 1/3]^\top = [1, 1]^\top$, so $\mathbf H^{(1)} = [\sqrt{2/3}, 1]^\top \approx [0.8165, 1.0000]^\top$, $\hat{\mathbf V}^{(1)} \approx [2.8165, 2.6330]^\top$, and $D_{\mathrm{IS}}$ drops cleanly to $0.4173$.</p>
 <span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-5-2">18.5.2 Non-Gaussian Acoustic Priors, Discrete Markov Chains, and Particle Filtering (PF / PHD)</h3>
-<p><strong>Non-Gaussian Acoustic Priors and Discrete Count Distributions</strong></p>
-<p>While Gaussians are analytically tractable, speech is sparse in time–frequency and directional clustering often requires scale invariance. Separation and tracking chapters also employ four specialized distributions (<a href="08_speech-separation.html#sec-8-3">Chapter 8 §8.3–§8.4</a>, <a href="09_source-tracking.html">Chapter 9</a>, <a href="15_target-extraction-diarization.html">Chapter 15</a>):</p>
+<p><strong>(2) Heavy-Tailed Distributions and Sparse Acoustic Priors</strong></p>
+<p>Gaussians are analytically tidy, yet they fail to capture speech time–frequency sparsity: most bins sit near silence while a few harmonic peaks carry high energy. Worse still, an isotropic Gaussian $p(\vec s) \propto \exp(-\|\vec s\|_2^2/2)$ has spherical contours invariant to any orthogonal rotation $\mathbf Q\vec s$, so Gaussian ICA cannot pin down unique source axes.</p>
+<p>In the unit-variance Generalized Gaussian Distribution (GGD) $p(x) \propto \exp(-\lvert x/a\rvert^\beta)$, $\beta = 2$ is Gaussian, $\beta = 1$ is Laplace, and $\beta \lt  1$ (e.g., $\beta = 0.65$) is super-Gaussian with a sharper peak at zero and heavier tails (Figure 180b). Its star-shaped contours break rotational ambiguity. Separation and tracking chapters rely on four specialized priors (<a href="08_speech-separation.html#sec-8-3">Chapter 8 §8.3–§8.4</a>, <a href="09_source-tracking.html">Chapter 9</a>, <a href="15_target-extraction-diarization.html">Chapter 15</a>):</p>
 <ul>
-<li><strong>Super-Gaussian spherical Laplace prior</strong>: $p(\vec s) \propto \exp(-\|\vec s\|_2/\sigma)$ has a sharper peak at zero and heavier tails, capturing broadband harmonic co-activity so AuxIVA breaks Gaussian rotational ambiguity.</li>
-<li><strong>Complex Angular Central Gaussian (cACG)</strong>: Defined on unit-normalized observations $\tilde{\vec z} = \vec z / \|\vec z\|_2$, $p(\tilde{\vec z}; \mathbf B) = \frac{(M-1)!}{2\pi^M\det\mathbf B}(\tilde{\vec z}^H\mathbf B^{-1}\tilde{\vec z})^{-M}$ is completely invariant to speech level swings, anchoring cACGMM / GSS clustering.</li>
-<li><strong>Bernoulli and Poisson count models</strong>: Per-frame presence or missed detection uses <strong>Bernoulli</strong> $\mathrm{Bern}(p)$ (mean $p$, variance $p(1-p)$); bursty speaker arrivals or clutter false alarms per frame use <strong>Poisson</strong> $\mathrm{Pois}(\lambda)$ (mean and variance both $\lambda$).</li>
+<li><strong>Super-Gaussian spherical Laplace prior</strong>: $p(\vec s) \propto \exp(-\|\vec s\|_2/\sigma)$ couples all frequency bins of one speaker via the broadband Euclidean norm, letting AuxIVA resolve frequency permutation ambiguity.</li>
+<li><strong>Complex Angular Central Gaussian (cACG)</strong>: Defined on unit-normalized observations $\tilde{\vec z} = \vec z / \|\vec z\|_2$, $p(\tilde{\vec z}; \mathbf B) = \frac{(M-1)!}{2\pi^M\det\mathbf B}(\tilde{\vec z}^H\mathbf B^{-1}\tilde{\vec z})^{-M}$ strips out amplitude swings to retain pure directional signatures for cACGMM / GSS clustering.</li>
+<li><strong>Bernoulli and Poisson count models</strong>: Per-frame activity or detection uses <strong>Bernoulli</strong> $\mathrm{Bern}(p)$ (mean $p$, variance $p(1-p)$); bursty speaker arrivals or clutter false alarms per frame use <strong>Poisson</strong> $\mathrm{Pois}(\lambda)$ (mean and variance both $\lambda$).</li>
+<li><strong>Discrete Markov chains and stationary occupancy</strong>: A first-order homogeneous chain obeys $P(q_t = j \mid q_{t-1} = i, q_{t-2}, \ldots) = P_{ij}$ with row-stochastic $\mathbf P \in \mathbb{R}^{K\times K}$ ($P_{ij} \ge 0$, rows summing to $1$). Distributions evolve via $\vec\pi_t^\top = \vec\pi_{t-1}^\top\mathbf P$, solving:</li>
 </ul>
-<p><strong>Discrete Markov Chains and Stationary Distributions</strong></p>
-<p>A first-order homogeneous Markov chain obeys the memoryless property $P(q_t = j \mid q_{t-1} = i, q_{t-2}, \ldots) = P_{ij}$, with row-stochastic transition matrix $\mathbf P \in \mathbb{R}^{K\times K}$ ($P_{ij} \ge 0$, each row summing to $1$). State distributions evolve as $\vec\pi_t^\top = \vec\pi_{t-1}^\top\mathbf P$, and any limiting distribution solves the <strong>stationary equation</strong>:</p>
 <p id="eq-18-13" class="equation-anchor">$$\begin{aligned}
 \sum_{j=1}^K P_{ij} &= 1\quad(P_{ij}\ge 0),\qquad
 \vec\pi_\infty^\top\mathbf P = \vec\pi_\infty^\top,\\
 \pi_{t,j} &= \sum_{i=1}^K \pi_{t-1,i} P_{ij}.
 \end{aligned}\tag{18-13}$$</p>
-<p>Check a $2\times 2$ active/silent speech toy chain: let $P_{12} = 0.2$ (stay active $0.8$) and $P_{21} = 0.3$ (stay silent $0.7$), giving:</p>
+<p>Check a $2\times 2$ active/silent toy chain with $P_{12} = 0.2$ (stay active $0.8$) and $P_{21} = 0.3$ (stay silent $0.7$):</p>
 <p>$$\mathbf P = \begin{bmatrix}0.8 & 0.2\\ 0.3 & 0.7\end{bmatrix}.$$</p>
-<p>Detailed balance $0.2\pi_1 = 0.3\pi_2$ with $\pi_1 + \pi_2 = 1$ yields stationary occupancy $\vec\pi_\infty = [0.6, 0.4]^\top$ (Chapter 9 IMM tracking blends constant-velocity and maneuvering motion models in the exact same way).</p>
-<p><strong>Circular Angle Wrapping, Nonlinear Filters, and RFS / PHD Primer</strong> (<a href="09_source-tracking.html#sec-9-2">Chapter 9 §9.2–§9.3</a>)</p>
+<p>Detailed balance $0.2\pi_1 = 0.3\pi_2$ with $\pi_1 + \pi_2 = 1$ yields stationary occupancy $\vec\pi_\infty = [0.6, 0.4]^\top$ (Chapter 9 IMM tracking blends constant-velocity and maneuvering models identically).</p>
+<p><strong>(3) Nonlinear Kalman Filters (EKF / UKF), Particle Propagation (PF), and RFS / PHD Intensity</strong></p>
+<p>Transforming a Gaussian range–bearing uncertainty $(r, \theta)$ into Cartesian $(x, y) = (r\cos\theta, r\sin\theta)$—or measuring nonlinear $\operatorname{atan2}$ bearings—bends the ellipse into a banana-shaped crescent (Figure 180c). Three progressive filters handle this nonlinearity (<a href="09_source-tracking.html#sec-9-2">Chapter 9 §9.2–§9.3</a>):</p>
 <ul>
-<li><strong>Circular angle difference and vMF distribution</strong>: Azimuth wraps seamlessly at $\pm 180^\circ$; naive subtraction misreads $+179^\circ$ vs. $-179^\circ$ as $358^\circ$ instead of $2^\circ$, so differences must wrap into $[-180^\circ, 180^\circ)$ via Eq. (18-14) (mapping $-180^\circ \mapsto +180^\circ$ if $(-180^\circ, 180^\circ]$ is desired). Directional concentration on the unit sphere is modeled by the <strong>von Mises–Fisher (vMF)</strong> density $p(\vec u; \vec\mu, \kappa) \propto e^{\kappa\vec\mu^\top\vec u}$.</li>
-<li><strong>EKF, UKF, and Particle Filter (PF)</strong>: When transitions or measurements are nonlinear (such as $\operatorname{atan2}$ bearings), the <strong>Extended Kalman Filter (EKF)</strong> linearizes locally via first-order Jacobians; the <strong>Unscented Kalman Filter (UKF)</strong> propagates deterministic Cholesky sigma points through the true nonlinearity and rebuilds mean and covariance; and the <strong>Particle Filter (PF)</strong> represents multimodal non-Gaussian posteriors with $N_p$ <strong>normalized weighted</strong> samples $\{\vec s_t^{(i)}, w_t^{(i)}\}$ ($w_t^{(i)} \ge 0$, $\sum_{i=1}^{N_p} w_t^{(i)} = 1$), monitoring <strong>Effective Sample Size (ESS)</strong> $N_{\mathrm{eff}} = 1/\sum_{i=1}^{N_p}(w_t^{(i)})^2 \in [1, N_p]$: uniform weights $w_t^{(i)} = 1/N_p$ give $N_{\mathrm{eff}} = N_p$, whereas a single dominant particle $w_t^{(1)} = 1$ collapses to $N_{\mathrm{eff}} = 1$, triggering resampling whenever ESS falls below threshold.</li>
-<li><strong>Dirac $\delta$ and RFS / PHD intensity</strong>: When speaker counts fluctuate over time, the <strong>Probability Hypothesis Density (PHD)</strong> intensity $D_t(\vec x) \ge 0$ integrates over any region $A$ not to a probability, but to the <strong>expected number of targets</strong> inside $A$ (each point source contributing a Dirac mass $\delta(\vec x - \vec x_k)$):</li>
+<li><strong>Extended Kalman Filter (EKF)</strong>: Linearizes locally around the mean via first-order Jacobians; cheap to run, but under wide bearing uncertainty its tangent ellipse drifts off the true curved mean.</li>
+<li><strong>Unscented Kalman Filter (UKF)</strong>: Places deterministic Cholesky sigma points along covariance axes, propagates them through the exact nonlinearity, and rebuilds mean and covariance—typically matching second-order accuracy without analytic Jacobians.</li>
+<li><strong>Particle Filter (PF) and Effective Sample Size (ESS)</strong>: Approximates curved or multimodal posteriors with $N_p$ normalized weighted particles $\{\vec s_t^{(i)}, w_t^{(i)}\}$ ($w_t^{(i)} \ge 0$, $\sum_{i=1}^{N_p} w_t^{(i)} = 1$) while tracking $N_{\mathrm{eff}} = 1/\sum_{i=1}^{N_p}(w_t^{(i)})^2 \in [1, N_p]$. Three equal particles $[1/3, 1/3, 1/3]$ give $N_{\mathrm{eff}} = 3$, whereas degenerate weights $[0.90, 0.05, 0.05]$ drop to $N_{\mathrm{eff}} = 1/0.815 \approx 1.23$, triggering resampling.</li>
+<li><strong>Circular wrapping, vMF density, and RFS / PHD intensity</strong>: Azimuth wraps at $\pm 180^\circ$, so naive subtraction misreads $+179^\circ$ vs. $-179^\circ$ as $358^\circ$ instead of $2^\circ$; always wrap via Eq. (18-14) into $[-180^\circ, 180^\circ)$ (mapping $-180^\circ \mapsto +180^\circ$ for $(-180^\circ, 180^\circ]$). Unit-sphere concentration uses <strong>von Mises–Fisher (vMF)</strong> $p(\vec u; \vec\mu, \kappa) \propto e^{\kappa\vec\mu^\top\vec u}$. For time-varying speaker counts, the <strong>Probability Hypothesis Density (PHD)</strong> intensity $D_t(\vec x) \ge 0$ integrates over region $A$ to the <strong>expected target count</strong> (each point source contributing a Dirac mass $\delta(\vec x - \vec x_k)$):</li>
 </ul>
 <p id="eq-18-14" class="equation-anchor">$$\begin{aligned}
 \operatorname{wrap}_{180}(\Delta\theta) &= \bigl((\Delta\theta + 180^\circ)\bmod 360^\circ\bigr) - 180^\circ,\\
@@ -1145,19 +1221,41 @@ N_{\mathrm{eff}} &= \frac{1}{\sum_{i=1}^{N_p} \bigl(w_t^{(i)}\bigr)^2},\\
 \mathbb{E}\bigl[\lvert X_t \cap A\rvert\bigr] &= \int_A D_t(\vec x)\,\mathrm{d}\vec x.
 \end{aligned}\tag{18-14}$$</p>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-5-3">18.5.3 Permutation-Invariant Hungarian Optimal Assignment</h3>
-<p>In multi-speaker PIT training (<a href="08_speech-separation.html#sec-8-1">Chapter 8 §8.1</a>), DER evaluation (<a href="15_target-extraction-diarization.html#sec-15-4">Chapter 15 §15.4</a>), and GNN track association (<a href="09_source-tracking.html#sec-9-3">Chapter 9 §9.3</a>), given a $K\times K$ cost matrix $\mathbf C = [C_{ij}]$ (1-based math indices $1 \le i, j \le K$; subtract $1$ for Python 0-based arrays), we seek the minimum-cost bijection $\pi \in \mathcal S_K$ among all $K!$ permutations. Its linear-programming relaxation and dual potentials $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ satisfy <strong>strong duality</strong>:</p>
+<p><strong>(4) Combinatorial Assignment, Strong Duality, and Full $3\times 3$ Hungarian Hand Walkthrough</strong></p>
+<p>In multi-speaker PIT training (<a href="08_speech-separation.html#sec-8-1">Chapter 8 §8.1</a>), DER evaluation (<a href="15_target-extraction-diarization.html#sec-15-4">Chapter 15 §15.4</a>), and GNN track association (<a href="09_source-tracking.html#sec-9-3">Chapter 9 §9.3</a>), given a $K\times K$ cost matrix $\mathbf C = [C_{ij}]$ (1-based indices $1 \le i, j \le K$; subtract $1$ for Python 0-based arrays), we seek the minimum-cost bijection $\pi \in \mathcal S_K$ among all $K!$ permutations. Its linear-programming relaxation and dual potentials $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ obey <strong>strong duality</strong>:</p>
 <p id="eq-18-15" class="equation-anchor">$$\begin{aligned}
 &\min_{\pi \in \mathcal S_K}\sum_{i=1}^K C_{i,\pi(i)}\\
 &\quad = \max_{\vec u, \vec v \in \mathbb{R}^K}\left(\sum_{i=1}^K u_i + \sum_{j=1}^K v_j\right)\\
 &\quad\text{s.t.}\quad u_i + v_j \le C_{ij}\quad(\forall\,i, j).
 \end{aligned}\tag{18-15}$$</p>
-<p>Why do dual potentials certify global optimality? For any dual pair with non-negative reduced costs $\tilde C_{ij} = C_{ij} - u_i - v_j \ge 0$, every permutation satisfies $\sum_i C_{i,\pi(i)} = \sum_i u_i + \sum_j v_j + \sum_i \tilde C_{i,\pi(i)} \ge \sum_i u_i + \sum_j v_j$. Selecting $K$ independent edges that all sit on <strong>zero reduced costs</strong> ($\tilde C_{i,\pi(i)} = 0$) closes the duality gap to zero, rigorously certifying global optimality.</p>
-<p>The <strong>Hungarian (Kuhn–Munkres) algorithm</strong> alternates two operations: <strong>row/column reduction</strong> (subtracting row minima into $u_i$, then column minima into $v_j$) and <strong>zero-edge covering/augmentation</strong> (if $K$ independent zeros exist, stop; otherwise cover all zeros with the minimum number of lines, pick the smallest uncovered entry $\delta > 0$, add $\delta$ to uncovered rows $u_i$, and subtract $\delta$ from covered columns $v_j$ to create new zeros). It terminates in at most $O(K^3)$ operations.</p>
-<p>Check a $2\times 2$ greedy counterexample: on cost matrix $\mathbf C$ below, greedy selection grabs $C_{11} = 1$ and gets trapped with $C_{22} = 8$ (cost $9$), whereas Hungarian reduction sets $\vec u = [1, 2]^\top$ and $\vec v = [0, 1]^\top$, yielding reduced matrix $\tilde{\mathbf C}$:</p>
-<p>$$\mathbf C = \begin{bmatrix}1 & 2\\ 2 & 8\end{bmatrix},\qquad
-\tilde{\mathbf C} = \begin{bmatrix}0 & 0\\ 0 & 5\end{bmatrix}.$$</p>
-<p>Dual feasibility $u_i + v_j \le C_{ij}$ holds on all four entries ($1+0 \le 1$, $1+1 \le 2$, $2+0 \le 2$, $2+1 \le 8$), and selecting the zero-cost edges $(1\mapsto 2,\ 2\mapsto 1)$ gives total cost $2 + 2 = 4 = (1+2)+(0+1)$ (exercise <a href="00_math-foundations.html#e00-15">E00-15</a> works a full $3\times 3$ dual certificate).</p>
+<p>Why do dual potentials certify global optimality? For any dual pair with non-negative reduced costs $\tilde C_{ij} = C_{ij} - u_i - v_j \ge 0$, every permutation satisfies $\sum_i C_{i,\pi(i)} = \sum_i u_i + \sum_j v_j + \sum_i \tilde C_{i,\pi(i)} \ge \sum_i u_i + \sum_j v_j$. Selecting $K$ independent edges that all sit on <strong>zero reduced costs</strong> ($\tilde C_{i,\pi(i)} = 0$) closes the duality gap to zero, proving global optimality.</p>
+<p>The <strong>Hungarian (Kuhn–Munkres) algorithm</strong> terminates in at most $O(K^3)$ operations. Work through all four stages (row reduction → column reduction → minimum line cover → $\delta$-augmentation) on a $3\times 3$ cost matrix:</p>
+<p>$$\mathbf C = \begin{bmatrix}2 & 4 & 7\\ 3 & 9 & 8\\ 8 & 4 & 5\end{bmatrix}.$$</p>
+<p>A greedy pass grabs $C_{11} = 2$, then $C_{32} = 4$, and gets stuck with $C_{23} = 8$ (total cost $14$). The Hungarian algorithm solves it cleanly in four steps:</p>
+<ol>
+<li><strong>Row reduction</strong>: Subtract each row minimum $\vec u^{(0)} = [2, 3, 4]^\top$ to obtain $\tilde{\mathbf C}^{(1)}$.</li>
+<li><strong>Column reduction</strong>: Subtract each column minimum $\vec v^{(0)} = [0, 0, 1]^\top$ to obtain $\tilde{\mathbf C}^{(2)}$:</li>
+</ol>
+<p>$$\tilde{\mathbf C}^{(1)} = \begin{bmatrix}0 & 2 & 5\\ 0 & 6 & 5\\ 4 & 0 & 1\end{bmatrix}
+   \;\longrightarrow\;
+   \tilde{\mathbf C}^{(2)} = \begin{bmatrix}0 & 2 & 4\\ 0 & 6 & 4\\ 4 & 0 & 0\end{bmatrix}.$$</p>
+<ol start="3">
+<li><strong>Minimum line cover</strong>: Zeros sit at $(1,1), (2,1), (3,2), (3,3)$. Because rows $1$ and $2$ both share column $1$, only $2$ independent zeros exist; just <strong>2 lines</strong> (Column 1 and Row 3, $\lt  3$) cover all zeros, so augmentation is needed.</li>
+<li><strong>Dual shift by $\delta$ and augmentation</strong>: The smallest uncovered entry inside rows $\{1, 2\}$, columns $\{2, 3\}$ is $\delta = 2$ at $(1, 2)$. Adding $\delta = 2$ to uncovered rows $u_1, u_2$ and subtracting $2$ from covered column $v_1$ gives $\vec u = [4, 5, 4]^\top$ and $\vec v = [-2, 0, 1]^\top$ (equivalently, subtract $2$ from uncovered entries and add $2$ at intersection $(3, 1)$):</li>
+</ol>
+<p>$$\tilde{\mathbf C}^{(3)} = \mathbf C - \bigl(\vec u\vec 1^\top + \vec 1\vec v^\top\bigr)
+   = \begin{bmatrix}0 & 0 & 2\\ 0 & 4 & 2\\ 6 & 0 & 0\end{bmatrix} \ge \mathbf 0.$$</p>
+<p>The new zero at $(1, 2)$ unlocks $3$ independent zeros $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$ with primal cost $4 + 3 + 5 = 12$ and dual sum $(4+5+4) + (-2+0+1) = 12$ (zero duality gap, saving $2$ over greedy; see <a href="00_math-foundations.html#e00-15">E00-15</a> for an independent $3\times 3$ certificate).</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig180_is_div_heavy_tail_hungarian.png"><img alt="Figure 180 Advanced statistics and assignment overview: divergences, heavy tails, nonlinear filtering, and Hungarian matching" src="../figures_en/fig180_is_div_heavy_tail_hungarian.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>When reading Figure 180, match each panel to one core statistical tool in this section:</p>
+<ul>
+<li><strong>Panel (a) L2 vs. KL vs. Itakura–Saito divergence</strong>: Against estimated power $\hat v$ (true $v = 1$), IS divergence rises steeply for under-estimation ($\hat v \lt  1$), protecting weak high-frequency speech bins that Euclidean distance neglects.</li>
+<li><strong>Panel (b) Gaussian vs. heavy-tailed speech</strong>: At unit variance $\sigma^2 = 1$, Laplace ($\beta = 1$) and super-Gaussian GGD ($\beta = 0.65$) exhibit sharper zero peaks and heavier tails than Gaussian ($\beta = 2$), breaking rotational ambiguity in ICA/AuxIVA.</li>
+<li><strong>Panel (c) Nonlinear propagation (EKF / UKF / PF)</strong>: On a polar-to-Cartesian crescent cloud, the EKF linearized ellipse drifts off-center, the UKF sigma-point ellipse better tracks mean and spread, and PF particles capture the full curved posterior.</li>
+<li><strong>Panel (d) $3\times 3$ Hungarian optimal assignment</strong>: Green boxes highlight the optimal mapping $(1\mapsto 2,\ 2\mapsto 1,\ 3\mapsto 3)$ with cost $2+2+3 = 7$, while dashed red boxes show the greedy trap grabbing $C_{11} = 1$ and paying $C_{22} = 8$ (cost $12$).</li>
+</ul>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-5-4">18.5.4 Statistical Confidence Intervals, Mahalanobis $\chi^2$ Gating, and Multiple-Testing Correction</h3>
+<p><strong>(5) Statistical Gating, Confidence Bounds, and Graph / Distributed Convergence Tools</strong></p>
 <p>Outlier rejection in tracking (<a href="09_source-tracking.html#sec-9-2">Chapter 9 §9.2</a>) and system-level acceptance testing (<a href="11_selection-guide.html#sec-11-5">Chapter 11 §11.5</a>) require more than single point estimates; four statistical tools provide rigorous bounds:</p>
 <ol>
 <li><strong>Mahalanobis distance and $\chi^2_m$ gating (NIS)</strong>: Whitening a Kalman innovation $\vec\nu_t \sim \mathcal N(\vec 0, \mathbf S_t)$ ($\vec\nu_t \in \mathbb{R}^m$) via $\tilde{\vec\nu}_t = \mathbf S_t^{-1/2}\vec\nu_t \sim \mathcal N(\vec 0, \mathbf I_m)$ (<a href="00_math-foundations.html#sec-0-2-5">Chapter 0 §0.2.5</a>) turns its squared norm into the <strong>squared Mahalanobis distance</strong> (Normalized Innovation Squared, NIS) $d_t^2 = \vec\nu_t^\top\mathbf S_t^{-1}\vec\nu_t = \sum_{i=1}^m \tilde\nu_{t,i}^2$, which follows a <strong>chi-squared $\chi^2_m$</strong> distribution. Setting a $95\%$ gate ($3.84$ for $m = 1$, $5.99$ for $m = 2$, $7.81$ for $m = 3$) rejects observations with $d_t^2 > \gamma_G$; note that even under a perfectly calibrated model, a $95\%$ gate still rejects roughly $5\%$ of valid observations.</li>
@@ -1172,6 +1270,11 @@ P\!\left(\bigcup_{i=1}^K E_i\right) &\le \sum_{i=1}^K P(E_i),\\
 p_{\mathrm{Wilson}} &= \frac{1}{1 + z^2/n}\Biggl(\hat p + \frac{z^2}{2n}\\
 &\quad \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}\Biggr).
 \end{aligned}\tag{18-16}$$</p>
+<p>Wireless distributed arrays (<a href="13_distributed-enhancement.html#sec-13-10">Chapter 13 §13.10–§13.11</a>) pair these tools with two <strong>graph-theoretic and iterative-convergence criteria</strong>:</p>
+<ul>
+<li><strong>Spanning trees and acyclic aggregation</strong>: Pruning a connected $U$-node communication graph $\mathcal G = (\mathcal V, \mathcal E)$ to an acyclic <strong>spanning tree</strong> ($U - 1$ edges) guarantees a unique path between every node pair. Summing compressed signals along tree subbranches (TI-DANSE) prevents loop echo and double-counting.</li>
+<li><strong>Spectral radius and damped relaxation</strong>: A linear error recursion $\vec e^{(t+1)} = \mathbf M\vec e^{(t)}$ converges to zero from any initial point if and only if its <strong>spectral radius</strong> obeys $\rho(\mathbf M) \triangleq \max_i\lvert\lambda_i(\mathbf M)\rvert \lt  1$. On the positive-definite matrix $\mathbf A = \begin{bmatrix}1 & 0.6 & 0.6\\ 0.6 & 1 & 0.6\\ 0.6 & 0.6 & 1\end{bmatrix}$ (eigenvalues $2.2, 0.4, 0.4 > 0$), undamped simultaneous Jacobi $\mathbf M_{\mathrm J} = \mathbf I - \mathbf A$ has eigenvalues $-1.2, 0.6, 0.6$ ($\rho = 1.2 > 1$, diverging), whereas damped relaxation $\mathbf M_{\mathrm{damp}} = 0.5\mathbf I + 0.5\mathbf M_{\mathrm J}$ pulls eigenvalues to $-0.1, 0.8, 0.8$ ($\rho = 0.8 \lt  1$, converging)—explaining why simultaneous DANSE needs relaxation damping or sequential block updates.</li>
+</ul>
 <hr />
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-18-6">18.6 Special Functions, Rigid-Sphere Boundaries, and Spherical Harmonics</h2>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-18-6-1">18.6.1 Cylindrical Bessel Functions $J_n(x)$, 2D Ring Diffuse Coherence, and Jacobi–Anger Expansion</h3>
@@ -1212,6 +1315,10 @@ h_0^{(2)}(\kappa r)\,e^{+\mathrm{j}\omega t}
 &= \frac{\mathrm{j}}{\kappa r}\,e^{+\mathrm{j}(\omega t - \kappa r)},
 \end{aligned}$$</p>
 <p>whose constant-phase spheres $\omega t - \kappa r = \text{const}$ expand outward at $r = c t$ while amplitude decays as $1/r$.</p>
+<blockquote>
+<p><strong>Convention Warning: Time Factor $e^{+\mathrm{j}\omega t}$ and Spherical Hankel Kind</strong></p>
+<p>Array signal processing texts (including this book, Rafaely 2019, and Williams 1999) use the engineering time factor <strong>$e^{+\mathrm{j}\omega t}$</strong>, so an outgoing phase $e^{+\mathrm{j}(\omega t - \kappa r)}$ requires the <strong>spherical Hankel function of the second kind</strong> $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ and incident plane-wave factor $e^{+\mathrm{j}\kappa\vec u_s^\top\vec r}$. Physics and classical acoustics references (such as Morse &amp; Ingard and some Ambisonics papers) instead use <strong>$e^{-\mathrm{j}\omega t}$</strong>, where outgoing waves use the <strong>first kind</strong> $h_l^{(1)}(\kappa r) = j_l(\kappa r) + \mathrm{j}y_l(\kappa r)$ and plane waves carry $e^{-\mathrm{j}\kappa\vec u_s^\top\vec r}$. The two conventions are complex conjugates; plugging $h_l^{(1)}$ into an $e^{+\mathrm{j}\omega t}$ derivation turns scattered outgoing waves into unphysical incoming waves and flips radial equalization phase.</p>
+</blockquote>
 <p><strong>Spherical Bessel Wronskian Identity and Physical Intuition for Rigid-Sphere Null Elimination</strong></p>
 <p>On an open sphere, a radial null suppresses one spherical harmonic mode. Consider a unit-amplitude plane wave. Its pressure magnitude is $1$ at every point on the sphere. At $\kappa R=\pi$ its spherical average vanishes because $j_0(\pi)=0$, while its first-order radial factor is still $j_1(\pi)=1/\pi$. On a rigid sphere, the scattered field must enforce zero normal particle velocity at the surface. The following calculation shows that the resulting radial response of each mode has no exact zero at positive real frequencies. Inverting a small response can still amplify measurement noise.</p>
 <p>Now prove this rigorously via the Wronskian. Differentiating $j_0(x)$ and $y_0(x)$ by the quotient rule gives $j_0'(x) = \frac{x\cos x - \sin x}{x^2}$ and $y_0'(x) = \frac{x\sin x + \cos x}{x^2}$, confirming the zeroth-order Wronskian:</p>
@@ -1310,6 +1417,17 @@ Y_l^m(\vartheta, \alpha)
 &\quad = \frac{3}{4\pi}P_1(\vec u_1^\top\vec u_2).
 \end{aligned}$$</p>
 <p>Because the result depends solely on the cosine of the inter-direction angle and is rotation-invariant, applying real per-order modal weights in the SH domain synthesizes an axisymmetric beam steerable toward any 3D direction (such as <code>max-rE</code> decoding in <a href="14_spatial-wearable-arrays.html#sec-14-4">Chapter 14 §14.4</a> and <a href="14_spatial-wearable-arrays.html#e14-14">E14-14</a>).</p>
+<p><strong>Two-Step Bridge: 3D Spherical Jacobi–Anger Plane-Wave Expansion</strong></p>
+<p>Combining Legendre orthogonality with Eq. (18-21) directly establishes the open-sphere modal factor $b_l^{\mathrm{open}}(\kappa r) = 4\pi\mathrm{j}^l j_l(\kappa r)$ used in §18.6.2. Let $\vec u_s$ (angle $\Omega_s$) be the arrival direction and $\vec r = r\vec u_r$ (angle $\Omega_r$) the observation point, with $\cos\gamma = \vec u_s^\top\vec u_r$:</p>
+<ol>
+<li><strong>Expand the plane wave in Legendre polynomials</strong>: Projecting $e^{\mathrm{j}\kappa r x}$ ($x = \cos\gamma \in [-1, 1]$) onto $P_l(x)$ with normalization $\frac{2l+1}{2}$ and the integral identity $\frac{1}{2}\int_{-1}^{1} e^{\mathrm{j}z x}P_l(x)\,\mathrm{d}x = \mathrm{j}^l j_l(z)$ (direct integration at $l = 0$ gives $\frac{\sin z}{z} = j_0(z)$; integration by parts at $l = 1$ gives $\mathrm{j}(\frac{\sin z}{z^2} - \frac{\cos z}{z}) = \mathrm{j}j_1(z)$) yields Rayleigh's expansion $e^{\mathrm{j}\kappa r\cos\gamma} = \sum_{l=0}^{\infty}(2l+1)\,\mathrm{j}^l j_l(\kappa r)\,P_l(\cos\gamma)$.</li>
+<li><strong>Substitute the addition theorem (Eq. (18-21))</strong>: Replacing $(2l+1)P_l(\vec u_r^\top\vec u_s) = 4\pi\sum_{m=-l}^{l} Y_l^m(\Omega_r)\bigl(Y_l^m(\Omega_s)\bigr)^*$ produces the <strong>3D spherical Jacobi–Anger expansion</strong>:</li>
+</ol>
+<p>$$\begin{aligned}
+e^{\mathrm{j}\kappa\vec u_s^\top\vec r}
+&= \sum_{l=0}^{\infty}(2l+1)\,\mathrm{j}^l\,j_l(\kappa r)\,P_l\bigl(\vec u_r^\top\vec u_s\bigr)\\
+&= \sum_{l=0}^{\infty}\sum_{m=-l}^{l}\underbrace{4\pi\mathrm{j}^l\,j_l(\kappa r)}_{b_l^{\mathrm{open}}(\kappa r)}\,Y_l^m(\Omega_r)\bigl(Y_l^m(\Omega_s)\bigr)^*.
+\end{aligned}$$</p>
 <p><strong>Real Spherical Harmonics and Ambisonics Standards (ACN / SN3D / N3D, <a href="14_spatial-wearable-arrays.html#sec-14-2">Chapter 14 §14.2</a>)</strong></p>
 <p>Spatial-audio pipelines recombine $Y_l^{\pm m}$ into real-valued spherical harmonics ordered by $\mathrm{ACN} = l^2 + l + m$ (Nachbar et al. 2011; Zotter &amp; Frank 2019). Watch three interoperability conventions:</p>
 <ol>
@@ -1373,16 +1491,72 @@ Y_l^m(\vartheta, \alpha)
 <li><strong>Panel (a) Low-order real spherical harmonic directivity slices ($l = 0, 1, 2$)</strong>: In-phase positive blue lobes ($+$) and inverted-phase red lobes ($-$) visualize the omnidirectional $W$, orthogonal first-order dipoles $X, Y, Z$, and second-order quadrupole $Y_2^0$ behind Eq. (18-21) and Ambisonics encoding.</li>
 <li><strong>Panel (b) Open-sphere Bessel nulls vs. rigid-sphere zero-free protection</strong>: Against dimensionless frequency $\kappa R = 2\pi fR/c$, the open-sphere zeroth mode $j_0(\kappa R)$ (solid blue) crosses zero right at $\kappa R = \pi$ (open circle blind spot), and $j_1, j_2$ also vanish periodically; meanwhile the rigid-sphere normalized amplitude $\lvert b_0^{\mathrm{rigid}}\rvert/(4\pi)$ (bold maroon), protected by the Wronskian identity Eq. (18-20), stays near $0.30$ at $\kappa R = \pi$ (exact $3.8116/(4\pi) \approx 0.3033$) and remains smoothly nonzero across the entire axis.</li>
 </ul>
+<p><strong>Two-Way Companion Exercise Index (Chapter 0 <code>[★★★ Specialized]</code> Problems)</strong></p>
+<p>Each major toolkit in this appendix pairs one-to-one with a <code>[★★★ Specialized]</code> pure-NumPy exercise in <a href="00_math-foundations.html#sec-0-6-3">Chapter 0 §0.6.3</a> so readers can verify every derivation numerically:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Chapter 0 Exercise / Core Numerical Verification)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Chapter 0 Exercise</th>
+<th scope="col">Core Numerical Verification</th>
+<th scope="col">Matching Appendix C Section</th>
+<th scope="col">Supported Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="00_math-foundations.html#e00-02">E00-02</a></td>
+<td>$\mathrm{SO}(3)$ non-commutativity, passive transpose inverse, and rigid-body mapping</td>
+<td><a href="#sec-18-1-2">§18.1.2</a>–<a href="#sec-18-1-3">§18.1.3</a></td>
+<td>Chapter 9 §9.4, Chapter 14 §14.3</td>
+</tr>
+<tr>
+<td><a href="00_math-foundations.html#e00-10">E00-10</a></td>
+<td>Column-major $\operatorname{vec}(\mathbf A\mathbf X\mathbf B)$, Kronecker spectral laws, and Khatri–Rao coarray</td>
+<td><a href="#sec-18-3-3">§18.3.3</a> (Fig. 179a)</td>
+<td>Chapter 3 §3.3, Chapter 12 §12.7</td>
+</tr>
+<tr>
+<td><a href="00_math-foundations.html#e00-12">E00-12</a></td>
+<td>NNLS KKT complementary slackness and smooth-$\ell_1$ MM/IRLS monotonic descent</td>
+<td><a href="#sec-18-4-2">§18.4.2</a>, <a href="#sec-18-4-4">§18.4.4</a> (Figs. 121, 122)</td>
+<td>Chapter 7 §7.2, Chapter 12 §12.5</td>
+</tr>
+<tr>
+<td><a href="00_math-foundations.html#e00-15">E00-15</a></td>
+<td>$3\times 3$ permutation-invariant cost, greedy trap, and Hungarian dual certificate</td>
+<td><a href="#sec-18-5-3">§18.5.3</a> (Fig. 180d)</td>
+<td>Chapter 8 §8.1, Chapter 9 §9.3, Chapter 15 §15.4</td>
+</tr>
+<tr>
+<td><a href="00_math-foundations.html#e00-16">E00-16</a></td>
+<td>Cylindrical/spherical Bessel recurrence, Legendre orthogonality, and SH addition theorem</td>
+<td><a href="#sec-18-6-1">§18.6.1</a>–<a href="#sec-18-6-3">§18.6.3</a> (Fig. 89)</td>
+<td>Chapter 5 §5.8, Chapter 14 §14.2</td>
+</tr>
+</tbody>
+</table></div>
 <p>With these tools in place, the monograph's complete mathematical toolbox—from elementary 3D geometry to spherical special functions, and from complex linear algebra to convex optimization and statistical inference—is now at hand. When studying the extended special topics in Chapters 12–15 or deriving production array algorithms, cross-check this appendix alongside the <a href="00_math-foundations.html#sec-0-6-1">Chapter 0 §0.6.1 Mathematical Dependency Map</a>, the <a href="00_math-foundations.html#sec-0-6-3">Chapter 0 §0.6.3 Sixteen Runnable Exercises</a>, and the <a href="16_appendix-symbols-math.html">Appendix A Master Symbol Table</a> as needed.</p>
 <hr />
 <blockquote>
-<p>📄 Chapter info: 5 figures | <a href="index.html">Back to Overview</a></p>
+<p>📄 Chapter info: 7 figures | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="17_appendix-guide.html">← Previous Chapter</a></span><span><a href="index.html">Back to Home →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
-</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-18-1">18.1 Multi-Frame 3D Coordinates, SO(3) Rigid Rotations, and Unit Quaternions</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-1-1">18.1.1 Four-Frame Spatial Coordinate Bridge</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-1-2">18.1.2 SO(3) Rotation Matrices and Gimbal Lock</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-1-3">18.1.3 Unit Quaternions, Rodrigues Formula, and SLERP Interpolation</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-18-2">18.2 Z-Domain Stability, Bézout Coprime Inversion, and Polyphase Filterbanks</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-2-1">18.2.1 Unilateral Z-Transform, Unit-Circle Poles/Zeros, and Minimum-Phase Criterion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-2-2">18.2.2 Multichannel Bézout Coprimeness Identity</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-2-3">18.2.3 Fractional Delay Ideal sinc Kernel and Two-Point Linear Interpolation Roll-Off</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-2-4">18.2.4 Multirate Polyphase Decomposition and the Noble Identities</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-18-3">18.3 Advanced Matrix Tools: Low-Rank Truncation, Block Schur Complements, and Tensor Products</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-3-1">18.3.1 Best Low-Rank Approximation (Eckart–Young–Mirsky), TLS, and Subspace Perturbation Bounds</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-3-2">18.3.2 Block LDU Factorization, Schur Complement Inversion, and Sylvester&#x27;s Identity</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-3-3">18.3.3 Column-Major Vectorization, Kronecker, Hadamard, and Khatri–Rao Products</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-18-4">18.4 Matrix Complex Calculus, Convex Optimization (KKT/SOCP/MagLS/SDP), and MM Surrogates</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-4-1">18.4.1 Matrix Wirtinger Derivatives, Log-Determinants, and Burg Matrix Divergence</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-4-2">18.4.2 Convex Sets, Jensen&#x27;s Inequality, SOCP, and NNLS KKT Conditions</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-4-3">18.4.3 Alternating Projections (MagLS), $\ell_1$ Soft-Thresholding, and Semidefinite Programming (SDP)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-4-4">18.4.4 Majorization–Minimization (MM) and IRLS for Smooth $\ell_1$</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-18-5">18.5 Advanced Statistical Inference: EM/IS-NMF, Non-Gaussian Models, Particle Filtering, and Assignment</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-5-1">18.5.1 EM Algorithm, ELBO, KL / Itakura–Saito Divergences, and IS-NMF</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-5-2">18.5.2 Non-Gaussian Acoustic Priors, Discrete Markov Chains, and Particle Filtering (PF / PHD)</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-5-3">18.5.3 Permutation-Invariant Hungarian Optimal Assignment</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-5-4">18.5.4 Statistical Confidence Intervals, Mahalanobis $\chi^2$ Gating, and Multiple-Testing Correction</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-18-6">18.6 Special Functions, Rigid-Sphere Boundaries, and Spherical Harmonics</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-6-1">18.6.1 Cylindrical Bessel Functions $J_n(x)$, 2D Ring Diffuse Coherence, and Jacobi–Anger Expansion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-6-2">18.6.2 Helmholtz Equation, Spherical Bessel/Hankel Functions, and Rigid-Sphere Null Elimination</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-18-6-3">18.6.3 Legendre Polynomials, Real/Complex Spherical Harmonics, and Gauss–Legendre Quadrature</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["eq-18-1","eq-18-1"],["eq-18-10","eq-18-10"],["eq-18-11","eq-18-11"],["eq-18-12","eq-18-12"],["eq-18-13","eq-18-13"],["eq-18-14","eq-18-14"],["eq-18-15","eq-18-15"],["eq-18-16","eq-18-16"],["eq-18-17","eq-18-17"],["eq-18-18","eq-18-18"],["eq-18-19","eq-18-19"],["eq-18-2","eq-18-2"],["eq-18-20","eq-18-20"],["eq-18-21","eq-18-21"],["eq-18-3","eq-18-3"],["eq-18-4","eq-18-4"],["eq-18-5","eq-18-5"],["eq-18-6","eq-18-6"],["eq-18-7","eq-18-7"],["eq-18-8","eq-18-8"],["eq-18-9","eq-18-9"],["sec-18-1","sec-18-1"],["sec-18-1-1","sec-18-1-1"],["sec-18-1-2","sec-18-1-2"],["sec-18-1-3","sec-18-1-3"],["sec-18-2","sec-18-2"],["sec-18-2-1","sec-18-2-1"],["sec-18-2-2","sec-18-2-2"],["sec-18-2-3","sec-18-2-3"],["sec-18-2-4","sec-18-2-4"],["sec-18-3","sec-18-3"],["sec-18-3-1","sec-18-3-1"],["sec-18-3-2","sec-18-3-2"],["sec-18-3-3","sec-18-3-3"],["sec-18-4","sec-18-4"],["sec-18-4-1","sec-18-4-1"],["sec-18-4-2","sec-18-4-2"],["sec-18-4-3","sec-18-4-3"],["sec-18-4-4","sec-18-4-4"],["sec-18-5","sec-18-5"],["sec-18-5-1","sec-18-5-1"],["sec-18-5-2","sec-18-5-2"],["sec-18-5-3","sec-18-5-3"],["sec-18-5-4","sec-18-5-4"],["sec-18-6","sec-18-6"],["sec-18-6-1","sec-18-6-1"],["sec-18-6-2","sec-18-6-2"],["sec-18-6-3","sec-18-6-3"],["sec-u-b25017209c","sec-u-a7a1c8b80d"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -1589,4 +1763,9 @@ Y_l^m(\vartheta, \alpha)
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_en.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

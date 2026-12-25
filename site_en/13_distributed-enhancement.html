@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="13_distributed-enhancement" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 13 · Distributed Wireless Microphone Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="e2fde5afd643"><style>
+<meta name="source-digest" content="de9477be0c0d"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -47,9 +47,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -72,7 +75,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -86,13 +88,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -149,7 +152,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -190,18 +193,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -236,7 +240,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -274,6 +278,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -308,12 +317,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 13 · Distributed Wireless Microphone Arrays</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/13_distributed-enhancement.html" data-lang-peer="../site/13_distributed-enhancement.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="13_distributed-enhancement" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 13 · Distributed Wireless Microphone Arrays</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/13_distributed-enhancement.html" data-lang-peer="../site/13_distributed-enhancement.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -361,19 +369,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-3caf917af6">Exact Hand Calculation of Three Round-Robin Updates</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-805f05fab9">Stale Receiving Weights Temporarily Inflate Error</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-10">13.10 Convergence Guarantees Across Sequential, Simultaneous, Relaxed, and Asynchronous Updates</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a4b8963cb6">Sequential Convergence Under Exact Stationary Statistics</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a4b8963cb6">Sequential Convergence Under Exact Stationary Statistics [★★★ Specialized]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-59ada50761">Simultaneous Updates Change Peer Inputs Underneath Each Solve</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-5ef04cce8e">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-5ef04cce8e">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks [★★★ Specialized]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-11">13.11 Multiple Targets and Network Topologies: Broadcast Dimension Governs Retained Directions</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-2af1be99cb">Two Targets Cannot Be Verified Through a Single Weight Vector</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-f0a5664717">Full Meshes, Trees, and In-Network Sums Are Distinct Implementations</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-12">13.12 GEVD and Recent Extensions: Which Step Each Method Modifies</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-eebb68cb7e">A Two-Channel Hand-Calculable GEVD Example</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-6eb50e1f71">Preconditions and Engineering Boundaries of Recent Extensions</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-feca4ecf5f">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-ce92d53417">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-feca4ecf5f">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers [★★★ Specialized]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-ce92d53417">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model [★★★ Specialized]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-13">13.13 Finite WOLA: Covariance Update, Broadcast Update, and Waveform Activation Span Three Distinct Instants</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-e371ad9438">From Single-Bin Models to Bounded Time-Domain Waveforms</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-9d4cfd2ba6">Transform Old Statistics into New Coordinates Whenever Broadcast Versions Switch</a></li>
@@ -417,7 +425,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <div class="chap"><a href="17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
 <div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="13_distributed-enhancement.html#sec-u-85a673abdc">Chapter 13: Distributed Microphone Collaborative Enhancement</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-1">13.1 Why Multiple Nodes Exchange Sound</a></li>
@@ -449,19 +457,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-3caf917af6">Exact Hand Calculation of Three Round-Robin Updates</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-805f05fab9">Stale Receiving Weights Temporarily Inflate Error</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-10">13.10 Convergence Guarantees Across Sequential, Simultaneous, Relaxed, and Asynchronous Updates</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a4b8963cb6">Sequential Convergence Under Exact Stationary Statistics</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-a4b8963cb6">Sequential Convergence Under Exact Stationary Statistics [★★★ Specialized]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-59ada50761">Simultaneous Updates Change Peer Inputs Underneath Each Solve</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-5ef04cce8e">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-5ef04cce8e">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem [★★ Advanced]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks [★★★ Specialized]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-11">13.11 Multiple Targets and Network Topologies: Broadcast Dimension Governs Retained Directions</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-2af1be99cb">Two Targets Cannot Be Verified Through a Single Weight Vector</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-f0a5664717">Full Meshes, Trees, and In-Network Sums Are Distinct Implementations</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-12">13.12 GEVD and Recent Extensions: Which Step Each Method Modifies</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-eebb68cb7e">A Two-Channel Hand-Calculable GEVD Example</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-6eb50e1f71">Preconditions and Engineering Boundaries of Recent Extensions</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-feca4ecf5f">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers</a></li>
-<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-ce92d53417">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-feca4ecf5f">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers [★★★ Specialized]</a></li>
+<li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-ce92d53417">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model [★★★ Specialized]</a></li>
 <li><a href="13_distributed-enhancement.html#sec-13-13">13.13 Finite WOLA: Covariance Update, Broadcast Update, and Waveform Activation Span Three Distinct Instants</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-e371ad9438">From Single-Bin Models to Bounded Time-Domain Waveforms</a></li>
 <li>&nbsp;&nbsp;<a href="13_distributed-enhancement.html#sec-u-9d4cfd2ba6">Transform Old Statistics into New Coordinates Whenever Broadcast Versions Switch</a></li>
@@ -504,6 +512,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0d79586b40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-232577b03e" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-85a673abdc">Chapter 13: Distributed Microphone Collaborative Enhancement</h1>
+<blockquote>
+<p><strong>Dual-Track Reading Guide</strong>: Unmarked subsections form the core track—walking from centralized MWF and lossless compression through white/correlated benchmarks, sequential DANSE, and clock/packet-loss deployment. Subsections marked <code>[★★ Advanced]</code> or <code>[★★★ Specialized]</code> house the sequential block-matrix proof, basis alignment and sparse-asynchronous counterexample, whitened GEVD, the unified DASF framework, and TI-dMWF; skip them on a first pass and return on demand.</p>
+</blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-1">13.1 Why Multiple Nodes Exchange Sound</h2>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bb6beac295" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-90709411f3">Define the Collaborative Output Objective First</h3>
 <p>Picture two smart pickup devices on a long conference table, each carrying two microphones: Device 1 sits beside the presenter, while Device 2 sits near an air-conditioning diffuser or projector fan. From a signal-processing viewpoint, a remote device provides two distinct forms of collaborative value.</p>
@@ -638,7 +649,8 @@ J_u(\vec w)&=\mathbb{E}\big[|d_u-\vec w^H\vec x|^2\big]\\
 +\vec w^H\mathbf R_{xx}\vec w.
 \end{aligned}\tag{13-3}$$</p>
 <p>The conjugate scalars $\vec w^H\vec r_{xd_u}$ and $\vec r_{xd_u}^H\vec w$ sum to $2\operatorname{Re}(\vec w^H\vec r_{xd_u})$. Whether $\vec w$ is globally optimal, partially converged, or transiently stale after a peer updates its broadcast, substituting the actually applied global weight into Eq. (13-3) always gives exact true MSE.</p>
-<p>When $\mathbf R_{xx} \succ 0$ is strictly positive definite, taking the Wirtinger gradient with respect to $\vec w^*$ (<a href="00_math-foundations.html#sec-0-4-1">Chapter 0, §0.4.1</a>; <a href="16_appendix-symbols-math.html#sec-16-3">Appendix A, §16.3</a>) yields $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$. Setting it to zero produces the unique centralized Wiener–Hopf normal equations, optimal weight $\vec w_u^\star$, and centralized MMSE floor $J_u^\star$:</p>
+<p>Start with a 1D real scalar parabola: for a single channel $x$ with variance $R > 0$ and cross-correlation $r$, $J(w) = \phi_d - 2rw + Rw^2$ opens upward with derivative $J'(w) = 2Rw - 2r = 0$, giving vertex $w^\star = r / R$ and floor $J^\star = \phi_d - r^2 / R$.</p>
+<p>Lifting to complex $M$ dimensions when $\mathbf R_{xx} \succ 0$ is strictly positive definite, taking the Wirtinger gradient with respect to $\vec w^*$ (<a href="00_math-foundations.html#sec-0-4-1">Chapter 0, §0.4.1</a>; <a href="16_appendix-symbols-math.html#sec-16-3">Appendix A, §16.3</a>) yields $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$. Setting it to zero produces the unique centralized Wiener–Hopf normal equations, optimal weight $\vec w_u^\star$, and centralized MMSE floor $J_u^\star$:</p>
 <p id="eq-13-4" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}\vec w_u^\star&=\vec r_{xd_u},\qquad
 \vec w_u^\star=\mathbf R_{xx}^{-1}\vec r_{xd_u},\\
@@ -708,7 +720,30 @@ L_u=M_u+(U-1)Q,\\
 \tilde{\vec x}_u=\mathbf T_u^H\vec x,\qquad
 \mathbf T_u\in\mathbb{C}^{M\times L_u}.
 \end{gathered}\tag{13-7}$$</p>
-<p>Matrix $\mathbf T_u$ places identity $\mathbf I_{M_u}$ in node $u$'s row block across its first $M_u$ columns, places each remote node $v$'s matrix $\mathbf F_v$ in row block $v$ across the remaining $(U - 1)Q$ columns, and sets all other blocks to zero. Note that $\mathbf T_u^H\vec x$ reduces $M$ global channels to $L_u$ local inputs rather than reconstructing individual remote waveforms.</p>
+<p>Matrix $\mathbf T_u$ places identity $\mathbf I_{M_u}$ in node $u$'s row block across its first $M_u$ columns, places each remote node $v$'s matrix $\mathbf F_v$ in row block $v$ across the remaining $(U - 1)Q$ columns, and sets all other blocks to zero. On a two-node network, Node 1's projection is the compact $2 \times 2$ block template:</p>
+<p>$$\mathbf T_1 =
+\begin{bmatrix}
+\mathbf I_{M_1} & \mathbf 0 \\
+\mathbf 0 & \mathbf F_2
+\end{bmatrix}
+\in\mathbb{C}^{(M_1+M_2)\times(M_1+Q)},
+\qquad
+\mathbf T_1^H\vec x =
+\begin{bmatrix}
+\vec x_1 \\
+\mathbf F_2^H\vec x_2
+\end{bmatrix}
+=\begin{bmatrix}
+\vec x_1 \\
+\vec z_2
+\end{bmatrix}.$$</p>
+<p>Note that $\mathbf T_u^H\vec x$ reduces $M$ global channels to $L_u$ local inputs rather than reconstructing individual remote waveforms. Figure 167 illustrates both the 3-node compression broadcast and its wireless bandwidth savings.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig167_danse_compression_broadcast.png"><img alt="Figure 167: Three-node DANSE compressed broadcast topology, effective global weights, and wireless bandwidth savings" src="../figures_en/fig167_danse_compression_broadcast.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Figure 167 clarifies both signal flow and communication savings:</p>
+<ul>
+<li><strong>Panel (a) 3-node compressed broadcast and effective global weight</strong>: Nodes 2 and 3 compress their local microphones to scalars $z_2 = \vec f_2^H\vec x_2$ and $z_3 = \vec f_3^H\vec x_3$; Node 1 fuses $\tilde{\vec x}_1 = [\vec x_1^\top, z_2, z_3]^\top$ with local weights $\vec h_1$, acting globally as $\vec w_{1,\mathrm{eff}} = \mathbf T_1\vec h_1$.</li>
+<li><strong>Panel (b) Wireless broadcast load</strong>: Centralized raw backhaul $UM_u$ climbs linearly with sensors per node, whereas 1-stream DANSE stays flat at $U = 3$ streams—cutting airtime payload by $87.5\%$ at $M_u = 8$.</li>
+</ul>
 <p>Holding broadcast matrices fixed at one bin and window, substituting $\tilde{\vec x}_u = \mathbf T_u^H\vec x$ yields local covariance $\tilde{\mathbf R}_u \in \mathbb{C}^{L_u \times L_u}$, local cross-correlation $\tilde{\vec r}_u \in \mathbb{C}^{L_u \times 1}$, and $L_u$-dimensional local Wiener–Hopf equations:</p>
 <p id="eq-13-8" class="equation-anchor">$$\begin{aligned}
 \tilde{\mathbf R}_u&=\mathbb{E}[\tilde{\vec x}_u\tilde{\vec x}_u^H]
@@ -821,7 +856,7 @@ J_1^\star=\frac{8}{69}\approx 0.116.$$</p>
 <li>Its target response is $\frac{1}{2}\times 2 + 2\times(-\frac{1}{2}) = 0$—<strong>target speech cancels completely; listening to $p_2$ reveals pure noise.</strong></li>
 <li>Yet its cross-correlation with local noise $n_1$ is $(1/2)(1/5) + 2(4/5) = 1.7$—<strong>strongly correlated with the interference corrupting Node 1.</strong></li>
 </ul>
-<p>Physically, speech-free $p_2$ acts as a <strong>distributed Generalized Sidelobe Canceller (GSC) blocking-matrix reference</strong> (<a href="05_beamforming.html">Chapter 5</a>): Node 2 nulls the talker locally and sends Node 1 a clean interference probe to subtract from $x_1$. Decomposing optimal remote block $[11, -24]^\top$ onto target-matched and blocking directions makes both roles explicit:</p>
+<p>Back on the conference table, the physics are immediate: Node 1 sits next to the talker while Node 2's Mics 3 and 4 sit right beside the air-conditioning vent. Combination $p_2$ nulls the talker so Mics 3 and 4 act as a dedicated <strong>AC noise probe</strong>, sending Node 1 a clean interference reference to subtract from $x_1$—serving as a <strong>distributed Generalized Sidelobe Canceller (GSC) blocking-matrix reference</strong> (<a href="05_beamforming.html">Chapter 5</a>). Decomposing optimal remote block $[11, -24]^\top$ onto target-matched and blocking directions makes both roles explicit:</p>
 <p>$$\begin{bmatrix}11\\-24\end{bmatrix}
 =8\begin{bmatrix}2\\-\tfrac{1}{2}\end{bmatrix}
 -10\begin{bmatrix}\tfrac{1}{2}\\2\end{bmatrix}.$$</p>
@@ -833,7 +868,46 @@ J_1^\star=\frac{8}{69}\approx 0.116.$$</p>
 1/2 & 5/4 & 17\\
 17 & 17 & 1853
 \end{bmatrix}.$$</p>
-<p>Solving gives $\vec h_1^\star = [25, 4, 1]^\top / 69$, lifting back to centralized $[25, 4, 11, -24]^\top / 69$ and MSE $8/69$ (pre-scaling the broadcast by $1/69$ scales the third receiving coefficient up by $69$, leaving $\vec w_{1,\mathrm{eff}}$ unchanged). How Node 2 discovers $[11, -24]^\top$ automatically leads directly to DANSE.</p>
+<p>Solving gives $\vec h_1^\star = [25, 4, 1]^\top / 69$, lifting back to centralized $[25, 4, 11, -24]^\top / 69$ and MSE $8/69$ (pre-scaling the broadcast by $1/69$ scales the third receiving coefficient up by $69$, leaving $\vec w_{1,\mathrm{eff}}$ unchanged).</p>
+<p>Figure 168 contrasts the lossless broadcast dimension under white noise versus strong correlated interferers, and Real Audio Clinic Group G10 below lets you hear that cooperative gain directly.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig168_distributed_dim_boundary.png"><img alt="Figure 168: Distributed compression dimension boundary under spatially white noise versus correlated interferers" src="../figures_en/fig168_distributed_dim_boundary.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Two dimension thresholds stand out in Figure 168:</p>
+<ul>
+<li><strong>Panel (a) Uncorrelated white noise</strong>: Single-stream compression ($r = 1$, green circles) overlays centralized 8-mic MWF (solid blue) identically ($0.00\,\mathrm{dB}$ gap), staying $\approx 3\,\mathrm{dB}$ above local 4-mic MWF.</li>
+<li><strong>Panel (b) Strong correlated interferers</strong>: Under $Q = 2$ correlated interferers, broadcasting $r = 1$ or $2$ streams plateaus at $5.0\,\mathrm{dB}$; expanding to $r = 1 + Q = 3$ covers the target plus two interferer dimensions and restores centralized optimality at $10.9\,\mathrm{dB}$.</li>
+</ul>
+<p><strong>Real Distributed Enhancement Audio Clinic (Group G10, 16 kHz / 3.6 s, shared export gain)</strong>: Real Mandarin female speech buried under real mechanical/fan noise and 8-channel room noise across 3 nodes—compare raw Node 1 against local 2-mic MWF and 3-node DANSE single-stream cooperation:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Clinic Clip (Click to Listen) / Processing Mode)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">Clinic Clip (Click to Listen)</th>
+<th scope="col">Processing Mode</th>
+<th scope="col" style="text-align: right;">Measured Output SNR</th>
+<th scope="col">What to Listen For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g10_node1_raw.wav">Node-1 Single-Mic Raw</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Node-1 Single-Mic Raw" src="../assets/real_audio_clinic/audio/g10_node1_raw.wav">Use the WAV link above to download.</audio></td>
+<td>Raw Node-1 single microphone</td>
+<td style="text-align: right;"><strong>$-5.76\,\mathrm{dB}$</strong></td>
+<td>Node 1 sits beside a strong mechanical/fan noise source, burying the female speaker</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic/audio/g10_local_node_only.wav">Local 2-Mic Node Only (MWF)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Local 2-Mic Node Only (MWF)" src="../assets/real_audio_clinic/audio/g10_local_node_only.wav">Use the WAV link above to download.</audio></td>
+<td>Local 2-mic MWF only</td>
+<td style="text-align: right;"><strong>$+19.98\,\mathrm{dB}$</strong></td>
+<td>$+25.74\,\mathrm{dB}$ over raw mic, yet limited local DOFs leave clear mechanical rumble</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic/audio/g10_danse_coop.wav">3-Node DANSE Cooperative MWF</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="3-Node DANSE Cooperative MWF" src="../assets/real_audio_clinic/audio/g10_danse_coop.wav">Use the WAV link above to download.</audio></td>
+<td>1 compressed stream per remote node</td>
+<td style="text-align: right;"><strong>$+29.25\,\mathrm{dB}$</strong></td>
+<td><strong>$+9.27\,\mathrm{dB}$</strong> above local 2-mic ($+35.01\,\mathrm{dB}$ over raw), canceling correlated fan noise cleanly</td>
+</tr>
+</tbody>
+</table></div>
+<p>How Node 2 discovers $[11, -24]^\top$ automatically leads directly to DANSE.</p>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-9">13.9 Sequential DANSE: Updating Local Estimation and Outbound Broadcast Together</h2>
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-783f86d92f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0a497f497b">Single-Stream Broadcast State and One Sequential Update</h3>
 <p>How can nodes seeing only local sensors and peer broadcasts iteratively steer onto the optimal subspace? Bertrand and Moonen's Sequential DANSE provides a clean round-robin scheme.</p>
@@ -899,7 +973,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <li><strong>Panel (b) Correlated noise</strong>: Centralized processing exploits inter-node correlation down to $8/69 \approx 0.116$; keeping the stale white-noise broadcast forfeits the blocking reference and stalls at $2/13 \approx 0.154$, while adapted broadcast $11x_3 - 24x_4$ restores $8/69 \approx 0.116$ losslessly, with white PCM diamonds matching analytical bar tops throughout.</li>
 </ul>
 <span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-10" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-10">13.10 Convergence Guarantees Across Sequential, Simultaneous, Relaxed, and Asynchronous Updates</h2>
-<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-18078c5ddf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a4b8963cb6">Sequential Convergence Under Exact Stationary Statistics</h3>
+<span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-18078c5ddf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a4b8963cb6" data-track-tier="3">Sequential Convergence Under Exact Stationary Statistics [★★★ Specialized]</h3>
 <p>While §13.9 converged in three steps under white noise, cross-node noise correlation in §13.8 requires alternating rounds. Bertrand and Moonen proved global convergence of sequential updates (<a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Bertrand &amp; Moonen 2010, Part I §III-B Theorem III.1 &amp; §IV-B Theorem IV.1</a>); let us trace the complete block-matrix proof in the single-source scalar-broadcast setting ($Q = S = 1$).</p>
 <p>Why can nodes optimizing independently inside low-dimensional compressed subspaces converge together to the centralized full-array optimum? After factoring out each node's scalar scale $c_u$, every node takes turns minimizing the <strong>same</strong> strictly convex quadratic bowl $J_s(\tilde{\vec w})$. Because the previous global iterate already sits inside the active node's subspace $\operatorname{range}(\mathbf T_u^{(i)})$ while local block $\mathbf I_{M_u}$ leaves all local degrees of freedom untouched, round-robin updates behave like relay block-coordinate descent straight to the unique global minimum.</p>
 <p>Working under exact stationary statistics with $\mathbf R_{xx} \succ 0$ (without requiring full-rank source steering), node targets $d_u = c_u s$ ($c_u \ne 0$), §13.3's strictly convex quadratic cost Eq. (13-3), and §13.5's block-sparse projection $\mathbf T_u$ and effective weight Eq. (13-9), define the dry-source cross-correlation $\vec r_{xs} = \mathbb{E}[\vec x s^*] = \phi_s\vec a$ and common centralized surrogate cost $J_s(\tilde{\vec w}) = \mathbb{E}[|s - \tilde{\vec w}^H\vec x|^2]$. The block-matrix fixed-point proof unfolds in three steps:</p>
@@ -954,34 +1028,41 @@ z_u&=\vec f_u^H\vec x_u,\\
 <span id="sec-32" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dafaec3692" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-59ada50761">Simultaneous Updates Change Peer Inputs Underneath Each Solve</h3>
 <p>Because round-robin activates one node at a time, can all $U$ nodes solve local normal equations in parallel from iteration $i$'s broadcasts and switch together (<strong>Simultaneous DANSE</strong>)?</p>
 <p>Watch the coupling hazard: Node 1 solves assuming Node 2 keeps sending $\vec f_2^i$, while Node 2 simultaneously solves assuming Node 1 keeps sending $\vec f_1^i$. The instant both switch together, the peer streams assumed by both solves disappear—like two pedestrians stepping toward the same side of a hallway at once.</p>
-<p>Block-wise local optimality therefore does not automatically guarantee descent of a simultaneous step. Exercise <a href="#e13-14">E13-14</a> demonstrates this mechanism via a simple $3 \times 3$ SPD Jacobi divergence counterexample.</p>
+<p>Block-wise local optimality therefore does not automatically guarantee descent of a simultaneous step. On a $3 \times 3$ SPD coupled matrix (diagonal $1$, off-diagonals $0.9$), unrelaxed Jacobi simultaneous replacement ($\alpha = 1$) amplifies error by $-1.8$ per step and diverges wildly ($1 \to -0.8 \to 2.44 \to -3.392 \to \cdots$), whereas damping to $\alpha = 1/2 \lt  5/7$ converges smoothly (<a href="#e13-14">E13-14</a>).</p>
 <p>To damp simultaneous oscillations, implementations often blend old and newly solved local broadcasts using step size $0 \lt  \alpha_i \le 1$ (simplified relaxation):</p>
 <p id="eq-13-13" class="equation-anchor">$$\begin{aligned}
 \vec f_u^{i+1}
 &=(1-\alpha_i)\vec f_u^i+\alpha_i\vec f_{u,\mathrm{new}}.
 \end{aligned}\tag{13-13}$$</p>
 <p>Any interface using Eq. (13-13) must state whether receiving weights $\vec g_u$ are relaxed in lockstep and which weights synthesize live audio. Although $\alpha_i = 1$ and $\alpha_i = 0.5$ both converge on our well-conditioned 4-mic benchmark, constant $\alpha_i \lt  1$ alone does not guarantee global convergence on arbitrary ill-conditioned matrices.</p>
-<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0595fda27a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5ef04cce8e">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem</h3>
-<p>Why does naive averaging in Eq. (13-13) lack a general convergence proof? Even for scalar $Q = 1$, multiplying $\vec f_u^i$ by $-1$ or any unit complex phase preserves its 1D subspace, yet averaging opposite-sign vectors $+\vec f$ and $-\vec f$ cancels the subspace direction completely.</p>
+<p>Figure 169 contrasts convergence behavior and stability rules across Sequential, Simultaneous, basis-aligned Relaxed ($rS$-DANSE$^+$), and Asynchronous ($rA$-DANSE$^+$) protocols.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig169_danse_update_convergence.png"><img alt="Figure 169: Excess MSE convergence trajectories and stability rules across four DANSE update protocols" src="../figures_en/fig169_danse_update_convergence.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Two visual takeaways anchor Figure 169:</p>
+<ul>
+<li><strong>Panel (a) Convergence trajectories</strong>: Sequential round-robin (solid blue) descends monotonically to the centralized optimum; unrelaxed Simultaneous updates (dashed red, $\alpha = 1$) overshoot and diverge under strong coupling; basis-aligned $rS$-DANSE$^+$ (dash-dot green) and $rA$-DANSE$^+$ (dotted orange) converge reliably.</li>
+<li><strong>Panel (b) Protocol summary cards</strong>: Each card lists concurrency, oscillation risk, basis-alignment steps, and sample-clock assumptions to guide protocol selection.</li>
+</ul>
+<span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0595fda27a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5ef04cce8e" data-track-tier="2">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem [★★ Advanced]</h3>
+<p>Why does naive averaging in Eq. (13-13) lack a general convergence proof? A one-line scalar check reveals the flaw: suppose an old broadcast carries a flipped sign $z^{\mathrm{old}} = -s$ while the new solution gives $z^{\mathrm{new}} = +s$. Both span the exact same 1D subspace, yet $50/50$ averaging yields $\frac{1}{2}(-s + s) = 0$, erasing the signal; applying alignment scalar $G_{uu} = -1$ flips the old sign back to $+s$ before blending.</p>
 <blockquote>
 <p><strong>Multi-Source Matrix Notation Preview ($Q$-Stream Broadcast, Bridging to §13.11)</strong>
-- <strong>Local filter and compressor matrices</strong>: Scalar $\vec f_u$ generalizes to bold $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$, the local block of global weight $\mathbf W_u \in \mathbb{C}^{M \times Q}$ (often denoted $\mathbf W_{uu}$); §13.11's normalized transmit matrix is $\mathbf P_u \in \mathbb{C}^{M_u \times Q}$.
-- <strong>$Q$-stream compressed broadcast</strong>: Node $u$ maps local sensors $\vec x_u$ (denoted $\vec y_u$ in some papers) to $\vec z_u = \mathbf F_u^H\vec x_u \in \mathbb{C}^{Q \times 1}$ (or $\vec z_u = \mathbf P_u^H\vec x_u$), stacked network-wide at iteration $i$ as $\vec z^i = [(\vec z_1^i)^\top, \ldots, (\vec z_U^i)^\top]^\top \in \mathbb{C}^{UQ \times 1}$.
+- <strong>Local filter and compressor matrices</strong>: Full-mesh DANSE uses bold $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$ uniformly across §§13.5–13.10 for node $u$'s local compressor (reducing to $\vec f_u$ for $Q = 1$; often written $\mathbf W_{uu}$); §13.11 reserves $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1} \in \mathbb{C}^{M_u \times Q}$ exclusively for tree-normalized TI-DANSE transmission.
+- <strong>$Q$-stream compressed broadcast</strong>: Full-mesh node $u$ maps local sensors $\vec x_u$ (denoted $\vec y_u$ in some papers) to $\vec z_u = \mathbf F_u^H\vec x_u \in \mathbb{C}^{Q \times 1}$, stacked network-wide at iteration $i$ as $\vec z^i = [(\vec z_1^i)^\top, \ldots, (\vec z_U^i)^\top]^\top \in \mathbb{C}^{UQ \times 1}$.
 - <strong>Multi-channel target and combiners</strong>: Node $u$ recovers $Q$-dimensional target $\vec d_u \in \mathbb{C}^{Q \times 1}$ (associated with target matrix $\mathbf D$ or §13.11's $\mathbf B_u$, reducing to scalar $d_u$ for $Q = 1$), and downstream node $v$ combines $\vec z_u$ via $\mathbf G_{v,u} \in \mathbb{C}^{Q \times Q}$.</p>
 </blockquote>
 <p>Next we establish $Q$-stream basis invariance and see how Bertrand and Moonen's basis-aligned <strong>$rS$-DANSE$^+$</strong> (<a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Part II §IV-B Eqs. (22)–(28) &amp; Theorem IV.1</a>) eliminates destructive cancellation during relaxation.</p>
 <p>Geometrically, what a $Q$-channel linear broadcast shares with the network is not a fixed coordinate tuple, but the $Q$-dimensional <strong>subspace</strong> spanned by its columns. Any invertible remixing of those $Q$ streams at the transmitter can be undone effortlessly at every receiver—which is why blending old and new compressors without first aligning their coordinate gauge risks cancellation.</p>
-<p>Under §13.5's effective global weight rule—where node $u$ broadcasts $\vec z_u = \mathbf P_u^H\vec x_u$ ($\mathbf P_u = \mathbf F_u$ in unnormalized full-mesh DANSE) and downstream node $v$ forms $\mathbf G_{v,u}^H\vec z_u = (\mathbf P_u\mathbf G_{v,u})^H\vec x_u$—we can verify <strong>broadcast basis invariance</strong> directly. Multiply node $u$'s compressor $\mathbf P_u \in \mathbb{C}^{M_u \times Q}$ on the right by any invertible $\mathbf Q_u \in \mathbb{C}^{Q \times Q}$ to form $\tilde{\mathbf P}_u = \mathbf P_u\mathbf Q_u$, and set downstream combiner $\tilde{\mathbf G}_{v,u} = \mathbf Q_u^{-1}\mathbf G_{v,u}$ so its linear operator $\tilde{\mathbf G}_{v,u}^H = \mathbf G_{v,u}^H\mathbf Q_u^{-H}$ absorbs $\mathbf Q_u^{-H}$ on the right:</p>
+<p>Under §13.5's effective global weight rule—where node $u$ broadcasts $\vec z_u = \mathbf F_u^H\vec x_u$ and downstream node $v$ forms $\mathbf G_{v,u}^H\vec z_u = (\mathbf F_u\mathbf G_{v,u})^H\vec x_u$—we can verify <strong>broadcast basis invariance</strong> directly. Multiply node $u$'s compressor $\mathbf F_u \in \mathbb{C}^{M_u \times Q}$ on the right by any invertible $\mathbf Q_u \in \mathbb{C}^{Q \times Q}$ to form $\tilde{\mathbf F}_u = \mathbf F_u\mathbf Q_u$, and set downstream combiner $\tilde{\mathbf G}_{v,u} = \mathbf Q_u^{-1}\mathbf G_{v,u}$ so its linear operator $\tilde{\mathbf G}_{v,u}^H = \mathbf G_{v,u}^H\mathbf Q_u^{-H}$ absorbs $\mathbf Q_u^{-H}$ on the right:</p>
 <p>$$\begin{aligned}
 \tilde{\vec z}_u
-&=\tilde{\mathbf P}_u^H\vec x_u
- =(\mathbf P_u\mathbf Q_u)^H\vec x_u
+&=\tilde{\mathbf F}_u^H\vec x_u
+ =(\mathbf F_u\mathbf Q_u)^H\vec x_u
  =\mathbf Q_u^H\vec z_u,\\
 \tilde{\mathbf G}_{v,u}^H\tilde{\vec z}_u
 &=\big(\mathbf G_{v,u}^H\mathbf Q_u^{-H}\big)\big(\mathbf Q_u^H\vec z_u\big)
  =\mathbf G_{v,u}^H\vec z_u.
 \end{aligned}$$</p>
-<p>Hence $\operatorname{range}(\tilde{\mathbf P}_u) = \operatorname{range}(\mathbf P_u)$ is strictly unchanged: absorbing $\mathbf Q_u^{-H}$ into $\mathbf G_{v,u}^H$ preserves both effective global block $\tilde{\mathbf P}_u\tilde{\mathbf G}_{v,u} = \mathbf P_u\mathbf G_{v,u}$ and every peer's enhanced output identically.</p>
+<p>Hence $\operatorname{range}(\tilde{\mathbf F}_u) = \operatorname{range}(\mathbf F_u)$ is strictly unchanged: absorbing $\mathbf Q_u^{-H}$ into $\mathbf G_{v,u}^H$ preserves both effective global block $\tilde{\mathbf F}_u\tilde{\mathbf G}_{v,u} = \mathbf F_u\mathbf G_{v,u}$ and every peer's enhanced output identically.</p>
 <p>To align the old compressor $\mathbf F_u^i$ with the target coordinates of the new local solution $\mathcal F_u(\{\mathbf F_v^i\})$ before relaxed mixing, $rS$-DANSE$^+$ has node $u$ solve a $UQ$-dimensional auxiliary LMMSE problem using only broadcast streams. If $\mathbf R_{xx}\succ 0$ and every $\mathbf F_v^i$ has full column rank in this round, the broadcast covariance $\mathbf R_{zz,i}$ is invertible.</p>
 <p>$$\begin{aligned}
 \hat{\mathbf G}_u^{i+1}
@@ -1009,7 +1090,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Let two nodes observe $(x_{11},x_{12})$ and $x_2$, respectively, with zero-mean, mutually uncorrelated, unit-variance observations. Both estimate $s=x_{11}+\eta$, where $\eta$ is independent zero-mean, unit-variance noise. The initial broadcasts are $x_{11}$ and $x_2$, so $\mathbf R_{zz,0}=\mathbf I_2$. Node 2's alignment coefficient and new local weight are both zero, while node 1 keeps broadcasting $x_{11}$. Thus $\mathbf R_{zz,1}=\operatorname{diag}(1,0)$ and the next auxiliary inverse does not exist.</p>
 <p>If an alignment sub-block is singular, check the rank of the broadcast after blending with the new local solution. See <a href="#e13-07">E13-07</a> for dropping a zero broadcast and falling back safely.</p>
 <p>To match the original papers' symbols, their $J, K, Q$ correspond to our $U, Q, S$, so their $K = Q$ is our $Q = S$.</p>
-<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd727c439b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks</h3>
+<span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd727c439b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-98936dc1e1" data-track-tier="3">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks [★★★ Specialized]</h3>
 <p>The $rA$-DANSE$^+$ algorithm allows nodes to update their filter parameters at different instants. <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Theorem IV.2 in the original paper</a> uses the same covariance and global step-size conditions. Eq. (33) requires infinitely many updates at each node, and footnote 8 requires the audio samples to remain synchronized. The following example shows a gap in the convergence claim when Eq. (35) uses global step sizes and the updates can be arbitrarily sparse.</p>
 <p>Let node 1 observe $x_{11},x_{12}$ and node 2 observe $x_2$. The three observations are zero-mean and uncorrelated with unit variance. Both nodes estimate $s=x_{11}+x_2+\eta$, where $\eta$ is independent, zero-mean, unit-variance noise. Each node broadcasts one stream. Node 2 updates every iteration and always broadcasts $x_2$. Node 1 starts with weights $[1,1]^\top$ and updates only at $i=2^m$ for $m=0,1,\ldots$. The global step size $\alpha_i=1/(i+1)$ satisfies Eq. (13-15), but node 1's actual steps sum to a finite value because $1/(2^m+1)\lt 2^{-m}$.</p>
 <p>Node 1's new solution assigns $[1,0]^\top$ to its local observations. If the old broadcast weights have slope $r>0$, alignment projects $[1,0]^\top$ onto the old direction, giving local weights $[1,r]^\top/(1+r^2)$. Blending by Eq. (13-14) gives the slope $r(1-\alpha_i)/(1+\alpha_i r^2)$.</p>
@@ -1041,9 +1122,12 @@ z_u&=\vec f_u^H\vec x_u,\\
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-14a12325b7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f0a5664717">Full Meshes, Trees, and In-Network Sums Are Distinct Implementations</h3>
 <p>Classical DANSE assumes a <strong>fully connected</strong> graph where every node hears all $U - 1$ peers directly ($L_u = M_u + (U - 1)Q$). In large halls, vehicle buses, or multi-hop IoT networks, nodes often communicate only with immediate neighbors over chains, stars, trees, or general connected graphs.</p>
 <p>Over cycle-free <strong>tree topologies</strong>, the basic primitive is <strong>multi-hop same-sample in-network summation</strong>: leaves aggregate $Q$-dimensional $\vec z_u$ upward to a root (up-cast) to form $\vec z_{\mathrm{sum}} = \sum_{v=1}^U \vec z_v$, which disseminates back down (down-cast); subtracting own $\vec z_u$ yields peer sum $\vec z_{-u,\mathrm{sum}} = \vec z_{\mathrm{sum}} - \vec z_u$.</p>
-<p>On chain $1 \leftrightarrow 2 \leftrightarrow 3$ rooted at Node 2, $2(U - 1) = 4$ directed messages deliver $\vec z_{-u,\mathrm{sum}}$ to every node—provided all summed packets share the exact same sample timestamp.</p>
-<p>Note that <strong>in-network summation alone is not yet Topology-Independent DANSE (TI-DANSE)</strong>. Full-mesh DANSE assigns each peer its own receiving block, whereas tree summation collapses all peers into one $Q$-dimensional sum $\vec z_{-u,\mathrm{sum}}$, cutting local dimension to $M_u + Q$.</p>
-<p>To make broadcasts directly summable, Szurley, Bertrand, and Moonen introduced <strong>transmitter-side inverse-transform normalization</strong> in TI-DANSE (<em>IEEE TSIPN</em> 3(1), 2017 / <a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">Tech. Report 15-87 §§III–IV</a>): multiplying local block $\mathbf F_u$ (denoted $\mathbf W_{uu}$ originally) by the inverse of invertible $Q \times Q$ receiving matrix $\mathbf G_u$ forms transmit compressor $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$. Factoring out $\mathbf G_u^H$ verifies the alignment:</p>
+<p>On chain $1 \leftrightarrow 2 \leftrightarrow 3$ rooted at Node $1$ with scalars $z_1 = 1, z_2 = 2, z_3 = 3$, up-cast sends $3$ ($3 \to 2$) and $2 + 3 = 5$ ($2 \to 1$) so the root forms $1 + 5 = 6$; down-cast forwards $6$ back down, and subtracting own $z_u$ yields exact peer sums $5, 4, 3$ in just $2(U - 1) = 4$ directed messages, provided timestamps match (<a href="#e13-16">E13-16</a>).</p>
+<p>Figure 170 compares link load, hop latency, and local filter dimension across full-mesh, star-hub, and tree TI-DANSE topologies.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig170_wasn_topology_comm_latency.png"><img alt="Figure 170: Wireless acoustic sensor network topologies: full mesh, star hub, and tree TI-DANSE comparison" src="../figures_en/fig170_wasn_topology_comm_latency.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Note that <strong>in-network summation alone is not yet Topology-Independent DANSE (TI-DANSE)</strong>. Full-mesh DANSE assigns each peer its own receiving block, whereas tree summation collapses all peers into one $Q$-dimensional sum $\vec z_{-u,\mathrm{sum}}$, fixing local dimension at $M_u + Q$.</p>
+<p>Factoring out scalar $g_u^*$ in the 1D case ($Q = 1$) shows why normalization is needed: $\hat d_u = \vec f_u^H\vec x_u + g_u^*\sum_{v\ne u} z_v = g_u^*\bigl((\vec f_u / g_u)^H\vec x_u + \sum_{v\ne u} z_v\bigr)$, so dividing the local weight by $g_u$ puts every node's broadcast on the exact same scale before summation.</p>
+<p>Generalizing to $Q \ge 1$, Szurley, Bertrand, and Moonen introduced <strong>transmitter-side inverse-transform normalization</strong> in TI-DANSE (<em>IEEE TSIPN</em> 3(1), 2017 / <a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">Tech. Report 15-87 §§III–IV</a>): multiplying local block $\mathbf F_u$ (denoted $\mathbf W_{uu}$ originally) by the inverse of invertible $Q \times Q$ receiving matrix $\mathbf G_u$ forms transmit compressor $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$. Factoring out $\mathbf G_u^H$ verifies the alignment:</p>
 <p>$$\begin{aligned}
 \hat{\vec d}_u
 &=\mathbf F_u^H\vec x_u
@@ -1057,11 +1141,11 @@ z_u&=\vec f_u^H\vec x_u,\\
  =\mathbf G_u^{-H}\mathbf F_u^H\vec x_u.
 \end{aligned}$$</p>
 <p>Setting $\vec z_u = \mathbf P_u^H\vec x_u$ aligns node $u$'s local contribution with the peer sum $\sum_{v\ne u}\vec z_v$ in a shared $Q$-dimensional coordinate frame. Exercise <a href="#e13-16">E13-16</a> checks tree routing and link drops; live deployments also need spanning-tree recovery and smooth covariance transitions.</p>
-<p><strong>Covariance Matrix Resizing Under Ad-Hoc Node Dropout and Rejoin.</strong> In a fully connected $U$-node ad-hoc network, node $u$ maintains $L_u \times L_u$ local total and noise covariances $\tilde{\mathbf R}_{xx, u}$ and $\tilde{\mathbf R}_{nn, u}$ over $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$. When remote node $q$ ($q \ne u$) drops out, surviving nodes delete the $Q$ rows and columns of $\vec z_q$ to extract positive-definite $(L_u - Q)$-order principal submatrices $\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}$ and $\tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ and form reduced target covariance $\tilde{\mathbf R}_{ss, u}^{\mathrm{red}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{red}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ (or a local GEVD estimate).</p>
+<p><strong>Node Dropout Pruning and Warm-Start Rejoin (Dynamic Covariance Resizing).</strong> In a fully connected $U$-node ad-hoc network, node $u$ maintains $L_u \times L_u$ local total and noise covariances $\tilde{\mathbf R}_{xx, u}$ and $\tilde{\mathbf R}_{nn, u}$ over $\tilde{\vec x}_u = [\vec x_u^\top, \vec z_{-u}^\top]^\top$. When remote node $q$ ($q \ne u$) drops out, surviving nodes delete the $Q$ rows and columns of $\vec z_q$ to extract positive-definite $(L_u - Q)$-order principal submatrices $\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}$ and $\tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ and form reduced target covariance $\tilde{\mathbf R}_{ss, u}^{\mathrm{red}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{red}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{red}}$ (or a local GEVD estimate).</p>
 <p>Because node $u$'s local sensors $\vec x_u$ always occupy the leading $M_u$ entries of $\tilde{\vec x}_u$, its reference channel keeps the <strong>local index</strong> $r_u^{\mathrm{loc}} \in \{1, \ldots, M_u\}$ across dimension changes—never the global channel index $r_u$, whose dimension $M$ no longer matches $L_u - Q$. Solving with the $(L_u - Q)$-dimensional local selector $\vec e_{r_u^{\mathrm{loc}}}$ yields:</p>
 <p>$$\vec h_u^{\mathrm{red}} = \big(\tilde{\mathbf R}_{xx, u}^{\mathrm{red}}\big)^{-1}\tilde{\mathbf R}_{ss, u}^{\mathrm{red}}\vec e_{r_u^{\mathrm{loc}}}.$$</p>
 <p>This preserves converged statistics across surviving nodes and achieves the optimum inside the remaining fixed compressed space (falling back cleanly to local $M_u$-mic MWF in a two-node network), avoiding §13.15's zero-fill gain collapse and rank deficiency. Approaching the centralized optimum over all remaining raw channels still requires surviving broadcasts to keep adapting.</p>
-<p>When node $q$ rejoins or a new node enters, surviving nodes expand covariances to $(L_u + Q) \times (L_u + Q)$ via block-diagonal warm start:</p>
+<p>When node $q$ rejoins or a new node enters, surviving nodes seat it in a <strong>zero-weight observer chair</strong>—listening silently without disturbing live audio until genuine correlation builds—by expanding covariances to $(L_u + Q) \times (L_u + Q)$ via block-diagonal warm start:</p>
 <p>$$\begin{aligned}
 \tilde{\mathbf R}_{xx, u}^{\mathrm{new}}
 &=\begin{bmatrix}
@@ -1076,7 +1160,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \end{aligned}$$</p>
 <p>This block-diagonal initialization guarantees invertibility for $\sigma_0^2 > 0$ while matching the new diagonal blocks and zeroing cross-covariances so that $\tilde{\mathbf R}_{ss, u}^{\mathrm{new}} = \tilde{\mathbf R}_{xx, u}^{\mathrm{new}} - \tilde{\mathbf R}_{nn, u}^{\mathrm{new}}$ vanishes in the new block, forcing the new branch's receiving weights to exact zero at rejoin time with zero glitch on live outputs. Briefly raising the forgetting rate under Cholesky checks then lets genuine cross-node correlations accumulate smoothly so the rejoining node merges seamlessly into collaboration.</p>
 <span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-12" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-12">13.12 GEVD and Recent Extensions: Which Step Each Method Modifies</h2>
-<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a7484a25be" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric</h3>
+<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a7484a25be" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f3a3f13c44" data-track-tier="2">Noise Whitening Turns the Noise Metric into a Euclidean Metric [★★ Advanced]</h3>
 <p>Solving $\mathbf R_{xx}\vec w_u = \vec r_{xd_u}$ in §13.3 relies on estimating target covariance $\mathbf R_{ss}$ ($\vec r_{xd_u} = \mathbf R_{ss}\vec e_{r_u}$). Simply subtracting $\hat{\mathbf R}_{xx} - \hat{\mathbf R}_{nn}$ suffers finite-snapshot negative eigenvalues and inflates a rank-$S$ target into a noisy full-rank matrix.</p>
 <p><strong>Generalized Eigenvalue Decomposition (GEVD)</strong> resolves both issues by mapping observations into a <strong>noise-whitened frame</strong>, turning an anisotropic noise ellipsoid into the unit sphere before truncating to $S$ orthogonal directions. For $\mathbf R_{nn} \succ 0$ with Hermitian square root $\mathbf R_{nn}^{1/2}$ and inverse $\mathbf W_n = \mathbf R_{nn}^{-1/2}$, left-multiplying by $\mathbf W_n$ whitens noise covariance to $\mathbf I$, so standard eigendecomposition of $\mathbf C$ solves the generalized eigenvalue problem:</p>
 <p id="eq-13-18" class="equation-anchor">$$\begin{aligned}
@@ -1107,13 +1191,13 @@ z_u&=\vec f_u^H\vec x_u,\\
 \end{aligned}$$</p>
 <p>Reading right to left on $\vec x$: whiten via $\mathbf R_{nn}^{-1/2}$, project onto $S$ target modes via $\mathbf V_S^H$, apply scalar Wiener gains $1 - 1/\lambda_j$, lift back via $\mathbf V_S$, and de-whiten to microphone coordinates via $\mathbf R_{nn}^{1/2}$.</p>
 <p>Extracting row $r_u$ ($\vec w_u = \mathbf W_{\mathrm{GEVD}}\vec e_{r_u}$) gives reference sensor $r_u$'s GEVD-MWF weight (<a href="https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf">Serizel et al. 2014; Hassani et al. 2016 §III Eqs. (9)–(17)</a>). Setting $S$ below the true target rank discards the omitted speech modes.</p>
-<p>Also distinguish estimating sensor image $c_u s$ from estimating unscaled dry source $s$. Even for scalar $x = 2s + n$ ($\phi_s = 1, \sigma_n^2 = 1$), $\lambda_1 = 5$: recovering $d = 2s$ multiplies $x$ by $1 - 1/\lambda_1 = 4/5$, whereas estimating dry $s$ ($\mathbb{E}[x s^*] = 2$) multiplies by $2/5$. Generalized eigenvalues quantify SNR without setting reference scale.</p>
+<p>Also distinguish estimating sensor image $c_u s$ from estimating unscaled dry source $s$. A 1D scalar check verifies the GEVD gain directly: for $x = 2s + n$ ($\phi_s = 1, \sigma_n^2 = 1$), $R_{nn} = 1$, $R_{ss} = 4$, and $R_{xx} = 5$ give $\lambda_1 = 5$, so recovering $d = 2s$ multiplies $x$ by $1 - 1/\lambda_1 = 4/5$ (matching direct Wiener gain $R_{ss}/R_{xx} = 4/5$), whereas estimating dry $s$ ($\mathbb{E}[x s^*] = 2$) multiplies by $2/5$. Generalized eigenvalues quantify SNR without setting reference scale.</p>
 <span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0fdd37155e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eebb68cb7e">A Two-Channel Hand-Calculable GEVD Example</h3>
 <p>Let us cross-check GEVD whitening against direct MWF on $\vec a = [1, 2]^\top$, $\phi_s = 1$, and correlated two-channel noise:</p>
 <p id="eq-13-19" class="equation-anchor">$$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix}.
 \tag{13-19}$$</p>
 <p><strong>Route 1 (direct Eq. (13-6))</strong>: $\mathbf R_{nn}^{-1}$ has diagonals $4/3$ and off-diagonals $-2/3$, giving $\mathbf R_{nn}^{-1}\vec a = [0, 2]^\top$ and $q = 4$. Thus $\lambda_1 = 1 + q = 5$, $\lambda_2 = 1$, dry-source weight is $[0, 2/5]^\top$, and MMSE is $1/5 = 0.2$.</p>
-<p><strong>Route 2 (Cholesky triangular whitening)</strong>: Numerical code typically factors $\mathbf R_{nn} = \mathbf L\mathbf L^H$ and forms $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$. Because lower-triangular $\mathbf L$ is not Hermitian, the right factor and coordinate lift must use conjugate-transpose inverse $\mathbf L^{-H} = (\mathbf L^H)^{-1}$:</p>
+<p><strong>Route 2 (Cholesky triangular whitening)</strong>: Numerical code typically factors $\mathbf R_{nn} = \mathbf L\mathbf L^H$ and forms $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$. Because $\mathbf U = \mathbf L^{-1}\mathbf R_{nn}^{1/2}$ satisfies $\mathbf U\mathbf U^H = \mathbf L^{-1}\mathbf R_{nn}\mathbf L^{-H} = \mathbf I$, $\tilde{\mathbf C} = \mathbf U\mathbf C\mathbf U^H$ is unitarily similar to symmetric whitening Eq. (13-18) and shares identical eigenvalues. Since lower-triangular $\mathbf L$ is not Hermitian, the right factor and coordinate lift must use conjugate-transpose inverse $\mathbf L^{-H} = (\mathbf L^H)^{-1}$:</p>
 <p>$$\begin{aligned}
 \mathbf L&=\begin{bmatrix}
 1 & 0\\
@@ -1131,7 +1215,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Whitened target $[1, \sqrt{3}]^\top$ has squared norm $1 + 3 = 4$, giving $\lambda_1 = 5$ along $[1, \sqrt{3}]^\top$ and $\lambda_2 = 1$ along $[-\sqrt{3}, 1]^\top$. Mic 1 receives zero weight in $[0, 2/5]^\top$ because its target gain is half of Mic 2's while noise coupling from Mic 2 is also $1/2$, making Mic 2 a sufficient statistic (<a href="#e13-17">E13-17</a>).</p>
 <span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ea55a6c7fc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6eb50e1f71">Preconditions and Engineering Boundaries of Recent Extensions</h3>
 <p>Recent work extends DANSE across low-rank subspace estimation, clock-drift compensation, and sparse topologies. The table below contrasts four major extensions by modified step, proof scope, and practical limits:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Extension / Algorithmic Link Modified)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Extension / Algorithmic Link Modified)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Extension</th>
@@ -1163,7 +1247,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 </tbody>
 </table></div>
 <p>Choose by topology and clocking first, then add low-rank estimation: wired full-mesh arrays start with DANSE or GEVD-DANSE, ad-hoc wireless networks require SRO tracking, and tree networks trade root compute between TI-GEVD-DANSE and TI-DANSE$^+$. Unifying these methods, KU Leuven's <strong>Distributed Adaptive Signal Fusion (DASF)</strong> casts DANSE, distributed MVDR, Linearly Constrained Minimum Variance (LCMV), distributed PCA, distributed GEVD, and distributed Canonical Correlation Analysis (CCA) into one compressed-subspace optimization framework.</p>
-<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1013a1f18" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-feca4ecf5f">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers</h3>
+<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1013a1f18" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-feca4ecf5f" data-track-tier="3">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers [★★★ Specialized]</h3>
 <p>Beyond unconstrained MSE $J_u(\vec w)$, speech enhancement and multi-sensor fusion also solve MVDR, max-SNR GEVD, PCA, CCA, and multi-null LCMV beamformers. Musluoglu et al.'s <strong>DASF</strong> framework (<em>IEEE TSP</em> vol. 71, 2023) unifies all of them into one iterative matrix-filtering template.</p>
 <p>Retaining §13.5's block-sparse projection $\mathbf T_u \in \mathbb{C}^{M \times L_u}$ when each peer broadcasts $R$ streams ($R = Q = 1$ for single-source MWF), local observation dimension is $L_u = M_u + (U - 1)R$. To avoid colliding with §13.12's whitened covariance $\mathbf C$, broadcast vector $\vec f_u$, total sensor count $M$, and source count $S$, we denote the LCMV constraint matrix by $\mathbf C_{\mathrm c} \in \mathbb{C}^{M \times P}$, constraint response by $\vec g_{\mathrm c} \in \mathbb{C}^{P \times 1}$, and constraint Gram matrix by $\mathbf\Psi_{\mathrm c} = \mathbf C_{\mathrm c}^H\mathbf R_{nn}^{-1}\mathbf C_{\mathrm c}$ (Exercise <a href="#e13-20">E13-20</a> uses shorthand $\mathbf C, \vec f$).</p>
 <p>The unifying geometric insight is remarkably simple: whether minimizing MSE, suppressing noise under spatial nulls, or maximizing SNR or canonical correlation, whenever objectives and constraints depend on data purely through filtered outputs $\mathbf W^H\vec x$, restricting $\mathbf W = \mathbf T_u\mathbf H_u$ forces node $u$ to solve a compressed subproblem <strong>strictly isomorphic</strong> to the centralized original.</p>
@@ -1191,7 +1275,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \text{s.t.}\;\tilde{\mathbf C}_{\mathrm c,u}^H\vec h_u=\vec g_{\mathrm c}.
 \end{aligned}$$</p>
 <p>The table below maps five core array and multi-view optimization problems directly onto this DASF template:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Problem Class / Centralized Objective)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Problem Class / Centralized Objective)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Problem Class</th>
@@ -1239,7 +1323,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Constrained DASF obeys a <strong>strict local DOF boundary</strong>: $L_u > P$. Adding a third constraint ($P = 3 = L_u$) leaves $L_u - P = 0$ free dimensions so $\tilde{\mathbf C}_{\mathrm c,u}^H\vec h_u = \vec g_{\mathrm c}$ locks $\vec h_u$ on Step 1; increasing to $R = 2$ (using Gram–Schmidt completion for the second orthonormal column so $L_u = 4 > 3$) unlocks convergence (<a href="#e13-20">E13-20</a>).</p>
 <p>Historically, distributed multi-constraint GSC/LCMV (Markovich-Golan, Gannot, &amp; Cohen, <em>IEEE TASLP</em> 2013) separated fixed-beam and blocking-matrix branches locally and exchanged projections, bridging <a href="05_beamforming.html">Chapter 5's GSC</a> to DASF-LCMV.</p>
 <p>Also distinguish two distributed array paradigms: DANSE, DASF, and distributed GSC are <strong>signal-broadcast</strong> methods, whereas <strong>Diffusion LMS</strong> (Cattivelli &amp; Sayed, 2010; Sayed, 2014) and average consensus are <strong>parameter-fusion</strong> methods. Parameter fusion assumes each node observes full regressors for a shared vector $\vec\theta$ (suited to noise-PSD averaging or DOA consensus), whereas waveform enhancement nodes hold disjoint spatial slices $\vec x_u$ and must exchange compressed audio or spectra to form $\vec w^H\vec x$.</p>
-<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0edc390d98" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ce92d53417">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model</h3>
+<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0edc390d98" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ce92d53417" data-track-tier="3">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model [★★★ Specialized]</h3>
 <p>Can centralized MWF be solved in <strong>finite non-iterative tree passes</strong>? <strong>TI-dMWF</strong> (<a href="https://arxiv.org/html/2607.05561v1">2026 preprint §§2–3</a>) achieves exact two-pass synthesis, but requires a <strong>global versus strictly-local source dichotomy</strong>.</p>
 <p>Every latent target or interferer must be observed either by all nodes network-wide (global) or by one node exclusively (strictly local), with uncorrelated sources, full-column-rank global mixing, and at least as many root microphones as total global sources (including global interferers). A down-cast discovery pass and an up-cast local LMMSE compression pass then recover centralized MWF at the root without iterating.</p>
 <p>Watch the physical limit: non-iterative computation still requires sample covariance accumulation and multi-hop latency, and any local interferer heard by two or three neighbors—not all nodes—breaks the dichotomy.</p>
@@ -1255,7 +1339,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <li><strong>Clock 2 (Broadcast update &amp; activation)</strong>: A coefficient update arriving at $t_{\mathrm{upd}}$ waits until the next frame boundary $t_{\mathrm{apply}} / \ell_{\mathrm{eff}}$ before activating to prevent intra-frame glitches; the active span starting at $t_{\mathrm{apply}} / \ell_{\mathrm{eff}}$ anchors the "Cached recv weights $\vec h_u$" box that drives subsequent collaborative synthesis.</li>
 <li><strong>Clock 3 (Remote SRO &amp; packet loss)</strong>: Remote clock drift accumulates $\Delta t = \varepsilon t$ across frames $0$–$3$, shifting remote boundaries relative to the local grid; when wireless dropouts open a gap, the node triggers non-blocking local-MWF fallback, and once connectivity returns, recovery frames $6$ and $7$ are re-aligned cleanly onto local frames $\ell+6$ and $\ell+7$ via Sample Rate Conversion (SRC) before resuming coherent fusion.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Frame Timeline Stage / Remote Broadcast Channel &amp; Clock 3 State)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Frame Timeline Stage / Remote Broadcast Channel &amp; Clock 3 State)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Frame Timeline Stage</th>
@@ -1288,7 +1372,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Whereas offline population simulations recompute $\mathbf T_u^H\mathbf R_{xx}\mathbf T_u$ instantaneously, streaming WOLA engines must coordinate all three timeline stages alongside active-frame accumulation.</p>
 <span id="sec-46" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c344423309" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9d4cfd2ba6">Transform Old Statistics into New Coordinates Whenever Broadcast Versions Switch</h3>
 <p>Instant 3 exposes a pervasive online pitfall: even under completely stationary talkers and noise, doubling a remote broadcast gain quadruples that stream's variance and doubles its cross-spectra with local microphones.</p>
-<p>Old and new covariances are both valid positive-definite matrices in their own bases, yet blending them directly via an exponential forgetting factor feeds the solver mixed-coordinate statistics—producing finite weights with zero warnings while inflating physical error.</p>
+<p>Old and new covariances are both valid positive-definite matrices in their own bases, yet blending them directly via an exponential forgetting factor feeds the solver mixed-coordinate statistics—producing finite weights with zero warnings while inflating physical error. On a two-channel unit-variance model, doubling remote gain and averaging old and new statistics $50/50$ leaves the mixed covariance strictly positive definite yet quietly pushes physical MSE from $1/3$ up to $329/961$ ($+26/2883 \approx +0.00902$, <a href="#e13-18">E13-18</a>).</p>
 <p>Whenever old and new local inputs $\vec y$ and $\vec y'$ are related by a <strong>known invertible linear transformation</strong> $\vec y' = \mathbf C\vec y$ (such as gain rescaling or full-rank basis rotation) while reference target $d' = d$ stays fixed, let $\mathbf R = \mathbb{E}[\vec y\vec y^H]$, $\vec p = \mathbb{E}[\vec y d^*]$, and local receiving weight be $\vec h$. By linearity of expectation, statistics and weights transform into the new coordinate frame via:</p>
 <p id="eq-13-20" class="equation-anchor">$$\begin{aligned}
 \vec y'&=\mathbf C\vec y,\qquad d'=d,\\
@@ -1363,20 +1447,20 @@ B_{\mathrm{spec}}
 <span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7d2b30c94f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d8ffd1bee7">Blind SRO Estimation, Node Geometry Self-Localization, and Wireless Physical-Layer Selection</h3>
 <p>When hardware lock is absent, consumer wireless networks must <strong>estimate $\varepsilon$ blindly</strong> from asynchronous audio. Let initial offset be $\tau_0$ and constant offset be $\varepsilon = (f_{s,2} - f_{s,1}) / f_{s,1}$ ($f_s = f_{s,1}$, so $\varepsilon > 0$ means Node 2 samples faster).</p>
 <p>For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$ and Node 2 captures $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$ ($|\varepsilon| \ll 1$). In the STFT domain at hop $H$, after coarse alignment and with negligible phase change from within-frame drift, frame $\ell$ approximately satisfies $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.</p>
-<p>Under the book's cross-PSD convention $\hat\Gamma_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$ (consistent with Eq. (13-2)), phase advances by $+2\pi f_k \varepsilon H / f_s$ per frame. Forming the $L$-frame conjugate product $P_k[\ell] = \hat\Gamma_{12}[k, \ell + L]\,\hat\Gamma_{12}^*[k, \ell]$ cancels static acoustic phase and $\tau_0$, isolating a linear phase ramp in $f_k$:</p>
+<p>To avoid colliding with the diffuse-field spatial coherence $\Gamma_{uv}(f)$ below, we denote the cross-PSD by $\hat G_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$ (consistent with Eq. (13-2)), whose phase advances by $+2\pi f_k \varepsilon H / f_s$ per frame. Forming the $L$-frame conjugate product $P_k[\ell] = \hat G_{12}[k, \ell + L]\,\hat G_{12}^*[k, \ell]$ cancels static acoustic phase and $\tau_0$, isolating a linear phase ramp in $f_k$:</p>
 <p id="eq-13-23" class="equation-anchor">$$\begin{aligned}
-\hat\Gamma_{12}[k,\ell]
+\hat G_{12}[k,\ell]
 &=\hat{\mathbb{E}}\big[X_1[k,\ell]\,X_2^*[k,\ell]\big],\\
 \Delta\phi_k
 &=+2\pi f_k\frac{\varepsilon H}{f_s},\\
 P_k[\ell]
-&=\hat\Gamma_{12}[k,\ell+L]\,\hat\Gamma_{12}^*[k,\ell]
+&=\hat G_{12}[k,\ell+L]\,\hat G_{12}^*[k,\ell]
 \propto\exp\!\left(+\mathrm{j}2\pi f_k\frac{\varepsilon L H}{f_s}\right).
 \end{aligned}\tag{13-23}$$</p>
-<p>Implementing Eq. (13-23) requires two checks. First, <strong>conjugation sign</strong>: under $\hat\Gamma_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$, $\varepsilon > 0$ gives positive slope (at $f_s = 16\,\mathrm{kHz}, \varepsilon = +100\,\mathrm{ppm}, f_k = 2\,\mathrm{kHz}, H = 128, L = 10$, $\arg P_k \approx +0.1005\,\mathrm{rad}$); reversing conjugation without negating $\hat\varepsilon$ doubles drift when fed to an SRC.</p>
-<p>Second, <strong>no-wrap condition for individual bin phases</strong>: keeping $L$-frame rotation inside $(-\pi, \pi)$ up to $f_{\max}$ (typically $f_s / 2$) requires $|\varepsilon| L H f_{\max} / f_s \lt  1/2$ (e.g., $L H \lt  10^4$ samples for $|\varepsilon| = 100\,\mathrm{ppm}$ and $f_{\max} = f_s / 2$). Coherent peak search can tolerate wrapping in individual bins, as <a href="#e13-21">E13-21</a> shows.</p>
+<p>Implementing Eq. (13-23) requires two checks. First, <strong>conjugation sign</strong>: under $\hat G_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$, $\varepsilon > 0$ gives positive slope (at $f_s = 16\,\mathrm{kHz}, \varepsilon = +100\,\mathrm{ppm}, f_k = 2\,\mathrm{kHz}, H = 128, L = 10$, $\arg P_k \approx +0.1005\,\mathrm{rad}$); reversing conjugation without negating $\hat\varepsilon$ doubles drift when fed to an SRC.</p>
+<p>Second, <strong>no-wrap limits and silence-centroid bias</strong>: keeping $L$-frame phase steps inside $(-\pi, \pi)$ up to $f_{\max}$ requires $|\varepsilon| L H f_{\max} / f_s \lt  1/2$ (e.g., $L H \lt  10^4$ samples at $|\varepsilon| = 100\,\mathrm{ppm}$). Coherent peak search tolerates individual-bin wraps, yet still requires activity gating—if asymmetric silence shifts window speech centroids from nominal $B = 200$ to $240$ frames (e.g., frames $29.5$ vs. $269.5$), ungated averaging inflates $+100\,\mathrm{ppm}$ to $+120.1\,\mathrm{ppm}$ ($+20\%$ bias), whereas jointly active gating keeps error below $0.35\,\mathrm{ppm}$ (<a href="#e13-21">E13-21</a>).</p>
 <p>Major blind SRO families and meeting benchmarks built around Eq. (13-23) compare as follows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Method / Benchmark / Core Mechanism or Task Scope)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Method / Benchmark / Core Mechanism or Task Scope)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method / Benchmark</th>
@@ -1428,11 +1512,43 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <li><strong>First plus sign (read-pointer shift $+m_\ell$)</strong>: Skips $1$ excess sample whenever $m_\ell$ increments for $\varepsilon > 0$ (or steps back for $\varepsilon \lt  0$), removing coarse integer sample drift at the ring buffer.</li>
 <li><strong>Second plus sign (phase factor $+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell$)</strong>: When $\Delta_\ell = \delta(\ell) - m_\ell > 0$, the integer slip stopped short by $\Delta_\ell$ samples so positive phase advances it further; when rounding overshoots ($m_\ell > \delta(\ell)$), $\Delta_\ell \lt  0$ flips the exponent negative automatically, pulling the phase smoothly back to cancel $e^{-\mathrm{j}\frac{2\pi k}{N}\Delta_\ell}$.</li>
 </ul>
+<p>Use this four-row double-plus-sign checklist when coding SRO estimation and WOLA compensation so sign flips never double the drift:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Stage / Formula)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Stage</th>
+<th scope="col">Formula</th>
+<th scope="col">Sign Convention When $\varepsilon > 0$ (Faster Remote Clock)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Relative SRO definition</td>
+<td>$\varepsilon = (f_{s,q} - f_s)/f_s$</td>
+<td><strong>Plus</strong>: remote accumulates $+\varepsilon H$ extra samples per local hop</td>
+</tr>
+<tr>
+<td>2. Cross-PSD phase slope</td>
+<td>$\hat G_{12} = \hat{\mathbb{E}}[X_1 X_2^*],\; \Delta\phi_k = +2\pi f_k\varepsilon H/f_s$</td>
+<td><strong>Plus</strong>: WACD coherent search uses negative-exponent kernel $e^{-\mathrm{j}\frac{2\pi k}{N}\tau}$</td>
+</tr>
+<tr>
+<td>3. Buffer whole-sample slip</td>
+<td>$m_\ell = \operatorname{round}(\varepsilon\ell H)$, read pointer $+m_\ell$</td>
+<td><strong>Plus</strong>: skips excess remote samples to strip integer drift</td>
+</tr>
+<tr>
+<td>4. Frequency fractional shift</td>
+<td>$\tilde X_q[k,\ell] = X_q^{(\mathrm{slip})}[k,\ell]\exp(+\mathrm{j}\frac{2\pi k}{N}\Delta_\ell)$</td>
+<td><strong>Plus</strong>: signed remainder $\Delta_\ell = \varepsilon\ell H - m_\ell \in [-0.5, 0.5]$ fine-tunes phase</td>
+</tr>
+</tbody>
+</table></div>
 <p>Plugging in $f_s = 16\,\mathrm{kHz}$, $N = 512$, $H = 256$, $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$, and bin $k = 64$ ($f_k = 2\,\mathrm{kHz}$) makes the hand-off concrete: at frame $\ell = 10$, $\delta(10) = 0.256$ gives $m_{10} = 0$ and $\Delta_{10} = +0.256$, applying phase $+\frac{2\pi\cdot 64}{512}(+0.256) = +0.064\pi \approx +0.201\,\mathrm{rad}$ ($+11.52^\circ$).</p>
 <p>At frame $\ell = 20$, $\delta(20) = 0.512$ triggers $m_{20} = +1$ (skipping $1$ sample forward) and flips the residual to $\Delta_{20} = -0.488$, turning the phase factor to $-0.122\pi \approx -0.383\,\mathrm{rad}$ ($-21.96^\circ$) to pull the overshoot smoothly back.</p>
 <p>The frame-start approximation requires $|\varepsilon|N\ll1$. At $N=512$ and $\varepsilon=100\,\mathrm{ppm}$, the omitted drift at the last sample ($r=511$) is $0.0511$ samples. Use samplewise resampling when the within-frame drift exceeds the phase-error budget. The signal must also be bandlimited below Nyquist. For $x[n]=(-1)^n$, taking the real part of the rotated Nyquist coefficient scales its amplitude by $\cos(\pi\Delta_\ell)$. At $|\Delta_\ell|=0.5$ it disappears because $\cos(\pi/2)=0$.</p>
 <p>Systems requiring cross-node localization or DASF-LCMV nulls also perform <strong>node geometry self-localization</strong> via multi-source TDOA Multidimensional Scaling (MDS) or isotropic diffuse coherence $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$. Wireless physical layers differ sharply in jitter, sync, and loss:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Transport PHY / Protocol / Typical Payload &amp; Coding)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Transport PHY / Protocol / Typical Payload &amp; Coding)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Transport PHY / Protocol</th>
@@ -1476,15 +1592,15 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <p><a id="clock-recovery-recordings"></a></p>
 <span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6136ceaff8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-016fd7e9db">Estimating and Reacquiring Clock Alignment in Three Phone Recordings</h3>
 <p>In ad-hoc recordings from independent phones, software observes only waveforms captured on each device's own clock. While a source stays stationary, repeated relative-delay measurements $d_i$ versus reference block center $n_i$ reveal the relative clock offset $\varepsilon = (f_d - f_s)/f_s$ as the linear slope.</p>
-<p><strong>Reconciling cross-spectrum conjugation with inverse-DFT peak sign.</strong> Equation (13-23) uses $\hat\Gamma_{12}[k] = \hat{\mathbb{E}}[X_1[k]X_2^*[k]] \propto e^{+\mathrm{j}\frac{2\pi k}{N} D}$ ($D = \tau_0 f_s + \varepsilon n > 0$ when the remote clock runs faster and needs a later read index), so WACD searches with a <strong>negative-exponent</strong> kernel $\sum_k \hat\Gamma_{12}[k] e^{-\mathrm{j}\frac{2\pi k}{N} d}$ to peak at $d = +D > 0$.</p>
-<p>By contrast, inverse DFT (<code>irfft</code>) in standard GCC-PHAT uses a <strong>positive-exponent</strong> kernel $e^{+\mathrm{j}\frac{2\pi k}{N} d}$. To place the <code>irfft</code> peak at the exact same <strong>positive</strong> lag $d = +D > 0$ (matching Ch. 10's $\varepsilon = (f_d - f_s)/f_s > 0$), GCC-PHAT feeds the conjugate cross-spectrum $\hat\Gamma_{21}[k] = X_2[k]X_1^*[k] = \hat\Gamma_{12}^*[k] \propto e^{-\mathrm{j}\frac{2\pi k}{N} D}$. Flipping both the cross-spectrum conjugation and kernel exponent leaves the positive lag $d = +D$ strictly consistent.</p>
+<p><strong>Reconciling cross-spectrum conjugation with inverse-DFT peak sign.</strong> Equation (13-23) uses $\hat G_{12}[k] = \hat{\mathbb{E}}[X_1[k]X_2^*[k]] \propto e^{+\mathrm{j}\frac{2\pi k}{N} D}$ ($D = \tau_0 f_s + \varepsilon n > 0$ when the remote clock runs faster and needs a later read index), so WACD searches with a <strong>negative-exponent</strong> kernel $\sum_k \hat G_{12}[k] e^{-\mathrm{j}\frac{2\pi k}{N} d}$ to peak at $d = +D > 0$.</p>
+<p>By contrast, inverse DFT (<code>irfft</code>) in standard GCC-PHAT uses a <strong>positive-exponent</strong> kernel $e^{+\mathrm{j}\frac{2\pi k}{N} d}$. To place the <code>irfft</code> peak at the exact same <strong>positive</strong> lag $d = +D > 0$ (matching Ch. 10's $\varepsilon = (f_d - f_s)/f_s > 0$), GCC-PHAT feeds the conjugate cross-spectrum $\hat G_{21}[k] = X_2[k]X_1^*[k] = \hat G_{12}^*[k] \propto e^{-\mathrm{j}\frac{2\pi k}{N} D}$. Flipping both the cross-spectrum conjugation and kernel exponent leaves the positive lag $d = +D$ strictly consistent.</p>
 <p>On three-phone <a href="https://doi.org/10.5281/zenodo.7960972">LibriWASN 1.0.0</a> recordings, the tracker splits channels into $8192$-sample blocks ($0.512\,\mathrm{s}$), finds $300$–$4000\,\mathrm{Hz}$ GCC-PHAT peaks within $\pm 128$ samples, and fits $d_i \approx b + \varepsilon n_i$ across up to $12$ recent valid peaks:</p>
 <p>$$\hat{\varepsilon}=\operatorname{median}_{i\lt j}\frac{d_j-d_i}{n_j-n_i},
 \qquad
 \hat b=\operatorname{median}_i(d_i-\hat{\varepsilon}n_i).$$</p>
 <p>Intercept $\hat b$ absorbs startup and propagation offsets, and linear interpolation samples the remote buffer at $m(n) = n + \hat b + \hat{\varepsilon}n$. Missing blocks, weak peaks, or residuals above $2$ samples drop the old fit and mute the remote branch until $4$ valid blocks arrive within $\pm 500\,\mathrm{ppm}$ (plus a $130$-sample read buffer).</p>
 <p>Marking blocks $12$–$14$ missing forces re-estimation across blocks $15$–$18$. The first aligned output follows block $19$ plus the read buffer, $2.568\,\mathrm{s}$ after the gap. The table compares fixed-delay and block-updated residuals for synthetic data and a single-speaker LibriWASN200 excerpt spanning $25$ blocks of $8192$ samples. The room reverberation time was $T_{60}\approx200\,\mathrm{ms}$ (<a href="https://ris.uni-paderborn.de/download/48270/48483/SchTgbHaeb2023Final.pdf#page=1">dataset paper, §2</a>).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Input and reference clock / Median applied rate estimate (ppm))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Input and reference clock / Median applied rate estimate (ppm))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input and reference clock</th>
@@ -1522,7 +1638,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 </table></div>
 <p>On the synthetic pairs, waveform NMSE against clean truth drops from $1.883$ to $0.0105$ ($+100\,\mathrm{ppm}$) and from $1.824$ to $0.0108$ ($-75\,\mathrm{ppm}$). Because a moving talker also induces a gradual lag slope, two audio channels alone cannot separate motion from crystal drift.</p>
 <p>On the same three-phone excerpt, open-source <code>paderwasn</code> <code>DynamicWACD</code> plus <code>compensate_sro</code> (estimating over the first $16$ blocks $\approx 8.19\,\mathrm{s}$ after the default $40$-pair $\approx 6.02\,\mathrm{s}$ warmup, and measuring post-SRC slope over blocks $16$–$23$) shows consistent drift removal:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Input and reference clock / DWACD estimate (ppm))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Input and reference clock / DWACD estimate (ppm))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input and reference clock</th>
@@ -1576,15 +1692,15 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 \mathrm{NMSE}_{\mathrm{PCM}}&=E_{\mathrm{PCM}}/P_{\mathrm{ref}}.
 \end{aligned}\tag{13-25}$$</p>
 <blockquote>
-<p><strong>Companion Code, Synthetic Listening Audio, and Reproducibility</strong>: Pure-NumPy kernels reside in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed.py"><code>distributed.py</code></a>, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/dasf_and_ptp.py"><code>dasf_and_ptp.py</code></a>, and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed_audio.py"><code>distributed_audio.py</code></a> (note that code passes row-arranged $\mathbf B = \mathbf T^H$). Run <code>.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check</code> to verify all $17$ deterministic $16\,\mathrm{kHz}$ multi-tone WAVs (isolating compression directions, PCM16 transport, clock SRC, and packet-drop fallback, rather than blind natural-speech separation) and <a href="../site/distributed_audio/MANIFEST.json"><code>MANIFEST.json</code></a> read-only.</p>
-<p>Clean references &amp; mixtures: <a href="../site/distributed_audio/reference_node1.wav">Node 1 Ref</a><audio class="audio-sample" controls preload="none" aria-label="Node 1 Ref" src="../site/distributed_audio/reference_node1.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/reference_node2.wav">Node 2 Ref</a><audio class="audio-sample" controls preload="none" aria-label="Node 2 Ref" src="../site/distributed_audio/reference_node2.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/array_white.wav">4-Ch White Mix</a><audio class="audio-sample" controls preload="none" aria-label="4-Ch White Mix" src="../site/distributed_audio/array_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/array_correlated.wav">4-Ch Correlated Mix</a><audio class="audio-sample" controls preload="none" aria-label="4-Ch Correlated Mix" src="../site/distributed_audio/array_correlated.wav">Use the WAV link above to download.</audio>.</p>
-<p>Collaborative compression &amp; node outputs: <a href="../site/distributed_audio/local_node1.wav">White Local Only</a><audio class="audio-sample" controls preload="none" aria-label="White Local Only" src="../site/distributed_audio/local_node1.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/central_white.wav">White Centralized</a><audio class="audio-sample" controls preload="none" aria-label="White Centralized" src="../site/distributed_audio/central_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/compressed_white.wav">White Lossless Compressed</a><audio class="audio-sample" controls preload="none" aria-label="White Lossless Compressed" src="../site/distributed_audio/compressed_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/central_correlated.wav">Correlated Centralized</a><audio class="audio-sample" controls preload="none" aria-label="Correlated Centralized" src="../site/distributed_audio/central_correlated.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/compressed_correlated.wav">Correlated Adapted</a><audio class="audio-sample" controls preload="none" aria-label="Correlated Adapted" src="../site/distributed_audio/compressed_correlated.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/stale_correlated.wav">Correlated Stale</a><audio class="audio-sample" controls preload="none" aria-label="Correlated Stale" src="../site/distributed_audio/stale_correlated.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/central_node2_correlated.wav">Correlated Centralized Node 2</a><audio class="audio-sample" controls preload="none" aria-label="Correlated Centralized Node 2" src="../site/distributed_audio/central_node2_correlated.wav">Use the WAV link above to download.</audio>.</p>
-<p>Transport quantization, clock drift &amp; packet drops: <a href="../site/distributed_audio/remote_scalar_white.wav">Remote Scalar</a><audio class="audio-sample" controls preload="none" aria-label="Remote Scalar" src="../site/distributed_audio/remote_scalar_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/transport_pcm16_white.wav">PCM16-Link Fused</a><audio class="audio-sample" controls preload="none" aria-label="PCM16-Link Fused" src="../site/distributed_audio/transport_pcm16_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/clock_misaligned_white.wav">Clock Misaligned</a><audio class="audio-sample" controls preload="none" aria-label="Clock Misaligned" src="../site/distributed_audio/clock_misaligned_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/clock_linear_corrected_white.wav">Linear SRC Corrected</a><audio class="audio-sample" controls preload="none" aria-label="Linear SRC Corrected" src="../site/distributed_audio/clock_linear_corrected_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/packet_zerofill_white.wav">Packet Zero-Fill</a><audio class="audio-sample" controls preload="none" aria-label="Packet Zero-Fill" src="../site/distributed_audio/packet_zerofill_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/packet_local_fallback_white.wav">Packet Local Fallback</a><audio class="audio-sample" controls preload="none" aria-label="Packet Local Fallback" src="../site/distributed_audio/packet_local_fallback_white.wav">Use the WAV link above to download.</audio>.</p>
+<p><strong>Companion Code, Synthetic Listening Audio, and Reproducibility</strong>: Pure-NumPy kernels reside in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed.py">the distributed core solver</a>, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/dasf_and_ptp.py">the DASF and sync module</a>, and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/core/distributed_audio.py">the distributed audio kernel</a> (note that code passes row-arranged $\mathbf B = \mathbf T^H$). Run <code>.venv/bin/python -m codes.chapters.ch13.examples.generate_distributed_audio --check</code> to verify all $17$ deterministic $16\,\mathrm{kHz}$ multi-tone WAVs (isolating compression directions, PCM16 transport, clock SRC, and packet-drop fallback; for real-speech collaborative listening see Group G10 in §13.8) and <a href="../site/distributed_audio/MANIFEST.json">the standalone audio manifest</a> read-only.</p>
+<p>Clean references &amp; mixtures: <a href="../site/distributed_audio/reference_node1.wav">Node 1 Ref</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Node 1 Ref" src="../site/distributed_audio/reference_node1.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/reference_node2.wav">Node 2 Ref</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Node 2 Ref" src="../site/distributed_audio/reference_node2.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/array_white.wav">4-Ch White Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="4-Ch White Mix" src="../site/distributed_audio/array_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/array_correlated.wav">4-Ch Correlated Mix</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="4-Ch Correlated Mix" src="../site/distributed_audio/array_correlated.wav">Use the WAV link above to download.</audio>.</p>
+<p>Collaborative compression &amp; node outputs: <a href="../site/distributed_audio/local_node1.wav">White Local Only</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="White Local Only" src="../site/distributed_audio/local_node1.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/central_white.wav">White Centralized</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="White Centralized" src="../site/distributed_audio/central_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/compressed_white.wav">White Lossless Compressed</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="White Lossless Compressed" src="../site/distributed_audio/compressed_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/central_correlated.wav">Correlated Centralized</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Correlated Centralized" src="../site/distributed_audio/central_correlated.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/compressed_correlated.wav">Correlated Adapted</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Correlated Adapted" src="../site/distributed_audio/compressed_correlated.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/stale_correlated.wav">Correlated Stale</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Correlated Stale" src="../site/distributed_audio/stale_correlated.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/central_node2_correlated.wav">Correlated Centralized Node 2</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Correlated Centralized Node 2" src="../site/distributed_audio/central_node2_correlated.wav">Use the WAV link above to download.</audio>.</p>
+<p>Transport quantization, clock drift &amp; packet drops: <a href="../site/distributed_audio/remote_scalar_white.wav">Remote Scalar</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Remote Scalar" src="../site/distributed_audio/remote_scalar_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/transport_pcm16_white.wav">PCM16-Link Fused</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="PCM16-Link Fused" src="../site/distributed_audio/transport_pcm16_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/clock_misaligned_white.wav">Clock Misaligned</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Clock Misaligned" src="../site/distributed_audio/clock_misaligned_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/clock_linear_corrected_white.wav">Linear SRC Corrected</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Linear SRC Corrected" src="../site/distributed_audio/clock_linear_corrected_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/packet_zerofill_white.wav">Packet Zero-Fill</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Packet Zero-Fill" src="../site/distributed_audio/packet_zerofill_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/packet_local_fallback_white.wav">Packet Local Fallback</a><audio class="audio-sample" controls preload="none" data-audio-group="distributed" aria-label="Packet Local Fallback" src="../site/distributed_audio/packet_local_fallback_white.wav">Use the WAV link above to download.</audio>.</p>
 <p>Full synthesis recipes, three-tier error breakdowns, three-phone LibriWASN recordings, upstream DWACD slices, DUST packet traces, and UDP replay commands are archived in the <a href="research/03_industrial_deployment.html">Industrial Deployment Manual</a>, <a href="research/05_exercises_and_audio.html">Exercises &amp; Audio Manual</a>, and <a href="research/06_frontier_and_verification.html">Frontier &amp; Verification Manual</a>.</p>
 </blockquote>
 <span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae60fe614c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2277f09c0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-990fd59df5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9493aad880" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a123bcf090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b7dac779da" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c8f4d1ccc4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b01a879a4a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-db8a2119c9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ada0f6befb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-275e8f69e6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f09bd925b" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fb9fa91dc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a558204011" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6159884015" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d99ad75e5b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f67d6decb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f2c5e4265b" class="anchor-alias" aria-hidden="true"></span><span id="e15-01" class="anchor-alias" aria-hidden="true"></span><span id="e15-02" class="anchor-alias" aria-hidden="true"></span><span id="e15-03" class="anchor-alias" aria-hidden="true"></span><span id="e15-04" class="anchor-alias" aria-hidden="true"></span><span id="e15-05" class="anchor-alias" aria-hidden="true"></span><span id="e15-06" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-16">13.16 Twenty-One Exercises: From Compression Directions to End-to-End System Verification</h2>
 <p>The twenty-one exercises below are organized in place into two tiers (unless noted otherwise, $d = s$ and $\phi_s = 1$, every effective weight is verified through Eq. (13-3), and <code>chapter13_exercises.run_experiments()</code> reproduces all 21 IDs):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Tier / Exercise Range)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Tier / Exercise Range)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1793,7 +1909,7 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <p><a id="e13-21"></a></p>
 <span id="sec-78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bcb2e316a4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2eb67a5ed" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a140fa5661" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e1c36cb19a">E13-21: DWACD-Inspired Two-Window Cross-Spectrum Slope Estimation and Activity Gating</h3>
 <p>This synthetic exercise isolates the drift phase slope and known activity gating of two-window cross-spectrum estimation (omitting DWACD's coherence normalization and recursive state; for post-estimation resampling and packet-gap reacquisition, see the <a href="#clock-recovery-recordings">three phone recordings in §13.15</a>).</p>
-<p><strong>Problem.</strong> Following §13.15 Eq. (13-23) ($\hat\Gamma_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$), set $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$ ($16\,\mathrm{ms}$), $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$, and static TDOA $\tau_0 = 1.75$ samples. Using two segments of length $L_w = 100$ frames separated by $B = 200$ frames ($3.2\,\mathrm{s}$) across $k \in [16, 128]$ ($500$–$4000\,\mathrm{Hz}$), form $P[k] = \bar\Gamma_{12}^{(2)}[k]\big(\bar\Gamma_{12}^{(1)}[k]\big)^*$:</p>
+<p><strong>Problem.</strong> Following §13.15 Eq. (13-23) ($\hat G_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$), set $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$ ($16\,\mathrm{ms}$), $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$, and static TDOA $\tau_0 = 1.75$ samples. Using two segments of length $L_w = 100$ frames separated by $B = 200$ frames ($3.2\,\mathrm{s}$) across $k \in [16, 128]$ ($500$–$4000\,\mathrm{Hz}$), form $P[k] = \bar G_{12}^{(2)}[k]\big(\bar G_{12}^{(1)}[k]\big)^*$:</p>
 <p>(1) Compute cumulative drift $\Delta n_{\mathrm{true}}$, slope $\alpha_{\mathrm{true}}$, endpoint phases, and intra-frame drift $|\varepsilon| N$, explaining why coherent peak search avoids $2\pi$ wrapping at $k = 128$; (2) with coherent active speech ($P_s = 100, P_n = 1$) and uncorrelated silence or local bursts (seed <code>13021</code>, $20$ trials), compare <strong>jointly active gated two-window estimation</strong> against <strong>ungated averaging</strong> across symmetric/asymmetric silence and local bursts.</p>
 <p><strong>Solution.</strong> Verify in three steps:</p>
 <p><strong>Step 1: Closed-form drift, phase slope, and search range.</strong> Over $B = 200$ frames ($B H = 51200$ samples $= 3.2\,\mathrm{s}$):</p>
@@ -1810,7 +1926,7 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <p>When silence breaks symmetry—Segment 1 active on frames $0$–$59$ (centroid $29.5$) and Segment 2 on $240$–$299$ (centroid $269.5$)—true speech separation stretches to $240$ frames instead of $B = 200$. Jointly active gated estimation pairs the $20$ frames exactly $B = 200$ apart to stay at $+99.905\,\mathrm{ppm}$ ($20$-trial RMSE $0.129\,\mathrm{ppm}$), whereas ungated averaging divides the drift over $240$ frames by the nominal $B=200$, producing about $+20\%$ bias in this case ($+120.077\,\mathrm{ppm}$, RMSE $19.955\,\mathrm{ppm}$).</p>
 <p>When gating each window independently, compute the weighted active-frame centroids on the reference sampling timeline and use their separation to convert drift to SRO. For contiguous, equally weighted active frames, the phase in this model follows the centroid below the averaging kernel's first null. With asymmetric weights, the centroid is an approximation when the phase changes little across the window.</p>
 <p><strong>Step 3: Cross-PSD SNR collapse under uncorrelated local bursts.</strong> High-variance local noise during pauses swamps ungated averaging and collapses mean Magnitude-Squared Coherence (MSC) across all four regimes:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Regime () / Strategy)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Regime () / Strategy)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Regime ($\varepsilon = +100\,\mathrm{ppm}$)</th>
@@ -1879,13 +1995,25 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 </ul>
 <hr />
 <blockquote>
-<p>📄 Page Info: 5 Figures | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 9 Figures | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="12_acoustic-imaging.html">← Previous Chapter</a></span><span><a href="14_spatial-wearable-arrays.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
-</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-13-1">13.1 Why Multiple Nodes Exchange Sound</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-90709411f3">Define the Collaborative Output Objective First</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3788d6a7b6">Terminology and Prerequisites for This Chapter</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-2">13.2 Writing Local Observations and Node-Specific References Separately</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d788a59e39">Partitioning the Global Observation Vector by Node</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0ee8fb3be5">Power Units and Zero-Mean Orthogonality Conditions</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-3">13.3 What Centralized MWF Actually Minimizes</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e7c4ad50a3">Write the Complete Cost Function for Arbitrary Weights First</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-1c27a6f391">Target References Cannot Be Read Straight Off Noisy Recordings</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-4">13.4 Reference Scale and Conjugation in the Rank-One Model</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-06bf18fe6c">One Shared Source, Distinct Node-Specific Targets</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0c12c0e742">Why Averaging Unnormalized MSE Across Nodes Distorts Rankings</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-5">13.5 Compressed Covariance and Effective Global Weights</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-046f36f540">Broadcast Streams Are Linear Combinations of Local Sensors</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-aee0967662">Local Filter Coefficients Versus Effective Global Weights</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-6">13.6 Proving Task-Specific Losslessness of Fixed Compression</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ed6ce9ad17">Squared Error Yields a Directly Verifiable Subspace Criterion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a19a1aed1f">Qualify &quot;Lossless&quot; by the Exact Estimation Task</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-7">13.7 Spatially White Noise Benchmark: Combining Two Remote Microphones into One Stream</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-7de7445d38">Centralized Array Versus Local-Only Processing</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-cad58a5eb2">Term-by-Term Verification of the Compressed Local System</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-8">13.8 Correlated-Noise Counterexample: Useful Observations Outside the Target Direction</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-629a2558cc">Change Only the Noise Covariance, and the Old Broadcast Fails</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-291ee67b05">Why a Zero-Target Remote Combination Aids Speech Enhancement</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-9">13.9 Sequential DANSE: Updating Local Estimation and Outbound Broadcast Together</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0a497f497b">Single-Stream Broadcast State and One Sequential Update</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3caf917af6">Exact Hand Calculation of Three Round-Robin Updates</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-805f05fab9">Stale Receiving Weights Temporarily Inflate Error</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-10">13.10 Convergence Guarantees Across Sequential, Simultaneous, Relaxed, and Asynchronous Updates</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a4b8963cb6">Sequential Convergence Under Exact Stationary Statistics [★★★ Specialized]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-59ada50761">Simultaneous Updates Change Peer Inputs Underneath Each Solve</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-5ef04cce8e">Provably Convergent Relaxed DANSE Adds a Basis-Alignment Subproblem [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks [★★★ Specialized]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-11">13.11 Multiple Targets and Network Topologies: Broadcast Dimension Governs Retained Directions</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2af1be99cb">Two Targets Cannot Be Verified Through a Single Weight Vector</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f0a5664717">Full Meshes, Trees, and In-Network Sums Are Distinct Implementations</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-12">13.12 GEVD and Recent Extensions: Which Step Each Method Modifies</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-eebb68cb7e">A Two-Channel Hand-Calculable GEVD Example</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6eb50e1f71">Preconditions and Engineering Boundaries of Recent Extensions</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-feca4ecf5f">The Unified DASF Framework: When Compressed Subspaces Are Lossless for Constrained Beamformers [★★★ Specialized]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ce92d53417">TI-dMWF: Finite-Pass Discovery and Estimation Require a Structured Source Model [★★★ Specialized]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-13">13.13 Finite WOLA: Covariance Update, Broadcast Update, and Waveform Activation Span Three Distinct Instants</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-e371ad9438">From Single-Bin Models to Bounded Time-Domain Waveforms</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9d4cfd2ba6">Transform Old Statistics into New Coordinates Whenever Broadcast Versions Switch</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9de9132d53">Smoothing Lag, Window Normalization, and Gating Alignment in Online Streaming Implementations</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-14">13.14 Budgeting Communication Bitrate, Matrix Memory, and Solver Compute</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-9b785d2ad9">Declare the Transmitted Signal Representation First</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6820a7782d">Smaller Per-Node Matrices Do Not Imply Smaller Network-Wide Memory</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f17b2a9539">Global Residuals Must Audit Currently Active Effective Weights</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-15">13.15 Audio, Sampling Rate Offset, and Packet Loss: Honest Scoring on Finite Recordings</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4a1895565f">SRO Compensation Alters Observation Statistics Rather Than Labels Alone</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d8ffd1bee7">Blind SRO Estimation, Node Geometry Self-Localization, and Wireless Physical-Layer Selection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-016fd7e9db">Estimating and Reacquiring Clock Alignment in Three Phone Recordings</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6dca7a76e5">Quantization Error Bounds for PCM16 Remote Transport</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-16">13.16 Twenty-One Exercises: From Compression Directions to End-to-End System Verification</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-13-17">13.17 Primary References and Further Reading</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["clock-recovery-recordings","clock-recovery-recordings"],["e13-01","e13-01"],["e13-02","e13-02"],["e13-03","e13-03"],["e13-04","e13-04"],["e13-05","e13-05"],["e13-06","e13-06"],["e13-07","e13-07"],["e13-08","e13-08"],["e13-09","e13-09"],["e13-10","e13-10"],["e13-11","e13-11"],["e13-12","e13-12"],["e13-13","e13-13"],["e13-14","e13-14"],["e13-15","e13-15"],["e13-16","e13-16"],["e13-17","e13-17"],["e13-18","e13-18"],["e13-19","e13-19"],["e13-20","e13-20"],["e13-21","e13-21"],["eq-13-1","eq-13-1"],["eq-13-10","eq-13-10"],["eq-13-11","eq-13-11"],["eq-13-12","eq-13-12"],["eq-13-13","eq-13-13"],["eq-13-14","eq-13-14"],["eq-13-15","eq-13-15"],["eq-13-16","eq-13-16"],["eq-13-17","eq-13-17"],["eq-13-18","eq-13-18"],["eq-13-19","eq-13-19"],["eq-13-2","eq-13-2"],["eq-13-20","eq-13-20"],["eq-13-21","eq-13-21"],["eq-13-22","eq-13-22"],["eq-13-23","eq-13-23"],["eq-13-24","eq-13-24"],["eq-13-25","eq-13-25"],["eq-13-26","eq-13-26"],["eq-13-27","eq-13-27"],["eq-13-28","eq-13-28"],["eq-13-29","eq-13-29"],["eq-13-3","eq-13-3"],["eq-13-30","eq-13-30"],["eq-13-31","eq-13-31"],["eq-13-32","eq-13-32"],["eq-13-4","eq-13-4"],["eq-13-5","eq-13-5"],["eq-13-6","eq-13-6"],["eq-13-7","eq-13-7"],["eq-13-8","eq-13-8"],["eq-13-9","eq-13-9"],["sec-13-1","sec-13-1"],["sec-13-10","sec-13-10"],["sec-13-11","sec-13-11"],["sec-13-12","sec-13-12"],["sec-13-13","sec-13-13"],["sec-13-14","sec-13-14"],["sec-13-15","sec-13-15"],["sec-13-16","sec-13-16"],["sec-13-17","sec-13-17"],["sec-13-2","sec-13-2"],["sec-13-3","sec-13-3"],["sec-13-4","sec-13-4"],["sec-13-5","sec-13-5"],["sec-13-6","sec-13-6"],["sec-13-7","sec-13-7"],["sec-13-8","sec-13-8"],["sec-13-9","sec-13-9"],["sec-u-016fd7e9db","sec-u-6136ceaff8"],["sec-u-046f36f540","sec-u-1fa7d3692b"],["sec-u-06bf18fe6c","sec-u-16913f1e5b"],["sec-u-0a497f497b","sec-u-783f86d92f"],["sec-u-0c12c0e742","sec-u-dd70b69ef3"],["sec-u-0ee8fb3be5","sec-u-0c4a79c42a"],["sec-u-16f8763129","sec-u-c4927d5b7e"],["sec-u-1c27a6f391","sec-u-d3d14e7a97"],["sec-u-291ee67b05","sec-u-88dc8b011b"],["sec-u-2af1be99cb","sec-u-d141bfeb3b"],["sec-u-3788d6a7b6","sec-u-11d086e33e"],["sec-u-3caf917af6","sec-u-dcf48b0643"],["sec-u-45bfda4f11","sec-u-826f17e30f"],["sec-u-498cef2ddb","sec-u-16ab690f45"],["sec-u-4a1895565f","sec-u-87bec6abd7"],["sec-u-54026bb142","sec-u-d07c497049"],["sec-u-5442814286","sec-u-ee42fea78d"],["sec-u-59ada50761","sec-u-dafaec3692"],["sec-u-5bb605a126","sec-u-ce0e0d840a"],["sec-u-5ef04cce8e","sec-u-0595fda27a"],["sec-u-629a2558cc","sec-u-eb290022db"],["sec-u-6820a7782d","sec-u-d1363d3ac6"],["sec-u-6dca7a76e5","sec-u-f78297cb89"],["sec-u-6eb50e1f71","sec-u-ea55a6c7fc"],["sec-u-7de7445d38","sec-u-5600ae9460"],["sec-u-805f05fab9","sec-u-462f257cca"],["sec-u-85a673abdc","sec-u-232577b03e"],["sec-u-8ac3a04856","sec-u-01d67224fd"],["sec-u-90709411f3","sec-u-bb6beac295"],["sec-u-947c82a00c","sec-u-77723688f3"],["sec-u-9586a35bc3","sec-u-3631413245"],["sec-u-98936dc1e1","sec-u-bd727c439b"],["sec-u-9b785d2ad9","sec-u-3888e3de9b"],["sec-u-9d4cfd2ba6","sec-u-c344423309"],["sec-u-9de9132d53","sec-u-7b11ea0af8"],["sec-u-9fd318bd06","sec-u-75575e4f83"],["sec-u-a008024252","sec-u-1339e48bd7"],["sec-u-a19a1aed1f","sec-u-459047cd8c"],["sec-u-a4b8963cb6","sec-u-18078c5ddf"],["sec-u-aee0967662","sec-u-296c10ba07"],["sec-u-b843ce88c3","sec-u-243b80151f"],["sec-u-c06e454f04","sec-u-97a3c2617d"],["sec-u-c4ffc58860","sec-u-745773ac58"],["sec-u-c699dc4bde","sec-u-45389cc58a"],["sec-u-cad58a5eb2","sec-u-ff435a667b"],["sec-u-cddbfb527d","sec-u-7af8af3cc0"],["sec-u-ce92d53417","sec-u-0edc390d98"],["sec-u-d788a59e39","sec-u-52d90c84e3"],["sec-u-d8ffd1bee7","sec-u-7d2b30c94f"],["sec-u-e17a130350","sec-u-63cbc678eb"],["sec-u-e1c36cb19a","sec-u-a140fa5661"],["sec-u-e371ad9438","sec-u-a69f72f365"],["sec-u-e7c4ad50a3","sec-u-abd016302e"],["sec-u-e90d52ce75","sec-u-7ec15b4413"],["sec-u-ed6ce9ad17","sec-u-85716ef645"],["sec-u-eebb68cb7e","sec-u-0fdd37155e"],["sec-u-f0a5664717","sec-u-14a12325b7"],["sec-u-f0b26d839b","sec-u-e712089bd9"],["sec-u-f0c926c715","sec-u-641c7c2c6a"],["sec-u-f17b2a9539","sec-u-1cbaf1e53e"],["sec-u-f3a3f13c44","sec-u-a7484a25be"],["sec-u-feca4ecf5f","sec-u-a1013a1f18"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -2092,4 +2220,9 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_en.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

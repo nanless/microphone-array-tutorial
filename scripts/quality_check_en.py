@@ -198,6 +198,8 @@ def figure_source_script(filename: str) -> str:
         return "scripts/make_math_figures.py"
     if 88 <= number <= 126:
         return "scripts/make_concept_figures.py"
+    if 127 <= number <= 180:
+        return "scripts/make_pedagogy_figures.py"
     if number in (25, 26, 27, 32, 33, 34):
         return "scripts/make_aec_figures.py"
     return "scripts/make_figures.py"
@@ -220,11 +222,14 @@ def english_png_issues(path: Path, filename: str) -> list[str]:
             "FigureFilename": filename,
             "SourceScript": source,
             "SourceScriptDigest": hashlib.sha256((ROOT / source).read_bytes()).hexdigest(),
-            "TranslationScript": "scripts/make_figures_en.py",
-            "TranslationScriptSHA256": hashlib.sha256((ROOT / "scripts/make_figures_en.py").read_bytes()).hexdigest(),
-            "TranslationTableSHA256": hashlib.sha256((ROOT / "scripts/figure_en_translations.json").read_bytes()).hexdigest(),
-            "TranslationStyleSHA256": hashlib.sha256((ROOT / "scripts/make_figures.py").read_bytes()).hexdigest(),
         }
+        if source != "scripts/make_pedagogy_figures.py":
+            expected.update({
+                "TranslationScript": "scripts/make_figures_en.py",
+                "TranslationScriptSHA256": hashlib.sha256((ROOT / "scripts/make_figures_en.py").read_bytes()).hexdigest(),
+                "TranslationTableSHA256": hashlib.sha256((ROOT / "scripts/figure_en_translations.json").read_bytes()).hexdigest(),
+                "TranslationStyleSHA256": hashlib.sha256((ROOT / "scripts/make_figures.py").read_bytes()).hexdigest(),
+            })
         for key, value in expected.items():
             if metadata.get(key) != value:
                 issues.append(f"{key} mismatch")

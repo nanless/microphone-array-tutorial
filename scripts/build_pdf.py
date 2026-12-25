@@ -72,6 +72,8 @@ except ModuleNotFoundError:  # 直接执行脚本时使用同目录模块。
 ROOT = Path(__file__).parent.parent
 SRC = ROOT / "chapters"
 OUT = ROOT / "dist"
+COVER_SVG_ZH = ROOT / "assets" / "readme" / "course-cover-still.svg"
+COVER_SVG_EN = ROOT / "assets" / "readme" / "course-cover-still-en.svg"
 MATHJAX_DIR = ROOT / "scripts" / "vendor" / "mathjax-3.2.2"
 MATHJAX_SCRIPT = MATHJAX_DIR / "tex-svg.js"
 PDF_MATH_SCRIPT = ROOT / "scripts" / "pdf_math.js"
@@ -219,19 +221,23 @@ p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:Menlo,Monaco,Consolas,monospace;font-size:.9em;color:#B84A2E}
 :is(.tutorial-exercise-heading,.tutorial-exercise-lead) .tutorial-exercise-id{color:#B84A2E;margin-right:3px}
 .toc .tutorial-exercise-id{color:inherit;font-size:inherit;font-family:inherit}
-.cover{padding:12px 0 8px;break-after:page;page-break-after:always}
-.cover-banner{background:#F5F1E8;color:#1C1E21;border-top:5px solid #1C1E21;border-bottom:2px solid #B84A2E;padding:34px 28px 26px;text-align:left;margin:0 0 18px}
-.cover-kicker{font-size:12px;letter-spacing:.11em;color:#B84A2E;margin:0 0 10px}
-.cover h1{font-size:33px;color:#14171A;background:none;border:none;padding:0;margin:0 0 10px;line-height:1.22}
-.cover .sub{font-size:16px;color:#45423C;margin:0;line-height:1.62}
-.cover-table{width:100%;border-collapse:collapse;margin:0 0 18px;table-layout:fixed;border-top:1.5px solid #1C1E21;border-bottom:1.5px solid #1C1E21}
-.cover-table th{background:#EFEAE0;color:#1C1E21;border-top:none;border-bottom:1px solid #8A8275;padding:9px 13px;font-size:13.8px;text-align:left}
-.cover-table td{background:#FAF8F4;border-top:1px solid #E0DBD0;border-bottom:none;padding:12px 13px;vertical-align:top;font-size:12.8px;color:#3B3E42;line-height:1.62}
-.cover-table td strong{display:block;font-size:13.4px;color:#1F5A92;margin-bottom:4px}
-.cover-stats-table{width:100%;border-collapse:collapse;margin:0 0 18px;table-layout:fixed;border-top:1.5px solid #1F5A92;border-bottom:1.5px solid #1F5A92}
-.cover-stats-table th{background:#F5F2EB;color:#14171A;border-top:none;border-bottom:1px solid #D5CFC2;padding:8px 6px 4px;font-size:15px;text-align:center}
-.cover-stats-table td{background:#FFFFFF;color:#5A554D;border:none;padding:5px 4px 8px;font-size:11.5px;text-align:center}
-.cover .meta{font-size:12.8px;color:#4A4640;background:#F6F4EF;border-top:1px solid #D5CFC2;border-bottom:1px solid #D5CFC2;border-left:3.5px solid #B84A2E;padding:11px 15px;line-height:1.65;text-align:left;margin:0}
+.cover{padding:10px 0 6px;break-after:page;page-break-after:always}
+.cover-banner{background:#F5F1E8;color:#1C1E21;border-top:5px solid #1C1E21;border-bottom:2px solid #B84A2E;padding:24px 26px 20px;text-align:left;margin:0 0 14px}
+.cover-kicker{font-size:12px;letter-spacing:.11em;color:#B84A2E;margin:0 0 8px}
+.cover h1{font-size:32px;color:#14171A;background:none;border:none;padding:0;margin:0 0 8px;line-height:1.22}
+.cover .sub{font-size:15.5px;color:#45423C;margin:0;line-height:1.58}
+.cover-art{margin:0 0 14px;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.cover-art svg{display:block;margin:0 auto;max-height:66mm;width:auto;max-width:100%;height:auto}
+.cover-table{width:100%;border-collapse:collapse;margin:0 0 14px;table-layout:fixed;border-top:1.5px solid #1C1E21;border-bottom:1.5px solid #1C1E21}
+.cover-table th{background:#EFEAE0;color:#1C1E21;border-top:none;border-bottom:1px solid #8A8275;padding:8px 12px;font-size:13.6px;text-align:left}
+.cover-table td{background:#FAF8F4;border-top:1px solid #E0DBD0;border-bottom:none;padding:10px 12px;vertical-align:top;font-size:12.6px;color:#3B3E42;line-height:1.56}
+.cover-table td strong{display:block;font-size:13.2px;color:#1F5A92;margin-bottom:4px}
+.cover-stats-table{width:100%;border-collapse:collapse;margin:0 0 14px;table-layout:fixed;border-top:1.5px solid #1F5A92;border-bottom:1.5px solid #1F5A92}
+.cover-stats-table th{background:#F5F2EB;color:#14171A;border-top:none;border-bottom:1px solid #D5CFC2;padding:7px 6px 4px;font-size:14.8px;text-align:center}
+.cover-stats-table td{background:#FFFFFF;color:#5A554D;border:none;padding:4px 4px 7px;font-size:11.4px;text-align:center}
+.cover .meta{font-size:12.5px;color:#4A4640;background:#F6F4EF;border-top:1px solid #D5CFC2;border-bottom:1px solid #D5CFC2;border-left:3.5px solid #B84A2E;padding:10px 14px;line-height:1.6;text-align:left;margin:0}
+.pdf-unwrapped-details{margin:10px 0}
+.pdf-unwrapped-summary{font-weight:700;color:#14171A;margin:0 0 6px}
 .chap{page-break-before:always}
 .toc-page>h1{font-size:26px;margin:0 0 14px}
 .toc{columns:2;column-gap:26px;padding-left:18px;margin:0}
@@ -253,7 +259,8 @@ p.tutorial-problem-lead>strong:first-child{color:#1F5A92}
 .book-ending{break-inside:avoid;page-break-inside:avoid}
 /* MathJax 的 serif 中文回退在部分 macOS 字体中会生成部首码位的 ToUnicode。 */
 mjx-mtext>mjx-utext{font-family:MJXZERO,"STHeiti","Hiragino Sans GB","Microsoft YaHei",sans-serif!important}
-/* SVG fallback text must use the same tested CJK font as ordinary prose. */
+/* SVG fallback text must use the same tested CJK font as ordinary prose (prevents PingFang radical glitches). */
+svg text{font-family:"STHeiti","Heiti SC","Helvetica Neue",Arial,sans-serif!important}
 mjx-container[jax="SVG"] svg text{font-family:"STHeiti","Hiragino Sans GB","Microsoft YaHei",sans-serif!important}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
 @media print{
@@ -305,7 +312,7 @@ p.tutorial-exercise-lead{break-after:avoid;page-break-after:avoid}
 #ch-9 p:has(>a#ch-9-e09-28)~p{margin-bottom:.42em;line-height:1.6}
 #ch-9 p:has(>a#ch-9-e09-28)~p>mjx-container[display="true"]{margin:.5em 0}
 /* 第11章的四条试听链接、末题 E11-29 与后续阅读在纸版紧凑排列，保留字号与链接并避免章末短节孤页。 */
-#ch-11 p:has(>a[href$=".wav"]:only-child){margin-bottom:0}
+#ch-11 p:has(>a:is([href$=".wav"],[href*="#audio-"]):only-child){margin-bottom:0}
 #ch-11 p:has(>a#ch-11-e11-29)~h3,#ch-11 #ch-11-sec-11-7{margin-top:12px;margin-bottom:6px}
 #ch-11 p:has(>a#ch-11-e11-29)~p,#ch-11 #ch-11-sec-11-7~p{margin-bottom:.4em;line-height:1.58}
 #ch-11 p:has(>a#ch-11-e11-29)~ul>li{line-height:1.58}
@@ -656,6 +663,7 @@ def source_digest():
     paths += sorted((path for path in MATHJAX_DIR.rglob("*") if path.is_file()), key=path_order)
     paths += sorted((ROOT / "figures").glob("fig*.png"), key=path_order)
     paths.append(ROOT / "codes/chapters/appendix_b/room_audio/ROOM_RESULTS.png")
+    paths.append(COVER_SVG_ZH)
     paths += [Path(__file__), PDF_MATH_SCRIPT,
               ROOT / "scripts" / "make_concept_figures.py",
               ROOT / "scripts" / "concept_figures_part1.py",
@@ -755,12 +763,298 @@ def rewrite_book_links(html):
         repl, html, flags=re.S)
 
 
+def inline_cover_svg(svg_path: Path) -> str:
+    """Safely inline a static cover SVG into PDF HTML without adding <img> elements."""
+    raw = Path(svg_path).read_text(encoding="utf-8")
+    raw = re.sub(r"^\s*<\?xml\b[^>]*\?>\s*", "", raw, flags=re.I)
+    raw = re.sub(r"^\s*<!DOCTYPE\b[^>]*>\s*", "", raw, flags=re.I).strip()
+    if not raw.startswith("<svg") or not raw.endswith("</svg>"):
+        raise ValueError(f"封面矢量图格式无效：{svg_path}")
+    svg_ids = set(re.findall(r'\bid="([^"]+)"', raw))
+    if svg_ids:
+        id_map = {old: f"pdf-cover-{old}" for old in svg_ids}
+
+        def _rewrite_id(match):
+            return f'id="{id_map.get(match.group(1), match.group(1))}"'
+
+        def _rewrite_labelledby(match):
+            tokens = [id_map.get(tok, tok) for tok in match.group(1).split()]
+            return f'aria-labelledby="{" ".join(tokens)}"'
+
+        def _rewrite_url_ref(match):
+            ref = match.group(1)
+            return f"url(#{id_map.get(ref, ref)})"
+
+        raw = re.sub(r'\bid="([^"]+)"', _rewrite_id, raw)
+        raw = re.sub(r'\baria-labelledby="([^"]+)"', _rewrite_labelledby, raw)
+        raw = re.sub(r"url\(#([^)]+)\)", _rewrite_url_ref, raw)
+    return f'<div class="cover-art">{raw}</div>'
+
+
+def unwrap_details_for_pdf(html: str) -> str:
+    """Defensively unwrap any <details>/<summary> blocks into fully expanded <div>s for PDF."""
+    if not re.search(r"<(?:details|summary)\b", html, flags=re.I):
+        return html
+    protected_spans = []
+
+    def _mask(match):
+        token = f"\ue010PDFPROT{len(protected_spans)}\ue011"
+        protected_spans.append(match.group(0))
+        return token
+
+    masked = re.sub(
+        r"<(script|style|pre|code)\b[^>]*>.*?</\1>",
+        _mask,
+        html,
+        flags=re.I | re.S,
+    )
+
+    def _keep_safe_attrs(attr_str: str, css_class: str) -> str:
+        kept = []
+        id_match = re.search(r'\bid=(["\'])([^"\']+)\1', attr_str, flags=re.I)
+        if id_match:
+            kept.append(f'id="{id_match.group(2)}"')
+        cls_match = re.search(r'\bclass=(["\'])([^"\']+)\1', attr_str, flags=re.I)
+        if cls_match:
+            merged = f"{css_class} {cls_match.group(2)}".strip()
+        else:
+            merged = css_class
+        kept.append(f'class="{merged}"')
+        for dm in re.finditer(r'\b(data-[a-z0-9_-]+)=(["\'])([^"\']*)\2', attr_str, flags=re.I):
+            kept.append(f'{dm.group(1)}="{dm.group(3)}"')
+        return " " + " ".join(kept)
+
+    masked = re.sub(
+        r"<details\b([^>]*)>",
+        lambda m: f"<div{_keep_safe_attrs(m.group(1), 'pdf-unwrapped-details')}>",
+        masked,
+        flags=re.I,
+    )
+    masked = re.sub(r"</details\s*>", "</div>", masked, flags=re.I)
+    masked = re.sub(
+        r"<summary\b([^>]*)>",
+        lambda m: f"<div{_keep_safe_attrs(m.group(1), 'pdf-unwrapped-summary')}>",
+        masked,
+        flags=re.I,
+    )
+    masked = re.sub(r"</summary\s*>", "</div>", masked, flags=re.I)
+
+    for idx, original in enumerate(protected_spans):
+        masked = masked.replace(f"\ue010PDFPROT{idx}\ue011", original)
+    return masked
+
+
+def assert_no_details_in_pdf_html(page: str) -> None:
+    """Fail fast if any raw <details> element remains before writing combined PDF HTML."""
+    if re.search(r"<details\b", page, flags=re.I):
+        raise ValueError("PDF 合订 HTML 仍残留 <details> 标签，请先解包展开")
+
+
+def _audio_anchor_slug(group: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", group.lower()).strip("-") or "sample"
+    return f"audio-{slug}"
+
+
+def _site_playable_audio_relpath(target: Path, main_audio: dict[Path, str] | None = None) -> str | None:
+    """Resolve a local WAV file to the exact site-relative playable path used by build_site.py."""
+    if target is None or target.suffix.lower() != ".wav":
+        return None
+    resolved = target.resolve()
+    main_map = main_audio if main_audio is not None else build_site.main_audio_sources()
+    if resolved in main_map:
+        return "audio/" + main_map[resolved]
+    if resolved.parent == build_site.REAL_AUDIO_ROOT.resolve():
+        # Preserve the 16-channel raw DEMAND file as a repository download link, matching build_site.py.
+        if resolved.name == "demand_nriver_16ch_10s.wav":
+            return None
+        if resolved.name in build_site.REAL_AUDIO_FILES:
+            return "real_audio/" + resolved.name
+        return None
+    if resolved.parent == build_site.ROOM_AUDIO_ROOT.resolve() and resolved.is_file():
+        return "room_audio/" + resolved.name
+    folder_rules = (
+        (build_site.TRACKING_AUDIO_ROOT, set(build_site.TRACKING_AUDIO_WAVS), "tracking_audio"),
+        (build_site.MOVING_AUDIO_ROOT, set(build_site.MOVING_AUDIO_WAVS), "moving_audio"),
+        (build_site.GSS_AUDIO_ROOT, set(build_site.GSS_AUDIO_WAVS), "gss_audio"),
+        (build_site.BINAURAL_AUDIO_ROOT, set(build_site.BINAURAL_AUDIO_WAVS), "binaural_audio"),
+        (build_site.SPECTRAL_AUDIO_ROOT, set(build_site.SPECTRAL_AUDIO_WAVS), "spectral_audio"),
+        (build_site.STFT_AUDIO_ROOT, set(build_site.STFT_AUDIO_WAVS), "stft_audio"),
+        (build_site.SWEEP_AUDIO_ROOT, set(build_site.SWEEP_AUDIO_WAVS), "sweep_audio"),
+        (build_site.BASELINE_AUDIO_ROOT, set(build_site.BASELINE_AUDIO_WAVS), "baseline_audio"),
+        (build_site.REFLECTION_AUDIO_ROOT, set(build_site.REFLECTION_AUDIO_WAVS), "reflection_audio"),
+        (build_site.BINAURAL_BEAMFORMING_ROOT, set(build_site.BINAURAL_BEAMFORMING_WAVS), "binaural_beamforming_audio"),
+        (build_site.PHASE_AUDIO_ROOT, set(build_site.PHASE_AUDIO_WAVS), "phase_audio"),
+        (build_site.GEOMETRY_AUDIO_ROOT, set(build_site.GEOMETRY_AUDIO_WAVS), "geometry_audio"),
+        (build_site.DERIVATIVE_AUDIO_ROOT, set(build_site.DERIVATIVE_AUDIO_WAVS), "derivative_audio"),
+        (build_site.APA_AUDIO_ROOT, set(build_site.APA_AUDIO_WAVS), "apa_audio"),
+        (build_site.REFERENCE_AUDIO_ROOT, set(build_site.REFERENCE_AUDIO_WAVS), "reference_audio"),
+        (build_site.DELAY_AUDIO_ROOT, set(build_site.DELAY_AUDIO_WAVS), "delay_audio"),
+        (build_site.CSS_AUDIO_ROOT, set(build_site.CSS_AUDIO_WAVS), "css_audio"),
+        (build_site.MINT_AUDIO_ROOT, set(build_site.MINT_AUDIO_WAVS), "mint_audio"),
+        (build_site.SCENARIO_AUDIO_ROOT, set(build_site.SCENARIO_AUDIO_WAVS), "scenario_audio"),
+        (build_site.RESPONSE_AUDIO_ROOT, set(build_site.RESPONSE_AUDIO_WAVS), "response_audio"),
+        (build_site.DISTRIBUTED_AUDIO_ROOT, set(build_site.DISTRIBUTED_AUDIO_WAVS), "distributed_audio"),
+        (build_site.WEARABLE_AUDIO_ROOT, set(build_site.WEARABLE_AUDIO_WAVS), "wearable_audio"),
+        (build_site.TSE_AUDIO_ROOT, set(build_site.TSE_AUDIO_WAVS), "tse_audio"),
+        (build_site.IMAGING_AUDIO_ROOT, set(build_site.IMAGING_AUDIO_WAVS), "imaging_audio"),
+        (build_site.WEIGHTED_AUDIO_ROOT, set(build_site.WEIGHTED_AUDIO_WAVS), "weighted_audio"),
+        (build_site.NOISE_AUDIO_ROOT, set(build_site.NOISE_AUDIO_WAVS), "noise_audio"),
+        (build_site.CHANNEL_AUDIO_ROOT, set(build_site.CHANNEL_AUDIO_WAVS), "channel_audio"),
+        (build_site.MASK_AUDIO_ROOT, set(build_site.MASK_AUDIO_WAVS), "mask_audio"),
+        (build_site.FOCUS_AUDIO_ROOT, set(build_site.FOCUS_AUDIO_WAVS), "focus_audio"),
+    )
+    for root_dir, allowed_names, published_folder in folder_rules:
+        if resolved.parent == root_dir.resolve() and resolved.name in allowed_names:
+            return f"{published_folder}/{resolved.name}"
+    if (resolved.parent == build_site.LOCATA_AUDIO_ROOT.resolve()
+            and re.fullmatch(r"[a-z0-9_]+\.wav", resolved.name)
+            and resolved.is_file()):
+        return "../assets/readme/cases/locata/" + resolved.name
+    if (build_site.CLINIC_AUDIO_ROOT.is_dir()
+            and resolved.is_relative_to(build_site.CLINIC_AUDIO_ROOT.resolve())
+            and resolved.is_file()):
+        rel_clinic = resolved.relative_to(build_site.CLINIC_AUDIO_ROOT.resolve()).as_posix()
+        return "../assets/real_audio_clinic/" + rel_clinic
+    return None
+
+
+def published_audio_anchor_url(wav_site_path: str, source_name: str, *, english: bool = False,
+                               anchor_id: str | None = None, main_groups=None) -> str:
+    """Build the interactive online-site anchor URL for a playable WAV asset."""
+    canon = canonical_source(source_name)
+    page_name = "index.html" if canon == "00_overview.md" else canon.replace(".md", ".html")
+    site_dir = "site_en" if english else "site"
+    fragment = anchor_id or _audio_anchor_slug(build_site.audio_group_for_path(wav_site_path, main_groups))
+    return f"{build_site.PUBLISHED_PAGES_BASE}{site_dir}/{page_name}#{fragment}"
+
+
+def _resolve_audio_link_anchors(html: str, source_path: Path, *, main_audio=None, main_groups=None) -> list[str | None]:
+    """Mirror build_site.annotate_audio_containers() to assign exact per-link #audio-* anchors."""
+    from html.parser import HTMLParser
+
+    line_offsets = [0] + [m.end() for m in re.finditer(r"\n", html)]
+    void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+    used_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
+    main_map = main_audio if main_audio is not None else build_site.main_audio_sources()
+    groups_map = main_groups if main_groups is not None else build_site.main_audio_groups()
+
+    class _AudioLinkScanner(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.depth = 0
+            self.active_container = None
+            self.active_depth = -1
+            self.containers = []
+            self.links = []  # list of (group_or_None, container_ref_or_None)
+
+        def handle_starttag(self, tag, attrs):
+            attr_map = dict(attrs)
+            if self.active_container is None:
+                is_list = tag in ("ul", "ol")
+                is_table = tag == "table"
+                is_top_p = tag == "p" and self.depth == 0
+                if is_list or is_table or is_top_p:
+                    line, col = self.getpos()
+                    start = line_offsets[line - 1] + col
+                    self.active_container = {
+                        "kind": "p" if is_top_p else ("table" if is_table else "list"),
+                        "start": start,
+                        "end": start,
+                        "groups": [],
+                        "link_indices": [],
+                    }
+                    self.active_depth = self.depth
+            if tag == "a" and "href" in attr_map:
+                href = html_lib.unescape(attr_map["href"])
+                parsed, target = build_site.local_link_target(href, source_path)
+                wav_rel = None
+                if (target is not None and not parsed.scheme and not parsed.query
+                        and not parsed.fragment):
+                    wav_rel = _site_playable_audio_relpath(target, main_map)
+                group = build_site.audio_group_for_path(wav_rel, groups_map) if wav_rel else None
+                link_idx = len(self.links)
+                self.links.append((group, self.active_container))
+                if group and self.active_container is not None:
+                    self.active_container["groups"].append(group)
+                    self.active_container["link_indices"].append(link_idx)
+            if tag not in void_tags:
+                self.depth += 1
+
+        def handle_endtag(self, tag):
+            if self.depth > 0:
+                self.depth -= 1
+            if self.active_container is not None and self.depth == self.active_depth:
+                line, col = self.getpos()
+                self.active_container["end"] = line_offsets[line - 1] + col + len(f"</{tag}>")
+                self.containers.append(self.active_container)
+                self.active_container = None
+                self.active_depth = -1
+
+    scanner = _AudioLinkScanner()
+    scanner.feed(html)
+    scanner.close()
+
+    def _alloc_audio_id(group: str) -> str:
+        base = _audio_anchor_slug(group)
+        candidate = base
+        suffix = 2
+        while candidate in used_ids:
+            candidate = f"{base}-{suffix}"
+            suffix += 1
+        used_ids.add(candidate)
+        return candidate
+
+    anchors: list[str | None] = [None] * len(scanner.links)
+    last_p_end = -1
+    last_p_group = None
+    last_p_anchor = None
+
+    for item in scanner.containers:
+        if not item["groups"]:
+            if item["kind"] == "p":
+                last_p_end = -1
+                last_p_group = None
+                last_p_anchor = None
+            continue
+        group = item["groups"][0]
+        if item["kind"] == "p":
+            between = html[last_p_end:item["start"]] if last_p_end >= 0 else None
+            contiguous = between is not None and not between.strip() and last_p_group == group
+            if contiguous and last_p_anchor:
+                aid = last_p_anchor
+            else:
+                aid = _alloc_audio_id(group)
+            last_p_end = item["end"]
+            last_p_group = group
+            last_p_anchor = aid
+        else:
+            last_p_end = -1
+            last_p_group = None
+            last_p_anchor = None
+            aid = _alloc_audio_id(group)
+        for link_idx in item["link_indices"]:
+            anchors[link_idx] = aid
+
+    for idx, (group, _container) in enumerate(scanner.links):
+        if group and anchors[idx] is None:
+            anchors[idx] = _audio_anchor_slug(group)
+    return anchors
+
+
 def rewrite_repository_links(html, source_path=None):
-    """把源码相对链接改为可移植的仓库链接，避免 PDF 泄露构建机路径。"""
-    source_path = source_path or SRC / "00_overview.md"
+    """把源码相对链接改为可移植的仓库链接，并将可播放音频改指在线交互站 #audio-* 锚点。"""
+    source_path = Path(source_path or SRC / "00_overview.md")
     chapters = {(SRC / name).resolve(): chapter_number(name) for name, _ in CHAPTERS}
+    main_audio = build_site.main_audio_sources()
+    main_groups = build_site.main_audio_groups()
+    link_anchors = _resolve_audio_link_anchors(
+        html, source_path, main_audio=main_audio, main_groups=main_groups
+    )
+    link_cursor = [0]
 
     def transform(href):
+        idx_pos = link_cursor[0]
+        link_cursor[0] += 1
         parsed, target = build_site.local_link_target(href, source_path)
         if target is not None and target.parent == SRC.resolve():
             target = target.with_name(canonical_source(target.name))
@@ -786,6 +1080,14 @@ def rewrite_repository_links(html, source_path=None):
             if is_explicit_anchor(fragment, target):
                 return f"#ch-{idx}-{fragment}"
             raise ValueError(f"合订本无法映射章节锚点：{target.name}#{fragment}")
+        if not parsed.query and not parsed.fragment:
+            wav_rel = _site_playable_audio_relpath(target, main_audio)
+            if wav_rel is not None:
+                anchor_id = link_anchors[idx_pos] if idx_pos < len(link_anchors) else None
+                return published_audio_anchor_url(
+                    wav_rel, source_path.name, english=False,
+                    anchor_id=anchor_id, main_groups=main_groups,
+                )
         lab = build_site.published_lab_url(parsed, target)
         return lab if lab is not None else build_site.repository_url(parsed, target)
 
@@ -1295,6 +1597,7 @@ def build_html(build_date=None):
         md, repo = shield_math((SRC / fname).read_text(encoding="utf-8"))
         html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
         html = unshield_math(html, repo)
+        html = unwrap_details_for_pdf(html)
         validate_url_schemes(html)
         # 与分页站一致：编号标题用语义标识，旧 sec-N 作别名。
         source_heading = [0]
@@ -1394,6 +1697,7 @@ def build_html(build_date=None):
     toc.append("</ul></section>")
     date_s = resolve_build_date(build_date)
     input_digest = source_digest()
+    cover_art = inline_cover_svg(COVER_SVG_ZH)
     cover = (
         '<div class="cover">'
         '<article class="cover-banner">'
@@ -1401,7 +1705,8 @@ def build_html(build_date=None):
         '<h1>麦克风阵列信号处理教程</h1>'
         '<p class="sub">从数学基础、核心算法推演到实时硬件选型与前沿声场专题（A4 合订本）</p>'
         '</article>'
-        '<table class="cover-table">'
+        + cover_art
+        + '<table class="cover-table">'
         '<thead><tr>'
         '<th scope="col">基础建模与六大核心算法（导读、入门前哨、第 0～9 章）</th>'
         '<th scope="col">实时硬件落地、前沿专题与工具附录（第 10～18 章）</th>'
@@ -1457,6 +1762,7 @@ def build_html(build_date=None):
             + '</body></html>')
     page = keep_imaging_hand_example(page)
     page = label_pdf_math_sources(page)
+    assert_no_details_in_pdf_html(page)
     n_secs = sum(len(s) for _, _, s in outline)
     n_subsecs = sum(len(subsecs) for _, _, secs in outline
                     for _title, _sid, subsecs in secs)
@@ -2413,8 +2719,503 @@ def write_pdf_with_object_streams(writer, out_stream, *, chunk_size=200):
     out_stream.write(f"\nendobj\nstartxref\n{xref_offset}\n%%EOF\n".encode("ascii"))
 
 
+_ROMAN_NUMERALS = (
+    (1000, "m"), (900, "cm"), (500, "d"), (400, "cd"),
+    (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+    (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i"),
+)
+
+# Approximate Helvetica glyph widths (per 1000 em) for crisp centering/right-alignment.
+_HELVETICA_CHAR_WIDTHS = {
+    " ": 278, "!": 278, '"': 355, "#": 556, "$": 556, "%": 889, "&": 667, "'": 191,
+    "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333, ".": 278, "/": 278,
+    "0": 556, "1": 556, "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556,
+    "8": 556, "9": 556, ":": 278, ";": 278, "<": 584, "=": 584, ">": 584, "?": 556,
+    "@": 1015, "A": 667, "B": 667, "C": 722, "D": 722, "E": 667, "F": 611, "G": 778,
+    "H": 722, "I": 278, "J": 500, "K": 667, "L": 556, "M": 833, "N": 722, "O": 778,
+    "P": 667, "Q": 778, "R": 722, "S": 667, "T": 611, "U": 722, "V": 667, "W": 944,
+    "X": 667, "Y": 667, "Z": 611, "[": 278, "\\": 278, "]": 278, "^": 469, "_": 556,
+    "`": 333, "a": 556, "b": 556, "c": 500, "d": 556, "e": 556, "f": 278, "g": 556,
+    "h": 556, "i": 222, "j": 222, "k": 500, "l": 222, "m": 833, "n": 556, "o": 556,
+    "p": 556, "q": 556, "r": 333, "s": 500, "t": 278, "u": 556, "v": 500, "w": 722,
+    "x": 500, "y": 500, "z": 500, "{": 334, "|": 260, "}": 334, "~": 584,
+    "\u00b7": 278, "\u2013": 556, "\u2014": 1000, "\u2026": 1000, "\u2018": 222,
+    "\u2019": 222, "\u201c": 333, "\u201d": 333,
+}
+
+
+def _to_roman(value: int) -> str:
+    if value <= 0:
+        raise ValueError(f"Roman numeral requires positive integer, got {value}")
+    out = []
+    remaining = int(value)
+    for num, sym in _ROMAN_NUMERALS:
+        while remaining >= num:
+            out.append(sym)
+            remaining -= num
+    return "".join(out)
+
+
+def _is_cjk_radical_codepoint(codepoint: int) -> bool:
+    return (0x2E80 <= codepoint <= 0x2EFF) or (0x2F00 <= codepoint <= 0x2FDF)
+
+
+def _parse_tounicode_char_to_cid(cmap_bytes: bytes) -> dict[str, int]:
+    """Build a reverse Unicode-char -> CID map from a Type0 /ToUnicode CMap."""
+    char_to_cid: dict[str, int] = {}
+    for block in re.findall(rb"\d+\s+beginbfchar(.*?)endbfchar", cmap_bytes, re.S):
+        for cid_hex, uni_hex in re.findall(rb"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>", block):
+            if len(uni_hex) != 4:
+                continue
+            codepoint = int(uni_hex, 16)
+            if codepoint < 0x20 or _is_cjk_radical_codepoint(codepoint):
+                continue
+            char_to_cid.setdefault(chr(codepoint), int(cid_hex, 16))
+    for block in re.findall(rb"\d+\s+beginbfrange(.*?)endbfrange", cmap_bytes, re.S):
+        for raw_line in block.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            m = re.fullmatch(
+                rb"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>", line
+            )
+            if m:
+                lo, hi, start = int(m.group(1), 16), int(m.group(2), 16), int(m.group(3), 16)
+                for offset in range(hi - lo + 1):
+                    cp = start + offset
+                    if cp < 0x20 or cp > 0xFFFF or _is_cjk_radical_codepoint(cp):
+                        continue
+                    char_to_cid.setdefault(chr(cp), lo + offset)
+                continue
+            m2 = re.fullmatch(rb"<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*\[(.*)\]", line)
+            if m2:
+                lo = int(m2.group(1), 16)
+                for offset, uni_hex in enumerate(re.findall(rb"<([0-9a-fA-F]+)>", m2.group(3))):
+                    if len(uni_hex) != 4:
+                        continue
+                    cp = int(uni_hex, 16)
+                    if cp < 0x20 or _is_cjk_radical_codepoint(cp):
+                        continue
+                    char_to_cid.setdefault(chr(cp), lo + offset)
+    return char_to_cid
+
+
+def _parse_cid_widths(font_obj) -> tuple[float, dict[int, float]]:
+    """Read /DW and /W from a Type0 font's descendant CIDFont."""
+    default_width = 1000.0
+    widths: dict[int, float] = {}
+    descendants = font_obj.get("/DescendantFonts")
+    if not descendants:
+        return default_width, widths
+    if hasattr(descendants, "get_object"):
+        descendants = descendants.get_object()
+    if not isinstance(descendants, list) or not descendants:
+        return default_width, widths
+    desc = descendants[0].get_object() if hasattr(descendants[0], "get_object") else descendants[0]
+    if not isinstance(desc, dict):
+        return default_width, widths
+    dw = desc.get("/DW")
+    if isinstance(dw, (int, float)) and not isinstance(dw, bool):
+        default_width = float(dw)
+    w_arr = desc.get("/W")
+    if hasattr(w_arr, "get_object"):
+        w_arr = w_arr.get_object()
+    if not isinstance(w_arr, list):
+        return default_width, widths
+    pos = 0
+    while pos < len(w_arr):
+        first = w_arr[pos]
+        if isinstance(first, bool) or not isinstance(first, int) or pos + 1 >= len(w_arr):
+            break
+        nxt = w_arr[pos + 1]
+        if hasattr(nxt, "get_object"):
+            nxt = nxt.get_object()
+        if isinstance(nxt, list):
+            for offset, val in enumerate(nxt):
+                if isinstance(val, (int, float)) and not isinstance(val, bool):
+                    widths[first + offset] = float(val)
+            pos += 2
+        elif isinstance(nxt, int) and not isinstance(nxt, bool) and pos + 2 < len(w_arr):
+            val = w_arr[pos + 2]
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                for cid in range(first, nxt + 1):
+                    widths[cid] = float(val)
+            pos += 3
+        else:
+            break
+    return default_width, widths
+
+
+def _build_embedded_cjk_font_atlas(writer, needed_chars: set[str]):
+    """Reuse existing embedded STHeiti Type0 fonts without embedding any new font bytes."""
+    from pypdf.generic import IndirectObject
+
+    candidates: dict[int, tuple[int, IndirectObject, dict[str, int], float, dict[int, float]]] = {}
+
+    def _scan_pages(page_indices):
+        for pno in page_indices:
+            res = writer.pages[pno].get("/Resources")
+            if res is None:
+                continue
+            res = res.get_object() if hasattr(res, "get_object") else res
+            if not isinstance(res, dict):
+                continue
+            fdict = res.get("/Font")
+            if fdict is None:
+                continue
+            fdict = fdict.get_object() if hasattr(fdict, "get_object") else fdict
+            if not isinstance(fdict, dict):
+                continue
+            for _fname, fref in fdict.items():
+                if not isinstance(fref, IndirectObject):
+                    continue
+                if fref.idnum in candidates:
+                    continue
+                fobj = fref.get_object()
+                if (not isinstance(fobj, dict)
+                        or fobj.get("/Subtype") != "/Type0"
+                        or fobj.get("/Encoding") != "/Identity-H"
+                        or "/ToUnicode" not in fobj):
+                    continue
+                base_font = str(fobj.get("/BaseFont", ""))
+                priority = 0 if "STHeiti" in base_font else 1
+                try:
+                    cmap_bytes = fobj["/ToUnicode"].get_data()
+                except Exception:
+                    continue
+                c2c = _parse_tounicode_char_to_cid(cmap_bytes)
+                if not c2c:
+                    continue
+                dw, widths = _parse_cid_widths(fobj)
+                candidates[fref.idnum] = (priority, fref, c2c, dw, widths)
+
+    total_pages = len(writer.pages)
+    first_window = range(min(40, total_pages))
+    _scan_pages(first_window)
+    covered_fast = set().union(*(item[2].keys() for item in candidates.values() if item[0] == 0)) if candidates else set()
+    if needed_chars - covered_fast and total_pages > 40:
+        _scan_pages(range(40, total_pages))
+
+    selected_refs = []
+    char_map: dict[str, tuple[int, int, float]] = {}  # ch -> (slot_idx, cid, width_1000)
+    remaining = set(needed_chars)
+    for target_priority in (0, 1):
+        pool = [item for item in candidates.values() if item[0] == target_priority]
+        while remaining and pool:
+            best = max(pool, key=lambda item: (len(remaining & item[2].keys()), len(item[2])))
+            hits = remaining & best[2].keys()
+            if not hits:
+                break
+            slot_idx = len(selected_refs)
+            selected_refs.append(best[1])
+            _, _ref, c2c, dw, widths = best
+            for ch in hits:
+                cid = c2c[ch]
+                char_map[ch] = (slot_idx, cid, widths.get(cid, dw))
+            remaining -= hits
+            pool = [item for item in pool if item is not best]
+    return selected_refs, char_map
+
+
+def _make_standard_helvetica_font(writer):
+    """Create one shared PDF Standard-14 /Helvetica font dictionary (zero embedded font bytes)."""
+    from pypdf.generic import DictionaryObject, NameObject
+
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+        NameObject("/Encoding"): NameObject("/WinAnsiEncoding"),
+    })
+    return writer._add_object(font)
+
+
+def _encode_winansi_pdf_literal(text: str) -> tuple[bytes, float]:
+    """Encode text to a WinAnsi PDF literal string (...) and return (token_bytes, width_1000)."""
+    out = bytearray(b"(")
+    width_1000 = 0.0
+    for ch in text:
+        try:
+            raw = ch.encode("cp1252")
+            w = _HELVETICA_CHAR_WIDTHS.get(ch, 556.0)
+        except UnicodeEncodeError:
+            fallback = unicodedata.normalize("NFKD", ch).encode("ascii", "ignore").decode("ascii")
+            if not fallback:
+                continue
+            raw = fallback.encode("cp1252", "ignore")
+            w = sum(_HELVETICA_CHAR_WIDTHS.get(c, 556.0) for c in fallback)
+        width_1000 += w
+        for b in raw:
+            if b in (0x28, 0x29, 0x5C):  # ( ) \
+                out.append(0x5C)
+                out.append(b)
+            elif 0x20 <= b <= 0x7E:
+                out.append(b)
+            else:
+                out.extend(f"\\{b:03o}".encode("ascii"))
+    out.append(0x29)  # )
+    return bytes(out), width_1000
+
+
+def _ensure_page_font_resource(page, font_ref, prefix: str = "/FMaspPag") -> str:
+    """Attach font_ref to page /Resources /Font (cloning shared dicts) and return its resource name."""
+    from pypdf.generic import DictionaryObject, IndirectObject, NameObject
+
+    def _inherited(node, key):
+        cur, seen = node, set()
+        while isinstance(cur, dict) and id(cur) not in seen:
+            seen.add(id(cur))
+            if key in cur:
+                val = cur[key]
+                return val.get_object() if hasattr(val, "get_object") else val
+            parent = cur.get("/Parent")
+            cur = parent.get_object() if hasattr(parent, "get_object") else parent
+        return None
+
+    res = _inherited(page, "/Resources")
+    res_dict = DictionaryObject(res) if isinstance(res, dict) else DictionaryObject()
+    fonts_raw = res_dict.get("/Font")
+    fonts_obj = fonts_raw.get_object() if hasattr(fonts_raw, "get_object") else fonts_raw
+    fonts_dict = DictionaryObject(fonts_obj) if isinstance(fonts_obj, dict) else DictionaryObject()
+
+    target_id = getattr(font_ref, "idnum", None)
+    if target_id is not None:
+        for existing_name, existing_ref in fonts_dict.items():
+            if isinstance(existing_ref, IndirectObject) and existing_ref.idnum == target_id:
+                return str(existing_name)
+
+    idx = 0
+    while f"{prefix}{idx}" in fonts_dict:
+        idx += 1
+    chosen = f"{prefix}{idx}"
+    fonts_dict[NameObject(chosen)] = font_ref
+    res_dict[NameObject("/Font")] = fonts_dict
+    page[NameObject("/Resources")] = res_dict
+    return chosen
+
+
+def _encode_pagination_runs(text: str, font_size: float, *, cjk_char_map=None,
+                            cjk_font_refs=None, helv_ref=None):
+    """Split text into [(font_ref, pdf_token_bytes), ...] and total width in pt."""
+    runs: list[tuple[object, bytes]] = []
+    total_w_1000 = 0.0
+    cur_ref = None
+    cur_is_cid = False
+    buf = bytearray()
+
+    def _flush():
+        nonlocal cur_ref, cur_is_cid, buf
+        if cur_ref is None or not buf:
+            return
+        if cur_is_cid:
+            runs.append((cur_ref, b"<" + bytes(buf).hex().upper().encode("ascii") + b">"))
+        else:
+            token, _ = _encode_winansi_pdf_literal(buf.decode("utf-8"))
+            runs.append((cur_ref, token))
+        buf = bytearray()
+
+    for ch in text:
+        if cjk_char_map and cjk_font_refs and ch in cjk_char_map:
+            slot_idx, cid, w_1000 = cjk_char_map[ch]
+            ref = cjk_font_refs[slot_idx]
+            if cur_ref is not ref or not cur_is_cid:
+                _flush()
+                cur_ref = ref
+                cur_is_cid = True
+            buf.extend(cid.to_bytes(2, "big"))
+            total_w_1000 += w_1000
+        elif helv_ref is not None:
+            if cur_ref is not helv_ref or cur_is_cid:
+                _flush()
+                cur_ref = helv_ref
+                cur_is_cid = False
+            try:
+                ch.encode("cp1252")
+                w_1000 = _HELVETICA_CHAR_WIDTHS.get(ch, 556.0)
+                buf.extend(ch.encode("utf-8"))
+                total_w_1000 += w_1000
+            except UnicodeEncodeError:
+                fb = unicodedata.normalize("NFKD", ch).encode("ascii", "ignore").decode("ascii")
+                if fb:
+                    buf.extend(fb.encode("utf-8"))
+                    total_w_1000 += sum(_HELVETICA_CHAR_WIDTHS.get(c, 556.0) for c in fb)
+    _flush()
+    return runs, total_w_1000 * font_size / 1000.0
+
+
+def _fit_header_text(text: str, max_width_pt: float, font_size: float, *,
+                     cjk_char_map=None, cjk_font_refs=None, helv_ref=None):
+    """Ensure header text fits within max_width_pt, truncating with an ellipsis if needed."""
+    runs, width_pt = _encode_pagination_runs(
+        text, font_size, cjk_char_map=cjk_char_map, cjk_font_refs=cjk_font_refs, helv_ref=helv_ref
+    )
+    if width_pt <= max_width_pt or len(text) <= 4:
+        return runs, width_pt
+    ellipsis = "…" if (cjk_char_map and "…" in cjk_char_map) or not cjk_char_map else "..."
+    trimmed = text
+    while len(trimmed) > 4:
+        trimmed = trimmed[:-1].rstrip()
+        runs, width_pt = _encode_pagination_runs(
+            trimmed + ellipsis, font_size,
+            cjk_char_map=cjk_char_map, cjk_font_refs=cjk_font_refs, helv_ref=helv_ref,
+        )
+        if width_pt <= max_width_pt:
+            return runs, width_pt
+    return runs, width_pt
+
+
+def stamp_pdf_pagination_artifacts(writer, chapters_page_ranges, *, lang: str = "zh") -> dict[str, int]:
+    """Overlay PDF/UA-compliant /Artifact Pagination headers & page numbers with zero font bloat.
+
+    - Page 1 (index 0, cover): untouched (no header, no page number).
+    - Frontmatter/TOC pages (1 <= idx < first_body_page): centered lowercase Roman footer.
+    - Body pages (idx >= first_body_page): centered Arabic footer + right-aligned chapter
+      running header with a subtle top rule.
+    - Every drawn graphic and text operator is wrapped in standard
+      ``/Artifact <</Type /Pagination /Subtype /Header|Footer>> BDC ... EMC``.
+    """
+    import zlib
+    from pypdf.generic import (ArrayObject, EncodedStreamObject, IndirectObject,
+                               NameObject, NumberObject)
+
+    total_pages = len(writer.pages)
+    if total_pages == 0 or not chapters_page_ranges:
+        return {"stamped_pages": 0, "frontmatter_pages": 0, "body_pages": 0, "reused_fonts": 0}
+
+    normalized_ranges: list[tuple[str, int, int]] = []
+    for title, start_idx, end_idx in chapters_page_ranges:
+        s = max(0, int(start_idx))
+        e = min(total_pages, int(end_idx))
+        if s < e:
+            normalized_ranges.append((bookmark_plain_text(str(title)), s, e))
+    if not normalized_ranges:
+        return {"stamped_pages": 0, "frontmatter_pages": 0, "body_pages": 0, "reused_fonts": 0}
+    normalized_ranges.sort(key=lambda item: item[1])
+
+    first_body_page = normalized_ranges[0][1]
+    page_chapter_title: dict[int, str] = {}
+    for title, start_idx, end_idx in normalized_ranges:
+        for pno in range(start_idx, end_idx):
+            page_chapter_title[pno] = title
+
+    cjk_font_refs = []
+    cjk_char_map = {}
+    helv_ref = None
+    if lang == "zh":
+        needed_chars = set("0123456789ivxlcdm …")
+        for title, _, _ in normalized_ranges:
+            needed_chars.update(title)
+        cjk_font_refs, cjk_char_map = _build_embedded_cjk_font_atlas(writer, needed_chars)
+        if not cjk_font_refs or (needed_chars - set(cjk_char_map)):
+            helv_ref = _make_standard_helvetica_font(writer)
+    else:
+        helv_ref = _make_standard_helvetica_font(writer)
+
+    # One shared 2-byte "q\n" prefix stream isolates Chrome's top-level bare CTM from our overlay.
+    q_comp = zlib.compress(b"q\n", 9)
+    q_stream = EncodedStreamObject()
+    q_stream._data = q_comp
+    q_stream[NameObject("/Filter")] = NameObject("/FlateDecode")
+    q_stream[NameObject("/Length")] = NumberObject(len(q_comp))
+    q_stream_ref = writer._add_object(q_stream)
+
+    header_size = 8.5
+    footer_size = 9.0
+    margin_x = 42.52  # 15 mm
+
+    frontmatter_count = 0
+    body_count = 0
+    for page_idx in range(1, total_pages):
+        page = writer.pages[page_idx]
+        box = page.mediabox
+        page_w = float(box.width)
+        page_h = float(box.height)
+        x_left = min(margin_x, page_w * 0.15)
+        x_right = max(x_left + 40.0, page_w - x_left)
+        y_header = page_h - 26.0
+        y_rule = page_h - 32.0
+        y_footer = 24.0
+
+        ops = bytearray()
+        has_existing_contents = page.get_contents() is not None
+        if has_existing_contents:
+            ops.extend(b"Q\n")
+        ops.extend(b"q\n")
+
+        if page_idx < first_body_page:
+            footer_text = _to_roman(page_idx)
+            header_text = ""
+            frontmatter_count += 1
+        else:
+            footer_text = str(page_idx - first_body_page + 1)
+            header_text = page_chapter_title.get(page_idx, "")
+            body_count += 1
+
+        if header_text:
+            header_runs, header_w = _fit_header_text(
+                header_text, x_right - x_left, header_size,
+                cjk_char_map=cjk_char_map, cjk_font_refs=cjk_font_refs, helv_ref=helv_ref,
+            )
+            if header_runs:
+                hx = max(x_left, x_right - header_w)
+                ops.extend(b"/Artifact <</Type /Pagination /Subtype /Header>> BDC\n")
+                ops.extend(b"0.835 0.812 0.761 RG\n0.4 w\n")
+                ops.extend(f"{x_left:.2f} {y_rule:.2f} m {x_right:.2f} {y_rule:.2f} l S\n".encode("ascii"))
+                ops.extend(b"0.431 0.412 0.373 rg\nBT\n")
+                ops.extend(f"1 0 0 1 {hx:.2f} {y_header:.2f} Tm\n".encode("ascii"))
+                for ref, token in header_runs:
+                    fname = _ensure_page_font_resource(page, ref)
+                    ops.extend(f"{fname} {header_size:.1f} Tf\n".encode("ascii"))
+                    ops.extend(token + b" Tj\n")
+                ops.extend(b"ET\nEMC\n")
+
+        footer_runs, footer_w = _encode_pagination_runs(
+            footer_text, footer_size,
+            cjk_char_map=cjk_char_map, cjk_font_refs=cjk_font_refs, helv_ref=helv_ref,
+        )
+        if footer_runs:
+            fx = max(x_left, (page_w - footer_w) / 2.0)
+            ops.extend(b"/Artifact <</Type /Pagination /Subtype /Footer>> BDC\n")
+            ops.extend(b"0.353 0.333 0.302 rg\nBT\n")
+            ops.extend(f"1 0 0 1 {fx:.2f} {y_footer:.2f} Tm\n".encode("ascii"))
+            for ref, token in footer_runs:
+                fname = _ensure_page_font_resource(page, ref)
+                ops.extend(f"{fname} {footer_size:.1f} Tf\n".encode("ascii"))
+                ops.extend(token + b" Tj\n")
+            ops.extend(b"ET\nEMC\n")
+
+        ops.extend(b"Q\n")
+        stamp_comp = zlib.compress(bytes(ops), 9)
+        stamp_stream = EncodedStreamObject()
+        stamp_stream._data = stamp_comp
+        stamp_stream[NameObject("/Filter")] = NameObject("/FlateDecode")
+        stamp_stream[NameObject("/Length")] = NumberObject(len(stamp_comp))
+        stamp_ref = writer._add_object(stamp_stream)
+
+        if has_existing_contents:
+            raw_contents = page.raw_get("/Contents")
+            resolved = raw_contents.get_object() if isinstance(raw_contents, IndirectObject) else raw_contents
+            if isinstance(resolved, ArrayObject):
+                orig_refs = list(resolved)
+            elif isinstance(raw_contents, IndirectObject):
+                orig_refs = [raw_contents]
+            else:
+                orig_refs = [writer._add_object(raw_contents)]
+            page[NameObject("/Contents")] = ArrayObject([q_stream_ref, *orig_refs, stamp_ref])
+        else:
+            page[NameObject("/Contents")] = stamp_ref
+
+    reused_count = len(cjk_font_refs) + (1 if helv_ref is not None else 0)
+    return {
+        "stamped_pages": frontmatter_count + body_count,
+        "frontmatter_pages": frontmatter_count,
+        "body_pages": body_count,
+        "reused_fonts": reused_count,
+    }
+
+
 def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_aliases=None):
-    """按 outline 写三级大纲（篇 + 节 + 指定子节），校验后原子替换 PDF。"""
+    """按 outline 写三级大纲（篇 + 节 + 指定子节）并叠加 /Artifact 页眉页码，校验后原子替换 PDF。"""
     if not isinstance(input_identity, PDFInputIdentity):
         raise TypeError('bookmarks require a captured PDFInputIdentity')
     if source_digest() != input_identity.source_digest:
@@ -2441,20 +3242,26 @@ def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_alias
         add_pdf_named_aliases(reader, writer, aliases)
     normalize_pdf_semantics(writer, outline, {**(link_aliases or {}), **(aliases or {})})
     n_ch, n_sec, n_subsec = 0, 0, 0
+    chapter_starts = []
 
     def add_heading(title, heading_id, parent=None):
         from pypdf.generic import Fit
         destination = heading_destination(reader, heading_id)
         target = destination.dest_array
-        return writer.add_outline_item(
-            bookmark_plain_text(title), reader.get_destination_page_number(destination),
-            parent=parent, fit=Fit(str(target[1]), tuple(target[2:])))
+        page_num = reader.get_destination_page_number(destination)
+        return (
+            writer.add_outline_item(
+                bookmark_plain_text(title), page_num,
+                parent=parent, fit=Fit(str(target[1]), tuple(target[2:]))),
+            page_num,
+        )
 
     for label, cid, secs in outline:
-        parent = add_heading(label, cid)
+        parent, start_page = add_heading(label, cid)
+        chapter_starts.append((bookmark_plain_text(label), start_page))
         n_ch += 1
         for title, sid, subsecs in secs:
-            section_parent = add_heading(title, sid, parent)
+            section_parent, _ = add_heading(title, sid, parent)
             n_sec += 1
             for subtitle, subid in subsecs:
                 add_heading(subtitle, subid, section_parent)
@@ -2467,6 +3274,16 @@ def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_alias
         raise SystemExit(
             f"书签不完整：篇 {n_ch}/{len(outline)}，节 {n_sec}/{expected_secs}，"
             f"子节 {n_subsec}/{expected_subsecs}")
+    total_pages = len(writer.pages)
+    chapters_page_ranges = [
+        (
+            title,
+            start_page,
+            chapter_starts[idx + 1][1] if idx + 1 < len(chapter_starts) else total_pages,
+        )
+        for idx, (title, start_page) in enumerate(chapter_starts)
+    ]
+    pagination_stats = stamp_pdf_pagination_artifacts(writer, chapters_page_ranges, lang="zh")
     fd, tmp_name = tempfile.mkstemp(prefix="bookmarked-", suffix=".pdf", dir=pdf_path.parent)
     os.close(fd)
     tmp_path = Path(tmp_name)
@@ -2484,7 +3301,11 @@ def add_bookmarks(pdf_path, outline, aliases=None, *, input_identity, link_alias
         os.replace(tmp_path, pdf_path)
     finally:
         tmp_path.unlink(missing_ok=True)
-    print(f"书签写入：{n_ch}/{len(outline)} 篇，{n_sec} 节，{n_subsec} 子节")
+    print(
+        f"书签写入：{n_ch}/{len(outline)} 篇，{n_sec} 节，{n_subsec} 子节；"
+        f"页眉页码 /Artifact：{pagination_stats['stamped_pages']} 页"
+        f"（目录 {pagination_stats['frontmatter_pages']} + 正文 {pagination_stats['body_pages']}）"
+    )
     return n_ch, n_sec, n_subsec
 
 
@@ -2616,12 +3437,12 @@ def print_pdf(combined, pdf, timeout_min_pages=100, *, input_identity):
             proc = subprocess.Popen(
                 [chrome, "--headless", "--disable-gpu", "--no-sandbox",
                  "--allow-file-access-from-files",
-                 f"--user-data-dir={udd}", "--timeout=180000",
-                 "--virtual-time-budget=30000",
+                 f"--user-data-dir={udd}", "--timeout=600000",
+                 "--virtual-time-budget=60000",
                  "--export-tagged-pdf", f"--print-to-pdf={tmp_pdf}",
                  "--no-pdf-header-footer",
                  combined.as_uri()], stdout=log, stderr=subprocess.STDOUT, text=True)
-            deadline, last_size, stable_since = time.time() + 600, -1, None
+            deadline, last_size, stable_since = time.time() + 900, -1, None
             while time.time() < deadline:
                 if proc.poll() is not None:
                     break
@@ -2798,9 +3619,11 @@ def main(argv=None):
         if not args.pdf_only:
             check_figures()
             page, outline = build_html(args.build_date)
+            assert_no_details_in_pdf_html(page)
             html_bytes = page.encode('utf-8')
         else:
             html_bytes = combined.read_bytes()
+            assert_no_details_in_pdf_html(html_bytes.decode('utf-8'))
         identity = verify_canonical_html_input(html_bytes, build_html, source_digest)
         if before != identity.source_digest:
             raise ValueError('publication sources changed while collecting HTML')

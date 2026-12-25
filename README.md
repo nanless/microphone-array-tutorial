@@ -6,7 +6,7 @@
 
 **[🚀 15 分钟入门体验](chapters/00a_quickstart.md)** ｜ **[🌐 在线交互教程站 →](https://nanless.github.io/microphone-array-tutorial/)** ｜ **[📄 合订本 PDF（39.6 MiB · 1528 页）](dist/microphone-array-tutorial.pdf)**
 
-**16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图** · **283 段配套 WAV 音频** · **129 项上游 Git 来源索引**（另附 [全书导读目录](chapters/00_overview.md)、[15 分钟入门前哨](chapters/00a_quickstart.md)与按需查阅的[附录 C：进阶数学工具箱](chapters/18_appendix-advanced-math.md)）
+**16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图** · **283 段配套 WAV 音频** · **129 项上游 Git 来源索引**（另附 [全书导读目录](chapters/00_overview.md)、[15 分钟入门前哨](chapters/00a_quickstart.md)与按需查阅的[附录 C：进阶数学工具箱](chapters/18_appendix-advanced-math.md)）
 
 原创代码采用 [MIT 许可](LICENSE)，正文与插图采用 [CC BY-NC-SA 4.0 许可](LICENSE-DOCS)。在[最新版发布页](https://github.com/nanless/microphone-array-tutorial/releases/latest)可下载离线网页包、合订本 PDF 与源码包；本地克隆后也可运行 `scripts/serve_site.py` 启动支持音频拖动的本地预览站。
 

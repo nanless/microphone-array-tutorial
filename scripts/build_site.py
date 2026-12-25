@@ -1571,10 +1571,16 @@ def source_digest():
               ROOT / "scripts" / "chapter_numbering.json",
               ROOT / "scripts" / "legacy_sequential_anchors.json",
               ROOT / "scripts" / "code_layout.py",
+              ROOT / "scripts" / "plot_style.py",
               ROOT / "scripts" / "make_concept_figures.py",
               ROOT / "scripts" / "concept_figures_part1.py",
               ROOT / "scripts" / "concept_figures_part2.py",
               ROOT / "scripts" / "concept_figures_part3.py",
+              ROOT / "scripts" / "make_pedagogy_figures.py",
+              ROOT / "scripts" / "pedagogy_figures_part1.py",
+              ROOT / "scripts" / "pedagogy_figures_part2.py",
+              ROOT / "scripts" / "pedagogy_figures_part3.py",
+              ROOT / "scripts" / "pedagogy_figures_part4.py",
               ROOT / "scripts" / "make_math_figures.py",
               ROOT / "scripts" / "make_figures.py",
               ROOT / "scripts" / "make_aec_figures.py",
@@ -1608,13 +1614,14 @@ def parse_headings(md):
 
 
 def heading_anchor(text, fallback_index):
-    """编号标题使用 sec-x-y；无编号标题使用内容摘要。"""
+    """编号标题使用 sec-x-y；无编号标题使用内容摘要（剥离末尾统一星标以稳住历史锚点）。"""
     label = clean_label(re.sub(r"<[^>]+>", "", text))
     numbered = re.match(r"^(\d+(?:\.\d+)+)(?=\s|$)", label)
     if numbered:
         return "sec-" + numbered.group(1).replace(".", "-")
-    if label:
-        token = hashlib.sha1(label.encode("utf-8")).hexdigest()[:10]
+    canonical = re.sub(r"\s*\[★{1,3}\s+[^\]]+\]\s*$", "", label).strip()
+    if canonical:
+        token = hashlib.sha1(canonical.encode("utf-8")).hexdigest()[:10]
         return f"sec-u-{token}"
     return f"sec-{fallback_index}"
 

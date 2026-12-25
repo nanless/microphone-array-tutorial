@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="research/02_aec_wpe_separation" data-asset-prefix="../assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEC、WPE 与分离源码研究 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="b540903d79c6"><style>
+<meta name="source-digest" content="3b06cb68bb28"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -47,9 +47,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -72,7 +75,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -86,13 +88,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="../assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -149,7 +152,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -190,18 +193,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -236,7 +240,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -274,6 +278,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -308,12 +317,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; AEC、WPE 与分离源码研究</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/02_aec_wpe_separation.html" data-lang-peer="../../site_en/research/02_aec_wpe_separation.html" lang="en" hreflang="en">English</a></header>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="research/02_aec_wpe_separation" data-asset-prefix="../assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; AEC、WPE 与分离源码研究</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/02_aec_wpe_separation.html" data-lang-peer="../../site_en/research/02_aec_wpe_separation.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="index.html">源码研究导读</a></div>
 <div class="chap"><a href="01_spatial_and_tracking.html">空间处理与追踪源码研究</a></div>
@@ -370,7 +378,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <div class="chap"><a href="../16_appendix-symbols-math.html">第 16 章 · 附录 A：符号术语数学</a></div>
 <div class="chap"><a href="../17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="../18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">当前离线：公式显示为源码，正文讲解不受影响。</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="02_aec_wpe_separation.html#sec-u-153101696e">1. 声学回声消除（第 6 章 · AEC 源码与契约）</a></li>
 <li>&nbsp;&nbsp;<a href="02_aec_wpe_separation.html#sec-1-1">1.1 时域 NLMS、PBFDAF 与多抽头频域自适应（对应 §6.1～§6.2）</a></li>
@@ -1426,10 +1434,22 @@ $$</p>
 </table></div>
 <p>建议按“解析小例 $\to$ 合成回归 $\to$ 固定公开录音 $\to$ 目标设备长时录音”四级逐步提升复杂度：合成例用于证明实现严格符合所写方程，公开录音用于跨实验室复现对比，真实设备录音用于检验参考取点、晶振时钟偏移、驱动缓冲、扬声器非线性与实际交互。三类证据各司其职，彼此不可替代。</p>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
-</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-153101696e">1. 声学回声消除（第 6 章 · AEC 源码与契约）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-1">1.1 时域 NLMS、PBFDAF 与多抽头频域自适应（对应 §6.1～§6.2）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-2">1.2 进阶线性路线：子带、IPNLMS、APA、RLS 与 FDKF/PBFDKF（对应 §6.6）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-3">1.3 工业引擎契约：WebRTC AEC3、SpeexDSP AUMDF、SOF 与 XMOS（对应 §6.4、§6.7～§6.8）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-4">1.4 同输入对比、真实配对录音实验与未测硬件边界（对应 §6.9～§6.10）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-1-5">1.5 学习型混合 AEC、联合 AEC/NR 与近年候选（对应 §6.3、§6.5.2）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-4cdbc0db10">2. 盲去混响（第 7 章 · WPE 与多通道去混响源码）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-1">2.1 离线与在线 narawpe：历史排列、延迟偏移与长静音边界（对应 §7.2～§7.5）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-2">2.2 框架集成：ESPnet DNN-WPE/WPD、NVIDIA NeMo 与工业 C++ 入口（对应 §7.6～§7.8）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-3">2.3 传统前置路线：MINT 条件数、倒谱与晚期谱方差（对应 §7.1、§7.10）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-2-4">2.4 神经去混响扩展、分布式时差补偿与近年候选（对应 §7.9）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-f627e54c66">3. 盲源分离与空间统计模型（第 8 章 · BSS）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-1">3.1 FDICA、AuxIVA、OverIVA 与回投影契约（对应 §8.3、§8.5）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-2">3.2 ILRMA、MNMF、FastMNMF/2、TRINICON 与 mfFCA（对应 §8.3）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-3-3">3.3 pbbss cACGMM、GSS 活动导引与 stablesolve 数值边界（对应 §8.4）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-0c640580ef">4. 神经多通道分离、长音频流式拼接与目标提取指针（第 8 章 · 神经分离）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-1">4.1 判别式骨干对比：Conv-TasNet、DPRNN、SepFormer、TF-GridNet、SpatialNet 与 Mamba 家族（对应 §8.6）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-2">4.2 TF-Locoformer：局部卷积、全局注意力与复谱静态契约</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-3">4.3 连续语音分离（CSS）、跨块拼接与 NOTSOFAR-1（对应 §8.6）</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-4">4.4 生成式与流匹配分离：SGMSE+、StoRM、ArrayDPS、Stream.FM 与 MeCo</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-5">4.5 分离与生成上游源码静态契约核查总表</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-4-6">4.6 条件目标提取（TSE）与多通道说话人日志（第 15 章专题指针）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-c6024a85ca">5. 跨任务上游源码审查疑点与验收边界</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-1">5.1 已实跑核验的跨任务上游缺陷与边界总表</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-5-2">5.2 离线只读核验与报告复跑入口</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-604eb85ad9">6. 复现实验的共同记录表</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["aec","aec"],["apa-original-audit","apa-original-audit"],["bss","bss"],["known-arrival-control","known-arrival-control"],["meco-candidate","meco-candidate"],["mffca","mffca"],["nemo-wpe","nemo-wpe"],["neural","neural"],["pnp-wpe-candidate","pnp-wpe-candidate"],["rir-encoder-candidate","rir-encoder-candidate"],["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-1-4","sec-1-4"],["sec-1-5","sec-1-5"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-2-4","sec-2-4"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-u-0c640580ef","sec-u-1e31746024"],["sec-u-153101696e","sec-u-c198fb5227"],["sec-u-4cdbc0db10","sec-u-637c076cbc"],["sec-u-604eb85ad9","sec-u-51fe18c451"],["sec-u-bc69826562","sec-u-a348f1ba91"],["sec-u-c6024a85ca","sec-u-6918614a46"],["sec-u-f627e54c66","sec-u-b76203e1a6"],["separation-upstream-audit","separation-upstream-audit"],["sis-candidate","sis-candidate"],["streamfm","streamfm"],["target-extraction-diarization","target-extraction-diarization"],["tflocoformer","tflocoformer"],["two-stage-dereverb","two-stage-dereverb"],["usdnet-plus-candidate","usdnet-plus-candidate"],["wpe","wpe"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -1636,4 +1656,9 @@ $$</p>
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="../assets/i18n_zh.js"></script>
+<script defer src="../assets/app.js"></script>
+<script defer src="../assets/search.js"></script>
+<script defer src="../assets/glossary.js"></script>
+<script defer src="../assets/audio_compare.js"></script>
 </body></html>

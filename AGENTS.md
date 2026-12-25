@@ -33,7 +33,7 @@
 | **真实录音与实机实测** | `codes/chapters/ch02/real_audio/`、`ch10/examples/macbook_audio_latency/`、`assets/readme/cases/locata/` | DEMAND 10 s 摘录与派生（4 WAV，CC BY-SA 3.0）；MacBook Air 实测归档；LOCATA 首页 4 WAV（ODC-By 1.0） | **`ch02/real_audio/` 严格锁定 8 个普通文件**，不得增删成员；`macbook_audio_latency/` 保持 `sha256.txt` 原字节不动；署名与数据许可随站分发 |
 | **房间仿真封存资产** | `codes/chapters/appendix_b/room_audio/` | 18 个白噪声房间 WAV、`ROOM_RESULTS.png`、`RESULTS.json` 与清单（严格 21 个普通成员） | 仅在隔离的 `pyroomacoustics==0.10.0` 环境输出到新目录后核验更新；常规验证用 `check_room_assets.py` 只读核查 |
 | **上游锁表、研究与审计** | `codes/chapters/ch00/{SOURCES,ARCHIVE_SOURCES}.lock.json`、`*STATUS.json`、`source_snapshots/`、`research{,_en}/`、各章 `reports/` | 129 个 Git 源 + 2 个归档源的锁定索引、7 篇双语源码研究页（导读 + 6 篇手册）与接口审计报告 | 仅记录官方权威源与 40 位提交哈希；新审计仅写 `*_current.json`，**历史报告保持原字节不可覆盖**；详见 [`research/04_source_reproduction.md`](codes/chapters/ch00/research/04_source_reproduction.md) |
-| **绘图脚本与编号插图** | `scripts/make_*_figures.py`（13 个入口，含 `concept_figures_part1/2/3.py`）、`make_figures_en.py` → `figures/`、`figures_en/`、35 份 `figure*.json` | 中英各 126 张编号 PNG（含图 88～126 概念与几何图解）及 35 份绑定数值报告 | 修改绘图源后重绘并核验 `SourceScriptDigest` 与中英图面；严禁手改 PNG；完整映射见 [`scripts/README.md`](scripts/README.md) |
+| **绘图脚本与编号插图** | `scripts/make_*_figures.py`（14 个入口，含 `concept_figures_part1/2/3.py`、`pedagogy_figures_part1..4.py`）、`make_figures_en.py` → `figures/`、`figures_en/`、35 份 `figure*.json` | 中英各 180 张编号 PNG（含图 88～126 概念图解与图 127～180 教学直觉图）及 35 份绑定数值报告 | 修改绘图源后重绘并核验 `SourceScriptDigest` 与中英图面；严禁手改 PNG；完整映射见 [`scripts/README.md`](scripts/README.md) |
 | **首页、实验与本地公式** | `scripts/course_home{,_en}/`、`assets/readme/lab/`、`scripts/vendor/mathjax-3.2.2/` | 导出 `assets/readme/course-intro{,-en}.html` 与封面 SVG；浏览器 4 麦实验室；离线 MathJax 3.2.2 + SRE 4.0.6 | 修改首页后运行 `export_portable.py` 同步导出；`mathjax-3.2.2/` 保持原字节与 Apache-2.0 许可 |
 | **构建器与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`quality_check{,_en}.py`、`style_lint.py`、`run_portable_ci.py`、`heading_aliases.py`、`chapter_identity.py` 等 | 编译中英静态站点与 A4 标签化 PDF，运行双语发布门禁、文风审计、跨平台 CI 并维护历史锚点 | 共享脚本改动会使站点与 PDF 源摘要同时失效，须同步重建；详见 [`scripts/README.md`](scripts/README.md) |
 | **编译站点与合订本** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/microphone-array-tutorial*.pdf` | 中英各 36 个 HTML（21 篇正文 + 8 兼容旧页 + 7 研究页）、staged 音频与双语 A4 PDF | 衍生生成物，禁止手改；两份 PDF 均强制 `< 50 MiB` |
@@ -191,7 +191,7 @@
 | 站点与合订本 | 重建 `site/`、`site_en/` 与两份 PDF；运行 `quality_check.py` 与 `quality_check_en.py` | 零报错退出，两份 PDF `< 50 MiB`，书签命名目标、公式渲染、表格与分页抽查通过 |
 | 构建脚本与依赖 | 运行受影响构建及 `unittest discover` / `run_portable_ci.py` | 零意外文件变动与依赖漂移，测试期望独立于被测函数 |
 
-当前完整构建的独立发布基线由 `scripts/quality_check.py` 显式常量锁定：**126 张编号 PNG** + **1 张附录 B 房间补图**、**36 个站点页面**（21 个当前教程页 + 8 个旧路径兼容页 + 7 个研究页），以及 **PDF 的 21 个章级、178 个节级、861 个子节级书签，共 1060 个大纲项**。门禁绝不从待检产物反推期望值；PDF 书签须通过 HTML 标题 `id` 对应的命名目标核验页码与坐标，同时检查空页/近空白页、正文缩放比（`< 0.74` 阻断）与公式 `ActualText` 绑定。
+当前完整构建的独立发布基线由 `scripts/quality_check.py` 显式常量锁定：**180 张编号 PNG** + **1 张附录 B 房间补图**、**36 个站点页面**（21 个当前教程页 + 8 个旧路径兼容页 + 7 个研究页），以及 **PDF 的 21 个章级、178 个节级、861 个子节级书签，共 1060 个大纲项**。门禁绝不从待检产物反推期望值；PDF 书签须通过 HTML 标题 `id` 对应的命名目标核验页码与坐标，同时检查空页/近空白页、正文缩放比（`< 0.74` 阻断）与公式 `ActualText` 绑定。
 
 数值单元测试的期望值须来自手算、解析边界或独立实现，不得由被测函数自产自验；实数接口须在类型转换前拒绝复数输入，并覆盖溢出缩放、厄米半正定与加载正定区分、零能量、秩亏、全缺测及边界角度等退化情形。
 

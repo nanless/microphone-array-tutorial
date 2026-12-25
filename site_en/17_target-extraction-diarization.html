@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="15_target-extraction-diarization" data-asset-prefix="assets/"><head>
 <link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site_en/15_target-extraction-diarization.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 15 · Conditioned Target Extraction & Diarization · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="e2fde5afd643"><style>
+<meta name="source-digest" content="de9477be0c0d"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -48,9 +48,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -73,7 +76,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -87,13 +89,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -150,7 +153,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -191,18 +194,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -237,7 +241,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -275,6 +279,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -309,12 +318,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 15 · Conditioned Target Extraction & Diarization</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/15_target-extraction-diarization.html" data-lang-peer="../site/15_target-extraction-diarization.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="15_target-extraction-diarization" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 15 · Conditioned Target Extraction & Diarization</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/15_target-extraction-diarization.html" data-lang-peer="../site/15_target-extraction-diarization.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -340,22 +348,22 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3a977772a6">Physical Modalities of Five Target Clues and Summary of Abbreviations</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-2">15.2 Conditional Feature Modulation and Singular Losses When the Target Is Absent</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-aacbff7f1f">Injecting Clue Vectors into the Feature Backbone: FiLM Affine Modulation and Cross-Attention</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-4dd20d353d">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-4dd20d353d">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-95c6e78a05">Why Standard SI-SDR Suffers a 0/0 Singularity When the Target Is Silent</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-8b42a49427">Dual-State Energy-Floor Loss and Single-Speaker Over-Splitting Bypass Protection</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-2c76d5fe22">Worked Example 15-1: Hand Calculation of FiLM Modulation, Silent-Segment Singularity, and Dual-State Loss</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-3">15.3 When Far-Field Angles Fail: Near-Field Spherical Waves and Acoustic Distance Bubbles</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3079b734fe">Spherical-Wave Steering Vectors and the Fresnel Near-Field Range Criterion</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-f62c53a4d4">Co-Directional Far-Field Nulling: Closed-Form Second-Order Spatial Difference Solution for a Three-Mic Distance Bubble</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-24fc4c8b3d">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-24fc4c8b3d">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-2f6b58e5b8">Worked Example 15-2: Distance-Bubble Calculation Comparing a 10 cm Desktop ULA Against a 2 cm Miniature ULA</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-09a1dedd88">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-09a1dedd88">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification [★★ Advanced]</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-4">15.4 Speaker Diarization Metrics and the Overlap Blind Spot of Hard Single-Label Clustering</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3a830a196e">Three-Component Decomposition of Diarization Error Rate (DER) and Optimal Permutation Matching</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-ebe301a53d">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-ebe301a53d">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames [★★ Advanced]</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-5">15.5 Multi-Channel Target-Speaker Voice Activity Detection (TS-VAD) and the GSS Closed Loop</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-f5d58419bb">Log-Odds Bayesian Fusion of Spatial Phase Difference and Voiceprint Similarity</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-0c9a7f841f">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-0c9a7f841f">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating [★★★ Specialized]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3c4db66544">Worked Example 15-3: Six-Frame Overlapping Meeting—DER Lower Bound, Over-100% Counterexample, and Spatial–Spectral TS-VAD Recovery</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-6">15.6 Far-Field Audio–Visual Multimodal Front-Ends: Heterogeneous Frame Rates, Pipeline Lag, and Lip Occlusion</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-22e977091d">Physical Timeline Mapping Between Audio STFT Frames and Video Exposure Frames</a></li>
@@ -363,7 +371,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3e875cd03a">Visual Confidence Gating and Smooth Audio-Only Fallback Under Lip Occlusion</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-6792ad18fb">Worked Example 15-4: Heterogeneous Frame Alignment, +120 ms Lag Onset Clipping, and Occlusion Gating Check</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-7">15.7 Multi-Party Meeting Transcription Architecture Selection: Cascaded Modular Pipelines vs. End-to-End Joint Modeling</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-809d8a859d">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW)</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-809d8a859d">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW) [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-8c82b54f72">Enrolled Voiceprint Drift, Twin Timbre Collisions, and Cold-Start Engineering Countermeasures</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-8">15.8 Engineering Troubleshooting Checklist and Selection Decision Tree</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-862fb6941f">Common Field Failure Symptoms, Physical Root Causes, and Diagnostic Steps</a></li>
@@ -391,7 +399,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <div class="chap"><a href="17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
 <div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="15_target-extraction-diarization.html#sec-u-3e72cd5bb2">Chapter 15: Conditional Target Extraction, Multi-Channel Diarization, and Far-Field Multimodal Front-Ends</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-1">15.1 From Blind Separation to Clue-Driven Extraction: What Do We Actually Know About the Target?</a></li>
@@ -399,22 +407,22 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3a977772a6">Physical Modalities of Five Target Clues and Summary of Abbreviations</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-2">15.2 Conditional Feature Modulation and Singular Losses When the Target Is Absent</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-aacbff7f1f">Injecting Clue Vectors into the Feature Backbone: FiLM Affine Modulation and Cross-Attention</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-4dd20d353d">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-4dd20d353d">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-95c6e78a05">Why Standard SI-SDR Suffers a 0/0 Singularity When the Target Is Silent</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-8b42a49427">Dual-State Energy-Floor Loss and Single-Speaker Over-Splitting Bypass Protection</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-2c76d5fe22">Worked Example 15-1: Hand Calculation of FiLM Modulation, Silent-Segment Singularity, and Dual-State Loss</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-3">15.3 When Far-Field Angles Fail: Near-Field Spherical Waves and Acoustic Distance Bubbles</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3079b734fe">Spherical-Wave Steering Vectors and the Fresnel Near-Field Range Criterion</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-f62c53a4d4">Co-Directional Far-Field Nulling: Closed-Form Second-Order Spatial Difference Solution for a Three-Mic Distance Bubble</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-24fc4c8b3d">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-24fc4c8b3d">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-2f6b58e5b8">Worked Example 15-2: Distance-Bubble Calculation Comparing a 10 cm Desktop ULA Against a 2 cm Miniature ULA</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-09a1dedd88">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-09a1dedd88">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification [★★ Advanced]</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-4">15.4 Speaker Diarization Metrics and the Overlap Blind Spot of Hard Single-Label Clustering</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3a830a196e">Three-Component Decomposition of Diarization Error Rate (DER) and Optimal Permutation Matching</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-ebe301a53d">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-ebe301a53d">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames [★★ Advanced]</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-5">15.5 Multi-Channel Target-Speaker Voice Activity Detection (TS-VAD) and the GSS Closed Loop</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-f5d58419bb">Log-Odds Bayesian Fusion of Spatial Phase Difference and Voiceprint Similarity</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-0c9a7f841f">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-0c9a7f841f">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating [★★★ Specialized]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3c4db66544">Worked Example 15-3: Six-Frame Overlapping Meeting—DER Lower Bound, Over-100% Counterexample, and Spatial–Spectral TS-VAD Recovery</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-6">15.6 Far-Field Audio–Visual Multimodal Front-Ends: Heterogeneous Frame Rates, Pipeline Lag, and Lip Occlusion</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-22e977091d">Physical Timeline Mapping Between Audio STFT Frames and Video Exposure Frames</a></li>
@@ -422,7 +430,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-3e875cd03a">Visual Confidence Gating and Smooth Audio-Only Fallback Under Lip Occlusion</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-6792ad18fb">Worked Example 15-4: Heterogeneous Frame Alignment, +120 ms Lag Onset Clipping, and Occlusion Gating Check</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-7">15.7 Multi-Party Meeting Transcription Architecture Selection: Cascaded Modular Pipelines vs. End-to-End Joint Modeling</a></li>
-<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-809d8a859d">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW)</a></li>
+<li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-809d8a859d">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW) [★★ Advanced]</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-8c82b54f72">Enrolled Voiceprint Drift, Twin Timbre Collisions, and Cold-Start Engineering Countermeasures</a></li>
 <li><a href="15_target-extraction-diarization.html#sec-15-8">15.8 Engineering Troubleshooting Checklist and Selection Decision Tree</a></li>
 <li>&nbsp;&nbsp;<a href="15_target-extraction-diarization.html#sec-u-862fb6941f">Common Field Failure Symptoms, Physical Root Causes, and Diagnostic Steps</a></li>
@@ -587,7 +595,14 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-2">15.2 Conditional Feature Modulation and Singular Losses When the Target Is Absent</h2>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-be111e8337" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-aacbff7f1f">Injecting Clue Vectors into the Feature Backbone: FiLM Affine Modulation and Cross-Attention</h3>
 <p>How can one shared set of backbone weights switch targets simply by changing a clue vector $\vec e$? Picture the real feature map emitted by backbone layer $\ell$, $\mathbf H \in \mathbb{R}^{C \times T}$ ($C$ channels across $T$ frames; 2D TF tensors $\mathbb{R}^{C \times F \times T}$ are conditioned identically along axis $C$), as a bank of learned acoustic filters—some tuned to low pitch harmonics, others to formants or spatial phase cues.</p>
-<p>Conditioning flips switches across those channels using either a static clue vector $\vec e = g_{\mathrm{clue}}(\mathcal C) \in \mathbb{R}^D$ or a time-varying lip-motion sequence $\mathbf E_{\mathrm{lip}} \in \mathbb{R}^{D \times T_{\mathrm{v}}}$: <strong>Concat</strong> appends a cue-dependent bias, <strong>FiLM</strong> rescales every channel gain and threshold like a programmable equalizer, and <strong>Cross-Attention</strong> dynamically queries time-varying lip or enrollment frames at every audio frame.</p>
+<p>Think of conditioning as wiring a <strong>mixing-console fader panel</strong> driven by a static clue vector $\vec e = g_{\mathrm{clue}}(\mathcal C) \in \mathbb{R}^D$ or lip-motion sequence $\mathbf E_{\mathrm{lip}} \in \mathbb{R}^{D \times T_{\mathrm{v}}}$:</p>
+<ul>
+<li><strong>Concat</strong> acts like adding a fixed voltage offset to the bus—one linear layer cannot push individual channel volume faders up or down;</li>
+<li><strong>FiLM</strong> acts like motorized per-channel faders ($\gamma_c$) plus threshold trims ($\beta_c$) that boost target-speaker harmonic channels and mute interferers;</li>
+<li><strong>Cross-Attention</strong> acts like a live sound engineer watching the speaker's lips at every audio frame and pulling the matching channel faders in real time.</li>
+</ul>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig175_tse_concat_film_crossattn.png"><img alt="Figure 175: Comparison of three conditional feature injection mechanisms: Concat, FiLM, and Cross-Attention" src="../figures_en/fig175_tse_concat_film_crossattn.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Figure 175 contrasts the three tensor paths before the equations: <strong>Panel (a)</strong> Concat only adds a constant offset $\mathbf W_e\vec e\vec 1_T^\top$ to $\mathbf W_H\mathbf H$; <strong>Panel (b)</strong> FiLM scales each channel directly via $\vec\gamma(\vec e)\odot\mathbf H$ like programmable faders; <strong>Panel (c)</strong> Cross-Attention aligns time-varying lip frames softly via $\operatorname{softmax}(\mathbf K^\top\mathbf Q/\sqrt{d_k})$, trading higher $\mathcal O(T\cdot T_{\mathrm{v}})$ cost and lag sensitivity for dynamic alignment.</p>
 <p>Using matrix multiplication, the Hadamard element-wise product $\odot$ (<a href="18_appendix-advanced-math.html#sec-18-3-3">Appendix C §18.3.3</a> and <a href="16_appendix-symbols-math.html#sec-16-1">Appendix A §16.1</a>, N3), and the chain rule, let us trace the forward tensor shapes and backward gradients of all three mainstream conditioning operators:</p>
 <ol>
 <li><strong>Feature Concatenation (Concat + Linear)</strong>: Used in VoiceFilter (<a href="https://arxiv.org/abs/1810.04826">Wang et al., Interspeech 2019</a>). Replicating $\vec e \in \mathbb{R}^D$ across $T$ frames forms $\vec e\,\vec 1_T^\top \in \mathbb{R}^{D \times T}$, which stacks with $\mathbf H \in \mathbb{R}^{C \times T}$ into a $(C+D)\times T$ tensor before linear projection $[\mathbf W_H,\ \mathbf W_e] \in \mathbb{R}^{C \times (C+D)}$ and bias $\vec b \in \mathbb{R}^C$:</li>
@@ -657,7 +672,7 @@ Z_{c,t}=\gamma_c H_{c,t}+\beta_c,\\
 </table></div>
 <p>A two-channel single-frame check highlights the contrast directly: take $\vec h = [2.0, -1.0]^\top$, whose channel power ratio is $2^2/(-1)^2 = 4.0$ ($+6.02\ \mathrm{dB}$). Adding bias $\vec\beta = [0.1, 0.0]^\top$ barely shifts the ratio to $4.41$, whereas FiLM scaling $\vec\gamma = [0.2, 1.5]^\top$ flips the output to $[0.4, -1.5]^\top$ with ratio $0.071$ ($-11.48\ \mathrm{dB}$, a $17.50\ \mathrm{dB}$ reversal) that survives $10\times$ gain changes (full check in <a href="#e15-15">E15-15</a>).</p>
 <p>Each operator still faces clear scope boundaries: static FiLM breaks down on frame-varying cues or mid-chunk talker switches, whereas cross-attention stalls under tight memory budgets or severe audio–visual lag. In practice, static voiceprints and fixed angular cones favor lightweight FiLM, while frame-synchronized lip motion or unpooled enrollment calls for cross-attention or time-varying FiLM.</p>
-<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-02e2b885c5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4dd20d353d">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning</h3>
+<span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-02e2b885c5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4dd20d353d" data-track-tier="2">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning [★★ Advanced]</h3>
 <p>The discriminative power of a static voiceprint $\vec e = g_{\mathrm{clue}}(\mathcal C)$ sets a practical ceiling on conditional extraction. Speaker encoders have progressed through four main generations:</p>
 <ol>
 <li><strong>d-vector (deep frame-averaged embedding)</strong>: Early neural speaker representations feed frame-level mel spectra into a deep neural network (DNN) or recurrent backbone and average the final hidden activations across time into one unit-normalized vector. While simple, uniform averaging is sensitive to silent frames and phonetic content on short clips.</li>
@@ -667,15 +682,20 @@ Z_{c,t}=\gamma_c H_{c,t}+\beta_c,\\
 </ol>
 <p><strong>What matters when enrollment speech is short?</strong> A clip with few phonemes makes pooled embeddings sensitive to spoken content; active speech duration and recording-channel match also matter. In <a href="https://doi.org/10.1109/JSTSP.2019.2922820">SpeakerBeam (2019, §VIII-C and Fig. 10)</a> on WSJ0-2mix ($0.5$–$8\ \mathrm{s}$ enrollment crops), about $1\ \mathrm{s}$ approached longer enrollment and $0.5\ \mathrm{s}$ still raised average SDR over the mixture, though the authors note that this trend depends on training data. Because similar voices can still trigger wrong-speaker extraction, target–interferer confusion should be measured separately.</p>
 <p>To narrow the representation mismatch between speaker encoder and separator, time-domain models adopt distinct designs. <strong>Time-Domain SpeakerBeam</strong> (<a href="https://doi.org/10.1109/ICASSP40776.2020.9054683">Delcroix et al., ICASSP 2020</a>) relies on time-domain encoding with multiplicative speaker adaptation, whereas <strong>SpEx+</strong> (<a href="https://arxiv.org/abs/2005.04686">Ge et al., Interspeech 2020</a>) shares multi-scale encoders across mixture and enrollment branches and adds a speaker-classification loss.</p>
-<p>For an <strong>unregistered stranger</strong> at known azimuth $\theta_0$, a multi-microphone front-end can construct a <strong>Spatial Angle Feature (AF)</strong> directly. Under the broadside convention of <a href="03_array-geometry.html#sec-3-1">Chapter 3, §3.1</a> and Eqs. (15-10)–(15-11), the theoretical phase difference for pair $(p,q)$ is $\Delta\phi_{pq}(\theta_0, f) = +\frac{2\pi f}{c}(x_p - x_q)\sin\theta_0$. Denoting microphone $p$'s complex Short-Time Fourier Transform (STFT) coefficient at $(f, t)$ by $X_p = X_p(f,t)$, the angle $\angle(X_p X_q^*)$ is the observed Inter-channel Phase Difference (IPD). Averaging cosine agreement across microphone pairs $\mathcal P$ yields $AF(f, t) \in [-1, +1]$:</p>
+<p>For an <strong>unregistered stranger</strong> at known azimuth $\theta_0$, a multi-microphone front-end can construct a <strong>Spatial Angle Feature (AF)</strong> directly. Under <a href="03_array-geometry.html#sec-3-1">Chapter 3, §3.1</a> and Eqs. (15-10)–(15-11), let bin $k$ have frequency $f_k$ so pair $(p,q)$ has theoretical phase difference $\Delta\phi_{pq}(\theta_0, k) = +\frac{2\pi f_k}{c}(x_p - x_q)\sin\theta_0$. Following book convention N5, this chapter standardizes STFT indexing to $[k, \ell]$ (frequency bin $k$, frame $\ell$) and indexes speakers by $s$ or $c$. Writing $X_p = X_p[k, \ell]$, the angle $\angle(X_p X_q^*)$ is the observed Inter-channel Phase Difference (IPD), giving $AF[k, \ell] \in [-1, +1]$:</p>
 <p>$$\begin{aligned}
-AF(f,t)=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
+AF[k,\ell]=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
 \cos\Bigl(&\angle(X_p X_q^*)\\
-&-\Delta\phi_{pq}(\theta_0,f)\Bigr).
+&-\Delta\phi_{pq}(\theta_0,k)\Bigr).
 \end{aligned}$$</p>
-<p>When direct sound arrives from $\theta_0$, the observed and predicted phase differences agree and $AF(f,t)\to +1$. The score measures phase agreement at a frequency. Use it with spectral or voiceprint evidence, because an off-target source can have a similar or identical phase difference.</p>
+<p>When direct sound arrives from $\theta_0$, the observed and predicted phase differences agree and $AF[k,\ell]\to +1$. The score measures phase agreement at a frequency. Use it with spectral or voiceprint evidence, because an off-target source can have a similar or identical phase difference.</p>
 <p>Check one $4\ \mathrm{cm}$ microphone pair at $c=343\ \mathrm{m/s}$. Put the target and interferer at $+90^\circ$ and $-90^\circ$. The phase mismatch has magnitude $4\pi f(0.04)/343$. At $250\ \mathrm{Hz}$ its cosine is about $0.934$. At $4287.5\ \mathrm{Hz}$ the mismatch reaches $2\pi$, so the score is $1$ at both directions. Chapter 3 explains the spatial aliasing behind this ambiguity.</p>
-<p>Recent conditional extraction research spans <strong>programmable spatial zones, semantic prompting, and embedding-free conditioning</strong>. The table below compares six representative architectures:</p>
+<p>To organize recent conditional-extraction architectures clearly, trace a three-step <strong>problem evolution axis</strong> before mapping the six models onto it:</p>
+<ol>
+<li><strong>Removing mandatory voiceprint enrollment</strong>: binary angular windows (<code>Cone of Silence</code>) unlock stranger extraction, expanding to arbitrary 3D zones (<code>ReZero</code>) and text-prompted binaural filtering (<code>Semantic Hearing</code>);</li>
+<li><strong>Exploiting reverberant multi-mic spatial geometry</strong>: interleaved narrow-band and cross-band spatial attention (<code>SpatialNet</code>) unifies separation, denoising, and dereverberation;</li>
+<li><strong>Fixing short-enrollment bottlenecks and edge latency</strong>: frame-level enrollment cross-attention (<code>USEF-TSE</code>) skips pooled embeddings, while band-split recurrent networks (<code>pBSRNN</code>) shrink streaming edge compute.</li>
+</ol>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Representative Method / Clue &amp; Input Modality)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
@@ -740,8 +760,8 @@ AF(f,t)=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
 \right).\tag{15-5}$$</p>
 <p>Here $\hat{\vec s}, \vec s_{\mathrm{ref}} \in \mathbb{R}^N$ are the extractor output and clean target reference. Substituting $\vec s_{\mathrm{ref}} = \vec 0$ into Eqs. (15-4) and (15-5) exposes two structural failures:</p>
 <ol>
-<li><strong>Zero projection denominator ($0/0$ singularity)</strong>: Both $\|\vec s_{\mathrm{ref}}\|_2^2 = 0$ and $\hat{\vec s}^\top\vec 0 = 0$, making $\alpha = 0/0$ undefined and injecting <code>NaN</code> gradients into the mini-batch.</li>
-<li><strong>Conflict between scale invariance and silence fidelity</strong>: Even adding a tiny $\varepsilon > 0$ to the denominator leaves $\vec s_{\mathrm{proj}} = \vec 0$ and sends the logarithm to $-\infty$; adding $\varepsilon$ to both numerator and denominator makes the penalty an artifact of $\varepsilon$. Overall gain scaling is harmless when the target speaks, but leaking interferers during target silence is unacceptable and must be anchored to the mixture energy scale.</li>
+<li><strong>Vanishing projection axis ($0/0$ singularity)</strong>: SI-SDR projects $\hat{\vec s}$ onto the reference line spanned by $\vec s_{\mathrm{ref}}$. When the target is silent ($\vec s_{\mathrm{ref}} = \vec 0$), <strong>that coordinate axis disappears</strong>, making both numerator and denominator zero ($\alpha = 0/0$) and injecting <code>NaN</code> gradients into training.</li>
+<li><strong>Scale invariance vs. silence fidelity</strong>: Even patching $\varepsilon > 0$ fails physically—overall loudness scaling is harmless during target speech, but bystander bleed during silence must be penalized against a level-adaptive <strong>relative safety airbag</strong> anchored to mixture energy.</li>
 </ol>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c76ceca126" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8b42a49427">Dual-State Energy-Floor Loss and Single-Speaker Over-Splitting Bypass Protection</h3>
 <p>To reconcile target-active waveform fidelity with target-silent suppression under one criterion, conditional extractors use a <strong>Dual-State TSE Loss</strong> switched by a reference-energy threshold $\varepsilon_s \ge 0$; see <a href="https://doi.org/10.21437/Interspeech.2021-1939">Borsdorf et al. (Interspeech 2021)</a> and <a href="https://doi.org/10.21437/Interspeech.2022-11252">Delcroix et al. (Interspeech 2022)</a> on target-absent silence constraints and false-alarm evaluation.</p>
@@ -767,9 +787,39 @@ AF(f,t)=\frac{1}{|\mathcal P|}\sum_{(p,q)\in\mathcal P}
 \end{aligned}$$</p>
 <p>Two properties follow directly from this gradient:</p>
 <ul>
-<li><strong>Smooth global minimum and bounded gradient</strong>: Ideal silence $\hat{\vec s} = \vec 0$ achieves $\mathcal L_{\mathrm{absent}} = 10\log_{10} 1 = 0\ \mathrm{dB}$ with zero gradient. By the AM–GM inequality $E_{\mathrm{floor}} + \|\hat{\vec s}\|_2^2 \ge 2\sqrt{E_{\mathrm{floor}}}\,\|\hat{\vec s}\|_2$, the gradient norm is globally bounded by $\frac{10}{\ln 10\sqrt{E_{\mathrm{floor}}}}$, avoiding the divergence near zero of an unfloored logarithm.</li>
-<li><strong>Mixture-scale adaptivity</strong>: Anchoring $E_{\mathrm{floor}} = \tau_{\mathrm{floor}}\|\vec x\|_2^2$ keeps the dB penalty invariant to overall recording level as long as the relative leakage ratio $\|\hat{\vec s}\|_2^2/\|\vec x\|_2^2$ is unchanged. Well above the floor ($\|\hat{\vec s}\|_2^2 \gg E_{\mathrm{floor}}$), each tenfold increase in leaked power adds $10\ \mathrm{dB}$ of penalty.</li>
+<li><strong>Smooth global minimum and relative safety airbag</strong>: Ideal silence $\hat{\vec s} = \vec 0$ reaches $\mathcal L_{\mathrm{absent}} = 0\ \mathrm{dB}$ with zero gradient, while $E_{\mathrm{floor}} = \tau_{\mathrm{floor}}\|\vec x\|_2^2$ acts like a level-adaptive <strong>safety airbag</strong>—keeping the dB penalty invariant to overall recording gain and capping gradient norm via AM–GM at $\frac{10}{\ln 10\sqrt{E_{\mathrm{floor}}}}$.</li>
 </ul>
+<p><strong>Real-Voice Conditional TSE Clinic (G12 Part 1 — 1.5 s Target Silence Leakage)</strong>: Across these three $16\ \mathrm{kHz}$, $4.0\ \mathrm{s}$, common-gain real Mandarin speech clips, only the male interferer speaks during $0$–$1.5\ \mathrm{s}$ while the target female stays completely silent until $1.5\ \mathrm{s}$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Real-Voice Clip / Extraction Loss)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">Real-Voice Clip</th>
+<th scope="col">Extraction Loss</th>
+<th scope="col">Measured 0–1.5 s Silence RMS</th>
+<th scope="col">What to Listen For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Mixture (Target Silent 0–1.5 s)</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Mixture (Target Silent 0–1.5 s)" src="../assets/real_audio_clinic/audio/g12_mix_target_silent_1p5s.wav">Use the WAV link above to download.</audio></td>
+<td>Raw dual-talker input</td>
+<td><strong>$-17.08\ \mathrm{dBFS}$</strong></td>
+<td>Male interferer speaks alone before target female enters at $1.5\ \mathrm{s}$</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Silence-Floor Dual-State TSE</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Silence-Floor Dual-State TSE" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio></td>
+<td>Eq. (15-6) dual-state floor loss</td>
+<td><strong>$-71.06\ \mathrm{dBFS}$</strong></td>
+<td>Clean silence through $0$–$1.5\ \mathrm{s}$; full female onset at $1.5\ \mathrm{s}$</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Pure SI-SDR Pathology</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Pure SI-SDR Pathology" src="../assets/real_audio_clinic/audio/g12_tse_pure_sisdr_leak.wav">Use the WAV link above to download.</audio></td>
+<td>Scale-invariant SI-SDR alone</td>
+<td><strong>$-33.45\ \mathrm{dBFS}$</strong></td>
+<td>Audible male interferer leaks through the silent $0$–$1.5\ \mathrm{s}$ window</td>
+</tr>
+</tbody>
+</table></div>
 <p>In Fig. 115(a), the decoder passes its initial estimate $\tilde{\vec s}$ to a target-activity gate. The gate uses the cue $\vec e$ to identify the target and current acoustic evidence to detect speech. A fixed enrollment cue stays the same while the target pauses. Equations (15-6)–(15-7) supervise the final waveform. Separate target-activity labels can train the gate to stay near $1$ during target speech and near $0$ during pauses.</p>
 <p>A frequent failure mode dual to target silence in two-slot front-ends is <strong>unvoiced consonant Over-Splitting during solo speech</strong>. When only one talker speaks, a two-output separator often puts voiced vowels in the primary slot $\vec y_1$ while diverting high-frequency fricatives (<code>/s/</code>, <code>/f/</code>, <code>/ɕ/</code>) into the secondary slot $\vec y_2$, leaving the primary output muffled.</p>
 <p>Post-processing prevents this with a <strong>zero-overlap energy-ratio bypass decision</strong>, comparing the secondary-to-primary energy ratio $R_{21,\mathrm{dB}}$ against a threshold $\eta_{\mathrm{dB}}$ (typically $-18\ \mathrm{dB}$ to $-15\ \mathrm{dB}$):</p>
@@ -799,7 +849,7 @@ R_{21,\mathrm{dB}}=10\log_{10}\!\left(
 </ul>
 <p><strong>3. Takeaway and validity boundary.</strong> Dual-state loss eliminates silent-segment division by zero and penalizes leakage on one consistent dB scale. Its validity boundary is reference-label purity: if whispered speech is mislabeled as zero or neighbor crosstalk leaks into the close-talk reference so $\|\vec s_{\mathrm{ref}}\|_2^2 > \varepsilon_s$, the switch enters the wrong branch. Training pipelines therefore gate close-talk references across channels before labeling.</p>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig80_tse_conditioning_modes.png"><img alt="Figure 80: Feature modulation, silent-state loss, and single-speaker bypass protection in conditional target speaker extraction" src="../figures_en/fig80_tse_conditioning_modes.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
-<p>Figure 80 summarizes the quantitative behavior of all four conditional-extraction mechanisms (generated by <code>scripts/make_tse_figures.py</code>):</p>
+<p>Figure 80 summarizes the quantitative behavior of all four conditional-extraction mechanisms:</p>
 <ul>
 <li><strong>Subplot (a) Features before and after FiLM modulation</strong>: Frame index $t \in \{0, 1, 2\}$ versus dimensionless activation. Solid red squares (modulated Channel 1) double the span of dashed blue circles and shift down by $0.5$, while dash-dotted purple diamonds (modulated Channel 2) halve the span of dotted green triangles and shift up by $0.25$.</li>
 <li><strong>Subplot (b) Dual-state energy-floor penalty during silence</strong>: Leakage-to-mixture energy ratio (dB) versus target-absent loss $\mathcal L_{\mathrm{absent}}$ (dB) for $\tau_{\mathrm{floor}}=10^{-4},10^{-3},10^{-2}$. With $r=\|\hat{\vec s}\|_2^2/(\tau_{\mathrm{floor}}\|\vec x\|_2^2)$, the slope of $10\log_{10}(1+r)$ against the dB axis is $r/(1+r)$: near zero at low leakage, $1/2$ at the floor ($r=1$), and approaching $1\ \mathrm{dB/dB}$ far above the floor.</li>
@@ -838,7 +888,7 @@ r_m(r,\theta)-r
 <p id="eq-15-12" class="equation-anchor">$$r_F=\frac{2D^2}{\lambda}=\frac{2D^2 f}{c}.\tag{15-12}$$</p>
 <p>At the same phase-error tolerance, $r_F$ scales with aperture squared ($D^2$) and frequency $f$. Shrinking aperture by fivefold shrinks $r_F$ by twenty-five-fold. To tell whether the array can separate two ranges, also check how different their steering vectors are and how much the required weights amplify microphone noise.</p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a3bf70b816" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f62c53a4d4">Co-Directional Far-Field Nulling: Closed-Form Second-Order Spatial Difference Solution for a Three-Mic Distance Bubble</h3>
-<p>How can three symmetric microphones ($x_{-1}=-d, x_0=0, x_{+1}=+d$, aperture $D=2d$) pass a nearby curved wavefront while canceling a flat plane wave along the exact same line? A flat broadside wavefront hits all three sensors in phase, tracing a zero-curvature line, whereas a nearby spherical wave arrives late at both outer sensors by $\Delta r_1 > 0$, tracing a bent parabola. Applying the discrete second difference $[1, -2, 1]$ annihilates the flat line ($1 - 2 + 1 = 0$) while passing the curved wave.</p>
+<p>How can three symmetric microphones ($x_{-1}=-d, x_0=0, x_{+1}=+d$, aperture $D=2d$) pass a nearby curved wavefront while canceling a flat plane wave along the exact same line? Picture three evenly spaced rods in a calm pond: dropping a pebble nearby sends a <strong>curved pond ripple</strong> hitting the center rod first and both outer rods late ($\Delta r_1 > 0$), whereas a distant wave arrives like a <strong>straight line</strong> moving all three rods together. Applying $[1, -2, 1]$ measures curvature directly—zeroing the straight line ($1 - 2 + 1 = 0$) while passing the curved ripple.</p>
 <p>Invoking the Linearly Constrained Minimum Variance (LCMV) closed form $\vec w = \mathbf R_{nn}^{-1}\mathbf C(\mathbf C^H\mathbf R_{nn}^{-1}\mathbf C)^{-1}\vec f$ (<a href="05_beamforming.html#sec-5-5">Chapter 5 §5.5</a>) and White Noise Gain $\mathrm{WNG} = 1/\|\vec w\|_2^2$ (<a href="01_problem-definition.html#sec-1-1-6">Chapter 1 §1.1.6</a>), let us adopt the phase-only model of Eq. (15-11) at broadside $\theta = 0^\circ$ first ($r/r_m$ spreading is checked in <a href="#e15-04">E15-04</a>). The center sensor sits at distance $r$ and both outer sensors sit at $\sqrt{r^2 + d^2}$, yielding extra path length and phase lag:</p>
 <p id="eq-15-13" class="equation-anchor">$$\begin{aligned}
 \Delta r(r)&=\sqrt{r^2+d^2}-r,\\
@@ -884,9 +934,9 @@ r_m(r,\theta)-r
 <p>Two quick limit checks confirm consistency: at $r = r_1$, $\phi(r_1) = \phi_1$ so $|B(r_1, 0^\circ)|^2 = 1$; as $r \to \infty$, $\phi(r) \to 0$ so the far-field response vanishes identically.</p>
 <p>Plugging two phase regimes into Eq. (15-17) exposes the scale immediately: a wide aperture yielding $\phi_1 = -\pi/2$ gives $\sin^2(-\pi/4) = 1/2$ and $\mathrm{WNG} = 4/3$ ($+1.25\ \mathrm{dB}$), attenuating self-noise, whereas a tiny aperture with $|\phi_1| = 0.03\ \mathrm{rad}$ plunges to $\mathrm{WNG} \approx 6.0\times 10^{-4}$ ($-32.2\ \mathrm{dB}$), amplifying thermal noise over a thousandfold.</p>
 <p>In the small-angle far roll-off ($r_1, r_2 \gg d$), $|B(r_2, 0^\circ)|^2 \approx (r_1/r_2)^2$ (roughly $20\ \mathrm{dB}$ rejection at $r_2 = 10r_1$); yet whenever $r_1 \gg r_F = 2D^2/\lambda$, linear curvature bubbles cross the noise-amplification red line examined next.</p>
-<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4b408b843f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-24fc4c8b3d">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays</h3>
+<span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4b408b843f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-24fc4c8b3d" data-track-tier="2">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays [★★ Advanced]</h3>
 <p>Now consider the noise penalty of Eq. (15-17). A standard three-mic Delay-and-Sum Beamformer (DSB) $\vec w_{\mathrm{DSB}} = [1/3, 1/3, 1/3]^\top$ achieves $\mathrm{WNG}_{\mathrm{DSB}} = 3$ ($+4.77\ \mathrm{dB}$), lowering microphone self-noise. Because the distance bubble uses second-order differencing $[1, -2, 1]^\top$, whenever small spacing $d$ or low frequency $f$ makes $|\phi_1| \ll 1$, $\mathrm{WNG} \approx \frac{2}{3}\phi_1^2 \propto \frac{d^4 f^2}{r_1^2 c^2}$—<strong>collapsing with the fourth power of sensor spacing</strong>.</p>
-<p>Solving Eq. (15-14) without regularization in that regime sends $e^{-\mathrm{j}\phi_1} - 1 \to 0$ and amplifies thermal noise dozens or thousands of times. Instead, one damps the $2\times 2$ constraint Gram matrix with regularization parameter $\delta > 0$:</p>
+<p>Solving Eq. (15-14) rigidly in that regime sends $e^{-\mathrm{j}\phi_1} - 1 \to 0$ and amplifies thermal noise dozens or thousands of times. Instead, damping the $2\times 2$ constraint Gram matrix with $\delta > 0$ <strong>slightly loosens both hard constraints</strong> so tiny ripples do not force explosive filter weights:</p>
 <p id="eq-15-18" class="equation-anchor">$$\vec w_{\mathrm{reg}}
 =\mathbf C\bigl(\mathbf C^H\mathbf C+\delta\mathbf I_2\bigr)^{-1}
 \vec f.\tag{15-18}$$</p>
@@ -914,7 +964,7 @@ r_m(r,\theta)-r
 </li>
 </ol>
 <p>The miniature three-microphone array has adjacent spacing $d=2\ \mathrm{cm}$ and full aperture $D=2d=4\ \mathrm{cm}$. At $3430\ \mathrm{Hz}$ and a target range of $0.40\ \mathrm{m}$, the weights needed for a unit near response and a far-field null amplify sensor noise substantially. For a glasses frame or binaural array, evaluate curvature and white-noise gain using the actual aperture, frequency band, and sensor noise before selecting the bands for distance filtering.</p>
-<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e3688397c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ed233d37be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-38ee633dc9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7d99b8e90d" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-481dce5595" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-09a1dedd88">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification</h3>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e3688397c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ed233d37be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-38ee633dc9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7d99b8e90d" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-481dce5595" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-09a1dedd88" data-track-tier="2">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification [★★ Advanced]</h3>
 <p>The broadside bubble weight vector $\vec w_{\mathrm{bubble}} \in \mathbb{C}^3$ in Eq. (15-15) is complex-valued. How can we convert it into a causal real-valued time-domain filter on real streams $x_m[n]$—avoiding block FFT circular-convolution edge artifacts—while maintaining zero phase distortion at the target frequency $f_{\mathrm{tar}}$ and an exact broadband null on broadside plane waves?</p>
 <p>The solution is a per-channel <strong>2-Tap Causal Real FIR filter</strong> (see <code>broadside_two_tap_real_fir</code>; this subsection uses zero-based channel indices $m \in \{0, 1, 2\}$ matching the left, center, and right elements $\{-1, 0, +1\}$ above). For any digital angular frequency $\Omega_{\mathrm{tar}} = 2\pi f_{\mathrm{tar}} / f_s \in (0, \pi)$ (so $\sin\Omega_{\mathrm{tar}} > 0$), the real filter $h_m[0] + h_m[1]z^{-1}$ has frequency response:</p>
 <p>$$H_m(\Omega_{\mathrm{tar}})
@@ -935,10 +985,10 @@ h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
 <li><strong>Exact match at the target frequency</strong>: At $f_{\mathrm{tar}}$, magnitude and phase match the complex beamformer $\vec w^H\vec x$ identically, so steady-state output can be subtracted directly from the clean array-center reference with zero post-hoc gain or delay fitting.</li>
 <li><strong>Broadband broadside plane-wave null</strong>: Because $\sum_{m=0}^2 w_m = 0$, both real and imaginary sums vanish. By linearity of Eq. (15-19), $\sum_{m=0}^2 h_m[1] = 0$ and $\sum_{m=0}^2 h_m[0] = 0$, so any broadside plane wave—at any frequency, including a far interferer at another pitch—cancels identically across both taps.</li>
 </ol>
-<p>To verify this realization by ear and sample-by-sample, <code>codes/chapters/ch15/tse_audio/</code> provides six $16\ \mathrm{kHz}$, $2.0\ \mathrm{s}$ ($32000$-sample) synthetic WAV files (core in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch15/core/tse_audio.py"><code>tse_audio.py</code></a>). The audio setup uses a $f_{\mathrm{tar}} = 3200\ \mathrm{Hz}$ ($\Omega_{\mathrm{tar}} = 2\pi/5 = 72^\circ$) near-field target at $r_1 = 0.40\ \mathrm{m}$ and a $f_{\mathrm{int}} = 2500\ \mathrm{Hz}$ co-directional $4.00\ \mathrm{m}$ spherical-wave interferer, both at peak amplitude $0.16$ (steady mean-square power $0.0128$, $0\ \mathrm{dB}$ input SIR).</p>
+<p>To verify this realization by ear and sample-by-sample, <code>codes/chapters/ch15/tse_audio/</code> provides six $16\ \mathrm{kHz}$, $2.0\ \mathrm{s}$ ($32000$-sample) controlled dual-tone WAV files (implementation details in <a href="research/05_exercises_and_audio.html#tse-exercises-audio">Exercises &amp; Audio §18</a>). The audio setup uses a $f_{\mathrm{tar}} = 3200\ \mathrm{Hz}$ ($\Omega_{\mathrm{tar}} = 2\pi/5 = 72^\circ$) near-field target at $r_1 = 0.40\ \mathrm{m}$ and a $f_{\mathrm{int}} = 2500\ \mathrm{Hz}$ co-directional $4.00\ \mathrm{m}$ spherical-wave interferer, both at peak amplitude $0.16$ (steady mean-square power $0.0128$, $0\ \mathrm{dB}$ input SIR).</p>
 <p>The three microphones also carry orthogonal sinusoidal self-noise floors at $1100 / 1300 / 1700\ \mathrm{Hz}$ with peak amplitude $0.012$ (power $7.2 \times 10^{-5}$, $+22.5\ \mathrm{dB}$ input SNR). Moving the target frequency from $3430\ \mathrm{Hz}$ (Worked Example 15-2) to $3200\ \mathrm{Hz}$ ensures all five tones complete exact integer cycle counts ($5760, 4500, 1980, 2340, 3060$) across the $1.8\ \mathrm{s}$ steady window $\mathcal I = [1600, 30400)$ (with $800$-sample end tapers), making their discrete inner products strictly orthogonal.</p>
-<p>Channel layouts and steady-window normalized MSEs (relative to the near-field reference power) are summarized below; lower playback volume before listening, and inspect full three-tier records in <a href="../site/tse_audio/MANIFEST.json"><code>MANIFEST.json</code></a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Audio Sample (Listen &amp; Download) / Channels, Signal Composition, and Steady-Window Metrics)" aria-description="Scrollable horizontally"><table>
+<p>Channel layouts and steady-window normalized MSEs (relative to the near-field reference power) are summarized below; lower playback volume before listening, and inspect full three-tier records in the <a href="../site/tse_audio/MANIFEST.json">distance-bubble verification ledger</a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Audio Sample (Listen &amp; Download) / Channels, Signal Composition, and Steady-Window Metrics)" aria-description="Scrollable horizontally" id="audio-tse" data-audio-group="tse"><table>
 <thead>
 <tr>
 <th scope="col">Audio Sample (Listen &amp; Download)</th>
@@ -947,27 +997,27 @@ h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="../site/tse_audio/tse_near_target_ref.wav">Near-field target reference</a><audio class="audio-sample" controls preload="none" aria-label="Near-field target reference" src="../site/tse_audio/tse_near_target_ref.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../site/tse_audio/tse_near_target_ref.wav">Near-field target reference</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Near-field target reference" src="../site/tse_audio/tse_near_target_ref.wav">Use the WAV link above to download.</audio></td>
 <td>Mono; clean $3200\ \mathrm{Hz}$ target at $r_1 = 0.40\ \mathrm{m}$, steady mean-square power $0.0128$, unified evaluation reference</td>
 </tr>
 <tr>
-<td><a href="../site/tse_audio/tse_far_interferer_ref.wav">Co-directional far interferer reference</a><audio class="audio-sample" controls preload="none" aria-label="Co-directional far interferer reference" src="../site/tse_audio/tse_far_interferer_ref.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../site/tse_audio/tse_far_interferer_ref.wav">Co-directional far interferer reference</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Co-directional far interferer reference" src="../site/tse_audio/tse_far_interferer_ref.wav">Use the WAV link above to download.</audio></td>
 <td>Mono; equal-amplitude $2500\ \mathrm{Hz}$ co-directional interferer at $r_2 = 4.00\ \mathrm{m}$, steady mean-square power $0.0128$</td>
 </tr>
 <tr>
-<td><a href="../site/tse_audio/tse_array_3ch.wav">3-mic near-field mixture observation</a><audio class="audio-sample" controls preload="none" aria-label="3-mic near-field mixture observation" src="../site/tse_audio/tse_array_3ch.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../site/tse_audio/tse_array_3ch.wav">3-mic near-field mixture observation</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="3-mic near-field mixture observation" src="../site/tse_audio/tse_array_3ch.wav">Use the WAV link above to download.</audio></td>
 <td>3-channel; raw pickup on the $d = 10\ \mathrm{cm}$ ULA (including self-noise), per-channel steady mean-square power $0.025672$</td>
 </tr>
 <tr>
-<td><a href="../site/tse_audio/tse_farfield_dsb.wav">Conventional far-field delay-and-sum</a><audio class="audio-sample" controls preload="none" aria-label="Conventional far-field delay-and-sum" src="../site/tse_audio/tse_farfield_dsb.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../site/tse_audio/tse_farfield_dsb.wav">Conventional far-field delay-and-sum</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Conventional far-field delay-and-sum" src="../site/tse_audio/tse_farfield_dsb.wav">Use the WAV link above to download.</audio></td>
 <td>Mono; equal weights $[1/3, 1/3, 1/3]$, analytical/float64 NMSE $1.2227$, PCM16 integer NMSE $1.2226$ ($+0.87\ \mathrm{dB}$); co-directional interferer passes through virtually unattenuated</td>
 </tr>
 <tr>
-<td><a href="../site/tse_audio/tse_bubble_d10cm.wav">Distance bubble with 10 cm spacing</a><audio class="audio-sample" controls preload="none" aria-label="Distance bubble with 10 cm spacing" src="../site/tse_audio/tse_bubble_d10cm.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../site/tse_audio/tse_bubble_d10cm.wav">Distance bubble with 10 cm spacing</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Distance bubble with 10 cm spacing" src="../site/tse_audio/tse_bubble_d10cm.wav">Use the WAV link above to download.</audio></td>
 <td>Mono; unregularized 2-tap real FIR output, analytical/float64 and PCM16 integer NMSE all drop to <strong>$0.0246$ ($-16.10\ \mathrm{dB}$)</strong>, suppressing the co-directional $4\ \mathrm{m}$ interferer by $21.72\ \mathrm{dB}$</td>
 </tr>
 <tr>
-<td><a href="../site/tse_audio/tse_bubble_d2cm_illcond.wav">Regularized bubble with 2 cm spacing</a><audio class="audio-sample" controls preload="none" aria-label="Regularized bubble with 2 cm spacing" src="../site/tse_audio/tse_bubble_d2cm_illcond.wav">Use the WAV link above to download.</audio></td>
+<td><a href="../site/tse_audio/tse_bubble_d2cm_illcond.wav">Regularized bubble with 2 cm spacing</a><audio class="audio-sample" controls preload="none" data-audio-group="tse" aria-label="Regularized bubble with 2 cm spacing" src="../site/tse_audio/tse_bubble_d2cm_illcond.wav">Use the WAV link above to download.</audio></td>
 <td>Mono; $d = 2\ \mathrm{cm}$ with damping $\delta = 2\times 10^{-4}$, analytical/float64 NMSE $2.2762$, PCM16 integer NMSE <strong>$2.2760$ ($+3.57\ \mathrm{dB}$)</strong>; target attenuated while sensor self-noise is severely amplified</td>
 </tr>
 </tbody>
@@ -993,18 +1043,18 @@ h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-4">15.4 Speaker Diarization Metrics and the Overlap Blind Spot of Hard Single-Label Clustering</h2>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-77e8cbf1cd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3a830a196e">Three-Component Decomposition of Diarization Error Rate (DER) and Optimal Permutation Matching</h3>
 <p>When acoustic capture moves from a known single target to a meeting room with an unknown number of participants, the front-end must first determine "who spoke when"—<strong>Speaker Diarization</strong>. Partition a recording uniformly into $T$ evaluation frames of step $\Delta T$ seconds, giving physical recording duration $T_{\mathrm{rec}} = T\Delta T$.</p>
-<p>Let $K_{\mathrm{ref}}$ be the true speaker count and $K_{\mathrm{hyp}}$ the predicted track count. Setting $K = \max(K_{\mathrm{ref}}, K_{\mathrm{hyp}})$ and zero-padding the smaller side with inactive tracks, write the binary reference matrix $\mathbf R \in \{0, 1\}^{K \times T}$ and hypothesis matrix $\mathbf H \in \{0, 1\}^{K \times T}$, where $r_{k,t} = 1$ indicates that reference speaker $k$ is active at frame $t$.</p>
+<p>Let $K_{\mathrm{ref}}$ be the true speaker count and $K_{\mathrm{hyp}}$ the predicted track count. Setting $K = \max(K_{\mathrm{ref}}, K_{\mathrm{hyp}})$ and zero-padding the smaller side with inactive tracks, we index speakers by $s \in \{1, \ldots, K\}$ (reserving $k$ for STFT frequency bins): write binary reference $\mathbf R \in \{0, 1\}^{K \times T}$ and hypothesis $\mathbf H \in \{0, 1\}^{K \times T}$, where $r_{s,t} = 1$ indicates that reference speaker $s$ is active at frame $t$.</p>
 <p>Because cluster IDs carry no intrinsic ordering, international evaluation standards (<a href="https://www.nist.gov/itl/iad/mig/rich-transcription-evaluation">NIST RT-06 Evaluation Plan</a>) search over all bijections $\pi \in \mathcal S_K$ for an optimal one-to-one mapping $\pi^\star$ maximizing matched duration, then tally three mutually exclusive errors per frame:</p>
 <ol>
 <li>
 <p><strong>Total reference speaker time denominator $T_{\mathrm{ref}}$</strong>: Sum each ground-truth talker's active duration. Note that <strong>$1\ \mathrm{s}$ of two-speaker overlap adds $2\ \mathrm{s}$ to reference speaker time</strong>, so $T_{\mathrm{ref}}$ can legitimately exceed $T_{\mathrm{rec}}$:</p>
 <p id="eq-15-21" class="equation-anchor">$$\begin{aligned}
-    N_{\mathrm{ref}}(t)&=\sum_{k=1}^{K}r_{k,t},\\
+    N_{\mathrm{ref}}(t)&=\sum_{s=1}^{K}r_{s,t},\\
     T_{\mathrm{ref}}&=\Delta T\sum_{t=0}^{T-1}N_{\mathrm{ref}}(t).
     \end{aligned}\tag{15-21}$$</p>
 </li>
 <li>
-<p><strong>Frame-level Miss, False Alarm (FA), and Speaker Confusion</strong>: For a fixed permutation $\pi$, let $N_{\mathrm{hyp}}(t) = \sum_{k=1}^K h_{\pi(k),t}$ be the predicted active count and $N_{\mathrm{cor}}^{(\pi)}(t) = \sum_{k=1}^K r_{k,t} h_{\pi(k),t}$ be the correctly matched count. The three per-frame errors are:</p>
+<p><strong>Frame-level Miss, False Alarm (FA), and Speaker Confusion</strong>: For a fixed permutation $\pi$, let $N_{\mathrm{hyp}}(t) = \sum_{s=1}^K h_{\pi(s),t}$ be the predicted active count and $N_{\mathrm{cor}}^{(\pi)}(t) = \sum_{s=1}^K r_{s,t} h_{\pi(s),t}$ be the correctly matched count. The three per-frame errors are:</p>
 <p id="eq-15-22" class="equation-anchor">$$\begin{aligned}
     E_{\mathrm{miss}}(t)&=\max\bigl(0,\;
     N_{\mathrm{ref}}(t)-N_{\mathrm{hyp}}(t)\bigr),\\
@@ -1017,10 +1067,10 @@ h_m[0]\,x_m[n]+h_m[1]\,x_m[n-1]\bigr).\tag{15-20}$$</p>
 </li>
 </ol>
 <p>Summing Eq. (15-22) provides a useful identity check: whether $a \ge b$ or $b > a$, $\max(0, a - b) + \max(0, b - a) + \min(a, b) \equiv \max(a, b)$. Thus the total error count at frame $t$ always equals $\max\bigl(N_{\mathrm{ref}}(t), N_{\mathrm{hyp}}(t)\bigr) - N_{\mathrm{cor}}^{(\pi)}(t)$.</p>
-<p>Because $E_{\mathrm{miss}}(t)$ and $E_{\mathrm{FA}}(t)$ do not depend on $\pi$, minimizing total error reduces to <strong>maximum-weight bipartite matching</strong> on the $K \times K$ integer co-occurrence matrix $M_{k,j} = \sum_{t=0}^{T-1} r_{k,t} h_{j,t}$, solved exactly in $\mathcal O(K^3)$ time via the Hungarian algorithm:</p>
+<p>Because $E_{\mathrm{miss}}(t)$ and $E_{\mathrm{FA}}(t)$ do not depend on $\pi$, minimizing total error reduces to <strong>maximum-weight bipartite matching</strong> on the $K \times K$ integer co-occurrence matrix $M_{s,j} = \sum_{t=0}^{T-1} r_{s,t} h_{j,t}$, solved exactly in $\mathcal O(K^3)$ time via the Hungarian algorithm:</p>
 <p id="eq-15-23" class="equation-anchor">$$\begin{aligned}
 \pi^\star&=\arg\max_{\pi\in\mathcal S_K}
-\sum_{k=1}^{K}\sum_{t=0}^{T-1}r_{k,t}\,h_{\pi(k),t},\\
+\sum_{s=1}^{K}\sum_{t=0}^{T-1}r_{s,t}\,h_{\pi(s),t},\\
 \mathrm{DER}&=\frac{\sum_{t=0}^{T-1}\bigl[
 E_{\mathrm{miss}}(t)+E_{\mathrm{FA}}(t)
 +E_{\mathrm{conf}}^{(\pi^\star)}(t)\bigr]}
@@ -1029,10 +1079,10 @@ E_{\mathrm{miss}}(t)+E_{\mathrm{FA}}(t)
 <p>Equations (15-23) and (15-24) require positive scored reference speaker time, $T_{\mathrm{ref}}>0$. For a fully silent reference, DER is undefined. Report false-alarm speaker time separately when needed.</p>
 <p>Two evaluation details are essential to keep straight:</p>
 <ol>
-<li><strong>$\mathrm{DER}$ can legitimately exceed $100\%$ ($\mathrm{DER} > 1.0$), so scripts should not clamp it via $\min(1.0, \cdot)$</strong>: Under heavy silence or brief speech, spurious false-alarm tracks inflate $E_{\mathrm{FA}}(t)$ in Eq. (15-22) until cumulative error time exceeds $T_{\mathrm{ref}}$.</li>
+<li><strong>Why $\mathrm{DER}$ can legitimately exceed $100\%$ ($\mathrm{DER} > 1.0$)</strong>: DER is not a bounded fraction of frames—it divides <strong>total error speaker-seconds</strong> by true speech seconds. Hallucinating multiple false-alarm tracks during silence stacks $E_{\mathrm{FA}}(t)$ atop misses until the numerator exceeds $T_{\mathrm{ref}}$, so scripts should not clamp via $\min(1.0, \cdot)$.</li>
 <li><strong>Declare the forgiveness collar and overlap scoring policy</strong>. Different boundary exclusions or overlap rules can change DER for the same reference and prediction. <a href="https://www.isca-archive.org/interspeech_2019/ryant19_interspeech.pdf">DIHARD II</a> scores overlaps and uses a zero collar. <a href="https://www.isca-archive.org/chime_2023/cornell23_chime.pdf#page=2">CHiME-7</a> uses the $250\ \mathrm{ms}$ DER collar from CHiME-6. The $5\ \mathrm{s}$ collar in <a href="https://www.chimechallenge.org/challenges/chime8/task1/submission">CHiME-8 DASR leaderboard scoring</a> applies to the word-level metric tcpWER. Compare DER only after checking the scored interval, boundary collar, and overlap policy.</li>
 </ol>
-<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a63554ae0a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ebe301a53d">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames</h3>
+<span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a63554ae0a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ebe301a53d" data-track-tier="2">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames [★★ Advanced]</h3>
 <p>Classic cascaded diarization pipelines follow "Voice Activity Detection (VAD) segmentation $\to$ one speaker embedding per segment $\to$ clustering assigning <strong>at most one</strong> label per frame." Why does this design plateau in natural group conversations where overlap often reaches $15\%$–$30\%$?</p>
 <p>Equation (15-22) yields a strict lower bound directly. Because a hard single-label clusterer enforces $N_{\mathrm{hyp}}(t) \le 1$ at every frame $t$, its missed count satisfies $E_{\mathrm{miss}}(t) = \max\bigl(0, N_{\mathrm{ref}}(t) - N_{\mathrm{hyp}}(t)\bigr) \ge \max\bigl(0, N_{\mathrm{ref}}(t) - 1\bigr)$. Even with an oracle VAD ($E_{\mathrm{FA}}(t) = 0$) and zero confusion ($E_{\mathrm{conf}}(t) = 0$), summing over $t$ and dividing by $\sum_t N_{\mathrm{ref}}(t)$ locks the error rate above:</p>
 <p id="eq-15-24" class="equation-anchor">$$\mathrm{DER}_{\mathrm{single}}
@@ -1040,21 +1090,24 @@ E_{\mathrm{miss}}(t)+E_{\mathrm{FA}}(t)
 =\frac{\sum_{t=0}^{T-1}\max\!\bigl(0,\;N_{\mathrm{ref}}(t)-1\bigr)}
 {\sum_{t=0}^{T-1}N_{\mathrm{ref}}(t)}.\tag{15-24}$$</p>
 <p>Equation (15-24) establishes an architectural boundary: keeping the single-label-per-frame assumption makes it impossible to reduce the overlap miss floor regardless of voiceprint quality. Handling overlap requires multi-label outputs allowing multiple tracks to activate simultaneously, as in End-to-End Neural Diarization (EEND, <a href="https://doi.org/10.21437/Interspeech.2019-2899">Fujita et al., Interspeech 2019</a>) and Target-Speaker VAD (TS-VAD, <a href="https://arxiv.org/abs/2005.07272">Medennikov et al., Interspeech 2020</a>).</p>
-<p>A meeting has no fixed speaker ordering. Assigning a speaker to a different output slot should give the same training score. As in <a href="08_speech-separation.html#sec-8-1">Chapter 8 §8.1</a>, <strong>EEND-PIT</strong> matches reference speakers to output slots to minimize total loss, then backpropagates through the selected match. For an unknown speaker count, <strong>EEND-EDA</strong> uses a sequence decoder to generate candidate speaker vectors called <strong>attractors</strong> $\vec a_s$. Their inner products with the frame embeddings $\vec e_t$ determine activity probabilities, and an existence probability determines when decoding stops.</p>
+<p>A meeting has no fixed speaker ordering. Assigning a speaker to a different output slot should give the same training score. As in <a href="08_speech-separation.html#sec-8-1">Chapter 8 §8.1</a>, <strong>EEND-PIT</strong> matches reference speakers to output slots to minimize total loss, then backpropagates through the selected match.</p>
+<p>For an unknown speaker count, <strong>EEND-EDA</strong> generates one <strong>"portrait magnet"</strong> per speaker—an <strong>attractor</strong> $\vec a_s$: each frame embedding $\vec e_t$ pulls toward every active speaker's magnet via inner product $\vec e_t^\top\vec a_s$, and decoding halts automatically once existence probability $q_s$ falls below $0.5$ (Fig. 176).</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig176_der_overlap_eend_attractors.png"><img alt="Figure 176: Overlapped-speech DER lower bound and EEND-EDA dynamic attractor multi-label decoding" src="../figures_en/fig176_der_overlap_eend_attractors.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Figure 176 links both concepts directly: <strong>Panel (a)</strong> maps <code>MS</code>, <code>FA</code>, and <code>SC</code> onto a $10\ \mathrm{s}$ meeting where a $2.0\ \mathrm{s}$ overlap traps any single-label system at $\mathrm{DER}_{\min}^{\mathrm{single}} = 2.0/10.4 = 19.2\%$; <strong>Panel (b)</strong> shows EEND-EDA emitting two active magnets ($\vec a_1, \vec a_2$), halting at $q_3 = 0.12 \lt  0.5$, and raising both posteriors above $0.5$ simultaneously across the overlap.</p>
 <p>Using the logistic sigmoid $\sigma(z) = (1 + e^{-z})^{-1}$ (<a href="00_math-foundations.html#sec-0-5-1">Chapter 0 §0.5.1</a>) and binary cross-entropy (BCE), start with the <strong>EEND-PIT permutation-invariant BCE loss</strong>. Define frame-wise binary cross-entropy between ground-truth activity $y \in \{0, 1\}$ and predicted probability $\hat y \in (0, 1)$:</p>
 <p>$$\mathrm{BCE}(y,\hat y)
 =-\bigl[y\ln\hat y+(1-y)\ln(1-\hat y)\bigr].$$</p>
-<p>Across $T$ frames and $K$ fixed output slots, the network emits independent probabilities $\hat y_{t,k} \in (0, 1)$ (not constrained to sum to $1$, allowing overlap). Minimizing over all $K!$ bijections $\pi \in \mathcal S_K$ that pair reference speaker $k$ to predicted slot $\pi(k)$ gives the <strong>EEND-PIT</strong> objective:</p>
+<p>Across $T$ frames and $K$ fixed output slots, the network emits independent probabilities $\hat y_{t,s} \in (0, 1)$ (not constrained to sum to $1$, allowing overlap). Minimizing over all $K!$ bijections $\pi \in \mathcal S_K$ that pair reference speaker $s$ to predicted slot $\pi(s)$ gives the <strong>EEND-PIT</strong> objective:</p>
 <p>$$\mathcal L_{\mathrm{PIT}}
 =\frac{1}{TK}\min_{\pi\in\mathcal S_K}
-\sum_{t=1}^{T}\sum_{k=1}^{K}
-\mathrm{BCE}\bigl(y_{t,k},\;\hat y_{t,\pi(k)}\bigr).$$</p>
+\sum_{t=1}^{T}\sum_{s=1}^{K}
+\mathrm{BCE}\bigl(y_{t,s},\;\hat y_{t,\pi(s)}\bigr).$$</p>
 <p>A $K = 2, T = 2$ check illustrates permutation selection clearly: take solo truth $(y_{1,1}, y_{1,2}) = (1, 0)$ on Frame 1 and double-talk $(1, 1)$ on Frame 2, and suppose the network swaps slots with $(\hat y_{1,1}, \hat y_{1,2}) = (0.1, 0.9)$ on Frame 1 and $(0.8, 0.9)$ on Frame 2:</p>
 <ul>
 <li><strong>Identity $\pi_1 = (1, 2)$</strong>: Frame 1 incurs $-\ln 0.1 - \ln 0.1 \approx 4.605$ and Frame 2 incurs $-\ln 0.8 - \ln 0.9 \approx 0.329$, averaging $4.934 / 4 \approx 1.233$;</li>
 <li><strong>Swapped $\pi_2 = (2, 1)$</strong>: Frame 1 incurs $-2\ln 0.9 \approx 0.211$ and Frame 2 stays $0.329$, averaging $0.539 / 4 \approx 0.135$.</li>
 </ul>
-<p>The two-speaker example admits direct comparison of both permutations. Swapping the slots gives the smaller mean loss, about $0.135$. For more speakers, form the cost matrix $C_{kj}=\sum_{t=1}^T\mathrm{BCE}(y_{t,k},\hat y_{t,j})$. The minimization then reduces to $\min_\pi\sum_k C_{k,\pi(k)}$. Building the costs takes $O(TK^2)$ operations, and the Hungarian algorithm finds an exact assignment in $O(K^3)$. This reduction uses the additivity of the pairwise costs. The number of output slots still bounds how many simultaneous speakers can be represented: with three active speakers, two slots can label at most two of them. <a href="https://www.isca-archive.org/interspeech_2021/dovrat21_interspeech.pdf#page=2">Pairwise costs and optimal assignment</a>.</p>
+<p>The two-speaker example admits direct comparison of both permutations. Swapping the slots gives the smaller mean loss, about $0.135$. For more speakers, form the cost matrix $C_{sj}=\sum_{t=1}^T\mathrm{BCE}(y_{t,s},\hat y_{t,j})$. The minimization then reduces to $\min_\pi\sum_s C_{s,\pi(s)}$. Building the costs takes $O(TK^2)$ operations, and the Hungarian algorithm finds an exact assignment in $O(K^3)$. This reduction uses the additivity of the pairwise costs. The number of output slots still bounds how many simultaneous speakers can be represented: with three active speakers, two slots can label at most two of them. <a href="https://www.isca-archive.org/interspeech_2021/dovrat21_interspeech.pdf#page=2">Pairwise costs and optimal assignment</a>.</p>
 <p>To remove this fixed speaker cap, <strong>EEND-EDA (Encoder–Decoder Attractors)</strong> (<a href="https://doi.org/10.1109/TASLP.2022.3162080">Horiguchi et al., IEEE/ACM TASLP 2022</a>) encodes the $D$-dimensional frame embeddings $\{\vec e_t\}_{t=1}^T \subset \mathbb{R}^D$ through a Long Short-Term Memory (LSTM) encoder into $(\vec h_0, \vec c_0) = \operatorname{LSTM}_{\mathrm{enc}}(\vec e_1, \ldots, \vec e_T)$, then steps an LSTM decoder with zero inputs to emit candidate attractors $\vec a_s \in \mathbb{R}^D$ ($s = 1, 2, \ldots$):</p>
 <p>$$\begin{aligned}
 (\vec h_s,\vec c_s)
@@ -1070,8 +1123,13 @@ q_s&=\sigma\bigl(\vec w^\top\vec a_s+b\bigr),\\
 <p>Inference stops at the first index where $q_s \lt  \tau_{\mathrm{exist}}$ (typically $0.5$), keeping $\hat S = s - 1$ speakers. <strong>Why are fixed output heads no longer needed?</strong> Because frame classification uses a parameter-free inner product $\vec e_t^\top\vec a_s$ rather than a fixed $D \times K$ classifier matrix: each extra participant simply takes one additional LSTM decoding step to append another attractor $\vec a_s$.</p>
 <p>Plugging in $\vec w = [1, 1, 1]^\top$ and $b = -1.0$ shows how the gate halts: candidates $\vec a_1 = [2, 0, 0]^\top$, $\vec a_2 = [0, 2, 0]^\top$, and dummy $\vec a_3 = [0.1, 0.1, 0]^\top$ yield $q_1 = q_2 = \sigma(1.0) \approx 0.731 \ge 0.5$ and $q_3 = \sigma(-0.8) \approx 0.310 \lt  0.5$, stopping cleanly at $\hat S = 2$ (full three-speaker verification in <a href="#e15-13">E15-13</a>).</p>
 <p>Note two practical limits: vanilla EEND-EDA must encode an entire recording before decoding attractors (violating streaming latency), and speaker counts far above training mixtures can trigger premature stopping.</p>
-<p>To overcome streaming latency and large speaker counts, modern online and multi-label diarization has evolved along five representative architectures:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Representative Architecture / Core Mechanism)" aria-description="Scrollable horizontally"><table>
+<p>Modern online and multi-label diarization tackles three bottlenecks along one clear <strong>problem evolution axis</strong>:</p>
+<ol>
+<li><strong>Streaming latency &amp; unbounded speaker counts</strong>: <code>EEND-STB</code> preserves chunk identity via a tracing buffer, while <code>EEND-GLA</code> pairs local attractors with online global clustering;</li>
+<li><strong>Eliminating threshold tuning &amp; boosting noise robustness</strong>: <code>Powerset</code> casts active subsets into mutually exclusive classes, and <code>DiariZen</code> combines WavLM features with powerset segmentation and clustering;</li>
+<li><strong>Removing PIT permutation ambiguity</strong>: <code>Sortformer / Streaming</code> orders speakers by arrival time using Sort Loss and an arrival-order cache.</li>
+</ol>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Representative Architecture / Core Mechanism)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Representative Architecture</th>
@@ -1117,85 +1175,85 @@ q_s&=\sigma\bigl(\vec w^\top\vec a_s+b\bigr),\\
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-5">15.5 Multi-Channel Target-Speaker Voice Activity Detection (TS-VAD) and the GSS Closed Loop</h2>
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-021bf8ae7d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f5d58419bb">Log-Odds Bayesian Fusion of Spatial Phase Difference and Voiceprint Similarity</h3>
 <p>In multi-microphone meeting rooms (such as CHiME-6 / CHiME-7 dinner-party recordings), single-channel voiceprint TS-VAD still hesitates on strong double-talk frames: once two voices overlap, the mixed-spectrum embedding falls midway between both speakers and both cosine similarities drop near $0.45$. Here the array's <strong>spatial Inter-channel Phase Difference (IPD)</strong> supplies complementary evidence, because the two talkers still expose distinct arrival phases across different frequency bins.</p>
-<p>In this log-odds fusion example, $z_{k,t}\in\{0,1\}$ indicates whether speaker $k$ is active in frame $t$. The output $\gamma_{k,t}=P(z_{k,t}=1\mid\mathcal O_t)$ is the marginal probability for this indicator given the observations. Several indicators can equal $1$ together, allowing $\gamma_{1,t}=0.90$ and $\gamma_{2,t}=0.88$ in the same frame.</p>
-<p>Let $\pi_k \in (0, 1)$ be speaker $k$'s prior activity probability. Denote the spatial phase-alignment cosine by $c_{k,t}^{\mathrm{sp}} = \cos(\Delta\psi_t - \Delta\phi_k) \in [-1, 1]$ (comparing observed IPD $\Delta\psi_t$ against speaker $k$'s prior $\Delta\phi_k$) and the voiceprint cosine similarity by $c_{k,t}^{\mathrm{emb}} \in [-1, 1]$. Under conditionally independent exponential-family likelihoods, both log-likelihood ratios add in log-odds space:</p>
+<p>In this log-odds fusion example, indexing speaker by $s$ and frame by $\ell$, $z_{s,\ell}\in\{0,1\}$ indicates whether speaker $s$ is active in frame $\ell$. The output $\gamma_{s,\ell}=P(z_{s,\ell}=1\mid\mathcal O_\ell)$ is the marginal probability for this indicator given the observations. Several indicators can equal $1$ together, allowing $\gamma_{1,\ell}=0.90$ and $\gamma_{2,\ell}=0.88$ in the same frame.</p>
+<p>Let $\pi_s \in (0, 1)$ be speaker $s$'s prior activity probability. Denote the spatial phase-alignment cosine by $c_{s,\ell}^{\mathrm{sp}} = \cos(\Delta\psi_\ell - \Delta\phi_s) \in [-1, 1]$ (comparing observed IPD $\Delta\psi_\ell$ against speaker $s$'s prior $\Delta\phi_s$) and the voiceprint cosine similarity by $c_{s,\ell}^{\mathrm{emb}} \in [-1, 1]$. Under conditionally independent exponential-family likelihoods, both log-likelihood ratios add in log-odds space:</p>
 <p id="eq-15-25" class="equation-anchor">$$\begin{aligned}
-\eta_{k,t}&=\ln\!\left(\frac{\pi_k}{1-\pi_k}\right)
+\eta_{s,\ell}&=\ln\!\left(\frac{\pi_s}{1-\pi_s}\right)
 +\kappa_{\mathrm{sp}}\bigl(
-c_{k,t}^{\mathrm{sp}}-\tau_{\mathrm{sp}}\bigr)\\
+c_{s,\ell}^{\mathrm{sp}}-\tau_{\mathrm{sp}}\bigr)\\
 &\quad+\kappa_{\mathrm{emb}}\bigl(
-c_{k,t}^{\mathrm{emb}}-\tau_{\mathrm{emb}}\bigr),
+c_{s,\ell}^{\mathrm{emb}}-\tau_{\mathrm{emb}}\bigr),
 \end{aligned}\tag{15-25}$$</p>
-<p id="eq-15-26" class="equation-anchor">$$\gamma_{k,t}=\sigma(\eta_{k,t})
-=\frac{1}{1+\exp(-\eta_{k,t})}.\tag{15-26}$$</p>
-<p>Here $\kappa_{\mathrm{sp}}, \kappa_{\mathrm{emb}} \ge 0$ set discriminative sharpness and $\tau_{\mathrm{sp}}, \tau_{\mathrm{emb}}$ are neutral thresholds. Numerical code (<code>tsvad_spatial_spectral_posterior</code>) evaluates the $\eta_{k,t} \lt  0$ branch via $\frac{\exp(\eta_{k,t})}{1 + \exp(\eta_{k,t})}$ to prevent overflow of $\exp(-\eta_{k,t})$.</p>
-<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-270f5eb9e1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0c9a7f841f">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating</h3>
-<p>Once frame posteriors $\gamma_{k,t}$ arrive, <strong>Guided Source Separation (GSS)</strong> (<a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker et al., CHiME-5 2018</a>) turns them into a spatial filter, bridging this chapter directly to mask-guided Souden MVDR (<a href="05_beamforming.html#sec-5-9">Chapter 5 §5.9</a>, <a href="05_beamforming.html#e05-11">E05-11</a>) and the Complex Angular Central Gaussian Mixture Model (cACGMM, <a href="08_speech-separation.html#sec-8-4">Chapter 8 §8.4</a>).</p>
-<p>Picture MVDR as an acoustic sieve passing the target direction while digging spatial nulls on interferers: its accuracy rests on two clean covariance portraits—$\hat{\mathbf R}_{ss}^{(k)}$ free of double-talk and room floor noise, and $\hat{\mathbf R}_{nn}^{(k)}$ capturing all competing speakers plus background noise. Following the book-wide N2 convention strictly, <strong>$\hat{\mathbf R}_{vv}$ denotes quiet background diffuse noise covariance</strong>, while <strong>$\hat{\mathbf R}_{nn}^{(k)}$ denotes total interference-plus-background noise covariance excluding speaker $k$</strong>.</p>
-<p>Distinguish full GSS from the <strong>frame-level pedagogical gating model</strong> below. Full GSS iteratively estimates cACGMM posteriors at every TF bin $(f, t)$ under diarization constraints, using spectral sparsity to separate persistent overlap. The closed-form frame-level model below isolates two essential requirements—"target exclusivity" and "background noise $\hat{\mathbf R}_{vv}$ subtraction"—assuming the window contains solo target frames and all-silent frames.</p>
-<p>At a fixed frequency bin $f$, write the multi-channel STFT snapshot as $\vec x_t \in \mathbb{C}^M$ (matching $\vec Y_{ft}$ in <a href="08_speech-separation.html#sec-8-4">Chapter 8 §8.4</a>). Frame-level covariance estimation must prevent two statistical biases simultaneously:</p>
+<p id="eq-15-26" class="equation-anchor">$$\gamma_{s,\ell}=\sigma(\eta_{s,\ell})
+=\frac{1}{1+\exp(-\eta_{s,\ell})}.\tag{15-26}$$</p>
+<p>Here $\kappa_{\mathrm{sp}}, \kappa_{\mathrm{emb}} \ge 0$ set discriminative sharpness and $\tau_{\mathrm{sp}}, \tau_{\mathrm{emb}}$ are neutral thresholds. Numerical code (<code>tsvad_spatial_spectral_posterior</code>) evaluates the $\eta_{s,\ell} \lt  0$ branch via $\frac{\exp(\eta_{s,\ell})}{1 + \exp(\eta_{s,\ell})}$ to prevent overflow of $\exp(-\eta_{s,\ell})$.</p>
+<span id="sec-22" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-270f5eb9e1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0c9a7f841f" data-track-tier="3">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating [★★★ Specialized]</h3>
+<p>Once frame posteriors $\gamma_{c,\ell}$ arrive (indexing speakers by $c \in \{1, \ldots, K\}$ below to avoid clashing with $\mathbf R_{ss}$), <strong>Guided Source Separation (GSS)</strong> (<a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker et al., CHiME-5 2018</a>) turns them into a spatial filter, bridging this chapter directly to mask-guided Souden MVDR (<a href="05_beamforming.html#sec-5-9">Chapter 5 §5.9</a>, <a href="05_beamforming.html#e05-11">E05-11</a>) and the Complex Angular Central Gaussian Mixture Model (cACGMM, <a href="08_speech-separation.html#sec-8-4">Chapter 8 §8.4</a>).</p>
+<p>Picture MVDR as an acoustic sieve passing the target direction while digging spatial nulls on interferers: its accuracy rests on two clean covariance portraits—$\hat{\mathbf R}_{ss}^{(c)}$ free of double-talk and room floor noise, and $\hat{\mathbf R}_{nn}^{(c)}$ capturing all competing speakers plus background noise. Following the book-wide N2 convention strictly, <strong>$\hat{\mathbf R}_{vv}$ denotes quiet background diffuse noise covariance</strong>, while <strong>$\hat{\mathbf R}_{nn}^{(c)}$ denotes total interference-plus-background noise covariance excluding speaker $c$</strong>.</p>
+<p>Draw a clear line between <strong>full TF-bin GSS</strong> and the <strong>pedagogical frame-level version</strong> below. Full GSS iteratively estimates cACGMM spatial posteriors at every STFT bin $[k, \ell]$, exploiting narrowband sparsity to separate even $100\%$ continuous overlap; the closed-form frame-level teaching model below isolates two indispensable steps—target exclusivity and $\hat{\mathbf R}_{vv}$ subtraction—assuming solo target frames and quiet frames exist.</p>
+<p>At a fixed STFT frequency bin $k$, write the frame-$\ell$ multi-channel snapshot as $\vec x_\ell \equiv \vec x[k, \ell] \in \mathbb{C}^M$. Frame-level covariance estimation must prevent two statistical biases simultaneously:</p>
 <ol>
-<li><strong>Target-Exclusive Gating</strong>. Accumulating target covariance with raw $\gamma_{k,t}$ puts a high weight on interference in double-talk frames, such as $\gamma_{1,t}=\gamma_{2,t}=0.9$. The product $m_{k,t}^{\mathrm{tar}}$ lowers the target weight on that frame from $0.9$ to $0.09$. Use it to estimate solo covariance $\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}$. Use the target-absent weight $m_{k,t}^{\mathrm{int}}$ for interference-plus-noise covariance $\hat{\mathbf R}_{nn,0}^{(k)}$, and the all-silent weight $m_t^{\mathrm{sil}}$ for background covariance $\hat{\mathbf R}_{vv}$.</li>
+<li><strong>Target-Exclusive Gating</strong>. Accumulating target covariance with raw $\gamma_{c,\ell}$ puts a high weight on interference in double-talk frames, such as $\gamma_{1,\ell}=\gamma_{2,\ell}=0.9$. The product $m_{c,\ell}^{\mathrm{tar}}$ lowers the target weight on that frame from $0.9$ to $0.09$. Use it to estimate solo covariance $\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}$. Use the target-absent weight $m_{c,\ell}^{\mathrm{int}}$ for interference-plus-noise covariance $\hat{\mathbf R}_{nn,0}^{(c)}$, and the all-silent weight $m_\ell^{\mathrm{sil}}$ for background covariance $\hat{\mathbf R}_{vv}$.</li>
 </ol>
 <p id="eq-15-27" class="equation-anchor">$$\begin{aligned}
-m_{k,t}^{\mathrm{tar}}&=\gamma_{k,t}
-\prod_{j\ne k}\bigl(1-\gamma_{j,t}\bigr),\\
-m_{k,t}^{\mathrm{int}}&=1-\gamma_{k,t},\\
-m_t^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,t}\bigr).
+m_{c,\ell}^{\mathrm{tar}}&=\gamma_{c,\ell}
+\prod_{j\ne c}\bigl(1-\gamma_{j,\ell}\bigr),\\
+m_{c,\ell}^{\mathrm{int}}&=1-\gamma_{c,\ell},\\
+m_\ell^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,\ell}\bigr).
 \end{aligned}\tag{15-27}$$</p>
 <p>If speaker activities are conditionally independent given the observations, the products give the joint probabilities. Otherwise the products serve as soft weights. Suppose exactly one of two talkers is speaking, with equal probability for either. Both marginals equal $0.5$. The products predict $0.25$ for a chosen solo talker and for silence, whereas the true probabilities are $0.5$ and $0$.</p>
 <ol start="2">
 <li>
-<p><strong>Background noise $\hat{\mathbf R}_{vv}$ subtraction from solo covariance</strong>: Avoid equating $\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}$ directly to clean target covariance $\hat{\mathbf R}_{ss}^{(k)}$. Even on solo frames, $\vec x_t = \vec a_k s_{k,t} + \vec v_t$ carries ambient noise with expectation $\mathbf R_{ss}^{(k)} + \mathbf R_{vv}$.</p>
-<p>To see the penalty of skipping $\hat{\mathbf R}_{vv}$ subtraction, take isotropic white background noise with no competing talker, so $\mathbf R_{nn}^{(k)} = \mathbf R_{vv} = \sigma_v^2\mathbf I_M$, per-mic SNR $\rho = \phi_s / \sigma_v^2$, and unit-modulus steering $|a_{k,m}| = 1$ ($\vec a_k^H\vec a_k = M$). Four algebraic lines reveal the exact passband shrinkage $\vec w_k^H\vec a_k / a_{k,r}$:</p>
+<p><strong>Background noise $\hat{\mathbf R}_{vv}$ subtraction (avoiding "protecting the air conditioner")</strong>: Solo-speech frames $\vec x_\ell = \vec a_c s_{c,\ell} + \vec v_\ell$ still contain steady HVAC hum ($\mathbf R_{ss}^{(c)} + \mathbf R_{vv}$). Skipping $\hat{\mathbf R}_{vv}$ subtraction tricks Souden MVDR into treating room air-conditioning noise as part of the target speaker, shrinking true speech by $3$–$4\ \mathrm{dB}$.</p>
+<p>To see the exact penalty, take isotropic white background noise with no competing talker, so $\mathbf R_{nn}^{(c)} = \mathbf R_{vv} = \sigma_v^2\mathbf I_M$, per-mic SNR $\rho = \phi_s / \sigma_v^2$, and unit-modulus steering $|a_{c,m}| = 1$ ($\vec a_c^H\vec a_c = M$). Four algebraic lines reveal the exact passband shrinkage $\vec w_c^H\vec a_c / a_{c,r}$:</p>
 <p>$$\begin{aligned}
-    \bigl(\mathbf R_{nn}^{(k)}\bigr)^{-1}\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}
-    &=\mathbf R_{vv}^{-1}\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}
-    =\rho\,\vec a_k\vec a_k^H+\mathbf I_M,\\
+    \bigl(\mathbf R_{nn}^{(c)}\bigr)^{-1}\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}
+    &=\mathbf R_{vv}^{-1}\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}
+    =\rho\,\vec a_c\vec a_c^H+\mathbf I_M,\\
     \operatorname{tr}\!\bigl[\mathbf R_{vv}^{-1}
-    \hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}\bigr]
-    &=\rho\,\vec a_k^H\vec a_k+\operatorname{tr}(\mathbf I_M)=M\rho+M,\\
-    \vec w_k
-    &=\frac{(\rho\,\vec a_k\vec a_k^H+\mathbf I_M)\vec e_r}{M\rho+M}
-    =\frac{\rho\,a_{k,r}^*\vec a_k+\vec e_r}{M\rho+M},\\
-    \frac{\vec w_k^H\vec a_k}{a_{k,r}}
-    &=\frac{\rho\,a_{k,r}(\vec a_k^H\vec a_k)+a_{k,r}}{(M\rho+M)a_{k,r}}
+    \hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}\bigr]
+    &=\rho\,\vec a_c^H\vec a_c+\operatorname{tr}(\mathbf I_M)=M\rho+M,\\
+    \vec w_c
+    &=\frac{(\rho\,\vec a_c\vec a_c^H+\mathbf I_M)\vec e_r}{M\rho+M}
+    =\frac{\rho\,a_{c,r}^*\vec a_c+\vec e_r}{M\rho+M},\\
+    \frac{\vec w_c^H\vec a_c}{a_{c,r}}
+    &=\frac{\rho\,a_{c,r}(\vec a_c^H\vec a_c)+a_{c,r}}{(M\rho+M)a_{c,r}}
     =\frac{M\rho+1}{M\rho+M}\lt 1.
     \end{aligned}$$</p>
-<p>At $M = 4$ and $0\ \mathrm{dB}$ noise ($\rho = 1$), target amplitude shrinks to $5/8$ ($-4.08\ \mathrm{dB}$); even when $\mathbf R_{nn}^{(k)}$ includes a strong orthogonal interferer $\phi_i\vec b\vec b^H$ ($\vec b \perp \vec a_k, \phi_i \to \infty$) reducing the trace to $M\rho + M - 1$, passband gain still shrinks to $5/7$ ($-2.92\ \mathrm{dB}$).</p>
+<p>At $M = 4$ and $0\ \mathrm{dB}$ noise ($\rho = 1$), target amplitude shrinks to $5/8$ ($-4.08\ \mathrm{dB}$); even when $\mathbf R_{nn}^{(c)}$ includes a strong orthogonal interferer $\phi_i\vec b\vec b^H$ ($\vec b \perp \vec a_c, \phi_i \to \infty$) reducing the trace to $M\rho + M - 1$, passband gain still shrinks to $5/7$ ($-2.92\ \mathrm{dB}$).</p>
 </li>
 </ol>
-<p>We therefore subtract silent-frame background noise $\hat{\mathbf R}_{vv}$ and project onto the positive semidefinite cone $(\cdot)_+$. Equivalently, robust systems extract the principal generalized eigenvector of $(\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}, \hat{\mathbf R}_{vv})$ and recolor by the same $\hat{\mathbf R}_{vv}$; because solo frames lack competing talkers, interference-bearing $\hat{\mathbf R}_{nn}^{(k)}$ cannot substitute for quiet background $\hat{\mathbf R}_{vv}$ (see <a href="05_beamforming.html#sec-5-9">Chapter 5 §5.9</a> and <a href="13_distributed-enhancement.html#sec-13-12">Chapter 13 §13.12</a>):</p>
+<p>We therefore subtract silent-frame background noise $\hat{\mathbf R}_{vv}$ and project onto the positive semidefinite cone $(\cdot)_+$. Equivalently, robust systems extract the principal generalized eigenvector of $(\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}, \hat{\mathbf R}_{vv})$ and recolor by the same $\hat{\mathbf R}_{vv}$; because solo frames lack competing talkers, interference-bearing $\hat{\mathbf R}_{nn}^{(c)}$ cannot substitute for quiet background $\hat{\mathbf R}_{vv}$ (see <a href="05_beamforming.html#sec-5-9">Chapter 5 §5.9</a> and <a href="13_distributed-enhancement.html#sec-13-12">Chapter 13 §13.12</a>):</p>
 <p id="eq-15-28" class="equation-anchor">$$\begin{aligned}
-\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}
-&=\frac{\sum_{t=0}^{T-1}m_{k,t}^{\mathrm{tar}}\,\vec x_t\vec x_t^H}
-{\sum_{t=0}^{T-1}m_{k,t}^{\mathrm{tar}}},
+\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}
+&=\frac{\sum_{\ell=0}^{T-1}m_{c,\ell}^{\mathrm{tar}}\,\vec x_\ell\vec x_\ell^H}
+{\sum_{\ell=0}^{T-1}m_{c,\ell}^{\mathrm{tar}}},
 \qquad
 \hat{\mathbf R}_{vv}
-=\frac{\sum_{t=0}^{T-1}m_t^{\mathrm{sil}}\,\vec x_t\vec x_t^H}
-{\sum_{t=0}^{T-1}m_t^{\mathrm{sil}}},\\
-\hat{\mathbf R}_{ss}^{(k)}
-&=\bigl(\hat{\mathbf R}_{xx,\mathrm{solo}}^{(k)}-\hat{\mathbf R}_{vv}\bigr)_+,\\
-\hat{\mathbf R}_{nn,0}^{(k)}
-&=\frac{\sum_{t=0}^{T-1}m_{k,t}^{\mathrm{int}}\,\vec x_t\vec x_t^H}
-{\sum_{t=0}^{T-1}m_{k,t}^{\mathrm{int}}},
+=\frac{\sum_{\ell=0}^{T-1}m_\ell^{\mathrm{sil}}\,\vec x_\ell\vec x_\ell^H}
+{\sum_{\ell=0}^{T-1}m_\ell^{\mathrm{sil}}},\\
+\hat{\mathbf R}_{ss}^{(c)}
+&=\bigl(\hat{\mathbf R}_{xx,\mathrm{solo}}^{(c)}-\hat{\mathbf R}_{vv}\bigr)_+,\\
+\hat{\mathbf R}_{nn,0}^{(c)}
+&=\frac{\sum_{\ell=0}^{T-1}m_{c,\ell}^{\mathrm{int}}\,\vec x_\ell\vec x_\ell^H}
+{\sum_{\ell=0}^{T-1}m_{c,\ell}^{\mathrm{int}}},
 \qquad
-\hat{\mathbf R}_{nn}^{(k)}
-=\hat{\mathbf R}_{nn,0}^{(k)}
-+\frac{\delta\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(k)})}{M}
+\hat{\mathbf R}_{nn}^{(c)}
+=\hat{\mathbf R}_{nn,0}^{(c)}
++\frac{\delta\,\operatorname{tr}(\hat{\mathbf R}_{nn,0}^{(c)})}{M}
 \mathbf I_M.
 \end{aligned}\tag{15-28}$$</p>
-<p>Here $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ clips finite-sample negative eigenvalues to zero; $\hat{\mathbf R}_{vv}$ estimates quiet ambient noise from all-silent frames, while $\hat{\mathbf R}_{nn,0}^{(k)}$ and trace-loaded $\hat{\mathbf R}_{nn}^{(k)}$ capture all non-target talkers plus ambient noise (aligned with N2 and <a href="05_beamforming.html#sec-5-9">Chapter 5 §5.9</a>), with relative loading $\delta \ge 0$. Omitting $\hat{\mathbf R}_{vv}$ subtraction is justifiable only at very high ambient SNR ($\rho \gg 1$).</p>
+<p>Here $(\mathbf M)_+ = \mathbf Q\operatorname{diag}\bigl(\max(\lambda_m, 0)\bigr)\mathbf Q^H$ clips finite-sample negative eigenvalues to zero; $\hat{\mathbf R}_{vv}$ estimates quiet ambient noise from all-silent frames, while $\hat{\mathbf R}_{nn,0}^{(c)}$ and trace-loaded $\hat{\mathbf R}_{nn}^{(c)}$ capture all non-target talkers plus ambient noise (aligned with N2 and <a href="05_beamforming.html#sec-5-9">Chapter 5 §5.9</a>), with relative loading $\delta \ge 0$. Omitting $\hat{\mathbf R}_{vv}$ subtraction is justifiable only at very high ambient SNR ($\rho \gg 1$).</p>
 <p>Finally, solve the Souden reference-channel distortionless MVDR weights from <a href="05_beamforming.html#e05-11">Chapter 5 E05-11</a> (unit reference selector $\vec e_r$):</p>
 <p id="eq-15-29" class="equation-anchor">$$\begin{aligned}
-\vec w_k&=\frac{\bigl(\hat{\mathbf R}_{nn}^{(k)}\bigr)^{-1}
-\hat{\mathbf R}_{ss}^{(k)}\vec e_r}
-{\operatorname{tr}\bigl[\bigl(\hat{\mathbf R}_{nn}^{(k)}\bigr)^{-1}
-\hat{\mathbf R}_{ss}^{(k)}\bigr]},\\
-\hat s_{k,r}[t]&=\vec w_k^H\vec x_t,
+\vec w_c&=\frac{\bigl(\hat{\mathbf R}_{nn}^{(c)}\bigr)^{-1}
+\hat{\mathbf R}_{ss}^{(c)}\vec e_r}
+{\operatorname{tr}\bigl[\bigl(\hat{\mathbf R}_{nn}^{(c)}\bigr)^{-1}
+\hat{\mathbf R}_{ss}^{(c)}\bigr]},\\
+\hat s_{c,r}[k,\ell]&=\vec w_c^H\vec x_\ell,
 \end{aligned}\tag{15-29}$$</p>
-<p>and apply this spatial filter $\vec w_k$ back across every frame—including double-talk intervals—to steer nulls onto interferers through the overlap.</p>
-<p>On a double-talk frame with $(\gamma_1, \gamma_2) = (0.85, 0.86)$, raw $\gamma_1$ admits interferer energy at weight $0.85$, whereas Eq. (15-27) cuts the overlap weight over sevenfold to $m_1^{\mathrm{tar}} = 0.85 \times (1 - 0.86) = 0.119$ (full two-mic MVDR check in <a href="#e15-10">E15-10</a>). However, this closed-form frame simplification depends on solo and quiet frames being present: if two speakers overlap $100\%$ of the window ($\sum_t m_{k,t}^{\mathrm{tar}} \approx 0$) or no quiet frames exist to estimate $\hat{\mathbf R}_{vv}$, full TF-bin cACGMM GSS is required.</p>
+<p>and apply this spatial filter $\vec w_c$ back across every frame—including double-talk intervals—to steer nulls onto interferers through the overlap.</p>
+<p>On a double-talk frame with $(\gamma_1, \gamma_2) = (0.85, 0.86)$, raw $\gamma_1$ admits interferer energy at weight $0.85$, whereas Eq. (15-27) cuts the overlap weight over sevenfold to $m_1^{\mathrm{tar}} = 0.85 \times (1 - 0.86) = 0.119$ (full two-mic MVDR check in <a href="#e15-10">E15-10</a>). However, this closed-form frame simplification depends on solo and quiet frames being present: if two speakers overlap $100\%$ of the window ($\sum_\ell m_{c,\ell}^{\mathrm{tar}} \approx 0$) or no quiet frames exist to estimate $\hat{\mathbf R}_{vv}$, full TF-bin cACGMM GSS is required.</p>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-19d7aff4d7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dfc94cae66" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3c4db66544">Worked Example 15-3: Six-Frame Overlapping Meeting—DER Lower Bound, Over-100% Counterexample, and Spatial–Spectral TS-VAD Recovery</h3>
 <p>Consider a six-frame ($T = 6$) two-speaker excerpt with step $\Delta T = 0.5\ \mathrm{s}$ (physical length $3.0\ \mathrm{s}$), matching <code>compute_der_components</code>, <code>single_label_overlap_der_bound</code>, and <code>tsvad_spatial_spectral_posterior</code>.</p>
 <ul>
@@ -1205,7 +1263,7 @@ m_t^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,t}\bigr).
 <li><strong>Reference denominator</strong>: Speaker 1 speaks $2.0\ \mathrm{s}$ and Speaker 2 speaks $1.5\ \mathrm{s}$, so Eq. (15-21) gives $T_{\mathrm{ref}} = 3.5\ \mathrm{s}$—exceeding the $3.0\ \mathrm{s}$ recording by $0.5\ \mathrm{s}$ because of $1.0\ \mathrm{s}$ overlap.</li>
 <li><strong>Hard single-label lower bound</strong>: Frames $t = 2, 3$ each have $N_{\mathrm{ref}}(t) = 2$. By Eq. (15-24), any single-label clusterer misses at least $2$ frames ($1.0\ \mathrm{s}$), fixing $\mathrm{DER}_{\min}^{\mathrm{single}} = 2/7 \approx 28.57\%$. For hypothesis $\mathbf H$ with rows $[1, 1, 1, 0, 1, 0]$ and $[0, 0, 0, 1, 0, 1]$, optimal $\pi^\star = (0, 1)$ adds $0.5\ \mathrm{s}$ false alarm (Frame $5$) and $0.5\ \mathrm{s}$ confusion (Frame $4$), giving $\mathrm{DER} = 4/7 \approx 57.14\%$.</li>
 <li><strong>Legitimate $\mathrm{DER} > 100\%$ case</strong>: Three over-triggered tracks $\mathbf H_{\mathrm{over}}$ with rows $[0, 0, 0, 0, 1, 1]$, $[0, 0, 1, 0, 1, 1]$, and $[1, 1, 0, 0, 1, 1]$ match Ref 1 to Track 3 and Ref 2 to Track 2 ($4$ hits total). Frame-by-frame accounting yields $3$ misses ($1.5\ \mathrm{s}$ on Frames $2, 3$), $5$ false alarms ($2.5\ \mathrm{s}$ on Frames $4, 5$), and $0\ \mathrm{s}$ confusion: total error $4.0\ \mathrm{s} > 3.5\ \mathrm{s}$, giving $\mathrm{DER} = 8/7 \approx 114.29\%$.</li>
-<li><strong>Spatial–spectral TS-VAD recovery and exclusive gating</strong>: Set $\pi_k = 0.5$ (prior log-odds $0$), $\kappa_{\mathrm{sp}} = 3.0, \tau_{\mathrm{sp}} = 0.25$, and $\kappa_{\mathrm{emb}} = 4.0, \tau_{\mathrm{emb}} = 0.45$. At overlap Frame $2$, Speaker 1's voiceprint cosine drops to $c_{1,2}^{\mathrm{emb}} = 0.48$: voiceprint alone yields $\eta = 0.12$ ($\gamma \approx 0.530$), whereas fusing $c_{1,2}^{\mathrm{sp}} = 0.82$ raises $\eta_{1,2} = 1.83$ and $\gamma_{1,2} \approx 0.862$. Speaker 2 ($c_{2,2}^{\mathrm{emb}} = 0.46, c_{2,2}^{\mathrm{sp}} = 0.78$) reaches $\eta_{2,2} = 1.63$ and $\gamma_{2,2} \approx 0.836$, dropping thresholded DER to $0.00\%$. Simultaneously, Eq. (15-27) suppresses the overlap target weight to $m_{1,2}^{\mathrm{tar}} \approx 0.141$ (nonzero yet small) while retaining $m_{1,0}^{\mathrm{tar}} \approx 0.950$ on solo Frame $0$.</li>
+<li><strong>Spatial–spectral TS-VAD recovery and exclusive gating</strong>: Set $\pi_s = 0.5$ (prior log-odds $0$), $\kappa_{\mathrm{sp}} = 3.0, \tau_{\mathrm{sp}} = 0.25$, and $\kappa_{\mathrm{emb}} = 4.0, \tau_{\mathrm{emb}} = 0.45$. At overlap Frame $2$, Speaker 1's voiceprint cosine drops to $c_{1,2}^{\mathrm{emb}} = 0.48$: voiceprint alone yields $\eta = 0.12$ ($\gamma \approx 0.530$), whereas fusing $c_{1,2}^{\mathrm{sp}} = 0.82$ raises $\eta_{1,2} = 1.83$ and $\gamma_{1,2} \approx 0.862$. Speaker 2 ($c_{2,2}^{\mathrm{emb}} = 0.46, c_{2,2}^{\mathrm{sp}} = 0.78$) reaches $\eta_{2,2} = 1.63$ and $\gamma_{2,2} \approx 0.836$, dropping thresholded DER to $0.00\%$. Simultaneously, Eq. (15-27) suppresses the overlap target weight to $m_{1,2}^{\mathrm{tar}} \approx 0.141$ (nonzero yet small) while retaining $m_{1,0}^{\mathrm{tar}} \approx 0.950$ on solo Frame $0$.</li>
 </ol>
 <p><a class="figure-original" tabindex="0" href="../figures_en/fig82_diarization_tsvad_gss.png"><img alt="Figure 82: DER decomposition, spatial-spectral TS-VAD, and GSS masks in a multi-speaker overlapping meeting" src="../figures_en/fig82_diarization_tsvad_gss.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 82 traces this six-frame overlapping meeting from diarization diagnosis to beamformer gating:</p>
@@ -1224,7 +1282,11 @@ m_t^{\mathrm{sil}}&=\prod_{j=1}^{K}\bigl(1-\gamma_{j,t}\bigr).
 <li><strong>Image Signal Processor (ISP) and transport pipeline lag</strong>: Audio reaches the DSP via I2S/TDM in a few milliseconds, whereas CMOS readout, ISP processing, USB/MIPI transport, and face cropping routinely arrive <strong>$\Delta t_{\mathrm{av}} = +60\ \mathrm{ms}$ to $+150\ \mathrm{ms}$</strong> behind simultaneous sound.</li>
 </ol>
 <p>We write both timelines explicitly (matching <code>map_video_to_audio_frames</code>). Audio hop $\ell$ spans $[\ell H_{\mathrm{a}}, (\ell+1)H_{\mathrm{a}})$ with midpoint $t_{\mathrm{a}}[\ell] = (\ell + 0.5)H_{\mathrm{a}}$; video frame $m$ spans $[m T_{\mathrm{v}}, (m+1)T_{\mathrm{v}})$ with exposure midpoint $t_{\mathrm{v}}[m] = (m + 0.5)T_{\mathrm{v}}$.</p>
-<p>Because camera lag delays host arrival to $t_{\mathrm{v}}[m] + \Delta t_{\mathrm{av}}$, an uncompensated streaming pipeline matching arrival timestamps at $t_{\mathrm{a}}[\ell]$ actually reads lip motion from $t_{\mathrm{a}}[\ell] - \Delta t_{\mathrm{av}}$, yielding frame index $m[\ell]$:</p>
+<p>Because camera lag delays host arrival of frame $m$ to $t_{\mathrm{v}}[m] + \Delta t_{\mathrm{av}} = (m + \tfrac{1}{2})T_{\mathrm{v}} + \Delta t_{\mathrm{av}}$, a streaming pipeline deciding at $t_{\mathrm{a}}[\ell]$ can read only frames that have <strong>already arrived</strong>, obeying one causal inequality:</p>
+<p>$$\bigl(m+\tfrac{1}{2}\bigr)T_{\mathrm{v}}+\Delta t_{\mathrm{av}}\le t_{\mathrm{a}}[\ell]
+\;\;\Longleftrightarrow\;\;
+m\le\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}{T_{\mathrm{v}}}-\frac{1}{2}.$$</p>
+<p>Taking the largest integer $m$ gives the $-\frac{1}{2}$ offset inside the floor formula of Eq. (15-30):</p>
 <p id="eq-15-30" class="equation-anchor">$$\begin{gathered}
 t_{\mathrm{a}}[\ell]=\bigl(\ell+0.5\bigr)H_{\mathrm{a}},\\
 m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}
@@ -1241,7 +1303,33 @@ m[\ell]=\left\lfloor\frac{t_{\mathrm{a}}[\ell]-\Delta t_{\mathrm{av}}}
 \sum_{\ell=\ell_0}^{\ell_0+L_{\mathrm{cons}}-1}
 \mathbf{1}\!\Bigl\{m[\ell]\lt 0\ \mathrm{or}\ \bigl(m[\ell]+0.5\bigr)T_{\mathrm{v}}
 \lt t_{\mathrm{onset}}\Bigr\}.\tag{15-31}$$</p>
-<p>Here $\mathbf{1}\{\cdot\}$ is the indicator function. Equation (15-31) estimates clipping under the hard-gate model. In a deployed system, evaluate which visual features have arrived at each audio frame's actual decision time and whether the gate passes that frame. Buffering, analysis-window latency, and audio-only fallback can change the result.</p>
+<p>Here $\mathbf{1}\{\cdot\}$ is the indicator function. In everyday speech, word-initial unvoiced consonants (like initial <code>/p/</code>, <code>/t/</code>, <code>/s/</code>) last roughly $100$–$160\ \mathrm{ms}$: once camera lag reaches $+120$ to $+160\ \mathrm{ms}$, the visual lip gate still reads stale closed-mouth frames across the entire consonant and slices off the start of the word (<a href="#e15-11">E15-11</a>).</p>
+<p><strong>Real-Voice Visual-Lag Clinic (G12 Part 2 — 160 ms Lag Onset Clipping)</strong>: Compare zero-lag dual-state extraction against a $+160\ \mathrm{ms}$ camera-lag gate on the same female onset at $1.50\ \mathrm{s}$:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Real-Voice Clip / Visual Gate State)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic-2" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">Real-Voice Clip</th>
+<th scope="col">Visual Gate State</th>
+<th scope="col">Measured 1.50–1.66 s Onset Energy</th>
+<th scope="col">What to Listen For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Zero-Lag Clean Dual-State TSE</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Zero-Lag Clean Dual-State TSE" src="../assets/real_audio_clinic/audio/g12_tse_silence_floor_clean.wav">Use the WAV link above to download.</audio></td>
+<td>Synchronized lip gate</td>
+<td><strong>$0.00\ \mathrm{dB}$</strong> (reference)</td>
+<td>Crisp word-initial consonant and attack right at $1.50\ \mathrm{s}$</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">160 ms Visual-Lag Gate</a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="160 ms Visual-Lag Gate" src="../assets/real_audio_clinic/audio/g12_av_lag_160ms_clipped.wav">Use the WAV link above to download.</audio></td>
+<td>$+160\ \mathrm{ms}$ camera lag</td>
+<td><strong>$-21.94\ \mathrm{dB}$</strong></td>
+<td>Late gate opening chops off the $1.50$–$1.66\ \mathrm{s}$ initial consonant</td>
+</tr>
+</tbody>
+</table></div>
+<p>Equation (15-31) estimates clipping under the hard-gate model. In a deployed system, evaluate which visual features have arrived at each audio frame's actual decision time and whether the gate passes that frame. Buffering, analysis-window latency, and audio-only fallback can change the result.</p>
 <p>Broadcast playback uses a separate timing definition. For the same event, subtract the sound presentation time from the picture presentation time. Positive values mean sound leads, and negative values mean sound lags. <a href="https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf#page=1">ITU-R BT.1359-1, considering (g) and Note 1</a> reports average detectability limits of about $-125$ and $+45\ \mathrm{ms}$ and average acceptability limits of about $-185$ and $+90\ \mathrm{ms}$. A measured $100\ \mathrm{ms}$ sound lead at playback exceeds the study's average upper acceptability limit. The $\Delta t_{\mathrm{av}}$ in Eq. (15-30) measures internal time from video exposure to availability. Measure playback timing at the presentation endpoint.</p>
 <p>Systems normally calibrate $\Delta t_{\mathrm{av}}$ with a synchronized flash-and-clap test and buffer audio by the same amount; this adds latency and still leaves baseline quantization wait at zero lag. Under tight local budgets (e.g., $15\ \mathrm{ms}$), let audio drive onset transients while visual cues update a slower spatial prior rather than hard-gating high frequencies.</p>
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-68ea4aa72c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3e875cd03a">Visual Confidence Gating and Smooth Audio-Only Fallback Under Lip Occlusion</h3>
@@ -1268,7 +1356,7 @@ M_{\mathrm{fused}}[k,\ell]
 <li><strong>Subplot (c) Smooth confidence-gated fallback under lip occlusion</strong>: Shaded blocks $\ell = 6$–$9$ simulate hand occlusion. Ungated $M_{\mathrm{av}}$ (dashed red) plunges to $0.04$, while gated $M_{\mathrm{fused}}$ (solid blue) tracks $\alpha_\ell$ (dotted purple) smoothly back into the $0.74$–$0.78$ range.</li>
 </ul>
 <span id="sec-29" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-7">15.7 Multi-Party Meeting Transcription Architecture Selection: Cascaded Modular Pipelines vs. End-to-End Joint Modeling</h2>
-<span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ee44f8cb5d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-809d8a859d">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW)</h3>
+<span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ee44f8cb5d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-809d8a859d" data-track-tier="2">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW) [★★ Advanced]</h3>
 <p>As illustrated in Fig. 115(b), far-field meeting transcription follows two main architectural paradigms. The first is a <strong>modular cascaded pipeline</strong> separating diarization, enhancement, and ASR—such as multi-channel TS-VAD $\to$ WPE + GSS beamforming $\to$ single-speaker ASR—widely benchmarked on CHiME-6/7/8 Distant ASR (DASR) and <strong>NOTSOFAR-1</strong> (<a href="https://doi.org/10.21437/Interspeech.2024-1788">Vinnikov et al., Interspeech 2024</a>).</p>
 <p>The second is <strong>end-to-end or conditioned joint recognition</strong>, exemplified by Serialized Output Training (SOT, <a href="https://arxiv.org/abs/2003.12687">Kanda et al., Interspeech 2020</a>) and Diarization-Conditioned Whisper (DiCoW, <a href="https://doi.org/10.1016/j.csl.2025.101841">Polok et al., <em>Computer Speech &amp; Language</em> 2026</a>):</p>
 <ul>
@@ -1276,7 +1364,7 @@ M_{\mathrm{fused}}[k,\ell]
 <li><strong>DiCoW</strong> converts frame-level multi-label diarization into four-state conditioning masks (silence, target solo, target overlap, non-target) injected into pretrained Whisper encoder layers via Frame-Level Diarization-Dependent Transformations (FDDT), decoding each speaker's text directly without waveform synthesis.</li>
 </ul>
 <p>The table below contrasts all three paradigms across six engineering dimensions:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Evaluation Dimension / Cascaded Pipeline (TS-VAD → GSS → ASR))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Evaluation Dimension / Cascaded Pipeline (TS-VAD → GSS → ASR))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Evaluation Dimension</th>
@@ -1326,11 +1414,39 @@ M_{\mathrm{fused}}[k,\ell]
 </table></div>
 <p>Whenever human audio review is required (courtroom records, clinical QA, conferencing mix routing) or a calibrated $4$–$8$-mic array is available, <code>TS-VAD + WPE + GSS + single-speaker ASR</code> exposes inspectable waveforms, activity labels, and error sources separately. For text-only transcripts, compare <code>SOT</code> and <code>DiCoW</code> directly on target hardware for WER, latency, and memory.</p>
 <p>Single-target recognition similarly contrasts <strong>cascaded <code>TSE + ASR</code></strong> against <strong>Target-Speaker ASR (<code>TS-ASR</code>)</strong>. A cascade outputs listenable audio, swaps recognizers independently, and supports front-end SI-SDR evaluation; <code>TS-ASR</code> injects target cues straight into recognition, as in <a href="https://www.isca-archive.org/interspeech_2019/kanda19_interspeech.pdf#page=2">Kanda et al. (Interspeech 2019)</a> using i-vectors with auxiliary interference loss, or <code>DiCoW</code> conditioning Whisper on diarization.</p>
-<p><strong>Multi-speaker WER definitions and the $2M_w$ speaker-swap penalty.</strong> Unified formulations of <code>cpWER</code>, <code>tcpWER</code>, and MeetEval scoring appear in <a href="11_selection-guide.html#sec-11-2">Chapter 11 §11.2, Eq. (11-1)</a> and <a href="11_selection-guide.html#e11-17">E11-17, Eq. (11-20)</a> (see also <a href="08_speech-separation.html#sec-8-6">Chapter 8 §8.6</a>, <a href="10_engineering-practice.html#sec-10-5">Chapter 10 §10.5</a>, and <a href="11_selection-guide.html#sec-11-5-2">Chapter 11 §11.5.2</a> for chunk stitching and acceptance specs).</p>
-<p>When diagnosing transcript errors, distinguish a <strong>fixed speaker mapping</strong> from <strong>global permutation minimization</strong>. Under a fixed mapping with all other alignments unchanged, assigning a correctly recognized $M_w$-word utterance to the wrong track removes $M_w$ words from the true track and inserts $M_w$ words into the wrong track—producing $2M_w$ edits. Because <code>cpWER</code> re-optimizes the session-wide permutation, its net error increase also depends on the remaining words across tracks. For emerging Audio-LLM and full-duplex speech-to-speech front-end requirements, see Direction 9 in <a href="17_appendix-guide.html#sec-17-3">Appendix B §17.3</a>.</p>
+<p><strong>Multi-speaker WER definitions and a 10-word <code>cpWER</code> meeting ledger.</strong> Unified formulations of <code>cpWER</code>, <code>tcpWER</code>, and MeetEval scoring appear in <a href="11_selection-guide.html#sec-11-2">Chapter 11 §11.2, Eq. (11-1)</a> and <a href="11_selection-guide.html#e11-17">E11-17, Eq. (11-20)</a> (see also <a href="08_speech-separation.html#sec-8-6">Chapter 8 §8.6</a>, <a href="10_engineering-practice.html#sec-10-5">Chapter 10 §10.5</a>, and <a href="11_selection-guide.html#sec-11-5-2">Chapter 11 §11.5.2</a>).</p>
+<p>A <strong>10-word meeting ledger</strong> makes both the $2M_w$ double penalty and global permutation boundary concrete: suppose <strong>Speaker A says Utterance 1 ($3$ words) + Utterance 2 ($3$ words)</strong> and <strong>Speaker B says Utterance 3 ($4$ words)</strong>—$10$ reference words total.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Misattribution Case / Hyp Track A)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Misattribution Case</th>
+<th scope="col">Hyp Track A</th>
+<th scope="col">Hyp Track B</th>
+<th scope="col" style="text-align: right;">Fixed Mapping Edits</th>
+<th scope="col" style="text-align: right;">Global Optimal Permutation (<code>cpWER</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Case 1: 100% accurate words, Utterance 2 sent to B</strong></td>
+<td>Utt 1 ($3$ w)</td>
+<td>Utt 2 ($3$ w) + Utt 3 ($4$ w)</td>
+<td style="text-align: right;">$3$ del on A + $3$ ins on B $= 6$</td>
+<td style="text-align: right;">Identity stays optimal: <strong>$6$ edits ($60\%$)</strong></td>
+</tr>
+<tr>
+<td><strong>Case 2: All $6$ words of A dumped into B</strong></td>
+<td>Empty ($0$ w)</td>
+<td>Utt 1 + Utt 2 + Utt 3 ($10$ w)</td>
+<td style="text-align: right;">$6$ del + $6$ ins $= 12$ ($120\%$)</td>
+<td style="text-align: right;">Swap (Hyp B → Ref A, Hyp A → Ref B): $4$ ins + $4$ del = <strong>$8$ edits ($80\%$)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>In Case 1, every single word is recognized verbatim, yet mislabeling one $3$-word utterance incurs $2M_w = 6$ edits (<code>cpWER = 60%</code>). In Case 2, session-wide permutation swaps track identities, tightening $12$ fixed-map edits down to $8$ (<code>80%</code>). Always inspect diarization and ASR errors jointly. For emerging Audio-LLM and full-duplex speech-to-speech front-end requirements, see Direction 9 in <a href="17_appendix-guide.html#sec-17-3">Appendix B §17.3</a>.</p>
 <p><a id="same-meetings-transcript-scoring"></a></p>
 <p><strong>Scoring transcripts from the same meetings.</strong> On NOTSOFAR-1 dev-set-2, BUT/JHU evaluated diarization-guided GSS cascades against FDDT-conditioned Whisper on the exact same real multi-channel meetings (<a href="https://www.isca-archive.org/chime_2024/polok24_chime.pdf#page=4">Polok et al., CHiME 2024, Table 1</a>, equal-weight session-mean tcpWER with a $5\ \mathrm{s}$ collar):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Multichannel system on dev-set-2 / tcpWER)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Multichannel system on dev-set-2 / tcpWER)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Multichannel system on dev-set-2</th>
@@ -1359,7 +1475,7 @@ M_{\mathrm{fused}}[k,\ell]
 <p>In this development-set setup, the GSS cascade beats Large FDDT by 3.6 percentage points (comparing full system configurations with different recognizers and training). The <a href="https://www.isca-archive.org/interspeech_2020/kanda20b_interspeech.pdf#page=3">original SOT experiments (§5.1)</a> evaluate synthetic LibriSpeech mixtures and belong to a separate benchmark.</p>
 <p>Separately, <a href="https://arxiv.org/html/2510.03723v2#S4.T4">Kocour et al. (ICASSP 2026, Table 4)</a> compare two models on the same AMI single-distant-microphone recordings with annotated speaker activity: per-speaker DiCoW achieves 16.3% cpWER, while shared-decoder serialized SA-DiCoW achieves 18.1% cpWER.</p>
 <p><strong>Comparing three paradigms on the same AMI distant excerpts.</strong> Across three two-speaker overlapping excerpts from AMI ES2011a ($48.21\ \mathrm{s}$ total, $150$ reference words, containing $2.60, 0.22, 2.57\ \mathrm{s}$ of overlap), we compare single-mic cropping, two-mic WPE+GSS cascade, single-mic SOT, and single-mic DiCoW v3.3 under unified Whisper English normalization and per-excerpt optimal-permutation cpWER:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Offline system / Insertions / deletions / substitutions)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Offline system / Insertions / deletions / substitutions)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Offline system</th>
@@ -1415,7 +1531,7 @@ M_{\mathrm{fused}}[k,\ell]
 </ol>
 <p>Benchmark comparisons also require one fixed aggregation rule. On 160 single-channel NOTSOFAR-1 eval-small sessions with annotated activity ($235,740$ reference words, $5\ \mathrm{s}$ collar), equal-weight session-mean tcpWER is 20.86%, whereas pooling all $51,532$ edits over total reference words gives 21.86%.</p>
 <blockquote>
-<p><strong>Scope and Reproducibility Note</strong>: The six synthetic distance-bubble WAVs in §15.3 provide controlled verification of spherical curvature and 2-tap causal filtering; full three-tier logs and NumPy kernels are documented in <a href="research/05_exercises_and_audio.html#tse-exercises-audio">Exercises &amp; Audio §18</a>. Full environment dependencies, data slice boundaries, pinned model versions, and scripts for the offline AMI and NOTSOFAR-1 comparisons (<code>ami_meeting_comparison.py</code>, <code>run_ami_sot.py</code>, <code>score_meeting_transcripts.py</code>, and <code>ami_meeting_comparison.json</code>) live in the <a href="research/02_aec_wpe_separation.html#target-extraction-diarization">Separation &amp; Target Extraction Source Guide</a>; offline wall times do not measure streaming time-to-first-word.</p>
+<p><strong>Scope and Reproducibility Note</strong>: The six synthetic distance-bubble WAVs in §15.3 provide controlled verification of spherical curvature and 2-tap causal filtering; full three-tier logs and NumPy kernels are documented in <a href="research/05_exercises_and_audio.html#tse-exercises-audio">Exercises &amp; Audio §18</a>. Full environment dependencies, data slice boundaries, pinned model versions, and evaluation runners for the offline AMI and NOTSOFAR-1 comparisons live in the <a href="research/02_aec_wpe_separation.html#target-extraction-diarization">Separation &amp; Target Extraction Source Guide</a>; offline wall times do not measure streaming time-to-first-word.</p>
 </blockquote>
 <span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7fa80ffb90" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8c82b54f72">Enrolled Voiceprint Drift, Twin Timbre Collisions, and Cold-Start Engineering Countermeasures</h3>
 <p>When deploying Target Speaker Extraction (TSE), avoid mistaking clean studio enrollment scores for unconditional field reliability. Pure voiceprint clues exhibit four classic field degradations and countermeasures:</p>
@@ -1428,7 +1544,7 @@ M_{\mathrm{fused}}[k,\ell]
 <span id="sec-32" class="anchor-alias" aria-hidden="true"></span><span id="sec-17-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-15-8">15.8 Engineering Troubleshooting Checklist and Selection Decision Tree</h2>
 <span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5acf2d16a5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-862fb6941f">Common Field Failure Symptoms, Physical Root Causes, and Diagnostic Steps</h3>
 <p>When deploying conditional extraction, multi-speaker diarization, and audio–visual front-ends into hardware products, use this six-row diagnostic table to pinpoint root causes rapidly:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Field Failure Symptom / High-Probability Physical or Algorithmic Root Cause)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Field Failure Symptom / High-Probability Physical or Algorithmic Root Cause)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Field Failure Symptom</th>
@@ -1470,7 +1586,7 @@ M_{\mathrm{fused}}[k,\ell]
 </tbody>
 </table></div>
 <span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-892777d628" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d335ee9067">Far-Field Target Extraction and Multi-Speaker Front-End Selection Checklist</h3>
-<p>Before locking down a front-end stack at project kickoff, check four design questions in sequence:</p>
+<p>Before locking down a front-end stack at project kickoff, consult the book's unified architecture selection decision tree in <a href="11_selection-guide.html#sec-11-2">Chapter 11 §11.2, Figure 108</a> to position your hardware along the playback-AEC, reverberation-WPE, and low-power/overlap branches, then walk through four Chapter 15 questions in sequence:</p>
 <ol>
 <li><strong>Is the goal "lock onto one person" or "transcribe everyone"?</strong> Personal calls, directional hearing aid pickup, and post-wake commands favor lightweight TSE without global clustering latency; meeting minutes and group interviews require multi-label diarization.</li>
 <li><strong>How different are the wavefront curvatures at the available aperture $D$?</strong> Estimate the broadside curvature scale with Eq. (15-12), check unregularized white-noise gain with Eq. (15-17), and measure target attenuation and interferer leakage after regularization. For a three-microphone array with $D=16\ \mathrm{cm}$, $r_1=0.8\ \mathrm m$, and $c=343\ \mathrm{m/s}$, the $1$ and $3\ \mathrm{kHz}$ curvature scales are about $0.15$ and $0.45\ \mathrm m$. The corresponding $\mathrm{WNG}$ values are about $-24.5$ and $-15.0\ \mathrm{dB}$. Low-frequency sensor noise can be amplified considerably. Consider a larger synchronized aperture or other cues such as bone conduction or a voiceprint.</li>
@@ -1483,7 +1599,7 @@ M_{\mathrm{fused}}[k,\ell]
 .venv/bin/python -m codes.chapters.ch15.chapter15_exercises --exercise E15-02
 </code></pre>
 <p>For staged study, the table below groups all 15 exercises in place into two tiers (all IDs and anchors remain unchanged):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Study Tier / Exercise IDs (Jump In-Page))" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Study Tier / Exercise IDs (Jump In-Page))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Study Tier</th>
@@ -1554,7 +1670,7 @@ M_{\mathrm{fused}}[k,\ell]
 <p>Comparing $N_{\mathrm{ref}}(t) = [1, 1, 2, 2, 1, 0]$ against $N_{\mathrm{hyp}}(t) = [1, 1, 1, 0, 3, 3]$ gives $3$ misses ($1.5\ \mathrm{s}$ on Frames $2, 3$), $5$ false alarms ($2.5\ \mathrm{s}$ on Frames $4, 5$), and $0\ \mathrm{s}$ confusion. Total error is $4.0\ \mathrm{s}$ and $\mathrm{DER} = 8/7 \approx 114.29\%$; clamping at $100\%$ would hide differences between one versus multiple spurious silence tracks.</p>
 <p><span id="e17-11" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e15-09"></a></p>
 <span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f030237235" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aec08aabb1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a724bb1ad5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9f587ac73e">E15-09: TS-VAD Log-Odds Bayesian Fusion of Spatial Phase Difference and Voiceprint Similarity</h3>
-<p><strong>Problem</strong>: With $\pi_k = 0.5$, $\kappa_{\mathrm{sp}} = 3.0, \tau_{\mathrm{sp}} = 0.25$, and $\kappa_{\mathrm{emb}} = 4.0, \tau_{\mathrm{emb}} = 0.45$, Frame $3$ measures spatial/voiceprint cosines $(0.80, 0.47)$ for Speaker 1 and $(0.81, 0.49)$ for Speaker 2. Compute voiceprint-only ($\kappa_{\mathrm{sp}} = 0$) versus joint posteriors, and explain why they can sum above $1$.</p>
+<p><strong>Problem</strong>: With $\pi_s = 0.5$, $\kappa_{\mathrm{sp}} = 3.0, \tau_{\mathrm{sp}} = 0.25$, and $\kappa_{\mathrm{emb}} = 4.0, \tau_{\mathrm{emb}} = 0.45$, Frame $3$ measures spatial/voiceprint cosines $(0.80, 0.47)$ for Speaker 1 and $(0.81, 0.49)$ for Speaker 2. Compute voiceprint-only ($\kappa_{\mathrm{sp}} = 0$) versus joint posteriors, and explain why they can sum above $1$.</p>
 <p><strong>Solution</strong>: Prior log-odds is $0$. Voiceprint alone gives $\eta_1 = 0.08$ ($\gamma_1 \approx 0.520$) and $\eta_2 = 0.16$ ($\gamma_2 \approx 0.540$), near random guessing.</p>
 <p>Adding IPD raises $\eta_1 = 1.73$ ($\gamma_1 \approx 0.849$) and $\eta_2 = 1.84$ ($\gamma_2 \approx 0.863$). The sum $\gamma_1 + \gamma_2 \approx 1.712 > 1$ is the expected number of active speakers given this frame’s observations. With two speakers, a sum above $1$ implies that the model assigns some probability to overlap. The actual activities in the frame remain uncertain.</p>
 <p><span id="e17-12" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e15-10"></a></p>
@@ -1588,7 +1704,7 @@ p_s&=\sigma\bigl(\vec w_{\mathrm{exist}}^\top\vec a_s+b\bigr),\\
 </ol>
 <p><strong>Solution</strong>: (1) Existence log-odds are $+1.0, +1.0, -0.8$, giving $p_1 = p_2 = \sigma(1.0) \approx 0.731059 \ge 0.5$ and $p_3 = \sigma(-0.8) \approx 0.310026 \lt  0.5$, stopping at $\hat S = 2$.</p>
 <p>(2) Total reference frames equal $3 + 2 + 2 = 7$ ($T_{\mathrm{ref}} = 3.5\ \mathrm{s}$, triple overlap at $t = 2$). EEND-EDA stops at $\hat S = 3$ ($p_4 = \sigma(-0.7) \approx 0.331812 \lt  0.5$); $\mathbf A^\top\mathbf E$ equals $+4$ at active cells and $-4$ at inactive cells, achieving $\mathrm{DER}_{\mathrm{EDA}} = 0.00\%$.</p>
-<p>By contrast, any fixed two-slot ($K_{\mathrm{fixed}} = 2$) model matches at most two speakers, incurring at least $2$ error frames ($1.0\ \mathrm{s}$, miss or confusion) and a minimum DER of $2 / 7 \approx 28.57\%$ (<code>eend_enrollment_robustness.py</code>).</p>
+<p>By contrast, any fixed two-slot ($K_{\mathrm{fixed}} = 2$) model matches at most two speakers, incurring at least $2$ error frames ($1.0\ \mathrm{s}$, miss or confusion) and a minimum DER of $2 / 7 \approx 28.57\%$ (verified in the companion attractor and enrollment robustness kernel).</p>
 <p><span id="e17-18" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e15-14"></a></p>
 <span id="sec-49" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6fb2bbba75" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-71d2429e6f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a423afa58c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5ae6582766">E15-14: Enrollment Crosstalk Contamination and Target-Exclusive Gating in Conditional Target Extraction</h3>
 <p><strong>Problem</strong>: Let unit-norm target and interferer embeddings satisfy $\|\vec e_1\|_2 = \|\vec e_2\|_2 = 1$ with cosine $\rho_{12} = \vec e_1^\top\vec e_2 \in (-1, 1)$. Blending proportion $\alpha > 0$ of interferer crosstalk and normalizing produces:</p>
@@ -1629,7 +1745,7 @@ w_v(c_v)&=\operatorname{clip}\!\left(
 <p>Switching A to B yields a $34.69\ \mathrm{dB}$ contrast swing, whereas pure additive bias gives $+6.44\ \mathrm{dB}$ vs. $+6.94\ \mathrm{dB}$ ($-0.49\ \mathrm{dB}$ shift) without flipping dominance.</p>
 <p>At $10\vec h$, FiLM preserves a $34.97\ \mathrm{dB}$ swing (near the scale-invariant limit $40\log_{10}(1.5/0.2) \approx 35.00\ \mathrm{dB}$), whereas additive bias shrinks to $-0.04\ \mathrm{dB}$, demonstrating why multiplicative scaling $\vec\gamma$ is essential.</p>
 <p>(2) Single-modality posteriors are $p_A = \sigma(2.0) \approx 0.880797$ and $p_V = \sigma(-4.0) \approx 0.017986$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Gating Regime / Visual Confidence)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Gating Regime / Visual Confidence)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Gating Regime</th>
@@ -1723,13 +1839,25 @@ w_v(c_v)&=\operatorname{clip}\!\left(
 </ul>
 <hr />
 <blockquote>
-<p>📄 Page Info: 6 figures | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 8 figures (also references Chapter 11, Figure 108) | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="14_spatial-wearable-arrays.html">← Previous Chapter</a></span><span><a href="16_appendix-symbols-math.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
-</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-15-1">15.1 From Blind Separation to Clue-Driven Extraction: What Do We Actually Know About the Target?</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-580302c818">Slot Ambiguity in Blind Separation and the Paradigm Shift to Conditional Extraction</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3a977772a6">Physical Modalities of Five Target Clues and Summary of Abbreviations</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-2">15.2 Conditional Feature Modulation and Singular Losses When the Target Is Absent</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-aacbff7f1f">Injecting Clue Vectors into the Feature Backbone: FiLM Affine Modulation and Cross-Attention</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-4dd20d353d">Speaker Embedding Backbones (x-vector / ECAPA-TDNN / WavLM) and Spatial Angle-Feature Conditioning [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-95c6e78a05">Why Standard SI-SDR Suffers a 0/0 Singularity When the Target Is Silent</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8b42a49427">Dual-State Energy-Floor Loss and Single-Speaker Over-Splitting Bypass Protection</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2c76d5fe22">Worked Example 15-1: Hand Calculation of FiLM Modulation, Silent-Segment Singularity, and Dual-State Loss</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-3">15.3 When Far-Field Angles Fail: Near-Field Spherical Waves and Acoustic Distance Bubbles</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3079b734fe">Spherical-Wave Steering Vectors and the Fresnel Near-Field Range Criterion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f62c53a4d4">Co-Directional Far-Field Nulling: Closed-Form Second-Order Spatial Difference Solution for a Three-Mic Distance Bubble</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-24fc4c8b3d">Aperture Shrinkage and White Noise Gain Collapse: Physical Red Lines for Miniature Wearable Arrays [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-2f6b58e5b8">Worked Example 15-2: Distance-Bubble Calculation Comparing a 10 cm Desktop ULA Against a 2 cm Miniature ULA</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-09a1dedd88">Two-Tap Causal Real FIR Realization and Synthetic Audio Verification [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-4">15.4 Speaker Diarization Metrics and the Overlap Blind Spot of Hard Single-Label Clustering</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3a830a196e">Three-Component Decomposition of Diarization Error Rate (DER) and Optimal Permutation Matching</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-ebe301a53d">Proof of the Lower Error Bound for Hard Single-Label Clustering on Overlapped Speech Frames [★★ Advanced]</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-5">15.5 Multi-Channel Target-Speaker Voice Activity Detection (TS-VAD) and the GSS Closed Loop</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-f5d58419bb">Log-Odds Bayesian Fusion of Spatial Phase Difference and Voiceprint Similarity</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-0c9a7f841f">From TS-VAD Soft Posteriors to Guided Source Separation (GSS) and MVDR Covariance Gating [★★★ Specialized]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3c4db66544">Worked Example 15-3: Six-Frame Overlapping Meeting—DER Lower Bound, Over-100% Counterexample, and Spatial–Spectral TS-VAD Recovery</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-6">15.6 Far-Field Audio–Visual Multimodal Front-Ends: Heterogeneous Frame Rates, Pipeline Lag, and Lip Occlusion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-22e977091d">Physical Timeline Mapping Between Audio STFT Frames and Video Exposure Frames</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-a977b615a8">Word-Initial Plosive and Fricative Clipping Induced by Positive Camera Lag</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-3e875cd03a">Visual Confidence Gating and Smooth Audio-Only Fallback Under Lip Occlusion</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-6792ad18fb">Worked Example 15-4: Heterogeneous Frame Alignment, +120 ms Lag Onset Clipping, and Occlusion Gating Check</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-7">15.7 Multi-Party Meeting Transcription Architecture Selection: Cascaded Modular Pipelines vs. End-to-End Joint Modeling</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-809d8a859d">Cascaded Pipelines (Diarization → GSS → ASR) vs. Joint Architectures (SOT / DiCoW) [★★ Advanced]</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-8c82b54f72">Enrolled Voiceprint Drift, Twin Timbre Collisions, and Cold-Start Engineering Countermeasures</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-8">15.8 Engineering Troubleshooting Checklist and Selection Decision Tree</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-862fb6941f">Common Field Failure Symptoms, Physical Root Causes, and Diagnostic Steps</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-d335ee9067">Far-Field Target Extraction and Multi-Speaker Front-End Selection Checklist</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-9">15.9 Chapter Exercises (E15-01–E15-15)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-15-10">15.10 Primary References and Further Reading</a></li><li class="toc-right-item is-h3"><a class="toc-right-link" href="#sec-u-b2fbb95b86">Core Literature on Conditional Extraction, Near-Field Bubbles, Multi-Speaker Diarization, and Audio–Visual Front-Ends</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["e15-01","e15-01"],["e15-02","e15-02"],["e15-03","e15-03"],["e15-04","e15-04"],["e15-05","e15-05"],["e15-06","e15-06"],["e15-07","e15-07"],["e15-08","e15-08"],["e15-09","e15-09"],["e15-10","e15-10"],["e15-11","e15-11"],["e15-12","e15-12"],["e15-13","e15-13"],["e15-14","e15-14"],["e15-15","e15-15"],["eq-15-1","eq-15-1"],["eq-15-10","eq-15-10"],["eq-15-11","eq-15-11"],["eq-15-12","eq-15-12"],["eq-15-13","eq-15-13"],["eq-15-14","eq-15-14"],["eq-15-15","eq-15-15"],["eq-15-16","eq-15-16"],["eq-15-17","eq-15-17"],["eq-15-18","eq-15-18"],["eq-15-19","eq-15-19"],["eq-15-2","eq-15-2"],["eq-15-20","eq-15-20"],["eq-15-21","eq-15-21"],["eq-15-22","eq-15-22"],["eq-15-23","eq-15-23"],["eq-15-24","eq-15-24"],["eq-15-25","eq-15-25"],["eq-15-26","eq-15-26"],["eq-15-27","eq-15-27"],["eq-15-28","eq-15-28"],["eq-15-29","eq-15-29"],["eq-15-3","eq-15-3"],["eq-15-30","eq-15-30"],["eq-15-31","eq-15-31"],["eq-15-32","eq-15-32"],["eq-15-33","eq-15-33"],["eq-15-34","eq-15-34"],["eq-15-4","eq-15-4"],["eq-15-5","eq-15-5"],["eq-15-6","eq-15-6"],["eq-15-7","eq-15-7"],["eq-15-8","eq-15-8"],["eq-15-9","eq-15-9"],["same-meetings-transcript-scoring","same-meetings-transcript-scoring"],["sec-15-1","sec-15-1"],["sec-15-10","sec-15-10"],["sec-15-2","sec-15-2"],["sec-15-3","sec-15-3"],["sec-15-4","sec-15-4"],["sec-15-5","sec-15-5"],["sec-15-6","sec-15-6"],["sec-15-7","sec-15-7"],["sec-15-8","sec-15-8"],["sec-15-9","sec-15-9"],["sec-u-09a1dedd88","sec-u-481dce5595"],["sec-u-0c9a7f841f","sec-u-270f5eb9e1"],["sec-u-0cf3c382d5","sec-u-ad12f37af4"],["sec-u-21df321980","sec-u-81ff5862ba"],["sec-u-22e977091d","sec-u-b3e45357d1"],["sec-u-23c739cb35","sec-u-3f00ade651"],["sec-u-24fc4c8b3d","sec-u-4b408b843f"],["sec-u-2c76d5fe22","sec-u-5f567be7d9"],["sec-u-2f6b58e5b8","sec-u-180e9089b7"],["sec-u-3079b734fe","sec-u-cf90d8feb2"],["sec-u-3a830a196e","sec-u-77e8cbf1cd"],["sec-u-3a977772a6","sec-u-fa145bc099"],["sec-u-3c4db66544","sec-u-dfc94cae66"],["sec-u-3e72cd5bb2","sec-u-75f51bf541"],["sec-u-3e875cd03a","sec-u-68ea4aa72c"],["sec-u-4dd20d353d","sec-u-02e2b885c5"],["sec-u-531ee81e02","sec-u-3e004b09fa"],["sec-u-580302c818","sec-u-52a7cf595d"],["sec-u-5ae6582766","sec-u-a423afa58c"],["sec-u-6792ad18fb","sec-u-c419fd5563"],["sec-u-80429e05c6","sec-u-7fc253decf"],["sec-u-809d8a859d","sec-u-ee44f8cb5d"],["sec-u-862fb6941f","sec-u-5acf2d16a5"],["sec-u-8b42a49427","sec-u-c76ceca126"],["sec-u-8b7417b2cc","sec-u-555b43ef15"],["sec-u-8c82b54f72","sec-u-7fa80ffb90"],["sec-u-95c6e78a05","sec-u-b26d6b0c7c"],["sec-u-95caf9f1c2","sec-u-c8721eee93"],["sec-u-98a40c419d","sec-u-2d3d839fde"],["sec-u-9f587ac73e","sec-u-a724bb1ad5"],["sec-u-a977b615a8","sec-u-91b77e41ec"],["sec-u-aacbff7f1f","sec-u-be111e8337"],["sec-u-b2fbb95b86","sec-u-e6aa774c20"],["sec-u-cbad01f421","sec-u-9e65f470a2"],["sec-u-ce9bad1bd5","sec-u-783c26cf8e"],["sec-u-d335ee9067","sec-u-892777d628"],["sec-u-dae5b51e65","sec-u-a6a7f14956"],["sec-u-dcc74947aa","sec-u-5cd392eb9e"],["sec-u-dd06402fa0","sec-u-7492136e0e"],["sec-u-ebe301a53d","sec-u-a63554ae0a"],["sec-u-f5d58419bb","sec-u-021bf8ae7d"],["sec-u-f62c53a4d4","sec-u-a3bf70b816"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -1936,4 +2064,9 @@ w_v(c_v)&=\operatorname{clip}\!\left(
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_en.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

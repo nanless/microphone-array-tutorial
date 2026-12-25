@@ -1,0 +1,414 @@
+/* Microphone Array Signal Processing — Cmd+K Global Full-Site Search
+ * Loads search_index_{zh,en}.js on demand (CORS-free over file:// and http://).
+ * Supports 7 category filter pills, multi-token weighted scoring, keyboard navigation,
+ * cross-page research/ path normalization, and auto-expanding folded sections on hit.
+ */
+(function () {
+  "use strict";
+
+  var CATS = ["all", "sec", "eq", "term", "fig", "aud", "ex"];
+  var backdrop = null;
+  var inputEl = null;
+  var pillsWrap = null;
+  var listEl = null;
+  var countEl = null;
+  var activeCat = "all";
+  var currentResults = [];
+  var selectedIdx = 0;
+  var indexData = null;
+  var indexLoading = false;
+  var indexError = false;
+  var prevFocus = null;
+
+  function site() {
+    return window.MaspSite || {
+      lang: /^en/i.test(document.documentElement.lang || "") ? "en" : "zh",
+      isResearch: /\/research\//i.test(location.pathname),
+      assetBase: /\/research\//i.test(location.pathname) ? "../assets/" : "assets/",
+      t: function (k) { return k; },
+      resolveSiteHref: function (u) { return u; },
+      ensureVisibleForTarget: function () {},
+      loadScriptOnce: function (src) {
+        return new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+    };
+  }
+
+  function escHtml(s) {
+    return window.MaspSafe ? window.MaspSafe.escHtml(s) : String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function highlightMatches(text, tokens) {
+    var safe = escHtml(text);
+    if (!tokens.length) return safe;
+    var escapedTokens = tokens
+      .filter(function (tk) { return tk.length > 0; })
+      .map(function (tk) { return tk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    if (!escapedTokens.length) return safe;
+    var re = new RegExp("(" + escapedTokens.join("|") + ")", "gi");
+    return safe.replace(re, "<mark>$1</mark>");
+  }
+
+  function ensureModal() {
+    if (backdrop) return backdrop;
+    var S = site();
+    backdrop = document.createElement("div");
+    backdrop.className = "masp-search-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", S.t("search.open"));
+
+    var modal = document.createElement("div");
+    modal.className = "masp-search-modal";
+
+    var head = document.createElement("div");
+    head.className = "masp-search-head";
+    inputEl = document.createElement("input");
+    inputEl.type = "search";
+    inputEl.className = "masp-search-input";
+    inputEl.placeholder = S.t("search.placeholder");
+    inputEl.setAttribute("autocomplete", "off");
+    inputEl.setAttribute("spellcheck", "false");
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "masp-search-close";
+    closeBtn.textContent = "Esc";
+    closeBtn.addEventListener("click", closeModal);
+    head.appendChild(inputEl);
+    head.appendChild(closeBtn);
+
+    pillsWrap = document.createElement("div");
+    pillsWrap.className = "masp-search-pills";
+    pillsWrap.setAttribute("role", "tablist");
+    for (var i = 0; i < CATS.length; i++) {
+      var cat = CATS[i];
+      var pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "masp-pill" + (cat === activeCat ? " is-active" : "");
+      pill.dataset.cat = cat;
+      pill.setAttribute("role", "tab");
+      pill.setAttribute("aria-selected", String(cat === activeCat));
+      pill.innerHTML = escHtml(S.t("search.cat." + cat)) + '<span class="masp-pill-cnt"></span>';
+      (function (c) {
+        pill.addEventListener("click", function () {
+          activeCat = c;
+          selectedIdx = 0;
+          updatePills();
+          runSearch();
+          inputEl.focus();
+        });
+      })(cat);
+      pillsWrap.appendChild(pill);
+    }
+
+    listEl = document.createElement("div");
+    listEl.className = "masp-search-list";
+    listEl.setAttribute("role", "listbox");
+
+    var foot = document.createElement("div");
+    foot.className = "masp-search-foot";
+    countEl = document.createElement("span");
+    var hintEl = document.createElement("span");
+    hintEl.textContent = S.t("search.hint");
+    foot.appendChild(countEl);
+    foot.appendChild(hintEl);
+
+    modal.appendChild(head);
+    modal.appendChild(pillsWrap);
+    modal.appendChild(listEl);
+    modal.appendChild(foot);
+    backdrop.appendChild(modal);
+
+    backdrop.addEventListener("click", function (ev) {
+      if (ev.target === backdrop) closeModal();
+    });
+
+    inputEl.addEventListener("input", function () {
+      selectedIdx = 0;
+      runSearch();
+    });
+
+    inputEl.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (currentResults.length) {
+          selectedIdx = (selectedIdx + 1) % currentResults.length;
+          syncSelection();
+        }
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (currentResults.length) {
+          selectedIdx = (selectedIdx - 1 + currentResults.length) % currentResults.length;
+          syncSelection();
+        }
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (currentResults[selectedIdx]) {
+          navigateToItem(currentResults[selectedIdx].item);
+        }
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeModal();
+      }
+    });
+
+    document.body.appendChild(backdrop);
+    return backdrop;
+  }
+
+  function updatePills(catCounts) {
+    if (!pillsWrap) return;
+    var btns = pillsWrap.querySelectorAll(".masp-pill");
+    for (var i = 0; i < btns.length; i++) {
+      var cat = btns[i].dataset.cat;
+      var active = cat === activeCat;
+      btns[i].classList.toggle("is-active", active);
+      btns[i].setAttribute("aria-selected", String(active));
+      var cntEl = btns[i].querySelector(".masp-pill-cnt");
+      if (cntEl) {
+        if (catCounts && typeof catCounts[cat] === "number") {
+          cntEl.textContent = " " + catCounts[cat];
+        } else {
+          cntEl.textContent = "";
+        }
+      }
+    }
+  }
+
+  function ensureIndexLoaded() {
+    var S = site();
+    if (window.__MASP_SEARCH_INDEX__ && Array.isArray(window.__MASP_SEARCH_INDEX__.items)) {
+      indexData = window.__MASP_SEARCH_INDEX__;
+      return Promise.resolve(indexData);
+    }
+    if (indexLoading) {
+      return new Promise(function (resolve) {
+        setTimeout(function () { resolve(indexData); }, 250);
+      });
+    }
+    indexLoading = true;
+    indexError = false;
+    var fname = S.lang === "en" ? "search_index_en.js" : "search_index_zh.js";
+    return S.loadScriptOnce(S.assetBase + fname)
+      .then(function () {
+        indexLoading = false;
+        indexData = window.__MASP_SEARCH_INDEX__ || { items: [] };
+        return indexData;
+      })
+      .catch(function () {
+        indexLoading = false;
+        indexError = true;
+        return null;
+      });
+  }
+
+  function scoreItem(item, tokens, rawLower) {
+    var title = (item.title || "").toLowerCase();
+    var sub = (item.sub || "").toLowerCase();
+    var kw = (item.kw || "").toLowerCase();
+    var id = (item.id || "").toLowerCase();
+    var ch = (item.ch || "").toLowerCase();
+
+    var total = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i];
+      var s = 0;
+      if (id === tk || id === "eq-" + tk || id === "e" + tk) s += 160;
+      else if (id.indexOf(tk) !== -1) s += 75;
+      if (title === tk) s += 140;
+      else if (title.indexOf(tk) === 0) s += 95;
+      else if (title.indexOf(tk) !== -1) s += 65;
+      if (kw.indexOf(tk) !== -1) s += 45;
+      if (sub.indexOf(tk) !== -1) s += 26;
+      if (ch.indexOf(tk) !== -1) s += 12;
+      if (s === 0) return 0; // Require every token to match somewhere
+      total += s;
+    }
+    if (rawLower.length >= 2 && title.indexOf(rawLower) !== -1) total += 40;
+    // Slight preference for sections, terms, equations, exercises
+    if (item.t === "term") total += 8;
+    else if (item.t === "sec") total += 6;
+    else if (item.t === "eq" || item.t === "ex") total += 5;
+    return total;
+  }
+
+  function runSearch() {
+    var S = site();
+    if (!listEl) return;
+    if (indexLoading) {
+      listEl.innerHTML = '<div class="masp-search-empty">' + escHtml(S.t("search.loading")) + "</div>";
+      countEl.textContent = "";
+      return;
+    }
+    if (indexError || !indexData || !Array.isArray(indexData.items)) {
+      listEl.innerHTML = '<div class="masp-search-empty">' + escHtml(S.t("search.error")) + "</div>";
+      countEl.textContent = "";
+      return;
+    }
+
+    var raw = (inputEl.value || "").trim();
+    if (!raw) {
+      currentResults = [];
+      updatePills(null);
+      listEl.innerHTML = '<div class="masp-search-empty">' + escHtml(S.t("search.empty")) + "</div>";
+      countEl.textContent = S.t("search.count", { n: indexData.items.length });
+      return;
+    }
+
+    var rawLower = raw.toLowerCase();
+    var tokens = rawLower.split(/\s+/).filter(Boolean);
+    var catCounts = { all: 0, sec: 0, eq: 0, term: 0, fig: 0, aud: 0, ex: 0 };
+    var scored = [];
+
+    var allItems = indexData.items;
+    for (var i = 0; i < allItems.length; i++) {
+      var it = allItems[i];
+      var sc = scoreItem(it, tokens, rawLower);
+      if (sc > 0) {
+        catCounts.all++;
+        if (Object.prototype.hasOwnProperty.call(catCounts, it.t)) catCounts[it.t]++;
+        if (activeCat === "all" || it.t === activeCat) {
+          scored.push({ item: it, score: sc });
+        }
+      }
+    }
+
+    scored.sort(function (a, b) {
+      return b.score - a.score || (a.item.title || "").localeCompare(b.item.title || "");
+    });
+    updatePills(catCounts);
+    var totalMatched = scored.length;
+    currentResults = scored.slice(0, 60);
+    if (selectedIdx >= currentResults.length) selectedIdx = 0;
+
+    if (!currentResults.length) {
+      listEl.innerHTML = '<div class="masp-search-empty">' + escHtml(S.t("search.no_results", { query: raw })) + "</div>";
+      countEl.textContent = S.t("search.count", { n: 0 });
+      return;
+    }
+
+    countEl.textContent = S.t("search.count", { n: totalMatched });
+    var frag = document.createDocumentFragment();
+    for (var j = 0; j < currentResults.length; j++) {
+      var entry = currentResults[j].item;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "masp-search-item" + (j === selectedIdx ? " is-selected" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(j === selectedIdx));
+      var catLabel = S.t("search.cat." + entry.t);
+      btn.innerHTML =
+        '<div class="masp-search-row">' +
+          '<span class="masp-search-title">' + highlightMatches(entry.title || "", tokens) + "</span>" +
+          '<span class="masp-search-badge is-' + escHtml(entry.t) + '">' + escHtml(catLabel) + "</span>" +
+        "</div>" +
+        (entry.sub ? '<div class="masp-search-sub">' + highlightMatches(entry.sub, tokens) + "</div>" : "") +
+        '<div class="masp-search-meta">' + escHtml(entry.ch || entry.url) + "</div>";
+      (function (targetItem, idx) {
+        btn.addEventListener("mouseenter", function () {
+          selectedIdx = idx;
+          syncSelection(false);
+        });
+        btn.addEventListener("click", function () {
+          navigateToItem(targetItem);
+        });
+      })(entry, j);
+      frag.appendChild(btn);
+    }
+    listEl.innerHTML = "";
+    listEl.appendChild(frag);
+  }
+
+  function syncSelection(scrollIntoView) {
+    if (!listEl) return;
+    var items = listEl.querySelectorAll(".masp-search-item");
+    for (var i = 0; i < items.length; i++) {
+      var sel = i === selectedIdx;
+      items[i].classList.toggle("is-selected", sel);
+      items[i].setAttribute("aria-selected", String(sel));
+      if (sel && scrollIntoView !== false) {
+        items[i].scrollIntoView({ block: "nearest" });
+      }
+    }
+  }
+
+  function navigateToItem(item) {
+    var S = site();
+    var targetHref = S.resolveSiteHref(item.url);
+    var resolved;
+    try {
+      resolved = new URL(targetHref, location.href);
+    } catch (_) {
+      closeModal();
+      location.href = targetHref;
+      return;
+    }
+
+    var samePage = resolved.pathname === location.pathname;
+    closeModal();
+    if (samePage && resolved.hash) {
+      var rawFrag = resolved.hash.slice(1);
+      var frag = rawFrag;
+      try { frag = decodeURIComponent(rawFrag); } catch (_) {}
+      var el = document.getElementById(frag) || document.getElementsByName(frag)[0];
+      if (el) {
+        S.ensureVisibleForTarget(el);
+        try { history.pushState(null, "", "#" + rawFrag); } catch (_) { location.hash = rawFrag; }
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    location.href = targetHref;
+  }
+
+  function openModal() {
+    prevFocus = document.activeElement;
+    ensureModal();
+    backdrop.classList.add("is-open");
+    inputEl.focus();
+    inputEl.select();
+    runSearch();
+    ensureIndexLoaded().then(function () {
+      runSearch();
+    });
+  }
+
+  function closeModal() {
+    if (!backdrop) return;
+    backdrop.classList.remove("is-open");
+    if (prevFocus && typeof prevFocus.focus === "function") {
+      try { prevFocus.focus(); } catch (_) {}
+    }
+  }
+
+  // Global keyboard shortcuts & custom event hook
+  window.addEventListener("keydown", function (ev) {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      if (backdrop && backdrop.classList.contains("is-open")) {
+        inputEl.focus();
+        inputEl.select();
+      } else {
+        openModal();
+      }
+    } else if (ev.key === "Escape" && backdrop && backdrop.classList.contains("is-open")) {
+      ev.preventDefault();
+      closeModal();
+    }
+  });
+
+  window.addEventListener("masp:open-search", openModal);
+
+  window.MaspSearch = {
+    open: openModal,
+    close: closeModal
+  };
+})();

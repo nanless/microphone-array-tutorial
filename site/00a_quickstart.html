@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh" data-page-id="00a_quickstart" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>入门前哨 · 15 分钟动手上手 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="b540903d79c6"><style>
+<meta name="source-digest" content="3b06cb68bb28"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -47,9 +47,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -72,7 +75,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -86,13 +88,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -149,7 +152,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -190,18 +193,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -236,7 +240,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -274,6 +278,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -308,12 +317,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 入门前哨 · 15 分钟动手上手</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html" data-lang-peer="../site_en/00a_quickstart.html" lang="en" hreflang="en">English</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="zh" data-page-id="00a_quickstart" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 入门前哨 · 15 分钟动手上手</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="全站检索"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>检索</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="阅读轨道"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">精读</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">标准</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">完整</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="防撞速查"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>防撞</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/00a_quickstart.html" data-lang-peer="../site_en/00a_quickstart.html" lang="en" hreflang="en">English</a></div></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap cur" aria-current="page">入门前哨 · 15 分钟动手上手</div>
 <ul>
@@ -343,7 +351,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <div class="chap"><a href="17_appendix-guide.html">第 17 章 · 附录 B：路径地图与练习</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">第 18 章 · 附录 C：进阶数学工具箱</a></div>
 <div class="chap"><a href="research/index.html">源码研究</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">当前离线：公式显示为源码，正文讲解不受影响。</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录"><ul>
 <li><a href="00a_quickstart.html#sec-u-cc420cc624">入门前哨：15 分钟动手上手与学习路线指南</a></li>
 <li><a href="00a_quickstart.html#sec-u-8296f2f2c0">1. 零安装体验与 5 分钟本地环境配置</a></li>
@@ -356,18 +364,123 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-cc420cc624">入门前哨：15 分钟动手上手与学习路线指南</h1>
-<p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学基础前，不妨先花 15 分钟亲手跑一次阵列实验。初学者读多麦克风教材时最容易受挫，往往不是因为公式太难，而是在还没听见效果、也没跑通一行代码前，就先被成片的复数矩阵劝退了。</p>
-<p>本篇专为本科生、研一新生与刚切入音频前端的工程师编写，不堆砌定理推导，只帮你办妥四件轻松的小事：零安装听懂四麦如何选方向、5 分钟搭好本地纯 NumPy 环境、用一段代码跑通两麦定位与降噪，并选定一条贴合自己时间预算的学习路线。</p>
+<p>读完<a href="index.html">全书导读</a>后，不必急着翻开第 0 章的数学推导。初学者读麦克风阵列教材容易受挫，往往不是因为公式太难，而是在还没听过真实对比、也没跑通第一个实验前，就先遇到成片的复数矩阵。</p>
+<p>本篇面向本科生、研一新生与刚接触音频前端的工程师，不堆砌推导，只帮你完成四件具体的起步任务：零安装试听真实录音与浏览器交互实验、5 分钟搭好本地纯 NumPy 环境、用一条命令跑通两麦定位与降噪并看懂三类基本图形，再按时间预算选定后续学习路线。</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8296f2f2c0">1. 零安装体验与 5 分钟本地环境配置</h2>
-<p>打开命令行之前，先花 3 分钟体验仓库自带的零安装浏览器互动实验室。它完全在本地网页里实时合成四麦信号，不需要配置 Python，也无需申请麦克风权限。可以<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">在线运行四麦实验室</a>。下载仓库后也可离线打开 <a href="../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a>，操作步骤见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">实验说明</a>。</p>
-<p>进入页面后，顺着下面两步边听边看采样点对齐动画，就能先摸清阵列处理的物理脉络：</p>
+<p>打开终端前，先花 3 分钟用耳朵感受“多麦克风为什么比单麦克风更有效”。仓库自带 6 套零安装浏览器交互实验室，全部在网页内实时运算，无需配置 Python，也无需申请麦克风权限。建议从<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">在线四麦实验室</a>起步（本地仓库离线打开 <a href="../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a>，操作步骤见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README.md">实验说明</a>），顺着下面两步边听边看采样点对齐动画：</p>
 <ol>
-<li><strong>听出方向选择</strong>：先听单支麦 <code>M1</code> 的原始拾音，再依次切换“对准左边 A”与“对准右边 B”。左边是持续的 <code>1000 / 3000 Hz</code> 乐音，右边是成对的 <code>3000 / 5000 Hz</code> 敲击音。对准 A 时，补齐到达时间差再取平均，实验中 B 的敲击音保留不到单麦功率的 <code>0.01%</code>。</li>
-<li><strong>发现低频物理边界</strong>：保持对准左边 A 不动，勾选“把右边 B 换成 <code>250 Hz</code> 低音”。麦克风位置和补偿时差一点没变，但右边低音又大声漏了出来，仍残留约 <code>82.1%</code> 的单麦功率。因为 <code>250 Hz</code> 波长太长，四麦总时差还不到五分之一个周期——这正是<a href="05_beamforming.html">第 5 章</a>引入超指向与自适应波束的物理起点。</li>
+<li><strong>听出方向选择</strong>：先听单支麦 <code>M1</code> 的原始拾音，再切换“对准左边 A”与“对准右边 B”。左边是持续的 <code>1000 / 3000 Hz</code> 乐音，右边是成对的 <code>3000 / 5000 Hz</code> 敲击音。对准 A 时，补齐到达时间差再取平均，实验中 B 的敲击音残余功率不到单麦的 <code>0.01%</code>。</li>
+<li><strong>发现低频物理边界</strong>：保持对准左边 A 不动，勾选“把右边 B 换成 <code>250 Hz</code> 低音”。麦克风位置和补偿时差都没变，但右边低音又大声漏了出来，仍残留约 <code>82.1%</code> 的单麦功率。因为 <code>250 Hz</code> 波长太长，四麦总时差还不到五分之一个周期——这正是<a href="05_beamforming.html">第 5 章</a>引入超指向与自适应波束的物理起点。</li>
 </ol>
-<p>把仓库拉到本地后，只需认清下面 5 个核心目录，就能顺畅定位正文、代码与插图：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（仓库目录 / 里面放了什么）" aria-description="可横向滚动"><table>
+<p>听完四麦对齐后，顺手打开<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html">在线 DOA 定位与空间谱沙盒</a>（本地 <a href="../assets/readme/lab/doa-lab.html"><code>doa-lab.html</code></a>），拖动声源方位滑块，观察两麦时差与空间谱主峰如何同步移动。随着阅读深入，你还可以随时打开其余 4 套专题交互实验室，全套 6 个实验室均支持在线直达与本地离线运行：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（浏览器交互实验室 / 在线直达与本地文件）" aria-description="可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">浏览器交互实验室</th>
+<th scope="col">在线直达与本地文件</th>
+<th scope="col">亲手体验的核心现象（对应章节）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四麦波束形成实验室</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">在线打开</a> ｜ <a href="../assets/readme/lab/array-lab.html"><code>array-lab.html</code></a></td>
+<td>时延对齐、方向选择与低频物理边界（<a href="05_beamforming.html">第 1、5 章</a>）</td>
+</tr>
+<tr>
+<td>DOA 声源定位沙盒</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html">在线打开</a> ｜ <a href="../assets/readme/lab/doa-lab.html"><code>doa-lab.html</code></a></td>
+<td>到达时差搜峰、空间谱主瓣宽度与前后镜像（<a href="04_doa-estimation.html">第 4 章</a>）</td>
+</tr>
+<tr>
+<td>声学回声消除实验室</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html">在线打开</a> ｜ <a href="../assets/readme/lab/aec-lab.html"><code>aec-lab.html</code></a></td>
+<td>远端播放回声收敛与双讲权重冻结（<a href="06_aec.html">第 6 章</a>）</td>
+</tr>
+<tr>
+<td>WPE 盲去混响实验室</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html">在线打开</a> ｜ <a href="../assets/readme/lab/wpe-lab.html"><code>wpe-lab.html</code></a></td>
+<td>保留早期直达声、削弱房间晚期混响拖尾（<a href="07_wpe-dereverberation.html">第 7 章</a>）</td>
+</tr>
+<tr>
+<td>多目标声源追踪沙盒</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html">在线打开</a> ｜ <a href="../assets/readme/lab/tracking-lab.html"><code>tracking-lab.html</code></a></td>
+<td>含噪角度观测平滑与多人移动轨迹维持（<a href="09_source-tracking.html">第 9 章</a>）</td>
+</tr>
+<tr>
+<td>端到端语音前端管线</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html">在线打开</a> ｜ <a href="../assets/readme/lab/pipeline-lab.html"><code>pipeline-lab.html</code></a></td>
+<td>串联回声消除、去混响、定位与波束形成（<a href="10_engineering-practice.html">第 10 章</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>合成音频适合孤立观察单一规律，真实房间里的混响与双人同时讲话则更贴近日常听感。仓库内置了来自公开 LOCATA 数据集的 4 段 15 麦真实房间录音（48 kHz、共用增益 4，数据署名与口径见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">数据说明</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels.svg">电平对比图</a>）。先调低耳机音量，按顺序对比下面四段音频：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（试听顺序与音频文件 / 处理方式）" aria-description="可横向滚动" id="audio-locata" data-audio-group="locata"><table>
+<thead>
+<tr>
+<th scope="col">试听顺序与音频文件</th>
+<th scope="col">处理方式</th>
+<th scope="col">实测听感与 300～3400 Hz 仅干扰段压制量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/readme/cases/locata/before.wav">单麦原始拾音 <code>before.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="单麦原始拾音 before.wav" src="../assets/readme/cases/locata/before.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>第 7 麦原始参考通道</td>
+<td>目标讲话者 A、旁向讲话者 B 与房间混响混在一起（基准 <code>0.00 dB</code>）</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/readme/cases/locata/after.wav">15 麦延迟求和 <code>after.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="15 麦延迟求和 after.wav" src="../assets/readme/cases/locata/after.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>对准 A 的离线延迟求和</td>
+<td>A 保持清晰，仅 B 讲话段相对单麦压低约 <code>8.96 dB</code></td>
+</tr>
+<tr>
+<td>3. <a href="../assets/readme/cases/locata/mvdr.wav">15 麦加载 MVDR <code>mvdr.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="15 麦加载 MVDR mvdr.wav" src="../assets/readme/cases/locata/mvdr.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>自适应最小方差波束形成</td>
+<td>利用干扰统计在 B 方向挖深零陷，仅 B 讲话段压低约 <code>16.38 dB</code></td>
+</tr>
+<tr>
+<td>4. <a href="../assets/readme/cases/locata/focus.wav">全带 MVDR + 后滤波 <code>focus.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="全带 MVDR + 后滤波 focus.wav" src="../assets/readme/cases/locata/focus.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>全带 MVDR 加 B 监听后滤波</td>
+<td>离线几何辅助示例，仅 B 讲话段压低约 <code>21.90 dB</code>，同时目标略有衰减</td>
+</tr>
+</tbody>
+</table></div>
+<p>上面的 15 麦 LOCATA 实录展示了在双人讲话房间里如何用空间零陷压制旁向干扰；如果希望用普通话人声直接听清“多麦为什么要先对齐时延再相加”，可以紧接着试听来自真实音频听诊室的 <strong>G01 普通话 4 麦对齐对比</strong>（16 kHz，源自公开 AISHELL-3 男声与真实房间噪声，三段共用同一导出增益，数据署名与许可见<a href="../assets/real_audio_clinic/NOTICE.txt">听诊室数据说明</a>）：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（试听顺序与音频文件（G01 · 同组共增益） / 实测 SNR）" aria-description="可横向滚动" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">试听顺序与音频文件（G01 · 同组共增益）</th>
+<th scope="col" style="text-align: right;">实测 SNR</th>
+<th scope="col" style="text-align: right;">2～6 kHz 目标高频变化</th>
+<th scope="col">实测听感与物理对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g01_single_mic.wav">单麦原始混合 <code>g01_single_mic.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="单麦原始混合 g01_single_mic.wav" src="../assets/real_audio_clinic/audio/g01_single_mic.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><code>+2.50 dB</code></td>
+<td style="text-align: right;"><code>0.00 dB</code>（基准）</td>
+<td>普通话男声混入稳态房间与宽带环境噪声，背景嘶声清晰可闻</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">未对齐 4 麦直接相加 <code>g01_unaligned_4mic.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="未对齐 4 麦直接相加 g01_unaligned_4mic.wav" src="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><code>+6.63 dB</code></td>
+<td style="text-align: right;"><strong><code>-12.58 dB</code></strong></td>
+<td>未补偿 $48^\circ$ 斜入射到达时差，底噪虽略降，2～6 kHz 齿音相位相消明显发闷</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">精确对齐 4 麦相加 <code>g01_aligned_4mic.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="精确对齐 4 麦相加 g01_aligned_4mic.wav" src="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>+7.32 dB</code></strong></td>
+<td style="text-align: right;"><code>0.00 dB</code>（保真）</td>
+<td>补齐各路几何时延后再平均，高频咬字完整保真，整体信噪比净增 <code>+4.82 dB</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>把第 2 段与第 3 段来回切换，耳朵能立刻分辨两者的区别：仅看全带信噪比，未对齐直接相加似乎也抬高了，但 $2$～$6\ \mathrm{kHz}$ 目标高频却跌了 <code>12.58 dB</code>，听起来像隔着厚布说话；先对齐时延再平均，才能在压低环境底噪的同时保住人声清晰度。</p>
+<p>把仓库拉到本地后，日常学习只需记住下面 4 个目录，就能顺畅定位正文、代码、试听素材与高清插图：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（仓库目录 / 里面放了什么）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">仓库目录</th>
@@ -384,41 +497,36 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td><code>codes/chapters/</code></td>
 <td>按章组织的纯 NumPy 数值核、练习与音频</td>
-<td>复算正文算例、运行练习与试听 WAV</td>
+<td>运行入门实验、复算算例与试听 WAV</td>
 </tr>
 <tr>
-<td><code>assets/readme/lab/</code></td>
-<td>零安装浏览器四麦互动实验室与演示音频</td>
-<td>零基础试听或课堂现场演示</td>
+<td><code>assets/readme/</code> 与 <code>assets/real_audio_clinic/</code></td>
+<td>6 套浏览器交互实验室、LOCATA 与 G01 普通话听诊音频</td>
+<td>零基础可视化试听或课堂现场演示</td>
 </tr>
 <tr>
 <td><code>figures/</code> 与 <code>figures_en/</code></td>
 <td>全书编号插图的中英文高清 PNG</td>
 <td>单独查看大图细节或复核曲线坐标</td>
 </tr>
-<tr>
-<td><code>scripts/</code> 与 <code>tests/</code></td>
-<td>文本检查、站点与 PDF 构建脚本、回归测试</td>
-<td>核验环境状态或检查自改代码是否破坏契约</td>
-</tr>
 </tbody>
 </table></div>
-<p>接下来配置本地 Python 环境。入门实验和教学基线的数值计算使用 NumPy，在普通 CPU 上即可运行。根目录的 <code>requirements.txt</code> 固定了 NumPy、Matplotlib 和文档工具的版本。复现上游实现时，按对应实验的说明另建环境。</p>
-<p>在 macOS 或 Linux 上，从仓库根目录先运行 <code>python3 --version</code>。如低于 3.12，下面第一条命令改用已安装的新版解释器，例如 <code>python3.13 -m venv .venv</code>。接着完成依赖安装和入门自检。</p>
+<p>接下来用 5 分钟配好本地 Python 环境。全书入门实验和教学基线均基于纯 NumPy，在普通笔记本 CPU 上即可流畅运行。根目录的 <code>requirements.txt</code> 固定了 NumPy、Matplotlib 和文档工具的版本。</p>
+<p>在 macOS 或 Linux 上，从仓库根目录先运行 <code>python3 --version</code>。若版本低于 3.12，第一条命令改用已安装的新版解释器，例如 <code>python3.13 -m venv .venv</code>。接着执行以下四条命令完成安装与自检：</p>
 <pre><code class="language-bash">python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
-<p>在 Windows PowerShell 中执行这四条命令。</p>
+<p>在 Windows PowerShell 中执行以下四条命令：</p>
 <pre><code class="language-powershell">python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
-<p>最后一条命令成功时会打印包含 <code>schema_version</code> 与 <code>exercises</code> 的 JSON，并以退出码 <code>0</code> 结束。它运行第 0 章的 16 道基础数学题，用于确认本地解释器、NumPy 和教程模块可以配合运行。</p>
-<p>首次配置若遇到小报错，直接按下面四行速查排查即可：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（常见现象 / 常见原因）" aria-description="可横向滚动"><table>
+<p>最后一条命令成功时会打印包含 <code>schema_version</code> 与 <code>exercises</code> 的 JSON，并以退出码 <code>0</code> 结束。它运行第 0 章的 16 道基础数学题，确认本地解释器、NumPy 和教程模块已配合就绪。</p>
+<p>首次配置若遇到报错，按下面四行速查排查即可：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（常见现象 / 常见原因）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">常见现象</th>
@@ -449,155 +557,110 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<p>第 0 章自检通过后，就可以运行下面的两麦实验。</p>
 <hr />
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-9dbce4487b">2. 15 分钟第一个阵列实验：两麦延时求和与 GCC-PHAT</h2>
-<p>下面我们用一段纯 NumPy 代码，从零搭起一台“虚拟两麦阵列”，一次走通空间信号处理最核心的两步：<strong>先估计声源方向，再对齐相加降噪</strong>。</p>
-<p>先看清物理几何，让后面打印出来的每一个数字都能心算对上：</p>
-<pre><code class="language-text">                      +y (正前方 broadside, theta = 0 deg)
-                       ^
-                       |        /  声源方向 theta = +30 deg
-                       |      /    (先到达 M2, 再多走 d*sin30° = 2 cm 到 M1)
-                       |    /
-        M1 (x = 0) ----+---- M2 (x = 4 cm) ---&gt; +x
-               |&lt;--- d = 4 cm ---&gt;|
-</code></pre>
+<p>环境就绪后，用一台“虚拟两麦阵列”亲手走通空间信号处理最核心的两步：<strong>先估计声源方向，再对齐相加降噪</strong>。先对照图 127 看清物理几何、时差搜峰与对齐降噪收益三步链路，窄屏设备可<a href="../figures/fig127_two_mic_quickstart_intuition.png">打开图 127 原图</a>：</p>
+<p><img alt="图127：两麦平面波到达时差、GCC-PHAT 搜峰与延迟求和降噪" src="../figures/fig127_two_mic_quickstart_intuition.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>顺着 <code>(a) → (b) → (c)</code> 读图 127：左图 <code>(a)</code> 画出 $+30^\circ$ 平面波先到 <code>M2</code>，再多走橙线段 $d\sin\theta = 2.0\ \mathrm{cm}$ 到 <code>M1</code>，对应时差 $\tau_{12} = +58.3\ \mu\mathrm{s}$；右上 <code>(b)</code> 中 GCC-PHAT（蓝实线）白化幅值后在 <code>+58.6 μs</code> 处比普通互相关（灰虚线）收出更尖的峰；右下 <code>(c)</code> 里两单麦约 <code>6.0 dB</code>（<code>5.99</code> 与 <code>5.98 dB</code>），对齐平均升至 <code>8.94 dB</code> 贴近 <code>+3.01 dB</code> 理论线，高于未对齐的 <code>8.80 dB</code>。</p>
 <ul>
 <li><strong>几何与采样</strong>：两支全向麦克风沿 $x$ 轴摆放，间距 $d = 4\ \mathrm{cm}$（$0.04\ \mathrm{m}$）；采样率 $f_s = 16\ \mathrm{kHz}$（相邻两点间隔 $62.5\ \mu\mathrm{s}$），室温声速 $c = 343\ \mathrm{m/s}$。</li>
 <li><strong>角度与真实时差</strong>：水平方位角 $\theta$ 从正前方（$+y$ 轴）向 $+x$ 轴顺时针为正。正前方来波（$\theta = 0^\circ$）同时到达两麦，到达时间差 $\tau_{12} = t_1 - t_2 = 0\ \mu\mathrm{s}$；斜向来波（$\theta = 30^\circ$）先到第 2 麦、多走 $d\sin 30^\circ = 2\ \mathrm{cm}$ 才到第 1 麦。</li>
 <li><strong>信号与噪声</strong>：合成一段 $2\ \mathrm{s}$（$32000$ 点）宽带零均值目标声源，并在两通道分别叠加互不相关的高斯白噪声，使单麦输入<strong>信噪比（Signal-to-Noise Ratio，SNR）</strong>约等于 $6\ \mathrm{dB}$。</li>
 </ul>
-<p>动手跑代码前，先用两步纸笔心算预判程序应该打印什么数字。第一步算 $30^\circ$ 时的理论到达时差（单位：$\mathrm{m} / (\mathrm{m/s}) = \mathrm{s}$）：</p>
+<p>运行命令前，先用两步纸笔心算预判结果。第一步算 $30^\circ$ 时的理论到达时差（单位：$\mathrm{m} / (\mathrm{m/s}) = \mathrm{s}$）：</p>
 <p>$$
 \tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}.
 $$</p>
-<p>第二步算对齐后等权平均的理论噪声下降量。目标信号在两通道完全对齐，平均后功率保持 $100\%$；两路方差同为 $\sigma^2$ 且互不相关的白噪声乘以权重 $1/2$ 再相加，输出噪声方差变为 $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$，因此功率意义下的理论 SNR 增量为：</p>
+<p>第二步算对齐后等权平均的理论噪声下降量。目标信号在两通道完全对齐，平均后功率保持 $100\%$；两路方差同为 $\sigma^2$ 且互不相关的白噪声各乘 $1/2$ 再相加，输出噪声方差变为 $(1/2)^2\sigma^2 + (1/2)^2\sigma^2 = \frac{1}{2}\sigma^2$，功率意义下的理论 SNR 增量为：</p>
 <p>$$
 G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
 $$</p>
-<p>下面程序依次运行两个经典模块：第一步用<strong>广义互相关相位变换（Generalized Cross-Correlation with Phase Transform，GCC-PHAT）</strong>从含噪双通道里盲估到达时差 $\hat{\tau}_{12}$ 与方向角 $\hat{\theta}$；第二步用<strong>延迟求和波束形成（Delay-and-Sum Beamforming，DSB）</strong>把第 1 麦提前回拨 $-\hat{\tau}_{12}$ 与第 2 麦对齐再取平均，测算输出端 SNR 提升了多少分贝。</p>
-<p>将下面代码复制保存为 <code>first_array_lab.py</code>，在仓库根目录执行 <code>.venv/bin/python first_array_lab.py</code>。Windows PowerShell 中用 <code>.\.venv\Scripts\python.exe first_array_lab.py</code>。</p>
+<p>现在直接从仓库根目录运行内置的一键实验脚本，无需手动新建文件。Windows PowerShell 用户将 <code>.venv/bin/python</code> 换成 <code>.\.venv\Scripts\python.exe</code> 即可：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic
+</code></pre>
+<p>普通笔记本 CPU 上完整命令端到端实测约 <code>0.4 s</code>（其中核心数值计算约 <code>30</code>～<code>140 ms</code>），终端会打印中英双语可选的实测对照表（加 <code>--en</code> 切换英文，加 <code>--save-dir &lt;目录&gt;</code> 可导出同增益单麦与对齐 WAV 试听）。默认参数（$\theta = +30^\circ$、$d = 4\ \mathrm{cm}$、设定单麦 SNR <code>6.0 dB</code>）下的实测输出如下：</p>
+<pre><code class="language-text">+-------------------+---------------------+-----------------------+----------------------------------+
+| 观测指标          |   理论值 / 单麦输入 |          两麦实测输出 | 偏差 / 净收益                    |
++-------------------+---------------------+-----------------------+----------------------------------+
+| 声源方向角 (DOA)  |             +30.00° |               +30.16° | 误差 +0.16°                      |
+| 到达时间差 (TDOA) |           +58.31 μs |             +58.59 μs | 误差 +0.28 μs（格距 3.91 μs）    |
+| 信噪比 (SNR)      |    +6.02 dB（单麦） |  +9.04 dB（双麦对齐） | 净增益 +3.02 dB（理论 +3.01 dB） |
+| 目标分量保留度    | 100.00%（0.000 dB） | 100.00%（-0.0001 dB） | 目标同相叠加几乎无损             |
++-------------------+---------------------+-----------------------+----------------------------------+
+</code></pre>
+<p>这套实验背后的算法并不神秘，核心直觉浓缩在下面 17 行纯 NumPy 逻辑里——第一步用<strong>广义互相关相位变换（GCC-PHAT）</strong>从两路互谱的相位差里找时差峰，第二步用<strong>延迟求和波束形成（DSB）</strong>把晚到的第 1 麦提前回拨 $-\hat{\tau}_{12}$ 与第 2 麦对齐再取平均：</p>
 <pre><code class="language-python">import numpy as np
 
-fs, n, d, c, up = 16000, 32000, 0.04, 343.0, 16
-rng = np.random.default_rng(2026)
+def delay(x, tau, fs=16000):                          # 频域相移实现亚采样时延
+    f = np.fft.rfftfreq(len(x), 1.0 / fs)
+    return np.fft.irfft(np.fft.rfft(x) * np.exp(-2j * np.pi * f * tau), n=len(x))
 
-def delay(x, tau):
-    m = len(x)
-    freqs = np.fft.rfftfreq(m, 1.0 / fs)
-    ph = np.exp(-2j * np.pi * freqs * tau)
-    if m % 2 == 0:
-        ph[-1] = ph[-1].real
-    return np.fft.irfft(np.fft.rfft(x) * ph, n=m)
+# 1) GCC-PHAT：互谱按幅值白化，仅保留相位差再补零反变换找时差峰
+n_fft, up = 2 * len(x1), 16
+G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
+cc = np.fft.irfft(G / (np.abs(G) + 1e-12), n_fft * up)
+k = int(np.floor((d / c) * fs * up))                  # 仅在物理范围 |tau| &lt;= d/c 内搜峰
+lags = np.arange(-k, k + 1)
+tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
+theta_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
 
-S = np.fft.rfft(rng.standard_normal(n)); S[0] = S[-1] = 0.0
-s = np.fft.irfft(S, n); s /= np.std(s)
-v1, v2 = 0.5 * rng.standard_normal(n), 0.5 * rng.standard_normal(n)
-
-for deg in (0.0, 30.0):
-    tau = d * np.sin(np.deg2rad(deg)) / c
-    s1, s2 = delay(s, tau), s
-    x1, x2 = s1 + v1, s2 + v2
-    n_fft = 2 * n
-    G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
-    H = G / (np.abs(G) + 1e-12)
-    if up &gt; 1:  # 扩展偶数长度的频谱时，原奈奎斯特频点会成对出现。
-        H[-1] *= 0.5
-    cc = up * np.fft.irfft(H, n_fft * up)
-    k = int(np.floor((d / c) * fs * up))
-    lags = np.arange(-k, k + 1)
-    tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
-    deg_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
-    correction = -tau_hat
-    y_sig = 0.5 * (delay(s1, correction) + s2)
-    y_noi = 0.5 * (delay(v1, correction) + v2)
-    target_db = 10 * np.log10(np.mean(y_sig**2) / np.mean(s2**2))
-    snr_in = np.mean(s2**2) / (0.5 * (np.mean(v1**2) + np.mean(v2**2)))
-    gain = 10 * np.log10((np.mean(y_sig**2) / np.mean(y_noi**2)) / snr_in)
-    print(f&quot;theta={deg:4.1f} deg | true={tau*1e6:5.2f} us | &quot;
-          f&quot;GCC-PHAT={tau_hat*1e6:5.2f} us ({deg_hat:4.1f} deg) | &quot;
-          f&quot;DSB gain={gain:+.2f} dB | target={target_db:.5f} dB&quot;)
+# 2) 延迟求和（DSB）：把晚到的第 1 麦提前回拨 -tau_hat 与第 2 麦对齐再平均
+y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 </code></pre>
-<p>在上述参数和随机种子下，程序打印以下结果。末列给出目标分量相对单麦的功率变化：</p>
-<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB | target=0.00000 dB
-theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
-</code></pre>
-<p>程序只在 $|\tau|\le d/c$ 内的离散时差格点中搜峰。按本例参数，端射对应 $116.62\ \mu\mathrm{s}$，最外侧可用格点是 $113.28\ \mu\mathrm{s}$（约 $76.3^\circ$）。端射附近，格点间的小幅时差变化会放大成角度变化。反正弦只返回前半平面内的角度。比如 $60^\circ$ 与 $120^\circ$ 的正弦相同，单对麦克风的时差无法区分这两个方向。前后镜像的几何原因见<a href="03_array-geometry.html#sec-3-1">第 3 章 §3.1</a>。</p>
-<p>先用符号核对一次结果：$30^\circ$ 时第 2 麦先收到声波，所以 $\hat{\tau}_{12}$ 为正。程序手上已有完整的离线记录，可以把较晚的第 1 麦提前。实时系统可以让较早的第 2 麦多等相同的时间，再把两路相加。非整数采样点的补偿方法见<a href="02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>。</p>
-<p>如果你第一次见到 <code>rfft</code> 与 <code>irfft</code>，对照下面四行就能一眼看清整段代码的分工：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（代码段 / 做的事情）" aria-description="可横向滚动"><table>
+<p>上面 17 行省略了偶数长度奈奎斯特频点对称处理与指标统计，以便一眼看清数据流；完整可复现实现已内置在 <code>codes.chapters.ch00.quickstart_two_mic</code> 模块中，频谱插值边界与非整数延迟的细节分别在<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>与<a href="02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>展开。</p>
+<p>先用符号核对一次方向：$30^\circ$ 时声波先到第 2 麦，所以 $\hat{\tau}_{12}$ 为正。离线实验握有整段录音，可以直接把较晚的第 1 麦提前；实时系统无法预知未来采样点，会把较早的第 2 麦延迟同样时间后再相加。</p>
+<p>再留意一个初学者常困惑的几何边界：<strong>为什么正前方定位很准，声音靠近阵列两侧端射方向时角度误差会突然变大？</strong></p>
+<p>打一个生活中的比方：地上竖着一根木杆，<strong>正午太阳</strong>高挂在头顶附近时，太阳只要偏转几度，地上影子的长度变化最明显；到了<strong>黄昏斜阳</strong>贴近地平时，太阳角度再变几度，水平投影长度几乎贴近极限、不再灵敏变化。反过来，如果你只靠测量影子长度来反推太阳角度，黄昏时量错一小格长度，算出来的角度就会偏出好几度。</p>
+<p>两麦测角服从完全相同的正弦投影律：声程差对应的到达时差 $\tau_{12} = (d/c)\sin\theta$ 就是声波方向在两麦连线上的“影子”。在正前方 $\theta = 0^\circ$ 附近，$\sin\theta$ 随角度变化最陡，一点时差网格误差只折算为很小角度；逼近两侧端射方向 $|\theta| \to 90^\circ$ 时，$\sin\theta$ 曲线趋平，反推公式 $\hat{\theta} = \arcsin(c\hat{\tau}_{12}/d)$ 的斜率 $1/\sqrt{1-\sin^2\theta}$ 急剧增大。</p>
+<p>用内置脚本把角度改为 <code>80°</code> 即可直接印证：真实时差 <code>114.85 μs</code> 只因离散格点落在最外侧合法值 <code>113.28 μs</code> 偏了 <code>-1.57 μs</code>，反推角度却直接掉到 <code>76.26°</code>、偏出 <code>-3.74°</code>。此外，反正弦只返回前半平面 $[-90^\circ, +90^\circ]$，$60^\circ$ 与 $120^\circ$ 正弦相同，单对两麦无法区分前后镜像，原因见<a href="03_array-geometry.html#sec-3-1">第 3 章 §3.1</a>。</p>
+<p>无需改写代码，直接给同一条命令换参数试跑四组对照，就能把阵列定位与降噪的物理规律一次看清：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（命令行试参（接在 quickstart_two_mic 后） / 实测结果）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
-<th scope="col">代码段</th>
-<th scope="col">做的事情</th>
-<th scope="col">新手读懂要点</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>delay(x, tau)</code></td>
-<td>在周期延拓的记录上移动波形，时移可以是非整数采样点</td>
-<td>直流保持原值。偶数长度记录的奈奎斯特频点只有一个，以实值余弦插值，乘以 $\cos(\pi f_s\tau)$</td>
-</tr>
-<tr>
-<td><code>S / s / v1, v2</code></td>
-<td>生成宽带目标与独立白噪声</td>
-<td>目标的直流与奈奎斯特频点设为零，噪声标准差 <code>0.5</code> 对应约 <code>6 dB</code> SNR</td>
-</tr>
-<tr>
-<td><code>G / H / cc / tau_hat</code></td>
-<td>FFT GCC-PHAT 估计时差与角度</td>
-<td>扩展频谱再做逆 FFT，把时差格距由 <code>62.5 us</code> 缩为 <code>3.91 us</code>。<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>解释端点折半与幅度补偿</td>
-</tr>
-<tr>
-<td><code>y_sig / y_noi / gain</code></td>
-<td>延迟求和并核对 SNR 增益</td>
-<td>分开追踪目标分量与噪声分量，避免被整体音量缩放误导</td>
-</tr>
-</tbody>
-</table></div>
-<p>对着这两行输出，先收下全书最核心的三点直觉——为什么两支麦克风合起来就更有效？</p>
-<ol>
-<li><strong>方向藏在时间差里，相位白化让时差峰更锐利</strong>：在单路径无噪模型里，互谱 <code>G</code> 的相位随频率按 $-2\pi f\tau_{12}$ 变化。在幅值分母加一个很小的常数，可抑制接近零的频点，其余频点的权重接近相等。反变换时它们在真实时差附近同相叠加。本例估出 <code>0.00 us</code>（<code>0.0 deg</code>）与 <code>58.59 us</code>（<code>30.2 deg</code>），后者是离 <code>58.31 us</code> 最近的时差格点。</li>
-<li><strong>对齐相加保目标、半噪声，两麦理论收益为 $+3.01\ \mathrm{dB}$</strong>：按真实时差补偿时，两路目标完全对齐。用估计时差补偿时，$30^\circ$ 这组保留约 $99.9983\%$ 的目标功率，目标功率相对单麦约变化 $-0.00007\ \mathrm{dB}$；两路独立等方差白噪声相加再除以 $2$，总噪声功率减为原来的一半。本例 $32000$ 点有限长度样本实测 <code>+2.99 dB</code> 与 <code>+3.02 dB</code>，与 $+3.01\ \mathrm{dB}$ 理论极限仅差 $\pm 0.02\ \mathrm{dB}$ 的统计起伏。</li>
-<li><strong>增益成立依赖“对齐”与“噪声不相关”两个前提</strong>：把下表四种改动分别代入原脚本，观察哪些改变影响了时差估计，哪些改变影响了 SNR。</li>
-</ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（随手改一行代码 / 复跑实测结果）" aria-description="可横向滚动"><table>
-<thead>
-<tr>
-<th scope="col">随手改一行代码</th>
-<th scope="col">复跑实测结果</th>
+<th scope="col">命令行试参（接在 <code>quickstart_two_mic</code> 后）</th>
+<th scope="col">实测结果</th>
 <th scope="col">背后揭示的物理规律（对应章节）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>$30^\circ$ 行把 <code>correction = -tau_hat</code> 改为 <code>correction = 0.0</code></td>
-<td>目标功率跌 <code>-2.69 dB</code>，SNR 增益降为 <code>+0.30 dB</code></td>
-<td>直接相加时，部分频率的目标相位相消（<a href="01_problem-definition.html#e01-05">E01-05</a>）</td>
+<td><code>--angle 0</code></td>
+<td>估得 <code>0.00 μs</code>（<code>+0.00°</code>），SNR 净增 <code>+2.99 dB</code></td>
+<td>正前方零时差无需移位，两路独立白噪声平均功率减半（<a href="01_problem-definition.html#sec-1-1-6">第 1 章 §1.1.6</a>）</td>
 </tr>
 <tr>
-<td>在循环前加 <code>v2 = v1</code></td>
-<td>$0^\circ$ 增益为 <code>+0.00 dB</code>；$30^\circ$ 估为 <code>25.8 deg</code>，增益为 <code>+2.12 dB</code></td>
-<td>零时差直接平均保留相同的噪声。斜向目标的估计被相干噪声拉向零时差，对齐时移后仍有部分降噪（<a href="05_beamforming.html#sec-5-2">第 5 章 §5.2</a>）</td>
+<td><code>--angle 80</code></td>
+<td>估得 <code>113.28 μs</code>（<code>+76.26°</code>，误差 <code>-3.74°</code>），增益 <code>+3.03 dB</code></td>
+<td>端射区 $\arcsin$ 放大角度误差，但对齐平均仍能压低独立噪声（<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>）</td>
 </tr>
 <tr>
-<td>把两路噪声的标准差都从 <code>0.5</code> 改为 <code>1.0</code>（约 <code>0 dB</code> 输入）</td>
-<td>仍估得 <code>58.59 us</code>（<code>30.2 deg</code>），增益仍为 <code>+3.02 dB</code></td>
-<td>在目标已对齐且各路噪声标准差按同一比例变化时，理论增益由阵元数和噪声相关性确定（<a href="01_problem-definition.html#sec-1-1-6">第 1 章 §1.1.6</a>）</td>
+<td><code>--spacing-cm 8</code></td>
+<td>真实时差翻倍为 <code>116.62 μs</code>，估得 <code>117.19 μs</code>（<code>+30.16°</code>）</td>
+<td>增大麦距能放大时差线索，但也会降低空间混叠频率（<a href="03_array-geometry.html#sec-3-2-3">第 3 章 §3.2.3</a>）</td>
 </tr>
 <tr>
-<td>把麦间距 <code>d = 0.04</code> 改为 <code>0.08</code></td>
-<td>真实时差翻倍为 <code>116.62 us</code>，估得 <code>117.19 us</code></td>
-<td>增大麦距可以放大时差线索，也会降低出现空间混叠的频率（<a href="03_array-geometry.html#sec-3-2-3">第 3 章 §3.2.3</a>）</td>
+<td><code>--snr-db 0</code></td>
+<td>输入 <code>+0.02 dB</code> → 输出 <code>+3.04 dB</code>，估得 <code>+30.16°</code></td>
+<td>目标对齐且各路噪声等比放大时，两麦理论 SNR 增益仍稳定在 <code>+3.01 dB</code>（<a href="01_problem-definition.html#sec-1-1-6">第 1 章 §1.1.6</a>）</td>
 </tr>
 </tbody>
 </table></div>
+<p>此外，两麦 <code>+3.01 dB</code> 的收益严格依赖“目标对齐”和“噪声不相关”两个前提：如果不补齐 $30^\circ$ 时差直接相加，高频目标会相位相消导致功率跌落（如第 1 节 G01 普通话 4 麦试听所示，定量推导见 <a href="01_problem-definition.html#e01-05">E01-05</a>）；若两麦收到的是同一路高度相关的定向干扰噪声，简单平均无法把它压低一半，必须改用<a href="05_beamforming.html#sec-5-2">第 5 章 §5.2</a>的自适应零陷波束形成。</p>
+<p><strong>三步看懂全书最常见的三类图</strong>：翻开正文和实验室后，你会反复见到波形图、语谱图和波束方向图，先记住各看哪两件事即可轻松读图：</p>
+<ol>
+<li><strong>波形图（横轴时间、纵轴幅度）——看响度起伏与波峰对齐</strong>：上下包络越宽代表声音越响；多通道波形叠画在一起时，重点看目标声波的波峰有没有严丝合缝重合，以及无语音段的毛刺底噪有没有变细。</li>
+<li><strong>语谱图（横轴时间、纵轴频率、颜色深浅表能量）——看横条音高与高频截断</strong>：人声基频与谐波会拉出一排随语调起伏的明亮横条，白噪声像铺满全图的均匀细沙；若上半区高频突然发暗或被切平，往往提示低通滤波、未对齐相消或采样率受限。</li>
+<li><strong>波束方向图（角度为横轴或极坐标圆周、增益 dB 为纵轴或半径）——看主瓣指向与零陷深坑</strong>：最高最宽的突起是<strong>主瓣</strong>，代表阵列“耳朵正对”的方向，希望它稳准指向目标且尽量窄；两侧较矮的起伏是<strong>旁瓣</strong>，代表漏进来的干扰；某些角度深深凹下去的尖谷是<strong>零陷</strong>，专门用来对准并抵消空调或旁向干扰。</li>
+</ol>
+<p>现在就可以顺手对照<a href="index.html#demo-listening">全书导读图 29</a>的波形包络，以及<a href="../assets/readme/lab/doa-lab.html">DOA 定位沙盒</a>里的方向图，把这三步读图法练熟。</p>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-296e184f36">3. 三条定制学习路线（四关卡与附录 C 导航）</h2>
-<p>跑完第一个两麦实验后，不必急着从头到尾硬啃每一页数学。本书把前置数学明确分成两层：日常算法必需的 <strong>关卡 1A → 关卡 1B → 关卡 2</strong> 严格按线性顺序排在<a href="00_math-foundations.html">第 0 章 核心数学基础</a>，没有任何前向跳跃；专题才会用到的 <strong>关卡 3 工具</strong>（四坐标系桥接、三维旋转、$z$ 域多相、协同阵张量、凸优化、EM 与球谐函数）则独立归口到<a href="18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>，首遍入门可以直接跳过，用时再查。</p>
+<p>跑完第一个两麦实验后，不必从头到尾硬啃每一页数学。本书把前置数学分成两层：日常算法必需的 <strong>关卡 1A → 关卡 1B → 关卡 2</strong> 严格按线性顺序排在<a href="00_math-foundations.html">第 0 章 核心数学基础</a>，没有任何前向跳跃；专题才会用到的 <strong>关卡 3 工具</strong>（四坐标系桥接、三维旋转、$z$ 域多相、协同阵张量、凸优化、EM 与球谐函数）独立归口到<a href="18_appendix-advanced-math.html">附录 C 进阶数学工具箱</a>，首遍入门可以直接跳过，用时再查。</p>
+<p>先结合图 128 总览全书四道数学关卡与四类读者的对应路线，窄屏设备可<a href="../figures/fig128_book_roadmap_tracks.png">打开图 128 原图</a>：</p>
+<p><img alt="图128：全书四关卡数学依赖与四类读者定制学习路线" src="../figures/fig128_book_roadmap_tracks.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>读图 128 时上下对照看最省力：上半区实线框按从左到右的线性依赖排开第 0 章的三道核心关卡——<code>1A</code> 实数入门、<code>1B</code> 复变与时频以及细分为 <code>2A / 2B / 2C</code> 的核心算法底座，最右侧虚线框把附录 C 的关卡 <code>03</code> 独立标为按需查阅。下半区把读者按目标拆成零基础速通、算法研读、嵌入式工程与系统架构选型四类，并与上方关卡逐列对齐；下方两张表据此展开精确章节清单，并归并为三条可直接照表推进的路线，系统架构读者可在速通后直达第 11 章与分布式/可穿戴专题。</p>
 <p>先看清四道关卡与全书章节的一一解锁关系：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（数学关卡 / 所在位置）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（数学关卡 / 所在位置）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">数学关卡</th>
@@ -639,7 +702,7 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 <li><strong>正在修音频课程，或准备落地麦克风阵列嵌入式前端</strong> → 选<strong>核心算法工程师主线</strong>。</li>
 <li><strong>计划复现顶会论文，或深耕声学相机、分布式与可穿戴阵列</strong> → 选<strong>前沿研究与全书通读</strong>。</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（学习路线 / 建议投入）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（学习路线 / 建议投入）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">学习路线</th>
@@ -671,85 +734,90 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 </table></div>
 <p>无论走哪条路线，保持下面三步轻快节奏会学得最稳：</p>
 <ul>
-<li><strong>先看图和物理场景，再进推导</strong>：每章开头先通览配图与小数字算例，弄清算法在解决什么矛盾，再顺着公式核对代数步骤；遇到生疏记号直接查<a href="16_appendix-symbols-math.html">附录 A</a>。</li>
-<li><strong>先跑主干，再碰进阶</strong>：核心主线里凡是标 <code>[★★]</code> 的进阶小节与<a href="18_appendix-advanced-math.html">附录 C</a> 关卡 3 推导，第一遍通读完全可以跳过，等做到相关项目或课题时再按需回补。</li>
+<li><strong>先看图和物理场景，再进推导</strong>：每章开头先通览配图、浏览器实验室与小数字算例，弄清算法在解决什么矛盾，再顺着公式核对代数步骤；遇到生疏记号直接查<a href="16_appendix-symbols-math.html">附录 A</a>。</li>
+<li><strong>先跑主干，再碰进阶</strong>：核心主线里凡是标 <code>[★★]</code> 的进阶小节与<a href="18_appendix-advanced-math.html">附录 C</a> 关卡 3 推导，第一遍通读都可以跳过，等做到相关项目或课题时再按需回补。</li>
 <li><strong>把排错表留在手边</strong>：实际写代码或调硬件遇到发散、延迟漂移与音质异常时，先翻<a href="17_appendix-guide.html#sec-17-4">附录 B 故障排查表</a>，按“现象—根因—定位—修复”快速缩小排查范围。</li>
 </ul>
 <hr />
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-eb87b35631">4. 音频试听安全与全书代码/实验速查</h2>
-<p>全书配套 283 段试听音频与 360 道纯 NumPy 练习。关于听音安全与合成样本的定位，只需记住下面这一条统一提示，后续章节不再反复打断你的阅读：</p>
+<p>全书配套 283 段试听音频与 360 道纯 NumPy 练习。关于听音安全与合成样本的定位，只需记住下面这一条统一提示，后续章节不再反复打断阅读：</p>
 <blockquote>
-<p><strong>适用范围与试听提示</strong>：打开任意配套 <code>.wav</code> 文件前请先调低耳机或音箱音量，纯音、扫频和脉冲测试波形听感通常比日常语音更响。每组教学合成音频在组内采用统一的固定导出增益，让衰减与失真变化可以直接听出对比；它们用于单独隔离物理机理，与自然语音录音或工业榜单排名属于不同口径。想听室内双人讲话的波束形成效果，可试听 15 麦 LOCATA 房间实录。想听多麦平均对室外环境声的效果，可试听 16 麦 DEMAND 河岸录音。两组入口见<a href="index.html#audio-assets">全书导读试听总览</a>。</p>
+<p><strong>适用范围与试听提示</strong>：打开任意配套 <code>.wav</code> 文件前请先调低耳机或音箱音量，纯音、扫频和脉冲测试波形听感通常比日常语音更响。每组教学合成音频在组内采用统一的固定导出增益，让衰减与失真变化可以直接听出对比；它们用于单独隔离物理机理，与自然语音录音或工业榜单排名属于不同口径。真实房间双人讲话波束效果见本篇第 1 节的 15 麦 LOCATA 实录，室外环境多麦平均效果可试听 16 麦 DEMAND 河岸录音，入口汇总在<a href="index.html#audio-assets">全书导读试听总览</a>。</p>
 </blockquote>
-<p>从仓库根目录复制下面所需的命令。完成第 0 章入门自检后，可以按主题运行基线，或在准备提交时运行跨平台检查。使用 Windows PowerShell 时，把每条命令写成一行，并将 <code>.venv/bin/python</code> 换成 <code>.\.venv\Scripts\python.exe</code>。</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+<p>完成环境配置后，你可以按学习进度从仓库根目录复制下面 5 条常用实验命令，逐模块复算全书核心基线。使用 Windows PowerShell 时，将每条命令写成一行，并把 <code>.venv/bin/python</code> 换成 <code>.\.venv\Scripts\python.exe</code>。</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m \
   codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python -m \
   codes.chapters.ch00.cross_chapter.ch06_09_baselines
 .venv/bin/python -m codes.chapters.ch12.chapter12_exercises
-.venv/bin/python scripts/style_lint.py
-.venv/bin/python scripts/run_portable_ci.py
 </code></pre>
-<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（命令顺序 / 模块范围）" aria-description="可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（命令顺序 / 模块范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">命令顺序</th>
 <th scope="col">模块范围</th>
-<th scope="col">核验内容与用途</th>
+<th scope="col">核验内容与学习用途</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;">1</td>
+<td><code>ch00</code> 两麦入门</td>
+<td>一键复现两麦 GCC-PHAT 定位与 DSB 降噪，支持自由调参与导出对比 WAV</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
 <td><code>ch00</code> 数学基础</td>
 <td>复算第 0 章全部 16 道数学基础练习，核对几何、复相量、矩阵与贝叶斯算子</td>
 </tr>
 <tr>
-<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
 <td><code>ch02–05</code> 空间基线</td>
 <td>核对 STFT 重建、GCC-PHAT、Bartlett/Capon/MUSIC 与 DSB/MVDR/LCMV/GSC</td>
 </tr>
 <tr>
-<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
 <td><code>ch06–09</code> 增强与追踪</td>
 <td>核对 AEC 收敛、WPE 去混响、PIT/SI-SDR 与卡尔曼/粒子滤波追踪</td>
 </tr>
 <tr>
-<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
 <td><code>ch12–15</code> 扩展专题</td>
 <td>复算声学成像题；将 <code>ch12</code> / <code>chapter12</code> 换为 <code>ch13</code>～<code>ch15</code> 运行其余三篇专题</td>
 </tr>
-<tr>
-<td style="text-align: right;">5</td>
-<td><code>style_lint.py</code> 文本体检</td>
-<td>只读检查正文的段落长度、括号层级与清晰表达规范</td>
-</tr>
-<tr>
-<td style="text-align: right;">6</td>
-<td>跨平台回归</td>
-<td>运行发布检查、跨章基线和当前环境可执行的单元测试，并列出跳过的测试模块</td>
-</tr>
 </tbody>
 </table></div>
-<p>跨平台回归会重新生成用于检查的合订 HTML，并根据本机是否有上游源码缓存、是否满足原生成环境来筛选测试。需要逐项执行完整回归时，参照<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README.md">脚本说明</a>准备对应环境。</p>
-<p>第一次运行跨章基线时，可以对照下列输出读懂关键指标。</p>
+<p>第一次运行跨章基线时，对照下面三项数字即可读懂输出是否正常：</p>
 <ul>
 <li><code>GCC-PHAT tau12 (samples): 3.0</code> 表示第 1 麦比第 2 麦晚到 3 个采样点（在 $16\ \mathrm{kHz}$ 下为 $187.5\ \mu\mathrm{s}$）。</li>
 <li><code>DSB target response</code> 与 <code>MVDR target response</code> 贴近 <code>1+0j</code>，说明目标方向无失真约束已经精确满足。</li>
 <li><code>STFT round-trip maximum error</code> 落在 $10^{-15}$ 量级，说明分析—合成窗满足完全重建，误差只剩双精度浮点舍入。</li>
 </ul>
-<p>完整的 360 题逐题映射、各章独立脚本与 32 份音频清单的只读校验开关，集中收录在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录总索引</a>与<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>。</p>
+<p>完整的 360 题逐题映射、各章独立脚本与音频核验入口，集中收录在<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">教学代码目录总索引</a>与<a href="research/05_exercises_and_audio.html">练习与音频实验手册</a>。</p>
 <p>现在环境已经跑通，你也亲手验证了第一台两麦阵列。按第 3 节选定的路线，点击进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>，或直接翻开<a href="01_problem-definition.html">第 1 章：问题定义与双耳启示</a>吧。</p>
 <hr />
 <blockquote>
-<p>📄 本篇信息：配图 0 张 ｜ <a href="index.html">回导读</a></p>
+<p>📄 本篇信息：配图 2 张 ｜ <a href="index.html">回导读</a></p>
 </blockquote><div class="pn"><span><a href="index.html">← 导读</a></span><span><a href="00_math-foundations.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
-</main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="本页目录"><div class="toc-right-head"><span>本页目录</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-8296f2f2c0">1. 零安装体验与 5 分钟本地环境配置</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-9dbce4487b">2. 15 分钟第一个阵列实验：两麦延时求和与 GCC-PHAT</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-296e184f36">3. 三条定制学习路线（四关卡与附录 C 导航）</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-eb87b35631">4. 音频试听安全与全书代码/实验速查</a></li></ul></aside></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["sec-u-296e184f36","sec-u-ff7f95eefe"],["sec-u-8296f2f2c0","sec-u-7dda3bf1e9"],["sec-u-9dbce4487b","sec-u-8f6909fb50"],["sec-u-cc420cc624","sec-u-0843d4227f"],["sec-u-eb87b35631","sec-u-e928ef2543"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -956,4 +1024,9 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_zh.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

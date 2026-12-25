@@ -65,6 +65,10 @@ CSS_EN = (
         'font-family:"Helvetica Neue",Arial,-apple-system,"Segoe UI",sans-serif',
     )
     .replace(
+        'font-family:"STHeiti","Heiti SC","Helvetica Neue",Arial,sans-serif!important',
+        'font-family:"Helvetica Neue",Arial,-apple-system,"Segoe UI",sans-serif!important',
+    )
+    .replace(
         'font-family:Menlo,Monaco,Consolas,"STHeiti","Hiragino Sans GB","Microsoft YaHei",monospace',
         'font-family:Menlo,Monaco,Consolas,monospace',
     )
@@ -77,6 +81,7 @@ def source_digest_en() -> str:
 
     paths = dependencies.pdf_sources(
         ROOT, SRC_EN, build_site_en.RESEARCH_EN, [name for name, _ in build_site_en.RESEARCH_EN_PAGES])
+    paths.append(build_pdf.COVER_SVG_EN)
     return dependencies.source_digest(ROOT, paths)
 
 
@@ -159,10 +164,19 @@ def rewrite_book_links_en(html: str) -> str:
 
 
 def rewrite_repository_links_en(html: str, source_path: Path) -> str:
+    source_path = Path(source_path)
     chapters_en_map = {(SRC_EN / name).resolve(): build_pdf.chapter_number(name) for name, _ in CHAPTERS_EN}
     chapters_zh_map = {(SRC_ZH / name).resolve(): build_pdf.chapter_number(name) for name, _ in CHAPTERS_EN}
+    main_audio = build_site.main_audio_sources()
+    main_groups = build_site.main_audio_groups()
+    link_anchors = build_pdf._resolve_audio_link_anchors(
+        html, source_path, main_audio=main_audio, main_groups=main_groups
+    )
+    link_cursor = [0]
 
     def transform(href: str) -> str:
+        idx_pos = link_cursor[0]
+        link_cursor[0] += 1
         parsed, target = build_site.local_link_target(href, source_path)
         if target is not None and target.parent in {SRC_EN.resolve(), SRC_ZH.resolve()}:
             target = (SRC_EN / canonical_source(target.name)).resolve()
@@ -185,6 +199,14 @@ def rewrite_repository_links_en(html: str, source_path: Path) -> str:
             if is_explicit_anchor_en(fragment, SRC_EN / target.name):
                 return f"#ch-{idx}-{fragment}"
             raise ValueError(f"English PDF cannot map chapter anchor: {target.name}#{fragment}")
+        if not parsed.query and not parsed.fragment:
+            wav_rel = build_pdf._site_playable_audio_relpath(target, main_audio)
+            if wav_rel is not None:
+                anchor_id = link_anchors[idx_pos] if idx_pos < len(link_anchors) else None
+                return build_pdf.published_audio_anchor_url(
+                    wav_rel, source_path.name, english=True,
+                    anchor_id=anchor_id, main_groups=main_groups,
+                )
         lab = build_site.published_lab_url(parsed, target, english=True)
         return lab if lab is not None else build_site.repository_url(parsed, target)
 
@@ -224,6 +246,7 @@ def build_html_en(build_date: str | None = None):
         md, repo = shield_math(en_md)
         html = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
         html = unshield_math(html, repo)
+        html = build_pdf.unwrap_details_for_pdf(html)
         validate_url_schemes(html)
 
         source_heading = [0]
@@ -334,6 +357,7 @@ def build_html_en(build_date: str | None = None):
     toc.append("</ul></section>")
 
     date_s = build_pdf.resolve_build_date(build_date)
+    cover_art = build_pdf.inline_cover_svg(build_pdf.COVER_SVG_EN)
     cover = (
         '<div class="cover">'
         '<article class="cover-banner">'
@@ -341,7 +365,8 @@ def build_html_en(build_date: str | None = None):
         "<h1>Microphone Array Signal Processing</h1>"
         '<p class="sub">From Mathematical Foundations and Core Algorithms to Real-Time Hardware Selection &amp; Frontier Sound Fields (A4 Monograph)</p>'
         "</article>"
-        '<table class="cover-table">'
+        + cover_art
+        + '<table class="cover-table">'
         "<thead><tr>"
         '<th scope="col">Foundations &amp; Six Core Algorithms (Overview, Quick-Start, Ch 0–9)</th>'
         '<th scope="col">Real-Time Deployment, Frontier Arrays &amp; Appendices (Ch 10–18)</th>'
@@ -403,6 +428,7 @@ def build_html_en(build_date: str | None = None):
         + "</body></html>"
     )
     page = build_pdf.label_pdf_math_sources(page)
+    build_pdf.assert_no_details_in_pdf_html(page)
     n_secs = sum(len(s) for _, _, s in outline)
     n_subsecs = sum(len(subsecs) for _, _, secs in outline for _t, _sid, subsecs in secs)
     unique_imgs = len(set(re.findall(r'<img [^>]*src="([^"]+)"', page)))
@@ -659,8 +685,8 @@ def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, inp
                     "--no-sandbox",
                     "--allow-file-access-from-files",
                     f"--user-data-dir={udd}",
-                    "--timeout=240000",
-                    "--virtual-time-budget=35000",
+                    "--timeout=600000",
+                    "--virtual-time-budget=60000",
                     "--export-tagged-pdf",
                     f"--print-to-pdf={tmp_pdf}",
                     "--no-pdf-header-footer",
@@ -670,7 +696,7 @@ def print_pdf_en(combined: Path, pdf: Path, timeout_min_pages: int = 100, *, inp
                 stderr=subprocess.STDOUT,
                 text=True,
             )
-            deadline, last_size, stable_since = time.time() + 660, -1, None
+            deadline, last_size, stable_since = time.time() + 960, -1, None
             while time.time() < deadline:
                 if proc.poll() is not None:
                     break
@@ -764,26 +790,43 @@ def add_bookmarks_en(pdf_path: Path, outline, aliases=None, *, input_identity, l
         build_pdf.add_pdf_named_aliases(reader, writer, aliases)
     normalize_pdf_semantics_en(writer, outline, {**(link_aliases or {}), **(aliases or {})})
     n_ch, n_sec, n_subsec = 0, 0, 0
+    chapter_starts = []
 
     def add_heading(title, heading_id, parent=None):
         destination = build_pdf.heading_destination(reader, heading_id)
         target = destination.dest_array
-        return writer.add_outline_item(
-            build_pdf.bookmark_plain_text(title),
-            reader.get_destination_page_number(destination),
-            parent=parent,
-            fit=Fit(str(target[1]), tuple(target[2:])),
+        page_num = reader.get_destination_page_number(destination)
+        return (
+            writer.add_outline_item(
+                build_pdf.bookmark_plain_text(title),
+                page_num,
+                parent=parent,
+                fit=Fit(str(target[1]), tuple(target[2:])),
+            ),
+            page_num,
         )
 
     for label, cid, secs in outline:
-        parent = add_heading(label, cid)
+        parent, start_page = add_heading(label, cid)
+        chapter_starts.append((build_pdf.bookmark_plain_text(label), start_page))
         n_ch += 1
         for title, sid, subsecs in secs:
-            section_parent = add_heading(title, sid, parent)
+            section_parent, _ = add_heading(title, sid, parent)
             n_sec += 1
             for subtitle, subid in subsecs:
                 add_heading(subtitle, subid, section_parent)
                 n_subsec += 1
+
+    total_pages = len(writer.pages)
+    chapters_page_ranges = [
+        (
+            title,
+            start_page,
+            chapter_starts[idx + 1][1] if idx + 1 < len(chapter_starts) else total_pages,
+        )
+        for idx, (title, start_page) in enumerate(chapter_starts)
+    ]
+    pagination_stats = build_pdf.stamp_pdf_pagination_artifacts(writer, chapters_page_ranges, lang="en")
 
     fd, tmp_name = tempfile.mkstemp(prefix="bookmarked-en-", suffix=".pdf", dir=pdf_path.parent)
     os.close(fd)
@@ -801,7 +844,11 @@ def add_bookmarks_en(pdf_path: Path, outline, aliases=None, *, input_identity, l
         os.replace(tmp_path, pdf_path)
     finally:
         tmp_path.unlink(missing_ok=True)
-    print(f"Bookmarks EN: {n_ch} parts, {n_sec} sections, {n_subsec} subsections")
+    print(
+        f"Bookmarks EN: {n_ch} parts, {n_sec} sections, {n_subsec} subsections; "
+        f"Pagination /Artifact: {pagination_stats['stamped_pages']} pages "
+        f"(frontmatter {pagination_stats['frontmatter_pages']} + body {pagination_stats['body_pages']})"
+    )
     return n_ch, n_sec, n_subsec
 
 
@@ -842,6 +889,7 @@ def main(argv=None) -> None:
         if not args.pdf_only:
             check_figures_en()
             page, outline = build_html_en(args.build_date)
+            build_pdf.assert_no_details_in_pdf_html(page)
             identity = build_pdf.verify_canonical_html_input(
                 page.encode("utf-8"), build_html_en, source_digest_en)
             fd, tmp_name = tempfile.mkstemp(prefix="combined-en-", suffix=".html", dir=OUT)
@@ -858,6 +906,7 @@ def main(argv=None) -> None:
             html_bytes = combined.read_bytes()
             identity = build_pdf.verify_canonical_html_input(html_bytes, build_html_en, source_digest_en)
             html = html_bytes.decode("utf-8")
+            build_pdf.assert_no_details_in_pdf_html(html)
             issues = cached_html_issues_en(html, source_digest_en())
             if issues:
                 raise SystemExit("\n".join(issues))

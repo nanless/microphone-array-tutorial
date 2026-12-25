@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="en" data-lang="en" data-page-id="00a_quickstart" data-asset-prefix="assets/"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quick-Start · 15-Minute Hands-On Lab · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="e2fde5afd643"><style>
+<meta name="source-digest" content="de9477be0c0d"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
@@ -47,9 +47,12 @@ pre code{background:none;border:none;color:inherit;padding:0}
 blockquote{border-left:3.5px solid #B84A2E;margin:18px 0;padding:10px 16px;background:#F7F5F0;border-radius:0 4px 4px 0;color:#2B2E33}
 blockquote p:last-child{margin-bottom:0}
 hr{border:none;border-top:1px solid #DDD7CB;margin:26px 0}
-mjx-container[jax="CHTML"]{font-size:110%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{font-size:108%!important;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0!important}
+mjx-container[jax="SVG"][display="true"]{display:block;margin:1em 0;text-align:center}
+mjx-container[jax="SVG"]:not([display="true"]){display:inline-block;vertical-align:middle}
+mjx-container[jax="SVG"] svg{max-width:100%;height:auto}
 body mjx-assistive-mml{width:1px!important;max-width:1px!important;min-width:0!important;height:1px!important;overflow:hidden!important}
-pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
+pre,.table-scroll,mjx-container[jax="CHTML"],mjx-container[jax="SVG"]{overflow-wrap:normal}
 .pn{display:flex;justify-content:space-between;margin:36px 0 12px;padding-top:16px;border-top:1px solid #DDD7CB;font-weight:650}
 .pn a{color:#1F5A92;text-decoration:none}.pn .off{color:#9C9588}
 .foot{color:#6E695F;font-size:13px;margin:20px 0 40px}
@@ -72,7 +75,6 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile summary{cursor:pointer;font-weight:700;color:#1C1E21}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
-.offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
 .anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
@@ -86,13 +88,14 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media screen and (max-width:900px){.tutorial-budget-table{min-width:var(--tutorial-table-width)}.tutorial-budget-table .tutorial-short-column{min-width:var(--tutorial-column-width);overflow-wrap:normal}}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 </style>
+<link rel="stylesheet" href="assets/style.css">
 <script>
 /* Shared publication layout. TeX, code, links and attributes remain intact. */
 (function () {
   "use strict";
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
-  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container,button,summary,svg,.masp-ab-deck,.masp-ex-toolbar,.masp-lab-card,.masp-code-bar,.masp-track-stub,.masp-src-trigger";
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -149,7 +152,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   function markShortLeads(root) {
     let count = 0;
     for (const paragraph of root.querySelectorAll("p")) {
-      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      if (paragraph.closest("pre,code,a,script,style,textarea,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const significant = Array.from(paragraph.childNodes).filter(node =>
         node.nodeType !== Node.TEXT_NODE || node.data.trim());
       const next = paragraph.nextElementSibling;
@@ -190,18 +193,19 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(?:参考答案|解答|答案|解(?=[：:。.\s]|$)|Reference\s+Solution|Reference\s+Answer|Key\s+Answer\s+Points|Solution(?=[：:.\s]|$)|Answer(?=[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(?:题目|问题|思考题|Problem(?=[：:.\s]|$)|Question(?=[：:.\s]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
+      if (heading.closest(".masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(?:算例\s*\d|例\s*\d|Worked\s+Example\b|Example\s+\d)/i.test(text) || /完整手算/.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -236,7 +240,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
-        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("pre,code,a,script,style,textarea,button,summary,.masp-ab-deck,.masp-lab-card,.masp-ex-toolbar")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
@@ -274,6 +278,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
     window.ArrayTutorialLayout.lastRun = result;
+    if (typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("masp:layout-ready", {detail: result}));
+      } catch (_) {}
+    }
     return result;
   }
 
@@ -308,12 +317,11 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 
-window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']]}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
+window.MathJax = {loader: {load: ['[tex]/boldsymbol']}, tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], packages: {'[+]': ['boldsymbol']}}, svg: {fontCache: 'local'}, startup: {pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(() => ArrayTutorialLayout.apply())}};
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
- onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Quick-Start · 15-Minute Hands-On Lab</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/00a_quickstart.html" data-lang-peer="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head><body id="top" data-lang="en" data-page-id="00a_quickstart" data-asset-prefix="assets/"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Quick-Start · 15-Minute Hands-On Lab</span><div class="topbar-tools"><button type="button" class="masp-tool-btn" data-masp-search-open="1" aria-label="Search"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>Search</span><kbd>⌘K</kbd></button><div class="masp-track-group" role="group" aria-label="Track"><button type="button" class="masp-track-btn" data-track-mode="core" aria-pressed="false">Core</button><button type="button" class="masp-track-btn" data-track-mode="standard" aria-pressed="false">Standard</button><button type="button" class="masp-track-btn is-active" data-track-mode="full" aria-pressed="true">Full</button></div><button type="button" class="masp-tool-btn" data-masp-conv-toggle="1" aria-label="Conventions"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2L14 13H2L8 2z"/><path d="M8 6.5v3M8 11.2h.01"/></svg><span>Conventions</span><kbd>Alt+C</kbd></button><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/00a_quickstart.html" data-lang-peer="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN">中文</a></div></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap cur" aria-current="page">Quick-Start · 15-Minute Hands-On Lab</div>
 <ul>
@@ -343,7 +351,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <div class="chap"><a href="17_appendix-guide.html">Chapter 17 · Appendix B: Literature Map, Triage & Exercises</a></div>
 <div class="chap"><a href="18_appendix-advanced-math.html">Chapter 18 · Appendix C: Advanced Math Toolbox</a></div>
 <div class="chap"><a href="research/index.html">Upstream Source Manuals</a></div></nav>
-<main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
+<main class="main" id="main-content" tabindex="-1">
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page"><ul>
 <li><a href="00a_quickstart.html#sec-u-0843d4227f">Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</a></li>
 <li><a href="00a_quickstart.html#sec-u-7dda3bf1e9">1. Zero-Install Browser Lab & 5-Minute Local Setup</a></li>
@@ -356,18 +364,123 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cc420cc624" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-0843d4227f">Quick-Start: 15-Minute Hands-On Lab and Study Roadmap</h1>
-<p>Right after finishing the <a href="index.html">Overview</a>, pause for 15 minutes before diving into Chapter 0's derivations. Most newcomers stall on array textbooks not because the algebra is impossible, but because they hit dense complex matrices before ever hearing or running a working array.</p>
-<p>Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four quick wins: a zero-install browser demo, a five-minute pure-NumPy setup, a short two-mic experiment, and a tailored study roadmap.</p>
+<p>Right after finishing the <a href="index.html">Overview</a>, pause for 15 minutes before opening Chapter 0's derivations. Most newcomers stall on array textbooks not because the algebra is impossible, but because they hit dense complex matrices before ever hearing a real comparison or running a working experiment.</p>
+<p>Written for undergraduates, first-year graduate students, and engineers new to audio front ends, this warm-up skips heavy proofs. It walks you through four concrete wins: listening to real recordings and zero-install browser labs, setting up pure NumPy in five minutes, running one command for a two-mic experiment while learning to read the three core plot types, and choosing your study roadmap.</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8296f2f2c0" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-7dda3bf1e9">1. Zero-Install Browser Lab &amp; 5-Minute Local Setup</h2>
-<p>Before opening a terminal, spend three minutes in the repository's zero-install browser lab. It synthesizes a four-microphone array inside a standalone HTML file—no Python install and no microphone permission required. <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">Run the four-mic lab online</a>. After downloading the repository, you can also open <a href="../assets/readme/lab/array-lab.html?lang=en"><code>array-lab.html</code></a> offline. The <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README_EN.md">lab guide</a> explains the controls.</p>
-<p>Once the page loads, try two quick listening checks while watching the sample-alignment animation:</p>
+<p>Before opening a terminal, spend three minutes hearing why multiple microphones beat a single mic. The repository ships six zero-install interactive browser labs that compute audio locally in your browser—no Python setup and no microphone permission needed. Start with the <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">online four-mic lab</a> (or open <a href="../assets/readme/lab/array-lab.html?lang=en"><code>array-lab.html</code></a> offline; see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/lab/README_EN.md">lab guide</a>) and try two quick listening checks:</p>
 <ol>
-<li><strong>Hear spatial steering</strong>: Compare single mic <code>M1</code> against steering left to source <strong>A</strong> (<code>1000 / 3000 Hz</code> tones) and right to source <strong>B</strong> (<code>3000 / 5000 Hz</code> taps). When you steer to A, delay alignment and averaging in this experiment leave less than <code>0.01%</code> of B's single-microphone power.</li>
-<li><strong>Spot the low-frequency limit</strong>: Keep steering left to A and check <em>"Switch B on the right to a 250 Hz low tone."</em> Neither the geometry nor the delays changed, yet B leaks back at <code>82.1%</code> power because 12 samples span under one-fifth of a <code>250 Hz</code> cycle—motivating superdirective and adaptive arrays in <a href="05_beamforming.html">Chapter 5</a>.</li>
+<li><strong>Hear spatial steering</strong>: Compare single mic <code>M1</code> against steering left to source <strong>A</strong> (<code>1000 / 3000 Hz</code> tones) and right to source <strong>B</strong> (<code>3000 / 5000 Hz</code> taps). When you steer to A, delay alignment and averaging leave less than <code>0.01%</code> of B's single-microphone power.</li>
+<li><strong>Spot the low-frequency limit</strong>: Keep steering left to A and check <em>"Switch B on the right to a 250 Hz low tone."</em> Neither the geometry nor the delays changed, yet B leaks back at <code>82.1%</code> power because four mics span under one-fifth of a <code>250 Hz</code> cycle—motivating superdirective and adaptive arrays in <a href="05_beamforming.html">Chapter 5</a>.</li>
 </ol>
-<p>Once you clone the repository, five top-level folders tell you where everything lives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Folder / What Lives Inside)" aria-description="Scrollable horizontally"><table>
+<p>Next, open the <a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en">online DOA &amp; spatial spectrum sandbox</a> (local <a href="../assets/readme/lab/doa-lab.html?lang=en"><code>doa-lab.html</code></a>) and drag the source angle slider to watch arrival delays and spectrum peaks track together. As you progress through the book, all six browser labs work both online and offline:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Interactive Browser Lab / Online &amp; Local Links)" aria-description="Scrollable horizontally"><table>
+<thead>
+<tr>
+<th scope="col">Interactive Browser Lab</th>
+<th scope="col">Online &amp; Local Links</th>
+<th scope="col">Core Behavior to Explore (Chapter)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4-Mic Beamforming Lab</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en">Online</a> | <a href="../assets/readme/lab/array-lab.html?lang=en"><code>array-lab.html</code></a></td>
+<td>Delay alignment, steering, and the low-frequency limit (<a href="05_beamforming.html">Chapters 1, 5</a>)</td>
+</tr>
+<tr>
+<td>DOA &amp; Spatial Spectrum Sandbox</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/doa-lab.html?lang=en">Online</a> | <a href="../assets/readme/lab/doa-lab.html?lang=en"><code>doa-lab.html</code></a></td>
+<td>Time-delay peak search, mainlobe width, and front–back mirror (<a href="04_doa-estimation.html">Chapter 4</a>)</td>
+</tr>
+<tr>
+<td>Acoustic Echo Cancellation Lab</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/aec-lab.html?lang=en">Online</a> | <a href="../assets/readme/lab/aec-lab.html?lang=en"><code>aec-lab.html</code></a></td>
+<td>Far-end echo convergence and double-talk weight freeze (<a href="06_aec.html">Chapter 6</a>)</td>
+</tr>
+<tr>
+<td>WPE Blind Dereverberation Lab</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/wpe-lab.html?lang=en">Online</a> | <a href="../assets/readme/lab/wpe-lab.html?lang=en"><code>wpe-lab.html</code></a></td>
+<td>Preserving early direct speech while trimming late reverberation tails (<a href="07_wpe-dereverberation.html">Chapter 7</a>)</td>
+</tr>
+<tr>
+<td>Multi-Source Tracking Sandbox</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/tracking-lab.html?lang=en">Online</a> | <a href="../assets/readme/lab/tracking-lab.html?lang=en"><code>tracking-lab.html</code></a></td>
+<td>Smoothing noisy bearing detections across moving speakers (<a href="09_source-tracking.html">Chapter 9</a>)</td>
+</tr>
+<tr>
+<td>End-to-End Front-End Pipeline</td>
+<td><a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/pipeline-lab.html?lang=en">Online</a> | <a href="../assets/readme/lab/pipeline-lab.html?lang=en"><code>pipeline-lab.html</code></a></td>
+<td>Cascading AEC, dereverberation, localization, and beamforming (<a href="10_engineering-practice.html">Chapter 10</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Synthetic signals isolate one mechanism at a time, whereas real rooms add reverberation and overlapping talkers. The repository includes four 15-mic real-room clips from the public LOCATA dataset (48 kHz, shared export gain 4; see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/NOTICE.txt">dataset notice</a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/assets/readme/cases/locata/levels-en.svg">level plot</a>). Lower your volume and compare them in order:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Listening Order &amp; WAV File / Processing Stage)" aria-description="Scrollable horizontally" id="audio-locata" data-audio-group="locata"><table>
+<thead>
+<tr>
+<th scope="col">Listening Order &amp; WAV File</th>
+<th scope="col">Processing Stage</th>
+<th scope="col">Audible Result &amp; 300–3400 Hz Interferer-Only Reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/readme/cases/locata/before.wav">Raw single mic <code>before.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="Raw single mic before.wav" src="../assets/readme/cases/locata/before.wav">Use the WAV link above to download.</audio></td>
+<td>Raw channel 7 reference</td>
+<td>Target talker A, interferer B, and room reverberation all mixed (<code>0.00 dB</code> baseline)</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/readme/cases/locata/after.wav">15-mic Delay-and-Sum <code>after.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="15-mic Delay-and-Sum after.wav" src="../assets/readme/cases/locata/after.wav">Use the WAV link above to download.</audio></td>
+<td>Offline DSB steered to A</td>
+<td>A stays clear while the B-only window drops by about <code>8.96 dB</code></td>
+</tr>
+<tr>
+<td>3. <a href="../assets/readme/cases/locata/mvdr.wav">15-mic Loaded MVDR <code>mvdr.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="15-mic Loaded MVDR mvdr.wav" src="../assets/readme/cases/locata/mvdr.wav">Use the WAV link above to download.</audio></td>
+<td>Adaptive minimum-variance beamformer</td>
+<td>Places a deeper null toward B, reducing the B-only window by about <code>16.38 dB</code></td>
+</tr>
+<tr>
+<td>4. <a href="../assets/readme/cases/locata/focus.wav">MVDR + Postfilter <code>focus.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="locata" aria-label="MVDR + Postfilter focus.wav" src="../assets/readme/cases/locata/focus.wav">Use the WAV link above to download.</audio></td>
+<td>Full-band MVDR with B monitor</td>
+<td>Offline geometry-assisted demo; B-only drops about <code>21.90 dB</code> with modest target attenuation</td>
+</tr>
+</tbody>
+</table></div>
+<p>While the 15-mic LOCATA clips demonstrate spatial nulling against a competing talker, the <strong>G01 4-mic Mandarin alignment clinic</strong> isolates why delay alignment must come before averaging. Derived at 16 kHz from public AISHELL-3 male speech and measured room noise using one shared export gain, as documented in the <a href="../assets/real_audio_clinic/NOTICE.txt">clinic notice</a>, these three clips complement LOCATA directly:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Listening Order &amp; WAV File (G01 · Shared Export Gain) / Measured SNR)" aria-description="Scrollable horizontally" id="audio-real-audio-clinic" data-audio-group="real_audio_clinic"><table>
+<thead>
+<tr>
+<th scope="col">Listening Order &amp; WAV File (G01 · Shared Export Gain)</th>
+<th scope="col" style="text-align: right;">Measured SNR</th>
+<th scope="col" style="text-align: right;">2–6 kHz Target HF Change</th>
+<th scope="col">Audible Result &amp; Physics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <a href="../assets/real_audio_clinic/audio/g01_single_mic.wav">Single-mic raw mix <code>g01_single_mic.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Single-mic raw mix g01_single_mic.wav" src="../assets/real_audio_clinic/audio/g01_single_mic.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><code>+2.50 dB</code></td>
+<td style="text-align: right;"><code>0.00 dB</code> (ref.)</td>
+<td>Real Mandarin male speech mixed with steady room and ambient hiss</td>
+</tr>
+<tr>
+<td>2. <a href="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">Unaligned 4-mic sum <code>g01_unaligned_4mic.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Unaligned 4-mic sum g01_unaligned_4mic.wav" src="../assets/real_audio_clinic/audio/g01_unaligned_4mic.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><code>+6.63 dB</code></td>
+<td style="text-align: right;"><strong><code>-12.58 dB</code></strong></td>
+<td>Summing $48^\circ$ oblique speech without delay alignment cancels 2–6 kHz highs and sounds muffled</td>
+</tr>
+<tr>
+<td>3. <a href="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">Time-aligned 4-mic sum <code>g01_aligned_4mic.wav</code></a><audio class="audio-sample" controls preload="none" data-audio-group="real_audio_clinic" aria-label="Time-aligned 4-mic sum g01_aligned_4mic.wav" src="../assets/real_audio_clinic/audio/g01_aligned_4mic.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><strong><code>+7.32 dB</code></strong></td>
+<td style="text-align: right;"><code>0.00 dB</code> (flat)</td>
+<td>Delay-aligned averaging preserves crisp highs while lifting overall SNR by <code>+4.82 dB</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Toggle between clips 2 and 3 to hear the contrast right away. Unaligned averaging raises the broadband SNR figure yet strips <code>12.58 dB</code> from <code>2–6 kHz</code> speech clarity, whereas delay-aligned summation keeps natural timbre while cutting background hiss.</p>
+<p>Once you clone the repository, four top-level folders tell you where all learning materials live:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Folder / What Lives Inside)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Folder</th>
@@ -384,41 +497,36 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td><code>codes/chapters/</code></td>
 <td>Per-chapter pure-NumPy kernels, exercises, and WAV audio</td>
-<td>Verifying examples, running exercises, listening</td>
+<td>Running starter demos, exercises, and listening</td>
 </tr>
 <tr>
-<td><code>assets/readme/lab/</code></td>
-<td>Zero-install 4-mic interactive browser lab and clips</td>
-<td>Instant listening demos or classroom walkthroughs</td>
+<td><code>assets/readme/</code> &amp; <code>assets/real_audio_clinic/</code></td>
+<td>Six browser labs, LOCATA clips, and G01 Mandarin clinic audio</td>
+<td>Zero-install visual demos or classroom walkthroughs</td>
 </tr>
 <tr>
 <td><code>figures/</code> &amp; <code>figures_en/</code></td>
 <td>High-resolution Chinese and English numbered PNG figures</td>
 <td>Zooming into plots or verifying axis scales</td>
 </tr>
-<tr>
-<td><code>scripts/</code> &amp; <code>tests/</code></td>
-<td>Style linter, website/PDF builders, and regression tests</td>
-<td>Checking setup health or verifying edits</td>
-</tr>
 </tbody>
 </table></div>
-<p>Use Python 3.12 or later. The introductory experiment and teaching baselines use NumPy and run on a standard CPU. The root <code>requirements.txt</code> pins NumPy, Matplotlib, and documentation tools. Follow the instructions for each upstream reproduction to set up its separate environment.</p>
-<p>From the repository root on macOS or Linux, first run <code>python3 --version</code>. If it reports a version below 3.12, use a newer installed interpreter for the first line, for example <code>python3.13 -m venv .venv</code>. Then install the dependencies and run the setup check.</p>
+<p>Now spend five minutes setting up Python 3.12 or later. All starter experiments and teaching baselines use pure NumPy and run smoothly on a standard laptop CPU. The root <code>requirements.txt</code> pins NumPy, Matplotlib, and documentation tools.</p>
+<p>From the repository root on macOS or Linux, first run <code>python3 --version</code>. If it reports a version below 3.12, use a newer installed interpreter for the first line, such as <code>python3.13 -m venv .venv</code>. Then install the dependencies and run the setup check:</p>
 <pre><code class="language-bash">python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
-<p>In Windows PowerShell, run these four commands.</p>
+<p>In Windows PowerShell, run these four commands:</p>
 <pre><code class="language-powershell">python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
-<p>On success, the last command prints JSON containing <code>schema_version</code> and <code>exercises</code> and exits with code <code>0</code>. It runs the 16 Chapter 0 math exercises to check that your Python interpreter, NumPy, and the tutorial modules work together.</p>
+<p>On success, the last command prints JSON containing <code>schema_version</code> and <code>exercises</code> and exits with code <code>0</code>. It executes the 16 Chapter 0 math exercises to verify that Python, NumPy, and the tutorial modules work together.</p>
 <p>If your first setup hits a snag, check these four quick fixes:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Symptom / Likely Cause)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Symptom / Likely Cause)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Symptom</th>
@@ -449,25 +557,17 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<p>Once the Chapter 0 check passes, run the two-mic experiment below.</p>
 <hr />
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9dbce4487b" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-8f6909fb50">2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum &amp; GCC-PHAT</h2>
-<p>In roughly a short example in pure NumPy, you can build a complete virtual two-microphone array from scratch. The script exercises both foundational spatial tasks at once: <strong>estimating source direction</strong> and <strong>aligning channels to reduce noise</strong>.</p>
-<p>Start with the physical geometry so every printed number makes immediate sense:</p>
-<pre><code class="language-text">                      +y (broadside, theta = 0 deg)
-                       ^
-                       |        /  incoming plane wave, theta = +30 deg
-                       |      /    (hits M2 first; extra path d*sin30° = 2 cm to M1)
-                       |    /
-        M1 (x = 0) ----+---- M2 (x = 4 cm) ---&gt; +x
-               |&lt;--- d = 4 cm ---&gt;|
-</code></pre>
+<p>With your environment ready, run a virtual two-microphone array that exercises both foundational spatial tasks at once: <strong>estimating source direction</strong> and <strong>aligning channels to reduce noise</strong>. Start with Figure 127 to trace the plane-wave geometry, delay peak, and SNR gain together; on narrow screens, <a href="../figures_en/fig127_two_mic_quickstart_intuition.png">open Figure 127 full size</a>.</p>
+<p><img alt="Figure 127: Two-mic plane-wave TDOA, GCC-PHAT peak, and DSB SNR gain" src="../figures_en/fig127_two_mic_quickstart_intuition.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>Read Figure 127 from <code>(a) → (b) → (c)</code> to tie the geometry directly to the terminal numbers below. Panel <code>(a)</code> shows a $+30^\circ$ wave hitting <code>M2</code> first and traveling an extra $d\sin\theta = 2.0\ \mathrm{cm}$ to <code>M1</code>, yielding $\tau_{12} = +58.3\ \mu\mathrm{s}$. Panel <code>(b)</code> contrasts standard cross-correlation with GCC-PHAT, whose whitened peak sharpens at <code>+58.6 μs</code>. Panel <code>(c)</code> shows single-mic inputs (<code>5.99</code> and <code>5.98 dB</code>) rising to <code>8.94 dB</code> when aligned—approaching the <code>+3.01 dB</code> limit and beating the <code>8.80 dB</code> unaligned sum.</p>
 <ul>
 <li><strong>Geometry and sampling</strong>: Two omnidirectional microphones sit $d = 4\ \mathrm{cm}$ ($0.04\ \mathrm{m}$) apart along the $x$-axis at $f_s = 16\ \mathrm{kHz}$ ($62.5\ \mu\mathrm{s}$ per sample) and room-temperature sound speed $c = 343\ \mathrm{m/s}$.</li>
 <li><strong>Angles and true delays</strong>: Horizontal angle $\theta$ increases clockwise from broadside ($+y$) toward $+x$. A broadside wave ($\theta = 0^\circ$) hits both mics simultaneously ($\tau_{12} = t_1 - t_2 = 0\ \mu\mathrm{s}$); at $\theta = 30^\circ$, the wave hits mic 2 first and travels $d\sin 30^\circ = 2\ \mathrm{cm}$ farther to mic 1.</li>
-<li><strong>Signal and noise</strong>: We synthesize a $2\ \mathrm{s}$ ($32000$-sample) broadband zero-mean source and add independent Gaussian white noise to each channel at roughly $6\ \mathrm{dB}$ single-mic <strong>Signal-to-Noise Ratio (SNR)</strong>.</li>
+<li><strong>Signal and noise</strong>: A $2\ \mathrm{s}$ ($32000$-sample) broadband zero-mean source is mixed with independent Gaussian white noise on each channel at roughly $6\ \mathrm{dB}$ single-mic <strong>Signal-to-Noise Ratio (SNR)</strong>.</li>
 </ul>
-<p>Before running the script, predict both numbers on scratch paper. First, compute the theoretical arrival delay at $\theta = 30^\circ$ (units: $\mathrm{m} / (\mathrm{m/s}) = \mathrm{s}$):</p>
+<p>Before running the command, predict both numbers on scratch paper. First, compute the theoretical arrival delay at $\theta = 30^\circ$ (units: $\mathrm{m} / (\mathrm{m/s}) = \mathrm{s}$):</p>
 <p>$$
 \tau_{12} = \frac{d\sin\theta}{c} = \frac{0.04 \times \sin 30^\circ}{343.0} = \frac{0.02}{343.0} \approx 58.31\ \mu\mathrm{s}.
 $$</p>
@@ -475,130 +575,93 @@ $$</p>
 <p>$$
 G_{\mathrm{DSB}} = 10\log_{10}\!\left(\frac{1}{1/2}\right) = 10\log_{10}(2) \approx +3.01\ \mathrm{dB}.
 $$</p>
-<p>The script runs two classic stages. First, <strong>Generalized Cross-Correlation with Phase Transform (GCC-PHAT)</strong> estimates the delay $\hat{\tau}_{12}$ and bearing $\hat{\theta}$ from the noisy pair. Second, <strong>Delay-and-Sum Beamforming (DSB)</strong> aligns mic 1 by $-\hat{\tau}_{12}$, averages both channels, and reports the SNR gain.</p>
-<p>Save the script below as <code>first_array_lab.py</code> and run <code>.venv/bin/python first_array_lab.py</code> from the repository root. In Windows PowerShell, run <code>.\.venv\Scripts\python.exe first_array_lab.py</code>.</p>
+<p>Run the built-in one-command starter right from the repository root—no manual file creation needed (in Windows PowerShell, replace <code>.venv/bin/python</code> with <code>.\.venv\Scripts\python.exe</code>):</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic --en
+</code></pre>
+<p>The command finishes in roughly <code>0.4 s</code> end-to-end on a standard CPU (about <code>30</code>–<code>140 ms</code> for the core math) and prints a formatted summary table. Pass <code>--save-dir &lt;dir&gt;</code> to export shared-gain WAV clips for listening. Under the default settings ($\theta = +30^\circ$, $d = 4\ \mathrm{cm}$, target input SNR <code>6.0 dB</code>), the measured output is:</p>
+<pre><code class="language-text">+-----------------------------+----------------------+----------------------+--------------------------------+
+| Metric                      | Ground Truth / Input |      Measured Output | Delta / Note                   |
++-----------------------------+----------------------+----------------------+--------------------------------+
+| Azimuth Angle               |           +30.00 deg |           +30.16 deg | err +0.16 deg                  |
+| Arrival Time Diff (TDOA)    |            +58.31 us |            +58.59 us | err +0.28 us (grid 3.91 us)    |
+| Signal-to-Noise Ratio (SNR) |     +6.02 dB (1 mic) | +9.04 dB (2-mic DSB) | gain +3.02 dB (limit +3.01 dB) |
+| Target Signal Retention     |   100.00% (0.000 dB) | 100.00% (-0.0001 dB) | aligned target preserved       |
++-----------------------------+----------------------+----------------------+--------------------------------+
+</code></pre>
+<p>The core intuition fits inside 17 lines of pure NumPy. First, <strong>Generalized Cross-Correlation with Phase Transform (GCC-PHAT)</strong> whitens the cross-spectrum so only phase differences drive the delay peak; second, <strong>Delay-and-Sum Beamforming (DSB)</strong> shifts the later mic 1 signal back by $-\hat{\tau}_{12}$ to align with mic 2 before averaging:</p>
 <pre><code class="language-python">import numpy as np
 
-fs, n, d, c, up = 16000, 32000, 0.04, 343.0, 16
-rng = np.random.default_rng(2026)
+def delay(x, tau, fs=16000):                          # Fractional delay via phase shift
+    f = np.fft.rfftfreq(len(x), 1.0 / fs)
+    return np.fft.irfft(np.fft.rfft(x) * np.exp(-2j * np.pi * f * tau), n=len(x))
 
-def delay(x, tau):
-    m = len(x)
-    freqs = np.fft.rfftfreq(m, 1.0 / fs)
-    ph = np.exp(-2j * np.pi * freqs * tau)
-    if m % 2 == 0:
-        ph[-1] = ph[-1].real
-    return np.fft.irfft(np.fft.rfft(x) * ph, n=m)
+# 1) GCC-PHAT: whiten cross-spectrum magnitude and zero-pad IFFT to locate delay peak
+n_fft, up = 2 * len(x1), 16
+G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
+cc = np.fft.irfft(G / (np.abs(G) + 1e-12), n_fft * up)
+k = int(np.floor((d / c) * fs * up))                  # Search only physical lags |tau| &lt;= d/c
+lags = np.arange(-k, k + 1)
+tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
+theta_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
 
-S = np.fft.rfft(rng.standard_normal(n)); S[0] = S[-1] = 0.0
-s = np.fft.irfft(S, n); s /= np.std(s)
-v1, v2 = 0.5 * rng.standard_normal(n), 0.5 * rng.standard_normal(n)
-
-for deg in (0.0, 30.0):
-    tau = d * np.sin(np.deg2rad(deg)) / c
-    s1, s2 = delay(s, tau), s
-    x1, x2 = s1 + v1, s2 + v2
-    n_fft = 2 * n
-    G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
-    H = G / (np.abs(G) + 1e-12)
-    if up &gt; 1:  # Padding the even-length spectrum pairs the old Nyquist bin.
-        H[-1] *= 0.5
-    cc = up * np.fft.irfft(H, n_fft * up)
-    k = int(np.floor((d / c) * fs * up))
-    lags = np.arange(-k, k + 1)
-    tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
-    deg_hat = np.rad2deg(np.arcsin(np.clip(c * tau_hat / d, -1.0, 1.0)))
-    correction = -tau_hat
-    y_sig = 0.5 * (delay(s1, correction) + s2)
-    y_noi = 0.5 * (delay(v1, correction) + v2)
-    target_db = 10 * np.log10(np.mean(y_sig**2) / np.mean(s2**2))
-    snr_in = np.mean(s2**2) / (0.5 * (np.mean(v1**2) + np.mean(v2**2)))
-    gain = 10 * np.log10((np.mean(y_sig**2) / np.mean(y_noi**2)) / snr_in)
-    print(f&quot;theta={deg:4.1f} deg | true={tau*1e6:5.2f} us | &quot;
-          f&quot;GCC-PHAT={tau_hat*1e6:5.2f} us ({deg_hat:4.1f} deg) | &quot;
-          f&quot;DSB gain={gain:+.2f} dB | target={target_db:.5f} dB&quot;)
+# 2) Delay-and-Sum (DSB): advance the later mic 1 by -tau_hat and average both channels
+y = 0.5 * (delay(x1, -tau_hat, fs) + x2)
 </code></pre>
-<p>With these parameters and random seed, the final column shows the change in target power relative to one microphone:</p>
-<pre><code class="language-text">theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 dB | target=0.00000 dB
-theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
-</code></pre>
-<p>Only sampled lags satisfying $|\tau|\le d/c$ enter the search. With these settings, endfire is at $116.62\ \mu\mathrm{s}$ and the largest admissible grid lag is $113.28\ \mu\mathrm{s}$ (about $76.3^\circ$). Near endfire, a small lag change produces a larger angle change. The inverse sine returns an angle in the front half-plane. For example, $60^\circ$ and $120^\circ$ have the same sine, so one microphone pair cannot tell them apart from the lag. <a href="03_array-geometry.html#sec-3-1">Chapter 3 §3.1</a> explains this front–back ambiguity.</p>
-<p>Use the sign to check the result. At $30^\circ$, mic 2 receives the sound first, so $\hat{\tau}_{12}$ is positive. The script has the whole recording and can advance the later mic 1 signal. A real-time system can hold back the earlier mic 2 signal by the same amount, then add the two channels. <a href="02_basics-signal-model.html#e02-20">Exercise E02-20</a> shows how to implement a delay between sample times.</p>
-<p>If <code>rfft</code> and <code>irfft</code> are new to you, these four rows summarize what each block does:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Code Block / Role)" aria-description="Scrollable horizontally"><table>
+<p>Those 17 lines omit even-length Nyquist symmetry handling and metric reporting to keep the signal flow transparent; the full reproducible implementation lives in <code>codes.chapters.ch00.quickstart_two_mic</code>, with interpolation boundaries explained in <a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> and fractional delays in <a href="02_basics-signal-model.html#e02-20">Exercise E02-20</a>.</p>
+<p>Check the sign right away: at $30^\circ$, mic 2 receives the sound first, so $\hat{\tau}_{12}$ is positive. Because the offline demo holds the whole clip, it advances the later mic 1 signal; a real-time system instead holds back the earlier mic 2 signal by the same duration before summing.</p>
+<p>Now look at a geometric boundary that often surprises newcomers: <strong>why is bearing estimation sharp near broadside, yet much noisier near endfire?</strong></p>
+<p>Think of a vertical stick standing in sunlight. Near <strong>high noon</strong>, a few degrees of sun motion shifts the shadow edge noticeably across the ground. Near <strong>sunset</strong>, when light skims almost horizontally, the projection along the axis barely changes per degree—so a tiny error in measuring the projection length stretches into several degrees of error when you infer the sun's angle.</p>
+<p>A two-mic array obeys the exact same sine projection law: arrival delay $\tau_{12} = (d/c)\sin\theta$ is the sound wave's projection onto the array axis. Near broadside ($\theta = 0^\circ$), $\sin\theta$ changes steeply, so a tiny lag quantization step maps to a tiny angle error. Approaching endfire ($|\theta| \to 90^\circ$), $\sin\theta$ flattens out and the slope of $\hat{\theta} = \arcsin(c\hat{\tau}_{12}/d)$, namely $1/\sqrt{1-\sin^2\theta}$, grows rapidly.</p>
+<p>Passing <code>--angle 80</code> confirms this directly: the true lag <code>114.85 us</code> snaps to the outermost admissible grid point <code>113.28 us</code>—a lag error of just <code>-1.57 us</code>—yet the estimated angle drops to <code>76.26 deg</code> (<code>-3.74 deg</code> error). Because $\arcsin$ only spans the front half-plane $[-90^\circ, +90^\circ]$, angles such as $60^\circ$ and $120^\circ$ share the same sine; <a href="03_array-geometry.html#sec-3-1">Chapter 3 §3.1</a> explains this front–back ambiguity.</p>
+<p>Without editing any code, try four CLI sweeps with <code>quickstart_two_mic --en</code> to observe each physical principle firsthand:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (CLI Flag Added to quickstart_two_mic --en / Verified Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
-<th scope="col">Code Block</th>
-<th scope="col">Role</th>
-<th scope="col">Beginner Reading Tip</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>delay(x, tau)</code></td>
-<td>Shifts a periodically extended record by a delay that can fall between samples</td>
-<td>Leaves DC unchanged. For the even-length record, the single Nyquist bin is interpolated as a real cosine and multiplied by $\cos(\pi f_s\tau)$</td>
-</tr>
-<tr>
-<td><code>S / s / v1, v2</code></td>
-<td>Builds a broadband target and independent white noise</td>
-<td>The target's DC and Nyquist bins are zero. Noise standard deviation <code>0.5</code> gives about <code>6 dB</code> SNR</td>
-</tr>
-<tr>
-<td><code>G / H / cc / tau_hat</code></td>
-<td>Estimates lag and bearing via GCC-PHAT</td>
-<td>Padding the spectrum before the inverse FFT refines the lag grid from <code>62.5 us</code> to <code>3.91 us</code>. <a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> explains the Nyquist and amplitude corrections</td>
-</tr>
-<tr>
-<td><code>y_sig / y_noi / gain</code></td>
-<td>Runs Delay-and-Sum and measures SNR gain</td>
-<td>Tracks signal and noise components separately so overall volume scaling cannot fool SNR</td>
-</tr>
-</tbody>
-</table></div>
-<p>Keep three takeaways from these two lines of output.</p>
-<ol>
-<li><strong>Direction lives in arrival delay, and phase whitening sharpens the peak</strong>: In the noiseless single-path model, the cross-spectrum phase varies with frequency as $-2\pi f\tau_{12}$. Dividing by its magnitude plus a small constant gives most bins similar weight while suppressing near-zero bins. Their inverse-transform contributions add in phase near the true lag. The example finds <code>0.00 us</code> (<code>0.0 deg</code>) and <code>58.59 us</code> (<code>30.2 deg</code>), the grid point closest to <code>58.31 us</code>.</li>
-<li><strong>Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$</strong>: Exact delay compensation preserves all target power. Using the estimated delay at $30^\circ$ retains about $99.9983\%$ of target power, so the change rounds to $-0.00007$ dB while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured <code>+2.99 dB</code> and <code>+3.02 dB</code> sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.</li>
-<li><strong>Gain relies on accurate alignment and uncorrelated noise</strong>: Start from the original script for each change below and compare the delay estimate and SNR gain.</li>
-</ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (One-Line Edit to Try / Verified Output)" aria-description="Scrollable horizontally"><table>
-<thead>
-<tr>
-<th scope="col">One-Line Edit to Try</th>
+<th scope="col">CLI Flag Added to <code>quickstart_two_mic --en</code></th>
 <th scope="col">Verified Output</th>
-<th scope="col">Acoustic Principle Revealed (Chapter Link)</th>
+<th scope="col">Acoustic Principle Revealed (Chapter)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Change <code>correction = -tau_hat</code> to <code>correction = 0.0</code> at $30^\circ$</td>
-<td>Target drops <code>-2.69 dB</code>, with <code>+0.30 dB</code> SNR gain</td>
-<td>Averaging without alignment causes phase cancellation at some target frequencies (<a href="01_problem-definition.html#e01-05">E01-05</a>)</td>
+<td><code>--angle 0</code></td>
+<td><code>0.00 us</code> (<code>+0.00 deg</code>), SNR gain <code>+2.99 dB</code></td>
+<td>Broadside waves align naturally; averaging halves independent noise power (<a href="01_problem-definition.html#sec-1-1-6">Chapter 1 §1.1.6</a>)</td>
 </tr>
 <tr>
-<td>Add <code>v2 = v1</code> before the loop</td>
-<td>Gain is <code>+0.00 dB</code> at $0^\circ$; $30^\circ$ reads <code>25.8 deg</code> with <code>+2.12 dB</code> gain</td>
-<td>At zero lag, averaging preserves identical noise. For the angled target, coherent noise pulls the estimate toward zero lag, while delay compensation still reduces some noise (<a href="05_beamforming.html#sec-5-2">Chapter 5 §5.2</a>)</td>
+<td><code>--angle 80</code></td>
+<td><code>113.28 us</code> (<code>+76.26 deg</code>, err <code>-3.74 deg</code>), gain <code>+3.03 dB</code></td>
+<td>Endfire $\arcsin$ stretches lag errors into angle errors, yet noise averaging still holds (<a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a>)</td>
 </tr>
 <tr>
-<td>Change both channels' noise standard deviations from <code>0.5</code> to <code>1.0</code> (about <code>0 dB</code> input SNR)</td>
-<td>Still finds <code>58.59 us</code> (<code>30.2 deg</code>) and <code>+3.02 dB</code> gain</td>
-<td>With the target aligned and the same noise scaling on both microphones, theoretical gain depends on mic count and correlation (<a href="01_problem-definition.html#sec-1-1-6">Chapter 1 §1.1.6</a>)</td>
+<td><code>--spacing-cm 8</code></td>
+<td>True lag doubles to <code>116.62 us</code>; peak reads <code>117.19 us</code> (<code>+30.16 deg</code>)</td>
+<td>Wider spacing amplifies timing cues while lowering the spatial aliasing frequency (<a href="03_array-geometry.html#sec-3-2-3">Chapter 3 §3.2.3</a>)</td>
 </tr>
 <tr>
-<td>Double spacing <code>d = 0.04</code> to <code>0.08</code></td>
-<td>True lag doubles to <code>116.62 us</code> and the peak reaches <code>117.19 us</code></td>
-<td>Wider spacing increases the delay and lowers the frequency at which spatial aliasing can occur (<a href="03_array-geometry.html#sec-3-2-3">Chapter 3 §3.2.3</a>)</td>
+<td><code>--snr-db 0</code></td>
+<td>Input <code>+0.02 dB</code> → output <code>+3.04 dB</code>; angle <code>+30.16 deg</code></td>
+<td>With aligned targets and uniform noise scaling, theoretical gain stays at <code>+3.01 dB</code> (<a href="01_problem-definition.html#sec-1-1-6">Chapter 1 §1.1.6</a>)</td>
 </tr>
 </tbody>
 </table></div>
+<p>Remember that the <code>+3.01 dB</code> gain relies on two assumptions—accurate alignment and uncorrelated noise. Averaging at $30^\circ$ without delay alignment causes phase cancellation at higher frequencies (heard directly in Section 1's G01 clips and quantified in <a href="01_problem-definition.html#e01-05">E01-05</a>), while identical or coherent directional interference survives simple averaging and calls for adaptive nulling in <a href="05_beamforming.html#sec-5-2">Chapter 5 §5.2</a>.</p>
+<p><strong>Three-step guide to reading waveforms, spectrograms, and beampatterns</strong>: almost every figure and interactive lab in this book uses one of three visual views—knowing what to inspect first makes all 126 figures immediately approachable:</p>
+<ol>
+<li><strong>Waveform (time vs. amplitude) — check loudness and peak alignment</strong>: taller swings mean louder sound. When channels overlay, check whether target peaks stack cleanly on top of each other and whether the fuzzy background noise band grows thinner.</li>
+<li><strong>Spectrogram (time vs. frequency, brightness for energy) — check horizontal harmonics and high-frequency roll-off</strong>: voiced speech draws parallel horizontal bands that rise and fall with pitch, while white noise looks like even grain across the panel. Darkening at the top edge signals low-pass filtering, misaligned cancellation, or bandwidth limits.</li>
+<li><strong>Beampattern (angle vs. gain in dB, linear or polar) — check mainlobe aim and deep nulls</strong>: the tallest, widest bulge is the <strong>mainlobe</strong> showing where the array listens most sensitively; smaller bumps beside it are <strong>sidelobes</strong> that leak interference; sharp downward notches are <strong>nulls</strong> aimed to cancel directional noise such as a fan or competing talker.</li>
+</ol>
+<p>Try applying these three steps right now to the waveform envelopes in <a href="index.html#demo-listening">Overview Figure 29</a> and the spatial spectrum inside the <a href="../assets/readme/lab/doa-lab.html?lang=en">DOA sandbox</a>.</p>
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-296e184f36" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ff7f95eefe">3. Three Tailored Study Tracks (Four-Gate &amp; Appendix C Navigation)</h2>
 <p>Now that your first array experiment works, pick a study track instead of reading every math proof upfront. Core prerequisites progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0 Core Mathematical Foundations</a> (Gates 1A → 1B → 2, with zero forward jumps).</p>
 <p>Specialized Gate 3 tools—four-frame coordinates, $\mathrm{SO}(3)$ rotations, $z$-domain polyphase, sparse coarray tensors, convex optimization, EM, and spherical harmonics—sit in <a href="18_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a>. Skip them on your first pass and consult them only when needed.</p>
+<p>Figure 128 maps all four math gates to four reader profiles; on narrow screens, <a href="../figures_en/fig128_book_roadmap_tracks.png">open Figure 128 full size</a>.</p>
+<p><img alt="Figure 128: Four-gate math dependencies and four reader study tracks" src="../figures_en/fig128_book_roadmap_tracks.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>Compare the top and bottom halves of Figure 128 column by column. Across the top, solid boxes show Chapter 0's linear prerequisites—<code>1A</code> basics, <code>1B</code> phasors and STFT, and the <code>2A / 2B / 2C</code> core engine—while the dashed <code>03</code> box separates Appendix C for on-demand lookup. Along the bottom, four reader tracks align under the gates they need, and the two tables below map them to exact chapters and three actionable study paths.</p>
 <p>Here is how the four gates map cleanly to every chapter:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Math Gate / Location)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Math Gate / Location)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Math Gate</th>
@@ -640,7 +703,7 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 <li><strong>Taking a signal-processing course or shipping an audio front end</strong> → pick the <strong>Core Algorithm Engineer Track</strong>.</li>
 <li><strong>Reproducing research papers or targeting imaging, distributed, or wearable arrays</strong> → pick the <strong>Research &amp; Complete Mastery Track</strong>.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Study Track / Time Budget)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Study Track / Time Budget)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Study Track</th>
@@ -672,7 +735,7 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 </table></div>
 <p>Whichever track you pick, this calm three-step chapter rhythm keeps momentum high:</p>
 <ul>
-<li><strong>Read figures and intuition before algebra</strong>: Skim each chapter's opening scene, diagrams, and tiny worked examples first; look up any unfamiliar symbol immediately in <a href="16_appendix-symbols-math.html">Appendix A</a>.</li>
+<li><strong>Read figures and intuition before algebra</strong>: Skim each chapter's opening scene, browser lab, diagrams, and tiny worked examples first; look up any unfamiliar symbol immediately in <a href="16_appendix-symbols-math.html">Appendix A</a>.</li>
 <li><strong>Master the core track before branching</strong>: Skip <code>[★★]</code> optional subsections and <a href="18_appendix-advanced-math.html">Appendix C</a> Gate 3 tools on your first pass, returning to them right when a project or special topic demands them.</li>
 <li><strong>Keep the troubleshooting table close</strong>: When real code or hardware shows divergence, clock drift, or distortion, consult <a href="17_appendix-guide.html#sec-17-4">Appendix B §17.4</a> to trace symptoms directly to root causes and fixes.</li>
 </ul>
@@ -680,77 +743,82 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-eb87b35631" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-e928ef2543">4. Audio Listening Safety &amp; One-Page Experiment Cheat Sheet</h2>
 <p>The repository ships 283 companion audio clips and 360 runnable pure-NumPy exercises. Remember one practical rule before listening so later chapters stay focused on physics rather than repeating disclaimers:</p>
 <blockquote>
-<p><strong>Scope &amp; Listening Safety Note</strong>: Lower your headphone or speaker volume before opening any companion <code>.wav</code> clip, because pure tones, sweeps, and impulses sound louder than casual speech. Within each experiment, synthetic clips share one fixed export gain so level drops stay directly audible; they isolate specific physical mechanisms rather than serving as natural speech or industrial benchmarks. Listen to the 15-mic LOCATA indoor recording for beamforming with two speakers, and to the 16-mic DEMAND riverside recording for an outdoor comparison of microphone averaging. Both are in the <a href="index.html#audio-assets">overview audio index</a>.</p>
+<p><strong>Scope &amp; Listening Safety Note</strong>: Lower your headphone or speaker volume before opening any companion <code>.wav</code> clip, because pure tones, sweeps, and impulses sound louder than casual speech. Within each experiment, synthetic clips share one fixed export gain so level drops stay directly audible; they isolate specific physical mechanisms rather than serving as natural speech or industrial benchmarks. For real-room two-talker beamforming, listen to the 15-mic LOCATA clips in Section 1; for outdoor multi-mic averaging, try the 16-mic DEMAND riverside clips listed in the <a href="index.html#audio-assets">overview audio index</a>.</p>
 </blockquote>
-<p>Copy the commands you need from below and run them from the repository root. After the Chapter 0 setup check, you can run topic-specific baselines or use the portable suite before contributing changes. In Windows PowerShell, put each command on one line and replace <code>.venv/bin/python</code> with <code>.\.venv\Scripts\python.exe</code>.</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+<p>Once your environment is ready, copy any of the five learner commands below and run them from the repository root to verify each module as you study. In Windows PowerShell, put each command on one line and replace <code>.venv/bin/python</code> with <code>.\.venv\Scripts\python.exe</code>.</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_two_mic --en
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m \
   codes.chapters.ch00.cross_chapter.ch02_05_baselines
 .venv/bin/python -m \
   codes.chapters.ch00.cross_chapter.ch06_09_baselines
 .venv/bin/python -m codes.chapters.ch12.chapter12_exercises
-.venv/bin/python scripts/style_lint.py
-.venv/bin/python scripts/run_portable_ci.py
 </code></pre>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Command Order / Scope)" aria-description="Scrollable horizontally"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Command Order / Scope)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Command Order</th>
 <th scope="col">Scope</th>
-<th scope="col">What It Verifies</th>
+<th scope="col">What It Verifies for Learners</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;">1</td>
+<td><code>ch00</code> 2-Mic Starter</td>
+<td>Reproduces 2-mic GCC-PHAT localization and DSB denoising with CLI parameter sweeps and WAV export</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
 <td><code>ch00</code> Math Foundations</td>
 <td>All 16 Chapter 0 foundational math exercises (geometry, phasors, matrices, Bayes)</td>
 </tr>
 <tr>
-<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
 <td><code>ch02–05</code> Spatial Baselines</td>
 <td>STFT round-trip, GCC-PHAT, Bartlett/Capon/MUSIC, and DSB/MVDR/LCMV/GSC</td>
 </tr>
 <tr>
-<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
 <td><code>ch06–09</code> Enhancement &amp; Tracking</td>
 <td>AEC convergence, WPE dereverberation, PIT/SI-SDR, and Kalman/particle tracking</td>
 </tr>
 <tr>
-<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
 <td><code>ch12–15</code> Special Topics</td>
 <td>Acoustic imaging exercises; swap <code>ch12</code> / <code>chapter12</code> for <code>ch13</code>–<code>ch15</code> for Topics II–IV</td>
 </tr>
-<tr>
-<td style="text-align: right;">5</td>
-<td><code>style_lint.py</code> Prose Check</td>
-<td>Read-only check for paragraph length, parentheses depth, and clear textbook prose</td>
-</tr>
-<tr>
-<td style="text-align: right;">6</td>
-<td>Portable regression suite</td>
-<td>Runs publication checks, cross-chapter baselines, and tests available in the current environment. Lists excluded test modules</td>
-</tr>
 </tbody>
 </table></div>
-<p>The portable suite regenerates the combined HTML used for validation. It selects tests based on whether upstream source caches are present and whether the machine matches the original generation environment. To prepare for a full regression run, see the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md">script guide</a>.</p>
-<p>These outputs show what to look for on your first run of the cross-chapter baselines.</p>
+<p>These outputs show what to look for on your first run of the cross-chapter baselines:</p>
 <ul>
 <li><code>GCC-PHAT tau12 (samples): 3.0</code> means mic 1 arrives 3 samples after mic 2 ($187.5\ \mu\mathrm{s}$ at $16\ \mathrm{kHz}$).</li>
 <li><code>DSB target response</code> and <code>MVDR target response</code> near <code>1+0j</code> confirm exact distortionless gain on the target.</li>
 <li><code>STFT round-trip maximum error</code> around $10^{-15}$ confirms perfect analysis–synthesis reconstruction up to double-precision rounding.</li>
 </ul>
-<p>For per-exercise entry points across all 360 problems and read-only checks across all 32 audio manifests, open the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and the <a href="research/05_exercises_and_audio.html">Audio &amp; Exercise Experiment Manual</a>.</p>
+<p>For per-exercise entry points across all 360 problems and audio verification commands, open the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Code Directory Guide</a> and the <a href="research/05_exercises_and_audio.html">Audio &amp; Exercise Experiment Manual</a>.</p>
 <p>Your local setup works and your first virtual two-mic array is already running. Follow your chosen track from Section 3 into <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a>—or jump straight to <a href="01_problem-definition.html">Chapter 1: Problem Definition and Binaural Inspiration</a>.</p>
 <hr />
 <blockquote>
-<p>📄 Page Info: 0 figures | <a href="index.html">Back to Overview</a></p>
+<p>📄 Page Info: 2 figures | <a href="index.html">Back to Overview</a></p>
 </blockquote><div class="pn"><span><a href="index.html">← Course Overview</a></span><span><a href="00_math-foundations.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
-</main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
+</main><aside class="toc-rail toc-right" aria-label="On this page"><div class="toc-right-head"><span>On this page</span><span class="toc-right-pct">0%</span></div><ul class="toc-right-list"><li class="toc-right-item"><a class="toc-right-link is-active" aria-current="location" href="#sec-u-7dda3bf1e9">1. Zero-Install Browser Lab &amp; 5-Minute Local Setup</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-8f6909fb50">2. Your First 15-Minute Array Experiment: 2-Mic Delay-and-Sum &amp; GCC-PHAT</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-ff7f95eefe">3. Three Tailored Study Tracks (Four-Gate &amp; Appendix C Navigation)</a></li><li class="toc-right-item"><a class="toc-right-link" href="#sec-u-e928ef2543">4. Audio Listening Safety &amp; One-Page Experiment Cheat Sheet</a></li></ul></aside></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
 <script>(() => {
-  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
   const peerFragments = new Map([["sec-u-0843d4227f","sec-u-cc420cc624"],["sec-u-7dda3bf1e9","sec-u-8296f2f2c0"],["sec-u-8f6909fb50","sec-u-9dbce4487b"],["sec-u-e928ef2543","sec-u-eb87b35631"],["sec-u-ff7f95eefe","sec-u-296e184f36"]]);
+  for (const el of document.querySelectorAll('[data-track-tier="2"],[data-track-tier="3"]')) {
+    el.dataset.trackTierNum = el.dataset.trackTier;
+    el.dataset.trackTier = el.dataset.trackTier === '3' ? 'deep' : 'advanced';
+  }
+  for (const btn of document.querySelectorAll('[data-masp-search-open]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:open-search')));
+  }
+  for (const btn of document.querySelectorAll('[data-masp-conv-toggle]')) {
+    btn.addEventListener('click', () => window.dispatchEvent(new CustomEvent('masp:toggle-conventions')));
+  }
+  for (const btn of document.querySelectorAll('.masp-track-btn[data-track-mode]')) {
+    btn.addEventListener('click', () => window.MaspSite?.setTrackMode?.(btn.dataset.trackMode));
+  }
   const namedMarker = 'a[name]:not([href])';
   function fragmentTarget() {
     let fragment = location.hash.slice(1);
@@ -957,4 +1025,9 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
     window.addEventListener('hashchange', keepSharedPosition);
   }
 })();</script>
+<script defer src="assets/i18n_en.js"></script>
+<script defer src="assets/app.js"></script>
+<script defer src="assets/search.js"></script>
+<script defer src="assets/glossary.js"></script>
+<script defer src="assets/audio_compare.js"></script>
 </body></html>

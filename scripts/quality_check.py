@@ -237,7 +237,7 @@ EXPECTED_LEGACY_ROUTES = {
 EXPECTED_SECTION_COUNT = 178
 EXPECTED_SUBSECTION_COUNT = 861
 EXPECTED_OUTLINE_ITEM_COUNT = 1060
-EXPECTED_FIGURE_NUMBERS = set(range(1, 127))
+EXPECTED_FIGURE_NUMBERS = set(range(1, 181))
 # Independent publication catalog; update explicitly when numbered figures change.
 EXPECTED_FIGURES = (
     'fig01_binaural.png',
@@ -366,6 +366,60 @@ EXPECTED_FIGURES = (
     'fig124_aec_mse_cascade_stereo.png',
     'fig125_ekf_ukf_imm_tracking.png',
     'fig126_nearfield_distance_bubble_geometry.png',
+    'fig127_two_mic_quickstart_intuition.png',
+    'fig128_book_roadmap_tracks.png',
+    'fig129_db_scale_noise_averaging.png',
+    'fig130_stft_window_tradeoff.png',
+    'fig131_hermitian_whitening_geometry.png',
+    'fig132_gauss_newton_lm_step.png',
+    'fig133_diffuse_coherence_sinc_j0.png',
+    'fig134_speech_band_mems_aweight.png',
+    'fig135_four_mic_coherent_6db.png',
+    'fig136_schroeder_t60_critical_dist.png',
+    'fig137_nearfield_wavefront_mismatch.png',
+    'fig138_unified_3d_coordinates.png',
+    'fig139_rank_ambiguity_endfire_error.png',
+    'fig140_array_hardware_mismatch.png',
+    'fig141_root_music_esprit_geometry.png',
+    'fig142_dpd_reverb_aic_mdl.png',
+    'fig143_sparse_gridless_seld_accdoa.png',
+    'fig144_resolution_threshold_crlb.png',
+    'fig145_dma_patterns_eq_cost.png',
+    'fig146_sdw_mwf_decomposition.png',
+    'fig147_amp_clipping_smartpa_tap.png',
+    'fig148_pbfdkf_step_reconvergence.png',
+    'fig149_rir_wpe_delay_taps.png',
+    'fig150_wpe_mvdr_vs_wpd.png',
+    'fig151_auxiva_ilrma_overiva_models.png',
+    'fig152_fastmnmf_joint_diag.png',
+    'fig153_cacgmm_sphere_gss_error.png',
+    'fig154_sisdr_orthogonal_projection.png',
+    'fig155_kalman_precision_chi2_gate.png',
+    'fig156_gmphd_intensity_ospa_gospa.png',
+    'fig157_doa_track_beam_dual_clock.png',
+    'fig158_asrc_ring_buffer_farrow.png',
+    'fig159_spectral_sub_musical_noise.png',
+    'fig160_realtime_frame_rtf_gantt.png',
+    'fig161_multitalker_wer_metrics.png',
+    'fig162_product_envelope_funnel.png',
+    'fig163_csm_welch_diagonal_anatomy.png',
+    'fig164_imaging_model_mismatch.png',
+    'fig165_damas_convergence_dr_lobes.png',
+    'fig166_spiral_shear_parallax_funcbf.png',
+    'fig167_danse_compression_broadcast.png',
+    'fig168_distributed_dim_boundary.png',
+    'fig169_danse_update_convergence.png',
+    'fig170_wasn_topology_comm_latency.png',
+    'fig171_tetrahedron_foa_open_rigid_eq.png',
+    'fig172_ambisonic_head_tracking_rt.png',
+    'fig173_wearable_bsm_phase_collapse.png',
+    'fig174_binaural_mvdr_collapse_beta.png',
+    'fig175_tse_concat_film_crossattn.png',
+    'fig176_der_overlap_eend_attractors.png',
+    'fig177_stft_tensor_numpy_traps.png',
+    'fig178_upstream_first_troubleshooting.png',
+    'fig179_matrix_products_schur.png',
+    'fig180_is_div_heavy_tail_hungarian.png',
 )
 EXPECTED_EXERCISE_COUNT = 360
 EXPECTED_EXERCISE_COUNTS = {
@@ -761,11 +815,11 @@ def check_sources(errors: list[str], notices: list[str]):
                           ROOT / "scripts" / "README.md",
                           ROOT / "codes" / "chapters" / "README.md") if p.exists()]
     readme_zh = ROOT / "README.md"
-    if readme_zh.exists() and "16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图" not in readme_zh.read_text(encoding="utf-8"):
-        fail(errors, "README.md 全书统计基线过期：应含 16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图")
+    if readme_zh.exists() and "16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图" not in readme_zh.read_text(encoding="utf-8"):
+        fail(errors, "README.md 全书统计基线过期：应含 16 章正文 · 3 篇附录 · 360 道可运行练习 · 180 张编号图")
     readme_en = ROOT / "README_EN.md"
-    if readme_en.exists() and "16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures" not in readme_en.read_text(encoding="utf-8"):
-        fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures")
+    if readme_en.exists() and "16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures" not in readme_en.read_text(encoding="utf-8"):
+        fail(errors, "README_EN.md 全书统计基线过期：应含 16 chapters · 3 appendices · 360 runnable exercises · 180 numbered figures")
     for path in paths:
         original = path.read_text(encoding="utf-8")
         errors.extend(f"{path.relative_to(ROOT)}: {issue}"
@@ -1104,11 +1158,25 @@ def check_figures(errors: list[str]):
             if width < 800 or height < 300:
                 fail(errors, f"图片分辨率过低：figures/{name}: {width}×{height}")
             number = int(re.match(r"fig(\d{2,3})_", name).group(1))
-            script_name = ("make_concept_figures.py" if 88 <= number <= 126 else "make_math_figures.py" if 84 <= number <= 87 else "make_wearable_figures.py" if 76 <= number <= 79 else "make_tse_figures.py" if 80 <= number <= 83 else "make_selection_figures.py" if number == 74 else "make_channel_figures.py" if number == 73 else "make_tracking_figures.py" if number == 72 else "make_css_figures.py" if number == 71 else "make_delay_figures.py" if number == 70 else "make_reference_figures.py" if number == 69 else "make_beamforming_figures.py" if number == 68 else "make_figures.py" if number <= 24 or number in (28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 75)
+            script_name = ("make_pedagogy_figures.py" if 127 <= number <= 180 else "make_concept_figures.py" if 88 <= number <= 126 else "make_math_figures.py" if 84 <= number <= 87 else "make_wearable_figures.py" if 76 <= number <= 79 else "make_tse_figures.py" if 80 <= number <= 83 else "make_selection_figures.py" if number == 74 else "make_channel_figures.py" if number == 73 else "make_tracking_figures.py" if number == 72 else "make_css_figures.py" if number == 71 else "make_delay_figures.py" if number == 70 else "make_reference_figures.py" if number == 69 else "make_beamforming_figures.py" if number == 68 else "make_figures.py" if number <= 24 or number in (28, 29, 30, 31, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 75)
                            else "make_aec_figures.py")
             script_path = ROOT / "scripts" / script_name
             for issue in png_provenance_issues(path, script_path):
                 fail(errors, f"PNG 溯源失效：figures/{name}: {issue}")
+            if 127 <= number <= 180:
+                with Image.open(path) as image:
+                    raw_inputs = image.info.get("GeneratorInputs")
+                try:
+                    parsed_inputs = json.loads(raw_inputs) if raw_inputs else None
+                except (TypeError, ValueError):
+                    parsed_inputs = None
+                if not isinstance(parsed_inputs, dict) or not parsed_inputs:
+                    fail(errors, f"图{number}教学新图缺少 GeneratorInputs 摘要")
+                else:
+                    for rel, digest in parsed_inputs.items():
+                        src_p = ROOT / rel
+                        if not src_p.is_file() or hashlib.sha256(src_p.read_bytes()).hexdigest() != digest:
+                            fail(errors, f"图{number}教学新图 GeneratorInputs 摘要失效：{rel}")
             if 88 <= number <= 126:
                 concept_sources = (
                     "scripts/make_concept_figures.py",

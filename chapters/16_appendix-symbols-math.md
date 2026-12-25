@@ -31,7 +31,7 @@
 | **N1 阵元索引** | 全书默认 1-based（$m=1,\ldots,M$，麦 1 为参考原点） | 仅几何级数、DFT、均匀圆阵及第 3 章坐标、格点与协同阵采用 0-based（$m=0,\ldots,M-1$），并在所在公式前显式声明 |
 | **N2 噪声与协方差** | 时域传感器噪声恒记 $v_m[n]$；协方差区分底噪 $\mathbf R_{vv}$ 与总干扰加噪声 $\mathbf R_{nn}$ | 避免与采样下标 $n$ 碰撞；第 5 章源/噪通用类别下标统一记 $c\in\{s,n\}$（$\hat{\mathbf R}_{cc}$） |
 | **N3 乘积算符** | $\odot$ 全局唯一表示 Hadamard 逐元素积；$\diamond$ 全局唯一表示按列 Khatri–Rao 积 | $\otimes$ 表示 Kronecker 积；协方差向量化统一写为 $(\mathbf A^*\diamond\mathbf A)\vec q$（[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)、[§12.7](12_acoustic-imaging.md#sec-12-7)） |
-| **N4 残余噪声谱** | 残余噪声功率谱估计统一记 $\hat{\lambda}_d$ | 贯穿第 5 章后置滤波与图 51，不再混用 $\phi_n$ |
+| **N4 残余噪声谱** | 残余噪声功率谱估计统一记 $\hat{\lambda}_d$ | 适用于波束输出端（[§5.7](05_beamforming.md#sec-5-7)、图 51）。[§5.4](05_beamforming.md#sec-5-4) 的输入空间白噪声方差记 $\sigma_n^2$ |
 | **N5 STFT 与张量** | 数学公式默认频点在前、帧在后，统一写作 $[k,\ell]$ 或 $(k,\ell)$ | 第 5 章已统一改写为 $(k,\ell)$ 以免与时域下标 $n$ 冲突；各章代码的数组维序见下表 |
 | **N6 对角加载** | 绝对加载统一记 $\varepsilon$（$\mathbf R+\varepsilon\mathbf I$），第 7 章 MINT 正则逆记 $\varepsilon_{\mathrm{MINT}}$；相对加载统一记 $\alpha_{\mathrm{dl}}$（$\mathbf R+\alpha_{\mathrm{dl}}\bar\sigma^2\mathbf I$） | 前者与协方差同量纲，后者无量纲；不再使用裸 $\alpha$ 表示对角加载 |
 | **N7 角频率与相干** | 模拟角频率记 $\omega=2\pi f$（$\mathrm{rad/s}$）；数字角频率记 $\Omega_{\mathrm{d}}=2\pi f/f_s$（$\mathrm{rad/sample}$） | 双耳噪声幅度平方相干度统一记 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$（§5.1、§14.7） |
@@ -89,7 +89,7 @@ kf_s/N,&0\leq k<\lceil N/2\rceil,\\
 | $\mathbf{\Gamma}$, $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$ | 三维球面各向同性弥散噪声场的空间相干矩阵（二维水平面模型见 §5.1），以及双耳噪声幅度平方相干度 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}}$（规范 N7，§5.1、§14.7） |
 | $\hat{\lambda}_d$ | 残余噪声功率谱密度估计（规范 N4，见第 5 章后置滤波与图 51） |
 | $\mathbf{E}_n$, $\mathbf{E}_s$, $\boldsymbol{\Psi}$（第 4 章子空间） | 噪声子空间特征向量基、信号子空间特征向量基，以及 ESPRIT 算法连接平移不变双子阵信号子空间的旋转不变算子 $\boldsymbol{\Psi}$（§4.6） |
-| $\sigma^2$ | 噪声方差（平均功率）；各通道独立同功率空间白噪声的协方差矩阵为 $\sigma^2\mathbf{I}$ |
+| $\sigma^2$ | 噪声方差，零均值时等于平均功率。若通道间互协方差为零且各通道方差均为 $\sigma^2$，空间噪声协方差矩阵为 $\sigma^2\mathbf{I}$ |
 | $\mathbf{C}$, $\vec{f}$ | LCMV 波束形成器的线性约束矩阵与期望响应向量，满足 $\mathbf{C}^H\vec{w}=\vec{f}$（§5.5） |
 | $\vec{e}_r$ | 参考麦克风选择向量：第 $r$ 个分量为 $1$、其余为 $0$ 的标准基向量，用于 MWF 与 SDW-MWF 指定参考通道，见[§5.5.1](05_beamforming.md#sec-5-5-1) |
 | $U, u$（专题Ⅱ） | 分布式声学传感器网络的节点总数与节点索引；节点 $u$ 配备 $M_u$ 个本地麦克风，全网总麦数 $M=\sum_{u=1}^U M_u$ |
@@ -108,7 +108,7 @@ kf_s/N,&0\leq k<\lceil N/2\rceil,\\
 | $\varepsilon_{\mathrm{NLMS}}$ | NLMS 更新分母中的正定保护常数，与输入信号能量同量纲，防止静音帧除零并抑制极低能量段的权重跳变（§6.1） |
 | $\varepsilon$, $\varepsilon_{\mathrm{MINT}}$（绝对加载与 MINT 正则） | 规范 N6 规定的绝对对角加载 $\mathbf{R}+\varepsilon\mathbf{I}$（与 $\mathbf{R}$ 同量纲，文献与本附录局部亦记 $\delta$）；第 7 章 MINT 受限正则逆另用 $\varepsilon_{\mathrm{MINT}}=\sigma^2/P_s$ 权衡反射残余与底噪放大（[§5.4](05_beamforming.md#sec-5-4)、[§7.6](07_wpe-dereverberation.md#sec-7-6)、[E16-09](#e16-09)） |
 | $\alpha_{\mathrm{dl}}$（相对对角加载） | 规范 N6 规定的无量纲迹相对对角加载 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$，本附录 [E16-09](#e16-09) 局部亦记 $\eta$；输入整体缩放时保持条件数与权重不变（[§5.4](05_beamforming.md#sec-5-4)、[§16.3.3](#sec-16-3-3)） |
-| $\delta$（白噪声增益上界） | 稳健波束形成中的权重二范数平方上界 $\|\vec{w}\|_2^2\le\delta=1/G_{\min}$，保证白噪声增益不低于 $G_{\min}$；在岭正则式(16-3)与本附录算例中亦局部记正则惩罚参数（[§5.4](05_beamforming.md#sec-5-4)、[§16.3.3](#sec-16-3-3)） |
+| $\delta$（权重二范数平方上界） | 目标响应为 1 时，约束 $\|\vec{w}\|_2^2\le\delta=1/G_{\min}$ 可保证线性白噪声增益不低于 $G_{\min}$；在岭正则式(16-3)与本附录算例中亦局部记正则惩罚参数（[§5.4](05_beamforming.md#sec-5-4)、[§16.3.3](#sec-16-3-3)） |
 | $\epsilon$（导向误差球半径） | 最坏情况稳健波束（SOCP）中真实与名义导向矢量偏差的欧氏球半径 $\|\vec{e}\|_2\le\epsilon$，与绝对加载 $\varepsilon$ 明确区分（[§5.4.1](05_beamforming.md#sec-5-4-1)） |
 | $\tau_{ij}$，TDOA | $\tau_{ij}=t_i-t_j$，到达时间差（TDOA）；远场平面波下相对麦 1 的时差为 $\tau_{m1}=-(\vec{r}_m-\vec{r}_1)^\top\vec{u}/c$ |
 | $T_{60}$，DRR，$d_c$，$C_{50}$ | 混响时间、直达混响比（DRR，常取 dB）、临界距离与语音清晰度指数 $C_{50}$：前 $50\ \mathrm{ms}$ 直达与早期反射能量相对 $50\ \mathrm{ms}$ 后晚期混响能量的分贝比 |
@@ -121,20 +121,20 @@ kf_s/N,&0\leq k<\lceil N/2\rceil,\\
 | $\mathrm{cpWER}, \mathrm{tcpWER}, \mathrm{ORC\text{-}WER}, \mathrm{sa\text{-}WER}$ | 多说话人会议转写的四类词错率：拼接最小排列词错率（cpWER）、时间约束最小排列词错率（tcpWER）、最优参考组合词错率（ORC-WER）与说话人归属词错率（sa-WER；§10.5、§11.2、§15.7） |
 | $\varepsilon, f_d$（SRO 时钟偏移） | 异步设备的相对采样率偏移 $\varepsilon=(f_d-f_s)/f_s$（常以 ppm 计），实际采样率 $f_d=f_s(1+\varepsilon)$ 并引发累积时延漂移 $\Delta t(T)\approx\varepsilon T$；第 10 章 §10.2 与第 13 章 §13.15 沿用该记号，按语境与对角加载 $\varepsilon$ 区分 |
 | $L_{\mathrm{e2e}}, L_p$（第 10 章延迟） | 有向数据依赖图的关键路径端到端延迟 $L_{\mathrm{e2e}}=\max_p L_p$，单条路径 $L_p$ 为前瞻、缓冲、计算、调度与解码五项延迟之和（§10.1 式(10-2)） |
-| $L_{\Sigma\Delta}$（第 10 章 PDM 阶数） | 数字 PDM 麦克风内部 $\Sigma\Delta$ 噪声整形调制器的阶数；为防止高频量化噪声混叠折回音频带，CIC 抽取滤波器阶数通常需满足 $N\ge L_{\Sigma\Delta}+1$（[§10.2](10_engineering-practice.md#sec-10-2)） |
+| $L_{\Sigma\Delta}$（第 10 章 PDM 阶数） | 数字 PDM 麦克风内部 $\Sigma\Delta$ 噪声整形调制器的阶数。单级 CIC 阶数可从 $N\ge L_{\Sigma\Delta}+1$ 开始试算，最终以目标频带内的折叠噪声和通带滚降预算为准（[§10.2](10_engineering-practice.md#sec-10-2)） |
 | $\mathbf{A}$, $\mathbf{P}$, $\vec{q}$, $\vec{b}$（专题Ⅰ） | 声学成像传播字典、点扩散函数（PSF）矩阵、候选源均方强度向量与脏图向量；$P_{ij}=\lvert\vec{w}_i^H\vec{a}_j\rvert^2$（行对应扫描格点、列对应真实源格点），注意与卡尔曼协方差 $\mathbf{P}$ 区分（§12.4） |
 | CSM、$\mathbf{R}$、$p_{\mathrm{ref}}$（专题Ⅰ） | 互谱矩阵（CSM）与空气声学参考声压 $p_{\mathrm{ref}}=20\ \mu\mathrm{Pa}$；未归一化 FFT 外积、每 Hz 功率谱密度与单频均方幅度的标度不同，未经灵敏度校准的数字幅值不应标为 $\mathrm{Pa}^2$ 或 dB SPL（§12.3） |
 | $W, X, Y, Z$，$\vec{b}_{\mathrm{WXYZ}}$，$\vec{b}_{\mathrm{ACN}}$（专题Ⅲ） | 一阶全景声（FOA）在 SN3D 归一化下的零阶全向与三个一阶偶极通道，以及直观序 $[W,X,Y,Z]^\top$ 与标准 ACN 序 $[W,Y,Z,X]^\top$（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)） |
 | $l$, $m$（球谐阶次与度数） | 球谐函数 $Y_{l,m}$ 与球贝塞尔/汉克尔函数 $j_l,y_l,h_l^{(2)}$ 的全局统一阶次 $l\ge 0$ 与度数 $-l\le m\le l$，截断至 $L$ 阶共 $(L+1)^2$ 个模态；全书统一用 $l$ 记球谐阶次，不再复用 $n$（[§18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[§5.8](05_beamforming.md#sec-5-8)、[§14.2](14_spatial-wearable-arrays.md#sec-14-2)） |
 | $J_n, j_l, y_l, h_l^{(2)}, P_l^m, Y_{l,m}$ | $n$ 阶第一类柱贝塞尔函数 $J_n$，$l$ 阶球贝塞尔函数 $j_l,y_l$、第二类球汉克尔函数 $h_l^{(2)}=j_l-\mathrm{j}y_l$、连带勒让德函数 $P_l^m$ 与球谐函数 $Y_{l,m}$（[§18.6](18_appendix-advanced-math.md#sec-18-6)、[§5.8](05_beamforming.md#sec-5-8)、[§14.2](14_spatial-wearable-arrays.md#sec-14-2)）。归一化换算为 $Y_{l,m}^{\mathrm{N3D}}=\sqrt{2l+1}\,Y_{l,m}^{\mathrm{SN3D}}=\sqrt{4\pi}\,Y_{l,m}^{\mathrm{ortho}}$，故第 14 章径向权重 $b_l(\kappa R)$ 与标准正交基约定的 $4\pi\mathrm{j}^l j_l(\kappa R)$ 相差因子 $4\pi$ |
 | $b_l(\kappa R)$（专题Ⅲ） | 半径 $R$ 球面阵列在 SN3D 口径下的第 $l$ 阶径向模态权重；开球全向阵在 $\kappa R=\pi$ 处出现 $b_0^{\mathrm{open}}(\pi)=0$ 零陷，刚性球由 $h_l^{(2)\prime}(\kappa R)$ 消除正实轴零点（[§14.2](14_spatial-wearable-arrays.md#sec-14-2)） |
-| $\vec{n}_{\mathrm{src}}, \vec{u}$；$\vec{I}_a, \vec{I}_r$，$E, \psi$（专题Ⅲ） | 声源入射方向单位向量 $\vec{n}_{\mathrm{src}}$、三维声学质点振速相量 $\vec{u}$（与平面阵指源向量 $\vec{u}(\theta)$ 区分），以及有功/无功声强、声能密度与扩散度 $\psi=1-\|\bar{\vec{I}}_a\|_2/(c\bar{E})\in[0,1]$，其中 $\bar{\vec{I}}_a=\mathbb{E}[\vec{I}_a]$、$\bar{E}=\mathbb{E}[E]$（[§14.4](14_spatial-wearable-arrays.md#sec-14-4)） |
+| $\vec{n}_{\mathrm{src}}, \vec{u}$；$\vec{I}_a, \vec{I}_r$，$E, \psi$（专题Ⅲ） | 声源入射方向单位向量 $\vec{n}_{\mathrm{src}}$、三维声学质点振速相量 $\vec{u}$，以及有功/无功声强、声能密度与扩散度。平均能量满足 $0<\bar E<\infty$ 时，$\psi=1-\|\bar{\vec I}_a\|_2/(c\bar E)\in[0,1]$，其中 $\bar{\vec I}_a=\mathbb E[\vec I_a]$、$\bar E=\mathbb E[E]$（[§14.4](14_spatial-wearable-arrays.md#sec-14-4)） |
 | $\mathbf{H}, \vec{p}_e, \vec{\phi}$；$\mathrm{IC}, \beta$（专题Ⅲ） | 可穿戴阵列 $Q$ 方向流形矩阵、目标耳 HRTF 向量与 MagLS 辅助自由相位向量（$\mathbf{H}^H\vec{w}_e$ 拟合 $\vec{p}_e^*$，[§14.5](14_spatial-wearable-arrays.md#sec-14-5)～[§14.6](14_spatial-wearable-arrays.md#sec-14-6)）；双耳相干度与参考麦混合系数 $\beta\in[0,1]$（[§14.7](14_spatial-wearable-arrays.md#sec-14-7)） |
 | $U_c, \gamma_{\mathrm{wind}}(f)$；$H_{\mathrm{occ}}(f)$；$\tau_{\mathrm{proc}}$（专题Ⅲ） | Corcos 湍流风噪对流速度与空间相干度（[§14.8](14_spatial-wearable-arrays.md#sec-14-8)）；耳道闭塞内麦相对外麦的自语音传递函数（[§14.9](14_spatial-wearable-arrays.md#sec-14-9)）；主动通透端到端处理延迟（[§14.10](14_spatial-wearable-arrays.md#sec-14-10)） |
 | $\mathcal{C}, \vec{e}, \vec{\gamma}, \vec{\beta}$；$\mathcal{L}_{\mathrm{dual}}$，$\tau_{\mathrm{floor}}$（专题Ⅳ） | 目标先验线索、条件嵌入向量与 FiLM 缩放/偏置向量；兼顾发声段负 SI-SDR 与沉默段相对能量地板的双态损失（[§15.2](15_target-extraction-diarization.md#sec-15-2)） |
 | $r_F=2D^2/\lambda$，$\phi(r), \phi_1$，$\vec{w}_{\mathrm{bubble}}$（专题Ⅳ） | 夫琅禾费远场边界 $r_F=2D^2/\lambda$、球面波曲率相位滞后 $\phi(r)=-\frac{2\pi}{\lambda}(\sqrt{r^2+d^2}-r)$（目标距离 $r_1$ 处记 $\phi_1=\phi(r_1)$），以及三麦正侧向距离气泡二阶空间差分权重（[§15.3](15_target-extraction-diarization.md#sec-15-3)） |
 | $\mathrm{DER}$，$E_{\mathrm{miss}}$，$E_{\mathrm{FA}}$，$E_{\mathrm{conf}}$（专题Ⅳ） | 说话人日志误差率及逐帧漏检、虚警、混淆人数误差；虚警较高时合法 $\mathrm{DER}$ 可大于 $100\%$（[§15.4](15_target-extraction-diarization.md#sec-15-4)） |
-| $\gamma_{k,t}$，$m_{k,t}^{\mathrm{tar}}$，$m_{k,t}^{\mathrm{int}}$；$\Delta t_{\mathrm{av}}, \alpha_\ell$（专题Ⅳ） | TS-VAD 伯努利活动后验与 GSS 目标排他/干扰掩码（[§15.5](15_target-extraction-diarization.md#sec-15-5)）；视听管线正滞后与逐帧视觉可见度置信度门控权重（[§15.6](15_target-extraction-diarization.md#sec-15-6)） |
+| $\gamma_{k,t}$，$m_{k,t}^{\mathrm{tar}}$，$m_{k,t}^{\mathrm{int}}$；$\Delta t_{\mathrm{av}}, \alpha_\ell$（专题Ⅳ） | TS-VAD 活动边缘后验与帧级目标独讲、目标静默权重（[§15.5](15_target-extraction-diarization.md#sec-15-5)）；视听管线正滞后与逐帧视觉可见度置信度门控权重（[§15.6](15_target-extraction-diarization.md#sec-15-6)） |
 | $\otimes$, $\odot$, $\diamond$, $\operatorname{vec}(\cdot)$ | 规范 N3 唯一分工：$\otimes$ 为 Kronecker 积；$\odot$ 唯一表示同维或广播 Hadamard 逐元素积（§5、§6、§8、[§14.5～§14.6](14_spatial-wearable-arrays.md#sec-14-5)、[§15.2](15_target-extraction-diarization.md#sec-15-2)）；$\diamond$ 唯一表示按列 Khatri–Rao 积，满足对角拉直恒等式 $(\mathbf B\diamond\mathbf A)\vec q$（[§18.3.3](18_appendix-advanced-math.md#sec-18-3-3)、§3.3、[§12.7](12_acoustic-imaging.md#sec-12-7)）；$\operatorname{vec}(\cdot)$ 为按列优先拉直算子 |
 | PHD / RFS | 概率假设密度（Probability Hypothesis Density，PHD）与随机有限集（Random Finite Set，RFS） |
 
@@ -208,7 +208,7 @@ $$\begin{gathered}
 | LMS / NLMS / RLS | 最小均方（Least Mean Squares，LMS）结构最简；归一化最小均方（Normalized LMS，NLMS）用当前输入帧能量对步长做动态归一化；递归最小二乘（Recursive Least Squares，RLS）利用输入相关矩阵的递推求逆对有色激励做去相关更新，通常收敛更快，但单步复杂度与存储开销也更高。三者的实际权衡取决于激励谱平坦度、滤波器阶数与正则参数（[GSC §5.6](05_beamforming.md#sec-5-6)、[NLMS §6.1](06_aec.md#sec-6-1)、[RLS §6.6](06_aec.md#sec-6-6)） |
 | FDKF / APA（频域卡尔曼滤波 / 仿射投影算法） | 频域卡尔曼滤波（FDKF）在分区频域自适应滤波框架内以状态空间模型动态调节步长，天然融合双讲鲁棒性与快速跟踪；仿射投影算法（APA）利用最近 $K$ 个时域样本观测（阶数 $K$，与 PBFDAF 分块数 $P$ 区分）构成仿射子空间投影，在有色语音激励下比单步 NLMS 显著加快去相关收敛（[§6.6](06_aec.md#sec-6-6)） |
 | WPD（加权功率最小化无失真响应） | 将多通道 WPE 晚期混响预测与空间无失真波束放入同一联合二次目标的统一卷积波束器；在固定目标导向与共同方差权重下，可等价拆解为 MIMO-WPE 级联加权 MPDR（[§7.6](07_wpe-dereverberation.md#sec-7-6)、[E07-07](07_wpe-dereverberation.md#e07-07)） |
-| MINT（多通道逆滤波定理） | 当多条房间冲激响应在 Z 域互素（无公共零点）时，用多通道 FIR 逆滤波器精确抵消混响的理论方法；出现近似公共零点或路径微动时会剧烈放大底噪，须引入正则系数 $\varepsilon_{\mathrm{MINT}}$ 折中（[§7.6](07_wpe-dereverberation.md#sec-7-6)、[E07-16](07_wpe-dereverberation.md#e07-16)） |
+| MINT（多通道逆滤波定理） | 将各路有限长房间响应写成延迟变量 $q=z^{-1}$ 的多项式。当各路整体互素（包括 $q=0$ 在内均无共同根）时，存在能精确还原单位脉冲目标的多通道因果 FIR 逆滤波器。可改用延迟目标保留公共纯延迟。出现近似公共零点或路径微动时，逆滤波可能放大底噪，可引入正则系数 $\varepsilon_{\mathrm{MINT}}$ 折中（[§7.6](07_wpe-dereverberation.md#sec-7-6)、[E07-16](07_wpe-dereverberation.md#e07-16)） |
 | 音乐噪声（musical noise） | 传统谱减或过激实数掩码在噪声功率估计波动时留下的随机孤立窄带谱峰，逆变换回时域后听感类似零星闪烁的水滴或金属泛音（§5.7） |
 | ICA / IVA | 独立成分分析（ICA）利用源信号的非高斯统计独立性逐频点估计解混矩阵 $\mathbf{W}_f$；独立向量分析（IVA）将同一声源在全部频点的复分量捆绑为球面联合分布向量统一优化，从源模型层面抑制频点间的排列错位（§8.3） |
 | NMF（非负矩阵分解） | 将非负幅度谱或功率谱矩阵近似分解为低秩谱字典基矩阵与时间激活矩阵的乘积；单通道 NMF 本身不包含空间相位信息，不直接给出多通道解混滤波器，见[§8.3](08_speech-separation.md#sec-8-3) |
@@ -224,7 +224,7 @@ $$\begin{gathered}
 | CI-SDR（卷积不变信号失真比） | 将 SI-SDR 的单标量投影扩展为短因果 FIR 托普利茨子空间正交投影的客观失真指标，容忍良性分数延迟与短线性均衡而不误判为失真，广泛用于多通道与混响语音分离评测（[§8.5](08_speech-separation.md#sec-8-5)） |
 | DANSE | 分布式自适应节点特定信号估计；网络中各节点仅向邻居广播线性压缩后的低维本地信号并迭代更新接收组合权重 $\vec{h}_u$。算法的参数迭代异步与硬件晶振的采样时钟异步属于两类不同机制，需分别处理，见[专题Ⅱ](13_distributed-enhancement.md) |
 | GEVD | 广义特征值分解；在噪声协方差度量下联合对角化混合协方差与噪声协方差。GEVD-MWF 利用主广义特征向量做低秩目标协方差重构以提升维纳滤波稳健性，其优化准则不同于直接最大化输出信噪比的 GEV 波束，见[专题Ⅱ §13.12](13_distributed-enhancement.md#sec-13-12) |
-| 说话人日志（Speaker Diarization）与 DER | 工程文献亦称说话人分割聚类，回答“谁在什么时段说话”；说话人日志误差率（DER）累加漏检、虚警与混淆时长并除以参考总说话人时长，硬单标签聚类在重叠对话中存在理论误差下界，见[专题Ⅳ §15.4](15_target-extraction-diarization.md#sec-15-4) |
+| 说话人日志（Speaker Diarization）与 DER | 工程文献亦称说话人分割聚类，回答“谁在什么时段说话”；说话人日志误差率（DER）累加漏检、虚警与混淆时长，再除以参考说话人总时长（须大于零）。硬单标签聚类在重叠对话中存在理论误差下界，见[专题Ⅳ §15.4](15_target-extraction-diarization.md#sec-15-4) |
 | EEND / TS-VAD / SOT / DiCoW | 端到端神经日志（EEND，含动态吸引子 EEND-EDA）将日志建模为多标签逐帧二分类，直接突破单标签聚类重叠下界；目标说话人语音活动检测（TS-VAD）以声纹与空谱特征并行输出多说话人重叠活动后验；序列化输出训练（SOT）与基于日志条件化的 Whisper（DiCoW）则分别代表单流多说话人转写与条件化端到端目标转写架构，见[专题Ⅳ §15.4～§15.7](15_target-extraction-diarization.md#sec-15-4) |
 
 #### 波束形成与阵列度量
@@ -242,16 +242,16 @@ $$\begin{gathered}
 | CRLB / CRB（克拉美－罗下界） | 在指定观测概率分布与正则可微条件下，任何无偏参数估计器的协方差矩阵所能达到的理论下界；一旦改变噪声统计假设、未知干扰参数化方式或允许有偏估计，下界本身也会随之改变（[§2.6.6](02_basics-signal-model.md#sec-2-6-6)、[§4.8.2](04_doa-estimation.md#sec-4-8-2)） |
 | DSB（延迟求和波束形成器） | 最基础的数据无关空间滤波器：先补偿各麦克风相对目标方向的传播时延或相位差，再等权或加窗求和。它在空间白噪声下取得最大白噪声增益，对流形失配最稳健，但主瓣较宽、无法主动对点干扰打深零陷（[§5.2](05_beamforming.md#sec-5-2)） |
 | MVDR（最小方差无失真响应） | 在目标方向线性无失真约束 $\vec{w}^H\vec{a}=1$ 下最小化输出噪声（或干扰加噪声）方差的自适应波束形成器；混响环境中常将自由场导向矢量替换为目标早期相对传递函数（§5.4） |
-| MPDR（最小功率无失真响应） | 在无失真约束 $\vec{w}^H\vec{a}=1$ 下直接最小化总观测功率 $\vec{w}^H\mathbf{R}_{xx}\vec{w}$ 的自适应波束形成器。导向精确时与 MVDR 等价；一旦存在方向或标定失配，协方差中的目标成分会触发目标自相消，常需对角加载保护（[§5.4](05_beamforming.md#sec-5-4)、[E05-08](05_beamforming.md#e05-08)） |
-| MWF / SDW-MWF（多通道维纳滤波） | 以最小化输出与指定参考通道 $r$ 目标语音声像 $s_r=\vec{e}_r^H\vec{s}$ 之间的均方误差为准则；SDW-MWF（式(5-13)）以参数 $\mu>0$ 调节降噪与语音失真折中。单点源秩一模型满足 $\mathbf{R}_{ss}=\phi_s\vec{a}\vec{a}^H$、$\mathbf{R}_{nn}\succ\mathbf{0}$ 且 $a_r=1$ 时，可分解为无失真 MVDR 乘标量后滤波增益 $G_\mu=\phi_s q/(\mu+\phi_s q)$（未归一化时保留 $a_r^*$）；$\mu\to\infty$ 权重归零需 $\mathbf{R}_{nn}$ 严格正定。详见[§5.5.1](05_beamforming.md#sec-5-5-1)、[E05-11](05_beamforming.md#e05-11)与[E16-08](#e16-08) |
+| MPDR（最小功率无失真响应） | 在无失真约束 $\vec{w}^H\vec{a}=1$ 下直接最小化总观测功率 $\vec{w}^H\mathbf{R}_{xx}\vec{w}$ 的自适应波束形成器。当目标为秩一、目标与干扰加噪声不相关、$\mathbf R_{nn}\succ\mathbf 0$ 且导向精确时，与 MVDR 等价。真实与名义导向不共线时，目标成分可能引发自相消，对角加载可缓解这一问题（[§5.4](05_beamforming.md#sec-5-4)、[E05-08](05_beamforming.md#e05-08)） |
+| MWF / SDW-MWF（多通道维纳滤波） | 以最小化输出与指定参考通道 $r$ 目标语音声像 $s_r=\vec{e}_r^H\vec{s}$ 之间的均方误差为准则；SDW-MWF（式(5-13)）以参数 $\mu>0$ 调节降噪与语音失真折中。单点源秩一模型满足 $\mathbf{R}_{ss}=\phi_s\vec{a}\vec{a}^H$、$\mathbf{R}_{nn}\succ\mathbf{0}$ 且 $a_r=1$ 时，可分解为无失真 MVDR 乘标量后滤波增益 $G_\mu=\phi_s q/(\mu+\phi_s q)$（未归一化时保留 $a_r^*$）；$\mathbf{R}_{nn}$ 严格正定足以保证 $\mu\to\infty$ 时权重归零。详见[§5.5.1](05_beamforming.md#sec-5-5-1)、[E05-11](05_beamforming.md#e05-11)与[E16-08](#e16-08) |
 | 相对传递函数（RTF） | 各麦克风通道的目标声学传递函数除以参考麦克风通道传递函数所得的复数比值；取决于估计窗口长度，RTF 可涵盖直达声与部分早期反射，比理想自由场平面波导向更贴合真实房间声像（§5.4） |
-| 对角加载（diagonal loading） | 在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 $\mathbf{R}+\varepsilon\mathbf{I}$（与协方差同量纲，文献亦记 $\delta$），相对加载记为 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$（无量纲，本附录 [E16-09](#e16-09) 局部亦记 $\eta$），随输入缩放保持条件数不变（§5.4、§16.3.3） |
+| 对角加载（diagonal loading） | 在协方差矩阵求逆前向主对角线加上正数项，以压低条件数并增强对导向失配的稳健性。规范 N6 将绝对加载记为 $\mathbf{R}+\varepsilon\mathbf{I}$（与协方差同量纲，文献亦记 $\delta$），相对加载记为 $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$，其中 $\alpha_{\mathrm{dl}}$ 无量纲（本附录 [E16-09](#e16-09) 局部亦记 $\eta$），而 $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$ 与协方差同量纲。若协方差整体乘一个正标量，加载后矩阵的条件数保持不变（§5.4、§16.3.3） |
 | 相干源（coherent sources） | 在同一频点上，多个声源信号互为确定性复常数倍（如直达声与强镜面反射），导致源协方差矩阵发生秩亏损，直接破坏标准 MUSIC 对信号子空间维数的满秩前提；满足均匀线阵几何与阵元数条件时可通过空间平滑恢复秩（§4.6） |
 | 空间平滑（spatial smoothing） | 第 4 章将均匀线阵划分为若干重叠子阵并对子阵二阶协方差求平均，以牺牲有效孔径换取相干源去相关（矩阵元素量纲为观测幅度平方）；第 3 章差分协同阵空间平滑则对虚拟滞后信号再构造外积矩阵（元素量纲为观测幅度四次方），两者的输入统计量与物理假设不可混用（[§4.6](04_doa-estimation.md#sec-4-6)、[§3.3](03_array-geometry.md#sec-3-3)） |
 | 差分协同阵（difference coarray） | 由物理阵元坐标两两作差生成的全部有符号空间滞后集合。在声源互不相关、准平稳且各通道增益一致的假设下，可利用二阶互相关向量重排构造更高维的虚拟均匀线阵协方差，但不能把正负对称滞后跨度误算为物理孔径翻倍（§3.3） |
 | GEV 波束形成器 | 直接最大化输出端目标与噪声广义瑞利商（即输出信噪比）的波束形成器，求解广义特征值问题得到主特征向量，常配合盲尺度后滤波（如 BAN）作为神经掩码后端（§5.9） |
 | BAN（盲解析归一化） | 接在 GEV 最大信噪比波束后的实标量后滤波因子，用于消去特征向量的任意缩放并盲恢复阵列均方根幅频增益；它只校正幅度而不校正逐频任意相位，跨频相位跳变仍会引起波形畸变（[§5.9](05_beamforming.md#sec-5-9)、图 68） |
-| GSS（导引源分离） | §8.4 介绍的经典会议分离框架：利用外部说话人活动起止时间（diarization）硬约束 cACGMM 各混合分量的活跃区间以消除跨频点排列模糊，再由估计掩码统计目标与干扰协方差并执行波束形成；结合 TS-VAD 软后验构造目标排他掩码 $m_{k,t}^{\mathrm{tar}}$ 抑制双讲协方差泄漏的闭环见[专题Ⅳ §15.5](15_target-extraction-diarization.md#sec-15-5) |
+| GSS（导引源分离） | 会议语音分离框架（§8.4）。说话人活动区间限制 cACGMM 混合分量的活跃范围，帮助对应各频点的分量身份。用估计掩码加权计算目标和干扰协方差，供波束形成使用。[专题Ⅳ §15.5](15_target-extraction-diarization.md#sec-15-5) 的帧级简化在给定观测特征后假设各说话人活动条件独立，再用 TS-VAD 边缘后验的乘积估计目标独讲权重 $m_{k,t}^{\mathrm{tar}}$ |
 | WDO（W-不重叠正交性） | 假设多个语音源在短时傅里叶时频平面上的高能量支撑集几乎互不重叠，使每个时频格点近似由单一声源主导。该条件严格强于内积正交，例如 $[1,1]$ 与 $[1,-1]$ 内积为零但坐标同时非零；强混响与密集叠讲会削弱该近似，详见 §8.6 及 [Yılmaz 与 Rickard, 2004 原始论文](https://doi.org/10.1109/TSP.2004.828896) |
 | FOA / Ambisonics 与 DirAC | 一阶全景声（First-Order Ambisonics）用零阶全向声压 $W$ 与三个一阶正交偶极分量 $X,Y,Z$ 表征三维局部声场；定向音频编码（DirAC）进一步由有功声强与总声能密度估计瞬时波达方向和扩散度 $\psi$，见[专题Ⅲ §14.2](14_spatial-wearable-arrays.md#sec-14-2)、[§14.4](14_spatial-wearable-arrays.md#sec-14-4) |
 | BSM / MagLS 与双耳相干度（IC） | 双耳信号匹配（BSM）用非规则可穿戴阵列线性逼近目标耳 HRTF，高频切换幅度最小二乘（MagLS）释放绝对相位以消除幅度凹坑；双耳相干度（IC）衡量左右耳背景场互相关模长，可通过参考麦混合抑制头中缩像，见[专题Ⅲ §14.5～§14.7](14_spatial-wearable-arrays.md#sec-14-5) |
@@ -407,6 +407,7 @@ $$\begin{aligned}
 | STFT 轴序 `(C, F, T)` vs `(F, C, T)` | 基础 STFT（`conventions.py`）输出 `(C, F, T)`，而 WPE、分离与逐频波束接口常期望 `(F, C, T)`；直接传入会静默错把通道维当频率维 | 跨模块传递时显式调用 `np.swapaxes(X, 0, 1)` 并断言 `(C, F, T)` 维度与物理通道数、频点数一致 | [§16.1](#sec-16-1) |
 | `np.linalg.eigh(A)`<br>`UPLO='L'` 或 `UPLO='U'` | 仅读取 `UPLO` 选定的半三角（默认下三角），并把主对角线虚部视为零，不报错即返回有限特征值 | 先按矩阵尺度与容差核验厄米对称误差 $\|\hat{\mathbf R}-\hat{\mathbf R}^H\|_F$，再求谱并判断半正定性 | [E16-13](#e16-13) |
 | `np.linalg.lstsq(A, b, rcond=...)` | 行数 $m\le p$ 或数值不满秩时，返回的 `residuals` 字段恒为空数组 `[]`，即使真实残差非零 | 不要把 `residuals == []` 误判为零误差；始终显式复算 $\|\mathbf A\hat{\vec x}-\vec b\|_2$ | [E16-11](#e16-11) |
+| `scipy.special.logsumexp(x, axis=...)` | 直接对有限对数分数求指数再相加，例如 $\log(e^{1000}+e^{999})$，中间结果会溢出 | 沿候选项维度用 $m+\log\sum_i e^{x_i-m}$，其中 $m=\max_i x_i$。上例约得 $1000.3133$。若禁用候选项，应先检查每组至少保留一个有限分数，再归一化 | [第 8 章 §8.4](08_speech-separation.md#sec-8-4) |
 | `R.ravel()` vs `R.ravel(order='F')` | NumPy 默认按行（C 序）展平，对复厄米矩阵会颠倒非对角共轭项，破坏 Roth 引理与 Khatri–Rao 字典 | 所有 $\operatorname{vec}(\cdot)$ 运算显式传 `order='F'`，并在 $\mathbf A^*\diamond\mathbf A$ 中保留左因子共轭 | [§18.3.3](18_appendix-advanced-math.md#sec-18-3-3) |
 | `scipy.signal.correlate(x1, x2)` | 按式(16-2)对第二路取复共轭；手写复相关漏掉共轭会让对齐主峰因实虚部抵消而归零 | 用一对错位复脉冲校验滞后正负与共轭位置；交换输入满足 $R_{21}[q]=R_{12}^*[-q]$ | [E16-12](#e16-12) |
 | 分块 FFT 卷积与 Cholesky 白化 | 对 $B$ 个新样本与 $L_h$ 抽头做重叠相加时，$N<B+L_h-1$ 会发生循环混叠，漏加尾部会丢失跨块响应；只白化观测 $\vec b$ 而漏变 $\mathbf A$ 会静默衰减目标 | 重叠相加（OLA）对各块补零并累加输出尾部；重叠保留（OLS）读取 $L_h-1$ 点历史，丢弃每块循环卷积最前面的 $L_h-1$ 点，再拼接有效输出；Cholesky 白化 $\mathbf W=\mathbf L^{-1}$ 须**同步左乘** $\mathbf A$ 与 $\vec b$ | [E16-01](#e16-01)、[E16-07](#e16-07)、[E16-15](#e16-15) |
@@ -625,7 +626,7 @@ $$\begin{aligned}
 
 **情形二：噪声协方差严格正定（$\mathbf{R}_{nn}=\mathbf{I}$）。** 此时 $\mathbf M_\mu=\operatorname{diag}(1+\mu,\mu)$，解得 $\vec{w}_\mu=[1/(1+\mu),0]^\top$。当 $\mu=1,10,10^6$ 时，第一权重依次衰减为 $0.5$、约 $0.090909$ 与约 $9.99999\times10^{-7}$，随 $\mu\to\infty$ 严格归零。
 
-这印证了 §16.2 的结论：必须满足 $\mathbf{R}_{nn}\succ\mathbf{0}$ 才能保证大噪声权重极限归零，仅靠每个有限 $\mu>0$ 下总矩阵可逆并不足够（复算见 [`appendix_a_experiments.py`](../codes/chapters/appendix_a/appendix_a_experiments.py)）。
+严格正定的噪声协方差足以保证大噪声权重极限归零。每个有限 $\mu>0$ 下的总矩阵可逆，仍可能像情形一那样保留零噪声方向的目标分量（两种情形可用 [`appendix_a_experiments.py`](../codes/chapters/appendix_a/appendix_a_experiments.py) 复算）。对特定目标，即使 $\mathbf R_{nn}$ 奇异，权重也可能归零。例如取 $\mathbf R_{ss}=\mathbf I$、$\mathbf R_{nn}=\operatorname{diag}(1,0)$，参考仍为第一通道，则 $\vec w_\mu=[1/(1+\mu),0]^\top\to\vec 0$。
 
 <a id="e16-09"></a>
 

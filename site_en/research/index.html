@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Upstream Source Manuals · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Upstream Source Manuals</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/research/index.html" data-lang-peer="../../site/research/index.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Upstream Source Manuals</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/research/index.html" data-lang-peer="../../site/research/index.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap cur" aria-current="page">Upstream Source Manuals</div>
 <ul>
@@ -356,7 +359,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong><a href="../index.html">← Back to Book Overview</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Chapter-by-Chapter Teaching Code Index</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE_EN.md">Algorithm Coverage Matrix</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">Upstream Version Lockfile</a></strong> · <strong><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY_EN.md">Third-Party Notices</a></strong></p>
 <p>This manual picks up immediately after the mathematical derivations in the main chapters, dissecting the engineering interface questions that arise when moving from blackboard equations to open-source libraries and embedded firmware: how tensor axes and coordinate frames align, how cross-frame states initialize and freeze, where reference signals tap into the pipeline, which files host upstream entry points, and how minimal controlled checks verify numerical correctness.</p>
 <p>This manual comprises this landing page plus the 6 thematic guides below—<strong>7 published research web pages</strong> in total (newly adding Chapter 0 numerical verification traps and Chapters 12–15 frontier topics). Exact Git revisions and sparse-checkout scopes live in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a>. Per-project offline verification states and failure reasons appear in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json">SOURCE_STATUS.json</a>; per-project code, weight, and dataset license boundaries live in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY_EN.md">THIRD_PARTY_EN.md</a>; and executed interface test records live in <a href="04_source_reproduction.html">Reproducing Upstream Code After Fetching</a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Reading Material / Corresponding Chapters)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reading Material</th>
@@ -402,7 +405,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36d7d8d487" class="anchor-alias" aria-hidden="true"></span><span id="证据等级徽章说明" class="anchor-alias" aria-hidden="true"></span><span id="evidence-tier-badge-legend" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-7ae5c9bd09">Evidence-Tier Badge Legend</h2>
 <p>Every thematic guide tags external implementations and checks with one of four uniform badges so readers can gauge verification depth at a glance:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Badge / Meaning)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Badge</th>
@@ -460,11 +463,219 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <ul>
 <li><strong>Learning entry points and chapter layout</strong>: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/README_EN.md">Repository Home</a>, <a href="../index.html">Book Overview</a>, <a href="../00a_quickstart.html">Quick-Start</a>, and <a href="../00_math-foundations.html">Chapter 0 Mathematical Foundations</a>. The book spans 21 documents: Overview, Quick-Start, 16 main chapters (Chapters 0–15, including four Extended Topics in Chapters 12–15), and Appendices A–C (Chapters 16–18, including <a href="../18_appendix-advanced-math.html">Appendix C Advanced Math Toolbox</a>).</li>
 <li><strong>Code exercises and audio assets</strong>: 360 stable code exercises and 32 audio manifests (109 main synthetic WAVs, 30 standalone synthetic sets totaling 170 WAVs, and 1 real-recording set) are indexed in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md">Teaching Code Directory</a> and <a href="05_exercises_and_audio.html">Exercises and Audio Experiments</a>.</li>
-<li><strong>Build and publication pipeline</strong>: Website and combined PDF build commands appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md#audio-regeneration">Build &amp; Publishing Guide</a>, verifying authentic generator sources and manifest digests before publication.</li>
+<li><strong>Build and publication pipeline</strong>: Website and combined PDF build commands appear in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/README_EN.md#site-and-pdf-build">Build &amp; Publishing Guide</a>, verifying authentic generator sources and manifest digests before publication.</li>
 <li><strong>Fetching pinned upstream sources</strong>: On-demand fetch usage appears in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/upstream/README_EN.md">Upstream Fetching Guide</a>; fetching checks out pinned source subsets and licenses only without installing dependencies or running third-party code.</li>
 <li><strong>Licensing and report boundaries</strong>: Upstream source code, weights, and datasets remain governed by their own licenses and are never merged into a relicensed bundle; fresh audit runs write to stdout or designated current paths without overwriting historical logs.</li>
 </ul>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["sec-u-24b24c525d","sec-u-517ca81f96"],["sec-u-4c1e5c6e08","sec-u-d01413d846"],["sec-u-519a7f1eee","sec-u-ec01d12fa1"],["sec-u-7ae5c9bd09","sec-u-36d7d8d487"],["sec-u-9f0d386e31","sec-u-32dc3845c0"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

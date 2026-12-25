@@ -9,6 +9,7 @@ from scripts.build_site import render
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PARAGRAPH = re.compile(r"<p(?:\s[^>]*)?>(.*?)</p>", re.S)
 
 
 class TopLevelLists(HTMLParser):
@@ -38,8 +39,8 @@ class TopLevelLists(HTMLParser):
             self.lists[-1][-1] += data
 
 
-def chapter_fragment(filename, start, end):
-    path = ROOT / "chapters" / filename
+def chapter_fragment(filename, start, end, *, directory="chapters"):
+    path = ROOT / directory / filename
     source = path.read_text(encoding="utf-8")
     return source.split(start, 1)[1].split(end, 1)[0], path
 
@@ -144,7 +145,7 @@ class SpatialParagraphTest(unittest.TestCase):
         for filename, first, second in checks:
             path = ROOT / "chapters" / filename
             html, _ = render(path.read_text(encoding="utf-8"), path)
-            paragraphs = re.findall(r"<p>(.*?)</p>", html, flags=re.S)
+            paragraphs = PARAGRAPH.findall(html)
             with self.subTest(filename=filename, first=first):
                 containing_first = [p for p in paragraphs if first in p]
                 containing_second = [p for p in paragraphs if second in p]
@@ -157,7 +158,7 @@ class SpatialParagraphTest(unittest.TestCase):
             "05_beamforming.md", "**工程选型三台阶**", "#### 5.10.1 延伸阅读"
         )
         html, _ = render("**工程选型三台阶**" + source, path)
-        paragraphs = re.findall(r"<p>(.*?)</p>", html, flags=re.S)
+        paragraphs = PARAGRAPH.findall(html)
         def paragraph_index(needle):
             matches = [index for index, paragraph in enumerate(paragraphs) if needle in paragraph]
             self.assertEqual(len(matches), 1, f"Expected one paragraph containing {needle}")
@@ -200,29 +201,49 @@ class SpatialParagraphTest(unittest.TestCase):
         self.assertNotIn("<pre>", nf_html)
 
     def test_mwf_cost_conditions_and_rank_one_relation_have_separate_blocks(self):
-        start = "#### 5.5.1 多通道维纳滤波与秩一目标模型"
-        source, path = chapter_fragment(
-            "05_beamforming.md", start, "#### 5.5.2 Frost 波束形成器：时域约束更新"
+        cases = (
+            ("chapters", "可逆", r"秩大于[一1]"),
+            ("chapters_en", "invertible", r"\brank (?:above|greater than) (?:one|1)\b"),
         )
-        html, lists = rendered_lists(start + source, path)
-        self.assertEqual(lists, [])
-        paragraphs = re.findall(r"<p>(.*?)</p>", html, flags=re.S)
-        # Locate technical paragraphs by their complete distinctive content,
-        # rather than requiring a historical list layout that no longer exists.
-        checks = (r"s_{\mathrm{ref}}", r"\tag{5-13}", r"\mu\to\infty",
-                  r"\tag{5-14}", "目标协方差满秩")
-        indices = []
-        for needle in checks:
-            found = [i for i, paragraph in enumerate(paragraphs) if needle in paragraph]
-            self.assertEqual(len(found), 1, needle)
-            indices.append(found[0])
-        self.assertEqual(indices, sorted(set(indices)))
-        for tag in (r"\tag{5-13}", r"\tag{5-14}"):
-            formula = next(p.strip() for p in paragraphs if tag in p)
-            self.assertTrue(formula.startswith("$$") and formula.endswith("$$"))
-        self.assertIn(r"\frac{\phi_s q}{\mu+\phi_s q}", html)
-        self.assertIn(r"a_r=1", paragraphs[indices[2]])
-        self.assertNotIn("<pre>", html)
+        for directory, invertible, rank_boundary in cases:
+            with self.subTest(directory=directory):
+                source, path = chapter_fragment(
+                    "05_beamforming.md",
+                    '<a name="sec-5-5-1"></a>',
+                    '<a name="sec-5-5-2"></a>',
+                    directory=directory,
+                )
+                html, lists = rendered_lists(source, path)
+                self.assertEqual(lists, [])
+                paragraphs = PARAGRAPH.findall(html)
+                markers = (
+                    r"s_{\mathrm{ref}}",
+                    r"\mathbf R_{ss}(\vec w-\vec e_r)+\mu\mathbf R_{nn}\vec w",
+                    r"\tag{5-13}",
+                    r"\mu\to\infty",
+                    r"a_r=1",
+                    r"\tag{5-14}",
+                    "e05-11",
+                )
+                indices = []
+                for marker in markers:
+                    found = [i for i, paragraph in enumerate(paragraphs) if marker in paragraph]
+                    self.assertEqual(len(found), 1, marker)
+                    indices.append(found[0])
+                self.assertEqual(indices, sorted(set(indices)))
+                _, normal_equation, cost, limit, rank_one, factorization, boundary = indices
+                for index in (cost, factorization):
+                    formula = paragraphs[index].strip()
+                    self.assertTrue(formula.startswith("$$") and formula.endswith("$$"))
+                self.assertIn(invertible, paragraphs[normal_equation])
+                self.assertIn(r"\mathbf R_{ss}+\mu\mathbf R_{nn}", paragraphs[normal_equation])
+                self.assertIn(r"\mathbf R_{nn}\succ\mathbf 0", paragraphs[limit])
+                self.assertIn("e16-08", paragraphs[limit])
+                self.assertIn(r"\mathbf R_{nn}\succ\mathbf 0", paragraphs[rank_one])
+                self.assertIn(r"\frac{\phi_s q}{\mu+\phi_s q}", paragraphs[factorization])
+                self.assertRegex(paragraphs[boundary], rank_boundary)
+                self.assertIn("(5-13)", paragraphs[boundary])
+                self.assertNotIn("<pre>", html)
 
     def test_accdoa_external_and_book_azimuths_are_complementary(self):
         source = (ROOT / "chapters/04_doa-estimation.md").read_text(encoding="utf-8")

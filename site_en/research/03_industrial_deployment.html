@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Industrial Audio Deployment Manual · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Industrial Audio Deployment Manual</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/research/03_industrial_deployment.html" data-lang-peer="../../site/research/03_industrial_deployment.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Industrial Audio Deployment Manual</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/research/03_industrial_deployment.html" data-lang-peer="../../site/research/03_industrial_deployment.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="index.html">Upstream Source Manuals</a></div>
 <div class="chap"><a href="01_spatial_and_tracking.html">Spatial Processing & Tracking Sources</a></div>
@@ -401,7 +404,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <blockquote>
 <p><strong>Scope and Reproducibility Note</strong>: This guide uses the four uniform evidence-tier badges defined in the <a href="index.html">Manual Home</a> (<code>[Verified Run]</code>, <code>[Static Source Audit]</code>, <code>[Paper Index]</code>, <code>[External Dataset]</code>), keeping static source checks, bounded native interface probes, and full target-hardware acoustic acceptance strictly distinct. Complete pinned upstream commit hashes, sparse-checkout scopes, and license terms live in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json"><code>SOURCE_STATUS.json</code></a>, and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>; shared read-only verification rules and general commands appear in <a href="04_source_reproduction.html">Reproducing Upstream Code After Fetching</a>.</p>
 </blockquote>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Upstream Reference / Pinned Version &amp; License)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Upstream Reference</th>
@@ -500,7 +503,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="i04-stateful-sample-rate-conversion-in-libsamplerate" class="anchor-alias" aria-hidden="true"></span><span id="i04libsamplerate-的有状态重采样" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7371fbfb85" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8b0f4e9e71" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d162cb1036" class="anchor-alias" aria-hidden="true"></span><span id="libsamplerate-两段已知时钟漂移实跑" class="anchor-alias" aria-hidden="true"></span><span id="executed-probe-two-stage-known-clock-drift-in-libsamplerate" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-3756ae1ac8">Executed Probe: Two-Stage Known Clock Drift in libsamplerate</h4>
 <p><code>[Verified Run]</code> Pinned <code>libsamplerate</code> <code>0.2.2</code> (BSD-2-Clause, <a href="https://github.com/libsndfile/libsamplerate/blob/0844c208f683527c08ea8a80acc13b398aa9c8bf/src/samplerate.c"><code>src/samplerate.c</code></a>) follows the <a href="https://libsndfile.github.io/libsamplerate/api_full.html">Full API</a>: preserve one <code>SRC_STATE</code> across chunks, retain unconsumed input tails, set <code>end_of_input = 1</code> on the last chunk, and keep draining until <code>output_frames_gen == 0</code>. Updating <code>SRC_DATA.src_ratio</code> linearly slews across the block, whereas <code>src_set_ratio()</code> applies an immediate step.</p>
 <p>Our <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/examples/run_libsamplerate_sro.py"><code>run_libsamplerate_sro.py</code></a> harness compiles the pinned C static library in a temporary directory and runs a <code>10</code> s mono synthetic impulse train: relative to a <code>16</code> kHz reference, the capture clock runs <code>+100</code> ppm fast (<code>16001.6</code> Hz) over <code>0–5</code> s and <code>+150</code> ppm fast (<code>16002.4</code> Hz) over <code>5–10</code> s (<code>160020</code> frames total), with impulses at reference instants <code>1, 3, 4, 6, 8, 9</code> s. Running <code>SRC_SINC_MEDIUM_QUALITY</code> with <code>257</code>-frame input chunks, <code>64</code>-frame output buffers, and oracle piecewise ratios yields:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Condition / Total Output Frames)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Condition</th>
@@ -532,7 +535,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>Both runs consume exactly <code>160020</code> input frames. Notice that the compensated stream outputs <code>159999</code> frames (<code>1</code> frame below <code>160000</code>) and tests oracle-ratio impulse alignment only—it does not replace blind SRO estimation or stopband anti-aliasing measurements.</p>
 <p>The companion pure-NumPy closed loop <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/sro_closed_loop_demo.py"><code>sro_closed_loop_demo.py</code></a> calls the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py">canonical <code>estimate_sro_ppm</code> kernel</a> on <code>12</code> s of analytical waveforms with noiseless timestamps (<code>2000</code> Hz reference, <code>2000.3</code> Hz <code>+150</code> ppm device, <code>+2</code> ms initial offset, and one dropped sample at physical index <code>12000</code>). Restoring physical indices across the gap and fitting pre-drop anchors recovers exact <code>150</code> ppm and <code>2</code> ms while marking gap-adjacent reference indices <code>12002</code> and <code>12003</code> invalid:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Reference Sample Interval / Valid Compensated Samples)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reference Sample Interval</th>
@@ -560,7 +563,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="executed-variable-ratio-resampling-and-slewing-under-two-stage-known-clock-drift" class="anchor-alias" aria-hidden="true"></span><span id="i22-libsoxr-ratio-direction-slewing-and-output-delay" class="anchor-alias" aria-hidden="true"></span><span id="i22libsoxr-的比率渐变与输出延迟" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-11ef533e43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-51fda8b0b9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8e0e56db4b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c6f2f4370c" class="anchor-alias" aria-hidden="true"></span><span id="已运行两段已知时钟下的可变比率与渐变" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d6c724cc97" class="anchor-alias" aria-hidden="true"></span><span id="libsoxr-固定比率可变比率渐变与输出延迟" class="anchor-alias" aria-hidden="true"></span><span id="executed-probe-fixed-ratio-variable-ratio-slewing-and-output-delay-in-libsoxr" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-79c80bf399">Executed Probe: Fixed-Ratio, Variable-Ratio Slewing, and Output Delay in libsoxr</h4>
 <p><code>[Verified Run]</code> Pinned <code>libsoxr</code> <code>0.1.3</code> uses the LGPL-2.1-or-later license, with main entry points in <a href="https://github.com/chirlu/soxr/blob/945b592b70470e29f917f4de89b4281fbbd540c0/src/soxr.h"><code>src/soxr.h</code></a> and <a href="https://github.com/chirlu/soxr/blob/945b592b70470e29f917f4de89b4281fbbd540c0/examples/5-variable-rate.c"><code>examples/5-variable-rate.c</code></a>. Watch three API contracts: <code>soxr_create</code> defaults to <code>SOXR_HQ</code> whereas <code>soxr_oneshot</code> defaults to <code>SOXR_LQ</code> (equalize quality and dither explicitly); EOF draining requires <code>in = NULL</code> (passing <code>ilen = 0</code> with a non-<code>NULL</code> pointer does not drain); and under <code>SOXR_VR</code>, both <code>slew_len</code> and <code>soxr_delay()</code> are denominated in <strong>output samples</strong> rather than milliseconds.</p>
 <p>We compiled and executed two native C probes on macOS arm64, archived in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/reports/industrial_interfaces.json"><code>industrial_interfaces.json</code></a>. The first verifies <code>48 → 16</code> kHz chunk parity on a <code>1</code> s stereo <code>float64</code> input (left: <code>0.5</code> impulse at frame <code>12000</code>; right: <code>1</code> kHz sine; <code>113</code>-frame output buffer):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Input Feeding Mode / Output Frames Before EOF Drain)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input Feeding Mode</th>
@@ -596,7 +599,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>Post-drain <code>soxr_delay()</code> reads <code>0</code> across all three runs, the left impulse lands at exact output frame <code>4000</code>, and right-channel interior <code>[320, 15680)</code> matches the analytical sine within <code>6.84e-8</code>. Conversely, calling <code>soxr_clear()</code> at input frame <code>24000</code> without draining loses <code>434</code> frames (<code>15566</code> total, unaligned diff <code>0.07669</code>).</p>
 <p>The second probe tests <code>SOXR_HQ | SOXR_VR</code> on two-stage synthetic drift (<code>48004.8</code> Hz <code>+100</code> ppm over <code>0–5</code> s, then <code>48007.2</code> Hz <code>+150</code> ppm over <code>5–10</code> s; <code>480060</code> input frames targeting <code>16</code> kHz), initialized at max ratio <code>3.00045</code> and updating <code>soxr_set_io_ratio</code> at exact output frame <code>80000</code>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Ratio-Update Mode at Output Frame 80000 / Total Drained Output Frames)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Ratio-Update Mode at Output Frame 80000</th>
@@ -650,7 +653,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="i29stkdelayl"></a></p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="i29-stk-delayl-fractional-delay-magnitude-attenuation-and-cross-block-state" class="anchor-alias" aria-hidden="true"></span><span id="i29stk-delayl-的分数延迟幅度误差与跨块状态" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-063bc4c63b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f51b76c97c" class="anchor-alias" aria-hidden="true"></span><span id="14-stk-delayl-分数延迟幅度滚降与跨块状态" class="anchor-alias" aria-hidden="true"></span><span id="14-stk-delayl-fractional-delay-magnitude-attenuation-and-cross-block-state" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-4">1.4 STK DelayL Fractional Delay, Magnitude Attenuation, and Cross-Block State</h3>
 <p><code>[Verified Run]</code> From the C++ Synthesis ToolKit (MIT-STK, <a href="https://github.com/thestk/stk/tree/6aacd357d76250bb7da2b1ddf675651828784bbc"><code>DelayL</code></a>), <code>DelayL</code> implements a linear-interpolating fractional delay line. Audit pointer order and state lifetime before embedding:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Inspected Method / State Variable / Step Verified)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Inspected Method</th>
@@ -691,6 +694,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>Multichannel asynchronous bug</strong>: Static inspection of pinned <a href="https://gitlab.xiph.org/xiph/speexdsp/-/blob/8e29a256ef0235ebbe7fcb8417b5ac7731eb8307/libspeexdsp/mdf.c#L687-733"><code>mdf.c</code> lines 687–733</a> confirms that synchronous <code>speex_echo_cancellation()</code> indexes interleaved channels via <code>i*K + speak</code> and <code>i*C + chan</code>, whereas asynchronous <code>speex_echo_playback()</code> and capture underflow fallback copy only <code>frame_size</code> scalar samples without multiplying by channel count (and <code>SPEEX_ECHO_GET_IMPULSE_RESPONSE</code> is unimplemented for multichannel). Multichannel callers should maintain their own full-frame interleaved reference queue, invoke the synchronous API, and verify channel order with impulses at distinct sample indices per channel.</li>
 <li><strong>Residual suppression wiring</strong>: AUMDF regulates step size continuously without a binary DTD; nonlinear residual suppression requires binding <code>SpeexEchoState</code> via <code>SPEEX_PREPROCESS_SET_ECHO_STATE</code> so <code>preprocess.c</code> queries <code>speex_echo_get_residual()</code>. Always log both linear MDF and post-preprocessor taps (single-channel real-pair results appear in the <a href="02_aec_wpe_separation.html#aec">AEC Source Manual</a>).</li>
 </ol>
+<p><a id="webrtc-silero-libebur128"></a></p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="executed-constructed-signal-with-inter-sample-true-peaks" class="anchor-alias" aria-hidden="true"></span><span id="i06-webrtc-legacy-gmm-vad" class="anchor-alias" aria-hidden="true"></span><span id="i06webrtc-传统-vad" class="anchor-alias" aria-hidden="true"></span><span id="i07-webrtc-agc2" class="anchor-alias" aria-hidden="true"></span><span id="i07webrtc-agc2" class="anchor-alias" aria-hidden="true"></span><span id="i08-silero-vad-chunk-sizes-and-recurrent-state" class="anchor-alias" aria-hidden="true"></span><span id="i08silero-vad-的块与状态" class="anchor-alias" aria-hidden="true"></span><span id="i23-libebur128-integrated-loudness-and-true-peak" class="anchor-alias" aria-hidden="true"></span><span id="i23libebur128-的响度与真峰值" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17cde473cf" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-190a5c307c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3bc5e8b519" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-46d6951108" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5022078f41" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6099ca8f7a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae498c9777" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b73874ddcd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-da4ca81f61" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f8c031e02a" class="anchor-alias" aria-hidden="true"></span><span id="已运行采样点之间出现峰值的构造信号" class="anchor-alias" aria-hidden="true"></span><span id="22-webrtc-传统-vadagc2silero-vad-与-libebur128-响度真峰值" class="anchor-alias" aria-hidden="true"></span><span id="22-webrtc-legacy-vad-agc2-silero-vad-and-libebur128-loudness-true-peak" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 WebRTC Legacy VAD, AGC2, Silero VAD, and libebur128 Loudness / True Peak</h3>
 <p><code>[Static Source Audit]</code> <strong>WebRTC legacy GMM VAD and AGC2</strong>. Pinned <a href="https://webrtc.googlesource.com/src/+/0467d2b91cc20b9b001c2bbb73d43ea6b2491f3e/common_audio/vad/include/webrtc_vad.h"><code>webrtc_vad.h</code></a> implements a 6-band GMM classifier (distinct from newer neural probability heads inside APM). It accepts mono signed <code>int16</code> strictly at rates and lengths validated by <code>WebRtcVad_ValidRateAndFrameLength</code> (<code>8, 16, 32, 48</code> kHz × <code>10, 20, 30</code> ms); normalized <code>[-1, 1]</code> floats must be scaled, rounded, and saturated before conversion, and logs must state whether VAD taps raw mic <code>0</code> or beamformer output.</p>
 <p><a href="https://webrtc.googlesource.com/src/+/0467d2b91cc20b9b001c2bbb73d43ea6b2491f3e/modules/audio_processing/gain_controller2.h"><code>gain_controller2.h</code></a> and <code>agc2/</code> combine fixed digital gain, adaptive speech-level estimation, and lookahead limiting. Keep digital gain separate from pre-ADC analog PGA volume changes (which alter the acoustic echo path seen by AEC) and compare background noise floors at matched output speech loudness.</p>
@@ -709,7 +713,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>RNNoise (unnormalized float amplitude and framing)</strong>: Pinned <code>xiph/rnnoise</code> (BSD-3-Clause, <a href="https://github.com/xiph/rnnoise/blob/70f1d256acd4b34a572f999a05c87bf00b67730d/src/denoise.h"><code>src/denoise.h</code></a>) steps by <code>480</code> samples (<code>10</code> ms at <code>48</code> kHz, <code>960</code>-sample window; query <code>rnnoise_get_frame_size()</code>). Crucially, <a href="https://github.com/xiph/rnnoise/blob/70f1d256acd4b34a572f999a05c87bf00b67730d/examples/rnnoise_demo.c"><code>examples/rnnoise_demo.c</code></a> casts raw signed <code>short</code> samples straight to <code>float</code> <strong>without dividing by <code>32768</code></strong>, so <code>[-1, 1]</code> PortAudio pipelines must multiply by <code>32768.0f</code> on entry and rescale/clamp on exit. The demo also primes frame <code>0</code> without writing output and drops trailing partial frames (<code>1440</code> samples emit <code>960</code>), and <a href="https://github.com/xiph/rnnoise/blob/70f1d256acd4b34a572f999a05c87bf00b67730d/include/rnnoise.h"><code>include/rnnoise.h</code></a> requires any custom <code>RNNModel</code> and backing buffer to outlive every referencing <code>DenoiseState</code>.</li>
 <li><strong>DeepFilterNet (LADSPA blocking waits, axis bug, and callback counting)</strong>: Pinned <a href="https://github.com/Rikorose/DeepFilterNet/tree/d375b2d8309e0935d165700c91da9de862a99c31/ladspa"><code>Rikorose/DeepFilterNet</code></a> (Apache-2.0 / MIT, <code>48</code> kHz) still incurs a <code>20</code> ms minimum STFT delay at zero lookahead. Auditing <a href="https://github.com/Rikorose/DeepFilterNet/blob/d375b2d8309e0935d165700c91da9de862a99c31/ladspa/src/lib.rs#L213-L224"><code>ladspa/src/lib.rs</code></a> uncovers three runtime boundaries: (1) <code>run()</code> locks shared queues and calls <code>thread::sleep</code> when outputs lag—violating hard real-time callback rules—and triggers <code>panic!</code> if <code>proc_delay</code> reaches <code>1</code> s of samples; (2) lines <code>461–479</code> run <code>o_q.iter_mut().take(self.frame_size)</code> over per-channel queues, popping only <strong>1 sample per channel</strong> while subtracting a full <code>frame_size</code> from <code>proc_delay</code> (an independent 2-channel Python queue trace confirms <code>959</code> samples remain per channel while <code>proc_delay</code> drops from <code>960</code> to <code>480</code>); and (3) lines <code>461–488</code> test <code>t_proc_change &gt; 10 * sr / frame_size</code> (<code>1000</code> at <code>48</code> kHz / <code>480</code> hop) while incrementing <strong>once per host callback</strong> rather than accumulating <code>sample_count</code>, making elapsed audio through callback <code>1002</code> vary sharply with host quantum:</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Fixed Host Callback Block (sample_count) / Audio Advanced Over 1000 Callbacks (s))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Fixed Host Callback Block (<code>sample_count</code>)</th>
@@ -763,7 +767,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><code>[Static Source Audit]</code> <strong>MCU neural kernels (CMSIS-NN and TFLite Micro)</strong>. <code>ARM-software/CMSIS-NN</code> (Apache-2.0) provides Cortex-M <code>int8</code>/<code>int16</code> kernels aligned with TensorFlow Lite Micro (TFLM) reference quantization; deployments must pin STFT, mel, and log front-end fixed-point scaling alongside scratch RAM bytes.</p>
 <p><a href="https://github.com/tensorflow/tflite-micro/blob/9f638f18154dff868e7053572f089be845b2fbdf/tensorflow/lite/micro/docs/memory_management.md"><code>tensorflow/tflite-micro</code></a> (Apache-2.0) operates inside a caller-allocated <code>tensor_arena</code> partitioned into reusable <code>head</code> buffers, temporary scratch space, and persistent <code>tail</code> state. Flatbuffer <code>.tflite</code> file size never bounds runtime arena SRAM, and DMA audio rings or RTOS stacks usually sit outside the arena—profile high-water marks via <code>RecordingMicroInterpreter</code> and test explicit failure on undersized arenas.</p>
 <p><code>[Static Source Audit]</code> <strong>ONNX Runtime threading and I/O Binding</strong>. Pinned <a href="https://github.com/microsoft/onnxruntime/blob/48795e0281bcaa6b3b63b28af5e078b4c41e995f/include/onnxruntime/core/session/onnxruntime_c_api.h"><code>microsoft/onnxruntime</code></a> (MIT) separates operator-level <code>intra_op_num_threads</code> from inter-op parallelism in its <a href="https://onnxruntime.ai/docs/performance/tune-performance/threading.html">threading guide</a>; multi-session pipelines must measure thread contention and spin-wait power. On GPU/NPU execution providers, <a href="https://onnxruntime.ai/docs/performance/tune-performance/iobinding.html">I/O Binding</a> keeps recurrent streaming caches device-resident across frames under five key C API contracts:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (C API Entry Point / Bound Objects to Verify)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">C API Entry Point</th>
@@ -809,7 +813,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Every objective audio metric embeds strict sample-rate, mono-downmix, silence-gating, and time-alignment assumptions. Treating perceptual scores as proxies for hardware latency or downstream word accuracy is a recurring source of regression blind spots.</p>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="executed-on-original-python-api-exceptions-sentinels-and-finite-zero-input-scores" class="anchor-alias" aria-hidden="true"></span><span id="i19-local-dnsmos-prediction" class="anchor-alias" aria-hidden="true"></span><span id="i19dnsmos-本地预测" class="anchor-alias" aria-hidden="true"></span><span id="i20-aecmos-input-alignment-and-challenge-scoring-windows" class="anchor-alias" aria-hidden="true"></span><span id="i20aecmos-的输入与评分区间" class="anchor-alias" aria-hidden="true"></span><span id="i24-pystoi-stoi-estoi-and-invalid-score-handling" class="anchor-alias" aria-hidden="true"></span><span id="i24pystoi-的-stoiestoi-与无效评分" class="anchor-alias" aria-hidden="true"></span><span id="i25-visqol-operating-modes-model-assets-and-bazel-dependencies" class="anchor-alias" aria-hidden="true"></span><span id="i25visqol-的模式模型与构建依赖" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0117f1f4ae" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-38c15d97a1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3dc17a0572" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-557705c341" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5a055256de" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-610e98fdc6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9a17ca2059" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c1fb808251" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c304862438" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c950a8a0bf" class="anchor-alias" aria-hidden="true"></span><span id="原接口实跑异常哨兵与静音有限值" class="anchor-alias" aria-hidden="true"></span><span id="41-语音质量与可懂度接口pesqpolqavisqolpystoidnsmos-与-aecmos" class="anchor-alias" aria-hidden="true"></span><span id="41-speech-quality-and-intelligibility-interfaces-pesqpolqa-visqol-pystoi-dnsmos-and-aecmos" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 Speech Quality and Intelligibility Interfaces: PESQ/POLQA, ViSQOL, pystoi, DNSMOS, and AECMOS</h3>
 <p>The table below compares input contracts and blind spots across five mainstream evaluation suites (standards context in <a href="../10_engineering-practice.html#sec-10-5">Chapter 10 §10.5</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Scoring Tool / Reference Mode &amp; Badge)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Scoring Tool</th>
@@ -852,7 +856,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p><code>[Verified Run]</code> <strong><code>pystoi</code> exceptions, sentinels, and all-zero degeneracy</strong>. Executing 12 calls to unmodified <code>pystoi.stoi</code> in an isolated SciPy environment (<code>10</code> kHz <code>float64</code> equal-length self-comparisons, logged in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/reports/industrial_upstream_interfaces.json"><code>industrial_upstream_interfaces.json</code></a>) exposes three distinct all-zero regimes:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (All-Zero Input Length / Standard STOI Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">All-Zero Input Length</th>
@@ -891,7 +895,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>CHiME wrapper control flow</strong>: <a href="https://github.com/chimechallenge/chime-utils/blob/152882404f572d40769ef02bf91c5a9a9cfc9c78/chime_utils/scoring/meeteval.py"><code>chime_utils/scoring/meeteval.py</code></a> macro-averages scenario WERs rather than pooling word counts micro-wise; under <code>ignore_missing = False</code>, a missing file in scenario 0 raises <code>UnboundLocalError</code>, whereas a missing file in scenario 1 silently reuses scenario 0's dict; and its normalization loop checks <code>if words == words</code>, exiting after one pass. Our <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch11/examples/audit_meeting_scoring_interfaces.py"><code>audit_meeting_scoring_interfaces.py</code></a> preserves these findings plus the missing <code>cy_levenshtein</code> Cython extension error verbatim in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch11/reports/meeting_scoring_interfaces_current.json"><code>meeting_scoring_interfaces_current.json</code></a>.</li>
 </ul>
 <p><strong>Missing-session guardrails</strong>. Calling pinned <a href="https://github.com/fgnt/meeteval/blob/6e3dc81284f2d6928f7ef9e620fd3b6906daa429/meeteval/io/seglst.py#L565"><code>apply_multi_file</code></a> directly confirms five session-set boundaries—silent predictions on hard sessions must emit explicit empty hypotheses rather than deleting files to shrink the denominator:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Session-Set Boundary Condition / Pinned apply_multi_file Behavior)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Session-Set Boundary Condition</th>
@@ -925,7 +929,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="native-execution-contract-for-the-original-c-word-edit-alignment-kernels" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8e8a99af45" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9ce3fbcc77" class="anchor-alias" aria-hidden="true"></span><span id="原c词编辑核的独立执行合同" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7f46378259" class="anchor-alias" aria-hidden="true"></span><span id="原生-c-词编辑核levenshteinh的-13-组确定性契约" class="anchor-alias" aria-hidden="true"></span><span id="13-case-deterministic-contract-for-native-c-levenshteinh" class="anchor-alias" aria-hidden="true"></span><h4 id="sec-u-ecde3b3efc">13-Case Deterministic Contract for Native C++ levenshtein.h</h4>
 <p><code>[Verified Run]</code> Pinned <a href="https://github.com/fgnt/meeteval/blob/6e3dc81284f2d6928f7ef9e620fd3b6906daa429/meeteval/wer/matching/levenshtein.h#L94"><code>levenshtein.h::overlaps</code></a> evaluates two strict inequalities (<code>a_begin &lt; b_end &amp;&amp; b_begin &lt; a_end</code>): abutting positive intervals (<code>[0, 1]</code> vs. <code>[1, 2]</code>) do not overlap, whereas an interior zero-duration point hypothesis (<code>[1.5, 1.5]</code> inside <code>[0, 3]</code>) does. Meanwhile, <a href="https://github.com/fgnt/meeteval/blob/6e3dc81284f2d6928f7ef9e620fd3b6906daa429/meeteval/wer/wer/time_constrained.py#L75-L102"><code>time_constrained.py</code></a> allocates reference intervals proportionally to character counts and collapses hypothesis words to midpoints (for <code>"abc b"</code> over <code>0–4</code> s: refs <code>[0, 3]</code>, <code>[3, 4]</code> and point hyps <code>1.5</code>, <code>3.5</code>) so hypotheses cannot inflate spans to game matches (complementing <a href="../11_selection-guide.html#e11-17">Chapter 11 E11-17</a>).</p>
 <p><a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch11/examples/audit_meeting_kernel_contracts.py"><code>audit_meeting_kernel_contracts.py</code></a> <code>#include</code>s unmodified <code>levenshtein.h</code> and executes 13 deterministic unit-cost cases in a temporary build directory, archived in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch11/reports/meeting_kernel_contracts_current.json"><code>meeting_kernel_contracts_current.json</code></a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Pre-Tokenized Input &amp; Interval Relationship / Standard Errors)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Pre-Tokenized Input &amp; Interval Relationship</th>
@@ -1008,7 +1012,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-21" class="anchor-alias" aria-hidden="true"></span><span id="6-turning-upstream-repositories-into-executable-pipeline-experiments" class="anchor-alias" aria-hidden="true"></span><span id="6-怎样把项目变成可执行实验" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0c2074e6e4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-62830032b8" class="anchor-alias" aria-hidden="true"></span><span id="43-块长解耦延迟预算与-macbook-air-本机音频延迟实测归档" class="anchor-alias" aria-hidden="true"></span><span id="43-block-size-decoupling-latency-budgets-and-macbook-air-hardware-latency-archive" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-3">4.3 Block-Size Decoupling, Latency Budgets, and MacBook Air Hardware Latency Archive</h3>
 <p><strong>Heterogeneous block decoupling and budget exercises</strong>. Mismatched stage hops never require waiting for their least common multiple: at <code>16</code> kHz, a <code>10</code> ms capture block (<code>160</code>), <code>15</code> ms DSP hop (<code>240</code>), and <code>32</code> ms VAD block (<code>512</code>) have LCM <code>7680</code> samples (<code>480</code> ms). Streaming ring queues invoke each consumer immediately upon accumulating its required hop while tagging half-open sample intervals cleanly (byte, queueing, VAD pre-roll, and binomial risk exercises live in <a href="../10_engineering-practice.html#sec-10-4-3">Chapter 10 §10.4.3</a>, <a href="../10_engineering-practice.html#sec-10-8">§10.8</a>, and <a href="05_exercises_and_audio.html">Exercises and Audio Experiments</a>).</p>
 <p><code>[External Dataset]</code> <strong>MacBook Air built-in audio latency hardware archive</strong>. Grounding software latency budgets on physical silicon, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README_EN.md#macbook-audio-latency"><code>ch10/examples/macbook_audio_latency/</code></a> archives verbatim C probe source, callback logs, and SHA-256 digests recorded on 2026-11-12 on a MacBook Air (<code>Mac17,3</code>, macOS <code>26.6.1</code>, Core Audio / PortAudio <code>19.7.0-devel</code>, <code>48</code> kHz duplex with 1 built-in mic and 2 built-in speaker channels). Using a <code>20</code> ms <code>900–4500</code> Hz sweep and normalized cross-correlation (NCC; null-output max <code>0.109</code>, active min <code>0.659</code>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Measurement Mode &amp; Condition / Valid Trials)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Measurement Mode &amp; Condition</th>
@@ -1056,7 +1060,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Wireless Acoustic Sensor Networks (WASNs) add three deployment constraints atop single-device arrays: what compressed signals nodes exchange, when local versus broadcast filters update, and how asynchronous crystal clocks map onto a shared sample timeline. See <a href="../13_distributed-enhancement.html">Chapter 13</a> for derivations, <a href="06_frontier_and_verification.html#ch13-distributed">Frontier Topics</a> for algorithmic source audits, and <a href="04_source_reproduction.html#distributed-reproduction">Source Reproduction §5.2</a> for helper verification.</p>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="i33-signal-model-and-convergence-guarantees-of-original-danse" class="anchor-alias" aria-hidden="true"></span><span id="i33原始danse的模型与收敛保证" class="anchor-alias" aria-hidden="true"></span><span id="i34-filter-update-ordering-and-paper-hyperparameters-in-wola-danse-source-code" class="anchor-alias" aria-hidden="true"></span><span id="i34wola源码的滤波时序与论文配置" class="anchor-alias" aria-hidden="true"></span><span id="i35-what-tree-topologies-low-rank-gevd-statistics-and-sro-compensation-each-change" class="anchor-alias" aria-hidden="true"></span><span id="i35拓扑低秩统计与采样率补偿分别改变什么" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-091929f58a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0fb6d35ae8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-56fdf18927" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8533b24d85" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dd0feef1ad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f1f6990f01" class="anchor-alias" aria-hidden="true"></span><span id="51-danse-与-woladanse1m-协同协议及拓扑低秩扩展" class="anchor-alias" aria-hidden="true"></span><span id="51-danse-and-woladanse1m-cooperation-contracts-and-topology-low-rank-extensions" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 DANSE and <code>WOLA_DANSE1.m</code> Cooperation Contracts and Topology / Low-Rank Extensions</h3>
 <p><code>[Static Source Audit]</code> / <code>[Paper Index]</code> Align notation first when reading Bertrand &amp; Moonen's 2010 two-part IEEE TSP papers (<a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Part I: Sequential Updating</a> and <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Part II: Simultaneous &amp; Asynchronous Updating</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Physical Quantity / DANSE Part I / II Notation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Physical Quantity</th>
@@ -1091,7 +1095,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>Inversion and EVD</strong>: Unloaded <code>inv()</code> and standard <code>eig()</code> are used rather than noise-whitened GEVD.</li>
 </ul>
 <p>Six major extensions address scalability, low-rank statistics, and clock drift under explicit preconditions:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Extension &amp; Primary Reference / Core Modification)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Extension &amp; Primary Reference</th>
@@ -1141,7 +1145,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p><strong>SRO drift timescales, packet replays, and payload budgets</strong>. At <code>16</code> kHz and <code>100</code> ppm drift, clocks slip by <code>1.6</code> samples/s—accumulating <code>1</code> full sample every <strong><code>0.625</code> s</strong>, whereas <code>1</code> full <code>512</code>-sample hop takes <code>320</code> s (never treat <code>320</code> s as a negligible-drift window). Three-phone LibriWASN recordings and DUST inter-site UDP deadline replays are archived in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/reports/dwacd_libriwasn.json"><code>dwacd_libriwasn.json</code></a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch13/reports/dust_and_local_udp.json"><code>dust_and_local_udp.json</code></a>.</p>
 <p>Budget pure payloads first before adding framing headers (baseline: $U = 4$ nodes, $M_u = 3$ mics/node, $Q = 1$ compressed channel, <code>16</code> kHz PCM16; derivations in <a href="../13_distributed-enhancement.html#e13-09">E13-09</a> and <a href="../13_distributed-enhancement.html#e13-16">E13-16</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Transport Format &amp; Topology / Active Streams / Edges)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Transport Format &amp; Topology</th>
@@ -1196,7 +1200,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <a id="industrial-controlled-contracts"></a></p>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="2026-10-01-bounded-execution-of-five-pinned-source-contracts" class="anchor-alias" aria-hidden="true"></span><span id="2026-10-01五项固定源码合同的受限执行" class="anchor-alias" aria-hidden="true"></span><span id="i32-execution-scope-of-the-pinned-industrial-interface-diagnostics" class="anchor-alias" aria-hidden="true"></span><span id="i32固定工业接口诊断的执行范围" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-08a6a9e17d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e5555c0dc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ce6511f97" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b1a4a4acde" class="anchor-alias" aria-hidden="true"></span><span id="61-五项固定源码契约与受限原生核验汇总" class="anchor-alias" aria-hidden="true"></span><span id="61-summary-of-five-pinned-source-contracts-and-bounded-native-audits" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-1">6.1 Summary of Five Pinned Source Contracts and Bounded Native Audits</h3>
 <p><code>[Verified Run]</code> Using <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/examples/audit_industrial_contracts.py"><code>audit_industrial_contracts.py</code></a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/examples/audit_industrial_upstream_interfaces.py"><code>audit_industrial_upstream_interfaces.py</code></a>, this repository executes bounded C compilation and AST contract checks on pinned upstream checkouts inside isolated temporary directories. Every run verifies <code>origin</code>, exact <code>HEAD</code>, clean worktree status, and license digests before and after execution, emitting finite JSON into <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/reports/industrial_contracts_current.json"><code>industrial_contracts_current.json</code></a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/reports/industrial_upstream_interfaces_current.json"><code>industrial_upstream_interfaces_current.json</code></a> while preserving historical initial reports untouched:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Pinned Upstream Target / Executed Code &amp; Stimuli)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Pinned Upstream Target</th>
@@ -1262,5 +1266,213 @@ PYTHONDONTWRITEBYTECODE=1 &quot;$PRA_VENV/bin/python&quot; \
 </ol>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["distributed-network-deployment","distributed-network-deployment"],["faster-enhancer-runtime","faster-enhancer-runtime"],["i29stkdelayl","i29stkdelayl"],["industrial-controlled-contracts","industrial-controlled-contracts"],["industrial-current-interface-contracts","industrial-current-interface-contracts"],["industrial-upstream-audit","industrial-upstream-audit"],["meeting-kernel-contracts","meeting-kernel-contracts"],["meeting-scoring-audit","meeting-scoring-audit"],["rnnoise-stream-contract","rnnoise-stream-contract"],["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-1-4","sec-1-4"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-u-12585e1bd9","sec-u-e0daba0752"],["sec-u-3756ae1ac8","sec-u-d162cb1036"],["sec-u-4b49aa97e6","sec-u-ce73cd7d4c"],["sec-u-5d1f9e9760","sec-u-35a3d281af"],["sec-u-79c80bf399","sec-u-d6c724cc97"],["sec-u-8881192ec6","sec-u-5b1890d8c8"],["sec-u-ac382b53ae","sec-u-03f1a5a96c"],["sec-u-bb32e670e0","sec-u-bc92b509e7"],["sec-u-cc13d123d6","sec-u-3f58274fe9"],["sec-u-ecde3b3efc","sec-u-7f46378259"],["webrtc-silero-libebur128","webrtc-silero-libebur128"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

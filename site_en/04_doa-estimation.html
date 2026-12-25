@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 4 · Sound Source Localization (DOA) · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 4 · Sound Source Localization (DOA)</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/04_doa-estimation.html" data-lang-peer="../site/04_doa-estimation.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 4 · Sound Source Localization (DOA)</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/04_doa-estimation.html" data-lang-peer="../site/04_doa-estimation.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -464,8 +467,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e4b7b5c5da" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-f13d3fee46">4. Sound Source Localization (Direction of Arrival, DOA)</h1>
 <p>In engineering practice, sound source localization begins by separating two tasks: finding a direction and determining full coordinates. Direction of Arrival (DOA) gives only the angle of a source relative to the array, which a far-field plane-wave model can support. Full spatial localization additionally estimates source range, typically relying on near-field spherical wavefront curvature or triangulation across distributed baselines.</p>
-<p>This chapter begins with the most intuitive two-microphone cross-correlation time delay and builds step by step to multi-microphone spatial grid scanning, algebraic geometric solvers and near-field mismatch, adaptive spatial spectra, subspace decomposition and source enumeration, and finally sparse reconstruction, learning-based localization, and theoretical precision bounds. For convenient reference, the table below summarizes the core acronyms used in this chapter.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<p>This chapter begins with two-microphone delay estimation by cross-correlation, then develops grid scanning, geometric solvers and near-field mismatch, adaptive spatial spectra, subspace methods and source counting. The final sections cover sparse recovery, learning-based localization, and theoretical precision bounds.</p>
+<p>On a first pass, use Figure 12 in <a href="#sec-4-2">§4.2</a> to check which microphone receives the signal first, the delay in sample periods, and the side of the array indicated by the estimated angle. Then read <a href="#sec-4-3">§4.3</a> to see how several microphone pairs select a location together. When you need to distinguish overlapping speakers, continue to subspace methods and source counting in <a href="#sec-4-6">§4.6</a>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Acronym / Full Term)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Acronym</th>
@@ -542,7 +546,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>To build visual intuition for a "spatial spectrum" before diving into equations, Figure 11 plots Bartlett, Capon, and MUSIC spectra side by side on the same two-source narrowband scene. Two true sources sit at $-20^\circ$ and $30^\circ$ ($50^\circ$ apart) in front of an $M=8$ half-wavelength Uniform Linear Array (ULA), with $20\ \mathrm{dB}$ input SNR (total signal power per sensor relative to single-sensor white noise power) and $400$ independent snapshots forming $\hat{\mathbf R}_{xx}$.</p>
 <p>Capon applies tiny <strong>diagonal loading</strong> (adding a small artificial white-noise floor along the covariance diagonal to keep matrix inversion stable with finite snapshots, detailed in §4.5): specifically, dimensionless relative loading $\alpha_{\mathrm{dl}}=10^{-6}$, setting $\varepsilon_{\mathrm{rel}}=\alpha_{\mathrm{dl}}\operatorname{tr}(\hat{\mathbf R}_{xx})/M$ and solving linear systems with $\hat{\mathbf R}_{xx}+\varepsilon_{\mathrm{rel}}\mathbf I$; MUSIC is supplied the true source count $K=2$.</p>
 <p>Figure 11 intentionally uses a wide $50^\circ$ separation, anechoic free-field propagation, and high SNR solely to reveal the canonical shape of the three spectra. Once reverberant rooms or closely spaced sources enter the picture, peak broadening and merging worsen noticeably; close-source resolution success rates are tested separately via repeated Monte Carlo trials in <a href="#sec-4-8-1">§4.8.1</a>.</p>
-<p><img alt="Figure 11 Comparison of DOA spatial spectrum estimators" src="../figures_en/fig11_doa_spectrum.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig11_doa_spectrum.png"><img alt="Figure 11 Comparison of DOA spatial spectrum estimators" src="../figures_en/fig11_doa_spectrum.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 11, first distinguish the vertical-axis meanings of the upper and lower panels rather than comparing peak heights across panels:</p>
 <ul>
 <li><strong>Figure 11(a) — Beam-scanning spatial spectra</strong>: The horizontal axis is candidate azimuth ($-90^\circ$ to $90^\circ$), the vertical axis is output power normalized to each curve's own maximum (in dB), and vertical dashed gray lines with top inverted triangles mark the true DOAs at $-20^\circ$ and $30^\circ$. The solid blue Bartlett spectrum is the average output power of conventional delay-and-sum beamforming steered across azimuth; limited by the $8$-element ULA aperture, its two mainlobes are broad and leave $-12$ to $-18\ \mathrm{dB}$ sidelobe ripples. The dashed red Capon/MVDR spectrum adaptively suppresses off-axis leakage while keeping unit gain in the steered direction, narrowing both main peaks and flattening the non-source background floor to roughly $-26\ \mathrm{dB}$.</li>
@@ -562,14 +566,14 @@ a_m(f,\theta)&=e^{-\mathrm{j}2\pi f\tau_{m1}}
 \end{aligned}$$</p>
 <p>When a source lies at positive azimuth ($\theta>0$), the wavefront reaches the rightmost Microphone 2 first and the leftmost Microphone 1 later, so $t_1>t_2$, giving $\tau_{21}=t_2-t_1\lt 0$ and $\tau_{12}=t_1-t_2>0$. Keep this simple physical picture in mind: <strong>$\tau_{12}>0$ means "sound reaches Mic 1 later than Mic 2,"</strong> so ideal noiseless continuous waveforms satisfy $x_1(t)=x_2(t-\tau_{12})$.</p>
 <p>How do we recover this shift from two recordings? The most direct method slides the second discrete sequence $x_2[n]$ left and right by integer sample lags $l$, multiplies pointwise by $x_1[n]$, and sums to locate the shift where the two waveforms interlock most tightly:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-1" class="equation-anchor">$$\begin{aligned}
 R[l]&=\sum_n x_1[n]x_2[n-l],\\
 \hat\tau_{12}&=\frac{\arg\max_l R[l]}{f_s}.
 \end{aligned}\tag{4-1}$$</p>
 <p>In Eq. (4-1), integer lag $l$ is measured in samples and dividing by $f_s$ converts it into seconds. Shifting the earlier sequence $x_2$ rightward by $l>0$ samples via $x_2[n-l]$ aligns it with the later sequence $x_1[n]$, so $R[l]$ peaks at positive lag $l>0$, matching $\tau_{12}>0$.</p>
-<p>Consistent with <a href="00_math-foundations.html#sec-0-2">Chapter 0 §0.2</a> and <a href="16_appendix-symbols-math.html">Appendix A</a>, for complex baseband sequences the second factor takes complex conjugation $x_2^*[n-l]$. Complex correlation is itself complex-valued: for $x_1=[0,\mathrm{j}]$ and $x_2=[1,0]$, the complex correlation at $l=+1$ equals $\mathrm{j}$, so taking the real part erases the true peak to $0$. Searching signed real maxima via Eq. (4-1) is self-consistent when both real audio channels share matched polarity, whereas unknown common complex phase rotations require picking peaks of $|R[l]|$.</p>
+<p>Consistent with <a href="00_math-foundations.html#sec-0-2">Chapter 0 §0.2</a> and <a href="16_appendix-symbols-math.html">Appendix A</a>, for complex baseband sequences the second factor takes complex conjugation $x_2^*[n-l]$. Complex correlation is itself complex-valued: for $x_1=[0,\mathrm{j}]$ and $x_2=[1,0]$, the complex correlation at $l=+1$ equals $\mathrm{j}$, so taking the real part erases the true peak to $0$. Searching signed real maxima via Eq. (4-1) is self-consistent when both real audio channels share matched polarity, while peaks in $|R[l]|$ can be used when the two channels have an unknown constant phase difference.</p>
 <p>Evaluating all lags directly in the time domain for length-$N$ sequences costs $O(N^2)$ multiply-adds. By the Fourier cross-correlation theorem, time-domain sliding inner products equal pointwise cross-power spectral multiplication $X_1(f)X_2^*(f)$ in frequency (conjugating channel 2 before multiplying by channel 1) followed by one inverse transform; inserting a frequency-domain weight $\Phi(f)$ yields the Generalized Cross-Correlation (GCC) framework:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-2" class="equation-anchor">$$\begin{aligned}
 G_\Phi(f)&=\Phi(f)X_1(f)X_2^*(f),\\
 R_{x_1x_2}(\tau)&=\int_{-\infty}^{\infty}G_\Phi(f)
 e^{+\mathrm{j}2\pi f\tau}\,\mathrm{d}f,\\
@@ -589,16 +593,17 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 &=2B\operatorname{sinc}\!\big(2B(\tau-\tau_0)\big)
 \xrightarrow{B\to\infty}\delta(\tau-\tau_0).
 \end{aligned}$$</p>
-<p>Under an ideal single-path broadband model, PHAT collapses the correlation peak into a sharp impulse. Its side effect is equally clear: on any speech-free bin containing only uncorrelated noise $V_1,V_2$, whitening yields $V_1V_2^*/|V_1V_2^*|=e^{\mathrm{j}\phi_{\mathrm{rand}}}$, which still has unit modulus $1$ and amplifies random noise phase to the same vote weight as strong speech bins. Because PHAT also cannot repair reverberation-corrupted phase, practical code adds a denominator floor or band selection.</p>
-<p><strong>Zero-padding against circular wrap-around and signed-lag index mapping in discrete <code>ifft</code></strong>. When coding Eq. (4-2) for frames of lengths $N_1$ and $N_2$, a raw $N$-point DFT/IDFT computes period-$N$ circular cross-correlation. To prevent head-to-tail wrap-around aliasing, choose an FFT length $N_{\mathrm{fft}}\ge N_1+N_2-1$ (commonly the next power of $2$, running in $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$).</p>
-<p>With real one-sided spectra (<code>rfft</code>), indices $0\le k\le\lfloor N_{\mathrm{fft}}/2\rfloor$ correspond to nonnegative physical frequencies $f_k=kf_s/N_{\mathrm{fft}}$; with two-sided DFT (<code>fft</code>), the upper half $k>N_{\mathrm{fft}}/2$ represents negative frequencies $(k-N_{\mathrm{fft}})f_s/N_{\mathrm{fft}}$. After calling <code>c = np.fft.ifft(G).real</code>, signed lags sit at opposite ends of the array:</p>
+<p>In this single-path model, wider bandwidth narrows the PHAT peak. Ideal PHAT normalizes nonzero speech and noise cross-products to unit magnitude, $Q=V_1V_2^*/|V_1V_2^*|$. The mean of these per-frame weights can be nonzero even when the population noise cross-spectrum is zero. Take $V_2=e^{\mathrm{j}\Theta}$ with $\Theta$ uniform on $[0,2\pi)$, and let $V_1$ equal $V_2$ with probability $3/4$ or $-3V_2$ with probability $1/4$, independently of $\Theta$. Both means are zero, $\mathbb E[V_1V_2^*]=0$, and $\mathbb E[Q]=1/2$. A dominant interferer coherent across the two microphones can also put the PHAT peak at its own delay. Denominator protection or band selection can limit the contribution of weak bins.</p>
+<p><strong>Zero-padding and signed lags in discrete <code>ifft</code></strong>. An $N_{\mathrm{fft}}$-point DFT/IDFT gives a circular cross-correlation of the same period. For ordinary cross-correlation of finite sequences of lengths $N_1$ and $N_2$, choose $N_{\mathrm{fft}}\ge N_1+N_2-1$ so positive and negative lags do not wrap into each other. A power of two is common, with cost $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$.</p>
+<p>Use <code>rfft</code> for the real one-sided spectrum and <code>np.fft.rfftfreq(Nfft, 1/fs)</code> for its frequencies. For the two-sided <code>fft</code>, use <code>np.fft.fftfreq(Nfft, 1/fs)</code>. At even lengths, these two frequency grids label the same Nyquist bin as $+f_s/2$ and $-f_s/2$, respectively. Use <code>c = np.fft.irfft(G, n=Nfft)</code> for a one-sided real-signal spectrum or <code>c = np.fft.ifft(G)</code> for a full spectrum. If the input is real and the weighting preserves conjugate symmetry, <code>.real</code> can remove imaginary roundoff. With complex inputs, keep the complex output. Signed lags occupy opposite ends of the array.</p>
 <ul>
 <li><strong>Nonnegative lags reside at the head of the array</strong>: indices $m=0,1,\ldots,N_1-1$ map directly to integer lags $l=0,+1,\ldots,+(N_1-1)$ (Mic 1 arriving simultaneously or later);</li>
 <li><strong>Negative lags wrap to the tail of the array</strong>: negative integer lags $l=-(N_2-1),\ldots,-2,-1$ (Mic 1 arriving earlier than Mic 2) wrap modulo $N_{\mathrm{fft}}$ to $m=N_{\mathrm{fft}}-(N_2-1),\ldots,N_{\mathrm{fft}}-1$;</li>
-<li><strong>Unwrapping and physical-aperture cropping</strong>: prepending the tail slice <code>c[-(N2-1):]</code> ahead of the head slice <code>c[:N1]</code> produces the complete monotonically ordered correlation sequence over $l=-(N_2-1),\ldots,+(N_1-1)$, which is finally cropped to the physically admissible window $|l|/f_s\le d/c$ prior to peak picking.</li>
+<li><strong>Unwrapping and physical-aperture cropping</strong>. Prepend the tail slice <code>c[Nfft - (N2 - 1):]</code> to <code>c[:N1]</code>. If the second input has only one sample, the tail slice is empty. The resulting lag axis runs from $-(N_2-1)$ through $+(N_1-1)$. For two-microphone localization, restrict candidate lags to the physical interval $|l|/f_s\le d/c$.</li>
 </ul>
-<p>Also note the finite-length difference between unweighted cross-correlation and PHAT. For $\Phi(f)=1$, any $N_{\mathrm{fft}}\ge N_1+N_2-1$ reproduces the finite time-domain sum Eq. (4-1) to double-precision rounding after unwrapping. Because PHAT divides by $|X_1[k]X_2^*[k]|$, a nonlinear spectral whitening, its inverse transform is generally no longer supported strictly within $N_1+N_2-1$ samples; changing $N_{\mathrm{fft}}$ slightly alters the periodically sampled curve and should be documented when comparing implementations.</p>
-<p><img alt="Figure 28 Time-domain sliding inner product equals frequency-domain conjugate product plus IFFT" src="../figures_en/fig28_gcc_two_ways.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>For ordinary cross-correlation ($\Phi(f)=1$), this ordering covers every potentially nonzero lag and agrees with Eq. (4-1) up to rounding. PHAT spectral normalization changes this property. The tutorial's <code>gcc_phat</code> searches the same lag interval, but the weighted periodic sequence can have nonzero values outside it. Changing $N_{\mathrm{fft}}$ can also change the values inside it.</p>
+<p>For example, $x_1=[1,1]$ and $x_2=[1]$ give ordinary cross-correlation $1$ at both lags $0$ and $1$. Keeping the phase at nonzero bins and setting zeros to zero gives $[0.5,0.5]$ with $N_{\mathrm{fft}}=2$ and about $[0.6036,0.6036]$ at the same lags with $N_{\mathrm{fft}}=4$. When comparing PHAT implementations, record the FFT length, weighting rule, and peak search interval.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig28_gcc_two_ways.png"><img alt="Figure 28 Time-domain sliding inner product equals frequency-domain conjugate product plus IFFT" src="../figures_en/fig28_gcc_two_ways.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 28 walks through this entire "zero-padding + conjugate multiplication + tail unwrapping" workflow using unweighted cross-correlation ($\Phi(f)=1$):</p>
 <ul>
 <li><strong>Figure 28(a) — Input signals</strong>: Horizontal axis shows sample index $n$ (first $36$ samples displayed) for two length-$128$ sequences ($N_1=N_2=128$); the blue circle line $x_2[n]$ arrives first, while the red square line $x_1[n]$ is prepended with $4$ zeros so it arrives strictly $4$ samples later.</li>
@@ -615,7 +620,7 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 </ul>
 <p>Linear cross-correlation Eq. (4-1) is $R[l]=\sum_{n=0}^{7}x_1[n]x_2[n-l]$, treating out-of-range indices as $0$. Although full linear cross-correlation of two length-$8$ sequences generally requires zero-padding to at least $8+8-1=15$ points, at the three lags $l=0,1,2$ examined here, the accessed indices $2-l\in\{2,1,0\}$ all fall inside $0\ldots 7$ with no boundary wrap-around, so an $8$-point DFT/IDFT matches linear cross-correlation identically at these three lags.</p>
 <p><strong>Step 1 — Direct time-domain substitution</strong>. Because $x_1[n]$ is nonzero only at $n=2$, the sum collapses to the single term $R[l]=3\,x_2[2-l]$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Trial Lag (samples) / Accessed Index)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Trial Lag $l$ (samples)</th>
@@ -664,8 +669,8 @@ G[k]&=X_1[k]X_2^*[k]\\
 <p><strong>Result and boundary note</strong>: Time-domain sliding and frequency-domain IDFT yield the identical values $0,0,6$ at $l=0,1,2$ with peak $\hat l=+2$. Applying ideal PHAT normalization here merely rescales the $l=2$ peak from $6$ to $1$ while leaving all other lags at $0$, because a single impulse already has a flat spectrum ($|G[k]|=6$). PHAT's ability to flatten spectral envelopes and sharpen the main correlation peak emerges only when the source spectrum itself is strongly colored, such as formant-rich speech.</p>
 <span id="sec-u-fd36cd6b05" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-829a876aa0">Spectral Weightings, Weak-Bin Protection, and Channel Polarity</h3>
 <p>Varying the frequency-domain weight $\Phi(f)$ in Eq. (4-2) produces the classical family of GCC delay estimators. Before reading the table, fix three second-order spectral quantities: the <strong>auto-power spectra</strong> $G_{11}(f)=\mathbb{E}[|X_1(f)|^2]$ and $G_{22}(f)=\mathbb{E}[|X_2(f)|^2]$ measure each channel's average power at frequency $f$, while the <strong>cross-power spectrum</strong> $G_{12}(f)=\mathbb{E}[X_1(f)X_2^*(f)]$ measures their complex cross-correlation (hats $\hat G_{ij}$ denote multi-frame sample estimates).</p>
-<p>Dividing the squared cross-spectrum by the product of the two auto-spectra defines the dimensionless <strong>magnitude-squared coherence</strong> $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$, which equals $1$ for a noiseless single source and approaches $0$ on uncorrelated noise-only bins. The table below contrasts five classic weightings; systematic derivations appear in <a href="https://doi.org/10.1109/TASSP.1976.1162830">Knapp and Carter (<em>IEEE TASSP</em>, 1976)</a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<p>Dividing the squared cross-spectrum by the product of the two auto-spectra defines the dimensionless <strong>magnitude-squared coherence</strong> $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$, which equals $1$ for a noiseless single source and $0$ for noise whose population cross-spectrum is zero, wherever both powers are positive. Finite-frame estimates fluctuate. <a href="02_basics-signal-model.html#sec-2-5-2">Chapter 2 §2.5.2</a> distinguishes source–noise correlation from correlation across noise channels. The table below contrasts five classic weightings; systematic derivations appear in <a href="https://doi.org/10.1109/TASSP.1976.1162830">Knapp and Carter (<em>IEEE TASSP</em>, 1976)</a>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Weighting Name / Spectral Weight)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Weighting Name</th>
@@ -737,7 +742,7 @@ G[k]&=X_1[k]X_2^*[k]\\
 <li><strong>PHAT normalization and cross-frame averaging do not commute</strong>: because dividing by $|G|$ is nonlinear, normalizing per frame first and averaging afterward yields a different outcome from averaging cross-spectra first and normalizing afterward. With two real cross-spectral frames $G_1=+1$ and $G_2=-9$, per-frame PHAT gives $+1$ and $-1$, averaging to $0$ (equal-weight cancellation), whereas averaging first yields $-4$ and normalizing then outputs $-1$ (dominated by the high-energy frame).</li>
 <li><strong>Differences among three small-denominator protection rules</strong>: let $g_{\max}=\max|G|$ be the peak cross-spectral magnitude for the current pair and $\delta=\varepsilon g_{\max}$ the relative threshold. Three common denominator protection rules are</li>
 </ul>
-<p>$$\begin{aligned}
+<p id="eq-4-3" class="equation-anchor">$$\begin{aligned}
 Q_{\mathrm{add}}&=\frac{G}{|G|+\delta},\\
 Q_{\mathrm{floor}}&=\frac{G}{\max(|G|,\delta)},\\
 Q_{\mathrm{gate}}&=
@@ -747,7 +752,7 @@ G/|G|,&|G|>\delta,\\
 \end{cases}
 \end{aligned}\tag{4-3}$$</p>
 <p>Taking $g_{\max}=1$ and $\delta=0.01$ compares their output magnitudes across four representative cross-spectral amplitudes $g=|G|$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Cross-Spectral Magnitude / Additive)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Cross-Spectral Magnitude $g=\lvert G\rvert$</th>
@@ -784,11 +789,11 @@ G/|G|,&|G|>\delta,\\
 </tbody>
 </table></div>
 <p>In the second row, $g=0.01=\delta$. Additive regularization gives a weight magnitude of $0.5$, a floor in the denominator preserves unit magnitude, and hard gating sets the weight to zero.</p>
-<p>A positive gain on either channel preserves the cross-spectral phase and the position of the positive correlation peak. Reversing one channel's polarity multiplies it by $-1$. The signed real correlation flips, so the true peak becomes a trough. Check polarity and silence before interpreting a direction. The function <code>gcc_phat</code> raises an error on all-zero input.</p>
+<p>With the relative threshold $\delta=\varepsilon g_{\max}$ above, a positive gain on either channel preserves the cross-spectral phase and the position of the positive correlation peak. Reversing one channel's polarity multiplies it by $-1$. The signed real correlation flips, so the true peak becomes a trough. Check polarity and silence before interpreting a direction. The function <code>gcc_phat</code> raises an error on all-zero input.</p>
 <span id="sec-4-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-58a3f5a5c9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f38b563864">From Delay Peak to Angle: Interpolation, 4-Mic Subsample Alignment, and Figure 12's Model</h3>
 <p>Once the dual-mic delay estimate $\hat\tau_{12}$ is obtained, under the plane-wave assumption on the front half-plane ($\theta\in[-90^\circ,90^\circ]$), inverting $c\tau_{12}=d\sin\theta$ gives the azimuth estimate:</p>
-<p>$$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$</p>
-<p>Before invoking $\arcsin$, check the <strong>physical visible region</strong>: every real 3D plane wave obeys $|\sin\theta|\le 1$, so arrival-time difference cannot exceed the endfire transit time $|\tau_{12}|\le\tau_{\max}=d/c$. If the global lag-axis peak falls decisively in the invisible region $|c\hat\tau_{12}/d|>1$, the frame is dominated by a strong reflection outlier or cross-source mismatch; flag or discard it, or crop the search window beforehand to $|\tau|\le d/c$, rather than clamping outliers onto $\pm 90^\circ$ endfire.</p>
+<p id="eq-4-4" class="equation-anchor">$$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$</p>
+<p>Before invoking $\arcsin$, check the <strong>physical visible region</strong>: every real 3D plane wave obeys $|\sin\theta|\le 1$, so arrival-time difference cannot exceed the endfire transit time $|\tau_{12}|\le\tau_{\max}=d/c$. If the global lag-axis peak falls decisively in the invisible region $|c\hat\tau_{12}/d|>1$, the peak is inconsistent with the assumed microphone spacing and synchronized direct-path model. Reflections, noise, or mismatched sources can lead to the wrong peak, and clock misalignment can shift it. Flag the frame for inspection or restrict the search to $|\tau|\le d/c$ before peak picking. Clipping an out-of-range lag to endfire would turn an invalid peak into an angle estimate.</p>
 <p>If an external convention measures angle from the array axis, replace $\arcsin$ with $\arccos$ in Eq. (4-4). Even inside the visible region, a single baseline retains a 3D cone of confusion and horizontal front–back mirror ambiguity, requiring non-collinear baselines to disambiguate, as shown in <a href="03_array-geometry.html#sec-3-1">§3.1 Geometric Identifiability</a>.</p>
 <p>Implementing Eq. (4-4) accurately faces two main precision bottlenecks: <strong>coarse integer sample grids</strong> and <strong>inter-channel phase mismatch</strong>. At $f_s=16\ \mathrm{kHz}$, one sample period is $T_s=62.5\ \mu\mathrm{s}$; for a compact $d=4\ \mathrm{cm}$ spacing, stepping from lag $0$ to lag $1$ jumps directly from $0^\circ$ to $\arcsin(cT_s/d)\approx 32.4^\circ$. Two closed-form subsample refinement methods are standard:</p>
 <ol>
@@ -796,15 +801,16 @@ G/|G|,&|G|>\delta,\\
 <li><strong>Frequency-domain $Q$-fold zero-padded real trigonometric interpolation</strong>: for the one-sided cross-spectrum $H_k$ ($k=0,\ldots,N/2$) of an even-$N$ real sequence, DC $k=0$ and the old Nyquist bin $k=N/2$ each appear once in the two-sided spectrum while interior conjugate pairs $k=1,\ldots,N/2-1$ appear in pairs.</li>
 </ol>
 <p>The continuous trigonometric interpolant $g(t)$ (with $t$ in original sample periods) and the three-point parabolic offset are</p>
-<p>$$\begin{aligned}
+<p id="eq-4-5" class="equation-anchor">$$\begin{aligned}
 \Delta l&=\frac{R[l^*-1]-R[l^*+1]}{D_R},\\
 D_R&=2\big(R[l^*-1]-2R[l^*]+R[l^*+1]\big),\\
 Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 &\quad+2\sum_{k=1}^{N/2-1}\operatorname{Re}\!\big\{H_k e^{+\mathrm{j}2\pi kt/N}\big\}.
 \end{aligned}\tag{4-5}$$</p>
-<p>When realizing $Q$-fold zero-padded interpolation via one-sided <code>irfft</code>, apply two boundary corrections together: first, halve the old Nyquist coefficient $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ before zero-padding, because after padding it becomes an interior positive bin that <code>irfft</code> pairs with a conjugate negative bin; second, multiply the inverse-transform output by $Q$ to undo the $1/(QN)$ scaling of <code>irfft</code>.</p>
+<p>If the three-point curvature denominator $D_R$ in Eq. (4-5) is zero, the quadratic fit has no usable vertex. Skip interpolation and keep the integer lag $l^*$.</p>
+<p>For $Q$-fold zero-padded interpolation with one-sided <code>irfft</code>, halve the old Nyquist coefficient $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ only when the original length $N$ is even and $Q>1$. The old Nyquist bin then becomes an interior positive bin, and <code>irfft</code> adds its conjugate partner. Multiply the inverse-transform output by $Q$ to compensate for the $1/(QN)$ normalization in <code>irfft</code>.</p>
 <p>Testing $Q=2$ zero-padding on an $N=8$ all-ones one-sided spectrum $H=[1,1,1,1,1]$ (theoretical half-sample value $g(0.5)\approx 0.628417437$) contrasts three variants:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Zero-Padding Procedure / (zero lag))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Zero-Padding Procedure</th>
@@ -836,6 +842,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 </table></div>
 <p>Only the third row agrees with Eq. (4-5) to $10^{-16}$ across all $16$ half-sample points, strictly preserving every original integer sample. Uncalibrated differences between channel phase responses also alter the shape or position of the correlation peak, with the component linear in frequency contributing an extra group delay (see <a href="10_engineering-practice.html#sec-10-2">§10.2</a>).</p>
 <p><img alt="Figure 12 Principle of GCC-PHAT" src="../figures_en/fig12_gcc_phat.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>On a narrow screen, <a href="../figures_en/fig12_gcc_phat.png">open the full-size figure</a> to trace the waveforms, the correlation peak, and the angle diagram in order.</p>
 <p>Let us trace the complete numerical pipeline in Figure 12—from waveform shift through $16\times$ frequency-domain interpolation to angle inversion. The simulation uses a $4096$-sample bandlimited random source over $300$–$6000\ \mathrm{Hz}$, exact frequency-domain fractional delay plus Gaussian white noise of standard deviation $0.05$, and an $8192$-point FFT with $Q=16$ zero-padded interpolation:</p>
 <ul>
 <li><strong>Figure 12(a) — Zoomed two-channel waveforms</strong>: Displays the $2.0$–$2.5\ \mathrm{ms}$ window for $d=4\ \mathrm{cm}$ and true $\theta=30^\circ$, where theoretical $\tau_0=d\sin 30^\circ/c=0.02/343\approx 58.309\ \mu\mathrm{s}$ ($\approx 0.933$ samples at $16\ \mathrm{kHz}$). The blue circle curve (Mic 2) arrives earlier, while the red square curve (Mic 1) shifts rightward by roughly $58\ \mu\mathrm{s}$.</li>
@@ -843,7 +850,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <li><strong>Figure 12(c) — Plane-wave geometry and angle inversion</strong>: Substituting $\tau_{\mathrm{est}}=58.59375\ \mu\mathrm{s}$ into Eq. (4-4) yields $\hat\theta=\arcsin(343\,\tau_{\mathrm{est}}/0.04)\approx 30.16^\circ$, deviating from the $30^\circ$ truth by only about $0.16^\circ$.</li>
 </ul>
 <p><strong>Four-microphone subsample delay table</strong>: Extending this fractional delay to a multichannel array, take a $4$-element ULA at $x=0,0.04,0.08,0.12\ \mathrm{m}$ with far-field source $\theta=30^\circ$, $c=343\ \mathrm{m/s}$, and $f_s=16\ \mathrm{kHz}$, so the inter-element delay is again $58.309\ \mu\mathrm{s}$ ($0.932945$ samples). To causally delay the earlier channels (Mics 2–4) into phase alignment with the latest-arriving Mic 1, the relative arrival times and required causal compensation delays are:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Microphone / Arrival Delay Relative to Mic , ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Microphone $m$</th>
@@ -879,7 +886,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <p>Inside real rooms, wall reflections superpose a train of delayed, attenuated copies onto the direct path, raising the GCC-PHAT background floor and often producing taller false peaks. Reporting reverberation time $T_{60}$ alone without the Direct-to-Reverberant Ratio (DRR) cannot predict localization trends.</p>
 <p>Figure 13 runs a two-factor experiment separating the joint effects of $T_{60}$ and DRR: at $16\ \mathrm{kHz}$, fix direct-impulse energy at $1$ per channel (true $\tau_{12}=-9$ samples, i.e., $-0.5625\ \mathrm{ms}$), generate independent exponentially decaying random reflection tails of length $1.1T_{60}$ per channel with total tail energy normalized to target $\mathrm{DRR}\in\{+6,\,0,\,-6\}\ \mathrm{dB}$, and sweep $T_{60}\in\{0.1,\,0.4,\,0.8\}\ \mathrm{s}$ across $9$ conditions.</p>
 <p>Each cell runs $150$ deterministic-seed trials (full linear convolution cropped to a $1024$-sample $64\ \mathrm{ms}$ frame with zero sensor white noise), applying Eq. (4-3)'s additive protection with fixed floor $10^{-10}$ in the denominator; a trial succeeds if the estimated peak lands within $-9\pm 1$ samples (per-trial logs in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/figure13_gcc_reverb.json"><code>figure13_gcc_reverb.json</code></a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Target DRR)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Target DRR</th>
@@ -912,7 +919,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <p>The bottom row exposes the <strong>energy-dilution effect at fixed DRR</strong>: when total reflection-tail energy is locked to roughly $4\times$ direct energy ($\mathrm{DRR}=-6\ \mathrm{dB}$), $T_{60}=0.1\ \mathrm{s}$ packs all $4\times$ energy tightly right behind the direct sound so individual early reflection taps have high amplitude and easily spawn taller false spikes; $T_{60}=0.8\ \mathrm{s}$ spreads the same energy budget across an $8\times$ longer decay axis, lowering individual reflection tap heights so fewer single spikes outgrow the direct peak.</p>
 <p>Inside a real physical room, however, stepping away from the array attenuates direct energy as $1/r^2$ against a nearly uniform reverberant field, sharply worsening DRR. Therefore, <strong>reverberant localization metrics should always report both $T_{60}$ and $\mathrm{DRR}$ (or source distance)</strong>.</p>
 <p>Engineering defenses against low-DRR reverberation rely on three main tactics: prioritizing syllable onset transients; accumulating multi-frame sliding histograms or feeding the Chapter 9 Kalman gated tracker; or blindly estimating the <strong>Coherent-to-Diffuse Ratio (CDR)</strong> from a diffuse-field coherence prior to down-weight reverberation-dominated bins (see <a href="#sec-4-6-4">§4.6.4</a> and <a href="#e04-23">E04-23</a>).</p>
-<p><img alt="Figure 13 Joint effect of T60 and DRR on GCC-PHAT" src="../figures_en/fig13_gcc_reverb.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig13_gcc_reverb.png"><img alt="Figure 13 Joint effect of T60 and DRR on GCC-PHAT" src="../figures_en/fig13_gcc_reverb.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Reading all three panels of Figure 13:</p>
 <ul>
 <li><strong>Figure 13(a) — Single-frame correlation curves at $\mathrm{DRR}=0\ \mathrm{dB}$</strong> (independent example seed <code>seed=7</code>): horizontal axis shows delay ($-4$ to $4\ \mathrm{ms}$), with the dashed black line at true $-0.5625\ \mathrm{ms}$. The solid green curve ($T_{60}=0.1\ \mathrm{s}$) exhibits strong early-reflection side peaks near $0.4$ around $0$–$0.5\ \mathrm{ms}$, whereas the dotted red curve ($T_{60}=0.8\ \mathrm{s}$) spreads reflection energy into lower, more uniform ripples.</li>
@@ -920,17 +927,17 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <li><strong>Figure 13(c) — Peak-to-median contrast</strong>: vertical axis shows $\max g/(\operatorname{median}|g|+10^{-12})$ (solid markers and shaded bands denote medians and interquartile ranges across $150$ trials), stratifying cleanly across $\mathrm{DRR}=+6,0,-6\ \mathrm{dB}$.</li>
 </ul>
 <span id="sec-u-2dbb015342" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f90ae4aa81">Dual-Microphone Multi-Speaker Localization via Time–Frequency Sparsity (WDO / DUET)</h3>
-<p>Dual-mic GCC-PHAT extracts only one global peak per frame and struggles when two or more talkers speak simultaneously. Speech in the STFT plane, however, exhibits strong <strong>W-Disjoint Orthogonality (WDO)</strong>: most active time–frequency bins $(k,\ell)$ are dominated by one talker at a time.</p>
+<p>A two-microphone GCC-PHAT estimate that keeps one global peak per frame has trouble representing several simultaneous talkers. The time–frequency representation provides another clue. Ideal <strong>W-Disjoint Orthogonality (WDO)</strong> means the sources occupy disjoint sets of time–frequency bins. For some speech signals and analysis windows, most of one talker's energy falls in bins where other talkers are weak. This is a useful approximation (<a href="https://personal.math.ubc.ca/~oyilmaz/preprints/duet_YR.pdf#page=4">Yılmaz and Rickard, §III</a>).</p>
 <p>Exploiting this sparsity, <strong>DUET (Degenerate Unmixing Estimation Technique)</strong> by <a href="https://doi.org/10.1109/TSP.2004.828896">Yılmaz and Rickard (<em>IEEE TSP</em>, 2004)</a> forms the complex spectral ratio $X_2(k,\ell)/X_1(k,\ell)=\hat a(k,\ell)e^{-\mathrm{j}2\pi f_k\hat\delta(k,\ell)}$ at each active bin, extracting instantaneous relative symmetric attenuation $\hat\alpha(k,\ell)=\hat a-\hat a^{-1}$ and relative delay</p>
 <p>$$\hat\delta(k,\ell)=-\frac{1}{2\pi f_k}\arg\!\left(\frac{X_2(k,\ell)}{X_1(k,\ell)}\right)\quad(f_k>0).$$</p>
 <p>Note that $\hat\delta=\tau_{21}=-\tau_{12}$, and sensor spacing must stay below half the shortest wavelength to avoid phase wrapping. DUET then accumulates a power-weighted smoothed 2D histogram on the $(\alpha,\delta)$ plane with weights $|X_1 X_2|^p f_k^q$.</p>
-<p>Whenever sources have distinguishable attenuation–delay pairs and enough source-dominated bins, the histogram forms separate clusters, overcoming the "two mics, one source" bottleneck. Keep in mind that WDO alone does not guarantee distinct clusters (for instance, two sources sharing the same constant mixing ratio $2$ collapse into one cluster), and strong reverberation erodes time–frequency sparsity so clusters blur together.</p>
+<p>The histogram can form several peaks when sources have distinguishable attenuation and delay pairs and each dominates enough bins. Two sources with the same attenuation and delay fall in the same cluster. Strong reverberation can reduce the number of bins dominated by one source, broadening the clusters or making them overlap.</p>
 <blockquote>
 <p>A single microphone pair is easily misled by an isolated reflection spike at low DRR or under multiple sources. Section 4.3 introduces SRP-PHAT, projecting every microphone pair's full correlation curve onto a spatial grid for joint voting.</p>
 </blockquote>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-3">4.3 SRP-PHAT: Accumulating Spatial Response Across Microphone Pairs</h2>
 <p>Dual-mic GCC-PHAT inspects just one pair and fails whenever a wall reflection outgrows the direct peak. Steered Response Power (SRP) changes perspective: at every candidate spatial point $\vec r$, compute the geometric predicted delay $\tau_{ij}(\vec r)$ for every microphone pair $(i,j)$, look up each pair's GCC-PHAT value at that predicted delay, sum across pairs, and choose the location with the highest total score:</p>
-<p>$$\hat{\vec p}=\arg\max_{\vec r}\sum_{i\lt j}
+<p id="eq-4-6" class="equation-anchor">$$\hat{\vec p}=\arg\max_{\vec r}\sum_{i\lt j}
 R^{\mathrm{PHAT}}_{x_ix_j}\!\big(\tau_{ij}(\vec r)\big).\tag{4-6}$$</p>
 <p>Here the near-field predicted arrival-time difference is $\tau_{ij}(\vec r)=(d_i(\vec r)-d_j(\vec r))/c$, where $d_m(\vec r)=\|\vec r_m-\vec r\|$ is the Euclidean distance from candidate point $\vec r$ to Microphone $m$. Fixing a non-degenerate range difference for one pair traces one branch of a hyperbola in the plane (§4.4).</p>
 <p>Why is Eq. (4-6)—a sum of cross-correlations over distinct pairs $i\lt j$—called Steered Response <strong>Power</strong>? Expanding the output power of a frequency-domain delay-and-sum beamformer shows the exact link. Let $\tilde X_m(f)=X_m(f)/|X_m(f)|$ be the unit-modulus whitened spectrum of channel $m$, steer the beam to candidate point $\vec r$ with delay-compensation factors $e^{+\mathrm{j}2\pi ft_m(\vec r)}$ obeying $t_i(\vec r)-t_j(\vec r)=\tau_{ij}(\vec r)$, and split $|Y(f,\vec r)|^2$ into $M$ diagonal auto-terms and $M(M-1)$ off-diagonal cross-terms:</p>
@@ -947,7 +954,7 @@ e^{+\mathrm{j}2\pi f\tau_{ij}(\vec r)}\Bigr\}.
 <span id="sec-u-e338181e89" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-18ed2c0728">Geometric Prediction, Discrete Implementation, and Acceleration Families</h3>
 <p>When candidate point $\vec r$ coincides with the true source, all $B=M(M-1)/2$ microphone pairs hit their direct-path peaks simultaneously and add constructively; at wrong points, even if an isolated pair grazes a reflection side peak, the remaining pairs disagree. Deferring hard peak picking until after cross-pair spatial aggregation is why SRP-PHAT outperforms two-stage TDOA under reverberation; see <a href="09_source-tracking.html#sec-9-4">§9.4</a> for feeding multi-peak extractions into a tracker.</p>
 <p>The teaching implementation <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/core/doa.py"><code>doa.py::srp_phat</code></a> performs far-field azimuth scanning by summing cross-terms directly over the supplied $F$ nonnegative frequency bins and $L$ STFT frames, using far-field plane-wave predicted delays $\tau_{ij}(\theta)=-(\vec r_i-\vec r_j)^\top\vec u(\theta)/c$. Writing $G_{ij}(k,\ell)=X_i(k,\ell)X_j^*(k,\ell)$:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-7" class="equation-anchor">$$\begin{aligned}
 g_{ij}&=\max_{k,\ell}|G_{ij}(k,\ell)|,\\
 Q&=\begin{cases}
 G/|G|,&|G|>\varepsilon g_{ij},\\
@@ -977,7 +984,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 <p><strong>Inputs and convention</strong>: A planar $4$-mic rectangular array sits at $\vec r_1=(0,0)$, $\vec r_2=(0.04,0)$, $\vec r_3=(0,0.03)$, and $\vec r_4=(0.04,0.03)\ \mathrm{m}$ ($4\ \mathrm{cm}\times 3\ \mathrm{cm}$); the true point source sits at $\vec p=(2.0,1.5)\ \mathrm{m}$. Take $c=343\ \mathrm{m/s}$ and $f_s=16\ \mathrm{kHz}$ (one sample period corresponds to path length $c/f_s=0.0214375\ \mathrm{m}$).</p>
 <p>To isolate waveform noise, model each pair's correlation curve by an ideal normalized $\operatorname{sinc}$ peak: at delay mismatch $\Delta\delta$ samples from the true delay, the correlation equals $\sin(\pi\Delta\delta)/(\pi\Delta\delta)$ ($1$ at $\Delta\delta=0$).</p>
 <p><strong>Step 1 — True distances and pairwise delays from the true source</strong>: Compute $d_i=\|\vec p-\vec r_i\|$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Microphone / Distance Expression)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Microphone $i$</th>
@@ -1010,7 +1017,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 </table></div>
 <p>Convert each pair's true delay to samples via $\delta_{ij}=(d_i-d_j)/0.0214375$: e.g., $\delta_{12}=(2.500000-2.468117)/0.0214375\approx +1.4873$ samples.</p>
 <p><strong>Step 2 — Compare Candidate A $(2.0,1.5)\ \mathrm{m}$ (true source) against Candidate B $(0.5,0.5)\ \mathrm{m}$ (near-range point in nearly the same direction)</strong>: Distances from B to the four microphones are approximately $0.707107, 0.679412, 0.686222, 0.657647\ \mathrm{m}$. The six delay mismatches $\Delta\delta_{ij}=\delta_{ij}(\vec r_B)-\delta_{ij}$ and $\operatorname{sinc}$ scores are:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Pair / Truth (A&#x27;s prediction))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Pair $(i,j)$</th>
@@ -1066,7 +1073,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 </tbody>
 </table></div>
 <p><strong>Result and failure boundary</strong>: Candidate A attains the full score $6.0000$; Candidate B sums (without intermediate rounding) to $5.6392$. Even though B sits nearly two meters from the true source, its similar azimuth combined with the tiny $5\ \mathrm{cm}$ diagonal aperture keeps its score at $94\%$ of the peak. By contrast, a candidate in another quadrant at $(-1.0,1.5)\ \mathrm{m}$ contributes roughly $0.12,0.83,0.10,0.05,0.86,0.12$, dropping the total to $2.08$. Clearly, centimeter-scale arrays have poor radial range sensitivity and depend heavily on subsample delay interpolation.</p>
-<p><img alt="Figure 14 SRP-PHAT spatial grid accumulation" src="../figures_en/fig14_srp_grid.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig14_srp_grid.png"><img alt="Figure 14 SRP-PHAT spatial grid accumulation" src="../figures_en/fig14_srp_grid.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Sharpening localization along range requires expanding the array aperture. Figure 14 illustrates a meter-scale distributed $4$-mic array at $(0,0),(4,0),(0,3),(4,3)\ \mathrm{m}$ with true source at $(5.5,3.8)\ \mathrm{m}$, $c=343\ \mathrm{m/s}$, and a Gaussian correlation-peak model of standard deviation $\sigma_\tau=1/6000\ \mathrm{s}\approx 166.7\ \mu\mathrm{s}$ per pair:</p>
 <ul>
 <li><strong>Figure 14(a) — Candidate-point geometry</strong>: Four blue dots mark the $4\ \mathrm{m}\times 3\ \mathrm{m}$ microphones, the red five-pointed star marks the true source, the green square marks a candidate point $\vec r$ on a schematic coarse grid, and four dotted orange segments depict computing range differences to form predicted delays $\tau_{ij}(\vec r)$.</li>
@@ -1081,7 +1088,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 </blockquote>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-4">4.4 Geometric Solvers for Two-Stage Localization</h2>
 <p>Multiplying a pair's measured delay $\tau_{ij}$ by sound speed $c$ yields the signed range difference $c\tau_{ij}$, tracing one branch of a hyperbola in 2D (one sheet of a hyperboloid in 3D; zero delay degenerates to the perpendicular bisector, endfire to a ray). Choosing Microphone $1$ as the common reference, the range differences of the remaining $M-1$ microphones form a nonlinear geometric system:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-8" class="equation-anchor">$$\begin{aligned}
 d_i(\vec p)&=\|\vec p-\vec r_i\|,\\
 d_i(\vec p)-d_1(\vec p)&=c\tau_{i1},\\
 i&=2,\ldots,M.
@@ -1120,7 +1127,7 @@ u_y&=-\frac{0.0282975}{0.04}=-0.7074375.
 \end{aligned}$$</p>
 <p>Check our toy example: the left-hand side evaluates to $(-1,0)\cdot(0,1)-(\sqrt{2}-1)\cdot 1=1-\sqrt{2}$, and the right-hand side evaluates to $\tfrac12\big((\sqrt{2}-1)^2+0-1\big)=\tfrac12(3-2\sqrt{2}-1)=1-\sqrt{2}$—an exact match.</p>
 <p>Define the augmented unknown vector $\vec\xi_1=[\vec p^\top,R_1]^\top$ (avoiding $\vec\theta$ to prevent collision with azimuth) and $(M-1)\times(D+1)$ design matrix with rows $\mathbf G_{i-1,:}=[(\vec r_1-\vec r_i)^\top,-b_i]$ so $\mathbf G\vec\xi_1=\vec h$. Together with Stage 2's quadratic refinement, the complete two-stage WLS equations are</p>
-<p>$$\begin{aligned}
+<p id="eq-4-9" class="equation-anchor">$$\begin{aligned}
 (\vec r_1-\vec r_i)^\top\vec p-b_iR_1&=h_i,\\
 h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 \hat{\vec\xi}_1&=(\mathbf G^\top\boldsymbol\Psi^{-1}\mathbf G)^{-1}\mathbf G^\top\boldsymbol\Psi^{-1}\vec h,\\
@@ -1155,19 +1162,19 @@ h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 </ol>
 <p><strong>Route 2 — Taylor-series local linearization (Gauss–Newton / Levenberg–Marquardt iteration)</strong>. When only the minimum sensor count is available (e.g., $3$ mics in 2D) or a coarse grid initialization $\vec p$ exists, stack measured range differences $\vec z=[c\tau_{21},\ldots,c\tau_{M1}]^\top$, predictions $h_{i-1}(\vec p)=d_i(\vec p)-d_1(\vec p)$, and residuals $\boldsymbol\varepsilon=\vec z-\vec h(\vec p)$ (measured minus predicted).</p>
 <p>First-order Taylor expansion $\vec h(\vec p+\Delta\vec p)\approx\vec h(\vec p)+\mathbf J\Delta\vec p$ leads to the Gauss–Newton normal equations; adding a damping factor $\mu\ge 0$ prevents overshoot from distant initial guesses or ill-conditioning, yielding the Levenberg–Marquardt (LM) update:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-10" class="equation-anchor">$$\begin{aligned}
 (\mathbf J^\top\mathbf J+\mu\mathbf I)\,\Delta\vec p&=\mathbf J^\top\boldsymbol\varepsilon,\\
 \vec p_{\mathrm{new}}&=\vec p+\Delta\vec p.
 \end{aligned}\tag{4-10}$$</p>
 <p>Setting $\mu=0$ recovers undamped Gauss–Newton; reversing the residual definition to $\vec h-\vec z$ flips the update sign. Differentiating $d_i(\vec p)=\|\vec p-\vec r_i\|_2$ ($\vec p\ne\vec r_i$) produces the <strong>unit line-of-sight vector</strong> $\vec v_i(\vec p)$ from Microphone $i$ toward $\vec p$, whose difference forms row $i-1$ of the $(M-1)\times D$ Jacobian matrix:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-11" class="equation-anchor">$$\begin{aligned}
 \vec v_i(\vec p)&=\frac{\vec p-\vec r_i}{\|\vec p-\vec r_i\|},\\
 \mathbf J_{i-1,:}&=\vec v_i^\top(\vec p)-\vec v_1^\top(\vec p).
 \end{aligned}\tag{4-11}$$</p>
 <p>In the far field, all line-of-sight vectors become nearly parallel and $\mathbf J$ degenerates along the radial range direction. Numerical solvers prefer QR or SVD over forming $\mathbf J^\top\mathbf J$; because sharing reference $t_1$ correlates errors across rows, upgrading to Generalized Least Squares (GLS) when error covariance $\mathbf C$ is known reduces total localization variance (full one-step hand calculation and Gauss–Markov comparison in <a href="#e04-14">E04-14</a>), while strong outliers are rejected via RANSAC or Huber robust losses.</p>
 <span id="sec-u-bdc04eceb4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-efd2c744eb">Geometric Dilution of Precision (GDOP) and Local Validity Range</h3>
 <p>An identical $10\ \mu\mathrm{s}$ delay jitter causes vastly different angular errors at broadside versus endfire—an effect termed <strong>Geometric Dilution of Precision (GDOP)</strong>. Differentiating the far-field dual-mic relation $\tau=(d/c)\sin\theta$ gives $\mathrm{d}\tau=(d\cos\theta/c)\,\mathrm{d}\theta$, hence $\mathrm{d}\theta=\frac{c}{d\cos\theta}\mathrm{d}\tau$. When $\cos\theta$ is bounded away from zero and $\sigma_\tau$ is small, first-order error propagation gives</p>
-<p>$$\operatorname{var}(\hat\theta)\approx\left(\frac{c}{d\cos\theta}\right)^2\sigma_\tau^2.\tag{4-12}$$</p>
+<p id="eq-4-12" class="equation-anchor">$$\operatorname{var}(\hat\theta)\approx\left(\frac{c}{d\cos\theta}\right)^2\sigma_\tau^2.\tag{4-12}$$</p>
 <p>Eq. (4-12) reveals two physical levers:</p>
 <ul>
 <li><strong>Aperture lever $1/d$</strong>: at broadside ($\theta=0^\circ$) with $d=4\ \mathrm{cm}$, $\sigma_\tau=10\ \mu\mathrm{s}$ translates to roughly $4.9^\circ$ standard deviation; doubling the spacing halves the angular standard deviation.</li>
@@ -1175,7 +1182,7 @@ h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 </ul>
 <p>On 3D horizontal planar arrays (such as tabletop circular or rectangular arrays), elevation suffers severe <strong>Vertical Dilution of Precision (VDOP)</strong>. Differentiating $u_z=\sin\phi_{\mathrm{el}}=\sqrt{1-u_x^2-u_y^2}$ gives $\mathrm{d}\phi_{\mathrm{el}}=-(u_x\mathrm{d}u_x+u_y\mathrm{d}u_y)/(\sin\phi_{\mathrm{el}}\cos\phi_{\mathrm{el}})$.</p>
 <p>As a source approaches the array plane ($\phi_{\mathrm{el}}\to 0^\circ$), $\sin\phi_{\mathrm{el}}\to 0$ drives elevation error amplification toward infinity. Purely planar arrays therefore measure horizontal azimuth reliably, whereas accurate low-elevation estimation requires physical vertical aperture.</p>
-<p><img alt="Figure 94 Schematic of TDOA hyperbolic intersections and far-field Geometric Dilution of Precision (GDOP)" src="../figures_en/fig94_tdoa_hyperbolas_gdop.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig94_tdoa_hyperbolas_gdop.png"><img alt="Figure 94 Schematic of TDOA hyperbolic intersections and far-field Geometric Dilution of Precision (GDOP)" src="../figures_en/fig94_tdoa_hyperbolas_gdop.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Reading both panels of Figure 94 summarizes the geometric precision behavior of two-stage localization:</p>
 <ul>
 <li><strong>Figure 94(a) — Near-field hyperbolic intersection</strong>: iso-TDOA hyperbolas from two orthogonal baselines cross at a wide angle at the near-field source, constraining both bearing and range tightly; farther from the array, each hyperbola merges onto its dashed far-field asymptote.</li>
@@ -1187,12 +1194,12 @@ h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 <p>Take an $M=3$ ULA at $x_1=-5\ \mathrm{cm},x_2=0,x_3=+5\ \mathrm{cm}$ ($y=0$), with a point source at range $r=20\ \mathrm{cm}$ from the center mic and azimuth $\theta=30^\circ$, i.e., $(0.10000,0.17321)\ \mathrm{m}$. True spherical distances are $[0.22913,0.20000,0.18028]\ \mathrm{m}$, giving true path differences relative to the center mic $\boldsymbol\delta_{\mathrm{sph}}=[+29.13,\ 0,\ -19.72]\ \mathrm{mm}$.</p>
 <p>Applying the far-field formula $-x_m\sin 30^\circ$ predicts symmetric $[+25.00,\ 0,\ -25.00]\ \mathrm{mm}$, incurring errors of $+4.13,0,+5.28\ \mathrm{mm}$. The RMS path mismatch is $\sqrt{(4.13^2+0+5.28^2)/3}\approx 3.87\ \mathrm{mm}$, equivalent to $11.3\ \mu\mathrm{s}$ of delay mismatch—or roughly $16.2^\circ$ RMS phase mismatch at $4\ \mathrm{kHz}$.</p>
 <p><strong>Anchor algorithm: range $\times$ angle spherical scanning</strong>. Using the same $3$-mic array ($c=343\ \mathrm{m/s}$, checking geometric delays only), compute planar coordinates $\vec p(r,\theta)=(r\sin\theta,r\cos\theta)$, spherical path differences $\delta_m=d_m-d_2$, and the 3-channel TDOA RMS mismatch relative to $\delta_m^{\mathrm{obs}}$. Including the identically zero center-reference term $m=2$ makes the denominator $3$:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-13" class="equation-anchor">$$\begin{aligned}
 e_m&=\frac{\delta_m-\delta_m^{\mathrm{obs}}}{c},\qquad
 J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 \end{aligned}\tag{4-13}$$</p>
 <p>Evaluating $J$ on a $3\times 3$ grid for observations $\boldsymbol\delta^{\mathrm{obs}}=[+29.13,0,-19.72]\ \mathrm{mm}$ (delays $[+84.9,0,-57.5]\ \mu\mathrm{s}$) generated by truth $(0.20\ \mathrm{m},30^\circ)$ gives the table below; for wideband near-field ML localization, see <a href="https://doi.org/10.1109/TSP.2002.800420">Chen, Hudson, and Yao (<em>IEEE TSP</em>, 2002)</a>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Candidate Range)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Candidate Range $r$</th>
@@ -1247,7 +1254,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-5">4.5 Beam-Scanning Methods: Bartlett and Capon</h2>
 <p>Beam-scanning methods form the $M\times M$ sample spatial covariance matrix $\hat{\mathbf R}_{xx}=\frac{1}{L}\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H$ from $L$ STFT snapshots $\vec x_\ell=\vec x(f_k,\ell)$ at a fixed narrowband bin $f_k$, steer a spatial filter across each candidate direction $\theta$, and record the output power spectrum (omitting the fixed bin argument $f_k$ below).</p>
 <p><strong>Conventional beam scanning (Bartlett spatial spectrum)</strong>. Applies matched steering weights for delay-and-sum scanning. In unnormalized form $\vec w=\vec a(\theta)$:</p>
-<p>$$P_B(\theta)=\vec a^H(\theta)\hat{\mathbf R}_{xx}\vec a(\theta).\tag{4-14}$$</p>
+<p id="eq-4-14" class="equation-anchor">$$P_B(\theta)=\vec a^H(\theta)\hat{\mathbf R}_{xx}\vec a(\theta).\tag{4-14}$$</p>
 <p>Implementations vary only by constant scaling: unit-norm weights $\vec w=\vec a(\theta)/\sqrt M$ preserve white-noise power and divide the spectrum by $M$; unit-gain weights $\vec w=\vec a(\theta)/M$ satisfy $\vec w^H\vec a(\theta)=1$ and divide output power by $M^2$. Whenever $\|\vec a(\theta)\|_2=\sqrt M$ is constant across angles, these scalings leave peak positions unchanged.</p>
 <p>Comparing with §4.3's expansion shows that replacing $\hat{\mathbf R}_{xx}$ with the PHAT-whitened cross-spectral matrix and dropping its diagonal turns Bartlett scanning into single-frequency SRP-PHAT. Because its weights align only the steered angle without suppressing other directions, Bartlett resolution is limited by the conventional mainlobe width.</p>
 <p><strong>Adaptive minimum-variance scanning (Capon / MVDR spatial spectrum)</strong>. At each scan angle $\theta$, <a href="https://epsc.wustl.edu/~ggeuler/reading/cam_noise_biblio/capon_1969-ieee-high-resolution_frequency-wavenumber_spectrum_analysis.pdf">Capon (1969, Eq. (18))</a> solves for the optimal complex weight vector minimizing total output power $\vec w^H\hat{\mathbf R}_{xx}\vec w$ subject to the distortionless constraint $\vec w^H\vec a(\theta)=1$:</p>
@@ -1267,7 +1274,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 \vec w_o^H\hat{\mathbf R}_{xx}\vec w_o&=\frac{1}{q(\theta)},
 \end{aligned}$$</p>
 <p>which gives the Capon spatial spectrum:</p>
-<p>$$P_C(\theta)=\frac{1}{\vec a^H(\theta)\hat{\mathbf R}_{xx}^{-1}\vec a(\theta)}.\tag{4-15}$$</p>
+<p id="eq-4-15" class="equation-anchor">$$P_C(\theta)=\frac{1}{\vec a^H(\theta)\hat{\mathbf R}_{xx}^{-1}\vec a(\theta)}.\tag{4-15}$$</p>
 <p>When scanning away from a true source, the optimizer uses remaining degrees of freedom to attenuate the true source and depress $P_C(\theta)$; when scanning onto a true source, the distortionless constraint forces it to pass the source, forming a sharp peak.</p>
 <p>When snapshot count $L\lt M$, $\hat{\mathbf R}_{xx}$ is singular, so practical code applies diagonal loading and solves linear systems instead of explicit matrix inversion. Always distinguish power-dimensioned <strong>absolute loading</strong> $\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$ from scale-invariant dimensionless <strong>relative loading</strong> $\hat{\mathbf R}_{xx}+\alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{xx})}{M}\mathbf I$.</p>
 <p>Also distinguish the loaded Capon score from physical output power. Write $\mathbf R_{\mathrm{dl}}=\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$ and weights $\vec w_\varepsilon=\mathbf R_{\mathrm{dl}}^{-1}\vec a/(\vec a^H\mathbf R_{\mathrm{dl}}^{-1}\vec a)$.</p>
@@ -1288,9 +1295,11 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-6">4.6 Subspace Methods: MUSIC, ESPRIT, Wideband Focusing, and Source Enumeration</h2>
 <p>Subspace methods orthogonally decompose the $M$-dimensional observation space into a $K$-dimensional <strong>signal subspace</strong> and an $(M-K)$-dimensional <strong>noise subspace</strong>; for complex inner-product spaces, orthogonal projection, and SVD background, see <a href="00_math-foundations.html#sec-0-3">Chapter 0 §0.3</a>.</p>
 <blockquote>
-<p><strong>Reading Priority for Section 4.6</strong>
-- <strong>Essential on first pass</strong>: <a href="#sec-4-6-1">§4.6.1</a> (MUSIC and coherent multipath spatial smoothing), the dedicated <strong>root-MUSIC</strong> subsection immediately following it, and <a href="#sec-4-6-5">§4.6.5</a> (AIC and MDL source-count estimation), which build the core subspace mechanism and source-count prerequisite.
-- <strong>Read on demand for engineering and research</strong>: <a href="#sec-4-6-2">§4.6.2</a> (ESPRIT and UCA phase-mode), <a href="#sec-4-6-3">§4.6.3</a> (wideband coherent subspace focusing), and <a href="#sec-4-6-4">§4.6.4</a> (direct-path screening under strong reverberation); feel free to skim these on a first reading and return when tackling circular arrays or heavy reverberation.</p>
+<p><strong>Reading Priority for Section 4.6</strong></p>
+<ul>
+<li><strong>Essential on first pass</strong>: <a href="#sec-4-6-1">§4.6.1</a> (MUSIC and coherent multipath spatial smoothing), the dedicated <strong>root-MUSIC</strong> subsection immediately following it, and <a href="#sec-4-6-5">§4.6.5</a> (AIC and MDL source-count estimation), which build the core subspace mechanism and source-count prerequisite.</li>
+<li><strong>Read on demand for engineering and research</strong>: <a href="#sec-4-6-2">§4.6.2</a> (ESPRIT and UCA phase-mode), <a href="#sec-4-6-3">§4.6.3</a> (wideband coherent subspace focusing), and <a href="#sec-4-6-4">§4.6.4</a> (direct-path screening under strong reverberation); feel free to skim these on a first reading and return when tackling circular arrays or heavy reverberation.</li>
+</ul>
 </blockquote>
 <span id="sec-u-442f837dd2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5d3aebe0fb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb730f7339" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6371ae9bfa" class="anchor-alias" aria-hidden="true"></span><span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-1">4.6.1 MUSIC and Coherent Multipath Spatial Smoothing (FBSS)</h3>
 <p><strong>Three steps of MUSIC (Multiple Signal Classification)</strong>, originally formulated by <a href="https://doi.org/10.1109/TAP.1986.1143830">Schmidt (<em>IEEE TAP</em>, 1986)</a>:</p>
@@ -1299,13 +1308,13 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <li>Under an ideal array manifold and spatially white noise, every true steering vector lies strictly inside the signal subspace and is orthogonal to the noise subspace;</li>
 <li>
 <p>Scan candidate directions $\theta$ and define the pseudospectrum as the reciprocal of the squared projection norm onto the noise subspace:</p>
-<p>$$P_{\mathrm{MU}}(\theta)=\frac{1}{\|\mathbf E_n^H\vec a(\theta)\|_2^2}.\tag{4-16}$$</p>
+<p id="eq-4-16" class="equation-anchor">$$P_{\mathrm{MU}}(\theta)=\frac{1}{\|\mathbf E_n^H\vec a(\theta)\|_2^2}.\tag{4-16}$$</p>
 </li>
 </ol>
 <p><strong>Three-step proof of orthogonality</strong>. First pin down every symbol in the narrowband observation model $\vec x=\mathbf A\vec s+\vec v$: the steering matrix $\mathbf A=[\vec a(\theta_1),\dots,\vec a(\theta_K)]\in\mathbb C^{M\times K}$ stacks the $K$ true steering vectors.</p>
 <p>The complex source-amplitude vector is $\vec s=[s_1,\dots,s_K]^\top\in\mathbb C^K$ with covariance $\mathbf R_{ss}=\mathbb E[\vec s\vec s^H]\in\mathbb C^{K\times K}$, and zero-mean additive noise $\vec v\in\mathbb C^M$ has covariance $\mathbf R_{nn}=\mathbb E[\vec v\vec v^H]$.</p>
 <p><strong>Step 1 — Expand the population covariance</strong>. When zero-mean sources and noise are uncorrelated ($\mathbb E[\vec s\vec v^H]=\mathbf 0$) and background noise is spatially white ($\mathbf R_{nn}=\sigma^2\mathbf I_M$), expanding the outer-product expectation term by term gives</p>
-<p>$$\begin{aligned}
+<p id="eq-4-17" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}
 &=\mathbb E\big[(\mathbf A\vec s+\vec v)(\mathbf A\vec s+\vec v)^H\big]\\
 &=\mathbf A\mathbb E[\vec s\vec s^H]\mathbf A^H+\mathbb E[\vec v\vec v^H]\\
@@ -1327,7 +1336,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <p>Stacking all $M-K$ noise eigenvectors into $\mathbf E_n$ yields $\mathbf E_n^H\mathbf A=\mathbf 0$, i.e., $\mathbf E_n^H\vec a(\theta_k)=\vec 0$ for every true source. Rewriting the denominator of Eq. (4-16) through the noise projector $\mathbf E_n\mathbf E_n^H$ gives</p>
 <p>$$\|\mathbf E_n^H\vec a(\theta)\|_2^2=\vec a^H(\theta)(\mathbf E_n\mathbf E_n^H)\vec a(\theta),$$</p>
 <p>which vanishes at every true source angle to create a sharp pseudospectrum peak and remains strictly positive off-source. Under colored noise $\mathbf R_{nn}\ne\sigma^2\mathbf I_M$, left-multiply <strong>both</strong> the observation covariance and every candidate steering vector by a whitening matrix $\mathbf W=\mathbf R_{nn}^{-1/2}$ (see <a href="#e04-11">E04-11</a>).</p>
-<p><img alt="Figure 95 Schematic of MUSIC subspace orthogonality and coherent multipath spatial smoothing" src="../figures_en/fig95_music_subspace_smoothing.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig95_music_subspace_smoothing.png"><img alt="Figure 95 Schematic of MUSIC subspace orthogonality and coherent multipath spatial smoothing" src="../figures_en/fig95_music_subspace_smoothing.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 95 illustrates both core subspace mechanisms side by side: under ideal white noise and uncorrelated sources, every true steering vector lies wholly inside $\operatorname{span}(\mathbf E_s)$ with zero projection onto $\operatorname{span}(\mathbf E_n)$, producing sharp peaks in Eq. (4-16) while off-source vectors leave nonzero residuals; under fully coherent multipath, direct and reflected steering vectors lock into a single composite direction, collapsing signal-subspace rank until subarray spatial smoothing breaks the phase lock and restores full rank.</p>
 <p><strong>Worked Example 4-4: Minimal Calculable MUSIC—Verifying Orthogonality Term by Term</strong></p>
 <p><strong>Inputs and convention</strong>: An $M=3$ half-wavelength ULA ($\zeta=e^{+\mathrm{j}\pi\sin\theta}$, $\vec a(\theta)=[1,\zeta,\zeta^2]^\top$) with a single source at $\theta=0^\circ$ (power $1$, noiseless $\sigma^2=0$).</p>
@@ -1361,7 +1370,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <p>Combining $L\ge K$ with $P>K$ (to retain a noise subspace) yields $M=P+L-1\ge (K+1)+K-1=2K$: forward smoothing requires at least $M\ge 2K$ microphones, resolving at most $\lfloor M/2\rfloor$ fully coherent sources at reduced effective aperture $(P-1)d$.</p>
 <p>Exploiting ULA centrosymmetry, <strong>Forward–Backward Spatial Smoothing (FBSS)</strong> by <a href="https://doi.org/10.1109/29.17496">Pillai and Kwon (<em>IEEE TASSP</em>, 1989)</a> introduces the $P\times P$ real symmetric anti-diagonal exchange matrix $\mathbf J$ ($\mathbf J^H=\mathbf J$ and $\mathbf J^2=\mathbf I_P$). Checking entry $p$ ($p=1,\dots,P$) of the conjugate-reversed steering vector gives $e^{-\mathrm{j}(P-p)\psi}=e^{-\mathrm{j}(P-1)\psi}e^{+\mathrm{j}(p-1)\psi}$.</p>
 <p>Thus the manifold obeys $\mathbf J\vec a_P^*(\theta)=e^{-\mathrm{j}(P-1)\psi}\vec a_P(\theta)$, or in matrix form $\mathbf J\mathbf A_P^*=\mathbf A_P\mathbf D^{-(P-1)}$. Averaging $\mathbf R_{\mathrm f}$ with its conjugate-reversed copy gives</p>
-<p>$$\mathbf R_{\mathrm{fb}}=\frac{1}{2}\big(\mathbf R_{\mathrm f}+\mathbf J\mathbf R_{\mathrm f}^*\mathbf J\big).\tag{4-18}$$</p>
+<p id="eq-4-18" class="equation-anchor">$$\mathbf R_{\mathrm{fb}}=\frac{1}{2}\big(\mathbf R_{\mathrm f}+\mathbf J\mathbf R_{\mathrm f}^*\mathbf J\big).\tag{4-18}$$</p>
 <p>Using $(\mathbf A_P\overline{\mathbf R}_{ss}\mathbf A_P^H)^*=\mathbf A_P^*\overline{\mathbf R}_{ss}^*(\mathbf A_P^*)^H$, $\mathbf J^H=\mathbf J$, $\mathbf J\mathbf A_P^*=\mathbf A_P\mathbf D^{-(P-1)}$, and $\mathbf D^*=\mathbf D^{-1}$ step by step (combining exponents $-(P-1)-(l-1)=-(P+l-2)$):</p>
 <p>$$\begin{aligned}
 \mathbf J\mathbf R_{\mathrm f}^*\mathbf J
@@ -1378,7 +1387,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <p>Five steps turn the unit-circle MUSIC denominator into a root-finding polynomial:</p>
 <p><strong>Step 1 — Analytic continuation off the unit circle</strong>. On $|z|=1$, $z^*=1/z=z^{-1}$, so the conjugate transpose $\vec a^H(z)=[1,z^*,\ldots,(z^*)^{M-1}]$ coincides identically with the analytic row vector $\vec a^\top(z^{-1})=[1,z^{-1},\ldots,z^{-(M-1)}]$.</p>
 <p>Replacing $\vec a^H(z)$ by $\vec a^\top(z^{-1})$ extends the denominator to all nonzero $z\in\mathbb C\setminus\{0\}$ as $f(z)=\vec a^\top(z^{-1})\mathbf Q\vec a(z)=\sum_{m,n}Q_{mn}z^{n-m}$. Collecting like powers along each diagonal and multiplying through by $z^{M-1}$ yields the degree-$2(M-1)$ polynomial:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-19" class="equation-anchor">$$\begin{aligned}
 c_r&=\sum_{n-m=r}Q_{mn}\quad\big(-(M-1)\le r\le M-1\big),\\
 p(z)&=z^{M-1}f(z)=z^{M-1}\sum_{r=-(M-1)}^{M-1}c_r z^r=0.
 \end{aligned}\tag{4-19}$$</p>
@@ -1419,13 +1428,13 @@ f(z_0)&=0,\\
 <p>Now derive the general $K$-source form. One unified signal subspace $\mathbf E_s\in\mathbb C^{M\times K}$ must be extracted from the <strong>single full-array covariance $\hat{\mathbf R}_{xx}$</strong>, then sliced into two blocks via selection matrices $\mathbf J_1,\mathbf J_2\in\mathbb R^{P\times M}$ (do not eigendecompose each subarray separately).</p>
 <p>Under full-rank white-noise assumptions, the $K$ orthonormal columns of $\mathbf E_s$ and the $K$ steering columns of $\mathbf A$ <strong>form two bases of the exact same $K$-dimensional signal subspace</strong>. Hence a unique invertible change-of-basis matrix $\mathbf T\in\mathbb C^{K\times K}$ satisfies $\mathbf E_s=\mathbf A\mathbf T$, while shift invariance gives $\mathbf A_2=\mathbf A_1\mathbf D$ with $\mathbf D=\operatorname{diag}(\zeta_1,\ldots,\zeta_K)$.</p>
 <p>Provided the subarray manifold itself has full column rank $\operatorname{rank}(\mathbf A_1)=K$ (full rank of $\mathbf A$ alone is insufficient), we can write $\mathbf A_1=\mathbf E_{s1}\mathbf T^{-1}$ and substitute into $\mathbf E_{s2}=\mathbf A_1\mathbf D\mathbf T$ to eliminate $\mathbf A_1$, yielding the rotational-invariance equation and angle inversion:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-20" class="equation-anchor">$$\begin{aligned}
 \mathbf E_{s1}&=\mathbf J_1\mathbf E_s=\mathbf A_1\mathbf T,\qquad
 \mathbf E_{s2}=\mathbf J_2\mathbf E_s=\mathbf A_1\mathbf D\mathbf T,\\
 \mathbf E_{s2}&=\mathbf E_{s1}\boldsymbol\Psi,\qquad
 \boldsymbol\Psi=\mathbf T^{-1}\mathbf D\mathbf T.
 \end{aligned}\tag{4-20}$$</p>
-<p>$$\begin{aligned}
+<p id="eq-4-21" class="equation-anchor">$$\begin{aligned}
 u_k&=\frac{\lambda\arg\hat\zeta_k}{2\pi\Delta d},\qquad
 \theta_k=\arcsin(u_k).
 \end{aligned}\tag{4-21}$$</p>
@@ -1443,7 +1452,7 @@ u_k&=\frac{\lambda\arg\hat\zeta_k}{2\pi\Delta d},\qquad
 <p><strong>TLS-ESPRIT</strong> handles perturbations symmetrically in both subarrays. Rewriting noiseless $\mathbf E_{s2}=\mathbf E_{s1}\boldsymbol\Psi$ as $[\mathbf E_{s1},\,\mathbf E_{s2}]\begin{bmatrix}\boldsymbol\Psi\\-\mathbf I_K\end{bmatrix}=\mathbf 0$ shows that the horizontally stacked matrix $\mathbf E=[\mathbf E_{s1},\,\mathbf E_{s2}]\in\mathbb C^{P\times 2K}$ has exact rank $K$.</p>
 <p>Taking the SVD $[\mathbf E_{s1},\,\mathbf E_{s2}]=\mathbf U\boldsymbol\Sigma\mathbf V^H$ (equivalently eigendecomposing $2K\times 2K$ matrix $\mathbf E^H\mathbf E$), the Eckart–Young–Mirsky theorem (<a href="18_appendix-advanced-math.html#sec-18-3-1">Appendix C §18.3.1</a>) guarantees that keeping the top $K$ singular triplets gives the minimum Frobenius-norm rank-$K$ approximation $[\hat{\mathbf E}_{s1},\,\hat{\mathbf E}_{s2}]$.</p>
 <p>Its exact $K$-dimensional right nullspace is spanned by the trailing $K$ columns of $\mathbf V=\begin{bmatrix}\mathbf V_{11}&\mathbf V_{12}\\\mathbf V_{21}&\mathbf V_{22}\end{bmatrix}$, meaning $\hat{\mathbf E}_{s1}\mathbf V_{12}+\hat{\mathbf E}_{s2}\mathbf V_{22}=\mathbf 0$. Multiplying on the right by $\mathbf V_{22}^{-1}$ whenever $\mathbf V_{22}$ is invertible gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-22" class="equation-anchor">$$\begin{aligned}
 \widehat{\boldsymbol\Psi}_{\mathrm{LS}}&=\mathbf E_{s1}^{+}\mathbf E_{s2},\\
 \widehat{\boldsymbol\Psi}_{\mathrm{TLS}}&=-\mathbf V_{12}\mathbf V_{22}^{-1}.
 \end{aligned}\tag{4-22}$$</p>
@@ -1458,7 +1467,7 @@ b_n(\varphi)
 &\quad\times\left(\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}(\ell-n)\frac{2\pi m}{M}}\right).
 \end{aligned}$$</p>
 <p>By discrete root-of-unity orthogonality, the inner sum equals $1$ when $\ell=n+qM$ ($q\in\mathbb Z$) and $0$ otherwise. Separating the $q=0$ principal mode from $q\ne 0$ circular wrap-around aliases and dividing by radial weight $w_n=1/[\mathrm{j}^n J_n(\kappa r)]$ away from Bessel zeros $J_n(\kappa r)=0$ ($\mathbf B_{\mathrm{pm}}=\mathbf W_r\mathbf F_h$) yields</p>
-<p>$$\begin{aligned}
+<p id="eq-4-23" class="equation-anchor">$$\begin{aligned}
 b_n(\varphi)
 &=\frac{1}{M}\sum_{m=0}^{M-1}e^{-\mathrm{j}n\gamma_m}a_m(\varphi)\\
 &=\mathrm{j}^n J_n(\kappa r)e^{-\mathrm{j}n\varphi}+\epsilon_n(\varphi),\\
@@ -1476,13 +1485,13 @@ b_n(\varphi)
 <p>Note that this derivation presents horizontal 1D radially equalized phase-mode ESPRIT; for 2D localization with unknown elevation, <a href="https://doi.org/10.1109/78.317861">Mathews and Zoltowski (<em>IEEE TSP</em>, 1994)</a> exploit cylindrical Bessel recurrence identities in real beamspace to bypass inverting elevation-dependent $J_n(\kappa r\sin\vartheta)$. The hard boundary of open circular arrays is the set of singular zeros $J_n(\kappa r)=0$, which commercial smart speakers routinely eliminate using rigid cylindrical or spherical baffles (numerical verification and $M=8$ vs. $M=4$ aliasing contrast in <a href="#e04-22">E04-22</a>).</p>
 <span id="sec-u-08146bdaaf" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6fc8fe5b4a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-94f6d0d29d" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-3">4.6.3 Wideband Coherent Subspace Focusing (CSSM / RSS / WAVES / TOPS) [★★ Advanced]</h3>
 <p>Speech spans several kilohertz, so a single arrival angle corresponds to different steering vectors at different bins $f_j$. The <strong>Coherent Signal-Subspace Method (CSSM)</strong> by <a href="https://doi.org/10.1109/TASSP.1985.1164667">Wang and Kaveh (<em>IEEE TASSP</em>, 1985)</a> picks a reference frequency $f_0$ and applies $M\times M$ focusing matrices $\mathbf T_j$ to align manifolds ($\mathbf T_j\mathbf A_j\approx\mathbf A_0$) before averaging covariances across frequency. Writing $\widetilde{\mathbf A}_j=\mathbf T_j\mathbf A_j$, the equal-weight focused total and noise covariances across $J$ bins are</p>
-<p>$$\begin{aligned}
+<p id="eq-4-24" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx,s,f}&=\frac{1}{J}\sum_{j=1}^J\widetilde{\mathbf A}_j\mathbf R_{ss,j}\widetilde{\mathbf A}_j^H,\\
 \mathbf R_{nn,f}&=\frac{1}{J}\sum_{j=1}^J\sigma_j^2\mathbf T_j\mathbf T_j^H,\\
 \mathbf R_{xx,f}&=\mathbf R_{xx,s,f}+\mathbf R_{nn,f}.
 \end{aligned}\tag{4-24}$$</p>
 <p><strong>Why should focusing matrices be unitary (RSS orthogonal Procrustes construction)?</strong> Look at the second line of Eq. (4-24): whenever $\mathbf T_j$ is non-unitary ($\mathbf T_j\mathbf T_j^H\ne\mathbf I_M$), isotropic white noise is distorted into colored noise and can even grow a pure-noise eigenvalue larger than the true signal eigenvalue. Figure 48 visualizes this effect directly (full $2$-mic, $2$-frequency exact calculation and whitening matrix $\mathbf W$ in <a href="#e04-17">E04-17</a>):</p>
-<p><img alt="Figure 48 Signal and noise eigenvalues after non-unitary focusing" src="../figures_en/fig48_focus_noise.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig48_focus_noise.png"><img alt="Figure 48 Signal and noise eigenvalues after non-unitary focusing" src="../figures_en/fig48_focus_noise.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 48 illustrates equal-weight two-frequency focusing on two microphones with $\mathbf T_1=\mathbf I_2$ and non-unitary $\mathbf T_2=\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$: both preserve the broadside target steering vector $\vec a=[1,1]^\top$ identically, yet turn the focused total and noise covariances into $\mathbf R_{xx,f}=\begin{bmatrix}4&-1\\-1&4\end{bmatrix}$ and $\mathbf R_{nn,f}=\begin{bmatrix}3&-2\\-2&3\end{bmatrix}$. Comparing the left and right panels:</p>
 <ul>
 <li><strong>Figure 48(a) — Unwhitened non-unitary focusing</strong>: preserves the target steering axis $\vec a/\sqrt 2$ exactly (noise power $1$, total signal-plus-noise power $3$), yet amplifies noise along the orthogonal pure-noise axis $\vec q/\sqrt 2$ to $5$ (higher than the target axis's $3$), tricking plain eigendecomposition into selecting the pure-noise axis as the dominant signal direction;</li>
@@ -1502,14 +1511,14 @@ b_n(\varphi)
 \le\sum_{i=1}^{M}\sigma_i.
 \end{aligned}$$</p>
 <p>Equality holds at $\mathbf Z=\mathbf V^H\mathbf T_j\mathbf U=\mathbf I_M$; multiplying on the left by $\mathbf V$ and on the right by $\mathbf U^H$ yields the optimal unitary focusing matrix $\mathbf T_j=\mathbf V\mathbf U^H$ (note the factor order $\mathbf V\mathbf U^H$, not $\mathbf U\mathbf V^H$). Checking $\mathbf T_j\mathbf T_j^H=\mathbf V\mathbf U^H\mathbf U\mathbf V^H=\mathbf I_M$ confirms that white noise remains unchanged.</p>
-<p>Wideband focusing also provides <strong>cross-frequency decorrelation</strong>: a direct path and a reflection with fixed delay $\Delta\tau$ collapse to rank $1$ at any single frequency, yet their relative phase $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ rotates with frequency. Averaging across bins after unitary manifold alignment cancels off-diagonal coherence terms and restores a 2D signal subspace (Figure 49; full $4$-mic dual-frequency derivation and synthetic WAV check in <a href="#e04-18">E04-18</a>):</p>
-<p><img alt="Figure 49 Two-frequency steering and unitary focusing for coherent sources" src="../figures_en/fig49_coherent_frequency_rank.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>After wideband focusing, <strong>averaging across frequencies can weaken coherence</strong> between paths. A direct path and one coherent reflection give rank $1$ at each frequency, but a fixed delay $\Delta\tau$ makes their relative phase $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ vary across frequencies. If their steering vectors are linearly independent and the complex path ratio differs across the chosen bins, averaging after alignment can restore rank $2$. Exact cancellation of the coherence cross terms also depends on phases and averaging weights. Figure 49 illustrates a case with exact cancellation (<a href="#e04-18">E04-18</a>).</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig49_coherent_frequency_rank.png"><img alt="Figure 49 Two-frequency steering and unitary focusing for coherent sources" src="../figures_en/fig49_coherent_frequency_rank.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Observe the rank restoration from $1$ to $2$ across Figure 49:</p>
 <ul>
 <li><strong>Figure 49(a) — Unfocused baselines</strong>: single-frequency $1\ \mathrm{kHz}$ (blue bars), single-frequency $3\ \mathrm{kHz}$ (orange bars), and unfocused cross-frequency averaging (green bars) all possess only a single nonzero eigenvalue of $8$, locking rank at $1$;</li>
 <li><strong>Figure 49(b) — After unitary permutation focusing</strong>: aligning the $3\ \mathrm{kHz}$ manifold onto $1\ \mathrm{kHz}$ via the known unitary permutation before averaging restores two equal nonzero eigenvalues $4,4$ plus two zero eigenvalues, reconstructing both the 2D signal subspace and 2D noise subspace.</li>
 </ul>
-<p>Zero-delay coherent paths whose ratio does not vary with frequency still require spatial smoothing.</p>
+<p>If the complex path ratio is the same at every chosen bin, the averaged signal covariance stays rank $1$. For example, between $1$ and $3\ \mathrm{kHz}$ a delay of $0.5\ \mathrm{ms}$ turns the relative phase by exactly one cycle. With a fixed amplitude ratio, this leaves the same complex ratio at both bins. Try other frequencies or, where the array geometry permits, consider spatial smoothing.</p>
 <p>Two classic evolutions extend wideband subspace aggregation further:</p>
 <ul>
 <li><strong>WAVES (Weighted Average of Signal Subspaces)</strong>: by <a href="https://doi.org/10.1109/78.950774">Di Claudio and Parisi (<em>IEEE TSP</em>, 2001)</a>, stacks SNR-weighted focused signal subspaces from every bin and computes a unified SVD, curbing degradation from low-SNR bins.</li>
@@ -1522,9 +1531,9 @@ b_n(\varphi)
     &=\operatorname{diag}\!\Bigl(e^{-\mathrm{j}2\pi\Delta f_j\tau_{11}(\theta)},\\
     &\qquad\ldots,\,e^{-\mathrm{j}2\pi\Delta f_j\tau_{M1}(\theta)}\Bigr).
     \end{aligned}$$</p>
-<p>The shifted vector $\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ aligns with $\vec a(f_j,\theta_1)/\sqrt M$—and becomes orthogonal to every $\mathbf E_n(f_j)$—if and only if $\theta=\theta_1$.</p>
+<p>At the true angle $\theta=\theta_1$, the shifted vector $\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ equals $\vec a(f_j,\theta_1)/\sqrt M$ and is orthogonal to every $\mathbf E_n(f_j)$.</p>
 <p>For general $K\ge 1$, project the reference signal subspace $\mathbf E_s(f_0)\in\mathbb C^{M\times K}$ via $\mathbf U_j(\theta)=\boldsymbol\Phi(\Delta f_j,\theta)\mathbf E_s(f_0)$ and horizontally concatenate the $K\times(J-1)(M-K)$ orthogonality test matrix $\mathbf D(\theta)$ against each bin's noise subspace $\mathbf E_n(f_j)\in\mathbb C^{M\times(M-K)}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-25" class="equation-anchor">$$\begin{aligned}
     \mathbf D(\theta)
     &=\Bigl[\mathbf U_1^H(\theta)\mathbf E_n(f_1),\\
     &\qquad\ldots,\,\mathbf U_{J-1}^H(\theta)\mathbf E_n(f_{J-1})\Bigr],\\
@@ -1532,7 +1541,9 @@ b_n(\varphi)
     \end{aligned}\tag{4-25}$$</p>
 <p>Why does $\sigma_{\min}(\mathbf D(\theta_k))$ vanish at any true source angle $\theta_k$? Because $\mathbf E_s(f_0)=\mathbf A(f_0)\mathbf T$ guarantees a frequency-independent nonzero vector $\vec v_k=\mathbf T^{-1}\vec e_k\in\mathbb C^K$ satisfying $\mathbf E_s(f_0)\vec v_k=\vec a(f_0,\theta_k)$.</p>
 <p>Left-multiplying by $\boldsymbol\Phi(\Delta f_j,\theta_k)$ yields $\mathbf U_j(\theta_k)\vec v_k=\vec a(f_j,\theta_k)$ across all $j=1,\ldots,J-1$, so $\vec v_k^H\mathbf U_j^H(\theta_k)\mathbf E_n(f_j)=\vec 0^\top$ for every block simultaneously, making $\vec v_k^H\mathbf D(\theta_k)=\vec 0^\top$ and dropping the row rank of $\mathbf D(\theta_k)$.</p>
-<p>This requires the wide-or-square dimension condition $(J-1)(M-K)\ge K$ ($J\ge 1+\lceil K/(M-K)\rceil$ bins) so $\mathbf D(\theta)$ has full row rank $K$ off-source; equivalently one may stack $\mathbf D^H(\theta)$ vertically, but not concatenate $\mathbf E_n^H(f_j)\mathbf U_j(\theta)$ horizontally. TOPS removes initial focusing bias while still relying on accurate source count $K$ and adequate single-bin SNR.</p>
+<p>The size condition $(J-1)(M-K)\ge K$ allows $\mathbf D(\theta)$ to have full row rank. Check separately for rank loss at other angles.</p>
+<p>For example, choose $M=2$, $K=1$, $f_0=1\ \mathrm{kHz}$, $f_1=3\ \mathrm{kHz}$, $d=0.1715\ \mathrm m$, and $c=343\ \mathrm{m/s}$. The phase shifts for the true angle $-30^\circ$ and candidate $+30^\circ$ differ by $2\pi$, so they give the same $\boldsymbol\Phi$ and both make the $1\times1$ matrix $\mathbf D(\theta)$ zero.</p>
+<p>An implementation can concatenate the blocks in Eq. (4-25) or stack their conjugate transposes vertically. Frequency selection and array geometry affect ambiguity, and performance also depends on the source count and per-bin SNR. The paper adds a projection in Eqs. (37)–(38) to mitigate estimated-subspace errors. That projection requires sensor spacing below half the wavelength at the highest processed frequency.</p>
 </li>
 </ul>
 <span id="sec-u-255da03f53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2dff3df6bc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-4">4.6.4 Direct-Path Screening Under Strong Reverberation (DPD / DP-RTF / CDR) [★★ Advanced]</h3>
@@ -1543,7 +1554,7 @@ b_n(\varphi)
 <li>
 <p><strong>Direct-Path Relative Transfer Function (DP-RTF)</strong>: introduced by <a href="https://www.gipsa-lab.grenoble-inp.fr/~laurent.girin/papers/Li_et_al_TASLP_2016.pdf">Li, Girin, Horaud, and Gannot (<em>IEEE/ACM TASLP</em>, 2016)</a>. Intuitively, a long room response at a fixed STFT bin is approximated by a short cross-frame <strong>Convolutive Transfer Function (CTF)</strong> whose leading tap carries the earliest direct sound while later taps carry reflections. For two taps ($Q=2$), the two channels obey $x_p=a_0s_p+a_1s_{p-1}$ and $y_p=b_0s_p+b_1s_{p-1}$.</p>
 <p>Invoking two-channel convolution commutativity $(a*y)_p=(b*x)_p$ cancels unknown source $s_p$ identically, expanding to $a_0y_p+a_1y_{p-1}=b_0x_p+b_1x_{p-1}$. Dividing through by $a_0\ne 0$ and rearranging gives an observation-only linear regression (note plain transpose $\vec z_p^\top\vec g$, not conjugate transpose):</p>
-<p>$$\begin{aligned}
+<p id="eq-4-26" class="equation-anchor">$$\begin{aligned}
     \vec z_p&=[x_p,\,x_{p-1},\,y_{p-1}]^\top,\\
     \vec g&=[b_0/a_0,\,b_1/a_0,\,-a_1/a_0]^\top,\\
     y_p&=\vec z_p^\top\vec g.
@@ -1552,26 +1563,28 @@ b_n(\varphi)
 </li>
 <li>
 <p><strong>Dual-mic direction-free Coherent-to-Diffuse Ratio weighting ($\mathrm{CDR}_{\mathrm{nodir}}$)</strong>: introduced by <a href="https://doi.org/10.1109/TASLP.2015.2418571">Schwarz and Kellermann (<em>IEEE/ACM TASLP</em> 23(6):1006–1018, 2015, Eq. (25))</a>. The physical insight is concise: 3D isotropic diffuse reverberation has a known real spatial coherence $\Gamma_n(f)=\operatorname{sinc}(2fd/c)$ (normalized $\sin(\pi x)/(\pi x)$) determined solely by spacing, whereas an unknown-direction direct plane wave has unit-modulus complex coherence $\Gamma_s=e^{\mathrm{j}\phi_s}$. Using $|\Gamma_s|^2=1$ removes unknown direction phase $\phi_s$ completely, solving the direct-to-diffuse energy ratio $\gamma$ blindly.</p>
-<p>In three steps: write observed complex coherence as $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$, set $u=1/\gamma>0$, and solve for $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$. Taking squared moduli with real $\Gamma_n$ expands to</p>
+<p>Assume mutually uncorrelated coherent and diffuse components, with each component having the same power at both microphones. Sum their cross-spectra and autospectra, and let $\gamma$ be the coherent-to-diffuse power ratio at that frequency. The observed complex coherence is $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$, set $u=1/\gamma>0$, and solve for $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$. Taking squared moduli with real $\Gamma_n$ expands to</p>
 <p>$$\begin{aligned}
     1&=|\Gamma_x|^2+2u\big(|\Gamma_x|^2-\Gamma_n\operatorname{Re}\{\Gamma_x\}\big)\\
     &\quad+u^2|\Gamma_x-\Gamma_n|^2,
     \end{aligned}$$</p>
-<p>or quadratic $au^2+2bu+c_0=0$. Since $|\Gamma_x|\le 1$ guarantees $a\ge 0,c_0\le 0$, the unique nonnegative root is $u=(-b+\sqrt{b^2-ac_0})/a$. Inverting $\gamma=1/u$ and rationalizing the denominator yields the direction-free CDR estimate and reliability weight $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$:</p>
-<p>$$\begin{aligned}
+<p>or quadratic $au^2+2bu+c_0=0$. When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|\lt 1$, we have $a>0$ and $c_0\lt 0$. The roots have opposite signs, and the unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Taking $\gamma=1/u$ and rationalizing the denominator gives the estimate below. For finite CDR, the reliability weight is $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$.</p>
+<p id="eq-4-27" class="equation-anchor">$$\begin{aligned}
     a&=|\Gamma_x-\Gamma_n|^2,\\
     b&=|\Gamma_x|^2-\Gamma_n\operatorname{Re}\{\Gamma_x\},\\
     c_0&=|\Gamma_x|^2-1,\\
     \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{b+\sqrt{b^2-ac_0}}{1-|\Gamma_x|^2}.
     \end{aligned}\tag{4-27}$$</p>
-<p>Checking exact rationals at $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, from which Eq. (4-27) recovers exact $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ and $w_{\mathrm{CDR}}=2/3$ (full derivation and checks in <a href="#e04-23">E04-23</a>). As $f\to 0$, $\Gamma_n\to 1$ coincides with broadside plane-wave coherence and identifiability vanishes, setting the low-frequency boundary.</p>
+<p>Checking exact rationals at $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, from which Eq. (4-27) recovers exact $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ and $w_{\mathrm{CDR}}=2/3$ (full derivation and checks in <a href="#e04-23">E04-23</a>).</p>
+<p>Use the mixture model directly at the boundaries. With $|\Gamma_n|\lt 1$, $\Gamma_x=\Gamma_n$ is purely diffuse, with CDR and weight both $0$. If $|\Gamma_x|=1$, the observation is purely coherent. CDR tends to infinity and the weight tends to $1$.</p>
+<p>At DC, the two microphones have zero propagation phase difference, so $\Gamma_s=\Gamma_n=1$ and all mixture ratios give the same observed coherence. At nearby frequencies the two coherences can be too close for a stable estimate. The tutorial's <code>cdr_nodir</code> rejects $|\Gamma_n|\ge 1-\epsilon$.</p>
 </li>
 </ol>
 <span id="sec-4-1-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-5">4.6.5 Source Count Estimation (AIC and MDL Information Criteria)</h3>
 <p>MUSIC, ESPRIT, and TOPS all presuppose knowledge of the independent source count $K\lt M$: underestimating $K$ pushes genuine signal eigenvectors into the noise subspace and ruins orthogonality; overestimating $K$ pulls noise eigenvectors into the signal subspace and breeds false peaks (and ESPRIT additionally requires $K\le P\le M-1$). The intuitive <strong>eigen-gap</strong> inspection scans descending sample eigenvalues $\hat\lambda_1\ge\cdots\ge\hat\lambda_M$ for the drop separating signal eigenvalues from the flat noise floor $\sigma^2$, yet low SNR or scarce snapshots scatter trailing noise eigenvalues randomly, making manual thresholds fragile.</p>
 <p>To remove manual thresholding, <a href="https://doi.org/10.1109/ICASSP.1984.1172389">Wax and Kailath (<em>ICASSP</em>, 1984)</a> and <a href="https://doi.org/10.1109/TASSP.1985.1164557"><em>IEEE TASSP</em> 33(2):387–392, 1985</a> (note differing equation numbering between the two papers) derived closed-form Akaike Information Criterion (AIC) and Minimum Description Length (MDL) scores under i.i.d. zero-mean circularly symmetric complex Gaussian snapshots ($N\ge M$ ensuring strictly positive sample eigenvalues) and spatially white noise $\mathbf R_{nn}=\sigma^2\mathbf I$ ($\sigma^2>0$).</p>
 <p><strong>Step 1 — Trailing arithmetic/geometric means and maximum-likelihood mismatch</strong>. For candidate count $k\in\{0,1,\ldots,M-1\}$, treat the smallest $M-k$ eigenvalues as the white-noise tail and define their arithmetic mean $a_k$ and geometric mean $g_k$:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-28" class="equation-anchor">$$\begin{aligned}
 a_k&=\frac{1}{M-k}\sum_{i=k+1}^{M}\hat\lambda_i,\\
 g_k&=\left(\prod_{i=k+1}^{M}\hat\lambda_i\right)^{1/(M-k)}.
 \end{aligned}\tag{4-28}$$</p>
@@ -1613,7 +1626,7 @@ F_k&=N\!\left[(M-k)\ln a_k-\sum_{i=k+1}^M\ln\hat\lambda_i\right]\\
 </ol>
 <p>Summing all five entries gives $\nu_k=(k+1)+2Mk-k-k(k-1)-k=k(2M-k)+1$. Checking the $k$-dependent count $k(2M-k)=k(8-k)$ for $M=4$ gives $0,7,12,15$ at $k=0,1,2,3$ (plus the shared $+1$ yielding $1,8,13,16$, where $k=3$ fills all $M^2=16$ real DOFs of an unconstrained $4\times 4$ Hermitian matrix).</p>
 <p>Dropping constants shared across all candidates yields the complex-Gaussian AIC and MDL criteria (always using natural logarithms $\ln$; real-valued Gaussian models carry different coefficients and should not be mixed):</p>
-<p>$$\begin{aligned}
+<p id="eq-4-29" class="equation-anchor">$$\begin{aligned}
 F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 \mathrm{AIC}(k)&=2F_k+2k(2M-k),\\
 \mathrm{MDL}(k)&=F_k+\frac{k(2M-k)}{2}\ln N,\\
@@ -1622,7 +1635,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 <p>Rescaling MDL by $2$ onto AIC's twice-negative-log-likelihood scale ($2F_k+k(2M-k)\ln N$) reveals the exact distinction: whenever $N\ge 8$, $\ln N>2$, so MDL penalizes complexity more strongly and is statistically consistent as $N\to\infty$; AIC penalizes more lightly, reducing missed detections on weak sources or short windows while retaining a nonzero asymptotic overestimation probability.</p>
 <p><strong>Worked Example 4-5: Hand Verification of MDL and AIC Decision Divergence</strong></p>
 <p>Set $M=4$ and $N=100$, and evaluate MDL on sample eigenvalues $[9,\,4,\,1.1,\,0.9]$. For $k=1$, the tail $[4,1.1,0.9]$ gives $a_1=2$, $g_1=3.96^{1/3}\approx 1.582092$, $F_1=300\ln(a_1/g_1)\approx 70.319752$, MDL penalty $\frac{1}{2}\times 7\ln 100\approx 16.118096$, and total $86.437847$. All four rows (computed unrounded and displayed to six decimal places) are:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Candidate / Arithmetic Mean)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Candidate $k$</th>
@@ -1670,7 +1683,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </table></div>
 <p>Stepping $k=1\to 2$ drops mismatch by $69.31$, easily beating the $11.51$ penalty increase; stepping $k=2\to 3$ saves only $1.01$ against a $6.91$ penalty increase, locking $\hat K_{\mathrm{MDL}}=2$. Keeping the same eigenvalues while changing only the parameter to $N=4$ yields scores $6.854219,7.664820,8.357968,10.397208$ and selects $0$.</p>
 <p>Now nudge the trailing pair slightly apart to $[9,\,4,\,1.2,\,0.8]$ ($N=100$) and compare AIC versus MDL from Eq. (4-29):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Candidate / Shared Mismatch)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Candidate $k$</th>
@@ -1762,13 +1775,17 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 &-\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g\\
 &\qquad+\vec a_g^H\boldsymbol\Sigma_x^{-1}\hat{\mathbf R}_{xx}\boldsymbol\Sigma_x^{-1}\vec a_g=0.
 \end{aligned}$$</p>
-<p>Substituting multi-snapshot sample covariance $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$ rewrites the second term as $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$. At any interior stationary point, numerator and denominator match (ratio $=1$), and because $\boldsymbol\Sigma_x\succ\mathbf 0$ ensures both are nonnegative, multiplying $\gamma_g\ge 0$ by this nonnegative ratio automatically preserves $\gamma_g^{\mathrm{new}}\ge 0$, yielding the MacKay fixed-point update:</p>
+<p>Substituting multi-snapshot sample covariance $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$ rewrites the second term as $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$. At any interior stationary point, numerator and denominator match (ratio $=1$), with a nonnegative numerator and a positive denominator. Gerstoft et al. obtain the following SBL1 update by introducing the squared ratio of the old and new variances in their Eq. (21):</p>
 <p>$$\begin{aligned}
 \gamma_g^{\mathrm{new}}
-&=\gamma_g\,\frac{1}{L}\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2\\
-&\quad\times\bigl(\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g\bigr)^{-1}.
+&=\gamma_g\left[
+\frac{\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2/L}
+     {\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g}
+\right]^{1/2}.
 \end{aligned}$$</p>
-<p>When observed residual power at atom $g$ exceeds the model prediction, the ratio exceeds $1$ and $\gamma_g$ grows; otherwise $\gamma_g$ contracts to zero without tuning $\mu$, while handling coherent multipath robustly. All discrete-grid sparse methods (LASSO, L1-SVD, SBL) still share <strong>off-grid mismatch</strong>: a true source falling between grid nodes splits energy across adjacent atoms and leaks into sidelobes (quantified in <a href="#e04-24">E04-24</a>).</p>
+<p>The numerator measures the power of the whitened observation projected onto the whitened atom. For a positive current variance, a ratio above $1$ increases it, a ratio between $0$ and $1$ reduces it, and a ratio of $1$ leaves it unchanged. Only a ratio of zero sets the variance to zero in a single update. This step has no LASSO regularization parameter $\mu$.</p>
+<p>The noise variance update in the paper’s Eq. (27) uses the selected $K$ directions and therefore requires a source count.</p>
+<p>All discrete-grid sparse methods (LASSO, L1-SVD, SBL) still share <strong>off-grid mismatch</strong>: a true source falling between grid nodes splits energy across adjacent atoms and leaks into sidelobes (quantified in <a href="#e04-24">E04-24</a>).</p>
 <span id="sec-u-a745af6e8b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-61829af1b6">Gridless Continuous-Parameter Methods: FRIDA and Atomic Norm Minimization (ANM) [★★★ Advanced, On Demand]</h3>
 <p>To eliminate discrete grid quantization at the root, gridless methods recover parameters directly over the continuous angular domain:</p>
 <ul>
@@ -1801,7 +1818,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </blockquote>
 <span id="sec-u-5d16419144" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-797d612722">Learning-Based Localization and the Evolution of Neural SELD</h3>
 <p>In strong reverberation and nonstationary interference, data-driven localization trains neural networks on direction-labeled multichannel speech to learn the mapping from acoustic features to source directions. Evaluating any neural localizer requires inspecting <strong>front-end input features</strong>, <strong>network backbone and output tensor semantics</strong>, and <strong>cross-room/cross-array generalization assumptions</strong> separately (detailed architectures and reproduction boundaries in <a href="research/01_spatial_and_tracking.html">Spatial Processing &amp; Tracking Research Manual</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Representative Route / Milestone / Input Feature Construction)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Representative Route / Milestone</th>
@@ -1892,7 +1909,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </ol>
 <span id="sec-u-467e2bd676" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-8">4.8 Comprehensive Comparison and Resolution Boundaries</h2>
 <p>Having surveyed all four families, the table below compares them across inputs/outputs, source-count priors, model requirements, typical failure modes, and dominant computational cost:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Method / Primary Input Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method</th>
@@ -1978,7 +1995,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 <p>Figure 11 at the chapter opening showed only a single snapshot draw at $50^\circ$ separation. Let us now test close-source separation quantitatively via reproducible Monte Carlo trials: an $M=8$ half-wavelength ULA observes two uncorrelated unit-power circularly symmetric complex Gaussian narrowband sources placed symmetrically at $\pm\Delta\theta/2$ ($\Delta\theta\in\{50^\circ,15^\circ,8^\circ\}$), anechoic and unperturbed.</p>
 <p>Compare two regimes—high SNR with ample snapshots ($20\ \mathrm{dB}$, $400$ snapshots, per-channel noise variance $0.02$) and low SNR with scarce snapshots ($0\ \mathrm{dB}$, $64$ snapshots, noise variance $2$)—paired on identical inputs over $200$ reproducible trials using fixed random seeds in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/doa_resolution_trials.py"><code>doa_resolution_trials.py</code></a>.</p>
 <p>All three spectra are evaluated on a $0.5^\circ$ grid over $[-60^\circ,60^\circ]$, picking the two highest local peaks separated by at least $3^\circ$; a trial counts as successful <strong>only if both angle errors are simultaneously $\le 3^\circ$</strong> (missing peaks, oversized errors, and numerical failures remain in the $200$-trial denominator):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Regime / Method)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Regime</th>
@@ -2070,7 +2087,7 @@ J_\theta
 &=\eta^2(\theta)\frac{M(M^2-1)}{12}.
 \end{aligned}$$</p>
 <p>Substituting $\|\vec a'_\perp\|_2^2$ into $J_\theta=2L_{\mathrm{snap}}\,\mathrm{SNR}\,\|\vec a'_\perp\|_2^2$ and inverting gives the unbiased azimuth variance floor (in $\mathrm{rad}^2$):</p>
-<p>$$\begin{aligned}
+<p id="eq-4-30" class="equation-anchor">$$\begin{aligned}
 \eta(\theta)&=\frac{2\pi d}{\lambda}\cos\theta,\\
 G_\theta&=M(M^2-1)\eta^2(\theta),\\
 \mathrm{CRLB}(\theta)&=\frac{6}{L_{\mathrm{snap}}\,\mathrm{SNR}\,G_\theta}.
@@ -2099,7 +2116,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 &\approx 4.344\times 10^{-4}\ \mathrm{rad}^2.
 \end{aligned}$$</p>
 <p><strong>Observation-budget comparison</strong> (taking square root and multiplying by $180/\pi$ for degree standard-deviation floor):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Observation Budget / Variance Floor ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Observation Budget</th>
@@ -2143,7 +2160,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 </table></div>
 <p><strong>Physical note and boundaries</strong>: Raising SNR by $10\ \mathrm{dB}$ and accumulating $10\times$ independent snapshots are algebraically equivalent, yet accumulating $10\times$ stationary snapshots demands a much longer dwell window during which moving talkers may shift bearing; indoors, overlapping-frame correlation reduces effective independent snapshots, while early reflections and channel phase mismatch inject systematic bias outside this unbiased floor.</p>
 <p><strong>Part 2 — Wideband dual-channel Knapp–Carter CRLB</strong>. Continuing from the dual-channel stationary broadband Gaussian model and Whittle log-likelihood $\ell(\tau)=\mathrm{const}+2T\int_0^B\Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$ derived in §4.2, differentiating twice with respect to $\tau$ brings down $(\mathrm{j}2\pi f)^2=-4\pi^2 f^2$.</p>
-<p>Taking the negative expectation at $\tau=\tau_0$ and substituting $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$ (which cancels $|G_{12}(f)|$ in the denominator of $\Phi_{\mathrm{ML}}(f)$) yields the broadband Fisher information:</p>
+<p>In the asymptotic Whittle model, $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$ at the true delay. A finite-window estimate can be biased. For two channels observing the same unit-power white source with a one-sample lag, a rectangular window of length $N$ includes only $N-1$ pairs of matching samples, so the expected normalized cross-spectrum equals $(N-1)/N$ times the population value. Taking the negative expectation of the second derivative of the asymptotic log-likelihood cancels $|G_{12}(f)|$ in $\Phi_{\mathrm{ML}}(f)$, yielding the broadband Fisher information:</p>
 <p>$$\begin{aligned}
 \mathcal I(\tau_0)
 &=-\mathbb{E}\!\left[\left.\frac{\partial^2\ell}{\partial\tau^2}\right|_{\tau_0}\right]\\
@@ -2151,7 +2168,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 \frac{|\gamma_{12}(f)|^2}{1-|\gamma_{12}(f)|^2}\,\mathrm{d}f.
 \end{aligned}$$</p>
 <p>Inverting yields the Knapp–Carter broadband CRLB for any locally unbiased delay estimator:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-31" class="equation-anchor">$$\begin{aligned}
 \sigma_\tau^2
 &\ge\Biggl[8\pi^2 T\int_0^B f^2\\
 &\qquad\times\frac{|\gamma_{12}(f)|^2}{1-|\gamma_{12}(f)|^2}\,\mathrm{d}f\Biggr]^{-1}.
@@ -2159,7 +2176,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>Comparing Eq. (4-30) and Eq. (4-31) clarifies both regimes: the narrowband ULA bound scales with squared frequency $(2\pi f d/c)^2$, whereas the broadband dual-channel bound integrates frequency-squared weighting (mean-square effective bandwidth) times the coherence SNR factor $|\gamma_{12}(f)|^2/(1-|\gamma_{12}(f)|^2)$ across the band, before mapping into angular variance via the geometric Jacobian Eq. (4-12). Always check whether a cited CRLB assumes a known deterministic waveform in single-channel noise or an unknown random source across two channels (hand calculation of local Fisher information for a known-waveform single-channel model appears in <a href="#e04-15">E04-15</a>).</p>
 <span id="sec-4-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-9">4.9 Chapter Exercises</h2>
 <p>This section collects all 24 reproducible exercises for Chapter 4 in their original <code>E04-01</code>–<code>E04-24</code> order. To support a progressive self-study path without changing any exercise ID or anchor, the table below groups them in place into two tiers:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Tier / Recommended Exercises)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -2217,7 +2234,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>Take a $4$-mic half-wavelength ULA with $f=1000\ \mathrm{Hz}$, $c=343\ \mathrm{m/s}$, and $d=0.1715\ \mathrm{m}$, observing two narrowband sources at $-30^\circ$ and $+30^\circ$. Compare seven statistical regimes: white-noise regimes fix per-channel variance at $1$ with independent source powers $p\in\{1,0.1\}$; the coherent regime shares one unit-power sequence across both sources; the sourceless colored-noise regime sets noise covariance $\operatorname{diag}(9,4,1,1)$.</p>
 <p>Form $\hat{\mathbf R}_{xx}=\frac{1}{N}\mathbf X\mathbf X^H$ from zero-mean circular complex Gaussian snapshots and pass it to <code>mdl_source_count</code> over $200$ trials each (script <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/examples/mdl_repeated_trials.py"><code>mdl_repeated_trials.py</code></a>); verify population eigenvalues and explain all four failure mechanisms.</p>
 <p><strong>Reference Answer</strong>: At $\pm 30^\circ$ on a half-wavelength $4$-mic ULA, both steering vectors have squared norm $4$ and are orthogonal, so independent dual sources have population eigenvalues $[1+4p,1+4p,1,1]$; in-phase coherent sources collapse to rank $1$ with squared norm $8$, yielding $[9,1,1,1]$. Outcomes over $200$ trials (with two-sided $95\%$ Wilson intervals):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Regime / Population Eigenvalues (descending))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Regime</th>
@@ -2291,7 +2308,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>On the $31360$-sample steady-state slice (16-bit WAV decoded by dividing by $32768$, with no gain or shift fitting), MSE relative to the noiseless reference drops from $0.004222704806$ (unaligned) to $0.000082220157$ (geometrically aligned)—over an order-of-magnitude error-power reduction. Residual error includes broadband content, linear-interpolation droop, white noise, and quantization; see <a href="research/05_exercises_and_audio.html#71-four-mic-fractional-alignment-and-pure-tone-vs-broadband-disambiguation-main-manifest-6-wavs-e04-07-e04-16">Section 7.1 of the Exercises &amp; Audio Manual</a>.</p>
 <p><strong>Steer delay-and-sum with the estimated direction</strong>. Assume that the microphone coordinates are known and the source direction is unknown. Feed the four-channel WAV to the SRP-PHAT scan from §4.3 using complete $256$-sample Hann windows within <code>[320,16000)</code> with a hop of $64$ samples, scanning $-90^\circ$ to $+90^\circ$ in $1^\circ$ steps over $375$–$3000\ \mathrm{Hz}$. Substitute the peak angle into §4.2's propagation formula: for arrival delay $\hat\tau_m$ at microphone $m$ relative to Mic $1$, read $x_m[n+f_s\hat\tau_m]$ by linear interpolation and average all four channels ($\hat\tau_m\lt 0$ means channel $m$ heard the source earlier, so pick an earlier sample from it).</p>
 <p>Score the waveform over the $15360$ later samples in <code>[16320,31680)</code> using the clean reference only for evaluation. The scan covers $242$ frames and peaks at $+30^\circ$, with Mic $4$ arriving about $2.799$ samples ahead of Mic $1$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Output / Mean-square error)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Output</th>
@@ -2343,14 +2360,14 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>On a $3$-element half-wavelength ULA ($a_m(\theta)=e^{+\mathrm{j}\pi m\sin\theta}$, $m=0,1,2$), place a $0^\circ$ target ($\vec a=[1,1,1]^\top$, power $1$) in known colored noise $\mathbf R_{nn}=\mathbf I_3+9\vec b\vec b^H$, where $\vec b=[1,\mathrm{j},-1]^\top$ is a power-$9$ interferer at $30^\circ$, giving $\mathbf R_{xx}=\vec a\vec a^H+\mathbf R_{nn}$ with $K=1$.</p>
 <p>Write the Hermitian whitening matrix $\mathbf W$ and compare peak angles over $[-80^\circ,80^\circ]$ ($0.1^\circ$ grid) across plain MUSIC, covariance-only whitening, and joint covariance-and-steering whitening.</p>
 <p><strong>Reference Answer</strong>: $\mathbf R_{nn}$ has eigenvalue $1+9\times 3=28$ along $\vec b$, and $\mathbf R_{xx}$ has descending eigenvalues $\approx[28.369317,\,3.630683,\,1]$, so plain MUSIC is dominated by the $30^\circ$ interferer. Form the Hermitian whitening matrix $\mathbf W=\mathbf R_{nn}^{-1/2}=\mathbf I_3+(1/\sqrt{28}-1)\vec b\vec b^H/3$ (with $q=(1-1/\sqrt{28})/3\approx 0.270339$) and transform both covariance and candidate steering vectors:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-32" class="equation-anchor">$$\begin{aligned}
 \mathbf W\mathbf R_{nn}\mathbf W^H&=\mathbf I_3,\\
 \mathbf R'_{xx}&=\mathbf W\mathbf R_{xx}\mathbf W^H=(\mathbf W\vec a)(\mathbf W\vec a)^H+\mathbf I_3,\\
 \vec a'(\theta)&=\mathbf W\vec a(\theta),\\
 P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 \end{aligned}\tag{4-32}$$</p>
 <p>After whitening, the target direction becomes $\mathbf W\vec a=[1+\mathrm{j}q,\,1-q,\,1-\mathrm{j}q]^\top$ (squared norm $75/28$; $\mathbf R'_{xx}$ eigenvalues $[103/28\approx 3.678571,\,1,\,1]$), no longer $[1,1,1]^\top$. Comparing the three pipelines:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Pipeline / Eigendecomposed Matrix)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Pipeline</th>
@@ -2390,7 +2407,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <p>Solve two parts: (i) for a far-field dual-mic pair with $d=0.08575\ \mathrm{m}$, $c=343\ \mathrm{m/s}$, and true source at $30^\circ$ ($\tau_{12}=125\ \mu\mathrm{s}$), hand-calculate Eq. (4-7) scores across $f_1=1000\ \mathrm{Hz}$ and $f_2=2000\ \mathrm{Hz}$ for candidates $\{-30^\circ,0^\circ,30^\circ\}$.</p>
 <p>(ii) On Figure 14's near-field $4$-mic uniform grid, compare the highest-scoring SRP grid node against the Euclidean nearest grid node: mics sit at $(0,0),(4,0),(0,3),(4,3)\ \mathrm{m}$, the true source sits at $(5.5,3.8)\ \mathrm{m}$, the $90\times 68$ grid spans $x\in[-0.5,7.0]\ \mathrm{m}$ and $y\in[-0.5,5.2]\ \mathrm{m}$, and $\sigma_\tau=1/6000\ \mathrm{s}$.</p>
 <p><strong>Reference Answer</strong>: (i) Averaging unit-modulus phase-compensated real parts across the two frequencies gives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Candidate Angle / Delay Error)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate Angle</th>
@@ -2444,7 +2461,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <li><strong>One-step Gauss–Newton</strong>: True range differences are $\vec z\approx[0.11572867,-0.30622577,-0.13540538]^\top\ \mathrm{m}$ (initial residual norm $0.35426257\ \mathrm{m}$), yielding $\Delta\vec p=(\mathbf J^\top\mathbf J)^{-1}\mathbf J^\top\vec z\approx[-0.09481777,\,0.20354908]^\top\ \mathrm{m}$ and $\vec p_1\approx(0.40518223,0.70354908)\ \mathrm{m}$, reducing the nonlinear residual norm to $0.01392751\ \mathrm{m}$.</li>
 <li><strong>Correlated-error GLS and Gauss–Markov optimality</strong>: Using $\mathbf C^{-1}=\sigma^{-2}(\mathbf I_3-\tfrac{1}{4}\vec 1\vec 1^\top)$ and information matrix $\mathbf H=\mathbf J^\top\mathbf C^{-1}\mathbf J$, the closed-form GLS gain and population covariance are</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-4-33" class="equation-anchor">$$\begin{aligned}
 \mathbf G&=\mathbf H^{-1}\mathbf J^\top\mathbf C^{-1}\\
 &=\frac{1}{\sqrt 2}\begin{bmatrix}-1/2&1/2&-1/2\\1/2&-1/2&-1/2\end{bmatrix},\\
 \widehat{\Delta\vec p}_{\mathrm{GLS}}&=\mathbf G\vec z,\qquad
@@ -2456,7 +2473,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 &=\frac{1}{\sqrt 2}\begin{bmatrix}-2/3&1/3&-1/3\\1/3&-2/3&-1/3\end{bmatrix}
 \end{aligned}$$</p>
 <p>evaluated on $\vec z$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (Estimator / Updated Coordinate)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Estimator</th>
@@ -2491,7 +2508,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <span id="sec-u-4b364739e5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cf16f93214">E04-15: Computing a Local Delay CRLB Once the Full Model Is Specified</h3>
 <p>A single channel observes an $8$-sample real sequence ($n=0,\ldots,7$, $f_s=8000\ \mathrm{Hz}$): known cosine $s[n;\tau]=\cos[2\pi f_0(n/f_s-\tau)]$ ($f_0=1000\ \mathrm{Hz}$) plus i.i.d. real white Gaussian noise $\epsilon[n]\sim\mathcal N(0,0.01)$. Derive the Fisher information and local standard-deviation lower bound around $\tau_0=0$, and distinguish it from global integer-period ambiguity.</p>
 <p><strong>Reference Answer</strong>: Differentiating the log-likelihood $\ell(\tau)=-\frac{1}{2\sigma^2}\sum_{n=0}^7(y[n]-s[n;\tau])^2$ and taking the squared expectation gives Fisher information and local CRLB:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-34" class="equation-anchor">$$\begin{aligned}
 \mathcal I(\tau)&=\frac{1}{\sigma^2}\sum_{n=0}^7\big(s'[n;\tau]\big)^2,\\
 \operatorname{var}(\hat\tau)&\ge\mathcal I(\tau)^{-1}.
 \end{aligned}\tag{4-34}$$</p>
@@ -2523,13 +2540,13 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 </ul>
 <p><strong>Reference Answer</strong>: The $4$-sample delay yields complex source ratios $q_1=-\mathrm{j}$ at $1\ \mathrm{kHz}$ and $q_3=+\mathrm{j}$ at $3\ \mathrm{kHz}$. Denoting $1\ \mathrm{kHz}$ steering vectors $\vec a_-=[1,-\mathrm{j},-1,+\mathrm{j}]^\top$ and $\vec a_+=\vec a_-^*$, the two steering vectors swap at $3\ \mathrm{kHz}$, so received phasors obey $\vec v_1=\vec a_--\mathrm{j}\vec a_+$ and $\vec v_3=\vec a_++\mathrm{j}\vec a_-=+\mathrm{j}\vec v_1$.</p>
 <p>Unfocused averaging sums identical rank-$1$ outer products, keeping descending eigenvalues $[8,0,0,0]$ (rank $1$). Applying unitary permutation $\mathbf P$ with $\mathbf P\vec a_\pm=\vec a_\mp$ gives $\vec v_3'=\mathbf P\vec v_3=\vec a_-+\mathrm{j}\vec a_+$ (orthogonal to $\vec v_1$), canceling off-diagonal coherence identically upon cross-frequency averaging:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-35" class="equation-anchor">$$\begin{aligned}
 \overline{\mathbf R}_{ss}&=\tfrac12(\mathbf R_{ss,1}+\mathbf R_{ss,3})=\mathbf I_2,\\
 \mathbf R_{xx,\mathrm{avg}}&=\tfrac12\big(\vec v_1\vec v_1^H+\vec v_3'(\vec v_3')^H\big)\\
 &=\mathbf A_1\mathbf A_1^H,
 \end{aligned}\tag{4-35}$$</p>
 <p>restoring descending eigenvalues $[4,4,0,0]$ (rank $2$). Least-squares phasor projection on the $27200$-sample steady-state window confirms (full parameters in <a href="../site/focus_audio/MANIFEST.json"><code>MANIFEST.json</code></a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 23 (Audio File and Window / Float Waveform Positive Eigenvalues)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Audio File and Window</th>
@@ -2557,7 +2574,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <span id="sec-u-4d395de753" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-cff9341881">E04-19: Which Roots of the 3-Mic root-MUSIC Polynomial Represent True Directions?</h3>
 <p>Using Worked Example 4-4's $3$-element half-wavelength ULA with true source at $0^\circ$, noiseless projector $\mathbf Q=\mathbf I_3-\frac{1}{3}\vec 1\vec 1^\top$, and $z=e^{+\mathrm{j}\pi\sin\theta}$, write the quartic root-MUSIC polynomial $p(z)$ from Eq. (4-19), factor it analytically to find all four roots, and distinguish true source roots from spurious noise roots.</p>
 <p><strong>Reference Answer</strong>: Diagonal sums give $c_0=2$, $c_{\pm 1}=-2/3$, and $c_{\pm 2}=-1/3$; multiplying through by $z^2$ factors cleanly as</p>
-<p>$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{4-36}$$</p>
+<p id="eq-4-36" class="equation-anchor">$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{4-36}$$</p>
 <p>The four roots are the unit-circle double root $z_{1,2}=1$ plus the reciprocal real pair $z_{3,4}=-2\pm\sqrt 3$ ($\approx -0.267949$ and $-3.732051$). Given $K=1$, selecting the root in $|z|\le 1$ closest to the unit circle picks $z=1\Rightarrow\hat\theta=\arcsin(0/\pi)=0^\circ$, whereas the interior real root $-2+\sqrt 3\approx -0.268$ lies far off the unit circle and is an extraneous algebraic root from the $M-K=2$ noise DOFs—do not mistake it for a second source (floating-point root finders perturb exact double roots by $\sim 10^{-8}$, so verify residuals by back-substitution).</p>
 <p><a id="e04-20"></a></p>
 <span id="sec-u-4fe506c471" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9c74018d45">E04-20: Coherence Magnitude Equals 1—Why Does the MUSIC Peak Still Deviate from the Direct Path?</h3>
@@ -2566,7 +2583,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <li><a href="../site/reflection_audio/reflection_reference.wav">Common Source Reference</a><audio class="audio-sample" controls preload="none" aria-label="Common Source Reference" src="../site/reflection_audio/reflection_reference.wav">Use the WAV link above to download.</audio> | <a href="../site/reflection_audio/reflection_direct.wav">Direct-Only Dual-Mic</a><audio class="audio-sample" controls preload="none" aria-label="Direct-Only Dual-Mic" src="../site/reflection_audio/reflection_direct.wav">Use the WAV link above to download.</audio> | <a href="../site/reflection_audio/reflection_component.wav">Known Reflection Component</a><audio class="audio-sample" controls preload="none" aria-label="Known Reflection Component" src="../site/reflection_audio/reflection_component.wav">Use the WAV link above to download.</audio> | <a href="../site/reflection_audio/reflection_mixed.wav">Direct + Reflection Mixture</a><audio class="audio-sample" controls preload="none" aria-label="Direct + Reflection Mixture" src="../site/reflection_audio/reflection_mixed.wav">Use the WAV link above to download.</audio></li>
 </ul>
 <p><strong>Reference Answer</strong>: The noiseless covariance $\mathbf R_{xx,0}=\vec v\vec v^H=\begin{bmatrix}4&2-2\mathrm{j}\\2+2\mathrm{j}&2\end{bmatrix}$ has strict rank $1$ (eigenvalues $[6,0]$) and unit coherence magnitude $\gamma_{12}=\sqrt 8/\sqrt 8=1$; adding virtual $0.1\mathbf I_2$ white noise gives descending eigenvalues $[6.1,\,0.1]$ with eigenvalue ratio $61$. Writing $\psi=\pi\sin\theta$, the single-source noise projector $\mathbf Q=\mathbf I_2-\vec v\vec v^H/6$ yields denominator and peak pseudospectrum:</p>
-<p>$$\begin{aligned}
+<p id="eq-4-37" class="equation-anchor">$$\begin{aligned}
 E(\psi)&=\vec a^H(\theta)\mathbf Q\vec a(\theta)=1-\tfrac{2\sqrt 2}{3}\cos(\psi-\pi/4),\\
 E_{\min}&=1-\tfrac{2\sqrt 2}{3}\approx 0.057191,\qquad
 P_{\max}=9+6\sqrt 2\approx 17.485281.
@@ -2576,7 +2593,7 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 <span id="sec-u-864b262929" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-658a3dd834">E04-21: Recovering the Leading CTF Coefficient Ratio via Cross-Relation</h3>
 <p>At a fixed STFT frequency bin, set two 2-tap frame-domain CTFs $[a_0,a_1]=[1,1/2]$ and $[b_0,b_1]=[1+\mathrm{j},1/4-\mathrm{j}/2]$, driven by unknown source frames $[1,0,0,1]$ at $p=0,1,2,3$ ($0$ elsewhere). Assemble the $3\times 3$ system Eq. (4-26) across $p=1,2,3$ to solve for leading ratio $g_0=b_0/a_0$, compare with the full-response ratio $B(\omega)/A(\omega)$ at modulation frequency $\omega=\pi/2\ \mathrm{rad/frame}$, and inspect the design-matrix rank for a constant-envelope stationary complex exponential source $s_p=e^{+\mathrm{j}\omega p}$.</p>
 <p><strong>Reference Answer</strong>: Retaining full tail frame $p=4$, the five frames are $x=[1,1/2,0,1,1/2]$ and $y=[1+\mathrm{j},1/4-\mathrm{j}/2,0,1+\mathrm{j},1/4-\mathrm{j}/2]$. Stacking $p=1,2,3$ forms a full-rank linear system ($\det\mathbf Z=-1/4-\mathrm{j}\ne 0$, condition number $\approx 3.340248$):</p>
-<p>$$\begin{aligned}
+<p id="eq-4-38" class="equation-anchor">$$\begin{aligned}
 \mathbf Z&=\begin{bmatrix}\tfrac12&1&1+\mathrm{j}\\0&\tfrac12&\tfrac14-\tfrac12\mathrm{j}\\1&0&0\end{bmatrix},\\
 \vec y&=\begin{bmatrix}\tfrac14-\tfrac12\mathrm{j}\\0\\1+\mathrm{j}\end{bmatrix},\qquad
 \mathbf Z\vec g=\vec y.
@@ -2588,7 +2605,7 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 <p>Consider an open UCA of radius $r=0.04\ \mathrm{m}$ ($c=343\ \mathrm{m/s}$) at $\kappa r=1.0$ ($f\approx 1364.75\ \mathrm{Hz}$) with noiseless population covariance for a single source at $\theta=30^\circ$ ($\varphi=60^\circ$). Compute radial equalization weights $w_0,w_{\pm 1}$ for first-order modes $n\in\{-1,0,+1\}$ from Eq. (4-23), compare closed-form phase-mode ESPRIT azimuth bias for $M=8$ versus $M=4$, and find the first two cylindrical-Bessel singular zero frequencies of this open circular array.</p>
 <p><strong>Reference Answer</strong>: Power series give $J_0(1)\approx 0.765198$ and $J_1(1)\approx 0.440051$, so $w_0=1/J_0(1)\approx 1.306852$. For $n=\pm 1$, the negative-order Bessel symmetry $J_{-1}(x)=-J_1(x)$ and $\mathrm{j}^{-1}=-\mathrm{j}$ cancel their two minus signs, giving $w_{-1}=w_{+1}=1/(\mathrm{j}J_1(1))\approx -2.272466\mathrm{j}$.</p>
 <p>Checking leading circular wrap-around aliases $|J_7(1)|\approx 1.50\times 10^{-6}$ and $|J_3(1)|\approx 1.956\times 10^{-2}$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 24 (UCA Elements / Leading Coupled Order ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">UCA Elements $M$</th>
@@ -2619,14 +2636,19 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 <p><a id="e04-23"></a></p>
 <span id="sec-u-4cad4c44cd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ee03c666a1">E04-23: Closed-Form Reverberation Screening via Dual-Mic Direction-Free CDR</h3>
 <p>Under §4.6.4's dual-mic blind Coherent-to-Diffuse Ratio model (<a href="https://doi.org/10.1109/TASLP.2015.2418571">Schwarz and Kellermann, <em>IEEE/ACM TASLP</em>, 2015, Eq. (25)</a>): starting from $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$, set $u=1/\gamma$ and use $|\Gamma_s|^2=1$ to derive Eq. (4-27); verify with exact rationals at $\Gamma_n=1/2$, $\Gamma_s=\mathrm{j}$, true $\gamma=2$; and check the three boundaries of pure diffuse reverberation, high coherence ($\Gamma_x=0.999\mathrm{j}$), and the DC limit ($\Gamma_n=1$).</p>
-<p><strong>Reference Answer</strong>: Rearranging yields $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$; taking squared moduli with $\Gamma_n\in\mathbb R$ yields quadratic $au^2+2bu+c_0=0$ (coefficients in Eq. (4-27)). Since $|\Gamma_x|\le 1$ guarantees $a\ge 0,c_0\le 0$, the discriminant $b^2-ac_0\ge b^2\ge 0$ is always nonnegative and the unique nonnegative root is $u=(-b+\sqrt{b^2-ac_0})/a$; rationalizing the denominator of $\gamma=1/u$ produces Eq. (4-27).</p>
+<p><strong>Reference Answer</strong>: Rearranging yields $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$; taking squared moduli with $\Gamma_n\in\mathbb R$ yields quadratic $au^2+2bu+c_0=0$ (coefficients in Eq. (4-27)). When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|\lt 1$, we have $a>0$, $c_0\lt 0$, and $b^2-ac_0>b^2$. The unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Taking its reciprocal and rationalizing the denominator gives Eq. (4-27).</p>
 <p>Substituting $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=(2\mathrm{j}+1/2)/3=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, $|\Gamma_x|^2=17/36$, and $\Gamma_x-\Gamma_n=-\frac{1}{3}+\frac{2}{3}\mathrm{j}$, whence</p>
 <p>$$\begin{aligned}
 a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
 \sqrt{b^2-ac_0}&=\frac{24}{36},\\
 \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{14+24}{19}=\mathbf{2},
 \end{aligned}$$</p>
-<p>with reliability weight $w_{\mathrm{CDR}}=2/3$. Three boundary checks: (i) pure diffuse noise $\Gamma_x=\Gamma_n=1/2$ gives $a=b=0$, outputting $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$; (ii) strong direct sound $\Gamma_x=0.999\mathrm{j}$ yields $\widehat{\mathrm{CDR}}\approx 999.125$ ($w_{\mathrm{CDR}}\to 1$); (iii) at the DC limit $f\to 0$, $\Gamma_n=\operatorname{sinc}(2fd/c)\to 1$ coincides with broadside plane-wave coherence and loses identifiability, so <code>cdr_nodir</code> raises an error whenever $|\Gamma_n|\ge 1$.</p>
+<p>with reliability weight $w_{\mathrm{CDR}}=2/3$. Check three boundary cases.</p>
+<ol>
+<li>Pure diffuse noise $\Gamma_x=\Gamma_n=1/2$ gives $a=b=0,c_0=-3/4$ and no finite $u$. The mixture model gives $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$.</li>
+<li>Strong direct sound $\Gamma_x=0.999\mathrm{j}$ yields $\widehat{\mathrm{CDR}}\approx 999.125$. At $|\Gamma_x|=1$ with $|\Gamma_n|\lt 1$, all the observed power is coherent, so CDR tends to infinity and $w_{\mathrm{CDR}}\to1$.</li>
+<li>At DC, $\Gamma_n=\Gamma_s=1$ for every plane-wave direction and the mixing ratio cannot be recovered. <code>cdr_nodir</code> rejects $|\Gamma_n|\ge 1-\epsilon$.</li>
+</ol>
 <p><a id="e04-24"></a></p>
 <span id="sec-u-81112153bb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e0fdebb878">E04-24: Off-Grid Basis Mismatch in $\ell_1$ Sparse DOA and SELD Location-Dependent $F_{20^\circ}$ Coupling</h3>
 <p>Verify two modern localization boundaries from §4.7 quantitatively using <code>exercise_04_24</code> in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/chapter04_experiments.py"><code>chapter04_experiments.py</code></a>:</p>
@@ -2645,7 +2667,7 @@ a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
 <ol>
 <li><strong>On-Grid vs. Off-Grid ISTA Comparison</strong>: The dictionary has squared spectral norm $L=\|\boldsymbol\Phi\|_2^2\approx 4.112507$ and step size $\alpha\approx 0.243161$; after $1500$ iterations, both active and inactive KKT residuals are below $10^{-15}$, certifying the exact global convex optimum:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 25 (True Source Angle / Support Size)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">True Source Angle</th>
@@ -2697,5 +2719,213 @@ LE_{\mathrm{CD}} &= \frac{5^\circ+12^\circ+19^\circ+24^\circ}{4}=15.0^\circ.
 </blockquote><div class="pn"><span><a href="03_array-geometry.html">← Previous Chapter</a></span><span><a href="05_beamforming.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["eq-4-1","eq-4-1"],["eq-4-10","eq-4-10"],["eq-4-11","eq-4-11"],["eq-4-12","eq-4-12"],["eq-4-13","eq-4-13"],["eq-4-14","eq-4-14"],["eq-4-15","eq-4-15"],["eq-4-16","eq-4-16"],["eq-4-17","eq-4-17"],["eq-4-18","eq-4-18"],["eq-4-19","eq-4-19"],["eq-4-2","eq-4-2"],["eq-4-20","eq-4-20"],["eq-4-21","eq-4-21"],["eq-4-22","eq-4-22"],["eq-4-23","eq-4-23"],["eq-4-24","eq-4-24"],["eq-4-25","eq-4-25"],["eq-4-26","eq-4-26"],["eq-4-27","eq-4-27"],["eq-4-28","eq-4-28"],["eq-4-29","eq-4-29"],["eq-4-3","eq-4-3"],["eq-4-30","eq-4-30"],["eq-4-31","eq-4-31"],["eq-4-32","eq-4-32"],["eq-4-33","eq-4-33"],["eq-4-34","eq-4-34"],["eq-4-35","eq-4-35"],["eq-4-36","eq-4-36"],["eq-4-37","eq-4-37"],["eq-4-38","eq-4-38"],["eq-4-4","eq-4-4"],["eq-4-5","eq-4-5"],["eq-4-6","eq-4-6"],["eq-4-7","eq-4-7"],["eq-4-8","eq-4-8"],["eq-4-9","eq-4-9"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-6-1","sec-4-6-1"],["sec-4-6-2","sec-4-6-2"],["sec-4-6-3","sec-4-6-3"],["sec-4-6-4","sec-4-6-4"],["sec-4-6-5","sec-4-6-5"],["sec-4-7","sec-4-7"],["sec-4-8","sec-4-8"],["sec-4-8-1","sec-4-8-1"],["sec-4-8-2","sec-4-8-2"],["sec-4-9","sec-4-9"],["sec-u-052985a23f","sec-u-89a85afe3e"],["sec-u-0d91a44d87","sec-u-e9a377dc30"],["sec-u-0f44a060c1","sec-u-0e2470dc0f"],["sec-u-18ed2c0728","sec-u-e338181e89"],["sec-u-2285c69371","sec-u-5e48a77123"],["sec-u-2681568d5e","sec-u-b9933e68d1"],["sec-u-2ca752e85f","sec-u-3a58068aae"],["sec-u-3572e08f75","sec-u-eb21d54fe3"],["sec-u-3cde5119a4","sec-u-b0738d4f79"],["sec-u-3f8b772ae4","sec-u-5f6a688613"],["sec-u-4b3431a516","sec-u-00305faff5"],["sec-u-4b9466439b","sec-u-f568af8505"],["sec-u-564ae18da8","sec-u-c33328c3e0"],["sec-u-61829af1b6","sec-u-a745af6e8b"],["sec-u-658a3dd834","sec-u-864b262929"],["sec-u-797d612722","sec-u-5d16419144"],["sec-u-829a876aa0","sec-u-fd36cd6b05"],["sec-u-8d1196dd5e","sec-u-1b46834a48"],["sec-u-9bf84f53b2","sec-u-8bec69c624"],["sec-u-9c74018d45","sec-u-4fe506c471"],["sec-u-a42255427e","sec-u-1907dfe09b"],["sec-u-a4c6629522","sec-u-10983698db"],["sec-u-a50f595f9e","sec-u-1b10aa26db"],["sec-u-a5f19a8987","sec-u-792e48ef8e"],["sec-u-ae589a6f8d","sec-u-a5bc9197a2"],["sec-u-b4e280ae33","sec-u-301f6bc399"],["sec-u-b67e7866ba","sec-u-b5c1c0bb0a"],["sec-u-bacaf08838","sec-u-f22b315ca1"],["sec-u-bc014eaf45","sec-u-f87d32ef64"],["sec-u-c4c65fe03b","sec-u-90e399b209"],["sec-u-cac1b3e4d5","sec-u-66b7bc0761"],["sec-u-cd80aee5b7","sec-u-0d66a87e86"],["sec-u-cf16f93214","sec-u-4b364739e5"],["sec-u-cff9341881","sec-u-4d395de753"],["sec-u-d18f5826aa","sec-u-4e14c96b52"],["sec-u-e0fdebb878","sec-u-81112153bb"],["sec-u-e6d0c93e49","sec-u-43db8bf2e4"],["sec-u-ee03c666a1","sec-u-4cad4c44cd"],["sec-u-efd2c744eb","sec-u-bdc04eceb4"],["sec-u-f13d3fee46","sec-u-e4b7b5c5da"],["sec-u-f23a482c4a","sec-u-a3b57b8687"],["sec-u-f38b563864","sec-u-58a3f5a5c9"],["sec-u-f88834539e","sec-u-704192c198"],["sec-u-f90ae4aa81","sec-u-2dbb015342"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

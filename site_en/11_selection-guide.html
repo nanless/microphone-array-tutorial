@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 11 · System Synthesis & Selection Guide · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 11 · System Synthesis & Selection Guide</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/11_selection-guide.html" data-lang-peer="../site/11_selection-guide.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 11 · System Synthesis & Selection Guide</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/11_selection-guide.html" data-lang-peer="../site/11_selection-guide.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -443,7 +446,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>Prerequisites and Tiered Reading Path</strong>: Beginners arriving from <a href="00_math-foundations.html#sec-0-1-1">Chapter 0, Gate 1A</a> (real vectors, decibels, and elementary variance) and <a href="01_problem-definition.html">Chapter 1</a> can read <strong>§11.1–§11.2</strong> right away to build a system-level mental map from the six scoping questions, Figure 108's decision tree, and Figure 42's suppression–fidelity trade-off. Working through <strong>§11.3–§11.6</strong> in full (geometric identifiability, hardware certifications, statistical acceptance gates, and multi-objective trade-offs) is best done after <a href="00_math-foundations.html#sec-0-3">Chapter 0, Gate 2</a> and the main track of Chapters 2–10.</p>
 </blockquote>
 <p>Common abbreviations used in this chapter are summarized below (remaining localization, beamforming, and hardware abbreviations are expanded on first use):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Abbreviation / Full Term and Role in This Chapter)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Abbreviation</th>
@@ -531,23 +534,24 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ol>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-11-2">11.2 Selecting Modules by Operating Conditions</h2>
 <span id="sec-u-b1c49f9bf3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-56d7b7d9f0">Algorithm Families and Enabling Conditions</h3>
-<p>After answering the six questions above, start with the full-book front-end architecture decision tree below to map your physical constraints to an initial hardware form factor and signal chain, then refine each block according to its algorithmic assumptions.</p>
-<p><img alt="Figure 108: Full-book microphone array front-end architecture decision tree" src="../figures_en/fig108_architecture_decision_tree.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p><em>Figure 108: Full-book microphone array front-end architecture decision tree. Four physical gates—(①) aperture and power, (②) strong self-playback echo, (③) heavy reverberation or multi-talker overlap, and (④) fixed seat zones—map requirements to four hardware form factors and starter pipelines. Bracketed <code>[AEC per ②]</code> entries on the leaf cards are enabled only when Gate ② is "Yes" (loudspeaker playback present) and omitted when Gate ② is "No".</em></p>
-<p>Walk down Figure 108 through gates <code>① → ② → ③ → ④</code>:</p>
+<p>After answering the six questions above, choose a starting geometry, power budget, and mounting position. Then use the three independent checks in Figure 108 to decide which modules to test. The four product examples show hardware starting points, and every check applies to each example.</p>
+<p><img alt="Figure 108: Independent checks for playback echo, late reverberation, and overlapping speakers, with four hardware starting points" src="../figures_en/fig108_architecture_decision_tree.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a href="../figures_en/fig108_architecture_decision_tree.png">Open the full-size diagram</a></p>
+<p><em>Figure 108: Check for local playback leakage, late reverberation that hurts the task, and overlap that requires separate speech streams. Each lane leads to a testable module choice. The four examples below show array and hardware options.</em></p>
+<p>Read the lanes independently. A conferencing device can meet all three conditions, while another device may need only one of these checks:</p>
 <ul>
-<li><strong>Gate ① (Extreme aperture and power limits)</strong>: Earbuds and smart glasses are constrained to apertures under $2\ \mathrm{cm}$ and milliwatt budgets, routing directly to True Wireless Stereo (TWS) earbuds and wearable architectures—typically 2–3 air-conduction microphones plus a bone-conduction Voice Pick-Up (VPU) sensor focusing on near-field differentials, wind resistance, and low-latency Hear-Through (ambient transparency); see <a href="14_spatial-wearable-arrays.html">Extended Topic III</a>.</li>
-<li><strong>Gate ② (Strong self-playback echo)</strong>: Whenever the device plays audio through its own loudspeaker into its microphones (full-duplex prompts or music barge-in), follow "<strong>Yes: Linear AEC + RES required</strong>." Pure-capture devices without local playback follow the dashed "<strong>No: Skip AEC</strong>" branch and bypass echo cancellation altogether. Bracketed <code>[AEC per ②]</code> and <code>[Multi-AEC per ②]</code> labels on the lower leaf cards strictly follow Gate ② rather than contradicting the "No AEC" path.</li>
-<li><strong>Gates ③ and ④ (Reverberation / overlap and fixed seating)</strong>: Predominantly single-talker rooms map to smart speakers with a 4–6 mic circular array and <code>[AEC per ② →] MVDR → NS</code> (adding RES when Gate ② is "Yes"; MVDR is Minimum Variance Distortionless Response beamforming). Heavy reverberation or overlapping talkers then branch at Gate ④: free-seating conference video bars favor 6–8 mic linear arrays with <code>[AEC per ② →] WPE → CSS/GSS</code> (Guided Source Separation), whereas fixed-seat automotive cabins favor distributed cabin microphones, <code>[Multi-AEC per ② +]</code>, and zone isolation.</li>
+<li><strong>Local playback leaks into the microphones</strong>: For simultaneous capture and playback, start with linear Acoustic Echo Cancellation (AEC) using a synchronized playback reference. If residual echo still exceeds the requirement, evaluate Residual Echo Suppression (RES) and check near-end speech during double talk.</li>
+<li><strong>Late reverberation harms the task</strong>: Compare bypass and Weighted Prediction Error (WPE) dereverberation on identical input. Measure speech damage and added latency along with the task score.</li>
+<li><strong>Speech overlaps and the application needs separate streams</strong>: Evaluate Continuous Speech Separation (CSS). When reliable speaker activity annotations are available, evaluate Guided Source Separation (GSS). Beam selection provides a baseline if the application only needs the main talker.</li>
 </ul>
-<p>Figure 108 supplies a structural starting point; whether to keep WPE, adopt neural NS, or change geometry still rests on measured room acoustics and hardware latency budgets. Next, let us place the core algorithm families from earlier chapters back into their physical assumptions:</p>
+<p>Ear-worn devices, smart speakers, conference bars, and automotive arrays have different coverage and energy budgets. Start with the smallest chain that serves the task and use the table below to design matched-input comparisons.</p>
 <ul>
 <li><strong>Time-delay and beam-scanning localization</strong>: Generalized Cross-Correlation with Phase Transform (GCC-PHAT) extracts two-microphone relative time difference of arrival by whitening cross-power spectral magnitudes; Steered Response Power with Phase Transform (SRP-PHAT) accumulates phase-transformed cross-correlation energy across multiple microphone pairs over a spatial grid, serving as a robust baseline for single or sparse dominant sources.</li>
 <li><strong>Subspace high-resolution localization</strong>: Multiple Signal Classification (MUSIC) forms spatial spectral peaks from noise-subspace orthogonality; Estimation of Signal Parameters via Rotational Invariance Techniques (ESPRIT) solves angles in closed form via shift-invariant subarrays. Both depend on accurate active source counts, sufficient snapshots, and low-coherence reverberation.</li>
 <li><strong>Data-dependent adaptive beamforming</strong>: Minimum Variance Distortionless Response (MVDR) minimizes total output power under a distortionless target constraint; Linearly Constrained Minimum Variance (LCMV) simultaneously locks multiple target or null responses. Both depend strongly on noise covariance quality and accurate target steering vectors.</li>
 </ul>
 <p>For eight common front-end decision targets, the table below lists the recommended starting baseline, upgrade triggers, and accompanying engineering risks:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Decision Target / Recommended Starting Baseline)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Decision Target</th>
@@ -583,9 +587,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 <tr>
 <td>Device acoustic echo</td>
-<td>Enable linear AEC whenever loudspeaker playback leaks into pickup</td>
-<td>Upgrade to nonlinear residual echo suppression or multi-channel decorrelation modeling when micro-speaker nonlinear distortion is pronounced, acoustic paths change abruptly, or stereo/multi-channel playback induces strongly correlated references</td>
-<td>Digital reference tap omitting sound-effect mixing, bulk buffer delay jitter, near-end speech damage during double-talk</td>
+<td>For simultaneous capture and playback with appreciable leakage, test linear AEC with a synchronized playback reference</td>
+<td>Test nonlinear residual suppression if residual echo exceeds the requirement. Check identifiability and decorrelation separately when reference channels are strongly correlated</td>
+<td>Missing sounds in the reference, bulk-delay jitter, near-end damage during double talk</td>
 </tr>
 <tr>
 <td>Multi-speaker overlap</td>
@@ -610,7 +614,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Two selection habits organize this table. First, probe boundaries with transparent, training-free analytical baselines (Columns 1–2) and upgrade complexity only when failures land on the physical bottleneck in Column 3.</p>
 <p>Second, naming an algorithm fixes only its structure, not its operating parameters (Column 4). WPE prediction delay and tap order, MVDR diagonal loading, AEC filter length, and VAD hangover duration must be calibrated on target hardware and field recordings rather than copied from another product.</p>
 <p>The bottom row warns that quieter output can still damage target speech. Figure 42 makes this mechanism concrete using a reproducible Finite Impulse Response (FIR) low-pass comparison: a dual-tone target ($500\ \mathrm{Hz}$ fundamental plus $1500\ \mathrm{Hz}$ harmonic) mixed with a $3500\ \mathrm{Hz}$ interferer is processed by 3-tap and 9-tap moving-average FIR filters normalized to unit gain at $500\ \mathrm{Hz}$ (full frequency-response derivation, 16-bit Pulse-Code Modulation PCM table, and listening WAVs appear in Exercise <a href="#e11-13">E11-13</a>).</p>
-<p><img alt="Figure 42: Trade-off between noise attenuation and target preservation" src="../figures_en/fig42_selection_audio_tradeoff.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig42_selection_audio_tradeoff.png"><img alt="Figure 42: Trade-off between noise attenuation and target preservation" src="../figures_en/fig42_selection_audio_tradeoff.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p><em>Figure 42: 16-bit PCM read-back evaluation of synthetic 500/1500 Hz dual-tone target and 3500 Hz interferer waveforms processed by 3-tap and 9-tap FIR filters (all four WAVs share export gain $0.8$, aligned by respective group delays of 1 and 4 samples). (a) Per-tone amplitude change relative to reference (dB); (b) 2D trade-off between $3500\ \mathrm{Hz}$ interferer attenuation and $1500\ \mathrm{Hz}$ target retention alongside aligned total NMSE.</em></p>
 <p>Inspecting both panels of Figure 42 clarifies why deeper noise suppression does not automatically minimize total error:</p>
 <ul>
@@ -627,8 +631,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p>Suppose a session has $S$ true speakers whose $U$ chronologically ordered reference utterances $\{u_m\}_{m=1}^U$ concatenate by speaker into reference sequences $\{R_s\}_{s=1}^S$, with total reference words $N_{\mathrm{ref}} = \sum_{s=1}^S |R_s| > 0$.</p>
 <p>For a separation-and-ASR system outputting $K$ anonymous streams $\{H_k\}_{k=1}^K$: cpWER pads the shorter side with empty sequences $\varnothing$ up to $M = \max(S, K)$ and minimizes over all $M!$ global permutations $\mathcal{P}_M$; ORC-WER assigns each utterance $u_m$ to a slot $z_m \in \{1,\dots,K\}$ and concatenates utterances assigned to slot $k$ in original order to form $R_k^{\mathrm{orc}}(\vec z)$.</p>
-<p>For a system outputting speaker-attributed sequences $\{\hat{H}_s\}$, let $\mathcal{S}_{\mathrm{all}}$ be the union of true and predicted speaker labels (with $R_s = \varnothing$ for labels present only in predictions). Letting $\mathcal{D}(\cdot,\cdot)$ denote word-level Levenshtein edit distance (minimum insertions, deletions, and substitutions), the three metrics read:</p>
-<p>$$
+<p>For a system outputting speaker-attributed sequences $\{\hat{H}_s\}$, let $\mathcal{S}_{\mathrm{all}}$ be the union of true and predicted speaker labels. A label found only in the hypothesis has $R_s=\varnothing$, so its words count as insertions. A label found only in the reference has $\hat H_s=\varnothing$, so its words count as deletions. With $\mathcal{D}(\cdot,\cdot)$ denoting word-level Levenshtein edit distance, the minimum number of insertions, deletions, and substitutions, the three metrics are</p>
+<p id="eq-11-1" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{cpWER} &= \frac{1}{N_{\mathrm{ref}}}
   \min_{\pi \in \mathcal{P}_M}
@@ -645,7 +649,7 @@ $$</p>
 <p>Whenever real-name labels come from a global one-to-one binding to output slots, the exact same transcript therefore satisfies $\mathrm{ORC\text{-}WER} \le \mathrm{cpWER} \le \mathrm{sa\text{-}WER}$. See <a href="08_speech-separation.html#sec-8-6">Chapter 8, §8.6</a> for streaming CSS stitching and <a href="15_target-extraction-diarization.html#sec-15-7">Chapter 15, §15.7</a> for <code>cpWER</code> double-penalty mechanics and <code>tcpWER</code> across cascaded versus joint meeting architectures.</p>
 <span id="sec-u-991366ae59" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6ae5462312">Four-Word Hand Calculation: Two Streams Swap in Segment 2</h3>
 <p>Let us evaluate all three lines of Eq. (11-1) on a minimal four-word example. Treat <code>spring</code>, <code>summer</code>, <code>autumn</code>, and <code>winter</code> each as one word token; across segments 1 and 2, Speaker A and Speaker B talk simultaneously. Suppose the front-end CSS separator and ASR recognize all four words accurately, but swap slots in Segment 2:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Time Segment / Speaker A Reference)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Time Segment</th>
@@ -687,7 +691,7 @@ $$</p>
 </ol>
 </li>
 </ul>
-<p><strong>Selection takeaway</strong>: On identical recognized words, the three metrics report <strong>ORC-WER = 0%</strong>, <strong>cpWER = 50%</strong>, and <strong>sa-WER = 100%</strong>. Zero ORC-WER shows no content was dropped; 50% cpWER flags the anonymous cross-block slot swap; 100% sa-WER shows that misbound real-name enrollment breaks accountability even when vocal timbre is tracked across slots.</p>
+<p><strong>Compare the scoring inputs.</strong> ORC-WER and cpWER score the original anonymous streams. For sa-WER, the words are regrouped by their new labels. With the same four words, the scores are <strong>ORC-WER = 0%</strong>, <strong>cpWER = 50%</strong>, and <strong>sa-WER = 100%</strong>. Zero ORC-WER shows no content was dropped; 50% cpWER flags the anonymous cross-block slot swap; 100% sa-WER shows that misbound real-name enrollment breaks accountability even when vocal timbre is tracked across slots.</p>
 <p>For reproducible engineering acceptance, freeze utterance segmentation rules, text normalization, and the scoring package version alongside the metric name. For instance, the <a href="https://github.com/fgnt/meeteval/blob/main/doc/algorithms.md">MeetEval algorithm documentation</a> defines cpWER, ORC-WER, MIMO-WER, and DI-cpWER but does not build in sa-WER; real-name acceptance tests must pin a fixed release tag or script version rather than a moving branch such as <code>main</code>.</p>
 <p>Moreover, raw CSS reuses a small number of slots across turns. If Speakers A, B, and C speak non-overlapping words <code>a</code>, <code>b</code>, and <code>c</code> ($N_{\mathrm{ref}}=3$) and a two-slot CSS system outputs <code>a c</code> on Slot 1 and <code>b</code> on Slot 2, utterance assignment yields $\mathrm{ORC\text{-}WER} = 0\%$. Yet cpWER pads to 3 streams with $\varnothing$; because one slot cannot match two speakers at once, every global permutation incurs at least 1 insertion and 1 deletion, giving $\mathrm{cpWER} = 2/3 \approx 66.67\%$.</p>
 <p>Thus, ORC-WER with frozen utterance boundaries suffices for full-text search, whereas speaker-attributed meeting minutes require cascading speaker diarization (see <a href="15_target-extraction-diarization.html#sec-15-4">§15.4</a> for metrics and overlap lower bounds) or voiceprint linking before scoring cpWER or sa-WER. As proved in <a href="https://arxiv.org/pdf/2307.11394">Sections 3.2–3.5 of the MeetEval paper</a>, ORC-WER forbids splitting words within an utterance and preserves utterance chronology, making reference segmentation and equal-start tie-breaking fixed parts of the benchmark.</p>
@@ -699,7 +703,7 @@ $$</p>
 <p>Across editions, <a href="https://www.chimechallenge.org/challenges/chime9/">CHiME-9</a> moved to MCoRec and hearing-aid ECHI with new datasets, array layouts, and metrics, so numbers from different editions cannot be ranked in one table.</p>
 <span id="sec-u-1ad6ffa9bb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1009844bff">Output Slots and Target Conditioning</h3>
 <p>The table below compares three mainstream multi-speaker front-end architectures across output stream count, participant scalability, online latency, and identity continuity:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Task Aspect / Single-Stream / Mask Beamformer)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Task Aspect</th>
@@ -767,7 +771,7 @@ $$</p>
 <li><strong>Sensors, wireless, and ingress protection</strong>: <code>MEMS</code> (Micro-Electro-Mechanical Systems) microphones—always check both <code>SNR</code> and Acoustic Overload Point (<code>AOP</code>, the input sound-pressure ceiling at $10\%$ distortion; see <a href="01_problem-definition.html#sec-1-1-4">Chapter 1, §1.1.4</a>)—alongside Bluetooth Hands-Free Profile (<code>HFP</code>), Low Energy Audio (<code>LE Audio</code> / <code>BLE Audio</code>), Near-Field Magnetic Induction (<code>NFMI</code>) for binaural hearing-aid links, <code>IP67 / IP68</code> dust/water ingress ratings, and expanded polytetrafluoroethylene (<code>ePTFE</code>) waterproof breathable membranes.</li>
 <li><strong>Compliance and the <code>AEC-Q100</code> distinction</strong>: <code>EMC</code> (Electromagnetic Compatibility), <code>SAR</code> (Specific Absorption Rate, RF exposure safety), <code>OTC</code> (Over-the-Counter), <code>OSPL90</code> (maximum Output Sound Pressure Level at $90\ \mathrm{dB\ SPL}$ input), and <code>dB SPL</code> (Sound Pressure Level referenced to $20\ \mu\mathrm{Pa}$). <strong>Watch out for <code>AEC-Q100</code></strong>: here <code>AEC</code> stands for the <strong>Automotive Electronics Council</strong>—a wide-temperature reliability qualification standard for automotive integrated circuits—completely unrelated to Acoustic Echo Cancellation (AEC).</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Product Form Factor / Typical Array &amp; Bus)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Product Form Factor</th>
@@ -837,7 +841,7 @@ $$</p>
 </ul>
 <span id="sec-u-8198d86843" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6de609d520">Scenario Condition Shifts and Smart Automotive Cabin Hard Boundaries</h3>
 <p>With hardware budgets established, the table below uses four representative acoustic scenarios to illustrate how pipelines adapt as field constraints change:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Scenario / Condition Shift)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Scenario</th>
@@ -886,7 +890,7 @@ $$</p>
 <p><strong>Headrest zone isolation LCR and the ICC $\lt 15\ \mathrm{ms}$ comb-filter constraint</strong>: Multi-zone cabins use near-field headrest differential arrays so occupants can wake the system independently. Let $P_{z\leftarrow z}$ be zone $z$'s output speech power when its own occupant speaks, and $P_{z\leftarrow q}$ be crosstalk leaked from adjacent seat $q\ (q\ne z)$ at equal vocal effort. In ICC mode, rear ears receive both front airborne direct sound and rear-speaker reinforcement delayed by $\Delta_{\mathrm{Rx}} > 0$ with illustrative relative pressure ratio $0\lt g\lt 1$ at the ear. Factoring out direct-wave phase, the Local-to-Crosstalk Ratio (LCR) and normalized two-path power transfer function $|H_{\mathrm{ICC}}(f)|^2$ are:</p>
 </li>
 </ul>
-<p>$$
+<p id="eq-11-2" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{LCR}_{z,q} &= 10\log_{10}\!\left(
   \frac{P_{z\leftarrow z}}{P_{z\leftarrow q}}\right), \\
@@ -898,14 +902,14 @@ f_m &= \frac{2m + 1}{2\Delta_{\mathrm{Rx}}},
 \end{aligned}\tag{11-2}
 $$</p>
 <p>Equation (11-2) captures three cabin boundaries. First, for $\mathrm{LCR}_{z,q}$: a headrest sits $15\text{–}25\ \mathrm{cm}$ from its occupant versus $70\text{–}100\ \mathrm{cm}$ from the adjacent occupant with head-shadow occlusion, giving $10\text{–}15\ \mathrm{dB}$ of raw isolation from spherical spreading and two-mic delay-and-sum alone.</p>
-<p>Adding a synchronous A²B reference from the adjacent headrest for cross-zone cancellation (avoiding narrow $4\ \mathrm{cm}$ single-headrest hard nulls that hurt WNG) together with zone power-ratio double-talk freeze lifts system $\mathrm{LCR}_{z,q}$ to $25\text{–}36\ \mathrm{dB}$ robustly (full comparison in <a href="#e11-21">E11-21</a>).</p>
+<p>A synchronized A²B reference from an adjacent headrest lets designers test cross-zone cancellation and double-talk freeze. <a href="#e11-21">E11-21</a> computes isolation and WNG for a single frequency and a simplified propagation model. Vehicle acceptance also needs tests with simultaneous speech, cabin scattering, reference leakage, and module transitions.</p>
 <p>Second, in the lower two lines, destructive interference at $\cos(2\pi f\Delta_{\mathrm{Rx}})=-1$ carves comb-filter notches $f_m$ spaced by $\Delta f = 1/\Delta_{\mathrm{Rx}}$. At excess delay $22\text{–}25\ \mathrm{ms}$, notches occur every $40\text{–}45\ \mathrm{Hz}$ ($68\text{–}78$ notches across $300\text{–}3400\ \mathrm{Hz}$), with depth set by $g$ (e.g., $\approx 19\ \mathrm{dB}$ peak-to-notch ripple at $g=0.8$ in <a href="#e11-22">E11-22</a>).</p>
 <p>Therefore <strong>ITU-T P.1150 mandates excess reinforcement delay $\Delta_{\mathrm{Rx}} \lt  15\ \mathrm{ms}$</strong> at the listener. Candidate comparisons must account for propagation, capture, DSP, and playback delays together.</p>
 <p>Third, rear loudspeaker sound couples back to front microphones in a closed acoustic loop with open-loop transfer function $L(z)$. Unity gain in phase gives $1-L(z)=0$, placing a critical mode on the unit circle; full stability requires checking closed-loop poles or the Nyquist locus. Under a $15\text{–}16\ \mathrm{ms}$ pure-delay model, phase wraps every $62\text{–}67\ \mathrm{Hz}$, yielding dozens of in-phase speech frequencies; for stable electronics and acoustic return, reserving a broadband Gain Margin (GM) $\mathrm{GM}_{\min}\ge 6\ \mathrm{dB}$ bounds maximum electronic reinforcement gain (distinct from the residual-echo/background test in P.1150 Annex D; worked out in <a href="#e11-22">E11-22</a>).</p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-11-5">11.5 Writing Candidate Designs as Verifiable Specifications</h2>
 <h3 id="sec-11-5-1">11.5.1 Write Specifications and Evidence Protocols First</h3>
 <p>Selection debates cannot stop at verbal adjectives; to compare candidate designs fairly, a specification must lock down nine categories item by item:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Category / Required Specification Content)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Category</th>
@@ -984,7 +988,7 @@ $$</p>
 </code></pre>
 <h3 id="sec-11-5-2">11.5.2 Complete Decision Walkthrough: Continuous Transcription of Unenrolled Participants</h3>
 <p>Let us turn §§11.1–11.2 into a hard-constraint screening table. Suppose a conference room hosts 2–6 un-enrolled talkers walking in and out freely, with at most two speaking simultaneously; the front end must stream complete content to ASR with measurable end-to-end latency budgeted for hardware testing:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Condition or Evidence / Single-Stream Mask Beamformer)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Condition or Evidence</th>
@@ -1042,8 +1046,8 @@ $$</p>
 <p>When auditing quantitative limits, state first whether each redline bounds a deterministic worst-case ceiling or a random quantile / tail probability. "No single frame exceeds the hop period" is deterministic, whereas "heavy-load end-to-end latency p99 $\le 150\ \mathrm{ms}$" is probabilistic: quoting the sample maximum of 20 runs or an average $\mathrm{RTF} \lt  1$ misses long-tail timeouts.</p>
 <p>Freeze timing endpoints and statistical denominators upfront. Treating each triggered request as one trial, any request failing to return valid output before cutoff (timeout or hang) takes latency $+\infty$ and stays in the denominator; computing p99 over returned requests only (see <a href="#e11-04">E11-04</a>) rewards unreliable systems with artificially low latencies.</p>
 <p>By the inverse cumulative distribution function (CDF), population $\mathrm{p99} \le 150\ \mathrm{ms}$ is equivalent to single-request violation probability $p = P(L > 150\ \mathrm{ms}) \le 1\%$. If test instrumentation drops a log file, flag it separately as missing instrumentation and re-run rather than conflating it with algorithm failure.</p>
-<p>When finite-sample testing or error analysis gives a credible/confidence interval $[\ell, u]$ ($\ell \le u$), never test only the midpoint against a threshold; apply the <strong>three-state hard-constraint decision rule</strong>. Both the upper-bound rule ($v \le b$, e.g., latency, power, violation rate) and its lower-bound mirror ($v \ge a$, e.g., WNG, LCR, $\mathrm{TCL}_w$, <code>3QUEST</code> MOS) read:</p>
-<p>$$
+<p>Use the endpoints $[\ell,u]$ for the three-state decision. A deterministic bound covers the value under its stated physical assumptions. A confidence interval obtained from finite tests carries the coverage guarantee of its prespecified procedure. Apply the rules below to upper limits $v\le b$ such as latency and lower limits $v\ge a$ such as WNG, LCR, $\mathrm{TCL}_w$, and <code>3QUEST</code> MOS:</p>
+<p id="eq-11-3" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{V}_{\le}([\ell, u], b) &= \begin{cases}
 \text{pass}, & u \le b, \\
@@ -1060,7 +1064,7 @@ $$</p>
 <p>The logic of Eq. (11-3) is symmetric: for $v \le b$, pass only when the worst upper endpoint $u \le b$ and fail immediately when $\ell > b$; for $v \ge a$, pass only when the worst lower endpoint $\ell \ge a$ and fail when $u \lt  a$. Any interval straddling the threshold—or any unmeasured metric on target hardware (see <a href="#e11-14">E11-14</a>, <a href="#e11-20">E11-20</a>, and <a href="#e11-22">E11-22</a>)—resolves honestly to <code>undetermined</code>.</p>
 <p>Across $M$ simultaneous hard constraints, a single <code>fail</code> eliminates the candidate, all $M$ must <code>pass</code> to qualify, and all other cases stay <code>undetermined</code>. Likewise, asserting deterministic dominance between interval-uncertain candidates A and B requires every worst-case bound of A to be at least as good as B's best-case bound (see <a href="#e11-14">E11-14</a>).</p>
 <p>How do we compute an upper confidence bound $u$ on an unknown violation rate $p \in [0, 1]$ from $k$ failures in $n$ i.i.d. sessions? Use the two-row selector table below first, then follow the progression from exact $k=0$ to exact general $k$ (Clopper–Pearson) to closed-form Wilson approximation:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Use Case / Recommended Bound)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Use Case</th>
@@ -1083,7 +1087,7 @@ $$</p>
 </table></div>
 <p><strong>Step 1: Exact binomial upper bound for zero failures ($k=0$).</strong> Intuitively, "0 failures in 20 trials" does not prove risk below $1\%$—even if true risk is $10\%$, passing 20 times in a row happens with probability $0.9^{20} \approx 12.2\%$.</p>
 <p>Formally, $n$ independent sessions succeed with probability $(1 - p)^n$. Setting the probability of lucky zero failures at true risk $p_{\mathrm{U}}$ equal to significance level $\alpha$ ($\alpha = 0.05$ for one-sided $95\%$) gives $(1 - p_{\mathrm{U}})^n = \alpha$, so $p_{\mathrm{U}} = 1 - \alpha^{1/n}$. Imposing $p_{\mathrm{U}} \le p_0$ yields $\alpha^{1/n} \ge 1 - p_0$; taking logarithms and dividing by $\ln(1 - p_0) \lt  0$ reverses the inequality:</p>
-<p>$$
+<p id="eq-11-4" class="equation-anchor">$$
 \begin{aligned}
 p_{\mathrm{U}} &= 1 - \alpha^{1/n}, \\
 p_{\mathrm{U}} \le p_0 &\Longleftrightarrow
@@ -1092,7 +1096,7 @@ p_{\mathrm{U}} \le p_0 &\Longleftrightarrow
 $$</p>
 <p>Limit check: $p_{\mathrm{U}}$ is dimensionless and decays smoothly to $0$ as $n \to \infty$. At $n = 20, \alpha = 0.05$, Eq. (11-4) gives $p_{\mathrm{U}} \approx 13.91\%$; certifying $p_0 = 1\%$ requires pre-committing to at least $n \ge \lceil \ln 0.05 / \ln 0.99 \rceil = 299$ zero-failure sessions (see <a href="#e11-08">E11-08</a>).</p>
 <p><strong>Step 2: Exact Clopper–Pearson upper bound for general failure counts ($k \ge 0$).</strong> Stress testing often produces $k = 1, 2, \dots$ sporadic timeouts. Generalizing "0 failures" to "at most $k$ failures" sets the binomial lower-tail sum equal to $\alpha$ for $0 \le k \lt  n$ (and $p_{\mathrm{U,CP}} = 1$ when $k = n$):</p>
-<p>$$
+<p id="eq-11-5" class="equation-anchor">$$
 \begin{aligned}
 \sum_{i=0}^{k}\binom{n}{i}p_{\mathrm{U,CP}}^i(1 - p_{\mathrm{U,CP}})^{n-i}
   &= 1 - I_{p_{\mathrm{U,CP}}}(k + 1,\, n - k) = \alpha, \\
@@ -1122,7 +1126,7 @@ $$</p>
 \end{aligned}
 $$</p>
 <p>Taking the larger quadratic root $\bigl[(2\hat{p} + z^2/n) + \sqrt{\Delta}\bigr] / \bigl[2(1 + z^2/n)\bigr]$, dividing numerator and denominator by $2$, and writing $s_z$ for the radical half-width yields the <strong>Wilson score upper bound</strong> valid for all $0 \le k \le n$:</p>
-<p>$$
+<p id="eq-11-6" class="equation-anchor">$$
 \begin{aligned}
 s_z &= z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}
   + \frac{z^2}{4n^2}}, \\
@@ -1134,7 +1138,7 @@ $$</p>
 <p><strong>Boundary condition</strong>: Wilson coverage is only asymptotic—for $n = 1, p = 0.75$, the nominal $95\%$ one-sided Wilson bound covers with probability just $0.75$, and Bonferroni cannot cure individual under-coverage. Likewise, correlated adjacent short-time Fourier transform (STFT) frames share CPU cache and thermal state and must never be treated as $n$ independent sessions in Eqs. (11-4)–(11-6).</p>
 <h3 id="sec-11-5-4">11.5.4 Even Among Qualified Candidates, There May Be No Unique Best Choice</h3>
 <p>Once hard constraints are satisfied, surviving designs trade off recognition error rate, latency, power, and BOM cost across $M$ "lower-is-better" metrics $f_1(x), \dots, f_M(x)$. Candidate A <strong>dominates</strong> candidate C when both inequalities hold (<a href="https://ntrs.nasa.gov/api/citations/20170007991/downloads/20170007991.pdf">standard multi-objective definition, p. 7 Eq. (3)</a>):</p>
-<p>$$
+<p id="eq-11-7" class="equation-anchor">$$
 \begin{aligned}
 f_j(A) &\le f_j(C), \qquad \forall\, j \in \{1, \dots, M\}, \\
 f_k(A) &\lt  f_k(C), \qquad \exists\, k \in \{1, \dots, M\}.
@@ -1142,7 +1146,7 @@ f_k(A) &\lt  f_k(C), \qquad \exists\, k \in \{1, \dots, M\}.
 $$</p>
 <p>Equation (11-7) means A is no worse than C on every metric and strictly better on at least one, so pruning C loses nothing. Retaining all non-dominated qualified designs yields the <strong>Pareto frontier</strong>; designs on the frontier trade off strengths against each other with no preference-free "#1."</p>
 <p>When a review must collapse metrics into one scalar score, never add quantities with incompatible units or tune weights after seeing results; pre-declare positive scales $s_j > 0$ and non-negative weights $w_j \ge 0$ ($\sum_{j=1}^M w_j = 1$). For $\operatorname{WER}(x)$ and latency $L(x)$, the dimensionless linearly weighted cost is:</p>
-<p>$$
+<p id="eq-11-8" class="equation-anchor">$$
 \begin{aligned}
 J_{\vec w}(x) &= \sum_{j=1}^{M} w_j \frac{f_j(x)}{s_j}, \\
 J_w(x) &= w\,\frac{\operatorname{WER}(x)}{s_{\mathrm{WER}}}
@@ -1152,7 +1156,7 @@ $$</p>
 <p><strong>Supporting faces of linear costs and the weighted Chebyshev criterion.</strong> In normalized coordinates $(u,v)=(\mathrm{WER}/s_{\mathrm{WER}},L/s_L)$, the iso-cost line $wu+(1-w)v=c$ slopes downward for $0\lt w\lt 1$, is horizontal at $w=0$, and vertical at $w=1$. At the minimum cost it supports the convex hull of the candidates. Suppose the available designs are $(0,1)$, $(1/2,1/2)$, and $(1,0)$. With $w=1/2$ all three cost $1/2$, so the candidate in the middle of the edge also attains the minimum. A nondominated candidate that lies on no such supporting line cannot minimize any of these weighted costs. See <a href="18_appendix-advanced-math.html#sec-18-4-2">Appendix C, §18.4.2</a>.</p>
 <p>Check a minimal three-point toy example: $A = (0, 1)$, $B = (3/5, 3/5)$, and $C = (1, 0)$ are mutually non-dominated. Plugging into Eq. (11-8) yields $J_w(A) = 1 - w$, $J_w(B) = 3/5$, and $J_w(C) = w$. For $B$ to minimize $J_w$ (even with ties), both $3/5 \le 1 - w$ ($w \le 2/5$) and $3/5 \le w$ ($w \ge 3/5$) must hold—an empty intersection, so no linear weight $w \in [0, 1]$ can select $B$.</p>
 <p>Balanced solutions inside non-convex dents can be reached via an $\varepsilon$-constraint (e.g., minimize Metric 1 subject to Metric 2 $\le 3/5$) or via <strong>Weighted Chebyshev minimax scalarization</strong>. Fixing an ideal reference point $\vec z^\star$ (each component $\le \min_{x\in\mathcal F} f_j(x)$), positive scales $s_j > 0$, and positive weights $w_j > 0$, the Weighted Chebyshev objective and optimal choice are:</p>
-<p>$$
+<p id="eq-11-9" class="equation-anchor">$$
 \begin{aligned}
 J_{\mathrm{Cheb}}(x;\, \vec w, \vec z^\star)
   &= \max_{1 \le j \le M} w_j\,\frac{f_j(x) - z_j^\star}{s_j}, \\
@@ -1167,17 +1171,17 @@ $$</p>
 <li>$J_{\mathrm{Cheb}}(C) = \max\{1/2,\, 0\} = 1/2$.</li>
 </ul>
 <p>Weighted Chebyshev uniquely selects the balanced non-convex point $B$.</p>
-<p><img alt="Figure 41: Check hard constraints first, then compare non-dominated candidates" src="../figures_en/fig41_selection_pareto.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig41_selection_pareto.png"><img alt="Figure 41: Check hard constraints first, then compare non-dominated candidates" src="../figures_en/fig41_selection_pareto.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p><em>Figure 41: Multi-objective selection across hard redlines, a supporting line for discrete candidates, and a non-convex Chebyshev dent. (a) Four discrete candidates in Exercise <a href="#e11-10">E11-10</a>: latency $L$ (ms) vs. WER (%), power in parentheses, $150\ \mathrm{ms}$ redline, and orange dash-dot Eq. (11-8) supporting line at $w=4/7$; (b) non-convex dent $A(0,1)$, $B(3/5,3/5)$, $C(1,0)$: red dashed linear chord skipping $B$ vs. dark-green L-shaped Eq. (11-9) Chebyshev contour expanding from $\vec z^\star(0,0)$ directly onto $B$.</em></p>
 <p>Both halves of Figure 41 map directly onto the algebra above:</p>
 <ul>
 <li><strong>Figure 41(a) Feasible candidates and their supporting line</strong>: The vertical dashed $150\ \mathrm{ms}$ redline eliminates red cross D ($160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$). Inside the feasible zone, green circle C ($90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$) is dominated by blue square A ($80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$) under Eq. (11-7). Surviving blue squares A and B ($100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$) are the only nondominated feasible designs. The connecting segment is a convex-hull edge; the exercise offers no intermediate design. The orange dash-dot line supports both A and B ($w = 4/7$ in Eq. (11-8)): $w \lt  4/7$ hits A first, while $w > 4/7$ hits B first (see <a href="#e11-10">E11-10</a>).</li>
 <li><strong>Figure 41(b) Non-convex dent and Chebyshev L-contour</strong>: In normalized coordinates around ideal point $\vec z^\star = (0,0)$ (black star), the red dashed linear chord from $A(0,1)$ to $C(1,0)$ skips right past green diamond $B(3/5, 3/5)$. The dark-green right-angle L-contour of Eq. (11-9) (enclosing shaded square $[0, 0.6]\times[0, 0.6]$) expands from the origin and touches $B$ first.</li>
 </ul>
-<p><strong>Boundary condition</strong>: Like linear weights, scales $s_j$, weights $w_j$, and ideal point $\vec z^\star$ must be frozen before unblinding scores; if weakly dominated candidates tie on a flat edge of the L-contour, add a tiny linear augmentation $\rho\sum_j w_j(f_j - z_j^\star)/s_j$ (e.g., $\rho = 10^{-3}$) to break ties.</p>
+<p><strong>Boundary condition.</strong> As with linear weighting, fix the scales $s_j$, weights $w_j$, and ideal point $\vec z^\star$ before unblinding scores. If candidates tie on a flat edge of the L-shaped contour, first find the candidates with the minimum Chebyshev cost. Then minimize $\sum_j w_j(f_j-z_j^\star)/s_j$ among those candidates.</p>
 <h3 id="sec-11-5-5">11.5.5 Freeze Scenario Composition and Check Inter-Module Interactions</h3>
 <p>Compare systems on the same sessions, reference transcripts, tokenization and scoring protocol. The table deliberately violates the common-session requirement: A and B see different proportions of quiet and noisy words. The aggregate ranking can then reverse even if one candidate wins within every scenario (Simpson’s paradox).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Candidate &amp; Scenario / Reference Words)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate &amp; Scenario</th>
@@ -1207,22 +1211,24 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Candidate B beats A by $2$ percentage points in <em>both</em> quiet and noisy scenes, yet B's pooled WER jumps to $26\%$ because $90\%$ of its words came from the noisy scene. With the same 90% quiet and 10% noisy word mix, A scores 12% and B scores 10%. That common test mix preserves their ordering here but still gives different scores from a deployment with equal proportions. Across $J$ disjoint scenarios with per-scenario score $e_j(x)$ and pre-frozen deployment weights $\omega_j$, the stratified weighted metric is:</p>
-<p>$$
+<p>Candidate B beats A by $2$ percentage points in both quiet and noisy scenes. Because $90\%$ of B's reference words came from the noisy scene, the pooled WERs are $12\%$ for A and $26\%$ for B. With the same $90\%$ quiet and $10\%$ noisy word mix, A scores $12\%$ and B scores $10\%$. Let $e_j(x)$ be candidate $x$'s score in scenario $j$, with $J$ disjoint scenarios and common weights $\omega_j$ agreed before scoring. The stratified weighted metric is</p>
+<p id="eq-11-10" class="equation-anchor">$$
 \begin{aligned}
 e_{\mathrm{mix}}(x) &= \sum_{j=1}^{J} \omega_j e_j(x), \\
 \omega_j &\ge 0, \qquad \sum_{j=1}^{J} \omega_j = 1.
 \end{aligned}\tag{11-10}
 $$</p>
-<p>Fixing $\omega_1 = \omega_2 = 0.5$ in Eq. (11-10) restores B's true lead ($18\%$ vs. $20\%$). Three statistical rules govern the full evaluation:</p>
+<p>For pooled WER, $\omega_j$ is the share of reference words from that scenario in the target distribution. Giving every scenario the same weight produces a scenario macro-average, which in the last column is $18\%$ for B and $20\%$ for A. For example, take one session per scenario, with $10$ and $100$ reference words and WERs of $10\%$ and $30\%$, respectively. The scenario macro-average is $20\%$, while the pooled WER is $(1+30)/(10+100)\approx 28.18\%$.</p>
+<p>To give each session equal weight, compute the individual session WERs, average them within each scenario, and weight the scenario means by the share of sessions. Report the scenario scoring method as well as the aggregation weights. See <a href="#e11-03">E11-03</a> and <a href="#e11-18">E11-18</a>.</p>
+<p>Three statistical rules govern the full evaluation:</p>
 <ol>
 <li><strong>Deterministic envelopes for missing scores on bounded scales</strong>: When failed clips produce no score, only metrics with strict physical bounds $[a, b]$ (such as 1–5 Mean Opinion Score, MOS) admit a deterministic full-set mean envelope $\bar z_{\min} = [S + (N - m)a]/N$, $\bar z_{\max} = [S + (N - m)b]/N$ by substituting $a$ and $b$ for the $N - m$ missing items. For 8 scored items averaging $3.8$ ($S = 30.4$) out of 10 on $[1, 5]$, the envelope $[3.24, 4.04]$ overlaps a $3.6$ rival—an algebraic worst-case bound, not a confidence interval.</li>
 <li><strong>Bonferroni splitting for joint multi-scenario coverage</strong>: To guarantee $J$ scenarios meet their bounds <em>simultaneously</em> at level $1-\alpha$, split one-sided tail budget to $\alpha_j = \alpha / J$ upfront using exact binomial bounds (see <a href="#e11-11">E11-11</a>).</li>
 <li><strong>Freeze development tuning and run blind test once</strong>: Lock all hyperparameters and module toggles on the dev set before running the blind test once; repeatedly tuning against test scores invalidates both exact coverage in Eqs. (11-4)–(11-5) and nominal Wilson coverage in Eq. (11-6).</li>
 </ol>
 <h3 id="sec-11-5-6">11.5.6 Comparing Candidates Under Unknown Deployment Composition</h3>
-<p>Equation (11-10) assumes exact post-launch scenario weights $\vec\omega = (\omega_1, \dots, \omega_J)^\top$. Before launch, teams often know only a plausible composition range $\mathcal{W}$ (e.g., quiet single-talker share $q \in [q_-, q_+] = [0.25, 0.75]$) or require acceptable error in <em>every</em> scenario. Rather than treating the midpoint as exact, distinguish <strong>interval worst-composition risk</strong> $R(x)$ from <strong>full-simplex scenario minimax</strong> $S(x)$:</p>
-<p>$$
+<p>Equation (11-10) uses a fixed set of scenario weights $\vec\omega = (\omega_1, \dots, \omega_J)^\top$. When those weights describe deployment, specify whether the composition counts reference words, sessions, or another unit. Before launch, a team might know only a plausible range $\mathcal{W}$, such as a reference-word share of $q \in [q_-, q_+] = [0.25, 0.75]$ for quiet single-talker sessions. A team might also require acceptable error in every scenario. These goals lead to <strong>worst-case risk over the composition range</strong> $R(x)$ and <strong>scenario minimax over the full simplex</strong> $S(x)$, respectively.</p>
+<p id="eq-11-11" class="equation-anchor">$$
 \begin{aligned}
 R(x) &= \max_{\vec\omega \in \mathcal{W}}
   \sum_{j=1}^{J} \omega_j e_j(x) \\
@@ -1234,7 +1240,7 @@ $$</p>
 <p>For $J = 2$ with $\omega_1 = q \in [q_-, q_+]$, $J(x; q) = q e_1(x) + (1-q)e_2(x)$ is linear in $q$, so its maximum over $[q_-, q_+]$ occurs at endpoint $q_-$ or $q_+$.</p>
 <p>In the second line, $S(x)$ widens $\mathcal{W}$ to the full simplex ($q \in [0, 1]$ for $J=2$), guarding against candidates that excel on easy scenes by sacrificing hard ones.</p>
 <p>Figure 59 places the 3-tap vs. 9-tap FIR pair from Figure 42 into two scenes—<strong>Single-Tone Scenario S</strong> ($500\ \mathrm{Hz}$) and <strong>Dual-Tone Scenario D</strong> ($500/1500\ \mathrm{Hz}$, both with a $3500\ \mathrm{Hz}$ interferer)—illustrating how Eqs. (11-10) and (11-11) flip rankings as composition changes (full derivation, 16-bit PCM table, aggregation traps, and eight listening WAVs appear in <a href="#e11-18">E11-18</a>).</p>
-<p><img alt="Figure 59: Selecting between identical FIR filters across varying target spectra and scenario compositions" src="../figures_en/fig59_selection_scenarios.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig59_selection_scenarios.png"><img alt="Figure 59: Selecting between identical FIR filters across varying target spectra and scenario compositions" src="../figures_en/fig59_selection_scenarios.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p><em>Figure 59: 16-bit PCM evaluation and cross-scenario selection for the 3-tap vs. 9-tap FIR pair across Single-Tone (S) and Dual-Tone (D) scenes. (a) Log-scale aligned linear NMSE per scene (white diamonds mark analytical theory); (b) Eq. (11-10) weighted cost vs. single-tone weight $q$ and Eq. (11-11) worst-case endpoint comparison across uncertainty band $[0.25, 0.75]$ (gray shading).</em></p>
 <p>Reading both panels of Figure 59 makes the cross-scenario trade-off immediate:</p>
 <ul>
@@ -1252,7 +1258,7 @@ $$</p>
 <p>Finally, we connect array physics back to device sign-off. Comparing candidate beamformers requires fixing the true scene noise covariance $\mathbf{R}_{nn}$, reference sensor, and allowable pointing error, then auditing residual output noise, target complex-response distortion, and WNG together. Unloaded MVDR achieves the lowest nominal point-interferer power on paper, yet at high Signal-to-Noise Ratio (SNR) under non-collinear steering mismatch it can inflate weight norm and self-cancel target speech (exact thresholds depend on array geometry and scene covariance).</p>
 <p>Keep three distinct spatial noise models separate as well: WNG evaluates spatially white sensor self-noise $\mathbf{I}$, standard spherical isotropic DI evaluates a 3D diffuse field $\mathbf{\Gamma}$, and the real scene may combine a directional interferer with sensor self-noise in $\mathbf{R}_{nn}$—diffuse DI cannot substitute for actual output noise in a directional scene.</p>
 <p>Figure 74 compares fixed DS against diagonally loaded MVDR ($\alpha_{\mathrm{dl}} = 0, 0.1, 1$) on a 3-mic ULA ($d = 4\ \mathrm{cm}$, $1\ \mathrm{kHz}$, nominal $0^\circ$, true target $5^\circ$, interferer $20^\circ$) under three hard gates: $\mathrm{WNG} \ge 0\ \mathrm{dB}$, target error $\varepsilon_H = |\vec w^H\vec a_5 - 1| \le 0.03$, and end-to-end device latency $\le 150\ \mathrm{ms}$ (full closed-form derivation and wideband causal FIR audit appear in <a href="#e11-20">E11-20</a>).</p>
-<p><img alt="Figure 74: Evaluating physical gains, acoustic hard constraints, and device evidence separately" src="../figures_en/fig74_selection_evidence.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig74_selection_evidence.png"><img alt="Figure 74: Evaluating physical gains, acoustic hard constraints, and device evidence separately" src="../figures_en/fig74_selection_evidence.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p><em>Figure 74: Narrowband acoustic hard-gate screening and diffuse-field DI comparison across four beamformers under true covariance $\mathbf{R}_{nn}$ and $5^\circ$ pointing mismatch. (a) Output noise power (blue bars) vs. total NMSE including $5^\circ$ mismatch (black diamonds); (b) complex target error $|\vec w^H\vec a_{\mathrm{true}} - 1|$ against ceiling $0.03$; (c) White Noise Gain WNG against floor $0\ \mathrm{dB}$; (d) separate-model diffuse DI with Pass/Fail acoustic gate badges.</em></p>
 <p>Reading all four panels alongside the summary table below shows why minimum noise does not guarantee acceptance:</p>
 <ul>
@@ -1260,7 +1266,7 @@ $$</p>
 <li><strong>Figures 74(b) &amp; (c) Dual acoustic hard gates</strong>: Dashed lines mark $\varepsilon_H \le 0.03$ and $\mathrm{WNG} \ge 0\ \mathrm{dB}$. Both $\alpha_{\mathrm{dl}}=0$ ($0.234$, $-8.43\ \mathrm{dB}$) and $\alpha_{\mathrm{dl}}=0.1$ ($0.134$, $-3.96\ \mathrm{dB}$) fail in red, leaving only green DS ($0.001$, $+4.77\ \mathrm{dB}$) and $\alpha_{\mathrm{dl}}=1$ ($0.028$, $+3.73\ \mathrm{dB}$).</li>
 <li><strong>Figure 74(d) Diffuse DI and device sign-off</strong>: Bars isolate diffuse-field DI ($\mathbf{\Gamma}$) from Panel (a)'s true-field noise, badge acoustic Pass/Fail status above each candidate, and note beside $\alpha_{\mathrm{dl}}=1$ that its lower NMSE still awaits hardware latency verification.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Candidate / WNG (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1309,7 +1315,7 @@ $$</p>
 <p>Between the two narrowband acoustic passes $\{\mathrm{DS},\,\mathrm{MVDR}(\alpha_{\mathrm{dl}}=1)\}$, $\alpha_{\mathrm{dl}} = 1$ achieves lower total NMSE and moves first to wideband causal FIR verification (see <a href="#e11-20-wideband">E11-20</a>; for dead-channel subarray recomputation see Chapter 10 <a href="10_engineering-practice.html#e10-26">E10-26</a>). Under Eq. (11-3), both remain <code>undetermined</code> at the device level until end-to-end latency is measured on target hardware.</p>
 <h3 id="sec-11-5-9">11.5.9 Tiered Lab-to-Field Acceptance and OTA Regression Gates</h3>
 <p>Embed these statistical tools into R&amp;D and production via four progressive gates—from controlled unit benches to Over-the-Air (OTA) golden-unit regression—so low-cost simulations never substitute for production sign-off:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Acceptance Stage / Core Test Dimensions &amp; Coverage Matrix)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Acceptance Stage</th>
@@ -1348,7 +1354,7 @@ $$</p>
 <p>Operating this four-tier gate requires strict permission isolation between the development tuning set and the release blind regression set, while periodically auditing the Golden Unit's own microphone sensitivity and acoustic-seal aging drift so baseline reference shift never fabricates false algorithmic regressions or inflated passes.</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-11-6">11.6 Exercises</h2>
 <p>The 22 exercises below preserve their canonical IDs in order and are indexed into two study tiers for flexible practice. Exercises <code>E11-10</code>–<code>E11-22</code> share <code>.venv/bin/python -m codes.chapters.ch11.chapter11_experiments</code>, while <code>E11-01</code>–<code>E11-09</code> invoke the cross-chapter scripts noted in each problem; work out intermediate steps by hand before verifying with code.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Exercise Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise Tier</th>
@@ -1439,7 +1445,7 @@ $$</p>
 </li>
 <li>
 <p><strong>Exact paired Sign Test</strong>: Per-session error differences $e_A - e_B$ are $[2, -1, 6, 0, 3, 1]$, where positive signs indicate fewer errors for B, yielding <strong>4 wins, 1 loss, and 1 tie</strong>. Following the <a href="https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/signtest.htm">NIST Sign Test specification</a>, tied sessions remain in the full log while exiting the directional binomial count; with $n$ non-tied sessions and $w$ wins for B, the one-sided upper-tail $p$-value of observing at least $w$ wins under the null hypothesis is:</p>
-<p>$$
+<p id="eq-11-12" class="equation-anchor">$$
     p_{\mathrm{sign}} = \sum_{k=w}^{n} \binom{n}{k} 2^{-n}. \tag{11-12}
     $$</p>
 <p>Substituting $n = 5$ and $w = 4$, out of $2^5 = 32$ equiprobable sign patterns there are $\binom{5}{4} = 5$ patterns with 4 wins and $\binom{5}{5} = 1$ with all 5 wins, giving $p_{\mathrm{sign}} = (5 + 1)/32 = 0.1875 > 0.05$ by Eq. (11-12). Although B cut 11 cumulative word errors, 5 non-tied sessions cannot rule out chance fluctuation at the $0.05$ level; because the sign test ignores win magnitude, reports should present pooled reductions and paired significance side by side.</p>
@@ -1449,7 +1455,7 @@ $$</p>
 <p><a id="e11-10"></a></p>
 <span id="sec-u-298a222629" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-22de9fa429">E11-10: After Hard Constraints, Which Candidate Is Better?</h3>
 <p>Latency, WER, and total device power for four candidates are tabulated below. Hard specification limits require latency $L \le 150\ \mathrm{ms}$ and power $P \le 1\ \mathrm{W}$. Identify the feasible Pareto frontier via §11.5.4 Eq. (11-7), then apply Eq. (11-8) with reference scales $s_{\mathrm{WER}} = 0.20$ and $s_L = 150\ \mathrm{ms}$ to find the break-even preference weight and winners at $w = 0.5$ and $w = 0.8$.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Candidate / Latency (ms))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1501,7 +1507,7 @@ $$</p>
 <span id="sec-u-88ccced27e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-48b1bf569b">E11-11: Passing Three Scenarios Individually Versus Claiming All Three Simultaneously</h3>
 <p>Three pre-specified test scenarios each execute $n_j = 100$ independent session trials with zero observed violations (each scenario obeys an i.i.d. binomial model internally, while true violation rates may differ across scenarios). First compute the single-scenario upper bound at $\alpha_j = 0.05$ and worst-case joint coverage; then design one-sided upper bounds guaranteeing <strong>simultaneous three-scenario coverage of at least $95\%$</strong>, and find the minimum zero-failure sample size per scenario required to push all three simultaneous upper bounds below $1\%$.</p>
 <p><strong>Key Answer Points</strong>: Let event $A_j$ denote that scenario $j$'s upper confidence bound covers its true violation rate, with individual miscoverage probability $P(A_j^{\mathrm{c}}) \le \alpha_j$. Regardless of inter-scenario independence, Boole's union bound (<a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc473.htm">NIST Bonferroni Multiple-Comparison Inequality</a>) guarantees:</p>
-<p>$$
+<p id="eq-11-13" class="equation-anchor">$$
 \begin{aligned}
 P\!\left(\bigcap_{j=1}^{J} A_j\right)
 &= 1 - P\!\left(\bigcup_{j=1}^{J} A_j^{\mathrm{c}}\right) \\
@@ -1510,7 +1516,7 @@ P\!\left(\bigcap_{j=1}^{J} A_j\right)
 \end{aligned}\tag{11-13}
 $$</p>
 <p>Applying §11.5.3 Eq. (11-4) to each of the three scenarios at $\alpha_j = 0.05$ gives per-scenario upper bounds $1 - 0.05^{1/100} \approx 2.9513\%$, yet Eq. (11-13) guarantees simultaneous three-scenario coverage of only $1 - 3\times 0.05 = 85\%$. Splitting total tail budget $\alpha$ equally across $J$ scenarios upfront and combining Eqs. (11-4) and (11-13) yields:</p>
-<p>$$
+<p id="eq-11-14" class="equation-anchor">$$
 \begin{aligned}
 \alpha_j &= \frac{\alpha}{J}, \\
 p_{\mathrm{U},j} &= 1 - \left(\frac{\alpha}{J}\right)^{1/n_j}.
@@ -1518,7 +1524,7 @@ p_{\mathrm{U},j} &= 1 - \left(\frac{\alpha}{J}\right)^{1/n_j}.
 $$</p>
 <p>At $J = 3$, $\alpha = 0.05$, and $n_j = 100$, each simultaneous upper bound widens to $1 - (0.05/3)^{1/100} \approx 4.0117\%$. Requiring all three simultaneous bounds not to exceed $1\%$ sets $1 - (0.05/3)^{1/n_j} \le 0.01$, giving $n_j \ge \ln(0.05/3)/\ln(0.99) \approx 407.38$, which rounds up to <strong>408</strong> zero-failure trials per scenario ($407$ gives $1.00094\% > 1\%$; $408$ gives $0.99850\% \le 1\%$).</p>
 <p><strong>End-to-end joint acceptance check (keeping undelivered timeouts in the denominator)</strong>: Suppose each session triggers 1 planned response, where returning past $150\ \mathrm{ms}$ or failing to deliver valid audio before the observation cutoff counts as a violation (exact $150\ \mathrm{ms}$ counts as on time), and hard specifications cap true violation rate at $1\%$ in <em>both</em> "nominal" and "playback heavy-load stress" scenarios. Test logs for Candidates A and B are:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Candidate &amp; Scenario / Planned)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate &amp; Scenario</th>
@@ -1574,7 +1580,7 @@ $$</p>
 <span id="sec-u-708a9082b9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a22cf206d2">E11-12: Both Modules Degrade Alone—Why Can Their Combination Improve?</h3>
 <p>On a fixed 100-reference-word test set, measured word error counts across four module toggle combinations are: Baseline (both off) = 20, Module A only = 22, Module B only = 23, and joint A+B = 10. Compute single-module deltas and the second-order interaction effect, explaining why "testing one module at a time and pruning individually unhelpful modules" can miss the optimal pipeline.</p>
 <p><strong>Key Answer Points</strong>: With 100 reference words, error counts equal percentage WERs directly. Enabling A alone degrades WER by $+2$ percentage points and enabling B alone degrades WER by $+3$ percentage points; under additive linearity, enabling both would degrade WER to $20\% + 2\% + 3\% = 25\%$, whereas actual joint A+B drops sharply to $10\%$. Denoting error rate under toggle state $a, b \in \{0, 1\}$ by $e_{ab}$, the statistical difference-in-differences interaction term is:</p>
-<p>$$
+<p id="eq-11-15" class="equation-anchor">$$
 \begin{aligned}
 I &= (e_{11} - e_{01}) - (e_{10} - e_{00}) \\
 &= e_{11} - e_{10} - e_{01} + e_{00}.
@@ -1597,7 +1603,7 @@ $$</p>
 <p><strong>Key Answer Points</strong>:</p>
 <p><strong>Step 1: Derive causal frequency response from finite geometric series.</strong> Writing digital angular frequency $\Omega_{\mathrm{d}} = 2\pi f / f_s$, the unscaled $L$-tap moving-average response equals $\frac{1}{L}\sum_{k=0}^{L-1}e^{-\mathrm{j}\Omega_{\mathrm{d}}k} = \frac{1 - e^{-\mathrm{j}L\Omega_{\mathrm{d}}}}{L(1 - e^{-\mathrm{j}\Omega_{\mathrm{d}}})}$.</p>
 <p>Factoring half-angle linear phase $e^{-\mathrm{j}\Omega_{\mathrm{d}} d_L}$ (group delay $d_L = (L - 1)/2$ samples) out of numerator and denominator leaves real signed Dirichlet kernel $D_L(f)$, divided by $b_L = |D_L(500)|$ for unit $500\ \mathrm{Hz}$ gain:</p>
-<p>$$
+<p id="eq-11-16" class="equation-anchor">$$
 \begin{aligned}
 D_L(f) &= \frac{\sin(L\Omega_{\mathrm{d}} / 2)}
   {L\sin(\Omega_{\mathrm{d}} / 2)}, \\
@@ -1610,7 +1616,7 @@ $$</p>
 <p>At $f_s = 16000\ \mathrm{Hz}$ and $f = 500\ \mathrm{Hz}$ ($\Omega_{\mathrm{d}} = \pi/16$): for $L = 3$, $D_3(f) = [1 + 2\cos(\Omega_{\mathrm{d}})]/3$, per-tap weight is $1/[1 + 2\cos(\pi/16)] \approx 0.33765868$, and group delay is $d_3 = 1$ sample ($0.0625\ \mathrm{ms}$); for $L = 9$, per-tap weight is $0.12679924$ with group delay $d_9 = 4$ samples ($0.25\ \mathrm{ms}$).</p>
 <p><strong>Step 2: Analytical steady-state error and noise attenuation.</strong> Let $A_L(f) = D_L(f)/b_L$ be the delay-compensated signed real gain. At $1500\ \mathrm{Hz}$ and $3500\ \mathrm{Hz}$: 3-tap $|A_3|$ equals $0.89916454$ and $0.46940656$; 9-tap $|A_9|$ equals $0.20591080$ and $0.01959116$ ($A_9(3500) \approx -0.01959116$, inverted). While 9 taps strongly suppress the interferer, they strip nearly $80\%$ of the target's $1500\ \mathrm{Hz}$ harmonic.</p>
 <p>To exclude the $20\ \mathrm{ms}$ fades and startup transients, score inside unit-envelope steady-state window $\mathcal{I} = [1600, 30400)$ ($28800$ samples $= 1.8\ \mathrm{s}$, spanning exact integer cycles of all three tones so cross-frequency products vanish). Compensating group delay $d_L$ via $e_L[n] = y[n + d_L] - s[n]$ (slicing $[1601, 30401)$ for 3 taps and $[1604, 30404)$ for 9 taps) and writing $a_v = A_L(3500)$, NMSE and interferer attenuation are:</p>
-<p>$$
+<p id="eq-11-17" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{E}_L &= \frac{\sum_{n\in\mathcal{I}} |e_L[n]|^2}
   {\sum_{n\in\mathcal{I}} |s[n]|^2}, \\
@@ -1622,7 +1628,7 @@ $$</p>
 <p>Splitting the two terms reveals the mechanism: for 3 taps, target distortion contributes $0.00508$ and residual noise $0.11017$, totaling $\mathcal{E}_3 \approx 0.11525515$ ($-9.38340\ \mathrm{dB}$) with noise attenuation $R_{v,3} \approx 6.56902\ \mathrm{dB}$.</p>
 <p>For 9 taps, residual noise plunges to $0.00019$ ($R_{v,9} \approx 34.15880\ \mathrm{dB}$), yet target harmonic distortion swells to $0.31529$, totaling $\mathcal{E}_9 \approx 0.31548074$ ($-5.01027\ \mathrm{dB}$)—despite suppressing over $27.5\ \mathrm{dB}$ more noise, 9 taps suffer $4.37\ \mathrm{dB}$ <em>worse</em> total waveform NMSE.</p>
 <p><strong>Step 3: 16-bit PCM WAV read-back verification.</strong> Encoding clean target, noisy mixture, and both filtered outputs into 16-bit PCM WAVs under export gain $0.8$ and reading back directly in integer PCM domain gives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Candidate / 1500 Hz Target Amplitude Retention)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1655,7 +1661,7 @@ $$</p>
 <p><a id="e11-14"></a></p>
 <span id="sec-u-05b031a1b4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3583a5b9a7">E11-14: Deterministic Interval Dominance Versus Crossing a Hard Threshold</h3>
 <p>Deterministic rectangular error envelopes on latency and WER (true values may lie anywhere inside each box; both lower-is-better) are tabulated below for three candidates. Derive the necessary and sufficient condition for asserting "A deterministically dominates B" under interval uncertainty, evaluate dominance between A &amp; B and between A &amp; C, and contrast against three-state verdicts under hard ceiling "latency $\le 92\ \mathrm{ms}$" (if any candidate completely lacks a required measurement interval, overall status likewise resolves to <code>undetermined</code> under Eq. (11-3)).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Candidate / Latency Interval (ms))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1682,7 +1688,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>Key Answer Points</strong>: Denote Candidate A's closed interval on metric $j$ by $[\ell_{A,j}, u_{A,j}]$ and B's by $[\ell_{B,j}, u_{B,j}]$. Guaranteeing §11.5.4 Eq. (11-7) for <em>every</em> pair of realizations inside their respective boxes requires A's worst-case upper bound not to exceed B's best-case lower bound on every metric, with strict inequality on at least one:</p>
-<p>$$
+<p id="eq-11-18" class="equation-anchor">$$
 \begin{aligned}
 u_{A,j} &\le \ell_{B,j}, \qquad \forall\, j, \\
 u_{A,k} &\lt  \ell_{B,k}, \qquad \exists\, k.
@@ -1694,7 +1700,7 @@ $$</p>
 <span id="sec-u-1f79302273" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-498dbbdd1a">E11-15: How Low an Hourly False-Alarm Rate Can Two Zero-Trigger Hours Certify?</h3>
 <p>Over a pre-fixed continuous negative recording of duration $T = 2\ \mathrm{h}$, a wake-word system observes $0$ false triggers. Modeling false triggers as a <strong>Homogeneous Poisson Process (HPP)</strong> of constant intensity $\lambda$ (events/hour)—where counts over disjoint intervals are independent and total count $N$ over duration $T$ follows a Poisson distribution with mean $\lambda T$—derive the one-sided $95\%$ ($\alpha = 0.05$) upper confidence bound $\lambda_{\mathrm{U}}$ on true hourly false-alarm rate, and find the minimum pre-committed zero-trigger test duration required to certify $\lambda_{\mathrm{U}} \le \lambda_0 = 0.1\ \mathrm{h}^{-1}$.</p>
 <p><strong>Key Answer Points</strong>: From the <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366j.htm">NIST Poisson Probability Mass Function</a>, the probability of observing zero events over duration $T$ is $P(N = 0) = e^{-\lambda T}$. Setting this tail probability equal to $\alpha$ and taking natural logarithms (the reciprocal of the Mean Time Between Failures lower bound $T/(-\ln\alpha)$ in <a href="https://www.itl.nist.gov/div898/handbook/apr/section4/apr451.htm">NIST Homogeneous Poisson Zero-Failure Confidence Bounds</a>) gives:</p>
-<p>$$
+<p id="eq-11-19" class="equation-anchor">$$
 \begin{aligned}
 e^{-\lambda_{\mathrm{U}} T} &= \alpha, \\
 \lambda_{\mathrm{U}} &= \frac{-\ln\alpha}{T}, \\
@@ -1717,7 +1723,7 @@ $$</p>
 <span id="sec-u-c38eb92fe9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-93a82a4a38">E11-17: When the Right Word Appears at the Wrong Time, Can WER Still Be Zero?</h3>
 <p>A reference sequence contains a single word <code>"a"</code> spoken over $[0, 1]\ \mathrm{s}$; the system hypothesis also contains a single word <code>"a"</code>, emitted at $[10, 11]\ \mathrm{s}$. Compute timestamp-free unit-cost Levenshtein edit distance first, then set time collar $c = 0$ and enforce strict interval overlap for any match or substitution while keeping unit cost $1$ per insertion or deletion.</p>
 <p><strong>Key Answer Points</strong>: For reference tokens $r_1, \dots, r_m$ and hypothesis tokens $h_1, \dots, h_n$, let $D_{ij}$ denote minimum time-constrained edit cost over prefixes $r_{1:i}$ and $h_{1:j}$ with boundary conditions $D_{i0} = i$ and $D_{0j} = j$. Letting $\chi_{ij} \in \{0, 1\}$ indicate whether $r_i$ and $h_j$ overlap under collar $c$, and writing lexical mismatch $u_{ij} = \mathbf{1}[r_i \ne h_j]$, the dynamic programming recurrence is:</p>
-<p>$$
+<p id="eq-11-20" class="equation-anchor">$$
 \begin{aligned}
 c_{ij} &= \begin{cases}
 u_{ij}, & \chi_{ij} = 1, \\
@@ -1733,7 +1739,7 @@ $$</p>
 <p>For our data: standard edit distance ignores the $9\ \mathrm{s}$ offset and pairs the two <code>"a"</code>s for $0$ errors; under Eq. (11-20) at zero collar ($c = 0$), $[0, 1]\ \mathrm{s}$ and $[10, 11]\ \mathrm{s}$ are disjoint ($\chi_{11} = 0$), so $D_{11} = \min\{1+1,\, 1+1,\, 0+2\} = 2$, giving time-constrained WER $2/1 = 200\%$ (insertions can push WER above $100\%$; do not clip WER at $100\%$). Had the hypothesis occurred at $[0.2, 0.8]\ \mathrm{s}$, $\chi_{11} = 1$ and $u_{11} = 0$ would restore $0\%$ WER immediately.</p>
 <p>For overlap checks, positive-duration reference interval $[a, b]$ expands bilaterally to $[a - c, b + c]$ against hypothesis $[u, v]$ and requires strict inequalities $a - c \lt  v$ and $b + c > u$ (touching endpoints do not overlap; zero-length timestamp conventions appear in <a href="research/03_industrial_deployment.html#meeting-kernel-contracts">Scoring Kernel Contracts</a>).</p>
 <p>Because stretching every hypothesis word's span across the full recording would defeat overlap checks, <a href="https://www.isca-archive.org/chime_2023/neumann23_chime.pdf">§4.1 and Fig. 2 (printed pp. 29–30) of the 2023 MeetEval paper</a> recommend character-proportional word intervals on the reference side and midpoint collapse on the hypothesis side when only utterance boundaries exist—for a $6\ \mathrm{s}$ utterance containing <code>a</code> (1 char) and <code>bbb</code> (3 chars, 4 non-space chars total):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Token / Character Count)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Token</th>
@@ -1765,7 +1771,7 @@ $$</p>
 <p><strong>Step 1: Verify input SNRs and file-alignment conventions.</strong> Within the unit-envelope steady-state window prior to scaling, target power is $0.2^2/2 = 0.02$ in S and $2\times 0.2^2/2 = 0.04$ in D against interferer power $0.02$; input SNRs are $0\ \mathrm{dB}$ for S and $10\log_{10} 2 \approx 3.0103\ \mathrm{dB}$ for D.</p>
 <p>All eight WAVs apply export gain $0.8$ and retain full convolution tails to $32008$ samples (references and mixtures zero-padded by 8 samples, 3-tap keeping 2 true tail samples + 6 zeros, 9-tap keeping all 8 true tail samples). Scoring slices source window $[1600, 30400)$ ($28800$ samples) against $[1601, 30401)$ for 3 taps and $[1604, 30404)$ for 9 taps.</p>
 <p><strong>Step 2: Per-scenario analytical NMSE.</strong> Using signed real gain $A_L(f) = D_L(f)/b_L$ from <a href="#e11-13">E11-13</a> Eq. (11-16): in Scenario S, the $500\ \mathrm{Hz}$ target passes intact leaving only $3500\ \mathrm{Hz}$ residual noise at equal input power, so linear NMSE equals $A_L(3500)^2$ directly; in Scenario D, incorporating $1500\ \mathrm{Hz}$ harmonic distortion over doubled target power gives linear NMSE $\bigl\{[A_L(1500) - 1]^2 + A_L(3500)^2\bigr\}/2$ (identical to <a href="#e11-13">E11-13</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Candidate / Scenario S (Single-Tone) Linear NMSE)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1814,7 +1820,7 @@ $$</p>
 </ul>
 <p>See Figure 59 in <a href="#sec-11-5-6">§11.5.6</a> for the per-scenario aligned NMSE bar chart and composition-weight sensitivity lines (analytical and PCM crossovers sit at $0.4765184941$ and $0.4765204439$, respectively).</p>
 <p><strong>Step 4: Read-back verification across all eight 16-bit PCM files and two aggregation traps.</strong> Denoting aligned-window signed 16-bit integer samples of reference and output by $r_n$ and $o_n$, actual PCM linear NMSE is computed directly from the exact integer sum-of-squares ratio $E/D = \sum_n (o_n - r_n)^2 / \sum_n r_n^2$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Scenario &amp; Candidate / Analytical Linear NMSE)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Scenario &amp; Candidate</th>
@@ -1868,7 +1874,7 @@ $$</p>
 <p><a id="e11-19"></a></p>
 <span id="sec-u-9a9e847f8b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-708279b10d">E11-19: Can Empty Outputs, Missing Sessions, and Scorer Crashes All Be Filled with Zeros?</h3>
 <p>A frozen test plan specifies 5 sessions totaling 10 reference word tokens (each lowercase letter is one token, scored by standard permutation-free unit-cost edit distance). Actual deliverables and scoring callback outcomes for a system under test across the 5 sessions are tabulated below; determine per-session error counts and summarize scored-subset WER, both coverage metrics, and full-test-set ranking eligibility.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Session / Reference Tokens)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Session</th>
@@ -1919,7 +1925,7 @@ C_s &= \frac{N_s}{N_p}, \qquad C_w = \frac{W_s}{W_p}, \\
 \end{aligned}
 $$</p>
 <p>Summarizing numerators and denominators gives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (Summary Quantity / Numerator &amp; Denominator)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Summary Quantity</th>
@@ -1974,7 +1980,7 @@ $$</p>
 <p><strong>Key Answer Points</strong>:</p>
 <p><strong>Step 1: Narrowband statistical model with pointing mismatch and loading convention.</strong> Denoting microphone $m$'s $x$-coordinate by $p_m$, far-field plane-wave steering entries are $a_m(\theta) = \exp(\mathrm{j}2\pi f p_m \sin\theta / c)$. Nominal design steering vector is $\vec a_0 = \vec a(0^\circ) = [1, 1, 1]^\top$, true talker steering vector is $\vec a_5 = \vec a(5^\circ)$, and interferer steering vector is $\vec b = \vec a(20^\circ)$.</p>
 <p>Target $s$ and interferer $v$ both have unit power $1$, i.i.d. sensor self-noise $\vec e$ has per-channel power $0.01$, all three are mutually uncorrelated, true noise spatial covariance is $\mathbf{R}_{nn}$, and trace-scaled absolute diagonal loading is $\varepsilon$:</p>
-<p>$$
+<p id="eq-11-21" class="equation-anchor">$$
 \begin{aligned}
 \vec x &= \vec a_5 s + \vec b v + \vec e, \\
 \mathbf{R}_{nn} &= \vec b\vec b^H + 0.01\mathbf{I}, \\
@@ -1985,7 +1991,7 @@ $$</p>
 <p>Equation (11-21) embodies <strong>strict separation of design and evaluation</strong>: when solving MVDR weights, the algorithm sees only nominal $\vec a_0$ and inverts loaded matrix $\mathbf{R}_{nn} + \varepsilon\mathbf{I}$; when scoring physical performance, target speech arrives along $\vec a_5$ and output noise power is evaluated on the <strong>unloaded physical covariance</strong> $\mathbf{R}_{nn}$.</p>
 <p><strong>Step 2: Closed-form weights via rank-one elimination.</strong> Fixed DS weights are $\vec w_{\mathrm{DS}} = \vec a_0 / 3$. For MVDR, write diagonal scalar $q = 0.01 + 1.01\alpha_{\mathrm{dl}} > 0$, giving positive-definite matrix $q\mathbf{I} + \vec b\vec b^H$ ($\|\vec b\|_2^2 = \vec b^H\vec b = 3$).</p>
 <p>Defining intermediate vector $\vec z = (q\mathbf{I} + \vec b\vec b^H)^{-1}\vec a_0$, i.e., $q\vec z + \vec b(\vec b^H\vec z) = \vec a_0$, left-multiplying by $\vec b^H$ gives $(q + 3)(\vec b^H\vec z) = \vec b^H\vec a_0$, solving $\vec z$ and normalized MVDR weights in closed form (matching <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch05/core/beamforming.py"><code>beamforming.py</code></a> in Chapter 5):</p>
-<p>$$
+<p id="eq-11-22" class="equation-anchor">$$
 \begin{aligned}
 \beta &= \vec b^H \vec a_0, \\
 \vec z &= \frac{1}{q}\Bigl(\vec a_0
@@ -1996,7 +2002,7 @@ $$</p>
 <p>Each outer sensor is $0.04\ \mathrm{m}$ from the center sensor, and the two outer sensors are $0.08\ \mathrm{m}$ apart. The $20^\circ$ interferer steering phase $\phi_{20}=80\pi\sin 20^\circ / 343 \approx 0.250609\ \mathrm{rad}$ gives real scalar $\beta = 1 + 2\cos(0.250609)$.</p>
 <p>At $\alpha_{\mathrm{dl}} = 1$ ($\varepsilon = 1.01$, $q = 1.02$), Eq. (11-22) yields conjugate-symmetric weights $w_1 \approx 0.342249 + 0.212328\mathrm{j}$, $w_2 \approx 0.315503$, and $w_3 \approx 0.342249 - 0.212328\mathrm{j}$, summing identically to $1$ ($\vec w^H\vec a_0 = 1$).</p>
 <p><strong>Step 3: Strictly separate three spatial noise metrics.</strong> Because all four candidates satisfy $\vec w^H\vec a_0 = 1$, nominal target output power is $1$. Write squared weight norm $\nu_w = \vec w^H\vec w$; with dimensionless spacing $d_{mn}=2f|p_m - p_n|/c$, construct the 3D spherically isotropic diffuse coherence matrix $\Gamma_{mn} = \operatorname{sinc}(d_{mn})$ ($\operatorname{sinc}(x) = \sin(\pi x)/(\pi x)$) and $\gamma_w = \vec w^H\mathbf{\Gamma}\vec w$. Nominal White Noise Gain, isotropic Directivity Index, and true-field output noise power are:</p>
-<p>$$
+<p id="eq-11-23" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{WNG}_{\mathrm{dB}} &= -10\log_{10} \nu_w, \\
 \mathrm{DI} &= -10\log_{10} \gamma_w, \\
@@ -2004,7 +2010,7 @@ P_{n,\mathrm{out}} &= \vec w^H \mathbf{R}_{nn} \vec w.
 \end{aligned}\tag{11-23}
 $$</p>
 <p>Equation (11-23) keeps three distinct noise covariances apart: Line 1 uses $\mathbf{I}$ (independent sensor self-noise), Line 2 uses $\mathbf{\Gamma}$ (ideal isotropic diffuse reference, reported as "Separate-Model DI" below), and only Line 3 uses the actual scene covariance $\mathbf{R}_{nn}$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 23 (Candidate / WNG (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -2041,7 +2047,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>Step 4: Total actual error under $5^\circ$ target pointing mismatch.</strong> Writing complex response at the true $5^\circ$ talker direction as $H = \vec w^H\vec a_5$ and referencing clean target $s$ at the center microphone, output error is $(H - 1)s + \vec w^H(\vec b v + \vec e)$. By orthogonality and unit target power, complex response error magnitude, target distortion power, and actual total NMSE are:</p>
-<p>$$
+<p id="eq-11-24" class="equation-anchor">$$
 \begin{aligned}
 \varepsilon_H &= |H - 1|, \qquad
 P_{\mathrm{err,s}} = \varepsilon_H^2, \\
@@ -2050,7 +2056,7 @@ P_{\mathrm{err,s}} = \varepsilon_H^2, \\
 \end{aligned}\tag{11-24}
 $$</p>
 <p>Note that Eq. (11-24) takes the modulus of <strong>complex difference</strong> $H - 1$, not magnitude difference $||H| - 1|$: a $90^\circ$ phase shift $H = \mathrm{j}$ has $|H| = 1$ yet incurs waveform error $|\mathrm{j} - 1| = \sqrt{2}$. Because this 3-mic array is symmetric around center Mic 2 and both $\vec w$ and $\vec a_5$ are conjugate-symmetric, imaginary parts cancel exactly, making "Actual $H$" purely real in the table below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 24 (Candidate / Actual)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -2092,7 +2098,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>Step 5: Joint three-state acceptance across acoustic hard constraints and device latency evidence.</strong> Specifications enforce three hard constraints: (1) $\mathrm{WNG}_{\mathrm{dB}} \ge 0\ \mathrm{dB}$; (2) $5^\circ$-mismatch target error $\varepsilon_H \le 0.03$; and (3) target-hardware end-to-end latency $\le 150\ \mathrm{ms}$ (unmeasured at this single-frequency design stage). Applying §11.5.3 Eq. (11-3) yields:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 25 (Candidate / Two Acoustic Constraints)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -2131,7 +2137,7 @@ $$</p>
 <p>Although unloaded MVDR ($\alpha_{\mathrm{dl}} = 0$) posts the lowest total NMSE ($0.129625$), it amplifies self-noise by $8.43\ \mathrm{dB}$ and strips over $23\%$ of target amplitude at $5^\circ$, failing Round 1. Between acoustic passes $\{\mathrm{DS},\,\mathrm{MVDR}(\alpha_{\mathrm{dl}}=1)\}$, $\alpha_{\mathrm{dl}} = 1$ achieves lower single-frequency NMSE ($0.767713$ vs. $0.962118$) and proceeds first to the wideband check below, while overall device status stays <code>undetermined</code> until latency is measured. See Figure 74 and the summary table in <a href="#sec-11-5-8">§11.5.8</a> for the visual comparison of output noise power, target mismatch error, WNG, and diffuse-field DI across all four narrowband candidates.</p>
 <p><a id="e11-20-wideband"></a></p>
 <p><strong>Repeat the selection over a wider band.</strong> Keeping sensor positions, angles, and normalized powers fixed, compute weights on a 4096-point grid at $16\ \mathrm{kHz}$ (each sensor's filter response is its conjugated weight). Take a real inverse Fast Fourier Transform (FFT), shift time zero to sample 64, retain the first 129 samples, and apply a Hamming window for causal FIR filtering. Remove the common 64-sample delay and check both acoustic limits across all 794 bins in $300\text{–}3400\ \mathrm{Hz}$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 26 (Candidate / Minimum WNG (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -2188,7 +2194,7 @@ $$</p>
 <ul>
 <li><strong>Candidate 1 (Overhead console center 2-mic DSB)</strong>: Sensors at $(-0.03,0.40)$ and $(0.03,0.40)\ \mathrm{m}$ sit at distances $[\sqrt{0.2624},\sqrt{0.3044}]\ \mathrm{m} \approx [0.512250,0.551725]\ \mathrm{m}$ from the driver. Relative amplitude squared $|a_1|^2 = 0.2624/0.3044 = 656/761$ yields $\|\vec a_{\mathrm{D}}\|_2^2 = 1 + 656/761 = 1417/761\approx 1.862024$, $\|\vec w\|_2^2=761/1417\approx 0.537050$, and $\mathrm{WNG}=+2.699852\ \mathrm{dB}$ relative to overhead Mic 0 (whose $0.51\ \mathrm{m}$ distance puts its signal $8.17\ \mathrm{dB}$ weaker than the headrest); driver output power $|h_0|^2 = 0.20^2/0.2624 = 25/164\approx 0.152439$ vs. passenger leakage $0.085220$ yields $\mathrm{LCR}_{1,2} =$ <strong>$2.525559\ \mathrm{dB}$</strong> ($\ll 25\ \mathrm{dB}$), <strong>fail</strong>.</li>
 <li><strong>Candidate 2a (Driver headrest 2-mic DSB)</strong>: Sensors at $(-0.35,-0.20)$ and $(-0.35,-0.24)\ \mathrm{m}$ ($4\ \mathrm{cm}$ spacing) sit at $[0.20,0.24]\ \mathrm{m}$ from the driver and $[\sqrt{0.53},0.74]\ \mathrm{m} \approx [0.728011,0.74]\ \mathrm{m}$ from the passenger. Amplitude ratio $0.20/0.24 = 5/6$ gives $\|\vec a_{\mathrm{D}}\|_2^2 = 1 + (5/6)^2 = 61/36$, $\|\vec w\|_2^2=36/61\approx 0.590164$, and $\mathrm{WNG}=10\log_{10}(61/36)\approx$ <strong>$+2.290273\ \mathrm{dB}$</strong>. Driver output power is $1.000000$ vs. passenger crosstalk $|y_{\mathrm{P,pri}}|\approx 0.285489$ (power $0.081504$), yielding $\mathrm{LCR}_{1,2}=$ <strong>$10.888202\ \mathrm{dB}$</strong> ($\lt  25\ \mathrm{dB}$), <strong>fail</strong>.</li>
-<li><strong>Candidate 2b (Driver headrest 2-mic null-steering LCMV)</strong>: Constraining $\mathbf C=[\vec a_{\mathrm{D}},\vec a_{\mathrm{P}}]$ places a null toward the passenger; even under a $5\%$ cabin scattering perturbation ($h_{\mathrm{P},1}\to 1.05\,h_{\mathrm{P},1}$), crosstalk power drops to $7.810873\times 10^{-4}$ for $\mathrm{LCR}_{1,2}=$ <strong>$31.073004\ \mathrm{dB}$</strong> ($\ge 25\ \mathrm{dB}$). Yet separating two same-side near-field sources across a $4\ \mathrm{cm}$ aperture explodes $\|\vec w\|_2^2\approx 8.416997$, plunging WNG to <strong>$-9.251572\ \mathrm{dB}$</strong> ($\lt  -3.0\ \mathrm{dB}$), <strong>fail</strong>.</li>
+<li><strong>Candidate 2b (Driver headrest 2-mic null-steering LCMV)</strong>: Constraining $\mathbf C=[\vec a_{\mathrm{D}},\vec a_{\mathrm{P}}]$ places a null toward the passenger; even when cabin scattering increases the transfer coefficient from the passenger to the second driver-headrest microphone by $5\%$ ($h_{\mathrm{P},1}\to 1.05\,h_{\mathrm{P},1}$), crosstalk power drops to $7.810873\times 10^{-4}$ for $\mathrm{LCR}_{1,2}=$ <strong>$31.073004\ \mathrm{dB}$</strong> ($\ge 25\ \mathrm{dB}$). Yet separating two same-side near-field sources across a $4\ \mathrm{cm}$ aperture explodes $\|\vec w\|_2^2\approx 8.416997$, plunging WNG to <strong>$-9.251572\ \mathrm{dB}$</strong> ($\lt  -3.0\ \mathrm{dB}$), <strong>fail</strong>.</li>
 </ul>
 <p><strong>Step 3: A²B cross-zone reference cancellation and double-talk protection.</strong> After compensating fixed node delays, tap Passenger Headrest Mic 0 at $(+0.35,-0.20)\ \mathrm{m}$ over A²B as cross-zone reference $x_{\mathrm{ref}}$, where $|h_{\mathrm{P,ref}}|=1.0$ to the passenger and reverse driver leakage is $|h_{\mathrm{D,ref}}|=\sqrt{4/53}\approx 0.274721$. Form $y_1=y_{\mathrm{DSB},1}-g_{12}x_{\mathrm{ref}}$:</p>
 <ul>
@@ -2197,7 +2203,7 @@ $$</p>
 </ul>
 <p>$$\mathrm{WNG}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{P_{D,\mathrm{out}}}{\|\vec w\|_2^2}\right) = 10\log_{10}\!\left(\frac{0.861713}{0.663721}\right) \approx +1.1338\ \mathrm{dB}.$$</p>
 <p>Residual passenger crosstalk drops to $2.037604\times 10^{-4}$; all five candidates compare as follows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 27 (Cabin Array Candidate / (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Cabin Array Candidate</th>
@@ -2264,7 +2270,7 @@ $$</p>
 </ul>
 <p><strong>Step 2: Closed-loop howling margin and reinforcement gain ceiling.</strong> Let $G_{\mathrm{ICC,dB}}$ denote front-mic-to-rear-speaker wideband electronic gain. Distinguish forward reinforced arrival ($t_{\mathrm{arr}}=13.0\ \mathrm{ms}$) from closed feedback loop delay $\tau_{\mathrm{loop}} = t_{\mathrm{elec}} + t_{\mathrm{spk\to mic}}$: subtracting $t_{\mathrm{mouth\to mic}}=1.0\ \mathrm{ms}$ from $t_{\mathrm{DSP,A}}=12.0\ \mathrm{ms}$ yields electronic delay $t_{\mathrm{elec}}=11.0\ \mathrm{ms}$, and adding cabin return propagation $t_{\mathrm{spk\to mic}}=5.0\ \mathrm{ms}$ gives $\tau_{\mathrm{loop}}=16.0\ \mathrm{ms}$.</p>
 <p>Under a pure-delay approximation, loop phase wraps every $1/0.016 = 62.5\ \mathrm{Hz}$, giving in-phase frequencies $f_k = 62.5k$ for integers $k\in\{5,\dots,54\}$ across $[300,3400]\ \mathrm{Hz}$ ($54 - 5 + 1 = 50$ points). For stable electronics and acoustic return, keeping the broadband open-loop magnitude bound $\mathrm{LG}_{\mathrm{dB}}$ strictly below $0\ \mathrm{dB}$ guarantees stability:</p>
-<p>$$
+<p id="eq-11-25" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{LG}_{\mathrm{dB}}
 &= G_{\mathrm{ICC,dB}} + 20\log_{10}|\beta_{\mathrm{fb}}|
@@ -2274,7 +2280,7 @@ G_{\mathrm{ICC,dB}}
 \end{aligned}\tag{11-25}
 $$</p>
 <p>Substituting $20\log_{10}|\beta_{\mathrm{fb}}|=-18.0\ \mathrm{dB}$ and $\mathrm{GM}_{\min}=6.0\ \mathrm{dB}$ into Eq. (11-25) caps safe reinforcement gain at $G_{\mathrm{ICC,\max}}=18.0-6.0 =$ <strong>$12.0\ \mathrm{dB}$</strong> (linear scale $10^{12/20} \approx$ <strong>$3.981072$</strong>).</p>
-<p>Raising gain to $15.0\ \mathrm{dB}$ leaves only $3.0\ \mathrm{dB}$ margin; at $18.0\ \mathrm{dB}$ the open-loop bound hits $0\ \mathrm{dB}$, requiring full magnitude–phase and closed-loop pole checks.</p>
+<p>With a specified minimum margin of zero, the first line of Eq. (11-25) still requires the open-loop magnitude to remain strictly below $0\ \mathrm{dB}$, so the reinforcement gain must be below $18.0\ \mathrm{dB}$. Under the original $6.0\ \mathrm{dB}$ requirement, raising gain to $15.0\ \mathrm{dB}$ leaves only $3.0\ \mathrm{dB}$ margin; at $18.0\ \mathrm{dB}$ the open-loop bound hits $0\ \mathrm{dB}$, requiring full magnitude–phase and closed-loop pole checks.</p>
 <p><strong>Step 3: Constructed product-budget comparison.</strong> This exercise sets illustrative teaching limits (not Microsoft Teams v5 certification clauses): <code>3QUEST</code> <code>S/N/G</code> each $\ge 3.8$ and nominal/max-volume $\mathrm{TCL}_w \ge 55/46\ \mathrm{dB}$ (checked via lower-bound mirror $\mathcal{V}_{\ge}$ of Eq. (11-3)), plus uplink DSP latency $\le 40\ \mathrm{ms}$ (checked via $\mathcal{V}_{\le}$). Given <code>S/N/G</code> $= 4.1/4.3/4.0$, nominal $\mathrm{TCL}_w = 58\ \mathrm{dB}$, max-volume $\mathrm{TCL}_w \in [44.5, 47.0]\ \mathrm{dB}$, and DSP $\in [28, 32]\ \mathrm{ms}$, the other five checks pass while the maximum-volume $\mathrm{TCL}_w$ interval straddles $46\ \mathrm{dB}$; the verdict is <strong>undetermined</strong> (insufficient evidence), and no sign-off is granted.</p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-11-7">11.7 Further Reading</h2>
 <p>If your task shifts from extracting speech to localizing and quantifying acoustic radiation across machinery, wind-tunnel models, or vehicle bodies, proceed to <a href="12_acoustic-imaging.html">Extended Topic I: Acoustic Imaging</a> covering power maps, deconvolution inversion, absolute SPL calibration, and band-integrated quantities.</p>
@@ -2288,5 +2294,213 @@ $$</p>
 </blockquote><div class="pn"><span><a href="10_engineering-practice.html">← Previous Chapter</a></span><span><a href="12_acoustic-imaging.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e11-01","e11-01"],["e11-02","e11-02"],["e11-03","e11-03"],["e11-04","e11-04"],["e11-05","e11-05"],["e11-06","e11-06"],["e11-07","e11-07"],["e11-08","e11-08"],["e11-09","e11-09"],["e11-10","e11-10"],["e11-11","e11-11"],["e11-12","e11-12"],["e11-13","e11-13"],["e11-14","e11-14"],["e11-15","e11-15"],["e11-16","e11-16"],["e11-17","e11-17"],["e11-18","e11-18"],["e11-19","e11-19"],["e11-20","e11-20"],["e11-20-wideband","e11-20-wideband"],["e11-21","e11-21"],["e11-22","e11-22"],["eq-11-1","eq-11-1"],["eq-11-10","eq-11-10"],["eq-11-11","eq-11-11"],["eq-11-12","eq-11-12"],["eq-11-13","eq-11-13"],["eq-11-14","eq-11-14"],["eq-11-15","eq-11-15"],["eq-11-16","eq-11-16"],["eq-11-17","eq-11-17"],["eq-11-18","eq-11-18"],["eq-11-19","eq-11-19"],["eq-11-2","eq-11-2"],["eq-11-20","eq-11-20"],["eq-11-21","eq-11-21"],["eq-11-22","eq-11-22"],["eq-11-23","eq-11-23"],["eq-11-24","eq-11-24"],["eq-11-25","eq-11-25"],["eq-11-3","eq-11-3"],["eq-11-4","eq-11-4"],["eq-11-5","eq-11-5"],["eq-11-6","eq-11-6"],["eq-11-7","eq-11-7"],["eq-11-8","eq-11-8"],["eq-11-9","eq-11-9"],["sec-11-1","sec-11-1"],["sec-11-2","sec-11-2"],["sec-11-3","sec-11-3"],["sec-11-4","sec-11-4"],["sec-11-5","sec-11-5"],["sec-11-5-1","sec-11-5-1"],["sec-11-5-2","sec-11-5-2"],["sec-11-5-3","sec-11-5-3"],["sec-11-5-4","sec-11-5-4"],["sec-11-5-5","sec-11-5-5"],["sec-11-5-6","sec-11-5-6"],["sec-11-5-7","sec-11-5-7"],["sec-11-5-8","sec-11-5-8"],["sec-11-5-9","sec-11-5-9"],["sec-11-6","sec-11-6"],["sec-11-7","sec-11-7"],["sec-u-023dd65924","sec-u-9348337294"],["sec-u-03c337f430","sec-u-6cd357badc"],["sec-u-1009844bff","sec-u-1ad6ffa9bb"],["sec-u-167fc33f99","sec-u-09e5b0bade"],["sec-u-197af1c5a3","sec-u-d96611f1d8"],["sec-u-19a9c34176","sec-u-4284a6861e"],["sec-u-19e21d6cde","sec-u-26206a93ee"],["sec-u-22de9fa429","sec-u-298a222629"],["sec-u-3583a5b9a7","sec-u-05b031a1b4"],["sec-u-3d346cf351","sec-u-2499dabbff"],["sec-u-3e7a2242ce","sec-u-edd61a1d27"],["sec-u-48b1bf569b","sec-u-88ccced27e"],["sec-u-498dbbdd1a","sec-u-1f79302273"],["sec-u-4cd9d8c356","sec-u-ecf5494b60"],["sec-u-56d7b7d9f0","sec-u-b1c49f9bf3"],["sec-u-67336a5b54","sec-u-13a69615e6"],["sec-u-6ae5462312","sec-u-991366ae59"],["sec-u-6de609d520","sec-u-8198d86843"],["sec-u-708279b10d","sec-u-9a9e847f8b"],["sec-u-84e206f6d5","sec-u-4e9eb39d03"],["sec-u-8fc70ce822","sec-u-0ac305697e"],["sec-u-93a82a4a38","sec-u-c38eb92fe9"],["sec-u-998647da0d","sec-u-b11c3808bc"],["sec-u-9b9e8a8dae","sec-u-a08378b898"],["sec-u-9cd9a0c954","sec-u-8b058725f6"],["sec-u-a22cf206d2","sec-u-708a9082b9"],["sec-u-c6d106d1c7","sec-u-d12e9fbcdd"],["sec-u-c946e270d2","sec-u-901b881949"],["sec-u-d6eb84fb8b","sec-u-c1060fa0f9"],["sec-u-dcb1e50c90","sec-u-f5ba31cd87"],["sec-u-de1c7d2c9f","sec-u-1b49981a73"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

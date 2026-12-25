@@ -79,6 +79,101 @@ def _checked_component_divide(value: np.ndarray, scale: float, stage: str) -> np
     return result
 
 
+def _component_exponents(value: np.ndarray, axis: int | None = None) -> np.ndarray:
+    peak = np.maximum(np.max(np.abs(value.real), axis=axis), np.max(np.abs(value.imag), axis=axis))
+    return np.frexp(peak)[1]
+
+
+def _target_exponents(target: np.ndarray) -> np.ndarray:
+    """Balance each target without unnecessarily shrinking its small entries."""
+    peak = _component_exponents(target, axis=0)
+    real, imag = np.abs(target.real), np.abs(target.imag)
+    smallest = np.minimum(np.min(real, axis=0, where=real != 0, initial=np.inf),
+                          np.min(imag, axis=0, where=imag != 0, initial=np.inf))
+    # Keep small components well inside the normal range when possible. For
+    # very large columns, also leave headroom for forming their cross sums.
+    preserve = np.maximum(0, np.frexp(smallest)[1] + 900)
+    ceiling = 1000 - (target.shape[0] - 1).bit_length()
+    return np.maximum(peak - ceiling, np.minimum(peak, preserve))
+
+
+def _prediction_target_exponents(design: np.ndarray, target: np.ndarray) -> np.ndarray:
+    """Keep paired design-target terms representable before restoring units."""
+    columns = target[:, None] if target.ndim == 1 else target
+    design_growth = max(0, int(_component_exponents(design)))
+    ceiling = 1000 - (target.shape[0] - 1).bit_length() - design_growth
+    minimum_exponent = _component_exponents(columns, axis=0) - ceiling
+    default = np.maximum(np.atleast_1d(_target_exponents(target)), minimum_exponent)
+    design_real, design_imag = np.abs(design.real), np.abs(design.imag)
+    smallest_design = np.minimum(
+        np.min(design_real, axis=1, where=design_real != 0, initial=np.inf),
+        np.min(design_imag, axis=1, where=design_imag != 0, initial=np.inf),
+    )
+    real, imag = np.abs(columns.real), np.abs(columns.imag)
+    smallest_target = np.minimum(np.where(real != 0, real, np.inf),
+                                 np.where(imag != 0, imag, np.inf))
+
+    # Only same-row terms actually multiply. Multiply the frexp mantissas
+    # rather than the values, which may already fall below float64 range.
+    design_mantissa, design_power = np.frexp(smallest_design)
+    target_mantissa, target_power = np.frexp(smallest_target)
+    mantissa = design_mantissa[:, None] * target_mantissa
+    power = design_power[:, None] + target_power
+    product_floor = power - np.where(mantissa < 0.5, 2, 1)
+    smallest_product = np.min(product_floor, axis=0, where=np.isfinite(mantissa),
+                              initial=np.iinfo(product_floor.dtype).max // 2)
+    # If preserving a design component made its scaled column larger
+    # than one, reserve room for the solve to divide by that extra scale.
+    smallest_product -= 2 * design_growth
+    max_exponent = smallest_product + 1074
+    adjust = default > max_exponent
+    if np.any(adjust & (minimum_exponent > max_exponent)):
+        raise ValueError("WPE paired design-target products span an unsupported float64 range")
+    # Keep the products well away from subnormal precision where possible.
+    revised = np.maximum(minimum_exponent, smallest_product + 1000)
+    chosen = np.where(adjust, revised, default)
+    return chosen[0] if target.ndim == 1 else chosen
+
+
+def _scale_binary(value: np.ndarray, exponent: np.ndarray) -> np.ndarray:
+    """Scale real and imaginary components by the same power of two."""
+    result = np.empty_like(value)
+    with np.errstate(under="ignore"):
+        np.ldexp(value.real, exponent, out=result.real)
+        np.ldexp(value.imag, exponent, out=result.imag)
+    return result
+
+
+def _scale_prediction_design(design: np.ndarray, target: np.ndarray,
+                             loading: float, solver: str) -> tuple[np.ndarray, int]:
+    exponent = int(_component_exponents(design))
+    scaled = _scale_binary(design, -exponent)
+    active = target != 0
+    active_rows = active if target.ndim == 1 else np.any(active, axis=1)
+    rows = active_rows[:, None]
+    real, imag = np.abs(design.real), np.abs(design.imag)
+    lost_real = np.min(real, where=rows & (real != 0) & (scaled.real == 0), initial=np.inf)
+    lost_imag = np.min(imag, where=rows & (imag != 0) & (scaled.imag == 0), initial=np.inf)
+    smallest_lost = min(lost_real, lost_imag)
+    if not np.isfinite(smallest_lost):
+        return scaled, exponent
+    if solver == "design_lstsq":
+        # A common rescaling cannot change the unrepresentable direction
+        # ratio in LAPACK's orthogonal projection onto the design.
+        raise ValueError("WPE direct design solve loses a component paired with a nonzero target")
+
+    # Keep the Gram and relative loading calculations inside their range.
+    # Size accounts for summing both squared components of every entry.
+    loading_growth = max(0, int(np.frexp(loading)[1]))
+    ceiling = max(0, (1000 - (2 * design.size - 1).bit_length() - loading_growth) // 2)
+    minimum_exponent = exponent - ceiling
+    smallest_power = int(np.frexp(smallest_lost)[1]) - 1
+    if minimum_exponent > smallest_power + 1074:
+        raise ValueError("WPE design scaling loses a component paired with a nonzero target")
+    adjusted = max(minimum_exponent, smallest_power + 1000)
+    return _scale_binary(design, -adjusted), adjusted
+
+
 def _smoothed_power(power: np.ndarray, context: int) -> np.ndarray:
     if context == 0:
         return power
@@ -89,16 +184,30 @@ def _smoothed_power(power: np.ndarray, context: int) -> np.ndarray:
 
 def _normal_solve(loaded: np.ndarray, cross: np.ndarray) -> tuple[np.ndarray, np.ndarray, bool]:
     solve_matrix, solve_cross = loaded, cross
+    rhs_exponents = None
     matrix_scale = float(max(np.max(np.abs(loaded.real)), np.max(np.abs(loaded.imag))))
     if matrix_scale > np.sqrt(np.finfo(float).max):
         solve_matrix = _checked_component_divide(loaded, matrix_scale, "matrix scaling")
-        solve_cross = _checked_component_divide(cross, matrix_scale, "right-hand-side scaling")
+        try:
+            solve_cross = _checked_component_divide(cross, matrix_scale, "right-hand-side scaling")
+        except ValueError:
+            # A large matrix scale can erase representable RHS components
+            # before solving. Scale each output column on its own instead.
+            rhs_exponents = _target_exponents(cross)
+            solve_cross = _scale_binary(cross, -rhs_exponents)
     used_lstsq = False
     try:
         predictor = np.linalg.solve(solve_matrix, solve_cross)
     except np.linalg.LinAlgError:
         used_lstsq = True
         predictor = np.linalg.lstsq(solve_matrix, solve_cross, rcond=None)[0]
+    if rhs_exponents is not None:
+        mantissa, matrix_exponent = np.frexp(matrix_scale)
+        normal_predictor = predictor
+        with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+            predictor = _scale_binary(normal_predictor / mantissa, rhs_exponents - matrix_exponent)
+        if np.any(np.any(normal_predictor != 0, axis=0) & np.all(predictor == 0, axis=0)):
+            raise ValueError("WPE solve loses a nonzero output column outside the supported float64 range")
     if not np.all(np.isfinite(predictor)):
         raise ValueError("WPE predictor is not finite")
     if np.any(cross != 0) and np.all(predictor == 0):
@@ -118,8 +227,13 @@ def solve_prediction_design(
     [A;sqrt(delta)I] directly to NumPy least squares (SVD), without forming
     its Gram matrix. ``normal`` solves A^H A+delta I and falls back to
     minimum-norm least squares of that matrix. Complex target shape is kept.
-    Extreme component-product ranges are deliberately unsupported; a finite
-    input alone does not promise that every intermediate or final fit works.
+    The design and each target column are scaled independently by powers of
+    two before solving. Coefficients and absolute loading use the input units.
+    At extreme dynamic ranges, a paired regression product may have no safe
+    common column scale, or the direct least-squares projection may lose a
+    paired design component. These cases raise ValueError. Individual
+    final components below float64 resolution can round to zero; a wholly
+    lost nonzero solution column raises an error.
     """
     if not isinstance(solver, str) or solver not in ("normal", "design_lstsq"):
         raise ValueError("solver must be 'normal' or 'design_lstsq'")
@@ -136,7 +250,17 @@ def solve_prediction_design(
             or not np.all(np.isfinite(a0)) or not np.all(np.isfinite(b0))):
         raise ValueError("require finite non-empty design (T,D) and target (T,) or (T,M)")
     a, b = np.asarray(a0, dtype=np.complex128), np.asarray(b0, dtype=np.complex128)
-    _check_product_range(a, a, stage="design energy")
+    if not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
+        raise ValueError("WPE design and target must fit complex128")
+    # Zero design rows contribute only a constant to the objective. Keep
+    # the row count for the solver's rank cutoff but ignore these targets.
+    inactive_rows = ~np.any(a != 0, axis=1)
+    if np.any(inactive_rows):
+        b = b.copy()
+        b[inactive_rows] = 0
+    a, design_exponent = _scale_prediction_design(a, b, epsilon, solver)
+    target_exponents = _prediction_target_exponents(a, b)
+    b = _scale_binary(b, -target_exponents)
     with np.errstate(over="raise", invalid="raise"):
         try:
             energy = float(np.sum(np.abs(a)**2))
@@ -145,9 +269,14 @@ def solve_prediction_design(
                 raise ValueError("WPE diagonal loading exceeds the float64 range")
             if epsilon != 0 and energy != 0 and loading == 0:
                 raise ValueError("WPE diagonal loading is outside the supported float64 range")
+            with np.errstate(under="ignore"):
+                absolute_loading = float(np.ldexp(loading, 2 * int(design_exponent)))
+            if loading != 0 and absolute_loading == 0:
+                raise ValueError("WPE absolute diagonal loading is outside the supported float64 range")
             if solver == "normal":
-                _check_product_range(a, b, stage="design cross products")
                 matrix = a.conj().T @ a + loading*np.eye(a.shape[1])
+                if np.any(np.any(a != 0, axis=0) & (matrix.diagonal().real == 0)):
+                    raise ValueError("WPE normal matrix loses a nonzero design column outside the supported float64 range")
                 cross = a.conj().T @ b
                 result, matrix, fallback = _normal_solve(matrix, cross)
                 kind = "loaded_normal"
@@ -156,6 +285,10 @@ def solve_prediction_design(
                 rhs = np.concatenate((b, np.zeros((a.shape[1],)+b.shape[1:], complex))) if loading else b
                 result = np.linalg.lstsq(matrix, rhs, rcond=None)[0]
                 fallback, kind = True, "augmented_design"
+            scaled_result = result
+            result = _scale_binary(scaled_result, target_exponents - design_exponent)
+            if np.any(np.any(scaled_result != 0, axis=0) & np.all(result == 0, axis=0)):
+                raise ValueError("WPE solve loses a nonzero output column outside the supported float64 range")
         except FloatingPointError as error:
             raise ValueError("WPE design solve exceeds the float64 range") from error
     if not np.all(np.isfinite(result)):
@@ -163,7 +296,7 @@ def solve_prediction_design(
     if not return_diagnostics:
         return result
     status = PredictionSolveDiagnostic(solver, kind, int(np.linalg.matrix_rank(matrix)),
-                                       float(np.linalg.cond(matrix)), loading, fallback)
+                                       float(np.linalg.cond(matrix)), absolute_loading, fallback)
     return result, status
 
 

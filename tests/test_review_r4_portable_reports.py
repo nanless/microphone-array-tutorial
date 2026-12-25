@@ -77,6 +77,24 @@ class IndependentReportArithmeticTests(unittest.TestCase):
             target[path[-1]]+=.01
             with self.subTest(figure=number),self.assertRaises(ValueError):function(altered)
 
+    def test_figure81_plot_cannot_substitute_exercise_values_or_edited_pcm(self):
+        original = report(81)
+        checks.validate_numeric_report(81, original)
+        for field in ("frequency_hz", "radial_gain_db", "wng_db_vs_spacing", "pcm_tone_peak_amplitude"):
+            with self.subTest(field=field):
+                altered = deepcopy(original)
+                plotted = altered["plotted_data"]
+                if field == "frequency_hz":
+                    plotted[field] = altered["exercise_parameters"][field]
+                elif field == "radial_gain_db":
+                    plotted[field]["bubble_d2cm_regularized"] = altered[field]["bubble_d2cm_reg5e4"]
+                elif field == "wng_db_vs_spacing":
+                    plotted[field] = altered[field]
+                else:
+                    plotted[field]["bubble_d10cm"]["interferer"] += .01
+                with self.assertRaisesRegex(ValueError, "plotted data/" + field):
+                    checks.validate_numeric_report(81, altered)
+
     def test_online_arrival_uses_integer_equality_boundary(self):
         # A video frame arriving at20ms is unavailable at8ms, available24ms.
         indices,valid,arrival=checks._online_map(0,3)

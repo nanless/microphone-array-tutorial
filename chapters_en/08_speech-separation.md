@@ -12,6 +12,8 @@ We develop the theory along three complementary tracks: training-free classical 
 
 > **Scope and Reproducibility Note**: The teaching audio examples and hand-worked demos in this chapter use fixed-seed synthetic signals so that every derivation step and error metric can be checked by hand and reproduced identically on any CPU; real meeting-room performance additionally depends on room reverberation, array calibration, and the downstream ASR backend. All runnable scripts live in [`codes/chapters/ch08/`](../codes/chapters/ch08/) (including `reproduce_auxiva_reference.py`, `gss_teaching_demo.py`, and `chapter08_experiments.py`), while detailed upstream library audits, real-recording slices, and CLI recipes appear in the [Separation Source Research Notes](../codes/chapters/ch00/research_en/02_aec_wpe_separation.md).
 
+Start with the two output slots in [§8.1](#sec-8-1) and use [E08-02](#e08-02) to see why matching a short clip and tracking a speaker across a meeting need different information. For meeting front ends, follow Figure 103 in [§8.6](#sec-8-6), then work through the overlap assignment in [E08-16](#e08-16). See [§8.3](#sec-8-3) for classical demixing and [§8.4](#sec-8-4) for activity-guided spatial clustering.
+
 <a name="sec-8-1"></a>
 
 ### 8.1 Multi-Speaker Speech Separation: The Cocktail Party Problem
@@ -30,7 +32,7 @@ This section sets up the multichannel convolutive mixture model and its narrowba
 | RTF | Relative Transfer Function | Describes the complex acoustic transfer ratio of a target source at each microphone relative to a reference microphone |
 | NMF | Nonnegative Matrix Factorization | Models the low-rank structure of a source power spectrogram as the product of a small set of nonnegative spectral bases and temporal activations |
 | PIT | Permutation Invariant Training | Dynamically matches the optimal permutation between output slots and reference speakers inside a supervised loss |
-| CSS | Continuous Speech Separation | Resolves cross-chunk output slot alignment and seamless stitching after sliding-window chunking of long meeting recordings |
+| CSS | Continuous Speech Separation | Routes a long recording into continuous streams, with at most one active speaker per stream at a time |
 
 Before working through equations, keep three distinct physical quantities clearly separated:
 
@@ -672,13 +674,15 @@ For invertible square $\mathbf W(f)$, **projection back** restores physical chan
 
 $$\tilde Y_n(f,t)=\hat A_{rn}(f)Y_n(f,t).\tag{8-17}$$
 
+The inverse-demixer approach to amplitude ambiguity is described by [Murata et al. (2001)](https://doi.org/10.1016/S0925-2312(00)00345-3).
+
 To verify cancellation, substitute an ideal converged solution $\mathbf W=\mathbf D\mathbf P\mathbf A^{-1}$ with arbitrary invertible diagonal scaling $\mathbf D$ and permutation $\mathbf P$: inverting yields $\hat{\mathbf A}=\mathbf A\mathbf P^{-1}\mathbf D^{-1}$. Output $n$ carries factor $D_{nn}$, while column $n$ of $\hat{\mathbf A}$ carries $D_{nn}^{-1}$; multiplying cancels $D_{nn}$ exactly and restores the true source image $A_{r,\pi(n)}(f)S_{\pi(n)}(f,t)$ at microphone $r$.
 
 Keep three caveats in mind when implementing projection back:
 
 1. **Sum conservation does not prove separation**: For *any* invertible $\mathbf W(f)$, $[\mathbf W^{-1}\mathbf W\vec X]_r=X_r$ guarantees $\sum_{n=1}^M\tilde Y_n(f,t)=X_r(f,t)$ even when sources remain unseparated.
 2. **Joint projection back differs from per-channel scalar regression**: Whenever finite-frame outputs have residual correlation, matrix-inverse / joint least-squares projection back disagrees with regressing each output independently onto mic $r$ ([Exercise E08-11](#e08-11)).
-3. **Reference-mic acoustic nulls**: If a source sits at a null on microphone $r$ ($A_{rn}=0$), switch to a reference channel that observes the source.
+3. **Reference-mic acoustic nulls.** When $|A_{rn}|$ is small, the recovered source image at that microphone is physically weak and may be masked by noise or residual crosstalk. Inverse normalization by a small $|\hat A_{rn}|$ also amplifies the residual. If the source must remain audible, choose a reference that observes it reliably and report that channel when comparing results.
 
 #### Scale and Computational Cost of BSS Methods
 
@@ -742,7 +746,7 @@ Scaling two frames radially from $[\vec e_1,\vec e_2]$ to $[\vec e_1,3\vec e_2]$
 
 2. **Guidance**: Running unconstrained cACGMM per bin leaves cluster indices unaligned across frequencies. GSS introduces **binary speaker activity annotations** $a_j(t)\in\{0,1\}$ as a broadband anchor: whenever Speaker 2 is inactive ($a_2(t)=0$), Speaker 2's cluster is disabled at frame $t$ across *all* frequencies.
 
-    As long as each speaker has solo or pause intervals within the context window, identically indexed clusters lock onto the same speaker across frequency. The original CHiME-5 paper used human-transcribed timestamps; in automatic pipelines driven by diarization, misses and false alarms propagate into the masks. An always-active background noise class ($a_0(t)\equiv 1$) guarantees a strictly positive denominator during all-speaker pauses.
+    Solo and pause intervals provide cues for matching clusters across frequency. Even with accurate annotations, a speaker and background with identical directional distributions share a solo frame in proportion to their prior weights. Equal priors give each class a posterior of $1/2$. The original CHiME-5 paper used human-transcribed timestamps. Misses and false alarms in automatic diarization propagate into the masks. An always-active background class ($a_0(t)\equiv 1$) with positive weight keeps the denominator positive during all-speaker pauses.
 
 3. **Cascading**: The full pipeline runs **MIMO-WPE dereverberation → activity-guided cACGMM soft masks → mask-weighted raw-power target/interference SCMs → MVDR beamforming** ([Boeddeker et al., CHiME-5 2018, §3.3, Eqs. (9)–(12)](https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf)).
 
@@ -877,7 +881,7 @@ On frame 1 only Speaker 1 talks ($a=[1,0,1]$): unnormalized scores are $[1,\ 0,\
 
 Diarization error breakdown (DER misses, false alarms, speaker confusion), joint spatial–spectral TS-VAD, and exclusive product gating appear in [Chapter 15, §§15.4–15.5](15_target-extraction-diarization.md#sec-15-4).
 
-This also explains why GSS expands each target utterance by a multi-second **context window** before and after the segment: if a target speaker stayed active ($a_1=1$) on every frame of a short crop, its activity pattern would be indistinguishable from the always-active background ($a_0=1$); adding surrounding silence breaks symmetry and locks cluster identities.
+GSS often extends each target utterance with a multi-second **context window** before and after the segment. If the target is active throughout a short crop, its activity labels coincide with those of the always-active background. When the longer window includes target pauses, gating excludes the target class on those frames, adding information for the background model and for matching clusters across frequency.
 
 <a name="sec-8-4-4"></a>
 
@@ -1023,7 +1027,7 @@ Because public benchmarks span vastly different acoustic conditions, avoid ranki
 | Dataset | Primary Evaluation Task | Audio Construction and Recording Setup |
 |---|---|---|
 | REVERB | Far-field single-speaker dereverberation and ASR | Simulated reverberation (three $T_{60}$ tiers) plus real-room multichannel recordings |
-| CHiME-5 / CHiME-6 | Real dinner-party overlapping multi-speaker ASR | Synchronized recordings from multiple 4-mic arrays with real domestic noise and movement |
+| CHiME-5 / CHiME-6 | Real dinner-party overlapping multi-speaker ASR | Simultaneous recordings from several four-mic devices. CHiME-6 corrects inter-device clock drift and dropped frames |
 | WHAMR! | Noisy and reverberant two-speaker separation | WSJ0-2mix mixed with real ambient noise and synthetic room impulse responses |
 | WSJ0-2mix / 3mix | Anechoic noiseless multi-speaker separation | Linear sums of clean read speech at random signal-to-interference ratios |
 | LibriMix | Large-scale cross-corpus clean/noisy separation | Synthesized from LibriSpeech dry speech and WHAM! noise for generalization tests |
@@ -1032,7 +1036,8 @@ Because public benchmarks span vastly different acoustic conditions, avoid ranki
 Verify these dataset-specific rules before citing numbers:
 
 - **REVERB**: WSJCAM0 read speech with simulated $T_{60}\in\{0.25,0.5,0.7\}\ \mathrm{s}$ plus real MC-WSJ-AV across $8$-, $2$-, and $1$-mic tracks; specify channel count, ASR backend, and absolute vs. relative WER change.
-- **CHiME-5 and CHiME-6**: Six 4-mic Kinect devices ($24$ far-field channels—do not abbreviate as a "6-mic array") plus $4$ participants wearing binaural microphones ($8$ channels used for transcription/synchronization, not crosstalk-free ground truth). [CHiME-5](https://www.chimechallenge.org/challenges/chime5/overview) omits binaural channels on eval; clock-aligned [CHiME-6 Track 2 rules](https://www.chimechallenge.org/challenges/chime6/track2_data) restrict eval binaural channels strictly to array synchronization.
+- **CHiME-5 and CHiME-6 recordings.** Six four-mic Kinect devices provide $24$ far-field channels. The four channels on each Kinect are sample-synchronized. In raw CHiME-5 data, the clocks across devices drift and Kinect devices can drop frames. Four participants also wear binaural microphones for transcription and synchronization. [CHiME-5 recording setup](https://www.chimechallenge.org/challenges/chime5/overview)
+- **CHiME evaluation inputs.** The CHiME-5 organizers withheld evaluation binaural audio during the original challenge. CHiME-6 realigns the recordings. Track 2 permits evaluation binaural audio only for array synchronization and specifies far-field inputs for diarization, enhancement and recognition. [CHiME-5 data](https://www.chimechallenge.org/challenges/chime5/data.html) · [CHiME-6 Track 2 data rules](https://www.chimechallenge.org/challenges/chime6/track2_data)
 - **WHAMR!**: Adds synthetic RIRs in three $T_{60}$ tiers ($0.1$–$0.3\ \mathrm{s}$, $0.2$–$0.6\ \mathrm{s}$, $0.4$–$1.0\ \mathrm{s}$) at $8/16\ \mathrm{kHz}$ in `min`/`max` lengths; specify dereverberated dry target vs. reverberant source image ([WHAMR! §2, Table 1](https://doi.org/10.1109/ICASSP40776.2020.9053327)).
 - **WSJ0-2mix / 3mix**: Classic sandbox ($30\ \mathrm{h}$ train, $10\ \mathrm{h}$ dev, $5\ \mathrm{h}$ test at $8\ \mathrm{kHz}$; [Hershey et al., 2016, §3.1](https://www.merl.com/publications/TR2016-003)) built via [MERL scripts](https://shadow.merl.com/research/highlights/deep-clustering) on [LDC93S6A](https://catalog.ldc.upenn.edu/LDC93S6A).
 - **LibriMix**: Open-license scale (`clean`/`noisy`, `train-100`/`train-360`, $8/16\ \mathrm{kHz}$, `min`/`max`) plus low-overlap `SparseLibriMix` ([preprint](https://arxiv.org/abs/2005.11262); [repository](https://github.com/JorisCos/LibriMix)).
@@ -1141,7 +1146,9 @@ $$\begin{aligned}
 \qquad R=\frac{f_s}{H}.
 \end{aligned}\tag{8-30}$$
 
-At $f_s=16\ \mathrm{kHz}$, $H=128$ ($R=125\ \mathrm{frames/s}$), $B=4$, $D=64$, $K_{\mathrm{proj}}=4$, running across $F=256$ linear bins requires $\approx 2.10\ \mathrm{GMAC/s}$; compressing linear bins into $F_{\mathrm{mel}}=64$ Mel sub-bands (as in **Mel-McNet**, Yang et al., Interspeech 2025) cuts backbone compute by exactly $4\times$ to $\approx 0.524\ \mathrm{GMAC/s}$ ([Exercise E08-26](#e08-26)).
+Take $f_s=16\ \mathrm{kHz}$, $H=128$ ($R=125\ \mathrm{frames/s}$), $B=4$, $D=64$, and $K_{\mathrm{proj}}=4$. If the projection configuration and frame rate stay fixed, reducing the number of bands from $256$ to $64$ cuts the projection cost to one quarter, from about $2.10$ to $0.524\ \mathrm{GMAC/s}$. See [Exercise E08-26](#e08-26) for the arithmetic.
+
+An actual model also incurs the cost of feature conversion and other backbone operations. Mel-McNet maps interchannel phase-difference cues into the Mel domain and outputs enhanced log-Mel spectra. On six-channel simulated CHiME-3, McNet uses $115.13\ \mathrm{GFLOP/s}$. Mel-McNet uses $43.75\ \mathrm{GFLOP/s}$ in the enhancement network and $3.21\ \mathrm{GFLOP/s}$ in the vocoder, totaling $46.96\ \mathrm{GFLOP/s}$, about $59\%$ lower. [Yang et al., Interspeech 2025, Table 1](https://www.isca-archive.org/interspeech_2025/yang25k_interspeech.pdf)
 
 **Unknown speaker count via recursive peeling (OR-PIT and RSAN)**: When total speakers $N$ are unknown upfront, two recursive designs peel speakers one at a time:
 
@@ -1158,14 +1165,14 @@ Lab benchmarks feed short cropped utterances, whereas real meetings produce hour
 
 ![Figure 103: Continuous speech separation (CSS) sliding-window chunking and overlap-region slot stitching](../figures_en/fig103_css_window_stitching.png)
 
-Figure 103 traces the three-window CSS loop: a continuous stream is sliced by window length $N_{\mathrm{win}}$ and hop $N_{\mathrm{hop}}$; Window 2 runs independently and flips Slots 1 and 2, so Overlap 1 restores slot alignment, applies polarity/gain calibration, and cross-fades via complementary weights $(1-r,r)$; Window 2's silent slot then frees Track 1 for incoming Speaker C across Overlap 2, yielding two clean overlap-free output streams.
+In Figure 103, Window 2 swaps A and B relative to Window 1. Matching the first overlap restores each talker's slot. Polarity and gain correction then prepare the aligned streams for a cross-fade with complementary weights $(1-r,r)$. After A finishes, Window 3 can place C on the vacant first track. Each track carries at most one active speaker at a time, and the two tracks can be active simultaneously while A and B overlap. [LibriCSS paper, §2](https://arxiv.org/abs/2001.11482)
 
 Deploying CSS reliably requires four explicit protocols:
 
 1. **Window length and context**: Fix chunk duration (e.g., $1.2\ \mathrm{s}$ or $2.4\ \mathrm{s}$), left history context, and right lookahead.
 2. **Complementary overlap-add**: Set hop size and cross-fade windows whose overlap weights sum identically to $1$.
 3. **Cross-chunk slot stitching**: Use overlap-region waveform correlation or speaker embeddings to undo per-chunk slot flipping.
-4. **Single-speaker bypass guard**: In real meetings ($70\%$–$85\%$ single-talker segments), unvoiced fricatives like `/s/, /f/` sit roughly $20\ \mathrm{dB}$ below vowels; if a two-slot separator mistakenly pushes a fricative into Slot $2$, Slot $1$ loses only $1\%$ energy (keeping SI-SDR near $+20\ \mathrm{dB}$) yet degrades ASR word error rate. Monitoring the secondary-to-primary energy ratio $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$ triggers a **single-speaker bypass** below a threshold (such as $-18\ \mathrm{dB}$), summing both slots into the active stream and muting the secondary slot ([Exercise E08-26](#e08-26); [Chapter 10, §10.5](10_engineering-practice.md#sec-10-5); [Chapter 11, §11.2](11_selection-guide.md#sec-11-2)).
+4. **Single-speaker bypass.** If a separator sends a speaker's fricative to the other slot, playing only the louder slot may drop a word ending. [E08-26](#e08-26) illustrates this with $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$. A quiet second talker can produce the same low ratio. Use separate speaker counting or overlap evidence before merging, and retain both slots when overlap remains uncertain. [Wang et al. (2021), preprint §III-B](https://arxiv.org/abs/2103.02378)
 
 Without clean references online, lightweight stitching compares zero-mean overlap vectors $\vec u_i$ (previous chunk, slot $i$) and $\vec v_j$ (current chunk, slot $j$) via absolute normalized correlation whenever energy exceeds a silence floor:
 
@@ -1176,19 +1183,19 @@ C_{ij}&=\frac{|\vec u_i^\top \vec v_j|}
 \frac{1}{N}\sum_i C_{i,\pi(i)}.
 \end{aligned}\tag{8-31}$$
 
-Note two operational details: first, accept $\hat\pi$ only when overlap energy is non-silent and the best permutation wins by a clear margin (returning ambiguous otherwise for speaker embeddings to handle); second, because $|\cdot|$ tolerates sign flips, **always align polarity and scalar gain across the overlap after picking $\hat\pi$** so out-of-phase chunks do not cancel.
+Accept $\hat\pi$ only when the overlap has enough energy and the best permutation wins by a clear margin. Return an unresolved assignment for silence or nearly identical slots. Keep any existing assignment provisionally and use speaker embeddings to help resolve it after voiced audio returns. The absolute value allows for polarity flips, so **align polarity and scalar gain across the overlap after selecting $\hat\pi$** to prevent cancellation.
 
-Specifically, after pairing slot $n$'s previous overlap vector $\vec u_n$ with the matched current-chunk overlap vector $\vec v_{\hat\pi(n)}\ne\vec 0$, solve the reference-free 1-D least-squares scalar factor $g_n$ and scale the entire current chunk accordingly (the exact same 1-D orthogonal projection as SI-SDR in Eq. (8-25); full derivation and DC-offset caveat in [Exercise E08-24](#e08-24), Eqs. (8-39)–(8-40)):
+Once the slots are matched, fit the gain to the original overlap samples. Write $\vec p_n$ for the previous chunk's overlap and $\vec c_{\hat\pi(n)}$ for the matched current overlap. Equation (8-31) removes the mean for matching only. Check the current overlap's RMS before fitting and skip the gain estimate below the threshold. If recording introduces a DC offset, remove it consistently from the waveforms to be stitched before fitting. A through-origin fit is sensitive to the offset. [Exercise E08-24](#e08-24) works through that case in Eqs. (8-39)–(8-40).
 
 $$\begin{aligned}
 g_n&=\arg\min_{g\in\mathbb R}
-  \|\vec u_n-g\vec v_{\hat\pi(n)}\|_2^2
-  =\frac{\vec v_{\hat\pi(n)}^\top\vec u_n}
-   {\|\vec v_{\hat\pi(n)}\|_2^2},\\
-\vec v_n^{\mathrm{cal}}&=g_n\vec v_{\hat\pi(n)}.
+  \|\vec p_n-g\vec c_{\hat\pi(n)}\|_2^2
+  =\frac{\vec c_{\hat\pi(n)}^\top\vec p_n}
+   {\|\vec c_{\hat\pi(n)}\|_2^2},\\
+\vec c_n^{\mathrm{cal}}&=g_n\vec c_{\hat\pi(n)}.
 \end{aligned}$$
 
-The sign of $g_n$ fixes polarity inversions automatically, while $|g_n|$ removes gain steps. After reordering and gain/polarity alignment, letting $y_{bn}[t]$ denote aligned chunk $b$, slot $n$ on the global timeline with nonnegative window $w_b[t]\ge 0$, normalized overlap-add reconstructs continuous stream $n$:
+Apply $g_n$ to the whole matched current-chunk waveform. Its sign corrects a polarity inversion, and its magnitude $|g_n|$ compensates for the gain difference. After reordering and gain/polarity alignment, letting $y_{bn}[t]$ denote aligned chunk $b$, slot $n$ on the global timeline with nonnegative window $w_b[t]\ge 0$, normalized overlap-add reconstructs continuous stream $n$:
 
 $$\begin{aligned}
 \hat s_n[t]&=\frac{\sum_b w_b[t]y_{bn}[t]}{\sum_b w_b[t]},\\
@@ -1996,7 +2003,7 @@ On length $N=4$, take reference $\vec s_0=[1,0,-1,0]^\top$, shifted copy $\vec s
 Work two parts:
 
 1. **Streaming MAC budget**: Using §8.6 Eq. (8-30) with $f_s=16\ \mathrm{kHz}$, $H=128$ ($R=125\ \mathrm{frames/s}$), $B=4$, $D=64$, $K_{\mathrm{proj}}=4$, compare full linear bins $F=256$ against Mel-compressed sub-bands $F_{\mathrm{mel}}=64$.
-2. **Single-speaker fricative split and bypass gate**: A 4-word single-speaker utterance has total energy $100$: voiced vowel $\vec{s}_{\mathrm{v}}$ (energy $99$) and orthogonal word-final fricative `/s/` $\vec{s}_{\mathrm{f}}$ (energy $1$) split into $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$, $\hat{\vec{s}}_2=\vec{s}_{\mathrm{f}}$. Define the two-slot bypass gate:
+2. **Single-speaker fricative split and bypass gate.** A four-word single-speaker utterance has total energy $100$. Its voiced vowel $\vec{s}_{\mathrm{v}}$ (energy $99$) and word-final fricative `/s/` $\vec{s}_{\mathrm{f}}$ (energy $1$) are zero-mean and orthogonal, so $\vec{s}_{\mathrm{v}}^\top\vec{s}_{\mathrm{f}}=0$. The separator splits them into $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$ and $\hat{\vec{s}}_2=\vec{s}_{\mathrm{f}}$. The two-slot bypass gate is
 
 $$\begin{aligned}
 p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
@@ -2012,7 +2019,9 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 \end{cases}
 \end{aligned}\tag{8-41}$$
 
-At $\tau_{\mathrm{gate}}=-18.0\ \mathrm{dB}$, compare SI-SDR and WER before vs. after gating, and confirm a $10:1$ true two-speaker overlap stays unmerged.
+Equation (8-41) assumes the primary slot has enough energy to score. When both slots are silent, the ratio is $0/0$ and the merge decision is undefined. The teaching function raises an error below its energy floor, so an application can detect silence before calling it.
+
+Set $\tau_{\mathrm{gate}}=-18.0\ \mathrm{dB}$. Assume the missing fricative causes one word error and all other words are correct, then compare SI-SDR and WER before and after merging. For two distinct talkers, repeat with slot energies $(99,9.9)$ and $(99,1)$ to see when the rule keeps independent outputs.
 
 **Solution**:
 
@@ -2027,11 +2036,11 @@ At $\tau_{\mathrm{gate}}=-18.0\ \mathrm{dB}$, compare SI-SDR and WER before vs. 
    =524{,}288{,}000.
    \end{aligned}$$
 
-   Compressing $256$ bins to $64$ Mel bands cuts compute from $\approx 2.10\ \mathrm{GMAC/s}$ down $4\times$ to $\approx 0.524\ \mathrm{GMAC/s}$ while retaining fine low-frequency phase resolution.
+   With the projection configuration given in the exercise, compressing $256$ bins to $64$ Mel bands cuts the projection cost to one quarter, from about $2.10$ to $0.524\ \mathrm{GMAC/s}$.
 
-2. **Why nearly $+20\ \mathrm{dB}$ SI-SDR still hurts WER**: Projecting $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$ onto $\vec{s}=\vec{s}_{\mathrm{v}}+\vec{s}_{\mathrm{f}}$ gives $\alpha_\star=0.99$, target energy $98.01$, residual $0.99$, and $\mathrm{SI\text{-}SDR}=10\log_{10}(99)\approx +19.95635\ \mathrm{dB}$. Yet dropping the $1\%$ fricative deletes a word-final `/s/`, pushing 4-word WER from $0\%$ to $25\%$.
+2. **Primary-slot score and bypass boundary.** Projecting $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$ onto $\vec{s}=\vec{s}_{\mathrm{v}}+\vec{s}_{\mathrm{f}}$ gives $\alpha_\star=0.99$, target energy $98.01$, residual energy $0.99$, and $\mathrm{SI\text{-}SDR}=10\log_{10}(99)\approx +19.96\ \mathrm{dB}$. Under the exercise's transcription assumption, losing the fricative gives one error in four words, or $25\%$ WER.
 
-   Evaluating Eq. (8-41) yields $\eta_{\mathrm{dB}}=10\log_{10}(1/99)\approx -19.95635\ \mathrm{dB}\le -18.0\ \mathrm{dB}$, triggering bypass $(\vec{s},\ \vec{0})$ to restore the fricative and $0\%$ WER (routing to slot $2$ if $p=2$). For a real two-speaker overlap at energies $99$ and $9.9$, $\eta_{\mathrm{dB}}=-10.0\ \mathrm{dB}>-18.0\ \mathrm{dB}$, keeping both speakers intact ([`separation_metrics_streaming.py`](../codes/chapters/ch08/core/separation_metrics_streaming.py)).
+   The single-speaker case gives $\eta_{\mathrm{dB}}\approx -19.96\ \mathrm{dB}$, so the gate merges the slots. The merged waveform equals the reference, making the orthogonal error energy zero. SI-SDR is $+\infty$ without a numerical floor and $+120\ \mathrm{dB}$ with the default relative energy floor of $10^{-12}$ in the [scoring implementation](../codes/chapters/ch08/core/separation.py). The fricative is restored, giving $0\%$ WER under the stated transcription assumption. For distinct talkers at energies $(99,9.9)$, $\eta_{\mathrm{dB}}=-10\ \mathrm{dB}$ and both slots are retained. Energies $(99,1)$ again give $-19.96\ \mathrm{dB}$. The rule merges both slots, so the quieter talker loses their separate output. [Teaching implementation of the gate](../codes/chapters/ch08/core/separation_metrics_streaming.py)
 
 <a id="e08-27"></a>
 

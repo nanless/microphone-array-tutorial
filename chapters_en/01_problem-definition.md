@@ -263,7 +263,9 @@ The most common point of confusion in this table is the word "white" in WNG. In 
 
 These are orthogonal properties. Copying one spectrally flat white-noise clip identically into four channels makes the noise $100\%$ spatially coherent, so averaging removes zero noise. Conversely, four independent flicker-noise signals may all be colored. If all four channels have the same spectral density at each frequency, their covariance at that frequency is a scalar multiple of the identity. Equal broadband variances alone do not establish this condition.
 
-Looking back at [§1.1.6](#sec-1-1-6), under equal-amplitude aligned targets and unit target gain, no linear beamformer can exceed linear WNG $M$, and equal delay-and-sum hits that ceiling exactly. Indoors, late reverberation is often modeled as an isotropic diffuse field whose attenuation is tracked by DI; as Chapter 5 ([§5.3](05_beamforming.md#sec-5-3)–[§5.4](05_beamforming.md#sec-5-4)) shows, pushing low-frequency DI high on a compact aperture uses strong opposing subtraction that drives $\mathrm{WNG}_{\mathrm{dB}}$ negative and amplifies self-noise.
+With the aligned, equal-amplitude signals in [§1.1.6](#sec-1-1-6) and unit target gain, linear WNG is bounded by $M$. Equal delay-and-sum reaches that bound. Linear WNG is a nonnegative SNR ratio. If $0<\mathrm{WNG}<1$, then $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(\mathrm{WNG})$ is negative, indicating more independent self-noise than at a single microphone. [Exercise E01-09](#e01-09) calculates this effect for two weight pairs.
+
+Indoor late reverberation is often modeled as isotropic and diffuse. DI measures the benefit of directionality in that field. [Chapter 5 §5.3](05_beamforming.md#sec-5-3) shows how large opposing weights can improve DI for a compact superdirective array while increasing independent self-noise.
 
 Moreover, ambient airflow and room reverberation exhibit spatial correlation across nearby sensors, so realistic simulations cannot simply inject independent noise into every channel. Exercise [E01-01](#e01-01) derives the exact physical lower bound $\rho \ge -1/3$ for four-channel equicorrelated noise via elementary algebra, while full matrix-based spatial noise coloring is developed in [Chapter 2 §2.5.2](02_basics-signal-model.md#sec-2-5-2) and [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5). For a classic survey connecting far-field microphone arrays to speech recognition, see Kumatani, McDonough, and Raj, ["Microphone Array Processing for Distant Speech Recognition" (*IEEE SPM*, 2012)](https://doi.org/10.1109/MSP.2012.2205285).
 
@@ -298,6 +300,8 @@ $$
 \tau_{\mathrm{sphere}}(\theta)
 = \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-5}
 $$
+
+The ideal sphere is front–back symmetric about the line joining the ears. Fold a rear direction into the corresponding front direction on the same side using $\theta_{\mathrm f}=\arcsin(\sin\theta)$, then evaluate Eq. (1-5) at $\theta_{\mathrm f}$. For example, $120^\circ$ on the rear right gives the same predicted delay as $60^\circ$ on the front right, about $488\ \mu\mathrm{s}$.
 
 Watch units when computing Eq. (1-5) by hand: with $a$ in meters ($\mathrm{m}$) and $c$ in $\mathrm{m/s}$, the standalone angle $\theta$ **must be in radians ($\mathrm{rad}$)** so $a\theta$ is arc length in meters and the ratio is in seconds ($\mathrm{s}$).
 
@@ -398,7 +402,7 @@ Mapping five pillars of binaural audition onto machine microphone arrays outline
 |---|---|---|
 | Interaural Time Difference (ITD) | Pairwise Time Difference of Arrival (TDOA) estimation coupled with array geometry | [§4.2](04_doa-estimation.md#sec-4-2) |
 | Head and pinna diffraction/shadowing | Cylindrical speaker enclosures, display bezels, and tabletops reshaping directional amplitude/phase | [§3.2](03_array-geometry.md#sec-3-2) |
-| Head-Related Transfer Function (HRTF) | Calibrating or modeling directional complex response vectors (steering vectors) and full manifolds | [§3.4](03_array-geometry.md#sec-3-4), [§10.2](10_engineering-practice.md#sec-10-2) |
+| Head-Related Transfer Function (HRTF) | Use a consistent coordinate system for directional complex responses, then use measurements or models to describe the array manifold | [§3.1.1 Coordinate Conventions](03_array-geometry.md#sec-3-1-1), [§14.5 Binaural Signal Matching](14_spatial-wearable-arrays.md#sec-14-5) |
 | Precedence effect on early reflections | Separating beneficial direct + early reflections from late tails via WPE guard delay $\Delta$ | [§2.4](02_basics-signal-model.md#sec-2-4), [§7.1](07_wpe-dereverberation.md#sec-7-1) |
 | Cocktail party effect in noisy rooms | Combining adaptive spatial beamforming with time-frequency separation and target tracking | Ch. 5, [§8.1](08_speech-separation.md#sec-8-1), Ch. 15 |
 
@@ -604,7 +608,9 @@ Using spherical-head Eq. (1-5) and unobstructed free-field two-point Eq. (1-6) w
 | $30^\circ$ | $261.122\ \mu\mathrm{s}$ | $255.102\ \mu\mathrm{s}$ |
 | $90^\circ$ | $655.815\ \mu\mathrm{s}$ | $510.204\ \mu\mathrm{s}$ |
 
-Because both $\theta$ and $\sin\theta$ are odd functions, moving to $-\theta$ on the left keeps magnitude identical and flips ITD negative. At $f_s = 16\ \mathrm{kHz}$, $655.815\ \mu\mathrm{s}$ equals $0.000655815 \times 16000 \approx 10.493$ sample periods. This non-integer value illustrates that real propagation delays vary continuously—integer-only shifting leaves up to a $0.5$-sample error, motivating fractional-delay filtering and cross-correlation interpolation in Chapters 2 and 4.
+Because both $\theta$ and $\sin\theta$ are odd functions, moving to $-\theta$ on the left keeps the magnitude identical and makes the ITD negative. At $f_s = 16\ \mathrm{kHz}$, $655.815\ \mu\mathrm{s}$ equals $0.000655815 \times 16000 \approx 10.493$ sample periods.
+
+Rounding a known delay to the nearest sample introduces at most half a sample of quantization error. A real recording also introduces estimation error. [Chapter 4 §4.2](04_doa-estimation.md#sec-4-2) shows how to estimate delays between samples. [Exercise E02-20](02_basics-signal-model.md#e02-20) shows how to apply the compensation.
 
 The $\approx 146\ \mu\mathrm{s}$ gap at $90^\circ$ also reminds us that flush-mounting microphones on a baffled enclosure versus suspending them in open air requires matching the physical array manifold.
 

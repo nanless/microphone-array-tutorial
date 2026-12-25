@@ -207,7 +207,7 @@ Checking the two singular limits clarifies physical observability: as $\alpha \t
 
 Physical tetrahedral capsules sit at finite radius $R > 0$ rather than a zero-volume point. On an acoustically transparent **open sphere** of radius $R$ with omnidirectional pressure sensors, an incident unit plane wave $p(R,\Omega) = e^{+\mathrm{j}\kappa R\,\vec n_{\mathrm{src}}^\top\vec u(\Omega)}$ expands via Jacobi–Anger into $\sum_{l=0}^{\infty}(2l+1)\mathrm{j}^l j_l(\kappa R)P_l(\vec n_{\mathrm{src}}^\top\vec u)$.
 
-Pairing peak-normalized SN3D real harmonics with the continuous **sphere-mean projection** operator gives:
+Use the zeroth- and first-order SN3D real harmonics, whose absolute peaks equal $1$, in the continuous **sphere-mean projection**:
 
 $$\tilde{B}_{l,m}(\kappa R)
 =\frac{1}{4\pi}\int_{S^2}p(R,\Omega)\,
@@ -215,7 +215,7 @@ Y_{l,m}^{\mathrm{SN3D}}(\Omega)\,\mathrm{d}\Omega.$$
 
 Why does the factor $2l + 1 = 3$ in the first-order Jacobi–Anger term $3\mathrm{j}\,j_1(\kappa R)(\vec n_{\mathrm{src}}^\top\vec u)$ disappear from the final radial weight? Continuous isotropic integration of direction cosines satisfies $\frac{1}{4\pi}\int_{S^2}(\vec n_{\mathrm{src}}^\top\vec u)\vec u\,\mathrm{d}\Omega = \frac{1}{3}\vec n_{\mathrm{src}}$.
 
-The resulting $1/3$ cancels $2l + 1 = 3$ identically, so $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$. This yields the sphere-mean-normalized open-sphere radial weights (differing from [Appendix C, §18.6.2 Eq. (18-20)](18_appendix-advanced-math.md#sec-18-6-2) and [Chapter 5, §5.8 Eq. (5-24)](05_beamforming.md#sec-5-8) only by the solid-angle constant $4\pi$, with identical zeros at $\kappa R = \pi$):
+The resulting $1/3$ cancels $2l + 1 = 3$ identically, so $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$. The sphere-mean-normalized open-sphere weights below equal the open-sphere weights in [Chapter 5, §5.8 Eq. (5-24)](05_beamforming.md#sec-5-8) divided by $4\pi$. At $\kappa R=\pi$, the zeroth-order mode $b_0^{\mathrm{open}}$ reaches its first positive-frequency null, and the first-order mode has $b_1^{\mathrm{open}}(\pi)=\mathrm{j}/\pi$:
 
 $$\begin{aligned}
 b_0^{\mathrm{open}}(\kappa R)
@@ -239,17 +239,17 @@ X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}+1-1-e^{-\mathrm{j}\psi_0}\bigr
 Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}-1-1+e^{-\mathrm{j}\psi_0}\bigr)
 =\frac{1}{2\sqrt{3}}\!\left[\cos\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right)-1\right],\\
 \frac{|Z|}{|X|}&=\frac{1-\cos\psi_0}{|\sin\psi_0|}
-=\tan\!\left(\frac{\psi_0}{2}\right)
-=\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right).
+=\left|\tan\!\left(\frac{\psi_0}{2}\right)\right|
+=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\psi_0 \ne 0.
 \end{aligned}$$
 
-Thus the vertical channel $Z$—ideally zero—already exhibits $|Z|/|X| \approx 20.70\%$ spurious leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.
+When $X=0$, the ratio is undefined. Report the two magnitudes separately in that case. Before equalization, the vertical channel $Z$ should ideally be zero, yet it exhibits $|Z|/|X| \approx 20.70\%$ spurious leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.
 
-Equation (14-6) exposes two physical boundaries for spherical arrays: the open-sphere eigen-null at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in [Appendix C, §18.6.3, Fig. 89](18_appendix-advanced-math.md#sec-18-6-3)). We unpack rigid-sphere scattering and Tikhonov radial equalization step by step below.
+Equation (14-6) exposes two physical boundaries for spherical arrays: the first positive-frequency null of the zeroth-order open-sphere mode at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in [Appendix C, §18.6.3, Fig. 89](18_appendix-advanced-math.md#sec-18-6-3)). We unpack rigid-sphere scattering and Tikhonov radial equalization step by step below.
 
-First, consider how a rigid sphere removes open-sphere nulls. When half a wavelength matches the open-sphere radius ($\kappa R = \pi$, $f_{\mathrm{null}} = \frac{c}{2R}$), $\sin(\pi) = 0$ drives $b_0^{\mathrm{open}}(\pi) = 0$ so omnidirectional pressures cancel across the sphere. By [Appendix C, §18.6.2 Eq. (18-20)](18_appendix-advanced-math.md#sec-18-6-2), radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$.
+First, consider how a rigid sphere removes open-sphere nulls. When half a wavelength matches the open-sphere radius ($\kappa R = \pi$, $f_{\mathrm{null}} = \frac{c}{2R}$), $\sin(\pi) = 0$ drives $b_0^{\mathrm{open}}(\pi) = 0$ so omnidirectional pressures cancel across the sphere. Using [Appendix C, §18.6.2 Eq. (18-19)](18_appendix-advanced-math.md#sec-18-6-2), radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$.
 
-An open sphere is acoustically transparent, letting waves pass through and form interior standing-wave nulls. Flush-mounting sensors on a **rigid solid sphere** blocks radial air motion at the surface, forcing an outgoing scattered wave in radial quadrature with the incident standing wave; because two quadrature waves never share a zero, total surface pressure stays strictly nonzero at every positive frequency.
+On an acoustically transparent sphere, a unit plane wave has unit pressure magnitude at every point. The phase varies across the surface, and the spherical average cancels at $\kappa R=\pi$. A rigid sphere adds a scattered field that enforces zero normal air velocity at the surface. The calculation below checks the coefficient of each radial mode.
 
 Specifically, for $r \ge R$, write the $(l, m)$ total pressure as incident plus scattered wave with unknown coefficient $c_l$ (starting in the $4\pi$-normalized orthonormal convention of [Appendix C, §18.6.2](18_appendix-advanced-math.md#sec-18-6-2) and [Chapter 5, §5.8](05_beamforming.md#sec-5-8)):
 
@@ -303,13 +303,13 @@ $$b_1^{\mathrm{rigid}}(x)
 =\frac{3}{2}\!\left(\mathrm{j}\frac{x}{3}\right)
 \approx \frac{3}{2}\,b_1^{\mathrm{open}}(x).$$
 
-Rigid diffraction expands effective first-order aperture by $3/2\times$, adding $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ sensitivity ([Chapter 3, E03-17](03_array-geometry.md#e03-17)). **Failure Boundary**: Rigid scattering removes interior eigen-nulls, but it does *not* prevent spatial aliasing above $\kappa R > N$ or stop low-frequency $(\kappa R)^l$ attenuation.
+Rigid diffraction expands effective first-order aperture by $3/2\times$, adding $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ sensitivity ([Chapter 3, E03-17](03_array-geometry.md#e03-17)). The rigid surface removes these exact zeros in individual radial modes. A sampled array can still mix higher orders into lower ones, and its low-frequency $(\kappa R)^l$ roll-off remains.
 
-Next, consider Higher-Order Ambisonics (HOA) and Tikhonov radial equalization. Four FOA capsules capture at most $(1+1)^2 = 4$ channels and alias $l \ge 2$ modes above $\kappa R > 1$ ($f_{\mathrm{alias}} \approx \frac{c}{2\pi R}$; [E14-02](#e14-02)).
+Four first-order Ambisonics capsules supply four channels. The rough scale $\kappa R\approx 1$, or $f_{\mathrm{alias}}\approx c/(2\pi R)$, indicates where higher-order contamination becomes a design concern. The tetrahedral example above already shows leakage below this scale. [E14-02](#e14-02) relates the estimate to an array radius.
 
-To sharpen spatial beams, $N$-th-order **Higher-Order Ambisonics (HOA)** uses $Q \ge (N+1)^2$ spherical capsules, lifting the alias-free ceiling linearly to $f_{\mathrm{alias}} \approx \frac{Nc}{2\pi R}$. However, low-frequency modes decay as $(\kappa R)^l$, so naive radial inversion $1/b_l(\kappa R)$ amplifies sensor white noise at $+6l\ \mathrm{dB/oct}$ ([Chapter 0, §0.3.3](00_math-foundations.md#sec-0-3-3); [Chapter 5, §5.8](05_beamforming.md#sec-5-8)).
+An $N$-th-order Ambisonics encoder needs at least $(N+1)^2$ spherical capsule channels. Their positions must also resolve the retained modes. Use $f_{\mathrm{alias}} \approx Nc/(2\pi R)$ as a design estimate, then check higher-order leakage for the actual layout and error budget ([Rafaely et al., 2007](https://doi.org/10.1109/TSP.2006.888896)). At low frequencies, modes decay as $(\kappa R)^l$, so radial inversion $1/b_l(\kappa R)$ amplifies sensor noise at $+6l\ \mathrm{dB/oct}$ ([Chapter 5, §5.8](05_beamforming.md#sec-5-8)).
 
-Regularized radial equalization acts as a frequency-dependent order throttle. Where mode $l$ stands well above the noise threshold ($|b_l| \gg \lambda_{\mathrm{reg}}$), the filter inverts $b_l$ accurately; where $b_l$ plunges deep into low-frequency roll-off ($|b_l| \ll \lambda_{\mathrm{reg}}$), it smoothly folds gain back toward zero rather than amplifying microphone self-noise.
+The design parameter $\lambda_{\mathrm{reg}}$ controls how strongly the equalizer inverts each radial mode. Where $|b_l| \gg \lambda_{\mathrm{reg}}$, the filter approximately inverts $b_l$. Where $|b_l| \ll \lambda_{\mathrm{reg}}$, the retained modal response approaches zero. For a given $\lambda_{\mathrm{reg}}$, measuring signal and noise power in the mode is still needed to establish its SNR.
 
 To derive the closed-form filter, minimize modal equalization error plus white-noise penalty $|d_l b_l - 1|^2 + \lambda_{\mathrm{reg}}^2 |d_l|^2$ via the Wirtinger gradient with respect to $d_l^*$ ([Chapter 0, §0.4.1](00_math-foundations.md#sec-0-4-1)):
 
@@ -330,17 +330,17 @@ h_l^{\mathrm{reg}}(\kappa R)
 
 By AM–GM ($|b_l|^2 + \lambda_{\mathrm{reg}}^2 \ge 2\lambda_{\mathrm{reg}}|b_l|$), modal gain obeys the strict ceiling $|d_l(\kappa R)| \le \frac{1}{2\lambda_{\mathrm{reg}}}$, peaking at $|b_l| = \lambda_{\mathrm{reg}}$.
 
-Check both limits: when $|b_l| \gg \lambda_{\mathrm{reg}}$, $h_l^{\mathrm{reg}} \to 1$ restores full modal resolution; when $|b_l| \ll \lambda_{\mathrm{reg}}$, $|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2 \to 0$ gracefully rolls higher orders out.
+When $|b_l| \gg \lambda_{\mathrm{reg}}$, $h_l^{\mathrm{reg}}$ is close to $1$ and that mode is largely retained. When $|b_l| \ll \lambda_{\mathrm{reg}}$, $|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2$, so higher modes can fade out smoothly at low frequency. At $|b_l|=\lambda_{\mathrm{reg}}$, the retained amplitude response is exactly $1/2$.
 
 On a $32$-capsule rigid sphere ($R = 4.2\ \mathrm{cm}, c = 343\ \mathrm{m/s}$) with $\lambda_{\mathrm{reg}} = 0.05$ (gain cap $1/(2\times 0.05) = 10 \leftrightarrow +20.0\ \mathrm{dB}$), we can compare 3D Plane-Wave Decomposition (PWD) spatial resolution and $\kappa R = 0.5$ ($650\ \mathrm{Hz}$) $\mathrm{WNG}/Q$ directly across $N = 1, 2, 4$:
 
-| Order $N$ (Channels) | Max 3D DI / $-3\ \mathrm{dB}$ HPBW | Alias Ceiling $f_{\mathrm{alias}}$ | LF Boost Slope | $\kappa R=0.5$ Unreg / Reg $\mathrm{WNG}/Q$ |
+| Order $N$ (Channels) | Max 3D DI / $-3\ \mathrm{dB}$ HPBW | Estimated Aliasing Scale $f_{\mathrm{alias}}$ | LF Boost Slope | $\kappa R=0.5$ Unreg / Reg $\mathrm{WNG}/Q$ |
 |---|---|---|---|---|
 | $N=1$ ($4$ ch) | $6.02\ \mathrm{dB}$ / $104.9^\circ$ | $1.30\ \mathrm{kHz}$ | $+6\ \mathrm{dB/oct}$ | $-4.95\ \mathrm{dB}$ / $-4.88\ \mathrm{dB}$ |
 | $N=2$ ($9$ ch) | $9.54\ \mathrm{dB}$ / $65.0^\circ$ | $2.60\ \mathrm{kHz}$ | $+12\ \mathrm{dB/oct}$ | $-19.18\ \mathrm{dB}$ / $-12.00\ \mathrm{dB}$ |
 | $N=4$ ($25$ ch) | $13.98\ \mathrm{dB}$ / $37.7^\circ$ | $5.20\ \mathrm{kHz}$ | $+24\ \mathrm{dB/oct}$ | $-60.17\ \mathrm{dB}$ / $-12.03\ \mathrm{dB}$ |
 
-The table captures HOA's core trade-off clearly: stepping from $N = 1$ to $N = 4$ narrows beamwidth from $104.9^\circ$ to $37.7^\circ$ and quadruples $f_{\mathrm{alias}}$, yet unregularized $\mathrm{WNG}/Q$ at $650\ \mathrm{Hz}$ plunges by $> 55\ \mathrm{dB}$ to $-60.17\ \mathrm{dB}$.
+The table captures HOA's core trade-off clearly: stepping from $N = 1$ to $N = 4$ narrows beamwidth from $104.9^\circ$ to $37.7^\circ$ and quadruples the estimated aliasing scale $f_{\mathrm{alias}}$, yet unregularized $\mathrm{WNG}/Q$ at $650\ \mathrm{Hz}$ plunges by $> 55\ \mathrm{dB}$ to $-60.17\ \mathrm{dB}$.
 
 Enabling $\lambda_{\mathrm{reg}} = 0.05$ automatically rolls off $l = 3, 4$ at low frequencies and holds $\mathrm{WNG}/Q$ at $-12.03\ \mathrm{dB}$ ($\approx +3.0\ \mathrm{dB}$ net WNG at $Q = 32$). **Failure Boundary**: Setting $\lambda_{\mathrm{reg}}$ overly large sacrifices mid-band modal response $h_l^{\mathrm{reg}}$, wasting the spatial resolution paid for by extra capsules ([E14-16](#e14-16)).
 
@@ -463,8 +463,10 @@ Taking expectations over snapshots via Jensen's triangle inequality gives $\|\ba
 
 The equality conditions pinpoint both physical endpoints:
 
-- $\psi = 0 \iff |p| = \rho_0 c\|\vec u\|_2$, $\vec I_r = \vec 0$, and constant flux direction across snapshots—a **pure single-direction free-field traveling wave**.
+- For finite positive mean energy, $\psi=0$ holds if and only if, at the measurement point, $\vec u=p\hat{\vec d}/(\rho_0 c)$ for almost every nonzero-energy snapshot, with a fixed real unit propagation direction $\hat{\vec d}$. A single free-field traveling wave satisfies this condition. A coherent sum of waves can also satisfy it at one point.
 - $\psi = 1 \iff \mathbb{E}[\vec I_a] = \vec 0$—covering isotropic diffuse reverberation, equal-amplitude opposing standing waves, and pure $90^\circ$-quadrature reactive near fields.
+
+For example, set $\rho_0 c=1$. Two plane waves travel at $\pm 60^\circ$ from $+x$, each with pressure phasor $1$ at the sensor. Add a third wave traveling along $-x$ with pressure phasor $-1/2$. The transverse velocity components cancel, leaving $p=3/2$ and $\vec u=(3/2)\hat{\vec x}$. This three-wave field gives $\psi=0$ at that point.
 
 Now consider an uncorrelated mix of one stationary plane wave ($E_{\mathrm{dir}}$, $\|\mathbb{E}[\vec I_{a,\mathrm{dir}}]\|_2 = c E_{\mathrm{dir}}$) and an isotropic diffuse field ($E_{\mathrm{diff}}$, $\mathbb{E}[\vec I_{a,\mathrm{diff}}] = \vec 0$). Zero cross-expectation yields $\mathbb{E}[E] = E_{\mathrm{dir}} + E_{\mathrm{diff}}$ and net flux $c E_{\mathrm{dir}}$. Defining linear Direct-to-Diffuse Ratio $\mathrm{DDR}_{\mathrm{lin}} = E_{\mathrm{dir}} / E_{\mathrm{diff}}$ and canceling $c$ in Eq. (14-12) produces Figure 76(c)'s curve:
 
@@ -538,9 +540,9 @@ Two caveats apply in practice. First, $\mathbf Y_L / L$ for SAD assumes sphere-m
 
 In the table above, **VBAP (Vector Base Amplitude Panning)** decomposes any virtual loudspeaker direction across the closest enclosing triangle (3D) or pair (2D) of physical speakers, mapping regular virtual feeds smoothly onto irregular cinema rigs.
 
-**Algebraic Bridge for EPAD Direction-Invariant Energy**: Given thin SVD $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$, orthonormal columns satisfy $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$. Dropping $\boldsymbol\Sigma$ via $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ yields orthonormal columns $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$.
+**How EPAD preserves loudspeaker feed energy**: Given thin SVD $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$, orthonormal columns satisfy $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$. Dropping $\boldsymbol\Sigma$ via $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ gives $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$.
 
-For any unit plane wave in N3D convention, §14.2's Addition Theorem gives constant squared norm $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$, so total radiated loudspeaker power is:
+For any unit plane wave in N3D convention, the addition theorem in §14.2 gives constant squared norm $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$. The sum of squared loudspeaker feed gains is:
 
 $$\begin{aligned}
 \|\vec d\|_2^2
@@ -550,11 +552,11 @@ $$\begin{aligned}
 =c_0^2 K,
 \end{aligned}$$
 
-strictly independent of incidence angle while avoiding inversion of small singular values.
+This sum is independent of incidence angle, and computing it requires no inversion of small singular values. It approximates total radiated power up to a scale factor when the loudspeakers have comparable radiation efficiencies and their sound fields interact negligibly. With coherent playback, the radiated power also depends on phase and propagation. See [Zotter, Pomberger, and Noisternig, 2012, §4 and Eqs. (30)–(31)](https://doi.org/10.3813/AAA.918490).
 
 Practical Ambisonics decoders further apply frequency-dependent modal weights—Basic, $\max\text{-}r_E$, or in-phase. Below $\approx 700\ \mathrm{Hz}$, human localization tracks interaural phase, so **Basic decoding** ($g_l = 1$) accurately reproduces the **Gerzon velocity vector** $\vec r_V = \frac{\sum_\ell d_\ell \vec u_\ell}{\sum_\ell d_\ell}$. Above $\approx 700\ \mathrm{Hz}$ or away from the central sweet spot, negative antiphase rear lobes cause coloration and image pull; tapering higher-order weights $g_l$ trades slightly wider mainlobes for concentrated acoustic energy or strictly non-negative speaker feeds.
 
-On a centrally symmetric $D$-dimensional spherical $3$-design loudspeaker array ($D = 2$ regular polygon ring, $D = 3$ regular octahedron or higher spherical $3$-design), unit speaker vectors $\{\vec u_\ell\}_{\ell=1}^L$ satisfy zero odd moments $\sum_\ell \vec u_\ell = \vec 0$ and $\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$, with isotropic second moment $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$. Consider first-order loudspeaker feeds $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ with dipole weight $g_1 \ge 0$ (matching Eq. (14-29) in [E14-14](#e14-14)). Squaring $d_\ell$ and applying the $3$-design moment identities evaluates total power and energy-weighted direction directly:
+Take a centrally symmetric $D$-dimensional spherical $3$-design loudspeaker array and a unit source direction $\vec n_s$ in the span of the layout. A horizontal ring uses horizontal source directions, while a spherical layout accepts any 3D direction. Unit speaker vectors $\{\vec u_\ell\}_{\ell=1}^L$ satisfy zero odd moments $\sum_\ell \vec u_\ell = \vec 0$ and $\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$, with isotropic second moment $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$. Consider first-order loudspeaker feeds $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ with dipole weight $g_1 \ge 0$ (matching Eq. (14-29) in [E14-14](#e14-14)). The $3$-design moments give the sum of squared feed gains and the direction vectors weighted by those gains squared:
 
 $$\begin{aligned}
 \sum_{\ell=1}^L d_\ell^2
@@ -588,12 +590,12 @@ g_l^{\mathrm{in\text{-}phase}}
 
 Substituting $N = 1$ checks all three 3D families at a glance: Basic gives $g_1 = 1$, $\max\text{-}r_E$ approximates $g_1 \approx \cos 54.94^\circ \approx 0.5744$ (closely matching exact $1/\sqrt{3} \approx 0.5774$), and in-phase gives $g_1 = \frac{1!\cdot 2!}{0!\cdot 3!} = 1/3$.
 
-Evaluating the opposite-side speaker ($\vec u_\ell = -\vec n_s$) under in-phase gives $1 + 3(1/3)(-1) = 0$, keeping every loudspeaker gain non-negative (2D first-order in-phase uses $g_1 = 1/2$). Key engineering trade-offs compare as follows (full 6-speaker 2D/3D numerical audit in [E14-14](#e14-14)):
+Evaluating the opposite-side speaker ($\vec u_\ell = -\vec n_s$) under in-phase gives $1 + 3(1/3)(-1) = 0$, so every loudspeaker feed gain is non-negative. First-order in-phase in 2D uses $g_1 = 1/2$. The table uses each mode's own front peak for half-power beamwidth and rear amplitude. For the drop in rear feed power, both modes use the same zero-order feed gain $1/L$ (see [E14-14](#e14-14)).
 
 | Modal Weight Family | 1st-Order 3D Weight & $-3\ \mathrm{dB}$ HPBW | Sidelobes & Sweet-Spot Size | Target Use Case |
 |---|---|---|---|
 | **Basic** (all-$1$) | $g_1 = 1.000$; narrowest mainlobe ($104.9^\circ$) | Strong antiphase rear lobe ($-0.50$); smallest sweet spot | $< 700\ \mathrm{Hz}$ velocity-vector ($\vec r_V$) band & centered listening |
-| **$\max\text{-}r_E$** | $g_1 = 1/\sqrt{3} \approx 0.577$; moderate mainlobe ($114.9^\circ$) | Muted rear lobe ($-0.268$, $-8.73\ \mathrm{dB}$ power); medium sweet spot | $> 700\ \mathrm{Hz}$ dual-band crossover in studios & VR domes |
+| **$\max\text{-}r_E$** | $g_1 = 1/\sqrt{3} \approx 0.577$; moderate mainlobe ($114.9^\circ$) | Normalized rear amplitude $-0.268$. With equal zero-order gain, rear feed power is $8.73\ \mathrm{dB}$ below Basic. Medium sweet spot | $> 700\ \mathrm{Hz}$ dual-band crossover in studios & VR domes |
 | **in-phase** | $g_1 = 1/3 \approx 0.333$; widest mainlobe ($131.1^\circ$) | Zero negative sidelobes (all gains $\ge 0$); widest sweet spot | Concert halls, domes & multi-listener off-center cinemas |
 
 In deployment, avoid applying 2D ring weights ($1/\sqrt{2}$) to a 3D spherical rig—rear antiphase crosstalk worsens—and always include phase-matched crossover filters plus diffuse-field gain compensation around $700\ \mathrm{Hz}$ to prevent loudness steps. Once high-frequency magnitude relaxation is developed in §14.6, we will compare SH-domain **HOA-MagLS** directly against sensor-domain **BSM-MagLS**.
@@ -731,7 +733,9 @@ Whenever $\vec w_e^{(t+1)H}\vec h(\Omega_q) = 0$, retain the previous phase $\ph
 
 Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values converge because they are bounded below by zero. When $\lambda=0$, $M=Q$, and $\mathbf H$ is invertible, one weight update matches the prescribed phases. As $\lambda\to\infty$, the penalty drives $\|\vec w_e\|_2$ to zero. The normal matrix stays fixed, so its Cholesky factorization can be computed once before iteration. The accompanying NumPy code calls a general linear solver on the lower triangular factor and on its conjugate transpose in each iteration. A dedicated triangular solver can exploit their structure directly.
 
-Across frequency bins, two practical workflows dominate: running Eq. (14-18) iteratively per bin (warm-started from the adjacent lower bin's converged phase), or using Schörkhuber et al.'s (2018) non-iterative **recursive MagLS**, which steps upward from the BSM-LS crossover bin by borrowing the prior bin's synthesized phase $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ to keep phase smooth across frequency.
+Use the preceding bin's solution to initialize local optimization at the current bin. [Schörkhuber et al., 2018, Eqs. (12)–(15)](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3) also apply a common phase rotation to reduce the difference between neighboring filters.
+
+A recursive approximation starts from the low-frequency complex LS solution. It takes the previous bin's synthesized phase $\phi_q(f_k)=\angle[\vec w_e^H(f_{k-1})\vec h(\Omega_q,f_{k-1})]$ and combines it with the current target magnitude in one linear solve. This is the update in [Hold et al., 2023, Eqs. (5)–(6)](https://acris.aalto.fi/ws/portalfiles/portal/104923196/DAGA2023_Holdetal_MagLS_Phase_Continuation.pdf#page=3). Their Eq. (7) also adds an expected phase increment $\Delta_\phi$ to the previous bin's phase. Eq. (8) estimates a common increment from the low-frequency zeroth-order channel, while Eq. (9) estimates it by direction. Both use the low-frequency phase progression to continue the group delay.
 
 For dynamic head tracking, head-tracked BSM counter-rotates the target HRTF grid via $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ to keep sound images world-locked (Madmoni et al., 2025). Under either iterative or recursive workflows, avoid independent phase jumps across adjacent bins: random inter-bin discontinuities produce severe **non-causal pre-ringing and wrap-around truncation artifacts** after IFFT into finite-length FIR filters, so cross-frequency phase continuity and global group-delay alignment are required before time-domain export.
 
@@ -795,11 +799,11 @@ With both HOA (§§14.2–14.4) and BSM-MagLS (§14.6) established, we can contr
 | Dimension | **HOA-MagLS (Spherical-Harmonic Domain)** | **BSM-MagLS (Microphone Sensor Domain)** |
 |---|---|---|
 | **Input stream** | Encoded $(N+1)^2$-channel HOA stream (spherical array or virtual scene) | Raw $M$-channel observations $\vec x(f)$ on an irregular wearable array |
-| **Band crossover** | Spatial-order cutoff $f_c \approx \frac{N c}{2\pi r_{\mathrm{head}}}$ (LS below, MagLS above) | Duplex-theory crossover $\approx 1.5$–$2\ \mathrm{kHz}$ (BSM-LS below, BSM-MagLS above) |
+| **Band crossover** | Start with the order-based frequency scale $\frac{N c}{2\pi r_{\mathrm{head}}}$ and check the transition from complex LS below to MagLS above | Start near $1.5$–$2\ \mathrm{kHz}$, the binaural perceptual transition region (BSM-LS below, BSM-MagLS above) |
 | **Head tracking** | Lightweight block-diagonal Wigner-D inverse rotation in §14.3 (reducing to Eq. (14-9) at $N=1$) | Counter-rotates or recomputes target HRTF grid $p_e(\mathbf R_{\mathrm{head}}^\top\Omega_q)$ in sensor domain |
 | **Best-fit hardware** | Spherical Ambisonic capture, VR audio engines, broadcast masters | Head-scattered irregular smart glasses and AR headsets |
 
-The selection rule is clear: when an encoded HOA stream is already available, HOA-MagLS eliminates spatial-order truncation roll-off while retaining cheap Wigner-D head tracking. On irregular head-worn glasses, BSM-MagLS bypasses an ill-conditioned intermediate spherical-harmonic encoding step and devotes all $M$ spatial degrees of freedom directly to binaural HRTF matching.
+When an encoded HOA stream is available, HOA-MagLS can improve the high-frequency HRTF magnitude fit at the available order and retain Wigner-D head tracking. The input order still limits the spatial detail the renderer can recover. On an irregular array subject to head scattering, BSM-MagLS fits the binaural HRTFs directly in the microphone domain. See [Schörkhuber et al., 2018, Eq. (12) and results](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3).
 
 <a name="sec-14-7"></a>
 
@@ -1150,7 +1154,7 @@ H_{\mathrm{total}}(f)
 \cos(2\pi f\tau_{\mathrm{proc}}).
 \end{aligned}\tag{14-26}$$
 
-For same-polarity paths ($g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$) of comparable gain, odd half-wavelength delays $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$ ($\cos = -1$) carve periodic **destructive comb notches**:
+For same-polarity paths ($g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$) of comparable gain, delays of an odd number of half-periods $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$ ($\cos = -1$) carve periodic **destructive comb notches**:
 
 $$f_m
 =\frac{2m+1}{2\tau_{\mathrm{proc}}},\qquad
@@ -1171,16 +1175,16 @@ Inside a complete hearable control loop, feedforward Hear-Through interacts with
 
 Even at a tight $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$ ($D = 32$ samples at $f_s = 16\ \mathrm{kHz}$) with $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ (`hear_through_response`):
 
-- **Comb-notch series**: The first notch lands at $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$ ($4\ \mathrm{ms} = 64$-sample period, so $32$ samples $= \lambda/2$ gives $e^{-\mathrm{j}\pi} = -1$ and $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 0$), repeating every $500\ \mathrm{Hz}$ at $750, 1250, \ldots, 3750\ \mathrm{Hz}$.
+- **Comb-notch series**: The first notch lands at $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$ ($4\ \mathrm{ms} = 64$-sample period, so a $32$-sample delay spans half a period and gives $e^{-\mathrm{j}\pi} = -1$ and $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 0$), repeating every $500\ \mathrm{Hz}$ at $750, 1250, \ldots, 3750\ \mathrm{Hz}$.
 - **Constructive peak**: At $f = 4000\ \mathrm{Hz}$, $f\tau_{\mathrm{proc}} = 8$ full cycles ($e^{-\mathrm{j}16\pi} = +1$) doubles amplitude to $H_{\mathrm{total}}(4000\ \mathrm{Hz}) = 2.0$ ($+6.02\ \mathrm{dB}$).
-- **First-notch design ceiling**: Under this equal-gain same-polarity model, pushing $f_0 \ge 5\ \mathrm{kHz}$ requires $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$; gentle cosine roll-off still remains below $5\ \mathrm{kHz}$.
+- **First-notch design ceiling**: Under this equal-gain same-polarity model, pushing $f_0 \ge 5\ \mathrm{kHz}$ requires $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$; below $5\ \mathrm{kHz}$, the response still falls toward the first notch.
 
 ![Figure 79: TWS Hear-Through processing delay and passive-leakage comb-filtering artifacts](../figures_en/fig79_hear_through_comb.png)
 
 Figure 79 verifies Hear-Through comb filtering across three panels:
 
-- **Panel (a) Equal-gain leakage-plus-playback power response**: Solid red ($\tau = 2.0\ \mathrm{ms}$, display floor $-30\ \mathrm{dB}$) carves deep notches at $250\ \mathrm{Hz}$ and odd multiples while peaking at $+6.0\ \mathrm{dB}$ at even multiples; dashed blue ($\tau = 0.1\ \mathrm{ms}$) stays free of notches across the core speech band before rolling toward $5000\ \mathrm{Hz}$.
-- **Panel (b) First notch frequency $f_0 = 1/(2\tau)$ vs. delay $\tau$**: Log-log slope $-1$ line marking $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$, $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$, and the green $4\ \mathrm{kHz}$ speech-band threshold $\tau = 0.125\ \mathrm{ms}$.
+- **Panel (a) Equal-gain leakage-plus-playback power response**: Solid red ($\tau = 2.0\ \mathrm{ms}$, display floor $-30\ \mathrm{dB}$) carves deep notches at $250\ \mathrm{Hz}$ and odd multiples while peaking at $+6.0\ \mathrm{dB}$ at even multiples; dashed blue ($\tau = 0.1\ \mathrm{ms}$) has no exact null in the plotted band. Its first null is at $5000\ \mathrm{Hz}$, and the gain falls as the frequency approaches it.
+- **Panel (b) First notch frequency $f_0 = 1/(2\tau)$ vs. delay $\tau$**. The log-log line has slope $-1$ and marks $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$ and $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$. At the green threshold $\tau = 0.125\ \mathrm{ms}$, the first notch lies at exactly $4\ \mathrm{kHz}$. A shorter delay places the notch above $4\ \mathrm{kHz}$.
 - **Panel (c) Dual-frequency PCM check ($\tau = 2.0\ \mathrm{ms}$)**: Compares steady-window peak amplitudes of clean reference (`0.10` at both tones) against the $2\ \mathrm{ms}$ comb output: $250\ \mathrm{Hz}$ ($\tau = 0.5$ cycle) cancels to `0.00` (`0×` notch), while $4000\ \mathrm{Hz}$ ($\tau = 8$ cycles) doubles in phase to `0.20` (`2.0×`, `+6.0 dB`).
 
 #### Microsecond Time-Domain Hardware Pipelines and Milliwatt Compute Budgets
@@ -1247,13 +1251,13 @@ Left-multiplying Eq. (14-5) ($g_W = 1/2, g_1 = \sqrt{3}/2$) yields $W = 1, X = 1
 
 #### E14-02: Open-Sphere Modal Null $\kappa R = \pi$ and Spatial Aliasing Ceiling
 
-**Problem.** For open-sphere tetrahedral radius $R = 1.5\ \mathrm{cm}$ at $c = 343\ \mathrm{m/s}$, find: (1) first $b_0(\kappa R) = 0$ null $f_{\mathrm{null}}$; (2) $\kappa R = 1$ aliasing limit $f_{\mathrm{alias}}$; (3) $|b_1(\kappa R)|$ and inverse-EQ dB boost at $f = 100\ \mathrm{Hz}$, plus the spherical 2-design discrete leakage boundary below $\kappa R = 1$.
+**Problem.** For open-sphere tetrahedral radius $R = 1.5\ \mathrm{cm}$ at $c = 343\ \mathrm{m/s}$, find: (1) first $b_0(\kappa R) = 0$ null $f_{\mathrm{null}}$; (2) $\kappa R = 1$ estimated aliasing scale $f_{\mathrm{alias}}$; (3) $|b_1(\kappa R)|$ and inverse-EQ dB boost at $f = 100\ \mathrm{Hz}$, plus the spherical 2-design discrete leakage boundary below $\kappa R = 1$.
 
 **Solution.** Evaluating each part in turn:
 
 - **(1) First omnidirectional null**: $\kappa R = \pi \implies f_{\mathrm{null}} = c / (2R) = 343 / 0.03 \approx 11433.33\ \mathrm{Hz}$, where $b_0(\pi) = 0$ and the omnidirectional sum loses zeroth-order pressure completely.
-- **(2) First-order aliasing ceiling**: $\kappa R = 1 \implies f_{\mathrm{alias}} = c / (2\pi R) \approx 3639.34\ \mathrm{Hz}$, above which higher-order harmonics heavily alias into first-order channels.
-- **(3) Low-frequency EQ & 2-design leakage**: At $100\ \mathrm{Hz}$, $\kappa R = 3\pi / 343 \approx 0.0274775$ gives $|b_1| \approx 0.0091585$ via Eq. (14-6), needing $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$ boost—mandating WNG gain limiting. From §14.2's spherical 2-design ratio $|Z|/|X| = \tan(\kappa R/\sqrt{6})$, a horizontal $\theta = 45^\circ$ wave leaks $20.70\%$ at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$.
+- **(2) Estimated first-order aliasing scale**: $\kappa R = 1 \implies f_{\mathrm{alias}} = c / (2\pi R) \approx 3639.34\ \mathrm{Hz}$, a design scale for significant contamination. The four-capsule geometry can already leak higher orders below it.
+- **(3) Low-frequency EQ & 2-design leakage**: At $100\ \mathrm{Hz}$, $\kappa R = 3\pi / 343 \approx 0.0274775$ gives $|b_1| \approx 0.0091585$ via Eq. (14-6), needing $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$ boost—mandating WNG gain limiting. From §14.2's spherical 2-design ratio $|Z|/|X| = \left|\tan(\kappa R/\sqrt{6})\right|$, a horizontal $\theta = 45^\circ$ wave leaks $20.70\%$ at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$.
 
 <a id="e14-03"></a>
 
@@ -1395,13 +1399,13 @@ Above $500\ \mathrm{Hz}$, wind degenerates nearly to spatially white diagonal no
 
 #### E14-14: First-Order Ambisonic Energy-Vector ($\max\text{-}r_E$) Decoding and Sidelobe Suppression
 
-**Problem.** Consider an $L$-loudspeaker centrally symmetric $D$-dimensional spherical 3-design isotropic layout whose first and third directional moments vanish ($\sum_\ell \vec u_\ell = \vec 0$, $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$) with second moment $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$. Here $D = 2$ uses a horizontal regular hexagon ($L = 6, \mathbf P_2 = \operatorname{diag}(1, 1, 0)$) and $D = 3$ uses a regular octahedron ($L = 6, \mathbf P_3 = \mathbf I_3$; §14.2's 4-point tetrahedron is only a 2-design).
+**Problem.** Consider an $L$-loudspeaker centrally symmetric $D$-dimensional spherical 3-design isotropic layout whose first and third directional moments vanish ($\sum_\ell \vec u_\ell = \vec 0$, $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$) with second moment $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$. The unit source direction lies in the layout's span, so $\mathbf P_D\vec n_s=\vec n_s$. Here $D = 2$ uses a horizontal regular hexagon ($L = 6, \mathbf P_2 = \operatorname{diag}(1, 1, 0)$) and $D = 3$ uses a regular octahedron ($L = 6, \mathbf P_3 = \mathbf I_3$; §14.2's 4-point tetrahedron is only a 2-design).
 
-A first-order decoder feeds loudspeaker $\ell$ with dipole weight $g_1 \ge 0$: (1) prove total radiated power $\sum_\ell d_\ell^2$ is independent of $\vec n_s$, derive Gerzon's energy vector $\vec r_E$, and find optimal $g_1^{\star}$ maximizing $\|\vec r_E\|_2$ for $D = 2, 3$; (2) for $\vec n_s = [1, 0, 0]^\top$, evaluate $\|\vec r_E\|_2$, minimum gain, and rear sidelobe suppression under Basic ($g_1 = 1$), $\max\text{-}r_E$, and in-phase ($g_1 = 1/D$) decoding.
+A first-order decoder feeds loudspeaker $\ell$ with dipole weight $g_1 \ge 0$: (1) prove the sum of squared feed gains $\sum_\ell d_\ell^2$ is independent of $\vec n_s$, derive Gerzon's energy vector $\vec r_E$, and find optimal $g_1^{\star}$ maximizing $\|\vec r_E\|_2$ for $D = 2, 3$; (2) for $\vec n_s = [1, 0, 0]^\top$, evaluate $\|\vec r_E\|_2$, minimum gain, and rear feed power relative to Basic under Basic ($g_1 = 1$), $\max\text{-}r_E$, and in-phase ($g_1 = 1/D$) decoding. Use the same zero-order feed gain $1/L$ in each mode.
 
 **Solution.** (1) On a $D \in \{2, 3\}$ spherical 3-design, $\vec n_s$ satisfies $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s) = 0$, $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 = L / D$, and $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$.
 
-Squaring $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ and summing cancels the linear cross-term, leaving total power $\sum_\ell d_\ell^2 = (1 + D g_1^2)/L$ independent of $\vec n_s$. Likewise $\sum_\ell d_\ell^2\vec u_\ell$ cancels zeroth- and second-order odd terms to leave $\frac{2g_1}{L}\vec n_s$; dividing and canceling $1/L$ yields:
+Squaring $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ and summing cancels the linear cross-term, leaving $\sum_\ell d_\ell^2 = (1 + D g_1^2)/L$ independent of $\vec n_s$. Likewise $\sum_\ell d_\ell^2\vec u_\ell$ cancels zeroth- and second-order odd terms to leave $\frac{2g_1}{L}\vec n_s$; dividing and canceling $1/L$ yields:
 
 $$\begin{aligned}
 d_\ell(\vec n_s)
@@ -1416,8 +1420,8 @@ Differentiating $f(g_1) = 2g_1 / (1 + Dg_1^2)$ sets $2(1 - D g_1^2) = 0$, giving
 
 (2) Evaluating at $\vec n_s = [1, 0, 0]^\top$ (`ambisonic_sofa_rendering.py` & `E14-14`):
 
-- **2D Regular Hexagon ($D = 2, L = 6$)**: Basic ($g_1 = 1$) gives $\|\vec r_E\|_2 = 2/3 \approx 0.666667$ and rear gain $-1/6 \approx -0.166667$; $\max\text{-}r_E$ ($g_1 = 1/\sqrt{2}$) raises $\|\vec r_E\|_2$ to $1/\sqrt{2} \approx 0.707107$ (energy spread $2\arccos\|\vec r_E\|_2 = 90.00^\circ$), lowers rear gain to $(1 - \sqrt{2})/6 \approx -0.069036$, and cuts rear power by $-7.66\ \mathrm{dB}$; in-phase ($g_1 = 0.5$) zeroes rear gain while keeping $\|\vec r_E\|_2 = 2/3$.
-- **3D Regular Octahedron ($D = 3, L = 6$)**: Basic ($g_1 = 1$) gives $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$, $\|\vec r_E\|_2 = 0.500000$, and a $-1/3$ rear lobe; 3D $\max\text{-}r_E$ ($g_1 = 1/\sqrt{3}$) lifts $\|\vec r_E\|_2$ to $1/\sqrt{3} \approx 0.577350$, cuts rear gain to $(1 - \sqrt{3})/6 \approx -0.122008$ ($-8.73\ \mathrm{dB}$); 3D in-phase ($g_1 = 1/3$) gives non-negative $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$, eliminating off-center antiphase coloration.
+- **2D Regular Hexagon ($D = 2, L = 6$)**: Basic ($g_1 = 1$) gives $\|\vec r_E\|_2 = 2/3 \approx 0.666667$ and rear gain $-1/6 \approx -0.166667$; $\max\text{-}r_E$ ($g_1 = 1/\sqrt{2}$) raises $\|\vec r_E\|_2$ to $1/\sqrt{2} \approx 0.707107$ (energy spread $2\arccos\|\vec r_E\|_2 = 90.00^\circ$), lowers rear gain to $(1 - \sqrt{2})/6 \approx -0.069036$, and yields rear feed power $7.66\ \mathrm{dB}$ below Basic; in-phase ($g_1 = 0.5$) zeroes rear gain while keeping $\|\vec r_E\|_2 = 2/3$.
+- **3D Regular Octahedron ($D = 3, L = 6$)**: Basic ($g_1 = 1$) gives $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$, $\|\vec r_E\|_2 = 0.500000$, and a $-1/3$ rear lobe; 3D $\max\text{-}r_E$ ($g_1 = 1/\sqrt{3}$) lifts $\|\vec r_E\|_2$ to $1/\sqrt{3} \approx 0.577350$, cuts rear gain to $(1 - \sqrt{3})/6 \approx -0.122008$, with rear feed power $8.73\ \mathrm{dB}$ below Basic; 3D in-phase ($g_1 = 1/3$) gives non-negative $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$, with zero rear feed and $\|\vec r_E\|_2=0.5$.
 
 <a id="e14-15"></a>
 
@@ -1460,7 +1464,7 @@ At $\dot\theta_{\mathrm{yaw}} = 180^\circ/\mathrm{s}$ ($\lvert p\rvert = 1, \phi
 
 #### E14-16: Rigid-Sphere Higher-Order Ambisonics ($N=2$, 9-Channel vs. $N=1$, 4-Channel) Radial Mode Boost and Low-Frequency WNG Amplification
 
-**Problem.** Consider a rigid solid spherical array of radius $R = 4.2\ \mathrm{cm}$ (commercial $Q = 32$-capsule Eigenmike em32 scale) at $c = 343\ \mathrm{m/s}$, using §14.2 sphere-mean normalization ($b_0^{\mathrm{rigid}}(0) = 1$, differing from [Chapter 5, §5.8 Eq. (5-24)](05_beamforming.md#sec-5-8) only by $4\pi$):
+**Problem.** Consider a rigid solid spherical array of radius $R = 4.2\ \mathrm{cm}$ (commercial $Q = 32$-capsule Eigenmike em32 scale) at $c = 343\ \mathrm{m/s}$, using §14.2 sphere-mean normalization ($b_0^{\mathrm{rigid}}(0) = 1$, with the rigid-sphere weights in [Appendix C, §18.6.2 Eq. (18-20)](18_appendix-advanced-math.md#sec-18-6-2) divided by $4\pi$):
 
 $$\begin{aligned}
 b_l^{\mathrm{rigid}}(\kappa R)
@@ -1538,7 +1542,7 @@ Applying $\lambda_{\mathrm{reg}} = 0.05$ automatically folds $l = 2$ gain back t
 - Rafaely, B., *Fundamentals of Spherical Array Processing*, Springer (1st ed. 2015; 2nd ed. 2019, Chs. 2–4, [DOI](https://doi.org/10.1007/978-3-319-99561-8)); and Zotter, F. & Frank, M., *Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality*, Springer, 2019 ([DOI](https://doi.org/10.1007/978-3-030-17207-7)): systematically develop open- and rigid-sphere radial modal weights $b_l(\kappa R)$, HOA rotations, and 3D Ambisonic encoding/decoding theory.
 - Pulkki, V., *Spatial Sound Reproduction with Directional Audio Coding*, *JAES* 55(6), 2007, pp. 503–516 ([AES E-Library](https://www.aes.org/publications/elibrary-page/?id=14170)); and Epain, N. & Jin, C. T., *Spherical Harmonic Signal Covariance and Sound Field Diffuseness*, *IEEE/ACM Transactions on Audio, Speech, and Language Processing* 24(10), 2016, pp. 1796–1807 ([DOI](https://doi.org/10.1109/TASLP.2016.2585862)): introduce DirAC parametric spatial coding via short-time active intensity and diffuseness $\psi$ Eq. (14-12) and higher-order covariance-eigenvalue diffuseness estimation (COMEDIE).
 - 3GPP, *TS 26.253: Codec for Immersive Voice and Audio Services (IVAS); Detailed Algorithmic Description*, 2024–2025; and ISO/IEC, *ISO/IEC 23090-4:2025: Information Technology — Coded Representation of Immersive Media — Part 4: MPEG-I Immersive Audio*, 2025: standardize DirAC-derived MASA parametric spatial audio for 5G communications and 6DoF immersive audio rendering with occlusion, diffraction, and Doppler acoustics.
-- Schörkhuber, C., Zaunschirm, M., & Höldrich, R., *Binaural Rendering of Ambisonic Signals via Magnitude Least Squares*, DAGA 2018, pp. 339–342: formulates high-frequency Magnitude Least Squares (MagLS) releasing target phase degrees of freedom together with cross-frequency phase recursion.
+- Schörkhuber, C., Zaunschirm, M., & Höldrich, R., *Binaural Rendering of Ambisonic Signals via Magnitude Least Squares*, DAGA 2018, pp. 339–342. Eq. (12) defines complex fitting at low frequencies and magnitude fitting at high frequencies. Eqs. (13)–(15) align the overall phase of neighboring bins. [Author paper](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf)
 - Madmoni, L., Donley, J., Tourbabin, V., & Rafaely, B., *Beamforming-Based Binaural Reproduction by Matching of Binaural Signals*, AES AVAR, 2020; and Madmoni, L., Ben-Hur, Z., Donley, J., Tourbabin, V., & Rafaely, B., *Design and Analysis of Binaural Signal Matching with Arbitrary Microphone Arrays and Listener Head Rotations*, *EURASIP Journal on Audio, Speech, and Music Processing* 2025:11, 2025 ([DOI](https://doi.org/10.1186/s13636-025-00402-9)): establishes complete BSM-LS, high-frequency BSM-MagLS, and head-tracked pipelines for smart glasses and irregular head-worn arrays.
 - Donley, J. et al., *EasyCom: An Augmented Reality Dataset to Support Algorithms for Easy Communication in Noisy Environments*, 2021 ([arXiv:2107.04174](https://arxiv.org/abs/2107.04174)); Engel, J. et al., *Project Aria: A New Tool for Egocentric Multi-Modal AI Research*, 2023 ([arXiv:2308.13561](https://arxiv.org/abs/2308.13561)); Hafezi, S. et al., *Subspace Hybrid Beamforming for Head-Worn Microphone Arrays*, ICASSP 2023 ([arXiv:2303.08967](https://arxiv.org/abs/2303.08967)); and Corey, R. M. & Singer, A. C., *Motion-Tolerant Beamforming with Deformable Microphone Arrays*, IEEE WASPAA 2019 ([DOI](https://doi.org/10.1109/WASPAA.2019.8937147)): provide canonical egocentric smart-glasses benchmarks and adaptive beamforming architectures for rapid head motion and deformable wearable arrays.
 - Marquardt, D., Hohmann, V., & Doclo, S., *Interaural Coherence Preservation in Multi-Channel Wiener Filtering-Based Noise Reduction for Binaural Hearing Aids*, *IEEE/ACM Transactions on Audio, Speech, and Language Processing* 23(12), 2015, pp. 2162–2176 ([DOI](https://doi.org/10.1109/TASLP.2015.2471096)): systematically analyzes diffuse-noise interaural coherence collapse under single-target binaural Wiener and MVDR filtering and formulates BMWF-IC optimization.

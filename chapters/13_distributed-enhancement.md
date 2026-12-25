@@ -22,8 +22,8 @@
 
 读图 111 可以直观把握分布式协同与集中式架构的分水岭：
 
-- **子图 (a) 集中式原始回传**：每个节点将全部 $M_u$ 路原始音频送往融合中心（FC），无线带宽与发射功耗随总阵元数 $\sum_u M_u$ 线性膨胀，容易撞上空口与续航瓶颈。
-- **子图 (b) DANSE 压缩广播**：每个节点先在本地线性压缩出 $Q$ 路信号 $\vec z_u = \mathbf F_u^H\vec x_u$（通常 $Q \ll M_u$）向外广播，再结合本地原始通道与邻居压缩流求解最优滤波；通信量节省约 $M_u / Q$ 倍，且在满足收敛条件后与集中式全局多通道维纳滤波（MWF）严格等价。
+- **子图 (a) 集中式原始回传**。每个节点将全部 $M_u$ 路原始音频送往融合中心（FC）。在各路采样率和样本位宽相同的情况下，音频数据率与总通道数 $\sum_u M_u$ 成正比。
+- **子图 (b) DANSE 压缩广播**。每个节点将 $M_u$ 路本地信号压缩成 $Q$ 路 $\vec z_u = \mathbf F_u^H\vec x_u$ 向其他节点广播，再用本地原始通道和收到的压缩流估计自己的目标。若采样率和位宽与原始流相同，节点 $u$ 发出的音频数据率是原来的 $Q/M_u$，实际空口占用还取决于广播方式、协议开销和重传。在参考目标共享低维子空间、统计量与更新方式满足[§13.10](#sec-13-10)条件时，顺序 DANSE 可达到与各节点对应的集中式多通道维纳滤波（MWF）解。
 
 不同节点通常希望恢复各自位置听到的目标声像，例如双耳助听器左右耳节点需要保留各自的头相关双耳线索，因此各节点的最优输出波形不必逐点相同。要想把这一机制说清，必须把“通信压缩丢掉了哪些维度”“各节点以哪一路声像为参考”以及“时钟与广播滤波器何时变化”纳入同一套数学模型。
 
@@ -619,7 +619,7 @@ $$\begin{aligned}
 
 两行等式清楚表明：右乘可逆 $\mathbf Q_u$ 不改变列空间 $\operatorname{range}(\tilde{\mathbf P}_u) = \operatorname{range}(\mathbf P_u)$。下游节点把 $\mathbf Q_u^{-H}$ 吸收进组合算子 $\mathbf G_{v,u}^H$ 后，有效全局权重分块 $\tilde{\mathbf P}_u\tilde{\mathbf G}_{v,u} = \mathbf P_u\mathbf Q_u\mathbf Q_u^{-1}\mathbf G_{v,u} = \mathbf P_u\mathbf G_{v,u}$ 与物理输出均保持完全不变。
 
-为了在松弛混合前把旧压缩矩阵 $\mathbf F_u^i$ 对齐到本轮新解 $\mathcal F_u(\{\mathbf F_v^i\})$ 的同一目标坐标系，$rS$-DANSE$^+$ 让节点 $u$ 先在纯广播空间求解 $UQ$ 维辅助 LMMSE 问题：
+为了在松弛混合前把旧压缩矩阵 $\mathbf F_u^i$ 对齐到本轮新解 $\mathcal F_u(\{\mathbf F_v^i\})$ 的目标坐标系，$rS$-DANSE$^+$ 让节点 $u$ 先在仅包含广播流的空间求解 $UQ$ 维辅助 LMMSE 问题。设 $\mathbf R_{xx}\succ 0$，且本轮每个压缩矩阵 $\mathbf F_v^i$ 均列满秩，则广播协方差 $\mathbf R_{zz,i}$ 可逆。
 
 $$\begin{aligned}
 \hat{\mathbf G}_u^{i+1}
@@ -627,6 +627,8 @@ $$\begin{aligned}
 \mathbb{E}\bigl[\|\vec d_u-\mathbf G^H\vec z^i\|_2^2\bigr]\\
 &=\mathbf R_{zz,i}^{-1}\mathbf R_{z d_u,i}.
 \end{aligned}$$
+
+这个秩条件与 [§13.5](#sec-13-5) 的局部协方差判据相同，只是辅助问题连本节点也使用压缩信号。若某节点在两列使用完全相同的非零权重，该节点的两路广播完全相同，$\mathbf R_{zz,i}$ 便会奇异，即使原始观测协方差为单位阵也一样。退化检测见 [E13-07](#e13-07)。
 
 随后抽出作用于自身旧广播 $\vec z_u^i$ 的 $Q \times Q$ 子块 $\mathbf G_{uu}^{i+1}$，将旧广播 $\mathbf F_u^i$ 右乘 $\mathbf G_{uu}^{i+1}$ 完成基底对齐，再按步长 $\alpha_i$ 做凸组合：
 
@@ -636,7 +638,7 @@ $$\begin{aligned}
 +\alpha_i\mathcal F_u(\{\mathbf F_v^i\}).
 \end{aligned}\tag{13-14}$$
 
-配合这一步基底对齐，在 $\mathbf R_{xx} \succ 0$、精确二阶统计、$Q = S$ 且步长序列 $\{\alpha_i\}$ 满足以下三条确定性条件时，同时更新与异步更新都能严格保证全局收敛：
+Bertrand 与 Moonen 的定理 IV.1 给出了带基底对齐的同时更新 $rS$-DANSE$^+$ 的收敛结论。定理假设 $\mathbf R_{xx} \succ 0$、二阶统计精确已知，且 $Q=S$。所有节点的目标均为同一 $S$ 维潜在源向量的可逆变换 $\vec d_u = \mathbf B_u\vec s$（见 [§13.11](#sec-13-11)），确定性步长 $\{\alpha_i\}$ 满足以下三条条件。本章按矩阵逆来写更新式，使用这个结论前还须确认每轮的辅助求解与局部求解均有定义。
 
 $$\begin{gathered}
 \alpha_i\in(0,1],\\
@@ -644,19 +646,31 @@ $$\begin{gathered}
 \sum_{i=0}^{\infty}\alpha_i=\infty.
 \end{gathered}\tag{13-15}$$
 
-式(13-15)的三条条件分工明确：$\alpha_i \to 0$ 让迭代后期的同时替换耦合扰动逐步平息；而级数发散 $\sum_{i=0}^\infty \alpha_i = \infty$ 保证算法拥有走完任意初值距离的总步程，不会中途停滞。由于这里分析的是确定性精确统计迭代，无需像随机梯度下降那样附加 $\sum_i \alpha_i^2 < \infty$。
+步长趋于零，使迭代后期同时更新的相互扰动减弱。步长之和发散，意味着算法没有固定的总步长预算。这组确定性条件无需额外要求步长平方之和有限。省去辅助基底对齐优化的简化版本，原论文 §IV-C 给出的是仿真结果。
 
 回到 §13.7 四麦白噪声锚点（$Q = 1, d_1 = s$）看一个最小反例：假设第 $i$ 轮节点 $1$ 持有符号翻转的广播 $\vec f_1^i = -[2, 1]^\top / 13$（相当于 $\mathbf Q_1 = -1$），节点 $2$ 持有 $\vec f_2^i = [4, -1]^\top / 13$，本轮新局部解为 $\mathcal F_1 = +[2, 1]^\top / 13$。若直接用未对齐的式(13-13)取 $\alpha_i = 0.5$，新旧相加变成 $\frac{1}{2}(-[2, 1]^\top/13) + \frac{1}{2}([2, 1]^\top/13) = \vec 0$，广播瞬间塌缩为零。
 
 改用 $rS$-DANSE$^+$ 后，纯广播辅助方程 $\mathbf R_{zz,i}\hat{\mathbf G}_1^{i+1} = \vec r_{zd_1,i}$ 精确解出 $\hat{\mathbf G}_1^{i+1} = [-1, 1]^\top$，即自对齐因子 $G_{11}^{i+1} = -1$。于是 $\vec f_1^i G_{11}^{i+1} = +[2, 1]^\top / 13$ 与新解同号，式(13-14)输出 $\vec f_1^{i+1} = +[2, 1]^\top / 13$，零抵消保持最优子空间。
 
-若步长违反式(13-15)（如常值 $0.5$ 或几何步长 $2^{-i-1}$，见 [E13-15](#e13-15)），或旧广播与目标正交导致 $\mathbf G_{uu}^{i+1}$ 奇异，则收敛保证失效。
+常值 $0.5$ 和几何步长 $2^{-i-1}$ 分别违反式(13-15)的趋零与累积步长条件（见 [E13-15](#e13-15)）。即使步长满足条件，也要检查更新后的广播秩。
+
+设两节点分别观测 $(x_{11},x_{12})$ 和 $x_2$，三路均为零均值、互不相关且方差为 $1$。两个节点都估计 $s=x_{11}+\eta$，其中 $\eta$ 为独立的零均值、单位方差噪声。起始广播为 $x_{11}$ 和 $x_2$，所以首轮 $\mathbf R_{zz,0}=\mathbf I_2$。节点 2 的对齐系数和新局部权重均为零，节点 1 仍广播 $x_{11}$。于是次轮 $\mathbf R_{zz,1}=\operatorname{diag}(1,0)$，辅助逆矩阵不存在。
+
+单个对齐子块奇异时，应检查它与新局部解混合后的广播是否仍列满秩。实际遇到零广播可参考 [E13-07](#e13-07) 剔除无信息支路并回退。
 
 对照原论文阅读时可记一下字母对应：原文用 $J, K, Q$ 依次表示节点数、广播路数与源数，对应本章的 $U, Q, S$，因此原文的 $K = Q$ 在本章记作 $Q = S$。
 
 #### 异步更新仍需样本时间轴
 
-分布式文献中的“异步更新（Asynchronous DANSE）”专指**滤波器参数更新时刻异步**：各节点无需统一口令，可按各自节奏唤醒并更新权重，只要每个节点持续获得无穷多次更新机会即可（Part II §IV-D 脚注 8）。
+$rA$-DANSE$^+$ 允许各节点在不同的时刻更新滤波参数。[原论文定理 IV.2](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) 沿用前述统计和全局步长条件，式(33)要求每个节点更新无穷多次，脚注 8 要求参与融合的音频采样时刻同步。下面这个算例表明，按式(35)使用全局步长时，允许任意稀疏的更新时刻会留下一个收敛漏洞。
+
+设节点 1 观测 $x_{11},x_{12}$，节点 2 观测 $x_2$，三路观测均为零均值、互不相关且方差为 $1$。两个节点的共同目标为 $s=x_{11}+x_2+\eta$，其中 $\eta$ 是独立的零均值、单位方差噪声。每个节点广播一路。节点 2 每轮更新，广播一直是 $x_2$。节点 1 以 $[1,1]^\top$ 初始化，只在 $i=2^m$（$m=0,1,\ldots$）更新。全局步长 $\alpha_i=1/(i+1)$ 满足式(13-15)，但节点 1 的有效步长之和有限，因为 $1/(2^m+1)<2^{-m}$。
+
+节点 1 直接使用本地观测时，新解在本地的权重为 $[1,0]^\top$。若旧广播权重的斜率为 $r>0$，辅助解对齐后的本地权重为 $[1,r]^\top/(1+r^2)$，即 $[1,0]^\top$ 投影到旧广播方向。按式(13-14)混合后，新斜率为 $r(1-\alpha_i)/(1+\alpha_i r^2)$。
+
+由于斜率从 $1$ 开始递减，每次至少保留旧斜率的 $(1-\alpha_i)/(1+\alpha_i)$ 倍。代入实际更新时刻，该因子为 $1/(1+2^{1-m})$。由 $1+x\le e^x$ 及 $\sum_{m=0}^{\infty}2^{1-m}=4$，这些因子的乘积至少为 $e^{-4}>0$。因此节点 1 的广播不能收敛到只含 $x_{11}$ 的方向。按递推计算，斜率约收敛至 $0.13283$，节点 2 的均方误差 $1+r^2/(1+r^2)$ 约为 $1.01734$，集中式最优误差为 $1$。
+
+工程实现可按各节点自身的更新次数设调和步长，以排除这个有限总步长的问题。采用节点本地步长属于另一种迭代配置，其完整收敛条件需单独核对。
 
 需要把“参数更新异步”与“ADC 采样时钟异步”严格区分开。如果两台设备的硬件晶振存在采样率偏移（SRO），同一帧编号下的跨节点相位差每秒都会旋转，底层的平稳空间协方差模型式(13-2)本身便不再成立。
 
@@ -1067,7 +1081,7 @@ $$\begin{aligned}
 
 对单频分量 $s(t) = e^{\mathrm{j}2\pi f_k t}$，节点 $1$ 采得 $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$，而节点 $2$ 采得 $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$（$|\varepsilon| \ll 1$）。
 
-在帧移为 $H$ 点的 STFT 域，第 $\ell$ 帧复谱由此满足 $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$。
+在帧移为 $H$ 点的 STFT 域，若两路已经粗对齐，且帧内漂移引起的相位变化可以忽略，第 $\ell$ 帧复谱近似满足 $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$。
 
 沿用全书与式(13-2)一致的互谱约定 $\hat\Gamma_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$，跨节点互谱每推进一帧沿**正向**旋转相位 $+2\pi f_k \varepsilon H / f_s$。取相隔 $L$ 帧的共轭相干乘积 $P_k[\ell] = \hat\Gamma_{12}[k, \ell + L]\,\hat\Gamma_{12}^*[k, \ell]$，静态声学相位与 $\tau_0$ 严格抵消，仅留下与频率 $f_k$ 成正比的线性相位斜坡：
 
@@ -1083,7 +1097,7 @@ P_k[\ell]
 
 实现式(13-23)需核对两项约束。第一是**共轭符号约定**：在 $\hat\Gamma_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$ 下，$\varepsilon > 0$ 给出正相位斜率；例如取 $f_s = 16\,\mathrm{kHz}$、$\varepsilon = +100\,\mathrm{ppm}$、$f_k = 2\,\mathrm{kHz}$、$H = 128$、$L = 10$，可得 $\arg P_k \approx +0.1005\,\mathrm{rad}$。若代码改用反向共轭 $\hat{\mathbb{E}}[X_1^* X_2]$ 却未配套取反，送入重采样器反而会把频偏放大一倍。
 
-第二是**无卷绕上界**：要使最高分析频率 $f_{\max}$（常取 $f_s / 2$）跨越 $L$ 帧的相位增量留在 $(-\pi, \pi)$ 内，须满足 $|\varepsilon| L H f_{\max} / f_s < 1/2$。例如 $|\varepsilon| = 100\,\mathrm{ppm}$ 且 $f_{\max} = f_s / 2$ 时，须控制 $L H < 10^4$ 点。
+第二是**逐频主值相位的无卷绕条件**：要使最高分析频率 $f_{\max}$（常取 $f_s / 2$）跨越 $L$ 帧的相位增量留在 $(-\pi, \pi)$ 内，须满足 $|\varepsilon| L H f_{\max} / f_s < 1/2$。例如 $|\varepsilon| = 100\,\mathrm{ppm}$ 且 $f_{\max} = f_s / 2$ 时，须控制 $L H < 10^4$ 点。直接用复数寻峰时可容许个别频点发生主值卷绕，见 [E13-21](#e13-21)。
 
 基于式(13-23)的相干漂移机理，盲 SRO 估计与会议评测基准的主流路线归纳如下：
 
@@ -1142,7 +1156,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 | **BLE LE Audio**（LC3 / ISO / Auracast） | 约 $16$～$320\,\mathrm{kbit/s}$ 有损 LC3 帧；支持广播等时流（BIS） | $10$～$30\,\mathrm{ms}$ 级固定等时帧间隔，抖动较小 | 等时同步锚点（约数微秒～数十微秒级），跨芯片仍常有残余 SRO | 帧级丢失；适合低功耗可穿戴单路压缩广播，但有损编码会改变频域线性相位，须在解码后谨慎做相干合并 |
 | **Wi-Fi**（IEEE 802.11 CSMA/CA） | 数十至数百 $\mathrm{Mbit/s}$，可承载未压缩 PCM16 / 浮点流 | 信道竞争导致 $5$～$100\,\mathrm{ms}$ 强随机抖动与重传突发 | 依赖应用层 RTCP 或 TSF 硬件时间戳，通常需软件 SRO 跟踪 | 突发连续丢包（易形成几十毫秒采样缺口）；适合会议室桌面多设备高带宽协同，须配硬截止回退策略 |
 | **UWB**（IEEE 802.15.4z） | 数至数十 $\mathrm{Mbit/s}$（短距脉冲通信） | 亚毫秒级短帧低抖动 | 纳秒级硬件时间戳与厘米级双向测距（TWR） | 兼具精确节点自测距与高精度时钟锚定能力，极适合作为多节点空间标定与同步辅助链路 |
-| **有线以太网 AES67 / PTPv2** | 局域网千兆级无压缩 $48\,\mathrm{kHz}$ PCM24 多通道流 | 确定性亚毫秒至数毫秒交换转发延迟 | 硬件 PTPv2 主从锁相（$< 1\,\mu\mathrm{s}$，零长期 SRO） | 极低丢包率；专业会议吊麦、演播室与固定安装分布式阵列的工业基准传输底座 |
+| **有线以太网 AES67 / PTPv2** | $48\,\mathrm{kHz}$ PCM24 每通道净音频负载 $1.152\,\mathrm{Mbit/s}$，另计协议开销 | 交换转发和接收缓冲受设备与网络负载影响 | PTPv2 提供时间基准，须实测 ADC 采样时钟是否锁相及剩余时差 | 按播放截止时刻核对迟到和丢包 |
 
 <a id="clock-recovery-recordings"></a>
 
@@ -1164,7 +1178,7 @@ $$\hat{\varepsilon}=\operatorname{median}_{i<j}\frac{d_j-d_i}{n_j-n_i},
 
 常数项 $\hat b$ 吸收起录时差与固定传播时差，补偿时在 $m(n) = n + \hat b + \hat{\varepsilon}n$ 处两点线性插值。遇到缺包、弱峰或本块预测残差超过 $2$ 样点时，放弃旧拟合让远端退出，待连续积累 $4$ 块有效观测且斜率落在 $\pm 500\,\mathrm{ppm}$ 内（并留 $130$ 点缓冲）再重新接入。
 
-人为标记第 $12$～$14$ 块缺失后，第 $15$～$18$ 块重建拟合，最早在第 $19$ 块加缓冲处交出对齐结果（距缺口结束 $2.568\,\mathrm{s}$）。下表对比了合成真值与 LibriWASN 实录（$200\,\mathrm{ms}$ 房间单讲摘录）上，固定初值时差与逐块跟踪更新的残差表现：
+人为标记第 $12$～$14$ 块缺失后，第 $15$～$18$ 块重建拟合，最早在第 $19$ 块加缓冲处交出对齐结果，距缺口结束 $2.568\,\mathrm{s}$。下表对比固定时差与逐块更新的残差。LibriWASN200 实录为 $25$ 个 $8192$ 点块的单讲摘录，所在房间的混响时间约为 $T_{60}\approx200\,\mathrm{ms}$（[数据集论文 §2](https://ris.uni-paderborn.de/download/48270/48483/SchTgbHaeb2023Final.pdf#page=1)）。
 
 | 输入及参考时钟 | 频偏估计中位数（ppm） | 固定时差块中心残差 RMS（样点） | 跟踪更新块中心残差 RMS（样点） |
 |---|---:|---:|---:|
@@ -1452,9 +1466,11 @@ J_{\mathrm{mix}}&=(H_{\mathrm{mix}}-1)^2+\frac{11^2+12^2}{31^2}\\
 <a id="e13-19"></a>
 #### E13-19：AES67/PTPv2亚微秒硬件同步预算与软件SRO-DANSE对照
 
-**题目**：考察采样率 $f_s = 48\,\mathrm{kHz}$、分析频率 $f = 2.4\,\mathrm{kHz}$ 的双节点系统：（1）在有线 AES67 / IEEE 1588 PTPv2 锁相下满足 $|\tau_u| \le \tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s}$，求采样周期 $T_s$、最坏反向偏置相位差 $\phi_{\max}$、等权叠加 $\hat s = \frac{1}{2}(1 + e^{-\mathrm{j}\phi_{\max}})s$ 的功率衰减与静态相位 MSE；
+**题目**：考察采样率 $f_s = 48\,\mathrm{kHz}$、分析频率 $f = 2.4\,\mathrm{kHz}$ 的双节点系统。
 
-（2）在无线 $\varepsilon = 100\,\mathrm{ppm}$ 自由晶振下，求每秒滑移样本数、滑过 $1$ 样本时长、相位旋转速率、首次 $180^\circ$ 相消时刻 $t_{\mathrm{null}}$，以及 $N = 1024, H = 512$ 下每帧补偿量。
+（1）在有线 AES67 / IEEE 1588 PTPv2 系统中，假设两个节点的 ADC 采样时钟均锁定到同一主时钟（$\varepsilon = 0$），每个节点的固定偏置满足 $|\tau_u| \le \tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s}$。求采样周期 $T_s$、最坏反向偏置相位差 $\phi_{\max}$，以及等权叠加 $\hat s = \frac{1}{2}(1 + e^{-\mathrm{j}\phi_{\max}})s$ 的功率衰减和相对节点 1 的归一化复波形误差功率。
+
+（2）无线节点的晶振自由运行，相对采样率偏移为 $\varepsilon = 100\,\mathrm{ppm}$。假设两路目标等幅且在起点同相。求每秒滑移样本数、滑过 $1$ 样本的时长、相位旋转速率、等权叠加首次 $180^\circ$ 相消时刻 $t_{\mathrm{null}}$，以及 $N = 1024, H = 512$ 下每帧补偿量。
 
 **参考答案**：分两步对照核算：
 
@@ -1469,7 +1485,7 @@ $$\begin{aligned}
 |H-1|^2&=\sin^2(\phi_{\max}/2)\approx 2.2738\times 10^{-4}.
 \end{aligned}\tag{13-29}$$
 
-功率衰减 $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$（不足 $0.001\,\mathrm{dB}$），相对节点 $1$ 的静态波形误差为 $-36.43\,\mathrm{dB}$；因已锁相（$\varepsilon = 0$），该误差恒定有界、不随时间累积。
+功率衰减 $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$。相对节点 $1$ 的归一化复波形误差功率为 $|H-1|^2$，即 $10\log_{10}|H-1|^2 \approx -36.43\,\mathrm{dB}$。在同频且偏置固定的题设下，二者均恒定。
 
 **第二步：自由运行 $100\,\mathrm{ppm}$ 晶振漂移。** $\varepsilon = 10^{-4}$ 对应样本滑移速率 $f_s\varepsilon = 4.8\,\text{样本/s}$，每 $t_{\mathrm{slip}} = 5/24\,\mathrm{s} \approx 0.208\,\mathrm{s}$ 滑过 $1$ 个整样本；$2.4\,\mathrm{kHz}$ 处相位以 $86.4^\circ/\mathrm{s}$ 持续旋转。配合 $N = 1024, H = 512$ 的 WOLA 帧移，关键指标如下：
 
@@ -1481,7 +1497,7 @@ t_{\mathrm{null}}&=\frac{1}{2f\varepsilon}
 &=0.9216^\circ.
 \end{aligned}\tag{13-30}$$
 
-可见未补偿的 $100\,\mathrm{ppm}$ 漂移仅约 $2.08\,\mathrm{s}$ 就会在 $2.4\,\mathrm{kHz}$ 形成完全反相零陷，而软件 SRO-DANSE 须每帧旋转 $0.9216^\circ$ 并每约 $19.53$ 帧执行一次整样本滑移。运行 `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19` 可复核全部数值。
+可见未补偿的 $100\,\mathrm{ppm}$ 漂移仅约 $2.08\,\mathrm{s}$ 就会在 $2.4\,\mathrm{kHz}$ 形成完全反相零陷。按 §13.15 的整数滑移与分数补偿方案，每帧未补偿相位多转 $0.9216^\circ$。读指针平均每 $19.53$ 帧滑移一个样本，频域只补偿滑移后的分数余量。运行 `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19` 可复核全部数值。
 
 <a id="e13-20"></a>
 #### E13-20：DASF统一子空间：分布式MWF、MVDR、GEVD与LCMV何时同方向、何时分道扬镳
@@ -1540,7 +1556,7 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 
 **参考答案**：分三步核对：
 
-**第一步：闭式漂移、相位斜率与无模糊范围。** 跨越 $B = 200$ 帧推进 $B H = 51200$ 样本（$3.2\,\mathrm{s}$），真实漂移与相位斜率为：
+**第一步：闭式漂移、相位斜率与搜索范围。** 跨越 $B = 200$ 帧推进 $B H = 51200$ 样本（$3.2\,\mathrm{s}$），真实漂移与相位斜率为：
 
 $$\begin{aligned}
 \Delta n_{\mathrm{true}} &= \varepsilon B H = 10^{-4}\times 200\times 256 = 5.12\ \text{样本},\\
@@ -1551,11 +1567,17 @@ $$\begin{aligned}
 
 $$\widehat{\Delta n} = \arg\max_{\tau}\operatorname{Re}\!\left\{\sum_{k=16}^{128} P[k]\,e^{-\mathrm{j}\frac{2\pi k}{N}\tau}\right\}, \qquad \hat\varepsilon = \frac{\widehat{\Delta n}}{B H}.$$
 
-经粗网格与黄金分割精搜，无模糊量程达 $|\Delta n| < N / 2 = 256$ 样本，绕开了主值卷绕；单帧内漂移 $|\varepsilon| N = 0.0512 \ll 1$，满足 §13.15 的 WOLA 频域近似界。
+整数频格使搜索目标每 $N=512$ 个样本重复。保留相邻频格且相位符合上面的理想斜坡时，$[-256,256)$ 只取该周期的一份。代码实际在 $[-15,15]$ 样本内做粗搜，再用黄金分割细搜。可用量程还取决于窗内相干性和有效频格。
+
+若每个窗的 $L_w$ 帧等权且都有相干信号，互谱平均保留的幅度比例为 $|A_k|$，其中 $A_k=L_w^{-1}\sum_{j=0}^{L_w-1}e^{\mathrm{j}2\pi k\varepsilon Hj/N}$。第一个非零偏移的相消点满足 $L_w H|\varepsilon|=N/k$。本题的 $4\ \mathrm{kHz}$ 频格在两窗间漂移 $|\Delta n|=8$ 点（$156.25\ \mathrm{ppm}$）时便失去贡献，其他频格仍可有信号。在 $100\ \mathrm{ppm}$ 时，该格的单窗幅值约保留 $45\%$。
+
+还要核对单个 STFT 帧内的漂移。$100\ \mathrm{ppm}$ 时 $|\varepsilon|N=0.0512$ 点，可按 §13.15 检查相位误差预算。若把窗间漂移推到 $256$ 点，帧内漂移增至 $2.56$ 点，按帧首冻结偏移的 WOLA 近似已经失效。
 
 **第二步：对称与非对称静音——质心错位如何引入系统偏差。** 在对称 $60\%$ 语音 + $40\%$ 低电平静音（两段均在前 $60$ 帧活动）下，联合活动门控双窗估计单次测得 $\hat\varepsilon = +100.062\,\mathrm{ppm}$（20 次 RMSE $0.265\,\mathrm{ppm}$）；若互谱误用反向共轭 $\hat{\mathbb{E}}[X_1^* X_2]$，结果直接翻号为 $-100.062\,\mathrm{ppm}$。
 
-当静音分布打破对称——第 1 段在帧 $0$～$59$ 活动（质心 $29.5$）、第 2 段在帧 $240$～$299$ 活动（质心 $269.5$）——实际语音质心间距拉长至 $240$ 帧而非名义 $B = 200$ 帧。联合活动门控双窗估计仅配对精确相隔 $B = 200$ 帧的 $20$ 组联合活动帧，仍稳稳给出 $+99.905\,\mathrm{ppm}$（20 次 RMSE $0.129\,\mathrm{ppm}$）；无门控平均则把 $240$ 帧漂移误除 $B = 200$，产生 $+20\%$ 的系统偏差（单次 $+120.077\,\mathrm{ppm}$，20 次 RMSE $19.955\,\mathrm{ppm}$）。
+当静音分布打破对称——第 1 段在帧 $0$～$59$ 活动（质心 $29.5$）、第 2 段在帧 $240$～$299$ 活动（质心 $269.5$）——实际语音质心间距拉长至 $240$ 帧而非名义 $B = 200$ 帧。联合活动门控双窗估计仅配对精确相隔 $B = 200$ 帧的 $20$ 组联合活动帧，仍稳稳给出 $+99.905\,\mathrm{ppm}$（20 次 RMSE $0.129\,\mathrm{ppm}$）；无门控平均则把 $240$ 帧漂移除以名义 $B = 200$，在本例产生约 $+20\%$ 的系统偏差（单次 $+120.077\,\mathrm{ppm}$，20 次 RMSE $19.955\,\mathrm{ppm}$）。
+
+若改成对两窗各自独立筛选活动帧，应在基准采样时间轴上计算加权活动帧的中心时刻，用两者的间隔换算频偏。等权连续活动帧且各频点仍在平均核的首零点以内时，中心时刻给出这个模型的相位。活动权重不对称时，窗内相位变化还须足够小才能采用质心近似。
 
 **第三步：本地不相关突发噪声下的互谱塌陷。** 语音停顿期出现高方差单侧突发噪声时，无门控互谱被非活动项淹没，带均幅度平方相干性（Magnitude-Squared Coherence，MSC）急剧塌陷。四种工况的定量结果汇总如下：
 
@@ -1574,7 +1596,7 @@ $$\widehat{\Delta n} = \arg\max_{\tau}\operatorname{Re}\!\left\{\sum_{k=16}^{128
 
 以下文献与技术规范支撑本章的分布式压缩子空间理论、拓扑无关扩展、采样率偏差校正与流式实现边界：
 
-- Bertrand, A. 与 Moonen, M.，*Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010（[技术报告 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)）及 *Part II: Simultaneous and Asynchronous Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010（[技术报告 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)）：建立全连接网络中顺序 DANSE、带基底对齐的松弛同时/异步 $rS$-DANSE$^+$ 及精确二阶统计收敛定理。
+- Bertrand, A. 与 Moonen, M.，*Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010（[技术报告 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)）及 *Part II: Simultaneous and Asynchronous Node Updating*，*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010（[技术报告 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)）。Part I 推导顺序更新；Part II 分别给出带基底对齐的同时更新 $rS$-DANSE$^+$ 和异步更新 $rA$-DANSE$^+$。[§13.10](#sec-13-10) 说明前者的逐轮可求解条件，以及后者使用全局步长时稀疏更新的反例。
 - Bertrand, A. 等，IWAENC 2010（[作者全文](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)）：§II-C 与 §III 讨论频域 SDW-MWF 接入加权重叠相加（WOLA）框架时的 $\sqrt{\text{Hann}}$ 窗重叠、指数协方差递推与在线实现细节。
 - Szurley, J.、Bertrand, A. 与 Moonen, M.，*Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*，*IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017（[技术报告 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)）：提出基于树形逐跳求和与发送端逆变换规范化 $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ 的 TI-DANSE 算法及收敛证明。
 - Serizel, R.、Moonen, M.、Van Dijk, B. 与 Wouters, J. (2014) 及 Hassani, A.、Bertrand, A. 与 Moonen, M.，*GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*，2016（[作者稿](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)）：系统推导噪声白化 GEVD 低秩目标协方差重构与顺序 GEVD-DANSE 收敛分析。

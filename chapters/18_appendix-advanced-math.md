@@ -277,7 +277,7 @@ $$\sum_{n=0}^{\infty}\lvert h[n]\rvert = \sum_{n=0}^{\infty}\lvert p\rvert^n
 
 #### 18.2.2 多通道 Bézout 互素恒等式
 
-回忆初等数论的整数互质定理：整数 $3$ 与 $5$ 没有公因子，就能找到整数 $2$ 和 $-1$ 使 $2\times 3 + (-1)\times 5 = 1$；而 $4$ 与 $6$ 有公因子 $2$，无论怎么线性组合都只能得到偶数，绝凑不出 $1$。多项式代数的 **Bézout 恒等式**是它的完全对应：给定 $M \ge 2$ 支麦克风的房间多项式 $H_1(z), \ldots, H_M(z)$，只要它们**没有公共零点（互素，coprime）**，就必然存在有限长 FIR 逆滤波器 $G_1(z), \ldots, G_M(z)$ 使多路加权和精确还原直达声：
+回忆初等数论的整数互质定理：整数 $3$ 与 $5$ 没有公因子，就能找到整数 $2$ 和 $-1$ 使 $2\times 3 + (-1)\times 5 = 1$；而 $4$ 与 $6$ 有公因子 $2$，无论怎么线性组合都只能得到偶数，绝凑不出 $1$。多项式的 **Bézout 恒等式**给出同样的结论。令 $q=z^{-1}$ 表示一个采样点的延迟，把每条有限长房间响应和因果 FIR 逆滤波器都写成 $q$ 的多项式。$M$ 路房间多项式没有被所有通道共享的复根时（包括 $q=0$），它们整体互素，存在有限长的逆滤波器，使卷积和等于无延迟的单位脉冲。式(18-3)用 $z$ 记号写出这一关系：
 
 $$\begin{aligned}
 H(z) &= \sum_{n=0}^{\infty} h[n]\,z^{-n},\\
@@ -286,13 +286,15 @@ H(z) &= \sum_{n=0}^{\infty} h[n]\,z^{-n},\\
 \sum_{m=1}^{M} H_m(z)\,G_m(z) &= 1.
 \end{aligned}\tag{18-3}$$
 
-为什么存在公共零点就无解？反证一步看清：若 $H_1(z_0) = H_2(z_0) = 0$，则对任意有限长多项式 $G_1, G_2$，代入 $z = z_0$ 后左端恒为 $0\cdot G_1(z_0) + 0\cdot G_2(z_0) = 0$，永远不可能等于右端的 $1$。
+如果某个 $q_0$ 是所有通道的零点，代入后卷积和的多项式值恒为 $0$，就无法得到右端恒等于 $1$ 的目标。若 $H_1(z)=z^{-1}$、$H_2(z)=z^{-2}$，两路在有限的复 $z$ 平面上没有公共零点，却在 $q=0$ 共享零点。任何因果 FIR 组合的输出都至少晚一个采样点。把目标改成 $q$ 就可以保留这个延迟，例如取 $G_1=1$、$G_2=0$。
+
+一般地，卷积和能精确产生 $q^D$ 的条件是各路最大公因式整除 $q^D$。若最大公因式为 $q^d$，最短目标延迟就是 $D=d$。若各路还共享某个非零根，则 $q_0^D\ne 0$，增加纯延迟也无法得到精确逆。参见 [Miyoshi 与 Kaneda 的 MINT 原论文](https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf)。
 
 下面手算三组双麦 $2$ 抽头 FIR 对照（单通道皆因圆外零点不可逆），体悟互素解救与近共零点病态边界：
 
 - **对称互素**：$H_1(z) = 1 - 2z^{-1}$（零点 $+2$）与 $H_2(z) = 1 + 2z^{-1}$（零点 $-2$），取常数 $G_1 = 0.5, G_2 = 0.5$，相加化简为 $0.5(1-2z^{-1}) + 0.5(1+2z^{-1}) = 1$。
 - **非对称互素**：$H_1(z) = 1 - 2z^{-1}$ 与 $H_2(z) = 1 - 3z^{-1}$（零点 $+2, +3$）。设 $g_1(1-2z^{-1}) + g_2(1-3z^{-1}) = 1$，对比常数项与 $z^{-1}$ 系数解得 $g_1 + g_2 = 1$、$2g_1 + 3g_2 = 0$，即 $G_1 = 3,\ G_2 = -2$。
-- **近共零点爆炸（失效边界）**：若将 $H_2$ 改为 $1 - 2.01z^{-1}$（两零点 $+2$ 与 $+2.01$ 极度靠近），同法解出 $G_1 = 201,\ G_2 = -200$——逆滤波器增益暴涨百倍，传感器微弱底噪会被放大逾 $40\ \mathrm{dB}$（这正是第 7 章 MINT 必须引入正则化加载的代数根源）。
+- **接近公共零点时的噪声放大**。若将 $H_2$ 改为 $1 - 2.01z^{-1}$，两零点 $+2$ 与 $+2.01$ 接近，同法解出 $G_1 = 201,\ G_2 = -200$。两路底噪独立且等功率时，输出噪声功率相对单路增加 $10\log_{10}(201^2+200^2)\approx49.05\ \mathrm{dB}$。[第 7 章 §7.6](07_wpe-dereverberation.md#sec-7-6) 用正则化限制这类噪声放大。
 
 在时域视角下，固定逆滤波器长度后，各通道卷积块构成 **Sylvester 块矩阵**。式(18-3)可解的充要条件是目标单位脉冲在其列空间中；若要求每个目标向量都可达，才需要满行秩。例如两通道抽头为 $(1,1,1)$ 与 $(1,-1,-1)$ 时，各乘 $1/2$ 相加便得到 $(1,0,0)$，但这两列张成的空间只有两维（矩阵秩见 [第 0 章 §0.2.5](00_math-foundations.md#sec-0-2-5)，$M = 2$ 与 $M \ge 3$ 边界见[第 7 章 §7.6](07_wpe-dereverberation.md#sec-7-6)）。
 
@@ -378,8 +380,8 @@ E(z^D) &\longrightarrow (\downarrow D) \;\equiv\; (\downarrow D) \longrightarrow
 
 读图 117 时，可把两幅子图分别对应到极零点稳定与多速率省算力两条主线：
 
-- **子图 (a) Z 平面单位圆与极零点分布**：稳定极点必须落在单位圆内（$\lvert p\rvert < 1$），房间非最小相位零点落在圆外（$\lvert z_0\rvert > 1$），双通道互质零点可借 MINT 稳定求逆，而 Root-MUSIC 信号根精准贴合在单位圆上。
-- **子图 (b) $D = 2$ 偶奇多相分解与 Noble 恒等式**：先把 $H(z)$ 拆成偶支路 $E_0(z^2)$ 与奇支路 $z^{-1}E_1(z^2)$，再将抽取器 $(\downarrow 2)$ 越过滤波器搬到左侧，使全部乘加运算降到半采样率下完成。
+- **子图 (a) Z 平面单位圆与极零点分布**：稳定的因果 IIR 滤波器极点位于单位圆内 ($\lvert p\rvert<1$)。房间非最小相位通道可在单位圆外有零点。通道互质且逆滤波器长度满足要求时，可用 MINT 构造多通道逆滤波器。理想模型下的 Root-MUSIC 信号根在单位圆上，有限样本下估计的根可以偏离单位圆。
+- **子图 (b) $D=2$ 偶奇多相分解与 Noble 恒等式**：偶支路抽取后保留 $x[2k]$。奇支路先在原采样率下延迟一点，再抽取出 $x[2k-1]$。两个子滤波器分别以一半采样率处理这两组数据。保留奇支路的相位偏移，才能取到原卷积所需的奇数下标。
 
 ---
 
@@ -412,7 +414,17 @@ $$\begin{aligned}
 \ge \sigma_{K+1},
 \end{aligned}$$
 
-且 $\mathbf B = \mathbf G_K$ 恰好取等号。再由酉矩阵保持 Frobenius 范数不变，核验截断误差为 $\|\mathbf G - \mathbf G_K\|_F^2 = \|\boldsymbol{\Sigma} - \boldsymbol{\Sigma}_K\|_F^2 = \sum_{i=K+1}^r \sigma_i^2$。
+且 $\mathbf B = \mathbf G_K$ 恰好取等号。
+
+验证 Frobenius 范数下界时，令 $\mathbf P$ 为到 $\mathbf B$ 列空间的正交投影。由于 $(\mathbf I-\mathbf P)\mathbf B=\mathbf 0$，误差至少包含 $\mathbf G$ 投影到该空间之外的全部能量：
+
+$$\begin{aligned}
+\|\mathbf G-\mathbf B\|_F^2
+&\ge \|(\mathbf I-\mathbf P)\mathbf G\|_F^2\\
+&=\|\mathbf G\|_F^2-\sum_{i=1}^r \sigma_i^2\|\mathbf P\vec u_i\|_2^2.
+\end{aligned}$$
+
+每个投影系数 $\|\mathbf P\vec u_i\|_2^2$ 都在 $[0,1]$ 内，其总和至多为 $\operatorname{rank}(\mathbf P)\le K$。因此减去的能量至多为前 $K$ 个奇异值的平方和。截断 SVD 恰好保留这 $K$ 项，剩余能量为 $\sum_{i=K+1}^r \sigma_i^2$，达到下界。
 
 在 [第 0 章 §0.3.3](00_math-foundations.md#sec-0-3-3) 奇异值为 $\sigma_1 = 3, \sigma_2 = 1$ 的 $2\times 2$ 矩阵例上，秩一逼近 $\mathbf G_1 = 3\vec u_1\vec v_1^H$ 的 Frobenius 与谱误差均精确等于 $\sigma_2 = 1$；当 $\sigma_K > \sigma_{K+1}$ 时，Frobenius 范数下的最佳秩 $K$ 逼近唯一。
 
@@ -601,7 +613,7 @@ $$\begin{aligned}
 
 #### 18.4.1 矩阵 Wirtinger 微分、对数行列式与 Burg 矩阵散度
 
-在 WPE 去混响（[第 7 章 §7.2](07_wpe-dereverberation.md#sec-7-2)）与盲源分离 AuxIVA / ILRMA（[第 8 章 §8.3](08_speech-separation.md#sec-8-3)）中，待优化变量是可逆解混矩阵 $\mathbf W \in \mathbb{C}^{M\times M}$ 或厄米正定矩阵 $\mathbf R \succ \mathbf 0$，一阶全微分写作实值迹内积：
+矩阵微分可用于 [WPE](07_wpe-dereverberation.md#sec-7-2) 的预测系数正规方程、[AuxIVA / ILRMA](08_speech-separation.md#sec-8-3) 的可逆解混矩阵 $\mathbf W\in\mathbb C^{M\times M}$，以及[复高斯似然](00_math-foundations.md#sec-0-5-1)中的厄米正定协方差 $\mathbf R\succ\mathbf 0$。以实值目标函数 $J$ 对 $\mathbf W$ 的一阶微分为例，可写成实值迹内积。
 
 $$\mathrm{d}J = 2\operatorname{Re}\!\left\{\operatorname{tr}\!\left[\left(\frac{\partial J}{\partial\mathbf W^*}\right)^H\mathrm{d}\mathbf W\right]\right\}.$$
 
@@ -692,14 +704,14 @@ f(\vec q) &= f(\vec q^\star) + \vec g(\vec q^\star)^\top(\vec q - \vec q^\star) 
 
 几何上，式(18-9)表达的规律很直观：若 $q_i^\star=0$，向正方向移动的单侧一阶导数必须非负（$g_i\ge0$）；该方向的代价可以保持不变，例如 $\mathbf P$ 的第 $i$ 列全为零。若 $q_j^\star>0$，足够小的正负扰动都可行，故偏导必须为零（$g_j=0$）。因此不能把无约束最小二乘解的负分量粗暴截断置零当作 NNLS 最优解（练习 [E00-12](00_math-foundations.md#e00-12) 给出数值反例）。
 
-求解大规模非负线性系统 $\mathbf A\vec q \approx \vec b$（$A_{jj} > 0$）时，每次固定其余分量，将第 $j$ 行移项求解后投影截断到 $[0, \infty)$ 并立刻更新，便得到**投影 Gauss–Seidel（逐坐标下降）**迭代：
+求解大规模非负线性系统 $\mathbf A\vec q \approx \vec b$（$A_{jj} > 0$）时，每次固定其余分量，将第 $j$ 行移项求解后投影截断到 $[0, \infty)$ 并立刻更新，便得到**投影 Gauss–Seidel**迭代：
 
 $$\begin{aligned}
 q_j^{(k+1)} &= \max\!\biggl(0,\ \frac{1}{A_{jj}}\Bigl(b_j - \sum_{i < j} A_{ji}q_i^{(k+1)}\\
 &\quad - \sum_{i > j} A_{ji}q_i^{(k)}\Bigr)\biggr).
 \end{aligned}$$
 
-当 $\mathbf A$ 为非负点扩散函数矩阵时，该式给出声学成像 DAMAS 的前向单向遍历更新（[第 12 章 §12.5 式(12-12)](12_acoustic-imaging.md#sec-12-5)）；若令 $\mathbf A = \mathbf P^\top\mathbf P$、右端取 $\mathbf P^\top\vec b$ 将其作用于 NNLS 正规方程，则每步单调降低目标值，不动点精确满足式(18-9) KKT 条件。
+采用相应的点扩散函数矩阵时，上式给出声学成像 DAMAS 的前向遍历（[第 12 章 §12.5 式(12-12)](12_acoustic-imaging.md#sec-12-5)）。若 $\mathbf A$ 为实对称半正定矩阵且对角元为正，这一步也在第 $j$ 个坐标的非负半轴上最小化凸二次函数 $\frac12\vec q^\top\mathbf A\vec q-\vec b^\top\vec q$。用于 NNLS 正规方程时，令 $\mathbf A=\mathbf P^\top\mathbf P$，右端取 $\mathbf P^\top\vec b$。每次坐标更新都不会增加 NNLS 目标值，不动点满足式(18-9)的 KKT 条件。
 
 <a name="sec-18-4-3"></a>
 
@@ -935,7 +947,7 @@ N_{\mathrm{eff}} &= \frac{1}{\sum_{i=1}^{N_p} \bigl(w_t^{(i)}\bigr)^2},\\
 
 #### 18.5.3 置换不变二分图匈牙利最优指派
 
-在多说话人 PIT 训练（[第 8 章 §8.6](08_speech-separation.md#sec-8-6)）、DER 评测（[第 15 章 §15.4](15_target-extraction-diarization.md#sec-15-4)）与多轨 GNN 数据关联（[第 9 章 §9.3](09_source-tracking.md#sec-9-3)）中，给定 $K\times K$ 代价矩阵 $\mathbf C = [C_{ij}]$（数学下标 $1 \le i, j \le K$；Python 数组返回 0-based 时对应减 $1$），需要在全部 $K!$ 个双射置换 $\pi \in \mathcal S_K$ 中找最小总代价。其线性规划松弛与对偶势向量 $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ 满足**强对偶定理**：
+在多说话人 PIT 训练（[第 8 章 §8.1](08_speech-separation.md#sec-8-1)）、DER 评测（[第 15 章 §15.4](15_target-extraction-diarization.md#sec-15-4)）与多轨 GNN 数据关联（[第 9 章 §9.3](09_source-tracking.md#sec-9-3)）中，给定 $K\times K$ 代价矩阵 $\mathbf C = [C_{ij}]$（数学下标 $1 \le i, j \le K$；Python 数组返回 0-based 时对应减 $1$），需要在全部 $K!$ 个双射置换 $\pi \in \mathcal S_K$ 中找最小总代价。其线性规划松弛与对偶势向量 $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ 满足**强对偶定理**：
 
 $$\begin{aligned}
 &\min_{\pi \in \mathcal S_K}\sum_{i=1}^K C_{i,\pi(i)}\\

@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEC、WPE 与分离源码研究 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; AEC、WPE 与分离源码研究</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/02_aec_wpe_separation.html" data-lang-peer="../../site_en/research/02_aec_wpe_separation.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; AEC、WPE 与分离源码研究</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/02_aec_wpe_separation.html" data-lang-peer="../../site_en/research/02_aec_wpe_separation.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="index.html">源码研究导读</a></div>
 <div class="chap"><a href="01_spatial_and_tracking.html">空间处理与追踪源码研究</a></div>
@@ -401,7 +404,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：文中以 <code>[已实跑核验]</code> 标注本地已执行的纯 NumPy 基线或隔离上游方法核验，以 <code>[源码静态核查]</code> 标注未导入深度学习框架、仅按固定提交源码与语法树核对的接口契约，以 <code>[原理与文献索引]</code> 标注无明确许可源码的学术线索。轴序须显式核对：本仓库通用复谱为 <code>(通道, 频点, 帧)</code>，教学 WPE 与掩码 SCM 为 <code>(频点, 通道, 帧)</code>，ESPnet <code>DNN_WPE</code> 为 <code>(批, 帧, 通道, 频点)</code>，<code>pyroomacoustics</code> 盲分离为 <code>(帧, 频点, 通道)</code>。全部上游固定提交、核实日期与独立许可条款见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCE_STATUS.json">SOURCE_STATUS.json</a> 与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">THIRD_PARTY.md</a>。</p>
 </blockquote>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（任务 / 必需输入）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">任务</th>
@@ -475,7 +478,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <ul>
 <li><strong>仿射投影 APA</strong>：对应 <a href="../06_aec.html#sec-6-6-3">§6.6.3</a>（式 (6-18)～(6-21)）。<a href="https://doi.org/10.1002/ecja.4400670503">Ozeki &amp; Umeda (1984)</a> 用最近 $P$ 拍因果回归向量构造 $P\times P$ 格拉姆系统改善有色语音收敛。<code>pyroomacoustics</code> v0.10.0 不含 APA，锁定 Apache-2.0 <a href="https://github.com/ewan-xu/pyaec/blob/5b9c02c57075d790b7df8652884618189d49bbc4/time_domain_adaptive_filters/apa.py"><code>pyaec</code> <code>apa.py</code></a> 硬编码 $0.01\mathbf I$ 加载且每次调用清零缓冲。由 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/audit_upstream_apa.py"><code>audit_upstream_apa.py</code></a> 直接完整加载原文件核验（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/reports/upstream_apa_current.json">当前报告</a>）：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（固定确定输入（步长 ） / 上游 apa() 实际返回先验残差）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">固定确定输入（步长 $\mu=1$）</th>
@@ -516,7 +519,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p>频域状态空间近似源于 <a href="https://doi.org/10.1016/j.sigpro.2005.09.013">Enzner &amp; Vary (2006, §§2～4)</a>（<a href="https://homepages.ruhr-uni-bochum.de/gerald.enzner/StateSpaceFDAF.html">作者说明</a>），分区化扩展与多参考块对角划分（<code>VD-PBFDKF</code> 对比 <code>SD-PBFDKF</code>）分别见 <a href="https://doi.org/10.1109/ICASSP.2014.6853806">Kuech, Mabande &amp; Enzner (ICASSP 2014)</a> 与 <a href="https://www.isca-archive.org/interspeech_2021/zhu21d_interspeech.pdf">Zhu 等 (Interspeech 2021)</a>。</p>
 <p>工业参考中，<a href="https://arxiv.org/pdf/2102.08551">Wang 等 (AEC Challenge 2021)</a> 的 <code>GCC-PHAT -&gt; 5-tap wRLS -&gt; Deep-FSMN</code>（<code>0.61 ms/帧</code> 含 <code>0.42 ms</code> 后滤与 1 帧前瞻）以及商业文档 <a href="https://documentation.dspconcepts.com/awe-designer/8.D.2.7/sbkalmanaec4refv1">DSP Concepts <code>SbKalmanAEC4RefV1</code></a>（默认开启残余抑制）均属系统级证据，不含可再分发核心源码。可读上游入口汇总如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（锁定上游入口与许可 / 实际实现内容）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">锁定上游入口与许可</th>
@@ -573,7 +576,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>SpeexDSP AUMDF 接口边界。</strong> 锁定 <a href="https://gitlab.xiph.org/xiph/speexdsp/-/blob/8e29a256ef0235ebbe7fcb8417b5ac7731eb8307/libspeexdsp/mdf.c"><code>libspeexdsp/mdf.c</code></a> 采用交替约束 MDF（AUMDF）：分区数 $M>1$ 时每块投影首分区与一个轮转分区（投影变换占比 $2/M$，其余分区仍做梯度更新），并用连续泄漏学习率替代二值 DTD（<a href="https://people.xiph.org/~jm/papers/valin_taslp2006.pdf">Valin 2007</a>）。初始化将采样率默认置为 <code>8000</code> Hz，16 kHz 下须显式调用 <code>SPEEX_ECHO_SET_SAMPLING_RATE</code> 并读回验证；请求长度 4096 点按 160 点帧向上取整为 26 分区（4160 抽头）；内部含 DC 陷波与预/去加重，故全零参考也不等于恒等旁路。</p>
 <p>异步接口 <a href="https://gitlab.xiph.org/xiph/speexdsp/-/blob/8e29a256ef0235ebbe7fcb8417b5ac7731eb8307/libspeexdsp/mdf.c#L687-733"><code>speex_echo_playback/capture()</code></a> 每次只搬运单通道 <code>frame_size</code> 样本，多通道须由上层维护交织参考队列并调用同步 <code>speex_echo_cancellation()</code>。多参考初始化 <code>speex_echo_state_init_mc</code> 须核对 <code>nb_mic</code> 与 <code>nb_speakers</code> 顺序，相关立体声参考存在 <a href="../06_aec.html#sec-6-7-2">§6.7.2</a> 与 <a href="../06_aec.html#e06-13">E06-13</a> 的路径不可辨识性。残余抑制须另通过 <code>SPEEX_PREPROCESS_SET_ECHO_STATE</code> 绑定 <a href="https://gitlab.xiph.org/xiph/speexdsp/-/blob/8e29a256ef0235ebbe7fcb8417b5ac7731eb8307/libspeexdsp/preprocess.c"><code>preprocess.c</code></a>（<a href="https://www.speex.org/docs/manual/speex-manual/node7.html">手册 §6.2</a>）；另注意 <a href="https://github.com/xiph/rnnoise"><code>xiph/rnnoise</code></a> 为单输入降噪，不含播放参考。</p>
 <p><strong>SOF 与 XMOS 嵌入式边界。</strong> SOF <code>src/audio/google/</code>（BSD-3-Clause，详见<a href="03_industrial_deployment.html">工业部署手册</a>）只是接入包装层，<code>Kconfig</code> 默认 48 kHz、200 KB 内存与 44 ms 标称延迟，其 <code>google_rtc_audio_processing_mock.c</code> 仅把麦克风与参考相加检验通道连通性，真实构建须另链外部库。XMOS <a href="https://github.com/xmos/lib_voice/tree/c9f1a9bf95cd88c7950adf4bf631c217f900ad25"><code>lib_voice</code></a>（XMOS 专用许可，<code>aec_defines.h</code>）定义 240 点帧推进、512 点窗、257 实频点与 10 主 / 5 影子分区，未在 XCORE 硬件运行。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（实现 / 输入与持续状态）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">实现</th>
@@ -599,7 +602,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（故障征兆 / 首先检查的遥测信号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">故障征兆</th>
@@ -629,7 +632,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><code>[已实跑核验]</code> 练习 <a href="../06_aec.html#sec-6-10">E06-04～E06-06</a>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_enhancement.py"><code>exercises_enhancement.py</code></a>）先建立三项代数基线：反相副本相减使回声能量增至四倍（$+6\ \mathrm{dB}$）；背景噪声保留会封顶输入/输出总功率比；500 Hz 纯音经三次非线性产生线性 FIR 无法表示的 1500 Hz 谐波。</p>
 <p><strong>同输入合成真值 PCM 对照。</strong> <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/aec_same_input_truth.py"><code>aec_same_input_truth.py</code></a> 采用 16 kHz、6 s 无噪合成激励，种子固定为 <code>20260924</code>，路径取五抽头 $[0.70, 0, -0.25, 0, 0.12]$，并在 <code>[3, 4)</code> s 于 PCM16 域精确叠加已知近端。</p>
 <p>远端单讲评分 <code>[2, 3)</code> s，双讲注入按 <a href="../06_aec.html#sec-6-9-1">§6.9.1 式 (6-36)</a> 计算输出增量 $\Delta$、投影增益 $g_\Delta$ 与相对误差 $E_\Delta$。下表针对固定历史构建并按独立脉冲测得的固定输出延迟对齐（未对齐时 AEC3 线性段 $g_\Delta$ 跌至 <code>0.199</code>）；自定义构建须通过 <code>--build-manifest</code> 清单独立记录摘要，不直接沿用下表数值：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（输出取点 / 脉冲测得固定输出延迟（样本））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输出取点</th>
@@ -672,7 +675,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p><strong>真实配对录音离线接口实测。</strong> 从 <a href="https://github.com/microsoft/AEC-Challenge/blob/6c633d0a9d2a143a0e364899b91b06f127315b18/datasets/README.md">Microsoft AEC Challenge 固定数据说明</a>（数据许可与代码 MIT 分列，仅存本地忽略缓存）选取远端单讲与双讲两对 16 kHz 真实录音，以 3 s 为适应期，统一计算评分区总数字功率变化 $10\log_{10}(\sum d[n]^2 / \sum e[n]^2)$。</p>
 <p>真实录音缺少干净回声与近端真值，因此该比值<strong>不是干净回声 ERLE</strong>，不同处理取点亦不作横向排名。各路复现脚本依次为 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/aec_real_pair_experiment.py"><code>aec_real_pair_experiment.py</code></a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_doubletalk_experiment.py"><code>aec_doubletalk_experiment.py</code></a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/aec_pbfdaf_real_pair_compare.py"><code>aec_pbfdaf_real_pair_compare.py</code></a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/examples/aec3_offline_compare.py"><code>aec3_offline_compare.py</code></a> 与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch06/aec_controlled_doubletalk.py"><code>aec_controlled_doubletalk.py</code></a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（实现与取点 / 远端单讲 [3, 11.77) s）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">实现与取点</th>
@@ -712,7 +715,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>真实硬件链路未测边界。</strong> 本机 macOS CoreAudio 设备枚举及一次短时内置单麦采集探测仅确认无外部回环端点或经验证的声学回声路径。因此，真实硬件链路上的 AEC 性能仍属未测项，不应与合成留出实验结果混为一谈。</p>
 <span id="sec-u-8e22a80704" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1300690ea9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-03aecac786" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cba4234291" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ea8dc82611" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-41a5bae884" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-60832f7073" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-554a416873" class="anchor-alias" aria-hidden="true"></span><span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="15-学习型混合-aec联合-aecnr-与近年候选对应-63652" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-5">1.5 学习型混合 AEC、联合 AEC/NR 与近年候选（对应 §6.3、§6.5.2）</h3>
 <p><code>[源码静态核查]</code> <code>[原理与文献索引]</code> 按 <a href="https://doi.org/10.1109/MSP.2024.3449557">Seidel 等 (<em>IEEE SPM</em> 2024)</a>（<a href="https://arxiv.org/html/2501.16367v1#S3">作者版 §III 表 I</a>）的分类，神经 AEC 需按“网络究竟替换自适应闭环中的哪一环”来读码与设计消融：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（方法与来源 / 相对线性基线的核心改动）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">方法与来源</th>
@@ -761,7 +764,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>下表梳理原论文实证与 2024～2026 年近年研究候选，仅作架构与消融选型索引（不作跨条件排名）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（候选与一手出处 / 针对的失效问题与关键改动）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">候选与一手出处</th>
@@ -814,7 +817,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>功率地板作用域与辅助函数陷阱</strong>：<code>wpe</code> 默认指向 <code>wpe_v7</code>，<code>_stable_solve()</code> 仅在直接求解失败后回退最小二乘，不含相对对角加载。<code>get_power_inverse()</code> 以<strong>整块传入数组最大功率</strong>的 $10^{-10}$ 为相对地板，导致同时传全频点的 <code>wpe_v6/v7</code> 与逐频循环的 <code>wpe_v8</code> 在大动态范围输入上不等价：两频单麦六帧实谱（频点 0 为 $[1,2,1,4,2,1]$，频点 1 为 $10^{-8}[1,3,2,1,5,2]$）下，<code>v6/v7</code> 将频点 1 逆功率全部钳位至 <code>6.25e8</code> 得抽头 <code>13/20</code>，<code>v8</code> 则得 <code>2940/5693</code>。另须注意辅助函数 <code>get_power()</code> 在 <code>psd_context=1</code> 时实际沿<strong>频率轴</strong>平均，传元组 <code>(0, 2)</code> 直接抛 <code>ValueError</code>（主函数改走 <code>get_power_inverse()</code>）。</li>
 <li><strong>在线 <code>delay</code> 偏移与多通道展开次序（<a href="../07_wpe-dereverberation.html#sec-7-5">§7.5</a>）</strong>：逐帧递推理论见 <a href="https://www.isca-archive.org/interspeech_2017/caroselli17_interspeech.pdf">Caroselli 等 (2017, §3)</a> 与 <a href="https://groups.uni-paderborn.de/nt/pubs/2018/ITG_2018_Drude_Paper.pdf">Drude 等 (ITG 2018, §4.3)</a>。在锁定 0.0.11 版中，单频单麦单抽头序列 <code>[10, 20, 30, 40]</code> 令 <code>delay=1</code>、抽头为 <code>1</code>，在零起始第 3 帧（$X_3=40$）时三入口实际读取三个不同滞后：<code>build_y_tilde()</code> 取 $X_{t-1}=30$（残差 10），无状态 <code>online_wpe_step()</code> 取 $X_{t-2}=20$（残差 20），有状态 <code>OnlineWPE.step_frame()</code> 在写入当前帧前读旧缓冲取 $X_{t-3}=10$（残差 30）。扩展至双通道（<code>[10..60]</code> 与 <code>[100..600]</code>）、2 抽头、<code>delay=1</code>、零起始第 5 帧时，<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/examples/audit_upstream_wpe_contracts.py"><code>audit_upstream_wpe_contracts.py</code></a>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/reports/upstream_wpe_contracts_current.json">当前报告</a>）核得三套完全不同的展平次序：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（nara_wpe 0.0.11 入口 / 第 5 帧实际展开历史向量）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col"><code>nara_wpe 0.0.11</code> 入口</th>
@@ -859,7 +862,7 @@ $$</p>
 <ul>
 <li><strong>NVIDIA NeMo <code>WPEFilter</code> / <code>MaskBasedDereverbWPE</code></strong>：锁定 Apache-2.0 <code>v2.4.0</code> 的 <a href="https://github.com/NVIDIA-NeMo/Speech/blob/2381f42f6979449b5b99538f8f80135831009b51/nemo/collections/audio/modules/masking.py#L1028-L1063"><code>masking.py</code></a>、<a href="https://github.com/NVIDIA-NeMo/Speech/blob/2381f42f6979449b5b99538f8f80135831009b51/nemo/collections/audio/parts/submodules/multichannel.py#L754-L1034"><code>multichannel.py</code></a> 与 <a href="https://github.com/NVIDIA-NeMo/Speech/blob/2381f42f6979449b5b99538f8f80135831009b51/nemo/collections/audio/models/enhancement.py#L99-L134"><code>enhancement.py</code></a>。外层复谱为 <code>(B, C, F, T)</code>，内部默认 <code>complex128</code> 批量计算且无持续缓存，12 项静态核验记录于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/reports/upstream_wpe_contracts_current.json"><code>upstream_wpe_contracts_current.json</code></a>：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（核对维度 / 固定 NeMo 行为）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">核对维度</th>
@@ -921,7 +924,7 @@ $$</p>
 <a id="rir-encoder-candidate"></a>
 <a id="usdnet-plus-candidate"></a></p>
 <p>下表汇总其余四项去混响研究候选的改动点与核查边界：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（候选与一手出处 / 相对标准 WPE 改变的步骤）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">候选与一手出处</th>
@@ -984,7 +987,7 @@ $$</p>
 <p>完整纯 NumPy 教学链 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/gss_teaching.py"><code>gss_teaching.py</code></a>（<a href="../08_speech-separation.html#sec-8-4-5">§8.4.5</a>、<a href="../gss_audio/MANIFEST.json"><code>gss_audio/MANIFEST.json</code></a>、<a href="05_exercises_and_audio.html#sec-11-2">练习手册 §11.2</a>）在 16 kHz、2 s 无混响双源合成输入上将 <code>[3200, 23200)</code> 评分区 SI-SDR 由参考麦 <code>1.28</code> dB 提升至 <code>13.76</code> dB（PCM 重读一致），目标活动全漏标时平滑回退至参考麦 0，可通过 <code>.venv/bin/python -m codes.chapters.ch08.examples.gss_teaching_demo --check</code> 只读核验（独立状态快照另区分最后一次 E 步与参数更新后状态）。</p>
 <p><strong>GPU-GSS、NeMo <code>MaskEstimatorGSS</code> 与 <code>ssspy</code>/<code>ESPnet</code> 集成边界。</strong> 隔离环境已核验 <code>ssspy</code> <code>CACGMM</code> 零次分离迭代的固定后验与一次形状更新（最大误差 <code>0</code>）。<a href="https://github.com/desh2608/gss/tree/10fad18cae85e2e4342c77421abc70c9c5da23ed">GPU-GSS (<code>desh2608/gss</code>)</a> 来自 <a href="https://www.isca-archive.org/interspeech_2023/raj23_interspeech.pdf">Raj 等 (Interspeech 2023)</a>，其 CHiME-6 实测采用<strong>六台四麦阵列共 24 通道</strong>，不应简写为“六麦阵列”。</p>
 <p>下表对比 GPU-GSS 与 NeMo <a href="https://github.com/NVIDIA-NeMo/Speech/blob/2381f42f6979449b5b99538f8f80135831009b51/nemo/collections/audio/modules/masking.py"><code>MaskEstimatorGSS</code></a> 在后验算术与活动消费上的四项关键差异；后验与功率 SCM 算术核验提取自 <code>gss/cacgmm/utils.py</code> 与 <code>get_power_spectral_density_matrix()</code>，详见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/reports/upstream_separation_contracts_current.json"><code>upstream_separation_contracts_current.json</code></a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（迁移核对维度 / 锁定 GPU-GSS (desh2608/gss)）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">迁移核对维度</th>
@@ -1022,7 +1025,7 @@ $$</p>
 <p>对应<a href="../08_speech-separation.html#sec-8-6">第 8 章 §8.6</a>。深度分离网络在命名、归一化缩写、因果性与长音频拼接契约上高度分化，本节通过对比表与静态语法树核查标清各主流骨干的实际边界。</p>
 <span id="sec-u-41f098be4f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-501df0dd9a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-71d06ae060" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-155c6d756e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6a94688222" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-90cb49faf2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5f31c5058e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cf0cca4e31" class="anchor-alias" aria-hidden="true"></span><span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-50" class="anchor-alias" aria-hidden="true"></span><span id="41-判别式骨干对比conv-tasnetdprnnsepformertf-gridnetspatialnet-与-mamba-家族对应-86" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 判别式骨干对比：Conv-TasNet、DPRNN、SepFormer、TF-GridNet、SpatialNet 与 Mamba 家族（对应 §8.6）</h3>
 <p><code>[源码静态核查]</code> 下表对比九类代表性判别式分离骨干的固定源码行为与流式边界（均未加载预训练权重运行推理）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（骨干与锁定入口 / 核心表示与通道假设）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">骨干与锁定入口</th>
@@ -1092,7 +1095,7 @@ $$</p>
 <p><a id="tflocoformer" class="separation-topic-anchor"></a></p>
 <span id="sec-u-f3d761cfdb" class="anchor-alias" aria-hidden="true"></span><span id="42-tf-locoformer局部卷积全局注意力与复谱静态契约" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 TF-Locoformer：局部卷积、全局注意力与复谱静态契约</h3>
 <p><code>[源码静态核查]</code> TF-Locoformer（<a href="https://arxiv.org/pdf/2408.03440">Saijo 等 IWAENC 2024</a>）用 <code>SwiGLUConvDeconv1d</code> 局部卷积前馈与自注意力替代 TF-GridNet 的双向 RNN，直接将复谱映射为 $N$ 路分离复谱。锁定 Apache-2.0 MERL 官方仓库 <a href="https://github.com/merlresearch/tf-locoformer/tree/7a615460d347ff7334a13dbb831d16280da72cdc"><code>merlresearch/tf-locoformer</code></a> 的核心入口如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（源码阅读入口 / 实际输入输出契约）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">源码阅读入口</th>
@@ -1144,7 +1147,7 @@ $$</p>
 <li><strong>SGMSE+ 与 StoRM</strong>（<a href="https://github.com/sp-uhh/sgmse"><code>sp-uhh/sgmse</code></a>、<a href="https://github.com/sp-uhh/storm"><code>sp-uhh/storm</code></a>，MIT，<a href="04_source_reproduction.html#appendix-b-reproduction">源码复现桥</a>）：审读 <code>sgmse/model.py</code>（第 426～467 行与第 720～777 行）表明，<code>ScoreModel.enhance()</code> 在 OUVE/SBVE 路径读取 <code>self.sde.sampler_type</code> 而忽略同名公开形参，<code>StochasticRegenerationModel.enhance()</code> 则按形参分派 PC/ODE；两者均以整句输入峰值归一化且缺少零峰值保护，全静音输入会触发 <code>NaN</code>。</li>
 <li><strong>ArrayDPS</strong>（<a href="https://github.com/ArrayDPS/ArrayDPS/tree/750ac2b7c75458f4ca5bad203dafda528f575e55"><code>ArrayDPS/ArrayDPS</code></a>，MIT，<a href="https://arxiv.org/html/2505.05657v3">原文 v3</a>）：将 8 kHz 单说话人扩散先验与多通道 FCP 相对 RIR 残差指导结合，以 2048/256、100 轮高斯 IVA 初始化。实际调用由 <code>separate.py</code> 第 414 行进入 <code>src/sampler_spatial_v1_reverb_iva_8kHz.py::Sampler</code>（非通用 <code>src/sampler.py</code>），且四层超参默认值彼此不一致：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（参数配置层 / FCP FFT / 帧移）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">参数配置层</th>
@@ -1189,7 +1192,7 @@ $$</p>
 <ul>
 <li><strong>MeCo 与其余条件/训练监督候选</strong>：<a href="https://arxiv.org/html/2606.09677v1">MeCo (2026 预印本)</a> 在已有分离估计上叠加 <code>0.487*z</code> 复高斯噪声，沿无量纲流时间 $1.0 \to 0.03$ 执行 1 NFE 平均速度纠正。本地仅从 <a href="https://github.com/rlaehghks5/MECO/tree/375ac4dee2a8e193aaa48553289499a6f43d93e6"><code>rlaehghks5/MECO</code></a> 取得 16 份 MIT 核心文本，排除了仓库内第三方 Apache-2.0 助手与 NVIDIA 非商用 CUDA 核（静态核查明细见 §4.5）。其余候选摘要如下：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（候选与来源 / 任务与条件形式）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">候选与来源</th>
@@ -1228,7 +1231,7 @@ $$</p>
 <p><a id="separation-upstream-audit" class="separation-topic-anchor"></a></p>
 <span id="sec-u-3c4b652a1b" class="anchor-alias" aria-hidden="true"></span><span id="45-分离与生成上游源码静态契约核查总表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-5">4.5 分离与生成上游源码静态契约核查总表</h3>
 <p><code>[源码静态核查]</code> 下表汇总 <code>MeCo</code>（<a href="https://github.com/rlaehghks5/MECO/blob/375ac4dee2a8e193aaa48553289499a6f43d93e6/flowmse/data_module_multichannel.py"><code>data_module_multichannel.py</code></a>、<a href="https://github.com/rlaehghks5/MECO/blob/375ac4dee2a8e193aaa48553289499a6f43d93e6/evaluate.py"><code>evaluate.py</code></a>）及核心神经分离入口在固定提交源码中的静态事实与推断禁区，避免把单一默认配置误读为通用流式或跨阵列能力：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:48em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（要核的条件 / 固定源码静态事实）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:48em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">要核的条件</th>
@@ -1284,7 +1287,7 @@ $$</p>
 <span id="5-跨任务上游源码审查疑点与验收边界" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c6024a85ca">5. 跨任务上游源码审查疑点与验收边界</h2>
 <p>本节集中汇总第 6～8 章在锁定上游源码中已实跑或静态确认的具体缺陷与接口边界，便于工程集成前逐项排雷。</p>
 <span id="sec-u-f8107faa28" class="anchor-alias" aria-hidden="true"></span><span id="51-已实跑核验的跨任务上游缺陷与边界总表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 已实跑核验的跨任务上游缺陷与边界总表</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（归属任务 / 上游项目与入口）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">归属任务</th>
@@ -1370,7 +1373,7 @@ $$</p>
 <p>需要隔离运行 <code>pyroomacoustics 0.10.0</code> 方法核验时，将上述第 8 章前两条命令的解释器替换为本机已装 <code>pyroomacoustics==0.10.0</code> 的独立虚拟环境即可；工具会在执行前校验原文件摘要与工作树洁净状态，并将“限定实跑”“NumPy 后端提取”与“静态语法树核查”分栏报告。</p>
 <hr />
 <span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="6-复现实验的共同记录表" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-604eb85ad9">6. 复现实验的共同记录表</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（记录组 / 必须写出的内容）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">记录组</th>
@@ -1424,5 +1427,213 @@ $$</p>
 <p>建议按“解析小例 $\to$ 合成回归 $\to$ 固定公开录音 $\to$ 目标设备长时录音”四级逐步提升复杂度：合成例用于证明实现严格符合所写方程，公开录音用于跨实验室复现对比，真实设备录音用于检验参考取点、晶振时钟偏移、驱动缓冲、扬声器非线性与实际交互。三类证据各司其职，彼此不可替代。</p>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["aec","aec"],["apa-original-audit","apa-original-audit"],["bss","bss"],["known-arrival-control","known-arrival-control"],["meco-candidate","meco-candidate"],["mffca","mffca"],["nemo-wpe","nemo-wpe"],["neural","neural"],["pnp-wpe-candidate","pnp-wpe-candidate"],["rir-encoder-candidate","rir-encoder-candidate"],["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-1-4","sec-1-4"],["sec-1-5","sec-1-5"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-2-4","sec-2-4"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-u-0c640580ef","sec-u-1e31746024"],["sec-u-153101696e","sec-u-c198fb5227"],["sec-u-4cdbc0db10","sec-u-637c076cbc"],["sec-u-604eb85ad9","sec-u-51fe18c451"],["sec-u-bc69826562","sec-u-a348f1ba91"],["sec-u-c6024a85ca","sec-u-6918614a46"],["sec-u-f627e54c66","sec-u-b76203e1a6"],["separation-upstream-audit","separation-upstream-audit"],["sis-candidate","sis-candidate"],["streamfm","streamfm"],["target-extraction-diarization","target-extraction-diarization"],["tflocoformer","tflocoformer"],["two-stage-dereverb","two-stage-dereverb"],["usdnet-plus-candidate","usdnet-plus-candidate"],["wpe","wpe"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

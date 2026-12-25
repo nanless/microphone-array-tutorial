@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 2 · Acoustic Propagation & Array Signal Model · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 2 · Acoustic Propagation & Array Signal Model</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/02_basics-signal-model.html" data-lang-peer="../site/02_basics-signal-model.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 2 · Acoustic Propagation & Array Signal Model</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/02_basics-signal-model.html" data-lang-peer="../site/02_basics-signal-model.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -478,7 +481,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Here $d$ is inter-microphone spacing ($\mathrm{m}$), $\theta$ is source azimuth, and $c$ is sound speed ($\mathrm{m/s}$). When only magnitude matters, $|\tau_{12}|=d|\sin\theta|/c$ suffices; once substituted into equations distinguishing left from right, signs must be kept intact.</p>
 <p>In the horizontal plane, $\theta=0^\circ$ is broadside (simultaneous arrival, zero delay), while <strong>endfire</strong> along the baseline corresponds to $\theta=\pm90^\circ$, where path difference reaches the full spacing $d$ and TDOA attains its maximum magnitude.</p>
 <p>Unless stated otherwise, all horizontal azimuths in later chapters keep this convention. Three-dimensional elevation is denoted $\phi_{\mathrm{el}}$ (positive upward toward $+z$), while sensor polar angles and spherical-harmonic colatitudes are stated locally. Papers measuring angles from the array axis instead write $\Delta\tau=d\cos\theta/c$ (shifted by $90^\circ$), so always check zero-angle origin and rotation sense across references.</p>
-<p><img alt="Figure 2 Geometric origin of propagation delay and azimuth sign convention" src="../figures_en/fig02_dsin_geometry.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig02_dsin_geometry.png"><img alt="Figure 2 Geometric origin of propagation delay and azimuth sign convention" src="../figures_en/fig02_dsin_geometry.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Read Figure 2 across its three panels to anchor these geometric relations visually:</p>
 <ul>
 <li><strong>Panel (a) Oblique plane-wave incidence</strong>: Microphone 1 sits at $x=0$ and microphone 2 at $x=4\ \mathrm{cm}$. The vertical dashed gray line marks broadside $\theta=0^\circ$, the red ray points toward a far-field source at positive azimuth $\theta$, slanted blue lines show equal-phase wavefronts, and orange arrows show propagation toward the lower left. Dropping a perpendicular from microphone 1 onto the ray through microphone 2 forms a right triangle of hypotenuse $d$ whose solid red leg equals the extra path $d\sin\theta$, giving $\tau_{12}=d\sin\theta/c>0$ and $\tau_{21}=-\tau_{12}\lt 0$.</li>
@@ -530,7 +533,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Substituting $a=D/2$ for a centered aperture yields $r\ge 2D^2/\lambda=r_F$; if the reference origin is off-center, keep maximum radius $a$ directly inside $8a^2/\lambda$.</p>
 </li>
 </ol>
-<p>Why pick $\lambda/16$ ($22.5^\circ$)? Average two equal-amplitude edge waves misaligned by $\pi/8\ \mathrm{rad}$ using the real sum-to-product identity $\cos(\omega t)+\cos(\omega t-\pi/8)=2\cos(\pi/16)\cos(\omega t-\pi/16)$: normalized amplitude drops only to $\cos(\pi/16)\approx0.9808$, a $0.17\ \mathrm{dB}$ drop on a delay-and-sum mainlobe. Across a continuous uniform aperture, integrated loss is even smaller at $\approx 0.06\ \mathrm{dB}$ (<a href="00_math-foundations.html#sec-0-2-1">Chapter 0 §0.2.1</a>).</p>
+<p>Why pick $\lambda/16$ ($22.5^\circ$)? Take the center and one edge sensor and assume equal amplitudes. The two symmetric edge sensors are equidistant from a broadside source. The path-length difference calculated above is between the center and an edge.</p>
+<p>Averaging their waves, which are misaligned by $\pi/8\ \mathrm{rad}$, using the real sum-to-product identity $\cos(\omega t)+\cos(\omega t-\pi/8)=2\cos(\pi/16)\cos(\omega t-\pi/16)$ gives a normalized amplitude of $\cos(\pi/16)\approx0.9808$, a $0.17\ \mathrm{dB}$ drop on a delay-and-sum mainlobe. Across a continuous uniform aperture, integrated loss is even smaller at $\approx 0.06\ \mathrm{dB}$ (<a href="00_math-foundations.html#sec-0-2-1">Chapter 0 §0.2.1</a>).</p>
 <p>This $\lambda/16$ tolerance stems from aperture antenna range testing (compare <a href="https://www.etsi.org/deliver/etsi_etr/200_299/2730101/01_60/etr_2730101e01p.pdf">ETSI ETR 273-1-1 Clause 7.2.3.1, p. 76</a>). Adaptive beamformers steering deep cancellation nulls need tighter phase accuracy and correspondingly larger transition distances than $2D^2/\lambda$.</p>
 <p>Without Taylor approximation, squaring both sides of $\sqrt{r^2+a^2}\le r+\lambda/16$ ($r\ge 0$) gives $r^2+a^2 \le r^2+\frac{\lambda r}{8}+\frac{\lambda^2}{256}$; canceling $r^2$ and solving for $r$ yields exact bound $r \ge \max\!\left(0,\; \frac{8a^2}{\lambda} - \frac{\lambda}{32}\right)$ (for tiny $a\le\lambda/16$, excess path stays below $\lambda/16$ even as $r\to 0$). Still, $r_F$ checks only broadside phase curvature—it replaces neither $r\gg D$ and $r\gg\lambda$ nor checks on $1/r_m$ amplitude ratios across sensors. Two examples highlight both pitfalls:</p>
 <ul>
@@ -551,7 +555,7 @@ v_r(r)
 \end{aligned}$$</p>
 <p>The two bracketed terms split cleanly: the real unit term gives the in-phase $1/r$ traveling wave, while the imaginary $-\mathrm{j}/(\kappa r)$ term gives a $90^\circ$-quadrature reactive (inertial) component scaling as $p(r)/r \propto 1/r^2$. Both terms cross at equal magnitude precisely at electrical range $\kappa r = 2\pi r/\lambda = 1$, i.e., $r = c/(2\pi f)$.</p>
 <p>At a $150\ \mathrm{Hz}$ male fundamental, this reactive radius reaches roughly $36\ \mathrm{cm}$, shrinking to $\approx 5.5\ \mathrm{cm}$ at $1\ \mathrm{kHz}$. Inside $\kappa r \lesssim 1$, pressure and particle velocity shift into quadrature and pressure gradient rises as $1/r^2$—faster than scalar pressure's $1/r$—creating the low-frequency <strong>proximity effect</strong> in pressure-gradient microphones and close-talk differential arrays (<a href="05_beamforming.html#sec-5-3">Chapter 5 §5.3</a>).</p>
-<p><img alt="Figure 3 Near-field spherical-wave vs. far-field plane-wave acoustic models" src="../figures_en/fig03_near_far_field.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig03_near_far_field.png"><img alt="Figure 3 Near-field spherical-wave vs. far-field plane-wave acoustic models" src="../figures_en/fig03_near_far_field.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 3 contrasts both propagation regimes visually:</p>
 <ul>
 <li><strong>Panel (a) Near-field spherical-wave model</strong>: A red star marks an off-axis near-field point source, concentric blue arcs trace curved spherical wavefronts, and dashed orange rays show distances $r_1>r_2>r_3$ to three green microphones. Because both range and angle vary across sensors, the channels differ in nonlinear curvature delays and $1/r_m$ amplitudes, coupling range and bearing.</li>
@@ -618,7 +622,7 @@ e^{+\mathrm{j}2\pi ft}\bigr\}.
 <p>Under DSP forward kernel $e^{-\mathrm{j}2\pi ft}$ and inverse kernel $e^{+\mathrm{j}2\pi ft}$, <em>later arrival $\tau>0$ always carries negative phase lag $e^{-\mathrm{j}2\pi f\tau}$</em>. When reading physical acoustics monographs that adopt harmonic synthesis factor $e^{-\mathrm{j}\omega t}$, keep in mind that delay exponents and steering-vector conjugates flip sign globally relative to DSP convention.</p>
 <p>Geometrically, Euler's formula $e^{\mathrm{j}\phi}=\cos\phi+\mathrm{j}\sin\phi$ shows that $e^{-\mathrm{j}2\pi f\tau}$ has unit modulus $\sqrt{\cos^2(2\pi f\tau)+\sin^2(2\pi f\tau)}=1$—<strong>a unit-length rotating phasor on the complex unit circle</strong>. For $f>0$, positive lag $\tau>0$ rotates the phasor <em>clockwise</em> by $2\pi f\tau\ \mathrm{rad}$, whereas negative lag $\tau\lt 0$ (early arrival) rotates it <em>counterclockwise</em> by $2\pi f|\tau|\ \mathrm{rad}$.</p>
 <p>Sanity-check at a full-period delay $\tau=1/f$: phase rotation $-2\pi f(1/f)=-2\pi$ sweeps one complete clockwise revolution back to its starting point, matching a sinusoid shifted by one full period coinciding with itself.</p>
-<p><img alt="Figure 4 How time delay becomes complex phase rotation and cross-frequency phase slope" src="../figures_en/fig04_delay_phase.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig04_delay_phase.png"><img alt="Figure 4 How time delay becomes complex phase rotation and cross-frequency phase slope" src="../figures_en/fig04_delay_phase.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Using the endfire delay magnitude $\tau=d/c=0.04/343\approx0.1166\ \mathrm{ms}$ of a $d=4\ \mathrm{cm}$ pair, Figure 4 ties waveform shift, complex phasor rotation, and cross-frequency phase slope together:</p>
 <ul>
 <li><strong>Panel (a) Time-domain waveform shift</strong>: Solid blue shows a $1\ \mathrm{kHz}$ sinusoid $s(t)$ ($1\ \mathrm{ms}$ period), and dashed red shows delayed $s(t-\tau)$ at $\tau\approx0.117\ \mathrm{ms}$. The horizontal black arrow connecting matching falling edges shows positive lag $\tau>0$ shifting the waveform <strong>rightward (later in time)</strong>, matching microphone 1 lagging microphone 2 for positive endfire ($\tau=\tau_{12}=+d/c>0$).</li>
@@ -649,7 +653,7 @@ e^{-\mathrm{j}2\pi f\tau_{M1}(\theta)}
 +\begin{bmatrix}V_1(f)\\V_2(f)\\\vdots\\V_M(f)\end{bmatrix}.
 \end{aligned}$$</p>
 <p>Suppressing explicit $(f)$ at a fixed frequency bin and writing lowercase italic scalar $s$ for $S(f)$ yields the narrowband far-field array observation equation used throughout this book:</p>
-<p>$$\vec{x} = \vec{a}(\theta)\,s + \vec{v}.\tag{2-1}$$</p>
+<p id="eq-2-1" class="equation-anchor">$$\vec{x} = \vec{a}(\theta)\,s + \vec{v}.\tag{2-1}$$</p>
 <p>Verify physical meaning, matrix shapes, and physical units on every symbol in Eq. (2-1):</p>
 <ul>
 <li>$\vec{x}\in\mathbb{C}^{M\times1}$ is the $M$-channel observed spectral column vector;</li>
@@ -694,14 +698,14 @@ e^{-\mathrm{j}2\pi f\tau_{M1}(\theta)}
 <h3 id="sec-2-4-1">2.4.1 Room Impulse Response and Early vs. Late Reflections</h3>
 <p>With room geometry, temperature/humidity, and source/microphone coordinates held fixed, the acoustic channel from source to microphone $m$ behaves as a Linear Time-Invariant (LTI) system whose response to a unit impulse is the <strong>Room Impulse Response (RIR)</strong>.</p>
 <p>Before writing equations, inspect Figure 92 to connect spatial wall reflections directly with their arrival-time impulse sequence. Every specular wall bounce acts like free-field radiation from a <strong>virtual mirror source</strong> placed symmetrically behind the wall; higher-order bounces traverse longer distances, arriving later and weaker at the microphone.</p>
-<p><img alt="Figure 92: Image-Source Method (ISM) virtual-source geometry and three-stage Room Impulse Response anatomy" src="../figures_en/fig92_ism_rir_anatomy.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig92_ism_rir_anatomy.png"><img alt="Figure 92: Image-Source Method (ISM) virtual-source geometry and three-stage Room Impulse Response anatomy" src="../figures_en/fig92_ism_rir_anatomy.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Read the two panels of Figure 92 side by side:</p>
 <ul>
 <li><strong>Panel (a) First- and second-order mirror sources in a rectangular room</strong>: The solid black rectangle depicts the real room containing source $S$ (green dot) and microphone $M$ (blue square), surrounded by dashed virtual mirror rooms. The solid green segment is the shortest <strong>direct path</strong>; the orange single-bounce path off the top wall equals a straight ray from the <strong>first-order virtual source $S_1$</strong> (orange circle); the purple two-bounce path off the top and right walls equals a straight ray from the <strong>second-order virtual source $S_2$</strong> (purple circle).</li>
-<li><strong>Panel (b) Three-stage RIR anatomy and $T_{60}$ decay</strong>: Plotting relative energy ($\mathrm{dB}$) against arrival time ($\mathrm{ms}$), paths line up in matching colors: the earliest green <strong>direct sound</strong> peak ($0\ \mathrm{dB}$), sparse resolvable orange <strong>early reflections</strong>, and the dense exponentially decaying purple <strong>late reverberation tail</strong>. Above the impulses, the dark-red <strong>Energy Decay Curve (EDC)</strong> falls monotonically across the $-60\ \mathrm{dB}$ line, with the horizontal double arrow marking reverberation time $T_{60}$.</li>
+<li><strong>Panel (b) Three-stage RIR anatomy and $T_{60}$ decay</strong>: Plotting relative energy ($\mathrm{dB}$) against arrival time ($\mathrm{ms}$), paths line up in matching colors: the earliest green <strong>direct sound</strong> peak (about $-1.5\ \mathrm{dB}$ relative to the total response energy), sparse resolvable orange <strong>early reflections</strong>, and the dense exponentially decaying purple <strong>late reverberation tail</strong>. Above the impulses, the dark-red <strong>Energy Decay Curve (EDC)</strong> falls monotonically across the $-60\ \mathrm{dB}$ line, with the horizontal double arrow marking reverberation time $T_{60}$.</li>
 </ul>
 <p>With this physical picture in hand, write the discrete-time observation model. Denoting the dry source sequence by $u[n]$, the $Q$-tap discrete RIR from source to microphone $m$ by $h_m[q]$, and channel-$m$ additive noise by $v_m[n]$, each recording is the linear convolution of source and RIR plus noise:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-2" class="equation-anchor">$$\begin{aligned}
 x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n].
 \end{aligned}\tag{2-2}$$</p>
 <p>Read Eq. (2-2) as a weighted sum of delayed echoes: every nonzero tap $h_m[q]$ represents a path delayed by $q$ samples and scaled by $h_m[q]$. Distinguish source excitation $u[n]$ in Eq. (2-2) from reference-mic signal $s(t)$ in Eq. (2-1): $u[n]$ sits at the talker's mouth so direct delay and $1/r$ attenuation live inside $h_m[q]$, whereas $s(t)$ in §2.3 already absorbs direct propagation to microphone 1.</p>
@@ -714,7 +718,7 @@ x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n].
 <li><strong>Early reflections</strong>: Sparse, individually resolvable pulses arriving within tens of milliseconds via one or two wall or table bounces. Architectural acoustics uses early-to-late ratios such as music clarity $C_{80}$ and speech clarity $C_{50}$ integrating up to $80\ \mathrm{ms}$ and $50\ \mathrm{ms}$ post-direct (<a href="https://doi.org/10.1121/1.5040480">Lee et al., <em>JASA</em> 2018, Eq. (1)</a>). The vertical line $80\ \mathrm{ms}$ after direct sound ($92\ \mathrm{ms}$ absolute) in Figure 5(a) borrows this convention. Early reflections fuse perceptually to boost loudness for listeners, yet distort inter-microphone phase slopes and bias DOA estimates.</li>
 <li><strong>Late reverberation</strong>: A dense, exponentially decaying tail built from myriad higher-order bounces. Spatially, well-mixed late reverberation is often modeled as an isotropic diffuse field—underpinning Directivity Index (DI) in §2.6; temporally, it remains a linearly filtered tail of past speech with strong cross-frame correlation rather than white noise, which Chapter 7 Weighted Prediction Error (WPE) exploits to strip late tails.</li>
 </ol>
-<p><img alt="Figure 5 Fundamentals of room acoustics: RIR anatomy, Schroeder decay curve, and critical distance" src="../figures_en/fig05_room_acoustics.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig05_room_acoustics.png"><img alt="Figure 5 Fundamentals of room acoustics: RIR anatomy, Schroeder decay curve, and critical distance" src="../figures_en/fig05_room_acoustics.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Compare horizontal and vertical quantities across the three panels of Figure 5:</p>
 <ul>
 <li><strong>Panel (a) Room Impulse Response waveform</strong>: Plotting normalized amplitude vs. time ($\mathrm{ms}$), the direct pulse sits at $12\ \mathrm{ms}$ (peak amplitude $1$), followed by four discrete early reflection spikes and an exponentially decaying late tail; the dashed line at $92\ \mathrm{ms}$ marks $80\ \mathrm{ms}$ post-direct. In strongly reflective or occluded rooms, the direct tap is not guaranteed to be the tallest peak.</li>
@@ -724,7 +728,7 @@ x_m[n]&=\sum_{q=0}^{Q-1}h_m[q]\,u[n-q]+v_m[n].
 <h3 id="sec-2-4-2">2.4.2 Reverberation Time: Computing Decay from Acoustic Absorption</h3>
 <p>Once a sound source stops radiating, the time required for indoor acoustic energy to decay by $60\ \mathrm{dB}$ (to one-millionth of its initial value) is the <strong>reverberation time</strong> $T_{60}$ (Figure 5(b)). Standardized measurement procedures appear in <a href="https://www.iso.org/standard/40979.html">ISO 3382-1:2009</a> (performance spaces) and <a href="https://www.iso.org/standard/36201.html">ISO 3382-2:2008</a> (ordinary rooms).</p>
 <p>Engineering sizing commonly uses <strong>Sabine's formula</strong>, introduced in Wallace C. Sabine's essay "Reverberation" in <em>Collected Papers on Acoustics</em> (1922; <a href="https://books.google.com/books/about/Collected_Papers_on_Acoustics.html?id=G25LAAAAMAAJ">bibliographic record</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-2-3" class="equation-anchor">$$\begin{aligned}
 T_{60}&=\frac{0.161\,V}{A},\\
 A&=\sum_i S_i\alpha_i.
 \end{aligned}\tag{2-3}$$</p>
@@ -785,7 +789,7 @@ T_{60} &= \frac{0.161\,V}{S^2}
 \end{aligned}$$</p>
 <p>$\mathrm{DRR}>0\ \mathrm{dB}$ indicates direct-energy dominance and $\mathrm{DRR}\lt 0\ \mathrm{dB}$ reverberant dominance. Comparing DRR numbers across studies requires matching the direct/reverberant window split, frequency band, and reference channel; in free space $\mathrm{DRR}\to +\infty\ \mathrm{dB}$, whereas complete line-of-sight blockage drives $\mathrm{DRR}\to -\infty\ \mathrm{dB}$.</p>
 <p>As a talker steps farther away, direct energy falls off as $1/r^2$ ($\approx -6\ \mathrm{dB}$ per distance doubling) while steady diffuse reverberant density stays roughly uniform across the room. The distance at which direct and reverberant energy densities balance ($\mathrm{DRR}=0\ \mathrm{dB}$) is the <strong>critical distance</strong> $d_c$. For an omnidirectional source:</p>
-<p>$$d_c\approx0.057\sqrt{\frac{V}{T_{60}}}\ \text{(m)}.\tag{2-4}$$</p>
+<p id="eq-2-4" class="equation-anchor">$$d_c\approx0.057\sqrt{\frac{V}{T_{60}}}\ \text{(m)}.\tag{2-4}$$</p>
 <p>For a directional source (such as a human mouth radiating higher on-axis intensity than its spherical mean by directivity factor $Q$, with $Q=1$ omnidirectional), multiply $Q$ inside the radical: $d_c\approx0.057\sqrt{QV/T_{60}}$.</p>
 <p>Reusing the incident wall flux $J_{\mathrm{in}}=E_r c/4$ from §2.4.2, critical distance follows in four steps:</p>
 <ol>
@@ -811,7 +815,7 @@ T_{60} &= \frac{0.161\,V}{S^2}
 </ol>
 <p><strong>Worked Synthesis: Connecting All Room-Acoustic Quantities on One Room</strong></p>
 <p>On our $5\ \mathrm{m}\times4\ \mathrm{m}\times2.8\ \mathrm{m}$ room ($V=56\ \mathrm{m^3}$), total six-wall surface area is $S = 2\times(5\times4+5\times2.8+4\times2.8) = 90.4\ \mathrm{m^2}$; with $A=18\ \mathrm{m^2}$, mean absorption is $\bar\alpha=18/90.4\approx0.1991$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Acoustic Quantity / Formula Evaluated)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Acoustic Quantity</th>
@@ -894,7 +898,7 @@ f_k(t) &= k\,f_1 e^{t/L_s} = f_1 e^{\ln k + t/L_s}\\
 <p>The <strong>Short-Time Fourier Transform (STFT)</strong> slices each channel into overlapping short frames multiplied by a smooth analysis window before applying an FFT, yielding a 2D complex grid of <em>frequency bin × time frame</em>. Every cell retains both magnitude and phase; spectrograms like Figure 6(b) display log-magnitude in color while inter-channel phase differences remain intact inside the complex array.</p>
 <p>Window length and hop size match downstream task needs: speech enhancement and beamforming commonly pair a $32\ \mathrm{ms}$ window with an $8\ \mathrm{ms}$ hop ($75\%$ overlap), whereas ASR feature extractors such as <a href="https://kaldi-asr.org/doc/feat.html">Kaldi's standard MFCC recipe</a> pair a $25\ \mathrm{ms}$ frame with a $10\ \mathrm{ms}$ shift. Match sampling rate, window type, window length, and hop size when reproducing published systems.</p>
 <p>For real analysis window $g[q]$ of length $N_w$ samples, hop size $H$ samples, and FFT size $N\ge N_w$, the unpadded forward STFT starting at frame $\ell=0$ (unnormalized forward FFT) reads:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-5" class="equation-anchor">$$\begin{aligned}
 z_{m,\ell}[q]&=x_m[\ell H+q]\,g[q],\\
 X_m[k,\ell]&=\sum_{q=0}^{N_w-1}z_{m,\ell}[q]\,
 e^{-\mathrm{j}2\pi kq/N},\\
@@ -907,11 +911,15 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor.
 <p>Computing the exact frame and bin counts for 1 second of multichannel audio makes the STFT grid concrete right away.</p>
 <ul>
 <li><strong>Inputs &amp; convention</strong>: $M=4$ microphones, $f_s=16\ \mathrm{kHz}$, duration $1\ \mathrm{s}$ ($16000$ samples/channel), $32\ \mathrm{ms}$ analysis window, $8\ \mathrm{ms}$ hop, one-sided real FFT with zero extra FFT padding.</li>
-<li><strong>Step-by-step numbers</strong>:</li>
+<li>
+<p><strong>Step-by-step numbers</strong>:</p>
+<ul>
 <li>Window length $N_w=16000\times0.032=512$ samples ($N=512$);</li>
 <li>Hop size $H=16000\times0.008=128$ samples, frame overlap $(512-128)/512=75\%$;</li>
 <li>Counting only windows contained in the original signal: $\lfloor(16000-512)/128\rfloor+1=121+1=122$ frames;</li>
 <li>One-sided real FFT bins per frame: $\lfloor 512/2\rfloor+1=257$ bins ($0\text{--}8\ \mathrm{kHz}$), bin spacing $f_s/N=16000/512=31.25\ \mathrm{Hz}$.</li>
+</ul>
+</li>
 </ul>
 <p>Bin grid spacing $31.25\ \mathrm{Hz}$ should not be confused with spectral two-tone resolution, which depends on window mainlobe width (<a href="https://doi.org/10.1109/PROC.1978.10837">Harris 1978</a>).</p>
 <p>Also watch boundary padding defaults in software libraries: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/spectral.py"><code>spectral.py</code></a> defaults to <code>center=True</code>, prepending and appending half-windows ($256$ zeros each) plus tail completion to produce $126$ frames on $1\ \mathrm{s}$ of audio. Setting <code>center=False</code> disables half-window centering but still completes a partial final frame. Here exactly $122$ full windows fit. Adding one sample leaves $122$ full original windows and produces a padded 123rd frame. External libraries such as <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html">SciPy <code>stft</code></a> separate these two options explicitly via <code>boundary</code> and <code>padded</code>.</p>
@@ -919,11 +927,12 @@ f_k&=\frac{kf_s}{N},\qquad 0\le k\le\lfloor N/2\rfloor.
 <p><strong>From Broadband Delay to the Narrowband MTF Approximation and Finite-Window Error</strong></p>
 <p>The STFT converts one broadband time-delay problem into parallel <strong>approximately narrowband</strong> subproblems. Because fixed delay $\tau$ induces phase rotation $-2\pi f_k\tau$ proportional to $f_k$, every bin $k$ uses its own steering vector $\vec a(f_k,\theta)$.</p>
 <p>Why "approximately" narrowband? Finite window length $N_w$ gives each STFT bin a nonzero mainlobe passband width: components offset by $|\Delta f|\le B$ from bin center $f_k$ incur up to $2\pi B|\tau|\ \mathrm{rad}$ phase error when modeled at $f_k$ (e.g., $B=125\ \mathrm{Hz}$ and $|\tau|=0.5\ \mathrm{ms}$ give $22.5^\circ$). Effective width $B$ is determined by window length $N_w$—zero-padding the FFT alone interpolates bin spacing without narrowing the mainlobe.</p>
+<p>With a common direct-path timing reference, the largest inter-microphone propagation delay is at most about $D/c$, where $D$ is the array aperture. For a large array, use $2\pi B|\tau|$ to check the direct-path subband phase error. Then use the length of the significant reflection tail to assess $N_w\gg Q$. FFT zero-padding adds frequency samples and leaves both approximations unchanged.</p>
 <p>Furthermore, when the analysis window is much longer than the primary channel impulse response ($N_w \gg Q$), time-domain linear convolution Eq. (2-2) is commonly approximated per bin as single-frame multiplication—the <strong>Multiplicative Transfer Function (MTF) approximation</strong>:</p>
 <p>$$X_m[k,\ell] \approx H_m[k]\,S[k,\ell] + V_m[k,\ell].$$</p>
 <p>The free-field narrowband model $\vec x \approx \vec a(f_k,\theta)\,s + \vec v$ across Chapters 2–5 is a special case of MTF. Once a room reflection approaches or exceeds the analysis window length, however, per-frame multiplication departs noticeably from exact linear convolution.</p>
 <p>Figure 45 illustrates this gap on a minimal 4-point toy example: source $u=[1,2,3,4]$ (padded with two trailing zeros for aligned comparison) and short reflection $h=[1,0,1/2]$, processed with a 4-point periodic Hann window, hop $2$, per-frame spectral multiplication, and <strong>Weighted Overlap-Add (WOLA)</strong> synthesis—applying an inverse FFT to each frame, multiplying by the synthesis window again, overlapping onto the time axis, and normalizing pointwise by the summed squared window (Eq. (2-9) in §2.5.3).</p>
-<p><img alt="Figure 45 Exact linear convolution vs. 4-point and 8-point zero-padded per-frame STFT multiplication" src="../figures_en/fig45_stft_convolution.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig45_stft_convolution.png"><img alt="Figure 45 Exact linear convolution vs. 4-point and 8-point zero-padded per-frame STFT multiplication" src="../figures_en/fig45_stft_convolution.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Compare the three panels top to bottom along shared output index $n=0\text{--}5$:</p>
 <ul>
 <li><strong>Panel (a) Exact time-domain linear convolution</strong>: Blue stems show the true 6-sample linear convolution $[1,2,3.5,5,1.5,2]$, preserving reflection overlap at $n=2,3$ and the post-offset tail at $n=4,5$.</li>
@@ -942,13 +951,13 @@ On a first pass, remember simply that single-frame MTF multiplication requires $
 <h3 id="sec-2-5-2">2.5.2 From Multichannel Snapshots to Spatial Second-Moment Matrices</h3>
 <p>Fixing frequency bin $k$ and frame $\ell$, stacking all $M$ complex sensor coefficients into an $M\times1$ column vector $\vec x(f_k,\ell)$ forms a <strong>snapshot</strong>—an instantaneous narrowband "spatial phase photograph" across the array (white cross on Figure 6(b)).</p>
 <p>A single snapshot fluctuates randomly and has outer-product rank at most $1$. Collecting $L$ snapshots at bin $f_k$ (re-indexed $\ell=1,\dots,L$) and averaging their Hermitian outer products yields the sample <strong>spatial second-moment matrix</strong>—widely called the sample <strong>spatial covariance matrix</strong> (complex inner products and Hermitian eigendecomposition appear in <a href="00_math-foundations.html#sec-0-2-5">Chapter 0 §0.2.5</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-2-6" class="equation-anchor">$$\begin{aligned}
 \vec x_\ell&=\vec x(f_k,\ell),\\
 \hat{\mathbf R}_{xx}(f_k)
 &=\frac1L\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H.
 \end{aligned}\tag{2-6}$$</p>
 <p>Where clear from context, $\hat{\mathbf R}_{xx}(f_k)$ is shortened to $\hat{\mathbf R}(f_k)$. Notice that Eq. (2-6) averages $\vec x_\ell\vec x_\ell^H$ without subtracting sample mean $\bar{\vec x}=\frac1L\sum_{\ell=1}^L\vec x_\ell$. Even when the underlying process has zero <strong>population mean</strong>, finite-sample <strong>empirical mean</strong> $\bar{\vec x}$ rarely vanishes identically. Defining centered sample covariance $\hat{\mathbf C}_L$ with denominator $L$ satisfies:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-7" class="equation-anchor">$$\begin{aligned}
 \hat{\mathbf C}_L
 &=\frac1L\sum_{\ell=1}^{L}
 (\vec x_\ell-\bar{\vec x})(\vec x_\ell-\bar{\vec x})^H,\\
@@ -982,8 +991,8 @@ On a first pass, remember simply that single-frame MTF multiplication requires $
 +\mathbf C_{sv}^H\mathbf A^H.
 \end{aligned}$$</p>
 <p>The familiar textbook split $\mathbf A\mathbf R_{ss}\mathbf A^H + \sigma^2\mathbf I$ rests on two independent assumptions: zero source–noise correlation ($\mathbf C_{sv}=\mathbf 0$) and <strong>spatially white noise</strong> ($\mathbf R_{vv}=\sigma^2\mathbf I$) at the current bin.</p>
-<p>Note that $\sigma^2(f)$ varying across frequency (temporally colored noise) does not violate spatial whiteness, and $\mathbf R_{vv}=\sigma^2\mathbf I$ does not imply $\mathbf C_{sv}=\mathbf 0$—Exercise E02-15 constructs a spatially white noise correlated negatively with the source that cancels the signal eigenvalue completely.</p>
-<p><img alt="Figure 6 End-to-end data pipeline from waveform framing to spatial covariance eigenspectrum" src="../figures_en/fig06_stft_cov.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>Spatial whiteness requires equal noise powers and zero cross-channel correlation at each bin. The common power $\sigma^2(f)$ may vary with frequency, giving temporally colored noise. Uncorrelated channels with unequal powers still have a diagonal covariance, with unequal diagonal entries. See <a href="01_problem-definition.html#e01-03">Chapter 1 Exercise E01-03</a> for the corresponding weights. Assess source–noise correlation separately. In <a href="#e02-15">E02-15</a>, $\mathbf R_{vv}=\mathbf I$ and $\mathbf C_{sv}\ne\mathbf 0$, and the cross terms cancel the source contribution to $\mathbf R_{xx}$.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig06_stft_cov.png"><img alt="Figure 6 End-to-end data pipeline from waveform framing to spatial covariance eigenspectrum" src="../figures_en/fig06_stft_cov.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Trace the array dataflow across panels <code>(a) → (b) → (c) → (d)</code> of Figure 6:</p>
 <ul>
 <li><strong>Panel (a) Overlapping windowed framing</strong>: Over the first $200\ \mathrm{ms}$ of a $1.2\ \mathrm{s}$, $16\ \mathrm{kHz}$ synthetic harmonic signal (gray), dashed blue boxes and bell curves show a $32\ \mathrm{ms}$ ($512$-sample) periodic Hann window hopping every $8\ \mathrm{ms}$ ($128$ samples, $75\%$ overlap).</li>
@@ -1003,7 +1012,7 @@ On a first pass, remember simply that single-frame MTF multiplication requires $
 </li>
 </ol>
 <p>Two remedies stabilize finite-sample covariances. First is <strong>linear shrinkage</strong> (closely tied to diagonal loading in <a href="05_beamforming.html#sec-5-4">Chapter 5 §5.4</a>), pulling $\hat{\mathbf R}_{xx}$ toward scaled identity $\bar\sigma_x^2\mathbf I$ with $\bar\sigma_x^2=\operatorname{tr}\hat{\mathbf R}_{xx}/M$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-8" class="equation-anchor">$$\begin{aligned}
 \hat{\mathbf R}_{\mathrm{shrink}}(f_k)
 &=(1-\rho)\,\hat{\mathbf R}_{xx}(f_k)
 +\rho\,\bar\sigma_x^2\mathbf I,
@@ -1017,14 +1026,15 @@ On a first pass, remember simply that single-frame MTF multiplication requires $
 <h3 id="sec-2-5-3">2.5.3 STFT Synthesis: NOLA and Real-Spectrum Endpoints</h3>
 <p>After frequency-domain beamforming or masking, short-time spectra must synthesize back into playable real waveforms. In <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/spectral.py"><code>spectral.py</code></a>, multichannel STFT tensors have shape <code>channels × freq_bins × frames</code> ($M\times F\times L$), from which <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/core/covariance.py"><code>covariance.py</code></a> accumulates $F$ matrices of shape $M\times M$.</p>
 <p>On unmodified spectra, inverse real FFT recovers windowed frame $z_{m,\ell}[q]=x_m[\ell H+q]g[q]$; multiplying again by synthesis window $g[q]$, overlap-adding across frames covering sample $n$, and dividing by squared-window sum $D_g[n]$ executes <strong>Weighted Overlap-Add (WOLA)</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-9" class="equation-anchor">$$\begin{aligned}
 q_\ell&=n-\ell H,\qquad
 D_g[n]=\sum_\ell g^2[q_\ell],\\
 \hat x_m[n]
 &=\frac{1}{D_g[n]}\sum_\ell g[q_\ell]\,z_{m,\ell}[q_\ell].
 \end{aligned}\tag{2-9}$$</p>
 <p>Here $q_\ell=n-\ell H$ is local frame offset (zero outside $[0,N_w-1]$). Substituting unmodified $z_{m,\ell}[q_\ell]=x_m[n]g[q_\ell]$ turns the numerator into $x_m[n]\sum_\ell g^2[q_\ell]=x_m[n]D_g[n]$, giving exact reconstruction wherever $D_g[n]>0$—the <strong>Nonzero Overlap-Add (NOLA)</strong> condition (<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.check_NOLA.html">SciPy <code>check_NOLA</code></a>). To prevent tiny denominators from amplifying rounding noise, our <code>istft</code> requires $D_g[n]>10^{-12}$.</p>
-<p>Enabling <code>center=True</code> pads half-windows at both ends so leading and trailing samples sit under nonzero interior window weights during offline processing; in real-time streaming, offline zero-lag alignment does not mean zero algorithmic latency—end-to-end budgets must count frame-fill buffering, window length, hop size, and hardware DMA blocks.</p>
+<p>Enabling <code>center=True</code> pads each end by half a window. For a periodic Hann window with a half-window hop, centering puts the first sample under a nonzero window weight. Reconstruction still requires checking $D_g[n]$ at every retained sample. For example, with both window length and hop set to $8$, frames do not overlap and the zero first tap leaves samples inside the record uncovered even when centering is enabled.</p>
+<p>For offline synthesis, pass the original sample count as <code>length</code> to discard extra samples added when the final frame was padded. A real-time system has to wait until the required samples arrive. Its latency budget includes the window, the hop, and hardware buffering. See <a href="10_engineering-practice.html#sec-10-1-1">Chapter 10 §10.1.1</a> for how these delays arise.</p>
 <p>When algorithms modify a one-sided spectrum before inverse transformation, <strong>real-signal Hermitian endpoint constraints</strong> apply: DC ($k=0$) must be purely real, and for even $N$, self-conjugate Nyquist ($k=N/2$) must also be purely real. For odd $N$, no Nyquist bin exists and top bin $k=(N-1)/2$ remains a general complex positive frequency.</p>
 <p>Matching <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.irfft.html">NumPy <code>irfft</code></a>, our synthesizer ignores imaginary parts written onto DC or even-$N$ Nyquist (Exercise E02-12). Even when every single frame obeys endpoint symmetry, modified overlapping frames generally disagree on shared samples—Exercise E02-18 shows how WOLA resolves conflicts via least squares.</p>
 <h3 id="sec-2-5-4">2.5.4 Recursive Covariance: Initialization and Effective Weight</h3>
@@ -1050,7 +1060,7 @@ b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
 +\frac{1}{M^2}\sum_{i\ne j}R_{ij}.
 \end{aligned}$$</p>
 <p>Term 1 ($\frac{1}{M^2}\sum_{i=1}^M R_{ii}$) gives the uncorrelated prediction keeping true per-channel variances without assuming equal gains, while Term 2 ($\frac{1}{M^2}\sum_{i\ne j}R_{ij}$) sums spatial cross-correlations:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Averaged Channels / Diagonal-Only Predicted Power)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Averaged Channels</th>
@@ -1088,7 +1098,7 @@ b_\ell&=\alpha\,b_{\ell-1}+(1-\alpha)\,q_\ell,\qquad
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-2-6">2.6 How to Judge Whether a Beam Is Good: Reading a Beampattern First</h2>
 <p>Judging a beamformer cannot stop at vague praise like "strong directivity." Instead, it requires answering four distinct questions: how narrow the main peak is around the target direction (Half-Power Beamwidth, HPBW), how high the worst off-axis leakage sits (Side Lobe Level, SLL), by how many decibels it improves SNR inside an isotropic diffuse reverberant field (Directivity Index, DI), and whether internal microphone electronic self-noise is attenuated or amplified at the output (White Noise Gain, WNG).</p>
 <p>Write out narrowband linear spatial filtering at a single frequency first. For weight column vector $\vec w\in\mathbb{C}^{M\times1}$ and snapshot $\vec x\in\mathbb{C}^{M\times1}$, the scalar beamformer output $y$ and complex spatial response $B(f,\Omega)$ to a unit plane wave arriving from 3D direction $\Omega$ read:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-10" class="equation-anchor">$$\begin{aligned}
 y&=\vec w^H\vec x,\\
 B(f,\Omega)&=\vec w^H\vec a(f,\Omega).
 \end{aligned}\tag{2-10}$$</p>
@@ -1104,7 +1114,7 @@ B(f,\Omega)&=\vec w^H\vec a(f,\Omega).
 <li><strong>Side lobes</strong>: Secondary local peaks flanking the mainlobe caused by spatial-frequency ringing from finite aperture truncation, through which off-axis interferers leak attenuated into the output;</li>
 <li><strong>Nulls</strong>: Directions where the weighted complex channel vectors sum to zero, so $|B(f,\Omega)|=0$ (sharp downward notches on a dB plot). Nulls on a single-frequency plot hold at that frequency; wideband interferers encounter frequency-shifting null positions unless broadband constraints are imposed.</li>
 </ul>
-<p><img alt="Figure 7 Beampattern anatomy and spatial-aliasing grating lobes" src="../figures_en/fig07_beampattern_anatomy.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig07_beampattern_anatomy.png"><img alt="Figure 7 Beampattern anatomy and spatial-aliasing grating lobes" src="../figures_en/fig07_beampattern_anatomy.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 7(a) uses half-wavelength spacing to label the main features of a beampattern, while Figure 7(b) fixes the steering angle at $\theta_0=60^\circ$ to compare half-wavelength and one-wavelength spacing:</p>
 <ul>
 <li><strong>Panel (a) Alias-free beampattern anatomy</strong>: Plotting normalized gain ($\mathrm{dB}$) across horizontal angle ($[-90^\circ, 90^\circ]$) for an 8-mic ULA at $d=\lambda/2$ steered equally to $\theta_0=30^\circ$, the mainlobe stands cleanly at $30^\circ$ with $-3.01\ \mathrm{dB}$ width $\approx 14.8^\circ$ (the narrow-beam formula below gives $\approx 14.7^\circ$), highest sidelobe $\approx -12.8\ \mathrm{dB}$ (dashed orange), and crisp cancellation nulls on both sides.</li>
@@ -1113,7 +1123,7 @@ B(f,\Omega)&=\vec w^H\vec a(f,\Omega).
 <h3 id="sec-2-6-1">2.6.1 Half-Power Beamwidth: How Wide Is the Mainlobe?</h3>
 <p><strong>Half-Power Beamwidth (HPBW)</strong> is the angular separation between the two points on either side of the mainlobe peak where power response drops to $1/2$ of its peak. On a decibel scale, half power is $10\log_{10}(0.5)\approx-3.01\ \mathrm{dB}$, corresponding to an amplitude ratio of $1/\sqrt{2}\approx0.7071$ ($20\log_{10}(1/\sqrt{2})\approx-3.01\ \mathrm{dB}$). Thus "half-power points" and "$-3\ \mathrm{dB}$ points" refer to the same angles, whereas half amplitude is $-6.02\ \mathrm{dB}$ (quarter power).</p>
 <p>In conventional delay-and-sum spatial scanning, HPBW serves as a useful empirical resolution scale, though whether two nearby sources split into two peaks also depends on source coherence, power ratio, the array factor, and the peak-selection rule. For an $M$-element equal-weight ULA of spacing $d$ steered to $\theta_0$ away from endfire at moderate-to-large $M$, HPBW (in $\mathrm{rad}$) obeys the classic narrow-beam approximation:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-11" class="equation-anchor">$$\begin{aligned}
 \mathrm{HPBW}&\approx\frac{0.886\,\lambda}{Md\cos\theta_0}.
 \end{aligned}\tag{2-11}$$</p>
 <p>Where do the constant $0.886$ and denominator $Md$ come from? To align exponents with a geometric series starting at power $0$, we temporarily use 0-based indices $m=0,1,\dots,M-1$ (positions $md$, shifted by $1$ from our book-wide 1-based numbering). With wavenumber $\kappa=2\pi/\lambda$, weights $w_m=\frac1M e^{+\mathrm{j}\kappa md\sin\theta_0}$, and steering entries $a_m(\theta)=e^{+\mathrm{j}\kappa md\sin\theta}$, defining residual inter-element phase $\psi=\kappa d(\sin\theta-\sin\theta_0)$ gives</p>
@@ -1158,7 +1168,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <h3 id="sec-2-6-3">2.6.3 Directivity Index: Target-Direction Advantage in a Diffuse Field</h3>
 <p>Inside late room reverberation arriving evenly from all directions, checking a single sidelobe peak is insufficient. Instead, we measure the ratio of target-direction power response to spherical-average power response across all directions: the <strong>Directivity Index (DI)</strong>. Note that local turbulent wind noise consists of low-coherence non-acoustic pressure fluctuations rather than an acoustic diffuse field, so acoustic DI does not measure wind-noise rejection.</p>
 <p>Under a 3D spherically isotropic diffuse field, DI is defined as:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-12" class="equation-anchor">$$\begin{aligned}
 \mathrm{DI}&=10\log_{10}\frac{|B(\Omega_0)|^2}
 {\frac{1}{4\pi}\int_{4\pi} |B(\Omega)|^2\,\mathrm{d}\Omega}.
 \end{aligned}\tag{2-12}$$</p>
@@ -1167,7 +1177,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <h3 id="sec-2-6-4">2.6.4 White Noise Gain: How Uncorrelated Sensor Self-Noise Enters the Output</h3>
 <p>Every electret or MEMS microphone and preamplifier generates thermal and electronic self-noise. At a given frequency bin, we model this internal self-noise as equal-variance ($\sigma^2$), cross-channel uncorrelated spatially white noise $\mathbf R_{vv}=\sigma^2\mathbf I$ (if shared power-rail ripple injects correlated electrical hum, measure the dark-noise covariance first).</p>
 <p><strong>White Noise Gain (WNG)</strong> is the output-to-input SNR improvement ratio under spatially white noise. Extending Chapter 1 Eq. (1-13) to complex weights $\vec w\ne\vec 0$, we denote the linear ratio by $\mathrm{WNG}$ and its decibel value by $\mathrm{WNG}_{\mathrm{dB}}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-13" class="equation-anchor">$$\begin{aligned}
 \mathrm{WNG}&=\frac{|\vec w^H\vec a(\theta_0)|^2}{\|\vec w\|_2^2},\\
 \mathrm{WNG}_{\mathrm{dB}}&=10\log_{10}\mathrm{WNG}.
 \end{aligned}\tag{2-13}$$</p>
@@ -1185,11 +1195,11 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 \sin\theta&=\sin 60^\circ-1\approx0.8660-1=-0.1340\\
 \Longrightarrow\quad\theta&=\arcsin(-0.1340)\approx-7.7^\circ,
 \end{aligned}$$</p>
-<p>pinpointing the full-height $0\ \mathrm{dB}$ grating lobe at $-7.7^\circ$ in Figure 7(b). Across consumer microphone spacings $d=2\text{--}4\ \mathrm{cm}$, the half-wavelength condition $f\le c/(2d)$ places the full-field alias-free ceiling between $4.29\ \mathrm{kHz}$ and $8.58\ \mathrm{kHz}$—the exact spatial dual of Nyquist's temporal sampling theorem ($f_s\ge 2f_{\max}$ vs. $d\le\lambda/2$).</p>
-<p><strong>Why $d \le \lambda/2$ Is the Full-Field Safe Line</strong> (three-step proof):</p>
+<p>This gives the full-height $0\ \mathrm{dB}$ grating lobe at $-7.7^\circ$ in Figure 7(b). With both endfire directions included, the spacing condition for no grating lobes is $d\lt \lambda/2$, or $f\lt c/(2d)$. The thresholds for $4\ \mathrm{cm}$ and $2\ \mathrm{cm}$ spacing are $4.29\ \mathrm{kHz}$ and $8.58\ \mathrm{kHz}$, respectively. Repetition of spatial phase is analogous to spectral folding in time sampling. The following derivation checks what happens at the equality.</p>
+<p><strong>The Half-Wavelength Boundary and Endfire Ambiguity</strong> (three steps):</p>
 <ol>
 <li>Adjacent sensors experience plane-wave phase lag $\psi = 2\pi d\sin\theta/\lambda$ (measured from broadside);</li>
-<li>Modulo-$2\pi$ periodicity makes $\psi$ and $\psi+2\pi$ indistinguishable: whenever $\frac{2\pi d}{\lambda}(\sin\theta-\sin\theta_0)=2\pi$, i.e., $\sin\theta-\sin\theta_0=\frac{\lambda}{d}$, direction $\theta$ produces the same sensor phases as $\theta_0$, creating a unit-height grating lobe;</li>
+<li>If $\sin\theta-\sin\theta_0=m\lambda/d$ for any nonzero integer $m$, the inter-sensor phases differ by $2\pi m$. The two directions have the same steering vector, producing an equally high grating lobe.</li>
 <li>Because $\sin\in[-1,1]$ bounds $|\sin\theta-\sin\theta_0|\le2$, setting $d\lt \lambda/2$ forces $\lambda/d>2$, leaving zero real solutions across visible space. Conversely, $d>\lambda/2$ forfeits full-field protection—whether a grating lobe enters visible space at a given steering angle $\theta_0$ depends on whether $\sin\theta_0 \pm \lambda/d$ lands inside $[-1,1]$.</li>
 </ol>
 <p>Check the exact boundary $d=\lambda/2$: steering to $\theta_0=-90^\circ$ leaves $\sin(+90^\circ)-\sin(-90^\circ)=2=\lambda/d$, giving $+\pi$ and $-\pi$ inter-sensor phases (differing by $2\pi$) at opposite endfires. Strict uniqueness over closed $[-90^\circ,90^\circ]$ thus requires $d\lt \lambda/2$; the engineering rule "$d\le\lambda/2$" simply excludes endfire-to-endfire boundary degeneracy.</p>
@@ -1246,7 +1256,7 @@ B(\psi)&=\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}m\psi}\\
 <p>$$\frac{e^{-\mathrm{j}2\pi f r_m/c}}{r_m},\qquad
 r_m=\|\vec p-\vec r_m\|_2.$$</p>
 <p>Using the same normalization as §2.3—referencing direct arrival at microphone 1 by absorbing $\frac{1}{r_1}e^{-\mathrm{j}2\pi f r_1/c}$ into scalar $s$—yields the <strong>near-field spherical-wave steering vector</strong> $\vec a(f,\vec p)$ parameterized by 3D position $\vec p$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-14" class="equation-anchor">$$\begin{aligned}
 \phi_m&=\frac{2\pi f}{c}(r_m-r_1),\\
 a_m(f,\vec p)&=\frac{r_1}{r_m}e^{-\mathrm{j}\phi_m}.
 \end{aligned}\tag{2-14}$$</p>
@@ -1273,7 +1283,7 @@ r_m^2&=\|r\vec u-\vec q_m\|_2^2\\
 \end{aligned}$$</p>
 <p>Substitute $\xi=-\frac{2\vec u^\top\vec q_m}{r}+\frac{\|\vec q_m\|_2^2}{r^2}$ and retain terms through $O(\delta^2)$. The linear term contributes $\frac12\xi=-\frac{\vec u^\top\vec q_m}{r}+\frac{\|\vec q_m\|_2^2}{2r^2}$, while the quadratic term contributes $-\frac18\xi^2=-\frac18\cdot\frac{4(\vec u^\top\vec q_m)^2}{r^2}+O(\delta^3)=-\frac{(\vec u^\top\vec q_m)^2}{2r^2}+O(\delta^3)$.</p>
 <p>Multiplying back by $r$ and collecting like powers yields the second-order Fresnel range expansion:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-15" class="equation-anchor">$$\begin{aligned}
 r_m&=r\sqrt{1+\xi}\\
 &=r\biggl(1-\frac{\vec u^\top\vec q_m}{r}
 +\frac{\|\vec q_m\|_2^2}{2r^2}\\
@@ -1306,7 +1316,7 @@ r_m&=r\sqrt{1+\xi}\\
 <blockquote>
 <p><strong>Scope &amp; Reproduction Note</strong>: Companion synthetic WAVs isolate single-step propagation and STFT effects (shared conventions in the <a href="00a_quickstart.html">15-Minute Quick-Start</a> and <a href="research/05_exercises_and_audio.html">Audio Experiments Manual</a>). Run <code>E02-01</code>–<code>E02-06</code> via <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_spatial.py"><code>exercises_spatial.py</code></a>, <code>E02-07</code>–<code>E02-08</code> via <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py"><code>spatial_precision_exercises.py</code></a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_model_exercises.py"><code>spatial_model_exercises.py</code></a>, and <code>E02-09</code>–<code>E02-20</code> via <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/chapter02_experiments.py"><code>chapter02_experiments.py</code></a>.</p>
 </blockquote>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1331,6 +1341,7 @@ r_m&=r\sqrt{1+\xi}\\
 <span id="sec-u-c820e5558a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-93723fdcf4">E02-01: Why Does the Same Recording Yield Two Different Frame Counts?</h3>
 <p>On a $1\ \mathrm{s}$, $8\ \mathrm{kHz}$ signal with $256$-sample window and $64$-sample hop, compare <code>center=False</code> vs. <code>center=True</code>, and compare $256$-point vs. $512$-point real FFTs on the same $256$-sample frame: which array dimensions change, and what physical information remains unchanged?</p>
 <p><strong>Reference Solution</strong>: Window length is $8000\times0.032=256$ samples ($32\ \mathrm{ms}$), hop is $8000\times0.008=64$ samples ($8\ \mathrm{ms}$, $75\%$ overlap). Here the uncentered last frame fits exactly, so <code>center=False</code> gives $\lfloor(8000-256)/64\rfloor+1=122$ frames; <code>center=True</code> pads $128$ zeros at each end to length $8256$, yielding $\lfloor(8256-256)/64\rfloor+1=126$ frames.</p>
+<p>Apply NumPy’s real FFT to the same windowed 256-sample frame with the two length arguments. In the tutorial STFT helper, the <code>n_fft</code> argument also sets the frame length.</p>
 <p>Taking $256$-point vs. $512$-point one-sided real FFTs outputs $256/2+1=129$ vs. $512/2+1=257$ frequency bins at spacings $8000/256=31.25\ \mathrm{Hz}$ vs. $8000/512=15.625\ \mathrm{Hz}$. Within-frame zero-padding interpolates the DTFT grid more finely without increasing observation duration or narrowing window mainlobe resolution; similarly, the $4$ extra boundary-padded frames contain zero newly captured acoustic samples.</p>
 <p><a id="e02-02"></a></p>
 <span id="sec-u-3ccdb4879b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-559468c25a">E02-02: Checking Channel Order Using Complex Covariance.</h3>
@@ -1356,7 +1367,7 @@ r_m&=r\sqrt{1+\xi}\\
 <span id="sec-u-8a6156878d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-40f12f0a20">E02-05: Why Is Recursive Covariance Biased Low at Startup?</h3>
 <p>For constant snapshot $\vec x=[1,2]^\top$ initialized at $\mathbf S_0=\mathbf 0$ under $\mathbf S_t=0.5\mathbf S_{t-1}+0.5\vec x\vec x^H$, evaluate unnormalized $\mathbf S_t$, cumulative weight $b_t$, and normalized $\mathbf S_t/b_t$ across steps $t=1,2,3$.</p>
 <p><strong>Reference Solution</strong>: With $\mathbf Q=\vec x\vec x^H = \begin{bmatrix}1&2\\2&4\end{bmatrix}$, steps $1,2,3$ accumulate $0.5\mathbf Q$, $(0.5^2+0.5)\mathbf Q=0.75\mathbf Q$, and $(0.5^3+0.5^2+0.5)\mathbf Q=0.875\mathbf Q$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Step / Cumulative Weight)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Step $t$</th>
@@ -1398,7 +1409,7 @@ r_m&=r\sqrt{1+\xi}\\
 <span id="sec-u-9a0f5dcad3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-031c71fe68">E02-07: Under the Same Forgetting Factor, Why Does Changing Hop Size Slow Tracking Down?</h3>
 <p>Under $\mathbf S_t=\alpha\mathbf S_{t-1}+(1-\alpha)\mathbf Q_t$ at fixed $\alpha=0.98$, compare the $1/e$ decay time constant $\tau_{\mathrm{ema}}$ across update intervals $\Delta t_{\mathrm{upd}}=8\ \mathrm{ms}$ vs. $16\ \mathrm{ms}$, and compute the $\alpha$ values required to maintain a $\tau_{\mathrm{ema}}=0.4\ \mathrm{s}$ physical time constant in both cases.</p>
 <p><strong>Reference Solution</strong>: Convert discrete update steps to physical seconds first ($\Delta t_{\mathrm{upd}}=H/f_s$ when updating every frame). After $k$ updates, the initial state weight decays to $\alpha^k$. Equating $\alpha^{t/\Delta t_{\mathrm{upd}}}=e^{-t/\tau_{\mathrm{ema}}}$ at $t=k\,\Delta t_{\mathrm{upd}}$ gives $\tau_{\mathrm{ema}}=-\Delta t_{\mathrm{upd}}/\ln\alpha$ and inverse formula $\alpha=e^{-\Delta t_{\mathrm{upd}}/\tau_{\mathrm{ema}}}$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Update Interval / Time Constant at Fixed)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Update Interval $\Delta t_{\mathrm{upd}}$</th>
@@ -1429,7 +1440,7 @@ r_m&=r\sqrt{1+\xi}\\
 <li><strong>Time-domain ground truth</strong>: $(1^2+0^2+(-1)^2+0^2)/4=0.5$ (discrete mean square; $\mathrm{Pa}^2$ if calibrated).</li>
 <li>
 <p><strong>Restoring omitted negative-frequency energy</strong>: Full 4-point DFT is <code>[0, 2, 0, 2]</code>, whereas <code>rfft</code> keeps only non-negative <code>[0, 2, 0]</code>. Interior positive bins paired with conjugate negative bins carry weight $2$, while unpaired DC ($k=0$) and even-$N$ Nyquist ($k=N/2$) carry weight $1$. For $N_x$-sample input zero-padded to $N\ge N_x$ with one-sided $X_+[k]$, Parseval's identity gives total energy $E_x$ and original-support mean square $P_x$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-16" class="equation-anchor">$$\begin{aligned}
     E_x&=\sum_{n=0}^{N_x-1}|x[n]|^2\\
     &=\frac{1}{N}\sum_{k=0}^{\lfloor N/2\rfloor}c_k|X_+[k]|^2,\\
     P_x&=\frac{1}{N N_x}\sum_{k=0}^{\lfloor N/2\rfloor}c_k|X_+[k]|^2,\\
@@ -1442,7 +1453,7 @@ r_m&=r\sqrt{1+\xi}\\
 </li>
 <li>
 <p><strong>Five representative sequences &amp; zero-padding checks</strong> ("Weighted Sum" = $\sum_k c_k|X_+[k]|^2$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Sequence &amp; Operation / Support)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Sequence &amp; Operation</th>
@@ -1498,7 +1509,7 @@ r_m&=r\sqrt{1+\xi}\\
 <span id="sec-u-9410592b12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-319a7075da">E02-09: When Phase Error Is Tiny, Can Amplitude Differences Be Ignored?</h3>
 <p>Three omnidirectional mics sit at $x=[-0.1,0,0.1]\ \mathrm{m}$ referenced to the center mic at $c=343\ \mathrm{m/s}$, $f=1\ \mathrm{kHz}$. Compare exact spherical steering against equal-amplitude plane-wave steering at ranges $0.2\ \mathrm{m}$ and $2\ \mathrm{m}$ across broadside $0^\circ$ and positive endfire $90^\circ$.</p>
 <p><strong>Reference Solution</strong>: At broadside $0^\circ$, outer sensors sit at $\sqrt{r^2+0.1^2}$ vs. center $r$; at endfire $90^\circ$ ($r>0.1\ \mathrm{m}$ along $+x$), distances are $[r+0.1,\,r,\,r-0.1]$. By Eq. (2-14), amplitude ratio is $r/r_m$ and unwrapped spherical-minus-planar phase error is $-360f\,[r_m-r+x_m\sin\theta]/c$ (deg):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Source Range &amp; Bearing / Left / Center / Right Amplitude)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Range &amp; Bearing</th>
@@ -1566,14 +1577,14 @@ r_m&=r\sqrt{1+\xi}\\
 <li><strong>Five-point hand calculation of backward energy integration</strong>: Take $h=[1,0,0.5,0,0.25]$ (tap $0$ direct, rest reflections). Squared taps $[1,0,1/4,0,1/16]$ sum backward from right to left into $[21/16,\,5/16,\,5/16,\,1/16,\,1/16]$, normalizing by $21/16$ to $[1,\,5/21,\,5/21,\,1/21,\,1/21]$. Direct energy $E_d=1$ and reflection energy $E_r=5/16$ give $\mathrm{DRR}=10\log_{10}(16/5)\approx 5.051500\ \mathrm{dB}$. Prepending two leading propagation-delay zeros shifts the curve rightward by $2$ samples without changing decay relative to direct arrival.</li>
 <li>
 <p><strong>Decoupling DRR from $T_{60}$ on exponential tails</strong>: For discrete $h[n]$ of length $N_h$, discrete Schroeder remaining energy $E[n]$ and dB decay $D[n]$ normalized at $n_0$ ($E[n_0]>0$) read:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-17" class="equation-anchor">$$\begin{aligned}
     E[n]&=\sum_{q=n}^{N_h-1}|h[q]|^2,\\
     D[n]&=10\log_{10}\frac{E[n]}{E[n_0]}.
     \end{aligned}\tag{2-17}$$</p>
 <p>Squaring amplitude envelope $\exp[-3\ln(10)t/T_{60}]$ gives power decay $10^{-6t/T_{60}}$, so $T_{60}$ independently sets tail slope while overall tail gain sets $E_r/E_d$ ($E_r=E_d$ at $0\ \mathrm{dB}$ vs. $E_r=10^{-0.6}E_d\approx0.251189E_d$ at $6\ \mathrm{dB}$). At $f_s=16\ \mathrm{kHz}$, tail length $1.2\ \mathrm{s}$, and seed <code>2026092802</code>, compare $-60\ \mathrm{dB}$ crossings under full-RIR vs. tail-only normalization:</p>
 </li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Nominal (s) / DRR (dB) / Full-RIR First Post-Direct (ms))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Nominal $T_{60}$ (s) / DRR (dB)</th>
@@ -1601,7 +1612,7 @@ r_m&=r\sqrt{1+\xi}\\
 </table></div>
 <p>Comparing rows 2 and 3 makes the mechanism clear: both share the identical $0.6\ \mathrm{s}$ exponential tail profile, with row 3 scaling total tail energy down by $6\ \mathrm{dB}$. Normalized to tail-start energy alone (right column), both cross $-60\ \mathrm{dB}$ at $600.6250\ \mathrm{ms}$.</p>
 <p>Normalized to full RIR energy $E[n_0]$ including the strong direct tap (middle column), stepping past the direct tap drops row 3 down a steep initial step so remaining tail energy hits $-60\ \mathrm{dB}$ of total energy earlier at $550.1875\ \mathrm{ms}$—which is why ISO 3382 fits decay slope $\beta$ ($T_{60}=-60/\beta$) starting from $-5\ \mathrm{dB}$ below the direct step.</p>
-<p>Listen at a fixed playback volume to hear how decay rate differs from reverberation level across four companion WAVs (details in <a href="research/05_exercises_and_audio.html#102-separating-decay-time-from-drr-main-manifest-4-wavs-e02-11">Room Decay Audio (§10.2)</a>):</p>
+<p>Listen at a fixed playback volume to hear how decay rate differs from reverberation level across four companion WAVs (details in <a href="research/05_exercises_and_audio.html#decay-drr-audio">Room Decay Audio</a>):</p>
 <ul>
 <li><a href="../site/audio/room_decay_dry.wav">Delay-aligned dry reference</a><audio class="audio-sample" controls preload="none" aria-label="Delay-aligned dry reference" src="../site/audio/room_decay_dry.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../site/audio/room_decay_short_drr0.wav">Short decay / 0 dB DRR</a><audio class="audio-sample" controls preload="none" aria-label="Short decay / 0 dB DRR" src="../site/audio/room_decay_short_drr0.wav">Use the WAV link above to download.</audio></li>
@@ -1620,7 +1631,7 @@ r_m&=r\sqrt{1+\xi}\\
 <span id="sec-u-9f399950a1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9858c8b7c6">E02-13: How Does a Single Reflection Alter Six Output Samples?</h3>
 <p>Convolve source $u=[1,2,0,-1]$ with discrete RIR $h=[1,0,0.5]$ (zero outside support) retaining the full tail without truncation.</p>
 <p><strong>Reference Solution</strong>: By Eq. (2-2), $x[n]=u[n]+0.5\,u[n-2]$ spans $4+3-1=6$ samples:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Sample / Direct)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Sample $n$</th>
@@ -1679,7 +1690,7 @@ r_m&=r\sqrt{1+\xi}\\
 <li><strong>Exact 6-sample linear convolution</strong>: $x[n]=u[n]+\frac12 u[n-2] = [1,2,3.5,5,1.5,2]$ (e.g., $4+2/2=5$ at $n=3$, plus post-offset tail $1.5, 2$).</li>
 <li>
 <p><strong>Unfiltered round-trip check</strong>: Across $[0, 5]$, $D_g[n]=[1,1/2,1,1/2,1,1/2] > 0$ recovers $[1,2,3,4,0,0]$ identically:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Frame Start / Sliced 4-Point Source)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frame Start $b$</th>
@@ -1713,7 +1724,7 @@ r_m&=r\sqrt{1+\xi}\\
 </li>
 <li>
 <p><strong>4-point circular vs. 8-point padded per-frame products</strong>: 4-point multiplication computes $v_4[q]=z[q]+\frac12 z[(q-2)\bmod 4]$ (wrapping frame tails onto frame heads); 8-point zero-padding computes exact 6-point frame convolution, yet standard WOLA slices only leading 4 samples $v_8[q]=z[q]+\frac12 z[q-2]$ (discarding overflow at $q=4,5$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Frame Start / 4-Point Circular)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frame Start $b$</th>
@@ -1747,7 +1758,7 @@ r_m&=r\sqrt{1+\xi}\\
 </li>
 <li>
 <p><strong>WOLA synthesis comparison</strong>: At $n=1$, 4-point WOLA gives $(1\cdot\frac12+2\cdot\frac12)/(1/2)=3$ (wrap-around error) while 8-point WOLA recovers $(\frac12+\frac12)/(1/2)=2$. At $n=3$, however, <em>both</em> give $(2.5\cdot\frac12+2\cdot\frac12)/(1/2)=4.5$—missing $0.5$ from true $5$.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Computation Path / 6-Sample Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Computation Path</th>
@@ -1772,7 +1783,7 @@ r_m&=r\sqrt{1+\xi}\\
 </li>
 </ol>
 <p>Why does within-frame zero-padding still miss exact linear convolution? Compare convolving first then windowing ($w_b[q]$) against windowing first then convolving ($v_b[q]$) over $q\in\{0,1,2,3\}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-18" class="equation-anchor">$$\begin{aligned}
 w_b[q]&=g[q]\sum_{p=0}^{Q-1}h[p]\,u[b+q-p],\\
 v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\,g[q-p],\\
 w_b[q]-v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\\
@@ -1788,7 +1799,7 @@ w_b[q]-v_b[q]&=\sum_{p=0}^{Q-1}h[p]\,u[b+q-p]\\
 <li><a href="../site/stft_audio/MANIFEST.json">STFT convolution metadata</a> (records parameters and error metrics for all three WAVs)</li>
 </ul>
 <p>Referenced to $x_{\mathrm{full}}[n]$ across all $N=32320$ samples, define MSE and dimensionless relative error energy $\varepsilon_E$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-19" class="equation-anchor">$$\begin{aligned}
 e[n]&=\hat x[n]-x_{\mathrm{full}}[n],\qquad
 \mathrm{MSE}=\frac1N\sum_{n=0}^{N-1}e^2[n],\\
 \varepsilon_E&=\frac{\sum_{n=0}^{N-1}e^2[n]}
@@ -1807,7 +1818,7 @@ v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}.
 <ol>
 <li>
 <p><strong>Exact enumeration over all 8 equiprobable population states</strong> ($1/8$ probability each—exact population expectation with zero finite-sample variance). Defining $a=(-s+\xi_1)/2$ and $b=(s+\xi_1)/2$ writes $\vec v=[a+\xi_2/\sqrt{2},\,a-\xi_2/\sqrt{2}]^\top$ and $\vec x=[b+\xi_2/\sqrt{2},\,b-\xi_2/\sqrt{2}]^\top$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (E02-15: Noise Is Spatially White—Why Is No Signal Eigenvalue Visible?)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">$s$</th>
@@ -1882,7 +1893,7 @@ v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}.
 </li>
 <li>
 <p><strong>Nonzero source–noise cross-covariance</strong>: Shared $-s/2$ gives $\mathbb{E}[sv_1]=\mathbb{E}[sv_2]=-1/2$, i.e., $\mathbf C_{sv}=[-1/2,-1/2]$. Expanding full second moment for $\vec x=\mathbf A\vec s+\vec v$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-20" class="equation-anchor">$$\begin{aligned}
     \mathbf C_{sv}&=\mathbb{E}[\vec s\vec v^H],\\
     \mathbf R_{xx}&=\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}
     +\mathbf A\mathbf C_{sv}+\mathbf C_{sv}^H\mathbf A^H.
@@ -1897,7 +1908,7 @@ v_2&=-\frac{s}{2}+\frac{\xi_1}{2}-\frac{\xi_2}{\sqrt{2}}.
 <span id="sec-u-ff540dfc00" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2b91d670fe">E02-16: Why Can't Amplitude Correction and Power Correction Share the Same Factor on a Hann Window?</h3>
 <p>Using an 8-point periodic Hann window and unnormalized forward DFT, compare a unit-amplitude bin-centered cosine at $k_0=2$ against the equiprobable ensemble of all $256$ binary sequences in $\{-1,+1\}^8$. Compute coherent gain, incoherent power factor, and Equivalent Noise Bandwidth (ENBW), verifying tone amplitude vs. noise power normalizations.</p>
 <p><strong>Reference Solution</strong>: For length-$N$ real window $g[q]$ ($\sum_q g[q]\ne0$), define coherent gain $G_g$, power factor $U_g$, and ENBW in DFT bins (<a href="https://doi.org/10.1109/PROC.1978.10837">Harris 1978, §II–IV</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-2-21" class="equation-anchor">$$\begin{aligned}
 G_g&=\frac1N\sum_{q=0}^{N-1}g[q],\qquad
 U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 \mathrm{ENBW}_{\mathrm{bins}}
@@ -1909,7 +1920,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <li><strong>Coherent tone peak scales with $G_g$</strong>: $x[q]=\cos(2\pi\cdot 2q/8)=[1,0,-1,0,1,0,-1,0]$ (MS $0.5$) windows to $z=[0,0,-1/2,0,1,0,-1/2,0]$ with $Z[2]=2$; dividing $2|Z[2]|$ by $NG_g=4$ recovers exact unit tone amplitude $1$.</li>
 <li>
 <p><strong>Stationary white-noise power scales with $U_g$</strong>: Across all $256$ sequences $\vec\xi\in\{-1,1\}^8$ ($\mathbb{E}[\vec\xi\vec\xi^\top]=\mathbf I_8$, unit MS), $g^2[q]\xi_q^2=g^2[q]$ gives exact windowed MS $U_g=3/8$ on every realization:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Input Signal / Raw MS)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input Signal</th>
@@ -1938,7 +1949,10 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 </table></div>
 </li>
 </ol>
-<p>Dividing noise power by coherent $G_g^2$ overestimates white-noise PSD by $\mathrm{ENBW}_{\mathrm{bins}}=1.5\times$ ($+1.76\ \mathrm{dB}$). Normalize isolated tone amplitudes by $\sum_q g[q]$ and broadband noise PSDs by $f_s\sum_q g^2[q]$ (<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html">SciPy <code>periodogram</code></a>). On non-stationary short ramps like $[1,2,3,4]$ in E02-12, dividing by $U_g$ yields window-square-weighted MS $28/3\approx9.333$ vs. raw $7.5$.</p>
+<p>For tone amplitude, check how much the window spreads the opposite-frequency component. Let $G[k]$ be the DFT of the window. Expand the real cosine $A\cos(2\pi k_0 q/N+\phi)$ at interior bin $k_0$ into two complex exponentials to obtain</p>
+<p>$$Z[k_0]=\frac{A}{2}\big(e^{\mathrm{j}\phi}G[0]+e^{-\mathrm{j}\phi}G[(2k_0)\bmod N]\big)$$</p>
+<p>The correction $2|Z[k_0]|/|G[0]|$ is exact for every initial phase when $G[0]\ne0$ and the second term vanishes. It is approximate when the second term is small. The periodic Hann window in this exercise has $G[4]=0$. Using the same correction on a unit cosine at $k_0=1$ with initial phase $\phi=0$ under an eight-point symmetric Hann window gives about $1.044$. DC and even-length Nyquist bins need no factor of two.</p>
+<p>Dividing noise power by coherent $G_g^2$ overestimates white-noise PSD by $\mathrm{ENBW}_{\mathrm{bins}}=1.5\times$ ($+1.76\ \mathrm{dB}$). For broadband noise PSD, divide by $f_s\sum_q g^2[q]$ (<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html">SciPy <code>periodogram</code></a>). On non-stationary short ramps like $[1,2,3,4]$ in E02-12, dividing by $U_g$ yields window-square-weighted MS $28/3\approx9.333$ vs. raw $7.5$.</p>
 <p><a id="e02-17"></a></p>
 <span id="sec-u-5e64390f0c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f436f1b0b7">E02-17: Given a Known Excitation Signal, How Do We Invert an Unknown Acoustic Path?</h3>
 <p>Reversing E02-13 and E02-14—where $h$ was known and $x$ computed—simulate acoustic room measurement (known-excitation system identification; contrast Chapter 7 MINT, which assumes known multichannel paths to invert an unknown source):</p>
@@ -1951,7 +1965,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <ol>
 <li>
 <p><strong>Four-point noiseless rational example and bin-wise division</strong>: Zero-padding $u=[1,1/2]$ and $h=[1,0,1/2]$ to $4$ points gives unnormalized DFTs:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (4-Point Bin / Excitation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">4-Point Bin $k$</th>
@@ -1991,13 +2005,13 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 </li>
 <li>
 <p><strong>Additive measurement noise &amp; Tikhonov regularized deconvolution</strong>: Under $X[k]=U[k]H[k]+V[k]$, direct division $X[k]/U[k] = H[k]+V[k]/U[k]$ diverges severely wherever $|U[k]|\ll1$. Penalizing $|z|^2$ per bin via Tikhonov regularization gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-22" class="equation-anchor">$$\begin{aligned}
     \widehat H[k]&=\mathop{\arg\min}_{z\in\mathbb{C}}
     \Bigl(|U[k]z-X[k]|^2+\varepsilon|z|^2\Bigr),\\
     \widehat H[k]&=\frac{U^*[k]X[k]}{|U[k]|^2+\varepsilon}.
     \end{aligned}\tag{2-22}$$</p>
 <p>Expanding the objective and setting its gradient to zero yields Eq. (2-22) ($\varepsilon\ge0$ shares the dimension of $|U[k]|^2$; the sweep experiment below parameterizes dimensionless $\varepsilon=\rho\max_k|U[k]|^2$). Substituting $X[k]=U[k]H[k]+V[k]$ into Eq. (2-22) separates shrinkage bias from noise gain:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-23" class="equation-anchor">$$\begin{aligned}
     \widehat H[k]&=\gamma_k H[k]
     +\frac{U^*[k]V[k]}{|U[k]|^2+\varepsilon},\\
     \gamma_k&=\frac{|U[k]|^2}{|U[k]|^2+\varepsilon}.
@@ -2017,7 +2031,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 </li>
 <li>
 <p><strong>Long-sequence digital sine-sweep audio verification (full tail, noise, and quantization)</strong>: Following §2.4.4's Exponential Sine Sweep (ESS; <a href="https://www.angelofarina.it/Public/papers/134-AES00.PDF">Farina 2000 §2</a>; synchronized phase refinement in Novak et al., 2015), integrating instantaneous frequency $f(t)=f_1\exp[t\ln(f_2/f_1)/T_s]$ gives phase and discrete sweep sequence:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-24" class="equation-anchor">$$\begin{aligned}
     L_s&=\frac{T_s}{\ln(f_2/f_1)},\qquad
     \varphi(t)=2\pi f_1 L_s\left(e^{t/L_s}-1\right),\\
     u[n]&=A_s\,a[n]\sin\varphi(n/f_s).
@@ -2032,12 +2046,12 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <li><a href="../site/sweep_audio/MANIFEST.json">Sweep audio manifest</a></li>
 </ul>
 <p>Define full-$N_{\mathrm{FFT}}=65536$ relative IR error energy $\varepsilon_h$:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-25" class="equation-anchor">$$\begin{aligned}
     \varepsilon_h&=\frac{1}{\sum_{n=0}^{N_{\mathrm{FFT}}-1}|h[n]|^2}\\
     &\quad \times\sum_{n=0}^{N_{\mathrm{FFT}}-1}|\widehat h[n]-h[n]|^2.
     \end{aligned}\tag{2-25}$$</p>
 <p>Four representative comparisons appear below (all 12 floating-point and 16-bit PCM diagnostic settings appear in <a href="research/05_exercises_and_audio.html">Audio Experiment Manual</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Experimental Condition / Relative)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Experimental Condition</th>
@@ -2084,7 +2098,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <p><a id="e02-18"></a></p>
 <span id="sec-u-0936b70c2d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b3319700b6">E02-18: Every Frame Inverts Cleanly—Why Is It Still an Inconsistent STFT?</h3>
 <p>E02-12 checked single-frame real DC and Nyquist constraints. Now keep every frame's real-spectrum endpoints completely valid and test <strong>whether adjacent overlapping frames impose contradictory demands on shared time-domain samples</strong>. With 4-point rectangular window $g=[1,1,1,1]$, hop $H=2$, and <code>center=True</code> over a 4-sample domain (three frames at starts $-2,0,2$ with flat $D_g[n]\equiv 2$, strictly satisfying NOLA), prescribe three valid one-sided spectra $Y_\ell[k]$ ($k=0,1,2$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Frame Start / Prescribed)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frame Start</th>
@@ -2117,7 +2131,7 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 <li><strong>WOLA least-squares compromise</strong>: Equation (2-9) averages $(0+1)/2=1/2$ at $n=0$ and $(-1+0)/2=-1/2$ at $n=2$, outputting $\widehat x=[1/2,0,-1/2,0]$ (minimizing $(x[0]-0)^2+(x[0]-1)^2$).</li>
 <li>
 <p><strong>Re-analyzing $\widehat x$ changes the STFT</strong>: Taking the forward STFT of $\widehat x=[1/2,0,-1/2,0]$ gives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Frame Start / Sliced 4-Point Frame)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frame Start</th>
@@ -2146,13 +2160,13 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
 </li>
 </ol>
 <p>Center bin $k=1$ shrank from $2$ to $1$ while $\pm 1/2$ leaked into the flanking frames. Denoting forward STFT by $\mathcal{S}$ and perfect-reconstruction WOLA by $\mathcal{T}$ ($\mathcal{T}\mathcal{S}x=x$), $P(Y)=\mathcal{S}(\mathcal{T}Y)$ is an idempotent projector:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-26" class="equation-anchor">$$\begin{aligned}
 P(Y)&=\mathcal{S}(\mathcal{T}Y),\\
 P(P(Y))&=P(Y),\\
 Y&=P(Y)\quad\text{defines STFT consistency}.
 \end{aligned}\tag{2-26}$$</p>
 <p>Under Parseval bin weights $c=[1,2,1]$ from E02-08, squared spectral distance</p>
-<p>$$\begin{aligned}
+<p id="eq-2-27" class="equation-anchor">$$\begin{aligned}
 D(Y,Z)&=\sum_\ell\sum_{k=0}^{2}
 c_k|Y_\ell[k]-Z_\ell[k]|^2
 \end{aligned}\tag{2-27}$$</p>
@@ -2169,7 +2183,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2
 <ol>
 <li>
 <p><strong>Closed-form spherical vs. circular integrals</strong>: Full derivations appear in <a href="00_math-foundations.html#sec-0-5-4">Chapter 0 §0.5.4 Eq. (0-44)</a> and <a href="18_appendix-advanced-math.html#sec-18-6-1">Appendix C §18.6.1 Eq. (18-17)</a> (seminal 3D $\operatorname{sinc}$ derivation and measurement in <a href="https://doi.org/10.1121/1.1908122">Cook et al., <em>JASA</em> 1955</a>): aligning the polar axis along the baseline ($u=\cos\vartheta\in[-1,1]$) vs. integrating around horizontal azimuth $\alpha\in[0,2\pi)$ gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-28" class="equation-anchor">$$\begin{aligned}
     \Gamma_{\mathrm{3D}}(f,d)
     &=\frac{1}{2}\int_{-1}^{1}e^{\mathrm{j}\kappa d u}\,\mathrm{d}u\\
     &=\frac{1}{2}\left[
@@ -2190,7 +2204,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2
 </li>
 <li>
 <p><strong>Excess noise leakage &amp; DI inflation inside a 2D cabin</strong>: For distortionless $\vec w^H\vec a=1$, actual 2D output noise power and directivity factor read:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-29" class="equation-anchor">$$\begin{aligned}
     P_{\mathrm{out,2D}}(\vec w)
     &=\vec w^H\mathbf{\Gamma}_{\mathrm{2D}}\vec w,\\
     Q_{\mathrm{2D}}(\vec w)
@@ -2200,7 +2214,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2
 <p>In the low-frequency limit $\kappa d\to 0^+$, any distortionless first-order endfire pattern has the form $B(\vartheta)=\alpha+(1-\alpha)\cos\vartheta$ ($B(0)=1$). Using $\mathbb{E}_{\mathrm{3D}}[\cos^2\vartheta]=1/3$ and $\mathbb{E}_{\mathrm{2D}}[\cos^2\alpha]=1/2$, its 3D and 2D diffuse output powers are $P_{\mathrm{3D}}(\alpha)=\alpha^2+\frac{1}{3}(1-\alpha)^2$ and $P_{\mathrm{2D}}(\alpha)=\alpha^2+\frac{1}{2}(1-\alpha)^2$.</p>
 <p>Setting each derivative to zero: $2\alpha-\frac{2}{3}(1-\alpha)=0$ yields the 3D-optimal hypercardioid at $\alpha=1/4$ (null $\arccos(-1/3)\approx 109.47^\circ$, $P_{\mathrm{out,3D}}=1/4$, $\mathrm{DI}_{\mathrm{3D}}=6.02\ \mathrm{dB}$). Placed in a 2D cylindrical cabin, it leaks $P_{\mathrm{2D}}(1/4)=\frac{1}{16}+\frac{9}{32}=\frac{11}{32}=\mathbf{0.34375}$ (<strong>$+1.38\ \mathrm{dB}$</strong> extra noise), dropping actual 2D DI to $10\log_{10}(32/11)\approx\mathbf{4.64\ \mathrm{dB}}$.</p>
 <p>Minimizing $P_{\mathrm{2D}}(\alpha)$ via $2\alpha-(1-\alpha)=0$ gives the 2D-optimal hypercardioid at $\alpha=1/3$ (null $120^\circ$, $P_{\mathrm{out,2D}}=1/3$, $4.77\ \mathrm{dB}$, with a milder WNG penalty). At finite frequencies, evaluating $\vec w_{\mathrm{SD,3D}}=\mathbf{\Gamma}_{\mathrm{3D}}^{-1}\vec a/(\vec a^H\mathbf{\Gamma}_{\mathrm{3D}}^{-1}\vec a)$ (derived in <a href="00_math-foundations.html#sec-0-4-2">Chapter 0 §0.4.2</a> and <a href="05_beamforming.html#sec-5-3">Chapter 5 §5.3</a>) across all three frequencies gives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Frequency (Hz) / /)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frequency (Hz)</th>
@@ -2253,7 +2267,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2
 <ol>
 <li>
 <p><strong>Two-point linear interpolator response &amp; 4-point check</strong>: With $\Omega_{\mathrm{d}}=2\pi f/f_s\in[0,\pi]$, fractional $\eta\in[0,1]$ linear interpolation and causal DC-normalized $K_{\mathrm{tap}}=2M_h$-tap windowed sinc ($D=(M_h-1)+\eta$) read:</p>
-<p>$$\begin{aligned}
+<p id="eq-2-30" class="equation-anchor">$$\begin{aligned}
     H_{\mathrm{lin}}(\Omega_{\mathrm{d}};\eta)
     &=(1-\eta)+\eta e^{-\mathrm{j}\Omega_{\mathrm{d}}},\\
     H_{\mathrm{lin}}(\Omega_{\mathrm{d}};0.5)
@@ -2268,7 +2282,7 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2
 </li>
 <li>
 <p><strong>High-frequency degradation when pairing integer and half-sample channels</strong>: With group-delay-compensated $\tilde H = H(\Omega_{\mathrm{d}})e^{+\mathrm{j}D\Omega_{\mathrm{d}}}$, two-mic DSB target gain drops to $\frac12|1+\tilde H|$ while blocking-matrix null leakage rises to $|1-\tilde H|$. Comparing linear interpolation against the symmetric $8$-tap Hamming-windowed sinc (first half $\approx [-0.00733,0.03248,-0.13734,0.61219]$, second half mirrored):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Frequency (kHz) / Linear Interp. DSB (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frequency (kHz)</th>
@@ -2321,5 +2335,213 @@ c_k|Y_\ell[k]-Z_\ell[k]|^2
 </blockquote><div class="pn"><span><a href="01_problem-definition.html">← Previous Chapter</a></span><span><a href="03_array-geometry.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e02-01","e02-01"],["e02-02","e02-02"],["e02-03","e02-03"],["e02-04","e02-04"],["e02-05","e02-05"],["e02-06","e02-06"],["e02-07","e02-07"],["e02-08","e02-08"],["e02-09","e02-09"],["e02-10","e02-10"],["e02-11","e02-11"],["e02-12","e02-12"],["e02-13","e02-13"],["e02-14","e02-14"],["e02-15","e02-15"],["e02-16","e02-16"],["e02-17","e02-17"],["e02-18","e02-18"],["e02-19","e02-19"],["e02-20","e02-20"],["eq-2-1","eq-2-1"],["eq-2-10","eq-2-10"],["eq-2-11","eq-2-11"],["eq-2-12","eq-2-12"],["eq-2-13","eq-2-13"],["eq-2-14","eq-2-14"],["eq-2-15","eq-2-15"],["eq-2-16","eq-2-16"],["eq-2-17","eq-2-17"],["eq-2-18","eq-2-18"],["eq-2-19","eq-2-19"],["eq-2-2","eq-2-2"],["eq-2-20","eq-2-20"],["eq-2-21","eq-2-21"],["eq-2-22","eq-2-22"],["eq-2-23","eq-2-23"],["eq-2-24","eq-2-24"],["eq-2-25","eq-2-25"],["eq-2-26","eq-2-26"],["eq-2-27","eq-2-27"],["eq-2-28","eq-2-28"],["eq-2-29","eq-2-29"],["eq-2-3","eq-2-3"],["eq-2-30","eq-2-30"],["eq-2-4","eq-2-4"],["eq-2-5","eq-2-5"],["eq-2-6","eq-2-6"],["eq-2-7","eq-2-7"],["eq-2-8","eq-2-8"],["eq-2-9","eq-2-9"],["sec-2-1","sec-2-1"],["sec-2-1-1","sec-2-1-1"],["sec-2-1-2","sec-2-1-2"],["sec-2-2","sec-2-2"],["sec-2-2-1","sec-2-2-1"],["sec-2-2-2","sec-2-2-2"],["sec-2-3","sec-2-3"],["sec-2-3-1","sec-2-3-1"],["sec-2-3-2","sec-2-3-2"],["sec-2-3-3","sec-2-3-3"],["sec-2-4","sec-2-4"],["sec-2-4-1","sec-2-4-1"],["sec-2-4-2","sec-2-4-2"],["sec-2-4-3","sec-2-4-3"],["sec-2-4-4","sec-2-4-4"],["sec-2-5","sec-2-5"],["sec-2-5-1","sec-2-5-1"],["sec-2-5-2","sec-2-5-2"],["sec-2-5-3","sec-2-5-3"],["sec-2-5-4","sec-2-5-4"],["sec-2-5-5","sec-2-5-5"],["sec-2-5-6","sec-2-5-6"],["sec-2-6","sec-2-6"],["sec-2-6-1","sec-2-6-1"],["sec-2-6-2","sec-2-6-2"],["sec-2-6-3","sec-2-6-3"],["sec-2-6-4","sec-2-6-4"],["sec-2-6-5","sec-2-6-5"],["sec-2-6-6","sec-2-6-6"],["sec-2-6-7","sec-2-6-7"],["sec-2-7","sec-2-7"],["sec-2-7-1","sec-2-7-1"],["sec-2-7-2","sec-2-7-2"],["sec-2-7-3","sec-2-7-3"],["sec-2-8","sec-2-8"],["sec-u-031c71fe68","sec-u-9a0f5dcad3"],["sec-u-050653be35","sec-u-70a24ade11"],["sec-u-1a72c43a73","sec-u-9ef507c79e"],["sec-u-2b91d670fe","sec-u-ff540dfc00"],["sec-u-2bc69c6076","sec-u-162d27d019"],["sec-u-319a7075da","sec-u-9410592b12"],["sec-u-37a91e5343","sec-u-2f4888f92d"],["sec-u-40f12f0a20","sec-u-8a6156878d"],["sec-u-559468c25a","sec-u-3ccdb4879b"],["sec-u-597f00fe95","sec-u-e81def45ae"],["sec-u-63c84c4f81","sec-u-725b7acc8d"],["sec-u-64476627fd","sec-u-b0f832bfcb"],["sec-u-80663dd3e0","sec-u-2ecaa753d2"],["sec-u-93723fdcf4","sec-u-c820e5558a"],["sec-u-9858c8b7c6","sec-u-9f399950a1"],["sec-u-b3319700b6","sec-u-0936b70c2d"],["sec-u-bc3ef80669","sec-u-b11ac4532c"],["sec-u-c11924ba82","sec-u-9b1704da8c"],["sec-u-f3156529aa","sec-u-99adf3ab78"],["sec-u-f436f1b0b7","sec-u-5e64390f0c"],["sec-u-f5099acb5b","sec-u-74967baa38"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

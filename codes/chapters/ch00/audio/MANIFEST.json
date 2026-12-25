@@ -47,10 +47,10 @@
     "codes/chapters/appendix_a/core/math_foundations.py": "7a69808b187f87d383639688e0be05d88047d88dd51d9f08359fba8ad95a047d",
     "codes/chapters/ch08/core/css.py": "d5b76cdb13f6f7ec30ec29a1a3ae25cdcc5c553c8e9294b9e45c259a70bd3226",
     "codes/chapters/ch08/core/separation.py": "56537b26fdd6d46c6c5a542b1751c325604bb8509a4b8b726bfaf988c5db65a0",
-    "codes/chapters/ch07/core/dereverberation.py": "39c93bf31d1b1deac607cd734bbacee596cdacce2d58c4b5c304b04df7e04eb7",
+    "codes/chapters/ch07/core/dereverberation.py": "7a18ed8a0d0c5af42aa88f2ec01b6bd8a684e38360b926260ace2d1387c9cb93",
     "codes/chapters/ch02/core/spectral.py": "5ade0b101cc00615276b3b60c3659ece3e68ad614cd2cb2edeb568359f034059",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
-    "codes/chapters/ch03/core/geometry.py": "5a680848301358415f74647199a4c57b65086f0b2580f91706c912ad208d7bdb",
+    "codes/chapters/ch03/core/geometry.py": "c5ed71e1d89d88a6894d9f036999af9bd07aa6c47bfb997221d79d9eb9ed45ac",
     "scripts/code_layout.py": "c61d4395fbe2c6c775af02c8240c5db7038030443ca4c7cdde38453e2b12b599",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
   },

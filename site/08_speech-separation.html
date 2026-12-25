@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 8 章 · 语音分离 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 8 章 · 语音分离</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/08_speech-separation.html" data-lang-peer="../site_en/08_speech-separation.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 8 章 · 语音分离</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/08_speech-separation.html" data-lang-peer="../site_en/08_speech-separation.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -484,11 +487,12 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：本章正文与练习中的教学音频均由固定随机种子的数学合成信号生成，便于读者纸笔复算并在普通 CPU 上精确核验原理与误差机制；真实会议系统的最终表现还取决于房间混响、阵列标定与后端识别器配置。全部可运行脚本位于 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08"><code>codes/chapters/ch08/</code></a>，包含 <code>reproduce_auxiva_reference.py</code>、<code>gss_teaching_demo.py</code> 与 <code>chapter08_experiments.py</code>；完整上游开源接口审计、实录切片口径与复现指令见<a href="research/02_aec_wpe_separation.html">分离源码研究手册</a>。</p>
 </blockquote>
+<p>初读先看 <a href="#sec-8-1">§8.1</a> 如何用两个输出槽承接混合语音，再用 <a href="#e08-02">E08-02</a> 判断短片配对和长录音身份接续各需要什么信息。若主要关心会议前端，可直接看 <a href="#sec-8-6">§8.6</a> 的图 103，再手算 <a href="#e08-16">E08-16</a> 的重叠区配对。经典解混矩阵和空间聚类的推导可分别在 <a href="#sec-8-3">§8.3</a>、<a href="#sec-8-4">§8.4</a> 查阅。</p>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-1">8.1 多说话人语音分离：鸡尾酒会问题</h2>
 <p>去混响处理的是同一声源在时间轴上的反射拖尾，语音分离处理的则是不同声源在同一时刻、同一频带内的混叠干扰。在真实远场会议中，这两类污染往往同时存在，需要协同抑制。</p>
 <p>本节先建立多通道卷积混合与窄带模型，厘清时频掩码与空间协方差估计的联系（衔接<a href="05_beamforming.html#sec-5-9">第 5 章 §5.9</a>），再结合示意图讲清频域排列模糊与监督分离的置换不变训练准则。</p>
 <h3 id="sec-u-fb0cc3810e">最小术语与阅读顺序</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（缩写 / 含义）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">缩写</th>
@@ -530,7 +534,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td>CSS</td>
 <td>连续语音分离（Continuous Speech Separation）</td>
-<td>解决长会议录音滑窗分块后的跨块槽位对齐与无缝拼接</td>
+<td>将长录音分配到数条连续输出轨，每一轨同一时刻至多保留一位说话人</td>
 </tr>
 </tbody>
 </table></div>
@@ -544,7 +548,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>此外，为避免向量符号跨节撞车，本章约定三类局部向量记号：$\vec z$ 专指 §8.4 的复单位球面方向向量，§8.3 FastMNMF 的波束空间变换观测记为 $\tilde{\vec x}_{ft}$，§8.6 神经编解码器的潜空间特征记为 $\vec h$。</p>
 <h3 id="sec-u-deece6691d">卷积混合与源数</h3>
 <p>在离散采样时间 $t$ 下，第 $m$ 支麦克风（$m=1,\dots,M$）接收到的混合波形，等于 $N$ 位说话人的干声各自与房间冲激响应卷积后的叠加，再加上麦克风底噪与环境噪声 $v_m[t]$：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-1" class="equation-anchor">$$\begin{aligned}
 x_m[t]&=\sum_{n=1}^{N}\sum_{\tau=0}^{L_h-1}
 h_{mn}[\tau]s_n[t-\tau]+v_m[t].
 \end{aligned}\tag{8-1}$$</p>
@@ -556,13 +560,13 @@ h_{mn}[\tau]s_n[t-\tau]+v_m[t].
 </ul>
 <h3 id="sec-u-79eb374e06">窄带模型与空间统计</h3>
 <p>将式(8-1)的时域卷积转换到 STFT 域后，若分析窗长相对房间冲激响应的主能量跨度足够长，卷积混合在每个频点 $f$、时间帧 $t$ 上可近似解耦为瞬时线性混合：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-2" class="equation-anchor">$$\begin{aligned}
 X_m(f,t)&\approx\sum_{n=1}^{N}A_{mn}(f)S_n(f,t)+V_m(f,t).
 \end{aligned}\tag{8-2}$$</p>
 <p>写成紧凑的矩阵—列向量形式即为 $\vec X(f,t)=\mathbf A(f)\vec S(f,t)+\vec V(f,t)$。其中观测向量 $\vec X\in\mathbb{C}^{M\times 1}$，混合矩阵 $\mathbf A\in\mathbb{C}^{M\times N}$ 的第 $(m,n)$ 元 $A_{mn}(f)$ 为 $h_{mn}[\tau]$ 在频点 $f$ 的复频响，源向量 $\vec S\in\mathbb{C}^{N\times 1}$，加性噪声向量 $\vec V\in\mathbb{C}^{M\times 1}$。</p>
 <p>阅读跨章公式时请留意局部帧号习惯：进入 STFT 域后，本章统一以 $t$ 表示离散时间帧索引（与式(8-1)的时域采样索引按上下文区分），对应附录 A 与第 5 章统一符号中的 $\ell$。窄带乘积近似式(8-2)的精度受窗长、帧移与早晚期反射能量比制约；当长混响超出单帧窗长时，可先用第 7 章的 MIMO-WPE 削去晚期拖尾，帮助式(8-2)恢复近似精度。</p>
 <p>在自由场无反射、各阵元增益一致的理想远场平面波假设下，间距为 $d$ 的均匀线阵若以第 $1$ 支麦克风为相位参考点，混合矩阵中对应入射角 $\theta$ 的列向量退化为纯相位导向矢量：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-3" class="equation-anchor">$$\begin{aligned}
 a_m(f,\theta)&=e^{\mathrm{j}(m-1)\phi},\\
 \phi&=2\pi f d\sin\theta/c,\\
 \vec a&=[a_1,\ldots,a_M]^\top.
@@ -579,7 +583,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <p>频率升至 $4\ \mathrm{kHz}$ 时，相邻相位差翻倍至约 $84^\circ$。继续升至 $8\ \mathrm{kHz}$（波长约 $4.29\ \mathrm{cm}$，$d>\lambda/2$）时，将 $\sin 30^\circ=0.5$ 减去 $\lambda/d=343/(8000\times 0.04)=1.071875$ 得到 $-0.571875$，对应另一方向 $\theta'\approx -34.88^\circ$。</p>
 <p>代回式(8-3)可见，这两个不同方向在 $8\ \mathrm{kHz}$ 的相邻麦相位恰好相差整整 $2\pi$，拥有<strong>完全相同的导向矢量</strong>。反之，若目标在正前方 $\theta=0^\circ$，由于 $0\pm 1.071875$ 超出 $[-1,1]$ 范围，该频点尚无实角度栅瓣。真实房间中的 $\mathbf A(f)$ 还包含早期反射与阵元频响差异，不能硬套自由场式(8-3)，这正是盲分离与掩码协方差估计发挥作用之处。</p>
 <p>最小方差无失真响应（MVDR）、广义特征值（GEV）波束形成以及后文的 MNMF，都围绕多通道观测的<strong>空间协方差矩阵（SCM）</strong>展开。若统计窗口内 $\mathbf A$ 恒定、且声源与加性噪声互不相关（$\mathbb{E}[\vec S\vec V^H]=\mathbf 0$），省略频点与帧号下标可得：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-4" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}&=\mathbb{E}[\vec X\vec X^H],\\
 \mathbf R_{xx}&\approx\mathbf A\mathbf R_{ss}\mathbf A^H+\mathbf R_{vv}.
 \end{aligned}\tag{8-4}$$</p>
@@ -592,7 +596,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <li><strong>波束后单通道后置掩蔽（post-masking）</strong>：在多通道线性波束输出的单路复谱上再乘一层谱增益，压低残余漏音。</li>
 </ol>
 <p>若用于直接乘在参考麦混合复谱 $X(f,t)$ 上提取目标声源 $S_n(f,t)$，四类最常见的理想时频掩码按“能否调幅度、能否转相位”逐级升级（完整监督公式见 §8.6 式(8-27)）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（掩码简称 / 名称）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">掩码简称</th>
@@ -631,7 +635,7 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <p><strong>单频格复相位小检验</strong>：设某频格的目标复谱为 $S_1=\mathrm{j}$（指向正虚轴），干扰复谱为 $S_2=1$（指向正实轴），混合观测为 $X=1+\mathrm{j}$（落在 $45^\circ$ 射线上）。</p>
 <p>无论给 $X$ 乘上任何实数 $m$，结果 $m(1+\mathrm{j})$ 都只能沿 $45^\circ$ 直线伸缩，离 $\mathrm{j}$ 最近也只能停在垂足 $0.5+0.5\mathrm{j}$（对应 PSM $=1/2$），无法转到纯虚轴。唯有乘上复数掩码 $M=S_1/X=(1+\mathrm{j})/2$，才能同时缩放幅度并逆时针旋转 $45^\circ$，精确还原 $\mathrm{j}$（双频对比见 §8.6 式(8-27) 与图 55）。</p>
 <p>可见波束形成与语音分离并非对立路线：只要为每位说话人估计一组掩码并求解对应的波束权重 $\vec w_n(f)$，线性波束形成器就能并行分离多路语音。下表先总览本章三大技术流派的核心差异：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="separation-readable-table">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（分离路线 / 典型代表方法）" aria-description="可横向滚动"><table class="separation-readable-table">
 <thead>
 <tr>
 <th scope="col">分离路线</th>
@@ -664,14 +668,14 @@ e^{+\mathrm{j}84^\circ},\ e^{+\mathrm{j}126^\circ}\bigr]^\top.
 <p>下面各节将按“免训练统计分离 → 活动导引空间聚类 → 深度监督分离与长流拼接”的顺序，由浅入深展开这三条路线。</p>
 <h3 id="sec-u-86b2315af0">PIT 与输出槽位</h3>
 <p>无论采用频域盲分离还是监督神经网络，多说话人分离都绕不开<strong>排列模糊（permutation ambiguity）</strong>：混合录音里并没有写明谁是“1 号”、谁是“2 号”。频域逐点分离时，相邻频点的输出槽位可能把说话人 A 与 B 随机对调；而在监督训练时，如果固定下标计算 $|\hat s_1-s_1|+|\hat s_2-s_2|$，把两人分干净却放反了槽位的网络反而会吃到高额惩罚，梯度会被迫把两路声音平均糊成一团。</p>
-<p><img alt="图101：频域盲分离排列模糊与置换不变训练（PIT）" src="../figures/fig101_permutation_pit.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig101_permutation_pit.png"><img alt="图101：频域盲分离排列模糊与置换不变训练（PIT）" src="../figures/fig101_permutation_pit.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图 101 可以把两种排列机制一眼看清：</p>
 <ul>
 <li><strong>图 101(a) 频域跨频排列错位</strong>：频点 $f_1,f_2,f_3,f_4$ 各自把 A、B 拆开了，但槽位 1 与槽位 2 在相邻频点之间反复交叉互换；直接做逆 STFT 会把两个人的频段重新拼混在一起。</li>
 <li><strong>图 101(b) 两说话人 PIT 二部图匹配</strong>：比较直连排列 $\pi_1$（损失 $0.12+0.15=0.27$）与交叉排列 $\pi_2$（损失 $1.40+1.35=2.75$），<strong>置换不变训练（Permutation Invariant Training，PIT）</strong>自动选中总损失更小的 $\pi_1$ 来回传梯度。</li>
 </ul>
 <p>将这一思想写成一般 $N$ 说话人公式：在前向计算损失时，遍历 $N$ 个输出槽位与 $N$ 条干净参考语音之间的全部 $N!$ 种一一对应排列 $\pi\in\mathcal S_N$，挑选总配对误差最小的排列更新网络参数：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-5" class="equation-anchor">$$\begin{aligned}
 \mathcal L_{\mathrm{PIT}}&=\min_{\pi\in\mathcal S_N}
 \sum_{n=1}^{N}\mathcal L\bigl(\hat s_n,s_{\pi(n)}\bigr),
 \end{aligned}\tag{8-5}$$</p>
@@ -702,7 +706,7 @@ $$</p>
 <li><strong>在线性空间处理之后安排单路增强</strong>：波形域非线性或复掩码可能改变麦间相位差；逐时频点的正实数增益保留相位，却仍可能改变麦间幅度比。例如两路复谱为 $(1,2\mathrm{j})$，各自除以 $1+|X_m|$ 后为 $(1/2,2\mathrm{j}/3)$，相位差仍为 $\pi/2$，幅度比从 $2$ 变为 $4/3$。把逐路增强放到分离输出之后，可使空间处理使用压缩前的跨麦统计。</li>
 </ol>
 <p>下表先以直观视角概览本章三条路线在图 22 中的接口位置（更细致的尺度恢复、协方差防错与滑窗边界检查汇总在 §8.7 工程清单）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（本章分离路线 / 图 22 中的信号流位置）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">本章分离路线</th>
@@ -731,11 +735,11 @@ $$</p>
 <p>评测不同模块级联顺序时，还应避免用干净真值构造理想双讲判决的“真值泄漏”陷阱（案例见<a href="research/02_aec_wpe_separation.html">分离源码研究手册</a>）。理清各分离模块在 <code>X_wpe</code> 之后的系统定位后，§8.3 先推演免训练盲源分离是如何单凭统计独立性把多人语音拆开的。</p>
 <span id="sec-8-1-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-3">8.3 经典盲源分离：AuxIVA、ILRMA、MNMF 与 TRINICON</h2>
 <p>“盲源分离”中的“盲”是指不向估计器提供干净源真值或已知混合矩阵，但算法仍须在明确的统计可辨识前提下才能锁定解混方向。下面的图 102 先从全局给出四代经典统计盲分离的演进脉络，帮助读者建立地图再进入逐代推导。</p>
-<p><img alt="图102：统计盲源分离演进谱系（FD-ICA → AuxIVA → ILRMA → MNMF）" src="../figures/fig102_bss_hierarchy.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig102_bss_hierarchy.png"><img alt="图102：统计盲源分离演进谱系（FD-ICA → AuxIVA → ILRMA → MNMF）" src="../figures/fig102_bss_hierarchy.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>沿着图 102 从左到右看，经典盲分离的每一次升级都是在解决上一代的核心瓶颈：逐频 <strong>FD-ICA</strong> 面临跨频排列错位，<strong>AuxIVA</strong> 用跨频包络耦合把所有频点绑在一起，<strong>ILRMA</strong> 进一步加入低秩 NMF 谱先验刻画谐波结构，<strong>MNMF / FastMNMF</strong> 则放开方阵限制用满秩空间协方差应对欠定与强混响混合。此外，多麦少目标时可用 <strong>OverIVA</strong> 保留冗余自由度压制背景，时域长卷积建模则由 <strong>TRINICON</strong> 承担。</p>
 <h3 id="sec-u-445b5c3c44">ICA 的可辨识条件与解混约定</h3>
 <p>在忽略加性底噪、源数等于麦克风数（$N=M$）且逐频混合方阵 $\mathbf A_f\in\mathbb{C}^{M\times M}$ 可逆的模型下，目标是求逐频解混方阵 $\mathbf W_f\in\mathbb{C}^{M\times M}$。按本章约定，将第 $n$ 路解混滤波器的复共轭转置 $\vec w_{nf}^H$ 存为 $\mathbf W_f$ 的第 $n$ 行：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-6" class="equation-anchor">$$\begin{aligned}
 \vec y_f(t)&=\mathbf W_f\vec x_f(t),\\
 y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
 \end{aligned}\tag{8-6}$$</p>
@@ -780,7 +784,7 @@ y_{nf}(t)&=\vec w_{nf}^H\vec x_f(t).
  -\frac{1}{T}\cdot T\sum_f 2\ln|\det\mathbf W_f|+\mathrm{const}.
 \end{aligned}$$</p>
 <p>第二项在全部 $T$ 帧上相同，累加出的 $T$ 与前缀 $1/T$ 精确约去，得到 AuxIVA 目标函数：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-7" class="equation-anchor">$$\begin{aligned}
 r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 -2\sum_f\ln|\det \mathbf W_f|.
@@ -860,7 +864,7 @@ J_{\mathrm{IVA}}&=\frac{2}{T}\sum_{n,t}r_n(t)
 </li>
 </ol>
 <p>做一句退化极限与量纲自检：当 $\mathbf W_f^{\mathrm{old}}=\mathbf I_M$ 且 $\mathbf V_{nf}=\mathbf I_M$ 时，上式给出 $\vec u=\vec e_n$、$\vec w_{nf}=\vec e_n$，保持单位正交不变；在单位尺度拉普拉斯先验下，$y_{nf}(t)$ 与 $r_n(t)$ 均无量纲，故 $\mathbf V_{nf}$ 具输入功率量纲 $[x]^2$、$\vec w_{nf}$ 具幅度倒数量纲 $[x]^{-1}$，二次型 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$ 严格无量纲。由此汇总出式(8-8)的四步 IP 更新（$t=1,\dots,T$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-8" class="equation-anchor">$$\begin{aligned}
 r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 \mathbf V_{nf}&=\frac{1}{T}\sum_{t=1}^{T}
 \frac{1}{r_n(t)}\vec x_f(t)\vec x_f^H(t),\\
@@ -872,7 +876,7 @@ r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 <li>第 1 行 $r_n(t)$：第 $n$ 路在第 $t$ 帧的跨频总包络，作为本轮给各帧加权的标尺。</li>
 <li>第 2 行 $\mathbf V_{nf}\in\mathbb{C}^{M\times M}$：以 $1/r_n(t)$ 加权的观测协方差，目标发声较弱的帧权重更大，迫使滤波器把其余干扰源压向零陷。</li>
 <li>第 3 行 $\vec u$：无需显式计算余子式，直接通过线性求解得到与其余 $M-1$ 行保持加权正交的新解混方向。</li>
-<li>第 4 行 $\vec w_{nf}$：把新方向按加权二次型归一至 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$，恰好落在本轮代理上界碗的唯一谷底。</li>
+<li>第 4 行 $\vec w_{nf}$：把新方向按加权二次型归一至 $\vec w_{nf}^H\mathbf V_{nf}\vec w_{nf}=1$，达到本轮代理上界的最小值。乘上任意单位模相位因子仍会得到同样的最小值。</li>
 </ul>
 <p>实现式(8-8)时有两条工程规则：第一，第三步调用线性方程求解器解 $(\mathbf W_f\mathbf V_{nf})\vec u=\vec e_n$，不显式求逆；第二，每算完一个源 $n$ 的列向量 $\vec w_{nf}$，应立刻取共轭转置 $\vec w_{nf}^H$ 写回 $\mathbf W_f$ 第 $n$ 行，再用新矩阵解下一个源 $n+1$。若并行读取旧矩阵更新所有行，会破坏余子式跨行正交性，手算对照见练习 <a href="#e08-10">E08-10</a>；各开源库在分母因子 $2r_n(t)$ 与 $r_n(t)$ 上的差异见<a href="research/02_aec_wpe_separation.html#bss">盲分离源码研究手册</a>与 <a href="https://doi.org/10.1109/ASPAA.2011.6082320">Ono，2011</a>。</p>
 <p>需要注意的是，IP 更新要求 $\mathbf V_{nf}\succ\mathbf 0$ 且 $\mathbf W_f$ 可逆；当两说话人空间共线或长段静音导致 $\mathbf V_{nf}$ 秩亏时，线性方程奇异，需施加对角加载或跳过更新。</p>
@@ -921,7 +925,7 @@ r_n(t)&=\sqrt{\sum_f|y_{nf}(t)|^2},\\
 </li>
 </ol>
 <p>于是 ISS 单步更新完全在输出域以 $O(TM+M^2)$ 运算完成（矩阵更新部分仅 $O(M^2)$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-9" class="equation-anchor">$$\begin{aligned}
 v_{nk}&=\begin{cases}
 \dfrac{\sum_{t=1}^T r_n(t)^{-1}\,y_{nf}(t)\,y_{kf}^*(t)}
   {\sum_{t=1}^T r_n(t)^{-1}\,|y_{kf}(t)|^2},& n\ne k,\\
@@ -939,9 +943,9 @@ v_{nk}&=\begin{cases}
 <p><strong>ILRMA（独立低秩矩阵分析，Independent Low-Rank Matrix Analysis）</strong>。AuxIVA 只要求同一说话人各频点能量同起同落；对谐波或乐音等结构更精细的信号，可以把每个声源 $n$ 的时频功率谱建模为低秩非负矩阵分解（NMF），并与解混矩阵 $\mathbf W_f$ 联合优化。</p>
 <p>从声学含义看，NMF 把第 $n$ 位说话人的语谱图分解为几张典型音色“模板”随时间的线性叠加：谱基矩阵 $\mathbf B_n\in\mathbb{R}_+^{F\times K}$ 的每一列刻画一张跨频谱模板（如某元音共振峰或清擦音高频带），时间激活矩阵 $\mathbf H_n\in\mathbb{R}_+^{K\times T}$ 的对应行记录该模板在各帧的强弱起伏；两者乘积即可用极少数基数 $K$ 还原谐波共变结构（$2\times 2$ 乘积手算见<a href="#e08-08">练习 E08-08</a>）。</p>
 <p>记谱基编号 $\ell=1,\dots,K$、帧号 $t=1,\dots,T$，预测功率谱矩阵 $\mathbf\Lambda_n=\mathbf B_n\mathbf H_n\in\mathbb{R}_+^{F\times T}$ 的第 $(f,t)$ 元 $\lambda_{nft}>0$ 写为：</p>
-<p>$$\lambda_{nft}=\sum_{\ell=1}^K B_{nf\ell}H_{n\ell t}.\tag{8-10}$$</p>
+<p id="eq-8-10" class="equation-anchor">$$\lambda_{nft}=\sum_{\ell=1}^K B_{nf\ell}H_{n\ell t}.\tag{8-10}$$</p>
 <p>假设各源在每个时频点独立服从零均值圆对称复高斯分布 $y_{nft}\sim\mathcal{CN}(0,\lambda_{nft})$，即密度为 $(\pi\lambda_{nft})^{-1}\exp(-|y_{nft}|^2/\lambda_{nft})$。连同雅可比项 $|\det\mathbf W_f|^2$ 对全部 $T$ 帧取负对数求和（此处未除以 $T$，故雅可比项保留因子 $-2T$）并略去常数，得 ILRMA 全局目标：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-11" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 \frac{|y_{nft}|^2}{\lambda_{nft}}+\ln\lambda_{nft}\Bigr)\\
 &\quad-2T\sum_f\ln|\det \mathbf W_f|.
@@ -953,7 +957,7 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 <li><strong>固定 $\mathbf W_f$ 更新 $\mathbf B_n$ 与 $\mathbf H_n$</strong>：记当前输出功率 $P_{nft}=|y_{nft}|^2$。完整的板仓—斋藤（Itakura–Saito，IS）散度为 $D_{\mathrm{IS}}(P\|\lambda)=P/\lambda-\ln(P/\lambda)-1=(P/\lambda+\ln\lambda)-(\ln P+1)$（见<a href="18_appendix-advanced-math.html#sec-18-5-1">附录 C §18.5.1 式(18-12)</a>）；当 $P>0,\lambda>0$ 且固定观测时，末尾常数 $-\ln P-1$ 不影响寻优，故最小化式(8-11)的谱项严格等价于按源最小化 IS 散度。在 $P=0$ 的频格，复高斯谱项为有限的 $\ln\lambda$，而 IS 散度发散；有精确零值时可以直接优化式(8-11)，也可以说明对观测功率使用的正地板及其影响。</li>
 </ul>
 <p>IS 散度在音频建模中尤为宝贵，因为它具备<strong>尺度不变性</strong>：对任意正倍数 $c>0$ 恒有 $D_{\mathrm{IS}}(cP\|c\lambda)=D_{\mathrm{IS}}(P\|\lambda)$。这使得能量相差数十分贝的高频弱清辅音与低频强元音享有同等相对拟合权重，不会像欧氏均方误差那样被强低频彻底淹没。其逐元素乘性更新法则为：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-12" class="equation-anchor">$$\begin{aligned}
 \mathbf U_n&=\mathbf P_n\oslash\mathbf\Lambda_n^2,\qquad
 \mathbf D_n=\mathbf 1\oslash\mathbf\Lambda_n,\\
 \mathbf B_n&\leftarrow\mathbf B_n\odot
@@ -1012,7 +1016,7 @@ J_{\mathrm{ILRMA}}&=\sum_{n,f,t}\Bigl(
 <h3 id="sec-u-90be0c3662">MNMF 的满秩模型与维纳重构</h3>
 <p><strong>MNMF（多通道非负矩阵分解，Multichannel NMF）</strong>。AuxIVA 与 ILRMA 都假设存在可逆方阵 $\mathbf W_f$ 将点声源切开。一旦遇到<strong>欠定混合</strong>（如 $2$ 麦录 $3$ 人，$N>M$）或强混响使单源空间协方差不再秩一，方阵解混便会失效。MNMF 放弃解混矩阵 $\mathbf W_f$，直接在观测域为每个声源的多麦源图像 $\vec c_{nft}\in\mathbb{C}^{M\times 1}$ 建立<strong>满秩空间协方差生成模型</strong>。</p>
 <p>假设不同源图像独立，第 $n$ 个源在 $(f,t)$ 服从零均值复高斯分布 $\vec c_{nft}\sim\mathcal{CN}(\vec 0,\mathbf R_{nft})$，协方差拆成低秩 NMF 功率 $\lambda_{nft}$ 与时不变 $M\times M$ 满秩正定空间矩阵 $\mathbf G_{nf}$ 的乘积。工程上常约束 $\operatorname{tr}(\mathbf G_{nf})=1$ 或 $M$，以消除与 $\lambda_{nft}$ 的标量缩放歧义。混合观测 $\vec x_{ft}=\sum_{n=1}^N\vec c_{nft}$ 的总协方差等于各源协方差之和，负对数似然目标为：</p>
-<p>$$\begin{gathered}
+<p id="eq-8-13" class="equation-anchor">$$\begin{gathered}
 \mathbf R_{nft}=\lambda_{nft}\mathbf G_{nf},\qquad
 \mathbf R_{ft}=\sum_n\mathbf R_{nft},\\
 \vec x_{ft}\sim\mathcal{CN}(\vec 0,\mathbf R_{ft}),\\
@@ -1021,7 +1025,7 @@ J_{\mathrm{MNMF}}=\sum_{f,t}\bigl(\ln\det \mathbf R_{ft}
 \end{gathered}\tag{8-13}$$</p>
 <p>式(8-13)解除了 $N=M$ 限制，可处理欠定混合，但参数量大且强非凸，实践中高度依赖 AuxIVA/ILRMA 预热或方向初始化。练习 <a href="#e08-14">E08-14</a> 证明，单时频点上相同总协方差 $\mathbf R_{ft}$ 存在无穷多种源拆分；跨频低秩谱基与共享空间矩阵能缩小可行解集，但本身并不普遍保证唯一分解。</p>
 <p>参数收敛后，MNMF 用高斯后验条件均值 $\mathbb{E}[\vec c_{nft}\mid\vec x_{ft}]$——即<strong>多通道维纳滤波（MWF）</strong>——重构第 $n$ 个源在全部 $M$ 支麦克风上的源图像：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-14" class="equation-anchor">$$\begin{aligned}
 \hat{\vec c}_{nft}&=\mathbf R_{nft}
 \mathbf R_{ft}^{-1}\vec x_{ft}.
 \end{aligned}\tag{8-14}$$</p>
@@ -1029,7 +1033,7 @@ J_{\mathrm{MNMF}}=\sum_{f,t}\bigl(\ln\det \mathbf R_{ft}
 <h3 id="sec-u-2ca5a1dda2">FastMNMF 的共同合同对角化</h3>
 <p>原版 MNMF 之所以运算缓慢，是因为 $\lambda_{nft}$ 随每帧变化，总协方差 $\mathbf R_{ft}=\sum_n\lambda_{nft}\mathbf G_{nf}$ 在每个 $(f,t)$ 格点都是不同的 $M\times M$ 稠密矩阵，每轮迭代需要 $F\times T$ 次 $O(M^3)$ 求逆。</p>
 <p><strong>FastMNMF</strong> 用一条简洁的代数约束消除了这一瓶颈：假设在固定频点 $f$ 上，所有 $N$ 个源的空间矩阵 $\mathbf G_{1f},\dots,\mathbf G_{Nf}$ 能被<strong>同一个可逆矩阵 $\mathbf Q_f\in\mathbb{C}^{M\times M}$ 同时作合同对角化</strong>。此处将变换后的波束空间观测记为 $\tilde{\vec x}_{ft}$，以区别于后文 cACGMM 的球面方向向量 $\vec z$：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-15" class="equation-anchor">$$\begin{aligned}
 \mathbf Q_f\mathbf G_{nf}\mathbf Q_f^H
 &=\operatorname{diag}(\vec g_{nf}),\\
 \tilde{\vec x}_{ft}&=\mathbf Q_f\vec x_{ft},\\
@@ -1047,7 +1051,7 @@ d_{ftm}&=\sum_n\lambda_{nft}g_{nfm}.
 =\sum_{m=1}^M\frac{|\tilde x_{ftm}|^2}{d_{ftm}}.
 \end{aligned}$$</p>
 <p>代入式(8-13)，稠密矩阵求逆化简为标量除法：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-16" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 \frac{|\tilde x_{ftm}|^2}{d_{ftm}}+\ln d_{ftm}\Bigr)\\
 &\quad-2T\sum_f\ln|\det \mathbf Q_f|.
@@ -1104,13 +1108,14 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 <h3 id="sec-u-293de11bb6">回投影与尺度恢复</h3>
 <p>基于统计独立性的频域盲分离固有两项不确定性：<strong>排列歧义</strong>与<strong>复尺度歧义</strong>。对解混矩阵 $\mathbf W(f)$ 交换两行只交换输出编号，给某行乘任意非零复常数 $d_n(f)$ 也不改变统计独立性。若带着杂乱的逐频缩放和相位翻转直接做逆 STFT，合成语音会出现严重的金属罐失真。</p>
 <p>在方阵可逆情形下，标准修复步骤称为<strong>回投影（projection back）</strong>：令估计混合矩阵 $\hat{\mathbf A}(f)=\mathbf W^{-1}(f)$，选定第 $r$ 支麦克风为参考通道，用 $\hat{\mathbf A}(f)$ 第 $r$ 行元素逐路修正解混输出 $Y_n(f,t)$：</p>
-<p>$$\tilde Y_n(f,t)=\hat A_{rn}(f)Y_n(f,t).\tag{8-17}$$</p>
+<p id="eq-8-17" class="equation-anchor">$$\tilde Y_n(f,t)=\hat A_{rn}(f)Y_n(f,t).\tag{8-17}$$</p>
+<p>用解混矩阵的逆恢复幅度尺度可见 <a href="https://doi.org/10.1016/S0925-2312(00)00345-3">Murata 等，2001</a>。</p>
 <p>代回理想解混关系即可验证其机理：若算法收敛到带任意可逆对角阵 $\mathbf D$ 和排列阵 $\mathbf P$ 的解 $\mathbf W=\mathbf D\mathbf P\mathbf A^{-1}$，求逆得 $\hat{\mathbf A}=\mathbf A\mathbf P^{-1}\mathbf D^{-1}$。第 $n$ 路输出带着放大因子 $D_{nn}$，而 $\hat{\mathbf A}$ 对应列恰带 $D_{nn}^{-1}$，两者相乘把未知复尺度精确约去，还原出参考麦 $r$ 上的真实源图像 $A_{r,\pi(n)}(f)S_{\pi(n)}(f,t)$。</p>
 <p>实现回投影时有三点边界需要注意：</p>
 <ol>
 <li><strong>加和守恒不等于分离成功</strong>：只要 $\mathbf W(f)$ 可逆，由 $[\mathbf W^{-1}\mathbf W\vec X]_r=X_r$ 恒有 $\sum_{n=1}^M\tilde Y_n(f,t)=X_r(f,t)$，即使根本未分开声源也满足该恒等式。</li>
 <li><strong>联合回投影与逐路单回归不等价</strong>：当有限帧输出仍存残余相关时，矩阵求逆或联合最小二乘回投影与每路单独向参考麦回归的结果不同（手算对比见练习 <a href="#e08-11">E08-11</a>）。</li>
-<li><strong>参考麦声学零点</strong>：若某声源在参考麦 $r$ 处恰好 $A_{rn}=0$，其源图像恒为零，应改选能观测到该声源的参考通道。</li>
+<li><strong>参考麦声学零点</strong>。当 $|A_{rn}|$ 很小时，回投影恢复的参考麦源图像本来就很弱，容易被噪声或残余串音掩盖。若再用很小的 $|\hat A_{rn}|$ 做逆归一化，残差也会被放大。需要保留该源时，应选能稳定观测它的参考麦，并在比较结果时记下参考麦编号。</li>
 </ol>
 <h3 id="sec-u-e97878aeac">BSS 方法的规模与计算成本</h3>
 <p>综合本节的经典盲分离算法，可以按声学条件直接定位首选方案：正定混合（$N=M$）快速免训练首选 <strong>AuxIVA（IP / ISS）</strong>；多麦少目标（$M>N_{\mathrm{tar}}$）优先选用 <strong>OverIVA</strong> 保留冗余自由度压制背景；声源具鲜明谐波或乐音低秩结构时升级为 <strong>ILRMA</strong>；面临欠定混合（$N>M$）或弥散空间协方差时选用 <strong>FastMNMF / MNMF</strong>；需要研究时域长卷积解混机理时参考 <strong>TRINICON</strong>。</p>
@@ -1123,7 +1128,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 </ul>
 <span id="sec-8-1-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-4">8.4 GSS：活动导引、空间聚类与波束形成</h2>
 <p>在深入空间聚类的概率推导前，先对照图 37 鸟瞰整套<strong>导引源分离（Guided Source Separation，GSS）</strong>的数据流。初学者只要先记住“中层定方向、底层保功率”这条分流线，后面的所有公式都会顺理成章。</p>
-<p><img alt="图37：活动信息约束方向聚类，原复谱与掩码共同形成SCM，波束输出目标音频" src="../figures/fig37_gss_flow.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig37_gss_flow.png"><img alt="图37：活动信息约束方向聚类，原复谱与掩码共同形成SCM，波束输出目标音频" src="../figures/fig37_gss_flow.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 37 的四层结构清晰划分了 GSS 的三条依赖：</p>
 <ul>
 <li><strong>顶层（输入复谱与外部活动先验）</strong>：左侧同步多通道复谱 $\mathbf X$ 经可选 WPE 得到去混响复谱 $\mathbf Y$（形状 <code>(F, M, T)</code>），随即向下分流；右上角输入外部说话人活动矩阵 <code>a</code>（<code>(J, T)</code>），并补入恒活跃的背景类。</li>
@@ -1136,7 +1141,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 <ol>
 <li>
 <p><strong>cACGMM 空间聚类</strong>：记 MIMO-WPE 去混响输出、尚未做方向归一化的多通道 STFT 为 $\vec Y(f,t)\in\mathbb{C}^{M\times 1}$。先剔除 $\|\vec Y(f,t)\|_2\le\varepsilon_E$ 的极低能量静默点，再将其余保留点除以自身二范数，投影到复单位球面得到方向向量 $\vec z=\vec Y/\|\vec Y\|_2$，从而剥离帧间音量起伏、仅保留跨麦复幅相比。第 $n$ 个混合分量的复角中心高斯（cACG）方向密度定义为：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-18" class="equation-anchor">$$\begin{aligned}
     q_n&=\vec z^H\mathbf B_n^{-1}\vec z,\\
     p(\vec z\mid\mathbf B_n)&\propto\frac{q_n^{-M}}{\det\mathbf B_n},\\
     \|\vec z\|_2&=1.
@@ -1157,7 +1162,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 </li>
 <li>
 <p><strong>导引（Guided）</strong>：若在每个频点独立跑无约束 cACGMM，不同频点的簇编号互不相通，仍会出现跨频置换。GSS 引入<strong>说话人活动时间标注</strong> $a_j(t)\in\{0,1\}$ 作为全频带统一锚点：当标注显示第 $t$ 帧说话人乙沉默（$a_2(t)=0$）时，所有频点上说话人乙对应的簇在该帧一律置零禁用。</p>
-<p>只要每位说话人在上下文窗口内有各自的独白或停顿，各频点同名簇就会自动对齐到同一说话人。CHiME-5 原论文使用人工转写时间戳作为理想导引；实际接入自动说话人日志时，漏标与误标会直接进入掩码。系统还额外常驻一个恒活跃（$a_0(t)\equiv 1$）的背景噪声类，保证全员停顿帧上后验分母严格为正。</p>
+<p>各说话人的独白和停顿能提供跨频关联线索。即使标注准确，若某说话人与背景的方向分布相同，独白帧上的两类后验仍只按先验权重分配。例如两类先验权重相等时，两类各占 $1/2$。CHiME-5 原论文使用人工转写时间戳作导引，自动说话人日志的漏标和误标会直接影响掩码。全员停顿时，正权重的恒活跃背景类（$a_0(t)\equiv 1$）为后验归一化提供正分母。</p>
 </li>
 <li>
 <p><strong>级联</strong>：完整流水线依次执行 <strong>MIMO-WPE 去混响 → 活动导引 cACGMM 估计软掩码 → 掩码加权计算目标/干扰原始功率 SCM → MVDR 波束形成</strong>（见 <a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker 等，CHiME-5 2018，§3.3 式(9)～(12)</a>）。</p>
@@ -1174,7 +1179,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 <li><strong>回接原始复谱计算功率 SCM 与波束</strong>：以收敛后的 $\gamma_j(f,t)$ 为权重，回到<strong>同一阶段未归一化的原始复谱外积 $\vec Y\vec Y^H$</strong>，按式(8-23)计算目标协方差 $\mathbf R_{\mathrm{tar}}$ 与非目标协方差 $\mathbf R_{\mathrm{int}}$（汇集其余说话人与背景），最后求解 MVDR 或 GEV 波束权重。</li>
 </ol>
 <p>将第 2 步写成精确递推式。设第 $t$ 帧第 $j$ 类二值活动指示为 $a_{jt}\in\{0,1\}$、全局混合权重为 $\vec\pi=[\pi_0,\pi_1,\dots,\pi_J]^\top$（$\pi_j\ge 0,\ \pi_0>0$），本帧活跃集合内的条件先验与 E 步后验为：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-19" class="equation-anchor">$$\begin{aligned}
 \pi_{jt}^{\mathrm{act}}
 &=\frac{a_{jt}\pi_j}{\sum_\ell a_{\ell t}\pi_\ell},\\
 \gamma_{jt}&=\frac{a_{jt}\pi_jp_j(\vec z_t)}
@@ -1184,7 +1189,7 @@ J_{\mathrm{FastMNMF}}&=\sum_{f,t,m}\Bigl(
 <p><strong>M 步形状更新的几何含义</strong>：在单位球面上，二次型 $q_t=\vec z_t^H\mathbf B^{-1}\vec z_t$ 衡量观测方向 $\vec z_t$ 与当前主轴的偏离程度；离主轴越近，$q_t$ 越小、对更新的拉动权重 $1/q_t$ 越大。</p>
 <p>取最简两麦对角情形 $\mathbf B=\operatorname{diag}(b_1,b_2)$ 与单方向 $\vec z_t=[1,0]^\top$：此时 $q_t=1/b_1$，式(8-20)单帧代价化为 $\ln(b_1b_2)+2\ln(1/b_1)=\ln(b_2/b_1)$。该值只依赖轴比 $b_2/b_1$，既验证了标量缩放不变性，也表明单方向观测会让 $b_2\to 0$ 发生奇异塌缩。</p>
 <p>下面固定当轮责任权重 $\gamma_t\ge 0$（省略频点与类别下标，设 $\sum_t\gamma_t>0$），由式(8-18)写出加权负对数似然子目标：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-20" class="equation-anchor">$$\begin{aligned}
 Q(\mathbf B)&=\sum_t\gamma_t\bigl[\ln\det \mathbf B
 +M\ln(\vec z_t^H\mathbf B^{-1}\vec z_t)\bigr].
 \end{aligned}\tag{8-20}$$</p>
@@ -1216,7 +1221,7 @@ Q(\mathbf B)&=\sum_t\gamma_t\bigl[\ln\det \mathbf B
   \vec z_t\vec z_t^H.
 \end{aligned}$$</p>
 <p>因为右端分母里仍含未知的 $\mathbf B^{-1}$，M 步将上一轮旧矩阵 $\mathbf B^{(r)}$ 代入分母执行<strong>不动点更新</strong>并做迹归一化（见 <a href="https://www.eurasip.org/Proceedings/Eusipco/Eusipco2016/papers/1570256519.pdf">Ito 等，EUSIPCO 2016，§III-B 式(14)</a>，手算一步见练习 <a href="#e08-09">E08-09</a>）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-21" class="equation-anchor">$$\begin{aligned}
 q_t^{(r)}&=\vec z_t^H(\mathbf B^{(r)})^{-1}\vec z_t,\\
 \widetilde{\mathbf B}^{(r+1)}
 &=\frac{M}{\sum_t\gamma_t}
@@ -1246,7 +1251,7 @@ Q^+(\mathbf B\mid\mathbf B^{(r)})
 <p>因 $-\ln\det\mathbf P$ 在正定锥 $\mathbf P\succ\mathbf 0$ 上严格凸，只要 $\mathbf S^{(r)}\succ\mathbf 0$，该驻点就是唯一闭式极小点，且迹归一化不改变 $Q$ 值，故由 MM 原理严格保证 $Q(\mathbf B^{(r+1)})\le Q(\mathbf B^{(r)})$。</p>
 <p>不过当带正权重的方向向量 $\vec z_t$ 未能张满 $\mathbb{C}^M$（例如全部集中在单一方向）时，$\mathbf S^{(r)}$ 会秩亏不可逆，必须叠加向单位阵的收缩正则 $(1-\delta)\mathbf B+\delta\mathbf I_M$ 或重置分量，防止迭代滑向奇异边界。</p>
 <p>还要澄清一个常被忽略的似然细节：在已知活动门控 $a_{jt}$ 下，按式(8-19)条件归一化先验写出的边缘条件对数似然为：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-22" class="equation-anchor">$$\begin{aligned}
 \ell(\vec\pi,\mathbf B)
 &=\sum_t\ln\left(\sum_j a_{jt}\pi_jp_j(\vec z_t)\right)\\
 &\quad-\sum_t\ln\left(\sum_j a_{jt}\pi_j\right).
@@ -1262,11 +1267,11 @@ Q^+(\mathbf B\mid\mathbf B^{(r)})
 <li><strong>发生误报（false alarm）时</strong>：若日志在第 $3$ 帧纯噪声段把说话人 1 错标为活跃（$[1,0,1]$），目标后验立即升至 $0.4/(0.4+0.2)=2/3$，将纯背景噪声外积混入目标协方差。复算脚本见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/gss_activity_error_demo.py"><code>gss_activity_error_demo.py</code></a>，原始机制见 <a href="https://www.isca-archive.org/chime_2018/boeddecker18_chime.pdf">Boeddeker 等，2018，§3.2 图 3</a>。</li>
 </ul>
 <p>外部日志的误差构成（DER 漏检、虚警、说话人混淆）、空谱联合 TS-VAD 以及排他乘积门控，将在<a href="15_target-extraction-diarization.html#sec-15-4">第 15 章 §15.4～§15.5</a> 展开。</p>
-<p>这也解释了为何截取话语做 EM 聚类时，需要在话语前后扩充数秒至十余秒的<strong>上下文窗口（context window）</strong>：若只截目标说话人全程发声的两秒，其活动恒为 $1$，与恒活跃背景类在时间轴上无法区分；扩宽窗口露出各自停顿间隙后，时间门控才能真正打破对称并锁住簇身份。</p>
+<p>截取话语做 EM 聚类时，常在话语前后扩充数秒至十余秒的<strong>上下文窗口（context window）</strong>。若只截取目标全程发声的两秒，目标与恒活跃背景的活动标注相同。扩宽窗口若能纳入目标停顿，时间门控就能在这些帧排除目标类别，为背景模型和跨频关联增加信息。</p>
 <h3 id="sec-8-4-4">8.4.4 协方差、波束权重与适用边界</h3>
 <p>先算清一段上下文窗口的网格吞吐量：在 $16\ \mathrm{kHz}$、$512$ 点窗、$128$ 点帧移（$125\ \mathrm{帧/s}$）下处理 $30\ \mathrm{s}$ 上下文，不补零完整帧数为 $\lfloor(480000-512)/128\rfloor+1=3747$ 帧，乘以 $257$ 个单边频点约有 $96.3$ 万个时频观测点参与多轮 EM。阵列 $M\ge 2$ 时具备方向聚类基础；重叠人数 $N\le M$ 时线性波束有充足零陷自由度，即使 $N>M$，仍可依靠时频稀疏与活动门控逐人估计软掩码。</p>
 <p>得到目标软掩码 $\gamma_{ft}=\gamma(f,t)$ 后，用 WPE 输出的未归一化复谱 $\vec Y_{ft}=\vec Y(f,t)$ 估计目标空间协方差矩阵：</p>
-<p>$$\begin{gathered}
+<p id="eq-8-23" class="equation-anchor">$$\begin{gathered}
 \gamma_{ft}=\gamma(f,t),\\
 \vec Y_{ft}=\vec Y(f,t),\\
 \mathbf R_{\mathrm{tar}}(f)
@@ -1275,7 +1280,7 @@ Q^+(\mathbf B\mid\mathbf B^{(r)})
 \end{gathered}\tag{8-23}$$</p>
 <p>式(8-23)采用加性地板 $\sum_t\gamma_{ft}+\varepsilon$ 防除零，本书教学函数 <code>masked_spatial_covariance()</code> 采用下限钳位 $\max(\sum_t\gamma_{ft},\varepsilon)$，两者在低权重区的区别见练习 <a href="#e08-05">E08-05</a>。将非目标说话人与背景后验之和作为非目标掩码，按同式可得干扰加噪声协方差 $\mathbf R_{\mathrm{int}}(f)$。</p>
 <p>调试掩码波束时，除总帧数 $T$ 外，建议监控基什（Kish）有效样本数（对非负且总和为正的掩码定义）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-24" class="equation-anchor">$$\begin{aligned}
 N_{\mathrm{eff}}(f)
 &=\frac{\bigl(\sum_t\gamma(f,t)\bigr)^2}
 {\sum_t\gamma^2(f,t)}.
@@ -1299,7 +1304,7 @@ N_{\mathrm{eff}}(f)
 <p>本仓库 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/gss_teaching.py"><code>codes/chapters/ch08/core/gss_teaching.py</code></a> 提供了纯 NumPy 编写的端到端 <code>cACGMM → 掩码 SCM → 两麦 MVDR</code> 教学实现。代码依次执行低能量门控、$8$ 轮带收缩正则的 cACGMM 迭代以及最终两麦 MVDR 波束合成：低于门限的点直接归入背景类，后验强制置为 $1$、其余类置 $0$（正文记背景类为 $j=0$，代码置于末列 <code>-1</code>），原始外积仍计入背景 SCM。</p>
 <p>演示脚本 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/examples/gss_teaching_demo.py"><code>gss_teaching_demo.py</code></a> 在 $16\ \mathrm{kHz}$ 下合成时长 $2\ \mathrm{s}$ 的两条独立高斯调制测试源：按本书 $1$ 起始麦号约定（代码 $0$ 起始索引对应 <code>0, 1</code>），源 $1$ 直达麦 $1$ 并在麦 $2$ 滞后 $2$ 点，源 $2$ 直达麦 $2$ 并在麦 $1$ 滞后 $2$ 点，叠加底噪均方根约 $0.003$。因自由场无混响故旁路 WPE，STFT 取 $256$ 点窗与 $128$ 点帧移。</p>
 <p>下表用<strong>去均值 SI-SDR（尺度不变信号失真比，严格定义见 §8.5 式(8-25)）</strong>评价分离质量：它衡量输出中与目标对齐的分量能量和残余干扰失真能量的分贝比，数值越高代表串音与失真越小。在目标评分区间 $[0.2,1.45)\ \mathrm{s}$ 上的实测结果如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（同一评分区间 对比项 / 浮点去均值 SI-SDR（））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">同一评分区间 $[0.2,1.45)\ \mathrm{s}$ 对比项</th>
@@ -1338,7 +1343,7 @@ N_{\mathrm{eff}}(f)
 <p>在单通道与干声分离评测中，最普及的波形级指标是<strong>尺度不变信号失真比（Scale-Invariant Signal-to-Distortion Ratio，SI-SDR）</strong>。传统波形信噪比定义为 $\mathrm{SNR}=10\log_{10}(\|\vec s\|_2^2/\|\hat{\vec s}-\vec s\|_2^2)$。</p>
 <p>即使输出与真值完全同形、仅把音量无失真减半（$\hat{\vec s}=0.5\vec s$），平方误差仍达 $0.25\|\vec s\|_2^2$（相对误差 $-6.02\ \mathrm{dB}$），使波形 SNR 从 $+\infty\ \mathrm{dB}$ 骤降至 <strong>$+6.02\ \mathrm{dB}$</strong>；若整体反相（$\hat{\vec s}=-\vec s$），误差能量高达 $4\|\vec s\|_2^2$，SNR 更跌至 <strong>$-6.02\ \mathrm{dB}$</strong>。</p>
 <p>为此，<a href="https://www.merl.com/publications/docs/TR2019-013.pdf">Le Roux 等（ICASSP 2019，§2.3 式(3)～(5)）</a> 先将等长实数估计 $\hat{\vec s}$（去均值口径下先减去样本均值）向非零参考 $\vec s$ 作<strong>一维欧氏正交投影</strong>，将平行分量定为有效目标 $\vec s_{\mathrm{tar}}=\alpha\vec s$、正交残差 $\vec e_{\perp}=\hat{\vec s}-\vec s_{\mathrm{tar}}$ 定为失真，再取能量分贝比（音量减半或反相时均保持 $+\infty\ \mathrm{dB}$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-25" class="equation-anchor">$$\begin{aligned}
 \alpha&=\frac{\langle\hat{\vec s},\vec s\rangle}{\|\vec s\|_2^2},\qquad
 \vec s_{\mathrm{tar}}=\alpha\vec s,\\
 \mathrm{SI\text{-}SDR}&=10\log_{10}
@@ -1369,7 +1374,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 </ul>
 <p><strong>卷积不变信号失真比（CI-SDR，<a href="https://doi.org/10.1109/ICASSP39728.2021.9414661">Boeddeker 等，ICASSP 2021</a>）</strong>将单标量缩放扩充为短因果 FIR 卷积子空间的正交投影。按评测库 <code>fgnt/ci_sdr</code> 的完整卷积口径，长度 $N$ 的参考与 $L$ 抽头滤波器产出 $N+L-1$ 点结果，估计末尾补 $L-1$ 个零记为 $\hat{\vec s}_{\mathrm{pad}}$。</p>
 <p>卷积矩阵 $\mathbf T_L(\vec s)\in\mathbb R^{(N+L-1)\times L}$ 的第 $\tau$ 列（$\tau=0,\dots,L-1$）正是参考信号向下移位 $\tau$ 点并补零的拷贝（元素 $s[t-\tau]$，越界取零），于是 $\mathbf T_L(\vec s)\vec h$ 张成所有 $L$ 抽头因果线性滤波结果：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-26" class="equation-anchor">$$\begin{aligned}
 \hat{\vec h}_\star&=\arg\min_{\vec h\in\mathbb{R}^L}
 \|\hat{\vec s}_{\mathrm{pad}}-\mathbf T_L(\vec s)\vec h\|_2^2
 =(\mathbf T_L^\top\mathbf T_L)^{-1}
@@ -1390,7 +1395,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 </ul>
 <h3 id="sec-u-3e7a54fb11">数据集的录音与任务范围</h3>
 <p>不同公开数据集覆盖的声学退化差异很大，不宜跨数据集横向比较分贝高低。下表汇总六大主流基准的定位：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（数据集 / 首要评测任务）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">数据集</th>
@@ -1407,7 +1412,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <tr>
 <td>CHiME-5 / CHiME-6</td>
 <td>真实家庭聚餐多人重叠语音识别</td>
-<td>多台四麦阵列同步实录，含真实生活噪声与自然走动</td>
+<td>多台四麦设备同时录制。CHiME-6 对设备时钟和丢帧重新对齐</td>
 </tr>
 <tr>
 <td>WHAMR!</td>
@@ -1434,7 +1439,8 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <p>引用各数据集数字时，逐项核对以下口径：</p>
 <ul>
 <li><strong>REVERB</strong>：基于 WSJCAM0 语音，仿真集设 $0.25/0.5/0.7\ \mathrm{s}$ 三档 $T_{60}$，另含 MC-WSJ-AV 实录集，分 $8$ 麦、$2$ 麦与单麦赛道；比较时需注明通道数、识别后端与绝对/相对 WER 变化。</li>
-<li><strong>CHiME-5 与 CHiME-6</strong>：部署 $6$ 台四麦 Kinect 设备（共 $24$ 个远场通道，不要缩写为“$6$ 麦阵列”），$4$ 名参与者另佩戴双耳近讲麦（共 $8$ 通道，仅作转写与同步参考，并非无串音真值）。<a href="https://www.chimechallenge.org/challenges/chime5/overview">CHiME-5</a> 评测集不提供双耳通道；时钟重对齐的 <a href="https://www.chimechallenge.org/challenges/chime6/track2_data">CHiME-6 Track 2 规则</a>限定评测集双耳麦仅用于同步，不得用于日志、增强或识别。</li>
+<li><strong>CHiME-5 与 CHiME-6 的录制</strong>。每场部署 $6$ 台四麦 Kinect，共 $24$ 路远场通道。每台设备内的四路采样同步，CHiME-5 原始录音在设备之间存在时钟漂移，Kinect 还可能丢帧。每场另有 $4$ 名参与者的双耳录音，用于转写和同步。<a href="https://www.chimechallenge.org/challenges/chime5/overview">CHiME-5 录制方式</a></li>
+<li><strong>CHiME 赛道的评测输入</strong>。CHiME-5 原挑战期间不向参赛者提供评测集双耳录音。CHiME-6 对原始录音重新对齐，其 Track 2 只允许用评测集双耳录音做阵列同步，日志、增强和识别使用赛道规定的远场输入。<a href="https://www.chimechallenge.org/challenges/chime5/data.html">CHiME-5 数据说明</a> · <a href="https://www.chimechallenge.org/challenges/chime6/track2_data">CHiME-6 Track 2 数据规则</a></li>
 <li><strong>WHAMR!</strong>：在 WSJ0-2mix 与 WHAM! 噪声上叠加合成 RIR，低、中、高三档 $T_{60}$ 分别为 $0.1$～$0.3\ \mathrm{s}$、$0.2$～$0.6\ \mathrm{s}$、$0.4$～$1.0\ \mathrm{s}$，提供 $8/16\ \mathrm{kHz}$ 与 <code>min</code>/<code>max</code> 版本，汇报时需写明目标是去混响干声还是保留混响源图像（见 <a href="https://doi.org/10.1109/ICASSP40776.2020.9053327">WHAMR! 论文 §2 与表 1</a>）。</li>
 <li><strong>WSJ0-2mix / 3mix</strong>：早期标准沙盒，双人集含 $30\ \mathrm{h}$ 训练、$10\ \mathrm{h}$ 验证与 $5\ \mathrm{h}$ 测试，默认 $8\ \mathrm{kHz}$（见 <a href="https://www.merl.com/publications/TR2016-003">Hershey 等，2016，§3.1</a>），通过 <a href="https://shadow.merl.com/research/highlights/deep-clustering">MERL 脚本</a>结合 <a href="https://catalog.ldc.upenn.edu/LDC93S6A">LDC93S6A</a> 合成。</li>
 <li><strong>LibriMix</strong>：开源规模更大，分 <code>clean</code>/<code>noisy</code>、<code>train-100</code>/<code>train-360</code>、<code>8/16 kHz</code> 与 <code>min/max</code> 组合，并衍生低重叠的 <code>SparseLibriMix</code>（见 <a href="https://arxiv.org/abs/2005.11262">LibriMix 预印本</a>与<a href="https://github.com/JorisCos/LibriMix">生成仓库</a>）。</li>
@@ -1445,9 +1451,9 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <h3 id="sec-u-aeeca0b7eb">时频掩码与深度模型</h3>
 <p>为什么给混合语音乘上一张时频网格权重就能把不同人拆开？物理基础是语音的时频稀疏性——<strong>时频不交叠假设（W-disjoint orthogonality，WDO）</strong>：两位说话人在时域波形上时刻混叠，变换到高分辨率 STFT 平面后，基音谐波与共振峰大多落在不同时频格子里，多数非静默点由单一说话人占主导。</p>
 <p>在单通道（或指定参考麦）STFT 域，最直观的分离方式是预测时频掩码 $M_n(f,t)$ 并逐点乘在混合复谱 $X(f,t)$ 上：</p>
-<p>$$\hat S_n(f,t)=M_n(f,t)X(f,t).\tag{8-27}$$</p>
+<p id="eq-8-27" class="equation-anchor">$$\hat S_n(f,t)=M_n(f,t)X(f,t).\tag{8-27}$$</p>
 <p>围绕式(8-27)，监督语音分离定义了五类经典的<strong>理想监督目标（oracle TF masks）</strong>。记参考通道上第 $n$ 个源的真实复谱为 $S_n$、其余干扰加噪声复谱之和为 $V_{\bar n}$、混合复谱 $X_{\mathrm{ref}}=S_n+V_{\bar n}\ne 0$（省略下标 $(f,t)$），按值域与相位自由度递增对比如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（掩码名称 / 理想公式定义）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">掩码名称</th>
@@ -1499,7 +1505,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 &=\frac{\operatorname{Re}(S_n X_{\mathrm{ref}}^*)}{|X_{\mathrm{ref}}|^2}.
 \end{aligned}$$</p>
 <p>即便放开实数上界，乘以实数依然只能沿混合相量 $X_{\mathrm{ref}}$ 所在直线伸缩，例如 $X_{\mathrm{ref}}=1,S_n=-1$ 时最优实系数为 $-1$，能精确反相；其他相位角的目标仍有垂直于直线的分量；各掩码的原始定义见 Wang 等（2014）、Erdogan 等（2015）与 Williamson 等（2016）。下面的图 55 用 $500\ \mathrm{Hz}$ 与 $1250\ \mathrm{Hz}$ 两个频点把三种掩码的幅相天花板画得一清二楚：</p>
-<p><img alt="图55：实数与复数掩码的幅相表示边界与稳态均方误差对比" src="../figures/fig55_mask_representation.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig55_mask_representation.png"><img alt="图55：实数与复数掩码的幅相表示边界与稳态均方误差对比" src="../figures/fig55_mask_representation.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 55 时按上、下两排观察：</p>
 <ul>
 <li><strong>图 55(a) $500\ \mathrm{Hz}$ 幅度天花板</strong>：干扰与目标反相部分相消，混合幅度缩至 $0.02$ 而真实目标为 $0.1$。$[0,1]$ 有界实掩码最多保持 $0.02$，无界实掩码放大 $5$ 倍才能追上目标。</li>
@@ -1510,7 +1516,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <ol>
 <li>
 <p><strong>显式空间特征（<code>cosIPD</code>/<code>sinIPD</code> 与 <code>ILD</code>）</strong>：对阵元对 $(p,q)$，原始通道间相位差 $\Delta\phi_{pq}=\angle X_p-\angle X_q$ 在 $\pm\pi$ 处有 $2\pi$ 跳变，直接输入会破坏梯度平滑性。标准做法是将其映射到单位圆二维坐标，连同声级差拼进特征（<a href="https://doi.org/10.1109/ICASSP.2018.8461639">Wang 等，2018</a>；<a href="https://doi.org/10.21437/Interspeech.2019-2266">Gu 等，2019</a>）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-28" class="equation-anchor">$$\begin{aligned}
     \cos\mathrm{IPD}_{pq}(f,t)
     &=\cos\!\bigl(\Delta\phi_{pq}(f,t)\bigr)
      =\operatorname{Re}\!\left(\frac{X_p(f,t)X_q^*(f,t)}
@@ -1530,13 +1536,13 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 </li>
 </ol>
 <p>为了摆脱固定长窗 STFT 的高延迟与实掩码相位瓶颈，深度学习分离还发展出“编码器—掩码网—解码器”可学习潜空间范式（潜表示记为 $\vec h$，以区别于 §8.4 的球面方向 $\vec z$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-29" class="equation-anchor">$$\begin{aligned}
 \vec h&=E_\theta(\vec x),\\
 \hat{\vec s}_n&=D_\theta(\vec m_n\odot \vec h).
 \end{aligned}\tag{8-29}$$</p>
 <p>编码器 $E_\theta$ 用一维短卷积把时域波形 $\vec x$ 映为潜特征 $\vec h$，骨干网估计源掩码 $\vec m_n$，转置卷积解码器 $D_\theta$ 直接重构波形 $\hat{\vec s}_n$（早期深度聚类则将时频点映为嵌入再聚类，见 <a href="https://arxiv.org/abs/1508.04306">Hershey 等，2016</a>）。</p>
 <p>顺着“同时兼顾精细相位、长程说话人上下文与远场多麦稳健性”的主线，近年深度分离模型清晰演进出四大架构家族：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（架构家族 / 代表模型）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">架构家族</th>
@@ -1573,7 +1579,7 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 </tbody>
 </table></div>
 <p><strong>选型结论</strong>：如果追求极低编码延迟且环境接近干声近讲，优先尝试时域短窗或双路径模型；只要进入真实远场多麦混响会议室，STFT 复谱网格（及其与解析 MVDR 结合的多入单出混合前端 <code>MISO-BF-MISO</code>）在谐波保真与空间兼容性上通常更稳健。下表从四个系统维度对比时域与时频复谱两条路线：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（对比维度 / 时域端到端编解码分离（Conv-TasNet / DPRNN / SepFormer））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">对比维度</th>
@@ -1605,12 +1611,13 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 </tbody>
 </table></div>
 <p>落地流式神经模型前建议核查两项接口约定：第一，文献中的 SI-SNR 与 SI-SDR 在去均值正交投影下等价，但不同仓库的均值扣除或数值下限（floor）实现偶有差异，对比时宜用同一脚本重算；第二，<strong>模型结构因果不等于推理接口支持跨块无损续算</strong>——上线前建议对比“整段一次前向”与“切块带缓存逐块前向”的逐样本一致性（详细源码核查见<a href="research/02_aec_wpe_separation.html#neural">神经分离源码研究手册</a>）。</p>
-<p>部署流式逐频—跨带骨干网时，可按式(8-30)先算清<strong>端侧乘累加（MAC/s）算力账</strong>。一个 $D\times D$ 权重矩阵乘以 $D$ 维特征向量，输出 $D$ 个分量各有 $D$ 次乘累加，恰好消耗 $D^2$ 次 MAC。设帧移 $H$ 点（帧率 $R=f_s/H$）、骨干 $B$ 层、每层对 $F$ 个子带各执行 $K_{\mathrm{proj}}$ 次 $D\times D$ 线性投影，则主干算力为：</p>
-<p>$$\begin{aligned}
+<p>部署流式逐频—跨带骨干网时，可按式(8-30)先估算<strong>线性投影每秒所需的乘累加次数（MAC/s）</strong>。一个 $D\times D$ 权重矩阵乘以 $D$ 维特征向量，输出 $D$ 个分量各有 $D$ 次乘累加，恰好消耗 $D^2$ 次 MAC。设帧移 $H$ 点（帧率 $R=f_s/H$）、骨干 $B$ 层、每层对 $F$ 个子带各执行 $K_{\mathrm{proj}}$ 次 $D\times D$ 线性投影，则这些投影的总算力为：</p>
+<p id="eq-8-30" class="equation-anchor">$$\begin{aligned}
 \mathrm{MAC/s}&=R\cdot B\cdot F\cdot K_{\mathrm{proj}}D^2,
 \qquad R=\frac{f_s}{H}.
 \end{aligned}\tag{8-30}$$</p>
-<p>以 $f_s=16\ \mathrm{kHz}$、$H=128$（$R=125\ \mathrm{帧/s}$）、$B=4$、$D=64$、$K_{\mathrm{proj}}=4$ 为例，$F=256$ 全频点逐频递推高达约 $2.10\ \mathrm{GMAC/s}$；若如 <strong>Mel-McNet</strong>（Yang 等，Interspeech 2025）那样将高频线性频点压缩到 $F_{\mathrm{mel}}=64$ 个梅尔子带，主干算力可精确压降 $4$ 倍至约 $0.524\ \mathrm{GMAC/s}$（完整核算见<a href="#e08-26">练习 E08-26</a>）。</p>
+<p>以 $f_s=16\ \mathrm{kHz}$、$H=128$（$R=125\ \mathrm{帧/s}$）、$B=4$、$D=64$、$K_{\mathrm{proj}}=4$ 为例，在线性投影配置和帧率固定时，频带数从 $256$ 减至 $64$，投影算力从约 $2.10$ 降至 $0.524\ \mathrm{GMAC/s}$，即原来的四分之一。完整核算见<a href="#e08-26">练习 E08-26</a>。</p>
+<p>真实模型还需要计算特征转换和骨干里的其他运算。Mel-McNet 把通道间相位差信息映射到梅尔域，输出增强后的对数梅尔谱。六通道 CHiME-3 仿真集的结果表中，原版 McNet 为 $115.13\ \mathrm{GFLOP/s}$。Mel-McNet 的增强网络为 $43.75\ \mathrm{GFLOP/s}$，声码器另需 $3.21\ \mathrm{GFLOP/s}$，合计 $46.96\ \mathrm{GFLOP/s}$，整体下降约 $59\%$。<a href="https://www.isca-archive.org/interspeech_2025/yang25k_interspeech.pdf">Yang 等，Interspeech 2025，表 1</a></p>
 <p><strong>未知说话人数下的递归剥离：OR-PIT 与 RSAN</strong>。固定输出头数 $N$ 的 <code>uPIT</code> 模型在人数动态超出上限时受限，学术界提出了两类递归逐人剥离框架：</p>
 <ul>
 <li><strong>一分其余置换不变训练（OR-PIT，Takahashi 等，Interspeech 2019）</strong>：用固定二输出网络把混合拆为一位前景说话人 $\hat s_1$ 与其余人的残余混合 $\hat r_1$，再把 $\hat r_k$ 递归送回网络直至停止头触发。它能在单人段一步停止，但串扰误差与延迟随人数 $N$ 串行累积。</li>
@@ -1620,39 +1627,39 @@ g'(\alpha)&=-2\langle\hat{\vec s},\vec s\rangle
 <p>当剩余预算均值 $\frac{1}{FT}\sum_{f,t}R^{(k)}_{ft}\lt \tau$ 时终止（与<a href="https://arxiv.org/pdf/1902.07881">2019 年块在线版 §2.1～2.2</a> 一致）。它无需把残余波形反复送回编码器，但在强混响与长会议中仍面临停止门限敏感与延迟递增问题，因此工业会议前端通常优先采用下文的<strong>双槽流式 CSS</strong>，或在第 15 章引入日志导引架构。</p>
 <h3 id="sec-u-2ed1163542">连续录音的分块与说话人对应</h3>
 <p>实验室基准多是几秒长的裁切短句，真实会议则是长达数小时的连续音频流：活跃人数随时在 $0,1,2$ 乃至多人间切换，显存与实时延迟也不允许攒够整场再处理。<strong>连续语音分离（Continuous Speech Separation，CSS）</strong>将短句分离器改造成长流前端，整体流程如图 103 所示。</p>
-<p><img alt="图103：连续语音分离（CSS）滑窗与重叠区槽位拼接" src="../figures/fig103_css_window_stitching.png" onerror="this.alt+='（图缺失）'" /></p>
-<p>结合图 103 追踪三个滑窗的运行闭环：输入长录音按窗长 $N_{\mathrm{win}}$、步长 $N_{\mathrm{hop}}$ 切出相邻重叠窗口；窗口 2 独立推理后槽 1 与槽 2 发生互换，重叠区 1 的相关匹配将其对齐，并经极性/增益校准与互补权重 $(1-r,r)$ 平滑淡变；随后窗口 2 的静音槽空出，窗口 3 在重叠区 2 无缝接续新发言人 C，最终输出两条无重叠的连续语音流。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig103_css_window_stitching.png"><img alt="图103：连续语音分离（CSS）滑窗与重叠区槽位拼接" src="../figures/fig103_css_window_stitching.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p>先看图 103 中窗口 1 到窗口 2 的两条输出。窗口 2 把 A 和 B 的槽位对调，重叠区 1 的匹配负责把它们接回原来的轨道。随后校正同轨信号的极性和增益，用互补权重 $(1-r,r)$ 淡变。A 结束后，窗口 3 可把 C 接到空出的轨 1。两条轨道各自在同一时刻至多保留一位说话人，A、B 重叠说话时两条轨道可以同时有声。<a href="https://arxiv.org/abs/2001.11482">LibriCSS 论文 §2</a></p>
 <p>工程落地 CSS 需明确四项核心协议：</p>
 <ol>
 <li><strong>滑窗分块与上下文边界</strong>：设定每个处理块长度（如 $1.2\ \mathrm{s}$ 或 $2.4\ \mathrm{s}$）、左侧历史上下文与右侧未来前瞻量。</li>
 <li><strong>互补重叠加权拼接</strong>：规定块移步长与重叠窗，使相邻块在重叠区的权重之和严格等于 $1$。</li>
 <li><strong>跨块输出槽位对齐（stitching）</strong>：利用重叠区波形相关性或声纹嵌入，消除各块独立推理导致的跨块槽位翻转。</li>
-<li><strong>单人段旁路防切碎准则</strong>：真实会议中约 $70\%$～$85\%$ 的有声段只有单人独白。清擦音（如 <code>/s/, /f/</code>）能量常比元音低约 $20\ \mathrm{dB}$；若硬跑双槽分离把清擦音错切进副槽，主槽 SI-SDR 虽近 $+20\ \mathrm{dB}$，丢掉辅音词尾却会抬高词错率。因此系统常监控次主槽能量比 $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$：一旦低于门限（如 $-18\ \mathrm{dB}$），便触发<strong>单人段旁路保护</strong>，合并双槽并静音副槽（定量算例见<a href="#e08-26">练习 E08-26</a>，系统联动见<a href="10_engineering-practice.html#sec-10-5">第 10 章 §10.5</a> 与<a href="11_selection-guide.html#sec-11-2">第 11 章 §11.2</a>）。</li>
+<li><strong>单人段旁路</strong>。若分离器把同一个人的辅音和元音分到两槽，只听主槽可能漏掉词尾。<a href="#e08-26">E08-26</a> 用能量比 $\eta_{\mathrm{dB}}=10\log_{10}(E_{(2)}/E_{(1)})$ 演示这一机制。低能量比也可能来自第二位轻声说话的人。工程上可先通过独立的说话人数或重叠检测确认只有一人，再考虑合并。判不清时保留两个槽。<a href="https://arxiv.org/abs/2103.02378">Wang 等，2021，预印本 §III-B</a></li>
 </ol>
 <p>在线部署没有干净参考，最轻量的跨块对齐是比对相邻两块重叠区波形的相似度。记前一块第 $i$ 槽与当前块第 $j$ 槽在重叠区内的去均值列向量为 $\vec u_i,\vec v_j$，在两路能量高于静音门限时，计算绝对归一化互相关矩阵 $C_{ij}$ 并求最优排列 $\hat\pi$：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-31" class="equation-anchor">$$\begin{aligned}
 C_{ij}&=\frac{|\vec u_i^\top \vec v_j|}
 {\|\vec u_i\|_2\|\vec v_j\|_2},\\
 \hat\pi&=\arg\max_{\pi\in\mathcal S_N}
 \frac{1}{N}\sum_i C_{i,\pi(i)}.
 \end{aligned}\tag{8-31}$$</p>
-<p>使用式(8-31)需注意两点：第一，只有重叠区能量充足且最优排列显著领先次优排列时才采纳，遇到全员静音或两槽雷同应返回未确定状态交由声纹接管；第二，分子取绝对值兼容了块间极性反转，<strong>选对排列后仍须在重叠区对齐极性与标量增益</strong>，避免反相波形在拼接区相消归零。</p>
-<p>具体地，排列匹配完成后，对每条输出轨 $n$（前块重叠向量 $\vec u_n$、当前块已配对重叠向量 $\vec v_{\hat\pi(n)}\ne\vec 0$），求解无参考一维最小二乘标量缩放系数 $g_n$ 并同步乘到当前块整段上。该系数与式(8-25)的一维正交投影完全同构（完整推导见<a href="#e08-24">练习 E08-24</a> 式(8-39)～(8-40)）：</p>
+<p>使用式(8-31)时，只有重叠区能量充足且最优排列显著领先次优排列，才更新槽位对应关系。遇到全员静音或两槽雷同，应返回未确定状态。可暂时保留已有的对应关系，等再次取得有声片段后再用声纹辅助关联。分子取绝对值兼容了块间极性反转。<strong>选定排列后仍须在重叠区对齐极性与标量增益</strong>，避免反相波形在拼接区相消。</p>
+<p>槽位配对后，用重叠区的原始样本拟合实际施加的增益。记前块第 $n$ 路为 $\vec p_n$，当前块已配对的第 $\hat\pi(n)$ 路为 $\vec c_{\hat\pi(n)}$。式(8-31)只在匹配时去均值。拟合前先检查当前块重叠区的 RMS，低于门限时跳过增益估计。若采集链路存在直流偏置，应在此之前对待拼接波形统一去直流。否则无截距最小二乘会受偏置影响（见<a href="#e08-24">练习 E08-24</a> 式(8-39)～(8-40)）。</p>
 <p>$$\begin{aligned}
 g_n&=\arg\min_{g\in\mathbb R}
-  \|\vec u_n-g\vec v_{\hat\pi(n)}\|_2^2
-  =\frac{\vec v_{\hat\pi(n)}^\top\vec u_n}
-   {\|\vec v_{\hat\pi(n)}\|_2^2},\\
-\vec v_n^{\mathrm{cal}}&=g_n\vec v_{\hat\pi(n)}.
+  \|\vec p_n-g\vec c_{\hat\pi(n)}\|_2^2
+  =\frac{\vec c_{\hat\pi(n)}^\top\vec p_n}
+   {\|\vec c_{\hat\pi(n)}\|_2^2},\\
+\vec c_n^{\mathrm{cal}}&=g_n\vec c_{\hat\pi(n)}.
 \end{aligned}$$</p>
-<p>$g_n$ 的正负号自动纠正极性翻转，模长 $|g_n|$ 自动抹平块间音量台阶。完成重排与极性/增益校准后，记全局时间轴上第 $b$ 块第 $n$ 路对齐波形为 $y_{bn}[t]$，用非负窗 $w_b[t]\ge 0$ 做归一化重叠相加（Overlap-Add）：</p>
-<p>$$\begin{aligned}
+<p>将 $g_n$ 乘到当前块对应的整路波形上。负号校正反相，模长 $|g_n|$ 补偿幅度跳变。完成重排与极性/增益校准后，记全局时间轴上第 $b$ 块第 $n$ 路对齐波形为 $y_{bn}[t]$，用非负窗 $w_b[t]\ge 0$ 做归一化重叠相加（Overlap-Add）：</p>
+<p id="eq-8-32" class="equation-anchor">$$\begin{aligned}
 \hat s_n[t]&=\frac{\sum_b w_b[t]y_{bn}[t]}{\sum_b w_b[t]},\\
 \sum_b w_b[t]&>0.
 \end{aligned}\tag{8-32}$$</p>
 <p>相邻块采用互补线性斜坡窗时分母恒为 $1$。同时需算清流式等待账本：设两块分别覆盖 $[0,1.2)\ \mathrm{s}$ 与 $[0.8,2.0)\ \mathrm{s}$（重叠 $0.4\ \mathrm{s}$），虽然 $[0,0.8)\ \mathrm{s}$ 在 $1.2\ \mathrm{s}$ 即可交付，但重叠区 $[0.8,1.2)\ \mathrm{s}$ 必须等到第二块在 $2.0\ \mathrm{s}$ 收齐并算完拼接后才能输出，实际输入等待达 $0.8$～$1.2\ \mathrm{s}$（时序核查见<a href="10_engineering-practice.html#e10-17">第 10 章 E10-17</a>）。</p>
 <p>下面的图 38 展示了式(8-31)与式(8-32)在受控双音实验上的实际拼接效果（完整手算与 $4$ 条试听 WAV 见<a href="#e08-16">练习 E08-16</a>）：</p>
-<p><img alt="图38：跨块槽位交换的重叠相关匹配与连续包络恢复" src="../figures/fig38_css_overlap.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig38_css_overlap.png"><img alt="图38：跨块槽位交换的重叠相关匹配与连续包络恢复" src="../figures/fig38_css_overlap.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>逐幅拆读图 38：</p>
 <ul>
 <li><strong>图 38(a) 重叠相关热力图</strong>：反对角线两项（$1.00$）远高于主对角线（$20/101\approx 0.198$），不看任何干净参考就识别出第 $2$ 块发生了槽位翻转，选定排列 <code>[1, 0]</code>。</li>
@@ -1661,7 +1668,7 @@ g_n&=\arg\min_{g\in\mathbb R}
 </ul>
 <p>然而，<strong>排列对齐只是跨块拼接的第一步</strong>。设重叠区 $[0.8,1.2)\ \mathrm{s}$ 内的线性过渡进度为 $r=(t-0.8)/0.4\in[0,1]$（前块权重 $1-r$、后块权重 $r$）。如果第 $2$ 块输出顺序正确却带有 $-2$ 倍极性翻转与增益跳变，则未校正叠合幅度为 $(1-r)\cdot 1+r\cdot(-2)=1-3r$，在 $r=1/3$（约 $0.933\ \mathrm{s}$）处精确过零相消。</p>
 <p>仅翻极性虽得 $(1-r)\cdot 1+r\cdot 2=1+r$ 避开零点，却仍留 $+6\ \mathrm{dB}$ 台阶；唯有乘以最小二乘标量 $g_n=-1/2$ 才能使包络恒为 $1$，正如图 71 所示（完整手算见<a href="#e08-24">练习 E08-24</a> 式(8-39)～(8-40)）：</p>
-<p><img alt="图71：槽位排列对齐后的极性与增益跳变校正及相对误差对比" src="../figures/fig71_css_polarity_gain.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig71_css_polarity_gain.png"><img alt="图71：槽位排列对齐后的极性与增益跳变校正及相对误差对比" src="../figures/fig71_css_polarity_gain.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 71 的四幅子图可以看到三种处理策略的分水岭：</p>
 <ul>
 <li><strong>图 71(a) 重叠区幅值包络</strong>：随进度 $r\in[0,1]$ 推进，未校正曲线 $1-3r$ 从 $+1$ 跌向 $-2$ 并穿过零轴；仅翻极性曲线 $1+r$ 爬升至 $+2$（$+6\ \mathrm{dB}$ 台阶）；完整标量校正始终平直保持在 $1$。</li>
@@ -1678,7 +1685,7 @@ g_n&=\arg\min_{g\in\mathbb R}
 <h3 id="sec-u-110769710d">混合一致性与STFT一致性</h3>
 <p>神经网络直接预测复谱 $\widehat y_1,\dots,\widehat y_N$ 时，容易违背两条物理约束——各路估计之和不等于混合谱 $x$，或相邻 STFT 帧在重叠时间点上给出的波形值相互冲突。<strong>混合一致性（mixture consistency）</strong>与 <strong>STFT 一致性</strong>是架在输出端的两层可微投影，专门修补物理自洽性。</p>
 <p>先看单时频点上的<strong>加权混合一致性投影</strong>。设 $N$ 条估计 $\widehat y_n$ 与混合观测 $x$ 对齐在同一参考麦尺度下（含环境噪声时应给噪声单列第 $N+1$ 槽，避免说话人槽位吞下背景噪声）。给定正不确定度权重 $v_n>0$（$v_n$ 越大说明该路越不确定、允许分摊越多残差），求解最小加权平方修正问题：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-33" class="equation-anchor">$$\begin{aligned}
 \min_{\{y_n\}}\quad&\frac{1}{2}\sum_{n=1}^N
 \frac{|y_n-\widehat y_n|^2}{v_n},\\
 \text{满足}\quad&\sum_{n=1}^Ny_n=x.
@@ -1699,11 +1706,11 @@ x=\sum_{j=1}^N y_j=\sum_{j=1}^N\widehat y_j-\eta\sum_{j=1}^N v_j
 \implies\quad -\eta=\frac{x-\sum_{j=1}^N\widehat y_j}{\sum_{j=1}^N v_j}.
 \end{aligned}$$</p>
 <p>将 $-\eta$ 代回 $y_n=\widehat y_n-\eta v_n$，得到按不确定度比例分配残差的闭式映射，下文将其记为<strong>加权混合一致性投影算子 $Q$</strong>（见 <a href="https://arxiv.org/pdf/1811.08521">Wisdom 等，ICASSP 2019，§3.2 式(6)～(9)</a>）：</p>
-<p>$$y_n=\widehat y_n+\frac{v_n}{\sum_jv_j}
+<p id="eq-8-34" class="equation-anchor">$$y_n=\widehat y_n+\frac{v_n}{\sum_jv_j}
 \left(x-\sum_j\widehat y_j\right).\tag{8-34}$$</p>
 <p>自检两项极限：将式(8-34)对所有 $n$ 求和，权系数之和为 $1$，故 $\sum_n y_n=x$ 严格成立；若各路等权，则退化为均分残差 $\frac{1}{N}(x-\sum_j\widehat y_j)$。</p>
 <p>再看处理跨帧重叠冲突的 <strong>STFT 一致性投影</strong>。因为 STFT 相邻帧在时域高度重叠，逆 DFT 得到的相邻加窗片段在共享采样点上必须还原出同一波形值（冲突手算见<a href="02_basics-signal-model.html#e02-18">第 2 章 E02-18</a>）。记满足完美重构的分析算子为 $\mathcal S$、逆变换合成算子为 $\mathcal S^{-1}$，先合成回时域再重新分析即构成线性幂等算子 $P_{\mathcal S}$：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-35" class="equation-anchor">$$\begin{aligned}
 P_{\mathcal S}(Y)&=\mathcal S\!\left(\mathcal S^{-1}(Y)\right),\\
 Y&=P_{\mathcal S}(Y).
 \end{aligned}\tag{8-35}$$</p>
@@ -1748,7 +1755,7 @@ Y&=P_{\mathcal S}(Y).
 <h3 id="sec-u-483828373d">AuxIVA 的盲估计实验</h3>
 <p>为了演示不提供混合矩阵真值时盲分离的成功条件与失配现象，本仓库 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/examples/reproduce_auxiva_reference.py"><code>reproduce_auxiva_reference.py</code></a> 直接调用 <code>ssspy</code> 的 <code>AuxLaplaceIVA</code>。按<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">上游源码锁表</a>检出后，运行 <code>.venv/bin/python -m codes.chapters.ch08.examples.reproduce_auxiva_reference</code> 即可复现：脚本仅输入双麦混合复谱，由 IP 迭代 $30$ 轮并向参考麦 $1$（代码 $0$ 起始索引 <code>0</code>）回投影、逆 STFT，再与参考麦 $1$ 的真实源图像计算去均值 SI-SDR。</p>
 <p>实验对比两组统计特性截然不同的双麦瞬时混合输入。第一组采用 $8\ \mathrm{kHz}$ 下两路独立高斯载波分别乘以不同八段起伏包络，混合矩阵为 $[1,0.9;\ 0.8,1]$（条件数约 $12.24$）；第二组采用 $16\ \mathrm{kHz}$ 下包络同步的确定性双谐波信号，混合矩阵为 $[1,0.5;\ 0.2,1]$（两组采样率与源统计不同，仅用于对比可辨识机制）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（盲分离测试输入类型 / 混合输入两路 SI-SDR（））" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:12em">盲分离测试输入类型</th>
@@ -1779,7 +1786,7 @@ Y&=P_{\mathcal S}(Y).
 <p>第二组确定性双谐波信号缺乏跨帧包络独立变化，相同的 $30$ 轮 IP 迭代几乎原地踏步（平均提升仅 $0.14\ \mathrm{dB}$）。当面对单帧窄带模型难以覆盖的强混响场景时，除“先 MIMO-WPE 再单帧分离”外，还可参考将相邻多帧堆叠进联合满秩空间协方差的多帧满秩空间协方差分析（mfFCA，见 <a href="https://www.kecl.ntt.co.jp/icl/signal/sawada/mypaper/IEEEtaslp2023sawada.pdf">Sawada 等，<em>IEEE/ACM TASLP</em>，2023</a> 与<a href="research/02_aec_wpe_separation.html#mffca">研究说明</a>）。</p>
 <span id="sec-8-1-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-8-8">8.8 练习与可复算答案</h2>
 <p>本章共配有 $27$ 道可复算练习（<code>E08-01</code>～<code>E08-27</code>）与自测三题。为兼顾入门节奏与深入推导，所有练习保持原题号顺序不变，建议按下方分层导引表分阶段完成：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（学习分层 / 建议练习范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">学习分层</th>
@@ -1872,7 +1879,7 @@ Y&=P_{\mathcal S}(Y).
 <li><strong>不动点方程来源</strong>：固定责任权重 $\gamma_t$ 后，式(8-18)对应的加权负对数似然子目标即式(8-20)的 $Q({\mathbf B})$。由 §8.4.2 推导可知，二次型 $q_t={\vec z}_t^H{\mathbf B}^{-1}{\vec z}_t$ 在对数内，链式法则把 $q_t$ 放入每帧外积 ${\vec z}_t{\vec z}_t^H$ 的分母，构成不动点方程(8-21)。</li>
 <li><strong>逐帧代入与迹归一化</strong>：因 ${\mathbf B}^{(0)}={\mathbf I}_2$，两帧二次型均为 $q_1=q_2=1$；责任总和为 $1$，前置系数 $M/\sum_t\gamma_t=2$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（帧 / 单位方向）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">帧 $t$</th>
@@ -2067,7 +2074,7 @@ J_2&=4\sqrt{2}+2\ln 2+2\ln 3\approx9.240373.
 <li><strong>二阶白化</strong>：观测协方差 ${\mathbf R}_{xx}={\mathbf A}{\mathbf A}^\top=[5/4,1;\ 1,5/4]$（特征值 $9/4,1/4$）。取白化矩阵 ${\mathbf V}={\mathbf A}^{-1}=[4/3,-2/3;\ -2/3,4/3]$，满足 ${\mathbf V}{\mathbf R}_{xx}{\mathbf V}^\top={\mathbf I}_2$ 且 ${\mathbf V}{\vec x}={\vec s}$。</li>
 <li><strong>正交旋转保持白化</strong>：左乘 $45^\circ$ 旋转矩阵 ${\mathbf H}=\frac{1}{\sqrt{2}}[1,1;\ -1,1]$ 得 ${\vec y}={\mathbf H}{\vec s}={\mathbf H}{\mathbf V}{\vec x}$，四个等概率样本点如下：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（E08-17：白化后零相关，为什么仍可能不独立？）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">$s_1$</th>
@@ -2168,7 +2175,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol>
 <li><strong>单位尺度与 $0.1$ 倍相量对照</strong>：复数理想掩码为 $M_{\mathrm{cRM}}=S_1/X=[5,\;(1+\mathrm{j})/2]$，零误差还原 $S_1$；实数最小二乘驻点为 $\operatorname{Re}(S_1X^*)/|X|^2=[5,\;1/2]$，截断至 $[0,1]$ 得有界实掩码 $[1,\;1/2]$，两点复平方误差分别为 $0.64$ 与 $0.5$。乘 $0.1$ 映射为 $500\ \mathrm{Hz}$ 与 $1250\ \mathrm{Hz}$ 实信号相量后，目标、干扰、混合相量依次为 $[0.1,\;0.1\mathrm{j}]$、$[-0.08,\;0.1]$ 与 $[0.02,\;0.1+0.1\mathrm{j}]$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（掩码表示集合 / 掩码）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">掩码表示集合</th>
@@ -2203,7 +2210,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <li><strong>解析时域均方误差与磁盘读回核验</strong>：稳态整数周期窗内，单频复相量误差 $\Delta S$ 贡献时域 MSE $=|\Delta S|^2/2$。目标功率 $P_s=0.01$，原混合误差 $0.0082$；有界实掩码两频点残留 $0.0032+0.0025=0.0057$；无界实掩码残留相位误差 $0.0025$；复数理想掩码解析 MSE 为 $0$。</li>
 </ol>
 <p><a href="mask_audio/MANIFEST.json">音频清单</a>与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/mask_representation.py"><code>mask_representation.py</code></a> 记录了 $6$ 条 WAV 的完整高精度统计，运行 <code>.venv/bin/python -m codes.chapters.ch08.examples.mask_representation_demo --check</code> 即可复现校验，幅相几何与稳态误差柱图参见正文 §8.6 图 55。固定时间轴从磁盘读回 $27200$ 点稳窗样本的实测误差（保留 $3$ 位有效数字，全精度数值见上述 <code>MANIFEST.json</code>）如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（固定时轴输出 / 解析 MSE）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">固定时轴输出</th>
@@ -2252,7 +2259,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <h3 id="sec-u-c568f912b5">E08-22：两个一致性操作的次序，怎样改变重叠样本？</h3>
 <p>调用第 2 章 STFT 实现 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/core/spectral.py"><code>spectral.py</code></a>：取长度 $4$ 矩形窗、帧移 $2$、不居中补零，则 $6$ 点混合波形 $\vec x=[1,1,1,1,1,1]^\top$ 切出两帧（共享 $n=2,3$），每帧采用未归一化 DFT 与带 $1/4$ 的 iDFT。设第 $1$ 路两帧逆变换为 $[0,0,0,0]$ 与 $[1,1,1,1]$（共享点冲突），第 $2$ 路全零。</p>
 <p>按帧给定混合修正权重：第 $0$ 帧 $v_1(0)=3,v_2(0)=1$，第 $1$ 帧 $v_1(1)=1,v_2(1)=3$。记加权混合修正算子为 $Q$，STFT 合成再分析投影算子为 $P$，第 $1$ 路在两帧中分担残差的比例为：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-36" class="equation-anchor">$$\begin{aligned}
 \alpha_1(t)&=\frac{v_1(t)}{v_1(t)+v_2(t)},\\
 \alpha_1(0)&=3/4,\qquad\alpha_1(1)=1/4.
 \end{aligned}\tag{8-36}$$</p>
@@ -2261,7 +2268,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol>
 <li><strong>次序一：先 $Q$ 后 $P$</strong>：第 $0$ 帧残差 $[1,1,1,1]$ 按 $3:1$ 分配后，两路得 $[3/4,\dots]$ 与 $[1/4,\dots]$；第 $1$ 帧残差为 $0$，保持 $[1,1,1,1]$ 与 $[0,0,0,0]$。矩形窗重叠相加（共享点除以 $2$）后，第 $1$ 路共享点为 $(3/4+1)/2=7/8$，第 $2$ 路为 $1/8$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（第 路输出检查项 / 次序一）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">第 $1$ 路输出检查项</th>
@@ -2287,7 +2294,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol start="2">
 <li><strong>次序二：先 $P$ 后 $Q$</strong>：先施加 $P$ 将第 $1$ 路共享点平均为 $1/2$，重分析两帧为 $[0,0,1/2,1/2]$ 与 $[1/2,1/2,1,1]$。再施加变权 $Q$：第 $0$ 帧残差 $[1,1,1/2,1/2]$ 乘 $3/4$ 加给第 $1$ 路得 $[3/4,3/4,7/8,7/8]$；第 $1$ 帧残差 $[1/2,1/2,0,0]$ 乘 $1/4$ 加给第 $1$ 路却得 $[5/8,5/8,1,1]$。共享点再次撕裂为 $7/8\ne 5/8$，合成平均落到 $3/4$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（第 路输出检查项 / 次序二）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">第 $1$ 路输出检查项</th>
@@ -2312,7 +2319,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol start="3">
 <li><strong>误差对比</strong>：对次序二合成波形再分析，第 $0$ 帧末两点从 $7/8$ 跌至 $3/4$，未归一化 DC 谱差为 $-1/4$，两种次序在共享点相差 $1/8$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（约束残差指标 / 先修混合再一致性）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">约束残差指标</th>
@@ -2352,7 +2359,7 @@ J_\star&=\frac{1}{2}\Bigl[
    {\mathbf U}=\begin{bmatrix}J&-1\end{bmatrix}.
    \end{gathered}$$</p>
 <p>拼成 $2\times 2$ 方阵并施加目标与背景输出二阶去相关约束：</p>
-<p>$$\begin{aligned}
+<p id="eq-8-37" class="equation-anchor">$$\begin{aligned}
    \widetilde{\mathbf W}^\top
    &=\begin{bmatrix}
    {\mathbf W}_{\mathrm{tar}}^\top&{\mathbf U}^\top
@@ -2365,7 +2372,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol start="3">
 <li><strong>推广到一般多麦多目标矩阵形式</strong>：记选择矩阵 ${\mathbf E}_1$ 提取前 $K=N_{\mathrm{tar}}$ 个坐标、${\mathbf E}_2$ 提取后 $Q=M-K$ 个坐标，定义分块矩阵 ${\mathbf C}_1\in\mathbb{C}^{K\times K}$ 与 ${\mathbf C}_2\in\mathbb{C}^{Q\times K}$：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-8-38" class="equation-anchor">$$\begin{aligned}
    {\mathbf C}_1
    &={\mathbf E}_1{\mathbf C}{\mathbf W}_{\mathrm{tar}}^H,\\
    {\mathbf C}_2
@@ -2386,7 +2393,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol>
 <li><strong>四点手算与最小二乘对齐</strong>：前块两路零均值、正交且能量均为 $2$。无论 ${\mathbf C}=-{\mathbf P}$ 还是 $-2{\mathbf P}$，绝对相关矩阵均为 ${\mathbf I}_2$，排列返回 <code>[0, 1]</code>。直接重叠平均在 $-{\mathbf P}$ 时归零相消，在 $-2{\mathbf P}$ 时落到 $-{\mathbf P}/2$。最小化 $\|{\vec p}_i-g_i{\vec c}_i\|_2^2$（${\vec c}_i\ne\vec 0$）得出无参考标量对齐公式：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-8-39" class="equation-anchor">$$\begin{aligned}
    g_i&=\frac{{\vec c}_i^\top {\vec p}_i}
    {{\vec c}_i^\top {\vec c}_i},\\
    \text{校正后重叠}&=\frac{1}{2}({\vec p}_i+g_i{\vec c}_i).
@@ -2395,7 +2402,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <ol start="2">
 <li><strong>两秒音频的重叠回归与过渡零点</strong>：$6400$ 点重叠区含 $500\ \mathrm{Hz}$ 与 $1500\ \mathrm{Hz}$ 各 $200$ 与 $600$ 个整周期，前块能量 $32$、当前块 $128$、内积 $-64$，式(8-39)给出 $g_i=-1/2$。记相对索引 $k=n-12800\in\{0,\dots,6399\}$、线性权重 $r_k=k/6399$，三种策略（未校正 $\mathrm{u}$、仅翻极性 $\mathrm{p}$、完整校正 $\mathrm{g}$）的重叠区波形为：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-8-40" class="equation-anchor">$$\begin{aligned}
    \widehat s_i^{\mathrm{u}}[n]&=(1-3r_k)s_i[n],\\
    \widehat s_i^{\mathrm{p}}[n]&=(1+r_k)s_i[n],\\
    \widehat s_i^{\mathrm{g}}[n]&=s_i[n].
@@ -2405,7 +2412,7 @@ J_\star&=\frac{1}{2}\Bigl[
 <li><strong>后窗解析手算与磁盘 WAV 核验</strong>：纯稳定后窗 $[19200,29600)$（$10400$ 点）上参考功率为 $0.005$；未校正输出 $-2s_i$ 误差为 $-3s_i$（MSE $=0.045$、相对误差 $=9$）；仅翻极性误差 $+s_i$（MSE $=0.005$、相对误差 $=1$）；完整标量校正误差为 $0$。注意若在此后窗套用 SI-SDR，三种输出与参考共线，都会打出虚高满分。</li>
 </ol>
 <p><a href="css_audio/MANIFEST.json">音频清单</a>与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/css.py"><code>css.py</code></a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/css_audio.py"><code>css_audio.py</code></a> 记录了主窗 $[2400,29600)$ 与后窗的完整高精度统计。运行 <code>.venv/bin/python -m codes.chapters.ch08.examples.generate_css_audio --check</code> 可复现校验，过渡包络、相消零点波形与两窗误差柱图参见正文 §8.6 图 71（下表保留 $3$ 位有效数字，全精度数值见上述 <code>MANIFEST.json</code>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（输出方式 / 主窗解析 MSE）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输出方式</th>
@@ -2484,9 +2491,9 @@ J_\star&=\frac{1}{2}\Bigl[
 <p>题设分成两部分：</p>
 <ol>
 <li><strong>流式骨干算力账</strong>：按 §8.6 式(8-30)核算窄带—跨带网络的每秒乘累加次数（MAC/s）：设 $f_s=16\ \mathrm{kHz}$、$H=128$（$R=125\ \mathrm{帧/s}$）、$B=4$、$D=64$、$K_{\mathrm{proj}}=4$，比较全频点 $F=256$ 与梅尔子带压缩 $F_{\mathrm{mel}}=64$ 的算力。</li>
-<li><strong>单人清擦音误切分与旁路门控</strong>：设含 $4$ 个词的单人语音总能量 $100$，浊元音 $\vec{s}_{\mathrm{v}}$ 能量 $99$，高频清擦音 <code>/s/</code> $\vec{s}_{\mathrm{f}}$ 能量 $1$（$\vec{s}_{\mathrm{v}}^\top\vec{s}_{\mathrm{f}}=0$），分离器将其劈入两槽 $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$、$\hat{\vec{s}}_2=\vec{s}_{\mathrm{f}}$。定义双槽旁路门控规则：</li>
+<li><strong>单人清擦音误切分与旁路门控</strong>：设含 $4$ 个词的单人语音总能量 $100$，浊元音 $\vec{s}_{\mathrm{v}}$ 能量 $99$，高频清擦音 <code>/s/</code> $\vec{s}_{\mathrm{f}}$ 能量 $1$。两个分量均已去均值且彼此正交，即 $\vec{s}_{\mathrm{v}}^\top\vec{s}_{\mathrm{f}}=0$。分离器将其分入两槽 $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$、$\hat{\vec{s}}_2=\vec{s}_{\mathrm{f}}$。定义双槽旁路门控规则：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-8-41" class="equation-anchor">$$\begin{aligned}
 p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 \eta_{\mathrm{dB}}=10\log_{10}\frac{E_{3-p}}{E_p},\\
 (\hat{\vec{s}}_{\mathrm{out},1},\hat{\vec{s}}_{\mathrm{out},2})
@@ -2499,7 +2506,8 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 \eta_{\mathrm{dB}}>\tau_{\mathrm{gate}}.
 \end{cases}
 \end{aligned}\tag{8-41}$$</p>
-<p>取门限 $\tau_{\mathrm{gate}}=-18.0\ \mathrm{dB}$，比较直接取主槽与启用门控合并后的 SI-SDR 和词错率，并验证能量比 $10:1$ 的真实双人重叠不会被误合并。</p>
+<p>式(8-41)要求主槽能量达到静音门限。两槽全静音时比值为 $0/0$，应保留未判定状态。教学函数对低于能量下限的输入显式报错，应用可先检测静音再调用。</p>
+<p>取门限 $\tau_{\mathrm{gate}}=-18.0\ \mathrm{dB}$。假设漏掉词尾会错一个词，其余各词均识别正确，比较直接取主槽与门控合并后的 SI-SDR 和 WER。再分别取两位说话人的槽位能量为 $(99,9.9)$ 和 $(99,1)$，检查两种情况下门控是否保留独立输出。</p>
 <p><strong>参考答案</strong>：</p>
 <ol>
 <li><strong>梅尔子带压缩的算力节省</strong>：单点线性投影乘加数为 $K_{\mathrm{proj}}D^2=16384$，代入式(8-30)得：</li>
@@ -2512,11 +2520,11 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
    &=125\times 4\times 64\times 4\times 4096
    =524{,}288{,}000.
    \end{aligned}$$</p>
-<p>全频点约 $2.10\ \mathrm{GMAC/s}$，压缩到 $64$ 个梅尔子带后精确降为 $1/4$（约 $0.524\ \mathrm{GMAC/s}$），同时保留低频高分辨率相位线索。</p>
+<p>在题设的投影配置下，从 $256$ 个频点压缩到 $64$ 个梅尔子带，线性投影开销从约 $2.10\ \mathrm{GMAC/s}$ 降至约 $0.524\ \mathrm{GMAC/s}$，恰为原来的四分之一。</p>
 <ol start="2">
-<li><strong>高 SI-SDR 为何仍损识别率与门控校验</strong>：主槽 $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$ 在真值 $\vec{s}=\vec{s}_{\mathrm{v}}+\vec{s}_{\mathrm{f}}$ 上的投影系数 $\alpha_\star=0.99$，目标能量 $98.01$、正交误差能量 $0.99$，SI-SDR 高达 $10\log_{10}(99)\approx +19.95635\ \mathrm{dB}$；但丢失的 $1\%$ 能量承载清擦音词尾，使 $4$ 词语句错 $1$ 词、WER 升至 $25\%$。</li>
+<li><strong>主槽评分与门控边界</strong>。将主槽 $\hat{\vec{s}}_1=\vec{s}_{\mathrm{v}}$ 投影到真值 $\vec{s}=\vec{s}_{\mathrm{v}}+\vec{s}_{\mathrm{f}}$，得到 $\alpha_\star=0.99$。目标能量为 $98.01$，正交误差能量为 $0.99$，SI-SDR 为 $10\log_{10}(99)\approx +19.96\ \mathrm{dB}$。按题设的转写假定，漏掉词尾时 $4$ 个词错 $1$ 个，WER 为 $25\%$。</li>
 </ol>
-<p>代入式(8-41)得 $\eta_{\mathrm{dB}}=10\log_{10}(1/99)\approx -19.95635\ \mathrm{dB}\le -18.0\ \mathrm{dB}$，触发合并输出 $(\vec{s},\ \vec{0})$，清擦音归位且 WER 回到 $0\%$（若主能量在槽 $2$ 则归入槽 $2$）。当真实双人重叠且能量为 $99$ 与 $9.9$ 时，$\eta_{\mathrm{dB}}=-10.0\ \mathrm{dB}>-18.0\ \mathrm{dB}$，门控关闭、双槽原样保留（代码见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation_metrics_streaming.py"><code>separation_metrics_streaming.py</code></a>）。</p>
+<p>对单人片段，$\eta_{\mathrm{dB}}\approx -19.96\ \mathrm{dB}$，满足门控条件。合并后的波形恰等于真值，正交误差能量为零。SI-SDR 在无数值下限时为 $+\infty$，按<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation.py">本书评分实现</a>的默认相对能量下限 $10^{-12}$ 计算为 $+120\ \mathrm{dB}$。清擦音恢复，按题设的转写假定得到 $0\%$ WER。两位说话人的能量为 $(99,9.9)$ 时，$\eta_{\mathrm{dB}}=-10\ \mathrm{dB}$，保留两槽。若能量改为 $(99,1)$，同样得到 $-19.96\ \mathrm{dB}$，也触发合并，较弱的说话人失去独立输出。<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch08/core/separation_metrics_streaming.py">门控教学实现</a></p>
 <p><a id="e08-27"></a></p>
 <h3 id="sec-u-af1ec9689a">E08-27：AuxIVA 迭代源导向（ISS）无求逆秩一更新与迭代投影（IP）收敛对照</h3>
 <p>考察 §8.3 单个复频点上的双通道 AuxIVA 辅助目标最小化。给定两张厄米正定加权协方差与初始解混矩阵（$\mathbf W$ 第 $n$ 行为 $\vec w_n^H$）：</p>
@@ -2557,7 +2565,7 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 </li>
 <li>
 <p><strong>$K=5$ 轮收敛与运算量对照</strong>：广义特征值问题 $\mathbf V_1\vec u=\mu\mathbf V_2\vec u$ 的精确特征值为 $\mu_{1,2}=3\mp 2\sqrt{2}$，对应全局最小代价 $Q^\star=2+\ln\bigl(64(3-2\sqrt{2})\bigr)\approx 4.396135909321$。五轮扫描的 IP 与 ISS 代价对比如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（轮次 / IP 代价）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">轮次</th>
@@ -2608,5 +2616,213 @@ p&=\arg\max_{i\in\{1,2\}}E_i,\qquad
 </blockquote><div class="pn"><span><a href="07_wpe-dereverberation.html">← 上一篇</a></span><span><a href="09_source-tracking.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e08-01","e08-01"],["e08-02","e08-02"],["e08-03","e08-03"],["e08-04","e08-04"],["e08-05","e08-05"],["e08-06","e08-06"],["e08-07","e08-07"],["e08-08","e08-08"],["e08-09","e08-09"],["e08-10","e08-10"],["e08-11","e08-11"],["e08-12","e08-12"],["e08-13","e08-13"],["e08-14","e08-14"],["e08-15","e08-15"],["e08-16","e08-16"],["e08-17","e08-17"],["e08-18","e08-18"],["e08-19","e08-19"],["e08-20","e08-20"],["e08-21","e08-21"],["e08-22","e08-22"],["e08-23","e08-23"],["e08-24","e08-24"],["e08-25","e08-25"],["e08-26","e08-26"],["e08-27","e08-27"],["eq-8-1","eq-8-1"],["eq-8-10","eq-8-10"],["eq-8-11","eq-8-11"],["eq-8-12","eq-8-12"],["eq-8-13","eq-8-13"],["eq-8-14","eq-8-14"],["eq-8-15","eq-8-15"],["eq-8-16","eq-8-16"],["eq-8-17","eq-8-17"],["eq-8-18","eq-8-18"],["eq-8-19","eq-8-19"],["eq-8-2","eq-8-2"],["eq-8-20","eq-8-20"],["eq-8-21","eq-8-21"],["eq-8-22","eq-8-22"],["eq-8-23","eq-8-23"],["eq-8-24","eq-8-24"],["eq-8-25","eq-8-25"],["eq-8-26","eq-8-26"],["eq-8-27","eq-8-27"],["eq-8-28","eq-8-28"],["eq-8-29","eq-8-29"],["eq-8-3","eq-8-3"],["eq-8-30","eq-8-30"],["eq-8-31","eq-8-31"],["eq-8-32","eq-8-32"],["eq-8-33","eq-8-33"],["eq-8-34","eq-8-34"],["eq-8-35","eq-8-35"],["eq-8-36","eq-8-36"],["eq-8-37","eq-8-37"],["eq-8-38","eq-8-38"],["eq-8-39","eq-8-39"],["eq-8-4","eq-8-4"],["eq-8-40","eq-8-40"],["eq-8-41","eq-8-41"],["eq-8-5","eq-8-5"],["eq-8-6","eq-8-6"],["eq-8-7","eq-8-7"],["eq-8-8","eq-8-8"],["eq-8-9","eq-8-9"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-8-4-1","sec-8-4-1"],["sec-8-4-2","sec-8-4-2"],["sec-8-4-3","sec-8-4-3"],["sec-8-4-4","sec-8-4-4"],["sec-8-4-5","sec-8-4-5"],["sec-8-5","sec-8-5"],["sec-8-6","sec-8-6"],["sec-8-7","sec-8-7"],["sec-8-8","sec-8-8"],["sec-u-0005fcb8d2","sec-u-bfa0a5472c"],["sec-u-0a539cc7dd","sec-u-c3fc09e1f9"],["sec-u-101a87657b","sec-u-17dfee6611"],["sec-u-110769710d","sec-u-e4d71adf7d"],["sec-u-12eaa5464b","sec-u-f28ca75bf1"],["sec-u-1aa1905f52","sec-u-d33a708483"],["sec-u-1c78bfb118","sec-u-9df3482def"],["sec-u-293de11bb6","sec-u-0a534a0414"],["sec-u-2ca5a1dda2","sec-u-76cfe21c42"],["sec-u-2ed1163542","sec-u-2280f8610a"],["sec-u-2f5ded8661","sec-u-95c3837b75"],["sec-u-3040d26235","sec-u-654c060069"],["sec-u-305c26b041","sec-u-f2b2e14011"],["sec-u-3e7a54fb11","sec-u-7195cdda06"],["sec-u-40b779f072","sec-u-bc6cf5c7d1"],["sec-u-445b5c3c44","sec-u-014b5cbecc"],["sec-u-483828373d","sec-u-12d2b054a7"],["sec-u-51249d9ff5","sec-u-e6674a4193"],["sec-u-51f22e4510","sec-u-a679dbba89"],["sec-u-5f34c47dfc","sec-u-bec53698e5"],["sec-u-671fa28787","sec-u-ee5337019a"],["sec-u-68f23c2dfd","sec-u-0756a463e7"],["sec-u-6950a5ad48","sec-u-5597cde384"],["sec-u-6ec62bae1e","sec-u-0bb1c49b59"],["sec-u-711ec0579a","sec-u-94fffc0f16"],["sec-u-75f6ca65fa","sec-u-30e854bbe4"],["sec-u-79eb374e06","sec-u-8911599e79"],["sec-u-7a64fb0483","sec-u-698d11ee1a"],["sec-u-7c0095c9a8","sec-u-5749250c95"],["sec-u-817c2e095f","sec-u-a88e8f5d9a"],["sec-u-856e6b31e6","sec-u-aab8f154be"],["sec-u-86b2315af0","sec-u-6ca3eb1665"],["sec-u-88897ec969","sec-u-fef6478806"],["sec-u-90be0c3662","sec-u-b1819c593b"],["sec-u-9de4e54866","sec-u-af0e534b25"],["sec-u-9e8ec1ff16","sec-u-d813e9b6e2"],["sec-u-a1ce2603df","sec-u-52ebb840bc"],["sec-u-a88a31a5cb","sec-u-485e483a5c"],["sec-u-aac6b2c6ee","sec-u-9dc58f598c"],["sec-u-ac6be39cf8","sec-u-7bcbc03fe9"],["sec-u-aeeca0b7eb","sec-u-6cf484f771"],["sec-u-af1ec9689a","sec-u-37c45fa145"],["sec-u-b8f4955f4d","sec-u-1ff02ed2d0"],["sec-u-bb03e8a10f","sec-u-259ad10c9e"],["sec-u-c568f912b5","sec-u-ee66378e10"],["sec-u-d335249b81","sec-u-b4a264241f"],["sec-u-da79957d25","sec-u-815a28bfd7"],["sec-u-db0a4b288d","sec-u-0b7cec9ed1"],["sec-u-deece6691d","sec-u-69b9f69c29"],["sec-u-e28a1b1b00","sec-u-8d9c1db95a"],["sec-u-e8f50aa774","sec-u-90aac667ad"],["sec-u-e97878aeac","sec-u-594bc24de8"],["sec-u-ee801c0d1b","sec-u-0d994434b8"],["sec-u-f11b5fe4a2","sec-u-8e13cf0eeb"],["sec-u-fb0cc3810e","sec-u-12c4affd6d"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

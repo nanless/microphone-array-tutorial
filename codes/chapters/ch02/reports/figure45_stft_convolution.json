@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_script": "scripts/make_figures.py",
-  "source_script_sha256": "e0743e23ec8c3a95458870422513e0ffe702c262cd7d9b5d7f2031f9cd8b04eb",
+  "source_script_sha256": "f6b33dfcb2e1a0c88eac1ba9c85e3f38ad8d931e2d7a4c43bccf06e7e6901f72",
   "exercise": "E02-14",
   "input": [
     1.0,

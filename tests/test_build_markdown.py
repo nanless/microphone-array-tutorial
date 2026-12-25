@@ -6,7 +6,7 @@ from unittest.mock import patch
 import markdown
 
 from scripts import build_markdown_helpers as helpers
-from scripts import build_pdf, build_site, quality_check
+from scripts import build_pdf, build_site, build_site_en, quality_check
 
 
 class MarkdownBoundaryTests(unittest.TestCase):
@@ -128,6 +128,26 @@ class MarkdownBoundaryTests(unittest.TestCase):
         self.assertIn('<pre>00_overview.md</pre>', html)
         self.assertIn('<a href="https://example.org/other">00_overview.md</a>', html)
         self.assertEqual(html.count('href="index.html"'), 1)
+
+    def test_scrollable_table_names_use_captions_headers_and_section_context(self):
+        source = ('<table><tr><td>Standalone</td></tr></table>\n\n'
+                  '## Inputs & limits\n\n'
+                  '<table><caption>Gain &quot;A&quot;</caption><tr><th>Unused as name</th></tr></table>\n\n'
+                  '| $x_1$ | **Metric** | Range & unit |\n|---|---|---|\n| 1 | peak | dB |\n\n'
+                  '<table><tr><td>Footnote</td></tr></table>')
+        zh, _ = build_site.render(source)
+        en, _ = build_site_en.render_en(source, build_site_en.SRC_EN / 'table-accessibility-fixture.md')
+        region = 'class="table-scroll" tabindex="0" role="region"'
+        for html in (zh, en):
+            self.assertEqual(html.count(region), 4)
+            self.assertIn('<th scope="col"><strong>Metric</strong></th>', html)
+            self.assertIn('<caption>Gain &quot;A&quot;</caption>', html)
+        for label in ('表格 1', '表格 2（Gain &quot;A&quot;）',
+                      '表格 3（Metric / Range &amp; unit）', '表格 4（Inputs &amp; limits）'):
+            self.assertIn(f'{region} aria-label="{label}" aria-description="可横向滚动"', zh)
+        for label in ('Table 1', 'Table 2 (Gain &quot;A&quot;)',
+                      'Table 3 (Metric / Range &amp; unit)', 'Table 4 (Inputs &amp; limits)'):
+            self.assertIn(f'{region} aria-label="{label}" aria-description="Scrollable horizontally"', en)
 
 
 if __name__ == '__main__':

@@ -8,7 +8,9 @@
 
 声源定位在工程上先要区分“找方向”和“定坐标”两件事。波达方向（Direction of Arrival，DOA）只给出声源相对阵列的角度，远场平面波模型就能支撑；完整的空间位置还包含声源到阵列的距离，通常依赖近场球面波曲率或多组分布式基线交会。
 
-本章从最直观的双麦克风互相关时差切入，逐步推到多麦网格扫描、几何方程解算与近场失配、自适应空间谱、子空间分解与源数估计，再过渡到稀疏重构、学习式定位与理论精度下界。为便于查阅，下表先汇总本章的核心缩写。
+本章从双麦克风互相关时差切入，逐步推到多麦网格扫描、几何方程解算与近场失配、自适应空间谱、子空间分解与源数估计，再过渡到稀疏重构、学习式定位与理论精度下界。
+
+第一次读本章，可以先在[§4.2](#sec-4-2)用图 12 核对三个量：哪支麦先收到、两路差多少采样间隔、换算出的方向在哪一侧。接着读[§4.3](#sec-4-3)，看多对麦克风如何一起挑选位置。需要区分同时说话的声源时，再读[§4.6](#sec-4-6)的子空间方法和源数估计。
 
 | 缩写 | 中文与英文全称 | 本章中的作用 |
 |---|---|---|
@@ -89,7 +91,7 @@ R[l]&=\sum_n x_1[n]x_2[n-l],\\
 
 式(4-1)中，整数滞后 $l$ 的单位是采样点，除以采样率 $f_s$ 后换算为秒。当 $x_2[n-l]$ 把先到的 $x_2$ 往右推迟 $l>0$ 格并恰好与晚到的 $x_1[n]$ 对齐时，$R[l]$ 在正滞后 $l>0$ 处达到最大，与 $\tau_{12}>0$ 的定义完全吻合。
 
-与[第 0 章 §0.2](00_math-foundations.md#sec-0-2)及[附录 A](16_appendix-symbols-math.md)保持一致，若输入为复数基带序列，时域互相关的第二项须取复共轭 $x_2^*[n-l]$。需要注意复相关结果本身是复数：例如 $x_1=[0,\mathrm{j}]$、$x_2=[1,0]$ 在 $l=+1$ 处的复相关值为 $\mathrm{j}$，直接取实部会把真峰抹成 $0$。两路实音频且通道极性一致时，可按式(4-1)搜索有符号实相关最大值；若存在未知公共复相位旋转，则应改按模长 $|R[l]|$ 选峰。
+与[第 0 章 §0.2](00_math-foundations.md#sec-0-2)及[附录 A](16_appendix-symbols-math.md)保持一致，若输入为复数基带序列，时域互相关的第二项须取复共轭 $x_2^*[n-l]$。需要注意复相关结果本身是复数：例如 $x_1=[0,\mathrm{j}]$、$x_2=[1,0]$ 在 $l=+1$ 处的复相关值为 $\mathrm{j}$，直接取实部会把真峰抹成 $0$。两路实音频且通道极性一致时，可按式(4-1)搜索有符号实相关最大值；若两路之间有未知的恒定相位差，可按模长 $|R[l]|$ 选峰。
 
 直接在时域对长度为 $N$ 的两段序列遍历全部滞后，需要 $O(N^2)$ 次乘加运算。借助傅里叶变换的相关定理，时域滑动乘加等价于频域逐频点计算互功率谱 $X_1(f)X_2^*(f)$（先对第二路频谱取共轭，再与第一路相乘）后做一次逆变换；再在互谱前乘上频域加权函数 $\Phi(f)$，就得到广义互相关（GCC）框架：
 
@@ -120,17 +122,19 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 \xrightarrow{B\to\infty}\delta(\tau-\tau_0).
 \end{aligned}$$
 
-在理想单径宽带模型下，PHAT 能把相关峰收窄为尖锐的脉冲。不过它也有明确的副作用：若某频点只有互不相关的背景噪声 $V_1,V_2$，白化后变为 $V_1V_2^*/|V_1V_2^*|=e^{\mathrm{j}\phi_{\mathrm{rand}}}$，模长依然为 $1$，相当于把纯噪声的随机相位放大到与强语音频点同等票权；同时 PHAT 也无法修复已被混响污染的相位，因此工程实现须在分母加入下限保护或频带筛选。
+在上述单径模型中，带宽越宽，PHAT 的主峰越窄。理想 PHAT 将语音和噪声的非零单帧互谱同样归一到单位模长，即 $Q=V_1V_2^*/|V_1V_2^*|$。即使总体噪声互谱为零，逐帧归一化之后的平均复权重也可能非零。例如取 $V_2=e^{\mathrm{j}\Theta}$，$\Theta$ 在 $[0,2\pi)$ 均匀分布，$V_1$ 以 $3/4$ 的概率取 $V_2$、以 $1/4$ 的概率取 $-3V_2$，且选择独立于 $\Theta$。两路均为零均值，$\mathbb E[V_1V_2^*]=0$，但 $\mathbb E[Q]=1/2$。若跨通道相干的干扰占优，PHAT 也可能在干扰时延形成主峰。分母门限或频带筛选可限制弱频点的影响。
 
-**离散 `ifft` 的圆周补零与正负滞后索引映射**。把式(4-2)落成代码时，设两帧长度分别为 $N_1$ 和 $N_2$。直接做 $N$ 点 DFT/IDFT 计算的是周期为 $N$ 的圆周互相关；要避免首尾回绕混叠，FFT 长度应满足 $N_{\mathrm{fft}}\ge N_1+N_2-1$，通常取不小于该值的 $2$ 的整数次幂，计算复杂度为 $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$。
+**离散 `ifft` 的补零与正负滞后索引**。$N_{\mathrm{fft}}$ 点 DFT/IDFT 计算的是同周期的圆周互相关。对长度分别为 $N_1$ 和 $N_2$ 的有限序列做普通互相关，取 $N_{\mathrm{fft}}\ge N_1+N_2-1$ 可防止正负滞后回绕重叠。工程上通常取不小于该值的 $2$ 的整数次幂，计算量为 $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$。
 
-使用实信号单边谱接口 `rfft` 时，下标 $0\le k\le\lfloor N_{\mathrm{fft}}/2\rfloor$ 对应非负物理频率 $f_k=kf_s/N_{\mathrm{fft}}$；使用双边 DFT 接口 `fft` 时，后半段 $k>N_{\mathrm{fft}}/2$ 对应负频率 $(k-N_{\mathrm{fft}})f_s/N_{\mathrm{fft}}$。调用 `c = np.fft.ifft(G).real` 后，正负滞后分布在数组两端：
+实信号的单边谱使用 `rfft`，频率由 `np.fft.rfftfreq(Nfft, 1/fs)` 给出。双边谱使用 `fft`，频率用 `np.fft.fftfreq(Nfft, 1/fs)`。偶数长度的奈奎斯特频点在两种接口中分别标记为 $+f_s/2$ 和 $-f_s/2$，对应同一个离散频点。单边谱用 `c = np.fft.irfft(G, n=Nfft)`，完整双边谱用 `c = np.fft.ifft(G)`。实输入且加权保留共轭对称时，可取 `.real` 去掉舍入产生的虚部。复数输入须保留复数。所得数组的正负滞后分布在两端：
 
 - **非负滞后在数组头部**：下标 $m=0,1,\ldots,N_1-1$ 直接对应整数滞后 $l=0,+1,\ldots,+(N_1-1)$（麦 1 晚到或同时到达）；
 - **负滞后卷绕在数组尾部**：负整数滞后 $l=-(N_2-1),\ldots,-2,-1$（麦 1 比麦 2 早到）在模 $N_{\mathrm{fft}}$ 下落在数组末尾 $m=N_{\mathrm{fft}}-(N_2-1),\ldots,N_{\mathrm{fft}}-1$；
-- **重排与孔径裁剪**：把尾部切片 `c[-(N2-1):]` 拼到头部切片 `c[:N1]` 之前，即可得到沿 $l=-(N_2-1),\ldots,+(N_1-1)$ 单调排列的完整互相关序列，最后只保留满足物理最大时差 $|l|/f_s\le d/c$ 的区间参与搜峰。
+- **重排与孔径裁剪**：把尾部切片 `c[Nfft - (N2 - 1):]` 拼到头部切片 `c[:N1]` 之前。第 2 路只有一个样本时，尾部切片为空。得到的轴按 $l=-(N_2-1),\ldots,+(N_1-1)$ 排列。用于双麦定位时，再把候选滞后限制在物理区间 $|l|/f_s\le d/c$。
 
-这里还要区分未加权互相关与 PHAT 加权在有限长度上的差异。对 $\Phi(f)=1$ 的普通互谱，只要 $N_{\mathrm{fft}}\ge N_1+N_2-1$，频域补零重排就能与时域有限和式(4-1)达到双精度浮点一致；而 PHAT 除以 $|X_1[k]X_2^*[k]|$ 属于非线性谱白化，逆变换一般不再局限于 $N_1+N_2-1$ 点，改变 $N_{\mathrm{fft}}$ 会轻微改变周期采样曲线的数值，对比不同实现时应写明所用 FFT 长度与截取区间。
+对 $\Phi(f)=1$ 的普通互相关，上述重排覆盖线性相关的全部非零区间，补零后的结果与式(4-1)只差浮点舍入误差。PHAT 的归一化会改变这一性质。本书 `gcc_phat` 在同一个滞后区间内搜峰，但加权后的周期序列可能在区间之外仍有非零值，增加 $N_{\mathrm{fft}}$ 也会改变保留滞后的取值。
+
+例如 $x_1=[1,1]$、$x_2=[1]$ 的普通互相关在滞后 $0,1$ 均为 $1$，保留非零互谱的相位并把零值置零后，取 $N_{\mathrm{fft}}=2$ 得 $[0.5,0.5]$，取 $N_{\mathrm{fft}}=4$ 则在同一滞后处得到约 $[0.6036,0.6036]$。对比 PHAT 实现时，记清 FFT 长度、加权规则和峰值搜索区间。
 
 ![图28 时域滑动乘加等于频域共轭乘加IFFT](../figures/fig28_gcc_two_ways.png)
 
@@ -185,7 +189,7 @@ G[k]&=X_1[k]X_2^*[k]\\
 
 在广义互相关式(4-2)中，更换频域权重 $\Phi(f)$ 就衍生出不同的经典时延估计器。读表前先认清三个频域二阶统计量：**自功率谱** $G_{11}(f)=\mathbb{E}[|X_1(f)|^2]$、$G_{22}(f)=\mathbb{E}[|X_2(f)|^2]$ 分别刻画两通道各自在频点 $f$ 的平均功率，**互功率谱** $G_{12}(f)=\mathbb{E}[X_1(f)X_2^*(f)]$ 刻画跨通道复相关性（加帽 $\hat G_{ij}$ 表示多帧样本估计）。
 
-将互谱模方除以两自谱之积，便得到无量纲的**模平方相干度** $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$：无噪单源时恒为 $1$，两通道互不相关的纯噪声频点趋近于 $0$。下表对比五种经典权重的统计动机与工程取舍，系统推导见 [Knapp 与 Carter, *IEEE TASSP*, 1976](https://doi.org/10.1109/TASSP.1976.1162830)：
+将互谱模方除以两自谱之积，便得到无量纲的**模平方相干度** $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$：在两路功率均为正的频点，无噪单源的总体相干度为 $1$，互谱为零的纯噪声总体相干度为 $0$。有限帧估计会波动；源与噪声、噪声通道之间的两类相关性见[第 2 章 §2.5.2](02_basics-signal-model.md#sec-2-5-2)。下表对比五种经典权重的统计动机与工程取舍，系统推导见 [Knapp 与 Carter, *IEEE TASSP*, 1976](https://doi.org/10.1109/TASSP.1976.1162830)：
 
 | 加权名称 | 频域权重 $\Phi(f)$ | 设计动机与适用边界 |
 |---|---|---|
@@ -264,7 +268,7 @@ G/|G|,&|G|>\delta,\\
 | $0.001$ | $0.090909$ | $0.1$ | $0$ |
 | $0$ | $0$ | $0$ | $0$ |
 
-看第二行 $g=0.01=\delta$ 最能分清三者特点：加常数压半为 $0.5$，设下限仍保留单位模 $1$，硬门限则直接置零。此外，工程现场很隐蔽的一类故障是**通道极性接反**：对任一通道乘以正增益不改变互谱相位与正峰位置；但单路乘以 $-1$ 会使有符号实相关曲线上下翻转、原正峰变负谷。排查异常时应先检查通道极性与全零静音输入（教学接口 `gcc_phat` 会对全零输入直接抛出异常，不静默返回 $0^\circ$）。
+看第二行 $g=0.01=\delta$ 最能分清三者特点：加常数压半为 $0.5$，设下限仍保留单位模 $1$，硬门限则直接置零。此外，工程现场很隐蔽的一类故障是**通道极性接反**：采用上述相对门限 $\delta=\varepsilon g_{\max}$ 时，对任一通道乘以正增益不改变互谱相位与正峰位置；但单路乘以 $-1$ 会使有符号实相关曲线上下翻转、原正峰变负谷。排查异常时应先检查通道极性与全零静音输入（教学接口 `gcc_phat` 会对全零输入直接抛出异常，不静默返回 $0^\circ$）。
 
 #### 从时延峰到角度：插值、四麦亚采样对齐与图 12 模型
 
@@ -272,7 +276,7 @@ G/|G|,&|G|>\delta,\\
 
 $$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$
 
-调用反正弦前应先核查**物理可见域（visible region）**：三维空间中的平面波恒满足 $|\sin\theta|\le 1$，因此时差绝对值不会超过端射渡越时间 $|\tau_{12}|\le\tau_{\max}=d/c$。若全局滞后轴峰值落在 $|c\hat\tau_{12}/d|>1$ 的不可见域，说明当前帧由强反射野值或跨源错配主导，应标记异常丢弃或预先把搜索窗裁剪到 $|\tau|\le d/c$，不宜把野值强行截断到 $\pm 90^\circ$ 端射角上。
+调用反正弦前应先核查**物理可见域（visible region）**：三维空间中的平面波恒满足 $|\sin\theta|\le 1$，因此时差绝对值不会超过端射渡越时间 $|\tau_{12}|\le\tau_{\max}=d/c$。若全局滞后轴峰值落在 $|c\hat\tau_{12}/d|>1$ 的不可见域，则该峰与已设阵元距离和同步直达声模型不相容。有可能是反射、噪声或跨源错配导致选错峰，也可能是通道时钟不同步。可以标记该帧并核查原因，或预先把搜索窗限制在 $|\tau|\le d/c$；直接把越界值映成端射角会误把异常峰当作定位结果。
 
 若外部文献以阵轴夹角计角，式(4-4)将 $\arcsin$ 换为 $\arccos$。还要记得，即便峰值落在可见域内，单基线在三维空间仍存在绕基线轴旋转的混淆锥与水平前后镜像，需要靠多条不共线基线收紧，详见[§3.1 几何可辨识性](03_array-geometry.md#sec-3-1)。
 
@@ -290,7 +294,9 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 &\quad+2\sum_{k=1}^{N/2-1}\operatorname{Re}\!\big\{H_k e^{+\mathrm{j}2\pi kt/N}\big\}.
 \end{aligned}\tag{4-5}$$
 
-用单边 `irfft` 实现 $Q$ 倍补零插值时，需同步执行两项边界修正：第一，先把旧奈奎斯特系数折半 $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ 再补零，因为补零后该频点成为内部正频点，`irfft` 会自动添上共轭负频伙伴；第二，把逆变换输出整体乘以插值倍数 $Q$，抵消 `irfft` 除以 $QN$ 造成的幅度缩小。
+若式(4-5)中的三点曲率分母 $D_R=0$，二次拟合没有可用的抛物线顶点，跳过插值并保留整数滞后 $l^*$。
+
+用单边 `irfft` 实现 $Q$ 倍补零插值时，仅在原长度 $N$ 为偶数且 $Q>1$ 时才将旧奈奎斯特系数折半 $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$。此时原奈奎斯特点变成内部正频点，`irfft` 会自动添上共轭负频伙伴。把逆变换输出整体乘以 $Q$，抵消 `irfft` 除以 $QN$ 造成的幅度缩小。
 
 以 $N=8$ 全 $1$ 单边谱 $H=[1,1,1,1,1]$ 做 $Q=2$ 倍补零（理论半格点 $g(0.5)\approx 0.628417437$）检验三组做法：
 
@@ -303,6 +309,8 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 只有第三行在全部 $16$ 个半格点上与式(4-5)达到 $10^{-16}$ 浮点一致，严格保持原整数格点取值。通道间未标定的相位响应差也会改变相关峰的形状或位置，其中随频率线性变化的相位差对应一个附加群时延，详见 [§10.2](10_engineering-practice.md#sec-10-2)。
 
 ![图12 GCC-PHAT 原理](../figures/fig12_gcc_phat.png)
+
+窄屏设备可[打开图 12 原图](../figures/fig12_gcc_phat.png)，依次查看波形、相关峰和角度示意。
 
 结合图 12 复算“波形错位 → 16 倍频域插值搜峰 → 角度反算”的完整数字链。仿真采用 $4096$ 点带限随机源（$300$～$6000\ \mathrm{Hz}$），在频域精确施加分数延迟并叠加标准差 $0.05$ 的高斯白噪，再以 $8192$ 点 FFT 配 $Q=16$ 倍补零插值提取峰值：
 
@@ -351,7 +359,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 
 #### 基于时频稀疏性的双麦多说话人定位（WDO / DUET）
 
-双麦 GCC-PHAT 每帧只提取一个全局主峰，遇到两名以上说话人同时发声往往难以应对。然而语音在 STFT 时频平面上具有很强的**窗不相交正交性（W-Disjoint Orthogonality，WDO）**：绝大多数活跃时频格 $(k,\ell)$ 只由其中一位说话人主导。
+每帧只取一个全局相关峰的双麦 GCC-PHAT，难以表示同一帧中的多个说话人。时频表示提供了另一种线索。**窗不相交正交性（W-Disjoint Orthogonality，WDO）**的理想条件是各声源的时频支撑互不重叠。在部分语音和分析窗组合下，一个说话人的主要能量落在其他说话人较弱的时频格，形成可用的近似（[Yılmaz 与 Rickard，§III](https://personal.math.ubc.ca/~oyilmaz/preprints/duet_YR.pdf#page=4)）。
 
 利用这一稀疏性，**DUET（Degenerate Unmixing Estimation Technique）**由 [Yılmaz 与 Rickard（*IEEE TSP*, 2004）](https://doi.org/10.1109/TSP.2004.828896)提出：在每个活跃时频格直接计算两麦复谱比 $X_2(k,\ell)/X_1(k,\ell)=\hat a(k,\ell)e^{-\mathrm{j}2\pi f_k\hat\delta(k,\ell)}$，进而提取瞬时相对衰减 $\hat\alpha(k,\ell)=\hat a-\hat a^{-1}$ 与相对时延
 
@@ -359,7 +367,7 @@ $$\hat\delta(k,\ell)=-\frac{1}{2\pi f_k}\arg\!\left(\frac{X_2(k,\ell)}{X_1(k,\el
 
 注意此处 $\hat\delta=\tau_{21}=-\tau_{12}$，且需要阵元间距小于最短半波长以防相位卷绕。随后以时频能量 $|X_1 X_2|^p f_k^q$ 为权重在二维 $(\alpha,\delta)$ 平面上累加平滑直方图。
 
-若不同源的相对衰减与时延参数可区分，且各源都有足够占优的时频格，直方图便可聚出对应的峰团，突破“两麦只能定一源”的限制。需要注意，WDO 本身并不自动保证峰团分离（例如两源的混合比始终同为 $2$ 时会叠成同一簇），而且强混响破坏时频稀疏性后，峰团会迅速弥散融合。
+若各源的相对衰减与时延组合可区分，且各自有足够多的占优时频格，直方图可以形成多个峰团。具有相同衰减和时延的两个声源会落入同一簇。强混响也可能让单源占优的格子减少，使峰团变宽或重叠。
 
 > 单对麦克风在低 DRR 或多声源下容易被单个反射假峰带偏。第 4.3 节引入 SRP-PHAT，把所有麦克风对的整条相关响应投射到空间网格上联合投票。
 
@@ -748,6 +756,7 @@ Capon 把峰谷比拉大到 $1.125/0.225=\mathbf{5.0}$（$6.99\ \mathrm{dB}$）�
 子空间类方法把 $M$ 维接收空间正交切分为 $K$ 维**信号子空间**与 $M-K$ 维**噪声子空间**；所需的复内积空间、正交投影与 SVD 预备见[第 0 章 §0.3](00_math-foundations.md#sec-0-3)。
 
 > **本节阅读优先级**
+>
 > - **初读必看**：[§4.6.1](#sec-4-6-1)（MUSIC 与相干多径空间平滑）、紧随其后的 **root-MUSIC** 小节以及 [§4.6.5](#sec-4-6-5)（AIC 与 MDL 源数估计），掌握子空间定位的核心机理与源数前提。
 > - **工程与研究按需选读**：[§4.6.2](#sec-4-6-2)（ESPRIT 与圆阵相位模式）、[§4.6.3](#sec-4-6-3)（宽带相干子空间聚焦）与 [§4.6.4](#sec-4-6-4)（强混响直达路径筛选），首遍通读可先略览，遇到圆阵或强混响问题时再细读推导。
 
@@ -1054,7 +1063,7 @@ $$\begin{aligned}
 
 等号在 $\mathbf Z=\mathbf V^H\mathbf T_j\mathbf U=\mathbf I_M$ 处取到，左乘 $\mathbf V$、右乘 $\mathbf U^H$ 得到最优酉聚焦矩阵 $\mathbf T_j=\mathbf V\mathbf U^H$；注意这里乘积次序是 $\mathbf V\mathbf U^H$ 而非 $\mathbf U\mathbf V^H$。验算 $\mathbf T_j\mathbf T_j^H=\mathbf V\mathbf U^H\mathbf U\mathbf V^H=\mathbf I_M$，白噪声协方差保持单位阵不变。
 
-宽带聚焦还附带**跨频平均去相干**收益：存在固定时延差 $\Delta\tau$ 的直达声与反射声在单频上相干降秩为 $1$，但复相位因子 $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ 随频率旋转。酉聚焦对齐流形后再跨频平均，可消去非对角相干交叉项、恢复二维信号子空间（图 49；四麦双频手算与合成 WAV 核验见 [E04-18](#e04-18)）：
+宽带聚焦后，**跨频平均可以削弱路径之间的相干性**。例如直达声与单条反射在各单频都完全相干，但固定路径时差 $\Delta\tau$ 会使相对相位 $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ 随频率变化。若两条路径的导向矢量线性独立，且所选频点的路径复比例不同，聚焦后的平均可恢复秩 $2$。相干交叉项完全抵消还需要合适的相位和权重，图 49 就选取了抵消的例子（[E04-18](#e04-18)）。
 
 ![图49 相干源的两频导向与酉聚焦](../figures/fig49_coherent_frequency_rank.png)
 
@@ -1063,7 +1072,7 @@ $$\begin{aligned}
 - **图 49(a) 未聚焦状态**：$1\ \mathrm{kHz}$ 单频（蓝柱）、$3\ \mathrm{kHz}$ 单频（橙柱）与未聚焦直接跨频平均（绿柱）均只有一个非零大特征值 $8$，矩阵秩卡死在 $1$；
 - **图 49(b) 酉置换聚焦后**：对 $3\ \mathrm{kHz}$ 通道施加已知酉置换对齐至 $1\ \mathrm{kHz}$ 流形后再跨频平均，恢复出两个等高的非零特征值 $4,4$ 与两个零特征值，重建了二维信号子空间与二维噪声子空间。
 
-若两相干路径零时差使复比例不随频率变化，则仍需结合空间平滑。
+路径复比例若在各频点都相同，平均后仍为秩 $1$。例如频点取 $1$ 与 $3\ \mathrm{kHz}$，两路相对时差为 $0.5\ \mathrm{ms}$ 且幅度比恒定时，相位差跨频恰好转一整圈。可另选频点，或在阵列几何支持时考虑空间平滑。
 
 围绕宽带子空间聚合，还有两条经典演进路线：
 
@@ -1080,7 +1089,7 @@ $$\begin{aligned}
     &\qquad\ldots,\,e^{-\mathrm{j}2\pi\Delta f_j\tau_{M1}(\theta)}\Bigr).
     \end{aligned}$$
 
-    当且仅当候选角 $\theta=\theta_1$ 时，$\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ 精确对齐 $\vec a(f_j,\theta_1)/\sqrt M$，与所有频点噪声子空间 $\mathbf E_n(f_j)$ 正交。
+    当候选角 $\theta=\theta_1$ 时，$\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ 与 $\vec a(f_j,\theta_1)/\sqrt M$ 一致，因此与各频点的噪声子空间 $\mathbf E_n(f_j)$ 正交。
 
     推广到一般 $K\ge 1$ 源：将参考信号子空间 $\mathbf E_s(f_0)\in\mathbb C^{M\times K}$ 搬移至各频点得 $\mathbf U_j(\theta)=\boldsymbol\Phi(\Delta f_j,\theta)\mathbf E_s(f_0)$，横向拼成 $K\times(J-1)(M-K)$ 维正交检验阵 $\mathbf D(\theta)$：
 
@@ -1095,7 +1104,11 @@ $$\begin{aligned}
 
     两边左乘 $\boldsymbol\Phi(\Delta f_j,\theta_k)$ 后，对所有 $j=1,\ldots,J-1$ 同步成立 $\mathbf U_j(\theta_k)\vec v_k=\vec a(f_j,\theta_k)$，继而 $\vec v_k^H\mathbf U_j^H(\theta_k)\mathbf E_n(f_j)=\vec 0^\top$，于是 $\vec v_k^H\mathbf D(\theta_k)=\vec 0^\top$ 使 $\mathbf D(\theta_k)$ 行秩下降、最小奇异值趋零。
 
-    实现上须满足宽阵或方阵条件 $(J-1)(M-K)\ge K$（即 $J\ge 1+\lceil K/(M-K)\rceil$），才能保证非真源方向满行秩 $K$；等价地也可纵向堆叠 $\mathbf D^H(\theta)$，不能把 $\mathbf E_n^H(f_j)\mathbf U_j(\theta)$ 横向拼接。TOPS 省去了初始聚焦角偏置，但仍依赖准确的源数 $K$ 与较高的单频信噪比。
+    $(J-1)(M-K)\ge K$ 是 $\mathbf D(\theta)$ 有可能达到满行秩的维度条件。实际还须检查非真源方向是否退化。
+
+    例如取 $M=2$、$K=1$、$f_0=1\ \mathrm{kHz}$、$f_1=3\ \mathrm{kHz}$、$d=0.1715\ \mathrm m$ 和 $c=343\ \mathrm{m/s}$。真角 $-30^\circ$ 与候选 $+30^\circ$ 的频移相位相差 $2\pi$，两者给出相同的 $\boldsymbol\Phi$，因此 $1\times1$ 的 $\mathbf D(\theta)$ 在两个角都为零。
+
+    实现时可按式(4-25)横向拼接，或纵向堆叠其共轭转置。选频与阵列几何决定这些歧义，实际效果也受源数估计和频点信噪比影响。原论文式 (37)～(38) 另给出用于减轻有限快拍子空间估计误差的投影，其阵元间距要求小于参与处理的最高频率对应的半波长。
 
 <a name="sec-4-6-4"></a>
 
@@ -1120,14 +1133,14 @@ $$\begin{aligned}
 
 3. **双麦盲相干扩散比加权（$\mathrm{CDR}_{\mathrm{nodir}}$）**：由 [Schwarz 与 Kellermann（*IEEE/ACM TASLP* 23(6):1006–1018, 2015, 式(25)）](https://doi.org/10.1109/TASLP.2015.2418571) 提出。物理直觉很巧：三维各向同性扩散混响场的双麦空间相干度仅由阵元间距决定，为已知实函数 $\Gamma_n(f)=\operatorname{sinc}(2fd/c)$（归一化定义 $\sin(\pi x)/(\pi x)$）；而未知方向平面波直达声的相干度恒为单位模复数 $\Gamma_s=e^{\mathrm{j}\phi_s}$。只要用 $|\Gamma_s|^2=1$ 消去未知角度相位 $\phi_s$，就能完全不知道声源方向而直接解出直达混响能量比 $\gamma$。
 
-    具体推导只需三步：设混合观测复相干为 $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$，令 $u=1/\gamma>0$，移项解出 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$。两边取模平方并利用 $\Gamma_n\in\mathbb R$ 展开：
+    先假设相干分量和扩散分量互不相关，且各分量在两支麦克风的功率分别相等。将总互谱和自谱分别写为两分量之和，令 $\gamma$ 为该频点的相干功率与扩散功率之比，得到混合复相干 $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$，令 $u=1/\gamma>0$，移项解出 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$。两边取模平方并利用 $\Gamma_n\in\mathbb R$ 展开：
 
     $$\begin{aligned}
     1&=|\Gamma_x|^2+2u\big(|\Gamma_x|^2-\Gamma_n\operatorname{Re}\{\Gamma_x\}\big)\\
     &\quad+u^2|\Gamma_x-\Gamma_n|^2,
     \end{aligned}$$
 
-    即二次方程 $au^2+2bu+c_0=0$。因 $|\Gamma_x|\le 1$ 保证 $a\ge 0,c_0\le 0$，唯一非负根为 $u=(-b+\sqrt{b^2-ac_0})/a$。取倒数 $\gamma=1/u$ 并对分母有理化，便得到盲方向 CDR 闭式解及可靠性权重 $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$：
+    即二次方程 $au^2+2bu+c_0=0$。当 $\Gamma_x\ne\Gamma_n$ 且 $|\Gamma_x|<1$ 时，$a>0$、$c_0<0$，两根异号，唯一正根为 $u=(-b+\sqrt{b^2-ac_0})/a$。取倒数 $\gamma=1/u$ 并对分母有理化，得到下面的闭式解。有限 CDR 的可靠性权重为 $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$。
 
     $$\begin{aligned}
     a&=|\Gamma_x-\Gamma_n|^2,\\
@@ -1136,7 +1149,11 @@ $$\begin{aligned}
     \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{b+\sqrt{b^2-ac_0}}{1-|\Gamma_x|^2}.
     \end{aligned}\tag{4-27}$$
 
-    带一组有理数验算：设 $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$，观测复相干为 $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$，代入式(4-27)精确还原 $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ 与 $w_{\mathrm{CDR}}=2/3$（完整计算与边界检验见 [E04-23](#e04-23)）。当频率趋近直流 $f\to 0$ 时，$\Gamma_n\to 1$ 与正横平面波相干重合，失去区分度，构成该估计器的低频失效边界。
+    带一组有理数验算：设 $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$，观测复相干为 $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$，代入式(4-27)精确还原 $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ 与 $w_{\mathrm{CDR}}=2/3$（完整计算与边界检验见 [E04-23](#e04-23)）。
+
+    边界直接用混合模型判断。在 $|\Gamma_n|<1$ 下，若 $\Gamma_x=\Gamma_n$，则为纯扩散，CDR 和权重均为 $0$。若 $|\Gamma_x|=1$，则为纯相干，CDR 趋于无穷，权重的极限为 $1$。
+
+    双麦在直流处没有传播相位差，$\Gamma_s=\Gamma_n=1$，任意混合比例都得到相同的相干值。低频时两者也可能太接近，容易受误差影响。教学实现 `cdr_nodir` 用 $\epsilon$ 拒绝 $|\Gamma_n|\ge 1-\epsilon$ 的输入。
 
 <a name="sec-4-6-5"></a>
 
@@ -1303,15 +1320,21 @@ $$\begin{aligned}
 &\qquad+\vec a_g^H\boldsymbol\Sigma_x^{-1}\hat{\mathbf R}_{xx}\boldsymbol\Sigma_x^{-1}\vec a_g=0.
 \end{aligned}$$
 
-代入多快拍样本协方差 $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$，左端第二项化为 $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$。在驻点处分子与分母恰好相等（比值为 $1$），且因 $\boldsymbol\Sigma_x\succ\mathbf 0$ 分子分母恒非负，将 $\gamma_g\ge 0$ 乘上该非负比值即可自然保持 $\gamma_g^{\mathrm{new}}\ge 0$，构成 MacKay 定点更新：
+代入多快拍样本协方差 $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$，左端第二项化为 $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$。在驻点处分子与分母恰好相等（比值为 $1$），分子非负且分母为正。Gerstoft 等在式 (21) 中引入旧方差与新方差之比的平方，得到以下 SBL1 更新：
 
 $$\begin{aligned}
 \gamma_g^{\mathrm{new}}
-&=\gamma_g\,\frac{1}{L}\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2\\
-&\quad\times\bigl(\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g\bigr)^{-1}.
+&=\gamma_g\left[
+\frac{\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2/L}
+     {\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g}
+\right]^{1/2}.
 \end{aligned}$$
 
-当第 $g$ 格点残差功率高于模型预测时比值大于 $1$、$\gamma_g$ 增大，反之则收缩归零；这一更新无需手工调 $\mu$ 且对相干多源具备较强适应力。然而所有离散字典方法（LASSO、L1-SVD、SBL）仍共同面临**网格失配（off-grid mismatch）**：真实声源落在相邻格点之间时，能量会向左右格点分裂并渗出旁瓣，定量复算见 [E04-24](#e04-24)。
+分子度量白化后观测向该格点的投影功率。当前方差为正时，比值大于 $1$ 会使它在这一步增大，介于 $0$ 和 $1$ 之间会使它减小，等于 $1$ 时保持原值。比值为零才会在一步内把方差置零。这一步没有 LASSO 的正则系数 $\mu$。
+
+论文式 (27) 另从选出的 $K$ 个候选方向估计噪声方差，因而该噪声估计步骤需要给定源数。
+
+所有离散字典方法（LASSO、L1-SVD、SBL）仍共同面临**网格失配（off-grid mismatch）**：真实声源落在相邻格点之间时，能量会向左右格点分裂并渗出旁瓣，定量复算见 [E04-24](#e04-24)。
 
 #### 无网格连续参数方法：FRIDA 与原子范数最小化（ANM） [★★★ 进阶按需]
 
@@ -1542,7 +1565,7 @@ $$\begin{aligned}
 
 **二、宽带双通道的 Knapp–Carter CRLB**。承接 §4.2 导出的双通道平稳高斯宽带随机源模型与 Whittle 对数似然 $\ell(\tau)=\mathrm{const}+2T\int_0^B\Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$：对 $\tau$ 求二次导会把指数因子中的 $\mathrm{j}2\pi f$ 拉出两次，得到 $(\mathrm{j}2\pi f)^2=-4\pi^2 f^2$。
 
-在真值 $\tau=\tau_0$ 处取负期望，并代入 $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$（恰好与 $\Phi_{\mathrm{ML}}(f)$ 分母中的 $|G_{12}(f)|$ 约去），整理得到宽带 Fisher 信息：
+继续采用 Whittle 的渐近频域模型，在真值 $\tau=\tau_0$ 处有 $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$。有限窗的互谱估计可以有偏。例如两通道共用单位功率白信号且相差一个采样点时，长度 $N$ 的矩形窗只有 $N-1$ 对同源样本，归一化互谱的期望等于总体值乘以 $(N-1)/N$。在渐近似然上取负二阶导的期望并约去 $\Phi_{\mathrm{ML}}(f)$ 分母中的 $|G_{12}(f)|$，得到宽带 Fisher 信息：
 
 $$\begin{aligned}
 \mathcal I(\tau_0)
@@ -1954,7 +1977,7 @@ $M=8>2\kappa r+2$ 时误差不足万分之二度；减为 $M=4$ 时 $\ell=-3$ �
 
 在 §4.6.4 的双麦盲相干扩散比模型下（文献见 [Schwarz 与 Kellermann, *IEEE/ACM TASLP*, 2015, 式(25)](https://doi.org/10.1109/TASLP.2015.2418571)）：由 $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$ 出发引入 $u=1/\gamma$ 并利用 $|\Gamma_s|^2=1$ 推导式(4-27)；随后在已知实扩散相干 $\Gamma_n=1/2$、直达相干 $\Gamma_s=\mathrm{j}$（真值 $\gamma=2$）上全有理数手算核验，并检验纯混响、高相干（$\Gamma_x=0.999\mathrm{j}$）与直流极限（$\Gamma_n=1$）三条边界。
 
-**参考答案**：移项得 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$，两边取模平方并利用 $\Gamma_n\in\mathbb R$ 整理为二次方程 $au^2+2bu+c_0=0$（系数见式 4-27）。因 $|\Gamma_x|\le 1$ 保证 $a\ge 0,c_0\le 0$，判别式 $b^2-ac_0\ge b^2\ge 0$ 恒非负，唯一非负根为 $u=(-b+\sqrt{b^2-ac_0})/a$；对 $\gamma=1/u$ 做分母有理化便得到式(4-27)。
+**参考答案**：移项得 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$，两边取模平方并利用 $\Gamma_n\in\mathbb R$ 整理为二次方程 $au^2+2bu+c_0=0$（系数见式 4-27）。在 $\Gamma_x\ne\Gamma_n$ 且 $|\Gamma_x|<1$ 时，$a>0$、$c_0<0$，判别式 $b^2-ac_0>b^2$，唯一正根为 $u=(-b+\sqrt{b^2-ac_0})/a$。取倒数并将分母有理化，得到式(4-27)。
 
 代入 $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$：观测复相干 $\Gamma_x=(2\mathrm{j}+1/2)/3=\frac{1}{6}+\frac{2}{3}\mathrm{j}$，故 $|\Gamma_x|^2=17/36$、$\Gamma_x-\Gamma_n=-\frac{1}{3}+\frac{2}{3}\mathrm{j}$，算得
 
@@ -1964,7 +1987,11 @@ a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
 \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{14+24}{19}=\mathbf{2},
 \end{aligned}$$
 
-对应可靠性权重 $w_{\mathrm{CDR}}=2/3$。三条边界核验：① 纯混响 $\Gamma_x=\Gamma_n=1/2$ 时 $a=b=0$，输出 $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$；② 强直达 $\Gamma_x=0.999\mathrm{j}$ 时输出 $\widehat{\mathrm{CDR}}\approx 999.125$（$w_{\mathrm{CDR}}\to 1$）；③ 直流极限 $f\to 0$ 时 $\Gamma_n=\operatorname{sinc}(2fd/c)\to 1$ 与正横平面波相干重合，失去可辨识性，`cdr_nodir` 对 $|\Gamma_n|\ge 1$ 明确报错拒绝。
+对应可靠性权重 $w_{\mathrm{CDR}}=2/3$。再检查三个边界。
+
+1. 纯混响 $\Gamma_x=\Gamma_n=1/2$ 时 $a=b=0,c_0=-3/4$，方程没有有限 $u$，由混合模型得到 $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$。
+2. 强直达 $\Gamma_x=0.999\mathrm{j}$ 时输出 $\widehat{\mathrm{CDR}}\approx 999.125$；若升到 $|\Gamma_x|=1$ 且 $|\Gamma_n|<1$，则为纯相干，CDR 趋于无穷，权重趋于 $1$。
+3. 直流处 $\Gamma_n=\Gamma_s=1$，不论入射方向均无法识别混合比例。`cdr_nodir` 对 $|\Gamma_n|\ge 1-\epsilon$ 报错。
 
 <a id="e04-24"></a>
 

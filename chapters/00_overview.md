@@ -2,15 +2,13 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/00_overview.md)
 
-欢迎阅读本教程。本书带你从零开始理解“声音如何到达多只麦克风”，一步步掌握声源定位、波束形成、回声消除、去混响、语音分离与声源追踪的原理，并把算法放回真实硬件的时钟、延迟与功耗预算中完成工程落地。无论你是刚入门的零基础读者、从事音频前端研发的工程师，还是需要复现基线的研究人员，都能在这里找到清晰的手算推导、可运行代码与可试听对比。
+两支麦克风听到同一声响时，哪支先收到？知道到达时间差后，既可以估计声源方向，也可以把两个信号对齐再相加。本书从这个实验出发，逐步讲到同时讲话、扬声器回声、房间混响，以及硬件的时钟、延迟和功耗约束。
 
-**快速切入指南**：
+- **第一次接触**。打开[在线四麦实验室](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html)或下载包里的[离线实验页](../assets/readme/lab/array-lab.html)，切换对准方向，比较右侧短音的变化。想自己复算时，再做[入门前哨的两麦实验](00a_quickstart.md)。[关卡 1A](00_math-foundations.md#sec-0-1)讲向量、分贝和方差，读完可进入[第 1 章](01_problem-definition.md)。
+- **按任务查方法**。用下方的输入与输出对照表选出任务，再进入[定位](04_doa-estimation.md)、[波束形成](05_beamforming.md)、[回声消除](06_aec.md)、[去混响](07_wpe-dereverberation.md)、[分离](08_speech-separation.md)或[追踪](09_source-tracking.md)。
+- **部署与排错**。从[第 10 章的链路和延迟](10_engineering-practice.md#sec-10-1)开始，接着用[第 11 章](11_selection-guide.md)订验收条件，或直接打开[附录 B 排查表](17_appendix-guide.md#sec-17-4)。
 
-- **零基础系统起步**：先看下方[生活场景与试听演示](#demo-listening)，再花 15 分钟走完[入门前哨（`00a`）](00a_quickstart.md)的零安装浏览器实验与两麦起手代码，接着按[第 0 章关卡 1A（§0.1）](00_math-foundations.md#sec-0-1)补齐实向量、分贝与初等方差，直接进入[第 1 章](01_problem-definition.md)。
-- **按算法任务查阅**：直达[第 4 章定位](04_doa-estimation.md)、[第 5 章波束形成](05_beamforming.md)、[第 6 章回声消除](06_aec.md)、[第 7 章去混响](07_wpe-dereverberation.md)、[第 8 章语音分离](08_speech-separation.md)或[第 9 章声源追踪](09_source-tracking.md)。
-- **硬件部署与排错**：直达[第 10 章工程实践](10_engineering-practice.md)、[第 11 章选型指南](11_selection-guide.md)与[附录 B 故障排查表](17_appendix-guide.md#sec-17-4)；每篇顶部均提供快捷导航。
-
-**零基础数学安心提示**：本书只默认普通本科的高等数学、实线性代数与初等概率基础，不预设复变函数、Z 变换、复矩阵求导或统计滤波背景。核心主线所需的**关卡 1A → 关卡 1B → 关卡 2**已按严格线性顺序编排在[第 0 章](00_math-foundations.md)（零前向跳跃），而面向扩展专题的**关卡 3**高阶工具独立收录在[附录 C：进阶数学工具箱](18_appendix-advanced-math.md)，初学首遍直接跳过、用时再查即可。
+[第 0 章](00_math-foundations.md)按关卡 1A、1B、2 依次补齐本科阶段的实向量、时频分析和统计矩阵工具。阅读主线只需基础微积分、实线性代数与初等概率。遇到专题中的三维旋转、球谐函数等工具，再按页内指引打开[附录 C 的关卡 3](18_appendix-advanced-math.md)。
 
 ---
 
@@ -47,7 +45,7 @@
 
 ## 2. 21 个文件一览
 
-全书包含 **21 篇文档**（导读、入门前哨、第 0～15 章正文与附录 A、B、C）、**360 道纯 NumPy 可运行练习**、**283 段试听音频**、**126 张编号插图**（外加附录 B 房间仿真补充图 1 张）及 **7 篇[源码研究手册](../codes/chapters/ch00/research/README.md)**（含新增[数值核验陷阱与前沿专题手册](../codes/chapters/ch00/research/06_frontier_and_verification.md)）。下表按学习顺序列出全部 21 篇文档与建议学习单元：
+全书包含 **21 篇文档**（导读、入门前哨、第 0～15 章正文与附录 A、B、C）、**360 道纯 NumPy 可运行练习**、**283 段试听音频**、**126 张编号插图**（外加附录 B 房间仿真补充图 1 张）及 **7 个[源码研究页](../codes/chapters/ch00/research/README.md)**（1 个入口和 6 篇专题指南，其中一篇是[数值核验陷阱与前沿专题](../codes/chapters/ch00/research/06_frontier_and_verification.md)）。下表按学习顺序列出全部 21 篇文档与建议学习单元：
 
 | 编号 | 文件 | 配图 | 难度 | 建议学习单元 |
 |---|---|---|---|---|
@@ -81,7 +79,7 @@
 
 ### [00a · 入门前哨：15 分钟动手上手与学习路线指南](00a_quickstart.md)
 
-本篇专为零基础读者与刚切入音频前端的工程师设计，在翻开公式之前先花 15 分钟获得完整手感：先通过零安装浏览器四麦实验室听懂方向选择与低频物理边界，再在 5 分钟内搭好本地纯 NumPy 环境并运行两麦 GCC-PHAT 定位与延时求和降噪脚本，最后按时间预算选定三条定制路线并收好一页式音频试听安全与命令速查表。
+先在浏览器里比较四麦对准方向时的声音变化，再在已有 Python 环境下运行两麦实验。代码会分别打印估计时差、方位角与对齐后的信噪比增益。最后按学习目的选择后续路线，第一次配环境时可用本篇的命令和排错表。
 
 ### [00 · 全书数学基础与信号分析预备](00_math-foundations.md)
 
@@ -179,7 +177,7 @@
 1. 先听本页图 29 和首页实录，花 15 分钟走完[入门前哨（`00a`）](00a_quickstart.md)的两麦实验，再按**关卡 1A（[§0.1](00_math-foundations.md#sec-0-1)）→ 第 1 章**起步，完成 [E01-01](01_problem-definition.md#e01-01) 与 [E01-02](01_problem-definition.md#e01-02)，算清噪声相关性与信噪比的区别。
 2. 跨过**关卡 1B（[§0.2](00_math-foundations.md#sec-0-2)）**精读第 2 章与第 3 章几何对比表；第一遍先看图 2～10 建立几何直觉，再回头细推公式。
 3. 跨过**关卡 2（[§0.3～§0.5](00_math-foundations.md#sec-0-3)）**按需通读第 4～9 章基础小节：定位看 [§4.2～§4.3](04_doa-estimation.md#sec-4-2)（完成 [E04-01](04_doa-estimation.md#e04-01)、[E04-07](04_doa-estimation.md#e04-07)），波束看 [§5.1～§5.4](05_beamforming.md#sec-5-1)（完成 [E05-04](05_beamforming.md#e05-04)），AEC 沿第 6 章核心主干轨通读，去混响、分离与追踪先读各章前两节。
-4. 读完 [§10.1](10_engineering-practice.md#sec-10-1)、[§10.4](10_engineering-practice.md#sec-10-4) 与第 11 章，运行本页第 8 节的三条快速命令核对输出，并选做[附录 B §17.6](17_appendix-guide.md#sec-17-6)入门综合题。
+4. 读完 [§10.1](10_engineering-practice.md#sec-10-1)、[§10.4](10_engineering-practice.md#sec-10-4) 与第 11 章，配置环境后运行本页第 8 节的两条核验命令核对输出，并选做[附录 B §17.6](17_appendix-guide.md#sec-17-6)入门综合题。
 
 ### 路径 B：工程实现（形成可验证的前端方案）
 
@@ -191,7 +189,7 @@
 
 1. 围绕目标方向补齐**关卡 2（第 0 章）与关卡 3（[附录 C](18_appendix-advanced-math.md)）**数学底座：定位方向结合第 3 章几何界、第 4 章子空间与宽带聚焦；波束与去混响方向结合第 5～7 章约束优化与在线递推；分离与追踪方向结合第 8～9 章及第 15 章日志与多模态融合。
 2. 开展神经网络改进前，先固定一套可精确复算的解析信号处理基线，并按 [§10.5～§10.6](10_engineering-practice.md#sec-10-5) 锁定数据集划分、通道配置与打分协议（如 [CHiME-8 Task 1](https://www.chimechallenge.org/challenges/chime8/task1/)、[LibriCSS](https://github.com/chenzhuo1011/libri_css) 与 [STARSS23](https://zenodo.org/records/7880637)）。
-3. 借助[附录 B §17.2～§17.3](17_appendix-guide.md#sec-17-2)检索核心文献与前沿综述，对照 7 篇[源码研究手册](../codes/chapters/ch00/research/README.md)（含[第 0 章与第 12～15 章前沿专题核验手册](../codes/chapters/ch00/research/06_frontier_and_verification.md)）核对第三方上游实现差异。
+3. 借助[附录 B §17.2～§17.3](17_appendix-guide.md#sec-17-2)检索核心文献与前沿综述，对照 6 篇[源码研究专题指南](../codes/chapters/ch00/research/README.md)（含[第 0 章与第 12～15 章前沿专题核验手册](../codes/chapters/ch00/research/06_frontier_and_verification.md)）核对第三方上游实现差异。
 
 ---
 
@@ -215,7 +213,7 @@
 | 第 9 章 `09_source-tracking.md` | 图21、图39、图56、图72、图104～105、图125（7 张，另引图22） | 粒子滤波与 PHD、移动声源双麦追踪实算、纯方位可观测性、轨迹生命周期与双时钟；KF 与 PF（图104）、多目标关联（图105）、EKF/UKF 与 IMM 混合（图125） |
 | 第 10 章 `10_engineering-practice.md` | 图22、图24、图35、图40、图57～58、图73、图106～107（9 张） | 前端权威总框图（图22）、并行延迟甘特图（图24）、时钟频偏、分块 AGC、噪声失配与坏麦降维重构；概念图：无锁管线与 DMA 双缓冲（图106）、时钟拓扑与定点范围（图107） |
 | 第 11 章 `11_selection-guide.md` | 图41～42、图59、图74、图108（5 张） | 帕累托与切比雪夫选型前沿、FIR 阶数权衡（图42）、跨场景鲁棒评分（图59）与多维证据核对（图74）；概念图：前端架构选型决策树（图108） |
-| 第 12 章（扩展专题Ⅰ） `12_acoustic-imaging.md` | 图62～64、图75、图109～110（6 张） | 点扩散函数扫描图、反卷积检验、声学计量校准与完整互谱拟合准则（图75）；概念图：声学相机反卷积流程（图109）、DAMAS 与 CLEAN-SC 对比（图110） |
+| 第 12 章（扩展专题Ⅰ） `12_acoustic-imaging.md` | 图62～64、图75、图109～110（6 张） | 点扩散函数扫描图、反卷积检验、声学计量校准与完整互谱拟合准则（图75）；概念图：声学相机反卷积流程（图109）、扫描域 NNLS 与 CLEAN-SC 相干剥离（图110） |
 | 第 13 章（扩展专题Ⅱ） `13_distributed-enhancement.md` | 图65～67、图111～112（5 张） | 节点压缩广播对比、分布式交替迭代轨迹、时钟补偿与丢包回退；概念图：WASN 与 DANSE 广播拓扑（图111）、三时钟时间轴与丢包回退（图112） |
 | 第 14 章（扩展专题Ⅲ） `14_spatial-wearable-arrays.md` | 图76～79、图113～114（6 张） | FOA 声强扩散度、BSM-LS 与 MagLS、跨模态抗风融合、通透梳状滤波；概念图：穿戴声学解剖与跨模态路径（图113）、通透漏声双路径模型（图114） |
 | 第 15 章（扩展专题Ⅳ） `15_target-extraction-diarization.md` | 图80～83、图115、图126（6 张） | 条件调制与沉默保护、近场距离气泡、TS-VAD 日志闭环与视听异步对齐；多说话人架构对比（图115）、近场曲率与距离气泡几何（图126） |
@@ -246,10 +244,9 @@
 
 ## 8. 动手复现
 
-仓库为全部章节提供了纯 NumPy 教学代码与可复算实验。首次接触本地运行可先跟着[入门前哨（`00a`）](00a_quickstart.md)完成 两麦起手实验；若已熟悉命令行，在仓库根目录只需三条命令即可完成环境配置、第 0 章数学练习复算与主线声学基线核验（Windows 环境将 `.venv/bin/python` 换为 `.venv\Scripts\python`）：
+先按[入门前哨的环境配置](00a_quickstart.md)建立虚拟环境。macOS 和 Linux 用户先核对 `python3 --version`，若低于 3.12，创建虚拟环境时用已安装的新版解释器。Windows 用户按入门前哨的 PowerShell 命令创建环境。配置完成后，从仓库根目录执行下面两条命令，核验第 0 章练习和第 2～5 章基线。Windows PowerShell 下将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`。
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python codes/chapters/ch00/cross_chapter/ch02_05_baselines.py
 ```
@@ -269,7 +266,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | 分章专题合成音频 | 30 套、170 段 WAV | 按章独立存放，覆盖双耳线索、扫频辨识、空间混叠、导数波束、APA、GSS、坏麦重构与四大扩展专题 |
 | [DEMAND 真实环境录音](../codes/chapters/ch02/real_audio/MANIFEST.json) | 4 段 WAV | 公开数据集 [DEMAND v1.0](https://zenodo.org/records/1227121) 河流场景 16 麦 10 秒同步摘录及单麦、双麦、16 麦平均对比 |
 
-需要进一步对照工业级开源代码、版本锁表与许可证边界的读者，可查阅[算法覆盖表](../codes/chapters/ch00/COVERAGE.md)、[第三方记录](../codes/chapters/ch00/THIRD_PARTY.md)及 7 篇[源码研究手册](../codes/chapters/ch00/research/README.md)（其中[第 6 篇](../codes/chapters/ch00/research/06_frontier_and_verification.md)专门汇总第 0 章数值核验陷阱与第 12～15 章扩展专题的上游接口契约与验证实录）。
+需要进一步对照工业级开源代码、版本锁表与许可证边界的读者，可查阅[算法覆盖表](../codes/chapters/ch00/COVERAGE.md)、[第三方记录](../codes/chapters/ch00/THIRD_PARTY.md)及 6 篇[源码研究专题指南](../codes/chapters/ch00/research/README.md)（其中[第 6 篇](../codes/chapters/ch00/research/06_frontier_and_verification.md)专门汇总第 0 章数值核验陷阱与第 12～15 章扩展专题的上游接口契约与验证实录）。
 
 ---
 
@@ -289,7 +286,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 **想马上跑实验怎么开始？**
 
-可以先跑[入门前哨（`00a`）](00a_quickstart.md)里的 两麦起手脚本，或直接运行本页第 8 节的三条快速命令确认本地环境正常，再翻到感兴趣章节的练习区逐题运行；全书插图复现与房间仿真环境说明见[附录 B §17.7](17_appendix-guide.md#sec-17-7)。
+可以先跑[入门前哨（`00a`）](00a_quickstart.md)里的 两麦起手脚本，或配置环境后运行本页第 8 节的两条核验命令确认本地环境正常，再翻到感兴趣章节的练习区逐题运行；全书插图复现与房间仿真环境说明见[附录 B §17.7](17_appendix-guide.md#sec-17-7)。
 
 **不同实验的指标数字能直接比高低吗？**
 
@@ -303,7 +300,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - [ ] 完成第 0 章关卡 1A（[§0.1](00_math-foundations.md#sec-0-1)）与第 1 章，动手复算 [E01-01](01_problem-definition.md#e01-01) 和 [E01-02](01_problem-definition.md#e01-02)。
 - [ ] 完成关卡 1B（[§0.2](00_math-foundations.md#sec-0-2)）并精读第 2～3 章，对照图 7 与图 93 掌握波束方向图与空间混叠的读法。
 - [ ] 线性学完关卡 2（[§0.3～§0.5](00_math-foundations.md#sec-0-3)），按第 2 节的学习单元推进第 4～9 章，每类算法先手算小算例再跑代码印证。
-- [ ] 运行第 8 节的三条快速命令，并对照第 6 节插图地图浏览 `figures/` 下的 126 张编号插图。
+- [ ] 配置环境后运行第 8 节的两条核验命令，并对照第 6 节插图地图浏览 `figures/` 下的 126 张编号插图。
 - [ ] 读完第 10～11 章并对照[附录 B §17.4](17_appendix-guide.md#sec-17-4)演练排错，试着为自己的场景起草延迟与标定预算表。
 - [ ] 按需配合[附录 C](18_appendix-advanced-math.md)选读第 12～15 章四篇扩展专题，或挑战[附录 B §17.6](17_appendix-guide.md#sec-17-6)的跨章综合实战题。
 

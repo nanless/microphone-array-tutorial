@@ -45,6 +45,13 @@ class WPENumericalBoundaries(unittest.TestCase):
             offline_wpe(x,taps=1,delay=1,iterations=1,diagonal_loading=1e308)
         np.testing.assert_array_equal(x,saved)
 
+    def test_huge_loading_accepts_insignificant_imaginary_rhs_component(self):
+        spectrum = np.array([[1., 1. + 1e-100j]])
+        # The real prediction differs from zero by about 1e-308, and its
+        # imaginary part is below float64 range. The residual rounds to input.
+        result = offline_wpe(spectrum, taps=1, delay=1, iterations=1, diagonal_loading=1e308)
+        np.testing.assert_array_equal(result, spectrum)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -31,7 +31,7 @@ from scripts.build_markdown_helpers import (
     validate_url_schemes,
 )
 from scripts.chapter_identity import LEGACY_HTML_ROUTES, canonical_source, inject_exercise_aliases
-from scripts.heading_aliases import has_historical_sequential_aliases, historical_aliases
+from scripts.heading_aliases import has_historical_sequential_aliases, site_heading_aliases
 
 SRC_EN = ROOT / "chapters_en"
 SRC_ZH = ROOT / "chapters"
@@ -94,15 +94,15 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="{home_href}">🏠 Home</a> &nbsp;/&nbsp; {crumb}</span><a class="lang-switch" href="{zh_url}" data-lang-peer="{zh_peer}" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="{home_href}">🏠 Home</a> &nbsp;/&nbsp; {crumb}</span><a class="lang-switch" tabindex="0" href="{zh_url}" data-lang-peer="{zh_peer}" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents">{sidebar}</nav>
 <main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">Offline mode: displaying raw TeX formulas; prose and audio remain unaffected.</div>
 <details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page">{toc}</nav></details>
 {body}{pn}
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>{site_navigation_script}</script>
 </body></html>
 """
 
@@ -287,6 +287,8 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
     records = build_site.heading_records(build_site.parse_headings(md_text))
     zh_aliases = paired_zh_heading_aliases(source_path)
     html = render_markdown(md_text)
+    if not is_research:
+        html = build_site.anchor_numbered_equations(html)
     validate_url_schemes(html)
     counter = [0]
     research_slugs: Counter[str] = Counter()
@@ -300,12 +302,12 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
         alias_ids: list[str] = []
         if primary != legacy and not has_historical_sequential_aliases(source_path.name):
             alias_ids.append(legacy)
-        for old in historical_aliases(source_path.name, primary):
+        for old in site_heading_aliases(source_path.name, primary):
             if old != primary:
                 alias_ids.append(old)
         if idx < len(zh_aliases):
             zh_primary = zh_aliases[idx][0]
-            for old in historical_aliases(source_path.name, zh_primary):
+            for old in site_heading_aliases(source_path.name, zh_primary):
                 if old != primary:
                     alias_ids.append(old)
             for zh_id in zh_aliases[idx]:
@@ -341,12 +343,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
             r'<a id="\1" class="source-reproduction-anchor"></a>',
             html,
         )
-    html = re.sub(
-        r"<table([^>]*)>(.*?)</table>",
-        r'<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table\1>\2</table></div>',
-        html,
-        flags=re.S,
-    )
+    html = build_site.wrap_scrollable_tables(html, english=True)
     html = rewrite_site_links_en(html, source_path)
 
     def nav_text(m):
@@ -379,7 +376,7 @@ def render_en(md_text: str, source_path: Path) -> tuple[str, int]:
     html = map_table_cell_text(
         html, lambda text: re.sub(r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text)
     )
-    return html, counter[0]
+    return build_site.link_numbered_figures(html, "View full-size figure"), counter[0]
 
 
 def sidebar_en(current: str | None, heads) -> str:
@@ -432,7 +429,7 @@ def with_course_landing_en(page: str) -> str:
         .replace('<body id="top">', '<body id="top" class="course-page">', 1)
         .replace('href="#main-content">Skip to main content', 'href="#course-title">Skip to course content', 1)
         .replace(
-            '<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Course Overview</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>\n',
+            '<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Course Overview</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>\n',
             "",
             1,
         )
@@ -446,7 +443,7 @@ def with_course_landing_en(page: str) -> str:
 def main() -> None:
     names = [f for f, _ in CHAPTERS_EN]
     expected = expected_html_set_en()
-    pages_zh_base = "https://nanless.github.io/microphone-array-tutorial/site/"
+    pages_zh_base = build_site.PUBLISHED_PAGES_BASE + "site/"
     with tempfile.TemporaryDirectory(prefix=".site-en-build-", dir=ROOT) as tmp:
         temp_out = Path(tmp)
         build_digest = source_digest_en()
@@ -466,6 +463,7 @@ def main() -> None:
             zh_peer="../site/index.html",
             source_digest=build_digest,
             inline_layout_script=inline_layout_script,
+            site_navigation_script=build_site.paired_navigation_script(home_html, home_heads, SRC_ZH / HOME_FNAME, overview=True),
             sidebar=sidebar_en(None, home_heads),
             toc=toc,
             body=home_html,
@@ -479,6 +477,7 @@ def main() -> None:
             html_name = fname.replace(".md", ".html")
             body, n = render_en(md, SRC_EN / fname)
             assert n == len(heads), f"{fname}: anchors {n} vs headings {len(heads)}"
+            navigation = build_site.paired_navigation_script(body, heads, SRC_ZH / fname, equations=True)
             body, heads = build_site.promote_content_headings(body, heads)
             toc, _ = build_site.sub_list(html_name, heads, include_level1=True)
             prev = (
@@ -502,6 +501,7 @@ def main() -> None:
                     zh_peer="../site/" + html_name,
                     source_digest=build_digest,
                     inline_layout_script=inline_layout_script,
+                    site_navigation_script=navigation,
                     sidebar=sidebar_en(fname, heads),
                     toc=toc,
                     body=body,
@@ -512,7 +512,8 @@ def main() -> None:
 
         for old, current in LEGACY_HTML_ROUTES.items():
             legacy = (temp_out / current).read_text(encoding="utf-8")
-            legacy = legacy.replace("<head>", f'<head>\n<link rel="canonical" href="{current}">', 1)
+            canonical_url = build_site.PUBLISHED_PAGES_BASE + "site_en/" + current
+            legacy = legacy.replace("<head>", f'<head>\n<link rel="canonical" href="{canonical_url}">', 1)
             (temp_out / old).write_text(legacy, encoding="utf-8")
 
         (temp_out / "research").mkdir()
@@ -534,6 +535,7 @@ def main() -> None:
                     source_digest=build_digest,
                     sidebar=research_sidebar_en(fname, heads),
                     inline_layout_script=inline_layout_script,
+                    site_navigation_script=build_site.paired_navigation_script(body, heads, RESEARCH_ZH / fname),
                     toc=build_site.sub_list(html_name, heads)[0],
                     body=body,
                     pn="",
@@ -553,6 +555,8 @@ def main() -> None:
             for path in (OUT_EN / "research").glob("*.html")
             if "research/" + path.name not in expected
         ]
+        if source_digest_en() != build_digest:
+            raise SystemExit("English site inputs changed during the build. The existing site was kept. Re-run the build.")
         build_site.publish_files(
             [(temp_out / name, OUT_EN / name) for name in sorted(expected)],
             stale,

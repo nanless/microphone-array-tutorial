@@ -1,25 +1,22 @@
 <!DOCTYPE html><html lang="en"><head>
-<link rel="canonical" href="14_spatial-wearable-arrays.html"><meta charset="utf-8">
+<link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site_en/14_spatial-wearable-arrays.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 14 · Spatial Sound Fields & Wearable Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -32,6 +29,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -74,7 +74,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -94,7 +94,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -224,6 +224,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -241,6 +242,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -310,8 +313,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 14 · Spatial Sound Fields & Wearable Arrays</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/14_spatial-wearable-arrays.html" data-lang-peer="../site/14_spatial-wearable-arrays.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 14 · Spatial Sound Fields & Wearable Arrays</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/14_spatial-wearable-arrays.html" data-lang-peer="../site/14_spatial-wearable-arrays.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -470,7 +473,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>First, <strong>the desired output is no longer a directionally flattened mono waveform, but a 3D sound field or binaural ear-canal signal preserving externalized envelopment</strong>. Whether encoding First-Order Ambisonics (FOA) from a compact four-capsule tetrahedron or synthesizing eardrum pressures from microphones on eyeglass frames, spatial filtering must preserve Interaural Time Differences (ITDs), Interaural Level Differences (ILDs), and diffuse ambience. When the wearer rotates their head, virtual sound images must counter-rotate smoothly so sources stay world-locked.</p>
 <p>Second, <strong>wearable form factors impose drastically different physical constraints and interference mechanisms</strong>. A TWS earbud shell typically spans under $2\ \mathrm{cm}$—far smaller than low- and mid-frequency acoustic wavelengths. Strong head and pinna scattering invalidates free-field plane-wave steering vectors, while millimeter-scale turbulent wind buffeting outdoors readily swamps exposed air-conduction microphones.</p>
 <p>At the same time, enabling active Hear-Through (Transparency Mode) exposes a severe delay bottleneck: even $2\ \mathrm{ms}$ of end-to-end processing latency causes electro-acoustic playback to interfere with passive leakage past the eartip, carving comb notches across the speech band. To overcome exposed air-mic limits, modern hearables pair outer microphones with occluded in-ear or bone-conduction sensors via cross-modal statistical fusion.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Application Form Factor / Typical Sensor Suite)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Application Form Factor</th>
@@ -509,7 +512,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Despite diverse form factors, all four systems share the same pressure–velocity wave equations, aperture-constrained spatial matching, and multi-sensor statistical fusion. This chapter moves step by step from 3D spherical harmonic capture and parametric intensity coding, through wearable binaural matching and interaural coherence preservation, to wind-robust cross-modal own-voice fusion and Hear-Through comb filtering.</p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-967e6129cb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-efac40a190">Core Terminology and Prerequisite Roadmap</h3>
 <p>Core abbreviations appearing throughout this chapter are collected below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Abbreviation / Full Term)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Abbreviation</th>
@@ -565,7 +568,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-2">14.2 First-Order Ambisonics (FOA) and Tetrahedral Array Encoding</h2>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c0691523c7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-722ccc1d85">Spherical Angles, First-Order Real Spherical Harmonics, and SN3D / ACN Conventions</h3>
 <p>Before modeling 3D spatial sound capture, align the three coordinate conventions encountered across this book (visualized geometrically in <a href="00_math-foundations.html#sec-0-1">Chapter 0, §0.1, Fig. 88</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Coordinate Convention / Right-Handed Axes)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Coordinate Convention</th>
@@ -596,7 +599,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>Wrapping this front-aligned listener-local azimuth $\theta$ into $(-180^\circ, 180^\circ]$, the unit direction vector <strong>pointing from the array center toward a far-field source</strong> is:</p>
-<p>$$\vec n_{\mathrm{src}}(\theta,\phi)
+<p id="eq-14-1" class="equation-anchor">$$\vec n_{\mathrm{src}}(\theta,\phi)
 =\begin{bmatrix}n_x\\n_y\\n_z\end{bmatrix}
 =\begin{bmatrix}
 \cos\phi\cos\theta\\
@@ -617,7 +620,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>dividing by $\sqrt{4\pi}$ gives $Y_{1,m}^{\mathrm{ortho}}$ with peak $\sqrt{3/(4\pi)}$ and sphere integral $1$.</li>
 </ul>
 <p>At $l = 0$, $Y_{0,0}^{\mathrm{N3D}} = Y_{0,0}^{\mathrm{SN3D}} = 1$ while $Y_{0,0}^{\mathrm{ortho}} = 1/\sqrt{4\pi}$. For a plane wave of origin pressure phasor $p \in \mathbb{C}$ arriving from $\vec n_{\mathrm{src}}(\theta,\phi)$, ideal first-order B-format in Cartesian <code>WXYZ</code> order and standard <code>ACN</code> order is:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-2" class="equation-anchor">$$\begin{aligned}
 \vec b_{\mathrm{WXYZ}}
 &=\begin{bmatrix}W & X & Y & Z\end{bmatrix}^\top\\
 &=p\begin{bmatrix}1 & n_x & n_y & n_z\end{bmatrix}^\top,\\
@@ -668,7 +671,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f33e6fa63b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-76c43ebee9">Exact A-Format to B-Format Encoding Matrix for a Regular Tetrahedron</h3>
 <p>Because four physical dipole capsules cannot occupy one mathematical point simultaneously, the classic compact 3D capture geometry is the <strong>Regular Tetrahedral Microphone Array</strong>. Selecting four non-adjacent vertices of a unit cube inscribes a regular tetrahedron on the sphere.</p>
 <p>Ordering the four capsule look-direction unit vectors conventionally as Front-Left-Up (<code>FLU</code>), Front-Right-Down (<code>FRD</code>), Back-Left-Down (<code>BLD</code>), and Back-Right-Up (<code>BRU</code>)—collectively raw <strong>A-format</strong>—produces the direction matrix $\mathbf U \in \mathbb{R}^{4 \times 3}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-3" class="equation-anchor">$$\begin{aligned}
 \mathbf U
 &=\bigl[\vec u_1,\vec u_2,\vec u_3,\vec u_4\bigr]^\top\\
 &=\frac{1}{\sqrt{3}}\begin{bmatrix}
@@ -680,7 +683,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 \end{aligned}\tag{14-3}$$</p>
 <p>Two quick inner products confirm exact tetrahedral isotropy: every column has two $+1$s and two $-1$s, so $\vec 1_4^\top \mathbf U = \vec 0^\top$; distinct columns multiply entry-wise to two $+1$s and two $-1$s (orthogonal), while each column's squared norm is $4/3$, yielding $\mathbf U^\top \mathbf U = \frac{4}{3}\mathbf I_3$.</p>
 <p>Under the low-frequency coincident-capsule model, let capsule $q \in \{1..4\}$ have first-order cardioid directivity parameter $\alpha \in (0, 1)$ (standard cardioid $\alpha = 1/2$). Its response to a plane wave from $\vec n_{\mathrm{src}}$ with origin pressure $p$ sums omnidirectional $(1 - \alpha)p$ and directional $\alpha(\vec u_q^\top\vec n_{\mathrm{src}})p$:</p>
-<p>$$\vec a
+<p id="eq-14-4" class="equation-anchor">$$\vec a
 =(1-\alpha)p\vec 1_4+\alpha p\mathbf U\vec n_{\mathrm{src}}.
 \tag{14-4}$$</p>
 <p>We recover $W = p$ and $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ in two explicit steps using our orthogonality identities:</p>
@@ -689,7 +692,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 <li><strong>Extract $[X, Y, Z]^\top$</strong>: Left-multiply $\vec a$ by $\mathbf U^\top$. Because $\mathbf U^\top \vec 1_4 = \vec 0$, the omnidirectional term vanishes and $\mathbf U^\top\vec a = \alpha p(\mathbf U^\top\mathbf U)\vec n_{\mathrm{src}} = \frac{4\alpha}{3}p\vec n_{\mathrm{src}}$; multiplying by $\frac{3}{4\alpha}$ gives $[X, Y, Z]^\top = p\vec n_{\mathrm{src}} = \frac{3}{4\alpha}\mathbf U^\top\vec a$.</li>
 </ol>
 <p>Absorbing $\frac{3}{4\alpha}$ into $\mathbf U^\top$ (simplifying $\frac{3}{4\alpha}\cdot\frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{4\alpha}$) gives the $4 \times 4$ real encoding matrix $\mathbf E_{\mathrm{A}\to\mathrm{B}}$ into <code>WXYZ</code> SN3D B-format:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-5" class="equation-anchor">$$\begin{aligned}
 \vec b_{\mathrm{WXYZ}}
 &=\mathbf E_{\mathrm{A}\to\mathrm{B}}\vec a,\\
 \mathbf E_{\mathrm{A}\to\mathrm{B}}
@@ -704,13 +707,13 @@ g_1 & -g_1 & -g_1 & g_1
 <p>Checking the two singular limits clarifies physical observability: as $\alpha \to 0$ (four coincident omnis), $g_1 \to \infty$ because spatial pressure gradients disappear; as $\alpha \to 1$ (four pure figure-of-eights), $g_W \to \infty$ because the four dipoles sum identically to zero and lose $W$.</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f867844be2" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d2a221e121">Open-Sphere vs. Rigid-Sphere Radial Modal Weights and the $\kappa R = \pi$ Forbidden Null</h3>
 <p>Physical tetrahedral capsules sit at finite radius $R > 0$ rather than a zero-volume point. On an acoustically transparent <strong>open sphere</strong> of radius $R$ with omnidirectional pressure sensors, an incident unit plane wave $p(R,\Omega) = e^{+\mathrm{j}\kappa R\,\vec n_{\mathrm{src}}^\top\vec u(\Omega)}$ expands via Jacobi–Anger into $\sum_{l=0}^{\infty}(2l+1)\mathrm{j}^l j_l(\kappa R)P_l(\vec n_{\mathrm{src}}^\top\vec u)$.</p>
-<p>Pairing peak-normalized SN3D real harmonics with the continuous <strong>sphere-mean projection</strong> operator gives:</p>
+<p>Use the zeroth- and first-order SN3D real harmonics, whose absolute peaks equal $1$, in the continuous <strong>sphere-mean projection</strong>:</p>
 <p>$$\tilde{B}_{l,m}(\kappa R)
 =\frac{1}{4\pi}\int_{S^2}p(R,\Omega)\,
 Y_{l,m}^{\mathrm{SN3D}}(\Omega)\,\mathrm{d}\Omega.$$</p>
 <p>Why does the factor $2l + 1 = 3$ in the first-order Jacobi–Anger term $3\mathrm{j}\,j_1(\kappa R)(\vec n_{\mathrm{src}}^\top\vec u)$ disappear from the final radial weight? Continuous isotropic integration of direction cosines satisfies $\frac{1}{4\pi}\int_{S^2}(\vec n_{\mathrm{src}}^\top\vec u)\vec u\,\mathrm{d}\Omega = \frac{1}{3}\vec n_{\mathrm{src}}$.</p>
-<p>The resulting $1/3$ cancels $2l + 1 = 3$ identically, so $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$. This yields the sphere-mean-normalized open-sphere radial weights (differing from <a href="18_appendix-advanced-math.html#sec-18-6-2">Appendix C, §18.6.2 Eq. (18-20)</a> and <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8 Eq. (5-24)</a> only by the solid-angle constant $4\pi$, with identical zeros at $\kappa R = \pi$):</p>
-<p>$$\begin{aligned}
+<p>The resulting $1/3$ cancels $2l + 1 = 3$ identically, so $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$. The sphere-mean-normalized open-sphere weights below equal the open-sphere weights in <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8 Eq. (5-24)</a> divided by $4\pi$. At $\kappa R=\pi$, the zeroth-order mode $b_0^{\mathrm{open}}$ reaches its first positive-frequency null, and the first-order mode has $b_1^{\mathrm{open}}(\pi)=\mathrm{j}/\pi$:</p>
+<p id="eq-14-6" class="equation-anchor">$$\begin{aligned}
 b_0^{\mathrm{open}}(\kappa R)
 &=j_0(\kappa R)
 =\frac{\sin(\kappa R)}{\kappa R},\\
@@ -728,13 +731,13 @@ X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}+1-1-e^{-\mathrm{j}\psi_0}\bigr
 Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}-1-1+e^{-\mathrm{j}\psi_0}\bigr)
 =\frac{1}{2\sqrt{3}}\!\left[\cos\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right)-1\right],\\
 \frac{|Z|}{|X|}&=\frac{1-\cos\psi_0}{|\sin\psi_0|}
-=\tan\!\left(\frac{\psi_0}{2}\right)
-=\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right).
+=\left|\tan\!\left(\frac{\psi_0}{2}\right)\right|
+=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\psi_0 \ne 0.
 \end{aligned}$$</p>
-<p>Thus the vertical channel $Z$—ideally zero—already exhibits $|Z|/|X| \approx 20.70\%$ spurious leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.</p>
-<p>Equation (14-6) exposes two physical boundaries for spherical arrays: the open-sphere eigen-null at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in <a href="18_appendix-advanced-math.html#sec-18-6-3">Appendix C, §18.6.3, Fig. 89</a>). We unpack rigid-sphere scattering and Tikhonov radial equalization step by step below.</p>
-<p>First, consider how a rigid sphere removes open-sphere nulls. When half a wavelength matches the open-sphere radius ($\kappa R = \pi$, $f_{\mathrm{null}} = \frac{c}{2R}$), $\sin(\pi) = 0$ drives $b_0^{\mathrm{open}}(\pi) = 0$ so omnidirectional pressures cancel across the sphere. By <a href="18_appendix-advanced-math.html#sec-18-6-2">Appendix C, §18.6.2 Eq. (18-20)</a>, radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$.</p>
-<p>An open sphere is acoustically transparent, letting waves pass through and form interior standing-wave nulls. Flush-mounting sensors on a <strong>rigid solid sphere</strong> blocks radial air motion at the surface, forcing an outgoing scattered wave in radial quadrature with the incident standing wave; because two quadrature waves never share a zero, total surface pressure stays strictly nonzero at every positive frequency.</p>
+<p>When $X=0$, the ratio is undefined. Report the two magnitudes separately in that case. Before equalization, the vertical channel $Z$ should ideally be zero, yet it exhibits $|Z|/|X| \approx 20.70\%$ spurious leakage at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$. Commercial tetrahedral arrays usually adopt cardioid rather than omnidirectional capsules, combining monopole and radial-gradient responses to alter Eq. (14-6) and soften the open-sphere null at $\kappa R = \pi$.</p>
+<p>Equation (14-6) exposes two physical boundaries for spherical arrays: the first positive-frequency null of the zeroth-order open-sphere mode at $\kappa R = \pi$ and low-frequency white-noise amplification (compare radial curves in <a href="18_appendix-advanced-math.html#sec-18-6-3">Appendix C, §18.6.3, Fig. 89</a>). We unpack rigid-sphere scattering and Tikhonov radial equalization step by step below.</p>
+<p>First, consider how a rigid sphere removes open-sphere nulls. When half a wavelength matches the open-sphere radius ($\kappa R = \pi$, $f_{\mathrm{null}} = \frac{c}{2R}$), $\sin(\pi) = 0$ drives $b_0^{\mathrm{open}}(\pi) = 0$ so omnidirectional pressures cancel across the sphere. Using <a href="18_appendix-advanced-math.html#sec-18-6-2">Appendix C, §18.6.2 Eq. (18-19)</a>, radial Helmholtz solutions outside $r \ge R$ combine standing spherical Bessel functions $j_l(\kappa r)$ with outgoing spherical Hankel functions of the second kind $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$.</p>
+<p>On an acoustically transparent sphere, a unit plane wave has unit pressure magnitude at every point. The phase varies across the surface, and the spherical average cancels at $\kappa R=\pi$. A rigid sphere adds a scattered field that enforces zero normal air velocity at the surface. The calculation below checks the coefficient of each radial mode.</p>
 <p>Specifically, for $r \ge R$, write the $(l, m)$ total pressure as incident plus scattered wave with unknown coefficient $c_l$ (starting in the $4\pi$-normalized orthonormal convention of <a href="18_appendix-advanced-math.html#sec-18-6-2">Appendix C, §18.6.2</a> and <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>):</p>
 <p>$$p_{lm}(r)
 = 4\pi\mathrm{j}^l\bigl[j_l(\kappa r)
@@ -773,10 +776,10 @@ b_l^{\mathrm{rigid}}(\kappa R)
 =\mathrm{j}\frac{x}{2}
 =\frac{3}{2}\!\left(\mathrm{j}\frac{x}{3}\right)
 \approx \frac{3}{2}\,b_1^{\mathrm{open}}(x).$$</p>
-<p>Rigid diffraction expands effective first-order aperture by $3/2\times$, adding $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ sensitivity (<a href="03_array-geometry.html#e03-17">Chapter 3, E03-17</a>). <strong>Failure Boundary</strong>: Rigid scattering removes interior eigen-nulls, but it does <em>not</em> prevent spatial aliasing above $\kappa R > N$ or stop low-frequency $(\kappa R)^l$ attenuation.</p>
-<p>Next, consider Higher-Order Ambisonics (HOA) and Tikhonov radial equalization. Four FOA capsules capture at most $(1+1)^2 = 4$ channels and alias $l \ge 2$ modes above $\kappa R > 1$ ($f_{\mathrm{alias}} \approx \frac{c}{2\pi R}$; <a href="#e14-02">E14-02</a>).</p>
-<p>To sharpen spatial beams, $N$-th-order <strong>Higher-Order Ambisonics (HOA)</strong> uses $Q \ge (N+1)^2$ spherical capsules, lifting the alias-free ceiling linearly to $f_{\mathrm{alias}} \approx \frac{Nc}{2\pi R}$. However, low-frequency modes decay as $(\kappa R)^l$, so naive radial inversion $1/b_l(\kappa R)$ amplifies sensor white noise at $+6l\ \mathrm{dB/oct}$ (<a href="00_math-foundations.html#sec-0-3-3">Chapter 0, §0.3.3</a>; <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>).</p>
-<p>Regularized radial equalization acts as a frequency-dependent order throttle. Where mode $l$ stands well above the noise threshold ($|b_l| \gg \lambda_{\mathrm{reg}}$), the filter inverts $b_l$ accurately; where $b_l$ plunges deep into low-frequency roll-off ($|b_l| \ll \lambda_{\mathrm{reg}}$), it smoothly folds gain back toward zero rather than amplifying microphone self-noise.</p>
+<p>Rigid diffraction expands effective first-order aperture by $3/2\times$, adding $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ sensitivity (<a href="03_array-geometry.html#e03-17">Chapter 3, E03-17</a>). The rigid surface removes these exact zeros in individual radial modes. A sampled array can still mix higher orders into lower ones, and its low-frequency $(\kappa R)^l$ roll-off remains.</p>
+<p>Four first-order Ambisonics capsules supply four channels. The rough scale $\kappa R\approx 1$, or $f_{\mathrm{alias}}\approx c/(2\pi R)$, indicates where higher-order contamination becomes a design concern. The tetrahedral example above already shows leakage below this scale. <a href="#e14-02">E14-02</a> relates the estimate to an array radius.</p>
+<p>An $N$-th-order Ambisonics encoder needs at least $(N+1)^2$ spherical capsule channels. Their positions must also resolve the retained modes. Use $f_{\mathrm{alias}} \approx Nc/(2\pi R)$ as a design estimate, then check higher-order leakage for the actual layout and error budget (<a href="https://doi.org/10.1109/TSP.2006.888896">Rafaely et al., 2007</a>). At low frequencies, modes decay as $(\kappa R)^l$, so radial inversion $1/b_l(\kappa R)$ amplifies sensor noise at $+6l\ \mathrm{dB/oct}$ (<a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8</a>).</p>
+<p>The design parameter $\lambda_{\mathrm{reg}}$ controls how strongly the equalizer inverts each radial mode. Where $|b_l| \gg \lambda_{\mathrm{reg}}$, the filter approximately inverts $b_l$. Where $|b_l| \ll \lambda_{\mathrm{reg}}$, the retained modal response approaches zero. For a given $\lambda_{\mathrm{reg}}$, measuring signal and noise power in the mode is still needed to establish its SNR.</p>
 <p>To derive the closed-form filter, minimize modal equalization error plus white-noise penalty $|d_l b_l - 1|^2 + \lambda_{\mathrm{reg}}^2 |d_l|^2$ via the Wirtinger gradient with respect to $d_l^*$ (<a href="00_math-foundations.html#sec-0-4-1">Chapter 0, §0.4.1</a>):</p>
 <p>$$\bigl(|b_l(\kappa R)|^2 + \lambda_{\mathrm{reg}}^2\bigr)d_l(\kappa R)
 - b_l^*(\kappa R) = 0.$$</p>
@@ -791,14 +794,14 @@ h_l^{\mathrm{reg}}(\kappa R)
 {|b_l(\kappa R)|^2 + \lambda_{\mathrm{reg}}^2}.
 \end{aligned}$$</p>
 <p>By AM–GM ($|b_l|^2 + \lambda_{\mathrm{reg}}^2 \ge 2\lambda_{\mathrm{reg}}|b_l|$), modal gain obeys the strict ceiling $|d_l(\kappa R)| \le \frac{1}{2\lambda_{\mathrm{reg}}}$, peaking at $|b_l| = \lambda_{\mathrm{reg}}$.</p>
-<p>Check both limits: when $|b_l| \gg \lambda_{\mathrm{reg}}$, $h_l^{\mathrm{reg}} \to 1$ restores full modal resolution; when $|b_l| \ll \lambda_{\mathrm{reg}}$, $|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2 \to 0$ gracefully rolls higher orders out.</p>
+<p>When $|b_l| \gg \lambda_{\mathrm{reg}}$, $h_l^{\mathrm{reg}}$ is close to $1$ and that mode is largely retained. When $|b_l| \ll \lambda_{\mathrm{reg}}$, $|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2$, so higher modes can fade out smoothly at low frequency. At $|b_l|=\lambda_{\mathrm{reg}}$, the retained amplitude response is exactly $1/2$.</p>
 <p>On a $32$-capsule rigid sphere ($R = 4.2\ \mathrm{cm}, c = 343\ \mathrm{m/s}$) with $\lambda_{\mathrm{reg}} = 0.05$ (gain cap $1/(2\times 0.05) = 10 \leftrightarrow +20.0\ \mathrm{dB}$), we can compare 3D Plane-Wave Decomposition (PWD) spatial resolution and $\kappa R = 0.5$ ($650\ \mathrm{Hz}$) $\mathrm{WNG}/Q$ directly across $N = 1, 2, 4$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Order (Channels) / Max 3D DI / HPBW)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Order $N$ (Channels)</th>
 <th scope="col">Max 3D DI / $-3\ \mathrm{dB}$ HPBW</th>
-<th scope="col">Alias Ceiling $f_{\mathrm{alias}}$</th>
+<th scope="col">Estimated Aliasing Scale $f_{\mathrm{alias}}$</th>
 <th scope="col">LF Boost Slope</th>
 <th scope="col">$\kappa R=0.5$ Unreg / Reg $\mathrm{WNG}/Q$</th>
 </tr>
@@ -827,13 +830,13 @@ h_l^{\mathrm{reg}}(\kappa R)
 </tr>
 </tbody>
 </table></div>
-<p>The table captures HOA's core trade-off clearly: stepping from $N = 1$ to $N = 4$ narrows beamwidth from $104.9^\circ$ to $37.7^\circ$ and quadruples $f_{\mathrm{alias}}$, yet unregularized $\mathrm{WNG}/Q$ at $650\ \mathrm{Hz}$ plunges by $> 55\ \mathrm{dB}$ to $-60.17\ \mathrm{dB}$.</p>
+<p>The table captures HOA's core trade-off clearly: stepping from $N = 1$ to $N = 4$ narrows beamwidth from $104.9^\circ$ to $37.7^\circ$ and quadruples the estimated aliasing scale $f_{\mathrm{alias}}$, yet unregularized $\mathrm{WNG}/Q$ at $650\ \mathrm{Hz}$ plunges by $> 55\ \mathrm{dB}$ to $-60.17\ \mathrm{dB}$.</p>
 <p>Enabling $\lambda_{\mathrm{reg}} = 0.05$ automatically rolls off $l = 3, 4$ at low frequencies and holds $\mathrm{WNG}/Q$ at $-12.03\ \mathrm{dB}$ ($\approx +3.0\ \mathrm{dB}$ net WNG at $Q = 32$). <strong>Failure Boundary</strong>: Setting $\lambda_{\mathrm{reg}}$ overly large sacrifices mid-band modal response $h_l^{\mathrm{reg}}$, wasting the spatial resolution paid for by extra capsules (<a href="#e14-16">E14-16</a>).</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-3">14.3 Three-Dimensional Sound-Field Rotation and Head-Tracked Coordinate Transforms</h2>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8ad9662e1b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-75a178f4f9">Cascaded Euler Rotation Matrices and Zeroth-Order Invariance</h3>
 <p>FOA's decisive advantage for spatial production and XR rendering is that <strong>rotating an entire 3D sound scene arbitrarily requires neither counting sources nor separating streams—just one $4 \times 4$ real orthogonal matrix multiplication on B-format</strong>. By Eq. (14-2), scalar pressure $W = p$ stays rotationally invariant, while $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ transforms identically to a Cartesian 3-vector.</p>
 <p>Adopting intrinsic right-handed $Z$-$Y$-$X$ Euler angles (see <a href="18_appendix-advanced-math.html#sec-18-1">Appendix C, §18.1</a> for $\mathrm{SO}(3)$ and quaternion SLERP), we denote yaw about $+z$, pitch about $+y$, and roll about $+x$ by $(\phi_z, \phi_y, \phi_x)$ to avoid colliding with §14.2 directivity $\alpha$ and §14.7 mixing ratio $\beta$:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-7" class="equation-anchor">$$\begin{aligned}
 \mathbf R_z(\phi_z)&=\begin{bmatrix}
 \cos\phi_z & -\sin\phi_z & 0\\
 \sin\phi_z & \cos\phi_z & 0\\
@@ -851,7 +854,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 \end{bmatrix}.
 \end{aligned}\tag{14-7}$$</p>
 <p>Multiplying $\mathbf R_{\mathrm{scene}}(\phi_z,\phi_y,\phi_x) = \mathbf R_z(\phi_z)\mathbf R_y(\phi_y)\mathbf R_x(\phi_x) \in \mathrm{SO}(3)$ gives an orthogonal matrix satisfying $\mathbf R_{\mathrm{scene}}^\top = \mathbf R_{\mathrm{scene}}^{-1}$ and $\det\mathbf R_{\mathrm{scene}} = +1$. Placing a scalar $1$ in the top-left corner yields the $4 \times 4$ active scene-rotation matrix on $\vec b_{\mathrm{WXYZ}}$:</p>
-<p>$$\vec b'_{\mathrm{WXYZ}}
+<p id="eq-14-8" class="equation-anchor">$$\vec b'_{\mathrm{WXYZ}}
 =\begin{bmatrix}
 1 & \vec 0^\top\\
 \vec 0 & \mathbf R_{\mathrm{scene}}(\phi_z,\phi_y,\phi_x)
@@ -864,7 +867,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5126203411" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4b6b04f2f4">Active Scene Rotation Versus Inverse Head-Tracking Counter-Rotation</h3>
 <p>In XR headsets and head-tracked earbuds, the most common sign error confuses <strong>"rotating a virtual source actively"</strong> with <strong>"counter-rotating a static world scene when the wearer turns their head."</strong> Check a minimal example: a stationary talker stands straight ahead at world $+x$ ($\vec n_{\mathrm{world}} = [1, 0, 0]^\top$, $\vec b_{\mathrm{world}} = [1, 1, 0, 0]^\top$).</p>
 <p>Now the wearer yaws their head left by $\phi_z = +90^\circ$, turning their nose from world $+x$ to world $+y$ so the right ear faces world $+x$. In the wearer's <strong>head-locked frame</strong>, that world-$+x$ talker now sits <strong>due right</strong> along $-y_{\mathrm{head}}$ ($\vec n_{\mathrm{head}} = [0, -1, 0]^\top$). Whenever head pose relative to the world is $\mathbf R_{\mathrm{head}} = \mathbf R_{\mathrm{scene}}$, transforming a world-locked scene into head coordinates applies the <strong>inverse (transpose)</strong> $\mathbf R_{\mathrm{head}}^\top$:</p>
-<p>$$\vec b_{\mathrm{head}}
+<p id="eq-14-9" class="equation-anchor">$$\vec b_{\mathrm{head}}
 =\begin{bmatrix}
 1 & \vec 0^\top\\
 \vec 0 & \mathbf R_{\mathrm{scene}}^\top(\phi_z,\phi_y,\phi_x)
@@ -877,7 +880,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 <p>Linear first-order decoding alone (such as virtual cardioids) produces wide spatial mainlobes that blur localization and color timbre. Pulkki's (2007) <strong>Directional Audio Coding (DirAC)</strong> takes a parametric route: within one critical band at one instant, human hearing resolves one dominant direction plus ambient diffuseness. At each STFT bin $(k, \ell)$, DirAC estimates energy transport direction and diffuse fraction from origin pressure $p \in \mathbb{C}$ and 3D particle velocity $\vec u = [u_x, u_y, u_z]^\top \in \mathbb{C}^3$.</p>
 <p>Notation note for §14.4: $\vec u$ denotes complex acoustic particle velocity ($\mathrm{m/s}$), whereas dimensionless unit direction vectors for sources, capsules, and loudspeakers are written $\vec n_{\mathrm{src}}, \vec u_q$, and $\vec u_\ell$. In a linear inviscid fluid of static density $\rho_0$, Newton's second law $\rho_0 \partial_t \vec u = -\nabla p$ maps under phasor factor $e^{+\mathrm{j}\omega t}$ ($\partial_t \leftrightarrow +\mathrm{j}\omega$) to $+\mathrm{j}\omega\rho_0\vec u = -\nabla p$.</p>
 <p>A plane wave from source direction $\vec n_{\mathrm{src}}$ propagates along $\vec d_{\mathrm{prop}} = -\vec n_{\mathrm{src}}$. Under <a href="03_array-geometry.html#sec-3-1">Chapter 3, §3.1</a>, points closer to the source lead in phase: $\varphi = \kappa\vec n_{\mathrm{src}}^\top\vec r$ and $p(\vec r) = p_0 e^{\mathrm{j}\varphi}$. Taking the spatial gradient gives $\nabla p = +\mathrm{j}\kappa \vec n_{\mathrm{src}} p$; substituting into $+\mathrm{j}\omega\rho_0\vec u = -\nabla p$, dividing both sides by $\mathrm{j}\omega\rho_0$, and using $\kappa / \omega = 1/c$ yields:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-10" class="equation-anchor">$$\begin{aligned}
 \vec u
 &=-\frac{p}{\rho_0 c}\vec n_{\mathrm{src}}
 =+\frac{p}{\rho_0 c}\vec d_{\mathrm{prop}}\\
@@ -885,7 +888,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 \end{aligned}\tag{14-10}$$</p>
 <p>Equation (14-10) separates two frequently confused signs: in-phase particle velocity $\vec u$ points along <strong>net acoustic energy propagation</strong> $\vec d_{\mathrm{prop}}$, whereas FOA $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ points <strong>back toward the source</strong> $\vec n_{\mathrm{src}} = -\vec d_{\mathrm{prop}}$.</p>
 <p>Splitting complex intensity $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$ separates time-averaged <strong>active intensity</strong> $\vec I_a$ (net propagating flux) from <strong>reactive intensity</strong> $\vec I_r$ (local oscillatory sloshing). Summing potential and kinetic densities gives <strong>time-averaged total energy density</strong> $E$:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-11" class="equation-anchor">$$\begin{aligned}
 \vec I_a&=\frac{1}{2}\operatorname{Re}\{p^*\vec u\},\\
 \vec I_r&=\frac{1}{2}\operatorname{Im}\{p^*\vec u\},\\
 E&=\frac{|p|^2}{4\rho_0 c^2}+\frac{\rho_0\|\vec u\|_2^2}{4}.
@@ -894,11 +897,11 @@ E&=\frac{|p|^2}{4\rho_0 c^2}+\frac{\rho_0\|\vec u\|_2^2}{4}.
 <p>Check a single free-field traveling wave ($\|\vec u\|_2 = |p|/(\rho_0 c)$): potential and kinetic densities each equal $\frac{|p|^2}{4\rho_0 c^2}$, giving $E = \frac{|p|^2}{2\rho_0 c^2}$ and $\|\vec I_a\|_2 = \frac{|p|^2}{2\rho_0 c} = cE$—all acoustic energy flows forward at speed $c$. Writing $\bar{\vec I}_a = \mathbb{E}[\vec I_a]$, whenever $\|\bar{\vec I}_a\|_2 > 0$ the unit source DOA is $\hat{\vec n}_{\mathrm{DOA}} = -\bar{\vec I}_a / \|\bar{\vec I}_a\|_2$.</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e132e185f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-318398f81f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8c0efd13d2">Rigorous Proof That Diffuseness $\psi \in [0, 1]$</h3>
 <p>In reverberant, standing-wave, or multi-source fields where energy sloshes locally or cancels partially, net flux $\|\mathbb{E}[\vec I_a]\|_2$ falls below $c\,\mathbb{E}[E]$, motivating dimensionless <strong>diffuseness</strong> $\psi$:</p>
-<p>$$\psi
+<p id="eq-14-12" class="equation-anchor">$$\psi
 =1-\frac{\|\mathbb{E}[\vec I_a]\|_2}{c\,\mathbb{E}[E]}.
 \tag{14-12}$$</p>
 <p>Why is $\psi \in [0, 1]$ guaranteed for <em>arbitrary</em> complex pressures, 3D velocities, and snapshot distributions? On a single snapshot, applying $\|\operatorname{Re}\{p^*\vec u\}\|_2 \le |p|\,\|\vec u\|_2$ and completing the square yields:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-13" class="equation-anchor">$$\begin{aligned}
 cE-\|\vec I_a\|_2
 &=\frac{|p|^2}{4\rho_0 c}+\frac{\rho_0 c\|\vec u\|_2^2}{4}
 -\frac{1}{2}\|\operatorname{Re}\{p^*\vec u\}\|_2\\
@@ -910,9 +913,10 @@ cE-\|\vec I_a\|_2
 <p>Taking expectations over snapshots via Jensen's triangle inequality gives $\|\bar{\vec I}_a\|_2 \le \mathbb{E}[\|\vec I_a\|_2]$. Combining this with the expectation of Eq. (14-13) gives $0 \le \|\bar{\vec I}_a\|_2 \le c\,\mathbb{E}[E]$; dividing by $c\,\mathbb{E}[E] > 0$ proves $0 \le \psi \le 1$.</p>
 <p>The equality conditions pinpoint both physical endpoints:</p>
 <ul>
-<li>$\psi = 0 \iff |p| = \rho_0 c\|\vec u\|_2$, $\vec I_r = \vec 0$, and constant flux direction across snapshots—a <strong>pure single-direction free-field traveling wave</strong>.</li>
+<li>For finite positive mean energy, $\psi=0$ holds if and only if, at the measurement point, $\vec u=p\hat{\vec d}/(\rho_0 c)$ for almost every nonzero-energy snapshot, with a fixed real unit propagation direction $\hat{\vec d}$. A single free-field traveling wave satisfies this condition. A coherent sum of waves can also satisfy it at one point.</li>
 <li>$\psi = 1 \iff \mathbb{E}[\vec I_a] = \vec 0$—covering isotropic diffuse reverberation, equal-amplitude opposing standing waves, and pure $90^\circ$-quadrature reactive near fields.</li>
 </ul>
+<p>For example, set $\rho_0 c=1$. Two plane waves travel at $\pm 60^\circ$ from $+x$, each with pressure phasor $1$ at the sensor. Add a third wave traveling along $-x$ with pressure phasor $-1/2$. The transverse velocity components cancel, leaving $p=3/2$ and $\vec u=(3/2)\hat{\vec x}$. This three-wave field gives $\psi=0$ at that point.</p>
 <p>Now consider an uncorrelated mix of one stationary plane wave ($E_{\mathrm{dir}}$, $\|\mathbb{E}[\vec I_{a,\mathrm{dir}}]\|_2 = c E_{\mathrm{dir}}$) and an isotropic diffuse field ($E_{\mathrm{diff}}$, $\mathbb{E}[\vec I_{a,\mathrm{diff}}] = \vec 0$). Zero cross-expectation yields $\mathbb{E}[E] = E_{\mathrm{dir}} + E_{\mathrm{diff}}$ and net flux $c E_{\mathrm{dir}}$. Defining linear Direct-to-Diffuse Ratio $\mathrm{DDR}_{\mathrm{lin}} = E_{\mathrm{dir}} / E_{\mathrm{diff}}$ and canceling $c$ in Eq. (14-12) produces Figure 76(c)'s curve:</p>
 <p>$$\psi
 =1-\frac{c E_{\mathrm{dir}}}{c(E_{\mathrm{dir}}+E_{\mathrm{diff}})}
@@ -953,8 +957,8 @@ cE-\|\vec I_a\|_2
 </ol>
 <p><strong>What this shows</strong>: Shifting phase from $0^\circ$ to $90^\circ$ keeps the phantom azimuth at $45^\circ$ while converting part of forward transport into transverse reactive sloshing $\vec I_r = [-0.5, +0.5, 0]^\top$, raising $\psi$ from $0.057191$ to $0.292893$. If both waves are uncorrelated across frames, the long-window average converges to the same $1 - 1/\sqrt{2} \approx 0.292893$ (see Figure 76(a)–(b)).</p>
 <p><strong>Where single-direction parameterization breaks down</strong>: When two talkers overlap in the same time–frequency bin, active intensity reports only their energy-weighted vector sum. In particular, two equal-power talkers facing each other ($+x$ and $-x$) cancel net flux to $\mathbb{E}[\vec I_a] = \vec 0$ and $\psi = 1$, misclassifying two clean voices as pure diffuse reverberation (<a href="#e14-05">E14-05</a>).</p>
-<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4d29765748" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-739dd27b65" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9f4b3966bf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5f89fa04c2">Reading Figure 76 and Multi-Source Boundaries of Parametric Spatial Coding</h3>
-<p><img alt="Figure 76: FOA active-intensity parametric analysis: dual-wave interference, diffuseness mapping, and open-sphere modal boundaries" src="../figures_en/fig76_foa_intensity_diffuseness.png" onerror="this.alt+=' (figure missing)'" /></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4d29765748" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-739dd27b65" class="anchor-alias" aria-hidden="true"></span><span id="e16-05" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9f4b3966bf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5f89fa04c2">Reading Figure 76 and Multi-Source Boundaries of Parametric Spatial Coding</h3>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig76_foa_intensity_diffuseness.png"><img alt="Figure 76: FOA active-intensity parametric analysis: dual-wave interference, diffuseness mapping, and open-sphere modal boundaries" src="../figures_en/fig76_foa_intensity_diffuseness.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 76 connects dual-wave interference, DDR mapping, and spherical modal bounds across four panels:</p>
 <ul>
 <li><strong>Panel (a) Active-intensity norm and total energy density of orthogonal waves</strong>: Across $\Delta\phi \in [0^\circ, 180^\circ]$ ($\rho_0 = c = 1$), solid blue $E(\Delta\phi) = 1 + \frac{1}{2}\cos\Delta\phi$ and dashed red $\|\vec I_a(\Delta\phi)\|_2 = \frac{\sqrt{2}}{2}(1 + \cos\Delta\phi)$ mark our $0^\circ$ and $90^\circ$ anchors. At $\Delta\phi = 180^\circ$ ($p = 0$ node), $\|\vec I_a\|_2 = 0$ while kinetic energy retains $E = 0.5$.</li>
@@ -964,7 +968,7 @@ cE-\|\vec I_a\|_2
 </ul>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e1a5f88801" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6fc359a524">Higher-Order Ambisonic (HOA) Loudspeaker Decoding and Dual-Band $\max\text{-}r_E$ Weights</h3>
 <p>In multi-loudspeaker playback, parametric DirAC pairs with linear Ambisonic decoding (see Zotter &amp; Frank, 2019). For $L$ loudspeakers at unit directions $\{\vec u_\ell\}_{\ell=1}^L$ with real feed-gain vector $\vec d = [d_1, \ldots, d_L]^\top$, let $\mathbf Y_L \in \mathbb{R}^{L \times K}$ denote the $N$-th-order HOA spherical-harmonic sampling matrix ($K = (N+1)^2$). Four linear decoder families $\mathbf D \in \mathbb{R}^{L \times K}$ cover uniform to irregular layouts:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Decoder / Core Formula (N3D Convention))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Decoder</th>
@@ -1002,8 +1006,8 @@ cE-\|\vec I_a\|_2
 </table></div>
 <p>Two caveats apply in practice. First, $\mathbf Y_L / L$ for SAD assumes sphere-mean-orthonormal real N3D harmonics (and matching input normalization); under SN3D, a first-order tetrahedron gives $\mathbf Y_L^\top\mathbf Y_L / L = \operatorname{diag}(1, 1/3, 1/3, 1/3)$, requiring column factors $[1, 3, 3, 3]/L$ rather than bare $1/L$. Second, retaining all $K$ modes in EPAD requires $L \ge K$; when $L \lt  K$, select a reduced subspace basis first.</p>
 <p>In the table above, <strong>VBAP (Vector Base Amplitude Panning)</strong> decomposes any virtual loudspeaker direction across the closest enclosing triangle (3D) or pair (2D) of physical speakers, mapping regular virtual feeds smoothly onto irregular cinema rigs.</p>
-<p><strong>Algebraic Bridge for EPAD Direction-Invariant Energy</strong>: Given thin SVD $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$, orthonormal columns satisfy $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$. Dropping $\boldsymbol\Sigma$ via $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ yields orthonormal columns $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$.</p>
-<p>For any unit plane wave in N3D convention, §14.2's Addition Theorem gives constant squared norm $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$, so total radiated loudspeaker power is:</p>
+<p><strong>How EPAD preserves loudspeaker feed energy</strong>: Given thin SVD $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$, orthonormal columns satisfy $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$. Dropping $\boldsymbol\Sigma$ via $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ gives $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$.</p>
+<p>For any unit plane wave in N3D convention, the addition theorem in §14.2 gives constant squared norm $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$. The sum of squared loudspeaker feed gains is:</p>
 <p>$$\begin{aligned}
 \|\vec d\|_2^2
 &=\|\mathbf D_{\mathrm{EPAD}}\vec b\|_2^2
@@ -1011,9 +1015,9 @@ cE-\|\vec I_a\|_2
 &=c_0^2\|\vec b\|_2^2
 =c_0^2 K,
 \end{aligned}$$</p>
-<p>strictly independent of incidence angle while avoiding inversion of small singular values.</p>
+<p>This sum is independent of incidence angle, and computing it requires no inversion of small singular values. It approximates total radiated power up to a scale factor when the loudspeakers have comparable radiation efficiencies and their sound fields interact negligibly. With coherent playback, the radiated power also depends on phase and propagation. See <a href="https://doi.org/10.3813/AAA.918490">Zotter, Pomberger, and Noisternig, 2012, §4 and Eqs. (30)–(31)</a>.</p>
 <p>Practical Ambisonics decoders further apply frequency-dependent modal weights—Basic, $\max\text{-}r_E$, or in-phase. Below $\approx 700\ \mathrm{Hz}$, human localization tracks interaural phase, so <strong>Basic decoding</strong> ($g_l = 1$) accurately reproduces the <strong>Gerzon velocity vector</strong> $\vec r_V = \frac{\sum_\ell d_\ell \vec u_\ell}{\sum_\ell d_\ell}$. Above $\approx 700\ \mathrm{Hz}$ or away from the central sweet spot, negative antiphase rear lobes cause coloration and image pull; tapering higher-order weights $g_l$ trades slightly wider mainlobes for concentrated acoustic energy or strictly non-negative speaker feeds.</p>
-<p>On a centrally symmetric $D$-dimensional spherical $3$-design loudspeaker array ($D = 2$ regular polygon ring, $D = 3$ regular octahedron or higher spherical $3$-design), unit speaker vectors $\{\vec u_\ell\}_{\ell=1}^L$ satisfy zero odd moments $\sum_\ell \vec u_\ell = \vec 0$ and $\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$, with isotropic second moment $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$. Consider first-order loudspeaker feeds $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ with dipole weight $g_1 \ge 0$ (matching Eq. (14-29) in <a href="#e14-14">E14-14</a>). Squaring $d_\ell$ and applying the $3$-design moment identities evaluates total power and energy-weighted direction directly:</p>
+<p>Take a centrally symmetric $D$-dimensional spherical $3$-design loudspeaker array and a unit source direction $\vec n_s$ in the span of the layout. A horizontal ring uses horizontal source directions, while a spherical layout accepts any 3D direction. Unit speaker vectors $\{\vec u_\ell\}_{\ell=1}^L$ satisfy zero odd moments $\sum_\ell \vec u_\ell = \vec 0$ and $\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$, with isotropic second moment $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$. Consider first-order loudspeaker feeds $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ with dipole weight $g_1 \ge 0$ (matching Eq. (14-29) in <a href="#e14-14">E14-14</a>). The $3$-design moments give the sum of squared feed gains and the direction vectors weighted by those gains squared:</p>
 <p>$$\begin{aligned}
 \sum_{\ell=1}^L d_\ell^2
 &=\frac{1}{L^2}\sum_{\ell=1}^L\bigl(1
@@ -1040,8 +1044,8 @@ g_l^{\mathrm{in\text{-}phase}}
 &= \frac{N!(N+1)!}{(N-l)!(N+l+1)!},\qquad l=0,1,\ldots,N.
 \end{aligned}$$</p>
 <p>Substituting $N = 1$ checks all three 3D families at a glance: Basic gives $g_1 = 1$, $\max\text{-}r_E$ approximates $g_1 \approx \cos 54.94^\circ \approx 0.5744$ (closely matching exact $1/\sqrt{3} \approx 0.5774$), and in-phase gives $g_1 = \frac{1!\cdot 2!}{0!\cdot 3!} = 1/3$.</p>
-<p>Evaluating the opposite-side speaker ($\vec u_\ell = -\vec n_s$) under in-phase gives $1 + 3(1/3)(-1) = 0$, keeping every loudspeaker gain non-negative (2D first-order in-phase uses $g_1 = 1/2$). Key engineering trade-offs compare as follows (full 6-speaker 2D/3D numerical audit in <a href="#e14-14">E14-14</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<p>Evaluating the opposite-side speaker ($\vec u_\ell = -\vec n_s$) under in-phase gives $1 + 3(1/3)(-1) = 0$, so every loudspeaker feed gain is non-negative. First-order in-phase in 2D uses $g_1 = 1/2$. The table uses each mode's own front peak for half-power beamwidth and rear amplitude. For the drop in rear feed power, both modes use the same zero-order feed gain $1/L$ (see <a href="#e14-14">E14-14</a>).</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Modal Weight Family / 1st-Order 3D Weight &amp; HPBW)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Modal Weight Family</th>
@@ -1060,7 +1064,7 @@ g_l^{\mathrm{in\text{-}phase}}
 <tr>
 <td><strong>$\max\text{-}r_E$</strong></td>
 <td>$g_1 = 1/\sqrt{3} \approx 0.577$; moderate mainlobe ($114.9^\circ$)</td>
-<td>Muted rear lobe ($-0.268$, $-8.73\ \mathrm{dB}$ power); medium sweet spot</td>
+<td>Normalized rear amplitude $-0.268$. With equal zero-order gain, rear feed power is $8.73\ \mathrm{dB}$ below Basic. Medium sweet spot</td>
 <td>$> 700\ \mathrm{Hz}$ dual-band crossover in studios &amp; VR domes</td>
 </tr>
 <tr>
@@ -1083,7 +1087,7 @@ g_l^{\mathrm{in\text{-}phase}}
 <p>Look ahead to <strong>Fig. 113(b)</strong> in §14.9: four blue <strong>Frame mics ($M = 4$)</strong> sit along the front eyeglass rim rather than at the eardrums, so off-axis waves experience distinct diffraction delays and attenuation relative to ipsilateral ear <code>L</code> and shadowed ear <code>R</code>. <strong>Failure Boundary</strong>: Substituting free-field plane-wave steering vectors above $f_{\mathrm{hs}} \approx 620\ \mathrm{Hz}$ systematically mispredicts both contralateral ILDs and inter-mic phases.</p>
 <p>How, then, can irregular sensor observations $\vec x(f) \in \mathbb{C}^{M \times 1}$ linearly synthesize $\hat p_e(f) = \vec w_e^H(f)\vec x(f)$ matching left ($e = \mathrm{L}$) and right ($e = \mathrm{R}$) eardrum pressures?</p>
 <p><strong>BSM</strong> adopts a direct modeling approach: sample $Q$ discrete directions $\Omega_1, \ldots, \Omega_Q$ around the head in an anechoic chamber or boundary-element simulation. At frequency $f$ (omitted below), let $\vec h(\Omega_q) \in \mathbb{C}^{M \times 1}$ denote the array manifold vector and $p_e(\Omega_q) \in \mathbb{C}$ denote the target-ear HRTF. Stacking all $Q$ directions yields $\mathbf H \in \mathbb{C}^{M \times Q}$ and $\vec p_e \in \mathbb{C}^{Q \times 1}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-14" class="equation-anchor">$$\begin{aligned}
 \mathbf H&=\bigl[\vec h(\Omega_1),\ldots,\vec h(\Omega_Q)\bigr]
 \in\mathbb{C}^{M\times Q},\\
 \vec p_e&=\bigl[p_e(\Omega_1),\ldots,p_e(\Omega_Q)\bigr]^\top
@@ -1092,7 +1096,7 @@ g_l^{\mathrm{in\text{-}phase}}
 <p>Check the conjugation carefully under $\hat p_e(\Omega_q) = \vec w_e^H \vec h(\Omega_q)$. Transposing the row vector $\vec w_e^H \mathbf H$ produces $\hat{\vec p}_e = \mathbf H^\top \vec w_e^*$, and taking the complex conjugate of both sides gives <strong>$\mathbf H^H \vec w_e = \hat{\vec p}_e^*$</strong>. Thus left-multiplying column $\vec w_e$ by $\mathbf H^H$ fits the <strong>conjugated target vector $\vec p_e^*$</strong>; dropping the conjugate flips phase and reverses left/right ITD lead–lag.</p>
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-97eec760ad" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5203455394">Normal Equations for Complex Least-Squares BSM (BSM-LS)</h3>
 <p>Introduce non-negative directional quadrature weights $\mathbf W_\Omega = \operatorname{diag}(w_{\Omega,1}, \ldots, w_{\Omega,Q})$ (compensating grid solid angles or emphasizing the frontal field of view) and Tikhonov regularization $\lambda \ge 0$ to limit self-noise amplification. <strong>BSM-LS</strong> minimizes:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-15" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{LS}}(\vec w_e)
 &=\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)^H
 \mathbf W_\Omega\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)\\
@@ -1111,7 +1115,7 @@ J_{\mathrm{LS}}(\vec w_e)
 <p>$$\frac{\partial J_{\mathrm{LS}}}{\partial \vec w_e^*}
 =(\mathbf G+\lambda\mathbf I_M)\vec w_e-\vec b_e=\vec 0.$$</p>
 <p>Whenever $\mathbf A = \mathbf G + \lambda\mathbf I_M$ is strictly positive definite, left-multiplying by $\mathbf A^{-1}$ yields the unique closed-form minimizer:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-16" class="equation-anchor">$$\begin{aligned}
 \mathbf A
 &=\mathbf G+\lambda\mathbf I_M,\\
 \vec w_{e,\mathrm{LS}}
@@ -1121,7 +1125,7 @@ J_{\mathrm{LS}}(\vec w_e)
 <p>Below $\approx 1.5\ \mathrm{kHz}$, wavelengths exceed head width, HRTF phase varies gently across angle, and human ITD sensitivity peaks; BSM-LS Eq. (14-16) fits both phase and magnitude accurately. Above $1.5$–$2\ \mathrm{kHz}$, however, rigid complex LS suffers severe magnitude collapse.</p>
 <p>Individual anatomical mismatch creates a second boundary. Equation (14-14) assumes $\vec p_e$ matches the wearer's ears; substituting a generic dummy-head HRTF (such as KEMAR) preserves coarse left–right ITD/ILD cues, but shifts individual $6$–$12\ \mathrm{kHz}$ pinna notches—triggering <strong>front–back reversals</strong> and <strong>elevation collapse</strong> on the <strong>Cone of Confusion</strong>. Production spatial engines therefore pair dynamic head tracking (resolving front/back via live ITD gradients) with 3D pinna scans, anthropometric nearest-neighbor selection, or personalized BEM modeling.</p>
 <p>Public benchmarks and motion-robust architectures for smart glasses and body-worn arrays provide clear engineering baselines:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Benchmark or Method / Hardware Form Factor)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Benchmark or Method</th>
@@ -1165,7 +1169,7 @@ J_{\mathrm{LS}}(\vec w_e)
 <p>Psychoacoustic <strong>Duplex Theory</strong> provides the way out: behavioral sensitivity to pure-tone fine-structure ITD weakens around $1.5\ \mathrm{kHz}$ (a perceptual scale rather than a universal neural phase-locking cutoff), while higher-frequency localization relies primarily on <strong>ILD and monaural pinna spectral magnitudes</strong> $|p_e(\Omega_q)|$. Releasing directional target phases as free auxiliary variables $\vec\phi = [\phi_1,\ldots,\phi_Q]^\top \in (-\pi, \pi]^Q$ yields <strong>BSM-MagLS</strong> (Schörkhuber et al., 2018; Madmoni et al., 2020 / 2025).</p>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bf3b536b95" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7c8eacdafb">Alternating Phase Projection and Proof of Monotonic Descent</h3>
 <p>Replacing fixed $\vec p_e^*$ in Eq. (14-15) with variable-phase $\vec m_e \odot e^{-\mathrm{j}\vec\phi}$ (where $\vec m_e = [m_{e,1},\ldots,m_{e,Q}]^\top \ge 0$ and $\odot$ denotes entry-wise Hadamard multiplication; cf. <a href="16_appendix-symbols-math.html#sec-16-1">Appendix A, §16.1</a>) gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-17" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &=\bigl\|\mathbf W_\Omega^{1/2}\bigl(\mathbf H^H\vec w_e
 -\vec m_e\odot e^{-\mathrm{j}\vec\phi}\bigr)\bigr\|_2^2\\
@@ -1178,7 +1182,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$</p>
 <p>If both the target magnitude $m_{e,q}$ and the synthesized magnitude $|\hat p_e(\Omega_q)|$ are positive, equality requires the same phase, $\phi_q=\angle\hat p_e(\Omega_q)$ modulo $2\pi$. If either magnitude is zero, every phase gives the same error and the previous phase can be retained. Choosing a minimizing phase in each direction reduces Eq. (14-17) to weighted magnitude MSE plus the regularizer. Alternating updates of the weights and phases reuse the normal matrix $\mathbf A=\mathbf G+\lambda\mathbf I_M$ from Eq. (14-16).</p>
-<p>$$\begin{aligned}
+<p id="eq-14-18" class="equation-anchor">$$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
 \bigl(\vec m_e\odot e^{-\mathrm{j}\vec\phi^{(t)}}\bigr),\\
 \phi_q^{(t+1)}
@@ -1191,12 +1195,13 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 <li><strong>Phase projection (fixed $\vec w_e^{(t+1)}$)</strong>: $\lambda\|\vec w_e^{(t+1)}\|_2^2$ stays constant and all $Q$ directions decouple; setting $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ achieves the lower bound $(|\hat p| - m)^2$ at every direction, so $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$.</li>
 </ol>
 <p>Combining the inequalities gives $J^{(t+1)}\le J^{(t)}$. The objective values converge because they are bounded below by zero. When $\lambda=0$, $M=Q$, and $\mathbf H$ is invertible, one weight update matches the prescribed phases. As $\lambda\to\infty$, the penalty drives $\|\vec w_e\|_2$ to zero. The normal matrix stays fixed, so its Cholesky factorization can be computed once before iteration. The accompanying NumPy code calls a general linear solver on the lower triangular factor and on its conjugate transpose in each iteration. A dedicated triangular solver can exploit their structure directly.</p>
-<p>Across frequency bins, two practical workflows dominate: running Eq. (14-18) iteratively per bin (warm-started from the adjacent lower bin's converged phase), or using Schörkhuber et al.'s (2018) non-iterative <strong>recursive MagLS</strong>, which steps upward from the BSM-LS crossover bin by borrowing the prior bin's synthesized phase $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ to keep phase smooth across frequency.</p>
+<p>Use the preceding bin's solution to initialize local optimization at the current bin. <a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3">Schörkhuber et al., 2018, Eqs. (12)–(15)</a> also apply a common phase rotation to reduce the difference between neighboring filters.</p>
+<p>A recursive approximation starts from the low-frequency complex LS solution. It takes the previous bin's synthesized phase $\phi_q(f_k)=\angle[\vec w_e^H(f_{k-1})\vec h(\Omega_q,f_{k-1})]$ and combines it with the current target magnitude in one linear solve. This is the update in <a href="https://acris.aalto.fi/ws/portalfiles/portal/104923196/DAGA2023_Holdetal_MagLS_Phase_Continuation.pdf#page=3">Hold et al., 2023, Eqs. (5)–(6)</a>. Their Eq. (7) also adds an expected phase increment $\Delta_\phi$ to the previous bin's phase. Eq. (8) estimates a common increment from the low-frequency zeroth-order channel, while Eq. (9) estimates it by direction. Both use the low-frequency phase progression to continue the group delay.</p>
 <p>For dynamic head tracking, head-tracked BSM counter-rotates the target HRTF grid via $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ to keep sound images world-locked (Madmoni et al., 2025). Under either iterative or recursive workflows, avoid independent phase jumps across adjacent bins: random inter-bin discontinuities produce severe <strong>non-causal pre-ringing and wrap-around truncation artifacts</strong> after IFFT into finite-length FIR filters, so cross-frequency phase continuity and global group-delay alignment are required before time-domain export.</p>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b8a1742e5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2ef560f47" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b28d729e8e">Worked Calculation 14-2: Two-Mic Three-Direction BSM-LS Broadside Null vs. One-Step MagLS Recovery</h3>
 <p>Consider $M = 2$ brow-mounted microphones across $Q = 3$ directions (<code>bsm_ls_weights</code> &amp; <code>bsm_magls_weights</code>). Following §14.2's SOFA / AmbiX listener-local azimuth convention, left endfire is $+90^\circ$, frontal broadside is $0^\circ$, and right endfire is $-90^\circ$ (opposite in sign to the clockwise $\theta$ in <a href="03_array-geometry.html#sec-3-1">Chapter 3, §3.1</a>).</p>
 <p>With equal weights $\mathbf W_\Omega = \mathbf I_3$, $\lambda = 0$, and unit-magnitude $\vec p_e$ carrying phase flip $-1$ at broadside $0^\circ$:</p>
-<p>$$\mathbf H
+<p id="eq-14-19" class="equation-anchor">$$\mathbf H
 =\begin{bmatrix}
 1 & 1 & 1\\
 \mathrm{j} & 1 & -\mathrm{j}
@@ -1234,7 +1239,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 <p><strong>Boundary note</strong>: Applying unconstrained MagLS below $1.5\ \mathrm{kHz}$ allows independent left/right free phases to corrupt low-frequency ITDs, so production binaural renderers cross over smoothly from <strong>low-frequency BSM-LS to high-frequency BSM-MagLS</strong>.</p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-912abf52b9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-73b8670c7e">Architectural Comparison: SH-Domain HOA-MagLS vs. Sensor-Domain BSM-MagLS</h3>
 <p>With both HOA (§§14.2–14.4) and BSM-MagLS (§14.6) established, we can contrast the two complementary binaural MagLS architectures—<strong>HOA-MagLS</strong> (Schörkhuber et al., 2018) and <strong>BSM-MagLS</strong> (Madmoni et al., 2020 / 2025):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Dimension / HOA-MagLS (Spherical-Harmonic Domain))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Dimension</th>
@@ -1250,8 +1255,8 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 </tr>
 <tr>
 <td><strong>Band crossover</strong></td>
-<td>Spatial-order cutoff $f_c \approx \frac{N c}{2\pi r_{\mathrm{head}}}$ (LS below, MagLS above)</td>
-<td>Duplex-theory crossover $\approx 1.5$–$2\ \mathrm{kHz}$ (BSM-LS below, BSM-MagLS above)</td>
+<td>Start with the order-based frequency scale $\frac{N c}{2\pi r_{\mathrm{head}}}$ and check the transition from complex LS below to MagLS above</td>
+<td>Start near $1.5$–$2\ \mathrm{kHz}$, the binaural perceptual transition region (BSM-LS below, BSM-MagLS above)</td>
 </tr>
 <tr>
 <td><strong>Head tracking</strong></td>
@@ -1265,12 +1270,12 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 </tr>
 </tbody>
 </table></div>
-<p>The selection rule is clear: when an encoded HOA stream is already available, HOA-MagLS eliminates spatial-order truncation roll-off while retaining cheap Wigner-D head tracking. On irregular head-worn glasses, BSM-MagLS bypasses an ill-conditioned intermediate spherical-harmonic encoding step and devotes all $M$ spatial degrees of freedom directly to binaural HRTF matching.</p>
+<p>When an encoded HOA stream is available, HOA-MagLS can improve the high-frequency HRTF magnitude fit at the available order and retain Wigner-D head tracking. The input order still limits the spatial detail the renderer can recover. On an irregular array subject to head scattering, BSM-MagLS fits the binaural HRTFs directly in the microphone domain. See <a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3">Schörkhuber et al., 2018, Eq. (12) and results</a>.</p>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-7">14.7 Spatial Cue Preservation and Reference Mixing in Binaural Beamforming</h2>
-<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1772a2308a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09786a7d33" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e70b9483ab" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2c73b77b18">From Binaural MVDR Collinear Collapse to Reference Mixing and the Role of BSM-MagLS</h3>
+<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1772a2308a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09786a7d33" class="anchor-alias" aria-hidden="true"></span><span id="e16-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e70b9483ab" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2c73b77b18">From Binaural MVDR Collinear Collapse to Reference Mixing and the Role of BSM-MagLS</h3>
 <p>On binaural hearing aids and hearables, <strong>where residual background noise sounds located</strong> matters just as much as target intelligibility. Diffuse room noise naturally exhibits low mid- and high-frequency <strong>Interaural Coherence (IC)</strong> near zero, evoking spacious externalized envelopment.</p>
 <p>As proven in <a href="05_beamforming.html#sec-5-5">Chapter 5, §5.5</a>, imposing single-target distortionless constraints $\vec w_e^H \vec a = a_{r_e}$ ($e \in \{\mathrm{L}, \mathrm{R}\}$) across an $M$-microphone binaural wearable array with reference sensors $r_{\mathrm{L}}, r_{\mathrm{R}}$ yields the closed-form <strong>Binaural MVDR (BMVDR)</strong> beamformer with a strictly collinear rank-one structure:</p>
-<p>$$\vec w_{e,\mathrm{BMVDR}}
+<p id="eq-14-20" class="equation-anchor">$$\vec w_{e,\mathrm{BMVDR}}
 =\frac{\mathbf R_{nn}^{-1}\vec a}
 {\vec a^H\mathbf R_{nn}^{-1}\vec a}a_{r_e}^*,
 \qquad e\in\{\mathrm{L},\mathrm{R}\}.
@@ -1290,7 +1295,7 @@ r_{\mathrm{LR}}(0)
 <p>Unlike BSM-MagLS above, which uses fixed filters to fit full-sphere HRTFs, adaptive hearing-aid noise reduction must keep high noise attenuation while restoring diffuse ambience. Alongside BLCMV for directional interferers (<a href="05_beamforming.html#sec-5-5">Chapter 5, §5.5</a>), the classic ultra-low-complexity solution for diffuse noise is <strong>reference microphone mixing</strong>.</p>
 <span id="sec-28" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ee47342a75" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a318aeb8b7">Analytical IC-vs.-SNR Trade-Off Under Reference Microphone Mixing $\beta$</h3>
 <p><strong>BMVDR with Reference Mixing</strong> forms a convex blend of $(1 - \beta)$ BMVDR and $\beta \in [0, 1]$ raw left/right reference microphones (selector vectors $\vec e_{r_{\mathrm{L}}}, \vec e_{r_{\mathrm{R}}}$):</p>
-<p>$$\begin{aligned}
+<p id="eq-14-21" class="equation-anchor">$$\begin{aligned}
 \tilde{\vec w}_{\mathrm{L}}(\beta)
 &=(1-\beta)\vec w_{\mathrm{L},\mathrm{BMVDR}}
 +\beta\vec e_{r_{\mathrm{L}}},\\
@@ -1302,7 +1307,7 @@ r_{\mathrm{LR}}(0)
 <p>$$\tilde{\vec w}_e^H(\beta)\vec a=(1-\beta)a_{r_e}+\beta a_{r_e}=a_{r_e}.$$</p>
 <p>Thus <strong>target ITD and ILD remain completely distortionless at any mixing ratio</strong>, while linearly independent $\vec e_{r_{\mathrm{L}}}$ and $\vec e_{r_{\mathrm{R}}}$ break rank-one collinearity whenever $\beta > 0$.</p>
 <p>Writing per-ear output noise variance $\sigma_{e,\mathrm{out}}^2(\beta)$ ($e \in \{\mathrm{L}, \mathrm{R}\}$) and cross-ear noise covariance $r_{\mathrm{LR}}(\beta)$, the unsquared magnitude output coherence $\mathrm{IC}_{\mathrm{out}}(\beta) \in [0, 1]$ relates to <a href="05_beamforming.html#sec-5-5">Chapter 5, §5.5</a>'s magnitude-squared coherence via $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}} = \mathrm{IC}_{\mathrm{out}}^2$:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-22" class="equation-anchor">$$\begin{aligned}
 \sigma_{e,\mathrm{out}}^2(\beta)
 &=\tilde{\vec w}_e^H(\beta)\,\mathbf R_{nn}\,
 \tilde{\vec w}_e(\beta),\\
@@ -1351,7 +1356,7 @@ r_{\mathrm{LR}}(\beta)
 <li><strong>$\beta = 1.0$</strong>: raw pass-through restores $\mathrm{IC}_{\mathrm{out}} = 0.20000$ at $0\ \mathrm{dB}$ SNR gain.</li>
 </ul>
 <p>Beyond scalar reference mixing, Marquardt, Hohmann, &amp; Doclo (2015) and Marquardt &amp; Doclo (2018) generalize IC preservation to <strong>coherence-constrained binaural multi-channel Wiener filtering (BMWF-IC)</strong> and <strong>partial noise estimation with spectral postfiltering</strong>, achieving finer noise-reduction versus spatial-envelopment trade-offs on general asymmetric hearing-aid arrays.</p>
-<p><img alt="Figure 77: High-frequency Binaural Signal Matching (BSM-LS vs. MagLS) and diffuse-noise interaural coherence preservation" src="../figures_en/fig77_bsm_ls_vs_magls.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig77_bsm_ls_vs_magls.png"><img alt="Figure 77: High-frequency Binaural Signal Matching (BSM-LS vs. MagLS) and diffuse-noise interaural coherence preservation" src="../figures_en/fig77_bsm_ls_vs_magls.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 77 synthesizes §§14.5–14.7 across four panels:</p>
 <ul>
 <li><strong>Panel (a) Two-mic three-direction benchmark</strong>: At broadside $0^\circ$, red BSM-LS drops to $0$ while endfires drop to $1/\sqrt{2} \approx 0.707$; green BSM-MagLS matches gray target $1.0$ across all three angles in one step.</li>
@@ -1363,7 +1368,7 @@ r_{\mathrm{LR}}(\beta)
 <span id="sec-31" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-91eb5a954a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3512acb665">Why Corcos Convective Turbulence Coherence Lengths Are Far Shorter Than Acoustic Wavelengths</h3>
 <p>When walking briskly, cycling, or taking calls on a breezy street wearing TWS earbuds, the primary disturbance facing two-microphone beamformers is <strong>turbulent wind noise</strong>. Beginners often picture wind as a far-field low-frequency acoustic wave that a $d = 1.5\ \mathrm{cm}$ differential pair should cancel cleanly. Physically, the opposite occurs: wind rumble at a microphone diaphragm is <em>not</em> an acoustic wave traveling at $c \approx 343\ \mathrm{m/s}$, but <strong>local turbulent boundary-layer hydrodynamic pseudo-sound</strong> shed across pinna folds and earbud edges.</p>
 <p>The <strong>Corcos (1964) turbulent wall-pressure cross-spectral model</strong> quantifies this gap: turbulent eddies convect downstream at speed $U_c \approx 0.6\text{–}0.8\,U_\infty$ ($2$–$5\ \mathrm{m/s}$ while walking or jogging—two orders of magnitude slower than sound) and decay quickly. Across streamwise spacing $d$, wind spatial coherence magnitude $\gamma_{\mathrm{wind}}(f)$ decays exponentially with convective wavenumber $\kappa_c = 2\pi f / U_c$, in stark contrast to 3D isotropic acoustic diffuse coherence $\gamma_{\mathrm{acoustic}}(f)$:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-23" class="equation-anchor">$$\begin{aligned}
 \gamma_{\mathrm{wind}}(f)
 &=\exp\!\left(-\alpha_{\mathrm{long}}
 \frac{2\pi f d}{U_c}\right),\\
@@ -1407,7 +1412,7 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 <span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-9">14.9 Cross-Modal Own-Voice Fusion of Air-Conduction and Occluded In-Ear / Bone-Conduction Sensors</h2>
 <span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d4e886693e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f2215861c1">Ear-Canal Occlusion Effect and High-Frequency Bone-Conduction Roll-Off</h3>
 <p>When the wearer speaks, own-voice energy reaches an earbud along two complementary physical pathways: airborne radiation diffracting around the cheek to outer <strong>air-conduction microphones</strong>, and vocal-tract, mandible, and skull-cartilage vibrations exciting pressure inside the eartip-sealed ear canal (captured by an inward <strong>In-Ear Microphone</strong>) or driving a <strong>Voice Pickup Unit (VPU)</strong> bone-conduction accelerometer pressed against the ear-canal wall.</p>
-<p><img alt="Figure 113: Acoustic anatomy of wearable micro-arrays and cross-modal own-voice pathways" src="../figures_en/fig113_wearable_own_voice_anatomy.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig113_wearable_own_voice_anatomy.png"><img alt="Figure 113: Acoustic anatomy of wearable micro-arrays and cross-modal own-voice pathways" src="../figures_en/fig113_wearable_own_voice_anatomy.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 113 links both wearable acoustic regimes side by side. <strong>Panel (a)</strong> illustrates cross-modal own-voice pathways: outer air-conduction mics sit directly in Corcos wind while capturing natural broadband fricatives, whereas occluded in-ear mics and bone-conduction VPUs remain shielded behind the eartip. <strong>Panel (b)</strong> connects back to §14.5, showing four blue <strong>Frame mics ($M = 4$)</strong> arrayed along the front brow of an $a \approx 8.5\ \mathrm{cm}$ head, where high-frequency head shadow (ILD) and diffraction delay (ITD) mandate head-mounted BSM manifolds.</p>
 <p>Focusing on Panel (a)'s air–bone synergy highlights two complementary frequency bands:</p>
 <ul>
@@ -1417,7 +1422,7 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 <p>During hardware selection, distinguish an <strong>in-ear feedback microphone</strong> from a <strong>bone-conduction accelerometer (VPU)</strong>. Although the unified linear model below combines both into $H_{\mathrm{occ}}(f)$, a bone-conduction VPU's mechanical bandwidth typically rolls off above $1$–$2\ \mathrm{kHz}$ and depends heavily on contact pressure against concha cartilage, so loose fit causes amplitude and phase drift. Moreover, while a VPU rejects airborne noise, it directly picks up footsteps, chewing, swallowing, and housing rubs, requiring voice activity detection and online relative-transfer-function tracking.</p>
 <span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-07443b972e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0601eae22e">Derivation of Distortionless Cross-Modal MVDR and Wiener Post-Filtered (MMSE) Fusion</h3>
 <p>Stack outer reference air-mic spectrum $Y_{\mathrm{air}}(f)$ atop occluded in-ear / VPU spectrum $Y_{\mathrm{in}}(f)$ into $\vec y(f) \in \mathbb{C}^{2 \times 1}$, choosing <strong>clean outer-mic own-voice $S_{\mathrm{air}}(f)$</strong> as our natural-timbre reference (suppressing $f$):</p>
-<p>$$\begin{aligned}
+<p id="eq-14-24" class="equation-anchor">$$\begin{aligned}
 \vec y
 &=\begin{bmatrix}Y_{\mathrm{air}}\\Y_{\mathrm{in}}\end{bmatrix}
 =\vec c\,S_{\mathrm{air}}+\vec v,\\
@@ -1447,7 +1452,7 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 {1+\phi_s\vec c^H\mathbf R_{nn}^{-1}\vec c}.
 \end{aligned}$$</p>
 <p>Multiplying both sides by $\phi_s$, then multiplying numerator and denominator by the positive scalar $\vec c^H\mathbf R_{nn}^{-1}\vec c$ to isolate $\gamma_{\mathrm{out}} = \phi_s(\vec c^H\mathbf R_{nn}^{-1}\vec c)$ and $\vec g_{\mathrm{MVDR}}$, factors the <strong>MMSE multi-channel Wiener solution</strong> cleanly into cross-modal MVDR cascaded with a scalar Wiener post-filter:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-25" class="equation-anchor">$$\begin{aligned}
 \vec g_{\mathrm{MVDR}}
 &=\frac{\mathbf R_{nn}^{-1}\vec c}
 {\vec c^H\mathbf R_{nn}^{-1}\vec c},\\
@@ -1509,7 +1514,7 @@ g_{\mathrm{MVDR},2}
 </li>
 </ol>
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2af1d86494" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-de32b1c286">Reading Figure 78: Why Naive Inverse Equalization Amplifies High-Frequency Noise by 20 dB</h3>
-<p><img alt="Figure 78: Wearable wind-noise physics and air/in-ear cross-modal MVDR own-voice fusion" src="../figures_en/fig78_own_voice_fusion.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig78_own_voice_fusion.png"><img alt="Figure 78: Wearable wind-noise physics and air/in-ear cross-modal MVDR own-voice fusion" src="../figures_en/fig78_own_voice_fusion.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 78 aligns theoretical wind coherence, wideband fusion SINR, dual-tone target gain, and decomposed PCM MSEs:</p>
 <ul>
 <li><strong>Panel (a) Acoustic diffuse vs. turbulent wind coherence at $1.5\ \mathrm{cm}$ spacing</strong>: Solid blue diffuse sound stays $> 0.95$ up to $2\ \mathrm{kHz}$, whereas dashed red Corcos wind ($U_c = 3\ \mathrm{m/s}, \alpha_{\mathrm{long}} = 0.14$) plunges toward zero within a few hundred Hz.</li>
@@ -1521,14 +1526,14 @@ g_{\mathrm{MVDR},2}
 <span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-da576ba335" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-96240cf007">Coherent Superposition of Passive Ear-Canal Leakage and Active Electro-Acoustic Playback</h3>
 <p>Beyond transmitting own voice cleanly, in-ear devices must also let users hear the outside world naturally via <strong>Hear-Through (Transparency Mode)</strong>: outer microphones capture ambient sound, digital filters compensate passive eartip attenuation, and the miniature speaker (receiver) plays it back into the ear canal.</p>
 <p>Physically, external sound reaches the eardrum through <strong>two parallel paths</strong>, not one. Low- and mid-frequency waves leak directly around the silicone eartip seal (<strong>passive acoustic leakage</strong>), while the <strong>active electro-acoustic path</strong> arrives delayed by ADC anti-aliasing, DSP buffering/filtering, DAC reconstruction, and transducer propagation.</p>
-<p><img alt="Figure 114: Physical dual-path model of Hear-Through mode and the origin of comb filtering" src="../figures_en/fig114_hear_through_leakage_path.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig114_hear_through_leakage_path.png"><img alt="Figure 114: Physical dual-path model of Hear-Through mode and the origin of comb filtering" src="../figures_en/fig114_hear_through_leakage_path.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 114 connects the physical ear-canal paths directly to the resulting comb-filter spectrum:</p>
 <ul>
 <li><strong>Panel (a) Ear-canal dual-path acoustic model</strong>: Shows the eardrum sum $Y(f) = \bigl(g_{\mathrm{leak}} + g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}}\bigr)S(f)$, where $g_{\mathrm{leak}} \in \mathbb{R}$ is near-zero-delay passive leakage gain, $g_{\mathrm{ht}} \in \mathbb{R}$ is active DSP Hear-Through gain, and $\tau_{\mathrm{proc}} \ge 0$ is net arrival delay relative to passive leakage.</li>
 <li><strong>Panel (b) Comb-filter notches ($g_{\mathrm{leak}} = 0.45, g_{\mathrm{ht}} = 0.55$)</strong>: Constructive peaks reach $0.45 + 0.55 = 1.0$ ($0\ \mathrm{dB}$) while destructive notches drop to $|0.45 - 0.55| = 0.10$ ($-20\ \mathrm{dB}$). Solid red ($\tau_{\mathrm{proc}} = 0.5\ \mathrm{ms}$) carves deep $-20\ \mathrm{dB}$ notches at $1, 3, 5\ \mathrm{kHz}$; dashed green ($\tau_{\mathrm{proc}} = 0.1\ \mathrm{ms}$) pushes the <strong>1st notch to $5\ \mathrm{kHz}$</strong> (avoiding deep dips below $4\ \mathrm{kHz}$), though it is not flat across voice frequencies—rolling gently to $-1.8\ \mathrm{dB}$ at $2\ \mathrm{kHz}$, $-4.5\ \mathrm{dB}$ at $3\ \mathrm{kHz}$, and $-9.8\ \mathrm{dB}$ at $4\ \mathrm{kHz}$.</li>
 </ul>
 <p>The combined eardrum transfer function $H_{\mathrm{total}}(f)$ and power gain $|H_{\mathrm{total}}(f)|^2$ follow directly:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-26" class="equation-anchor">$$\begin{aligned}
 H_{\mathrm{total}}(f)
 &=g_{\mathrm{leak}}
 +g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}},\\
@@ -1537,8 +1542,8 @@ H_{\mathrm{total}}(f)
 &\quad+2g_{\mathrm{leak}}g_{\mathrm{ht}}
 \cos(2\pi f\tau_{\mathrm{proc}}).
 \end{aligned}\tag{14-26}$$</p>
-<p>For same-polarity paths ($g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$) of comparable gain, odd half-wavelength delays $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$ ($\cos = -1$) carve periodic <strong>destructive comb notches</strong>:</p>
-<p>$$f_m
+<p>For same-polarity paths ($g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$) of comparable gain, delays of an odd number of half-periods $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$ ($\cos = -1$) carve periodic <strong>destructive comb notches</strong>:</p>
+<p id="eq-14-27" class="equation-anchor">$$f_m
 =\frac{2m+1}{2\tau_{\mathrm{proc}}},\qquad
 m=0,1,2,\ldots
 \tag{14-27}$$</p>
@@ -1553,15 +1558,15 @@ m=0,1,2,\ldots
 <span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9718d71d6d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2446522ba9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f3056f87a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-615e612fa5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6f7c64018" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6ff7b7db1d">Worked Calculation 14-5: 250 Hz Comb Notch at 2 ms Latency and Reading Figure 79</h3>
 <p>Even at a tight $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$ ($D = 32$ samples at $f_s = 16\ \mathrm{kHz}$) with $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ (<code>hear_through_response</code>):</p>
 <ul>
-<li><strong>Comb-notch series</strong>: The first notch lands at $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$ ($4\ \mathrm{ms} = 64$-sample period, so $32$ samples $= \lambda/2$ gives $e^{-\mathrm{j}\pi} = -1$ and $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 0$), repeating every $500\ \mathrm{Hz}$ at $750, 1250, \ldots, 3750\ \mathrm{Hz}$.</li>
+<li><strong>Comb-notch series</strong>: The first notch lands at $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$ ($4\ \mathrm{ms} = 64$-sample period, so a $32$-sample delay spans half a period and gives $e^{-\mathrm{j}\pi} = -1$ and $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 0$), repeating every $500\ \mathrm{Hz}$ at $750, 1250, \ldots, 3750\ \mathrm{Hz}$.</li>
 <li><strong>Constructive peak</strong>: At $f = 4000\ \mathrm{Hz}$, $f\tau_{\mathrm{proc}} = 8$ full cycles ($e^{-\mathrm{j}16\pi} = +1$) doubles amplitude to $H_{\mathrm{total}}(4000\ \mathrm{Hz}) = 2.0$ ($+6.02\ \mathrm{dB}$).</li>
-<li><strong>First-notch design ceiling</strong>: Under this equal-gain same-polarity model, pushing $f_0 \ge 5\ \mathrm{kHz}$ requires $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$; gentle cosine roll-off still remains below $5\ \mathrm{kHz}$.</li>
+<li><strong>First-notch design ceiling</strong>: Under this equal-gain same-polarity model, pushing $f_0 \ge 5\ \mathrm{kHz}$ requires $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$; below $5\ \mathrm{kHz}$, the response still falls toward the first notch.</li>
 </ul>
-<p><img alt="Figure 79: TWS Hear-Through processing delay and passive-leakage comb-filtering artifacts" src="../figures_en/fig79_hear_through_comb.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig79_hear_through_comb.png"><img alt="Figure 79: TWS Hear-Through processing delay and passive-leakage comb-filtering artifacts" src="../figures_en/fig79_hear_through_comb.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 79 verifies Hear-Through comb filtering across three panels:</p>
 <ul>
-<li><strong>Panel (a) Equal-gain leakage-plus-playback power response</strong>: Solid red ($\tau = 2.0\ \mathrm{ms}$, display floor $-30\ \mathrm{dB}$) carves deep notches at $250\ \mathrm{Hz}$ and odd multiples while peaking at $+6.0\ \mathrm{dB}$ at even multiples; dashed blue ($\tau = 0.1\ \mathrm{ms}$) stays free of notches across the core speech band before rolling toward $5000\ \mathrm{Hz}$.</li>
-<li><strong>Panel (b) First notch frequency $f_0 = 1/(2\tau)$ vs. delay $\tau$</strong>: Log-log slope $-1$ line marking $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$, $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$, and the green $4\ \mathrm{kHz}$ speech-band threshold $\tau = 0.125\ \mathrm{ms}$.</li>
+<li><strong>Panel (a) Equal-gain leakage-plus-playback power response</strong>: Solid red ($\tau = 2.0\ \mathrm{ms}$, display floor $-30\ \mathrm{dB}$) carves deep notches at $250\ \mathrm{Hz}$ and odd multiples while peaking at $+6.0\ \mathrm{dB}$ at even multiples; dashed blue ($\tau = 0.1\ \mathrm{ms}$) has no exact null in the plotted band. Its first null is at $5000\ \mathrm{Hz}$, and the gain falls as the frequency approaches it.</li>
+<li><strong>Panel (b) First notch frequency $f_0 = 1/(2\tau)$ vs. delay $\tau$</strong>. The log-log line has slope $-1$ and marks $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$ and $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$. At the green threshold $\tau = 0.125\ \mathrm{ms}$, the first notch lies at exactly $4\ \mathrm{kHz}$. A shorter delay places the notch above $4\ \mathrm{kHz}$.</li>
 <li><strong>Panel (c) Dual-frequency PCM check ($\tau = 2.0\ \mathrm{ms}$)</strong>: Compares steady-window peak amplitudes of clean reference (<code>0.10</code> at both tones) against the $2\ \mathrm{ms}$ comb output: $250\ \mathrm{Hz}$ ($\tau = 0.5$ cycle) cancels to <code>0.00</code> (<code>0×</code> notch), while $4000\ \mathrm{Hz}$ ($\tau = 8$ cycles) doubles in phase to <code>0.20</code> (<code>2.0×</code>, <code>+6.0 dB</code>).</li>
 </ul>
 <span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a5036ff307" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1bb667cb45">Microsecond Time-Domain Hardware Pipelines and Milliwatt Compute Budgets</h3>
@@ -1576,7 +1581,7 @@ m=0,1,2,\ldots
 <li><strong><code>FxLMS</code> gating during own-voice speech</strong>: Adaptive feedback/hybrid ANC uses Filtered-x LMS (<code>FxLMS</code>) to minimize FB error; unchecked own-voice energy entering FB can drive <code>FxLMS</code> to diverge or cancel the wearer's voice. Production hearables use an own-voice activity detector (OVAD, combining FF/FB energy ratios and coherence) to freeze or throttle <code>FxLMS</code> and transition to OEC.</li>
 </ul>
 <p><strong>Bluetooth Classic Hands-Free Profile (HFP) vs. BLE LE Audio uplink trade-offs</strong>: Wireless transport profiles directly bound whether spatial multi-channel audio can leave the earbuds. Bluetooth Classic <strong>HFP (Hands-Free Profile)</strong> runs over synchronous connection-oriented links (<code>SCO</code> / <code>eSCO</code>), whereas <strong>BLE LE Audio</strong> introduces <strong>Connected Isochronous Streams (CIS)</strong> and <strong>Broadcast Isochronous Streams (BIS)</strong>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Wireless Profile / Codecs &amp; Bandwidth)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Wireless Profile</th>
@@ -1601,20 +1606,20 @@ m=0,1,2,\ldots
 </tbody>
 </table></div>
 <p>The LC3 example uses BAP configuration <code>48_2_1</code>. Its per-channel payload rate is $100\times8/0.010=80000\ \mathrm{bit/s}$. BAP defines maximum transport latency and presentation delay separately. Reporting end-to-end latency also requires measurements from capture input to application output on the device. Binaural fusion depends on the time and rate offsets between the two sampled channels, as discussed in <a href="10_engineering-practice.html#sec-10-2">Chapter 10, §10.2</a> and <a href="13_distributed-enhancement.html">Chapter 13</a>. <a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BAP_v1.0/out/en/index-en.html">Bluetooth SIG, BAP §4.4, Tables 4.1 and 5.2</a>.</p>
-<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 Reproducible Code Entry Points, Synthetic Audio Comparisons, and Exercises (E14-01–E14-16)</h2>
+<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-537ea8a07e" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 Reproducible Code Entry Points, Synthetic Audio Comparisons, and Exercises (E14-01–E14-16)</h2>
 <blockquote>
 <p><strong>Companion Code, Synthetic Listening Audio, and Reproducibility</strong>: Pure-NumPy kernels and all 16 exercise runners reside under <code>codes/chapters/ch14/</code> (covering tetrahedral FOA, BSM-MagLS, cross-modal fusion, and $\max\text{-}r_E$/SOFA verification). Run <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> and <code>generate_wearable_audio --check</code> to reproduce exercises and audit $6$ deterministic $16\,\mathrm{kHz}$ dual-tone WAVs read-only (teaching mechanism benchmarks rather than real ear-canal or wind-tunnel recordings; lower headphone volume before listening because of $4$–$5\,\mathrm{kHz}$ pure tones).</p>
 <p>Listening clips &amp; manifest: <a href="../site/wearable_audio/wearable_clean_ref.wav">Clean Dual-Tone Ref</a><audio class="audio-sample" controls preload="none" aria-label="Clean Dual-Tone Ref" src="../site/wearable_audio/wearable_clean_ref.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_air_wind_2ch.wav">Outer 2-Mic Wind</a><audio class="audio-sample" controls preload="none" aria-label="Outer 2-Mic Wind" src="../site/wearable_audio/wearable_air_wind_2ch.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_inear_occluded.wav">Raw Occluded In-Ear</a><audio class="audio-sample" controls preload="none" aria-label="Raw Occluded In-Ear" src="../site/wearable_audio/wearable_inear_occluded.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_inear_equalized.wav">Naive Equalized In-Ear</a><audio class="audio-sample" controls preload="none" aria-label="Naive Equalized In-Ear" src="../site/wearable_audio/wearable_inear_equalized.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_fused_output.wav">Cross-Modal MVDR Fused</a><audio class="audio-sample" controls preload="none" aria-label="Cross-Modal MVDR Fused" src="../site/wearable_audio/wearable_fused_output.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/wearable_hearthrough_comb.wav">Hear-Through 2 ms Comb</a><audio class="audio-sample" controls preload="none" aria-label="Hear-Through 2 ms Comb" src="../site/wearable_audio/wearable_hearthrough_comb.wav">Use the WAV link above to download.</audio> | <a href="../site/wearable_audio/MANIFEST.json">Manifest <code>MANIFEST.json</code></a>.</p>
 <p>Complete module lists, synthesis parameters, plotting commands, and external library interface audits live in the <a href="research/05_exercises_and_audio.html">Exercises &amp; Audio Manual</a> and the <a href="research/06_frontier_and_verification.html">Frontier &amp; Verification Manual</a>.</p>
 </blockquote>
 <p>Three-tier verification logs analytical expectations, pre-export <code>float64</code> components, and decoded 16-bit integer WAV steady-window ratios (scaled by $32768$) separately (audited in <a href="#e14-13">E14-13</a>):</p>
-<p>$$\mathrm{NMSE}_{\mathrm{PCM}}
+<p id="eq-14-28" class="equation-anchor">$$\mathrm{NMSE}_{\mathrm{PCM}}
 =\frac{\sum_{n=1600}^{30399}\bigl(Y_{\mathrm{int}}[n]
 -D_{\mathrm{int}}[n]\bigr)^2}
 {\sum_{n=1600}^{30399}D_{\mathrm{int}}[n]^2}.
 \tag{14-28}$$</p>
 <p>The $16$ exercises below preserve their canonical IDs <code>E14-01</code>–<code>E14-16</code> and are grouped into two study tiers:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Study Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Study Tier</th>
@@ -1655,12 +1660,12 @@ m=0,1,2,\ldots
 <p>Left-multiplying Eq. (14-5) ($g_W = 1/2, g_1 = \sqrt{3}/2$) yields $W = 1, X = 1/\sqrt{2}, Y = 1/\sqrt{2}, Z = 0$, i.e., <code>WXYZ</code> $= [1, 1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$ and <code>ACN</code> ($[W, Y, Z, X]^\top$) $= [1, 1/\sqrt{2}, 0, 1/\sqrt{2}]^\top$.</p>
 <p><span id="e16-02" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-02"></a></p>
 <span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-555e5b8dc1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-922936cd4d" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9cb1575955">E14-02: Open-Sphere Modal Null $\kappa R = \pi$ and Spatial Aliasing Ceiling</h3>
-<p><strong>Problem.</strong> For open-sphere tetrahedral radius $R = 1.5\ \mathrm{cm}$ at $c = 343\ \mathrm{m/s}$, find: (1) first $b_0(\kappa R) = 0$ null $f_{\mathrm{null}}$; (2) $\kappa R = 1$ aliasing limit $f_{\mathrm{alias}}$; (3) $|b_1(\kappa R)|$ and inverse-EQ dB boost at $f = 100\ \mathrm{Hz}$, plus the spherical 2-design discrete leakage boundary below $\kappa R = 1$.</p>
+<p><strong>Problem.</strong> For open-sphere tetrahedral radius $R = 1.5\ \mathrm{cm}$ at $c = 343\ \mathrm{m/s}$, find: (1) first $b_0(\kappa R) = 0$ null $f_{\mathrm{null}}$; (2) $\kappa R = 1$ estimated aliasing scale $f_{\mathrm{alias}}$; (3) $|b_1(\kappa R)|$ and inverse-EQ dB boost at $f = 100\ \mathrm{Hz}$, plus the spherical 2-design discrete leakage boundary below $\kappa R = 1$.</p>
 <p><strong>Solution.</strong> Evaluating each part in turn:</p>
 <ul>
 <li><strong>(1) First omnidirectional null</strong>: $\kappa R = \pi \implies f_{\mathrm{null}} = c / (2R) = 343 / 0.03 \approx 11433.33\ \mathrm{Hz}$, where $b_0(\pi) = 0$ and the omnidirectional sum loses zeroth-order pressure completely.</li>
-<li><strong>(2) First-order aliasing ceiling</strong>: $\kappa R = 1 \implies f_{\mathrm{alias}} = c / (2\pi R) \approx 3639.34\ \mathrm{Hz}$, above which higher-order harmonics heavily alias into first-order channels.</li>
-<li><strong>(3) Low-frequency EQ &amp; 2-design leakage</strong>: At $100\ \mathrm{Hz}$, $\kappa R = 3\pi / 343 \approx 0.0274775$ gives $|b_1| \approx 0.0091585$ via Eq. (14-6), needing $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$ boost—mandating WNG gain limiting. From §14.2's spherical 2-design ratio $|Z|/|X| = \tan(\kappa R/\sqrt{6})$, a horizontal $\theta = 45^\circ$ wave leaks $20.70\%$ at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$.</li>
+<li><strong>(2) Estimated first-order aliasing scale</strong>: $\kappa R = 1 \implies f_{\mathrm{alias}} = c / (2\pi R) \approx 3639.34\ \mathrm{Hz}$, a design scale for significant contamination. The four-capsule geometry can already leak higher orders below it.</li>
+<li><strong>(3) Low-frequency EQ &amp; 2-design leakage</strong>: At $100\ \mathrm{Hz}$, $\kappa R = 3\pi / 343 \approx 0.0274775$ gives $|b_1| \approx 0.0091585$ via Eq. (14-6), needing $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$ boost—mandating WNG gain limiting. From §14.2's spherical 2-design ratio $|Z|/|X| = \left|\tan(\kappa R/\sqrt{6})\right|$, a horizontal $\theta = 45^\circ$ wave leaks $20.70\%$ at $\kappa R = 0.5$ and $43.26\%$ at $\kappa R = 1.0$.</li>
 </ul>
 <p><span id="e16-03" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-03"></a></p>
 <span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb969a1450" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-327e074871" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-fa102aaf74">E14-03: Active 3D Scene Rotation Versus Head-Tracked Counter-Rotation</h3>
@@ -1761,11 +1766,11 @@ m=0,1,2,\ldots
 </ul>
 <p><span id="e16-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-14"></a></p>
 <span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a2a77f50a2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c7c051388e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-52f6b499cb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3652b73e43">E14-14: First-Order Ambisonic Energy-Vector ($\max\text{-}r_E$) Decoding and Sidelobe Suppression</h3>
-<p><strong>Problem.</strong> Consider an $L$-loudspeaker centrally symmetric $D$-dimensional spherical 3-design isotropic layout whose first and third directional moments vanish ($\sum_\ell \vec u_\ell = \vec 0$, $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$) with second moment $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$. Here $D = 2$ uses a horizontal regular hexagon ($L = 6, \mathbf P_2 = \operatorname{diag}(1, 1, 0)$) and $D = 3$ uses a regular octahedron ($L = 6, \mathbf P_3 = \mathbf I_3$; §14.2's 4-point tetrahedron is only a 2-design).</p>
-<p>A first-order decoder feeds loudspeaker $\ell$ with dipole weight $g_1 \ge 0$: (1) prove total radiated power $\sum_\ell d_\ell^2$ is independent of $\vec n_s$, derive Gerzon's energy vector $\vec r_E$, and find optimal $g_1^{\star}$ maximizing $\|\vec r_E\|_2$ for $D = 2, 3$; (2) for $\vec n_s = [1, 0, 0]^\top$, evaluate $\|\vec r_E\|_2$, minimum gain, and rear sidelobe suppression under Basic ($g_1 = 1$), $\max\text{-}r_E$, and in-phase ($g_1 = 1/D$) decoding.</p>
+<p><strong>Problem.</strong> Consider an $L$-loudspeaker centrally symmetric $D$-dimensional spherical 3-design isotropic layout whose first and third directional moments vanish ($\sum_\ell \vec u_\ell = \vec 0$, $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$) with second moment $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$. The unit source direction lies in the layout's span, so $\mathbf P_D\vec n_s=\vec n_s$. Here $D = 2$ uses a horizontal regular hexagon ($L = 6, \mathbf P_2 = \operatorname{diag}(1, 1, 0)$) and $D = 3$ uses a regular octahedron ($L = 6, \mathbf P_3 = \mathbf I_3$; §14.2's 4-point tetrahedron is only a 2-design).</p>
+<p>A first-order decoder feeds loudspeaker $\ell$ with dipole weight $g_1 \ge 0$: (1) prove the sum of squared feed gains $\sum_\ell d_\ell^2$ is independent of $\vec n_s$, derive Gerzon's energy vector $\vec r_E$, and find optimal $g_1^{\star}$ maximizing $\|\vec r_E\|_2$ for $D = 2, 3$; (2) for $\vec n_s = [1, 0, 0]^\top$, evaluate $\|\vec r_E\|_2$, minimum gain, and rear feed power relative to Basic under Basic ($g_1 = 1$), $\max\text{-}r_E$, and in-phase ($g_1 = 1/D$) decoding. Use the same zero-order feed gain $1/L$ in each mode.</p>
 <p><strong>Solution.</strong> (1) On a $D \in \{2, 3\}$ spherical 3-design, $\vec n_s$ satisfies $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s) = 0$, $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 = L / D$, and $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$.</p>
-<p>Squaring $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ and summing cancels the linear cross-term, leaving total power $\sum_\ell d_\ell^2 = (1 + D g_1^2)/L$ independent of $\vec n_s$. Likewise $\sum_\ell d_\ell^2\vec u_\ell$ cancels zeroth- and second-order odd terms to leave $\frac{2g_1}{L}\vec n_s$; dividing and canceling $1/L$ yields:</p>
-<p>$$\begin{aligned}
+<p>Squaring $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ and summing cancels the linear cross-term, leaving $\sum_\ell d_\ell^2 = (1 + D g_1^2)/L$ independent of $\vec n_s$. Likewise $\sum_\ell d_\ell^2\vec u_\ell$ cancels zeroth- and second-order odd terms to leave $\frac{2g_1}{L}\vec n_s$; dividing and canceling $1/L$ yields:</p>
+<p id="eq-14-29" class="equation-anchor">$$\begin{aligned}
 d_\ell(\vec n_s)
 &=\frac{1}{L}\bigl(1+D\,g_1\,\vec u_\ell^\top\vec n_s\bigr),\\
 \vec r_E
@@ -1776,8 +1781,8 @@ d_\ell(\vec n_s)
 <p>Differentiating $f(g_1) = 2g_1 / (1 + Dg_1^2)$ sets $2(1 - D g_1^2) = 0$, giving $g_1^{\star} = 1 / \sqrt{D}$. Thus 2D rings ($D = 2$) follow the positive root of Chebyshev polynomial $T_2(g_1) = 2g_1^2 - 1 = 0$ ($1/\sqrt{2} \approx 0.707107$), while 3D spheres ($D = 3$) follow the positive root of Legendre polynomial $P_2(g_1) = \frac{1}{2}(3g_1^2 - 1) = 0$ ($1/\sqrt{3} \approx 0.577350$); do not interchange the two.</p>
 <p>(2) Evaluating at $\vec n_s = [1, 0, 0]^\top$ (<code>ambisonic_sofa_rendering.py</code> &amp; <code>E14-14</code>):</p>
 <ul>
-<li><strong>2D Regular Hexagon ($D = 2, L = 6$)</strong>: Basic ($g_1 = 1$) gives $\|\vec r_E\|_2 = 2/3 \approx 0.666667$ and rear gain $-1/6 \approx -0.166667$; $\max\text{-}r_E$ ($g_1 = 1/\sqrt{2}$) raises $\|\vec r_E\|_2$ to $1/\sqrt{2} \approx 0.707107$ (energy spread $2\arccos\|\vec r_E\|_2 = 90.00^\circ$), lowers rear gain to $(1 - \sqrt{2})/6 \approx -0.069036$, and cuts rear power by $-7.66\ \mathrm{dB}$; in-phase ($g_1 = 0.5$) zeroes rear gain while keeping $\|\vec r_E\|_2 = 2/3$.</li>
-<li><strong>3D Regular Octahedron ($D = 3, L = 6$)</strong>: Basic ($g_1 = 1$) gives $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$, $\|\vec r_E\|_2 = 0.500000$, and a $-1/3$ rear lobe; 3D $\max\text{-}r_E$ ($g_1 = 1/\sqrt{3}$) lifts $\|\vec r_E\|_2$ to $1/\sqrt{3} \approx 0.577350$, cuts rear gain to $(1 - \sqrt{3})/6 \approx -0.122008$ ($-8.73\ \mathrm{dB}$); 3D in-phase ($g_1 = 1/3$) gives non-negative $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$, eliminating off-center antiphase coloration.</li>
+<li><strong>2D Regular Hexagon ($D = 2, L = 6$)</strong>: Basic ($g_1 = 1$) gives $\|\vec r_E\|_2 = 2/3 \approx 0.666667$ and rear gain $-1/6 \approx -0.166667$; $\max\text{-}r_E$ ($g_1 = 1/\sqrt{2}$) raises $\|\vec r_E\|_2$ to $1/\sqrt{2} \approx 0.707107$ (energy spread $2\arccos\|\vec r_E\|_2 = 90.00^\circ$), lowers rear gain to $(1 - \sqrt{2})/6 \approx -0.069036$, and yields rear feed power $7.66\ \mathrm{dB}$ below Basic; in-phase ($g_1 = 0.5$) zeroes rear gain while keeping $\|\vec r_E\|_2 = 2/3$.</li>
+<li><strong>3D Regular Octahedron ($D = 3, L = 6$)</strong>: Basic ($g_1 = 1$) gives $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$, $\|\vec r_E\|_2 = 0.500000$, and a $-1/3$ rear lobe; 3D $\max\text{-}r_E$ ($g_1 = 1/\sqrt{3}$) lifts $\|\vec r_E\|_2$ to $1/\sqrt{3} \approx 0.577350$, cuts rear gain to $(1 - \sqrt{3})/6 \approx -0.122008$, with rear feed power $8.73\ \mathrm{dB}$ below Basic; 3D in-phase ($g_1 = 1/3$) gives non-negative $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$, with zero rear feed and $\|\vec r_E\|_2=0.5$.</li>
 </ul>
 <p><span id="e16-18" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-15"></a></p>
 <span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d3076b1ca1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d7b38e683b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-66209d9215" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-57d2001b55">E14-15: SOFA Binaural Coordinate Conventions and Head-Tracking Latency Bounds</h3>
@@ -1794,7 +1799,7 @@ d_\ell(\vec n_s)
 &=4|p|^2\cos^2\phi\,\sin^2(\delta/2).
 \end{aligned}$$</p>
 <p>Taking the square root gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-14-30" class="equation-anchor">$$\begin{aligned}
 \Delta\theta_{\mathrm{lag}}
 &=|\dot\theta_{\mathrm{yaw}}|\,\tau_{\mathrm{lag}},\\
 \|\vec b_{\mathrm{lag}}-\vec b_{\mathrm{ideal}}\|_2
@@ -1808,7 +1813,7 @@ d_\ell(\vec n_s)
 </ul>
 <p><a id="e14-16"></a></p>
 <span id="sec-58" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-93f31db349" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-10e64ea03a">E14-16: Rigid-Sphere Higher-Order Ambisonics ($N=2$, 9-Channel vs. $N=1$, 4-Channel) Radial Mode Boost and Low-Frequency WNG Amplification</h3>
-<p><strong>Problem.</strong> Consider a rigid solid spherical array of radius $R = 4.2\ \mathrm{cm}$ (commercial $Q = 32$-capsule Eigenmike em32 scale) at $c = 343\ \mathrm{m/s}$, using §14.2 sphere-mean normalization ($b_0^{\mathrm{rigid}}(0) = 1$, differing from <a href="05_beamforming.html#sec-5-8">Chapter 5, §5.8 Eq. (5-24)</a> only by $4\pi$):</p>
+<p><strong>Problem.</strong> Consider a rigid solid spherical array of radius $R = 4.2\ \mathrm{cm}$ (commercial $Q = 32$-capsule Eigenmike em32 scale) at $c = 343\ \mathrm{m/s}$, using §14.2 sphere-mean normalization ($b_0^{\mathrm{rigid}}(0) = 1$, with the rigid-sphere weights in <a href="18_appendix-advanced-math.html#sec-18-6-2">Appendix C, §18.6.2 Eq. (18-20)</a> divided by $4\pi$):</p>
 <p>$$\begin{aligned}
 b_l^{\mathrm{rigid}}(\kappa R)
 &=\mathrm{j}^l\!\left[j_l(\kappa R)
@@ -1831,7 +1836,7 @@ h_l^{(2)}(\kappa R)\right]\\
 &=\frac{81}{x^4}+\frac{9}{x^2}-2+x^2.
 \end{aligned}$$</p>
 <p>Retaining leading terms for $x \ll 1$ gives $\lvert b_1^{\mathrm{rigid}}(x)\rvert \approx x/2$ ($+20\ \mathrm{dB/dec}$ inverse boost) and $\lvert b_2^{\mathrm{rigid}}(x)\rvert \approx x^2/9$ ($+40\ \mathrm{dB/dec}$). By AM–GM, the Tikhonov filter obeys $\lvert d_l\rvert \le \frac{1}{2\lambda_{\mathrm{reg}}} = 10$ ($+20.00\ \mathrm{dB}$, attained at $\lvert b_l\rvert = \lambda_{\mathrm{reg}}$). Evaluating all operating points (<code>E14-16</code>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (() / Order (Channels))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">$\kappa R$ ($f$)</th>
@@ -1927,7 +1932,7 @@ h_l^{(2)}(\kappa R)\right]\\
 {\sum_{l=0}^{N}(2l+1)\,\lvert d_l\rvert^2}.
 \end{aligned}$$</p>
 <p>Comparing $N = 1$ ($4$ ch) vs. $N = 2$ ($9$ ch) without regularization and at $\lambda_{\mathrm{reg}} = 0.05$ ($Q = 32$ in parentheses):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Order (Ch) / Unreg () (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">$\kappa R$</th>
@@ -1999,7 +2004,7 @@ h_l^{(2)}(\kappa R)\right]\\
 <li>Rafaely, B., <em>Fundamentals of Spherical Array Processing</em>, Springer (1st ed. 2015; 2nd ed. 2019, Chs. 2–4, <a href="https://doi.org/10.1007/978-3-319-99561-8">DOI</a>); and Zotter, F. &amp; Frank, M., <em>Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality</em>, Springer, 2019 (<a href="https://doi.org/10.1007/978-3-030-17207-7">DOI</a>): systematically develop open- and rigid-sphere radial modal weights $b_l(\kappa R)$, HOA rotations, and 3D Ambisonic encoding/decoding theory.</li>
 <li>Pulkki, V., <em>Spatial Sound Reproduction with Directional Audio Coding</em>, <em>JAES</em> 55(6), 2007, pp. 503–516 (<a href="https://www.aes.org/publications/elibrary-page/?id=14170">AES E-Library</a>); and Epain, N. &amp; Jin, C. T., <em>Spherical Harmonic Signal Covariance and Sound Field Diffuseness</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 24(10), 2016, pp. 1796–1807 (<a href="https://doi.org/10.1109/TASLP.2016.2585862">DOI</a>): introduce DirAC parametric spatial coding via short-time active intensity and diffuseness $\psi$ Eq. (14-12) and higher-order covariance-eigenvalue diffuseness estimation (COMEDIE).</li>
 <li>3GPP, <em>TS 26.253: Codec for Immersive Voice and Audio Services (IVAS); Detailed Algorithmic Description</em>, 2024–2025; and ISO/IEC, <em>ISO/IEC 23090-4:2025: Information Technology — Coded Representation of Immersive Media — Part 4: MPEG-I Immersive Audio</em>, 2025: standardize DirAC-derived MASA parametric spatial audio for 5G communications and 6DoF immersive audio rendering with occlusion, diffraction, and Doppler acoustics.</li>
-<li>Schörkhuber, C., Zaunschirm, M., &amp; Höldrich, R., <em>Binaural Rendering of Ambisonic Signals via Magnitude Least Squares</em>, DAGA 2018, pp. 339–342: formulates high-frequency Magnitude Least Squares (MagLS) releasing target phase degrees of freedom together with cross-frequency phase recursion.</li>
+<li>Schörkhuber, C., Zaunschirm, M., &amp; Höldrich, R., <em>Binaural Rendering of Ambisonic Signals via Magnitude Least Squares</em>, DAGA 2018, pp. 339–342. Eq. (12) defines complex fitting at low frequencies and magnitude fitting at high frequencies. Eqs. (13)–(15) align the overall phase of neighboring bins. <a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf">Author paper</a></li>
 <li>Madmoni, L., Donley, J., Tourbabin, V., &amp; Rafaely, B., <em>Beamforming-Based Binaural Reproduction by Matching of Binaural Signals</em>, AES AVAR, 2020; and Madmoni, L., Ben-Hur, Z., Donley, J., Tourbabin, V., &amp; Rafaely, B., <em>Design and Analysis of Binaural Signal Matching with Arbitrary Microphone Arrays and Listener Head Rotations</em>, <em>EURASIP Journal on Audio, Speech, and Music Processing</em> 2025:11, 2025 (<a href="https://doi.org/10.1186/s13636-025-00402-9">DOI</a>): establishes complete BSM-LS, high-frequency BSM-MagLS, and head-tracked pipelines for smart glasses and irregular head-worn arrays.</li>
 <li>Donley, J. et al., <em>EasyCom: An Augmented Reality Dataset to Support Algorithms for Easy Communication in Noisy Environments</em>, 2021 (<a href="https://arxiv.org/abs/2107.04174">arXiv:2107.04174</a>); Engel, J. et al., <em>Project Aria: A New Tool for Egocentric Multi-Modal AI Research</em>, 2023 (<a href="https://arxiv.org/abs/2308.13561">arXiv:2308.13561</a>); Hafezi, S. et al., <em>Subspace Hybrid Beamforming for Head-Worn Microphone Arrays</em>, ICASSP 2023 (<a href="https://arxiv.org/abs/2303.08967">arXiv:2303.08967</a>); and Corey, R. M. &amp; Singer, A. C., <em>Motion-Tolerant Beamforming with Deformable Microphone Arrays</em>, IEEE WASPAA 2019 (<a href="https://doi.org/10.1109/WASPAA.2019.8937147">DOI</a>): provide canonical egocentric smart-glasses benchmarks and adaptive beamforming architectures for rapid head motion and deformable wearable arrays.</li>
 <li>Marquardt, D., Hohmann, V., &amp; Doclo, S., <em>Interaural Coherence Preservation in Multi-Channel Wiener Filtering-Based Noise Reduction for Binaural Hearing Aids</em>, <em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 23(12), 2015, pp. 2162–2176 (<a href="https://doi.org/10.1109/TASLP.2015.2471096">DOI</a>): systematically analyzes diffuse-noise interaural coherence collapse under single-target binaural Wiener and MVDR filtering and formulates BMWF-IC optimization.</li>
@@ -2017,5 +2022,213 @@ h_l^{(2)}(\kappa R)\right]\\
 </blockquote><div class="pn"><span><a href="13_distributed-enhancement.html">← Previous Chapter</a></span><span><a href="15_target-extraction-diarization.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e14-01","e14-01"],["e14-02","e14-02"],["e14-03","e14-03"],["e14-04","e14-04"],["e14-05","e14-05"],["e14-06","e14-06"],["e14-07","e14-07"],["e14-08","e14-08"],["e14-09","e14-09"],["e14-10","e14-10"],["e14-11","e14-11"],["e14-12","e14-12"],["e14-13","e14-13"],["e14-14","e14-14"],["e14-15","e14-15"],["e14-16","e14-16"],["eq-14-1","eq-14-1"],["eq-14-10","eq-14-10"],["eq-14-11","eq-14-11"],["eq-14-12","eq-14-12"],["eq-14-13","eq-14-13"],["eq-14-14","eq-14-14"],["eq-14-15","eq-14-15"],["eq-14-16","eq-14-16"],["eq-14-17","eq-14-17"],["eq-14-18","eq-14-18"],["eq-14-19","eq-14-19"],["eq-14-2","eq-14-2"],["eq-14-20","eq-14-20"],["eq-14-21","eq-14-21"],["eq-14-22","eq-14-22"],["eq-14-23","eq-14-23"],["eq-14-24","eq-14-24"],["eq-14-25","eq-14-25"],["eq-14-26","eq-14-26"],["eq-14-27","eq-14-27"],["eq-14-28","eq-14-28"],["eq-14-29","eq-14-29"],["eq-14-3","eq-14-3"],["eq-14-30","eq-14-30"],["eq-14-4","eq-14-4"],["eq-14-5","eq-14-5"],["eq-14-6","eq-14-6"],["eq-14-7","eq-14-7"],["eq-14-8","eq-14-8"],["eq-14-9","eq-14-9"],["sec-14-1","sec-14-1"],["sec-14-10","sec-14-10"],["sec-14-11","sec-14-11"],["sec-14-12","sec-14-12"],["sec-14-2","sec-14-2"],["sec-14-3","sec-14-3"],["sec-14-4","sec-14-4"],["sec-14-5","sec-14-5"],["sec-14-6","sec-14-6"],["sec-14-7","sec-14-7"],["sec-14-8","sec-14-8"],["sec-14-9","sec-14-9"],["sec-u-0601eae22e","sec-u-07443b972e"],["sec-u-0d95b6d3ec","sec-u-8262e96115"],["sec-u-10e64ea03a","sec-u-93f31db349"],["sec-u-1bb667cb45","sec-u-a5036ff307"],["sec-u-1c3cc93bba","sec-u-bfb7be7dca"],["sec-u-236166407a","sec-u-7ab45aa42c"],["sec-u-2c73b77b18","sec-u-e70b9483ab"],["sec-u-33cfd7b8ff","sec-u-518475ddc2"],["sec-u-3512acb665","sec-u-91eb5a954a"],["sec-u-361cf5be2f","sec-u-bfe748c5ee"],["sec-u-3652b73e43","sec-u-52f6b499cb"],["sec-u-4b6b04f2f4","sec-u-5126203411"],["sec-u-4f5f0ee873","sec-u-b498770aad"],["sec-u-4fbb133ded","sec-u-c945b0159a"],["sec-u-5203455394","sec-u-97eec760ad"],["sec-u-57d2001b55","sec-u-66209d9215"],["sec-u-5f89fa04c2","sec-u-9f4b3966bf"],["sec-u-601982ae30","sec-u-b6d6b23c09"],["sec-u-6fc359a524","sec-u-e1a5f88801"],["sec-u-6ff7b7db1d","sec-u-a6f7c64018"],["sec-u-714c5a7b78","sec-u-4ed81e38ff"],["sec-u-722ccc1d85","sec-u-c0691523c7"],["sec-u-7353b029bc","sec-u-0b797dff82"],["sec-u-73b8670c7e","sec-u-912abf52b9"],["sec-u-75a178f4f9","sec-u-8ad9662e1b"],["sec-u-76c43ebee9","sec-u-f33e6fa63b"],["sec-u-7c8eacdafb","sec-u-bf3b536b95"],["sec-u-80ca33ed00","sec-u-efa0613a15"],["sec-u-82600e0c8e","sec-u-e47db953e2"],["sec-u-861cb25812","sec-u-6aa93b0b38"],["sec-u-8c0efd13d2","sec-u-318398f81f"],["sec-u-96240cf007","sec-u-da576ba335"],["sec-u-9cb1575955","sec-u-922936cd4d"],["sec-u-9f747497ac","sec-u-c5f9a35654"],["sec-u-a318aeb8b7","sec-u-ee47342a75"],["sec-u-b28d729e8e","sec-u-e2ef560f47"],["sec-u-bc819b47ac","sec-u-40f9972c5d"],["sec-u-d2a221e121","sec-u-f867844be2"],["sec-u-d6950dc14c","sec-u-aaed61c801"],["sec-u-de32b1c286","sec-u-2af1d86494"],["sec-u-ea45bd472f","sec-u-de5ef8407e"],["sec-u-ef59d12795","sec-u-df39003e3f"],["sec-u-efac40a190","sec-u-967e6129cb"],["sec-u-f2215861c1","sec-u-d4e886693e"],["sec-u-f755717e44","sec-u-6b1501756c"],["sec-u-f9ab6b5d81","sec-u-a6c1c68b18"],["sec-u-fa102aaf74","sec-u-327e074871"],["sec-u-fd69ed1590","sec-u-8463384ecc"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

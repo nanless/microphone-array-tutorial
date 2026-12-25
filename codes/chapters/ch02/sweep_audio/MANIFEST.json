@@ -4,7 +4,7 @@
   "sample_rate_hz": 16000,
   "common_export_gain": 1.0,
   "source_sha256": {
-    "codes/chapters/ch02/core/deconvolution.py": "202f40fa839398125d961257aff04c3109b454fed500719e929242a10659d541",
+    "codes/chapters/ch02/core/deconvolution.py": "c9228f5d1a5b3be937b0953927d599f6dc894f70c1e863f113c99c6965b4dd8e",
     "codes/chapters/ch02/examples/generate_sweep_audio.py": "f3103b6d6aec25cba7063ca509e61ce1e0a348e5dfcef2f3e30391b9b8f5f44e",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch00/core/audio_samples.py": "1a7aad90d08fb8c27511aa463a6cc6dd6d4d2d230b27ed82549531f1f18edaba",

@@ -207,7 +207,7 @@ g_1 & -g_1 & -g_1 & g_1
 
 真实四面体阵列的四支胶囊分布在半径 $R > 0$ 的球面上而非几何同一点。若在半径为 $R$ 的假想透声球面（**开球阵列**，Open Sphere）上布置全向声压麦克风，来自 $\vec n_{\mathrm{src}}$ 的单位平面波 $p(R,\Omega) = e^{+\mathrm{j}\kappa R\,\vec n_{\mathrm{src}}^\top\vec u(\Omega)}$ 可按雅可比—安格尔级数展开为 $\sum_{l=0}^{\infty}(2l+1)\mathrm{j}^l j_l(\kappa R)P_l(\vec n_{\mathrm{src}}^\top\vec u)$。
 
-配合峰值归一为 $1$ 的 SN3D 实球谐基，定义连续球面上的**球面均值投影**算子：
+取零阶和一阶 SN3D 实球谐基（这四个基函数的方向峰值为 $1$），定义连续球面上的**球面均值投影**算子：
 
 $$\tilde{B}_{l,m}(\kappa R)
 =\frac{1}{4\pi}\int_{S^2}p(R,\Omega)\,
@@ -215,7 +215,7 @@ Y_{l,m}^{\mathrm{SN3D}}(\Omega)\,\mathrm{d}\Omega.$$
 
 初看展开式的一阶项 $3\mathrm{j}\,j_1(\kappa R)(\vec n_{\mathrm{src}}^\top\vec u)$ 带有阶次因子 $2l + 1 = 3$，为什么最终径向模态权重里这个因子 $3$ 消失了？原因在于连续球面方向余弦的各向同性二阶矩积分满足 $\frac{1}{4\pi}\int_{S^2}(\vec n_{\mathrm{src}}^\top\vec u)\vec u\,\mathrm{d}\Omega = \frac{1}{3}\vec n_{\mathrm{src}}$。
 
-投影产生的因子 $1/3$ 与展开式中的 $2l + 1 = 3$ 恰好相乘抵消，使连续球面投影满足 $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$。由此写出球面均值归一化的开球径向模态权重；它与[附录 C §18.6.2 式(18-20)](18_appendix-advanced-math.md#sec-18-6-2)及[第 5 章 §5.8 式(5-24)](05_beamforming.md#sec-5-8)仅差常数 $4\pi$，零点位置 $\kappa R = \pi$ 相同：
+投影产生的因子 $1/3$ 与展开式中的 $2l + 1 = 3$ 恰好相乘抵消，使连续球面投影满足 $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$。下列开球径向模态权重采用球面均值归一化，等于[第 5 章 §5.8 式(5-24)](05_beamforming.md#sec-5-8)中的开球权重除以 $4\pi$。$\kappa R=\pi$ 是零阶 $b_0^{\mathrm{open}}$ 的第一个正频率零点，此时一阶 $b_1^{\mathrm{open}}(\pi)=\mathrm{j}/\pi$：
 
 $$\begin{aligned}
 b_0^{\mathrm{open}}(\kappa R)
@@ -241,17 +241,17 @@ X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}+1-1-e^{-\mathrm{j}\psi_0}\bigr
 Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}-1-1+e^{-\mathrm{j}\psi_0}\bigr)
 =\frac{1}{2\sqrt{3}}\!\left[\cos\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right)-1\right],\\
 \frac{|Z|}{|X|}&=\frac{1-\cos\psi_0}{|\sin\psi_0|}
-=\tan\!\left(\frac{\psi_0}{2}\right)
-=\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right).
+=\left|\tan\!\left(\frac{\psi_0}{2}\right)\right|
+=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\psi_0 \ne 0.
 \end{aligned}$$
 
-可见本应为零的垂直通道 $Z$，在 $\kappa R = 0.5$ 时已出现 $|Z|/|X| \approx 20.70\%$ 的虚假泄漏，到 $\kappa R = 1.0$ 时升至 $43.26\%$。实际商用四面体麦克风常采用心形（而非全向）胶囊，其径向响应结合了单极与径向梯度项，改变了式(14-6)的模态权重，也缓解了开球在 $\kappa R = \pi$ 处的全向零陷。
+当 $X=0$ 时，泄漏比无定义，应分别报告两路幅值。理想的垂直通道 $Z$ 应为零。实际四点投影在 $\kappa R = 0.5$ 时已出现 $|Z|/|X| \approx 20.70\%$ 的虚假泄漏，到 $\kappa R = 1.0$ 时升至 $43.26\%$。实际商用四面体麦克风常采用心形（而非全向）胶囊，其径向响应结合了单极与径向梯度项，改变了式(14-6)的模态权重，也缓解了开球在 $\kappa R = \pi$ 处的全向零陷。
 
-式(14-6)揭示了球面阵列的两道核心物理边界：高频开球禁频零陷（$\kappa R = \pi$）以及低频模态衰减引发的白噪声放大（径向曲线对比见[附录 C §18.6.3 图 89](18_appendix-advanced-math.md#sec-18-6-3)）。下面逐一拆透刚性球散射消零与 Tikhonov 径向均衡两项机制。
+式(14-6)揭示了球面阵列的两道核心物理边界：开球零阶的第一个正频率零陷（$\kappa R = \pi$）以及低频模态衰减引发的白噪声放大（径向曲线对比见[附录 C §18.6.3 图 89](18_appendix-advanced-math.md#sec-18-6-3)）。下面逐一拆透刚性球散射消零与 Tikhonov 径向均衡两项机制。
 
-先看刚性球如何根除开球零陷。当声波半波长等于开球半径、即 $\kappa R = \pi$（$f_{\mathrm{null}} = \frac{c}{2R}$）时，$\sin(\pi) = 0$ 使 $b_0^{\mathrm{open}}(\pi) = 0$，球面声压积分正负抵消。由[附录 C §18.6.2 式(18-20)](18_appendix-advanced-math.md#sec-18-6-2)，球坐标亥姆霍兹方程的径向解由原点有限的球贝塞尔函数 $j_l(\kappa r)$ 与向外辐射的第二类球汉克尔函数 $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ 组成。
+先看刚性球如何根除开球零陷。当声波半波长等于开球半径、即 $\kappa R = \pi$（$f_{\mathrm{null}} = \frac{c}{2R}$）时，$\sin(\pi) = 0$ 使 $b_0^{\mathrm{open}}(\pi) = 0$，球面声压积分正负抵消。结合[附录 C §18.6.2 式(18-19)](18_appendix-advanced-math.md#sec-18-6-2)，球坐标亥姆霍兹方程的径向解由原点有限的球贝塞尔函数 $j_l(\kappa r)$ 与向外辐射的第二类球汉克尔函数 $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ 组成。
 
-悬空开球对声波完全透明，入射波穿过球体内部形成驻波零陷；而将麦克风齐平嵌装在**刚性实心球体（Rigid Sphere）**表面后，硬壁面迫使空气质点无法穿透球面，从而激发出一列与入射驻波相位正交的向外散射波。正交两波的零点永远错开，合声压在任意正频率下都不再归零。
+开球不改变入射波。单位平面波在球面各处的声压幅值都是 $1$，只是相位随位置变化。$\kappa R=\pi$ 时，球面平均后的零阶系数恰好抵消。刚性球要求表面法向振速为零，因此出现向外散射场。下面分别计算各阶径向系数，检查这些系数是否有零点。
 
 具体来看，在球外区域 $r \ge R$，将单位平面波的第 $(l, m)$ 阶总声压写成入射波与未知散射系数 $c_l$ 的叠加（先采用与[附录 C §18.6.2](18_appendix-advanced-math.md#sec-18-6-2)、[第 5 章 §5.8](05_beamforming.md#sec-5-8) 相同的标准正交 $4\pi$ 口径）：
 
@@ -305,13 +305,13 @@ $$b_1^{\mathrm{rigid}}(x)
 =\frac{3}{2}\!\left(\mathrm{j}\frac{x}{3}\right)
 \approx \frac{3}{2}\,b_1^{\mathrm{open}}(x).$$
 
-实心球衍射将一阶有效孔径拓宽为开球的 $3/2$ 倍，带来 $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ 的低频灵敏度增益（[第 3 章 E03-17](03_array-geometry.md#e03-17) 从时差角度验证了同一因子）。**失效边界**：刚性球只能根除内部驻波零陷，无法消除高于 $\kappa R > N$ 的空间混叠，也无法改变低频 $(\kappa R)^l$ 的自然滚降。
+刚性球散射将一阶有效孔径拓宽为开球的 $3/2$ 倍，在低频增加约 $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ 灵敏度（[第 3 章 E03-17](03_array-geometry.md#e03-17) 从时差角度验证了同一因子）。刚性边界消除了各阶径向系数的精确零点。离散采样仍会引起模态混叠，低频 $(\kappa R)^l$ 的滚降也依然存在。
 
-再看高阶全景声（HOA）与 Tikhonov 径向均衡的权衡。四胶囊 FOA 阵列至多提供 $4 = (1+1)^2$ 个通道，超过 $\kappa R > 1$（经验上限 $f_{\mathrm{alias}} \approx \frac{c}{2\pi R}$）后高阶球谐波会混叠污染一阶通道（见 [E14-02](#e14-02)）。
+四胶囊一阶全景声阵列提供 $4=(1+1)^2$ 路通道。$\kappa R\approx 1$，即 $f_{\mathrm{alias}}\approx c/(2\pi R)$，可以用来估计高阶模态混叠开始显著的频率尺度。上面的四面体算例在更低的频率已经出现泄漏。[E14-02](#e14-02) 用实际半径核算这一尺度。
 
-为收窄空间主瓣，工程上采用 $N$ 阶**高阶全景声（Higher-Order Ambisonics，HOA）**配合 $Q \ge (N+1)^2$ 支球面胶囊，将无混叠上限线性扩至 $f_{\mathrm{alias}} \approx \frac{Nc}{2\pi R}$。但低频第 $l$ 阶模长按 $(\kappa R)^l$ 衰减，无正则逆滤波 $1/b_l(\kappa R)$ 会按 $+6l\ \mathrm{dB/oct}$ 放大底噪（见[第 0 章 §0.3.3](00_math-foundations.md#sec-0-3-3) 与[第 5 章 §5.8](05_beamforming.md#sec-5-8)）。
+要编码 $N$ 阶高阶全景声（HOA），至少需要 $(N+1)^2$ 支球面胶囊，阵元位置也须能区分所保留的模态。可用 $f_{\mathrm{alias}}\approx Nc/(2\pi R)$ 初估，再按实际阵列的采样布局和可接受误差核对高阶泄漏（[Rafaely 等，2007](https://doi.org/10.1109/TSP.2006.888896)）。在低频，第 $l$ 阶模长按 $(\kappa R)^l$ 衰减，无正则逆滤波 $1/b_l(\kappa R)$ 会以每降低一个倍频程约 $6l\ \mathrm{dB}$ 的幅度放大底噪（[第 5 章 §5.8](05_beamforming.md#sec-5-8)）。
 
-正则化径向均衡器相当于一扇随频率自动开合的“阶次闸门”——在某阶信号强于底噪门限的频段（$|b_l| \gg \lambda_{\mathrm{reg}}$），它准确求逆拉平频响；一旦频率降到该阶极弱的低频段（$|b_l| \ll \lambda_{\mathrm{reg}}$），它主动把增益折返归零，宁可回退到低阶空间分辨率，也不盲目放大麦克风热噪声。
+正则化径向均衡器用设计参数 $\lambda_{\mathrm{reg}}$ 控制反演强度。模态响应 $|b_l|$ 远大于 $\lambda_{\mathrm{reg}}$ 时，滤波器近似求逆。$|b_l|$ 远小于 $\lambda_{\mathrm{reg}}$ 时，保留的模态响应逐渐降至零。若只给定 $\lambda_{\mathrm{reg}}$，还需测量实际的模态信号和噪声功率才能判断信噪比。
 
 为求其闭式解，最小化单模态恢复误差与噪声放大代价 $|d_l b_l - 1|^2 + \lambda_{\mathrm{reg}}^2 |d_l|^2$，对复权重共轭 $d_l^*$ 求 Wirtinger 偏导令零（[第 0 章 §0.4.1](00_math-foundations.md#sec-0-4-1)）：
 
@@ -332,17 +332,17 @@ h_l^{\mathrm{reg}}(\kappa R)
 
 由均值不等式 $|b_l|^2 + \lambda_{\mathrm{reg}}^2 \ge 2\lambda_{\mathrm{reg}}|b_l|$ 可得严格增益封顶 $|d_l(\kappa R)| \le \frac{1}{2\lambda_{\mathrm{reg}}}$，恰在 $|b_l| = \lambda_{\mathrm{reg}}$ 处取峰。
 
-检视高低频极限：当高频 $|b_l| \gg \lambda_{\mathrm{reg}}$ 时，$h_l^{\mathrm{reg}} \to 1$，恢复全阶空间分辨力；当极低频 $|b_l| \ll \lambda_{\mathrm{reg}}$ 时，$|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2 \to 0$，高阶通道自动平滑退出。
+当 $|b_l| \gg \lambda_{\mathrm{reg}}$ 时，$h_l^{\mathrm{reg}}$ 接近 $1$，该阶模态基本保留。当 $|b_l| \ll \lambda_{\mathrm{reg}}$ 时，$|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2$，高阶模态可在低频平滑衰减。$|b_l|=\lambda_{\mathrm{reg}}$ 时，保留的幅度响应恰为 $1/2$。
 
 以商用 $32$ 胶囊刚性球尺度（$R = 4.2\ \mathrm{cm}, c = 343\ \mathrm{m/s}$）为例，设 $\lambda_{\mathrm{reg}} = 0.05$（单模态最大增益封顶 $1/(2\times 0.05) = 10$ 倍，即 $+20.0\ \mathrm{dB}$）。在 $\kappa R = 0.5$（$f \approx 650\ \mathrm{Hz}$）处，对比 $N = 1, 2, 4$ 阶三维平面波分解（PWD）波束的空间分辨率与低频白噪声增益（$\mathrm{WNG}/Q$）：
 
-| 阶数 $N$（通道数） | 最高 3D DI / 主瓣宽（$-3\ \mathrm{dB}$） | 无混叠上限 $f_{\mathrm{alias}}$ | 低频逆增益斜率 | $\kappa R=0.5$ 无正则 / 正则 $\mathrm{WNG}/Q$ |
+| 阶数 $N$（通道数） | 最高 3D DI / 主瓣宽（$-3\ \mathrm{dB}$） | 混叠参考频率 $f_{\mathrm{alias}}$ | 低频逆增益斜率 | $\kappa R=0.5$ 无正则 / 正则 $\mathrm{WNG}/Q$ |
 |---|---|---|---|---|
 | $N=1$（$4$ 通道） | $6.02\ \mathrm{dB}$ / $104.9^\circ$ | $1.30\ \mathrm{kHz}$ | $+6\ \mathrm{dB/oct}$ | $-4.95\ \mathrm{dB}$ / $-4.88\ \mathrm{dB}$ |
 | $N=2$（$9$ 通道） | $9.54\ \mathrm{dB}$ / $65.0^\circ$ | $2.60\ \mathrm{kHz}$ | $+12\ \mathrm{dB/oct}$ | $-19.18\ \mathrm{dB}$ / $-12.00\ \mathrm{dB}$ |
 | $N=4$（$25$ 通道） | $13.98\ \mathrm{dB}$ / $37.7^\circ$ | $5.20\ \mathrm{kHz}$ | $+24\ \mathrm{dB/oct}$ | $-60.17\ \mathrm{dB}$ / $-12.03\ \mathrm{dB}$ |
 
-上表直观看清了高阶全景声的核心权衡：将阶数从 $N = 1$ 提至 $N = 4$，主瓣从 $104.9^\circ$ 锐化至 $37.7^\circ$、无混叠上限抬高四倍，但 $650\ \mathrm{Hz}$ 处无正则 $\mathrm{WNG}/Q$ 暴跌逾 $55\ \mathrm{dB}$（跌至 $-60.17\ \mathrm{dB}$）。
+上表直观看清了高阶全景声的核心权衡：将阶数从 $N = 1$ 提至 $N = 4$，主瓣从 $104.9^\circ$ 锐化至 $37.7^\circ$、混叠参考频率变为四倍，但 $650\ \mathrm{Hz}$ 处无正则 $\mathrm{WNG}/Q$ 暴跌逾 $55\ \mathrm{dB}$（跌至 $-60.17\ \mathrm{dB}$）。
 
 施加 $\lambda_{\mathrm{reg}} = 0.05$ 后，四阶阵在低频自动回退至一/二阶水平，将 $\mathrm{WNG}/Q$ 稳守在 $-12.03\ \mathrm{dB}$（$Q = 32$ 时净 WNG 约 $+3.0\ \mathrm{dB}$）。**失效边界**：若 $\lambda_{\mathrm{reg}}$ 设得过大，虽可抬高 WNG，却会提前压塌中高频高阶模态响应 $h_l^{\mathrm{reg}}$，浪费多胶囊分辨力（见 [E14-16](#e14-16)）。
 
@@ -469,8 +469,10 @@ cE-\|\vec I_a\|_2
 
 从式(14-13)与三角不等式的取等条件可以直接读出两个端点的物理意义：
 
-- $\psi = 0$ 当且仅当所有快拍上 $|p| = \rho_0 c\|\vec u\|_2$、声压与振速处处同相（$\vec I_r = \vec 0$）且各快拍的能流方向完全一致——即**纯粹的单方向自由场行进波**。
+- 在平均能量有限且大于零时，$\psi = 0$ 的取等条件是：在测点的各个非零能量快拍中，几乎处处有 $\vec u=p\hat{\vec d}/(\rho_0 c)$，其中 $\hat{\vec d}$ 为同一个实单位传播方向。单方向自由场行波满足此条件；多列相干波在单个测点也可能给出相同结果。
 - $\psi = 1$ 当且仅当时间平均净有功声强 $\mathbb{E}[\vec I_a] = \vec 0$——既包括各向同性的混响扩散声场，也包括两列等幅反向平面波形成的纯驻波（或声压与振速相差 $90^\circ$ 的纯无功近场）。
+
+例如取 $\rho_0 c=1$，令两列波沿与 $+x$ 成 $\pm 60^\circ$ 的方向传播，在测点的声压相量均为 $1$。再叠加一列沿 $-x$ 传播、声压相量为 $-1/2$ 的波。横向振速抵消，合计 $p=3/2$、$\vec u=(3/2)\hat{\vec x}$。这里有三列波，而该测点仍给出 $\psi=0$。
 
 进一步考察单列稳态平面波与互不相关各向同性扩散场的叠加：设直达波声能密度为 $E_{\mathrm{dir}}$、净有功声强模长为 $c E_{\mathrm{dir}}$；扩散场声能密度为 $E_{\mathrm{diff}}$、平均有功声强为零。
 
@@ -546,9 +548,9 @@ $$\psi
 
 表中的 **VBAP（Vector Base Amplitude Panning，矢量幅度声像平移）** 将任意虚拟目标方向分解到包围它的最近三支（三维）或两支（二维）物理扬声器上，从而把虚拟规则阵的馈送能量平滑投影到不规则影院扬声器上。
 
-**EPAD 方向无关总能量的代数桥**：由薄奇异值分解 $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$ 知 $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$。令 $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ 舍去 $\boldsymbol\Sigma$，可得列正交解码阵 $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$。
+**EPAD 如何保持馈送能量**：由薄奇异值分解 $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$ 知 $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$。令 $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ 舍去 $\boldsymbol\Sigma$，可得列正交解码阵 $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$。
 
-对任意方向的单位平面波 N3D 系数 $\vec b$，由 §14.2 加法定理知其总模平方恒为 $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$，于是总辐射功率为：
+对任意方向的单位平面波 N3D 系数 $\vec b$，由 §14.2 加法定理知其总模平方恒为 $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$。扬声器馈送增益的平方和为：
 
 $$\begin{aligned}
 \|\vec d\|_2^2
@@ -558,13 +560,13 @@ $$\begin{aligned}
 =c_0^2 K,
 \end{aligned}$$
 
-严格与入射方向无关，且彻底规避了反转极小奇异值引发的增益爆炸。
+这个平方和与入射方向无关，计算也无需反转小奇异值。各扬声器的声场相互作用可忽略、辐射效率相当时，它才近似正比于总声功率。实际重放中的相干叠加还取决于各路声场的相位与传播条件。参见 [Zotter、Pomberger 与 Noisternig，2012，§4 和式(30)–(31)](https://doi.org/10.3813/AAA.918490)。
 
 在实际重放中，Ambisonics 解码器还常按频段对不同阶次施加模态权重（Basic、$\max\text{-}r_E$ 与 in-phase）。在约 $700\ \mathrm{Hz}$ 以下的低频段，人耳主要靠两耳相位差定位，解码器取全 $1$ 阶次权重（**Basic 解码**）以精确还原 **Gerzon 速度矢量** $\vec r_V = \frac{\sum_\ell d_\ell \vec u_\ell}{\sum_\ell d_\ell}$。而在约 $700\ \mathrm{Hz}$ 以上或偏离中心甜区时，Basic 解码会在声源正后方产生反相负瓣，引发听感发空与声像漂移；适当衰减高阶权重 $g_l$，便能在主瓣略微展宽的前提下压低反相旁瓣、把辐射能量集中指向目标方向。
 
-在中心对称的 $D$ 维球面 $3$-design 均匀扬声器阵上（$D = 2$ 为水平正多边形环阵，$D = 3$ 为正八面体等均匀球阵），单位扬声器方向 $\{\vec u_\ell\}_{\ell=1}^L$ 满足一阶与三阶奇次矩归零，即 $\sum_\ell \vec u_\ell = \vec 0$、$\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$，且二阶各向同性矩为 $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$。
+设扬声器阵是中心对称的 $D$ 维球面 $3$-design，源方向 $\vec n_s$ 是布局所在空间内的单位向量。二维水平环阵只取水平源方向，三维球阵可取任意三维方向。单位扬声器方向 $\{\vec u_\ell\}_{\ell=1}^L$ 满足一阶与三阶奇次矩归零，即 $\sum_\ell \vec u_\ell = \vec 0$、$\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$，且二阶各向同性矩为 $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$。
 
-据此考察带一阶偶极权重 $g_1 \ge 0$ 的扬声器馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$（对应 [E14-14](#e14-14) 中的式(14-29)）。将 $d_\ell$ 平方后按球面 $3$-design 的一至三阶矩逐项展开总辐射功率与加权方向和：
+据此考察带一阶偶极权重 $g_1 \ge 0$ 的扬声器馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$（对应 [E14-14](#e14-14) 中的式(14-29)）。用球面 $3$-design 的一至三阶矩展开增益平方和，以及按增益平方加权的方向和：
 
 $$\begin{aligned}
 \sum_{\ell=1}^L d_\ell^2
@@ -598,12 +600,12 @@ g_l^{\mathrm{in\text{-}phase}}
 
 代入 $N = 1$ 即可逐项验算三维权重：Basic 给出 $g_1 = 1$；$\max\text{-}r_E$ 近似式给出 $g_1 \approx \cos 54.94^\circ \approx 0.5744$，紧贴精确勒让德根 $1/\sqrt{3} \approx 0.5774$；同相（in-phase）公式给出 $g_1 = \frac{1!\cdot 2!}{0!\cdot 3!} = 1/3$。
 
-检验同相权重的正后方增益（$\vec u_\ell = -\vec n_s$）：$1 + 3(1/3)(-1) = 0$，保证所有扬声器严格同相非负（二维一阶同相权重为 $g_1 = 1/2$）。三族解码权重的工程权衡汇总如下（六扬声器 2D/3D 数值复算见 [E14-14](#e14-14)）：
+检验同相权重的正后方增益（$\vec u_\ell = -\vec n_s$）：$1 + 3(1/3)(-1) = 0$，因此所有扬声器馈送增益均非负（二维一阶同相权重为 $g_1 = 1/2$）。下表的半功率主瓣宽度和后方振幅以各自的前向峰值为基准。后方馈送功率的变化采用共同的零阶增益 $1/L$，直接比较两种解码的后方馈送（见 [E14-14](#e14-14)）。
 
 | 模态权重族 | 一阶 3D 权重与主瓣宽度（$-3\ \mathrm{dB}$） | 旁瓣与甜区大小 | 典型适用场景 |
 |---|---|---|---|
 | **Basic**（全 $1$） | $g_1 = 1.000$；最窄主瓣（$104.9^\circ$） | 较强反相后瓣（$-0.50$）；甜区最小 | $< 700\ \mathrm{Hz}$ 低频速度矢量（$\vec r_V$）段与严格中心点听音 |
-| **$\max\text{-}r_E$** | $g_1 = 1/\sqrt{3} \approx 0.577$；主瓣适中（$114.9^\circ$） | 后瓣大幅压低（$-0.268$，功率降 $8.73\ \mathrm{dB}$）；甜区中等 | $> 700\ \mathrm{Hz}$ 中高频段双频带解码、录音棚与 VR 球阵 |
+| **$\max\text{-}r_E$** | $g_1 = 1/\sqrt{3} \approx 0.577$；主瓣适中（$114.9^\circ$） | 归一化后方振幅 $-0.268$，等零阶增益时后方馈送功率比 Basic 低 $8.73\ \mathrm{dB}$；甜区中等 | $> 700\ \mathrm{Hz}$ 中高频段双频带解码、录音棚与 VR 球阵 |
 | **in-phase**（同相） | $g_1 = 1/3 \approx 0.333$；主瓣最宽（$131.1^\circ$） | 零反相负瓣（全阵增益 $\ge 0$）；甜区最宽 | 大型音乐厅、穹顶与多人偏心坐席影院重放 |
 
 实际部署时，需注意不要把二维环阵的 $1/\sqrt{2}$ 权重误套到三维球阵上，否则会放大后向反相串扰；另外，在约 $700\ \mathrm{Hz}$ 处做 Basic 到 $\max\text{-}r_E$ 双频带交越时，须配合相位匹配分频并乘以扩散场能量补偿因子，否则高低频衔接处会出现响度台阶。至于如何将高频幅度放宽思想推广到耳机双耳渲染（HOA-MagLS 与可穿戴传声器域 BSM-MagLS 的对比），我们将在 §14.6 引入双耳幅度最小二乘后再集中展开。
@@ -747,7 +749,9 @@ $$\begin{aligned}
 
 合并两步不等式可得 $J^{(t+1)}\le J^{(t)}$。目标非负，因此目标值序列收敛。当 $\lambda=0$、$M=Q$ 且 $\mathbf H$ 可逆时，一步权重更新就能拟合给定的目标相位；当 $\lambda\to\infty$ 时，正则项使 $\|\vec w_e\|_2\to0$。正规矩阵在迭代期间固定，可以在循环外做一次 Cholesky 分解。配套 NumPy 程序每轮分别对下三角因子及其共轭转置调用通用线性方程求解器；专用三角求解器可直接利用这些因子的结构。
 
-跨频点工程联调时，有两条常见实现路线：一是在各频点运行多轮式(14-18)交替投影，用相邻低一格频点的收敛相位作热启动；二是 Schörkhuber 等（2018）提出的非迭代**逐频递推 MagLS**，从低频 BSM-LS 过渡频点起，逐格向上借用前一频点合成相位 $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ 构造当前目标复响应，自然维持跨频相位连续。
+跨频点求解时，可用上一频点的解初始化，在当前频点继续做局部优化。[Schörkhuber 等，2018，式(12)～(15)](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3) 还用统一的复相位旋转缩小相邻两格滤波器之差。
+
+一种逐频近似从低频复 LS 解起步，取上一频点合成相位 $\phi_q(f_k)=\angle[\vec w_e^H(f_{k-1})\vec h(\Omega_q,f_{k-1})]$，配合当前目标幅度做一次线性求解。对应 [Hold 等，2023，式(5)～(6)](https://acris.aalto.fi/ws/portalfiles/portal/104923196/DAGA2023_Holdetal_MagLS_Phase_Continuation.pdf#page=3)。其式(7)是在上一频点相位上再加预期相位增量 $\Delta_\phi$。式(8)用低频零阶通道估计通用增量，式(9)按方向估计增量。两种估计都利用低频的相位变化来延续群延迟。
 
 在动态头部追踪场景中，头追 BSM 按当前姿态逆旋转目标耳响应网格 $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ 并更新对应权重即可实现世界锁定渲染（Madmoni 等，2025）。无论采用迭代还是递推路线，都不应在相邻频点间任选相互独立的跳变相位：频域随机相位跳变经 IFFT 转为有限长时域 FIR 后，会诱发明显的**非因果前振铃（Pre-ringing）与截断卷绕伪影**，导出时域滤波核前需完成跨频相位连续化与全局群延迟对齐。
 
@@ -811,11 +815,11 @@ $$\vec w_{\mathrm{MagLS}}^{(1)}
 | 对比维度 | **HOA-MagLS（球谐域）** | **BSM-MagLS（传声器域）** |
 |---|---|---|
 | **处理输入** | 已编码的 $(N+1)^2$ 路球谐流（球面阵列或场景合成） | 非规则机身 $M$ 支传声器原始观测 $\vec x(f)$ |
-| **频带交越点** | 空间阶次截止频点 $f_c \approx \frac{N c}{2\pi r_{\mathrm{head}}}$（低频复 LS、高频 MagLS） | 双工感知过渡区约 $1.5$～$2\ \mathrm{kHz}$（低频 BSM-LS、高频 BSM-MagLS） |
+| **频带交越点** | 可参考阶次尺度 $\frac{N c}{2\pi r_{\mathrm{head}}}$，再核对低频复 LS 与高频 MagLS 的交越处误差 | 可从双耳感知过渡区约 $1.5$～$2\ \mathrm{kHz}$ 试算（低频 BSM-LS、高频 BSM-MagLS） |
 | **头部追踪方式** | 直接套用 §14.3 分块对角 Wigner-D 逆旋转矩阵（一阶退化为式(14-9)），计算轻量 | 需在传感器域旋转或重算目标 HRTF 方向网格 $p_e(\mathbf R_{\mathrm{head}}^\top\Omega_q)$ |
 | **典型适用平台** | 球面全景声采集、VR 音频引擎与广播母带回放 | 受头部强散射影响的智能眼镜、AR 头显等非规则穿戴阵列 |
 
-选型规律很明确：若前端已有规则球阵或标准 HOA 流，采用 HOA-MagLS 能同时消除低阶球谐截断引起的高频滚降，并保留分块对角 Wigner-D 头部追踪的高效性；若前端是受头颅散射的非规则镜框微阵，直接采用 BSM-MagLS 可跳过易病态的中间球谐编码步骤，把全部空间自由度留给双耳 HRTF 匹配。
+前端已经提供 HOA 流时，HOA-MagLS 可用现有阶次改善高频 HRTF 幅度拟合，并继续用 Wigner-D 矩阵实现头部追踪。可恢复的空间细节受输入保留的阶次限制。前端是受头部散射影响的非规则镜框微阵时，BSM-MagLS 直接在传声器域拟合双耳 HRTF。参见 [Schörkhuber 等，2018，式(12)与结果](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3)。
 
 <a name="sec-14-7"></a>
 
@@ -1166,7 +1170,7 @@ H_{\mathrm{total}}(f)
 \cos(2\pi f\tau_{\mathrm{proc}}).
 \end{aligned}\tag{14-26}$$
 
-当两路同极性叠加（$g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$）且幅度接近时，只要延迟相位满足 $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$（即延迟等于半波长的奇数倍），余弦项取 $-1$，主动声与被动漏声在鼓膜处反相抵消，切出一连串等间距的**周期性梳状陷波（Comb Notches）**：
+当两路同极性叠加（$g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$）且幅度接近时，只要延迟相位满足 $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$（即延迟等于半周期的奇数倍），余弦项取 $-1$，主动声与被动漏声在鼓膜处反相抵消，切出一连串等间距的**周期性梳状陷波（Comb Notches）**：
 
 $$f_m
 =\frac{2m+1}{2\tau_{\mathrm{proc}}},\qquad
@@ -1189,17 +1193,17 @@ m=0,1,2,\ldots
 
 即便把分帧压得很短，使相对到达延迟降至 $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$（$f_s = 16\ \mathrm{kHz}$ 下恰好对应整数 $D = 32$ 采样点），取等幅同相 $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ 代入式(14-26)～(14-27)手算（对应函数 `hear_through_response`）：
 
-- **梳状陷波序列**：首个相消陷波落在 $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$。因为 $250\ \mathrm{Hz}$ 的周期为 $4\ \mathrm{ms}$（$64$ 点），$32$ 点延迟正好等于半个波长，$e^{-\mathrm{j}\pi} = -1$ 使 $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 1 - 1 = 0$，基频完全相消；随后每隔 $1/\tau_{\mathrm{proc}} = 500\ \mathrm{Hz}$，在 $750, 1250, \ldots, 3750\ \mathrm{Hz}$ 等间距出现深度陷波。
+- **梳状陷波序列**：首个相消陷波落在 $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$。因为 $250\ \mathrm{Hz}$ 的周期为 $4\ \mathrm{ms}$（$64$ 点），$32$ 点延迟正好等于半个周期，$e^{-\mathrm{j}\pi} = -1$ 使 $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 1 - 1 = 0$，基频完全相消；随后每隔 $1/\tau_{\mathrm{proc}} = 500\ \mathrm{Hz}$，在 $750, 1250, \ldots, 3750\ \mathrm{Hz}$ 等间距出现深度陷波。
 - **高频相长峰**：在 $f = 4000\ \mathrm{Hz}$ 处，$f\tau_{\mathrm{proc}} = 4000 \times 0.002 = 8$ 个完整周期，$e^{-\mathrm{j}16\pi} = +1$，幅度精确翻倍至 $H_{\mathrm{total}}(4000\ \mathrm{Hz}) = 2.0$（功率增益 $4.0$，即 $+6.02\ \mathrm{dB}$）。
-- **首陷波推高条件**：在上述等幅同相模型下，要求 $f_0 \ge 5\ \mathrm{kHz}$ 须满足 $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$；需注意该条件把首陷波推至 $5\ \mathrm{kHz}$ 以上，但更低频段仍存在平缓的余弦幅度起伏。
+- **首陷波推高条件**：在上述等幅同相模型下，要求 $f_0 \ge 5\ \mathrm{kHz}$ 须满足 $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$；需注意该条件把首陷波推至 $5\ \mathrm{kHz}$ 以上，但较低频段仍会随频率升高而衰减。
 
 ![图79：TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应](../figures/fig79_hear_through_comb.png)
 
 图 79 通过三幅子图从频域增益、延迟标度律到双频 PCM 验算印证了上述规律：
 
-- **子图 (a) 通透模式漏声叠加功率增益频响**：横轴为频率（$0$～$4500\ \mathrm{Hz}$），纵轴为等幅两路叠加功率增益（下限截断于 $-30\ \mathrm{dB}$）。红色实线（$\tau = 2.0\ \mathrm{ms}$）在 $250\ \mathrm{Hz}$ 及奇次倍频率周期性跌入深谷，而在 $500, 1000, \ldots, 4000\ \mathrm{Hz}$ 处抬升至 $+6.0\ \mathrm{dB}$；蓝色虚线（$\tau = 0.1\ \mathrm{ms}$）在整个核心语音带内避开了相消陷波，仅在 $2.5\ \mathrm{kHz}$ 以上平缓滚降，直至 $5000\ \mathrm{Hz}$ 才出现首陷波。
-- **子图 (b) 处理延迟 $\tau$ 与首个相消陷波位置**：双对数坐标绘出斜率为 $-1$ 的反比律 $f_0 = 1/(2\tau)$，黑圆点标出 $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$ 与 $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$ 两组设计点，绿色虚线标出清除 $4\ \mathrm{kHz}$ 语音主频带所需的临界上限 $\tau = 0.125\ \mathrm{ms}$。
-- **子图 (c) 双频 PCM 验算（$\tau = 2.0\ \mathrm{ms}$）：$250\ \mathrm{Hz}$ 陷波相消与 $4000\ \mathrm{Hz}$ 同相倍增**：对 $28800$ 点稳窗做双频正弦投影测得峰值幅度。蓝色直达参考柱在两频点均为 `0.10`；红色斜纹 $2\ \mathrm{ms}$ 叠加柱在 $250\ \mathrm{Hz}$（$\tau = 0.5$ 周期）因半波长反相彻底归零（`0.00`，增益 `0×`），而在 $4000\ \mathrm{Hz}$（$\tau = 8$ 周期）精确同相倍增至 `0.20`（增益 `2.0×`，即 `+6.0 dB`）。
+- **子图 (a) 通透模式漏声叠加功率增益频响**：横轴为频率（$0$～$4500\ \mathrm{Hz}$），纵轴为等幅两路叠加功率增益（下限截断于 $-30\ \mathrm{dB}$）。红色实线（$\tau = 2.0\ \mathrm{ms}$）在 $250\ \mathrm{Hz}$ 及奇次倍频率周期性跌入深谷，而在 $500, 1000, \ldots, 4000\ \mathrm{Hz}$ 处抬升至 $+6.0\ \mathrm{dB}$；蓝色虚线（$\tau = 0.1\ \mathrm{ms}$）在整个核心语音带内避开了相消陷波，随频率升高持续衰减，在绘图区之外的 $5000\ \mathrm{Hz}$ 处出现第一个精确零点。
+- **子图 (b) 处理延迟 $\tau$ 与首个相消陷波位置**：双对数坐标绘出斜率为 $-1$ 的反比律 $f_0 = 1/(2\tau)$，黑圆点标出 $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$ 与 $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$。绿色虚线所示的 $\tau = 0.125\ \mathrm{ms}$ 使首陷波恰在 $4\ \mathrm{kHz}$。要把首陷波移到 $4\ \mathrm{kHz}$ 以上，延迟须小于该值。
+- **子图 (c) 双频 PCM 验算（$\tau = 2.0\ \mathrm{ms}$）：$250\ \mathrm{Hz}$ 陷波相消与 $4000\ \mathrm{Hz}$ 同相倍增**：对 $28800$ 点稳窗做双频正弦投影测得峰值幅度。蓝色直达参考柱在两频点均为 `0.10`；红色斜纹 $2\ \mathrm{ms}$ 叠加柱在 $250\ \mathrm{Hz}$（$\tau = 0.5$ 周期）因半周期延迟而反相归零（`0.00`，增益 `0×`），而在 $4000\ \mathrm{Hz}$（$\tau = 8$ 周期）精确同相倍增至 `0.20`（增益 `2.0×`，即 `+6.0 dB`）。
 
 #### 端到端微秒级时域硬件链路与毫瓦级算力预算
 
@@ -1265,13 +1269,13 @@ $$\mathrm{NMSE}_{\mathrm{PCM}}
 
 #### E14-02：开球四面体阵列的模态零陷频率 $\kappa R = \pi$ 与空间混叠边界
 
-**题目**：设开球四面体全向阵列的球面半径为 $R = 1.5\ \mathrm{cm}$，声速 $c = 343\ \mathrm{m/s}$。求：（1）零阶径向权重 $b_0(\kappa R) = 0$ 对应的首个禁频 $f_{\mathrm{null}}$；（2）经验一阶无混叠上限 $\kappa R = 1$ 对应的频率 $f_{\mathrm{alias}}$；（3）在低频 $f = 100\ \mathrm{Hz}$ 处一阶偶极模态幅度 $|b_1(\kappa R)|$ 及径向逆均衡所需的增益分贝数，并说明正四面体作为球面 2-design 在 $\kappa R < 1$ 时的离散混叠泄漏边界。
+**题目**：设开球四面体全向阵列的球面半径为 $R = 1.5\ \mathrm{cm}$，声速 $c = 343\ \mathrm{m/s}$。求：（1）零阶径向权重 $b_0(\kappa R) = 0$ 对应的首个禁频 $f_{\mathrm{null}}$；（2）经验一阶混叠参考值 $\kappa R = 1$ 对应的频率 $f_{\mathrm{alias}}$；（3）在低频 $f = 100\ \mathrm{Hz}$ 处一阶偶极模态幅度 $|b_1(\kappa R)|$ 及径向逆均衡所需的增益分贝数，并说明正四面体作为球面 2-design 在 $\kappa R < 1$ 时的离散混叠泄漏边界。
 
 **参考答案**：逐项代入计算：
 
 - **（1）首个全向零陷**：令 $\kappa R = 2\pi f R / c = \pi$，解得 $f_{\mathrm{null}} = c / (2R) = 343 / 0.03 \approx 11433.33\ \mathrm{Hz}$，此处 $b_0(\pi) = 0$，开球全向和彻底丢失零阶声压。
-- **（2）一阶无混叠上限**：令 $\kappa R = 1$，由 $f_{\mathrm{alias}} = c / (2\pi R)$ 算出约 $3639.34\ \mathrm{Hz}$，高于该频率后高阶球谐分量严重混叠污染一阶通道。
-- **（3）低频均衡与 2-design 离散泄漏**：在 $f = 100\ \mathrm{Hz}$ 处，$\kappa R = 3\pi / 343 \approx 0.0274775$，代入式(14-6)得 $|b_1| \approx 0.0091585$，逆均衡增益高达 $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$，故必须限幅以防放大自噪声。按 §14.2 球面 2-design 闭合比 $|Z|/|X| = \tan(\kappa R/\sqrt{6})$，水平 $\theta = 45^\circ$ 平面波在 $\kappa R = 0.5$ 与 $1.0$ 时分别诱发 $20.70\%$ 与 $43.26\%$ 的二阶混叠垂直泄漏。
+- **（2）一阶混叠参考频率**：令 $\kappa R = 1$，由 $f_{\mathrm{alias}} = c / (2\pi R)$ 算出约 $3639.34\ \mathrm{Hz}$，这个参考值用来估计高阶混叠明显的频率范围，低于该频率仍须检查具体阵列的泄漏。
+- **（3）低频均衡与 2-design 离散泄漏**：在 $f = 100\ \mathrm{Hz}$ 处，$\kappa R = 3\pi / 343 \approx 0.0274775$，代入式(14-6)得 $|b_1| \approx 0.0091585$，逆均衡增益高达 $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$，故必须限幅以防放大自噪声。按 §14.2 球面 2-design 闭合比 $|Z|/|X| = \left|\tan(\kappa R/\sqrt{6})\right|$，水平 $\theta = 45^\circ$ 平面波在 $\kappa R = 0.5$ 与 $1.0$ 时分别诱发 $20.70\%$ 与 $43.26\%$ 的二阶混叠垂直泄漏。
 
 <a id="e14-03"></a>
 
@@ -1417,15 +1421,15 @@ $$\begin{aligned}
 
 #### E14-14：一阶 Ambisonics 扬声器能量矢量解码与旁瓣抑制
 
-**题目**：设 $L$ 支扬声器构成中心对称的 $D$ 维球面 3-design 各向同性布局，满足一阶矩 $\sum_\ell \vec u_\ell = \vec 0$、三阶矩 $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$ 以及二阶矩 $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$。
+**题目**：设 $L$ 支扬声器构成中心对称的 $D$ 维球面 3-design 各向同性布局，满足一阶矩 $\sum_\ell \vec u_\ell = \vec 0$、三阶矩 $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$ 以及二阶矩 $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$。取布局所在空间内的单位源方向，即 $\mathbf P_D\vec n_s=\vec n_s$。
 
 具体取两种六扬声器配置：$D = 2$ 取正六边形环阵（$L = 6$，$\mathbf P_2 = \operatorname{diag}(1, 1, 0)$），$D = 3$ 取三维正八面体（$L = 6$，$\mathbf P_3 = \mathbf I_3$）。作为对照，§14.2 的四元正四面体仅为 2-design，不满足三阶矩归零。
 
-一阶解码器以偶极阶次权重 $g_1 \ge 0$ 馈送扬声器，求：（1）证明总辐射功率 $\sum_\ell d_\ell^2$ 与源方向 $\vec n_s$ 无关，导出 Gerzon 能量矢量 $\vec r_E$ 闭式并求 $D = 2, 3$ 下最大化 $\|\vec r_E\|_2$ 的最优权重 $g_1^{\star}$；（2）对正前源 $\vec n_s = [1, 0, 0]^\top$，复算两种布局在基础解码（$g_1 = 1$）、$\max\text{-}r_E$ 与同相解码（$g_1 = 1/D$）下的 $\|\vec r_E\|_2$、最小增益与后方旁瓣抑制比。
+一阶解码器以偶极阶次权重 $g_1 \ge 0$ 馈送扬声器，求：（1）证明馈送增益平方和 $\sum_\ell d_\ell^2$ 与源方向 $\vec n_s$ 无关，导出 Gerzon 能量矢量 $\vec r_E$ 闭式并求 $D = 2, 3$ 下最大化 $\|\vec r_E\|_2$ 的最优权重 $g_1^{\star}$；（2）对正前源 $\vec n_s = [1, 0, 0]^\top$，复算两种布局在基础解码（$g_1 = 1$）、$\max\text{-}r_E$ 与同相解码（$g_1 = 1/D$）下的 $\|\vec r_E\|_2$、最小增益和相对 Basic 的后方馈送功率变化。各模式使用同一零阶馈送增益 $1/L$。
 
 **参考答案**：（1）在 $D \in \{2, 3\}$ 球面 3-design 上，源单位向量 $\vec n_s$ 满足一次和 $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s) = 0$、二次和 $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 = L / D$ 及三阶奇次矩 $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$。
 
-将馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ 平方后求和，一次交叉项为零，得总功率 $\sum_\ell d_\ell^2 = \frac{1}{L}(1 + D g_1^2)$，与 $\vec n_s$ 无关。再计算加权方向和 $\sum_\ell d_\ell^2\vec u_\ell$：零次与二次奇对称项归零，仅剩一次交叉项 $\frac{2g_1}{L}\vec n_s$，相除后约去 $1/L$ 得到：
+将馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ 平方后求和，一次交叉项为零，得 $\sum_\ell d_\ell^2 = \frac{1}{L}(1 + D g_1^2)$，与 $\vec n_s$ 无关。再计算加权方向和 $\sum_\ell d_\ell^2\vec u_\ell$：零次与二次奇对称项归零，仅剩一次交叉项 $\frac{2g_1}{L}\vec n_s$，相除后约去 $1/L$ 得到：
 
 $$\begin{aligned}
 d_\ell(\vec n_s)
@@ -1440,8 +1444,8 @@ d_\ell(\vec n_s)
 
 （2）取 $\vec n_s = [1, 0, 0]^\top$ 逐项核对（对应 `ambisonic_sofa_rendering.py` 与 `E14-14`）：
 
-- **二维正六边形环阵（$D = 2, L = 6$）**：基础解码（$g_1 = 1$）给出 $\|\vec r_E\|_2 = 2/3 \approx 0.666667$，正后方 $-x$ 增益为 $-1/6 \approx -0.166667$；$\max\text{-}r_E$（$g_1 = 1/\sqrt{2}$）将 $\|\vec r_E\|_2$ 升至 $1/\sqrt{2} \approx 0.707107$（能量散布角 $2\arccos\|\vec r_E\|_2 = 90.00^\circ$），后方增益压低至 $(1 - \sqrt{2})/6 \approx -0.069036$，后向串扰功率比 $(\sqrt{2} - 1)^2$ 折合抑制 $-7.66\ \mathrm{dB}$；同相解码（$g_1 = 0.5$）令后方增益归零并保持 $\|\vec r_E\|_2 = 2/3$。
-- **三维正八面体阵（$D = 3, L = 6$）**：基础解码（$g_1 = 1$）增益为 $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$，$\|\vec r_E\|_2 = 0.500000$，正后方出现 $-1/3$ 反相旁瓣；三维 $\max\text{-}r_E$（$g_1 = 1/\sqrt{3}$）将 $\|\vec r_E\|_2$ 提至 $1/\sqrt{3} \approx 0.577350$，后方增益降至 $(1 - \sqrt{3})/6 \approx -0.122008$，抑制 $-8.73\ \mathrm{dB}$；三维同相解码（$g_1 = 1/3$）给出非负馈送 $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$，消除偏心听音位的反相染色。
+- **二维正六边形环阵（$D = 2, L = 6$）**：基础解码（$g_1 = 1$）给出 $\|\vec r_E\|_2 = 2/3 \approx 0.666667$，正后方 $-x$ 增益为 $-1/6 \approx -0.166667$；$\max\text{-}r_E$（$g_1 = 1/\sqrt{2}$）将 $\|\vec r_E\|_2$ 升至 $1/\sqrt{2} \approx 0.707107$（能量散布角 $2\arccos\|\vec r_E\|_2 = 90.00^\circ$），后方增益压低至 $(1 - \sqrt{2})/6 \approx -0.069036$，相对 Basic 的后方馈送功率比 $(\sqrt{2} - 1)^2$ 对应功率变化 $-7.66\ \mathrm{dB}$；同相解码（$g_1 = 0.5$）令后方增益归零并保持 $\|\vec r_E\|_2 = 2/3$。
+- **三维正八面体阵（$D = 3, L = 6$）**：基础解码（$g_1 = 1$）增益为 $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$，$\|\vec r_E\|_2 = 0.500000$，正后方出现 $-1/3$ 反相旁瓣；三维 $\max\text{-}r_E$（$g_1 = 1/\sqrt{3}$）将 $\|\vec r_E\|_2$ 提至 $1/\sqrt{3} \approx 0.577350$，后方增益降至 $(1 - \sqrt{3})/6 \approx -0.122008$，相对 Basic 的后方馈送功率变化为 $-8.73\ \mathrm{dB}$；三维同相解码（$g_1 = 1/3$）给出非负馈送 $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$，后方馈送归零，$\|\vec r_E\|_2$ 回到 $0.5$。
 
 <a id="e14-15"></a>
 
@@ -1488,7 +1492,7 @@ $$\begin{aligned}
 
 #### E14-16：刚性球高阶全景声（$N=2$ 九通道 vs. $N=1$ 四通道）径向模态提升与低频 WNG 放大
 
-**题目**：考虑半径 $R = 4.2\ \mathrm{cm}$（商用 $Q = 32$ 胶囊 Eigenmike em32 尺度）、声速 $c = 343\ \mathrm{m/s}$ 的刚性实心球面阵列，采用 §14.2 球面均值归一化口径。该口径满足低频零阶极限 $b_0^{\mathrm{rigid}}(0) = 1$，与[第 5 章 §5.8 式(5-24)](05_beamforming.md#sec-5-8) 仅差常数因子 $4\pi$：
+**题目**：考虑半径 $R = 4.2\ \mathrm{cm}$（商用 $Q = 32$ 胶囊 Eigenmike em32 尺度）、声速 $c = 343\ \mathrm{m/s}$ 的刚性实心球面阵列，采用 §14.2 球面均值归一化口径。该口径满足低频零阶极限 $b_0^{\mathrm{rigid}}(0) = 1$，即把[附录 C §18.6.2 式(18-20)](18_appendix-advanced-math.md#sec-18-6-2)的刚性球权重除以 $4\pi$：
 
 $$\begin{aligned}
 b_l^{\mathrm{rigid}}(\kappa R)
@@ -1574,7 +1578,7 @@ $$\begin{aligned}
 - Rafaely, B.，*Fundamentals of Spherical Array Processing*，Springer（第 1 版 2015；第 2 版 2019，第 2～4 章，[DOI](https://doi.org/10.1007/978-3-319-99561-8)）；以及 Zotter, F. 与 Frank, M.，*Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality*，Springer，2019（[DOI](https://doi.org/10.1007/978-3-030-17207-7)）：系统推导开球与刚性球径向模态权重 $b_l(\kappa R)$、高阶旋转与三维全景声编解码理论。
 - Pulkki, V.，*Spatial Sound Reproduction with Directional Audio Coding*，*JAES* 55(6)，2007，第 503～516 页（[AES E-Library](https://www.aes.org/publications/elibrary-page/?id=14170)）；以及 Epain, N. 与 Jin, C. T.，*Spherical Harmonic Signal Covariance and Sound Field Diffuseness*，*IEEE/ACM Transactions on Audio, Speech, and Language Processing* 24(10)，2016，第 1796～1807 页（[DOI](https://doi.org/10.1109/TASLP.2016.2585862)）：前者建立基于有功声强与扩散度 $\psi$ 的 DirAC 参数化框架，后者提出高阶球谐协方差特征值扩散度估计（COMEDIE）。
 - 3GPP，*TS 26.253: Codec for Immersive Voice and Audio Services (IVAS); Detailed Algorithmic Description*，2024–2025；以及 ISO/IEC，*ISO/IEC 23090-4:2025: Information Technology — Coded Representation of Immersive Media — Part 4: MPEG-I Immersive Audio*，2025：分别将 DirAC 演进出的 MASA 元数据参数化空间音频纳入 5G 实时语音标准，并将 3DoF 渲染拓展至含遮挡、衍射与多普勒的 6DoF 沉浸声标准。
-- Schörkhuber, C.、Zaunschirm, M. 与 Höldrich, R.，*Binaural Rendering of Ambisonic Signals via Magnitude Least Squares*，DAGA 2018，第 339～342 页：提出在高频释放目标相位自由度的幅度最小二乘（MagLS）准则与跨频相位递推方法。
+- Schörkhuber, C.、Zaunschirm, M. 与 Höldrich, R.，*Binaural Rendering of Ambisonic Signals via Magnitude Least Squares*，DAGA 2018，第 339～342 页。式(12)给出低频复数拟合与高频幅度拟合，式(13)～(15)给出相邻频点的整体相位对齐。[作者稿](https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf)
 - Madmoni, L.、Donley, J.、Tourbabin, V. 与 Rafaely, B.，*Beamforming-Based Binaural Reproduction by Matching of Binaural Signals*，AES AVAR，2020；以及 Madmoni, L.、Ben-Hur, Z.、Donley, J.、Tourbabin, V. 与 Rafaely, B.，*Design and Analysis of Binaural Signal Matching with Arbitrary Microphone Arrays and Listener Head Rotations*，*EURASIP Journal on Audio, Speech, and Music Processing* 2025:11，2025（[DOI](https://doi.org/10.1186/s13636-025-00402-9)）：建立面向智能眼镜与头戴非规则阵列的 BSM-LS、高频 BSM-MagLS 与头追旋转设计流程。
 - Donley, J. 等，*EasyCom: An Augmented Reality Dataset to Support Algorithms for Easy Communication in Noisy Environments*，2021（[arXiv:2107.04174](https://arxiv.org/abs/2107.04174)）；Engel, J. 等，*Project Aria: A New Tool for Egocentric Multi-Modal AI Research*，2023（[arXiv:2308.13561](https://arxiv.org/abs/2308.13561)）；Hafezi, S. 等，*Subspace Hybrid Beamforming for Head-Worn Microphone Arrays*，ICASSP 2023（[arXiv:2303.08967](https://arxiv.org/abs/2303.08967)）；以及 Corey, R. M. 与 Singer, A. C.，*Motion-Tolerant Beamforming with Deformable Microphone Arrays*，IEEE WASPAA 2019（[DOI](https://doi.org/10.1109/WASPAA.2019.8937147)）：建立智能眼镜第一视角空间音频基准与面向快速头动、可形变可穿戴阵列的自适应波束架构。
 - Marquardt, D.、Hohmann, V. 与 Doclo, S.，*Interaural Coherence Preservation in Multi-Channel Wiener Filtering-Based Noise Reduction for Binaural Hearing Aids*，*IEEE/ACM Transactions on Audio, Speech, and Language Processing* 23(12)，2015，第 2162～2176 页（[DOI](https://doi.org/10.1109/TASLP.2015.2471096)）：系统分析单目标双耳维纳与 MVDR 滤波的背景噪声耳间相干度坍缩，并建立 BMWF-IC 优化框架。

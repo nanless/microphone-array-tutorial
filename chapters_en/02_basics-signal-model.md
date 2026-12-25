@@ -121,7 +121,9 @@ Consider a centro-symmetric linear or planar aperture of half-aperture $a = D/2$
 
     Substituting $a=D/2$ for a centered aperture yields $r\ge 2D^2/\lambda=r_F$; if the reference origin is off-center, keep maximum radius $a$ directly inside $8a^2/\lambda$.
 
-Why pick $\lambda/16$ ($22.5^\circ$)? Average two equal-amplitude edge waves misaligned by $\pi/8\ \mathrm{rad}$ using the real sum-to-product identity $\cos(\omega t)+\cos(\omega t-\pi/8)=2\cos(\pi/16)\cos(\omega t-\pi/16)$: normalized amplitude drops only to $\cos(\pi/16)\approx0.9808$, a $0.17\ \mathrm{dB}$ drop on a delay-and-sum mainlobe. Across a continuous uniform aperture, integrated loss is even smaller at $\approx 0.06\ \mathrm{dB}$ ([Chapter 0 §0.2.1](00_math-foundations.md#sec-0-2-1)).
+Why pick $\lambda/16$ ($22.5^\circ$)? Take the center and one edge sensor and assume equal amplitudes. The two symmetric edge sensors are equidistant from a broadside source. The path-length difference calculated above is between the center and an edge.
+
+Averaging their waves, which are misaligned by $\pi/8\ \mathrm{rad}$, using the real sum-to-product identity $\cos(\omega t)+\cos(\omega t-\pi/8)=2\cos(\pi/16)\cos(\omega t-\pi/16)$ gives a normalized amplitude of $\cos(\pi/16)\approx0.9808$, a $0.17\ \mathrm{dB}$ drop on a delay-and-sum mainlobe. Across a continuous uniform aperture, integrated loss is even smaller at $\approx 0.06\ \mathrm{dB}$ ([Chapter 0 §0.2.1](00_math-foundations.md#sec-0-2-1)).
 
 This $\lambda/16$ tolerance stems from aperture antenna range testing (compare [ETSI ETR 273-1-1 Clause 7.2.3.1, p. 76](https://www.etsi.org/deliver/etsi_etr/200_299/2730101/01_60/etr_2730101e01p.pdf)). Adaptive beamformers steering deep cancellation nulls need tighter phase accuracy and correspondingly larger transition distances than $2D^2/\lambda$.
 
@@ -348,7 +350,7 @@ Before writing equations, inspect Figure 92 to connect spatial wall reflections 
 Read the two panels of Figure 92 side by side:
 
 - **Panel (a) First- and second-order mirror sources in a rectangular room**: The solid black rectangle depicts the real room containing source $S$ (green dot) and microphone $M$ (blue square), surrounded by dashed virtual mirror rooms. The solid green segment is the shortest **direct path**; the orange single-bounce path off the top wall equals a straight ray from the **first-order virtual source $S_1$** (orange circle); the purple two-bounce path off the top and right walls equals a straight ray from the **second-order virtual source $S_2$** (purple circle).
-- **Panel (b) Three-stage RIR anatomy and $T_{60}$ decay**: Plotting relative energy ($\mathrm{dB}$) against arrival time ($\mathrm{ms}$), paths line up in matching colors: the earliest green **direct sound** peak ($0\ \mathrm{dB}$), sparse resolvable orange **early reflections**, and the dense exponentially decaying purple **late reverberation tail**. Above the impulses, the dark-red **Energy Decay Curve (EDC)** falls monotonically across the $-60\ \mathrm{dB}$ line, with the horizontal double arrow marking reverberation time $T_{60}$.
+- **Panel (b) Three-stage RIR anatomy and $T_{60}$ decay**: Plotting relative energy ($\mathrm{dB}$) against arrival time ($\mathrm{ms}$), paths line up in matching colors: the earliest green **direct sound** peak (about $-1.5\ \mathrm{dB}$ relative to the total response energy), sparse resolvable orange **early reflections**, and the dense exponentially decaying purple **late reverberation tail**. Above the impulses, the dark-red **Energy Decay Curve (EDC)** falls monotonically across the $-60\ \mathrm{dB}$ line, with the horizontal double arrow marking reverberation time $T_{60}$.
 
 With this physical picture in hand, write the discrete-time observation model. Denoting the dry source sequence by $u[n]$, the $Q$-tap discrete RIR from source to microphone $m$ by $h_m[q]$, and channel-$m$ additive noise by $v_m[n]$, each recording is the linear convolution of source and RIR plus noise:
 
@@ -608,10 +610,11 @@ Computing the exact frame and bin counts for 1 second of multichannel audio make
 
 - **Inputs & convention**: $M=4$ microphones, $f_s=16\ \mathrm{kHz}$, duration $1\ \mathrm{s}$ ($16000$ samples/channel), $32\ \mathrm{ms}$ analysis window, $8\ \mathrm{ms}$ hop, one-sided real FFT with zero extra FFT padding.
 - **Step-by-step numbers**:
-  - Window length $N_w=16000\times0.032=512$ samples ($N=512$);
-  - Hop size $H=16000\times0.008=128$ samples, frame overlap $(512-128)/512=75\%$;
-  - Counting only windows contained in the original signal: $\lfloor(16000-512)/128\rfloor+1=121+1=122$ frames;
-  - One-sided real FFT bins per frame: $\lfloor 512/2\rfloor+1=257$ bins ($0\text{--}8\ \mathrm{kHz}$), bin spacing $f_s/N=16000/512=31.25\ \mathrm{Hz}$.
+
+    - Window length $N_w=16000\times0.032=512$ samples ($N=512$);
+    - Hop size $H=16000\times0.008=128$ samples, frame overlap $(512-128)/512=75\%$;
+    - Counting only windows contained in the original signal: $\lfloor(16000-512)/128\rfloor+1=121+1=122$ frames;
+    - One-sided real FFT bins per frame: $\lfloor 512/2\rfloor+1=257$ bins ($0\text{--}8\ \mathrm{kHz}$), bin spacing $f_s/N=16000/512=31.25\ \mathrm{Hz}$.
 
 Bin grid spacing $31.25\ \mathrm{Hz}$ should not be confused with spectral two-tone resolution, which depends on window mainlobe width ([Harris 1978](https://doi.org/10.1109/PROC.1978.10837)).
 
@@ -624,6 +627,8 @@ Distinguish boundary zero-padding (which adds *time frames*) from within-frame F
 The STFT converts one broadband time-delay problem into parallel **approximately narrowband** subproblems. Because fixed delay $\tau$ induces phase rotation $-2\pi f_k\tau$ proportional to $f_k$, every bin $k$ uses its own steering vector $\vec a(f_k,\theta)$.
 
 Why "approximately" narrowband? Finite window length $N_w$ gives each STFT bin a nonzero mainlobe passband width: components offset by $|\Delta f|\le B$ from bin center $f_k$ incur up to $2\pi B|\tau|\ \mathrm{rad}$ phase error when modeled at $f_k$ (e.g., $B=125\ \mathrm{Hz}$ and $|\tau|=0.5\ \mathrm{ms}$ give $22.5^\circ$). Effective width $B$ is determined by window length $N_w$—zero-padding the FFT alone interpolates bin spacing without narrowing the mainlobe.
+
+With a common direct-path timing reference, the largest inter-microphone propagation delay is at most about $D/c$, where $D$ is the array aperture. For a large array, use $2\pi B|\tau|$ to check the direct-path subband phase error. Then use the length of the significant reflection tail to assess $N_w\gg Q$. FFT zero-padding adds frequency samples and leaves both approximations unchanged.
 
 Furthermore, when the analysis window is much longer than the primary channel impulse response ($N_w \gg Q$), time-domain linear convolution Eq. (2-2) is commonly approximated per bin as single-frame multiplication—the **Multiplicative Transfer Function (MTF) approximation**:
 
@@ -716,7 +721,7 @@ $$\begin{aligned}
 
 The familiar textbook split $\mathbf A\mathbf R_{ss}\mathbf A^H + \sigma^2\mathbf I$ rests on two independent assumptions: zero source–noise correlation ($\mathbf C_{sv}=\mathbf 0$) and **spatially white noise** ($\mathbf R_{vv}=\sigma^2\mathbf I$) at the current bin.
 
-Note that $\sigma^2(f)$ varying across frequency (temporally colored noise) does not violate spatial whiteness, and $\mathbf R_{vv}=\sigma^2\mathbf I$ does not imply $\mathbf C_{sv}=\mathbf 0$—Exercise E02-15 constructs a spatially white noise correlated negatively with the source that cancels the signal eigenvalue completely.
+Spatial whiteness requires equal noise powers and zero cross-channel correlation at each bin. The common power $\sigma^2(f)$ may vary with frequency, giving temporally colored noise. Uncorrelated channels with unequal powers still have a diagonal covariance, with unequal diagonal entries. See [Chapter 1 Exercise E01-03](01_problem-definition.md#e01-03) for the corresponding weights. Assess source–noise correlation separately. In [E02-15](#e02-15), $\mathbf R_{vv}=\mathbf I$ and $\mathbf C_{sv}\ne\mathbf 0$, and the cross terms cancel the source contribution to $\mathbf R_{xx}$.
 
 ![Figure 6 End-to-end data pipeline from waveform framing to spatial covariance eigenspectrum](../figures_en/fig06_stft_cov.png)
 
@@ -774,7 +779,9 @@ D_g[n]=\sum_\ell g^2[q_\ell],\\
 
 Here $q_\ell=n-\ell H$ is local frame offset (zero outside $[0,N_w-1]$). Substituting unmodified $z_{m,\ell}[q_\ell]=x_m[n]g[q_\ell]$ turns the numerator into $x_m[n]\sum_\ell g^2[q_\ell]=x_m[n]D_g[n]$, giving exact reconstruction wherever $D_g[n]>0$—the **Nonzero Overlap-Add (NOLA)** condition ([SciPy `check_NOLA`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.check_NOLA.html)). To prevent tiny denominators from amplifying rounding noise, our `istft` requires $D_g[n]>10^{-12}$.
 
-Enabling `center=True` pads half-windows at both ends so leading and trailing samples sit under nonzero interior window weights during offline processing; in real-time streaming, offline zero-lag alignment does not mean zero algorithmic latency—end-to-end budgets must count frame-fill buffering, window length, hop size, and hardware DMA blocks.
+Enabling `center=True` pads each end by half a window. For a periodic Hann window with a half-window hop, centering puts the first sample under a nonzero window weight. Reconstruction still requires checking $D_g[n]$ at every retained sample. For example, with both window length and hop set to $8$, frames do not overlap and the zero first tap leaves samples inside the record uncovered even when centering is enabled.
+
+For offline synthesis, pass the original sample count as `length` to discard extra samples added when the final frame was padded. A real-time system has to wait until the required samples arrive. Its latency budget includes the window, the hop, and hardware buffering. See [Chapter 10 §10.1.1](10_engineering-practice.md#sec-10-1-1) for how these delays arise.
 
 When algorithms modify a one-sided spectrum before inverse transformation, **real-signal Hermitian endpoint constraints** apply: DC ($k=0$) must be purely real, and for even $N$, self-conjugate Nyquist ($k=N/2$) must also be purely real. For odd $N$, no Nyquist bin exists and top bin $k=(N-1)/2$ remains a general complex positive frequency.
 
@@ -1000,12 +1007,12 @@ $$\begin{aligned}
 \Longrightarrow\quad\theta&=\arcsin(-0.1340)\approx-7.7^\circ,
 \end{aligned}$$
 
-pinpointing the full-height $0\ \mathrm{dB}$ grating lobe at $-7.7^\circ$ in Figure 7(b). Across consumer microphone spacings $d=2\text{--}4\ \mathrm{cm}$, the half-wavelength condition $f\le c/(2d)$ places the full-field alias-free ceiling between $4.29\ \mathrm{kHz}$ and $8.58\ \mathrm{kHz}$—the exact spatial dual of Nyquist's temporal sampling theorem ($f_s\ge 2f_{\max}$ vs. $d\le\lambda/2$).
+This gives the full-height $0\ \mathrm{dB}$ grating lobe at $-7.7^\circ$ in Figure 7(b). With both endfire directions included, the spacing condition for no grating lobes is $d<\lambda/2$, or $f<c/(2d)$. The thresholds for $4\ \mathrm{cm}$ and $2\ \mathrm{cm}$ spacing are $4.29\ \mathrm{kHz}$ and $8.58\ \mathrm{kHz}$, respectively. Repetition of spatial phase is analogous to spectral folding in time sampling. The following derivation checks what happens at the equality.
 
-**Why $d \le \lambda/2$ Is the Full-Field Safe Line** (three-step proof):
+**The Half-Wavelength Boundary and Endfire Ambiguity** (three steps):
 
 1. Adjacent sensors experience plane-wave phase lag $\psi = 2\pi d\sin\theta/\lambda$ (measured from broadside);
-2. Modulo-$2\pi$ periodicity makes $\psi$ and $\psi+2\pi$ indistinguishable: whenever $\frac{2\pi d}{\lambda}(\sin\theta-\sin\theta_0)=2\pi$, i.e., $\sin\theta-\sin\theta_0=\frac{\lambda}{d}$, direction $\theta$ produces the same sensor phases as $\theta_0$, creating a unit-height grating lobe;
+2. If $\sin\theta-\sin\theta_0=m\lambda/d$ for any nonzero integer $m$, the inter-sensor phases differ by $2\pi m$. The two directions have the same steering vector, producing an equally high grating lobe.
 3. Because $\sin\in[-1,1]$ bounds $|\sin\theta-\sin\theta_0|\le2$, setting $d<\lambda/2$ forces $\lambda/d>2$, leaving zero real solutions across visible space. Conversely, $d>\lambda/2$ forfeits full-field protection—whether a grating lobe enters visible space at a given steering angle $\theta_0$ depends on whether $\sin\theta_0 \pm \lambda/d$ lands inside $[-1,1]$.
 
 Check the exact boundary $d=\lambda/2$: steering to $\theta_0=-90^\circ$ leaves $\sin(+90^\circ)-\sin(-90^\circ)=2=\lambda/d$, giving $+\pi$ and $-\pi$ inter-sensor phases (differing by $2\pi$) at opposite endfires. Strict uniqueness over closed $[-90^\circ,90^\circ]$ thus requires $d<\lambda/2$; the engineering rule "$d\le\lambda/2$" simply excludes endfire-to-endfire boundary degeneracy.
@@ -1184,6 +1191,8 @@ With the physical and mathematical foundations of array signal processing firmly
 On a $1\ \mathrm{s}$, $8\ \mathrm{kHz}$ signal with $256$-sample window and $64$-sample hop, compare `center=False` vs. `center=True`, and compare $256$-point vs. $512$-point real FFTs on the same $256$-sample frame: which array dimensions change, and what physical information remains unchanged?
 
 **Reference Solution**: Window length is $8000\times0.032=256$ samples ($32\ \mathrm{ms}$), hop is $8000\times0.008=64$ samples ($8\ \mathrm{ms}$, $75\%$ overlap). Here the uncentered last frame fits exactly, so `center=False` gives $\lfloor(8000-256)/64\rfloor+1=122$ frames; `center=True` pads $128$ zeros at each end to length $8256$, yielding $\lfloor(8256-256)/64\rfloor+1=126$ frames.
+
+Apply NumPy’s real FFT to the same windowed 256-sample frame with the two length arguments. In the tutorial STFT helper, the `n_fft` argument also sets the frame length.
 
 Taking $256$-point vs. $512$-point one-sided real FFTs outputs $256/2+1=129$ vs. $512/2+1=257$ frequency bins at spacings $8000/256=31.25\ \mathrm{Hz}$ vs. $8000/512=15.625\ \mathrm{Hz}$. Within-frame zero-padding interpolates the DTFT grid more finely without increasing observation duration or narrowing window mainlobe resolution; similarly, the $4$ extra boundary-padded frames contain zero newly captured acoustic samples.
 
@@ -1387,7 +1396,7 @@ Comparing rows 2 and 3 makes the mechanism clear: both share the identical $0.6\
 
 Normalized to full RIR energy $E[n_0]$ including the strong direct tap (middle column), stepping past the direct tap drops row 3 down a steep initial step so remaining tail energy hits $-60\ \mathrm{dB}$ of total energy earlier at $550.1875\ \mathrm{ms}$—which is why ISO 3382 fits decay slope $\beta$ ($T_{60}=-60/\beta$) starting from $-5\ \mathrm{dB}$ below the direct step.
 
-Listen at a fixed playback volume to hear how decay rate differs from reverberation level across four companion WAVs (details in [Room Decay Audio (§10.2)](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#102-separating-decay-time-from-drr-main-manifest-4-wavs-e02-11)):
+Listen at a fixed playback volume to hear how decay rate differs from reverberation level across four companion WAVs (details in [Room Decay Audio](../codes/chapters/ch00/research_en/05_exercises_and_audio.md#decay-drr-audio)):
 
 - [Delay-aligned dry reference](../codes/chapters/ch07/audio/room_decay_dry.wav)
 - [Short decay / 0 dB DRR](../codes/chapters/ch07/audio/room_decay_short_drr0.wav)
@@ -1569,7 +1578,13 @@ U_g=\frac1N\sum_{q=0}^{N-1}g^2[q],\\
     | 8-pt $k_0=2$ unit cosine | $0.5$ | $0.1875$ | $0.5$ | $0.75$ |
     | $256$-sequence $\pm1$ ensemble | $1$ | $0.375$ | $1$ | $1.5$ |
 
-Dividing noise power by coherent $G_g^2$ overestimates white-noise PSD by $\mathrm{ENBW}_{\mathrm{bins}}=1.5\times$ ($+1.76\ \mathrm{dB}$). Normalize isolated tone amplitudes by $\sum_q g[q]$ and broadband noise PSDs by $f_s\sum_q g^2[q]$ ([SciPy `periodogram`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html)). On non-stationary short ramps like $[1,2,3,4]$ in E02-12, dividing by $U_g$ yields window-square-weighted MS $28/3\approx9.333$ vs. raw $7.5$.
+For tone amplitude, check how much the window spreads the opposite-frequency component. Let $G[k]$ be the DFT of the window. Expand the real cosine $A\cos(2\pi k_0 q/N+\phi)$ at interior bin $k_0$ into two complex exponentials to obtain
+
+$$Z[k_0]=\frac{A}{2}\big(e^{\mathrm{j}\phi}G[0]+e^{-\mathrm{j}\phi}G[(2k_0)\bmod N]\big)$$
+
+The correction $2|Z[k_0]|/|G[0]|$ is exact for every initial phase when $G[0]\ne0$ and the second term vanishes. It is approximate when the second term is small. The periodic Hann window in this exercise has $G[4]=0$. Using the same correction on a unit cosine at $k_0=1$ with initial phase $\phi=0$ under an eight-point symmetric Hann window gives about $1.044$. DC and even-length Nyquist bins need no factor of two.
+
+Dividing noise power by coherent $G_g^2$ overestimates white-noise PSD by $\mathrm{ENBW}_{\mathrm{bins}}=1.5\times$ ($+1.76\ \mathrm{dB}$). For broadband noise PSD, divide by $f_s\sum_q g^2[q]$ ([SciPy `periodogram`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html)). On non-stationary short ramps like $[1,2,3,4]$ in E02-12, dividing by $U_g$ yields window-square-weighted MS $28/3\approx9.333$ vs. raw $7.5$.
 
 <a id="e02-17"></a>
 

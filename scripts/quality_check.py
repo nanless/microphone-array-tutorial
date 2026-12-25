@@ -19,11 +19,11 @@ from urllib.parse import unquote, urlparse
 
 try:
     from scripts.code_layout import MAIN_AUDIO_GROUP_CHAPTER, main_audio_manifest_path, main_audio_path
-    from scripts.build_site import _check_tracking_members, _read_tracking_manifest
+    from scripts.build_site import PUBLISHED_PAGES_BASE, _check_tracking_members, _read_tracking_manifest
     from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues, parsed_markdown_headings, shield_math
 except ModuleNotFoundError:  # direct ``python scripts/quality_check.py``
     from code_layout import MAIN_AUDIO_GROUP_CHAPTER, main_audio_manifest_path, main_audio_path
-    from build_site import _check_tracking_members, _read_tracking_manifest
+    from build_site import PUBLISHED_PAGES_BASE, _check_tracking_members, _read_tracking_manifest
     from build_markdown_helpers import code_block_ranges, math_punctuation_issues, parsed_markdown_headings, shield_math
 
 
@@ -1489,7 +1489,8 @@ def check_site(errors: list[str]):
             continue
         old_text = (SITE / old).read_text(encoding="utf-8")
         current_text = (SITE / current).read_text(encoding="utf-8")
-        marker = f'<link rel="canonical" href="{current}">'
+        canonical_url = PUBLISHED_PAGES_BASE + "site/" + current
+        marker = f'<link rel="canonical" href="{canonical_url}">'
         if old_text.count(marker) != 1 or old_text.replace("\n" + marker, "", 1) != current_text:
             fail(errors, f"旧路径兼容页面未绑定同主题当前正文：{old}")
     documents = {path.name: path.read_text(encoding="utf-8")

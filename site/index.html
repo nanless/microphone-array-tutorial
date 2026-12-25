@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>从入门到工业实践 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -311,7 +314,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
 <style>.course-page { --course-paper:#F6F4EF; background:#F6F4EF; }
 .course-page .topbar { display:none; }
-.course-page .side { top:0; height:100vh; }
+.course-page .side { top:0; height:100vh; padding:18px 16px; font-size:.95rem; line-height:1.55; overflow-wrap:anywhere; }
+.course-page .toc-mobile { font-size:.95rem; }
+.course-page .toc-mobile a { display:block; padding-block:5px; }
 .course-page .wrap { scroll-margin-top:18px; border-top:1.5px solid #D5CFC2; }
 .course {
   --ink:#1C1E21; --quiet:#5A554D; --line:#DDD7CB; --line-strong:#C5BEB0;
@@ -332,7 +337,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
 .course-mark { display:grid; place-items:center; width:30px; height:30px; border-radius:6px; background:var(--graphite); color:#F6F4EF; font-size:20px; line-height:1; }
 
-.course-hero { display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); align-items:center; gap:clamp(28px,4.5vw,56px); padding-block:clamp(38px,5.5vw,74px) clamp(38px,5vw,68px); }
+.course-hero { display:grid; gap:clamp(28px,4.5vw,56px); padding-block:clamp(38px,5.5vw,74px) clamp(38px,5vw,68px); }
 .course .course-kicker { margin:0 0 10px; font-size:.81rem; letter-spacing:.09em; font-weight:750; color:var(--red); text-transform:uppercase; }
 .course h1 { font-size:clamp(2.65rem,5.3vw,4.45rem); letter-spacing:-.045em; line-height:1.06; margin:0; border:0; padding:0; color:#14171A; }
 .course h1 span { color:var(--blue); }
@@ -352,11 +357,15 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .course .course-note { color:var(--quiet); font-size:.85rem; margin:10px 0 0; }
 
 /* Warm Archival Drafting Workbench Figure */
-.course-demo { margin:0; background:var(--card); border:1px solid #D3CDC0; border-radius:12px; padding:14px 14px 13px; box-shadow:0 12px 32px rgba(28,30,33,.06); color:var(--ink); }
+.course-demo { min-width:0; margin:0; background:var(--card); border:1px solid #D3CDC0; border-radius:12px; padding:14px 14px 13px; box-shadow:0 12px 32px rgba(28,30,33,.06); color:var(--ink); }
 .course-demo-heading { display:flex; justify-content:space-between; flex-wrap:wrap; padding:0 4px 10px; gap:8px; font-size:.82rem; font-weight:700; color:#4A4640; }
 .course-demo-heading span:first-child { color:var(--ink); }
 .course-demo-heading span:last-child { color:var(--blue); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:650; }
-.course-plot { display:block; width:100%; height:auto; border-radius:8px; }
+.course-plot { display:block; width:100%; min-width:946px; height:auto; border-radius:8px; }
+.course-plot-scroll,.course-case-scroll { max-width:100%; overflow-x:auto; }
+.course :is(.course-plot-scroll,.course-case-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
+.course-plot-caption { margin:0 0 10px; font-size:.88rem; color:var(--quiet); }
+.course-case-scroll-hint { display:none; margin:0 0 10px; font-size:.88rem; color:var(--quiet); }
 .course-demo figcaption { padding:11px 2px 0; }
 .course-switch:not([hidden]) { display:flex; flex-wrap:wrap; gap:7px; }
 .course-switch button { min-height:38px; padding:5px 11px; border-radius:5px; border:1px solid var(--line-strong); font:inherit; font-size:.84rem; font-weight:600; color:#2C2F33; background:#F6F4EF; cursor:pointer; }
@@ -367,8 +376,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 /* Interactive 3-mode SVG state rules (mvdr / left / right) */
 .course-demo[data-source=left] .course-from-right,
 .course-demo[data-source=left] .course-ray-b,
-.course-demo[data-source=left] .course-traces-b,
-.course-demo[data-source=left] .course-out-b-residual { opacity:.18; }
+.course-demo[data-source=left] .course-traces-b { opacity:.18; }
 .course-demo[data-source=right] .course-from-left,
 .course-demo[data-source=right] .course-ray-a,
 .course-demo[data-source=right] .course-traces-a { opacity:.18; }
@@ -379,7 +387,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 
 .course-demo[data-source=mvdr] .course-out-caption-right,
 .course-demo[data-source=left] .course-out-caption-right,
-.course-demo[data-source=right] .course-out-caption-mvdr { display:none; }
+.course-demo:not([data-source=mvdr]) :is(.course-out-caption-mvdr,.course-weights-mvdr,.course-out-b-residual) { display:none; }
+
+.course-demo[data-source=left] :is(.course-out-caption-left,.course-out-b-leak),
+.course-demo:not([data-source=mvdr]) .course-weights-dsb { display:inline; }
 
 .course-demo[data-source=mvdr] .course-polar-left,
 .course-demo[data-source=mvdr] .course-polar-right,
@@ -440,12 +451,12 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 /* Real LOCATA Case Studies + Browser Lab */
 .course-cases { border-top:1px solid var(--line); padding-block:clamp(38px,5.5vw,70px) 0; }
 .course-case-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
-.course-case { --case-accent:#1F5A92; --case-bg:#FAF8F3; display:flex; flex-direction:column; gap:12px; padding:clamp(16px,2.8vw,28px); border:1px solid var(--line); border-top:3px solid var(--case-accent); border-radius:8px; background:var(--card); }
+.course-case { min-width:0; --case-accent:#1F5A92; --case-bg:#FAF8F3; display:flex; flex-direction:column; gap:12px; padding:clamp(16px,2.8vw,28px); border:1px solid var(--line); border-top:3px solid var(--case-accent); border-radius:8px; background:var(--card); }
 .course-case-beam { --case-accent:#B84A2E; --case-bg:#FAF8F3; }
 .course-case p,.course-case h3 { margin:0; }
 .course-case .course-case-tag { color:var(--case-accent); font-size:.82rem; font-weight:750; letter-spacing:.04em; }
 .course-case h3 { font-size:clamp(1.2rem,2.1vw,1.5rem); color:#14171A; }
-.course-case-diagram { margin:3px 0; border-radius:7px; overflow:hidden; background:var(--case-bg); border:1px solid #DDD7CB; }
+.course-case-diagram { min-width:0; margin:3px 0; border-radius:7px; overflow:hidden; background:var(--case-bg); border:1px solid #DDD7CB; }
 .course-case-diagram svg { display:block; width:100%; height:auto; font:700 21px system-ui,sans-serif; }
 .course-case-diagram figcaption { padding:6px 14px 13px; font-size:.9rem; color:#3F4246; }
 .course-case-diagram strong { display:block; margin-top:5px; color:var(--case-accent); }
@@ -473,6 +484,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 
 .course-case-audio { margin-top:18px; padding:clamp(18px,3vw,28px); border:1px solid var(--line); background:var(--card); border-radius:8px; }
 .course-case-audio h3 { margin-top:0; font-size:1.28rem; }
+.course-online-note { display:none; }
+main.course .course-online-note { display:block; }
 .course-case-audio p { margin:7px 0 13px; color:#3B3E42; }
 .course-audio-jumps:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; }
 .course-audio-jumps button { min-height:40px; padding:5px 12px; color:var(--ink); background:#FAF8F3; border:1px solid var(--line-strong); border-radius:5px; font:inherit; font-size:.87rem; font-weight:600; cursor:pointer; }
@@ -505,6 +518,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 
 /* Learning Paths */
 .course-path { padding-block:clamp(42px,6.5vw,80px); border-top:1px solid var(--line); margin-top:clamp(38px,5.5vw,68px); }
+.course-routes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; margin:0 0 24px; padding:0; }
+.course-routes li { padding:12px 14px; border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:5px; background:var(--card); }
+.course-routes p { font-size:.95rem; margin:4px 0 0; }
 .course-stops { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; list-style:none; margin:0; padding:0; }
 .course-stops li { border:1px solid var(--line); border-top:2.5px solid var(--blue); border-radius:7px; background:var(--card); padding:20px 22px; }
 .course-stops li > span { color:var(--red); font:700 .84rem ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.04em; }
@@ -534,8 +550,14 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 @media (min-width:861px) {
   .course-case { display:grid; grid-row:span 6; grid-template-rows:subgrid; }
 }
+@media (min-width:1041px) {
+  .course-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(28px,5vw,64px); }
+  .course-intro > * { grid-column:1; }
+  .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:end; margin:0; }
+  .course-intro .course-note { grid-column:2; grid-row:4; align-self:start; }
+}
 @media (max-width:1040px) {
-  .course-hero { grid-template-columns:1fr; gap:28px; }
+  .course-hero { gap:28px; }
   .course-task-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:930px) {
@@ -546,7 +568,10 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
   .course-width { width:calc(100% - 32px); }
   .course-hero { padding-block:30px 36px; }
   .course h1 { font-size:clamp(2.4rem,9vw,3.8rem); }
-  .course-case-grid,.course-levels,.course-engineering-grid,.course-task-grid,.course-stops { grid-template-columns:1fr; }
+  .course-case-scroll svg { min-width:500px; }
+  .course-case-scroll-hint { display:block; }
+  .course-routes { grid-template-columns:1fr; }
+  .course-case-grid,.course-levels,.course-engineering-grid,.course-task-grid,.course-stops { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:520px) {
   .course-header { flex-wrap:wrap; padding-block:12px; }
@@ -554,7 +579,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
   .course-stats { grid-template-columns:1fr; }
   .course-demo { padding:10px; }
 }
-</style></head><body id="top" class="course-page"><a class="skip-link" href="#course-title">跳到课程正文</a>
+</style></head><body id="top" class="course-page"><a class="skip-link" tabindex="0" href="#course-title">跳到课程正文</a>
 <div class="course" id="course-home" tabindex="-1">
   <header class="course-header course-width">
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> 麦克风阵列信号处理</a>
@@ -567,7 +592,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
       <a href="#main-content">全书导读</a>
       <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
-      <a class="course-lang" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
+      <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
     </nav>
   </header>
 </div>
@@ -577,8 +602,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
       <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 复算</p>
-      <h1 id="course-title">麦克风阵列<br><span>信号处理</span></h1>
-      <p class="course-deck">单支麦克风把目标人声、旁人干扰、墙面混响和扬声器回声叠在同一条波形里；多支同步麦克风则打开了<strong>空间维度</strong>。零基础读者可先用 <strong>15 分钟入门前哨</strong>（<code>00a_quickstart.md</code>）与互动实验室建立物理直觉，再顺着<strong>四级渐进数学阶梯（关卡 1A→1B→2，高阶关卡 3 归档附录 C）</strong>推演六大核心算法与四类前沿阵列，直通量产验收。</p>
+      <h1 id="course-title" tabindex="-1">麦克风阵列<br><span>信号处理</span></h1>
+      <p class="course-online-note">快速上手、章节和四麦实验链接需联网。要离线阅读正文和试听，请下载并解压<a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">网页 ZIP</a>，再打开 <code>site/index.html</code>。</p>
+      <p class="course-deck">同一阵列里，几支麦克风收到同一个声音的时刻略有不同。本教程从这点时差出发，解释怎样判断声音方向、让目标说话人更清楚。先在浏览器试听四麦演示，再跟着 <strong>15 分钟入门前哨</strong>运行两麦示例。后续章节介绍六类处理任务，以及设备选型和验收方法。</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟快速上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 四级数学阶梯</a>
@@ -588,20 +614,22 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
       <div class="course-stats" aria-label="全书规模概览">
         <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
         <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
-        <div><strong>283 段音频</strong><span>实录与受控合成对照</span></div>
+        <div><strong>283 段音频</strong><span>正文配套的实录与合成对照</span></div>
         <div><strong>126 张编号图</strong><span>含 39 张难题可视化证明（图 88～126）</span></div>
       </div>
-      <p class="course-note">16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图 · 129 个开源项目对照（另附 15 分钟入门前哨）</p>
+      <p class="course-note">16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图 · 129 项上游 Git 来源索引（另附 15 分钟入门前哨）</p>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
       <div class="course-demo-heading">
-        <span>空间信号处理三步核心机制</span>
-        <span>波达时差 Δτ → 空频复加权 → 同相保真与零陷抑制</span>
+        <span>阵列怎样选方向</span>
+        <span>到达时差 → 各路加权 → 方向响应</span>
       </div>
+      <p class="course-plot-caption">图中的时差和方向图用于说明原理。图超出边框时，可横向滚动查看波前、时延对齐和方向响应。</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="阵列选向示意图">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
-        <title id="course-plot-title">四麦克风阵列的空间定位、时延对齐与 MVDR 波束零陷原理图</title>
-        <desc id="course-plot-desc">左上方展示目标说话人 A（负 35 度）与干扰源 B（正 30 度）的球面波依次到达 M1 至 M4 四支麦克风；左下方对比四路错位接收波形与时延补偿加权后的输出波形；右侧极坐标方向图展示主瓣无失真对准 A 并在 B 方向刻出深空间零陷。</desc>
+        <title id="course-plot-title">四麦克风阵列的时延对齐与波束方向响应示意图</title>
+        <desc id="course-plot-desc">图中先看 A、B 的波前依次到达四支麦克风，再看补时差后的合成波形。右侧比较三种选向方式的示意响应。</desc>
         <defs>
           <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -616,7 +644,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
           <text x="228" y="34.5" fill="#8A8275">──▶</text>
           <text x="266" y="34.5" fill="#237263">02 · 时延对齐与空频复加权 wᴴ(f)X(f)</text>
           <text x="524" y="34.5" fill="#8A8275">──▶</text>
-          <text x="562" y="34.5" fill="#B84A2E">03 · 主瓣 0 dB 保真 + 干扰零陷</text>
+          <text x="562" y="34.5" fill="#B84A2E">03 · 波束方向响应</text>
         </g>
 
         <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
@@ -664,13 +692,13 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
         <g class="course-emitter-a" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
           <circle cx="104" cy="108" r="16.5" fill="#1F5A92" stroke="#FAF8F3" stroke-width="2.5"/>
           <text x="104" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">A</text>
-          <text x="30" y="144" font-size="12" font-weight="700" fill="#1F5A92">目标语音 −35°</text>
+          <text x="30" y="144" font-size="12" font-weight="700" fill="#1F5A92">声源 A（−35°）</text>
           <text x="30" y="160" font-size="11" fill="#635E56">先到 M1 → 后到 M4</text>
         </g>
         <g class="course-emitter-b" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
           <circle cx="402" cy="108" r="16.5" fill="#B84A2E" stroke="#FAF8F3" stroke-width="2.5"/>
           <text x="402" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">B</text>
-          <text x="394" y="144" font-size="12" font-weight="700" fill="#B84A2E">旁向干扰 +30°</text>
+          <text x="394" y="144" font-size="12" font-weight="700" fill="#B84A2E">声源 B（+30°）</text>
           <text x="394" y="160" font-size="11" fill="#635E56">先到 M4 → 后到 M1</text>
         </g>
 
@@ -710,16 +738,20 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
         <g class="course-out-a" fill="none">
           <path d="M302 345h26l9-28 12 56 12-52 10 24h115" stroke="#237263" stroke-width="2.6" stroke-linejoin="round"/>
           <path class="course-out-b-residual" d="M412 345h16l4-3 5 6 5-6 4 3h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path class="course-out-b-leak" display="none" d="M412 345h16l4-9 5 17 5-17 4 9h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
         </g>
         <g class="course-out-b" fill="none">
           <path d="M302 345h96l8-24 10 48 10-48 8 24h52" stroke="#B84A2E" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M302 345h26l9-9 12 18 12-17 10 8h20" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
         </g>
-        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 同相保真 (0 dB) · B 相消压低</text>
-        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">改对准 +30°：B 同相叠加增强</text>
+        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 方向压低</text>
+        <text class="course-out-caption-left" display="none" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 仍有残余</text>
+        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">B 保持 0 dB · A 仍有残余</text>
 
         <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
         <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">空间波束方向图 |B(θ)| (dB)</text>
-        <text x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
+        <text class="course-weights-mvdr" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
+        <text class="course-weights-dsb" display="none" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_DSB = a(θ₀) / 4</text>
 
         <g fill="none" stroke="#DAD4C8" stroke-width="1.15">
           <path d="M546 288a138 138 0 0 1 276 0"/>
@@ -755,24 +787,25 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
           <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
           <text x="554" y="350" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和（DSB）：四路等权补齐 A 时差</text>
           <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">白噪声增益最高（WNG = 4 = 6.02 dB）</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">局限：主瓣较宽，+30° 旁瓣仍有残余干扰漏入</text>
+          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 +30° 的 B 仍有响应</text>
         </g>
         <g class="course-polar-markers-right">
           <circle cx="753" cy="168" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
           <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 改向扫描 +30°：到达顺序反转为 M4→M1</text>
+          <text x="554" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和对准 B（+30°）</text>
           <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">给最早收到的 M4 补等 6 格，B 同相对齐</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">此时 −35° 的声源 A 反而错位抵消</text>
+          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 −35° 的衰减随频率变化</text>
         </g>
       </svg>
+      </div>
       <figcaption>
         <div class="course-switch" role="group" aria-label="切换阵列工作模式观察时差与波束变化" hidden>
-          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR 对准 A + 零陷抑 B</button>
+          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR · 声源 A (−35°)</button>
           <button type="button" data-course-source="left" aria-pressed="false">延迟求和 · 声源 A (−35°)</button>
-          <button type="button" data-course-source="right" aria-pressed="false">切换方向 · 声源 B (+30°)</button>
+          <button type="button" data-course-source="right" aria-pressed="false">延迟求和 · 声源 B (+30°)</button>
           <button type="button" data-course-replay aria-label="重播声波传播动画">重播脉冲</button>
         </div>
-        <p class="course-arrival" aria-live="polite">当前模式：MVDR 锁住 −35° 目标 A（0 dB 无失真），同时在 +30° 干扰 B 方向刻出空间零陷。</p>
+        <p class="course-arrival" aria-live="polite">当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。</p>
       </figcaption>
     </figure>
   </section>
@@ -797,19 +830,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · 第 6 章</span><strong>需同步播放参考</strong></div>
         <h3>声学回声消除（AEC · 双轨导览）</h3>
-        <p>消除设备自身喇叭播出后绕回麦克风的强回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
+        <p>利用与录音同步的播放链路参考，估计并减弱扬声器传回麦克风的回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
         <a href="06_aec.html">进入第 6 章 →</a>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>04 · 第 7 章</span><strong>跨帧延迟线性预测</strong></div>
         <h3>加权预测误差去混响（WPE）</h3>
-        <p>在无干净参考的盲观测下，跳过保护间隔 Δ 以保留直达声与早期反射，仅用更早的多通道历史帧预测并减除晚期混响拖尾，防止损伤周期性元音。</p>
+        <p>用更早的多通道历史帧预测并减去晚期混响。保护间隔 Δ 让预测器绕开紧邻的帧，有助于保留直达声和早期反射。间隔过短时，元音等有周期的成分也可能被削弱。</p>
         <a href="07_wpe-dereverberation.html">进入第 7 章 →</a>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>05 · 第 8 章</span><strong>输出多路分离音轨</strong></div>
         <h3>多通道语音分离</h3>
-        <p>拆解多人同时重叠讲话。打通频域独立向量分析（IVA / ILRMA）、会议活动导引源分离（GSS）、置换不变深度网络（PIT）与流式跨块极性拼接（CSS）。</p>
+        <p>把重叠语音分到多路输出。比较独立向量分析（IVA）、独立低秩矩阵分析（ILRMA）与活动导引分离（GSS），再看置换不变训练（PIT）怎样匹配参考语音，以及连续语音分离（CSS）怎样对齐并拼接相邻片段。</p>
         <a href="08_speech-separation.html">进入第 8 章 →</a>
       </article>
       <article class="course-task-card">
@@ -832,6 +865,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
     <p class="course-kicker">真实房间录音 × 浏览器实时实验</p>
     <h2 id="course-cases-title">先看真实阵列怎样找方向，再亲手拨动波束试听</h2>
     <p class="course-section-intro">同一个混响房间里，A、B 两个扬声器播放不同语音。用公开基准库 LOCATA 的 15 路 DICIT 阵列实录，比较两段单讲录音的扫描峰值，再听波束对准 A 时的效果。</p>
+    <p class="course-case-scroll-hint">实录图中，同一段录音分别用于定位与试听对照。窄屏可横向滚动查看图中标签。</p>
     <div class="course-case-grid">
       <article class="course-case">
         <p class="course-case-tag">第 4 章实录验证 · 声源定位</p>
@@ -842,6 +876,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
             <button type="button" data-course-scan="a" aria-pressed="true">找说话人 A</button>
             <button type="button" data-course-scan="b" aria-pressed="false">找说话人 B</button>
           </div>
+          <div class="course-case-scroll" tabindex="0" role="region" aria-label="声源方向与空间谱">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-doa-title course-doa-desc">
             <title id="course-doa-title">在同一房间定位两个扬声器</title>
             <desc id="course-doa-desc">房间俯视图。A 在阵列右前方，B 更靠正前方。圆点是光学实测位置，蓝箭头按所选的录音时段改变方向。</desc>
@@ -887,6 +922,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
             <text class="case-quiet-label" x="238" y="113">0°</text>
             <text class="case-quiet-label" x="428" y="113">90°</text>
           </svg>
+          </div>
           <figcaption>圆点是光学动捕实测位置，箭头是算法从录音估计的方向。两段曲线各自归一化，对比峰值方位。
             <strong class="course-scan-result" role="status">A · 估计 35°，实测 34.4°</strong>
           </figcaption>
@@ -899,6 +935,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
         <h3>对准 A 后，仅隔 16° 的 B 怎样被压低？</h3>
         <p>延迟求和先补齐 A 的传播时差再等权平均 15 路录音。增强版用 B 单讲时段的 41 帧录音估计固定的 MVDR 权重。另一条波束在模型中阻塞 A，逐帧估计 B 方向的功率。后滤波使用前后相邻帧平滑功率，整段离线处理。</p>
         <figure class="course-case-diagram">
+          <div class="course-case-scroll" tabindex="0" role="region" aria-label="波束指向与时序">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-beam-title course-beam-desc">
             <title id="course-beam-title">朝 A 拾音，削弱相邻的 B</title>
             <desc id="course-beam-desc">与定位图相同的俯视位置。蓝色实线从阵列指向目标 A，橙色虚线连接旁边的 B。两种波束形成都对准 A。对齐相加后，B 仍错开。增强版本在 MVDR 后用另一路监测 B，再调低 B 较强的部分。</desc>
@@ -926,6 +963,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
             <g class="case-side-dot"><circle cx="418" cy="50" r="6"/><circle cx="363" cy="71" r="6"/><circle cx="322" cy="92" r="6"/></g>
             <text class="case-quiet-label" x="47" y="117">每条横线是一支麦，时间向右</text>
           </svg>
+          </div>
           <figcaption>箭头指向 A。下方用第 1、7、14 路示意对齐相加时的补偿结果。<strong>增强版在 MVDR 后继续压低 B 较强的部分。</strong></figcaption>
         </figure>
         <p>按动捕实测的扬声器坐标计算各路传播时差，再用 3.48–3.94 秒的 B 单讲估计干扰统计。下方用另外的留出时段试听 B 压下多少、A 听起来有何变化。</p>
@@ -935,7 +973,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 
     <section class="course-case-audio" aria-labelledby="course-real-audio-title">
       <h3 id="course-real-audio-title">同步试听同一段 15 麦真实房间录音</h3>
-      <p>三路音频共享同一时间轴与导出增益。先点“跳到 B”对比 4.08–4.68 秒干扰压制幅度，再点“跳到 A”核查 2.65–3.10 秒目标语音保真度，最后听 4.90–5.70 秒双人重叠段。</p>
+      <p class="course-online-note">单文件版内置上方的选向示意图和切换功能。下方的房间实录与电平图需要联网。</p>
+      <p>先调低音量。点任一跳转按钮，三台播放器会暂停并定位到同一时刻。再依次按各路的播放按钮，对比 A 的清晰度（2.65–3.10 秒）、B 还剩多少（4.08–4.68 秒），或两人同时说话的效果（4.90–5.70 秒）。三路音频使用同一时间轴和导出增益。</p>
       <div class="course-audio-jumps" role="group" aria-label="把三个播放器跳到同一时刻" hidden>
         <button type="button" data-course-seek="2.65">跳到目标 A (2.65s)</button>
         <button type="button" data-course-seek="4.08">跳到干扰 B (4.08s)</button>
@@ -963,8 +1002,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
     <aside class="course-lab-banner" aria-labelledby="course-lab-title">
       <div>
         <p class="course-kicker">零安装浏览器实验 · 中英双语</p>
-        <h3 id="course-lab-title">亲手做第一个实验：为什么对准左边后，换成 250 Hz 低音又压不住了？</h3>
-        <p>无需配置环境、无需麦克风权限。在浏览器中实时切换“单麦 M1 / 对准左边 A / 对准右边 B”，勾选 250 Hz 低频干扰开关，直观看到同一组采样延迟为何对高频可压到 <b>&lt;0.01%</b>，对长波长低音却残留 <b>82.1%</b> 功率。</p>
+        <h3 id="course-lab-title">保持对准左边，换成 250 Hz 后会听到什么？</h3>
+        <p>在四麦模拟实验里选“对准左边 A”，点播放，再把右边 B 换成 250 Hz 低音重新听。相对单麦，B 的 3 kHz 和 5 kHz 敲击音保留 <b>&lt;0.01%</b> 的能量，250 Hz 低音则保留 <b>82.1%</b>。</p>
       </div>
       <a class="course-cta" href="../assets/readme/lab/array-lab.html">打开 4 麦互动实验室 <span aria-hidden="true">→</span></a>
     </aside>
@@ -973,7 +1012,13 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
     <p class="course-kicker">分阶段课程地图</p>
     <h2 id="course-path-title">按你的背景选择切入路线</h2>
-    <p class="course-section-intro">零基础读者可先花 15 分钟体验入门前哨（<code>00a_quickstart.md</code>）与互动实验室，再按“零基础渐进 / 算法研发 / 硬件落地”三条路线切入；全书 126 张编号图含 39 张概念与难题可视化证明图（图 88～126），每章均配纯 NumPy 代码与手算锚点。</p>
+    <nav aria-label="按背景选读">
+      <ul class="course-routes">
+        <li><strong>第一次接触阵列</strong><p>先<a href="00a_quickstart.html">在浏览器试听并运行两麦示例</a>，再读<a href="00_math-foundations.html#sec-0-1">数学关卡 1A</a>和<a href="01_problem-definition.html">第 1 章</a>，弄清到达时差怎样提供方向线索。</p></li>
+        <li><strong>研究或实现算法</strong><p>先核对<a href="02_basics-signal-model.html">第 2 章的信号约定</a>，再从<a href="04_doa-estimation.html">第 4 章定位</a>或<a href="05_beamforming.html">第 5 章波束形成</a>进入。需要推导工具时查<a href="18_appendix-advanced-math.html">附录 C</a>。</p></li>
+        <li><strong>把算法装进设备</strong><p>用<a href="10_engineering-practice.html">第 10 章</a>梳理参考信号、时钟与延迟，再按<a href="11_selection-guide.html">第 11 章</a>写验收规格。现场排查可直接查<a href="17_appendix-guide.html#sec-17-4">附录 B</a>。</p></li>
+      </ul>
+    </nav>
     <ol class="course-stops">
       <li>
         <span>阶段一 · 入门前哨 + 第 0～3 章</span>
@@ -1136,18 +1181,17 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><a href="index.html#sec-u-cc2724a31a">附录：下一步清单</a></li>
 </ul></nav></details>
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-50ba72ce3a">多麦克风阵列信号处理教程 · 导读与导航</h2>
-<p>欢迎阅读本教程。本书带你从零开始理解“声音如何到达多只麦克风”，一步步掌握声源定位、波束形成、回声消除、去混响、语音分离与声源追踪的原理，并把算法放回真实硬件的时钟、延迟与功耗预算中完成工程落地。无论你是刚入门的零基础读者、从事音频前端研发的工程师，还是需要复现基线的研究人员，都能在这里找到清晰的手算推导、可运行代码与可试听对比。</p>
-<p><strong>快速切入指南</strong>：</p>
+<p>两支麦克风听到同一声响时，哪支先收到？知道到达时间差后，既可以估计声源方向，也可以把两个信号对齐再相加。本书从这个实验出发，逐步讲到同时讲话、扬声器回声、房间混响，以及硬件的时钟、延迟和功耗约束。</p>
 <ul>
-<li><strong>零基础系统起步</strong>：先看下方<a href="#demo-listening">生活场景与试听演示</a>，再花 15 分钟走完<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的零安装浏览器实验与两麦起手代码，接着按<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A（§0.1）</a>补齐实向量、分贝与初等方差，直接进入<a href="01_problem-definition.html">第 1 章</a>。</li>
-<li><strong>按算法任务查阅</strong>：直达<a href="04_doa-estimation.html">第 4 章定位</a>、<a href="05_beamforming.html">第 5 章波束形成</a>、<a href="06_aec.html">第 6 章回声消除</a>、<a href="07_wpe-dereverberation.html">第 7 章去混响</a>、<a href="08_speech-separation.html">第 8 章语音分离</a>或<a href="09_source-tracking.html">第 9 章声源追踪</a>。</li>
-<li><strong>硬件部署与排错</strong>：直达<a href="10_engineering-practice.html">第 10 章工程实践</a>、<a href="11_selection-guide.html">第 11 章选型指南</a>与<a href="17_appendix-guide.html#sec-17-4">附录 B 故障排查表</a>；每篇顶部均提供快捷导航。</li>
+<li><strong>第一次接触</strong>。打开<a href="https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html">在线四麦实验室</a>或下载包里的<a href="../assets/readme/lab/array-lab.html">离线实验页</a>，切换对准方向，比较右侧短音的变化。想自己复算时，再做<a href="00a_quickstart.html">入门前哨的两麦实验</a>。<a href="00_math-foundations.html#sec-0-1">关卡 1A</a>讲向量、分贝和方差，读完可进入<a href="01_problem-definition.html">第 1 章</a>。</li>
+<li><strong>按任务查方法</strong>。用下方的输入与输出对照表选出任务，再进入<a href="04_doa-estimation.html">定位</a>、<a href="05_beamforming.html">波束形成</a>、<a href="06_aec.html">回声消除</a>、<a href="07_wpe-dereverberation.html">去混响</a>、<a href="08_speech-separation.html">分离</a>或<a href="09_source-tracking.html">追踪</a>。</li>
+<li><strong>部署与排错</strong>。从<a href="10_engineering-practice.html#sec-10-1">第 10 章的链路和延迟</a>开始，接着用<a href="11_selection-guide.html">第 11 章</a>订验收条件，或直接打开<a href="17_appendix-guide.html#sec-17-4">附录 B 排查表</a>。</li>
 </ul>
-<p><strong>零基础数学安心提示</strong>：本书只默认普通本科的高等数学、实线性代数与初等概率基础，不预设复变函数、Z 变换、复矩阵求导或统计滤波背景。核心主线所需的<strong>关卡 1A → 关卡 1B → 关卡 2</strong>已按严格线性顺序编排在<a href="00_math-foundations.html">第 0 章</a>（零前向跳跃），而面向扩展专题的<strong>关卡 3</strong>高阶工具独立收录在<a href="18_appendix-advanced-math.html">附录 C：进阶数学工具箱</a>，初学首遍直接跳过、用时再查即可。</p>
+<p><a href="00_math-foundations.html">第 0 章</a>按关卡 1A、1B、2 依次补齐本科阶段的实向量、时频分析和统计矩阵工具。阅读主线只需基础微积分、实线性代数与初等概率。遇到专题中的三维旋转、球谐函数等工具，再按页内指引打开<a href="18_appendix-advanced-math.html">附录 C 的关卡 3</a>。</p>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-9d988aa5ab">1. 这是一份什么样的教程</h2>
 <p>全书主线从一个日常场景展开：你站在 3 米外对智能音箱说话，房间里同时有空调噪声、墙面反射、电视背景音和音箱自身播放的音乐。设备怎样用多只同步麦克风把你的清晰语音提取出来？如果有人走动或多人同时开口，前端又该如何跟紧目标并拆开人声？下表把这六项核心任务按职责与输出区分开来：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（任务 / 在场景中解决什么）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">任务</th>
@@ -1203,8 +1247,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <hr />
 <span id="sec-u-142ea3f046" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-461c9549d0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2afd7c6509" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06e6cf7b78" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a8458c949f" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-1ab73f99c1">2. 21 个文件一览</h2>
-<p>全书包含 <strong>21 篇文档</strong>（导读、入门前哨、第 0～15 章正文与附录 A、B、C）、<strong>360 道纯 NumPy 可运行练习</strong>、<strong>283 段试听音频</strong>、<strong>126 张编号插图</strong>（外加附录 B 房间仿真补充图 1 张）及 <strong>7 篇<a href="research/index.html">源码研究手册</a></strong>（含新增<a href="research/06_frontier_and_verification.html">数值核验陷阱与前沿专题手册</a>）。下表按学习顺序列出全部 21 篇文档与建议学习单元：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
+<p>全书包含 <strong>21 篇文档</strong>（导读、入门前哨、第 0～15 章正文与附录 A、B、C）、<strong>360 道纯 NumPy 可运行练习</strong>、<strong>283 段试听音频</strong>、<strong>126 张编号插图</strong>（外加附录 B 房间仿真补充图 1 张）及 <strong>7 个<a href="research/index.html">源码研究页</a></strong>（1 个入口和 6 篇专题指南，其中一篇是<a href="research/06_frontier_and_verification.html">数值核验陷阱与前沿专题</a>）。下表按学习顺序列出全部 21 篇文档与建议学习单元：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（编号 / 文件）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:3em">编号</th>
@@ -1368,7 +1412,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-a438cc3d02">3. 各篇内容与学习目标</h2>
 <h3 id="sec-u-7cf4370f22"><a href="00a_quickstart.html">00a · 入门前哨：15 分钟动手上手与学习路线指南</a></h3>
-<p>本篇专为零基础读者与刚切入音频前端的工程师设计，在翻开公式之前先花 15 分钟获得完整手感：先通过零安装浏览器四麦实验室听懂方向选择与低频物理边界，再在 5 分钟内搭好本地纯 NumPy 环境并运行两麦 GCC-PHAT 定位与延时求和降噪脚本，最后按时间预算选定三条定制路线并收好一页式音频试听安全与命令速查表。</p>
+<p>先在浏览器里比较四麦对准方向时的声音变化，再在已有 Python 环境下运行两麦实验。代码会分别打印估计时差、方位角与对齐后的信噪比增益。最后按学习目的选择后续路线，第一次配环境时可用本篇的命令和排错表。</p>
 <h3 id="sec-u-52e35b93a4"><a href="00_math-foundations.html">00 · 全书数学基础与信号分析预备</a></h3>
 <p>本章把核心主线所需的数学工具按严格线性、无前向依赖的顺序排成三道通关模块（<strong>关卡 1A → 关卡 1B → 关卡 2</strong>，共 §0.1～§0.5、9 张配图），从实向量、分贝和初等方差平顺过渡到复相量、STFT、SVD/Woodbury/GEV、Wirtinger 微分与复高斯统计滤波。配套 16 道可执行练习与<a href="00_math-foundations.html#sec-0-6">§0.6 全书数学检索表</a>，无需在章内来回跳读即可打牢全书底座。</p>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-14154617a8"><a href="01_problem-definition.html">01 · 问题定义与双耳启示</a></h3>
@@ -1423,7 +1467,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>先听本页图 29 和首页实录，花 15 分钟走完<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>的两麦实验，再按<strong>关卡 1A（<a href="00_math-foundations.html#sec-0-1">§0.1</a>）→ 第 1 章</strong>起步，完成 <a href="01_problem-definition.html#e01-01">E01-01</a> 与 <a href="01_problem-definition.html#e01-02">E01-02</a>，算清噪声相关性与信噪比的区别。</li>
 <li>跨过<strong>关卡 1B（<a href="00_math-foundations.html#sec-0-2">§0.2</a>）</strong>精读第 2 章与第 3 章几何对比表；第一遍先看图 2～10 建立几何直觉，再回头细推公式。</li>
 <li>跨过<strong>关卡 2（<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>）</strong>按需通读第 4～9 章基础小节：定位看 <a href="04_doa-estimation.html#sec-4-2">§4.2～§4.3</a>（完成 <a href="04_doa-estimation.html#e04-01">E04-01</a>、<a href="04_doa-estimation.html#e04-07">E04-07</a>），波束看 <a href="05_beamforming.html#sec-5-1">§5.1～§5.4</a>（完成 <a href="05_beamforming.html#e05-04">E05-04</a>），AEC 沿第 6 章核心主干轨通读，去混响、分离与追踪先读各章前两节。</li>
-<li>读完 <a href="10_engineering-practice.html#sec-10-1">§10.1</a>、<a href="10_engineering-practice.html#sec-10-4">§10.4</a> 与第 11 章，运行本页第 8 节的三条快速命令核对输出，并选做<a href="17_appendix-guide.html#sec-17-6">附录 B §17.6</a>入门综合题。</li>
+<li>读完 <a href="10_engineering-practice.html#sec-10-1">§10.1</a>、<a href="10_engineering-practice.html#sec-10-4">§10.4</a> 与第 11 章，配置环境后运行本页第 8 节的两条核验命令核对输出，并选做<a href="17_appendix-guide.html#sec-17-6">附录 B §17.6</a>入门综合题。</li>
 </ol>
 <span id="sec-u-efc5552983" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f958564d39">路径 B：工程实现（形成可验证的前端方案）</h3>
 <ol>
@@ -1435,12 +1479,12 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <ol>
 <li>围绕目标方向补齐<strong>关卡 2（第 0 章）与关卡 3（<a href="18_appendix-advanced-math.html">附录 C</a>）</strong>数学底座：定位方向结合第 3 章几何界、第 4 章子空间与宽带聚焦；波束与去混响方向结合第 5～7 章约束优化与在线递推；分离与追踪方向结合第 8～9 章及第 15 章日志与多模态融合。</li>
 <li>开展神经网络改进前，先固定一套可精确复算的解析信号处理基线，并按 <a href="10_engineering-practice.html#sec-10-5">§10.5～§10.6</a> 锁定数据集划分、通道配置与打分协议（如 <a href="https://www.chimechallenge.org/challenges/chime8/task1/">CHiME-8 Task 1</a>、<a href="https://github.com/chenzhuo1011/libri_css">LibriCSS</a> 与 <a href="https://zenodo.org/records/7880637">STARSS23</a>）。</li>
-<li>借助<a href="17_appendix-guide.html#sec-17-2">附录 B §17.2～§17.3</a>检索核心文献与前沿综述，对照 7 篇<a href="research/index.html">源码研究手册</a>（含<a href="research/06_frontier_and_verification.html">第 0 章与第 12～15 章前沿专题核验手册</a>）核对第三方上游实现差异。</li>
+<li>借助<a href="17_appendix-guide.html#sec-17-2">附录 B §17.2～§17.3</a>检索核心文献与前沿综述，对照 6 篇<a href="research/index.html">源码研究专题指南</a>（含<a href="research/06_frontier_and_verification.html">第 0 章与第 12～15 章前沿专题核验手册</a>）核对第三方上游实现差异。</li>
 </ol>
 <hr />
 <span id="sec-u-bf0d4d6877" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45eb1ba17e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d200046a3a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd5fecaa8e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d12b48e159" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-10c3704f3f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f96924fd43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8838edd879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-55e537d650" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dccee38a3d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e445ebf98d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-726cf32300" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dacd520d2c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9c77d218fe" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ec3f837100" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8657cda209" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0d7a1562fa" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8a5dd76e40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f19f47c7c1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2b17484f3b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb1ede6c60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5edae53c5f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5c63f4d83e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36fa20efde" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3ebc13ca5a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e72416790" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3a0278b879" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6ef8e18126" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d538d6d0a5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0943a9ed3c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e5d8a2bad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8fd1002de" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-627ed3907e" class="anchor-alias" aria-hidden="true"></span><span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ab77fa867d">6. 插图地图：全书编号图总览</h2>
 <p>全书共配 <strong>126 张脚本溯源编号图</strong>（含 39 张概念与硬数学原理图 <code>图88</code>～<code>图126</code>；第 0 章含 9 张核心基础图，附录 C 含 5 张高阶原理图），外加附录 B 房间仿真补充图 1 张。下表按 21 篇文档汇总插图分布与读图重点：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（所在文档 / 编号图范围与数量）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">所在文档</th>
@@ -1522,7 +1566,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td>第 12 章（扩展专题Ⅰ） <code><a href="12_acoustic-imaging.html">12_acoustic-imaging.md</a></code></td>
 <td>图62～64、图75、图109～110（6 张）</td>
-<td>点扩散函数扫描图、反卷积检验、声学计量校准与完整互谱拟合准则（图75）；概念图：声学相机反卷积流程（图109）、DAMAS 与 CLEAN-SC 对比（图110）</td>
+<td>点扩散函数扫描图、反卷积检验、声学计量校准与完整互谱拟合准则（图75）；概念图：声学相机反卷积流程（图109）、扫描域 NNLS 与 CLEAN-SC 相干剥离（图110）</td>
 </tr>
 <tr>
 <td>第 13 章（扩展专题Ⅱ） <code><a href="13_distributed-enhancement.html">13_distributed-enhancement.md</a></code></td>
@@ -1574,16 +1618,15 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ol>
 <hr />
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6d43c0086f">8. 动手复现</h2>
-<p>仓库为全部章节提供了纯 NumPy 教学代码与可复算实验。首次接触本地运行可先跟着<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>完成 两麦起手实验；若已熟悉命令行，在仓库根目录只需三条命令即可完成环境配置、第 0 章数学练习复算与主线声学基线核验（Windows 环境将 <code>.venv/bin/python</code> 换为 <code>.venv\Scripts\python</code>）：</p>
-<pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+<p>先按<a href="00a_quickstart.html">入门前哨的环境配置</a>建立虚拟环境。macOS 和 Linux 用户先核对 <code>python3 --version</code>，若低于 3.12，创建虚拟环境时用已安装的新版解释器。Windows 用户按入门前哨的 PowerShell 命令创建环境。配置完成后，从仓库根目录执行下面两条命令，核验第 0 章练习和第 2～5 章基线。Windows PowerShell 下将 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>。</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python codes/chapters/ch00/cross_chapter/ch02_05_baselines.py
 </code></pre>
 <p>跑通后，还可以继续运行 <code>ch06_09_baselines.py</code>、<code>ch10_engineering_baselines.py</code>，或按<a href="09_source-tracking.html#sec-9-4">第 9 章 §9.4 双麦前端实验</a>观察 AEC、WPE、分离与追踪如何作用于同一段录音。全部 360 道练习（<code>E00-01</code>～<code>E17-13</code>）、单元测试入口与完整命令索引见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>，全书 126 张插图的重建命令见<a href="17_appendix-guide.html#sec-17-7">附录 B §17.7</a>。</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="sec-u-93676db70e">配套音频与试听总览</h3>
 <p>下表汇总仓库内全部试听资源入口。试听前请先调低音量；逐套 32 份清单的详细参数与只读校验命令见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/README.md">代码目录说明</a>与<a href="research/05_exercises_and_audio.html">音频实验手册</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（试听资源 / 规模）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">试听资源</th>
@@ -1614,7 +1657,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<p>需要进一步对照工业级开源代码、版本锁表与许可证边界的读者，可查阅<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE.md">算法覆盖表</a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">第三方记录</a>及 7 篇<a href="research/index.html">源码研究手册</a>（其中<a href="research/06_frontier_and_verification.html">第 6 篇</a>专门汇总第 0 章数值核验陷阱与第 12～15 章扩展专题的上游接口契约与验证实录）。</p>
+<p>需要进一步对照工业级开源代码、版本锁表与许可证边界的读者，可查阅<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/COVERAGE.md">算法覆盖表</a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">第三方记录</a>及 6 篇<a href="research/index.html">源码研究专题指南</a>（其中<a href="research/06_frontier_and_verification.html">第 6 篇</a>专门汇总第 0 章数值核验陷阱与第 12～15 章扩展专题的上游接口契约与验证实录）。</p>
 <hr />
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ccd87eee7f">9. 常见问题</h2>
 <p><strong>图片看不到怎么办？</strong></p>
@@ -1624,7 +1667,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>公式看不懂怎么办？</strong></p>
 <p>遇到生疏的数学工具，先按<a href="00_math-foundations.html#sec-0-6-1">第 0 章 §0.6.1 依赖速查表</a>回到对应推导节（核心工具在 §0.1～§0.5，高阶工具在<a href="18_appendix-advanced-math.html">附录 C</a>），并对照<a href="16_appendix-symbols-math.html">附录 A</a>核对符号；读抽象公式前，先看配图建立几何直觉，再跟着正文的小数字算例手算一遍。</p>
 <p><strong>想马上跑实验怎么开始？</strong></p>
-<p>可以先跑<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>里的 两麦起手脚本，或直接运行本页第 8 节的三条快速命令确认本地环境正常，再翻到感兴趣章节的练习区逐题运行；全书插图复现与房间仿真环境说明见<a href="17_appendix-guide.html#sec-17-7">附录 B §17.7</a>。</p>
+<p>可以先跑<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>里的 两麦起手脚本，或配置环境后运行本页第 8 节的两条核验命令确认本地环境正常，再翻到感兴趣章节的练习区逐题运行；全书插图复现与房间仿真环境说明见<a href="17_appendix-guide.html#sec-17-7">附录 B §17.7</a>。</p>
 <p><strong>不同实验的指标数字能直接比高低吗？</strong></p>
 <p>阵列孔径、麦克风数量、房间混响时间、输入信噪比或评价口径不同时，不能直接拿两个分数排高低。横向比较算法时，需对齐同一测试集、同一阵列输入、同一预处理与同一打分脚本。</p>
 <hr />
@@ -1634,7 +1677,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>[ ] 完成第 0 章关卡 1A（<a href="00_math-foundations.html#sec-0-1">§0.1</a>）与第 1 章，动手复算 <a href="01_problem-definition.html#e01-01">E01-01</a> 和 <a href="01_problem-definition.html#e01-02">E01-02</a>。</li>
 <li>[ ] 完成关卡 1B（<a href="00_math-foundations.html#sec-0-2">§0.2</a>）并精读第 2～3 章，对照图 7 与图 93 掌握波束方向图与空间混叠的读法。</li>
 <li>[ ] 线性学完关卡 2（<a href="00_math-foundations.html#sec-0-3">§0.3～§0.5</a>），按第 2 节的学习单元推进第 4～9 章，每类算法先手算小算例再跑代码印证。</li>
-<li>[ ] 运行第 8 节的三条快速命令，并对照第 6 节插图地图浏览 <code>figures/</code> 下的 126 张编号插图。</li>
+<li>[ ] 配置环境后运行第 8 节的两条核验命令，并对照第 6 节插图地图浏览 <code>figures/</code> 下的 126 张编号插图。</li>
 <li>[ ] 读完第 10～11 章并对照<a href="17_appendix-guide.html#sec-17-4">附录 B §17.4</a>演练排错，试着为自己的场景起草延迟与标定预算表。</li>
 <li>[ ] 按需配合<a href="18_appendix-advanced-math.html">附录 C</a>选读第 12～15 章四篇扩展专题，或挑战<a href="17_appendix-guide.html#sec-17-6">附录 B §17.6</a>的跨章综合实战题。</li>
 </ul>
@@ -1644,13 +1687,236 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </div></div></main><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
 <script>(() => {
-  for (const peer of document.querySelectorAll("a[data-lang-peer]")) {
-    if (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-      peer.href = peer.dataset.langPeer;
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["audio-assets","audio-assets"],["demo-listening","demo-listening"],["sec-u-03c61e4770","sec-u-5ac7daed16"],["sec-u-12c1de60a0","sec-u-e030dd4c94"],["sec-u-14154617a8","sec-u-126b3fda46"],["sec-u-1465331363","sec-u-1aaca39ac2"],["sec-u-1ab73f99c1","sec-u-4217b590f1"],["sec-u-2aefd39b5f","sec-u-4a5fcc971d"],["sec-u-3937b1b94e","sec-u-314ee14bd0"],["sec-u-3998a41808","sec-u-3f1aa1d983"],["sec-u-3e47e38b8d","sec-u-36344cfb5e"],["sec-u-40bcb86655","sec-u-22c63ea97c"],["sec-u-50ba72ce3a","sec-u-3fffce60f7"],["sec-u-526b37e71a","sec-u-4705053810"],["sec-u-52e35b93a4","sec-u-b9548ddb46"],["sec-u-535b10e632","sec-u-8793ad0012"],["sec-u-6b8b888152","sec-u-8f0263779d"],["sec-u-6d43c0086f","sec-u-2b7672aca3"],["sec-u-72b906da5d","sec-u-73eec943a5"],["sec-u-7cf4370f22","sec-u-a45f76e598"],["sec-u-93676db70e","sec-u-d19c314c57"],["sec-u-9d988aa5ab","sec-u-3210cf0d37"],["sec-u-a13452f05b","sec-u-a42b06188a"],["sec-u-a438cc3d02","sec-u-eaa8339606"],["sec-u-ab77fa867d","sec-u-2e45b0adf2"],["sec-u-b086da143c","sec-u-fa510b19b1"],["sec-u-b926900cde","sec-u-63dd24e6a6"],["sec-u-bbb1d49208","sec-u-32770985f4"],["sec-u-c167e03230","sec-u-d252893d69"],["sec-u-cc2724a31a","sec-u-6b44e15d91"],["sec-u-ccd87eee7f","sec-u-a4c41cf636"],["sec-u-d8087d6ad6","sec-u-77369534de"],["sec-u-e996348528","sec-u-75ef563294"],["sec-u-eaccb0e42d","sec-u-930555c394"],["sec-u-ed573e6015","sec-u-9c215dd3a8"],["sec-u-f8c026c402","sec-u-6f47a859e7"],["sec-u-f958564d39","sec-u-c0e72aaf74"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
     }
   }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
+<script>(() => {
+  const peer = document.querySelector(".course-lang");
+  if (peer && !peer.dataset.langPeer) {
+    const peerURL = new URL(peer.href, location.href);
+    const overviewAnchors = new Set(["main-content", "demo-listening", "audio-assets"]);
+    function keepCoursePosition() {
+      let anchor = location.hash.slice(1);
+      try {
+        anchor = decodeURIComponent(anchor);
+      } catch {
+        // A literal percent sign is also valid in an element ID.
+      }
+      const section = document.getElementById(anchor);
+      const sharedSection = section && (section.closest(".course") || overviewAnchors.has(anchor));
+      peerURL.hash = sharedSection ? encodeURIComponent(anchor) : "";
+      peer.href = peerURL.href;
+    }
+    keepCoursePosition();
+    window.addEventListener("hashchange", keepCoursePosition);
+  }
+
   const scene = document.querySelector(".course-demo");
   const switches = scene.querySelector(".course-switch");
   const arrival = scene.querySelector(".course-arrival");
@@ -1658,9 +1924,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const replay = scene.querySelector("[data-course-replay]");
   const modeNotes = {
-    mvdr: "当前模式：MVDR 锁住 −35° 目标 A（0 dB 无失真），同时在 +30° 干扰 B 方向刻出空间零陷。",
-    left: "当前模式：延迟求和（DSB）补齐 A 的到达时差（M1→M4），四路同相平均，白噪声增益 6.02 dB。",
-    right: "当前模式：改向对准 +30° 声源 B（到达次序反转为 M4→M3→M2→M1），B 同相增强而 A 错位削弱。",
+    mvdr: "当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。",
+    left: "延迟求和补齐 A 的到达时差（M1→M4），再将四路平均。输出仍含有一部分 B。白噪声增益为 6.02 dB。",
+    right: "延迟求和改为对准 +30° 的 B（M4→M3→M2→M1）。A 在各路仍有时差，衰减多少取决于频率。",
   };
   switches.hidden = false;
 
@@ -1714,42 +1980,83 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 
   const jumps = document.querySelector(".course-audio-jumps");
   const seekStatus = jumps.querySelector(".course-seek-status");
-  const pending = new Set();
-  let seekSeconds;
+  const seekTimeLimit = 10000;
+  const timedOutTracks = new WeakSet();
+  let activeSeek;
 
-  function seekWhenReady(clip) {
-    if (!pending.has(clip)) return;
-    const target = Number(seekSeconds);
-    const ranges = clip.seekable;
-    for (let i = 0; i < ranges.length; i += 1) {
-      if (ranges.start(i) <= target && target < ranges.end(i)) {
-        clip.currentTime = target;
-        pending.delete(clip);
-        if (pending.size === 0) seekStatus.textContent = `已同步定位到 ${seekSeconds} 秒，可点击播放任一路对比。`;
-        return;
-      }
+  function settleTrack(seek, clip, reached) {
+    if (seek !== activeSeek || !seek.pending.delete(clip)) return;
+    if (reached) seek.reached.add(clip);
+    if (seek.pending.size) return;
+
+    clearTimeout(seek.timer);
+    activeSeek = undefined;
+    const matched = [...seek.reached].filter(track => !track.error).length;
+    if (matched === clips.length) {
+      seekStatus.textContent = `已同步定位到 ${seek.label} 秒。点击任一路的播放按钮即可试听。`;
+    } else if (matched > 0) {
+      const unanswered = clips.filter(track => !seek.reached.has(track) || track.error);
+      const names = unanswered.map(track =>
+        document.getElementById(track.getAttribute("aria-labelledby")).textContent
+      );
+      seekStatus.textContent = `${names.join("、")}未能跳到 ${seek.label} 秒。可试听已定位的录音，或再次点跳转重试。`;
+    } else {
+      seekStatus.textContent = `无法跳到 ${seek.label} 秒。再次点跳转可重试，也可使用播放器手动定位。`;
     }
   }
 
+  function seekWhenReady(clip) {
+    const seek = activeSeek;
+    if (!seek?.pending.has(clip) || clip.error || clip.seeking) return false;
+    const ranges = clip.seekable;
+    for (let i = 0; i < ranges.length; i += 1) {
+      if (ranges.start(i) <= seek.seconds && seek.seconds <= ranges.end(i)) {
+        if (Math.abs(clip.currentTime - seek.seconds) < 0.01) {
+          settleTrack(seek, clip, true);
+        } else {
+          clip.currentTime = seek.seconds;
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   for (const clip of clips) {
-    for (const event of ["loadedmetadata", "progress", "canplay", "canplaythrough"]) {
+    for (const event of ["loadedmetadata", "progress", "canplay", "canplaythrough", "seeked"]) {
       clip.addEventListener(event, () => seekWhenReady(clip));
     }
+    clip.addEventListener("error", () => {
+      if (activeSeek && clip.error) settleTrack(activeSeek, clip, false);
+    });
   }
 
   jumps.hidden = false;
   for (const button of jumps.querySelectorAll("[data-course-seek]")) {
     button.addEventListener("click", () => {
-      seekSeconds = button.dataset.courseSeek;
-      seekStatus.textContent = `准备跳到 ${seekSeconds} 秒…`;
-      for (const clip of clips) pending.add(clip);
+      if (activeSeek) clearTimeout(activeSeek.timer);
+      const label = button.dataset.courseSeek;
+      const seek = {label, seconds: Number(label), pending: new Set(clips), reached: new Set()};
+      activeSeek = seek;
+      seek.timer = setTimeout(() => {
+        if (seek !== activeSeek) return;
+        for (const clip of seek.pending) {
+          timedOutTracks.add(clip);
+          settleTrack(seek, clip, false);
+        }
+      }, seekTimeLimit);
+      seekStatus.textContent = `准备跳到 ${label} 秒…`;
       for (const clip of clips) {
         clip.pause();
-        if (clip.readyState === 0 && clip.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+        const timedOut = timedOutTracks.delete(clip);
+        if (seekWhenReady(clip)) continue;
+        // A stalled range request can leave seeking true with no MediaError.
+        // Restart only a still-unavailable track after an explicit retry.
+        if (timedOut || ((clip.error || clip.readyState === 0) &&
+            clip.networkState !== HTMLMediaElement.NETWORK_LOADING)) {
           clip.preload = "auto";
           clip.load();
         }
-        seekWhenReady(clip);
       }
     });
   }

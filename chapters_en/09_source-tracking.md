@@ -14,7 +14,7 @@
 
 Whereas Chapter 4's sound source localization answers "where did the sound come from in this frame?", this chapter's source tracking answers "combining previously accumulated observations, in which direction or position does the source currently reside, and how uncertain is that estimate?"
 
-When reading this chapter, start by working through Worked Example 9-1 to trace one complete Kalman filter cycle by hand, then move on to particle weighting, resampling, and multi-target data association. Finally, review state timestamps across module interfaces so that a lagging past bearing is not mistaken for the current beam look direction.
+Start with Example 9-1 in [§9.2](#sec-9-2). Follow the motion prior, then see how a measurement updates both direction and uncertainty. Use [E09-05](#e09-05) to check what happens at the angular seam. If a beamformer consumes the track, read the state and application timestamps in [§9.4](#sec-9-4). For multiple peaks or speakers, continue with particle filtering and the association methods in [§9.3](#sec-9-3).
 
 | Term | Meaning in This Chapter |
 |---|---|
@@ -622,7 +622,7 @@ $$\begin{aligned}
 
 First-order EKF drops the quadratic curvature term $-\frac{1}{2}r_0\delta\theta^2$ and leaves the predicted $y$-mean sitting on the tangent point $r_0$. In reality, the probability cloud bends inward along the circular arc into a "banana shape," pulling its true centroid closer to the array (see Fig. 125(a) below).
 
-Plugging in concrete numbers reveals the bias scale: for $r_0=2\ \mathrm{m}$ and angular std $\sigma_\theta=0.4\ \mathrm{rad}$ ($\approx 22.9^\circ$), first-order EKF predicts mean $y=2.00\ \mathrm{m}$, whereas keeping second-order curvature yields $2\times(1-0.16/2)=1.84\ \mathrm{m}$ (exact Gaussian expectation $2e^{-0.08}\approx 1.846\ \mathrm{m}$)—an EKF radial overestimate of roughly $0.15\ \mathrm{m}$.
+Take a fixed range $r_0=2\ \mathrm{m}$ and angular standard deviation $\sigma_\theta=0.4\ \mathrm{rad}$ (about $22.9^\circ$). First-order linearization gives mean $y=2.00\ \mathrm{m}$. Retaining the quadratic term gives $2(1-0.16/2)=1.84\ \mathrm{m}$, close to the exact mean $2e^{-0.08}\approx1.846\ \mathrm{m}$. The EKF overestimates the mean forward coordinate by about $0.15\ \mathrm{m}$. Each sample still lies at range $2\ \mathrm{m}$.
 
 Keep three implementation rules in mind when coding Eq. (9-15):
 
@@ -632,7 +632,7 @@ Keep three implementation rules in mind when coding Eq. (9-15):
 
 #### UKF: Propagating Sigma Points and Nonlinear Moments
 
-Rather than forcing a curved map into a single straight tangent (EKF), flip the problem: approximating a probability distribution is often easier than approximating an arbitrary nonlinear function. The Unscented Transform (UT) avoids derivatives by placing a small symmetric set of **Sigma points** along prior covariance axes, passing them through the exact nonlinear map, and reading off the warped cloud's centroid and spread (Fig. 125(a)).
+The unscented transform (UT) represents the prior distribution with a small symmetric set of sigma points. Its offsets are columns of a covariance square root, so their directions depend on the chosen factorization. Pass each point through the nonlinear map, then use the weights to estimate the transformed mean and covariance, as in Fig. 125(a).
 
 Using third-order Taylor expansion, positive-definite Cholesky factorization $\mathbf{P}=\mathbf{L}\mathbf{L}^\top$ (see [Chapter 0, §0.3](00_math-foundations.md#sec-0-3)), and Gaussian central moments (zero odd moments, $\sigma^2$, and $3\sigma^4$), we can verify why UT gains an extra order of accuracy without computing a single derivative. Examine the 1-D case ($L=1$) with $x\sim\mathcal{N}(\mu,\sigma^2)$ and expand $y=g(x)$ around $\mu$:
 
@@ -711,16 +711,24 @@ Setting $\mathbf{S}=\mathbf{S}_y+\mathbf{R}$ and $\mathbf{K}=\mathbf{P}_{sy}\mat
 
 Returning to the polar cosine map $y=2\cos\theta$ ($\theta\sim\mathcal{N}(0,0.4^2)$) for a direct hand check: choosing $\alpha=1,\kappa=0,\beta=2$ ($\lambda=0$), Eq. (9-16) places three points $\chi_0=0,\chi_{\pm}=\pm 0.4\ \mathrm{rad}$ with mean weights $[0,\ 1/2,\ 1/2]$.
 
-Evaluating the nonlinear map directly gives $y_0=2$ and $y_{\pm}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$, so $\bar{y}_{\mathrm{UT}}=1.8421\ \mathrm{m}$ tracks the exact Gaussian expectation $1.8462\ \mathrm{m}$ closely and removes the EKF's $2.00\ \mathrm{m}$ tangent bias.
+Evaluating the nonlinear map gives $y_0=2$ and $y_\pm=2\cos(0.4)\approx1.8421\ \mathrm{m}$, so the unscented mean is $1.8421\ \mathrm{m}$. Against the exact expectation $1.8462\ \mathrm{m}$, the error falls from about $0.154\ \mathrm{m}$ for the tangent approximation to about $0.0041\ \mathrm{m}$.
 
-**Numerical stability and Square-Root UKF.** Very small $\alpha$ creates a large negative central covariance weight—at $L=4, \alpha=10^{-3}, \kappa=0, \beta=2$, we get $\lambda=-3.999996$ and $W_0^{(c)}\approx -999{,}996<0$, which can cause $\mathbf{S}_y$ or $\mathbf{P}^+$ to lose positive definiteness under finite precision and break the next Cholesky step.
+**Numerical stability and the square-root UKF.** A very small $\alpha$ can give the central covariance weight a large magnitude. At $L=4, \alpha=10^{-3}, \kappa=0, \beta=2$, we get $\lambda=-3.999996$ and $W_0^{(c)}\approx -999{,}996<0$. Large positive and negative terms can cancel in the weighted sum, amplifying floating-point error. Then $\mathbf{S}_y$ or $\mathbf{P}^+$ can lose positive definiteness and cause Cholesky factorization to fail.
 
-In production, prefer moderate scaling ($\alpha\in[0.1,1],\kappa\ge 0$) or adopt the **Square-Root UKF (SR-UKF)**, which propagates the Cholesky factor directly via QR factorizations and rank-1 Cholesky downdates (see [van der Merwe & Wan, 2001](https://doi.org/10.1109/ICASSP.2001.940586)).
+For Euclidean observations, the effect of the negative weight can be checked in exact arithmetic. Let $q=L/(L+\lambda)>0$, let $\vec{\mu}_+$ and $\mathbf C_+$ be the mean and covariance of the $2L$ equally weighted noncentral observations, and set $\vec{\Delta}=\vec y_0-\vec{\mu}_+$. Expanding Eq. (9-17) by separating the central point from the others gives $\mathbf S_y=q\mathbf C_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^{\top}$. Both terms are positive semidefinite when $\beta+\alpha^2\kappa/L\ge 0$, as in the example. $\mathbf S_y$ may still be singular when the observations lie in a lower-dimensional subspace.
 
-For circular azimuths $y_i\in[-\pi,\pi)$, avoid plain linear averaging in Eq. (9-17), lest $+179^\circ$ and $-179^\circ$ average to $0^\circ$. Two circular adaptations are standard:
+Moderate parameters such as $\alpha\in[0.1,1],\kappa\ge 0,\beta=2$ can reduce numerical cancellation. The **square-root UKF (SR-UKF)** propagates the Cholesky factor directly to improve numerical stability. A negative weight requires a Cholesky downdate, which must leave the matrix positive definite. [van der Merwe and Wan (2001)](https://doi.org/10.1109/ICASSP.2001.940586)
+
+With azimuths $y_i\in[-\pi,\pi)$, angles $+179^\circ$ and $-179^\circ$ both lie behind the array. Ordinary averaging gives the forward direction $0^\circ$. There are two ways to handle the observation mean in Eq. (9-17):
 
 - When all weights are nonnegative and directions cluster tightly, compute the weighted unit-phasor resultant angle via Eq. (9-30);
-- When $W_0^{(m)}<0$, unwrap locally around $y_0=h(\vec{\chi}_0)$ via $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$, form $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$, and set $\delta y_i=\operatorname{wrap}_\pi(y_i-\bar{y})$.
+- When $W_0^{(m)}<0$ and the predicted angles occupy one local arc, unwrap around $y_0=h(\vec{\chi}_0)$ via $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$, and form $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$.
+
+Use wrapped point residuals $\delta y_i=\operatorname{wrap}_{\pi}(y_i-\bar y)$ for $\mathbf S_y$ and $\mathbf P_{sy}$ with either mean. On receiving the actual angle $z$, pass the wrapped innovation $\operatorname{wrap}_{\pi}(z-\bar y)$ to the Kalman gain as well. A prediction of $+179^\circ$ and a measurement of $-179^\circ$ give a $+2^\circ$ update innovation.
+
+If the state includes a circular angle and its sigma points are clustered within a common local interval, use local angular differences for its mean and covariance. In Eq. (9-17), that state component has residual $\delta s_i=\operatorname{wrap}_{\pi}(\chi_i-m)$.
+
+With $m=179^\circ$, two equally weighted points of $-179^\circ$ and $177^\circ$ have local residuals of $+2^\circ$ and $-2^\circ$. If the sensor measures the same angle directly, wrapping residuals on both sides gives a cross-covariance of $+4\ \mathrm{deg}^2$. Wrapping the observation alone leaves a state residual of $-358^\circ$ for the first point and gives the wrong cross-covariance, $-356\ \mathrm{deg}^2$. After updating in local coordinates, map the state angle back to its principal interval.
 
 Exercise [E09-11](#e09-11) compares UT against EKF on $h(x)=x^2$: UT recovers the exact second-order variance missed by EKF, while highlighting why symmetric bimodal posteriors remain beyond any unimodal Gaussian update (see [Julier & Uhlmann, 2004](https://doi.org/10.1109/JPROC.2003.823141)).
 
@@ -815,11 +823,11 @@ During speech-pause dropouts, no likelihood $L_j$ exists (avoid fabricating $\nu
 
 ![Figure 125: EKF vs. UKF under polar nonlinear transformation and the four-stage IMM interacting-mixing loop](../figures_en/fig125_ekf_ukf_imm_tracking.png)
 
-*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$. The EKF ellipse has semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$. Angular sigma points predict a radial-axis mean of $1.84\ \mathrm{m}$; its analytic value is $1.85\ \mathrm{m}$. (b) The four stages of an IMM update.*
+*Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$. The EKF ellipse has semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$. Angular sigma points predict a mean forward coordinate $y$ of about $1.84\ \mathrm{m}$, close to the analytic value of $1.85\ \mathrm{m}$. (b) The four stages of an IMM update.*
 
 Figure 125 brings together both main threads of §9.2.3—nonlinear moment propagation and motion-mode switching:
 
-- **Panel (a) (EKF tangent bias vs. UKF Sigma points)**: Visualizes the curvature effect derived earlier for $y=r_0\cos\delta\theta$. EKF linearizes at one tangent point, missing quadratic bending and overestimating radial range, whereas UKF passes symmetric Sigma points through the curved map directly to pull the mean back inside the curved cloud without computing Jacobians.
+- **Figure 125(a).** Compare the center of the dashed ellipse with the star marking the analytic mean. The EKF linearizes along a tangent and overestimates the mean forward coordinate. The UKF maps symmetric points through the curved function to approximate the center of the bent cloud.
 - **Panel (b) (Four-stage IMM interacting-mixing loop)**: Links Eqs. (9-19)–(9-22) into one closed per-frame cycle: (1) mix initial states with backward Bayes weights $\mu_{i|j}$ (Eq. (9-19)); (2) run each mode's KF, EKF, or UKF prediction and update independently; (3) update mode probabilities $\mu_j^+$ using full normalized innovation densities (Eqs. (9-20)–(9-21)); and (4) fuse the overall estimate $(\bar{\vec{s}},\bar{\mathbf{P}})$ via Lemma 9-1 (Eq. (9-22)).
 
 #### 3-D Directions: Known Pose, Tangent Planes, and Spherical Distributions
@@ -1245,10 +1253,10 @@ Precisely because JPDA merges hypotheses into unimodal Gaussians every frame, cr
 Three advanced paradigms tackle the Frame 3 crossing ambiguity:
 
 - **Multiple Hypothesis Tracking (MHT), minimal two-frame tree, and pruning**: Rather than merging immediately at Frame 3, MHT retains competing history branches in parallel and defers pruning until later frames separate cleanly ([Reid, 1979](https://doi.org/10.1109/TAC.1979.1102177)). Extending Frame 3 to Frame 4 with $Z_4=\{50^\circ,30^\circ\}$ and track velocities $+10^\circ/\mathrm{frame}$ and $-10^\circ/\mathrm{frame}$:
-  - **Frame 3 fork (exact tie)**: Splits into $H_1$ (A$\to 41^\circ$, B$\to 39^\circ$) and $H_2$ (A$\to 39^\circ$, B$\to 41^\circ$) with equal single-frame log-likelihoods;
-  - **Frame 4 scoring (still tied in this symmetric test case)**: Each branch must propagate its updated angle, velocity, and covariance. In a simplified mental arithmetic test keeping velocities $\pm 10^\circ/\mathrm{frame}$ from the assigned Frame 3 angles, $H_1$ predicts $(51^\circ,29^\circ)$ and $H_2$ predicts $(49^\circ,31^\circ)$—both incur squared residual sum $2\ \mathrm{deg}^2$ against $(50^\circ,30^\circ)$ and stay tied. MHT preserves the window to wait for disambiguating evidence, while decisive pruning requires cumulative likelihood separation or voice/visual cues.
+    - **Frame 3 fork (exact tie)**: Splits into $H_1$ (A$\to 41^\circ$, B$\to 39^\circ$) and $H_2$ (A$\to 39^\circ$, B$\to 41^\circ$) with equal single-frame log-likelihoods;
+    - **Frame 4 scoring (still tied in this symmetric test case)**: Each branch must propagate its updated angle, velocity, and covariance. In a simplified mental arithmetic test keeping velocities $\pm 10^\circ/\mathrm{frame}$ from the assigned Frame 3 angles, $H_1$ predicts $(51^\circ,29^\circ)$ and $H_2$ predicts $(49^\circ,31^\circ)$—both incur squared residual sum $2\ \mathrm{deg}^2$ against $(50^\circ,30^\circ)$ and stay tied. MHT preserves the window to wait for disambiguating evidence, while decisive pruning requires cumulative likelihood separation or voice/visual cues.
 
-  Production systems use **Track-Oriented MHT (TOMHT)**: each frame calls **Murty's $K$-best assignment** to expand only the top-$K$ global pairings in polynomial time, solves a Maximum Weight Independent Set (MWIS) problem for the best conflict-free global hypothesis, and applies **$N$-scan pruning** to lock the root branch at $t-N$ while discarding rival subtrees.
+    Production systems use **Track-Oriented MHT (TOMHT)**: each frame calls **Murty's $K$-best assignment** to expand only the top-$K$ global pairings in polynomial time, solves a Maximum Weight Independent Set (MWIS) problem for the best conflict-free global hypothesis, and applies **$N$-scan pruning** to lock the root branch at $t-N$ while discarding rival subtrees.
 
 - **Persistent track labels and single-target empty-observation existence update**: To preserve track identity across pauses and crossings, bind each potential source to an immutable birth label $\ell^{(i)}=(t_b,k)$ and describe it jointly by existence probability $r^{(i)}\in[0,1]$ and conditional state density $p^{(i)}(\vec{x})$ (its multi-target labeled RFS extension is the LMB filter summarized at the end of the next subsection).
 
@@ -1306,7 +1314,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
 Equation (9-36) has a transparent physical ledger—**"missed-detection retention + per-measurement Bayesian bidding"**:
 
 1. **First term $[1-p_D(\vec{x})]D_t^-(\vec{x})$ (missed-detection ledger)**: A speaker at $\vec{x}$ may pause or be masked with miss probability $1-p_D(\vec{x})$; that undetected mass stays intact, and when $Z_t=\varnothing$ the intensity decays cleanly by $1-p_D(\vec{x})$.
-2. **Second sum (Bayesian bidding ledger)**: Under "at most one measurement per target," each $\vec{z}\in Z_t$ represents at most $1$ source. All states $\vec{\xi}$ bid with weight $g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})$ while clutter bids with $\kappa_t(\vec{z})$, totaling $\eta_t(\vec{z})$. State $\vec{x}$ receives share $g_t(\vec{z}\mid\vec{x})u_t(\vec{x})/\eta_t(\vec{z})$; denoting total target bid by $I_t(\vec{z})$, all targets combined claim $I_t(\vec{z})/[\kappa_t(\vec{z})+I_t(\vec{z})]<1$ while clutter absorbs the rest.
+2. **Second sum (Bayesian responsibilities per measurement).** Each point measurement $\vec z\in Z_t$ represents at most one source. Let $I_t(\vec z)$ be the integral of the targets' likelihood-weighted intensity in Eq. (9-36), so the denominator is $\eta_t(\vec z)=\kappa_t(\vec z)+I_t(\vec z)$. When $\eta_t(\vec z)>0$, targets collectively receive $I_t(\vec z)/\eta_t(\vec z)\le 1$ and clutter receives the remaining $\kappa_t(\vec z)/\eta_t(\vec z)$. With zero clutter intensity and positive target intensity, the target share is $1$.
 
 Check this ledger on two discrete angle cells with predicted masses $\vec{D}^-=[0.8,\ 0.6]^\top$ ($1.4$ expected sources, bin width already included). Setting $p_D=1$ and receiving one measurement $z$ with likelihoods $\vec{g}=[0.9,\ 0.1]^\top$ and clutter $\kappa=0.1$, total bid pool $\eta=0.1+0.9(0.8)+0.1(0.6)=0.88$ divides the $1$ unit of evidence as:
 
@@ -1316,7 +1324,9 @@ Check this ledger on two discrete angle cells with predicted masses $\vec{D}^-=[
 | Angle Bin $2$ (prior $0.6$, likelihood $0.1$) | $0.06$ | $0.06/0.88=3/44\approx 0.068$ |
 | Poisson Clutter (intensity $\kappa=0.1$) | $0.10$ | $0.10/0.88=5/44\approx 0.114$ |
 
-Updated target mass totals $39/44\approx 0.886<1$, which plus clutter's $5/44$ equals $1$; for $p_D<1$, add $(1-p_D)\vec{D}^-$ back on top. Keep in mind that specular reflections co-occur with direct sound (violating independent clutter) and near-field extended sources can emit multiple peaks per frame, motivating reverberation-aware or extended-target models.
+With $p_D=1$, the total target share $39/44\approx0.886$ and the clutter share $5/44$ sum to $1$. Changing to $p_D=0.5$ requires recalculating the detectable masses and denominator first. The two masses are $[0.4,0.3]^\top$ and $\eta_t=0.49$, giving detected shares of $36/49$ and $3/49$. Adding the missed-detection mass of $0.7$ gives a total expected count of $733/490\approx1.496$.
+
+Specular reflections co-occur with direct sound, violating the independent clutter assumption. An extended near-field source can emit several peaks per frame, violating the point-target assumption. These cases call for reverberation-aware or extended-target likelihoods.
 
 #### GM-PHD Random Finite Set Recursion
 
@@ -1508,7 +1518,7 @@ Because measurement updating ensures $\mathbf{P}_{t+1|t+1}\preceq\mathbf{P}_{t+1
 
 For zero-wait real-time calls, beamformers need forward prediction ($u>t$). End-to-end connections appear in **Fig. 22** of [Chapter 10, §10.1](10_engineering-practice.md#sec-10-1); here we focus on data-plane and control-plane boundaries around the tracker:
 
-- **Data-plane tap (optional `X0` or `X_wpe` in Fig. 22(b))**: Localization and tracking tap linear multichannel spectra *before* beamforming—either **`X0`** directly after multichannel linear AEC, or **`X_wpe`** after phase-preserving MIMO-WPE (the two recordings below show when each wins). Avoid tapping after single-channel post-filters or narrow beamformers, which breaks inter-mic phase and creates a self-locking feedback loop.
+- **Data-plane tap (`X0` or `X_wpe` in Fig. 22(b)).** Localization and tracking use multichannel complex spectra before beamforming. `X0` follows per-microphone linear AEC, and `X_wpe` follows MIMO-WPE. The examples below compare the taps on synthetic two-microphone audio and a 15-mic LOCATA recording. A single-channel post-filter or narrow beamformer discards some inter-microphone evidence.
 - **Direction output and control plane (`D` and `C_ctrl`)**: The tracker sends smoothed or extrapolated bearings, covariances, and timestamps via **`D`** to analytic beamformers without interfering in GSS mask iterations, while **`C_ctrl`** supplies VAD, far-end activity, and Double-Talk Detection (DTD).
 
 Two control-plane safeguards are essential in commercial smart speakers, conference bars, and smart displays:
@@ -1527,28 +1537,29 @@ Two control-plane safeguards are essential in commercial smart speakers, confere
     During far-end-only playback, peaks inside the speaker sector are removed; once DTD signals near-end double-talk ($I_{\mathrm{dt}}=1$), the sector immediately opens so a person speaking directly in front of the device is not muted (see Exercise [E09-21](#e09-21)).
 
 - **Audio-visual multimodal fusion: parallax calibration, Active Speaker Detection (ASD), and lag retrodiction**: Conference bars combining camera boxes with acoustic tracking (Vermaak et al., 2001, *Proc. IEEE ICCV*) must resolve three mismatches:
-  1. **Camera–array extrinsics and near-field parallax**: For rotation $\mathbf{R}_{\mathrm{cm}}\in\mathrm{SO}(3)$ and translation $\vec{t}_{\mathrm{cm}}=\vec{p}_{\mathrm{mic}}-\vec{p}_{\mathrm{cam}}$, a source at range $r$ and array unit direction $\vec{u}_{\mathrm{A}}$ sits in camera coordinates at $\vec{p}_{\mathrm{C}}=\mathbf{R}_{\mathrm{cm}}(r\vec{u}_{\mathrm{A}}+\vec{t}_{\mathrm{cm}})$. Near-field parallax scales as $\|\vec{t}_{\mathrm{cm}}\|/r\ \mathrm{rad}$—a $15\ \mathrm{cm}$ baseline creates $\arctan(0.15)\approx 8.53^\circ$ parallax at $1\ \mathrm{m}$, exceeding typical DOA gates and requiring extrinsic calibration plus near-field depth compensation.
-  2. **Lip-motion ASD and FOV blind-spot takeover**: Plain face boxes pull beams toward silent listeners; correlating lip motion with audio envelope produces visual speech activity $p_{\mathrm{lip}}$ for joint weighting. Outside the camera's horizontal Field of View (FOV), visual detectability drops strictly to $p_{D,v}(\theta)=0$, so Bernoulli Eq. (9-33) gives $r^+=r$ ("out of camera sight" does not mean "left the room"), letting acoustic DOA hold the track seamlessly.
-  3. **Out-of-Sequence Measurements (OOSM) and lag retrodiction**: Acoustic DOA updates every 10–20 ms while vision lags by $\Delta t_{\mathrm{lag}}\in[30,150]\ \mathrm{ms}$. Replaying a short buffered window in capture-timestamp order equals joint Gaussian conditioning. Denoting prior mean $m_t^{\mathrm{prior}}$, variance $P_t^{\mathrm{prior}}$, joint observation vector $\vec{Z}$ with mean $\bar{\vec{Z}}$ and covariance $\mathbf{S}_Z$, and cross-covariance $\mathbf{C}$:
 
-      $$\begin{aligned}
-      \mathbf{K}_Z&=\mathbf{C}\mathbf{S}_Z^{-1},\qquad
-      m_{t\mid Z}=m_t^{\mathrm{prior}}+\mathbf{K}_Z\bigl(\vec{Z}-\bar{\vec{Z}}\bigr),\\
-      P_{t\mid Z}&=P_t^{\mathrm{prior}}-\mathbf{C}\mathbf{S}_Z^{-1}\mathbf{C}^\top.
-      \end{aligned}\tag{9-42}$$
+    1. **Camera–array extrinsics and near-field parallax**: For rotation $\mathbf{R}_{\mathrm{cm}}\in\mathrm{SO}(3)$ and translation $\vec{t}_{\mathrm{cm}}=\vec{p}_{\mathrm{mic}}-\vec{p}_{\mathrm{cam}}$, a source at range $r$ and array unit direction $\vec{u}_{\mathrm{A}}$ sits in camera coordinates at $\vec{p}_{\mathrm{C}}=\mathbf{R}_{\mathrm{cm}}(r\vec{u}_{\mathrm{A}}+\vec{t}_{\mathrm{cm}})$. Near-field parallax scales as $\|\vec{t}_{\mathrm{cm}}\|/r\ \mathrm{rad}$—a $15\ \mathrm{cm}$ baseline creates $\arctan(0.15)\approx 8.53^\circ$ parallax at $1\ \mathrm{m}$, exceeding typical DOA gates and requiring extrinsic calibration plus near-field depth compensation.
+    2. **Lip-motion ASD and FOV blind-spot takeover**: Plain face boxes pull beams toward silent listeners; correlating lip motion with audio envelope produces visual speech activity $p_{\mathrm{lip}}$ for joint weighting. Outside the camera's horizontal Field of View (FOV), visual detectability drops strictly to $p_{D,v}(\theta)=0$, so Bernoulli Eq. (9-33) gives $r^+=r$ ("out of camera sight" does not mean "left the room"), letting acoustic DOA hold the track seamlessly.
+    3. **Out-of-Sequence Measurements (OOSM) and lag retrodiction**: Acoustic DOA updates every 10–20 ms while vision lags by $\Delta t_{\mathrm{lag}}\in[30,150]\ \mathrm{ms}$. Replaying a short buffered window in capture-timestamp order equals joint Gaussian conditioning. Denoting prior mean $m_t^{\mathrm{prior}}$, variance $P_t^{\mathrm{prior}}$, joint observation vector $\vec{Z}$ with mean $\bar{\vec{Z}}$ and covariance $\mathbf{S}_Z$, and cross-covariance $\mathbf{C}$:
 
-      Under zero-mean priors (Exercise [E09-15](#e09-15)), this simplifies to $m_{t\mid Z}=\mathbf{K}_Z\vec{Z}$. For local constant velocity with negligible short-window process noise, a lightweight alternative constructs one-step retrodictive matrix $\mathbf{H}_{\mathrm{retro}}$ mapping current state $\hat{\vec{s}}_t^a$ back to image exposure instant $t_1=t-\Delta t_{\mathrm{lag}}$:
+        $$\begin{aligned}
+        \mathbf{K}_Z&=\mathbf{C}\mathbf{S}_Z^{-1},\qquad
+        m_{t\mid Z}=m_t^{\mathrm{prior}}+\mathbf{K}_Z\bigl(\vec{Z}-\bar{\vec{Z}}\bigr),\\
+        P_{t\mid Z}&=P_t^{\mathrm{prior}}-\mathbf{C}\mathbf{S}_Z^{-1}\mathbf{C}^\top.
+        \end{aligned}\tag{9-42}$$
 
-      $$\begin{aligned}
-      \mathbf{H}_{\mathrm{retro}}
-      &=\mathbf{H}\mathbf{F}(-\Delta t_{\mathrm{lag}})
-      =\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\\
-      \nu_{\mathrm{retro}}
-      &=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)
-      -\mathbf{H}_{\mathrm{retro}}\hat{\vec{s}}_t^a\bigr).
-      \end{aligned}\tag{9-43}$$
+        Under zero-mean priors (Exercise [E09-15](#e09-15)), this simplifies to $m_{t\mid Z}=\mathbf{K}_Z\vec{Z}$. For local constant velocity with negligible short-window process noise, a lightweight alternative constructs one-step retrodictive matrix $\mathbf{H}_{\mathrm{retro}}$ mapping current state $\hat{\vec{s}}_t^a$ back to image exposure instant $t_1=t-\Delta t_{\mathrm{lag}}$:
 
-      When replay or retrodiction is unavailable, drop stale boxes safely rather than stamping them onto the current frame with $\mathbf{H}=[1,\ 0]$ (see Exercises [E09-15](#e09-15) and [E09-22](#e09-22)).
+        $$\begin{aligned}
+        \mathbf{H}_{\mathrm{retro}}
+        &=\mathbf{H}\mathbf{F}(-\Delta t_{\mathrm{lag}})
+        =\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\\
+        \nu_{\mathrm{retro}}
+        &=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)
+        -\mathbf{H}_{\mathrm{retro}}\hat{\vec{s}}_t^a\bigr).
+        \end{aligned}\tag{9-43}$$
+
+        When replay or retrodiction is unavailable, drop stale boxes safely rather than stamping them onto the current frame with $\mathbf{H}=[1,\ 0]$ (see Exercises [E09-15](#e09-15) and [E09-22](#e09-22)).
 
 #### State Timestamps, Activity, and Track Lifecycle
 
@@ -1558,7 +1569,8 @@ To connect trackers and beamformers across asynchronous threads without subtle t
 |---|---|---|
 | Coordinate Frame ID (`frame_id`) | Array, device, or world frame; angle zero reference and positive orientation | Match steering-vector convention; `frame_id` here is coordinate frame, *not* audio frame index |
 | Audio Frame Index | Sequential index of the audio block used for localization | Useful for input replay/debugging; never a substitute for sample timestamps below |
-| `measurement_time` | Sample capture timestamp of the acoustic measurement | Never substitute message-arrival wall clock |
+| `measurement_time` | Sample timestamp represented by the localization measurement, such as the window center | Track separately from window completion and message arrival |
+| `available_time` | Earliest time at which the analysis window is complete | Allow for the second half of the window if timestamps refer to its center |
 | `state_time` | Epoch to which published state and covariance belong | May differ from `measurement_time` after prediction or smoothing; forward extrapolation starts *here* |
 | `publish_time` | Wall/system timestamp when track message was published | Measures compute and scheduling latency |
 | `apply_time` | Sample timestamp of the first audio block multiplied by new beam weights | Convert onto same clock domain as `state_time`; use matching device pose if array rotates |
@@ -1568,9 +1580,9 @@ To connect trackers and beamformers across asynchronous threads without subtle t
 | `track_id` & Lifecycle State | Birth, tentative, confirmed, retired/deleted rules and ID reuse policy | Local `track_id` never equates to permanent speaker identity |
 | `last_update` / Validity Horizon | Timestamp of most recent real measurement update and max coasting budget | Hold, widen beam, or revert to search mode upon timeout |
 
-Keeping `measurement_time`, `state_time`, `publish_time`, and `apply_time` distinct prevents steady steering lag: if a speaker walks at $30^\circ/\mathrm{s}$ and beam weights take effect $80\ \mathrm{ms}$ after capture, skipping extrapolation lags by $2.4^\circ$. Consumers should extrapolate strictly across $(t_{\mathrm{apply}}-t_{\mathrm{state}})$ while inflating covariance; if upstream already pre-predicted to `apply_time` and updated `state_time`, avoid extrapolating a second time (see Exercise [E09-08](#e09-08)).
+At $30^\circ/\mathrm{s}$, a direction estimate that precedes beam application by $80\ \mathrm{ms}$ lags by $2.4^\circ$ if reused directly. Window completion marks data availability. The extrapolation interval is $t_{\mathrm{apply}}-t_{\mathrm{state}}$. If the producer already predicted to beam application and updated `state_time`, the remaining interval is zero. Propagate the covariance along with the state as in [E09-08](#e09-08).
 
-**How much high-frequency speech attenuation does a $40\ \mathrm{ms}$ timestamp mix-up cause?** Evaluate Chapter 5's $8$-mic ULA ($d=\lambda/2$ at $f=3\ \mathrm{kHz}$) on a near-field speaker at $30^\circ$ at $t_{\mathrm{state}}$ sweeping past at $250^\circ/\mathrm{s}$; the message publishes $40\ \mathrm{ms}$ later at $t_{\mathrm{pub}}$ and applies at $t_{\mathrm{apply}}=t_{\mathrm{state}}+80\ \mathrm{ms}$.
+A plane-wave example isolates the effect of a $40\ \mathrm{ms}$ timestamp mix-up. Use the eight-microphone ULA from Chapter 5 with $d=\lambda/2$ at $3\ \mathrm{kHz}$. The prescribed azimuth is $30^\circ$ at $t_{\mathrm{state}}$ and increases at $250^\circ/\mathrm{s}$. The message is published after $40\ \mathrm{ms}$, and the beam applies at $t_{\mathrm{state}}+80\ \mathrm{ms}$.
 
 At $t_{\mathrm{apply}}$, true azimuth reaches $\theta=50^\circ$; mistaking $t_{\mathrm{pub}}$ for `state_time` extrapolates only $40\ \mathrm{ms}$ to $\theta_b=40^\circ$. Evaluating the $8$-mic delay-and-sum array factor magnitude:
 
@@ -1606,11 +1618,11 @@ Debuggers often confuse "remaining extrapolation step" with "measurement age." T
 | Message publish time $t_{\mathrm{pub}}$ | $1.105\ \mathrm{s}$ | System clock when filter/prediction finishes writing to message bus |
 | Beam apply time $t_{\mathrm{apply}}$ | $1.115\ \mathrm{s}$ | Instant new weights multiply audio: remaining extrapolation is just $t_{\mathrm{apply}}-t_{\mathrm{state}}=15\ \mathrm{ms}$, yet **measurement age** has reached $t_{\mathrm{apply}}-t_{\mathrm{last}}=115\ \mathrm{ms}$ |
 
-Reading the bottom row settles the distinction: even though remaining extrapolation is only $15\ \mathrm{ms}$, the underlying acoustic evidence is already $115\ \mathrm{ms}$ old and must trigger timeout under a $100\ \mathrm{ms}$ blind-coasting spec (see [Chapter 10, Exercise E10-17](10_engineering-practice.md#e10-17)). We run this exact lifecycle state machine and its half-sample integer clock directly on the 197-frame two-mic PCM recording (Fig. 72) immediately after Fig. 39 in §9.5.
+Reading the bottom row settles the distinction: even though remaining extrapolation is only $15\ \mathrm{ms}$, the underlying acoustic evidence is already $115\ \mathrm{ms}$ old and must trigger timeout under a $100\ \mathrm{ms}$ blind-coasting spec (see [Chapter 10, Exercise E10-17](10_engineering-practice.md#e10-17)). We run this exact lifecycle state machine and its half-sample integer clock over 197 frames decoded from a synthetic two-mic PCM signal (Fig. 72) immediately after Fig. 39 in §9.5.
 
 State machines and probabilistic updates must also separate three causes of "no associated measurement on frame $t$": **dropped audio packet**, **processed audio packet with zero peaks**, and **detected peak rejected by gating**. Case 1 had no observation opportunity and runs prediction only; Case 2 observed $\varnothing$ and multiplies existence or mode weights by $(1-p_D)$—for example, two modes at $[0.5,\ 0.5]$ with $p_D=[0.9,\ 0.1]$ shift to $[0.1,\ 0.9]$ on an empty detection, whereas a dropped packet leaves $[0.5,\ 0.5]$ unchanged (Exercises [E09-13](#e09-13) and [E09-18](#e09-18)).
 
-**Choosing the front-end localization tap: `X0` or `X_wpe`?** Returning to Fig. 22(b)'s design question, should localization tap **`X0`** (after linear AEC, before WPE) or **`X_wpe`** (after MIMO-WPE)? The two complementary recordings below give a crisp answer: with two microphones and sparse strong reflections, short-tap WPE can perturb bearing phase slightly (motivating the `X0` tap); in real diffuse room reverberation on a 15-mic array, `AEC + WPE` cuts localization and tracking error by more than half (showing why `X_wpe` wins).
+Figure 22(b) provides two localization taps. In the synthetic two-mic example with sparse reflections, WPE after AEC improves the waveform score while localization and tracking errors both rise. In one 15-mic LOCATA recording, adding WPE after AEC more than halves both angular errors. These examples show why tap selection should consider waveform and angle scores on the target device.
 
 <a id="same-recording-front-end"></a>
 
@@ -1641,7 +1653,7 @@ With only two microphones and sparse reflections, short-tap WPE improves enhance
 
 #### Echo, dereverberation and tracking in one two-loudspeaker recording
 
-Now move the exact same front-end comparison into a real diffusely reverberant room using **LOCATA Development Set Task 2, Recording 1 (DICIT 15-mic array)**—two stationary loudspeakers playing VCTK speech (ODC Attribution 1.0; [LOCATA data](https://zenodo.org/records/3630471) · [Recording notes](https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf) · [Chapter 5 comparison](05_beamforming.md#locata-estimated-steering)).
+Now compare the two taps on a real-room recording using **LOCATA Development Set Task 2, Recording 1 (DICIT 15-mic array)**—two stationary loudspeakers playing VCTK speech (ODC Attribution 1.0; [LOCATA data](https://zenodo.org/records/3630471) · [Recording notes](https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf) · [Chapter 5 comparison](05_beamforming.md#locata-estimated-steering)).
 
 Loudspeaker 3 serves as near-end target A (optical truth $33.64^\circ$, used for scoring only) and Loudspeaker 4 as far-end playback B ($17.70^\circ$), using B's digital playback track as the echo reference (located upstream of the loudspeaker, distinct from a hardware electrical loopback). Resampling to $16\ \mathrm{kHz}$ partitions the take into five clear single-talk and double-talk windows:
 
@@ -1653,7 +1665,7 @@ Loudspeaker 3 serves as near-end target A (optical truth $33.64^\circ$, used for
 | $[4.08,4.68)$ | B only | Measure held-out echo reduction (ERLE) |
 | $[4.90,5.70)$ | A and B together | Compare waveform SI-SDR and tracking RMSE across all four routes |
 
-First confirm the linear AEC baseline: on B's held-out window, ERLE reaches $7.69\ \mathrm{dB}$ at Mic 7 with a $15$-mic median of $5.46\ \mathrm{dB}$ ($2.28$–$7.71\ \mathrm{dB}$); on A's held-out window, Mic 7's projection onto aligned A shifts by only $-0.04\ \mathrm{dB}$. During double talk, total 15-mic energy drops by $1.15\ \mathrm{dB}$ (combining A and B without separating their individual changes).
+First confirm the linear AEC baseline: on B's held-out window, ERLE reaches $7.69\ \mathrm{dB}$ at Mic 7 with a $15$-mic median of $5.46\ \mathrm{dB}$ ($2.28$–$7.71\ \mathrm{dB}$); on A's held-out window, the amplitude of Mic 7 projected onto the aligned A reference changes by $-0.04\ \mathrm{dB}$. This measures the component along the reference and does not capture distortion orthogonal to it. During double talk, total 15-mic energy drops by $1.15\ \mathrm{dB}$ (combining A and B without separating their individual changes).
 
 Next compare "Raw / AEC only / WPE only / AEC then WPE" over the double-talk window. WPE uses all $15$ mics ($512$-point STFT, hop $128$, delay $3$ frames, $5$ taps, $2$ iterations); blind AuxIVA reads Mics 7 and 5 for $20$ iterations, identifies A's slot from A single-talk energy, and derives a TF power-share mask (keeping bins with $\ge 50\%$ A share for localization and applying continuous shares to the beamformer).
 
@@ -1673,7 +1685,7 @@ Next compare "Raw / AEC only / WPE only / AEC then WPE" over the double-talk win
 
 Reading both tables together contrasts sharply with the 2-mic sparse-reflection case:
 
-1. **In diffuse room reverberation, `X_wpe` wins decisively**: On raw audio, strong playback B at $17.7^\circ$ pulls the $\pm 22^\circ$ sector peak away ($16.98^\circ$ raw, $15.32^\circ$ Kalman). Linear AEC halves DOA error to $8.54^\circ$ (Kalman $5.25^\circ$), and adding 15-mic WPE—tapping **`X_wpe`** in Fig. 22(b)—cuts sector-peak error in half again to **$3.85^\circ$** and Kalman error to **$2.13^\circ$**, while boosting tracked-beam SI-SDR to **$+4.39\ \mathrm{dB}$**.
+1. **Localization in this LOCATA recording**: The search spans $22^\circ$ on either side of the initial estimate at $+34^\circ$, giving $[12^\circ,56^\circ]$. On raw audio, the sector peak often falls toward playback source B at $17.7^\circ$ ($16.98^\circ$ raw, $15.32^\circ$ Kalman). Linear AEC halves DOA error to $8.54^\circ$ (Kalman $5.25^\circ$), and adding 15-mic WPE—tapping **`X_wpe`** in Fig. 22(b)—cuts sector-peak error in half again to **$3.85^\circ$** and Kalman error to **$2.13^\circ$**, while boosting tracked-beam SI-SDR to **$+4.39\ \mathrm{dB}$**.
 2. **Waveform fidelity vs. separation-mask trade-off**: Under WPE only, the slot chosen during A single talk drifts in double talk ($-9.54\ \mathrm{dB}$ vs. $-1.23\ \mathrm{dB}$ on slot 2), so masking shrinks track error from $13.27^\circ$ to $4.61^\circ$ while collapsing beam SI-SDR to $-5.03\ \mathrm{dB}$. Even on the best AEC + WPE route, masking trims track error slightly ($2.13^\circ\to 2.02^\circ$) at a small waveform cost ($4.39\to 4.02\ \mathrm{dB}$), so keeping the unmasked linear beam path is preferable when speech fidelity is paramount.
 
 Additional protocol details: best-matched two-voice AuxIVA mean SI-SDR is $-9.51\ \mathrm{dB}$ raw and $-3.95\ \mathrm{dB}$ after WPE alone; angle errors average $12$ eight-frame SRP-PHAT blocks in double talk (first block centered at $4.948\ \mathrm{s}$, ready at $4.992\ \mathrm{s}$ to steer the STFT frame centered at $4.992\ \mathrm{s}$); WPE and AuxIVA run offline over the full take.
@@ -2005,9 +2017,10 @@ For scalar prior $x\sim\mathcal{N}(0,1)$, even measurement $h(x)=x^2$, scaled UT
 1. **Sigma points and predicted mean**: At $L=1$, $\lambda=0$ places $3$ points via Eq. (9-16) at $0,+1,-1$ with mean weights $[0,\ 1/2,\ 1/2]$ and covariance weights $[2,\ 1/2,\ 1/2]$. Propagating $y_i=\chi_i^2$ yields $0,1,1$ and $\bar{y}=1$.
 2. **Propagated variance**: Central covariance weight $W_0^{(c)}=2$ supplies curvature compensation via Eq. (9-17):
 
-$$S_y=2(0-1)^2+\frac{1}{2}(1-1)^2+\frac{1}{2}(1-1)^2=2,$$
+    $$S_y=2(0-1)^2+\frac{1}{2}(1-1)^2+\frac{1}{2}(1-1)^2=2,$$
 
-matching exact normal moments $\operatorname{Var}(x^2)=3-1^2=2$; EKF sees $h'(0)=0$ and outputs mean $0$ and variance $0$.
+    matching exact normal moments $\operatorname{Var}(x^2)=3-1^2=2$; EKF sees $h'(0)=0$ and outputs mean $0$ and variance $0$.
+
 3. **Sign unidentifiability**: Both $\chi_{1,2}=\pm 1$ give $y_i-\bar{y}=0$ while $\chi_0-0=0$, so $P_{xy}=0$ and $K=0$. Because $z=x^2$ erases sign, the true posterior is symmetric bimodal at $\pm\sqrt{z}$ and no unimodal linear update can pick left versus right.
 
 <a id="e09-12"></a>

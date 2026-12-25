@@ -1,6 +1,8 @@
 """Independent valid/error/look-alike fixtures for bounded PDF export repairs."""
 
 import io
+from pathlib import Path
+import re
 import unittest
 
 from pypdf import PdfReader, PdfWriter
@@ -8,6 +10,7 @@ from pypdf.generic import (ArrayObject, DictionaryObject, NameObject,
                           NumberObject, TextStringObject)
 
 from scripts.build_pdf import normalize_pdf_semantics, pdf_heading_link_aliases
+from scripts.build_pdf_en import normalize_pdf_semantics_en
 
 
 class HeadingAliasTest(unittest.TestCase):
@@ -143,6 +146,30 @@ class PdfSemanticRepairTests(unittest.TestCase):
         annotation[NameObject('/Dest')] = NameObject('/ch-00')
         with self.assertRaisesRegex(SystemExit, '目标不存在'):
             normalize_pdf_semantics(writer, [('导读', 'ch-0', [])])
+
+    def test_figure_link_is_described_by_its_caption_in_each_language(self):
+        root = Path(__file__).resolve().parent.parent
+        for source, image_dir, normalize, prefix in (
+            ('chapters', 'figures', normalize_pdf_semantics, '跳转到：'),
+            ('chapters_en', 'figures_en', normalize_pdf_semantics_en, 'Jump to: '),
+        ):
+            with self.subTest(language=source):
+                manuscript = (root / source / '07_wpe-dereverberation.md').read_text(encoding='utf-8')
+                figure = re.search(r'<a id="fig-99"></a>!\[([^\]]+)\]'
+                                   rf'\(\.\./{image_dir}/fig99_wpe_irls_variance\.png\)', manuscript)
+                self.assertIsNotNone(figure)
+                writer, page, _, _ = fixture()
+                link = DictionaryObject({NameObject('/Subtype'): NameObject('/Link'),
+                                         NameObject('/StructParent'): NumberObject(4),
+                                         NameObject('/Dest'): NameObject('/ch-7-fig-99')})
+                page[NameObject('/Annots')] = ArrayObject([writer._add_object(link)])
+                # A registered caption alone must not legalize a broken target.
+                with self.assertRaisesRegex(SystemExit, '不存在|missing'):
+                    normalize(writer, [])
+                writer.add_named_destination('ch-7-fig-99', 0)
+                normalize(writer, [])
+                self.assertEqual(link['/Contents'], prefix + figure[1])
+                self.assertEqual(link['/Dest'], '/ch-7-fig-99')
 
     def test_missing_target_and_conflicting_role_map_fail(self):
         writer, page, tree, _ = fixture()

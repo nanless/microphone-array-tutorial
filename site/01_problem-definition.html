@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 1 章 · 问题定义与双耳启示 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 1 章 · 问题定义与双耳启示</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/01_problem-definition.html" data-lang-peer="../site_en/01_problem-definition.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 1 章 · 问题定义与双耳启示</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/01_problem-definition.html" data-lang-peer="../site_en/01_problem-definition.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -414,7 +417,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>这里特别强调<strong>同步采样</strong>，是因为空间时差非常细微。声波在室温空气中每秒传播约 $343\ \mathrm{m}$，走过 $2.14\ \mathrm{cm}$ 只需 $62.5\ \mu\mathrm{s}$，恰好等于 $16\ \mathrm{kHz}$ 采样率下的 1 个采样点间隔。只有当所有麦克风共享同一采样时钟、相同下标严格对应同一物理时刻时，通道间的样本错位才真实反映声波路程差；若存在未校准的时钟偏移或缓冲错位，假时差会直接污染方向判断，甚至在相加时抵消高频目标语音（练习 <a href="#e01-05">E01-05</a> 将算出 1 个采样点错位对高低频的不同损耗）。</p>
 <h3 id="sec-1-1-2">1.1.2 空间处理的三项任务</h3>
 <p>拿到一组同步多通道录音后，围绕“空间方向”通常要完成三项彼此衔接但目标不同的任务：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（任务 / 直观参照）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">任务</th>
@@ -451,7 +454,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>至于设备自身播放的音乐回声、同一说话人的晚期房间混响拖尾，以及同方向的多人重叠语音，则分别借助播放参考信号的<strong>声学回声消除（Acoustic Echo Cancellation，AEC）</strong>、跨帧线性预测去混响和语音分离来解决，这些方法将在第 6～8 章逐一展开。</p>
 <h3 id="sec-1-1-3">1.1.3 先分清音量、功率与信噪比</h3>
 <p>在看懂麦克风器件手册上的各种分贝指标，或讨论阵列“降了多少分贝噪声”之前，我们先要把波形幅度、均方功率、方差、分贝与信噪比的数学账算清楚。本书在数字时域中统一使用序列的<strong>均方值（mean square）</strong>度量信号平均功率：对长度为 $N$ 的实数采样序列 $u[0], u[1], \ldots, u[N-1]$，将每个样本平方求和再除以样本点数 $N$，记为</p>
-<p>$$
+<p id="eq-1-1" class="equation-anchor">$$
 P_u = \frac{1}{N}\sum_{n=0}^{N-1}u[n]^2. \tag{1-1}
 $$</p>
 <p>式(1-1)中 $n$ 是从 $0$ 到 $N-1$ 的离散样本下标，$N$ 是统计窗内的总样本数。若 $u[n]$ 是归一化到 $[-1, 1]$ 的数字幅度，算出的 $P_u$ 就是无量纲数字均方功率；结合传声器灵敏度与声压级校准常数，可将其换算为物理声压平方（$\mathrm{Pa}^2$）。需要留意的是，辐射声功率（$\mathrm{W}$）还依赖介质声阻抗与辐射几何模型，或需包围声源做表面声强积分，不能只靠单点声压校准换算。</p>
@@ -470,7 +473,7 @@ $$</p>
 <p>第二，即便随机噪声模型的总体数学期望为零（$\mathbb{E}[u[n]]=0$，此时总体均方等于总体方差），截取一段有限长度 $N$ 的样本时，样本均值 $\bar u$ 通常也不会恰好为零（见练习 <a href="#e01-04">E01-04</a>）。</p>
 <p>声学信号强弱动辄跨越百万倍，工程上习惯用<strong>分贝（decibel，dB）</strong>这种对数标度来压缩大跨度比值。记住一条简单规则即可（完整换算见<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 关卡 1A）：比较<strong>功率、能量或方差</strong>之比时，用 $10\log_{10}(P_2/P_1)$；比较<strong>声压、电压或波形幅度</strong>之比（且功率与幅度平方成正比）时，因平方会从对数里提出来变成系数 $2$，改用 $20\log_{10}(|A_2|/|A_1|)$。因此，功率翻倍约增加 $+3.01\ \mathrm{dB}$，幅度翻倍则令功率变为 $4$ 倍、约增加 $+6.02\ \mathrm{dB}$。</p>
 <p>在受控仿真实验里，可以把干净目标语音 $s[n]$ 和加性噪声 $v[n]$ 分开保存，在同一个时间窗 $[0, N-1]$ 上按式(1-1)分别算出目标功率 $P_s$ 与噪声功率 $P_v$。由此定义功率意义下的<strong>信噪比（Signal-to-Noise Ratio，SNR）</strong>以及处理后的信噪比改善倍数 $G$：</p>
-<p>$$
+<p id="eq-1-2" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{SNR} &= \frac{P_s}{P_v}, &
 \mathrm{SNR}_{\mathrm{dB}} &= 10\log_{10}\frac{P_s}{P_v}, \\
@@ -508,7 +511,7 @@ $$</p>
 <h3 id="sec-1-1-5">1.1.5 器件手册的 dBA 信噪比与低频自噪声陷阱</h3>
 <p>翻开硅麦规格书时，常会看到“$\mathrm{SNR}=65\ \mathrm{dB(A)}$”这样的标称指标。它的分子固定为 $1\ \mathrm{kHz}$、$94\ \mathrm{dB\ SPL}$（有效声压 $1\ \mathrm{Pa}$）标准参考声功率，分母则是把消声室测得的传感器自噪声功率谱密度先乘上国际标准 IEC 61672-1 的 <strong>A 计权（A-weighting）</strong> 功率权重，再在 $20\ \mathrm{Hz}$～$20\ \mathrm{kHz}$ 音频带积分得到的计权底噪功率。</p>
 <p>A 计权曲线模仿人耳在安静环境下的等响度感受，以 $1\ \mathrm{kHz}$ 为 $0\ \mathrm{dB}$ 基准，对低频做了很深的衰减。从下表可以看到，在 $100\ \mathrm{Hz}$ 处功率权重仅剩约 $0.0122$（滤掉近 $98.8\%$ 的底噪功率），到 $50\ \mathrm{Hz}$ 更只剩约 $0.00094$。硅麦读出电路常有 <strong>$1/f$ 闪烁噪声（flicker noise）</strong>，振膜泄气孔声阻也会产生与背腔结构相关的低频热噪声（见 <a href="https://doi.org/10.1121/1.4871181">Kim 与 Hall，2014</a>），这两类低频底噪都会在 A 计权读数中被大幅压低：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（频率 / A 计权相对增益）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">频率 $f$</th>
@@ -565,7 +568,7 @@ x_m[n] = s[n] + v_m[n],
 $$</p>
 <p>其中各路目标分量均为同一波形 $s[n]$，均方功率为 $P_s=\mathbb{E}[s[n]^2]>0$（近场下若同时补偿时延与距离衰减，推导同样成立）。设各路加性噪声 $v_m[n]$ 满足零均值（$\mathbb{E}[v_m[n]]=0$）、等功率（$\mathbb{E}[v_m[n]^2]=P_v>0$）且跨通道互不相关（$m\ne \ell$ 时 $\mathbb{E}[v_m[n]v_\ell[n]]=0$）。期望与不相关求和的基本性质见<a href="00_math-foundations.html#sec-0-1-2">第 0 章 §0.1.2</a> 关卡 1A；单只麦克风的输入信噪比为 $\mathrm{SNR}_{\mathrm{in}}=P_s/P_v$。</p>
 <p><strong>第一步：先看把 $M$ 路信号直接相加。</strong> 记直接求和输出为 $z[n]$，再除以通道数 $M$ 的等权平均输出为 $y[n]$：</p>
-<p>$$
+<p id="eq-1-3" class="equation-anchor">$$
 \begin{aligned}
 z[n] &= \sum_{m=1}^{M}x_m[n] = M s[n] + \sum_{m=1}^{M}v_m[n], \\
 y[n] &= \frac{z[n]}{M} = s[n] + \frac{1}{M}\sum_{m=1}^{M}v_m[n].
@@ -587,7 +590,7 @@ $$</p>
 $$</p>
 <p>因为跨通道互不相关，全部交叉项在期望下归零，只剩 $M$ 个对角平方项。于是直接求和后的噪声功率只增至 $M P_v$，而目标功率增至 $M^2 P_s$。</p>
 <p><strong>第二步：再除以 $M$ 取等权平均。</strong> 将 $z[n]$ 整体除以 $M$ 得到 $y[n]$，目标与噪声功率同步除以 $M^2$：输出目标功率回到单麦尺度 $M^2 P_s / M^2 = P_s$，输出噪声功率缩为 $M P_v / M^2 = P_v / M$。代入式(1-2)得到等权对齐平均的理论输出信噪比与改善量：</p>
-<p>$$
+<p id="eq-1-4" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{SNR}_{\mathrm{out}} &= \frac{P_s}{P_v/M} \\
 &= M\,\mathrm{SNR}_{\mathrm{in}}, \quad
@@ -595,7 +598,7 @@ G_{\mathrm{dB}} = 10\log_{10}M.
 \end{aligned} \tag{1-4}
 $$</p>
 <p>做一次简单的极限自检：代入 $M=1$ 时，$G = 1$（$0\ \mathrm{dB}$），退化为单麦本身。下面以每路 $P_s=1$、$P_v=1$ 的四麦阵列（$M=4$）为例，把单麦、直接求和与等权平均逐列核对：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:54em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（处理方式 / 输出目标功率）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:54em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">处理方式</th>
@@ -648,7 +651,7 @@ $$</p>
 <p><strong>失效边界</strong>：这套 $10\log_{10}M$ 收益依赖三条前提同时成立——目标各路时延精确对齐、各路噪声互不相关且等方差、权重未做大幅值正负相减。只要其中一条被打破（如差 1 个采样点见 <a href="#e01-05">E01-05</a>、噪声相关见 <a href="#e01-01">E01-01</a>、采用 $(2,-1)$ 相减权重见 <a href="#e01-09">E01-09</a>），增益就会明显下降甚至变成负值。</p>
 <h3 id="sec-1-1-7">1.1.7 三类阵列收益与白噪声增益</h3>
 <p>刚才算出的 $10\log_{10}M$ 只是“跨通道互不相关同方差噪声”这一种假设下的收益。实际声场千差万别，工程上把阵列收益抽象为三把不同的尺子：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（输入噪声或干扰的空间假设 / 对应的核心评价指标）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输入噪声或干扰的空间假设</th>
@@ -676,7 +679,8 @@ $$</p>
 </table></div>
 <p>读这张表时，最容易混淆的是 WNG 里的“白”。单通道信号处理常说的“时间白噪声”是指各频率功率谱平坦；而 WNG 要求的则是<strong>空间白（spatially white）</strong>，即对齐目标之后，不同麦克风之间的噪声互不相关且方差相等。</p>
 <p>这两者是完全不同的维度。把一段频谱平坦的时间白噪声原样复制四份送进四个通道，四路噪声在空间上 $100\%$ 相关，求平均降不了任何噪声；反过来，四路独立的低频闪烁噪声可以随频率改变功率。若四路在每个频点上的功率谱密度也都相等，逐频协方差便是单位阵的标量倍数。仅知道四路全频带总方差相等，还无法判断某一频点是否满足空间白假设。</p>
-<p>由此回头看<a href="#sec-1-1-6">§1.1.6</a>的结论就会格外清晰：在等幅对齐与单位目标响应下，任何线性波束器的 WNG 都不超过阵元数 $M$，而延迟求和（等权平均）恰好达到这一上界。在室内环境中，晚期混响常近似为各向同性弥散场，可用 DI 衡量对其的抑制能力；但正如第 5 章（<a href="05_beamforming.html#sec-5-3">§5.3</a>、<a href="05_beamforming.html#sec-5-4">§5.4</a>）将展示的，小孔径超指向波束为了拉高 DI 而采用大幅值正负相减权重时，WNG 会急剧跌成负数（即放大自噪声）。</p>
+<p>在<a href="#sec-1-1-6">§1.1.6</a>的等幅对齐条件下，单位目标响应时线性 WNG 的上限是阵元数 $M$，延迟求和恰好达到上限。线性 WNG 是非负的信噪比之比。当 $0\lt \mathrm{WNG}\lt 1$ 时，$\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(\mathrm{WNG})$ 为负，表示独立底噪相对单麦被放大。<a href="#e01-09">练习 E01-09</a>对照两组权重，把这个变化算到了分贝。</p>
+<p>室内晚期混响常近似为各向同性弥散场，可以用 DI 衡量方向选择的收益。<a href="05_beamforming.html#sec-5-3">第 5 章 §5.3</a>会展示小孔径超指向波束怎样用大幅值相减权重提高 DI，同时付出放大独立底噪的代价。</p>
 <p>此外，空调风声或房间混响往往在相邻麦克风间存在空间相关性，仿真时不能简单给各路加独立白噪声，而要依据合法的跨通道相关性构造噪声。练习 <a href="#e01-01">E01-01</a> 将用初等配方法导出四麦等相关系数的物理下界 $\rho \ge -1/3$，基于空间协方差矩阵的完整着色推导见<a href="02_basics-signal-model.html#sec-2-5-2">第 2 章 §2.5.2</a>与<a href="00_math-foundations.html#sec-0-2-5">第 0 章 §0.2.5</a>。关于远场麦克风阵列服务于语音识别的系统综述，可延伸阅读 Kumatani、McDonough 与 Raj 的经典论文 <a href="https://doi.org/10.1109/MSP.2012.2205285">《Microphone Array Processing for Distant Speech Recognition》（IEEE SPM，2012）</a>。</p>
 <span id="sec-u-1d5f9c4fa9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-2">1.2 双耳听觉的三类定位线索</h2>
 <p>在正式推导任意几何的麦克风阵列之前，看看大自然演化出的“双通道接收机”——人类左右双耳——非常有助于建立物理直觉。从声学结构看，双耳好比架在球形刚性障板（头部）两侧、外加不对称波导（耳廓）的两只传感器；人类听觉还会结合转头运动、先验记忆与神经处理协同判别方位。我们先对照图 1 看清双耳时间差、双耳声级差与双工理论的作用频段（窄屏设备可点击<a href="../figures/fig01_binaural.png">打开图 1 原图</a>）：</p>
@@ -695,10 +699,11 @@ $$</p>
 <li><strong>背风侧贴球面绕行弧长 $a\theta$</strong>：切点半径 $OT$ 垂直于声源方向 $\vec u$（$OT \perp \vec u$），而左耳半径 $OL$ 沿 $-x$ 轴垂直于正前方轴线 $+y$（$OL \perp +y$）；两组射线分别互相垂直，故夹角 $\angle TOL$ 精确等于 $\vec u$ 与 $+y$ 的夹角 $\theta$（弧度）。声波过切点 $T$ 后贴球面绕射到阴影区的左耳 $L$，走过的紫色圆弧长度正是 $a\theta$。</li>
 </ol>
 <p>将直线段 $a\sin\theta$ 与球面弧长 $a\theta$ 相加，得总路程差 $\Delta d = a(\theta + \sin\theta)$；除以声速 $c$ 并按奇对称推广到前半平面 $-\pi/2 \le \theta \le \pi/2$，就得到 Woodworth 球头时差公式：</p>
-<p>$$
+<p id="eq-1-5" class="equation-anchor">$$
 \tau_{\mathrm{sphere}}(\theta)
 = \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-5}
 $$</p>
+<p>理想球头关于左右耳连线前后对称。后半平面的方向可先折回同侧前半平面。令 $\theta_{\mathrm f}=\arcsin(\sin\theta)$，再把 $\theta_{\mathrm f}$ 代入式(1-5)。例如右后方 $120^\circ$ 与右前方 $60^\circ$ 的预测时差相同，约 $488\ \mu\mathrm{s}$。</p>
 <p>手算式(1-5)时留意单位统一：$a$ 取米（$\mathrm{m}$）、$c$ 取米每秒（$\mathrm{m/s}$），括号内单独出现的 $\theta$ <strong>必须先换算成弧度（$\mathrm{rad}$）</strong>，这样 $a\theta$ 才是弧长，除出结果的单位才是秒（$\mathrm{s}$）。</p>
 <p>代入成人常用等效头半径 $a = 8.75\ \mathrm{cm} = 0.0875\ \mathrm{m}$ 与室温声速 $c = 343\ \mathrm{m/s}$，复算图 1(b) 的两个关键刻度：</p>
 <ul>
@@ -717,7 +722,7 @@ $$</p>
 </li>
 </ul>
 <p>如果拿掉头部，只在空气里留两只相距 $d = 2a = 17.5\ \mathrm{cm}$ 的无遮挡点麦克风，球面弧长 $a\theta$ 变成另一段直线投影 $a\sin\theta$，得到自由场双点时差公式：</p>
-<p>$$
+<p id="eq-1-6" class="equation-anchor">$$
 \tau_{\mathrm{free}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-6}
 $$</p>
 <p>代入 $2a = 0.175\ \mathrm{m}$ 和 $\theta = 90^\circ$，自由场最大时差只有 $0.175 / 343 \approx 510\ \mu\mathrm{s}$，比球头绕射少约 $146\ \mu\mathrm{s}$。而在正前方小角度下，一阶近似 $\sin\theta \approx \theta$ 使式(1-5)与式(1-6)都退化为 $\frac{2a}{c}\theta$，这正是图 1(b) 两线在 $0^\circ$ 附近贴合、越往两侧分叉越大的原因。</p>
@@ -733,7 +738,7 @@ $$</p>
 <p>后续在关卡 1B 的<a href="00_math-foundations.html#sec-0-2-2">第 0 章 §0.2.2</a>与<a href="02_basics-signal-model.html#sec-2-3">第 2 章 §2.3</a>中，这一相位超前还将紧凑地改写为一个复数相位因子。部分外部文献采用左减右约定，阅读时需核对符号；练习 <a href="#e01-08">E01-08</a> 将复算 ILD 与增益失配。</p>
 <p>早在 1907 年，瑞利勋爵（Lord Rayleigh）就在经典论文<a href="https://doi.org/10.1080/14786440709463595">《On our perception of sound direction》</a>中提出，人耳低频主要靠相位/时间差、高频主要靠强度差定位，后世称为<strong>双工理论（Duplex Theory，亦译双重理论）</strong>。</p>
 <p>现代心理声学表明，这两类线索并非在某个固定频率一刀切。解读实验结论时，需区分声波的两种时间尺度：<strong>细结构（fine structure）</strong>指载波毫秒、亚毫秒级的快速振荡；<strong>包络（envelope）</strong>指声音整体幅度随时间较慢的强弱起伏。一段 $4\ \mathrm{kHz}$ 高频声虽然载波周期极短，仍可披上一层每秒起伏几十次的慢包络。下表总结了图 1(c) 对应的实验认识与常见误读：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（实验观察对象 / 实验支持的准确结论）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">实验观察对象</th>
@@ -779,7 +784,7 @@ $$</p>
 <h3 id="sec-1-2-4">1.2.4 双耳线索怎样对应机器阵列</h3>
 <p>在混响房间里，直达声到达几毫秒到几十毫秒后，墙壁反射声会从各个角度接踵而至，但日常交谈时我们仍觉得声音来自说话人嘴里。心理声学把这种现象称为<strong>优先效应（precedence effect）</strong>：两段相似声音在短时窗内先后到达双耳时，方位判断主要由最先到达的直达声主导（原始实验见 <a href="https://doi.org/10.2307/1418275">Wallach 等，1949</a>；边界综述见 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/">Brown 等，2015</a>）。当然，早期反射并未消失，它会增加响度与空间丰满度，而过长的晚期混响照样会降低语言可懂度。</p>
 <p>把双耳听觉的五大现象对应到机器麦克风阵列，正好勾勒出本书后续章节的技术脉络：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（双耳听觉现象或观测量 / 机器麦克风阵列中的对应问题）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">双耳听觉现象或观测量</th>
@@ -799,9 +804,9 @@ $$</p>
 <td><a href="03_array-geometry.html#sec-3-2">§3.2</a></td>
 </tr>
 <tr>
-<td>方向相关传递函数（HRTF）</td>
-<td>标定或建模目标方向到各阵元的复响应向量（导向矢量）与全方向阵列流形</td>
-<td><a href="03_array-geometry.html#sec-3-4">§3.4</a>、<a href="10_engineering-practice.html#sec-10-2">§10.2</a></td>
+<td>头相关传递函数（HRTF）</td>
+<td>用统一坐标表示随方向变化的复响应，再用实测或模型描述各阵元的阵列流形</td>
+<td><a href="03_array-geometry.html#sec-3-1-1">§3.1.1 坐标约定</a>、<a href="14_spatial-wearable-arrays.html#sec-14-5">§14.5 双耳信号匹配</a></td>
 </tr>
 <tr>
 <td>短延迟反射下的优先效应</td>
@@ -827,7 +832,7 @@ $$</p>
 <p><strong>适用范围与复现提示</strong>：本章配套合成音频（统一增益 $1$）用于隔离时延错位与双耳线索机理，通用试听与复现约定见<a href="00a_quickstart.html">15 分钟入门指南</a>，详细参数见<a href="research/05_exercises_and_audio.html">音频实验手册</a>。</p>
 </blockquote>
 <p>全部 11 道练习按先修门槛分为两层，初学者可先完成基础与核心练习，进阶题按对应跨章节点回做：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（练习分层 / 题号范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">练习分层</th>
@@ -852,7 +857,7 @@ $$</p>
 <h3 id="sec-u-13bdf48a99">E01-01：四只麦不一定得到 6 dB</h3>
 <p>目标分量已经等幅对齐，四路零均值噪声的功率均为 $\mathbb{E}[v_m^2]=1$，任意两路不同通道噪声的相关系数均为 $\rho$（当 $m\ne\ell$ 时 $\mathbb{E}[v_m v_\ell]=\rho$）。对四路观测信号取等权平均，分别计算 $\rho=0$、$0.5$、$1$ 时的输出噪声功率与相对单麦的 SNR 改善量，并解释为什么四路完全相同的噪声无法靠平均消除。</p>
 <p><strong>参考答案</strong>：四路等权平均后的噪声分量为 $v_{\mathrm{out}}=(v_1+v_2+v_3+v_4)/4$。展开分子括号里四项之和的平方：共有 $4$ 个自身平方项 $v_m^2$；从 $4$ 路任取不同两路有 $\binom{4}{2}=6$ 对，每对在分配律中出现 $v_m v_\ell$ 与 $v_\ell v_m$ 两次，共 $12$ 个交叉项。取期望并代入每项均方为 $1$、交叉期望为 $\rho$，得到</p>
-<p>$$
+<p id="eq-1-7" class="equation-anchor">$$
 \begin{aligned}
 P_{v,\mathrm{out}}
 &= \mathbb{E}\!\Bigl[
@@ -862,7 +867,7 @@ P_{v,\mathrm{out}}
 \end{aligned} \tag{1-7}
 $$</p>
 <p>由于目标已对齐，平均后目标功率保持 $P_s$ 不变，相对单麦的信噪比改善倍数为 $G = 1/P_{v,\mathrm{out}}$，取 $10\log_{10}G$ 填入下表：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（噪声相关系数 / 输出噪声功率）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">噪声相关系数 $\rho$</th>
@@ -951,14 +956,14 @@ $$</p>
 <h3 id="sec-u-c36045fcae">E01-04：短记录里的交叉项为什么不能丢</h3>
 <p>给定两路长度为 4 的确定性序列 $v_1=[1,1,-1,-1]$、$v_2=[1,-1,1,-1]$。先取全部 4 个样本，再只截取前 3 个样本，分别按式(1-1)直接计算（不减样本均值）各路均方 $P_1, P_2$、逐样本乘积均值 $C_{12}$ 以及两路等权平均序列的输出均方。</p>
 <p><strong>参考答案</strong>：对任意窗长 $N$，将两路平均序列 $\bigl(v_1[n]+v_2[n]\bigr)/2$ 逐点平方求和再除以 $N$，得到精确代数恒等式：</p>
-<p>$$
+<p id="eq-1-8" class="equation-anchor">$$
 \begin{aligned}
 P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
 C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
 \end{aligned} \tag{1-8}
 $$</p>
 <p>式(1-8)中的 $C_{12}$ 是未去均值的样本交叉二阶矩。截取前 3 点时样本均值 $\bar v_1 = \bar v_2 = 1/3 \ne 0$，因此 $C_{12}$ 不同于中心化样本协方差。将两个窗口逐项代入核对：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（截取窗口 / 逐样本乘积）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:9em">截取窗口</th>
@@ -993,7 +998,7 @@ $$</p>
 <h3 id="sec-u-7c4b67ce5c">E01-05：差一个采样点，为什么高频损失更大</h3>
 <p>设采样率 $f_s = 16000\ \mathrm{Hz}$，两路无噪等幅正弦目标信号分别为 $s[n]$ 和晚到 1 个采样点的 $s[n-1]$（残余未对齐时差 $1/f_s = 62.5\ \mu\mathrm{s}$）。若不做时延补偿直接将两路等权平均，分别计算频率 $f = 1\ \mathrm{kHz}$ 和 $f = 4\ \mathrm{kHz}$ 时目标幅度与均方功率的变化。</p>
 <p><strong>参考答案</strong>：记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$（单位：$\mathrm{rad/sample}$），令单频余弦目标为 $s[n] = \cos(\Omega_{\mathrm{d}} n)$。利用余弦和差化积恒等式，代入 $\alpha = \Omega_{\mathrm{d}} n$ 与 $\beta = \Omega_{\mathrm{d}}(n-1)$ 的半角差 $\frac{\pi f}{f_s}$ 和半角和 $\Omega_{\mathrm{d}}(n - 0.5)$，直接平均输出化简为</p>
-<p>$$
+<p id="eq-1-9" class="equation-anchor">$$
 \begin{aligned}
 y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
 + \cos\bigl(\Omega_{\mathrm{d}}(n-1)\bigr)\Bigr] \\
@@ -1002,7 +1007,7 @@ y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
 \end{aligned} \tag{1-9}
 $$</p>
 <p>式(1-9)右边第二个余弦因子表示波形相对第一路整体推迟半个采样点；第一个因子 $\cos(\pi f/f_s)$ 是目标幅度保留比例（在 $1\ \mathrm{kHz}$ 与 $4\ \mathrm{kHz}$ 均为正），平方后为均方功率保留比例 $\cos^2(\pi f/f_s)$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（目标频率 / 半角差）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">目标频率 $f$</th>
@@ -1042,7 +1047,7 @@ $$</p>
 <h3 id="sec-u-759110492b">E01-06：有头部与没有头部，时差能差多少</h3>
 <p>利用式(1-5)球头模型与式(1-6)自由场无遮挡双点模型，取 $a=0.0875\ \mathrm{m}$（双点间距 $2a=0.175\ \mathrm{m}$）、声速 $c=343\ \mathrm{m/s}$，分别计算方位角 $0^\circ$、$1^\circ$、$30^\circ$、$90^\circ$ 处的理论 ITD，说明左侧负角度的符号规律，并换算球头正侧面最大时差在 $16\ \mathrm{kHz}$ 采样率下折合多少个采样点间隔。</p>
 <p><strong>参考答案</strong>：代入前先把角度乘以 $\pi/180$ 化为弧度。例如 $\theta=30^\circ=\pi/6\ \mathrm{rad}$、$\sin 30^\circ=0.5$，球头模型算出 $(0.0875/343)(\pi/6 + 0.5) \approx 261.122\ \mu\mathrm{s}$，自由场双点模型算出 $(0.175/343)\times 0.5 \approx 255.102\ \mu\mathrm{s}$。四个角度汇总如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（声源方位角 / 刚性球头 ITD（式(1-5)））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">声源方位角 $\theta$</th>
@@ -1073,7 +1078,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>由于 $\theta$ 与 $\sin\theta$ 均为奇函数，声源移到左侧 $-\theta$ 时，两个公式算出的时差绝对值不变、符号翻负。在 $f_s = 16\ \mathrm{kHz}$ 下，球头 $90^\circ$ 的 $655.815\ \mu\mathrm{s}$ 折合 $0.000655815 \times 16000 \approx 10.493$ 个采样间隔。这一非整数结果说明物理传播时延连续变化，若只按整数采样点移位，最大会残留半个采样点的对齐误差，这也是第 2 章与第 4 章引入分数时延与互相关插值的原因。</p>
+<p>由于 $\theta$ 与 $\sin\theta$ 均为奇函数，声源移到左侧 $-\theta$ 时，两个公式算出的时差绝对值不变、符号翻负。在 $f_s = 16\ \mathrm{kHz}$ 下，球头 $90^\circ$ 的 $655.815\ \mu\mathrm{s}$ 折合 $0.000655815 \times 16000 \approx 10.493$ 个采样间隔。</p>
+<p>将已知的时差就近取整，最多产生半个采样点的量化误差。真实录音还会有时差估计误差。<a href="04_doa-estimation.html#sec-4-2">第 4 章 §4.2</a>说明怎样估计非整数时差，<a href="02_basics-signal-model.html#e02-20">第 2 章练习 E02-20</a>演示怎样补偿。</p>
 <p>此外，$90^\circ$ 处两模型相差约 $146\ \mu\mathrm{s}$，提示我们把麦克风嵌在音箱外壳上与悬空架设在支架上时，需要选用匹配的物理阵列流形。</p>
 <p><a id="e01-07"></a></p>
 <h3 id="sec-u-18de151f2c">E01-07：混合总功率能告诉我们多少信噪比</h3>
@@ -1081,7 +1087,7 @@ $$</p>
 <p>反过来，如果只给你观测到的混合波形 $x=[2,0,-2,0]$，甲方案声明 $s=x/2$、$v=x/2$，乙方案声明 $s=3x/4$、$v=x/4$：两种分解相加都能还原出同一个 $x$ 吗？它们算出的信噪比一样吗？</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：把混合波形的平方完整展开。</strong> 对同一组 $N$ 个实样本按式(1-1)展开平方，得到混合总均方功率恒等式：</p>
-<p>$$
+<p id="eq-1-10" class="equation-anchor">$$
 \begin{aligned}
 P_x &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(s[n]+v[n]\bigr)^2
 = P_s + P_v + 2C_{sv}, \\
@@ -1090,7 +1096,7 @@ C_{sv} &= \frac{1}{N}\sum_{n=0}^{N-1}s[n]v[n].
 $$</p>
 <p>式(1-10)中的 $C_{sv}$ 是同一通道内目标与干扰的未中心化交叉二阶矩（区别于 E01-04 中两路噪声之间的 $C_{12}$）。只有当 $C_{sv}=0$ 时，混合总功率才恰好等于 $P_s + P_v$。</p>
 <p><strong>第二步：分量 SNR 相同，混合总功率却可以差异极大。</strong> 三种情况的 $s$ 与 $v$ 逐点平方全为 $[1,1,1,1]$，故 $P_s = P_v = 1$、真实分量 SNR 均为 $0\ \mathrm{dB}$，但交叉项 $C_{sv}$ 截然不同：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（干扰分量 / 逐点乘积）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">干扰分量 $v$</th>
@@ -1136,7 +1142,7 @@ $$</p>
 <p>采用本章“右耳减左耳”的符号约定。在同一时间窗口和同一幅度标定下，测得右通道均方根幅度为 $A_R = 0.4$，左通道均方根幅度为 $A_L = 0.2$。先分别从幅度比和功率比两条路径计算 ILD；再计算两路同时乘以 $0.5$、以及仅将右通道乘以 $0.5$ 后的 ILD；最后结合随仓五条合成双声道音频检验：右耳先听到与右耳更响必须同时出现吗？</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：打通均方根幅度比与均方功率比。</strong> 记左、右通道均方功率为 $P_L, P_R$，均方根（RMS）幅度为 $A_L = \sqrt{P_L}$、$A_R = \sqrt{P_R}$。在共同正参考幅度 $A_0$（且 $A_L, A_R > 0$）下，电平差消去 $A_0$ 得</p>
-<p>$$
+<p id="eq-1-11" class="equation-anchor">$$
 \mathrm{ILD} = L_R - L_L
 = 20\log_{10}\frac{A_R}{A_L}
 = 10\log_{10}\frac{P_R}{P_L}. \tag{1-11}
@@ -1145,7 +1151,7 @@ $$</p>
 <p><strong>第二步：核对 $20\log_{10}$ 与 $10\log_{10}$ 的一致性。</strong> 代入幅度比 $A_R/A_L = 0.4/0.2 = 2$，得 $\mathrm{ILD} = 20\log_{10}2 \approx +6.02\ \mathrm{dB}$；换算成均方功率 $P_R = 0.16$、$P_L = 0.04$，功率比为 $4$，得 $10\log_{10}4 \approx +6.02\ \mathrm{dB}$，两条路径完全一致。初学者容易把幅度比直接代进 $10\log_{10}2 \approx 3.01\ \mathrm{dB}$，漏掉平方带来的系数 $2$。</p>
 <p><strong>第三步：区分共同缩放与单侧增益失配。</strong> 若左右同时乘以 $0.5$，比值仍为 $2$，$\mathrm{ILD}$ 保持 $+6.02\ \mathrm{dB}$ 不变；若只把右通道乘以 $0.5$，两路 RMS 均变为 $0.2$，$\mathrm{ILD}$ 立刻归零。更一般地，左右通道独立的硬件前放或自动增益控制（AGC）若施加了不同的正增益 $g_L, g_R$，会给观测声级差注入 $20\log_{10}(g_R/g_L)$ 的偏差，因此双耳设备和麦克风阵列应采用多通道联动增益，避免各路独立跑单路 AGC。</p>
 <p><strong>第四步：独立操控时间差与声级差并试听验证。</strong> 随仓示例以 $f_s = 16000\ \mathrm{Hz}$ 合成时长 $2\ \mathrm{s}$ 的四正弦源 $s[n]$：包含 $500$、$800$、$1300$、$2400\ \mathrm{Hz}$ 四个频率，每音峰值 $0.08$，首尾加 $20\ \mathrm{ms}$ 淡入淡出。再按纯延迟加固定增益模型生成五条双声道音频：</p>
-<p>$$
+<p id="eq-1-12" class="equation-anchor">$$
 \begin{aligned}
 x_L[n] &= g_L s[n-d_L], &
 x_R[n] &= g_R s[n-d_R], \\
@@ -1154,7 +1160,7 @@ f_s &= 16000\ \mathrm{Hz}.
 \end{aligned} \tag{1-12}
 $$</p>
 <p>固定右路延迟 $d_R = 0$，左路取 $d_L = 0$ 或 $8$ 点（$8/16000 = +500\ \mu\mathrm{s}$），每条保留完整 $32008$ 帧以容纳延迟尾部。请佩戴分清左右的耳机从低音量试听：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:58em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（双声道试听样本（左声道在前、右声道在后） / 左路延迟）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:58em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:22em">双声道试听样本（左声道在前、右声道在后）</th>
@@ -1210,7 +1216,7 @@ $$</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：核对目标无失真条件。</strong> 加权输出为 $y = (w_1+w_2)s + w_1 v_1 + w_2 v_2$。因为 $0.5 + 0.5 = 1$ 且 $2 + (-1) = 1$，两组权重都保持目标分量 $s$ 原样输出，输出目标功率同为 $P_s$。</p>
 <p><strong>第二步：展开平方求输出噪声功率。</strong> 将输出噪声 $(w_1 v_1 + w_2 v_2)$ 平方取期望，由于 $\mathbb{E}[v_1 v_2]=0$，交叉项归零，只剩两项权重平方之和：</p>
-<p>$$
+<p id="eq-1-13" class="equation-anchor">$$
 \begin{aligned}
 P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
 = w_1^2 + w_2^2, \\
@@ -1220,7 +1226,7 @@ P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
 \end{aligned} \tag{1-13}
 $$</p>
 <p>将两组权重代入式(1-13)对比：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（权重组合 / 目标幅度响应）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">权重组合 $(w_1, w_2)$</th>
@@ -1262,7 +1268,7 @@ $$</p>
 <p>请完成三项求解：（1）推导 $H_L(f), H_R(f)$，并计算 $1\ \mathrm{kHz}$ 与 $7\ \mathrm{kHz}$ 两处的逐频右减左 $\mathrm{ILD}(f)$ 与 $\mathrm{IPD}(f)$；（2）分别计算 <code>flat</code> 与 <code>tilted</code> 的全频带均方功率与全带总 $\mathrm{ILD}$，说明为何逐频线索不变而全带总 $\mathrm{ILD}$ 显著偏移；（3）指出逐频复比约去源谱时的两类零点失效边界。</p>
 <p><strong>参考答案</strong>：</p>
 <p><strong>第一步：由欧拉公式与时移性质写出双抽头频率响应。</strong> 记数字角频率 $\Omega_{\mathrm{d}} = 2\pi f / f_s$。按本书前向傅里叶核 $e^{-\mathrm{j}\Omega_{\mathrm{d}} n}$，延迟 1 个采样点 $s[n-1]$ 在频域对应乘以相位因子 $e^{-\mathrm{j}\Omega_{\mathrm{d}}}$。记输入复谱为 $S(f)$、左右输出复谱为 $Y_L(f), Y_R(f)$，得</p>
-<p>$$
+<p id="eq-1-14" class="equation-anchor">$$
 \begin{aligned}
 H_L(f) &= 1 + 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, &
 H_R(f) &= 1 - 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, \\
@@ -1285,7 +1291,7 @@ $$</p>
 $$</p>
 <p>把 $+0.5$ 换成 $-0.5$ 则得 $|H_R(f)|^2 = 1.25 - \cos\Omega_{\mathrm{d}}$。因 $|\cos\Omega_{\mathrm{d}}|\le 1$，两路功率增益在全频带均严格落在 $[0.25, 2.25]$ 之间。</p>
 <p><strong>第二步：在非零频点上约去共同源谱。</strong> 当 $S(f)\ne 0$ 且 $H_L(f), H_R(f)\ne 0$ 时，定义右减左双耳复比 $B_{RL}(f)$，未知源谱 $S(f)$ 在分子分母中自动消去：</p>
-<p>$$
+<p id="eq-1-15" class="equation-anchor">$$
 \begin{aligned}
 B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
 \mathrm{ILD}(f) &= 20\log_{10}|B_{RL}(f)|, \quad
@@ -1305,7 +1311,7 @@ B_{RL}(f)
 $$</p>
 <p>因为分母 $1.25 + \cos\Omega_{\mathrm{d}} > 0$ 且分子实部恒为 $0.75 > 0$（一般象限应用双参数 <code>atan2</code>），逐频相位差化简为 $\mathrm{IPD}(f) = \arctan(\sin\Omega_{\mathrm{d}} / 0.75)$。</p>
 <p>代入 $f_1 = 1\ \mathrm{kHz}$（$\Omega_{\mathrm{d}}=\pi/8$）与 $f_2 = 7\ \mathrm{kHz}$（$\Omega_{\mathrm{d}}=7\pi/8$）：两者余弦值互为相反数（$\pm 0.9239$），左右功率增益正好对调、逐频 ILD 正负颠倒；正弦值相等（$0.3827$），给出相同相位差 $+27.03^\circ$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:58em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（频率 / 左功率增益）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:58em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">频率 $f$</th>
@@ -1371,7 +1377,7 @@ $$</p>
 <p>对于间距 $d$ 的端射双麦一阶后向零陷差分器（推导见<a href="03_array-geometry.html#sec-3-1-2">第 3 章算例 3-1</a>与<a href="05_beamforming.html#sec-5-3-1">第 5 章 §5.3.1</a>），设<strong>麦 1 在前、麦 2 在后</strong>，并记单程电角度 $\phi_{\mathrm{d}} = 2\pi f d / c$。以麦 1 为参考（$a_1=1$），前向目标先到麦 1、晚到麦 2，故 $a_2^{\mathrm{tar}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}$；后向 $180^\circ$ 干扰先到麦 2、早到麦 1，故 $a_2^{\mathrm{rear}} = e^{+\mathrm{j}\phi_{\mathrm{d}}}$。</p>
 <p>将第 2 麦乘以延迟因子 $e^{-\mathrm{j}\phi_{\mathrm{d}}}$ 后与第 1 麦相减（$x_1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}x_2$），后向响应为 $1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}e^{+\mathrm{j}\phi_{\mathrm{d}}} = 0$，精确归零；前向目标复增益为 $g_{\mathrm{tar}} = 1 - e^{-\mathrm{j}2\phi_{\mathrm{d}}}$，其模平方为 $|g_{\mathrm{tar}}|^2 = 4\sin^2\phi_{\mathrm{d}}$。</p>
 <p>同时，两路不相关同谱自噪声相减后功率谱翻倍为 $2 S_{vv}(f)$。为恢复前向单位无失真响应，输出须除以 $g_{\mathrm{tar}}$，噪声功率谱便除以 $4\sin^2\phi_{\mathrm{d}}$，约去公因子 $2$ 得</p>
-<p>$$
+<p id="eq-1-16" class="equation-anchor">$$
 \begin{aligned}
 R_{\mathrm{A}}(f)
 &= \frac{f_4^2 f^4}{(f^2+f_1^2)(f^2+f_4^2)} \\
@@ -1411,5 +1417,213 @@ $$</p>
 </blockquote><div class="pn"><span><a href="00_math-foundations.html">← 上一篇</a></span><span><a href="02_basics-signal-model.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e01-01","e01-01"],["e01-02","e01-02"],["e01-03","e01-03"],["e01-04","e01-04"],["e01-05","e01-05"],["e01-06","e01-06"],["e01-07","e01-07"],["e01-08","e01-08"],["e01-09","e01-09"],["e01-10","e01-10"],["e01-11","e01-11"],["eq-1-1","eq-1-1"],["eq-1-10","eq-1-10"],["eq-1-11","eq-1-11"],["eq-1-12","eq-1-12"],["eq-1-13","eq-1-13"],["eq-1-14","eq-1-14"],["eq-1-15","eq-1-15"],["eq-1-16","eq-1-16"],["eq-1-2","eq-1-2"],["eq-1-3","eq-1-3"],["eq-1-4","eq-1-4"],["eq-1-5","eq-1-5"],["eq-1-6","eq-1-6"],["eq-1-7","eq-1-7"],["eq-1-8","eq-1-8"],["eq-1-9","eq-1-9"],["sec-1-1","sec-1-1"],["sec-1-1-1","sec-1-1-1"],["sec-1-1-2","sec-1-1-2"],["sec-1-1-3","sec-1-1-3"],["sec-1-1-4","sec-1-1-4"],["sec-1-1-5","sec-1-1-5"],["sec-1-1-6","sec-1-1-6"],["sec-1-1-7","sec-1-1-7"],["sec-1-2","sec-1-2"],["sec-1-2-1","sec-1-2-1"],["sec-1-2-2","sec-1-2-2"],["sec-1-2-3","sec-1-2-3"],["sec-1-2-4","sec-1-2-4"],["sec-1-3","sec-1-3"],["sec-u-13bdf48a99","sec-u-a9bd8902f8"],["sec-u-18de151f2c","sec-u-1cff66bd0a"],["sec-u-5a8c86a7c7","sec-u-ec7260361a"],["sec-u-5cd90bfd4e","sec-u-b6e1d46e8a"],["sec-u-759110492b","sec-u-1f25bd5c32"],["sec-u-7c4b67ce5c","sec-u-36a9604f4f"],["sec-u-814afa6804","sec-u-a473c02eff"],["sec-u-c36045fcae","sec-u-e69f031d84"],["sec-u-c3d820fa3f","sec-u-25bb72e618"],["sec-u-d10085615c","sec-u-5a48d70925"],["sec-u-dcdd7fffd2","sec-u-5b247422f2"],["sec-u-f277de1aa7","sec-u-3549682306"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

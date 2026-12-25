@@ -94,6 +94,12 @@ class GeometryAndDoaTest(unittest.TestCase):
         self.assertAlmostEqual(steering[0, 0], 1.0 + 0.0j)
         self.assertAlmostEqual(abs(steering[0, 1]), distances[0] / distances[1])
 
+    def test_distant_point_source_retains_inter_microphone_phase(self):
+        steering = near_field_steering(self.positions[:2], [1e16, 0], [1000.0])
+        expected_phase = 2.0 * np.pi * 1000.0 * 0.04 / 343.0
+        np.testing.assert_allclose(steering, [[1.0, np.exp(1.0j * expected_phase)]],
+                                   rtol=2e-15, atol=0)
+
     def test_gcc_phat_sign_swap_and_physical_lag_limit(self):
         sample_rate = 16_000
         x2 = np.zeros(64)

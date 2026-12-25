@@ -1623,7 +1623,7 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
     ax.text(oL[0] + 1.10, oL[1] - 0.52, "强干扰主轴", fontsize=9.5, color=C_RED, ha="center", va="top", zorder=4)
     ax.text(
         2.20,
-        3.22,
+        3.01,
         "噪声协方差椭圆\n" + r"$\vec{x}^H\mathbf{R}_{nn}^{-1}\vec{x}=1$",
         fontsize=9.5,
         color=C_RED,
@@ -1644,11 +1644,11 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
     # Middle dual-transform zone: explicit covariant whitening & contravariant weight transform
     _arrow(ax, (4.42, 5.75), (6.98, 5.75), color=C_BLUE, lw=1.65, ms=11.0, zorder=5)
     ax.text(5.70, 6.00, "数据/导向白化", ha="center", va="bottom", fontsize=9.5, color=C_BLUE, fontweight="semibold")
-    ax.text(5.70, 5.52, r"$\tilde{\mathbf{a}}=\mathbf{R}_{nn}^{-1/2}\vec{a}$", ha="center", va="top", fontsize=9.5, color=C_BLUE)
+    ax.text(5.70, 5.52, r"$\tilde{\vec{a}}=\mathbf{R}_{nn}^{-1/2}\vec{a}$", ha="center", va="top", fontsize=9.5, color=C_BLUE)
 
     _arrow(ax, (4.42, 3.65), (6.98, 3.65), color=C_GREEN, lw=1.65, ms=11.0, zorder=5)
     ax.text(5.70, 3.90, "反变权重", ha="center", va="bottom", fontsize=9.5, color=C_GREEN, fontweight="semibold")
-    ax.text(5.70, 3.42, r"$\tilde{\mathbf{w}}=\mathbf{R}_{nn}^{+1/2}\vec{w}$", ha="center", va="top", fontsize=9.5, color=C_GREEN)
+    ax.text(5.70, 3.42, r"$\tilde{\vec{w}}=\mathbf{R}_{nn}^{+1/2}\vec{w}$", ha="center", va="top", fontsize=9.5, color=C_GREEN)
 
     # Right card: whitened isotropic space
     _card(ax, 9.20, 4.72, 4.24, 5.75, "", fc=C_BG_CARD, ec=C_BORDER, lw=1.0, radius=0.14, zorder=1)
@@ -1656,7 +1656,7 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
 
     oR = np.array([9.20, 4.65])
     ax.add_patch(Circle(tuple(oR), 0.96, facecolor=TINT_RED, edgecolor=C_RED, lw=1.45, alpha=0.82, zorder=2))
-    ax.text(9.20, 3.30, "白噪声圆\n" + r"$\|\tilde{\mathbf{x}}\|_2^2=1$", fontsize=9.5, color=C_RED, ha="center", va="center", linespacing=1.18, zorder=4)
+    ax.text(9.20, 3.07, "白噪声圆\n" + r"$\|\tilde{\vec{x}}\|_2^2=1$", fontsize=9.5, color=C_RED, ha="center", va="center", linespacing=1.18, zorder=4)
 
     a_tilde = R_invhalf @ a_vec
     a_tilde = a_tilde / np.linalg.norm(a_tilde)
@@ -1666,9 +1666,9 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
     _arrow(ax, tuple(oR + perp), tuple(oR + perp + 1.56 * a_tilde), color=C_GREEN, lw=2.0, ms=11.0, zorder=5)
     tip_a = oR - perp + 1.42 * a_tilde
     tip_w = oR + perp + 1.62 * a_tilde
-    ax.text(tip_a[0] + 0.14, tip_a[1] - 0.02, r"$\tilde{\mathbf{a}}$", fontsize=10.5, color=C_BLUE, fontweight="semibold", ha="left", va="center")
-    ax.text(tip_w[0] - 0.12, tip_w[1] + 0.06, r"$\tilde{\mathbf{w}}$", fontsize=10.5, color=C_GREEN, fontweight="semibold", ha="right", va="bottom")
-    ax.text(9.20, 2.22, r"退化为匹配滤波（$\tilde{\mathbf{w}} \parallel \tilde{\mathbf{a}}$）", ha="center", va="center", fontsize=9.5, color=C_MUTED)
+    ax.text(tip_a[0] + 0.14, tip_a[1] - 0.02, r"$\tilde{\vec{a}}$", fontsize=10.5, color=C_BLUE, fontweight="semibold", ha="left", va="center")
+    ax.text(tip_w[0] - 0.12, tip_w[1] + 0.06, r"$\tilde{\vec{w}}$", fontsize=10.5, color=C_GREEN, fontweight="semibold", ha="right", va="bottom")
+    ax.text(9.20, 2.22, r"退化为匹配滤波（$\tilde{\vec{w}} \parallel \tilde{\vec{a}}$）", ha="center", va="center", fontsize=9.5, color=C_MUTED)
 
     _card(
         ax,
@@ -1676,7 +1676,7 @@ def fig96_mvdr_whitening_loading() -> plt.Figure:
         0.78,
         11.20,
         1.04,
-        r"$\tilde{\mathbf{w}} \propto \tilde{\mathbf{a}} \Leftrightarrow \mathbf{R}_{nn}^{+1/2}\vec{w} \propto \mathbf{R}_{nn}^{-1/2}\vec{a} \Leftrightarrow \vec{w}_{\mathrm{MVDR}} \propto \mathbf{R}_{nn}^{-1}\vec{a}$",
+        r"$\tilde{\vec{w}} \propto \tilde{\vec{a}} \Leftrightarrow \mathbf{R}_{nn}^{+1/2}\vec{w} \propto \mathbf{R}_{nn}^{-1/2}\vec{a} \Leftrightarrow \vec{w}_{\mathrm{MVDR}} \propto \mathbf{R}_{nn}^{-1}\vec{a}$",
         fc=TINT_BLUE,
         ec="#B8CEE0",
         tc=C_MAIN,
@@ -2097,7 +2097,7 @@ def fig99_wpe_irls_variance() -> plt.Figure:
 
     # Route orange annotation cleanly ABOVE the t=0.2 s trough (zero crossing of any curve!)
     ax_bot.annotate(
-        "强直达段：权重极小\n避免抵消目标语音",
+        "强直达段：权重较小\n降低目标抵消风险",
         xy=(0.20, 0.11),
         xytext=(0.27, 1.04),
         fontsize=9.5,

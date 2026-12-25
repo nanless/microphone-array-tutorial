@@ -1,25 +1,22 @@
 <!DOCTYPE html><html lang="en"><head>
-<link rel="canonical" href="13_distributed-enhancement.html"><meta charset="utf-8">
+<link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site_en/13_distributed-enhancement.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 13 · Distributed Wireless Microphone Arrays · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -32,6 +29,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -74,7 +74,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -94,7 +94,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -224,6 +224,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -241,6 +242,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -310,8 +313,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 13 · Distributed Wireless Microphone Arrays</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/13_distributed-enhancement.html" data-lang-peer="../site/13_distributed-enhancement.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 13 · Distributed Wireless Microphone Arrays</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/13_distributed-enhancement.html" data-lang-peer="../site/13_distributed-enhancement.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -507,15 +510,15 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Picture two smart pickup devices on a long conference table, each carrying two microphones: Device 1 sits beside the presenter, while Device 2 sits near an air-conditioning diffuser or projector fan. From a signal-processing viewpoint, a remote device provides two distinct forms of collaborative value.</p>
 <p>It may sit closer to the talker and offer a high-SNR speech view, or sit next to an interferer and furnish a clean noise reference for local cancellation. Picking only the loudest device discards the spatial noise-cancellation aperture of every other node, while merging independent ASR transcripts discards cross-device waveform phase coherence altogether.</p>
 <p>This chapter focuses on <strong>waveform-level distributed collaborative enhancement</strong>. Each node in a Wireless Acoustic Sensor Network (WASN) keeps all of its own local microphones while receiving a few linearly compressed streams broadcast by peers, fusing both locally into its own enhanced output.</p>
-<p><img alt="Figure 111: Centralized full-channel backhaul versus DANSE compressed-broadcast WASN topology" src="../figures_en/fig111_wasn_danse_topology.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig111_wasn_danse_topology.png"><img alt="Figure 111: Centralized full-channel backhaul versus DANSE compressed-broadcast WASN topology" src="../figures_en/fig111_wasn_danse_topology.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 111 contrasts centralized backhaul against distributed compressed broadcasting:</p>
 <ul>
-<li><strong>Panel (a) Centralized raw backhaul</strong>: Every node forwards all $M_u$ raw channels to a Fusion Center (FC), so wireless bandwidth and transmit power scale linearly with $\sum_u M_u$ and hit airtime limits quickly.</li>
-<li><strong>Panel (b) DANSE compressed broadcast</strong>: Each node locally compresses its sensors into $Q$ streams $\vec z_u = \mathbf F_u^H\vec x_u$ ($Q \ll M_u$) and broadcasts them to peers, fusing local channels with peer streams for an $M_u / Q$ bandwidth reduction while converging to the exact centralized Multichannel Wiener Filter (MWF) optimum.</li>
+<li><strong>Panel (a) Centralized raw backhaul.</strong> Every node sends all $M_u$ raw channels to a fusion center (FC). With the same sample rate and bit depth across channels, the audio data rate scales with the total channel count $\sum_u M_u$.</li>
+<li><strong>Panel (b) DANSE compressed broadcast.</strong> Each node compresses its $M_u$ local channels into $Q$ streams $\vec z_u = \mathbf F_u^H\vec x_u$ and broadcasts them to its peers. It estimates its own target from its raw channels and the compressed streams it receives. At the same sample rate and bit depth as the raw streams, node $u$ sends $Q/M_u$ of its original audio payload rate. Actual airtime also depends on the broadcast scheme, protocol overhead, and retransmissions. Sequential DANSE can reach each node's centralized multichannel Wiener filter (MWF) solution under the conditions in <a href="#sec-13-10">§13.10</a>, including a shared low-dimensional target subspace.</li>
 </ul>
 <p>Distinct nodes typically recover the target acoustic image as heard at their own location—left and right binaural hearing-aid nodes, for example, must preserve their own head-related cues—so optimal outputs need not be identical across nodes. Modeling this cleanly requires tracking discarded dimensions, node-specific target references, and when clocks and broadcast filters change.</p>
 <p><a href="10_engineering-practice.html#sec-10-2">Chapter 10, §10.2</a> reviewed cross-device clock skew, sample synchronization, and buffering from a systems perspective. Here we address four algorithmic questions: when compressed streams match a centralized array without loss, how nodes adapt broadcasts without global statistics, how multiple targets and sparse topologies constrain broadcast dimension, and how finite frames, 16-bit quantization, sampling-rate offset, and packet drops reshape statistics and scoring.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Collaboration Tier / Primary Inter-Node Exchange)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Collaboration Tier</th>
@@ -548,7 +551,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-11d086e33e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-3788d6a7b6">Terminology and Prerequisites for This Chapter</h3>
 <p>Core abbreviations and their roles in this chapter are summarized below for quick reference:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Abbreviation / Full Term)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Abbreviation</th>
@@ -605,7 +608,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-52d90c84e3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d788a59e39">Partitioning the Global Observation Vector by Node</h3>
 <p>Consider a network of $U$ collaborative nodes where node $u$ carries $M_u$ local microphones ($u = 1, \ldots, U$), giving $M = \sum_{u=1}^U M_u$ sensors in total. At fixed frequency bin $k$ and frame $\ell$, stack node $u$'s local frequency-domain observations into $\vec x_u[k, \ell] \in \mathbb{C}^{M_u \times 1}$.</p>
 <p>Stacking all $U$ nodes vertically produces the $M$-dimensional global observation vector $\vec x \in \mathbb{C}^{M \times 1}$. Starting with a single latent scalar target source $s$ and omitting fixed $[k, \ell]$ indices:</p>
-<p>$$\begin{gathered}
+<p id="eq-13-1" class="equation-anchor">$$\begin{gathered}
 \vec x=[\vec x_1^\top,\ldots,\vec x_U^\top]^\top,\\
 \vec x=\vec a s+\vec n,\qquad d_u=c_u s.
 \end{gathered}\tag{13-1}$$</p>
@@ -615,7 +618,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Transfer vector $\vec a$ in Eq. (13-1) may represent free-field direct propagation or early room reflections; finite frame lengths and causal hop latency in the time domain are analyzed in §13.13.</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0c4a79c42a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0ee8fb3be5">Power Units and Zero-Mean Orthogonality Conditions</h3>
 <p>Assume $s$ and $\vec n$ are zero-mean random variables with finite second moments and source–noise orthogonality $\mathbb{E}[s\vec n^H] = \vec 0^H$. Dry source power $\phi_s$, global noise covariance $\mathbf R_{nn}$, and global observation covariance $\mathbf R_{xx}$ follow directly:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-2" class="equation-anchor">$$\begin{aligned}
 \phi_s&=\mathbb{E}[|s|^2],\qquad
 \mathbf R_{nn}=\mathbb{E}[\vec n\vec n^H],\\
 \mathbf R_{xx}&=\mathbb{E}[\vec x\vec x^H]
@@ -627,7 +630,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-abd016302e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e7c4ad50a3">Write the Complete Cost Function for Arbitrary Weights First</h3>
 <p>Before adding bandwidth limits, we establish the centralized benchmark: if node $u$ had access to all $M$ microphones and formed $\hat d_u = \vec w^H\vec x$, which weight vector $\vec w$ is optimal? Multichannel Wiener Filtering (MWF) minimizes the Mean-Squared Error (MSE) between reference $d_u$ and estimate $\hat d_u$.</p>
 <p>Write reference power $\phi_{d_u} = \mathbb{E}[|d_u|^2]$ and $M \times 1$ cross-correlation vector $\vec r_{xd_u} = \mathbb{E}[\vec x d_u^*]$. Expanding the MSE cost $J_u(\vec w)$ for <strong>any arbitrary</strong> weight vector $\vec w \in \mathbb{C}^{M \times 1}$ gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-3" class="equation-anchor">$$\begin{aligned}
 J_u(\vec w)&=\mathbb{E}\big[|d_u-\vec w^H\vec x|^2\big]\\
 &=\mathbb{E}\big[(d_u-\vec w^H\vec x)(d_u^*-\vec x^H\vec w)\big]\\
 &=\phi_{d_u}-\vec w^H\vec r_{xd_u}-\vec r_{xd_u}^H\vec w
@@ -637,7 +640,7 @@ J_u(\vec w)&=\mathbb{E}\big[|d_u-\vec w^H\vec x|^2\big]\\
 \end{aligned}\tag{13-3}$$</p>
 <p>The conjugate scalars $\vec w^H\vec r_{xd_u}$ and $\vec r_{xd_u}^H\vec w$ sum to $2\operatorname{Re}(\vec w^H\vec r_{xd_u})$. Whether $\vec w$ is globally optimal, partially converged, or transiently stale after a peer updates its broadcast, substituting the actually applied global weight into Eq. (13-3) always gives exact true MSE.</p>
 <p>When $\mathbf R_{xx} \succ 0$ is strictly positive definite, taking the Wirtinger gradient with respect to $\vec w^*$ (<a href="00_math-foundations.html#sec-0-4-1">Chapter 0, §0.4.1</a>; <a href="16_appendix-symbols-math.html#sec-16-3">Appendix A, §16.3</a>) yields $\nabla_{\vec w^*} J_u(\vec w) = \mathbf R_{xx}\vec w - \vec r_{xd_u}$. Setting it to zero produces the unique centralized Wiener–Hopf normal equations, optimal weight $\vec w_u^\star$, and centralized MMSE floor $J_u^\star$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-4" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}\vec w_u^\star&=\vec r_{xd_u},\qquad
 \vec w_u^\star=\mathbf R_{xx}^{-1}\vec r_{xd_u},\\
 J_u^\star&=\phi_{d_u}
@@ -655,7 +658,7 @@ J_u^\star&=\phi_{d_u}
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-4" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-4">13.4 Reference Scale and Conjugation in the Rank-One Model</h2>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-16913f1e5b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-06bf18fe6c">One Shared Source, Distinct Node-Specific Targets</h3>
 <p>Under the rank-one single-source model in Eq. (13-1), the centralized optimal weights in Eq. (13-4) admit an illuminating closed form. Substituting $d_u = c_u s$ and using $\mathbb{E}[s\vec n^H] = \vec 0^H$ gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-5" class="equation-anchor">$$\begin{aligned}
 \vec r_{xd_u}&=\mathbb{E}[(\vec a s+\vec n)c_u^* s^*]
 =\phi_s c_u^*\vec a,\\
 \phi_{d_u}&=\mathbb{E}[|c_u s|^2]=|c_u|^2\phi_s.
@@ -669,7 +672,7 @@ J_u^\star&=\phi_{d_u}
 =(1+\phi_s q)\vec a.
 \end{aligned}$$</p>
 <p>Left-multiplying both sides by $\mathbf R_{xx}^{-1}$ and dividing by $(1 + \phi_s q)$ yields $\mathbf R_{xx}^{-1}\vec a = \mathbf R_{nn}^{-1}\vec a / (1 + \phi_s q)$. Substituting this result and Eq. (13-5) into Eq. (13-4) gives node $u$'s centralized rank-one weight, MMSE, and Normalized MSE (NMSE):</p>
-<p>$$\begin{aligned}
+<p id="eq-13-6" class="equation-anchor">$$\begin{aligned}
 \vec w_u^\star&=\frac{\phi_s c_u^*}{1+\phi_s q}
 \mathbf R_{nn}^{-1}\vec a,\\
 J_u^\star&=\phi_{d_u}-\frac{\phi_s^2|c_u|^2 q}{1+\phi_s q}
@@ -700,7 +703,7 @@ J_u^\star&=\phi_{d_u}-\frac{\phi_s^2|c_u|^2 q}{1+\phi_s q}
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1fa7d3692b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-046f36f540">Broadcast Streams Are Linear Combinations of Local Sensors</h3>
 <p>Now introduce bandwidth constraints: node $v$ owns $M_v$ microphones, but its wireless link carries only $Q$ compressed streams ($Q \ll M_v$, often $Q = 1$ for one source). Fixing local compression matrix $\mathbf F_v \in \mathbb{C}^{M_v \times Q}$, node $v$ broadcasts the $Q \times 1$ compressed vector $\vec z_v = \mathbf F_v^H\vec x_v$.</p>
 <p>Receiving node $u$ stacks all $M_u$ raw local channels $\vec x_u$ atop the $(U - 1)Q$ compressed streams $\vec z_{-u}$ from peers $v \ne u$ (in ascending index order). The resulting $L_u = M_u + (U - 1)Q$-dimensional local observation $\tilde{\vec x}_u$ is a block-sparse linear projection $\mathbf T_u \in \mathbb{C}^{M \times L_u}$ of global $\vec x$:</p>
-<p>$$\begin{gathered}
+<p id="eq-13-7" class="equation-anchor">$$\begin{gathered}
 \tilde{\vec x}_u=[\vec x_u^\top,\vec z_{-u}^\top]^\top,\qquad
 L_u=M_u+(U-1)Q,\\
 \tilde{\vec x}_u=\mathbf T_u^H\vec x,\qquad
@@ -708,7 +711,7 @@ L_u=M_u+(U-1)Q,\\
 \end{gathered}\tag{13-7}$$</p>
 <p>Matrix $\mathbf T_u$ places identity $\mathbf I_{M_u}$ in node $u$'s row block across its first $M_u$ columns, places each remote node $v$'s matrix $\mathbf F_v$ in row block $v$ across the remaining $(U - 1)Q$ columns, and sets all other blocks to zero. Note that $\mathbf T_u^H\vec x$ reduces $M$ global channels to $L_u$ local inputs rather than reconstructing individual remote waveforms.</p>
 <p>Holding broadcast matrices fixed at one bin and window, substituting $\tilde{\vec x}_u = \mathbf T_u^H\vec x$ yields local covariance $\tilde{\mathbf R}_u \in \mathbb{C}^{L_u \times L_u}$, local cross-correlation $\tilde{\vec r}_u \in \mathbb{C}^{L_u \times 1}$, and $L_u$-dimensional local Wiener–Hopf equations:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-8" class="equation-anchor">$$\begin{aligned}
 \tilde{\mathbf R}_u&=\mathbb{E}[\tilde{\vec x}_u\tilde{\vec x}_u^H]
 =\mathbf T_u^H\mathbf R_{xx}\mathbf T_u,\\
 \tilde{\vec r}_u&=\mathbb{E}[\tilde{\vec x}_u d_u^*]
@@ -719,7 +722,7 @@ L_u=M_u+(U-1)Q,\\
 <p>Zero broadcasts ($\mathbf F_v = \mathbf 0$), linearly dependent broadcast columns, or choosing $Q > M_v$ make $\mathbf T_u$ rank-deficient and $\tilde{\mathbf R}_u$ singular. Safe detection and fallback are examined in <a href="#e13-07">E13-07</a>.</p>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-296c10ba07" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-aee0967662">Local Filter Coefficients Versus Effective Global Weights</h3>
 <p>After solving for $L_u$-dimensional local weight $\vec h_u$, node $u$ outputs $\hat d_u = \vec h_u^H\tilde{\vec x}_u$. Comparing directly with centralized $M$-dimensional $\vec w_u^\star$ substitutes $\tilde{\vec x}_u = \mathbf T_u^H\vec x$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-9" class="equation-anchor">$$\begin{aligned}
 \hat d_u&=\vec h_u^H(\mathbf T_u^H\vec x)
 =(\mathbf T_u\vec h_u)^H\vec x,\\
 \vec w_{u,\mathrm{eff}}&=\mathbf T_u\vec h_u,
@@ -732,7 +735,7 @@ L_u=M_u+(U-1)Q,\\
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-85716ef645" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ed6ce9ad17">Squared Error Yields a Directly Verifiable Subspace Criterion</h3>
 <p>By how much does MSE grow when compressing $M$ channels to $L_u \lt  M$, and when is the excess error <strong>identically zero</strong>? Expanding the squared error around $\vec w_u^\star$ gives a direct criterion.</p>
 <p>Write weight discrepancy $\vec e = \mathbf T_u\vec h - \vec w_u^\star$ and substitute $\vec w = \vec w_u^\star + \vec e$ into Eq. (13-3). Expanding every quadratic and linear term and applying centralized optimality $\mathbf R_{xx}\vec w_u^\star = \vec r_{xd_u}$ cancels all linear cross-terms:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-10" class="equation-anchor">$$\begin{aligned}
 &J_u(\vec w_u^\star+\vec e)-J_u(\vec w_u^\star)\\
 &\quad=\big[\phi_{d_u}-2\operatorname{Re}\big((\vec w_u^\star+\vec e)^H\vec r_{xd_u}\big)\\
 &\qquad+(\vec w_u^\star+\vec e)^H\mathbf R_{xx}(\vec w_u^\star+\vec e)\big]\\
@@ -744,7 +747,7 @@ L_u=M_u+(U-1)Q,\\
 &\quad=\vec e^H\mathbf R_{xx}\vec e\ge 0.
 \end{aligned}\tag{13-10}$$</p>
 <p>Under $\mathbf R_{xx} \succ 0$, excess MSE $\vec e^H\mathbf R_{xx}\vec e$ vanishes if and only if $\vec e = \vec 0$. Fixed compression $\mathbf T_u$ therefore attains centralized MMSE $J_u^\star$ if and only if some $\vec h \in \mathbb{C}^{L_u \times 1}$ satisfies $\mathbf T_u\vec h = \vec w_u^\star$:</p>
-<p>$$\vec w_u^\star\in\operatorname{range}(\mathbf T_u).
+<p id="eq-13-11" class="equation-anchor">$$\vec w_u^\star\in\operatorname{range}(\mathbf T_u).
 \tag{13-11}$$</p>
 <p>Geometrically, broadcast compression restricts node $u$ to the $L_u$-dimensional feasible subspace $\operatorname{range}(\mathbf T_u) \subset \mathbb{C}^M$. Whenever each remote block $v$ of $\vec w_u^\star$ lies inside $\operatorname{range}(\mathbf F_v)$, compression incurs zero LMMSE loss.</p>
 <p>Conversely, if $\vec w_u^\star \notin \operatorname{range}(\mathbf T_u)$, even an exact nonsingular local solve incurs excess MSE $\vec e^H\mathbf R_{xx}\vec e > 0$. Estimating multiple targets $\mathbf W^\star$ losslessly requires every column of $\mathbf W^\star$ to lie inside $\operatorname{range}(\mathbf T_u)$, setting the minimum broadcast dimension $Q$.</p>
@@ -836,7 +839,7 @@ J_1^\star=\frac{8}{69}\approx 0.116.$$</p>
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-783f86d92f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0a497f497b">Single-Stream Broadcast State and One Sequential Update</h3>
 <p>How can nodes seeing only local sensors and peer broadcasts iteratively steer onto the optimal subspace? Bertrand and Moonen's Sequential DANSE provides a clean round-robin scheme.</p>
 <p>For a single target and scalar broadcast ($Q = 1$), partition node $u$'s $L_u = M_u + (U - 1)$ local weight into local sensor block $\vec f_u \in \mathbb{C}^{M_u \times 1}$ and peer-broadcast receiving block $\vec g_u \in \mathbb{C}^{(U-1) \times 1}$. Distinguish outbound broadcast $z_u$ strictly from local enhanced output $\hat d_u$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-12" class="equation-anchor">$$\begin{aligned}
 z_u&=\vec f_u^H\vec x_u,\\
 \hat d_u&=\vec f_u^H\vec x_u+\vec g_u^H\vec z_{-u}.
 \end{aligned}\tag{13-12}$$</p>
@@ -890,7 +893,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \end{aligned}$$</p>
 <p>Substituting into Eq. (13-3): target gain drops to $\frac{201}{325}$ (distortion $(1 - 201/325)^2 = \frac{15376}{105625}$) plus residual noise $\frac{7732}{105625}$. Live MSE rebounds to $\frac{23108}{105625} \approx 0.219 > 0.160$ until Step 3 updates $g_1$ to $1/2$.</p>
 <p>Monotonic descent in DANSE proofs applies to a <strong>shared surrogate objective</strong> at consistent states, not necessarily to every non-updating peer's live audio immediately after a broadcast switch. Honest evaluation recombines each node's cached receiving weights against the currently active peer broadcasts at every step.</p>
-<p><img alt="Figure 65: Distortion-plus-noise MSE decomposition across centralized, local-only, and compressed broadcast directions" src="../figures_en/fig65_distributed_compression.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig65_distributed_compression.png"><img alt="Figure 65: Distortion-plus-noise MSE decomposition across centralized, local-only, and compressed broadcast directions" src="../figures_en/fig65_distributed_compression.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 65 compares six fixed weight schemes under §13.7 white noise and §13.8 correlated noise. Stacked orange and hatched blue bars show analytical target distortion and residual noise, while white diamonds mark actual 16-bit PCM WAV integer error ratios over $28800$ steady samples (labeled to three significant digits):</p>
 <ul>
 <li><strong>Panel (a) Spatially uncorrelated noise</strong>: Local 2-mic processing incurs high distortion ($16/81 \approx 0.198$) and noise ($20/81 \approx 0.247$) for NMSE $4/9 \approx 0.444$; 4-mic centralized processing drops NMSE to $2/13 \approx 0.154$ ($4/169$ distortion + $22/169$ noise), matched identically by scalar broadcast $2x_3 - \frac{1}{2}x_4$ per Eq. (13-11).</li>
@@ -954,7 +957,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Watch the coupling hazard: Node 1 solves assuming Node 2 keeps sending $\vec f_2^i$, while Node 2 simultaneously solves assuming Node 1 keeps sending $\vec f_1^i$. The instant both switch together, the peer streams assumed by both solves disappear—like two pedestrians stepping toward the same side of a hallway at once.</p>
 <p>Block-wise local optimality therefore does not automatically guarantee descent of a simultaneous step. Exercise <a href="#e13-14">E13-14</a> demonstrates this mechanism via a simple $3 \times 3$ SPD Jacobi divergence counterexample.</p>
 <p>To damp simultaneous oscillations, implementations often blend old and newly solved local broadcasts using step size $0 \lt  \alpha_i \le 1$ (simplified relaxation):</p>
-<p>$$\begin{aligned}
+<p id="eq-13-13" class="equation-anchor">$$\begin{aligned}
 \vec f_u^{i+1}
 &=(1-\alpha_i)\vec f_u^i+\alpha_i\vec f_{u,\mathrm{new}}.
 \end{aligned}\tag{13-13}$$</p>
@@ -980,45 +983,53 @@ z_u&=\vec f_u^H\vec x_u,\\
  =\mathbf G_{v,u}^H\vec z_u.
 \end{aligned}$$</p>
 <p>Hence $\operatorname{range}(\tilde{\mathbf P}_u) = \operatorname{range}(\mathbf P_u)$ is strictly unchanged: absorbing $\mathbf Q_u^{-H}$ into $\mathbf G_{v,u}^H$ preserves both effective global block $\tilde{\mathbf P}_u\tilde{\mathbf G}_{v,u} = \mathbf P_u\mathbf G_{v,u}$ and every peer's enhanced output identically.</p>
-<p>To align old $\mathbf F_u^i$ into the exact target coordinate frame of the new local solve $\mathcal F_u(\{\mathbf F_v^i\})$ before relaxation, $rS$-DANSE$^+$ first solves a $UQ$-dimensional auxiliary LMMSE problem purely in broadcast space:</p>
+<p>To align the old compressor $\mathbf F_u^i$ with the target coordinates of the new local solution $\mathcal F_u(\{\mathbf F_v^i\})$ before relaxed mixing, $rS$-DANSE$^+$ has node $u$ solve a $UQ$-dimensional auxiliary LMMSE problem using only broadcast streams. If $\mathbf R_{xx}\succ 0$ and every $\mathbf F_v^i$ has full column rank in this round, the broadcast covariance $\mathbf R_{zz,i}$ is invertible.</p>
 <p>$$\begin{aligned}
 \hat{\mathbf G}_u^{i+1}
 &=\arg\min_{\mathbf G\in\mathbb{C}^{UQ\times Q}}
 \mathbb{E}\bigl[\|\vec d_u-\mathbf G^H\vec z^i\|_2^2\bigr]\\
 &=\mathbf R_{zz,i}^{-1}\mathbf R_{z d_u,i}.
 \end{aligned}$$</p>
+<p>The rank condition follows from the same argument as the local covariance condition in <a href="#sec-13-5">§13.5</a>. Here the auxiliary problem uses compressed inputs from every node, including its own. If one node uses the same nonzero weights in two compressor columns, the two broadcasts are identical and $\mathbf R_{zz,i}$ is singular even when the raw observation covariance is the identity. See <a href="#e13-07">E13-07</a> for rank-deficiency checks.</p>
 <p>Node $u$ extracts the $Q \times Q$ self-block $\mathbf G_{uu}^{i+1}$ acting on its own old stream $\vec z_u^i$, aligns $\mathbf F_u^i$ via $\mathbf F_u^i\mathbf G_{uu}^{i+1}$, and blends with step size $\alpha_i$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-14" class="equation-anchor">$$\begin{aligned}
 \mathbf F_u^{i+1}
 &=(1-\alpha_i)\mathbf F_u^i\mathbf G_{uu}^{i+1}
 +\alpha_i\mathcal F_u(\{\mathbf F_v^i\}).
 \end{aligned}\tag{13-14}$$</p>
-<p>With basis alignment, $\mathbf R_{xx} \succ 0$, exact statistics, $Q = S$, and deterministic step sizes $\{\alpha_i\}$ satisfying:</p>
-<p>$$\begin{gathered}
+<p>Theorem IV.1 of Bertrand and Moonen gives a convergence result for the simultaneous, basis-aligned $rS$-DANSE$^+$ update. It assumes $\mathbf R_{xx}\succ 0$, exact statistics, and $Q=S$. Each node's target is an invertible transform $\vec d_u = \mathbf B_u\vec s$ of the same $S$-dimensional latent source vector (see <a href="#sec-13-11">§13.11</a>), and the deterministic step sizes satisfy the three conditions below. This chapter writes the updates using matrix inverses, so applying the result also requires that the auxiliary and local solves stay defined at every iteration.</p>
+<p id="eq-13-15" class="equation-anchor">$$\begin{gathered}
 \alpha_i\in(0,1],\\
 \lim_{i\to\infty}\alpha_i=0,\\
 \sum_{i=0}^{\infty}\alpha_i=\infty,
 \end{gathered}\tag{13-15}$$</p>
-<p>both simultaneous and asynchronous updates are guaranteed to converge globally. Each condition in Eq. (13-15) plays a clear role: $\alpha_i \to 0$ damps late-stage coupling perturbations, while $\sum_{i=0}^\infty \alpha_i = \infty$ provides infinite cumulative travel distance so iterates never stall short of the optimum (deterministic exact-statistics iteration needs no $\sum_i \alpha_i^2 \lt  \infty$ condition).</p>
+<p>The step sizes shrink so that late simultaneous updates perturb one another less. Their sum diverges, so the sequence has no fixed total step budget. The deterministic result uses the above conditions without a square-summability requirement. The simplified update without the extra basis-alignment solve has simulation evidence in the original paper (§IV-C).</p>
 <p>A minimal counterexample on §13.7's white-noise model ($Q = 1, d_1 = s$) shows why alignment matters: suppose Node 1 holds sign-flipped broadcast $\vec f_1^i = -[2, 1]^\top / 13$ ($\mathbf Q_1 = -1$), Node 2 holds $\vec f_2^i = [4, -1]^\top / 13$, and Node 1's new solve is $\mathcal F_1 = +[2, 1]^\top / 13$. Naive Eq. (13-13) at $\alpha_i = 0.5$ averages $\frac{1}{2}(-[2, 1]^\top/13) + \frac{1}{2}([2, 1]^\top/13) = \vec 0$, collapsing the broadcast to zero.</p>
-<p>Under $rS$-DANSE$^+$, solving $\mathbf R_{zz,i}\hat{\mathbf G}_1^{i+1} = \vec r_{zd_1,i}$ yields $\hat{\mathbf G}_1^{i+1} = [-1, 1]^\top$, so self-block $G_{11}^{i+1} = -1$ restores $\vec f_1^i G_{11}^{i+1} = +[2, 1]^\top / 13$ and Eq. (13-14) preserves $+[2, 1]^\top / 13$ with zero cancellation. Convergence guarantees fail if $\{\alpha_i\}$ violates Eq. (13-15) (e.g., constant $0.5$ or geometric $2^{-i-1}$; <a href="#e13-15">E13-15</a>) or if $\mathbf G_{uu}^{i+1}$ turns singular when an old broadcast loses alignment with the target.</p>
+<p>Under $rS$-DANSE$^+$, solving $\mathbf R_{zz,i}\hat{\mathbf G}_1^{i+1} = \vec r_{zd_1,i}$ yields $\hat{\mathbf G}_1^{i+1} = [-1, 1]^\top$, so self-block $G_{11}^{i+1} = -1$ restores $\vec f_1^i G_{11}^{i+1} = +[2, 1]^\top / 13$ and Eq. (13-14) preserves $+[2, 1]^\top / 13$ with zero cancellation.</p>
+<p>The constant step $0.5$ and the geometric step $2^{-i-1}$ violate the vanishing-step and cumulative-step conditions in Eq. (13-15), respectively (see <a href="#e13-15">E13-15</a>). Even with valid step sizes, check the broadcast rank after each update.</p>
+<p>Let two nodes observe $(x_{11},x_{12})$ and $x_2$, respectively, with zero-mean, mutually uncorrelated, unit-variance observations. Both estimate $s=x_{11}+\eta$, where $\eta$ is independent zero-mean, unit-variance noise. The initial broadcasts are $x_{11}$ and $x_2$, so $\mathbf R_{zz,0}=\mathbf I_2$. Node 2's alignment coefficient and new local weight are both zero, while node 1 keeps broadcasting $x_{11}$. Thus $\mathbf R_{zz,1}=\operatorname{diag}(1,0)$ and the next auxiliary inverse does not exist.</p>
+<p>If an alignment sub-block is singular, check the rank of the broadcast after blending with the new local solution. See <a href="#e13-07">E13-07</a> for dropping a zero broadcast and falling back safely.</p>
 <p>To match the original papers' symbols, their $J, K, Q$ correspond to our $U, Q, S$, so their $K = Q$ is our $Q = S$.</p>
 <span id="sec-34" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bd727c439b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-98936dc1e1">Asynchronous Parameter Updates Still Require Synchronous Sample Clocks</h3>
-<p>"Asynchronous DANSE" in the literature refers strictly to <strong>asynchronous filter-parameter update times</strong>: nodes may wake up and update weights at irregular instants without a central token, provided each node updates infinitely often (Part II §IV-D fn. 8).</p>
+<p>The $rA$-DANSE$^+$ algorithm allows nodes to update their filter parameters at different instants. <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Theorem IV.2 in the original paper</a> uses the same covariance and global step-size conditions. Eq. (33) requires infinitely many updates at each node, and footnote 8 requires the audio samples to remain synchronized. The following example shows a gap in the convergence claim when Eq. (35) uses global step sizes and the updates can be arbitrarily sparse.</p>
+<p>Let node 1 observe $x_{11},x_{12}$ and node 2 observe $x_2$. The three observations are zero-mean and uncorrelated with unit variance. Both nodes estimate $s=x_{11}+x_2+\eta$, where $\eta$ is independent, zero-mean, unit-variance noise. Each node broadcasts one stream. Node 2 updates every iteration and always broadcasts $x_2$. Node 1 starts with weights $[1,1]^\top$ and updates only at $i=2^m$ for $m=0,1,\ldots$. The global step size $\alpha_i=1/(i+1)$ satisfies Eq. (13-15), but node 1's actual steps sum to a finite value because $1/(2^m+1)\lt 2^{-m}$.</p>
+<p>Node 1's new solution assigns $[1,0]^\top$ to its local observations. If the old broadcast weights have slope $r>0$, alignment projects $[1,0]^\top$ onto the old direction, giving local weights $[1,r]^\top/(1+r^2)$. Blending by Eq. (13-14) gives the slope $r(1-\alpha_i)/(1+\alpha_i r^2)$.</p>
+<p>The slopes decrease from $1$, so each update retains at least $(1-\alpha_i)/(1+\alpha_i)$ times the previous slope. At the selected updates, this factor is $1/(1+2^{1-m})$. Since $1+x\le e^x$ and $\sum_{m=0}^{\infty}2^{1-m}=4$, the product of these factors is at least $e^{-4}>0$. Node 1's broadcast therefore retains a component along $x_{12}$. The recurrence gives a limiting slope of about $0.13283$ and node 2's mean-square error $1+r^2/(1+r^2)$ is about $1.01734$, compared with a centralized minimum of $1$.</p>
+<p>Indexing a harmonic schedule by each node's own update count removes this finite total step-size obstruction. A schedule with node-local step sizes is a separate iteration rule, whose convergence conditions require a separate check.</p>
 <p>Do not confuse asynchronous parameter updates with unsynchronized ADC sample clocks. Under crystal SRO, cross-node phase at bin $k$ rotates continuously, breaking the stationary covariance model Eq. (13-2) itself.</p>
 <p>On real devices, finite-snapshot variance, talker motion, broadcast-switch coordinate jumps, VAD errors, diagonal loading, transport jitter, and quantization all compound on top of these trajectories and are examined in §§13.13–13.15.</p>
 <span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-11">13.11 Multiple Targets and Network Topologies: Broadcast Dimension Governs Retained Directions</h2>
 <span id="sec-36" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d141bfeb3b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2af1be99cb">Two Targets Cannot Be Verified Through a Single Weight Vector</h3>
 <p>With $S$ simultaneous target sources (or an $S$-dimensional target subspace), Eq. (13-1) generalizes to $\vec x = \mathbf A\vec s + \vec n$, where $\mathbf A \in \mathbb{C}^{M \times S}$ is the multi-source transfer matrix and $\vec s \in \mathbb{C}^{S \times 1}$ is the latent source vector.</p>
 <p>When node $u$ recovers $Q$-dimensional target image $\vec d_u = \mathbf B_u\vec s$ ($\mathbf B_u \in \mathbb{C}^{Q \times S}$) via centralized weight matrix $\mathbf W_u^\star \in \mathbb{C}^{M \times Q}$, lossless compression across all $Q$ outputs generalizes Eq. (13-11) to column-space inclusion:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-16" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}\mathbf W_u^\star&=\mathbf R_{xd_u},\\
 \operatorname{range}(\mathbf W_u^\star)
 &\subseteq\operatorname{range}(\mathbf T_u).
 \end{aligned}\tag{13-16}$$</p>
 <p>Here $\mathbf R_{xd_u} = \mathbb{E}[\vec x\vec d_u^H] \in \mathbb{C}^{M \times Q}$. Always check per-target MSE alongside total trace MSE so a lossless channel never hides a degraded one. When $Q = S$ and every $\mathbf B_u$ is invertible, all nodes share the $Q$-dimensional column space $\operatorname{range}(\mathbf R_{xx}^{-1}\mathbf R_{xs})$, and §13.10's sequential and $rS$-DANSE$^+$ theorems apply directly.</p>
 <p>An orthogonal 4-mic, 2-source example shows why two independent sources require $Q = 2$ broadcasts. Take uncorrelated unit-variance $s_1, s_2$ under $\mathbf R_{nn} = \mathbf I_4$ (Node 1: Mics $1, 2$; Node 2: Mics $3, 4$) with transfer matrix:</p>
-<p>$$\mathbf A=\begin{bmatrix}
+<p id="eq-13-17" class="equation-anchor">$$\mathbf A=\begin{bmatrix}
 1 & 0\\
 0 & 1\\
 1 & 1\\
@@ -1069,7 +1080,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a7484a25be" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f3a3f13c44">Noise Whitening Turns the Noise Metric into a Euclidean Metric</h3>
 <p>Solving $\mathbf R_{xx}\vec w_u = \vec r_{xd_u}$ in §13.3 relies on estimating target covariance $\mathbf R_{ss}$ ($\vec r_{xd_u} = \mathbf R_{ss}\vec e_{r_u}$). Simply subtracting $\hat{\mathbf R}_{xx} - \hat{\mathbf R}_{nn}$ suffers finite-snapshot negative eigenvalues and inflates a rank-$S$ target into a noisy full-rank matrix.</p>
 <p><strong>Generalized Eigenvalue Decomposition (GEVD)</strong> resolves both issues by mapping observations into a <strong>noise-whitened frame</strong>, turning an anisotropic noise ellipsoid into the unit sphere before truncating to $S$ orthogonal directions. For $\mathbf R_{nn} \succ 0$ with Hermitian square root $\mathbf R_{nn}^{1/2}$ and inverse $\mathbf W_n = \mathbf R_{nn}^{-1/2}$, left-multiplying by $\mathbf W_n$ whitens noise covariance to $\mathbf I$, so standard eigendecomposition of $\mathbf C$ solves the generalized eigenvalue problem:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-18" class="equation-anchor">$$\begin{aligned}
 \mathbf W_n&=\mathbf R_{nn}^{-1/2},\qquad
 \mathbf C=\mathbf W_n\mathbf R_{xx}\mathbf W_n,\\
 \mathbf C\vec v_j&=\lambda_j\vec v_j,\qquad
@@ -1100,7 +1111,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Also distinguish estimating sensor image $c_u s$ from estimating unscaled dry source $s$. Even for scalar $x = 2s + n$ ($\phi_s = 1, \sigma_n^2 = 1$), $\lambda_1 = 5$: recovering $d = 2s$ multiplies $x$ by $1 - 1/\lambda_1 = 4/5$, whereas estimating dry $s$ ($\mathbb{E}[x s^*] = 2$) multiplies by $2/5$. Generalized eigenvalues quantify SNR without setting reference scale.</p>
 <span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0fdd37155e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eebb68cb7e">A Two-Channel Hand-Calculable GEVD Example</h3>
 <p>Let us cross-check GEVD whitening against direct MWF on $\vec a = [1, 2]^\top$, $\phi_s = 1$, and correlated two-channel noise:</p>
-<p>$$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix}.
+<p id="eq-13-19" class="equation-anchor">$$\mathbf R_{nn}=\begin{bmatrix}1 & 1/2\\1/2 & 1\end{bmatrix}.
 \tag{13-19}$$</p>
 <p><strong>Route 1 (direct Eq. (13-6))</strong>: $\mathbf R_{nn}^{-1}$ has diagonals $4/3$ and off-diagonals $-2/3$, giving $\mathbf R_{nn}^{-1}\vec a = [0, 2]^\top$ and $q = 4$. Thus $\lambda_1 = 1 + q = 5$, $\lambda_2 = 1$, dry-source weight is $[0, 2/5]^\top$, and MMSE is $1/5 = 0.2$.</p>
 <p><strong>Route 2 (Cholesky triangular whitening)</strong>: Numerical code typically factors $\mathbf R_{nn} = \mathbf L\mathbf L^H$ and forms $\tilde{\mathbf C} = \mathbf L^{-1}\mathbf R_{xx}\mathbf L^{-H}$. Because lower-triangular $\mathbf L$ is not Hermitian, the right factor and coordinate lift must use conjugate-transpose inverse $\mathbf L^{-H} = (\mathbf L^H)^{-1}$:</p>
@@ -1121,7 +1132,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Whitened target $[1, \sqrt{3}]^\top$ has squared norm $1 + 3 = 4$, giving $\lambda_1 = 5$ along $[1, \sqrt{3}]^\top$ and $\lambda_2 = 1$ along $[-\sqrt{3}, 1]^\top$. Mic 1 receives zero weight in $[0, 2/5]^\top$ because its target gain is half of Mic 2's while noise coupling from Mic 2 is also $1/2$, making Mic 2 a sufficient statistic (<a href="#e13-17">E13-17</a>).</p>
 <span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ea55a6c7fc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6eb50e1f71">Preconditions and Engineering Boundaries of Recent Extensions</h3>
 <p>Recent work extends DANSE across low-rank subspace estimation, clock-drift compensation, and sparse topologies. The table below contrasts four major extensions by modified step, proof scope, and practical limits:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Extension / Algorithmic Link Modified)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Extension</th>
@@ -1181,7 +1192,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 \text{s.t.}\;\tilde{\mathbf C}_{\mathrm c,u}^H\vec h_u=\vec g_{\mathrm c}.
 \end{aligned}$$</p>
 <p>The table below maps five core array and multi-view optimization problems directly onto this DASF template:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Problem Class / Centralized Objective)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Problem Class</th>
@@ -1238,14 +1249,14 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Sections 13.2–13.12 suppressed bin $k$ and frame $\ell$ to focus on spatial subspaces. Real continuous audio runs inside a Weighted Overlap-Add (WOLA) framework (STFT windowing and COLA perfect reconstruction are derived in <a href="00_math-foundations.html#sec-0-2-4">Chapter 0, §0.2.4</a>): window frames, take $N$-point FFTs, filter per bin, invert, window, and overlap-add at hop $H$.</p>
 <p>Finite framing introduces window normalization, causal hop latency, cross-frame weight smoothing, and boundary transients, so single-bin algebraic losslessness does not guarantee zero sample-wise error at frame boundaries.</p>
 <p>Even more importantly, in streaming recursive-covariance engines, sample arrival, parameter solving, and network-wide activation under clock drift or packet drops operate on <strong>three distinct clock timelines</strong> that must not be collapsed into one iteration index.</p>
-<p><img alt="Figure 112: Three-clock timeline of local WOLA framing, broadcast update activation, SRO drift, and packet-loss fallback" src="../figures_en/fig112_distributed_three_clocks.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig112_distributed_three_clocks.png"><img alt="Figure 112: Three-clock timeline of local WOLA framing, broadcast update activation, SRO drift, and packet-loss fallback" src="../figures_en/fig112_distributed_three_clocks.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 112 and the table below trace how the three timelines interact:</p>
 <ul>
 <li><strong>Clock 1 (Local WOLA frame grid)</strong>: Advances fixed analysis–synthesis frames ($\ell$ through $\ell+7$), with vertical dashed lines marking every hard FFT and overlap-add deadline.</li>
 <li><strong>Clock 2 (Broadcast update &amp; activation)</strong>: A coefficient update arriving at $t_{\mathrm{upd}}$ waits until the next frame boundary $t_{\mathrm{apply}} / \ell_{\mathrm{eff}}$ before activating to prevent intra-frame glitches; the active span starting at $t_{\mathrm{apply}} / \ell_{\mathrm{eff}}$ anchors the "Cached recv weights $\vec h_u$" box that drives subsequent collaborative synthesis.</li>
 <li><strong>Clock 3 (Remote SRO &amp; packet loss)</strong>: Remote clock drift accumulates $\Delta t = \varepsilon t$ across frames $0$–$3$, shifting remote boundaries relative to the local grid; when wireless dropouts open a gap, the node triggers non-blocking local-MWF fallback, and once connectivity returns, recovery frames $6$ and $7$ are re-aligned cleanly onto local frames $\ell+6$ and $\ell+7$ via Sample Rate Conversion (SRC) before resuming coherent fusion.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Frame Timeline Stage / Remote Broadcast Channel &amp; Clock 3 State)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Frame Timeline Stage</th>
@@ -1280,7 +1291,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <p>Instant 3 exposes a pervasive online pitfall: even under completely stationary talkers and noise, doubling a remote broadcast gain quadruples that stream's variance and doubles its cross-spectra with local microphones.</p>
 <p>Old and new covariances are both valid positive-definite matrices in their own bases, yet blending them directly via an exponential forgetting factor feeds the solver mixed-coordinate statistics—producing finite weights with zero warnings while inflating physical error.</p>
 <p>Whenever old and new local inputs $\vec y$ and $\vec y'$ are related by a <strong>known invertible linear transformation</strong> $\vec y' = \mathbf C\vec y$ (such as gain rescaling or full-rank basis rotation) while reference target $d' = d$ stays fixed, let $\mathbf R = \mathbb{E}[\vec y\vec y^H]$, $\vec p = \mathbb{E}[\vec y d^*]$, and local receiving weight be $\vec h$. By linearity of expectation, statistics and weights transform into the new coordinate frame via:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-20" class="equation-anchor">$$\begin{aligned}
 \vec y'&=\mathbf C\vec y,\qquad d'=d,\\
 \mathbf R'&=\mathbf C\mathbf R\mathbf C^H,\\
 \vec p'&=\mathbf C\vec p,\\
@@ -1302,7 +1313,7 @@ z_u&=\vec f_u^H\vec x_u,\\
 <span id="sec-49" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3888e3de9b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9b785d2ad9">Declare the Transmitted Signal Representation First</h3>
 <p>Before quoting bandwidth savings, state exact payload bitrates. At $f_s = 16\,\mathrm{kHz}$ mono, 16-bit integer PCM (PCM16) carries $16000 \times 16 = 256000\,\mathrm{bit/s}$ ($32\,\mathrm{kB/s}$), while <code>float32</code> doubles to $512000\,\mathrm{bit/s}$ ($64\,\mathrm{kB/s}$), before adding packet headers, checksums, encryption, or retransmissions.</p>
 <p>What if a node transmits WOLA <strong>one-sided complex spectra</strong> instead of reconstructing time-domain audio? An $N$-point real FFT has $\lfloor N/2 \rfloor + 1$ non-negative bins (DC $k = 0$ through Nyquist $k = N/2$ for even $N$). At hop $H$ ($f_s / H$ frames/s), $Q$ streams, and <code>complex64</code> ($64$ bits total per complex bin), net spectral bitrate is:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-21" class="equation-anchor">$$\begin{aligned}
 B_{\mathrm{spec}}
 &=\frac{f_s}{H}(\lfloor N/2\rfloor+1)Q\times 64
 \quad\text{bit/s}.
@@ -1315,18 +1326,18 @@ B_{\mathrm{spec}}
 <p>When comparing convergence schedules, do not plot outer update rounds alone: one sequential event executes $1$ node solve, whereas one simultaneous event executes $U$ solves. Align horizontal axes by <strong>cumulative node matrix solves</strong> (<a href="#e13-10">E13-10</a>; Fig. 66).</p>
 <span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1cbaf1e53e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f17b2a9539">Global Residuals Must Audit Currently Active Effective Weights</h3>
 <p>Checking an active node's local residual $\tilde{\mathbf R}_u\vec h_u - \tilde{\vec r}_u$ right after solving always returns zero, even when the remote broadcast points in the wrong direction (§13.8). Proper offline diagnostics substitute live effective weight $\vec w_{u,\mathrm{eff}} = \mathbf T_u\vec h_u$ into the centralized normal equations to measure <strong>global relative residual</strong> $\epsilon_u$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-22" class="equation-anchor">$$\begin{aligned}
 \vec\rho_u&=\mathbf R_{xx}\vec w_{u,\mathrm{eff}}-\vec r_{xd_u},\\
 \epsilon_u&=\frac{\|\vec\rho_u\|_2}{\|\vec r_{xd_u}\|_2}.
 \end{aligned}\tag{13-22}$$</p>
 <p>For $\vec r_{xd_u} \ne \vec 0$, $\epsilon_u$ is scale-invariant (evaluated with max-entry scaling against underflow, falling back to covariance-normalized absolute residual if $\vec r_{xd_u} = \vec 0$). After any broadcast switch, recombine non-updating peers' cached receiving coefficients against the <strong>newest broadcasts</strong> before evaluating Eq. (13-22).</p>
-<p><img alt="Figure 66: Cumulative node matrix-solve budget and live update trajectories" src="../figures_en/fig66_distributed_updates.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig66_distributed_updates.png"><img alt="Figure 66: Cumulative node matrix-solve budget and live update trajectories" src="../figures_en/fig66_distributed_updates.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 66 tracks Sequential, Simultaneous ($\alpha = 1$), and half-step Relaxed ($\alpha = 0.5$) DANSE on §13.8's correlated-noise benchmark ($d_1 = s, d_2 = 2s$; initialized at $[1, 1/2]^\top, [2, -1/2]^\top$) versus <strong>cumulative node matrix solves</strong> (including the $2$ initial local solves):</p>
 <ul>
 <li><strong>Panel (a) Worst-node live NMSE</strong>: Solid blue (Sequential) starts at $0.190$ at Solve 3 and spikes to $\approx 0.438$ at Solve 4 (matched by red dashed Simultaneous after Round 1), illustrating §13.9's stale-receiving-weight mismatch before Sequential reaches the centralized floor $8/69 \approx 0.116$ in $16$ solves versus $28$ for Simultaneous and $78$ for $\alpha = 0.5$ Relaxed.</li>
 <li><strong>Panel (b) Global relative residual (log scale)</strong>: Tracks $\max_u \epsilon_u$ from Eq. (13-22) down to $10^{-8}$. This is an offline oracle diagnostic using known $\mathbf R_{xx}$ (online devices track step or output deltas instead, and relative speed varies with initialization and noise).</li>
 </ul>
-<span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b345641c53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6af0cfe91" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-35c5b6cc4d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-da5ae5d202" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-143d21c707" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-96d55da66d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b8b4c7f65b" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-15" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-15">13.15 Audio, Sampling Rate Offset, and Packet Loss: Honest Scoring on Finite Recordings</h2>
+<span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-623a0e4b02" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b345641c53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6af0cfe91" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-35c5b6cc4d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-da5ae5d202" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-143d21c707" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-96d55da66d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b8b4c7f65b" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-15" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-15">13.15 Audio, Sampling Rate Offset, and Packet Loss: Honest Scoring on Finite Recordings</h2>
 <span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-320ff7d3af" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-87bec6abd7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-4a1895565f">SRO Compensation Alters Observation Statistics Rather Than Labels Alone</h3>
 <p>Deploying cross-device waveform collaboration starts with hardware clock skew and wireless packet drops (definitions and buffering architectures appear in <a href="10_engineering-practice.html#sec-10-2-1">Chapter 10, §10.2.1</a>). Following Eq. (10-5)'s sign convention, let reference rate be $f_s$ and remote rate be $f_d = f_s(1 + \varepsilon)$, where relative Sampling Rate Offset (SRO) $\varepsilon = (f_d - f_s)/f_s$ is typically stated in $\mathrm{ppm}$.</p>
 <p>Over wired boardroom or broadcast LANs, <strong>AES67 / IEEE 1588 Precision Time Protocol version 2 (PTP / PTPv2)</strong> interfaces suppress long-term SRO only when a hardware sample-clock servo locks each ADC to the Grandmaster; PTP timestamps alone do not prove sampling lock. At $48\,\mathrm{kHz}$, $\pm 1\,\mu\mathrm{s}$ worst-case opposing skew produces a static $1.728^\circ$ offset at $2.4\,\mathrm{kHz}$ ($\lt  0.001\,\mathrm{dB}$ coherent-sum loss).</p>
@@ -1344,7 +1355,7 @@ B_{\mathrm{spec}}
 <p>Because $\mu_n$ varies with $n$, attenuation varies over both frequency and time. Here the $2900/3500\,\mathrm{Hz}$ noise carriers are attenuated more strongly than the $700/1300\,\mathrm{Hz}$ target, altering post-SRC $\mathbf R_{nn}$, so $0.136$ and $0.154$ belong to different input statistics.</p>
 <p>Contiguous packet-drop gaps likewise require deterministic fallback policies such as zero-filling under unchanged weights versus switching explicitly to local 2-mic MWF. Dropping $5 \times 10\,\mathrm{ms}$ packets ($800$ samples over $[16000, 16800)$) drives in-gap zero-fill NMSE to $461/676 \approx 0.682$, whereas explicit local-MWF fallback holds $4/9 \approx 0.444$; full-window averages ($0.169$ vs. $0.162$) dilute this $50\,\mathrm{ms}$ collapse across $1.8\,\mathrm{s}$ of clean audio.</p>
 <p>At the protocol layer (<a href="https://www.rfc-editor.org/rfc/rfc3550">RFC 3550 §§5.1, 6.4.1</a>), separate sender media timestamps, arrival times, and fusion hard deadlines so late packets never rewrite already-committed DMA audio. Similarly, single-channel VoIP time-warping (such as WebRTC NetEQ) and Bluetooth LC3 or neural Packet-Loss Concealment (PLC) alter phase trajectories and destroy cross-node coherence, so coherent beamformers should run on clock-aligned streams with explicit missing-packet masks.</p>
-<p><img alt="Figure 67: Finite-recording clock compensation and packet-drop recovery benchmarks" src="../figures_en/fig67_distributed_transport.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig67_distributed_transport.png"><img alt="Figure 67: Finite-recording clock compensation and packet-drop recovery benchmarks" src="../figures_en/fig67_distributed_transport.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 67 summarizes SRO compensation and $5$-packet ($800$-sample) dropout recovery on the $16\,\mathrm{kHz}$ synthetic benchmark (<a href="#e13-11">E13-11</a>; <a href="#e13-12">E13-12</a>):</p>
 <ul>
 <li><strong>Panel (a) SRO ($100\,\mathrm{ppm}$) and known-rate linear SRC</strong>: Synchronous compressed NMSE is $0.154$; uncompensated $+100\,\mathrm{ppm}$ drift swells target distortion (orange) to $0.351$; known-rate linear SRC restores alignment and attenuates high-frequency noise (hatched blue) to $0.136$ under the post-SRC noise covariance. Under uncompensated $+100\,\mathrm{ppm}$ drift, non-integer carrier cycles also introduce a normalized signed target–noise cross-term below $3 \times 10^{-5}$ (roughly $-2.3 \times 10^{-5}$ relative to reference power $P$).</li>
@@ -1352,9 +1363,9 @@ B_{\mathrm{spec}}
 </ul>
 <span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7d2b30c94f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d8ffd1bee7">Blind SRO Estimation, Node Geometry Self-Localization, and Wireless Physical-Layer Selection</h3>
 <p>When hardware lock is absent, consumer wireless networks must <strong>estimate $\varepsilon$ blindly</strong> from asynchronous audio. Let initial offset be $\tau_0$ and constant offset be $\varepsilon = (f_{s,2} - f_{s,1}) / f_{s,1}$ ($f_s = f_{s,1}$, so $\varepsilon > 0$ means Node 2 samples faster).</p>
-<p>For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$ and Node 2 captures $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$ ($|\varepsilon| \ll 1$). In the STFT domain at hop $H$, frame $\ell$ satisfies $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.</p>
+<p>For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$ and Node 2 captures $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$ ($|\varepsilon| \ll 1$). In the STFT domain at hop $H$, after coarse alignment and with negligible phase change from within-frame drift, frame $\ell$ approximately satisfies $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.</p>
 <p>Under the book's cross-PSD convention $\hat\Gamma_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$ (consistent with Eq. (13-2)), phase advances by $+2\pi f_k \varepsilon H / f_s$ per frame. Forming the $L$-frame conjugate product $P_k[\ell] = \hat\Gamma_{12}[k, \ell + L]\,\hat\Gamma_{12}^*[k, \ell]$ cancels static acoustic phase and $\tau_0$, isolating a linear phase ramp in $f_k$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-23" class="equation-anchor">$$\begin{aligned}
 \hat\Gamma_{12}[k,\ell]
 &=\hat{\mathbb{E}}\big[X_1[k,\ell]\,X_2^*[k,\ell]\big],\\
 \Delta\phi_k
@@ -1364,9 +1375,9 @@ P_k[\ell]
 \propto\exp\!\left(+\mathrm{j}2\pi f_k\frac{\varepsilon L H}{f_s}\right).
 \end{aligned}\tag{13-23}$$</p>
 <p>Implementing Eq. (13-23) requires two checks. First, <strong>conjugation sign</strong>: under $\hat\Gamma_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$, $\varepsilon > 0$ gives positive slope (at $f_s = 16\,\mathrm{kHz}, \varepsilon = +100\,\mathrm{ppm}, f_k = 2\,\mathrm{kHz}, H = 128, L = 10$, $\arg P_k \approx +0.1005\,\mathrm{rad}$); reversing conjugation without negating $\hat\varepsilon$ doubles drift when fed to an SRC.</p>
-<p>Second, <strong>phase-unwrapping limit</strong>: keeping $L$-frame rotation inside $(-\pi, \pi)$ up to $f_{\max}$ (typically $f_s / 2$) requires $|\varepsilon| L H f_{\max} / f_s \lt  1/2$ (e.g., $L H \lt  10^4$ samples for $|\varepsilon| = 100\,\mathrm{ppm}$ and $f_{\max} = f_s / 2$).</p>
+<p>Second, <strong>no-wrap condition for individual bin phases</strong>: keeping $L$-frame rotation inside $(-\pi, \pi)$ up to $f_{\max}$ (typically $f_s / 2$) requires $|\varepsilon| L H f_{\max} / f_s \lt  1/2$ (e.g., $L H \lt  10^4$ samples for $|\varepsilon| = 100\,\mathrm{ppm}$ and $f_{\max} = f_s / 2$). Coherent peak search can tolerate wrapping in individual bins, as <a href="#e13-21">E13-21</a> shows.</p>
 <p>Major blind SRO families and meeting benchmarks built around Eq. (13-23) compare as follows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Method / Benchmark / Core Mechanism or Task Scope)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method / Benchmark</th>
@@ -1422,7 +1433,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <p>At frame $\ell = 20$, $\delta(20) = 0.512$ triggers $m_{20} = +1$ (skipping $1$ sample forward) and flips the residual to $\Delta_{20} = -0.488$, turning the phase factor to $-0.122\pi \approx -0.383\,\mathrm{rad}$ ($-21.96^\circ$) to pull the overshoot smoothly back.</p>
 <p>The frame-start approximation requires $|\varepsilon|N\ll1$. At $N=512$ and $\varepsilon=100\,\mathrm{ppm}$, the omitted drift at the last sample ($r=511$) is $0.0511$ samples. Use samplewise resampling when the within-frame drift exceeds the phase-error budget. The signal must also be bandlimited below Nyquist. For $x[n]=(-1)^n$, taking the real part of the rotated Nyquist coefficient scales its amplitude by $\cos(\pi\Delta_\ell)$. At $|\Delta_\ell|=0.5$ it disappears because $\cos(\pi/2)=0$.</p>
 <p>Systems requiring cross-node localization or DASF-LCMV nulls also perform <strong>node geometry self-localization</strong> via multi-source TDOA Multidimensional Scaling (MDS) or isotropic diffuse coherence $\operatorname{Re}\{\Gamma_{uv}(f)\} \approx \operatorname{sinc}(2f d_{uv}/c)$. Wireless physical layers differ sharply in jitter, sync, and loss:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Transport PHY / Protocol / Typical Payload &amp; Coding)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Transport PHY / Protocol</th>
@@ -1456,10 +1467,10 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 </tr>
 <tr>
 <td><strong>Wired Ethernet AES67 / PTPv2</strong></td>
-<td>Gigabit-LAN uncompressed $48\,\mathrm{kHz}$ PCM24 multichannel streams</td>
-<td>Deterministic sub-ms to few-ms switched forwarding latency</td>
-<td>Hardware PTPv2 grandmaster phase lock ($\lt  1\,\mu\mathrm{s}$, zero long-term SRO)</td>
-<td>Negligible packet loss; industrial benchmark transport foundation for ceiling conference arrays, broadcast studios, and fixed distributed installations</td>
+<td>A $48\,\mathrm{kHz}$ PCM24 channel uses $1.152\,\mathrm{Mbit/s}$ of audio payload before protocol overhead</td>
+<td>Forwarding and receiver buffering depend on the switches and network load</td>
+<td>PTPv2 supplies the time reference. Test the actual ADC sampling-clock lock and residual time offset</td>
+<td>Measure late packets and drops against the playout deadline</td>
 </tr>
 </tbody>
 </table></div>
@@ -1473,8 +1484,8 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 \qquad
 \hat b=\operatorname{median}_i(d_i-\hat{\varepsilon}n_i).$$</p>
 <p>Intercept $\hat b$ absorbs startup and propagation offsets, and linear interpolation samples the remote buffer at $m(n) = n + \hat b + \hat{\varepsilon}n$. Missing blocks, weak peaks, or residuals above $2$ samples drop the old fit and mute the remote branch until $4$ valid blocks arrive within $\pm 500\,\mathrm{ppm}$ (plus a $130$-sample read buffer).</p>
-<p>Marking blocks $12$–$14$ missing forces re-estimation across blocks $15$–$18$, releasing the first aligned output after block $19$ plus buffer ($2.568\,\mathrm{s}$ after the gap). Tracking reduces center-lag residual RMS sharply across both synthetic benchmarks and the $200\,\mathrm{ms}$-room single-speaker LibriWASN excerpt:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<p>Marking blocks $12$–$14$ missing forces re-estimation across blocks $15$–$18$. The first aligned output follows block $19$ plus the read buffer, $2.568\,\mathrm{s}$ after the gap. The table compares fixed-delay and block-updated residuals for synthetic data and a single-speaker LibriWASN200 excerpt spanning $25$ blocks of $8192$ samples. The room reverberation time was $T_{60}\approx200\,\mathrm{ms}$ (<a href="https://ris.uni-paderborn.de/download/48270/48483/SchTgbHaeb2023Final.pdf#page=1">dataset paper, §2</a>).</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Input and reference clock / Median applied rate estimate (ppm))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input and reference clock</th>
@@ -1512,7 +1523,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 </table></div>
 <p>On the synthetic pairs, waveform NMSE against clean truth drops from $1.883$ to $0.0105$ ($+100\,\mathrm{ppm}$) and from $1.824$ to $0.0108$ ($-75\,\mathrm{ppm}$). Because a moving talker also induces a gradual lag slope, two audio channels alone cannot separate motion from crystal drift.</p>
 <p>On the same three-phone excerpt, open-source <code>paderwasn</code> <code>DynamicWACD</code> plus <code>compensate_sro</code> (estimating over the first $16$ blocks $\approx 8.19\,\mathrm{s}$ after the default $40$-pair $\approx 6.02\,\mathrm{s}$ warmup, and measuring post-SRC slope over blocks $16$–$23$) shows consistent drift removal:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Input and reference clock / DWACD estimate (ppm))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input and reference clock</th>
@@ -1552,7 +1563,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f78297cb89" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6dca7a76e5">Quantization Error Bounds for PCM16 Remote Transport</h3>
 <p>Quantizing floating-point broadcasts to 16-bit PCM ($\Delta = 1/32768$) over wireless links obeys deterministic bounds across two architectures.</p>
 <p><strong>Architecture 1 (per-microphone quantization)</strong>: Quantizing each raw remote channel ($|e_m[n]| \le \Delta / 2$) before multiplying locally by remote block $\vec w_r$ obeys the triangle-inequality peak and mean-square bounds:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-24" class="equation-anchor">$$\begin{aligned}
 |e_{\mathrm{link}}[n]|&\le\frac{\Delta}{2}\sum_{m}|w_{r,m}|,\\
 \frac{1}{|\mathcal I|}\sum_{n\in\mathcal I}|e_{\mathrm{link}}[n]|^2
 &\le\left(\frac{\Delta}{2}\sum_{m}|w_{r,m}|\right)^2.
@@ -1560,7 +1571,7 @@ x_q^{(\mathrm{slip})}[r+\Delta_\ell]
 <p>For §13.7's remote block $\vec w_r = [4, -1]^\top / 13$, per-mic quantization gives peak bound $(\Delta / 2)(5/13) = 5\Delta / 26$.</p>
 <p><strong>Architecture 2 (local scalar broadcast then quantization)</strong>: Computing $z_2 = 2x_3 - \frac{1}{2}x_4$ in double precision first, quantizing once, and multiplying locally by $g_{12} = 2/13$ tightens the fused peak error bound to $(2/13)(\Delta / 2) = \Delta / 13 \approx 2.348 \times 10^{-6}$; reading back <code>remote_scalar_white.wav</code> measures $2.347 \times 10^{-6}$, strictly inside the bound (<a href="#e13-13">E13-13</a>).</p>
 <p>When auditing transport and alignment from 16-bit integer WAVs reloaded from disk (scaled by $32768$), reference $D[n]$ and fused output $Y[n]$ undergo independent rounding, so we evaluate measured normalized mean-square error over the exact integer-cycle interior window $\mathcal I = [1600, 30400)$ ($28800$ samples, $1.8\,\mathrm{s}$) without post-hoc gain or delay fitting:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-25" class="equation-anchor">$$\begin{aligned}
 E_{\mathrm{PCM}}&=\sum_{n\in\mathcal I}(Y[n]-D[n])^2,\\
 P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 \mathrm{NMSE}_{\mathrm{PCM}}&=E_{\mathrm{PCM}}/P_{\mathrm{ref}}.
@@ -1572,9 +1583,9 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 <p>Transport quantization, clock drift &amp; packet drops: <a href="../site/distributed_audio/remote_scalar_white.wav">Remote Scalar</a><audio class="audio-sample" controls preload="none" aria-label="Remote Scalar" src="../site/distributed_audio/remote_scalar_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/transport_pcm16_white.wav">PCM16-Link Fused</a><audio class="audio-sample" controls preload="none" aria-label="PCM16-Link Fused" src="../site/distributed_audio/transport_pcm16_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/clock_misaligned_white.wav">Clock Misaligned</a><audio class="audio-sample" controls preload="none" aria-label="Clock Misaligned" src="../site/distributed_audio/clock_misaligned_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/clock_linear_corrected_white.wav">Linear SRC Corrected</a><audio class="audio-sample" controls preload="none" aria-label="Linear SRC Corrected" src="../site/distributed_audio/clock_linear_corrected_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/packet_zerofill_white.wav">Packet Zero-Fill</a><audio class="audio-sample" controls preload="none" aria-label="Packet Zero-Fill" src="../site/distributed_audio/packet_zerofill_white.wav">Use the WAV link above to download.</audio> | <a href="../site/distributed_audio/packet_local_fallback_white.wav">Packet Local Fallback</a><audio class="audio-sample" controls preload="none" aria-label="Packet Local Fallback" src="../site/distributed_audio/packet_local_fallback_white.wav">Use the WAV link above to download.</audio>.</p>
 <p>Full synthesis recipes, three-tier error breakdowns, three-phone LibriWASN recordings, upstream DWACD slices, DUST packet traces, and UDP replay commands are archived in the <a href="research/03_industrial_deployment.html">Industrial Deployment Manual</a>, <a href="research/05_exercises_and_audio.html">Exercises &amp; Audio Manual</a>, and <a href="research/06_frontier_and_verification.html">Frontier &amp; Verification Manual</a>.</p>
 </blockquote>
-<span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae60fe614c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2277f09c0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-990fd59df5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9493aad880" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a123bcf090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b7dac779da" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c8f4d1ccc4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b01a879a4a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-db8a2119c9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ada0f6befb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-275e8f69e6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f09bd925b" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fb9fa91dc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a558204011" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6159884015" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d99ad75e5b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f67d6decb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f2c5e4265b" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-16">13.16 Twenty-One Exercises: From Compression Directions to End-to-End System Verification</h2>
+<span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae60fe614c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2277f09c0" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-990fd59df5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9493aad880" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a123bcf090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b7dac779da" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c8f4d1ccc4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b01a879a4a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-db8a2119c9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ada0f6befb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-275e8f69e6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f09bd925b" class="anchor-alias" aria-hidden="true"></span><span id="sec-15-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fb9fa91dc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a558204011" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6159884015" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d99ad75e5b" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0f67d6decb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f2c5e4265b" class="anchor-alias" aria-hidden="true"></span><span id="e15-01" class="anchor-alias" aria-hidden="true"></span><span id="e15-02" class="anchor-alias" aria-hidden="true"></span><span id="e15-03" class="anchor-alias" aria-hidden="true"></span><span id="e15-04" class="anchor-alias" aria-hidden="true"></span><span id="e15-05" class="anchor-alias" aria-hidden="true"></span><span id="e15-06" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-16">13.16 Twenty-One Exercises: From Compression Directions to End-to-End System Verification</h2>
 <p>The twenty-one exercises below are organized in place into two tiers (unless noted otherwise, $d = s$ and $\phi_s = 1$, every effective weight is verified through Eq. (13-3), and <code>chapter13_exercises.run_experiments()</code> reproduces all 21 IDs):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Tier / Exercise Range)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1646,7 +1657,7 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 <p><strong>Solution.</strong> Each node has $L_u = 2 + 3 = 5$, occupying $5^2 \times 16 = 400$ bytes/node and $1600$ bytes network-wide, versus $8^2 \times 16 = 1024$ bytes for one centralized $8 \times 8$ matrix (multiply by $2$ for both covariances and by $F$ bins). Per-device memory drops while aggregate memory rises due to replicated broadcasts.</p>
 <p>For compute, one simultaneous round triggers $U$ solves while one sequential event triggers $1$ solve (plus initial local solves), so always compare cumulative linear-system solves.</p>
 <p><span id="e15-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e13-11"></a></p>
-<span id="sec-68" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-270f9db859" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2ab25b15a4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-067a79a0ca" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ce0e0d840a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5bb605a126">E13-11: Known SRO and Linear-Interpolation SRC Comparison</h3>
+<span id="sec-68" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a0ae7367ac" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-270f9db859" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2ab25b15a4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-067a79a0ca" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ce0e0d840a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5bb605a126">E13-11: Known SRO and Linear-Interpolation SRC Comparison</h3>
 <p><strong>Problem.</strong> Compare synchronous remote broadcast, $+100\,\mathrm{ppm}$ drift, and known-rate linear-interpolation SRC. State the interpolation coordinate direction and why post-SRC NMSE can drop below synchronous $2/13$.</p>
 <p><strong>Solution.</strong> At remote rate $f_d = 16001.6\,\mathrm{Hz}$, remote sample $m$ sits at $m / f_d$; reconstructing local instant $n / 16000$ interpolates at $m = 1.0001 n$, requiring $32004$ remote samples for $32000$ outputs (matching stateful $257$-sample chunking sample for sample).</p>
 <p>Steady float NMSE drops from $0.351$ (misaligned) to $0.136$ after linear SRC—below synchronous $2/13 \approx 0.154$. Two-point linear interpolation has squared gain $1 - 4\mu_n(1 - \mu_n)\sin^2(\Omega_{\mathrm{d}}/2)$, attenuating $2900/3500\,\mathrm{Hz}$ noise more than the target and altering post-SRC $\mathbf R_{nn}$ rather than violating Wiener optimality.</p>
@@ -1701,7 +1712,7 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 <p><strong>Problem.</strong> Two single-mic nodes observe $x_1 = s + n_1, x_2 = s + n_2$ ($d = s$; zero-mean uncorrelated unit-variance $s, n_1, n_2$). Old input is $\vec y = [x_1, x_2]^\top$; after Node 2 doubles broadcast gain, new input becomes $\vec y' = [x_1, 2x_2]^\top$. Hand-calculate: (1) old and new covariances, cross-correlations, and optimal weights; (2) mixed weight and true MSE when averaging old and new statistics $50/50$ untransformed; (3) lossless reuse via §13.13 Eq. (13-20) vs. an irreversible subspace switch.</p>
 <p><strong>Solution.</strong> Applying §13.13 Eq. (13-20) ($\vec y' = \mathbf C\vec y, \mathbf R' = \mathbf C\mathbf R\mathbf C^H, \vec p' = \mathbf C\vec p, \vec h' = \mathbf C^{-H}\vec h$) with $\mathbf C = \operatorname{diag}(1, 2)$ in four steps:</p>
 <p><strong>Step 1: Exact benchmarks in old and new coordinates.</strong></p>
-<p>$$\begin{aligned}
+<p id="eq-13-26" class="equation-anchor">$$\begin{aligned}
 \mathbf R_0&=\begin{bmatrix}2 & 1\\1 & 2\end{bmatrix},\qquad
 \vec p_0=[1,\;1]^\top,\\
 \mathbf R_1&=\mathbf C\mathbf R_0\mathbf C^H
@@ -1710,7 +1721,7 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 \end{aligned}\tag{13-26}$$</p>
 <p>Old optimum is $\vec h_{\mathrm{old}}^\star = [1/3, 1/3]^\top$; new optimum solves $2h'_1 + 2h'_2 = 1, 2h'_1 + 8h'_2 = 2$ to give $\vec h_{\mathrm{new}}^\star = [1/3, 1/6]^\top = \mathbf C^{-H}\vec h_{\mathrm{old}}^\star$, mapping back to identical physical weight $[1/3, 1/3]^\top$ on $[x_1, x_2]^\top$.</p>
 <p><strong>Step 2: Unconverted $50/50$ statistical mixing.</strong> Averaging $(\mathbf R_0, \vec p_0)$ and $(\mathbf R_1, \vec p_1)$ directly gives $\vec h_{\mathrm{mix}} = [u, v]^\top$:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-27" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{\mathrm{mix}}&=\frac{\mathbf R_0+\mathbf R_1}{2}
 =\begin{bmatrix}2 & 3/2\\3/2 & 5\end{bmatrix},\\
 \vec p_{\mathrm{mix}}&=\frac{\vec p_0+\vec p_1}{2}
@@ -1720,7 +1731,7 @@ P_{\mathrm{ref}}&=\sum_{n\in\mathcal I}D[n]^2,\\
 \end{aligned}\tag{13-27}$$</p>
 <p>Eliminating $u$ yields $(31/8)v = 3/4 \Rightarrow v = 6/31, u = 11/31$. Although $\mathbf R_{\mathrm{mix}} \succ 0$ ($\det = 31/4 > 0$) triggers no solver warning, applying $[11/31, 6/31]^\top$ to $[x_1, 2x_2]^\top$ skews the physical weight to $[11/31, 12/31]^\top$.</p>
 <p><strong>Step 3: Exact physical MSE penalty.</strong> On $[x_1, x_2]^\top$ ($H = w_1 + w_2$):</p>
-<p>$$\begin{aligned}
+<p id="eq-13-28" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{correct}}&=\left(\frac{2}{3}-1\right)^2+\frac{2}{9}
 =\frac{1}{9}+\frac{2}{9}=\frac{1}{3},\\
 H_{\mathrm{mix}}&=\frac{11+12}{31}=\frac{23}{31},\\
@@ -1734,26 +1745,28 @@ J_{\mathrm{mix}}&=(H_{\mathrm{mix}}-1)^2+\frac{11^2+12^2}{31^2}\\
 <p>By contrast, switching from $\vec y = [x_1, x_2]^\top$ to $\vec y' = [x_1, x_3]^\top$ maps $[0, 0, 1]^\top$ from $\vec y = \vec 0$ to $\vec y' = [0, 1]^\top \ne \vec 0$, which no $2 \times 2$ matrix $\mathbf C$ can represent; fresh frames are required (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-18</code>).</p>
 <p><a id="e13-19"></a></p>
 <span id="sec-76" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-60abc8d82d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1979c49802" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-77723688f3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-947c82a00c">E13-19: AES67/PTPv2 Sub-Microsecond Sync Budget Versus Software SRO-DANSE</h3>
-<p><strong>Problem.</strong> On a $f_s = 48\,\mathrm{kHz}$ two-node system at $f = 2.4\,\mathrm{kHz}$: (1) under wired AES67 / IEEE 1588 PTPv2 ($|\tau_u| \le \tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s}$), compute $T_s$, worst-case opposing phase $\phi_{\max}$, power loss of $\hat s = \frac{1}{2}(1 + e^{-\mathrm{j}\phi_{\max}})s$, and static phase MSE; (2) under wireless $\varepsilon = 100\,\mathrm{ppm}$ SRO, compute slip rate, $1$-sample slip period, phase rate, first $180^\circ$ null time $t_{\mathrm{null}}$, and per-hop steps at $N = 1024, H = 512$.</p>
+<p><strong>Problem.</strong> Consider a two-node system with $f_s = 48\,\mathrm{kHz}$ at an analysis frequency of $f = 2.4\,\mathrm{kHz}$.</p>
+<p>(1) In the wired AES67 / IEEE 1588 PTPv2 system, assume the ADC sample clocks at both nodes are locked to the same master clock ($\varepsilon = 0$). Each node has a fixed offset bounded by $|\tau_u| \le \tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s}$. Compute the sampling period $T_s$, the worst-case opposing phase offset $\phi_{\max}$, and the power loss and normalized complex waveform error power of the equal-weight sum $\hat s = \frac{1}{2}(1 + e^{-\mathrm{j}\phi_{\max}})s$ relative to node 1.</p>
+<p>(2) The wireless nodes have free-running clocks with relative SRO $\varepsilon = 100\,\mathrm{ppm}$. Assume equal target amplitudes and phases at the start. Compute the slip rate, $1$-sample slip period, phase rate, first $180^\circ$ null time $t_{\mathrm{null}}$ of the equal-weight sum, and per-hop steps at $N = 1024, H = 512$.</p>
 <p><strong>Solution.</strong> Two-step budget calculation:</p>
 <p><strong>Step 1: AES67 / PTPv2 static hardware-locked budget.</strong> $T_s = 1 / 48000\,\mathrm{s} = 125 / 6\,\mu\mathrm{s} \approx 20.833\,\mu\mathrm{s}$. Single-node $\tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s} = 0.048\,T_s$ shifts $2.4\,\mathrm{kHz}$ by $0.864^\circ$ ($0.0048\pi\,\mathrm{rad}$).</p>
 <p>Worst-case opposing skew $|\Delta\tau_{12}| = 2\,\mu\mathrm{s} = 0.096\,T_s$ with $H = (1 + e^{-\mathrm{j}\phi_{\max}})/2$ gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-29" class="equation-anchor">$$\begin{aligned}
 \phi_{\max}&=4\pi f\tau_{\mathrm{PTP}}
 =0.0096\pi\,\mathrm{rad}\approx 1.728^\circ,\\
 |H|^2&=\cos^2(\phi_{\max}/2)\approx 0.99977262,\\
 |H-1|^2&=\sin^2(\phi_{\max}/2)\approx 2.2738\times 10^{-4}.
 \end{aligned}\tag{13-29}$$</p>
-<p>Power attenuation $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$ ($\lt  0.001\,\mathrm{dB}$) and static phase MSE ($-36.43\,\mathrm{dB}$) remain permanently bounded because $\varepsilon = 0$.</p>
+<p>Power attenuation is $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$. The normalized complex waveform error power relative to node 1 is $|H-1|^2$, or $10\log_{10}|H-1|^2\approx -36.43\,\mathrm{dB}$. Both values are constant under the assumed equal clock rates and fixed offsets.</p>
 <p><strong>Step 2: Free-running $100\,\mathrm{ppm}$ drift.</strong> At $\varepsilon = 10^{-4}$, slip rate is $f_s\varepsilon = 4.8\,\text{samples/s}$ ($1$ sample every $t_{\mathrm{slip}} = 5/24\,\mathrm{s} \approx 0.208\,\mathrm{s}$), rotating $2.4\,\mathrm{kHz}$ phase at $86.4^\circ/\mathrm{s}$. Under WOLA ($N = 1024, H = 512$):</p>
-<p>$$\begin{aligned}
+<p id="eq-13-30" class="equation-anchor">$$\begin{aligned}
 t_{\mathrm{null}}&=\frac{1}{2f\varepsilon}
 =\frac{25}{12}\,\mathrm{s}\approx 2.083333\,\mathrm{s},\\
 \Delta m_{\mathrm{hop}}&=H\varepsilon=0.0512,\\
 \Delta\phi_{\mathrm{hop}}&=360^\circ f(H/f_s)\varepsilon\\
 &=0.9216^\circ.
 \end{aligned}\tag{13-30}$$</p>
-<p>Uncompensated $100\,\mathrm{ppm}$ nulls $2.4\,\mathrm{kHz}$ in $2.08\,\mathrm{s}$, whereas software SRO-DANSE applies $0.9216^\circ$/hop phase rotation plus an integer slip every $\approx 19.53$ frames (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19</code>).</p>
+<p>Uncompensated $100\,\mathrm{ppm}$ nulls $2.4\,\mathrm{kHz}$ in $2.08\,\mathrm{s}$. With the integer-slip and fractional compensation scheme in §13.15, the uncompensated phase advances by $0.9216^\circ$ per hop. The read pointer slips by one sample every $19.53$ frames on average, and the per-bin phase compensates the remaining fractional offset (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19</code>).</p>
 <p><a id="e13-20"></a></p>
 <span id="sec-77" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1f2fb8b5ba" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8f5d54d722" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45389cc58a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c699dc4bde">E13-20: Unified DASF Subspaces: When Distributed MWF, MVDR, GEVD, and LCMV Align Versus Diverge</h3>
 <p><strong>Problem.</strong> On §13.8's 4-mic correlated-noise model ($\vec a = [1, 1/2, 2, -1/2]^\top, \phi_s = 1, \mathbf R_{nn}^{-1}\vec a = [25, 4, 11, -24]^\top / 8, q = 61/8$), verify via §13.12's DASF framework:</p>
@@ -1761,7 +1774,7 @@ t_{\mathrm{null}}&=\frac{1}{2f\varepsilon}
 <p><strong>Solution.</strong> Three-stage hand calculation:</p>
 <p><strong>Stage 1: Shared 1D broadcast under rank-one single source.</strong> Let $\vec v_0 = [25, 4, 11, -24]^\top = 8\mathbf R_{nn}^{-1}\vec a$: centralized MWF is $\vec v_0 / 69$ (MSE $8/69$), MVDR is $\vec v_0 / 61$ (noise $8/61 \approx 0.131$), and principal GEVD is $\vec v_0 / (2\sqrt{122})$ ($\lambda_{\max} = 69/8$). Under $z_2 = 11x_3 - 24x_4$ ($\tilde{\vec a}_1 = [1, 1/2, 34]^\top$), local MWF $[25, 4, 1]^\top/69$, MVDR $[25, 4, 1]^\top/61$, and GEVD all lift via $\mathbf T_1$ with zero error.</p>
 <p><strong>Stage 2: Dual-constraint LCMV subspace shift.</strong> Solving $\mathbf R_{nn}\vec u_b = \vec b$ gives $\mathbf R_{nn}^{-1}\vec b = [-5, 8, 9, 4]^\top / 8$. Gram matrix $\mathbf M = \mathbf C^\top\mathbf R_{nn}^{-1}\mathbf C$ has $M_{11} = 61/8, M_{12} = 15/8, M_{22} = 17/8$ ($\det(8\mathbf M) = 812 = 4\times 203$), giving $\vec\mu = \mathbf M^{-1}\vec f = \frac{2}{203}[17, -15]^\top$ and centralized optimum:</p>
-<p>$$\begin{aligned}
+<p id="eq-13-31" class="equation-anchor">$$\begin{aligned}
 \vec w_{\mathrm{LCMV}}^\star
 &=\frac{1}{203}[125,\;-13,\;13,\;-117]^\top,\\
 P_{n,\mathrm{LCMV}}^\star
@@ -1769,7 +1782,7 @@ P_{n,\mathrm{LCMV}}^\star
 \end{aligned}\tag{13-31}$$</p>
 <p>Checking $\vec a^\top\vec w_{\mathrm{LCMV}}^\star = 1$ and $\vec b^\top\vec w_{\mathrm{LCMV}}^\star = 0$ shows remote block $\frac{13}{203}[1, -9]^\top \nparallel [11, -24]^\top$.</p>
 <p>Under stale $z_2 = 11x_3 - 24x_4$, $\tilde{\mathbf C}_1$ has columns $[1, 1/2, 34]^\top$ and $[0, 1, 11]^\top$ with $\tilde{\mathbf R}_{nn,1}$ entries $R_{11} = R_{22} = 1, R_{13} = -17, R_{33} = 697$. Eliminating $h_2 = -11h_3$ and $h_1 = 1 - \frac{57}{2}h_3$ reduces noise to $1 - 91h_3 + \frac{10397}{4}h_3^2$, minimized at $h_3^\star = 182/10397$ ($\vec h_{\mathrm{stale}} = [5210, -2002, 182]^\top / 10397$):</p>
-<p>$$\begin{aligned}
+<p id="eq-13-32" class="equation-anchor">$$\begin{aligned}
 P_{n,\mathrm{stale}}
 &=1-\frac{91^2}{10397}
 =\frac{2116}{10397}\approx 0.203520,\\
@@ -1784,18 +1797,21 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 <p><strong>Problem.</strong> Following §13.15 Eq. (13-23) ($\hat\Gamma_{12}[k,\ell] = \hat{\mathbb{E}}[X_1[k,\ell]\,X_2^*[k,\ell]]$), set $f_s = 16\,\mathrm{kHz}, N = 512, H = 256$ ($16\,\mathrm{ms}$), $\varepsilon = +100\,\mathrm{ppm} = 10^{-4}$, and static TDOA $\tau_0 = 1.75$ samples. Using two segments of length $L_w = 100$ frames separated by $B = 200$ frames ($3.2\,\mathrm{s}$) across $k \in [16, 128]$ ($500$–$4000\,\mathrm{Hz}$), form $P[k] = \bar\Gamma_{12}^{(2)}[k]\big(\bar\Gamma_{12}^{(1)}[k]\big)^*$:</p>
 <p>(1) Compute cumulative drift $\Delta n_{\mathrm{true}}$, slope $\alpha_{\mathrm{true}}$, endpoint phases, and intra-frame drift $|\varepsilon| N$, explaining why coherent peak search avoids $2\pi$ wrapping at $k = 128$; (2) with coherent active speech ($P_s = 100, P_n = 1$) and uncorrelated silence or local bursts (seed <code>13021</code>, $20$ trials), compare <strong>jointly active gated two-window estimation</strong> against <strong>ungated averaging</strong> across symmetric/asymmetric silence and local bursts.</p>
 <p><strong>Solution.</strong> Verify in three steps:</p>
-<p><strong>Step 1: Closed-form drift, phase slope, and unambiguous range.</strong> Over $B = 200$ frames ($B H = 51200$ samples $= 3.2\,\mathrm{s}$):</p>
+<p><strong>Step 1: Closed-form drift, phase slope, and search range.</strong> Over $B = 200$ frames ($B H = 51200$ samples $= 3.2\,\mathrm{s}$):</p>
 <p>$$\begin{aligned}
 \Delta n_{\mathrm{true}} &= \varepsilon B H = 10^{-4}\times 200\times 256 = 5.12\ \text{samples},\\
 \alpha_{\mathrm{true}} &= \frac{2\pi}{N}\Delta n_{\mathrm{true}} = \frac{2\pi}{512}\times 5.12 = 0.02\pi \approx 0.062832\ \mathrm{rad/bin}.
 \end{aligned}$$</p>
 <p>Endpoint phases $\phi(16) = 0.32\pi \approx 1.005\,\mathrm{rad}$ and $\phi(128) = 2.56\pi \approx 8.042\,\mathrm{rad}$ cross $\pi$, while adjacent bins step by $0.02\pi \ll \pi$. Because Eq. (13-23) cancels static $\tau_0$ in $P[k]$, coherent peak search maximizes:</p>
 <p>$$\widehat{\Delta n} = \arg\max_{\tau}\operatorname{Re}\!\left\{\sum_{k=16}^{128} P[k]\,e^{-\mathrm{j}\frac{2\pi k}{N}\tau}\right\}, \qquad \hat\varepsilon = \frac{\widehat{\Delta n}}{B H}.$$</p>
-<p>Coarse scan plus golden-section search stays unambiguous up to $|\Delta n| \lt  N/2 = 256$ samples without phase unwrapping, and $|\varepsilon| N = 0.0512 \ll 1$ satisfies §13.15's WOLA bound.</p>
+<p>The integer frequency bins make the objective repeat every $N=512$ samples. With adjacent bins and the ideal phase ramp above, $[-256,256)$ selects one period. The code scans $[-15,15]$ samples and refines the peak with golden-section search. The useful range also depends on within-window coherence and which bins retain signal.</p>
+<p>For a window of $L_w$ equally weighted coherent frames, averaging retains the fraction $|A_k|$ of the cross-spectrum magnitude, where $A_k=L_w^{-1}\sum_{j=0}^{L_w-1}e^{\mathrm{j}2\pi k\varepsilon Hj/N}$. The first nonzero-drift cancellation occurs at $L_w H|\varepsilon|=N/k$. At $4\ \mathrm{kHz}$, the first null occurs at $|\Delta n|=8$ samples between the two windows ($156.25\ \mathrm{ppm}$). Other bins can still contribute. At $100\ \mathrm{ppm}$ the bin retains about $45\%$ of its magnitude in each window.</p>
+<p>Check drift within a single STFT frame separately. At $100\ \mathrm{ppm}$, $|\varepsilon|N=0.0512$ samples, which can be checked against the phase-error budget in §13.15. At $256$ samples of drift between windows, it reaches $2.56$ samples per frame and invalidates the WOLA approximation that holds the shift fixed within each frame.</p>
 <p><strong>Step 2: Symmetric vs. asymmetric silence and centroid bias.</strong> Under symmetric $60\%$ speech + $40\%$ quiet silence (first $60$ frames active in both segments), jointly active gated two-window estimation recovers $+100.062\,\mathrm{ppm}$ ($20$-trial RMSE $0.265\,\mathrm{ppm}$); flipping conjugation to $\hat{\mathbb{E}}[X_1^* X_2]$ negates the estimate to $-100.062\,\mathrm{ppm}$.</p>
-<p>When silence breaks symmetry—Segment 1 active on frames $0$–$59$ (centroid $29.5$) and Segment 2 on $240$–$299$ (centroid $269.5$)—true speech separation stretches to $240$ frames instead of $B = 200$. Jointly active gated estimation pairs the $20$ frames exactly $B = 200$ apart to stay at $+99.905\,\mathrm{ppm}$ ($20$-trial RMSE $0.129\,\mathrm{ppm}$), whereas ungated averaging divides $240$ frames of drift by $200$ for $+20\%$ bias ($+120.077\,\mathrm{ppm}$, RMSE $19.955\,\mathrm{ppm}$).</p>
+<p>When silence breaks symmetry—Segment 1 active on frames $0$–$59$ (centroid $29.5$) and Segment 2 on $240$–$299$ (centroid $269.5$)—true speech separation stretches to $240$ frames instead of $B = 200$. Jointly active gated estimation pairs the $20$ frames exactly $B = 200$ apart to stay at $+99.905\,\mathrm{ppm}$ ($20$-trial RMSE $0.129\,\mathrm{ppm}$), whereas ungated averaging divides the drift over $240$ frames by the nominal $B=200$, producing about $+20\%$ bias in this case ($+120.077\,\mathrm{ppm}$, RMSE $19.955\,\mathrm{ppm}$).</p>
+<p>When gating each window independently, compute the weighted active-frame centroids on the reference sampling timeline and use their separation to convert drift to SRO. For contiguous, equally weighted active frames, the phase in this model follows the centroid below the averaging kernel's first null. With asymmetric weights, the centroid is an approximation when the phase changes little across the window.</p>
 <p><strong>Step 3: Cross-PSD SNR collapse under uncorrelated local bursts.</strong> High-variance local noise during pauses swamps ungated averaging and collapses mean Magnitude-Squared Coherence (MSC) across all four regimes:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Regime () / Strategy)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Regime ($\varepsilon = +100\,\mathrm{ppm}$)</th>
@@ -1847,10 +1863,10 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 </tbody>
 </table></div>
 <p>Under both burst regimes, ungated cross-PSD SNR plunges by $\approx 26\,\mathrm{dB}$, mean MSC collapses to $0.012$–$0.027$, and $20$-trial RMSE jumps to $207.7$–$223.2\,\mathrm{ppm}$. Jointly active gated two-window estimation keeps single-trial error under $0.35\,\mathrm{ppm}$ and $20$-trial RMSE within $0.13$–$0.27\,\mathrm{ppm}$ across all four regimes (verify via <code>.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-21</code>).</p>
-<span id="sec-79" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-17">13.17 Primary References and Further Reading</h2>
+<span id="sec-79" class="anchor-alias" aria-hidden="true"></span><span id="sec-82" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-13-17">13.17 Primary References and Further Reading</h2>
 <p>The following references and technical specifications underpin this chapter's distributed compressed-subspace theory, topology-independent extensions, sampling-rate-offset compensation, and streaming implementation boundaries:</p>
 <ul>
-<li>Bertrand, A. &amp; Moonen, M., <em>Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating</em> (<em>IEEE Transactions on Signal Processing</em> 58(10), 5277–5291, 2010; <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Technical Report 09-65</a>) and <em>Part II: Simultaneous and Asynchronous Node Updating</em> (<em>IEEE Transactions on Signal Processing</em> 58(10), 5292–5306, 2010; <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Technical Report 09-178</a>): establish sequential DANSE, basis-aligned relaxed simultaneous/asynchronous $rS$-DANSE$^+$, and exact second-order convergence theorems in fully connected networks.</li>
+<li>Bertrand, A. &amp; Moonen, M., <em>Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating</em> (<em>IEEE Transactions on Signal Processing</em> 58(10), 5277–5291, 2010; <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Technical Report 09-65</a>) and <em>Part II: Simultaneous and Asynchronous Node Updating</em> (<em>IEEE Transactions on Signal Processing</em> 58(10), 5292–5306, 2010; <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Technical Report 09-178</a>). Part I derives sequential updates. Part II presents simultaneous $rS$-DANSE$^+$ and asynchronous $rA$-DANSE$^+$ with basis alignment. <a href="#sec-13-10">§13.10</a> explains the per-iteration solvability required for the former and gives a sparse-update counterexample for the latter with global step sizes.</li>
 <li>Bertrand, A. et al., IWAENC 2010 (<a href="https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf">author PDF</a>): §§II-C and III detail online WOLA framing ($\sqrt{\text{Hann}}$ overlap), exponential covariance updates, and frequency-domain SDW-MWF implementation details.</li>
 <li>Szurley, J., Bertrand, A., &amp; Moonen, M., <em>Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks</em>, <em>IEEE Transactions on Signal and Information Processing over Networks</em> 3(1), 130–144, 2017 (<a href="https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf">Technical Report 15-87</a>): introduces TI-DANSE via tree-based in-network summation and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ with convergence proofs.</li>
 <li>Serizel, R., Moonen, M., Van Dijk, B., &amp; Wouters, J. (2014) and Hassani, A., Bertrand, A., &amp; Moonen, M., <em>GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks</em>, 2016 (<a href="https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf">author manuscript</a>): derive noise-whitened GEVD low-rank target covariance reconstruction and sequential GEVD-DANSE convergence analysis.</li>
@@ -1868,5 +1884,213 @@ P_{n,\mathrm{stale}}-P_{n,\mathrm{LCMV}}^\star
 </blockquote><div class="pn"><span><a href="12_acoustic-imaging.html">← Previous Chapter</a></span><span><a href="14_spatial-wearable-arrays.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["clock-recovery-recordings","clock-recovery-recordings"],["e13-01","e13-01"],["e13-02","e13-02"],["e13-03","e13-03"],["e13-04","e13-04"],["e13-05","e13-05"],["e13-06","e13-06"],["e13-07","e13-07"],["e13-08","e13-08"],["e13-09","e13-09"],["e13-10","e13-10"],["e13-11","e13-11"],["e13-12","e13-12"],["e13-13","e13-13"],["e13-14","e13-14"],["e13-15","e13-15"],["e13-16","e13-16"],["e13-17","e13-17"],["e13-18","e13-18"],["e13-19","e13-19"],["e13-20","e13-20"],["e13-21","e13-21"],["eq-13-1","eq-13-1"],["eq-13-10","eq-13-10"],["eq-13-11","eq-13-11"],["eq-13-12","eq-13-12"],["eq-13-13","eq-13-13"],["eq-13-14","eq-13-14"],["eq-13-15","eq-13-15"],["eq-13-16","eq-13-16"],["eq-13-17","eq-13-17"],["eq-13-18","eq-13-18"],["eq-13-19","eq-13-19"],["eq-13-2","eq-13-2"],["eq-13-20","eq-13-20"],["eq-13-21","eq-13-21"],["eq-13-22","eq-13-22"],["eq-13-23","eq-13-23"],["eq-13-24","eq-13-24"],["eq-13-25","eq-13-25"],["eq-13-26","eq-13-26"],["eq-13-27","eq-13-27"],["eq-13-28","eq-13-28"],["eq-13-29","eq-13-29"],["eq-13-3","eq-13-3"],["eq-13-30","eq-13-30"],["eq-13-31","eq-13-31"],["eq-13-32","eq-13-32"],["eq-13-4","eq-13-4"],["eq-13-5","eq-13-5"],["eq-13-6","eq-13-6"],["eq-13-7","eq-13-7"],["eq-13-8","eq-13-8"],["eq-13-9","eq-13-9"],["sec-13-1","sec-13-1"],["sec-13-10","sec-13-10"],["sec-13-11","sec-13-11"],["sec-13-12","sec-13-12"],["sec-13-13","sec-13-13"],["sec-13-14","sec-13-14"],["sec-13-15","sec-13-15"],["sec-13-16","sec-13-16"],["sec-13-17","sec-13-17"],["sec-13-2","sec-13-2"],["sec-13-3","sec-13-3"],["sec-13-4","sec-13-4"],["sec-13-5","sec-13-5"],["sec-13-6","sec-13-6"],["sec-13-7","sec-13-7"],["sec-13-8","sec-13-8"],["sec-13-9","sec-13-9"],["sec-u-016fd7e9db","sec-u-6136ceaff8"],["sec-u-046f36f540","sec-u-1fa7d3692b"],["sec-u-06bf18fe6c","sec-u-16913f1e5b"],["sec-u-0a497f497b","sec-u-783f86d92f"],["sec-u-0c12c0e742","sec-u-dd70b69ef3"],["sec-u-0ee8fb3be5","sec-u-0c4a79c42a"],["sec-u-16f8763129","sec-u-c4927d5b7e"],["sec-u-1c27a6f391","sec-u-d3d14e7a97"],["sec-u-291ee67b05","sec-u-88dc8b011b"],["sec-u-2af1be99cb","sec-u-d141bfeb3b"],["sec-u-3788d6a7b6","sec-u-11d086e33e"],["sec-u-3caf917af6","sec-u-dcf48b0643"],["sec-u-45bfda4f11","sec-u-826f17e30f"],["sec-u-498cef2ddb","sec-u-16ab690f45"],["sec-u-4a1895565f","sec-u-87bec6abd7"],["sec-u-54026bb142","sec-u-d07c497049"],["sec-u-5442814286","sec-u-ee42fea78d"],["sec-u-59ada50761","sec-u-dafaec3692"],["sec-u-5bb605a126","sec-u-ce0e0d840a"],["sec-u-5ef04cce8e","sec-u-0595fda27a"],["sec-u-629a2558cc","sec-u-eb290022db"],["sec-u-6820a7782d","sec-u-d1363d3ac6"],["sec-u-6dca7a76e5","sec-u-f78297cb89"],["sec-u-6eb50e1f71","sec-u-ea55a6c7fc"],["sec-u-7de7445d38","sec-u-5600ae9460"],["sec-u-805f05fab9","sec-u-462f257cca"],["sec-u-85a673abdc","sec-u-232577b03e"],["sec-u-8ac3a04856","sec-u-01d67224fd"],["sec-u-90709411f3","sec-u-bb6beac295"],["sec-u-947c82a00c","sec-u-77723688f3"],["sec-u-9586a35bc3","sec-u-3631413245"],["sec-u-98936dc1e1","sec-u-bd727c439b"],["sec-u-9b785d2ad9","sec-u-3888e3de9b"],["sec-u-9d4cfd2ba6","sec-u-c344423309"],["sec-u-9de9132d53","sec-u-7b11ea0af8"],["sec-u-9fd318bd06","sec-u-75575e4f83"],["sec-u-a008024252","sec-u-1339e48bd7"],["sec-u-a19a1aed1f","sec-u-459047cd8c"],["sec-u-a4b8963cb6","sec-u-18078c5ddf"],["sec-u-aee0967662","sec-u-296c10ba07"],["sec-u-b843ce88c3","sec-u-243b80151f"],["sec-u-c06e454f04","sec-u-97a3c2617d"],["sec-u-c4ffc58860","sec-u-745773ac58"],["sec-u-c699dc4bde","sec-u-45389cc58a"],["sec-u-cad58a5eb2","sec-u-ff435a667b"],["sec-u-cddbfb527d","sec-u-7af8af3cc0"],["sec-u-ce92d53417","sec-u-0edc390d98"],["sec-u-d788a59e39","sec-u-52d90c84e3"],["sec-u-d8ffd1bee7","sec-u-7d2b30c94f"],["sec-u-e17a130350","sec-u-63cbc678eb"],["sec-u-e1c36cb19a","sec-u-a140fa5661"],["sec-u-e371ad9438","sec-u-a69f72f365"],["sec-u-e7c4ad50a3","sec-u-abd016302e"],["sec-u-e90d52ce75","sec-u-7ec15b4413"],["sec-u-ed6ce9ad17","sec-u-85716ef645"],["sec-u-eebb68cb7e","sec-u-0fdd37155e"],["sec-u-f0a5664717","sec-u-14a12325b7"],["sec-u-f0b26d839b","sec-u-e712089bd9"],["sec-u-f0c926c715","sec-u-641c7c2c6a"],["sec-u-f17b2a9539","sec-u-1cbaf1e53e"],["sec-u-f3a3f13c44","sec-u-a7484a25be"],["sec-u-feca4ecf5f","sec-u-a1013a1f18"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

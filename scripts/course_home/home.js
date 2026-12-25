@@ -1,9 +1,24 @@
 (() => {
-  for (const peer of document.querySelectorAll("a[data-lang-peer]")) {
-    if (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-      peer.href = peer.dataset.langPeer;
+  const peer = document.querySelector(".course-lang");
+  if (peer && !peer.dataset.langPeer) {
+    const peerURL = new URL(peer.href, location.href);
+    const overviewAnchors = new Set(["main-content", "demo-listening", "audio-assets"]);
+    function keepCoursePosition() {
+      let anchor = location.hash.slice(1);
+      try {
+        anchor = decodeURIComponent(anchor);
+      } catch {
+        // A literal percent sign is also valid in an element ID.
+      }
+      const section = document.getElementById(anchor);
+      const sharedSection = section && (section.closest(".course") || overviewAnchors.has(anchor));
+      peerURL.hash = sharedSection ? encodeURIComponent(anchor) : "";
+      peer.href = peerURL.href;
     }
+    keepCoursePosition();
+    window.addEventListener("hashchange", keepCoursePosition);
   }
+
   const scene = document.querySelector(".course-demo");
   const switches = scene.querySelector(".course-switch");
   const arrival = scene.querySelector(".course-arrival");
@@ -11,9 +26,9 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const replay = scene.querySelector("[data-course-replay]");
   const modeNotes = {
-    mvdr: "当前模式：MVDR 锁住 −35° 目标 A（0 dB 无失真），同时在 +30° 干扰 B 方向刻出空间零陷。",
-    left: "当前模式：延迟求和（DSB）补齐 A 的到达时差（M1→M4），四路同相平均，白噪声增益 6.02 dB。",
-    right: "当前模式：改向对准 +30° 声源 B（到达次序反转为 M4→M3→M2→M1），B 同相增强而 A 错位削弱。",
+    mvdr: "当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。",
+    left: "延迟求和补齐 A 的到达时差（M1→M4），再将四路平均。输出仍含有一部分 B。白噪声增益为 6.02 dB。",
+    right: "延迟求和改为对准 +30° 的 B（M4→M3→M2→M1）。A 在各路仍有时差，衰减多少取决于频率。",
   };
   switches.hidden = false;
 
@@ -67,42 +82,83 @@
 
   const jumps = document.querySelector(".course-audio-jumps");
   const seekStatus = jumps.querySelector(".course-seek-status");
-  const pending = new Set();
-  let seekSeconds;
+  const seekTimeLimit = 10000;
+  const timedOutTracks = new WeakSet();
+  let activeSeek;
 
-  function seekWhenReady(clip) {
-    if (!pending.has(clip)) return;
-    const target = Number(seekSeconds);
-    const ranges = clip.seekable;
-    for (let i = 0; i < ranges.length; i += 1) {
-      if (ranges.start(i) <= target && target < ranges.end(i)) {
-        clip.currentTime = target;
-        pending.delete(clip);
-        if (pending.size === 0) seekStatus.textContent = `已同步定位到 ${seekSeconds} 秒，可点击播放任一路对比。`;
-        return;
-      }
+  function settleTrack(seek, clip, reached) {
+    if (seek !== activeSeek || !seek.pending.delete(clip)) return;
+    if (reached) seek.reached.add(clip);
+    if (seek.pending.size) return;
+
+    clearTimeout(seek.timer);
+    activeSeek = undefined;
+    const matched = [...seek.reached].filter(track => !track.error).length;
+    if (matched === clips.length) {
+      seekStatus.textContent = `已同步定位到 ${seek.label} 秒。点击任一路的播放按钮即可试听。`;
+    } else if (matched > 0) {
+      const unanswered = clips.filter(track => !seek.reached.has(track) || track.error);
+      const names = unanswered.map(track =>
+        document.getElementById(track.getAttribute("aria-labelledby")).textContent
+      );
+      seekStatus.textContent = `${names.join("、")}未能跳到 ${seek.label} 秒。可试听已定位的录音，或再次点跳转重试。`;
+    } else {
+      seekStatus.textContent = `无法跳到 ${seek.label} 秒。再次点跳转可重试，也可使用播放器手动定位。`;
     }
   }
 
+  function seekWhenReady(clip) {
+    const seek = activeSeek;
+    if (!seek?.pending.has(clip) || clip.error || clip.seeking) return false;
+    const ranges = clip.seekable;
+    for (let i = 0; i < ranges.length; i += 1) {
+      if (ranges.start(i) <= seek.seconds && seek.seconds <= ranges.end(i)) {
+        if (Math.abs(clip.currentTime - seek.seconds) < 0.01) {
+          settleTrack(seek, clip, true);
+        } else {
+          clip.currentTime = seek.seconds;
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   for (const clip of clips) {
-    for (const event of ["loadedmetadata", "progress", "canplay", "canplaythrough"]) {
+    for (const event of ["loadedmetadata", "progress", "canplay", "canplaythrough", "seeked"]) {
       clip.addEventListener(event, () => seekWhenReady(clip));
     }
+    clip.addEventListener("error", () => {
+      if (activeSeek && clip.error) settleTrack(activeSeek, clip, false);
+    });
   }
 
   jumps.hidden = false;
   for (const button of jumps.querySelectorAll("[data-course-seek]")) {
     button.addEventListener("click", () => {
-      seekSeconds = button.dataset.courseSeek;
-      seekStatus.textContent = `准备跳到 ${seekSeconds} 秒…`;
-      for (const clip of clips) pending.add(clip);
+      if (activeSeek) clearTimeout(activeSeek.timer);
+      const label = button.dataset.courseSeek;
+      const seek = {label, seconds: Number(label), pending: new Set(clips), reached: new Set()};
+      activeSeek = seek;
+      seek.timer = setTimeout(() => {
+        if (seek !== activeSeek) return;
+        for (const clip of seek.pending) {
+          timedOutTracks.add(clip);
+          settleTrack(seek, clip, false);
+        }
+      }, seekTimeLimit);
+      seekStatus.textContent = `准备跳到 ${label} 秒…`;
       for (const clip of clips) {
         clip.pause();
-        if (clip.readyState === 0 && clip.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+        const timedOut = timedOutTracks.delete(clip);
+        if (seekWhenReady(clip)) continue;
+        // A stalled range request can leave seeking true with no MediaError.
+        // Restart only a still-unavailable track after an explicit retry.
+        if (timedOut || ((clip.error || clip.readyState === 0) &&
+            clip.networkState !== HTMLMediaElement.NETWORK_LOADING)) {
           clip.preload = "auto";
           clip.load();
         }
-        seekWhenReady(clip);
       }
     });
   }

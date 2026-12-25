@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import {readFileSync, writeFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 
@@ -7,6 +8,12 @@ const model = html.match(/<script id="lab-model">([\s\S]*?)<\/script>/)?.[1];
 if (!model) throw new Error("Embedded lab model not found");
 const Lab = runInNewContext(model + "\nLab;");
 const check = process.argv.includes("--check");
+if (check) {
+  const samples = [-1.5, -1, 0, 0.99999, 1, 1.5];
+  const pcm = new DataView(Lab.wav(samples).buffer);
+  assert.deepEqual(samples.map((_, n) => pcm.getInt16(44 + 2*n, true)),
+    [-32768, -32768, 0, 32767, 32767, 32767]);
+}
 function exportAsset(name, bytes) {
   const dest = file(name);
   if (check) {

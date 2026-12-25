@@ -18,7 +18,7 @@
 
 进入页面后，顺着下面两步边听边看采样点对齐动画，就能先摸清阵列处理的物理脉络：
 
-1. **听出方向选择**：先听单支麦 `M1` 的原始拾音，再依次切换“对准左边 A”与“对准右边 B”。左边是持续的 `1000 / 3000 Hz` 乐音，右边是成对的 `3000 / 5000 Hz` 敲击音；仅仅补齐到达时间差再取平均，对侧高频干扰就会压低到单麦功率的 `0.01%` 以下。
+1. **听出方向选择**：先听单支麦 `M1` 的原始拾音，再依次切换“对准左边 A”与“对准右边 B”。左边是持续的 `1000 / 3000 Hz` 乐音，右边是成对的 `3000 / 5000 Hz` 敲击音。对准 A 时，补齐到达时间差再取平均，实验中 B 的敲击音保留不到单麦功率的 `0.01%`。
 2. **发现低频物理边界**：保持对准左边 A 不动，勾选“把右边 B 换成 `250 Hz` 低音”。麦克风位置和补偿时差一点没变，但右边低音又大声漏了出来，仍残留约 `82.1%` 的单麦功率。因为 `250 Hz` 波长太长，四麦总时差还不到五分之一个周期——这正是[第 5 章](05_beamforming.md)引入超指向与自适应波束的物理起点。
 
 把仓库拉到本地后，只需认清下面 5 个核心目录，就能顺畅定位正文、代码与插图：
@@ -31,18 +31,27 @@
 | `figures/` 与 `figures_en/` | 全书编号插图的中英文高清 PNG | 单独查看大图细节或复核曲线坐标 |
 | `scripts/` 与 `tests/` | 文本检查、站点与 PDF 构建脚本、回归测试 | 核验环境状态或检查自改代码是否破坏契约 |
 
-接下来花 5 分钟配好本地 Python 环境。全书教学代码采用透明的纯 NumPy 写法，根目录 `requirements.txt` 只有 6 个轻量依赖（如 `numpy`、`matplotlib` 与文档工具），无需 GPU 或深度学习框架，普通笔记本 CPU 即可秒级跑完全部练习。
+接下来配置本地 Python 环境。入门实验和教学基线的数值计算使用 NumPy，在普通 CPU 上即可运行。根目录的 `requirements.txt` 固定了 NumPy、Matplotlib 和文档工具的版本。复现上游实现时，按对应实验的说明另建环境。
 
-在仓库根目录打开终端，确认所用解释器为 Python 3.12 或更高版本，再运行下面 4 条命令建好独立虚拟环境并完成首次自检：
+在 macOS 或 Linux 上，从仓库根目录先运行 `python3 --version`。如低于 3.12，下面第一条命令改用已安装的新版解释器，例如 `python3.13 -m venv .venv`。接着完成依赖安装和入门自检。
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install --upgrade pip
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 ```
 
-如果使用 Windows PowerShell，将第一行改为 `python -m venv .venv`，并将后续的 `.venv/bin/pip` 与 `.venv/bin/python` 换成 `.venv\Scripts\pip` 与 `.venv\Scripts\python`。最后一条命令成功后，终端会以退出码 `0` 输出包含 `schema_version` 与 `exercises` 的结构化 JSON，核验第 0 章全部 16 道基础数学题，且不改动仓库内任何文件。
+在 Windows PowerShell 中执行这四条命令。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
+```
+
+最后一条命令成功时会打印包含 `schema_version` 与 `exercises` 的 JSON，并以退出码 `0` 结束。它运行第 0 章的 16 道基础数学题，用于确认本地解释器、NumPy 和教程模块可以配合运行。
 
 首次配置若遇到小报错，直接按下面四行速查排查即可：
 
@@ -51,9 +60,9 @@ python3 -m venv .venv
 | `python3: command not found` | 系统命令名为 `python` 或未加入路径 | 先运行 `python --version` 确认版本不低于 `3.12`，再建环境 |
 | `No module named 'codes'` | 在 `chapters/` 或 `codes/` 子目录内执行了命令 | 用 `cd` 回到包含 `requirements.txt` 的仓库根目录再运行 |
 | 依赖下载缓慢或超时 | 默认源跨境连接较慢 | 为 `pip install` 临时追加 `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
-| 运行后找不到已装包 | 调用了系统全局 `python` 而非虚拟环境 | 始终显式运行 `.venv/bin/python`（Windows 为 `.venv\Scripts\python`） |
+| 运行后找不到已装包 | 调用了系统全局 `python` 而非虚拟环境 | 始终显式运行 `.venv/bin/python`（Windows 为 `.\.venv\Scripts\python.exe`） |
 
-看到 JSON 顺利打印出来，说明本地环境已经完全就绪，可以马上进入第一个阵列实验了。
+第 0 章自检通过后，就可以运行下面的两麦实验。
 
 ---
 
@@ -91,18 +100,21 @@ $$
 
 下面程序依次运行两个经典模块：第一步用**广义互相关相位变换（Generalized Cross-Correlation with Phase Transform，GCC-PHAT）**从含噪双通道里盲估到达时差 $\hat{\tau}_{12}$ 与方向角 $\hat{\theta}$；第二步用**延迟求和波束形成（Delay-and-Sum Beamforming，DSB）**把第 1 麦提前回拨 $-\hat{\tau}_{12}$ 与第 2 麦对齐再取平均，测算输出端 SNR 提升了多少分贝。
 
-将下面代码复制保存为 `first_array_lab.py`，在仓库根目录执行 `.venv/bin/python first_array_lab.py`：
+将下面代码复制保存为 `first_array_lab.py`，在仓库根目录执行 `.venv/bin/python first_array_lab.py`。Windows PowerShell 中用 `.\.venv\Scripts\python.exe first_array_lab.py`。
 
 ```python
 import numpy as np
 
 fs, n, d, c, up = 16000, 32000, 0.04, 343.0, 16
 rng = np.random.default_rng(2026)
-freqs = np.fft.rfftfreq(n, 1.0 / fs)
 
 def delay(x, tau):
-    ph = np.exp(-2j * np.pi * freqs * tau); ph[-1] = 1.0
-    return np.fft.irfft(np.fft.rfft(x) * ph, n)
+    m = len(x)
+    freqs = np.fft.rfftfreq(m, 1.0 / fs)
+    ph = np.exp(-2j * np.pi * freqs * tau)
+    if m % 2 == 0:
+        ph[-1] = ph[-1].real
+    return np.fft.irfft(np.fft.rfft(x) * ph, n=m)
 
 S = np.fft.rfft(rng.standard_normal(n)); S[0] = S[-1] = 0.0
 s = np.fft.irfft(S, n); s /= np.std(s)
@@ -112,8 +124,12 @@ for deg in (0.0, 30.0):
     tau = d * np.sin(np.deg2rad(deg)) / c
     s1, s2 = delay(s, tau), s
     x1, x2 = s1 + v1, s2 + v2
-    G = np.fft.rfft(x1, 2 * n) * np.fft.rfft(x2, 2 * n).conj()
-    cc = np.fft.irfft(G / (np.abs(G) + 1e-12), 2 * n * up)
+    n_fft = 2 * n
+    G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
+    H = G / (np.abs(G) + 1e-12)
+    if up > 1:  # 扩展偶数长度的频谱时，原奈奎斯特频点会成对出现。
+        H[-1] *= 0.5
+    cc = up * np.fft.irfft(H, n_fft * up)
     k = int(np.floor((d / c) * fs * up))
     lags = np.arange(-k, k + 1)
     tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
@@ -136,29 +152,31 @@ theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 d
 theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
 ```
 
-程序只在 $|\tau|\le d/c$ 内的离散时差格点中搜峰，靠近端射时精度受格距限制。两路分量使用同一个补偿变量，便于同时撤掉补偿而保留原定位结果。
+程序只在 $|\tau|\le d/c$ 内的离散时差格点中搜峰。按本例参数，端射对应 $116.62\ \mu\mathrm{s}$，最外侧可用格点是 $113.28\ \mu\mathrm{s}$（约 $76.3^\circ$）。端射附近，格点间的小幅时差变化会放大成角度变化。反正弦只返回前半平面内的角度。比如 $60^\circ$ 与 $120^\circ$ 的正弦相同，单对麦克风的时差无法区分这两个方向。前后镜像的几何原因见[第 3 章 §3.1](03_array-geometry.md#sec-3-1)。
+
+先用符号核对一次结果：$30^\circ$ 时第 2 麦先收到声波，所以 $\hat{\tau}_{12}$ 为正。程序手上已有完整的离线记录，可以把较晚的第 1 麦提前。实时系统可以让较早的第 2 麦多等相同的时间，再把两路相加。非整数采样点的补偿方法见[第 2 章练习 E02-20](02_basics-signal-model.md#e02-20)。
 
 如果你第一次见到 `rfft` 与 `irfft`，对照下面四行就能一眼看清整段代码的分工：
 
 | 代码段 | 做的事情 | 新手读懂要点 |
 |---|---|---|
-| `delay(x, tau)` | 对实信号施加任意分数秒延迟 | 在单边频谱乘以线性相位因子，并把奈奎斯特频点保持为实数 `1.0` |
-| `S / s / v1, v2` | 生成宽带目标与独立白噪声 | 置零直流与奈奎斯特频点使分数延迟无失真；噪幅 `0.5` 对应约 `6 dB` SNR |
-| `G / cc / tau_hat` | FFT GCC-PHAT 估计时差与角度 | 逆 FFT 补零 `up = 16` 倍，把时间网格从 `62.5 us` 加密到 `3.91 us` |
+| `delay(x, tau)` | 在周期延拓的记录上移动波形，时移可以是非整数采样点 | 直流保持原值。偶数长度记录的奈奎斯特频点只有一个，以实值余弦插值，乘以 $\cos(\pi f_s\tau)$ |
+| `S / s / v1, v2` | 生成宽带目标与独立白噪声 | 目标的直流与奈奎斯特频点设为零，噪声标准差 `0.5` 对应约 `6 dB` SNR |
+| `G / H / cc / tau_hat` | FFT GCC-PHAT 估计时差与角度 | 扩展频谱再做逆 FFT，把时差格距由 `62.5 us` 缩为 `3.91 us`。[第 4 章 §4.2](04_doa-estimation.md#sec-4-2)解释端点折半与幅度补偿 |
 | `y_sig / y_noi / gain` | 延迟求和并核对 SNR 增益 | 分开追踪目标分量与噪声分量，避免被整体音量缩放误导 |
 
 对着这两行输出，先收下全书最核心的三点直觉——为什么两支麦克风合起来就更有效？
 
-1. **方向藏在时间差里，相位白化让时差峰更锐利**：互谱 `G` 的相位随频率按 $-2\pi f\tau_{12}$ 线性倾斜。除以幅度 `|G|` 后只保留纯相位，各频点在真实时差处同相叠加出尖峰，既稳稳锁住正前方 `0.00 us`（`0.0 deg`），也在 $6\ \mathrm{dB}$ 噪声里精准找回 `58.59 us`（`30.2 deg`，恰是最接近 `58.31 us` 的格点）。
+1. **方向藏在时间差里，相位白化让时差峰更锐利**：在单路径无噪模型里，互谱 `G` 的相位随频率按 $-2\pi f\tau_{12}$ 变化。在幅值分母加一个很小的常数，可抑制接近零的频点，其余频点的权重接近相等。反变换时它们在真实时差附近同相叠加。本例估出 `0.00 us`（`0.0 deg`）与 `58.59 us`（`30.2 deg`），后者是离 `58.31 us` 最近的时差格点。
 2. **对齐相加保目标、半噪声，两麦理论收益为 $+3.01\ \mathrm{dB}$**：按真实时差补偿时，两路目标完全对齐。用估计时差补偿时，$30^\circ$ 这组保留约 $99.9983\%$ 的目标功率，目标功率相对单麦约变化 $-0.00007\ \mathrm{dB}$；两路独立等方差白噪声相加再除以 $2$，总噪声功率减为原来的一半。本例 $32000$ 点有限长度样本实测 `+2.99 dB` 与 `+3.02 dB`，与 $+3.01\ \mathrm{dB}$ 理论极限仅差 $\pm 0.02\ \mathrm{dB}$ 的统计起伏。
 3. **增益成立依赖“对齐”与“噪声不相关”两个前提**：把下表四种改动分别代入原脚本，观察哪些改变影响了时差估计，哪些改变影响了 SNR。
 
 | 随手改一行代码 | 复跑实测结果 | 背后揭示的物理规律（对应章节） |
 |---|---|---|
-| $30^\circ$ 行把 `correction = -tau_hat` 改为 `correction = 0.0` | 目标功率跌 `-2.69 dB`，SNR 增益降为 `+0.30 dB` | 不对齐直接相加会抵消高频目标（[第 1 章](01_problem-definition.md)） |
-| $0^\circ$ 时把 `v2` 改为与 `v1` 相同 | SNR 增益归零（`+0.00 dB`） | 两麦噪声完全相干时平均无法降噪（[第 5 章](05_beamforming.md)） |
-| 把噪幅 `0.5` 改为 `1.0`（`0 dB` 输入） | 仍估得 `58.59 us`（`30.2 deg`），增益仍为 `+3.02 dB` | 线性 DSB 增益取决于阵元数与相关性，而非输入强弱（[第 1 章](01_problem-definition.md)） |
-| 把麦间距 `d = 0.04` 改为 `0.08` | 真实时差翻倍为 `116.62 us`，估得 `117.19 us` | 增大阵列孔径可放大时差线索，但也需防空间混叠（[第 3 章](03_array-geometry.md)） |
+| $30^\circ$ 行把 `correction = -tau_hat` 改为 `correction = 0.0` | 目标功率跌 `-2.69 dB`，SNR 增益降为 `+0.30 dB` | 直接相加时，部分频率的目标相位相消（[E01-05](01_problem-definition.md#e01-05)） |
+| 在循环前加 `v2 = v1` | $0^\circ$ 增益为 `+0.00 dB`；$30^\circ$ 估为 `25.8 deg`，增益为 `+2.12 dB` | 零时差直接平均保留相同的噪声。斜向目标的估计被相干噪声拉向零时差，对齐时移后仍有部分降噪（[第 5 章 §5.2](05_beamforming.md#sec-5-2)） |
+| 把两路噪声的标准差都从 `0.5` 改为 `1.0`（约 `0 dB` 输入） | 仍估得 `58.59 us`（`30.2 deg`），增益仍为 `+3.02 dB` | 在目标已对齐且各路噪声标准差按同一比例变化时，理论增益由阵元数和噪声相关性确定（[第 1 章 §1.1.6](01_problem-definition.md#sec-1-1-6)） |
+| 把麦间距 `d = 0.04` 改为 `0.08` | 真实时差翻倍为 `116.62 us`，估得 `117.19 us` | 增大麦距可以放大时差线索，也会降低出现空间混叠的频率（[第 3 章 §3.2.3](03_array-geometry.md#sec-3-2-3)） |
 
 ---
 
@@ -184,7 +202,7 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 | 学习路线 | 建议投入 | 精确阅读顺序 | 完成后收获 |
 |---|---|---|---|
 | **周末直觉速通** | 约 6 小时 | 本篇（`00a`）→ [第 0 章关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [第 11 章 §11.1～§11.2](11_selection-guide.md#sec-11-1) | 建立分贝、多麦降噪、双耳线索与产品需求拆解的清晰直觉，不陷入大矩阵推导 |
-| **核心算法工程师主线** | 约 4 周 | [第 0 章](00_math-foundations.md)（严格顺序学完关卡 1A → 1B → 2，无跳跃）→ [第 1～11 章](01_problem-definition.md)（[第 6 章 AEC](06_aec.md) 先读核心主干轨，标 `[★★]` 的进阶节按需读） | 贯通定位、波束、AEC、WPE、分离、追踪、实时硬件预算与系统验收规格 |
+| **核心算法工程师主线** | 约 4 周 | [关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [关卡 1B](00_math-foundations.md#sec-0-2) → [第 2 章](02_basics-signal-model.md)、[第 3 章](03_array-geometry.md) → [关卡 2](00_math-foundations.md#sec-0-3) → [第 4～11 章](04_doa-estimation.md#sec-4-1)。第 6 章先读[核心主干](06_aec.md#sec-6-1)，再按需进入[进阶选读](06_aec.md#sec-6-5-3)。 | 贯通定位、波束、AEC、WPE、分离、追踪、实时硬件预算与系统验收规格 |
 | **前沿研究与全书通读** | 长期精读 | 核心主线 ＋ [附录 C 进阶数学工具箱](18_appendix-advanced-math.md)（关卡 3 按需查阅）＋ [第 12～15 章扩展专题](12_acoustic-imaging.md) ＋ [源码研究手册](../codes/chapters/ch00/research/README.md) | 覆盖声学成像、分布式阵列、空间可穿戴、条件目标提取与第三方开源基线复现 |
 
 无论走哪条路线，保持下面三步轻快节奏会学得最稳：
@@ -199,20 +217,33 @@ theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 d
 
 全书配套 283 段试听音频与 360 道纯 NumPy 练习。关于听音安全与合成样本的定位，只需记住下面这一条统一提示，后续章节不再反复打断你的阅读：
 
-> **适用范围与试听提示**：打开任意配套 `.wav` 文件前请先调低耳机或音箱音量，纯音、扫频和脉冲测试波形听感通常比日常语音更响。每组教学合成音频在组内采用统一的固定导出增益，让衰减与失真变化可以直接听出对比；它们用于单独隔离物理机理，与自然语音录音或工业榜单排名属于不同口径。想对比真实房间声学效果，可先听[全书导读试听总览](00_overview.md#audio-assets)里的 15 麦 LOCATA 房间实录与 16 麦 DEMAND 户外录音。
+> **适用范围与试听提示**：打开任意配套 `.wav` 文件前请先调低耳机或音箱音量，纯音、扫频和脉冲测试波形听感通常比日常语音更响。每组教学合成音频在组内采用统一的固定导出增益，让衰减与失真变化可以直接听出对比；它们用于单独隔离物理机理，与自然语音录音或工业榜单排名属于不同口径。想听室内双人讲话的波束形成效果，可试听 15 麦 LOCATA 房间实录。想听多麦平均对室外环境声的效果，可试听 16 麦 DEMAND 河岸录音。两组入口见[全书导读试听总览](00_overview.md#audio-assets)。
 
-下表把全书最常用的 6 个可运行入口浓缩为一页速查。所有命令都在仓库根目录通过 `.venv/bin/python` 运行（Windows 下改为 `.venv\Scripts\python`），只打印核验结果，不会改动仓库内已发布的音频与图片：
+从仓库根目录复制下面所需的命令。完成第 0 章入门自检后，可以按主题运行基线，或在准备提交时运行跨平台检查。使用 Windows PowerShell 时，把每条命令写成一行，并将 `.venv/bin/python` 换成 `.\.venv\Scripts\python.exe`。
 
-| 模块范围 | 常用运行命令 | 核验内容与用途 |
-|---|---|---|
-| `ch00` 数学基础 | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises` | 复算第 0 章全部 16 道数学基础练习，核对几何、复相量、矩阵与贝叶斯算子 |
-| `ch02–05` 空间基线 | `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines` | 核对 STFT 重建、GCC-PHAT、Bartlett/Capon/MUSIC 与 DSB/MVDR/LCMV/GSC |
-| `ch06–09` 增强与追踪 | `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines` | 核对 AEC 收敛、WPE 去混响、PIT/SI-SDR 与卡尔曼/粒子滤波追踪 |
-| `ch12–15` 扩展专题 | `.venv/bin/python -m codes.chapters.ch12.chapter12_exercises` | 复算声学成像题；将 `ch12` / `chapter12` 换为 `ch13`～`ch15` 运行其余三篇专题 |
-| `style_lint.py` 文本体检 | `.venv/bin/python scripts/style_lint.py` | 只读检查正文的段落长度、括号层级与清晰表达规范 |
-| `unittest` 回归测试 | `.venv/bin/python -m unittest discover -s tests -v` | 批量运行全仓教学算法核、数值边界与发布资产一致性测试 |
+```bash
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m \
+  codes.chapters.ch00.cross_chapter.ch02_05_baselines
+.venv/bin/python -m \
+  codes.chapters.ch00.cross_chapter.ch06_09_baselines
+.venv/bin/python -m codes.chapters.ch12.chapter12_exercises
+.venv/bin/python scripts/style_lint.py
+.venv/bin/python scripts/run_portable_ci.py
+```
 
-第一次运行跨章基线时，对照下面三条就能读懂终端输出的关键指标：
+| 命令顺序 | 模块范围 | 核验内容与用途 |
+|---:|---|---|
+| 1 | `ch00` 数学基础 | 复算第 0 章全部 16 道数学基础练习，核对几何、复相量、矩阵与贝叶斯算子 |
+| 2 | `ch02–05` 空间基线 | 核对 STFT 重建、GCC-PHAT、Bartlett/Capon/MUSIC 与 DSB/MVDR/LCMV/GSC |
+| 3 | `ch06–09` 增强与追踪 | 核对 AEC 收敛、WPE 去混响、PIT/SI-SDR 与卡尔曼/粒子滤波追踪 |
+| 4 | `ch12–15` 扩展专题 | 复算声学成像题；将 `ch12` / `chapter12` 换为 `ch13`～`ch15` 运行其余三篇专题 |
+| 5 | `style_lint.py` 文本体检 | 只读检查正文的段落长度、括号层级与清晰表达规范 |
+| 6 | 跨平台回归 | 运行发布检查、跨章基线和当前环境可执行的单元测试，并列出跳过的测试模块 |
+
+跨平台回归会重新生成用于检查的合订 HTML，并根据本机是否有上游源码缓存、是否满足原生成环境来筛选测试。需要逐项执行完整回归时，参照[脚本说明](../scripts/README.md)准备对应环境。
+
+第一次运行跨章基线时，可以对照下列输出读懂关键指标。
 
 - `GCC-PHAT tau12 (samples): 3.0` 表示第 1 麦比第 2 麦晚到 3 个采样点（在 $16\ \mathrm{kHz}$ 下为 $187.5\ \mu\mathrm{s}$）。
 - `DSB target response` 与 `MVDR target response` 贴近 `1+0j`，说明目标方向无失真约束已经精确满足。

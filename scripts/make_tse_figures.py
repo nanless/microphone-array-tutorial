@@ -281,6 +281,7 @@ def _build_fig86(manifest: dict, sources: dict[str, str], manifest_sha: str) -> 
         "source_sha256": sources,
         "audio_manifest_sha256": manifest_sha,
         "wav_sha256": {name: rec["sha256"] for name, rec in manifest["files"].items()},
+        "exercise_parameters": {"frequency_hz": 3430.0, "small_aperture_regularization": 5e-4},
         "radii_m": radii.tolist(),
         "radial_gain_db": {
             "dsb_d10cm": [float(10.0 * np.log10(max(v, 1e-6))) for v in dsb_rad],
@@ -294,8 +295,8 @@ def _build_fig86(manifest: dict, sources: dict[str, str], manifest_sha: str) -> 
         "limits": manifest["limits"],
     }
 
-    # Unified visual curves at 3200 Hz, reg = 2e-4 matching panels (c)-(d) (tse_audio),
-    # while report retains the CI-pinned E15-03/04/05 (3430 Hz, reg = 5e-4) oracle series.
+    # Plot the audio fixture's parameters, alongside the E15-03/04/05
+    # exercise series retained above for numerical verification.
     bub_10_plot = broadside_distance_bubble_weights(0.10, 0.40, 3200.0, c=343.0, radii_m=radii)
     bub_02_plot = broadside_distance_bubble_weights(0.02, 0.40, 3200.0, c=343.0, reg=2e-4, radii_m=radii)
     dsb_db_plot = [
@@ -326,7 +327,7 @@ def _build_fig86(manifest: dict, sources: dict[str, str], manifest_sha: str) -> 
         color=C_RED,
         arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.1, connectionstyle="arc3,rad=-0.15"),
     )
-    axes[0, 0].set_title(r"(a) 理论扫频 (3200 Hz, $\delta=2\times 10^{-4}$)")
+    axes[0, 0].set_title(r"(a) 径向距离响应 (3200 Hz, $\delta=2\times 10^{-4}$)")
     axes[0, 0].set(
         xlabel="声源径向距离 r / m",
         ylabel="功率增益 / dB",
@@ -348,7 +349,7 @@ def _build_fig86(manifest: dict, sources: dict[str, str], manifest_sha: str) -> 
     axes[0, 1].axhline(-10.0, color="0.55", linestyle=":", linewidth=1.1, zorder=1)
     axes[0, 1].text(15.2, -11.6, "−10 dB 参考线", ha="right", va="top", color="0.35")
     axes[0, 1].set(
-        title="(b) 理论扫频 (3200 Hz)：间距与 WNG 塌缩",
+        title="(b) 阵元间距与 WNG (3200 Hz)",
         xlabel="相邻阵元间距 d / cm",
         ylabel="白噪声增益 WNG / dB",
         xlim=(0.4, 15.6),
@@ -366,6 +367,22 @@ def _build_fig86(manifest: dict, sources: dict[str, str], manifest_sha: str) -> 
         ip = pm["interferer_phasor_real_imag"][0]
         tar_mags.append(float(np.hypot(tp[0], tp[1])))
         int_mags.append(float(np.hypot(ip[0], ip[1])))
+
+    report["plotted_data"] = {
+        "frequency_hz": 3200.0,
+        "interferer_frequency_hz": 2500.0,
+        "small_aperture_regularization": 2e-4,
+        "radial_gain_db": {
+            "dsb_d10cm": dsb_db_plot,
+            "bubble_d10cm": b10_db_plot,
+            "bubble_d2cm_regularized": b02_db_plot,
+        },
+        "wng_db_vs_spacing": wng_curve_plot,
+        "pcm_tone_peak_amplitude": {
+            key: {"target": target, "interferer": interferer}
+            for key, target, interferer in zip(bar_keys, tar_mags, int_mags)
+        },
+    }
 
     xc = np.arange(3)
     wc = 0.34

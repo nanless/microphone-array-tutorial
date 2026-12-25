@@ -181,7 +181,11 @@ $$\begin{aligned}
 - **密度换算因子 $\dfrac{\epsilon_k}{f_s U}$**：分母 $U$ 消去分析窗能量缩放，$1/f_s$ 将离散能量化为每赫兹功率谱密度（Power Spectral Density，PSD）；分子单边折叠因子 $\epsilon_k$ 在内部正频点（$1 \le k < N/2$）取 $2$ 以合拢对称负频能量，在直流（$k = 0$）和偶数 $N$ 的 Nyquist 端点（$k = N/2$）取 $1$。
 - **单频格功率 $\mathbf R_{\mathrm{bin}}[k] = \mathbf S[k]\Delta f$**：乘以频格宽度 $\Delta f = f_s / N$ 后，分子分母的 $f_s$ 恰好抵消，直接给出 $\mathbf R_{\mathrm{bin}}[k] = \frac{\epsilon_k}{NU}\hat{\mathbf R}_X[k]$。完成声压标定后，$\mathbf S[k]$ 量纲为 $\mathrm{Pa}^2/\mathrm{Hz}$，$\mathbf R_{\mathrm{bin}}[k]$ 量纲为 $\mathrm{Pa}^2$；未标定数字音频则对应数字满量程幅度平方。
 
-工程中需区分两类窗归一化常数：不要用窗幅度之和 $S_1 = \sum_{n=0}^{N-1} v[n]$ 替代式(12-5)分母中的窗平方和 $U$。$S_1$ 用于读取孤立单频正弦峰值幅度，而 $U$ 才保证宽带随机信号与多频格积分的总功率守恒。非矩形窗会把单根谱线的能量分摊到相邻频格，但将受影响频格的 $\mathbf R_{\mathrm{bin}}[k]$ 相加后总功率精确还原（手算核对见 [E12-11](#e12-11)）。
+要从内部正频格 $k_0$ 读取实正弦的峰值，设 $V[k]$ 是实窗 $v[n]$ 的 FFT，窗系数和为 $S_1=V[0]$。对 $x[n]=A\cos(2\pi k_0n/N+\phi)$，加窗后有 $X[k_0]=\frac{A}{2}(e^{\mathrm{j}\phi}S_1+e^{-\mathrm{j}\phi}V[2k_0])$。
+
+当 $S_1\ne0$ 且 $V[2k_0]=0$ 时，$2|X[k_0]|/|S_1|$ 精确给出 $A$。当 $|V[2k_0]|\ll |S_1|$ 时，负频率谱线在该格的贡献很小，可近似使用此式。直流和偶数帧长的 Nyquist 格上，正负频率分量落在同一格。此时 $|X[k_0]|/|S_1|$ 读出的是采样序列的幅度 $|A\cos\phi|$。例如 Nyquist 处相位 $\phi=\pi/2$ 的余弦采样全为零，无法从中恢复 $A$。另见 [E02-16](02_basics-signal-model.md#e02-16)。
+
+式(12-5)中的功率谱密度和单频格功率用窗平方和 $U$ 归一化。非矩形窗会把谱线能量摊到几格。由下式可见，所有频格求和精确还原的是加窗平方后的加权均方值。[E12-11](#e12-11) 中的正弦算例满足这个值与未加窗均方值相等。
 
 对任意通道 $m$，将全部单边频格对角元求和，由离散 Parseval 定理可得：
 
@@ -205,14 +209,14 @@ $$\mathbf R - \mathbf R_{nn} = \mathbf A\mathbf R_{ss}\mathbf A^H,$$
 
 其中 $\mathbf R_{ss} = \mathbb{E}[\vec s\vec s^H] \in \mathbb{C}^{J \times J}$ 是空间源互谱矩阵，$\mathbf R_{nn} = \mathbb{E}[\vec n\vec n^H]$ 是噪声协方差矩阵。注意若两者均值均非零，仅中心化协方差为零还不足以让未中心化交叉二阶矩消去。
 
-常规扫描、标准 DAMAS 与 CMF 的核心物理假设落在下一步：假定不同位置的声源彼此**互不相干（incoherent）**，即对任意 $j \ne h$ 有 $R_{ss,jh} = \mathbb{E}[s_j s_h^*] = 0$。只有此时，$\mathbf R_{ss} = \operatorname{diag}(q_1,\ldots,q_J)$ 才退化为实非负对角阵，观测 CSM 才拆成各格点秩一模板的非负线性叠加：
+标准 DAMAS 和本章的协方差矩阵拟合（CMF）都采用独立源功率叠加模型。这个模型假定不同位置的声源彼此**互不相干（incoherent）**，即对任意 $j \ne h$ 有 $R_{ss,jh} = \mathbb{E}[s_j s_h^*] = 0$。此时，$\mathbf R_{ss} = \operatorname{diag}(q_1,\ldots,q_J)$ 是实非负对角阵，观测 CSM 可分解为各格点秩一模板的非负线性叠加与噪声项。
 
 $$\begin{aligned}
 \mathbf R&=\sum_{j=1}^{J}q_j\vec a_j\vec a_j^H+\mathbf R_{nn},\\
 q_j&=\mathbb{E}[|s_j|^2]\ge 0.
 \end{aligned}\tag{12-6}$$
 
-当不同发声体由同一转轴激励，或直达声经刚性壁面反射形成强相干镜像源时，$\mathbf R_{ss}$ 会出现成对非零交叉项 $R_{ss,jh}\vec a_j\vec a_h^H + R_{ss,jh}^*\vec a_h\vec a_j^H$（$j \ne h$）。这些复干涉项会在空间产生相长或相消，无法等效为非负独立点源功率之和。
+当不同发声体由同一转轴激励，或直达声经刚性壁面反射形成强相干镜像源时，观测 CSM 会出现成对非零交叉项 $R_{ss,jh}\vec a_j\vec a_h^H + R_{ss,jh}^*\vec a_h\vec a_j^H$（$j \ne h$）。这些复干涉项会在空间产生相长或相消，一般无法用非负独立点源功率之和表示。常规扫描的二次型仍可计算，并包含这些干涉项。见 [§12.9](#sec-12-9) 的相干双源算例。
 
 此外还要区分“总体统计不相干”与“有限快拍样本互谱为零”。即使两个随机源严格独立，有限快拍样本互谱仍会围绕零点随机涨落，且高度重叠的短时傅里叶变换（Short-Time Fourier Transform，STFT）帧并非独立快拍。反之，在合成验证音频中用跨块交替相位让 $20$ 块样本互谱精确抵消，属于剥离变量的确定性正交编码，不作为随机独立的证据（对比见 [E12-03](#e12-03)）。
 
@@ -369,7 +373,7 @@ q_i&=\frac{b_i-\sum_{j\ne i}P_{ij}q_j}{P_{ii}}.
 
 第二，细密网格相邻列的传播向量高度接近，矩阵高度病态。微小统计涨落或几何误差经无约束求逆会被剧烈放大，在相邻格点上产生正负交替振荡，算出物理上不存在的**负声源功率**去硬凑扫描图。
 
-回看式(12-6)，独立源均方功率 $q_j = \mathbb{E}[|s_j|^2]$ 在物理上必非负。Brooks 与 Humphreys 提出的 DAMAS 算法正是用上述逐行移项配合**非负截断**，抑制振荡并剥离旁瓣（对应 [Brooks 与 Humphreys 2004，式(18)、(23)、(24)](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf)）。
+回看式(12-6)，独立源均方功率 $q_j = \mathbb{E}[|s_j|^2]$ 在物理上必非负。Brooks 与 Humphreys 提出的 DAMAS 算法正是用上述逐行移项配合**非负截断**，抑制振荡并剥离旁瓣（对应 [Brooks 与 Humphreys 2004，式(18)、(23)、(24)](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf)）。
 
 #### 原DAMAS一轮包含两个更新方向
 
@@ -486,7 +490,7 @@ $$\begin{gathered}
 
 对角删除同时带来代价：主对角元 $R_{mm} = \sum_{j=1}^J q_j|a_{mj}|^2 + \sigma_m^2$ 既含自噪声 $\sigma_m^2$，也含**目标声源自身的通道自功率**。主对角置零在清走自噪声的同时，也丢掉了 $M$ 条对角观测方程。此外，有限快拍下不相关噪声的样本互谱并不严格为零；若大尺度湍流使邻麦风噪跨通道相关，对角删除也无法将其消除。
 
-一旦对观测矩阵执行对角删除，后续的常规扫描、补偿因子与反演 PSF 矩阵都应同步改用删对角算子，不要将删对角扫描图与完整 CSM 的标准 PSF 混配（参见 [Brooks 与 Humphreys 2004，式(17)、(20)、(21)](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf)，删对角 PSF 的非对角元允许为负）。
+一旦对观测矩阵执行对角删除，后续的常规扫描、补偿因子与反演 PSF 矩阵都应同步改用删对角算子，不要将删对角扫描图与完整 CSM 的标准 PSF 混配（参见 [Brooks 与 Humphreys 2004，式(17)、(20)、(21)](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf)，删对角 PSF 的非对角元允许为负）。
 
 #### 为什么会出现负扫描值
 
@@ -846,16 +850,20 @@ $$\begin{aligned}
 
 失效边界需同步留意：删对角矩阵 $\mathbf D_{\mathrm{trim}}$ 本身不定，DR CLEAN-SC 不再享有式(12-26)的半正定保证；当剩余最大峰 $B \le 0$ 时必须立即停机，且调用外部软件前须先核对其运行的是完整 CSM 式(12-25)还是删对角分支式(12-27)（本章 [E12-09](#e12-09) 聚焦完整 CSM 分支）。
 
-#### DAMAS 联合反演与 CLEAN-SC 相干剥离直观对比
+<a name="damas-联合反演与-clean-sc-相干剥离直观对比"></a>
 
-为了把 §12.5 的联合反演与本节的逐轮相干剥离放在同一幅物理画面中对照，图 110 构造了一个 $12$ 麦近场一维线阵场景（$4\,\mathrm{kHz}$，工作距离 $z_0 = 1.2\,\mathrm{m}$）：左侧强源（$0\,\mathrm{dB}$）与右侧弱源（$-11\,\mathrm{dB}$）并存，在常规 DAS 脏图中弱源几乎被 $-13\,\mathrm{dB}$ 附近的旁瓣淹没。
+#### 扫描域 NNLS 与 CLEAN-SC 相干剥离
 
-![图110：反卷积对比——DAMAS 联合反演与 CLEAN-SC 相干剥离](../figures/fig110_damas_vs_cleansc.png)
+图 110 用同一个合成场景比较扫描域非负最小二乘（NNLS）和 CLEAN-SC。左图采用与 §12.5 的 DAMAS 方程相同的点扩散矩阵，求解扫描域残差最小的非负解。阵列为 $12$ 麦一维线阵，频率 $4\,\mathrm{kHz}$，扫描距离 $1.2\,\mathrm{m}$。强源为 $0\,\mathrm{dB}$，弱源为 $-11\,\mathrm{dB}$。延迟求和扫描图中，靠近弱源的局部峰在 $0.275\,\mathrm{m}$，比实际位置 $0.250\,\mathrm{m}$ 向右偏一个网格。
+
+![图110：同一双源场景中的扫描域 NNLS 与 CLEAN-SC 相干剥离](../figures/fig110_damas_vs_cleansc.png)
+
+[查看原尺寸图](../figures/fig110_damas_vs_cleansc.png)
 
 读图 110 可以清晰看到两条反卷积路线的核心差异：
 
-- **子图 (a) DAMAS 联合反演**：一次性把所有格点放进非负线性方程 $\mathbf P\vec q \approx \vec b$ 联合求解，把蓝色脏图上的宽主瓣与旁瓣全部“折叠回”两根红色脉冲，在两个真源位置同时恢复 $0\,\mathrm{dB}$ 与 $-11\,\mathrm{dB}$ 源强。
-- **子图 (b) CLEAN-SC 相干剥离**：第 $1$ 轮先锁定强源主峰并从 CSM 中整块剥离主峰及其全部相干旁瓣，得到橙色第 $1$ 轮残差曲线——此时右侧弱源主瓣清晰浮现；第 $2$ 轮再剥离弱源，得到绿色脉冲清晰图。当实际通道存在轻微幅相失配时，CLEAN-SC 依靠实测相干结构往往比依赖理想自由场 $\mathbf P$ 的 DAMAS 更稳健，但在紧密双源主瓣重叠区也更容易出现首轮串扰。
+- **子图 (a) 扫描域 NNLS**：红色竖线是对所有格点联合求解 $\min_{\vec q\ge\vec 0}\|\mathbf P\vec q-\vec b\|_2^2$ 得到的源强。对照蓝色延迟求和扫描图，可看到峰位偏移和旁瓣。这个无噪声、真源恰好落在格点上的算例，恢复了实际位置上的 $0\,\mathrm{dB}$ 与 $-11\,\mathrm{dB}$ 两个源强。
+- **子图 (b) CLEAN-SC 相干剥离**：第 $1$ 轮从互谱矩阵中扣除与强峰相干的成分。橙色残差中，其他旁瓣减弱，弱源峰更容易辨认。第 $2$ 轮选中弱峰后，得到绿色竖线表示的两次估计。传播模型略有失配时，从实测数据提取相干成分有助于削弱旁瓣。两源靠得很近时，首轮估计仍可能混入另一声源。
 
 <a name="sec-12-9"></a>
 
@@ -904,7 +912,7 @@ b_i=\vec w_i^H\mathbf R_{\mathrm{coh}}\vec w_i,\qquad
 
 #### 离网格、源区外与深度错误
 
-真实声源落在格点间隙时，反演常将能量分摊到邻近格点；视野外的强声源则会迫使反演在扫描边界堆起一排伪源（见 [Brooks 与 Humphreys 2004，第 10～13 页](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf)）。
+真实声源落在格点间隙时，反演常将能量分摊到邻近格点；视野外的强声源则会迫使反演在扫描边界堆起一排伪源（见 [Brooks 与 Humphreys 2004，第 10～13 页](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf)）。
 
 二维扫描网格假定全部声源落在同一已知深度面。真实源偏离该平面时，距离、幅度比和相位差同时失配，造成偏移或散焦；即便改用三维体网格，单侧平面阵的纵向深度分辨也远弱于横向角度分辨。
 
@@ -1144,7 +1152,7 @@ b_{\mathrm{FB},i}(\nu)=\frac{1}{\|\vec a_i\|_2^2}
 
 - **分数幂矩阵 $\mathbf R^{1/\nu}$**：保持全部正交特征方向 $\vec u_m$ 不变，只把非负特征值 $\lambda_m$ 压缩为 $\lambda_m^{1/\nu}$，先缩小不同模态之间的动态跨度。
 - **单位导向扫描 $\tilde{\vec a}_i^H\mathbf R^{1/\nu}\tilde{\vec a}_i$**：展开为 $\sum_{m=1}^M \lambda_m^{1/\nu}|\tilde{\vec a}_i^H\vec u_m|^2$，每个模态按方向投影权重 $|\tilde{\vec a}_i^H\vec u_m|^2 \in [0, 1]$ 加权。
-- **外层 $\nu$ 次幂 $(\cdots)^\nu$**：真源对齐处投影权重为 $1$，特征值还原为 $(\lambda_1^{1/\nu})^\nu = \lambda_1$；旁瓣处投影权重严格小于 $1$，取 $\nu$ 次幂后按指数压低。
+- **外层 $\nu$ 次幂 $(\cdots)^\nu$**：对下文的单源算例，真源位置的投影权重为 $1$，外层幂将特征值还原为 $(\lambda_1^{1/\nu})^\nu = \lambda_1$。其他导向方向的投影权重取 $\nu$ 次幂后降低。若两个格点的导向矢量成比例，单位化后投影权重都为 $1$，这一操作无法分辨这两个格点。
 - **尺度因子 $1/\|\vec a_i\|_2^2$**：把单位导向扫描量纲换回式(12-8)的参考点均方声压尺度（如单源真格处 $\lambda_1 / \|\vec a_1\|_2^2 = q_1$）。
 
 先验证两个直观基准：取 $\nu = 1$ 时，$\mathbf R^{1} = \mathbf R$ 且 $\tilde{\vec a}_i / \|\vec a_i\|_2 = \vec w_i$，式(12-38)退化为式(12-7)常规扫描 $b_{\mathrm{FB},i}(1) = b_i$。
@@ -1578,7 +1586,7 @@ b_{\mathrm{FB},i}(2)&=\frac{(4b_i+\sqrt{3})^2}{4(5+2\sqrt{3})}.
 
 以下文献支撑本章的声传播模型、反演算法推导与工程测量规范：
 
-- Brooks, T. F. 与 Humphreys, W. M.，*A Deconvolution Approach for the Mapping of Acoustic Sources (DAMAS) Determined from Phased Microphone Arrays*，AIAA 2004-2954：式(18)～(24)给出标准与去对角 DAMAS 迭代，第 10～13 页讨论离网格分摊、扫描边界与镜面反射影响；见 [NASA 会议版 PDF](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf) 及期刊版 *Journal of Sound and Vibration* 294, 2006，[DOI](https://doi.org/10.1016/j.jsv.2005.12.046)。
+- Brooks, T. F. 与 Humphreys, W. M.，*A Deconvolution Approach for the Mapping of Acoustic Sources (DAMAS) Determined from Phased Microphone Arrays*，AIAA 2004-2954：式(18)～(24)给出标准与去对角 DAMAS 迭代，第 10～13 页讨论离网格分摊、扫描边界与镜面反射影响；见 [NASA 会议版 PDF](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf) 及期刊版 *Journal of Sound and Vibration* 294, 2006，[DOI](https://doi.org/10.1016/j.jsv.2005.12.046)。
 - Chardon, G.、Picheral, J. 与 Ollivier, F.，*Theoretical analysis of the DAMAS algorithm and efficient implementation of the Covariance Matrix Fitting method for large-scale problems*，*Journal of Sound and Vibration* 508, 116208，2021：§3.1～3.5 定理 1～3 与式(15)～(18)证明完整/去对角 CSM 非负 Frobenius 拟合与 DAMAS 固定点的等价条件，并区分扫描域 NNLS 目标（[DOI](https://doi.org/10.1016/j.jsv.2021.116208)；[作者公开预印本](https://gilleschardon.fr/papers/damascmf.pdf)）。
 - Sijtsma, P.，*CLEAN Based on Spatial Source Coherence*，NLR-TP-2007-345，2007：式(24)～(30)与 §4.3～4.6 推导基于空间相干结构的 CLEAN-SC 剥离及删对角内层迭代（[NLR 技术报告全文](https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content)）。
 - Yardibi, T. 等，*Sparsity constrained deconvolution approaches for acoustic source mapping*，*J. Acoust. Soc. Am.* 123(5)，2008：建立带对角噪声与稀疏预算约束的 CMF 及相关源 CMF-C 模型（[DOI](https://doi.org/10.1121/1.2896754)）。

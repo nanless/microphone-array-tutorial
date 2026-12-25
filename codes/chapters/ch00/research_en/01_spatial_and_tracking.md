@@ -418,6 +418,8 @@ We executed the standalone post-processing file `said/utils/compression.py` from
 
 Corresponding to [Chapter 5](../../../../chapters_en/05_beamforming.md). This part unifies fixed/adaptive beamforming, SOF offline design diagnostics, `pb_bss`/`ESPnet` mask-guided beamforming audits, `openMHA` binaural tables (moved cleanly into Chapter 5), spherical harmonic beamforming, and post-filtering.
 
+<a name="sec-5-1"></a>
+
 ### 5.1 Fixed Beamforming, Loaded MVDR, and SOF Offline Design Diagnostics
 
 `[Verified Run]` / `[Static Source Audit]` Evaluating fixed or diagonally loaded beamformers requires reporting target response, white-noise gain (WNG), and output SINR under the *unloaded* noise covariance jointly:

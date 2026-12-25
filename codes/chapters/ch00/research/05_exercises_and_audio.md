@@ -34,7 +34,7 @@
 |---|---|---|---|
 | 第 0 章 数学与信号分析预备 | `E00-01`–`E00-16`（16） | [`chapter00_exercises.py`](../chapter00_exercises.py) | [§3](#3-第-0-章数学与信号分析预备e00-01e00-16图-84878889116123) |
 | 第 1 章 问题定义与双耳线索 | `E01-01`–`E01-11`（11） | [`exercises_spatial.py`](../cross_chapter/exercises_spatial.py)（01–03）；[`chapter01_experiments.py`](../../ch01/chapter01_experiments.py)（04–11） | [§4](#4-第-1-章问题定义与双耳线索e01-01e01-11图-19091) |
-| 第 2 章 声学传播与信号模型 | `E02-01`–`E02-20`（20）+ `R01` | 跨章空间核（01–08）；[`chapter02_experiments.py`](../../ch02/chapter02_experiments.py)（09–20） | [§5](#5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-274592) |
+| 第 2 章 声学传播与信号模型 | `E02-01`–`E02-20`（20）+ `R01` | 跨章空间核（01–08）；[`chapter02_experiments.py`](../../ch02/chapter02_experiments.py)（09–20） | [§5](#chapter-02-exercises) |
 | 第 3 章 麦克风阵列几何 | `E03-01`–`E03-18`（18） | 跨章空间核（01–06）；[`coarray_covariance_exercise.py`](../../ch03/coarray_covariance_exercise.py)（07）；[`chapter03_experiments.py`](../../ch03/chapter03_experiments.py)（08–18） | [§6](#6-第-3-章麦克风阵列几何与标定e03-01e03-18图-810464793) |
 | 第 4 章 声源定位 DOA | `E04-01`–`E04-24`（24） | 跨章空间核（01–07, 09–11）；[`doa_resolution_trials.py`](../../ch04/doa_resolution_trials.py)（08）；[`chapter04_experiments.py`](../../ch04/chapter04_experiments.py)（12–24） | [§7](#7-第-4-章声源定位-doae04-01e04-24图-11142848499495) |
 | 第 5 章 波束形成 | `E05-01`–`E05-20`（20） | 跨章空间核（01–04）；[`chapter05_experiments.py`](../../ch05/chapter05_experiments.py)（05–17）；[`binaural_beamforming_demo.py`](../../ch05/examples/binaural_beamforming_demo.py)（18–20） | [§8](#8-第-5-章波束形成e05-01e05-20图-15175051689697) |
@@ -49,7 +49,7 @@
 | 第 14 章 空间与可穿戴阵列 | `E14-01`–`E14-16`（16） | [`chapter14_exercises.py`](../../ch14/chapter14_exercises.py) | [§17](#17-第-14-章空间声场与可穿戴阵列e14-01e14-16图-7679113114) |
 | 第 15 章 条件提取与日志 | `E15-01`–`E15-15`（15） | [`chapter15_exercises.py`](../../ch15/chapter15_exercises.py) | [§18](#18-第-15-章条件目标提取与多说话人日志e15-01e15-15图-8083115126) |
 | 附录 A 符号、术语与陷阱 | `E16-01`–`E16-15`（15） | 跨章工程/空间核（01–05）；[`appendix_a_experiments.py`](../../appendix_a/appendix_a_experiments.py)（06–15） | [§19](#19-附录-a符号规范数值陷阱与加权最小二乘e16-01e16-15图-434460) |
-| 附录 B 路线、排错与实战 | `E17-01`–`E17-13`（13）+ 综合 1–17 | 跨章工程核（01）；[`interpolation_exercise.py`](../../appendix_b/interpolation_exercise.py)（02）；[`appendix_b_experiments.py`](../../appendix_b/appendix_b_experiments.py)（03–13） | [§20](#20-附录-b房间仿真通道聚合与综合实战e17-01e17-13-与综合题-117图-303661roomresults) |
+| 附录 B 路线、排错与实战 | `E17-01`–`E17-13`（13）+ 综合 1–17 | 跨章工程核（01）；[`interpolation_exercise.py`](../../appendix_b/interpolation_exercise.py)（02）；[`appendix_b_experiments.py`](../../appendix_b/appendix_b_experiments.py)（03–13） | [§20](#appendix-b-exercises) |
 
 > 跨章共享入口补充：[`spatial_precision_exercises.py`](../cross_chapter/spatial_precision_exercises.py)（`E02-07`、`E04-10`、`E05-03`）、[`spatial_model_exercises.py`](../cross_chapter/spatial_model_exercises.py)（`E02-08`、`E04-11`、`E05-04`、`E16-05`）、[`exercises_enhancement.py`](../cross_chapter/exercises_enhancement.py)、[`enhancement_step_exercises.py`](../cross_chapter/enhancement_step_exercises.py)（`E06-11`、`E07-06`、`E08-07`、`E08-08`）、[`enhancement_structure_exercises.py`](../cross_chapter/enhancement_structure_exercises.py)（`E07-07`、`E08-09`、`E09-09`）、[`tracking_time_exercises.py`](../cross_chapter/tracking_time_exercises.py)（`E09-07`、`E09-08`、`E10-15`、`E11-08`）、[`exercises_engineering.py`](../cross_chapter/exercises_engineering.py) 与 [`engineering_boundary_exercises.py`](../cross_chapter/engineering_boundary_exercises.py)（`E10-16`、`E10-17`、`E11-09`）。全书 126 张编号图的生成脚本索引见 [源码复现手册 §3](04_source_reproduction.md)。
 
@@ -97,7 +97,7 @@
 
 ## 4. 第 1 章：问题定义与双耳线索（E01-01–E01-11，图 1、90–91）
 
-[第 1 章正文](../../../../chapters/01_problem-definition.md) 配有 11 道练习与 3 组音频（14 段 WAV）：`E01-01` 相关噪声与平均增益、`E01-02` 幅度与功率标度、`E01-03` 不等噪声方差加权、`E01-04` 有限记录源噪交叉项、`E01-05` 残余一采样时差（主音频见第 2 章 §5.2）、`E01-06` 刚性球头 ITD、`E01-07` 混合信号二阶分解、`E01-08` 双耳时间差/声级差线索、`E01-09` 固定响应 WNG、`E01-10` 方向相关频谱加权，以及 `E01-11` 硅麦 dBA 信噪比陷阱与差分低频自噪声预算。对应 `图 1` 及概念图 `图 90`–`图 91`。
+[第 1 章正文](../../../../chapters/01_problem-definition.md) 配有 11 道练习与 3 组音频（14 段 WAV）：`E01-01` 相关噪声与平均增益、`E01-02` 幅度与功率标度、`E01-03` 不等噪声方差加权、`E01-04` 有限记录源噪交叉项、`E01-05` 残余一采样时差（主音频见[本手册 §5.2](#fractional-delay-audio)）、`E01-06` 刚性球头 ITD、`E01-07` 混合信号二阶分解、`E01-08` 双耳时间差/声级差线索、`E01-09` 固定响应 WNG、`E01-10` 方向相关频谱加权，以及 `E01-11` 硅麦 dBA 信噪比陷阱与差分低频自噪声预算。对应 `图 1` 及概念图 `图 90`–`图 91`。
 
 ### 4.1 延迟对齐与等权平均（主清单 5 WAV，关联 E01-01、E01-05、E04-01）
 
@@ -138,12 +138,14 @@
 .venv/bin/python -m codes.chapters.ch01.examples.generate_spectral_cues --check
 ```
 
+<a id="chapter-02-exercises"></a>
+
 ## 5. 第 2 章：声学传播与阵列信号模型（E02-01–E02-20 & R01，图 2–7、45、92）
 
 [第 2 章正文](../../../../chapters/02_basics-signal-model.md) 包含 20 道练习与 5 组音频（19 段 WAV），对应 `图 2`–`图 7`、`图 45` 及概念图 `图 92`：
 
 - **基础与跨章题**：`E02-01` STFT 帧数、`E02-02` 复协方差厄米性、`E02-03` 边缘重建、`E02-04` 有效权重、`E02-05` 递推启动、`E02-06` 整体权重缩放、`E02-07` 遗忘因子物理时间、`E02-08` 单边谱功率。
-- **声学模型逐步题**：`E02-09` 球面与平面波响应、`E02-10` 三维方向性指数 DI、`E02-11` EDC 与时轴（衰减音频见第 7 章 §10.2）、`E02-12` 四点 STFT、`E02-13` 单反射卷积、`E02-14` 有限窗卷积与乘法近似、`E02-15` 空间白噪声仍需源噪不相关、`E02-16` 周期 Hann 窗相干幅度增益 $G=1/2$ 与功率增益 $U=3/8$、`E02-17` 已知激励反卷积、`E02-18` 端点合法却不一致的单边 STFT 谱（WOLA 投影相对残差 `1/2`）、`E02-19` 三维球面与二维柱面弥散相干零点、`E02-20` 加窗 sinc 分数延迟对比线性插值。
+- **声学模型逐步题**：`E02-09` 球面与平面波响应、`E02-10` 三维方向性指数 DI、`E02-11` EDC 与时轴（衰减音频见[本手册 §10.2](#decay-drr-audio)）、`E02-12` 四点 STFT、`E02-13` 单反射卷积、`E02-14` 有限窗卷积与乘法近似、`E02-15` 空间白噪声仍需源噪不相关、`E02-16` 周期 Hann 窗相干幅度增益 $G=1/2$ 与功率增益 $U=3/8$、`E02-17` 已知激励反卷积、`E02-18` 端点合法却不一致的单边 STFT 谱（WOLA 投影相对残差 `1/2`）、`E02-19` 三维球面与二维柱面弥散相干零点、`E02-20` 加窗 sinc 分数延迟对比线性插值。
 
 ### 5.1 R01：真实 16 麦河流录音中的空间通道交叉项（独立清单 4 WAV）
 
@@ -163,6 +165,8 @@
 - [2 通道零时延平均](../../ch02/real_audio/demand_nriver_mean02_10s.wav)
 - [16 通道零时延平均](../../ch02/real_audio/demand_nriver_mean16_10s.wav)
 
+<a id="fractional-delay-audio"></a>
+
 ### 5.2 一采样对齐误差与线性分数延迟失真（主清单 8 WAV，关联 E01-05、E02-20、E17-02）
 
 **相差一采样的目标平均（`E01-05`）。** 1 kHz 与 4 kHz 双音在第二路晚 1 采样（$62.5\,\mu\mathrm{s}$）时直接平均，两频幅度分别降至 `0.981`（`-0.169 dB`）与 `0.707`（`-3.01 dB`），显示高频对时延失配更敏感：
@@ -179,6 +183,8 @@
 - [理想一采样延迟](../../ch02/audio/interpolation_ideal_one.wav)
 - [两次线性半采样插值](../../ch02/audio/interpolation_linear_twice.wav)
 
+<a id="finite-window-stft-audio"></a>
+
 ### 5.3 有限窗 STFT 卷积近似（独立清单 3 WAV，关联 E02-14、图 45）
 
 ![图 45 有限窗 STFT 逐帧乘法与完整线性卷积的六点对比](../../../../figures/fig45_stft_convolution.png)
@@ -188,6 +194,8 @@
 - [未修改谱往返](../../ch02/stft_audio/stft_roundtrip.wav)
 - [完整时域卷积参考](../../ch02/stft_audio/full_convolution.wav)
 - [逐帧复谱乘法近似](../../ch02/stft_audio/framewise_mtf.wav)
+
+<a id="sweep-deconvolution-audio"></a>
 
 ### 5.4 已知指数扫频反卷积与尾部/量化效应（独立清单 4 WAV，关联 E02-17）
 
@@ -217,6 +225,8 @@
 
 - **几何与协同阵题**：`E03-01` 差集重数、`E03-02` 端射角误差、`E03-03` 三维方位余弦、`E03-04` 近远场分界、`E03-05` 通道复增益标定、`E03-06` 已知双方向增益恢复与单方向不可辨识、`E03-07` 三麦 `{0,1,3}` 到四阶虚拟 Toeplitz 协同阵（单快拍半正定反例）、`E03-08` 完整相位歧义、`E03-09` 互耦噪声放大、`E03-10` 复增益最小二乘、`E03-11` 互质阵空洞、`E03-17` 刚性球障板散射孔径偏置、`E03-18` 硅麦密封垫泄漏声学高通极点失配。
 - **标定与可辨识专题**：`E03-12` 双麦差分增益失配、`E03-13` 带噪参考导致最小二乘衰减偏差（`1.6` vs 真值 `2.0`）、`E03-14` 近共面满秩却条件数暴涨（$h=0.4\,\mathrm{mm}$ 时 $1\,\mu\mathrm{s}$ 扰动使 $\hat u_z$ 偏至 `0.00853`，破坏单位球面约束）、`E03-15` 六麦圆阵多频消歧、`E03-16` 已知四方向联合标定基线与电子延迟。
+
+<a id="polarity-calibration-audio"></a>
 
 ### 6.1 极性接反与一阶差分增益失配（主清单 8 WAV，关联 E03-12、E10-09）
 
@@ -369,6 +379,8 @@
 - **多通道、参考断流与评测陷阱**：`E06-12` 多参考共同分母、`E06-13` 立体声非唯一性、`E06-14` 因果延迟对齐、`E06-15` 采样率漂移、`E06-16` 参考断流与历史尾、`E06-17` 先验与后验残差评分差异、`E06-18` 分块 ERLE 的 dB 均值偏差、`E06-19` NLMS 归一化偏差、`E06-20` 半合成注入增量分解。
 - **仿射投影（APA）、播放增益与扩展模块**：`E06-21` 二维参数空间 APA 几何（`图 52`）、`E06-22` 窗口误差须用同一旧权重重算、`E06-23` 共线输入 Gram 秩亏与正则尺度、`E06-24` 外部路径先验留出验证、`E06-25` 有色参考冻结留出窗六 WAV（`图 53`）、`E06-26` 播放增益与卷积不可交换、`E06-27` 当前参考静音但纯回声尾犹存、`E06-28` 播放增益取点六 WAV（`图 69`）、`E06-29` 奇次幂与 Legendre 正交基 Hammerstein 扩维 AEC、`E06-30` 立体声时变全通去相关与主从双滤波器切换、`E06-31` PBFDKF 双讲观测方差抬升与状态遗忘权衡、`E06-32` 残余回声抑制维纳地板与舒适噪声（CNG）电平匹配。
 
+<a name="sec-9-1"></a>
+
 ### 9.1 线性 AEC 冻结、三次非线性与四算法短路径对比（主清单 20 WAV）
 
 - **已知双讲冻结（`E06-01`–`E06-03`）**：32 抽头 NLMS（$\mu=0.4$）在 0.6–1.1 s 远端单讲段收敛，1.2–1.8 s 加入近端音；对比真值冻结与不冻结双讲破坏：
@@ -395,6 +407,8 @@
     - [真实一拍回声](../../ch06/audio/aec_subband_true_echo.wav)
     - [仅保留同带项模型](../../ch06/audio/aec_subband_diagonal_model.wav)
     - [缺失交叉项](../../ch06/audio/aec_subband_missing_cross_terms.wav)
+
+<a id="apa-reference-dropout"></a>
 
 ### 9.2 参考断流历史尾与有色参考 APA（主清单 4 WAV + 独立清单 6 WAV）
 
@@ -449,6 +463,8 @@
     - [已知路径精确逆](../../ch07/audio/wpe_predictable_oracle_inverse.wav)
     - [离线 WPE 输出](../../ch07/audio/wpe_predictable_output.wav)
 
+<a id="decay-drr-audio"></a>
+
 ### 10.2 分开比较衰减时间与 DRR（主清单 4 WAV，关联 E02-11）
 
 固定输入高斯突发分别通过“短尾 0.2 s / DRR 0 dB”“长尾 0.6 s / DRR 0 dB”“长尾 0.6 s / DRR 6 dB”三条响应：前两者 RIR DRR 相同但总 EDC 达 `-60 dB` 耗时分别为 `221.8 ms` 与 `599.6 ms`；后两者尾部归一化曲线完全相同（`600.6 ms`），仅因直达增强使总 EDC 阈值提前至 `562.2 ms`：
@@ -457,6 +473,8 @@
 - [短衰减 0 dB](../../ch07/audio/room_decay_short_drr0.wav)
 - [长衰减 0 dB](../../ch07/audio/room_decay_long_drr0.wav)
 - [长衰减 6 dB](../../ch07/audio/room_decay_long_drr6.wav)
+
+<a name="sec-10-3"></a>
 
 ### 10.3 已知稀疏路径 MINT 噪声放大与正则权衡（独立清单 6 WAV，关联 E07-16–E07-17、图 54）
 
@@ -513,6 +531,8 @@
     - [未关联直接拼接](../../ch08/audio/css_overlap_naive.wav)
     - [关联后拼接](../../ch08/audio/css_overlap_aligned.wav)
 
+<a name="sec-11-2"></a>
+
 ### 11.2 活动导引 GSS 教学链（独立清单 5 WAV + STATE.npz，关联 §8.4.5）
 
 固定种子双麦双源合成模型，在正确活动标签下将参考麦去均值 SI-SDR 从 **`1.28 dB`** 提升至 **`13.76 dB`**；若目标活动全部漏标则旁路回参考麦。完整参数与中间掩码/协方差状态保存在 [`gss_audio/MANIFEST.json`](../../ch08/gss_audio/MANIFEST.json) 与 [`STATE.npz`](../../ch08/gss_audio/STATE.npz)：
@@ -533,6 +553,8 @@
 - [有界实掩码](../../ch08/mask_audio/mask_bounded_real.wav)
 - [无界实掩码](../../ch08/mask_audio/mask_unbounded_real.wav)
 - [复理想掩码](../../ch08/mask_audio/mask_complex_oracle.wav)
+
+<a name="sec-11-4"></a>
 
 ### 11.4 排列正确后的连续极性与标量增益拼接（独立清单 4 WAV，关联 E08-24、图 71）
 
@@ -593,7 +615,7 @@
 
 [第 10 章正文](../../../../chapters/10_engineering-practice.md) 包含 28 道练习与 6 组音频（29 段 WAV），对应 `图 22`、`图 24`、`图 35`、`图 40`、`图 57`–`图 58`、`图 73` 及概念图 `图 106`–`图 107`：
 
-- **实时管线、定点与事件边界**：`E10-01` 时钟偏差累计、`E10-02` VAD 两帧尾音保持、`E10-03` 环形缓冲容量、`E10-04` 帧期限检查、`E10-05` 削波与低电平量化、`E10-06` AGC 增益更新、`E10-07` 帧/字节转换、`E10-08` 块长适配、`E10-09` 极性接反（音频见第 3 章 §6.1）、`E10-10` 固定点 Q 格式范围、`E10-11` 多级流水延迟、`E10-12` 丢包统计、`E10-13` 功率谱减与谱地板、`E10-14` 六帧预算（平均 RTF `0.75` 仍三次超时，峰值 `667.5 KiB`）、`E10-15` VAD 预卷/挂起半开区间、`E10-16` 服务时间等于到达周期的整数刻度零丢帧边界、`E10-17` 变长回调与 ADC-DAC 时间戳映射、`E10-18` 谱减截断偏差、`E10-19` 无抗混叠抽取混叠、`E10-20` 分块峰值 AGC、`E10-21` MCRA 软更新递推、`E10-22` 有限 RIR 尾部逆积分、`E10-23` 非抢占任务阻塞响应（`16 ms` vs 上界 `17 ms`）、`E10-24` 单设备外部计时尺度不可辨识（`图 57`）、`E10-25` 噪声突变统计失配（`图 58`）、`E10-26` 已知坏麦同步重建 MVDR 约束（`图 73`）、`E10-27` PDM CIC 抽取位宽滚降与边沿偏斜、`E10-28` ITU-T P.340 双工分级与 P.808 众包听测筛查。
+- **实时管线、定点与事件边界**：`E10-01` 时钟偏差累计、`E10-02` VAD 两帧尾音保持、`E10-03` 环形缓冲容量、`E10-04` 帧期限检查、`E10-05` 削波与低电平量化、`E10-06` AGC 增益更新、`E10-07` 帧/字节转换、`E10-08` 块长适配、`E10-09` 极性接反（音频见[本手册 §6.1](#polarity-calibration-audio)）、`E10-10` 固定点 Q 格式范围、`E10-11` 多级流水延迟、`E10-12` 丢包统计、`E10-13` 功率谱减与谱地板、`E10-14` 六帧预算（平均 RTF `0.75` 仍三次超时，峰值 `667.5 KiB`）、`E10-15` VAD 预卷/挂起半开区间、`E10-16` 服务时间等于到达周期的整数刻度零丢帧边界、`E10-17` 变长回调与 ADC-DAC 时间戳映射、`E10-18` 谱减截断偏差、`E10-19` 无抗混叠抽取混叠、`E10-20` 分块峰值 AGC、`E10-21` MCRA 软更新递推、`E10-22` 有限 RIR 尾部逆积分、`E10-23` 非抢占任务阻塞响应（`16 ms` vs 上界 `17 ms`）、`E10-24` 单设备外部计时尺度不可辨识（`图 57`）、`E10-25` 噪声突变统计失配（`图 58`）、`E10-26` 已知坏麦同步重建 MVDR 约束（`图 73`）、`E10-27` PDM CIC 抽取位宽滚降与边沿偏斜、`E10-28` ITU-T P.340 双工分级与 P.808 众包听测筛查。
 
 ### 13.1 削波/丢帧、谱减地板、100 ppm 时钟漂移与分块 AGC（主清单 17 WAV）
 
@@ -657,6 +679,8 @@
 .venv/bin/python -m codes.chapters.ch10.examples.generate_channel_audio --check
 ```
 
+<a id="selection-audio"></a>
+
 ## 14. 第 11 章：系统综合与选型决策（E11-01–E11-22，图 41–42、59、74、108）
 
 [第 11 章正文](../../../../chapters/11_selection-guide.md) 包含 22 道练习与 2 组音频（12 段 WAV），对应 `图 41`–`图 42`、`图 59`、`图 74` 及概念图 `图 108`：
@@ -705,6 +729,8 @@
 ## 15. 第 12 章：声学成像与噪声诊断（E12-01–E12-18，图 62–64、75、109–110）
 
 [第 12 章正文](../../../../chapters/12_acoustic-imaging.md) 包含 18 道练习与 1 套 24 kHz 快拍音频（5 段 WAV），对应 `图 62`–`图 64`、`图 75` 及概念图 `图 109`–`图 110`。上游 Acoular 与 Chardon DAMAS 原代码契约见 [源码复现手册 §5.1](04_source_reproduction.md#imaging-author-source)。
+
+<a id="imaging-exercises-audio"></a>
 
 ### 15.1 18 道声学成像练习核验要点（E12-01–E12-18）
 
@@ -857,6 +883,8 @@
 .venv/bin/python scripts/make_tse_figures.py
 ```
 
+<a id="weighted-noise-exercises"></a>
+
 ## 19. 附录 A：符号规范、数值陷阱与加权最小二乘（E16-01–E16-15，图 43–44、60）
 
 [附录 A 正文](../../../../chapters/16_appendix-symbols-math.md) 包含 15 道数值陷阱题与 3 组音频（13 段 WAV），对应 `图 43`–`图 44`、`图 60`：
@@ -897,11 +925,13 @@
 .venv/bin/python -m codes.chapters.appendix_a.examples.generate_weighted_audio --check
 ```
 
+<a id="appendix-b-exercises"></a>
+
 ## 20. 附录 B：房间仿真、通道聚合与综合实战（E17-01–E17-13 与综合题 1–17，图 30、36、61、ROOM_RESULTS）
 
 [附录 B 正文](../../../../chapters/17_appendix-guide.md) 汇总全书学习路线、排错表、13 道代码练习（`E17-01`–`E17-13`）、17 道端到端综合实战题（**综合题 1–17**，题号独立于 `E17-*`）与 2 套独立音频（23 段 WAV），对应 `图 30`、`图 36`、`图 61` 及房间仿真结果图 `ROOM_RESULTS.png`：
 
-- **练习覆盖**：`E17-01` 同组共同增益 vs 独立归一化、`E17-02` 两点线性分数延迟幅度误差（主音频见第 2 章 §5.2，`图 36`）、`E17-03` 六位置近/远配对（远位 DRR 低 `7.868 dB`、绝对 DOA 误差增 `1°`，但两随机种子位反例提示六点不足以推单调因果）、`E17-04` 逐麦 DRR 中位数 vs 先合并能量、`E17-05` 双麦 SRP 相位符号、`E17-06` 近左 PCM 读回峰延迟 `87` 点含 PRA 81 抽头滤波器约 `40` 点偏置、`E17-07` A/B/C 假设证据层级、`E17-08` 前 1 s vs 整段 38497 点 SRP 窗口差异、`E17-09` TAC 通道聚合的置换不变与逐通道等变（静态源码契约见 [源码复现手册 §5.3](04_source_reproduction.md#tac-contracts)）、`E17-10` DRR/EDC 共同幅度尺度与防溢出安全对数、`E17-11` 同 DRR 短 RIR 的源谱加权差异（`图 61`）、`E17-12` $T_{20}$ 时间原点条件化与截断尾长偏差、`E17-13` 全链路级联（回声+混响+底噪）排障归因。
+- **练习覆盖**：`E17-01` 同组共同增益 vs 独立归一化、`E17-02` 两点线性分数延迟幅度误差（主音频见[本手册 §5.2](#fractional-delay-audio)，`图 36`）、`E17-03` 六位置近/远配对（远位 DRR 低 `7.868 dB`、绝对 DOA 误差增 `1°`，但两随机种子位反例提示六点不足以推单调因果）、`E17-04` 逐麦 DRR 中位数 vs 先合并能量、`E17-05` 双麦 SRP 相位符号、`E17-06` 近左 PCM 读回峰延迟 `87` 点含 PRA 81 抽头滤波器约 `40` 点偏置、`E17-07` A/B/C 假设证据层级、`E17-08` 前 1 s vs 整段 38497 点 SRP 窗口差异、`E17-09` TAC 通道聚合的置换不变与逐通道等变（静态源码契约见 [源码复现手册 §5.3](04_source_reproduction.md#tac-contracts)）、`E17-10` DRR/EDC 共同幅度尺度与防溢出安全对数、`E17-11` 同 DRR 短 RIR 的源谱加权差异（`图 61`）、`E17-12` $T_{20}$ 时间原点条件化与截断尾长偏差、`E17-13` 全链路级联（回声+混响+底噪）排障归因。
 
 ### 20.1 六位置镜像源房间仿真与 SRP-PHAT（独立清单 18 WAV，关联 E17-03–E17-08、综合题 16）
 
@@ -917,6 +947,8 @@
 | 远右，2.5 m、+30° | [源](../../appendix_b/room_audio/fixed_far_right_source.wav) | [直达](../../appendix_b/room_audio/fixed_far_right_direct.wav) | [完整](../../appendix_b/room_audio/fixed_far_right_full.wav) |
 | 种子位置 1，1.10 m、−41.2° | [源](../../appendix_b/room_audio/seeded_1_source.wav) | [直达](../../appendix_b/room_audio/seeded_1_direct.wav) | [完整](../../appendix_b/room_audio/seeded_1_full.wav) |
 | 种子位置 2，1.97 m、+2.4° | [源](../../appendix_b/room_audio/seeded_2_source.wav) | [直达](../../appendix_b/room_audio/seeded_2_direct.wav) | [完整](../../appendix_b/room_audio/seeded_2_full.wav) |
+
+<a id="equal-drr-audio"></a>
 
 ### 20.2 同 DRR 频谱加权与 $T_{20}$ 外推口径（独立清单 5 WAV，关联 E17-11–E17-12、图 61）
 

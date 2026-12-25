@@ -26,7 +26,9 @@ Single-bin derivations below suppress $(k,\ell)$ or $f$. Because Eq. (5-1) fixes
 
 The first half (§§5.2–5.5) develops constrained minimum-variance beamforming: Delay-and-Sum (DSB), Superdirective, and Minimum Variance Distortionless Response (MVDR) build a unified core, which §5.5 extends to multi-constraint LCMV before connecting to Speech Distortion Weighted Multichannel Wiener Filtering (SDW-MWF, §5.5.1) and time-domain Frost updates (§5.5.2).
 
-The second half (§§5.6–5.9) covers the Generalized Sidelobe Canceler (GSC), post-filtering, spherical-harmonics 3D beamforming, and neural mask-guided architectures including Generalized Eigenvalue (GEV) beamforming. Frequent acronyms in this chapter are summarized below:
+The second half (§§5.6–5.9) covers the Generalized Sidelobe Canceler (GSC), post-filtering, spherical-harmonics 3D beamforming, and neural mask-guided architectures including Generalized Eigenvalue (GEV) beamforming.
+
+On a first pass, work through the two-microphone example in [§5.2](#sec-5-2). Then use the MVDR example and Figure 16 in [§5.4](#sec-5-4) to check three things separately: complex response at the target, response at the interferer, and the change in independent self-noise. When you need to fix the response to zero at a specified direction, read the multiple-constraint approach in [§5.5](#sec-5-5).
 
 | Acronym | Full Term | Role in This Chapter |
 |---|---|---|
@@ -42,9 +44,9 @@ The second half (§§5.6–5.9) covers the Generalized Sidelobe Canceler (GSC), 
 
 Practical acoustic backgrounds are decomposed into three canonical spatial correlation models:
 
-- **Spatially white noise**: covers microphone electronic thermal noise, preamp noise floor, and local uncorrelated perturbations, with $\mathbf R_{nn}=\phi_n\mathbf I$ (resilience is quantified by White Noise Gain, WNG). Outdoor wind noise arises from local pressure turbulence near the windscreen with correlation scales far shorter than acoustic wavelengths, so it likewise behaves closer to spatially white noise (see Corcos turbulent wind modeling in [Chapter 14 §14.8](14_spatial-wearable-arrays.md#sec-14-8)).
+- **Spatially white noise**: models microphone or preamplifier self-noise when channels have equal noise power and are uncorrelated, giving $\mathbf R_{vv}=\phi_v\mathbf I$. If self-noise is the only unwanted component, the total interference-plus-noise covariance is $\mathbf R_{nn}=\mathbf R_{vv}$. White Noise Gain (WNG) quantifies the beamformer's sensitivity to that noise. Wind produces pressure fluctuations that may remain correlated between nearby microphones, depending on spacing and frequency. See the example in [Chapter 14 §14.8](14_spatial-wearable-arrays.md#sec-14-8).
 - **Isotropic diffuse noise**: represents late room reverberation or ambient background mixed uniformly across directions via repeated wall reflections, $\mathbf R_{\mathrm{diff}}=\phi_d\mathbf\Gamma$. As proved by spherical integration in [Chapter 0 §0.5.4](00_math-foundations.md#sec-0-5-4) Eq. (0-44), the normalized 3D spherically isotropic spatial coherence matrix has entries $[\mathbf\Gamma]_{ij}=\operatorname{sinc}(2fd_{ij}/c)$ with $\operatorname{sinc}(x)=\sin(\pi x)/(\pi x)$. At low frequencies and small spacings $[\mathbf\Gamma]_{ij}\to 1$ (highly in-phase across sensors, enabling compact differential arrays); at half-wavelength multiples $[\mathbf\Gamma]_{ij}=0$; and at high frequencies or wide spacings $\mathbf\Gamma\to\mathbf I$. For a 2D cylindrical diffuse field confined to the horizontal plane, the coherence becomes $J_0(2\pi fd_{ij}/c)$ ([Habets and Gannot, *JASA*, 2008](https://israelcohen.com/wp-content/uploads/2018/05/JASA_Nov2008.pdf)).
-- **Directional point interference**: represents competing talkers or localized sources; a single point interferer contributes rank-$1$ covariance $\phi_i\vec a(\theta_i)\vec a^H(\theta_i)$, whose off-diagonal phase structure allows adaptive beamformers to place a null toward $\theta_i$.
+- **Directional point interference**: represents a competing talker or another localized source. A single point interferer contributes a rank-$1$ term $\phi_i\vec a(\theta_i)\vec a^H(\theta_i)$. An adaptive beamformer can use the interchannel phase relationships to attenuate the interferer. At a finite interference-to-noise ratio, MVDR may leave a small response at the interference direction, as [Exercise E05-02](#e05-02) shows.
 
 Following [Chapter 2 §§2.6.3–2.6.4](02_basics-signal-model.md#sec-2-6-3), the White Noise Gain (WNG) and diffuse-field Directivity Factor $Q$ (and Directivity Index, DI) of any weight $\vec w$ for desired steering vector $\vec a$ are
 
@@ -242,11 +244,13 @@ Four physical effects dominate real-world first-order DMA deployment:
     $$\frac{\partial}{\partial r}\!\left(\frac{e^{-\mathrm{j}\kappa r}}{r}\right)
     =-\left(\mathrm{j}\kappa+\frac{1}{r}\right)\frac{e^{-\mathrm{j}\kappa r}}{r}.$$
 
-    Alongside the far-field term $\mathrm{j}\kappa$, the inverse-range near-field term $1/r$ gives close-talk low frequencies an extra bass lift $\propto\sqrt{1+1/(\kappa r)^2}\sim 1/(\kappa r)$ over distant noise. This naturally offsets part of the $+6\ \mathrm{dB/oct}$ roll-off in headsets while introducing bass timbre shifts as mouth distance varies; conversely, in reverberant rooms, strong early reflections entering the mainlobe routinely pull effective DI below free-field theory.
+    For an on-axis source, reference both responses to the pressure at the nearer microphone. With $d\ll r$ and $\kappa d\ll1$, the internal delay ratio $\alpha$ gives $H_{\mathrm{near}}\approx d[\mathrm{j}\kappa(1+\alpha)+1/r]$. The far-field response is $H_{\mathrm{far}}\approx\mathrm{j}\kappa d(1+\alpha)$, giving a magnitude ratio of about $\sqrt{1+1/[\kappa r(1+\alpha)]^2}$. At $f=100\ \mathrm{Hz}$ and $r=0.1\ \mathrm m$, this is $14.89\ \mathrm{dB}$ for a dipole ($\alpha=0$) and $9.27\ \mathrm{dB}$ for a cardioid ($\alpha=1$).
+
+    The proximity effect offsets part of the $+6\ \mathrm{dB/oct}$ roll-off and makes bass response sensitive to mouth distance. In a reverberant room, strong early reflections arriving in the main lobe can also reduce effective DI below the free-field value.
 
 3. **MEMS acoustic gasket-leakage phase mismatch**: at $d=1$–$2\ \mathrm{cm}$ and $200\ \mathrm{Hz}$, true acoustic phase difference $\kappa d$ is only $2^\circ$–$4^\circ$, so a tiny gasket leak introducing a $3^\circ$–$15^\circ$ first-order high-pass phase shift overwhelms the acoustic path difference and severely degrades the rear null ([E05-16](#e05-16) quantifies how a $5^\circ$ leak lifts rear response $+1.52\ \mathrm{dB}$ above the nominal unit front response).
 
-4. **Single-frequency check and higher-order trade-offs**: for $d=2\ \mathrm{cm}$, $c=343\ \mathrm{m/s}$, and cardioid $\alpha=1$ ($T\approx 58.31\ \mu\mathrm{s}$), at $500\ \mathrm{Hz}$ nominal on-axis magnitude is $|H_f|=2\sin(\kappa d)\approx 0.3643$, equalized $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(|H_f|^2/2)\approx -11.78\ \mathrm{dB}$, and $1\%$ gain mismatch fills the rear null to $-31.23\ \mathrm{dB}$ (normalized to nominal on-axis gain); at $\kappa d=\pi$ ($\approx 8.58\ \mathrm{kHz}$) on-axis comb cancellation sets the upper band edge.
+4. **Single-frequency check and higher-order trade-offs**: for $d=2\ \mathrm{cm}$, $c=343\ \mathrm{m/s}$, and cardioid $\alpha=1$ ($T\approx 58.31\ \mu\mathrm{s}$), at $500\ \mathrm{Hz}$ nominal on-axis magnitude is $|H_f|=2|\sin(\kappa d)|\approx 0.3643$, equalized $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(|H_f|^2/2)\approx -11.78\ \mathrm{dB}$, and $1\%$ gain mismatch fills the rear null to $-31.23\ \mathrm{dB}$ (normalized to nominal on-axis gain); at $\kappa d=\pi$ ($\approx 8.58\ \mathrm{kHz}$) on-axis comb cancellation sets the upper band edge.
 
     Cascading $N$-th-order differentials (e.g., second-order hypercardioid $Q_{\max}=9\leftrightarrow 9.54\ \mathrm{dB}$) shrinks unequalized low-frequency on-axis gain to $\mathcal O((\kappa d)^N)$, scaling equalized white-noise power as $(\lambda/d)^{2N}$ ($+6N\ \mathrm{dB/oct}$; see [Elko, 2004](https://doi.org/10.1007/1-4020-7769-6_2) and [Benesty and Chen, Springer, 2013](https://doi.org/10.1007/978-3-642-33753-6)). Practical compact arrays therefore split bands: first-order or DSB at very low frequencies, higher-order differential in midband, and conventional beamforming at high frequencies.
 
@@ -269,7 +273,7 @@ Two rules clear up the most common points of confusion:
 - **Why write $2\operatorname{Re}[\lambda(1-\vec w^H\vec a)]=\lambda(1-\vec w^H\vec a)+\lambda^*(1-\vec a^H\vec w)$?** A single complex term $\lambda(1-\vec w^H\vec a)$ is not real; adding its complex conjugate forces the Lagrangian $L(\vec w,\lambda)\in\mathbb R$ to stay real, encoding both $\operatorname{Re}(\vec w^H\vec a)=1$ and $\operatorname{Im}(\vec w^H\vec a)=0$ cleanly.
 - **Why is there NO factor of $2$ in $\partial(\vec w^H\mathbf R_{nn}\vec w)/\partial\vec w^*=\mathbf R_{nn}\vec w$?** Because $\vec w$ is held constant when differentiating with respect to $\vec w^*$, the quadratic form is merely *linear* in $\vec w^*$; in real coordinates, the factor of $2$ from $\partial(w_{\mathrm R}^2+w_{\mathrm I}^2)/\partial w_{\mathrm R}=2w_{\mathrm R}$ cancels against the $\tfrac{1}{2}$ inside $\partial/\partial w^*$. Likewise, $\partial(\vec w^H\vec a)/\partial\vec w^*=\vec a$ while $\partial(\vec a^H\vec w)/\partial\vec w^*=\vec 0$.
 
-**Lagrange-multiplier derivation**: Build real Lagrangian $L(\vec w,\lambda)$, set $\partial L/\partial\vec w^*=\vec 0$, and enforce $\vec w^H\vec a=1$ (writing positive real scalar $q=\vec a^H\mathbf R_{nn}^{-1}\vec a>0$):
+**Lagrange-multiplier derivation**: Assume $\mathbf R_{nn}$ is Hermitian positive definite and $\vec a\ne\vec 0$, so $q=\vec a^H\mathbf R_{nn}^{-1}\vec a>0$. Build the real Lagrangian $L(\vec w,\lambda)$, set $\partial L/\partial\vec w^*=\vec 0$, and enforce $\vec w^H\vec a=1$:
 
 $$\begin{aligned}
 L(\vec w,\lambda)
@@ -312,7 +316,7 @@ In whitened space the noise covariance is $\mathbf I$, so the optimal weight sim
 - **Numerator $\mathbf R_{nn}^{-1}\vec a\in\mathbb C^{M\times 1}$**: combines noise whitening, target matching, and mapping back to sensor space in one operator, carrying units of inverse noise power;
 - **Denominator $q=\vec a^H\mathbf R_{nn}^{-1}\vec a>0$**: positive real scalar with the same units, normalizing target response strictly to dimensionless $1$ while its reciprocal $1/q$ equals minimum residual noise power.
 
-Check two limiting cases of Eq. (5-9): spatially white noise $\mathbf R_{nn}=\phi_n\mathbf I$ recovers DSB, while isotropic diffuse noise $\mathbf R_{nn}=\phi_d\mathbf\Gamma$ recovers Eq. (5-6) superdirective beamforming.
+For spatially white noise $\mathbf R_{nn}=\sigma_n^2\mathbf I$ with $\sigma_n^2>0$, Eq. (5-9) gives the normalized matched filter $\vec a/\|\vec a\|_2^2$. When each steering entry has unit magnitude, $\|\vec a\|_2^2=M$ and the result is conventional equal-weight DSB. Isotropic diffuse noise with $\mathbf R_{nn}=\phi_d\mathbf\Gamma$, $\phi_d>0$, and invertible $\mathbf\Gamma$ gives the superdirective beamformer in Eq. (5-6). At DC, $\mathbf\Gamma$ for a multi-microphone array has rank one and requires regularization before using the inverse formula.
 
 **Essential distinction: MPDR vs. MVDR and target self-cancellation under mismatch (Van Trees, *Optimum Array Processing*, 2002)**
 
@@ -351,7 +355,7 @@ $$\begin{aligned}
 with equality **if and only if** $\vec a_{\mathrm{true}}=c\vec a$ (collinear):
 
 - **Exact match or pure complex-scale mismatch ($\Delta_{\mathrm{CS}}=0$)**: the $\phi_s$ term vanishes, $\mathbf R_{xx}^{-1}\vec a=(1+\phi_s q_t)^{-1}\mathbf R_{nn}^{-1}\vec a$, the positive scalar cancels identically, and $\vec w_{\mathrm{MPDR}}=\vec w_{\mathrm{MVDR}}$ with constant true response $c$;
-- **Noncollinear shape mismatch ($\Delta_{\mathrm{CS}}>0$)**: MPDR treats the mismatched target outer product $\phi_s\vec a_{\mathrm{true}}\vec a_{\mathrm{true}}^H$ inside $\mathbf R_{xx}$ as interference. As target power $\phi_s$ grows, the denominator increases as $\mathcal O(\phi_s)$, driving $|\vec w_{\mathrm{MPDR}}^H\vec a_{\mathrm{true}}|\propto 1/\phi_s\to 0$—the stronger the desired talker, the deeper the self-cancellation ([E05-08](#e05-08) demonstrates the orthogonal extreme). Production pipelines therefore estimate clean $\hat{\mathbf R}_{nn}$ via VAD/SPP or neural masks rather than inverting $\hat{\mathbf R}_{xx}$ directly.
+- **Noncollinear shape mismatch ($\Delta_{\mathrm{CS}}>0$)**: MPDR treats the mismatched target outer product $\phi_s\vec a_{\mathrm{true}}\vec a_{\mathrm{true}}^H$ inside $\mathbf R_{xx}$ as interference. For $r\ne0$, the magnitude of the true response approaches $|r|/(\phi_s\Delta_{\mathrm{CS}})$ asymptotically as target power $\phi_s$ grows. [E05-08](#e05-08) works through this noncollinear case. For $r=0$, the response in the true target direction is exactly zero for every $\phi_s$. Estimating target-free $\hat{\mathbf R}_{nn}$ with VAD/SPP or neural masks keeps the target contribution out of this solve.
 
 **Numerical check: how a $3^\circ$ pointing error causes MPDR self-cancellation at high SNR**
 
@@ -378,9 +382,9 @@ $$\begin{aligned}
 
 ![Figure 16 Beampattern comparison](../figures_en/fig16_beampattern.png)
 
-**How to read Figure 16**: Two polar dB beampattern panels ($0^\circ$-normalized, clipped at $-40\ \mathrm{dB}$) present two $8$-mic ULAs; within each panel, both algorithms are compared under strictly identical element count and physical aperture:
+**How to read Figure 16**: Each panel compares two algorithms on the same eight-microphone ULA. The patterns are normalized at $0^\circ$, with responses below $-40\ \mathrm{dB}$ plotted at the same floor. On a narrow screen, [open the full-size figure](../figures_en/fig16_beampattern.png) to check the angle labels and line styles.
 
-- **Left panel (a) $d = 0.5\lambda$**: DSB (solid blue) is symmetric with $-12.8\ \mathrm{dB}$ first sidelobes, whereas MVDR (dashed red) under $\mathbf R_{nn}=\mathbf I+10\vec a_{20^\circ}\vec a_{20^\circ}^H$ places a **$-50.7\ \mathrm{dB}$** null toward the $+20^\circ$ interferer at the cost of a $1$–$3\ \mathrm{dB}$ sidelobe lift on the quiet left hemisphere.
+- **Left panel (a) $d = 0.5\lambda$**: DSB (solid blue) is symmetric, with first sidelobes at about $-12.8\ \mathrm{dB}$. MVDR (dashed red), with $\mathbf R_{nn}=\mathbf I+10\vec a_{20^\circ}\vec a_{20^\circ}^H$, has a **$-50.7\ \mathrm{dB}$** response toward the $+20^\circ$ interferer and raises some sidelobes on the left by about $1$–$3\ \mathrm{dB}$.
 - **Right panel (b) $d = 0.2\lambda$**: On the identical compact aperture, DSB (solid blue) widens markedly, whereas superdirective beamforming (dash-dot green, relative diagonal loading $10^{-6}$) narrows the mainlobe substantially—illustrating the compact-aperture trade of WNG for directivity.
 
 #### Diagonal Loading, WNG Constraint, and LOCATA Real-Recording Comparison
@@ -623,6 +627,8 @@ Let $\vec b\in\mathbb C^{M\times 1}$ denote the interferer's steering vector (or
 
 $$\vec w_e^H\vec a=a_e,\qquad \vec w_e^H\vec b=\eta b_e\qquad (e\in\{\mathrm{L},\mathrm{R}\}).\tag{5-12}$$
 
+With $\mathbf C=[\vec a,\vec b]$, the solver uses $\mathbf C^H\vec w_e=\vec f_e$ with $\vec f_e=[a_e^*,\eta b_e^*]^\top$. The output constraints in Eq. (5-12) are the conjugates of these solver constraints. For $b_{\mathrm L}=1$ and $b_{\mathrm R}=-\mathrm{j}$, the interferer outputs are $\eta$ and $-\mathrm{j}\eta$, preserving the right-to-left ratio $-\mathrm{j}$.
+
 Whenever $\eta>0$ and $b_{\mathrm{L}},b_{\mathrm{R}}\ne 0$, interference drops by $20\log_{10}(1/\eta)\ \mathrm{dB}$ while preserving right/left complex ratio $b_{\mathrm{R}}/b_{\mathrm{L}}$ identically (hand derivations and audio in [E05-18](#e05-18)–[E05-20](#e05-20); Binaural Signal Matching for irregular wearables in [Chapter 14 §§14.5–14.7](14_spatial-wearable-arrays.md#sec-14-5)). Under an MSE criterion, **Binaural MWF (BMWF)** and partial noise estimation (MWF-N; [Doclo et al., *Speech Communication*, 2007](https://hal.science/hal-00499178v1/document); [Cornelis et al., *IEEE TASLP*, 2010](https://doi.org/10.1109/TASL.2009.2028374)) similarly mix a fraction of reference-ear noise into the target term to balance noise reduction and spatiality.
 
 <a name="sec-5-5-1"></a>
@@ -640,14 +646,16 @@ J_n&=\mathbb E\!\left[|\vec w^H\vec n|^2\right]
 =\vec w^H\mathbf R_{nn}\vec w.
 \end{aligned}$$
 
-Minimizing the weighted cost $J(\vec w)=J_s+\mu J_n$ ($\mu>0$, avoiding $1/\mu$ singularity as $\mu\to 0^+$) sets $\partial J/\partial\vec w^*=\mathbf R_{ss}(\vec w-\vec e_r)+\mu\mathbf R_{nn}\vec w=\vec 0$, yielding:
+Minimize the weighted cost $J(\vec w)=J_s+\mu J_n$ with $\mu>0$. Setting the Wirtinger gradient $\partial J/\partial\vec w^*=\mathbf R_{ss}(\vec w-\vec e_r)+\mu\mathbf R_{nn}\vec w$ to zero gives the following unique solution when $\mathbf R_{ss}+\mu\mathbf R_{nn}$ is invertible.
 
 $$\begin{aligned}
 J(\vec w)&=J_s+\mu J_n,\\
 \vec w_{\mathrm{SDW}}&=(\mathbf R_{ss}+\mu\mathbf R_{nn})^{-1}\mathbf R_{ss}\vec e_r.
 \end{aligned}\tag{5-13}$$
 
-Setting $\mu=1$ under $\mathbb{E}[\vec s\vec n^H]=\mathbf 0$ recovers MMSE MWF; $\mu>1$ stresses noise reduction, $\mu<1$ stresses fidelity, and $\mu\to\infty$ drives $\vec w_{\mathrm{SDW}}\to\vec 0$ (muting output rather than approaching MVDR). Under the **rank-$1$ target model** $\mathbf R_{ss}=\phi_s\vec a\vec a^H$ with $a_r=1$, we have $\mathbf R_{ss}\vec e_r=\phi_s\vec a$.
+Setting $\mu=1$ under $\mathbb{E}[\vec s\vec n^H]=\mathbf 0$ recovers MMSE MWF. Values $\mu>1$ favor noise reduction, and $\mu<1$ favors fidelity. If $\mathbf R_{nn}\succ\mathbf 0$, then $\vec w_{\mathrm{SDW}}\to\vec 0$ as $\mu\to\infty$. A singular $\mathbf R_{nn}$ can preserve target components in its null space even when the sum in Eq. (5-13) is invertible. See [Appendix A E16-08](16_appendix-symbols-math.md#e16-08).
+
+Under the **rank-$1$ target model** $\mathbf R_{ss}=\phi_s\vec a\vec a^H$ with $a_r=1$, we have $\mathbf R_{ss}\vec e_r=\phi_s\vec a$. The MVDR factorization below also requires $\mathbf R_{nn}\succ\mathbf 0$.
 
 Applying Sherman–Morrison ([Chapter 0 §0.3.4](00_math-foundations.md#sec-0-3-4)) to $(\mu\mathbf R_{nn}+\phi_s\vec a\vec a^H)^{-1}$ then factors Eq. (5-13) into MVDR cascaded with a scalar Wiener post-filter ([Grimm et al., 2016](https://doi.org/10.1186/s13634-016-0375-6)):
 
@@ -667,7 +675,7 @@ G_\mu=\frac{\phi_s q}{\mu+\phi_s q},\\
 \vec w_{\mathrm{SDW}}&=G_\mu\vec w_{\mathrm{MVDR}}.
 \end{aligned}\tag{5-14}$$
 
-Here $\xi_{\mathrm{out}}=\phi_s q$ is precisely the MVDR output a priori SNR, and $\mu\to 0^+$ smoothly drives $G_\mu\to 1$ back to distortionless MVDR. Whenever strong reverberation renders $\mathbf R_{ss}$ full-rank ($\operatorname{rank}(\mathbf R_{ss})>1$), both scalar factorization and rank-$1$ trace shortcuts break down and one must solve Eq. (5-13) directly (see [E05-11](#e05-11)).
+Here $\xi_{\mathrm{out}}=\phi_s q$ is precisely the MVDR output a priori SNR, and $\mu\to 0^+$ smoothly drives $G_\mu\to 1$ back to distortionless MVDR. If strong reverberation raises the target covariance rank above one, the scalar factorization in Eq. (5-14) and the trace shortcut lose their rank-$1$ premise. Use the general form in Eq. (5-13) (see [E05-11](#e05-11)).
 
 <a name="sec-5-5-2"></a>
 
@@ -816,7 +824,7 @@ Limited by sensor count and low-frequency aperture, spatial beamformers still le
 
 Unlike binary frame-level VAD, **Speech Presence Probability (SPP)** assigns a continuous soft probability to every time–frequency bin $(k,\ell)$. In code, keep two probabilities distinct: $p_n(k,\ell)$ gating recursive noise-spectrum updates, and posterior $p_s(k,\ell)$ blending log-domain enhancement gains.
 
-To track slowly varying background noise without waiting for long pauses, **Minima Controlled Recursive Averaging (MCRA; [Cohen and Berdugo, *IEEE SPL*, 2002](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Jan2002.pdf))** tracks the local sliding-window minimum of smoothed power per bin, derives update probability $p_n(k,\ell)$ from the smoothed-to-minimum ratio, and modulates the output residual noise PSD estimate $\hat\lambda_d(k,\ell)$ (distinct from single-mic input white-noise variance $\phi_n$ in §5.1) via time-varying forgetting factor $\tilde\alpha_d(k,\ell)$:
+To track slowly varying background noise without waiting for long pauses, **Minima Controlled Recursive Averaging (MCRA; [Cohen and Berdugo, *IEEE SPL*, 2002](https://israelcohen.com/wp-content/uploads/2018/05/SPL_Jan2002.pdf))** tracks the local sliding-window minimum of smoothed power per bin, derives update probability $p_n(k,\ell)$ from the smoothed-to-minimum ratio, and modulates the output residual noise PSD estimate $\hat\lambda_d(k,\ell)$ ([§5.4](#sec-5-4) uses $\sigma_n^2$ for the input spatially white noise variance at each microphone) via time-varying forgetting factor $\tilde\alpha_d(k,\ell)$:
 
 $$\begin{aligned}
 \tilde\alpha_d(k,\ell)&=\alpha_d+(1-\alpha_d)\,p_n(k,\ell),\\
@@ -838,7 +846,9 @@ G=\max(1-r,G_{\min}),\qquad
 \hat S=GY.
 \end{aligned}\tag{5-21}$$
 
-Comparing with Eq. (5-14), under an ideal rank-$1$ target and consistent statistics, MVDR cascaded with single-channel Wiener post-filtering equals joint MWF identically; in practice, cascading decouples tuning with tiny overhead, whereas full-rank SDW-MWF avoids explicit steering vectors.
+Protect the denominator with a positive power floor if $\Phi_{yy}$ can be zero. For example, the [Wiener gain implementation](../codes/chapters/ch05/core/beamforming.py) divides by $\max(\Phi_{yy},\varepsilon)$. The gain floor $G_{\min}$ applies after division, so a silent bin can still produce $0/0$ if only the gain is floored.
+
+For an ideal rank-$1$ target and consistent statistics, MVDR followed by the Wiener gain in Eq. (5-21) equals standard MWF ($\mu=1$ in Eq. (5-14)) when neither floor affects the result. For example, if total beamformer output power is $0.505$ and noise power is $0.5$, the Wiener gain is about $0.00990$. Setting $G_{\min}=0.1$ makes the cascade apply a gain of $0.1$, above the standard MWF gain. The cascade lets each stage be tuned separately. Full-rank SDW-MWF avoids explicit steering vectors.
 
 Moving to the log-spectral amplitude criterion, define per-bin **a priori SNR** $\xi(k,\ell)=\phi_s(k,\ell)/\hat\lambda_d(k,\ell)$, **a posteriori SNR** $\gamma(k,\ell)=|Y(k,\ell)|^2/\hat\lambda_d(k,\ell)$, and combined variable $\nu=\frac{\xi}{1+\xi}\gamma$.
 
@@ -850,6 +860,8 @@ E_1(\nu)&=\int_\nu^\infty\frac{e^{-t}}{t}\,\mathrm{d}t,\\
 \hat\xi(k,\ell)&=\alpha_{\mathrm{DD}}\frac{|G(k,\ell-1)Y(k,\ell-1)|^2}{\hat\lambda_d(k,\ell-1)}\\
 &\quad +(1-\alpha_{\mathrm{DD}})\max\!\big(\gamma(k,\ell)-1,\,0\big).
 \end{aligned}\tag{5-22}$$
+
+Evaluating $E_1(\nu)$ requires $\nu>0$, and the SNR formulas need a positive floor for the noise power denominator. Handle zero input explicitly or guard zero and very small SNRs before computing the exponential integral. The $\gamma=0$ point in Figure 51 uses a fixed $G_{H_1}$ and illustrates the posterior probability at that boundary.
 
 Combine speech-absent hypothesis $H_0: Y\sim\mathcal{CN}(0,\hat\lambda_d)$ (prior absence probability $q_0=P(H_0)\in(0,1)$, floor gain $G_{\min}$) and speech-present hypothesis $H_1: Y\sim\mathcal{CN}(0,\hat\lambda_d+\phi_s)$ (conditional gain $G_{H_1}$). Substituting the circular complex Gaussian density $f(Y;\sigma^2)=\frac{1}{\pi\sigma^2}\exp(-|Y|^2/\sigma^2)$ reduces the likelihood ratio $\Lambda=f_0(Y)/f_1(Y)$ to
 
@@ -1237,6 +1249,7 @@ The table below organizes all 20 exercises into three study tiers—work through
 | **★ Advanced & Cross-Chapter** | [E05-09](#e05-09), [E05-12](#e05-12)–[E05-14](#e05-14), [E05-17](#e05-17)–[E05-20](#e05-20) | First-order SH tetrahedron sampling (§5.8), mask nonnegativity & rank jump (§5.9), SOCP norm-ball constraint (§5.4.1), derivative-constrained MSE (§5.5), Kronecker planar array (§5.5), binaural BMVDR/BLCMV cues (§5.5) |
 
 > **Cross-Chapter Linked Exercises**: Three earlier exercises pair directly with this chapter's derivations—
+>
 > - [Chapter 1 E01-11](01_problem-definition.md#e01-11): MEMS vs. ECM $1/f^3$ differential self-noise budget reversal (links to §5.3.1);
 > - [Chapter 2 E02-19](02_basics-signal-model.md#e02-19): 3D spherical vs. 2D cylindrical diffuse coherence mismatch in superdirective arrays (links to §§5.1, 5.3);
 > - [Chapter 3 E03-17](03_array-geometry.md#e03-17): rigid-sphere $1.5\times$ low-frequency effective aperture gain (links to §5.8).
@@ -1341,7 +1354,7 @@ In the complex case, $y=1.5$, $\vec v=[0.35,0.2\mathrm{j},-0.15+0.15\mathrm{j}]^
 Analyze three properties of §5.7's post-filtering noise estimators and probabilistic gain blending:
 
 1. **Zelinski nonnegativity and mismatch bias**: for $3$-mic, $3$-snapshot $\mathbf X=\begin{bmatrix}1&\mathrm{j}&2\\2\mathrm{j}&1&0\\-1&2&\mathrm{j}\end{bmatrix}$ and $\mathbf\Phi=\frac{1}{3}\mathbf X\mathbf X^H$, compute $\hat\phi_{n,\mathrm{in}}=A-C$ from Eq. (5-19), prove it identically equals the mean pairwise squared channel difference (hence always $\ge 0$), and test noiseless mismatched inputs $[1,0.8]^\top$ and $[1,+\mathrm{j}]^\top$.
-2. **McCowan coherence correction and $\rho\to 1$ blow-up**: for aligned $2$-mic $A=\phi_s+\phi_n$ and $C=\phi_s+\rho\phi_n$ (known diffuse coherence $\rho$), solve for $(\phi_n,\phi_s)$, evaluate the exact equal-weight output Wiener gain at $\phi_s=3,\phi_n=1,\rho=0.3$, and compare noise-estimate error under a $+0.01$ cross-spectrum perturbation at $\rho=0.3$ versus $\rho=0.99$.
+2. **McCowan coherence correction and $\rho\to 1$ blow-up**: for aligned $2$-mic $A=\phi_s+\sigma_n^2$ and $C=\phi_s+\rho\sigma_n^2$ (known diffuse coherence $\rho$), solve for $(\sigma_n^2,\phi_s)$, evaluate the exact equal-weight output Wiener gain at $\phi_s=3,\sigma_n^2=1,\rho=0.3$, and compare noise-estimate error under a $+0.01$ cross-spectrum perturbation at $\rho=0.3$ versus $\rho=0.99$.
 3. **OM-LSA Bayes posterior and geometric vs. arithmetic gain blending**: following §5.7.2 Eq. (5-23) and Figure 51 with linear a priori SNR $\xi=3$, a posteriori SNR $\gamma=4$, given conditional gain $G_{H_1}=0.8$, and gain floor $G_{\min}=0.1$, compute posterior speech presence probability $p_s$, OM-LSA geometric gain $G_{\mathrm{geo}}=G_{H_1}^{p_s}G_{\min}^{1-p_s}$, and same-weight arithmetic mix $G_{\mathrm{arith}}=p_s G_{H_1}+(1-p_s)G_{\min}$ across $q_0\in\{0.5,\,0.2,\,0,\,1\}$, and explain the interior versus endpoint behavior via the AM–GM inequality.
 
 **Reference Answer**:
@@ -1358,7 +1371,7 @@ Analyze three properties of §5.7's post-filtering noise estimators and probabil
 
     Dividing by $M(M-1)$ proves $A-C=\frac{1}{M(M-1)}\sum_{i<j}\hat{\mathbb{E}}[\lvert x_i-x_j\rvert^2]\ge 0$ (here pairwise mean-square differences are $11/3,14/3,7/3$, divided by $6$ equals $16/9$), guaranteeing nonnegativity under uniform averaging; yet noiseless gain mismatch $[1,0.8]^\top$ and phase misalignment $[1,+\mathrm{j}]^\top$ fabricate false noise estimates of $0.02$ and $1$, respectively.
 
-2. Eliminating yields $\phi_n=\frac{A-C}{1-\rho}$ and $\phi_s=\frac{C-\rho A}{1-\rho}$. At $\rho=0.3$ ($A=4,C=3.3$), this recovers $\phi_n=1,\phi_s=3$ exactly, with equal-weight output noise $(1+0.3)/2=0.65$ and Wiener gain $3/3.65=60/73\approx 0.8219$. A $+0.01$ cross-spectrum perturbation incurs $\Delta\hat\phi_n=-0.01/(1-\rho)$: only $-0.0143$ at $\rho=0.3$, yet amplified $100\times$ to $-1.0$ at $\rho=0.99$ (wiping out the noise estimate completely), and singular at $\rho=1$.
+2. Eliminating yields $\sigma_n^2=\frac{A-C}{1-\rho}$ and $\phi_s=\frac{C-\rho A}{1-\rho}$. At $\rho=0.3$ ($A=4,C=3.3$), this recovers $\sigma_n^2=1,\phi_s=3$ exactly, with equal-weight output noise $(1+0.3)/2=0.65$ and Wiener gain $3/3.65=60/73\approx 0.8219$. A $+0.01$ cross-spectrum perturbation incurs $\Delta\widehat{\sigma_n^2}=-0.01/(1-\rho)$: only $-0.0143$ at $\rho=0.3$, yet amplified $100\times$ to $-1.0$ at $\rho=0.99$ (wiping out the noise estimate completely), and singular at $\rho=1$.
 3. Here $\nu=\gamma\xi/(1+\xi)=3$ and likelihood ratio $\Lambda=(1+\xi)e^{-\nu}=4e^{-3}\approx 0.199148$. Substituting into Eq. (5-23) gives the four cases below (reproduced by `om_lsa_probability_combination()` in `chapter05_experiments.py`, which fixes $G_{H_1}=0.8$ to isolate Bayes blending without running the full LSA integral or MCRA recursion):
 
 | Prior Absence $q_0$ | Speech-Presence Posterior $p_s$ | OM-LSA Geometric Gain $G_{\mathrm{geo}}$ | Arithmetic Mix $G_{\mathrm{arith}}$ |
@@ -1527,6 +1540,7 @@ Consider a $2\times 2$ uniform rectangular planar array with $\vec a(\psi_x,\psi
     \mathbf R_y=\operatorname{diag}(1,3).$$
 
     Prove that Kronecker MVDR equals joint $4\times 4$ MVDR and compute the complex weights.
+
 2. **Cross-hair nulls under an oblique interferer**: switch to white noise $\mathbf I_4$ plus a single oblique point interferer at $(\pi/2,\pi/2)$, comparing separable nulling beams against joint $4\times 4$ LCMV on $G_{\mathrm{WNG}}$ and bystander $(\pi/2,0)$ power.
 
 **Reference Answer**:
@@ -1559,7 +1573,7 @@ On a $3$-mic array with target $\vec a=[1,1,1]^\top$, interferer $\vec b=[1,-1,1
 
 **Reference Answer**: BMVDR collapses both ears to $[1,1,1]^\top/3$, giving identical interferer outputs $+1/3$ and collapsing the right/left ratio from $-1$ to $+1$ (pulling the interferer straight onto the target center).
 
-For BLCMV with $\mathbf C=[\vec a,\vec b]$, compute $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}3&1\\1&3\end{bmatrix}$ and $\mathbf G^{-1}=\frac{1}{8}\begin{bmatrix}3&-1\\-1&3\end{bmatrix}$. Substituting into $\vec w_e=\mathbf C\mathbf G^{-1}[1,\eta b_e]^\top$ gives left ($b_{\mathrm L}=1$) $\mathbf G^{-1}[1,1/3]^\top=[1/3,0]^\top\implies\vec w_{\mathrm L}=[1,1,1]^\top/3$ and right ($b_{\mathrm R}=-1$) $\mathbf G^{-1}[1,-1/3]^\top=[5/12,-1/4]^\top\implies\vec w_{\mathrm R}=[1,4,1]^\top/6$:
+For BLCMV with $\mathbf C=[\vec a,\vec b]$, compute $\mathbf G=\mathbf C^H\mathbf C=\begin{bmatrix}3&1\\1&3\end{bmatrix}$ and $\mathbf G^{-1}=\frac{1}{8}\begin{bmatrix}3&-1\\-1&3\end{bmatrix}$. Substituting into $\vec w_e=\mathbf C\mathbf G^{-1}[1,\eta b_e^*]^\top$ gives left ($b_{\mathrm L}=1$) $\mathbf G^{-1}[1,1/3]^\top=[1/3,0]^\top\implies\vec w_{\mathrm L}=[1,1,1]^\top/3$ and right ($b_{\mathrm R}=-1$) $\mathbf G^{-1}[1,-1/3]^\top=[5/12,-1/4]^\top\implies\vec w_{\mathrm R}=[1,4,1]^\top/6$:
 
 | Binaural Scheme | Left Weight $\vec w_{\mathrm{L}}$ | Right Weight $\vec w_{\mathrm{R}}$ | Interferer Output $(Y_{\mathrm{L}},Y_{\mathrm{R}})$ | Interferer Right/Left Ratio |
 |---|---|---|---|---|

@@ -8,7 +8,9 @@
 
 In engineering practice, sound source localization begins by separating two tasks: finding a direction and determining full coordinates. Direction of Arrival (DOA) gives only the angle of a source relative to the array, which a far-field plane-wave model can support. Full spatial localization additionally estimates source range, typically relying on near-field spherical wavefront curvature or triangulation across distributed baselines.
 
-This chapter begins with the most intuitive two-microphone cross-correlation time delay and builds step by step to multi-microphone spatial grid scanning, algebraic geometric solvers and near-field mismatch, adaptive spatial spectra, subspace decomposition and source enumeration, and finally sparse reconstruction, learning-based localization, and theoretical precision bounds. For convenient reference, the table below summarizes the core acronyms used in this chapter.
+This chapter begins with two-microphone delay estimation by cross-correlation, then develops grid scanning, geometric solvers and near-field mismatch, adaptive spatial spectra, subspace methods and source counting. The final sections cover sparse recovery, learning-based localization, and theoretical precision bounds.
+
+On a first pass, use Figure 12 in [§4.2](#sec-4-2) to check which microphone receives the signal first, the delay in sample periods, and the side of the array indicated by the estimated angle. Then read [§4.3](#sec-4-3) to see how several microphone pairs select a location together. When you need to distinguish overlapping speakers, continue to subspace methods and source counting in [§4.6](#sec-4-6).
 
 | Acronym | Full Term | Role in This Chapter |
 |---|---|---|
@@ -89,7 +91,7 @@ R[l]&=\sum_n x_1[n]x_2[n-l],\\
 
 In Eq. (4-1), integer lag $l$ is measured in samples and dividing by $f_s$ converts it into seconds. Shifting the earlier sequence $x_2$ rightward by $l>0$ samples via $x_2[n-l]$ aligns it with the later sequence $x_1[n]$, so $R[l]$ peaks at positive lag $l>0$, matching $\tau_{12}>0$.
 
-Consistent with [Chapter 0 §0.2](00_math-foundations.md#sec-0-2) and [Appendix A](16_appendix-symbols-math.md), for complex baseband sequences the second factor takes complex conjugation $x_2^*[n-l]$. Complex correlation is itself complex-valued: for $x_1=[0,\mathrm{j}]$ and $x_2=[1,0]$, the complex correlation at $l=+1$ equals $\mathrm{j}$, so taking the real part erases the true peak to $0$. Searching signed real maxima via Eq. (4-1) is self-consistent when both real audio channels share matched polarity, whereas unknown common complex phase rotations require picking peaks of $|R[l]|$.
+Consistent with [Chapter 0 §0.2](00_math-foundations.md#sec-0-2) and [Appendix A](16_appendix-symbols-math.md), for complex baseband sequences the second factor takes complex conjugation $x_2^*[n-l]$. Complex correlation is itself complex-valued: for $x_1=[0,\mathrm{j}]$ and $x_2=[1,0]$, the complex correlation at $l=+1$ equals $\mathrm{j}$, so taking the real part erases the true peak to $0$. Searching signed real maxima via Eq. (4-1) is self-consistent when both real audio channels share matched polarity, while peaks in $|R[l]|$ can be used when the two channels have an unknown constant phase difference.
 
 Evaluating all lags directly in the time domain for length-$N$ sequences costs $O(N^2)$ multiply-adds. By the Fourier cross-correlation theorem, time-domain sliding inner products equal pointwise cross-power spectral multiplication $X_1(f)X_2^*(f)$ in frequency (conjugating channel 2 before multiplying by channel 1) followed by one inverse transform; inserting a frequency-domain weight $\Phi(f)$ yields the Generalized Cross-Correlation (GCC) framework:
 
@@ -120,17 +122,19 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 \xrightarrow{B\to\infty}\delta(\tau-\tau_0).
 \end{aligned}$$
 
-Under an ideal single-path broadband model, PHAT collapses the correlation peak into a sharp impulse. Its side effect is equally clear: on any speech-free bin containing only uncorrelated noise $V_1,V_2$, whitening yields $V_1V_2^*/|V_1V_2^*|=e^{\mathrm{j}\phi_{\mathrm{rand}}}$, which still has unit modulus $1$ and amplifies random noise phase to the same vote weight as strong speech bins. Because PHAT also cannot repair reverberation-corrupted phase, practical code adds a denominator floor or band selection.
+In this single-path model, wider bandwidth narrows the PHAT peak. Ideal PHAT normalizes nonzero speech and noise cross-products to unit magnitude, $Q=V_1V_2^*/|V_1V_2^*|$. The mean of these per-frame weights can be nonzero even when the population noise cross-spectrum is zero. Take $V_2=e^{\mathrm{j}\Theta}$ with $\Theta$ uniform on $[0,2\pi)$, and let $V_1$ equal $V_2$ with probability $3/4$ or $-3V_2$ with probability $1/4$, independently of $\Theta$. Both means are zero, $\mathbb E[V_1V_2^*]=0$, and $\mathbb E[Q]=1/2$. A dominant interferer coherent across the two microphones can also put the PHAT peak at its own delay. Denominator protection or band selection can limit the contribution of weak bins.
 
-**Zero-padding against circular wrap-around and signed-lag index mapping in discrete `ifft`**. When coding Eq. (4-2) for frames of lengths $N_1$ and $N_2$, a raw $N$-point DFT/IDFT computes period-$N$ circular cross-correlation. To prevent head-to-tail wrap-around aliasing, choose an FFT length $N_{\mathrm{fft}}\ge N_1+N_2-1$ (commonly the next power of $2$, running in $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$).
+**Zero-padding and signed lags in discrete `ifft`**. An $N_{\mathrm{fft}}$-point DFT/IDFT gives a circular cross-correlation of the same period. For ordinary cross-correlation of finite sequences of lengths $N_1$ and $N_2$, choose $N_{\mathrm{fft}}\ge N_1+N_2-1$ so positive and negative lags do not wrap into each other. A power of two is common, with cost $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$.
 
-With real one-sided spectra (`rfft`), indices $0\le k\le\lfloor N_{\mathrm{fft}}/2\rfloor$ correspond to nonnegative physical frequencies $f_k=kf_s/N_{\mathrm{fft}}$; with two-sided DFT (`fft`), the upper half $k>N_{\mathrm{fft}}/2$ represents negative frequencies $(k-N_{\mathrm{fft}})f_s/N_{\mathrm{fft}}$. After calling `c = np.fft.ifft(G).real`, signed lags sit at opposite ends of the array:
+Use `rfft` for the real one-sided spectrum and `np.fft.rfftfreq(Nfft, 1/fs)` for its frequencies. For the two-sided `fft`, use `np.fft.fftfreq(Nfft, 1/fs)`. At even lengths, these two frequency grids label the same Nyquist bin as $+f_s/2$ and $-f_s/2$, respectively. Use `c = np.fft.irfft(G, n=Nfft)` for a one-sided real-signal spectrum or `c = np.fft.ifft(G)` for a full spectrum. If the input is real and the weighting preserves conjugate symmetry, `.real` can remove imaginary roundoff. With complex inputs, keep the complex output. Signed lags occupy opposite ends of the array.
 
 - **Nonnegative lags reside at the head of the array**: indices $m=0,1,\ldots,N_1-1$ map directly to integer lags $l=0,+1,\ldots,+(N_1-1)$ (Mic 1 arriving simultaneously or later);
 - **Negative lags wrap to the tail of the array**: negative integer lags $l=-(N_2-1),\ldots,-2,-1$ (Mic 1 arriving earlier than Mic 2) wrap modulo $N_{\mathrm{fft}}$ to $m=N_{\mathrm{fft}}-(N_2-1),\ldots,N_{\mathrm{fft}}-1$;
-- **Unwrapping and physical-aperture cropping**: prepending the tail slice `c[-(N2-1):]` ahead of the head slice `c[:N1]` produces the complete monotonically ordered correlation sequence over $l=-(N_2-1),\ldots,+(N_1-1)$, which is finally cropped to the physically admissible window $|l|/f_s\le d/c$ prior to peak picking.
+- **Unwrapping and physical-aperture cropping**. Prepend the tail slice `c[Nfft - (N2 - 1):]` to `c[:N1]`. If the second input has only one sample, the tail slice is empty. The resulting lag axis runs from $-(N_2-1)$ through $+(N_1-1)$. For two-microphone localization, restrict candidate lags to the physical interval $|l|/f_s\le d/c$.
 
-Also note the finite-length difference between unweighted cross-correlation and PHAT. For $\Phi(f)=1$, any $N_{\mathrm{fft}}\ge N_1+N_2-1$ reproduces the finite time-domain sum Eq. (4-1) to double-precision rounding after unwrapping. Because PHAT divides by $|X_1[k]X_2^*[k]|$, a nonlinear spectral whitening, its inverse transform is generally no longer supported strictly within $N_1+N_2-1$ samples; changing $N_{\mathrm{fft}}$ slightly alters the periodically sampled curve and should be documented when comparing implementations.
+For ordinary cross-correlation ($\Phi(f)=1$), this ordering covers every potentially nonzero lag and agrees with Eq. (4-1) up to rounding. PHAT spectral normalization changes this property. The tutorial's `gcc_phat` searches the same lag interval, but the weighted periodic sequence can have nonzero values outside it. Changing $N_{\mathrm{fft}}$ can also change the values inside it.
+
+For example, $x_1=[1,1]$ and $x_2=[1]$ give ordinary cross-correlation $1$ at both lags $0$ and $1$. Keeping the phase at nonzero bins and setting zeros to zero gives $[0.5,0.5]$ with $N_{\mathrm{fft}}=2$ and about $[0.6036,0.6036]$ at the same lags with $N_{\mathrm{fft}}=4$. When comparing PHAT implementations, record the FFT length, weighting rule, and peak search interval.
 
 ![Figure 28 Time-domain sliding inner product equals frequency-domain conjugate product plus IFFT](../figures_en/fig28_gcc_two_ways.png)
 
@@ -185,7 +189,7 @@ Next define the inverse kernel $E_l[k]=e^{+\mathrm{j}2\pi kl/8}$ and evaluate $r
 
 Varying the frequency-domain weight $\Phi(f)$ in Eq. (4-2) produces the classical family of GCC delay estimators. Before reading the table, fix three second-order spectral quantities: the **auto-power spectra** $G_{11}(f)=\mathbb{E}[|X_1(f)|^2]$ and $G_{22}(f)=\mathbb{E}[|X_2(f)|^2]$ measure each channel's average power at frequency $f$, while the **cross-power spectrum** $G_{12}(f)=\mathbb{E}[X_1(f)X_2^*(f)]$ measures their complex cross-correlation (hats $\hat G_{ij}$ denote multi-frame sample estimates).
 
-Dividing the squared cross-spectrum by the product of the two auto-spectra defines the dimensionless **magnitude-squared coherence** $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$, which equals $1$ for a noiseless single source and approaches $0$ on uncorrelated noise-only bins. The table below contrasts five classic weightings; systematic derivations appear in [Knapp and Carter (*IEEE TASSP*, 1976)](https://doi.org/10.1109/TASSP.1976.1162830):
+Dividing the squared cross-spectrum by the product of the two auto-spectra defines the dimensionless **magnitude-squared coherence** $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$, which equals $1$ for a noiseless single source and $0$ for noise whose population cross-spectrum is zero, wherever both powers are positive. Finite-frame estimates fluctuate. [Chapter 2 §2.5.2](02_basics-signal-model.md#sec-2-5-2) distinguishes source–noise correlation from correlation across noise channels. The table below contrasts five classic weightings; systematic derivations appear in [Knapp and Carter (*IEEE TASSP*, 1976)](https://doi.org/10.1109/TASSP.1976.1162830):
 
 | Weighting Name | Spectral Weight $\Phi(f)$ | Design Motivation and Operating Boundary |
 |---|---|---|
@@ -266,7 +270,7 @@ Taking $g_{\max}=1$ and $\delta=0.01$ compares their output magnitudes across fo
 
 In the second row, $g=0.01=\delta$. Additive regularization gives a weight magnitude of $0.5$, a floor in the denominator preserves unit magnitude, and hard gating sets the weight to zero.
 
-A positive gain on either channel preserves the cross-spectral phase and the position of the positive correlation peak. Reversing one channel's polarity multiplies it by $-1$. The signed real correlation flips, so the true peak becomes a trough. Check polarity and silence before interpreting a direction. The function `gcc_phat` raises an error on all-zero input.
+With the relative threshold $\delta=\varepsilon g_{\max}$ above, a positive gain on either channel preserves the cross-spectral phase and the position of the positive correlation peak. Reversing one channel's polarity multiplies it by $-1$. The signed real correlation flips, so the true peak becomes a trough. Check polarity and silence before interpreting a direction. The function `gcc_phat` raises an error on all-zero input.
 
 #### From Delay Peak to Angle: Interpolation, 4-Mic Subsample Alignment, and Figure 12's Model
 
@@ -274,7 +278,7 @@ Once the dual-mic delay estimate $\hat\tau_{12}$ is obtained, under the plane-wa
 
 $$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$
 
-Before invoking $\arcsin$, check the **physical visible region**: every real 3D plane wave obeys $|\sin\theta|\le 1$, so arrival-time difference cannot exceed the endfire transit time $|\tau_{12}|\le\tau_{\max}=d/c$. If the global lag-axis peak falls decisively in the invisible region $|c\hat\tau_{12}/d|>1$, the frame is dominated by a strong reflection outlier or cross-source mismatch; flag or discard it, or crop the search window beforehand to $|\tau|\le d/c$, rather than clamping outliers onto $\pm 90^\circ$ endfire.
+Before invoking $\arcsin$, check the **physical visible region**: every real 3D plane wave obeys $|\sin\theta|\le 1$, so arrival-time difference cannot exceed the endfire transit time $|\tau_{12}|\le\tau_{\max}=d/c$. If the global lag-axis peak falls decisively in the invisible region $|c\hat\tau_{12}/d|>1$, the peak is inconsistent with the assumed microphone spacing and synchronized direct-path model. Reflections, noise, or mismatched sources can lead to the wrong peak, and clock misalignment can shift it. Flag the frame for inspection or restrict the search to $|\tau|\le d/c$ before peak picking. Clipping an out-of-range lag to endfire would turn an invalid peak into an angle estimate.
 
 If an external convention measures angle from the array axis, replace $\arcsin$ with $\arccos$ in Eq. (4-4). Even inside the visible region, a single baseline retains a 3D cone of confusion and horizontal front–back mirror ambiguity, requiring non-collinear baselines to disambiguate, as shown in [§3.1 Geometric Identifiability](03_array-geometry.md#sec-3-1).
 
@@ -292,7 +296,9 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 &\quad+2\sum_{k=1}^{N/2-1}\operatorname{Re}\!\big\{H_k e^{+\mathrm{j}2\pi kt/N}\big\}.
 \end{aligned}\tag{4-5}$$
 
-When realizing $Q$-fold zero-padded interpolation via one-sided `irfft`, apply two boundary corrections together: first, halve the old Nyquist coefficient $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ before zero-padding, because after padding it becomes an interior positive bin that `irfft` pairs with a conjugate negative bin; second, multiply the inverse-transform output by $Q$ to undo the $1/(QN)$ scaling of `irfft`.
+If the three-point curvature denominator $D_R$ in Eq. (4-5) is zero, the quadratic fit has no usable vertex. Skip interpolation and keep the integer lag $l^*$.
+
+For $Q$-fold zero-padded interpolation with one-sided `irfft`, halve the old Nyquist coefficient $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ only when the original length $N$ is even and $Q>1$. The old Nyquist bin then becomes an interior positive bin, and `irfft` adds its conjugate partner. Multiply the inverse-transform output by $Q$ to compensate for the $1/(QN)$ normalization in `irfft`.
 
 Testing $Q=2$ zero-padding on an $N=8$ all-ones one-sided spectrum $H=[1,1,1,1,1]$ (theoretical half-sample value $g(0.5)\approx 0.628417437$) contrasts three variants:
 
@@ -305,6 +311,8 @@ Testing $Q=2$ zero-padding on an $N=8$ all-ones one-sided spectrum $H=[1,1,1,1,1
 Only the third row agrees with Eq. (4-5) to $10^{-16}$ across all $16$ half-sample points, strictly preserving every original integer sample. Uncalibrated differences between channel phase responses also alter the shape or position of the correlation peak, with the component linear in frequency contributing an extra group delay (see [§10.2](10_engineering-practice.md#sec-10-2)).
 
 ![Figure 12 Principle of GCC-PHAT](../figures_en/fig12_gcc_phat.png)
+
+On a narrow screen, [open the full-size figure](../figures_en/fig12_gcc_phat.png) to trace the waveforms, the correlation peak, and the angle diagram in order.
 
 Let us trace the complete numerical pipeline in Figure 12—from waveform shift through $16\times$ frequency-domain interpolation to angle inversion. The simulation uses a $4096$-sample bandlimited random source over $300$–$6000\ \mathrm{Hz}$, exact frequency-domain fractional delay plus Gaussian white noise of standard deviation $0.05$, and an $8192$-point FFT with $Q=16$ zero-padded interpolation:
 
@@ -353,7 +361,7 @@ Reading all three panels of Figure 13:
 
 #### Dual-Microphone Multi-Speaker Localization via Time–Frequency Sparsity (WDO / DUET)
 
-Dual-mic GCC-PHAT extracts only one global peak per frame and struggles when two or more talkers speak simultaneously. Speech in the STFT plane, however, exhibits strong **W-Disjoint Orthogonality (WDO)**: most active time–frequency bins $(k,\ell)$ are dominated by one talker at a time.
+A two-microphone GCC-PHAT estimate that keeps one global peak per frame has trouble representing several simultaneous talkers. The time–frequency representation provides another clue. Ideal **W-Disjoint Orthogonality (WDO)** means the sources occupy disjoint sets of time–frequency bins. For some speech signals and analysis windows, most of one talker's energy falls in bins where other talkers are weak. This is a useful approximation ([Yılmaz and Rickard, §III](https://personal.math.ubc.ca/~oyilmaz/preprints/duet_YR.pdf#page=4)).
 
 Exploiting this sparsity, **DUET (Degenerate Unmixing Estimation Technique)** by [Yılmaz and Rickard (*IEEE TSP*, 2004)](https://doi.org/10.1109/TSP.2004.828896) forms the complex spectral ratio $X_2(k,\ell)/X_1(k,\ell)=\hat a(k,\ell)e^{-\mathrm{j}2\pi f_k\hat\delta(k,\ell)}$ at each active bin, extracting instantaneous relative symmetric attenuation $\hat\alpha(k,\ell)=\hat a-\hat a^{-1}$ and relative delay
 
@@ -361,7 +369,7 @@ $$\hat\delta(k,\ell)=-\frac{1}{2\pi f_k}\arg\!\left(\frac{X_2(k,\ell)}{X_1(k,\el
 
 Note that $\hat\delta=\tau_{21}=-\tau_{12}$, and sensor spacing must stay below half the shortest wavelength to avoid phase wrapping. DUET then accumulates a power-weighted smoothed 2D histogram on the $(\alpha,\delta)$ plane with weights $|X_1 X_2|^p f_k^q$.
 
-Whenever sources have distinguishable attenuation–delay pairs and enough source-dominated bins, the histogram forms separate clusters, overcoming the "two mics, one source" bottleneck. Keep in mind that WDO alone does not guarantee distinct clusters (for instance, two sources sharing the same constant mixing ratio $2$ collapse into one cluster), and strong reverberation erodes time–frequency sparsity so clusters blur together.
+The histogram can form several peaks when sources have distinguishable attenuation and delay pairs and each dominates enough bins. Two sources with the same attenuation and delay fall in the same cluster. Strong reverberation can reduce the number of bins dominated by one source, broadening the clusters or making them overlap.
 
 > A single microphone pair is easily misled by an isolated reflection spike at low DRR or under multiple sources. Section 4.3 introduces SRP-PHAT, projecting every microphone pair's full correlation curve onto a spatial grid for joint voting.
 
@@ -748,6 +756,7 @@ Capon widens the peak-to-valley ratio to $1.125/0.225=\mathbf{5.0}$ ($6.99\ \mat
 Subspace methods orthogonally decompose the $M$-dimensional observation space into a $K$-dimensional **signal subspace** and an $(M-K)$-dimensional **noise subspace**; for complex inner-product spaces, orthogonal projection, and SVD background, see [Chapter 0 §0.3](00_math-foundations.md#sec-0-3).
 
 > **Reading Priority for Section 4.6**
+>
 > - **Essential on first pass**: [§4.6.1](#sec-4-6-1) (MUSIC and coherent multipath spatial smoothing), the dedicated **root-MUSIC** subsection immediately following it, and [§4.6.5](#sec-4-6-5) (AIC and MDL source-count estimation), which build the core subspace mechanism and source-count prerequisite.
 > - **Read on demand for engineering and research**: [§4.6.2](#sec-4-6-2) (ESPRIT and UCA phase-mode), [§4.6.3](#sec-4-6-3) (wideband coherent subspace focusing), and [§4.6.4](#sec-4-6-4) (direct-path screening under strong reverberation); feel free to skim these on a first reading and return when tackling circular arrays or heavy reverberation.
 
@@ -1058,7 +1067,7 @@ $$\begin{aligned}
 
 Equality holds at $\mathbf Z=\mathbf V^H\mathbf T_j\mathbf U=\mathbf I_M$; multiplying on the left by $\mathbf V$ and on the right by $\mathbf U^H$ yields the optimal unitary focusing matrix $\mathbf T_j=\mathbf V\mathbf U^H$ (note the factor order $\mathbf V\mathbf U^H$, not $\mathbf U\mathbf V^H$). Checking $\mathbf T_j\mathbf T_j^H=\mathbf V\mathbf U^H\mathbf U\mathbf V^H=\mathbf I_M$ confirms that white noise remains unchanged.
 
-Wideband focusing also provides **cross-frequency decorrelation**: a direct path and a reflection with fixed delay $\Delta\tau$ collapse to rank $1$ at any single frequency, yet their relative phase $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ rotates with frequency. Averaging across bins after unitary manifold alignment cancels off-diagonal coherence terms and restores a 2D signal subspace (Figure 49; full $4$-mic dual-frequency derivation and synthetic WAV check in [E04-18](#e04-18)):
+After wideband focusing, **averaging across frequencies can weaken coherence** between paths. A direct path and one coherent reflection give rank $1$ at each frequency, but a fixed delay $\Delta\tau$ makes their relative phase $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ vary across frequencies. If their steering vectors are linearly independent and the complex path ratio differs across the chosen bins, averaging after alignment can restore rank $2$. Exact cancellation of the coherence cross terms also depends on phases and averaging weights. Figure 49 illustrates a case with exact cancellation ([E04-18](#e04-18)).
 
 ![Figure 49 Two-frequency steering and unitary focusing for coherent sources](../figures_en/fig49_coherent_frequency_rank.png)
 
@@ -1067,7 +1076,7 @@ Observe the rank restoration from $1$ to $2$ across Figure 49:
 - **Figure 49(a) — Unfocused baselines**: single-frequency $1\ \mathrm{kHz}$ (blue bars), single-frequency $3\ \mathrm{kHz}$ (orange bars), and unfocused cross-frequency averaging (green bars) all possess only a single nonzero eigenvalue of $8$, locking rank at $1$;
 - **Figure 49(b) — After unitary permutation focusing**: aligning the $3\ \mathrm{kHz}$ manifold onto $1\ \mathrm{kHz}$ via the known unitary permutation before averaging restores two equal nonzero eigenvalues $4,4$ plus two zero eigenvalues, reconstructing both the 2D signal subspace and 2D noise subspace.
 
-Zero-delay coherent paths whose ratio does not vary with frequency still require spatial smoothing.
+If the complex path ratio is the same at every chosen bin, the averaged signal covariance stays rank $1$. For example, between $1$ and $3\ \mathrm{kHz}$ a delay of $0.5\ \mathrm{ms}$ turns the relative phase by exactly one cycle. With a fixed amplitude ratio, this leaves the same complex ratio at both bins. Try other frequencies or, where the array geometry permits, consider spatial smoothing.
 
 Two classic evolutions extend wideband subspace aggregation further:
 
@@ -1084,7 +1093,7 @@ Two classic evolutions extend wideband subspace aggregation further:
     &\qquad\ldots,\,e^{-\mathrm{j}2\pi\Delta f_j\tau_{M1}(\theta)}\Bigr).
     \end{aligned}$$
 
-    The shifted vector $\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ aligns with $\vec a(f_j,\theta_1)/\sqrt M$—and becomes orthogonal to every $\mathbf E_n(f_j)$—if and only if $\theta=\theta_1$.
+    At the true angle $\theta=\theta_1$, the shifted vector $\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ equals $\vec a(f_j,\theta_1)/\sqrt M$ and is orthogonal to every $\mathbf E_n(f_j)$.
 
     For general $K\ge 1$, project the reference signal subspace $\mathbf E_s(f_0)\in\mathbb C^{M\times K}$ via $\mathbf U_j(\theta)=\boldsymbol\Phi(\Delta f_j,\theta)\mathbf E_s(f_0)$ and horizontally concatenate the $K\times(J-1)(M-K)$ orthogonality test matrix $\mathbf D(\theta)$ against each bin's noise subspace $\mathbf E_n(f_j)\in\mathbb C^{M\times(M-K)}$:
 
@@ -1099,7 +1108,11 @@ Two classic evolutions extend wideband subspace aggregation further:
 
     Left-multiplying by $\boldsymbol\Phi(\Delta f_j,\theta_k)$ yields $\mathbf U_j(\theta_k)\vec v_k=\vec a(f_j,\theta_k)$ across all $j=1,\ldots,J-1$, so $\vec v_k^H\mathbf U_j^H(\theta_k)\mathbf E_n(f_j)=\vec 0^\top$ for every block simultaneously, making $\vec v_k^H\mathbf D(\theta_k)=\vec 0^\top$ and dropping the row rank of $\mathbf D(\theta_k)$.
 
-    This requires the wide-or-square dimension condition $(J-1)(M-K)\ge K$ ($J\ge 1+\lceil K/(M-K)\rceil$ bins) so $\mathbf D(\theta)$ has full row rank $K$ off-source; equivalently one may stack $\mathbf D^H(\theta)$ vertically, but not concatenate $\mathbf E_n^H(f_j)\mathbf U_j(\theta)$ horizontally. TOPS removes initial focusing bias while still relying on accurate source count $K$ and adequate single-bin SNR.
+    The size condition $(J-1)(M-K)\ge K$ allows $\mathbf D(\theta)$ to have full row rank. Check separately for rank loss at other angles.
+
+    For example, choose $M=2$, $K=1$, $f_0=1\ \mathrm{kHz}$, $f_1=3\ \mathrm{kHz}$, $d=0.1715\ \mathrm m$, and $c=343\ \mathrm{m/s}$. The phase shifts for the true angle $-30^\circ$ and candidate $+30^\circ$ differ by $2\pi$, so they give the same $\boldsymbol\Phi$ and both make the $1\times1$ matrix $\mathbf D(\theta)$ zero.
+
+    An implementation can concatenate the blocks in Eq. (4-25) or stack their conjugate transposes vertically. Frequency selection and array geometry affect ambiguity, and performance also depends on the source count and per-bin SNR. The paper adds a projection in Eqs. (37)–(38) to mitigate estimated-subspace errors. That projection requires sensor spacing below half the wavelength at the highest processed frequency.
 
 <a name="sec-4-6-4"></a>
 
@@ -1124,14 +1137,14 @@ When direct sound $\vec a$ and a single strong reflection $\beta\vec b$ share a 
 
 3. **Dual-mic direction-free Coherent-to-Diffuse Ratio weighting ($\mathrm{CDR}_{\mathrm{nodir}}$)**: introduced by [Schwarz and Kellermann (*IEEE/ACM TASLP* 23(6):1006–1018, 2015, Eq. (25))](https://doi.org/10.1109/TASLP.2015.2418571). The physical insight is concise: 3D isotropic diffuse reverberation has a known real spatial coherence $\Gamma_n(f)=\operatorname{sinc}(2fd/c)$ (normalized $\sin(\pi x)/(\pi x)$) determined solely by spacing, whereas an unknown-direction direct plane wave has unit-modulus complex coherence $\Gamma_s=e^{\mathrm{j}\phi_s}$. Using $|\Gamma_s|^2=1$ removes unknown direction phase $\phi_s$ completely, solving the direct-to-diffuse energy ratio $\gamma$ blindly.
 
-    In three steps: write observed complex coherence as $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$, set $u=1/\gamma>0$, and solve for $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$. Taking squared moduli with real $\Gamma_n$ expands to
+    Assume mutually uncorrelated coherent and diffuse components, with each component having the same power at both microphones. Sum their cross-spectra and autospectra, and let $\gamma$ be the coherent-to-diffuse power ratio at that frequency. The observed complex coherence is $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$, set $u=1/\gamma>0$, and solve for $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$. Taking squared moduli with real $\Gamma_n$ expands to
 
     $$\begin{aligned}
     1&=|\Gamma_x|^2+2u\big(|\Gamma_x|^2-\Gamma_n\operatorname{Re}\{\Gamma_x\}\big)\\
     &\quad+u^2|\Gamma_x-\Gamma_n|^2,
     \end{aligned}$$
 
-    or quadratic $au^2+2bu+c_0=0$. Since $|\Gamma_x|\le 1$ guarantees $a\ge 0,c_0\le 0$, the unique nonnegative root is $u=(-b+\sqrt{b^2-ac_0})/a$. Inverting $\gamma=1/u$ and rationalizing the denominator yields the direction-free CDR estimate and reliability weight $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$:
+    or quadratic $au^2+2bu+c_0=0$. When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|<1$, we have $a>0$ and $c_0<0$. The roots have opposite signs, and the unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Taking $\gamma=1/u$ and rationalizing the denominator gives the estimate below. For finite CDR, the reliability weight is $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$.
 
     $$\begin{aligned}
     a&=|\Gamma_x-\Gamma_n|^2,\\
@@ -1140,7 +1153,11 @@ When direct sound $\vec a$ and a single strong reflection $\beta\vec b$ share a 
     \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{b+\sqrt{b^2-ac_0}}{1-|\Gamma_x|^2}.
     \end{aligned}\tag{4-27}$$
 
-    Checking exact rationals at $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, from which Eq. (4-27) recovers exact $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ and $w_{\mathrm{CDR}}=2/3$ (full derivation and checks in [E04-23](#e04-23)). As $f\to 0$, $\Gamma_n\to 1$ coincides with broadside plane-wave coherence and identifiability vanishes, setting the low-frequency boundary.
+    Checking exact rationals at $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, from which Eq. (4-27) recovers exact $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ and $w_{\mathrm{CDR}}=2/3$ (full derivation and checks in [E04-23](#e04-23)).
+
+    Use the mixture model directly at the boundaries. With $|\Gamma_n|<1$, $\Gamma_x=\Gamma_n$ is purely diffuse, with CDR and weight both $0$. If $|\Gamma_x|=1$, the observation is purely coherent. CDR tends to infinity and the weight tends to $1$.
+
+    At DC, the two microphones have zero propagation phase difference, so $\Gamma_s=\Gamma_n=1$ and all mixture ratios give the same observed coherence. At nearby frequencies the two coherences can be too close for a stable estimate. The tutorial's `cdr_nodir` rejects $|\Gamma_n|\ge 1-\epsilon$.
 
 <a name="sec-4-6-5"></a>
 
@@ -1307,15 +1324,21 @@ $$\begin{aligned}
 &\qquad+\vec a_g^H\boldsymbol\Sigma_x^{-1}\hat{\mathbf R}_{xx}\boldsymbol\Sigma_x^{-1}\vec a_g=0.
 \end{aligned}$$
 
-Substituting multi-snapshot sample covariance $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$ rewrites the second term as $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$. At any interior stationary point, numerator and denominator match (ratio $=1$), and because $\boldsymbol\Sigma_x\succ\mathbf 0$ ensures both are nonnegative, multiplying $\gamma_g\ge 0$ by this nonnegative ratio automatically preserves $\gamma_g^{\mathrm{new}}\ge 0$, yielding the MacKay fixed-point update:
+Substituting multi-snapshot sample covariance $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$ rewrites the second term as $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$. At any interior stationary point, numerator and denominator match (ratio $=1$), with a nonnegative numerator and a positive denominator. Gerstoft et al. obtain the following SBL1 update by introducing the squared ratio of the old and new variances in their Eq. (21):
 
 $$\begin{aligned}
 \gamma_g^{\mathrm{new}}
-&=\gamma_g\,\frac{1}{L}\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2\\
-&\quad\times\bigl(\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g\bigr)^{-1}.
+&=\gamma_g\left[
+\frac{\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2/L}
+     {\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g}
+\right]^{1/2}.
 \end{aligned}$$
 
-When observed residual power at atom $g$ exceeds the model prediction, the ratio exceeds $1$ and $\gamma_g$ grows; otherwise $\gamma_g$ contracts to zero without tuning $\mu$, while handling coherent multipath robustly. All discrete-grid sparse methods (LASSO, L1-SVD, SBL) still share **off-grid mismatch**: a true source falling between grid nodes splits energy across adjacent atoms and leaks into sidelobes (quantified in [E04-24](#e04-24)).
+The numerator measures the power of the whitened observation projected onto the whitened atom. For a positive current variance, a ratio above $1$ increases it, a ratio between $0$ and $1$ reduces it, and a ratio of $1$ leaves it unchanged. Only a ratio of zero sets the variance to zero in a single update. This step has no LASSO regularization parameter $\mu$.
+
+The noise variance update in the paper’s Eq. (27) uses the selected $K$ directions and therefore requires a source count.
+
+All discrete-grid sparse methods (LASSO, L1-SVD, SBL) still share **off-grid mismatch**: a true source falling between grid nodes splits energy across adjacent atoms and leaks into sidelobes (quantified in [E04-24](#e04-24)).
 
 #### Gridless Continuous-Parameter Methods: FRIDA and Atomic Norm Minimization (ANM) [★★★ Advanced, On Demand]
 
@@ -1552,7 +1575,7 @@ $$\begin{aligned}
 
 **Part 2 — Wideband dual-channel Knapp–Carter CRLB**. Continuing from the dual-channel stationary broadband Gaussian model and Whittle log-likelihood $\ell(\tau)=\mathrm{const}+2T\int_0^B\Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$ derived in §4.2, differentiating twice with respect to $\tau$ brings down $(\mathrm{j}2\pi f)^2=-4\pi^2 f^2$.
 
-Taking the negative expectation at $\tau=\tau_0$ and substituting $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$ (which cancels $|G_{12}(f)|$ in the denominator of $\Phi_{\mathrm{ML}}(f)$) yields the broadband Fisher information:
+In the asymptotic Whittle model, $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$ at the true delay. A finite-window estimate can be biased. For two channels observing the same unit-power white source with a one-sample lag, a rectangular window of length $N$ includes only $N-1$ pairs of matching samples, so the expected normalized cross-spectrum equals $(N-1)/N$ times the population value. Taking the negative expectation of the second derivative of the asymptotic log-likelihood cancels $|G_{12}(f)|$ in $\Phi_{\mathrm{ML}}(f)$, yielding the broadband Fisher information:
 
 $$\begin{aligned}
 \mathcal I(\tau_0)
@@ -1964,7 +1987,7 @@ For $M=8>2\kappa r+2$, error is below $2\times 10^{-4}\,^\circ$; dropping to $M=
 
 Under §4.6.4's dual-mic blind Coherent-to-Diffuse Ratio model ([Schwarz and Kellermann, *IEEE/ACM TASLP*, 2015, Eq. (25)](https://doi.org/10.1109/TASLP.2015.2418571)): starting from $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$, set $u=1/\gamma$ and use $|\Gamma_s|^2=1$ to derive Eq. (4-27); verify with exact rationals at $\Gamma_n=1/2$, $\Gamma_s=\mathrm{j}$, true $\gamma=2$; and check the three boundaries of pure diffuse reverberation, high coherence ($\Gamma_x=0.999\mathrm{j}$), and the DC limit ($\Gamma_n=1$).
 
-**Reference Answer**: Rearranging yields $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$; taking squared moduli with $\Gamma_n\in\mathbb R$ yields quadratic $au^2+2bu+c_0=0$ (coefficients in Eq. (4-27)). Since $|\Gamma_x|\le 1$ guarantees $a\ge 0,c_0\le 0$, the discriminant $b^2-ac_0\ge b^2\ge 0$ is always nonnegative and the unique nonnegative root is $u=(-b+\sqrt{b^2-ac_0})/a$; rationalizing the denominator of $\gamma=1/u$ produces Eq. (4-27).
+**Reference Answer**: Rearranging yields $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$; taking squared moduli with $\Gamma_n\in\mathbb R$ yields quadratic $au^2+2bu+c_0=0$ (coefficients in Eq. (4-27)). When $\Gamma_x\ne\Gamma_n$ and $|\Gamma_x|<1$, we have $a>0$, $c_0<0$, and $b^2-ac_0>b^2$. The unique positive root is $u=(-b+\sqrt{b^2-ac_0})/a$. Taking its reciprocal and rationalizing the denominator gives Eq. (4-27).
 
 Substituting $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$ gives $\Gamma_x=(2\mathrm{j}+1/2)/3=\frac{1}{6}+\frac{2}{3}\mathrm{j}$, $|\Gamma_x|^2=17/36$, and $\Gamma_x-\Gamma_n=-\frac{1}{3}+\frac{2}{3}\mathrm{j}$, whence
 
@@ -1974,7 +1997,11 @@ a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
 \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{14+24}{19}=\mathbf{2},
 \end{aligned}$$
 
-with reliability weight $w_{\mathrm{CDR}}=2/3$. Three boundary checks: (i) pure diffuse noise $\Gamma_x=\Gamma_n=1/2$ gives $a=b=0$, outputting $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$; (ii) strong direct sound $\Gamma_x=0.999\mathrm{j}$ yields $\widehat{\mathrm{CDR}}\approx 999.125$ ($w_{\mathrm{CDR}}\to 1$); (iii) at the DC limit $f\to 0$, $\Gamma_n=\operatorname{sinc}(2fd/c)\to 1$ coincides with broadside plane-wave coherence and loses identifiability, so `cdr_nodir` raises an error whenever $|\Gamma_n|\ge 1$.
+with reliability weight $w_{\mathrm{CDR}}=2/3$. Check three boundary cases.
+
+1. Pure diffuse noise $\Gamma_x=\Gamma_n=1/2$ gives $a=b=0,c_0=-3/4$ and no finite $u$. The mixture model gives $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$.
+2. Strong direct sound $\Gamma_x=0.999\mathrm{j}$ yields $\widehat{\mathrm{CDR}}\approx 999.125$. At $|\Gamma_x|=1$ with $|\Gamma_n|<1$, all the observed power is coherent, so CDR tends to infinity and $w_{\mathrm{CDR}}\to1$.
+3. At DC, $\Gamma_n=\Gamma_s=1$ for every plane-wave direction and the mixing ratio cannot be recovered. `cdr_nodir` rejects $|\Gamma_n|\ge 1-\epsilon$.
 
 <a id="e04-24"></a>
 

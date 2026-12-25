@@ -50,7 +50,7 @@ import codes.chapters.ch00.io_contracts as io_contracts
 
 ENGLISH_SANS_FONTS = ["Helvetica Neue", "Arial", "DejaVu Sans"]
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
-MATH_SPAN_RE = re.compile(r"\$[^$]*\$")
+MATH_SPAN_RE = re.compile(r"(?<!\\)\$(?:\\.|[^\\$])*\$")
 
 FIGURE_SCRIPTS = (
     "make_figures.py",
@@ -132,16 +132,15 @@ class FigureTranslator:
             lead = text[: len(text) - len(text.lstrip())]
             tail = text[len(text.rstrip()) :]
             return f"{lead}{self.exact[stripped]}{tail}"
+        if "\n" in text:
+            # Honor exact labels within a multi-line artist, including when
+            # another line still needs a translation and must fail the CJK gate.
+            joined = "\n".join(self.translate_one(line) for line in text.split("\n"))
+            if joined != text:
+                return joined
         out = text
         for pattern, repl in self.regex_rules:
             out = pattern.sub(repl, out)
-        if not CJK_RE.search(out):
-            return out
-        if "\n" in text:
-            lines = [self.translate_one(line) for line in text.split("\n")]
-            joined = "\n".join(lines)
-            if not CJK_RE.search(joined):
-                return joined
         return out
 
 

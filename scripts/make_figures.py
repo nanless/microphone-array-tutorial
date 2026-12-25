@@ -342,10 +342,10 @@ def fig_geometries():
               "(d) 四麦方阵/平面阵", "(e) 圆环六麦 + 中心一麦（共 7 麦）",
               "(f) Fibonacci 近均匀球阵（32 麦）", "(g) 螺旋阵/对数阵（12 麦）", "(h) 分布式/非规则阵（5 节点）"]
     tags = [
-        "沿轴向最敏感 / 差分指向强",
-        "垂直基线最优 / 前后镜面对称",
+        "到达时差最大 / 测角灵敏度低",
+        "时差随方位变化最快 / 前后镜像",
         "1D 测角 / 前后镜面对称",
-        "360° 水平覆盖 / 无前后混淆",
+        "360° 水平覆盖 / 阵面两侧有镜像",
         "360° 水平覆盖 / 中心麦补零陷",
         "3D 全空间覆盖 / 球谐处理",
         "多尺度孔径 / 宽带抑栅瓣",
@@ -593,12 +593,12 @@ def fig_beampatterns():
         ax.set_rgrids([0, 20, 40], ["−40", "−20", "0 dB"], angle=-62, fontsize=11)
         ax.set_title(title, pad=22, fontsize=FS_TITLE)
 
-    # Panel (a): mark +20 deg interference null
+    # Panel (a): mark the finite gain toward the interferer at +20 degrees.
     ax0 = axes[0]
     ax0.plot([interferer_rad, interferer_rad], [0, 42], color=C_RED, ls=":", lw=1.4, alpha=0.85)
     ax0.plot([interferer_rad], [41.0], marker="v", color=C_RED, ms=7, clip_on=False, zorder=6)
     ax0.annotate(
-        f"+20° 干扰零陷\n({rejection:.1f} dB)",
+        f"+20° 干扰方向响应\n({rejection:.1f} dB)",
         xy=(interferer_rad, 42.0),
         xytext=(np.deg2rad(27), 48.0),
         color=C_RED,
@@ -631,7 +631,7 @@ def fig_beampatterns():
         frameon=True,
         fontsize=11,
     )
-    fig.suptitle("图16  8 麦线阵同孔径方向图对比（dB，0° 归一化）", fontsize=FS_SUP, y=0.97)
+    fig.suptitle("图16  两种阵距的 8 麦线阵方向图（dB，0° 归一化）", fontsize=FS_SUP, y=0.97)
     fig.subplots_adjust(left=0.04, right=0.96, bottom=0.14, top=0.82, wspace=0.26)
     save(fig, "fig16_beampattern.png")
 
@@ -3822,7 +3822,7 @@ def fig_agc_blocks():
     axes[0].set_xlabel('时间 (s)', fontsize=FS_LABEL)
     axes[0].set_ylabel('10 ms RMS 幅度', fontsize=FS_LABEL)
     axes[0].set_ylim(-.02, .78)
-    axes[0].set_title('(a) 四种输入/输出配置下的 10 ms 滑动 RMS 包络',
+    axes[0].set_title('(a) 四种输入/输出配置下的 10 ms 分块 RMS 包络',
                       loc='left', fontsize=FS_TITLE)
     axes[0].legend(loc='upper right', ncol=2, fontsize=FS_SMALL, framealpha=.95)
     for rx, ry, rlbl in ((0.26, 0.65, '弱信号段'), (0.66, 0.65, '强突发段'),
@@ -4730,7 +4730,7 @@ def fig_affine_projection_geometry():
             ha='right', va='bottom', color=C_ORANGE, fontsize=FS_SMALL)
     ax.text(h_star[0] + 0.022, h_star[1] + 0.015, r"$\vec{h}^\star=(0.50,\ 0.25)$" + "\nAPA 一步直达",
             ha='left', va='bottom', color=C_RED, fontsize=FS_SMALL)
-    ax.annotate("NLMS 残余误差 0.40", xy=(0.41, 0.43), xytext=(0.535, 0.46),
+    ax.annotate(r"NLMS $\|\vec{w}-\vec{h}^\star\|_2\approx 0.40$", xy=(0.41, 0.43), xytext=(0.535, 0.46),
                 ha='left', va='center', color=C_BLUE, fontsize=FS_SMALL,
                 arrowprops=dict(arrowstyle='->', color=C_BLUE, lw=1.1))
 

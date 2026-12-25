@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the offline English course introduction HTML from course_home_en sources."""
+"""Export the portable English course introduction HTML from course_home_en sources."""
 import argparse
 from html import escape
 from pathlib import Path
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).resolve().parent
 DEST = ROOT / "assets/readme"
 REPOSITORY = "https://github.com/nanless/microphone-array-tutorial"
+RELEASES = REPOSITORY + "/releases/latest"
 BLOB = REPOSITORY + "/blob/main/"
 PAGES = "https://nanless.github.io/microphone-array-tutorial/"
 CASE_SOURCES = {
@@ -38,7 +39,7 @@ def portable(template, css, script):
             path = BLOB + "chapters_en/" + path.removesuffix(".html") + ".md"
         elif path.startswith(PAGES + "site/") or path.startswith(PAGES + "site_en/"):
             pass
-        elif path != REPOSITORY and path not in CASE_SOURCES and not path.startswith("#"):
+        elif path not in (REPOSITORY, RELEASES) and path not in CASE_SOURCES and not path.startswith("#"):
             raise ValueError(f"Unmapped portable link: {path}")
         return f'href="{escape(path, quote=True)}"'
 
@@ -59,9 +60,17 @@ def portable(template, css, script):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Microphone Array Signal Processing · From Fundamentals to Industrial Practice</title>
-<style>*{{box-sizing:border-box}}body{{margin:0;font-family:system-ui,sans-serif}}{css}</style>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font-family:system-ui,sans-serif}}
+.skip-link{{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
+  padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px))}}
+.skip-link:focus{{transform:none}}
+main.course .course-intro>.course-online-note{{font-size:1rem;line-height:1.45}}
+{css}</style>
 </head>
-<body>{template}
+<body>
+<a class="skip-link" tabindex="0" href="#course-title">Skip to course content</a>
+{template}
 <script>{script}</script>
 </body>
 </html>
@@ -78,10 +87,10 @@ def main():
     data = portable(template, css, script).encode("utf-8")
     if args.check:
         if not target.is_file() or target.read_bytes() != data:
-            raise SystemExit(f"Offline English course asset differs: {target}")
+            raise SystemExit(f"Portable English course asset differs: {target}")
     else:
         target.write_bytes(data)
-    print("Offline English course checked" if args.check else "Offline English course exported")
+    print("Portable English course checked" if args.check else "Portable English course exported")
 
 
 if __name__ == "__main__":

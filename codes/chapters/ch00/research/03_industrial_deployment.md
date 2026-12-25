@@ -159,6 +159,8 @@
 3. **多通道异步接口缺陷**：静态审读锁定 [`mdf.c` 第 687～733 行](https://gitlab.xiph.org/xiph/speexdsp/-/blob/8e29a256ef0235ebbe7fcb8417b5ac7731eb8307/libspeexdsp/mdf.c#L687-733)发现，同步路径正确按 `i*K+speak`、`i*C+chan` 索引多通道交织帧，而异步 `speex_echo_playback()` 与欠载回退路径均只复制 `frame_size` 个标量而漏乘通道数，且 `SPEEX_ECHO_GET_IMPULSE_RESPONSE` 标注多通道未实现。多通道场景应由应用维护完整交织队列并调用同步接口，且以各通道不同索引的脉冲校验通道映射。
 4. **残余抑制绑定**：AUMDF 通过连续学习率处理双讲，若需非线性残余抑制须经 `SPEEX_PREPROCESS_SET_ECHO_STATE` 将回声状态绑定到预处理器，评测时应同时留档线性 MDF 与预处理后两处取点（真实配对单通道运行结果见[回声研究手册](02_aec_wpe_separation.md#aec)）。
 
+<a id="webrtc-silero-libebur128"></a>
+
 ### 2.2 WebRTC 传统 VAD、AGC2、Silero VAD 与 libebur128 响度真峰值
 
 `[源码静态核查]` **WebRTC 传统 GMM VAD 与 AGC2**。锁定版 [`webrtc_vad.h`](https://webrtc.googlesource.com/src/+/0467d2b91cc20b9b001c2bbb73d43ea6b2491f3e/common_audio/vad/include/webrtc_vad.h) 实现经典 6 子带 GMM 判决（不同于 APM 内较新的神经概率估计器），仅接收单声道有符号 `int16` 与经 `WebRtcVad_ValidRateAndFrameLength` 校验的 8/16/32/48 kHz × 10/20/30 ms 帧；归一化浮点 `[-1, 1]` 必须显式缩放、舍入并饱和后再转 `int16`，且需注明取点是原始首麦还是波束输出。

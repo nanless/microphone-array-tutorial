@@ -1,7 +1,9 @@
-"""Independent actual-PCM publication and strict numeric-type negative controls for Chapter 15."""
+"""Independent actual-PCM and plotted-data publication checks for Chapter 15."""
+import cmath
 import copy
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 import tempfile
@@ -72,6 +74,49 @@ class TsePublicationTests(unittest.TestCase):
     def test_actual_audio_copies_and_independent_integer_scores_pass(self):
         self.assertEqual(self.check(qc.check_tse_audio), [])
         self.assertEqual(self.check(qc.check_tse_figures), [])
+
+    def test_figure81_report_records_actual_plot_parameters_and_values(self):
+        report_path = self.root / "codes/chapters/ch15/reports/figure81_nearfield_distance_bubble.json"
+        report = json.loads(report_path.read_bytes())
+        plotted = report["plotted_data"]
+        params = self.manifest["parameters"]
+        self.assertEqual(plotted["frequency_hz"], params["target_frequency_hz"])
+        self.assertEqual(plotted["interferer_frequency_hz"], params["interferer_frequency_hz"])
+        self.assertEqual(plotted["small_aperture_regularization"], params["tiny_aperture_tikhonov_reg"])
+        self.assertEqual(report["exercise_parameters"], {
+            "frequency_hz": 3430.0,
+            "small_aperture_regularization": 5e-4,
+        })
+
+        wave_number = math.tau * params["target_frequency_hz"] / params["speed_of_sound_m_per_s"]
+        target_range = params["target_range_m"]
+        for spacing in (params["ula_spacing_tiny_m"], params["ula_spacing_good_m"]):
+            index = min(range(len(report["spacings_m"])),
+                        key=lambda i: abs(report["spacings_m"][i] - spacing))
+            phase = -wave_number * (math.hypot(target_range, spacing) - target_range)
+            wng = 10 * math.log10((8 / 3) * math.sin(phase / 2) ** 2)
+            self.assertAlmostEqual(plotted["wng_db_vs_spacing"][index], wng, places=9)
+            self.assertNotAlmostEqual(report["wng_db_vs_spacing"][index], wng, places=3)
+
+        def outer_phasor(radius):
+            return cmath.exp(-1j * wave_number * (math.hypot(radius, 0.10) - radius))
+
+        ref_phasor = outer_phasor(target_range)
+        for radius in (0.15, target_range, params["interferer_range_m"]):
+            index = min(range(len(report["radii_m"])),
+                        key=lambda i: abs(report["radii_m"][i] - radius))
+            phasor = outer_phasor(radius)
+            dsb_power = abs((1 + 2 * phasor) / 3) ** 2
+            bubble_power = abs((phasor - 1) / (ref_phasor - 1)) ** 2
+            gains = plotted["radial_gain_db"]
+            self.assertAlmostEqual(gains["dsb_d10cm"][index], 10 * math.log10(dsb_power), places=9)
+            self.assertAlmostEqual(gains["bubble_d10cm"][index], 10 * math.log10(bubble_power), places=9)
+
+        for key in ("farfield_dsb", "bubble_d10cm", "bubble_d2cm_illcond"):
+            measured = self.manifest["samples"][key]["pcm_measurements"]
+            for role in ("target", "interferer"):
+                phasor = complex(*measured[f"{role}_phasor_real_imag"][0])
+                self.assertAlmostEqual(plotted["pcm_tone_peak_amplitude"][key][role], abs(phasor), places=12)
 
     def test_extra_file_and_changed_pcm_fail_without_rewriting(self):
         target = self.site / "tse_audio/tse_bubble_d10cm.wav"

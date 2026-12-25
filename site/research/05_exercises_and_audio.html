@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>章节代码练习与音频实验 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 章节代码练习与音频实验</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/05_exercises_and_audio.html" data-lang-peer="../../site_en/research/05_exercises_and_audio.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 章节代码练习与音频实验</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/05_exercises_and_audio.html" data-lang-peer="../../site_en/research/05_exercises_and_audio.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="index.html">源码研究导读</a></div>
 <div class="chap"><a href="01_spatial_and_tracking.html">空间处理与追踪源码研究</a></div>
@@ -493,7 +496,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="2-全书-360-道代码练习e00-01e17-13与-32-套音频清单总索引" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-fc7cc7d394">2. 全书 360 道代码练习（E00-01–E17-13）与 32 套音频清单总索引</h2>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="1-running-exercises-by-chapter" class="anchor-alias" aria-hidden="true"></span><span id="1-按章节运行" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-08633b42fc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0aec54b817" class="anchor-alias" aria-hidden="true"></span><span id="21-练习入口总表按教科书章节顺序" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 练习入口总表（按教科书章节顺序）</h3>
 <p>全书 360 道代码题分布于 18 个分章入口与 9 个跨章/专题模块中（全部采用稳定题号，与附录 B 的综合题 1–17 各自独立）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（教科书章节 / 题号范围（题数））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">教科书章节</th>
@@ -519,7 +522,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td>第 2 章 声学传播与信号模型</td>
 <td><code>E02-01</code>–<code>E02-20</code>（20）+ <code>R01</code></td>
 <td>跨章空间核（01–08）；<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/chapter02_experiments.py"><code>chapter02_experiments.py</code></a>（09–20）</td>
-<td><a href="#5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-274592">§5</a></td>
+<td><a href="#chapter-02-exercises">§5</a></td>
 </tr>
 <tr>
 <td>第 3 章 麦克风阵列几何</td>
@@ -609,7 +612,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td>附录 B 路线、排错与实战</td>
 <td><code>E17-01</code>–<code>E17-13</code>（13）+ 综合 1–17</td>
 <td>跨章工程核（01）；<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/interpolation_exercise.py"><code>interpolation_exercise.py</code></a>（02）；<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a>（03–13）</td>
-<td><a href="#20-附录-b房间仿真通道聚合与综合实战e17-01e17-13-与综合题-117图-303661roomresults">§20</a></td>
+<td><a href="#appendix-b-exercises">§20</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -617,7 +620,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>跨章共享入口补充：<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py"><code>spatial_precision_exercises.py</code></a>（<code>E02-07</code>、<code>E04-10</code>、<code>E05-03</code>）、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_model_exercises.py"><code>spatial_model_exercises.py</code></a>（<code>E02-08</code>、<code>E04-11</code>、<code>E05-04</code>、<code>E16-05</code>）、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_enhancement.py"><code>exercises_enhancement.py</code></a>、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py"><code>enhancement_step_exercises.py</code></a>（<code>E06-11</code>、<code>E07-06</code>、<code>E08-07</code>、<code>E08-08</code>）、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py"><code>enhancement_structure_exercises.py</code></a>（<code>E07-07</code>、<code>E08-09</code>、<code>E09-09</code>）、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py"><code>tracking_time_exercises.py</code></a>（<code>E09-07</code>、<code>E09-08</code>、<code>E10-15</code>、<code>E11-08</code>）、<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_engineering.py"><code>exercises_engineering.py</code></a> 与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py"><code>engineering_boundary_exercises.py</code></a>（<code>E10-16</code>、<code>E10-17</code>、<code>E11-09</code>）。全书 126 张编号图的生成脚本索引见 <a href="04_source_reproduction.html">源码复现手册 §3</a>。</p>
 </blockquote>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="22-32-套音频清单与-283-段-wav-总索引" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 32 套音频清单与 283 段 WAV 总索引</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（清单分组 / 清单数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">清单分组</th>
@@ -674,7 +677,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="math-foundations-exercises"></a></p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="63-chapter-0-sixteen-mathematical-signal-analysis-foundation-exercises" class="anchor-alias" aria-hidden="true"></span><span id="63-第0章十六道数学基础与信号分析预备练习" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-43f56440a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cc5e2a8bd7" class="anchor-alias" aria-hidden="true"></span><span id="3-第-0-章数学与信号分析预备e00-01e00-16图-84878889116123" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c0203a81b6">3. 第 0 章：数学与信号分析预备（E00-01–E00-16，图 84–87、88–89、116–123）</h2>
 <p><a href="../00_math-foundations.html">第 0 章正文</a> 将全书反复使用的几何、复相量、时频分析、子空间线性代数、复变约束优化、统计估计与声学特殊函数整理为 16 道纯 NumPy 练习（不生成 WAV、无外部依赖），配图包括数值验证图 <code>图 84</code>–<code>图 87</code>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_math_figures.py"><code>make_math_figures.py</code></a>）以及原理示意图 <code>图 88</code>–<code>图 89</code>、<code>图 116</code>–<code>图 123</code>（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_concept_figures.py"><code>make_concept_figures.py</code></a>；其中 <code>图 89、117、119、121–122</code> 位于<a href="../18_appendix-advanced-math.html">附录 C</a>）。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（题号 / 核函数（chapter00_math.py））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">题号</th>
@@ -769,7 +772,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python scripts/make_math_figures.py
 </code></pre>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="4-第-1-章问题定义与双耳线索e01-01e01-11图-19091" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-7fb34d4d6a">4. 第 1 章：问题定义与双耳线索（E01-01–E01-11，图 1、90–91）</h2>
-<p><a href="../01_problem-definition.html">第 1 章正文</a> 配有 11 道练习与 3 组音频（14 段 WAV）：<code>E01-01</code> 相关噪声与平均增益、<code>E01-02</code> 幅度与功率标度、<code>E01-03</code> 不等噪声方差加权、<code>E01-04</code> 有限记录源噪交叉项、<code>E01-05</code> 残余一采样时差（主音频见第 2 章 §5.2）、<code>E01-06</code> 刚性球头 ITD、<code>E01-07</code> 混合信号二阶分解、<code>E01-08</code> 双耳时间差/声级差线索、<code>E01-09</code> 固定响应 WNG、<code>E01-10</code> 方向相关频谱加权，以及 <code>E01-11</code> 硅麦 dBA 信噪比陷阱与差分低频自噪声预算。对应 <code>图 1</code> 及概念图 <code>图 90</code>–<code>图 91</code>。</p>
+<p><a href="../01_problem-definition.html">第 1 章正文</a> 配有 11 道练习与 3 组音频（14 段 WAV）：<code>E01-01</code> 相关噪声与平均增益、<code>E01-02</code> 幅度与功率标度、<code>E01-03</code> 不等噪声方差加权、<code>E01-04</code> 有限记录源噪交叉项、<code>E01-05</code> 残余一采样时差（主音频见<a href="#fractional-delay-audio">本手册 §5.2</a>）、<code>E01-06</code> 刚性球头 ITD、<code>E01-07</code> 混合信号二阶分解、<code>E01-08</code> 双耳时间差/声级差线索、<code>E01-09</code> 固定响应 WNG、<code>E01-10</code> 方向相关频谱加权，以及 <code>E01-11</code> 硅麦 dBA 信噪比陷阱与差分低频自噪声预算。对应 <code>图 1</code> 及概念图 <code>图 90</code>–<code>图 91</code>。</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="3-delay-alignment-and-equal-weight-averaging" class="anchor-alias" aria-hidden="true"></span><span id="3-对齐与平均" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3e8ae63f39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-560a2e89d2" class="anchor-alias" aria-hidden="true"></span><span id="41-延迟对齐与等权平均主清单-5-wav关联-e01-01e01-05e04-01" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 延迟对齐与等权平均（主清单 5 WAV，关联 E01-01、E01-05、E04-01）</h3>
 <p>两通道接收同一调幅谐波音，通道 1 比通道 2 晚 3 个采样（$187.5\,\mu\mathrm{s}$），叠加标准差 <code>0.07</code> 的独立噪声。将通道 2 延迟 3 点后平均可恢复相干目标；评分排除前 3 个样本启动期。</p>
 <ul>
@@ -781,7 +784,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="35-binaural-interaural-time-difference-itd-level-difference-ild-and-tradingconflicting-cues" class="anchor-alias" aria-hidden="true"></span><span id="35-双耳时间差声级差与相反线索" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b1ae7435b8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8a4b181fd" class="anchor-alias" aria-hidden="true"></span><span id="42-双耳-itdild-与相反线索独立清单-5-wav关联-e01-08" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 双耳 ITD、ILD 与相反线索（独立清单 5 WAV，关联 E01-08）</h3>
 <p>5 段 16 kHz 双声道合成四音（500/800/1300/2400 Hz，左在前，导出增益 1），通过 8 点左延迟（$+500\,\mu\mathrm{s}$）与 <code>0.5</code> 幅度缩放（$\pm 6.02\,\mathrm{dB}$）分别构造单线索、同向线索与矛盾线索，佩戴保留左右声道的耳机试听对比。完整相关曲线与 PCM 指标见 <a href="../binaural_audio/MANIFEST.json"><code>binaural_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（文件 / 左延迟）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">文件</th>
@@ -832,7 +835,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="49-direction-dependent-spectra-how-identical-filters-yield-different-broadband-level-differences" class="anchor-alias" aria-hidden="true"></span><span id="49-方向相关频谱同一响应怎样产生不同的全带声级差" class="anchor-alias" aria-hidden="true"></span><span id="491-fix-the-bilateral-filters-first-then-tilt-the-source-spectrum" class="anchor-alias" aria-hidden="true"></span><span id="491-先固定响应再改变源谱" class="anchor-alias" aria-hidden="true"></span><span id="492-per-frequency-complex-ratio-vs-source-weighted-broadband-power" class="anchor-alias" aria-hidden="true"></span><span id="492-逐频复比与全带功率使用不同权重" class="anchor-alias" aria-hidden="true"></span><span id="493-recomputing-from-readback-pcm-integers-rather-than-analytic-powers" class="anchor-alias" aria-hidden="true"></span><span id="493-从实际整数复算而不是用解析功率替代" class="anchor-alias" aria-hidden="true"></span><span id="494-boundaries-entry-points-and-read-only-replay" class="anchor-alias" aria-hidden="true"></span><span id="494-边界代码入口与只读回放" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-96c52ca660" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f391ad95fb" class="anchor-alias" aria-hidden="true"></span><span id="43-方向相关频谱与源谱加权独立清单-4-wav关联-e01-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-3">4.3 方向相关频谱与源谱加权（独立清单 4 WAV，关联 E01-10）</h3>
 <p>固定两条人工短 FIR $h_L=[1,0.5]$、$h_R=[1,-0.5]$，在 1 kHz 产生 $-8.24\,\mathrm{dB}$、7 kHz 产生 $+8.24\,\mathrm{dB}$ 的逐频 ILD（IPD 均为 $+27.0^\circ$）。</p>
 <p>同一对滤波器作用于 1/7 kHz 等幅源时全带 ILD 为 <code>0.00 dB</code>，而改用低频偏重源 <code>(0.12, 0.04)</code> 后，全带 PCM ILD 变为 <strong><code>−5.90 dB</code></strong>（左均方 <code>0.0159</code> vs 右 <code>0.00409</code>）。这说明逐频复比消去源谱，但全带 ILD 强烈依赖源谱权重；完整指标见 <a href="../spectral_audio/MANIFEST.json"><code>spectral_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:46em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（条件 / 单声道源）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:46em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:6em">条件</th>
@@ -857,16 +860,17 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch01.examples.generate_binaural_cues --check
 .venv/bin/python -m codes.chapters.ch01.examples.generate_spectral_cues --check
 </code></pre>
+<p><a id="chapter-02-exercises"></a></p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6bff63869" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a9711d02d4" class="anchor-alias" aria-hidden="true"></span><span id="5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-264592" class="anchor-alias" aria-hidden="true"></span><span id="5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-26-45-92" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e766f61ee" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3fb96712d8" class="anchor-alias" aria-hidden="true"></span><span id="5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-27364592" class="anchor-alias" aria-hidden="true"></span><span id="5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-27-36-45-92" class="anchor-alias" aria-hidden="true"></span><span id="51-chapter-2-why-endpoint-valid-single-sided-spectra-can-still-be-stft-inconsistent" class="anchor-alias" aria-hidden="true"></span><span id="51-第二章端点合法的谱为何还可能不一致" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-211c040008" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b8ed441b40" class="anchor-alias" aria-hidden="true"></span><span id="5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-274592" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-9117d26eb1">5. 第 2 章：声学传播与阵列信号模型（E02-01–E02-20 &amp; R01，图 2–7、45、92）</h2>
 <p><a href="../02_basics-signal-model.html">第 2 章正文</a> 包含 20 道练习与 5 组音频（19 段 WAV），对应 <code>图 2</code>–<code>图 7</code>、<code>图 45</code> 及概念图 <code>图 92</code>：</p>
 <ul>
 <li><strong>基础与跨章题</strong>：<code>E02-01</code> STFT 帧数、<code>E02-02</code> 复协方差厄米性、<code>E02-03</code> 边缘重建、<code>E02-04</code> 有效权重、<code>E02-05</code> 递推启动、<code>E02-06</code> 整体权重缩放、<code>E02-07</code> 遗忘因子物理时间、<code>E02-08</code> 单边谱功率。</li>
-<li><strong>声学模型逐步题</strong>：<code>E02-09</code> 球面与平面波响应、<code>E02-10</code> 三维方向性指数 DI、<code>E02-11</code> EDC 与时轴（衰减音频见第 7 章 §10.2）、<code>E02-12</code> 四点 STFT、<code>E02-13</code> 单反射卷积、<code>E02-14</code> 有限窗卷积与乘法近似、<code>E02-15</code> 空间白噪声仍需源噪不相关、<code>E02-16</code> 周期 Hann 窗相干幅度增益 $G=1/2$ 与功率增益 $U=3/8$、<code>E02-17</code> 已知激励反卷积、<code>E02-18</code> 端点合法却不一致的单边 STFT 谱（WOLA 投影相对残差 <code>1/2</code>）、<code>E02-19</code> 三维球面与二维柱面弥散相干零点、<code>E02-20</code> 加窗 sinc 分数延迟对比线性插值。</li>
+<li><strong>声学模型逐步题</strong>：<code>E02-09</code> 球面与平面波响应、<code>E02-10</code> 三维方向性指数 DI、<code>E02-11</code> EDC 与时轴（衰减音频见<a href="#decay-drr-audio">本手册 §10.2</a>）、<code>E02-12</code> 四点 STFT、<code>E02-13</code> 单反射卷积、<code>E02-14</code> 有限窗卷积与乘法近似、<code>E02-15</code> 空间白噪声仍需源噪不相关、<code>E02-16</code> 周期 Hann 窗相干幅度增益 $G=1/2$ 与功率增益 $U=3/8$、<code>E02-17</code> 已知激励反卷积、<code>E02-18</code> 端点合法却不一致的单边 STFT 谱（WOLA 投影相对残差 <code>1/2</code>）、<code>E02-19</code> 三维球面与二维柱面弥散相干零点、<code>E02-20</code> 加窗 sinc 分数延迟对比线性插值。</li>
 </ul>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="12-r01-spatial-cross-terms-in-a-real-16-mic-river-recording" class="anchor-alias" aria-hidden="true"></span><span id="12-r01真实河流录音中的通道相关项" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-74856fabf5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f31d5a8c1b" class="anchor-alias" aria-hidden="true"></span><span id="51-r01真实-16-麦河流录音中的空间通道交叉项独立清单-4-wav" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 R01：真实 16 麦河流录音中的空间通道交叉项（独立清单 4 WAV）</h3>
 <p>本练习摘取 <a href="https://zenodo.org/records/1227121">DEMAND v1.0</a> NRIVER 场景 16 kHz 版本前 10 s（<code>[0, 160000)</code>，16 麦 5 cm 交错阵，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>）。署名、许可与完整校验信息见 <a href="../real_audio/ATTRIBUTION.txt"><code>ATTRIBUTION.txt</code></a>、<a href="../real_audio/LICENSE.txt"><code>LICENSE.txt</code></a> 与 <a href="../real_audio/MANIFEST.json"><code>MANIFEST.json</code></a>。</p>
 <p>对未校准的通道 1–2 与 1–16 做零时延等权平均，实际数字功率 $P_{\mathrm{PCM}}$ 分别比忽略交叉项的对角预测 $P_{\mathrm{diag}}$ 高出 <strong><code>+0.727 dB</code></strong> 与 <strong><code>+4.215 dB</code></strong>（10 个连续 1 s 子块跨度为 <code>0.25–2.36 dB</code> 与 <code>2.23–9.40 dB</code>）。这直观印证真实声场中通道非对角交叉项不可忽略；由于片段不含语音参考，功率下降不代表 SNR 增益。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（统计量（数字满刻度幅度平方） / 2 通道平均）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">统计量（数字满刻度幅度平方）</th>
@@ -903,6 +907,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><a href="../real_audio/demand_nriver_mean02_10s.wav">2 通道零时延平均</a><audio class="audio-sample" controls preload="none" aria-label="2 通道零时延平均" src="../real_audio/demand_nriver_mean02_10s.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../real_audio/demand_nriver_mean16_10s.wav">16 通道零时延平均</a><audio class="audio-sample" controls preload="none" aria-label="16 通道零时延平均" src="../real_audio/demand_nriver_mean16_10s.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
+<p><a id="fractional-delay-audio"></a></p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="22-high-frequency-roll-off-of-2-tap-linear-fractional-delay-interpolation" class="anchor-alias" aria-hidden="true"></span><span id="22-线性分数延迟的幅度失真" class="anchor-alias" aria-hidden="true"></span><span id="23-1-sample-inter-channel-misalignment-on-a-clean-dual-tone-target" class="anchor-alias" aria-hidden="true"></span><span id="23-相差一个采样的目标平均" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-369370d8f3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a36a13fb4c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bf2854bb84" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e4f255b7ea" class="anchor-alias" aria-hidden="true"></span><span id="52-一采样对齐误差与线性分数延迟失真主清单-8-wav关联-e01-05e02-20e17-02" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 一采样对齐误差与线性分数延迟失真（主清单 8 WAV，关联 E01-05、E02-20、E17-02）</h3>
 <p><strong>相差一采样的目标平均（<code>E01-05</code>）。</strong> 1 kHz 与 4 kHz 双音在第二路晚 1 采样（$62.5\,\mu\mathrm{s}$）时直接平均，两频幅度分别降至 <code>0.981</code>（<code>-0.169 dB</code>）与 <code>0.707</code>（<code>-3.01 dB</code>），显示高频对时延失配更敏感：</p>
 <ul>
@@ -918,17 +923,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><a href="../audio/interpolation_ideal_one.wav">理想一采样延迟</a><audio class="audio-sample" controls preload="none" aria-label="理想一采样延迟" src="../audio/interpolation_ideal_one.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../audio/interpolation_linear_twice.wav">两次线性半采样插值</a><audio class="audio-sample" controls preload="none" aria-label="两次线性半采样插值" src="../audio/interpolation_linear_twice.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
+<p><a id="finite-window-stft-audio"></a></p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="36-chapter-2-finite-window-stft-convolution-second-order-cross-terms-and-window-normalization" class="anchor-alias" aria-hidden="true"></span><span id="36-第二章有限窗卷积二阶交叉项与窗归一化" class="anchor-alias" aria-hidden="true"></span><span id="361-e02-14-why-windowing-before-per-bin-multiplication-alters-linear-convolution" class="anchor-alias" aria-hidden="true"></span><span id="361-e02-14先乘窗再卷积为什么会改变结果" class="anchor-alias" aria-hidden="true"></span><span id="362-three-shared-source-wavs-and-readback-pcm-metrics-on-an-intermittent-burst-signal" class="anchor-alias" aria-hidden="true"></span><span id="362-同一间歇源的三条试听与实际pcm计算" class="anchor-alias" aria-hidden="true"></span><span id="363-e02-15-spatially-white-noise-alone-does-not-guarantee-additive-covariance-decomposition" class="anchor-alias" aria-hidden="true"></span><span id="363-e02-15空间白噪声还缺一个条件" class="anchor-alias" aria-hidden="true"></span><span id="364-e02-16-coherent-amplitude-gain-g-vs-incoherent-power-gain-u" class="anchor-alias" aria-hidden="true"></span><span id="364-e02-16幅度校正与功率校正分开计算" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9d2c120492" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-fecf7b1f40" class="anchor-alias" aria-hidden="true"></span><span id="53-有限窗-stft-卷积近似独立清单-3-wav关联-e02-14图-45" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-3">5.3 有限窗 STFT 卷积近似（独立清单 3 WAV，关联 E02-14、图 45）</h3>
-<p><img alt="图 45 有限窗 STFT 逐帧乘法与完整线性卷积的六点对比" src="../../figures/fig45_stft_convolution.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../../figures/fig45_stft_convolution.png"><img alt="图 45 有限窗 STFT 逐帧乘法与完整线性卷积的六点对比" src="../../figures/fig45_stft_convolution.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>对 4 音间歇源（440/997/1733/2819 Hz）与 20 ms 稀疏反射 FIR 做 512 点 Hann / 128 帧移 WOLA：未改谱往返相对原源的浮点最大误差约 $8.3\times 10^{-17}$，但逐帧复谱乘法相对完整线性卷积参考的 PCM 相对误差能量仍高达 <strong><code>0.179</code></strong>（未改谱对照为 <code>0.201</code>），表明窄带乘法模型忽略了跨帧/跨带卷积耦合。详情见 <a href="../stft_audio/MANIFEST.json"><code>stft_audio/MANIFEST.json</code></a>。</p>
 <ul>
 <li><a href="../stft_audio/stft_roundtrip.wav">未修改谱往返</a><audio class="audio-sample" controls preload="none" aria-label="未修改谱往返" src="../stft_audio/stft_roundtrip.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../stft_audio/full_convolution.wav">完整时域卷积参考</a><audio class="audio-sample" controls preload="none" aria-label="完整时域卷积参考" src="../stft_audio/full_convolution.wav">请使用上方 WAV 链接下载。</audio></li>
 <li><a href="../stft_audio/framewise_mtf.wav">逐帧复谱乘法近似</a><audio class="audio-sample" controls preload="none" aria-label="逐帧复谱乘法近似" src="../stft_audio/framewise_mtf.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
+<p><a id="sweep-deconvolution-audio"></a></p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="50-chapter-2-estimating-an-acoustic-path-from-a-known-excitationhow-tails-and-quantization-affect-deconvolution" class="anchor-alias" aria-hidden="true"></span><span id="50-第二章已知激励怎样估计路径尾部和量化怎样影响答案" class="anchor-alias" aria-hidden="true"></span><span id="501-four-point-hand-calculation-and-support-length-priors" class="anchor-alias" aria-hidden="true"></span><span id="501-四点手算与不同支持先验" class="anchor-alias" aria-hidden="true"></span><span id="502-four-standalone-sweep-wavs-and-full-length-ir-scoring" class="anchor-alias" aria-hidden="true"></span><span id="502-四份实际wav与完整ir评分" class="anchor-alias" aria-hidden="true"></span><span id="503-source-code-and-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="503-源码与只读复算" class="anchor-alias" aria-hidden="true"></span><span id="sec-50-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-50-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-50-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2a25966d71" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8d58828b12" class="anchor-alias" aria-hidden="true"></span><span id="54-已知指数扫频反卷积与尾部量化效应独立清单-4-wav关联-e02-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-4">5.4 已知指数扫频反卷积与尾部/量化效应（独立清单 4 WAV，关联 E02-17）</h3>
 <p>100–6000 Hz 指数扫频经两抽头路径（$h[0]=0.8,\,h[160]=0.25$）生成完整 32160 点输出、加噪输出与截尾补零输出，做 65536 点逐频正则逆（$\varepsilon=\rho\max|U|^2$）。无噪浮点零正则误差仅 $1.4\times 10^{-23}$，但独立 PCM16 量化后误差即升至 <strong><code>0.423</code></strong>（其中 99% 能量落在真值 161 点支持之外！），截尾补零更达 <code>301</code>；提高 $\rho$ 压制噪声放大却引入偏差。完整 24 行表见 <a href="../sweep_audio/MANIFEST.json"><code>sweep_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（观测条件 / （浮点 / PCM））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">观测条件</th>
@@ -979,6 +986,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>几何与协同阵题</strong>：<code>E03-01</code> 差集重数、<code>E03-02</code> 端射角误差、<code>E03-03</code> 三维方位余弦、<code>E03-04</code> 近远场分界、<code>E03-05</code> 通道复增益标定、<code>E03-06</code> 已知双方向增益恢复与单方向不可辨识、<code>E03-07</code> 三麦 <code>{0,1,3}</code> 到四阶虚拟 Toeplitz 协同阵（单快拍半正定反例）、<code>E03-08</code> 完整相位歧义、<code>E03-09</code> 互耦噪声放大、<code>E03-10</code> 复增益最小二乘、<code>E03-11</code> 互质阵空洞、<code>E03-17</code> 刚性球障板散射孔径偏置、<code>E03-18</code> 硅麦密封垫泄漏声学高通极点失配。</li>
 <li><strong>标定与可辨识专题</strong>：<code>E03-12</code> 双麦差分增益失配、<code>E03-13</code> 带噪参考导致最小二乘衰减偏差（<code>1.6</code> vs 真值 <code>2.0</code>）、<code>E03-14</code> 近共面满秩却条件数暴涨（$h=0.4\,\mathrm{mm}$ 时 $1\,\mu\mathrm{s}$ 扰动使 $\hat u_z$ 偏至 <code>0.00853</code>，破坏单位球面约束）、<code>E03-15</code> 六麦圆阵多频消歧、<code>E03-16</code> 已知四方向联合标定基线与电子延迟。</li>
 </ul>
+<p><a id="polarity-calibration-audio"></a></p>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="10-inverted-channel-polarity-and-target-self-cancellation" class="anchor-alias" aria-hidden="true"></span><span id="10-极性接反与目标抵消" class="anchor-alias" aria-hidden="true"></span><span id="25-first-order-differential-microphone-array-dma-gain-mismatch-and-calibration" class="anchor-alias" aria-hidden="true"></span><span id="25-双麦差分的增益失配与理想校正" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4e46236e66" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5c06f43bef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c87581f7fe" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-faf7fa8cd2" class="anchor-alias" aria-hidden="true"></span><span id="61-极性接反与一阶差分增益失配主清单-8-wav关联-e03-12e10-09" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-1">6.1 极性接反与一阶差分增益失配（主清单 8 WAV，关联 E03-12、E10-09）</h3>
 <p><strong>极性接反抵消（<code>E10-09</code>）。</strong> $x_1=s,\,x_2=-0.9s$ 直接平均仅余 $0.05s$，相对极性纠正后的 $0.95s$ 跌落 <strong><code>−25.58 dB</code></strong>：</p>
 <ul>
@@ -1084,7 +1092,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p><a id="phase-reference-audio"></a></p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="55-chapter-5-per-frequency-phase-gauge-waveform-reference-and-per-channel-pre-masking" class="anchor-alias" aria-hidden="true"></span><span id="55-第5章逐频相位波形参考与通道掩码" class="anchor-alias" aria-hidden="true"></span><span id="551-why-unit-modulus-per-bin-phase-factors-still-distort-time-domain-waveforms" class="anchor-alias" aria-hidden="true"></span><span id="551-为什么非零复缩放仍会改变波形" class="anchor-alias" aria-hidden="true"></span><span id="552-from-analytic-power-invariance-to-readback-pcm-integers" class="anchor-alias" aria-hidden="true"></span><span id="552-从解析功率到实际pcm整数" class="anchor-alias" aria-hidden="true"></span><span id="553-audio-playback-and-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="553-试听与只读复算" class="anchor-alias" aria-hidden="true"></span><span id="554-why-per-channel-pre-masking-requires-re-checking-the-spatial-model" class="anchor-alias" aria-hidden="true"></span><span id="554-通道掩码为什么要重新检查空间模型" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-362756e35c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36848845c9" class="anchor-alias" aria-hidden="true"></span><span id="83-逐频单位模相位变换与时域波形失真独立清单-3-wav关联-e05-15图-68" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-8-3">8.3 逐频单位模相位变换与时域波形失真（独立清单 3 WAV，关联 E05-15、图 68）</h3>
-<p><img alt="图 68 逐频相位变换对实际 PCM 功率与参考误差的影响" src="../../figures/fig68_phase_reference.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../../figures/fig68_phase_reference.png"><img alt="图 68 逐频相位变换对实际 PCM 功率与参考误差的影响" src="../../figures/fig68_phase_reference.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>对 500/1500 Hz 等幅双音仅改变 1500 Hz 相位（反号或正交旋转 $90^\circ$）：三条波形解析总功率均为 <code>0.0100</code>（读回 PCM 约 <code>0.0100</code>），但相对原参考的 PCM 归一化均方误差分别高达 <strong><code>2.000</code></strong> 与 <strong><code>1.000</code></strong>，证明无参考通道锚定的逐频复标量自由度虽不改频点功率，却会严重改变时域波形。详见 <a href="../phase_audio/MANIFEST.json"><code>phase_audio/MANIFEST.json</code></a>。</p>
 <ul>
 <li><a href="../phase_audio/phase_reference.wav">同钟参考</a><audio class="audio-sample" controls preload="none" aria-label="同钟参考" src="../phase_audio/phase_reference.wav">请使用上方 WAV 链接下载。</audio></li>
@@ -1146,6 +1154,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 </li>
 </ul>
+<p><a id="apa-reference-dropout"></a></p>
 <span id="sec-29" class="anchor-alias" aria-hidden="true"></span><span id="28-aec-loopback-reference-dropout-and-fir-history-contamination-tail" class="anchor-alias" aria-hidden="true"></span><span id="28-aec-参考断流与历史尾" class="anchor-alias" aria-hidden="true"></span><span id="281-live-loudspeaker-echo-vs-missing-software-reference" class="anchor-alias" aria-hidden="true"></span><span id="281-播放仍在继续算法参考却缺了一段" class="anchor-alias" aria-hidden="true"></span><span id="282-exact-true-weights-cannot-reconstruct-missing-reference-history" class="anchor-alias" aria-hidden="true"></span><span id="282-正确权重不能补回未知的播放样本" class="anchor-alias" aria-hidden="true"></span><span id="283-normalized-squared-error-across-three-windows" class="anchor-alias" aria-hidden="true"></span><span id="283-使用实际-pcm-目标评分" class="anchor-alias" aria-hidden="true"></span><span id="40-chapter-6-affine-projection-observation-windows-freeze-semantics-and-colored-reference-audio" class="anchor-alias" aria-hidden="true"></span><span id="40-仿射投影的观测窗口冻结与有色参考" class="anchor-alias" aria-hidden="true"></span><span id="sec-28-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-28-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-28-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17bea56a5d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1a9f917089" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-25e4b13d5f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8f86247d85" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a3eaf6ae16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aceea919f1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae01d6f3b2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ef2104c778" class="anchor-alias" aria-hidden="true"></span><span id="six-standalone-colored-reference-pcm16-wavs" class="anchor-alias" aria-hidden="true"></span><span id="two-conditions-on-the-exact-same-colored-reference" class="anchor-alias" aria-hidden="true"></span><span id="六个实际pcm样本" class="anchor-alias" aria-hidden="true"></span><span id="同输入的两个条件" class="anchor-alias" aria-hidden="true"></span><span id="92-参考断流历史尾与有色参考-apa主清单-4-wav-独立清单-6-wav" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-9-2">9.2 参考断流历史尾与有色参考 APA（主清单 4 WAV + 独立清单 6 WAV）</h3>
 <ul>
 <li><strong>参考断流与 240 点历史污染尾（<code>E06-16</code>）</strong>：算法参考在 <code>[0.75, 1.00) s</code> 置零而扬声器仍在发声；即使持有精确 256 抽头真值权重，参考恢复后仍须额外经过 <code>240</code> 点（<code>15 ms</code>）历史污染尾（误差 <code>0.0648</code>，断流段 <code>0.774</code>）才完全归零：<ul>
@@ -1167,7 +1176,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="56-chapter-6-playback-volume-tap-point-and-historical-echo-tails" class="anchor-alias" aria-hidden="true"></span><span id="56-第6章播放增益的位置与历史回声" class="anchor-alias" aria-hidden="true"></span><span id="561-five-samples-current-playback-gain-does-not-commute-past-acoustic-convolution" class="anchor-alias" aria-hidden="true"></span><span id="561-五个样本当前增益不能搬到卷积之后" class="anchor-alias" aria-hidden="true"></span><span id="562-three-frames-zero-current-reference-does-not-mean-echo-has-vanished" class="anchor-alias" aria-hidden="true"></span><span id="562-三帧参考静音不等于回声消失" class="anchor-alias" aria-hidden="true"></span><span id="564-three-scoring-windows-analytic-powers-vs-readback-pcm-integers" class="anchor-alias" aria-hidden="true"></span><span id="564-三个评分窗解析值与实际pcm分别复算" class="anchor-alias" aria-hidden="true"></span><span id="565-ten-activity-labels-across-the-readback-pcm-echo-tail" class="anchor-alias" aria-hidden="true"></span><span id="565-实际pcm尾声的十个活动标签" class="anchor-alias" aria-hidden="true"></span><span id="566-entry-points-generator-sources-and-industrial-interface-boundaries" class="anchor-alias" aria-hidden="true"></span><span id="566-运行入口生成源与工业接口边界" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7e5da8c0be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-88a7535bcf" class="anchor-alias" aria-hidden="true"></span><span id="93-播放增益取点与纯回声尾声独立清单-6-wav关联-e06-26e06-28图-69" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-9-3">9.3 播放增益取点与纯回声尾声（独立清单 6 WAV，关联 E06-26–E06-28、图 69）</h3>
 <p>双音播放参考在 <code>t=1.0 s</code> 处音量翻倍（$g:1\to 2$），声学路径含 100 ms 延迟抽头（$h[0]=0.7,\,h[1600]=0.35$）。在增益切换窗 <code>[1.0, 1.1) s</code> 内，把当前增益直接乘到早参考预测上仍会因历史抽头错用新增益产生残差均方 <code>6.13×10⁻⁴</code>（早参考不补偿为 <code>2.45×10⁻³</code>）；播放停音后的 100 ms 尾窗 <code>[2.0, 2.1) s</code> 中，晚参考十帧全零而回声 RMS 仍超门限，仅凭当前两路活动会被误标为 <code>near_only</code>。详细三窗整数对账见 <a href="../reference_audio/MANIFEST.json"><code>reference_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（文件 / 取点或输出）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:60em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:20em">文件</th>
@@ -1234,6 +1243,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 </li>
 </ul>
+<p><a id="decay-drr-audio"></a></p>
 <span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="24-decoupling-reverberation-decay-time-t-from-direct-to-reverberant-ratio-drr" class="anchor-alias" aria-hidden="true"></span><span id="24-分开比较衰减时间与直达混响比" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4225084214" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8a845ea1d2" class="anchor-alias" aria-hidden="true"></span><span id="102-分开比较衰减时间与-drr主清单-4-wav关联-e02-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-2">10.2 分开比较衰减时间与 DRR（主清单 4 WAV，关联 E02-11）</h3>
 <p>固定输入高斯突发分别通过“短尾 0.2 s / DRR 0 dB”“长尾 0.6 s / DRR 0 dB”“长尾 0.6 s / DRR 6 dB”三条响应：前两者 RIR DRR 相同但总 EDC 达 <code>-60 dB</code> 耗时分别为 <code>221.8 ms</code> 与 <code>599.6 ms</code>；后两者尾部归一化曲线完全相同（<code>600.6 ms</code>），仅因直达增强使总 EDC 阈值提前至 <code>562.2 ms</code>：</p>
 <ul>
@@ -1254,7 +1264,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p><a id="known-arrival-audio"></a></p>
 <span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="57-chapter-7-inter-channel-arrival-offsets-prediction-history-lags-and-power-decay-units" class="anchor-alias" aria-hidden="true"></span><span id="57-第7章到达时间预测历史与功率单位" class="anchor-alias" aria-hidden="true"></span><span id="571-four-integer-samples-aligning-emission-instants-before-linear-prediction" class="anchor-alias" aria-hidden="true"></span><span id="571-先从四个整数样本检查时刻" class="anchor-alias" aria-hidden="true"></span><span id="572-six-formal-pcm16-wavs-on-a-shared-receive-timeline" class="anchor-alias" aria-hidden="true"></span><span id="572-同一接收时轴的六份正式pcm" class="anchor-alias" aria-hidden="true"></span><span id="573-fixed-window-scalar-fit-power-denominators-and-integer-errors" class="anchor-alias" aria-hidden="true"></span><span id="573-一次固定窗拟合再分别核功率和误差" class="anchor-alias" aria-hidden="true"></span><span id="574-t60是功率60db不是幅度的倍率复用" class="anchor-alias" aria-hidden="true"></span><span id="574-t_60-means-60-db-of-power-decaynever-reuse-the-amplitude-factor-as-a-variance-multiplier" class="anchor-alias" aria-hidden="true"></span><span id="575-provenance-regeneration-and-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="575-真实来源重建与只读检查" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-593023041f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1356ef541" class="anchor-alias" aria-hidden="true"></span><span id="104-到达时差预测历史对齐与-t_60-功率单位独立清单-6-wav关联-e07-18e07-19图-70" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-4">10.4 到达时差、预测历史对齐与 $T_{60}$ 功率单位（独立清单 6 WAV，关联 E07-18–E07-19、图 70）</h3>
-<p><img alt="图 70 到达时差与预测历史对齐的三面板实验图" src="../../figures/fig70_prediction_delays.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../../figures/fig70_prediction_delays.png"><img alt="图 70 到达时差与预测历史对齐的三面板实验图" src="../../figures/fig70_prediction_delays.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>当参考通道比辅助通道晚到 384 点（<code>24 ms</code>）时，仅把辅助通道后移统一保护延迟 384 点会让回归量恰好读入参考当前的同一源事件（拟合 $g=1$，残差归零即 <strong>100% 目标自抵消</strong>，NMSE <code>1.00</code>）；须按通道到达差把辅助历史补齐至 768 点才读取更早事件（$g=0$，保留目标，NMSE <code>0.00</code>）。</p>
 <p>在 <code>E07-18</code> 中，$T_{60}=0.6\,\mathrm{s}$、步长 $8\,\mathrm{ms}$ 时每步<strong>功率</strong>衰减倍率为 $10^{-6\times 0.008/0.6}\approx 0.8318$（幅度倍率 $0.9120$ 若误用于方差，75 步只降 <code>30 dB</code>）。注意<strong>图 70 仅包含 <code>(a)–(c)</code> 三个面板</strong>，$T_{60}$ 功率衰减单位检验数据保存在 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/reports/figure70_prediction_delays.json"><code>figure70_prediction_delays.json</code></a> 与 <a href="../delay_audio/MANIFEST.json"><code>delay_audio/MANIFEST.json</code></a>。</p>
 <ul>
@@ -1348,7 +1358,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="31-broadband-moving-source-retarded-time-tdoa-dropout-gating-and-kalman-tracking" class="anchor-alias" aria-hidden="true"></span><span id="31-移动宽带源从传播时差到定位与缺测追踪" class="anchor-alias" aria-hidden="true"></span><span id="311-continuous-multi-sine-source-emission-time-vs-receive-time" class="anchor-alias" aria-hidden="true"></span><span id="311-连续源发射时刻与接收时刻" class="anchor-alias" aria-hidden="true"></span><span id="312-frame-center-statetime-vs-frame-end-availability-time" class="anchor-alias" aria-hidden="true"></span><span id="312-定位器看到什么状态属于哪个时刻" class="anchor-alias" aria-hidden="true"></span><span id="313-pcm-与未量化指标分开计算" class="anchor-alias" aria-hidden="true"></span><span id="313-separating-unquantized-float-vs-readback-pcm-tracking-rmse" class="anchor-alias" aria-hidden="true"></span><span id="314-reproduction-commands-and-particle-support-guards" class="anchor-alias" aria-hidden="true"></span><span id="314-如何复算与检查边界" class="anchor-alias" aria-hidden="true"></span><span id="315-static-vs-moving-propagation-of-the-same-continuous-source" class="anchor-alias" aria-hidden="true"></span><span id="315-同一连续源的静止与移动传播" class="anchor-alias" aria-hidden="true"></span><span id="316-four-information-boundary-and-out-of-sequence-tracking-exercises" class="anchor-alias" aria-hidden="true"></span><span id="316-四个信息与时序算例" class="anchor-alias" aria-hidden="true"></span><span id="59-chapter-9-interacting-multiple-models-readback-pcm-track-lifecycle-and-directional-statistics-on-mathbbs2" class="anchor-alias" aria-hidden="true"></span><span id="59-第9章模式密度实际pcm生命周期与球面方向" class="anchor-alias" aria-hidden="true"></span><span id="591-step-by-step-two-mode-imm-filtering-across-consecutive-missed-detections" class="anchor-alias" aria-hidden="true"></span><span id="591-两个模式与连续缺测的逐步计算" class="anchor-alias" aria-hidden="true"></span><span id="592-lifecycle-events-and-two-age-conventions-on-the-shared-stereo-pcm" class="anchor-alias" aria-hidden="true"></span><span id="592-同一实际双麦pcm的事件与两种龄期" class="anchor-alias" aria-hidden="true"></span><span id="593-known-rig-rotation-and-conjugate-von-misesfisher-update-on-mathbbs2" class="anchor-alias" aria-hidden="true"></span><span id="593-已知姿态与一次静态球面概率" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-59-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-59-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-59-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-66cc1801f7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8f9f3ecd6a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d97e4ad7ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-eb5a66336a" class="anchor-alias" aria-hidden="true"></span><span id="122-宽带移动缺测追踪与双麦-pcm-轨迹生命周期独立清单-2-wav关联-e09-16e09-19图-72" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-12-2">12.2 宽带移动缺测追踪与双麦 PCM 轨迹生命周期（独立清单 2 WAV，关联 E09-16、E09-19、图 72）</h3>
 <p>32 音宽带源（300–3400 Hz，等幅 $1/\sqrt{32}$）在发射时轴 <code>[0.82, 1.08] s</code> 静音以制造真实缺测，双麦叠加独立传感器噪声（完整模型见 <a href="../tracking_audio/MANIFEST.json"><code>tracking_audio/MANIFEST.json</code></a>）。每 512 点窗、160 点帧移共 197 帧（帧中心状态时刻早于整窗可用时刻 <code>16.03 ms</code>）：在 173 个有效检测帧上，Kalman 滤波将读回 PCM 原始 GCC-PHAT 角度 RMSE 从 <strong><code>2.82°</code></strong> 降至 <strong><code>1.15°</code></strong>；24 个缺测帧纯预测 RMSE 为 <strong><code>0.353°</code></strong>。</p>
 <p>同一双麦 PCM 驱动单目标生命周期管理器（连续 3 帧确认、龄期严格大于 <code>0.20 s</code> 退役），两种时间协议给出不同发布帧数：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（协议 / 首次确认事件可用时刻（s））" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:12em">协议</th>
@@ -1387,7 +1397,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a0ed094f6e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-46c3ce448e" class="anchor-alias" aria-hidden="true"></span><span id="13-第-10-章实时工程实现与故障恢复e10-01e10-28图-222435575873106107" class="anchor-alias" aria-hidden="true"></span><span id="13-chapter-10-real-time-engineering-and-fault-recovery-e10-01e10-28-figs-2224-35-5758-73-106107" class="anchor-alias" aria-hidden="true"></span><span id="13-第-10-章实时工程实现与故障恢复e10-01e10-28图-22243540575873106107" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c94936eb98">13. 第 10 章：实时工程实现与故障恢复（E10-01–E10-28，图 22、24、35、40、57–58、73、106–107）</h2>
 <p><a href="../10_engineering-practice.html">第 10 章正文</a> 包含 28 道练习与 6 组音频（29 段 WAV），对应 <code>图 22</code>、<code>图 24</code>、<code>图 35</code>、<code>图 40</code>、<code>图 57</code>–<code>图 58</code>、<code>图 73</code> 及概念图 <code>图 106</code>–<code>图 107</code>：</p>
 <ul>
-<li><strong>实时管线、定点与事件边界</strong>：<code>E10-01</code> 时钟偏差累计、<code>E10-02</code> VAD 两帧尾音保持、<code>E10-03</code> 环形缓冲容量、<code>E10-04</code> 帧期限检查、<code>E10-05</code> 削波与低电平量化、<code>E10-06</code> AGC 增益更新、<code>E10-07</code> 帧/字节转换、<code>E10-08</code> 块长适配、<code>E10-09</code> 极性接反（音频见第 3 章 §6.1）、<code>E10-10</code> 固定点 Q 格式范围、<code>E10-11</code> 多级流水延迟、<code>E10-12</code> 丢包统计、<code>E10-13</code> 功率谱减与谱地板、<code>E10-14</code> 六帧预算（平均 RTF <code>0.75</code> 仍三次超时，峰值 <code>667.5 KiB</code>）、<code>E10-15</code> VAD 预卷/挂起半开区间、<code>E10-16</code> 服务时间等于到达周期的整数刻度零丢帧边界、<code>E10-17</code> 变长回调与 ADC-DAC 时间戳映射、<code>E10-18</code> 谱减截断偏差、<code>E10-19</code> 无抗混叠抽取混叠、<code>E10-20</code> 分块峰值 AGC、<code>E10-21</code> MCRA 软更新递推、<code>E10-22</code> 有限 RIR 尾部逆积分、<code>E10-23</code> 非抢占任务阻塞响应（<code>16 ms</code> vs 上界 <code>17 ms</code>）、<code>E10-24</code> 单设备外部计时尺度不可辨识（<code>图 57</code>）、<code>E10-25</code> 噪声突变统计失配（<code>图 58</code>）、<code>E10-26</code> 已知坏麦同步重建 MVDR 约束（<code>图 73</code>）、<code>E10-27</code> PDM CIC 抽取位宽滚降与边沿偏斜、<code>E10-28</code> ITU-T P.340 双工分级与 P.808 众包听测筛查。</li>
+<li><strong>实时管线、定点与事件边界</strong>：<code>E10-01</code> 时钟偏差累计、<code>E10-02</code> VAD 两帧尾音保持、<code>E10-03</code> 环形缓冲容量、<code>E10-04</code> 帧期限检查、<code>E10-05</code> 削波与低电平量化、<code>E10-06</code> AGC 增益更新、<code>E10-07</code> 帧/字节转换、<code>E10-08</code> 块长适配、<code>E10-09</code> 极性接反（音频见<a href="#polarity-calibration-audio">本手册 §6.1</a>）、<code>E10-10</code> 固定点 Q 格式范围、<code>E10-11</code> 多级流水延迟、<code>E10-12</code> 丢包统计、<code>E10-13</code> 功率谱减与谱地板、<code>E10-14</code> 六帧预算（平均 RTF <code>0.75</code> 仍三次超时，峰值 <code>667.5 KiB</code>）、<code>E10-15</code> VAD 预卷/挂起半开区间、<code>E10-16</code> 服务时间等于到达周期的整数刻度零丢帧边界、<code>E10-17</code> 变长回调与 ADC-DAC 时间戳映射、<code>E10-18</code> 谱减截断偏差、<code>E10-19</code> 无抗混叠抽取混叠、<code>E10-20</code> 分块峰值 AGC、<code>E10-21</code> MCRA 软更新递推、<code>E10-22</code> 有限 RIR 尾部逆积分、<code>E10-23</code> 非抢占任务阻塞响应（<code>16 ms</code> vs 上界 <code>17 ms</code>）、<code>E10-24</code> 单设备外部计时尺度不可辨识（<code>图 57</code>）、<code>E10-25</code> 噪声突变统计失配（<code>图 58</code>）、<code>E10-26</code> 已知坏麦同步重建 MVDR 约束（<code>图 73</code>）、<code>E10-27</code> PDM CIC 抽取位宽滚降与边沿偏斜、<code>E10-28</code> ITU-T P.340 双工分级与 P.808 众包听测筛查。</li>
 </ul>
 <span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="18-power-spectral-subtraction-spectral-floor-and-musical-noise-residuals" class="anchor-alias" aria-hidden="true"></span><span id="18-功率谱减谱地板与残留" class="anchor-alias" aria-hidden="true"></span><span id="21-clock-synchronization-drift-after-perfect-initial-alignment-100-ppm-sro" class="anchor-alias" aria-hidden="true"></span><span id="21-起点对齐以后采样时钟仍会逐渐失步" class="anchor-alias" aria-hidden="true"></span><span id="32-block-based-peak-agc-identical-time-constants-still-depend-on-block-size" class="anchor-alias" aria-hidden="true"></span><span id="32-分块-agc时间常数相同输出仍可能不同" class="anchor-alias" aria-hidden="true"></span><span id="321-algorithmic-block-buffering-latency-and-pre-step-gain-lookahead" class="anchor-alias" aria-hidden="true"></span><span id="321-输出何时可用" class="anchor-alias" aria-hidden="true"></span><span id="322-float-vs-readback-pcm-output-to-input-rms-ratios" class="anchor-alias" aria-hidden="true"></span><span id="322-分开核算浮点和实际-pcm" class="anchor-alias" aria-hidden="true"></span><span id="323-chapter-10-runner-and-numerical-boundary-guards" class="anchor-alias" aria-hidden="true"></span><span id="323-练习与复算入口" class="anchor-alias" aria-hidden="true"></span><span id="7-hard-clipping-low-level-quantization-and-packet-dropouts" class="anchor-alias" aria-hidden="true"></span><span id="7-失真低电平和丢帧" class="anchor-alias" aria-hidden="true"></span><span id="sec-32-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-32-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-32-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06516e455d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09621c3ff5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2282bc19d4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45f1a7d705" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4d91af8b85" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6ad024aede" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8c1fe5ff94" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-fec12a1075" class="anchor-alias" aria-hidden="true"></span><span id="131-削波丢帧谱减地板100-ppm-时钟漂移与分块-agc主清单-17-wav" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-13-1">13.1 削波/丢帧、谱减地板、100 ppm 时钟漂移与分块 AGC（主清单 17 WAV）</h3>
 <ul>
@@ -1435,7 +1445,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-47" class="anchor-alias" aria-hidden="true"></span><span id="60-chapter-10-rebuilding-constraints-and-scoring-after-a-known-microphone-failure" class="anchor-alias" aria-hidden="true"></span><span id="60-第10章已知坏麦后的约束与评分" class="anchor-alias" aria-hidden="true"></span><span id="601-project-both-steering-and-covariance-onto-surviving-channels-before-re-solving" class="anchor-alias" aria-hidden="true"></span><span id="601-先改观测坐标再重算权重" class="anchor-alias" aria-hidden="true"></span><span id="603-equal-total-mse-can-mask-complete-target-cancellation" class="anchor-alias" aria-hidden="true"></span><span id="603-相同总误差可能对应不同目标状态" class="anchor-alias" aria-hidden="true"></span><span id="604-readback-pcm-integer-verification" class="anchor-alias" aria-hidden="true"></span><span id="604-真实pcm整数复算" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-00016df375" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a361707370" class="anchor-alias" aria-hidden="true"></span><span id="133-已知坏麦后同步重建-mvdr-约束独立清单-6-wav关联-e10-26图-73" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-13-3">13.3 已知坏麦后同步重建 MVDR 约束（独立清单 6 WAV，关联 E10-26、图 73）</h3>
 <p>三通道观测目标响应 $\vec d=[1,1,1]^\top$、噪声协方差由三角混合 $\mathbf B$ 生成，健康 MVDR 权重为 $[1,-1/2,1/2]^\top$。当通道 0 故障置零时，直接沿用旧权重会令有效权重退化为 $[-1/2,1/2]^\top$ 从而<strong>完全抵消目标</strong>（目标增益 <code>0</code>）。</p>
 <p>将选择矩阵同步作用于观测、导向矢量与协方差并重解，可得 $[0,1/2,1/2]^\top$（目标增益恢复为 <code>1</code>）。两种故障后方案的总 NMSE 恰好同为 <strong><code>1.500</code></strong>，说明“相同总 MSE 可能掩盖完全相反的目标存活状态”；完整整数能量对账见 <a href="../channel_audio/MANIFEST.json"><code>channel_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:72em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（方案 / 目标增益）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:72em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:12em">方案</th>
@@ -1485,6 +1495,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch10.examples.generate_noise_mismatch --check
 .venv/bin/python -m codes.chapters.ch10.examples.generate_channel_audio --check
 </code></pre>
+<p><a id="selection-audio"></a></p>
 <span id="sec-48" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a18a1411ad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dbebd96f71" class="anchor-alias" aria-hidden="true"></span><span id="14-第-11-章系统综合与选型决策e11-01e11-22图-40425974108" class="anchor-alias" aria-hidden="true"></span><span id="14-chapter-11-system-integration-and-selection-decisions-e11-01e11-22-figs-4042-59-74-108" class="anchor-alias" aria-hidden="true"></span><span id="14-第-11-章系统综合与选型决策e11-01e11-22图-41425974108" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-db09e65666">14. 第 11 章：系统综合与选型决策（E11-01–E11-22，图 41–42、59、74、108）</h2>
 <p><a href="../11_selection-guide.html">第 11 章正文</a> 包含 22 道练习与 2 组音频（12 段 WAV），对应 <code>图 41</code>–<code>图 42</code>、<code>图 59</code>、<code>图 74</code> 及概念图 <code>图 108</code>：</p>
 <ul>
@@ -1492,7 +1503,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-49" class="anchor-alias" aria-hidden="true"></span><span id="33-system-selection-trade-off-stronger-interference-attenuation-vs-target-high-frequency-loss" class="anchor-alias" aria-hidden="true"></span><span id="33-选型取舍更安静的滤波器也可能损伤更多目标" class="anchor-alias" aria-hidden="true"></span><span id="331-fixed-dual-tone-target-and-two-500-hz-normalized-moving-average-firs" class="anchor-alias" aria-hidden="true"></span><span id="331-固定输入与两条因果处理链" class="anchor-alias" aria-hidden="true"></span><span id="332-per-frequency-retention-vs-delay-aligned-overall-nmse" class="anchor-alias" aria-hidden="true"></span><span id="332-频率保持与整体误差回答不同问题" class="anchor-alias" aria-hidden="true"></span><span id="333-chapter-11-selection-exercises-and-bounded-wer-enumeration" class="anchor-alias" aria-hidden="true"></span><span id="333-决策练习与独立验证" class="anchor-alias" aria-hidden="true"></span><span id="sec-33-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-33-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-33-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-94e3970b09" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-edfcd2c2a0" class="anchor-alias" aria-hidden="true"></span><span id="141-干扰衰减-vs-目标高频失真主清单-4-wav关联-e11-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-14-1">14.1 干扰衰减 vs 目标高频失真（主清单 4 WAV，关联 E11-13）</h3>
 <p>双音目标（500/1500 Hz）叠加 3500 Hz 干扰，对比 500 Hz 单位归一的 3 抽头与 9 抽头对称 FIR（群延迟 <code>1</code> 点与 <code>4</code> 点）：9 抽头把 3500 Hz 干扰多压低 <code>27.6 dB</code>，却把 1500 Hz 目标压低至 <code>0.206</code>，导致按群延迟对齐后的整体 NMSE 反劣于 3 抽头。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（候选 / 1500 Hz 幅度保留，浮点 / PCM）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">候选</th>
@@ -1513,7 +1524,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（候选 / 对齐后整体 NMSE，浮点（dB））" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">候选</th>
@@ -1563,8 +1574,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </code></pre>
 <span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="47-frontier-topic-i-source-quantities-models-and-snapshot-audio-in-acoustic-imaging" class="anchor-alias" aria-hidden="true"></span><span id="47-扩展专题ⅰ声学成像的源量模型与快拍音频" class="anchor-alias" aria-hidden="true"></span><span id="474-regeneration-and-strict-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="474-重建与严格只读核验" class="anchor-alias" aria-hidden="true"></span><span id="475-pinned-upstream-method-contracts" class="anchor-alias" aria-hidden="true"></span><span id="475-固定上游的方法合同" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-71261ef028" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c4be61285a" class="anchor-alias" aria-hidden="true"></span><span id="15-第-12-章声学成像与噪声诊断e12-01e12-18图-626475109110" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-e1b4f22332">15. 第 12 章：声学成像与噪声诊断（E12-01–E12-18，图 62–64、75、109–110）</h2>
 <p><a href="../12_acoustic-imaging.html">第 12 章正文</a> 包含 18 道练习与 1 套 24 kHz 快拍音频（5 段 WAV），对应 <code>图 62</code>–<code>图 64</code>、<code>图 75</code> 及概念图 <code>图 109</code>–<code>图 110</code>。上游 Acoular 与 Chardon DAMAS 原代码契约见 <a href="04_source_reproduction.html#imaging-author-source">源码复现手册 §5.1</a>。</p>
+<p><a id="imaging-exercises-audio"></a></p>
 <span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="471-十八题分别核对什么" class="anchor-alias" aria-hidden="true"></span><span id="471-18题分别核对什么" class="anchor-alias" aria-hidden="true"></span><span id="471-what-each-of-the-18-exercises-verifies" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-1" class="anchor-alias" aria-hidden="true"></span><span id="151-18-道声学成像练习核验要点e12-01e12-18" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-15-1">15.1 18 道声学成像练习核验要点（E12-01–E12-18）</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（题号 / 独立核验要点）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:6em">题号</th>
@@ -1667,7 +1679,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="472-five-known-propagation-snapshot-wavs" class="anchor-alias" aria-hidden="true"></span><span id="472-五份已知传播快拍wav" class="anchor-alias" aria-hidden="true"></span><span id="473-scoring-window-complex-amplitude-extraction-and-units" class="anchor-alias" aria-hidden="true"></span><span id="473-评分窗复幅度与单位" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-3" class="anchor-alias" aria-hidden="true"></span><span id="152-五份-24-khz-已知传播快拍-wav独立清单-5-wav" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-15-2">15.2 五份 24 kHz 已知传播快拍 WAV（独立清单 5 WAV）</h3>
 <p>20 个 2400 点快拍（2 kHz，保留 4 点因果传播尾共 48004 点），稳态窗 <code>[252, 2160)</code> 共 159 周期提取单频均方 CSM。相位编码条件读回 PCM 扫描约为 <code>(1.062, 0.500)</code>；同相条件为 <code>(1.312, 0.750)</code>，非相干模型误解为 <code>(1.200, 0.450)</code>。完整复幅度与清单见 <a href="../imaging_audio/MANIFEST.json"><code>imaging_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（文件 / 通道）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:44em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:22em">文件</th>
@@ -1711,7 +1723,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a href="../13_distributed-enhancement.html">第 13 章正文</a> 包含 21 道练习与 1 套 17 段 WAV 音频，对应 <code>图 65</code>–<code>图 67</code> 及概念图 <code>图 111</code>–<code>图 112</code>。上游源码契约见 <a href="04_source_reproduction.html#distributed-reproduction">源码复现手册 §5.2</a>。</p>
 <p>基础设定为两节点四麦目标响应 $[1, 1/2, 2, -1/2]^\top$（节点 1 估计 $s$，节点 2 估计 $2s$）：白噪声集中式最优 NMSE 为 $2/13\approx 0.154$（仅本地 <code>4/9 ≈ 0.444</code>），相关噪声最优 NMSE 降至 $8/69\approx 0.116$。</p>
 <span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="482-25题的输入答案与代码控制" class="anchor-alias" aria-hidden="true"></span><span id="482-21题的输入答案与代码对照" class="anchor-alias" aria-hidden="true"></span><span id="482-input-answer-and-code-map-across-all-21-exercises" class="anchor-alias" aria-hidden="true"></span><span id="sec-48-2" class="anchor-alias" aria-hidden="true"></span><span id="161-21-道分布式练习核验要点e13-01e13-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-1">16.1 21 道分布式练习核验要点（E13-01–E13-21）</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（题号 / 核验主题与核心结论）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">题号</th>
@@ -1807,7 +1819,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="461-e13-11平均不变与逐通道等变" class="anchor-alias" aria-hidden="true"></span><span id="461-e15-11平均不变与逐通道等变" class="anchor-alias" aria-hidden="true"></span><span id="462-e13-12共同幅度尺度与安全能量对数" class="anchor-alias" aria-hidden="true"></span><span id="462-e15-12共同幅度尺度与安全能量对数" class="anchor-alias" aria-hidden="true"></span><span id="463-e13-13先移时间原点再恢复斜率单位" class="anchor-alias" aria-hidden="true"></span><span id="463-e15-13先移时间原点再恢复斜率单位" class="anchor-alias" aria-hidden="true"></span><span id="464-e13-14相同rir能量比为何产生不同输出" class="anchor-alias" aria-hidden="true"></span><span id="464-e15-14相同rir能量比为何产生不同输出" class="anchor-alias" aria-hidden="true"></span><span id="466-e13-15跨过拟合阈值仍可能缺少衰减尾部" class="anchor-alias" aria-hidden="true"></span><span id="466-e15-15跨过拟合阈值仍可能缺少衰减尾部" class="anchor-alias" aria-hidden="true"></span><span id="374-three-standalone-32-khz-multi-frequency-geometry-wavs" class="anchor-alias" aria-hidden="true"></span><span id="374-三份独立连续传播音频" class="anchor-alias" aria-hidden="true"></span><span id="382-four-standalone-unitary-focusing-wavs" class="anchor-alias" aria-hidden="true"></span><span id="382-四份独立聚焦音频" class="anchor-alias" aria-hidden="true"></span><span id="432-six-audio-files-sharing-the-same-abrupt-noise-step" class="anchor-alias" aria-hidden="true"></span><span id="432-同一噪声突变的六个音频" class="anchor-alias" aria-hidden="true"></span><span id="461-e17-09-mean-invariance-vs-per-channel-permutation-equivariance" class="anchor-alias" aria-hidden="true"></span><span id="461-e17-09平均不变与逐通道等变" class="anchor-alias" aria-hidden="true"></span><span id="462-e17-10-common-amplitude-scale-and-overflowunderflow-safe-log-energy-ratios" class="anchor-alias" aria-hidden="true"></span><span id="462-e17-10共同幅度尺度与安全能量对数" class="anchor-alias" aria-hidden="true"></span><span id="463-e17-12-part-1-shift-the-time-origin-before-fitting-then-rescale-slope-units" class="anchor-alias" aria-hidden="true"></span><span id="463-e17-12一先移时间原点再恢复斜率单位" class="anchor-alias" aria-hidden="true"></span><span id="464-e17-11-why-equal-rir-energy-ratios-produce-different-filtered-outputs" class="anchor-alias" aria-hidden="true"></span><span id="464-e17-11相同rir能量比为何产生不同输出" class="anchor-alias" aria-hidden="true"></span><span id="466-e17-12-part-2-crossing-the--25-db-fit-bracket-does-not-guarantee-sufficient-decay-tail" class="anchor-alias" aria-hidden="true"></span><span id="466-e17-12二跨过拟合阈值仍可能缺少衰减尾部" class="anchor-alias" aria-hidden="true"></span><span id="483-17份音频分别改变了什么" class="anchor-alias" aria-hidden="true"></span><span id="483-what-each-of-the-17-audio-files-changes" class="anchor-alias" aria-hidden="true"></span><span id="484-scoring-on-readback-integers-with-explicit-per-node-denominators" class="anchor-alias" aria-hidden="true"></span><span id="484-用真实整数评分保留不同分母" class="anchor-alias" aria-hidden="true"></span><span id="522-six-continuous-time-propagation-wavs" class="anchor-alias" aria-hidden="true"></span><span id="522-六份连续传播合成音频" class="anchor-alias" aria-hidden="true"></span><span id="563-shared-conditions-across-the-six-continuous-wavs" class="anchor-alias" aria-hidden="true"></span><span id="563-六份连续音频的共同条件" class="anchor-alias" aria-hidden="true"></span><span id="602-six-shared-source-wavs-and-fixed-real-weights" class="anchor-alias" aria-hidden="true"></span><span id="602-六份同源音频与固定权重" class="anchor-alias" aria-hidden="true"></span><span id="611-six-16-khz-mathematical-synthetic-control-wavs" class="anchor-alias" aria-hidden="true"></span><span id="611-六份-16-khz-数学合成对照音频" class="anchor-alias" aria-hidden="true"></span><span id="621-six-16-khz-near-field-spherical-wave-distance-bubble-control-wavs" class="anchor-alias" aria-hidden="true"></span><span id="621-六份-16-khz-近场球面波距离气泡对照音频" class="anchor-alias" aria-hidden="true"></span><span id="sec-37-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-38-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-43-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-48-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-48-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-52-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-61-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-62-1" class="anchor-alias" aria-hidden="true"></span><span id="162-17-份-16-khz-分布式对照音频独立清单-17-wav图-6567" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-2">16.2 17 份 16 kHz 分布式对照音频（独立清单 17 WAV，图 65–67）</h3>
 <p>稳态评分窗 <code>[1600, 30400)</code>（28800 点），丢包缺口窗 <code>[16000, 16800)</code>（800 点）；完整整数分母与浮点分量分解见 <a href="../distributed_audio/MANIFEST.json"><code>distributed_audio/MANIFEST.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（音频文件 / 通道）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -1946,6 +1958,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch15.examples.generate_tse_audio --check
 .venv/bin/python scripts/make_tse_figures.py
 </code></pre>
+<p><a id="weighted-noise-exercises"></a></p>
 <span id="sec-59" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e85d12e96f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e38b77e319" class="anchor-alias" aria-hidden="true"></span><span id="19-附录-a符号规范数值陷阱与加权最小二乘e16-01e16-15图-60" class="anchor-alias" aria-hidden="true"></span><span id="19-appendix-a-notation-numerical-pitfalls-and-weighted-least-squares-e16-01e16-15-fig-60" class="anchor-alias" aria-hidden="true"></span><span id="19-附录-a符号规范数值陷阱与加权最小二乘e16-01e16-15图-434460" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-0567472462">19. 附录 A：符号规范、数值陷阱与加权最小二乘（E16-01–E16-15，图 43–44、60）</h2>
 <p><a href="../16_appendix-symbols-math.html">附录 A 正文</a> 包含 15 道数值陷阱题与 3 组音频（13 段 WAV），对应 <code>图 43</code>–<code>图 44</code>、<code>图 60</code>：</p>
 <ul>
@@ -1970,7 +1983,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-61" class="anchor-alias" aria-hidden="true"></span><span id="45-appendix-a-known-noise-weights-and-solver-preconditions" class="anchor-alias" aria-hidden="true"></span><span id="45-附录-a已知噪声权重与求解器前提" class="anchor-alias" aria-hidden="true"></span><span id="451-calculation-steps-and-applicability-boundaries" class="anchor-alias" aria-hidden="true"></span><span id="451-计算步骤与适用边界" class="anchor-alias" aria-hidden="true"></span><span id="452-shared-target-two-noise-components-and-three-weightings" class="anchor-alias" aria-hidden="true"></span><span id="452-同一目标两种噪声和三种权重" class="anchor-alias" aria-hidden="true"></span><span id="453-analytic-expectations-float-components-and-readback-integer-pcm" class="anchor-alias" aria-hidden="true"></span><span id="453-解析浮点分量与实际整数pcm" class="anchor-alias" aria-hidden="true"></span><span id="454-regeneration-read-only-verification-and-upstream-solver-execution" class="anchor-alias" aria-hidden="true"></span><span id="454-重建只读核验与原上游求解器" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1fe918538" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cf4e5badf8" class="anchor-alias" aria-hidden="true"></span><span id="192-已知噪声方差比-14-的加权最小二乘独立清单-5-wav关联-e16-14图-60" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-19-2">19.2 已知噪声方差比 1:4 的加权最小二乘（独立清单 5 WAV，关联 E16-14、图 60）</h3>
 <p>700 Hz 目标（功率 <code>0.02</code>）叠加 3500/4000 Hz 已知噪声（功率比 <code>1:4</code>）。三种总和为 1 的无失真权重在稳窗 <code>[1600, 30400)</code> 上给出清晰对比——反方差 GLS 权重 <code>(0.8, 0.2)</code> 的残余 MSE 最低；完整整数能量对账见 <a href="../weighted_audio/MANIFEST.json"><code>weighted_audio/MANIFEST.json</code></a> 与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/reports/figure60_weighted_noise.json"><code>figure60_weighted_noise.json</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（权重方案 / 解析 MSE）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">权重方案</th>
@@ -2014,15 +2027,16 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_a.appendix_a_experiments
 .venv/bin/python -m codes.chapters.appendix_a.examples.generate_weighted_audio --check
 </code></pre>
+<p><a id="appendix-b-exercises"></a></p>
 <span id="sec-62" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1d7936abed" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3f1c46b98c" class="anchor-alias" aria-hidden="true"></span><span id="20-附录-b房间仿真通道聚合与综合实战e17-01e17-13-与综合题-117图-3661roomresults" class="anchor-alias" aria-hidden="true"></span><span id="20-appendix-b-room-simulation-channel-aggregation-and-capstone-e17-01e17-13-and-capstone-117-figs-36-61-roomresults" class="anchor-alias" aria-hidden="true"></span><span id="20-附录-b房间仿真通道聚合与综合实战e17-01e17-13-与综合题-117图-303661roomresults" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-3ad2eb2972">20. 附录 B：房间仿真、通道聚合与综合实战（E17-01–E17-13 与综合题 1–17，图 30、36、61、ROOM_RESULTS）</h2>
 <p><a href="../17_appendix-guide.html">附录 B 正文</a> 汇总全书学习路线、排错表、13 道代码练习（<code>E17-01</code>–<code>E17-13</code>）、17 道端到端综合实战题（<strong>综合题 1–17</strong>，题号独立于 <code>E17-*</code>）与 2 套独立音频（23 段 WAV），对应 <code>图 30</code>、<code>图 36</code>、<code>图 61</code> 及房间仿真结果图 <code>ROOM_RESULTS.png</code>：</p>
 <ul>
-<li><strong>练习覆盖</strong>：<code>E17-01</code> 同组共同增益 vs 独立归一化、<code>E17-02</code> 两点线性分数延迟幅度误差（主音频见第 2 章 §5.2，<code>图 36</code>）、<code>E17-03</code> 六位置近/远配对（远位 DRR 低 <code>7.868 dB</code>、绝对 DOA 误差增 <code>1°</code>，但两随机种子位反例提示六点不足以推单调因果）、<code>E17-04</code> 逐麦 DRR 中位数 vs 先合并能量、<code>E17-05</code> 双麦 SRP 相位符号、<code>E17-06</code> 近左 PCM 读回峰延迟 <code>87</code> 点含 PRA 81 抽头滤波器约 <code>40</code> 点偏置、<code>E17-07</code> A/B/C 假设证据层级、<code>E17-08</code> 前 1 s vs 整段 38497 点 SRP 窗口差异、<code>E17-09</code> TAC 通道聚合的置换不变与逐通道等变（静态源码契约见 <a href="04_source_reproduction.html#tac-contracts">源码复现手册 §5.3</a>）、<code>E17-10</code> DRR/EDC 共同幅度尺度与防溢出安全对数、<code>E17-11</code> 同 DRR 短 RIR 的源谱加权差异（<code>图 61</code>）、<code>E17-12</code> $T_{20}$ 时间原点条件化与截断尾长偏差、<code>E17-13</code> 全链路级联（回声+混响+底噪）排障归因。</li>
+<li><strong>练习覆盖</strong>：<code>E17-01</code> 同组共同增益 vs 独立归一化、<code>E17-02</code> 两点线性分数延迟幅度误差（主音频见<a href="#fractional-delay-audio">本手册 §5.2</a>，<code>图 36</code>）、<code>E17-03</code> 六位置近/远配对（远位 DRR 低 <code>7.868 dB</code>、绝对 DOA 误差增 <code>1°</code>，但两随机种子位反例提示六点不足以推单调因果）、<code>E17-04</code> 逐麦 DRR 中位数 vs 先合并能量、<code>E17-05</code> 双麦 SRP 相位符号、<code>E17-06</code> 近左 PCM 读回峰延迟 <code>87</code> 点含 PRA 81 抽头滤波器约 <code>40</code> 点偏置、<code>E17-07</code> A/B/C 假设证据层级、<code>E17-08</code> 前 1 s vs 整段 38497 点 SRP 窗口差异、<code>E17-09</code> TAC 通道聚合的置换不变与逐通道等变（静态源码契约见 <a href="04_source_reproduction.html#tac-contracts">源码复现手册 §5.3</a>）、<code>E17-10</code> DRR/EDC 共同幅度尺度与防溢出安全对数、<code>E17-11</code> 同 DRR 短 RIR 的源谱加权差异（<code>图 61</code>）、<code>E17-12</code> $T_{20}$ 时间原点条件化与截断尾长偏差、<code>E17-13</code> 全链路级联（回声+混响+底噪）排障归因。</li>
 </ul>
 <span id="sec-63" class="anchor-alias" aria-hidden="true"></span><span id="17-six-position-image-source-room-simulation-and-srp-phat-localization" class="anchor-alias" aria-hidden="true"></span><span id="17-六位置房间响应与定位" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2ea995bddb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1ffe26f4e" class="anchor-alias" aria-hidden="true"></span><span id="201-六位置镜像源房间仿真与-srp-phat独立清单-18-wav关联-e17-03e17-08综合题-16" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-20-1">20.1 六位置镜像源房间仿真与 SRP-PHAT（独立清单 18 WAV，关联 E17-03–E17-08、综合题 16）</h3>
 <p>本组实验在 <code>12 m × 10 m × 6 m</code> 房间中布设 4 麦方阵，使用 16 kHz 白噪声、镜像阶数 40（隔离环境 <code>pyroomacoustics==0.10.0</code> 生成，全部 18 段 WAV 共享增益 <code>0.1517</code>）。</p>
 <p>完整逐麦 $T_{20}$ 外推 $T_{60}$、DRR、前 1 s SRP-PHAT 方位与三栏结果图见 <a href="../room_audio/MANIFEST.json"><code>room_audio/MANIFEST.json</code></a>、<a href="../room_audio/RESULTS.json"><code>RESULTS.json</code></a> 与 <a href="../room_audio/ROOM_RESULTS.png"><code>ROOM_RESULTS.png</code></a>。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（声源位置 / 源（1 通道））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">声源位置</th>
@@ -2070,6 +2084,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
+<p><a id="equal-drr-audio"></a></p>
 <span id="sec-64" class="anchor-alias" aria-hidden="true"></span><span id="46-appendix-b-channel-aggregation-numerical-scaling-and-equal-drr-outputs" class="anchor-alias" aria-hidden="true"></span><span id="46-附录-b通道聚合数值尺度与同drr输出" class="anchor-alias" aria-hidden="true"></span><span id="465-standalone-regeneration-read-only-verification-and-source-scope" class="anchor-alias" aria-hidden="true"></span><span id="465-独立重建只读核验和来源范围" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6996550c6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c44a243661" class="anchor-alias" aria-hidden="true"></span><span id="202-同-drr-频谱加权与-t_20-外推口径独立清单-5-wav关联-e17-11e17-12图-61" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-20-2">20.2 同 DRR 频谱加权与 $T_{20}$ 外推口径（独立清单 5 WAV，关联 E17-11–E17-12、图 61）</h3>
 <ul>
 <li><strong>同 DRR 短 RIR 产生不同误差（<code>E17-11</code>、<code>图 61</code>）</strong>：两条直达均为 <code>[1, 0, 0]</code>、反射为 <code>[0, 1/2, 1/2]</code>（路径 A）与 <code>[0, 1/2, -1/2]</code>（路径 B）的短 FIR 具有相同 RIR DRR（<code>3.01 dB</code>），但在 2000/4000 Hz 双音激励下，路径 A 的低通反射放行 2 kHz（解析/PCM NMSE 均为 <strong><code>0.677</code></strong>），路径 B 压抑 2 kHz（解析/PCM NMSE 均为 <strong><code>0.323</code></strong>），说明脱离源谱谈 RIR DRR 无法唯一决定输出失真。详见 <a href="../response_audio/MANIFEST.json"><code>response_audio/MANIFEST.json</code></a>：<ul>
@@ -2084,7 +2099,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-65" class="anchor-alias" aria-hidden="true"></span><span id="203-附录-b-综合实战题-117-总览关联-176" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-20-3">20.3 附录 B 综合实战题 1–17 总览（关联 §17.6）</h3>
 <p>除上述 13 道独立编号代码题（<code>E17-01</code>–<code>E17-13</code>）外，<a href="../17_appendix-guide.html#sec-17-6">附录 B §17.6</a> 还设计了 <strong>17 道跨章端到端综合实战题（综合题 1–17）</strong>，将全书模块串联为完整的分析与验证练习：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（专题分组（附录 B 小节） / 综合题号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">专题分组（附录 B 小节）</th>
@@ -2132,5 +2147,213 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </code></pre>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["apa-reference-dropout","apa-reference-dropout"],["appendix-b-exercises","appendix-b-exercises"],["chapter-02-exercises","chapter-02-exercises"],["decay-drr-audio","decay-drr-audio"],["distributed-exercises-audio","distributed-exercises-audio"],["equal-drr-audio","equal-drr-audio"],["finite-window-stft-audio","finite-window-stft-audio"],["fractional-delay-audio","fractional-delay-audio"],["imaging-exercises-audio","imaging-exercises-audio"],["known-arrival-audio","known-arrival-audio"],["known-channel-failure-exercise","known-channel-failure-exercise"],["math-foundations-exercises","math-foundations-exercises"],["phase-reference-audio","phase-reference-audio"],["polarity-calibration-audio","polarity-calibration-audio"],["sec-10-1","sec-10-1"],["sec-10-2","sec-10-2"],["sec-10-3","sec-10-3"],["sec-10-4","sec-10-4"],["sec-11-1","sec-11-1"],["sec-11-2","sec-11-2"],["sec-11-3","sec-11-3"],["sec-11-4","sec-11-4"],["sec-12-1","sec-12-1"],["sec-12-2","sec-12-2"],["sec-13-1","sec-13-1"],["sec-13-2","sec-13-2"],["sec-13-3","sec-13-3"],["sec-14-1","sec-14-1"],["sec-14-2","sec-14-2"],["sec-15-1","sec-15-1"],["sec-15-2","sec-15-2"],["sec-16-1","sec-16-1"],["sec-16-2","sec-16-2"],["sec-19-1","sec-19-1"],["sec-19-2","sec-19-2"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-20-1","sec-20-1"],["sec-20-2","sec-20-2"],["sec-20-3","sec-20-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-5-4","sec-5-4"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-7-1","sec-7-1"],["sec-7-2","sec-7-2"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-3","sec-9-3"],["sec-u-0567472462","sec-u-6e4564823f"],["sec-u-113a2ece5b","sec-u-f23e980695"],["sec-u-2517930acc","sec-u-032d088794"],["sec-u-316c4ad5ad","sec-u-a703d8c701"],["sec-u-3ad2eb2972","sec-u-6575cd3cc2"],["sec-u-41bded7a46","sec-u-7ad999772f"],["sec-u-7fb34d4d6a","sec-u-547bbfb378"],["sec-u-9117d26eb1","sec-u-5588cfd9e3"],["sec-u-9b95f07939","sec-u-012c30af1c"],["sec-u-a0fe58a685","sec-u-01a663fd5c"],["sec-u-b92870fad3","sec-u-8648a4596c"],["sec-u-ba3af006ef","sec-u-efc7457aa4"],["sec-u-c0203a81b6","sec-u-ac276c9ece"],["sec-u-c621965c02","sec-u-628c69cf18"],["sec-u-c94936eb98","sec-u-befff15519"],["sec-u-cd3770d05b","sec-u-37e9b38f62"],["sec-u-db09e65666","sec-u-c62749229b"],["sec-u-dd89f573bc","sec-u-d7a0745d79"],["sec-u-e1b4f22332","sec-u-5445d10758"],["sec-u-e72f982a58","sec-u-bed2200962"],["sec-u-fc7cc7d394","sec-u-95768984e3"],["selection-audio","selection-audio"],["sweep-deconvolution-audio","sweep-deconvolution-audio"],["tracking-model-lifecycle-sphere-exercises","tracking-model-lifecycle-sphere-exercises"],["tse-exercises-audio","tse-exercises-audio"],["wearable-exercises-audio","wearable-exercises-audio"],["weighted-noise-exercises","weighted-noise-exercises"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

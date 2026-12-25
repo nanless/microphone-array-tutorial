@@ -53,7 +53,7 @@ class DeconvolutionTest(unittest.TestCase):
         np.testing.assert_array_equal(result['impulse_response'], np.zeros(4))
 
     def test_extreme_signal_scale_does_not_confuse_power_underflow_with_zero(self):
-        for scale in (1e-200, 1., 1e200):
+        for scale in (1e-310, 1e-200, 1., 1e200):
             with self.subTest(scale=scale):
                 result = regularized_inverse([scale], [2*scale], n_fft=4, regularization=0)
                 np.testing.assert_allclose(result['impulse_response'], [2, 0, 0, 0], atol=1e-15)
@@ -67,9 +67,37 @@ class DeconvolutionTest(unittest.TestCase):
         result = regularized_inverse([1e-200], [2e-200], n_fft=4, regularization=1e-300)
         self.assertAlmostEqual(result['impulse_response'][0]/2e-100, 1., places=14)
 
+    def test_finite_large_spectrum_and_inverse_keep_both_components(self):
+        scale = 2.0**-1030
+        source = [.9*scale, 0., 0., .8*scale]
+        response_bin = float(np.finfo(float).max)*scale*1.01
+        response = [response_bin/2, 0., -response_bin/2, 0.]
+        a, b, y = map(Fraction, (source[0], source[3], response_bin))
+        # Only the k=1 conjugate pair survives, with X[1] = a + jb.
+        real = float(y*a / (a*a + b*b))
+        imag = float(-y*b / (a*a + b*b))
+        result = regularized_inverse(source, response, n_fft=4, regularization=0.)
+        np.testing.assert_allclose(result["estimated_spectrum"], [0., complex(real, imag), 0.],
+                                   rtol=2e-15, atol=0.)
+        np.testing.assert_allclose(result["impulse_response"], [real/2, -imag/2, -real/2, imag/2],
+                                   rtol=2e-15, atol=0.)
+
     def test_nonzero_numerator_underflow_is_rescaled_before_division(self):
         result = regularized_inverse([1e-150], [1e-200], n_fft=4, regularization=1e-300)
         np.testing.assert_allclose(result["impulse_response"], [5e-51, 0, 0, 0], rtol=2e-15, atol=0)
+
+    def test_subnormal_product_is_rescaled_before_it_loses_significant_bits(self):
+        source, response, epsilon = 2.0**-500, 1.25*2.0**-574, 2.0**-990
+        u, y, regularization = map(Fraction, (source, response, epsilon))
+        expected = float(u*y / (u**2 + regularization))
+        result = regularized_inverse([source], [response], n_fft=2, regularization=epsilon)
+        np.testing.assert_allclose(result["impulse_response"], [expected, 0], rtol=2e-15, atol=0)
+
+    def test_subnormal_regularization_handles_an_extreme_response_ratio(self):
+        smallest_positive = float.fromhex("0x0.0000000000001p-1022")
+        result = regularized_inverse([smallest_positive], [1e200], n_fft=2,
+                                     regularization=smallest_positive)
+        np.testing.assert_allclose(result["impulse_response"], [1e200, 0], rtol=2e-15, atol=0)
 
     def test_finite_power_plus_regularization_overflow_is_rescaled(self):
         result = regularized_inverse([1e154], [1e154], n_fft=4, regularization=1e308)

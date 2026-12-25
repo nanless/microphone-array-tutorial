@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 
 try:
-    from scripts.chapter_identity import historical_source, numbering_heading_aliases
+    from scripts.chapter_identity import exercise_alias_records, historical_source, numbering_heading_aliases
 except ModuleNotFoundError:
-    from chapter_identity import historical_source, numbering_heading_aliases
+    from chapter_identity import exercise_alias_records, historical_source, numbering_heading_aliases
 
 
 # 改版前发布过的 sec-N 指向当时第 N 个标题。新标题增删后不能把
@@ -21,6 +21,8 @@ HISTORICAL_SEQUENTIAL_IDS = json.loads(
 
 HISTORICAL_SECTION_IDS = {
     "14_acoustic-imaging.md": {
+        "sec-u-26f08c7b50": "sec-u-571e5e9650",  # 图 110 标题改为扫描域 NNLS
+        "sec-u-6073af47a1": "sec-u-484b06fc29",  # Figure 110 title now names scan-domain NNLS
         "sec-u-c93fb52739": "sec-u-8378eb57b1",
         "sec-u-d6bcd65a94": "sec-u-8c3fd50486",  # 三次前向sweep -> 三次前向遍历
         "sec-u-cdd0dc66e7": "sec-u-9936ab612e",  # E12-06：控制 -> 基准对照
@@ -50,6 +52,9 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-17a46d009d": "sec-12-12",
     },
     "15_distributed-enhancement.md": {
+        "sec-82": "sec-13-17",                   # v1.1 references
+        "sec-u-623a0e4b02": "sec-13-15",         # v1.1 audible mixture WAVs (EN)
+        "sec-u-a0ae7367ac": "sec-u-5bb605a126",  # v1.1 E13-11 known SRO (EN)
         "sec-u-e2eb67a5ed": "sec-u-a140fa5661",  # E13-21 双窗互谱斜率控制 -> 双窗互谱斜率估计
         "sec-u-bcb2e316a4": "sec-u-e1c36cb19a",  # E13-21 Slope Control -> Slope Estimation (EN)
         "sec-u-d261d70382": "sec-u-89268d58ca",  # 作者MATLAB静态合同 -> 工程实现细节
@@ -141,8 +146,11 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-1e132e185f": "sec-u-318398f81f",  # 扩散度柯西—施瓦茨 -> 严格界证明
         "sec-u-ab1107bf82": "sec-14-11",
         "sec-u-7ced47e55a": "sec-14-11",
+        "sec-u-537ea8a07e": "sec-14-11",         # v1.1 code and six WAVs (EN)
     },
     "17_target-extraction-diarization.md": {
+        "sec-53": "sec-15-10",                   # v1.1 references
+        "sec-54": "sec-u-e6aa774c20",            # v1.1 core literature
         "sec-u-7260e8bb52": "sec-15-9",          # old E15-01 pruned -> §15.9 本章练习
         "sec-u-38ee633dc9": "sec-u-481dce5595",  # old §15.8 合成波形 -> §15.3 二抽头因果实滤波器与合成音频试听验算
         "sec-u-7d99b8e90d": "sec-u-481dce5595",  # old §15.8 三层对比核验 -> §15.3 二抽头因果实滤波器与合成音频试听验算
@@ -212,6 +220,18 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-47f1558cdc": "sec-u-4217b590f1",  # 19 Files -> 21 Files (EN)
     },
     "00_math-foundations.md": {
+        "sec-47": "sec-u-dcf1eda498",            # v1.1 E00-05
+        "sec-48": "sec-u-99480bb74a",            # v1.1 E00-06
+        "sec-49": "sec-u-2fc63453a9",            # v1.1 E00-07
+        "sec-50": "sec-u-b73da58296",            # v1.1 E00-08
+        "sec-51": "sec-u-28b0487901",            # v1.1 E00-09
+        "sec-52": "sec-u-d5ecffd9bd",            # v1.1 E00-10
+        "sec-53": "sec-u-6c79a4d477",            # v1.1 E00-11
+        "sec-54": "sec-u-e0b99deb37",            # v1.1 E00-12
+        "sec-55": "sec-u-d310964756",            # v1.1 E00-13
+        "sec-56": "sec-u-2a0f23b1bf",            # v1.1 E00-14
+        "sec-57": "sec-u-1b2558ed77",            # v1.1 E00-15
+        "sec-58": "sec-u-5bf6f42855",            # v1.1 E00-16
         "sec-0-1-3": "sec-0-6-1",  # SO(3) 迁至附录 C §18.1，本章指向 §0.6.1 依赖速查
         "sec-0-3-7": "sec-0-6-1",  # 原 §0.3.7 SO(3) 迁至附录 C §18.1
         "sec-0-6-4": "sec-0-5-1",  # 原多目标统计迁至附录 C §18.5，本章指向 §0.5.1
@@ -280,6 +300,8 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-e19f270bd5": "sec-3-5",
     },
     "06_aec.md": {
+        "sec-6-8-3": "sec-6-9-3",                # v1.1 fault diagnosis
+        "sec-6-8-4": "sec-6-9-4",                # v1.1 code and implementation guide
         "sec-6-1-3": "sec-6-2",
         "sec-6-1-4": "sec-6-3",
         "sec-6-1-5": "sec-6-4",
@@ -312,6 +334,7 @@ HISTORICAL_SECTION_IDS = {
         "sec-u-7a9713d205": "sec-u-1bfceb701f",  # E06-30: ANC/ICC -> ANC (EN)
     },
     "07_wpe-dereverberation.md": {
+        "sec-u-7308b0aa68": "sec-u-d43628886f",  # v1.1 E07-19 PCM waveforms (EN)
         "sec-7-1-1": "sec-7-8",
         "sec-7-1-2": "sec-7-9",
         "sec-7-1-3": "sec-7-10",
@@ -1668,6 +1691,16 @@ def historical_aliases(source_name: str, current_id: str) -> tuple[str, ...]:
             if target == current_id:
                 aliases[old_id] = None
     return tuple(aliases)
+
+
+def site_heading_aliases(source_name: str, current_id: str) -> tuple[str, ...]:
+    """Include the recorded heading destinations for exercises removed from the site."""
+    aliases = historical_aliases(source_name, current_id)
+    record = exercise_alias_records(source_name).get(current_id)
+    if record is None or record["heading_id"] != current_id:
+        return aliases
+    legacy = record.get("legacy_ids", [record["original_id"]])
+    return tuple(dict.fromkeys((*aliases, *legacy)))
 
 
 def has_historical_sequential_aliases(source_name: str) -> bool:

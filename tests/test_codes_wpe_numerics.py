@@ -51,6 +51,86 @@ class WPEDesignNumerics(unittest.TestCase):
         np.testing.assert_allclose(g, [[1,2j],[3,4]])
         np.testing.assert_array_equal(solve_prediction_design(np.zeros((3,2)), [1,2,3]), [0,0])
 
+    def test_design_scaling_preserves_rank_and_independent_output_levels(self):
+        almost_identity = np.array([[1., 1e-200], [1e-200, 1.]])
+        tiny_design = 3.04364e-162 * np.array([[1., 1.], [1., 0.]])
+        target = np.array([[1e200, 2e-100], [-1e200, -3e-100]])
+        expected = np.array([[1e100, 2e-200], [-1e100, -3e-200]])
+        for solver in ("normal", "design_lstsq"):
+            with self.subTest(solver=solver):
+                g = solve_prediction_design(almost_identity, almost_identity[:, 0], solver=solver)
+                np.testing.assert_allclose(g, [1., 0.], atol=1e-15, rtol=0)
+                g, status = solve_prediction_design(tiny_design, tiny_design[:, 1] - tiny_design[:, 0],
+                                                    solver=solver, return_diagnostics=True)
+                self.assertEqual(status.rank, 2)
+                np.testing.assert_allclose(g, [-1., 1.], atol=1e-14, rtol=0)
+                g = solve_prediction_design(1e100 * np.eye(2), target, solver=solver)
+                np.testing.assert_allclose(g, expected, atol=0, rtol=1e-14)
+                wide_column = np.array([1e300, 1e-100])
+                g = solve_prediction_design(np.eye(2), wide_column, solver=solver)
+                np.testing.assert_allclose(g, wide_column, atol=0, rtol=1e-14)
+
+    def test_zero_design_row_does_not_set_target_scale(self):
+        design = np.array([[2.**-350], [2.**-950], [0.]])
+        target = np.array([0., 2.**-500, 2.**1000])
+        # Normal equation: (2^-700 + 2^-1900)g = 2^-1450.
+        # The large last target contributes only to the constant loss.
+        expected = float(Fraction(2)**-750 / (1 + Fraction(2)**-1200))
+        for solver in ("normal", "design_lstsq"):
+            with self.subTest(solver=solver):
+                result, status = solve_prediction_design(design, target, solver=solver,
+                                                          return_diagnostics=True)
+                np.testing.assert_allclose(result, [expected], atol=0, rtol=1e-15)
+                self.assertEqual((status.rank, status.condition_number), (1, 1.0))
+
+    def test_paired_small_term_survives_target_with_a_large_coefficient(self):
+        design = np.array([[2.**-350, 0], [2.**-950, 0], [0, 2.**-350]])
+        target = np.array([0, 2.**-500, 2.**650])
+        # The columns have disjoint support. Their exact solutions round
+        # to 2^-750 and 2^1000, both well within the float64 range.
+        for solver in ("normal", "design_lstsq"):
+            with self.subTest(solver=solver):
+                result, status = solve_prediction_design(design, target, solver=solver,
+                                                          return_diagnostics=True)
+                np.testing.assert_allclose(result, [2.**-750, 2.**1000], atol=0, rtol=1e-15)
+                self.assertEqual((status.rank, status.condition_number), (2, 1.0))
+
+    def test_design_scale_preserves_small_component_paired_with_large_target(self):
+        design = np.array([[2.**500], [2.**-580]])
+        target = np.array([0, 2.**1020])
+        # The normal equation gives 2^-560 / (1 + 2^-2160),
+        # although the usual design normalization loses the second row.
+        result, status = solve_prediction_design(design, target, solver="normal",
+                                                  return_diagnostics=True)
+        np.testing.assert_allclose(result, [2.**-560], atol=0, rtol=1e-15)
+        self.assertEqual((status.rank, status.condition_number), (1, 1.0))
+        # The normalized direction's second component is about 2^-1080,
+        # below float64 range for the direct orthogonal projection.
+        with self.assertRaisesRegex(ValueError, "direct design solve loses a component"):
+            solve_prediction_design(design, target, solver="design_lstsq")
+
+    def test_no_common_target_scale_reports_lost_paired_product(self):
+        design = np.array([[2.**-350, 0], [2.**-950, 0], [0, 2.**-350]])
+        target = np.array([0, 2.**-810, 2.**670])
+        # The disjoint-column coefficients round to 2^-1060 and 2^1020.
+        # A single target scale cannot keep all supported intermediate
+        # products for this column. Report the boundary instead of zero.
+        for solver in ("normal", "design_lstsq"):
+            with self.subTest(solver=solver):
+                with self.assertRaisesRegex(ValueError, "paired design-target products"):
+                    solve_prediction_design(design, target, solver=solver)
+
+    def test_individual_component_rounds_to_zero_but_lost_solution_is_reported(self):
+        for solver in ("normal", "design_lstsq"):
+            with self.subTest(solver=solver):
+                result = solve_prediction_design([[1e80]], [complex(1e80, 1e-250)], solver=solver)
+                np.testing.assert_allclose(result.real, [1.], atol=0, rtol=1e-15)
+                np.testing.assert_array_equal(result.imag, [0.])
+                with self.assertRaisesRegex(ValueError, "nonzero output column"):
+                    solve_prediction_design([[1e100]], [1e-250], solver=solver)
+        with self.assertRaisesRegex(ValueError, "nonzero design column"):
+            solve_prediction_design(np.diag([1., 1e-200]), [1., 1e-200], solver="normal")
+
     def test_offline_design_and_default_share_complex_prediction_convention(self):
         coefficient = .5+.25j
         x = np.array([[coefficient.conjugate()**n for n in range(12)]])

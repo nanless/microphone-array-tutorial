@@ -269,7 +269,7 @@ def gated_enrollment_pooling(
 ) -> dict:
     """Compare energy-VAD-only enrollment pooling against joint SNR + diarization-exclusive gating.
 
-    Target-exclusive frame probability follows Eq. 15-25:
+    The target-exclusive product mask follows Eq. (15-27):
     ``m_{k,t}^{tar} = gamma_{k,t} * prod_{j != k} (1 - gamma_{j,t})``,
     rejecting high-SNR pauses where a competing talker speaks into the enrollment buffer.
     """

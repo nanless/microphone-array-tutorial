@@ -18,7 +18,7 @@ Before opening a terminal, spend three minutes in the repository's zero-install 
 
 Once the page loads, try two quick listening checks while watching the sample-alignment animation:
 
-1. **Hear spatial steering**: Compare single mic `M1` against steering left to source **A** (`1000 / 3000 Hz` tones) and right to source **B** (`3000 / 5000 Hz` taps). Simple delay alignment and averaging drops opposite-side high-frequency interference below `0.01%` of single-mic power.
+1. **Hear spatial steering**: Compare single mic `M1` against steering left to source **A** (`1000 / 3000 Hz` tones) and right to source **B** (`3000 / 5000 Hz` taps). When you steer to A, delay alignment and averaging in this experiment leave less than `0.01%` of B's single-microphone power.
 2. **Spot the low-frequency limit**: Keep steering left to A and check *"Switch B on the right to a 250 Hz low tone."* Neither the geometry nor the delays changed, yet B leaks back at `82.1%` power because 12 samples span under one-fifth of a `250 Hz` cycle—motivating superdirective and adaptive arrays in [Chapter 5](05_beamforming.md).
 
 Once you clone the repository, five top-level folders tell you where everything lives:
@@ -31,18 +31,27 @@ Once you clone the repository, five top-level folders tell you where everything 
 | `figures/` & `figures_en/` | High-resolution Chinese and English numbered PNG figures | Zooming into plots or verifying axis scales |
 | `scripts/` & `tests/` | Style linter, website/PDF builders, and regression tests | Checking setup health or verifying edits |
 
-Use Python 3.12 or later for this environment. Every educational algorithm here runs in transparent pure NumPy. The root `requirements.txt` installs just six lightweight packages (`numpy`, `matplotlib`, and documentation tools)—no GPU or deep-learning framework needed.
+Use Python 3.12 or later. The introductory experiment and teaching baselines use NumPy and run on a standard CPU. The root `requirements.txt` pins NumPy, Matplotlib, and documentation tools. Follow the instructions for each upstream reproduction to set up its separate environment.
 
-From the repository root, run four commands to create an isolated virtual environment and run a quick health check:
+From the repository root on macOS or Linux, first run `python3 --version`. If it reports a version below 3.12, use a newer installed interpreter for the first line, for example `python3.13 -m venv .venv`. Then install the dependencies and run the setup check.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install --upgrade pip
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 ```
 
-On Windows PowerShell, change line 1 to `python -m venv .venv` and replace `.venv/bin/pip` and `.venv/bin/python` with `.venv\Scripts\pip` and `.venv\Scripts\python`. A healthy run exits with code `0`, prints JSON with `schema_version` and `exercises` verifying all 16 Chapter 0 math problems, and modifies no files.
+In Windows PowerShell, run these four commands.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
+```
+
+On success, the last command prints JSON containing `schema_version` and `exercises` and exits with code `0`. It runs the 16 Chapter 0 math exercises to check that your Python interpreter, NumPy, and the tutorial modules work together.
 
 If your first setup hits a snag, check these four quick fixes:
 
@@ -51,9 +60,9 @@ If your first setup hits a snag, check these four quick fixes:
 | `python3: command not found` | System binary is named `python` or missing from PATH | Run `python --version` (need `3.12+`) and build `.venv` with `python` |
 | `No module named 'codes'` | Command was launched from `chapters/` or `codes/` | `cd` back to the repository root containing `requirements.txt` |
 | Slow or timed-out `pip` downloads | Network congestion to default index | Re-run `pip install` with a nearby PyPI mirror via `-i <mirror_url>` |
-| Installed package still missing | System global `python` ran instead of `.venv` | Always invoke `.venv/bin/python` (`.venv\Scripts\python` on Windows) |
+| Installed package still missing | System global `python` ran instead of `.venv` | Always invoke `.venv/bin/python` (`.\.venv\Scripts\python.exe` on Windows) |
 
-Once the JSON summary prints cleanly, your local setup is ready for your first hands-on array script.
+Once the Chapter 0 check passes, run the two-mic experiment below.
 
 ---
 
@@ -91,18 +100,21 @@ $$
 
 The script runs two classic stages. First, **Generalized Cross-Correlation with Phase Transform (GCC-PHAT)** estimates the delay $\hat{\tau}_{12}$ and bearing $\hat{\theta}$ from the noisy pair. Second, **Delay-and-Sum Beamforming (DSB)** aligns mic 1 by $-\hat{\tau}_{12}$, averages both channels, and reports the SNR gain.
 
-Save the script below as `first_array_lab.py` and run `.venv/bin/python first_array_lab.py` from the repository root:
+Save the script below as `first_array_lab.py` and run `.venv/bin/python first_array_lab.py` from the repository root. In Windows PowerShell, run `.\.venv\Scripts\python.exe first_array_lab.py`.
 
 ```python
 import numpy as np
 
 fs, n, d, c, up = 16000, 32000, 0.04, 343.0, 16
 rng = np.random.default_rng(2026)
-freqs = np.fft.rfftfreq(n, 1.0 / fs)
 
 def delay(x, tau):
-    ph = np.exp(-2j * np.pi * freqs * tau); ph[-1] = 1.0
-    return np.fft.irfft(np.fft.rfft(x) * ph, n)
+    m = len(x)
+    freqs = np.fft.rfftfreq(m, 1.0 / fs)
+    ph = np.exp(-2j * np.pi * freqs * tau)
+    if m % 2 == 0:
+        ph[-1] = ph[-1].real
+    return np.fft.irfft(np.fft.rfft(x) * ph, n=m)
 
 S = np.fft.rfft(rng.standard_normal(n)); S[0] = S[-1] = 0.0
 s = np.fft.irfft(S, n); s /= np.std(s)
@@ -112,8 +124,12 @@ for deg in (0.0, 30.0):
     tau = d * np.sin(np.deg2rad(deg)) / c
     s1, s2 = delay(s, tau), s
     x1, x2 = s1 + v1, s2 + v2
-    G = np.fft.rfft(x1, 2 * n) * np.fft.rfft(x2, 2 * n).conj()
-    cc = np.fft.irfft(G / (np.abs(G) + 1e-12), 2 * n * up)
+    n_fft = 2 * n
+    G = np.fft.rfft(x1, n_fft) * np.fft.rfft(x2, n_fft).conj()
+    H = G / (np.abs(G) + 1e-12)
+    if up > 1:  # Padding the even-length spectrum pairs the old Nyquist bin.
+        H[-1] *= 0.5
+    cc = up * np.fft.irfft(H, n_fft * up)
     k = int(np.floor((d / c) * fs * up))
     lags = np.arange(-k, k + 1)
     tau_hat = lags[np.argmax(cc[lags])] / (fs * up)
@@ -136,29 +152,31 @@ theta= 0.0 deg | true= 0.00 us | GCC-PHAT= 0.00 us ( 0.0 deg) | DSB gain=+2.99 d
 theta=30.0 deg | true=58.31 us | GCC-PHAT=58.59 us (30.2 deg) | DSB gain=+3.02 dB | target=-0.00007 dB
 ```
 
+Only sampled lags satisfying $|\tau|\le d/c$ enter the search. With these settings, endfire is at $116.62\ \mu\mathrm{s}$ and the largest admissible grid lag is $113.28\ \mu\mathrm{s}$ (about $76.3^\circ$). Near endfire, a small lag change produces a larger angle change. The inverse sine returns an angle in the front half-plane. For example, $60^\circ$ and $120^\circ$ have the same sine, so one microphone pair cannot tell them apart from the lag. [Chapter 3 §3.1](03_array-geometry.md#sec-3-1) explains this front–back ambiguity.
+
+Use the sign to check the result. At $30^\circ$, mic 2 receives the sound first, so $\hat{\tau}_{12}$ is positive. The script has the whole recording and can advance the later mic 1 signal. A real-time system can hold back the earlier mic 2 signal by the same amount, then add the two channels. [Exercise E02-20](02_basics-signal-model.md#e02-20) shows how to implement a delay between sample times.
+
 If `rfft` and `irfft` are new to you, these four rows summarize what each block does:
 
 | Code Block | Role | Beginner Reading Tip |
 |---|---|---|
-| `delay(x, tau)` | Applies an arbitrary fractional delay | Multiplies the one-sided spectrum by linear phase and keeps Nyquist real (`1.0`) |
-| `S / s / v1, v2` | Builds broadband signal and white noise | Zeroing DC and Nyquist prevents shift distortion; noise std `0.5` gives ~`6 dB` SNR |
-| `G / cc / tau_hat` | Estimates lag and bearing via GCC-PHAT | Zero-padding the inverse FFT by `up = 16` refines the grid from `62.5 us` to `3.91 us` |
+| `delay(x, tau)` | Shifts a periodically extended record by a delay that can fall between samples | Leaves DC unchanged. For the even-length record, the single Nyquist bin is interpolated as a real cosine and multiplied by $\cos(\pi f_s\tau)$ |
+| `S / s / v1, v2` | Builds a broadband target and independent white noise | The target's DC and Nyquist bins are zero. Noise standard deviation `0.5` gives about `6 dB` SNR |
+| `G / H / cc / tau_hat` | Estimates lag and bearing via GCC-PHAT | Padding the spectrum before the inverse FFT refines the lag grid from `62.5 us` to `3.91 us`. [Chapter 4 §4.2](04_doa-estimation.md#sec-4-2) explains the Nyquist and amplitude corrections |
 | `y_sig / y_noi / gain` | Runs Delay-and-Sum and measures SNR gain | Tracks signal and noise components separately so overall volume scaling cannot fool SNR |
 
-Keep three plain-language takeaways from these two output lines—they explain why arrays work:
+Keep three takeaways from these two lines of output.
 
-Only sampled lags satisfying $|\tau|\le d/c$ enter the search. Both components use the same correction, allowing compensation to be disabled without changing the direction estimate.
-
-1. **Direction lives in arrival delay, and phase whitening sharpens the peak**: The cross-spectrum `G` rotates linearly with frequency as $-2\pi f\tau_{12}$. Dividing by `|G|` keeps pure phase so every frequency adds constructively at the true lag, pinning down both broadside `0.00 us` (`0.0 deg`) and `58.59 us` (`30.2 deg`, the closest grid bin to `58.31 us`).
+1. **Direction lives in arrival delay, and phase whitening sharpens the peak**: In the noiseless single-path model, the cross-spectrum phase varies with frequency as $-2\pi f\tau_{12}$. Dividing by its magnitude plus a small constant gives most bins similar weight while suppressing near-zero bins. Their inverse-transform contributions add in phase near the true lag. The example finds `0.00 us` (`0.0 deg`) and `58.59 us` (`30.2 deg`), the grid point closest to `58.31 us`.
 2. **Aligned averaging preserves speech and halves independent noise for $+3.01\ \mathrm{dB}$**: Exact delay compensation preserves all target power. Using the estimated delay at $30^\circ$ retains about $99.9983\%$ of target power, so the change rounds to $-0.00007$ dB while cutting equal-variance uncorrelated noise power in half. Over $32000$ finite samples, the measured `+2.99 dB` and `+3.02 dB` sit within $\pm 0.02\ \mathrm{dB}$ of the $+3.01\ \mathrm{dB}$ theoretical limit.
 3. **Gain relies on accurate alignment and uncorrelated noise**: Start from the original script for each change below and compare the delay estimate and SNR gain.
 
 | One-Line Edit to Try | Verified Output | Acoustic Principle Revealed (Chapter Link) |
 |---|---|---|
-| Change `correction = -tau_hat` to `correction = 0.0` at $30^\circ$ | Target drops `-2.69 dB`; SNR gain falls to `+0.30 dB` | Unaligned averaging cancels high-frequency speech ([Chapter 1](01_problem-definition.md)) |
-| Set `v2 = v1` at $0^\circ$ | SNR gain drops to `+0.00 dB` | Identical correlated noise adds in phase with speech ([Chapter 5](05_beamforming.md)) |
-| Change noise std `0.5` to `1.0` (`0 dB` SNR) | Still finds `58.59 us` (`30.2 deg`) and `+3.02 dB` gain | Linear DSB gain depends on mic count and correlation, not input level ([Chapter 1](01_problem-definition.md)) |
-| Double spacing `d = 0.04` to `0.08` | True lag doubles to `116.62 us`; peak hits `117.19 us` | Wider aperture sharpens timing cues but risks spatial aliasing ([Chapter 3](03_array-geometry.md)) |
+| Change `correction = -tau_hat` to `correction = 0.0` at $30^\circ$ | Target drops `-2.69 dB`, with `+0.30 dB` SNR gain | Averaging without alignment causes phase cancellation at some target frequencies ([E01-05](01_problem-definition.md#e01-05)) |
+| Add `v2 = v1` before the loop | Gain is `+0.00 dB` at $0^\circ$; $30^\circ$ reads `25.8 deg` with `+2.12 dB` gain | At zero lag, averaging preserves identical noise. For the angled target, coherent noise pulls the estimate toward zero lag, while delay compensation still reduces some noise ([Chapter 5 §5.2](05_beamforming.md#sec-5-2)) |
+| Change both channels' noise standard deviations from `0.5` to `1.0` (about `0 dB` input SNR) | Still finds `58.59 us` (`30.2 deg`) and `+3.02 dB` gain | With the target aligned and the same noise scaling on both microphones, theoretical gain depends on mic count and correlation ([Chapter 1 §1.1.6](01_problem-definition.md#sec-1-1-6)) |
+| Double spacing `d = 0.04` to `0.08` | True lag doubles to `116.62 us` and the peak reaches `117.19 us` | Wider spacing increases the delay and lowers the frequency at which spatial aliasing can occur ([Chapter 3 §3.2.3](03_array-geometry.md#sec-3-2-3)) |
 
 ---
 
@@ -186,7 +204,7 @@ Unsure which track fits you? Match yourself in three quick lines:
 | Study Track | Time Budget | Exact Reading Path | What You Gain |
 |---|---|---|---|
 | **Weekend Intuition Sprint** | ~6 hours | This page (`00a`) → [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Chapter 11 §11.1–§11.2](11_selection-guide.md#sec-11-1) | Clear physical intuition for decibels, multi-mic gain, binaural cues, and product requirements without heavy matrices |
-| **Core Algorithm Engineer Track** | ~4 weeks | [Chapter 0](00_math-foundations.md) (strictly linear Gates 1A → 1B → 2, no jumps) → [Chapters 1–11](01_problem-definition.md) (read [Chapter 6 AEC](06_aec.md) Core Main Track first; treat `[★★]` sections as optional) | Full command of DOA, beamforming, AEC, WPE, separation, tracking, real-time budgets, and acceptance specs |
+| **Core Algorithm Engineer Track** | ~4 weeks | [Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Gate 1B](00_math-foundations.md#sec-0-2) → [Chapter 2](02_basics-signal-model.md) and [Chapter 3](03_array-geometry.md) → [Gate 2](00_math-foundations.md#sec-0-3) → [Chapters 4–11](04_doa-estimation.md#sec-4-1). In Chapter 6, start with the [core track](06_aec.md#sec-6-1) and return to [the advanced track](06_aec.md#sec-6-5-3) as needed. | Full command of DOA, beamforming, AEC, WPE, separation, tracking, real-time budgets, and acceptance specs |
 | **Research & Complete Mastery Track** | Extended | Core Track + [Appendix C Advanced Math Toolbox](18_appendix-advanced-math.md) (Gate 3 on demand) + [Special Topics Chapters 12–15](12_acoustic-imaging.md) + [Source Research Manuals](../codes/chapters/ch00/research_en/README.md) | Deep mastery of acoustic imaging, distributed arrays, wearables, target extraction, and upstream reproduction |
 
 Whichever track you pick, this calm three-step chapter rhythm keeps momentum high:
@@ -201,20 +219,33 @@ Whichever track you pick, this calm three-step chapter rhythm keeps momentum hig
 
 The repository ships 283 companion audio clips and 360 runnable pure-NumPy exercises. Remember one practical rule before listening so later chapters stay focused on physics rather than repeating disclaimers:
 
-> **Scope & Listening Safety Note**: Lower your headphone or speaker volume before opening any companion `.wav` clip, because pure tones, sweeps, and impulses sound louder than casual speech. Within each experiment, synthetic clips share one fixed export gain so level drops stay directly audible; they isolate specific physical mechanisms rather than serving as natural speech or industrial benchmarks. For real-room acoustics, start with the homepage 15-mic LOCATA demo and 16-mic DEMAND outdoor recording in the [Overview Companion Audio Index](00_overview.md#audio-assets).
+> **Scope & Listening Safety Note**: Lower your headphone or speaker volume before opening any companion `.wav` clip, because pure tones, sweeps, and impulses sound louder than casual speech. Within each experiment, synthetic clips share one fixed export gain so level drops stay directly audible; they isolate specific physical mechanisms rather than serving as natural speech or industrial benchmarks. Listen to the 15-mic LOCATA indoor recording for beamforming with two speakers, and to the 16-mic DEMAND riverside recording for an outdoor comparison of microphone averaging. Both are in the [overview audio index](00_overview.md#audio-assets).
 
-The cheat sheet below collects the six core runnable entry points. Run every command from the repository root using `.venv/bin/python` (`.venv\Scripts\python` on Windows); all six are read-only and never modify published audio or figures:
+Copy the commands you need from below and run them from the repository root. After the Chapter 0 setup check, you can run topic-specific baselines or use the portable suite before contributing changes. In Windows PowerShell, put each command on one line and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 
-| Scope | Runnable Command | What It Verifies |
-|---|---|---|
-| `ch00` Math Foundations | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises` | All 16 Chapter 0 foundational math exercises (geometry, phasors, matrices, Bayes) |
-| `ch02–05` Spatial Baselines | `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch02_05_baselines` | STFT round-trip, GCC-PHAT, Bartlett/Capon/MUSIC, and DSB/MVDR/LCMV/GSC |
-| `ch06–09` Enhancement & Tracking | `.venv/bin/python -m codes.chapters.ch00.cross_chapter.ch06_09_baselines` | AEC convergence, WPE dereverberation, PIT/SI-SDR, and Kalman/particle tracking |
-| `ch12–15` Special Topics | `.venv/bin/python -m codes.chapters.ch12.chapter12_exercises` | Acoustic imaging exercises; swap `ch12` / `chapter12` for `ch13`–`ch15` for Topics II–IV |
-| `style_lint.py` Prose Check | `.venv/bin/python scripts/style_lint.py` | Read-only check for paragraph length, parentheses depth, and clear textbook prose |
-| `unittest` Test Suite | `.venv/bin/python -m unittest discover -s tests -v` | Full regression suite covering educational kernels, numerical bounds, and assets |
+```bash
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m \
+  codes.chapters.ch00.cross_chapter.ch02_05_baselines
+.venv/bin/python -m \
+  codes.chapters.ch00.cross_chapter.ch06_09_baselines
+.venv/bin/python -m codes.chapters.ch12.chapter12_exercises
+.venv/bin/python scripts/style_lint.py
+.venv/bin/python scripts/run_portable_ci.py
+```
 
-When running the cross-chapter baselines for the first time, three quick cues decode the printed output:
+| Command Order | Scope | What It Verifies |
+|---:|---|---|
+| 1 | `ch00` Math Foundations | All 16 Chapter 0 foundational math exercises (geometry, phasors, matrices, Bayes) |
+| 2 | `ch02–05` Spatial Baselines | STFT round-trip, GCC-PHAT, Bartlett/Capon/MUSIC, and DSB/MVDR/LCMV/GSC |
+| 3 | `ch06–09` Enhancement & Tracking | AEC convergence, WPE dereverberation, PIT/SI-SDR, and Kalman/particle tracking |
+| 4 | `ch12–15` Special Topics | Acoustic imaging exercises; swap `ch12` / `chapter12` for `ch13`–`ch15` for Topics II–IV |
+| 5 | `style_lint.py` Prose Check | Read-only check for paragraph length, parentheses depth, and clear textbook prose |
+| 6 | Portable regression suite | Runs publication checks, cross-chapter baselines, and tests available in the current environment. Lists excluded test modules |
+
+The portable suite regenerates the combined HTML used for validation. It selects tests based on whether upstream source caches are present and whether the machine matches the original generation environment. To prepare for a full regression run, see the [script guide](../scripts/README_EN.md).
+
+These outputs show what to look for on your first run of the cross-chapter baselines.
 
 - `GCC-PHAT tau12 (samples): 3.0` means mic 1 arrives 3 samples after mic 2 ($187.5\ \mu\mathrm{s}$ at $16\ \mathrm{kHz}$).
 - `DSB target response` and `MVDR target response` near `1+0j` confirm exact distortionless gain on the target.

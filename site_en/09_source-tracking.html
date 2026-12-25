@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 9 · Sound Source Tracking · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 9 · Sound Source Tracking</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/09_source-tracking.html" data-lang-peer="../site/09_source-tracking.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 9 · Sound Source Tracking</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/09_source-tracking.html" data-lang-peer="../site/09_source-tracking.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -490,8 +493,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-1">9.1 Problem Formulation and Acoustic Specifics</h2>
 <span id="sec-u-be1ad2c794" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-12c4affd6d">Core Terminology and Reading Roadmap</h3>
 <p>Whereas Chapter 4's sound source localization answers "where did the sound come from in this frame?", this chapter's source tracking answers "combining previously accumulated observations, in which direction or position does the source currently reside, and how uncertain is that estimate?"</p>
-<p>When reading this chapter, start by working through Worked Example 9-1 to trace one complete Kalman filter cycle by hand, then move on to particle weighting, resampling, and multi-target data association. Finally, review state timestamps across module interfaces so that a lagging past bearing is not mistaken for the current beam look direction.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<p>Start with Example 9-1 in <a href="#sec-9-2">§9.2</a>. Follow the motion prior, then see how a measurement updates both direction and uncertainty. Use <a href="#e09-05">E09-05</a> to check what happens at the angular seam. If a beamformer consumes the track, read the state and application timestamps in <a href="#sec-9-4">§9.4</a>. For multiple peaks or speakers, continue with particle filtering and the association methods in <a href="#sec-9-3">§9.3</a>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Term / Meaning in This Chapter)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -547,7 +550,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>For an array at $(0,0)$ and a source at $(1\ \mathrm{m},2\ \mathrm{m})$, our convention gives $\operatorname{atan2}(1,2)\approx 26.565^\circ$; swapping the arguments yields $\operatorname{atan2}(2,1)\approx 63.435^\circ$, measured from $+x$. Either convention is internally valid, but localizers, trackers, and beamformer steering vectors must share the same angle definition so beams do not steer off target.</p>
 <p>From a geometric observability perspective, a single stationary array measuring azimuth alone cannot uniquely determine source range. For an array at the origin, sources at $(1\ \mathrm{m},1\ \mathrm{m})$ and $(2\ \mathrm{m},2\ \mathrm{m})$ sit on the same ray and both yield $45^\circ$; scaling coordinates radially by any positive factor leaves the azimuth unchanged.</p>
 <p>Even across multiple frames, as long as the array stays stationary at the origin and the source moves at unknown constant velocity $\vec{p}(t)=\vec{p}_0+t\vec{v}$ (neglecting propagation delay for the moment), scaling initial position and velocity together by any $a>0$ gives $\vec{p}_a(t)=a\vec{p}(t)$ at every instant $t$. Because the positive factor $a$ cancels from the coordinate ratio, the four-quadrant arctangent satisfies $\operatorname{atan2}(ax,ay)=\operatorname{atan2}(x,y)$, yielding:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-1" class="equation-anchor">$$\begin{aligned}
 \vec{p}(t)&=\vec{p}_0+t\vec{v},\\
 \vec{p}_a(t)&=a\vec{p}_0+t(a\vec{v})=a\vec{p}(t),\\
 h(\vec{p}_a(t))&=h(\vec{p}(t)).
@@ -561,7 +564,7 @@ h(\vec{p}_a(t))&=h(\vec{p}(t)).
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-2">9.2 Single-Target Tracking</h2>
 <h3 id="sec-9-2-1">9.2.1 Kalman Prediction, Measurement Update, and Angular Boundaries</h3>
 <p>Let $t$ denote the discrete frame index, $\vec{s}_t\in\mathbb{R}^d$ the $d$-dimensional state column vector, and $\vec{z}_t\in\mathbb{R}^p$ the $p$-dimensional localizer observation. The linear state-space model reads:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-2" class="equation-anchor">$$\begin{aligned}
 \vec{s}_t&=\mathbf{F}\vec{s}_{t-1}+\vec{v}_t,\\
 \vec{z}_t&=\mathbf{H}\vec{s}_t+\vec{w}_t.
 \end{aligned}\tag{9-2}$$</p>
@@ -573,7 +576,7 @@ h(\vec{p}_a(t))&=h(\vec{p}(t)).
 <p>When checking physical units, entry $(i,j)$ of a covariance matrix carries the product of the units of state components $i$ and $j$. For two-component angular motion $\vec{s}_t=[\theta_t,\dot{\theta}_t]^\top$ ($\mathrm{deg}$, $\mathrm{deg/frame}$), diagonal entries carry $\mathrm{deg}^2$ and $(\mathrm{deg/frame})^2$, off-diagonal entries carry $\mathrm{deg}^2/\mathrm{frame}$, and $\mathbf{H}=[1,\ 0]$. A three-component angular state $[\theta,\dot{\theta},\ddot{\theta}]^\top$ uses $\mathbf{H}=[1,\ 0,\ 0]$ and should not be misread as 3-D spatial coordinates.</p>
 <p>When the localizer emits a single scalar azimuth ($p=1$), the measurement reduces to scalar $\theta_t^{\mathrm{obs}}$, and $\mathbf{R}$, $\mathbf{S}_t$ reduce to scalar variances written $R$ and $S_t$ in scalar equations while retaining boldface $\mathbf{R}$, $\mathbf{S}_t$ in general multivariate derivations.</p>
 <p>Recursive Bayesian tracking operates as an alternating predict–gate–update loop. Figure 104 summarizes this cycle visually and previews how unimodal Gaussian Kalman filters contrast with multimodal particle filters:</p>
-<p><img alt="Figure 104: Recursive Bayesian tracking (predict–gate–update) and Kalman filter vs. particle filter" src="../figures_en/fig104_bayesian_kf_vs_pf.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig104_bayesian_kf_vs_pf.png"><img alt="Figure 104: Recursive Bayesian tracking (predict–gate–update) and Kalman filter vs. particle filter" src="../figures_en/fig104_bayesian_kf_vs_pf.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 104 provides a roadmap for the entire section: each frame extrapolates the previous posterior forward using the motion model (<strong>predict</strong>), screens out implausible reverberant outliers via statistical thresholds (<strong>gate</strong>), and blends accepted measurements with the prior according to their relative uncertainties (<strong>update</strong>). When the posterior stays unimodal and nearly symmetric, a Kalman filter tracks just one mean vector and covariance ellipse; when strong reflections or nonlinear geometry create skewed or multimodal posteriors, §9.2.4's particle filter represents the distribution with a cloud of weighted samples.</p>
 <p>Before deriving individual filters, three probability fundamentals unify the entire recursive tracking framework: the law of total probability $p(x)=\int p(x\mid y)p(y)\,\mathrm{d}y$, Bayes' rule $p(x\mid z)\propto p(z\mid x)p(x)$, and the first-order Markov assumption (the current state depends only on the previous state, and the current measurement is conditionally independent of other frames given the current state).</p>
 <p>Intuitively, single-target tracking is a two-beat cycle of shifting and sharpening a probability cloud. Prediction carries the previous posterior cloud forward under the motion model while process uncertainty naturally widens it; update scores every candidate state against the current localizer likelihood, lifting consistent states, flattening inconsistent ones, and renormalizing into the new posterior.</p>
@@ -606,11 +609,11 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 <ol>
 <li>
 <p><strong>Predict state</strong>:</p>
-<p>$$\hat{\vec{s}}^-_t = \mathbf{F}\hat{\vec{s}}_{t-1}.\tag{9-3}$$</p>
+<p id="eq-9-3" class="equation-anchor">$$\hat{\vec{s}}^-_t = \mathbf{F}\hat{\vec{s}}_{t-1}.\tag{9-3}$$</p>
 </li>
 <li>
 <p><strong>Predict covariance</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-4" class="equation-anchor">$$\begin{aligned}
     \mathbf{P}^-_t&=\mathbf{F}\mathbf{P}_{t-1}\mathbf{F}^\top
     +\mathbf{Q}.
     \end{aligned}\tag{9-4}$$</p>
@@ -618,7 +621,7 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 </li>
 <li>
 <p><strong>Compute Kalman gain</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-5" class="equation-anchor">$$\begin{aligned}
     \mathbf{S}_t&=\mathbf{H}\mathbf{P}_t^-\mathbf{H}^\top+\mathbf{R},\\
     \mathbf{K}_t&=\mathbf{P}_t^-\mathbf{H}^\top\mathbf{S}_t^{-1}.
     \end{aligned}\tag{9-5}$$</p>
@@ -626,7 +629,7 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 </li>
 <li>
 <p><strong>Update state</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-6" class="equation-anchor">$$\begin{aligned}
     \nu_t&=\theta_t^{\mathrm{obs}}-\mathbf{H}\hat{\vec{s}}_t^-,\\
     \hat{\vec{s}}_t&=\hat{\vec{s}}_t^-+\mathbf{K}_t\nu_t.
     \end{aligned}\tag{9-6}$$</p>
@@ -634,13 +637,13 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 </li>
 <li>
 <p><strong>Update covariance</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-7" class="equation-anchor">$$\begin{aligned}
     \mathbf{P}_t&=(\mathbf{I}-\mathbf{K}_t\mathbf{H})\mathbf{P}^-_t.
     \end{aligned}\tag{9-7}$$</p>
 </li>
 </ol>
 <p>Whenever azimuths cross the branch cut of the representation interval, angular innovations in Eq. (9-6) should not use plain real subtraction. Fixing horizontal azimuths onto $[-180^\circ,180^\circ)$ defines the shortest circular wrap operator:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-8" class="equation-anchor">$$\begin{aligned}
 b&=\alpha+180^\circ,\\
 r&=b\bmod 360^\circ,\\
 \operatorname{wrap}_{180}(\alpha)&=r-180^\circ.
@@ -746,14 +749,14 @@ S_t&=\mathbf{H}\mathbf{P}_t^-\mathbf{H}^\top+R
 -\mathbf{K}_t\vec{w}_t.
 \end{aligned}$$</p>
 <p>Conditioned on pre-update history, $\vec{e}_t^-$ and $\vec{w}_t$ are zero mean and uncorrelated with covariances $\mathbf{P}_t^-$ and $\mathbf{R}$. For any fixed gain $\mathbf{K}_t$ (even suboptimal), cross-terms vanish in the outer-product expectation, yielding the <strong>Joseph covariance update</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-9" class="equation-anchor">$$\begin{aligned}
 \mathbf{A}_t&=\mathbf{I}-\mathbf{K}_t\mathbf{H},\\
 \mathbf{P}_t&=\mathbf{A}_t\mathbf{P}_t^-\mathbf{A}_t^\top
 +\mathbf{K}_t\mathbf{R}\mathbf{K}_t^\top.
 \end{aligned}\tag{9-9}$$</p>
 <p>When gating or gain adapts to the current innovation, $\mathbf{K}_t$ cannot simply be pulled outside the expectation; Eq. (9-9) still gives a positive-semidefinite nominal recursion, while actual error covariance requires separate validation (see the <a href="06_aec.html">Kalman AEC derivation in Chapter 6</a>).</p>
 <p>Given Eq. (9-9), finding the optimal gain reduces to minimizing total posterior mean-square error—the trace $J(\mathbf{K}_t)=\operatorname{tr}(\mathbf{P}_t)$. In the scalar case ($d=p=1,H=1$), posterior error is $e^+=(1-k)e^--kw$; differentiating with respect to $k$ and setting to zero yields:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-10" class="equation-anchor">$$\begin{aligned}
 J(k)&=\mathbb{E}[(s-\hat{s}^+)^2]=(1-k)^2P^-+k^2R,\\
 J'(k)&=-2(1-k)P^-+2kR=0,\\
 k_*&=\frac{P^-}{P^-+R}.
@@ -788,7 +791,7 @@ k_*&=\frac{P^-}{P^-+R}.
 <p>Failure boundary: Joseph's positive-semidefinite guarantee depends on valid inputs $\mathbf{P}_t^-\succeq\mathbf{0}$ and $\mathbf{R}\succeq\mathbf{0}$. If an upstream operation corrupts an input covariance into an indefinite matrix with negative eigenvalues, Eq. (9-9) cannot repair it automatically, so implementations should still verify symmetry and positive semidefiniteness before updating.</p>
 <span id="sec-u-22fa9e5493" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-303fea9df7">Innovation Gating and Covariance Validity</h3>
 <p>Strong room reflections routinely create transient spurious peaks far from the true speaker, so innovations should be checked against prediction uncertainty before updating. For innovation $\vec{\nu}_t\in\mathbb{R}^p$ and covariance $\mathbf{S}_t$, the Normalized Innovation Squared (NIS, or squared Mahalanobis distance) is</p>
-<p>$$\begin{aligned}
+<p id="eq-9-11" class="equation-anchor">$$\begin{aligned}
 \epsilon_\nu&=\vec{\nu}_t^\top\mathbf{S}_t^{-1}\vec{\nu}_t,\\
 p=1:\quad\epsilon_\nu&=\nu_t^2/S_t.
 \end{aligned}\tag{9-11}$$</p>
@@ -811,7 +814,7 @@ p=1:\quad\epsilon_\nu&=\nu_t^2/S_t.
 =\frac{[1,\ 1]}{3+\rho}.
 \end{aligned}$$</p>
 <p>Substituting into $m^+=\mathbf{K}\vec{z}$ and $P^+=P^--\mathbf{K}\mathbf{H}P^-$ yields the exact posterior:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-12" class="equation-anchor">$$\begin{aligned}
 \mathbf{K}&=\frac{[1,\ 1]}{3+\rho},\\
 m^+&=\frac{2}{3+\rho},\\
 P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
@@ -827,7 +830,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 \end{aligned}$$</p>
 <p>At $\rho=0.9$, the exact optimal posterior variance is $19/39\approx 0.487$; the naive filter claims an overconfident $1/3\approx 0.333$, while its actual MSE climbs to $(3+1.8)/9=8/15\approx 0.533$, worse than optimal. As $\rho\to 1$, exact variance approaches the single-measurement limit $1/2$, whereas naive MSE worsens to $5/9\approx 0.556$—poorer than using just one observation.</p>
 <p>Figure 56 unites the bearings-only scale ambiguity of §9.1 Eq. (9-1) with the correlated-measurement information limit of Eq. (9-12) (see Exercise <a href="#e09-17">E09-17</a>):</p>
-<p><img alt="Figure 56: Information limits of correlated measurements and bearings-only scale ambiguity" src="../figures_en/fig56_tracking_information.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig56_tracking_information.png"><img alt="Figure 56: Information limits of correlated measurements and bearings-only scale ambiguity" src="../figures_en/fig56_tracking_information.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Reading the three panels of Fig. 56 highlights both information boundaries side by side:</p>
 <ul>
 <li><strong>Top-left panel (a)</strong> plots constant-velocity trajectory $\vec{p}(t)=(1+t,2)$ and doubled trajectory $2\vec{p}(t)=(2+2t,4)$ in planar $(x,y)$ meters, showing rays from the stationary origin piercing matching time points at $t=0,1,2\ \mathrm{s}$;</li>
@@ -837,7 +840,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <span id="sec-u-b64f7c8397" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-81247187e4">Fixed-Gain Filters and Selecting Single-Target Trackers</h3>
 <p>With the linear Kalman recursion in hand, let us compare six single-target acoustic tracking families side by side.</p>
 <p>Among them, $\alpha$-$\beta$ and $\alpha$-$\beta$-$\gamma$ filters replace time-varying gain Eq. (9-5) with fixed offline constants to skip online covariance recursions. When hop rate, kinematics, and noise variances remain stationary and the constants match the steady-state algebraic Riccati solution, they equal steady-state KF; whenever frame rate jitters or SNR swings, fixed gains cannot rebalance weights (see <a href="https://doi.org/10.1155/2012/870890">Ekstrand, 2012, §9.1</a> and <a href="https://doi.org/10.9746/sicetr1965.38.361">Kosuge &amp; Ito, 2002</a>).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Method / Principle)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method</th>
@@ -897,7 +900,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <p>Beginners often conflate two orthogonal design axes: constant-velocity, damped-velocity, and IMM answer "what temporal kinematics does the source follow?", whereas EKF, UKF, and particle filters answer "how are distributions or moments propagated through nonlinear mappings?" The two combine freely—for example, each kinematic mode inside a distributed-array IMM can run its own EKF or UKF.</p>
 <span id="sec-u-bcc1c862d1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-6ff3d8007b">Nonuniform Time Steps and Continuous-Time Process Noise</h3>
 <p>Worked Example 9-1 hid frame duration inside "per-frame" units; real embedded pipelines experience variable intervals $h>0$ ($\mathrm{s}$) from dropped frames, VAD gating, or asynchronous sensors. Working in seconds with angular state $\vec{s}=[\theta,\dot{\theta}]^\top$ ($\mathrm{deg}$, $\mathrm{deg/s}$) driven by continuous zero-mean white angular acceleration of power spectral density $q$, integrating across interval $h$ (derived step-by-step in Exercise <a href="#e09-04">E09-04</a>) yields time-consistent matrices:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-13" class="equation-anchor">$$\begin{aligned}
 \mathbf{F}(h)&=\begin{bmatrix}1&h\\0&1\end{bmatrix},\\
 \mathbf{Q}(h)&=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.
 \end{aligned}\tag{9-13}$$</p>
@@ -905,7 +908,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <p>Checking $\mathbf{Q}(2h)=\mathbf{F}(h)\mathbf{Q}(h)\mathbf{F}(h)^\top+\mathbf{Q}(h)$ confirms that two half-steps of $h$ match one step of $2h$ identically; mistakenly writing $2\mathbf{Q}(h)$ drops three-quarters of the top-left angle variance. Whenever code changes hop size (say from $10\ \mathrm{ms}$ to $20\ \mathrm{ms}$), recompute $\mathbf{Q}(h)$ via Eq. (9-13).</p>
 <p><strong>Indoor human-speech motion models: Langevin damped velocity, Singer, and CTR.</strong> Constant-velocity (CV) models treat velocity as an unbounded random walk, so coasting across a one- or two-second pause lets nonzero velocity inertia drift the beam out of the room.</p>
 <p>To solve this, <a href="https://doi.org/10.1109/TSA.2003.818112">Ward, Lehmann &amp; Williamson (2003, <em>IEEE TSAP</em>)</a> introduced a first-order <strong>Langevin (Ornstein–Uhlenbeck, OU) damped-velocity process</strong>: assigning damping rate $\beta>0$ ($\mathrm{s}^{-1}$) and steady-state velocity std $\bar{v}$, with $a=e^{-\beta h}$ and $b=\bar{v}\sqrt{1-a^2}$, a common discrete update is:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-14" class="equation-anchor">$$\begin{aligned}
 \dot{\theta}_t&=a\,\dot{\theta}_{t-1}+b\,u_t,\qquad u_t\sim\mathcal{N}(0,1),\\
 \theta_t&=\theta_{t-1}+h\,\dot{\theta}_{t-1}.
 \end{aligned}\tag{9-14}$$</p>
@@ -952,7 +955,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <p><em>Limit and numerical check</em>: When $\beta h\ll 1$, $(1-a)/\beta\approx h$—for instance, at $\beta=1\ \mathrm{s}^{-1}$ and $h=0.01\ \mathrm{s}$, $a\approx 0.99005$ and $(1-a)/\beta\approx 0.00995\ \mathrm{s}$. In double-precision code, whenever $x=\beta h\lt 10^{-2}$, the top-left numerator $2x-3+4e^{-x}-e^{-2x}$ suffers catastrophic cancellation and should be evaluated via its Taylor series $\frac{2}{3}x^3-\frac{1}{2}x^4$.</p>
 <p>Holding diffusion intensity $q=2\beta\bar{v}^2$ fixed as $\beta\to 0$ sends $Q_{11}\approx\frac{\bar{v}^2}{\beta^2}\cdot\frac{2}{3}\beta^3h^3=\frac{1}{3}qh^3$, recovering Eq. (9-13) identically; holding $\bar{v}$ fixed as $\beta\to 0$ instead sends $\mathbf{Q}_{\mathrm{OU}}\to\mathbf{0}$, reducing to noiseless constant velocity.</p>
 <p>For any $\beta>0$, coasted velocity decays toward zero as $e^{-\beta t}$ while steady-state velocity variance stays bounded at $\bar{v}^2$, preventing long-pause coasting drift at its physical source. The table below compares four common single-motion models:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Motion Model / State Vector)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Motion Model</th>
@@ -1020,7 +1023,7 @@ h(\vec{s}_t)
 =-\frac{a}{r^2}.
 \end{aligned}$$</p>
 <p>Total differentiation of $a=r\sin\theta, b=r\cos\theta$ ($b\,\mathrm{d}a-a\,\mathrm{d}b=r^2\,\mathrm{d}\theta$) confirms smooth extension across $b=0$ wherever $r>0$, and velocity partials vanish. Evaluating at $\hat{\vec{s}}_t^-$ gives the $1\times 4$ Jacobian and wrapped innovation:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-15" class="equation-anchor">$$\begin{aligned}
 \mathbf{H}_t
 &=\nabla_{\vec{s}}h(\hat{\vec{s}}_t^-)
 =\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\\
@@ -1036,7 +1039,7 @@ h(\vec{s}_t)
 \approx r_0\left(1-\frac{\sigma_\theta^2}{2}\right)\lt r_0.
 \end{aligned}$$</p>
 <p>First-order EKF drops the quadratic curvature term $-\frac{1}{2}r_0\delta\theta^2$ and leaves the predicted $y$-mean sitting on the tangent point $r_0$. In reality, the probability cloud bends inward along the circular arc into a "banana shape," pulling its true centroid closer to the array (see Fig. 125(a) below).</p>
-<p>Plugging in concrete numbers reveals the bias scale: for $r_0=2\ \mathrm{m}$ and angular std $\sigma_\theta=0.4\ \mathrm{rad}$ ($\approx 22.9^\circ$), first-order EKF predicts mean $y=2.00\ \mathrm{m}$, whereas keeping second-order curvature yields $2\times(1-0.16/2)=1.84\ \mathrm{m}$ (exact Gaussian expectation $2e^{-0.08}\approx 1.846\ \mathrm{m}$)—an EKF radial overestimate of roughly $0.15\ \mathrm{m}$.</p>
+<p>Take a fixed range $r_0=2\ \mathrm{m}$ and angular standard deviation $\sigma_\theta=0.4\ \mathrm{rad}$ (about $22.9^\circ$). First-order linearization gives mean $y=2.00\ \mathrm{m}$. Retaining the quadratic term gives $2(1-0.16/2)=1.84\ \mathrm{m}$, close to the exact mean $2e^{-0.08}\approx1.846\ \mathrm{m}$. The EKF overestimates the mean forward coordinate by about $0.15\ \mathrm{m}$. Each sample still lies at range $2\ \mathrm{m}$.</p>
 <p>Keep three implementation rules in mind when coding Eq. (9-15):</p>
 <ul>
 <li>If the localizer outputs degrees, multiply $\mathbf{H}_t$ by $180/\pi$ ($\mathrm{deg/m}$) and express $R$ in $\mathrm{deg}^2$;</li>
@@ -1044,7 +1047,7 @@ h(\vec{s}_t)
 <li>As $r\to 0$, $\|\mathbf{H}_t\|=1/r\to\infty$, breaking first-order linearization, and bearing is undefined at the origin.</li>
 </ul>
 <span id="sec-u-29f00184aa" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ad805c90c2">UKF: Propagating Sigma Points and Nonlinear Moments</h3>
-<p>Rather than forcing a curved map into a single straight tangent (EKF), flip the problem: approximating a probability distribution is often easier than approximating an arbitrary nonlinear function. The Unscented Transform (UT) avoids derivatives by placing a small symmetric set of <strong>Sigma points</strong> along prior covariance axes, passing them through the exact nonlinear map, and reading off the warped cloud's centroid and spread (Fig. 125(a)).</p>
+<p>The unscented transform (UT) represents the prior distribution with a small symmetric set of sigma points. Its offsets are columns of a covariance square root, so their directions depend on the chosen factorization. Pass each point through the nonlinear map, then use the weights to estimate the transformed mean and covariance, as in Fig. 125(a).</p>
 <p>Using third-order Taylor expansion, positive-definite Cholesky factorization $\mathbf{P}=\mathbf{L}\mathbf{L}^\top$ (see <a href="00_math-foundations.html#sec-0-3">Chapter 0, §0.3</a>), and Gaussian central moments (zero odd moments, $\sigma^2$, and $3\sigma^4$), we can verify why UT gains an extra order of accuracy without computing a single derivative. Examine the 1-D case ($L=1$) with $x\sim\mathcal{N}(\mu,\sigma^2)$ and expand $y=g(x)$ around $\mu$:</p>
 <p>$$\begin{aligned}
 g(x)&=a+b(x-\mu)+c(x-\mu)^2+d(x-\mu)^3+\cdots
@@ -1076,7 +1079,7 @@ S_y&=b^2\sigma^2
 \end{aligned}$$</p>
 <p>Compare EKF and UKF term by term: first-order EKF yields $\bar{y}_{\mathrm{EKF}}=a$ and $S_{y,\mathrm{EKF}}=b^2\sigma^2$, dropping curvature terms $c\sigma^2$ and $2c^2\sigma^4$ altogether. Without computing any derivatives, UKF matches the mean through second order (canceling cubic terms under symmetric priors too), and at standard settings $\kappa=0$ ($1+\lambda=\alpha^2$) and $\beta=2$, the $c^2\sigma^4$ coefficient equals $2$ exactly—matching the exact Gaussian variance of any quadratic map and explaining why $\beta=2$ is standard for Gaussian priors.</p>
 <p>Generalizing to an $L$-dimensional prior $(\vec{m},\mathbf{P})$, set $\lambda=\alpha^2(L+\kappa)-L$ ($L+\lambda>0$), compute Cholesky factor $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$, and use columns $\vec{A}_i$ of $\mathbf{A}$ to form $2L+1$ Sigma points and weights (offset index $i=1,\ldots,L$; non-central weights $i=1,\ldots,2L$):</p>
-<p>$$\begin{aligned}
+<p id="eq-9-16" class="equation-anchor">$$\begin{aligned}
 \vec{\chi}_0&=\vec{m},\\
 \vec{\chi}_i&=\vec{m}+\vec{A}_i,\qquad
 \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
@@ -1096,7 +1099,7 @@ W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 </li>
 </ol>
 <p>Passing each point through $h$ gives $\vec{y}_i=h(\vec{\chi}_i)$, and for Euclidean observations the transformed moments read:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-17" class="equation-anchor">$$\begin{aligned}
 \bar{\vec{y}}&=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\\
 \delta\vec{y}_i&=\vec{y}_i-\bar{\vec{y}},\qquad
 \delta\vec{s}_i=\vec{\chi}_i-\vec{m},\\
@@ -1107,14 +1110,18 @@ W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.
 \end{aligned}\tag{9-17}$$</p>
 <p>Setting $\mathbf{S}=\mathbf{S}_y+\mathbf{R}$ and $\mathbf{K}=\mathbf{P}_{sy}\mathbf{S}^{-1}$ then yields $\vec{m}^+=\vec{m}+\mathbf{K}(\vec{z}-\bar{\vec{y}})$ and $\mathbf{P}^+=\mathbf{P}-\mathbf{K}\mathbf{S}\mathbf{K}^\top$.</p>
 <p>Returning to the polar cosine map $y=2\cos\theta$ ($\theta\sim\mathcal{N}(0,0.4^2)$) for a direct hand check: choosing $\alpha=1,\kappa=0,\beta=2$ ($\lambda=0$), Eq. (9-16) places three points $\chi_0=0,\chi_{\pm}=\pm 0.4\ \mathrm{rad}$ with mean weights $[0,\ 1/2,\ 1/2]$.</p>
-<p>Evaluating the nonlinear map directly gives $y_0=2$ and $y_{\pm}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$, so $\bar{y}_{\mathrm{UT}}=1.8421\ \mathrm{m}$ tracks the exact Gaussian expectation $1.8462\ \mathrm{m}$ closely and removes the EKF's $2.00\ \mathrm{m}$ tangent bias.</p>
-<p><strong>Numerical stability and Square-Root UKF.</strong> Very small $\alpha$ creates a large negative central covariance weight—at $L=4, \alpha=10^{-3}, \kappa=0, \beta=2$, we get $\lambda=-3.999996$ and $W_0^{(c)}\approx -999{,}996\lt 0$, which can cause $\mathbf{S}_y$ or $\mathbf{P}^+$ to lose positive definiteness under finite precision and break the next Cholesky step.</p>
-<p>In production, prefer moderate scaling ($\alpha\in[0.1,1],\kappa\ge 0$) or adopt the <strong>Square-Root UKF (SR-UKF)</strong>, which propagates the Cholesky factor directly via QR factorizations and rank-1 Cholesky downdates (see <a href="https://doi.org/10.1109/ICASSP.2001.940586">van der Merwe &amp; Wan, 2001</a>).</p>
-<p>For circular azimuths $y_i\in[-\pi,\pi)$, avoid plain linear averaging in Eq. (9-17), lest $+179^\circ$ and $-179^\circ$ average to $0^\circ$. Two circular adaptations are standard:</p>
+<p>Evaluating the nonlinear map gives $y_0=2$ and $y_\pm=2\cos(0.4)\approx1.8421\ \mathrm{m}$, so the unscented mean is $1.8421\ \mathrm{m}$. Against the exact expectation $1.8462\ \mathrm{m}$, the error falls from about $0.154\ \mathrm{m}$ for the tangent approximation to about $0.0041\ \mathrm{m}$.</p>
+<p><strong>Numerical stability and the square-root UKF.</strong> A very small $\alpha$ can give the central covariance weight a large magnitude. At $L=4, \alpha=10^{-3}, \kappa=0, \beta=2$, we get $\lambda=-3.999996$ and $W_0^{(c)}\approx -999{,}996\lt 0$. Large positive and negative terms can cancel in the weighted sum, amplifying floating-point error. Then $\mathbf{S}_y$ or $\mathbf{P}^+$ can lose positive definiteness and cause Cholesky factorization to fail.</p>
+<p>For Euclidean observations, the effect of the negative weight can be checked in exact arithmetic. Let $q=L/(L+\lambda)>0$, let $\vec{\mu}_+$ and $\mathbf C_+$ be the mean and covariance of the $2L$ equally weighted noncentral observations, and set $\vec{\Delta}=\vec y_0-\vec{\mu}_+$. Expanding Eq. (9-17) by separating the central point from the others gives $\mathbf S_y=q\mathbf C_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^{\top}$. Both terms are positive semidefinite when $\beta+\alpha^2\kappa/L\ge 0$, as in the example. $\mathbf S_y$ may still be singular when the observations lie in a lower-dimensional subspace.</p>
+<p>Moderate parameters such as $\alpha\in[0.1,1],\kappa\ge 0,\beta=2$ can reduce numerical cancellation. The <strong>square-root UKF (SR-UKF)</strong> propagates the Cholesky factor directly to improve numerical stability. A negative weight requires a Cholesky downdate, which must leave the matrix positive definite. <a href="https://doi.org/10.1109/ICASSP.2001.940586">van der Merwe and Wan (2001)</a></p>
+<p>With azimuths $y_i\in[-\pi,\pi)$, angles $+179^\circ$ and $-179^\circ$ both lie behind the array. Ordinary averaging gives the forward direction $0^\circ$. There are two ways to handle the observation mean in Eq. (9-17):</p>
 <ul>
 <li>When all weights are nonnegative and directions cluster tightly, compute the weighted unit-phasor resultant angle via Eq. (9-30);</li>
-<li>When $W_0^{(m)}\lt 0$, unwrap locally around $y_0=h(\vec{\chi}_0)$ via $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$, form $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$, and set $\delta y_i=\operatorname{wrap}_\pi(y_i-\bar{y})$.</li>
+<li>When $W_0^{(m)}\lt 0$ and the predicted angles occupy one local arc, unwrap around $y_0=h(\vec{\chi}_0)$ via $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$, and form $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$.</li>
 </ul>
+<p>Use wrapped point residuals $\delta y_i=\operatorname{wrap}_{\pi}(y_i-\bar y)$ for $\mathbf S_y$ and $\mathbf P_{sy}$ with either mean. On receiving the actual angle $z$, pass the wrapped innovation $\operatorname{wrap}_{\pi}(z-\bar y)$ to the Kalman gain as well. A prediction of $+179^\circ$ and a measurement of $-179^\circ$ give a $+2^\circ$ update innovation.</p>
+<p>If the state includes a circular angle and its sigma points are clustered within a common local interval, use local angular differences for its mean and covariance. In Eq. (9-17), that state component has residual $\delta s_i=\operatorname{wrap}_{\pi}(\chi_i-m)$.</p>
+<p>With $m=179^\circ$, two equally weighted points of $-179^\circ$ and $177^\circ$ have local residuals of $+2^\circ$ and $-2^\circ$. If the sensor measures the same angle directly, wrapping residuals on both sides gives a cross-covariance of $+4\ \mathrm{deg}^2$. Wrapping the observation alone leaves a state residual of $-358^\circ$ for the first point and gives the wrong cross-covariance, $-356\ \mathrm{deg}^2$. After updating in local coordinates, map the state angle back to its principal interval.</p>
 <p>Exercise <a href="#e09-11">E09-11</a> compares UT against EKF on $h(x)=x^2$: UT recovers the exact second-order variance missed by EKF, while highlighting why symmetric bimodal posteriors remain beyond any unimodal Gaussian update (see <a href="https://doi.org/10.1109/JPROC.2003.823141">Julier &amp; Uhlmann, 2004</a>).</p>
 <span id="sec-u-196412c4a5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a9ced4b6fc">IMM: Interacting Mixing Before Prediction and Update</h3>
 <p>Before introducing the Interacting Multiple Model (IMM) filter, let us prove one foundational lemma used in four separate places throughout this chapter: when collapsing a mixture of Gaussians into a single Gaussian, why must the merged covariance exceed the weighted average of the component covariances?</p>
@@ -1122,7 +1129,7 @@ W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.
 <p><em>Geometric intuition</em>: Describing several tight point clouds with one combined ellipse captures both how wide each cloud is internally and how far apart the cloud centers sit from one another.</p>
 <p><em>Minimal 1-D toy example</em>: Take two zero-variance point masses ($P_1=P_2=0$) with equal weights $0.5, 0.5$ at $-1^\circ$ and $+1^\circ$. Their mixture mean is $\bar{m}=0^\circ$ and average internal variance is $0$, yet the true mixture variance is $0.5(-1-0)^2+0.5(+1-0)^2=1\ \mathrm{deg}^2$—coming entirely from the separation between their means.</p>
 <p><em>Four-line law-of-total-covariance proof</em>: Let discrete index $I$ select component $i$ with weight $w_i\ge 0$ ($\sum_i w_i=1$), and conditioned on $I=i$, let $\vec{x}$ have mean $\vec{m}_i$ and covariance $\mathbf{P}_i$. Writing $\bar{\vec{m}}=\sum_i w_i\vec{m}_i$, $\vec{\delta}_i=\vec{m}_i-\bar{\vec{m}}$, and splitting $\vec{x}-\bar{\vec{m}}=(\vec{x}-\vec{m}_i)+\vec{\delta}_i$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-18" class="equation-anchor">$$\begin{aligned}
 \bar{\mathbf{P}}
 &=\mathbb{E}\bigl[(\vec{x}-\bar{\vec{m}})(\vec{x}-\bar{\vec{m}})^\top\bigr]\\
 &=\sum_i w_i\,\mathbb{E}\Bigl[\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)\\
@@ -1147,7 +1154,7 @@ P(m_{t-1}=i\mid\mathbf{Z}_{1:t-1})}{P(m_t=j\mid\mathbf{Z}_{1:t-1})}
 =\frac{\mu_i T_{ij}}{c_j}.
 \end{aligned}$$</p>
 <p>Reading every term: $\mu_i T_{ij}$ is the joint probability of sitting in mode $i$ last frame and switching to mode $j$ this frame, summing down column $j$ gives predicted mode prior $c_j$, and <strong>normalizing matrix $[\mu_i T_{ij}]$ column-wise</strong> gives mixing weights $\mu_{i|j}$ summing to $1$ (also written $\omega_{i|j}$ in some references). Invoking Lemma 9-1 (Eq. (9-18)) with weights $\mu_{i|j}$ builds mode $j$'s mixed initial state $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-19" class="equation-anchor">$$\begin{aligned}
 c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \mu_{i|j}&=\frac{\mu_i T_{ij}}{c_j},\\
 \hat{\vec{s}}_j^0&=\sum_{i=1}^{M}\mu_{i|j}\hat{\vec{s}}_i,\\
@@ -1157,37 +1164,37 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \end{aligned}\tag{9-19}$$</p>
 <p>The last line is a direct instance of Lemma 9-1 (Eq. (9-18)): even when each old mode has tiny internal variance, separated mode means widen transition uncertainty honestly.</p>
 <p>Filter $j$ then predicts and updates independently from $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$ to produce updated mode posterior $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$ and predictive observation density $L_j=p(\vec{z}_t\mid m_t=j,\mathbf{Z}_{1:t-1})$, updating mode probabilities via Bayes' rule:</p>
-<p>$$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$</p>
+<p id="eq-9-20" class="equation-anchor">$$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$</p>
 <p>Verify this on two modes (1 static, 2 constant velocity) with previous weights $\mu_1=0.8,\mu_2=0.2$ and transition matrix $T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$. The four joint paths are $1\to 1:0.72$, $2\to 1:0.04$, $1\to 2:0.08$, and $2\to 2:0.16$; summing columns gives $c_1=0.76$ and $c_2=0.24$.</p>
 <p>Normalizing each column yields backward mixing weights $(18/19,\ 1/19)\approx(0.947,\ 0.053)$ for Mode 1 and $(1/3,\ 2/3)$ for Mode 2—so even though static Mode 1 held $80\%$ weight last frame, once the source enters Mode 2, a full $1/3$ weight comes from a newly accelerating static branch (full rational arithmetic with spread of means in Exercise <a href="#e09-09">E09-09</a>).</p>
 <p>In deployment, keep three points in view: $\mathbf{T}$ couples tightly to hop length ($0.95$ self-transition at $10\ \mathrm{ms}$ implies a $10\times$ shorter dwell time than at $100\ \mathrm{ms}$); modes of different dimensions must embed into a common state vector before mixing; and circular azimuths should be unwrapped locally first.</p>
 <span id="sec-u-86d0647966" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2d9793f97b">Mode Likelihood Normalization, Coasting Through Dropouts, and Bias Boundaries in IMM</h3>
 <p>When evaluating Eq. (9-20), $L_j$ <strong>must be the full normalized probability density including its prefactor</strong>. For scalar Gaussian innovations, evaluate stably in the log domain via log-sum-exp:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-21" class="equation-anchor">$$\begin{aligned}
 \ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\\
 \ln a_j&=\ln c_j+\ell_j,\qquad b=\ln\sum_k a_k,\\
 \mu_j^+&=\exp(\ln a_j-b).
 \end{aligned}\tag{9-21}$$</p>
 <p>The quadratic term penalizes large residuals, while $-\frac{1}{2}\ln(2\pi S_j)$ penalizes overly wide high-variance modes. Comparing raw $\nu_j^2$ or NIS $\nu_j^2/S_j$ alone favors high-noise modes indefinitely; keeping the full density lets the tighter stationary mode peak higher at $\nu_1=\nu_2=0$ and naturally reclaim weight once motion stops.</p>
 <p>Downstream consumers then receive an overall fused state and covariance via a second call to Lemma 9-1 (Eq. (9-18)), combining updated mode probabilities $\mu_j^+$ with updated mode posteriors $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-22" class="equation-anchor">$$\begin{aligned}
 \bar{\vec{s}}&=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\\
 \vec{\delta}_j&=\hat{\vec{s}}_j^+-\bar{\vec{s}},\\
 \bar{\mathbf{P}}&=\sum_{j=1}^{M}\mu_j^+
 \bigl(\mathbf{P}_j^++\vec{\delta}_j\vec{\delta}_j^\top\bigr).
 \end{aligned}\tag{9-22}$$</p>
 <p>During speech-pause dropouts, no likelihood $L_j$ exists (avoid fabricating $\nu_j=0$ as fake stationary evidence), yet the Markov chain still advances: execute Eq. (9-19) mixing and prediction, update $\vec{\mu}^+=\vec{\mu}\mathbf{T}$, and keep spread-of-means terms in Eq. (9-22) (see Exercise <a href="#e09-18">E09-18</a>). Remember also that mode weights gauge relative fit only within the preset bank and cannot distinguish a fixed $3^\circ$ mounting bias from actual movement.</p>
-<p><img alt="Figure 125: EKF vs. UKF under polar nonlinear transformation and the four-stage IMM interacting-mixing loop" src="../figures_en/fig125_ekf_ukf_imm_tracking.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p><em>Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$. The EKF ellipse has semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$. Angular sigma points predict a radial-axis mean of $1.84\ \mathrm{m}$; its analytic value is $1.85\ \mathrm{m}$. (b) The four stages of an IMM update.</em></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig125_ekf_ukf_imm_tracking.png"><img alt="Figure 125: EKF vs. UKF under polar nonlinear transformation and the four-stage IMM interacting-mixing loop" src="../figures_en/fig125_ekf_ukf_imm_tracking.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p><em>Figure 125. (a) Independent range and angle perturbations about $(r,\theta)=(2\ \mathrm{m},0)$. The EKF ellipse has semiaxes $1.5\sigma_x=1.20\ \mathrm{m}$ and $1.5\sigma_y=0.0525\ \mathrm{m}$. Angular sigma points predict a mean forward coordinate $y$ of about $1.84\ \mathrm{m}$, close to the analytic value of $1.85\ \mathrm{m}$. (b) The four stages of an IMM update.</em></p>
 <p>Figure 125 brings together both main threads of §9.2.3—nonlinear moment propagation and motion-mode switching:</p>
 <ul>
-<li><strong>Panel (a) (EKF tangent bias vs. UKF Sigma points)</strong>: Visualizes the curvature effect derived earlier for $y=r_0\cos\delta\theta$. EKF linearizes at one tangent point, missing quadratic bending and overestimating radial range, whereas UKF passes symmetric Sigma points through the curved map directly to pull the mean back inside the curved cloud without computing Jacobians.</li>
+<li><strong>Figure 125(a).</strong> Compare the center of the dashed ellipse with the star marking the analytic mean. The EKF linearizes along a tangent and overestimates the mean forward coordinate. The UKF maps symmetric points through the curved function to approximate the center of the bent cloud.</li>
 <li><strong>Panel (b) (Four-stage IMM interacting-mixing loop)</strong>: Links Eqs. (9-19)–(9-22) into one closed per-frame cycle: (1) mix initial states with backward Bayes weights $\mu_{i|j}$ (Eq. (9-19)); (2) run each mode's KF, EKF, or UKF prediction and update independently; (3) update mode probabilities $\mu_j^+$ using full normalized innovation densities (Eqs. (9-20)–(9-21)); and (4) fuse the overall estimate $(\bar{\vec{s}},\bar{\mathbf{P}})$ via Lemma 9-1 (Eq. (9-22)).</li>
 </ul>
 <span id="sec-u-d49ce07d5a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-12d00d4b11">3-D Directions: Known Pose, Tangent Planes, and Spherical Distributions</h3>
 <p>For 3-D tracking on mobile devices or robots, specify first which coordinate frame hosts the unit look vector. When a robot jointly estimates unknown ego-pose alongside a source map, the task extends to Acoustic SLAM (see <a href="https://doi.org/10.1109/TASLP.2018.2828321">Evers &amp; Naylor, 2018</a>).</p>
 <p>With horizontal azimuth $\theta$ positive clockwise from $+y$ toward $+x$ and elevation $\phi_{\mathrm{el}}$ positive upward toward $+z$ (in radians), known rotation $\mathbf{R}_{\mathrm{WA}}\in\mathrm{SO}(3)$ transforms the array-local look vector (pointing from array to source) into world coordinates:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-23" class="equation-anchor">$$\begin{aligned}
 \vec{u}_{\mathrm{A}}&=\begin{bmatrix}
 \cos\phi_{\mathrm{el}}\sin\theta\\
 \cos\phi_{\mathrm{el}}\cos\theta\\
@@ -1196,7 +1203,7 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \vec{u}_{\mathrm{W}}&=\mathbf{R}_{\mathrm{WA}}\vec{u}_{\mathrm{A}}.
 \end{aligned}\tag{9-23}$$</p>
 <p>Whenever an intermediate filter produces a nonzero 3-D vector $\vec{v}$ ($r=\|\vec{v}\|_2$) normalized to $\vec{u}=\vec{v}/r$, the quotient rule $\mathrm{d}(\vec{v}/r)=(\mathrm{d}\vec{v}-\vec{u}\,\mathrm{d}r)/r$ (with $\mathrm{d}r=\vec{u}^\top\mathrm{d}\vec{v}$) gives the orthogonal tangent-plane projection Jacobian and covariance:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-24" class="equation-anchor">$$\begin{aligned}
 \mathrm{d}\vec{u}&=\mathbf{J}\,\mathrm{d}\vec{v},\\
 \mathbf{J}&=\frac{\mathbf{I}-\vec{u}\vec{u}^\top}{r},\\
 \mathbf{C}_u&\approx\mathbf{J}\mathbf{C}_v\mathbf{J}^\top.
@@ -1207,14 +1214,14 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 <li><strong>Zenith and nadir singularities</strong>: At $\phi_{\mathrm{el}}=\pm 90^\circ$, $\vec{u}=[0,0,\pm 1]^\top$ remains smooth and well-defined while azimuth $\theta$ becomes undefined; avoid averaging noisy $\operatorname{atan2}$ angles near the poles.</li>
 <li>
 <p><strong>Solid-angle measure and conjugate vMF updating</strong>: Writing $\beta=\phi_{\mathrm{el}}$, differentiating Eq. (9-23) gives the solid-angle area element (in steradians $\mathrm{sr}$):</p>
-<p>$$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$</p>
+<p id="eq-9-25" class="equation-anchor">$$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$</p>
 <p>Patch area shrinks toward the poles as $\cos\beta$, so equal weights on equispaced lat–lon grids over-concentrate probability near the poles (by $1/\cos 80^\circ\approx 5.76\times$ at $\phi_{\mathrm{el}}=80^\circ$). Defined with respect to solid-angle measure on $\mathbb{S}^2$, the <strong>von Mises–Fisher (vMF) distribution</strong> eliminates polar singularities; here we denote unit mean direction by $\vec{m}=\vec{\mu}_{\mathrm{vMF}}$ and concentration by $k=\kappa_{\mathrm{vMF}}\ge 0$ (distinct from mode weights $\mu_j$ and clutter intensity $\kappa_t$):</p>
-<p>$$\begin{aligned}
+<p id="eq-9-26" class="equation-anchor">$$\begin{aligned}
     f(\vec{u};\vec{m},k)&=C(k)e^{k\vec{m}^\top\vec{u}},\\
     C(k)&=\frac{k}{4\pi\sinh k}\quad(k>0),\qquad C(0)=\frac{1}{4\pi}.
     \end{aligned}\tag{9-26}$$</p>
 <p>Multiplying prior $\mathrm{vMF}(\vec{m}_0,k_0)$ by directional likelihood $\propto\exp(k_y\vec{y}^\top\vec{u})$ combines exponents into $(k_0\vec{m}_0+k_y\vec{y})^\top\vec{u}$, yielding the closed-form conjugate posterior (for $k_+>0$):</p>
-<p>$$\begin{aligned}
+<p id="eq-9-27" class="equation-anchor">$$\begin{aligned}
     \vec{\eta}^+&=k_0\vec{m}_0+k_y\vec{y},\\
     k_+&=\|\vec{\eta}^+\|_2,\qquad \vec{m}_+=\vec{\eta}^+/k_+.
     \end{aligned}\tag{9-27}$$</p>
@@ -1246,7 +1253,7 @@ q(\vec{x}_t\mid\vec{x}_{t-1},\vec{z}_t)
 &=p(\vec{x}_t\mid\vec{x}_{t-1}).
 \end{aligned}$$</p>
 <p>Transition density in the numerator and proposal density in the denominator <strong>cancel identically</strong>. Writing measurement likelihood as $g(z_t\mid x_t^{(i)})$, unnormalized weights as $\tilde{w}_t^{(i)}$, and normalized weights as $w_t^{(i)}$ ($\sum_i w_t^{(i)}=1$), the update reduces to multiplying previous weights by the current likelihood:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-28" class="equation-anchor">$$\begin{aligned}
 \tilde{w}_t^{(i)}&=w_{t-1}^{(i)}g(z_t\mid x_t^{(i)}),\\
 w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 \end{aligned}\tag{9-28}$$</p>
@@ -1267,7 +1274,7 @@ w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 =\exp\!\bigl(-(x_i-31)^2/50\bigr).
 \end{aligned}$$</p>
 <p>Tabulating squared deviations and kernels (four decimals):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Particle ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Particle $x_i$ ($\mathrm{deg}$)</th>
@@ -1336,7 +1343,7 @@ w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 =7.8359.
 \end{aligned}$$</p>
 <p><strong>Step 2: Weight normalization.</strong> Dividing each entry by $7.8359$ yields $w_i=\tilde{w}_i/\sum_{j=1}^{10}\tilde{w}_j$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Particle Index / Angle ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Particle Index $i$</th>
@@ -1399,7 +1406,7 @@ w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 </table></div>
 <p>Unrounded weights sum strictly to $1$ (the displayed $1.0001$ reflects rounding). Particle $10$ at $40^\circ$ is a <strong>far prior candidate</strong> (not a measurement outlier) whose weight drops to $0.0253$.</p>
 <p><strong>Step 3: Effective sample size $N_{\mathrm{eff}}$.</strong> Multiplying likelihoods without resampling eventually collapses almost all weights onto one or two particles (<strong>weight degeneracy</strong>). Effective Sample Size (ESS, $N_{\mathrm{eff}}$) tracks active diversity:</p>
-<p>$$N_{\mathrm{eff}}=\frac{1}{\sum_i w_i^2}.\tag{9-29}$$</p>
+<p id="eq-9-29" class="equation-anchor">$$N_{\mathrm{eff}}=\frac{1}{\sum_i w_i^2}.\tag{9-29}$$</p>
 <p>With $\sum_{i=1}^{10}w_i^2\approx 0.1101$, we obtain</p>
 <p>$$\begin{aligned}
 N_{\mathrm{eff}}
@@ -1419,7 +1426,7 @@ N_{\mathrm{eff}}
 <p>Partition $[0,1)$ into $N$ half-open intervals $[C_{i-1},C_i)$ via cumulative sums $C_i=\sum_{j=1}^i w_j$ ($C_0=0$), draw <strong>one</strong> offset $u_0\sim\mathcal{U}[0,1/N)$, and place $N$ comb teeth at</p>
 <p>$$u_k=u_0+\frac{k-1}{N},\qquad k=1,2,\ldots,N.$$</p>
 <p>Each tooth $u_k$ picks the unique index $i$ with $C_{i-1}\le u_k\lt C_i$ (matching <code>searchsorted(..., side="right")</code>), resetting all new weights to $1/N$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Particle Index / 1)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Particle Index $i$</th>
@@ -1465,7 +1472,7 @@ N_{\mathrm{eff}}
 <p>Notice that highest-weight particle $31^\circ$ (width $0.1276>0.1$) is guaranteed at least one tooth and gets one here—reflecting systematic resampling's unbiased expectation ($\mathbb{E}[n_i]=Nw_i$) with copy counts bounded within $\pm 1$. Process noise on the next frame then spreads duplicated particles apart to prevent <strong>sample impoverishment</strong>.</p>
 <span id="sec-u-5a91c1bf5a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-eb6f8ec99b">Circular Mean, Resampling, and Outliers Are Distinct Problems</h3>
 <p>For omnidirectional arrays spanning $[-\pi,\pi)$, Step 4 maps particle angles $\phi_i$ (radians) onto unit vectors and forms the weighted resultant:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-30" class="equation-anchor">$$\begin{aligned}
 C&=\sum_i w_i\cos\phi_i,\\
 S&=\sum_i w_i\sin\phi_i,\\
 \bar{\phi}&=\operatorname{atan2}(S,C),\\
@@ -1481,7 +1488,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 <li><strong>Particle filter settings</strong>: $N=200$ particles, $0.1$ uniform clutter weight, and per-frame process noise stds of $1^\circ$ (angle) and $0.25^\circ/\mathrm{frame}$ (velocity);</li>
 <li><strong>Blind initialization and finite-sector fold-back</strong>: Frame $0$ scatters particles uniformly across $[0^\circ,120^\circ]$; to represent a wall-mounted finite search domain, particles crossing $0^\circ$ or $120^\circ$ fold specularly back inside the sector.</li>
 </ul>
-<p><img alt="Figure 21: Acoustic source tracking illustration" src="../figures_en/fig21_tracking.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig21_tracking.png"><img alt="Figure 21: Acoustic source tracking illustration" src="../figures_en/fig21_tracking.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Walking through the three panels of Fig. 21:</p>
 <ul>
 <li><strong>Panel (a) (Trajectory, outlier rejection, and dropout coasting)</strong>: Gray dots show raw readings with wall-reflection outliers; the dashed red posterior mean hugs the black sine curve because the $0.1$ clutter floor absorbs far outliers without collapsing the main cluster. Across the shaded 10-frame dropout (frames 48–57, descending from $83.51^\circ$ to $66.26^\circ$), the red curve coasts smoothly downward-right (from $84.88^\circ$ to $76.70^\circ$) on pre-pause velocity inertia before reconverging at frame 58. Orange ticks mark resampling instants; note that the purple-cross legend label for $\ge 5\%$ boundary-reflected particles refers strictly to particles folding back at the $0^\circ/120^\circ$ search-sector endpoints, distinct from acoustic wall-reflection spurious-peak particles.</li>
@@ -1502,7 +1509,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 <h3 id="sec-9-3-1">9.3.1 Data Association and Target Cardinality</h3>
 <p>When multiple speakers take turns, talk simultaneously, or walk past each other, the tracker receives an unlabeled measurement set $Z_t=\{z_{t,1},\ldots,z_{t,m_t}\}$ on each frame. Due to speech pauses and reverberant false peaks, $m_t$ need not match the true speaker count, and the localizer provides no label telling which peak belongs to which existing track.</p>
 <p>Multi-target acoustic tracking must therefore solve two coupled problems jointly: <strong>data association</strong> (matching measurements to tracks) and <strong>cardinality estimation</strong> (estimating how many active or persistent speakers exist). The table below compares six major paradigms:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Method Family / Representatives)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method Family</th>
@@ -1553,7 +1560,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 <p>Tracing the progression across this table: classical pipelines pick spatial peaks first and solve point-to-track matching via JPDA (single-frame soft marginalization) or MHT (multi-frame deferred pruning); unlabeled RFS filters (PHD/CPHD) bypass assignment by compressing the target set into a first-order intensity density, with labeled RFS filters (LMB/$\delta$-GLMB) restoring persistent IDs; and TBD or neural sequence models remove hard front-end peak thresholds so weak syllables are preserved.</p>
 <h3 id="sec-9-3-2">9.3.2 Three-Frame Association Hand Calculation and Method Overview</h3>
 <p>Before running hand numbers, Fig. 105 contrasts the three geometric building blocks of multi-target association: Mahalanobis validation gating ellipses, one-to-one Hungarian hard assignment (GNN), and JPDA soft marginal weights:</p>
-<p><img alt="Figure 105: Multi-target Mahalanobis gating ellipses, Hungarian hard assignment, and JPDA soft association weights" src="../figures_en/fig105_multitarget_gating_jpda.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig105_multitarget_gating_jpda.png"><img alt="Figure 105: Multi-target Mahalanobis gating ellipses, Hungarian hard assignment, and JPDA soft association weights" src="../figures_en/fig105_multitarget_gating_jpda.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>In Figure 105(a), the Mahalanobis gates retain candidates satisfying $d_1^2\lt \gamma$ or $d_2^2\lt \gamma$ for the respective track. Distant clutter is discarded before assignment.</p>
 <p>In panel (b), the two gates overlap and share measurements $z_1,z_2$. A Hungarian assignment selects one mutually exclusive pairing. JPDA sums joint-event probabilities to obtain marginal weights such as $0.72/0.28$. The spread between the candidate updated means contributes to the track's uncertainty.</p>
 <span id="sec-u-fd8b2460a1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d3c2467773">GNN and the Augmented Hungarian Cost Matrix</h3>
@@ -1613,7 +1620,7 @@ p(\mathbf{Z}_t,A\mid\Theta)
 p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij}).
 \end{aligned}$$</p>
 <p>Writing $\lambda_{\mathrm{c}}^{m-d}=\lambda_{\mathrm{c}}^m/\lambda_{\mathrm{c}}^d$, the event-independent all-clutter product $e^{-\Lambda}\lambda_{\mathrm{c}}^m$ cancels between numerator and denominator upon normalization, giving the <strong>general $T$-track joint association event weight</strong> $L(A)$ and event posterior:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-31" class="equation-anchor">$$\begin{aligned}
 L(A)&=(1-p_D)^{T-d}
 \prod_{(i,j)\in A}
 \frac{p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})}
@@ -1644,7 +1651,7 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 <p>Summing probabilities over valid events containing each pairing gives the marginal association probabilities: A$\to 31^\circ$ is $\approx 0.9912$, B$\to 48^\circ$ is $\approx 0.9897$, and the $15^\circ$ outlier is absorbed almost completely by clutter. Always obtain single-track marginals by summing over mutually exclusive joint events rather than applying independent per-track <code>softmax</code>; because exhaustive enumeration grows combinatorially with $T$ and $m$, practical trackers first partition gates into clusters and keep only the top-$K$ dominant events.</p>
 <span id="sec-u-3177aa91ef" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ec0086ea34">Post-Association Mean and Covariance Moment Matching</h3>
 <p>Given single-track marginal probabilities $\beta_j$ ($\sum_j\beta_j=1$, with $j=0$ for missed detection), JPDA invokes <strong>Lemma 9-1 (Eq. (9-18))</strong> to collapse the conditioned Kalman posteriors $\mathcal{N}(\vec{m}_j,\mathbf{P}_j)$ back into a single Gaussian:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-32" class="equation-anchor">$$\begin{aligned}
 \bar{\vec{m}}&=\sum_j\beta_j\vec{m}_j,\\
 \vec{\delta}_j&=\vec{m}_j-\bar{\vec{m}},\\
 \bar{\mathbf{P}}&=\sum_j\beta_j
@@ -1656,16 +1663,18 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 <span id="sec-u-55fd9b25d3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-54c92b1ef7">Multi-Frame Hypotheses, Labels, and Track-Before-Detect</h3>
 <p>Three advanced paradigms tackle the Frame 3 crossing ambiguity:</p>
 <ul>
-<li><strong>Multiple Hypothesis Tracking (MHT), minimal two-frame tree, and pruning</strong>: Rather than merging immediately at Frame 3, MHT retains competing history branches in parallel and defers pruning until later frames separate cleanly (<a href="https://doi.org/10.1109/TAC.1979.1102177">Reid, 1979</a>). Extending Frame 3 to Frame 4 with $Z_4=\{50^\circ,30^\circ\}$ and track velocities $+10^\circ/\mathrm{frame}$ and $-10^\circ/\mathrm{frame}$:</li>
+<li>
+<p><strong>Multiple Hypothesis Tracking (MHT), minimal two-frame tree, and pruning</strong>: Rather than merging immediately at Frame 3, MHT retains competing history branches in parallel and defers pruning until later frames separate cleanly (<a href="https://doi.org/10.1109/TAC.1979.1102177">Reid, 1979</a>). Extending Frame 3 to Frame 4 with $Z_4=\{50^\circ,30^\circ\}$ and track velocities $+10^\circ/\mathrm{frame}$ and $-10^\circ/\mathrm{frame}$:</p>
+<ul>
 <li><strong>Frame 3 fork (exact tie)</strong>: Splits into $H_1$ (A$\to 41^\circ$, B$\to 39^\circ$) and $H_2$ (A$\to 39^\circ$, B$\to 41^\circ$) with equal single-frame log-likelihoods;</li>
 <li><strong>Frame 4 scoring (still tied in this symmetric test case)</strong>: Each branch must propagate its updated angle, velocity, and covariance. In a simplified mental arithmetic test keeping velocities $\pm 10^\circ/\mathrm{frame}$ from the assigned Frame 3 angles, $H_1$ predicts $(51^\circ,29^\circ)$ and $H_2$ predicts $(49^\circ,31^\circ)$—both incur squared residual sum $2\ \mathrm{deg}^2$ against $(50^\circ,30^\circ)$ and stay tied. MHT preserves the window to wait for disambiguating evidence, while decisive pruning requires cumulative likelihood separation or voice/visual cues.</li>
 </ul>
 <p>Production systems use <strong>Track-Oriented MHT (TOMHT)</strong>: each frame calls <strong>Murty's $K$-best assignment</strong> to expand only the top-$K$ global pairings in polynomial time, solves a Maximum Weight Independent Set (MWIS) problem for the best conflict-free global hypothesis, and applies <strong>$N$-scan pruning</strong> to lock the root branch at $t-N$ while discarding rival subtrees.</p>
-<ul>
+</li>
 <li>
 <p><strong>Persistent track labels and single-target empty-observation existence update</strong>: To preserve track identity across pauses and crossings, bind each potential source to an immutable birth label $\ell^{(i)}=(t_b,k)$ and describe it jointly by existence probability $r^{(i)}\in[0,1]$ and conditional state density $p^{(i)}(\vec{x})$ (its multi-target labeled RFS extension is the LMB filter summarized at the end of the next subsection).</p>
 <p>First examine via elementary Bayes' rule how a single candidate source (prior existence $r$, detection probability $p_D$) updates on an empty observation $Z=\varnothing$: "absent" has probability $1-r$, "present yet missed" has joint probability $r(1-p_D)$, and these two mutually exclusive cases sum to total probability $(1-r)+r(1-p_D)=1-rp_D$. Dividing "present yet missed" by total probability yields the single-Bernoulli empty-observation existence update (see <a href="https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf">Vo &amp; Ma, 2006 preprint, §II-B</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-9-33" class="equation-anchor">$$\begin{aligned}
     r^+&=\Pr(\text{present}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D},\\
     &\qquad 0\le r,p_D\le 1,\quad 1-rp_D>0.
     \end{aligned}\tag{9-33}$$</p>
@@ -1673,7 +1682,7 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 </li>
 <li>
 <p><strong>Track-Before-Detect (TBD) SRP-PHAT pseudo-likelihood and ACCDOA</strong>: TBD skips hard peak thresholds and feeds continuous spatial spectra $P_{\mathrm{SRP}}(\vec{x})$ straight into particle weights so faint, consistent speech tails accumulate across frames (<a href="https://doi.org/10.1109/TSA.2003.818112">Ward et al., 2003</a>). Calibrated power-law or exponential pseudo-likelihoods use peak-sharpening temperature $\gamma>0$ and clutter floor $\epsilon_0>0$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-34" class="equation-anchor">$$\begin{aligned}
     g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
     &\propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\gamma+\epsilon_0\\
     \text{or}\quad
@@ -1691,12 +1700,12 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 <p>While PHD avoids explicit measurement-to-track association, it propagates only the first-order moment (intensity), carrying neither persistent track IDs nor cardinality variance; CPHD propagates a discrete cardinality distribution alongside intensity, yet still carries no identity labels (see Exercise <a href="#e09-13">E09-13</a>).</p>
 <p>The recursion below assumes independent point targets evolving and detected independently, at most one measurement per target per frame, an independent Poisson clutter RFS of intensity $\kappa_t(\vec{z})$, spontaneous birth intensity $\gamma_t(\vec{x})$, and a Poisson-approximated predicted multi-target RFS.</p>
 <p>In the <strong>prediction step</strong>, surviving intensity $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$ propagates through Markov kernel $f_t(\vec{x}\mid\vec{\xi})$ and adds birth intensity $\gamma_t(\vec{x})$:</p>
-<p>$$\begin{gathered}
+<p id="eq-9-35" class="equation-anchor">$$\begin{gathered}
 D_{t|t-1}(\vec{x})=\gamma_t(\vec{x})\\
 {}+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.
 \end{gathered}\tag{9-35}$$</p>
 <p>In the <strong>update step</strong> for measurement set $Z_t$, writing $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$ and detectable intensity $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$, the closed-form PHD update reads:</p>
-<p>$$\begin{gathered}
+<p id="eq-9-36" class="equation-anchor">$$\begin{gathered}
 \eta_t(\vec{z})=\kappa_t(\vec{z})\\
 {}+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
 D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
@@ -1705,10 +1714,10 @@ D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
 <p>Equation (9-36) has a transparent physical ledger—<strong>"missed-detection retention + per-measurement Bayesian bidding"</strong>:</p>
 <ol>
 <li><strong>First term $[1-p_D(\vec{x})]D_t^-(\vec{x})$ (missed-detection ledger)</strong>: A speaker at $\vec{x}$ may pause or be masked with miss probability $1-p_D(\vec{x})$; that undetected mass stays intact, and when $Z_t=\varnothing$ the intensity decays cleanly by $1-p_D(\vec{x})$.</li>
-<li><strong>Second sum (Bayesian bidding ledger)</strong>: Under "at most one measurement per target," each $\vec{z}\in Z_t$ represents at most $1$ source. All states $\vec{\xi}$ bid with weight $g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})$ while clutter bids with $\kappa_t(\vec{z})$, totaling $\eta_t(\vec{z})$. State $\vec{x}$ receives share $g_t(\vec{z}\mid\vec{x})u_t(\vec{x})/\eta_t(\vec{z})$; denoting total target bid by $I_t(\vec{z})$, all targets combined claim $I_t(\vec{z})/[\kappa_t(\vec{z})+I_t(\vec{z})]\lt 1$ while clutter absorbs the rest.</li>
+<li><strong>Second sum (Bayesian responsibilities per measurement).</strong> Each point measurement $\vec z\in Z_t$ represents at most one source. Let $I_t(\vec z)$ be the integral of the targets' likelihood-weighted intensity in Eq. (9-36), so the denominator is $\eta_t(\vec z)=\kappa_t(\vec z)+I_t(\vec z)$. When $\eta_t(\vec z)>0$, targets collectively receive $I_t(\vec z)/\eta_t(\vec z)\le 1$ and clutter receives the remaining $\kappa_t(\vec z)/\eta_t(\vec z)$. With zero clutter intensity and positive target intensity, the target share is $1$.</li>
 </ol>
 <p>Check this ledger on two discrete angle cells with predicted masses $\vec{D}^-=[0.8,\ 0.6]^\top$ ($1.4$ expected sources, bin width already included). Setting $p_D=1$ and receiving one measurement $z$ with likelihoods $\vec{g}=[0.9,\ 0.1]^\top$ and clutter $\kappa=0.1$, total bid pool $\eta=0.1+0.9(0.8)+0.1(0.6)=0.88$ divides the $1$ unit of evidence as:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Bidder / Unnormalized Bid Weight)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Bidder</th>
@@ -1734,7 +1743,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
 </tr>
 </tbody>
 </table></div>
-<p>Updated target mass totals $39/44\approx 0.886\lt 1$, which plus clutter's $5/44$ equals $1$; for $p_D\lt 1$, add $(1-p_D)\vec{D}^-$ back on top. Keep in mind that specular reflections co-occur with direct sound (violating independent clutter) and near-field extended sources can emit multiple peaks per frame, motivating reverberation-aware or extended-target models.</p>
+<p>With $p_D=1$, the total target share $39/44\approx0.886$ and the clutter share $5/44$ sum to $1$. Changing to $p_D=0.5$ requires recalculating the detectable masses and denominator first. The two masses are $[0.4,0.3]^\top$ and $\eta_t=0.49$, giving detected shares of $36/49$ and $3/49$. Adding the missed-detection mass of $0.7$ gives a total expected count of $733/490\approx1.496$.</p>
+<p>Specular reflections co-occur with direct sound, violating the independent clutter assumption. An extended near-field source can emit several peaks per frame, violating the point-target assumption. These cases call for reverberation-aware or extended-target likelihoods.</p>
 <span id="sec-u-ff5f643689" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1a59e58285">GM-PHD Random Finite Set Recursion</h3>
 <p>Under linear-Gaussian model Eq. (9-2) with constant survival $p_S$ and detection $p_D$, <strong>Gaussian-Mixture PHD (GM-PHD)</strong> represents the previous intensity as $J_{t-1}$ weighted Gaussians $D_{t-1}(\vec{x})=\sum_{j=1}^{J_{t-1}}w_{t-1}^{(j)}\mathcal{N}(\vec{x};\vec{m}_{t-1}^{(j)},\mathbf{P}_{t-1}^{(j)})$, solving Eqs. (9-35)–(9-36) in four closed-form steps (<a href="https://doi.org/10.1109/TSP.2006.881190">Vo &amp; Ma, 2006, <em>IEEE TSP</em> 54(11):4091–4104</a>). Each weight $w_{t-1}^{(j)}>0$ equals the expected target count under that peak (their sum equals expected speaker count, not necessarily $1$).</p>
 <p><strong>Step 1 (Prediction: surviving Kalman propagation + births).</strong> Parameterize birth intensity likewise as $J_{\gamma,t}$ Gaussians $\gamma_t(\vec{x})=\sum_{i=1}^{J_{\gamma,t}}w_{\gamma,t}^{(i)}\mathcal{N}(\vec{x};\vec{m}_{\gamma,t}^{(i)},\mathbf{P}_{\gamma,t}^{(i)})$. Substituting into Eq. (9-35), every surviving component runs standard KF prediction scaled by $p_S$ and joins the birth components to form $J_{t|t-1}=J_{t-1}+J_{\gamma,t}$ predicted components:</p>
@@ -1780,7 +1790,7 @@ w_t^{(j)}(\vec{z})
 \end{aligned}$$</p>
 <p>where $\vec{\delta}^{(i)}=\vec{m}_t^{(i)}-\tilde{\vec{m}}$, and $\hat{X}_t$ extracts the mean of every merged component exceeding $0.5$ (peaks above $1.5$ can emit rounded multiple copies, capping total components at $J_{\max}$). Under strong nonlinearities, SMC-PHD approximates intensity integrals with weighted particles; foundational theory and acoustic extensions appear in <a href="https://doi.org/10.1109/TAES.2003.1261119">Mahler (2003)</a>, <a href="https://doi.org/10.1109/TSP.2017.2775590">Evers &amp; Naylor (2018)</a>, and <a href="https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Audio-Visual-Particle-Flow-SMC-PHD-Filtering-for/99513411302346">Liu et al. (2019)</a>.</p>
 <p>Because these methods handle association, cardinality, and labels differently, evaluation must examine them separately too. The table below summarizes the progression from foundational Random Finite Sets to practical labeled RFS filters ($\delta$-GLMB retains exact weighted sums over multi-association histories, while LMB serves as its efficient per-label marginal approximation); Optimal Subpattern Assignment (OSPA) jointly scores localization and cardinality while ignoring identity continuity, which the crossing experiment below evaluates explicitly.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (RFS → PHD → LMB Progression / Propagated Object &amp; Representation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">RFS → PHD → LMB Progression</th>
@@ -1825,7 +1835,7 @@ w_t^{(j)}(\vec{z})
 <p>Association uses gated Global Nearest Neighbour (GNN; see §9.3.2 for the augmented cost matrix and cardinality-first boundary) one-to-one assignment within a $15^\circ$ gate: this baseline maximizes gated match count first, then minimizes sum of squared circular residuals, breaking ties by track and measurement list order.</p>
 <p>The turning point hits at $t=2\ \mathrm{s}$: both Track A and Track B predict $40^\circ$, while ground truth is symmetric at $A=41^\circ, B=39^\circ$ (arriving in order $[39^\circ\text{ (B)},\ 41^\circ\text{ (A)}]$). Straight and swapped pairings tie at $2\ \mathrm{deg}^2$, so tie-breaking assigns $39^\circ\to$ A and $41^\circ\to$ B ($2$ identity mismatches). Stripping labels leaves identical raw sets $\{39^\circ,41^\circ\}$ with $0^\circ$ raw-set OSPA via Eq. (9-37) below.</p>
 <p>The table compares hard GNN against oracle ground-truth association (diagnostic upper bound only):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (() / Truth A / B)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">$t$ ($\mathrm{s}$)</th>
@@ -1892,7 +1902,7 @@ w_t^{(j)}(\vec{z})
 <p>On each frame, multi-target trackers output an estimated set $Y=\{y_1,\ldots,y_n\}$ against ground truth $X=\{x_1,\ldots,x_m\}$; whenever $m\neq n$, ordinary RMSE is undefined. <strong>Optimal Subpattern Assignment (OSPA)</strong> unifies localization error and cardinality error into one metric with physical angle/distance units (<a href="https://doi.org/10.1109/TSP.2008.920469">Schuhmacher, Vo &amp; Vo, 2008, <em>IEEE TSP</em> 56(8):3447–3457</a>).</p>
 <p>Choose base distance $d(x,y)$—shortest wrapped difference $|\operatorname{wrap}_{180}(\theta_1-\theta_2)|$ on the circle, or ordinary absolute difference on bounded sectors—along with cutoff $c>0$ and order $1\le p\lt \infty$. Define $d_c(x,y)=\min\{c,d(x,y)\}$ and $a_{ij}=d_c(x_i,y_j)^p$.</p>
 <p>For $n\ge m>0$, let $\pi$ range over injections from $\{1,\ldots,m\}$ into $\{1,\ldots,n\}$, solve minimum assignment sum $J_*$ via the Hungarian algorithm, add cardinality penalty $C=c^p(n-m)$, divide by larger cardinality $n$, and take the $p$-th root:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-37" class="equation-anchor">$$\begin{aligned}
 J_*&=\min_{\pi}\sum_{i=1}^m a_{i,\pi(i)},\\
 C&=c^p(n-m),\\
 d_p^{(c)}(X,Y)&=\left(\frac{J_*+C}{n}\right)^{1/p}.
@@ -1901,7 +1911,7 @@ d_p^{(c)}(X,Y)&=\left(\frac{J_*+C}{n}\right)^{1/p}.
 <span id="sec-u-b328007c83" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-354a791c46">GOSPA: Decomposing Localization, Missed Targets, and False Alarms Without Dilution</h3>
 <p>Dividing by $\max(m,n)$ creates a dilution effect in OSPA: adding several easily localized stationary speakers inflates $\max(m,n)$ and lowers OSPA even though a missed target or false alarm was never fixed. <strong>Generalized OSPA (GOSPA)</strong> drops cardinality normalization and, at $\alpha=2$ ($p\ge 1,c>0$), cleanly splits total $p$-th power error into <strong>localization, missed-target, and false-alarm costs</strong> (<a href="https://arxiv.org/abs/1601.05585">Rahmathullah et al., 2017</a>).</p>
 <p>Letting $\gamma$ range over partial one-to-one matchings of size $|\gamma|$ between $X$ ($m$ points) and $Y$ ($n$ points), each of the $(m-|\gamma|)$ misses and $(n-|\gamma|)$ false alarms incurs penalty $c^p/2$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-38" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{loc}}&=\sum_{(i,j)\in\gamma}d(x_i,y_j)^p,\\
 J_{\mathrm{card}}&=\frac{c^p}{2}(m+n-2|\gamma|),\\
 J&=J_{\mathrm{loc}}+J_{\mathrm{card}},\\
@@ -1913,7 +1923,7 @@ D_{\mathrm{G}}^p&=\min_\gamma J.
 <p>The <a href="https://arxiv.org/pdf/1909.01008">LOCATA evaluation</a> reports OSPA for unlabeled set errors and track fragmentations per second for continuity on multi-source Tasks 2, 4, and 6. Figure 9 reports this fragmentation rate, counting both track swaps and broken tracks.</p>
 <p>For a separate identity-sensitive evaluation, <a href="https://doi.org/10.1155/2008/246309">Bernardin and Stiefelhagen’s CLEAR MOT metrics (2008)</a> report multiple object tracking accuracy (MOTA) and identity switches (IDSW).</p>
 <p>Given $g_t$ active truths on frame $t$, retain previous truth-to-ID pairings within $\tau_{\mathrm{match}}$ before minimum-distance matching; let $\mathrm{FN}_t$, $\mathrm{FP}_t$, and $\mathrm{IDSW}_t$ count missed targets, false alarms, and switches:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-39" class="equation-anchor">$$\begin{aligned}
 E_{\mathrm{tot}}
 &=\sum_t\bigl(\mathrm{FN}_t+\mathrm{FP}_t
 +\mathrm{IDSW}_t\bigr),\\
@@ -1931,7 +1941,7 @@ E_{\mathrm{tot}}
 <p>Denoting by $\hat{\vec{s}}_{u|t}$ the state estimate for epoch $u$ given measurements up to time $t$, the ordering of $u$ versus $t$ separates three tasks (<a href="https://people.duke.edu/~hpgavin/SystemID/References/Kalman-JBE-1960.pdf">Kalman, 1960</a>): $u=t$ is <strong>causal filtering</strong>, $u>t$ is <strong>prediction</strong>, and $u\lt t$ is <strong>smoothing</strong>.</p>
 <p>Smoothing is not limited to offline recordings: online transcription and captioning routinely run 1–3 frame <strong>fixed-lag smoothing</strong>, refining trajectories tens of milliseconds in the past for buffered downstream stages; such lagged smoothed angles, however, should not steer a zero-wait real-time beamformer.</p>
 <p>Under a linear-Gaussian model with transition $\mathbf{F}_{t+1}$ and nonsingular $\mathbf{P}_{t+1|t}$, given filtered $(\vec{m}_{t|t},\mathbf{P}_{t|t})$, predicted $(\vec{m}_{t+1|t},\mathbf{P}_{t+1|t})$, and updated $(\vec{m}_{t+1|t+1},\mathbf{P}_{t+1|t+1})$, one backward step of the <strong>Rauch–Tung–Striebel (RTS) smoother</strong> reads:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-40" class="equation-anchor">$$\begin{aligned}
 \mathbf{C}_t
 &=\mathbf{P}_{t|t}\mathbf{F}_{t+1}^\top
 (\mathbf{P}_{t+1|t})^{-1},\\
@@ -1945,14 +1955,14 @@ E_{\mathrm{tot}}
 <p>Because measurement updating ensures $\mathbf{P}_{t+1|t+1}\preceq\mathbf{P}_{t+1|t}$, negative-semidefinite $\mathbf{B}_t$ tightens historical uncertainty via $\mathbf{C}_t\mathbf{B}_t\mathbf{C}_t^\top$ (scalar derivation in Exercise <a href="#e09-15">E09-15</a>; wrap angular differences $\vec{a}_t$ before smoothing).</p>
 <p>For zero-wait real-time calls, beamformers need forward prediction ($u>t$). End-to-end connections appear in <strong>Fig. 22</strong> of <a href="10_engineering-practice.html#sec-10-1">Chapter 10, §10.1</a>; here we focus on data-plane and control-plane boundaries around the tracker:</p>
 <ul>
-<li><strong>Data-plane tap (optional <code>X0</code> or <code>X_wpe</code> in Fig. 22(b))</strong>: Localization and tracking tap linear multichannel spectra <em>before</em> beamforming—either <strong><code>X0</code></strong> directly after multichannel linear AEC, or <strong><code>X_wpe</code></strong> after phase-preserving MIMO-WPE (the two recordings below show when each wins). Avoid tapping after single-channel post-filters or narrow beamformers, which breaks inter-mic phase and creates a self-locking feedback loop.</li>
+<li><strong>Data-plane tap (<code>X0</code> or <code>X_wpe</code> in Fig. 22(b)).</strong> Localization and tracking use multichannel complex spectra before beamforming. <code>X0</code> follows per-microphone linear AEC, and <code>X_wpe</code> follows MIMO-WPE. The examples below compare the taps on synthetic two-microphone audio and a 15-mic LOCATA recording. A single-channel post-filter or narrow beamformer discards some inter-microphone evidence.</li>
 <li><strong>Direction output and control plane (<code>D</code> and <code>C_ctrl</code>)</strong>: The tracker sends smoothed or extrapolated bearings, covariances, and timestamps via <strong><code>D</code></strong> to analytic beamformers without interfering in GSS mask iterations, while <strong><code>C_ctrl</code></strong> supplies VAD, far-end activity, and Double-Talk Detection (DTD).</li>
 </ul>
 <p>Two control-plane safeguards are essential in commercial smart speakers, conference bars, and smart displays:</p>
 <ul>
 <li>
 <p><strong>Loudspeaker residual-echo sector gating</strong>: During loud far-end playback, even after linear AEC removes direct echo, speaker nonlinearities, enclosure vibration, and early reflections often leave coherent energy near the <strong>fixed mechanical loudspeaker azimuth</strong> $\theta_{\mathrm{spk}}$. Ungated peaks can hijack existing tracks; even if NIS Eq. (9-11) blocks them, consecutive rejected peaks entering track birth still spawn a confirmed "ghost track" at $\theta_{\mathrm{spk}}$. Combining far-end flag $I_{\mathrm{far}}\in\{0,1\}$, double-talk flag $I_{\mathrm{dt}}\in\{0,1\}$, and exclusion half-width $\tau_{\mathrm{spk}}$ with $\delta(z)=|\operatorname{wrap}_{180}(z-\theta_{\mathrm{spk}})|$, filter measurements <strong>before association and birth</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-41" class="equation-anchor">$$\begin{aligned}
     \widetilde{Z}_t
     &=\begin{cases}
     \{z\in Z_t:\ \delta(z)>\tau_{\mathrm{spk}}\},&
@@ -1963,30 +1973,34 @@ E_{\mathrm{tot}}
 <p>During far-end-only playback, peaks inside the speaker sector are removed; once DTD signals near-end double-talk ($I_{\mathrm{dt}}=1$), the sector immediately opens so a person speaking directly in front of the device is not muted (see Exercise <a href="#e09-21">E09-21</a>).</p>
 </li>
 <li>
-<p><strong>Audio-visual multimodal fusion: parallax calibration, Active Speaker Detection (ASD), and lag retrodiction</strong>: Conference bars combining camera boxes with acoustic tracking (Vermaak et al., 2001, <em>Proc. IEEE ICCV</em>) must resolve three mismatches:
-  1. <strong>Camera–array extrinsics and near-field parallax</strong>: For rotation $\mathbf{R}_{\mathrm{cm}}\in\mathrm{SO}(3)$ and translation $\vec{t}_{\mathrm{cm}}=\vec{p}_{\mathrm{mic}}-\vec{p}_{\mathrm{cam}}$, a source at range $r$ and array unit direction $\vec{u}_{\mathrm{A}}$ sits in camera coordinates at $\vec{p}_{\mathrm{C}}=\mathbf{R}_{\mathrm{cm}}(r\vec{u}_{\mathrm{A}}+\vec{t}_{\mathrm{cm}})$. Near-field parallax scales as $\|\vec{t}_{\mathrm{cm}}\|/r\ \mathrm{rad}$—a $15\ \mathrm{cm}$ baseline creates $\arctan(0.15)\approx 8.53^\circ$ parallax at $1\ \mathrm{m}$, exceeding typical DOA gates and requiring extrinsic calibration plus near-field depth compensation.
-  2. <strong>Lip-motion ASD and FOV blind-spot takeover</strong>: Plain face boxes pull beams toward silent listeners; correlating lip motion with audio envelope produces visual speech activity $p_{\mathrm{lip}}$ for joint weighting. Outside the camera's horizontal Field of View (FOV), visual detectability drops strictly to $p_{D,v}(\theta)=0$, so Bernoulli Eq. (9-33) gives $r^+=r$ ("out of camera sight" does not mean "left the room"), letting acoustic DOA hold the track seamlessly.
-  3. <strong>Out-of-Sequence Measurements (OOSM) and lag retrodiction</strong>: Acoustic DOA updates every 10–20 ms while vision lags by $\Delta t_{\mathrm{lag}}\in[30,150]\ \mathrm{ms}$. Replaying a short buffered window in capture-timestamp order equals joint Gaussian conditioning. Denoting prior mean $m_t^{\mathrm{prior}}$, variance $P_t^{\mathrm{prior}}$, joint observation vector $\vec{Z}$ with mean $\bar{\vec{Z}}$ and covariance $\mathbf{S}_Z$, and cross-covariance $\mathbf{C}$:</p>
-<p>$$\begin{aligned}
-      \mathbf{K}_Z&=\mathbf{C}\mathbf{S}_Z^{-1},\qquad
-      m_{t\mid Z}=m_t^{\mathrm{prior}}+\mathbf{K}_Z\bigl(\vec{Z}-\bar{\vec{Z}}\bigr),\\
-      P_{t\mid Z}&=P_t^{\mathrm{prior}}-\mathbf{C}\mathbf{S}_Z^{-1}\mathbf{C}^\top.
-      \end{aligned}\tag{9-42}$$</p>
+<p><strong>Audio-visual multimodal fusion: parallax calibration, Active Speaker Detection (ASD), and lag retrodiction</strong>: Conference bars combining camera boxes with acoustic tracking (Vermaak et al., 2001, <em>Proc. IEEE ICCV</em>) must resolve three mismatches:</p>
+<ol>
+<li><strong>Camera–array extrinsics and near-field parallax</strong>: For rotation $\mathbf{R}_{\mathrm{cm}}\in\mathrm{SO}(3)$ and translation $\vec{t}_{\mathrm{cm}}=\vec{p}_{\mathrm{mic}}-\vec{p}_{\mathrm{cam}}$, a source at range $r$ and array unit direction $\vec{u}_{\mathrm{A}}$ sits in camera coordinates at $\vec{p}_{\mathrm{C}}=\mathbf{R}_{\mathrm{cm}}(r\vec{u}_{\mathrm{A}}+\vec{t}_{\mathrm{cm}})$. Near-field parallax scales as $\|\vec{t}_{\mathrm{cm}}\|/r\ \mathrm{rad}$—a $15\ \mathrm{cm}$ baseline creates $\arctan(0.15)\approx 8.53^\circ$ parallax at $1\ \mathrm{m}$, exceeding typical DOA gates and requiring extrinsic calibration plus near-field depth compensation.</li>
+<li><strong>Lip-motion ASD and FOV blind-spot takeover</strong>: Plain face boxes pull beams toward silent listeners; correlating lip motion with audio envelope produces visual speech activity $p_{\mathrm{lip}}$ for joint weighting. Outside the camera's horizontal Field of View (FOV), visual detectability drops strictly to $p_{D,v}(\theta)=0$, so Bernoulli Eq. (9-33) gives $r^+=r$ ("out of camera sight" does not mean "left the room"), letting acoustic DOA hold the track seamlessly.</li>
+<li>
+<p><strong>Out-of-Sequence Measurements (OOSM) and lag retrodiction</strong>: Acoustic DOA updates every 10–20 ms while vision lags by $\Delta t_{\mathrm{lag}}\in[30,150]\ \mathrm{ms}$. Replaying a short buffered window in capture-timestamp order equals joint Gaussian conditioning. Denoting prior mean $m_t^{\mathrm{prior}}$, variance $P_t^{\mathrm{prior}}$, joint observation vector $\vec{Z}$ with mean $\bar{\vec{Z}}$ and covariance $\mathbf{S}_Z$, and cross-covariance $\mathbf{C}$:</p>
+<p id="eq-9-42" class="equation-anchor">$$\begin{aligned}
+        \mathbf{K}_Z&=\mathbf{C}\mathbf{S}_Z^{-1},\qquad
+        m_{t\mid Z}=m_t^{\mathrm{prior}}+\mathbf{K}_Z\bigl(\vec{Z}-\bar{\vec{Z}}\bigr),\\
+        P_{t\mid Z}&=P_t^{\mathrm{prior}}-\mathbf{C}\mathbf{S}_Z^{-1}\mathbf{C}^\top.
+        \end{aligned}\tag{9-42}$$</p>
 <p>Under zero-mean priors (Exercise <a href="#e09-15">E09-15</a>), this simplifies to $m_{t\mid Z}=\mathbf{K}_Z\vec{Z}$. For local constant velocity with negligible short-window process noise, a lightweight alternative constructs one-step retrodictive matrix $\mathbf{H}_{\mathrm{retro}}$ mapping current state $\hat{\vec{s}}_t^a$ back to image exposure instant $t_1=t-\Delta t_{\mathrm{lag}}$:</p>
-<p>$$\begin{aligned}
-      \mathbf{H}_{\mathrm{retro}}
-      &=\mathbf{H}\mathbf{F}(-\Delta t_{\mathrm{lag}})
-      =\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\\
-      \nu_{\mathrm{retro}}
-      &=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)
-      -\mathbf{H}_{\mathrm{retro}}\hat{\vec{s}}_t^a\bigr).
-      \end{aligned}\tag{9-43}$$</p>
+<p id="eq-9-43" class="equation-anchor">$$\begin{aligned}
+        \mathbf{H}_{\mathrm{retro}}
+        &=\mathbf{H}\mathbf{F}(-\Delta t_{\mathrm{lag}})
+        =\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\\
+        \nu_{\mathrm{retro}}
+        &=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)
+        -\mathbf{H}_{\mathrm{retro}}\hat{\vec{s}}_t^a\bigr).
+        \end{aligned}\tag{9-43}$$</p>
 <p>When replay or retrodiction is unavailable, drop stale boxes safely rather than stamping them onto the current frame with $\mathbf{H}=[1,\ 0]$ (see Exercises <a href="#e09-15">E09-15</a> and <a href="#e09-22">E09-22</a>).</p>
+</li>
+</ol>
 </li>
 </ul>
 <span id="sec-u-c61287df0a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d7267cc694">State Timestamps, Activity, and Track Lifecycle</h3>
 <p>To connect trackers and beamformers across asynchronous threads without subtle timing bugs, published track messages should separate these coordinate, clock, and probability fields explicitly:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Published Track Field / Meaning and Units)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Published Track Field</th>
@@ -2007,8 +2021,13 @@ E_{\mathrm{tot}}
 </tr>
 <tr>
 <td><code>measurement_time</code></td>
-<td>Sample capture timestamp of the acoustic measurement</td>
-<td>Never substitute message-arrival wall clock</td>
+<td>Sample timestamp represented by the localization measurement, such as the window center</td>
+<td>Track separately from window completion and message arrival</td>
+</tr>
+<tr>
+<td><code>available_time</code></td>
+<td>Earliest time at which the analysis window is complete</td>
+<td>Allow for the second half of the window if timestamps refer to its center</td>
 </tr>
 <tr>
 <td><code>state_time</code></td>
@@ -2052,8 +2071,8 @@ E_{\mathrm{tot}}
 </tr>
 </tbody>
 </table></div>
-<p>Keeping <code>measurement_time</code>, <code>state_time</code>, <code>publish_time</code>, and <code>apply_time</code> distinct prevents steady steering lag: if a speaker walks at $30^\circ/\mathrm{s}$ and beam weights take effect $80\ \mathrm{ms}$ after capture, skipping extrapolation lags by $2.4^\circ$. Consumers should extrapolate strictly across $(t_{\mathrm{apply}}-t_{\mathrm{state}})$ while inflating covariance; if upstream already pre-predicted to <code>apply_time</code> and updated <code>state_time</code>, avoid extrapolating a second time (see Exercise <a href="#e09-08">E09-08</a>).</p>
-<p><strong>How much high-frequency speech attenuation does a $40\ \mathrm{ms}$ timestamp mix-up cause?</strong> Evaluate Chapter 5's $8$-mic ULA ($d=\lambda/2$ at $f=3\ \mathrm{kHz}$) on a near-field speaker at $30^\circ$ at $t_{\mathrm{state}}$ sweeping past at $250^\circ/\mathrm{s}$; the message publishes $40\ \mathrm{ms}$ later at $t_{\mathrm{pub}}$ and applies at $t_{\mathrm{apply}}=t_{\mathrm{state}}+80\ \mathrm{ms}$.</p>
+<p>At $30^\circ/\mathrm{s}$, a direction estimate that precedes beam application by $80\ \mathrm{ms}$ lags by $2.4^\circ$ if reused directly. Window completion marks data availability. The extrapolation interval is $t_{\mathrm{apply}}-t_{\mathrm{state}}$. If the producer already predicted to beam application and updated <code>state_time</code>, the remaining interval is zero. Propagate the covariance along with the state as in <a href="#e09-08">E09-08</a>.</p>
+<p>A plane-wave example isolates the effect of a $40\ \mathrm{ms}$ timestamp mix-up. Use the eight-microphone ULA from Chapter 5 with $d=\lambda/2$ at $3\ \mathrm{kHz}$. The prescribed azimuth is $30^\circ$ at $t_{\mathrm{state}}$ and increases at $250^\circ/\mathrm{s}$. The message is published after $40\ \mathrm{ms}$, and the beam applies at $t_{\mathrm{state}}+80\ \mathrm{ms}$.</p>
 <p>At $t_{\mathrm{apply}}$, true azimuth reaches $\theta=50^\circ$; mistaking $t_{\mathrm{pub}}$ for <code>state_time</code> extrapolates only $40\ \mathrm{ms}$ to $\theta_b=40^\circ$. Evaluating the $8$-mic delay-and-sum array factor magnitude:</p>
 <p>$$\begin{aligned}
 B(\theta,\theta_b)
@@ -2071,7 +2090,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 <span id="sec-u-7498cbdd42" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0ce3f61b2f">From Active Measurements to Track Birth, Confirmation, and Deletion</h3>
 <p>A single-frame localization peak might be speech, a door slam, or a reflection. Production trackers filter transients via a <strong>track lifecycle state machine</strong>: unassociated peaks spawn <strong>tentative tracks</strong>, promote to <strong>confirmed tracks</strong> after accumulating enough gated hits, coast through brief pauses, and <strong>retire/delete</strong> once <strong>measurement age</strong> (time since the last valid gated measurement) exceeds the hold ceiling—assigning a brand-new <code>track_id</code> if someone speaks from that direction later.</p>
 <p>Debuggers often confuse "remaining extrapolation step" with "measurement age." The table below lays out all five clock milestones for a $512$-sample window at $16\ \mathrm{kHz}$ (half-window $\approx 16\ \mathrm{ms}$) whose last valid detection centered at $1.000\ \mathrm{s}$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Clock Milestone / Example Reading)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Clock Milestone</th>
@@ -2107,9 +2126,9 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 </tr>
 </tbody>
 </table></div>
-<p>Reading the bottom row settles the distinction: even though remaining extrapolation is only $15\ \mathrm{ms}$, the underlying acoustic evidence is already $115\ \mathrm{ms}$ old and must trigger timeout under a $100\ \mathrm{ms}$ blind-coasting spec (see <a href="10_engineering-practice.html#e10-17">Chapter 10, Exercise E10-17</a>). We run this exact lifecycle state machine and its half-sample integer clock directly on the 197-frame two-mic PCM recording (Fig. 72) immediately after Fig. 39 in §9.5.</p>
+<p>Reading the bottom row settles the distinction: even though remaining extrapolation is only $15\ \mathrm{ms}$, the underlying acoustic evidence is already $115\ \mathrm{ms}$ old and must trigger timeout under a $100\ \mathrm{ms}$ blind-coasting spec (see <a href="10_engineering-practice.html#e10-17">Chapter 10, Exercise E10-17</a>). We run this exact lifecycle state machine and its half-sample integer clock over 197 frames decoded from a synthetic two-mic PCM signal (Fig. 72) immediately after Fig. 39 in §9.5.</p>
 <p>State machines and probabilistic updates must also separate three causes of "no associated measurement on frame $t$": <strong>dropped audio packet</strong>, <strong>processed audio packet with zero peaks</strong>, and <strong>detected peak rejected by gating</strong>. Case 1 had no observation opportunity and runs prediction only; Case 2 observed $\varnothing$ and multiplies existence or mode weights by $(1-p_D)$—for example, two modes at $[0.5,\ 0.5]$ with $p_D=[0.9,\ 0.1]$ shift to $[0.1,\ 0.9]$ on an empty detection, whereas a dropped packet leaves $[0.5,\ 0.5]$ unchanged (Exercises <a href="#e09-13">E09-13</a> and <a href="#e09-18">E09-18</a>).</p>
-<p><strong>Choosing the front-end localization tap: <code>X0</code> or <code>X_wpe</code>?</strong> Returning to Fig. 22(b)'s design question, should localization tap <strong><code>X0</code></strong> (after linear AEC, before WPE) or <strong><code>X_wpe</code></strong> (after MIMO-WPE)? The two complementary recordings below give a crisp answer: with two microphones and sparse strong reflections, short-tap WPE can perturb bearing phase slightly (motivating the <code>X0</code> tap); in real diffuse room reverberation on a 15-mic array, <code>AEC + WPE</code> cuts localization and tracking error by more than half (showing why <code>X_wpe</code> wins).</p>
+<p>Figure 22(b) provides two localization taps. In the synthetic two-mic example with sparse reflections, WPE after AEC improves the waveform score while localization and tracking errors both rise. In one 15-mic LOCATA recording, adding WPE after AEC more than halves both angular errors. These examples show why tap selection should consider waveform and angle scores on the target device.</p>
 <p><a id="same-recording-front-end"></a></p>
 <span id="sec-u-c88468b903" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0bc468f4ae">Comparing enhancement and localization on one two-microphone recording</h3>
 <p>Start with the two-mic sparse-reflection experiment (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/front_end_recording.py">source</a>): running the command below synthesizes six seconds of $8\ \mathrm{kHz}$ two-channel 16-bit PCM and decodes it before every stage:</p>
@@ -2117,7 +2136,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 </code></pre>
 <p>Two artificial broadband near-end sources carry distinct envelopes—one moves on the right from $18^\circ$ to $42^\circ$, the other stays on the left at $-32^\circ$—alongside playback echo and three sparse reflections delayed by $\approx 32, 56, 80\ \mathrm{ms}$. During the initial $1\ \mathrm{s}$ near-end silence, a $32$-tap NLMS filter learns each mic's echo path and freezes weights; the AEC residual enters a $256$-point STFT (hop $64$), testing both tapping <strong><code>X0</code> (after AEC)</strong> directly for localization and tapping <strong><code>X_wpe</code> (after 2-mic WPE)</strong>.</p>
 <p>SRP-PHAT scans $0^\circ$–$60^\circ$ every $16$ frames, feeding a Kalman tracker that steers a delay-and-sum beamformer, while a parallel branch feeds <code>X_wpe</code> and activity intervals to Chapter 8's guided separator.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (First microphone or separated output / Right-source SI-SDR (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">First microphone or separated output</th>
@@ -2152,9 +2171,9 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 <p>With only two microphones and sparse reflections, short-tap WPE improves enhancement clarity while perturbing inter-channel bearing phase slightly—precisely why Fig. 22(b) keeps the optional <strong><code>X0</code> pre-WPE tap</strong> available for localization. Adding <code>--blind</code> (with pinned <code>ssspy</code> from <a href="08_speech-separation.html#sec-8-7">Chapter 8</a>) runs $20$-iteration blind AuxIVA, raising best-matched mean SI-SDR from $-1.64\ \mathrm{dB}$ (AEC only) to $2.90\ \mathrm{dB}$ (AEC + WPE), though output slots swap and still need external identity tracking.</p>
 <p><a id="locata-dicit-front-end"></a></p>
 <span id="sec-u-b93e4808af" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f175c5a2fe">Echo, dereverberation and tracking in one two-loudspeaker recording</h3>
-<p>Now move the exact same front-end comparison into a real diffusely reverberant room using <strong>LOCATA Development Set Task 2, Recording 1 (DICIT 15-mic array)</strong>—two stationary loudspeakers playing VCTK speech (ODC Attribution 1.0; <a href="https://zenodo.org/records/3630471">LOCATA data</a> · <a href="https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf">Recording notes</a> · <a href="05_beamforming.html#locata-estimated-steering">Chapter 5 comparison</a>).</p>
+<p>Now compare the two taps on a real-room recording using <strong>LOCATA Development Set Task 2, Recording 1 (DICIT 15-mic array)</strong>—two stationary loudspeakers playing VCTK speech (ODC Attribution 1.0; <a href="https://zenodo.org/records/3630471">LOCATA data</a> · <a href="https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf">Recording notes</a> · <a href="05_beamforming.html#locata-estimated-steering">Chapter 5 comparison</a>).</p>
 <p>Loudspeaker 3 serves as near-end target A (optical truth $33.64^\circ$, used for scoring only) and Loudspeaker 4 as far-end playback B ($17.70^\circ$), using B's digital playback track as the echo reference (located upstream of the loudspeaker, distinct from a hardware electrical loopback). Resampling to $16\ \mathrm{kHz}$ partitions the take into five clear single-talk and double-talk windows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Time (s) / What the microphones hear)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Time (s)</th>
@@ -2190,9 +2209,9 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 </tr>
 </tbody>
 </table></div>
-<p>First confirm the linear AEC baseline: on B's held-out window, ERLE reaches $7.69\ \mathrm{dB}$ at Mic 7 with a $15$-mic median of $5.46\ \mathrm{dB}$ ($2.28$–$7.71\ \mathrm{dB}$); on A's held-out window, Mic 7's projection onto aligned A shifts by only $-0.04\ \mathrm{dB}$. During double talk, total 15-mic energy drops by $1.15\ \mathrm{dB}$ (combining A and B without separating their individual changes).</p>
+<p>First confirm the linear AEC baseline: on B's held-out window, ERLE reaches $7.69\ \mathrm{dB}$ at Mic 7 with a $15$-mic median of $5.46\ \mathrm{dB}$ ($2.28$–$7.71\ \mathrm{dB}$); on A's held-out window, the amplitude of Mic 7 projected onto the aligned A reference changes by $-0.04\ \mathrm{dB}$. This measures the component along the reference and does not capture distortion orthogonal to it. During double talk, total 15-mic energy drops by $1.15\ \mathrm{dB}$ (combining A and B without separating their individual changes).</p>
 <p>Next compare "Raw / AEC only / WPE only / AEC then WPE" over the double-talk window. WPE uses all $15$ mics ($512$-point STFT, hop $128$, delay $3$ frames, $5$ taps, $2$ iterations); blind AuxIVA reads Mics 7 and 5 for $20$ iterations, identifies A's slot from A single-talk energy, and derives a TF power-share mask (keeping bins with $\ge 50\%$ A share for localization and applying continuous shares to the beamformer).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Input / Mic 7)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input</th>
@@ -2233,7 +2252,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 </tr>
 </tbody>
 </table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Input / Sector peak error)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input</th>
@@ -2271,7 +2290,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 </table></div>
 <p>Reading both tables together contrasts sharply with the 2-mic sparse-reflection case:</p>
 <ol>
-<li><strong>In diffuse room reverberation, <code>X_wpe</code> wins decisively</strong>: On raw audio, strong playback B at $17.7^\circ$ pulls the $\pm 22^\circ$ sector peak away ($16.98^\circ$ raw, $15.32^\circ$ Kalman). Linear AEC halves DOA error to $8.54^\circ$ (Kalman $5.25^\circ$), and adding 15-mic WPE—tapping <strong><code>X_wpe</code></strong> in Fig. 22(b)—cuts sector-peak error in half again to <strong>$3.85^\circ$</strong> and Kalman error to <strong>$2.13^\circ$</strong>, while boosting tracked-beam SI-SDR to <strong>$+4.39\ \mathrm{dB}$</strong>.</li>
+<li><strong>Localization in this LOCATA recording</strong>: The search spans $22^\circ$ on either side of the initial estimate at $+34^\circ$, giving $[12^\circ,56^\circ]$. On raw audio, the sector peak often falls toward playback source B at $17.7^\circ$ ($16.98^\circ$ raw, $15.32^\circ$ Kalman). Linear AEC halves DOA error to $8.54^\circ$ (Kalman $5.25^\circ$), and adding 15-mic WPE—tapping <strong><code>X_wpe</code></strong> in Fig. 22(b)—cuts sector-peak error in half again to <strong>$3.85^\circ$</strong> and Kalman error to <strong>$2.13^\circ$</strong>, while boosting tracked-beam SI-SDR to <strong>$+4.39\ \mathrm{dB}$</strong>.</li>
 <li><strong>Waveform fidelity vs. separation-mask trade-off</strong>: Under WPE only, the slot chosen during A single talk drifts in double talk ($-9.54\ \mathrm{dB}$ vs. $-1.23\ \mathrm{dB}$ on slot 2), so masking shrinks track error from $13.27^\circ$ to $4.61^\circ$ while collapsing beam SI-SDR to $-5.03\ \mathrm{dB}$. Even on the best AEC + WPE route, masking trims track error slightly ($2.13^\circ\to 2.02^\circ$) at a small waveform cost ($4.39\to 4.02\ \mathrm{dB}$), so keeping the unmasked linear beam path is preferable when speech fidelity is paramount.</li>
 </ol>
 <p>Additional protocol details: best-matched two-voice AuxIVA mean SI-SDR is $-9.51\ \mathrm{dB}$ raw and $-3.95\ \mathrm{dB}$ after WPE alone; angle errors average $12$ eight-frame SRP-PHAT blocks in double talk (first block centered at $4.948\ \mathrm{s}$, ready at $4.992\ \mathrm{s}$ to steer the STFT frame centered at $4.992\ \mathrm{s}$); WPE and AuxIVA run offline over the full take.</p>
@@ -2299,7 +2318,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|,
 </ul>
 <p>Geometry and sampling setup: $f_s=16\ \mathrm{kHz}$, duration $2\ \mathrm{s}$; two omnidirectional microphones placed along the $x$-axis at $\vec{m}_0=(-0.05,0)\ \mathrm{m}$ and $\vec{m}_1=(0.05,0)\ \mathrm{m}$ ($0.1\ \mathrm{m}$ spacing). The source begins at $\vec{p}_0=(-0.8,1.5)\ \mathrm{m}$ and travels rightward parallel to the array at constant velocity $\vec{v}=(0.8,0)\ \mathrm{m/s}$, with sound speed $c=343\ \mathrm{m/s}$.</p>
 <p>Moving-source modeling hinges on distinguishing <strong>acoustic emission time $u$</strong> from <strong>microphone-$m$ reception sample time $t$</strong>. Under a low-Mach spherical $1/r$ spreading model, each discrete reception instant $t$ requires inverting its retarded emission time $u$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-44" class="equation-anchor">$$\begin{aligned}
 r_m(u)&=\|\vec{p}_0+\vec{v}u-\vec{m}_m\|,\\
 t&=u+r_m(u)/c,\\
 x_m(t)&=\frac{1\ \mathrm{m}}{r_m(u)}s(u).
@@ -2317,7 +2336,7 @@ u&=\frac{B-\sqrt{B^2-AC}}{A}.
 \end{aligned}$$</p>
 <p>Checking the stationary limit $\vec{v}=\vec{0}$: $A=c^2$, $B=c^2t$, and $\sqrt{B^2-AC}=c\|\vec{d}_m\|$, so the smaller root yields $u=t-\|\vec{d}_m\|/c$, matching fixed propagation delay exactly.</p>
 <p>Source waveform $s(u)$ superposes $220\ \mathrm{Hz}$ and $320\ \mathrm{Hz}$ tones with a $20\ \mathrm{ms}$ onset fade-in, exported across all three WAVs at one shared gain. Differentiating $t=u+r_m(u)/c$ with respect to $u$ and letting $\vec{n}_m(u)$ denote the unit vector from mic $m$ toward $\vec{p}(u)$ gives instantaneous time dilation:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-45" class="equation-anchor">$$\begin{aligned}
 \vec{n}_m(u)&=\frac{\vec{p}_0+\vec{v}u-\vec{m}_m}{r_m(u)},\\
 r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 \frac{\mathrm{d}t}{\mathrm{d}u}&=1+r'_m(u)/c,\\
@@ -2347,14 +2366,14 @@ r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 <p>Any interpolated delay nudging outside $[-1,1]$ marks a dropout rather than clipping to $\pm 90^\circ$. Two mics along the $x$-axis share front–back mirror symmetry; principal $\arcsin\in[-90^\circ,90^\circ]$ selects the $+y$ forward half-plane where the source travels.</p>
 <p><strong>Kalman parameters and state timeline.</strong> The first valid azimuth $z_0$ initializes $[z_0,\ 0]^\top$ and $\mathbf{P}_0=\operatorname{diag}(4,\ 400)$; subsequent frames step $h=0.01\ \mathrm{s}$ via Eqs. (9-3)–(9-4) with $q=100\ \mathrm{deg}^2/\mathrm{s}^3$ in Eq. (9-13), updating at $R=4\ \mathrm{deg}^2$ on active frames and coasting on dropouts (the $352$-sample overlap correlates adjacent errors; see Eq. (9-12) and Exercise <a href="#e09-17">E09-17</a>).</p>
 <p>For a $512$-sample reception window starting at zero-based sample $n_0$, its geometric center sits at $n_0+255.5$ while full-window causal availability arrives at $n_0+512$:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-46" class="equation-anchor">$$\begin{aligned}
 t_{\mathrm{state}}&=\frac{n_0+255.5}{16000},\\
 t_{\mathrm{available}}&=\frac{n_0+512}{16000},\\
 \Delta t&=t_{\mathrm{available}}-t_{\mathrm{state}}
 =16.03125\ \mathrm{ms}.
 \end{aligned}\tag{9-46}$$</p>
 <p>Window-center state thus lags causal capture completion by $\approx 16.03\ \mathrm{ms}$ before FFT or scheduling latency; ground-truth evaluation angles invert retarded emission arriving at the array center at $t_{\mathrm{state}}$. The manifest tracks <code>state_time_s</code>, <code>measurement_time_s</code>, and <code>last_valid_measurement_time_s</code>: state-axis age is <code>state_time_s - last_valid_measurement_time_s</code>, whereas real-time hardware checks timeout via <code>available_time_s - last_valid_measurement_time_s</code>.</p>
-<p><img alt="Figure 39: Waveform localization and Kalman tracking on a noisy moving source" src="../figures_en/fig39_tracking_audio.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig39_tracking_audio.png"><img alt="Figure 39: Waveform localization and Kalman tracking on a noisy moving source" src="../figures_en/fig39_tracking_audio.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Walking through the three panels of Fig. 39 from disk 16-bit PCM processing—all horizontal axes aligned to window-center <code>state_time</code>, with the central gray band marking the $24$ RMS-gated silent frames spanning $0.83596875$–$1.06596875\ \mathrm{s}$:</p>
 <ul>
 <li><strong>Panel (a) (True azimuth, GCC-PHAT observations, and KF track)</strong>: Dots show raw GCC-PHAT readings over the $173$ active frames fluctuating by $\approx 2^\circ$–$3^\circ$; the dashed red Kalman track smooths high-frequency jitter and bridges the gray silent gap smoothly on pre-pause velocity slope.</li>
@@ -2362,7 +2381,7 @@ t_{\mathrm{available}}&=\frac{n_0+512}{16000},\\
 <li><strong>Panel (c) (Sub-sample TDOA comparison)</strong>: True retarded TDOA matches parabolic GCC-PHAT peaks smoothly from $+2.19$ samples on the left through zero to $-2.18$ samples on the right.</li>
 </ul>
 <p>Quantifying tracking accuracy over frame subset $\mathcal{I}$ via wrapped circular RMSE ($e_k=\operatorname{wrap}_{180}(\hat{\theta}_k-\theta_k)$):</p>
-<p>$$\begin{aligned}
+<p id="eq-9-47" class="equation-anchor">$$\begin{aligned}
 \mathrm{RMSE}_{\mathcal{I}}
 &=\sqrt{\frac{1}{|\mathcal{I}|}\sum_{k\in\mathcal{I}}e_k^2}.
 \end{aligned}\tag{9-47}$$</p>
@@ -2370,7 +2389,7 @@ t_{\mathrm{available}}&=\frac{n_0+512}{16000},\\
 <span id="sec-u-930f8774e3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dd7011503a">Single-Slot Lifecycle and Clock Boundaries on the Two-Mic PCM Recording</h3>
 <p>Now run §9.4's track lifecycle state machine directly on the exact same $197$-frame 16-bit two-mic PCM recording just constructed (frames 0–81 and 106–196 active, frames 82–105 silent) to observe how causal availability clocks and offline window-center clocks diverge at the retirement threshold.</p>
 <p>A causal tracker makes detection and lifecycle decisions only at full-window availability $t_{\mathrm{avail}}$, while the observation evidence belongs to window center $t_{\mathrm{last}}$ (not refreshed during dropouts). To eliminate floating-point threshold ambiguity, introduce an exact <strong>half-sample integer clock</strong> running at $2f_s$ ticks per second. For window start $n_0$, length $N_w$, last active start $n_\ell$, and timeout $T_{\max}$—at $f_s=16\ \mathrm{kHz}, N_w=512, T_{\max}=0.20\ \mathrm{s}$, we have $2f_s=32{,}000$ and $a_{\max}=6400$—integer ticks and age $a_k$ are:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-48" class="equation-anchor">$$\begin{aligned}
 k_{\mathrm{state}}&=2n_0+N_w-1,\\
 k_{\mathrm{avail}}&=2(n_0+N_w),\\
 k_{\mathrm{last}}&=2n_\ell+N_w-1,\\
@@ -2378,7 +2397,7 @@ a_k&=k_{\mathrm{avail}}-k_{\mathrm{last}},\\
 a_{\max}&=T_{\max}(2f_s).
 \end{aligned}\tag{9-48}$$</p>
 <p>Retirement becomes the exact integer inequality $a_k>a_{\max}$ (retaining on equality), and each frame <strong>checks timeout retirement before processing new measurements</strong>, preventing the first post-silence peak from reviving an expired <code>track_id</code>. With $3$ consecutive hits to confirm, $T_{\max}=0.20\ \mathrm{s}$, and non-reused monotonic IDs, causal availability spawns tentative <code>ID 1</code> at frame $0$ ($0.032\ \mathrm{s}$), confirms at frame $2$ ($0.052\ \mathrm{s}$), retires at frame $100$ ($1.032\ \mathrm{s}$), and then spawns <code>ID 2</code> at frame $106$ ($1.092\ \mathrm{s}$) before re-confirming at frame $108$ ($1.112\ \mathrm{s}$; full tick-by-tick arithmetic and offline-clock comparison in <a href="#e09-19">E09-19</a>).</p>
-<p><img alt="Figure 72: Disk two-mic PCM detections and single-slot tentative, confirmed, and retired states across two clock conventions" src="../figures_en/fig72_tracking_lifecycle.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig72_tracking_lifecycle.png"><img alt="Figure 72: Disk two-mic PCM detections and single-slot tentative, confirmed, and retired states across two clock conventions" src="../figures_en/fig72_tracking_lifecycle.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Inspecting all three panels of Fig. 72 (demo in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/examples/tracking_lifecycle_demo.py"><code>tracking_lifecycle_demo.py</code></a>) ties the lifecycle state machine together:</p>
 <ul>
 <li><strong>Top panel (a)</strong> overlays the same disk two-mic PCM GCC-PHAT detections from Fig. 39, the $24$-frame gray silent dropout region, and the continuous Kalman reference track;</li>
@@ -2387,7 +2406,7 @@ a_{\max}&=T_{\max}(2f_s).
 </ul>
 <span id="sec-u-f7a201edb9" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-6">9.6 Exercises</h2>
 <p>This chapter provides $23$ reproducible exercises (<code>E09-01</code>–<code>E09-23</code>) plus $4$ cross-module conceptual self-checks at the end. For progressive study, the table below groups all exercises into two tiers:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Tier / Exercise Range)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -2476,7 +2495,7 @@ a_{\max}&=T_{\max}(2f_s).
 <li><strong>Mode prediction probabilities $c_j$</strong>: Entering Mode 1 gives $(3/4)(9/10)+(1/4)(1/5)=29/40$; entering Mode 2 gives $3/40+8/40=11/40$, summing to $1$.</li>
 <li><strong>Backward mixing weights, mixed means, and total variances</strong>: Evaluating $\mu_{i|j}=\mu_iT_{ij}/c_j$ (column-normalized) in Eq. (9-19):</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Statistic / Target Mode 1)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Statistic</th>
@@ -2545,11 +2564,15 @@ S&=\mathbf{H}\mathbf{P}^-\mathbf{H}^\top+R
 <p><strong>Solution</strong>:</p>
 <ol>
 <li><strong>Sigma points and predicted mean</strong>: At $L=1$, $\lambda=0$ places $3$ points via Eq. (9-16) at $0,+1,-1$ with mean weights $[0,\ 1/2,\ 1/2]$ and covariance weights $[2,\ 1/2,\ 1/2]$. Propagating $y_i=\chi_i^2$ yields $0,1,1$ and $\bar{y}=1$.</li>
-<li><strong>Propagated variance</strong>: Central covariance weight $W_0^{(c)}=2$ supplies curvature compensation via Eq. (9-17):</li>
-</ol>
+<li>
+<p><strong>Propagated variance</strong>: Central covariance weight $W_0^{(c)}=2$ supplies curvature compensation via Eq. (9-17):</p>
 <p>$$S_y=2(0-1)^2+\frac{1}{2}(1-1)^2+\frac{1}{2}(1-1)^2=2,$$</p>
-<p>matching exact normal moments $\operatorname{Var}(x^2)=3-1^2=2$; EKF sees $h'(0)=0$ and outputs mean $0$ and variance $0$.
-3. <strong>Sign unidentifiability</strong>: Both $\chi_{1,2}=\pm 1$ give $y_i-\bar{y}=0$ while $\chi_0-0=0$, so $P_{xy}=0$ and $K=0$. Because $z=x^2$ erases sign, the true posterior is symmetric bimodal at $\pm\sqrt{z}$ and no unimodal linear update can pick left versus right.</p>
+<p>matching exact normal moments $\operatorname{Var}(x^2)=3-1^2=2$; EKF sees $h'(0)=0$ and outputs mean $0$ and variance $0$.</p>
+</li>
+<li>
+<p><strong>Sign unidentifiability</strong>: Both $\chi_{1,2}=\pm 1$ give $y_i-\bar{y}=0$ while $\chi_0-0=0$, so $P_{xy}=0$ and $K=0$. Because $z=x^2$ erases sign, the true posterior is symmetric bimodal at $\pm\sqrt{z}$ and no unimodal linear update can pick left versus right.</p>
+</li>
+</ol>
 <p><a id="e09-12"></a></p>
 <span id="sec-u-d42521e451" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2e201cc774">E09-12: Circular Mean, Antipodal Ambiguity, and Positive Prior Support</h3>
 <p>(1) For two equal-weight particles at $+179^\circ$ and $-179^\circ$, compute arithmetic mean, circular mean Eq. (9-30), resultant length $\rho$, and $N_{\mathrm{eff}}$; repeat at $+90^\circ$ and $-90^\circ$. (2) For static particles at $0^\circ$ and $10^\circ$ starting at $[0.5,\ 0.5]$ under two independent frames with $\sigma=0.01^\circ$ (Frame 1 observes $10^\circ$, Frame 2 observes $0^\circ$), contrast log-domain positive prior support against explicit zero prior weights.</p>
@@ -2567,7 +2590,7 @@ S&=\mathbf{H}\mathbf{P}^-\mathbf{H}^\top+R
 <li><strong>Identical PHD intensity with different cardinality laws</strong>: Both models share PHD intensity $\vec{D}=[0.5,\ 0.5]$ and mean count $1$, yet Model A has cardinality variance $0$ while Model B has variance $1$—motivating CPHD. At $Z_t=\varnothing$ and $p_D=0.8$, Eq. (9-36) retains $\vec{D}^+=(1-0.8)\vec{D}^-=[0.1,\ 0.1]$ ($\hat{N}^+=0.2$).</li>
 <li><strong>Single-Bernoulli vs. Poisson PHD empty update</strong>: Eq. (9-33) gives:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (&quot;Present &amp; Missed&quot; Prob. / Total)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">$p_D$</th>
@@ -2618,7 +2641,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <ol start="2">
 <li><strong>Three OOSM policies</strong>: In-order replay of $z_1=2, z_2=-1$ yields $m_2=-1/8, P_2=5/8$. Checking Eq. (9-42): $\mathbf{S}_Z=[3,2;\ 2,4]$, $\mathbf{C}=[2,\ 3]$, and $\mathbf{K}_Z=[1/4,\ 5/8]$ reproduce $(-1/8,\ 5/8)$ identically. Predicting two steps on $z_2=-1$ yields $(-3/4,\ 3/4)$ and stays unbiased if late $z_1$ is dropped; naively updating with $z_1=2$ as a $t=2$ reading flips the mean to $+3/7$ with overconfident variance $3/7$:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Policy / Final State Epoch)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Policy</th>
@@ -2669,7 +2692,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <li><strong>Correlated innovation covariance and overconfidence</strong>: With $\mathbf{H}=[1,\ 1]^\top$, $\mathbf{S}=[2,1+\rho;\ 1+\rho,2]$ yields Eq. (9-12). At $\rho=0.9$, $\det(\mathbf{S})=0.39$ gives exact $m^+=20/39\approx 0.5128$ and $P^+=19/39\approx 0.4872$; the naive $\rho=0$ estimator gives $m^+=2/3$ and nominal variance $1/3\approx 0.3333$, while its true MSE via Joseph Eq. (9-9) is $(3+2\rho)/9=8/15\approx 0.5333$ (as $\rho\to 1$, exact $P^+\to 0.5$ while naive MSE degrades to $5/9\approx 0.5556$).</li>
 <li><strong>Bearings-only scale null space</strong>: By Eq. (9-1), bearings match identically while ranges double:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (() / Baseline Position ())" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">$t$ ($\mathrm{s}$)</th>
@@ -2721,7 +2744,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <li><strong>Update at $t=1$</strong>: Predicted weights $(0.8,\ 0.2)\mathbf{T}=(0.76,\ 0.24)$, predicted variances $1, 5\ \mathrm{deg}^2$, shared innovation $3^\circ$, and $S_1=2, S_2=6\ \mathrm{deg}^2$. Complete Gaussian densities Eq. (9-21) give $L_1\approx 0.029733\ \mathrm{deg}^{-1}$ and $L_2\approx 0.076933\ \mathrm{deg}^{-1}$, normalizing to $\vec{\mu}^+\approx (0.5503,\ 0.4497)$ (at $\nu=0^\circ$, tighter Mode 1 wins by peak ratio $\sqrt{3}$). Updated means $1.5^\circ, 2.5^\circ$ and variances $1/2, 5/6\ \mathrm{deg}^2$ fuse via Eq. (9-22) into mean $1.9497^\circ$ and variance $0.8974\ \mathrm{deg}^2$.</li>
 <li><strong>Dropouts at $t=2,3$</strong>: Without likelihoods, propagate $\vec{\mu}\mathbf{T}$, apply Eq. (9-19) mixing, and add $Q_2=4\ \mathrm{deg}^2$ on Mode 2:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (State Epoch () / Mode 1 Prob.)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">State Epoch ($\mathrm{s}$)</th>
@@ -2822,7 +2845,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <li><strong>FOV blind-spot protection</strong>: Since $+60^\circ$ lies outside FOV, $p_{D,v}(60^\circ)=0$ leaves $r^+=0.8$ intact via Eq. (9-33); naively applying $0.95$ drops $r^+$ to $1/6\approx 0.1667$, falsely killing off-camera talkers.</li>
 <li><strong>Orthogonal roles of <code>OSPA</code> and <code>MOTA</code></strong>:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 23 (Evaluated Sequence / Frame 1 / Frame 2 OSPA)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Evaluated Sequence</th>
@@ -2878,7 +2901,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <p>$$\beta_{11}=\beta_{22}=\frac{1}{1+e^{-0.2}}\approx 0.549834,\qquad
    \beta_{21}=\beta_{12}=\frac{1}{1+e^{0.2}}\approx 0.450166.$$</p>
 <p>At $45.02\%$ swap chance, Track 1 compares as follows (Track 2 is antisymmetric):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 24 (Quantity / Hard GNN (assumes ))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Quantity</th>
@@ -2956,5 +2979,213 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 </blockquote><div class="pn"><span><a href="08_speech-separation.html">← Previous Chapter</a></span><span><a href="10_engineering-practice.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["eq-9-1","eq-9-1"],["eq-9-10","eq-9-10"],["eq-9-11","eq-9-11"],["eq-9-12","eq-9-12"],["eq-9-13","eq-9-13"],["eq-9-14","eq-9-14"],["eq-9-15","eq-9-15"],["eq-9-16","eq-9-16"],["eq-9-17","eq-9-17"],["eq-9-18","eq-9-18"],["eq-9-19","eq-9-19"],["eq-9-2","eq-9-2"],["eq-9-20","eq-9-20"],["eq-9-21","eq-9-21"],["eq-9-22","eq-9-22"],["eq-9-23","eq-9-23"],["eq-9-24","eq-9-24"],["eq-9-25","eq-9-25"],["eq-9-26","eq-9-26"],["eq-9-27","eq-9-27"],["eq-9-28","eq-9-28"],["eq-9-29","eq-9-29"],["eq-9-3","eq-9-3"],["eq-9-30","eq-9-30"],["eq-9-31","eq-9-31"],["eq-9-32","eq-9-32"],["eq-9-33","eq-9-33"],["eq-9-34","eq-9-34"],["eq-9-35","eq-9-35"],["eq-9-36","eq-9-36"],["eq-9-37","eq-9-37"],["eq-9-38","eq-9-38"],["eq-9-39","eq-9-39"],["eq-9-4","eq-9-4"],["eq-9-40","eq-9-40"],["eq-9-41","eq-9-41"],["eq-9-42","eq-9-42"],["eq-9-43","eq-9-43"],["eq-9-44","eq-9-44"],["eq-9-45","eq-9-45"],["eq-9-46","eq-9-46"],["eq-9-47","eq-9-47"],["eq-9-48","eq-9-48"],["eq-9-5","eq-9-5"],["eq-9-6","eq-9-6"],["eq-9-7","eq-9-7"],["eq-9-8","eq-9-8"],["eq-9-9","eq-9-9"],["locata-dicit-front-end","locata-dicit-front-end"],["same-recording-front-end","same-recording-front-end"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-2-1","sec-9-2-1"],["sec-9-2-2","sec-9-2-2"],["sec-9-2-3","sec-9-2-3"],["sec-9-2-4","sec-9-2-4"],["sec-9-2-5","sec-9-2-5"],["sec-9-3","sec-9-3"],["sec-9-3-1","sec-9-3-1"],["sec-9-3-2","sec-9-3-2"],["sec-9-3-3","sec-9-3-3"],["sec-9-4","sec-9-4"],["sec-9-5","sec-9-5"],["sec-9-6","sec-9-6"],["sec-9-7","sec-9-7"],["sec-u-0162035ce2","sec-u-2f2ad30a53"],["sec-u-0357b0223c","sec-u-4ef311a598"],["sec-u-0aa2ddfa14","sec-u-4125ba21cf"],["sec-u-0bc468f4ae","sec-u-c88468b903"],["sec-u-0ce3f61b2f","sec-u-7498cbdd42"],["sec-u-0de40a765f","sec-u-8544f6e60c"],["sec-u-1229aecde6","sec-u-54f4d57776"],["sec-u-12c4affd6d","sec-u-be1ad2c794"],["sec-u-12d00d4b11","sec-u-d49ce07d5a"],["sec-u-13667ef40a","sec-u-82a35b6f54"],["sec-u-1959e024fe","sec-u-df0655edf8"],["sec-u-1a59e58285","sec-u-ff5f643689"],["sec-u-1c0e2232b7","sec-u-a419cffd2b"],["sec-u-26740268b7","sec-u-e45700d293"],["sec-u-2d9793f97b","sec-u-86d0647966"],["sec-u-2e201cc774","sec-u-d42521e451"],["sec-u-2ea0112e85","sec-u-6521bc6f00"],["sec-u-303fea9df7","sec-u-22fa9e5493"],["sec-u-354a791c46","sec-u-b328007c83"],["sec-u-375113447a","sec-u-498a388ca6"],["sec-u-3cf0c9a58d","sec-u-cf84a7cb3c"],["sec-u-4c4d1f2bd3","sec-u-4eac91651a"],["sec-u-4d8966e18f","sec-u-71c78cbd3a"],["sec-u-54c92b1ef7","sec-u-55fd9b25d3"],["sec-u-59b600d6fa","sec-u-e007faae85"],["sec-u-64223b3ef7","sec-u-773d5afb0b"],["sec-u-6ff3d8007b","sec-u-bcc1c862d1"],["sec-u-745876ac2d","sec-u-a7c0af57e7"],["sec-u-7857ea7460","sec-u-a202b27fd4"],["sec-u-7c42ae8997","sec-u-2a44ea1598"],["sec-u-7d137d9d8d","sec-u-4ab7048272"],["sec-u-81247187e4","sec-u-b64f7c8397"],["sec-u-8b0a108730","sec-u-3a07028035"],["sec-u-8cb97029bf","sec-u-11f08ac058"],["sec-u-8e78e7e92c","sec-u-f90dd825f2"],["sec-u-94ca33e6b3","sec-u-76dfa623a9"],["sec-u-9e4048ac0f","sec-u-b70bbe3259"],["sec-u-a999d42fe6","sec-u-544a827dbe"],["sec-u-a9ced4b6fc","sec-u-196412c4a5"],["sec-u-ad805c90c2","sec-u-29f00184aa"],["sec-u-ae3f85ebc1","sec-u-17c21f0cd2"],["sec-u-b2f5362ac8","sec-u-be7139a79f"],["sec-u-b496df4892","sec-u-88411bb9ef"],["sec-u-c11204ffda","sec-u-e3649f7575"],["sec-u-c21b87f1a4","sec-u-fc4ad81613"],["sec-u-c3bac46f06","sec-u-666f355e22"],["sec-u-c7d7a8bbbb","sec-u-ddffd925ab"],["sec-u-cfc2ed57b7","sec-u-d81726d5ac"],["sec-u-d3c2467773","sec-u-fd8b2460a1"],["sec-u-d7267cc694","sec-u-c61287df0a"],["sec-u-dd7011503a","sec-u-930f8774e3"],["sec-u-eb6f8ec99b","sec-u-5a91c1bf5a"],["sec-u-ec0086ea34","sec-u-3177aa91ef"],["sec-u-f175c5a2fe","sec-u-b93e4808af"],["sec-u-f7bf729da4","sec-u-456bbb7bea"],["sec-u-fa4505e1df","sec-u-87e2fb92df"],["sec-u-ff4e13df3f","sec-u-175f2c0587"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

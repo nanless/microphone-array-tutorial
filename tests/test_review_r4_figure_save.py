@@ -1,5 +1,6 @@
 """PNG export uses the chapter report root independently of its output layout."""
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from scripts import make_figures as drawing
+from scripts import make_figures_en as english
 from scripts.figure_report_contracts import REPORT_BY_NUMBER
 from scripts.make_figures_en import _staged_report_bytes
 
@@ -41,6 +43,29 @@ class FigureSaveContractTests(unittest.TestCase):
         with Image.open(path) as image:
             image.load()
             return image.info.copy()
+
+    def test_multiline_translation_keeps_exact_text_and_unmapped_line(self):
+        path = self.root / 'labels.json'
+        path.write_text(json.dumps({
+            'exact': {'测量甲': 'Measured A', '测量乙': 'Measured B',
+                      '测量甲\n对照乙': 'Reviewed full caption'},
+            'regex_rules': [{'pattern': '^测量甲\\n测量乙$', 'replacement': 'Generic caption'},
+                            {'pattern': '^对照甲\\n对照乙$', 'replacement': 'Generic control'}],
+        }), encoding='utf-8')
+        translator = english.FigureTranslator(path)
+        for source, expected in (
+            ('测量甲\n测量乙', 'Measured A\nMeasured B'),
+            ('  测量甲\n未知', '  Measured A\n未知'),
+            ('测量甲\n对照乙', 'Reviewed full caption'),
+            ('对照甲\n对照乙', 'Generic control'),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(translator.translate_one(source), expected)
+
+    def test_escaped_dollars_leave_prose_visible_to_fallback_font_check(self):
+        with patch.object(english, 'PRIMARY_CHARMAP', set(range(128))):
+            self.assertTrue(english._needs_unicode_fallback_font(r'Price \$10 ⊙ \$20'))
+            self.assertFalse(english._needs_unicode_fallback_font(r'$\Omega + Ω$'))
 
     def test_generic_and_unregistered_numbered_png_keep_source_metadata(self):
         for name in ('metadata-smoke.png', 'fig01_ordinary.png'):

@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空间处理与追踪源码研究 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 空间处理与追踪源码研究</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/01_spatial_and_tracking.html" data-lang-peer="../../site_en/research/01_spatial_and_tracking.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 空间处理与追踪源码研究</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/01_spatial_and_tracking.html" data-lang-peer="../../site_en/research/01_spatial_and_tracking.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="index.html">源码研究导读</a></div>
 <div class="chap cur" aria-current="page">空间处理与追踪源码研究</div>
@@ -425,7 +428,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <span id="sec-u-37b31460d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-edf4b8ff8e" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="核心参考库与证据层级总览" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-29a552e820">核心参考库与证据层级总览</h2>
 <p>下表汇总本篇高频涉及的上游开源仓库与核验深度，徽章定义见<a href="index.html">手册入口</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（上游项目 / 固定版本与许可）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">上游项目</th>
@@ -514,7 +517,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>若去掉头部绕射改为自由场双麦，正侧面直线时差为 $0.175/343 \approx 510.2041\ \mu\mathrm{s}$。两套模型假设的差异见 <a href="https://doi.org/10.1121/1.4861243">Aaronson &amp; Hartmann (JASA 2014)</a>。</p>
 <p>心理声学判别边界需严格区分指标定义。<a href="https://riunet.upv.es/server/api/core/bitstreams/f65b9337-1b1e-4013-9020-8338ac77ad6b/content">Brughera、Dunai 与 Hartmann (2013)</a>（§II.A–C、图 1）在等声级同步包络纯音下测量两呈现区间之差 $\Delta\mathrm{ITD}$。最敏感听者在 $1400\ \mathrm{Hz}$ 仍得收敛阈值，在 $1450\ \mathrm{Hz}$ 不再收敛。该双区间差分阈值不能直接套用为单次自由场方位误差或高频调制包络定位极限。</p>
 <p>工程选型应先锚定最终输出对象，再决定串联哪些模块：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（实际问题 / 需要的输入与输出）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">实际问题</th>
@@ -553,7 +556,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>在工具生态上，SOFA 官方 <a href="https://www.sofacoustics.org/mediawiki/index.php/Software_and_APIs">Software and APIs</a> 页面列出了 C 读取库 <code>libmysofa</code>、空间混音工具 <a href="https://forum.ircam.fr/media/uploads/forumnet-legacy/2016/12/Panoramix-QuickStart2.pdf">IRCAM Panoramix</a> 与双耳渲染工具包 <a href="https://github.com/3DTune-In/3dti_AudioToolkit">3D Tune-In</a>，后两项在本手册归为 <code>[原理与文献索引]</code>。第 1 章教学基线 E01-01～E01-03 已用可复算反例表明：麦克风等权平均的 $+6.02\ \mathrm{dB}$ 增益依赖通道噪声互不相关，缺乏分量真值时不可凭总音量下降反推 SNR 改善。</p>
 <span id="12-saf-hrirhrtf-接口约定" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-2">1.2 SAF HRIR/HRTF 接口约定</h3>
 <p><code>[源码静态核查]</code> <a href="https://github.com/leomccormack/Spatial_Audio_Framework/blob/18fd5aba46e20787b51f28f7197a68506c965c07/framework/modules/saf_hrir/saf_hrir.h">Spatial Audio Framework (SAF)</a> 核心采用 ISC 许可，<code>saf_tracker</code> 等可选模块采用 GPLv2。其 <code>saf_hrir</code> 模块清晰体现了从完整脉冲响应到摘要线索的变换链：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（源码入口 / 实际操作）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:64em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:32em">源码入口</th>
@@ -594,7 +597,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch01.examples.audit_libmysofa_interpolation
 </code></pre>
 <p>在人工单方向结构（$M=1, C=3, R=2, N=1$）下实跑归一化核验，得到：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:52em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（人工输入 [左, 右] / 独立计算的预期）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:52em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">人工输入 [左, 右]</th>
@@ -620,7 +623,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p><strong>公共延迟中点减半缺陷与单位矛盾</strong>。SOFA <a href="https://www.sofaconventions.org/mediawiki/index.php/GeneralFIR">GeneralFIR 规范</a>将 <code>Data.Delay</code> 定义为采样点数，允许全方向共用一对延迟（<code>I, R</code> 布局）或逐方向存放（<code>M, R</code> 布局）。静态审读 <a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/easy.c"><code>easy.c</code></a> 与 <a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/resample.c"><code>resample.c</code></a> 发现 README 将浮点接口延迟标为“秒”，源码却直接返回未经采样率换算的 <code>Data.Delay</code> 数值；重采样时按新旧采样率比缩放，short 接口又乘以当前采样率。</p>
 <p>进一步直接编译未修改 <a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/interpolate.c"><code>interpolate.c</code></a> 实跑（结果见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/reports/libmysofa_interpolation.json">插值报告</a>），在两点 $(-1,0,0)$、$(1,0,0)$ 分别给左右 IR 系数 <code>[2,4]</code>、<code>[4,6]</code> 并查询等距中点，定位出公共延迟布局的真实缺陷：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:50em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（延迟值的存储方式与查询 / 独立数学预期：左右IR／延迟值）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:50em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:16em">延迟值的存储方式与查询</th>
@@ -676,7 +679,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong><code>Acoular</code> <code>transfer</code> 与 <code>steer_vector</code></strong>：<a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/fbeamform.py"><code>fbeamform.py</code></a> 的 <code>transfer(f)</code> 通过 <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/fastFuncs.py"><code>fastFuncs.py</code></a>（相位先转 <code>float32</code>）按参考距离计算含 $1/r$ 与负指数的传播向量 $\vec a$，<code>steer_vector(f)</code> 再按 <code>steer_type</code> 转换为波束权重 $\vec w$。</li>
 </ul>
 <p>在上述三麦小例（参考距离 $0.2\ \mathrm{m}$）上实跑核对，四种归一化对应的目标响应 $\vec w^H\vec a$ 与单位白噪声输出功率 $\|\vec w\|_2^2$ 严格不同：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（steer_type / 本小例目标响应）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col"><code>steer_type</code></th>
@@ -714,7 +717,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>从理想阵列过渡到真实设备时，Acoular <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/calib.py"><code>calib.py</code></a> 的频域校准要求将系数展平为长度 <code>M*F</code> 的一维数组再逐行广播，且 XML 仅载入实数幅值因子（Pa/unit），不等同于方向复频响校准。HARKTOOL5 3.5.0 的 <code>harktoolcli-validtf.c</code> 调用 <code>withoutLoadingMatrix</code> 仅检验头结构，并不加载复谱相位。</p>
 <p>设备实测与标定实验建议至少留档以下五类记录：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（留档条件 / 应保存的核心内容）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">留档条件</th>
@@ -759,7 +762,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><code>pyroomacoustics</code> 0.10.0 默认对每条 RIR 施加 $10\ \mathrm{Hz}$ 零相位高通；分离直达与反射能量时须用相同长度与滤波边界。附录 B 六位置仿真 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/examples/room_srp_exercise.py"><code>room_srp_exercise.py</code></a> 通过构造全吸声同阶对照房间消除该边界差，测得 $T_{20}$ 外推 $T_{60}$ 为 $0.546\text{～}0.563\ \mathrm{s}$，低于反推设计值 $0.6\ \mathrm{s}$。</p>
 <p><strong><code>measure_rt60</code> 退化返回与 <code>rt60_eyring</code> 空气吸收符号缺陷</strong>。<a href="https://github.com/LCAV/pyroomacoustics/blob/0dd39f2614b7fc44b2cc63dbe7d60f4641068890/pyroomacoustics/experimental/rt60.py"><code>experimental/rt60.py::measure_rt60</code></a> 默认 <code>decay_db=60</code>，计算 $T_{20}$ 时须显式传入 <code>decay_db=20</code>（Schroeder 尾积分理论源自 <a href="https://doi.org/10.1121/1.1909343">Schroeder, 1965</a> 与 <a href="https://www.bksv.com/media/doc/TechnicalReview1966-4.pdf">Broch &amp; Jensen, 1966</a>）。实跑显示解析指数衰减准确返回 $0.6000\ \mathrm{s}$，而全零序列或 <code>[0, 0, 1]</code> 均返回有限值 <code>0.0 s</code> 并伴随警告，工程记录应把零值退化与有效测量分开。</p>
 <p>更需警惕 <a href="https://github.com/LCAV/pyroomacoustics/blob/0dd39f2614b7fc44b2cc63dbe7d60f4641068890/pyroomacoustics/acoustics.py"><code>acoustics.py::rt60_eyring</code></a> 将分母写作 $S\ln(1-a) + 4mV$。由于 $0\lt a\lt 1$ 时首项为负，增大正空气吸收系数 $m$ 反而先拉长混响时间再翻转为负值；同库 <code>room.py::rt60_theory</code> 逐墙累加倒数时还重复计入同一体积空气吸收项。在 $S=100\ \mathrm{m}^2, V=56\ \mathrm{m}^3, a=0.2, c=343\ \mathrm{m/s}$ 下的实跑对比如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（空气吸收系数 （） / 原 rt60_eyring 返回（s））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">空气吸收系数 $m$（$\mathrm{m}^{-1}$）</th>
@@ -819,7 +822,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><code>[已实跑核验]</code> 本书 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/core/covariance.py"><code>covariance.py</code></a> 计算的是未中心化空间二阶矩。跨库比对前须明确是否减去样本均值，以及分母采用 $L$ 还是 $L-1$。掩码加权估计按权重总和归一化，先除以最大权重以避免下溢，全零权重则明确拒绝；正文 E02-06 以 $10^{-4}, 1, 10^{4}$ 三种公共尺度核验尺度不变性。递推平滑须维护累计权重以消除零初始化偏置（见 E02-05、E02-07）；收缩估计 $(1-\rho)\hat{\mathbf R}+\rho\mu\mathbf I$（$\mu=\operatorname{tr}(\hat{\mathbf R})/M$）仅在原矩阵半正定且 $\mu>0$ 时抬升零特征值。</p>
 <p>对于窄带定位精度理论下界，<a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/performance/crb.py">doatools <code>performance/crb.py</code></a> 分别提供确定源 <code>crb_det_farfield_1d</code>、随机源 <code>crb_sto_farfield_1d</code> 与不相关随机源 <code>crb_stouc_farfield_1d</code>。接入时需核对三项参数定义：第一，<code>sigma</code> 表示噪声<strong>方差</strong>而非标准差；第二，<code>P</code> 必须为 $K\times K$ 二维矩阵，传入一维 <code>[10]</code> 会被原接口拒绝；第三，方差输出单位随角度输入为 $\mathrm{rad}^2$ 或 $\mathrm{deg}^2$ 变化。</p>
 <p>在 $M=6$、阵元间距 $0.014\ \mathrm{m}$、波长 $0.343\ \mathrm{m}$、源矩 $P=10$、噪声方差 $\sigma=1$、$100$ 独立快拍上实跑 <code>crb_det_farfield_1d</code>，与第 4 章式(4-30) 闭式解在 $10^{-12}$ 相对容差内吻合：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（入射方向（相对正横） / 原接口标准差换算（°））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">入射方向（相对正横）</th>
@@ -850,7 +853,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </code></pre>
 <span id="31-嵌套阵与互质阵坐标及连续差集" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 嵌套阵与互质阵坐标及连续差集</h3>
 <p><code>[已实跑核验]</code> 固定 <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/model/arrays.py">doatools <code>model/arrays.py</code></a> 与 <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/model/coarray.py"><code>model/coarray.py::WeightFunction1D</code></a> 生成稀疏几何与有符号差分滞后权重。基础网格间距 <code>d0</code> 代表固定物理硬件间距，不可随频率改变。统一取 $d_0 = 0.02\ \mathrm{m}$ 实跑三种常见配置，其几何与差集区别如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（调用与参数 / 以 d0 为单位的阵元索引）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">调用与参数</th>
@@ -892,7 +895,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="33-几何秩无歧义方向域与前向失配模型" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-3">3.3 几何秩、无歧义方向域与前向失配模型</h3>
 <p><code>[已实跑核验]</code> 阵列几何须区分<strong>时延几何秩</strong>与<strong>单频相位唯一性</strong>：共线基线仅定一维投影，平面阵存在法向镜像，三维非共面阵仍须核查相位绕回。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9757818/">Tucker、Zhao、Ahmad 与 Potter (2022)</a> 证明平面阵单侧无歧义要求最短非零歧义格点范数严格大于 $2$，规则六边形相邻间距 $d = \lambda/\sqrt{3}$ 时恰好相切产生歧义。该临界条件对应正文 $7.5\ \mathrm{cm}$ 环径例约 $5.28\ \mathrm{kHz}$ 的上限；作者 MATLAB 绘图仓 <a href="https://github.com/Zhao-Shen/Alias-free-Arrays/tree/4c80e169518d44f8333aac7f13c935286538f670">Alias-free-Arrays</a> 未见代码许可，仅作 <code>[原理与文献索引]</code>。<a href="../03_array-geometry.html#e03-14">E03-14</a> 与 <a href="../03_array-geometry.html#e03-15">E03-15</a> 分别量化了近共面高条件数放大与多频联合消歧的边界。</p>
 <p>前向失配模型与未知参数校准是相反方向的操作。<a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/model/perturbations.py">doatools <code>model/perturbations.py</code></a> 仅将给定误差注入阵列流形，其中 <code>GainErrors</code> 逐通道乘 $1+g_m$、<code>PhaseErrors</code> 乘 $e^{\mathrm j\phi_m}$、<code>MutualCoupling</code> 左乘矩阵 $\mathbf C$。实跑固定源码暴露出五项输入校验缺陷：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（原方法与测试输入 / 固定源码实际行为）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">原方法与测试输入</th>
@@ -936,7 +939,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>静态核查同时记录了该仓库六项直接影响复现的源码障碍：<code>main.m</code> 硬编码作者本机路径；<code>sfs_system_v1</code> 内部重写声速为 $340\ \mathrm{m/s}$ 而非论文所写 $343\ \mathrm{m/s}$；<code>tdoa_offset_ransac</code> 仅抽取 7 麦 6 完整匹配列；<code>tdoa_offset</code> 依赖 <code>multipol</code> 且含交互调试点 <code>keyboard</code>；<code>bundletdoa.m</code> 对全部参数做阻尼更新，不自动消除整体刚体平移、旋转与镜像规范自由度；备用入口 <code>sfs_system_v2</code> 残留合并冲突标记。</p>
 <p>对于实测阵列流形，<a href="https://www.hark.jp/document/tf/generating_transfer_functions/Generating_a_Transfer_Function_Using_HARKTOOL5.html">HARKTOOL5 3.5.0</a>（HARK License v2.0，限定研发与学术用途）将时间伸展脉冲实测（<code>calctfrec.c</code>）与自由场几何生成（<code>calctfgeo.c</code>）分开；注意 <code>calctfgeo.c::writeNormalizeInfo</code> 忽略关闭归一化的选项并始终输出归一化值，比对实测与几何流形前必须先统一幅相参考。嵌入式固件配置示例可见 <a href="https://documentation.infineon.com/psocedge/docs/fqo1761931960980">Infineon AN240916</a> 关联的 <code>cy_afe_configurator_settings.{c,h}</code>（仅这两份生成配置头标 Apache-2.0，核心算法库另按 EULA 授权）。</p>
 <p>若外部方向已知而待定三维基线与固定通道延迟，<a href="../03_array-geometry.html#e03-16">E03-16</a> 证明同俯仰四方向虽使方向矩阵满秩，却因高度列与常数延迟列共线而无法解耦；教学核 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/core/baseline_calibration.py"><code>baseline_calibration.py</code></a> 在秩亏时拒绝求解。跨独立晶振设备的异步多阵列标定则进一步引入固定偏移与采样率漂移，三条代表路线对照如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:54em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（原始路线 / 输入与额外前提）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:54em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:8em">原始路线</th>
@@ -996,7 +999,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong><code>doatools</code> <code>Esprit1D</code> 重叠视图原地加权偏差</strong>：<a href="https://alumni.media.mit.edu/~aggelos/papers/roykailath89.pdf">Roy &amp; Kailath (1989)</a> 依赖严格平移不变子阵。固定 <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/estimation/esprit.py"><code>estimation/esprit.py</code></a> 存在两处问题：其一，实际默认 <code>formulation='ls'</code> 而 docstring 误写 TLS；其二，第 120–125 行切片 <code>Es1 = Es[:-displacement, :]</code> 与 <code>Es2 = Es[displacement:, :]</code> 共享内存视图，随后的原地行加权重复缩放重叠行，直接破坏移位不变关系。</li>
 </ul>
 <p>在 8 元半波距 ULA、总体协方差 $\mathbf R = \mathbf A\mathbf A^H + 0.1\mathbf I$、真角 $-5^\circ, 10^\circ$ 上实跑未修改原包（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/examples/reproduce_doatools_esprit.py">复现脚本</a>与<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/doatools_esprit_reference.json">报告</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（求解方式 / 原版 row_weights=&#x27;default&#x27;（°））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">求解方式</th>
@@ -1038,7 +1041,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="dp-rtf-espsr"></a></p>
 <span id="sec-u-1ca23edba5" class="anchor-alias" aria-hidden="true"></span><span id="45-直达路径筛选与工业-capon-接口dpddp-rtf-与-esp-sr" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-5">4.5 直达路径筛选与工业 Capon 接口：DPD、DP-RTF 与 ESP-SR</h3>
 <p><code>[源码静态核查]</code> 在混响环境中，单频高相干或秩一二阶矩无法排除同源相干反射，见 <a href="../04_doa-estimation.html#e04-20">E04-20</a>。直达占优检验（DPD：<a href="https://doi.org/10.1109/TASLP.2014.2337846">Nadiri &amp; Rafaely, 2014</a>；<a href="https://arxiv.org/html/2310.03688v1">Rafaely &amp; Alhaiany, 2018</a>）与直达相对传递函数（DP-RTF：<a href="https://doi.org/10.1109/TASLP.2016.2598319">Li 等, 2016</a>）采取不同建模路径：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:54em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（路线 / 处理的对象）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:54em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">路线</th>
@@ -1088,7 +1091,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>多快拍多频 SBL 实跑核验</strong>：作者 Python 核 <a href="https://github.com/gerstoft/SBL/blob/d4bba35e9b60907d3024473ba5a41046450baae0/SBL_MF_Python/sbl.py">gerstoft/SBL <code>sbl.py</code></a>（GPL-3.0，<a href="https://doi.org/10.1109/LSP.2016.2598550">Gerstoft 等, 2016</a>）输入字典为 <code>M × G × F</code>、观测为 <code>M × L × F</code>，与本书 <code>M × F × T</code> 后两轴互换；噪声估计分母为 <code>M - Nsource</code>，要求已知源数与空间白噪声。</li>
 </ul>
 <p>使用独立调用脚本 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/examples/reproduce_sbl_reference.py"><code>reproduce_sbl_reference.py</code></a> 在 4 麦半波距 ULA、$1\ \mathrm{kHz}$、$-80^\circ\text{～}80^\circ$（步长 $1^\circ$）、$200$ 快拍、上限 $1000$ 次更新下实跑五工况，完整输出见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/sbl_reference.json">SBL 报告</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（工况设定 / 真实方向（°））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">工况设定</th>
@@ -1142,7 +1145,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="said-semantic-imaging"></a></p>
 <span id="sec-u-e0bdc331bd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6b64e55480" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17869a65d7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ba4afab0bf" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6a2d446690" class="anchor-alias" aria-hidden="true"></span><span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="47-学习式定位seld-与语义声学成像" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-7">4.7 学习式定位、SELD 与语义声学成像</h3>
 <p><code>[已实跑核验]</code> / <code>[源码静态核查]</code> 神经定位与 SELD 模型需严格区分输入特征、输出表示与挑战赛届次，避免跨体系混比：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（路线 / 仓库 / 许可与证据层级）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">路线 / 仓库</th>
@@ -1191,7 +1194,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>对 <a href="https://arxiv.org/html/2609.31492v1">SAID</a> 后处理压缩单文件 <code>said/utils/compression.py</code> 执行纯 NumPy 实跑审计，详见<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/said_compression.json">SAID 压缩报告</a>。该核验覆盖格式与体积约束契约，不含神经网络权重推理：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（人工输入与约束 / 原方法实际输出）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">人工输入与约束</th>
@@ -1259,7 +1262,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong><code>stable_solve</code> 维度约定</strong>：要求二维列矩阵右端，传入一维 NumPy 向量直接抛 <code>IndexError</code>。</li>
 </ol>
 <p>2024～2026 年掩码导引波束的代表性扩展方向对照如下，均属 <code>[原理与文献索引]</code> 或 <code>[源码静态核查]</code>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（近年路线与出处 / 解决的核心痛点）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">近年路线与出处</th>
@@ -1333,7 +1336,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>GNN 交叉错配与 <code>Stone Soup</code> JPDA</strong>：本仓库 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/tracking_crossing_dropout_demo.py"><code>tracking_crossing_dropout_demo.py</code></a> 构造了两轨 $40^\circ$ 交叉的确定性反例：两种一对一分配角残差平方和均为 $2\ \mathrm{deg}^2$，集合 OSPA 为 $0$，硬关联身份却全错（角误差升至 $1.68^\circ$，真值关联为 $0.32^\circ$）。审读 <a href="https://github.com/dstl/Stone-Soup/blob/8d1edeb07ef8505ed065cbef435cfb5e517d9bdc/docs/tutorials/08_JPDATutorial.py">Stone Soup</a>（MIT，理论源 <a href="https://doi.org/10.1109/JOE.1983.1145560">Fortmann 等, 1983</a>）可知：<code>PDAHypothesiser</code> 默认 $p_d=0.85, p_g=0.95$，漏检权重起点为 $1 - p_d p_g$；杂波密度须采用每弧度或每度单位。实跑提取的 <code>JPDA.isvalid</code> 在两轨三观测 16 组合中准确剔除 3 个重复占用观测的非法事件、保留 13 个合法事件；实际门控发生在假设器而非枚举循环注释处。</li>
 <li><strong><code>Stone Soup</code> GM-PHD 缩减权重均摊与截断反例</strong>：<a href="https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf">Vo &amp; Ma (2006)</a> 的 PHD 强度积分等于期望目标数（可大于 $1$）。提取运行固定 <code>GaussianMixtureReducer</code> 发现与直觉不同的实现契约：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（缩减操作与输入权重 / 实际输出权重）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">缩减操作与输入权重</th>
@@ -1375,7 +1378,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>生命周期整数时钟与 OSPA / GOSPA</strong>：本仓库 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/core/lifecycle.py"><code>lifecycle.py</code></a> 与 <a href="../09_source-tracking.html#e09-19">E09-19</a> 采用 $1/32000\ \mathrm{s}$ 整数时钟严格分离“数据可用时刻龄期”与“状态龄期”（连续 3 有效帧确认、超 $200\ \mathrm{ms}$ 注销且旧 ID 不复用）。在集合距离上，<a href="https://arxiv.org/pdf/1601.05585v7">GOSPA (Rahmathullah 等, 2017)</a> 在 $\alpha=2$ 时可分解为定位、漏检与虚警三项：对真值 $\{32^\circ\}$、估计 $\{30^\circ, 70^\circ\}$、截断 $10^\circ$、阶数 $1$，GOSPA 为 $2 + 5 = 7^\circ$，OSPA 为 $6^\circ$。Stone Soup <code>GOSPAMetric</code> 默认欧氏距离（方位角须传环绕距离）、<code>localisation/missed/false</code> 保留开根前值且 <code>switching_penalty</code> 默认为 <code>0</code>。近期神经追踪候选 <a href="https://doi.org/10.1109/OJSP.2023.3340057">Neural-SRP (IEEE OJSP 2024)</a> 与滑窗排列不变训练 <a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2023/pdfs/0000251.pdf">sPIT (EUSIPCO 2023)</a> 均保留为 <code>[原理与文献索引]</code>。</li>
 <li><strong>LOCATA 官方工具包静态核查</strong>：<a href="https://arxiv.org/pdf/1909.01008">LOCATA 论文</a> 配套的 I/O 与评测仓库已按逐文件许可取得纯文本选集，未执行 MATLAB 或官方录音评分：</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:48em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（固定原来源 / 实际选集）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:48em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">固定原来源</th>
@@ -1397,7 +1400,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>逐行静态审读揭示六处对接时必须注意的代码行为差异：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（原源码入口 / 固定语句与需核对的工程契约）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">原源码入口</th>
@@ -1433,7 +1436,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-u-b28005a110" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-03df0aa16c" class="anchor-alias" aria-hidden="true"></span><span id="sec-64" class="anchor-alias" aria-hidden="true"></span><span id="sec-65" class="anchor-alias" aria-hidden="true"></span><span id="64-跨章确定性核对工程验收设计与固定版本上游缺陷总表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-4">6.4 跨章确定性核对、工程验收设计与固定版本上游缺陷总表</h3>
 <p><code>[已实跑核验]</code> 本书提供四道纯 NumPy 跨章确定性核对题，运行 <code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.spatial_model_exercises</code> 即可一键复算，将常见源码约定坑直接落成可纸笔核验的基准：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（稳定 ID 与章节 / 核验的模型条件）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">稳定 ID 与章节</th>
@@ -1470,7 +1473,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>独立搭建空间处理与追踪验证台时，可按以下五组单变量对照实验逐步推进，每次仅改变一项因素并同步保存随机种子、源码版本与失败计数：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（验证实验组 / 固定输入建议）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">验证实验组</th>
@@ -1513,7 +1516,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>以下集中归档本篇在固定版本上游源码中核实的五项核心缺陷，便于工程选型与隔离打补丁时快速检索。本手册均保留上游原源码未做修改，且不据此否定原始论文算法本身：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 24（缺陷编号 / 固定源码位置与现象）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">缺陷编号</th>
@@ -1563,5 +1566,213 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["beamformer-upstream-audit","beamformer-upstream-audit"],["coarray","coarray"],["dp-rtf-espsr","dp-rtf-espsr"],["imaging-contract-audit","imaging-contract-audit"],["mcra-postfilter","mcra-postfilter"],["part-1-binaural","part-1-binaural"],["part-2-signal-model","part-2-signal-model"],["part-3-geometry","part-3-geometry"],["part-4-doa","part-4-doa"],["part-5-beamforming","part-5-beamforming"],["part-6-tracking","part-6-tracking"],["per-channel-mask-evidence","per-channel-mask-evidence"],["pyfar-deconvolution","pyfar-deconvolution"],["said-semantic-imaging","said-semantic-imaging"],["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-2-4","sec-2-4"],["sec-2-5","sec-2-5"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-3-4","sec-3-4"],["sec-39-10","sec-39-10"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-7","sec-4-7"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-5-4","sec-5-4"],["sec-5-5","sec-5-5"],["sec-5-6","sec-5-6"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-6-3","sec-6-3"],["sec-6-4","sec-6-4"],["sec-u-26d5cf6d28","sec-u-50a2811871"],["sec-u-29a552e820","sec-u-b411c00a20"],["sec-u-3799f712f4","sec-u-16be830272"],["sec-u-44f8932823","sec-u-69aa2f0013"],["sec-u-56e8c51a84","sec-u-c42ff52d0d"],["sec-u-71f5ec061c","sec-u-0104eee89b"],["sec-u-9288900a91","sec-u-01f5d66786"],["sec-u-a16f6b51b4","sec-u-b6117e0735"],["sec-u-da2f30d0d8","sec-u-972b26d677"],["spatial-wearable-arrays","spatial-wearable-arrays"],["speed-of-sound","speed-of-sound"],["tracking-contract-audit","tracking-contract-audit"],["tracking-model-lifecycle-sphere","tracking-model-lifecycle-sphere"],["tracking-upstream-audit","tracking-upstream-audit"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

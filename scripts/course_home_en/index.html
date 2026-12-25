@@ -10,15 +10,16 @@
       <a href="#main-content">Overview</a>
       <a href="../dist/microphone-array-tutorial-en.pdf">PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
-      <a class="course-lang" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+      <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/index.html" data-lang-peer="../site/index.html" lang="zh-CN" hreflang="zh-CN">中文</a>
     </nav>
   </header>
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
       <p class="course-kicker">Open Technical Monograph · 15-Min Quick-Start × 4-Gate Math Ladder × Pure NumPy</p>
-      <h1 id="course-title">Microphone Array<br><span>Signal Processing</span></h1>
-      <p class="course-deck">A single microphone collapses target speech, side talkers, room reflections, and loudspeaker echo onto one waveform; synchronized microphones unlock the <strong>spatial dimension</strong>. Start zero-prereq with the <strong>15-Minute Quick-Start</strong> (<code>00a_quickstart.md</code>) and browser lab, climb the <strong>Four-Gate Math Ladder (Gates 1A→1B→2 in Ch 0; Gate 3 in Appendix C)</strong>, and bridge from six core algorithms to shipping hardware.</p>
+      <h1 id="course-title" tabindex="-1">Microphone Array<br><span>Signal Processing</span></h1>
+      <p class="course-online-note">Quick-Start, chapter, and Lab links need internet access. For offline text and audio, extract the <a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">website ZIP</a> and open <code>site_en/index.html</code>.</p>
+      <p class="course-deck">The same sound reaches microphones in an array at slightly different times. This tutorial starts with that difference and shows how to find a sound and pick it out from other voices. Listen to a four-mic example in the browser, then run a two-mic experiment in the <strong>15-Minute Quick-Start</strong>. Later chapters cover six processing tasks, hardware selection, and acceptance tests.</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15-Min Quick-Start <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">Ch 0 · 4-Gate Math Ladder</a>
@@ -28,20 +29,22 @@
       <div class="course-stats" aria-label="Monograph scope">
         <div><strong>16 Ch + App A/B/C</strong><span>15-Min Quick-Start &amp; zero-jump proofs</span></div>
         <div><strong>360 Exercises</strong><span>Exact hand anchors + pure NumPy</span></div>
-        <div><strong>283 WAV Clips</strong><span>Real room &amp; controlled benchmarks</span></div>
+        <div><strong>283 WAV Clips</strong><span>Chapter recordings &amp; controlled simulations</span></div>
         <div><strong>126 Figures</strong><span>Incl. 39 visual math proofs (Figs 88–126)</span></div>
       </div>
-      <p class="course-note">16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures · 129 cataloged open-source references (plus 15-Minute Quick-Start)</p>
+      <p class="course-note">16 chapters · 3 appendices · 360 runnable exercises · 126 numbered figures · 129 indexed upstream Git sources (plus 15-Minute Quick-Start)</p>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
       <div class="course-demo-heading">
-        <span>Three-Stage Spatial Processing Mechanism</span>
-        <span>TDOA Δτ → Space–Frequency Weights → 0 dB Target + Null</span>
+        <span>How an Array Steers</span>
+        <span>Arrival Delays → Channel Weights → Directional Response</span>
       </div>
+      <p class="course-plot-caption">The delays and beam patterns are schematic. If the diagram extends past its frame, scroll sideways to see how the wavefront, alignment, and beam response fit together.</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="Array steering diagram">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
-        <title id="course-plot-title">Four-microphone localization, delay alignment, and MVDR spatial nulling diagram</title>
-        <desc id="course-plot-desc">Top-left shows wavefronts from target speaker A (−35 degrees) and interferer B (+30 degrees) reaching microphones M1 through M4; bottom-left compares staggered raw channels against phase-aligned weighted output; right shows the polar beampattern maintaining 0 dB gain toward A while carving a deep null toward B.</desc>
+        <title id="course-plot-title">Delay alignment and beam response of a four-microphone array</title>
+        <desc id="course-plot-desc">Follow the wavefronts from A and B to the four microphones, then compare the arrival times with the aligned output. The panel on the right illustrates the array response for the selected mode.</desc>
         <defs>
           <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -56,7 +59,7 @@
           <text x="218" y="34.5" fill="#8A8275">──▶</text>
           <text x="254" y="34.5" fill="#237263">02 · Phase Alignment &amp; Weights wᴴ(f)X(f)</text>
           <text x="536" y="34.5" fill="#8A8275">──▶</text>
-          <text x="572" y="34.5" fill="#B84A2E">03 · 0 dB Mainlobe + Spatial Null</text>
+          <text x="572" y="34.5" fill="#B84A2E">03 · Directional Response</text>
         </g>
 
         <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
@@ -104,13 +107,13 @@
         <g class="course-emitter-a" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
           <circle cx="104" cy="108" r="16.5" fill="#1F5A92" stroke="#FAF8F3" stroke-width="2.5"/>
           <text x="104" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">A</text>
-          <text x="26" y="144" font-size="11.8" font-weight="700" fill="#1F5A92">Target −35°</text>
+          <text x="26" y="144" font-size="11.8" font-weight="700" fill="#1F5A92">Source A (−35°)</text>
           <text x="26" y="160" font-size="10.8" fill="#635E56">M1 first → M4 last</text>
         </g>
         <g class="course-emitter-b" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
           <circle cx="402" cy="108" r="16.5" fill="#B84A2E" stroke="#FAF8F3" stroke-width="2.5"/>
           <text x="402" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">B</text>
-          <text x="382" y="144" font-size="11.8" font-weight="700" fill="#B84A2E">Interferer +30°</text>
+          <text x="382" y="144" font-size="11.8" font-weight="700" fill="#B84A2E">Source B (+30°)</text>
           <text x="382" y="160" font-size="10.8" fill="#635E56">M4 first → M1 last</text>
         </g>
 
@@ -150,16 +153,20 @@
         <g class="course-out-a" fill="none">
           <path d="M302 345h26l9-28 12 56 12-52 10 24h115" stroke="#237263" stroke-width="2.6" stroke-linejoin="round"/>
           <path class="course-out-b-residual" d="M412 345h16l4-3 5 6 5-6 4 3h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path class="course-out-b-leak" display="none" d="M412 345h16l4-9 5 17 5-17 4 9h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
         </g>
         <g class="course-out-b" fill="none">
           <path d="M302 345h96l8-24 10 48 10-48 8 24h52" stroke="#B84A2E" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M302 345h26l9-9 12 18 12-17 10 8h20" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
         </g>
-        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.8" font-weight="700">A Preserved (0 dB) · B Cancelled</text>
-        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.8" font-weight="700">Steered to +30°: B Coherently Summed</text>
+        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.8" font-weight="700">A Preserved (0 dB) · B Suppressed</text>
+        <text class="course-out-caption-left" display="none" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.8" font-weight="700">A Preserved (0 dB) · B Remains</text>
+        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.8" font-weight="700">B Preserved (0 dB) · A Remains</text>
 
         <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
         <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" font-weight="700">Polar Beampattern |B(θ)| (dB)</text>
-        <text x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
+        <text class="course-weights-mvdr" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
+        <text class="course-weights-dsb" display="none" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_DSB = a(θ₀) / 4</text>
 
         <g fill="none" stroke="#DAD4C8" stroke-width="1.15">
           <path d="M546 288a138 138 0 0 1 276 0"/>
@@ -195,24 +202,25 @@
           <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
           <text x="552" y="350" fill="#1F5A92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11.3" font-weight="700">● Delay-and-Sum (DSB): Equal weights on A</text>
           <text x="552" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11.1">Max White Noise Gain (WNG = 4 = 6.02 dB)</text>
-          <text x="552" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.7">Limit: Wide mainlobe leaks +30° sidelobe</text>
+          <text x="552" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.7">Some response remains toward B at +30°</text>
         </g>
         <g class="course-polar-markers-right">
           <circle cx="753" cy="168" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
           <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="552" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11.3" font-weight="700">● Re-steered to +30°: Order flips M4→M1</text>
+          <text x="552" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11.3" font-weight="700">● Delay-and-Sum toward B (+30°)</text>
           <text x="552" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11.1">Delaying earliest M4 by 6 samples aligns B</text>
-          <text x="552" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.7">Source A at −35° now cancels out of phase</text>
+          <text x="552" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.7">Attenuation at −35° depends on frequency</text>
         </g>
       </svg>
+      </div>
       <figcaption>
         <div class="course-switch" role="group" aria-label="Switch array mode to inspect arrival delays and beampattern" hidden>
-          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR Lock A + Null B</button>
-          <button type="button" data-course-source="left" aria-pressed="false">DSB · Target A (−35°)</button>
-          <button type="button" data-course-source="right" aria-pressed="false">Steer · Source B (+30°)</button>
+          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR · A (−35°)</button>
+          <button type="button" data-course-source="left" aria-pressed="false">Delay-and-Sum · A (−35°)</button>
+          <button type="button" data-course-source="right" aria-pressed="false">Delay-and-Sum · B (+30°)</button>
           <button type="button" data-course-replay aria-label="Replay wavefront propagation animation">Replay Pulse</button>
         </div>
-        <p class="course-arrival" aria-live="polite">Active mode: MVDR locks onto −35° target A (0 dB distortionless) while carving a deep spatial null toward +30° interferer B.</p>
+        <p class="course-arrival" aria-live="polite">In this example, MVDR preserves the amplitude and phase of A at −35° and reduces the response toward B at +30°.</p>
       </figcaption>
     </figure>
   </section>
@@ -237,19 +245,19 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · Chapter 6</span><strong>Playback Loopback Ref</strong></div>
         <h3>Acoustic Echo Cancellation (AEC · Dual-Track)</h3>
-        <p>Cancel strong loudspeaker-to-microphone coupling during full-duplex calls. Structured into Core Backbone and [★★ Advanced] tracks across NLMS, PBFDAF, APA, FDKF, double-talk freeze, and nonlinearity limits.</p>
+        <p>Use a synchronized playback reference to estimate and reduce the echo reaching the microphones during a full-duplex call. Structured into Core Backbone and [★★ Advanced] tracks across NLMS, PBFDAF, APA, FDKF, double-talk freeze, and nonlinearity limits.</p>
         <a href="06_aec.html">Read Chapter 6 →</a>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>04 · Chapter 7</span><strong>Delayed Linear Prediction</strong></div>
         <h3>WPE Blind Dereverberation</h3>
-        <p>Without a clean reference, skip a prediction guard interval Δ to preserve the direct path and early reflections while predicting and subtracting late reverberation tails across channels.</p>
+        <p>Use earlier frames from several microphones to predict and subtract late reverberation. The guard interval Δ leaves nearby frames out of the prediction to help preserve direct sound and early reflections. An interval that is too short can also attenuate periodic sounds such as vowels.</p>
         <a href="07_wpe-dereverberation.html">Read Chapter 7 →</a>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>05 · Chapter 8</span><strong>Unmixed Speaker Tracks</strong></div>
         <h3>Multichannel Speech Separation</h3>
-        <p>Unmix overlapping talkers in cocktail-party scenarios via Independent Vector Analysis (IVA / ILRMA), diarization-guided GSS, Permutation Invariant Training (PIT), and streaming CSS stitching.</p>
+        <p>Separate overlapping speech into several streams. Compare independent vector analysis (IVA), independent low-rank matrix analysis (ILRMA), and guided source separation (GSS). See how permutation invariant training (PIT) matches reference speakers and how continuous speech separation (CSS) aligns and joins outputs across blocks.</p>
         <a href="08_speech-separation.html">Read Chapter 8 →</a>
       </article>
       <article class="course-task-card">
@@ -272,6 +280,7 @@
     <p class="course-kicker">Real Room Recordings × Interactive Browser Lab</p>
     <h2 id="course-cases-title">Inspect 15-Mic Room Localization, Then Steer a Beam Live</h2>
     <p class="course-section-intro">Two loudspeakers A and B play competing speech inside a real reverberant room from the public LOCATA benchmark (15-mic DICIT array). Inspect the SRP-PHAT spatial spectrum below, A/B-test the enhanced waveforms, or launch the zero-install 4-mic browser lab.</p>
+    <p class="course-case-scroll-hint">The same recording illustrates localization and beamforming. On narrow screens, scroll the diagrams sideways to read the labels.</p>
     <div class="course-case-grid">
       <article class="course-case">
         <p class="course-case-tag">Chapter 4 Real-Room Check · DOA Localization</p>
@@ -282,6 +291,7 @@
             <button type="button" data-course-scan="a" aria-pressed="true">Locate Speaker A</button>
             <button type="button" data-course-scan="b" aria-pressed="false">Locate Speaker B</button>
           </div>
+          <div class="course-case-scroll" tabindex="0" role="region" aria-label="Source direction and spatial spectrum">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-doa-title course-doa-desc">
             <title id="course-doa-title">Localizing two loudspeakers in the same room</title>
             <desc id="course-doa-desc">Top-down room view. Speaker A sits to the front-right, Speaker B closer to broadside. Dots show optical motion-capture ground truth; the blue ray points to the SRP-PHAT estimate.</desc>
@@ -327,6 +337,7 @@
             <text class="case-quiet-label" x="238" y="113">0°</text>
             <text class="case-quiet-label" x="428" y="113">90°</text>
           </svg>
+          </div>
           <figcaption>Dots mark optical ground truth; the arrow marks the SRP-PHAT acoustic estimate. Each curve is normalized to highlight its peak azimuth.
             <strong class="course-scan-result" role="status">A · Est. 35°, Optical Truth 34.4°</strong>
           </figcaption>
@@ -339,6 +350,7 @@
         <h3>Steered Toward A, How Is Nearby B (Only 16° Away) Suppressed?</h3>
         <p>Delay-and-Sum aligns target A across all 15 mics with equal weights. The offline processor estimates fixed MVDR weights from 41 B-only frames. A second beam blocks A in the model and monitors power in B’s direction. The postfilter smooths power using the previous and next frames.</p>
         <figure class="course-case-diagram">
+          <div class="course-case-scroll" tabindex="0" role="region" aria-label="Beam direction and signal timing">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-beam-title course-beam-desc">
             <title id="course-beam-title">Steering toward A while suppressing adjacent B</title>
             <desc id="course-beam-desc">Same room geometry. Solid blue arrow points to target A; dashed terracotta line marks interferer B. After aligning A across channels 1, 7, and 14, B remains staggered and is further suppressed by MVDR plus postfiltering.</desc>
@@ -366,6 +378,7 @@
             <g class="case-side-dot"><circle cx="418" cy="50" r="6"/><circle cx="363" cy="71" r="6"/><circle cx="322" cy="92" r="6"/></g>
             <text class="case-quiet-label" x="47" y="117">Channels 1, 7, 14 · time →</text>
           </svg>
+          </div>
           <figcaption>Arrow locks onto A; inset illustrates channels 1, 7, and 14 after delay compensation. <strong>MVDR + postfilter suppresses B-dominated time–frequency bins.</strong></figcaption>
         </figure>
         <p>The beams use travel times calculated from the optically measured loudspeaker positions. The B-only segment from 3.48 to 3.94 s supplies the interference covariance. Listen to the separate test segments below for changes in A and B.</p>
@@ -375,7 +388,8 @@
 
     <section class="course-case-audio" aria-labelledby="course-real-audio-title">
       <h3 id="course-real-audio-title">Synchronized A/B Listening on the 15-Mic Room Recording</h3>
-      <p>All three tracks share an identical timeline and export gain. Click “Jump to Interferer B” (4.08–4.68 s) to hear interference suppression, “Jump to Target A” (2.65–3.10 s) to listen for changes in target clarity and coloration, and “Jump to Overlap” (4.90–5.70 s).</p>
+      <p class="course-online-note">This single-file edition includes the steering diagram and controls. The room recordings and level plot below require an internet connection.</p>
+      <p>Turn the volume down first. Each jump pauses all three players and moves them to the same time. Press Play on each player in turn to compare how clear A sounds (2.65–3.10 s), how much of B remains (4.08–4.68 s), or how the two voices sound together (4.90–5.70 s). The tracks use the same timeline and export gain.</p>
       <div class="course-audio-jumps" role="group" aria-label="Synchronize all three audio players to the same timestamp" hidden>
         <button type="button" data-course-seek="2.65">Jump to Target A (2.65s)</button>
         <button type="button" data-course-seek="4.08">Jump to Interferer B (4.08s)</button>
@@ -403,8 +417,8 @@
     <aside class="course-lab-banner" aria-labelledby="course-lab-title">
       <div>
         <p class="course-kicker">Zero-Install Browser Lab · Bilingual EN / 中文</p>
-        <h3 id="course-lab-title">First Hands-On Experiment: Why Does a 250 Hz Bass Interferer Break Spatial Nulling?</h3>
-        <p>No setup and no microphone permission needed. Switch live between “Single Mic M1 / Steer Left A / Steer Right B”, then flip interferer B to a 250 Hz low tone—hear and verify why the exact same sample delays suppress high-frequency B below <b>&lt;0.01%</b> yet leave <b>82.1%</b> residual power at long wavelengths.</p>
+        <h3 id="course-lab-title">What Changes When the Interferer Drops to 250 Hz?</h3>
+        <p>In the four-mic simulation, steer left to A and press Play. Change B on the right to a 250 Hz tone and listen again. Relative to the single mic, the 3 and 5 kHz taps retain <b>&lt;0.01%</b> of their energy, while the 250 Hz tone retains <b>82.1%</b>.</p>
       </div>
       <a class="course-cta" href="../assets/readme/lab/array-lab.html?lang=en">Open 4-Mic Browser Lab <span aria-hidden="true">→</span></a>
     </aside>
@@ -413,7 +427,13 @@
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
     <p class="course-kicker">Structured Curriculum Roadmap</p>
     <h2 id="course-path-title">Choose Your Reading Route</h2>
-    <p class="course-section-intro">Newcomers can warm up in 15 minutes with the Quick-Start (<code>00a_quickstart.md</code>) and browser lab before picking Beginner, Research, or Hardware tracks. All 126 figures include 39 visual concept &amp; hard-math proofs (Figs 88–126) paired with pure NumPy code and exact hand anchors.</p>
+    <nav aria-label="Reading routes by background">
+      <ul class="course-routes">
+        <li><strong>New to microphone arrays</strong><p><a href="00a_quickstart.html">Listen in the browser and run the two-mic experiment</a>. Then read <a href="00_math-foundations.html#sec-0-1">Gate 1A</a> and <a href="01_problem-definition.html">Chapter 1</a> to see how arrival times reveal direction.</p></li>
+        <li><strong>Studying or implementing algorithms</strong><p>Check the <a href="02_basics-signal-model.html">signal conventions in Chapter 2</a>, then start with <a href="04_doa-estimation.html">localization</a> or <a href="05_beamforming.html">beamforming</a>. Use <a href="18_appendix-advanced-math.html">Appendix C</a> for the math you need.</p></li>
+        <li><strong>Building an audio device</strong><p>Plan playback references, clocks, and latency with <a href="10_engineering-practice.html">Chapter 10</a>. Use <a href="11_selection-guide.html">Chapter 11</a> to write acceptance criteria and <a href="17_appendix-guide.html#sec-17-4">Appendix B</a> to diagnose problems.</p></li>
+      </ul>
+    </nav>
     <ol class="course-stops">
       <li>
         <span>Stage I · Quick-Start + Chapters 0–3</span>

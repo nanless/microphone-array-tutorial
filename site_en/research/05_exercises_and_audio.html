@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter Code Exercises & Audio Suites · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter Code Exercises & Audio Suites</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/research/05_exercises_and_audio.html" data-lang-peer="../../site/research/05_exercises_and_audio.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter Code Exercises & Audio Suites</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/research/05_exercises_and_audio.html" data-lang-peer="../../site/research/05_exercises_and_audio.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="index.html">Upstream Source Manuals</a></div>
 <div class="chap"><a href="01_spatial_and_tracking.html">Spatial Processing & Tracking Sources</a></div>
@@ -493,7 +496,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-fc7cc7d394" class="anchor-alias" aria-hidden="true"></span><span id="2-全书-360-道代码练习e00-01e17-13与-32-套音频清单总索引" class="anchor-alias" aria-hidden="true"></span><span id="2-master-index-of-all-360-code-exercises-e00-01e17-13-and-32-audio-manifests" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-95768984e3">2. Master Index of All 360 Code Exercises (E00-01–E17-13) and 32 Audio Manifests</h2>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="1-running-exercises-by-chapter" class="anchor-alias" aria-hidden="true"></span><span id="1-按章节运行" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-08633b42fc" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0aec54b817" class="anchor-alias" aria-hidden="true"></span><span id="21-练习入口总表按教科书章节顺序" class="anchor-alias" aria-hidden="true"></span><span id="21-exercise-entrypoint-index-strict-textbook-chapter-order" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 Exercise Entrypoint Index (Strict Textbook Chapter Order)</h3>
 <p>All 360 code exercises are distributed across 18 chapter scripts and 9 shared cross-chapter/topic modules (with stable IDs separate from Appendix B's Capstone Problems 1–17):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Textbook Chapter / Exercise IDs (Count))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Textbook Chapter</th>
@@ -519,7 +522,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td>Chapter 2: Acoustic Propagation &amp; Signal Models</td>
 <td><code>E02-01</code>–<code>E02-20</code> (20) + <code>R01</code></td>
 <td>Cross-chapter spatial (01–08); <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch02/chapter02_experiments.py"><code>chapter02_experiments.py</code></a> (09–20)</td>
-<td><a href="#5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-27-45-92">§5</a></td>
+<td><a href="#chapter-02-exercises">§5</a></td>
 </tr>
 <tr>
 <td>Chapter 3: Microphone Array Geometry</td>
@@ -609,7 +612,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <td>Appendix B: Room Sim, Aggregation &amp; Capstone</td>
 <td><code>E17-01</code>–<code>E17-13</code> (13) + Capstone 1–17</td>
 <td>Cross-chapter engineering (01); <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/interpolation_exercise.py"><code>interpolation_exercise.py</code></a> (02); <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/appendix_b_experiments.py"><code>appendix_b_experiments.py</code></a> (03–13)</td>
-<td><a href="#20-appendix-b-room-simulation-channel-aggregation-and-capstone-e17-01e17-13-and-capstone-117-figs-30-36-61-roomresults">§20</a></td>
+<td><a href="#appendix-b-exercises">§20</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -617,7 +620,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Shared cross-chapter entrypoints: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_precision_exercises.py"><code>spatial_precision_exercises.py</code></a> (<code>E02-07</code>, <code>E04-10</code>, <code>E05-03</code>), <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/spatial_model_exercises.py"><code>spatial_model_exercises.py</code></a> (<code>E02-08</code>, <code>E04-11</code>, <code>E05-04</code>, <code>E16-05</code>), <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_enhancement.py"><code>exercises_enhancement.py</code></a>, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/enhancement_step_exercises.py"><code>enhancement_step_exercises.py</code></a> (<code>E06-11</code>, <code>E07-06</code>, <code>E08-07</code>, <code>E08-08</code>), <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/enhancement_structure_exercises.py"><code>enhancement_structure_exercises.py</code></a> (<code>E07-07</code>, <code>E08-09</code>, <code>E09-09</code>), <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/tracking_time_exercises.py"><code>tracking_time_exercises.py</code></a> (<code>E09-07</code>, <code>E09-08</code>, <code>E10-15</code>, <code>E11-08</code>), <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/exercises_engineering.py"><code>exercises_engineering.py</code></a>, and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/engineering_boundary_exercises.py"><code>engineering_boundary_exercises.py</code></a> (<code>E10-16</code>, <code>E10-17</code>, <code>E11-09</code>). For the script index covering all 126 numbered figures, see <a href="04_source_reproduction.html">Source Reproduction §3</a>.</p>
 </blockquote>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="22-32-套音频清单与-283-段-wav-总索引" class="anchor-alias" aria-hidden="true"></span><span id="22-master-index-of-32-audio-manifests-and-283-wav-files" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-2">2.2 Master Index of 32 Audio Manifests and 283 WAV Files</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Manifest Group / Manifests)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Manifest Group</th>
@@ -674,7 +677,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="math-foundations-exercises"></a></p>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="63-chapter-0-sixteen-mathematical-signal-analysis-foundation-exercises" class="anchor-alias" aria-hidden="true"></span><span id="63-第0章十六道数学基础与信号分析预备练习" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-43f56440a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cc5e2a8bd7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c0203a81b6" class="anchor-alias" aria-hidden="true"></span><span id="3-第-0-章数学与信号分析预备e00-01e00-16图-84878889116123" class="anchor-alias" aria-hidden="true"></span><span id="3-chapter-0-mathematical-and-signal-analysis-foundations-e00-01e00-16-figs-8487-8889-116123" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-ac276c9ece">3. Chapter 0: Mathematical and Signal Analysis Foundations (E00-01–E00-16, Figs 84–87, 88–89, 116–123)</h2>
 <p><a href="../00_math-foundations.html">Chapter 0</a> consolidates the geometry, complex phasors, time–frequency transforms, subspace linear algebra, complex constrained optimization, statistical estimation, and acoustic special functions used throughout the book into 16 pure-NumPy exercises (no WAVs, no external dependencies), backed by numerical figures <code>Fig 84</code>–<code>Fig 87</code> (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_math_figures.py"><code>make_math_figures.py</code></a>) and conceptual diagrams <code>Fig 88</code>–<code>Fig 89</code>, <code>Fig 116</code>–<code>Fig 123</code> (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/scripts/make_concept_figures.py"><code>make_concept_figures.py</code></a>; <code>Figs 89, 117, 119, 121–122</code> appear in <a href="../18_appendix-advanced-math.html">Appendix C</a>).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Exercise ID / Core Function (chapter00_math.py))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise ID</th>
@@ -769,7 +772,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python scripts/make_math_figures.py
 </code></pre>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7fb34d4d6a" class="anchor-alias" aria-hidden="true"></span><span id="4-第-1-章问题定义与双耳线索e01-01e01-11图-19091" class="anchor-alias" aria-hidden="true"></span><span id="4-chapter-1-problem-definition-and-binaural-cues-e01-01e01-11-figs-1-9091" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-547bbfb378">4. Chapter 1: Problem Definition and Binaural Cues (E01-01–E01-11, Figs 1, 90–91)</h2>
-<p><a href="../01_problem-definition.html">Chapter 1</a> provides 11 exercises and 3 audio groups (14 WAVs): <code>E01-01</code> correlated noise and array averaging gain, <code>E01-02</code> amplitude vs. power scaling, <code>E01-03</code> unequal-variance optimal weighting, <code>E01-04</code> finite-record signal–noise cross-term, <code>E01-05</code> one-sample alignment mismatch (audio in §5.2), <code>E01-06</code> rigid-sphere Woodworth ITD, <code>E01-07</code> second-order mixture decomposition, <code>E01-08</code> binaural ITD/ILD cues, <code>E01-09</code> fixed-response white-noise gain (WNG), <code>E01-10</code> direction-dependent spectral weighting, and <code>E01-11</code> MEMS dBA SNR pitfalls and differential low-frequency self-noise budget. Accompanied by <code>Fig 1</code> and conceptual diagrams <code>Fig 90</code>–<code>Fig 91</code>.</p>
+<p><a href="../01_problem-definition.html">Chapter 1</a> provides 11 exercises and 3 audio groups (14 WAVs): <code>E01-01</code> correlated noise and array averaging gain, <code>E01-02</code> amplitude vs. power scaling, <code>E01-03</code> unequal-variance optimal weighting, <code>E01-04</code> finite-record signal–noise cross-term, <code>E01-05</code> one-sample alignment mismatch (audio in <a href="#fractional-delay-audio">this manual, §5.2</a>), <code>E01-06</code> rigid-sphere Woodworth ITD, <code>E01-07</code> second-order mixture decomposition, <code>E01-08</code> binaural ITD/ILD cues, <code>E01-09</code> fixed-response white-noise gain (WNG), <code>E01-10</code> direction-dependent spectral weighting, and <code>E01-11</code> MEMS dBA SNR pitfalls and differential low-frequency self-noise budget. Accompanied by <code>Fig 1</code> and conceptual diagrams <code>Fig 90</code>–<code>Fig 91</code>.</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="3-delay-alignment-and-equal-weight-averaging" class="anchor-alias" aria-hidden="true"></span><span id="3-对齐与平均" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3e8ae63f39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-560a2e89d2" class="anchor-alias" aria-hidden="true"></span><span id="41-延迟对齐与等权平均主清单-5-wav关联-e01-01e01-05e04-01" class="anchor-alias" aria-hidden="true"></span><span id="41-delay-alignment-and-equal-weight-averaging-main-manifest-5-wavs-e01-01-e01-05-e04-01" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 Delay Alignment and Equal-Weight Averaging (Main Manifest 5 WAVs; E01-01, E01-05, E04-01)</h3>
 <p>Two channels receive the same amplitude-modulated harmonic tone with channel 1 delayed by 3 samples ($187.5\,\mu\mathrm{s}$) relative to channel 2 plus independent noise ($\sigma = 0.07$). Delaying channel 2 by 3 samples before averaging restores the coherent target; scoring excludes the 3-sample startup transient.</p>
 <ul>
@@ -781,7 +784,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="35-binaural-interaural-time-difference-itd-level-difference-ild-and-tradingconflicting-cues" class="anchor-alias" aria-hidden="true"></span><span id="35-双耳时间差声级差与相反线索" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b1ae7435b8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d8a4b181fd" class="anchor-alias" aria-hidden="true"></span><span id="42-双耳-itdild-与相反线索独立清单-5-wav关联-e01-08" class="anchor-alias" aria-hidden="true"></span><span id="42-binaural-itd-ild-and-conflicting-cues-dedicated-manifest-5-wavs-e01-08" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 Binaural ITD, ILD, and Conflicting Cues (Dedicated Manifest 5 WAVs; E01-08)</h3>
 <p>Five 16 kHz stereo four-tone clips (500/800/1300/2400 Hz, left channel first, common gain 1) combine an 8-sample left delay ($+500\,\mu\mathrm{s}$) and <code>0.5</code> amplitude scaling ($\pm 6.02\,\mathrm{dB}$) to isolate single, reinforcing, and conflicting cues; listen on headphones preserving left/right separation. Full cross-correlation curves and PCM metrics live in <a href="../../site/binaural_audio/MANIFEST.json"><code>binaural_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (File / Left Delay)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">File</th>
@@ -832,7 +835,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="49-direction-dependent-spectra-how-identical-filters-yield-different-broadband-level-differences" class="anchor-alias" aria-hidden="true"></span><span id="49-方向相关频谱同一响应怎样产生不同的全带声级差" class="anchor-alias" aria-hidden="true"></span><span id="491-fix-the-bilateral-filters-first-then-tilt-the-source-spectrum" class="anchor-alias" aria-hidden="true"></span><span id="491-先固定响应再改变源谱" class="anchor-alias" aria-hidden="true"></span><span id="492-per-frequency-complex-ratio-vs-source-weighted-broadband-power" class="anchor-alias" aria-hidden="true"></span><span id="492-逐频复比与全带功率使用不同权重" class="anchor-alias" aria-hidden="true"></span><span id="493-recomputing-from-readback-pcm-integers-rather-than-analytic-powers" class="anchor-alias" aria-hidden="true"></span><span id="493-从实际整数复算而不是用解析功率替代" class="anchor-alias" aria-hidden="true"></span><span id="494-boundaries-entry-points-and-read-only-replay" class="anchor-alias" aria-hidden="true"></span><span id="494-边界代码入口与只读回放" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-49-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-96c52ca660" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f391ad95fb" class="anchor-alias" aria-hidden="true"></span><span id="43-方向相关频谱与源谱加权独立清单-4-wav关联-e01-10" class="anchor-alias" aria-hidden="true"></span><span id="43-direction-dependent-spectral-shaping-and-source-spectrum-weighting-dedicated-manifest-4-wavs-e01-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-3">4.3 Direction-Dependent Spectral Shaping and Source-Spectrum Weighting (Dedicated Manifest 4 WAVs; E01-10)</h3>
 <p>Two synthetic short FIRs $h_L=[1,0.5]$ and $h_R=[1,-0.5]$ produce per-frequency ILDs of $-8.24\,\mathrm{dB}$ at 1 kHz and $+8.24\,\mathrm{dB}$ at 7 kHz (both with IPD $+27.0^\circ$).</p>
 <p>Driven by an equal-amplitude 1/7 kHz source, the wideband ILD is <code>0.00 dB</code>; switching to a low-frequency-tilted source <code>(0.12, 0.04)</code> shifts wideband PCM ILD to <strong><code>−5.90 dB</code></strong> (left mean square <code>0.0159</code> vs. right <code>0.00409</code>). Per-bin complex ratios cancel the source spectrum, whereas wideband ILD depends strongly on spectral weighting; see <a href="../../site/spectral_audio/MANIFEST.json"><code>spectral_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Condition / Mono Source)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Condition</th>
@@ -857,16 +860,17 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch01.examples.generate_binaural_cues --check
 .venv/bin/python -m codes.chapters.ch01.examples.generate_spectral_cues --check
 </code></pre>
+<p><a id="chapter-02-exercises"></a></p>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6bff63869" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a9711d02d4" class="anchor-alias" aria-hidden="true"></span><span id="5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-264592" class="anchor-alias" aria-hidden="true"></span><span id="5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-26-45-92" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e766f61ee" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3fb96712d8" class="anchor-alias" aria-hidden="true"></span><span id="5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-27364592" class="anchor-alias" aria-hidden="true"></span><span id="5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-27-36-45-92" class="anchor-alias" aria-hidden="true"></span><span id="51-chapter-2-why-endpoint-valid-single-sided-spectra-can-still-be-stft-inconsistent" class="anchor-alias" aria-hidden="true"></span><span id="51-第二章端点合法的谱为何还可能不一致" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-211c040008" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b8ed441b40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9117d26eb1" class="anchor-alias" aria-hidden="true"></span><span id="5-第-2-章声学传播与阵列信号模型e02-01e02-20-r01图-274592" class="anchor-alias" aria-hidden="true"></span><span id="5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-27-45-92" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5588cfd9e3">5. Chapter 2: Acoustic Propagation and Array Signal Models (E02-01–E02-20 &amp; R01, Figs 2–7, 45, 92)</h2>
 <p><a href="../02_basics-signal-model.html">Chapter 2</a> contains 20 code exercises and 5 audio groups (19 WAVs), paired with <code>Fig 2</code>–<code>Fig 7</code>, <code>Fig 45</code>, and conceptual diagram <code>Fig 92</code>:</p>
 <ul>
 <li><strong>Fundamentals &amp; cross-chapter exercises</strong>: <code>E02-01</code> STFT frame count, <code>E02-02</code> Hermitian covariance symmetry, <code>E02-03</code> boundary reconstruction, <code>E02-04</code> effective recursive weights, <code>E02-05</code> recursive startup bias, <code>E02-06</code> global weight scaling, <code>E02-07</code> forgetting-factor physical time constant, <code>E02-08</code> one-sided power spectrum scaling.</li>
-<li><strong>Acoustic model step-by-step exercises</strong>: <code>E02-09</code> spherical vs. plane-wave response, <code>E02-10</code> 3D directivity index DI, <code>E02-11</code> EDC and time axis (decay audio in §10.2), <code>E02-12</code> 4-point STFT, <code>E02-13</code> single-reflection convolution, <code>E02-14</code> finite-window convolution vs. multiplicative transfer approximation, <code>E02-15</code> spatially white noise still requires signal–noise uncorrelatedness, <code>E02-16</code> periodic Hann coherent amplitude gain $G=1/2$ and power gain $U=3/8$, <code>E02-17</code> known-excitation sweep deconvolution, <code>E02-18</code> endpoint-valid yet inconsistent one-sided STFT spectrum (WOLA projection relative residual <code>1/2</code>), <code>E02-19</code> 3D spherical vs. 2D cylindrical diffuse coherence zeros, <code>E02-20</code> windowed-sinc fractional delay vs. linear interpolation.</li>
+<li><strong>Acoustic model step-by-step exercises</strong>: <code>E02-09</code> spherical vs. plane-wave response, <code>E02-10</code> 3D directivity index DI, <code>E02-11</code> EDC and time axis (decay audio in <a href="#decay-drr-audio">this manual, §10.2</a>), <code>E02-12</code> 4-point STFT, <code>E02-13</code> single-reflection convolution, <code>E02-14</code> finite-window convolution vs. multiplicative transfer approximation, <code>E02-15</code> spatially white noise still requires signal–noise uncorrelatedness, <code>E02-16</code> periodic Hann coherent amplitude gain $G=1/2$ and power gain $U=3/8$, <code>E02-17</code> known-excitation sweep deconvolution, <code>E02-18</code> endpoint-valid yet inconsistent one-sided STFT spectrum (WOLA projection relative residual <code>1/2</code>), <code>E02-19</code> 3D spherical vs. 2D cylindrical diffuse coherence zeros, <code>E02-20</code> windowed-sinc fractional delay vs. linear interpolation.</li>
 </ul>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="12-r01-spatial-cross-terms-in-a-real-16-mic-river-recording" class="anchor-alias" aria-hidden="true"></span><span id="12-r01真实河流录音中的通道相关项" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-74856fabf5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f31d5a8c1b" class="anchor-alias" aria-hidden="true"></span><span id="51-r01真实-16-麦河流录音中的空间通道交叉项独立清单-4-wav" class="anchor-alias" aria-hidden="true"></span><span id="51-r01-spatial-channel-cross-terms-in-real-16-mic-river-recordings-dedicated-manifest-4-wavs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-1">5.1 R01: Spatial Channel Cross-Terms in Real 16-Mic River Recordings (Dedicated Manifest 4 WAVs)</h3>
 <p>This exercise extracts the first 10 s (<code>[0, 160000)</code>) of the 16 kHz <a href="https://zenodo.org/records/1227121">DEMAND v1.0</a> NRIVER scene (16-microphone 5 cm staggered array, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Attribution, license, and hashes live in <a href="../../site/real_audio/ATTRIBUTION.txt"><code>ATTRIBUTION.txt</code></a>, <a href="../../site/real_audio/LICENSE.txt"><code>LICENSE.txt</code></a>, and <a href="../../site/real_audio/MANIFEST.json"><code>MANIFEST.json</code></a>.</p>
 <p>Zero-delay equal-weight averaging across uncalibrated channels 1–2 and 1–16 yields actual digital powers $P_{\mathrm{PCM}}$ that exceed the diagonal-only prediction $P_{\mathrm{diag}}$ by <strong><code>+0.727 dB</code></strong> and <strong><code>+4.215 dB</code></strong> (spanning <code>0.25–2.36 dB</code> and <code>2.23–9.40 dB</code> across ten consecutive 1 s blocks). Off-diagonal spatial cross-terms are clearly non-negligible in real sound fields; because no clean speech reference exists, lower power does not imply SNR gain.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Statistic (Full-Scale Digital Squared Amplitude) / 2-Channel Mean)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Statistic (Full-Scale Digital Squared Amplitude)</th>
@@ -903,6 +907,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><a href="../../site/real_audio/demand_nriver_mean02_10s.wav">2-Channel Zero-Delay Mean</a><audio class="audio-sample" controls preload="none" aria-label="2-Channel Zero-Delay Mean" src="../../site/real_audio/demand_nriver_mean02_10s.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../../site/real_audio/demand_nriver_mean16_10s.wav">16-Channel Zero-Delay Mean</a><audio class="audio-sample" controls preload="none" aria-label="16-Channel Zero-Delay Mean" src="../../site/real_audio/demand_nriver_mean16_10s.wav">Use the WAV link above to download.</audio></li>
 </ul>
+<p><a id="fractional-delay-audio"></a></p>
 <span id="sec-13" class="anchor-alias" aria-hidden="true"></span><span id="22-high-frequency-roll-off-of-2-tap-linear-fractional-delay-interpolation" class="anchor-alias" aria-hidden="true"></span><span id="22-线性分数延迟的幅度失真" class="anchor-alias" aria-hidden="true"></span><span id="23-1-sample-inter-channel-misalignment-on-a-clean-dual-tone-target" class="anchor-alias" aria-hidden="true"></span><span id="23-相差一个采样的目标平均" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-369370d8f3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a36a13fb4c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-bf2854bb84" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e4f255b7ea" class="anchor-alias" aria-hidden="true"></span><span id="52-一采样对齐误差与线性分数延迟失真主清单-8-wav关联-e01-05e02-20e17-02" class="anchor-alias" aria-hidden="true"></span><span id="52-one-sample-alignment-error-and-linear-fractional-delay-distortion-main-manifest-8-wavs-e01-05-e02-20-e17-02" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 One-Sample Alignment Error and Linear Fractional-Delay Distortion (Main Manifest 8 WAVs; E01-05, E02-20, E17-02)</h3>
 <p><strong>One-sample target misalignment (<code>E01-05</code>).</strong> Averaging a 1 kHz / 4 kHz two-tone when channel 2 lags by 1 sample ($62.5\,\mu\mathrm{s}$) reduces amplitudes to <code>0.981</code> (<code>-0.169 dB</code>) at 1 kHz and <code>0.707</code> (<code>-3.01 dB</code>) at 4 kHz, illustrating sharper high-frequency sensitivity to delay errors:</p>
 <ul>
@@ -918,17 +923,19 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><a href="../../site/audio/interpolation_ideal_one.wav">Ideal One-Sample Delay</a><audio class="audio-sample" controls preload="none" aria-label="Ideal One-Sample Delay" src="../../site/audio/interpolation_ideal_one.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../../site/audio/interpolation_linear_twice.wav">Double Linear Half-Sample Interpolation</a><audio class="audio-sample" controls preload="none" aria-label="Double Linear Half-Sample Interpolation" src="../../site/audio/interpolation_linear_twice.wav">Use the WAV link above to download.</audio></li>
 </ul>
+<p><a id="finite-window-stft-audio"></a></p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="36-chapter-2-finite-window-stft-convolution-second-order-cross-terms-and-window-normalization" class="anchor-alias" aria-hidden="true"></span><span id="36-第二章有限窗卷积二阶交叉项与窗归一化" class="anchor-alias" aria-hidden="true"></span><span id="361-e02-14-why-windowing-before-per-bin-multiplication-alters-linear-convolution" class="anchor-alias" aria-hidden="true"></span><span id="361-e02-14先乘窗再卷积为什么会改变结果" class="anchor-alias" aria-hidden="true"></span><span id="362-three-shared-source-wavs-and-readback-pcm-metrics-on-an-intermittent-burst-signal" class="anchor-alias" aria-hidden="true"></span><span id="362-同一间歇源的三条试听与实际pcm计算" class="anchor-alias" aria-hidden="true"></span><span id="363-e02-15-spatially-white-noise-alone-does-not-guarantee-additive-covariance-decomposition" class="anchor-alias" aria-hidden="true"></span><span id="363-e02-15空间白噪声还缺一个条件" class="anchor-alias" aria-hidden="true"></span><span id="364-e02-16-coherent-amplitude-gain-g-vs-incoherent-power-gain-u" class="anchor-alias" aria-hidden="true"></span><span id="364-e02-16幅度校正与功率校正分开计算" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-36-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9d2c120492" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-fecf7b1f40" class="anchor-alias" aria-hidden="true"></span><span id="53-有限窗-stft-卷积近似独立清单-3-wav关联-e02-14图-45" class="anchor-alias" aria-hidden="true"></span><span id="53-finite-window-stft-convolution-approximation-dedicated-manifest-3-wavs-e02-14-fig-45" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-3">5.3 Finite-Window STFT Convolution Approximation (Dedicated Manifest 3 WAVs; E02-14, Fig 45)</h3>
-<p><img alt="Fig 45 Six-point comparison between finite-window framewise STFT multiplication and exact linear convolution" src="../../figures_en/fig45_stft_convolution.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../../figures_en/fig45_stft_convolution.png"><img alt="Fig 45 Six-point comparison between finite-window framewise STFT multiplication and exact linear convolution" src="../../figures_en/fig45_stft_convolution.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Passing an intermittent four-tone source (440/997/1733/2819 Hz) through a 20 ms sparse reflection FIR under 512-point Hann / 128-hop WOLA achieves a float unmodified roundtrip max error of $8.3\times 10^{-17}$, yet framewise multiplicative transfer leaves a PCM relative error energy of <strong><code>0.179</code></strong> against exact linear convolution (unmodified control <code>0.201</code>), showing cross-frame/cross-band coupling ignored by the narrowband model. See <a href="../../site/stft_audio/MANIFEST.json"><code>stft_audio/MANIFEST.json</code></a>.</p>
 <ul>
 <li><a href="../../site/stft_audio/stft_roundtrip.wav">Unmodified STFT Roundtrip</a><audio class="audio-sample" controls preload="none" aria-label="Unmodified STFT Roundtrip" src="../../site/stft_audio/stft_roundtrip.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../../site/stft_audio/full_convolution.wav">Exact Time-Domain Convolution Reference</a><audio class="audio-sample" controls preload="none" aria-label="Exact Time-Domain Convolution Reference" src="../../site/stft_audio/full_convolution.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../../site/stft_audio/framewise_mtf.wav">Framewise Multiplicative Approximation</a><audio class="audio-sample" controls preload="none" aria-label="Framewise Multiplicative Approximation" src="../../site/stft_audio/framewise_mtf.wav">Use the WAV link above to download.</audio></li>
 </ul>
+<p><a id="sweep-deconvolution-audio"></a></p>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="50-chapter-2-estimating-an-acoustic-path-from-a-known-excitationhow-tails-and-quantization-affect-deconvolution" class="anchor-alias" aria-hidden="true"></span><span id="50-第二章已知激励怎样估计路径尾部和量化怎样影响答案" class="anchor-alias" aria-hidden="true"></span><span id="501-four-point-hand-calculation-and-support-length-priors" class="anchor-alias" aria-hidden="true"></span><span id="501-四点手算与不同支持先验" class="anchor-alias" aria-hidden="true"></span><span id="502-four-standalone-sweep-wavs-and-full-length-ir-scoring" class="anchor-alias" aria-hidden="true"></span><span id="502-四份实际wav与完整ir评分" class="anchor-alias" aria-hidden="true"></span><span id="503-source-code-and-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="503-源码与只读复算" class="anchor-alias" aria-hidden="true"></span><span id="sec-50-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-50-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-50-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2a25966d71" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8d58828b12" class="anchor-alias" aria-hidden="true"></span><span id="54-已知指数扫频反卷积与尾部量化效应独立清单-4-wav关联-e02-17" class="anchor-alias" aria-hidden="true"></span><span id="54-known-exponential-sweep-deconvolution-with-tail-truncation-and-quantization-dedicated-manifest-4-wavs-e02-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-4">5.4 Known Exponential Sweep Deconvolution with Tail Truncation and Quantization (Dedicated Manifest 4 WAVs; E02-17)</h3>
 <p>A 100–6000 Hz exponential sweep through a two-tap path ($h[0]=0.8,\,h[160]=0.25$) generates complete 32160-sample, noisy, and zero-truncated observations inverted at 65536 points ($\varepsilon=\rho\max|U|^2$). Noise-free unregularized float inversion reaches $1.4\times 10^{-23}$ error, yet independent PCM16 quantization jumps error to <strong><code>0.423</code></strong> (with 99% energy outside the 161-sample true support), and tail truncation jumps to <code>301</code>; raising $\rho$ suppresses noise amplification at the cost of bias. Full 24-row metrics live in <a href="../../site/sweep_audio/MANIFEST.json"><code>sweep_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Observation Condition / (Float / PCM))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Observation Condition</th>
@@ -979,6 +986,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>Geometry &amp; coarray exercises</strong>: <code>E03-01</code> difference-set redundancy, <code>E03-02</code> endfire angular error sensitivity, <code>E03-03</code> 3D direction cosines, <code>E03-04</code> near-/far-field boundary, <code>E03-05</code> complex channel-gain calibration, <code>E03-06</code> two-direction gain recovery vs. single-direction non-identifiability, <code>E03-07</code> 3-mic <code>{0,1,3}</code> to 4×4 virtual Toeplitz coarray (and single-snapshot PSD counterexample), <code>E03-08</code> full-phase spatial aliasing, <code>E03-09</code> mutual-coupling noise amplification, <code>E03-10</code> complex gain least squares, <code>E03-11</code> coprime array holes, <code>E03-17</code> rigid-sphere baffle scattering aperture bias, <code>E03-18</code> MEMS gasket acoustic leak high-pass pole mismatch.</li>
 <li><strong>Calibration &amp; identifiability topics</strong>: <code>E03-12</code> two-mic differential gain mismatch, <code>E03-13</code> noisy-reference least-squares attenuation bias (<code>1.6</code> vs. true <code>2.0</code>), <code>E03-14</code> near-coplanar full-rank conditioning blow-up ($h=0.4\,\mathrm{mm}$ turns a $1\,\mu\mathrm{s}$ delay perturbation into $\hat u_z = 0.00853$, violating the unit-sphere norm), <code>E03-15</code> 6-mic UCA multi-frequency disambiguation, <code>E03-16</code> four-direction joint baseline and electronic-delay calibration.</li>
 </ul>
+<p><a id="polarity-calibration-audio"></a></p>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><span id="10-inverted-channel-polarity-and-target-self-cancellation" class="anchor-alias" aria-hidden="true"></span><span id="10-极性接反与目标抵消" class="anchor-alias" aria-hidden="true"></span><span id="25-first-order-differential-microphone-array-dma-gain-mismatch-and-calibration" class="anchor-alias" aria-hidden="true"></span><span id="25-双麦差分的增益失配与理想校正" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4e46236e66" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5c06f43bef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c87581f7fe" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-faf7fa8cd2" class="anchor-alias" aria-hidden="true"></span><span id="61-极性接反与一阶差分增益失配主清单-8-wav关联-e03-12e10-09" class="anchor-alias" aria-hidden="true"></span><span id="61-inverted-polarity-and-first-order-differential-gain-mismatch-main-manifest-8-wavs-e03-12-e10-09" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-1">6.1 Inverted Polarity and First-Order Differential Gain Mismatch (Main Manifest 8 WAVs; E03-12, E10-09)</h3>
 <p><strong>Polarity inversion cancellation (<code>E10-09</code>).</strong> Directly averaging $x_1=s$ and $x_2=-0.9s$ leaves only $0.05s$, dropping <strong><code>−25.58 dB</code></strong> below the polarity-corrected average $0.95s$:</p>
 <ul>
@@ -1084,7 +1092,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p><a id="phase-reference-audio"></a></p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><span id="55-chapter-5-per-frequency-phase-gauge-waveform-reference-and-per-channel-pre-masking" class="anchor-alias" aria-hidden="true"></span><span id="55-第5章逐频相位波形参考与通道掩码" class="anchor-alias" aria-hidden="true"></span><span id="551-why-unit-modulus-per-bin-phase-factors-still-distort-time-domain-waveforms" class="anchor-alias" aria-hidden="true"></span><span id="551-为什么非零复缩放仍会改变波形" class="anchor-alias" aria-hidden="true"></span><span id="552-from-analytic-power-invariance-to-readback-pcm-integers" class="anchor-alias" aria-hidden="true"></span><span id="552-从解析功率到实际pcm整数" class="anchor-alias" aria-hidden="true"></span><span id="553-audio-playback-and-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="553-试听与只读复算" class="anchor-alias" aria-hidden="true"></span><span id="554-why-per-channel-pre-masking-requires-re-checking-the-spatial-model" class="anchor-alias" aria-hidden="true"></span><span id="554-通道掩码为什么要重新检查空间模型" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-55-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-362756e35c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-36848845c9" class="anchor-alias" aria-hidden="true"></span><span id="83-逐频单位模相位变换与时域波形失真独立清单-3-wav关联-e05-15图-68" class="anchor-alias" aria-hidden="true"></span><span id="83-per-bin-unit-modulus-phase-transformations-and-waveform-distortion-dedicated-manifest-3-wavs-e05-15-fig-68" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-8-3">8.3 Per-Bin Unit-Modulus Phase Transformations and Waveform Distortion (Dedicated Manifest 3 WAVs; E05-15, Fig 68)</h3>
-<p><img alt="Fig 68 Effect of per-frequency phase transformations on read-back PCM power and reference error" src="../../figures_en/fig68_phase_reference.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../../figures_en/fig68_phase_reference.png"><img alt="Fig 68 Effect of per-frequency phase transformations on read-back PCM power and reference error" src="../../figures_en/fig68_phase_reference.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Changing only the 1500 Hz phase (sign flip or $90^\circ$ quadrature rotation) of an equal-amplitude 500/1500 Hz two-tone preserves analytical total power at <code>0.0100</code> (read-back PCM ≈ <code>0.0100</code>), yet drives read-back PCM NMSE against the reference to <strong><code>2.000</code></strong> and <strong><code>1.000</code></strong>—showing that unanchored per-bin complex degrees of freedom leave bin power untouched while severely altering time-domain waveforms. See <a href="../../site/phase_audio/MANIFEST.json"><code>phase_audio/MANIFEST.json</code></a>.</p>
 <ul>
 <li><a href="../../site/phase_audio/phase_reference.wav">Co-Clocked Reference</a><audio class="audio-sample" controls preload="none" aria-label="Co-Clocked Reference" src="../../site/phase_audio/phase_reference.wav">Use the WAV link above to download.</audio></li>
@@ -1146,6 +1154,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 </li>
 </ul>
+<p><a id="apa-reference-dropout"></a></p>
 <span id="sec-29" class="anchor-alias" aria-hidden="true"></span><span id="28-aec-loopback-reference-dropout-and-fir-history-contamination-tail" class="anchor-alias" aria-hidden="true"></span><span id="28-aec-参考断流与历史尾" class="anchor-alias" aria-hidden="true"></span><span id="281-live-loudspeaker-echo-vs-missing-software-reference" class="anchor-alias" aria-hidden="true"></span><span id="281-播放仍在继续算法参考却缺了一段" class="anchor-alias" aria-hidden="true"></span><span id="282-exact-true-weights-cannot-reconstruct-missing-reference-history" class="anchor-alias" aria-hidden="true"></span><span id="282-正确权重不能补回未知的播放样本" class="anchor-alias" aria-hidden="true"></span><span id="283-normalized-squared-error-across-three-windows" class="anchor-alias" aria-hidden="true"></span><span id="283-使用实际-pcm-目标评分" class="anchor-alias" aria-hidden="true"></span><span id="40-chapter-6-affine-projection-observation-windows-freeze-semantics-and-colored-reference-audio" class="anchor-alias" aria-hidden="true"></span><span id="40-仿射投影的观测窗口冻结与有色参考" class="anchor-alias" aria-hidden="true"></span><span id="sec-28-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-28-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-28-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17bea56a5d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1a9f917089" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-25e4b13d5f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8f86247d85" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a3eaf6ae16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-aceea919f1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ae01d6f3b2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ef2104c778" class="anchor-alias" aria-hidden="true"></span><span id="six-standalone-colored-reference-pcm16-wavs" class="anchor-alias" aria-hidden="true"></span><span id="two-conditions-on-the-exact-same-colored-reference" class="anchor-alias" aria-hidden="true"></span><span id="六个实际pcm样本" class="anchor-alias" aria-hidden="true"></span><span id="同输入的两个条件" class="anchor-alias" aria-hidden="true"></span><span id="92-参考断流历史尾与有色参考-apa主清单-4-wav-独立清单-6-wav" class="anchor-alias" aria-hidden="true"></span><span id="92-reference-dropout-tail-and-colored-reference-apa-main-manifest-4-wavs-dedicated-manifest-6-wavs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-9-2">9.2 Reference Dropout Tail and Colored-Reference APA (Main Manifest 4 WAVs + Dedicated Manifest 6 WAVs)</h3>
 <ul>
 <li><strong>Reference dropout and 240-sample contaminated history tail (<code>E06-16</code>)</strong>: The algorithm reference drops to zero over <code>[0.75, 1.00) s</code> while playback continues; even with exact 256-tap true weights, recovery requires an extra <code>240</code>-sample (<code>15 ms</code>) contaminated history tail (error <code>0.0648</code>, dropout interval <code>0.774</code>) before returning to zero:<ul>
@@ -1167,7 +1176,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="56-chapter-6-playback-volume-tap-point-and-historical-echo-tails" class="anchor-alias" aria-hidden="true"></span><span id="56-第6章播放增益的位置与历史回声" class="anchor-alias" aria-hidden="true"></span><span id="561-five-samples-current-playback-gain-does-not-commute-past-acoustic-convolution" class="anchor-alias" aria-hidden="true"></span><span id="561-五个样本当前增益不能搬到卷积之后" class="anchor-alias" aria-hidden="true"></span><span id="562-three-frames-zero-current-reference-does-not-mean-echo-has-vanished" class="anchor-alias" aria-hidden="true"></span><span id="562-三帧参考静音不等于回声消失" class="anchor-alias" aria-hidden="true"></span><span id="564-three-scoring-windows-analytic-powers-vs-readback-pcm-integers" class="anchor-alias" aria-hidden="true"></span><span id="564-三个评分窗解析值与实际pcm分别复算" class="anchor-alias" aria-hidden="true"></span><span id="565-ten-activity-labels-across-the-readback-pcm-echo-tail" class="anchor-alias" aria-hidden="true"></span><span id="565-实际pcm尾声的十个活动标签" class="anchor-alias" aria-hidden="true"></span><span id="566-entry-points-generator-sources-and-industrial-interface-boundaries" class="anchor-alias" aria-hidden="true"></span><span id="566-运行入口生成源与工业接口边界" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7e5da8c0be" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-88a7535bcf" class="anchor-alias" aria-hidden="true"></span><span id="93-播放增益取点与纯回声尾声独立清单-6-wav关联-e06-26e06-28图-69" class="anchor-alias" aria-hidden="true"></span><span id="93-playback-gain-tap-point-and-pure-echo-tail-dedicated-manifest-6-wavs-e06-26e06-28-fig-69" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-9-3">9.3 Playback-Gain Tap Point and Pure Echo Tail (Dedicated Manifest 6 WAVs; E06-26–E06-28, Fig 69)</h3>
 <p>A two-tone playback signal doubles volume at <code>t=1.0 s</code> ($g:1\to 2$) before passing through an acoustic path with a 100 ms reflection ($h[0]=0.7,\,h[1600]=0.35$). During the step window <code>[1.0, 1.1) s</code>, multiplying the current gain onto the early-reference prediction still leaves residual mean square <code>6.13×10⁻⁴</code> because the delayed tap misapplies the new gain (uncompensated early reference: <code>2.45×10⁻³</code>); during the 100 ms post-stop tail <code>[2.0, 2.1) s</code>, ten late-reference frames are silent while echo RMS still exceeds threshold, causing naive two-channel activity logic to mislabel echo as <code>near_only</code>. Full three-window integer accounting lives in <a href="../../site/reference_audio/MANIFEST.json"><code>reference_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (File / Tap Point or Output)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">File</th>
@@ -1234,6 +1243,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 </li>
 </ul>
+<p><a id="decay-drr-audio"></a></p>
 <span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="24-decoupling-reverberation-decay-time-t-from-direct-to-reverberant-ratio-drr" class="anchor-alias" aria-hidden="true"></span><span id="24-分开比较衰减时间与直达混响比" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4225084214" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8a845ea1d2" class="anchor-alias" aria-hidden="true"></span><span id="102-分开比较衰减时间与-drr主清单-4-wav关联-e02-11" class="anchor-alias" aria-hidden="true"></span><span id="102-separating-decay-time-from-drr-main-manifest-4-wavs-e02-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-2">10.2 Separating Decay Time from DRR (Main Manifest 4 WAVs; E02-11)</h3>
 <p>A fixed Gaussian burst passes through three responses ("short 0.2 s / 0 dB DRR", "long 0.6 s / 0 dB DRR", "long 0.6 s / 6 dB DRR"): the first two share identical RIR DRR yet reach <code>-60 dB</code> total EDC at <code>221.8 ms</code> vs. <code>599.6 ms</code>; the last two share identical tail-normalized curves (<code>600.6 ms</code>) while a stronger direct path pulls total-EDC threshold forward to <code>562.2 ms</code>:</p>
 <ul>
@@ -1254,7 +1264,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <p><a id="known-arrival-audio"></a></p>
 <span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="57-chapter-7-inter-channel-arrival-offsets-prediction-history-lags-and-power-decay-units" class="anchor-alias" aria-hidden="true"></span><span id="57-第7章到达时间预测历史与功率单位" class="anchor-alias" aria-hidden="true"></span><span id="571-four-integer-samples-aligning-emission-instants-before-linear-prediction" class="anchor-alias" aria-hidden="true"></span><span id="571-先从四个整数样本检查时刻" class="anchor-alias" aria-hidden="true"></span><span id="572-six-formal-pcm16-wavs-on-a-shared-receive-timeline" class="anchor-alias" aria-hidden="true"></span><span id="572-同一接收时轴的六份正式pcm" class="anchor-alias" aria-hidden="true"></span><span id="573-fixed-window-scalar-fit-power-denominators-and-integer-errors" class="anchor-alias" aria-hidden="true"></span><span id="573-一次固定窗拟合再分别核功率和误差" class="anchor-alias" aria-hidden="true"></span><span id="574-t60是功率60db不是幅度的倍率复用" class="anchor-alias" aria-hidden="true"></span><span id="574-t_60-means-60-db-of-power-decaynever-reuse-the-amplitude-factor-as-a-variance-multiplier" class="anchor-alias" aria-hidden="true"></span><span id="575-provenance-regeneration-and-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="575-真实来源重建与只读检查" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-57-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-593023041f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1356ef541" class="anchor-alias" aria-hidden="true"></span><span id="104-到达时差预测历史对齐与-t_60-功率单位独立清单-6-wav关联-e07-18e07-19图-70" class="anchor-alias" aria-hidden="true"></span><span id="104-arrival-delay-offset-prediction-history-alignment-and-t_60-power-units-dedicated-manifest-6-wavs-e07-18e07-19-fig-70" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-4">10.4 Arrival-Delay Offset, Prediction-History Alignment, and $T_{60}$ Power Units (Dedicated Manifest 6 WAVs; E07-18–E07-19, Fig 70)</h3>
-<p><img alt="Fig 70 Three-panel experiment on arrival-delay offset and prediction-history alignment" src="../../figures_en/fig70_prediction_delays.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../../figures_en/fig70_prediction_delays.png"><img alt="Fig 70 Three-panel experiment on arrival-delay offset and prediction-history alignment" src="../../figures_en/fig70_prediction_delays.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When the reference channel arrives 384 samples (<code>24 ms</code>) later than the auxiliary channel, shifting the auxiliary channel by a uniform 384-sample guard delay feeds the current reference source event directly into the regressor (fitting $g=1$, causing <strong>100% target self-cancellation</strong> with NMSE <code>1.00</code>); padding auxiliary history by the arrival offset to 768 samples reads only earlier events ($g=0$, preserving the target with NMSE <code>0.00</code>).</p>
 <p>In <code>E07-18</code>, for $T_{60}=0.6\,\mathrm{s}$ and hop $8\,\mathrm{ms}$, the per-step <strong>power</strong> decay factor is $10^{-6\times 0.008/0.6}\approx 0.8318$ (misapplying the amplitude factor $0.9120$ to variance decays only <code>30 dB</code> over 75 steps). Note that <strong>Figure 70 has only three panels <code>(a)–(c)</code></strong>; the $T_{60}$ power-decay unit verification data are stored in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch07/reports/figure70_prediction_delays.json"><code>figure70_prediction_delays.json</code></a> and <a href="../../site/delay_audio/MANIFEST.json"><code>delay_audio/MANIFEST.json</code></a>.</p>
 <ul>
@@ -1348,7 +1358,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="31-broadband-moving-source-retarded-time-tdoa-dropout-gating-and-kalman-tracking" class="anchor-alias" aria-hidden="true"></span><span id="31-移动宽带源从传播时差到定位与缺测追踪" class="anchor-alias" aria-hidden="true"></span><span id="311-continuous-multi-sine-source-emission-time-vs-receive-time" class="anchor-alias" aria-hidden="true"></span><span id="311-连续源发射时刻与接收时刻" class="anchor-alias" aria-hidden="true"></span><span id="312-frame-center-statetime-vs-frame-end-availability-time" class="anchor-alias" aria-hidden="true"></span><span id="312-定位器看到什么状态属于哪个时刻" class="anchor-alias" aria-hidden="true"></span><span id="313-pcm-与未量化指标分开计算" class="anchor-alias" aria-hidden="true"></span><span id="313-separating-unquantized-float-vs-readback-pcm-tracking-rmse" class="anchor-alias" aria-hidden="true"></span><span id="314-reproduction-commands-and-particle-support-guards" class="anchor-alias" aria-hidden="true"></span><span id="314-如何复算与检查边界" class="anchor-alias" aria-hidden="true"></span><span id="315-static-vs-moving-propagation-of-the-same-continuous-source" class="anchor-alias" aria-hidden="true"></span><span id="315-同一连续源的静止与移动传播" class="anchor-alias" aria-hidden="true"></span><span id="316-four-information-boundary-and-out-of-sequence-tracking-exercises" class="anchor-alias" aria-hidden="true"></span><span id="316-四个信息与时序算例" class="anchor-alias" aria-hidden="true"></span><span id="59-chapter-9-interacting-multiple-models-readback-pcm-track-lifecycle-and-directional-statistics-on-mathbbs2" class="anchor-alias" aria-hidden="true"></span><span id="59-第9章模式密度实际pcm生命周期与球面方向" class="anchor-alias" aria-hidden="true"></span><span id="591-step-by-step-two-mode-imm-filtering-across-consecutive-missed-detections" class="anchor-alias" aria-hidden="true"></span><span id="591-两个模式与连续缺测的逐步计算" class="anchor-alias" aria-hidden="true"></span><span id="592-lifecycle-events-and-two-age-conventions-on-the-shared-stereo-pcm" class="anchor-alias" aria-hidden="true"></span><span id="592-同一实际双麦pcm的事件与两种龄期" class="anchor-alias" aria-hidden="true"></span><span id="593-known-rig-rotation-and-conjugate-von-misesfisher-update-on-mathbbs2" class="anchor-alias" aria-hidden="true"></span><span id="593-已知姿态与一次静态球面概率" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-31-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-59-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-59-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-59-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-66cc1801f7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8f9f3ecd6a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d97e4ad7ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-eb5a66336a" class="anchor-alias" aria-hidden="true"></span><span id="122-宽带移动缺测追踪与双麦-pcm-轨迹生命周期独立清单-2-wav关联-e09-16e09-19图-72" class="anchor-alias" aria-hidden="true"></span><span id="122-broadband-moving-source-dropout-tracking-and-two-mic-pcm-track-lifecycle-dedicated-manifest-2-wavs-e09-16-e09-19-fig-72" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-12-2">12.2 Broadband Moving-Source Dropout Tracking and Two-Mic PCM Track Lifecycle (Dedicated Manifest 2 WAVs; E09-16, E09-19, Fig 72)</h3>
 <p>A 32-tone broadband source (300–3400 Hz, equal amplitude $1/\sqrt{32}$) mutes over emission times <code>[0.82, 1.08] s</code> to create genuine missed detections with independent sensor noise (full model in <a href="../../site/tracking_audio/MANIFEST.json"><code>tracking_audio/MANIFEST.json</code></a>). Across 197 frames (512-sample window, 160-sample hop; frame-center state time precedes window availability by <code>16.03 ms</code>), Kalman filtering lowers raw read-back PCM GCC-PHAT RMSE from <strong><code>2.82°</code></strong> to <strong><code>1.15°</code></strong> on the 173 detected frames and achieves <strong><code>0.353°</code></strong> pure-prediction RMSE across the 24 dropout frames.</p>
 <p>Feeding the same two-mic PCM stream into a single-target lifecycle manager (3-frame confirmation, retirement when age strictly exceeds <code>0.20 s</code>) produces distinct confirmed-frame counts under two timestamp protocols:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Protocol / First Confirmation Availability (s))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Protocol</th>
@@ -1387,7 +1397,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a0ed094f6e" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-46c3ce448e" class="anchor-alias" aria-hidden="true"></span><span id="13-第-10-章实时工程实现与故障恢复e10-01e10-28图-222435575873106107" class="anchor-alias" aria-hidden="true"></span><span id="13-chapter-10-real-time-engineering-and-fault-recovery-e10-01e10-28-figs-2224-35-5758-73-106107" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c94936eb98" class="anchor-alias" aria-hidden="true"></span><span id="13-第-10-章实时工程实现与故障恢复e10-01e10-28图-22243540575873106107" class="anchor-alias" aria-hidden="true"></span><span id="13-chapter-10-real-time-engineering-and-fault-recovery-e10-01e10-28-figs-22-24-35-40-5758-73-106107" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-befff15519">13. Chapter 10: Real-Time Engineering and Fault Recovery (E10-01–E10-28, Figs 22, 24, 35, 40, 57–58, 73, 106–107)</h2>
 <p><a href="../10_engineering-practice.html">Chapter 10</a> contains 28 exercises and 6 audio groups (29 WAVs), paired with <code>Fig 22</code>, <code>Fig 24</code>, <code>Fig 35</code>, <code>Fig 40</code>, <code>Fig 57</code>–<code>Fig 58</code>, <code>Fig 73</code>, and conceptual diagrams <code>Fig 106</code>–<code>Fig 107</code>:</p>
 <ul>
-<li><strong>Real-time pipelines, fixed-point &amp; event boundaries</strong>: <code>E10-01</code> accumulated clock drift, <code>E10-02</code> two-frame VAD hangover, <code>E10-03</code> ring-buffer sizing, <code>E10-04</code> frame deadline check, <code>E10-05</code> clipping and low-level quantization, <code>E10-06</code> AGC gain update, <code>E10-07</code> frame/byte conversion, <code>E10-08</code> block-size adaptation, <code>E10-09</code> inverted polarity (audio in §6.1), <code>E10-10</code> fixed-point Q-format range, <code>E10-11</code> multi-stage pipeline latency, <code>E10-12</code> packet-loss statistics, <code>E10-13</code> power spectral subtraction and floor, <code>E10-14</code> six-frame budget (mean RTF <code>0.75</code> still misses three deadlines; peak memory <code>667.5 KiB</code>), <code>E10-15</code> VAD pre-roll/hangover half-open intervals, <code>E10-16</code> zero-drop integer-tick boundary when service time equals arrival period, <code>E10-17</code> variable callback sizes and ADC–DAC timestamp mapping, <code>E10-18</code> spectral-subtraction truncation bias, <code>E10-19</code> decimation aliasing without anti-alias filtering, <code>E10-20</code> block-peak AGC, <code>E10-21</code> MCRA soft-update recursion, <code>E10-22</code> finite-RIR tail backward integration, <code>E10-23</code> non-preemptive blocking response (<code>16 ms</code> vs. <code>17 ms</code> bound), <code>E10-24</code> single-device external clock-scale unidentifiability (<code>Fig 57</code>), <code>E10-25</code> noise-jump statistical mismatch (<code>Fig 58</code>), <code>E10-26</code> synchronized MVDR constraint rebuild after mic failure (<code>Fig 73</code>), <code>E10-27</code> PDM CIC decimation bit-width roll-off and edge skew, <code>E10-28</code> ITU-T P.340 full-duplex grading and P.808 crowd-test screening.</li>
+<li><strong>Real-time pipelines, fixed-point &amp; event boundaries</strong>: <code>E10-01</code> accumulated clock drift, <code>E10-02</code> two-frame VAD hangover, <code>E10-03</code> ring-buffer sizing, <code>E10-04</code> frame deadline check, <code>E10-05</code> clipping and low-level quantization, <code>E10-06</code> AGC gain update, <code>E10-07</code> frame/byte conversion, <code>E10-08</code> block-size adaptation, <code>E10-09</code> inverted polarity (audio in <a href="#polarity-calibration-audio">this manual, §6.1</a>), <code>E10-10</code> fixed-point Q-format range, <code>E10-11</code> multi-stage pipeline latency, <code>E10-12</code> packet-loss statistics, <code>E10-13</code> power spectral subtraction and floor, <code>E10-14</code> six-frame budget (mean RTF <code>0.75</code> still misses three deadlines; peak memory <code>667.5 KiB</code>), <code>E10-15</code> VAD pre-roll/hangover half-open intervals, <code>E10-16</code> zero-drop integer-tick boundary when service time equals arrival period, <code>E10-17</code> variable callback sizes and ADC–DAC timestamp mapping, <code>E10-18</code> spectral-subtraction truncation bias, <code>E10-19</code> decimation aliasing without anti-alias filtering, <code>E10-20</code> block-peak AGC, <code>E10-21</code> MCRA soft-update recursion, <code>E10-22</code> finite-RIR tail backward integration, <code>E10-23</code> non-preemptive blocking response (<code>16 ms</code> vs. <code>17 ms</code> bound), <code>E10-24</code> single-device external clock-scale unidentifiability (<code>Fig 57</code>), <code>E10-25</code> noise-jump statistical mismatch (<code>Fig 58</code>), <code>E10-26</code> synchronized MVDR constraint rebuild after mic failure (<code>Fig 73</code>), <code>E10-27</code> PDM CIC decimation bit-width roll-off and edge skew, <code>E10-28</code> ITU-T P.340 full-duplex grading and P.808 crowd-test screening.</li>
 </ul>
 <span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="18-power-spectral-subtraction-spectral-floor-and-musical-noise-residuals" class="anchor-alias" aria-hidden="true"></span><span id="18-功率谱减谱地板与残留" class="anchor-alias" aria-hidden="true"></span><span id="21-clock-synchronization-drift-after-perfect-initial-alignment-100-ppm-sro" class="anchor-alias" aria-hidden="true"></span><span id="21-起点对齐以后采样时钟仍会逐渐失步" class="anchor-alias" aria-hidden="true"></span><span id="32-block-based-peak-agc-identical-time-constants-still-depend-on-block-size" class="anchor-alias" aria-hidden="true"></span><span id="32-分块-agc时间常数相同输出仍可能不同" class="anchor-alias" aria-hidden="true"></span><span id="321-algorithmic-block-buffering-latency-and-pre-step-gain-lookahead" class="anchor-alias" aria-hidden="true"></span><span id="321-输出何时可用" class="anchor-alias" aria-hidden="true"></span><span id="322-float-vs-readback-pcm-output-to-input-rms-ratios" class="anchor-alias" aria-hidden="true"></span><span id="322-分开核算浮点和实际-pcm" class="anchor-alias" aria-hidden="true"></span><span id="323-chapter-10-runner-and-numerical-boundary-guards" class="anchor-alias" aria-hidden="true"></span><span id="323-练习与复算入口" class="anchor-alias" aria-hidden="true"></span><span id="7-hard-clipping-low-level-quantization-and-packet-dropouts" class="anchor-alias" aria-hidden="true"></span><span id="7-失真低电平和丢帧" class="anchor-alias" aria-hidden="true"></span><span id="sec-32-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-32-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-32-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-06516e455d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09621c3ff5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2282bc19d4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-45f1a7d705" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4d91af8b85" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6ad024aede" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8c1fe5ff94" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-fec12a1075" class="anchor-alias" aria-hidden="true"></span><span id="131-削波丢帧谱减地板100-ppm-时钟漂移与分块-agc主清单-17-wav" class="anchor-alias" aria-hidden="true"></span><span id="131-clippingdropouts-spectral-floor-artifacts-100-ppm-clock-drift-and-block-agc-main-manifest-17-wavs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-13-1">13.1 Clipping/Dropouts, Spectral-Floor Artifacts, 100 ppm Clock Drift, and Block AGC (Main Manifest 17 WAVs)</h3>
 <ul>
@@ -1435,7 +1445,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-47" class="anchor-alias" aria-hidden="true"></span><span id="60-chapter-10-rebuilding-constraints-and-scoring-after-a-known-microphone-failure" class="anchor-alias" aria-hidden="true"></span><span id="60-第10章已知坏麦后的约束与评分" class="anchor-alias" aria-hidden="true"></span><span id="601-project-both-steering-and-covariance-onto-surviving-channels-before-re-solving" class="anchor-alias" aria-hidden="true"></span><span id="601-先改观测坐标再重算权重" class="anchor-alias" aria-hidden="true"></span><span id="603-equal-total-mse-can-mask-complete-target-cancellation" class="anchor-alias" aria-hidden="true"></span><span id="603-相同总误差可能对应不同目标状态" class="anchor-alias" aria-hidden="true"></span><span id="604-readback-pcm-integer-verification" class="anchor-alias" aria-hidden="true"></span><span id="604-真实pcm整数复算" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-00016df375" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a361707370" class="anchor-alias" aria-hidden="true"></span><span id="133-已知坏麦后同步重建-mvdr-约束独立清单-6-wav关联-e10-26图-73" class="anchor-alias" aria-hidden="true"></span><span id="133-synchronized-mvdr-constraint-rebuild-after-known-mic-failure-dedicated-manifest-6-wavs-e10-26-fig-73" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-13-3">13.3 Synchronized MVDR Constraint Rebuild After Known Mic Failure (Dedicated Manifest 6 WAVs; E10-26, Fig 73)</h3>
 <p>Three channels observe target steering $\vec d=[1,1,1]^\top$ under triangular-mixed noise $\mathbf B$, giving healthy MVDR weights $[1,-1/2,1/2]^\top$. When channel 0 fails to zero, keeping stale weights reduces the effective filter to $[-1/2,1/2]^\top$ and <strong>completely cancels the target</strong> (target gain <code>0</code>).</p>
 <p>Applying the channel-selection matrix consistently to observations, steering vector, and covariance produces $[0,1/2,1/2]^\top$ (restoring target gain <code>1</code>). Both post-fault outputs share the exact same total NMSE (<strong><code>1.500</code></strong>), showing that identical aggregate MSE can mask opposite target-survival states; full integer accounting lives in <a href="../../site/channel_audio/MANIFEST.json"><code>channel_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Configuration / Target Gain)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Configuration</th>
@@ -1485,6 +1495,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch10.examples.generate_noise_mismatch --check
 .venv/bin/python -m codes.chapters.ch10.examples.generate_channel_audio --check
 </code></pre>
+<p><a id="selection-audio"></a></p>
 <span id="sec-48" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a18a1411ad" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dbebd96f71" class="anchor-alias" aria-hidden="true"></span><span id="14-第-11-章系统综合与选型决策e11-01e11-22图-40425974108" class="anchor-alias" aria-hidden="true"></span><span id="14-chapter-11-system-integration-and-selection-decisions-e11-01e11-22-figs-4042-59-74-108" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-db09e65666" class="anchor-alias" aria-hidden="true"></span><span id="14-第-11-章系统综合与选型决策e11-01e11-22图-41425974108" class="anchor-alias" aria-hidden="true"></span><span id="14-chapter-11-system-integration-and-selection-decisions-e11-01e11-22-figs-4142-59-74-108" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-c62749229b">14. Chapter 11: System Integration and Selection Decisions (E11-01–E11-22, Figs 41–42, 59, 74, 108)</h2>
 <p><a href="../11_selection-guide.html">Chapter 11</a> contains 22 exercises and 2 audio groups (12 WAVs), paired with <code>Fig 41</code>–<code>Fig 42</code>, <code>Fig 59</code>, <code>Fig 74</code>, and conceptual diagram <code>Fig 108</code>:</p>
 <ul>
@@ -1492,7 +1503,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-49" class="anchor-alias" aria-hidden="true"></span><span id="33-system-selection-trade-off-stronger-interference-attenuation-vs-target-high-frequency-loss" class="anchor-alias" aria-hidden="true"></span><span id="33-选型取舍更安静的滤波器也可能损伤更多目标" class="anchor-alias" aria-hidden="true"></span><span id="331-fixed-dual-tone-target-and-two-500-hz-normalized-moving-average-firs" class="anchor-alias" aria-hidden="true"></span><span id="331-固定输入与两条因果处理链" class="anchor-alias" aria-hidden="true"></span><span id="332-per-frequency-retention-vs-delay-aligned-overall-nmse" class="anchor-alias" aria-hidden="true"></span><span id="332-频率保持与整体误差回答不同问题" class="anchor-alias" aria-hidden="true"></span><span id="333-chapter-11-selection-exercises-and-bounded-wer-enumeration" class="anchor-alias" aria-hidden="true"></span><span id="333-决策练习与独立验证" class="anchor-alias" aria-hidden="true"></span><span id="sec-33-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-33-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-33-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-94e3970b09" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-edfcd2c2a0" class="anchor-alias" aria-hidden="true"></span><span id="141-干扰衰减-vs-目标高频失真主清单-4-wav关联-e11-13" class="anchor-alias" aria-hidden="true"></span><span id="141-interference-suppression-vs-high-frequency-target-distortion-main-manifest-4-wavs-e11-13" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-14-1">14.1 Interference Suppression vs. High-Frequency Target Distortion (Main Manifest 4 WAVs; E11-13)</h3>
 <p>On a 500/1500 Hz target plus 3500 Hz interferer, symmetric 3-tap and 9-tap FIRs normalized to unity at 500 Hz (group delays <code>1</code> and <code>4</code> samples) illustrate why quieter filters can hurt overall fidelity: the 9-tap filter adds <code>27.6 dB</code> more 3500 Hz rejection but attenuates the 1500 Hz target to <code>0.206</code>, yielding worse group-delay-aligned NMSE than the 3-tap filter.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Candidate / 1500 Hz Amplitude Retention (Float / PCM))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1513,7 +1524,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Candidate / Aligned Overall NMSE, Float (dB))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Candidate</th>
@@ -1563,8 +1574,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </code></pre>
 <span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="47-frontier-topic-i-source-quantities-models-and-snapshot-audio-in-acoustic-imaging" class="anchor-alias" aria-hidden="true"></span><span id="47-扩展专题ⅰ声学成像的源量模型与快拍音频" class="anchor-alias" aria-hidden="true"></span><span id="474-regeneration-and-strict-read-only-verification" class="anchor-alias" aria-hidden="true"></span><span id="474-重建与严格只读核验" class="anchor-alias" aria-hidden="true"></span><span id="475-pinned-upstream-method-contracts" class="anchor-alias" aria-hidden="true"></span><span id="475-固定上游的方法合同" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-71261ef028" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c4be61285a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e1b4f22332" class="anchor-alias" aria-hidden="true"></span><span id="15-第-12-章声学成像与噪声诊断e12-01e12-18图-626475109110" class="anchor-alias" aria-hidden="true"></span><span id="15-chapter-12-acoustic-imaging-and-noise-diagnosis-e12-01e12-18-figs-6264-75-109110" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-5445d10758">15. Chapter 12: Acoustic Imaging and Noise Diagnosis (E12-01–E12-18, Figs 62–64, 75, 109–110)</h2>
 <p><a href="../12_acoustic-imaging.html">Chapter 12</a> contains 18 exercises and 1 set of 24 kHz snapshot audio (5 WAVs), paired with <code>Fig 62</code>–<code>Fig 64</code>, <code>Fig 75</code>, and conceptual diagrams <code>Fig 109</code>–<code>Fig 110</code>. For upstream Acoular and Chardon DAMAS contracts, see <a href="04_source_reproduction.html#imaging-author-source">Source Reproduction §5.1</a>.</p>
+<p><a id="imaging-exercises-audio"></a></p>
 <span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="471-十八题分别核对什么" class="anchor-alias" aria-hidden="true"></span><span id="471-18题分别核对什么" class="anchor-alias" aria-hidden="true"></span><span id="471-what-each-of-the-18-exercises-verifies" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-1" class="anchor-alias" aria-hidden="true"></span><span id="151-18-道声学成像练习核验要点e12-01e12-18" class="anchor-alias" aria-hidden="true"></span><span id="151-verification-summary-of-all-18-acoustic-imaging-exercises-e12-01e12-18" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-15-1">15.1 Verification Summary of All 18 Acoustic Imaging Exercises (E12-01–E12-18)</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Exercise ID / Independent Verification Scope)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise ID</th>
@@ -1667,7 +1679,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="472-five-known-propagation-snapshot-wavs" class="anchor-alias" aria-hidden="true"></span><span id="472-五份已知传播快拍wav" class="anchor-alias" aria-hidden="true"></span><span id="473-scoring-window-complex-amplitude-extraction-and-units" class="anchor-alias" aria-hidden="true"></span><span id="473-评分窗复幅度与单位" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-47-3" class="anchor-alias" aria-hidden="true"></span><span id="152-五份-24-khz-已知传播快拍-wav独立清单-5-wav" class="anchor-alias" aria-hidden="true"></span><span id="152-five-24-khz-known-propagation-snapshot-wavs-dedicated-manifest-5-wavs" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-15-2">15.2 Five 24 kHz Known-Propagation Snapshot WAVs (Dedicated Manifest 5 WAVs)</h3>
 <p>Twenty 2400-sample snapshots (2 kHz, keeping the full 4-sample causal propagation tail for 48004 samples) extract the single-frequency mean-square CSM over steady window <code>[252, 2160)</code> (159 cycles). Read-back PCM maps give <code>(1.062, 0.500)</code> under balanced phase coding and <code>(1.312, 0.750)</code> under in-phase coherence (where an incoherent solver mis-estimates <code>(1.200, 0.450)</code>). Full complex amplitudes live in <a href="../../site/imaging_audio/MANIFEST.json"><code>imaging_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (File / Channels)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">File</th>
@@ -1711,7 +1723,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a href="../13_distributed-enhancement.html">Chapter 13</a> contains 21 exercises and 1 set of 17 WAVs, paired with <code>Fig 65</code>–<code>Fig 67</code> and conceptual diagrams <code>Fig 111</code>–<code>Fig 112</code>. Upstream source contracts are documented in <a href="04_source_reproduction.html#distributed-reproduction">Source Reproduction §5.2</a>.</p>
 <p>The baseline uses two nodes (four mics) with target steering $[1, 1/2, 2, -1/2]^\top$ (node 1 estimates $s$; node 2 estimates $2s$): centralized optimal NMSE is $2/13\approx 0.154$ in white noise (local-only <code>4/9 ≈ 0.444</code>), falling to $8/69\approx 0.116$ in correlated noise.</p>
 <span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="482-25题的输入答案与代码控制" class="anchor-alias" aria-hidden="true"></span><span id="482-21题的输入答案与代码对照" class="anchor-alias" aria-hidden="true"></span><span id="482-input-answer-and-code-map-across-all-21-exercises" class="anchor-alias" aria-hidden="true"></span><span id="sec-48-2" class="anchor-alias" aria-hidden="true"></span><span id="161-21-道分布式练习核验要点e13-01e13-21" class="anchor-alias" aria-hidden="true"></span><span id="161-verification-summary-of-all-21-distributed-exercises-e13-01e13-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-1">16.1 Verification Summary of All 21 Distributed Exercises (E13-01–E13-21)</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Exercise ID / Verification Topic &amp; Core Takeaway)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise ID</th>
@@ -1807,7 +1819,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="461-e13-11平均不变与逐通道等变" class="anchor-alias" aria-hidden="true"></span><span id="461-e15-11平均不变与逐通道等变" class="anchor-alias" aria-hidden="true"></span><span id="462-e13-12共同幅度尺度与安全能量对数" class="anchor-alias" aria-hidden="true"></span><span id="462-e15-12共同幅度尺度与安全能量对数" class="anchor-alias" aria-hidden="true"></span><span id="463-e13-13先移时间原点再恢复斜率单位" class="anchor-alias" aria-hidden="true"></span><span id="463-e15-13先移时间原点再恢复斜率单位" class="anchor-alias" aria-hidden="true"></span><span id="464-e13-14相同rir能量比为何产生不同输出" class="anchor-alias" aria-hidden="true"></span><span id="464-e15-14相同rir能量比为何产生不同输出" class="anchor-alias" aria-hidden="true"></span><span id="466-e13-15跨过拟合阈值仍可能缺少衰减尾部" class="anchor-alias" aria-hidden="true"></span><span id="466-e15-15跨过拟合阈值仍可能缺少衰减尾部" class="anchor-alias" aria-hidden="true"></span><span id="374-three-standalone-32-khz-multi-frequency-geometry-wavs" class="anchor-alias" aria-hidden="true"></span><span id="374-三份独立连续传播音频" class="anchor-alias" aria-hidden="true"></span><span id="382-four-standalone-unitary-focusing-wavs" class="anchor-alias" aria-hidden="true"></span><span id="382-四份独立聚焦音频" class="anchor-alias" aria-hidden="true"></span><span id="432-six-audio-files-sharing-the-same-abrupt-noise-step" class="anchor-alias" aria-hidden="true"></span><span id="432-同一噪声突变的六个音频" class="anchor-alias" aria-hidden="true"></span><span id="461-e17-09-mean-invariance-vs-per-channel-permutation-equivariance" class="anchor-alias" aria-hidden="true"></span><span id="461-e17-09平均不变与逐通道等变" class="anchor-alias" aria-hidden="true"></span><span id="462-e17-10-common-amplitude-scale-and-overflowunderflow-safe-log-energy-ratios" class="anchor-alias" aria-hidden="true"></span><span id="462-e17-10共同幅度尺度与安全能量对数" class="anchor-alias" aria-hidden="true"></span><span id="463-e17-12-part-1-shift-the-time-origin-before-fitting-then-rescale-slope-units" class="anchor-alias" aria-hidden="true"></span><span id="463-e17-12一先移时间原点再恢复斜率单位" class="anchor-alias" aria-hidden="true"></span><span id="464-e17-11-why-equal-rir-energy-ratios-produce-different-filtered-outputs" class="anchor-alias" aria-hidden="true"></span><span id="464-e17-11相同rir能量比为何产生不同输出" class="anchor-alias" aria-hidden="true"></span><span id="466-e17-12-part-2-crossing-the--25-db-fit-bracket-does-not-guarantee-sufficient-decay-tail" class="anchor-alias" aria-hidden="true"></span><span id="466-e17-12二跨过拟合阈值仍可能缺少衰减尾部" class="anchor-alias" aria-hidden="true"></span><span id="483-17份音频分别改变了什么" class="anchor-alias" aria-hidden="true"></span><span id="483-what-each-of-the-17-audio-files-changes" class="anchor-alias" aria-hidden="true"></span><span id="484-scoring-on-readback-integers-with-explicit-per-node-denominators" class="anchor-alias" aria-hidden="true"></span><span id="484-用真实整数评分保留不同分母" class="anchor-alias" aria-hidden="true"></span><span id="522-six-continuous-time-propagation-wavs" class="anchor-alias" aria-hidden="true"></span><span id="522-六份连续传播合成音频" class="anchor-alias" aria-hidden="true"></span><span id="563-shared-conditions-across-the-six-continuous-wavs" class="anchor-alias" aria-hidden="true"></span><span id="563-六份连续音频的共同条件" class="anchor-alias" aria-hidden="true"></span><span id="602-six-shared-source-wavs-and-fixed-real-weights" class="anchor-alias" aria-hidden="true"></span><span id="602-六份同源音频与固定权重" class="anchor-alias" aria-hidden="true"></span><span id="611-six-16-khz-mathematical-synthetic-control-wavs" class="anchor-alias" aria-hidden="true"></span><span id="611-六份-16-khz-数学合成对照音频" class="anchor-alias" aria-hidden="true"></span><span id="621-six-16-khz-near-field-spherical-wave-distance-bubble-control-wavs" class="anchor-alias" aria-hidden="true"></span><span id="621-六份-16-khz-近场球面波距离气泡对照音频" class="anchor-alias" aria-hidden="true"></span><span id="sec-37-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-38-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-43-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-48-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-48-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-52-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-56-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-60-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-61-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-62-1" class="anchor-alias" aria-hidden="true"></span><span id="162-17-份-16-khz-分布式对照音频独立清单-17-wav图-6567" class="anchor-alias" aria-hidden="true"></span><span id="162-seventeen-16-khz-distributed-control-wavs-dedicated-manifest-17-wavs-figs-6567" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-2">16.2 Seventeen 16 kHz Distributed Control WAVs (Dedicated Manifest 17 WAVs, Figs 65–67)</h3>
 <p>Steady scoring window <code>[1600, 30400)</code> (28800 samples) and packet-gap window <code>[16000, 16800)</code> (800 samples); exact integer denominators and float decompositions live in <a href="../../site/distributed_audio/MANIFEST.json"><code>distributed_audio/MANIFEST.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Audio File / Ch)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Audio File</th>
@@ -1946,6 +1958,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch15.examples.generate_tse_audio --check
 .venv/bin/python scripts/make_tse_figures.py
 </code></pre>
+<p><a id="weighted-noise-exercises"></a></p>
 <span id="sec-59" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e85d12e96f" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e38b77e319" class="anchor-alias" aria-hidden="true"></span><span id="19-附录-a符号规范数值陷阱与加权最小二乘e16-01e16-15图-60" class="anchor-alias" aria-hidden="true"></span><span id="19-appendix-a-notation-numerical-pitfalls-and-weighted-least-squares-e16-01e16-15-fig-60" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0567472462" class="anchor-alias" aria-hidden="true"></span><span id="19-附录-a符号规范数值陷阱与加权最小二乘e16-01e16-15图-434460" class="anchor-alias" aria-hidden="true"></span><span id="19-appendix-a-notation-numerical-pitfalls-and-weighted-least-squares-e16-01e16-15-figs-4344-60" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6e4564823f">19. Appendix A: Notation, Numerical Pitfalls, and Weighted Least Squares (E16-01–E16-15, Figs 43–44, 60)</h2>
 <p><a href="../16_appendix-symbols-math.html">Appendix A</a> contains 15 numerical-pitfall exercises and 3 audio groups (13 WAVs), paired with <code>Fig 43</code>–<code>Fig 44</code>, <code>Fig 60</code>:</p>
 <ul>
@@ -1970,7 +1983,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-61" class="anchor-alias" aria-hidden="true"></span><span id="45-appendix-a-known-noise-weights-and-solver-preconditions" class="anchor-alias" aria-hidden="true"></span><span id="45-附录-a已知噪声权重与求解器前提" class="anchor-alias" aria-hidden="true"></span><span id="451-calculation-steps-and-applicability-boundaries" class="anchor-alias" aria-hidden="true"></span><span id="451-计算步骤与适用边界" class="anchor-alias" aria-hidden="true"></span><span id="452-shared-target-two-noise-components-and-three-weightings" class="anchor-alias" aria-hidden="true"></span><span id="452-同一目标两种噪声和三种权重" class="anchor-alias" aria-hidden="true"></span><span id="453-analytic-expectations-float-components-and-readback-integer-pcm" class="anchor-alias" aria-hidden="true"></span><span id="453-解析浮点分量与实际整数pcm" class="anchor-alias" aria-hidden="true"></span><span id="454-regeneration-read-only-verification-and-upstream-solver-execution" class="anchor-alias" aria-hidden="true"></span><span id="454-重建只读核验与原上游求解器" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-45-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1fe918538" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cf4e5badf8" class="anchor-alias" aria-hidden="true"></span><span id="192-已知噪声方差比-14-的加权最小二乘独立清单-5-wav关联-e16-14图-60" class="anchor-alias" aria-hidden="true"></span><span id="192-weighted-least-squares-under-known-14-noise-variance-ratio-dedicated-manifest-5-wavs-e16-14-fig-60" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-19-2">19.2 Weighted Least Squares Under Known 1:4 Noise-Variance Ratio (Dedicated Manifest 5 WAVs; E16-14, Fig 60)</h3>
 <p>A 700 Hz target (power <code>0.02</code>) is observed with known 3500/4000 Hz noise (power ratio <code>1:4</code>). Across three unit-sum distortionless weights on steady window <code>[1600, 30400)</code>, inverse-variance GLS <code>(0.8, 0.2)</code> minimizes residual MSE; exact integer energy accounting lives in <a href="../../site/weighted_audio/MANIFEST.json"><code>weighted_audio/MANIFEST.json</code></a> and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/reports/figure60_weighted_noise.json"><code>figure60_weighted_noise.json</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Weighting Scheme / Analytical MSE)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Weighting Scheme</th>
@@ -2014,15 +2027,16 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_a.appendix_a_experiments
 .venv/bin/python -m codes.chapters.appendix_a.examples.generate_weighted_audio --check
 </code></pre>
+<p><a id="appendix-b-exercises"></a></p>
 <span id="sec-62" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1d7936abed" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3f1c46b98c" class="anchor-alias" aria-hidden="true"></span><span id="20-附录-b房间仿真通道聚合与综合实战e17-01e17-13-与综合题-117图-3661roomresults" class="anchor-alias" aria-hidden="true"></span><span id="20-appendix-b-room-simulation-channel-aggregation-and-capstone-e17-01e17-13-and-capstone-117-figs-36-61-roomresults" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3ad2eb2972" class="anchor-alias" aria-hidden="true"></span><span id="20-附录-b房间仿真通道聚合与综合实战e17-01e17-13-与综合题-117图-303661roomresults" class="anchor-alias" aria-hidden="true"></span><span id="20-appendix-b-room-simulation-channel-aggregation-and-capstone-e17-01e17-13-and-capstone-117-figs-30-36-61-roomresults" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-6575cd3cc2">20. Appendix B: Room Simulation, Channel Aggregation, and Capstone (E17-01–E17-13 and Capstone 1–17, Figs 30, 36, 61, ROOM_RESULTS)</h2>
 <p><a href="../17_appendix-guide.html">Appendix B</a> brings together study roadmaps, debugging checklists, 13 code exercises (<code>E17-01</code>–<code>E17-13</code>), 17 end-to-end capstone problems (<strong>Capstone 1–17</strong>, numbered independently from <code>E17-*</code>), and 2 dedicated audio sets (23 WAVs), paired with <code>Fig 30</code>, <code>Fig 36</code>, <code>Fig 61</code>, and <code>ROOM_RESULTS.png</code>:</p>
 <ul>
-<li><strong>Exercise coverage</strong>: <code>E17-01</code> group common export gain vs. per-file normalization, <code>E17-02</code> two-point linear fractional-delay amplitude error (audio in §5.2, <code>Fig 36</code>), <code>E17-03</code> six-position near/far pairing (far DRR lower by <code>7.868 dB</code> and absolute DOA error up <code>1°</code>, yet two seeded counterexamples show six points cannot prove monotone causality), <code>E17-04</code> per-mic median DRR vs. energy-pooled DRR, <code>E17-05</code> two-mic SRP phase sign, <code>E17-06</code> near-left read-back PCM peak delay <code>87</code> samples including ~<code>40</code>-sample offset from PRA's 81-tap filter, <code>E17-07</code> evidence tiers A/B/C, <code>E17-08</code> first-1 s vs. full 38497-sample SRP window difference, <code>E17-09</code> TAC permutation invariance and per-channel equivariance (static AST contract in <a href="04_source_reproduction.html#tac-contracts">Source Reproduction §5.3</a>), <code>E17-10</code> DRR/EDC shared-scale invariance and overflow-safe log, <code>E17-11</code> equal-DRR short-RIR source-spectrum weighting (<code>Fig 61</code>), <code>E17-12</code> $T_{20}$ time-origin conditioning and truncated-tail bias, <code>E17-13</code> full-pipeline cascade (echo + reverb + noise) fault attribution.</li>
+<li><strong>Exercise coverage</strong>: <code>E17-01</code> group common export gain vs. per-file normalization, <code>E17-02</code> two-point linear fractional-delay amplitude error (audio in <a href="#fractional-delay-audio">this manual, §5.2</a>, <code>Fig 36</code>), <code>E17-03</code> six-position near/far pairing (far DRR lower by <code>7.868 dB</code> and absolute DOA error up <code>1°</code>, yet two seeded counterexamples show six points cannot prove monotone causality), <code>E17-04</code> per-mic median DRR vs. energy-pooled DRR, <code>E17-05</code> two-mic SRP phase sign, <code>E17-06</code> near-left read-back PCM peak delay <code>87</code> samples including ~<code>40</code>-sample offset from PRA's 81-tap filter, <code>E17-07</code> evidence tiers A/B/C, <code>E17-08</code> first-1 s vs. full 38497-sample SRP window difference, <code>E17-09</code> TAC permutation invariance and per-channel equivariance (static AST contract in <a href="04_source_reproduction.html#tac-contracts">Source Reproduction §5.3</a>), <code>E17-10</code> DRR/EDC shared-scale invariance and overflow-safe log, <code>E17-11</code> equal-DRR short-RIR source-spectrum weighting (<code>Fig 61</code>), <code>E17-12</code> $T_{20}$ time-origin conditioning and truncated-tail bias, <code>E17-13</code> full-pipeline cascade (echo + reverb + noise) fault attribution.</li>
 </ul>
 <span id="sec-63" class="anchor-alias" aria-hidden="true"></span><span id="17-six-position-image-source-room-simulation-and-srp-phat-localization" class="anchor-alias" aria-hidden="true"></span><span id="17-六位置房间响应与定位" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2ea995bddb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a1ffe26f4e" class="anchor-alias" aria-hidden="true"></span><span id="201-六位置镜像源房间仿真与-srp-phat独立清单-18-wav关联-e17-03e17-08综合题-16" class="anchor-alias" aria-hidden="true"></span><span id="201-six-position-image-source-room-simulation-and-srp-phat-dedicated-manifest-18-wavs-e17-03e17-08-capstone-16" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-20-1">20.1 Six-Position Image-Source Room Simulation and SRP-PHAT (Dedicated Manifest 18 WAVs; E17-03–E17-08, Capstone 16)</h3>
 <p>This suite simulates a 4-mic square array inside a <code>12 m × 10 m × 6 m</code> room driven by 16 kHz white noise at image order 40 (generated in an isolated <code>pyroomacoustics==0.10.0</code> environment; all 18 WAVs share gain <code>0.1517</code>).</p>
 <p>Complete per-mic $T_{20}$-extrapolated $T_{60}$, DRR, first-1 s SRP-PHAT azimuths, and the three-panel summary figure live in <a href="../../site/room_audio/MANIFEST.json"><code>room_audio/MANIFEST.json</code></a>, <a href="../../site/room_audio/RESULTS.json"><code>RESULTS.json</code></a>, and <a href="../../site/room_audio/ROOM_RESULTS.png"><code>ROOM_RESULTS.png</code></a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Source Position / Source (1 ch))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Position</th>
@@ -2070,6 +2084,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tr>
 </tbody>
 </table></div>
+<p><a id="equal-drr-audio"></a></p>
 <span id="sec-64" class="anchor-alias" aria-hidden="true"></span><span id="46-appendix-b-channel-aggregation-numerical-scaling-and-equal-drr-outputs" class="anchor-alias" aria-hidden="true"></span><span id="46-附录-b通道聚合数值尺度与同drr输出" class="anchor-alias" aria-hidden="true"></span><span id="465-standalone-regeneration-read-only-verification-and-source-scope" class="anchor-alias" aria-hidden="true"></span><span id="465-独立重建只读核验和来源范围" class="anchor-alias" aria-hidden="true"></span><span id="sec-46-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a6996550c6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c44a243661" class="anchor-alias" aria-hidden="true"></span><span id="202-同-drr-频谱加权与-t_20-外推口径独立清单-5-wav关联-e17-11e17-12图-61" class="anchor-alias" aria-hidden="true"></span><span id="202-equal-drr-spectral-weighting-and-t_20-extrapolation-definitions-dedicated-manifest-5-wavs-e17-11e17-12-fig-61" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-20-2">20.2 Equal-DRR Spectral Weighting and $T_{20}$ Extrapolation Definitions (Dedicated Manifest 5 WAVs; E17-11–E17-12, Fig 61)</h3>
 <ul>
 <li><strong>Equal-DRR short RIRs producing different output errors (<code>E17-11</code>, <code>Fig 61</code>)</strong>: Two short FIRs sharing direct tap <code>[1, 0, 0]</code> and equal-energy reflections <code>[0, 1/2, 1/2]</code> (Path A) vs. <code>[0, 1/2, -1/2]</code> (Path B) have identical RIR DRR (<code>3.01 dB</code>), yet on a 2000/4000 Hz two-tone source Path A passes 2 kHz (analytical/PCM NMSE <strong><code>0.677</code></strong>) while Path B suppresses 2 kHz (NMSE <strong><code>0.323</code></strong>)—proving RIR DRR alone cannot uniquely predict output distortion without the source spectrum. See <a href="../../site/response_audio/MANIFEST.json"><code>response_audio/MANIFEST.json</code></a>:<ul>
@@ -2084,7 +2099,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-65" class="anchor-alias" aria-hidden="true"></span><span id="203-附录-b-综合实战题-117-总览关联-176" class="anchor-alias" aria-hidden="true"></span><span id="203-appendix-b-end-to-end-capstone-problems-117-summary-176" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-20-3">20.3 Appendix B End-to-End Capstone Problems 1–17 Summary (§17.6)</h3>
 <p>Alongside the 13 standalone code exercises (<code>E17-01</code>–<code>E17-13</code>), <a href="../17_appendix-guide.html#sec-17-6">Appendix B §17.6</a> provides <strong>17 cross-chapter end-to-end capstone problems (Problems 1–17)</strong> integrating the entire tutorial:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Topic Group (Appendix B Section) / Capstone Problems)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Topic Group (Appendix B Section)</th>
@@ -2132,5 +2147,213 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </code></pre>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["apa-reference-dropout","apa-reference-dropout"],["appendix-b-exercises","appendix-b-exercises"],["chapter-02-exercises","chapter-02-exercises"],["decay-drr-audio","decay-drr-audio"],["distributed-exercises-audio","distributed-exercises-audio"],["equal-drr-audio","equal-drr-audio"],["finite-window-stft-audio","finite-window-stft-audio"],["fractional-delay-audio","fractional-delay-audio"],["imaging-exercises-audio","imaging-exercises-audio"],["known-arrival-audio","known-arrival-audio"],["known-channel-failure-exercise","known-channel-failure-exercise"],["math-foundations-exercises","math-foundations-exercises"],["phase-reference-audio","phase-reference-audio"],["polarity-calibration-audio","polarity-calibration-audio"],["sec-10-1","sec-10-1"],["sec-10-2","sec-10-2"],["sec-10-3","sec-10-3"],["sec-10-4","sec-10-4"],["sec-11-1","sec-11-1"],["sec-11-2","sec-11-2"],["sec-11-3","sec-11-3"],["sec-11-4","sec-11-4"],["sec-12-1","sec-12-1"],["sec-12-2","sec-12-2"],["sec-13-1","sec-13-1"],["sec-13-2","sec-13-2"],["sec-13-3","sec-13-3"],["sec-14-1","sec-14-1"],["sec-14-2","sec-14-2"],["sec-15-1","sec-15-1"],["sec-15-2","sec-15-2"],["sec-16-1","sec-16-1"],["sec-16-2","sec-16-2"],["sec-19-1","sec-19-1"],["sec-19-2","sec-19-2"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-20-1","sec-20-1"],["sec-20-2","sec-20-2"],["sec-20-3","sec-20-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-5-4","sec-5-4"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-7-1","sec-7-1"],["sec-7-2","sec-7-2"],["sec-8-1","sec-8-1"],["sec-8-2","sec-8-2"],["sec-8-3","sec-8-3"],["sec-8-4","sec-8-4"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-3","sec-9-3"],["sec-u-012c30af1c","sec-u-9b95f07939"],["sec-u-01a663fd5c","sec-u-a0fe58a685"],["sec-u-032d088794","sec-u-2517930acc"],["sec-u-37e9b38f62","sec-u-cd3770d05b"],["sec-u-5445d10758","sec-u-e1b4f22332"],["sec-u-547bbfb378","sec-u-7fb34d4d6a"],["sec-u-5588cfd9e3","sec-u-9117d26eb1"],["sec-u-628c69cf18","sec-u-c621965c02"],["sec-u-6575cd3cc2","sec-u-3ad2eb2972"],["sec-u-6e4564823f","sec-u-0567472462"],["sec-u-7ad999772f","sec-u-41bded7a46"],["sec-u-8648a4596c","sec-u-b92870fad3"],["sec-u-95768984e3","sec-u-fc7cc7d394"],["sec-u-a703d8c701","sec-u-316c4ad5ad"],["sec-u-ac276c9ece","sec-u-c0203a81b6"],["sec-u-bed2200962","sec-u-e72f982a58"],["sec-u-befff15519","sec-u-c94936eb98"],["sec-u-c62749229b","sec-u-db09e65666"],["sec-u-d7a0745d79","sec-u-dd89f573bc"],["sec-u-efc7457aa4","sec-u-ba3af006ef"],["sec-u-f23e980695","sec-u-113a2ece5b"],["selection-audio","selection-audio"],["sweep-deconvolution-audio","sweep-deconvolution-audio"],["tracking-model-lifecycle-sphere-exercises","tracking-model-lifecycle-sphere-exercises"],["tse-exercises-audio","tse-exercises-audio"],["wearable-exercises-audio","wearable-exercises-audio"],["weighted-noise-exercises","weighted-noise-exercises"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

@@ -45,7 +45,7 @@ pairs. Positive lag compares left[n+lag] with right[n], hence left arrives later
 No circular wrap, window-size-dependent denominator or mean removal is used.
 """
     values = np.asarray(stereo)
-    if (np.iscomplexobj(values) or values.dtype.kind not in 'biuf'
+    if (np.iscomplexobj(values) or values.dtype.kind not in 'iuf'
             or values.shape != (2, OUTPUT_SAMPLES)
             or not np.isfinite(values).all()):
         raise ValueError("Expected finite real stereo cue with 32008 frames")

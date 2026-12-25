@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spatial Processing & Tracking Sources · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Spatial Processing & Tracking Sources</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/research/01_spatial_and_tracking.html" data-lang-peer="../../site/research/01_spatial_and_tracking.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="../index.html">🏠 Home</a> &nbsp;/&nbsp; Spatial Processing & Tracking Sources</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/research/01_spatial_and_tracking.html" data-lang-peer="../../site/research/01_spatial_and_tracking.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="../index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="index.html">Upstream Source Manuals</a></div>
 <div class="chap cur" aria-current="page">Spatial Processing & Tracking Sources</div>
@@ -425,7 +428,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <span id="sec-u-37b31460d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-edf4b8ff8e" class="anchor-alias" aria-hidden="true"></span><span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-29a552e820" class="anchor-alias" aria-hidden="true"></span><span id="核心参考库与证据层级总览" class="anchor-alias" aria-hidden="true"></span><span id="core-reference-libraries-and-evidence-tiers" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-b411c00a20">Core Reference Libraries and Evidence Tiers</h2>
 <p>The table below summarizes the upstream repositories referenced most heavily in this guide alongside their verification depth (badge definitions appear in the <a href="index.html">Manual Home</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Upstream Project / Pinned Version &amp; License)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Upstream Project</th>
@@ -514,7 +517,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Removing the diffracting head for two free-field sensors at the same spacing reduces the maximum straight-line delay to $0.175/343 \approx 510.2041\ \mu\mathrm{s}$. See <a href="https://doi.org/10.1121/1.4861243">Aaronson &amp; Hartmann (JASA 2014)</a> for how rigid-sphere assumptions depart from measured human ITD.</p>
 <p>Psychoacoustic limits also depend on task definition. <a href="https://riunet.upv.es/server/api/core/bitstreams/f65b9337-1b1e-4013-9020-8338ac77ad6b/content">Brughera, Dunai, and Hartmann (2013)</a> (§II.A–C, Fig. 1) measured two-interval $\Delta\mathrm{ITD}$ thresholds using equal-level headphone pure tones with synchronized envelopes: the two most sensitive listeners still converged at $1400\ \mathrm{Hz}$ but failed to converge at $1450\ \mathrm{Hz}$. This two-interval differential metric should not be equated directly with single-source free-field azimuth error or high-frequency envelope localization.</p>
 <p>In system design, fix the required downstream output first before choosing modules:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Product Problem / Required Inputs and Outputs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Product Problem</th>
@@ -553,7 +556,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>In the broader ecosystem, the SOFA <a href="https://www.sofacoustics.org/mediawiki/index.php/Software_and_APIs">Software and APIs</a> directory lists the C reader <code>libmysofa</code>, the spatial mixing suite <a href="https://forum.ircam.fr/media/uploads/forumnet-legacy/2016/12/Panoramix-QuickStart2.pdf">IRCAM Panoramix</a>, and the headphone renderer <a href="https://github.com/3DTune-In/3dti_AudioToolkit">3D Tune-In</a>; the latter two are tracked here as <code>[Paper Index]</code>. Teaching exercises E01-01–E01-03 demonstrate by direct calculation that the ideal $+6.02\ \mathrm{dB}$ four-mic average gain requires uncorrelated noise across channels, and that lower total output power alone never proves an SNR improvement without component references.</p>
 <span id="12-saf-hrirhrtf-接口约定" class="anchor-alias" aria-hidden="true"></span><span id="12-saf-hrirhrtf-interface-conventions" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-2">1.2 SAF HRIR/HRTF Interface Conventions</h3>
 <p><code>[Static Source Audit]</code> The <a href="https://github.com/leomccormack/Spatial_Audio_Framework/blob/18fd5aba46e20787b51f28f7197a68506c965c07/framework/modules/saf_hrir/saf_hrir.h">Spatial Audio Framework (SAF)</a> core is ISC-licensed, while optional modules such as <code>saf_tracker</code> carry GPLv2 terms. Its <code>saf_hrir</code> module illustrates the clean separation between full HRIR representations and extracted summary cues:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Source Entry Point / Actual Operation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Entry Point</th>
@@ -594,7 +597,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 .venv/bin/python -m codes.chapters.ch01.examples.audit_libmysofa_interpolation
 </code></pre>
 <p>Testing a minimal synthetic one-direction struct ($M=1, C=3, R=2, N=1$) confirms both common scaling and the zero-energy degeneracy:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Synthetic Input [Left, Right] / Independent Mathematical Expectation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Synthetic Input <code>[Left, Right]</code></th>
@@ -620,7 +623,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p><strong>Shared-delay midpoint halving bug and unit contradiction</strong>. The SOFA <a href="https://www.sofaconventions.org/mediawiki/index.php/GeneralFIR">GeneralFIR specification</a> defines <code>Data.Delay</code> in samples and permits either a shared delay pair (<code>I, R</code>) or per-measurement delays (<code>M, R</code>). Static inspection of <a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/easy.c"><code>easy.c</code></a> and <a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/resample.c"><code>resample.c</code></a> reveals a documentation contradiction: the README labels float-API delays as seconds, yet the C implementation returns raw sample counts from <code>Data.Delay</code>, rescales by sample-rate ratio during resampling, and multiplies by sample rate in the short-integer API.</p>
 <p>Compiling unmodified <a href="https://github.com/hoene/libmysofa/blob/6cc5b15a73e9bd97810d03767082edda7f315881/src/hrtf/interpolate.c"><code>interpolate.c</code></a> (full log in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch01/reports/libmysofa_interpolation.json">interpolation report</a>) with two positions $(-1,0,0)$ and $(1,0,0)$ carrying IRs <code>[2,4]</code> and <code>[4,6]</code> exposes an invariant failure at the equidistant midpoint:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Delay Storage Layout &amp; Query / Independent Expectation: L/R IR / Delay)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Delay Storage Layout &amp; Query</th>
@@ -676,7 +679,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong><code>Acoular</code> <code>transfer</code> vs. <code>steer_vector</code></strong>: <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/fbeamform.py"><code>fbeamform.py</code></a> computes the transfer vector $\vec a$ (with $1/r$ ratio and negative-exponential phase, cast to <code>float32</code> phase in <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/fastFuncs.py"><code>fastFuncs.py</code></a>), and <code>steer_vector(f)</code> transforms $\vec a$ into beamformer weights $\vec w$ according to <code>steer_type</code>.</li>
 </ul>
 <p>Executing all four <code>steer_type</code> branches on the same three-mic setup (reference distance $0.2\ \mathrm{m}$) verifies their distinct target responses $\vec w^H\vec a$ and white-noise output powers $\|\vec w\|_2^2$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (steer_type / Target Response)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col"><code>steer_type</code></th>
@@ -714,7 +717,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>For hardware calibration, Acoular's <a href="https://github.com/acoular/acoular/blob/13d3d7df74ac1a8135c7ec71da098cbbc03d8652/acoular/calib.py"><code>calib.py</code></a> expects frequency-domain factors flattened into a 1D vector of length <code>M*F</code> broadcast row-wise, and XML calibration files load real magnitude scalars (Pa/unit) rather than full directional complex responses. Similarly, HARKTOOL5 3.5.0's <code>harktoolcli-validtf.c</code> calls <code>withoutLoadingMatrix</code>, checking only container headers rather than validating complex phase spectra.</p>
 <p>Real device measurements should archive at least five provenance categories:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Measurement Layer / Required Metadata)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Measurement Layer</th>
@@ -759,7 +762,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Because <code>pyroomacoustics</code> 0.10.0 applies a $10\ \mathrm{Hz}$ zero-phase high-pass filter to each RIR by default, separating direct and reverberant components requires matched RIR lengths and filter boundaries. Appendix B's six-position study (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_b/examples/room_srp_exercise.py"><code>room_srp_exercise.py</code></a>) matches lengths with a fully absorbing reference room, yielding $T_{20}$-extrapolated $T_{60}$ of $0.546\text{–}0.563\ \mathrm{s}$ against the $0.6\ \mathrm{s}$ design target.</p>
 <p><strong><code>measure_rt60</code> zero returns and <code>rt60_eyring</code> air-absorption sign bug</strong>. <a href="https://github.com/LCAV/pyroomacoustics/blob/0dd39f2614b7fc44b2cc63dbe7d60f4641068890/pyroomacoustics/experimental/rt60.py"><code>experimental/rt60.py::measure_rt60</code></a> defaults to <code>decay_db=60</code> (pass <code>decay_db=20</code> explicitly for $T_{20}$; Schroeder theory in <a href="https://doi.org/10.1121/1.1909343">Schroeder, 1965</a> and <a href="https://www.bksv.com/media/doc/TechnicalReview1966-4.pdf">Broch &amp; Jensen, 1966</a>). Running the function returns $0.6000\ \mathrm{s}$ on an exact exponential decay, yet silently returns finite <code>0.0 s</code> (with warnings) on all-zero inputs or <code>[0, 0, 1]</code>—always separate degenerate zero returns from valid decay fits.</p>
 <p>More seriously, <a href="https://github.com/LCAV/pyroomacoustics/blob/0dd39f2614b7fc44b2cc63dbe7d60f4641068890/pyroomacoustics/acoustics.py"><code>acoustics.py::rt60_eyring</code></a> evaluates denominator $S\ln(1-a) + 4mV$. Because $S\ln(1-a) \lt  0$ for $0 \lt  a \lt  1$, increasing positive air absorption $m$ first <em>increases</em> predicted $T_{60}$ and then flips it negative; furthermore, <code>room.py::rt60_theory</code> sums inverse wall terms that each repeat the same volume air-absorption term. Executing on $S=100\ \mathrm{m}^2, V=56\ \mathrm{m}^3, a=0.2, c=343\ \mathrm{m/s}$ confirms:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Air Absorption () / Upstream rt60_eyring (s))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Air Absorption $m$ ($\mathrm{m}^{-1}$)</th>
@@ -819,7 +822,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><code>[Verified Run]</code> Our <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/core/covariance.py"><code>covariance.py</code></a> computes uncentered spatial second moments; before cross-library comparison, check whether sample means are subtracted and whether the denominator is $L$ or $L-1$. Mask-weighted moments normalize by total weight after dividing by the maximum weight to prevent underflow, explicitly rejecting all-zero masks (E02-06 verifies scale invariance across $10^{-4}, 1, 10^{4}$). Recursive smoothers must track accumulated weight to eliminate zero-initialization bias (E02-05, E02-07), and shrinkage $(1-\rho)\hat{\mathbf R}+\rho\mu\mathbf I$ ($\mu=\operatorname{tr}(\hat{\mathbf R})/M$) lifts zero eigenvalues only when $\hat{\mathbf R}\succeq\mathbf 0$ and $\mu>0$.</p>
 <p>For narrowband localization lower bounds, <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/performance/crb.py">doatools <code>performance/crb.py</code></a> separates deterministic (<code>crb_det_farfield_1d</code>), stochastic (<code>crb_sto_farfield_1d</code>), and uncorrelated stochastic (<code>crb_stouc_farfield_1d</code>) models. Three conventions matter at call time: <code>sigma</code> is noise <strong>variance</strong> (not standard deviation), <code>P</code> must be a 2D $K\times K$ matrix (1D <code>[10]</code> is rejected), and output units follow the angle input (<code>rad²</code> or <code>deg²</code>).</p>
 <p>Executing <code>crb_det_farfield_1d</code> for $M=6$, spacing $0.014\ \mathrm{m}$, wavelength $0.343\ \mathrm{m}$, $P=10$, $\sigma=1$, and $100$ independent snapshots matches Chapter 4 Eq. (4-30) within $10^{-12}$ relative tolerance:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Angle (Off Broadside) / Upstream Std Dev Converted to Degrees)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Angle (Off Broadside)</th>
@@ -850,7 +853,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </code></pre>
 <span id="31-嵌套阵与互质阵坐标及连续差集" class="anchor-alias" aria-hidden="true"></span><span id="31-nestedcoprime-coordinates-and-contiguous-difference-lags" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 Nested/Coprime Coordinates and Contiguous Difference Lags</h3>
 <p><code>[Verified Run]</code> Pinned <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/model/arrays.py">doatools <code>model/arrays.py</code></a> and <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/model/coarray.py"><code>model/coarray.py::WeightFunction1D</code></a> generate sparse coordinates and signed difference-lag multiplicities. Keep the grid spacing <code>d0</code> fixed to physical hardware rather than silently scaling it to half-wavelength per frequency. Running three standard designs with $d_0 = 0.02\ \mathrm{m}$ highlights critical defaults:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Call &amp; Parameters / Sensor Indices (in d0))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Call &amp; Parameters</th>
@@ -892,7 +895,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="33-几何秩无歧义方向域与前向失配模型" class="anchor-alias" aria-hidden="true"></span><span id="33-geometric-rank-alias-free-domains-and-forward-perturbation-models" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-3">3.3 Geometric Rank, Alias-Free Domains, and Forward Perturbation Models</h3>
 <p><code>[Verified Run]</code> Distinguish <strong>delay-model geometric rank</strong> from <strong>single-frequency phase uniqueness</strong>: collinear sensors resolve one projection, planar arrays retain broadside-normal mirror symmetry, and 3D arrays still require checking wrapped phase ambiguities. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9757818/">Tucker, Zhao, Ahmad, and Potter (2022)</a> prove that planar unilateral alias-free operation requires the shortest nonzero ambiguity lattice vector to have norm strictly greater than $2$; a regular hexagon touches ambiguity at $d = \lambda/\sqrt{3}$ (yielding the textbook $5.28\ \mathrm{kHz}$ cutoff for a $7.5\ \mathrm{cm}$ ring; author MATLAB scripts <a href="https://github.com/Zhao-Shen/Alias-free-Arrays/tree/4c80e169518d44f8333aac7f13c935286538f670">Alias-free-Arrays</a> lack a license and remain <code>[Paper Index]</code>). <a href="../03_array-geometry.html#e03-14">E03-14</a> and <a href="../03_array-geometry.html#e03-15">E03-15</a> quantify near-coplanar ill-conditioning and multi-frequency disambiguation.</p>
 <p>Forward mismatch injection is not inverse calibration. <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/model/perturbations.py">doatools <code>model/perturbations.py</code></a> injects specified errors (<code>GainErrors</code> multiplies by $1+g_m$, <code>PhaseErrors</code> by $e^{\mathrm j\phi_m}$, <code>MutualCoupling</code> left-multiplies by $\mathbf C$). Running the pinned source uncovers five input-validation bugs:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Upstream Method &amp; Input / Observed Pinned Behavior)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Upstream Method &amp; Input</th>
@@ -936,7 +939,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Static review also logs six practical reproduction obstacles: <code>main.m</code> hardcodes author-machine paths; <code>sfs_system_v1</code> overwrites sound speed to $340\ \mathrm{m/s}$ rather than the paper's $343\ \mathrm{m/s}$; <code>tdoa_offset_ransac</code> requires 7 mics and 6 complete columns; <code>tdoa_offset</code> depends on <code>multipol</code> and contains interactive <code>keyboard</code> breakpoints; <code>bundletdoa.m</code> damps all variables without resolving global rigid-body/mirror gauge freedom; and alternate <code>sfs_system_v2</code> retains merge-conflict markers.</p>
 <p>For measured manifolds, <a href="https://www.hark.jp/document/tf/generating_transfer_functions/Generating_a_Transfer_Function_Using_HARKTOOL5.html">HARKTOOL5 3.5.0</a> (HARK License v2.0, research/academic scope) separates TSP recording (<code>calctfrec.c</code>) from geometric free-field synthesis (<code>calctfgeo.c</code>); note that <code>calctfgeo.c::writeNormalizeInfo</code> ignores requests to disable normalization and always outputs normalized responses. Firmware configuration patterns appear in <a href="https://documentation.infineon.com/psocedge/docs/fqo1761931960980">Infineon AN240916</a> (<code>cy_afe_configurator_settings.{c,h}</code> carry Apache-2.0 headers, whereas the core binary library remains under Infineon EULA).</p>
 <p>With known directions and unknown baseline plus fixed channel delay, <a href="../03_array-geometry.html#e03-16">E03-16</a> shows that four azimuths at equal elevation keep the direction matrix rank-3 yet make height and constant delay collinear; <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch03/core/baseline_calibration.py"><code>baseline_calibration.py</code></a> rejects rank-deficient designs. Asynchronous multi-array calibration adds clock offset and drift across three representative lines of work:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Original Route / Inputs and Additional Assumptions)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Original Route</th>
@@ -996,7 +999,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong><code>doatools</code> <code>Esprit1D</code> aliased-view weighting bug</strong>: <a href="https://alumni.media.mit.edu/~aggelos/papers/roykailath89.pdf">Roy &amp; Kailath (1989)</a> rely on strictly shift-invariant subarrays. Pinned <a href="https://github.com/morriswmz/doatools.py/blob/9469db201e0418aef6b97583ef54b6fec2769502/doatools/estimation/esprit.py"><code>estimation/esprit.py</code></a> defaults to <code>formulation='ls'</code> despite a docstring claiming TLS, and slices overlapping memory views <code>Es1 = Es[:-displacement, :]</code> and <code>Es2 = Es[displacement:, :]</code> (lines 120–125) before scaling both in-place—double-scaling overlapping rows and breaking shift invariance.</li>
 </ul>
 <p>Running the unmodified upstream package on an 8-mic half-wavelength ULA with population covariance $\mathbf R = \mathbf A\mathbf A^H + 0.1\mathbf I$ and true angles $-5^\circ, 10^\circ$ (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/examples/reproduce_doatools_esprit.py">script</a>, <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/doatools_esprit_reference.json">report</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Formulation / Upstream row_weights=&#x27;default&#x27; (°))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Formulation</th>
@@ -1038,7 +1041,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="dp-rtf-espsr"></a></p>
 <span id="sec-u-1ca23edba5" class="anchor-alias" aria-hidden="true"></span><span id="45-直达路径筛选与工业-capon-接口dpddp-rtf-与-esp-sr" class="anchor-alias" aria-hidden="true"></span><span id="45-direct-path-screening-and-industrial-capon-interfaces-dpd-dp-rtf-and-esp-sr" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-5">4.5 Direct-Path Screening and Industrial Capon Interfaces: DPD, DP-RTF, and ESP-SR</h3>
 <p><code>[Static Source Audit]</code> Under reverberation, single-bin coherence or rank-1 covariance cannot rule out coherent reflections (<a href="../04_doa-estimation.html#e04-20">E04-20</a>). Direct-Path Dominance testing (DPD: <a href="https://doi.org/10.1109/TASLP.2014.2337846">Nadiri &amp; Rafaely, 2014</a>; <a href="https://arxiv.org/html/2310.03688v1">Rafaely &amp; Alhaiany, 2018</a>) and Direct-Path Relative Transfer Function estimation (DP-RTF: <a href="https://doi.org/10.1109/TASLP.2016.2598319">Li et al., 2016</a>) differ in observables and assumptions:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Route / Target Quantity)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Route</th>
@@ -1088,7 +1091,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>Multi-snapshot, multi-frequency SBL run</strong>: Author Python core <a href="https://github.com/gerstoft/SBL/blob/d4bba35e9b60907d3024473ba5a41046450baae0/SBL_MF_Python/sbl.py">gerstoft/SBL <code>sbl.py</code></a> (GPL-3.0, <a href="https://doi.org/10.1109/LSP.2016.2598550">Gerstoft et al., 2016</a>) takes dictionary <code>M × G × F</code> and snapshots <code>M × L × F</code> (swapping our last two axes), with noise denominator <code>M - Nsource</code> requiring known source count and spatially white noise.</li>
 </ul>
 <p>Running <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/examples/reproduce_sbl_reference.py"><code>reproduce_sbl_reference.py</code></a> on a 4-mic half-wavelength ULA ($1\ \mathrm{kHz}$, $-80^\circ\text{–}80^\circ$ at $1^\circ$ step, $200$ snapshots, $1000$-iteration cap; <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/sbl_reference.json">SBL report</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Test Condition / True Angles (°))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Test Condition</th>
@@ -1142,7 +1145,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><a id="said-semantic-imaging"></a></p>
 <span id="sec-u-e0bdc331bd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6b64e55480" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-17869a65d7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ba4afab0bf" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6a2d446690" class="anchor-alias" aria-hidden="true"></span><span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="47-学习式定位seld-与语义声学成像" class="anchor-alias" aria-hidden="true"></span><span id="47-learning-based-localization-seld-and-semantic-acoustic-imaging" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-7">4.7 Learning-Based Localization, SELD, and Semantic Acoustic Imaging</h3>
 <p><code>[Verified Run]</code> / <code>[Static Source Audit]</code> Neural localization and SELD systems must be separated cleanly by input features, output geometry, and challenge edition:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Architecture / Repository / License &amp; Evidence Tier)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Architecture / Repository</th>
@@ -1191,7 +1194,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>We executed the standalone post-processing file <code>said/utils/compression.py</code> from <a href="https://arxiv.org/html/2609.31492v1">SAID</a> using pure NumPy (<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/said_compression.json">SAID compression report</a>; neural weights not run):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Synthetic Input &amp; Constraint / Actual Upstream Result)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Synthetic Input &amp; Constraint</th>
@@ -1259,7 +1262,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong><code>stable_solve</code> right-hand shape</strong>: Expects a 2D column matrix RHS; passing a 1D NumPy vector raises <code>IndexError</code>.</li>
 </ol>
 <p>Representative 2024–2026 extensions to mask-guided beamforming (<code>[Paper Index]</code> / <code>[Static Source Audit]</code>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Recent Direction &amp; Source / Pain Point Addressed)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Recent Direction &amp; Source</th>
@@ -1333,7 +1336,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>GNN crossing swap and <code>Stone Soup</code> JPDA</strong>: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/tracking_crossing_dropout_demo.py"><code>tracking_crossing_dropout_demo.py</code></a> constructs two tracks crossing at $40^\circ$ where both 1-to-1 assignments have identical squared residual $2\ \mathrm{deg}^2$ and zero set OSPA, yet hard assignment swaps both identities (raising error to $1.68^\circ$ vs. $0.32^\circ$ with oracle labels). In <a href="https://github.com/dstl/Stone-Soup/blob/8d1edeb07ef8505ed065cbef435cfb5e517d9bdc/docs/tutorials/08_JPDATutorial.py">Stone Soup</a> (MIT; theory in <a href="https://doi.org/10.1109/JOE.1983.1145560">Fortmann et al., 1983</a>), <code>PDAHypothesiser</code> defaults to $p_d=0.85, p_g=0.95$ with missed-detection baseline $1 - p_d p_g$ and requires clutter density per radian/degree. Running extracted <code>JPDA.isvalid</code> across all 16 two-track/three-measurement combinations rejects the 3 duplicate-observation events and keeps all 13 valid events (actual gating resides in the hypothesiser rather than the enumerator comment).</li>
 <li><strong><code>Stone Soup</code> GM-PHD reducer weight redistribution and clipping</strong>: In <a href="https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf">Vo &amp; Ma (2006)</a>, total PHD weight represents expected cardinality (which may exceed $1$). Running pinned <code>GaussianMixtureReducer</code> uncovers non-obvious mass rules:</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Reduction Call &amp; Input Weights / Actual Output Weights)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reduction Call &amp; Input Weights</th>
@@ -1375,7 +1378,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>Integer lifecycle clocks and OSPA / GOSPA</strong>: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/core/lifecycle.py"><code>lifecycle.py</code></a> and <a href="../09_source-tracking.html#e09-19">E09-19</a> use a $1/32000\ \mathrm{s}$ integer clock to separate data-availability age from state age (3 consecutive confirmations, $200\ \mathrm{ms}$ expiry, no ID reuse). For set metrics, <a href="https://arxiv.org/pdf/1601.05585v7">GOSPA (Rahmathullah et al., 2017)</a> at $\alpha=2$ decomposes cleanly into localization, missed, and false terms: for truth $\{32^\circ\}$, estimate $\{30^\circ, 70^\circ\}$, cutoff $10^\circ$, order $1$, GOSPA $= 2 + 5 = 7^\circ$ vs. OSPA $= 6^\circ$. Stone Soup's <code>GOSPAMetric</code> defaults to Euclidean distance (supply wrapped angular distance), leaves component costs unrooted, and sets <code>switching_penalty=0</code>. Recent neural candidates <a href="https://doi.org/10.1109/OJSP.2023.3340057">Neural-SRP (IEEE OJSP 2024)</a> (no code license) and sliding-window PIT <a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2023/pdfs/0000251.pdf">sPIT (EUSIPCO 2023)</a> remain <code>[Paper Index]</code>.</li>
 <li><strong>LOCATA official toolkit static audit</strong>: Plain-text per-file licensed selections of the <a href="https://arxiv.org/pdf/1909.01008">LOCATA</a> I/O and evaluation toolkits were audited without running MATLAB or challenge recordings:</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Pinned Original Source / Actual Selection)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Pinned Original Source</th>
@@ -1397,7 +1400,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>Line-by-line static reading flags six code discrepancies to account for when bridging LOCATA:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Source Entry Point / Pinned Statement and Required Contract Check)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Entry Point</th>
@@ -1433,7 +1436,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <span id="sec-u-b28005a110" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-03df0aa16c" class="anchor-alias" aria-hidden="true"></span><span id="sec-64" class="anchor-alias" aria-hidden="true"></span><span id="sec-65" class="anchor-alias" aria-hidden="true"></span><span id="64-跨章确定性核对工程验收设计与固定版本上游缺陷总表" class="anchor-alias" aria-hidden="true"></span><span id="64-cross-chapter-deterministic-checks-acceptance-matrix-and-pinned-upstream-defect-index" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-6-4">6.4 Cross-Chapter Deterministic Checks, Acceptance Matrix, and Pinned Upstream Defect Index</h3>
 <p><code>[Verified Run]</code> Four pure-NumPy cross-chapter deterministic checks run via <code>.venv/bin/python -m codes.chapters.ch00.cross_chapter.spatial_model_exercises</code>, turning common library traps into reproducible benchmarks:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (Exercise ID &amp; Chapter / Verified Model Conditions)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise ID &amp; Chapter</th>
@@ -1470,7 +1473,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>When building an independent validation bench, vary one factor at a time while logging random seeds, pinned versions, and explicit failure counts:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 23 (Validation Suite / Suggested Fixed Input)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Validation Suite</th>
@@ -1513,7 +1516,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>The table below consolidates the five key pinned upstream defects verified in this guide for quick lookup during patching or library selection (all upstream files remain unmodified; implementation bugs do not invalidate the original papers):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 24 (Defect ID / Pinned Location &amp; Symptom)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Defect ID</th>
@@ -1563,5 +1566,213 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </blockquote>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["beamformer-upstream-audit","beamformer-upstream-audit"],["coarray","coarray"],["dp-rtf-espsr","dp-rtf-espsr"],["imaging-contract-audit","imaging-contract-audit"],["mcra-postfilter","mcra-postfilter"],["part-1-binaural","part-1-binaural"],["part-2-signal-model","part-2-signal-model"],["part-3-geometry","part-3-geometry"],["part-4-doa","part-4-doa"],["part-5-beamforming","part-5-beamforming"],["part-6-tracking","part-6-tracking"],["per-channel-mask-evidence","per-channel-mask-evidence"],["pyfar-deconvolution","pyfar-deconvolution"],["said-semantic-imaging","said-semantic-imaging"],["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-2-4","sec-2-4"],["sec-2-5","sec-2-5"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-3-4","sec-3-4"],["sec-39-10","sec-39-10"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-7","sec-4-7"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-5-4","sec-5-4"],["sec-5-5","sec-5-5"],["sec-5-6","sec-5-6"],["sec-6-1","sec-6-1"],["sec-6-2","sec-6-2"],["sec-6-3","sec-6-3"],["sec-6-4","sec-6-4"],["sec-u-0104eee89b","sec-u-71f5ec061c"],["sec-u-01f5d66786","sec-u-9288900a91"],["sec-u-16be830272","sec-u-3799f712f4"],["sec-u-50a2811871","sec-u-26d5cf6d28"],["sec-u-69aa2f0013","sec-u-44f8932823"],["sec-u-972b26d677","sec-u-da2f30d0d8"],["sec-u-b411c00a20","sec-u-29a552e820"],["sec-u-b6117e0735","sec-u-a16f6b51b4"],["sec-u-c42ff52d0d","sec-u-56e8c51a84"],["spatial-wearable-arrays","spatial-wearable-arrays"],["speed-of-sound","speed-of-sound"],["tracking-contract-audit","tracking-contract-audit"],["tracking-model-lifecycle-sphere","tracking-model-lifecycle-sphere"],["tracking-upstream-audit","tracking-upstream-audit"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

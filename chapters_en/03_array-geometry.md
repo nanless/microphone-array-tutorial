@@ -35,7 +35,7 @@ Figure 8 summarizes the eight geometric configurations most frequently encounter
 - **Subfigure (d) — 4-microphone square / planar array**: Four microphones form a 2D square (the dashed gray circumscribed circle indicates that it can equivalently be viewed as a 4-element uniform circular array). Because it possesses two orthogonal horizontal baselines (transverse and longitudinal), it can jointly estimate two in-plane direction cosines; however, whenever the array plane is acoustically open on both sides, symmetric mirror points in the upper and lower half-spaces still produce identical arrival-time differences.
 - **Subfigure (e) — 6-microphone Uniform Circular Array plus center microphone ($6+1$ UCA)**: Six blue elements are distributed uniformly every $60^\circ$ around a circle, supplemented by a center reference microphone marked with a red star at the origin. Its projected aperture across $360^\circ$ of horizontal azimuth is balanced without the endfire blind zone of a linear array, making it the classic topology for tabletop smart speakers and puck-style conference speakerphones.
 - **Subfigure (f) — 32-microphone Fibonacci quasi-uniform spherical array**: Sensors populate a 3D spherical shell along a deterministic spherical spiral lattice so that baselines span all three $(x,y,z)$ coordinates simultaneously, leaving no planar mirror blind spots over the full $4\pi$ steradians of solid angle; it is widely deployed in spherical-harmonic sound-field recording, robot audition heads, and acoustic cameras.
-- **Subfigure (g) — 12-microphone logarithmic spiral array ($r_k=r_0 a^k$)**: Sensors expand outward along a spiral whose polar radius grows exponentially. Inner short baselines prevent spatial aliasing at high frequencies while outer wide-span baselines narrow the mainlobe at low frequencies, and the aperiodic layout breaks up the periodic high-frequency grating lobes of regular lattices—making it a workhorse geometry for acoustic imaging arrays (detailed in Chapter 12).
+- **Subfigure (g) — 12-microphone logarithmic spiral array ($r_k=r_0 a^k$)**: Sensors expand outward along a spiral whose radius grows exponentially. Short inner baselines work at higher frequencies, and long outer baselines help narrow the mainlobe at lower frequencies. Aperiodic spacing breaks up the periodic grating lobes of a regular lattice. Use the full array coordinates to check the usable frequency band and field of view ([Chapter 12](12_acoustic-imaging.md)).
 - **Subfigure (h) — Distributed / irregular array**: Five nodes are scattered at irregular room-scale coordinates (the dashed gray polygon delineates their convex hull). Multi-meter baselines yield exceptional geometric sensitivity and spatial diversity against occlusion, but individual nodes typically run on independent sampling clocks and experience strongly unequal direct-to-reverberant ratios, requiring joint deployment with the cross-device clock synchronization and distributed cooperation algorithms of Chapters 10 and 13.
 
 One common beginner misconception warrants immediate clarification: arranging bare omnidirectional microphones in a circle or a line does not cause the hardware itself to form a directional mainlobe. Sensor coordinates merely determine the inter-channel time-delay differences imprinted by arriving sound waves. Actual directional mainlobes and nulls are synthesized by backend signal-processing weights; changing the weight vector on the same physical array produces an entirely different spatial response.
@@ -50,7 +50,7 @@ The table below compares six mainstream multi-microphone geometries across direc
 | **Uniform Circular Array (UCA)** | Horizontal $360^\circ$ azimuth | Balanced effective projected aperture across all horizontal azimuths, no endfire blind zone | Discrete rotational symmetry for finite $M$; a single coplanar ring retains upper/lower half-space mirror ambiguity | Smart speakers, tabletop conference pucks |
 | **Square / Planar Array** | Single-sided hemisphere | Two non-collinear baselines jointly estimate 3D azimuth and elevation | Symmetric mirror directions on opposite sides of the array plane share identical delays; requires a baffle or half-space prior | Wall-mounted panels, display-bezel all-in-ones |
 | **Spherical Array (Rigid / Open)** | Full $4\pi$ steradians | Uniform 3D geometric sensitivity; expands directly into orthogonal spherical harmonics | High physical volume and channel count; rigid spheres require scattering manifolds, open spheres are ill-conditioned at spherical Bessel zeros | Robot audition heads, Ambisonics capture |
-| **Spiral / Logarithmic Array** | Depends on coplanarity | Combines inner alias-free spacing with outer narrow mainlobe; aperiodic layout suppresses periodic high-frequency grating lobes | Lacks shift-invariant structure; broadband weight design is more involved | Acoustic cameras, broadband array research |
+| **Spiral / Logarithmic Array** | Depends on coplanarity | Short and long baselines suit different bands. Aperiodic spacing breaks up periodic grating lobes | Lacks shift invariance. Check directional ambiguities for the band and field of view | Acoustic cameras, broadband array research |
 | **Distributed / Irregular Array** | Depends on 3D node span | Meter-scale span yields high spatial diversity, boosting occlusion resilience and near-field 3D localization accuracy | Nodes exhibit independent crystal clock drift, unequal path loss, and packet drops; relies on clock sync and self-calibration | Large multi-node conference rooms, robot networks |
 
 Reading this table against product goals makes topology selection clear: if a tabletop smart speaker only needs **$360^\circ$ horizontal azimuth** localization, a planar UCA suffices. If a drone or ceiling terminal must also tell sounds from above apart from sounds below, no single-layer coplanar array can break upper/lower mirror symmetry from delays alone—out-of-plane elements or acoustic shadowing from a rigid housing are required.
@@ -293,16 +293,17 @@ Equation (3-4) highlights the core scaling: **converting a fixed TDOA error $\de
     A $10\ \mathrm{\mu s}$ delay error near broadside shifts the angle by roughly **$4.9^\circ$** (exact $\arcsin(0.08575)\approx4.92^\circ$).
 
 - **Direction 2 — Near endfire ($\theta=85^\circ$)**: First-order linearization breaks down here ($4.91^\circ/\cos 85^\circ\approx56.4^\circ$ is severely misleading) because the physical ceiling is $\tau_{\max}=0.04/343\approx116.62\ \mathrm{\mu s}$ while the true delay at $85^\circ$ is $\tau_{12}=(0.04/343)\sin 85^\circ\approx116.17\ \mathrm{\mu s}$, sitting right against the ceiling. Positive and negative perturbations behave asymmetrically:
-  - A $+10\ \mathrm{\mu s}$ error produces $126.17\ \mathrm{\mu s}>\tau_{\max}$, giving $c\hat\tau_{12}/d\approx1.082>1$, outside the real domain $[-1,1]$ of $\arcsin$ so no physical angle exists. Production software should log an explicit out-of-range flag (see all four cases in [Exercise E03-02](#e03-02));
-  - A $-10\ \mathrm{\mu s}$ error yields $\hat\tau_{12}=116.1743-10=106.1743\ \mathrm{\mu s}$; substituting into exact $\arcsin$ gives
 
-      $$\begin{aligned}
-      \hat\theta&=\arcsin\!\left(
-      \frac{343\times106.1743\times10^{-6}}{0.04}\right)\\
-      &\approx65.57^\circ,
-      \end{aligned}$$
+    - A $+10\ \mathrm{\mu s}$ error produces $126.17\ \mathrm{\mu s}>\tau_{\max}$, giving $c\hat\tau_{12}/d\approx1.082>1$, outside the real domain $[-1,1]$ of $\arcsin$ so no physical angle exists. Production software should log an explicit out-of-range flag (see all four cases in [Exercise E03-02](#e03-02));
+    - A $-10\ \mathrm{\mu s}$ error yields $\hat\tau_{12}=116.1743-10=106.1743\ \mathrm{\mu s}$; substituting into exact $\arcsin$ gives
 
-      pulling the angle from $85^\circ$ down to $65.6^\circ$—a **$19.4^\circ$** bias, roughly four times the broadside error.
+        $$\begin{aligned}
+        \hat\theta&=\arcsin\!\left(
+        \frac{343\times106.1743\times10^{-6}}{0.04}\right)\\
+        &\approx65.57^\circ,
+        \end{aligned}$$
+
+        pulling the angle from $85^\circ$ down to $65.6^\circ$—a **$19.4^\circ$** bias, roughly four times the broadside error.
 
 - **Engineering takeaway and boundary**: Because linear arrays suffer this asymmetric "positive error out-of-bounds, negative error magnified severalfold" compression near endfire, wide-field soundbars must either widen the baseline and raise SNR to shrink $\delta\tau_{12}$, or switch to a circular or bent multi-axis layout to keep edge directions in a high-sensitivity projected aperture zone.
 
@@ -402,6 +403,7 @@ A 6-microphone uniform circular ring is a classic tabletop smart-speaker layout.
         \end{aligned}$$
 
         Because any nonzero integer pair obeys $k_1^2+k_1k_2+k_2^2=(k_1+\frac12 k_2)^2+\frac34 k_2^2\ge 1$ (attaining $1$ at $(\pm1,0),(0,\pm1),(1,-1),(-1,1)$), the shortest nonzero dual-lattice norm is strictly $\|\vec w\|_{\min}=\frac{2}{\sqrt{3}d}$.
+
     - **Step 3 — Compare physical span against $\|\vec w\|_{\min}$**: Any two distinct horizontal unit vectors obey $0<\|\vec u-\vec v\|_2\le 2$, so
 
         $$\begin{aligned}
@@ -658,7 +660,7 @@ Consequently, the prototype's first lag hole appears at $\pm(M_1+M_2)$, leaving 
 When studying coarrays, keep three physical distinctions clear:
 
 1. **Virtual lag count is not independent physical channels**: Those $23$ lags come from reorganizing $6\times6=36$ covariance entries rather than recording $23$ independent waveforms. One-sided contiguous lags $0,\dots,L$ build an $(L+1)\times(L+1)$ virtual covariance ($6\times6$ for ULA, $12\times12$ for nested). With uncorrelated sources and ample snapshots, subspace methods leverage this $12\times12$ matrix to exceed the physical $M-1=5$ source limit, yet resolvable sources never equal the two-sided lag count $23$.
-2. **Distinguish physical aperture, two-sided lag span, and virtual ULA aperture**: Nested array $\{0,1,2,3,7,11\}$ already has physical span $L=11$ ($\lambda/2$ units); its two-sided signed lag span is $2L=22$, while the reconstructed 12-element virtual ULA still has one-sided aperture $L=11$. Coarray processing fills vacant internal ticks in second-order statistics to prevent sparse grating lobes rather than doubling physical aperture.
+2. **Distinguish physical aperture, two-sided lag span, and virtual ULA aperture**: The array $\{0,1,2,3,7,11\}$ spans $L=11$ in $\lambda/2$ units. Its signed lags run from $-11$ to $+11$, spanning $2L=22$. The reconstructed 12-element virtual ULA still spans $L=11$. Contiguous lags give direction-finding algorithms access to virtual-ULA second-order statistics. Evaluate the sidelobes of a direct physical-array beam separately.
 3. **Compare conventional beamforming at equal physical aperture**: Comparing span-$5$ ULA against span-$11$ nested array mixes different apertures. Fixing total physical span at $0.11\ \mathrm{m}$ for $6$ mics at $4\ \mathrm{kHz}$ broadside equal-weight DSB (weight $1/6$, i.i.d. noise), Eq. (3-7) yields (reproduced by [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py)):
 
 | Equal-Aperture 6-Mic Layout ($x$-coordinates in $\mathrm{m}$) | Exact HPBW (°) | Linear WNG | $\mathrm{WNG}_{\mathrm{dB}}$ (dB) |
@@ -666,7 +668,9 @@ When studying coarrays, keep three physical distinctions clear:
 | Uniformly spaced ULA: $0, 0.022, 0.044, 0.066, 0.088, 0.11$ | $33.867$ | $6$ | $7.782$ |
 | Nested sparse array: $0, 0.01, 0.02, 0.03, 0.07, 0.11$ | $33.869$ | $6$ | $7.782$ |
 
-At matched $0.11\ \mathrm{m}$ aperture, equal-weight DSB gives nearly identical beamwidth ($\approx 33.87^\circ$) and identical WNG; however, the nested array's wide outer gaps raise its direct equal-weight DSB peak sidelobe from $-12.43\ \mathrm{dB}$ (ULA) to $-5.60\ \mathrm{dB}$ (at $\pm61.9^\circ$). A nested array's true advantage lies not in first-order DSB, but in keeping $1\ \mathrm{cm}$ inner baselines against high-frequency aliasing while filling all lags in second-order statistics.
+At a matched aperture of $0.11\ \mathrm{m}$, equal-weight DSB gives both layouts a beamwidth of about $33.87^\circ$ and the same WNG. With the nested array's wide outer gaps, its peak sidelobe reaches $-5.60\ \mathrm{dB}$ at $\pm61.9^\circ$, compared with $-12.43\ \mathrm{dB}$ for the ULA.
+
+The nested array's $1\ \mathrm{cm}$ short baseline helps distinguish directions at the example frequency of $4\ \mathrm{kHz}$. All baselines are integer multiples of $1\ \mathrm{cm}$. At $f=c/(2\times0.01)=17.15\ \mathrm{kHz}$, the two endfire directions therefore have identical normalized steering vectors. Localization from virtual lags shares this physical ambiguity.
 
 ![Figure 10 Sparse arrays and difference coarrays](../figures_en/fig10_sparse_array.png)
 
@@ -710,65 +714,67 @@ To see how a **small physical covariance $\mathbf R_{xx}$ builds a larger virtua
 
 - **Setup**: Three physical sensors sit at half-wavelength ticks $\{p_0,p_1,p_2\}=\{0,1,3\}$ (tick $2$ vacant). Two unit-power ($P_1=P_2=1$) uncorrelated sources arrive from $\theta_1=0^\circ$ ($\sin 0^\circ=0$) and $\theta_2=+30^\circ$ ($\sin 30^\circ=1/2$), with i.i.d. white noise $\sigma_v^2=0.1$.
 - **Step 1 — Physical steering vectors and $3\times3$ covariance $\mathbf R_{xx}$**: With $a_m(\theta)=e^{\mathrm{j}\pi p_m\sin\theta}$ on $\{0,1,3\}$:
-  - $\theta_1=0^\circ$: $\vec a(0^\circ)=[1,\,1,\,1]^\top$;
-  - $\theta_2=30^\circ$: phases $0,\pi/2,3\pi/2$ give $\vec a(30^\circ)=[1,\,\mathrm{j},\,-\mathrm{j}]^\top$.
 
-  Summing outer products plus $0.1\mathbf I_3$ gives (rows/columns indexed by $0,1,3$):
+    - $\theta_1=0^\circ$: $\vec a(0^\circ)=[1,\,1,\,1]^\top$;
+    - $\theta_2=30^\circ$: phases $0,\pi/2,3\pi/2$ give $\vec a(30^\circ)=[1,\,\mathrm{j},\,-\mathrm{j}]^\top$.
 
-  $$\begin{aligned}
-  \mathbf R_{xx}
-  &=\vec a(0^\circ)\vec a(0^\circ)^H+\vec a(30^\circ)\vec a(30^\circ)^H+0.1\mathbf I_3\\
-  &=\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}\\
-  &\quad +\begin{bmatrix}
-  1&-\mathrm{j}&\mathrm{j}\\
-  \mathrm{j}&1&-1\\
-  -\mathrm{j}&-1&1
-  \end{bmatrix}
-  +0.1\mathbf I_3\\
-  &=\begin{bmatrix}
-  2.1 & 1-\mathrm{j} & 1+\mathrm{j}\\
-  1+\mathrm{j} & 2.1 & 0\\
-  1-\mathrm{j} & 0 & 2.1
-  \end{bmatrix}.
-  \end{aligned}$$
+    Summing outer products plus $0.1\mathbf I_3$ gives (rows/columns indexed by $0,1,3$):
+
+    $$\begin{aligned}
+    \mathbf R_{xx}
+    &=\vec a(0^\circ)\vec a(0^\circ)^H+\vec a(30^\circ)\vec a(30^\circ)^H+0.1\mathbf I_3\\
+    &=\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}\\
+    &\quad +\begin{bmatrix}
+    1&-\mathrm{j}&\mathrm{j}\\
+    \mathrm{j}&1&-1\\
+    -\mathrm{j}&-1&1
+    \end{bmatrix}
+    +0.1\mathbf I_3\\
+    &=\begin{bmatrix}
+    2.1 & 1-\mathrm{j} & 1+\mathrm{j}\\
+    1+\mathrm{j} & 2.1 & 0\\
+    1-\mathrm{j} & 0 & 2.1
+    \end{bmatrix}.
+    \end{aligned}$$
 
 - **Step 2 — Extract contiguous lags $r[-3]\text{--}r[+3]$ via $\ell=p_i-p_j$**:
-  - $\ell=0$ (diagonals): $r[0]=2.1$;
-  - $\ell=+1$ ($p_1-p_0=1$, entry $R_{10}$): $r[1]=1+\mathrm{j}$;
-  - $\ell=+2$ ($p_2-p_1=2$, entry $R_{21}$): $r[2]=0$;
-  - $\ell=+3$ ($p_2-p_0=3$, entry $R_{20}$): $r[3]=1-\mathrm{j}$;
-  - Negative lags by conjugation $r[-\ell]=r[\ell]^*$: $r[-1]=1-\mathrm{j}$, $r[-2]=0$, $r[-3]=1+\mathrm{j}$.
+
+    - $\ell=0$ (diagonals): $r[0]=2.1$;
+    - $\ell=+1$ ($p_1-p_0=1$, entry $R_{10}$): $r[1]=1+\mathrm{j}$;
+    - $\ell=+2$ ($p_2-p_1=2$, entry $R_{21}$): $r[2]=0$;
+    - $\ell=+3$ ($p_2-p_0=3$, entry $R_{20}$): $r[3]=1-\mathrm{j}$;
+    - Negative lags by conjugation $r[-\ell]=r[\ell]^*$: $r[-1]=1-\mathrm{j}$, $r[-2]=0$, $r[-3]=1+\mathrm{j}$.
 
 - **Step 3 — Assemble $4\times4$ virtual Toeplitz matrix $T_{\alpha\beta}=r[\alpha-\beta]$ ($\alpha,\beta\in\{0,1,2,3\}$)**:
 
-  $$\begin{aligned}
-  \mathbf T&=\begin{bmatrix}
-  r[0] & r[-1] & r[-2] & r[-3]\\
-  r[1] & r[0] & r[-1] & r[-2]\\
-  r[2] & r[1] & r[0] & r[-1]\\
-  r[3] & r[2] & r[1] & r[0]
-  \end{bmatrix}\\
-  &=\begin{bmatrix}
-  2.1 & 1-\mathrm{j} & 0 & 1+\mathrm{j}\\
-  1+\mathrm{j} & 2.1 & 1-\mathrm{j} & 0\\
-  0 & 1+\mathrm{j} & 2.1 & 1-\mathrm{j}\\
-  1-\mathrm{j} & 0 & 1+\mathrm{j} & 2.1
-  \end{bmatrix}.
-  \end{aligned}$$
+    $$\begin{aligned}
+    \mathbf T&=\begin{bmatrix}
+    r[0] & r[-1] & r[-2] & r[-3]\\
+    r[1] & r[0] & r[-1] & r[-2]\\
+    r[2] & r[1] & r[0] & r[-1]\\
+    r[3] & r[2] & r[1] & r[0]
+    \end{bmatrix}\\
+    &=\begin{bmatrix}
+    2.1 & 1-\mathrm{j} & 0 & 1+\mathrm{j}\\
+    1+\mathrm{j} & 2.1 & 1-\mathrm{j} & 0\\
+    0 & 1+\mathrm{j} & 2.1 & 1-\mathrm{j}\\
+    1-\mathrm{j} & 0 & 1+\mathrm{j} & 2.1
+    \end{bmatrix}.
+    \end{aligned}$$
 
 - **Verification, $K=3>M-1$ breakthrough, and finite-sample spatial smoothing**: Although tick $2$ has no physical sensor, $p_2-p_1=2$ supplies $r[2]=0$. Define 4D virtual steering vectors $\vec v_1=[1,1,1,1]^\top$ and $\vec v_2=[1,\mathrm{j},-1,-\mathrm{j}]^\top$: directly checking inner products gives $\vec v_1^H\vec v_2=1+\mathrm{j}-1-\mathrm{j}=0$, $\|\vec v_1\|_2^2=\|\vec v_2\|_2^2=4$, and $\mathbf T=\vec v_1\vec v_1^H+\vec v_2\vec v_2^H+0.1\mathbf I_4$. Hence $\mathbf T\vec v_1=4.1\vec v_1$, $\mathbf T\vec v_2=4.1\vec v_2$, and the orthogonal 2D noise subspace has eigenvalue $0.1$, separating signal and noise cleanly.
 
-  Now add a 3rd unit-power uncorrelated source at $\theta_3=-30^\circ$ ($\vec a(-30^\circ)=[1,-\mathrm{j},\mathrm{j}]^\top$) on the same $M=3$ physical sensors: the $3\times3$ physical covariance $\mathbf R_{xx}$ has no noise subspace left (conventional physical MUSIC resolves at most $M-1=2$ sources).
+    Now add a 3rd unit-power uncorrelated source at $\theta_3=-30^\circ$ ($\vec a(-30^\circ)=[1,-\mathrm{j},\mathrm{j}]^\top$) on the same $M=3$ physical sensors: the $3\times3$ physical covariance $\mathbf R_{xx}$ has no noise subspace left (conventional physical MUSIC resolves at most $M-1=2$ sources).
 
-  In the $4\times4$ virtual matrix $\mathbf T$, however, the new virtual steering vector $\vec v_3=[1,-\mathrm{j},-1,\mathrm{j}]^\top$ is orthogonal to both $\vec v_1$ and $\vec v_2$ with $\|\vec v_3\|_2^2=4$, yielding real lags $r[0]=3.1,r[\pm1]=1,r[\pm2]=-1,r[\pm3]=1$ and eigenvalues $4.1,4.1,4.1,0.1$ (noise eigenvector $[1,-1,1,-1]^\top$)—genuinely resolving **$K=3>M-1=2$** sources.
+    In the $4\times4$ virtual matrix $\mathbf T$, however, the new virtual steering vector $\vec v_3=[1,-\mathrm{j},-1,\mathrm{j}]^\top$ is orthogonal to both $\vec v_1$ and $\vec v_2$ with $\|\vec v_3\|_2^2=4$, yielding real lags $r[0]=3.1,r[\pm1]=1,r[\pm2]=-1,r[\pm3]=1$ and eigenvalues $4.1,4.1,4.1,0.1$ (noise eigenvector $[1,-1,1,-1]^\top$)—genuinely resolving **$K=3>M-1=2$** sources.
 
-  In finite snapshots, plugging sample lag averages $\hat r[\ell]$ directly into $\mathbf T$ **does not guarantee positive semidefiniteness** ([E03-07](#e03-07) shows single snapshot $[1,0,1]^\top$ producing eigenvalue $-1/3$). Subspace pipelines therefore apply **coarray spatial smoothing** ([Pal and Vaidyanathan 2010, Section IV](https://doi.org/10.1109/TSP.2010.2049264)):
+    In finite snapshots, plugging sample lag averages $\hat r[\ell]$ directly into $\mathbf T$ **does not guarantee positive semidefiniteness** ([E03-07](#e03-07) shows single snapshot $[1,0,1]^\top$ producing eigenvalue $-1/3$). Subspace pipelines therefore apply **coarray spatial smoothing** ([Pal and Vaidyanathan 2010, Section IV](https://doi.org/10.1109/TSP.2010.2049264)):
 
-  $$\mathbf R_{\mathrm{ss}}
-  =\frac{1}{L+1}\sum_{q=0}^{L}\vec t_q\vec t_q^H
-  =\frac{1}{L+1}\mathbf T\mathbf T^H.$$
+    $$\mathbf R_{\mathrm{ss}}
+    =\frac{1}{L+1}\sum_{q=0}^{L}\vec t_q\vec t_q^H
+    =\frac{1}{L+1}\mathbf T\mathbf T^H.$$
 
-  The $L+1$ columns $\vec t_q$ of $\mathbf T$ represent $L+1$ overlapping length-$(L+1)$ virtual subarrays sliding across contiguous lags $[-L,+L]$. Averaging their outer products ensures $\vec v^H\mathbf R_{\mathrm{ss}}\vec v=\frac{1}{L+1}\|\mathbf T^H\vec v\|_2^2\ge0$ for all $\vec v$, strictly restoring Hermitian PSD (see [E03-07](#e03-07) Eq. (3-16) for the single-snapshot counterexample and squared-eigenvalue mapping).
+    The $L+1$ columns $\vec t_q$ of $\mathbf T$ represent $L+1$ overlapping length-$(L+1)$ virtual subarrays sliding across contiguous lags $[-L,+L]$. Averaging their outer products ensures $\vec v^H\mathbf R_{\mathrm{ss}}\vec v=\frac{1}{L+1}\|\mathbf T^H\vec v\|_2^2\ge0$ for all $\vec v$, strictly restoring Hermitian PSD (see [E03-07](#e03-07) Eq. (3-16) for the single-snapshot counterexample and squared-eigenvalue mapping).
 
 <a name="sec-3-3-3"></a>
 

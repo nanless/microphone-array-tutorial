@@ -123,7 +123,17 @@ def near_field_steering(
     if np.any(distances <= minimum_distance):
         raise ValueError("point source is too close to a microphone")
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        relative_delay = (distances - distances[reference]) / sound_speed
+        reference_distance = distances[reference]
+        range_difference = distances - reference_distance
+        baselines = microphones - microphones[reference]
+        if np.max(np.abs(baselines)) < 2.0**-20 * reference_distance:
+            # Rationalize each range difference when the aperture is much
+            # smaller than the range, before subtraction erases the baseline.
+            look_direction = (source - microphones[reference]) / reference_distance
+            range_sum = 1.0 + distances / reference_distance
+            offsets = baselines / reference_distance - 2.0 * look_direction
+            range_difference = np.einsum("md,md->m", baselines, offsets) / range_sum
+        relative_delay = range_difference / sound_speed
         phase = -2.0j * np.pi * frequencies[:, None] * relative_delay[None, :]
     if not np.all(np.isfinite(phase)):
         raise ValueError("steering phase exceeds floating-point range")

@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 9 章 · 声源追踪 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 9 章 · 声源追踪</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/09_source-tracking.html" data-lang-peer="../site_en/09_source-tracking.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 9 章 · 声源追踪</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/09_source-tracking.html" data-lang-peer="../site_en/09_source-tracking.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -490,8 +493,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-1">9.1 问题与声学特殊性</h2>
 <h3 id="sec-u-be1ad2c794">本章最小术语与阅读顺序</h3>
 <p>第 4 章的声源定位回答“这一帧声音从哪里来”，本章的声源追踪则回答“结合此前积累的观测，当前声源位于哪个方向或位置，不确定度有多大”。</p>
-<p>阅读本章时，建议先跟着算例 9-1 手算走通一次卡尔曼递推，再理解粒子滤波的加权与重采样以及多目标数据关联。最后核对系统接口中的状态时间戳，避免把滞后的过去方向误当作当前波束指向。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<p>初读先用<a href="#sec-9-2">§9.2</a> 的算例 9-1 分清两步：运动模型给出先验方向，新观测再修正方向与不确定度。然后做 <a href="#e09-05">E09-05</a>，看角度接缝怎样影响观测门控。如果要把追踪结果交给波束形成器，再读<a href="#sec-9-4">§9.4</a> 的状态时刻和生效时刻。处理多峰或多人场景时，可继续比较粒子滤波与<a href="#sec-9-3">§9.3</a> 的多目标关联。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（术语 / 本章含义）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">术语</th>
@@ -546,7 +549,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>以阵列中心在原点 $(0,0)$、声源在 $(1\ \mathrm{m},2\ \mathrm{m})$ 为例，本书约定给出 $\operatorname{atan2}(1,2)\approx 26.565^\circ$；若两参数颠倒，算出的 $\operatorname{atan2}(2,1)\approx 63.435^\circ$ 实际是以 $+x$ 轴为零点的极角。两套角度本身都合法，但定位模块、追踪器与波束形成器的导向矢量必须共用同一套约定，混传会直接让波束偏离目标。</p>
 <p>从几何可观测性看，单个固定阵列仅凭方位角无法唯一确定声源距离。仍以原点处的阵列为例，位于 $(1\ \mathrm{m},1\ \mathrm{m})$ 与 $(2\ \mathrm{m},2\ \mathrm{m})$ 的两个声源处在同一条射线上，$\operatorname{atan2}$ 均输出 $45^\circ$，沿径向按任意正比例缩放坐标完全不改变方位读数。</p>
 <p>即便把多帧方位角串联起来，只要阵列静止在原点且声源做未知常速度直线运动 $\vec{p}(t)=\vec{p}_0+t\vec{v}$（暂忽略传播时延），将初位与初速同时乘以任意正比例因子 $a>0$，对每个时刻 $t$ 都有 $\vec{p}_a(t)=a\vec{p}(t)$。由于正因子 $a$ 在两坐标比值中被完全约去，四象限反正切满足正齐次性 $\operatorname{atan2}(ax,ay)=\operatorname{atan2}(x,y)$，于是：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-1" class="equation-anchor">$$\begin{aligned}
 \vec{p}(t)&=\vec{p}_0+t\vec{v},\\
 \vec{p}_a(t)&=a\vec{p}_0+t(a\vec{v})=a\vec{p}(t),\\
 h(\vec{p}_a(t))&=h(\vec{p}(t)).
@@ -559,7 +562,7 @@ h(\vec{p}_a(t))&=h(\vec{p}(t)).
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-2">9.2 单目标追踪</h2>
 <h3 id="sec-9-2-1">9.2.1 卡尔曼预测、观测更新与角度边界</h3>
 <p>设离散时间帧索引为 $t$，待估计的 $d$ 维状态列向量为 $\vec{s}_t\in\mathbb{R}^d$，定位器提供的 $p$ 维观测列向量为 $\vec{z}_t\in\mathbb{R}^p$。线性状态空间模型写为</p>
-<p>$$\begin{aligned}
+<p id="eq-9-2" class="equation-anchor">$$\begin{aligned}
 \vec{s}_t&=\mathbf{F}\vec{s}_{t-1}+\vec{v}_t,\\
 \vec{z}_t&=\mathbf{H}\vec{s}_t+\vec{w}_t.
 \end{aligned}\tag{9-2}$$</p>
@@ -571,7 +574,7 @@ h(\vec{p}_a(t))&=h(\vec{p}(t)).
 <p>核对矩阵量纲时，协方差矩阵第 $(i,j)$ 个元素的单位等于第 $i$ 与第 $j$ 个状态分量单位的乘积。例如两维角运动状态 $\vec{s}_t=[\theta_t,\dot{\theta}_t]^\top$（度、度/帧）的 $\mathbf{P}_t$ 主对角元单位分别是 $\mathrm{deg}^2$ 与 $(\mathrm{deg/frame})^2$，非对角元单位是 $\mathrm{deg}^2/\mathrm{frame}$，观测矩阵 $\mathbf{H}=[1,\ 0]$。若引入角加速度组成三维状态 $[\theta,\dot{\theta},\ddot{\theta}]^\top$，则 $\mathbf{H}=[1,\ 0,\ 0]$，不要将其误当作三维空间坐标。</p>
 <p>当定位器每帧只输出单个方位角时（$p=1$），观测退化为标量 $\theta_t^{\mathrm{obs}}$，$\mathbf{R}$ 与新息协方差 $\mathbf{S}_t$ 均退化为 $1\times 1$ 标量方差，下文标量情形记作 $R$ 与 $S_t$，一般多维推导保留粗体 $\mathbf{R}$ 与 $\mathbf{S}_t$。</p>
 <p>整个递推贝叶斯追踪由“预测—门控—更新”闭环交替推进，图 104 先给出这一闭环的直观全貌，并预览单高斯卡尔曼滤波与多峰粒子滤波在后验表示上的分工：</p>
-<p><img alt="图104：递推贝叶斯追踪（预测—门控—更新）与卡尔曼对比粒子滤波" src="../figures/fig104_bayesian_kf_vs_pf.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig104_bayesian_kf_vs_pf.png"><img alt="图104：递推贝叶斯追踪（预测—门控—更新）与卡尔曼对比粒子滤波" src="../figures/fig104_bayesian_kf_vs_pf.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 104 可以先把全节脉络装进脑中：每一帧先用运动模型把上一帧后验外推为先验（<strong>预测</strong>），再用统计门限筛除明显离群的混响假峰（<strong>门控</strong>），最后把通过检验的观测与先验按各自不确定度融合成新的后验（<strong>更新</strong>）。当后验近似单峰对称时，卡尔曼滤波只需递推一个均值向量和一个协方差椭圆；当强反射或非线性映射使后验出现双峰或偏斜时，则改由 §9.2.4 的粒子滤波用一组带权样本云来刻画分布形状。</p>
 <p>在推导具体算法之前，先用三条概率基础把整个递推追踪框架统一起来：全概率公式 $p(x)=\int p(x\mid y)p(y)\,\mathrm{d}y$、贝叶斯定理 $p(x\mid z)\propto p(z\mid x)p(x)$，以及一阶马尔可夫假设（当前状态只依赖上一帧状态，当前观测在给定当前状态后与其他帧条件独立）。</p>
 <p>从直觉上看，单目标追踪就像一场“反复搬运再削尖概率云”的两拍循环：预测步把上一帧的后验概率云按运动规律推向下一帧，同时因运动扰动自然变宽；更新步则用本帧定位似然给每个候选状态打分，相符处抬高、不符处压平，再重新归一化为新后验。</p>
@@ -604,11 +607,11 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 <ol>
 <li>
 <p><strong>预测状态</strong>：</p>
-<p>$$\hat{\vec{s}}^-_t = \mathbf{F}\hat{\vec{s}}_{t-1}.\tag{9-3}$$</p>
+<p id="eq-9-3" class="equation-anchor">$$\hat{\vec{s}}^-_t = \mathbf{F}\hat{\vec{s}}_{t-1}.\tag{9-3}$$</p>
 </li>
 <li>
 <p><strong>预测协方差</strong>：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-4" class="equation-anchor">$$\begin{aligned}
     \mathbf{P}^-_t&=\mathbf{F}\mathbf{P}_{t-1}\mathbf{F}^\top
     +\mathbf{Q}.
     \end{aligned}\tag{9-4}$$</p>
@@ -616,7 +619,7 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 </li>
 <li>
 <p><strong>计算卡尔曼增益</strong>：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-5" class="equation-anchor">$$\begin{aligned}
     \mathbf{S}_t&=\mathbf{H}\mathbf{P}_t^-\mathbf{H}^\top+\mathbf{R},\\
     \mathbf{K}_t&=\mathbf{P}_t^-\mathbf{H}^\top\mathbf{S}_t^{-1}.
     \end{aligned}\tag{9-5}$$</p>
@@ -624,7 +627,7 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 </li>
 <li>
 <p><strong>更新状态</strong>：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-6" class="equation-anchor">$$\begin{aligned}
     \nu_t&=\theta_t^{\mathrm{obs}}-\mathbf{H}\hat{\vec{s}}_t^-,\\
     \hat{\vec{s}}_t&=\hat{\vec{s}}_t^-+\mathbf{K}_t\nu_t.
     \end{aligned}\tag{9-6}$$</p>
@@ -632,13 +635,13 @@ p(\vec{s}_t\mid\vec{z}_{1:t-1})\,\mathrm{d}\vec{s}_t.
 </li>
 <li>
 <p><strong>更新协方差</strong>：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-7" class="equation-anchor">$$\begin{aligned}
     \mathbf{P}_t&=(\mathbf{I}-\mathbf{K}_t\mathbf{H})\mathbf{P}^-_t.
     \end{aligned}\tag{9-7}$$</p>
 </li>
 </ol>
 <p>方位角跨越表示区间边界时，式(9-6)的角度新息不能直接做普通实数减法。若系统将水平方位角主值固定在半开区间 $[-180^\circ,180^\circ)$，可定义最短圆周角环绕算子：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-8" class="equation-anchor">$$\begin{aligned}
 b&=\alpha+180^\circ,\\
 r&=b\bmod 360^\circ,\\
 \operatorname{wrap}_{180}(\alpha)&=r-180^\circ.
@@ -744,14 +747,14 @@ S_t&=\mathbf{H}\mathbf{P}_t^-\mathbf{H}^\top+R
 -\mathbf{K}_t\vec{w}_t.
 \end{aligned}$$</p>
 <p>在给定更新前历史信息的条件下，先验误差 $\vec{e}_t^-$ 与观测噪声 $\vec{w}_t$ 零均值且互不相关，协方差分别为 $\mathbf{P}_t^-$ 与 $\mathbf{R}$。只要增益 $\mathbf{K}_t$ 在该条件下固定（即便它并非最优），计算条件外积期望时交叉项为零，便得到 <strong>Joseph 协方差更新式</strong>：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-9" class="equation-anchor">$$\begin{aligned}
 \mathbf{A}_t&=\mathbf{I}-\mathbf{K}_t\mathbf{H},\\
 \mathbf{P}_t&=\mathbf{A}_t\mathbf{P}_t^-\mathbf{A}_t^\top
 +\mathbf{K}_t\mathbf{R}\mathbf{K}_t^\top.
 \end{aligned}\tag{9-9}$$</p>
 <p>若门控或增益还依赖本轮新息，就不能直接把它提到期望外面；此时式(9-9)仍可作为保持半正定的名义协方差递推，真实误差协方差需另行验证（详见<a href="06_aec.html">第 6 章卡尔曼 AEC 推导</a>）。</p>
 <p>有了式(9-9)，求最优增益就变成一道极值题：挑选 $\mathbf{K}_t$ 使后验均方误差总和——即协方差的迹 $J(\mathbf{K}_t)=\operatorname{tr}(\mathbf{P}_t)$——最小。先核对一维标量情形（$d=p=1,H=1$）：后验误差为 $e^+=(1-k)e^--kw$，对 $k$ 求导令其为零：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-10" class="equation-anchor">$$\begin{aligned}
 J(k)&=\mathbb{E}[(s-\hat{s}^+)^2]=(1-k)^2P^-+k^2R,\\
 J'(k)&=-2(1-k)P^-+2kR=0,\\
 k_*&=\frac{P^-}{P^-+R}.
@@ -786,7 +789,7 @@ k_*&=\frac{P^-}{P^-+R}.
 <p>失效边界：Joseph 形式的半正定保证依赖输入 $\mathbf{P}_t^-\succeq\mathbf{0}$ 与 $\mathbf{R}\succeq\mathbf{0}$ 自身无误；若上游协方差已被非法修改为不定矩阵（存在负特征值），式(9-9)无法自动修复，工程实现前仍应校验输入矩阵的对称性与半正定性。</p>
 <h3 id="sec-u-22fa9e5493">新息门控与协方差有效性</h3>
 <p>房间强反射常在远离真实声源的方位产生瞬态假峰，送入更新步前需检验新息相对于预测不确定度是否合理。令 $\vec{\nu}_t\in\mathbb{R}^p$ 为新息向量、$\mathbf{S}_t$ 为新息协方差，归一化新息平方（Normalized Innovation Squared，NIS，又称平方马氏距离）定义为</p>
-<p>$$\begin{aligned}
+<p id="eq-9-11" class="equation-anchor">$$\begin{aligned}
 \epsilon_\nu&=\vec{\nu}_t^\top\mathbf{S}_t^{-1}\vec{\nu}_t,\\
 p=1:\quad\epsilon_\nu&=\nu_t^2/S_t.
 \end{aligned}\tag{9-11}$$</p>
@@ -809,7 +812,7 @@ p=1:\quad\epsilon_\nu&=\nu_t^2/S_t.
 =\frac{[1,\ 1]}{3+\rho}.
 \end{aligned}$$</p>
 <p>再代入状态更新 $m^+=\mathbf{K}\vec{z}$ 与协方差更新 $P^+=P^--\mathbf{K}\mathbf{H}P^-$，得到精确后验：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-12" class="equation-anchor">$$\begin{aligned}
 \mathbf{K}&=\frac{[1,\ 1]}{3+\rho},\\
 m^+&=\frac{2}{3+\rho},\\
 P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
@@ -825,7 +828,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 \end{aligned}$$</p>
 <p>代入 $\rho=0.9$ 可以看清三组数字的落差：精确最优后验方差为 $19/39\approx 0.487$；天真独立融合器的账面方差虚报为 $1/3\approx 0.333$，但它的真实均方误差其实高达 $(3+1.8)/9=8/15\approx 0.533$，比最优值还差。当 $\rho\to 1$ 时，最优方差退化为单次观测极限 $1/2$，而天真融合器的真实均方误差升至 $5/9\approx 0.556$，反而比只用一条观测更差。</p>
 <p>图 56 集中展示了 §9.1 式(9-1)的仅测方位尺度歧义与式(9-12)的相关观测信息衰减（完整复算见练习 <a href="#e09-17">E09-17</a>）：</p>
-<p><img alt="图56 相关观测与仅测方位的尺度信息" src="../figures/fig56_tracking_information.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig56_tracking_information.png"><img alt="图56 相关观测与仅测方位的尺度信息" src="../figures/fig56_tracking_information.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 56 的三幅子图可以对照信息不足与信息重复两条对称边界：</p>
 <ul>
 <li><strong>左上子图 (a)</strong> 在平面坐标 $(x,y)$（$\mathrm{m}$）下画出基准轨迹 $\vec{p}(t)=(1+t,2)$ 与两倍轨迹 $2\vec{p}(t)=(2+2t,4)$，原点处固定阵列在 $t=0,1,2\ \mathrm{s}$ 发出的射线同时穿过两轨对应点；</li>
@@ -835,7 +838,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <h3 id="sec-u-b64f7c8397">固定增益与单目标方法的选择</h3>
 <p>走通了线性卡尔曼递推，下面横向对比六类单目标声源追踪方法的核心假设、优缺点与适用场景。</p>
 <p>其中 $\alpha$-$\beta$ / $\alpha$-$\beta$-$\gamma$ 滤波器用离线选定的常系数替代式(9-5)的时变增益，省去了每帧协方差递推。当采样间隔、运动模型与噪声方差长期恒定，且常系数恰好取代数 Riccati 方程稳态解时，它与稳态 KF 等价；一旦帧率抖动或信噪比剧变，固定增益便无法自动重配权重（详见 <a href="https://doi.org/10.1155/2012/870890">Ekstrand 2012, §9.1</a> 与 <a href="https://doi.org/10.9746/sicetr1965.38.361">Kosuge 与 Ito 2002</a>）。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tracking-readable-table">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（方法 / 原理）" aria-description="可横向滚动"><table class="tracking-readable-table">
 <thead>
 <tr>
 <th scope="col">方法</th>
@@ -896,7 +899,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <h3 id="sec-u-bcc1c862d1">非等间隔运动与过程噪声</h3>
 <p>算例 9-1 把帧率藏进了“每帧”单位里；真实嵌入式系统中，跳帧、语音门控或跨传感器异步到达都会产生非均匀时间步长 $h>0$（$\mathrm{s}$）。以秒计时，取角运动状态 $\vec{s}=[\theta,\dot{\theta}]^\top$（$\mathrm{deg}$、$\mathrm{deg/s}$）。</p>
 <p>若角速度受功率谱密度（连续强度）为 $q$ 的连续时间零均值白角加速度驱动，在长度为 $h$ 的区间上积分状态微分方程（详细积分见练习 <a href="#e09-04">E09-04</a>），得到时间自洽的转移矩阵与过程噪声协方差：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-13" class="equation-anchor">$$\begin{aligned}
 \mathbf{F}(h)&=\begin{bmatrix}1&h\\0&1\end{bmatrix},\\
 \mathbf{Q}(h)&=q\begin{bmatrix}h^3/3&h^2/2\\h^2/2&h\end{bmatrix}.
 \end{aligned}\tag{9-13}$$</p>
@@ -904,7 +907,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <p>按传播律验证 $\mathbf{Q}(2h)=\mathbf{F}(h)\mathbf{Q}(h)\mathbf{F}(h)^\top+\mathbf{Q}(h)$ 可知，走两个半步 $h$ 与走一整步 $2h$ 给出完全一致的总协方差；若误写成 $2\mathbf{Q}(h)$，左上角角度方差会漏掉四分之三。工程代码更改帧移（如从 $10\ \mathrm{ms}$ 改为 $20\ \mathrm{ms}$）时，应同步按式(9-13)重算 $\mathbf{Q}(h)$。</p>
 <p><strong>室内人声常用运动模型：Langevin 阻尼速度、Singer 与 CTR。</strong> 常速度（CV）模型假定速度做无界随机游走，说话人一旦停步静默超过一两秒，带着速度惯性的外推就会让波束滑出目标区。</p>
 <p>为此，室内声源追踪奠基文献 <a href="https://doi.org/10.1109/TSA.2003.818112">Ward、Lehmann 与 Williamson 2003（<em>IEEE TSAP</em>）</a>引入了一阶 <strong>Langevin（Ornstein–Uhlenbeck，OU）阻尼速度过程</strong>：给速度施加阻尼率 $\beta>0$（$\mathrm{s}^{-1}$）与稳态速度标准差 $\bar{v}$，在步长 $h$ 下令 $a=e^{-\beta h}$、$b=\bar{v}\sqrt{1-a^2}$，常用离散近似演进写为</p>
-<p>$$\begin{aligned}
+<p id="eq-9-14" class="equation-anchor">$$\begin{aligned}
 \dot{\theta}_t&=a\,\dot{\theta}_{t-1}+b\,u_t,\qquad u_t\sim\mathcal{N}(0,1),\\
 \theta_t&=\theta_{t-1}+h\,\dot{\theta}_{t-1}.
 \end{aligned}\tag{9-14}$$</p>
@@ -952,7 +955,7 @@ P^+&=1-\mathbf{K}\mathbf{H}=\frac{1+\rho}{3+\rho}.
 <p>在保持扩散强度 $q=2\beta\bar{v}^2$ 恒定的前提下令 $\beta\to 0$，将 $Q_{11}\approx\frac{\bar{v}^2}{\beta^2}\cdot\frac{2}{3}\beta^3h^3=\frac{1}{3}qh^3$ 等三项代入，精确退化为式(9-13)的常速度随机加速度模型；若改为固定 $\bar{v}$ 而令 $\beta\to 0$，则 $\mathbf{Q}_{\mathrm{OU}}\to\mathbf{0}$，退化为无噪声匀速运动。</p>
 <p>只要 $\beta>0$，静默外推期间速度均值按 $e^{-\beta t}$ 衰减向零、稳态速度方差锁定在 $\bar{v}^2$，从物理根源抑制了长停顿漂移。</p>
 <p>下表对比室内与机器人声源追踪中最常用的四类单运动模型：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（运动模型 / 状态向量）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">运动模型</th>
@@ -1020,7 +1023,7 @@ h(\vec{s}_t)
 =-\frac{a}{r^2}.
 \end{aligned}$$</p>
 <p>对恒等式 $a=r\sin\theta$、$b=r\cos\theta$ 取全微分（$b\,\mathrm{d}a-a\,\mathrm{d}b=r^2\,\mathrm{d}\theta$）可见，两式在 $b=0,r>0$ 处同样光滑成立；观测不含速度项，对 $\dot{x},\dot{y}$ 的偏导为 $0$。在先验预测均值 $\hat{\vec{s}}_t^-$ 处求值，得到 $1\times 4$ 观测雅可比与环绕新息：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-15" class="equation-anchor">$$\begin{aligned}
 \mathbf{H}_t
 &=\nabla_{\vec{s}}h(\hat{\vec{s}}_t^-)
 =\begin{bmatrix}b/r^2&-a/r^2&0&0\end{bmatrix},\\
@@ -1036,7 +1039,7 @@ h(\vec{s}_t)
 \approx r_0\left(1-\frac{\sigma_\theta^2}{2}\right)\lt r_0.
 \end{aligned}$$</p>
 <p>一阶 EKF 丢掉了二次曲率项 $-\frac{1}{2}r_0\delta\theta^2$，把期望纵坐标仍估在切点 $r_0$；而真实概率云沿圆弧向原点内弯（形成“香蕉形”分布），真实质心比切点更靠近阵列（见下文图 125(a)）。</p>
-<p>代入具体数字可见偏差量级：取 $r_0=2\ \mathrm{m}$、角度标准差 $\sigma_\theta=0.4\ \mathrm{rad}$（约 $22.9^\circ$），一阶 EKF 预测纵坐标均值为 $2.00\ \mathrm{m}$；计入二阶曲率得 $2\times(1-0.16/2)=1.84\ \mathrm{m}$（精确高斯期望为 $2e^{-0.08}\approx 1.846\ \mathrm{m}$），EKF 凭空高估了约 $0.15\ \mathrm{m}$ 的径向距离。</p>
+<p>设距离固定为 $r_0=2\ \mathrm{m}$，角度标准差为 $\sigma_\theta=0.4\ \mathrm{rad}$（约 $22.9^\circ$）。一阶 EKF 给出的纵坐标均值为 $2.00\ \mathrm{m}$，保留二阶项则得 $2(1-0.16/2)=1.84\ \mathrm{m}$。精确期望为 $2e^{-0.08}\approx 1.846\ \mathrm{m}$。因此，一阶线性化高估了约 $0.15\ \mathrm{m}$ 的纵坐标均值。算例中每个样本的距离仍为 $2\ \mathrm{m}$。</p>
 <p>实现式(9-15)时还需留意三条边界：</p>
 <ul>
 <li>若定位器输出角度制（$\mathrm{deg}$），$\mathbf{H}_t$ 整体乘 $180/\pi$（单位 $\mathrm{deg/m}$），观测方差 $R$ 同步取 $\mathrm{deg}^2$；</li>
@@ -1044,7 +1047,7 @@ h(\vec{s}_t)
 <li>声源逼近阵列中心 $r\to 0$ 时，$\|\mathbf{H}_t\|=1/r\to\infty$，局部一阶线性化失真，原点处方位无定义。</li>
 </ul>
 <h3 id="sec-u-29f00184aa">UKF：传播代表点与非线性矩</h3>
-<p>与其在单点处把弯曲函数强行掰直（EKF），不如换个角度思考：近似一个概率分布，往往比近似一个任意非线性函数更容易。无迹变换（Unscented Transform，UT）放弃求导，沿着先验协方差主轴挑选中心加左右对称的少量 <strong>Sigma 点</strong>，直接送入原非线性函数，再从变形后的点云读出重心与展宽（如图 125(a) 所示）。</p>
+<p>无迹变换（Unscented Transform，UT）用少量对称的代表点描述先验分布，这些点称为 Sigma 点。点的偏移由协方差平方根的列给出，列方向取决于所用分解。把各点代入非线性函数，再用权重求输出的均值和协方差，如图 125(a) 所示。</p>
 <p>下面结合一维三阶泰勒展开、正定矩阵 Cholesky 分解 $\mathbf{P}=\mathbf{L}\mathbf{L}^\top$（见<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>）与正态中心矩（奇数阶矩为零，二阶矩 $\sigma^2$，四阶矩 $3\sigma^4$），验证为什么连一次导数都不算，无迹变换就能比 EKF 多准一阶。先看最清晰的一维标量情形（$L=1$）：设 $x\sim\mathcal{N}(\mu,\sigma^2)$，将非线性函数 $y=g(x)$ 在 $\mu$ 处展开：</p>
 <p>$$\begin{aligned}
 g(x)&=a+b(x-\mu)+c(x-\mu)^2+d(x-\mu)^3+\cdots
@@ -1076,7 +1079,7 @@ S_y&=b^2\sigma^2
 \end{aligned}$$</p>
 <p>逐项对比 EKF 与 UKF 的精度差异：一阶 EKF 给出 $\bar{y}_{\mathrm{EKF}}=a$ 与 $S_{y,\mathrm{EKF}}=b^2\sigma^2$，完全丢掉了二次曲率项 $c\sigma^2$ 与 $2c^2\sigma^4$；而 UKF <strong>无需计算任何导数</strong>，均值自动精确到二阶（对称先验下甚至消去三阶项），且取常见参数 $\kappa=0$（此时 $1+\lambda=\alpha^2$）与 $\beta=2$ 时，$c^2\sigma^4$ 的系数恰好等于 $2$，与正态分布下任意二次函数的精确方差完全一致——这正是高斯先验下默认推荐 $\beta=2$ 的数学原因。</p>
 <p>下面把上述构造推广到一般 $L$ 维先验均值 $\vec{m}$ 与协方差 $\mathbf{P}$。定义 $\lambda=\alpha^2(L+\kappa)-L$（要求 $L+\lambda>0$），经 Cholesky 分解求满足 $\mathbf{A}\mathbf{A}^\top=(L+\lambda)\mathbf{P}$ 的平方根矩阵 $\mathbf{A}\in\mathbb{R}^{L\times L}$。记 $\vec{A}_i$ 为 $\mathbf{A}$ 的第 $i$ 列，构造 $2L+1$ 个 Sigma 点与权重（偏移下标 $i=1,\ldots,L$，非中心权重下标 $i=1,\ldots,2L$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-16" class="equation-anchor">$$\begin{aligned}
 \vec{\chi}_0&=\vec{m},\\
 \vec{\chi}_i&=\vec{m}+\vec{A}_i,\qquad
 \vec{\chi}_{i+L}=\vec{m}-\vec{A}_i,\\
@@ -1096,7 +1099,7 @@ W_i^{(m)}&=W_i^{(c)}=\frac{1}{2(L+\lambda)}.
 </li>
 </ol>
 <p>把每个 Sigma 点直接送入非线性观测函数得 $\vec{y}_i=h(\vec{\chi}_i)$。对欧氏向量观测，预测观测均值、无噪观测协方差与状态—观测互协方差为</p>
-<p>$$\begin{aligned}
+<p id="eq-9-17" class="equation-anchor">$$\begin{aligned}
 \bar{\vec{y}}&=\sum_{i=0}^{2L} W_i^{(m)}\vec{y}_i,\\
 \delta\vec{y}_i&=\vec{y}_i-\bar{\vec{y}},\qquad
 \delta\vec{s}_i=\vec{\chi}_i-\vec{m},\\
@@ -1107,14 +1110,18 @@ W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.
 \end{aligned}\tag{9-17}$$</p>
 <p>随后令 $\mathbf{S}=\mathbf{S}_y+\mathbf{R}$、$\mathbf{K}=\mathbf{P}_{sy}\mathbf{S}^{-1}$，即可更新 $\vec{m}^+=\vec{m}+\mathbf{K}(\vec{z}-\bar{\vec{y}})$ 与 $\mathbf{P}^+=\mathbf{P}-\mathbf{K}\mathbf{S}\mathbf{K}^\top$。</p>
 <p>回到上一小节的极坐标余弦变换 $y=2\cos\theta$（$\theta\sim\mathcal{N}(0,0.4^2)$）做一次手算检验：取 $\alpha=1,\kappa=0,\beta=2$（$\lambda=0$），式(9-16)给出三点 $\chi_0=0,\chi_{\pm}=\pm 0.4\ \mathrm{rad}$ 与均值权重 $[0,\ 1/2,\ 1/2]$。</p>
-<p>直接代入原函数得 $y_0=2$、$y_{\pm}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$，加权平均 $\bar{y}_{\mathrm{UT}}=1.8421\ \mathrm{m}$，紧贴真实高斯期望 $1.8462\ \mathrm{m}$，消除了 EKF 的 $2.00\ \mathrm{m}$ 切线偏差。</p>
-<p><strong>数值稳定性与平方根 UKF。</strong> 若缩放参数 $\alpha$ 过小，中心协方差权重会出现极大负值：例如四维状态（$L=4$）取 $\alpha=10^{-3},\kappa=0,\beta=2$ 时，$\lambda=-3.999996$，$W_0^{(c)}\approx -999\,996\lt 0$。在强非线性或浮点舍入下，这可能使 $\mathbf{S}_y$ 或 $\mathbf{P}^+$ 丧失正定性，导致下一帧 Cholesky 分解失败。</p>
-<p>工程落地建议采用温和参数（如 $\alpha\in[0.1,1],\kappa\ge 0$），或改用 <strong>平方根 UKF（SR-UKF）</strong>，直接递推协方差 Cholesky 因子并通过 QR 分解与 Cholesky 下修保持正定性（见 <a href="https://doi.org/10.1109/ICASSP.2001.940586">van der Merwe 与 Wan 2001</a>）。</p>
-<p>面对圆周方位观测 $y_i=h(\vec{\chi}_i)\in[-\pi,\pi)$ 时，式(9-17)第一行不能直接做线性加权平均，否则 $+179^\circ$ 与 $-179^\circ$ 会平均到背向的 $0^\circ$。常用两种圆周适配做法：</p>
+<p>代入原函数得 $y_0=2$、$y_{\pm}=2\cos(0.4)\approx 1.8421\ \mathrm{m}$，因此 $\bar y_{\mathrm{UT}}=1.8421\ \mathrm{m}$。精确均值是 $1.8462\ \mathrm{m}$。在本例中，无迹近似把纵坐标均值误差从约 $0.154\ \mathrm{m}$ 缩小到约 $0.0041\ \mathrm{m}$。</p>
+<p><strong>数值稳定性与平方根 UKF。</strong> 当缩放参数 $\alpha$ 很小时，中心协方差权重的绝对值可能很大。例如四维状态（$L=4$）取 $\alpha=10^{-3},\kappa=0,\beta=2$ 时，$\lambda=-3.999996$，$W_0^{(c)}\approx -999\,996\lt 0$。加权求和的大正项与大负项相消会放大浮点舍入误差，使 $\mathbf{S}_y$ 或 $\mathbf{P}^+$ 丧失正定性，导致 Cholesky 分解失败。</p>
+<p>在欧氏观测的精确算术中，可检查负权对半正定性的影响。令 $q=L/(L+\lambda)>0$，$\vec{\mu}_+$ 与 $\mathbf C_+$ 分别为 $2L$ 个非中心点观测的普通均值与协方差（各点同权），并令 $\vec{\Delta}=\vec y_0-\vec{\mu}_+$。将式(9-17)按中心点与其余点展开，可得 $\mathbf S_y=q\mathbf C_++q^2(\beta+\alpha^2\kappa/L)\vec{\Delta}\vec{\Delta}^{\top}$。当 $\beta+\alpha^2\kappa/L\ge 0$（包括上述参数）时，两项均为半正定。观测点落在低维子空间时，$\mathbf S_y$ 仍可能奇异。</p>
+<p>工程上可采用温和参数（如 $\alpha\in[0.1,1],\kappa\ge 0,\beta=2$），减少求和时的数值抵消。<strong>平方根 UKF（SR-UKF）</strong>直接递推协方差的 Cholesky 因子，可改善数值稳定性。有负权时使用 Cholesky 下修，且下修后的矩阵须保持正定。<a href="https://doi.org/10.1109/ICASSP.2001.940586">van der Merwe 与 Wan 2001</a></p>
+<p>方位角 $y_i$ 取值在 $[-\pi,\pi)$ 时，$+179^\circ$ 和 $-179^\circ$ 都接近阵列后方，按普通算术平均却会落到正前方 $0^\circ$。式(9-17)的观测均值可用下面两种方法处理：</p>
 <ul>
 <li>若权重全非负且方向集中，可按后文式(9-30)对单位相量 $(\cos y_i,\sin y_i)$ 求加权合向量角；</li>
-<li>当缩放 UT 出现 $W_0^{(m)}\lt 0$ 时，以中心预测角 $y_0=h(\vec{\chi}_0)$ 为锚点做局部展开 $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$，加权求和后再环绕回主值 $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$，并将观测残差统一替换为 $\delta y_i=\operatorname{wrap}_\pi(y_i-\bar{y})$。</li>
+<li>当缩放 UT 出现 $W_0^{(m)}\lt 0$，且预测角集中在同一局部弧上时，以中心预测角 $y_0=h(\vec{\chi}_0)$ 为锚点做局部展开 $\tilde{y}_i=y_0+\operatorname{wrap}_\pi(y_i-y_0)$，加权求和后再环绕回主值 $\bar{y}=\operatorname{wrap}_\pi(\sum W_i^{(m)}\tilde{y}_i)$。</li>
 </ul>
+<p>无论采用哪一种均值，计算 $\mathbf S_y$ 和 $\mathbf P_{sy}$ 时都使用环绕后的点偏差 $\delta y_i=\operatorname{wrap}_{\pi}(y_i-\bar y)$。收到实测角度 $z$ 后，送入卡尔曼增益的实际新息也用 $\operatorname{wrap}_{\pi}(z-\bar y)$。例如预测 $+179^\circ$、实测 $-179^\circ$，更新应沿 $+2^\circ$ 的最短角差。</p>
+<p>若状态本身包含圆周角，在角度点集中、可沿同一局部区间展开时，状态角的均值与协方差也用局部角差计算。式(9-17)中该分量的状态偏差应取 $\delta s_i=\operatorname{wrap}_{\pi}(\chi_i-m)$。</p>
+<p>以 $m=179^\circ$ 为例，两个等权角度点 $-179^\circ$、$177^\circ$ 的局部偏差分别是 $+2^\circ$、$-2^\circ$。若传感器直接测同一角度，环绕两边的偏差得到交叉协方差 $+4\ \mathrm{deg}^2$。若只环绕观测偏差，状态侧会把第一项当成 $-358^\circ$，使交叉协方差误成 $-356\ \mathrm{deg}^2$。在局部坐标中更新后，再把状态角映射回主值区间。</p>
 <p>练习 <a href="#e09-11">E09-11</a> 用 $h(x)=x^2$ 对比了 UT 与 EKF：UT 精确捕获了 EKF 因一阶导数为零而丢失的二阶方差，但也展示了对称双峰后验对任何单高斯更新的固有边界（理论详见 <a href="https://doi.org/10.1109/JPROC.2003.823141">Julier 与 Uhlmann 2004</a>）。</p>
 <h3 id="sec-u-196412c4a5">IMM：先交互，再预测与更新</h3>
 <p>在进入交互多模型（IMM）之前，我们先证明一条本章将在四处反复用到的基础引理：把若干个高斯分量合并成一个单高斯时，总协方差为什么一定会大于各分量协方差的加权平均？</p>
@@ -1122,7 +1129,7 @@ W_i^{(c)}\delta\vec{s}_i\delta\vec{y}_i^\top.
 <p><em>几何直觉</em>：把多团各自很紧的点云拼成一团来描述时，总离散度不仅取决于每团内部的胖瘦，还取决于各团中心彼此隔得有多远。</p>
 <p><em>极小一维玩具例</em>：设两个零方差单点分布（$P_1=P_2=0$）各占 $0.5$ 权重，分别落在 $-1^\circ$ 与 $+1^\circ$。混合均值是 $\bar{m}=0^\circ$，两分量内部方差平均仍是 $0$，但混合分布的真实方差并不是 $0$，而是 $0.5\times(-1-0)^2+0.5\times(+1-0)^2=1\ \mathrm{deg}^2$——这多出的 $1\ \mathrm{deg}^2$ 完全来自两均值之间的分歧。</p>
 <p><em>全方差四行证明</em>：设离散随机指标 $I$ 以概率 $w_i\ge 0$（$\sum_i w_i=1$）取第 $i$ 个分量；给定 $I=i$ 时，随机向量 $\vec{x}$ 具有条件均值 $\vec{m}_i$ 与条件协方差 $\mathbf{P}_i$。记混合总均值为 $\bar{\vec{m}}=\sum_i w_i\vec{m}_i$，各分量相对总均值的偏移为 $\vec{\delta}_i=\vec{m}_i-\bar{\vec{m}}$。把总偏差拆成 $\vec{x}-\bar{\vec{m}}=(\vec{x}-\vec{m}_i)+\vec{\delta}_i$ 并按全期望公式展开：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-18" class="equation-anchor">$$\begin{aligned}
 \bar{\mathbf{P}}
 &=\mathbb{E}\bigl[(\vec{x}-\bar{\vec{m}})(\vec{x}-\bar{\vec{m}})^\top\bigr]\\
 &=\sum_i w_i\,\mathbb{E}\Bigl[\bigl((\vec{x}-\vec{m}_i)+\vec{\delta}_i\bigr)\\
@@ -1147,7 +1154,7 @@ P(m_{t-1}=i\mid\mathbf{Z}_{1:t-1})}{P(m_t=j\mid\mathbf{Z}_{1:t-1})}
 =\frac{\mu_i T_{ij}}{c_j}.
 \end{aligned}$$</p>
 <p>逐项代读：$\mu_i T_{ij}$ 是“上帧在模式 $i$ 且本帧转入模式 $j$”的联合路径概率，按列求和得新模式 $j$ 的先验概率 $c_j$；将联合矩阵 $[\mu_i T_{ij}]$ <strong>按列归一化</strong>便得到满足 $\sum_{i=1}^M\mu_{i|j}=1$ 的混合权重 $\mu_{i|j}$（部分文献亦记作 $\omega_{i|j}$）。以 $\mu_{i|j}$ 为权，直接调用引理 9-1（式(9-18)）混合出模式 $j$ 的初态 $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-19" class="equation-anchor">$$\begin{aligned}
 c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \mu_{i|j}&=\frac{\mu_i T_{ij}}{c_j},\\
 \hat{\vec{s}}_j^0&=\sum_{i=1}^{M}\mu_{i|j}\hat{\vec{s}}_i,\\
@@ -1157,37 +1164,37 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \end{aligned}\tag{9-19}$$</p>
 <p>这里末行正是引理 9-1（式(9-18)）的直接应用：即便两个旧模式内部方差都很小，只要均值相差较远，均值分歧外积项 $\vec{\delta}_{ij}\vec{\delta}_{ij}^\top$ 就会如实张开切换瞬间的初态不确定度。</p>
 <p>接着，第 $j$ 个滤波器从 $(\hat{\vec{s}}_j^0,\mathbf{P}_j^0)$ 出发独立完成预测与更新，得到模式 $j$ 的更新后验 $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$ 及本帧观测预测似然密度 $L_j=p(\vec{z}_t\mid m_t=j,\mathbf{Z}_{1:t-1})$，再用贝叶斯公式更新模式后验概率：</p>
-<p>$$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$</p>
+<p id="eq-9-20" class="equation-anchor">$$\mu_j^+=\frac{c_jL_j}{\sum_k c_kL_k}.\tag{9-20}$$</p>
 <p>用两模式（1 静止、2 匀速）做一次手算复核：设上帧后验 $\mu_1=0.8,\mu_2=0.2$，转移矩阵 $T_{11}=0.9,T_{12}=0.1,T_{21}=0.2,T_{22}=0.8$。四条联合路径概率为 $1\to 1:0.72$、$2\to 1:0.04$、$1\to 2:0.08$、$2\to 2:0.16$；按列求和得 $c_1=0.76,c_2=0.24$。</p>
 <p>按列归一化得到逆向混合权重：模式 1 的初态按 $(18/19,\ 1/19)\approx(0.947,\ 0.053)$ 混合旧状态，模式 2 则按 $(1/3,\ 2/3)$ 混合——即便旧模式 1 占 $80\%$ 优势，一旦本帧进入模式 2，仍有 $1/3$ 权重来自刚起步的静止分支（含均值扩散的完整有理数复算见练习 <a href="#e09-09">E09-09</a>）。</p>
 <p>工程部署需注意三条边界：转移矩阵 $\mathbf{T}$ 与帧间隔紧密耦合，$10\ \mathrm{ms}$ 与 $100\ \mathrm{ms}$ 帧移下相同的停留概率 $0.95$ 对应相差十倍的驻留时长；不同维度的模式混合前须对齐状态空间（如给静止模式补零速度维）；圆周方位混合应在局部展开角上执行。</p>
 <h3 id="sec-u-86d0647966">IMM 的模式密度、缺测推进与偏置边界</h3>
 <p>用式(9-20)评判模式拟合优度时，代入的 $L_j$ 必须是<strong>含归一化系数的完整概率密度</strong>。以标量高斯新息为例，在对数域用 log-sum-exp 稳健更新：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-21" class="equation-anchor">$$\begin{aligned}
 \ell_j&=\ln L_j=-\frac{1}{2}\ln(2\pi S_j)-\frac{\nu_j^2}{2S_j},\\
 \ln a_j&=\ln c_j+\ell_j,\qquad b=\ln\sum_k a_k,\\
 \mu_j^+&=\exp(\ln a_j-b).
 \end{aligned}\tag{9-21}$$</p>
 <p>二次指数项惩罚大残差，前置项 $-\frac{1}{2}\ln(2\pi S_j)$ 则惩罚预测过宽的大方差模式。如果只比 $\nu_j^2$ 或 $\nu_j^2/S_j$，高机动模式就会永远占优；而保留完整密度后，当两模式残差同为 $0$ 时，更紧凑的平稳模式拥有更高的密度峰值，目标停稳后权重便自然收回。</p>
 <p>随后按更新后的模式后验 $\mu_j^+$ 与各模式更新状态 $(\hat{\vec{s}}_j^+,\mathbf{P}_j^+)$，再次调用引理 9-1（式(9-18)）融合出供下游消费的总体均值与协方差：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-22" class="equation-anchor">$$\begin{aligned}
 \bar{\vec{s}}&=\sum_{j=1}^{M}\mu_j^+\hat{\vec{s}}_j^+,\\
 \vec{\delta}_j&=\hat{\vec{s}}_j^+-\bar{\vec{s}},\\
 \bar{\mathbf{P}}&=\sum_{j=1}^{M}\mu_j^+
 \bigl(\mathbf{P}_j^++\vec{\delta}_j\vec{\delta}_j^\top\bigr).
 \end{aligned}\tag{9-22}$$</p>
 <p>遇到说话人停顿缺测时，当帧不存在观测似然 $L_j$（不应臆造 $\nu_j=0$ 伪造平稳证据），但马尔可夫链仍在演进：每缺测一帧仍照常执行式(9-19)交互与动态预测，令 $\vec{\mu}^+=\vec{\mu}\mathbf{T}$，并按式(9-22)保留均值分歧项（完整复算见练习 <a href="#e09-18">E09-18</a>）。此外，模式概率只反映预设模型库内的相对拟合，无法把传感器 $3^\circ$ 固定安装偏置与真实运动区分开。</p>
-<p><img alt="图125：极坐标非线性变换中 EKF 与 UKF 对比及 IMM 四阶段交互混合闭环" src="../figures/fig125_ekf_ukf_imm_tracking.png" onerror="this.alt+='（图缺失）'" /></p>
-<p><em>图 125：非线性观测近似与多模型交互。(a) 点云使用相互独立的距离与角度扰动。在名义位置 $(r,\theta)=(2\ \mathrm{m},0)$ 处，EKF 一阶线性化给出 $\sigma_x=0.80\ \mathrm{m}$、$\sigma_y=0.035\ \mathrm{m}$；虚线椭圆的两条半轴各取相应标准差的 $1.5$ 倍。对称角度 Sigma 点给出的径向均值约为 $1.84\ \mathrm{m}$，接近解析均值 $1.85\ \mathrm{m}$。(b) IMM 每帧按交互混合、并行滤波、似然更新与总体融合四步递推。</em></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig125_ekf_ukf_imm_tracking.png"><img alt="图125：极坐标非线性变换中 EKF 与 UKF 对比及 IMM 四阶段交互混合闭环" src="../figures/fig125_ekf_ukf_imm_tracking.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
+<p><em>图 125：非线性观测近似与多模型交互。(a) 点云的距离和角度扰动互相独立。名义位置为 $(r,\theta)=(2\ \mathrm{m},0)$，一阶线性化给出 $\sigma_x=0.80\ \mathrm{m}$ 与 $\sigma_y=0.035\ \mathrm{m}$，虚线椭圆半轴各取对应标准差的 $1.5$ 倍。角度 Sigma 点给出的纵坐标 $y$ 均值约为 $1.84\ \mathrm{m}$，解析均值约为 $1.85\ \mathrm{m}$。(b) 每帧的 IMM 有交互混合、并行滤波、似然更新和总体融合四步。</em></p>
 <p>对照图 125 可以把 §9.2.3 的非线性近似与多模型切换两条主线连成一体：</p>
 <ul>
-<li><strong>子图 (a)（EKF 切线偏差 vs UKF Sigma 点）</strong>：直观呈现了前文 $y=r_0\cos\delta\theta$ 推导出的曲率效应——EKF 在单点处画切线，丢失二次弯曲而高估径向均值；UKF 让对称 Sigma 点直接穿过弯曲映射，不求雅可比即可把质心拉回真实弧形点云内部。</li>
+<li><strong>图 125(a)</strong>。先看虚线椭圆的中心，再对照星形标记的解析均值。EKF 沿切线展开，高估的是沿 $+y$ 方向的坐标均值。UKF 把对称点代入曲线，近似得到弯曲点云的质心。</li>
 <li><strong>子图 (b)（IMM 四阶段交互混合闭环）</strong>：把式(9-19)～式(9-22)连成完整帧循环——① 按逆向贝叶斯权重 $\mu_{i|j}$ 混合初态（式(9-19)）；② 各模式独立运行 KF/EKF/UKF 预测与更新；③ 用带归一化系数的完整新息似然更新模式概率 $\mu_j^+$（式(9-20)～式(9-21)）；④ 按引理 9-1 融合输出总体估计 $(\bar{\vec{s}},\bar{\mathbf{P}})$（式(9-22)）。</li>
 </ul>
 <h3 id="sec-u-d49ce07d5a">三维方向：已知姿态、切平面与球面概率</h3>
 <p>在移动设备或机器人的三维声源追踪中，首先要明确指向声源的单位向量定义在哪一个参考系。若载体自身位姿也未知并需同步建图，则进入声学 SLAM 问题，详见 <a href="https://doi.org/10.1109/TASLP.2018.2828321">Evers 与 Naylor 2018</a>。</p>
 <p>沿用本书约定：水平方位角 $\theta$ 从 $+y$ 朝 $+x$ 为正，俯仰角 $\phi_{\mathrm{el}}$ 从水平面朝 $+z$ 为正（弧度制）。已知阵列相对世界系的姿态旋转矩阵 $\mathbf{R}_{\mathrm{WA}}\in\mathrm{SO}(3)$ 时，阵列系与世界系下由阵列指向声源的单位向量（与波传播方向相反）由下式转换：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-23" class="equation-anchor">$$\begin{aligned}
 \vec{u}_{\mathrm{A}}&=\begin{bmatrix}
 \cos\phi_{\mathrm{el}}\sin\theta\\
 \cos\phi_{\mathrm{el}}\cos\theta\\
@@ -1196,7 +1203,7 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 \vec{u}_{\mathrm{W}}&=\mathbf{R}_{\mathrm{WA}}\vec{u}_{\mathrm{A}}.
 \end{aligned}\tag{9-23}$$</p>
 <p>若滤波中间状态输出非零三维向量 $\vec{v}$（模长 $r=\|\vec{v}\|_2$），归一化为单位方向 $\vec{u}=\vec{v}/r$ 时，由商法则 $\mathrm{d}(\vec{v}/r)=(\mathrm{d}\vec{v}-\vec{u}\,\mathrm{d}r)/r$（其中 $\mathrm{d}r=\vec{u}^\top\mathrm{d}\vec{v}$）得正交投影雅可比与切平面协方差：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-24" class="equation-anchor">$$\begin{aligned}
 \mathrm{d}\vec{u}&=\mathbf{J}\,\mathrm{d}\vec{v},\\
 \mathbf{J}&=\frac{\mathbf{I}-\vec{u}\vec{u}^\top}{r},\\
 \mathbf{C}_u&\approx\mathbf{J}\mathbf{C}_v\mathbf{J}^\top.
@@ -1207,14 +1214,14 @@ c_j&=\sum_{i=1}^{M}\mu_i T_{ij},\\
 <li><strong>天顶与天底极点奇异性</strong>：当声源位于正上方天顶（$\phi_{\mathrm{el}}=+90^\circ$）或正下方天底时，单位向量恒为 $[0,0,\pm 1]^\top$，依然良定且连续，而方位角 $\theta$ 失去定义；在极点附近应避免对受噪声扰动跳变的 $\operatorname{atan2}$ 角度做算术平均。</li>
 <li>
 <p><strong>球面立体角测度与 vMF 共轭更新</strong>：简记俯仰角 $\beta=\phi_{\mathrm{el}}$，对式(9-23)求偏导得球面立体角面积元（单位：球面度 $\mathrm{sr}$）：</p>
-<p>$$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$</p>
+<p id="eq-9-25" class="equation-anchor">$$\mathrm{d}\Omega=\cos\beta\,\mathrm{d}\theta\,\mathrm{d}\beta.\tag{9-25}$$</p>
 <p>靠近两极的高俯仰网格面积按 $\cos\beta$ 收缩，在等步长经纬网格上赋等权会把概率人为堆向两极（例如俯仰 $80^\circ$ 处密度被垫高至赤道的 $1/\cos 80^\circ\approx 5.76$ 倍）。定义在 $\mathbb{S}^2$ 立体角测度上的 <strong>von Mises–Fisher（vMF）分布</strong>彻底消除了极点奇异；下文局部记集中方向 $\vec{m}=\vec{\mu}_{\mathrm{vMF}}$、无量纲集中度 $k=\kappa_{\mathrm{vMF}}\ge 0$，以区别于模式概率 $\mu_j$ 与杂波强度 $\kappa_t$：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-26" class="equation-anchor">$$\begin{aligned}
     f(\vec{u};\vec{m},k)&=C(k)e^{k\vec{m}^\top\vec{u}},\\
     C(k)&=\frac{k}{4\pi\sinh k}\quad(k>0),\qquad C(0)=\frac{1}{4\pi}.
     \end{aligned}\tag{9-26}$$</p>
 <p>先验 $\mathrm{vMF}(\vec{m}_0,k_0)$ 乘以方向似然 $\propto\exp(k_y\vec{y}^\top\vec{u})$ 后，指数内合并为 $(k_0\vec{m}_0+k_y\vec{y})^\top\vec{u}$，由此得到精确闭式后验（当 $k_+>0$ 时）：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-27" class="equation-anchor">$$\begin{aligned}
     \vec{\eta}^+&=k_0\vec{m}_0+k_y\vec{y},\\
     k_+&=\|\vec{\eta}^+\|_2,\qquad \vec{m}_+=\vec{\eta}^+/k_+.
     \end{aligned}\tag{9-27}$$</p>
@@ -1246,7 +1253,7 @@ q(\vec{x}_t\mid\vec{x}_{t-1},\vec{z}_t)
 &=p(\vec{x}_t\mid\vec{x}_{t-1}).
 \end{aligned}$$</p>
 <p>此时一般递推式分子中的状态转移密度与分母提议密度<strong>精确约去</strong>。记标量/向量观测似然为 $g(z_t\mid x_t^{(i)})$、未归一化权重为 $\tilde{w}_t^{(i)}$、归一化权重为 $w_t^{(i)}$（$\sum_i w_t^{(i)}=1$），权重更新就化简为旧权重乘以观测似然：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-28" class="equation-anchor">$$\begin{aligned}
 \tilde{w}_t^{(i)}&=w_{t-1}^{(i)}g(z_t\mid x_t^{(i)}),\\
 w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 \end{aligned}\tag{9-28}$$</p>
@@ -1267,7 +1274,7 @@ w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 =\exp\!\bigl(-(x_i-31)^2/50\bigr).
 \end{aligned}$$</p>
 <p>逐一列出各粒子偏差平方与指数值（保留四位小数）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（粒子 （度））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">粒子 $x_i$（度）</th>
@@ -1336,7 +1343,7 @@ w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 =7.8359.
 \end{aligned}$$</p>
 <p><strong>第 2 步：权重归一化。</strong> 将每项除以总和 $7.8359$，得 $w_i=\tilde{w}_i/\sum_{j=1}^{10}\tilde{w}_j$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（粒子序号 / 角度 （度））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">粒子序号 $i$</th>
@@ -1399,7 +1406,7 @@ w_t^{(i)}&=\frac{\tilde{w}_t^{(i)}}{\sum_j \tilde{w}_t^{(j)}}.
 </table></div>
 <p>未舍入权重之和严格为 $1$（表中四位值相加为 $1.0001$ 系舍入所致）。第 $10$ 号粒子 $40^\circ$ 是先验散布出的<strong>偏远候选状态</strong>（而非观测野点），高斯似然将其权重压至 $0.0253$。</p>
 <p><strong>第 3 步：评估有效粒子数 $N_{\mathrm{eff}}$。</strong> 连续多帧只乘似然不重采样时，绝大多数粒子权重会趋近于零，只剩少数粒子垄断权重，称为<strong>权重退化</strong>。有效样本量（Effective Sample Size，ESS，记作 $N_{\mathrm{eff}}$）衡量当前粒子多样性：</p>
-<p>$$N_{\mathrm{eff}}=\frac{1}{\sum_i w_i^2}.\tag{9-29}$$</p>
+<p id="eq-9-29" class="equation-anchor">$$N_{\mathrm{eff}}=\frac{1}{\sum_i w_i^2}.\tag{9-29}$$</p>
 <p>代入十个权重平方和 $\sum_{i=1}^{10}w_i^2\approx 0.1101$，得</p>
 <p>$$\begin{aligned}
 N_{\mathrm{eff}}
@@ -1419,7 +1426,7 @@ N_{\mathrm{eff}}
 <p>系统重采样把 $[0,1)$ 按归一化权重切成 $N$ 段半开区间 $[C_{i-1},C_i)$，其中累积和 $C_i=\sum_{j=1}^i w_j$（$C_0=0$），再用齿距 $1/N$ 的“等距梳子”一次性落点：从 $\mathcal{U}[0,1/N)$ 只抽<strong>一个</strong>随机起点 $u_0$，生成 $N$ 个查询刻度</p>
 <p>$$u_k=u_0+\frac{k-1}{N},\qquad k=1,2,\ldots,N.$$</p>
 <p>对每个 $u_k$ 查找满足 $C_{i-1}\le u_k\lt C_i$ 的唯一序号 $i$（对应代码中 <code>searchsorted(..., side="right")</code>）作为新粒子祖先，并将新权重重置为 $1/N$。本例累积和 $C_i$ 如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（粒子序号 / 1）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">粒子序号 $i$</th>
@@ -1465,7 +1472,7 @@ N_{\mathrm{eff}}
 <p>权重最高的 $31^\circ$（宽 $0.1276>0.1$）必然至少占一根梳齿，本次保留一份——这体现了系统重采样既保证期望拷贝数无偏（$\mathbb{E}[n_i]=Nw_i$），又把拷贝数波动限制在至多相差 $1$ 份的低方差特性。下一帧须给复制出的粒子注入过程噪声做运动传播，防止相同粒子长期重叠造成<strong>样本贫化</strong>。</p>
 <h3 id="sec-u-5a91c1bf5a">圆周均值、重采样与野点的不同问题</h3>
 <p>当全向阵列粒子分布在 $[-\pi,\pi)$ 圆周上并可能跨接缝时，第 4 步应先把粒子角 $\phi_i$（弧度）映射为单位圆上的二维向量，再按 $w_i$ 求合向量：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-30" class="equation-anchor">$$\begin{aligned}
 C&=\sum_i w_i\cos\phi_i,\\
 S&=\sum_i w_i\sin\phi_i,\\
 \bar{\phi}&=\operatorname{atan2}(S,C),\\
@@ -1481,7 +1488,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 <li><strong>粒子滤波器参数</strong>：$N=200$ 个粒子，采用杂波权重 $0.1$ 的混合似然；每步角度与角速度过程噪声标准差分别为 $1^\circ$ 与 $0.25^\circ/\mathrm{frame}$；</li>
 <li><strong>盲初始化与有限扇区折回</strong>：第 $0$ 帧在 $[0^\circ,120^\circ]$ 均匀撒点；为演示贴墙阵列的有限搜索域约束，越出 $0^\circ$ 或 $120^\circ$ 端点的粒子按镜面折回扇区内。</li>
 </ul>
-<p><img alt="图21 声源追踪示意" src="../figures/fig21_tracking.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig21_tracking.png"><img alt="图21 声源追踪示意" src="../figures/fig21_tracking.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>下面逐一拆读图 21 的三幅子图：</p>
 <ul>
 <li><strong>子图 (a)（轨迹、野点抑制与缺测外推）</strong>：灰色散点是含墙面反射虚假峰的原始定位输出；红色虚线紧贴黑色正弦真值，说明混合似然中的 $0.1$ 均匀杂波底垫为远端假峰提供了保底解释，未让主流粒子群被拉偏。第 48～57 帧紫色阴影区为连续缺测，真值处于下行段（由 $83.51^\circ$ 降至 $66.26^\circ$），红色虚线靠缺测前学到的负向角速度向右下平滑外推（由 $84.88^\circ$ 降至 $76.70^\circ$），第 58 帧恢复观测后迅速回拢。橙色短竖线标记重采样时刻；图例中的紫色叉号“反射粒子比例 $\ge 5\%$”指的是预测步触碰 $0^\circ/120^\circ$ 搜索域端点并折回的边界粒子比例，与房间墙面声波反射引起的虚假峰粒子群是两回事，读图时应注意区分。</li>
@@ -1502,7 +1509,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 <h3 id="sec-9-3-1">9.3.1 数据关联与目标数</h3>
 <p>当会议室或客厅中有多名说话人轮流发声、重叠抢话或走动交叉时，追踪器每帧面对的是一个无标签观测集合 $Z_t=\{z_{t,1},\ldots,z_{t,m_t}\}$。由于停顿漏检与混响虚警，观测数 $m_t$ 未必等于真实人数，定位器也不会标明“哪个峰值属于哪条轨迹”。</p>
 <p>因此，多目标声源追踪必须同时回答两个问题：<strong>数据关联</strong>（观测与轨迹如何配对）与<strong>基数估计</strong>（场内共有几个活跃或存续声源）。下表梳理了六类主流路线的取舍：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tracking-readable-table">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（方法族 / 代表）" aria-description="可横向滚动"><table class="tracking-readable-table">
 <thead>
 <tr>
 <th scope="col">方法族</th>
@@ -1553,7 +1560,7 @@ S&=\sum_i w_i\sin\phi_i,\\
 <p>横向对比上表可见一条清晰的演进脉络：传统路线先对空间谱寻峰，再用 JPDA（单帧软边缘化）或 MHT（多帧延迟判决）解决“点对轨”配对；无标签 RFS（PHD/CPHD）绕开显式配对，把多目标集合压成一阶强度密度同步估计人数与方位，再由带标签 RFS（LMB/$\delta$-GLMB）补回持续轨迹身份；TBD 与端到端序列网络则进一步拆掉前级寻峰阈值，避免弱音节在入轨前被截断。</p>
 <h3 id="sec-9-3-2">9.3.2 三帧关联手算与方法概览</h3>
 <p>在动手算数字之前，先借图 105 看清多目标关联的三步核心机制——马氏距离门控椭圆、全局最近邻（匈牙利算法）硬指派与 JPDA 软权重之间的几何差异：</p>
-<p><img alt="图105：多目标马氏门控椭圆、匈牙利硬指派与 JPDA 软权重对比" src="../figures/fig105_multitarget_gating_jpda.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig105_multitarget_gating_jpda.png"><img alt="图105：多目标马氏门控椭圆、匈牙利硬指派与 JPDA 软权重对比" src="../figures/fig105_multitarget_gating_jpda.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 105 可以抓住两条关键直觉：左图 (a) 中，马氏门控椭圆（$d_1^2\lt \gamma, d_2^2\lt \gamma$）先把远离各轨迹预测位置的新息杂波挡在门外，大幅削减候选配对；当两条轨迹靠近、门控区发生重叠并落入双观测 $z_1,z_2$ 时，右图 (b) 对比了两种处理策略——匈牙利硬指派只能孤注一掷挑出唯一“$0/1$ 互斥”配对，而 JPDA 会把重叠观测按联合事件后验概率（如图中 $0.72/0.28$）算成边缘软权重分摊给两条轨迹，并用均值扩散项诚实放大此时的后验不确定度。</p>
 <h3 id="sec-u-fd8b2460a1">GNN 与匈牙利增广代价矩阵</h3>
 <p>收到一帧无标签观测后，先由各轨迹的马氏门控椭圆 $d_{ij}^2=\vec{\nu}_{ij}^\top\mathbf{S}_{ij}^{-1}\vec{\nu}_{ij}$（式(9-11)）剔除明显超距的杂波。对门内候选配对，若按轨迹编号顺序执行“贪心最近邻（NN）”，前序轨迹就近挑走观测后，可能夺走邻近轨迹唯一可用的测量；<strong>全局最近邻（Global Nearest Neighbour，GNN）</strong>则利用线性指派与匈牙利算法（<a href="18_appendix-advanced-math.html#sec-18-5-3">附录 C §18.5.3</a>），一次性寻找总代价最小的全局一对一配对方案。</p>
@@ -1611,7 +1618,7 @@ p(\mathbf{Z}_t,A\mid\Theta)
 p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij}).
 \end{aligned}$$</p>
 <p>将 $\lambda_{\mathrm{c}}^{m-d}$ 写作 $\lambda_{\mathrm{c}}^m/\lambda_{\mathrm{c}}^d$，把与具体事件 $A$ 无关的公共全杂波因子 $e^{-\Lambda}\lambda_{\mathrm{c}}^m$ 提出并在归一化时分子分母同时消去，便得到一般 $T$ 条活跃轨迹下的<strong>联合关联事件权重</strong> $L(A)$ 与事件后验概率：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-31" class="equation-anchor">$$\begin{aligned}
 L(A)&=(1-p_D)^{T-d}
 \prod_{(i,j)\in A}
 \frac{p_D\,\mathcal{N}(\vec{z}_j;\hat{\vec{z}}_i,\mathbf{S}_{ij})}
@@ -1642,7 +1649,7 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 <p>把包含同一单轨配对的合法事件概率相加，得到边缘关联概率：A 配 $31^\circ$ 约 $0.9912$，B 配 $48^\circ$ 约 $0.9897$，孤立的 $15^\circ$ 假峰几乎全被泊松杂波吸收。注意单轨边缘概率必须从互斥的合法联合事件求和得到，不能对每条轨迹独立套 <code>softmax</code>；且当轨迹数与观测数同时增大时，枚举全部合法事件的开销呈组合级增长，实用中需先按门控分簇再仅保留前 $K$ 个主导事件。</p>
 <h3 id="sec-u-3177aa91ef">关联后的均值与协方差</h3>
 <p>拿到单条轨迹关联到各候选观测 $j$（含 $j=0$ 漏检）的边缘概率 $\beta_j$（$\sum_j\beta_j=1$）后，JPDA 再次调用<strong>引理 9-1（式(9-18)）</strong>，把各条件卡尔曼后验 $\mathcal{N}(\vec{m}_j,\mathbf{P}_j)$ 通过矩匹配压回单个高斯分布：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-32" class="equation-anchor">$$\begin{aligned}
 \bar{\vec{m}}&=\sum_j\beta_j\vec{m}_j,\\
 \vec{\delta}_j&=\vec{m}_j-\bar{\vec{m}},\\
 \bar{\mathbf{P}}&=\sum_j\beta_j
@@ -1654,16 +1661,18 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 <h3 id="sec-u-55fd9b25d3">多帧假设、标签与检测前追踪</h3>
 <p>针对第 3 帧交叉时的身份歧义，三类高阶范式给出了各自的破局思路：</p>
 <ul>
-<li><strong>多假设跟踪（MHT）、最小两帧假设树与剪枝</strong>：MHT 不急于在第 3 帧交叉瞬间强行合并，而是把多个竞争历史分支并行留在假设树中，等后续观测分开后再延迟裁决（见 <a href="https://doi.org/10.1109/TAC.1979.1102177">Reid 1979</a>）。把前文第 3 帧延展到第 4 帧，设观测 $Z_4=\{50^\circ,30^\circ\}$，两轨速度分别为 $+10^\circ/\mathrm{frame}$ 与 $-10^\circ/\mathrm{frame}$：</li>
+<li>
+<p><strong>多假设跟踪（MHT）、最小两帧假设树与剪枝</strong>：MHT 不急于在第 3 帧交叉瞬间强行合并，而是把多个竞争历史分支并行留在假设树中，等后续观测分开后再延迟裁决（见 <a href="https://doi.org/10.1109/TAC.1979.1102177">Reid 1979</a>）。把前文第 3 帧延展到第 4 帧，设观测 $Z_4=\{50^\circ,30^\circ\}$，两轨速度分别为 $+10^\circ/\mathrm{frame}$ 与 $-10^\circ/\mathrm{frame}$：</p>
+<ul>
 <li><strong>第 3 帧分叉（平局）</strong>：分裂为分支 $H_1$（A 配 $41^\circ$、B 配 $39^\circ$）与分支 $H_2$（A 配 $39^\circ$、B 配 $41^\circ$），两分支当帧对数似然相等；</li>
 <li><strong>第 4 帧继续评分（本例仍可能平局）</strong>：每条分支需携带各自更新后的角度、速度与协方差再预测。做一个可心算的简化算例：把第 3 帧关联角作为各分支角度并保留原速度 $\pm 10^\circ/\mathrm{frame}$，则 $H_1$ 预测 $(51^\circ,29^\circ)$、$H_2$ 预测 $(49^\circ,31^\circ)$。对同一顺接观测 $(50^\circ,30^\circ)$，两分支残差平方和均为 $2\ \mathrm{deg}^2$，在同协方差下似然依然平局。MHT 保留了等待后续证据的机会，但真正剪枝还需累计似然拉开差距，或借助声纹与视觉线索。</li>
 </ul>
 <p>工程实现中主流采用<strong>面向轨迹的 MHT（TOMHT）</strong>：每帧先用 <strong>Murty $K$-best 线性和指派</strong>在多项式时间内仅展开得分最高的 $K$ 个可行全局配对，再用最大权独立集（MWIS）选出互不冲突的最优全局组合，并配合 <strong>$N$-scan 剪枝</strong>——在第 $t$ 帧锁定最高分假设回溯 $N$ 帧（$t-N$）处的根分支，永久剪除该节点上的竞争子树。</p>
-<ul>
+</li>
 <li>
 <p><strong>持续轨迹标签与单目标空观测存在概率更新</strong>：为在停顿与交叉后保住轨迹身份，可给每个潜在声源绑定一个出生时刻生成的不可变标签 $\ell^{(i)}=(t_b,k)$，并用“存在概率 $r^{(i)}\in[0,1]$ 与存在条件下的状态密度 $p^{(i)}(\vec{x})$”联合刻画该声源（多目标带标签扩展即下一小节末尾总结的 LMB 滤波器）。</p>
 <p>先用初等贝叶斯公式看清单个候选声源（存在先验 $r$、检出率 $p_D$）收到空观测 $Z=\varnothing$ 时存在概率怎样更新：“不存在”的概率为 $1-r$，“存在但漏检”的联合概率为 $r(1-p_D)$，两者互斥相加得到收到空观测的全概率 $(1-r)+r(1-p_D)=1-rp_D$。将“存在且漏检”除以全概率，得到单伯努利空观测存在更新式（见 <a href="https://www.ee.cuhk.edu.hk/~wkma/publications/gmphd_2col.pdf">Vo 与 Ma 2006 预印本 §II-B</a>）：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-33" class="equation-anchor">$$\begin{aligned}
     r^+&=\Pr(\text{存在}\mid Z=\varnothing)=\frac{r(1-p_D)}{1-rp_D},\\
     &\qquad 0\le r,p_D\le 1,\quad 1-rp_D>0.
     \end{aligned}\tag{9-33}$$</p>
@@ -1671,7 +1680,7 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 </li>
 <li>
 <p><strong>检测前追踪（TBD）直接 SRP-PHAT 伪似然与 ACCDOA</strong>：TBD 跳过硬阈值寻峰，把连续空间谱 $P_{\mathrm{SRP}}(\vec{x})$ 直接送入粒子权重更新，让微弱但方向一致的语音尾音跨帧累积浮现（见 <a href="https://doi.org/10.1109/TSA.2003.818112">Ward 等 2003</a>）。常用幂律或指数伪似然映射如下（$\gamma>0$ 控制峰锐化温度，杂波底垫 $\epsilon_0>0$ 防止粒子群因单帧弱语音塌缩）：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-34" class="equation-anchor">$$\begin{aligned}
     g_{\mathrm{TBD}}\!\bigl(P_{\mathrm{SRP}}\mid\vec{x}_t^{(i)}\bigr)
     &\propto\bigl[\max\!\bigl(P_{\mathrm{SRP}}(\vec{x}_t^{(i)}),0\bigr)\bigr]^\gamma+\epsilon_0\\
     \text{或}\quad
@@ -1689,12 +1698,12 @@ P(A\mid\mathbf{Z}_t)&=\frac{L(A)}{\sum_{A'}L(A')}.
 <p>PHD 避免显式枚举观测—目标关联，但只传播多目标分布的一阶统计矩（强度函数），既不维护目标身份标签，也不刻画具体人数概率分布的宽窄；CPHD 虽然进一步同步递推人数的离散概率分布（基数分布），但依然不含身份标签（练习 <a href="#e09-13">E09-13</a> 构造了两个强度函数一模一样、人数方差却截然不同的反例）。</p>
 <p>下面的递推针对标准独立点目标模型：各声源独立演化与检出，每个存活且被检出的声源每帧至多产生一条观测，虚警杂波服从独立泊松随机有限集（空间强度 $\kappa_t(\vec{z})$），新开口说话人由新生强度 $\gamma_t(\vec{x})$ 描述，且预测多目标集近似服从泊松点过程。</p>
 <p>先看<strong>预测步</strong>：上一帧强度 $D_{t-1}(\vec{\xi})$ 中每个状态 $\vec{\xi}$ 以存活概率 $p_S(\vec{\xi})$ 留存为 $s_t(\vec{\xi})=p_S(\vec{\xi})D_{t-1}(\vec{\xi})$，经转移核 $f_t(\vec{x}\mid\vec{\xi})$ 扩散积分后再叠加上新生强度 $\gamma_t(\vec{x})$：</p>
-<p>$$\begin{gathered}
+<p id="eq-9-35" class="equation-anchor">$$\begin{gathered}
 D_{t|t-1}(\vec{x})=\gamma_t(\vec{x})\\
 {}+\int f_t(\vec{x}\mid\vec{\xi})s_t(\vec{\xi})\,\mathrm{d}\vec{\xi}.
 \end{gathered}\tag{9-35}$$</p>
 <p>再看收到本帧观测集 $Z_t$ 后的<strong>更新步</strong>。简记预测强度 $D_t^-(\vec{x})=D_{t|t-1}(\vec{x})$，记“预测存在且可被检出”的强度为 $u_t(\vec{x})=p_D(\vec{x})D_t^-(\vec{x})$，标准 PHD 闭式更新为</p>
-<p>$$\begin{gathered}
+<p id="eq-9-36" class="equation-anchor">$$\begin{gathered}
 \eta_t(\vec{z})=\kappa_t(\vec{z})\\
 {}+\int g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})\,\mathrm{d}\vec{\xi},\\
 D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
@@ -1703,11 +1712,11 @@ D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
 <p>式(9-36)的物理账本非常直观，就是<strong>“漏检留存 + 每条观测按贝叶斯责任瓜分”</strong>两笔账相加：</p>
 <ol>
 <li><strong>第一项 $[1-p_D(\vec{x})]D_t^-(\vec{x})$（漏检留存账）</strong>：状态 $\vec{x}$ 处的说话人本帧可能因停顿或噪声掩蔽未被检出（漏检概率 $1-p_D(\vec{x})$），这部分期望人数原样留存；当 $Z_t=\varnothing$ 时，全空间强度就只剩这一项衰减。</li>
-<li><strong>第二项求和（观测按贝叶斯责任瓜分账）</strong>：在“每个目标至多产生一条观测”的规则下，每条点观测 $\vec{z}\in Z_t$ 至多代表 $1$ 个真实声源。全体候选状态 $\vec{\xi}$ 按可检出似然权重 $g_t(\vec{z}\mid\vec{\xi})u_t(\vec{\xi})$ 竞标，杂波以强度 $\kappa_t(\vec{z})$ 同步竞标，总盘子即分母 $\eta_t(\vec{z})$。状态 $\vec{x}$ 领走 $g_t(\vec{z}\mid\vec{x})u_t(\vec{x})/\eta_t(\vec{z})$ 份强度；记目标总竞标积分为 $I_t(\vec{z})$，则全体目标共领走 $I_t(\vec{z})/[\kappa_t(\vec{z})+I_t(\vec{z})]\lt 1$，剩余 $\kappa_t(\vec{z})/\eta_t(\vec{z})$ 由杂波自然吸收。</li>
+<li><strong>第二项求和（按观测分配贝叶斯责任）</strong>。每条点观测 $\vec z\in Z_t$ 至多代表一个真实声源。令 $I_t(\vec z)$ 为式(9-36)中候选目标的似然加权强度积分，则归一化分母是 $\eta_t(\vec z)=\kappa_t(\vec z)+I_t(\vec z)$。当 $\eta_t(\vec z)>0$ 时，所有目标的份额为 $I_t(\vec z)/\eta_t(\vec z)\le 1$，其余 $\kappa_t(\vec z)/\eta_t(\vec z)$ 归于杂波。若杂波强度为零且目标积分为正，目标份额等于 $1$。</li>
 </ol>
 <p>下面用两个离散角度网格核对一遍这笔瓜分账。设两网格上的预测期望人数质量为 $\vec{D}^-=[0.8,\ 0.6]^\top$（共期望 $1.4$ 人，已乘网格宽度）。先取理想 $p_D=1$（漏检留存为 $0$），收到 $1$ 条观测 $z$，两网格离散似然为 $\vec{g}=[0.9,\ 0.1]^\top$，同测度杂波强度 $\kappa=0.1$。</p>
 <p>总盘子 $\eta=0.1+0.9\times 0.8+0.1\times 0.6=0.88$，三方瓜分这 $1$ 份观测证据的账目如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（竞标主体 / 未归一化竞标权重）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">竞标主体</th>
@@ -1733,7 +1742,8 @@ D_t(\vec{x})=[1-p_D(\vec{x})]D_t^-(\vec{x})\\
 </tr>
 </tbody>
 </table></div>
-<p>更新后两网格总期望人数为 $39/44\approx 0.886\lt 1$，加上杂波吸收的 $5/44$ 恰好等于 $1$；当 $p_D\lt 1$ 时再把 $(1-p_D)\vec{D}^-$ 叠加即可。注意室内镜面反射常与直达声成对出现（违背独立杂波假设），近场宽声源也可能单帧触发多个峰（违背点目标假设），此时需采用扩展目标或混响感知似然模型。</p>
+<p>在 $p_D=1$ 的算例中，目标份额之和 $39/44\approx0.886$ 与杂波份额 $5/44$ 相加恰为 $1$。若改用 $p_D=0.5$，先重算可检出质量和观测分母。此时两格的可检出质量为 $[0.4,0.3]^\top$，$\eta_t=0.49$，两格检出份额为 $36/49$ 和 $3/49$。再加漏检质量 $0.7$，总期望人数为 $733/490\approx1.496$。</p>
+<p>室内镜面反射常与直达声成对出现，违背独立杂波假设。近场宽声源也可能在单帧触发多个峰，违背点目标假设。这些情形需要扩展目标或混响感知似然模型。</p>
 <h3 id="sec-u-ff5f643689">GM-PHD 随机有限集递推</h3>
 <p>在线性高斯状态空间模型（式(9-2)）且存活概率 $p_S$、检出概率 $p_D$ 为常数的条件下，<strong>高斯混合 PHD（GM-PHD）</strong>把上一帧强度参数化为 $J_{t-1}$ 个加权高斯之和 $D_{t-1}(\vec{x})=\sum_{j=1}^{J_{t-1}}w_{t-1}^{(j)}\mathcal{N}(\vec{x};\vec{m}_{t-1}^{(j)},\mathbf{P}_{t-1}^{(j)})$，给出式(9-35)～式(9-36)的闭式四步递推（见 <a href="https://doi.org/10.1109/TSP.2006.881190">Vo 与 Ma 2006, <em>IEEE TSP</em> 54(11):4091–4104</a>）。各权重 $w_{t-1}^{(j)}>0$ 表示对应高斯峰的期望人数（总和等于期望声源数，不必为 $1$）。</p>
 <p><strong>第 1 步（预测：存活卡尔曼外推 + 新生并入）。</strong> 设新生强度同样表示为 $J_{\gamma,t}$ 个高斯之和 $\gamma_t(\vec{x})=\sum_{i=1}^{J_{\gamma,t}}w_{\gamma,t}^{(i)}\mathcal{N}(\vec{x};\vec{m}_{\gamma,t}^{(i)},\mathbf{P}_{\gamma,t}^{(i)})$。代入式(9-35)，每个旧分量按标准 KF 外推并乘以存活率 $p_S$，与新生分量合并得共 $J_{t|t-1}=J_{t-1}+J_{\gamma,t}$ 个预测分量：</p>
@@ -1779,7 +1789,7 @@ w_t^{(j)}(\vec{z})
 \end{aligned}$$</p>
 <p>其中 $\vec{\delta}^{(i)}=\vec{m}_t^{(i)}-\tilde{\vec{m}}$，集合 $\hat{X}_t$ 提取所有合并后权重超 $0.5$ 的分量均值（若某峰超 $1.5$ 可按四舍五入输出多份，总分量截断至 $J_{\max}$）。若运动或观测呈强非线性，则改用粒子 PHD（SMC-PHD）以带权粒子近似强度积分；理论与声学扩展见 <a href="https://doi.org/10.1109/TAES.2003.1261119">Mahler 2003</a>、<a href="https://doi.org/10.1109/TSP.2017.2775590">Evers 与 Naylor 2018</a> 及 <a href="https://openresearch.surrey.ac.uk/esploro/outputs/journalArticle/Audio-Visual-Particle-Flow-SMC-PHD-Filtering-for/99513411302346">Liu 等 2019</a>。</p>
 <p>这些方法分别处理关联、目标数或标签，评价时也要分开检查。下表将随机有限集路线从基础概念到带标签实用滤波做一次总结对比（$\delta$-GLMB 在更新步保留多关联历史加权和，LMB 可视为其按标签边缘化的高效近似）；最优子模式分配距离（Optimal Subpattern Assignment，OSPA）同时度量定位误差和目标数误差，但不评价身份连续性，下一节的交叉实验将单独统计身份错配。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（RFS → PHD → LMB 递进层级 / 递推对象与数学表示）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">RFS → PHD → LMB 递进层级</th>
@@ -1824,7 +1834,7 @@ w_t^{(j)}(\vec{z})
 <p>关联器采用门限 $15^\circ$ 内的全局最近邻（GNN，增广代价矩阵与配对数优先边界见 §9.3.2）一对一分配：本基线先最大化门内配对数，再最小化残差平方和，并列时按轨迹与观测列表顺序打破平局。</p>
 <p>关键转折出现在 $t=2\ \mathrm{s}$：按匀速外推，轨迹 A 与 B 同时到达 $40^\circ$，而真值恰为对称的 $A=41^\circ,B=39^\circ$（到达观测按顺序依次为原本属于 B 的 $39^\circ$ 与属于 A 的 $41^\circ$）。顺接与交叉两种配对残差平方和均为 $2\ \mathrm{deg}^2$；平局规则把 $39^\circ$ 派给 A、$41^\circ$ 派给 B，造成 $2$ 次身份错配。然而抹去标签只看集合，观测集与真值集同为 $\{39^\circ,41^\circ\}$，按紧接下文的式(9-37)算出的未滤波 OSPA 却是 $0^\circ$。</p>
 <p>下表逐帧对比了该硬关联追踪器与“理想真值标签关联（仅作上限诊断对照）”的角误差与轨迹 A 方差：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（t（s） / 真值 A/B）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">t（s）</th>
@@ -1891,7 +1901,7 @@ w_t^{(j)}(\vec{z})
 <p>多目标追踪每帧输出估计集合 $Y=\{y_1,\ldots,y_n\}$，真值集合为 $X=\{x_1,\ldots,x_m\}$；当 $m\neq n$ 时普通单目标 RMSE 无法定义。<strong>最优子模式分配距离（OSPA）</strong>把“位置偏了多少”与“人数错几个”统一折算为带物理量纲的度量（见 <a href="https://doi.org/10.1109/TSP.2008.920469">Schuhmacher、Vo 与 Vo 2008, <em>IEEE TSP</em> 56(8):3447–3457</a>）。</p>
 <p>设单点距离为 $d(x,y)$：圆周方位取 $|\operatorname{wrap}_{180}(\theta_1-\theta_2)|$，不跨接缝的有限扇区取普通绝对差。给定截断距离 $c>0$（单个未配对漏检/虚警的封顶惩罚）与阶数 $1\le p\lt \infty$，定义截断距离 $d_c(x,y)=\min\{c,d(x,y)\}$ 与代价 $a_{ij}=d_c(x_i,y_j)^p$。</p>
 <p>当 $n\ge m>0$ 时，令 $\pi$ 遍历 $\{1,\ldots,n\}$ 的全部单射配对，经匈牙利指派求得最小匹配和 $J_*$，再为多出的 $(n-m)$ 个点每点罚 $c^p$ 得基数代价 $C$，除以较大基数 $n$ 后开 $p$ 次方：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-37" class="equation-anchor">$$\begin{aligned}
 J_*&=\min_{\pi}\sum_{i=1}^m a_{i,\pi(i)},\\
 C&=c^p(n-m),\\
 d_p^{(c)}(X,Y)&=\left(\frac{J_*+C}{n}\right)^{1/p}.
@@ -1900,7 +1910,7 @@ d_p^{(c)}(X,Y)&=\left(\frac{J_*+C}{n}\right)^{1/p}.
 <h3 id="sec-u-b328007c83">GOSPA：把定位、漏检与虚警分开</h3>
 <p>OSPA 除以 $\max(m,n)$ 会带来稀释效应：算法原本漏掉 $1$ 人或冒出 $1$ 个虚警，只要场景多站进几个容易测准的静止目标，分母变大就会让 OSPA 看起来更小。<strong>广义 OSPA（GOSPA）</strong>去掉了人数归一，并在 $\alpha=2$（$p\ge 1,c>0$）时把总误差精确拆成<strong>定位、漏检与虚警</strong>三笔明账（见 <a href="https://arxiv.org/abs/1601.05585">Rahmathullah 等 2017</a>）。</p>
 <p>令 $\gamma$ 遍历 $X$（$m$ 点）与 $Y$（$n$ 点）之间的任意部分一对一匹配，成功配对 $|\gamma|$ 对，余下 $(m-|\gamma|)$ 个漏检与 $(n-|\gamma|)$ 个虚警各罚 $c^p/2$。GOSPA 的 $p$ 次方定义为</p>
-<p>$$\begin{aligned}
+<p id="eq-9-38" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{loc}}&=\sum_{(i,j)\in\gamma}d(x_i,y_j)^p,\\
 J_{\mathrm{card}}&=\frac{c^p}{2}(m+n-2|\gamma|),\\
 J&=J_{\mathrm{loc}}+J_{\mathrm{card}},\\
@@ -1910,7 +1920,7 @@ D_{\mathrm{G}}^p&=\min_\gamma J.
 <p>临界点 $d=c$ 处按规范分解只保留严格满足 $d\lt c$ 的配对。例如 $p=1,c=10^\circ$ 时，真值 $0^\circ$ 对估计 $10^\circ$ 拆为 $5^\circ$ 漏检、$5^\circ$ 虚警与 $0^\circ$ 定位（稀释对照见练习 <a href="#e09-14">E09-14</a>）。</p>
 <p>需要牢记：OSPA 与 GOSPA 都在<strong>单帧无标签点集</strong>上重寻配对。如果两帧真值均在 $\{-20^\circ,+20^\circ\}$，追踪器第 $1$ 帧报 $\{\text{ID1}:-20^\circ,\ \text{ID2}:+20^\circ\}$、第 $2$ 帧标签互换，两帧的 OSPA 与 GOSPA 都是 $0^\circ$，但下游绑定 <code>ID1</code> 的音轨已经切到了另一个人。</p>
 <p><a href="https://arxiv.org/pdf/1909.01008">LOCATA 官方评测</a>用 OSPA 评价无标签集合误差，并在多源任务 2、4、6 用每秒轨迹碎片数衡量连续性；论文图 9 将轨迹交换与中断均计入碎片。若还需单独考核身份切换，可采用 <a href="https://doi.org/10.1155/2008/246309">Bernardin 与 Stiefelhagen（2008）的 CLEAR MOT</a>，报告多目标追踪准确度（MOTA）及身份切换次数（IDSW）。设第 $t$ 帧真值活跃数为 $g_t$，在门限 $\tau_{\mathrm{match}}$ 内优先沿用上帧 ID 对应后再最小距离匹配，记漏检 $\mathrm{FN}_t$、虚警 $\mathrm{FP}_t$ 与换号 $\mathrm{IDSW}_t$：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-39" class="equation-anchor">$$\begin{aligned}
 E_{\mathrm{tot}}
 &=\sum_t\bigl(\mathrm{FN}_t+\mathrm{FP}_t
 +\mathrm{IDSW}_t\bigr),\\
@@ -1928,7 +1938,7 @@ E_{\mathrm{tot}}
 <p>用 $\hat{\vec{s}}_{u|t}$ 表示利用截至时刻 $t$ 的观测去估计时刻 $u$ 的状态，按 $u$ 与 $t$ 的顺序严格区分三类任务（见 <a href="https://people.duke.edu/~hpgavin/SystemID/References/Kalman-JBE-1960.pdf">Kalman 1960</a>）：$u=t$ 为<strong>因果滤波</strong>，$u>t$ 为<strong>状态预测</strong>，$u\lt t$ 为<strong>状态平滑</strong>。</p>
 <p>平滑并不限于离线整段处理：在线转写或字幕分段常采用 1～3 帧的<strong>固定滞后平滑</strong>，每来一帧新音频就回修几十毫秒前的轨迹；但这类滞后时刻的平滑角不应直接充当实时波束的当前指向。</p>
 <p>在线性高斯模型下，设 $\mathbf{F}_{t+1}$ 为 $t\to t+1$ 转移矩阵且 $\mathbf{P}_{t+1|t}$ 非奇异。已知时刻 $t$ 滤波后验 $(\vec{m}_{t|t},\mathbf{P}_{t|t})$、一步预测 $(\vec{m}_{t+1|t},\mathbf{P}_{t+1|t})$ 与更新后验 $(\vec{m}_{t+1|t+1},\mathbf{P}_{t+1|t+1})$，经典的 <strong>Rauch–Tung–Striebel（RTS）平滑器</strong>一步反向回修为：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-40" class="equation-anchor">$$\begin{aligned}
 \mathbf{C}_t
 &=\mathbf{P}_{t|t}\mathbf{F}_{t+1}^\top
 (\mathbf{P}_{t+1|t})^{-1},\\
@@ -1942,14 +1952,14 @@ E_{\mathrm{tot}}
 <p>同时，观测更新使 $\mathbf{P}_{t+1|t+1}\preceq\mathbf{P}_{t+1|t}$，差矩阵 $\mathbf{B}_t$ 半负定，二次型 $\mathbf{C}_t\mathbf{B}_t\mathbf{C}_t^\top$ 进一步压缩了历史方差（标量推导见练习 <a href="#e09-15">E09-15</a>；角度差 $\vec{a}_t$ 需先环绕）。</p>
 <p>回到零等待的实时通话前端，波束控制器需要的是 $u>t$ 方向的前向预测。全链路拓扑详见<a href="10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a> 的<strong>图 22</strong>，这里聚焦追踪模块的数据面与控制面边界：</p>
 <ul>
-<li><strong>数据面取点（图 22(b) 可选抽头 <code>X0</code> 或 <code>X_wpe</code>）</strong>：定位与追踪运行在波束形成之前的线性多通道复谱上——既可从多通道线性 AEC 后的 <strong><code>X0</code></strong> 取点，也可从保持通道间相位的 MIMO-WPE 后的 <strong><code>X_wpe</code></strong> 取点（下文两段实录将对比何时选 <code>X0</code>、何时选 <code>X_wpe</code>）。应避免接在单通道非线性后滤波或窄波束输出之后，以免破坏跨麦相位并形成“波束指哪、定位只看哪”的正反馈死锁。</li>
+<li><strong>数据面取点（图 22(b) 的 <code>X0</code> 或 <code>X_wpe</code>）</strong>。定位和追踪使用波束形成之前的多通道复谱。<code>X0</code> 位于逐麦线性 AEC 之后，<code>X_wpe</code> 位于 MIMO-WPE 之后。下文分别用双麦合成实验和 LOCATA 十五麦录音比较两个取点。单通道后滤波或窄波束输出会损失部分跨麦观测线索。</li>
 <li><strong>方向输出与控制面（<code>D</code> 与 <code>C_ctrl</code>）</strong>：追踪器经接口 <strong><code>D</code></strong> 向解析波束输出平滑或外推方向、协方差与状态时刻，不直接介入导引源分离（GSS）的掩码迭代；控制面 <strong><code>C_ctrl</code></strong> 则把 VAD、远端播放活动与双讲检测（DTD）同步馈入追踪器。</li>
 </ul>
 <p>在实际智能音箱、会议终端与带屏设备中，这一控制接口还有两项关键门控机制：</p>
 <ul>
 <li>
 <p><strong>扬声器回声与自发声方位门控</strong>：远端大音量播报时，即使线性 AEC 已消除直达回声，功放非线性谐波、腔体振动与强早期反射仍常在<strong>固定扬声器方位</strong> $\theta_{\mathrm{spk}}$ 留下高置信伪峰。不加屏蔽时既有轨迹会被劫持；即便靠式(9-11) NIS 门控挡住，连续被拒的回声峰流入新生池后仍会孵化出“幽灵轨迹”。工程上联合远端标志 $I_{\mathrm{far}}\in\{0,1\}$、双讲标志 $I_{\mathrm{dt}}\in\{0,1\}$ 与排斥半宽 $\tau_{\mathrm{spk}}$，令 $\delta(z)=|\operatorname{wrap}_{180}(z-\theta_{\mathrm{spk}})|$，在<strong>进入关联与新生之前</strong>过滤观测集：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-41" class="equation-anchor">$$\begin{aligned}
     \widetilde{Z}_t
     &=\begin{cases}
     \{z\in Z_t:\ \delta(z)>\tau_{\mathrm{spk}}\},&
@@ -1960,30 +1970,34 @@ E_{\mathrm{tot}}
 <p>纯远端播放期清空喇叭扇区假峰；一旦 DTD 判出近端双讲（$I_{\mathrm{dt}}=1$），立即解除屏蔽，避免误伤站在设备正前方的真实说话人（复算见练习 <a href="#e09-21">E09-21</a>）。</p>
 </li>
 <li>
-<p><strong>视听多模态融合：外参视差、活跃说话人检测（ASD）与延迟回溯</strong>：带摄像头的会议终端引入视觉线索辅助追踪时（早期框架见 Vermaak 等 2001, <em>Proc. IEEE ICCV</em>），需协同解开三处失配：
-  1. <strong>相机—阵列外参标定与近场视差</strong>：设相机与阵列间旋转矩阵 $\mathbf{R}_{\mathrm{cm}}\in\mathrm{SO}(3)$、平移基线 $\vec{t}_{\mathrm{cm}}=\vec{p}_{\mathrm{mic}}-\vec{p}_{\mathrm{cam}}$。阵列系距离 $r$、方向 $\vec{u}_{\mathrm{A}}$ 的声源在相机系下为 $\vec{p}_{\mathrm{C}}=\mathbf{R}_{\mathrm{cm}}(r\vec{u}_{\mathrm{A}}+\vec{t}_{\mathrm{cm}})$。近场视差角上界约为 $\|\vec{t}_{\mathrm{cm}}\|/r\ \mathrm{rad}$——例如 $15\ \mathrm{cm}$ 基线在 $1\ \mathrm{m}$ 处视差达 $\arctan(0.15)\approx 8.53^\circ$，已超常规 DOA 门限，部署前需标定外参并在近场补偿视差。
-  2. <strong>唇动活跃说话人检测（ASD）与视场盲区接管</strong>：普通人脸框只说明“有人在画面内”，容易把波束拉向沉默倾听者；工程上结合唇动与语音包络相关性输出活跃概率 $p_{\mathrm{lip}}$ 与 DOA 联合加权。当说话人走出镜头水平视场角（FOV）时，视场外视觉检出率 $p_{D,v}(\theta)=0$，代入式(9-33)得 $r^+=r$（“看不见”不等于“人不在”），由声学 DOA 无缝接管。
-  3. <strong>乱序迟到观测（OOSM）与异构延迟回溯</strong>：音频定位每 10～20 ms 出一帧，视频曝光与检测常滞后 $\Delta t_{\mathrm{lag}}\in[30,150]\ \mathrm{ms}$。若有短窗缓存，按采样时间戳重排回放等价于联合高斯条件更新。记当前先验均值 $m_t^{\mathrm{prior}}$、方差 $P_t^{\mathrm{prior}}$，联合观测 $\vec{Z}$ 期望 $\bar{\vec{Z}}$、协方差 $\mathbf{S}_Z$ 及互协方差 $\mathbf{C}$：</p>
-<p>$$\begin{aligned}
-      \mathbf{K}_Z&=\mathbf{C}\mathbf{S}_Z^{-1},\qquad
-      m_{t\mid Z}=m_t^{\mathrm{prior}}+\mathbf{K}_Z\bigl(\vec{Z}-\bar{\vec{Z}}\bigr),\\
-      P_{t\mid Z}&=P_t^{\mathrm{prior}}-\mathbf{C}\mathbf{S}_Z^{-1}\mathbf{C}^\top.
-      \end{aligned}\tag{9-42}$$</p>
+<p><strong>视听多模态融合：外参视差、活跃说话人检测（ASD）与延迟回溯</strong>：带摄像头的会议终端引入视觉线索辅助追踪时（早期框架见 Vermaak 等 2001, <em>Proc. IEEE ICCV</em>），需协同解开三处失配：</p>
+<ol>
+<li><strong>相机—阵列外参标定与近场视差</strong>：设相机与阵列间旋转矩阵 $\mathbf{R}_{\mathrm{cm}}\in\mathrm{SO}(3)$、平移基线 $\vec{t}_{\mathrm{cm}}=\vec{p}_{\mathrm{mic}}-\vec{p}_{\mathrm{cam}}$。阵列系距离 $r$、方向 $\vec{u}_{\mathrm{A}}$ 的声源在相机系下为 $\vec{p}_{\mathrm{C}}=\mathbf{R}_{\mathrm{cm}}(r\vec{u}_{\mathrm{A}}+\vec{t}_{\mathrm{cm}})$。近场视差角上界约为 $\|\vec{t}_{\mathrm{cm}}\|/r\ \mathrm{rad}$——例如 $15\ \mathrm{cm}$ 基线在 $1\ \mathrm{m}$ 处视差达 $\arctan(0.15)\approx 8.53^\circ$，已超常规 DOA 门限，部署前需标定外参并在近场补偿视差。</li>
+<li><strong>唇动活跃说话人检测（ASD）与视场盲区接管</strong>：普通人脸框只说明“有人在画面内”，容易把波束拉向沉默倾听者；工程上结合唇动与语音包络相关性输出活跃概率 $p_{\mathrm{lip}}$ 与 DOA 联合加权。当说话人走出镜头水平视场角（FOV）时，视场外视觉检出率 $p_{D,v}(\theta)=0$，代入式(9-33)得 $r^+=r$（“看不见”不等于“人不在”），由声学 DOA 无缝接管。</li>
+<li>
+<p><strong>乱序迟到观测（OOSM）与异构延迟回溯</strong>：音频定位每 10～20 ms 出一帧，视频曝光与检测常滞后 $\Delta t_{\mathrm{lag}}\in[30,150]\ \mathrm{ms}$。若有短窗缓存，按采样时间戳重排回放等价于联合高斯条件更新。记当前先验均值 $m_t^{\mathrm{prior}}$、方差 $P_t^{\mathrm{prior}}$，联合观测 $\vec{Z}$ 期望 $\bar{\vec{Z}}$、协方差 $\mathbf{S}_Z$ 及互协方差 $\mathbf{C}$：</p>
+<p id="eq-9-42" class="equation-anchor">$$\begin{aligned}
+        \mathbf{K}_Z&=\mathbf{C}\mathbf{S}_Z^{-1},\qquad
+        m_{t\mid Z}=m_t^{\mathrm{prior}}+\mathbf{K}_Z\bigl(\vec{Z}-\bar{\vec{Z}}\bigr),\\
+        P_{t\mid Z}&=P_t^{\mathrm{prior}}-\mathbf{C}\mathbf{S}_Z^{-1}\mathbf{C}^\top.
+        \end{aligned}\tag{9-42}$$</p>
 <p>零均值先验下（如练习 <a href="#e09-15">E09-15</a>）简化为 $m_{t\mid Z}=\mathbf{K}_Z\vec{Z}$。在局部常速度且短窗过程噪声可忽略时，更轻量的做法是构造一步回溯观测矩阵 $\mathbf{H}_{\mathrm{retro}}$，把当前状态 $\hat{\vec{s}}_t^a$ 无偏映射回曝光时刻 $t_1=t-\Delta t_{\mathrm{lag}}$ 计算新息：</p>
-<p>$$\begin{aligned}
-      \mathbf{H}_{\mathrm{retro}}
-      &=\mathbf{H}\mathbf{F}(-\Delta t_{\mathrm{lag}})
-      =\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\\
-      \nu_{\mathrm{retro}}
-      &=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)
-      -\mathbf{H}_{\mathrm{retro}}\hat{\vec{s}}_t^a\bigr).
-      \end{aligned}\tag{9-43}$$</p>
+<p id="eq-9-43" class="equation-anchor">$$\begin{aligned}
+        \mathbf{H}_{\mathrm{retro}}
+        &=\mathbf{H}\mathbf{F}(-\Delta t_{\mathrm{lag}})
+        =\begin{bmatrix}1&-\Delta t_{\mathrm{lag}}\end{bmatrix},\\
+        \nu_{\mathrm{retro}}
+        &=\operatorname{wrap}_{180}\!\bigl(z_v(t_1)
+        -\mathbf{H}_{\mathrm{retro}}\hat{\vec{s}}_t^a\bigr).
+        \end{aligned}\tag{9-43}$$</p>
 <p>来不及回放或回溯时宁可按超时丢弃旧框，也不应篡改时间戳硬套 $\mathbf{H}=[1,\ 0]$ 更新当前帧（定量对照见练习 <a href="#e09-15">E09-15</a> 与 <a href="#e09-22">E09-22</a>）。</p>
+</li>
+</ol>
 </li>
 </ul>
 <h3 id="sec-u-c61287df0a">状态时间、活动与生命周期</h3>
 <p>为了在异步线程或消息总线上可靠衔接追踪器与波束形成器，发布结构体至少应显式区分下表字段：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:52em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（追踪输出字段 / 含义与单位）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:52em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:14em">追踪输出字段</th>
@@ -2004,8 +2018,13 @@ E_{\mathrm{tot}}
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:14em"><code>measurement_time</code></td>
-<td class="tutorial-short-column" style="--tutorial-column-width:18em">产生定位观测的采样时刻</td>
-<td class="tutorial-short-column" style="--tutorial-column-width:20em">不可用消息到达时刻替代</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:18em">定位观测代表的采样时刻，例如窗中心</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:20em">与整窗收齐时刻和消息到达时刻分别记录</td>
+</tr>
+<tr>
+<td class="tutorial-short-column" style="--tutorial-column-width:14em"><code>available_time</code></td>
+<td class="tutorial-short-column" style="--tutorial-column-width:18em">整个分析窗收齐、可开始定位计算的最早时刻</td>
+<td class="tutorial-short-column" style="--tutorial-column-width:20em">窗中心标时的系统需计入后半窗等待</td>
 </tr>
 <tr>
 <td class="tutorial-short-column" style="--tutorial-column-width:14em"><code>state_time</code></td>
@@ -2049,8 +2068,8 @@ E_{\mathrm{tot}}
 </tr>
 </tbody>
 </table></div>
-<p>区分 <code>measurement_time</code>、<code>state_time</code>、<code>publish_time</code> 与 <code>apply_time</code> 至关重要：若说话人以 $30^\circ/\mathrm{s}$ 走动而波束生效晚了 $80\ \mathrm{ms}$，不外推会滞后 $2.4^\circ$。消费方只应从 <code>state_time</code> 外推 $(t_{\mathrm{apply}}-t_{\mathrm{state}})$ 这一截剩余时长并同步放大协方差；若上游已预外推并把 <code>state_time</code> 改为 <code>apply_time</code>，下游就不应再从 <code>measurement_time</code> 重复外推（见练习 <a href="#e09-08">E09-08</a>）。</p>
-<p><strong>时间戳错认 $40\ \mathrm{ms}$ 会造成多大高频语音衰减？</strong> 用第 5 章的八麦均匀线阵定量核算：设 $f=3\ \mathrm{kHz}$ 处 $d=\lambda/2$，$t_{\mathrm{state}}$ 时刻声源在 $30^\circ$、以 $250^\circ/\mathrm{s}$ 近距离快速掠过；经 $40\ \mathrm{ms}$ 在 $t_{\mathrm{pub}}$ 发布，再经 $40\ \mathrm{ms}$ 缓冲在 $t_{\mathrm{apply}}=t_{\mathrm{state}}+80\ \mathrm{ms}$ 生效。</p>
+<p>若说话人的角速度为 $30^\circ/\mathrm{s}$，当前方向比波束生效早 $80\ \mathrm{ms}$，直接沿用会滞后 $2.4^\circ$。整窗收齐时刻可以解释数据何时就绪，外推时长则用 $t_{\mathrm{apply}}-t_{\mathrm{state}}$。若上游已把状态外推到生效时刻并同步更新 <code>state_time</code>，剩余时长为零。外推状态时应一并传播协方差，见 <a href="#e09-08">E09-08</a>。</p>
+<p>用远场平面波模型算一下时间戳错 $40\ \mathrm{ms}$ 的代价。第 5 章中的八麦均匀线阵在 $3\ \mathrm{kHz}$ 处取 $d=\lambda/2$。给定目标在 $t_{\mathrm{state}}$ 的方向为 $30^\circ$、角速度为 $250^\circ/\mathrm{s}$。消息在 $40\ \mathrm{ms}$ 后发布，波束在 $t_{\mathrm{state}}+80\ \mathrm{ms}$ 生效。</p>
 <p>生效时真方位已走到 $\theta=30^\circ+250\times 0.080=50^\circ$；若消费方错把 $t_{\mathrm{pub}}$ 当作 <code>state_time</code> 而只外推了 $40\ \mathrm{ms}$，波束仅指到 $\theta_b=40^\circ$。代入八麦延迟求和归一化阵列因子：</p>
 <p>$$\begin{aligned}
 B(\theta,\theta_b)
@@ -2068,7 +2087,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 <h3 id="sec-u-7498cbdd42">从活动观测到轨迹出生、确认与删除</h3>
 <p>单帧冒出的定位峰可能是人声，也可能是关门声或桌面反射。实用追踪器通过<strong>轨迹生命周期状态机</strong>过滤瞬态杂波：未关联新峰先建为<strong>候选轨迹</strong>，在连续帧或滑窗内攒够规定次数的有效命中后才晋升为<strong>已确认轨迹</strong>；遇短暂停顿时靠预测维持输出，一旦<strong>观测龄期</strong>（当前判定时刻距最近一次真实有效观测时刻之差）超出保持上限，便将该轨迹<strong>退役删除</strong>，此后同一方位重新开口时分配全新 <code>track_id</code>。</p>
 <p>调试状态机时，最容易混淆“剩余外推步长”与“观测龄期”。下表以 $16\ \mathrm{kHz}$、$512$ 点窗（半窗约 $16\ \mathrm{ms}$）、最近有效观测在 $1.000\ \mathrm{s}$ 为例，一次排清五个时间刻度：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（时间刻度名称 / 示例读数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">时间刻度名称</th>
@@ -2104,9 +2123,9 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 </tr>
 </tbody>
 </table></div>
-<p>看最后一行就能立判：尽管每 $10\ \mathrm{ms}$ 持续外推让剩余步长只有 $15\ \mathrm{ms}$，支撑轨迹的实测声音证据其实已滞后 $115\ \mathrm{ms}$；若规范限定盲推上限为 $100\ \mathrm{ms}$，此时就须触发降级或退役（采集与播放双时钟对齐见<a href="10_engineering-practice.html#e10-17">第 10 章练习 E10-17</a>）。这套生命周期状态机与精确半采样整数时钟在 197 帧双麦实测波形上的完整运行轨迹（图 72），将在 §9.5 构造完该段音频后紧接着图 39 展开复盘。</p>
+<p>看最后一行就能立判：尽管每 $10\ \mathrm{ms}$ 持续外推让剩余步长只有 $15\ \mathrm{ms}$，支撑轨迹的实测声音证据其实已滞后 $115\ \mathrm{ms}$；若规范限定盲推上限为 $100\ \mathrm{ms}$，此时就须触发降级或退役（采集与播放双时钟对齐见<a href="10_engineering-practice.html#e10-17">第 10 章练习 E10-17</a>）。这套生命周期状态机与精确半采样整数时钟在解码双麦合成 PCM 后得到的 197 帧处理结果（图 72），将在 §9.5 构造完该段音频后紧接着图 39 展开复盘。</p>
 <p>此外，概率更新与状态机还须区分三种“本帧没有关联观测”的物理成因：<strong>音频块丢包未送达</strong>、<strong>音频块正常处理但未检出峰值</strong>、以及<strong>检出峰值但被门控拒绝</strong>。第一种未发生观测机会，只做时间预测而不乘似然；第二种拥有检测机会却得空集，须按 $(1-p_D)$ 更新存在概率或模式权重——例如两模式先验同为 $0.5$、检出率 $0.9$ 与 $0.1$，实测确认无峰后后验立刻变为 $[0.1,\ 0.9]$，而丢包（无模式转移）则保持 $[0.5,\ 0.5]$ 不变（详见练习 <a href="#e09-13">E09-13</a> 与 <a href="#e09-18">E09-18</a>）。</p>
-<p><strong>前端定位抽头如何选：<code>X0</code> 还是 <code>X_wpe</code>？</strong> 回到图 22(b) 留下的关键工程问题：多通道定位与追踪究竟该接在线性 AEC 后的 <code>X0</code>，还是接在 WPE 去混响后的 <code>X_wpe</code>？下面两组前后呼应的实验给出了清晰答案——在稀疏强早期反射的双麦场景里，短抽头 WPE 可能轻微扰动相位、让定位误差略升（说明保留 <code>X0</code> 抽头的价值）；而在弥散混响的 15 麦真实房间录音里，<code>AEC + WPE</code> 则把定位与追踪误差压低了一半以上（说明 <code>X_wpe</code> 抽头的显著优势）。</p>
+<p>图 22(b) 提供两个定位取点。下面的双麦稀疏反射合成实验中，线性 AEC 后加 WPE 改善了波形分数，但方向和追踪误差有所上升。十五麦 LOCATA 实录中，同样在 AEC 后加 WPE，方向和追踪误差均降至原先一半以下。这两例可用来制定项目测试：同时衡量波形与角度，再为目标设备选择取点。</p>
 <p><a id="same-recording-front-end"></a></p>
 <h3 id="sec-u-c88468b903">用一段双麦信号比较增强和定位</h3>
 <p>先看双麦稀疏反射合成实验（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/cross_chapter/front_end_recording.py">实验源码</a>）：在仓库根目录运行下述命令，以 $8\ \mathrm{kHz}$ 生成 $6\ \mathrm{s}$ 双麦 16 位 PCM 并解码交给各模块：</p>
@@ -2114,7 +2133,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 </code></pre>
 <p>两路近端声源采用不同包络的人工宽带信号，右侧声源从 $18^\circ$ 匀速移到 $42^\circ$，左侧干扰源固定在 $-32^\circ$；两麦同时收到播放参考形成的回声及延后约 $32,56,80\ \mathrm{ms}$ 的三条稀疏反射。前 $1\ \mathrm{s}$ 近端静音期逐麦用 $32$ 抽头 NLMS 学得回声路径后冻结权重；减完回声的双通道做 $256$ 点 STFT（帧移 $64$ 点），再分别测试直接从 <strong><code>X0</code>（AEC 后）</strong> 定位与经双通道 WPE 后从 <strong><code>X_wpe</code></strong> 定位两条支路。</p>
 <p>定位每 $16$ 帧在右侧 $0^\circ$～$60^\circ$ 合成一次 SRP-PHAT 观测，由卡尔曼滤波跟踪后驱动延迟求和波束；另一路则把 <code>X_wpe</code> 与合成活动时段送入第 8 章的引导分离。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（第 1 麦或分离输出 / 右侧声源 SI-SDR（dB））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">第 1 麦或分离输出</th>
@@ -2149,9 +2168,9 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 <p>这说明在阵元少、反射稀疏的场景下，WPE 虽然提升了增强支路的波形清晰度，却可能轻微改变跨麦相位关系，使波形指标与角度指标朝相反方向移动——这也正是图 22(b) 为定位保留 <strong><code>X0</code> 前置抽头</strong>的工程动因。若已按<a href="08_speech-separation.html#sec-8-7">第 8 章说明</a>备好 <code>ssspy</code> 并附加 <code>--blind</code> 运行 $20$ 轮盲 AuxIVA，两路最优配对平均 SI-SDR 从仅 AEC 时的 $-1.64\ \mathrm{dB}$ 升至加 WPE 后的 $2.90\ \mathrm{dB}$，但两次输出槽位互换，仍需外部身份关联。</p>
 <p><a id="locata-dicit-front-end"></a></p>
 <h3 id="sec-u-b93e4808af">两只扬声器同场实录里的回声、去混响与追踪</h3>
-<p>再把同样的前端对比搬进真实弥散混响房间：沿用第 5 章的 <strong>LOCATA 开发集任务 2 第 1 条 DICIT 实录</strong>——15 麦阵列在真实房间录制两只播放 VCTK 语音的固定扬声器（ODC Attribution 1.0；<a href="https://zenodo.org/records/3630471">LOCATA 数据</a> · <a href="https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf">说明文档</a> · <a href="05_beamforming.html#locata-estimated-steering">第 5 章对照</a>）。</p>
+<p>再用真实房间录音比较这两种取点：沿用第 5 章的 <strong>LOCATA 开发集任务 2 第 1 条 DICIT 实录</strong>——15 麦阵列在真实房间录制两只播放 VCTK 语音的固定扬声器（ODC Attribution 1.0；<a href="https://zenodo.org/records/3630471">LOCATA 数据</a> · <a href="https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf">说明文档</a> · <a href="05_beamforming.html#locata-estimated-steering">第 5 章对照</a>）。</p>
 <p>这里把 3 号扬声器当作待保留的近端目标 A（光学动捕真方位 $33.64^\circ$，仅用于评分），把 4 号扬声器当作待消除的远端播放 B（$17.70^\circ$），直接以 B 的数字原轨作为回声参考（注意它位于扬声器之前，与硬件电环回取点不同）。将录音与原轨降采样至 $16\ \mathrm{kHz}$ 后，按单讲与双讲时段划分出五个清晰阶段：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（时段（秒） / 麦克风收到什么）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">时段（秒）</th>
@@ -2187,9 +2206,9 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 </tr>
 </tbody>
 </table></div>
-<p>先确认线性 AEC 基线站稳脚跟：在 B 留出窗上，第 7 麦 ERLE 达 $7.69\ \mathrm{dB}$，$15$ 麦中位数 $5.46\ \mathrm{dB}$（范围 $2.28$～$7.71\ \mathrm{dB}$）；在 A 留出窗上，第 7 麦在对齐 A 原轨上的投影幅度仅变化 $-0.04\ \mathrm{dB}$，几乎零损伤。双讲段混合总能量比原始低 $1.15\ \mathrm{dB}$（双讲时无法从总能量直接拆出 A、B 各自衰减）。</p>
+<p>先确认线性 AEC 基线站稳脚跟：在 B 留出窗上，第 7 麦 ERLE 达 $7.69\ \mathrm{dB}$，$15$ 麦中位数 $5.46\ \mathrm{dB}$（范围 $2.28$～$7.71\ \mathrm{dB}$）；在 A 留出窗上，第 7 麦在对齐 A 原轨上的投影幅度变化 $-0.04\ \mathrm{dB}$。这个读数只衡量沿 A 原轨的分量，无法反映与原轨正交的失真。双讲段混合总能量比原始低 $1.15\ \mathrm{dB}$（双讲时无法从总能量直接拆出 A、B 各自衰减）。</p>
 <p>接着在双讲窗内对比“原始 / 只做 AEC / 只做 WPE / AEC 后做 WPE”四条路线。WPE 使用全部 $15$ 麦（$512$ 点 STFT、帧移 $128$ 点、延迟 $3$ 帧、$5$ 抽头、$2$ 轮迭代）；盲 AuxIVA 读第 7 与第 5 麦运行 $20$ 轮，按 A 单讲前窗能量指认 A 槽并构造时频功率比例掩码（定位只取 A 占比 $\ge 50\%$ 的时频点，波束则乘连续比例）。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（输入 / 第 7 麦）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输入</th>
@@ -2230,7 +2249,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 </tr>
 </tbody>
 </table></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（输入 / 扇区峰角度误差）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输入</th>
@@ -2268,7 +2287,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 </table></div>
 <p>把两张表合在一起读，与上一节的双麦稀疏反射案例形成了鲜明对照：</p>
 <ol>
-<li><strong>真实弥散混响中 <code>X_wpe</code> 全面胜出</strong>：原始录音在 $\pm 22^\circ$ 扇区内频频被 $17.7^\circ$ 处的强远端 B 拉偏（误差 $16.98^\circ$），卡尔曼滤波只能平滑错误方向（$15.32^\circ$）。单做 AEC 把方向误差腰斩至 $8.54^\circ$（追踪 $5.25^\circ$）；而在此基础上叠加 15 麦 WPE（即走图 22(b) 的 <strong><code>X_wpe</code></strong> 抽头），扇区峰误差再砍一半至 <strong>$3.85^\circ$</strong>，卡尔曼追踪误差降至 <strong>$2.13^\circ$</strong>，同时按追踪角求和的 SI-SDR 跃升至 <strong>$+4.39\ \mathrm{dB}$</strong>。</li>
+<li><strong>这段 LOCATA 录音的定位结果</strong>：搜索扇区以初始估计的 $+34^\circ$ 为中心，向两侧各取 $22^\circ$，即 $[12^\circ,56^\circ]$。在原始录音中，扇区峰经常偏向 $17.7^\circ$ 处的远端 B（误差 $16.98^\circ$），卡尔曼滤波只能平滑错误方向（$15.32^\circ$）。单做 AEC 把方向误差腰斩至 $8.54^\circ$（追踪 $5.25^\circ$）；而在此基础上叠加 15 麦 WPE（即走图 22(b) 的 <strong><code>X_wpe</code></strong> 抽头），扇区峰误差再砍一半至 <strong>$3.85^\circ$</strong>，卡尔曼追踪误差降至 <strong>$2.13^\circ$</strong>，同时按追踪角求和的 SI-SDR 跃升至 <strong>$+4.39\ \mathrm{dB}$</strong>。</li>
 <li><strong>波形保真与掩码辅助的权衡</strong>：在“只做 WPE”路线上，单讲前窗选中的第 1 路盲分离输出在双讲时发生置换漂移（对 A 仅 $-9.54\ \mathrm{dB}$，第 2 路反有 $-1.23\ \mathrm{dB}$），导致加掩码后虽把追踪误差从 $13.27^\circ$ 压到 $4.61^\circ$，波形 SI-SDR 却跌至 $-5.03\ \mathrm{dB}$。即便在“AEC 后做 WPE”最佳路线上，加掩码使追踪误差微降至 $2.02^\circ$，波形也从 $4.39\ \mathrm{dB}$ 小幅回落到 $4.02\ \mathrm{dB}$——可见盲分离掩码适合辅助空间定位，但若重视近端波形保真，波束主路宜保留未乘掩码的线性输出。</li>
 </ol>
 <p>补充实验口径：原始与仅 WPE 下双路盲分离最优配对平均 SI-SDR 依次为 $-9.51\ \mathrm{dB}$ 与 $-3.95\ \mathrm{dB}$；上表角度误差按双讲窗 $12$ 次 $8$ 帧 SRP-PHAT 观测统计，首组状态中心 $4.948\ \mathrm{s}$、收齐时刻 $4.992\ \mathrm{s}$，与首个消费该角的 STFT 帧中心对齐；WPE 与 AuxIVA 为整段离线估计。</p>
@@ -2296,7 +2315,7 @@ e^{\mathrm{j}\pi m(\sin\theta-\sin\theta_b)}\right|.
 </ul>
 <p>实验几何与采样设置如下：采样率 $f_s=16\ \mathrm{kHz}$，总时长 $2\ \mathrm{s}$；两只全向麦克风沿 $x$ 轴对称置于 $\vec{m}_0=(-0.05,0)\ \mathrm{m}$ 与 $\vec{m}_1=(0.05,0)\ \mathrm{m}$（间距 $0.1\ \mathrm{m}$）。声源从 $\vec{p}_0=(-0.8,1.5)\ \mathrm{m}$ 出发，以常速度 $\vec{v}=(0.8,0)\ \mathrm{m/s}$ 平行阵列向右匀速移动，声速 $c=343\ \mathrm{m/s}$。</p>
 <p>运动声源建模的关键在于区分<strong>声波发射时刻 $u$</strong> 与<strong>麦克风 $m$ 的接收采样时刻 $t$</strong>。在低马赫数球面波 $1/r$ 扩散模型下，对每个接收采样时刻 $t$ 须反解对应的迟滞发射时刻 $u$：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-44" class="equation-anchor">$$\begin{aligned}
 r_m(u)&=\|\vec{p}_0+\vec{v}u-\vec{m}_m\|,\\
 t&=u+r_m(u)/c,\\
 x_m(t)&=\frac{1\ \mathrm{m}}{r_m(u)}s(u).
@@ -2314,7 +2333,7 @@ u&=\frac{B-\sqrt{B^2-AC}}{A}.
 \end{aligned}$$</p>
 <p>代入静止极限 $\vec{v}=\vec{0}$ 做一秒自检：此时 $A=c^2$、$B=c^2t$、$\sqrt{B^2-AC}=c\|\vec{d}_m\|$，较小根给出 $u=t-\|\vec{d}_m\|/c$，恰好等于接收时刻减去固定传播延迟。</p>
 <p>源波形 $s(u)$ 由 $220\ \mathrm{Hz}$ 与 $320\ \mathrm{Hz}$ 两正弦音调叠加并在起始 $20\ \mathrm{ms}$ 加淡入包络，三份 WAV 共用固定导出增益。对 $t=u+r_m(u)/c$ 关于 $u$ 求导，令 $\vec{n}_m(u)$ 为由麦 $m$ 指向 $\vec{p}(u)$ 的单位向量，得瞬时时间伸缩关系：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-45" class="equation-anchor">$$\begin{aligned}
 \vec{n}_m(u)&=\frac{\vec{p}_0+\vec{v}u-\vec{m}_m}{r_m(u)},\\
 r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 \frac{\mathrm{d}t}{\mathrm{d}u}&=1+r'_m(u)/c,\\
@@ -2344,14 +2363,14 @@ r'_m(u)&=\vec{n}_m(u)^\top\vec{v},\\
 <p>若插值时差偶超物理界，同样记为缺测而不硬裁为 $\pm 90^\circ$。沿 $x$ 轴布置的双麦具有前后镜像对称，反正弦主值 $[-90^\circ,90^\circ]$ 将解锁定在声源所在的 $+y$ 前半平面。</p>
 <p><strong>卡尔曼滤波参数与状态时间轴。</strong> 首个有效角 $z_0$ 到达时初始化状态 $[z_0,\ 0]^\top$ 与 $\mathbf{P}_0=\operatorname{diag}(4,\ 400)$；此后每帧按 $h=0.01\ \mathrm{s}$ 执行式(9-3)～式(9-4)预测（$q=100\ \mathrm{deg}^2/\mathrm{s}^3$ 代入式(9-13)），有效帧以 $R=4\ \mathrm{deg}^2$ 更新，缺测帧保持预测（相邻帧重叠 $352$ 点会引入跨帧噪声相关性，其对协方差的影响见式(9-12)与练习 <a href="#e09-17">E09-17</a>）。</p>
 <p>在时间对齐上，零起始起点为 $n_0$ 的 $512$ 点接收窗，其几何中心位于第 $n_0+255.5$ 个样点，而整窗采齐的最早因果可用时刻位于第 $n_0+512$ 个样点：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-46" class="equation-anchor">$$\begin{aligned}
 t_{\mathrm{state}}&=\frac{n_0+255.5}{16000},\\
 t_{\mathrm{available}}&=\frac{n_0+512}{16000},\\
 \Delta t&=t_{\mathrm{available}}-t_{\mathrm{state}}
 =16.03125\ \mathrm{ms}.
 \end{aligned}\tag{9-46}$$</p>
 <p>窗中心状态天然滞后于整窗收齐时刻约 $16.03\ \mathrm{ms}$（尚不含 FFT 与调度耗时），评分真值严格按窗中心 $t_{\mathrm{state}}$ 反解到达阵列中心的迟滞发射时刻。清单分别记录 <code>state_time_s</code>、<code>measurement_time_s</code> 与 <code>last_valid_measurement_time_s</code>：状态轴龄期为 <code>state_time_s - last_valid_measurement_time_s</code>，实时硬件则用 <code>available_time_s - last_valid_measurement_time_s</code> 核查超时。</p>
-<p><img alt="图39 带噪移动源的波形定位与追踪" src="../figures/fig39_tracking_audio.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig39_tracking_audio.png"><img alt="图39 带噪移动源的波形定位与追踪" src="../figures/fig39_tracking_audio.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>下面逐图解读图 39 的 16 位 PCM 处理全过程。三幅子图横轴统一取接收窗中心 <code>state_time</code>，中部灰带为 RMS 门控判出的 $24$ 帧静默缺测区（中心跨度 0.83596875～1.06596875 s）：</p>
 <ul>
 <li><strong>子图 (a)（方位真值、GCC-PHAT 观测与 KF 轨迹）</strong>：蓝点是 $173$ 个有效帧的原始 GCC-PHAT 估计，围绕真值有约 $2^\circ$～$3^\circ$ 随机抖动；红虚线（卡尔曼轨迹）平滑了高频毛刺，并在中部灰带凭借入静默前学到的正向角速度斜率顺畅衔接两端。</li>
@@ -2359,7 +2378,7 @@ t_{\mathrm{available}}&=\frac{n_0+512}{16000},\\
 <li><strong>子图 (c)（双麦亚采样时差对比）</strong>：纵轴以采样点为单位对比迟滞真值时差与 GCC-PHAT 抛物线插值峰，从左端约 $+2.19$ 点平滑过零至右端约 $-2.18$ 点，直观验证了横穿阵列中心时的符号翻转。</li>
 </ul>
 <p>对指定帧集 $\mathcal{I}$，基于最短圆周角差 $e_k=\operatorname{wrap}_{180}(\hat{\theta}_k-\theta_k)$ 定义均方根误差（RMSE）：</p>
-<p>$$\begin{aligned}
+<p id="eq-9-47" class="equation-anchor">$$\begin{aligned}
 \mathrm{RMSE}_{\mathcal{I}}
 &=\sqrt{\frac{1}{|\mathcal{I}|}\sum_{k\in\mathcal{I}}e_k^2}.
 \end{aligned}\tag{9-47}$$</p>
@@ -2367,7 +2386,7 @@ t_{\mathrm{available}}&=\frac{n_0+512}{16000},\\
 <h3 id="sec-u-930f8774e3">实测双麦波形上的单槽生命周期与时钟边界</h3>
 <p>现在把 §9.4 介绍的轨迹生命周期状态机直接运行到刚刚构造的这 $197$ 帧 16 位双麦 PCM 录音上（第 0～81 帧与第 106～196 帧有效、第 82～105 帧静默缺测），看看实时因果时钟与离线窗中心时钟会在超时退役边界上产生怎样的差别。</p>
 <p>因果系统只能在整窗采齐时刻 $t_{\mathrm{avail}}$ 做出检测与状态机判决，而观测证据所属时刻仍是有效窗中心 $t_{\mathrm{last}}$（缺测帧不刷新 $t_{\mathrm{last}}$）。为彻底消除二进制浮点数比较超时门限时的舍入歧义，引入每秒 $2f_s$ 个刻度的<strong>半采样整数时钟</strong>（tick）。设当前帧起点为 $n_0$、窗长 $N_w$、最近有效帧起点为 $n_\ell$、超时上限为 $T_{\max}$——如 $f_s=16\ \mathrm{kHz}$、$N_w=512$、$T_{\max}=0.20\ \mathrm{s}$ 时 $2f_s=32000$、$a_{\max}=6400$——各整数时刻与观测龄期刻度 $a_k$ 为</p>
-<p>$$\begin{aligned}
+<p id="eq-9-48" class="equation-anchor">$$\begin{aligned}
 k_{\mathrm{state}}&=2n_0+N_w-1,\\
 k_{\mathrm{avail}}&=2(n_0+N_w),\\
 k_{\mathrm{last}}&=2n_\ell+N_w-1,\\
@@ -2376,7 +2395,7 @@ a_{\max}&=T_{\max}(2f_s).
 \end{aligned}\tag{9-48}$$</p>
 <p>退役判据精确写为整数不等式 $a_k>a_{\max}$（恰等于门限时保留），且每帧到达时<strong>先检查既有轨迹是否超时退役，再处理本帧新观测</strong>，防止静默恢复后的首峰把已过期的旧 <code>track_id</code> 续命。</p>
 <p>设定连续 $3$ 帧有效确认、$T_{\max}=0.20\ \mathrm{s}$、ID 单调递增不复用，实时因果可用时钟依次在第 $0$ 帧（$0.032\ \mathrm{s}$）建立候选 <code>ID 1</code>、第 $2$ 帧（$0.052\ \mathrm{s}$）确认、第 $100$ 帧（$1.032\ \mathrm{s}$）超时退役，随后在静默结束后的第 $106$ 帧（$1.092\ \mathrm{s}$）新建候选 <code>ID 2</code> 并于第 $108$ 帧（$1.112\ \mathrm{s}$）确认（逐刻度手算对照见 <a href="#e09-19">E09-19</a>）。</p>
-<p><img alt="图72：实际双麦PCM检测及两个时钟下的单槽候选、确认与退役" src="../figures/fig72_tracking_lifecycle.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig72_tracking_lifecycle.png"><img alt="图72：实际双麦PCM检测及两个时钟下的单槽候选、确认与退役" src="../figures/fig72_tracking_lifecycle.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>结合图 72 的三幅子图（演示见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch09/examples/tracking_lifecycle_demo.py"><code>tracking_lifecycle_demo.py</code></a>）可以把生命周期状态机看得一清二楚：</p>
 <ul>
 <li><strong>上子图 (a)</strong> 展示图 39 同一段双麦 PCM 筛出的有效 GCC-PHAT 散点、灰色阴影标出的 $24$ 帧缺测区与连续卡尔曼参考轨迹；</li>
@@ -2385,7 +2404,7 @@ a_{\max}&=T_{\max}(2f_s).
 </ul>
 <span id="sec-u-f7a201edb9" class="anchor-alias" aria-hidden="true"></span><span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-9-6">9.6 本章练习</h2>
 <p>本章共设 $23$ 道可复算练习（<code>E09-01</code>～<code>E09-23</code>），文末另附 $4$ 道跨模块概念自测。为兼顾循序渐进与深入钻研，下表按难度将全部练习分为两层：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（分层 / 题号范围）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">分层</th>
@@ -2475,7 +2494,7 @@ a_{\max}&=T_{\max}(2f_s).
 <li><strong>计算新模式先验概率 $c_j$</strong>：转入新模式 1 的两条路径概率为 $(3/4)(9/10)=27/40$ 与 $(1/4)(1/5)=2/40$，相加得 $c_1=29/40$；同理转入新模式 2 得 $c_2=3/40+8/40=11/40$，$c_1+c_2=1$。</li>
 <li><strong>求逆条件权重并混合均值与总方差</strong>：按 $\mu_{i|j}=\mu_iT_{ij}/c_j$（按列归一）代入式(9-19)：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（统计量 / 新模式 1）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">统计量</th>
@@ -2544,11 +2563,15 @@ S&=\mathbf{H}\mathbf{P}^-\mathbf{H}^\top+R
 <p><strong>参考答案</strong>：</p>
 <ol>
 <li><strong>Sigma 点与预测均值</strong>：$L=1$ 时 $\lambda=0$，式(9-16)给出 $3$ 个点 $\chi_0=0,\chi_1=+1,\chi_2=-1$，均值权重 $[0,\ 1/2,\ 1/2]$，协方差权重 $[2,\ 1/2,\ 1/2]$。传播 $y_i=\chi_i^2$ 得 $0,1,1$，预测均值 $\bar{y}=1$。</li>
-<li><strong>传播观测方差</strong>：中心点协方差权重 $W_0^{(c)}=2$ 补偿高阶曲率，按式(9-17)得</li>
-</ol>
+<li>
+<p><strong>传播观测方差</strong>：中心点协方差权重 $W_0^{(c)}=2$ 补偿高阶曲率，按式(9-17)得</p>
 <p>$$S_y=2(0-1)^2+\frac{1}{2}(1-1)^2+\frac{1}{2}(1-1)^2=2.$$</p>
-<p>对照标准正态精确矩 $\mathbb{E}[x^2]=1,\ \mathbb{E}[x^4]=3$，真实方差为 $3-1^2=2$，UT 精确匹配；而 EKF 因 $h'(0)=0$ 只能给出均值 $0$ 与方差 $0$。
-3. <strong>正负号可辨识性</strong>：对称点 $y_{1,2}-\bar{y}=0$ 且中心点 $\chi_0-0=0$，故 $P_{xy}=0$、$K=0$。这是因为 $z=x^2$ 丢失了正负号，真实后验在 $\pm\sqrt{z}$ 处呈等权双峰，任何单高斯线性更新都无法替对称双峰做左右选择。</p>
+<p>对照标准正态精确矩 $\mathbb{E}[x^2]=1,\ \mathbb{E}[x^4]=3$，真实方差为 $3-1^2=2$，UT 精确匹配；而 EKF 因 $h'(0)=0$ 只能给出均值 $0$ 与方差 $0$。</p>
+</li>
+<li>
+<p><strong>正负号可辨识性</strong>：对称点 $y_{1,2}-\bar{y}=0$ 且中心点 $\chi_0-0=0$，故 $P_{xy}=0$、$K=0$。这是因为 $z=x^2$ 丢失了正负号，真实后验在 $\pm\sqrt{z}$ 处呈等权双峰，任何单高斯线性更新都无法替对称双峰做左右选择。</p>
+</li>
+</ol>
 <p><a id="e09-12"></a></p>
 <h3 id="sec-u-d42521e451">E09-12：圆周均值、对跖歧义与先验支持</h3>
 <p>（1）两个等权粒子位于 $+179^\circ$ 与 $-179^\circ$，求算术均值、式(9-30)圆周均值、合向量长度 $\rho$ 与 $N_{\mathrm{eff}}$；改为 $+90^\circ$ 与 $-90^\circ$ 重算。（2）两静止粒子位于 $0^\circ$ 与 $10^\circ$、初始等权 $[0.5,\ 0.5]$，两帧独立观测标准差 $\sigma=0.01^\circ$（第 1 帧测 $10^\circ$、第 2 帧测 $0^\circ$），对比“对数域保留正先验支撑”与“显式赋零先验”。</p>
@@ -2566,7 +2589,7 @@ S&=\mathbf{H}\mathbf{P}^-\mathbf{H}^\top+R
 <li><strong>同一 PHD 强度不决定人数分布</strong>：两模型在 $a,b$ 上期望人数均为 $0.5$，共享 PHD 强度 $\vec{D}=[0.5,\ 0.5]$ 与总均值 $1$；但模型 A 人数方差为 $0$，模型 B 为 $1$，这正是 CPHD 需同步递推基数分布的原因。空观测下式(9-36)仅剩漏检留存项：$\vec{D}^+=(1-0.8)\vec{D}^-=[0.1,\ 0.1]$，$\hat{N}^+=0.2$。</li>
 <li><strong>单伯努利与泊松 PHD 空观测对照</strong>：代入式(9-33)得：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（“存在且漏检”概率 / 空观测总概率）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">$p_D$</th>
@@ -2617,7 +2640,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <ol start="2">
 <li><strong>乱序迟到观测的三种策略</strong>：按物理时刻回放 $z_1=2,z_2=-1$ 得 $m_2=-1/8,P_2=5/8$。用式(9-42)验算：$\mathbf{S}_Z=[3,2;\ 2,4]$、$\mathbf{C}=[2,\ 3]$、$\mathbf{K}_Z=[1/4,\ 5/8]$，给出完全一致的 $(-1/8,\ 5/8)$。先到 $z_2=-1$ 跨两步预测得 $(-3/4,\ 3/4)$ 后丢弃 $z_1$ 仍保持无偏；若把迟到 $z_1=2$ 错当时刻 $2$ 新观测更新，均值被拉成反号的 $+3/7$ 且方差虚降为 $3/7$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（策略 / 最终状态时刻）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">策略</th>
@@ -2668,7 +2691,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <li><strong>强相关观测的新息协方差与过度自信</strong>：$\mathbf{H}=[1,\ 1]^\top$ 时 $\mathbf{S}=[2,1+\rho;\ 1+\rho,2]$，代入式(9-5)(9-7)得式(9-12)。取 $\rho=0.9$ 时 $\det(\mathbf{S})=0.39$，精确后验为 $m^+=20/39\approx 0.5128$、$P^+=19/39\approx 0.4872$；误设 $\rho=0$ 的天真融合器给出 $m^+=2/3$、账面方差 $1/3\approx 0.3333$，但按 Joseph 式(9-9)算得的真实均方误差为 $(3+2\rho)/9=8/15\approx 0.5333$（$\rho\to 1$ 时最优方差趋于 $0.5$，天真 MSE 恶化至 $5/9\approx 0.5556$）。</li>
 <li><strong>仅测方位尺度零空间核验</strong>：按式(9-1)，两轨方位严格重合而距离相差整倍：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（（s） / 原位置（m））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">$t$（s）</th>
@@ -2720,7 +2743,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <li><strong>时刻 1 观测更新</strong>：新模式先验 $(0.8,\ 0.2)\mathbf{T}=(0.76,\ 0.24)$，预测方差 $1,5\ \mathrm{deg}^2$，新息同为 $3^\circ$，新息方差 $S_1=2,S_2=6\ \mathrm{deg}^2$。代入式(9-21)得 $L_1\approx 0.029733\ \mathrm{deg}^{-1}$、$L_2\approx 0.076933\ \mathrm{deg}^{-1}$，归一化得 $\vec{\mu}^+\approx(0.5503,\ 0.4497)$（新息同为 $0^\circ$ 时窄方差模式凭峰值比 $\sqrt{3}$ 占优）。两模式更新均值 $1.5^\circ,2.5^\circ$、方差 $1/2,5/6\ \mathrm{deg}^2$，由式(9-22)融合得总体均值 $1.9497^\circ$、总体方差 $0.8974\ \mathrm{deg}^2$。</li>
 <li><strong>时刻 2 与 3 连续缺测推进</strong>：不乘似然，仅每步右乘 $\mathbf{T}$、执行式(9-19)交互并给模式 2 加 $Q_2=4\ \mathrm{deg}^2$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（状态时刻（s） / 模式 1 概率）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">状态时刻（s）</th>
@@ -2821,7 +2844,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <li><strong>视场盲区保护</strong>：$+60^\circ$ 在视场外，$p_{D,v}(60^\circ)=0$，式(9-33)保持 $r^+=0.8$；盲套 $0.95$ 会错压为 $1/6\approx 0.1667$，误杀镜头外说话人。</li>
 <li><strong><code>OSPA</code> 与 <code>MOTA</code> 正交分工</strong>：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（评测序列 / 第 1 帧 / 第 2 帧 OSPA）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">评测序列</th>
@@ -2877,7 +2900,7 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 <p>$$\beta_{11}=\beta_{22}=\frac{1}{1+e^{-0.2}}\approx 0.549834,\qquad
    \beta_{21}=\beta_{12}=\frac{1}{1+e^{0.2}}\approx 0.450166.$$</p>
 <p>交叉概率高达 $45.02\%$ 时，轨迹 1 的 GNN 与 JPDA 对照如下（轨迹 2 反对称）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 24（比较项 / 硬指派 GNN（假定 ））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">比较项</th>
@@ -2955,5 +2978,213 @@ P_{1|2}&=\frac{2}{3}+\left(\frac{2}{5}\right)^2\left(\frac{5}{8}-\frac{5}{3}\rig
 </blockquote><div class="pn"><span><a href="08_speech-separation.html">← 上一篇</a></span><span><a href="10_engineering-practice.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e09-01","e09-01"],["e09-02","e09-02"],["e09-03","e09-03"],["e09-04","e09-04"],["e09-05","e09-05"],["e09-06","e09-06"],["e09-07","e09-07"],["e09-08","e09-08"],["e09-09","e09-09"],["e09-10","e09-10"],["e09-11","e09-11"],["e09-12","e09-12"],["e09-13","e09-13"],["e09-14","e09-14"],["e09-15","e09-15"],["e09-16","e09-16"],["e09-17","e09-17"],["e09-18","e09-18"],["e09-19","e09-19"],["e09-20","e09-20"],["e09-21","e09-21"],["e09-22","e09-22"],["e09-23","e09-23"],["eq-9-1","eq-9-1"],["eq-9-10","eq-9-10"],["eq-9-11","eq-9-11"],["eq-9-12","eq-9-12"],["eq-9-13","eq-9-13"],["eq-9-14","eq-9-14"],["eq-9-15","eq-9-15"],["eq-9-16","eq-9-16"],["eq-9-17","eq-9-17"],["eq-9-18","eq-9-18"],["eq-9-19","eq-9-19"],["eq-9-2","eq-9-2"],["eq-9-20","eq-9-20"],["eq-9-21","eq-9-21"],["eq-9-22","eq-9-22"],["eq-9-23","eq-9-23"],["eq-9-24","eq-9-24"],["eq-9-25","eq-9-25"],["eq-9-26","eq-9-26"],["eq-9-27","eq-9-27"],["eq-9-28","eq-9-28"],["eq-9-29","eq-9-29"],["eq-9-3","eq-9-3"],["eq-9-30","eq-9-30"],["eq-9-31","eq-9-31"],["eq-9-32","eq-9-32"],["eq-9-33","eq-9-33"],["eq-9-34","eq-9-34"],["eq-9-35","eq-9-35"],["eq-9-36","eq-9-36"],["eq-9-37","eq-9-37"],["eq-9-38","eq-9-38"],["eq-9-39","eq-9-39"],["eq-9-4","eq-9-4"],["eq-9-40","eq-9-40"],["eq-9-41","eq-9-41"],["eq-9-42","eq-9-42"],["eq-9-43","eq-9-43"],["eq-9-44","eq-9-44"],["eq-9-45","eq-9-45"],["eq-9-46","eq-9-46"],["eq-9-47","eq-9-47"],["eq-9-48","eq-9-48"],["eq-9-5","eq-9-5"],["eq-9-6","eq-9-6"],["eq-9-7","eq-9-7"],["eq-9-8","eq-9-8"],["eq-9-9","eq-9-9"],["locata-dicit-front-end","locata-dicit-front-end"],["same-recording-front-end","same-recording-front-end"],["sec-9-1","sec-9-1"],["sec-9-2","sec-9-2"],["sec-9-2-1","sec-9-2-1"],["sec-9-2-2","sec-9-2-2"],["sec-9-2-3","sec-9-2-3"],["sec-9-2-4","sec-9-2-4"],["sec-9-2-5","sec-9-2-5"],["sec-9-3","sec-9-3"],["sec-9-3-1","sec-9-3-1"],["sec-9-3-2","sec-9-3-2"],["sec-9-3-3","sec-9-3-3"],["sec-9-4","sec-9-4"],["sec-9-5","sec-9-5"],["sec-9-6","sec-9-6"],["sec-9-7","sec-9-7"],["sec-u-11f08ac058","sec-u-8cb97029bf"],["sec-u-175f2c0587","sec-u-ff4e13df3f"],["sec-u-17c21f0cd2","sec-u-ae3f85ebc1"],["sec-u-196412c4a5","sec-u-a9ced4b6fc"],["sec-u-22fa9e5493","sec-u-303fea9df7"],["sec-u-29f00184aa","sec-u-ad805c90c2"],["sec-u-2a44ea1598","sec-u-7c42ae8997"],["sec-u-2f2ad30a53","sec-u-0162035ce2"],["sec-u-3177aa91ef","sec-u-ec0086ea34"],["sec-u-3a07028035","sec-u-8b0a108730"],["sec-u-4125ba21cf","sec-u-0aa2ddfa14"],["sec-u-456bbb7bea","sec-u-f7bf729da4"],["sec-u-498a388ca6","sec-u-375113447a"],["sec-u-4ab7048272","sec-u-7d137d9d8d"],["sec-u-4eac91651a","sec-u-4c4d1f2bd3"],["sec-u-4ef311a598","sec-u-0357b0223c"],["sec-u-544a827dbe","sec-u-a999d42fe6"],["sec-u-54f4d57776","sec-u-1229aecde6"],["sec-u-55fd9b25d3","sec-u-54c92b1ef7"],["sec-u-5a91c1bf5a","sec-u-eb6f8ec99b"],["sec-u-6521bc6f00","sec-u-2ea0112e85"],["sec-u-666f355e22","sec-u-c3bac46f06"],["sec-u-71c78cbd3a","sec-u-4d8966e18f"],["sec-u-7498cbdd42","sec-u-0ce3f61b2f"],["sec-u-76dfa623a9","sec-u-94ca33e6b3"],["sec-u-773d5afb0b","sec-u-64223b3ef7"],["sec-u-82a35b6f54","sec-u-13667ef40a"],["sec-u-8544f6e60c","sec-u-0de40a765f"],["sec-u-86d0647966","sec-u-2d9793f97b"],["sec-u-87e2fb92df","sec-u-fa4505e1df"],["sec-u-88411bb9ef","sec-u-b496df4892"],["sec-u-930f8774e3","sec-u-dd7011503a"],["sec-u-a202b27fd4","sec-u-7857ea7460"],["sec-u-a419cffd2b","sec-u-1c0e2232b7"],["sec-u-a7c0af57e7","sec-u-745876ac2d"],["sec-u-b328007c83","sec-u-354a791c46"],["sec-u-b64f7c8397","sec-u-81247187e4"],["sec-u-b70bbe3259","sec-u-9e4048ac0f"],["sec-u-b93e4808af","sec-u-f175c5a2fe"],["sec-u-bcc1c862d1","sec-u-6ff3d8007b"],["sec-u-be1ad2c794","sec-u-12c4affd6d"],["sec-u-be7139a79f","sec-u-b2f5362ac8"],["sec-u-c61287df0a","sec-u-d7267cc694"],["sec-u-c88468b903","sec-u-0bc468f4ae"],["sec-u-cf84a7cb3c","sec-u-3cf0c9a58d"],["sec-u-d42521e451","sec-u-2e201cc774"],["sec-u-d49ce07d5a","sec-u-12d00d4b11"],["sec-u-d81726d5ac","sec-u-cfc2ed57b7"],["sec-u-ddffd925ab","sec-u-c7d7a8bbbb"],["sec-u-df0655edf8","sec-u-1959e024fe"],["sec-u-e007faae85","sec-u-59b600d6fa"],["sec-u-e3649f7575","sec-u-c11204ffda"],["sec-u-e45700d293","sec-u-26740268b7"],["sec-u-f90dd825f2","sec-u-8e78e7e92c"],["sec-u-fc4ad81613","sec-u-c21b87f1a4"],["sec-u-fd8b2460a1","sec-u-d3c2467773"],["sec-u-ff5f643689","sec-u-1a59e58285"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

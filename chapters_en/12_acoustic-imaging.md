@@ -181,7 +181,11 @@ Reading Eq. (12-5) term by term clarifies why spectral units stay exact:
 - **Density scaling $\dfrac{\epsilon_k}{f_s U}$**: Dividing by window energy $U$ removes window gain, $1/f_s$ converts frame energy to Power Spectral Density (PSD) per hertz, and one-sided factor $\epsilon_k = 2$ folds conjugate negative-frequency power for interior bins ($1 \le k < N/2$) while $\epsilon_k = 1$ at DC ($k = 0$) and even-$N$ Nyquist ($k = N/2$).
 - **Per-bin power $\mathbf R_{\mathrm{bin}}[k] = \mathbf S[k]\Delta f$**: Multiplying by bin spacing $\Delta f = f_s / N$ cancels $f_s$ directly, giving $\mathbf R_{\mathrm{bin}}[k] = \frac{\epsilon_k}{NU}\hat{\mathbf R}_X[k]$. For pressure-calibrated data ($\mathrm{Pa}$), $\mathbf S[k]$ carries units $\mathrm{Pa}^2/\mathrm{Hz}$ and $\mathbf R_{\mathrm{bin}}[k]$ carries $\mathrm{Pa}^2$.
 
-Keep the two window constants separate: do not substitute coherent sum $S_1 = \sum_{n=0}^{N-1} v[n]$ for energy sum $U$ in Eq. (12-5). While $S_1$ scales single-bin tone peaks, $U$ preserves broadband PSD and multi-bin integrated power; summing $\mathbf R_{\mathrm{bin}}[k]$ across main and side bins recovers exact tone power under tapered windows (see [E12-11](#e12-11)).
+For a real sinusoid at an interior positive bin $k_0$, let $V[k]$ be the FFT of the real window $v[n]$ and let $S_1=V[0]$ be the window sum. Windowing $x[n]=A\cos(2\pi k_0n/N+\phi)$ gives $X[k_0]=\frac{A}{2}(e^{\mathrm{j}\phi}S_1+e^{-\mathrm{j}\phi}V[2k_0])$ at that bin.
+
+If $S_1\ne0$ and $V[2k_0]=0$, $2|X[k_0]|/|S_1|$ gives $A$ exactly. If $|V[2k_0]|\ll |S_1|$, the negative-frequency contribution is small and the formula is approximate. At DC and the even-length Nyquist bin, the positive and negative frequency components coincide. Here $|X[k_0]|/|S_1|$ gives the sampled amplitude $|A\cos\phi|$. For example, a Nyquist-frequency cosine with phase $\phi=\pi/2$ produces all-zero samples, so its amplitude $A$ cannot be recovered. See [E02-16](02_basics-signal-model.md#e02-16).
+
+For the density and per-bin power in Eq. (12-5), divide by the squared-window sum $U$. A tapered window spreads a tone over several bins. Summing all the bins recovers the window-weighted mean square exactly, as the Parseval relation below shows. [E12-11](#e12-11) works through a tone for which this sum also equals the unweighted mean square.
 
 Summing diagonals across one-sided bins for channel $m$ verifies discrete Parseval consistency:
 
@@ -205,14 +209,14 @@ $$\mathbf R - \mathbf R_{nn} = \mathbf A\mathbf R_{ss}\mathbf A^H,$$
 
 where $\mathbf R_{ss} = \mathbb{E}[\vec s\vec s^H] \in \mathbb{C}^{J \times J}$ is the source CSM and $\mathbf R_{nn} = \mathbb{E}[\vec n\vec n^H]$ is the noise covariance. If both means are nonzero, zero centered covariance alone does not make uncentered cross-terms vanish.
 
-Conventional scanning, standard DAMAS, and CMF all rely on the next assumption: distinct source locations are mutually **incoherent**, meaning $R_{ss,jh} = \mathbb{E}[s_j s_h^*] = 0$ for all $j \ne h$. Only then does $\mathbf R_{ss} = \operatorname{diag}(q_1,\ldots,q_J)$ become diagonal and decompose $\mathbf R$ into non-negative rank-one templates:
+Standard DAMAS and the covariance matrix fitting (CMF) model used here treat source powers as additive. This model assumes distinct sources are mutually **incoherent**, so $R_{ss,jh} = \mathbb{E}[s_j s_h^*] = 0$ for all $j \ne h$. Then $\mathbf R_{ss} = \operatorname{diag}(q_1,\ldots,q_J)$ is a real nonnegative diagonal matrix, and $\mathbf R$ is the sum of nonnegative rank-one terms and the noise term.
 
 $$\begin{aligned}
 \mathbf R&=\sum_{j=1}^{J}q_j\vec a_j\vec a_j^H+\mathbf R_{nn},\\
 q_j&=\mathbb{E}[|s_j|^2]\ge 0.
 \end{aligned}\tag{12-6}$$
 
-When two radiators share a shaft excitation, or direct waves reflect off a rigid wall to form a coherent image source, $\mathbf R_{ss}$ gains nonzero off-diagonal pairs $R_{ss,jh}\vec a_j\vec a_h^H + R_{ss,jh}^*\vec a_h\vec a_j^H$ ($j \ne h$). Their constructive and destructive interference cannot be represented by summing non-negative independent point powers.
+When two radiators share a shaft excitation, or direct waves reflect off a rigid wall to form a coherent image source, the observed CSM gains pairs of cross-terms $R_{ss,jh}\vec a_j\vec a_h^H + R_{ss,jh}^*\vec a_h\vec a_j^H$ ($j \ne h$). Summing nonnegative independent point powers generally cannot describe their constructive and destructive interference. The conventional scan quadratic form still computes beam output power, including the interference terms. See the coherent two-source example in [§12.9](#sec-12-9).
 
 Distinguish population incoherence from exact zero sample cross-spectra over finite snapshots as well. Truly independent random sources still show finite-sample cross-spectral fluctuations, and heavily overlapped Short-Time Fourier Transform (STFT) frames are not independent snapshots. Conversely, alternating inter-block phases in synthetic WAVs to zero the $20$-block average is a deterministic orthogonal code for isolating algebra, not proof of stochastic independence ([E12-03](#e12-03)).
 
@@ -367,7 +371,7 @@ First, candidate counts $J$ reach hundreds or thousands (e.g., $J = 441$ in Fig.
 
 Second, closely spaced grid columns are nearly collinear, making $\mathbf P$ ill-conditioned. Tiny statistical fluctuations explode into alternating positive–negative oscillations, assigning physically impossible **negative source powers** to fit $\vec b$.
 
-By Eq. (12-6), independent mean-square source power $q_j = \mathbb{E}[|s_j|^2]$ is non-negative physically. Brooks and Humphreys's DAMAS algorithm pairs the row rearrangement above with **non-negativity projection**, suppressing oscillations and stripping sidelobes ([Brooks & Humphreys 2004, Eqs. (18), (23), (24)](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf)).
+By Eq. (12-6), independent mean-square source power $q_j = \mathbb{E}[|s_j|^2]$ is non-negative physically. Brooks and Humphreys's DAMAS algorithm pairs the row rearrangement above with **non-negativity projection**, suppressing oscillations and stripping sidelobes ([Brooks & Humphreys 2004, Eqs. (18), (23), (24)](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf)).
 
 #### One Original DAMAS Iteration Comprises Two Sweep Directions
 
@@ -484,7 +488,7 @@ Here $\operatorname{diag}(\cdot)$ on a square matrix extracts its diagonal, dist
 
 This comes with a clear trade-off: diagonal entry $R_{mm} = \sum_{j=1}^J q_j|a_{mj}|^2 + \sigma_m^2$ also carries **target auto-power**, so zeroing it discards $M$ auto-power equations. Moreover, finite-snapshot cross-spectra of uncorrelated noise never vanish identically, and large-scale correlated flow turbulence still leaks into off-diagonal entries.
 
-Once diagonal removal is applied to $\mathbf R$, scan compensation and the deconvolution PSF matrix must both switch to the matching diagonal-removed operator rather than pairing a DR scan with a full-CSM PSF ([Brooks & Humphreys 2004, Eqs. (17), (20), (21)](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf), where DR PSF off-diagonals can turn negative).
+Once diagonal removal is applied to $\mathbf R$, scan compensation and the deconvolution PSF matrix must both switch to the matching diagonal-removed operator rather than pairing a DR scan with a full-CSM PSF ([Brooks & Humphreys 2004, Eqs. (17), (20), (21)](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf), where DR PSF off-diagonals can turn negative).
 
 #### Why Negative Scan Values Appear
 
@@ -838,16 +842,20 @@ Plugging $\vec h = [1, 1]^\top$ ($\mathbf D_{\vec h} = \mathbf I_2$) into Eq. (1
 
 Validity boundary: because $\mathbf D_{\mathrm{trim}}$ is indefinite, DR CLEAN-SC lacks the PSD guarantee Eq. (12-26) of full-CSM stripping. Stop immediately if peak $B \le 0$, and verify whether external libraries run full-CSM Eq. (12-25) or DR branch Eq. (12-27) ([E12-09](#e12-09) works through full-CSM Eq. (12-25)).
 
-#### Visual Comparison: DAMAS Joint Inversion Versus CLEAN-SC Coherent Stripping
+<a name="visual-comparison-damas-joint-inversion-versus-clean-sc-coherent-stripping"></a>
 
-Figure 110 contrasts joint PSF inversion (§12.5) and iterative coherent stripping (§12.8) on a $12$-mic near-field 1D array ($4\,\mathrm{kHz}$, standoff $z_0 = 1.2\,\mathrm{m}$) observing a strong source ($0\,\mathrm{dB}$) alongside a weak source ($-11\,\mathrm{dB}$) nearly buried beneath $-13\,\mathrm{dB}$ sidelobes.
+#### Scan-Domain NNLS and CLEAN-SC Coherent Stripping
 
-![Figure 110: Deconvolution comparison between DAMAS joint inversion and CLEAN-SC coherent stripping](../figures_en/fig110_damas_vs_cleansc.png)
+Figure 110 uses the same point-spread matrix as the DAMAS equation and solves a scan-domain nonnegative least-squares problem (§12.5). The CLEAN-SC panel starts from the same synthetic scene. Both panels use a $12$-mic line array at $4\,\mathrm{kHz}$ with a scan line $1.2\,\mathrm{m}$ away and two sources at $0\,\mathrm{dB}$ and $-11\,\mathrm{dB}$. The weak-source peak in the original delay-and-sum map sits at $0.275\,\mathrm{m}$, one grid step to the right of the true position $0.250\,\mathrm{m}$.
+
+![Figure 110: Scan-domain NNLS and CLEAN-SC applied to the same two-source scene](../figures_en/fig110_damas_vs_cleansc.png)
+
+[View full-size figure](../figures_en/fig110_damas_vs_cleansc.png)
 
 Two complementary mechanisms stand out in Figure 110:
 
-- **Panel (a) DAMAS joint NNLS inversion**: Solves $\mathbf P\vec q \approx \vec b$ jointly across all grid nodes, collapsing the wide blue dirty-map lobes into two crisp red stems recovering both $0\,\mathrm{dB}$ and $-11\,\mathrm{dB}$ sources accurately.
-- **Panel (b) CLEAN-SC coherent stripping**: Round 1 strips the dominant peak together with its coherent sidelobes directly from the CSM, leaving the orange residual curve where the weak source emerges clearly for Round 2 to capture in the green clean map. Under modest channel mismatch, CLEAN-SC's empirical stripping is often more tolerant than ideal-PSF DAMAS, though closely overlapping sources remain vulnerable to first-pass crosstalk.
+- **Panel (a) Scan-domain NNLS**: The red stems come from minimizing $\|\mathbf P\vec q-\vec b\|_2^2$ over nonnegative source powers. In this noiseless, on-grid scene, the recovered stems land at the two true source positions and read $0\,\mathrm{dB}$ and $-11\,\mathrm{dB}$. Compare the red stems against the shifted peak and the other sidelobes in the blue delay-and-sum map.
+- **Panel (b) CLEAN-SC coherent stripping**: Round 1 removes the component coherent with the dominant peak from the CSM. The orange residual shows the weak peak more clearly once most competing sidelobes have fallen. The green stems show the result after the second peak is also selected. Using the measured coherence can help when the model deviates slightly from the array response. Closely spaced sources can still contaminate the first removal.
 
 <a name="sec-12-9"></a>
 
@@ -896,7 +904,7 @@ Lag $0$ is fixed at $1$, each positive lag $1,\ldots,M-1$ adds at most one real 
 
 #### Off-Grid Sources, Out-of-Grid Interferers, and Wrong Scan Depth
 
-Off-grid sources split power across neighboring nodes, while strong interferers outside the scan grid pile phantom spots along the grid boundary ([Brooks & Humphreys 2004, pp. 10–13](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf)).
+Off-grid sources split power across neighboring nodes, while strong interferers outside the scan grid pile phantom spots along the grid boundary ([Brooks & Humphreys 2004, pp. 10–13](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf)).
 
 2D grids assume all sources share one known depth plane; out-of-plane sources mismatch range, amplitude, and phase simultaneously. Even on 3D volumetric grids, single-sided planar arrays resolve axial depth far more weakly than lateral angle.
 
@@ -1132,7 +1140,7 @@ Walk through the four steps of Eq. (12-38):
 
 - **Fractional power $\mathbf R^{1/\nu}$**: Keeps every orthonormal eigenvector $\vec u_m$ unchanged while compressing eigenvalues to $\lambda_m^{1/\nu}$, narrowing dynamic spread across modes.
 - **Unit-vector scan $\tilde{\vec a}_i^H\mathbf R^{1/\nu}\tilde{\vec a}_i$**: Expands to $\sum_{m=1}^M \lambda_m^{1/\nu}|\tilde{\vec a}_i^H\vec u_m|^2$, weighting each mode by directional projection $|\tilde{\vec a}_i^H\vec u_m|^2 \in [0, 1]$.
-- **Outer power $(\cdots)^\nu$**: Restores aligned on-source eigenvalue $(\lambda_1^{1/\nu})^\nu = \lambda_1$ while raising off-peak sidelobe factors ($< 1$) to power $\nu$ for exponential suppression.
+- **Outer power $(\cdots)^\nu$**: In the single-source example below, this step restores the on-source eigenvalue $(\lambda_1^{1/\nu})^\nu = \lambda_1$. At a grid point with a different steering direction, it raises the directional projection factor to the power $\nu$. If two grid points have proportional steering vectors, both unit-vector projection factors equal $1$ and this step cannot distinguish the points.
 - **Scale factor $1/\|\vec a_i\|_2^2$**: Restores reference-point mean-square pressure units matching Eq. (12-8) (e.g., $\lambda_1 / \|\vec a_1\|_2^2 = q_1$ on-source).
 
 Check two immediate cases: at $\nu = 1$, $\mathbf R^{1} = \mathbf R$ and $\tilde{\vec a}_i / \|\vec a_i\|_2 = \vec w_i$ recover conventional beamforming $b_{\mathrm{FB},i}(1) = b_i$.
@@ -1560,7 +1568,7 @@ Destructive coherence (e.g., $\vec x = \vec a_1 - 0.5\,e^{\mathrm{j}\pi/3}\vec a
 
 The following references underpin the wave-propagation models, deconvolution derivations, and industrial measurement standards of this chapter:
 
-- Brooks, T. F. & Humphreys, W. M., *A Deconvolution Approach for the Mapping of Acoustic Sources (DAMAS) Determined from Phased Microphone Arrays*, AIAA 2004-2954: Eqs. (18)–(24) formulate standard and diagonal-removed DAMAS iterations; pp. 10–13 analyze off-grid splitting, scan boundaries, and specular reflections ([18-page NASA conference PDF](https://ntrs.nasa.gov/api/citations/20080015889/downloads/20080015889.pdf); journal version in *Journal of Sound and Vibration* 294, 2006, [DOI](https://doi.org/10.1016/j.jsv.2005.12.046)).
+- Brooks, T. F. & Humphreys, W. M., *A Deconvolution Approach for the Mapping of Acoustic Sources (DAMAS) Determined from Phased Microphone Arrays*, AIAA 2004-2954: Eqs. (18)–(24) formulate standard and diagonal-removed DAMAS iterations; pp. 10–13 analyze off-grid splitting, scan boundaries, and specular reflections ([18-page NASA conference PDF](https://ntrs.nasa.gov/api/citations/20040073464/downloads/20040073464.pdf); journal version in *Journal of Sound and Vibration* 294, 2006, [DOI](https://doi.org/10.1016/j.jsv.2005.12.046)).
 - Chardon, G., Picheral, J., & Ollivier, F., *Theoretical analysis of the DAMAS algorithm and efficient implementation of the Covariance Matrix Fitting method for large-scale problems*, *Journal of Sound and Vibration* 508, 116208, 2021: §§3.1–3.5 Theorems 1–3 and Eqs. (15)–(18) establish equivalence between full/DR CSM Frobenius fitting and DAMAS fixed points while contrasting scan-domain NNLS ([DOI](https://doi.org/10.1016/j.jsv.2021.116208); [author preprint](https://gilleschardon.fr/papers/damascmf.pdf)).
 - Sijtsma, P., *CLEAN Based on Spatial Source Coherence*, NLR-TP-2007-345, 2007: Eqs. (24)–(30) and §§4.3–4.6 derive spatial-coherence stripping and inner-loop diagonal-removed CLEAN-SC ([NLR technical report](https://reports.nlr.nl/server/api/core/bitstreams/813b0521-b37c-4aff-be61-7a8bceaa06d4/content)).
 - Yardibi, T. et al., *Sparsity constrained deconvolution approaches for acoustic source mapping*, *J. Acoust. Soc. Am.* 123(5), 2008: formulates CMF with diagonal noise variance and $\ell_1$ sparsity budgets alongside correlated-source CMF-C ([DOI](https://doi.org/10.1121/1.2896754)).

@@ -64,6 +64,10 @@ class BinauralCueTest(unittest.TestCase):
             self.assertEqual(result['correlation_lags_samples'], list(range(-16, 17)))
             self.assertEqual(len(result['correlation_energy_denominators']), 33)
 
+    def test_measurement_rejects_boolean_stereo(self):
+        with self.assertRaisesRegex(ValueError, "finite real stereo"):
+            measure_cues(np.ones((2, 32008), dtype=bool), (0, 0))
+
     def test_actual_committed_pcm_values_with_independent_integer_energy(self):
         manifest = check_assets()
         for name, lag, gains in (('reference', 0, (1, 1)), ('itd_only', 8, (1, 1)),

@@ -310,12 +310,36 @@ p.tutorial-exercise-lead{break-after:avoid;page-break-after:avoid}
 #ch-11 p:has(>a#ch-11-e11-29)~p,#ch-11 #ch-11-sec-11-7~p{margin-bottom:.4em;line-height:1.58}
 #ch-11 p:has(>a#ch-11-e11-29)~ul>li{line-height:1.58}
 #ch-11 p:has(>a#ch-11-e11-29)~p>mjx-container[display="true"]{margin:.45em 0}
-/* 附录 A 末题保留字号，收紧公式外间距，避免边界说明独占一页。 */
-#ch-12 p:has(>a#ch-12-e16-21)~h3{margin-bottom:8px}
-#ch-12 p:has(>a#ch-12-e16-21)~p{margin-bottom:.3em;line-height:1.55}
-#ch-12 p:has(>a#ch-12-e16-21)~p>mjx-container[display="true"]{margin:.5em 0}
-#ch-12 p:has(>a#ch-12-e16-21)~table{margin:6px 0;break-inside:avoid;page-break-inside:avoid}
-#ch-12 p:has(>a#ch-12-e16-21)~table :is(th,td){padding:3px 7px}
+/* 入门前哨末节保留完整命令块，让速查表、复现说明和后续阅读留在同页。 */
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~p{margin-bottom:.5em;line-height:1.58}
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~pre{margin-block:8px;padding-block:7px;line-height:1.45}
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~table{margin-block:8px}
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~table :is(th,td){padding-block:3px;line-height:1.45}
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~table th:first-child{white-space:nowrap}
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~ul{margin-block:.35em .6em}
+h2:is(#ch-19-sec-u-eb87b35631,#ch-19-sec-u-e928ef2543)~ul>li{margin-block:.2em;line-height:1.58}
+h2#ch-19-sec-u-e928ef2543~blockquote{margin-block:12px;padding-block:7px}
+html[lang="en"] #ch-19>h2#ch-19-sec-u-e928ef2543~p:has(+ul){break-after:avoid}
+h2#ch-19-sec-u-eb87b35631~p{margin-bottom:.55em}
+h2#ch-19-sec-u-eb87b35631~table{margin-block:10px}
+h2#ch-19-sec-u-eb87b35631~table :is(th,td){padding-block:4px}
+h2#ch-19-sec-u-eb87b35631~ul{margin-bottom:.8em}
+/* 中文 E07-21 收紧作答区块的外间距，让两条预算结果留在同页。 */
+html[lang="zh-CN"] #ch-7 p:has(>a#ch-7-e07-21)~p{margin-bottom:.6em}
+html[lang="zh-CN"] #ch-7 p:has(>a#ch-7-e07-21)~ol>li>p{margin-block:.3em}
+html[lang="zh-CN"] #ch-7 p:has(>a#ch-7-e07-21)~p>mjx-container[display="true"],
+html[lang="zh-CN"] #ch-7 p:has(>a#ch-7-e07-21)~ol>li>p>mjx-container[display="true"]{margin-block:.6em}
+/* 中文附录 A 末题收紧公式、表格和段落间距，让复算说明和推导同页。 */
+html[lang="zh-CN"] #ch-12 p:has(>a#ch-12-e16-15)~h3{margin-bottom:8px}
+html[lang="zh-CN"] #ch-12 p:has(>a#ch-12-e16-15)~p{margin-bottom:.3em;line-height:1.55}
+html[lang="zh-CN"] #ch-12 p:has(>a#ch-12-e16-15)~p>mjx-container[display="true"]{margin:.5em 0}
+html[lang="zh-CN"] #ch-12 p:has(>a#ch-12-e16-15)~table{margin:6px 0;break-inside:avoid;page-break-inside:avoid}
+html[lang="zh-CN"] #ch-12 p:has(>a#ch-12-e16-15)~table :is(th,td){padding:3px 7px}
+/* 英文 E05-20 收紧题目和答案的间距，让结论留在对照表与测试说明所在页。 */
+html[lang="en"] #ch-5 #ch-5-sec-u-e9259f4c1b{margin-top:13px;margin-bottom:7px}
+html[lang="en"] #ch-5 #ch-5-sec-u-e9259f4c1b~p{margin-bottom:.4em}
+html[lang="en"] #ch-5 #ch-5-sec-u-e9259f4c1b~:is(ol,ul){margin-top:6px;margin-bottom:6px}
+html[lang="en"] #ch-5 #ch-5-sec-u-e9259f4c1b~:is(ol,ul)>li{margin:.16em 0;line-height:1.56}
 /* 第13章末题 E13-27 保留字号与全部推导，仅收紧段间与公式外间距，避免章末孤页。 */
 #ch-15 p:has(>a#ch-15-e13-27)~h3{margin-bottom:8px}
 #ch-15 p:has(>a#ch-15-e13-27)~p{margin-bottom:.42em;line-height:1.6}
@@ -1667,9 +1691,10 @@ def normalize_pdf_semantics(writer, outline, aliases=None):
         "ch-0-audio-assets": "音频与交互案例说明",
         "ch-0-demo-listening": "生活场景与试听演示",
         "ch-5-locata-estimated-steering": "把实录估出的方向交给波束",
+        "ch-7-fig-99": "图 99：离线 WPE 交替迭代（IRLS）与时变方差加权机理",
         "ch-9-locata-dicit-front-end": "实录前端追踪与波束接口",
         "ch-11-e11-20-wideband": "E11-20 宽带三态验收对照",
-        "ch-15-clock-recovery-recordings": "采样率偏差与丢包合成音频对照",
+        "ch-15-clock-recovery-recordings": "手机实录与模拟丢包下的时钟恢复",
     }
     for chapter_title, chapter_id, sections in outline:
         titles[chapter_id] = chapter_title

@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/16_appendix-symbols-math.html" data-lang-peer="../site/16_appendix-symbols-math.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 16 · Appendix A: Symbols, Glossary & Math Lookup</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/16_appendix-symbols-math.html" data-lang-peer="../site/16_appendix-symbols-math.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -417,7 +420,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Spherical-harmonic formulas conventionally use azimuth $\alpha$ measured counterclockwise from $+x$ and colatitude $\vartheta$ measured downward from $+z$. Before calling spherical harmonic basis functions or external libraries, convert our azimuth $\theta$ and elevation $\phi_{\mathrm{el}}$ via $\alpha=\pi/2-\theta$ (wrapped modulo $2\pi$) and $\vartheta=\pi/2-\phi_{\mathrm{el}}$; see <a href="05_beamforming.html#sec-5-8">§5.8</a>.</p>
 <p>International standard AmbiX and First-Order Ambisonics (FOA) adopt a 3D right-handed frame with $+x$ due front, $+y$ due left, and $+z$ due up, measuring azimuth counterclockwise from $+x$ toward $+y$ and elevation upward toward $+z$. For the full basis conversion against our planar frame, see <a href="14_spatial-wearable-arrays.html#sec-14-2">Extended Topic III §14.2</a>.</p>
 <p>To prevent notation clashes across chapters, the entire monograph enforces seven cross-chapter notation rules (<code>N1–N7</code>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Rule / Global Monograph Convention)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Rule</th>
@@ -444,7 +447,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <tr>
 <td><strong>N4 Residual Noise PSD</strong></td>
 <td>Residual noise power spectral density estimate is uniformly $\hat{\lambda}_d$</td>
-<td>Consistent across Chapter 5 post-filtering and Fig. 51 (replacing legacy $\phi_n$)</td>
+<td>Applies at the beamformer output (<a href="05_beamforming.html#sec-5-7">§5.7</a> and Fig. 51). The input spatially white noise variance in <a href="05_beamforming.html#sec-5-4">§5.4</a> is $\sigma_n^2$</td>
 </tr>
 <tr>
 <td><strong>N5 STFT &amp; Tensor Axes</strong></td>
@@ -466,7 +469,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>Symbol and operator overloading</strong> (consistent with §2.3): Because array processing, adaptive filtering, and multi-target tracking grew from distinct traditions, a few base letters recur in different roles across chapters. Always follow the local equation definition.</p>
 <p>Specifically, wavenumber is written $\kappa=2\pi f/c$, whereas §6.6 uses $\kappa\in[-1,1]$ for the IPNLMS mixing factor and Chapter 7 uses $k$ for WPE lag index; $D$ may denote aperture or PHD intensity; $\lambda$ may denote wavelength, forgetting factor, WPE variance, or eigenvalue; $K$ may denote source count or prediction order; and $\varepsilon$ denotes absolute diagonal loading in Chapter 5 versus SRO in Chapters 10 and 13. By contrast, product operators follow Rule N3 globally ($\odot$ for Hadamard, $\diamond$ for Khatri–Rao).</p>
 <p>When indexing an STFT grid in this table, $k$ defaults to the frequency-bin index, $\ell$ to the frame index, $n$ to the discrete time-sample index, and $t$ to continuous time. When moving between equations across chapters and companion NumPy implementations, align both mathematical index order and array axis order via the table below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (STFT &amp; Array Tensor Notation / Math Index Order)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">STFT &amp; Array Tensor Notation</th>
@@ -510,13 +513,13 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </table></div>
 <p>The <strong>one-sided spectrum</strong> of a real-valued signal spans $0\leq k\leq\lfloor N/2\rfloor$, corresponding to non-negative physical frequencies $f_k=kf_s/N$ (Hz). When storing a full $N$-point DFT, the upper half represents negative frequencies: $k>N/2$ for even $N$ or $k>(N-1)/2$ for odd $N$ maps to $(k-N)f_s/N$. For even $N$, the Nyquist bin $k=N/2$ is self-conjugate and conventionally labeled $+f_s/2$ in a one-sided spectrum; avoid misreading trailing full-DFT bins as positive frequencies near $+f_s$ (worked bin by bin in <a href="#e16-06">E16-06</a>).</p>
 <p>Whenever a unique signed representative frequency must be assigned to every bin of a <strong>full two-sided spectrum</strong>, this monograph follows NumPy's <code>fftfreq</code> layout:</p>
-<p>$$f_k^{\mathrm{full}}=
+<p id="eq-16-1" class="equation-anchor">$$f_k^{\mathrm{full}}=
 \begin{cases}
 kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 (k-N)f_s/N,&\lceil N/2\rceil\leq k\lt N.
 \end{cases}\tag{16-1}$$</p>
 <p>For even $N$, the Nyquist bin is labeled $-f_s/2$ in Eq. (16-1) and $+f_s/2$ in the one-sided convention. Because $e^{-\mathrm{j}\pi n}=e^{+\mathrm{j}\pi n}=(-1)^n$ agrees at every integer sample $n$, both labels refer to the exact same discrete bin rather than two observations. See the <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.fftfreq.html">NumPy <code>fftfreq</code></a> and <a href="https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html"><code>rfftfreq</code></a> references (NumPy 2.5, verified 2026-09-28).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Symbol / Meaning)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -709,8 +712,8 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td>Rule N6 dimensionless trace-relative diagonal loading $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$ with $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$ (also local $\eta$ in <a href="#e16-09">E16-09</a>), keeping weights and $\kappa_2$ invariant under overall input scaling (<a href="05_beamforming.html#sec-5-4">§5.4</a>, <a href="#sec-16-3-3">§16.3.3</a>)</td>
 </tr>
 <tr>
-<td>$\delta$ (WNG norm bound)</td>
-<td>Squared weight-norm ceiling $\|\vec{w}\|_2^2\le\delta=1/G_{\min}$ enforcing minimum white noise gain $G_{\min}$ in robust beamforming; also used locally for the Ridge penalty in Eq. (16-3) and appendix exercises (<a href="05_beamforming.html#sec-5-4">§5.4</a>, <a href="#sec-16-3-3">§16.3.3</a>)</td>
+<td>$\delta$ (squared weight-norm ceiling)</td>
+<td>For unit target response, $\|\vec{w}\|_2^2\le\delta=1/G_{\min}$ enforces a minimum linear white noise gain $G_{\min}$; also used locally for the Ridge penalty in Eq. (16-3) and appendix exercises (<a href="05_beamforming.html#sec-5-4">§5.4</a>, <a href="#sec-16-3-3">§16.3.3</a>)</td>
 </tr>
 <tr>
 <td>$\epsilon$ (steering-error ball radius)</td>
@@ -762,7 +765,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$L_{\Sigma\Delta}$ (Ch. 10 PDM order)</td>
-<td>Order of the $\Sigma\Delta$ noise-shaping modulator inside a digital PDM microphone; CIC decimation order typically satisfies $N\ge L_{\Sigma\Delta}+1$ so shaped ultrasonic noise does not alias back into the audio band (<a href="10_engineering-practice.html#sec-10-2">§10.2</a>)</td>
+<td>Order of the $\Sigma\Delta$ noise-shaping modulator inside a digital PDM microphone. Start by evaluating single-stage CIC orders $N\ge L_{\Sigma\Delta}+1$, then check in-band aliased noise and passband droop against the budget (<a href="10_engineering-practice.html#sec-10-2">§10.2</a>)</td>
 </tr>
 <tr>
 <td>$\mathbf{A}$, $\mathbf{P}$, $\vec{q}$, $\vec{b}$ (Topic I)</td>
@@ -790,7 +793,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$\vec{n}_{\mathrm{src}}, \vec{u}$; $\vec{I}_a, \vec{I}_r$, $E, \psi$ (Topic III)</td>
-<td>Source-direction unit vector $\vec{n}_{\mathrm{src}}$, 3D particle-velocity phasor $\vec{u}$ (distinct from planar $\vec{u}(\theta)$), active/reactive intensity, energy density, and diffuseness $\psi=1-\|\bar{\vec{I}}_a\|_2/(c\bar{E})\in[0,1]$ with $\bar{\vec{I}}_a=\mathbb{E}[\vec{I}_a]$, $\bar{E}=\mathbb{E}[E]$ (<a href="14_spatial-wearable-arrays.html#sec-14-4">§14.4</a>)</td>
+<td>Source-direction unit vector $\vec{n}_{\mathrm{src}}$, 3D particle-velocity phasor $\vec{u}$, active/reactive intensity, energy density, and diffuseness. For a finite, positive $\bar E$, $\psi=1-\|\bar{\vec I}_a\|_2/(c\bar E)\in[0,1]$, where $\bar{\vec I}_a=\mathbb E[\vec I_a]$ and $\bar E=\mathbb E[E]$ (<a href="14_spatial-wearable-arrays.html#sec-14-4">§14.4</a>)</td>
 </tr>
 <tr>
 <td>$\mathbf{H}, \vec{p}_e, \vec{\phi}$; $\mathrm{IC}, \beta$ (Topic III)</td>
@@ -814,7 +817,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>$\gamma_{k,t}$, $m_{k,t}^{\mathrm{tar}}$, $m_{k,t}^{\mathrm{int}}$; $\Delta t_{\mathrm{av}}, \alpha_\ell$ (Topic IV)</td>
-<td>TS-VAD Bernoulli activity posteriors and GSS target-exclusive/interference masks (<a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>); audio–visual camera lag and visual visibility confidence gate (<a href="15_target-extraction-diarization.html#sec-15-6">§15.6</a>)</td>
+<td>TS-VAD marginal activity posteriors and frame-level target-only and target-absent weights (<a href="15_target-extraction-diarization.html#sec-15-5">§15.5</a>); audio–visual camera lag and visual visibility confidence gate (<a href="15_target-extraction-diarization.html#sec-15-6">§15.6</a>)</td>
 </tr>
 <tr>
 <td>$\otimes$, $\odot$, $\diamond$, $\operatorname{vec}(\cdot)$</td>
@@ -840,7 +843,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <span id="sec-12-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-2">16.2 Glossary of Terms</h2>
 <p>The tables below organize recurring core terms from the main text by technical module, clarifying their physical definitions and validity boundaries.</p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e2e1cb6329" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8aca0914bd">Signal Processing and Mathematical Foundations</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -935,7 +938,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6c0ad368cf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c257fe894c">Room Acoustics</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -974,7 +977,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e6ba229b05" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-404612cf08">Adaptive Filtering, Enhancement, and Separation</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -996,7 +999,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Multiple-Input/Output Inverse Theorem (MINT)</td>
-<td>Exact multi-channel FIR dereverberation method valid whenever room transfer polynomials share no common zeros (coprime) in the Z domain; near-common zeros or tiny path drift trigger severe noise amplification, requiring regularized inversion with $\varepsilon_{\mathrm{MINT}}$ (<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>, <a href="07_wpe-dereverberation.html#e07-16">E07-16</a>)</td>
+<td>Write the finite room transfer functions as polynomials in the delay variable $q=z^{-1}$. A causal FIR bank can produce an undelayed unit impulse when the channels have no zero shared by all, including at $q=0$. A delayed target can preserve a shared pure delay. Nearly shared roots or small changes in the paths can amplify noise, which motivates regularized inversion with $\varepsilon_{\mathrm{MINT}}$ (<a href="07_wpe-dereverberation.html#sec-7-6">§7.6</a>, <a href="07_wpe-dereverberation.html#e07-16">E07-16</a>)</td>
 </tr>
 <tr>
 <td>Musical Noise</td>
@@ -1060,7 +1063,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Speaker Diarization and DER</td>
-<td>Answers "who spoke when" across a multi-party recording; Diarization Error Rate (DER) sums missed speech, false alarm, and speaker confusion durations divided by total reference speaker duration, with hard single-label clustering bounded below by a strict positive floor on overlapped speech (<a href="15_target-extraction-diarization.html#sec-15-4">Extended Topic IV §15.4</a>)</td>
+<td>Answers "who spoke when" across a multi-party recording; Diarization Error Rate (DER) sums missed speech, false alarm, and speaker confusion durations divided by total reference speaker duration, which must be positive. Systems that assign at most one speaker per frame have a positive DER lower bound when the scored speech includes overlap (<a href="15_target-extraction-diarization.html#sec-15-4">Extended Topic IV §15.4</a>)</td>
 </tr>
 <tr>
 <td>EEND / TS-VAD / SOT / DiCoW</td>
@@ -1069,7 +1072,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-u-c1e472a7cd" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1cca3f1d19" class="anchor-alias" aria-hidden="true"></span><span id="sec-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-41074552da" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ee34ad8ef1">Beamforming and Array Metrics</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1123,11 +1126,11 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Minimum Power Distortionless Response (MPDR)</td>
-<td>Adaptive beamformer minimizing total observed output power $\vec{w}^H\mathbf{R}_{xx}\vec{w}$ subject to $\vec{w}^H\vec{a}=1$. It coincides with MVDR under exact steering, yet any direction or calibration mismatch causes target energy inside $\mathbf{R}_{xx}$ to trigger target self-cancellation unless diagonal loading is applied (<a href="05_beamforming.html#sec-5-4">§5.4</a>, <a href="05_beamforming.html#e05-08">E05-08</a>)</td>
+<td>Adaptive beamformer minimizing total observed output power $\vec{w}^H\mathbf{R}_{xx}\vec{w}$ subject to $\vec{w}^H\vec{a}=1$. It coincides with MVDR given exact steering, a rank-one target uncorrelated with interference plus noise, and $\mathbf R_{nn}\succ\mathbf 0$. When the true and nominal steering vectors are noncollinear, the target component can cause self-cancellation. Diagonal loading can reduce it (<a href="05_beamforming.html#sec-5-4">§5.4</a>, <a href="05_beamforming.html#e05-08">E05-08</a>)</td>
 </tr>
 <tr>
 <td>Multichannel Wiener Filter (MWF / SDW-MWF)</td>
-<td>Minimizes mean-square error between beamformer output and the target speech image $s_r=\vec{e}_r^H\vec{s}$ at a designated reference microphone $r$; SDW-MWF (Eq. (5-13)) tunes the noise-suppression versus speech-distortion trade-off via $\mu>0$. Under a rank-1 single-point target $\mathbf{R}_{ss}=\phi_s\vec{a}\vec{a}^H$ with $\mathbf{R}_{nn}\succ\mathbf{0}$ and $a_r=1$, it factors into distortionless MVDR times scalar Wiener post-filter $G_\mu=\phi_s q/(\mu+\phi_s q)$ (retaining $a_r^*$ if unnormalized); vanishing weights as $\mu\to\infty$ require strictly positive-definite $\mathbf{R}_{nn}$. See <a href="05_beamforming.html#sec-5-5-1">§5.5.1</a>, <a href="05_beamforming.html#e05-11">E05-11</a>, and <a href="#e16-08">E16-08</a></td>
+<td>Minimizes mean-square error between beamformer output and the target speech image $s_r=\vec{e}_r^H\vec{s}$ at a designated reference microphone $r$; SDW-MWF (Eq. (5-13)) tunes the noise-suppression versus speech-distortion trade-off via $\mu>0$. Under a rank-1 single-point target $\mathbf{R}_{ss}=\phi_s\vec{a}\vec{a}^H$ with $\mathbf{R}_{nn}\succ\mathbf{0}$ and $a_r=1$, it factors into distortionless MVDR times scalar Wiener post-filter $G_\mu=\phi_s q/(\mu+\phi_s q)$ (retaining $a_r^*$ if unnormalized); strictly positive-definite $\mathbf{R}_{nn}$ guarantees that the weights vanish as $\mu\to\infty$. See <a href="05_beamforming.html#sec-5-5-1">§5.5.1</a>, <a href="05_beamforming.html#e05-11">E05-11</a>, and <a href="#e16-08">E16-08</a></td>
 </tr>
 <tr>
 <td>Relative Transfer Function (RTF)</td>
@@ -1135,7 +1138,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Diagonal Loading</td>
-<td>Adding positive constants to the main diagonal of a sample covariance matrix prior to inversion to curb condition number and improve robustness against steering mismatch and finite-snapshot estimation error. Under Rule N6, absolute loading is written $\mathbf{R}+\varepsilon\mathbf{I}$ (also $\delta$, sharing physical units with $\mathbf{R}$), while relative loading is written $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$ with $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$ (also local $\eta$ in <a href="#e16-09">E16-09</a>; dimensionless and condition-number-invariant under input scaling; §5.4, §16.3.3)</td>
+<td>Adding positive constants to the main diagonal of a sample covariance matrix prior to inversion to curb condition number and improve robustness against steering mismatch and finite-snapshot estimation error. Under Rule N6, absolute loading is written $\mathbf{R}+\varepsilon\mathbf{I}$ (also $\delta$, sharing physical units with $\mathbf{R}$), while relative loading is written $\mathbf{R}+\alpha_{\mathrm{dl}}\bar{\sigma}^2\mathbf{I}$ where $\alpha_{\mathrm{dl}}$ is dimensionless (also local $\eta$ in <a href="#e16-09">E16-09</a>) and $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M$ has the units of the covariance. Multiplying the covariance by a positive scalar leaves the loaded matrix’s condition number unchanged (§5.4, §16.3.3)</td>
 </tr>
 <tr>
 <td>Coherent Sources</td>
@@ -1159,7 +1162,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 <tr>
 <td>Guided Source Separation (GSS)</td>
-<td>Classical meeting separation framework (§8.4): uses external speaker diarization activity intervals to clamp active states of cACGMM mixture components (eliminating cross-frequency permutation ambiguity), then accumulates target and interference spatial covariances from estimated masks to drive beamforming; see <a href="15_target-extraction-diarization.html#sec-15-5">Extended Topic IV §15.5</a> for the closed loop constructing target-exclusive masks $m_{k,t}^{\mathrm{tar}}$ from TS-VAD soft posteriors</td>
+<td>Meeting separation framework (§8.4). Speaker activity intervals constrain the cACGMM components and help align their identities across frequencies. The estimated masks weight the target and interference covariances for beamforming. In <a href="15_target-extraction-diarization.html#sec-15-5">Extended Topic IV §15.5</a>, the frame-level simplification multiplies TS-VAD marginal probabilities to estimate the target-only weight $m_{k,t}^{\mathrm{tar}}$, assuming speaker activities are conditionally independent given the observed features</td>
 </tr>
 <tr>
 <td>W-Disjoint Orthogonality (WDO)</td>
@@ -1180,7 +1183,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-u-96e1b618cb" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-51360a33cd">Acoustic Imaging and Spatial Analysis</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1215,7 +1218,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9dd3091211" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-765fc1d910">Localization and Tracking</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1310,7 +1313,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-91410707a4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ac6c1be44a">Systems and Hardware</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Term / Explanation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Term</th>
@@ -1449,7 +1452,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <span id="sec-12-3-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-1">16.3.1 Decibels and Acoustic Units Quick-Reference Card</h3>
 <p>This monograph uses forward Fourier kernel $e^{-\mathrm{j}2\pi ft}$ uniformly: a time delay $x(t-\tau)$ produces frequency-domain phase shift $e^{-\mathrm{j}2\pi f\tau}$, and the far-field plane-wave steering component is $a_m=e^{-\mathrm{j}2\pi f\tau_{m1}}=e^{+\mathrm{j}2\pi f(\vec r_m-\vec r_1)^\top\vec u/c}$ (derivation in <a href="00_math-foundations.html#sec-0-2-2">§0.2.2</a>, §2.3). Under identical load impedance, power ratios take $10\log_{10}(P_2/P_1)$ while pressure/amplitude ratios take $20\log_{10}(|A_2|/|A_1|)$; for benchmark decibel scales and averaging pitfalls see <a href="00_math-foundations.html#sec-0-1-2">Chapter 0 §0.1.2</a>.</p>
 <p>Referenced engineering decibel scales carry explicit units and should not be subtracted or mixed across reference bases:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Reference Scale / Defining Base)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Reference Scale</th>
@@ -1476,7 +1479,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-16-3-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-2" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-2">16.3.2 Complex Matrix and Wirtinger Identities Quick-Reference Card</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Category / Core Identity / Closed-Form Solution)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Category</th>
@@ -1538,10 +1541,10 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <p>For zero-padded finite-length complex sequences, this book defines discrete cross-correlation by conjugating the second sequence (derivation in <a href="00_math-foundations.html#sec-0-2-3">§0.2.3</a>, matching <code>scipy.signal.correlate</code>). Swapping inputs satisfies $R_{21}[q]=R_{12}^*[-q]$; if Channel 1 lags Channel 2 by $q>0$ samples, the magnitude peak lands at positive lag $q$ (worked check in <a href="#e16-12">E16-12</a>):</p>
-<p>$$R_{12}[q]=\sum_{n\in\mathbb{Z}}x_1[n]x_2^*[n-q].\tag{16-2}$$</p>
+<p id="eq-16-2" class="equation-anchor">$$R_{12}[q]=\sum_{n\in\mathbb{Z}}x_1[n]x_2^*[n-q].\tag{16-2}$$</p>
 <span id="sec-16-3-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-3-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-3-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-3-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-8" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-3">16.3.3 Regularization, Pseudoinverse, and Condition-Number Scaling Quick-Reference Card</h3>
 <p>In least squares $\min_{\vec x}\|\mathbf A\vec x-\vec b\|_2^2$ (thin SVD $\mathbf A=\sum_i \sigma_i\vec u_i\vec v_i^H$) and adaptive covariance inversion, different regularizers and truncation operators exhibit distinct filter factors and physical units (complete SVD decoupling derivation in <a href="00_math-foundations.html#sec-0-3-3">§0.3.3</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-16-3" class="equation-anchor">$$\begin{aligned}
 \hat{\vec x}_{\mathrm{TSVD}}
 &=\sum_{\sigma_i>\rho\sigma_{\max}}\frac{\vec u_i^H\vec b}{\sigma_i}\vec v_i,\\
 (\mathbf A^H\mathbf A+\delta\mathbf I)\hat{\vec x}_\delta
@@ -1549,7 +1552,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 \;\Longleftrightarrow\;
 \hat{\vec x}_\delta=\sum_i\frac{\sigma_i}{\sigma_i^2+\delta}(\vec u_i^H\vec b)\vec v_i.
 \end{aligned}\tag{16-3}$$</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Operator / Strategy / Parameter Units)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Operator / Strategy</th>
@@ -1610,7 +1613,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tbody>
 </table></div>
 <span id="sec-12-3-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-3-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-16-3-4">16.3.4 NumPy / SciPy Numerical Pitfalls Quick-Reference Card</h3>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Common API / Operation / Implicit Default Behavior &amp; Classic Pitfall)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Common API / Operation</th>
@@ -1645,6 +1648,12 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <td><a href="#e16-11">E16-11</a></td>
 </tr>
 <tr>
+<td><code>scipy.special.logsumexp(x, axis=...)</code></td>
+<td>Exponentiating finite log scores before summing can overflow, for example in $\log(e^{1000}+e^{999})$</td>
+<td>Reduce over candidates using $m+\log\sum_i e^{x_i-m}$ with $m=\max_i x_i$. The example gives about $1000.3133$. For masked candidates, ensure at least one finite score per group before normalizing</td>
+<td><a href="08_speech-separation.html#sec-8-4">Chapter 8, §8.4</a></td>
+</tr>
+<tr>
 <td><code>R.ravel()</code> vs. <code>R.ravel(order='F')</code></td>
 <td>NumPy flattens row-major (C order) by default, swapping off-diagonal complex conjugates on Hermitian matrices and breaking Roth's lemma and Khatri–Rao dictionaries</td>
 <td>Always pass column-major <code>order='F'</code> for $\operatorname{vec}(\cdot)$, and retain left-factor conjugation in $\mathbf A^*\diamond\mathbf A$</td>
@@ -1664,9 +1673,9 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </tr>
 </tbody>
 </table></div>
-<span id="sec-u-6ce2c569c7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e9ca3332f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-723599188d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2443c8742" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e76cc66ab" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-601bb171ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-84f5f318d2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f444abd308" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b57cb80a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26323254d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a43cc286e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9002f4999c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b24d0eb12a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3440263fc7" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-4">16.4 Computational Exercises</h2>
+<span id="sec-u-6ce2c569c7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e9ca3332f8" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-723599188d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d2443c8742" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-0e76cc66ab" class="anchor-alias" aria-hidden="true"></span><span id="sec-12-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-601bb171ef" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-84f5f318d2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f444abd308" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7b57cb80a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-14-4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-26323254d5" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a43cc286e7" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9002f4999c" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b24d0eb12a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3440263fc7" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><span id="e14-21" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-16-4">16.4 Computational Exercises</h2>
 <p>The 15 exercises below complement <a href="00_math-foundations.html#sec-0-6-3">Chapter 0 §0.6.3</a>: whereas <code>E00-01</code>–<code>E00-16</code> focus on step-by-step theorem verification and foundational algebra, <code>E16-01</code>–<code>E16-15</code> target <strong>engineering numerical pitfalls, scientific-library defaults, and synthetic-audio counterexamples</strong>. Work each short sequence or small matrix through on paper first, then verify with the scripts indexed below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Difficulty Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Difficulty Tier</th>
@@ -1779,7 +1788,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 &=\frac{1}{1+2\varepsilon}\begin{bmatrix}1+\varepsilon\\\varepsilon\end{bmatrix}.
 \end{aligned}$$</p>
 <p>Evaluating true output noise power $\vec w_\varepsilon^H\mathbf R\vec w_\varepsilon = \varepsilon^2/(1+2\varepsilon)^2$ against original $\mathbf R$ gives:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Method or Loading / Weight 1)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method or Loading</th>
@@ -1832,13 +1841,13 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p>Hence trailing bin $k=7$ represents signed frequency $-1\ \mathrm{kHz}$: because $e^{+\mathrm{j}2\pi(7)n/8}=e^{-\mathrm{j}2\pi n/8}$ at all integer $n$, avoid reading $k=7$ as $+7\ \mathrm{kHz}$. Likewise, $k=4$ is labeled $-4\ \mathrm{kHz}$ in two-sided spectra and $+4\ \mathrm{kHz}$ in one-sided spectra, marking the exact same Nyquist bin.</p>
 <p><strong>Spectrum and Parseval check.</strong> Expanding $\cos(2\pi n/8)=0.5(e^{+\mathrm{j}\pi n/4}+e^{-\mathrm{j}\pi n/4})$ gives non-zero 8-point DFT values solely at $X[1]=X[7]=4$; when building steering vectors on a full two-sided DFT, $k=1$ uses $+1\ \mathrm{kHz}$ and $k=7$ uses $-1\ \mathrm{kHz}$. Meanwhile $(-1)^n=e^{\pm\mathrm{j}\pi n}$ is non-zero solely at Nyquist bin $Z[4]=8$.</p>
 <p>Checking Parseval's theorem $\sum_{n=0}^7|x[n]|^2=\frac{1}{8}\sum_{k=0}^7|X[k]|^2$: the cosine accumulates $4^2/8=2$ from each of $k=1$ and $k=7$, totaling $4$; the alternating sequence has a single Nyquist bin contributing $8^2/8=8$. Thus on a one-sided real spectrum, interior bins ($1\leq k\leq N/2-1$) double their energy for omitted conjugates, whereas self-conjugate DC ($k=0$) and even-length Nyquist ($k=N/2$) bins are counted once and stay purely real.</p>
-<p><img alt="Figure 43: Signed full-DFT frequencies versus one-sided real-FFT frequencies for N = 8" src="../figures_en/fig43_fft_frequencies.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig43_fft_frequencies.png"><img alt="Figure 43: Signed full-DFT frequencies versus one-sided real-FFT frequencies for N = 8" src="../figures_en/fig43_fft_frequencies.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 43 visualizes both mappings side by side: horizontal axes show bin index $k$ and vertical axes show physical frequency (kHz). Subplot (a) plots the 8-point <code>fftfreq</code> layout rising across $k=0$–$3$ to $+3\ \mathrm{kHz}$, jumping to $-4\ \mathrm{kHz}$ at $k=4$, and climbing back to $-1\ \mathrm{kHz}$ at $k=7$; Subplot (b) shows one-sided <code>rfftfreq</code> retaining $k=0$–$4$ with $k=4$ at $+4\ \mathrm{kHz}$. Both panels mark the Nyquist bin at $k=4$ with a purple hollow diamond (recomputed in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py"><code>appendix_a_experiments.py</code></a>).</p>
 <p><a id="e16-07"></a></p>
 <span id="sec-u-10a0b6ac2d" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-af429c1fb4" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-058974ea15" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a2ed8e6072" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e73e3064c3">E16-07: When Processing Continuous Signals in Blocks, Can Filter Tails Be Discarded?</h3>
 <p>Given discrete input $x=[1,2,3,4]$ and two-tap causal FIR filter $h=[1,0.5]$ processed in streaming blocks of $B=2$ new samples per block, compute the full linear convolution first, then contrast valid Overlap-Add against naive block-wise 2-point FFT multiplication and concatenation.</p>
 <p><strong>Solution</strong>: Direct linear convolution over the whole sequence yields $[1,2.5,4,5.5,2]$ (length $4+2-1=5$). Slicing into blocks of $B=2$ convolved with length $L_h=2$ produces $B+L_h-1=3$ output samples per block, requiring block FFT length $\ge 3$ plus cross-block tail accumulation as tabulated below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Input Block / Length-3 Block Linear Convolution)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Input Block</th>
@@ -1861,7 +1870,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 </table></div>
 <p>Inspect the overlap at global index $n=2$: Block 1's trailing sample ($1$ at $n=2$) and Block 2's leading sample ($3$ at $n=2$) land on the exact same global timestamp, summing to $1+3=4$ and reconstructing $[1,2.5,4,5.5,2]$ identically.</p>
 <p>Now contrast two common implementation bugs: Bug 1 skips zero-padding and runs 2-point circular convolutions, producing $[2,2.5]$ and $[5,5.5]$ concatenated into $[2,2.5,5,5.5]$—tails wrap onto block heads and $n=4$ vanishes. Bug 2 zero-pads each block to length 3 yet truncates sample 3 to concatenate $[1,2.5,3,5.5]$, dropping Block 1's carry-over tail $1$ at $n=2$ as well as $n=4$. Intra-block zero-padding and cross-block tail accumulation are both needed.</p>
-<p><img alt="Figure 44: Overlap-add tail carry-over versus erroneous circular wrap-around in block convolution" src="../figures_en/fig44_fft_block_boundary.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig44_fft_block_boundary.png"><img alt="Figure 44: Overlap-add tail carry-over versus erroneous circular wrap-around in block convolution" src="../figures_en/fig44_fft_block_boundary.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 44 demonstrates this boundary behavior on $16\ \mathrm{kHz}$ impulse audio: horizontal axes show time (dashed vertical line at Block 1 boundary $n=512$, $32\ \mathrm{ms}$) and vertical axes show normalized amplitude. Both panels share block size $B=512$, a sparse 121-tap FIR filter ($h[0]=1, h[120]=0.6$), and a dry impulse at $n=500$ ($31.25\ \mathrm{ms}$).</p>
 <p>Subplot (a) shows valid overlap-add linear convolution: the main pulse sits at $n=500$ while the $120$-sample echo crosses the boundary cleanly to $n=620$ ($38.75\ \mathrm{ms}$). Subplot (b) shows unpadded 512-point circular convolution: the echo wraps modulo $512$ backward to $620-512=108$ ($6.75\ \mathrm{ms}$), creating an acausal pre-echo pulse before the direct impulse.</p>
 <p>Audition the three companion <a href="research/05_exercises_and_audio.html">mathematically synthesized audio files</a>—all $16\ \mathrm{kHz}$, $2\ \mathrm{s}$ mono PCM16 with common export gain $1$ and $10$ impulses of amplitude $0.3$ (lower playback volume first):</p>
@@ -1877,7 +1886,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p><strong>Solution</strong>:</p>
 <p><strong>Case 1: Noise covariance has a non-trivial null space ($\mathbf{R}_{nn}=\operatorname{diag}(0,1)$).</strong> For every finite $\mu>0$, $\mathbf R_{ss}+\mu\mathbf R_{nn}=\operatorname{diag}(1,\mu)$ is strictly invertible. Multiplying $\mathbf{R}_{ss}\vec{e}_r=[1,0]^\top$ by $\operatorname{diag}(1,1/\mu)$ yields $\vec{w}_\mu=[1,0]^\top$ at $\mu=1, 10, 10^6$, so the limit remains $[1,0]^\top$ because Channel 1 sits inside the noise null space where $\mu$ exerts no penalty.</p>
 <p><strong>Case 2: Strictly positive-definite noise covariance ($\mathbf{R}_{nn}=\mathbf{I}$).</strong> Now $\mathbf M_\mu=\operatorname{diag}(1+\mu,\mu)$, giving $\vec{w}_\mu=[1/(1+\mu),0]^\top$: across $\mu=1,10,10^6$ the first weight decays through $0.5$, $\approx 0.090909$, and $\approx 9.99999\times10^{-7}$, converging strictly to $\vec{0}$ as $\mu\to\infty$.</p>
-<p>This confirms the conclusion of §16.2: $\mathbf{R}_{nn}\succ\mathbf{0}$ is required to guarantee $\vec{w}_\mu\to\vec{0}$ as $\mu\to\infty$; invertibility of $\mathbf{R}_{ss}+\mu\mathbf{R}_{nn}$ at every finite $\mu>0$ is insufficient (verified in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py"><code>appendix_a_experiments.py</code></a>).</p>
+<p>Strict positive definiteness suffices to guarantee that the weights vanish as $\mu\to\infty$. Invertibility at every finite $\mu>0$ can still preserve a target component in the noise null space, as Case 1 shows. Recompute Cases 1 and 2 in <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/appendix_a/appendix_a_experiments.py"><code>appendix_a_experiments.py</code></a>. For a particular target, the weights can vanish with a singular noise covariance. For example, take $\mathbf R_{ss}=\mathbf I$ and $\mathbf R_{nn}=\operatorname{diag}(1,0)$ while keeping the first channel as reference. Then $\vec w_\mu=[1/(1+\mu),0]^\top\to\vec 0$.</p>
 <p><a id="e16-09"></a></p>
 <span id="sec-u-aebef34090" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-9ad8275b24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-3335e1dd38" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-8fee69c59c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bb3c088d3d">E16-09: How Absolute vs. Relative Diagonal Loading Behave Under Overall Input Scaling</h3>
 <p>Let a two-microphone array ($M=2$) at a fixed frequency bin have spatial covariance $\mathbf{R}=\operatorname{diag}(4,1)$ and target steering vector $\vec{a}=[1,1]^\top$. Following Rule N6, apply absolute loading $\varepsilon=1$ (also written $\delta=1$) versus relative loading $\alpha_{\mathrm{dl}}=0.4$ (also written $\eta=0.4$) to compute MVDR weights via Chapter 5 Eq. (5-9) and loaded condition numbers; then scale input level to $10\mathbf{R}=\operatorname{diag}(40,10)$ with parameters fixed and re-evaluate.</p>
@@ -1885,7 +1894,7 @@ kf_s/N,&0\leq k\lt \lceil N/2\rceil,\\
 <p><strong>Step 1: Initial covariance.</strong> Average diagonal power is $\bar{\sigma}^2=\operatorname{tr}(\mathbf{R})/M=(4+1)/2=2.5$, so relative loading adds $\alpha_{\mathrm{dl}}\bar{\sigma}^2=0.4\times 2.5=1$, matching absolute $\varepsilon=1$ to produce $\mathbf{D}=\operatorname{diag}(5,2)$.</p>
 <p>For any positive $2\times 2$ diagonal matrix $\mathbf{D}=\operatorname{diag}(d_1,d_2)$, Eq. (5-9) gives $\mathbf{D}^{-1}\vec{a}=[1/d_1,1/d_2]^\top$ divided by $(d_1+d_2)/(d_1 d_2)$, simplifying to $\vec{w}=[d_2/(d_1+d_2),\ d_1/(d_1+d_2)]^\top=[2/7,5/7]^\top$ with $\kappa_2(\mathbf{D})=5/2=2.5$.</p>
 <p><strong>Step 2: Divergence after scaling covariance by $10\times$.</strong> For $10\mathbf{R}=\operatorname{diag}(40,10)$, average power rises to $25$: fixed absolute loading $\varepsilon=1$ adds $1$ to give $\operatorname{diag}(41,11)$, whereas dimensionless relative loading $\alpha_{\mathrm{dl}}=0.4$ scales proportionally to add $10$, giving $\operatorname{diag}(50,20)$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Regime / Loaded Matrix)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Regime</th>
@@ -1979,7 +1988,7 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 \end{aligned}$$</p>
 <p>Because the squared term vanishes uniquely at $t=4/5$, WLS weights $(4/5,1/5)$ uniquely attain minimum variance $4/5$, versus $5/4$ for OLS ($t=1/2$).</p>
 <p><strong>Step 2: Two-channel steady-window analytical errors versus PCM16 readback.</strong> Over the $N_{\mathcal{W}}=28800$-sample steady window, $700$, $3500$, and $4000\ \mathrm{Hz}$ complete exact integer cycles with zero cross-products: target power is $P_s=0.2^2/2=0.02$, and interferer powers are $P_{n_1}=0.03^2/2=0.00045$ and $P_{n_2}=0.06^2/2=0.0018$ ($1:4$ ratio). Under $y[n]=w_1 x_1[n]+w_2 x_2[n]$ ($w_1+w_2=1$), define window MSE and dimensionless NMSE:</p>
-<p>$$\begin{aligned}
+<p id="eq-16-4" class="equation-anchor">$$\begin{aligned}
 \mathrm{MSE}_{\mathcal{W}}
 &=\frac{1}{N_{\mathcal{W}}}\sum_{n\in\mathcal{W}}|y[n]-s[n]|^2,\\
 \mathrm{NMSE}_{\mathcal{W}}
@@ -1987,7 +1996,7 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 {\sum_{n\in\mathcal{W}}|s[n]|^2}.
 \end{aligned}\tag{16-4}$$</p>
 <p>Because $s[n]$ cancels out and the interference tones are orthogonal, analytical MSE equals $w_1^2 P_{n_1}+w_2^2 P_{n_2}$. Across the five $16\ \mathrm{kHz}$ synthetic WAVs (common gain $1$, full integer sums logged in <a href="../site/weighted_audio/MANIFEST.json"><code>MANIFEST.json</code></a>), analytical and readback errors compare as follows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Weighting Scheme / Term-by-Term Error Mean Square)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Weighting Scheme</th>
@@ -2026,7 +2035,7 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 </tbody>
 </table></div>
 <p>GLS suppresses the squared weight on noisy Channel 2 to $0.04$, cutting NMSE from OLS's $0.028125$ to $0.018000$; Reversed places heavy weight on the noisy channel and raises NMSE to $0.058500$. Gain comes from <strong>matching weights to the true noise covariance</strong> rather than unequal weighting itself; tiny trailing-digit differences reflect 16-bit fixed-point rounding without changing the ordering.</p>
-<p><img alt="Figure 60: Known relative noise weights and common-target output error" src="../figures_en/fig60_weighted_noise.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig60_weighted_noise.png"><img alt="Figure 60: Known relative noise weights and common-target output error" src="../figures_en/fig60_weighted_noise.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 60 places the analytical values alongside PCM16 readback errors: left Subplot (a) shows dimensionless channel weights across the three combiners (each pair summing to $1$); right Subplot (b) draws green bars for steady-window analytical $\mathrm{MSE}\times 10^{-4}$ ($5.63$, $3.60$, $11.7$) overlaid with white diamonds marking actual PCM16 readback, showing tight agreement. Because $P_s=0.02=1/50$, absolute $\mathrm{MSE}$ equals $1/50$ of $\mathrm{NMSE}$. Audition the five companion WAVs below; the stereo input carries $x_1$ on Left and $x_2$ on Right (lower playback volume first):</p>
 <ul>
 <li><a href="../site/weighted_audio/weighted_target.wav">Target reference</a><audio class="audio-sample" controls preload="none" aria-label="Target reference" src="../site/weighted_audio/weighted_target.wav">Use the WAV link above to download.</audio></li>
@@ -2043,12 +2052,12 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 <p>Inter-channel noise correlation is $(3/2)/\sqrt{1\times 4}=3/4$; leading principal minors $1>0$ and $\det(\mathbf{C})=4-9/4=7/4>0$ confirm $\mathbf{C}$ is strictly positive definite with an invertible Cholesky factor (no Gaussian assumption required). Find the minimum-variance linear unbiased combiner $\hat{x}=\vec{h}^H\vec{b}$, compare it against OLS and diagonal-only weighting, recompute via explicit Cholesky whitening, and quantify the bias caused by omitting design-vector whitening.</p>
 <p><strong>Solution</strong>:</p>
 <p><strong>Step 1: Hand-calculate full GLS weights retaining off-diagonal correlation.</strong> Unbiasedness requires $\vec{h}^H\vec{a}=1$. Writing $q_c=\vec a^H\mathbf C^{-1}\vec a$, the §16.3.2 GLS closed form gives $\vec h=\mathbf C^{-1}\vec a/q_c$. Inverting the $2\times 2$ matrix via adjugate formula:</p>
-<p>$$\mathbf{C}^{-1}=\frac{4}{7}
+<p id="eq-16-5" class="equation-anchor">$$\mathbf{C}^{-1}=\frac{4}{7}
 \begin{bmatrix}4&-3/2\\-3/2&1\end{bmatrix}.\tag{16-5}$$</p>
 <p>Multiplying $\vec{a}=[1,1]^\top$ gives $\mathbf{C}^{-1}\vec{a}=[10/7,-2/7]^\top$ and denominator $\vec{a}^H\mathbf{C}^{-1}\vec{a}=8/7$, dividing to $\vec{h}=[5/4,-1/4]^\top$. Channel 2 receives a <strong>negative weight</strong> $-1/4$, while $5/4-1/4=1$ keeps the target response distortionless.</p>
 <p>Why does a negative weight reduce noise? Decomposing $n_2=(3/2)n_1+\xi$ orthogonally gives $\mathbb{E}[n_1\xi^*]=0$ with residual variance $4-9/4=7/4$. Substituting into output noise $(5/4)n_1-(1/4)n_2=(7/8)n_1-(1/4)\xi$ partially cancels common-mode noise $n_1$, leaving orthogonal variance $(7/8)^2(1)+(1/4)^2(7/4)=7/8$. Linear spatial weights can legitimately be negative or exceed $1$; avoid applying $[0,1]$ mask intuition here.</p>
 <p><strong>Step 2: Evaluate ensemble variances under the same true covariance $\mathbf{C}$.</strong> Every unbiased combiner $\vec{h}$ incurs error $\vec{h}^H\vec{n}$ whose true variance must be evaluated against full $\vec{h}^H\mathbf{C}\vec{h}$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Scheme / Effective Weights on Raw)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Scheme</th>
@@ -2080,7 +2089,7 @@ V(t)&=|t|^2\cdot 1+|1-t|^2\cdot 4\\
 </table></div>
 <p>Checking quadratic forms: OLS gives $0.25(1)+0.25(4)+2(0.25)(1.5)=2$; diagonal-only gives $(16+4+12)/25=1.28$; full GLS raises self-power terms to $29/16$ yet gains negative cross-power $-15/16$ to drop total variance to $14/16=0.875$.</p>
 <p><strong>Step 3: Complex completion of the square for global uniqueness.</strong> Parameterizing any complex unbiased weight as $\vec{h}=[t,1-t]^\top$ ($t\in\mathbb{C}$), write $V(t)=|t|^2+4|1-t|^2+3\operatorname{Re}\{t^*(1-t)\}$. Expanding $4|1-t|^2=4(1-2\operatorname{Re}t+|t|^2)$ and using $\operatorname{Re}(t^*)=\operatorname{Re}t$ to simplify $3\operatorname{Re}\{t^*(1-t)\}=3(\operatorname{Re}t-|t|^2)$ gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-16-6" class="equation-anchor">$$\begin{aligned}
 V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|t|^2\bigr)\\
 &=2|t|^2-5\operatorname{Re}t+4\\
 &=2\!\left(|t|^2-\frac{5}{2}\operatorname{Re}t+\frac{25}{16}\right)+\left(4-\frac{25}{8}\right)\\
@@ -2088,7 +2097,7 @@ V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|
 \end{aligned}\tag{16-6}$$</p>
 <p>Since $2|t-5/4|^2\geq 0$ vanishes uniquely at $t=5/4$, $[5/4,-1/4]^\top$ uniquely achieves minimum variance $7/8$ over all complex linear unbiased estimators.</p>
 <p><strong>Step 4: Recompute via Cholesky whitening.</strong> Writing lower-triangular $\mathbf{L}=\begin{bmatrix}l_{11}&0\\l_{21}&l_{22}\end{bmatrix}$ ($l_{11},l_{22}>0$) and equating $\mathbf{L}\mathbf{L}^H=\mathbf{C}$ entry by entry yields $l_{11}=\sqrt{1}=1$, $l_{21}=(3/2)/1=3/2$, and $l_{22}=\sqrt{4-9/4}=\sqrt{7}/2$. Inverting this $2\times 2$ lower-triangular factor ($\det\mathbf{L}=\sqrt{7}/2$) gives $\mathbf{W}=\mathbf{L}^{-1}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-16-7" class="equation-anchor">$$\begin{aligned}
 \mathbf{L}&=\begin{bmatrix}1&0\\3/2&\sqrt{7}/2\end{bmatrix},\\
 \mathbf W&=\frac{2}{\sqrt{7}}\begin{bmatrix}
 \sqrt{7}/2&0\\-3/2&1
@@ -2106,7 +2115,7 @@ V(t)&=|t|^2+4\bigl(1-2\operatorname{Re}t+|t|^2\bigr)+3\bigl(\operatorname{Re}t-|
 =\begin{bmatrix}5/4\\-1/4\end{bmatrix},$$</p>
 <p>matching the direct GLS solution of Step 1 identically.</p>
 <p><strong>Step 5: Quantify the attenuation bias from omitting design-vector whitening.</strong> If code replaces $\vec{b}$ with $\mathbf{W}\vec{b}$ yet leaves $[1,1]^\top$ untouched to apply $\vec{h}'_{\mathrm{wrong}}=[1/2,1/2]^\top$, effective raw weights become $\vec h_{\mathrm{wrong}}=\mathbf W^H[1/2,1/2]^\top=[(1-3/\sqrt{7})/2,\ 1/\sqrt{7}]^\top$, reducing target response to</p>
-<p>$$\begin{aligned}
+<p id="eq-16-8" class="equation-anchor">$$\begin{aligned}
 H_{\mathrm{wrong}}&=\vec{h}_{\mathrm{wrong}}^H\vec{a},\\
 &=\frac{1-1/\sqrt{7}}{2},\\
 &\approx0.3110177635.
@@ -2119,5 +2128,213 @@ H_{\mathrm{wrong}}&=\vec{h}_{\mathrm{wrong}}^H\vec{a},\\
 </blockquote><div class="pn"><span><a href="15_target-extraction-diarization.html">← Previous Chapter</a></span><span><a href="17_appendix-guide.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e16-01","e16-01"],["e16-02","e16-02"],["e16-03","e16-03"],["e16-04","e16-04"],["e16-05","e16-05"],["e16-06","e16-06"],["e16-07","e16-07"],["e16-08","e16-08"],["e16-09","e16-09"],["e16-10","e16-10"],["e16-11","e16-11"],["e16-12","e16-12"],["e16-13","e16-13"],["e16-14","e16-14"],["e16-15","e16-15"],["eq-16-1","eq-16-1"],["eq-16-2","eq-16-2"],["eq-16-3","eq-16-3"],["eq-16-4","eq-16-4"],["eq-16-5","eq-16-5"],["eq-16-6","eq-16-6"],["eq-16-7","eq-16-7"],["eq-16-8","eq-16-8"],["sec-16-1","sec-16-1"],["sec-16-2","sec-16-2"],["sec-16-3","sec-16-3"],["sec-16-3-1","sec-16-3-1"],["sec-16-3-2","sec-16-3-2"],["sec-16-3-3","sec-16-3-3"],["sec-16-3-4","sec-16-3-4"],["sec-16-4","sec-16-4"],["sec-u-0fee3d139b","sec-u-1f33bf7dc5"],["sec-u-17c601a0fe","sec-u-fc346cf32d"],["sec-u-1a61d88b48","sec-u-261df26518"],["sec-u-1ee59e54ab","sec-u-3d79b5e440"],["sec-u-3202181de2","sec-u-76145f9ed0"],["sec-u-320761876c","sec-u-e77b562c1e"],["sec-u-404612cf08","sec-u-e6ba229b05"],["sec-u-41bb59e1c3","sec-u-b7c6ebe600"],["sec-u-51360a33cd","sec-u-96e1b618cb"],["sec-u-5ebff342ec","sec-u-338771a699"],["sec-u-765fc1d910","sec-u-9dd3091211"],["sec-u-77678bba99","sec-u-b15397190b"],["sec-u-8aca0914bd","sec-u-e2e1cb6329"],["sec-u-8c7fefbf12","sec-u-6f6ba9c2c8"],["sec-u-9feae89968","sec-u-7b35821392"],["sec-u-a6676aa782","sec-u-ee4c3e8f61"],["sec-u-ac6c1be44a","sec-u-91410707a4"],["sec-u-bb3c088d3d","sec-u-8fee69c59c"],["sec-u-c257fe894c","sec-u-6c0ad368cf"],["sec-u-e73e3064c3","sec-u-a2ed8e6072"],["sec-u-e96fc9c3c3","sec-u-0b918e5d39"],["sec-u-ee34ad8ef1","sec-u-41074552da"],["sec-u-f3eb33ebcb","sec-u-1a278edffc"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

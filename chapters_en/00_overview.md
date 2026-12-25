@@ -2,15 +2,13 @@
 
 🌐 [简体中文](../chapters/00_overview.md) ｜ **English**
 
-Welcome to this tutorial. This book guides you from the ground up—starting from how sound waves reach multiple microphones—through localization, beamforming, echo cancellation, dereverberation, speech separation, and source tracking, all the way to real-time hardware budgets for clocks, latency, and power. Whether you are a newcomer, an audio front-end engineer, or a researcher building reproducible baselines, you will find clear derivations, runnable pure-NumPy code, and listening comparisons here.
+When two microphones pick up the same sound, which one hears it first? The arrival-time difference helps you estimate its direction and align the two signals before adding them. The book starts with that experiment and builds toward overlapping speech, loudspeaker echo, room reverberation, and the clock, latency, and power constraints of real hardware.
 
-**Quick-Start Entry Points**:
+- **First-time reader.** Open the four-mic lab [online](https://nanless.github.io/microphone-array-tutorial/assets/readme/lab/array-lab.html?lang=en) or [from the local download](../assets/readme/lab/array-lab.html?lang=en). Change the listening direction and compare the short sound on the right. For a calculation you can run yourself, try the [two-mic Quick-Start](00a_quickstart.md). [Gate 1A](00_math-foundations.md#sec-0-1) introduces vectors, decibels, and variance before [Chapter 1](01_problem-definition.md).
+- **Looking up an algorithm.** Use the input and output table below, then go to [localization](04_doa-estimation.md), [beamforming](05_beamforming.md), [echo cancellation](06_aec.md), [dereverberation](07_wpe-dereverberation.md), [separation](08_speech-separation.md), or [tracking](09_source-tracking.md).
+- **Deployment and troubleshooting.** Start with the [signal chain and latency budget in Chapter 10](10_engineering-practice.md#sec-10-1). Use [Chapter 11](11_selection-guide.md) to set acceptance criteria or open the [Appendix B troubleshooting table](17_appendix-guide.md#sec-17-4).
 
-- **Systematic study from scratch**: Listen to the [everyday scenario and demos](#demo-listening) below, spend 15 minutes in the [Quick-Start (`00a`)](00a_quickstart.md) browser lab and two-mic starter script, review real vectors, decibels, and variance in [Chapter 0 Gate 1A (§0.1)](00_math-foundations.md#sec-0-1), and step straight into [Chapter 1](01_problem-definition.md).
-- **Direct lookup by algorithmic task**: Jump to [Chapter 4: Localization](04_doa-estimation.md), [Chapter 5: Beamforming](05_beamforming.md), [Chapter 6: Acoustic Echo Cancellation](06_aec.md), [Chapter 7: Dereverberation](07_wpe-dereverberation.md), [Chapter 8: Speech Separation](08_speech-separation.md), or [Chapter 9: Source Tracking](09_source-tracking.md).
-- **Hardware deployment & troubleshooting**: Go straight to [Chapter 10: Engineering Practice](10_engineering-practice.md), [Chapter 11: Selection Guide](11_selection-guide.md), and the [Appendix B Troubleshooting Table](17_appendix-guide.md#sec-17-4); every chapter header provides quick navigation links.
-
-**Math Prerequisites Reassurance**: This tutorial assumes only standard undergraduate calculus, real linear algebra, and elementary probability—no prior background in complex analysis, $z$-transforms, complex matrix calculus, or statistical filtering is required. All core prerequisites (**Gates 1A → 1B → 2**) flow linearly inside [Chapter 0](00_math-foundations.md) with zero forward jumps, while specialized **Gate 3** tools live in [Appendix C: Advanced Math Toolbox](18_appendix-advanced-math.md) for on-demand lookup.
+[Chapter 0](00_math-foundations.md) introduces core vectors, time–frequency analysis, and statistical matrix tools across Gates 1A, 1B, and 2. The main chapters assume basic calculus, real linear algebra, and elementary probability. Look up specialized tools such as 3D rotations and spherical harmonics in [Appendix C, Gate 3](18_appendix-advanced-math.md) when a topic calls for them.
 
 ---
 
@@ -47,7 +45,7 @@ When reading Figure 29, note the axis switch between panel `(a)` and panels `(b)
 
 ## 2. All 21 Documents at a Glance
 
-The tutorial comprises **21 documents** (Overview, Quick-Start, Chapters 0–15, and Appendices A–C), **360 runnable pure-NumPy exercises**, **283 companion audio clips**, **126 numbered figures** (plus 1 room-simulation figure in Appendix B), and **7 [Source Research Manuals](../codes/chapters/ch00/research_en/README.md)** (including the new [Numerical Verification Traps and Frontier Topics Manual](../codes/chapters/ch00/research_en/06_frontier_and_verification.md)). The table below summarizes all 21 documents and suggested study units:
+The tutorial comprises **21 documents** (Overview, Quick-Start, Chapters 0–15, and Appendices A–C), **360 runnable pure-NumPy exercises**, **283 companion audio clips**, **126 numbered figures** (plus 1 room-simulation figure in Appendix B), and **7 [source research pages](../codes/chapters/ch00/research_en/README.md)** (1 landing page and 6 thematic guides, including [Numerical Verification Traps and Frontier Topics](../codes/chapters/ch00/research_en/06_frontier_and_verification.md)). The table below summarizes all 21 documents and suggested study units:
 
 | No. | File | Figures | Difficulty | Suggested Study Units |
 |---|---|---|---|---|
@@ -81,7 +79,7 @@ Longer chapters (Chapters 0, 2, 6, and 10) are best studied across multiple sess
 
 ### [00a · Quick-Start: 15-Minute Hands-On Lab and Study Roadmap](00a_quickstart.md)
 
-Written for newcomers and engineers starting on audio front ends, this 15-minute warm-up gets you hearing and running arrays before opening heavy derivations. It pairs the zero-install 4-mic browser lab with a five-minute pure-NumPy setup, a short two-mic GCC-PHAT and delay-and-sum starter script, three tailored study tracks, and a one-page audio safety and command cheat sheet.
+Compare steering directions in the four-mic browser lab, then run the two-mic experiment with Python. It prints the estimated delay, bearing, and change in signal-to-noise ratio after alignment. Pick a reading route based on what you want to learn, and use the setup and troubleshooting notes if this is your first time installing the environment.
 
 ### [00 · Mathematical Foundations and Signal Analysis Preliminaries](00_math-foundations.md)
 
@@ -179,7 +177,7 @@ The curriculum follows a **Four-Gate Progressive Map**. After completing the [Qu
 1. Listen to Figure 29 and the homepage room demo, complete the 15-minute two-mic lab in [Quick-Start (`00a`)](00a_quickstart.md), and start along **Gate 1A ([§0.1](00_math-foundations.md#sec-0-1)) → Chapter 1**, working through [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02) to see how noise correlation and volume scaling affect SNR.
 2. Clear **Gate 1B ([§0.2](00_math-foundations.md#sec-0-2))** and read Chapter 2 alongside the geometry tables in Chapter 3; focus on Figures 2–10 for geometric intuition on your first pass before retracing every algebraic step.
 3. Clear **Gate 2 ([§0.3–§0.5](00_math-foundations.md#sec-0-3))** and read the core sections of Chapters 4–9: [§4.2–§4.3](04_doa-estimation.md#sec-4-2) with [E04-01](04_doa-estimation.md#e04-01) and [E04-07](04_doa-estimation.md#e04-07), [§5.1–§5.4](05_beamforming.md#sec-5-1) with [E05-04](05_beamforming.md#e05-04), Chapter 6's Core Main Track, and the opening two sections of Chapters 7–9.
-4. Read [§10.1](10_engineering-practice.md#sec-10-1), [§10.4](10_engineering-practice.md#sec-10-4), and Chapter 11, run the three quick-start commands in Section 8, and try the starter capstone exercises in [Appendix B §17.6](17_appendix-guide.md#sec-17-6).
+4. Read [§10.1](10_engineering-practice.md#sec-10-1), [§10.4](10_engineering-practice.md#sec-10-4), and Chapter 11, run the two checks in Section 8 after setup, and try the starter capstone exercises in [Appendix B §17.6](17_appendix-guide.md#sec-17-6).
 
 ### Route B: Engineering Track (Building a Verifiable Front-End Architecture)
 
@@ -191,7 +189,7 @@ The curriculum follows a **Four-Gate Progressive Map**. After completing the [Qu
 
 1. Build **Gate 2 (Chapter 0) and Gate 3 ([Appendix C](18_appendix-advanced-math.md))** depth around your focus area: geometry bounds and subspace/wideband DOA (Ch. 3–4), constrained optimization and online recursion (Ch. 5–7), or separation, tracking, diarization, and multimodal fusion (Ch. 8–9, 15).
 2. Before modifying neural architectures, lock down a numerically verified analytical DSP baseline and fix dataset splits, channel configs, and official scorers per [§10.5–§10.6](10_engineering-practice.md#sec-10-5) (e.g., [CHiME-8 Task 1](https://www.chimechallenge.org/challenges/chime8/task1/), [LibriCSS](https://github.com/chenzhuo1011/libri_css), and [STARSS23](https://zenodo.org/records/7880637)).
-3. Use [Appendix B §17.2–§17.3](17_appendix-guide.md#sec-17-2) for literature surveys and frontier topics, cross-checking upstream open-source implementations across all 7 [Source Research Manuals](../codes/chapters/ch00/research_en/README.md) (including the [Frontier Topics & Verification Manual](../codes/chapters/ch00/research_en/06_frontier_and_verification.md)).
+3. Use [Appendix B §17.2–§17.3](17_appendix-guide.md#sec-17-2) for literature surveys and frontier topics, cross-checking upstream open-source implementations across all 6 [source research guides](../codes/chapters/ch00/research_en/README.md) (including the [Frontier Topics & Verification Manual](../codes/chapters/ch00/research_en/06_frontier_and_verification.md)).
 
 ---
 
@@ -215,7 +213,7 @@ The book includes **126 script-generated numbered figures** (including 39 concep
 | Chapter 9 `09_source-tracking.md` | Figs. 21, 39, 56, 72, 104–105, 125 (7; cites Fig. 22) | Particle filter & PHD, moving-source stereo tracking, bearings-only observability, lifecycle & dual clocks; KF vs. PF (Fig. 104), multi-target association (Fig. 105), EKF/UKF & IMM mixing (Fig. 125) |
 | Chapter 10 `10_engineering-practice.md` | Figs. 22, 24, 35, 40, 57–58, 73, 106–107 (9) | Master cascade diagram (Fig. 22), parallel latency Gantt (Fig. 24), clock skew, block AGC, noise mismatch & dead-mic fallback; concept diagrams: lock-free DMA pipeline (Fig. 106), clock topology & fixed-point range (Fig. 107) |
 | Chapter 11 `11_selection-guide.md` | Figs. 41–42, 59, 74, 108 (5) | Pareto & Chebyshev frontiers, FIR order trade-off (Fig. 42), cross-scenario scoring (Fig. 59) & evidence checks (Fig. 74); concept diagram: architecture decision tree (Fig. 108) |
-| Chapter 12 `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110 (6) | PSF dirty maps, deconvolution checks, metrological calibration & full-CSM objective contours (Fig. 75); concept diagrams: acoustic camera pipeline (Fig. 109), DAMAS vs. CLEAN-SC (Fig. 110) |
+| Chapter 12 `12_acoustic-imaging.md` | Figs. 62–64, 75, 109–110 (6) | PSF dirty maps, deconvolution checks, metrological calibration & full-CSM objective contours (Fig. 75); concept diagrams: acoustic camera pipeline (Fig. 109), scan-domain NNLS and CLEAN-SC coherent stripping (Fig. 110) |
 | Chapter 13 `13_distributed-enhancement.md` | Figs. 65–67, 111–112 (5) | Node compression comparisons, distributed update trajectories, clock skew & packet loss; concept diagrams: WASN & DANSE topology (Fig. 111), three-clock timeline & fallback (Fig. 112) |
 | Chapter 14 `14_spatial-wearable-arrays.md` | Figs. 76–79, 113–114 (6) | FOA intensity & diffuseness, BSM-LS vs. MagLS, wind-robust own-voice fusion, hear-through comb notches; concept diagrams: wearable acoustic anatomy (Fig. 113), dual-path leakage model (Fig. 114) |
 | Chapter 15 `15_target-extraction-diarization.md` | Figs. 80–83, 115, 126 (6) | Conditioned modulation & silence protection, near-field distance bubbles, TS-VAD/GSS loop & AV alignment; multi-talker architecture comparison (Fig. 115), near-field curvature & distance-bubble geometry (Fig. 126) |
@@ -246,10 +244,9 @@ Keep these ten threads in mind to connect concepts across chapters into one cohe
 
 ## 8. Hands-On Reproduction
 
-Every chapter includes pure-NumPy educational code and checkable numerical baselines. Newcomers can start with the short two-mic script in [Quick-Start (`00a`)](00a_quickstart.md); from the repository root, three commands set up the environment, verify Chapter 0 math exercises, and run core spatial baselines (on Windows, replace `.venv/bin/python` with `.venv\Scripts\python`):
+First set up the virtual environment using the [Quick-Start instructions](00a_quickstart.md). On macOS or Linux, check `python3 --version` and use a newer installed interpreter to create the environment if the default is older than 3.12. On Windows, follow the PowerShell setup. Then run the two checks below from the repository root to verify the Chapter 0 exercises and Chapters 2–5 baselines. In Windows PowerShell, use `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python codes/chapters/ch00/cross_chapter/ch02_05_baselines.py
 ```
@@ -269,7 +266,7 @@ The table below summarizes all audio resources in the repository. Please lower p
 | Per-Chapter Specialized Synthetic Suites | 30 suites, 170 WAVs | Organized per chapter across binaural cues, sweeps, aliasing, derivative beams, APA, GSS, dead-mic fallback, and Special Topics I–IV |
 | [DEMAND Real Outdoor Recording](../codes/chapters/ch02/real_audio/MANIFEST.json) | 4 WAVs | 10-second 16-channel synchronized river excerpt from [DEMAND v1.0](https://zenodo.org/records/1227121) plus 1-mic, 2-mic, and 16-mic average comparisons |
 
-For upstream open-source implementations, pinned version lockfiles, and license boundaries, see the [Algorithm Coverage Matrix](../codes/chapters/ch00/COVERAGE_EN.md), [Third-Party Attributions](../codes/chapters/ch00/THIRD_PARTY_EN.md), and all 7 [Source Research Manuals](../codes/chapters/ch00/research_en/README.md) (including [Guide 06](../codes/chapters/ch00/research_en/06_frontier_and_verification.md) covering Chapter 0 numerical verification traps and Special Topics Ch. 12–15 upstream contracts).
+For upstream open-source implementations, pinned version lockfiles, and license boundaries, see the [Algorithm Coverage Matrix](../codes/chapters/ch00/COVERAGE_EN.md), [Third-Party Attributions](../codes/chapters/ch00/THIRD_PARTY_EN.md), and all 6 [source research guides](../codes/chapters/ch00/research_en/README.md) (including [Guide 06](../codes/chapters/ch00/research_en/06_frontier_and_verification.md) covering Chapter 0 numerical verification traps and Special Topics Ch. 12–15 upstream contracts).
 
 ---
 
@@ -289,7 +286,7 @@ Use [Chapter 0 §0.6.1](00_math-foundations.md#sec-0-6-1) to jump straight to th
 
 **How do I start running experiments right away?**
 
-Start with the short two-mic starter in [Quick-Start (`00a`)](00a_quickstart.md) or run the three quick-start commands in Section 8 to confirm your local environment, then work through the exercises at the end of any chapter of interest; full figure and room-simulation reproduction details live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
+Start with the short two-mic starter in [Quick-Start (`00a`)](00a_quickstart.md) or run the two checks in Section 8 after setup to confirm your local environment, then work through the exercises at the end of any chapter of interest; full figure and room-simulation reproduction details live in [Appendix B §17.7](17_appendix-guide.md#sec-17-7).
 
 **Can raw metrics from different experiments be compared directly?**
 
@@ -303,7 +300,7 @@ Not when array aperture, sensor count, room reverberation, input SNR, or metric 
 - [ ] Complete Chapter 0 Gate 1A ([§0.1](00_math-foundations.md#sec-0-1)) and Chapter 1, working through [E01-01](01_problem-definition.md#e01-01) and [E01-02](01_problem-definition.md#e01-02).
 - [ ] Clear Gate 1B ([§0.2](00_math-foundations.md#sec-0-2)) and read Chapters 2–3, practicing beampattern and spatial-aliasing readout on Figures 7 and 93.
 - [ ] Finish Gate 2 ([§0.3–§0.5](00_math-foundations.md#sec-0-3)) linearly and progress unit by unit through Chapters 4–9, verifying each small hand example before running the Python script.
-- [ ] Run the three quick-start commands in Section 8 and browse all 126 numbered figures in `figures_en/` via Section 6.
+- [ ] After setup, run the two checks in Section 8 and browse all 126 numbered figures in `figures_en/` via Section 6.
 - [ ] Finish Chapters 10–11 with the [Appendix B §17.4](17_appendix-guide.md#sec-17-4) troubleshooting table, and draft a latency and calibration budget sheet for your target device.
 - [ ] Explore Special Topics I–IV (Chapters 12–15) alongside [Appendix C](18_appendix-advanced-math.md) as needed, or tackle the cross-chapter capstones in [Appendix B §17.6](17_appendix-guide.md#sec-17-6).
 

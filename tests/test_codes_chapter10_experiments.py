@@ -371,6 +371,23 @@ class Chapter10ExperimentsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 p340_and_p808_evaluation(*inputs, [votes], gold_targets=targets)
 
+    def test_p340_attenuation_is_finite_at_extreme_rms_ratios(self):
+        # The second case would round the ratio down to one subnormal unit.
+        cases = (
+            (1e-308, 1e308, -12320.0),
+            (math.ldexp(1.25, -1000), math.ldexp(1.0, 74),
+             20.0 * (math.log10(1.25) - 1074 * math.log10(2.0))),
+        )
+        votes = [{"worker_id": "w", "trap": 1, "gold": (5, 1), "clips": [4]}]
+        for low, high, expected in cases:
+            with self.subTest(low=low, high=high):
+                result = p340_and_p808_evaluation(
+                    (low, high), {"candidate": (high, low)}, votes,
+                )
+                row = result["p340"]["candidate"]
+                self.assertAlmostEqual(row["sending_dt_attenuation_db"], expected, places=10)
+                self.assertAlmostEqual(row["receiving_dt_attenuation_db"], -expected, places=10)
+
     def test_p340_duplex_types_and_p808_exact_fraction_screening(self):
         ans = self.answers['E10-28']
         p340 = ans['p340']

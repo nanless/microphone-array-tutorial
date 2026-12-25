@@ -22,8 +22,8 @@ This chapter focuses on **waveform-level distributed collaborative enhancement**
 
 Figure 111 contrasts centralized backhaul against distributed compressed broadcasting:
 
-- **Panel (a) Centralized raw backhaul**: Every node forwards all $M_u$ raw channels to a Fusion Center (FC), so wireless bandwidth and transmit power scale linearly with $\sum_u M_u$ and hit airtime limits quickly.
-- **Panel (b) DANSE compressed broadcast**: Each node locally compresses its sensors into $Q$ streams $\vec z_u = \mathbf F_u^H\vec x_u$ ($Q \ll M_u$) and broadcasts them to peers, fusing local channels with peer streams for an $M_u / Q$ bandwidth reduction while converging to the exact centralized Multichannel Wiener Filter (MWF) optimum.
+- **Panel (a) Centralized raw backhaul.** Every node sends all $M_u$ raw channels to a fusion center (FC). With the same sample rate and bit depth across channels, the audio data rate scales with the total channel count $\sum_u M_u$.
+- **Panel (b) DANSE compressed broadcast.** Each node compresses its $M_u$ local channels into $Q$ streams $\vec z_u = \mathbf F_u^H\vec x_u$ and broadcasts them to its peers. It estimates its own target from its raw channels and the compressed streams it receives. At the same sample rate and bit depth as the raw streams, node $u$ sends $Q/M_u$ of its original audio payload rate. Actual airtime also depends on the broadcast scheme, protocol overhead, and retransmissions. Sequential DANSE can reach each node's centralized multichannel Wiener filter (MWF) solution under the conditions in [§13.10](#sec-13-10), including a shared low-dimensional target subspace.
 
 Distinct nodes typically recover the target acoustic image as heard at their own location—left and right binaural hearing-aid nodes, for example, must preserve their own head-related cues—so optimal outputs need not be identical across nodes. Modeling this cleanly requires tracking discarded dimensions, node-specific target references, and when clocks and broadcast filters change.
 
@@ -607,7 +607,7 @@ $$\begin{aligned}
 
 Hence $\operatorname{range}(\tilde{\mathbf P}_u) = \operatorname{range}(\mathbf P_u)$ is strictly unchanged: absorbing $\mathbf Q_u^{-H}$ into $\mathbf G_{v,u}^H$ preserves both effective global block $\tilde{\mathbf P}_u\tilde{\mathbf G}_{v,u} = \mathbf P_u\mathbf G_{v,u}$ and every peer's enhanced output identically.
 
-To align old $\mathbf F_u^i$ into the exact target coordinate frame of the new local solve $\mathcal F_u(\{\mathbf F_v^i\})$ before relaxation, $rS$-DANSE$^+$ first solves a $UQ$-dimensional auxiliary LMMSE problem purely in broadcast space:
+To align the old compressor $\mathbf F_u^i$ with the target coordinates of the new local solution $\mathcal F_u(\{\mathbf F_v^i\})$ before relaxed mixing, $rS$-DANSE$^+$ has node $u$ solve a $UQ$-dimensional auxiliary LMMSE problem using only broadcast streams. If $\mathbf R_{xx}\succ 0$ and every $\mathbf F_v^i$ has full column rank in this round, the broadcast covariance $\mathbf R_{zz,i}$ is invertible.
 
 $$\begin{aligned}
 \hat{\mathbf G}_u^{i+1}
@@ -615,6 +615,8 @@ $$\begin{aligned}
 \mathbb{E}\bigl[\|\vec d_u-\mathbf G^H\vec z^i\|_2^2\bigr]\\
 &=\mathbf R_{zz,i}^{-1}\mathbf R_{z d_u,i}.
 \end{aligned}$$
+
+The rank condition follows from the same argument as the local covariance condition in [§13.5](#sec-13-5). Here the auxiliary problem uses compressed inputs from every node, including its own. If one node uses the same nonzero weights in two compressor columns, the two broadcasts are identical and $\mathbf R_{zz,i}$ is singular even when the raw observation covariance is the identity. See [E13-07](#e13-07) for rank-deficiency checks.
 
 Node $u$ extracts the $Q \times Q$ self-block $\mathbf G_{uu}^{i+1}$ acting on its own old stream $\vec z_u^i$, aligns $\mathbf F_u^i$ via $\mathbf F_u^i\mathbf G_{uu}^{i+1}$, and blends with step size $\alpha_i$:
 
@@ -624,7 +626,7 @@ $$\begin{aligned}
 +\alpha_i\mathcal F_u(\{\mathbf F_v^i\}).
 \end{aligned}\tag{13-14}$$
 
-With basis alignment, $\mathbf R_{xx} \succ 0$, exact statistics, $Q = S$, and deterministic step sizes $\{\alpha_i\}$ satisfying:
+Theorem IV.1 of Bertrand and Moonen gives a convergence result for the simultaneous, basis-aligned $rS$-DANSE$^+$ update. It assumes $\mathbf R_{xx}\succ 0$, exact statistics, and $Q=S$. Each node's target is an invertible transform $\vec d_u = \mathbf B_u\vec s$ of the same $S$-dimensional latent source vector (see [§13.11](#sec-13-11)), and the deterministic step sizes satisfy the three conditions below. This chapter writes the updates using matrix inverses, so applying the result also requires that the auxiliary and local solves stay defined at every iteration.
 
 $$\begin{gathered}
 \alpha_i\in(0,1],\\
@@ -632,17 +634,31 @@ $$\begin{gathered}
 \sum_{i=0}^{\infty}\alpha_i=\infty,
 \end{gathered}\tag{13-15}$$
 
-both simultaneous and asynchronous updates are guaranteed to converge globally. Each condition in Eq. (13-15) plays a clear role: $\alpha_i \to 0$ damps late-stage coupling perturbations, while $\sum_{i=0}^\infty \alpha_i = \infty$ provides infinite cumulative travel distance so iterates never stall short of the optimum (deterministic exact-statistics iteration needs no $\sum_i \alpha_i^2 < \infty$ condition).
+The step sizes shrink so that late simultaneous updates perturb one another less. Their sum diverges, so the sequence has no fixed total step budget. The deterministic result uses the above conditions without a square-summability requirement. The simplified update without the extra basis-alignment solve has simulation evidence in the original paper (§IV-C).
 
 A minimal counterexample on §13.7's white-noise model ($Q = 1, d_1 = s$) shows why alignment matters: suppose Node 1 holds sign-flipped broadcast $\vec f_1^i = -[2, 1]^\top / 13$ ($\mathbf Q_1 = -1$), Node 2 holds $\vec f_2^i = [4, -1]^\top / 13$, and Node 1's new solve is $\mathcal F_1 = +[2, 1]^\top / 13$. Naive Eq. (13-13) at $\alpha_i = 0.5$ averages $\frac{1}{2}(-[2, 1]^\top/13) + \frac{1}{2}([2, 1]^\top/13) = \vec 0$, collapsing the broadcast to zero.
 
-Under $rS$-DANSE$^+$, solving $\mathbf R_{zz,i}\hat{\mathbf G}_1^{i+1} = \vec r_{zd_1,i}$ yields $\hat{\mathbf G}_1^{i+1} = [-1, 1]^\top$, so self-block $G_{11}^{i+1} = -1$ restores $\vec f_1^i G_{11}^{i+1} = +[2, 1]^\top / 13$ and Eq. (13-14) preserves $+[2, 1]^\top / 13$ with zero cancellation. Convergence guarantees fail if $\{\alpha_i\}$ violates Eq. (13-15) (e.g., constant $0.5$ or geometric $2^{-i-1}$; [E13-15](#e13-15)) or if $\mathbf G_{uu}^{i+1}$ turns singular when an old broadcast loses alignment with the target.
+Under $rS$-DANSE$^+$, solving $\mathbf R_{zz,i}\hat{\mathbf G}_1^{i+1} = \vec r_{zd_1,i}$ yields $\hat{\mathbf G}_1^{i+1} = [-1, 1]^\top$, so self-block $G_{11}^{i+1} = -1$ restores $\vec f_1^i G_{11}^{i+1} = +[2, 1]^\top / 13$ and Eq. (13-14) preserves $+[2, 1]^\top / 13$ with zero cancellation.
+
+The constant step $0.5$ and the geometric step $2^{-i-1}$ violate the vanishing-step and cumulative-step conditions in Eq. (13-15), respectively (see [E13-15](#e13-15)). Even with valid step sizes, check the broadcast rank after each update.
+
+Let two nodes observe $(x_{11},x_{12})$ and $x_2$, respectively, with zero-mean, mutually uncorrelated, unit-variance observations. Both estimate $s=x_{11}+\eta$, where $\eta$ is independent zero-mean, unit-variance noise. The initial broadcasts are $x_{11}$ and $x_2$, so $\mathbf R_{zz,0}=\mathbf I_2$. Node 2's alignment coefficient and new local weight are both zero, while node 1 keeps broadcasting $x_{11}$. Thus $\mathbf R_{zz,1}=\operatorname{diag}(1,0)$ and the next auxiliary inverse does not exist.
+
+If an alignment sub-block is singular, check the rank of the broadcast after blending with the new local solution. See [E13-07](#e13-07) for dropping a zero broadcast and falling back safely.
 
 To match the original papers' symbols, their $J, K, Q$ correspond to our $U, Q, S$, so their $K = Q$ is our $Q = S$.
 
 #### Asynchronous Parameter Updates Still Require Synchronous Sample Clocks
 
-"Asynchronous DANSE" in the literature refers strictly to **asynchronous filter-parameter update times**: nodes may wake up and update weights at irregular instants without a central token, provided each node updates infinitely often (Part II §IV-D fn. 8).
+The $rA$-DANSE$^+$ algorithm allows nodes to update their filter parameters at different instants. [Theorem IV.2 in the original paper](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf) uses the same covariance and global step-size conditions. Eq. (33) requires infinitely many updates at each node, and footnote 8 requires the audio samples to remain synchronized. The following example shows a gap in the convergence claim when Eq. (35) uses global step sizes and the updates can be arbitrarily sparse.
+
+Let node 1 observe $x_{11},x_{12}$ and node 2 observe $x_2$. The three observations are zero-mean and uncorrelated with unit variance. Both nodes estimate $s=x_{11}+x_2+\eta$, where $\eta$ is independent, zero-mean, unit-variance noise. Each node broadcasts one stream. Node 2 updates every iteration and always broadcasts $x_2$. Node 1 starts with weights $[1,1]^\top$ and updates only at $i=2^m$ for $m=0,1,\ldots$. The global step size $\alpha_i=1/(i+1)$ satisfies Eq. (13-15), but node 1's actual steps sum to a finite value because $1/(2^m+1)<2^{-m}$.
+
+Node 1's new solution assigns $[1,0]^\top$ to its local observations. If the old broadcast weights have slope $r>0$, alignment projects $[1,0]^\top$ onto the old direction, giving local weights $[1,r]^\top/(1+r^2)$. Blending by Eq. (13-14) gives the slope $r(1-\alpha_i)/(1+\alpha_i r^2)$.
+
+The slopes decrease from $1$, so each update retains at least $(1-\alpha_i)/(1+\alpha_i)$ times the previous slope. At the selected updates, this factor is $1/(1+2^{1-m})$. Since $1+x\le e^x$ and $\sum_{m=0}^{\infty}2^{1-m}=4$, the product of these factors is at least $e^{-4}>0$. Node 1's broadcast therefore retains a component along $x_{12}$. The recurrence gives a limiting slope of about $0.13283$ and node 2's mean-square error $1+r^2/(1+r^2)$ is about $1.01734$, compared with a centralized minimum of $1$.
+
+Indexing a harmonic schedule by each node's own update count removes this finite total step-size obstruction. A schedule with node-local step sizes is a separate iteration rule, whose convergence conditions require a separate check.
 
 Do not confuse asynchronous parameter updates with unsynchronized ADC sample clocks. Under crystal SRO, cross-node phase at bin $k$ rotates continuously, breaking the stationary covariance model Eq. (13-2) itself.
 
@@ -1041,7 +1057,7 @@ Figure 67 summarizes SRO compensation and $5$-packet ($800$-sample) dropout reco
 
 When hardware lock is absent, consumer wireless networks must **estimate $\varepsilon$ blindly** from asynchronous audio. Let initial offset be $\tau_0$ and constant offset be $\varepsilon = (f_{s,2} - f_{s,1}) / f_{s,1}$ ($f_s = f_{s,1}$, so $\varepsilon > 0$ means Node 2 samples faster).
 
-For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$ and Node 2 captures $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$ ($|\varepsilon| \ll 1$). In the STFT domain at hop $H$, frame $\ell$ satisfies $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.
+For pure tone $s(t) = e^{\mathrm{j}2\pi f_k t}$, Node 1 captures $x_1[n] = e^{\mathrm{j}2\pi f_k n / f_s}$ and Node 2 captures $x_2[n] = s\!\left(\frac{n}{f_s(1 + \varepsilon)} - \tau_0\right) \approx e^{\mathrm{j}2\pi f_k[(1 - \varepsilon)n / f_s - \tau_0]}$ ($|\varepsilon| \ll 1$). In the STFT domain at hop $H$, after coarse alignment and with negligible phase change from within-frame drift, frame $\ell$ approximately satisfies $X_2[k, \ell] \approx X_1[k, \ell]\exp\!\big(-\mathrm{j}2\pi f_k(\tau_0 + \varepsilon\ell H / f_s)\big)$.
 
 Under the book's cross-PSD convention $\hat\Gamma_{12}[k, \ell] = \hat{\mathbb{E}}\big[X_1[k, \ell]\,X_2^*[k, \ell]\big]$ (consistent with Eq. (13-2)), phase advances by $+2\pi f_k \varepsilon H / f_s$ per frame. Forming the $L$-frame conjugate product $P_k[\ell] = \hat\Gamma_{12}[k, \ell + L]\,\hat\Gamma_{12}^*[k, \ell]$ cancels static acoustic phase and $\tau_0$, isolating a linear phase ramp in $f_k$:
 
@@ -1057,7 +1073,7 @@ P_k[\ell]
 
 Implementing Eq. (13-23) requires two checks. First, **conjugation sign**: under $\hat\Gamma_{12} = \hat{\mathbb{E}}[X_1 X_2^*]$, $\varepsilon > 0$ gives positive slope (at $f_s = 16\,\mathrm{kHz}, \varepsilon = +100\,\mathrm{ppm}, f_k = 2\,\mathrm{kHz}, H = 128, L = 10$, $\arg P_k \approx +0.1005\,\mathrm{rad}$); reversing conjugation without negating $\hat\varepsilon$ doubles drift when fed to an SRC.
 
-Second, **phase-unwrapping limit**: keeping $L$-frame rotation inside $(-\pi, \pi)$ up to $f_{\max}$ (typically $f_s / 2$) requires $|\varepsilon| L H f_{\max} / f_s < 1/2$ (e.g., $L H < 10^4$ samples for $|\varepsilon| = 100\,\mathrm{ppm}$ and $f_{\max} = f_s / 2$).
+Second, **no-wrap condition for individual bin phases**: keeping $L$-frame rotation inside $(-\pi, \pi)$ up to $f_{\max}$ (typically $f_s / 2$) requires $|\varepsilon| L H f_{\max} / f_s < 1/2$ (e.g., $L H < 10^4$ samples for $|\varepsilon| = 100\,\mathrm{ppm}$ and $f_{\max} = f_s / 2$). Coherent peak search can tolerate wrapping in individual bins, as [E13-21](#e13-21) shows.
 
 Major blind SRO families and meeting benchmarks built around Eq. (13-23) compare as follows:
 
@@ -1114,7 +1130,7 @@ Systems requiring cross-node localization or DASF-LCMV nulls also perform **node
 | **BLE LE Audio** (LC3 / ISO / Auracast) | $\approx 16$–$320\,\mathrm{kbit/s}$ lossy LC3 frames; supports Broadcast Isochronous Streams (BIS) | $10$–$30\,\mathrm{ms}$ fixed isochronous intervals, low jitter | Isochronous sync anchors ($\sim$few to tens of $\mu\mathrm{s}$); cross-chip residual SRO often persists | Frame-level drops; suited to ultra-low-power wearable single-stream broadcasts, but lossy coding alters linear spectral phase so coherent post-decode fusion needs care |
 | **Wi-Fi** (IEEE 802.11 CSMA/CA) | Tens to hundreds of $\mathrm{Mbit/s}$; carries uncompressed PCM16 / float streams | Channel contention induces $5$–$100\,\mathrm{ms}$ heavy random jitter and retransmission bursts | Relies on application-layer RTCP or TSF hardware timestamps; typically needs software SRO tracking | Bursty contiguous packet drops (tens of ms sample gaps); suited to high-bandwidth conference-table multi-device arrays with hard-deadline fallback policies |
 | **UWB** (IEEE 802.15.4z) | Several to tens of $\mathrm{Mbit/s}$ (short-range impulse radio) | Sub-millisecond short frames, low jitter | Nanosecond-grade hardware timestamps and centimeter-grade Two-Way Ranging (TWR) | Combines accurate node self-ranging with tight clock anchoring; ideal auxiliary link for multi-node geometric calibration and synchronization |
-| **Wired Ethernet AES67 / PTPv2** | Gigabit-LAN uncompressed $48\,\mathrm{kHz}$ PCM24 multichannel streams | Deterministic sub-ms to few-ms switched forwarding latency | Hardware PTPv2 grandmaster phase lock ($< 1\,\mu\mathrm{s}$, zero long-term SRO) | Negligible packet loss; industrial benchmark transport foundation for ceiling conference arrays, broadcast studios, and fixed distributed installations |
+| **Wired Ethernet AES67 / PTPv2** | A $48\,\mathrm{kHz}$ PCM24 channel uses $1.152\,\mathrm{Mbit/s}$ of audio payload before protocol overhead | Forwarding and receiver buffering depend on the switches and network load | PTPv2 supplies the time reference. Test the actual ADC sampling-clock lock and residual time offset | Measure late packets and drops against the playout deadline |
 
 <a id="clock-recovery-recordings"></a>
 
@@ -1134,7 +1150,7 @@ $$\hat{\varepsilon}=\operatorname{median}_{i<j}\frac{d_j-d_i}{n_j-n_i},
 
 Intercept $\hat b$ absorbs startup and propagation offsets, and linear interpolation samples the remote buffer at $m(n) = n + \hat b + \hat{\varepsilon}n$. Missing blocks, weak peaks, or residuals above $2$ samples drop the old fit and mute the remote branch until $4$ valid blocks arrive within $\pm 500\,\mathrm{ppm}$ (plus a $130$-sample read buffer).
 
-Marking blocks $12$–$14$ missing forces re-estimation across blocks $15$–$18$, releasing the first aligned output after block $19$ plus buffer ($2.568\,\mathrm{s}$ after the gap). Tracking reduces center-lag residual RMS sharply across both synthetic benchmarks and the $200\,\mathrm{ms}$-room single-speaker LibriWASN excerpt:
+Marking blocks $12$–$14$ missing forces re-estimation across blocks $15$–$18$. The first aligned output follows block $19$ plus the read buffer, $2.568\,\mathrm{s}$ after the gap. The table compares fixed-delay and block-updated residuals for synthetic data and a single-speaker LibriWASN200 excerpt spanning $25$ blocks of $8192$ samples. The room reverberation time was $T_{60}\approx200\,\mathrm{ms}$ ([dataset paper, §2](https://ris.uni-paderborn.de/download/48270/48483/SchTgbHaeb2023Final.pdf#page=1)).
 
 | Input and reference clock | Median applied rate estimate (ppm) | Fixed-delay center residual RMS (samples) | Updated-delay center residual RMS (samples) |
 |---|---:|---:|---:|
@@ -1422,7 +1438,11 @@ By contrast, switching from $\vec y = [x_1, x_2]^\top$ to $\vec y' = [x_1, x_3]^
 <a id="e13-19"></a>
 #### E13-19: AES67/PTPv2 Sub-Microsecond Sync Budget Versus Software SRO-DANSE
 
-**Problem.** On a $f_s = 48\,\mathrm{kHz}$ two-node system at $f = 2.4\,\mathrm{kHz}$: (1) under wired AES67 / IEEE 1588 PTPv2 ($|\tau_u| \le \tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s}$), compute $T_s$, worst-case opposing phase $\phi_{\max}$, power loss of $\hat s = \frac{1}{2}(1 + e^{-\mathrm{j}\phi_{\max}})s$, and static phase MSE; (2) under wireless $\varepsilon = 100\,\mathrm{ppm}$ SRO, compute slip rate, $1$-sample slip period, phase rate, first $180^\circ$ null time $t_{\mathrm{null}}$, and per-hop steps at $N = 1024, H = 512$.
+**Problem.** Consider a two-node system with $f_s = 48\,\mathrm{kHz}$ at an analysis frequency of $f = 2.4\,\mathrm{kHz}$.
+
+(1) In the wired AES67 / IEEE 1588 PTPv2 system, assume the ADC sample clocks at both nodes are locked to the same master clock ($\varepsilon = 0$). Each node has a fixed offset bounded by $|\tau_u| \le \tau_{\mathrm{PTP}} = 1\,\mu\mathrm{s}$. Compute the sampling period $T_s$, the worst-case opposing phase offset $\phi_{\max}$, and the power loss and normalized complex waveform error power of the equal-weight sum $\hat s = \frac{1}{2}(1 + e^{-\mathrm{j}\phi_{\max}})s$ relative to node 1.
+
+(2) The wireless nodes have free-running clocks with relative SRO $\varepsilon = 100\,\mathrm{ppm}$. Assume equal target amplitudes and phases at the start. Compute the slip rate, $1$-sample slip period, phase rate, first $180^\circ$ null time $t_{\mathrm{null}}$ of the equal-weight sum, and per-hop steps at $N = 1024, H = 512$.
 
 **Solution.** Two-step budget calculation:
 
@@ -1437,7 +1457,7 @@ $$\begin{aligned}
 |H-1|^2&=\sin^2(\phi_{\max}/2)\approx 2.2738\times 10^{-4}.
 \end{aligned}\tag{13-29}$$
 
-Power attenuation $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$ ($< 0.001\,\mathrm{dB}$) and static phase MSE ($-36.43\,\mathrm{dB}$) remain permanently bounded because $\varepsilon = 0$.
+Power attenuation is $-10\log_{10}|H|^2 \approx 0.000988\,\mathrm{dB}$. The normalized complex waveform error power relative to node 1 is $|H-1|^2$, or $10\log_{10}|H-1|^2\approx -36.43\,\mathrm{dB}$. Both values are constant under the assumed equal clock rates and fixed offsets.
 
 **Step 2: Free-running $100\,\mathrm{ppm}$ drift.** At $\varepsilon = 10^{-4}$, slip rate is $f_s\varepsilon = 4.8\,\text{samples/s}$ ($1$ sample every $t_{\mathrm{slip}} = 5/24\,\mathrm{s} \approx 0.208\,\mathrm{s}$), rotating $2.4\,\mathrm{kHz}$ phase at $86.4^\circ/\mathrm{s}$. Under WOLA ($N = 1024, H = 512$):
 
@@ -1449,7 +1469,7 @@ t_{\mathrm{null}}&=\frac{1}{2f\varepsilon}
 &=0.9216^\circ.
 \end{aligned}\tag{13-30}$$
 
-Uncompensated $100\,\mathrm{ppm}$ nulls $2.4\,\mathrm{kHz}$ in $2.08\,\mathrm{s}$, whereas software SRO-DANSE applies $0.9216^\circ$/hop phase rotation plus an integer slip every $\approx 19.53$ frames (verify via `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19`).
+Uncompensated $100\,\mathrm{ppm}$ nulls $2.4\,\mathrm{kHz}$ in $2.08\,\mathrm{s}$. With the integer-slip and fractional compensation scheme in §13.15, the uncompensated phase advances by $0.9216^\circ$ per hop. The read pointer slips by one sample every $19.53$ frames on average, and the per-bin phase compensates the remaining fractional offset (verify via `.venv/bin/python -m codes.chapters.ch13.chapter13_exercises --exercise E13-19`).
 
 <a id="e13-20"></a>
 #### E13-20: Unified DASF Subspaces: When Distributed MWF, MVDR, GEVD, and LCMV Align Versus Diverge
@@ -1498,7 +1518,7 @@ This synthetic exercise isolates the drift phase slope and known activity gating
 
 **Solution.** Verify in three steps:
 
-**Step 1: Closed-form drift, phase slope, and unambiguous range.** Over $B = 200$ frames ($B H = 51200$ samples $= 3.2\,\mathrm{s}$):
+**Step 1: Closed-form drift, phase slope, and search range.** Over $B = 200$ frames ($B H = 51200$ samples $= 3.2\,\mathrm{s}$):
 
 $$\begin{aligned}
 \Delta n_{\mathrm{true}} &= \varepsilon B H = 10^{-4}\times 200\times 256 = 5.12\ \text{samples},\\
@@ -1509,11 +1529,17 @@ Endpoint phases $\phi(16) = 0.32\pi \approx 1.005\,\mathrm{rad}$ and $\phi(128) 
 
 $$\widehat{\Delta n} = \arg\max_{\tau}\operatorname{Re}\!\left\{\sum_{k=16}^{128} P[k]\,e^{-\mathrm{j}\frac{2\pi k}{N}\tau}\right\}, \qquad \hat\varepsilon = \frac{\widehat{\Delta n}}{B H}.$$
 
-Coarse scan plus golden-section search stays unambiguous up to $|\Delta n| < N/2 = 256$ samples without phase unwrapping, and $|\varepsilon| N = 0.0512 \ll 1$ satisfies §13.15's WOLA bound.
+The integer frequency bins make the objective repeat every $N=512$ samples. With adjacent bins and the ideal phase ramp above, $[-256,256)$ selects one period. The code scans $[-15,15]$ samples and refines the peak with golden-section search. The useful range also depends on within-window coherence and which bins retain signal.
+
+For a window of $L_w$ equally weighted coherent frames, averaging retains the fraction $|A_k|$ of the cross-spectrum magnitude, where $A_k=L_w^{-1}\sum_{j=0}^{L_w-1}e^{\mathrm{j}2\pi k\varepsilon Hj/N}$. The first nonzero-drift cancellation occurs at $L_w H|\varepsilon|=N/k$. At $4\ \mathrm{kHz}$, the first null occurs at $|\Delta n|=8$ samples between the two windows ($156.25\ \mathrm{ppm}$). Other bins can still contribute. At $100\ \mathrm{ppm}$ the bin retains about $45\%$ of its magnitude in each window.
+
+Check drift within a single STFT frame separately. At $100\ \mathrm{ppm}$, $|\varepsilon|N=0.0512$ samples, which can be checked against the phase-error budget in §13.15. At $256$ samples of drift between windows, it reaches $2.56$ samples per frame and invalidates the WOLA approximation that holds the shift fixed within each frame.
 
 **Step 2: Symmetric vs. asymmetric silence and centroid bias.** Under symmetric $60\%$ speech + $40\%$ quiet silence (first $60$ frames active in both segments), jointly active gated two-window estimation recovers $+100.062\,\mathrm{ppm}$ ($20$-trial RMSE $0.265\,\mathrm{ppm}$); flipping conjugation to $\hat{\mathbb{E}}[X_1^* X_2]$ negates the estimate to $-100.062\,\mathrm{ppm}$.
 
-When silence breaks symmetry—Segment 1 active on frames $0$–$59$ (centroid $29.5$) and Segment 2 on $240$–$299$ (centroid $269.5$)—true speech separation stretches to $240$ frames instead of $B = 200$. Jointly active gated estimation pairs the $20$ frames exactly $B = 200$ apart to stay at $+99.905\,\mathrm{ppm}$ ($20$-trial RMSE $0.129\,\mathrm{ppm}$), whereas ungated averaging divides $240$ frames of drift by $200$ for $+20\%$ bias ($+120.077\,\mathrm{ppm}$, RMSE $19.955\,\mathrm{ppm}$).
+When silence breaks symmetry—Segment 1 active on frames $0$–$59$ (centroid $29.5$) and Segment 2 on $240$–$299$ (centroid $269.5$)—true speech separation stretches to $240$ frames instead of $B = 200$. Jointly active gated estimation pairs the $20$ frames exactly $B = 200$ apart to stay at $+99.905\,\mathrm{ppm}$ ($20$-trial RMSE $0.129\,\mathrm{ppm}$), whereas ungated averaging divides the drift over $240$ frames by the nominal $B=200$, producing about $+20\%$ bias in this case ($+120.077\,\mathrm{ppm}$, RMSE $19.955\,\mathrm{ppm}$).
+
+When gating each window independently, compute the weighted active-frame centroids on the reference sampling timeline and use their separation to convert drift to SRO. For contiguous, equally weighted active frames, the phase in this model follows the centroid below the averaging kernel's first null. With asymmetric weights, the centroid is an approximation when the phase changes little across the window.
 
 **Step 3: Cross-PSD SNR collapse under uncorrelated local bursts.** High-variance local noise during pauses swamps ungated averaging and collapses mean Magnitude-Squared Coherence (MSC) across all four regimes:
 
@@ -1532,7 +1558,7 @@ Under both burst regimes, ungated cross-PSD SNR plunges by $\approx 26\,\mathrm{
 
 The following references and technical specifications underpin this chapter's distributed compressed-subspace theory, topology-independent extensions, sampling-rate-offset compensation, and streaming implementation boundaries:
 
-- Bertrand, A. & Moonen, M., *Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010; [Technical Report 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)) and *Part II: Simultaneous and Asynchronous Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010; [Technical Report 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)): establish sequential DANSE, basis-aligned relaxed simultaneous/asynchronous $rS$-DANSE$^+$, and exact second-order convergence theorems in fully connected networks.
+- Bertrand, A. & Moonen, M., *Distributed Adaptive Node-Specific Signal Estimation in Fully Connected Sensor Networks — Part I: Sequential Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5277–5291, 2010; [Technical Report 09-65](https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf)) and *Part II: Simultaneous and Asynchronous Node Updating* (*IEEE Transactions on Signal Processing* 58(10), 5292–5306, 2010; [Technical Report 09-178](https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf)). Part I derives sequential updates. Part II presents simultaneous $rS$-DANSE$^+$ and asynchronous $rA$-DANSE$^+$ with basis alignment. [§13.10](#sec-13-10) explains the per-iteration solvability required for the former and gives a sparse-update counterexample for the latter with global step sizes.
 - Bertrand, A. et al., IWAENC 2010 ([author PDF](https://homes.esat.kuleuven.be/~abertran/reports/IWAENC10.pdf)): §§II-C and III detail online WOLA framing ($\sqrt{\text{Hann}}$ overlap), exponential covariance updates, and frequency-domain SDW-MWF implementation details.
 - Szurley, J., Bertrand, A., & Moonen, M., *Topology-Independent Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, *IEEE Transactions on Signal and Information Processing over Networks* 3(1), 130–144, 2017 ([Technical Report 15-87](https://homes.esat.kuleuven.be/~abertran/reports/15-87.pdf)): introduces TI-DANSE via tree-based in-network summation and transmitter inverse-transform coordinate normalization $\mathbf P_u = \mathbf F_u\mathbf G_u^{-1}$ with convergence proofs.
 - Serizel, R., Moonen, M., Van Dijk, B., & Wouters, J. (2014) and Hassani, A., Bertrand, A., & Moonen, M., *GEVD-Based Low-Rank Approximation for Distributed Adaptive Node-Specific Signal Estimation in Wireless Sensor Networks*, 2016 ([author manuscript](https://ftp.esat.kuleuven.be/SISTA/abertran/reports/GEVD_DS_TSP2016.pdf)): derive noise-whitened GEVD low-rank target covariance reconstruction and sequential GEVD-DANSE convergence analysis.

@@ -279,14 +279,23 @@ def dwacd_sro_gating_control(seed: int = 13021, trials: int = 20):
             'phase_at_k_min_rad': float(omega[0] * delta_n_true),
             'phase_at_k_max_rad': float(omega[-1] * delta_n_true),
             'wraps_past_pi_at_k_max': bool(omega[-1] * delta_n_true > math.pi),
+            'ideal_phase_ramp_half_period_samples': float(n_fft / 2.0),
+            # The older name is retained as an alias for the ideal half-period.
             'unambiguous_wacd_drift_limit_samples': float(n_fft / 2.0),
+            'searched_drift_interval_samples': [-tau_max, tau_max],
+            'full_window_first_null_at_k_max_drift_samples': float(n_fft * lag_b / (k_max * seg_len)),
             'intra_frame_drift_samples': float(eps_true * n_fft),
         },
         'symmetric_60pct_speech_40pct_quiet_silence': _run_case(mask_60_head, mask_60_head, 1.0, seed),
         'asymmetric_60pct_speech_40pct_quiet_silence': _run_case(mask_60_head, mask_60_tail, 1.0, seed + 1),
         'symmetric_60pct_speech_40pct_local_noise_bursts': _run_case(mask_60_head, mask_60_head, 2500.0, seed + 2),
         'sparse_20pct_speech_80pct_local_noise_bursts': _run_case(mask_20_head, mask_20_head, 1000.0, seed + 3),
-        'scope': 'synthetic complex-STFT two-window cross-spectrum slope control under known SRO; no original coherence normalization or recursive state; not a measured room recording or full streaming DWACD tracker',
+        'scope': (
+            'Synthetic complex-STFT two-window cross-spectrum slope control under known SRO, '
+            'without DWACD coherence normalization or recursive state. '
+            'unambiguous_wacd_drift_limit_samples is the legacy name for the ideal phase-ramp '
+            'half-period, separate from the searched interval and the first full-window null at k_max.'
+        ),
     }
 
 

@@ -342,6 +342,9 @@ def icc_comb_and_howling_metrics(
     arrival. Their difference is the excess arrival delay. The assumed ear
     pressure ratio 0<g<1 is independent of acoustic loop stability. The 6 dB
     loop-margin budget is not P.1150 Annex D's residual-echo/background test.
+    The howling_max_gain_* keys give a gain bound. Use strict inequality
+    when howling_gain_bound_inclusive is false, including at zero requested
+    margin where the bound itself reaches unity loop gain.
     """
     t_dsp_f = finite_real_scalar(dsp_delay_ms, "dsp_delay_ms")
     t_spk_f = finite_real_scalar(spk_to_ear_delay_ms, "spk_to_ear_delay_ms")
@@ -388,7 +391,8 @@ def icc_comb_and_howling_metrics(
     notches_frac = [half_spacing_frac * odd for odd in range(min_odd, max_odd + 1, 2)]
     p1150_pass = delta_rx_ms_frac < _exact_decimal_fraction(limit_ms, "p1150_limit_ms")
     ripple_db = 20.0 * math.log10((1.0 + g) / (1.0 - g))
-    max_safe_gain_db = -beta_db - gm_min_db
+    unity_loop_gain_db = -beta_db
+    gain_bound_db = unity_loop_gain_db - gm_min_db
 
     return {
         "dsp_delay_ms": float(t_dsp_f),
@@ -406,8 +410,9 @@ def icc_comb_and_howling_metrics(
         "peak_power_gain": (1.0 + g) ** 2,
         "notch_power_gain": (1.0 - g) ** 2,
         "peak_to_notch_ripple_db": ripple_db,
-        "howling_max_gain_db": max_safe_gain_db,
-        "howling_max_gain_linear": 10.0 ** (max_safe_gain_db / 20.0),
+        "howling_max_gain_db": gain_bound_db,
+        "howling_max_gain_linear": 10.0 ** (gain_bound_db / 20.0),
+        "howling_gain_bound_inclusive": gain_bound_db < unity_loop_gain_db,
     }
 
 

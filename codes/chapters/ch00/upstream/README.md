@@ -94,7 +94,7 @@ Vo RFS 追踪源码归档单独取得和核验：
 目录`source labview files/`的43个VI、`LICENSE`与`ReadMe.txt`已按选集取得，
 没有取得预编译EXE、论文PDF或LabVIEW运行时。VI是LabVIEW保存的图形源码；
 此处取得文件没有证明已查看框图或执行模型。具体假设与运行依赖见
-[第二章环境参数研究](../research/01_spatial_and_tracking.md#12-声速参数必须与实际实现一致)。
+[第二章环境参数研究](../research/01_spatial_and_tracking.md#speed-of-sound)。
 
 ```bash
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --project speed-of-sound-in-air
@@ -107,7 +107,7 @@ Vo RFS 追踪源码归档单独取得和核验：
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --project locata-eval
 ```
 
-这两个固定提交分别取得15和16个许可明确文本，只用于原源码研究；排除未经授权的助手、录音和MAT数据。ODC-BY文件头与munkres BSD两条款分别保留，完整清单见[SOURCES.lock.json](../SOURCES.lock.json)。选集缺少原入口所需依赖，不提供可运行完整评分器的承诺；静态差异见[空间研究§61.4](../research/01_spatial_and_tracking.md#tracking-model-lifecycle-sphere)。
+这两个固定提交分别取得15和16个许可明确文本，只用于原源码研究；排除未经授权的助手、录音和MAT数据。ODC-BY文件头与munkres BSD两条款分别保留，完整清单见[SOURCES.lock.json](../SOURCES.lock.json)。选集缺少原入口所需依赖，不提供可运行完整评分器的承诺；静态差异见[空间与追踪手册的 LOCATA 源码核验](../research/01_spatial_and_tracking.md#63-工程追踪器生命周期与-locata-静态核验)。
 
 
 ## 专题Ⅰ论文作者的DAMAS/CMF原代码
@@ -116,7 +116,7 @@ Vo RFS 追踪源码归档单独取得和核验：
 .venv/bin/python -B codes/chapters/ch00/upstream/fetch_upstreams.py --project damas-author
 ```
 
-固定作者提交`61987952e2237e6b088a169ee891dd96576f2565`的21个GPLv3文本已取得，共74510字节。完整许可和源通知保留在独立忽略工作树；三份MAT数据、预编译MEX不在选集。已登记的限定实验未运行MATLAB/MEX或作者论文大实验。原矩阵产品、CSM与扫描NNLS目标以及Python原边界见[源码复现研究§13](../research/04_source_reproduction.md#imaging-author-source)。
+固定作者提交`61987952e2237e6b088a169ee891dd96576f2565`的21个GPLv3文本已取得，共74510字节。完整许可和源通知保留在独立忽略工作树；三份MAT数据、预编译MEX不在选集。已登记的限定实验未运行MATLAB/MEX或作者论文大实验。原矩阵产品、CSM与扫描NNLS目标以及Python原边界见[源码复现手册的 DAMAS 核验](../research/04_source_reproduction.md#imaging-author-source)。
 
 ## 第5章 openMHA 双耳固定波束选集
 

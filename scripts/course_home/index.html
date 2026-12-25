@@ -10,15 +10,16 @@
       <a href="#main-content">全书导读</a>
       <a href="../dist/microphone-array-tutorial.pdf">合订本 PDF</a>
       <a href="https://github.com/nanless/microphone-array-tutorial">GitHub</a>
-      <a class="course-lang" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
+      <a class="course-lang" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a>
     </nav>
   </header>
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
       <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 复算</p>
-      <h1 id="course-title">麦克风阵列<br><span>信号处理</span></h1>
-      <p class="course-deck">单支麦克风把目标人声、旁人干扰、墙面混响和扬声器回声叠在同一条波形里；多支同步麦克风则打开了<strong>空间维度</strong>。零基础读者可先用 <strong>15 分钟入门前哨</strong>（<code>00a_quickstart.md</code>）与互动实验室建立物理直觉，再顺着<strong>四级渐进数学阶梯（关卡 1A→1B→2，高阶关卡 3 归档附录 C）</strong>推演六大核心算法与四类前沿阵列，直通量产验收。</p>
+      <h1 id="course-title" tabindex="-1">麦克风阵列<br><span>信号处理</span></h1>
+      <p class="course-online-note">快速上手、章节和四麦实验链接需联网。要离线阅读正文和试听，请下载并解压<a tabindex="0" href="https://github.com/nanless/microphone-array-tutorial/releases/latest">网页 ZIP</a>，再打开 <code>site/index.html</code>。</p>
+      <p class="course-deck">同一阵列里，几支麦克风收到同一个声音的时刻略有不同。本教程从这点时差出发，解释怎样判断声音方向、让目标说话人更清楚。先在浏览器试听四麦演示，再跟着 <strong>15 分钟入门前哨</strong>运行两麦示例。后续章节介绍六类处理任务，以及设备选型和验收方法。</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟快速上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">第 0 章 · 四级数学阶梯</a>
@@ -28,20 +29,22 @@
       <div class="course-stats" aria-label="全书规模概览">
         <div><strong>16 章 + 附录 A/B/C</strong><span>15 分钟入门前哨 + 零跳步推导</span></div>
         <div><strong>360 道练习</strong><span>手算锚点 + 纯 NumPy 复算</span></div>
-        <div><strong>283 段音频</strong><span>实录与受控合成对照</span></div>
+        <div><strong>283 段音频</strong><span>正文配套的实录与合成对照</span></div>
         <div><strong>126 张编号图</strong><span>含 39 张难题可视化证明（图 88～126）</span></div>
       </div>
-      <p class="course-note">16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图 · 129 个开源项目对照（另附 15 分钟入门前哨）</p>
+      <p class="course-note">16 章正文 · 3 篇附录 · 360 道可运行练习 · 126 张编号图 · 129 项上游 Git 来源索引（另附 15 分钟入门前哨）</p>
     </div>
 
     <figure class="course-demo" data-source="mvdr">
       <div class="course-demo-heading">
-        <span>空间信号处理三步核心机制</span>
-        <span>波达时差 Δτ → 空频复加权 → 同相保真与零陷抑制</span>
+        <span>阵列怎样选方向</span>
+        <span>到达时差 → 各路加权 → 方向响应</span>
       </div>
+      <p class="course-plot-caption">图中的时差和方向图用于说明原理。图超出边框时，可横向滚动查看波前、时延对齐和方向响应。</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="阵列选向示意图">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
-        <title id="course-plot-title">四麦克风阵列的空间定位、时延对齐与 MVDR 波束零陷原理图</title>
-        <desc id="course-plot-desc">左上方展示目标说话人 A（负 35 度）与干扰源 B（正 30 度）的球面波依次到达 M1 至 M4 四支麦克风；左下方对比四路错位接收波形与时延补偿加权后的输出波形；右侧极坐标方向图展示主瓣无失真对准 A 并在 B 方向刻出深空间零陷。</desc>
+        <title id="course-plot-title">四麦克风阵列的时延对齐与波束方向响应示意图</title>
+        <desc id="course-plot-desc">图中先看 A、B 的波前依次到达四支麦克风，再看补时差后的合成波形。右侧比较三种选向方式的示意响应。</desc>
         <defs>
           <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -56,7 +59,7 @@
           <text x="228" y="34.5" fill="#8A8275">──▶</text>
           <text x="266" y="34.5" fill="#237263">02 · 时延对齐与空频复加权 wᴴ(f)X(f)</text>
           <text x="524" y="34.5" fill="#8A8275">──▶</text>
-          <text x="562" y="34.5" fill="#B84A2E">03 · 主瓣 0 dB 保真 + 干扰零陷</text>
+          <text x="562" y="34.5" fill="#B84A2E">03 · 波束方向响应</text>
         </g>
 
         <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
@@ -104,13 +107,13 @@
         <g class="course-emitter-a" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
           <circle cx="104" cy="108" r="16.5" fill="#1F5A92" stroke="#FAF8F3" stroke-width="2.5"/>
           <text x="104" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">A</text>
-          <text x="30" y="144" font-size="12" font-weight="700" fill="#1F5A92">目标语音 −35°</text>
+          <text x="30" y="144" font-size="12" font-weight="700" fill="#1F5A92">声源 A（−35°）</text>
           <text x="30" y="160" font-size="11" fill="#635E56">先到 M1 → 后到 M4</text>
         </g>
         <g class="course-emitter-b" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
           <circle cx="402" cy="108" r="16.5" fill="#B84A2E" stroke="#FAF8F3" stroke-width="2.5"/>
           <text x="402" y="113.5" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">B</text>
-          <text x="394" y="144" font-size="12" font-weight="700" fill="#B84A2E">旁向干扰 +30°</text>
+          <text x="394" y="144" font-size="12" font-weight="700" fill="#B84A2E">声源 B（+30°）</text>
           <text x="394" y="160" font-size="11" fill="#635E56">先到 M4 → 后到 M1</text>
         </g>
 
@@ -150,16 +153,20 @@
         <g class="course-out-a" fill="none">
           <path d="M302 345h26l9-28 12 56 12-52 10 24h115" stroke="#237263" stroke-width="2.6" stroke-linejoin="round"/>
           <path class="course-out-b-residual" d="M412 345h16l4-3 5 6 5-6 4 3h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path class="course-out-b-leak" display="none" d="M412 345h16l4-9 5 17 5-17 4 9h38" stroke="#B84A2E" stroke-width="1.5" stroke-dasharray="3 2"/>
         </g>
         <g class="course-out-b" fill="none">
           <path d="M302 345h96l8-24 10 48 10-48 8 24h52" stroke="#B84A2E" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M302 345h26l9-9 12 18 12-17 10 8h20" stroke="#1F5A92" stroke-width="1.5" stroke-dasharray="3 2"/>
         </g>
-        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 同相保真 (0 dB) · B 相消压低</text>
-        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">改对准 +30°：B 同相叠加增强</text>
+        <text class="course-out-caption-mvdr" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 方向压低</text>
+        <text class="course-out-caption-left" display="none" x="292" y="415" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">A 保持 0 dB · B 仍有残余</text>
+        <text class="course-out-caption-right" x="292" y="415" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">B 保持 0 dB · A 仍有残余</text>
 
         <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
         <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">空间波束方向图 |B(θ)| (dB)</text>
-        <text x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
+        <text class="course-weights-mvdr" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_MVDR = R⁻¹a(θ₀) / [aᴴ(θ₀)R⁻¹a(θ₀)]</text>
+        <text class="course-weights-dsb" display="none" x="540" y="95" fill="#6B655B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8">w_DSB = a(θ₀) / 4</text>
 
         <g fill="none" stroke="#DAD4C8" stroke-width="1.15">
           <path d="M546 288a138 138 0 0 1 276 0"/>
@@ -195,24 +202,25 @@
           <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
           <text x="554" y="350" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和（DSB）：四路等权补齐 A 时差</text>
           <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">白噪声增益最高（WNG = 4 = 6.02 dB）</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">局限：主瓣较宽，+30° 旁瓣仍有残余干扰漏入</text>
+          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 +30° 的 B 仍有响应</text>
         </g>
         <g class="course-polar-markers-right">
           <circle cx="753" cy="168" r="5.5" fill="#B84A2E" stroke="#FFFFFF" stroke-width="2"/>
           <rect x="540" y="328" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-          <text x="554" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 改向扫描 +30°：到达顺序反转为 M4→M1</text>
+          <text x="554" y="350" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.8" font-weight="700">● 延迟求和对准 B（+30°）</text>
           <text x="554" y="372" fill="#2B2E33" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.6">给最早收到的 M4 补等 6 格，B 同相对齐</text>
-          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">此时 −35° 的声源 A 反而错位抵消</text>
+          <text x="554" y="394" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11">对 −35° 的衰减随频率变化</text>
         </g>
       </svg>
+      </div>
       <figcaption>
         <div class="course-switch" role="group" aria-label="切换阵列工作模式观察时差与波束变化" hidden>
-          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR 对准 A + 零陷抑 B</button>
+          <button type="button" data-course-source="mvdr" aria-pressed="true">MVDR · 声源 A (−35°)</button>
           <button type="button" data-course-source="left" aria-pressed="false">延迟求和 · 声源 A (−35°)</button>
-          <button type="button" data-course-source="right" aria-pressed="false">切换方向 · 声源 B (+30°)</button>
+          <button type="button" data-course-source="right" aria-pressed="false">延迟求和 · 声源 B (+30°)</button>
           <button type="button" data-course-replay aria-label="重播声波传播动画">重播脉冲</button>
         </div>
-        <p class="course-arrival" aria-live="polite">当前模式：MVDR 锁住 −35° 目标 A（0 dB 无失真），同时在 +30° 干扰 B 方向刻出空间零陷。</p>
+        <p class="course-arrival" aria-live="polite">当前示例：MVDR 保持 −35° 目标 A 的幅度和相位，并把 +30° 干扰 B 方向的响应压低。</p>
       </figcaption>
     </figure>
   </section>
@@ -237,19 +245,19 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · 第 6 章</span><strong>需同步播放参考</strong></div>
         <h3>声学回声消除（AEC · 双轨导览）</h3>
-        <p>消除设备自身喇叭播出后绕回麦克风的强回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
+        <p>利用与录音同步的播放链路参考，估计并减弱扬声器传回麦克风的回声。支持“核心主干 / [★★ 进阶选读]”双轨阅读，打通 NLMS、分区块频域 PBFDAF、APA、FDKF、双讲冻结与喇叭非线性上限。</p>
         <a href="06_aec.html">进入第 6 章 →</a>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>04 · 第 7 章</span><strong>跨帧延迟线性预测</strong></div>
         <h3>加权预测误差去混响（WPE）</h3>
-        <p>在无干净参考的盲观测下，跳过保护间隔 Δ 以保留直达声与早期反射，仅用更早的多通道历史帧预测并减除晚期混响拖尾，防止损伤周期性元音。</p>
+        <p>用更早的多通道历史帧预测并减去晚期混响。保护间隔 Δ 让预测器绕开紧邻的帧，有助于保留直达声和早期反射。间隔过短时，元音等有周期的成分也可能被削弱。</p>
         <a href="07_wpe-dereverberation.html">进入第 7 章 →</a>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>05 · 第 8 章</span><strong>输出多路分离音轨</strong></div>
         <h3>多通道语音分离</h3>
-        <p>拆解多人同时重叠讲话。打通频域独立向量分析（IVA / ILRMA）、会议活动导引源分离（GSS）、置换不变深度网络（PIT）与流式跨块极性拼接（CSS）。</p>
+        <p>把重叠语音分到多路输出。比较独立向量分析（IVA）、独立低秩矩阵分析（ILRMA）与活动导引分离（GSS），再看置换不变训练（PIT）怎样匹配参考语音，以及连续语音分离（CSS）怎样对齐并拼接相邻片段。</p>
         <a href="08_speech-separation.html">进入第 8 章 →</a>
       </article>
       <article class="course-task-card">
@@ -272,6 +280,7 @@
     <p class="course-kicker">真实房间录音 × 浏览器实时实验</p>
     <h2 id="course-cases-title">先看真实阵列怎样找方向，再亲手拨动波束试听</h2>
     <p class="course-section-intro">同一个混响房间里，A、B 两个扬声器播放不同语音。用公开基准库 LOCATA 的 15 路 DICIT 阵列实录，比较两段单讲录音的扫描峰值，再听波束对准 A 时的效果。</p>
+    <p class="course-case-scroll-hint">实录图中，同一段录音分别用于定位与试听对照。窄屏可横向滚动查看图中标签。</p>
     <div class="course-case-grid">
       <article class="course-case">
         <p class="course-case-tag">第 4 章实录验证 · 声源定位</p>
@@ -282,6 +291,7 @@
             <button type="button" data-course-scan="a" aria-pressed="true">找说话人 A</button>
             <button type="button" data-course-scan="b" aria-pressed="false">找说话人 B</button>
           </div>
+          <div class="course-case-scroll" tabindex="0" role="region" aria-label="声源方向与空间谱">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-doa-title course-doa-desc">
             <title id="course-doa-title">在同一房间定位两个扬声器</title>
             <desc id="course-doa-desc">房间俯视图。A 在阵列右前方，B 更靠正前方。圆点是光学实测位置，蓝箭头按所选的录音时段改变方向。</desc>
@@ -327,6 +337,7 @@
             <text class="case-quiet-label" x="238" y="113">0°</text>
             <text class="case-quiet-label" x="428" y="113">90°</text>
           </svg>
+          </div>
           <figcaption>圆点是光学动捕实测位置，箭头是算法从录音估计的方向。两段曲线各自归一化，对比峰值方位。
             <strong class="course-scan-result" role="status">A · 估计 35°，实测 34.4°</strong>
           </figcaption>
@@ -339,6 +350,7 @@
         <h3>对准 A 后，仅隔 16° 的 B 怎样被压低？</h3>
         <p>延迟求和先补齐 A 的传播时差再等权平均 15 路录音。增强版用 B 单讲时段的 41 帧录音估计固定的 MVDR 权重。另一条波束在模型中阻塞 A，逐帧估计 B 方向的功率。后滤波使用前后相邻帧平滑功率，整段离线处理。</p>
         <figure class="course-case-diagram">
+          <div class="course-case-scroll" tabindex="0" role="region" aria-label="波束指向与时序">
           <svg viewBox="0 0 500 294" role="img" aria-labelledby="course-beam-title course-beam-desc">
             <title id="course-beam-title">朝 A 拾音，削弱相邻的 B</title>
             <desc id="course-beam-desc">与定位图相同的俯视位置。蓝色实线从阵列指向目标 A，橙色虚线连接旁边的 B。两种波束形成都对准 A。对齐相加后，B 仍错开。增强版本在 MVDR 后用另一路监测 B，再调低 B 较强的部分。</desc>
@@ -366,6 +378,7 @@
             <g class="case-side-dot"><circle cx="418" cy="50" r="6"/><circle cx="363" cy="71" r="6"/><circle cx="322" cy="92" r="6"/></g>
             <text class="case-quiet-label" x="47" y="117">每条横线是一支麦，时间向右</text>
           </svg>
+          </div>
           <figcaption>箭头指向 A。下方用第 1、7、14 路示意对齐相加时的补偿结果。<strong>增强版在 MVDR 后继续压低 B 较强的部分。</strong></figcaption>
         </figure>
         <p>按动捕实测的扬声器坐标计算各路传播时差，再用 3.48–3.94 秒的 B 单讲估计干扰统计。下方用另外的留出时段试听 B 压下多少、A 听起来有何变化。</p>
@@ -375,7 +388,8 @@
 
     <section class="course-case-audio" aria-labelledby="course-real-audio-title">
       <h3 id="course-real-audio-title">同步试听同一段 15 麦真实房间录音</h3>
-      <p>三路音频共享同一时间轴与导出增益。先点“跳到 B”对比 4.08–4.68 秒干扰压制幅度，再点“跳到 A”核查 2.65–3.10 秒目标语音保真度，最后听 4.90–5.70 秒双人重叠段。</p>
+      <p class="course-online-note">单文件版内置上方的选向示意图和切换功能。下方的房间实录与电平图需要联网。</p>
+      <p>先调低音量。点任一跳转按钮，三台播放器会暂停并定位到同一时刻。再依次按各路的播放按钮，对比 A 的清晰度（2.65–3.10 秒）、B 还剩多少（4.08–4.68 秒），或两人同时说话的效果（4.90–5.70 秒）。三路音频使用同一时间轴和导出增益。</p>
       <div class="course-audio-jumps" role="group" aria-label="把三个播放器跳到同一时刻" hidden>
         <button type="button" data-course-seek="2.65">跳到目标 A (2.65s)</button>
         <button type="button" data-course-seek="4.08">跳到干扰 B (4.08s)</button>
@@ -403,8 +417,8 @@
     <aside class="course-lab-banner" aria-labelledby="course-lab-title">
       <div>
         <p class="course-kicker">零安装浏览器实验 · 中英双语</p>
-        <h3 id="course-lab-title">亲手做第一个实验：为什么对准左边后，换成 250 Hz 低音又压不住了？</h3>
-        <p>无需配置环境、无需麦克风权限。在浏览器中实时切换“单麦 M1 / 对准左边 A / 对准右边 B”，勾选 250 Hz 低频干扰开关，直观看到同一组采样延迟为何对高频可压到 <b>&lt;0.01%</b>，对长波长低音却残留 <b>82.1%</b> 功率。</p>
+        <h3 id="course-lab-title">保持对准左边，换成 250 Hz 后会听到什么？</h3>
+        <p>在四麦模拟实验里选“对准左边 A”，点播放，再把右边 B 换成 250 Hz 低音重新听。相对单麦，B 的 3 kHz 和 5 kHz 敲击音保留 <b>&lt;0.01%</b> 的能量，250 Hz 低音则保留 <b>82.1%</b>。</p>
       </div>
       <a class="course-cta" href="../assets/readme/lab/array-lab.html">打开 4 麦互动实验室 <span aria-hidden="true">→</span></a>
     </aside>
@@ -413,7 +427,13 @@
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
     <p class="course-kicker">分阶段课程地图</p>
     <h2 id="course-path-title">按你的背景选择切入路线</h2>
-    <p class="course-section-intro">零基础读者可先花 15 分钟体验入门前哨（<code>00a_quickstart.md</code>）与互动实验室，再按“零基础渐进 / 算法研发 / 硬件落地”三条路线切入；全书 126 张编号图含 39 张概念与难题可视化证明图（图 88～126），每章均配纯 NumPy 代码与手算锚点。</p>
+    <nav aria-label="按背景选读">
+      <ul class="course-routes">
+        <li><strong>第一次接触阵列</strong><p>先<a href="00a_quickstart.html">在浏览器试听并运行两麦示例</a>，再读<a href="00_math-foundations.html#sec-0-1">数学关卡 1A</a>和<a href="01_problem-definition.html">第 1 章</a>，弄清到达时差怎样提供方向线索。</p></li>
+        <li><strong>研究或实现算法</strong><p>先核对<a href="02_basics-signal-model.html">第 2 章的信号约定</a>，再从<a href="04_doa-estimation.html">第 4 章定位</a>或<a href="05_beamforming.html">第 5 章波束形成</a>进入。需要推导工具时查<a href="18_appendix-advanced-math.html">附录 C</a>。</p></li>
+        <li><strong>把算法装进设备</strong><p>用<a href="10_engineering-practice.html">第 10 章</a>梳理参考信号、时钟与延迟，再按<a href="11_selection-guide.html">第 11 章</a>写验收规格。现场排查可直接查<a href="17_appendix-guide.html#sec-17-4">附录 B</a>。</p></li>
+      </ul>
+    </nav>
     <ol class="course-stops">
       <li>
         <span>阶段一 · 入门前哨 + 第 0～3 章</span>

@@ -17,7 +17,7 @@ To keep the entry ramp gentle, the chapter progresses sequentially through three
 | **Gate 2 (★★ Core Algorithm Engine)** | [§0.3](#sec-0-3)–[§0.5](#sec-0-5) (§0.3.1–§0.5.4) | Orthogonal projection, Cholesky pre-whitening, SVD & regularization, Woodbury, Toeplitz/circulant, GEV, Wirtinger, MVDR/LCMV/Frost, GN–LM, complex Gaussians, CRLB, Wiener/Kalman, 3D $\operatorname{sinc}$ | [Chapters 4–10](04_doa-estimation.md) main track & [Chapter 11](11_selection-guide.md) |
 | **Gate 3 (★★★ Advanced On-Demand)** | [Appendix C](18_appendix-advanced-math.md) ([§18.1](18_appendix-advanced-math.md#sec-18-1)–[§18.6](18_appendix-advanced-math.md#sec-18-6)) | Four-frame 3D bridge & $\mathrm{SO}(3)$/quaternions, $z$-domain/polyphase, low-rank truncation/Schur/tensors, matrix calculus/convex/MM, EM/non-Gaussian/PF/Hungarian/gating, Bessel & spherical harmonics | [Chapters 12–15](12_acoustic-imaging.md) special topics & advanced subsections (**skip on first pass**) |
 
-> **Scope and Reproducibility Note**: This chapter presents five pen-and-paper **Worked Anchors** (`Worked Anchor 0-1`–`0-5`) and 9 core figures. Figures 84–87 visualize exercise results to cross-check the anchors, Figures 88, 116, 118, 120, and 123 illustrate geometric and optimization mechanisms, and the remaining 5 advanced figures appear in [Appendix C](18_appendix-advanced-math.md). Section §0.6.3 retains all sixteen pure-NumPy exercises (`E00-01`–`E00-16`), verifiable via `codes/chapters/ch00/core/chapter00_math.py` and `.venv/bin/python codes/chapters/ch00/chapter00_exercises.py --list`.
+> **Scope and Reproducibility Note**: This chapter presents five pen-and-paper **Worked Anchors** (`Worked Anchor 0-1`–`0-5`) and 9 core figures. Figures 84–87 visualize exercise results to cross-check the anchors, Figures 88, 116, 118, 120, and 123 illustrate geometric and optimization mechanisms, and the remaining 5 advanced figures appear in [Appendix C](18_appendix-advanced-math.md). The [English exercise index in §0.6.3](#sec-0-6-3) links to all sixteen pure-NumPy exercises (`E00-01`–`E00-16`) and shows how to check your results. The shared numerical code lives in `codes/chapters/ch00/core/chapter00_math.py`.
 
 ---
 
@@ -291,9 +291,10 @@ Converting via Eq. (0-2) in §0.1.2 gives $20\log_{10}(0.9932) \approx -0.06\ \m
     For a second direction $(\theta_2, \phi_{\mathrm{el},2}) = (0^\circ, 30^\circ)$, Eq. (0-5) gives $\cos\gamma = \sin^2 30^\circ + \cos^2 30^\circ\cos 60^\circ = \frac{1}{4} + \frac{3}{4}\cdot\frac{1}{2} = \frac{5}{8} = 0.625$, so $\gamma = \arccos(0.625) \approx 51.32^\circ$.
 
 - **(2) Near-field Fresnel path-difference check**: Set $c = 343\ \mathrm{m/s}$, $f = 1715\ \mathrm{Hz}$ ($\lambda = 0.20\ \mathrm{m}$), and aperture $D = 0.40\ \mathrm{m}$, giving $r_{\mathrm{F}} = 2(0.40)^2 / 0.20 = 1.60\ \mathrm{m}$. For a broadside near-field source at $r = 1.00\ \mathrm{m} < r_{\mathrm{F}}$, $\theta = 0^\circ$ arriving at edge sensor $x_m = +0.20\ \mathrm{m}$:
-  - Exact distance (Eq. (0-6)): $r_m = \sqrt{1.00^2 + 0.20^2} = \sqrt{1.04} \approx 1.019804\ \mathrm{m}$, so $\Delta r_{\mathrm{exact}} = +19.804\ \mathrm{mm}$.
-  - First-order plane-wave approximation: $\Delta r_1 = -0.20\sin 0^\circ = 0\ \mathrm{mm}$, an error of $19.804\ \mathrm{mm}$ (phase error $360^\circ\times 19.804/200 \approx 35.65^\circ$, exceeding the $22.5^\circ$ tolerance).
-  - Second-order Fresnel approximation (Eq. (0-7)): $\Delta r_2 = 0 + \frac{0.20^2\times 1^2}{2\times 1.00} = +20.000\ \mathrm{mm}$, cutting residual path error to $0.196\ \mathrm{mm}$ (phase error $0.35^\circ$, over $100\times$ more accurate).
+
+    - Exact distance (Eq. (0-6)): $r_m = \sqrt{1.00^2 + 0.20^2} = \sqrt{1.04} \approx 1.019804\ \mathrm{m}$, so $\Delta r_{\mathrm{exact}} = +19.804\ \mathrm{mm}$.
+    - First-order plane-wave approximation: $\Delta r_1 = -0.20\sin 0^\circ = 0\ \mathrm{mm}$, an error of $19.804\ \mathrm{mm}$ (phase error $360^\circ\times 19.804/200 \approx 35.65^\circ$, exceeding the $22.5^\circ$ tolerance).
+    - Second-order Fresnel approximation (Eq. (0-7)): $\Delta r_2 = 0 + \frac{0.20^2\times 1^2}{2\times 1.00} = +20.000\ \mathrm{mm}$, cutting residual path error to $0.196\ \mathrm{mm}$ (phase error $0.35^\circ$, over $100\times$ more accurate).
 
 This example shows that in the near field, a first-order plane-wave model misses vital wavefront curvature (the physical cue exploited by Chapter 15's distance bubble), whereas the second-order Fresnel expansion keeps phase error below $1^\circ$ even at $r \approx 0.6\,r_{\mathrm{F}}$. When the source sits very close to the array so $\lvert x_m\rvert/r \to 1$, higher-order Taylor terms matter and one should compute the exact square root in Eq. (0-6).
 
@@ -565,9 +566,11 @@ X[k, \ell] &= \sum_{r=0}^{N-1} x[\ell H + r]\,w_a[r]\,e^{-\mathrm{j}\frac{2\pi}{
 
 > **Unified Book-Wide STFT Axis Convention**: Chapters 2, 5, and 8 and Appendix A place **frequency-bin index $k$ first and time-frame index $\ell$ second**, written $X_m[k, \ell]$, matching the default `F × T` 2D spectrogram layout in Python / SciPy / Librosa. Only Chapter 7 (WPE dereverberation) locally uses frame-first $X(n, f)$ to follow Nakatani and `nara_wpe` conventions; check axis order at software boundaries.
 
-**What is spectral leakage?** Truncating a continuous sinusoid to $N$ samples multiplies it in time by a sharp-edged **rectangular window**, which convolves its ideal spectral line with the window's Dirichlet kernel from Eq. (0-9). For large $N$, the mainlobe peaks at $N$ while the first sidelobe sits near $u \approx 3\pi/N$ with height $N/(3\pi/2) = 2N/(3\pi)$, giving ratio $20\log_{10}\!\bigl(\frac{2}{3\pi}\bigr) \approx -13.46\ \mathrm{dB}$ (the exact peak sits slightly before $3\pi/2$, at about **$-13.3\ \mathrm{dB}$**), so strong narrowband tones spill into neighboring bins.
+**What is spectral leakage?** Truncating a sinusoid to $N$ samples multiplies it by a **rectangular window** in time. In frequency, this convolves its ideal spectral line with the Dirichlet kernel in Eq. (0-9), spreading energy from a strong narrowband tone into neighboring bins.
 
-To suppress sidelobes, engineers typically apply a smooth **periodic (DFT-even) Hann window** (denominator $N$, not $N-1$):
+The rectangular window has a mainlobe peak of $N$. Set $v=Nu/2$. For large $N$, the normalized magnitude is approximately $|\sin v/v|$. The first sidelobe falls between $v=\pi$ and $v=2\pi$. Setting the numerator of the derivative of $\sin v/v$ to zero gives $v\cos v-\sin v=0$, with a peak at $v\approx4.4934$, slightly before $3\pi/2$. The peak is about $-13.26\ \mathrm{dB}$ relative to the mainlobe ([Harris, 1978, Fig. 13](https://doi.org/10.1109/PROC.1978.10837)).
+
+To suppress sidelobes, engineers often use a **periodic (DFT-even) Hann window**. The denominator below is $N$, and the stored samples run from $r=0$ to $r=N-1$. The first sample is zero and the next zero occurs at $r=N$, the start of the next period. The last stored sample is generally positive.
 
 $$\begin{aligned}
 w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
@@ -610,11 +613,13 @@ $$\begin{aligned}
 &\qquad + \left(\frac{3}{4}-\frac{1}{4}\cos\frac{4\pi r}{N}\right) = 1.5.
 \end{aligned}\tag{0-16}$$
 
+With periodic Hann windows at both analysis and synthesis and $50\%$ overlap, the two window products sum to a value in $[0.5,1]$. The unnormalized amplitude varies by at most $6.02\ \mathrm{dB}$. The discrete samples reach $0.5$ at $r=N/4$, which requires $N$ to be divisible by $4$.
+
 Equation (0-16) maps onto three standard practices: pure OLA with Hann analysis and rectangular synthesis ($50\%$ overlap, $g \equiv 1$); symmetric **square-root Hann** WOLA $w_a = w_s = \sqrt{w_{\mathrm{Hann}}}$ at $50\%$ overlap (keeping $w_a w_s = w_{\mathrm{Hann}}$ and $g \equiv 1$ while smoothing frame-edge discontinuities after spectral modification); or, when using full Hann on both ends, either dividing pointwise by nonzero $g[n]$ (the NOLA condition) or raising overlap to $75\%$ ($H = N/4$) and dividing by the constant $1.5$ (verified in `E00-05`).
 
 ![Figure 84 Complex phasor rotation, delay-induced linear phase slope, zero-padded linear convolution, and COLA overlap-add reconstruction](../figures_en/fig84_complex_phasor_fourier.png)
 
-Figure 84 visualizes `E00-03`–`E00-05` as an independent second parameter set cross-checking the core time–frequency results of §0.2.2–§0.2.4:
+Figure 84 shows the results of `E00-03`–`E00-05` alongside the worked examples. On a narrow screen, [open the full-size figure](../figures_en/fig84_complex_phasor_fourier.png). Read the panels in order for phasors, delay-induced phase, convolution, and windowed synthesis.
 
 - **Panel (a) Complex phasor addition**: At $f = 1\ \mathrm{kHz}$, direct phasor $Z_1 = 1$ (solid blue) and quarter-cycle delayed phasor $Z_2 = -\mathrm{j}$ at $\Delta\tau = 250\ \mu\mathrm{s}$ (dashed orange) add tip-to-tail into $Z = 1 - \mathrm{j}$ (solid red) of modulus $\sqrt{2} \approx 1.414$ and phase $-45^\circ$.
 - **Panel (b) Pure-delay linear phase slope ($f_s = 16\ \mathrm{kHz}$)**: Delays of $1, 2, 4$ samples ($62.5, 125, 250\ \mu\mathrm{s}$) trace three straight negative-slope lines through the origin; blue markers show the three `E00-03` test bins.
@@ -1033,8 +1038,9 @@ $$\begin{aligned}
 Thus **every circulant matrix shares the exact same Fourier eigenvectors, and its eigenvalues are the $N$-point DFT of its first column $\vec c$**. Frequency-domain block adaptive filtering (FDAF, Chapter 6) relies on this property to replace matrix convolution with $O(N\log N)$ FFT scalar products.
 
 3. **Vandermonde matrices (ULA manifold and multi-source identifiability)**: Under our §0.2.2 positive-phase convention, the steering matrix of an $M$-mic ULA for $K$ far-field sources has entries $A_{mk} = z_k^{m-1}$ ($m = 1, \ldots, M$, $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$)—a complex Vandermonde matrix. To evaluate the square $M = K$ determinant $D_K(z_1, \ldots, z_K)$:
-   - View $D_K$ as a degree-$(K-1)$ polynomial in $z_K$. Whenever $z_K = z_i$ ($i < K$), two columns match and the determinant vanishes, so $D_K$ contains every linear factor $\prod_{i=1}^{K-1}(z_K - z_i)$.
-   - Expanding along column $K$ shows the leading coefficient of $z_K^{K-1}$ is the $(K-1)\times(K-1)$ minor $D_{K-1}(z_1, \ldots, z_{K-1})$, so $D_K = D_{K-1}\prod_{i=1}^{K-1}(z_K - z_i)$. Inducting from $D_2 = z_2 - z_1$ produces the product formula:
+
+    - View $D_K$ as a degree-$(K-1)$ polynomial in $z_K$. Whenever $z_K = z_i$ ($i < K$), two columns match and the determinant vanishes, so $D_K$ contains every linear factor $\prod_{i=1}^{K-1}(z_K - z_i)$.
+    - Expanding along column $K$ shows the leading coefficient of $z_K^{K-1}$ is the $(K-1)\times(K-1)$ minor $D_{K-1}(z_1, \ldots, z_{K-1})$, so $D_K = D_{K-1}\prod_{i=1}^{K-1}(z_K - z_i)$. Inducting from $D_2 = z_2 - z_1$ produces the product formula:
 
 $$\begin{aligned}
 \mathbf F\mathbf C\mathbf F^H &= \operatorname{diag}\!\bigl(\operatorname{DFT}(\vec c)\bigr),\\
@@ -1047,7 +1053,7 @@ z_1^{K-1} & z_2^{K-1} & \cdots & z_K^{K-1}
 &\quad = \prod_{1 \le i < j \le K} (z_j - z_i).
 \end{aligned}\tag{0-25}$$
 
-Equation (0-25) establishes the exact identifiability criterion for a ULA: as long as $K \le M$ and all spatial phase nodes $z_1, \ldots, z_K$ are distinct (no coinciding angles and no grating-lobe folding for $d > \lambda/2$), the steering matrix has full column rank, underpinning MUSIC and ESPRIT in Chapter 4.
+Equation (0-25) gives the conditions for full column rank of the ULA steering matrix. The source count must satisfy $K\le M$, and the spatial phase nodes $z_1,\ldots,z_K$ must be pairwise distinct. Different directions can give the same node. At $d=\lambda/2$, for example, the $+90^\circ$ and $-90^\circ$ endfire directions both give $-1$. MUSIC and ESPRIT in Chapter 4 also require $K<M$. MUSIC needs at least one noise-subspace dimension, and ESPRIT needs at least $K$ rows in each shifted subarray to retain all signal dimensions.
 
 ![Figure 85 Column-space orthogonal projection, singular-value spectrum, Tikhonov diagonal loading, and Woodbury rank-one update](../figures_en/fig85_subspace_projection_svd.png)
 
@@ -1228,7 +1234,7 @@ Why does the product rule still hold for $\partial/\partial w^*$? Because $\part
 
 **Why does the conjugate derivative of a real quadratic form have no factor of $2$?** Check the 1D quadratic $J(w) = r\lvert w\rvert^2 = r(w_{\mathrm{R}}^2 + w_{\mathrm{I}}^2)$ ($r \in \mathbb{R}$): real partials give $\partial J/\partial w_{\mathrm{R}} = 2r w_{\mathrm{R}}$ and $\partial J/\partial w_{\mathrm{I}} = 2r w_{\mathrm{I}}$, and substituting into Eq. (0-29) cancels the $2$ against $\frac{1}{2}$ to yield $\frac{\partial J}{\partial w^*} = r w$.
 
-Treating $w$ and $w^*$ as independent variables gives the same answer directly: $r\cdot 1\cdot w + r w^*\cdot 0 = r w$. Some adaptive-filtering texts (such as Brandwood 1983) omit the leading $\frac{1}{2}$ in Eq. (0-29), doubling the gradient while leaving stationary points identical.
+Treating $w$ and $w^*$ as independent variables gives the same answer directly: $r\cdot 1\cdot w + r w^*\cdot 0 = r w$. Brandwood (1983), Eqs. (6) and (13), retains $\frac{1}{2}$ in the complex gradient definition. Another convention defines the gradient as twice the conjugate partial derivative. Account for the factor of two when comparing step sizes. Both conventions give the same stationary points.
 
 Extending the scalar rules entrywise to $\vec w \in \mathbb{C}^M$: $\vec a^H\vec w = \sum_m a_m^* w_m$ contains no $w_m^*$, so its conjugate derivative is zero; $\vec w^H\vec a = \sum_m w_m^* a_m$ differentiates to $a_m$; and the Hermitian form $\vec w^H\mathbf R\vec w = \sum_{m,i} w_m^* R_{mi} w_i$ treats $w_i$ as constant when differentiating with respect to $w_m^*$, leaving row product $\sum_i R_{mi} w_i = [\mathbf R\vec w]_m$. Writing $\nabla_{\vec w^*} \equiv \frac{\partial}{\partial\vec w^*}$ summarizes the **three vector Wirtinger identities** used throughout the book:
 
@@ -1422,25 +1428,25 @@ $$\begin{aligned}
 
 - **Real Gaussian density and MLE / MAP / MMSE criteria**: An $M$-dimensional real Gaussian $\vec x \sim \mathcal N(\vec\mu, \boldsymbol{\Sigma})$ ($\boldsymbol{\Sigma} \succ \mathbf 0$) has density:
 
-  $$\begin{aligned}
-  p(\vec x) &= (2\pi)^{-M/2}(\det\boldsymbol{\Sigma})^{-1/2}\\
-  &\quad \times \exp\!\left(-\frac{1}{2}(\vec x-\vec\mu)^\top\boldsymbol{\Sigma}^{-1}(\vec x-\vec\mu)\right).
-  \end{aligned}$$
-
-  Estimating unknown parameters $\theta$ from noisy data $\vec x$ uses three criteria:
-
-  - **Maximum Likelihood (MLE)**: Maximizes $\arg\max_\theta p(\vec x\mid\theta)$ without assuming any prior;
-  - **Maximum A Posteriori (MAP)**: Incorporates prior $p(\theta)$ and maximizes $\arg\max_\theta p(\vec x\mid\theta)p(\theta)$ (matching Tikhonov ridge regularization under a Gaussian prior);
-  - **Minimum Mean-Square Error (MMSE)**: Let $\mu_{\theta|\vec x} \triangleq \mathbb{E}[\theta\mid\vec x]$ be the posterior mean. Adding and subtracting $\mu_{\theta|\vec x}$ inside the conditional MSE yields:
-
     $$\begin{aligned}
-    \mathbb{E}\bigl[(\theta - \hat\theta)^2 \mid \vec x\bigr]
-    &= \mathbb{E}\bigl[(\theta - \mu_{\theta|\vec x} + \mu_{\theta|\vec x} - \hat\theta)^2 \mid \vec x\bigr]\\
-    &= \operatorname{Var}(\theta\mid\vec x) + (\hat\theta - \mu_{\theta|\vec x})^2
-    \ge \operatorname{Var}(\theta\mid\vec x),
+    p(\vec x) &= (2\pi)^{-M/2}(\det\boldsymbol{\Sigma})^{-1/2}\\
+    &\quad \times \exp\!\left(-\frac{1}{2}(\vec x-\vec\mu)^\top\boldsymbol{\Sigma}^{-1}(\vec x-\vec\mu)\right).
     \end{aligned}$$
 
-    because the cross term vanishes via $\mathbb{E}[\theta - \mu_{\theta|\vec x}\mid\vec x] = 0$. Thus $\hat\theta_{\mathrm{MMSE}} = \mathbb{E}[\theta\mid\vec x]$ is uniquely optimal (coinciding with MAP in linear-Gaussian models, yielding the Wiener and Kalman filters of §0.5.3).
+    Estimating unknown parameters $\theta$ from noisy data $\vec x$ uses three criteria:
+
+    - **Maximum Likelihood (MLE)**: Maximizes $\arg\max_\theta p(\vec x\mid\theta)$ without assuming any prior;
+    - **Maximum A Posteriori (MAP)**: Incorporates prior $p(\theta)$ and maximizes $\arg\max_\theta p(\vec x\mid\theta)p(\theta)$ (matching Tikhonov ridge regularization under a Gaussian prior);
+    - **Minimum Mean-Square Error (MMSE)**: Let $\mu_{\theta|\vec x} \triangleq \mathbb{E}[\theta\mid\vec x]$ be the posterior mean. Adding and subtracting $\mu_{\theta|\vec x}$ inside the conditional MSE yields:
+
+        $$\begin{aligned}
+        \mathbb{E}\bigl[(\theta - \hat\theta)^2 \mid \vec x\bigr]
+        &= \mathbb{E}\bigl[(\theta - \mu_{\theta|\vec x} + \mu_{\theta|\vec x} - \hat\theta)^2 \mid \vec x\bigr]\\
+        &= \operatorname{Var}(\theta\mid\vec x) + (\hat\theta - \mu_{\theta|\vec x})^2
+        \ge \operatorname{Var}(\theta\mid\vec x),
+        \end{aligned}$$
+
+        because the cross term vanishes via $\mathbb{E}[\theta - \mu_{\theta|\vec x}\mid\vec x] = 0$. Thus $\hat\theta_{\mathrm{MMSE}} = \mathbb{E}[\theta\mid\vec x]$ is uniquely optimal (coinciding with MAP in linear-Gaussian models, yielding the Wiener and Kalman filters of §0.5.3).
 
 - **Population moments vs. finite-snapshot sample covariance**: Given $L$ snapshots $\{\vec x_\ell\}_{\ell=1}^L$ at one bin with sample mean $\bar{\vec x} = \frac{1}{L}\sum_\ell \vec x_\ell$, expanding the centered sample covariance $\hat{\mathbf C} = \frac{1}{L}\sum_\ell (\vec x_\ell - \bar{\vec x})(\vec x_\ell - \bar{\vec x})^H$ shows it differs from the uncentered second moment $\hat{\mathbf R} = \frac{1}{L}\sum_\ell \vec x_\ell\vec x_\ell^H$ by the rank-one outer product $\hat{\mathbf C} = \hat{\mathbf R} - \bar{\vec x}\bar{\vec x}^H$ (the complex-vector counterpart of $P_u = V_N + \bar u^2$ in Eq. (0-3)). Even for zero-mean populations, finite-snapshot $\bar{\vec x}$ is rarely zero; whenever $L < M$, $\operatorname{rank}(\hat{\mathbf R}) \le L < M$ guarantees singularity.
 
@@ -1820,7 +1826,7 @@ The definitions, theorems, and derivations in this chapter (§0.1–§0.5) and [
 
 #### 0.6.3 Overview of the Sixteen Runnable Mathematical Foundation Exercises
 
-The sixteen exercises below (`E00-01`–`E00-16`) cover the core theorems of this chapter (§0.1–§0.5) and [Appendix C](18_appendix-advanced-math.md) (§18.1–§18.6) using independent parameter sets from the worked anchors, with every input matrix and test point given explicitly. Work through each problem on paper according to your current Gate, then verify intermediate matrices and final numbers via the pure-NumPy CLI:
+The sixteen exercises below (`E00-01`–`E00-16`) cover the core theorems of this chapter (§0.1–§0.5) and [Appendix C](18_appendix-advanced-math.md) (§18.1–§18.6). Each gives its input matrices and test points and uses parameters distinct from the worked examples. Choose an exercise by Gate in the index below and click its ID for the English question. The `--list` command prints the same IDs with Chinese titles. Work the problem on paper, then use the NumPy runner to check your intermediate and final results.
 
 ```bash
 .venv/bin/python codes/chapters/ch00/chapter00_exercises.py --list
@@ -1949,11 +1955,12 @@ $$\begin{aligned}
     confirming $X[3] = X^*[1]$ and real endpoints $X[0], X[2]$. Time energy $1^2 + 2^2 + (-1)^2 + 0^2 = 6.0$ matches frequency energy $\frac{1}{4}(4 + 8 + 4 + 8) = 6.0$ ($0.0$ error).
 
 - **(2) Linear convolution vs. circular wrap-around**: With $L_{\mathrm{lin}} = 4 + 3 - 1 = 6$, expanding $y_{\mathrm{lin}}[n] = \sum_{m=0}^2 h[m]x[n-m]$ gives:
-  - $y[0] = 1(1) = 1.0$; $y[1] = 1(2) + 0.5(1) = 2.5$;
-  - $y[2] = 1(-1) + 0.5(2) - 0.5(1) = -0.5$; $y[3] = 1(0) + 0.5(-1) - 0.5(2) = -1.5$;
-  - $y[4] = 0.5(0) - 0.5(-1) = +0.5$; $y[5] = -0.5(0) = 0.0$.
 
-  Unpadded $N = 4$ FFT multiplication ($H_4 = [1, 1.5 - \mathrm{j}0.5, 0, 1.5 + \mathrm{j}0.5]^\top$) wraps $y_{\mathrm{lin}}[4] = +0.5$ back onto index $0$, yielding $[1.5, 2.5, -0.5, -1.5]^\top$ ($\ell_2$ aliasing error $0.5$); padding to $N_{\mathrm{pad}} = 8 \ge 6$ via Eq. (0-13) matches all six truth samples with max error $5.55 \times 10^{-17}$.
+    - $y[0] = 1(1) = 1.0$; $y[1] = 1(2) + 0.5(1) = 2.5$;
+    - $y[2] = 1(-1) + 0.5(2) - 0.5(1) = -0.5$; $y[3] = 1(0) + 0.5(-1) - 0.5(2) = -1.5$;
+    - $y[4] = 0.5(0) - 0.5(-1) = +0.5$; $y[5] = -0.5(0) = 0.0$.
+
+    Unpadded $N = 4$ FFT multiplication ($H_4 = [1, 1.5 - \mathrm{j}0.5, 0, 1.5 + \mathrm{j}0.5]^\top$) wraps $y_{\mathrm{lin}}[4] = +0.5$ back onto index $0$, yielding $[1.5, 2.5, -0.5, -1.5]^\top$ ($\ell_2$ aliasing error $0.5$); padding to $N_{\mathrm{pad}} = 8 \ge 6$ via Eq. (0-13) matches all six truth samples with max error $5.55 \times 10^{-17}$.
 
 <a id="e00-05"></a>
 
@@ -2103,6 +2110,7 @@ compute by hand the Cholesky factor $\mathbf L$, whitened steering vector $\math
     \end{aligned}$$
 
     giving $\vec\phi_2 \approx [0.577350-\mathrm{j}0.288675,\ -0.288675+\mathrm{j}0.577350]^\top$ (equal magnitudes, relative phase $\phi^\star \approx 143.13^\circ$, red star in Figure 86b). Matrix $\boldsymbol{\Phi} = \mathbf L^{-H}\mathbf Q$ satisfies $\|\boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} - \mathbf I_2\|_F \approx 5.50 \times 10^{-16}$ and $\|\boldsymbol{\Phi}^H\mathbf R_{ss}\boldsymbol{\Phi} - \operatorname{diag}(0, 4/3)\|_F \approx 1.35 \times 10^{-16}$.
+
 - **Step 3 (Gain comparison)**: Unwhitened matched filtering has denominator $\vec a^H\mathbf R_{nn}\vec a = [1, -\mathrm{j}]\begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}\begin{bmatrix}1\\ \mathrm{j}\end{bmatrix} = (2+\mathrm{j}) - \mathrm{j}(1+\mathrm{j}2) = 4$, so $\mathrm{SINR}_{\mathrm{MF}} = \frac{\lvert\vec a^H\vec a\rvert^2}{\vec a^H\mathbf R_{nn}\vec a} = \frac{4}{4} = 1.0000$; GEV reaches $4/3 \approx 1.333333$, a net gain of $10\log_{10}(4/3) \approx +1.2494\ \mathrm{dB}$.
 
 <a id="e00-10"></a>
@@ -2150,21 +2158,22 @@ $$\mathbf Q = \begin{bmatrix}3 & 1\\ 1 & 3\end{bmatrix}.$$
 
 - **(1) Wirtinger derivative verification**: Analytic $\mathbf R\vec w_0 = [1.8-\mathrm{j}0.2,\ -0.3+\mathrm{j}1.9,\ -1.2+\mathrm{j}0.1]^\top$ matches central differences $\frac{1}{2}(\partial_{\vec w_{\mathrm{R}}}J + \mathrm{j}\partial_{\vec w_{\mathrm{I}}}J)$ within $7.74 \times 10^{-11}$; directional derivative $2\operatorname{Re}\{(\mathbf R\vec w_0)^H\delta\vec w\} = 0.160000$ matches within $8.42 \times 10^{-11}$.
 - **(2) MVDR and hard-null LCMV**: Reusing $\mathbf R^{-1} = \mathbf I_3 - \frac{2}{7}\vec a_{\mathrm{int}}\vec a_{\mathrm{int}}^H$ from `E00-08` ($\vec a_{\mathrm{int}}^H\vec a_{\mathrm{tar}} = -\mathrm{j}$, $\mathbf R^{-1}\vec a_{\mathrm{int}} = \frac{1}{7}\vec a_{\mathrm{int}}$):
-  - **MVDR**: $\mathbf R^{-1}\vec a_{\mathrm{tar}} = \frac{1}{7}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$ and $\vec a_{\mathrm{tar}}^H\mathbf R^{-1}\vec a_{\mathrm{tar}} = \frac{19}{7}$ substituted into Eq. (0-33) yield $\vec w_{\mathrm{MVDR}} = \frac{1}{19}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$, $P_{\min}^{\mathrm{MVDR}} = \frac{7}{19} \approx 0.368421$, and residual $\vec w_{\mathrm{MVDR}}^H\vec a_{\mathrm{int}} = \frac{\mathrm{j}}{19}$.
-  - **Two-constraint LCMV**: Constructing $\mathbf R^{-1}\mathbf C$ and $\mathbf G = \mathbf C^H\mathbf R^{-1}\mathbf C$:
 
-    $$\begin{aligned}
-    \mathbf R^{-1}\mathbf C &= \frac{1}{7}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix},\\
-    \mathbf G &= \mathbf C^H\mathbf R^{-1}\mathbf C = \frac{1}{7}\begin{bmatrix}19 & \mathrm{j}\\ -\mathrm{j} & 3\end{bmatrix},\\
-    \det(7\mathbf G) &= 19\times 3 - (\mathrm{j})(-\mathrm{j}) = 56,\\
-    \mathbf G^{-1} &= \frac{7}{56}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix} = \frac{1}{8}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix},\\
-    \vec w_{\mathrm{LCMV}} &= (\mathbf R^{-1}\mathbf C)\bigl(\mathbf G^{-1}\vec f\bigr)\\
-    &= \frac{1}{56}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix}\begin{bmatrix}3\\ \mathrm{j}\end{bmatrix}\\
-    &= \frac{1}{56}\begin{bmatrix}21+\mathrm{j}7\\ 14\\ 21-\mathrm{j}7\end{bmatrix}
-    = \frac{1}{8}\begin{bmatrix}3+\mathrm{j}\\ 2\\ 3-\mathrm{j}\end{bmatrix},
-    \end{aligned}$$
+    - **MVDR**: $\mathbf R^{-1}\vec a_{\mathrm{tar}} = \frac{1}{7}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$ and $\vec a_{\mathrm{tar}}^H\mathbf R^{-1}\vec a_{\mathrm{tar}} = \frac{19}{7}$ substituted into Eq. (0-33) yield $\vec w_{\mathrm{MVDR}} = \frac{1}{19}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$, $P_{\min}^{\mathrm{MVDR}} = \frac{7}{19} \approx 0.368421$, and residual $\vec w_{\mathrm{MVDR}}^H\vec a_{\mathrm{int}} = \frac{\mathrm{j}}{19}$.
+    - **Two-constraint LCMV**: Constructing $\mathbf R^{-1}\mathbf C$ and $\mathbf G = \mathbf C^H\mathbf R^{-1}\mathbf C$:
 
-    yielding $P_{\mathrm{LCMV}} = (\mathbf G^{-1})_{11} = \frac{3}{8} = 0.375000$ ($\frac{1}{152} \approx 0.006579$ above MVDR) with exact interferer null (residual $3.69 \times 10^{-17}$).
+        $$\begin{aligned}
+        \mathbf R^{-1}\mathbf C &= \frac{1}{7}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix},\\
+        \mathbf G &= \mathbf C^H\mathbf R^{-1}\mathbf C = \frac{1}{7}\begin{bmatrix}19 & \mathrm{j}\\ -\mathrm{j} & 3\end{bmatrix},\\
+        \det(7\mathbf G) &= 19\times 3 - (\mathrm{j})(-\mathrm{j}) = 56,\\
+        \mathbf G^{-1} &= \frac{7}{56}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix} = \frac{1}{8}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix},\\
+        \vec w_{\mathrm{LCMV}} &= (\mathbf R^{-1}\mathbf C)\bigl(\mathbf G^{-1}\vec f\bigr)\\
+        &= \frac{1}{56}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix}\begin{bmatrix}3\\ \mathrm{j}\end{bmatrix}\\
+        &= \frac{1}{56}\begin{bmatrix}21+\mathrm{j}7\\ 14\\ 21-\mathrm{j}7\end{bmatrix}
+        = \frac{1}{8}\begin{bmatrix}3+\mathrm{j}\\ 2\\ 3-\mathrm{j}\end{bmatrix},
+        \end{aligned}$$
+
+        yielding $P_{\mathrm{LCMV}} = (\mathbf G^{-1})_{11} = \frac{3}{8} = 0.375000$ ($\frac{1}{152} \approx 0.006579$ above MVDR) with exact interferer null (residual $3.69 \times 10^{-17}$).
 
 <a id="e00-12"></a>
 
@@ -2252,36 +2261,38 @@ $$\mathbf R_{nn} = \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix},\qquad
     $$\mathbf R_{xx} = \begin{bmatrix}3.0 & 2.5\\ 2.5 & 3.0\end{bmatrix},$$
 
     we get $\vec w_{\mathrm{W}} = [4/11, 4/11]^\top \approx [0.363636, 0.363636]^\top$, zero orthogonality residual ($0.0$), and $\mathrm{MMSE} = 2 - \frac{16}{11} = \frac{6}{11} \approx 0.545455$. Meanwhile $\vec w_{\mathrm{MVDR}} = [0.5, 0.5]^\top$, noise power $0.75$, $\mathrm{SINR}_{\mathrm{MVDR}} = 8/3$, and scalar post-filter $\frac{8/3}{1+8/3} = \frac{8}{11}$ reproduce $[4/11, 4/11]^\top$ within $1.24 \times 10^{-16}$.
+
 - **(2) Kalman and Joseph update**: From Eq. (0-43):
-  - Predict:
 
-    $$\begin{aligned}
-    \hat{\vec s}_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}10\\ 2\end{bmatrix} = \begin{bmatrix}12\\ 2\end{bmatrix},\\
-    \mathbf P_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}4 & 0\\ 0 & 1\end{bmatrix}\begin{bmatrix}1 & 0\\ 1 & 1\end{bmatrix}\\
-    &\quad + \begin{bmatrix}0 & 0\\ 0 & 1\end{bmatrix} = \begin{bmatrix}5 & 1\\ 1 & 2\end{bmatrix};
-    \end{aligned}$$
+    - Predict:
 
-  - Innovation & gain: $\nu_1 = 13.5 - 12 = 1.5$, $S_1 = 8.0$, $\mathbf K_1 = [0.625, 0.125]^\top$, $\hat{\vec s}_{1|1} = [12.9375, 2.1875]^\top$;
-  - Joseph expansion:
+        $$\begin{aligned}
+        \hat{\vec s}_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}10\\ 2\end{bmatrix} = \begin{bmatrix}12\\ 2\end{bmatrix},\\
+        \mathbf P_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}4 & 0\\ 0 & 1\end{bmatrix}\begin{bmatrix}1 & 0\\ 1 & 1\end{bmatrix}\\
+        &\quad + \begin{bmatrix}0 & 0\\ 0 & 1\end{bmatrix} = \begin{bmatrix}5 & 1\\ 1 & 2\end{bmatrix};
+        \end{aligned}$$
 
-    $$\begin{aligned}
-    \mathbf F_1 &\triangleq \mathbf I - \mathbf K_1\mathbf H = \begin{bmatrix}0.375 & 0\\ -0.125 & 1\end{bmatrix},\\
-    &\mathbf P_{1|1}^{\mathrm{Joseph}}\\
-    &\quad = \underbrace{\begin{bmatrix}0.703125 & 0.140625\\ 0.140625 & 1.828125\end{bmatrix}}_{\mathbf F_1\mathbf P_{1|0}\mathbf F_1^\top}\\
-    &\qquad + \underbrace{\begin{bmatrix}1.171875 & 0.234375\\ 0.234375 & 0.046875\end{bmatrix}}_{\mathbf K_1 R\mathbf K_1^\top}\\
-    &\quad = \begin{bmatrix}1.875 & 0.375\\ 0.375 & 1.875\end{bmatrix}\quad(\lambda_{\min} = 1.5 > 0).
-    \end{aligned}$$
+    - Innovation & gain: $\nu_1 = 13.5 - 12 = 1.5$, $S_1 = 8.0$, $\mathbf K_1 = [0.625, 0.125]^\top$, $\hat{\vec s}_{1|1} = [12.9375, 2.1875]^\top$;
+    - Joseph expansion:
 
-  - Perturbed gain $\tilde{\mathbf K} = [0.75, 0.20]^\top$: comparing the shorthand update against the true symmetric positive-definite Joseph covariance:
+        $$\begin{aligned}
+        \mathbf F_1 &\triangleq \mathbf I - \mathbf K_1\mathbf H = \begin{bmatrix}0.375 & 0\\ -0.125 & 1\end{bmatrix},\\
+        &\mathbf P_{1|1}^{\mathrm{Joseph}}\\
+        &\quad = \underbrace{\begin{bmatrix}0.703125 & 0.140625\\ 0.140625 & 1.828125\end{bmatrix}}_{\mathbf F_1\mathbf P_{1|0}\mathbf F_1^\top}\\
+        &\qquad + \underbrace{\begin{bmatrix}1.171875 & 0.234375\\ 0.234375 & 0.046875\end{bmatrix}}_{\mathbf K_1 R\mathbf K_1^\top}\\
+        &\quad = \begin{bmatrix}1.875 & 0.375\\ 0.375 & 1.875\end{bmatrix}\quad(\lambda_{\min} = 1.5 > 0).
+        \end{aligned}$$
 
-    $$\begin{aligned}
-    (\mathbf I - \tilde{\mathbf K}\mathbf H)\mathbf P_{1|0}
-    &= \begin{bmatrix}1.25 & 0.25\\ 0.00 & 1.80\end{bmatrix},\\
-    \mathbf P_{1|1}^{\mathrm{Joseph}}(\tilde{\mathbf K})
-    &= \begin{bmatrix}2.00 & 0.45\\ 0.45 & 1.92\end{bmatrix},
-    \end{aligned}$$
+    - Perturbed gain $\tilde{\mathbf K} = [0.75, 0.20]^\top$: comparing the shorthand update against the true symmetric positive-definite Joseph covariance:
 
-    the shorthand suffers asymmetry Frobenius norm $0.3536$ and deviates by $0.9052$ from the true Joseph covariance.
+        $$\begin{aligned}
+        (\mathbf I - \tilde{\mathbf K}\mathbf H)\mathbf P_{1|0}
+        &= \begin{bmatrix}1.25 & 0.25\\ 0.00 & 1.80\end{bmatrix},\\
+        \mathbf P_{1|1}^{\mathrm{Joseph}}(\tilde{\mathbf K})
+        &= \begin{bmatrix}2.00 & 0.45\\ 0.45 & 1.92\end{bmatrix},
+        \end{aligned}$$
+
+        the shorthand suffers asymmetry Frobenius norm $0.3536$ and deviates by $0.9052$ from the true Joseph covariance.
 
 <a id="e00-15"></a>
 

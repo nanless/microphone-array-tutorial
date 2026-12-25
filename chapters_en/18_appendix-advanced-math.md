@@ -271,7 +271,9 @@ Because real room impulse responses almost always contain many zeros outside the
 
 #### 18.2.2 Multichannel Bézout Coprimeness Identity
 
-Recall integer coprimeness: because $3$ and $5$ share no common factor, integers $2$ and $-1$ satisfy $2\times 3 + (-1)\times 5 = 1$, whereas $4$ and $6$ share factor $2$ and can never combine into $1$. Polynomial **Bézout's identity** is the exact counterpart: given $M \ge 2$ room polynomials $H_1(z), \ldots, H_M(z)$ that share **no common zeros (coprime)**, finite FIR inverse filters $G_1(z), \ldots, G_M(z)$ exist to recover the direct speech exactly:
+Recall integer coprimeness: because $3$ and $5$ share no common factor, integers $2$ and $-1$ satisfy $2\times 3 + (-1)\times 5 = 1$, whereas $4$ and $6$ share factor $2$ and can never combine into $1$. Polynomial **Bézout's identity** gives the same result.
+
+Let $q=z^{-1}$ denote a one-sample delay. Write each finite room response and each causal FIR inverse as a polynomial in $q$. When no complex root is shared by all $M$ room polynomials, including at $q=0$, the polynomials are collectively coprime. A finite set of inverse filters then makes the summed convolution an undelayed unit impulse. Equation (18-3) writes this relation in $z$ notation:
 
 $$\begin{aligned}
 H(z) &= \sum_{n=0}^{\infty} h[n]\,z^{-n},\\
@@ -280,13 +282,15 @@ H(z) &= \sum_{n=0}^{\infty} h[n]\,z^{-n},\\
 \sum_{m=1}^{M} H_m(z)\,G_m(z) &= 1.
 \end{aligned}\tag{18-3}$$
 
-Why does a common zero make exact inversion impossible? One line proves it: if $H_1(z_0) = H_2(z_0) = 0$, then substituting $z = z_0$ into any finite polynomials $G_1, G_2$ makes the left-hand side $0\cdot G_1(z_0) + 0\cdot G_2(z_0) = 0 \neq 1$.
+A root $q_0$ shared by all channels forces the summed polynomial to vanish at $q_0$, so the sum cannot equal $1$. For example, $H_1(z)=z^{-1}$ and $H_2(z)=z^{-2}$ share no root at finite $z$, yet both vanish at $q=0$. Any causal FIR combination retains at least one sample of delay. Changing the target to $q$ keeps that delay and can be achieved with $G_1=1$ and $G_2=0$.
+
+In general, the convolution sum can equal $q^D$ exactly when the greatest common divisor of the channel polynomials divides $q^D$. If that divisor is $q^d$, the shortest achievable target delay is $D=d$. If all channels also share a nonzero root $q_0$, adding a pure delay cannot give an exact inverse because $q_0^D\ne 0$. See [Miyoshi and Kaneda's original MINT paper](https://www.kanedayyy.jp/asp/pub/sig_ac/MINT1988paper.pdf).
 
 Compare three two-mic $2$-tap FIR pairs (none stably invertible alone) to see both the coprime rescue and the near-common-zero cliff:
 
 - **Symmetric coprime**: $H_1(z) = 1 - 2z^{-1}$ (zero $+2$) and $H_2(z) = 1 + 2z^{-1}$ (zero $-2$) yield $G_1 = 0.5, G_2 = 0.5$, since $0.5(1-2z^{-1}) + 0.5(1+2z^{-1}) = 1$.
 - **Asymmetric coprime**: $H_1(z) = 1 - 2z^{-1}$ and $H_2(z) = 1 - 3z^{-1}$ (zeros $+2, +3$). Matching constant and $z^{-1}$ terms in $g_1(1-2z^{-1}) + g_2(1-3z^{-1}) = 1$ gives $g_1 + g_2 = 1$ and $2g_1 + 3g_2 = 0$, so $G_1 = 3$ and $G_2 = -2$.
-- **Near-common-zero blow-up (failure boundary)**: Changing $H_2$ to $1 - 2.01z^{-1}$ (zeros $+2$ and $+2.01$ nearly touching) produces $G_1 = 201$ and $G_2 = -200$—inverse gains jump $100\times$, amplifying sensor noise by over $40\ \mathrm{dB}$ (the algebraic reason Chapter 7's MINT requires regularization).
+- **Noise amplification near a common zero**. Changing $H_2$ to $1 - 2.01z^{-1}$ brings the zeros to $+2$ and $+2.01$ and yields $G_1=201$ and $G_2=-200$. For two independent sensor noises of equal power, this raises output noise power by $10\log_{10}(201^2+200^2)\approx49.05\ \mathrm{dB}$ relative to one channel. [Chapter 7 §7.6](07_wpe-dereverberation.md#sec-7-6) uses regularization to limit this amplification.
 
 In time-domain matrix form, fixing the inverse filter lengths gives a multichannel **Sylvester block matrix**. Eq. (18-3) is solvable precisely when its unit impulse target lies in the column space. Full row rank is required to reach every possible target. For example, channels with coefficients $(1,1,1)$ and $(1,-1,-1)$ recover $(1,0,0)$ with a gain of $1/2$ on each channel, although the two columns span only two dimensions (matrix rank is defined in [Chapter 0 §0.2.5](00_math-foundations.md#sec-0-2-5); boundaries for $M = 2$ and $M \ge 3$ appear in [Chapter 7 §7.6](07_wpe-dereverberation.md#sec-7-6)).
 
@@ -372,8 +376,8 @@ For a $64$-tap anti-aliasing FIR followed by $D = 4$ decimation ($64\ \mathrm{kH
 
 When reading Figure 117, connect each panel to one core $z$-domain mechanism:
 
-- **Panel (a) Unit circle and pole–zero geometry**: Stable poles must stay inside the unit circle ($\lvert p\rvert < 1$); room non-minimum-phase zeros sit outside ($\lvert z_0\rvert > 1$) and need coprime multichannel MINT for stable inversion; Root-MUSIC signal roots sit cleanly on the unit circle.
-- **Panel (b) $D = 2$ even/odd polyphase split and Noble identity**: Splitting $H(z)$ into $E_0(z^2)$ and $z^{-1}E_1(z^2)$ lets the $(\downarrow 2)$ decimator move ahead of the subfilters so all multiply-accumulates run at half the sampling rate.
+- **Panel (a) Unit circle and pole–zero geometry**: A stable causal IIR filter has poles inside the unit circle ($\lvert p\rvert<1$). A non-minimum-phase room channel can have a zero outside the circle. Coprime channels allow a multichannel MINT inverse when the model and the chosen inverse-filter length satisfy the design conditions. Root-MUSIC source roots lie on the unit circle in the ideal model. Finite-sample roots can lie away from it.
+- **Panel (b) $D=2$ even/odd polyphase split and Noble identity**: The even branch keeps $x[2k]$ and the odd branch delays by one input sample before decimation, keeping $x[2k-1]$. The two subfilters act at half the sampling rate on these separate streams. The one-sample phase offset preserves the odd input indices used by the original convolution.
 
 ---
 
@@ -406,7 +410,17 @@ $$\begin{aligned}
 \ge \sigma_{K+1},
 \end{aligned}$$
 
-which is achieved by $\mathbf B = \mathbf G_K$. By unitary invariance of the Frobenius norm, the truncated error satisfies $\|\mathbf G - \mathbf G_K\|_F^2 = \|\boldsymbol{\Sigma} - \boldsymbol{\Sigma}_K\|_F^2 = \sum_{i=K+1}^r \sigma_i^2$.
+which is achieved by $\mathbf B = \mathbf G_K$.
+
+For the Frobenius-norm lower bound, let $\mathbf P$ be the orthogonal projection onto the column space of $\mathbf B$. Since $(\mathbf I-\mathbf P)\mathbf B=\mathbf 0$, the error includes all of the energy in $\mathbf G$ outside that space:
+
+$$\begin{aligned}
+\|\mathbf G-\mathbf B\|_F^2
+&\ge \|(\mathbf I-\mathbf P)\mathbf G\|_F^2\\
+&=\|\mathbf G\|_F^2-\sum_{i=1}^r \sigma_i^2\|\mathbf P\vec u_i\|_2^2.
+\end{aligned}$$
+
+Each projection weight $\|\mathbf P\vec u_i\|_2^2$ lies in $[0,1]$, and their sum is at most $\operatorname{rank}(\mathbf P)\le K$. The subtracted energy is therefore at most the sum of the $K$ largest squared singular values. The truncated SVD retains exactly those terms and attains the lower bound $\sum_{i=K+1}^r\sigma_i^2$.
 
 On the $\sigma_1 = 3, \sigma_2 = 1$ $2\times 2$ toy matrix in [Chapter 0 §0.3.3](00_math-foundations.md#sec-0-3-3), the rank-1 approximation $\mathbf G_1 = 3\vec u_1\vec v_1^H$ achieves exact Frobenius and spectral error $\sigma_2 = 1$. When $\sigma_K>\sigma_{K+1}$, the best rank-$K$ approximation is unique in the Frobenius norm. The spectral norm can admit ties. For $\mathbf G=\operatorname{diag}(3,1)$ and $\mathbf B=\operatorname{diag}(b,0)$, the spectral error is $\max(|3-b|,1)$, so every $2\le b\le4$ attains the minimum error of $1$. The truncated SVD supplies one minimizer and is used in TLS-ESPRIT ([Chapter 4 §4.6](04_doa-estimation.md#sec-4-6)) and low-rank subspace denoising.
 
@@ -584,7 +598,7 @@ For a full numerical check of all three tensor products and sparse-coarray apert
 
 #### 18.4.1 Matrix Wirtinger Derivatives, Log-Determinants, and Burg Matrix Divergence
 
-In WPE dereverberation ([Chapter 7 §7.2](07_wpe-dereverberation.md#sec-7-2)) and blind separation (AuxIVA / ILRMA, [Chapter 8 §8.3](08_speech-separation.md#sec-8-3)), optimization runs over an invertible demixing matrix $\mathbf W \in \mathbb{C}^{M\times M}$ or positive-definite covariance $\mathbf R \succ \mathbf 0$, with real-valued trace differential:
+Matrix differentiation applies to the prediction normal equations in [WPE](07_wpe-dereverberation.md#sec-7-2), the invertible demixing matrix $\mathbf W\in\mathbb C^{M\times M}$ in [AuxIVA / ILRMA](08_speech-separation.md#sec-8-3), and the positive-definite covariance $\mathbf R\succ\mathbf 0$ in the [complex Gaussian likelihood](00_math-foundations.md#sec-0-5-1). For example, the first differential of a real objective $J$ with respect to $\mathbf W$ has a real trace inner-product form.
 
 $$\mathrm{d}J = 2\operatorname{Re}\!\left\{\operatorname{tr}\!\left[\left(\frac{\partial J}{\partial\mathbf W^*}\right)^H\mathrm{d}\mathbf W\right]\right\}.$$
 
@@ -671,14 +685,14 @@ Complementary slackness forces $\vec g(\vec q^\star)^\top\vec q^\star = 0$, whil
 
 At a zero coordinate $q_i^\star=0$, only positive perturbations are feasible, so the one-sided derivative must be nonnegative ($g_i\ge0$). The objective can stay constant in this direction, as it does when column $i$ of $\mathbf P$ is zero. At a positive coordinate $q_j^\star>0$, both signs of a small perturbation are feasible, so $g_j=0$. Simply clipping negative entries of an unconstrained least-squares solution to zero can violate this rule (see exercise [E00-12](00_math-foundations.md#e00-12)).
 
-For large non-negative linear systems $\mathbf A\vec q \approx \vec b$ ($A_{jj} > 0$), solving row $j$ with all other coordinates held fixed, clipping to $[0, \infty)$, and updating immediately gives **projected Gauss–Seidel (coordinate descent)**:
+For large non-negative linear systems $\mathbf A\vec q \approx \vec b$ ($A_{jj} > 0$), solving row $j$ with all other coordinates held fixed, clipping to $[0, \infty)$, and updating immediately gives **projected Gauss–Seidel**:
 
 $$\begin{aligned}
 q_j^{(k+1)} &= \max\!\biggl(0,\ \frac{1}{A_{jj}}\Bigl(b_j - \sum_{i < j} A_{ji}q_i^{(k+1)}\\
 &\quad - \sum_{i > j} A_{ji}q_i^{(k)}\Bigr)\biggr).
 \end{aligned}$$
 
-When $\mathbf A$ is a point-spread-function matrix, this is the forward sweep of acoustic-imaging DAMAS ([Chapter 12 §12.5 Eq. (12-12)](12_acoustic-imaging.md#sec-12-5)); when applied to the NNLS normal system $\mathbf A = \mathbf P^\top\mathbf P$ with right-hand side $\mathbf P^\top\vec b$, every step monotonically reduces the objective and converges to a point obeying Eq. (18-9).
+With the appropriate point-spread matrix, this is the forward sweep of acoustic-imaging DAMAS ([Chapter 12 §12.5 Eq. (12-12)](12_acoustic-imaging.md#sec-12-5)). For real symmetric positive semidefinite $\mathbf A$ with positive diagonal, the row update also minimizes the convex quadratic $\frac12\vec q^\top\mathbf A\vec q-\vec b^\top\vec q$ along coordinate $j$ on the nonnegative half-line. In the NNLS normal equations, substitute $\mathbf A=\mathbf P^\top\mathbf P$ and $\mathbf P^\top\vec b$ for the right-hand side. Each coordinate update then cannot increase the NNLS objective, and fixed points satisfy Eq. (18-9).
 
 <a name="sec-18-4-3"></a>
 
@@ -914,7 +928,7 @@ N_{\mathrm{eff}} &= \frac{1}{\sum_{i=1}^{N_p} \bigl(w_t^{(i)}\bigr)^2},\\
 
 #### 18.5.3 Permutation-Invariant Hungarian Optimal Assignment
 
-In multi-speaker PIT training ([Chapter 8 §8.6](08_speech-separation.md#sec-8-6)), DER evaluation ([Chapter 15 §15.4](15_target-extraction-diarization.md#sec-15-4)), and GNN track association ([Chapter 9 §9.3](09_source-tracking.md#sec-9-3)), given a $K\times K$ cost matrix $\mathbf C = [C_{ij}]$ (1-based math indices $1 \le i, j \le K$; subtract $1$ for Python 0-based arrays), we seek the minimum-cost bijection $\pi \in \mathcal S_K$ among all $K!$ permutations. Its linear-programming relaxation and dual potentials $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ satisfy **strong duality**:
+In multi-speaker PIT training ([Chapter 8 §8.1](08_speech-separation.md#sec-8-1)), DER evaluation ([Chapter 15 §15.4](15_target-extraction-diarization.md#sec-15-4)), and GNN track association ([Chapter 9 §9.3](09_source-tracking.md#sec-9-3)), given a $K\times K$ cost matrix $\mathbf C = [C_{ij}]$ (1-based math indices $1 \le i, j \le K$; subtract $1$ for Python 0-based arrays), we seek the minimum-cost bijection $\pi \in \mathcal S_K$ among all $K!$ permutations. Its linear-programming relaxation and dual potentials $(\vec u, \vec v) \in \mathbb{R}^K \times \mathbb{R}^K$ satisfy **strong duality**:
 
 $$\begin{aligned}
 &\min_{\pi \in \mathcal S_K}\sum_{i=1}^K C_{i,\pi(i)}\\

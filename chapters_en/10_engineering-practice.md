@@ -89,9 +89,13 @@ A common accounting mistake is stating unconditionally that **STFT / WOLA steady
 
     rather than $8\ \mathrm{ms}$. Under symmetric WOLA, halving $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ at fixed $H=8\ \mathrm{ms}$ cuts steady-state delay by $16\ \mathrm{ms}$ at the expense of coarser frequency resolution and shorter reverb coverage. Any additional right context of $K_{\mathrm{look}}$ future frames adds $K_{\mathrm{look}}H/f_s$ on top.
 
-2. **Analysis-only, Overlap-Save (OLS), and asymmetric short-synthesis windows lower structural delay to $M_s$ (down to $H$)**: When downstream tasks consume spectral features without overlap-add waveform reconstruction (DOA, VAD, KWS), use **Overlap-Save (OLS)** linear filtering (emitting the newest $H$ unaliased iFFT samples directly), or use Mauler & Martin's **asymmetric low-latency window pairs** (keeping a long history tail $N$ while concentrating synthesis over the newest $M_s\ll N$ samples), the leftmost $N-M_s$ samples belong strictly to past history and structural delay falls to $M_s$ (down to $T_{\mathrm{hop}}=H/f_s=8\ \mathrm{ms}$ for analysis-only or OLS).
+2. **Analysis-only processing, overlap-save, and asymmetric short-synthesis windows can reduce structural delay.** For downstream tasks that consume only spectral features, such as DOA, VAD, and KWS, the analysis can run as soon as the current hop's $H$ new samples arrive. The block wait can be as short as $T_{\mathrm{hop}}=8\ \mathrm{ms}$.
 
-    **Only in this regime** does shortening the historical analysis tail $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ save zero milliseconds of latency while needlessly reducing low-frequency resolution.
+    For linear FIR filtering with [overlap-save (OLS)](06_aec.md#sec-6-2-1), a filter of length $L$ requires $H\le N-L+1$ to emit the last $H$ samples of each $N$-point inverse transform free of aliasing. The block wait can be one hop. Any delay intrinsic to the filter is counted separately.
+
+    Mauler and Martin's asymmetric low-latency window pairs retain a long analysis history and place synthesis over the newest $M_s\ll N$ samples, reducing structural delay to $M_s/f_s$.
+
+    Shortening the analysis history can keep the same steady-state block delay if the filtering or reconstruction conditions still hold, at the cost of lower frequency resolution.
 
 3. **DMA period alignment and strictly causal history**: When the driver delivers $B_{\mathrm{io}}=160$-sample ($10\ \mathrm{ms}$) callbacks while the front end steps by $H=128$ samples ($8\ \mathrm{ms}$), non-divisible block sizes cause periodic remainder waits (traced in Exercise [E10-08](#e10-08)); matching DMA period to $128$ samples removes cross-block assembly wait. Meanwhile, causal predict-then-update WPE, recursive covariance smoothing, Kalman tracking, and causal AGC read strictly past frames and add zero future lookahead.
 
@@ -134,22 +138,23 @@ Keep **VAD hangover delay** distinct from audio playback latency as well: holdin
 - **Ear-worn monitoring and hear-through**: Open/vented hearing-aid preferences vary with insertion gain, leakage, and stimulus, making $5\text{--}10\ \mathrm{ms}$ a comparison design range ([Lelic et al., 2022](https://findresearcher.sdu.dk/ws/portalfiles/portal/211819810/Lelic_et_al_JASA2022.pdf)); [2025 21 CFR 800.30](https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol8/pdf/CFR-2025-title21-vol8-sec800-30.pdf) caps acoustic input-to-output processing delay at $15\ \mathrm{ms}$ for defined OTC air-conduction hearing aids.
 
   For unity-gain TWS transparency, pushing the first comb notch to at least $5\ \mathrm{kHz}$ requires $\tau\le 100\ \mu\mathrm{s}$ by [Chapter 14, Eq. (14-27)](14_spatial-wearable-arrays.md#sec-14-10); a $0.5\text{--}1\ \mathrm{ms}$ compromise budget requires checking measured in-band ripple against listening targets.
-- **ADC/DAC digital-filter group delay**: Account for converter filters by part, rate, mode, and valid band. At $48/44.1\ \mathrm{kHz}$, the [TI TLV320ADC6140 datasheet](https://www.ti.com/lit/ds/symlink/tlv320adc6140.pdf) lists group delays of $17.1/f_s$ (linear phase, up to $0.454f_s$), $7.7/f_s$ (low latency, up to $0.365f_s$), and $4.1/f_s$ (ultra-low latency, up to $0.325f_s$, with ripple on the latter two). Check playback DACs separately—for example, [PCM510xA](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf) low-latency mode lists $3.5/f_s$.
+
+- **ADC/DAC digital-filter group delay**: Check part, rate, filter mode, and applicable frequency band. Tables 26, 34, and 40 of the [TI TLV320ADC6140 datasheet](https://www.ti.com/lit/ds/symlink/tlv320adc6140.pdf) give typical delays of $17.1/f_s$, $7.7/f_s$, and $4.1/f_s$ at $48/44.1\ \mathrm{kHz}$. The respective delay characterization bands extend to $0.454f_s$, $0.365f_s$, and $0.325f_s$. Read the passband-ripple row for the magnitude passband. At $16/14.7\ \mathrm{kHz}$, Tables 23, 31, and 37 give $15.7/f_s$, $7.6/f_s$, and $4.3/f_s$. Table 8 of the [PCM510xA datasheet](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf) lists a low-latency playback filter delay of $3.5/f_s$.
 
 **Worked end-to-end hardware plus algorithm latency ledger.** Consider a $16\ \mathrm{kHz}$ symmetric WOLA front end with $N=512$ ($32\ \mathrm{ms}$), hop $H=128$ ($T_{\mathrm{hop}}=8.00\ \mathrm{ms}$), hop-aligned input DMA Ping-Pong half-buffers ($B_{\mathrm{DMA}}=128$), compute time $T_{\mathrm{comp}}=3.50\ \mathrm{ms}<T_{\mathrm{hop}}$, and negligible scheduling jitter. The table below contrasts **asynchronous uplink delivery** (pushing straight to ASR or RTP once computed) against **synchronous Ping-Pong playback** (clocked out via a matched TX DMA double buffer to a DAC):
 
 | Latency Stage | Async Uplink (ms) | Sync Ping-Pong (ms) | Physical Source & Accounting Rule |
 |---|---:|---:|---|
-| ADC / $\Sigma\Delta$ decimation group delay $L_{\mathrm{ADC}}$ | $1.07$ | $1.07$ | Linear-phase $17.1/f_s$ (low-latency $7.7/f_s\approx 0.48\ \mathrm{ms}$) |
+| ADC / $\Sigma\Delta$ decimation group delay $L_{\mathrm{ADC}}$ | $0.98$ | $0.98$ | At $16\ \mathrm{kHz}$: linear phase $15.7/f_s$, low latency $7.6/f_s\approx 0.48\ \mathrm{ms}$ |
 | Input DMA Ping-Pong capture fill $L_{\mathrm{DMA,in}}$ | $8.00$ | $8.00$ | Collects $H=128$ fresh samples before Half-Transfer IRQ |
 | Symmetric WOLA overlap-add wait $L_{\mathrm{OLA}}$ | $24.00$ | $24.00$ | Waits $N/H-1=3$ hops (combined with above: $T_{\mathrm{WOLA}}=32\ \mathrm{ms}$) |
 | DSP compute / TX Ping-Pong window | $+3.50$ | $+8.00$ | Async adds $T_{\mathrm{comp}}$; sync absorbs it inside $T_{\mathrm{hop}}$ |
 | DAC digital-filter group delay $L_{\mathrm{DAC}}$ | — | $0.22$ | Low-latency mode $3.5/f_s$ (local playback path only) |
-| **Total end-to-end latency** | **$36.57$** | **$41.29$** | Switching to OLS or short synthesis trims $24.00\ \mathrm{ms}$ |
+| **Total end-to-end latency** | **$36.48$** | **$41.20$** | An OLS or short-synthesis design that can reconstruct the corresponding output as soon as the current input hop is complete removes the $24.00\ \mathrm{ms}$ wait for subsequent hops shown here. Recalculate filter group delay and computation for the new design |
 
 Two accounting rules keep this ledger exact. First, never double-count the first hop: filling the $H=128$-sample input DMA buffer ($8.00\ \mathrm{ms}$) is already the first hop of symmetric WOLA ($T_{\mathrm{WOLA}}=32.00\ \mathrm{ms}$), while the remaining $(N-H)/f_s=24.00\ \mathrm{ms}$ is the overlap-add synthesis wait.
 
-Second, separate **asynchronous uplink** from **synchronous Ping-Pong buffering**. On an asynchronous uplink, enhanced frames leave as soon as compute ends, so $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ adds directly ($36.57\ \mathrm{ms}$). Under synchronous Ping-Pong buffering, as long as $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$, compute time is absorbed inside the $8.00\ \mathrm{ms}$ TX double-buffer window ($41.07\ \mathrm{ms}$ to TX DMA swap, $41.29\ \mathrm{ms}$ including DAC)—so avoid double-counting $3.50\ \mathrm{ms}$ and $8.00\ \mathrm{ms}$ (cf. Exercise [E10-17](#e10-17)).
+Second, separate **asynchronous uplink** from **synchronous Ping-Pong buffering**. On an asynchronous uplink, enhanced frames leave as soon as compute ends, so $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ adds directly ($36.48\ \mathrm{ms}$). Under synchronous Ping-Pong buffering, as long as $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$, compute time is absorbed inside the $8.00\ \mathrm{ms}$ TX double-buffer window ($40.98\ \mathrm{ms}$ to TX DMA swap, $41.20\ \mathrm{ms}$ including DAC)—so avoid double-counting $3.50\ \mathrm{ms}$ and $8.00\ \mathrm{ms}$ (cf. Exercise [E10-17](#e10-17)).
 
 Formal test reports should avoid reporting a bare "mean latency" alone. Include median ($\mathrm{p50}$) and tail quantiles ($\mathrm{p95}$, $\mathrm{p99}$), sample count, test duration, and quantile interpolation convention (nearest-rank vs. linear differences are examined in Chapter 11, Exercise [E11-04](11_selection-guide.md#e11-04)).
 
@@ -172,6 +177,8 @@ Production audio stacks typically decouple lock-free transport from heavy DSP an
 On microcontrollers or RTOS-driven embedded audio DSPs (e.g., ARM Cortex-M7, Cortex-A, or Cadence HiFi), physical sample transport relies on **DMA Ping-Pong Double Buffering**. A contiguous memory buffer sized to twice one frame period is divided into Ping and Pong halves: when DMA fills Ping and raises a Half-Transfer IRQ, hardware switches smoothly to Pong while the DSP reads Ping; the Transfer-Complete IRQ then swaps roles for a zero-copy pipeline.
 
 ![Figure 106: Lock-free real-time audio pipeline and DMA ping-pong double buffering](../figures_en/fig106_realtime_lockfree_dma.png)
+
+[Open Figure 106 at full size (real-time audio pipeline)](../figures_en/fig106_realtime_lockfree_dma.png)
 
 Reading Fig. 106 from left to right aligns all three hardware and software boundaries: hardware DMA Ping/Pong double buffering and the high-priority ISR callback (across the cache-coherency line), the lock-free SPSC ring queue bridged by atomic read/write indices, and the fixed-memory real-time DSP worker ($< T_{\mathrm{hop}}$) paired with a non-blocking low-priority telemetry bypass. On processors with write-back L1/L2 data caches, guard three cache-coherency points carefully:
 
@@ -259,8 +266,8 @@ $$
 
 Compare two mechanical designs at $c=343\ \mathrm{m/s}$:
 
-- **Short, wide port with a compact front cavity**: taking $d=1.0\ \mathrm{mm}$, $L_{\mathrm{eff}}=1.8\ \mathrm{mm}$, and $V=1.5\ \mathrm{mm}^3$ in Eq. (10-3) yields $f_H\approx 29.4\ \mathrm{kHz}$, safely above speech and human hearing.
-- **Long, narrow port with a large dead cavity**: if mechanical constraints force $d=0.8\ \mathrm{mm}$, $L_{\mathrm{eff}}=5.0\ \mathrm{mm}$, and $V=10\ \mathrm{mm}^3$, resonance drops to $f_H\approx 5.47\ \mathrm{kHz}$, introducing strong peak-and-notch ripple and rapid phase shifts inside core consonant frequencies.
+- **Short, wide port with a compact front cavity**: Taking $d=1.0\ \mathrm{mm}$, $L_{\mathrm{eff}}=1.8\ \mathrm{mm}$, and $V=1.5\ \mathrm{mm}^3$ in Eq. (10-3) yields $f_H\approx 29.4\ \mathrm{kHz}$. This first-order resonance lies above the speech band.
+- **Long, narrow port with a large dead cavity**: Taking $d=0.8\ \mathrm{mm}$, $L_{\mathrm{eff}}=5.0\ \mathrm{mm}$, and $V=10\ \mathrm{mm}^3$ puts $f_H\approx 5.47\ \mathrm{kHz}$ inside the wideband speech range. Damping and the full acoustic path determine the magnitude and phase around the resonance. Measure both after assembly.
 
 Outdoor and wearable devices often bond expanded polytetrafluoroethylene (ePTFE) waterproof breathable membranes over pickup ports. In a sub-wavelength lumped model, the membrane and micro-cavity form a series acoustic impedance $Z_a(\omega)=R_a+\mathrm{j}\omega M_a+1/(\mathrm{j}\omega C_a)$, where specific acoustic resistance spans tens to hundreds of $\mathrm{MKS\ Rayl}$ ($\mathrm{Pa\cdot s/m}$). High $R_a$ or thick adhesive rings roll off high frequencies, while lot-to-lot tension scatter introduces several to over ten degrees of inter-channel phase mismatch above $3\text{--}4\ \mathrm{kHz}$, weakening superdirective and deep-null beamformers.
 
@@ -276,7 +283,7 @@ Moreover, MEMS diaphragms have nonzero mechanical acceleration ($g$-)sensitivity
 | **I²S** | $3\text{--}4$ wires (`BCLK`, `LRCLK`, `DATA`, optional `MCLK`) | $2$ PCM channels per data line | On-board short run ($<20\ \mathrm{cm}$) | Word clock equals $f_s$ directly (no decimation); scaling to $8$ mics demands multiple parallel I²S ports and high pin count |
 | **TDM** | $3\text{--}4$ wires (`BCLK`, `FSYNC`, `DATA`, optional `MCLK`) | $4/8/16$ PCM channels per line (e.g., TDM8) | On-board / short flex ($<30\ \mathrm{cm}$) | $48\ \mathrm{kHz}$ TDM8 ($32\ \mathrm{bit}$ slots) hits $12.288\ \mathrm{MHz}$ bit clock; demands crosstalk and reflection control |
 | **MIPI SoundWire** | Two-wire multi-drop audio/control bus | Multiple peripherals sharing audio and register control | Board/flex interconnect subject to electrical design | Distinguish the physical SoundWire specification (v1.3) from **DisCo for SoundWire v2.0**, which describes device configuration; DisCo v2.0 is not a higher-throughput physical-bus revision |
-| **A²B** | $2$-wire unshielded twisted pair (single UTP daisy chain) | Up to $32$ upstream/downstream $24\ \mathrm{bit}$ PCM + I²C control | Long run ($15\ \mathrm{m}$/hop, $40\ \mathrm{m}$ chain) | Chain-wide hardware-synchronized clock, deterministic $<50\ \mu\mathrm{s}$ latency, and phantom bus power; requires dedicated transceiver ICs |
+| **A²B** | Two-wire unshielded twisted-pair daisy chain | AD242x example: up to $32$ channels per direction within the shared slot budget | AD2428W: up to $15\ \mathrm{m}$ between nodes and $40\ \mathrm{m}$ per chain | AD2428W bus transport takes under $50\ \mu\mathrm{s}$ in one clock domain. Budget converters and buffers separately. Check the [part specifications](https://www.analog.com/en/resources/analog-dialogue/articles/how-a2b-technology-and-digital-microphones-enable-superior-performance-in-automotive-applications.html) for reach and bus power. |
 | **USB UAC2** | USB isochronous audio | Multichannel PCM; supported formats depend on the device | External USB link | Asynchronous IN capture conveys the device-clocked sample stream; asynchronous OUT playback uses explicit feedback or an eligible same-clock IN stream for implicit feedback. Do not require a separate feedback endpoint for every capture stream |
 
 **PDM decimation and Hogenauer two's-complement wrap-around.** Digital PDM microphones emit a high-rate 1-bit pulse stream that host chips typically decimate first using a multiplier-free Cascaded Integrator-Comb (CIC) filter. A natural puzzle arises immediately: integrators have poles right on the unit circle at $z=1$ and overflow continuously, so why can hardware let integrators wrap around freely and still recover the exact sum at the final comb stage?
@@ -294,7 +301,7 @@ $$
 w[4]-w[0]=(-76)-(+100)=-176\equiv -176+256=\mathbf{+80}\pmod{256}.
 $$
 
-Even though the integrator wrapped negative on Step 2, modular subtraction restores exact $+80$ with zero error. This is the **modular wrap-around theorem** proved by [Hogenauer (1981, *IEEE TASSP* 29(2):155–162)](https://doi.org/10.1109/TASSP.1981.1163535): addition and subtraction modulo $2^B$ form a commutative ring, so when all $N$ integrators and $N$ combs use identical non-saturating $B$-bit two's-complement arithmetic, pole–zero cancellation holds identically modulo $2^B$:
+The integrator wraps on Step 2 and the final modular subtraction still restores $+80$. [Hogenauer (1981, *IEEE TASSP* 29(2):155–162)](https://doi.org/10.1109/TASSP.1981.1163535) explains when wrap-around is valid. With the same non-saturating $B$-bit arithmetic in all stages, reducing after each addition and subtraction gives the same residue as reducing at the end. The $N$ comb differences cancel the $N$ integrations modulo $2^B$:
 
 $$
 \left(\frac{1-z^{-RM}}{1-z^{-1}}\right)^N = \left(\sum_{k=0}^{RM-1} z^{-k}\right)^N \pmod{2^B}.
@@ -317,15 +324,15 @@ B_{\max}
 \tag{10-4}
 $$
 
-**Failure boundary**: Exact recovery holds only while $B\ge B_{\max}$; dropping even one bit lets the *final* comb output exceed register range and permanently alias to the wrong sign (e.g., all-$+1$ DC input wrapping negative). Verify three practical details from Eq. (10-4):
+**Failure boundary**: $B\ge B_{\max}$ guarantees that every full-range input has a representable output. With fewer bits, an individual result still recovers exactly if it fits. In the four-sample example, an 8-bit register restores the sum of four $+20$ inputs as $+80$. The sum of four $+40$ inputs, $+160$, wraps to $-96$. Check three practical details from Eq. (10-4):
 
 1. **Unsigned vs. signed two's-complement input width**: Inside a PDM mic, a high-order $\Sigma\Delta$ modulator runs at $f_{\mathrm{PDM}}=Rf_s$ (e.g., $3.072\ \mathrm{MHz}$ for $48\ \mathrm{kHz}, R=64$; $1.024\ \mathrm{MHz}$ for $16\ \mathrm{kHz}, R=64$), pushing quantization noise upward. With maximum DC gain $G_{\max}=(RM)^N$, register growth is $\lceil N\log_2(RM)\rceil$ bits, splitting by input coding:
     - **Unipolar unsigned $\{0,1\}$ ($B_{\mathrm{in}}=1\ \mathrm{bit}$)**: For $\mathrm{Sinc}^4$ ($N=4, M=1$), first-stage $R_1=16$ ($G_{\max}=2^{16}$) needs $1+16=\mathbf{17\ \mathrm{bit}}$ unsigned registers and single-stage $R_2=64$ ($G_{\max}=2^{24}$) needs $1+24=\mathbf{25\ \mathrm{bit}}$ unsigned registers. Hardware RTL often accumulates modulo-unsigned and subtracts constant DC offset $(RM)^N/2$ afterward to save $1\ \mathrm{bit}$.
     - **Bipolar signed two's complement $\{-1,+1\}$ ($B_{\mathrm{in}}=2\ \mathrm{bit}$)**: Representing both $+1$ and $-1$ requires $B_{\mathrm{in}}=2\ \mathrm{bit}$. Because a $k$-bit signed ceiling is only $2^{k-1}-1$ ($2^{16}-1=65{,}535<65{,}536$), full-scale $+1$ overflows $17/25$-bit signed registers; overflow-free widths are $2+16=\mathbf{18\ \mathrm{bit}}$ ($6\ \mathrm{bit}$ headroom in a 24-bit signed register) and $2+24=\mathbf{26\ \mathrm{bit}}$ ($2\ \mathrm{bit}$ past 24-bit; see Exercise [E10-27](#e10-27)).
 
-2. **Shaped-noise aliasing and passband droop**: Let $L_{\Sigma\Delta}$ denote the $\Sigma\Delta$ modulator order inside the PDM microphone (typically $L_{\Sigma\Delta}=4$). Because shaped quantization noise PSD rises at $6L_{\Sigma\Delta}=24\ \mathrm{dB/octave}$, the CIC order typically satisfies $N\ge L_{\Sigma\Delta}+1$ (or decimates to $2f_s\text{--}4f_s$ before sharp half-band FIRs).
+2. **Shaped-noise aliasing and passband droop**. Far below $f_{\mathrm{PDM}}$, the ideally shaped noise PSD of an $L_{\Sigma\Delta}$-order modulator rises by about $6L_{\Sigma\Delta}\ \mathrm{dB}$ per octave ($24\ \mathrm{dB}$ for fourth order). For a single-stage CIC, start by evaluating $N\ge L_{\Sigma\Delta}+1$. Another option is to decimate to $2f_s$ or $4f_s$ with $\mathrm{Sinc}^4$, then use half-band FIR stages. Check noise power folded into the target band at each stage and the passband droop of the full chain before choosing the orders and rate changes.
 
-    Single-stage high-$R$ CICs droop heavily at the band edge: at $f_s=16\ \mathrm{kHz}, R=64, M=1$ ($f_{\mathrm{PDM}}=1.024\ \mathrm{MHz}$), $f=7\ \mathrm{kHz}$ has single-stage gain $\sin(7\pi/16)/[64\sin(7\pi/1024)]\approx 0.7136$ ($-2.930\ \mathrm{dB}$), compounding across $\mathrm{Sinc}^4$ to **$-11.72\ \mathrm{dB}$**. Production PDM interfaces therefore decimate to $2f_s$ or $4f_s$ first (at $3.072\ \mathrm{MHz}$, $R_1=16$ droops only $-0.0757\ \mathrm{dB}$ at $7\ \mathrm{kHz}$ with $\tau_g=9.766\ \mu\mathrm{s}$), followed by droop-compensation FIR and DC-blocking stages.
+    Take $f_s=16\ \mathrm{kHz}$, $R=64$, and $M=1$, so $f_{\mathrm{PDM}}=1.024\ \mathrm{MHz}$. At $N=5$, Eq. (10-4) still gives a $9\ \mathrm{kHz}$ component about $0.0527$ of its input amplitude ($-25.56\ \mathrm{dB}$) when it folds to $7\ \mathrm{kHz}$. At $7\ \mathrm{kHz}$ the gain per section is about $0.7136$, so a fourth-order CIC droops by **$-11.72\ \mathrm{dB}$**. Multistage decimation can reduce first-stage droop and allow for a compensation FIR and DC blocking afterward. For example, at $3.072\ \mathrm{MHz}$ with $R_1=16$, a fourth-order CIC droops by $-0.0757\ \mathrm{dB}$ at $7\ \mathrm{kHz}$ and has group delay $\tau_g=9.766\ \mu\mathrm{s}$.
 
 3. **Half-clock-cycle edge skew on stereo PDM lines**: Multiplexing Left and Right mics onto one `PDM_DATA` wire latches them on rising vs. falling edges. When residual acoustic skew equals half a bit-clock period, $\Delta t_{\mathrm{PDM}}=1/(2f_{\mathrm{PDM}})$, we get $\Delta t_{\mathrm{PDM}}\approx 0.4883\ \mu\mathrm{s}$ at $1.024\ \mathrm{MHz}$ ($0.1675\ \mathrm{mm}$ path offset, $1.406^\circ$ phase skew at $8\ \mathrm{kHz}$).
 
@@ -350,7 +357,7 @@ Crystal tolerances are quoted in parts per million ($\mathrm{ppm}$, $1\ \mathrm{
 
 Note that this $60\ \mathrm{ms}$ is cumulative index slip over $10\ \mathrm{min}$, not an acoustic TDOA within one frame. Even tens of $\mathrm{ppm}$ degrade both linear AEC and beamforming:
 
-- **Impulse creep and cancellation ceiling in linear AEC**: At $f_s=16\ \mathrm{kHz}$ and $\varepsilon=100\ \mathrm{ppm}$, playback and capture drift by $1.6$ samples/s—shifting the impulse response by $1$ tap every $0.625\ \mathrm{s}$. Even a $0.1$-sample lag ($\Delta\tau=6.25\ \mu\mathrm{s}$) causes $9^\circ$ phase error at $4\ \mathrm{kHz}$, holding coherent subtraction residual at $20\log_{10}|1-e^{-\mathrm{j}0.05\pi}|\approx -16.1\ \mathrm{dB}$ (capping ERLE near $+16.1\ \mathrm{dB}$) before the echo peak slides out of the FIR window.
+- **Impulse creep and cancellation ceiling in linear AEC**: At $16\ \mathrm{kHz}$ and $100\ \mathrm{ppm}$, playback and capture drift by about $1.6$ samples per second. In a $4\ \mathrm{kHz}$ tone test with equal echo and estimate amplitudes, $0.1$ sample of timing error ($6.25\ \mu\mathrm{s}$) gives $9^\circ$ phase error. The remaining amplitude fraction is $|1-e^{-\mathrm{j}0.05\pi}|$, or about $16.1\ \mathrm{dB}$ of attenuation for this tone. Measure broadband ERLE from signal energy. The echo peak leaves the FIR window according to its initial margin. For example, $48$ taps of margin allow about $30\ \mathrm{s}$ at this drift rate.
 - **High-frequency comb cancellation and SCM coherence decay**: Across unsynchronized mics, phase drift $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ grows in both $f$ and $T$. Equal-index averaging gives $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$, introducing envelope factor $|\cos(\pi f\Delta t)|$. At $T=1\ \mathrm{s}$ ($\Delta t\approx 99.99\ \mu\mathrm{s}$), $1\ \mathrm{kHz}$ loses just $0.44\ \mathrm{dB}$, whereas $4\ \mathrm{kHz}$ approaches $144^\circ$ shift and loses $10.20\ \mathrm{dB}$. Over an SCM averaging window $T_{\mathrm{avg}}$, constant phase rotation multiplies off-diagonal cross-spectra by ($\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$):
 
 $$
@@ -367,6 +374,8 @@ At $f=4\ \mathrm{kHz}$ and $\varepsilon=100\ \mathrm{ppm}$, a $T_{\mathrm{avg}}=
 Hardware design therefore follows one simple rule: **share a physical clock whenever possible**. Drive all ADCs and loopback DACs inside an enclosure from one master clock (`MCLK`/`BCLK`) and enable hardware clock locking on networked audio links; use software "online SRO estimation → fractional-delay SRC → thermal tracking" only across genuinely clock-independent devices.
 
 ![Figure 107: Multi-microphone hardware clock-synchronization topologies and fixed-point Q-format dynamic range](../figures_en/fig107_clock_sync_fixedpoint.png)
+
+[Open Figure 107 at full size (clock synchronization and fixed-point precision)](../figures_en/fig107_clock_sync_fixedpoint.png)
 
 Figure 107 places two foundational hardware ceilings side by side: Panel (a) contrasts shared master-clock synchronous capture (zero SRO, $\varepsilon=0$) against independent oscillators requiring asynchronous resampling.
 
@@ -768,7 +777,9 @@ Figure 40 and the `agc_blocks` group ($2\ \mathrm{s}$, $16\ \mathrm{kHz}$ piecew
 
 ![Figure 40: Block-size, gain-availability, and output envelope comparison on block peak-protect AGC](../figures_en/fig40_agc_blocks.png)
 
-In Fig. 40(a)–(b), Branch B ($100\ \mathrm{ms}$ blocks, green dashed) spans $[0.5,0.6)\ \mathrm{s}$ in block 6 and prematurely ducks $0.50\text{--}0.52\ \mathrm{s}$ down to $0.9329$, while Branch C reuses $10\ \mathrm{ms}$ coefficients on $100\ \mathrm{ms}$ blocks, slowing recovery $10\times$ to $1.9500$ over $1.00\text{--}1.10\ \mathrm{s}$. Lower playback volume before comparing the four WAVs (shared export gain $0.7$; [master manifest](../codes/chapters/ch00/audio/MANIFEST.json)):
+Figure 40(a) measures RMS in nonoverlapping $10\ \mathrm{ms}$ windows of the exported PCM. Each point marks the center of its input window. In (b), each step begins when the block's gain becomes available. The vertical markers in both panels show when the input amplitude changes. Branch B (green dashes) collects block 6 from $0.5$ to $0.6\ \mathrm{s}$, including the onset at $0.525\ \mathrm{s}$. At $0.6\ \mathrm{s}$ it applies $0.9329$ to the whole block, including the earlier samples.
+
+Branch C reuses $10\ \mathrm{ms}$ coefficients on $100\ \mathrm{ms}$ blocks and recovers $10\times$ more slowly, reaching only $1.9500$ for samples from $1.00$ to $1.10\ \mathrm{s}$. Lower playback volume before comparing the four WAVs (shared export gain $0.7$; [master manifest](../codes/chapters/ch00/audio/MANIFEST.json)):
 
 - [Synthetic input](../codes/chapters/ch10/audio/agc_blocks_input.wav)
 - [10 ms blocks, scaled via time constant](../codes/chapters/ch10/audio/agc_blocks_10ms.wav)
@@ -793,6 +804,7 @@ Industrial log-domain AGCs therefore divide short-term input level $L_{\mathrm{i
     $$
 
     joining slopes $1$ and $1/R$ continuously at $T_{\mathrm{knee}}\pm W/2$;
+
 4. **Lookahead limiter (near $-1\ \mathrm{dBFS}$)**: appends a $1\text{--}5\ \mathrm{ms}$ lookahead limiter at the output to catch sharp transients cleanly.
 
 #### Sample Peak, True Peak, and Integrated Loudness
@@ -801,7 +813,9 @@ Keeping discrete samples within $[-1,1]$ ($0\ \mathrm{dBFS}$) does not guarantee
 
 Hand-check an inter-sample overshoot example: at $48\ \mathrm{kHz}$, sample a $12\ \mathrm{kHz}$ cosine ($4$ samples/cycle) of amplitude $0.95$ and initial phase $\pi/4$, $x(t)=0.95\cos(2\pi\times 12000t+\pi/4)$. Discrete phases hit $\pi/4,3\pi/4,5\pi/4,7\pi/4,\dots$, so every digital sample has magnitude $0.95/\sqrt{2}\approx 0.67175$ ($\approx -3.46\ \mathrm{dBFS}$), yet the continuous crest midway between adjacent same-sign samples still reaches $0.95$.
 
-Multiplying by $1.4\times$ leaves digital samples below full scale ($0.94045<1$) while driving the DAC output to $0.95\times 1.4=1.33$ in analog clipping. On a $10\ \mathrm{s}$ tapered burst, `libebur128` reports sample peak $0.671751$ and true-peak estimate $0.946371$ ([`libebur128` notes](../codes/chapters/ch00/research_en/03_industrial_deployment.md#22-webrtc-legacy-vad-agc2-silero-vad-and-libebur128-loudness-true-peak)). Remember that digital $\mathrm{dBFS}$ / $\mathrm{LUFS}$ cannot convert to physical $\mathrm{dB\ SPL}$ without sensitivity calibration.
+Applying $1.4\times$ gain keeps the samples below full scale ($0.94045<1$), while ideal reconstruction peaks at $0.95\times1.4=1.33$. Clipping occurs if actual reconstruction reaches that level and the signal path has a linear ceiling of $1.0$. Hardware headroom and the filter response determine where it occurs.
+
+For the original $10\ \mathrm{s}$ tapered burst before gain adjustment, `libebur128` reports a sample peak of $0.671751$ and a true-peak estimate of $0.946371$. The [true-peak comparison in the deployment manual](../codes/chapters/ch00/research_en/03_industrial_deployment.md#webrtc-silero-libebur128) records the setup. Converting digital $\mathrm{dBFS}$ or $\mathrm{LUFS}$ to physical $\mathrm{dB\ SPL}$ also requires sensitivity calibration.
 
 #### Valid Frame Sizes and Session State Lifecycles in Control APIs
 
@@ -823,9 +837,11 @@ Porting floating-point prototypes onto MCUs, earbud DSPs, or integer NPUs crosse
 
 Keep this $90.3\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale sine quantization SNR $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.1\ \mathrm{dB}$ derived in [Chapter 0, §0.1.2](00_math-foundations.md#sec-0-1-2) Eq. (0-4), which compares sine power $1/2$ against uniform quantization variance $\Delta^2/12$.
 
-In classical array cores (power spectra, spatial covariances $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$, MVDR/WPE solves), pure 16-bit `Q1.15` hits a wall on **dynamic-range collapse under squaring** (see [§10.2.1](#sec-10-2-1), Fig. 107(b)). Suppose a distant talker has a typical $-42\ \mathrm{dBFS}$ high-band spectral bin (amplitude $2^{-7}\approx 0.0078$, `Q1.15` integer $256$). Squaring straight back into `Q1.15` yields $2^{-14}$, collapsing code $256^2/32768=2$ down to **$1\ \mathrm{bit}$ of mantissa precision**.
+Power spectra, spatial covariances $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$, and MVDR or WPE solves are sensitive to coarse quantization after squaring (see [§10.2.1](#sec-10-2-1), Fig. 107(b)). For a bin near $-42\ \mathrm{dBFS}$, `Q1.15` code $256$ represents $2^{-7}$. Squaring and storing in the same format represents $2^{-14}$ with code $256^2/32768=2$.
 
-Weaker speech bins or quiet noise floors underflow completely to zero: under round-to-nearest-even ($\operatorname{rne}$), everything at or below $-48.2\ \mathrm{dBFS}$ ($|X|\le 128$, since $128^2/2^{15}=0.5$ rounds to even $0$) vanishes (or $-45.2\ \mathrm{dBFS}$, $|X|\le 181$ under truncation), leaving SCMs singular. Conversely, unconditionally right-shifting every stage of a $512$-point fixed-point FFT throws away $9\ \mathrm{bits}$ ($54\ \mathrm{dB}$) of quiet-signal SNR.
+Weaker speech bins or quiet noise floors can underflow completely to zero. With round-to-nearest-even ($\operatorname{rne}$), everything at or below $-48.2\ \mathrm{dBFS}$ ($|X|\le 128$, since $128^2/2^{15}=0.5$ rounds to even $0$) vanishes, which can leave spatial covariances singular. With truncation, this happens at $-45.2\ \mathrm{dBFS}$ ($|X|\le 181$).
+
+For a $512$-point fixed-point FFT, shifting right by one at all nine butterfly stages to prevent overflow applies a total scale of $2^{-9}$. The effect of rounding on small intermediate values depends on the input and implementation. For a constant input with code $256$, the DC branch computes $(256+256)/2=256$ exactly at every stage, and the other bins are zero, matching the normalized FFT.
 
 To keep wide dynamic range at integer throughput, production DSP libraries (XMOS `lib_xcore_math`, ADI SHARC, Cadence HiFi) use **Block Floating-Point (BFP)**: an entire block ($N$ spectral bins or an $M$-mic vector) shares **one integer exponent $e_{\mathrm{blk}}$** with $B_m$-bit signed mantissas $\vec{m}$, representing $\vec{x}=(\vec{m}/2^{B_m-1})\,2^{e_{\mathrm{blk}}}$ (or $e_{\mathrm{int}}=e_{\mathrm{blk}}-(B_m-1)$ for integer mantissas).
 
@@ -833,9 +849,9 @@ Before butterflies, outer products, or additions, BFP scans block `headroom` (re
 
 Re-checking the peak-$256$ ($-42\ \mathrm{dBFS}$) `Q1.15` block: a 16-bit signed code has $6$ redundant sign bits. For single-value wide squaring ($s_{\mathrm{guard}}=0$), shifting left by $6$ gives $16384$ with $e_{\mathrm{blk}}=-6$ (adding two such positive codes would reserve $1$ guard bit and shift by $5$).
 
-Squaring after the shift yields mantissa $16384^2/32768=8192$ and shared exponent $2e_{\mathrm{blk}}=-12$, reconstructing exact $2^{-14}$ with **$13\ \mathrm{bits}$ of precision instead of $1\ \mathrm{bit}$** for just one extra integer per block.
+Squaring after the shift yields mantissa $16384^2/32768=8192$ and shared exponent $2e_{\mathrm{blk}}=-12$. It reconstructs the same exact $2^{-14}$. The squared-output step for this block is $2^{-27}$, or $4096$ times finer than the $2^{-15}$ step of plain `Q1.15`. Input quantization still limits the information available.
 
-Keep numerical precision distinct from statistical invertibility: even when BFP or 32-bit fixed-point avoids squaring underflow, scarce snapshots or coherent interferers still require trace-proportional diagonal loading during linear solves.
+Scarce snapshots or coherent interferers can leave the spatial covariance nearly rank deficient even when the arithmetic preserves squared values. Trace-proportional diagonal loading is an option when the mean diagonal power is positive. If silence yields a zero covariance, relative loading also vanishes. Skip the update and reuse the last valid weights or fall back to a fixed beamformer.
 
 On the neural `INT8` side ([ONNX Runtime quantization guide](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)): **Dynamic PTQ** quantizes weights offline and computes activation scales per call online; **Static PTQ** freezes activation scales offline from a calibration corpus covering loud close-talk, low SNR, and silence for pure-integer NPUs, clipping whenever calibration coverage is incomplete.
 
@@ -1011,7 +1027,9 @@ For laboratory certification of full-duplex hands-free and denoising terminals, 
 
 1. **ITU-T P.340 (Hands-free duplex classification)**: Aggressive half-duplex RES/NLP that mutes the mic whenever far-end audio plays achieves $>50\ \mathrm{dB}$ single-talk ERLE while clipping user barge-in.
 
-    This example reproduces the May 2000 edition. For product acceptance, check the [applicable ITU edition](https://www.itu.int/rec/T-REC-P.340/en). That edition of P.340 defines double-talk attenuation relative to nominal single-talk RMS $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ and double-talk levels $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ ([P.340 (05/2000), §8.1 Table 4 & §8.2](https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-P.340-200005-S!!PDF-E&type=items)):
+    The teaching example uses the historical tiers in [P.340 (05/2000), §8.1 Table 4 and §8.2](https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-P.340-200005-S!!PDF-E&type=items). The §7.1 reference method tracks output level through a speech-path switch with a $5\ \mathrm{ms}$ time constant. It compares the maximum at full activation with the minimum just after the switch.
+
+    For hand calculation, Eq. (10-25) estimates attenuation using whole-segment RMS values. Use $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ for single talk and $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ for double talk. Averaging over a full segment can hide brief muting. For product acceptance, check the [applicable edition](https://www.itu.int/rec/T-REC-P.340/en) for test signals, measurement points, and analysis.
 
     $$
     \begin{aligned}
@@ -1021,9 +1039,9 @@ For laboratory certification of full-duplex hands-free and denoising terminals, 
     \tag{10-25}
     $$
 
-    Equation (10-25) checks five **attenuation tiers** (also referred to as Categories 1–3 in parts of the literature): send limits **Type 1** ($\le 3\ \mathrm{dB}$), **Type 2a** ($\le 6\ \mathrm{dB}$), **Type 2b** ($\le 9\ \mathrm{dB}$), **Type 2c** ($\le 12\ \mathrm{dB}$), and **Type 3** ($>12\ \mathrm{dB}$), paired with receive limits $\le 3,5,8,10\ \mathrm{dB}$ and $>10\ \mathrm{dB}$ (worse direction governs; Exercise [E10-28](#e10-28)).
+    The exercise applies the historical Table 4 tiers to Eq. (10-25). The send limits for Types 1, 2a, 2b, and 2c are respectively $3$, $6$, $9$, and $12\ \mathrm{dB}$. The receive limits are $3$, $5$, $8$, and $10\ \mathrm{dB}$. A direction above its highest limit falls in Type 3. Exercise [E10-28](#e10-28) summarizes the two directions with the worse tier.
 
-    Critically, P.340 **mandates a joint double-talk echo-loss floor**: Types 1/2a/2b/2c require double-talk Talker Echo Loudness Rating $\mathrm{TELR}_{\mathrm{dt}}\ge 37/33/27/21\ \mathrm{dB}$ so bypassing AEC cannot earn a free pass. Single-talk ERLE cannot substitute for $\mathrm{TELR}_{\mathrm{dt}}$; without it, the classifier reports insufficient evidence (script key `insufficient_evidence`) rather than awarding a duplex class.
+    Historical §8.2 separately categorizes double-talk Talker Echo Loudness Rating ($\mathrm{TELR}_{\mathrm{dt}}$), with lower boundaries of $37$, $33$, $27$, and $21\ \mathrm{dB}$ for Types 1, 2a, 2b, and 2c. Measure this echo performance separately. Single-talk ERLE or attenuation alone does not establish duplex performance. The exercise records insufficient evidence when this measurement is missing.
 
 2. **ITU-T P.501 (Composite Source Signal, CSS)**: Natural speech varies frame by frame while white noise gets clamped by smart VADs. P.501's $350\ \mathrm{ms}$ **CSS** cycle joins a $48.62\ \mathrm{ms}$ voiced harmonic segment (activating speech paths), a $200\ \mathrm{ms}$ deterministic-spectrum PN segment (for variance-free transfer-function measurement), and a $101.38\ \mathrm{ms}$ pause, alternating $180^\circ$ polarity to remove DC bias.
 
@@ -1173,7 +1191,7 @@ Symptom-driven field triage guide:
 | Muffled speech or missing consonants | NS over-suppression, WPE prediction delay too short, AGC pumping | Beam pointing error, mic port blockage, PDM droop |
 | DOA slowly drifting over minutes | Independent clock domains, uncompensated SRO, silent sample drops | Thermal drift and enclosure mounting warp |
 | Poor wake rate despite healthy ASR WER | KWS tap point, pre-roll buffer truncation, domain mismatch, threshold | Over-aggressive VAD clipping wake-word onset |
-| Healthy mean RTF (<0.5) yet occasional clicks | Worst-case frame spikes, non-preemptive stalls, driver `xrun` | Memory bandwidth contention and thread spin-waits |
+| Mean $\mathrm{RTF}<1$ with occasional clicks | Per-frame time spikes, scheduling jitter or non-preemptive stalls, and driver `xrun` flags such as capture overrun or playback underrun | Mean RTF under the same load, memory bandwidth contention, and thread spin-waits |
 
 #### Known Faulty Microphones: Synchronously Subsetting Observations, Target Vectors, and Covariances
 
@@ -1268,7 +1286,7 @@ The bottom two rows expose a sharp evaluation trap: stale weights ($0.0050$ targ
 
 ![Figure 73: Effective weights, target preservation, and waveforms after Channel 0 failure](../figures_en/fig73_channel_failure.png)
 
-In Figure 73(a), after Channel 0 is zeroed, the original weights on Channels 1 and 2 remain $-0.5$ and $+0.5$. Recomputing the weights for the surviving subarray gives $+0.5$ on both channels. Panel (b) shows why NMSE alone cannot distinguish these outcomes: it is $1.50$ in both cases, while target preservation changes from $0.00$ to $1.00$. Panel (c) follows two cycles of the $500\ \mathrm{Hz}$ target over $4\ \mathrm{ms}$. The target vanishes with the original weights (red dashed) and reappears in phase with the recomputed weights (green dash-dot).
+In Figure 73(a), after Channel 0 is zeroed, the original weights on Channels 1 and 2 remain $-0.5$ and $+0.5$. Recomputing the weights for the surviving subarray gives $+0.5$ on both channels. Panel (b) shows why NMSE alone cannot distinguish these outcomes: it is $1.50$ in both cases, while target preservation changes from $0.00$ to $1.00$. Panel (c) shows two cycles of the $500\ \mathrm{Hz}$ target over $4\ \mathrm{ms}$ using PCM samples from the synthetic WAV files. The target vanishes with the original weights (red dashed) and reappears in phase with the recomputed weights (green dash-dot).
 
 Lower playback volume and audition the six companion WAVs:
 
@@ -1487,9 +1505,10 @@ At $11$ ticks service, Frame 0 finishes at tick $11$, dropping Frame 1 at tick $
 
 1. **Single-callback three-timestamp accounting**: Input capture age is $(5.015-5.000)\times 1000=15\ \mathrm{ms}$; DAC buffer lead time is $(5.045-5.015)\times 1000=30\ \mathrm{ms}$; exact ADC→DAC end-to-end latency is $(5.045-5.000)\times 1000=\mathbf{45\ \mathrm{ms}}$. The $3\ \mathrm{ms}$ callback CPU work executes *inside* $[5.015,5.045]\ \mathrm{s}$ and should not be double-counted as $48\ \mathrm{ms}$; deferring worker output to the *next* callback ($+10\ \mathrm{ms}$) raises latency to $55\ \mathrm{ms}$ (see [PortAudio `PaStreamCallbackTimeInfo` docs](https://files.portaudio.com/docs/v19-doxydocs/structPaStreamCallbackTimeInfo.html)).
 2. **Variable-length callback pairing and overflow invalidation**:
-   - **Probe A (index $120$)**: ADC time $100+120/16=107.5\ \mathrm{ms}$; published $122\ \mathrm{ms}$ ahead of Callback 1 ($124\ \mathrm{ms}$, offset $20$), DAC time $140+20/16=141.25\ \mathrm{ms}$, latency $\mathbf{33.75\ \mathrm{ms}}$.
-   - **Probe B (index $200$)**: ADC time $110+40/16=112.5\ \mathrm{ms}$; published $133\ \mathrm{ms}$—missing Callback 2 ($132\ \mathrm{ms}$) by $1\ \mathrm{ms}$—landing at Callback 3 start (DAC $155\ \mathrm{ms}$), stretching latency to $\mathbf{42.5\ \mathrm{ms}}$.
-   - **Probe C (index $480$)**: Callback 4 flags `paInputOverflow` (unknown-length drop); recovery flushes pending queues to silence, invalidating Probe C and logging *"3 planned, 2 succeeded, 1 aborted by input overflow with unknown drop count"* (hardware loopback guide in [Android Audio Latency Measurement](https://source.android.com/docs/core/audio/latency/measure#technique)).
+
+    - **Probe A (index $120$)**: ADC time $100+120/16=107.5\ \mathrm{ms}$; published $122\ \mathrm{ms}$ ahead of Callback 1 ($124\ \mathrm{ms}$, offset $20$), DAC time $140+20/16=141.25\ \mathrm{ms}$, latency $\mathbf{33.75\ \mathrm{ms}}$.
+    - **Probe B (index $200$)**: ADC time $110+40/16=112.5\ \mathrm{ms}$; published $133\ \mathrm{ms}$—missing Callback 2 ($132\ \mathrm{ms}$) by $1\ \mathrm{ms}$—landing at Callback 3 start (DAC $155\ \mathrm{ms}$), stretching latency to $\mathbf{42.5\ \mathrm{ms}}$.
+    - **Probe C (index $480$)**: Callback 4 flags `paInputOverflow` (unknown-length drop); recovery flushes pending queues to silence, invalidating Probe C and logging *"3 planned, 2 succeeded, 1 aborted by input overflow with unknown drop count"* (hardware loopback guide in [Android Audio Latency Measurement](https://source.android.com/docs/core/audio/latency/measure#technique)).
 
 <a id="e10-18"></a>
 
@@ -1676,7 +1695,7 @@ At $20\ \mathrm{kHz}$, single-stage $3.072\ \mathrm{MHz},\ R_2=64$ droops even d
 
 #### E10-28: ITU-T P.340 Double-Talk Duplex Classification and ITU-T P.808 Crowdsourced Rater Screening
 
-In hands-free testing with nominal single-talk RMS $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$, Candidates A, B, C achieve single-talk ERLEs of $48$, $35$, and $32\ \mathrm{dB}$ alongside double-talk RMS $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ of A $(0.04,0.20)$, B $(0.08,0.10)$, and C $(0.16,0.18)$.
+In this teaching example, whole-segment single-talk RMS is $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$. Candidates A, B, and C have single-talk ERLEs of $48$, $35$, and $32\ \mathrm{dB}$ and double-talk whole-segment RMS values $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ of A $(0.04,0.20)$, B $(0.08,0.10)$, and C $(0.16,0.18)$.
 
 Use the following synthetic ballots to examine P.808 screening. Each worker gives one integer vote from $1$ to $5$ for each of candidate C’s four clips, a trapping clip requesting a $1$, and two gold clips. Prior listeners gave the gold clips mean scores of $4.8$ and $1.4$. This exercise accepts both gold answers if their absolute deviations are at most $1.0$ and $r_{\mathrm{clean}}>r_{\mathrm{deg}}$. Classify the P.340 attenuation and compare the means before and after screening. See the [five-category scale in P.808 Annex A](https://www.itu.int/rec/T-REC-P.808-202106-I/en).
 
@@ -1691,10 +1710,12 @@ Use the following synthetic ballots to examine P.808 screening. Each worker give
 
 **Solution**: Three-step evaluation via §10.5 Eq. (10-25) and [`pdm_and_eval.py`](../codes/chapters/ch10/core/pdm_and_eval.py):
 
-1. **ITU-T P.340 attenuation category**: Apply Eq. (10-25) and take the worse direction. No double-talk TELR or specified acoustic measurement conditions are supplied, so the joint class remains unknown for every candidate:
-   - **Candidate A ($48\ \mathrm{dB}$ ERLE)**: send attenuation $20\log_{10}5\approx 13.98\ \mathrm{dB}>12\ \mathrm{dB}$ (`Type 3`), receive $0\ \mathrm{dB}$ (`Type 1`) $\implies$ **`Type 3` attenuation category**, failing the attenuation limits of the first four tiers;
-   - **Candidate B ($35\ \mathrm{dB}$ ERLE)**: send $7.96\ \mathrm{dB}$ (`Type 2b`), receive $6.02\ \mathrm{dB}$ (`Type 2b`) $\implies$ **`Type 2b` attenuation category**;
-   - **Candidate C ($32\ \mathrm{dB}$ ERLE)**: send $1.94\ \mathrm{dB}\le 3\ \mathrm{dB}$ (`Type 1`), receive $0.92\ \mathrm{dB}\le 3\ \mathrm{dB}$ (`Type 1`) $\implies$ **`Type 1` attenuation category**, with the joint class still requiring double-talk TELR and measurement evidence.
+1. **Teaching estimates grouped by historical limits**: Apply Eq. (10-25) and take the worse direction. The exercise provides neither short-time levels measured under historical §7.1 nor double-talk TELR, so evidence is insufficient for a joint classification:
+
+    - **Candidate A ($48\ \mathrm{dB}$ ERLE)**: send attenuation $20\log_{10}5\approx 13.98\ \mathrm{dB}>12\ \mathrm{dB}$ (`Type 3`), receive $0\ \mathrm{dB}$ (`Type 1`) $\implies$ **`Type 3` attenuation category**, failing the attenuation limits of the first four tiers;
+    - **Candidate B ($35\ \mathrm{dB}$ ERLE)**: send $7.96\ \mathrm{dB}$ (`Type 2b`), receive $6.02\ \mathrm{dB}$ (`Type 2b`) $\implies$ **`Type 2b` attenuation category**;
+    - **Candidate C ($32\ \mathrm{dB}$ ERLE)**: send $1.94\ \mathrm{dB}\le 3\ \mathrm{dB}$ (`Type 1`), receive $0.92\ \mathrm{dB}\le 3\ \mathrm{dB}$ (`Type 1`) $\implies$ **`Type 1` attenuation category**, with the joint class still requiring double-talk TELR and measurement evidence.
+
 2. **ITU-T P.808 quality screening and exact means**: `w1`–`w4` pass completely ($16$ votes totaling $69$); `w5` clicks $3$ mechanically (`trap_and_gold`) and is discarded; `w6` passes the trap yet flips the gold ranking (`gold_mismatch`) and is discarded. Exact raw vs. screened MOS:
 
 $$

@@ -16,6 +16,8 @@
 
 推送站点或媒体更新到 `main` 后，[Pages 发布工作流](../.github/workflows/pages.yml)会在同一检出目录内运行 `run_portable_ci.py` 与导出核验，通过后再上传 `site/`、`site_en/`、插图、试听音频与中英文 PDF。本地开发可直接打开 [`site/index.html`](../site/index.html) 或 [`site_en/index.html`](../site_en/index.html)，也可从[最新版 Release](https://github.com/nanless/microphone-array-tutorial/releases/latest)下载离线网页 ZIP（公式渲染需联网加载 MathJax）。
 
+中英单文件课程简介内嵌了课程示意图、样式和交互脚本，下载对应 HTML 后即可离线使用这些功能。LOCATA 房间实录音频和电平图由课程网站提供，打开单文件时需要联网加载。离线试听请在完整仓库中打开 `site/index.html` 或 `site_en/index.html`，并保留与站点配套的媒体目录。
+
 中英文课程首页源文件分别位于 [`course_home/`](course_home/) 与 [`course_home_en/`](course_home_en/)。修改模板、样式或交互后从仓库根目录运行：
 
 ```bash
@@ -28,6 +30,8 @@
 ```
 
 [LOCATA 试听与电平图](../assets/readme/cases/locata/NOTICE.txt)由 `scripts.course_home.prepare_locata` 生成：备齐 6 个已核摘要的原始成员和 `ffmpeg` 后，用 `.venv/bin/python -m scripts.course_home.prepare_locata /path/to/extracted --check` 只读重放（重生时先省略 `--check`，再核验并建站）。只改课程首页样式或交互不影响合订本 PDF；若修改了共享的 `build_site.py`，应同步按下方顺序重建 PDF。
+
+<a id="site-and-pdf-build"></a>
 
 ## 完整重生成顺序
 
@@ -90,7 +94,7 @@
 .venv/bin/python scripts/style_lint.py  # 正文教学文风与管道泄漏只读检查
 ```
 
-上述 `--build-date` 为显式封面日期示例，正式发布可按出版日指定或使用 `SOURCE_DATE_EPOCH`（跨环境字体与 Chrome 版本差异仍可能影响 PDF 字节）；Windows 平台将 `.venv/bin/python` 换为 `.venv\Scripts\python.exe`。使用 `--pdf-only` 时，构建器按现有合订 HTML 中的日期重建内存规范全文并逐字节校验后再打印；PDF 写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate`，跨日 CI 均按 PDF 自身日期复算，构建期间若检测到源变化会立即终止发布。
+上述 `--build-date` 为显式封面日期示例，正式发布可按出版日指定或使用 `SOURCE_DATE_EPOCH`（跨环境字体与 Chrome 版本差异仍可能影响 PDF 字节）；Windows 平台将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`。使用 `--pdf-only` 时，构建器按现有合订 HTML 中的日期重建内存规范全文并逐字节校验后再打印；PDF 写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate`，跨日 CI 均按 PDF 自身日期复算，构建期间若检测到源变化会立即终止发布。
 
 全部 32 套音频清单（主清单 + 30 套独立合成 + DEMAND 实录）的样本数与边界见[代码音频目录](../codes/chapters/README.md#audio-inventory)。普通生成器均支持只读 `--check`；房间与真实数据的只读核验使用：
 
@@ -132,7 +136,7 @@
 | `build_pdf.py` | 构建中文标签化 A4 合订本：合并 21 篇文档与封面/三级目录，Chrome 无头打印并写入保留结构树的三级书签（支持 `--html-only`、`--pdf-only`、`--no-bookmarks`、`--build-date`） | `dist/combined.html` 与 `dist/microphone-array-tutorial.pdf` |
 | `build_pdf_en.py` | 构建英文标签化 A4 合订本：合并 `chapters_en/` 21 篇与 `figures_en/` 126 图，写入三级书签、`en-US` 元数据与无损对象流压缩 | `dist/combined_en.html` 与 `dist/microphone-array-tutorial-en.pdf` |
 | `make_figures_en.py` | 无损英文插图流水线：基于 `figure_en_translations.json` 重绘全部 126 张图，`--scripts` 与全量运行样式一致，检查零残留中文/全角字符 | `figures_en/fig*.png`（126 张英文插图） |
-| `course_home_en/export_portable.py` | 将 `scripts/course_home_en/{index.html,home.css,home.js}` 导出为离线英文首页单文件（`--check` 只读逐字节比对） | `assets/readme/course-intro-en.html` |
+| `course_home/export_portable.py`、`course_home_en/export_portable.py` | 导出中英文单文件课程简介，内嵌示意图、样式和交互脚本，LOCATA 音频与电平图在线加载（`--check` 只读逐字节比对） | `assets/readme/course-intro{,-en}.html`、中文封面 SVG |
 | `build_markdown_helpers.py` | 共享 Markdown 数学与代码边界处理器，保护代码、HTML 与转义美元符并剔除顶栏 `🌐` 行 | 供构建器导入，无独立产物 |
 | `publication_dependencies_en.py`、`pdf_input_identity.py` | 英文发布显式依赖策略，以及两语 PDF 共用的构建日期、源摘要与规范 HTML 字节校验 | 供构建器与门禁导入 |
 | `figure_report_contracts.py`、`portable_figure_report_checks.py` | 固定 35 组图表报告身份，核报告字节与双语 PNG 绑定，并独立校验公式、PCM 整型与事件统计 | 只读错误清单 |
@@ -186,7 +190,27 @@
 .venv/bin/python scripts/make_math_figures.py
 ```
 
-第一条只读复算 `E00-01`～`E00-16`（覆盖球面几何、$\mathrm{SO}(3)$ 旋转、复相量/COLA、投影/SVD/Woodbury、瑞利商/GEV/Khatri–Rao、Wirtinger/NNLS/MM、复高斯/CRLB/维纳/Kalman、匈牙利指派及 Bessel/Legendre/球谐函数），不生成新 WAV；第二条复用 `ch00/core/chapter00_math.py` 绘制图 84～87 及 `ch00/reports/figure84`～`figure87_*.json`（见[练习与音频实验 §63](../codes/chapters/ch00/research/05_exercises_and_audio.md)）。
+第一条只读复算 `E00-01`～`E00-16`（覆盖球面几何、$\mathrm{SO}(3)$ 旋转、复相量/COLA、投影/SVD/Woodbury、瑞利商/GEV/Khatri–Rao、Wirtinger/NNLS/MM、复高斯/CRLB/维纳/Kalman、匈牙利指派及 Bessel/Legendre/球谐函数），不生成新 WAV；第二条复用 `ch00/core/chapter00_math.py` 绘制图 84～87 及 `ch00/reports/figure84`～`figure87_*.json`（见[第 0 章数学练习](../codes/chapters/ch00/research/05_exercises_and_audio.md#math-foundations-exercises)）。
+
+### 第 1 章练习：多麦平均、双耳线索和麦克风自噪声
+
+在仓库根目录运行下面的 NumPy 练习。从跨章 JSON 输出中找出 `E01-01`～`E01-03`，核对[第 1 章基础练习](../chapters/01_problem-definition.md#sec-1-3)。这条命令无需联网，也无需读取已发布的音频。
+
+```bash
+.venv/bin/python -m codes.chapters.ch00.cross_chapter.exercises_spatial
+```
+
+要输出 `E01-04`～`E01-11` 的完整 JSON，请在音频清单记录的原生成环境中运行下面的命令。它重算双耳和频谱两组音频的清单，并逐字节对比随仓库发布的 WAV。
+
+```bash
+.venv/bin/python -m codes.chapters.ch01.chapter01_experiments
+```
+
+在不满足原生成宿主判定条件（Apple Silicon、macOS 27 和 Python 3.13.12）的环境中，可运行第 1 章单元测试来核对数值结果、已发布 WAV 的摘要和 PCM 采样值。此时单测会跳过完整练习重放和直接启动脚本这两项，其余检查仍会执行。
+
+```bash
+.venv/bin/python -m unittest tests.test_codes_chapter01_experiments -v
+```
 
 ### 第 2 章：有限窗卷积、数字扫频与固定源码审计
 
@@ -197,7 +221,7 @@
 .venv/bin/python -m codes.chapters.ch02.examples.audit_upstream_models
 ```
 
-第一条复算 `E02-09`～`E02-20`；第二条只读核验 `ch02/stft_audio/` 的 3 段 WAV 与 6 份生成源摘要（图 45 同步写出 `ch02/reports/figure45_stft_convolution.json`）；第三条只读重放 4 段数字扫频 WAV（32000 点激励、三组 32160 点响应，65536 点全长 IR 与 161 点真值支持分开评分）。第四条对本地已核的 PRA/Acoular/doatools/pyfar 原方法作限定调用（默认打印终端，加 `--report codes/chapters/ch02/reports/upstream_model_contracts.json` 写当前报告，不覆盖旧 `upstream_models.json`），详见[练习与音频实验 §36](../codes/chapters/ch00/research/05_exercises_and_audio.md#36-第二章有限窗卷积二阶交叉项与窗归一化)与 §§50–51。
+第一条复算 `E02-09`～`E02-20`；第二条只读核验 `ch02/stft_audio/` 的 3 段 WAV 与 6 份生成源摘要。重绘图 45 时会写出 `ch02/reports/figure45_stft_convolution.json`。第三条只读重放 4 段数字扫频 WAV（32000 点激励、三组 32160 点响应，65536 点全长 IR 与 161 点真值支持分开评分）。第四条对本地已核的 PRA/Acoular/doatools/pyfar 原方法作限定调用（默认打印终端，加 `--report codes/chapters/ch02/reports/upstream_model_contracts.json` 写当前报告，不覆盖旧 `upstream_models.json`），详见[有限窗卷积](../codes/chapters/ch00/research/05_exercises_and_audio.md#finite-window-stft-audio)、[扫频反卷积](../codes/chapters/ch00/research/05_exercises_and_audio.md#sweep-deconvolution-audio)及[STFT 一致性练习 E02-18](../chapters/02_basics-signal-model.md#e02-18)。
 
 ### 第 3 章：几何消歧、基线标定与协同阵审计
 
@@ -243,7 +267,7 @@
 .venv/bin/python -m codes.chapters.ch11.examples.generate_selection_audio --check
 ```
 
-`chapter11_experiments.py` 复算 `E11-10`～`E11-22`：图 41 绘制四候选表；图 42 核验主清单 4 段 FIR 音频后读回 PCM；图 59 读取 8 段双场景独立 WAV（共同增益 0.8 与 8 点尾）；图 74 同频比较四候选噪声功率、3D 扩散 DI、硬约束与未测设备延迟（详见[第 11 章](../chapters/11_selection-guide.md)与[音频实验 §§33、44](../codes/chapters/ch00/research/05_exercises_and_audio.md)）。
+`chapter11_experiments.py` 复算 `E11-10`～`E11-22`：图 41 绘制四候选表；图 42 核验主清单 4 段 FIR 音频后读回 PCM；图 59 读取 8 段双场景独立 WAV（共同增益 0.8 与 8 点尾）；图 74 同频比较四候选噪声功率、3D 扩散 DI、硬约束与未测设备延迟（详见[第 11 章](../chapters/11_selection-guide.md)与[选型音频对照](../codes/chapters/ch00/research/05_exercises_and_audio.md#selection-audio)）。
 
 ### 第 12 章（扩展专题Ⅰ）：声学成像与稳定章节身份
 
@@ -255,7 +279,7 @@
 .venv/bin/python -m codes.chapters.ch12.examples.audit_upstream_imaging_contracts
 ```
 
-第 12 章含 18 题只读复算与 5 段 24 kHz 独立 WAV（完整 4 点传播尾），对应图 62～64 与图 75（四份报告绑定当前 4 份真实源）。作者 DAMAS 原模块核验需 NumPy、SciPy 与 matplotlib，运行 `python -B -m codes.chapters.ch12.examples.audit_damas_author_contracts`（显式 `--report codes/chapters/ch12/reports/damas_author_contracts_current.json` 写当前报告，原零 CSM `NameError` 与未运行 MATLAB/MEX 如实保留；详见[音频实验 §47](../codes/chapters/ch00/research/05_exercises_and_audio.md#471-18题分别核对什么)、[原源接口审计](../codes/chapters/ch00/research/01_spatial_and_tracking.md#imaging-contract-audit)与[来源手册 §13](../codes/chapters/ch00/research/04_source_reproduction.md#imaging-author-source)）。
+第 12 章含 18 题只读复算与 5 段 24 kHz 独立 WAV（完整 4 点传播尾），对应图 62～64 与图 75（四份报告绑定当前 4 份真实源）。作者 DAMAS 原模块核验需 NumPy、SciPy 与 matplotlib，运行 `python -B -m codes.chapters.ch12.examples.audit_damas_author_contracts`（显式 `--report codes/chapters/ch12/reports/damas_author_contracts_current.json` 写当前报告，原零 CSM `NameError` 与未运行 MATLAB/MEX 如实保留；详见[声学成像练习核验要点](../codes/chapters/ch00/research/05_exercises_and_audio.md#imaging-exercises-audio)、[成像接口审计](../codes/chapters/ch00/research/06_frontier_and_verification.md#ch12-imaging)与[DAMAS 原源码核验](../codes/chapters/ch00/research/04_source_reproduction.md#imaging-author-source)）。
 
 ### 第 13 章（扩展专题Ⅱ）：分布式已知统计、17 段音频与上游审计
 
@@ -265,7 +289,7 @@
 .venv/bin/python -m codes.chapters.ch13.examples.audit_upstream_distributed_contracts
 ```
 
-21 题覆盖任务相关压缩、广播更新、退化输入、时钟漂移、丢包、树形消息与 GEVD。17 段独立 WAV（共同增益 1、9 份绑定源，首次生成去掉 `--check`）支撑图 65～67：图 65/67 读回整数 PCM 核对 `E/D`，图 66 分开记录广播改变后的当前有效权重与旧求解提案。原 MATLAB 仅作源码静态审读，`paderwasn` 仅运行 3 个 NumPy AST 助手（详见[实验 §48](../codes/chapters/ch00/research/05_exercises_and_audio.md#distributed-exercises-audio)）。
+21 题覆盖任务相关压缩、广播更新、退化输入、时钟漂移、丢包、树形消息与 GEVD。17 段独立 WAV（共同增益 1、9 份绑定源，首次生成去掉 `--check`）支撑图 65～67：图 65/67 读回整数 PCM 核对 `E/D`，图 66 分开记录广播改变后的当前有效权重与旧求解提案。原 MATLAB 仅作源码静态审读，`paderwasn` 仅运行 3 个 NumPy AST 助手（详见[分布式阵列练习与音频](../codes/chapters/ch00/research/05_exercises_and_audio.md#distributed-exercises-audio)）。
 
 ### 第 14～15 章（扩展专题Ⅲ与Ⅳ）：可穿戴空间阵列与条件目标提取
 
@@ -278,7 +302,7 @@
 .venv/bin/python scripts/make_tse_figures.py
 ```
 
-第 14 章 16 题与 6 段独立 WAV（6 份绑定源）同步产出图 76～79 与 4 份 JSON 报告；第 15 章 15 题与 6 段独立 WAV（6 份绑定源）同步产出图 80～83 与 4 份 JSON 报告（详见[练习与音频实验 §§61–62](../codes/chapters/ch00/research/05_exercises_and_audio.md)）。
+第 14 章 16 题与 6 段独立 WAV（6 份绑定源）同步产出图 76～79 与 4 份 JSON 报告；第 15 章 15 题与 6 段独立 WAV（6 份绑定源）同步产出图 80～83 与 4 份 JSON 报告（详见[第 14 章音频](../codes/chapters/ch00/research/05_exercises_and_audio.md#wearable-exercises-audio)和[第 15 章音频](../codes/chapters/ch00/research/05_exercises_and_audio.md#tse-exercises-audio)）。
 
 ### 附录 A（第 16 章）：符号基线、已知噪声加权与求解器审计
 
@@ -288,7 +312,7 @@
 .venv/bin/python -B -m codes.chapters.appendix_a.examples.audit_upstream_solver_contracts --report codes/chapters/appendix_a/reports/upstream_solver_contracts_current.json
 ```
 
-`appendix_a_experiments` 复算 `E16-06`～`E16-15`（`E16-07` 先核 20 份主生成源再读 3 段脉冲 WAV，`E16-14` 核对 `weighted_audio/` 6 个成员与 28800 点稳态窗并由图 60 输出 `figure60_weighted_noise.json`，`E16-15` 求解完整相关噪声 GLS 与同步白化，见[音频实验 §45](../codes/chapters/ch00/research/05_exercises_and_audio.md)）。`audit_upstream_solver_contracts` 从已核原源码字节编译执行 `pb_bss` 模块（不读写 `.pyc`），记录原 4 例、4 组复数/批形状算例与 2 组 NumPy 对照，且仓内仅允许写入上述 `*_current.json`。
+`appendix_a_experiments` 复算 `E16-06`～`E16-15`（`E16-07` 先核 20 份主生成源再读 3 段脉冲 WAV，`E16-14` 核对 `weighted_audio/` 6 个成员与 28800 点稳态窗并由图 60 输出 `figure60_weighted_noise.json`，`E16-15` 求解完整相关噪声 GLS 与同步白化，见[加权降噪练习与音频](../codes/chapters/ch00/research/05_exercises_and_audio.md#weighted-noise-exercises)）。`audit_upstream_solver_contracts` 从已核原源码字节编译执行 `pb_bss` 模块（不读写 `.pyc`），记录原 4 例、4 组复数/批形状算例与 2 组 NumPy 对照，且仓内仅允许写入上述 `*_current.json`。
 
 <a id="附录-b-房间仿真复算"></a>
 
@@ -301,7 +325,7 @@
 .venv/bin/python -m codes.chapters.appendix_b.examples.audit_tac_contracts
 ```
 
-`appendix_b_experiments` 只读复算 `E17-03`～`E17-13`；`generate_response_audio --check` 核对 5 段同 DRR 音频与图 61 报告（见[音频实验 §46](../codes/chapters/ch00/research/05_exercises_and_audio.md)）；`check_room_assets` 核验 `room_audio/` 21 个普通成员与 18 段 PCM；`audit_tac_contracts` 检查 4 份固定 TAC 原文件的 10 项 AST 接口约束，零 PyTorch 执行。
+`appendix_b_experiments` 只读复算 `E17-03`～`E17-13`；`generate_response_audio --check` 核对 5 段同 DRR 音频与图 61 报告（见[同直达混响比音频](../codes/chapters/ch00/research/05_exercises_and_audio.md#equal-drr-audio)）；`check_room_assets` 核验 `room_audio/` 21 个普通成员与 18 段 PCM；`audit_tac_contracts` 检查 4 份固定 TAC 原文件的 10 项 AST 接口约束，零 PyTorch 执行。
 
 若需从头重算综合第 16 题的 6 位置房间仿真（需要 `pyroomacoustics==0.10.0`，版本见[官方 PyPI 页面](https://pypi.org/project/pyroomacoustics/0.10.0/)），请在临时隔离虚拟环境中输出到全新目录，不污染主 `.venv` 或覆盖随仓样本：
 
@@ -317,7 +341,9 @@ PRA_NUM_THREADS=2 /tmp/masp-room-pra/bin/python -m codes.chapters.appendix_b.exa
 
 ## 主环境与隔离可选上游核验
 
-主 `.venv` 按根目录 `requirements.txt` 固定 NumPy、matplotlib、Markdown 与 pypdf。运行 `unittest discover` 时，依赖外部包（SciPy、`pyroomacoustics==0.10.0` 或已编译单精度 FFTW 3.3.10）的 10 条可选记录会自动跳过（对应 15 个方法：原 DOA 1、原波束 2、作者 DAMAS 4、房间资产类 6、房间实算 1、原 C SMP-PHAT 重跑 1）；返回码 0 但显示 skip 表示这些可选路径未执行。
+主 `.venv` 按根目录 `requirements.txt` 固定 NumPy、matplotlib、Markdown、pypdf、Pillow 和 fonttools。首次运行可先做第 0 章自检（`.venv/bin/python -m unittest discover -s tests -p 'test_codes_ch00*.py' -v`）。跨平台发布检查可用 `.venv/bin/python scripts/run_portable_ci.py --simulate-portable`，它会更新合订 HTML 并按便携 CI 的规则筛选运行。
+
+直接运行 `unittest discover` 时，若缺少 SciPy、`pyroomacoustics==0.10.0` 或已编译的单精度 FFTW 3.3.10，相应上游与房间核验会跳过。这部分共 15 个测试方法，报告中合计为 10 条跳过记录。逐字节或浮点宿主敏感的完整回放还受生成环境约束。部分测试仅在原生成宿主（Apple Silicon、macOS 27、Python 3.13.12）执行。返回码为 0 只表示已执行的测试通过，实际覆盖范围以测试输出为准。
 
 如需在隔离环境实际执行全部 15 个可选上游与房间测试（前提：已按锁表拉取本地 `_downloads/` 源码缓存并具备 C 编译器），可运行：
 

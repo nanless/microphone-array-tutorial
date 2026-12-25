@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 4 章 · 声源定位（DOA 估计） · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 4 章 · 声源定位（DOA 估计）</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/04_doa-estimation.html" data-lang-peer="../site_en/04_doa-estimation.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 4 章 · 声源定位（DOA 估计）</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/04_doa-estimation.html" data-lang-peer="../site_en/04_doa-estimation.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -464,8 +467,9 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <hr />
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-e4b7b5c5da">4. 声源定位（波达方向，Direction of Arrival，DOA）</h1>
 <p>声源定位在工程上先要区分“找方向”和“定坐标”两件事。波达方向（Direction of Arrival，DOA）只给出声源相对阵列的角度，远场平面波模型就能支撑；完整的空间位置还包含声源到阵列的距离，通常依赖近场球面波曲率或多组分布式基线交会。</p>
-<p>本章从最直观的双麦克风互相关时差切入，逐步推到多麦网格扫描、几何方程解算与近场失配、自适应空间谱、子空间分解与源数估计，再过渡到稀疏重构、学习式定位与理论精度下界。为便于查阅，下表先汇总本章的核心缩写。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<p>本章从双麦克风互相关时差切入，逐步推到多麦网格扫描、几何方程解算与近场失配、自适应空间谱、子空间分解与源数估计，再过渡到稀疏重构、学习式定位与理论精度下界。</p>
+<p>第一次读本章，可以先在<a href="#sec-4-2">§4.2</a>用图 12 核对三个量：哪支麦先收到、两路差多少采样间隔、换算出的方向在哪一侧。接着读<a href="#sec-4-3">§4.3</a>，看多对麦克风如何一起挑选位置。需要区分同时说话的声源时，再读<a href="#sec-4-6">§4.6</a>的子空间方法和源数估计。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（缩写 / 中文与英文全称）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">缩写</th>
@@ -542,7 +546,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>为了在进入公式前先建立对“空间谱”的视觉直觉，图 11 在同一个双源窄带场景中并排画出 Bartlett、Capon 与 MUSIC 三种代表谱。场景设两个真源位于 $-20^\circ$ 和 $30^\circ$，相隔 $50^\circ$；阵列为 $M=8$ 元半波长间距均匀线阵，单阵元总信号功率相对白噪声功率的输入信噪比为 $20\ \mathrm{dB}$，以 $400$ 个独立快拍估计样本协方差 $\hat{\mathbf R}_{xx}$。</p>
 <p>其中 Capon 施加了微小的<strong>对角加载</strong>（在样本协方差矩阵主对角线上加上一丁点等效白噪声底，防止有限快拍下求逆失稳，详见 §4.5）：本图采用无量纲相对对角加载 $\alpha_{\mathrm{dl}}=10^{-6}$，即令 $\varepsilon_{\mathrm{rel}}=\alpha_{\mathrm{dl}}\operatorname{tr}(\hat{\mathbf R}_{xx})/M$，以 $\hat{\mathbf R}_{xx}+\varepsilon_{\mathrm{rel}}\mathbf I$ 参与线性求解；MUSIC 则直接传入真实源数 $K=2$。</p>
 <p>图 11 刻意采用 $50^\circ$ 大角间隔、自由场无混响与高信噪比，目的只是看清三类谱的典型几何轮廓。进入真实混响房间或两个声源靠得很近时，谱峰展宽与融合会显著加剧；近距双源的分辨成功率测试将在 <a href="#sec-4-8-1">§4.8.1</a> 用重复抽样实验单独检验。</p>
-<p><img alt="图11 DOA 空间谱估计对比" src="../figures/fig11_doa_spectrum.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig11_doa_spectrum.png"><img alt="图11 DOA 空间谱估计对比" src="../figures/fig11_doa_spectrum.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 11 时，先分清上下两个子图的纵轴物理含义，不要跨子图比较峰值的绝对高度：</p>
 <ul>
 <li><strong>图 11(a) 波束扫描类空间谱</strong>：横轴为候选方位角（$-90^\circ$～$90^\circ$），纵轴为按各自最大值归一化后的输出功率（单位 dB），两条竖向灰虚线与顶部倒三角标出 $-20^\circ$ 与 $30^\circ$ 真源方位。蓝色实线 Bartlett 谱是常规延迟求和波束在各方向的平均输出功率，受 $8$ 元线阵孔径限制，两个主瓣较宽，在两峰之间及外侧留下约 $-12$～$-18\ \mathrm{dB}$ 的旁瓣起伏。红色虚线 Capon/MVDR 谱在保持候选方向单位增益的同时自适应压低其余方向泄漏，主峰明显收窄，非声源方向的背景也压低到约 $-26\ \mathrm{dB}$。</li>
@@ -562,14 +566,14 @@ a_m(f,\theta)&=e^{-\mathrm{j}2\pi f\tau_{m1}}
 \end{aligned}$$</p>
 <p>当声源位于正角一侧（$\theta>0$）时，声波先到达靠右的麦克风 2、后到达靠左的麦克风 1，因此 $t_1>t_2$，对应 $\tau_{21}=t_2-t_1\lt 0$、$\tau_{12}=t_1-t_2>0$。用一句话记牢物理图景：<strong>$\tau_{12}>0$ 表示“声音到麦 1 比到麦 2 晚”</strong>，理想无噪连续波形满足 $x_1(t)=x_2(t-\tau_{12})$。</p>
 <p>怎样从两段录音里找出这个错位量？最直观的做法是把第二路离散序列 $x_2[n]$ 左右平移整数个采样点 $l$，每挪一格就和第一路 $x_1[n]$ 逐点相乘再累加，看停在哪一格时两条波形咬合得最紧：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-1" class="equation-anchor">$$\begin{aligned}
 R[l]&=\sum_n x_1[n]x_2[n-l],\\
 \hat\tau_{12}&=\frac{\arg\max_l R[l]}{f_s}.
 \end{aligned}\tag{4-1}$$</p>
 <p>式(4-1)中，整数滞后 $l$ 的单位是采样点，除以采样率 $f_s$ 后换算为秒。当 $x_2[n-l]$ 把先到的 $x_2$ 往右推迟 $l>0$ 格并恰好与晚到的 $x_1[n]$ 对齐时，$R[l]$ 在正滞后 $l>0$ 处达到最大，与 $\tau_{12}>0$ 的定义完全吻合。</p>
-<p>与<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>及<a href="16_appendix-symbols-math.html">附录 A</a>保持一致，若输入为复数基带序列，时域互相关的第二项须取复共轭 $x_2^*[n-l]$。需要注意复相关结果本身是复数：例如 $x_1=[0,\mathrm{j}]$、$x_2=[1,0]$ 在 $l=+1$ 处的复相关值为 $\mathrm{j}$，直接取实部会把真峰抹成 $0$。两路实音频且通道极性一致时，可按式(4-1)搜索有符号实相关最大值；若存在未知公共复相位旋转，则应改按模长 $|R[l]|$ 选峰。</p>
+<p>与<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>及<a href="16_appendix-symbols-math.html">附录 A</a>保持一致，若输入为复数基带序列，时域互相关的第二项须取复共轭 $x_2^*[n-l]$。需要注意复相关结果本身是复数：例如 $x_1=[0,\mathrm{j}]$、$x_2=[1,0]$ 在 $l=+1$ 处的复相关值为 $\mathrm{j}$，直接取实部会把真峰抹成 $0$。两路实音频且通道极性一致时，可按式(4-1)搜索有符号实相关最大值；若两路之间有未知的恒定相位差，可按模长 $|R[l]|$ 选峰。</p>
 <p>直接在时域对长度为 $N$ 的两段序列遍历全部滞后，需要 $O(N^2)$ 次乘加运算。借助傅里叶变换的相关定理，时域滑动乘加等价于频域逐频点计算互功率谱 $X_1(f)X_2^*(f)$（先对第二路频谱取共轭，再与第一路相乘）后做一次逆变换；再在互谱前乘上频域加权函数 $\Phi(f)$，就得到广义互相关（GCC）框架：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-2" class="equation-anchor">$$\begin{aligned}
 G_\Phi(f)&=\Phi(f)X_1(f)X_2^*(f),\\
 R_{x_1x_2}(\tau)&=\int_{-\infty}^{\infty}G_\Phi(f)
 e^{+\mathrm{j}2\pi f\tau}\,\mathrm{d}f,\\
@@ -589,16 +593,17 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 &=2B\operatorname{sinc}\!\big(2B(\tau-\tau_0)\big)
 \xrightarrow{B\to\infty}\delta(\tau-\tau_0).
 \end{aligned}$$</p>
-<p>在理想单径宽带模型下，PHAT 能把相关峰收窄为尖锐的脉冲。不过它也有明确的副作用：若某频点只有互不相关的背景噪声 $V_1,V_2$，白化后变为 $V_1V_2^*/|V_1V_2^*|=e^{\mathrm{j}\phi_{\mathrm{rand}}}$，模长依然为 $1$，相当于把纯噪声的随机相位放大到与强语音频点同等票权；同时 PHAT 也无法修复已被混响污染的相位，因此工程实现须在分母加入下限保护或频带筛选。</p>
-<p><strong>离散 <code>ifft</code> 的圆周补零与正负滞后索引映射</strong>。把式(4-2)落成代码时，设两帧长度分别为 $N_1$ 和 $N_2$。直接做 $N$ 点 DFT/IDFT 计算的是周期为 $N$ 的圆周互相关；要避免首尾回绕混叠，FFT 长度应满足 $N_{\mathrm{fft}}\ge N_1+N_2-1$，通常取不小于该值的 $2$ 的整数次幂，计算复杂度为 $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$。</p>
-<p>使用实信号单边谱接口 <code>rfft</code> 时，下标 $0\le k\le\lfloor N_{\mathrm{fft}}/2\rfloor$ 对应非负物理频率 $f_k=kf_s/N_{\mathrm{fft}}$；使用双边 DFT 接口 <code>fft</code> 时，后半段 $k>N_{\mathrm{fft}}/2$ 对应负频率 $(k-N_{\mathrm{fft}})f_s/N_{\mathrm{fft}}$。调用 <code>c = np.fft.ifft(G).real</code> 后，正负滞后分布在数组两端：</p>
+<p>在上述单径模型中，带宽越宽，PHAT 的主峰越窄。理想 PHAT 将语音和噪声的非零单帧互谱同样归一到单位模长，即 $Q=V_1V_2^*/|V_1V_2^*|$。即使总体噪声互谱为零，逐帧归一化之后的平均复权重也可能非零。例如取 $V_2=e^{\mathrm{j}\Theta}$，$\Theta$ 在 $[0,2\pi)$ 均匀分布，$V_1$ 以 $3/4$ 的概率取 $V_2$、以 $1/4$ 的概率取 $-3V_2$，且选择独立于 $\Theta$。两路均为零均值，$\mathbb E[V_1V_2^*]=0$，但 $\mathbb E[Q]=1/2$。若跨通道相干的干扰占优，PHAT 也可能在干扰时延形成主峰。分母门限或频带筛选可限制弱频点的影响。</p>
+<p><strong>离散 <code>ifft</code> 的补零与正负滞后索引</strong>。$N_{\mathrm{fft}}$ 点 DFT/IDFT 计算的是同周期的圆周互相关。对长度分别为 $N_1$ 和 $N_2$ 的有限序列做普通互相关，取 $N_{\mathrm{fft}}\ge N_1+N_2-1$ 可防止正负滞后回绕重叠。工程上通常取不小于该值的 $2$ 的整数次幂，计算量为 $O(N_{\mathrm{fft}}\log N_{\mathrm{fft}})$。</p>
+<p>实信号的单边谱使用 <code>rfft</code>，频率由 <code>np.fft.rfftfreq(Nfft, 1/fs)</code> 给出。双边谱使用 <code>fft</code>，频率用 <code>np.fft.fftfreq(Nfft, 1/fs)</code>。偶数长度的奈奎斯特频点在两种接口中分别标记为 $+f_s/2$ 和 $-f_s/2$，对应同一个离散频点。单边谱用 <code>c = np.fft.irfft(G, n=Nfft)</code>，完整双边谱用 <code>c = np.fft.ifft(G)</code>。实输入且加权保留共轭对称时，可取 <code>.real</code> 去掉舍入产生的虚部。复数输入须保留复数。所得数组的正负滞后分布在两端：</p>
 <ul>
 <li><strong>非负滞后在数组头部</strong>：下标 $m=0,1,\ldots,N_1-1$ 直接对应整数滞后 $l=0,+1,\ldots,+(N_1-1)$（麦 1 晚到或同时到达）；</li>
 <li><strong>负滞后卷绕在数组尾部</strong>：负整数滞后 $l=-(N_2-1),\ldots,-2,-1$（麦 1 比麦 2 早到）在模 $N_{\mathrm{fft}}$ 下落在数组末尾 $m=N_{\mathrm{fft}}-(N_2-1),\ldots,N_{\mathrm{fft}}-1$；</li>
-<li><strong>重排与孔径裁剪</strong>：把尾部切片 <code>c[-(N2-1):]</code> 拼到头部切片 <code>c[:N1]</code> 之前，即可得到沿 $l=-(N_2-1),\ldots,+(N_1-1)$ 单调排列的完整互相关序列，最后只保留满足物理最大时差 $|l|/f_s\le d/c$ 的区间参与搜峰。</li>
+<li><strong>重排与孔径裁剪</strong>：把尾部切片 <code>c[Nfft - (N2 - 1):]</code> 拼到头部切片 <code>c[:N1]</code> 之前。第 2 路只有一个样本时，尾部切片为空。得到的轴按 $l=-(N_2-1),\ldots,+(N_1-1)$ 排列。用于双麦定位时，再把候选滞后限制在物理区间 $|l|/f_s\le d/c$。</li>
 </ul>
-<p>这里还要区分未加权互相关与 PHAT 加权在有限长度上的差异。对 $\Phi(f)=1$ 的普通互谱，只要 $N_{\mathrm{fft}}\ge N_1+N_2-1$，频域补零重排就能与时域有限和式(4-1)达到双精度浮点一致；而 PHAT 除以 $|X_1[k]X_2^*[k]|$ 属于非线性谱白化，逆变换一般不再局限于 $N_1+N_2-1$ 点，改变 $N_{\mathrm{fft}}$ 会轻微改变周期采样曲线的数值，对比不同实现时应写明所用 FFT 长度与截取区间。</p>
-<p><img alt="图28 时域滑动乘加等于频域共轭乘加IFFT" src="../figures/fig28_gcc_two_ways.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>对 $\Phi(f)=1$ 的普通互相关，上述重排覆盖线性相关的全部非零区间，补零后的结果与式(4-1)只差浮点舍入误差。PHAT 的归一化会改变这一性质。本书 <code>gcc_phat</code> 在同一个滞后区间内搜峰，但加权后的周期序列可能在区间之外仍有非零值，增加 $N_{\mathrm{fft}}$ 也会改变保留滞后的取值。</p>
+<p>例如 $x_1=[1,1]$、$x_2=[1]$ 的普通互相关在滞后 $0,1$ 均为 $1$，保留非零互谱的相位并把零值置零后，取 $N_{\mathrm{fft}}=2$ 得 $[0.5,0.5]$，取 $N_{\mathrm{fft}}=4$ 则在同一滞后处得到约 $[0.6036,0.6036]$。对比 PHAT 实现时，记清 FFT 长度、加权规则和峰值搜索区间。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig28_gcc_two_ways.png"><img alt="图28 时域滑动乘加等于频域共轭乘加IFFT" src="../figures/fig28_gcc_two_ways.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 28 用 $\Phi(f)=1$ 的未加权互相关把“补零 + 频域共轭乘 + 尾部重排”完整演练了一遍：</p>
 <ul>
 <li><strong>图 28(a) 输入信号</strong>：横轴为采样点 $n$（展示前 $36$ 点），两条序列全长均为 $N_1=N_2=128$ 点；蓝色圆点线 $x_2[n]$ 先到达，红色方块线 $x_1[n]$ 在开头补 $4$ 个零，实现严格晚到 $4$ 个采样点。</li>
@@ -615,7 +620,7 @@ R^{\mathrm{PHAT}}_{x_1x_2}(\tau)
 </ul>
 <p>线性互相关按式(4-1)定义为 $R[l]=\sum_{n=0}^{7}x_1[n]x_2[n-l]$，下标越界处按 $0$ 处理。一般而言，两段长度 $8$ 的序列做完整线性互相关需补零至 $8+8-1=15$ 点以上；但在本例考察的 $l=0,1,2$ 三点处，非零项读取的下标 $2-l\in\{2,1,0\}$ 全部落在 $0\ldots 7$ 内部，没有发生边界卷绕，因此 $8$ 点 DFT/IDFT 在这三点处与线性互相关精确相等。</p>
 <p><strong>第一步：时域逐点代入</strong>。因为 $x_1[n]$ 只在 $n=2$ 处取非零值 $3$，求和号退化为单项 $R[l]=3\,x_2[2-l]$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（试探滞后 （采样点） / 读取的 下标）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">试探滞后 $l$（采样点）</th>
@@ -664,8 +669,8 @@ G[k]&=X_1[k]X_2^*[k]\\
 <p><strong>最终结果与边界说明</strong>：时域滑动与频域逆变换在 $l=0,1,2$ 处给出完全一致的 $0,0,6$，峰值位置同为 $\hat l=+2$。若在本例上继续施加理想 PHAT 归一化，由于单脉冲互谱模 $|G[k]|=6$ 在全部频点本来就平坦，归一化只把 $l=2$ 处的峰值从 $6$ 缩放到 $1$，其余格点仍为 $0$。只有当声源频谱高低起伏较大（例如低频重、高频弱的语音）时，PHAT 拉平谱包络、锐化相关主峰的作用才会显现出来。</p>
 <h3 id="sec-u-fd36cd6b05">频谱加权、弱频点保护与通道极性</h3>
 <p>在广义互相关式(4-2)中，更换频域权重 $\Phi(f)$ 就衍生出不同的经典时延估计器。读表前先认清三个频域二阶统计量：<strong>自功率谱</strong> $G_{11}(f)=\mathbb{E}[|X_1(f)|^2]$、$G_{22}(f)=\mathbb{E}[|X_2(f)|^2]$ 分别刻画两通道各自在频点 $f$ 的平均功率，<strong>互功率谱</strong> $G_{12}(f)=\mathbb{E}[X_1(f)X_2^*(f)]$ 刻画跨通道复相关性（加帽 $\hat G_{ij}$ 表示多帧样本估计）。</p>
-<p>将互谱模方除以两自谱之积，便得到无量纲的<strong>模平方相干度</strong> $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$：无噪单源时恒为 $1$，两通道互不相关的纯噪声频点趋近于 $0$。下表对比五种经典权重的统计动机与工程取舍，系统推导见 <a href="https://doi.org/10.1109/TASSP.1976.1162830">Knapp 与 Carter, <em>IEEE TASSP</em>, 1976</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<p>将互谱模方除以两自谱之积，便得到无量纲的<strong>模平方相干度</strong> $|\gamma_{12}(f)|^2=|G_{12}(f)|^2/[G_{11}(f)G_{22}(f)]\in[0,1]$：在两路功率均为正的频点，无噪单源的总体相干度为 $1$，互谱为零的纯噪声总体相干度为 $0$。有限帧估计会波动；源与噪声、噪声通道之间的两类相关性见<a href="02_basics-signal-model.html#sec-2-5-2">第 2 章 §2.5.2</a>。下表对比五种经典权重的统计动机与工程取舍，系统推导见 <a href="https://doi.org/10.1109/TASSP.1976.1162830">Knapp 与 Carter, <em>IEEE TASSP</em>, 1976</a>：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（加权名称 / 频域权重）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">加权名称</th>
@@ -737,7 +742,7 @@ G[k]&=X_1[k]X_2^*[k]\\
 <li><strong>PHAT 归一化与跨帧平均不可交换</strong>：因为除以 $|G|$ 是非线性操作，“先逐帧 PHAT 归一化再跨帧平均”与“先跨帧平均互谱再做 PHAT”会给出不同结果。例如两帧实互谱为 $G_1=+1$、$G_2=-9$ 时，先逐帧 PHAT 得 $+1$ 与 $-1$、跨帧平均为 $0$（等权对消）；先平均互谱得 $-4$ 再归一化则输出 $-1$（由高能量帧主导）。</li>
 <li><strong>三种分母小量保护规则的差异</strong>：设当前麦对最大互谱幅值为 $g_{\max}=\max|G|$、相对门限 $\delta=\varepsilon g_{\max}$，常见三种分母保护规则为</li>
 </ul>
-<p>$$\begin{aligned}
+<p id="eq-4-3" class="equation-anchor">$$\begin{aligned}
 Q_{\mathrm{add}}&=\frac{G}{|G|+\delta},\\
 Q_{\mathrm{floor}}&=\frac{G}{\max(|G|,\delta)},\\
 Q_{\mathrm{gate}}&=
@@ -747,7 +752,7 @@ G/|G|,&|G|>\delta,\\
 \end{cases}
 \end{aligned}\tag{4-3}$$</p>
 <p>取 $g_{\max}=1$、$\delta=0.01$ 在四个典型幅值 $g=|G|$ 上对比输出模长：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（互谱幅值 / 加常数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">互谱幅值 $g=\lvert G\rvert$</th>
@@ -783,11 +788,11 @@ G/|G|,&|G|>\delta,\\
 </tr>
 </tbody>
 </table></div>
-<p>看第二行 $g=0.01=\delta$ 最能分清三者特点：加常数压半为 $0.5$，设下限仍保留单位模 $1$，硬门限则直接置零。此外，工程现场很隐蔽的一类故障是<strong>通道极性接反</strong>：对任一通道乘以正增益不改变互谱相位与正峰位置；但单路乘以 $-1$ 会使有符号实相关曲线上下翻转、原正峰变负谷。排查异常时应先检查通道极性与全零静音输入（教学接口 <code>gcc_phat</code> 会对全零输入直接抛出异常，不静默返回 $0^\circ$）。</p>
+<p>看第二行 $g=0.01=\delta$ 最能分清三者特点：加常数压半为 $0.5$，设下限仍保留单位模 $1$，硬门限则直接置零。此外，工程现场很隐蔽的一类故障是<strong>通道极性接反</strong>：采用上述相对门限 $\delta=\varepsilon g_{\max}$ 时，对任一通道乘以正增益不改变互谱相位与正峰位置；但单路乘以 $-1$ 会使有符号实相关曲线上下翻转、原正峰变负谷。排查异常时应先检查通道极性与全零静音输入（教学接口 <code>gcc_phat</code> 会对全零输入直接抛出异常，不静默返回 $0^\circ$）。</p>
 <span id="sec-4-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-58a3f5a5c9">从时延峰到角度：插值、四麦亚采样对齐与图 12 模型</h3>
 <p>拿到双麦时延估计 $\hat\tau_{12}$ 后，在平面波假设与前半平面（$\theta\in[-90^\circ,90^\circ]$）内，由路程差关系 $c\tau_{12}=d\sin\theta$ 反解方位角：</p>
-<p>$$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$</p>
-<p>调用反正弦前应先核查<strong>物理可见域（visible region）</strong>：三维空间中的平面波恒满足 $|\sin\theta|\le 1$，因此时差绝对值不会超过端射渡越时间 $|\tau_{12}|\le\tau_{\max}=d/c$。若全局滞后轴峰值落在 $|c\hat\tau_{12}/d|>1$ 的不可见域，说明当前帧由强反射野值或跨源错配主导，应标记异常丢弃或预先把搜索窗裁剪到 $|\tau|\le d/c$，不宜把野值强行截断到 $\pm 90^\circ$ 端射角上。</p>
+<p id="eq-4-4" class="equation-anchor">$$\hat\theta=\arcsin\!\left(\frac{c\hat\tau_{12}}{d}\right).\tag{4-4}$$</p>
+<p>调用反正弦前应先核查<strong>物理可见域（visible region）</strong>：三维空间中的平面波恒满足 $|\sin\theta|\le 1$，因此时差绝对值不会超过端射渡越时间 $|\tau_{12}|\le\tau_{\max}=d/c$。若全局滞后轴峰值落在 $|c\hat\tau_{12}/d|>1$ 的不可见域，则该峰与已设阵元距离和同步直达声模型不相容。有可能是反射、噪声或跨源错配导致选错峰，也可能是通道时钟不同步。可以标记该帧并核查原因，或预先把搜索窗限制在 $|\tau|\le d/c$；直接把越界值映成端射角会误把异常峰当作定位结果。</p>
 <p>若外部文献以阵轴夹角计角，式(4-4)将 $\arcsin$ 换为 $\arccos$。还要记得，即便峰值落在可见域内，单基线在三维空间仍存在绕基线轴旋转的混淆锥与水平前后镜像，需要靠多条不共线基线收紧，详见<a href="03_array-geometry.html#sec-3-1">§3.1 几何可辨识性</a>。</p>
 <p>在工程系统中实现式(4-4)时，<strong>整数采样格点过粗</strong>与<strong>通道相位失配</strong>是两道主要精度瓶颈。在 $f_s=16\ \mathrm{kHz}$ 下，单采样周期 $T_s=62.5\ \mu\mathrm{s}$；对 $d=4\ \mathrm{cm}$ 小间距，滞后从 $0$ 格跳到 $1$ 格，角度就从 $0^\circ$ 跳到 $\arcsin(cT_s/d)\approx 32.4^\circ$。亚采样细化常用两条闭式路径：</p>
 <ol>
@@ -795,15 +800,16 @@ G/|G|,&|G|>\delta,\\
 <li><strong>频域 $Q$ 倍补零实周期三角插值</strong>：对偶数 $N$ 点实序列的单边互谱 $H_k$（$k=0,\ldots,N/2$），直流 $k=0$ 与旧奈奎斯特频点 $k=N/2$ 在双边谱中各出现一次，而内部正负共轭对 $k=1,\ldots,N/2-1$ 成对出现。</li>
 </ol>
 <p>以原采样周期为单位的连续三角插值曲线 $g(t)$ 与三点抛物线偏移式分别为</p>
-<p>$$\begin{aligned}
+<p id="eq-4-5" class="equation-anchor">$$\begin{aligned}
 \Delta l&=\frac{R[l^*-1]-R[l^*+1]}{D_R},\\
 D_R&=2\big(R[l^*-1]-2R[l^*]+R[l^*+1]\big),\\
 Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 &\quad+2\sum_{k=1}^{N/2-1}\operatorname{Re}\!\big\{H_k e^{+\mathrm{j}2\pi kt/N}\big\}.
 \end{aligned}\tag{4-5}$$</p>
-<p>用单边 <code>irfft</code> 实现 $Q$ 倍补零插值时，需同步执行两项边界修正：第一，先把旧奈奎斯特系数折半 $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$ 再补零，因为补零后该频点成为内部正频点，<code>irfft</code> 会自动添上共轭负频伙伴；第二，把逆变换输出整体乘以插值倍数 $Q$，抵消 <code>irfft</code> 除以 $QN$ 造成的幅度缩小。</p>
+<p>若式(4-5)中的三点曲率分母 $D_R=0$，二次拟合没有可用的抛物线顶点，跳过插值并保留整数滞后 $l^*$。</p>
+<p>用单边 <code>irfft</code> 实现 $Q$ 倍补零插值时，仅在原长度 $N$ 为偶数且 $Q>1$ 时才将旧奈奎斯特系数折半 $H_{N/2}\leftarrow\tfrac{1}{2}H_{N/2}$。此时原奈奎斯特点变成内部正频点，<code>irfft</code> 会自动添上共轭负频伙伴。把逆变换输出整体乘以 $Q$，抵消 <code>irfft</code> 除以 $QN$ 造成的幅度缩小。</p>
 <p>以 $N=8$ 全 $1$ 单边谱 $H=[1,1,1,1,1]$ 做 $Q=2$ 倍补零（理论半格点 $g(0.5)\approx 0.628417437$）检验三组做法：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（补零做法 / （零滞后））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">补零做法</th>
@@ -835,6 +841,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 </table></div>
 <p>只有第三行在全部 $16$ 个半格点上与式(4-5)达到 $10^{-16}$ 浮点一致，严格保持原整数格点取值。通道间未标定的相位响应差也会改变相关峰的形状或位置，其中随频率线性变化的相位差对应一个附加群时延，详见 <a href="10_engineering-practice.html#sec-10-2">§10.2</a>。</p>
 <p><img alt="图12 GCC-PHAT 原理" src="../figures/fig12_gcc_phat.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>窄屏设备可<a href="../figures/fig12_gcc_phat.png">打开图 12 原图</a>，依次查看波形、相关峰和角度示意。</p>
 <p>结合图 12 复算“波形错位 → 16 倍频域插值搜峰 → 角度反算”的完整数字链。仿真采用 $4096$ 点带限随机源（$300$～$6000\ \mathrm{Hz}$），在频域精确施加分数延迟并叠加标准差 $0.05$ 的高斯白噪，再以 $8192$ 点 FFT 配 $Q=16$ 倍补零插值提取峰值：</p>
 <ul>
 <li><strong>图 12(a) 两路信号放大窗口</strong>：截取 $2.0$～$2.5\ \mathrm{ms}$ 窗口，设定 $d=4\ \mathrm{cm}$、真源 $\theta=30^\circ$，理论时差 $\tau_0=d\sin 30^\circ/c=0.02/343\approx 58.309\ \mu\mathrm{s}$（折合 $16\ \mathrm{kHz}$ 下约 $0.933$ 个采样点）。蓝色圆点线（麦 2）先到，红色方块线（麦 1）向右平移约 $58\ \mu\mathrm{s}$ 后到。</li>
@@ -842,7 +849,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <li><strong>图 12(c) 平面波几何示意与角度反算</strong>：将 $\tau_{\mathrm{est}}=58.59375\ \mu\mathrm{s}$ 代入式(4-4)得 $\hat\theta=\arcsin(343\,\tau_{\mathrm{est}}/0.04)\approx 30.16^\circ$，相对 $30^\circ$ 真值仅偏高约 $0.16^\circ$。</li>
 </ul>
 <p><strong>四麦亚采样时差对照</strong>：把上述分数延迟推广到多通道阵列。以四元均匀线阵 $x=0,0.04,0.08,0.12\ \mathrm{m}$、远场 $\theta=30^\circ$、$c=343\ \mathrm{m/s}$、$f_s=16\ \mathrm{kHz}$ 为例，相邻阵元时差恰同为 $58.309\ \mu\mathrm{s}$（$0.932945$ 点）。若要把先到的麦 2～4 因果推迟至与最晚的麦 1 同相对齐，各通道到达时差与所需补偿延迟如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（麦克风 / 相对麦 的到达时差 （））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">麦克风 $m$</th>
@@ -878,7 +885,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <p>进入真实房间后，壁面反射会在直达声后叠加一连串延迟衰减副本，抬高 GCC-PHAT 背景起伏甚至长出更高的假峰。单报混响时间 $T_{60}$ 而不报直达混响比（DRR）无法判断定位趋势。</p>
 <p>图 13 用两因素拆解实验独立检验 $T_{60}$ 与 DRR 的联合作用：在 $16\ \mathrm{kHz}$ 采样率下，固定每路直达脉冲能量为 $1$（真实时差 $\tau_{12}=-9$ 点，即 $-0.5625\ \mathrm{ms}$），为两通道独立生成长度 $1.1T_{60}$ 的指数衰减随机反射尾，将反射尾总能量精确归一化到目标 $\mathrm{DRR}\in\{+6,\,0,\,-6\}\ \mathrm{dB}$，并遍历 $T_{60}\in\{0.1,\,0.4,\,0.8\}\ \mathrm{s}$ 共 $9$ 组条件。</p>
 <p>每组条件按固定随机种子重复 $150$ 次试验，完整卷积后截取 $1024$ 点（$64\ \mathrm{ms}$）观测帧且无传感器白噪声，互谱分母按式(4-3)加常数规则加入 $10^{-10}$ 防止除零；估计峰落在 $-9\pm 1$ 点内判为成功，逐次记录见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/reports/figure13_gcc_reverb.json"><code>figure13_gcc_reverb.json</code></a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（目标 DRR）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">目标 DRR</th>
@@ -911,7 +918,7 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <p>表末行揭示了<strong>固定 DRR 下的能量摊薄效应</strong>：当反射尾总能量锁在直达声的约 $4$ 倍（$\mathrm{DRR}=-6\ \mathrm{dB}$）时，$T_{60}=0.1\ \mathrm{s}$ 把这 $4$ 倍能量全部挤压在直达声身后极短区间内，单根早期反射抽头幅值很高、容易打出高于直达声的伪峰；而 $T_{60}=0.8\ \mathrm{s}$ 把同等总能量摊薄到 $8$ 倍长的衰减轴上，单滞后点反射幅值变矮，不易盖过直达峰。</p>
 <p>不过在同一物理房间内，说话人远离阵列时直达声按距离平方衰减而混响场近乎均匀，DRR 随距离急剧恶化，因此<strong>汇报混响定位指标时需同时给出 $T_{60}$ 与 $\mathrm{DRR}$（或声源距离）</strong>。</p>
 <p>工程上对抗低 DRR 混响主要有三项措施：优先抓取音节起始瞬态帧（onset）；在多帧滑窗上做直方图投票或送入第 9 章卡尔曼门控追踪器；或利用扩散场空间相干先验盲估<strong>相干扩散比（CDR）</strong>压低混响主导频点权重，详见 <a href="#sec-4-6-4">§4.6.4</a> 与 <a href="#e04-23">E04-23</a>。</p>
-<p><img alt="图13 GCC-PHAT 随 T60 与 DRR 的联合作用" src="../figures/fig13_gcc_reverb.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig13_gcc_reverb.png"><img alt="图13 GCC-PHAT 随 T60 与 DRR 的联合作用" src="../figures/fig13_gcc_reverb.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>逐一读图 13 的三个子图：</p>
 <ul>
 <li><strong>图 13(a) $\mathrm{DRR}=0\ \mathrm{dB}$ 单帧相关曲线</strong>（采用独立示例种子 <code>seed=7</code>）：横轴为时延（$-4$～$4\ \mathrm{ms}$），黑虚线标出真峰 $-0.5625\ \mathrm{ms}$。绿实线（$T_{60}=0.1\ \mathrm{s}$）在 $0$～$0.5\ \mathrm{ms}$ 处冒出接近 $0.4$ 的强早反射旁峰，红点线（$T_{60}=0.8\ \mathrm{s}$）则把反射能量摊平为更均匀的低幅起伏。</li>
@@ -919,17 +926,17 @@ Ng(t)&=H_0+H_{N/2}\cos(\pi t)\\
 <li><strong>图 13(c) 峰值对比度统计</strong>：纵轴为 $\max g/(\operatorname{median}|g|+10^{-12})$，实心标记与阴影带为 $150$ 次中位数与四分位区间（IQR），三条曲线按 $\mathrm{DRR}=+6,0,-6\ \mathrm{dB}$ 清晰分层。</li>
 </ul>
 <h3 id="sec-u-2dbb015342">基于时频稀疏性的双麦多说话人定位（WDO / DUET）</h3>
-<p>双麦 GCC-PHAT 每帧只提取一个全局主峰，遇到两名以上说话人同时发声往往难以应对。然而语音在 STFT 时频平面上具有很强的<strong>窗不相交正交性（W-Disjoint Orthogonality，WDO）</strong>：绝大多数活跃时频格 $(k,\ell)$ 只由其中一位说话人主导。</p>
+<p>每帧只取一个全局相关峰的双麦 GCC-PHAT，难以表示同一帧中的多个说话人。时频表示提供了另一种线索。<strong>窗不相交正交性（W-Disjoint Orthogonality，WDO）</strong>的理想条件是各声源的时频支撑互不重叠。在部分语音和分析窗组合下，一个说话人的主要能量落在其他说话人较弱的时频格，形成可用的近似（<a href="https://personal.math.ubc.ca/~oyilmaz/preprints/duet_YR.pdf#page=4">Yılmaz 与 Rickard，§III</a>）。</p>
 <p>利用这一稀疏性，<strong>DUET（Degenerate Unmixing Estimation Technique）</strong>由 <a href="https://doi.org/10.1109/TSP.2004.828896">Yılmaz 与 Rickard（<em>IEEE TSP</em>, 2004）</a>提出：在每个活跃时频格直接计算两麦复谱比 $X_2(k,\ell)/X_1(k,\ell)=\hat a(k,\ell)e^{-\mathrm{j}2\pi f_k\hat\delta(k,\ell)}$，进而提取瞬时相对衰减 $\hat\alpha(k,\ell)=\hat a-\hat a^{-1}$ 与相对时延</p>
 <p>$$\hat\delta(k,\ell)=-\frac{1}{2\pi f_k}\arg\!\left(\frac{X_2(k,\ell)}{X_1(k,\ell)}\right)\quad(f_k>0).$$</p>
 <p>注意此处 $\hat\delta=\tau_{21}=-\tau_{12}$，且需要阵元间距小于最短半波长以防相位卷绕。随后以时频能量 $|X_1 X_2|^p f_k^q$ 为权重在二维 $(\alpha,\delta)$ 平面上累加平滑直方图。</p>
-<p>若不同源的相对衰减与时延参数可区分，且各源都有足够占优的时频格，直方图便可聚出对应的峰团，突破“两麦只能定一源”的限制。需要注意，WDO 本身并不自动保证峰团分离（例如两源的混合比始终同为 $2$ 时会叠成同一簇），而且强混响破坏时频稀疏性后，峰团会迅速弥散融合。</p>
+<p>若各源的相对衰减与时延组合可区分，且各自有足够多的占优时频格，直方图可以形成多个峰团。具有相同衰减和时延的两个声源会落入同一簇。强混响也可能让单源占优的格子减少，使峰团变宽或重叠。</p>
 <blockquote>
 <p>单对麦克风在低 DRR 或多声源下容易被单个反射假峰带偏。第 4.3 节引入 SRP-PHAT，把所有麦克风对的整条相关响应投射到空间网格上联合投票。</p>
 </blockquote>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-3">4.3 SRP-PHAT：跨麦对累积空间响应</h2>
 <p>双麦 GCC-PHAT 只看一对通道，一旦某面墙的反射盖过直达峰就会报错。可控响应功率（SRP）换了一个视角：对空间网格中的每一个候选位置 $\vec r$，先按几何关系算出第 $(i,j)$ 对麦克风的预测时差 $\tau_{ij}(\vec r)$，再去读取各麦对在该预测时延处的 GCC-PHAT 值并累加，取总分最高的位置作为声源估计：</p>
-<p>$$\hat{\vec p}=\arg\max_{\vec r}\sum_{i\lt j}
+<p id="eq-4-6" class="equation-anchor">$$\hat{\vec p}=\arg\max_{\vec r}\sum_{i\lt j}
 R^{\mathrm{PHAT}}_{x_ix_j}\!\big(\tau_{ij}(\vec r)\big).\tag{4-6}$$</p>
 <p>式中近场预测到达时差为 $\tau_{ij}(\vec r)=(d_i(\vec r)-d_j(\vec r))/c$，其中 $d_m(\vec r)=\|\vec r_m-\vec r\|$ 表示候选点 $\vec r$ 到麦克风 $m$ 的距离。固定一对麦克风的非退化距离差时，平面上满足同一 $\tau_{ij}$ 的点组成下文 §4.4 要讲的双曲线。</p>
 <p>为什么式(4-6)明明是在对不同麦克风对 $i\lt j$ 求互相关之和，名字却叫“可控响应<strong>功率</strong>”？把频域延迟求和波束形成器的输出功率展开就能直接看清两者的等价关系。设第 $m$ 路频谱经单位模白化后记为 $\tilde X_m(f)=X_m(f)/|X_m(f)|$，将波束转向候选位置 $\vec r$，其时延补偿因子为 $e^{+\mathrm{j}2\pi ft_m(\vec r)}$，且满足 $t_i(\vec r)-t_j(\vec r)=\tau_{ij}(\vec r)$。把输出功率 $|Y(f,\vec r)|^2$ 拆成 $M$ 个对角自乘项与 $M(M-1)$ 个非对角交叉项：</p>
@@ -946,7 +953,7 @@ e^{+\mathrm{j}2\pi f\tau_{ij}(\vec r)}\Bigr\}.
 <h3 id="sec-u-e338181e89">几何预测、离散实现与加速算法家族</h3>
 <p>当候选点 $\vec r$ 落在真实声源处时，全部 $B=M(M-1)/2$ 个麦克风对在各自预测时差处同时读到直达主峰、同相累加胜出；在错误位置，即便个别麦对碰巧踩中反射旁峰，其余麦对时差也对不上。这种“保留整条相关曲线、到空间网格再联合投票”的策略，正是 SRP-PHAT 在混响下比两阶段硬挑峰更稳健的原因；多峰提取后送入追踪器的接口约定见<a href="09_source-tracking.html#sec-9-4">§9.4</a>。</p>
 <p>本书教学接口 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/core/doa.py"><code>doa.py::srp_phat</code></a> 实现远场方位角扫描，直接在传入的 $F$ 个非负频点与 $L$ 个 STFT 帧上按交叉项求和，远场预测到达时差由平面波投影给出 $\tau_{ij}(\theta)=-(\vec r_i-\vec r_j)^\top\vec u(\theta)/c$。记 $G_{ij}(k,\ell)=X_i(k,\ell)X_j^*(k,\ell)$：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-7" class="equation-anchor">$$\begin{aligned}
 g_{ij}&=\max_{k,\ell}|G_{ij}(k,\ell)|,\\
 Q&=\begin{cases}
 G/|G|,&|G|>\varepsilon g_{ij},\\
@@ -976,7 +983,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 <p><strong>输入与口径</strong>：平面 $4$ 麦矩形阵位于 $\vec r_1=(0,0)$、$\vec r_2=(0.04,0)$、$\vec r_3=(0,0.03)$、$\vec r_4=(0.04,0.03)\ \mathrm{m}$，即 $4\ \mathrm{cm}\times 3\ \mathrm{cm}$ 矩形；真实点声源位于 $\vec p=(2.0,1.5)\ \mathrm{m}$。取声速 $c=343\ \mathrm{m/s}$、采样率 $f_s=16\ \mathrm{kHz}$，单采样周期对应路程 $c/f_s=0.0214375\ \mathrm{m}$。</p>
 <p>为隔离波形噪声，本例给各麦对相关曲线设定理想归一化 $\operatorname{sinc}$ 峰模型：偏离真实时差 $\Delta\delta$ 个采样点时，相关取值为 $\sin(\pi\Delta\delta)/(\pi\Delta\delta)$（$\Delta\delta=0$ 时取 $1$）。</p>
 <p><strong>第一步：由真源坐标算出各麦距离与真实时差</strong>。按勾股定理 $d_i=\|\vec p-\vec r_i\|$ 算出四麦距离：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（麦克风 / 距离算式）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">麦克风 $i$</th>
@@ -1009,7 +1016,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 </table></div>
 <p>将麦对 $(i,j)$ 的真实时差折算为采样点数 $\delta_{ij}=(d_i-d_j)/0.0214375$：例如 $\delta_{12}=(2.500000-2.468117)/0.0214375\approx +1.4873$ 点。</p>
 <p><strong>第二步：对比候选点 A $(2.0,1.5)\ \mathrm{m}$（真源）与候选点 B $(0.5,0.5)\ \mathrm{m}$（近似同方向的近距错位点）</strong>。点 B 到四麦距离依次约为 $0.707107, 0.679412, 0.686222, 0.657647\ \mathrm{m}$，六对时差错位 $\Delta\delta_{ij}=\delta_{ij}(\vec r_B)-\delta_{ij}$ 与得分汇总如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（麦对 / 真值（即 A 的预测））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">麦对 $(i,j)$</th>
@@ -1065,7 +1072,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 </tbody>
 </table></div>
 <p><strong>最终结果与失效边界</strong>：候选点 A 六对满分得 $6.0000$；候选点 B 未舍入累加得 $5.6392$。尽管 B 与真源相距近两米，但因方位角接近且阵列对角孔径仅 $5\ \mathrm{cm}$，得分仍高达峰值的 $94\%$。另一象限候选点 $(-1.0,1.5)\ \mathrm{m}$ 六对贡献约 $0.12,0.83,0.10,0.05,0.86,0.12$，总分骤降至 $2.08$。可见厘米级小阵列对径向距离不敏感，且非常依赖亚采样插值。</p>
-<p><img alt="图14 SRP-PHAT 过程" src="../figures/fig14_srp_grid.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig14_srp_grid.png"><img alt="图14 SRP-PHAT 过程" src="../figures/fig14_srp_grid.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>要让距离维度也收窄成清晰交点，需要拉大阵列孔径。图 14 展示了一个米级分布式四麦定位算例：四只麦克风布置在 $(0,0),(4,0),(0,3),(4,3)\ \mathrm{m}$，真源位于 $(5.5,3.8)\ \mathrm{m}$，声速 $c=343\ \mathrm{m/s}$，每麦对采用标准差 $\sigma_\tau=1/6000\ \mathrm{s}\approx 166.7\ \mu\mathrm{s}$ 的高斯相关峰模型：</p>
 <ul>
 <li><strong>图 14(a) 候选点几何示意</strong>：四蓝点标出 $4\ \mathrm{m}\times 3\ \mathrm{m}$ 麦克风，红五角星为真源，绿方框为稀疏示意网格上的候选点 $\vec r$，四条橙色点线示意按距离差计算预测时延 $\tau_{ij}(\vec r)$。</li>
@@ -1080,7 +1087,7 @@ S(\theta)&=\frac1B\sum_{i\lt j}C_{ij}(\theta).
 </blockquote>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-4">4.4 两阶段法的几何解算</h2>
 <p>一对麦克风测得时差 $\tau_{ij}$ 乘声速 $c$ 即有符号距离差 $c\tau_{ij}$，在二维平面对应双曲线的一支，在三维空间对应双曲面的一叶；零时差退化为中垂线，端射极限退化为射线。以麦克风 $1$ 为公共参考，其余 $M-1$ 只麦克风相对参考麦的距离差组成非线性几何方程组：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-8" class="equation-anchor">$$\begin{aligned}
 d_i(\vec p)&=\|\vec p-\vec r_i\|,\\
 d_i(\vec p)-d_1(\vec p)&=c\tau_{i1},\\
 i&=2,\ldots,M.
@@ -1121,7 +1128,7 @@ u_y&=-\frac{0.0282975}{0.04}=-0.7074375.
 \end{aligned}$$</p>
 <p>拿刚才的玩具例验算：左端为 $(-1,0)\cdot(0,1)-(\sqrt{2}-1)\cdot 1=1-\sqrt{2}$；右端为 $\tfrac12\big((\sqrt{2}-1)^2+0-1\big)=\tfrac12(3-2\sqrt{2}-1)=1-\sqrt{2}$，严丝合缝。</p>
 <p>记增广未知向量 $\vec\xi_1=[\vec p^\top,R_1]^\top$（不用 $\vec\theta$ 以免与方位角碰撞），$(M-1)\times(D+1)$ 设计矩阵的第 $i-1$ 行为 $\mathbf G_{i-1,:}=[(\vec r_1-\vec r_i)^\top,-b_i]$，方程即写成线性形式 $\mathbf G\vec\xi_1=\vec h$。连同第二阶段平方约束修正，两阶段完整加权最小二乘方程为</p>
-<p>$$\begin{aligned}
+<p id="eq-4-9" class="equation-anchor">$$\begin{aligned}
 (\vec r_1-\vec r_i)^\top\vec p-b_iR_1&=h_i,\\
 h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 \hat{\vec\xi}_1&=(\mathbf G^\top\boldsymbol\Psi^{-1}\mathbf G)^{-1}\mathbf G^\top\boldsymbol\Psi^{-1}\vec h,\\
@@ -1156,19 +1163,19 @@ h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 </ol>
 <p><strong>路线 2：泰勒级数局部线性化（Gauss–Newton / Levenberg–Marquardt 迭代）</strong>。当仅满足最低几何麦数（如二维 $3$ 麦）或已有粗网格初值 $\vec p$ 时，记实测距离差 $\vec z=[c\tau_{21},\ldots,c\tau_{M1}]^\top$、预测值 $h_{i-1}(\vec p)=d_i(\vec p)-d_1(\vec p)$、残差 $\boldsymbol\varepsilon=\vec z-\vec h(\vec p)$（实测减预测）。</p>
 <p>在当前位置做一阶泰勒展开 $\vec h(\vec p+\Delta\vec p)\approx\vec h(\vec p)+\mathbf J\Delta\vec p$，最小化残差平方和得到 Gauss–Newton 正规方程；为防止初值偏远或矩阵病态时一步跳飞，加入阻尼因子 $\mu\ge 0$ 构成 Levenberg–Marquardt（LM）更新：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-10" class="equation-anchor">$$\begin{aligned}
 (\mathbf J^\top\mathbf J+\mu\mathbf I)\,\Delta\vec p&=\mathbf J^\top\boldsymbol\varepsilon,\\
 \vec p_{\mathrm{new}}&=\vec p+\Delta\vec p.
 \end{aligned}\tag{4-10}$$</p>
 <p>当 $\mu=0$ 时式(4-10)退化为无阻尼 Gauss–Newton；若把残差反过来定义为 $\vec h-\vec z$，更新式需同步改减号。对距离 $d_i(\vec p)=\|\vec p-\vec r_i\|_2$（$\vec p\ne\vec r_i$）求坐标偏导，得到从麦克风 $i$ 指向 $\vec p$ 的<strong>单位视线向量</strong> $\vec v_i(\vec p)$，两项相减形成 $(M-1)\times D$ 维雅可比矩阵的第 $i-1$ 行：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-11" class="equation-anchor">$$\begin{aligned}
 \vec v_i(\vec p)&=\frac{\vec p-\vec r_i}{\|\vec p-\vec r_i\|},\\
 \mathbf J_{i-1,:}&=\vec v_i^\top(\vec p)-\vec v_1^\top(\vec p).
 \end{aligned}\tag{4-11}$$</p>
 <p>远场下各视线向量趋于平行，$\mathbf J$ 在径向距离方向退化趋零。数值实现优先对 $\mathbf J$ 做 QR 或 SVD 求解；由于所有距离差共用参考麦 $t_1$ 使各行误差天生相关，已知误差协方差 $\mathbf C$ 时升级为广义最小二乘（GLS）可降低总体定位方差（完整一步手算与 Gauss–Markov 对照见 <a href="#e04-14">E04-14</a>），强野点则配合 RANSAC 或 Huber 稳健损失剔除。</p>
 <h3 id="sec-u-bdc04eceb4">几何误差放大（GDOP）与局部有效范围</h3>
 <p>同样 $10\ \mu\mathrm{s}$ 的时延抖动，在正横与端射引起的角度误差相差悬殊，这一现象称为<strong>几何精度因子（Geometric Dilution of Precision，GDOP）</strong>。对双麦远场模型 $\tau=(d/c)\sin\theta$ 两边微分得 $\mathrm{d}\tau=(d\cos\theta/c)\,\mathrm{d}\theta$，即 $\mathrm{d}\theta=\frac{c}{d\cos\theta}\mathrm{d}\tau$。当 $\cos\theta$ 不接近零且 $\sigma_\tau$ 较小时，一阶误差传播给出</p>
-<p>$$\operatorname{var}(\hat\theta)\approx\left(\frac{c}{d\cos\theta}\right)^2\sigma_\tau^2.\tag{4-12}$$</p>
+<p id="eq-4-12" class="equation-anchor">$$\operatorname{var}(\hat\theta)\approx\left(\frac{c}{d\cos\theta}\right)^2\sigma_\tau^2.\tag{4-12}$$</p>
 <p>式(4-12)显露出两根清晰的物理杠杆：</p>
 <ul>
 <li><strong>孔径杠杆 $1/d$</strong>：在 $d=4\ \mathrm{cm}$ 正横处（$\theta=0^\circ$），$\sigma_\tau=10\ \mu\mathrm{s}$ 对应约 $4.9^\circ$ 角度标准差；孔径扩大一倍，标准差即减半。</li>
@@ -1176,7 +1183,7 @@ h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 </ul>
 <p>在三维水平平面阵（如桌面圆阵、矩形阵）中，俯仰方向还存在严峻的<strong>垂直精度衰减（VDOP）</strong>。由 $u_z=\sin\phi_{\mathrm{el}}=\sqrt{1-u_x^2-u_y^2}$ 微分得 $\mathrm{d}\phi_{\mathrm{el}}=-(u_x\mathrm{d}u_x+u_y\mathrm{d}u_y)/(\sin\phi_{\mathrm{el}}\cos\phi_{\mathrm{el}})$。</p>
 <p>当声源贴近阵列所在水平面（$\phi_{\mathrm{el}}\to 0^\circ$）时，$\sin\phi_{\mathrm{el}}\to 0$ 使俯仰角误差放大趋于无穷。因此纯平面阵列适合稳定测量水平方位角，若要准确估计贴近地平面的俯仰角，必须在竖直方向拉出物理高度差。</p>
-<p><img alt="图94：TDOA 双曲线交汇与远场几何精度稀释（GDOP）示意" src="../figures/fig94_tdoa_hyperbolas_gdop.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig94_tdoa_hyperbolas_gdop.png"><img alt="图94：TDOA 双曲线交汇与远场几何精度稀释（GDOP）示意" src="../figures/fig94_tdoa_hyperbolas_gdop.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 94 可以把两阶段定位的几何精度规律一次看清：</p>
 <ul>
 <li><strong>图 94(a) 近场双曲线交汇</strong>：两对正交基线的等时差双曲线在近场声源处以较大夹角相交，同时锁定方位与距离；远离阵列后，双曲线逐渐贴近虚线所示的远场渐近射线。</li>
@@ -1188,12 +1195,12 @@ h_i&=\tfrac12(b_i^2+\|\vec r_1\|^2-\|\vec r_i\|^2),\\
 <p>取 $M=3$ 元均匀线阵，横坐标 $x_1=-5\ \mathrm{cm},x_2=0,x_3=+5\ \mathrm{cm}$（$y=0$）；点声源位于距中心麦 $r=20\ \mathrm{cm}$、方位角 $\theta=30^\circ$ 处，坐标为 $(0.10000,0.17321)\ \mathrm{m}$。声源到三麦的真实球面距离约为 $[0.22913,0.20000,0.18028]\ \mathrm{m}$，相对中心麦的真实路程差为 $\boldsymbol\delta_{\mathrm{sph}}=[+29.13,\ 0,\ -19.72]\ \mathrm{mm}$。</p>
 <p>如果误套远场公式 $-x_m\sin 30^\circ$，模型会预测对称的 $[+25.00,\ 0,\ -25.00]\ \mathrm{mm}$，三通道误差达到 $+4.13,0,+5.28\ \mathrm{mm}$。其均方根路程失配为 $\sqrt{(4.13^2+0+5.28^2)/3}\approx 3.87\ \mathrm{mm}$，折合 $11.3\ \mu\mathrm{s}$ 时延失配；在 $4\ \mathrm{kHz}$ 处相当于约 $16.2^\circ$ 的均方根相位失配。</p>
 <p><strong>锚点算法：角度 × 距离球面扫描</strong>。沿用上述三麦阵（$c=343\ \mathrm{m/s}$，仅检验几何时差），对每个极坐标候选 $(r,\theta)$ 算出平面坐标 $\vec p(r,\theta)=(r\sin\theta,r\cos\theta)$、球面距离差 $\delta_m=d_m-d_2$ 及与实测 $\delta_m^{\mathrm{obs}}$ 的三通道 TDOA 均方根失配。因中心参考麦 $m=2$ 恒为零的项一并计入，故分母为 $3$：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-13" class="equation-anchor">$$\begin{aligned}
 e_m&=\frac{\delta_m-\delta_m^{\mathrm{obs}}}{c},\qquad
 J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 \end{aligned}\tag{4-13}$$</p>
 <p>代入真值 $(0.20\ \mathrm{m},30^\circ)$ 产生的观测 $\boldsymbol\delta^{\mathrm{obs}}=[+29.13,0,-19.72]\ \mathrm{mm}$（相对时延 $[+84.9,0,-57.5]\ \mu\mathrm{s}$），在九宫格上算出 $J$，宽带近场最大似然定位详见 <a href="https://doi.org/10.1109/TSP.2002.800420">Chen、Hudson 与 Yao（<em>IEEE TSP</em>, 2002）</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（候选距离）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">候选距离 $r$</th>
@@ -1248,7 +1255,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-5">4.5 波束扫描类：Bartlett 与 Capon</h2>
 <p>波束扫描类方法直接在固定窄带频点 $f_k$ 上，用 $L$ 个时间帧快拍 $\vec x_\ell=\vec x(f_k,\ell)$ 构造 $M\times M$ 样本空间协方差矩阵 $\hat{\mathbf R}_{xx}=\frac{1}{L}\sum_{\ell=1}^{L}\vec x_\ell\vec x_\ell^H$，再依次把滤波器转向每个候选方向 $\theta$，记录输出功率谱（下文省略固定频点参数 $f_k$）。</p>
 <p><strong>常规波束扫描（Bartlett 空间谱）</strong>。对每个候选方向用匹配导向矢量权重做延迟求和，未归一化形式取 $\vec w=\vec a(\theta)$：</p>
-<p>$$P_B(\theta)=\vec a^H(\theta)\hat{\mathbf R}_{xx}\vec a(\theta).\tag{4-14}$$</p>
+<p id="eq-4-14" class="equation-anchor">$$P_B(\theta)=\vec a^H(\theta)\hat{\mathbf R}_{xx}\vec a(\theta).\tag{4-14}$$</p>
 <p>不同实现可能采用不同缩放约定：采用<strong>单位范数</strong>权重 $\vec w=\vec a(\theta)/\sqrt M$ 以保持白噪声功率不变时，谱值除以 $M$；采用<strong>单位增益</strong>权重 $\vec w=\vec a(\theta)/M$ 使 $\vec w^H\vec a(\theta)=1$ 时，输出功率谱除以 $M^2$。当各方向满足等模长 $\|\vec a(\theta)\|_2=\sqrt M$ 时，这些常数因子不改变峰位。</p>
 <p>对照 §4.3 展开式可见，把 $\hat{\mathbf R}_{xx}$ 换成 PHAT 白化互谱矩阵并扣掉对角项，Bartlett 扫描就过渡到了单频 SRP-PHAT。由于权重只对齐当前方向而不主动压制其他方向干扰，Bartlett 分辨力受限于常规主瓣宽度。</p>
 <p><strong>自适应最小方差扫描（Capon / MVDR 空间谱）</strong>。<a href="https://epsc.wustl.edu/~ggeuler/reading/cam_noise_biblio/capon_1969-ieee-high-resolution_frequency-wavenumber_spectrum_analysis.pdf">Capon（1969，式(18)）</a>在扫描每个方向 $\theta$ 时，临时求解满足无失真约束 $\vec w^H\vec a(\theta)=1$ 且最小化总输出功率 $\vec w^H\hat{\mathbf R}_{xx}\vec w$ 的最优复权重：</p>
@@ -1268,7 +1275,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 \vec w_o^H\hat{\mathbf R}_{xx}\vec w_o&=\frac{1}{q(\theta)}.
 \end{aligned}$$</p>
 <p>由此得到 Capon 空间谱：</p>
-<p>$$P_C(\theta)=\frac{1}{\vec a^H(\theta)\hat{\mathbf R}_{xx}^{-1}\vec a(\theta)}.\tag{4-15}$$</p>
+<p id="eq-4-15" class="equation-anchor">$$P_C(\theta)=\frac{1}{\vec a^H(\theta)\hat{\mathbf R}_{xx}^{-1}\vec a(\theta)}.\tag{4-15}$$</p>
 <p>扫描角偏离真源时，优化器动用剩余自由度在真源方向压低响应，使 $P_C(\theta)$ 显著下降；扫到真源时，无失真约束迫使滤波器放行真源从而打出尖峰。</p>
 <p>当快拍数 $L\lt M$ 时，$\hat{\mathbf R}_{xx}$ 奇异不可逆，实际实现需施加对角加载并用线性方程组求解代替显式求逆。汇报对角加载参数时应区分带功率量纲的<strong>绝对加载</strong> $\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$ 与尺度不变的无量纲<strong>相对加载</strong> $\hat{\mathbf R}_{xx}+\alpha_{\mathrm{dl}}\frac{\operatorname{tr}(\hat{\mathbf R}_{xx})}{M}\mathbf I$。</p>
 <p>还需留意加载分数与实际输出功率的区别。记加载后矩阵为 $\mathbf R_{\mathrm{dl}}=\hat{\mathbf R}_{xx}+\varepsilon\mathbf I$，对应权重为 $\vec w_\varepsilon=\mathbf R_{\mathrm{dl}}^{-1}\vec a/(\vec a^H\mathbf R_{\mathrm{dl}}^{-1}\vec a)$。</p>
@@ -1289,9 +1296,11 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-6">4.6 子空间类：MUSIC、ESPRIT、宽带聚焦与源数估计</h2>
 <p>子空间类方法把 $M$ 维接收空间正交切分为 $K$ 维<strong>信号子空间</strong>与 $M-K$ 维<strong>噪声子空间</strong>；所需的复内积空间、正交投影与 SVD 预备见<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>。</p>
 <blockquote>
-<p><strong>本节阅读优先级</strong>
-- <strong>初读必看</strong>：<a href="#sec-4-6-1">§4.6.1</a>（MUSIC 与相干多径空间平滑）、紧随其后的 <strong>root-MUSIC</strong> 小节以及 <a href="#sec-4-6-5">§4.6.5</a>（AIC 与 MDL 源数估计），掌握子空间定位的核心机理与源数前提。
-- <strong>工程与研究按需选读</strong>：<a href="#sec-4-6-2">§4.6.2</a>（ESPRIT 与圆阵相位模式）、<a href="#sec-4-6-3">§4.6.3</a>（宽带相干子空间聚焦）与 <a href="#sec-4-6-4">§4.6.4</a>（强混响直达路径筛选），首遍通读可先略览，遇到圆阵或强混响问题时再细读推导。</p>
+<p><strong>本节阅读优先级</strong></p>
+<ul>
+<li><strong>初读必看</strong>：<a href="#sec-4-6-1">§4.6.1</a>（MUSIC 与相干多径空间平滑）、紧随其后的 <strong>root-MUSIC</strong> 小节以及 <a href="#sec-4-6-5">§4.6.5</a>（AIC 与 MDL 源数估计），掌握子空间定位的核心机理与源数前提。</li>
+<li><strong>工程与研究按需选读</strong>：<a href="#sec-4-6-2">§4.6.2</a>（ESPRIT 与圆阵相位模式）、<a href="#sec-4-6-3">§4.6.3</a>（宽带相干子空间聚焦）与 <a href="#sec-4-6-4">§4.6.4</a>（强混响直达路径筛选），首遍通读可先略览，遇到圆阵或强混响问题时再细读推导。</li>
+</ul>
 </blockquote>
 <span id="sec-u-442f837dd2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5d3aebe0fb" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb730f7339" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6371ae9bfa" class="anchor-alias" aria-hidden="true"></span><span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-1">4.6.1 MUSIC 与相干多径空间平滑（FBSS）</h3>
 <p><strong>MUSIC（多重信号分类）思想三步</strong>，原始文献见 <a href="https://doi.org/10.1109/TAP.1986.1143830">Schmidt（<em>IEEE TAP</em>, 1986）</a>：</p>
@@ -1300,13 +1309,13 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <li>在理想流形与白噪前提下，每个真实导向矢量严格落在信号子空间内、与噪声子空间正交；</li>
 <li>
 <p>遍历候选方向 $\theta$，以噪声子空间投影能量的倒数定义伪谱：</p>
-<p>$$P_{\mathrm{MU}}(\theta)=\frac{1}{\|\mathbf E_n^H\vec a(\theta)\|_2^2}.\tag{4-16}$$</p>
+<p id="eq-4-16" class="equation-anchor">$$P_{\mathrm{MU}}(\theta)=\frac{1}{\|\mathbf E_n^H\vec a(\theta)\|_2^2}.\tag{4-16}$$</p>
 </li>
 </ol>
 <p><strong>正交性成立的三步证明</strong>。先把窄带观测模型 $\vec x=\mathbf A\vec s+\vec v$ 中的每个符号钉牢：流形矩阵 $\mathbf A=[\vec a(\theta_1),\dots,\vec a(\theta_K)]\in\mathbb C^{M\times K}$ 汇总 $K$ 个真源的导向矢量。</p>
 <p>源复幅度向量记为 $\vec s=[s_1,\dots,s_K]^\top\in\mathbb C^K$，其协方差为 $\mathbf R_{ss}=\mathbb E[\vec s\vec s^H]\in\mathbb C^{K\times K}$；零均值加性噪声 $\vec v\in\mathbb C^M$ 的协方差记为 $\mathbf R_{nn}=\mathbb E[\vec v\vec v^H]$。</p>
 <p><strong>第一步：展开总体协方差矩阵</strong>。当零均值声源与噪声互不相关（$\mathbb E[\vec s\vec v^H]=\mathbf 0$），且背景为等方差空间白噪声 $\mathbf R_{nn}=\sigma^2\mathbf I_M$ 时，把外积期望逐项展开：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-17" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx}
 &=\mathbb E\big[(\mathbf A\vec s+\vec v)(\mathbf A\vec s+\vec v)^H\big]\\
 &=\mathbf A\mathbb E[\vec s\vec s^H]\mathbf A^H+\mathbb E[\vec v\vec v^H]\\
@@ -1328,7 +1337,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <p>把全部 $M-K$ 列噪声特征向量拼成 $\mathbf E_n$，便有 $\mathbf E_n^H\mathbf A=\mathbf 0$，即每个真源都满足 $\mathbf E_n^H\vec a(\theta_k)=\vec 0$。利用噪声投影矩阵 $\mathbf E_n\mathbf E_n^H$ 把式(4-16)分母写开：</p>
 <p>$$\|\mathbf E_n^H\vec a(\theta)\|_2^2=\vec a^H(\theta)(\mathbf E_n\mathbf E_n^H)\vec a(\theta),$$</p>
 <p>当候选角命中真源时分母归零、伪谱打出尖峰，偏离真源则保持严格正值。若背景存在空间有色噪声 $\mathbf R_{nn}\ne\sigma^2\mathbf I_M$，须左乘白化阵 $\mathbf W=\mathbf R_{nn}^{-1/2}$ <strong>同步变换</strong>观测协方差与全部候选导向矢量，详见 <a href="#e04-11">E04-11</a>。</p>
-<p><img alt="图95：MUSIC 子空间正交性与相干多径空间平滑机理" src="../figures/fig95_music_subspace_smoothing.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig95_music_subspace_smoothing.png"><img alt="图95：MUSIC 子空间正交性与相干多径空间平滑机理" src="../figures/fig95_music_subspace_smoothing.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 95 把握两个核心几何图像：一方面，在理想白噪声与非相干多源下，真实导向矢量完全躺在信号子空间 $\operatorname{span}(\mathbf E_s)$ 内，向噪声子空间 $\operatorname{span}(\mathbf E_n)$ 的投影为零，从而在式(4-16)打出尖锐峰值，偏离方向则出现非零投影残差；另一方面，当直达声与反射声完全相干时，两路导向矢量锁合成一维合成向量，信号子空间秩发生坍缩，须借下方介绍的子阵空间平滑打破相位锁定、重新撑开满秩信号子空间。</p>
 <p><strong>算例 4-4：MUSIC 最小可算例——逐项验证正交性</strong></p>
 <p><strong>输入与口径</strong>：$M=3$ 半波距线阵，记 $\zeta=e^{+\mathrm{j}\pi\sin\theta}$、$\vec a(\theta)=[1,\zeta,\zeta^2]^\top$，单源位于 $\theta=0^\circ$（功率 $1$、无噪 $\sigma^2=0$）。</p>
@@ -1362,7 +1371,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <p>再结合保留至少一维噪声子空间的条件 $P>K$，联立 $M=P+L-1\ge (K+1)+K-1=2K$ 可知，前向平滑至少需要 $M\ge 2K$ 只麦克风，至多分辨 $\lfloor M/2\rfloor$ 个完全相干源，有效孔径缩至 $(P-1)d$。</p>
 <p>利用均匀线阵的中心对称性，<a href="https://doi.org/10.1109/29.17496">Pillai 与 Kwon（<em>IEEE TASSP</em>, 1989）</a> 提出<strong>前后向空间平滑（FBSS）</strong>。引入反对角全 $1$ 的 $P\times P$ 实对称交换阵 $\mathbf J$（满足 $\mathbf J^H=\mathbf J$ 与 $\mathbf J^2=\mathbf I_P$）：把导向矢量共轭后倒序排列，其第 $p$ 项（$p=1,\dots,P$）满足 $e^{-\mathrm{j}(P-p)\psi}=e^{-\mathrm{j}(P-1)\psi}e^{+\mathrm{j}(p-1)\psi}$。</p>
 <p>因此流形精确满足 $\mathbf J\vec a_P^*(\theta)=e^{-\mathrm{j}(P-1)\psi}\vec a_P(\theta)$，写为矩阵即 $\mathbf J\mathbf A_P^*=\mathbf A_P\mathbf D^{-(P-1)}$。将前向平滑矩阵与其共轭倒序副本平均：</p>
-<p>$$\mathbf R_{\mathrm{fb}}=\frac{1}{2}\big(\mathbf R_{\mathrm f}+\mathbf J\mathbf R_{\mathrm f}^*\mathbf J\big).\tag{4-18}$$</p>
+<p id="eq-4-18" class="equation-anchor">$$\mathbf R_{\mathrm{fb}}=\frac{1}{2}\big(\mathbf R_{\mathrm f}+\mathbf J\mathbf R_{\mathrm f}^*\mathbf J\big).\tag{4-18}$$</p>
 <p>利用 $(\mathbf A_P\overline{\mathbf R}_{ss}\mathbf A_P^H)^*=\mathbf A_P^*\overline{\mathbf R}_{ss}^*(\mathbf A_P^*)^H$、$\mathbf J^H=\mathbf J$、$\mathbf J\mathbf A_P^*=\mathbf A_P\mathbf D^{-(P-1)}$ 及 $\mathbf D^*=\mathbf D^{-1}$ 逐步展开共轭倒序项（指数合并为 $-(P-1)-(l-1)=-(P+l-2)$）：</p>
 <p>$$\begin{aligned}
 \mathbf J\mathbf R_{\mathrm f}^*\mathbf J
@@ -1379,7 +1388,7 @@ J=\sqrt{\frac13\sum_{m=1}^3e_m^2}.
 <p>下面分五步把单位圆上的 MUSIC 分母转化为可解析求根的多项式：</p>
 <p><strong>步骤 1：单位圆解析延拓</strong>。当 $z$ 落在单位圆 $|z|=1$ 上时，恒有 $z^*=1/z=z^{-1}$，因此共轭转置 $\vec a^H(z)=[1,z^*,\ldots,(z^*)^{M-1}]$ 与解析行向量 $\vec a^\top(z^{-1})=[1,z^{-1},\ldots,z^{-(M-1)}]$ 完全一致。</p>
 <p>用 $\vec a^\top(z^{-1})$ 替换 $\vec a^H(z)$，便把分母延拓为定义在非零复平面上的有理函数 $f(z)=\vec a^\top(z^{-1})\mathbf Q\vec a(z)=\sum_{m,n}Q_{mn}z^{n-m}$。沿各条对角线合并同幂次并通乘 $z^{M-1}$ 消去负幂，得到 $2(M-1)$ 次多项式：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-19" class="equation-anchor">$$\begin{aligned}
 c_r&=\sum_{n-m=r}Q_{mn}\quad\big(-(M-1)\le r\le M-1\big),\\
 p(z)&=z^{M-1}f(z)=z^{M-1}\sum_{r=-(M-1)}^{M-1}c_r z^r=0.
 \end{aligned}\tag{4-19}$$</p>
@@ -1419,13 +1428,13 @@ f(z_0)&=0,\\
 <p>下面给出多源一般推导。实现前提是从<strong>同一个全阵协方差 $\hat{\mathbf R}_{xx}$</strong> 提取统一信号子空间 $\mathbf E_s\in\mathbb C^{M\times K}$，再用选行矩阵 $\mathbf J_1,\mathbf J_2\in\mathbb R^{P\times M}$ 截出两个子块，不能对两子阵各自独立做特征分解。</p>
 <p>在满秩白噪假设下，$\mathbf E_s$ 的 $K$ 列标准正交特征向量与 $\mathbf A$ 的 $K$ 列导向矢量<strong>张成同一个 $K$ 维信号子空间</strong>。因此两组基之间必存在唯一可逆换基矩阵 $\mathbf T\in\mathbb C^{K\times K}$ 使 $\mathbf E_s=\mathbf A\mathbf T$；同时平移不变性给出 $\mathbf A_2=\mathbf A_1\mathbf D$，其中 $\mathbf D=\operatorname{diag}(\zeta_1,\ldots,\zeta_K)$。</p>
 <p>只要子阵流形自身满足列满秩 $\operatorname{rank}(\mathbf A_1)=K$（仅全阵 $\mathbf A$ 满列秩并不足够），就能由 $\mathbf E_{s1}=\mathbf A_1\mathbf T$ 解出 $\mathbf A_1=\mathbf E_{s1}\mathbf T^{-1}$，代回 $\mathbf E_{s2}=\mathbf A_1\mathbf D\mathbf T$ 消去 $\mathbf A_1$，得到旋转不变方程与角度反演式：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-20" class="equation-anchor">$$\begin{aligned}
 \mathbf E_{s1}&=\mathbf J_1\mathbf E_s=\mathbf A_1\mathbf T,\qquad
 \mathbf E_{s2}=\mathbf J_2\mathbf E_s=\mathbf A_1\mathbf D\mathbf T,\\
 \mathbf E_{s2}&=\mathbf E_{s1}\boldsymbol\Psi,\qquad
 \boldsymbol\Psi=\mathbf T^{-1}\mathbf D\mathbf T.
 \end{aligned}\tag{4-20}$$</p>
-<p>$$\begin{aligned}
+<p id="eq-4-21" class="equation-anchor">$$\begin{aligned}
 u_k&=\frac{\lambda\arg\hat\zeta_k}{2\pi\Delta d},\qquad
 \theta_k=\arcsin(u_k).
 \end{aligned}\tag{4-21}$$</p>
@@ -1442,7 +1451,7 @@ u_k&=\frac{\lambda\arg\hat\zeta_k}{2\pi\Delta d},\qquad
 <p><strong>TLS-ESPRIT</strong> 则对称地兼顾两子块扰动。观察无噪模型 $\mathbf E_{s2}=\mathbf E_{s1}\boldsymbol\Psi$：把它改写为齐次形式 $[\mathbf E_{s1},\,\mathbf E_{s2}]\begin{bmatrix}\boldsymbol\Psi\\-\mathbf I_K\end{bmatrix}=\mathbf 0$，说明横向拼接矩阵 $\mathbf E=[\mathbf E_{s1},\,\mathbf E_{s2}]\in\mathbb C^{P\times 2K}$ 秩恰为 $K$。</p>
 <p>有噪时对 $\mathbf E$ 做奇异值分解 $[\mathbf E_{s1},\,\mathbf E_{s2}]=\mathbf U\boldsymbol\Sigma\mathbf V^H$，等价于对 $2K\times 2K$ 矩阵 $\mathbf E^H\mathbf E$ 做特征分解。由 Eckart–Young–Mirsky 定理（见<a href="18_appendix-advanced-math.html#sec-18-3-1">附录 C §18.3.1</a>），保留前 $K$ 阶奇异三元组得到的最佳秩 $K$ 逼近 $[\hat{\mathbf E}_{s1},\,\hat{\mathbf E}_{s2}]$ 使总 Frobenius 扰动最小。</p>
 <p>它的精确 $K$ 维右零空间由右奇异矩阵分块 $\mathbf V=\begin{bmatrix}\mathbf V_{11}&\mathbf V_{12}\\\mathbf V_{21}&\mathbf V_{22}\end{bmatrix}$ 的后 $K$ 列张成，即 $\hat{\mathbf E}_{s1}\mathbf V_{12}+\hat{\mathbf E}_{s2}\mathbf V_{22}=\mathbf 0$。当 $\mathbf V_{22}$ 可逆时右乘 $\mathbf V_{22}^{-1}$ 便得到：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-22" class="equation-anchor">$$\begin{aligned}
 \widehat{\boldsymbol\Psi}_{\mathrm{LS}}&=\mathbf E_{s1}^{+}\mathbf E_{s2},\\
 \widehat{\boldsymbol\Psi}_{\mathrm{TLS}}&=-\mathbf V_{12}\mathbf V_{22}^{-1}.
 \end{aligned}\tag{4-22}$$</p>
@@ -1457,7 +1466,7 @@ b_n(\varphi)
 &\quad\times\left(\frac{1}{M}\sum_{m=0}^{M-1}e^{\mathrm{j}(\ell-n)\frac{2\pi m}{M}}\right).
 \end{aligned}$$</p>
 <p>利用单位根离散正交性：括号内求和仅在 $\ell=n+qM$（$q\in\mathbb Z$）时等于 $1$，其余阶数全为 $0$。拆出 $q=0$ 主项与 $q\ne 0$ 混叠残项，并在避开柱贝塞尔零点 $J_n(\kappa r)=0$ 时乘以径向均衡权 $w_n=1/[\mathrm{j}^n J_n(\kappa r)]$（记 $\mathbf B_{\mathrm{pm}}=\mathbf W_r\mathbf F_h$），便得到相位模式平移关系：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-23" class="equation-anchor">$$\begin{aligned}
 b_n(\varphi)
 &=\frac{1}{M}\sum_{m=0}^{M-1}e^{-\mathrm{j}n\gamma_m}a_m(\varphi)\\
 &=\mathrm{j}^n J_n(\kappa r)e^{-\mathrm{j}n\varphi}+\epsilon_n(\varphi),\\
@@ -1475,13 +1484,13 @@ b_n(\varphi)
 <p>这里展示的是水平面 1D 径向均衡相位模式 ESPRIT；<a href="https://doi.org/10.1109/78.317861">Mathews 与 Zoltowski（<em>IEEE TSP</em>, 1994）</a> 原文面向未知俯仰角的二维定位，借柱贝塞尔递推恒等式在实值波束空间构造封闭方程，避开了未知俯仰角下 $J_n(\kappa r\sin\vartheta)$ 无法直接求逆的问题。开放圆阵的硬失效边界在于 $J_n(\kappa r)=0$ 处的奇异零频，商用智能音箱常借助刚性圆柱或球壳散射消除这些零点（数值验证与 $M=8$ 对照 $M=4$ 混叠见 <a href="#e04-22">E04-22</a>）。</p>
 <span id="sec-u-08146bdaaf" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6fc8fe5b4a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-94f6d0d29d" class="anchor-alias" aria-hidden="true"></span><span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-3">4.6.3 宽带相干子空间聚焦（CSSM / RSS / WAVES / TOPS） [★★ 进阶]</h3>
 <p>语音跨越数千赫兹带宽，同一入射角在不同频点 $f_j$ 对应不同导向矢量。<strong>相干信号子空间方法（CSSM）</strong>由 <a href="https://doi.org/10.1109/TASSP.1985.1164667">Wang 与 Kaveh（<em>IEEE TASSP</em>, 1985）</a>提出：选定参考频率 $f_0$，用 $M\times M$ 聚焦矩阵 $\mathbf T_j$ 将各频点流形对齐至 $\mathbf T_j\mathbf A_j\approx\mathbf A_0$ 后再跨频平均协方差。记聚焦流形 $\widetilde{\mathbf A}_j=\mathbf T_j\mathbf A_j$，跨 $J$ 个频点等权平均后的总协方差与噪声协方差为</p>
-<p>$$\begin{aligned}
+<p id="eq-4-24" class="equation-anchor">$$\begin{aligned}
 \mathbf R_{xx,s,f}&=\frac{1}{J}\sum_{j=1}^J\widetilde{\mathbf A}_j\mathbf R_{ss,j}\widetilde{\mathbf A}_j^H,\\
 \mathbf R_{nn,f}&=\frac{1}{J}\sum_{j=1}^J\sigma_j^2\mathbf T_j\mathbf T_j^H,\\
 \mathbf R_{xx,f}&=\mathbf R_{xx,s,f}+\mathbf R_{nn,f}.
 \end{aligned}\tag{4-24}$$</p>
 <p><strong>为何聚焦矩阵优先选用酉矩阵（RSS 正交 Procrustes 构造）？</strong> 看式(4-24)第二行：若 $\mathbf T_j$ 非酉（$\mathbf T_j\mathbf T_j^H\ne\mathbf I_M$），原本各向同性的空间白噪声会被拉扯成有色噪声，甚至在纯噪声方向放大出超过真实信号的最大特征值。图 48 直观展示了这一现象，两麦两频精确手算与白化阵 $\mathbf W$ 构造见 <a href="#e04-17">E04-17</a>：</p>
-<p><img alt="图48 非酉聚焦后的信号与噪声特征值" src="../figures/fig48_focus_noise.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig48_focus_noise.png"><img alt="图48 非酉聚焦后的信号与噪声特征值" src="../figures/fig48_focus_noise.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 48 以双麦双频等权聚焦为例：取 $\mathbf T_1=\mathbf I_2$ 与非酉聚焦阵 $\mathbf T_2=\begin{bmatrix}2&-1\\-1&2\end{bmatrix}$，两者都严格保持正横目标导向 $\vec a=[1,1]^\top$ 不变，却将聚焦后总协方差与噪声协方差变为 $\mathbf R_{xx,f}=\begin{bmatrix}4&-1\\-1&4\end{bmatrix}$ 与 $\mathbf R_{nn,f}=\begin{bmatrix}3&-2\\-2&3\end{bmatrix}$。读图 48 时对比左右两幅柱状图：</p>
 <ul>
 <li><strong>图 48(a) 未白化的非酉聚焦</strong>：虽精确保持了目标轴 $\vec a/\sqrt 2$ 的导向矢量（噪声功率 $1$、信号加噪声总功率 $3$），却在正交纯噪声轴 $\vec q/\sqrt 2$ 上将噪声功率放大到 $5$（高于目标轴总功率 $3$），导致普通特征分解把纯噪声轴误判为信号主方向；</li>
@@ -1501,14 +1510,14 @@ b_n(\varphi)
 \le\sum_{i=1}^{M}\sigma_i.
 \end{aligned}$$</p>
 <p>等号在 $\mathbf Z=\mathbf V^H\mathbf T_j\mathbf U=\mathbf I_M$ 处取到，左乘 $\mathbf V$、右乘 $\mathbf U^H$ 得到最优酉聚焦矩阵 $\mathbf T_j=\mathbf V\mathbf U^H$；注意这里乘积次序是 $\mathbf V\mathbf U^H$ 而非 $\mathbf U\mathbf V^H$。验算 $\mathbf T_j\mathbf T_j^H=\mathbf V\mathbf U^H\mathbf U\mathbf V^H=\mathbf I_M$，白噪声协方差保持单位阵不变。</p>
-<p>宽带聚焦还附带<strong>跨频平均去相干</strong>收益：存在固定时延差 $\Delta\tau$ 的直达声与反射声在单频上相干降秩为 $1$，但复相位因子 $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ 随频率旋转。酉聚焦对齐流形后再跨频平均，可消去非对角相干交叉项、恢复二维信号子空间（图 49；四麦双频手算与合成 WAV 核验见 <a href="#e04-18">E04-18</a>）：</p>
-<p><img alt="图49 相干源的两频导向与酉聚焦" src="../figures/fig49_coherent_frequency_rank.png" onerror="this.alt+='（图缺失）'" /></p>
+<p>宽带聚焦后，<strong>跨频平均可以削弱路径之间的相干性</strong>。例如直达声与单条反射在各单频都完全相干，但固定路径时差 $\Delta\tau$ 会使相对相位 $e^{-\mathrm{j}2\pi f_j\Delta\tau}$ 随频率变化。若两条路径的导向矢量线性独立，且所选频点的路径复比例不同，聚焦后的平均可恢复秩 $2$。相干交叉项完全抵消还需要合适的相位和权重，图 49 就选取了抵消的例子（<a href="#e04-18">E04-18</a>）。</p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig49_coherent_frequency_rank.png"><img alt="图49 相干源的两频导向与酉聚焦" src="../figures/fig49_coherent_frequency_rank.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 49 抓住秩从 $1$ 恢复到 $2$ 的前后反差：</p>
 <ul>
 <li><strong>图 49(a) 未聚焦状态</strong>：$1\ \mathrm{kHz}$ 单频（蓝柱）、$3\ \mathrm{kHz}$ 单频（橙柱）与未聚焦直接跨频平均（绿柱）均只有一个非零大特征值 $8$，矩阵秩卡死在 $1$；</li>
 <li><strong>图 49(b) 酉置换聚焦后</strong>：对 $3\ \mathrm{kHz}$ 通道施加已知酉置换对齐至 $1\ \mathrm{kHz}$ 流形后再跨频平均，恢复出两个等高的非零特征值 $4,4$ 与两个零特征值，重建了二维信号子空间与二维噪声子空间。</li>
 </ul>
-<p>若两相干路径零时差使复比例不随频率变化，则仍需结合空间平滑。</p>
+<p>路径复比例若在各频点都相同，平均后仍为秩 $1$。例如频点取 $1$ 与 $3\ \mathrm{kHz}$，两路相对时差为 $0.5\ \mathrm{ms}$ 且幅度比恒定时，相位差跨频恰好转一整圈。可另选频点，或在阵列几何支持时考虑空间平滑。</p>
 <p>围绕宽带子空间聚合，还有两条经典演进路线：</p>
 <ul>
 <li><strong>WAVES（加权信号子空间平均）</strong>：由 <a href="https://doi.org/10.1109/78.950774">Di Claudio 与 Parisi（<em>IEEE TSP</em>, 2001）</a>提出，将聚焦后的各频点信号子空间按信噪比权重加权拼接后再做总 SVD，抑制低信噪比频点的拖累。</li>
@@ -1521,9 +1530,9 @@ b_n(\varphi)
     &=\operatorname{diag}\!\Bigl(e^{-\mathrm{j}2\pi\Delta f_j\tau_{11}(\theta)},\\
     &\qquad\ldots,\,e^{-\mathrm{j}2\pi\Delta f_j\tau_{M1}(\theta)}\Bigr).
     \end{aligned}$$</p>
-<p>当且仅当候选角 $\theta=\theta_1$ 时，$\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ 精确对齐 $\vec a(f_j,\theta_1)/\sqrt M$，与所有频点噪声子空间 $\mathbf E_n(f_j)$ 正交。</p>
+<p>当候选角 $\theta=\theta_1$ 时，$\boldsymbol\Phi(\Delta f_j,\theta)\vec e_s(f_0)$ 与 $\vec a(f_j,\theta_1)/\sqrt M$ 一致，因此与各频点的噪声子空间 $\mathbf E_n(f_j)$ 正交。</p>
 <p>推广到一般 $K\ge 1$ 源：将参考信号子空间 $\mathbf E_s(f_0)\in\mathbb C^{M\times K}$ 搬移至各频点得 $\mathbf U_j(\theta)=\boldsymbol\Phi(\Delta f_j,\theta)\mathbf E_s(f_0)$，横向拼成 $K\times(J-1)(M-K)$ 维正交检验阵 $\mathbf D(\theta)$：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-25" class="equation-anchor">$$\begin{aligned}
     \mathbf D(\theta)
     &=\Bigl[\mathbf U_1^H(\theta)\mathbf E_n(f_1),\\
     &\qquad\ldots,\,\mathbf U_{J-1}^H(\theta)\mathbf E_n(f_{J-1})\Bigr],\\
@@ -1531,7 +1540,9 @@ b_n(\varphi)
     \end{aligned}\tag{4-25}$$</p>
 <p>为什么命中任一真源 $\theta_k$ 时 $\sigma_{\min}(\mathbf D(\theta_k))$ 会归零？因为 $\mathbf E_s(f_0)=\mathbf A(f_0)\mathbf T$ 中存在与频点 $j$ 无关的非零向量 $\vec v_k=\mathbf T^{-1}\vec e_k\in\mathbb C^K$，满足 $\mathbf E_s(f_0)\vec v_k=\vec a(f_0,\theta_k)$。</p>
 <p>两边左乘 $\boldsymbol\Phi(\Delta f_j,\theta_k)$ 后，对所有 $j=1,\ldots,J-1$ 同步成立 $\mathbf U_j(\theta_k)\vec v_k=\vec a(f_j,\theta_k)$，继而 $\vec v_k^H\mathbf U_j^H(\theta_k)\mathbf E_n(f_j)=\vec 0^\top$，于是 $\vec v_k^H\mathbf D(\theta_k)=\vec 0^\top$ 使 $\mathbf D(\theta_k)$ 行秩下降、最小奇异值趋零。</p>
-<p>实现上须满足宽阵或方阵条件 $(J-1)(M-K)\ge K$（即 $J\ge 1+\lceil K/(M-K)\rceil$），才能保证非真源方向满行秩 $K$；等价地也可纵向堆叠 $\mathbf D^H(\theta)$，不能把 $\mathbf E_n^H(f_j)\mathbf U_j(\theta)$ 横向拼接。TOPS 省去了初始聚焦角偏置，但仍依赖准确的源数 $K$ 与较高的单频信噪比。</p>
+<p>$(J-1)(M-K)\ge K$ 是 $\mathbf D(\theta)$ 有可能达到满行秩的维度条件。实际还须检查非真源方向是否退化。</p>
+<p>例如取 $M=2$、$K=1$、$f_0=1\ \mathrm{kHz}$、$f_1=3\ \mathrm{kHz}$、$d=0.1715\ \mathrm m$ 和 $c=343\ \mathrm{m/s}$。真角 $-30^\circ$ 与候选 $+30^\circ$ 的频移相位相差 $2\pi$，两者给出相同的 $\boldsymbol\Phi$，因此 $1\times1$ 的 $\mathbf D(\theta)$ 在两个角都为零。</p>
+<p>实现时可按式(4-25)横向拼接，或纵向堆叠其共轭转置。选频与阵列几何决定这些歧义，实际效果也受源数估计和频点信噪比影响。原论文式 (37)～(38) 另给出用于减轻有限快拍子空间估计误差的投影，其阵元间距要求小于参与处理的最高频率对应的半波长。</p>
 </li>
 </ul>
 <span id="sec-u-255da03f53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2dff3df6bc" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-4">4.6.4 强混响直达路径筛选（DPD / DP-RTF / CDR） [★★ 进阶]</h3>
@@ -1542,7 +1553,7 @@ b_n(\varphi)
 <li>
 <p><strong>直达路径相对传递函数（DP-RTF）</strong>：由 <a href="https://www.gipsa-lab.grenoble-inp.fr/~laurent.girin/papers/Li_et_al_TASLP_2016.pdf">Li、Girin、Horaud 与 Gannot（<em>IEEE/ACM TASLP</em>, 2016）</a> 提出。直觉上，房间长冲激响应在单个 STFT 频点上可近似为跨时间帧的短<strong>卷积传递函数（CTF）</strong>：首抽头对应最早到达的直达声，后续抽头对应延迟反射。以两抽头（$Q=2$）为例，两通道观测分别为 $x_p=a_0s_p+a_1s_{p-1}$ 与 $y_p=b_0s_p+b_1s_{p-1}$。</p>
 <p>利用两通道卷积交换律 $(a*y)_p=(b*x)_p$ 精确消去未知源序列 $s_p$，展开得到 $a_0y_p+a_1y_{p-1}=b_0x_p+b_1x_{p-1}$。两边同除以 $a_0\ne 0$ 并移项，便得到只含观测量的线性回归（注意取实转置 $\vec z_p^\top\vec g$ 而非共轭转置）：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-26" class="equation-anchor">$$\begin{aligned}
     \vec z_p&=[x_p,\,x_{p-1},\,y_{p-1}]^\top,\\
     \vec g&=[b_0/a_0,\,b_1/a_0,\,-a_1/a_0]^\top,\\
     y_p&=\vec z_p^\top\vec g.
@@ -1551,26 +1562,28 @@ b_n(\varphi)
 </li>
 <li>
 <p><strong>双麦盲相干扩散比加权（$\mathrm{CDR}_{\mathrm{nodir}}$）</strong>：由 <a href="https://doi.org/10.1109/TASLP.2015.2418571">Schwarz 与 Kellermann（<em>IEEE/ACM TASLP</em> 23(6):1006–1018, 2015, 式(25)）</a> 提出。物理直觉很巧：三维各向同性扩散混响场的双麦空间相干度仅由阵元间距决定，为已知实函数 $\Gamma_n(f)=\operatorname{sinc}(2fd/c)$（归一化定义 $\sin(\pi x)/(\pi x)$）；而未知方向平面波直达声的相干度恒为单位模复数 $\Gamma_s=e^{\mathrm{j}\phi_s}$。只要用 $|\Gamma_s|^2=1$ 消去未知角度相位 $\phi_s$，就能完全不知道声源方向而直接解出直达混响能量比 $\gamma$。</p>
-<p>具体推导只需三步：设混合观测复相干为 $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$，令 $u=1/\gamma>0$，移项解出 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$。两边取模平方并利用 $\Gamma_n\in\mathbb R$ 展开：</p>
+<p>先假设相干分量和扩散分量互不相关，且各分量在两支麦克风的功率分别相等。将总互谱和自谱分别写为两分量之和，令 $\gamma$ 为该频点的相干功率与扩散功率之比，得到混合复相干 $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$，令 $u=1/\gamma>0$，移项解出 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$。两边取模平方并利用 $\Gamma_n\in\mathbb R$ 展开：</p>
 <p>$$\begin{aligned}
     1&=|\Gamma_x|^2+2u\big(|\Gamma_x|^2-\Gamma_n\operatorname{Re}\{\Gamma_x\}\big)\\
     &\quad+u^2|\Gamma_x-\Gamma_n|^2,
     \end{aligned}$$</p>
-<p>即二次方程 $au^2+2bu+c_0=0$。因 $|\Gamma_x|\le 1$ 保证 $a\ge 0,c_0\le 0$，唯一非负根为 $u=(-b+\sqrt{b^2-ac_0})/a$。取倒数 $\gamma=1/u$ 并对分母有理化，便得到盲方向 CDR 闭式解及可靠性权重 $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$：</p>
-<p>$$\begin{aligned}
+<p>即二次方程 $au^2+2bu+c_0=0$。当 $\Gamma_x\ne\Gamma_n$ 且 $|\Gamma_x|\lt 1$ 时，$a>0$、$c_0\lt 0$，两根异号，唯一正根为 $u=(-b+\sqrt{b^2-ac_0})/a$。取倒数 $\gamma=1/u$ 并对分母有理化，得到下面的闭式解。有限 CDR 的可靠性权重为 $w_{\mathrm{CDR}}=\hat\gamma/(\hat\gamma+1)$。</p>
+<p id="eq-4-27" class="equation-anchor">$$\begin{aligned}
     a&=|\Gamma_x-\Gamma_n|^2,\\
     b&=|\Gamma_x|^2-\Gamma_n\operatorname{Re}\{\Gamma_x\},\\
     c_0&=|\Gamma_x|^2-1,\\
     \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{b+\sqrt{b^2-ac_0}}{1-|\Gamma_x|^2}.
     \end{aligned}\tag{4-27}$$</p>
-<p>带一组有理数验算：设 $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$，观测复相干为 $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$，代入式(4-27)精确还原 $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ 与 $w_{\mathrm{CDR}}=2/3$（完整计算与边界检验见 <a href="#e04-23">E04-23</a>）。当频率趋近直流 $f\to 0$ 时，$\Gamma_n\to 1$ 与正横平面波相干重合，失去区分度，构成该估计器的低频失效边界。</p>
+<p>带一组有理数验算：设 $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$，观测复相干为 $\Gamma_x=\frac{1}{6}+\frac{2}{3}\mathrm{j}$，代入式(4-27)精确还原 $\widehat{\mathrm{CDR}}_{\mathrm{nodir}}=2$ 与 $w_{\mathrm{CDR}}=2/3$（完整计算与边界检验见 <a href="#e04-23">E04-23</a>）。</p>
+<p>边界直接用混合模型判断。在 $|\Gamma_n|\lt 1$ 下，若 $\Gamma_x=\Gamma_n$，则为纯扩散，CDR 和权重均为 $0$。若 $|\Gamma_x|=1$，则为纯相干，CDR 趋于无穷，权重的极限为 $1$。</p>
+<p>双麦在直流处没有传播相位差，$\Gamma_s=\Gamma_n=1$，任意混合比例都得到相同的相干值。低频时两者也可能太接近，容易受误差影响。教学实现 <code>cdr_nodir</code> 用 $\epsilon$ 拒绝 $|\Gamma_n|\ge 1-\epsilon$ 的输入。</p>
 </li>
 </ol>
 <span id="sec-4-1-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-6-5">4.6.5 声源个数估计（AIC 与 MDL 信息准则）</h3>
 <p>上文 MUSIC、ESPRIT 与 TOPS 都以已知独立源数 $K\lt M$ 为前提：估少 $K$ 会把真实信号特征向量误划入噪声子空间、破坏正交性；估多 $K$ 则让纯噪声混入信号子空间催生假峰（且 ESPRIT 须满足 $K\le P\le M-1$）。最直观的<strong>特征值间隙（eigen-gap）</strong>法通过观察样本协方差降序特征值 $\hat\lambda_1\ge\cdots\ge\hat\lambda_M$ 寻找信号与平坦噪声底 $\sigma^2$ 的跳变台阶，但低信噪比或少快拍下尾部噪声特征值随机散开，手工阈值极易摇摆。</p>
 <p>为免去手工阈值，<a href="https://doi.org/10.1109/ICASSP.1984.1172389">Wax 与 Kailath（<em>ICASSP</em>, 1984）</a> 及 <a href="https://doi.org/10.1109/TASSP.1985.1164557"><em>IEEE TASSP</em> 33(2):387–392, 1985</a>（两篇论文的公式编号略有不同）在零均值圆对称复高斯独立快拍（$N\ge M$ 保证样本特征值严格为正）、空间白噪声 $\mathbf R_{nn}=\sigma^2\mathbf I$（$\sigma^2>0$）假设下，推导出赤池信息准则（AIC）与最小描述长度（MDL）闭式评分。</p>
 <p><strong>第一步：尾部算术/几何均值与最大似然失配项</strong>。对候选源数 $k\in\{0,1,\ldots,M-1\}$，将末尾 $M-k$ 个较小特征值归入白噪声尾部，定义尾部算术均值 $a_k$ 与几何均值 $g_k$：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-28" class="equation-anchor">$$\begin{aligned}
 a_k&=\frac{1}{M-k}\sum_{i=k+1}^{M}\hat\lambda_i,\\
 g_k&=\left(\prod_{i=k+1}^{M}\hat\lambda_i\right)^{1/(M-k)}.
 \end{aligned}\tag{4-28}$$</p>
@@ -1612,7 +1625,7 @@ F_k&=N\!\left[(M-k)\ln a_k-\sum_{i=k+1}^M\ln\hat\lambda_i\right]\\
 </ol>
 <p>五笔账合拢得 $\nu_k=(k+1)+2Mk-k-k(k-1)-k=k(2M-k)+1$。取 $M=4$ 核对随 $k$ 变化的部分 $k(2M-k)=k(8-k)$：$k=0,1,2,3$ 依次给出 $0,7,12,15$；加上共享的 $+1$ 即 $1,8,13,16$，到 $k=3$ 恰好占满 $4\times 4$ 厄米矩阵的全部 $M^2=16$ 个实自由度。</p>
 <p>舍去各候选共同的常数项后，得到复高斯 AIC 与 MDL 评分公式（全部取自然对数 $\ln$；实值高斯模型系数不同，不可直接混套）：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-29" class="equation-anchor">$$\begin{aligned}
 F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 \mathrm{AIC}(k)&=2F_k+2k(2M-k),\\
 \mathrm{MDL}(k)&=F_k+\frac{k(2M-k)}{2}\ln N,\\
@@ -1621,7 +1634,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 <p>将 MDL 乘以 $2$ 换算到与 AIC 相同的两倍负对数似然标尺 $2F_k+k(2M-k)\ln N$，即可看清两者的取舍：当 $N\ge 8$ 时 $\ln N>2$，MDL 惩罚更重且大样本下严格相合；AIC 惩罚较轻，小样本或弱源下更不易漏检，但大样本下仍有固定非零过估概率。</p>
 <p><strong>算例 4-5：手算验证 MDL 与 AIC 的决策分歧</strong></p>
 <p>设 $M=4$、$N=100$，先在样本特征值 $[9,\,4,\,1.1,\,0.9]$ 上手算 MDL。以 $k=1$ 为例，尾部 $[4,1.1,0.9]$ 得 $a_1=2$、$g_1=3.96^{1/3}\approx 1.582092$，$F_1=300\ln(a_1/g_1)\approx 70.319752$，MDL 惩罚 $\frac{1}{2}\times 7\ln 100\approx 16.118096$，总分 $86.437847$。四行结果（未舍入中间量算完后保留六位小数）为：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（候选 / 算术均值）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">候选 $k$</th>
@@ -1669,7 +1682,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </table></div>
 <p>从 $k=1$ 到 $k=2$ 时，拟合失配骤降 $69.31$，远超惩罚增量 $11.51$；从 $k=2$ 到 $k=3$ 时，拟合仅降 $1.01$，抵不过惩罚增量 $6.91$，故锁定 $\hat K_{\mathrm{MDL}}=2$。若固定这组特征值而仅把公式参数改为 $N=4$，总分变为 $6.854219,7.664820,8.357968,10.397208$，MDL 会转而选 $0$。</p>
 <p>再把末尾两特征值微拉开为 $[9,\,4,\,1.2,\,0.8]$（$N=100$），同场对照式(4-29)的 AIC 与 MDL：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（候选 / 共同失配量）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">候选 $k$</th>
@@ -1761,13 +1774,17 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 &-\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g\\
 &\qquad+\vec a_g^H\boldsymbol\Sigma_x^{-1}\hat{\mathbf R}_{xx}\boldsymbol\Sigma_x^{-1}\vec a_g=0.
 \end{aligned}$$</p>
-<p>代入多快拍样本协方差 $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$，左端第二项化为 $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$。在驻点处分子与分母恰好相等（比值为 $1$），且因 $\boldsymbol\Sigma_x\succ\mathbf 0$ 分子分母恒非负，将 $\gamma_g\ge 0$ 乘上该非负比值即可自然保持 $\gamma_g^{\mathrm{new}}\ge 0$，构成 MacKay 定点更新：</p>
+<p>代入多快拍样本协方差 $\hat{\mathbf R}_{xx}=\frac{1}{L}\mathbf X\mathbf X^H$，左端第二项化为 $\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\|_2^2/L$。在驻点处分子与分母恰好相等（比值为 $1$），分子非负且分母为正。Gerstoft 等在式 (21) 中引入旧方差与新方差之比的平方，得到以下 SBL1 更新：</p>
 <p>$$\begin{aligned}
 \gamma_g^{\mathrm{new}}
-&=\gamma_g\,\frac{1}{L}\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2\\
-&\quad\times\bigl(\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g\bigr)^{-1}.
+&=\gamma_g\left[
+\frac{\bigl\|\vec a_g^H\boldsymbol\Sigma_x^{-1}\mathbf X\bigr\|_2^2/L}
+     {\vec a_g^H\boldsymbol\Sigma_x^{-1}\vec a_g}
+\right]^{1/2}.
 \end{aligned}$$</p>
-<p>当第 $g$ 格点残差功率高于模型预测时比值大于 $1$、$\gamma_g$ 增大，反之则收缩归零；这一更新无需手工调 $\mu$ 且对相干多源具备较强适应力。然而所有离散字典方法（LASSO、L1-SVD、SBL）仍共同面临<strong>网格失配（off-grid mismatch）</strong>：真实声源落在相邻格点之间时，能量会向左右格点分裂并渗出旁瓣，定量复算见 <a href="#e04-24">E04-24</a>。</p>
+<p>分子度量白化后观测向该格点的投影功率。当前方差为正时，比值大于 $1$ 会使它在这一步增大，介于 $0$ 和 $1$ 之间会使它减小，等于 $1$ 时保持原值。比值为零才会在一步内把方差置零。这一步没有 LASSO 的正则系数 $\mu$。</p>
+<p>论文式 (27) 另从选出的 $K$ 个候选方向估计噪声方差，因而该噪声估计步骤需要给定源数。</p>
+<p>所有离散字典方法（LASSO、L1-SVD、SBL）仍共同面临<strong>网格失配（off-grid mismatch）</strong>：真实声源落在相邻格点之间时，能量会向左右格点分裂并渗出旁瓣，定量复算见 <a href="#e04-24">E04-24</a>。</p>
 <h3 id="sec-u-a745af6e8b">无网格连续参数方法：FRIDA 与原子范数最小化（ANM） [★★★ 进阶按需]</h3>
 <p>为从根源消除离散角度网格量化误差，无网格（gridless）方法直接在连续角度域恢复参数：</p>
 <ul>
@@ -1797,7 +1814,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </blockquote>
 <h3 id="sec-u-5d16419144">学习式定位与神经 SELD 演进</h3>
 <p>面对强混响与非平稳干扰，数据驱动定位用带方向标签的多通道语音训练神经网络，直接学习从声学特征到声源方向的映射。读懂一个学习式定位模型，需要把<strong>前端输入特征</strong>、<strong>网络骨干与输出张量</strong>以及<strong>跨房间/跨阵列泛化前提</strong>拆开核对，详细架构与复现边界见<a href="research/01_spatial_and_tracking.html">空间处理研究手册</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（代表路线 / 里程碑 / 输入特征构造）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">代表路线 / 里程碑</th>
@@ -1888,7 +1905,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 </ol>
 <span id="sec-u-467e2bd676" class="anchor-alias" aria-hidden="true"></span><span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-8">4.8 定位算法总对比与分辨率边界</h2>
 <p>学完全部四大家族后，下表从输入输出、源数先验、模型条件、典型失效模式与主导计算量五个维度作横向对照：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（方法 / 主要输入与输出）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:66em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:9em">方法</th>
@@ -1973,7 +1990,7 @@ F_k&=N(M-k)\ln\!\left(\frac{a_k}{g_k}\right),\\
 <p>章首图 11 只画了相隔 $50^\circ$ 的单次样本谱。下面用可复算的蒙特卡洛重复抽样试验定量检验近距双源分离边界：采用 $M=8$ 元半波距 ULA，两个互不相关的单位功率圆对称复高斯窄带源对称放置在 $\pm\Delta\theta/2$（$\Delta\theta\in\{50^\circ,15^\circ,8^\circ\}$），无混响且无通道失配。</p>
 <p>对比两组观测条件：高信噪比充足快拍组（$20\ \mathrm{dB}$、$400$ 快拍，每通道噪声方差 $0.02$）与低信噪比少快拍组（$0\ \mathrm{dB}$、$64$ 快拍，噪声方差 $2$）。每组使用固定随机种子、同输入配对重复 $200$ 次独立试验（随机种子配置见配套脚本 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/doa_resolution_trials.py"><code>doa_resolution_trials.py</code></a>）。</p>
 <p>三条空间谱在 $[-60^\circ,60^\circ]$ 的 $0.5^\circ$ 网格上求值，按统一规则挑出间距不小于 $3^\circ$ 的最高两个局部峰，仅当<strong>两角绝对误差同时不超过 $3^\circ$</strong> 时记成功（峰不足、超差或数值异常均保留在 $200$ 次分母中）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（配置 / 方法）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">配置</th>
@@ -2066,7 +2083,7 @@ J_\theta
 &=\eta^2(\theta)\frac{M(M^2-1)}{12}.
 \end{aligned}$$</p>
 <p>将 $\|\vec a'_\perp\|_2^2$ 代入 $J_\theta=2L_{\mathrm{snap}}\,\mathrm{SNR}\,\|\vec a'_\perp\|_2^2$ 并取倒数，便得到方位角 $\theta$（以弧度计）的无偏估计方差下界：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-30" class="equation-anchor">$$\begin{aligned}
 \eta(\theta)&=\frac{2\pi d}{\lambda}\cos\theta,\\
 G_\theta&=M(M^2-1)\eta^2(\theta),\\
 \mathrm{CRLB}(\theta)&=\frac{6}{L_{\mathrm{snap}}\,\mathrm{SNR}\,G_\theta}.
@@ -2095,7 +2112,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 &\approx 4.344\times 10^{-4}\ \mathrm{rad}^2.
 \end{aligned}$$</p>
 <p><strong>观测预算横向对比</strong>（对方差开平方并乘 $180/\pi$ 换算为角度标准差下界）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（观测条件 / 方差下界 （））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">观测条件</th>
@@ -2139,7 +2156,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 </table></div>
 <p><strong>物理说明与边界</strong>：提高 $10\ \mathrm{dB}$ 信噪比与扩大 $10$ 倍独立快拍数在代数上等价，但攒够 $10$ 倍平稳快拍需要更长观测窗口，移动声源可能早已换位；真实房间里重叠帧相关性会减少有效独立快拍数，早期反射与通道相位失配还会引入此式未计入的系统偏差。</p>
 <p><strong>二、宽带双通道的 Knapp–Carter CRLB</strong>。承接 §4.2 导出的双通道平稳高斯宽带随机源模型与 Whittle 对数似然 $\ell(\tau)=\mathrm{const}+2T\int_0^B\Phi_{\mathrm{ML}}(f)\operatorname{Re}\{\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau}\}\,\mathrm{d}f$：对 $\tau$ 求二次导会把指数因子中的 $\mathrm{j}2\pi f$ 拉出两次，得到 $(\mathrm{j}2\pi f)^2=-4\pi^2 f^2$。</p>
-<p>在真值 $\tau=\tau_0$ 处取负期望，并代入 $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$（恰好与 $\Phi_{\mathrm{ML}}(f)$ 分母中的 $|G_{12}(f)|$ 约去），整理得到宽带 Fisher 信息：</p>
+<p>继续采用 Whittle 的渐近频域模型，在真值 $\tau=\tau_0$ 处有 $\mathbb{E}[\hat G_{12}(f)e^{+\mathrm{j}2\pi f\tau_0}]=|G_{12}(f)|$。有限窗的互谱估计可以有偏。例如两通道共用单位功率白信号且相差一个采样点时，长度 $N$ 的矩形窗只有 $N-1$ 对同源样本，归一化互谱的期望等于总体值乘以 $(N-1)/N$。在渐近似然上取负二阶导的期望并约去 $\Phi_{\mathrm{ML}}(f)$ 分母中的 $|G_{12}(f)|$，得到宽带 Fisher 信息：</p>
 <p>$$\begin{aligned}
 \mathcal I(\tau_0)
 &=-\mathbb{E}\!\left[\left.\frac{\partial^2\ell}{\partial\tau^2}\right|_{\tau_0}\right]\\
@@ -2147,7 +2164,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 \frac{|\gamma_{12}(f)|^2}{1-|\gamma_{12}(f)|^2}\,\mathrm{d}f.
 \end{aligned}$$</p>
 <p>取其倒数便得到任意局部无偏时延估计器的 Knapp–Carter 宽带 CRLB：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-31" class="equation-anchor">$$\begin{aligned}
 \sigma_\tau^2
 &\ge\Biggl[8\pi^2 T\int_0^B f^2\\
 &\qquad\times\frac{|\gamma_{12}(f)|^2}{1-|\gamma_{12}(f)|^2}\,\mathrm{d}f\Biggr]^{-1}.
@@ -2155,7 +2172,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>对比式(4-30)与式(4-31)可以清楚地看出：窄带 ULA 下界随频率平方 $(2\pi f d/c)^2$ 缩放，而宽带双通道下界则按带内频率平方加权（有效均方根带宽平方）与相干信噪比因子 $|\gamma_{12}(f)|^2/(1-|\gamma_{12}(f)|^2)$ 对所有频点积分，再经式(4-12)的几何雅可比映射为角度方差下界。引用 CRLB 时需核对“单通道已知波形”与“双通道未知随机源”的假设差异；单通道已知波形局部 Fisher 信息的完整手算见 <a href="#e04-15">E04-15</a>。</p>
 <span id="sec-4-11" class="anchor-alias" aria-hidden="true"></span><span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-4-9">4.9 本章练习</h2>
 <p>本节按 <code>E04-01</code>～<code>E04-24</code> 原有编号汇集全章全部 24 道可复算练习。为方便按由浅入深的顺序自测，下表将全部练习原地分为两档（编号与锚点保持不变）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（层次 / 建议练习编号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">层次</th>
@@ -2213,7 +2230,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>取四麦半波长均匀线阵，参数为 $f=1000\ \mathrm{Hz}$、$c=343\ \mathrm{m/s}$、$d=0.1715\ \mathrm{m}$，两个窄带声源位于 $-30^\circ$ 与 $+30^\circ$。对比七种统计条件：白噪声条件固定每通道方差为 $1$，独立双源每源功率 $p\in\{1,0.1\}$；完全相干双源令两源共用同一单位功率序列；无源有色噪声取四通道噪声协方差 $\operatorname{diag}(9,4,1,1)$。</p>
 <p>每次由零均值圆对称复高斯快拍计算 $\hat{\mathbf R}_{xx}=\frac{1}{N}\mathbf X\mathbf X^H$ 送入 <code>mdl_source_count</code>，各重复 $200$ 次（脚本见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/examples/mdl_repeated_trials.py"><code>mdl_repeated_trials.py</code></a>），核对总体特征值并解释四类失效机制。</p>
 <p><strong>参考答案</strong>：在 $\pm 30^\circ$ 半波距四麦阵上，两导向矢量范数平方均为 $4$ 且正交，故独立双源总体特征值为 $[1+4p,1+4p,1,1]$；完全相干同相叠加后信号秩塌缩为 $1$、范数平方集中为 $8$，总体特征值变为 $[9,1,1,1]$。$200$ 次重复抽样结果（附双侧 $95\%$ Wilson 区间）如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 18（条件 / 总体协方差特征值（降序））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">条件</th>
@@ -2287,7 +2304,7 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>在稳态切片（$31360$ 点，按 16 位整型 WAV 除以 $32768$ 归一，不拟合增益或时移）上相对无噪参考算得：未对齐平均 MSE 为 $0.004222704806$，几何分数延迟对齐后降至 $0.000082220157$，误差功率下降超过一个数量级。其中残差包含宽带成分、线性插值频响损耗、白噪声与量化误差，详见<a href="research/05_exercises_and_audio.html#71-四麦分数采样对齐与纯音宽带相位消歧主清单-6-wav关联-e04-07e04-16">练习与音频手册</a> §7.1。</p>
 <p><strong>用估计方向做延迟求和</strong>。假设只知道阵列坐标，不知道声源方向。把四麦输入送入 §4.3 的 SRP-PHAT，在样本区间 <code>[320,16000)</code> 内取完整的 256 点 Hann 窗（帧移 64 点），按 $1^\circ$ 间隔扫描 $-90^\circ$ 到 $+90^\circ$，只累加 375～3000 Hz 频点。把谱峰角度代回 §4.2 传播公式：若第 $m$ 路相对麦 1 的到达时差为 $\hat\tau_m$，在线性插值后取 $x_m[n+f_s\hat\tau_m]$ 再等权平均（$\hat\tau_m\lt 0$ 表示该路先到，应取该路较早样本）。</p>
 <p>用后半段 <code>[16320,31680)</code> 的 15360 点计算波形均方误差，干净参考仅在评分时使用。实际扫描取到 242 帧，峰值在 $+30^\circ$，第四路相对第一路早到约 2.799 点。四种输出与同一干净参考对比如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 19（输出 / 均方误差）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">输出</th>
@@ -2339,14 +2356,14 @@ G_\theta&=M(M^2-1)\eta^2(\theta),\\
 <p>在三元半波距 ULA（$a_m(\theta)=e^{+\mathrm{j}\pi m\sin\theta}$，$m=0,1,2$）上设 $0^\circ$ 目标（$\vec a=[1,1,1]^\top$，功率 $1$）叠加已知有色噪声 $\mathbf R_{nn}=\mathbf I_3+9\vec b\vec b^H$，其中 $\vec b=[1,\mathrm{j},-1]^\top$ 为 $30^\circ$ 强干扰（功率 $9$），总协方差 $\mathbf R_{xx}=\vec a\vec a^H+\mathbf R_{nn}$，固定 $K=1$。</p>
 <p>手写厄米白化阵 $\mathbf W$，并在 $[-80^\circ,80^\circ]$（步长 $0.1^\circ$）上对比普通 MUSIC、只白化协方差漏改导向、以及协方差与导向同步白化三条链的峰值方向。</p>
 <p><strong>参考答案</strong>：$\mathbf R_{nn}$ 沿 $\vec b$ 特征值为 $1+9\times 3=28$，叠加目标后 $\mathbf R_{xx}$ 降序特征值约为 $[28.369317,\,3.630683,\,1]$，普通 MUSIC 主轴被 $30^\circ$ 强干扰主导。构造厄米白化阵 $\mathbf W=\mathbf R_{nn}^{-1/2}=\mathbf I_3+(1/\sqrt{28}-1)\vec b\vec b^H/3$（记 $q=(1-1/\sqrt{28})/3\approx 0.270339$）并同步变换协方差与候选导向：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-32" class="equation-anchor">$$\begin{aligned}
 \mathbf W\mathbf R_{nn}\mathbf W^H&=\mathbf I_3,\\
 \mathbf R'_{xx}&=\mathbf W\mathbf R_{xx}\mathbf W^H=(\mathbf W\vec a)(\mathbf W\vec a)^H+\mathbf I_3,\\
 \vec a'(\theta)&=\mathbf W\vec a(\theta),\\
 P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 \end{aligned}\tag{4-32}$$</p>
 <p>白化后目标方向变为 $\mathbf W\vec a=[1+\mathrm{j}q,\,1-q,\,1-\mathrm{j}q]^\top$，模方 $75/28$，$\mathbf R'_{xx}$ 降序特征值为 $[103/28\approx 3.678571,\,1,\,1]$，不再是原 $[1,1,1]^\top$。三条处理链对比：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 20（处理链 / 特征分解矩阵）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">处理链</th>
@@ -2386,7 +2403,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <p>分两段复算：① 远场双麦间距 $d=0.08575\ \mathrm{m}$、声速 $c=343\ \mathrm{m/s}$，真源在 $30^\circ$（$\tau_{12}=125\ \mu\mathrm{s}$），在 $f_1=1000\ \mathrm{Hz}$ 与 $f_2=2000\ \mathrm{Hz}$ 上手算式(4-7)对候选角 $\{-30^\circ,0^\circ,30^\circ\}$ 的平均得分。</p>
 <p>② 在图 14 的近场四麦均匀网格上对比 SRP 最高分格点与欧氏最近格点：四麦坐标为 $(0,0),(4,0),(0,3),(4,3)\ \mathrm{m}$，真源在 $(5.5,3.8)\ \mathrm{m}$，$90\times 68$ 网格覆盖 $x\in[-0.5,7.0]\ \mathrm{m}$、$y\in[-0.5,5.2]\ \mathrm{m}$，高斯峰宽 $\sigma_\tau=1/6000\ \mathrm{s}$。</p>
 <p><strong>参考答案</strong>：① 远场两频点单位模互谱补偿实部平均得：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 21（候选方向 / 时延差）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">候选方向</th>
@@ -2440,7 +2457,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <li><strong>Gauss–Newton 一步更新</strong>：真源距离差观测 $\vec z\approx[0.11572867,-0.30622577,-0.13540538]^\top\ \mathrm{m}$（初始残差范数 $0.35426257\ \mathrm{m}$），解得 $\Delta\vec p=(\mathbf J^\top\mathbf J)^{-1}\mathbf J^\top\vec z\approx[-0.09481777,\,0.20354908]^\top\ \mathrm{m}$，更新位置 $\vec p_1\approx(0.40518223,0.70354908)\ \mathrm{m}$，回代原根号方程后非线性残差降至 $0.01392751\ \mathrm{m}$。</li>
 <li><strong>相关误差 GLS 与 Gauss–Markov 最优性</strong>：因 $\mathbf C^{-1}=\sigma^{-2}(\mathbf I_3-\tfrac{1}{4}\vec 1\vec 1^\top)$，记信息阵 $\mathbf H=\mathbf J^\top\mathbf C^{-1}\mathbf J$，GLS 闭式解与总体协方差为</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-4-33" class="equation-anchor">$$\begin{aligned}
 \mathbf G&=\mathbf H^{-1}\mathbf J^\top\mathbf C^{-1}\\
 &=\frac{1}{\sqrt 2}\begin{bmatrix}-1/2&1/2&-1/2\\1/2&-1/2&-1/2\end{bmatrix},\\
 \widehat{\Delta\vec p}_{\mathrm{GLS}}&=\mathbf G\vec z,\qquad
@@ -2452,7 +2469,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 &=\frac{1}{\sqrt 2}\begin{bmatrix}-2/3&1/3&-1/3\\1/3&-2/3&-1/3\end{bmatrix}
 \end{aligned}$$</p>
 <p>代入 $\vec z$ 的结果：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 22（估计器 / 更新后坐标）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">估计器</th>
@@ -2487,7 +2504,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <h3 id="sec-u-4b364739e5">E04-15：指定完整模型后，怎样算一个局部时延 CRLB？</h3>
 <p>单通道接收 $8$ 点实序列（$n=0,\ldots,7$，$f_s=8000\ \mathrm{Hz}$）：已知余弦 $s[n;\tau]=\cos[2\pi f_0(n/f_s-\tau)]$（$f_0=1000\ \mathrm{Hz}$）叠加独立同分布实高斯白噪 $\epsilon[n]\sim\mathcal N(0,0.01)$。在 $\tau_0=0$ 邻域推导 Fisher 信息与局部标准差下界，并说明它与全局整周期模糊的区别。</p>
 <p><strong>参考答案</strong>：对数似然 $\ell(\tau)=-\frac{1}{2\sigma^2}\sum_{n=0}^7(y[n]-s[n;\tau])^2$，求导取平方期望得 Fisher 信息与局部 CRLB：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-34" class="equation-anchor">$$\begin{aligned}
 \mathcal I(\tau)&=\frac{1}{\sigma^2}\sum_{n=0}^7\big(s'[n;\tau]\big)^2,\\
 \operatorname{var}(\hat\tau)&\ge\mathcal I(\tau)^{-1}.
 \end{aligned}\tag{4-34}$$</p>
@@ -2519,13 +2536,13 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 </ul>
 <p><strong>参考答案</strong>：$4$ 点延迟在 $1\ \mathrm{kHz}$ 与 $3\ \mathrm{kHz}$ 的复比例分别为 $q_1=-\mathrm{j}$ 与 $q_3=+\mathrm{j}$。记 $1\ \mathrm{kHz}$ 导向 $\vec a_-=[1,-\mathrm{j},-1,+\mathrm{j}]^\top$、$\vec a_+=\vec a_-^*$，在 $3\ \mathrm{kHz}$ 两方向导向恰互换，故接收相量满足 $\vec v_1=\vec a_--\mathrm{j}\vec a_+$、$\vec v_3=\vec a_++\mathrm{j}\vec a_-=+\mathrm{j}\vec v_1$。</p>
 <p>未聚焦直接跨频平均时两外积相同，降序特征值仍为 $[8,0,0,0]$（秩 $1$）。施加酉置换 $\mathbf P$ 使 $\mathbf P\vec a_\pm=\vec a_\mp$，得聚焦后相量 $\vec v_3'=\mathbf P\vec v_3=\vec a_-+\mathrm{j}\vec a_+$（与 $\vec v_1$ 正交），跨频平均把非对角相干项精确抵消：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-35" class="equation-anchor">$$\begin{aligned}
 \overline{\mathbf R}_{ss}&=\tfrac12(\mathbf R_{ss,1}+\mathbf R_{ss,3})=\mathbf I_2,\\
 \mathbf R_{xx,\mathrm{avg}}&=\tfrac12\big(\vec v_1\vec v_1^H+\vec v_3'(\vec v_3')^H\big)\\
 &=\mathbf A_1\mathbf A_1^H,
 \end{aligned}\tag{4-35}$$</p>
 <p>降序特征值恢复为 $[4,4,0,0]$（秩 $2$）。稳态窗（$27200$ 点）最小二乘相量投影核验如下，完整参数见<a href="focus_audio/MANIFEST.json">独立清单</a>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 23（音频文件与取点方式 / 浮点波形正特征值）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">音频文件与取点方式</th>
@@ -2553,7 +2570,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <h3 id="sec-u-4d395de753">E04-19：三麦 root-MUSIC 多项式里，哪些根代表真实方向？</h3>
 <p>沿用算例 4-4 的三元半波距线阵，真源位于 $0^\circ$，无噪投影阵 $\mathbf Q=\mathbf I_3-\frac{1}{3}\vec 1\vec 1^\top$，记 $z=e^{+\mathrm{j}\pi\sin\theta}$。按式(4-19)写出四次 root-MUSIC 多项式 $p(z)$、解析求全部四个根，并辨别真实声源根与噪声废根。</p>
 <p><strong>参考答案</strong>：对角线求和得 $c_0=2$、$c_{\pm 1}=-2/3$、$c_{\pm 2}=-1/3$，通乘 $z^2$ 因式分解得</p>
-<p>$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{4-36}$$</p>
+<p id="eq-4-36" class="equation-anchor">$$p(z)=\sum_{r=-2}^2 c_r z^{r+2}=-\frac{1}{3}(z-1)^2(z^2+4z+1).\tag{4-36}$$</p>
 <p>四个根为单位圆上的二重根 $z_{1,2}=1$ 及互为倒数的实根 $z_{3,4}=-2\pm\sqrt 3$（约 $-0.267949$ 与 $-3.732051$）。已知 $K=1$，选取单位圆内 $|z|\le 1$ 最贴近单位圆的 $z=1\Rightarrow\hat\theta=\arcsin(0/\pi)=0^\circ$；而圆内另一实根 $-2+\sqrt 3\approx -0.268$ 远离单位圆，属 $M-K=2$ 维噪声自由度衍生的多余代数根，不可误判为第二个声源（浮点求根器在精确二重根处会出现约 $10^{-8}$ 级微分裂，宜结合回代残差检验）。</p>
 <p><a id="e04-20"></a></p>
 <h3 id="sec-u-4fe506c471">E04-20：相干系数为 1，MUSIC 峰为什么仍偏离直达？</h3>
@@ -2562,7 +2579,7 @@ P'(\theta)&=\frac{1}{\|\mathbf E_n'^H\vec a'(\theta)\|_2^2}.
 <li><a href="reflection_audio/reflection_reference.wav">公共源参考</a><audio class="audio-sample" controls preload="none" aria-label="公共源参考" src="reflection_audio/reflection_reference.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="reflection_audio/reflection_direct.wav">仅直达两麦</a><audio class="audio-sample" controls preload="none" aria-label="仅直达两麦" src="reflection_audio/reflection_direct.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="reflection_audio/reflection_component.wav">已知反射分量</a><audio class="audio-sample" controls preload="none" aria-label="已知反射分量" src="reflection_audio/reflection_component.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="reflection_audio/reflection_mixed.wav">直达与反射叠加</a><audio class="audio-sample" controls preload="none" aria-label="直达与反射叠加" src="reflection_audio/reflection_mixed.wav">请使用上方 WAV 链接下载。</audio></li>
 </ul>
 <p><strong>参考答案</strong>：无噪协方差 $\mathbf R_{xx,0}=\vec v\vec v^H=\begin{bmatrix}4&2-2\mathrm{j}\\2+2\mathrm{j}&2\end{bmatrix}$ 严格秩 $1$（降序特征值 $[6,0]$），双通道相干系数模 $\gamma_{12}=\sqrt 8/\sqrt 8=1$；加 $0.1\mathbf I_2$ 虚拟白噪对照后 $\mathbf R_{xx}$ 降序特征值为 $[6.1,\,0.1]$，特征值比高达 $61$。记候选相位 $\psi=\pi\sin\theta$，单源 MUSIC 噪声投影阵 $\mathbf Q=\mathbf I_2-\vec v\vec v^H/6$ 给出投影分母与伪谱峰值：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-37" class="equation-anchor">$$\begin{aligned}
 E(\psi)&=\vec a^H(\theta)\mathbf Q\vec a(\theta)=1-\tfrac{2\sqrt 2}{3}\cos(\psi-\pi/4),\\
 E_{\min}&=1-\tfrac{2\sqrt 2}{3}\approx 0.057191,\qquad
 P_{\max}=9+6\sqrt 2\approx 17.485281.
@@ -2572,7 +2589,7 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 <h3 id="sec-u-864b262929">E04-21：首 CTF 系数比怎样从交叉关系中求出？</h3>
 <p>固定单个 STFT 频点，设两条两抽头帧域 CTF 为 $[a_0,a_1]=[1,1/2]$、$[b_0,b_1]=[1+\mathrm{j},1/4-\mathrm{j}/2]$，未知源帧在 $p=0,1,2,3$ 取 $[1,0,0,1]$（其余为 $0$）。由卷积观测 $x_p,y_p$ 按式(4-26)在 $p=1,2,3$ 拼出 $3\times 3$ 方程消元解出首抽头比 $g_0=b_0/a_0$，与调制角频率 $\omega=\pi/2\ \mathrm{rad/\text{帧}}$ 下的整段响应比 $B(\omega)/A(\omega)$ 对照，并检验恒幅稳态复指数源 $s_p=e^{+\mathrm{j}\omega p}$ 下的设计矩阵秩。</p>
 <p><strong>参考答案</strong>：保留完整尾帧 $p=4$，算出五帧观测：$x=[1,1/2,0,1,1/2]$，$y=[1+\mathrm{j},1/4-\mathrm{j}/2,0,1+\mathrm{j},1/4-\mathrm{j}/2]$。取 $p=1,2,3$ 拼出满秩回归系统（$\det\mathbf Z=-1/4-\mathrm{j}\ne 0$，条件数约 $3.340248$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-4-38" class="equation-anchor">$$\begin{aligned}
 \mathbf Z&=\begin{bmatrix}\tfrac12&1&1+\mathrm{j}\\0&\tfrac12&\tfrac14-\tfrac12\mathrm{j}\\1&0&0\end{bmatrix},\\
 \vec y&=\begin{bmatrix}\tfrac14-\tfrac12\mathrm{j}\\0\\1+\mathrm{j}\end{bmatrix},\qquad
 \mathbf Z\vec g=\vec y.
@@ -2584,7 +2601,7 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 <p>考察半径 $r=0.04\ \mathrm{m}$ 的开放均匀圆阵（$c=343\ \mathrm{m/s}$），取 $\kappa r=1.0$（$f\approx 1364.75\ \mathrm{Hz}$）、单源 $\theta=30^\circ$（$\varphi=60^\circ$）的无噪总体协方差。利用式(4-23)对一阶模式 $n\in\{-1,0,+1\}$ 算出径向均衡权 $w_0,w_{\pm 1}$，对比 $M=8$ 与 $M=4$ 跑闭式相位模式 ESPRIT 的方位偏差，并求该开放圆阵前两个柱贝塞尔奇异零频。</p>
 <p><strong>参考答案</strong>：由幂级数算得 $J_0(1)\approx 0.765198$、$J_1(1)\approx 0.440051$，故 $w_0=1/J_0(1)\approx 1.306852$。对于 $n=\pm 1$，利用柱贝塞尔负阶对称 $J_{-1}(x)=-J_1(x)$ 与 $\mathrm{j}^{-1}=-\mathrm{j}$，两负号抵消，故 $w_{-1}=w_{+1}=1/(\mathrm{j}J_1(1))\approx -2.272466\mathrm{j}$。</p>
 <p>核对首阶圆周折叠混叠 $|J_7(1)|\approx 1.50\times 10^{-6}$ 与 $|J_3(1)|\approx 1.956\times 10^{-2}$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 24（圆阵阵元数 / 主耦合阶）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">圆阵阵元数 $M$</th>
@@ -2615,14 +2632,19 @@ P_{\max}=9+6\sqrt 2\approx 17.485281.
 <p><a id="e04-23"></a></p>
 <h3 id="sec-u-4cad4c44cd">E04-23：双麦盲相干扩散比怎样闭式筛除混响频点？</h3>
 <p>在 §4.6.4 的双麦盲相干扩散比模型下（文献见 <a href="https://doi.org/10.1109/TASLP.2015.2418571">Schwarz 与 Kellermann, <em>IEEE/ACM TASLP</em>, 2015, 式(25)</a>）：由 $\Gamma_x=(\gamma\Gamma_s+\Gamma_n)/(\gamma+1)$ 出发引入 $u=1/\gamma$ 并利用 $|\Gamma_s|^2=1$ 推导式(4-27)；随后在已知实扩散相干 $\Gamma_n=1/2$、直达相干 $\Gamma_s=\mathrm{j}$（真值 $\gamma=2$）上全有理数手算核验，并检验纯混响、高相干（$\Gamma_x=0.999\mathrm{j}$）与直流极限（$\Gamma_n=1$）三条边界。</p>
-<p><strong>参考答案</strong>：移项得 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$，两边取模平方并利用 $\Gamma_n\in\mathbb R$ 整理为二次方程 $au^2+2bu+c_0=0$（系数见式 4-27）。因 $|\Gamma_x|\le 1$ 保证 $a\ge 0,c_0\le 0$，判别式 $b^2-ac_0\ge b^2\ge 0$ 恒非负，唯一非负根为 $u=(-b+\sqrt{b^2-ac_0})/a$；对 $\gamma=1/u$ 做分母有理化便得到式(4-27)。</p>
+<p><strong>参考答案</strong>：移项得 $\Gamma_s=\Gamma_x+u(\Gamma_x-\Gamma_n)$，两边取模平方并利用 $\Gamma_n\in\mathbb R$ 整理为二次方程 $au^2+2bu+c_0=0$（系数见式 4-27）。在 $\Gamma_x\ne\Gamma_n$ 且 $|\Gamma_x|\lt 1$ 时，$a>0$、$c_0\lt 0$，判别式 $b^2-ac_0>b^2$，唯一正根为 $u=(-b+\sqrt{b^2-ac_0})/a$。取倒数并将分母有理化，得到式(4-27)。</p>
 <p>代入 $\Gamma_n=1/2,\Gamma_s=\mathrm{j},\gamma=2$：观测复相干 $\Gamma_x=(2\mathrm{j}+1/2)/3=\frac{1}{6}+\frac{2}{3}\mathrm{j}$，故 $|\Gamma_x|^2=17/36$、$\Gamma_x-\Gamma_n=-\frac{1}{3}+\frac{2}{3}\mathrm{j}$，算得</p>
 <p>$$\begin{aligned}
 a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
 \sqrt{b^2-ac_0}&=\frac{24}{36},\\
 \widehat{\mathrm{CDR}}_{\mathrm{nodir}}&=\frac{14+24}{19}=\mathbf{2},
 \end{aligned}$$</p>
-<p>对应可靠性权重 $w_{\mathrm{CDR}}=2/3$。三条边界核验：① 纯混响 $\Gamma_x=\Gamma_n=1/2$ 时 $a=b=0$，输出 $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$；② 强直达 $\Gamma_x=0.999\mathrm{j}$ 时输出 $\widehat{\mathrm{CDR}}\approx 999.125$（$w_{\mathrm{CDR}}\to 1$）；③ 直流极限 $f\to 0$ 时 $\Gamma_n=\operatorname{sinc}(2fd/c)\to 1$ 与正横平面波相干重合，失去可辨识性，<code>cdr_nodir</code> 对 $|\Gamma_n|\ge 1$ 明确报错拒绝。</p>
+<p>对应可靠性权重 $w_{\mathrm{CDR}}=2/3$。再检查三个边界。</p>
+<ol>
+<li>纯混响 $\Gamma_x=\Gamma_n=1/2$ 时 $a=b=0,c_0=-3/4$，方程没有有限 $u$，由混合模型得到 $\widehat{\mathrm{CDR}}=0,w_{\mathrm{CDR}}=0$。</li>
+<li>强直达 $\Gamma_x=0.999\mathrm{j}$ 时输出 $\widehat{\mathrm{CDR}}\approx 999.125$；若升到 $|\Gamma_x|=1$ 且 $|\Gamma_n|\lt 1$，则为纯相干，CDR 趋于无穷，权重趋于 $1$。</li>
+<li>直流处 $\Gamma_n=\Gamma_s=1$，不论入射方向均无法识别混合比例。<code>cdr_nodir</code> 对 $|\Gamma_n|\ge 1-\epsilon$ 报错。</li>
+</ol>
 <p><a id="e04-24"></a></p>
 <h3 id="sec-u-81112153bb">E04-24：$\ell_1$ 稀疏定位的离网格基底失配与 SELD 位置相关 $F_{20^\circ}$ 耦合</h3>
 <p>针对 §4.7 的两项现代定位边界完成可复算验证，代码入口为 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch04/chapter04_experiments.py"><code>chapter04_experiments.py</code></a> 中的 <code>exercise_04_24</code>：</p>
@@ -2641,7 +2663,7 @@ a&=\frac{20}{36},\qquad b=\frac{14}{36},\qquad c_0=-\frac{19}{36},\\
 <ol>
 <li><strong>在格点与离格点 ISTA 精确对照</strong>：字典谱范数平方 $L=\|\boldsymbol\Phi\|_2^2\approx 4.112507$，步长 $\alpha\approx 0.243161$；$1500$ 步迭代后两组解的 KKT 活动集与非活动集违约均低于 $10^{-15}$，达到严格全局最优：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 25（真实声源角度 / 支撑原子数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">真实声源角度</th>
@@ -2693,5 +2715,213 @@ LE_{\mathrm{CD}} &= \frac{5^\circ+12^\circ+19^\circ+24^\circ}{4}=15.0^\circ.
 </blockquote><div class="pn"><span><a href="03_array-geometry.html">← 上一篇</a></span><span><a href="05_beamforming.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e04-01","e04-01"],["e04-02","e04-02"],["e04-03","e04-03"],["e04-04","e04-04"],["e04-05","e04-05"],["e04-06","e04-06"],["e04-07","e04-07"],["e04-08","e04-08"],["e04-09","e04-09"],["e04-10","e04-10"],["e04-11","e04-11"],["e04-12","e04-12"],["e04-13","e04-13"],["e04-14","e04-14"],["e04-15","e04-15"],["e04-16","e04-16"],["e04-17","e04-17"],["e04-18","e04-18"],["e04-19","e04-19"],["e04-20","e04-20"],["e04-21","e04-21"],["e04-22","e04-22"],["e04-23","e04-23"],["e04-24","e04-24"],["eq-4-1","eq-4-1"],["eq-4-10","eq-4-10"],["eq-4-11","eq-4-11"],["eq-4-12","eq-4-12"],["eq-4-13","eq-4-13"],["eq-4-14","eq-4-14"],["eq-4-15","eq-4-15"],["eq-4-16","eq-4-16"],["eq-4-17","eq-4-17"],["eq-4-18","eq-4-18"],["eq-4-19","eq-4-19"],["eq-4-2","eq-4-2"],["eq-4-20","eq-4-20"],["eq-4-21","eq-4-21"],["eq-4-22","eq-4-22"],["eq-4-23","eq-4-23"],["eq-4-24","eq-4-24"],["eq-4-25","eq-4-25"],["eq-4-26","eq-4-26"],["eq-4-27","eq-4-27"],["eq-4-28","eq-4-28"],["eq-4-29","eq-4-29"],["eq-4-3","eq-4-3"],["eq-4-30","eq-4-30"],["eq-4-31","eq-4-31"],["eq-4-32","eq-4-32"],["eq-4-33","eq-4-33"],["eq-4-34","eq-4-34"],["eq-4-35","eq-4-35"],["eq-4-36","eq-4-36"],["eq-4-37","eq-4-37"],["eq-4-38","eq-4-38"],["eq-4-4","eq-4-4"],["eq-4-5","eq-4-5"],["eq-4-6","eq-4-6"],["eq-4-7","eq-4-7"],["eq-4-8","eq-4-8"],["eq-4-9","eq-4-9"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-4-4","sec-4-4"],["sec-4-5","sec-4-5"],["sec-4-6","sec-4-6"],["sec-4-6-1","sec-4-6-1"],["sec-4-6-2","sec-4-6-2"],["sec-4-6-3","sec-4-6-3"],["sec-4-6-4","sec-4-6-4"],["sec-4-6-5","sec-4-6-5"],["sec-4-7","sec-4-7"],["sec-4-8","sec-4-8"],["sec-4-8-1","sec-4-8-1"],["sec-4-8-2","sec-4-8-2"],["sec-4-9","sec-4-9"],["sec-u-00305faff5","sec-u-4b3431a516"],["sec-u-0d66a87e86","sec-u-cd80aee5b7"],["sec-u-0e2470dc0f","sec-u-0f44a060c1"],["sec-u-10983698db","sec-u-a4c6629522"],["sec-u-1907dfe09b","sec-u-a42255427e"],["sec-u-1b10aa26db","sec-u-a50f595f9e"],["sec-u-1b46834a48","sec-u-8d1196dd5e"],["sec-u-2dbb015342","sec-u-f90ae4aa81"],["sec-u-301f6bc399","sec-u-b4e280ae33"],["sec-u-3a58068aae","sec-u-2ca752e85f"],["sec-u-43db8bf2e4","sec-u-e6d0c93e49"],["sec-u-4b364739e5","sec-u-cf16f93214"],["sec-u-4cad4c44cd","sec-u-ee03c666a1"],["sec-u-4d395de753","sec-u-cff9341881"],["sec-u-4e14c96b52","sec-u-d18f5826aa"],["sec-u-4fe506c471","sec-u-9c74018d45"],["sec-u-58a3f5a5c9","sec-u-f38b563864"],["sec-u-5d16419144","sec-u-797d612722"],["sec-u-5e48a77123","sec-u-2285c69371"],["sec-u-5f6a688613","sec-u-3f8b772ae4"],["sec-u-66b7bc0761","sec-u-cac1b3e4d5"],["sec-u-704192c198","sec-u-f88834539e"],["sec-u-792e48ef8e","sec-u-a5f19a8987"],["sec-u-81112153bb","sec-u-e0fdebb878"],["sec-u-864b262929","sec-u-658a3dd834"],["sec-u-89a85afe3e","sec-u-052985a23f"],["sec-u-8bec69c624","sec-u-9bf84f53b2"],["sec-u-90e399b209","sec-u-c4c65fe03b"],["sec-u-a3b57b8687","sec-u-f23a482c4a"],["sec-u-a5bc9197a2","sec-u-ae589a6f8d"],["sec-u-a745af6e8b","sec-u-61829af1b6"],["sec-u-b0738d4f79","sec-u-3cde5119a4"],["sec-u-b5c1c0bb0a","sec-u-b67e7866ba"],["sec-u-b9933e68d1","sec-u-2681568d5e"],["sec-u-bdc04eceb4","sec-u-efd2c744eb"],["sec-u-c33328c3e0","sec-u-564ae18da8"],["sec-u-e338181e89","sec-u-18ed2c0728"],["sec-u-e4b7b5c5da","sec-u-f13d3fee46"],["sec-u-e9a377dc30","sec-u-0d91a44d87"],["sec-u-eb21d54fe3","sec-u-3572e08f75"],["sec-u-f22b315ca1","sec-u-bacaf08838"],["sec-u-f568af8505","sec-u-4b9466439b"],["sec-u-f87d32ef64","sec-u-bc014eaf45"],["sec-u-fd36cd6b05","sec-u-829a876aa0"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

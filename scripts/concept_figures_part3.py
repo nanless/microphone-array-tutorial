@@ -2958,7 +2958,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         linewidth=1.8,
         linestyle="--",
         alpha=0.65,
-        label="EKF 椭圆 (2.00 m)",
+        label="EKF ($y=2.00$ m)",
         zorder=4,
     )
     ax1.add_patch(ekf_ell)
@@ -2980,7 +2980,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         edgecolor=C_GREEN,
         linewidth=2.0,
         alpha=0.45,
-        label="UKF 椭圆 (1.84 m)",
+        label="UKF ($y=1.84$ m)",
         zorder=3,
     )
     ax1.add_patch(ukf_ell)
@@ -3013,16 +3013,16 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         marker="*",
         s=125,
         lw=0.8,
-        label="真实均值 (1.85 m)",
+        label="解析均值 (1.85 m)",
         zorder=9,
     )
 
-    # Clear annotations for radial bias, true/UKF centroid & Sigma points
+    # Mark the bias in Cartesian y, the analytic/UKF means, and the sigma points.
     ax1.annotate(
-        r"EKF 切线高估 $+0.15\ \mathrm{m}$",
+        r"EKF 高估 $y$ 约 $0.15\ \mathrm{m}$",
         xy=(0.06, r0 + 0.04),
         xytext=(0.82, 2.28),
-        fontsize=9.2,
+        fontsize=10.1,
         color=C_RED,
         fontweight="semibold",
         ha="center",
@@ -3030,10 +3030,10 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
         arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.1, shrinkA=2, shrinkB=4),
     )
     ax1.annotate(
-        "真实 1.85 m\nUKF 1.84 m",
+        "$y$ 的解析均值 1.85 m\nUKF 均值 1.84 m",
         xy=(-0.04, y_true_mean - 0.04),
         xytext=(-0.48, 1.32),
-        fontsize=9.5,
+        fontsize=10.1,
         color=C_MAIN,
         fontweight="semibold",
         ha="center",
@@ -3065,7 +3065,7 @@ def fig125_ekf_ukf_imm_tracking() -> plt.Figure:
     ax1.set_xlim(-1.68, 1.68)
     ax1.set_ylim(0.66, 2.44)
     ax1.set_xlabel(r"横向坐标 $x = r\sin\theta\ (\mathrm{m})$")
-    ax1.set_ylabel(r"径向坐标 $y = r\cos\theta\ (\mathrm{m})$")
+    ax1.set_ylabel(r"纵向坐标 $y = r\cos\theta\ (\mathrm{m})$")
     ax1.set_title("(a) 极坐标非线性变换：EKF 偏差 vs UKF", fontsize=FS_TITLE, pad=8)
     ax1.legend(loc="lower center", ncol=2, frameon=True, fontsize=8.4, columnspacing=0.75, handletextpad=0.45)
     _style_axes(ax1, grid=True)
@@ -3347,7 +3347,7 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
     if t_sum is not None:
         t_sum.set_linespacing(1.36)
 
-    # ---- Panel (b): Top-down spatial distance bubble r_F = 2D^2 / lambda ----
+    # ---- Panel (b): Top-down view of the broadside curvature scale ----
     # Normalized spatial coordinates (x / r_F, y / r_F)
     bubble = Wedge(
         (0.0, 0.0),
@@ -3363,8 +3363,8 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
     )
     ax2.add_patch(bubble)
 
-    # Broadside 0 deg ray
-    ax2.plot([0.0, 0.0], [0.0, 2.02], color=C_MUTED, lw=1.0, ls=":", zorder=2)
+    # Broadside ray ends above the region label.
+    ax2.plot([0.0, 0.0], [0.29, 2.02], color=C_MUTED, lw=1.0, ls=":", zorder=2)
 
     # 3-mic ULA at origin with aperture D
     ax2.plot([-0.24, 0.24], [0.0, 0.0], color=C_MAIN, lw=2.8, zorder=5)
@@ -3381,12 +3381,12 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
     )
     ax2.text(0.0, -0.20, r"阵列孔径 $D$", ha="center", va="top", fontsize=9.1, color=C_MAIN, fontweight="semibold")
 
-    # Near-field target inside bubble (r1 = 0.48 r_F)
+    # Nearer target at r1 = 0.48 r_F
     ax2.scatter([0.0], [0.48], color=C_GREEN, edgecolor="white", marker="*", s=155, lw=0.9, zorder=7)
     mini_arc = Arc((0.0, 0.48), 0.36, 0.36, theta1=225, theta2=315, color=C_GREEN, lw=1.4, zorder=4)
     ax2.add_patch(mini_arc)
     ax2.annotate(
-        "近场目标\n" + r"$r_1 < r_F$（可分离）",
+        "较近目标\n" + r"$r_1 < r_F$",
         xy=(0.06, 0.48),
         xytext=(1.47, 0.36),
         fontsize=9.5,
@@ -3397,14 +3397,14 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
         arrowprops=dict(arrowstyle="-|>", color=C_GREEN, lw=1.1, shrinkA=2, shrinkB=5),
     )
 
-    # Far-field interferer outside bubble (r2 = 1.48 r_F) & second distant source merging
+    # Interferer at r2 = 1.48 r_F and a second source with still less curvature.
     ax2.scatter([0.0], [1.48], color=C_RED, edgecolor="white", marker="s", s=56, lw=0.9, zorder=7)
     ax2.plot([-0.18, 0.18], [1.34, 1.34], color=C_RED, lw=1.45, ls="--", zorder=4)
     ax2.scatter([0.0], [1.82], color=C_ORANGE, edgecolor="white", marker="o", s=46, lw=0.9, zorder=7)
     ax2.plot([-0.18, 0.18], [1.70, 1.70], color=C_ORANGE, lw=1.25, ls="--", zorder=4)
 
     ax2.annotate(
-        "气泡外远场干扰\n" + r"($r_2 > r_F$，波前拉平)",
+        "较远干扰\n" + r"$r_2 > r_F$（曲率较弱）",
         xy=(0.06, 1.48),
         xytext=(1.12, 1.62),
         fontsize=9.5,
@@ -3415,7 +3415,7 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
         arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.1, shrinkA=2, shrinkB=5),
     )
     ax2.annotate(
-        "同向远场源\n角度重合难分",
+        "同向远源\n曲率更弱",
         xy=(-0.06, 1.82),
         xytext=(-1.22, 1.78),
         fontsize=9.5,
@@ -3425,11 +3425,11 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
         arrowprops=dict(arrowstyle="-|>", color=C_ORANGE, lw=1.05, shrinkA=2, shrinkB=5),
     )
 
-    # Boundary r_F = 2D^2 / lambda callout
+    # Approximate broadside edge-path criterion r_F = 2D^2 / lambda.
     ang_b = np.radians(130.0)
     bx, by = np.cos(ang_b), np.sin(ang_b)
     ax2.annotate(
-        r"菲涅耳边界 $r_F = 2D^2/\lambda$" + "\n" + r"（边缘程差 $\lambda/16$）",
+        r"菲涅耳尺度 $r_F = 2D^2/\lambda$" + "\n" + r"（边缘程差约 $\lambda/16$）",
         xy=(bx, by),
         xytext=(-1.08, 1.24),
         fontsize=9.5,
@@ -3442,12 +3442,12 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
 
     # Region tags & scaling note cleanly in open quadrants
     ax2.text(
-        -0.54,
-        0.26,
-        "声学距离气泡\n" + r"($r \lesssim r_F$)",
+        -0.38,
+        0.155,
+        "曲率较明显区域\n" + r"($r \lesssim r_F$)",
         ha="center",
         va="center",
-        fontsize=9.5,
+        fontsize=8.7,
         color=C_GREEN,
         fontweight="semibold",
     )
@@ -3472,7 +3472,7 @@ def fig126_nearfield_distance_bubble_geometry() -> plt.Figure:
     ax2.set_yticklabels([r"$0$", r"$r_F$", r"$2r_F$"])
     ax2.set_xlabel(r"横向位置 $x$")
     ax2.set_ylabel(r"正横距离 $y$")
-    ax2.set_title(r"(b) 俯视声学距离气泡边界 $r_F = 2D^2/\lambda$", fontsize=FS_TITLE, pad=8)
+    ax2.set_title(r"(b) 正横曲率参考尺度 $r_F = 2D^2/\lambda$", fontsize=FS_TITLE, pad=8)
     _style_axes(ax2, grid=True)
 
     return finalize_figure(fig)

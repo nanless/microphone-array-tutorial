@@ -30,6 +30,18 @@ def _vector(value, name):
     return result
 
 
+def _scale_complex(values, exponent):
+    """Multiply real and imaginary components by the same power of two."""
+    result = np.empty_like(values)
+    result.real = np.ldexp(values.real, exponent)
+    result.imag = np.ldexp(values.imag, exponent)
+    return result
+
+
+def _component_scale(values):
+    return np.maximum(np.abs(values.real), np.abs(values.imag))
+
+
 def regularized_inverse(source, response, *, n_fft: int, regularization: float) -> dict:
     """Return a full n_fft-point digital IR, without delay/gain fitting or crop.
 
@@ -55,30 +67,59 @@ def regularized_inverse(source, response, *, n_fft: int, regularization: float) 
     zero = U == 0
     if epsilon == 0. and np.any(zero):
         raise ValueError("unregularized per-bin division has a zero excitation coefficient")
-    magnitude = np.abs(U)
+    limits = np.finfo(float)
     with np.errstate(over="ignore", invalid="ignore", under="ignore", divide="ignore"):
+        magnitude = np.abs(U)
         power = magnitude**2
         if epsilon == 0.:
             estimated = Y / U
+            exceptional = (magnitude < limits.tiny) | ~np.isfinite(estimated)
+            if np.any(exceptional):
+                excitation = U[exceptional]
+                response = Y[exceptional]
+                # Scale the operands separately so a finite quotient does
+                # not require an overflowing intermediate numerator.
+                _, excitation_exponent = np.frexp(_component_scale(excitation))
+                _, response_exponent = np.frexp(_component_scale(response))
+                a = _scale_complex(excitation, -excitation_exponent)
+                b = _scale_complex(response, -response_exponent)
+                estimated[exceptional] = _scale_complex(b / a, response_exponent - excitation_exponent)
         else:
             # The usual expression preserves the published ordinary-scale case.
             numerator = U.conj()*Y
             raw_denominator = power+epsilon
             estimated = numerator/raw_denominator
-            numerator_underflow = (numerator == 0.) & ~zero & (Y != 0.)
-            exceptional = (~np.isfinite(power) | ((power == 0.) & ~zero)
+            numerator_subnormal = (np.abs(numerator) < limits.tiny) & ~zero & (Y != 0.)
+            exceptional = (~np.isfinite(power) | ((power < limits.tiny) & ~zero)
                            | ~np.isfinite(raw_denominator)
-                           | numerator_underflow | ~np.isfinite(estimated))
+                           | numerator_subnormal | ~np.isfinite(estimated))
             if np.any(exceptional):
-                # Normalize each exceptional bin before its squared magnitude.
-                scale = np.maximum(magnitude[exceptional], np.sqrt(epsilon))
-                a = U[exceptional]/scale
-                b = Y[exceptional]/scale
-                denominator = np.abs(a)**2+(np.sqrt(epsilon)/scale)**2
-                estimated[exceptional] = a.conj()*b/denominator
+                excitation = U[exceptional]
+                response = Y[exceptional]
+                root = np.sqrt(epsilon)
+                excitation_scale = _component_scale(excitation)
+                response_scale = _component_scale(response)
+                _, excitation_exponent = np.frexp(excitation_scale)
+                _, response_exponent = np.frexp(response_scale)
+                _, denominator_exponent = np.frexp(np.maximum(excitation_scale, root))
+                # Normalize the two records independently so their product or
+                # sum of squares can be formed before restoring binary scale.
+                a = _scale_complex(excitation, -excitation_exponent)
+                b = _scale_complex(response, -response_exponent)
+                scaled_u = np.ldexp(np.abs(a), excitation_exponent - denominator_exponent)
+                scaled_root = np.ldexp(root, -denominator_exponent)
+                normalized = a.conj()*b / (scaled_u**2 + scaled_root**2)
+                exponent = excitation_exponent + response_exponent - 2*denominator_exponent
+                estimated[exceptional] = _scale_complex(normalized, exponent)
     if not np.all(np.isfinite(estimated)):
         raise ValueError("inverse estimate exceeds the supported floating-point range")
-    impulse = np.fft.irfft(estimated, n=n_fft)
+    if np.max(_component_scale(estimated)) > limits.max / (2 * int(n_fft)):
+        # Leave headroom for the unnormalized FFT sums and conjugate pairs.
+        shift = (int(n_fft) - 1).bit_length() + 2
+        with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+            impulse = np.ldexp(np.fft.irfft(_scale_complex(estimated, -shift), n=n_fft), shift)
+    else:
+        impulse = np.fft.irfft(estimated, n=n_fft)
     if not np.all(np.isfinite(impulse)):
         raise ValueError("inverse waveform exceeds floating-point range")
     representable_power = bool(np.all(np.isfinite(power)))

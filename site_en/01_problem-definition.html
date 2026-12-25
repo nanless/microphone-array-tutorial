@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 1 · Problem Formulation & Binaural Cues · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 1 · Problem Formulation & Binaural Cues</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/01_problem-definition.html" data-lang-peer="../site/01_problem-definition.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 1 · Problem Formulation & Binaural Cues</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/01_problem-definition.html" data-lang-peer="../site/01_problem-definition.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -414,7 +417,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>We stress <strong>synchronous sampling</strong> because spatial arrival-time cues are tiny. Sound travels in room-temperature air at roughly $343\ \mathrm{m/s}$, covering $2.14\ \mathrm{cm}$ in just $62.5\ \mu\mathrm{s}$—exactly 1 sample period at $16\ \mathrm{kHz}$. Only when all microphones share one sampling clock do sample offsets reflect true propagation differences; uncalibrated clock skew or buffer slips inject fake delays that bias direction estimates and can cancel high-frequency target speech upon summation (Exercise <a href="#e01-05">E01-05</a> calculates how even a 1-sample offset penalizes high frequencies).</p>
 <h3 id="sec-1-1-2">1.1.2 Three Spatial Processing Tasks</h3>
 <p>Given synchronized multichannel recordings, three connected yet distinct tasks focus on <em>spatial direction</em>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Task / Intuitive Analogy)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Task</th>
@@ -451,7 +454,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Removing the device's own loudspeaker echo, attenuating late room reverberation tails, and separating co-directional overlapping talkers rely on playback-referenced <strong>Acoustic Echo Cancellation (AEC)</strong>, cross-frame linear prediction dereverberation, and speech separation—covered in Chapters 6–8.</p>
 <h3 id="sec-1-1-3">1.1.3 Distinguishing Loudness, Power, and Signal-to-Noise Ratio First</h3>
 <p>Before reading decibel specifications on a microphone datasheet or claiming an array "reduced noise by $X$ dB," we need clear definitions of amplitude, mean-square power, variance, decibels, and SNR. Throughout this book, discrete time-domain average power is defined by the sequence <strong>mean square</strong>: for a real sequence $u[0], u[1], \ldots, u[N-1]$ of length $N$, square each sample, sum, and divide by $N$:</p>
-<p>$$
+<p id="eq-1-1" class="equation-anchor">$$
 P_u = \frac{1}{N}\sum_{n=0}^{N-1}u[n]^2. \tag{1-1}
 $$</p>
 <p>In Eq. (1-1), $n$ is the zero-based sample index ($0$ to $N-1$) and $N$ is the window length. When $u[n]$ is digital amplitude normalized to $[-1, 1]$, $P_u$ is dimensionless digital mean-square power; transducer sensitivity and acoustic calibration convert it to mean-square sound pressure ($\mathrm{Pa}^2$). Radiated acoustic power ($\mathrm{W}$) additionally requires an impedance and radiation-geometry model or an enclosing surface intensity integral, and cannot be obtained from single-point pressure calibration alone.</p>
@@ -470,7 +473,7 @@ $$</p>
 <p>Second, even when a theoretical noise process has zero population mean ($\mathbb{E}[u[n]]=0$, where population mean square equals variance), a finite $N$-sample slice almost never has sample mean $\bar u$ equal to exact zero (see Exercise <a href="#e01-04">E01-04</a>).</p>
 <p>Because acoustic levels span many orders of magnitude, engineers express ratios on the logarithmic <strong>decibel (dB)</strong> scale (full conversions appear in <a href="00_math-foundations.html#sec-0-1-2">Chapter 0 §0.1.2</a>, Gate 1A). Remember one simple rule: ratios of <strong>power, energy, or variance</strong> use $10\log_{10}(P_2/P_1)$; ratios of <strong>sound pressure, voltage, or amplitude</strong> (when power is proportional to amplitude squared) bring the exponent $2$ in front and use $20\log_{10}(|A_2|/|A_1|)$. Doubling power adds about $+3.01\ \mathrm{dB}$, whereas doubling amplitude quadruples power and adds about $+6.02\ \mathrm{dB}$.</p>
 <p>In controlled simulations where clean target speech $s[n]$ and additive noise $v[n]$ are saved separately, applying Eq. (1-1) over $[0, N-1]$ yields target power $P_s$ and noise power $P_v$. This defines power <strong>Signal-to-Noise Ratio (SNR)</strong> and processing SNR gain $G$:</p>
-<p>$$
+<p id="eq-1-2" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{SNR} &= \frac{P_s}{P_v}, &
 \mathrm{SNR}_{\mathrm{dB}} &= 10\log_{10}\frac{P_s}{P_v}, \\
@@ -507,7 +510,7 @@ $$</p>
 <h3 id="sec-1-1-5">1.1.5 Datasheet dBA SNR Ratings and the Low-Frequency Self-Noise Trap</h3>
 <p>Commercial silicon MEMS datasheets usually quote a single headline number such as $\mathrm{SNR} = 65\ \mathrm{dB(A)}$. Its numerator fixes a $1\ \mathrm{kHz}$, $94\ \mathrm{dB\ SPL}$ ($1\ \mathrm{Pa}$ RMS) reference tone, while its denominator weights the sensor's anechoic self-noise power spectral density by the IEC 61672-1 <strong>A-weighting</strong> curve before integrating across $20\ \mathrm{Hz}$–$20\ \mathrm{kHz}$.</p>
 <p>Modeled on quiet-listening human equal-loudness contours referenced to $0\ \mathrm{dB}$ at $1\ \mathrm{kHz}$, A-weighting steeply attenuates low frequencies. As the table below shows, only $\approx 0.0122$ of noise power is counted at $100\ \mathrm{Hz}$ (discarding nearly $98.8\%$), and only $\approx 0.00094$ remains at $50\ \mathrm{Hz}$. MEMS readout circuits can exhibit <strong>$1/f$ flicker noise</strong>, and diaphragm vent resistance adds low-frequency thermal noise depending on vent and back-cavity acoustics (see <a href="https://doi.org/10.1121/1.4871181">Kim and Hall, 2014</a>); A-weighting heavily conceals both:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Frequency / Relative A-Weighting)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Frequency $f$</th>
@@ -564,7 +567,7 @@ x_m[n] = s[n] + v_m[n],
 $$</p>
 <p>sharing identical target waveform $s[n]$ of power $P_s=\mathbb{E}[s[n]^2]>0$ (near-field sources obey the same algebra once both delay and distance attenuation are compensated). Assume additive noises $v_m[n]$ have zero mean ($\mathbb{E}[v_m[n]]=0$), equal variance ($\mathbb{E}[v_m[n]^2]=P_v>0$), and zero cross-channel correlation ($\mathbb{E}[v_m[n]v_\ell[n]]=0$ for $m\ne \ell$). Basic expectation and uncorrelated-sum rules are reviewed in <a href="00_math-foundations.html#sec-0-1-2">Chapter 0 §0.1.2</a> (Gate 1A); single-mic input SNR is $\mathrm{SNR}_{\mathrm{in}}=P_s/P_v$.</p>
 <p><strong>Step 1: Direct summation across $M$ channels.</strong> Denote raw sum $z[n]$ and equal-weight average $y[n]$ by</p>
-<p>$$
+<p id="eq-1-3" class="equation-anchor">$$
 \begin{aligned}
 z[n] &= \sum_{m=1}^{M}x_m[n] = M s[n] + \sum_{m=1}^{M}v_m[n], \\
 y[n] &= \frac{z[n]}{M} = s[n] + \frac{1}{M}\sum_{m=1}^{M}v_m[n].
@@ -586,7 +589,7 @@ $$</p>
 $$</p>
 <p>Because noises are mutually uncorrelated across channels, every cross-term vanishes in expectation, leaving only $M$ diagonal terms: summed noise power rises to $M P_v$ while target power rises to $M^2 P_s$.</p>
 <p><strong>Step 2: Dividing by $M$ for equal-weight averaging.</strong> Dividing $z[n]$ by $M$ into $y[n]$ divides both powers by $M^2$: target power returns to single-mic level $M^2 P_s / M^2 = P_s$, while noise power drops to $M P_v / M^2 = P_v / M$. Substituting into Eq. (1-2) gives</p>
-<p>$$
+<p id="eq-1-4" class="equation-anchor">$$
 \begin{aligned}
 \mathrm{SNR}_{\mathrm{out}} &= \frac{P_s}{P_v/M} \\
 &= M\,\mathrm{SNR}_{\mathrm{in}}, \quad
@@ -594,7 +597,7 @@ G_{\mathrm{dB}} = 10\log_{10}M.
 \end{aligned} \tag{1-4}
 $$</p>
 <p>As a quick sanity check, $M=1$ gives $G=1$ ($0\ \mathrm{dB}$), recovering a single microphone. For $M=4$ microphones with $P_s=1$ and $P_v=1$, comparing single mic, raw sum, and equal average makes every number clear:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Processing Mode / Output Target Power)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Processing Mode</th>
@@ -647,7 +650,7 @@ $$</p>
 <p><strong>Failure boundary</strong>: The $10\log_{10}M$ gain relies simultaneously on exact delay alignment, equal-variance uncorrelated noise, and non-opposing weights. Breaking any one assumption—a 1-sample offset (<a href="#e01-05">E01-05</a>), correlated noise (<a href="#e01-01">E01-01</a>), or opposing weights like $(2,-1)$ (<a href="#e01-09">E01-09</a>)—reduces the gain sharply or turns it negative.</p>
 <h3 id="sec-1-1-7">1.1.7 Three Classes of Array Gain and White Noise Gain</h3>
 <p>The $10\log_{10}M$ benchmark just derived applies to one specific noise model: mutually uncorrelated equal-variance noise across sensors. Because real acoustic fields vary widely, engineers evaluate arrays with three distinct yardsticks:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Spatial Assumption on Input Noise / Interference / Core Metric)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Spatial Assumption on Input Noise / Interference</th>
@@ -675,7 +678,8 @@ $$</p>
 </table></div>
 <p>The most common point of confusion in this table is the word "white" in WNG. In single-channel DSP, "temporally white noise" means a flat power spectrum across frequencies; <strong>White Noise Gain (WNG)</strong> instead means <strong>spatially white</strong> noise—after target alignment, noises across distinct microphones are mutually uncorrelated with equal variance.</p>
 <p>These are orthogonal properties. Copying one spectrally flat white-noise clip identically into four channels makes the noise $100\%$ spatially coherent, so averaging removes zero noise. Conversely, four independent flicker-noise signals may all be colored. If all four channels have the same spectral density at each frequency, their covariance at that frequency is a scalar multiple of the identity. Equal broadband variances alone do not establish this condition.</p>
-<p>Looking back at <a href="#sec-1-1-6">§1.1.6</a>, under equal-amplitude aligned targets and unit target gain, no linear beamformer can exceed linear WNG $M$, and equal delay-and-sum hits that ceiling exactly. Indoors, late reverberation is often modeled as an isotropic diffuse field whose attenuation is tracked by DI; as Chapter 5 (<a href="05_beamforming.html#sec-5-3">§5.3</a>–<a href="05_beamforming.html#sec-5-4">§5.4</a>) shows, pushing low-frequency DI high on a compact aperture uses strong opposing subtraction that drives $\mathrm{WNG}_{\mathrm{dB}}$ negative and amplifies self-noise.</p>
+<p>With the aligned, equal-amplitude signals in <a href="#sec-1-1-6">§1.1.6</a> and unit target gain, linear WNG is bounded by $M$. Equal delay-and-sum reaches that bound. Linear WNG is a nonnegative SNR ratio. If $0\lt \mathrm{WNG}\lt 1$, then $\mathrm{WNG}_{\mathrm{dB}}=10\log_{10}(\mathrm{WNG})$ is negative, indicating more independent self-noise than at a single microphone. <a href="#e01-09">Exercise E01-09</a> calculates this effect for two weight pairs.</p>
+<p>Indoor late reverberation is often modeled as isotropic and diffuse. DI measures the benefit of directionality in that field. <a href="05_beamforming.html#sec-5-3">Chapter 5 §5.3</a> shows how large opposing weights can improve DI for a compact superdirective array while increasing independent self-noise.</p>
 <p>Moreover, ambient airflow and room reverberation exhibit spatial correlation across nearby sensors, so realistic simulations cannot simply inject independent noise into every channel. Exercise <a href="#e01-01">E01-01</a> derives the exact physical lower bound $\rho \ge -1/3$ for four-channel equicorrelated noise via elementary algebra, while full matrix-based spatial noise coloring is developed in <a href="02_basics-signal-model.html#sec-2-5-2">Chapter 2 §2.5.2</a> and <a href="00_math-foundations.html#sec-0-2-5">Chapter 0 §0.2.5</a>. For a classic survey connecting far-field microphone arrays to speech recognition, see Kumatani, McDonough, and Raj, <a href="https://doi.org/10.1109/MSP.2012.2205285">"Microphone Array Processing for Distant Speech Recognition" (<em>IEEE SPM</em>, 2012)</a>.</p>
 <span id="sec-u-1d5f9c4fa9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-1-2">1.2 Three Binaural Localization Cues in Human Hearing</h2>
 <p>Before formulating arbitrary microphone array geometries, studying nature's evolved two-channel receiver—human left and right ears—builds sharp physical intuition. Acoustically, our two ears act like sensors on opposite sides of a rigid spherical baffle (the head) behind asymmetric directional waveguides (the pinnae), aided by active head motion and auditory processing. Figure 1 lays out binaural timing geometry, ITD curves, and the operating frequency bands of Duplex Theory (on narrow screens, click <a href="../figures_en/fig01_binaural.png">open Figure 1 full resolution</a>):</p>
@@ -694,10 +698,11 @@ $$</p>
 <li><strong>Contralateral creeping arc $a\theta$ from tangent point $T$</strong>: Because radius $OT \perp \vec u$ and left-ear radius $OL \perp +y$ (along $-x$), the two pairs of rays are mutually perpendicular, so $\angle TOL$ equals the angle $\theta$ (in radians) between $\vec u$ and $+y$. Beyond $T$, the wave creeps along the purple spherical arc of length $a\theta$ into the shadow zone to reach $L$.</li>
 </ol>
 <p>Adding straight segment $a\sin\theta$ and arc $a\theta$ gives total path difference $\Delta d = a(\theta + \sin\theta)$. Dividing by sound speed $c$ and extending by odd symmetry to $-\pi/2 \le \theta \le \pi/2$ yields Woodworth's formula:</p>
-<p>$$
+<p id="eq-1-5" class="equation-anchor">$$
 \tau_{\mathrm{sphere}}(\theta)
 = \frac{a}{c}\bigl(\theta+\sin\theta\bigr). \tag{1-5}
 $$</p>
+<p>The ideal sphere is front–back symmetric about the line joining the ears. Fold a rear direction into the corresponding front direction on the same side using $\theta_{\mathrm f}=\arcsin(\sin\theta)$, then evaluate Eq. (1-5) at $\theta_{\mathrm f}$. For example, $120^\circ$ on the rear right gives the same predicted delay as $60^\circ$ on the front right, about $488\ \mu\mathrm{s}$.</p>
 <p>Watch units when computing Eq. (1-5) by hand: with $a$ in meters ($\mathrm{m}$) and $c$ in $\mathrm{m/s}$, the standalone angle $\theta$ <strong>must be in radians ($\mathrm{rad}$)</strong> so $a\theta$ is arc length in meters and the ratio is in seconds ($\mathrm{s}$).</p>
 <p>Substituting typical adult head radius $a = 8.75\ \mathrm{cm} = 0.0875\ \mathrm{m}$ and $c = 343\ \mathrm{m/s}$ reproduces both landmarks on Figure 1(b):</p>
 <ul>
@@ -716,7 +721,7 @@ $$</p>
 </li>
 </ul>
 <p>If we remove the head, leaving two unobstructed free-field point microphones separated by $d = 2a = 17.5\ \mathrm{cm}$, arc $a\theta$ becomes a second straight projection $a\sin\theta$, giving the free-field two-point formula:</p>
-<p>$$
+<p id="eq-1-6" class="equation-anchor">$$
 \tau_{\mathrm{free}}(\theta) = \frac{2a}{c}\sin\theta. \tag{1-6}
 $$</p>
 <p>At $2a = 0.175\ \mathrm{m}$ and $\theta = 90^\circ$, free-field maximum delay is $0.175 / 343 \approx 510\ \mu\mathrm{s}$, about $146\ \mu\mathrm{s}$ less than around a sphere. Near $0^\circ$, the small-angle approximation $\sin\theta \approx \theta$ reduces both Eqs. (1-5) and (1-6) to $\frac{2a}{c}\theta$, explaining why the two curves overlap near straight ahead and diverge toward $\pm 90^\circ$.</p>
@@ -731,7 +736,7 @@ $$</p>
 <p>When stepping into the array model of <a href="02_basics-signal-model.html#sec-2-1-1">Chapter 2 §2.1.1</a>, keep one sign mapping clear: referencing the left mic (mic 1), the right mic's relative arrival delay is $\tau_{21}=t_2-t_1=-\mathrm{ITD}\lt 0$ (mic 2 arrives earlier). At frequency $f$, this gives a real right-minus-left phase lead $\mathrm{IPD}(f)=2\pi f\,\mathrm{ITD}$ (wrapped into $[-\pi,\pi)$); once complex phasors enter in Gate 1B (<a href="00_math-foundations.html#sec-0-2-2">Chapter 0 §0.2.2</a> and <a href="02_basics-signal-model.html#sec-2-3">§2.3</a>), this phase shift will be rewritten compactly as a complex phase factor. Some external papers define left minus right, so always check signs (Exercise <a href="#e01-08">E01-08</a> verifies ILD and gain mismatch).</p>
 <p>In 1907, Lord Rayleigh proposed in <a href="https://doi.org/10.1080/14786440709463595">"On our perception of sound direction"</a> that humans rely primarily on phase/time cues at low frequencies and intensity cues at high frequencies—known ever since as <strong>Duplex Theory</strong>.</p>
 <p>Modern psychoacoustics shows that these cues do not flip like a mechanical switch at one cutoff frequency. Two temporal scales must be distinguished: <strong>fine structure</strong> refers to rapid cycle-by-cycle carrier oscillations, whereas <strong>envelope</strong> refers to slower amplitude modulations riding atop the carrier. A $4\ \mathrm{kHz}$ tone has a short carrier period yet can carry a slow envelope fluctuating dozens of times per second. The table below summarizes Figure 1(c)'s empirical lessons:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Experimental Stimulus / Experimentally Supported Conclusion)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Experimental Stimulus</th>
@@ -779,7 +784,7 @@ $$</p>
 <h3 id="sec-1-2-4">1.2.4 Mapping Binaural Cues onto Machine Microphone Arrays</h3>
 <p>Indoors, wall reflections arrive milliseconds after direct sound from different bearings, yet in everyday conversation speech still appears to come from the talker's mouth. Psychoacoustics calls this the <strong>precedence effect</strong>: when similar sounds arrive closely spaced within a short fusion window, perceived direction is dominated by the first-arriving direct wavefront (seminal work in <a href="https://doi.org/10.2307/1418275">Wallach et al., 1949</a>; modern review in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/">Brown et al., 2015</a>). Early reflections are not erased—they enrich loudness and spaciousness—while long late reverberation still degrades intelligibility.</p>
 <p>Mapping five pillars of binaural audition onto machine microphone arrays outlines the rest of this book:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Binaural Phenomenon or Observable / Machine Microphone Array Counterpart)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Binaural Phenomenon or Observable</th>
@@ -800,8 +805,8 @@ $$</p>
 </tr>
 <tr>
 <td>Head-Related Transfer Function (HRTF)</td>
-<td>Calibrating or modeling directional complex response vectors (steering vectors) and full manifolds</td>
-<td><a href="03_array-geometry.html#sec-3-4">§3.4</a>, <a href="10_engineering-practice.html#sec-10-2">§10.2</a></td>
+<td>Use a consistent coordinate system for directional complex responses, then use measurements or models to describe the array manifold</td>
+<td><a href="03_array-geometry.html#sec-3-1-1">§3.1.1 Coordinate Conventions</a>, <a href="14_spatial-wearable-arrays.html#sec-14-5">§14.5 Binaural Signal Matching</a></td>
 </tr>
 <tr>
 <td>Precedence effect on early reflections</td>
@@ -827,7 +832,7 @@ $$</p>
 <p><strong>Scope &amp; Reproduction Note</strong>: Companion synthetic WAVs (shared gain $1$) isolate delay misalignment and binaural cues; see the <a href="00a_quickstart.html">15-Minute Quick-Start</a> for shared listening conventions and the <a href="research/05_exercises_and_audio.html">Audio Experiments Manual</a> for full parameters.</p>
 </blockquote>
 <p>All 11 exercises are grouped into two tiers below—complete the core set first and revisit the advanced cross-chapter problems as you reach their linked chapters:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Exercise Tier / IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise Tier</th>
@@ -852,7 +857,7 @@ $$</p>
 <span id="sec-u-13bdf48a99" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a9bd8902f8">E01-01: Four Microphones Do Not Automatically Yield 6 dB</h3>
 <p>Target speech is equal-amplitude aligned across four channels, while four zero-mean noises each have unit variance $\mathbb{E}[v_m^2]=1$ and uniform pairwise correlation $\rho$ across distinct channels ($\mathbb{E}[v_m v_\ell]=\rho$ for $m\ne\ell$). Under four-channel equal averaging, compute output noise power and SNR gain over a single microphone at $\rho=0$, $0.5$, and $1$, explaining why identical noise across all four channels cannot be reduced by averaging.</p>
 <p><strong>Reference Solution.</strong> Equal averaging produces output noise $v_{\mathrm{out}}=(v_1+v_2+v_3+v_4)/4$. Expanding the squared four-term sum yields $4$ diagonal squares $v_m^2$ plus $\binom{4}{2}=6$ distinct pairs each appearing twice ($v_m v_\ell$ and $v_\ell v_m$) for $12$ cross-products in total. Taking expectation with unit diagonals and pairwise correlation $\rho$ gives</p>
-<p>$$
+<p id="eq-1-7" class="equation-anchor">$$
 \begin{aligned}
 P_{v,\mathrm{out}}
 &= \mathbb{E}\!\Bigl[
@@ -862,7 +867,7 @@ P_{v,\mathrm{out}}
 \end{aligned} \tag{1-7}
 $$</p>
 <p>Because aligned target power stays fixed at $P_s$, SNR improvement over one microphone equals $G = 1/P_{v,\mathrm{out}}$ ($10\log_{10}G$ in dB):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Noise Correlation / Output Noise Power)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Noise Correlation $\rho$</th>
@@ -951,14 +956,14 @@ $$</p>
 <span id="sec-u-c36045fcae" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e69f031d84">E01-04: Why Cross-Terms Cannot Be Dropped in Short Windows</h3>
 <p>Given deterministic length-4 sequences $v_1=[1,1,-1,-1]$ and $v_2=[1,-1,1,-1]$, evaluate uncentered Eq. (1-1) channel mean squares $P_1, P_2$, sample product mean $C_{12}$, and equal-average output mean square over all 4 samples first, then over just the leading 3 samples.</p>
 <p><strong>Reference Solution.</strong> For any window length $N$, squaring and averaging $\bigl(v_1[n]+v_2[n]\bigr)/2$ yields the exact identity</p>
-<p>$$
+<p id="eq-1-8" class="equation-anchor">$$
 \begin{aligned}
 P_{\mathrm{avg}} &= \frac{P_1+P_2+2C_{12}}{4}, \\
 C_{12} &= \frac{1}{N}\sum_{n=0}^{N-1}v_1[n]v_2[n].
 \end{aligned} \tag{1-8}
 $$</p>
 <p>Here $C_{12}$ is the uncentered sample cross-moment; over the 3-sample prefix $\bar v_1 = \bar v_2 = 1/3 \ne 0$, so $C_{12}$ differs from centered sample covariance. Plugging in both windows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Window Slice / Samplewise)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Window Slice</th>
@@ -993,7 +998,7 @@ $$</p>
 <span id="sec-u-7c4b67ce5c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-36a9604f4f">E01-05: Why a One-Sample Misalignment Hurts High Frequencies Much More</h3>
 <p>At sampling rate $f_s = 16000\ \mathrm{Hz}$, two noiseless equal-amplitude sinusoidal target channels carry $s[n]$ and $1$-sample-delayed $s[n-1]$ (residual misalignment $1/f_s = 62.5\ \mu\mathrm{s}$). Averaging both channels directly without delay compensation, compute target amplitude and mean-square power retention at $f = 1\ \mathrm{kHz}$ vs. $f = 4\ \mathrm{kHz}$.</p>
 <p><strong>Reference Solution.</strong> Denote discrete angular frequency by $\Omega_{\mathrm{d}} = 2\pi f / f_s$ ($\mathrm{rad}/\text{sample}$) and set $s[n] = \cos(\Omega_{\mathrm{d}} n)$. Using the cosine sum-to-product identity with $\alpha = \Omega_{\mathrm{d}} n$ and $\beta = \Omega_{\mathrm{d}}(n-1)$—half-difference $\frac{\pi f}{f_s}$ and half-sum $\Omega_{\mathrm{d}}(n - 0.5)$—simplifies the unaligned average to</p>
-<p>$$
+<p id="eq-1-9" class="equation-anchor">$$
 \begin{aligned}
 y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
 + \cos\bigl(\Omega_{\mathrm{d}}(n-1)\bigr)\Bigr] \\
@@ -1002,7 +1007,7 @@ y[n] &= \frac{1}{2}\Bigl[\cos(\Omega_{\mathrm{d}} n)
 \end{aligned} \tag{1-9}
 $$</p>
 <p>The second cosine shifts the waveform by half a sample relative to channel 1; the leading factor $\cos(\pi f/f_s)$ governs target amplitude retention (positive at $1$ and $4\ \mathrm{kHz}$), squaring to $\cos^2(\pi f/f_s)$ for power retention:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Target Frequency / Half-Angle)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Target Frequency $f$</th>
@@ -1042,7 +1047,7 @@ $$</p>
 <span id="sec-u-759110492b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1f25bd5c32">E01-06: With a Head vs. Without a Head—How Much Does ITD Change?</h3>
 <p>Using spherical-head Eq. (1-5) and unobstructed free-field two-point Eq. (1-6) with $a=0.0875\ \mathrm{m}$ ($2a=0.175\ \mathrm{m}$) and $c=343\ \mathrm{m/s}$, evaluate theoretical ITDs at $0^\circ$, $1^\circ$, $30^\circ$, and $90^\circ$, state the sign rule for negative left-side bearings, and express the $90^\circ$ spherical-head maximum delay in sample periods at $16\ \mathrm{kHz}$.</p>
 <p><strong>Reference Solution.</strong> Convert degrees to radians via $\pi/180$ first. At $\theta=30^\circ=\pi/6\ \mathrm{rad}$ with $\sin 30^\circ=0.5$, the spherical-head formula gives $(0.0875/343)(\pi/6 + 0.5) \approx 261.122\ \mu\mathrm{s}$, whereas the free-field pair gives $(0.175/343)\times 0.5 \approx 255.102\ \mu\mathrm{s}$. Across all four bearings:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (Source Azimuth / Rigid Spherical Head ITD (Eq. (1-5)))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Source Azimuth $\theta$</th>
@@ -1073,7 +1078,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Because both $\theta$ and $\sin\theta$ are odd functions, moving to $-\theta$ on the left keeps magnitude identical and flips ITD negative. At $f_s = 16\ \mathrm{kHz}$, $655.815\ \mu\mathrm{s}$ equals $0.000655815 \times 16000 \approx 10.493$ sample periods. This non-integer value illustrates that real propagation delays vary continuously—integer-only shifting leaves up to a $0.5$-sample error, motivating fractional-delay filtering and cross-correlation interpolation in Chapters 2 and 4.</p>
+<p>Because both $\theta$ and $\sin\theta$ are odd functions, moving to $-\theta$ on the left keeps the magnitude identical and makes the ITD negative. At $f_s = 16\ \mathrm{kHz}$, $655.815\ \mu\mathrm{s}$ equals $0.000655815 \times 16000 \approx 10.493$ sample periods.</p>
+<p>Rounding a known delay to the nearest sample introduces at most half a sample of quantization error. A real recording also introduces estimation error. <a href="04_doa-estimation.html#sec-4-2">Chapter 4 §4.2</a> shows how to estimate delays between samples. <a href="02_basics-signal-model.html#e02-20">Exercise E02-20</a> shows how to apply the compensation.</p>
 <p>The $\approx 146\ \mu\mathrm{s}$ gap at $90^\circ$ also reminds us that flush-mounting microphones on a baffled enclosure versus suspending them in open air requires matching the physical array manifold.</p>
 <p><a id="e01-07"></a></p>
 <span id="sec-u-18de151f2c" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-1cff66bd0a">E01-07: How Much About SNR Can Total Mixture Power Actually Tell Us?</h3>
@@ -1081,7 +1087,7 @@ $$</p>
 <p>Conversely, given <em>only</em> observed mixture $x=[2,0,-2,0]$, Proposal A claims $s=x/2, v=x/2$ while Proposal B claims $s=3x/4, v=x/4$: do both decompositions reconstruct the same $x$, and do they report the same SNR?</p>
 <p><strong>Reference Solution.</strong></p>
 <p><strong>Step 1: Expand squared mixture power completely.</strong> Applying Eq. (1-1) across $N$ real samples yields the exact mixture-power identity:</p>
-<p>$$
+<p id="eq-1-10" class="equation-anchor">$$
 \begin{aligned}
 P_x &= \frac{1}{N}\sum_{n=0}^{N-1}\bigl(s[n]+v[n]\bigr)^2
 = P_s + P_v + 2C_{sv}, \\
@@ -1090,7 +1096,7 @@ C_{sv} &= \frac{1}{N}\sum_{n=0}^{N-1}s[n]v[n].
 $$</p>
 <p>Here $C_{sv}$ is the uncentered target–interference cross-moment within one channel (distinct from inter-channel noise cross-moment $C_{12}$ in E01-04). Total mixture power equals $P_s + P_v$ if and only if $C_{sv}=0$.</p>
 <p><strong>Step 2: Identical component SNR, sharply different mixture power.</strong> Across all three cases, $s^2$ and $v^2$ equal $[1,1,1,1]$, giving $P_s = P_v = 1$ and component $\mathrm{SNR} = 0\ \mathrm{dB}$, yet $C_{sv}$ varies from $+1$ to $-1$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Interferer / Samplewise)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Interferer $v$</th>
@@ -1136,7 +1142,7 @@ $$</p>
 <p>Under our right-minus-left convention over a shared window and calibration scale, suppose right RMS amplitude is $A_R = 0.4$ and left RMS amplitude is $A_L = 0.2$. Compute ILD via both amplitude and power ratios; re-evaluate ILD after scaling both channels by $0.5$ vs. scaling only the right channel by $0.5$; finally, verify on five synthetic stereo WAVs whether earlier right-ear arrival and louder right-ear level must occur together.</p>
 <p><strong>Reference Solution.</strong></p>
 <p><strong>Step 1: Connecting RMS amplitude ratio and mean-square power ratio.</strong> With mean-square powers $P_L, P_R$ and RMS amplitudes $A_L = \sqrt{P_L}$, $A_R = \sqrt{P_R}$ under a common positive reference $A_0$ ($A_L, A_R > 0$), subtracting levels cancels $A_0$:</p>
-<p>$$
+<p id="eq-1-11" class="equation-anchor">$$
 \mathrm{ILD} = L_R - L_L
 = 20\log_{10}\frac{A_R}{A_L}
 = 10\log_{10}\frac{P_R}{P_L}. \tag{1-11}
@@ -1145,7 +1151,7 @@ $$</p>
 <p><strong>Step 2: Verifying $20\log_{10}$ vs. $10\log_{10}$ consistency.</strong> Amplitude ratio $A_R/A_L = 0.4/0.2 = 2$ yields $\mathrm{ILD} = 20\log_{10}2 \approx +6.02\ \mathrm{dB}$; squaring to powers $P_R = 0.16$ and $P_L = 0.04$ gives ratio $4$ and $10\log_{10}4 \approx +6.02\ \mathrm{dB}$, matching identically. Watch out for the common slip of plugging amplitude ratio $2$ into $10\log_{10}2 \approx 3.01\ \mathrm{dB}$.</p>
 <p><strong>Step 3: Common scaling vs. unilateral gain mismatch.</strong> Scaling both channels by $0.5$ leaves the ratio at $2$ ($\mathrm{ILD} = +6.02\ \mathrm{dB}$); scaling only the right channel by $0.5$ equalizes both RMS values to $0.2$ and zeroes $\mathrm{ILD}$. In general, unlinked per-channel preamp or Automatic Gain Control (AGC) gains $g_L, g_R$ inject a bias of $20\log_{10}(g_R/g_L)$, which is why binaural devices and arrays link gains across channels rather than running independent per-channel AGCs.</p>
 <p><strong>Step 4: Independent manipulation of ITD and ILD with PCM readback.</strong> We synthesize a $2\ \mathrm{s}$ ($f_s = 16000\ \mathrm{Hz}$) four-tone source $s[n]$ combining $500$, $800$, $1300$, and $2400\ \mathrm{Hz}$ at peak $0.08$ each with $20\ \mathrm{ms}$ onset/offset ramps, then generate five stereo audio clips via integer delay plus gain:</p>
-<p>$$
+<p id="eq-1-12" class="equation-anchor">$$
 \begin{aligned}
 x_L[n] &= g_L s[n-d_L], &
 x_R[n] &= g_R s[n-d_R], \\
@@ -1154,7 +1160,7 @@ f_s &= 16000\ \mathrm{Hz}.
 \end{aligned} \tag{1-12}
 $$</p>
 <p>Fixing $d_R = 0$ and setting $d_L \in \{0, 8\}$ samples ($8/16000 = +500\ \mu\mathrm{s}$), each clip keeps $32008$ frames to preserve the delay tail. Listen at low volume over L/R-verified headphones:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Stereo Audio Sample (Left Ch. 0, Right Ch. 1) / Left Delay)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Stereo Audio Sample (Left Ch. 0, Right Ch. 1)</th>
@@ -1210,7 +1216,7 @@ $$</p>
 <p><strong>Reference Solution.</strong></p>
 <p><strong>Step 1: Check distortionless target preservation.</strong> Output $y = (w_1+w_2)s + w_1 v_1 + w_2 v_2$ satisfies $0.5 + 0.5 = 1$ and $2 + (-1) = 1$, keeping target $s$ at output power $P_s$ in both cases.</p>
 <p><strong>Step 2: Expand squared output noise power.</strong> Because $\mathbb{E}[v_1 v_2]=0$, the cross-term vanishes and output noise power equals the sum of squared weights:</p>
-<p>$$
+<p id="eq-1-13" class="equation-anchor">$$
 \begin{aligned}
 P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
 = w_1^2 + w_2^2, \\
@@ -1220,7 +1226,7 @@ P_{v,\mathrm{out}} &= \mathbb{E}\bigl[(w_1 v_1 + w_2 v_2)^2\bigr]
 \end{aligned} \tag{1-13}
 $$</p>
 <p>Evaluating Eq. (1-13) across both weight pairs:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Weight Pair / Target Gain)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Weight Pair $(w_1, w_2)$</th>
@@ -1262,7 +1268,7 @@ $$</p>
 <p>Complete three tasks: (1) derive $H_L(f), H_R(f)$ and compute per-bin right-minus-left $\mathrm{ILD}(f)$ and $\mathrm{IPD}(f)$ at $1\ \mathrm{kHz}$ and $7\ \mathrm{kHz}$; (2) compute broadband mean-square powers and total $\mathrm{ILD}$ for <code>flat</code> vs. <code>tilted</code>, explaining why per-bin cues stay invariant while broadband $\mathrm{ILD}$ shifts sharply; and (3) identify the two zero-locus failure boundaries when dividing out the source spectrum.</p>
 <p><strong>Reference Solution.</strong></p>
 <p><strong>Step 1: Two-tap frequency responses via Euler's formula and time shift.</strong> Denote discrete angular frequency by $\Omega_{\mathrm{d}} = 2\pi f / f_s$. Under forward Fourier kernel $e^{-\mathrm{j}\Omega_{\mathrm{d}} n}$, delaying $s[n-1]$ by 1 sample multiplies $S(f)$ by $e^{-\mathrm{j}\Omega_{\mathrm{d}}}$, yielding output spectra $Y_L(f), Y_R(f)$ and squared magnitude responses:</p>
-<p>$$
+<p id="eq-1-14" class="equation-anchor">$$
 \begin{aligned}
 H_L(f) &= 1 + 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, &
 H_R(f) &= 1 - 0.5e^{-\mathrm{j}\Omega_{\mathrm{d}}}, \\
@@ -1285,7 +1291,7 @@ $$</p>
 $$</p>
 <p>Replacing $+0.5$ with $-0.5$ gives $|H_R(f)|^2 = 1.25 - \cos\Omega_{\mathrm{d}}$. Since $|\cos\Omega_{\mathrm{d}}|\le 1$, both power gains remain strictly inside $[0.25, 2.25]$.</p>
 <p><strong>Step 2: Canceling unknown source spectrum at active bins.</strong> Whenever $S(f)\ne 0$ and $H_L(f), H_R(f)\ne 0$, the binaural complex ratio $B_{RL}(f)$ cancels unknown $S(f)$ cleanly:</p>
-<p>$$
+<p id="eq-1-15" class="equation-anchor">$$
 \begin{aligned}
 B_{RL}(f) &= \frac{Y_R(f)}{Y_L(f)} = \frac{H_R(f)}{H_L(f)}, \\
 \mathrm{ILD}(f) &= 20\log_{10}|B_{RL}(f)|, \quad
@@ -1305,7 +1311,7 @@ B_{RL}(f)
 $$</p>
 <p>Because $1.25 + \cos\Omega_{\mathrm{d}} > 0$ and the real part $0.75 > 0$ (general quadrants require two-argument <code>atan2</code>), per-bin phase simplifies to $\mathrm{IPD}(f) = \arctan(\sin\Omega_{\mathrm{d}} / 0.75)$.</p>
 <p>Evaluating at $f_1 = 1\ \mathrm{kHz}$ ($\Omega_{\mathrm{d}}=\pi/8$) and $f_2 = 7\ \mathrm{kHz}$ ($\Omega_{\mathrm{d}}=7\pi/8$): opposite cosines ($\pm 0.9239$) swap left/right gains and negate per-bin ILD, whereas identical sines ($0.3827$) produce the identical IPD $+27.03^\circ$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Frequency / Left Power Gain)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Frequency $f$</th>
@@ -1370,7 +1376,7 @@ $$</p>
 <p><strong>Step 1: IEC 61672-1 A-weighting and endfire first-order differential equalization.</strong> IEC 61672-1 defines A-weighting via four pole frequencies $f_1 = 20.598997\ \mathrm{Hz}$, $f_2 = 107.65265\ \mathrm{Hz}$, $f_3 = 737.86223\ \mathrm{Hz}$, and $f_4 = 12194.217\ \mathrm{Hz}$, normalized to $0\ \mathrm{dB}$ at $1000\ \mathrm{Hz}$. At $1000\ \mathrm{Hz}$, $R_{\mathrm{A}}(1000) \approx 0.7944$, giving an offset of $\approx +2.000\ \mathrm{dB}$.</p>
 <p>For an endfire two-mic rear-null differential pair spaced at $d$ (see <a href="03_array-geometry.html#sec-3-1-2">Chapter 3 Worked Example 3-1</a> and <a href="05_beamforming.html#sec-5-3-1">Chapter 5 §5.3.1</a>), place <strong>mic 1 in front and mic 2 behind</strong>, with one-way electrical angle $\phi_{\mathrm{d}} = 2\pi f d / c$. Referenced to mic 1 ($a_1=1$), a forward target reaches mic 2 delayed ($a_2^{\mathrm{tar}} = e^{-\mathrm{j}\phi_{\mathrm{d}}}$), whereas a $180^\circ$ rear interferer reaches mic 2 earlier ($a_2^{\mathrm{rear}} = e^{+\mathrm{j}\phi_{\mathrm{d}}}$).</p>
 <p>Delaying mic 2 by $e^{-\mathrm{j}\phi_{\mathrm{d}}}$ and subtracting from mic 1 ($x_1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}x_2$) nulls rear interference identically ($1 - e^{-\mathrm{j}\phi_{\mathrm{d}}}e^{+\mathrm{j}\phi_{\mathrm{d}}} = 0$) while leaving forward gain $g_{\mathrm{tar}} = 1 - e^{-\mathrm{j}2\phi_{\mathrm{d}}}$ with $|g_{\mathrm{tar}}|^2 = 4\sin^2\phi_{\mathrm{d}}$. Subtracting two uncorrelated identically distributed sensor self-noises doubles raw noise PSD to $2 S_{vv}(f)$; dividing by $g_{\mathrm{tar}}$ for distortionless forward gain divides noise PSD by $4\sin^2\phi_{\mathrm{d}}$, canceling the factor of $2$:</p>
-<p>$$
+<p id="eq-1-16" class="equation-anchor">$$
 \begin{aligned}
 R_{\mathrm{A}}(f)
 &= \frac{f_4^2 f^4}{(f^2+f_1^2)(f^2+f_4^2)} \\
@@ -1410,5 +1416,213 @@ $$</p>
 </blockquote><div class="pn"><span><a href="00_math-foundations.html">← Previous Chapter</a></span><span><a href="02_basics-signal-model.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e01-01","e01-01"],["e01-02","e01-02"],["e01-03","e01-03"],["e01-04","e01-04"],["e01-05","e01-05"],["e01-06","e01-06"],["e01-07","e01-07"],["e01-08","e01-08"],["e01-09","e01-09"],["e01-10","e01-10"],["e01-11","e01-11"],["eq-1-1","eq-1-1"],["eq-1-10","eq-1-10"],["eq-1-11","eq-1-11"],["eq-1-12","eq-1-12"],["eq-1-13","eq-1-13"],["eq-1-14","eq-1-14"],["eq-1-15","eq-1-15"],["eq-1-16","eq-1-16"],["eq-1-2","eq-1-2"],["eq-1-3","eq-1-3"],["eq-1-4","eq-1-4"],["eq-1-5","eq-1-5"],["eq-1-6","eq-1-6"],["eq-1-7","eq-1-7"],["eq-1-8","eq-1-8"],["eq-1-9","eq-1-9"],["sec-1-1","sec-1-1"],["sec-1-1-1","sec-1-1-1"],["sec-1-1-2","sec-1-1-2"],["sec-1-1-3","sec-1-1-3"],["sec-1-1-4","sec-1-1-4"],["sec-1-1-5","sec-1-1-5"],["sec-1-1-6","sec-1-1-6"],["sec-1-1-7","sec-1-1-7"],["sec-1-2","sec-1-2"],["sec-1-2-1","sec-1-2-1"],["sec-1-2-2","sec-1-2-2"],["sec-1-2-3","sec-1-2-3"],["sec-1-2-4","sec-1-2-4"],["sec-1-3","sec-1-3"],["sec-u-1cff66bd0a","sec-u-18de151f2c"],["sec-u-1f25bd5c32","sec-u-759110492b"],["sec-u-25bb72e618","sec-u-c3d820fa3f"],["sec-u-3549682306","sec-u-f277de1aa7"],["sec-u-36a9604f4f","sec-u-7c4b67ce5c"],["sec-u-5a48d70925","sec-u-d10085615c"],["sec-u-5b247422f2","sec-u-dcdd7fffd2"],["sec-u-a473c02eff","sec-u-814afa6804"],["sec-u-a9bd8902f8","sec-u-13bdf48a99"],["sec-u-b6e1d46e8a","sec-u-5cd90bfd4e"],["sec-u-e69f031d84","sec-u-c36045fcae"],["sec-u-ec7260361a","sec-u-5a8c86a7c7"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

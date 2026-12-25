@@ -350,7 +350,7 @@ def fig103_css_window_stitching() -> plt.Figure:
     ax.text(8.95, 2.12, "重叠区相关匹配：块 2 互换槽位对齐；块 2 静音槽空出，块 3 接续 C", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold", zorder=5)
 
     # Tier 4: Final continuous stitched 2-track stream (strictly time-aligned with Tier 1)
-    ax.text(1.30, 0.96, "拼接后连续流\n（2 路无重叠）", ha="center", va="center", fontsize=9.6, fontweight="semibold", color=C_MAIN)
+    ax.text(1.30, 0.96, "两路连续输出\n每路同时至多一人", ha="center", va="center", fontsize=10.1, fontweight="semibold", color=C_MAIN)
     _card(ax, 2.85 + 5.80 / 2.0, 1.28, 5.80, 0.46, "输出轨 1：说话人 A", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.6, fontweight="semibold", lw=1.35, radius=0.08, zorder=4)
     ax.text(10.22, 1.28, "静音空出", ha="center", va="center", fontsize=9.5, color=C_MUTED, zorder=4)
     _card(ax, 11.80 + 3.35 / 2.0, 1.28, 3.35, 0.46, "输出轨 1：接续说话人 C", fc=TINT_GREEN, ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.35, radius=0.08, zorder=4)
@@ -664,68 +664,59 @@ def fig107_clock_sync_fixedpoint() -> plt.Figure:
 
 
 def fig108_architecture_decision_tree() -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(9.2, 4.95))
-    fig.suptitle("全书麦克风阵列前端架构选型决策树", fontsize=FS_SUP, fontweight="semibold", y=0.97)
+    fig, ax = plt.subplots(figsize=(9.2, 5.55))
+    fig.suptitle("麦克风阵列前端模块的启用条件", fontsize=FS_SUP, fontweight="semibold", y=0.97)
     ax.set_xlim(0.0, 16.0)
-    ax.set_ylim(0.0, 9.6)
+    ax.set_ylim(0.0, 10.0)
     ax.axis("off")
 
-    # Gate 1: Aperture / power constraint
-    _card(ax, 8.20, 8.85, 7.60, 0.90, "① 孔径与功耗是否极度受限？（孔径 ≤ 2 cm · 耳戴）", fc=TINT_BLUE, ec=C_BLUE, tc=C_MAIN, fontsize=9.6, fontweight="semibold", lw=1.4, radius=0.14)
+    _card(
+        ax, 8.0, 9.35, 15.0, 0.86, "先确定输出任务、覆盖范围与预算",
+        fc=TINT_GRAY, ec=C_BORDER, fontsize=11.1, fontweight="semibold",
+    )
+    ax.text(3.0, 8.37, "逐项检查", ha="center", va="center", fontsize=11.0, fontweight="semibold")
+    ax.text(10.85, 8.37, "条件满足时的起步方案", ha="center", va="center", fontsize=11.0, fontweight="semibold")
 
-    # Gate 2: Strong self-playback echo
-    _card(ax, 10.20, 7.05, 5.80, 0.90, "② 是否存在强自播放回声？（双工播报）", fc=TINT_BLUE, ec=C_BLUE, tc=C_MAIN, fontsize=9.6, fontweight="semibold", lw=1.4, radius=0.14)
+    # Each row is an independent decision. The arrows do not specify signal-chain order.
+    decisions = (
+        (
+            7.13, 1.46, "自播放是否漏入麦克风？",
+            "用同步播放参考做线性 AEC\n残余回声超标时评估 RES，核查近端保真",
+            TINT_BLUE, C_BLUE,
+        ),
+        (
+            5.55, 1.24, "晚期混响是否\n拖低任务指标？",
+            "对照直通链路评估 WPE",
+            TINT_GREEN, C_GREEN,
+        ),
+        (
+            4.08, 1.24, "说话是否重叠，\n且需保留各方内容？",
+            "评估多流分离（CSS 或 GSS）",
+            TINT_ORANGE, C_ORANGE,
+        ),
+    )
+    for y, height, condition, action, fill, edge in decisions:
+        _card(
+            ax, 3.0, y, 5.0, height, condition,
+            fc=fill, ec=edge, fontsize=10.8, fontweight="semibold",
+        )
+        _arrow(ax, (5.61, y), (6.10, y), color=edge, ms=11.0)
+        _card(ax, 10.85, y, 9.30, height, action, fc=fill, ec=edge, fontsize=10.7)
 
-    # Gate 3: Strong reverb / multi-talker overlap
-    _card(ax, 9.20, 4.82, 5.30, 0.90, "③ 是否面临强混响或多人同时发声？", fc=TINT_BLUE, ec=C_BLUE, tc=C_MAIN, fontsize=9.6, fontweight="semibold", lw=1.4, radius=0.14)
+    ax.text(
+        8.0, 2.70, "硬件起点示例（各形态均检查上述条件）",
+        ha="center", va="center", fontsize=11.0, fontweight="semibold",
+    )
+    examples = (
+        (2.37, "可穿戴\n近讲小孔径阵列"),
+        (6.12, "智能音箱\n环形阵列"),
+        (9.87, "会议条形音箱\n桌面拾音线阵"),
+        (13.62, "车载多音区\n按座区分布麦克风"),
+    )
+    for x, label in examples:
+        _card(ax, x, 1.45, 3.43, 1.30, label, fc=TINT_GRAY, ec=C_BORDER, fontsize=10.3)
 
-    # Gate 4: Fixed seat zones vs free talker positions
-    _card(ax, 12.10, 3.35, 4.80, 0.86, "④ 说话人位置是否固定分座？", fc=TINT_BLUE, ec=C_BLUE, tc=C_MAIN, fontsize=9.6, fontweight="semibold", lw=1.4, radius=0.14)
-
-    # Four canonical product leaves cleanly aligned above bottom note
-    leaves = [
-        (2.05, 1.48, 3.60, 1.76, "TWS 耳机 / 可穿戴\n2–3 麦 + 骨导 VPU\n近场差分 · 抗风 · 通透", TINT_PURPLE, C_PURPLE),
-        (6.00, 1.48, 3.70, 1.76, "智能音箱\n4–6 麦环形阵\n[按②选配 AEC →]\nMVDR → NS", TINT_BLUE, C_BLUE),
-        (9.98, 1.48, 3.70, 1.76, "会议条形音箱\n6–8 麦线性阵\n[按②选配 AEC →]\nWPE → CSS/GSS", TINT_GREEN, C_GREEN),
-        (13.95, 1.48, 3.70, 1.76, "车载多音区\n分布式座舱麦\n[按②选配多路 AEC +]\n音区隔离", TINT_ORANGE, C_ORANGE),
-    ]
-    for cx, cy, w, h, lbl, fc, ec in leaves:
-        _card(ax, cx, cy, w, h, lbl, fc=fc, ec=ec, tc=C_MAIN, fontsize=9.5, lw=1.45, radius=0.14)
-
-    # Gate 1 -> Leaf 1 (Yes) & Gate 2 (No)
-    ax.plot([4.38, 2.05], [8.85, 8.85], color=C_PURPLE, lw=1.5)
-    _arrow(ax, (2.05, 8.85), (2.05, 2.38), color=C_PURPLE, lw=1.5, ms=11.0)
-    _card(ax, 3.20, 8.85, 0.78, 0.44, "是", fc="white", ec=C_PURPLE, tc=C_PURPLE, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.07, zorder=5)
-
-    _arrow(ax, (9.55, 8.38), (10.10, 7.52), color=C_MAIN, lw=1.5, ms=11.0)
-    _card(ax, 10.55, 7.98, 0.78, 0.44, "否", fc="white", ec=C_MAIN, tc=C_MAIN, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.07, zorder=5)
-
-    # Gate 2 -> Gate 3 (Yes: solid red arrow through AEC badge; No: dashed arrow directly through bypass badge)
-    _arrow(ax, (7.70, 6.58), (7.30, 5.29), color=C_RED, lw=1.5, ms=11.0)
-    _card(ax, 6.80, 5.95, 3.85, 0.50, "是：必配线性 AEC + RES", fc=TINT_RED, ec=C_RED, tc=C_RED, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=5)
-
-    _arrow(ax, (12.50, 6.58), (11.30, 5.29), color=C_MUTED, lw=1.4, ls="--", ms=10.5)
-    _card(ax, 11.90, 5.95, 4.75, 0.50, "否：免 AEC（跳过回声模块）", fc=TINT_GRAY, ec=C_MUTED, tc=C_MUTED, fontsize=9.5, lw=0.95, ls="--", radius=0.08, zorder=5)
-
-    # Gate 3 -> Leaf 2 (No) & Gate 4 (Yes)
-    ax.plot([6.53, 6.00], [4.82, 4.82], color=C_BLUE, lw=1.5)
-    _arrow(ax, (6.00, 4.82), (6.00, 2.38), color=C_BLUE, lw=1.5, ms=11.0)
-    _card(ax, 6.00, 3.65, 1.90, 0.46, "否（单讲）", fc="white", ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.07, zorder=5)
-
-    _arrow(ax, (11.05, 4.35), (11.75, 3.80), color=C_GREEN, lw=1.5, ms=11.0)
-    _card(ax, 12.15, 4.18, 0.78, 0.44, "是", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.07, zorder=5)
-
-    # Gate 4 -> Leaf 3 (No) & Leaf 4 (Yes)
-    _arrow(ax, (10.95, 2.90), (10.15, 2.38), color=C_GREEN, lw=1.5, ms=11.0)
-    _card(ax, 8.35, 2.66, 2.15, 0.44, "否（自由位）", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.07, zorder=5)
-
-    _arrow(ax, (13.20, 2.90), (13.75, 2.38), color=C_ORANGE, lw=1.5, ms=11.0)
-    _card(ax, 14.88, 2.66, 2.05, 0.44, "是（固定座）", fc="white", ec=C_ORANGE, tc=C_ORANGE, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.07, zorder=5)
-
-    # Crisp conditional-AEC footnote aligned at bottom right
-    ax.text(15.80, 0.24, "[…] = 节点②为“是”时启用", ha="right", va="center", fontsize=9.5, color=C_MUTED)
-
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.90, bottom=0.02)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.90, bottom=0.025)
     return _finalize(fig)
 
 
@@ -834,13 +825,13 @@ def fig109_acoustic_camera_pipeline() -> plt.Figure:
 
 
 # ---------------------------------------------------------------------------
-# fig110: DAMAS Joint NNLS vs CLEAN-SC Coherent Stripping (Ch 12 §12.5–12.6)
+# fig110: Scan-Domain NNLS vs Full-CSM Coherent Stripping (Ch 12 §12.5–12.6)
 # ---------------------------------------------------------------------------
 
 
 def fig110_damas_vs_cleansc() -> plt.Figure:
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.05), gridspec_kw={"width_ratios": [1.0, 1.0]})
-    fig.suptitle("反卷积对比：DAMAS 联合反演与 CLEAN-SC 相干剥离", fontsize=FS_SUP, fontweight="semibold", y=0.98)
+    fig.suptitle("扫描域 NNLS 与 CLEAN-SC 的对照", fontsize=FS_SUP, fontweight="semibold", y=0.98)
 
     # Authentic 1D ULA near-field PSF & 2-source acoustic scene
     m_x = np.linspace(-0.22, 0.22, 12)
@@ -857,16 +848,16 @@ def fig110_damas_vs_cleansc() -> plt.Figure:
     idx2 = int(np.argmin(np.abs(x_grid - 0.25)))
     q_true = np.zeros(n_g)
     q_true[idx1] = 1.0
-    q_true[idx2] = 0.08  # -11.0 dB weak source buried near -13 dB sidelobes
+    q_true[idx2] = 0.08  # -10.97 dB relative to the strong source
 
     csm = q_true[idx1] * np.outer(g_mat[:, idx1], g_mat[:, idx1].conj()) + q_true[idx2] * np.outer(g_mat[:, idx2], g_mat[:, idx2].conj())
     b_dirty = np.real(np.einsum("ij,ij->j", g_mat.conj(), csm @ g_mat))
 
-    # Exact converged DAMAS NNLS via pure-NumPy Lawson-Hanson active-set solver
+    # Solve scan-domain NNLS with the Lawson-Hanson active-set method.
     passive = np.zeros(n_g, dtype=bool)
-    q_damas = np.zeros(n_g)
+    q_nnls = np.zeros(n_g)
     for _ in range(3 * n_g):
-        grad = psf.T @ (b_dirty - psf @ q_damas)
+        grad = psf.T @ (b_dirty - psf @ q_nnls)
         if np.all(passive) or float(np.max(np.where(~passive, grad, -np.inf))) <= 1e-10:
             break
         passive[int(np.argmax(np.where(~passive, grad, -np.inf)))] = True
@@ -874,14 +865,14 @@ def fig110_damas_vs_cleansc() -> plt.Figure:
             s = np.zeros(n_g)
             s[passive] = np.linalg.lstsq(psf[:, passive], b_dirty, rcond=None)[0]
             if np.all(s[passive] > 0.0):
-                q_damas = s
+                q_nnls = s
                 break
             neg = passive & (s <= 0.0)
-            alpha = float(np.min(q_damas[neg] / (q_damas[neg] - s[neg])))
-            q_damas = q_damas + alpha * (s - q_damas)
-            passive[q_damas <= 1e-12] = False
+            alpha = float(np.min(q_nnls[neg] / (q_nnls[neg] - s[neg])))
+            q_nnls = q_nnls + alpha * (s - q_nnls)
+            passive[q_nnls <= 1e-12] = False
 
-    # CLEAN-SC (2 coherent peeling rounds, exact Sijtsma formula)
+    # Subtract the first peak's coherent component, then locate the peak of the residual map.
     c_cur = csm.copy()
     q_clean = np.zeros(n_g)
     # Round 1
@@ -899,17 +890,25 @@ def fig110_damas_vs_cleansc() -> plt.Figure:
     floor_db = -24.0
     to_db = lambda arr: 10.0 * np.log10(np.maximum(arr, 10.0 ** (floor_db / 10.0)))
 
-    # --- Panel (a): Dirty map vs DAMAS joint NNLS ---
+    # --- Panel (a): Dirty map and scan-domain NNLS ---
     ax = axes[0]
-    ax.set_title("(a) DAMAS：联立非负方程联合反演", fontsize=FS_TITLE, pad=6)
+    ax.set_title("(a) 扫描域 NNLS 联合反演", fontsize=FS_TITLE, pad=6)
     ax.plot(x_grid, to_db(b_dirty), color=C_BLUE, lw=1.85, label="DAS 脏图 $\\vec{b}$", zorder=3)
-    nz_d = np.where(q_damas > 0.01)[0]
-    ml, sl, _ = ax.stem(x_grid[nz_d], to_db(q_damas[nz_d]), bottom=floor_db, linefmt="-", markerfmt="o", basefmt=" ", label="DAMAS 联合反演 $\\vec{q}$")
+    nz_d = np.where(q_nnls > 0.01)[0]
+    ml, sl, _ = ax.stem(x_grid[nz_d], to_db(q_nnls[nz_d]), bottom=floor_db, linefmt="-", markerfmt="o", basefmt=" ", label="扫描域 NNLS $\\vec{q}$")
     plt.setp(sl, color=C_RED, lw=2.2, zorder=5)
     plt.setp(ml, color=C_RED, ms=5.2, zorder=6)
 
     ax.annotate("强源 (0 dB)", xy=(-0.25, 0.2), xytext=(-0.80, 4.4), fontsize=9.4, color=C_RED, fontweight="semibold", ha="left", arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.05))
-    ax.annotate("弱源 (-11 dB)\n原被旁瓣淹没", xy=(0.25, -10.5), xytext=(0.20, -4.6), fontsize=9.3, color=C_RED, fontweight="semibold", ha="left", arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.05))
+    weak_neighbors = np.arange(idx2 - 1, idx2 + 2)
+    weak_dirty_peak = weak_neighbors[np.argmax(b_dirty[weak_neighbors])]
+    ax.annotate(
+        "弱源真值 -11 dB\n脏图峰右移一格",
+        xy=(x_grid[weak_dirty_peak], to_db(b_dirty[weak_dirty_peak])),
+        xytext=(0.37, -4.5),
+        fontsize=10.0, color=C_BLUE, fontweight="semibold", ha="center",
+        arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.05),
+    )
 
     ax.set_xlim(-0.85, 0.85)
     ax.set_ylim(floor_db, 8.5)
@@ -920,7 +919,7 @@ def fig110_damas_vs_cleansc() -> plt.Figure:
 
     # --- Panel (b): CLEAN-SC coherent peeling ---
     ax = axes[1]
-    ax.set_title("(b) CLEAN-SC：逐轮相干剥离显露弱源", fontsize=FS_TITLE, pad=6)
+    ax.set_title("(b) CLEAN-SC 相干剥离", fontsize=FS_TITLE, pad=6)
     ax.plot(x_grid, to_db(b_dirty), color="#9AA3AD", lw=1.35, ls=":", label="初始脏图", zorder=2)
     ax.plot(x_grid, to_db(b_res1), color=C_ORANGE, lw=1.9, label="第 1 轮剥离后残差", zorder=3)
     nz_c = np.where(q_clean > 0.01)[0]
@@ -928,8 +927,18 @@ def fig110_damas_vs_cleansc() -> plt.Figure:
     plt.setp(sl2, color=C_GREEN, lw=2.2, zorder=5)
     plt.setp(ml2, color=C_GREEN, ms=5.0, zorder=6)
 
-    ax.annotate("第 1 轮剥离\n主峰及相干旁瓣", xy=(-0.25, 0.15), xytext=(-0.82, 2.4), fontsize=9.2, color=C_GREEN, fontweight="semibold", ha="left", arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.05))
-    ax.annotate("第 1 轮残差中\n弱源清晰显露", xy=(0.25, -10.5), xytext=(0.14, -5.2), fontsize=9.2, color=C_ORANGE, fontweight="semibold", ha="left", arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.05))
+    ax.annotate(
+        "第 1 轮减去\n主峰相干成分",
+        xy=(x_grid[j1], to_db(p1_val)), xytext=(-0.82, 2.4),
+        fontsize=10.0, color=C_GREEN, fontweight="semibold", ha="left",
+        arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.05),
+    )
+    ax.annotate(
+        "首轮剥离后\n残差的弱源峰",
+        xy=(x_grid[j2], to_db(p2_val)), xytext=(0.37, -5.2),
+        fontsize=10.0, color=C_ORANGE, fontweight="semibold", ha="center",
+        arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=1.05),
+    )
 
     ax.set_xlim(-0.85, 0.85)
     ax.set_ylim(floor_db, 8.5)
@@ -975,11 +984,11 @@ def fig111_wasn_danse_topology() -> plt.Figure:
     ax.text(2.40, 4.00, "$M_2$ 路", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold")
     ax.text(7.60, 4.00, "$M_3$ 路", ha="center", va="center", fontsize=9.5, color=C_RED, fontweight="semibold")
 
-    _card(ax, 5.0, 0.85, 9.40, 1.15, "需回传全部 $\\Sigma_u M_u$ 路原始通道\n无线带宽与发射功耗随阵元数线性膨胀", fc=C_BG_CARD, ec=C_BORDER, tc=C_MAIN, fontsize=9.5, lw=1.0, radius=0.10)
+    _card(ax, 5.0, 0.85, 9.40, 1.15, "回传全部 $\\sum_u M_u$ 路原始通道\n音频负载随原始通道总数增长", fc=C_BG_CARD, ec=C_BORDER, tc=C_MAIN, fontsize=9.5, lw=1.0, radius=0.10)
 
     # --- Panel (b): DANSE compressed peer-to-peer broadcast ---
     ax = axes[1]
-    ax.set_title("(b) DANSE 压缩广播（省 $M_u/Q$ 倍带宽）", fontsize=FS_TITLE, pad=6)
+    ax.set_title("(b) DANSE 压缩广播", fontsize=FS_TITLE, pad=6)
     ax.set_xlim(0.0, 10.4)
     ax.set_ylim(0.0, 8.2)
     ax.axis("off")
@@ -999,9 +1008,9 @@ def fig111_wasn_danse_topology() -> plt.Figure:
     _card(ax, 2.68, 5.44, 2.15, 0.54, "$Q$ 路压缩流", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=5)
     _card(ax, 7.72, 5.44, 2.15, 0.54, "$Q$ 路压缩流", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=5)
     _card(ax, 5.20, 2.85, 2.02, 0.54, "$Q$ 路压缩流", fc="white", ec=C_GREEN, tc=C_GREEN, fontsize=9.5, fontweight="semibold", lw=1.0, radius=0.08, zorder=5)
-    _card(ax, 5.20, 4.26, 3.25, 1.00, "局部 + 压缩信号\n融合求全局 MWF", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.10, zorder=4)
+    _card(ax, 5.20, 4.26, 3.25, 1.00, "融合本地与压缩流\n估计本节点目标", fc=TINT_BLUE, ec=C_BLUE, tc=C_BLUE, fontsize=9.5, fontweight="semibold", lw=1.05, radius=0.10, zorder=4)
 
-    _card(ax, 5.20, 0.85, 9.80, 1.15, "每节点仅广播 $Q$ 路流（$Q\\ll M_u$），节省 $M_u/Q$ 倍带宽\n迭代收敛后与集中式全局 MWF 最优解严格等价", fc=TINT_GREEN, ec=C_GREEN, tc=C_MAIN, fontsize=9.5, lw=1.05, radius=0.10)
+    _card(ax, 5.20, 0.85, 9.80, 1.15, "每个节点将 $M_u$ 路麦克风信号压缩为 $Q$ 路广播\n顺序更新满足 §13.10 条件时，达到集中式 MWF 解", fc=TINT_GREEN, ec=C_GREEN, tc=C_MAIN, fontsize=9.5, lw=1.05, radius=0.10)
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.85, bottom=0.03, wspace=0.06)
     return _finalize(fig)

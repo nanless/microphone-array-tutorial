@@ -29,7 +29,7 @@ SMP-PHAT 的本地实验额外使用 FFTW 3.3.10 单精度静态库。它是构�
 
 | 项目与固定版本 | 对应算法或工程功能 | 代码许可摘要 | 本地获取范围 |
 |---|---|---|---|
-| [Hybrid-TDOA作者链接](https://github.com/AISLAB-sustech/Hybrid-TDOA-Multi-Calib/tree/4cc21cb06b9f82f83cc90d65a418f2b100748254) | 时间/空间TDOA、DOA与里程计的异步多阵列位姿/时钟标定 | NOASSERTION；2026-10-04根列表及四许可候选请求未建立代码许可 | 仅索引固定提交和入口，未建立受管理本地工作树、未复制出版源码/音频/数据；原文件静态观察与未执行边界见空间研究§39.10 |
+| [Hybrid-TDOA作者链接](https://github.com/AISLAB-sustech/Hybrid-TDOA-Multi-Calib/tree/4cc21cb06b9f82f83cc90d65a418f2b100748254) | 时间/空间TDOA、DOA与里程计的异步多阵列位姿/时钟标定 | NOASSERTION；2026-10-04根列表及四许可候选请求未建立代码许可 | 仅索引固定提交和入口，未建立受管理本地工作树、未复制出版源码/音频/数据；原文件静态观察与未执行边界见[空间研究 §3.4](research/01_spatial_and_tracking.md#sec-39-10) |
 | [作者WOLA-DANSE](https://github.com/AlexanderBertrandLab/Old_Code/tree/a24b73fcd2dc028659535d07bb08068b06108616) | v1.4有限WOLA、VAD统计、内/外权重时序 | `.m`文件头2010版权及三再分发条件，未标为标准BSD3 | 固定17586字节原`.m`已取得；不取四数据ZIP，不运行原MATLAB。14项静态规范与独立数学对照另记 |
 | [paderwasn](https://github.com/fgnt/paderwasn/tree/cd7054fcf72da637e4a5e11f035e8979691faf70) | OnlineWACD、DWACD、STO及同步/波束源码 | MIT，固定根LICENSE原样保留 | 同步目录、source_extraction和直接实验入口已取；3原AST helper执行16例，不等于完整SRO/STO估计器或语音整链 |
 | [作者TI-DANSE+ batch](https://github.com/p-didier/tidanseplus_batch/tree/0fcc0da19ce9e50bafc978ce1f315bac610d4c0b) | 2025批量协方差与拓扑更新实验 | 同提交根LICENSE为MIT2026，README为GPL3-or-later2025；声明冲突如实保留 | 源码、配置和两许可声明已取到忽略独立工作区供研究；不随本书分发，不声称单一许可或运行原实验 |
@@ -218,7 +218,7 @@ DEMAND v1.0 的 NRIVER 河流场景来自 [Zenodo 1227121](https://zenodo.org/re
 | [StructureFromSound](https://github.com/kalleastrom/StructureFromSound/tree/9b7db79a489d347bed9a38bd38224e65c273660a) | GPL-3.0；已取得README、许可与matlab目录，省略data/、tex/及常见音频/二进制 | 作者同步麦TDOA几何标定实现；主入口有作者路径与外部依赖，备用v2存在冲突标记。已核源码，未执行MATLAB或完整录音流程 |
 | [Alias-Free Arrays](https://github.com/Zhao-Shen/Alias-free-Arrays/tree/4c80e169518d44f8333aac7f13c935286538f670) | 固定提交未建立代码许可证；仅索引，不自动获取或再分发 | 作者论文与MATLAB绘图入口对应；本书六边形相位相等是独立计算 |
 
-StructureFromSound保存在Git忽略的`codes/chapters/ch00/upstream/_downloads/structure-from-sound/`，未随本书重新分发。获取工具保留原始冲突与依赖，不把静态核查记为运行成功。doatools已有固定目录新增登记几何、协同阵和失配前向模型入口；其误差施加器不估计未知校准量。逐函数解释、几何规范与工业流形采集流程见[空间研究§39](research/01_spatial_and_tracking.md#39-差分协同阵与虚拟协方差重建)。
+StructureFromSound保存在Git忽略的`codes/chapters/ch00/upstream/_downloads/structure-from-sound/`，未随本书重新分发。获取工具保留原始冲突与依赖，不把静态核查记为运行成功。doatools已有固定目录新增登记几何、协同阵和失配前向模型入口；其误差施加器不估计未知校准量。逐函数解释、几何规范与工业流形采集流程见[空间研究第三部分](research/01_spatial_and_tracking.md#coarray)。
 
 
 | 工业来源 | 实际保留范围 | 许可与验证边界 |
@@ -300,7 +300,7 @@ Vo归档SHA-256为`fb22c9edecb56049b7f8ede1e1522384f0c4e6bfb5e5577f3bd482f6367ef
 | [dprtf-ssl](https://github.com/Audio-WestlakeU/DP_RTF_SSL/tree/b83e6e672f8248a11feb326d44aef6a333cbc709) | NOASSERTION；四文件树未建立LICENSE/SPDX，作者版权不等于再分发许可 | 静态读 README、DP_RTF.m、MCMT.m、stft.m；核 16 ms 窗 / 4 ms 帧移、D=30 对应 120 ms 与可用 PSD 帧门控；未运行 MATLAB/Octave 或 HRIR 匹配 |
 | [esp-sr-doa](https://github.com/espressif/esp-sr/tree/76581015af7075681814627a5bb03d2f3f328f8a) | 根许可限定Espressif产品；部分公开头Apache-2.0；核心链接libesp_audio_processor.a | 七入口SHA固定，核planar布局、坐标、频率配置、VAD冻结/旧角和测试分母648；未取得核心库/数据或设备运行 |
 
-逐算法模型、计算及限制见[空间研究 §58～59](research/01_spatial_and_tracking.md#58-直达路径证据dpd筛选与dp-rtf不是同一计算)。当前来源锁保存各入口 SHA；历史原报告仍绑定当时整锁及工具字节，不因锁表扩充改写旧实验记录。
+逐算法模型、计算及限制见[空间研究 §4.5](research/01_spatial_and_tracking.md#dp-rtf-espsr)。当前来源锁保存各入口 SHA；历史原报告仍绑定当时整锁及工具字节，不因锁表扩充改写旧实验记录。
 
 本机静态研究另在 Git 忽略的 `upstream/_downloads/.research-only/` 保留两份固定原文件选集（DP-RTF 四文件、ESP-SR 七入口），逐 blob/SHA 核对并保留原许可声明。它们不随书发布，不是受管理 Git 工作树或完整设备实现，未运行算法，也不改变当前 `index_only` 状态；详见[来源研究记录](research/04_source_reproduction.md)。
 
@@ -308,4 +308,4 @@ Vo归档SHA-256为`fb22c9edecb56049b7f8ede1e1522384f0c4e6bfb5e5577f3bd482f6367ef
 
 LOCATA的完整原仓库许可未建立；只获取锁表逐项列出的31个许可明确文本。I/O的15个`.m`分别保留ODC-BY1.0头；eval的14个作者`.m`分别保留同类声明，另两文件`utils/munkres/{munkres.m,license.txt}`保留Yi Cao原版权与BSD两条款。原许可锚是两库的`main.m`/`main_evaluation.m`，eval另保留munkres完整许可；逐路径正选集与完整SHA见锁表和受管理原源码。没有复制LOCATA录音、MAT评分文件、权重或许可不明助手，也不把固定选集称作完整可安装软件。
 
-实际文件均在忽略的独立原 Git 工作树，完整官方 origin/提交、实际选集与原 blob 核对通过；源码核验不等于算法执行或官方 LOCATA 评分已运行。静态发现的坐标、窗与 FFT 支持、发布时间和评分语句差异见[空间研究 §61.4](research/01_spatial_and_tracking.md#tracking-model-lifecycle-sphere)。当前全量离线核验结果以文首及 `SOURCE_STATUS.json` 为准。
+实际文件均在忽略的独立原 Git 工作树，完整官方 origin/提交、实际选集与原 blob 核对通过；源码核验不等于算法执行或官方 LOCATA 评分已运行。静态发现的坐标、窗与 FFT 支持、发布时间和评分语句差异见[空间研究第六部分](research/01_spatial_and_tracking.md#tracking-model-lifecycle-sphere)。当前全量离线核验结果以文首及 `SOURCE_STATUS.json` 为准。

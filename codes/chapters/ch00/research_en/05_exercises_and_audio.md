@@ -34,7 +34,7 @@ All 360 code exercises are distributed across 18 chapter scripts and 9 shared cr
 |---|---|---|---|
 | Chapter 0: Mathematical Foundations | `E00-01`–`E00-16` (16) | [`chapter00_exercises.py`](../chapter00_exercises.py) | [§3](#3-chapter-0-mathematical-and-signal-analysis-foundations-e00-01e00-16-figs-8487-8889-116123) |
 | Chapter 1: Problem Definition & Binaural Cues | `E01-01`–`E01-11` (11) | [`exercises_spatial.py`](../cross_chapter/exercises_spatial.py) (01–03); [`chapter01_experiments.py`](../../ch01/chapter01_experiments.py) (04–11) | [§4](#4-chapter-1-problem-definition-and-binaural-cues-e01-01e01-11-figs-1-9091) |
-| Chapter 2: Acoustic Propagation & Signal Models | `E02-01`–`E02-20` (20) + `R01` | Cross-chapter spatial (01–08); [`chapter02_experiments.py`](../../ch02/chapter02_experiments.py) (09–20) | [§5](#5-chapter-2-acoustic-propagation-and-array-signal-models-e02-01e02-20-r01-figs-27-45-92) |
+| Chapter 2: Acoustic Propagation & Signal Models | `E02-01`–`E02-20` (20) + `R01` | Cross-chapter spatial (01–08); [`chapter02_experiments.py`](../../ch02/chapter02_experiments.py) (09–20) | [§5](#chapter-02-exercises) |
 | Chapter 3: Microphone Array Geometry | `E03-01`–`E03-18` (18) | Cross-chapter spatial (01–06); [`coarray_covariance_exercise.py`](../../ch03/coarray_covariance_exercise.py) (07); [`chapter03_experiments.py`](../../ch03/chapter03_experiments.py) (08–18) | [§6](#6-chapter-3-microphone-array-geometry-and-calibration-e03-01e03-18-figs-810-4647-93) |
 | Chapter 4: Direction-of-Arrival (DOA) Estimation | `E04-01`–`E04-24` (24) | Cross-chapter spatial (01–07, 09–11); [`doa_resolution_trials.py`](../../ch04/doa_resolution_trials.py) (08); [`chapter04_experiments.py`](../../ch04/chapter04_experiments.py) (12–24) | [§7](#7-chapter-4-direction-of-arrival-doa-estimation-e04-01e04-24-figs-1114-28-4849-9495) |
 | Chapter 5: Beamforming | `E05-01`–`E05-20` (20) | Cross-chapter spatial (01–04); [`chapter05_experiments.py`](../../ch05/chapter05_experiments.py) (05–17); [`binaural_beamforming_demo.py`](../../ch05/examples/binaural_beamforming_demo.py) (18–20) | [§8](#8-chapter-5-beamforming-e05-01e05-20-figs-1517-5051-68-9697) |
@@ -49,7 +49,7 @@ All 360 code exercises are distributed across 18 chapter scripts and 9 shared cr
 | Chapter 14: Spatial & Wearable Arrays | `E14-01`–`E14-16` (16) | [`chapter14_exercises.py`](../../ch14/chapter14_exercises.py) | [§17](#17-chapter-14-spatial-sound-fields-and-wearable-arrays-e14-01e14-16-figs-7679-113114) |
 | Chapter 15: Target Extraction & Diarization | `E15-01`–`E15-15` (15) | [`chapter15_exercises.py`](../../ch15/chapter15_exercises.py) | [§18](#18-chapter-15-conditioned-target-extraction-and-diarization-e15-01e15-15-figs-8083-115-126) |
 | Appendix A: Symbols, Pitfalls & WLS | `E16-01`–`E16-15` (15) | Cross-chapter engineering/spatial (01–05); [`appendix_a_experiments.py`](../../appendix_a/appendix_a_experiments.py) (06–15) | [§19](#19-appendix-a-notation-numerical-pitfalls-and-weighted-least-squares-e16-01e16-15-figs-4344-60) |
-| Appendix B: Room Sim, Aggregation & Capstone | `E17-01`–`E17-13` (13) + Capstone 1–17 | Cross-chapter engineering (01); [`interpolation_exercise.py`](../../appendix_b/interpolation_exercise.py) (02); [`appendix_b_experiments.py`](../../appendix_b/appendix_b_experiments.py) (03–13) | [§20](#20-appendix-b-room-simulation-channel-aggregation-and-capstone-e17-01e17-13-and-capstone-117-figs-30-36-61-roomresults) |
+| Appendix B: Room Sim, Aggregation & Capstone | `E17-01`–`E17-13` (13) + Capstone 1–17 | Cross-chapter engineering (01); [`interpolation_exercise.py`](../../appendix_b/interpolation_exercise.py) (02); [`appendix_b_experiments.py`](../../appendix_b/appendix_b_experiments.py) (03–13) | [§20](#appendix-b-exercises) |
 
 > Shared cross-chapter entrypoints: [`spatial_precision_exercises.py`](../cross_chapter/spatial_precision_exercises.py) (`E02-07`, `E04-10`, `E05-03`), [`spatial_model_exercises.py`](../cross_chapter/spatial_model_exercises.py) (`E02-08`, `E04-11`, `E05-04`, `E16-05`), [`exercises_enhancement.py`](../cross_chapter/exercises_enhancement.py), [`enhancement_step_exercises.py`](../cross_chapter/enhancement_step_exercises.py) (`E06-11`, `E07-06`, `E08-07`, `E08-08`), [`enhancement_structure_exercises.py`](../cross_chapter/enhancement_structure_exercises.py) (`E07-07`, `E08-09`, `E09-09`), [`tracking_time_exercises.py`](../cross_chapter/tracking_time_exercises.py) (`E09-07`, `E09-08`, `E10-15`, `E11-08`), [`exercises_engineering.py`](../cross_chapter/exercises_engineering.py), and [`engineering_boundary_exercises.py`](../cross_chapter/engineering_boundary_exercises.py) (`E10-16`, `E10-17`, `E11-09`). For the script index covering all 126 numbered figures, see [Source Reproduction §3](04_source_reproduction.md).
 
@@ -97,7 +97,7 @@ All 360 code exercises are distributed across 18 chapter scripts and 9 shared cr
 
 ## 4. Chapter 1: Problem Definition and Binaural Cues (E01-01–E01-11, Figs 1, 90–91)
 
-[Chapter 1](../../../../chapters_en/01_problem-definition.md) provides 11 exercises and 3 audio groups (14 WAVs): `E01-01` correlated noise and array averaging gain, `E01-02` amplitude vs. power scaling, `E01-03` unequal-variance optimal weighting, `E01-04` finite-record signal–noise cross-term, `E01-05` one-sample alignment mismatch (audio in §5.2), `E01-06` rigid-sphere Woodworth ITD, `E01-07` second-order mixture decomposition, `E01-08` binaural ITD/ILD cues, `E01-09` fixed-response white-noise gain (WNG), `E01-10` direction-dependent spectral weighting, and `E01-11` MEMS dBA SNR pitfalls and differential low-frequency self-noise budget. Accompanied by `Fig 1` and conceptual diagrams `Fig 90`–`Fig 91`.
+[Chapter 1](../../../../chapters_en/01_problem-definition.md) provides 11 exercises and 3 audio groups (14 WAVs): `E01-01` correlated noise and array averaging gain, `E01-02` amplitude vs. power scaling, `E01-03` unequal-variance optimal weighting, `E01-04` finite-record signal–noise cross-term, `E01-05` one-sample alignment mismatch (audio in [this manual, §5.2](#fractional-delay-audio)), `E01-06` rigid-sphere Woodworth ITD, `E01-07` second-order mixture decomposition, `E01-08` binaural ITD/ILD cues, `E01-09` fixed-response white-noise gain (WNG), `E01-10` direction-dependent spectral weighting, and `E01-11` MEMS dBA SNR pitfalls and differential low-frequency self-noise budget. Accompanied by `Fig 1` and conceptual diagrams `Fig 90`–`Fig 91`.
 
 ### 4.1 Delay Alignment and Equal-Weight Averaging (Main Manifest 5 WAVs; E01-01, E01-05, E04-01)
 
@@ -138,12 +138,14 @@ Driven by an equal-amplitude 1/7 kHz source, the wideband ILD is `0.00 dB`; swit
 .venv/bin/python -m codes.chapters.ch01.examples.generate_spectral_cues --check
 ```
 
+<a id="chapter-02-exercises"></a>
+
 ## 5. Chapter 2: Acoustic Propagation and Array Signal Models (E02-01–E02-20 & R01, Figs 2–7, 45, 92)
 
 [Chapter 2](../../../../chapters_en/02_basics-signal-model.md) contains 20 code exercises and 5 audio groups (19 WAVs), paired with `Fig 2`–`Fig 7`, `Fig 45`, and conceptual diagram `Fig 92`:
 
 - **Fundamentals & cross-chapter exercises**: `E02-01` STFT frame count, `E02-02` Hermitian covariance symmetry, `E02-03` boundary reconstruction, `E02-04` effective recursive weights, `E02-05` recursive startup bias, `E02-06` global weight scaling, `E02-07` forgetting-factor physical time constant, `E02-08` one-sided power spectrum scaling.
-- **Acoustic model step-by-step exercises**: `E02-09` spherical vs. plane-wave response, `E02-10` 3D directivity index DI, `E02-11` EDC and time axis (decay audio in §10.2), `E02-12` 4-point STFT, `E02-13` single-reflection convolution, `E02-14` finite-window convolution vs. multiplicative transfer approximation, `E02-15` spatially white noise still requires signal–noise uncorrelatedness, `E02-16` periodic Hann coherent amplitude gain $G=1/2$ and power gain $U=3/8$, `E02-17` known-excitation sweep deconvolution, `E02-18` endpoint-valid yet inconsistent one-sided STFT spectrum (WOLA projection relative residual `1/2`), `E02-19` 3D spherical vs. 2D cylindrical diffuse coherence zeros, `E02-20` windowed-sinc fractional delay vs. linear interpolation.
+- **Acoustic model step-by-step exercises**: `E02-09` spherical vs. plane-wave response, `E02-10` 3D directivity index DI, `E02-11` EDC and time axis (decay audio in [this manual, §10.2](#decay-drr-audio)), `E02-12` 4-point STFT, `E02-13` single-reflection convolution, `E02-14` finite-window convolution vs. multiplicative transfer approximation, `E02-15` spatially white noise still requires signal–noise uncorrelatedness, `E02-16` periodic Hann coherent amplitude gain $G=1/2$ and power gain $U=3/8$, `E02-17` known-excitation sweep deconvolution, `E02-18` endpoint-valid yet inconsistent one-sided STFT spectrum (WOLA projection relative residual `1/2`), `E02-19` 3D spherical vs. 2D cylindrical diffuse coherence zeros, `E02-20` windowed-sinc fractional delay vs. linear interpolation.
 
 ### 5.1 R01: Spatial Channel Cross-Terms in Real 16-Mic River Recordings (Dedicated Manifest 4 WAVs)
 
@@ -163,6 +165,8 @@ Zero-delay equal-weight averaging across uncalibrated channels 1–2 and 1–16 
 - [2-Channel Zero-Delay Mean](../../ch02/real_audio/demand_nriver_mean02_10s.wav)
 - [16-Channel Zero-Delay Mean](../../ch02/real_audio/demand_nriver_mean16_10s.wav)
 
+<a id="fractional-delay-audio"></a>
+
 ### 5.2 One-Sample Alignment Error and Linear Fractional-Delay Distortion (Main Manifest 8 WAVs; E01-05, E02-20, E17-02)
 
 **One-sample target misalignment (`E01-05`).** Averaging a 1 kHz / 4 kHz two-tone when channel 2 lags by 1 sample ($62.5\,\mu\mathrm{s}$) reduces amplitudes to `0.981` (`-0.169 dB`) at 1 kHz and `0.707` (`-3.01 dB`) at 4 kHz, illustrating sharper high-frequency sensitivity to delay errors:
@@ -179,6 +183,8 @@ Zero-delay equal-weight averaging across uncalibrated channels 1–2 and 1–16 
 - [Ideal One-Sample Delay](../../ch02/audio/interpolation_ideal_one.wav)
 - [Double Linear Half-Sample Interpolation](../../ch02/audio/interpolation_linear_twice.wav)
 
+<a id="finite-window-stft-audio"></a>
+
 ### 5.3 Finite-Window STFT Convolution Approximation (Dedicated Manifest 3 WAVs; E02-14, Fig 45)
 
 ![Fig 45 Six-point comparison between finite-window framewise STFT multiplication and exact linear convolution](../../../../figures_en/fig45_stft_convolution.png)
@@ -188,6 +194,8 @@ Passing an intermittent four-tone source (440/997/1733/2819 Hz) through a 20 ms 
 - [Unmodified STFT Roundtrip](../../ch02/stft_audio/stft_roundtrip.wav)
 - [Exact Time-Domain Convolution Reference](../../ch02/stft_audio/full_convolution.wav)
 - [Framewise Multiplicative Approximation](../../ch02/stft_audio/framewise_mtf.wav)
+
+<a id="sweep-deconvolution-audio"></a>
 
 ### 5.4 Known Exponential Sweep Deconvolution with Tail Truncation and Quantization (Dedicated Manifest 4 WAVs; E02-17)
 
@@ -217,6 +225,8 @@ A 100–6000 Hz exponential sweep through a two-tap path ($h[0]=0.8,\,h[160]=0.2
 
 - **Geometry & coarray exercises**: `E03-01` difference-set redundancy, `E03-02` endfire angular error sensitivity, `E03-03` 3D direction cosines, `E03-04` near-/far-field boundary, `E03-05` complex channel-gain calibration, `E03-06` two-direction gain recovery vs. single-direction non-identifiability, `E03-07` 3-mic `{0,1,3}` to 4×4 virtual Toeplitz coarray (and single-snapshot PSD counterexample), `E03-08` full-phase spatial aliasing, `E03-09` mutual-coupling noise amplification, `E03-10` complex gain least squares, `E03-11` coprime array holes, `E03-17` rigid-sphere baffle scattering aperture bias, `E03-18` MEMS gasket acoustic leak high-pass pole mismatch.
 - **Calibration & identifiability topics**: `E03-12` two-mic differential gain mismatch, `E03-13` noisy-reference least-squares attenuation bias (`1.6` vs. true `2.0`), `E03-14` near-coplanar full-rank conditioning blow-up ($h=0.4\,\mathrm{mm}$ turns a $1\,\mu\mathrm{s}$ delay perturbation into $\hat u_z = 0.00853$, violating the unit-sphere norm), `E03-15` 6-mic UCA multi-frequency disambiguation, `E03-16` four-direction joint baseline and electronic-delay calibration.
+
+<a id="polarity-calibration-audio"></a>
 
 ### 6.1 Inverted Polarity and First-Order Differential Gain Mismatch (Main Manifest 8 WAVs; E03-12, E10-09)
 
@@ -369,6 +379,8 @@ Changing only the 1500 Hz phase (sign flip or $90^\circ$ quadrature rotation) of
 - **Multi-channel, reference dropout & evaluation pitfalls**: `E06-12` multi-reference shared denominator, `E06-13` stereo non-uniqueness, `E06-14` causal delay alignment, `E06-15` sampling-rate drift, `E06-16` reference dropout and contaminated history tail, `E06-17` a priori vs. a posteriori residual scoring, `E06-18` block-averaged dB ERLE bias, `E06-19` NLMS normalization bias, `E06-20` semi-synthetic injection incremental decomposition.
 - **Affine projection (APA), playback gain & extended modules**: `E06-21` 2D parameter-space APA geometry (`Fig 52`), `E06-22` recomputing window errors with the same prior weight, `E06-23` collinear input Gram rank deficiency and regularization scale, `E06-24` held-out validation against external path priors, `E06-25` colored-reference frozen held-out 6 WAVs (`Fig 53`), `E06-26` non-commutativity of playback gain and convolution, `E06-27` silent current reference with active echo tail, `E06-28` playback-gain tap-point 6 WAVs (`Fig 69`), `E06-29` odd-power vs. orthogonal Legendre Hammerstein AEC, `E06-30` stereo time-varying all-pass decorrelation and dual-filter switching, `E06-31` PBFDKF double-talk observation-variance inflation vs. state forgetting, `E06-32` residual echo Wiener floor and comfort-noise (CNG) level matching.
 
+<a name="sec-9-1"></a>
+
 ### 9.1 Linear AEC Freezing, Cubic Nonlinearity, and Four-Algorithm Short-Path Comparison (Main Manifest 20 WAVs)
 
 - **Oracle double-talk freezing (`E06-01`–`E06-03`)**: A 32-tap NLMS filter ($\mu=0.4$) converges during 0.6–1.1 s far-end single-talk before near-end speech enters at 1.2–1.8 s, contrasting oracle freezing with unfrozen double-talk divergence:
@@ -395,6 +407,8 @@ Changing only the 1500 Hz phase (sign flip or $90^\circ$ quadrature rotation) of
     - [True One-Tap Echo](../../ch06/audio/aec_subband_true_echo.wav)
     - [Diagonal-Only Subband Model](../../ch06/audio/aec_subband_diagonal_model.wav)
     - [Missing Cross-Term Error](../../ch06/audio/aec_subband_missing_cross_terms.wav)
+
+<a id="apa-reference-dropout"></a>
 
 ### 9.2 Reference Dropout Tail and Colored-Reference APA (Main Manifest 4 WAVs + Dedicated Manifest 6 WAVs)
 
@@ -449,6 +463,8 @@ A two-tone playback signal doubles volume at `t=1.0 s` ($g:1\to 2$) before passi
     - [Known-Path Oracle Inverse](../../ch07/audio/wpe_predictable_oracle_inverse.wav)
     - [Offline WPE Output](../../ch07/audio/wpe_predictable_output.wav)
 
+<a id="decay-drr-audio"></a>
+
 ### 10.2 Separating Decay Time from DRR (Main Manifest 4 WAVs; E02-11)
 
 A fixed Gaussian burst passes through three responses ("short 0.2 s / 0 dB DRR", "long 0.6 s / 0 dB DRR", "long 0.6 s / 6 dB DRR"): the first two share identical RIR DRR yet reach `-60 dB` total EDC at `221.8 ms` vs. `599.6 ms`; the last two share identical tail-normalized curves (`600.6 ms`) while a stronger direct path pulls total-EDC threshold forward to `562.2 ms`:
@@ -457,6 +473,8 @@ A fixed Gaussian burst passes through three responses ("short 0.2 s / 0 dB DRR",
 - [Short Decay, 0 dB DRR](../../ch07/audio/room_decay_short_drr0.wav)
 - [Long Decay, 0 dB DRR](../../ch07/audio/room_decay_long_drr0.wav)
 - [Long Decay, 6 dB DRR](../../ch07/audio/room_decay_long_drr6.wav)
+
+<a name="sec-10-3"></a>
 
 ### 10.3 Known Sparse-Path MINT Noise Amplification and Regularization Tradeoff (Dedicated Manifest 6 WAVs; E07-16–E07-17, Fig 54)
 
@@ -513,6 +531,8 @@ In `E07-18`, for $T_{60}=0.6\,\mathrm{s}$ and hop $8\,\mathrm{ms}$, the per-step
     - [Unaligned Direct Stitch](../../ch08/audio/css_overlap_naive.wav)
     - [Overlap-Aligned Stitch](../../ch08/audio/css_overlap_aligned.wav)
 
+<a name="sec-11-2"></a>
+
 ### 11.2 Activity-Guided GSS Teaching Pipeline (Dedicated Manifest 5 WAVs + STATE.npz; §8.4.5)
 
 A fixed-seed two-mic, two-source synthetic model lifts zero-mean reference-mic SI-SDR from **`1.28 dB`** to **`13.76 dB`** under correct activity labels, while bypassing to the reference mic if target activity is completely missed. Full parameters and intermediate mask/covariance states are stored in [`gss_audio/MANIFEST.json`](../../ch08/gss_audio/MANIFEST.json) and [`STATE.npz`](../../ch08/gss_audio/STATE.npz):
@@ -533,6 +553,8 @@ A two-tone mixture suffers destructive cancellation at 500 Hz (requiring gain `5
 - [Bounded Real Mask](../../ch08/mask_audio/mask_bounded_real.wav)
 - [Unbounded Real Mask](../../ch08/mask_audio/mask_unbounded_real.wav)
 - [Complex Oracle Mask](../../ch08/mask_audio/mask_complex_oracle.wav)
+
+<a name="sec-11-4"></a>
 
 ### 11.4 Cross-Block Polarity and Scalar-Gain Continuity After Correct Permutation (Dedicated Manifest 4 WAVs; E08-24, Fig 71)
 
@@ -593,7 +615,7 @@ Feeding the same two-mic PCM stream into a single-target lifecycle manager (3-fr
 
 [Chapter 10](../../../../chapters_en/10_engineering-practice.md) contains 28 exercises and 6 audio groups (29 WAVs), paired with `Fig 22`, `Fig 24`, `Fig 35`, `Fig 40`, `Fig 57`–`Fig 58`, `Fig 73`, and conceptual diagrams `Fig 106`–`Fig 107`:
 
-- **Real-time pipelines, fixed-point & event boundaries**: `E10-01` accumulated clock drift, `E10-02` two-frame VAD hangover, `E10-03` ring-buffer sizing, `E10-04` frame deadline check, `E10-05` clipping and low-level quantization, `E10-06` AGC gain update, `E10-07` frame/byte conversion, `E10-08` block-size adaptation, `E10-09` inverted polarity (audio in §6.1), `E10-10` fixed-point Q-format range, `E10-11` multi-stage pipeline latency, `E10-12` packet-loss statistics, `E10-13` power spectral subtraction and floor, `E10-14` six-frame budget (mean RTF `0.75` still misses three deadlines; peak memory `667.5 KiB`), `E10-15` VAD pre-roll/hangover half-open intervals, `E10-16` zero-drop integer-tick boundary when service time equals arrival period, `E10-17` variable callback sizes and ADC–DAC timestamp mapping, `E10-18` spectral-subtraction truncation bias, `E10-19` decimation aliasing without anti-alias filtering, `E10-20` block-peak AGC, `E10-21` MCRA soft-update recursion, `E10-22` finite-RIR tail backward integration, `E10-23` non-preemptive blocking response (`16 ms` vs. `17 ms` bound), `E10-24` single-device external clock-scale unidentifiability (`Fig 57`), `E10-25` noise-jump statistical mismatch (`Fig 58`), `E10-26` synchronized MVDR constraint rebuild after mic failure (`Fig 73`), `E10-27` PDM CIC decimation bit-width roll-off and edge skew, `E10-28` ITU-T P.340 full-duplex grading and P.808 crowd-test screening.
+- **Real-time pipelines, fixed-point & event boundaries**: `E10-01` accumulated clock drift, `E10-02` two-frame VAD hangover, `E10-03` ring-buffer sizing, `E10-04` frame deadline check, `E10-05` clipping and low-level quantization, `E10-06` AGC gain update, `E10-07` frame/byte conversion, `E10-08` block-size adaptation, `E10-09` inverted polarity (audio in [this manual, §6.1](#polarity-calibration-audio)), `E10-10` fixed-point Q-format range, `E10-11` multi-stage pipeline latency, `E10-12` packet-loss statistics, `E10-13` power spectral subtraction and floor, `E10-14` six-frame budget (mean RTF `0.75` still misses three deadlines; peak memory `667.5 KiB`), `E10-15` VAD pre-roll/hangover half-open intervals, `E10-16` zero-drop integer-tick boundary when service time equals arrival period, `E10-17` variable callback sizes and ADC–DAC timestamp mapping, `E10-18` spectral-subtraction truncation bias, `E10-19` decimation aliasing without anti-alias filtering, `E10-20` block-peak AGC, `E10-21` MCRA soft-update recursion, `E10-22` finite-RIR tail backward integration, `E10-23` non-preemptive blocking response (`16 ms` vs. `17 ms` bound), `E10-24` single-device external clock-scale unidentifiability (`Fig 57`), `E10-25` noise-jump statistical mismatch (`Fig 58`), `E10-26` synchronized MVDR constraint rebuild after mic failure (`Fig 73`), `E10-27` PDM CIC decimation bit-width roll-off and edge skew, `E10-28` ITU-T P.340 full-duplex grading and P.808 crowd-test screening.
 
 ### 13.1 Clipping/Dropouts, Spectral-Floor Artifacts, 100 ppm Clock Drift, and Block AGC (Main Manifest 17 WAVs)
 
@@ -657,6 +679,8 @@ Applying the channel-selection matrix consistently to observations, steering vec
 .venv/bin/python -m codes.chapters.ch10.examples.generate_channel_audio --check
 ```
 
+<a id="selection-audio"></a>
+
 ## 14. Chapter 11: System Integration and Selection Decisions (E11-01–E11-22, Figs 41–42, 59, 74, 108)
 
 [Chapter 11](../../../../chapters_en/11_selection-guide.md) contains 22 exercises and 2 audio groups (12 WAVs), paired with `Fig 41`–`Fig 42`, `Fig 59`, `Fig 74`, and conceptual diagram `Fig 108`:
@@ -705,6 +729,8 @@ Running the same two filters across a single-tone 500 Hz scenario (9-tap analyti
 ## 15. Chapter 12: Acoustic Imaging and Noise Diagnosis (E12-01–E12-18, Figs 62–64, 75, 109–110)
 
 [Chapter 12](../../../../chapters_en/12_acoustic-imaging.md) contains 18 exercises and 1 set of 24 kHz snapshot audio (5 WAVs), paired with `Fig 62`–`Fig 64`, `Fig 75`, and conceptual diagrams `Fig 109`–`Fig 110`. For upstream Acoular and Chardon DAMAS contracts, see [Source Reproduction §5.1](04_source_reproduction.md#imaging-author-source).
+
+<a id="imaging-exercises-audio"></a>
 
 ### 15.1 Verification Summary of All 18 Acoustic Imaging Exercises (E12-01–E12-18)
 
@@ -857,6 +883,8 @@ Six 16 kHz near-field spherical-wave distance-bubble clips (broadside $0^\circ$ 
 .venv/bin/python scripts/make_tse_figures.py
 ```
 
+<a id="weighted-noise-exercises"></a>
+
 ## 19. Appendix A: Notation, Numerical Pitfalls, and Weighted Least Squares (E16-01–E16-15, Figs 43–44, 60)
 
 [Appendix A](../../../../chapters_en/16_appendix-symbols-math.md) contains 15 numerical-pitfall exercises and 3 audio groups (13 WAVs), paired with `Fig 43`–`Fig 44`, `Fig 60`:
@@ -897,11 +925,13 @@ A 700 Hz target (power `0.02`) is observed with known 3500/4000 Hz noise (power 
 .venv/bin/python -m codes.chapters.appendix_a.examples.generate_weighted_audio --check
 ```
 
+<a id="appendix-b-exercises"></a>
+
 ## 20. Appendix B: Room Simulation, Channel Aggregation, and Capstone (E17-01–E17-13 and Capstone 1–17, Figs 30, 36, 61, ROOM_RESULTS)
 
 [Appendix B](../../../../chapters_en/17_appendix-guide.md) brings together study roadmaps, debugging checklists, 13 code exercises (`E17-01`–`E17-13`), 17 end-to-end capstone problems (**Capstone 1–17**, numbered independently from `E17-*`), and 2 dedicated audio sets (23 WAVs), paired with `Fig 30`, `Fig 36`, `Fig 61`, and `ROOM_RESULTS.png`:
 
-- **Exercise coverage**: `E17-01` group common export gain vs. per-file normalization, `E17-02` two-point linear fractional-delay amplitude error (audio in §5.2, `Fig 36`), `E17-03` six-position near/far pairing (far DRR lower by `7.868 dB` and absolute DOA error up `1°`, yet two seeded counterexamples show six points cannot prove monotone causality), `E17-04` per-mic median DRR vs. energy-pooled DRR, `E17-05` two-mic SRP phase sign, `E17-06` near-left read-back PCM peak delay `87` samples including ~`40`-sample offset from PRA's 81-tap filter, `E17-07` evidence tiers A/B/C, `E17-08` first-1 s vs. full 38497-sample SRP window difference, `E17-09` TAC permutation invariance and per-channel equivariance (static AST contract in [Source Reproduction §5.3](04_source_reproduction.md#tac-contracts)), `E17-10` DRR/EDC shared-scale invariance and overflow-safe log, `E17-11` equal-DRR short-RIR source-spectrum weighting (`Fig 61`), `E17-12` $T_{20}$ time-origin conditioning and truncated-tail bias, `E17-13` full-pipeline cascade (echo + reverb + noise) fault attribution.
+- **Exercise coverage**: `E17-01` group common export gain vs. per-file normalization, `E17-02` two-point linear fractional-delay amplitude error (audio in [this manual, §5.2](#fractional-delay-audio), `Fig 36`), `E17-03` six-position near/far pairing (far DRR lower by `7.868 dB` and absolute DOA error up `1°`, yet two seeded counterexamples show six points cannot prove monotone causality), `E17-04` per-mic median DRR vs. energy-pooled DRR, `E17-05` two-mic SRP phase sign, `E17-06` near-left read-back PCM peak delay `87` samples including ~`40`-sample offset from PRA's 81-tap filter, `E17-07` evidence tiers A/B/C, `E17-08` first-1 s vs. full 38497-sample SRP window difference, `E17-09` TAC permutation invariance and per-channel equivariance (static AST contract in [Source Reproduction §5.3](04_source_reproduction.md#tac-contracts)), `E17-10` DRR/EDC shared-scale invariance and overflow-safe log, `E17-11` equal-DRR short-RIR source-spectrum weighting (`Fig 61`), `E17-12` $T_{20}$ time-origin conditioning and truncated-tail bias, `E17-13` full-pipeline cascade (echo + reverb + noise) fault attribution.
 
 ### 20.1 Six-Position Image-Source Room Simulation and SRP-PHAT (Dedicated Manifest 18 WAVs; E17-03–E17-08, Capstone 16)
 
@@ -917,6 +947,8 @@ Complete per-mic $T_{20}$-extrapolated $T_{60}$, DRR, first-1 s SRP-PHAT azimuth
 | Far right, 2.5 m, +30° | [Source](../../appendix_b/room_audio/fixed_far_right_source.wav) | [Direct](../../appendix_b/room_audio/fixed_far_right_direct.wav) | [Full](../../appendix_b/room_audio/fixed_far_right_full.wav) |
 | Seeded pos. 1, 1.10 m, −41.2° | [Source](../../appendix_b/room_audio/seeded_1_source.wav) | [Direct](../../appendix_b/room_audio/seeded_1_direct.wav) | [Full](../../appendix_b/room_audio/seeded_1_full.wav) |
 | Seeded pos. 2, 1.97 m, +2.4° | [Source](../../appendix_b/room_audio/seeded_2_source.wav) | [Direct](../../appendix_b/room_audio/seeded_2_direct.wav) | [Full](../../appendix_b/room_audio/seeded_2_full.wav) |
+
+<a id="equal-drr-audio"></a>
 
 ### 20.2 Equal-DRR Spectral Weighting and $T_{20}$ Extrapolation Definitions (Dedicated Manifest 5 WAVs; E17-11–E17-12, Fig 61)
 

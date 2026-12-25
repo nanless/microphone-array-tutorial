@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import unittest
 
-from scripts import build_pdf, build_site
+from scripts import build_pdf, build_site, build_site_en
 from scripts.heading_aliases import HISTORICAL_SECTION_IDS, HISTORICAL_SEQUENTIAL_IDS
 
 
@@ -107,6 +107,88 @@ class HistoricalHeadingCompatibilityTest(unittest.TestCase):
         "sec-u-0943a9ed3c": "sec-u-ab77fa867d",
         "sec-u-d8fd1002de": "sec-u-ab77fa867d",
     }
+
+    def test_unclaimed_v11_fragments_keep_their_original_topics(self):
+        # The old fragments were present in the v1.1.0 HTML. The expected
+        # titles identify the same lessons without relying on current hashes.
+        shared = {
+            "00_math-foundations.md": {
+                f"sec-{number + 42}": (f"E00-{number:02}", f"E00-{number:02}")
+                for number in range(5, 17)
+            },
+            "06_aec.md": {
+                "sec-6-8-3": ("6.9.3 故障诊断", "6.9.3 Fault Diagnosis"),
+                "sec-6-8-4": ("6.9.4 代码与开源实现", "6.9.4 Code and Open-Source"),
+            },
+            "13_distributed-enhancement.md": {
+                "sec-82": ("13.17 原始资料", "13.17 Primary References"),
+            },
+            "15_target-extraction-diarization.md": {
+                "sec-53": ("15.10 原始资料", "15.10 Primary References"),
+                "sec-54": ("条件提取、近场气泡", "Core Literature on Conditional Extraction"),
+            },
+        }
+        english_only = {
+            "07_wpe-dereverberation.md": {
+                "sec-u-7308b0aa68": "E07-19: Source Emission Alignment",
+            },
+            "13_distributed-enhancement.md": {
+                "sec-u-623a0e4b02": "13.15 Audio, Sampling Rate Offset",
+                "sec-u-a0ae7367ac": "E13-11: Known SRO",
+            },
+            "14_spatial-wearable-arrays.md": {
+                "sec-u-537ea8a07e": "14.11 Reproducible Code Entry Points",
+            },
+        }
+        for index, (folder, render) in enumerate((
+            (build_site.SRC, build_site.render),
+            (build_site_en.SRC_EN, build_site_en.render_en),
+        )):
+            cases = {name: {old: title[index] for old, title in titles.items()}
+                     for name, titles in shared.items()}
+            if folder == build_site_en.SRC_EN:
+                for name, titles in english_only.items():
+                    cases.setdefault(name, {}).update(titles)
+            for name, titles in cases.items():
+                source = folder / name
+                html, _ = render(source.read_text(encoding="utf-8"), source)
+                parsed = AliasDestinations(html)
+                for old, expected in titles.items():
+                    with self.subTest(source=source, fragment=old):
+                        target = parsed.targets[old]
+                        self.assertEqual(parsed.ids[old], 1)
+                        self.assertEqual(parsed.ids[target], 1)
+                        self.assertTrue(parsed.heading_titles[target].startswith(expected),
+                                        parsed.heading_titles[target])
+
+    def test_retired_exercise_ids_keep_the_registered_heading_destinations(self):
+        # The old exercise anchors existed on the published chapter routes.
+        cases = (
+            ("12_acoustic-imaging.md", ("e14-02", "e14-08"), "sec-12-13", "sec-12-13"),
+            ("13_distributed-enhancement.md", tuple(f"e15-{i:02}" for i in range(1, 7)),
+             "sec-13-16", "sec-13-16"),
+            ("14_spatial-wearable-arrays.md", ("e16-05",), "sec-u-9f4b3966bf", "sec-u-5f89fa04c2"),
+            ("14_spatial-wearable-arrays.md", ("e16-10",), "sec-u-e70b9483ab", "sec-u-2c73b77b18"),
+            ("15_target-extraction-diarization.md", ("e17-04",), "sec-15-3", "sec-15-3"),
+            ("15_target-extraction-diarization.md", ("e17-13", "e17-15"), "sec-15-6", "sec-15-6"),
+            ("16_appendix-symbols-math.md", ("e14-21",), "sec-16-4", "sec-16-4"),
+        )
+        for english, folder, render in (
+            (False, build_site.SRC, build_site.render),
+            (True, build_site_en.SRC_EN, build_site_en.render_en),
+        ):
+            parsed_pages = {}
+            for name, aliases, zh_target, en_target in cases:
+                if name not in parsed_pages:
+                    source = folder / name
+                    html, _ = render(source.read_text(encoding="utf-8"), source)
+                    parsed_pages[name] = AliasDestinations(html)
+                parsed = parsed_pages[name]
+                target = en_target if english else zh_target
+                for alias in aliases:
+                    with self.subTest(english=english, chapter=name, alias=alias):
+                        self.assertEqual(parsed.ids[alias], 1)
+                        self.assertEqual(parsed.targets[alias], target)
 
     def test_previous_41_figure_map_hash_still_reaches_same_map(self):
         source = ROOT / "chapters/00_overview.md"

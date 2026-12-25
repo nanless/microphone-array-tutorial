@@ -8,7 +8,7 @@
   "assets": {
     "audio_manifest": {
       "file": "MANIFEST.json",
-      "sha256": "3a05c4506f88baee3566b48bdc1b58bc68977b165ec93cbea98f16b2e40b6a7d"
+      "sha256": "3f452e50cb5e02dab401d02b89a8d42bcfa7a1a8fea24ea87a9b12e642877460"
     },
     "figure": {
       "file": "ROOM_RESULTS.png",
@@ -422,7 +422,7 @@
     "codes/chapters/appendix_b/examples/room_srp_exercise.py": "aeadb54d948ef3be6497fc25abf9e13e60688061fcf07f94c3aa1dbe7fe58d0f",
     "codes/chapters/ch02/core/conventions.py": "79af1b8f7fe664e64e7ad786082c36a29664eacbdda63fba96a944e548304865",
     "codes/chapters/ch02/core/spectral.py": "5ade0b101cc00615276b3b60c3659ece3e68ad614cd2cb2edeb568359f034059",
-    "codes/chapters/ch03/core/geometry.py": "5a680848301358415f74647199a4c57b65086f0b2580f91706c912ad208d7bdb",
+    "codes/chapters/ch03/core/geometry.py": "c5ed71e1d89d88a6894d9f036999af9bd07aa6c47bfb997221d79d9eb9ed45ac",
     "codes/chapters/ch04/core/covariance.py": "1fd3d333bb3963bdf81cefe79de3270a485066c57f8b37138e54f1e63ce62a63",
     "codes/chapters/ch04/core/doa.py": "33582d40ec9030537709d79bf13f4a904d2246f388e628aada7f66e8fb6dec04"
   },

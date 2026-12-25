@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 import math
 from numbers import Integral
+from sys import float_info
 
 import numpy as np
 
@@ -202,6 +203,15 @@ def pdm_cic_teaching_case() -> dict[str, object]:
     }
 
 
+def _rms_attenuation_db(single_talk_rms: float, double_talk_rms: float) -> float:
+    linear_ratio = single_talk_rms / double_talk_rms
+    if float_info.min <= linear_ratio < math.inf:
+        return 20.0 * math.log10(linear_ratio)
+
+    # A subnormal ratio loses precision, and either extreme may leave float range.
+    return 20.0 * (math.log10(single_talk_rms) - math.log10(double_talk_rms))
+
+
 def _classify_p340_sending(attenuation_db: float) -> str:
     if attenuation_db <= 3.0:
         return "Type 1"
@@ -266,8 +276,8 @@ def p340_and_p808_evaluation(
         u_r_dt = finite_real_scalar(pair[1], f"{name}.u_recv_dt")
         if u_s_dt <= 0.0 or u_r_dt <= 0.0:
             raise ValueError(f"candidate {name} double-talk RMS values must be positive")
-        ah_s_db = 20.0 * math.log10(u_s_st / u_s_dt)
-        ah_r_db = 20.0 * math.log10(u_r_st / u_r_dt)
+        ah_s_db = _rms_attenuation_db(u_s_st, u_s_dt)
+        ah_r_db = _rms_attenuation_db(u_r_st, u_r_dt)
         send_type = _classify_p340_sending(ah_s_db)
         recv_type = _classify_p340_receiving(ah_r_db)
         attenuation_type = P340_TYPES[max(P340_TYPES.index(send_type), P340_TYPES.index(recv_type))]

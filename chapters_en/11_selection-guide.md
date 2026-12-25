@@ -58,19 +58,21 @@ Before choosing any algorithm, write down quantitative answers to the following 
 
 #### Algorithm Families and Enabling Conditions
 
-After answering the six questions above, start with the full-book front-end architecture decision tree below to map your physical constraints to an initial hardware form factor and signal chain, then refine each block according to its algorithmic assumptions.
+After answering the six questions above, choose a starting geometry, power budget, and mounting position. Then use the three independent checks in Figure 108 to decide which modules to test. The four product examples show hardware starting points, and every check applies to each example.
 
-![Figure 108: Full-book microphone array front-end architecture decision tree](../figures_en/fig108_architecture_decision_tree.png)
+![Figure 108: Independent checks for playback echo, late reverberation, and overlapping speakers, with four hardware starting points](../figures_en/fig108_architecture_decision_tree.png)
 
-*Figure 108: Full-book microphone array front-end architecture decision tree. Four physical gates—(①) aperture and power, (②) strong self-playback echo, (③) heavy reverberation or multi-talker overlap, and (④) fixed seat zones—map requirements to four hardware form factors and starter pipelines. Bracketed `[AEC per ②]` entries on the leaf cards are enabled only when Gate ② is "Yes" (loudspeaker playback present) and omitted when Gate ② is "No".*
+[Open the full-size diagram](../figures_en/fig108_architecture_decision_tree.png)
 
-Walk down Figure 108 through gates `① → ② → ③ → ④`:
+*Figure 108: Check for local playback leakage, late reverberation that hurts the task, and overlap that requires separate speech streams. Each lane leads to a testable module choice. The four examples below show array and hardware options.*
 
-- **Gate ① (Extreme aperture and power limits)**: Earbuds and smart glasses are constrained to apertures under $2\ \mathrm{cm}$ and milliwatt budgets, routing directly to True Wireless Stereo (TWS) earbuds and wearable architectures—typically 2–3 air-conduction microphones plus a bone-conduction Voice Pick-Up (VPU) sensor focusing on near-field differentials, wind resistance, and low-latency Hear-Through (ambient transparency); see [Extended Topic III](14_spatial-wearable-arrays.md).
-- **Gate ② (Strong self-playback echo)**: Whenever the device plays audio through its own loudspeaker into its microphones (full-duplex prompts or music barge-in), follow "**Yes: Linear AEC + RES required**." Pure-capture devices without local playback follow the dashed "**No: Skip AEC**" branch and bypass echo cancellation altogether. Bracketed `[AEC per ②]` and `[Multi-AEC per ②]` labels on the lower leaf cards strictly follow Gate ② rather than contradicting the "No AEC" path.
-- **Gates ③ and ④ (Reverberation / overlap and fixed seating)**: Predominantly single-talker rooms map to smart speakers with a 4–6 mic circular array and `[AEC per ② →] MVDR → NS` (adding RES when Gate ② is "Yes"; MVDR is Minimum Variance Distortionless Response beamforming). Heavy reverberation or overlapping talkers then branch at Gate ④: free-seating conference video bars favor 6–8 mic linear arrays with `[AEC per ② →] WPE → CSS/GSS` (Guided Source Separation), whereas fixed-seat automotive cabins favor distributed cabin microphones, `[Multi-AEC per ② +]`, and zone isolation.
+Read the lanes independently. A conferencing device can meet all three conditions, while another device may need only one of these checks:
 
-Figure 108 supplies a structural starting point; whether to keep WPE, adopt neural NS, or change geometry still rests on measured room acoustics and hardware latency budgets. Next, let us place the core algorithm families from earlier chapters back into their physical assumptions:
+- **Local playback leaks into the microphones**: For simultaneous capture and playback, start with linear Acoustic Echo Cancellation (AEC) using a synchronized playback reference. If residual echo still exceeds the requirement, evaluate Residual Echo Suppression (RES) and check near-end speech during double talk.
+- **Late reverberation harms the task**: Compare bypass and Weighted Prediction Error (WPE) dereverberation on identical input. Measure speech damage and added latency along with the task score.
+- **Speech overlaps and the application needs separate streams**: Evaluate Continuous Speech Separation (CSS). When reliable speaker activity annotations are available, evaluate Guided Source Separation (GSS). Beam selection provides a baseline if the application only needs the main talker.
+
+Ear-worn devices, smart speakers, conference bars, and automotive arrays have different coverage and energy budgets. Start with the smallest chain that serves the task and use the table below to design matched-input comparisons.
 
 - **Time-delay and beam-scanning localization**: Generalized Cross-Correlation with Phase Transform (GCC-PHAT) extracts two-microphone relative time difference of arrival by whitening cross-power spectral magnitudes; Steered Response Power with Phase Transform (SRP-PHAT) accumulates phase-transformed cross-correlation energy across multiple microphone pairs over a spatial grid, serving as a robust baseline for single or sparse dominant sources.
 - **Subspace high-resolution localization**: Multiple Signal Classification (MUSIC) forms spatial spectral peaks from noise-subspace orthogonality; Estimation of Signal Parameters via Rotational Invariance Techniques (ESPRIT) solves angles in closed form via shift-invariant subarrays. Both depend on accurate active source counts, sufficient snapshots, and low-coherence reverberation.
@@ -84,7 +86,7 @@ For eight common front-end decision targets, the table below lists the recommend
 | Fixed-direction enhancement | Delay-and-sum (DS) or fixed superdirective beamformer | Evaluate MVDR or LCMV beamforming when interferer directions vary over time and noise covariance can be estimated robustly online | Low-frequency white noise gain degradation, target angle mismatch, inter-sensor amplitude–phase mismatch |
 | Adaptive beamforming | Diagonally loaded robust MVDR or LCMV | Evaluate time–frequency mask-assisted beamforming or joint neural front ends when target relative transfer functions or geometric steering vectors cannot be obtained reliably | Rank-deficient covariance matrices, excessive loading degenerating toward DS, target speech leaking into noise covariance causing target self-cancellation |
 | Late reverberation | Keep a WPE-disabled pass-through baseline first | When measured long reverberation tails degrade task metrics, add a matched-input WPE-enabled comparison: check WER for transcription, and intelligibility, perceptual quality, and added latency for communication listening | Overly short prediction delay damaging direct sound, filter tap order and matrix inversion runtime |
-| Device acoustic echo | Enable linear AEC whenever loudspeaker playback leaks into pickup | Upgrade to nonlinear residual echo suppression or multi-channel decorrelation modeling when micro-speaker nonlinear distortion is pronounced, acoustic paths change abruptly, or stereo/multi-channel playback induces strongly correlated references | Digital reference tap omitting sound-effect mixing, bulk buffer delay jitter, near-end speech damage during double-talk |
+| Device acoustic echo | For simultaneous capture and playback with appreciable leakage, test linear AEC with a synchronized playback reference | Test nonlinear residual suppression if residual echo exceeds the requirement. Check identifiability and decorrelation separately when reference channels are strongly correlated | Missing sounds in the reference, bulk-delay jitter, near-end damage during double talk |
 | Multi-speaker overlap | Try multi-beam selection or mask beamforming first when downstream consumes a single stream | Evaluate separation / CSS when full spoken content of all overlapping parties must be preserved; evaluate TSE when locking onto a single designated target with reliable prior cues (see [Extended Topic IV](15_target-extraction-diarization.md)) | Maximum concurrent talkers, fixed vs. variable total participants, full-utterance vs. streaming stitching, cross-block slot permutations, content hallucination/alteration, and peak compute |
 | Trajectory smoothing | $\alpha$-$\beta$ filter or single-target Kalman filter | Upgrade to multi-target tracking with gating and track lifecycle management when frequent speaker crossings, brief inter-phrase missed detections, and reflective false alarms coexist | Angular wrap-around jumps (e.g., $\pm 180^\circ$), asynchronous sensor timestamps, track identity swaps, and broken tracks |
 | Residual noise | Wiener filtering or MMSE spectral gain baseline | Evaluate lightweight neural NS when analytical noise tracking lags noticeably behind strongly non-stationary noise such as keyboard typing or clattering tableware | Over-suppression of weak consonants, out-of-domain noise generalization collapse, improved perceptual pleasantness accompanied by degraded downstream ASR WER |
@@ -118,7 +120,7 @@ Suppose a session has $S$ true speakers whose $U$ chronologically ordered refere
 
 For a separation-and-ASR system outputting $K$ anonymous streams $\{H_k\}_{k=1}^K$: cpWER pads the shorter side with empty sequences $\varnothing$ up to $M = \max(S, K)$ and minimizes over all $M!$ global permutations $\mathcal{P}_M$; ORC-WER assigns each utterance $u_m$ to a slot $z_m \in \{1,\dots,K\}$ and concatenates utterances assigned to slot $k$ in original order to form $R_k^{\mathrm{orc}}(\vec z)$.
 
-For a system outputting speaker-attributed sequences $\{\hat{H}_s\}$, let $\mathcal{S}_{\mathrm{all}}$ be the union of true and predicted speaker labels (with $R_s = \varnothing$ for labels present only in predictions). Letting $\mathcal{D}(\cdot,\cdot)$ denote word-level Levenshtein edit distance (minimum insertions, deletions, and substitutions), the three metrics read:
+For a system outputting speaker-attributed sequences $\{\hat{H}_s\}$, let $\mathcal{S}_{\mathrm{all}}$ be the union of true and predicted speaker labels. A label found only in the hypothesis has $R_s=\varnothing$, so its words count as insertions. A label found only in the reference has $\hat H_s=\varnothing$, so its words count as deletions. With $\mathcal{D}(\cdot,\cdot)$ denoting word-level Levenshtein edit distance, the minimum number of insertions, deletions, and substitutions, the three metrics are
 
 $$
 \begin{aligned}
@@ -160,7 +162,7 @@ Let us evaluate all three lines of Eq. (11-1) on a minimal four-word example. Tr
     3. **Edit distance for B**: Aligning $R_{\mathrm{B}} =$ "`summer winter`" with $\hat{H}_{\mathrm{B}}$ likewise requires 2 substitutions, $\mathcal{D}(R_{\mathrm{B}}, \hat{H}_{\mathrm{B}}) = 2$;
     4. **Total sa-WER**: $(2 + 2)/4 = 100\%$.
 
-**Selection takeaway**: On identical recognized words, the three metrics report **ORC-WER = 0%**, **cpWER = 50%**, and **sa-WER = 100%**. Zero ORC-WER shows no content was dropped; 50% cpWER flags the anonymous cross-block slot swap; 100% sa-WER shows that misbound real-name enrollment breaks accountability even when vocal timbre is tracked across slots.
+**Compare the scoring inputs.** ORC-WER and cpWER score the original anonymous streams. For sa-WER, the words are regrouped by their new labels. With the same four words, the scores are **ORC-WER = 0%**, **cpWER = 50%**, and **sa-WER = 100%**. Zero ORC-WER shows no content was dropped; 50% cpWER flags the anonymous cross-block slot swap; 100% sa-WER shows that misbound real-name enrollment breaks accountability even when vocal timbre is tracked across slots.
 
 For reproducible engineering acceptance, freeze utterance segmentation rules, text normalization, and the scoring package version alongside the metric name. For instance, the [MeetEval algorithm documentation](https://github.com/fgnt/meeteval/blob/main/doc/algorithms.md) defines cpWER, ORC-WER, MIMO-WER, and DI-cpWER but does not build in sa-WER; real-name acceptance tests must pin a fixed release tag or script version rather than a moving branch such as `main`.
 
@@ -293,7 +295,7 @@ $$
 
 Equation (11-2) captures three cabin boundaries. First, for $\mathrm{LCR}_{z,q}$: a headrest sits $15\text{–}25\ \mathrm{cm}$ from its occupant versus $70\text{–}100\ \mathrm{cm}$ from the adjacent occupant with head-shadow occlusion, giving $10\text{–}15\ \mathrm{dB}$ of raw isolation from spherical spreading and two-mic delay-and-sum alone.
 
-Adding a synchronous A²B reference from the adjacent headrest for cross-zone cancellation (avoiding narrow $4\ \mathrm{cm}$ single-headrest hard nulls that hurt WNG) together with zone power-ratio double-talk freeze lifts system $\mathrm{LCR}_{z,q}$ to $25\text{–}36\ \mathrm{dB}$ robustly (full comparison in [E11-21](#e11-21)).
+A synchronized A²B reference from an adjacent headrest lets designers test cross-zone cancellation and double-talk freeze. [E11-21](#e11-21) computes isolation and WNG for a single frequency and a simplified propagation model. Vehicle acceptance also needs tests with simultaneous speech, cabin scattering, reference leakage, and module transitions.
 
 Second, in the lower two lines, destructive interference at $\cos(2\pi f\Delta_{\mathrm{Rx}})=-1$ carves comb-filter notches $f_m$ spaced by $\Delta f = 1/\Delta_{\mathrm{Rx}}$. At excess delay $22\text{–}25\ \mathrm{ms}$, notches occur every $40\text{–}45\ \mathrm{Hz}$ ($68\text{–}78$ notches across $300\text{–}3400\ \mathrm{Hz}$), with depth set by $g$ (e.g., $\approx 19\ \mathrm{dB}$ peak-to-notch ripple at $g=0.8$ in [E11-22](#e11-22)).
 
@@ -397,7 +399,7 @@ Freeze timing endpoints and statistical denominators upfront. Treating each trig
 
 By the inverse cumulative distribution function (CDF), population $\mathrm{p99} \le 150\ \mathrm{ms}$ is equivalent to single-request violation probability $p = P(L > 150\ \mathrm{ms}) \le 1\%$. If test instrumentation drops a log file, flag it separately as missing instrumentation and re-run rather than conflating it with algorithm failure.
 
-When finite-sample testing or error analysis gives a credible/confidence interval $[\ell, u]$ ($\ell \le u$), never test only the midpoint against a threshold; apply the **three-state hard-constraint decision rule**. Both the upper-bound rule ($v \le b$, e.g., latency, power, violation rate) and its lower-bound mirror ($v \ge a$, e.g., WNG, LCR, $\mathrm{TCL}_w$, `3QUEST` MOS) read:
+Use the endpoints $[\ell,u]$ for the three-state decision. A deterministic bound covers the value under its stated physical assumptions. A confidence interval obtained from finite tests carries the coverage guarantee of its prespecified procedure. Apply the rules below to upper limits $v\le b$ such as latency and lower limits $v\ge a$ such as WNG, LCR, $\mathrm{TCL}_w$, and `3QUEST` MOS:
 
 $$
 \begin{aligned}
@@ -551,7 +553,7 @@ Both halves of Figure 41 map directly onto the algebra above:
 - **Figure 41(a) Feasible candidates and their supporting line**: The vertical dashed $150\ \mathrm{ms}$ redline eliminates red cross D ($160\ \mathrm{ms}, 8\%, 0.7\ \mathrm{W}$). Inside the feasible zone, green circle C ($90\ \mathrm{ms}, 14\%, 1\ \mathrm{W}$) is dominated by blue square A ($80\ \mathrm{ms}, 12\%, 0.8\ \mathrm{W}$) under Eq. (11-7). Surviving blue squares A and B ($100\ \mathrm{ms}, 10\%, 0.8\ \mathrm{W}$) are the only nondominated feasible designs. The connecting segment is a convex-hull edge; the exercise offers no intermediate design. The orange dash-dot line supports both A and B ($w = 4/7$ in Eq. (11-8)): $w < 4/7$ hits A first, while $w > 4/7$ hits B first (see [E11-10](#e11-10)).
 - **Figure 41(b) Non-convex dent and Chebyshev L-contour**: In normalized coordinates around ideal point $\vec z^\star = (0,0)$ (black star), the red dashed linear chord from $A(0,1)$ to $C(1,0)$ skips right past green diamond $B(3/5, 3/5)$. The dark-green right-angle L-contour of Eq. (11-9) (enclosing shaded square $[0, 0.6]\times[0, 0.6]$) expands from the origin and touches $B$ first.
 
-**Boundary condition**: Like linear weights, scales $s_j$, weights $w_j$, and ideal point $\vec z^\star$ must be frozen before unblinding scores; if weakly dominated candidates tie on a flat edge of the L-contour, add a tiny linear augmentation $\rho\sum_j w_j(f_j - z_j^\star)/s_j$ (e.g., $\rho = 10^{-3}$) to break ties.
+**Boundary condition.** As with linear weighting, fix the scales $s_j$, weights $w_j$, and ideal point $\vec z^\star$ before unblinding scores. If candidates tie on a flat edge of the L-shaped contour, first find the candidates with the minimum Chebyshev cost. Then minimize $\sum_j w_j(f_j-z_j^\star)/s_j$ among those candidates.
 
 <a name="sec-11-5-5"></a>
 
@@ -564,7 +566,7 @@ Compare systems on the same sessions, reference transcripts, tokenization and sc
 | A, Quiet / Noisy | 900 / 100 | 90 / 30 | 10% / 30% | $(90+30)/1000$ $= 12\%$ | $(10\%+30\%)/2$ $= 20\%$ |
 | B, Quiet / Noisy | 100 / 900 | 8 / 252 | 8% / 28% | $(8+252)/1000$ $= 26\%$ | $(8\%+28\%)/2$ $= 18\%$ |
 
-Candidate B beats A by $2$ percentage points in *both* quiet and noisy scenes, yet B's pooled WER jumps to $26\%$ because $90\%$ of its words came from the noisy scene. With the same 90% quiet and 10% noisy word mix, A scores 12% and B scores 10%. That common test mix preserves their ordering here but still gives different scores from a deployment with equal proportions. Across $J$ disjoint scenarios with per-scenario score $e_j(x)$ and pre-frozen deployment weights $\omega_j$, the stratified weighted metric is:
+Candidate B beats A by $2$ percentage points in both quiet and noisy scenes. Because $90\%$ of B's reference words came from the noisy scene, the pooled WERs are $12\%$ for A and $26\%$ for B. With the same $90\%$ quiet and $10\%$ noisy word mix, A scores $12\%$ and B scores $10\%$. Let $e_j(x)$ be candidate $x$'s score in scenario $j$, with $J$ disjoint scenarios and common weights $\omega_j$ agreed before scoring. The stratified weighted metric is
 
 $$
 \begin{aligned}
@@ -573,7 +575,11 @@ e_{\mathrm{mix}}(x) &= \sum_{j=1}^{J} \omega_j e_j(x), \\
 \end{aligned}\tag{11-10}
 $$
 
-Fixing $\omega_1 = \omega_2 = 0.5$ in Eq. (11-10) restores B's true lead ($18\%$ vs. $20\%$). Three statistical rules govern the full evaluation:
+For pooled WER, $\omega_j$ is the share of reference words from that scenario in the target distribution. Giving every scenario the same weight produces a scenario macro-average, which in the last column is $18\%$ for B and $20\%$ for A. For example, take one session per scenario, with $10$ and $100$ reference words and WERs of $10\%$ and $30\%$, respectively. The scenario macro-average is $20\%$, while the pooled WER is $(1+30)/(10+100)\approx 28.18\%$.
+
+To give each session equal weight, compute the individual session WERs, average them within each scenario, and weight the scenario means by the share of sessions. Report the scenario scoring method as well as the aggregation weights. See [E11-03](#e11-03) and [E11-18](#e11-18).
+
+Three statistical rules govern the full evaluation:
 
 1. **Deterministic envelopes for missing scores on bounded scales**: When failed clips produce no score, only metrics with strict physical bounds $[a, b]$ (such as 1–5 Mean Opinion Score, MOS) admit a deterministic full-set mean envelope $\bar z_{\min} = [S + (N - m)a]/N$, $\bar z_{\max} = [S + (N - m)b]/N$ by substituting $a$ and $b$ for the $N - m$ missing items. For 8 scored items averaging $3.8$ ($S = 30.4$) out of 10 on $[1, 5]$, the envelope $[3.24, 4.04]$ overlaps a $3.6$ rival—an algebraic worst-case bound, not a confidence interval.
 2. **Bonferroni splitting for joint multi-scenario coverage**: To guarantee $J$ scenarios meet their bounds *simultaneously* at level $1-\alpha$, split one-sided tail budget to $\alpha_j = \alpha / J$ upfront using exact binomial bounds (see [E11-11](#e11-11)).
@@ -583,7 +589,7 @@ Fixing $\omega_1 = \omega_2 = 0.5$ in Eq. (11-10) restores B's true lead ($18\%$
 
 #### 11.5.6 Comparing Candidates Under Unknown Deployment Composition
 
-Equation (11-10) assumes exact post-launch scenario weights $\vec\omega = (\omega_1, \dots, \omega_J)^\top$. Before launch, teams often know only a plausible composition range $\mathcal{W}$ (e.g., quiet single-talker share $q \in [q_-, q_+] = [0.25, 0.75]$) or require acceptable error in *every* scenario. Rather than treating the midpoint as exact, distinguish **interval worst-composition risk** $R(x)$ from **full-simplex scenario minimax** $S(x)$:
+Equation (11-10) uses a fixed set of scenario weights $\vec\omega = (\omega_1, \dots, \omega_J)^\top$. When those weights describe deployment, specify whether the composition counts reference words, sessions, or another unit. Before launch, a team might know only a plausible range $\mathcal{W}$, such as a reference-word share of $q \in [q_-, q_+] = [0.25, 0.75]$ for quiet single-talker sessions. A team might also require acceptable error in every scenario. These goals lead to **worst-case risk over the composition range** $R(x)$ and **scenario minimax over the full simplex** $S(x)$, respectively.
 
 $$
 \begin{aligned}
@@ -1333,7 +1339,7 @@ Over an uncompensated asynchronous cross-ECU or Bluetooth link ($\varepsilon=50\
 
 - **Candidate 1 (Overhead console center 2-mic DSB)**: Sensors at $(-0.03,0.40)$ and $(0.03,0.40)\ \mathrm{m}$ sit at distances $[\sqrt{0.2624},\sqrt{0.3044}]\ \mathrm{m} \approx [0.512250,0.551725]\ \mathrm{m}$ from the driver. Relative amplitude squared $|a_1|^2 = 0.2624/0.3044 = 656/761$ yields $\|\vec a_{\mathrm{D}}\|_2^2 = 1 + 656/761 = 1417/761\approx 1.862024$, $\|\vec w\|_2^2=761/1417\approx 0.537050$, and $\mathrm{WNG}=+2.699852\ \mathrm{dB}$ relative to overhead Mic 0 (whose $0.51\ \mathrm{m}$ distance puts its signal $8.17\ \mathrm{dB}$ weaker than the headrest); driver output power $|h_0|^2 = 0.20^2/0.2624 = 25/164\approx 0.152439$ vs. passenger leakage $0.085220$ yields $\mathrm{LCR}_{1,2} =$ **$2.525559\ \mathrm{dB}$** ($\ll 25\ \mathrm{dB}$), **fail**.
 - **Candidate 2a (Driver headrest 2-mic DSB)**: Sensors at $(-0.35,-0.20)$ and $(-0.35,-0.24)\ \mathrm{m}$ ($4\ \mathrm{cm}$ spacing) sit at $[0.20,0.24]\ \mathrm{m}$ from the driver and $[\sqrt{0.53},0.74]\ \mathrm{m} \approx [0.728011,0.74]\ \mathrm{m}$ from the passenger. Amplitude ratio $0.20/0.24 = 5/6$ gives $\|\vec a_{\mathrm{D}}\|_2^2 = 1 + (5/6)^2 = 61/36$, $\|\vec w\|_2^2=36/61\approx 0.590164$, and $\mathrm{WNG}=10\log_{10}(61/36)\approx$ **$+2.290273\ \mathrm{dB}$**. Driver output power is $1.000000$ vs. passenger crosstalk $|y_{\mathrm{P,pri}}|\approx 0.285489$ (power $0.081504$), yielding $\mathrm{LCR}_{1,2}=$ **$10.888202\ \mathrm{dB}$** ($< 25\ \mathrm{dB}$), **fail**.
-- **Candidate 2b (Driver headrest 2-mic null-steering LCMV)**: Constraining $\mathbf C=[\vec a_{\mathrm{D}},\vec a_{\mathrm{P}}]$ places a null toward the passenger; even under a $5\%$ cabin scattering perturbation ($h_{\mathrm{P},1}\to 1.05\,h_{\mathrm{P},1}$), crosstalk power drops to $7.810873\times 10^{-4}$ for $\mathrm{LCR}_{1,2}=$ **$31.073004\ \mathrm{dB}$** ($\ge 25\ \mathrm{dB}$). Yet separating two same-side near-field sources across a $4\ \mathrm{cm}$ aperture explodes $\|\vec w\|_2^2\approx 8.416997$, plunging WNG to **$-9.251572\ \mathrm{dB}$** ($< -3.0\ \mathrm{dB}$), **fail**.
+- **Candidate 2b (Driver headrest 2-mic null-steering LCMV)**: Constraining $\mathbf C=[\vec a_{\mathrm{D}},\vec a_{\mathrm{P}}]$ places a null toward the passenger; even when cabin scattering increases the transfer coefficient from the passenger to the second driver-headrest microphone by $5\%$ ($h_{\mathrm{P},1}\to 1.05\,h_{\mathrm{P},1}$), crosstalk power drops to $7.810873\times 10^{-4}$ for $\mathrm{LCR}_{1,2}=$ **$31.073004\ \mathrm{dB}$** ($\ge 25\ \mathrm{dB}$). Yet separating two same-side near-field sources across a $4\ \mathrm{cm}$ aperture explodes $\|\vec w\|_2^2\approx 8.416997$, plunging WNG to **$-9.251572\ \mathrm{dB}$** ($< -3.0\ \mathrm{dB}$), **fail**.
 
 **Step 3: A²B cross-zone reference cancellation and double-talk protection.** After compensating fixed node delays, tap Passenger Headrest Mic 0 at $(+0.35,-0.20)\ \mathrm{m}$ over A²B as cross-zone reference $x_{\mathrm{ref}}$, where $|h_{\mathrm{P,ref}}|=1.0$ to the passenger and reverse driver leakage is $|h_{\mathrm{D,ref}}|=\sqrt{4/53}\approx 0.274721$. Form $y_1=y_{\mathrm{DSB},1}-g_{12}x_{\mathrm{ref}}$:
 
@@ -1390,7 +1396,7 @@ $$
 
 Substituting $20\log_{10}|\beta_{\mathrm{fb}}|=-18.0\ \mathrm{dB}$ and $\mathrm{GM}_{\min}=6.0\ \mathrm{dB}$ into Eq. (11-25) caps safe reinforcement gain at $G_{\mathrm{ICC,\max}}=18.0-6.0 =$ **$12.0\ \mathrm{dB}$** (linear scale $10^{12/20} \approx$ **$3.981072$**).
 
-Raising gain to $15.0\ \mathrm{dB}$ leaves only $3.0\ \mathrm{dB}$ margin; at $18.0\ \mathrm{dB}$ the open-loop bound hits $0\ \mathrm{dB}$, requiring full magnitude–phase and closed-loop pole checks.
+With a specified minimum margin of zero, the first line of Eq. (11-25) still requires the open-loop magnitude to remain strictly below $0\ \mathrm{dB}$, so the reinforcement gain must be below $18.0\ \mathrm{dB}$. Under the original $6.0\ \mathrm{dB}$ requirement, raising gain to $15.0\ \mathrm{dB}$ leaves only $3.0\ \mathrm{dB}$ margin; at $18.0\ \mathrm{dB}$ the open-loop bound hits $0\ \mathrm{dB}$, requiring full magnitude–phase and closed-loop pole checks.
 
 **Step 3: Constructed product-budget comparison.** This exercise sets illustrative teaching limits (not Microsoft Teams v5 certification clauses): `3QUEST` `S/N/G` each $\ge 3.8$ and nominal/max-volume $\mathrm{TCL}_w \ge 55/46\ \mathrm{dB}$ (checked via lower-bound mirror $\mathcal{V}_{\ge}$ of Eq. (11-3)), plus uplink DSP latency $\le 40\ \mathrm{ms}$ (checked via $\mathcal{V}_{\le}$). Given `S/N/G` $= 4.1/4.3/4.0$, nominal $\mathrm{TCL}_w = 58\ \mathrm{dB}$, max-volume $\mathrm{TCL}_w \in [44.5, 47.0]\ \mathrm{dB}$, and DSP $\in [28, 32]\ \mathrm{ms}$, the other five checks pass while the maximum-volume $\mathrm{TCL}_w$ interval straddles $46\ \mathrm{dB}$; the verdict is **undetermined** (insufficient evidence), and no sign-off is granted.
 

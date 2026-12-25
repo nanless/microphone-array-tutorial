@@ -1,25 +1,22 @@
 <!DOCTYPE html><html lang="zh-CN"><head>
-<link rel="canonical" href="14_spatial-wearable-arrays.html"><meta charset="utf-8">
+<link rel="canonical" href="https://nanless.github.io/microphone-array-tutorial/site/14_spatial-wearable-arrays.html"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 14 章 · 空间声场与可穿戴阵列 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -32,6 +29,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -74,7 +74,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -94,7 +94,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -224,6 +224,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -241,6 +242,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -310,8 +313,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 14 章 · 空间声场与可穿戴阵列</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/14_spatial-wearable-arrays.html" data-lang-peer="../site_en/14_spatial-wearable-arrays.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 第 14 章 · 空间声场与可穿戴阵列</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/14_spatial-wearable-arrays.html" data-lang-peer="../site_en/14_spatial-wearable-arrays.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="00a_quickstart.html">入门前哨 · 15 分钟动手上手</a></div>
 <div class="chap"><a href="00_math-foundations.html">第 0 章 · 全书数学基础与信号分析预备</a></div>
@@ -470,7 +473,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>第一个转变是<strong>输出不再是一路抹平方向的单声道信号，而是携带完整三维方向感与环境包围感的声场或双耳声压</strong>。无论是用紧凑的四胶囊四面体麦克风采集三维一阶全景声（First-Order Ambisonics，FOA），还是用智能眼镜框上的微型麦克风合成佩戴者双耳鼓膜处的声学传递响应，系统都需要在保留精确双耳时间差（Interaural Time Difference，ITD）、双耳声级差（Interaural Level Difference，ILD）和环境扩散感的同时完成空间滤波。佩戴者转动头部时，渲染出的虚拟声像还需反方向平滑旋转，让声源稳稳锚定在真实物理世界中。</p>
 <p>第二个转变是<strong>可穿戴设备的物理约束与声学干扰形态截然不同</strong>。TWS 耳机单侧外壳长度通常不足 $2\ \mathrm{cm}$，麦克风间距远小于中低频声波波长；人体头部与耳廓的强散射使自由场平面波导向矢量不再适用；户外行走或骑行时的局部湍流风噪在毫米尺度剧烈起伏，极易淹没外露气导麦克风。</p>
 <p>同时，开启主动通透模式（Hear-Through）时，哪怕数字处理链路只有 $2\ \mathrm{ms}$ 的端到端延迟，电声重放信号与耳道缝隙被动漏入的直达声叠加后，也会在语音频带内切出周期性梳状陷波。为突破单一气导麦克风的物理局限，现代耳戴式设备普遍在封闭耳道内增设内向反馈麦克风或骨导拾音传感器，通过跨模态统计融合提取佩戴者本人的清晰语音。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:56em">
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（应用形态 / 典型传感器配置）" aria-description="可横向滚动"><table class="tutorial-budget-table" style="--tutorial-table-width:56em">
 <thead>
 <tr>
 <th scope="col" class="tutorial-short-column" style="--tutorial-column-width:10em">应用形态</th>
@@ -509,7 +512,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>上表概括了四类典型系统的硬件边界与任务差异。尽管产品形态各异，它们底层共享同一套声压—质点振速波动关系、受限孔径空间匹配优化与多传感器二阶统计融合准则。本章将沿着“三维声场球谐表示 $\to$ 声强参数化分析 $\to$ 可穿戴双耳匹配与相干度保持 $\to$ 抗风噪跨模态自语音融合与主动通透梳状滤波”的脉络逐层展开。</p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-967e6129cb">本章的核心术语与先修路线</h3>
 <p>本章集中出现的核心术语与缩写汇总如下表，阅读推导时可随时回查：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（缩写 / 中文名与英文全称）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">缩写</th>
@@ -565,7 +568,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-2">14.2 一阶 Ambisonics（FOA）与正四面体阵列编码</h2>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c0691523c7">球面角、一阶实球谐基与 SN3D / ACN 通道约定</h3>
 <p>进入三维空间声场采集前，先对照三种常见的三维坐标系，理清听者局部坐标与前文平面阵列正横（broadside）零点的换算关系（直观三维几何图示见<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1 图 88</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（坐标系约定 / 坐标轴指向（右手系））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">坐标系约定</th>
@@ -596,7 +599,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <p>上表中，“物理正前对齐正前”的听者局部方位角 $\theta$ 折叠在 $(-180^\circ, 180^\circ]$ 内。由此写出从阵列中心<strong>指向远场声源</strong>的单位波达方向向量 $\vec n_{\mathrm{src}}$：</p>
-<p>$$\vec n_{\mathrm{src}}(\theta,\phi)
+<p id="eq-14-1" class="equation-anchor">$$\vec n_{\mathrm{src}}(\theta,\phi)
 =\begin{bmatrix}n_x\\n_y\\n_z\end{bmatrix}
 =\begin{bmatrix}
 \cos\phi\cos\theta\\
@@ -617,7 +620,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li>再除以 $\sqrt{4\pi}$ 得到 $Y_{1,m}^{\mathrm{ortho}}$，方向峰值为 $\sqrt{3/(4\pi)}$，球面积分归一为 $1$。</li>
 </ul>
 <p>对零阶 $l = 0$，则有 $Y_{0,0}^{\mathrm{N3D}} = Y_{0,0}^{\mathrm{SN3D}} = 1$，而 $Y_{0,0}^{\mathrm{ortho}} = 1/\sqrt{4\pi}$。若一列原点处复声压相量为 $p \in \mathbb{C}$ 的平面波从方向 $\vec n_{\mathrm{src}}(\theta,\phi)$ 入射，其理想一阶 B-format 四通道信号按直观笛卡尔序 $\vec b_{\mathrm{WXYZ}}$ 与标准 ACN 序 $\vec b_{\mathrm{ACN}}$ 分别写为：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-2" class="equation-anchor">$$\begin{aligned}
 \vec b_{\mathrm{WXYZ}}
 &=\begin{bmatrix}W & X & Y & Z\end{bmatrix}^\top\\
 &=p\begin{bmatrix}1 & n_x & n_y & n_z\end{bmatrix}^\top,\\
@@ -668,7 +671,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f33e6fa63b">正四面体 A-format 到 B-format 的精确转换矩阵</h3>
 <p>物理上无法把四个偶极传感器毫无体积地塞进同一个几何点，工程上最经典的紧凑三维采集结构是<strong>正四面体麦克风阵（Tetrahedral Array）</strong>。在单位立方体的八个顶点中交替选取四个不相邻顶点，即可构成内接于球面的正四面体。</p>
 <p>按行业习惯将四支胶囊的朝向单位向量依次排为前左上 FLU、前右下 FRD、后左下 BLD、后右上 BRU（统称 <strong>A-format</strong> 原始四通道），拼成方向矩阵 $\mathbf U \in \mathbb{R}^{4 \times 3}$：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-3" class="equation-anchor">$$\begin{aligned}
 \mathbf U
 &=\bigl[\vec u_1,\vec u_2,\vec u_3,\vec u_4\bigr]^\top\\
 &=\frac{1}{\sqrt{3}}\begin{bmatrix}
@@ -680,7 +683,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 \end{aligned}\tag{14-3}$$</p>
 <p>算两步内积就能看清正四面体的对称性：第一，$\mathbf U$ 每列都有两个 $+1$ 和两个 $-1$，故四支胶囊方向之和严格为零向量 $\vec 1_4^\top \mathbf U = \vec 0^\top$；第二，任意两列逐元素相乘后仍是两个 $+1$ 加两个 $-1$，彼此严格正交，而每列自身平方和为 $4/3$，即满足各向同性恒等式 $\mathbf U^\top \mathbf U = \frac{4}{3}\mathbf I_3$。</p>
 <p>先考察低频共点近似下的指向性胶囊模型。设第 $q$ 支胶囊（$q = 1, 2, 3, 4$）为一阶心形族传感器，混合系数为 $\alpha \in (0, 1)$（标准心形取 $\alpha = 1/2$）。对来自 $\vec n_{\mathrm{src}}$、中心声压为 $p$ 的平面波，其响应等于全向项 $(1 - \alpha)p$ 与方向项 $\alpha(\vec u_q^\top\vec n_{\mathrm{src}})p$ 之和，写成向量 $\vec a = [a_1, a_2, a_3, a_4]^\top$ 为：</p>
-<p>$$\vec a
+<p id="eq-14-4" class="equation-anchor">$$\vec a
 =(1-\alpha)p\vec 1_4+\alpha p\mathbf U\vec n_{\mathrm{src}}.
 \tag{14-4}$$</p>
 <p>怎样从四路 A-format 观测 $\vec a$ 中反解出式(14-2)的 $W = p$ 和 $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$？利用刚验证的两条正交性质分两步消元：</p>
@@ -689,7 +692,7 @@ Y_{1,-1}^{\mathrm{ortho}}
 <li><strong>提取三轴偶极 $[X, Y, Z]^\top$</strong>：用 $\mathbf U^\top$ 左乘 $\vec a$，因 $\mathbf U^\top \vec 1_4 = \vec 0$，全向项抵消，剩下 $\mathbf U^\top\vec a = \alpha p(\mathbf U^\top\mathbf U)\vec n_{\mathrm{src}} = \frac{4\alpha}{3}p\vec n_{\mathrm{src}}$。两边同乘 $\frac{3}{4\alpha}$，得到 $[X, Y, Z]^\top = p\vec n_{\mathrm{src}} = \frac{3}{4\alpha}\mathbf U^\top\vec a$。</li>
 </ol>
 <p>把标量因子 $\frac{3}{4\alpha}$ 乘进 $\mathbf U^\top$，系数化简为 $\frac{3}{4\alpha}\cdot\frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{4\alpha}$。由此得到共点四面体从 A-format 到 SN3D B-format（<code>WXYZ</code> 序）的 $4 \times 4$ 实编码矩阵 $\mathbf E_{\mathrm{A}\to\mathrm{B}}$：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-5" class="equation-anchor">$$\begin{aligned}
 \vec b_{\mathrm{WXYZ}}
 &=\mathbf E_{\mathrm{A}\to\mathrm{B}}\vec a,\\
 \mathbf E_{\mathrm{A}\to\mathrm{B}}
@@ -704,13 +707,13 @@ g_1 & -g_1 & -g_1 & g_1
 <p>做一次退化极限自检就能看清这一模型的物理边界：当 $\alpha \to 0$（四支全向麦重合在同一点）时，$g_1 \to \infty$，系统失去空间梯度可观测性；当 $\alpha \to 1$（四支纯 8 字形偶极麦）时，$g_W \to \infty$，四个偶极子相加恒为零，无法恢复全向声压 $W$。</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-f867844be2">开球与刚性球径向模态权重及 $\kappa R = \pi$ 禁频零陷</h3>
 <p>真实四面体阵列的四支胶囊分布在半径 $R > 0$ 的球面上而非几何同一点。若在半径为 $R$ 的假想透声球面（<strong>开球阵列</strong>，Open Sphere）上布置全向声压麦克风，来自 $\vec n_{\mathrm{src}}$ 的单位平面波 $p(R,\Omega) = e^{+\mathrm{j}\kappa R\,\vec n_{\mathrm{src}}^\top\vec u(\Omega)}$ 可按雅可比—安格尔级数展开为 $\sum_{l=0}^{\infty}(2l+1)\mathrm{j}^l j_l(\kappa R)P_l(\vec n_{\mathrm{src}}^\top\vec u)$。</p>
-<p>配合峰值归一为 $1$ 的 SN3D 实球谐基，定义连续球面上的<strong>球面均值投影</strong>算子：</p>
+<p>取零阶和一阶 SN3D 实球谐基（这四个基函数的方向峰值为 $1$），定义连续球面上的<strong>球面均值投影</strong>算子：</p>
 <p>$$\tilde{B}_{l,m}(\kappa R)
 =\frac{1}{4\pi}\int_{S^2}p(R,\Omega)\,
 Y_{l,m}^{\mathrm{SN3D}}(\Omega)\,\mathrm{d}\Omega.$$</p>
 <p>初看展开式的一阶项 $3\mathrm{j}\,j_1(\kappa R)(\vec n_{\mathrm{src}}^\top\vec u)$ 带有阶次因子 $2l + 1 = 3$，为什么最终径向模态权重里这个因子 $3$ 消失了？原因在于连续球面方向余弦的各向同性二阶矩积分满足 $\frac{1}{4\pi}\int_{S^2}(\vec n_{\mathrm{src}}^\top\vec u)\vec u\,\mathrm{d}\Omega = \frac{1}{3}\vec n_{\mathrm{src}}$。</p>
-<p>投影产生的因子 $1/3$ 与展开式中的 $2l + 1 = 3$ 恰好相乘抵消，使连续球面投影满足 $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$。由此写出球面均值归一化的开球径向模态权重；它与<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2 式(18-20)</a>及<a href="05_beamforming.html#sec-5-8">第 5 章 §5.8 式(5-24)</a>仅差常数 $4\pi$，零点位置 $\kappa R = \pi$ 相同：</p>
-<p>$$\begin{aligned}
+<p>投影产生的因子 $1/3$ 与展开式中的 $2l + 1 = 3$ 恰好相乘抵消，使连续球面投影满足 $\tilde{B}_{l,m}(\kappa R) = b_l^{\mathrm{open}}(\kappa R)\,Y_{l,m}^{\mathrm{SN3D}}(\Omega_{\mathrm{src}})$。下列开球径向模态权重采用球面均值归一化，等于<a href="05_beamforming.html#sec-5-8">第 5 章 §5.8 式(5-24)</a>中的开球权重除以 $4\pi$。$\kappa R=\pi$ 是零阶 $b_0^{\mathrm{open}}$ 的第一个正频率零点，此时一阶 $b_1^{\mathrm{open}}(\pi)=\mathrm{j}/\pi$：</p>
+<p id="eq-14-6" class="equation-anchor">$$\begin{aligned}
 b_0^{\mathrm{open}}(\kappa R)
 &=j_0(\kappa R)
 =\frac{\sin(\kappa R)}{\kappa R},\\
@@ -729,13 +732,13 @@ X&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}+1-1-e^{-\mathrm{j}\psi_0}\bigr
 Z&=\frac{1}{4\sqrt{3}}\bigl(e^{+\mathrm{j}\psi_0}-1-1+e^{-\mathrm{j}\psi_0}\bigr)
 =\frac{1}{2\sqrt{3}}\!\left[\cos\!\left(\kappa R\sqrt{\tfrac{2}{3}}\right)-1\right],\\
 \frac{|Z|}{|X|}&=\frac{1-\cos\psi_0}{|\sin\psi_0|}
-=\tan\!\left(\frac{\psi_0}{2}\right)
-=\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right).
+=\left|\tan\!\left(\frac{\psi_0}{2}\right)\right|
+=\left|\tan\!\left(\frac{\kappa R}{\sqrt{6}}\right)\right|,\qquad \sin\psi_0 \ne 0.
 \end{aligned}$$</p>
-<p>可见本应为零的垂直通道 $Z$，在 $\kappa R = 0.5$ 时已出现 $|Z|/|X| \approx 20.70\%$ 的虚假泄漏，到 $\kappa R = 1.0$ 时升至 $43.26\%$。实际商用四面体麦克风常采用心形（而非全向）胶囊，其径向响应结合了单极与径向梯度项，改变了式(14-6)的模态权重，也缓解了开球在 $\kappa R = \pi$ 处的全向零陷。</p>
-<p>式(14-6)揭示了球面阵列的两道核心物理边界：高频开球禁频零陷（$\kappa R = \pi$）以及低频模态衰减引发的白噪声放大（径向曲线对比见<a href="18_appendix-advanced-math.html#sec-18-6-3">附录 C §18.6.3 图 89</a>）。下面逐一拆透刚性球散射消零与 Tikhonov 径向均衡两项机制。</p>
-<p>先看刚性球如何根除开球零陷。当声波半波长等于开球半径、即 $\kappa R = \pi$（$f_{\mathrm{null}} = \frac{c}{2R}$）时，$\sin(\pi) = 0$ 使 $b_0^{\mathrm{open}}(\pi) = 0$，球面声压积分正负抵消。由<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2 式(18-20)</a>，球坐标亥姆霍兹方程的径向解由原点有限的球贝塞尔函数 $j_l(\kappa r)$ 与向外辐射的第二类球汉克尔函数 $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ 组成。</p>
-<p>悬空开球对声波完全透明，入射波穿过球体内部形成驻波零陷；而将麦克风齐平嵌装在<strong>刚性实心球体（Rigid Sphere）</strong>表面后，硬壁面迫使空气质点无法穿透球面，从而激发出一列与入射驻波相位正交的向外散射波。正交两波的零点永远错开，合声压在任意正频率下都不再归零。</p>
+<p>当 $X=0$ 时，泄漏比无定义，应分别报告两路幅值。理想的垂直通道 $Z$ 应为零。实际四点投影在 $\kappa R = 0.5$ 时已出现 $|Z|/|X| \approx 20.70\%$ 的虚假泄漏，到 $\kappa R = 1.0$ 时升至 $43.26\%$。实际商用四面体麦克风常采用心形（而非全向）胶囊，其径向响应结合了单极与径向梯度项，改变了式(14-6)的模态权重，也缓解了开球在 $\kappa R = \pi$ 处的全向零陷。</p>
+<p>式(14-6)揭示了球面阵列的两道核心物理边界：开球零阶的第一个正频率零陷（$\kappa R = \pi$）以及低频模态衰减引发的白噪声放大（径向曲线对比见<a href="18_appendix-advanced-math.html#sec-18-6-3">附录 C §18.6.3 图 89</a>）。下面逐一拆透刚性球散射消零与 Tikhonov 径向均衡两项机制。</p>
+<p>先看刚性球如何根除开球零陷。当声波半波长等于开球半径、即 $\kappa R = \pi$（$f_{\mathrm{null}} = \frac{c}{2R}$）时，$\sin(\pi) = 0$ 使 $b_0^{\mathrm{open}}(\pi) = 0$，球面声压积分正负抵消。结合<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2 式(18-19)</a>，球坐标亥姆霍兹方程的径向解由原点有限的球贝塞尔函数 $j_l(\kappa r)$ 与向外辐射的第二类球汉克尔函数 $h_l^{(2)}(\kappa r) = j_l(\kappa r) - \mathrm{j}y_l(\kappa r)$ 组成。</p>
+<p>开球不改变入射波。单位平面波在球面各处的声压幅值都是 $1$，只是相位随位置变化。$\kappa R=\pi$ 时，球面平均后的零阶系数恰好抵消。刚性球要求表面法向振速为零，因此出现向外散射场。下面分别计算各阶径向系数，检查这些系数是否有零点。</p>
 <p>具体来看，在球外区域 $r \ge R$，将单位平面波的第 $(l, m)$ 阶总声压写成入射波与未知散射系数 $c_l$ 的叠加（先采用与<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2</a>、<a href="05_beamforming.html#sec-5-8">第 5 章 §5.8</a> 相同的标准正交 $4\pi$ 口径）：</p>
 <p>$$p_{lm}(r)
 = 4\pi\mathrm{j}^l\bigl[j_l(\kappa r)
@@ -774,10 +777,10 @@ b_l^{\mathrm{rigid}}(\kappa R)
 =\mathrm{j}\frac{x}{2}
 =\frac{3}{2}\!\left(\mathrm{j}\frac{x}{3}\right)
 \approx \frac{3}{2}\,b_1^{\mathrm{open}}(x).$$</p>
-<p>实心球衍射将一阶有效孔径拓宽为开球的 $3/2$ 倍，带来 $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ 的低频灵敏度增益（<a href="03_array-geometry.html#e03-17">第 3 章 E03-17</a> 从时差角度验证了同一因子）。<strong>失效边界</strong>：刚性球只能根除内部驻波零陷，无法消除高于 $\kappa R > N$ 的空间混叠，也无法改变低频 $(\kappa R)^l$ 的自然滚降。</p>
-<p>再看高阶全景声（HOA）与 Tikhonov 径向均衡的权衡。四胶囊 FOA 阵列至多提供 $4 = (1+1)^2$ 个通道，超过 $\kappa R > 1$（经验上限 $f_{\mathrm{alias}} \approx \frac{c}{2\pi R}$）后高阶球谐波会混叠污染一阶通道（见 <a href="#e14-02">E14-02</a>）。</p>
-<p>为收窄空间主瓣，工程上采用 $N$ 阶<strong>高阶全景声（Higher-Order Ambisonics，HOA）</strong>配合 $Q \ge (N+1)^2$ 支球面胶囊，将无混叠上限线性扩至 $f_{\mathrm{alias}} \approx \frac{Nc}{2\pi R}$。但低频第 $l$ 阶模长按 $(\kappa R)^l$ 衰减，无正则逆滤波 $1/b_l(\kappa R)$ 会按 $+6l\ \mathrm{dB/oct}$ 放大底噪（见<a href="00_math-foundations.html#sec-0-3-3">第 0 章 §0.3.3</a> 与<a href="05_beamforming.html#sec-5-8">第 5 章 §5.8</a>）。</p>
-<p>正则化径向均衡器相当于一扇随频率自动开合的“阶次闸门”——在某阶信号强于底噪门限的频段（$|b_l| \gg \lambda_{\mathrm{reg}}$），它准确求逆拉平频响；一旦频率降到该阶极弱的低频段（$|b_l| \ll \lambda_{\mathrm{reg}}$），它主动把增益折返归零，宁可回退到低阶空间分辨率，也不盲目放大麦克风热噪声。</p>
+<p>刚性球散射将一阶有效孔径拓宽为开球的 $3/2$ 倍，在低频增加约 $20\log_{10}(3/2) \approx +3.52\ \mathrm{dB}$ 灵敏度（<a href="03_array-geometry.html#e03-17">第 3 章 E03-17</a> 从时差角度验证了同一因子）。刚性边界消除了各阶径向系数的精确零点。离散采样仍会引起模态混叠，低频 $(\kappa R)^l$ 的滚降也依然存在。</p>
+<p>四胶囊一阶全景声阵列提供 $4=(1+1)^2$ 路通道。$\kappa R\approx 1$，即 $f_{\mathrm{alias}}\approx c/(2\pi R)$，可以用来估计高阶模态混叠开始显著的频率尺度。上面的四面体算例在更低的频率已经出现泄漏。<a href="#e14-02">E14-02</a> 用实际半径核算这一尺度。</p>
+<p>要编码 $N$ 阶高阶全景声（HOA），至少需要 $(N+1)^2$ 支球面胶囊，阵元位置也须能区分所保留的模态。可用 $f_{\mathrm{alias}}\approx Nc/(2\pi R)$ 初估，再按实际阵列的采样布局和可接受误差核对高阶泄漏（<a href="https://doi.org/10.1109/TSP.2006.888896">Rafaely 等，2007</a>）。在低频，第 $l$ 阶模长按 $(\kappa R)^l$ 衰减，无正则逆滤波 $1/b_l(\kappa R)$ 会以每降低一个倍频程约 $6l\ \mathrm{dB}$ 的幅度放大底噪（<a href="05_beamforming.html#sec-5-8">第 5 章 §5.8</a>）。</p>
+<p>正则化径向均衡器用设计参数 $\lambda_{\mathrm{reg}}$ 控制反演强度。模态响应 $|b_l|$ 远大于 $\lambda_{\mathrm{reg}}$ 时，滤波器近似求逆。$|b_l|$ 远小于 $\lambda_{\mathrm{reg}}$ 时，保留的模态响应逐渐降至零。若只给定 $\lambda_{\mathrm{reg}}$，还需测量实际的模态信号和噪声功率才能判断信噪比。</p>
 <p>为求其闭式解，最小化单模态恢复误差与噪声放大代价 $|d_l b_l - 1|^2 + \lambda_{\mathrm{reg}}^2 |d_l|^2$，对复权重共轭 $d_l^*$ 求 Wirtinger 偏导令零（<a href="00_math-foundations.html#sec-0-4-1">第 0 章 §0.4.1</a>）：</p>
 <p>$$\bigl(|b_l(\kappa R)|^2 + \lambda_{\mathrm{reg}}^2\bigr)d_l(\kappa R)
 - b_l^*(\kappa R) = 0.$$</p>
@@ -792,14 +795,14 @@ h_l^{\mathrm{reg}}(\kappa R)
 {|b_l(\kappa R)|^2 + \lambda_{\mathrm{reg}}^2}.
 \end{aligned}$$</p>
 <p>由均值不等式 $|b_l|^2 + \lambda_{\mathrm{reg}}^2 \ge 2\lambda_{\mathrm{reg}}|b_l|$ 可得严格增益封顶 $|d_l(\kappa R)| \le \frac{1}{2\lambda_{\mathrm{reg}}}$，恰在 $|b_l| = \lambda_{\mathrm{reg}}$ 处取峰。</p>
-<p>检视高低频极限：当高频 $|b_l| \gg \lambda_{\mathrm{reg}}$ 时，$h_l^{\mathrm{reg}} \to 1$，恢复全阶空间分辨力；当极低频 $|b_l| \ll \lambda_{\mathrm{reg}}$ 时，$|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2 \to 0$，高阶通道自动平滑退出。</p>
+<p>当 $|b_l| \gg \lambda_{\mathrm{reg}}$ 时，$h_l^{\mathrm{reg}}$ 接近 $1$，该阶模态基本保留。当 $|b_l| \ll \lambda_{\mathrm{reg}}$ 时，$|d_l| \approx |b_l|/\lambda_{\mathrm{reg}}^2$，高阶模态可在低频平滑衰减。$|b_l|=\lambda_{\mathrm{reg}}$ 时，保留的幅度响应恰为 $1/2$。</p>
 <p>以商用 $32$ 胶囊刚性球尺度（$R = 4.2\ \mathrm{cm}, c = 343\ \mathrm{m/s}$）为例，设 $\lambda_{\mathrm{reg}} = 0.05$（单模态最大增益封顶 $1/(2\times 0.05) = 10$ 倍，即 $+20.0\ \mathrm{dB}$）。在 $\kappa R = 0.5$（$f \approx 650\ \mathrm{Hz}$）处，对比 $N = 1, 2, 4$ 阶三维平面波分解（PWD）波束的空间分辨率与低频白噪声增益（$\mathrm{WNG}/Q$）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（阶数 （通道数） / 最高 3D DI / 主瓣宽（））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">阶数 $N$（通道数）</th>
 <th scope="col">最高 3D DI / 主瓣宽（$-3\ \mathrm{dB}$）</th>
-<th scope="col">无混叠上限 $f_{\mathrm{alias}}$</th>
+<th scope="col">混叠参考频率 $f_{\mathrm{alias}}$</th>
 <th scope="col">低频逆增益斜率</th>
 <th scope="col">$\kappa R=0.5$ 无正则 / 正则 $\mathrm{WNG}/Q$</th>
 </tr>
@@ -828,13 +831,13 @@ h_l^{\mathrm{reg}}(\kappa R)
 </tr>
 </tbody>
 </table></div>
-<p>上表直观看清了高阶全景声的核心权衡：将阶数从 $N = 1$ 提至 $N = 4$，主瓣从 $104.9^\circ$ 锐化至 $37.7^\circ$、无混叠上限抬高四倍，但 $650\ \mathrm{Hz}$ 处无正则 $\mathrm{WNG}/Q$ 暴跌逾 $55\ \mathrm{dB}$（跌至 $-60.17\ \mathrm{dB}$）。</p>
+<p>上表直观看清了高阶全景声的核心权衡：将阶数从 $N = 1$ 提至 $N = 4$，主瓣从 $104.9^\circ$ 锐化至 $37.7^\circ$、混叠参考频率变为四倍，但 $650\ \mathrm{Hz}$ 处无正则 $\mathrm{WNG}/Q$ 暴跌逾 $55\ \mathrm{dB}$（跌至 $-60.17\ \mathrm{dB}$）。</p>
 <p>施加 $\lambda_{\mathrm{reg}} = 0.05$ 后，四阶阵在低频自动回退至一/二阶水平，将 $\mathrm{WNG}/Q$ 稳守在 $-12.03\ \mathrm{dB}$（$Q = 32$ 时净 WNG 约 $+3.0\ \mathrm{dB}$）。<strong>失效边界</strong>：若 $\lambda_{\mathrm{reg}}$ 设得过大，虽可抬高 WNG，却会提前压塌中高频高阶模态响应 $h_l^{\mathrm{reg}}$，浪费多胶囊分辨力（见 <a href="#e14-16">E14-16</a>）。</p>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-3" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-3">14.3 三维声场旋转与头部追踪坐标变换</h2>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-8ad9662e1b">欧拉角串联旋转矩阵与零阶全向不变性</h3>
 <p>FOA 之所以成为全景声制作与虚拟现实渲染的工业基石，核心优势在于：<strong>要在三维空间任意旋转整个声场，无需知道房间里有多少个声源，也不必先做声源分离，只需对四通道 B-format 向量做一次 $4 \times 4$ 实正交矩阵乘法。</strong> 原因就在式(14-2)的几何结构里：$W = p$ 是标量，在绕原点的任意旋转下保持不变；而 $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ 与三维笛卡尔位置向量具有完全相同的正交旋转变换律。</p>
 <p>采用右手系内旋 $Z$-$Y$-$X$ 欧拉角约定（$\mathrm{SO}(3)$ 旋转群与四元数插值详见<a href="18_appendix-advanced-math.html#sec-18-1">附录 C §18.1</a>）。为避免与 §14.2 胶囊指向性系数 $\alpha$ 及 §14.7 参考混合比例 $\beta$ 混淆，本节将偏航角（Yaw，绕 $+z$ 轴）、俯仰角（Pitch，绕 $+y$ 轴）与翻滚角（Roll，绕 $+x$ 轴）记作 $(\phi_z, \phi_y, \phi_x)$。三个基本轴旋转矩阵为：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-7" class="equation-anchor">$$\begin{aligned}
 \mathbf R_z(\phi_z)&=\begin{bmatrix}
 \cos\phi_z & -\sin\phi_z & 0\\
 \sin\phi_z & \cos\phi_z & 0\\
@@ -852,7 +855,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 \end{bmatrix}.
 \end{aligned}\tag{14-7}$$</p>
 <p>将三个旋转阵依次相乘得到复合旋转矩阵 $\mathbf R_{\mathrm{scene}} = \mathbf R_z(\phi_z)\mathbf R_y(\phi_y)\mathbf R_x(\phi_x) \in \mathrm{SO}(3)$，其满足 $\mathbf R_{\mathrm{scene}}^\top = \mathbf R_{\mathrm{scene}}^{-1}$ 与 $\det\mathbf R_{\mathrm{scene}} = +1$。在左上角补上标量 $1$ 保持零阶 $W$ 不变，即构成作用于 $\vec b_{\mathrm{WXYZ}}$ 的 $4 \times 4$ 主动旋转阵：</p>
-<p>$$\vec b'_{\mathrm{WXYZ}}
+<p id="eq-14-8" class="equation-anchor">$$\vec b'_{\mathrm{WXYZ}}
 =\begin{bmatrix}
 1 & \vec 0^\top\\
 \vec 0 & \mathbf R_{\mathrm{scene}}(\phi_z,\phi_y,\phi_x)
@@ -865,7 +868,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-5126203411">声场主动旋转与佩戴者头部追踪逆旋转</h3>
 <p>在 XR 头显与空间音频耳机中，最容易写反的符号是<strong>“把虚拟声源主动转过去”与“佩戴者自己扭了头”之间的转置逆关系</strong>。用一个极简例子就能算清：假设世界坐标系正前方 $+x$ 处（$\vec n_{\mathrm{world}} = [1, 0, 0]^\top$）站着一位静止不动的演讲者，其世界系 FOA 向量为 $[1, 1, 0, 0]^\top$。</p>
 <p>现在佩戴者把头向左偏航转过 $\phi_z = +90^\circ$，鼻尖从世界 $+x$ 转向世界 $+y$，右耳朝向世界 $+x$。站在佩戴者的头部局部坐标系看，原本在世界 $+x$ 处的演讲者此刻位于佩戴者<strong>正右方</strong>，即头部坐标系的 $-y_{\mathrm{head}}$ 方向（$\vec n_{\mathrm{head}} = [0, -1, 0]^\top$）。因此当头部姿态相对世界系旋转了 $\mathbf R_{\mathrm{head}} = \mathbf R_{\mathrm{scene}}$ 时，将世界固定声场映射到头部坐标系的矩阵必须是其<strong>逆矩阵（正交转置）</strong> $\mathbf R_{\mathrm{head}}^\top$：</p>
-<p>$$\vec b_{\mathrm{head}}
+<p id="eq-14-9" class="equation-anchor">$$\vec b_{\mathrm{head}}
 =\begin{bmatrix}
 1 & \vec 0^\top\\
 \vec 0 & \mathbf R_{\mathrm{scene}}^\top(\phi_z,\phi_y,\phi_x)
@@ -879,7 +882,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 <p>本节记号统一约定：$\vec u$ 专指声学质点振速相量（单位 $\mathrm{m/s}$），而声源、胶囊与扬声器的无量纲单位方向向量分别记作 $\vec n_{\mathrm{src}}, \vec u_q, \vec u_\ell$。在线性无黏流体中，牛顿第二定律给出时域欧拉动量方程 $\rho_0 \partial_t \vec u = -\nabla p$（$\rho_0$ 为媒质静态密度）。在逆变换时间因子 $e^{+\mathrm{j}\omega t}$ 下，对时间求导对应乘以 $+\mathrm{j}\omega$，于是频域动量方程为 $+\mathrm{j}\omega\rho_0\vec u = -\nabla p$。</p>
 <p>考察一列从声源方向 $\vec n_{\mathrm{src}}$ 入射的平面波，其波前沿 $\vec d_{\mathrm{prop}} = -\vec n_{\mathrm{src}}$ 传播。按照<a href="03_array-geometry.html#sec-3-1">第 3 章 §3.1 导向矢量相位约定</a>，靠近声源处相位超前，空间相位为 $\varphi = \kappa\vec n_{\mathrm{src}}^\top\vec r$，声压分布为 $p(\vec r) = p_0 e^{\mathrm{j}\varphi}$。</p>
 <p>对其求空间梯度得 $\nabla p = +\mathrm{j}\kappa \vec n_{\mathrm{src}} p$，代入频域动量方程得 $+\mathrm{j}\omega\rho_0\vec u = -\mathrm{j}\kappa\vec n_{\mathrm{src}} p$。两边同除以 $\mathrm{j}\omega\rho_0$ 并代入 $\kappa / \omega = 1/c$，得到质点振速与 FOA 偶极分量的对应关系：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-10" class="equation-anchor">$$\begin{aligned}
 \vec u
 &=-\frac{p}{\rho_0 c}\vec n_{\mathrm{src}}
 =+\frac{p}{\rho_0 c}\vec d_{\mathrm{prop}}\\
@@ -887,7 +890,7 @@ h_l^{\mathrm{reg}}(\kappa R)
 \end{aligned}\tag{14-10}$$</p>
 <p>式(14-10)厘清了声学文献中最容易混淆的两组正负号：物理质点振速 $\vec u$ 与声压同相时指向<strong>声能流传播方向</strong> $\vec d_{\mathrm{prop}}$，而 FOA 的 $[X, Y, Z]^\top = p\vec n_{\mathrm{src}}$ 指向<strong>声源所在方向</strong> $\vec n_{\mathrm{src}} = -\vec d_{\mathrm{prop}}$。</p>
 <p>定义复声强 $\vec I_c = \frac{1}{2}p^*\vec u = \vec I_a + \mathrm{j}\vec I_r$，其实部为<strong>时间平均有功声强（Active Intensity）</strong> $\vec I_a$，虚部为来回吞吐而不做净传输的<strong>无功声强（Reactive Intensity）</strong> $\vec I_r$；再将势能密度与动能密度相加，写出<strong>时间平均总声能密度</strong> $E$：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-11" class="equation-anchor">$$\begin{aligned}
 \vec I_a&=\frac{1}{2}\operatorname{Re}\{p^*\vec u\},\\
 \vec I_r&=\frac{1}{2}\operatorname{Im}\{p^*\vec u\},\\
 E&=\frac{|p|^2}{4\rho_0 c^2}+\frac{\rho_0\|\vec u\|_2^2}{4}.
@@ -897,11 +900,11 @@ E&=\frac{|p|^2}{4\rho_0 c^2}+\frac{\rho_0\|\vec u\|_2^2}{4}.
 <p>记时间平均有功声强为 $\bar{\vec I}_a = \mathbb{E}[\vec I_a]$，只要 $\|\bar{\vec I}_a\|_2 > 0$，指向声源的单位波达方向即为 $\hat{\vec n}_{\mathrm{DOA}} = -\bar{\vec I}_a / \|\bar{\vec I}_a\|_2$。</p>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1e132e185f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-318398f81f">扩散度 $\psi \in [0, 1]$ 的严格界证明</h3>
 <p>在房间混响、驻波或多源干涉场中，一部分声能原地来回振荡或相互抵消，净输运速率 $\|\mathbb{E}[\vec I_a]\|_2$ 低于理论上限 $c\,\mathbb{E}[E]$。据此定义无量纲<strong>声场扩散度（Diffuseness）</strong> $\psi$：</p>
-<p>$$\psi
+<p id="eq-14-12" class="equation-anchor">$$\psi
 =1-\frac{\|\mathbb{E}[\vec I_a]\|_2}{c\,\mathbb{E}[E]}.
 \tag{14-12}$$</p>
 <p>为什么式(14-12)中的 $\psi$ 对任意复声压、任意三维复振速和任意快拍分布都严格落在 $[0, 1]$ 内？先看单个快拍上的差值 $cE - \|\vec I_a\|_2$。利用实部模长不超过复数乘积模长 $\|\operatorname{Re}\{p^*\vec u\}\|_2 \le |p|\,\|\vec u\|_2$，配方得：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-13" class="equation-anchor">$$\begin{aligned}
 cE-\|\vec I_a\|_2
 &=\frac{|p|^2}{4\rho_0 c}+\frac{\rho_0 c\|\vec u\|_2^2}{4}
 -\frac{1}{2}\|\operatorname{Re}\{p^*\vec u\}\|_2\\
@@ -913,9 +916,10 @@ cE-\|\vec I_a\|_2
 <p>再对多帧快拍取数学期望：由向量范数的凸性（三角 / Jensen 不等式）有 $\|\bar{\vec I}_a\|_2 \le \mathbb{E}[\|\vec I_a\|_2]$，结合式(14-13)的期望不等式 $\mathbb{E}[\|\vec I_a\|_2] \le c\,\mathbb{E}[E]$，串联得 $0 \le \|\bar{\vec I}_a\|_2 \le c\,\mathbb{E}[E]$。只要 $\mathbb{E}[E] > 0$，两边同除以 $c\,\mathbb{E}[E]$ 便证得 $0 \le \psi \le 1$。</p>
 <p>从式(14-13)与三角不等式的取等条件可以直接读出两个端点的物理意义：</p>
 <ul>
-<li>$\psi = 0$ 当且仅当所有快拍上 $|p| = \rho_0 c\|\vec u\|_2$、声压与振速处处同相（$\vec I_r = \vec 0$）且各快拍的能流方向完全一致——即<strong>纯粹的单方向自由场行进波</strong>。</li>
+<li>在平均能量有限且大于零时，$\psi = 0$ 的取等条件是：在测点的各个非零能量快拍中，几乎处处有 $\vec u=p\hat{\vec d}/(\rho_0 c)$，其中 $\hat{\vec d}$ 为同一个实单位传播方向。单方向自由场行波满足此条件；多列相干波在单个测点也可能给出相同结果。</li>
 <li>$\psi = 1$ 当且仅当时间平均净有功声强 $\mathbb{E}[\vec I_a] = \vec 0$——既包括各向同性的混响扩散声场，也包括两列等幅反向平面波形成的纯驻波（或声压与振速相差 $90^\circ$ 的纯无功近场）。</li>
 </ul>
+<p>例如取 $\rho_0 c=1$，令两列波沿与 $+x$ 成 $\pm 60^\circ$ 的方向传播，在测点的声压相量均为 $1$。再叠加一列沿 $-x$ 传播、声压相量为 $-1/2$ 的波。横向振速抵消，合计 $p=3/2$、$\vec u=(3/2)\hat{\vec x}$。这里有三列波，而该测点仍给出 $\psi=0$。</p>
 <p>进一步考察单列稳态平面波与互不相关各向同性扩散场的叠加：设直达波声能密度为 $E_{\mathrm{dir}}$、净有功声强模长为 $c E_{\mathrm{dir}}$；扩散场声能密度为 $E_{\mathrm{diff}}$、平均有功声强为零。</p>
 <p>因两场互不相关、交叉项期望为零，总能量密度相加为 $\mathbb{E}[E] = E_{\mathrm{dir}} + E_{\mathrm{diff}}$，净有功声强模长保持 $c E_{\mathrm{dir}}$。定义线性直达扩散声能比 $\mathrm{DDR}_{\mathrm{lin}} = E_{\mathrm{dir}} / E_{\mathrm{diff}}$，代入式(14-12)约去 $c$，得到图 76(c) 的闭式映射：</p>
 <p>$$\psi
@@ -957,8 +961,8 @@ cE-\|\vec I_a\|_2
 </ol>
 <p><strong>这个例子说明了什么？</strong> 把两列正交波的相对相位从 $0^\circ$ 改为 $90^\circ$ 后，幻象能流方位角仍指在 $45^\circ$，但一部分耦合能量转化为横向吞吐的无功声强 $\vec I_r = [-0.5, +0.5, 0]^\top$，使扩散度从 $0.057191$ 升至 $0.292893$。若两波跨帧互不相关，长窗统计平均也收敛到 $1 - 1/\sqrt{2} \approx 0.292893$，完整相位曲线见图 76(a)(b)。</p>
 <p><strong>结论在哪些条件下不成立？</strong> 单主方向参数化模型假定每个时频格点至多由一个直达源主导。当两个说话人在同一频点同时发声时，有功声强只能给出两者的能量加权矢量和（幻象折中方向）。特别地，当两源等功率面对面（$+x$ 与 $-x$）发声时，相反能流抵消使 $\mathbb{E}[\vec I_a] = \vec 0$、$\psi = 1$，系统会把两路清晰人声误判成纯混响扩散声（见 <a href="#e14-05">E14-05</a>）。</p>
-<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4d29765748" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-739dd27b65" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9f4b3966bf">图 76 解读与参数化空间编码的多源失效边界</h3>
-<p><img alt="图76：FOA 声强参数化分析：双波干涉、扩散度映射与开球模态边界" src="../figures/fig76_foa_intensity_diffuseness.png" onerror="this.alt+='（图缺失）'" /></p>
+<span id="sec-16" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-4d29765748" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-739dd27b65" class="anchor-alias" aria-hidden="true"></span><span id="e16-05" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9f4b3966bf">图 76 解读与参数化空间编码的多源失效边界</h3>
+<p><a class="figure-original" tabindex="0" href="../figures/fig76_foa_intensity_diffuseness.png"><img alt="图76：FOA 声强参数化分析：双波干涉、扩散度映射与开球模态边界" src="../figures/fig76_foa_intensity_diffuseness.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 76 时，可沿四个子图的横纵轴依次核对双波干涉、混响映射与球阵频带边界：</p>
 <ul>
 <li><strong>子图 (a) 正交等幅双波的声强模与总声能</strong>：横轴为相对相位差 $\Delta\phi \in [0^\circ, 180^\circ]$，纵轴为归一化媒质（$\rho_0 = 1, c = 1$）下的声能密度与声强模值。蓝色实线 $E(\Delta\phi) = 1 + \frac{1}{2}\cos\Delta\phi$ 与红色虚线 $\|\vec I_a(\Delta\phi)\|_2 = \frac{\sqrt{2}}{2}(1 + \cos\Delta\phi)$ 上标出 $0^\circ$ 与 $90^\circ$ 两组手算锚点；当 $\Delta\phi \to 180^\circ$ 时，原点处于声压波节（$p = 0$），有功声强归零，但质点振速动能仍保留 $E = 0.5$。</li>
@@ -968,7 +972,7 @@ cE-\|\vec I_a\|_2
 </ul>
 <span id="sec-17" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e1a5f88801">高阶全景声（HOA）扬声器解码与双频段 $\max\text{-}r_E$ 权重</h3>
 <p>在多扬声器阵列重放中，参数化 DirAC 常与线性全景声解码配合使用（完整理论见 Zotter 与 Frank 2019 年专著）。设 $L$ 支扬声器位于单位方向 $\{\vec u_\ell\}_{\ell=1}^L$、实馈送增益向量为 $\vec d = [d_1, \ldots, d_L]^\top$，$N$ 阶 HOA 扬声器球谐采样矩阵记为 $\mathbf Y_L \in \mathbb{R}^{L \times K}$（通道数 $K = (N+1)^2$）。面对从均匀球面到不规则影院的各类排布，工程中形成了四类代表性线性解码矩阵 $\mathbf D \in \mathbb{R}^{L \times K}$：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（解码器 / 核心公式（N3D 口径））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">解码器</th>
@@ -1006,8 +1010,8 @@ cE-\|\vec I_a\|_2
 </table></div>
 <p>需要留意两项使用前提：第一，SAD 表格中的 $\mathbf Y_L / L$ 采用球面均方归一的实 N3D 球谐（输入系数须同口径）；若沿用 SN3D，一阶正四面体满足 $\mathbf Y_L^\top\mathbf Y_L / L = \operatorname{diag}(1, 1/3, 1/3, 1/3)$，模式匹配列因子应为 $[1, 3, 3, 3]/L$ 而非裸 $1/L$。第二，EPAD 保留完整 $K$ 维模态要求 $L \ge K$；若 $L \lt  K$，应先选定缩减基并在该子空间内构造解码器。</p>
 <p>表中的 <strong>VBAP（Vector Base Amplitude Panning，矢量幅度声像平移）</strong> 将任意虚拟目标方向分解到包围它的最近三支（三维）或两支（二维）物理扬声器上，从而把虚拟规则阵的馈送能量平滑投影到不规则影院扬声器上。</p>
-<p><strong>EPAD 方向无关总能量的代数桥</strong>：由薄奇异值分解 $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$ 知 $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$。令 $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ 舍去 $\boldsymbol\Sigma$，可得列正交解码阵 $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$。</p>
-<p>对任意方向的单位平面波 N3D 系数 $\vec b$，由 §14.2 加法定理知其总模平方恒为 $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$，于是总辐射功率为：</p>
+<p><strong>EPAD 如何保持馈送能量</strong>：由薄奇异值分解 $\mathbf Y_L = \mathbf U\boldsymbol\Sigma\mathbf V^\top$ 知 $\mathbf U^\top\mathbf U = \mathbf V^\top\mathbf V = \mathbf I_K$。令 $\mathbf D_{\mathrm{EPAD}} = c_0\mathbf U\mathbf V^\top$ 舍去 $\boldsymbol\Sigma$，可得列正交解码阵 $\mathbf D_{\mathrm{EPAD}}^\top\mathbf D_{\mathrm{EPAD}} = c_0^2\mathbf I_K$。</p>
+<p>对任意方向的单位平面波 N3D 系数 $\vec b$，由 §14.2 加法定理知其总模平方恒为 $\|\vec b\|_2^2 = \sum_{l=0}^N (2l+1)P_l(1) = K$。扬声器馈送增益的平方和为：</p>
 <p>$$\begin{aligned}
 \|\vec d\|_2^2
 &=\|\mathbf D_{\mathrm{EPAD}}\vec b\|_2^2
@@ -1015,10 +1019,10 @@ cE-\|\vec I_a\|_2
 &=c_0^2\|\vec b\|_2^2
 =c_0^2 K,
 \end{aligned}$$</p>
-<p>严格与入射方向无关，且彻底规避了反转极小奇异值引发的增益爆炸。</p>
+<p>这个平方和与入射方向无关，计算也无需反转小奇异值。各扬声器的声场相互作用可忽略、辐射效率相当时，它才近似正比于总声功率。实际重放中的相干叠加还取决于各路声场的相位与传播条件。参见 <a href="https://doi.org/10.3813/AAA.918490">Zotter、Pomberger 与 Noisternig，2012，§4 和式(30)–(31)</a>。</p>
 <p>在实际重放中，Ambisonics 解码器还常按频段对不同阶次施加模态权重（Basic、$\max\text{-}r_E$ 与 in-phase）。在约 $700\ \mathrm{Hz}$ 以下的低频段，人耳主要靠两耳相位差定位，解码器取全 $1$ 阶次权重（<strong>Basic 解码</strong>）以精确还原 <strong>Gerzon 速度矢量</strong> $\vec r_V = \frac{\sum_\ell d_\ell \vec u_\ell}{\sum_\ell d_\ell}$。而在约 $700\ \mathrm{Hz}$ 以上或偏离中心甜区时，Basic 解码会在声源正后方产生反相负瓣，引发听感发空与声像漂移；适当衰减高阶权重 $g_l$，便能在主瓣略微展宽的前提下压低反相旁瓣、把辐射能量集中指向目标方向。</p>
-<p>在中心对称的 $D$ 维球面 $3$-design 均匀扬声器阵上（$D = 2$ 为水平正多边形环阵，$D = 3$ 为正八面体等均匀球阵），单位扬声器方向 $\{\vec u_\ell\}_{\ell=1}^L$ 满足一阶与三阶奇次矩归零，即 $\sum_\ell \vec u_\ell = \vec 0$、$\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$，且二阶各向同性矩为 $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$。</p>
-<p>据此考察带一阶偶极权重 $g_1 \ge 0$ 的扬声器馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$（对应 <a href="#e14-14">E14-14</a> 中的式(14-29)）。将 $d_\ell$ 平方后按球面 $3$-design 的一至三阶矩逐项展开总辐射功率与加权方向和：</p>
+<p>设扬声器阵是中心对称的 $D$ 维球面 $3$-design，源方向 $\vec n_s$ 是布局所在空间内的单位向量。二维水平环阵只取水平源方向，三维球阵可取任意三维方向。单位扬声器方向 $\{\vec u_\ell\}_{\ell=1}^L$ 满足一阶与三阶奇次矩归零，即 $\sum_\ell \vec u_\ell = \vec 0$、$\sum_\ell (\vec u_\ell^\top\vec n_s)^2\vec u_\ell = \vec 0$，且二阶各向同性矩为 $\sum_\ell (\vec u_\ell^\top\vec n_s)^2 = L/D$。</p>
+<p>据此考察带一阶偶极权重 $g_1 \ge 0$ 的扬声器馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$（对应 <a href="#e14-14">E14-14</a> 中的式(14-29)）。用球面 $3$-design 的一至三阶矩展开增益平方和，以及按增益平方加权的方向和：</p>
 <p>$$\begin{aligned}
 \sum_{\ell=1}^L d_\ell^2
 &=\frac{1}{L^2}\sum_{\ell=1}^L\bigl(1
@@ -1045,8 +1049,8 @@ g_l^{\mathrm{in\text{-}phase}}
 &= \frac{N!(N+1)!}{(N-l)!(N+l+1)!},\qquad l=0,1,\ldots,N.
 \end{aligned}$$</p>
 <p>代入 $N = 1$ 即可逐项验算三维权重：Basic 给出 $g_1 = 1$；$\max\text{-}r_E$ 近似式给出 $g_1 \approx \cos 54.94^\circ \approx 0.5744$，紧贴精确勒让德根 $1/\sqrt{3} \approx 0.5774$；同相（in-phase）公式给出 $g_1 = \frac{1!\cdot 2!}{0!\cdot 3!} = 1/3$。</p>
-<p>检验同相权重的正后方增益（$\vec u_\ell = -\vec n_s$）：$1 + 3(1/3)(-1) = 0$，保证所有扬声器严格同相非负（二维一阶同相权重为 $g_1 = 1/2$）。三族解码权重的工程权衡汇总如下（六扬声器 2D/3D 数值复算见 <a href="#e14-14">E14-14</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<p>检验同相权重的正后方增益（$\vec u_\ell = -\vec n_s$）：$1 + 3(1/3)(-1) = 0$，因此所有扬声器馈送增益均非负（二维一阶同相权重为 $g_1 = 1/2$）。下表的半功率主瓣宽度和后方振幅以各自的前向峰值为基准。后方馈送功率的变化采用共同的零阶增益 $1/L$，直接比较两种解码的后方馈送（见 <a href="#e14-14">E14-14</a>）。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（模态权重族 / 一阶 3D 权重与主瓣宽度（））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">模态权重族</th>
@@ -1065,7 +1069,7 @@ g_l^{\mathrm{in\text{-}phase}}
 <tr>
 <td><strong>$\max\text{-}r_E$</strong></td>
 <td>$g_1 = 1/\sqrt{3} \approx 0.577$；主瓣适中（$114.9^\circ$）</td>
-<td>后瓣大幅压低（$-0.268$，功率降 $8.73\ \mathrm{dB}$）；甜区中等</td>
+<td>归一化后方振幅 $-0.268$，等零阶增益时后方馈送功率比 Basic 低 $8.73\ \mathrm{dB}$；甜区中等</td>
 <td>$> 700\ \mathrm{Hz}$ 中高频段双频带解码、录音棚与 VR 球阵</td>
 </tr>
 <tr>
@@ -1089,7 +1093,7 @@ g_l^{\mathrm{in\text{-}phase}}
 <p>对照下文 §14.9 <strong>图 113(b)</strong> 可以看清：智能眼镜前框上的 $4$ 支蓝色<strong>镜框微麦（$M = 4$）</strong>位于额前弧线上，既不在球心也不在耳道口，侧向入射波到达前框微麦与左耳 <code>L</code>（近耳）、右耳 <code>R</code>（头影区）时经历截然不同的绕射衰减与延时。<strong>失效边界</strong>：在 $f > f_{\mathrm{hs}} \approx 620\ \mathrm{Hz}$ 的语音中高频段，若直接套用自由场平面波导向矢量而忽略头颅散射，双耳幅度差与相位差都会出现系统性失配。</p>
 <p>那么，怎样用非规则机身观测 $\vec x(f) \in \mathbb{C}^{M \times 1}$，线性组合出与佩戴者左耳（$e = \mathrm{L}$）和右耳（$e = \mathrm{R}$）鼓膜入口声压尽量一致的信号 $\hat p_e(f) = \vec w_e^H(f)\vec x(f)$？</p>
 <p><strong>BSM</strong> 给出了一条直接而务实的建模路线：在消声室或边界元仿真中，围绕佩戴者头部选取 $Q$ 个离散方向 $\Omega_1, \ldots, \Omega_Q$。固定频率 $f$（后文暂省 $f$），记第 $q$ 个方向单位源到达机身 $M$ 支麦的流形列向量为 $\vec h(\Omega_q) \in \mathbb{C}^{M \times 1}$，到达目标耳的真实 HRTF 复响应为 $p_e(\Omega_q) \in \mathbb{C}$。将 $Q$ 个方向拼成矩阵 $\mathbf H \in \mathbb{C}^{M \times Q}$ 与目标耳列向量 $\vec p_e \in \mathbb{C}^{Q \times 1}$：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-14" class="equation-anchor">$$\begin{aligned}
 \mathbf H&=\bigl[\vec h(\Omega_1),\ldots,\vec h(\Omega_Q)\bigr]
 \in\mathbb{C}^{M\times Q},\\
 \vec p_e&=\bigl[p_e(\Omega_1),\ldots,p_e(\Omega_Q)\bigr]^\top
@@ -1099,7 +1103,7 @@ g_l^{\mathrm{in\text{-}phase}}
 <p>因此，在以列向量 $\vec w_e$ 为未知数的矩阵方程中，$\mathbf H^H \vec w_e$ 逼近的是目标耳响应的<strong>复共轭向量 $\vec p_e^*$</strong>；若漏掉共轭星号，合成相位将整体翻转，使左右耳超前滞后关系反号。</p>
 <span id="sec-20" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-97eec760ad">复数最小二乘（BSM-LS）的正规方程推导</h3>
 <p>引入非负方向求积权重对角阵 $\mathbf W_\Omega = \operatorname{diag}(w_{\Omega,1}, \ldots, w_{\Omega,Q})$（用于补偿球面非均匀网格面积或加权正前方视野）以及抑制自噪声放大的 Tikhonov 正则化系数 $\lambda \ge 0$，构造<strong>复数最小二乘双耳信号匹配（BSM-LS）</strong>代价函数：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-15" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{LS}}(\vec w_e)
 &=\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)^H
 \mathbf W_\Omega\bigl(\mathbf H^H\vec w_e-\vec p_e^*\bigr)\\
@@ -1118,7 +1122,7 @@ J_{\mathrm{LS}}(\vec w_e)
 <p>$$\frac{\partial J_{\mathrm{LS}}}{\partial \vec w_e^*}
 =(\mathbf G+\lambda\mathbf I_M)\vec w_e-\vec b_e=\vec 0.$$</p>
 <p>当正规矩阵 $\mathbf A = \mathbf G + \lambda\mathbf I_M$ 严格正定时，两边左乘 $\mathbf A^{-1}$ 得到唯一全局最优闭式解：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-16" class="equation-anchor">$$\begin{aligned}
 \mathbf A
 &=\mathbf G+\lambda\mathbf I_M,\\
 \vec w_{e,\mathrm{LS}}
@@ -1128,7 +1132,7 @@ J_{\mathrm{LS}}(\vec w_e)
 <p>在约 $1.5\ \mathrm{kHz}$ 以下的中低频段，声波波长大于头宽，HRTF 相位跨方向变化平缓且人耳对低频 ITD 高度敏感，式(14-16)能够同时高精度还原相位差与幅度包络。然而一旦频率跨过 $1.5$～$2\ \mathrm{kHz}$，复数线性拟合就会出现严重的幅度塌陷。</p>
 <p>还需关注目标声学模型自身的个体失配边界。式(14-14)假定目标耳响应 $\vec p_e$ 与佩戴者解剖结构一致；若直接套用 KEMAR 等标准人工头的非个性化 HRTF，水平左右方位虽可借 ITD/ILD 维持大致准确，但 $6$～$12\ \mathrm{kHz}$ 耳廓反射陷波频点会因耳廓形态差异而偏移，在等时差—等声级差的<strong>混淆锥</strong>上诱发<strong>前后混淆</strong>与<strong>俯仰角坍缩</strong>。为此，实用空间音频系统常将动态头部追踪（借转头时的 ITD 动态梯度解歧义）与 3D 耳廓扫描、人体测量近邻筛选或边界元（BEM）个性化建模结合起来。</p>
 <p>围绕智能眼镜与随身可穿戴阵列，公开数据集与抗头动算法已形成清晰的工程参照：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（基准或方法 / 硬件形态）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">基准或方法</th>
@@ -1173,7 +1177,7 @@ J_{\mathrm{LS}}(\vec w_e)
 <p>因此，在高频幅度拟合中可以把各方向目标相位释放为自由变量 $\vec\phi = [\phi_1,\ldots,\phi_Q]^\top \in (-\pi, \pi]^Q$，只要求合成幅度 $|\vec w_e^H\vec h(\Omega_q)|$ 贴紧目标幅度 $m_{e,q} = |p_e(\Omega_q)|$——这就是 <strong>BSM-MagLS（幅度最小二乘双耳信号匹配）</strong>（Schörkhuber 等，2018；Madmoni 等，2020 / 2025）。</p>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bf3b536b95">交替相位投影算法与目标函数单调不增证明</h3>
 <p>引入自由目标相位向量 $\vec\phi$ 后，将式(14-15)中的固定复目标 $\vec p_e^*$ 替换为带可变相位的目标共轭向量 $\vec m_e \odot e^{-\mathrm{j}\vec\phi}$，其中 $\vec m_e = [m_{e,1},\ldots,m_{e,Q}]^\top \ge 0$，$\odot$ 表示逐元素 Hadamard 乘积（见<a href="16_appendix-symbols-math.html#sec-16-1">附录 A §16.1</a>）。联合优化目标写为：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-17" class="equation-anchor">$$\begin{aligned}
 J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &=\bigl\|\mathbf W_\Omega^{1/2}\bigl(\mathbf H^H\vec w_e
 -\vec m_e\odot e^{-\mathrm{j}\vec\phi}\bigr)\bigr\|_2^2\\
@@ -1186,7 +1190,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 &\ge\bigl(|\hat p_e(\Omega_q)|-m_{e,q}\bigr)^2,
 \end{aligned}$$</p>
 <p>当目标幅度 $m_{e,q}$ 和合成幅度 $|\hat p_e(\Omega_q)|$ 均为正时，取等号要求两者相位相同，即 $\phi_q=\angle\hat p_e(\Omega_q)$（按 $2\pi$ 同余）。两种幅度中只要有一种为零，误差就与 $\phi_q$ 无关，可以保留上一步的相位。逐方向选取使误差最小的相位后，式(14-17)化为加权幅度均方误差加正则项。对于这个非凸问题，可复用式(14-16)的正规矩阵 $\mathbf A=\mathbf G+\lambda\mathbf I_M$，交替更新权重和相位。</p>
-<p>$$\begin{aligned}
+<p id="eq-14-18" class="equation-anchor">$$\begin{aligned}
 \vec w_e^{(t+1)}&=\mathbf A^{-1}\mathbf H\mathbf W_\Omega
 \bigl(\vec m_e\odot e^{-\mathrm{j}\vec\phi^{(t)}}\bigr),\\
 \phi_q^{(t+1)}
@@ -1199,12 +1203,13 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 <li><strong>固定权重投影相位步</strong>：在 $\vec w_e^{(t+1)}$ 固定时，正则项 $\lambda\|\vec w_e^{(t+1)}\|_2^2$ 不变，$Q$ 个方向彼此解耦；令 $\phi_q^{(t+1)} = \angle\hat p_e^{(t+1)}(\Omega_q)$ 将每个方向的复误差压至最小下界 $(|\hat p| - m)^2$，故 $J^{(t+1)} \le J(\vec w_e^{(t+1)}, \vec\phi^{(t)})$。</li>
 </ol>
 <p>合并两步不等式可得 $J^{(t+1)}\le J^{(t)}$。目标非负，因此目标值序列收敛。当 $\lambda=0$、$M=Q$ 且 $\mathbf H$ 可逆时，一步权重更新就能拟合给定的目标相位；当 $\lambda\to\infty$ 时，正则项使 $\|\vec w_e\|_2\to0$。正规矩阵在迭代期间固定，可以在循环外做一次 Cholesky 分解。配套 NumPy 程序每轮分别对下三角因子及其共轭转置调用通用线性方程求解器；专用三角求解器可直接利用这些因子的结构。</p>
-<p>跨频点工程联调时，有两条常见实现路线：一是在各频点运行多轮式(14-18)交替投影，用相邻低一格频点的收敛相位作热启动；二是 Schörkhuber 等（2018）提出的非迭代<strong>逐频递推 MagLS</strong>，从低频 BSM-LS 过渡频点起，逐格向上借用前一频点合成相位 $\phi_q(f_k) = \angle\bigl[\vec w_e^H(f_{k-1})\vec h(\Omega_q, f_{k-1})\bigr]$ 构造当前目标复响应，自然维持跨频相位连续。</p>
+<p>跨频点求解时，可用上一频点的解初始化，在当前频点继续做局部优化。<a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3">Schörkhuber 等，2018，式(12)～(15)</a> 还用统一的复相位旋转缩小相邻两格滤波器之差。</p>
+<p>一种逐频近似从低频复 LS 解起步，取上一频点合成相位 $\phi_q(f_k)=\angle[\vec w_e^H(f_{k-1})\vec h(\Omega_q,f_{k-1})]$，配合当前目标幅度做一次线性求解。对应 <a href="https://acris.aalto.fi/ws/portalfiles/portal/104923196/DAGA2023_Holdetal_MagLS_Phase_Continuation.pdf#page=3">Hold 等，2023，式(5)～(6)</a>。其式(7)是在上一频点相位上再加预期相位增量 $\Delta_\phi$。式(8)用低频零阶通道估计通用增量，式(9)按方向估计增量。两种估计都利用低频的相位变化来延续群延迟。</p>
 <p>在动态头部追踪场景中，头追 BSM 按当前姿态逆旋转目标耳响应网格 $p_e(\mathbf R_{\mathrm{head}}^\top \Omega_q)$ 并更新对应权重即可实现世界锁定渲染（Madmoni 等，2025）。无论采用迭代还是递推路线，都不应在相邻频点间任选相互独立的跳变相位：频域随机相位跳变经 IFFT 转为有限长时域 FIR 后，会诱发明显的<strong>非因果前振铃（Pre-ringing）与截断卷绕伪影</strong>，导出时域滤波核前需完成跨频相位连续化与全局群延迟对齐。</p>
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b8a1742e5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e2ef560f47">锚点手算 14-2：双麦三方向 BSM-LS 正横零陷与 MagLS 一步恢复</h3>
 <p>我们用一个横置在镜框前方的 $M = 2$ 支麦克风、$Q = 3$ 个方向的精确手算例子，定量对比 BSM-LS 与 BSM-MagLS 的行为（对应函数 <code>bsm_ls_weights</code> 与 <code>bsm_magls_weights</code>）。本算例沿用 §14.2 的 SOFA / AmbiX 听者局部方位角约定：左侧端射 $+90^\circ$、正前方正横 $0^\circ$、右侧端射 $-90^\circ$，与<a href="03_array-geometry.html#sec-3-1">第 3 章 §3.1</a> 顺时针方位角反号。</p>
 <p>取等权 $\mathbf W_\Omega = \mathbf I_3$、无正则 $\lambda = 0$，设阵列传递矩阵 $\mathbf H$ 与目标耳复响应向量 $\vec p_e$（三方向真实幅度全为 $1$，仅正横 $0^\circ$ 因耳位偏移带有相位翻转 $-1$）为：</p>
-<p>$$\mathbf H
+<p id="eq-14-19" class="equation-anchor">$$\mathbf H
 =\begin{bmatrix}
 1 & 1 & 1\\
 \mathrm{j} & 1 & -\mathrm{j}
@@ -1242,7 +1247,7 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 <p><strong>结论在哪些条件下不成立？</strong> 在 $1.5\ \mathrm{kHz}$ 以下低频段若直接套用无相位约束的 MagLS，左右耳独立迭代出不一致的自由相位会破坏关键的低频 ITD，因此完整双耳渲染器普遍采用“低频 BSM-LS + 高频 BSM-MagLS”的频带平滑拼接架构。</p>
 <span id="sec-25" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-912abf52b9">球谐域 HOA-MagLS 与传声器域 BSM-MagLS 架构对比</h3>
 <p>现在我们已经同时掌握了 §14.2～§14.4 的高阶全景声（HOA）和本节的 BSM-MagLS。当耳机双耳渲染需要把高频幅度放宽思想落地时，工程上形成了两条互补路线——<strong>HOA-MagLS</strong>（Schörkhuber 等，2018）与 <strong>BSM-MagLS</strong>（Madmoni 等，2020 / 2025）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（对比维度 / HOA-MagLS（球谐域））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">对比维度</th>
@@ -1258,8 +1263,8 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 </tr>
 <tr>
 <td><strong>频带交越点</strong></td>
-<td>空间阶次截止频点 $f_c \approx \frac{N c}{2\pi r_{\mathrm{head}}}$（低频复 LS、高频 MagLS）</td>
-<td>双工感知过渡区约 $1.5$～$2\ \mathrm{kHz}$（低频 BSM-LS、高频 BSM-MagLS）</td>
+<td>可参考阶次尺度 $\frac{N c}{2\pi r_{\mathrm{head}}}$，再核对低频复 LS 与高频 MagLS 的交越处误差</td>
+<td>可从双耳感知过渡区约 $1.5$～$2\ \mathrm{kHz}$ 试算（低频 BSM-LS、高频 BSM-MagLS）</td>
 </tr>
 <tr>
 <td><strong>头部追踪方式</strong></td>
@@ -1273,12 +1278,12 @@ J_{\mathrm{MagLS}}(\vec w_e,\vec\phi)
 </tr>
 </tbody>
 </table></div>
-<p>选型规律很明确：若前端已有规则球阵或标准 HOA 流，采用 HOA-MagLS 能同时消除低阶球谐截断引起的高频滚降，并保留分块对角 Wigner-D 头部追踪的高效性；若前端是受头颅散射的非规则镜框微阵，直接采用 BSM-MagLS 可跳过易病态的中间球谐编码步骤，把全部空间自由度留给双耳 HRTF 匹配。</p>
+<p>前端已经提供 HOA 流时，HOA-MagLS 可用现有阶次改善高频 HRTF 幅度拟合，并继续用 Wigner-D 矩阵实现头部追踪。可恢复的空间细节受输入保留的阶次限制。前端是受头部散射影响的非规则镜框微阵时，BSM-MagLS 直接在传声器域拟合双耳 HRTF。参见 <a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf#page=3">Schörkhuber 等，2018，式(12)与结果</a>。</p>
 <span id="sec-26" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-7" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-7">14.7 双耳波束形成中的空间线索保持与参考混合</h2>
-<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1772a2308a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09786a7d33" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e70b9483ab">从双耳 MVDR 共线坍缩到参考混合与 BSM-MagLS 的定位分工</h3>
+<span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1772a2308a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-09786a7d33" class="anchor-alias" aria-hidden="true"></span><span id="e16-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e70b9483ab">从双耳 MVDR 共线坍缩到参考混合与 BSM-MagLS 的定位分工</h3>
 <p>对于双耳助听器与双耳增强耳机，除了还原目标说话人的方向外，<strong>背景环境噪声听起来在什么位置</strong>同样直接决定佩戴舒适度。在真实房间中，四周漫反射的背景噪声在双耳间的归一化互相关模长——即<strong>耳间相干度（Interaural Coherence，IC；亦称双耳相干度）</strong>——在中高频段通常较低（接近零），人耳据此感知到宽广自然、包围在身体外部的环境声场。</p>
 <p>如<a href="05_beamforming.html#sec-5-5">第 5 章 §5.5</a> 所证，对含左右耳参考位 $r_{\mathrm{L}}, r_{\mathrm{R}}$ 的 $M$ 支双耳可穿戴阵列施加单目标无失真约束 $\vec w_e^H\vec a = a_{r_e}$（$e \in \{\mathrm{L}, \mathrm{R}\}$），得到的<strong>双耳最小方差无失真响应（BMVDR）</strong>闭式解具有严格共线的秩一结构：</p>
-<p>$$\vec w_{e,\mathrm{BMVDR}}
+<p id="eq-14-20" class="equation-anchor">$$\vec w_{e,\mathrm{BMVDR}}
 =\frac{\mathbf R_{nn}^{-1}\vec a}
 {\vec a^H\mathbf R_{nn}^{-1}\vec a}a_{r_e}^*,
 \qquad e\in\{\mathrm{L},\mathrm{R}\}.
@@ -1298,7 +1303,7 @@ r_{\mathrm{LR}}(0)
 <p>与上节 BSM-MagLS 用时不变滤波器在全方向网格逼近 HRTF 包络不同，助听器自适应降噪既要保留高降噪量，又要恢复宽松的扩散背景感。除<a href="05_beamforming.html#sec-5-5">第 5 章 §5.5</a> 针对点状干扰的 BLCMV 外，处理漫反射背景噪声最经典且算力极低的工程手段便是下面推导的<strong>参考麦克风混合法</strong>。</p>
 <span id="sec-28" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ee47342a75">参考麦克风混合系数 $\beta$ 的耳间相干度与信噪比解析折中</h3>
 <p><strong>参考麦克风混合法（BMVDR with Reference Mixing）</strong>引入实混合比例 $\beta \in [0, 1]$，将 $(1 - \beta)$ 倍的 BMVDR 滤波输出与 $\beta$ 倍未滤波的左右耳原始参考麦克风观测（单位抽选向量记作 $\vec e_{r_{\mathrm{L}}}, \vec e_{r_{\mathrm{R}}}$）做凸组合：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-21" class="equation-anchor">$$\begin{aligned}
 \tilde{\vec w}_{\mathrm{L}}(\beta)
 &=(1-\beta)\vec w_{\mathrm{L},\mathrm{BMVDR}}
 +\beta\vec e_{r_{\mathrm{L}}},\\
@@ -1310,7 +1315,7 @@ r_{\mathrm{LR}}(0)
 <p>$$\tilde{\vec w}_e^H(\beta)\vec a=(1-\beta)a_{r_e}+\beta a_{r_e}=a_{r_e}.$$</p>
 <p>因此，<strong>目标声源的双耳时间差与双耳声级差在任何混合比例下都严格无失真保留</strong>。同时只要 $\beta > 0$，$\vec e_{r_{\mathrm{L}}}$ 与 $\vec e_{r_{\mathrm{R}}}$ 线性无关，打破了共线秩一锁死。</p>
 <p>记单耳输出噪声方差为 $\sigma_{e,\mathrm{out}}^2(\beta)$（$e \in \{\mathrm{L}, \mathrm{R}\}$），跨耳噪声互协方差为 $r_{\mathrm{LR}}(\beta)$，定义归一化互相关模长为输出耳间相干度 $\mathrm{IC}_{\mathrm{out}}(\beta) \in [0, 1]$。注意此处取未平方模长，其平方即<a href="05_beamforming.html#sec-5-5">第 5 章 §5.5</a> 定义的模平方耳间相干度 $\mathrm{MSC}_{v_{\mathrm{L}}v_{\mathrm{R}}} = \mathrm{IC}_{\mathrm{out}}^2$：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-22" class="equation-anchor">$$\begin{aligned}
 \sigma_{e,\mathrm{out}}^2(\beta)
 &=\tilde{\vec w}_e^H(\beta)\,\mathbf R_{nn}\,
 \tilde{\vec w}_e(\beta),\\
@@ -1359,7 +1364,7 @@ r_{\mathrm{LR}}(\beta)
 <li><strong>$\beta = 1.0$</strong>：退回原始单耳观测，$\mathrm{IC}_{\mathrm{out}} = 0.20000$，降噪增益归零。</li>
 </ul>
 <p>除标量参考混合外，在一般多通道助听器场景中，Marquardt、Hohmann 与 Doclo（2015）以及 Marquardt 与 Doclo（2018）还将耳间相干度保持推广为<strong>带相干度约束的双耳多通道维纳滤波（BMWF-IC）</strong>与<strong>部分噪声估计加谱后置滤波</strong>，在非对称阵列与真实头部传递函数下实现更精细的降噪—包围感折中。</p>
-<p><img alt="图77：高频双耳信号匹配（BSM-LS vs MagLS）与扩散噪声耳间相干度保持" src="../figures/fig77_bsm_ls_vs_magls.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig77_bsm_ls_vs_magls.png"><img alt="图77：高频双耳信号匹配（BSM-LS vs MagLS）与扩散噪声耳间相干度保持" src="../figures/fig77_bsm_ls_vs_magls.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 77 将 §14.5～§14.7 的高频双耳匹配与背景耳间相干度折中汇总在四幅子图中：</p>
 <ul>
 <li><strong>子图 (a) 双麦三方向手算算例幅度对比</strong>：横轴为端射 $+90^\circ$、正横 $0^\circ$、端射 $-90^\circ$，纵轴为无量纲合成幅度增益。在正横 $0^\circ$ 处，红色柱（BSM-LS）因目标反相冲突跌至 $0$，两侧端射也衰减至 $1/\sqrt{2} \approx 0.707$；绿色柱（BSM-MagLS）经一步投影便与深灰目标柱在全部三个方向等高重合于 $1.0$。</li>
@@ -1371,7 +1376,7 @@ r_{\mathrm{LR}}(\beta)
 <span id="sec-31" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-91eb5a954a">Corcos 对流湍流相干长度为何远短于声波长</h3>
 <p>戴着 TWS 耳机在户外快步走、骑车或站在微风街口打电话时，最令传统双麦克风波束形成器棘手的干扰是<strong>气流湍流风噪（Wind Noise）</strong>。初学者容易把风声当成远处传来的低频声波，以为用两支相距 $d = 1.5\ \mathrm{cm}$ 的外麦做差分对消就能滤掉风噪。物理事实恰恰相反：麦克风振膜拾取到的轰鸣风噪并不是以声速 $c \approx 343\ \mathrm{m/s}$ 传播的辐射声波，而是气流掠过耳廓和耳机壳体棱角时脱落的<strong>局部湍流边界层伪声压脉动（Hydrodynamic Pseudo-sound）</strong>。</p>
 <p>流体力学中的 <strong>Corcos（1964）湍流脉动互谱模型</strong>定量刻画了这一现象：涡旋团以远低于声速的对流速度 $U_c$ 顺流迁移并迅速耗散（$U_c$ 约为来流风速的 $0.6$～$0.8$ 倍，微风步行或慢跑时仅 $2$～$5\ \mathrm{m/s}$）。沿流向相距 $d$ 的两支传感器间，风噪脉动空间相干度模长 $\gamma_{\mathrm{wind}}(f)$ 按对流波数 $\kappa_c = 2\pi f / U_c$ 呈指数衰减，与三维各向同性扩散声场的正弦比值核 $\gamma_{\mathrm{acoustic}}(f)$ 形成鲜明对照：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-23" class="equation-anchor">$$\begin{aligned}
 \gamma_{\mathrm{wind}}(f)
 &=\exp\!\left(-\alpha_{\mathrm{long}}
 \frac{2\pi f d}{U_c}\right),\\
@@ -1415,7 +1420,7 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 <span id="sec-33" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-9" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-9">14.9 气导麦克风与耳道闭塞内麦 / 骨导传感器的跨模态自语音融合</h2>
 <span id="sec-34" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d4e886693e">耳道闭塞效应（Occlusion Effect）与高频骨导衰减特性</h3>
 <p>当佩戴者自己开口说话时，声音通过两条截然不同的物理通道传向耳戴设备：一条是绕过脸颊到达机身外置气导麦克风（Air-Conduction Microphone）的外部空气辐射通路；另一条则是声带与声道壁振动经颌骨、颅骨软骨传导至外耳道壁，在被硅胶耳塞封闭的耳道腔内激起声压（由内向耳道麦克风 In-Ear Microphone 拾取），或直接激励骨导语音拾取传感器（Voice Pickup Unit，VPU，常由贴合耳道壁的骨导振动加速度计实现）。</p>
-<p><img alt="图113：可穿戴微阵列声学解剖与跨模态自语音路径" src="../figures/fig113_wearable_own_voice_anatomy.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig113_wearable_own_voice_anatomy.png"><img alt="图113：可穿戴微阵列声学解剖与跨模态自语音路径" src="../figures/fig113_wearable_own_voice_anatomy.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 113 可同时把握穿戴设备的两套物理约束：<strong>子图 (a)</strong> 展示侧视跨模态路径——外置气导麦克风直接暴露在 Corcos 风噪与环境喧嚣中，却保留宽带清辅音的自然音色；封闭耳道内的反馈麦克风与骨导 VPU 借耳塞隔绝风噪，但频响随频率剧烈起伏。<strong>子图 (b)</strong> 则与 §14.5 呼应，俯视呈现 $a \approx 8.5\ \mathrm{cm}$ 头颅上的 $4$ 支蓝色<strong>镜框微麦（$M = 4$）</strong>如何面对高频头影衰减（ILD）与绕射延时（ITD），从而说明为何 BSM 必须依赖实测头部传递流形。</p>
 <p>回到子图 (a) 的气骨跨模态互补特性，两类传感器的频段分工体现在以下两点：</p>
 <ul>
@@ -1425,7 +1430,7 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 <p>硬件选型时还需留意<strong>耳内反馈麦克风</strong>与<strong>骨导加速度计（VPU）</strong>的差异：虽然后文在统一双通道线性模型中将其合并记作传递函数 $H_{\mathrm{occ}}(f)$，但骨导 VPU 的有效机械带宽通常仅约 $1$～$2\ \mathrm{kHz}$，且灵敏度对耳甲腔贴合压力高度敏感，佩戴松动就会引起 $H_{\mathrm{occ}}(f)$ 幅相漂移。此外，VPU 对外部空气声近乎免疫，却会直接拾取跑步脚底冲击、咀嚼、吞咽及外壳手指摩擦等体导机械伪影，因此工程链路需配合语音活动检测与在线相对传递函数跟踪器共同抑噪。</p>
 <span id="sec-35" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-07443b972e">跨模态无失真 MVDR 与维纳后置滤波（MMSE）融合推导</h3>
 <p>怎样在每个频点上自动取长补短，既不引入闷罐音色失真，又不放大高频底噪？把外置参考气导麦复频谱 $Y_{\mathrm{air}}(f)$ 与耳内闭塞麦（或骨导传感器）复频谱 $Y_{\mathrm{in}}(f)$ 拼成二维跨模态观测向量 $\vec y(f)$，并以<strong>外置气导麦上的干净佩戴者自语音 $S_{\mathrm{air}}(f)$</strong> 作为统一音色参考目标（暂省频率记号 $f$）：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-24" class="equation-anchor">$$\begin{aligned}
 \vec y
 &=\begin{bmatrix}Y_{\mathrm{air}}\\Y_{\mathrm{in}}\end{bmatrix}
 =\vec c\,S_{\mathrm{air}}+\vec v,\\
@@ -1455,7 +1460,7 @@ e^{-\mathrm{j}\omega\tau}\mathbb{E}[v_2 v_1^*]\bigr\}\\
 {1+\phi_s\vec c^H\mathbf R_{nn}^{-1}\vec c}.
 \end{aligned}$$</p>
 <p>两边同乘 $\phi_s$，并在分子分母同乘正标量 $\vec c^H\mathbf R_{nn}^{-1}\vec c$ 以显式分离出 $\gamma_{\mathrm{out}} = \phi_s(\vec c^H\mathbf R_{nn}^{-1}\vec c)$ 与无失真权重 $\vec g_{\mathrm{MVDR}}$，便将 <strong>MMSE 多通道维纳融合权重</strong>分解为跨模态 MVDR 级联一路标量维纳后置滤波：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-25" class="equation-anchor">$$\begin{aligned}
 \vec g_{\mathrm{MVDR}}
 &=\frac{\mathbf R_{nn}^{-1}\vec c}
 {\vec c^H\mathbf R_{nn}^{-1}\vec c},\\
@@ -1517,7 +1522,7 @@ g_{\mathrm{MVDR},2}
 </li>
 </ol>
 <span id="sec-37" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2af1d86494">图 78 解读：为何朴素逆均衡把高频底噪放大 20 dB</h3>
-<p><img alt="图78：可穿戴抗风噪与气导/耳内闭塞跨模态 MVDR 自语音融合" src="../figures/fig78_own_voice_fusion.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig78_own_voice_fusion.png"><img alt="图78：可穿戴抗风噪与气导/耳内闭塞跨模态 MVDR 自语音融合" src="../figures/fig78_own_voice_fusion.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 78 将风噪相干模型、跨频段融合增益与双频合成音频的实测误差逐一对应：</p>
 <ul>
 <li><strong>子图 (a) $1.5\ \mathrm{cm}$ 麦间距：声扩散与湍流风噪相干度</strong>：横轴为线性频率（$0$～$4000\ \mathrm{Hz}$），纵轴为无量纲空间相干系数（$c = 343\ \mathrm{m/s}$、$\alpha_{\mathrm{long}} = 0.14$）。蓝色实线三维扩散声场在 $2\ \mathrm{kHz}$ 以下始终高于 $0.95$，而红色虚线 Corcos 对流风噪（$U_c = 3\ \mathrm{m/s}$）在数百赫兹内迅速跌零，直观解释了微孔径差分无法消风。</li>
@@ -1529,14 +1534,14 @@ g_{\mathrm{MVDR},2}
 <span id="sec-39" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-da576ba335">被动耳道漏声与主动电声通路的相干叠加模型</h3>
 <p>除了把佩戴者的声音清晰发往远端，现代入耳式耳机还必须解决“听清周围世界”的需求——即<strong>主动通透模式（Hear-Through / Transparency Mode）</strong>：用机身外向麦克风拾取外部环境声，经数字滤波器补偿耳塞隔声损失后，由耳机微型扬声器（受话器，Receiver）实时重放进耳道。</p>
 <p>物理上，外部环境声并不是只靠受话器这一条路到达鼓膜的。中低频声波会透过硅胶耳塞壁与耳道皮肤缝隙直接<strong>被动漏入（Passive Acoustic Leakage）</strong>耳道，而主动电声通路采集、处理并重放出的同一列声波，要多经历模数转换（ADC）、数字滤波缓冲、数模转换（DAC）与换能器传播时延，因而会晚一步到达鼓膜。</p>
-<p><img alt="图114：通透模式（Hear-Through）物理双路径与梳状滤波成因" src="../figures/fig114_hear_through_leakage_path.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig114_hear_through_leakage_path.png"><img alt="图114：通透模式（Hear-Through）物理双路径与梳状滤波成因" src="../figures/fig114_hear_through_leakage_path.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>读图 114 可沿左右两幅子图直观核对物理模型与频响凹口：</p>
 <ul>
 <li><strong>子图 (a) 耳道双路径物理叠加模型</strong>：绘出鼓膜处的声压叠加 $Y(f) = \bigl(g_{\mathrm{leak}} + g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}}\bigr)S(f)$，其中 $g_{\mathrm{leak}} \in \mathbb{R}$ 为近零延迟被动漏声增益，$g_{\mathrm{ht}} \in \mathbb{R}$ 为主动通透 DSP 路径增益，$\tau_{\mathrm{proc}} \ge 0$ 为两路净到达时差。</li>
 <li><strong>子图 (b) 梳状滤波凹口（$g_{\mathrm{leak}} = 0.45, g_{\mathrm{ht}} = 0.55$）</strong>：同相峰为 $0.45 + 0.55 = 1.0$（$0\ \mathrm{dB}$），反相谷为 $|0.45 - 0.55| = 0.10$（$-20\ \mathrm{dB}$）。红色实线（$\tau_{\mathrm{proc}} = 0.5\ \mathrm{ms}$）在 $1, 3, 5\ \mathrm{kHz}$ 切出 $-20\ \mathrm{dB}$ 强梳状凹口；绿色虚线（$\tau_{\mathrm{proc}} = 0.1\ \mathrm{ms}$）将<strong>首凹口推至 $5\ \mathrm{kHz}$</strong>（$4\ \mathrm{kHz}$ 内无深陷），但在语音频带内并非完全平坦，而是随余弦项平滑滚降：在 $2\ \mathrm{kHz}$ 处约 $-1.8\ \mathrm{dB}$、$3\ \mathrm{kHz}$ 处约 $-4.5\ \mathrm{dB}$、$4\ \mathrm{kHz}$ 处约 $-9.8\ \mathrm{dB}$。</li>
 </ul>
 <p>由此写出鼓膜处的等效传递函数 $H_{\mathrm{total}}(f)$ 与功率增益 $|H_{\mathrm{total}}(f)|^2$：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-26" class="equation-anchor">$$\begin{aligned}
 H_{\mathrm{total}}(f)
 &=g_{\mathrm{leak}}
 +g_{\mathrm{ht}}e^{-\mathrm{j}2\pi f\tau_{\mathrm{proc}}},\\
@@ -1545,8 +1550,8 @@ H_{\mathrm{total}}(f)
 &\quad+2g_{\mathrm{leak}}g_{\mathrm{ht}}
 \cos(2\pi f\tau_{\mathrm{proc}}).
 \end{aligned}\tag{14-26}$$</p>
-<p>当两路同极性叠加（$g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$）且幅度接近时，只要延迟相位满足 $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$（即延迟等于半波长的奇数倍），余弦项取 $-1$，主动声与被动漏声在鼓膜处反相抵消，切出一连串等间距的<strong>周期性梳状陷波（Comb Notches）</strong>：</p>
-<p>$$f_m
+<p>当两路同极性叠加（$g_{\mathrm{leak}} g_{\mathrm{ht}} > 0$）且幅度接近时，只要延迟相位满足 $2\pi f_m \tau_{\mathrm{proc}} = (2m + 1)\pi$（即延迟等于半周期的奇数倍），余弦项取 $-1$，主动声与被动漏声在鼓膜处反相抵消，切出一连串等间距的<strong>周期性梳状陷波（Comb Notches）</strong>：</p>
+<p id="eq-14-27" class="equation-anchor">$$f_m
 =\frac{2m+1}{2\tau_{\mathrm{proc}}},\qquad
 m=0,1,2,\ldots
 \tag{14-27}$$</p>
@@ -1562,16 +1567,16 @@ m=0,1,2,\ldots
 <span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2446522ba9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f3056f87a9" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-615e612fa5" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a6f7c64018">锚点手算 14-5：2 ms 延迟引发的 250 Hz 陷波与图 79 解读</h3>
 <p>即便把分帧压得很短，使相对到达延迟降至 $\tau_{\mathrm{proc}} = 2.0\ \mathrm{ms}$（$f_s = 16\ \mathrm{kHz}$ 下恰好对应整数 $D = 32$ 采样点），取等幅同相 $g_{\mathrm{leak}} = g_{\mathrm{ht}} = 1.0$ 代入式(14-26)～(14-27)手算（对应函数 <code>hear_through_response</code>）：</p>
 <ul>
-<li><strong>梳状陷波序列</strong>：首个相消陷波落在 $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$。因为 $250\ \mathrm{Hz}$ 的周期为 $4\ \mathrm{ms}$（$64$ 点），$32$ 点延迟正好等于半个波长，$e^{-\mathrm{j}\pi} = -1$ 使 $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 1 - 1 = 0$，基频完全相消；随后每隔 $1/\tau_{\mathrm{proc}} = 500\ \mathrm{Hz}$，在 $750, 1250, \ldots, 3750\ \mathrm{Hz}$ 等间距出现深度陷波。</li>
+<li><strong>梳状陷波序列</strong>：首个相消陷波落在 $f_0 = \frac{1}{2 \times 0.002} = 250\ \mathrm{Hz}$。因为 $250\ \mathrm{Hz}$ 的周期为 $4\ \mathrm{ms}$（$64$ 点），$32$ 点延迟正好等于半个周期，$e^{-\mathrm{j}\pi} = -1$ 使 $H_{\mathrm{total}}(250\ \mathrm{Hz}) = 1 - 1 = 0$，基频完全相消；随后每隔 $1/\tau_{\mathrm{proc}} = 500\ \mathrm{Hz}$，在 $750, 1250, \ldots, 3750\ \mathrm{Hz}$ 等间距出现深度陷波。</li>
 <li><strong>高频相长峰</strong>：在 $f = 4000\ \mathrm{Hz}$ 处，$f\tau_{\mathrm{proc}} = 4000 \times 0.002 = 8$ 个完整周期，$e^{-\mathrm{j}16\pi} = +1$，幅度精确翻倍至 $H_{\mathrm{total}}(4000\ \mathrm{Hz}) = 2.0$（功率增益 $4.0$，即 $+6.02\ \mathrm{dB}$）。</li>
-<li><strong>首陷波推高条件</strong>：在上述等幅同相模型下，要求 $f_0 \ge 5\ \mathrm{kHz}$ 须满足 $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$；需注意该条件把首陷波推至 $5\ \mathrm{kHz}$ 以上，但更低频段仍存在平缓的余弦幅度起伏。</li>
+<li><strong>首陷波推高条件</strong>：在上述等幅同相模型下，要求 $f_0 \ge 5\ \mathrm{kHz}$ 须满足 $\tau_{\mathrm{proc}} \le 0.1\ \mathrm{ms} = 100\ \mu\mathrm{s}$；需注意该条件把首陷波推至 $5\ \mathrm{kHz}$ 以上，但较低频段仍会随频率升高而衰减。</li>
 </ul>
-<p><img alt="图79：TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应" src="../figures/fig79_hear_through_comb.png" onerror="this.alt+='（图缺失）'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures/fig79_hear_through_comb.png"><img alt="图79：TWS 通透模式（Hear-Through）处理延迟与耳道漏声梳状滤波效应" src="../figures/fig79_hear_through_comb.png" onerror="this.alt+='（图缺失）'" /><span class="figure-original-label">查看原尺寸图</span></a></p>
 <p>图 79 通过三幅子图从频域增益、延迟标度律到双频 PCM 验算印证了上述规律：</p>
 <ul>
-<li><strong>子图 (a) 通透模式漏声叠加功率增益频响</strong>：横轴为频率（$0$～$4500\ \mathrm{Hz}$），纵轴为等幅两路叠加功率增益（下限截断于 $-30\ \mathrm{dB}$）。红色实线（$\tau = 2.0\ \mathrm{ms}$）在 $250\ \mathrm{Hz}$ 及奇次倍频率周期性跌入深谷，而在 $500, 1000, \ldots, 4000\ \mathrm{Hz}$ 处抬升至 $+6.0\ \mathrm{dB}$；蓝色虚线（$\tau = 0.1\ \mathrm{ms}$）在整个核心语音带内避开了相消陷波，仅在 $2.5\ \mathrm{kHz}$ 以上平缓滚降，直至 $5000\ \mathrm{Hz}$ 才出现首陷波。</li>
-<li><strong>子图 (b) 处理延迟 $\tau$ 与首个相消陷波位置</strong>：双对数坐标绘出斜率为 $-1$ 的反比律 $f_0 = 1/(2\tau)$，黑圆点标出 $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$ 与 $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$ 两组设计点，绿色虚线标出清除 $4\ \mathrm{kHz}$ 语音主频带所需的临界上限 $\tau = 0.125\ \mathrm{ms}$。</li>
-<li><strong>子图 (c) 双频 PCM 验算（$\tau = 2.0\ \mathrm{ms}$）：$250\ \mathrm{Hz}$ 陷波相消与 $4000\ \mathrm{Hz}$ 同相倍增</strong>：对 $28800$ 点稳窗做双频正弦投影测得峰值幅度。蓝色直达参考柱在两频点均为 <code>0.10</code>；红色斜纹 $2\ \mathrm{ms}$ 叠加柱在 $250\ \mathrm{Hz}$（$\tau = 0.5$ 周期）因半波长反相彻底归零（<code>0.00</code>，增益 <code>0×</code>），而在 $4000\ \mathrm{Hz}$（$\tau = 8$ 周期）精确同相倍增至 <code>0.20</code>（增益 <code>2.0×</code>，即 <code>+6.0 dB</code>）。</li>
+<li><strong>子图 (a) 通透模式漏声叠加功率增益频响</strong>：横轴为频率（$0$～$4500\ \mathrm{Hz}$），纵轴为等幅两路叠加功率增益（下限截断于 $-30\ \mathrm{dB}$）。红色实线（$\tau = 2.0\ \mathrm{ms}$）在 $250\ \mathrm{Hz}$ 及奇次倍频率周期性跌入深谷，而在 $500, 1000, \ldots, 4000\ \mathrm{Hz}$ 处抬升至 $+6.0\ \mathrm{dB}$；蓝色虚线（$\tau = 0.1\ \mathrm{ms}$）在整个核心语音带内避开了相消陷波，随频率升高持续衰减，在绘图区之外的 $5000\ \mathrm{Hz}$ 处出现第一个精确零点。</li>
+<li><strong>子图 (b) 处理延迟 $\tau$ 与首个相消陷波位置</strong>：双对数坐标绘出斜率为 $-1$ 的反比律 $f_0 = 1/(2\tau)$，黑圆点标出 $(0.1\ \mathrm{ms}, 5\ \mathrm{kHz})$ 与 $(2.0\ \mathrm{ms}, 250\ \mathrm{Hz})$。绿色虚线所示的 $\tau = 0.125\ \mathrm{ms}$ 使首陷波恰在 $4\ \mathrm{kHz}$。要把首陷波移到 $4\ \mathrm{kHz}$ 以上，延迟须小于该值。</li>
+<li><strong>子图 (c) 双频 PCM 验算（$\tau = 2.0\ \mathrm{ms}$）：$250\ \mathrm{Hz}$ 陷波相消与 $4000\ \mathrm{Hz}$ 同相倍增</strong>：对 $28800$ 点稳窗做双频正弦投影测得峰值幅度。蓝色直达参考柱在两频点均为 <code>0.10</code>；红色斜纹 $2\ \mathrm{ms}$ 叠加柱在 $250\ \mathrm{Hz}$（$\tau = 0.5$ 周期）因半周期延迟而反相归零（<code>0.00</code>，增益 <code>0×</code>），而在 $4000\ \mathrm{Hz}$（$\tau = 8$ 周期）精确同相倍增至 <code>0.20</code>（增益 <code>2.0×</code>，即 <code>+6.0 dB</code>）。</li>
 </ul>
 <span id="sec-41" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a5036ff307">端到端微秒级时域硬件链路与毫瓦级算力预算</h3>
 <p>上述微秒级与毫秒级的延迟分野（全书端到端延迟拆解见<a href="10_engineering-practice.html#sec-10-1">第 10 章 §10.1</a>，紧凑阵列与功耗选型见<a href="11_selection-guide.html#sec-11-3">第 11 章 §11.3</a>与<a href="11_selection-guide.html#sec-11-4">§11.4</a>），直接决定了可穿戴音频 SoC 的<strong>异构双通路架构</strong>：</p>
@@ -1585,7 +1590,7 @@ m=0,1,2,\ldots
 <li><strong>自语音期间的 <code>FxLMS</code> 自适应门控</strong>：自适应反馈/混合 ANC 普遍用滤波参考最小均方（<code>FxLMS</code>）压低耳道残差；佩戴者说话时强骨导自语音进入 FB 误差麦，若不加约束会被 <code>FxLMS</code> 误当成噪声引发发散或扭曲自语音。工程系统通常用自语音活动检测器（OVAD，融合 FF/FB 能量比与相干度）实时冻结或收窄 <code>FxLMS</code> 步长，并平稳切换至主动闭塞消除（OEC）。</li>
 </ul>
 <p><strong>蓝牙经典免提配置文件（HFP）与低功耗音频（BLE LE Audio）上行链路权衡</strong>：无线空口协议直接限定了可穿戴前端能否向主机传输双耳多通道空间音频。蓝牙经典 <strong>HFP（Hands-Free Profile，免提配置文件）</strong> 基于同步面向连接链路（<code>SCO</code> / <code>eSCO</code>）；而新一代低功耗蓝牙音频 <strong>BLE LE Audio</strong> 引入了<strong>连接同步流（Connected Isochronous Stream，CIS）</strong>与<strong>广播同步流（Broadcast Isochronous Stream，BIS）</strong>：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（无线空口协议 / 典型编解码与带宽）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">无线空口协议</th>
@@ -1610,20 +1615,20 @@ m=0,1,2,\ldots
 </tbody>
 </table></div>
 <p>表中 LC3 示例取自蓝牙基础音频配置文件的 <code>48_2_1</code> 配置，每声道净码率为 $100\times8/0.010=80000\ \mathrm{bit/s}$。规范分别定义最大传输时延和呈现延迟；若要报告端到端延迟，还需在实际设备上从采样输入测到应用输出。双耳融合依赖两路麦克风之间的采样时差与采样率偏差，见<a href="10_engineering-practice.html#sec-10-2">第 10 章 §10.2</a>和<a href="13_distributed-enhancement.html">第 13 章</a>。<a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BAP_v1.0/out/en/index-en.html">Bluetooth SIG，BAP §4.4、表 4.1 与表 5.2</a>。</p>
-<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 可复算代码入口、合成音频对照与练习（E14-01～E14-16）</h2>
+<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-ab1107bf82" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-7ced47e55a" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-537ea8a07e" class="anchor-alias" aria-hidden="true"></span><span id="sec-16-11" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-14-11">14.11 可复算代码入口、合成音频对照与练习（E14-01～E14-16）</h2>
 <blockquote>
 <p><strong>配套代码、合成试听音频与复现入口</strong>：本章纯 NumPy 算法核与 16 道练习入口位于 <code>codes/chapters/ch14/</code>（涵盖四面体编码、BSM-MagLS、跨模态融合与 $\max\text{-}r_E$/SOFA 核验），运行 <code>.venv/bin/python -m codes.chapters.ch14.chapter14_exercises</code> 与 <code>generate_wearable_audio --check</code> 即可只读复算全部习题并校验 $6$ 份 $16\,\mathrm{kHz}$ 确定性双音合成 WAV（供机制演示，非实测耳道或风洞录音；含 $4$～$5\,\mathrm{kHz}$ 纯音，佩戴耳机试听前请先调低音量）。</p>
 <p>配套试听与清单：<a href="wearable_audio/wearable_clean_ref.wav">干净双音参考</a><audio class="audio-sample" controls preload="none" aria-label="干净双音参考" src="wearable_audio/wearable_clean_ref.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="wearable_audio/wearable_air_wind_2ch.wav">外置双气导麦受风</a><audio class="audio-sample" controls preload="none" aria-label="外置双气导麦受风" src="wearable_audio/wearable_air_wind_2ch.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="wearable_audio/wearable_inear_occluded.wav">耳内闭塞原始观测</a><audio class="audio-sample" controls preload="none" aria-label="耳内闭塞原始观测" src="wearable_audio/wearable_inear_occluded.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="wearable_audio/wearable_inear_equalized.wav">单内麦朴素逆均衡</a><audio class="audio-sample" controls preload="none" aria-label="单内麦朴素逆均衡" src="wearable_audio/wearable_inear_equalized.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="wearable_audio/wearable_fused_output.wav">跨模态分频 MVDR 融合</a><audio class="audio-sample" controls preload="none" aria-label="跨模态分频 MVDR 融合" src="wearable_audio/wearable_fused_output.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="wearable_audio/wearable_hearthrough_comb.wav">通透模式 2 ms 梳状</a><audio class="audio-sample" controls preload="none" aria-label="通透模式 2 ms 梳状" src="wearable_audio/wearable_hearthrough_comb.wav">请使用上方 WAV 链接下载。</audio> ｜ <a href="wearable_audio/MANIFEST.json">音频清单 <code>MANIFEST.json</code></a>。</p>
 <p>完整模块清单、合成参数、重绘脚本命令与外部库接口校验记录，分别见<a href="research/05_exercises_and_audio.html">练习、音频与复现手册</a>及<a href="research/06_frontier_and_verification.html">前沿方法与接口核验手册</a>。</p>
 </blockquote>
 <p>在三层误差核验中，我们将解析期望、导出前 <code>float64</code> 分量与重读 16 位整型 WAV 后的稳窗归一化均方误差（按满量程 $32768$ 对齐）分栏记录（<a href="#e14-13">E14-13</a> 给出完整复算）：</p>
-<p>$$\mathrm{NMSE}_{\mathrm{PCM}}
+<p id="eq-14-28" class="equation-anchor">$$\mathrm{NMSE}_{\mathrm{PCM}}
 =\frac{\sum_{n=1600}^{30399}\bigl(Y_{\mathrm{int}}[n]
 -D_{\mathrm{int}}[n]\bigr)^2}
 {\sum_{n=1600}^{30399}D_{\mathrm{int}}[n]^2}.
 \tag{14-28}$$</p>
 <p>以下 $16$ 道配套练习保留原有标准题号 <code>E14-01</code>～<code>E14-16</code>，按学习梯度分为两层，方便按需选做：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（练习层级 / 涵盖题号）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">练习层级</th>
@@ -1664,12 +1669,12 @@ m=0,1,2,\ldots
 <p>左乘式(14-5)编码矩阵（$g_W = 1/2$、$g_1 = \sqrt{3}/2$）：全向项 $W = \frac{1}{2}(a_1 + a_2 + a_3 + a_4) = 1$，方向项由 $\frac{\sqrt{3}}{2}\cdot\frac{2}{\sqrt{6}}$ 化简得 $X = 1/\sqrt{2}$、$Y = 1/\sqrt{2}$、$Z = 0$。因此 <code>WXYZ</code> 序输出为 $[1, 1/\sqrt{2}, 1/\sqrt{2}, 0]^\top$，置换为 <code>ACN</code> 序（$[W, Y, Z, X]^\top$）即为 $[1, 1/\sqrt{2}, 0, 1/\sqrt{2}]^\top$。</p>
 <p><span id="e16-02" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-02"></a></p>
 <span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-555e5b8dc1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-922936cd4d">E14-02：开球四面体阵列的模态零陷频率 $\kappa R = \pi$ 与空间混叠边界</h3>
-<p><strong>题目</strong>：设开球四面体全向阵列的球面半径为 $R = 1.5\ \mathrm{cm}$，声速 $c = 343\ \mathrm{m/s}$。求：（1）零阶径向权重 $b_0(\kappa R) = 0$ 对应的首个禁频 $f_{\mathrm{null}}$；（2）经验一阶无混叠上限 $\kappa R = 1$ 对应的频率 $f_{\mathrm{alias}}$；（3）在低频 $f = 100\ \mathrm{Hz}$ 处一阶偶极模态幅度 $|b_1(\kappa R)|$ 及径向逆均衡所需的增益分贝数，并说明正四面体作为球面 2-design 在 $\kappa R \lt  1$ 时的离散混叠泄漏边界。</p>
+<p><strong>题目</strong>：设开球四面体全向阵列的球面半径为 $R = 1.5\ \mathrm{cm}$，声速 $c = 343\ \mathrm{m/s}$。求：（1）零阶径向权重 $b_0(\kappa R) = 0$ 对应的首个禁频 $f_{\mathrm{null}}$；（2）经验一阶混叠参考值 $\kappa R = 1$ 对应的频率 $f_{\mathrm{alias}}$；（3）在低频 $f = 100\ \mathrm{Hz}$ 处一阶偶极模态幅度 $|b_1(\kappa R)|$ 及径向逆均衡所需的增益分贝数，并说明正四面体作为球面 2-design 在 $\kappa R \lt  1$ 时的离散混叠泄漏边界。</p>
 <p><strong>参考答案</strong>：逐项代入计算：</p>
 <ul>
 <li><strong>（1）首个全向零陷</strong>：令 $\kappa R = 2\pi f R / c = \pi$，解得 $f_{\mathrm{null}} = c / (2R) = 343 / 0.03 \approx 11433.33\ \mathrm{Hz}$，此处 $b_0(\pi) = 0$，开球全向和彻底丢失零阶声压。</li>
-<li><strong>（2）一阶无混叠上限</strong>：令 $\kappa R = 1$，由 $f_{\mathrm{alias}} = c / (2\pi R)$ 算出约 $3639.34\ \mathrm{Hz}$，高于该频率后高阶球谐分量严重混叠污染一阶通道。</li>
-<li><strong>（3）低频均衡与 2-design 离散泄漏</strong>：在 $f = 100\ \mathrm{Hz}$ 处，$\kappa R = 3\pi / 343 \approx 0.0274775$，代入式(14-6)得 $|b_1| \approx 0.0091585$，逆均衡增益高达 $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$，故必须限幅以防放大自噪声。按 §14.2 球面 2-design 闭合比 $|Z|/|X| = \tan(\kappa R/\sqrt{6})$，水平 $\theta = 45^\circ$ 平面波在 $\kappa R = 0.5$ 与 $1.0$ 时分别诱发 $20.70\%$ 与 $43.26\%$ 的二阶混叠垂直泄漏。</li>
+<li><strong>（2）一阶混叠参考频率</strong>：令 $\kappa R = 1$，由 $f_{\mathrm{alias}} = c / (2\pi R)$ 算出约 $3639.34\ \mathrm{Hz}$，这个参考值用来估计高阶混叠明显的频率范围，低于该频率仍须检查具体阵列的泄漏。</li>
+<li><strong>（3）低频均衡与 2-design 离散泄漏</strong>：在 $f = 100\ \mathrm{Hz}$ 处，$\kappa R = 3\pi / 343 \approx 0.0274775$，代入式(14-6)得 $|b_1| \approx 0.0091585$，逆均衡增益高达 $-20\log_{10}(0.0091585) \approx +40.76\ \mathrm{dB}$，故必须限幅以防放大自噪声。按 §14.2 球面 2-design 闭合比 $|Z|/|X| = \left|\tan(\kappa R/\sqrt{6})\right|$，水平 $\theta = 45^\circ$ 平面波在 $\kappa R = 0.5$ 与 $1.0$ 时分别诱发 $20.70\%$ 与 $43.26\%$ 的二阶混叠垂直泄漏。</li>
 </ul>
 <p><span id="e16-03" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-03"></a></p>
 <span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-cb969a1450" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-327e074871">E14-03：三维声场旋转与佩戴者头部追踪逆旋转的区别</h3>
@@ -1772,12 +1777,12 @@ m=0,1,2,\ldots
 </ul>
 <p><span id="e16-17" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-14"></a></p>
 <span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-a2a77f50a2" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c7c051388e" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-52f6b499cb">E14-14：一阶 Ambisonics 扬声器能量矢量解码与旁瓣抑制</h3>
-<p><strong>题目</strong>：设 $L$ 支扬声器构成中心对称的 $D$ 维球面 3-design 各向同性布局，满足一阶矩 $\sum_\ell \vec u_\ell = \vec 0$、三阶矩 $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$ 以及二阶矩 $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$。</p>
+<p><strong>题目</strong>：设 $L$ 支扬声器构成中心对称的 $D$ 维球面 3-design 各向同性布局，满足一阶矩 $\sum_\ell \vec u_\ell = \vec 0$、三阶矩 $\sum_\ell (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$ 以及二阶矩 $\mathbf U^\top\mathbf U = \frac{L}{D}\mathbf P_D$。取布局所在空间内的单位源方向，即 $\mathbf P_D\vec n_s=\vec n_s$。</p>
 <p>具体取两种六扬声器配置：$D = 2$ 取正六边形环阵（$L = 6$，$\mathbf P_2 = \operatorname{diag}(1, 1, 0)$），$D = 3$ 取三维正八面体（$L = 6$，$\mathbf P_3 = \mathbf I_3$）。作为对照，§14.2 的四元正四面体仅为 2-design，不满足三阶矩归零。</p>
-<p>一阶解码器以偶极阶次权重 $g_1 \ge 0$ 馈送扬声器，求：（1）证明总辐射功率 $\sum_\ell d_\ell^2$ 与源方向 $\vec n_s$ 无关，导出 Gerzon 能量矢量 $\vec r_E$ 闭式并求 $D = 2, 3$ 下最大化 $\|\vec r_E\|_2$ 的最优权重 $g_1^{\star}$；（2）对正前源 $\vec n_s = [1, 0, 0]^\top$，复算两种布局在基础解码（$g_1 = 1$）、$\max\text{-}r_E$ 与同相解码（$g_1 = 1/D$）下的 $\|\vec r_E\|_2$、最小增益与后方旁瓣抑制比。</p>
+<p>一阶解码器以偶极阶次权重 $g_1 \ge 0$ 馈送扬声器，求：（1）证明馈送增益平方和 $\sum_\ell d_\ell^2$ 与源方向 $\vec n_s$ 无关，导出 Gerzon 能量矢量 $\vec r_E$ 闭式并求 $D = 2, 3$ 下最大化 $\|\vec r_E\|_2$ 的最优权重 $g_1^{\star}$；（2）对正前源 $\vec n_s = [1, 0, 0]^\top$，复算两种布局在基础解码（$g_1 = 1$）、$\max\text{-}r_E$ 与同相解码（$g_1 = 1/D$）下的 $\|\vec r_E\|_2$、最小增益和相对 Basic 的后方馈送功率变化。各模式使用同一零阶馈送增益 $1/L$。</p>
 <p><strong>参考答案</strong>：（1）在 $D \in \{2, 3\}$ 球面 3-design 上，源单位向量 $\vec n_s$ 满足一次和 $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s) = 0$、二次和 $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 = L / D$ 及三阶奇次矩 $\sum_{\ell=1}^L (\vec u_\ell^\top \vec n_s)^2 \vec u_\ell = \vec 0$。</p>
-<p>将馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ 平方后求和，一次交叉项为零，得总功率 $\sum_\ell d_\ell^2 = \frac{1}{L}(1 + D g_1^2)$，与 $\vec n_s$ 无关。再计算加权方向和 $\sum_\ell d_\ell^2\vec u_\ell$：零次与二次奇对称项归零，仅剩一次交叉项 $\frac{2g_1}{L}\vec n_s$，相除后约去 $1/L$ 得到：</p>
-<p>$$\begin{aligned}
+<p>将馈送增益 $d_\ell(\vec n_s) = \frac{1}{L}(1 + D g_1 \vec u_\ell^\top\vec n_s)$ 平方后求和，一次交叉项为零，得 $\sum_\ell d_\ell^2 = \frac{1}{L}(1 + D g_1^2)$，与 $\vec n_s$ 无关。再计算加权方向和 $\sum_\ell d_\ell^2\vec u_\ell$：零次与二次奇对称项归零，仅剩一次交叉项 $\frac{2g_1}{L}\vec n_s$，相除后约去 $1/L$ 得到：</p>
+<p id="eq-14-29" class="equation-anchor">$$\begin{aligned}
 d_\ell(\vec n_s)
 &=\frac{1}{L}\bigl(1+D\,g_1\,\vec u_\ell^\top\vec n_s\bigr),\\
 \vec r_E
@@ -1788,8 +1793,8 @@ d_\ell(\vec n_s)
 <p>对 $f(g_1) = 2g_1 / (1 + D g_1^2)$ 求导，令分子 $2(1 - D g_1^2) = 0$，解得最优权重 $g_1^{\star} = 1 / \sqrt{D}$。二维环阵（$D = 2$）对应二阶切比雪夫多项式 $T_2(g_1) = 2g_1^2 - 1 = 0$ 的正根 $1/\sqrt{2} \approx 0.707107$；三维球面阵（$D = 3$）对应二阶勒让德多项式 $P_2(g_1) = \frac{1}{2}(3g_1^2 - 1) = 0$ 的正根 $1/\sqrt{3} \approx 0.577350$，两者不可混用。</p>
 <p>（2）取 $\vec n_s = [1, 0, 0]^\top$ 逐项核对（对应 <code>ambisonic_sofa_rendering.py</code> 与 <code>E14-14</code>）：</p>
 <ul>
-<li><strong>二维正六边形环阵（$D = 2, L = 6$）</strong>：基础解码（$g_1 = 1$）给出 $\|\vec r_E\|_2 = 2/3 \approx 0.666667$，正后方 $-x$ 增益为 $-1/6 \approx -0.166667$；$\max\text{-}r_E$（$g_1 = 1/\sqrt{2}$）将 $\|\vec r_E\|_2$ 升至 $1/\sqrt{2} \approx 0.707107$（能量散布角 $2\arccos\|\vec r_E\|_2 = 90.00^\circ$），后方增益压低至 $(1 - \sqrt{2})/6 \approx -0.069036$，后向串扰功率比 $(\sqrt{2} - 1)^2$ 折合抑制 $-7.66\ \mathrm{dB}$；同相解码（$g_1 = 0.5$）令后方增益归零并保持 $\|\vec r_E\|_2 = 2/3$。</li>
-<li><strong>三维正八面体阵（$D = 3, L = 6$）</strong>：基础解码（$g_1 = 1$）增益为 $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$，$\|\vec r_E\|_2 = 0.500000$，正后方出现 $-1/3$ 反相旁瓣；三维 $\max\text{-}r_E$（$g_1 = 1/\sqrt{3}$）将 $\|\vec r_E\|_2$ 提至 $1/\sqrt{3} \approx 0.577350$，后方增益降至 $(1 - \sqrt{3})/6 \approx -0.122008$，抑制 $-8.73\ \mathrm{dB}$；三维同相解码（$g_1 = 1/3$）给出非负馈送 $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$，消除偏心听音位的反相染色。</li>
+<li><strong>二维正六边形环阵（$D = 2, L = 6$）</strong>：基础解码（$g_1 = 1$）给出 $\|\vec r_E\|_2 = 2/3 \approx 0.666667$，正后方 $-x$ 增益为 $-1/6 \approx -0.166667$；$\max\text{-}r_E$（$g_1 = 1/\sqrt{2}$）将 $\|\vec r_E\|_2$ 升至 $1/\sqrt{2} \approx 0.707107$（能量散布角 $2\arccos\|\vec r_E\|_2 = 90.00^\circ$），后方增益压低至 $(1 - \sqrt{2})/6 \approx -0.069036$，相对 Basic 的后方馈送功率比 $(\sqrt{2} - 1)^2$ 对应功率变化 $-7.66\ \mathrm{dB}$；同相解码（$g_1 = 0.5$）令后方增益归零并保持 $\|\vec r_E\|_2 = 2/3$。</li>
+<li><strong>三维正八面体阵（$D = 3, L = 6$）</strong>：基础解码（$g_1 = 1$）增益为 $[2/3, -1/3, 1/6, 1/6, 1/6, 1/6]$，$\|\vec r_E\|_2 = 0.500000$，正后方出现 $-1/3$ 反相旁瓣；三维 $\max\text{-}r_E$（$g_1 = 1/\sqrt{3}$）将 $\|\vec r_E\|_2$ 提至 $1/\sqrt{3} \approx 0.577350$，后方增益降至 $(1 - \sqrt{3})/6 \approx -0.122008$，相对 Basic 的后方馈送功率变化为 $-8.73\ \mathrm{dB}$；三维同相解码（$g_1 = 1/3$）给出非负馈送 $[1/3, 0, 1/6, 1/6, 1/6, 1/6]$，后方馈送归零，$\|\vec r_E\|_2$ 回到 $0.5$。</li>
 </ul>
 <p><span id="e16-18" class="anchor-alias exercise-alias" aria-hidden="true"></span><a id="e14-15"></a></p>
 <span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d3076b1ca1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d7b38e683b" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-66209d9215">E14-15：SOFA 双耳测量坐标约定与头部追踪延迟容限</h3>
@@ -1808,7 +1813,7 @@ d_\ell(\vec n_s)
 &=4|p|^2\cos^2\phi\,\sin^2(\delta/2).
 \end{aligned}$$</p>
 <p>两边开方得到：</p>
-<p>$$\begin{aligned}
+<p id="eq-14-30" class="equation-anchor">$$\begin{aligned}
 \Delta\theta_{\mathrm{lag}}
 &=|\dot\theta_{\mathrm{yaw}}|\,\tau_{\mathrm{lag}},\\
 \|\vec b_{\mathrm{lag}}-\vec b_{\mathrm{ideal}}\|_2
@@ -1822,7 +1827,7 @@ d_\ell(\vec n_s)
 </ul>
 <p><a id="e14-16"></a></p>
 <span id="sec-58" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-93f31db349">E14-16：刚性球高阶全景声（$N=2$ 九通道 vs. $N=1$ 四通道）径向模态提升与低频 WNG 放大</h3>
-<p><strong>题目</strong>：考虑半径 $R = 4.2\ \mathrm{cm}$（商用 $Q = 32$ 胶囊 Eigenmike em32 尺度）、声速 $c = 343\ \mathrm{m/s}$ 的刚性实心球面阵列，采用 §14.2 球面均值归一化口径。该口径满足低频零阶极限 $b_0^{\mathrm{rigid}}(0) = 1$，与<a href="05_beamforming.html#sec-5-8">第 5 章 §5.8 式(5-24)</a> 仅差常数因子 $4\pi$：</p>
+<p><strong>题目</strong>：考虑半径 $R = 4.2\ \mathrm{cm}$（商用 $Q = 32$ 胶囊 Eigenmike em32 尺度）、声速 $c = 343\ \mathrm{m/s}$ 的刚性实心球面阵列，采用 §14.2 球面均值归一化口径。该口径满足低频零阶极限 $b_0^{\mathrm{rigid}}(0) = 1$，即把<a href="18_appendix-advanced-math.html#sec-18-6-2">附录 C §18.6.2 式(18-20)</a>的刚性球权重除以 $4\pi$：</p>
 <p>$$\begin{aligned}
 b_l^{\mathrm{rigid}}(\kappa R)
 &=\mathrm{j}^l\!\left[j_l(\kappa R)
@@ -1846,7 +1851,7 @@ h_l^{(2)}(\kappa R)\right]\\
 \end{aligned}$$</p>
 <p>在 $x \ll 1$ 时保留主项，得到低频渐近关系 $\lvert b_1^{\mathrm{rigid}}(x)\rvert \approx x/2$（逆增益按 $+20\ \mathrm{dB/dec}$ 上升）与 $\lvert b_2^{\mathrm{rigid}}(x)\rvert \approx x^2/9$（逆增益按 $+40\ \mathrm{dB/dec}$ 陡增）。</p>
 <p>由均值不等式可知，Tikhonov 滤波器模长满足严格上限 $\lvert d_l\rvert \le \frac{1}{2\lambda_{\mathrm{reg}}} = 10$（$+20.00\ \mathrm{dB}$），恰好在 $\lvert b_l\rvert = \lambda_{\mathrm{reg}}$ 处取得。逐点复算结果见下表（对应 <code>E14-16</code>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（（） / 阶次 （通道数））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">$\kappa R$（$f$）</th>
@@ -1943,7 +1948,7 @@ h_l^{(2)}(\kappa R)\right]\\
 {\sum_{l=0}^{N}(2l+1)\,\lvert d_l\rvert^2}.
 \end{aligned}$$</p>
 <p>按 $N = 1$（$4$ 通道）与 $N = 2$（$9$ 通道）并列对比无正则与 $\lambda_{\mathrm{reg}} = 0.05$ 正则化结果（括号内同步列出 $Q = 32$ 胶囊时的 $\mathrm{WNG}_{Q=32}$）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（阶数（通道） / 无正则 （）（dB））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">$\kappa R$</th>
@@ -2017,7 +2022,7 @@ h_l^{(2)}(\kappa R)\right]\\
 <li>Rafaely, B.，<em>Fundamentals of Spherical Array Processing</em>，Springer（第 1 版 2015；第 2 版 2019，第 2～4 章，<a href="https://doi.org/10.1007/978-3-319-99561-8">DOI</a>）；以及 Zotter, F. 与 Frank, M.，<em>Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality</em>，Springer，2019（<a href="https://doi.org/10.1007/978-3-030-17207-7">DOI</a>）：系统推导开球与刚性球径向模态权重 $b_l(\kappa R)$、高阶旋转与三维全景声编解码理论。</li>
 <li>Pulkki, V.，<em>Spatial Sound Reproduction with Directional Audio Coding</em>，<em>JAES</em> 55(6)，2007，第 503～516 页（<a href="https://www.aes.org/publications/elibrary-page/?id=14170">AES E-Library</a>）；以及 Epain, N. 与 Jin, C. T.，<em>Spherical Harmonic Signal Covariance and Sound Field Diffuseness</em>，<em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 24(10)，2016，第 1796～1807 页（<a href="https://doi.org/10.1109/TASLP.2016.2585862">DOI</a>）：前者建立基于有功声强与扩散度 $\psi$ 的 DirAC 参数化框架，后者提出高阶球谐协方差特征值扩散度估计（COMEDIE）。</li>
 <li>3GPP，<em>TS 26.253: Codec for Immersive Voice and Audio Services (IVAS); Detailed Algorithmic Description</em>，2024–2025；以及 ISO/IEC，<em>ISO/IEC 23090-4:2025: Information Technology — Coded Representation of Immersive Media — Part 4: MPEG-I Immersive Audio</em>，2025：分别将 DirAC 演进出的 MASA 元数据参数化空间音频纳入 5G 实时语音标准，并将 3DoF 渲染拓展至含遮挡、衍射与多普勒的 6DoF 沉浸声标准。</li>
-<li>Schörkhuber, C.、Zaunschirm, M. 与 Höldrich, R.，<em>Binaural Rendering of Ambisonic Signals via Magnitude Least Squares</em>，DAGA 2018，第 339～342 页：提出在高频释放目标相位自由度的幅度最小二乘（MagLS）准则与跨频相位递推方法。</li>
+<li>Schörkhuber, C.、Zaunschirm, M. 与 Höldrich, R.，<em>Binaural Rendering of Ambisonic Signals via Magnitude Least Squares</em>，DAGA 2018，第 339～342 页。式(12)给出低频复数拟合与高频幅度拟合，式(13)～(15)给出相邻频点的整体相位对齐。<a href="https://pub.dega-akustik.de/DAGA_2018/data/articles/000301.pdf">作者稿</a></li>
 <li>Madmoni, L.、Donley, J.、Tourbabin, V. 与 Rafaely, B.，<em>Beamforming-Based Binaural Reproduction by Matching of Binaural Signals</em>，AES AVAR，2020；以及 Madmoni, L.、Ben-Hur, Z.、Donley, J.、Tourbabin, V. 与 Rafaely, B.，<em>Design and Analysis of Binaural Signal Matching with Arbitrary Microphone Arrays and Listener Head Rotations</em>，<em>EURASIP Journal on Audio, Speech, and Music Processing</em> 2025:11，2025（<a href="https://doi.org/10.1186/s13636-025-00402-9">DOI</a>）：建立面向智能眼镜与头戴非规则阵列的 BSM-LS、高频 BSM-MagLS 与头追旋转设计流程。</li>
 <li>Donley, J. 等，<em>EasyCom: An Augmented Reality Dataset to Support Algorithms for Easy Communication in Noisy Environments</em>，2021（<a href="https://arxiv.org/abs/2107.04174">arXiv:2107.04174</a>）；Engel, J. 等，<em>Project Aria: A New Tool for Egocentric Multi-Modal AI Research</em>，2023（<a href="https://arxiv.org/abs/2308.13561">arXiv:2308.13561</a>）；Hafezi, S. 等，<em>Subspace Hybrid Beamforming for Head-Worn Microphone Arrays</em>，ICASSP 2023（<a href="https://arxiv.org/abs/2303.08967">arXiv:2303.08967</a>）；以及 Corey, R. M. 与 Singer, A. C.，<em>Motion-Tolerant Beamforming with Deformable Microphone Arrays</em>，IEEE WASPAA 2019（<a href="https://doi.org/10.1109/WASPAA.2019.8937147">DOI</a>）：建立智能眼镜第一视角空间音频基准与面向快速头动、可形变可穿戴阵列的自适应波束架构。</li>
 <li>Marquardt, D.、Hohmann, V. 与 Doclo, S.，<em>Interaural Coherence Preservation in Multi-Channel Wiener Filtering-Based Noise Reduction for Binaural Hearing Aids</em>，<em>IEEE/ACM Transactions on Audio, Speech, and Language Processing</em> 23(12)，2015，第 2162～2176 页（<a href="https://doi.org/10.1109/TASLP.2015.2471096">DOI</a>）：系统分析单目标双耳维纳与 MVDR 滤波的背景噪声耳间相干度坍缩，并建立 BMWF-IC 优化框架。</li>
@@ -2035,5 +2040,213 @@ h_l^{(2)}(\kappa R)\right]\\
 </blockquote><div class="pn"><span><a href="13_distributed-enhancement.html">← 上一篇</a></span><span><a href="15_target-extraction-diarization.html">下一篇 →</a></span></div>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e14-01","e14-01"],["e14-02","e14-02"],["e14-03","e14-03"],["e14-04","e14-04"],["e14-05","e14-05"],["e14-06","e14-06"],["e14-07","e14-07"],["e14-08","e14-08"],["e14-09","e14-09"],["e14-10","e14-10"],["e14-11","e14-11"],["e14-12","e14-12"],["e14-13","e14-13"],["e14-14","e14-14"],["e14-15","e14-15"],["e14-16","e14-16"],["eq-14-1","eq-14-1"],["eq-14-10","eq-14-10"],["eq-14-11","eq-14-11"],["eq-14-12","eq-14-12"],["eq-14-13","eq-14-13"],["eq-14-14","eq-14-14"],["eq-14-15","eq-14-15"],["eq-14-16","eq-14-16"],["eq-14-17","eq-14-17"],["eq-14-18","eq-14-18"],["eq-14-19","eq-14-19"],["eq-14-2","eq-14-2"],["eq-14-20","eq-14-20"],["eq-14-21","eq-14-21"],["eq-14-22","eq-14-22"],["eq-14-23","eq-14-23"],["eq-14-24","eq-14-24"],["eq-14-25","eq-14-25"],["eq-14-26","eq-14-26"],["eq-14-27","eq-14-27"],["eq-14-28","eq-14-28"],["eq-14-29","eq-14-29"],["eq-14-3","eq-14-3"],["eq-14-30","eq-14-30"],["eq-14-4","eq-14-4"],["eq-14-5","eq-14-5"],["eq-14-6","eq-14-6"],["eq-14-7","eq-14-7"],["eq-14-8","eq-14-8"],["eq-14-9","eq-14-9"],["sec-14-1","sec-14-1"],["sec-14-10","sec-14-10"],["sec-14-11","sec-14-11"],["sec-14-12","sec-14-12"],["sec-14-2","sec-14-2"],["sec-14-3","sec-14-3"],["sec-14-4","sec-14-4"],["sec-14-5","sec-14-5"],["sec-14-6","sec-14-6"],["sec-14-7","sec-14-7"],["sec-14-8","sec-14-8"],["sec-14-9","sec-14-9"],["sec-u-07443b972e","sec-u-0601eae22e"],["sec-u-0b797dff82","sec-u-7353b029bc"],["sec-u-2af1d86494","sec-u-de32b1c286"],["sec-u-318398f81f","sec-u-8c0efd13d2"],["sec-u-327e074871","sec-u-fa102aaf74"],["sec-u-40f9972c5d","sec-u-bc819b47ac"],["sec-u-4ed81e38ff","sec-u-714c5a7b78"],["sec-u-5126203411","sec-u-4b6b04f2f4"],["sec-u-518475ddc2","sec-u-33cfd7b8ff"],["sec-u-52f6b499cb","sec-u-3652b73e43"],["sec-u-66209d9215","sec-u-57d2001b55"],["sec-u-6aa93b0b38","sec-u-861cb25812"],["sec-u-6b1501756c","sec-u-f755717e44"],["sec-u-7ab45aa42c","sec-u-236166407a"],["sec-u-8262e96115","sec-u-0d95b6d3ec"],["sec-u-8463384ecc","sec-u-fd69ed1590"],["sec-u-8ad9662e1b","sec-u-75a178f4f9"],["sec-u-912abf52b9","sec-u-73b8670c7e"],["sec-u-91eb5a954a","sec-u-3512acb665"],["sec-u-922936cd4d","sec-u-9cb1575955"],["sec-u-93f31db349","sec-u-10e64ea03a"],["sec-u-967e6129cb","sec-u-efac40a190"],["sec-u-97eec760ad","sec-u-5203455394"],["sec-u-9f4b3966bf","sec-u-5f89fa04c2"],["sec-u-a5036ff307","sec-u-1bb667cb45"],["sec-u-a6c1c68b18","sec-u-f9ab6b5d81"],["sec-u-a6f7c64018","sec-u-6ff7b7db1d"],["sec-u-aaed61c801","sec-u-d6950dc14c"],["sec-u-b498770aad","sec-u-4f5f0ee873"],["sec-u-b6d6b23c09","sec-u-601982ae30"],["sec-u-bf3b536b95","sec-u-7c8eacdafb"],["sec-u-bfb7be7dca","sec-u-1c3cc93bba"],["sec-u-bfe748c5ee","sec-u-361cf5be2f"],["sec-u-c0691523c7","sec-u-722ccc1d85"],["sec-u-c5f9a35654","sec-u-9f747497ac"],["sec-u-c945b0159a","sec-u-4fbb133ded"],["sec-u-d4e886693e","sec-u-f2215861c1"],["sec-u-da576ba335","sec-u-96240cf007"],["sec-u-de5ef8407e","sec-u-ea45bd472f"],["sec-u-df39003e3f","sec-u-ef59d12795"],["sec-u-e1a5f88801","sec-u-6fc359a524"],["sec-u-e2ef560f47","sec-u-b28d729e8e"],["sec-u-e47db953e2","sec-u-82600e0c8e"],["sec-u-e70b9483ab","sec-u-2c73b77b18"],["sec-u-ee47342a75","sec-u-a318aeb8b7"],["sec-u-efa0613a15","sec-u-80ca33ed00"],["sec-u-f33e6fa63b","sec-u-76c43ebee9"],["sec-u-f867844be2","sec-u-d2a221e121"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

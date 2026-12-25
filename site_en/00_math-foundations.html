@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 0 · Mathematical & Signal Analysis Foundations · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 0 · Mathematical & Signal Analysis Foundations</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/00_math-foundations.html" data-lang-peer="../site/00_math-foundations.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 0 · Mathematical & Signal Analysis Foundations</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/00_math-foundations.html" data-lang-peer="../site/00_math-foundations.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap cur" aria-current="page">Chapter 0 · Mathematical & Signal Analysis Foundations</div>
@@ -437,7 +440,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-c736632acd" class="anchor-alias" aria-hidden="true"></span><h1 id="sec-u-fa69173684">0. Mathematical Foundations and Signal Analysis Preliminaries</h1>
 <p>When newcomers read microphone-array textbooks, the stumbling block is rarely physical acoustics itself—it is more often an unexpected complex conjugate, matrix inverse, or probability symbol appearing mid-derivation. This chapter builds every core mathematical tool used across the main track from elementary vectors and trigonometry in <strong>strict linear, forward-dependency-free order</strong>: complex exponentials never appear before complex numbers are defined, and determinants or eigenvalues never appear before matrices are introduced.</p>
 <p>To keep the entry ramp gentle, the chapter progresses sequentially through three linear gates (<strong>Gate 1A → Gate 1B → Gate 2</strong>) with zero jumping around. All advanced tools supporting the extended special topics and optional subsections (<strong>Gate 3</strong>) are collected in <a href="18_appendix-advanced-math.html">Appendix C: Advanced Mathematical Toolbox</a>, which you can safely skip on a first pass and consult on demand. The book-wide notation table and acronym glossary live in <a href="16_appendix-symbols-math.html#sec-16-1">Appendix A §16.1–§16.2</a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Gate &amp; Level / Exact Linear Scope (Zero Jumping))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Gate &amp; Level</th>
@@ -474,7 +477,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Scope and Reproducibility Note</strong>: This chapter presents five pen-and-paper <strong>Worked Anchors</strong> (<code>Worked Anchor 0-1</code>–<code>0-5</code>) and 9 core figures. Figures 84–87 visualize exercise results to cross-check the anchors, Figures 88, 116, 118, 120, and 123 illustrate geometric and optimization mechanisms, and the remaining 5 advanced figures appear in <a href="18_appendix-advanced-math.html">Appendix C</a>. Section §0.6.3 retains all sixteen pure-NumPy exercises (<code>E00-01</code>–<code>E00-16</code>), verifiable via <code>codes/chapters/ch00/core/chapter00_math.py</code> and <code>.venv/bin/python codes/chapters/ch00/chapter00_exercises.py --list</code>.</p>
+<p><strong>Scope and Reproducibility Note</strong>: This chapter presents five pen-and-paper <strong>Worked Anchors</strong> (<code>Worked Anchor 0-1</code>–<code>0-5</code>) and 9 core figures. Figures 84–87 visualize exercise results to cross-check the anchors, Figures 88, 116, 118, 120, and 123 illustrate geometric and optimization mechanisms, and the remaining 5 advanced figures appear in <a href="18_appendix-advanced-math.html">Appendix C</a>. The <a href="#sec-0-6-3">English exercise index in §0.6.3</a> links to all sixteen pure-NumPy exercises (<code>E00-01</code>–<code>E00-16</code>) and shows how to check your results. The shared numerical code lives in <code>codes/chapters/ch00/core/chapter00_math.py</code>.</p>
 </blockquote>
 <hr />
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-0-1">0.1 Gate 1A: 3D Real Vectors, Decibels, and Elementary Variance [★ Entry Foundations — Unlocks Chapter 1]</h2>
@@ -487,7 +490,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 \end{aligned}$$</p>
 <p>where $\gamma \in [0, \pi]$ is the spatial angle between the two vectors. When $\|\vec u\|_2 = 1$, we call $\vec u$ a <strong>unit direction vector</strong>, and the signed projection length of any position vector $\vec r$ along $\vec u$ is simply the dot product $\vec r^\top\vec u$.</p>
 <p>Next, let us review the three real trigonometric identities needed to combine sinusoidal waves. Starting from the angle-addition rules $\cos(\alpha\mp\beta) = \cos\alpha\cos\beta \pm \sin\alpha\sin\beta$ and $\sin(\alpha\mp\beta) = \sin\alpha\cos\beta \mp \cos\alpha\sin\beta$, adding or subtracting $\cos(\alpha+\beta)$ and $\cos(\alpha-\beta)$ and substituting $A = \alpha + \beta$, $B = \alpha - \beta$ (so $\alpha = \frac{A+B}{2}$ and $\beta = \frac{A-B}{2}$) gives the sum-to-product identities. Setting $\alpha = \beta = \delta/2$ in $\cos\delta = \cos^2(\delta/2) - \sin^2(\delta/2)$, applying $\cos^2 + \sin^2 = 1$, and rearranging gives the half-angle identities:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-1" class="equation-anchor">$$\begin{aligned}
 \cos(\alpha \mp \beta) &= \cos\alpha\cos\beta \pm \sin\alpha\sin\beta,\\
 \sin(\alpha \mp \beta) &= \sin\alpha\cos\beta \mp \cos\alpha\sin\beta,\\
 \cos A + \cos B &= 2\cos\!\left(\frac{A+B}{2}\right)\cos\!\left(\frac{A-B}{2}\right),\\
@@ -513,7 +516,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 \end{aligned}$$</p>
 <p>To invert a known position $\vec p = [x, y, z]^\top \neq \vec 0$ back into spherical angles, first compute range $r = \sqrt{x^2+y^2+z^2}$ and elevation $\phi_{\mathrm{el}} = \arcsin(z/r)$. For horizontal azimuth, ordinary single-argument $\arctan(x/y)$ fails in two ways: it divides by zero whenever $y = 0$, and it outputs values strictly inside $(-\pi/2, \pi/2)$, so it cannot tell $(+1, +1)$ in quadrant I apart from $(-1, -1)$ in quadrant III—both give quotient $+1$, discarding half the circle.</p>
 <p>Engineering code therefore uses the two-argument four-quadrant function $\operatorname{atan2}(\text{opposite}, \text{adjacent})$, which checks numerator and denominator signs separately to cover the full circle $(-\pi, \pi]$. In our book frame, $x = r\cos\phi_{\mathrm{el}}\sin\theta_{\mathrm{book}}$ is the opposite side and $y = r\cos\phi_{\mathrm{el}}\cos\theta_{\mathrm{book}}$ is the adjacent side, so $\theta_{\mathrm{book}} = \operatorname{atan2}(x, y)$ (note $x$ first, $y$ second). Azimuth is non-unique only directly at the zenith or nadir poles where $\lvert z\rvert = r$ and horizontal projection vanishes.</p>
-<p><img alt="Figure 88: 3D spherical coordinate frames and rigid-body attitude rotation preview" src="../figures_en/fig88_spherical_coords_so3.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig88_spherical_coords_so3.png"><img alt="Figure 88: 3D spherical coordinate frames and rigid-body attitude rotation preview" src="../figures_en/fig88_spherical_coords_so3.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 88, compare the two geometric panels:</p>
 <ul>
 <li><strong>Panel (a) Book planar-array spherical frame</strong>: The linear array lies along the $+x$ axis, $0^\circ$ broadside points along $+y$, and zenith points along $+z$. The red vector $\vec u$ points toward the source, the blue arc marks horizontal azimuth $\theta_{\mathrm{book}}$ measured clockwise from $+y$ toward $+x$, and the green arc marks elevation $\phi_{\mathrm{el}}$ above the horizontal plane.</li>
@@ -523,14 +526,14 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-1-2">0.1.2 Decibel Scales (dB), Power Ratios, and Elementary Expectation and Variance</h3>
 <p>Sound pressures and digital signal energies routinely span many orders of magnitude. Engineers compress these wide ratios using the base-10 logarithm $\log_{10}$ to form <strong>decibels ($\mathrm{dB}$)</strong>, turning multiplication into addition via $\log_{10}(ab) = \log_{10}a + \log_{10}b$ and $\log_{10}(a^k) = k\log_{10}a$.</p>
 <p>The fundamental definition of decibels is always anchored to a <strong>power (or energy, variance) ratio</strong>. Only when the two compared quantities share the same acoustic impedance or normalization reference so that $P \propto \lvert A\rvert^2$ does pulling the exponent $2$ in front of the logarithm turn the factor $10$ into $20$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-2" class="equation-anchor">$$\begin{aligned}
 \Delta L_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right)\\
 &= 10\log_{10}\!\left(\frac{\lvert A_2\rvert^2}{\lvert A_1\rvert^2}\right)\\
 &= 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right).
 \end{aligned}\tag{0-2}$$</p>
 <p>Start with an immediate beginner ratio: when a waveform's amplitude halves ($\lvert A_2/A_1\rvert = 0.5$, cutting power to a quarter $P_2/P_1 = 0.25$), Eq. (0-2) gives $20\log_{10}(0.5) = 10\log_{10}(0.25) \approx -6.02\ \mathrm{dB}$.</p>
 <p>The table below summarizes the most common decibel benchmarks in array engineering:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Decibel Value / Linear Amplitude Ratio)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Decibel Value $\Delta L_{\mathrm{dB}}$</th>
@@ -591,7 +594,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 &\qquad + 2a_1 a_2\operatorname{Cov}(X_1, X_2).
 \end{aligned}$$</p>
 <p>Generalizing to $M$ real random variables $X_1, \ldots, X_M$ with constant weights $a_1, \ldots, a_M$, expanding the squared centered sum $\sum_{i=1}^M a_i(X_i - \mu_i)$ term by term—and also decomposing the mean square $P_u = \frac{1}{N}\sum_{n=0}^{N-1} u[n]^2$ of any finite sequence $u[0], \ldots, u[N-1]$ into sample variance $V_N = \frac{1}{N}\sum_{n=0}^{N-1}(u[n]-\bar u)^2$ around $\bar u = \frac{1}{N}\sum_{n=0}^{N-1} u[n]$ plus DC power $\bar u^2$—yields:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-3" class="equation-anchor">$$\begin{aligned}
 \mathbb{E}\!\left[\sum_{i=1}^M a_i X_i\right] &= \sum_{i=1}^M a_i\,\mathbb{E}[X_i],\\
 \operatorname{Var}\!\left(\sum_{i=1}^M a_i X_i\right)
 &= \sum_{i=1}^M a_i^2\operatorname{Var}(X_i)\\
@@ -628,7 +631,7 @@ P_u &= V_N + \bar u^2.
 = \frac{\Delta^2}{12}.
 \end{aligned}$$</p>
 <p>A full-scale sinusoid $A\cos(\omega t)$ over one period $T_0 = 2\pi/\omega$ uses the half-angle rule $\cos^2(\omega t) = \frac{1+\cos(2\omega t)}{2}$ from Eq. (0-1) to give average power $P_s = \frac{A^2}{T_0}\int_0^{T_0}\frac{1+\cos(2\omega t)}{2}\,\mathrm{d}t = \frac{A^2}{2}$ (the cosine integrates to zero). Substituting $\Delta = 2A/2^B$ and taking $10\log_{10}$ yields the classic quantization SNR formula:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-4" class="equation-anchor">$$\begin{aligned}
 \mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{A^2 / 2}{\Delta^2 / 12}\right)\\
 &= 10\log_{10}\!\left(\frac{6A^2}{4A^2\cdot 2^{-2B}}\right)\\
 &= 10\log_{10}\!\left(\frac{3}{2}\cdot 2^{2B}\right)
@@ -643,7 +646,7 @@ P_u &= V_N + \bar u^2.
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-0-2">0.2 Gate 1B: Spherical Approximation, Complex Phasors, and Time–Frequency Foundations [★ Complex &amp; Time–Frequency — Unlocks Chapters 2–3]</h2>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-2-1">0.2.1 Spherical Law of Cosines and Near-Field Fresnel Approximation</h3>
 <p>Let us first find the spatial angle $\gamma \in [0, \pi]$ subtended between two 3D directions $(\theta_1, \phi_{\mathrm{el},1})$ and $(\theta_2, \phi_{\mathrm{el},2})$. Computing the Euclidean dot product of the two default unit vectors $\vec u_1, \vec u_2$ from §0.1.1, factoring $\cos\phi_{\mathrm{el},1}\cos\phi_{\mathrm{el},2}$ out of the first two terms, and applying line 1 of Eq. (0-1), $\sin\theta_1\sin\theta_2 + \cos\theta_1\cos\theta_2 = \cos(\theta_1 - \theta_2)$, produces the <strong>spherical law of cosines</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-5" class="equation-anchor">$$\begin{aligned}
 \cos\gamma &= \vec u_1^\top\vec u_2\\
 &= (\cos\phi_{\mathrm{el},1}\sin\theta_1)(\cos\phi_{\mathrm{el},2}\sin\theta_2)\\
 &\quad + (\cos\phi_{\mathrm{el},1}\cos\theta_1)(\cos\phi_{\mathrm{el},2}\cos\theta_2)\\
@@ -655,7 +658,7 @@ P_u &= V_N + \bar u^2.
 \end{aligned}\tag{0-5}$$</p>
 <p>Sanity-check two limits: when both directions lie in the horizontal plane ($\phi_{\mathrm{el},1} = \phi_{\mathrm{el},2} = 0^\circ$), Eq. (0-5) reduces to $\cos\gamma = \cos(\theta_1 - \theta_2)$; when the two directions coincide, $\cos\gamma = \sin^2\phi_{\mathrm{el}} + \cos^2\phi_{\mathrm{el}} = 1$, so $\gamma = 0$.</p>
 <p>Next, how far must a source sit before its spherical wavefront can safely be approximated as a plane wave? Place the origin at the array geometric center $\vec 0$, a source at $\vec p = r\vec u$ ($r = \|\vec p\|_2 > 0$), and the $m$-th microphone at $\vec r_m$ with radial offset $\rho_m = \|\vec r_m\|_2$. Expanding the squared Euclidean norm of $\vec p - \vec r_m$ gives the exact propagation distance $r_m$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-6" class="equation-anchor">$$\begin{aligned}
 r_m &= \|\,r\vec u - \vec r_m\,\|_2
 = \sqrt{(r\vec u - \vec r_m)^\top(r\vec u - \vec r_m)}\\
 &= \sqrt{r^2\,\vec u^\top\vec u - 2r\,\vec r_m^\top\vec u + \vec r_m^\top\vec r_m}\\
@@ -676,7 +679,7 @@ r_m &= \|\,r\vec u - \vec r_m\,\|_2
 &= \frac{4(\vec r_m^\top\vec u)^2}{r^2} + O\!\left(\frac{\rho_m^3}{r^3}\right).
 \end{aligned}$$</p>
 <p>Substituting $\xi$ and $\xi^2$ into the path difference $\Delta r_m = r_m - r = r\bigl(\frac{1}{2}\xi - \frac{1}{8}\xi^2 + O(\xi^3)\bigr)$ and multiplying through by $r$ turns $O(\rho_m^3/r^3)$ into $O(\rho_m^3/r^2)$, giving the <strong>second-order Fresnel path-difference expansion</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-7" class="equation-anchor">$$\begin{aligned}
 \Delta r_m &= r_m - r
 = r\Biggl[\frac{1}{2}\left(-\frac{2\,\vec r_m^\top\vec u}{r} + \frac{\rho_m^2}{r^2}\right)\\
 &\quad - \frac{1}{8}\cdot\frac{4(\vec r_m^\top\vec u)^2}{r^2} + O\!\left(\frac{\rho_m^3}{r^3}\right)\Biggr]\\
@@ -711,10 +714,12 @@ G_{\mathrm{F}} &= \sqrt{C^2 + S^2} \approx 0.9932.
 </li>
 <li>
 <p><strong>(2) Near-field Fresnel path-difference check</strong>: Set $c = 343\ \mathrm{m/s}$, $f = 1715\ \mathrm{Hz}$ ($\lambda = 0.20\ \mathrm{m}$), and aperture $D = 0.40\ \mathrm{m}$, giving $r_{\mathrm{F}} = 2(0.40)^2 / 0.20 = 1.60\ \mathrm{m}$. For a broadside near-field source at $r = 1.00\ \mathrm{m} \lt  r_{\mathrm{F}}$, $\theta = 0^\circ$ arriving at edge sensor $x_m = +0.20\ \mathrm{m}$:</p>
-</li>
+<ul>
 <li>Exact distance (Eq. (0-6)): $r_m = \sqrt{1.00^2 + 0.20^2} = \sqrt{1.04} \approx 1.019804\ \mathrm{m}$, so $\Delta r_{\mathrm{exact}} = +19.804\ \mathrm{mm}$.</li>
 <li>First-order plane-wave approximation: $\Delta r_1 = -0.20\sin 0^\circ = 0\ \mathrm{mm}$, an error of $19.804\ \mathrm{mm}$ (phase error $360^\circ\times 19.804/200 \approx 35.65^\circ$, exceeding the $22.5^\circ$ tolerance).</li>
 <li>Second-order Fresnel approximation (Eq. (0-7)): $\Delta r_2 = 0 + \frac{0.20^2\times 1^2}{2\times 1.00} = +20.000\ \mathrm{mm}$, cutting residual path error to $0.196\ \mathrm{mm}$ (phase error $0.35^\circ$, over $100\times$ more accurate).</li>
+</ul>
+</li>
 </ul>
 <p>This example shows that in the near field, a first-order plane-wave model misses vital wavefront curvature (the physical cue exploited by Chapter 15's distance bubble), whereas the second-order Fresnel expansion keeps phase error below $1^\circ$ even at $r \approx 0.6\,r_{\mathrm{F}}$. When the source sits very close to the array so $\lvert x_m\rvert/r \to 1$, higher-order Taylor terms matter and one should compute the exact square root in Eq. (0-6).</p>
 <span id="sec-7" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-2-2">0.2.2 Complex Numbers, Euler's Formula, and Rotating Phasors</h3>
@@ -734,7 +739,7 @@ e^{\mathrm{j}\phi}
 = \cos\phi + \mathrm{j}\sin\phi.
 \end{aligned}$$</p>
 <p>A differential-equation check confirms the same result: setting $g(\phi) = \cos\phi + \mathrm{j}\sin\phi$ gives $g'(\phi) = -\sin\phi + \mathrm{j}\cos\phi = \mathrm{j}g(\phi)$ with $g(0) = 1$, matching $e^{\mathrm{j}\phi}$ identically. This yields <strong>Euler's formula</strong> and polar arithmetic:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-8" class="equation-anchor">$$\begin{aligned}
 e^{\mathrm{j}\phi} &= \cos\phi + \mathrm{j}\sin\phi,\\
 \cos\phi &= \frac{e^{\mathrm{j}\phi} + e^{-\mathrm{j}\phi}}{2},\qquad
 \sin\phi = \frac{e^{\mathrm{j}\phi} - e^{-\mathrm{j}\phi}}{2\mathrm{j}},\\
@@ -751,7 +756,7 @@ A\cos(\omega t + \phi)
 \end{aligned}$$</p>
 <p>The static complex number $Z = A e^{\mathrm{j}\phi}$ is called a <strong>phasor</strong>; it packages time-independent amplitude $A$ and initial phase $\phi$ into one arrow. Since every same-frequency wave shares the spinning factor $e^{\mathrm{j}\omega t}$, summing real waves reduces to adding their stationary phasors tip-to-tail and taking the real part at the end.</p>
 <p>Check a minimal hand example: add $\cos(\omega t) + \cos(\omega t - \pi/2)$. Their phasors are $Z_1 = 1$ and $Z_2 = e^{-\mathrm{j}\pi/2} = -\mathrm{j}$, whose sum is $Z = 1 - \mathrm{j}$ with modulus $\sqrt{1^2+(-1)^2} = \sqrt{2}$ and angle $-\pi/4$. The combined wave is immediately $\sqrt{2}\cos(\omega t - \pi/4)$, without touching a single trigonometric identity.</p>
-<p><img alt="Figure 116 Euler rotation, conjugate reflection, and rotating phasor superposition on the complex plane" src="../figures_en/fig116_euler_rotating_phasor.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig116_euler_rotating_phasor.png"><img alt="Figure 116 Euler rotation, conjugate reflection, and rotating phasor superposition on the complex plane" src="../figures_en/fig116_euler_rotating_phasor.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 116, connect the two panels side by side:</p>
 <ul>
 <li><strong>Panel (a) Euler's formula and basic operations on the complex plane</strong>: A unit-circle point $e^{\mathrm{j}\phi}$ splits into horizontal real part $\cos\phi$ and vertical imaginary part $\sin\phi$; conjugation $z^*$ mirrors the arrow across the real axis, while multiplying by $\mathrm{j}$ rotates it $90^\circ$ counterclockwise.</li>
@@ -759,7 +764,7 @@ A\cos(\omega t + \phi)
 </ul>
 <p>Let us now solve the $M$-microphone summation left open in §0.1.1—deriving the <strong>$M$-element uniform linear array beampattern factor (Dirichlet kernel)</strong> used throughout Chapters 2, 3, and 5. First derive the finite geometric sum: for ratio $q \neq 1$, write $S = \sum_{m=0}^{M-1} q^m = 1 + q + \cdots + q^{M-1}$, multiply by $q$ to get $qS = q + q^2 + \cdots + q^M$, and subtract so every interior term cancels, giving $(1-q)S = 1 - q^M$ and hence $S = \frac{1-q^M}{1-q}$.</p>
 <p>For any real phase increment $u \in \mathbb{R}$ ($u \neq 2k\pi$), set $q = e^{-\mathrm{j}u}$. Factor half the phase shift out of the numerator ($e^{-\mathrm{j}Mu/2}$) and denominator ($e^{-\mathrm{j}u/2}$), leaving the prefactor $e^{-\mathrm{j}(M-1)u/2}$, then apply $e^{\mathrm{j}\theta} - e^{-\mathrm{j}\theta} = 2\mathrm{j}\sin\theta$ from Eq. (0-8) and cancel $2\mathrm{j}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-9" class="equation-anchor">$$\begin{aligned}
 A_M(u) &= \sum_{m=0}^{M-1} e^{-\mathrm{j}m u}
 = \frac{1 - e^{-\mathrm{j}M u}}{1 - e^{-\mathrm{j}u}}\\
 &= e^{-\mathrm{j}\frac{M-1}{2}u}\frac{e^{\mathrm{j}Mu/2} - e^{-\mathrm{j}Mu/2}}{e^{\mathrm{j}u/2} - e^{-\mathrm{j}u/2}}\\
@@ -785,7 +790,7 @@ X(f) &= \int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d}t,\\
 x(t) &= \int_{-\infty}^{\infty} X(f)\,e^{+\mathrm{j}2\pi f t}\,\mathrm{d}f.
 \end{aligned}$$</p>
 <p>The forward integral has a simple geometric meaning: multiplying $x(t)$ by the counter-rotating factor $e^{-\mathrm{j}2\pi f t}$ spins the frequency-$f$ phasor back to rest so time integration accumulates its complex amplitude $X(f)$, while every other frequency keeps spinning and cancels out over time. If $x(t)$ is delayed by $\tau_0 > 0$ into $y(t) = x(t - \tau_0)$, substituting $u = t - \tau_0$ ($t = u + \tau_0$, $\mathrm{d}t = \mathrm{d}u$) yields:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-10" class="equation-anchor">$$\begin{aligned}
 Y(f) &= \int_{-\infty}^{\infty} x(t - \tau_0)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d}t\\
 &= \int_{-\infty}^{\infty} x(u)\,e^{-\mathrm{j}2\pi f(u + \tau_0)}\,\mathrm{d}u\\
 &= e^{-\mathrm{j}2\pi f\tau_0}\int_{-\infty}^{\infty} x(u)\,e^{-\mathrm{j}2\pi f u}\,\mathrm{d}u\\
@@ -820,7 +825,7 @@ X^*(f) &= \left(\int_{-\infty}^{\infty} x(t)\,e^{-\mathrm{j}2\pi f t}\,\mathrm{d
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-2-3">0.2.3 Discrete Fourier Transform (DFT) and Circular Cross-Correlation</h3>
 <p>Sampling a continuous acoustic wave $x(t)$ at rate $f_s$ (period $T_s = 1/f_s$) into $x[n] = x(nT_s)$ replicates its spectrum periodically every $f_s$. By the <strong>Nyquist–Shannon sampling theorem</strong>, spectral replicas stay separated only when the highest signal frequency lies strictly below the Nyquist frequency $f_s / 2$; any component $f_0 > f_s/2$ folds into an aliased frequency $\lvert f_0 - m f_s\rvert \le f_s/2$, such as an unfiltered $10\ \mathrm{kHz}$ tone at $f_s = 16\ \mathrm{kHz}$ folding down to $6\ \mathrm{kHz}$.</p>
 <p>For a finite $N$-sample sequence $x[0], \ldots, x[N-1]$, the forward <strong>Discrete Fourier Transform (DFT)</strong>, inverse <strong>IDFT</strong>, and signed physical frequency axis (matching <code>numpy.fft.fftfreq</code> and real one-sided <code>rfftfreq</code>) are defined as:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-11" class="equation-anchor">$$\begin{aligned}
 X[k] &= \sum_{n=0}^{N-1} x[n]\,e^{-\mathrm{j}\frac{2\pi}{N}kn}\qquad(0 \le k \lt  N),\\
 x[n] &= \frac{1}{N}\sum_{k=0}^{N-1} X[k]\,e^{+\mathrm{j}\frac{2\pi}{N}kn}\qquad(0 \le n \lt  N),\\
 f_k^{\mathrm{full}} &= \begin{cases}
@@ -838,7 +843,7 @@ e^{-\mathrm{j}\frac{2\pi}{N}(N - k)n}
 <p>Three core DFT theorems—<strong>Parseval energy conservation</strong>, <strong>circular convolution</strong>, and <strong>discrete cross-correlation</strong>—all rest on one root-of-unity orthogonality sum. For any integer $d$: if $d$ is a multiple of $N$, every term $e^{-\mathrm{j}\frac{2\pi}{N}kd} = 1$ and the sum equals $N$; otherwise $q = e^{-\mathrm{j}\frac{2\pi}{N}d} \neq 1$ satisfies $q^N = e^{-\mathrm{j}2\pi d} = 1$, so the geometric sum $(1 - q^N)/(1 - q) = 0$. Summarizing, $\frac{1}{N}\sum_{k=0}^{N-1} e^{-\mathrm{j}\frac{2\pi}{N}kd} = \delta_N[d]$ (modulo-$N$ impulse).</p>
 <p><strong>1. Parseval's Energy Conservation Theorem</strong></p>
 <p>Intuitively, the DFT merely expresses a signal in an orthogonal complex-sinusoid basis, so total energy cannot appear or vanish. Expanding the frequency-domain sum of squared moduli via Eq. (0-11), exchanging finite summations, and substituting the root-of-unity sum (reducing to $\delta[n-m]$ for $0 \le n, m \lt  N$) gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-12" class="equation-anchor">$$\begin{aligned}
 &\frac{1}{N}\sum_{k=0}^{N-1}\lvert X[k]\rvert^2\\
 &\quad = \frac{1}{N}\sum_{k=0}^{N-1}\left(\sum_{n=0}^{N-1}x[n]e^{-\mathrm{j}\frac{2\pi}{N}kn}\right)\\
 &\qquad \times \left(\sum_{m=0}^{N-1}x^*[m]e^{+\mathrm{j}\frac{2\pi}{N}km}\right)\\
@@ -858,7 +863,7 @@ y_{\mathrm{circ}}[n]
 \end{aligned}$$</p>
 <p>Because the orthogonality sum selects $r \equiv n - m \pmod N$, spectral multiplication performs periodic <strong>circular convolution</strong>. Physical room propagation, however, is aperiodic <strong>linear convolution</strong> $y_{\mathrm{lin}}[n] = \sum_{m=0}^{L_h-1} h[m]x[n-m]$, whose nonzero support spans $L_{\mathrm{lin}} = L_x + L_h - 1$ samples. Without zero-padding ($N = L_x$), the $L_h - 1$ tail samples at $n \ge N$ wrap back modulo $N$ onto the start of the block, causing time-domain circular aliasing (<a href="06_aec.html#sec-6-2-1">Chapter 6 §6.2.1</a>).</p>
 <p>Zero-padding both sequences to length $N_{\mathrm{pad}} \ge L_x + L_h - 1$ before the FFT leaves enough room for the full linear tail so wrap-around never occurs:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-13" class="equation-anchor">$$\begin{aligned}
 N_{\mathrm{pad}} &\ge L_x + L_h - 1 \;\Longrightarrow\\
 \operatorname{IDFT}_{N_{\mathrm{pad}}}\!\bigl\{X_{\mathrm{pad}}[k]\,H_{\mathrm{pad}}[k]\bigr\}[n]
 &= (x * h)[n]\\
@@ -881,7 +886,7 @@ N_{\mathrm{pad}} &\ge L_x + L_h - 1 \;\Longrightarrow\\
 = X_{2,\mathrm{pad}}^*[k].
 \end{aligned}$$</p>
 <p>Combining this with Eq. (0-13)—and setting $x_1 = x_2$ to pair autocorrelation with power spectrum—yields the discrete cross-correlation and <strong>Wiener–Khinchin theorem</strong> (matching <code>scipy.signal.correlate</code>):</p>
-<p>$$\begin{aligned}
+<p id="eq-0-14" class="equation-anchor">$$\begin{aligned}
 R_{12}[q] &\triangleq \sum_{n\in\mathbb{Z}} x_1[n]\,x_2^*[n - q]\\
 &\qquad \bigl(N_{\mathrm{pad}} \ge L_1 + L_2 - 1\bigr),\\
 &\operatorname{DFT}_{N_{\mathrm{pad}}}\!\bigl\{R_{12}^{\mathrm{wrap}}\bigr\}[k]\\
@@ -914,8 +919,9 @@ X[k, \ell] &= \sum_{r=0}^{N-1} x[\ell H + r]\,w_a[r]\,e^{-\mathrm{j}\frac{2\pi}{
 <blockquote>
 <p><strong>Unified Book-Wide STFT Axis Convention</strong>: Chapters 2, 5, and 8 and Appendix A place <strong>frequency-bin index $k$ first and time-frame index $\ell$ second</strong>, written $X_m[k, \ell]$, matching the default <code>F × T</code> 2D spectrogram layout in Python / SciPy / Librosa. Only Chapter 7 (WPE dereverberation) locally uses frame-first $X(n, f)$ to follow Nakatani and <code>nara_wpe</code> conventions; check axis order at software boundaries.</p>
 </blockquote>
-<p><strong>What is spectral leakage?</strong> Truncating a continuous sinusoid to $N$ samples multiplies it in time by a sharp-edged <strong>rectangular window</strong>, which convolves its ideal spectral line with the window's Dirichlet kernel from Eq. (0-9). For large $N$, the mainlobe peaks at $N$ while the first sidelobe sits near $u \approx 3\pi/N$ with height $N/(3\pi/2) = 2N/(3\pi)$, giving ratio $20\log_{10}\!\bigl(\frac{2}{3\pi}\bigr) \approx -13.46\ \mathrm{dB}$ (the exact peak sits slightly before $3\pi/2$, at about <strong>$-13.3\ \mathrm{dB}$</strong>), so strong narrowband tones spill into neighboring bins.</p>
-<p>To suppress sidelobes, engineers typically apply a smooth <strong>periodic (DFT-even) Hann window</strong> (denominator $N$, not $N-1$):</p>
+<p><strong>What is spectral leakage?</strong> Truncating a sinusoid to $N$ samples multiplies it by a <strong>rectangular window</strong> in time. In frequency, this convolves its ideal spectral line with the Dirichlet kernel in Eq. (0-9), spreading energy from a strong narrowband tone into neighboring bins.</p>
+<p>The rectangular window has a mainlobe peak of $N$. Set $v=Nu/2$. For large $N$, the normalized magnitude is approximately $|\sin v/v|$. The first sidelobe falls between $v=\pi$ and $v=2\pi$. Setting the numerator of the derivative of $\sin v/v$ to zero gives $v\cos v-\sin v=0$, with a peak at $v\approx4.4934$, slightly before $3\pi/2$. The peak is about $-13.26\ \mathrm{dB}$ relative to the mainlobe (<a href="https://doi.org/10.1109/PROC.1978.10837">Harris, 1978, Fig. 13</a>).</p>
+<p>To suppress sidelobes, engineers often use a <strong>periodic (DFT-even) Hann window</strong>. The denominator below is $N$, and the stored samples run from $r=0$ to $r=N-1$. The first sample is zero and the next zero occurs at $r=N$, the start of the next period. The last stored sample is generally positive.</p>
 <p>$$\begin{aligned}
 w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &= \frac{1}{2} - \frac{1}{4}e^{+\mathrm{j}\frac{2\pi r}{N}} - \frac{1}{4}e^{-\mathrm{j}\frac{2\pi r}{N}}
@@ -928,7 +934,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &= x[n]\underbrace{\sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H]}_{g[n]}.
 \end{aligned}$$</p>
 <p>Without pointwise division, perfect reconstruction ($\hat x[n] = x[n]$) across the steady interior requires the <strong>Constant / Weighted Overlap-Add (COLA / WOLA) condition</strong>:</p>
-<p>$$g[n] \triangleq \sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H] = 1\qquad(\forall\,n \in \mathbb{Z}).\tag{0-15}$$</p>
+<p id="eq-0-15" class="equation-anchor">$$g[n] \triangleq \sum_{\ell \in \mathbb{Z}} w_a[n - \ell H]\,w_s[n - \ell H] = 1\qquad(\forall\,n \in \mathbb{Z}).\tag{0-15}$$</p>
 <p>Let us check three classic periodic-Hann overlap sums step by step using only $\cos(\theta + \pi) = -\cos\theta$ and $\cos^2\theta = \frac{1+\cos 2\theta}{2}$:</p>
 <ol>
 <li><strong>$50\%$ overlap ($H = N/2$) linear sum</strong>: Adjacent frames differ in phase by $\pi$, so the two cosine terms cancel to $1$.</li>
@@ -936,7 +942,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <li><strong>$75\%$ overlap ($H = N/4$) four-frame squared sum</strong>: Pairing frames $q = 0, 2$ and $q = 1, 3$ forms two $50\%$-overlap squared sums shifted by $N/4$; the double-frequency cosine shifts by $\pi$ and cancels identically to the constant $1.5$.</li>
 </ol>
 <p>Summarizing all three identities:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-16" class="equation-anchor">$$\begin{aligned}
 &\text{(1) }50\%\text{ overlap (}H=N/2,\ 0 \le r \lt  N/2\text{), linear sum:}\\
 &\quad w_{\mathrm{Hann}}[r] + w_{\mathrm{Hann}}\!\left[r+\tfrac{N}{2}\right]\\
 &\qquad = \frac{1-\cos\frac{2\pi r}{N}}{2} + \frac{1+\cos\frac{2\pi r}{N}}{2} = 1;\\
@@ -949,9 +955,10 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 = \left(\frac{3}{4}+\frac{1}{4}\cos\frac{4\pi r}{N}\right)\\
 &\qquad + \left(\frac{3}{4}-\frac{1}{4}\cos\frac{4\pi r}{N}\right) = 1.5.
 \end{aligned}\tag{0-16}$$</p>
+<p>With periodic Hann windows at both analysis and synthesis and $50\%$ overlap, the two window products sum to a value in $[0.5,1]$. The unnormalized amplitude varies by at most $6.02\ \mathrm{dB}$. The discrete samples reach $0.5$ at $r=N/4$, which requires $N$ to be divisible by $4$.</p>
 <p>Equation (0-16) maps onto three standard practices: pure OLA with Hann analysis and rectangular synthesis ($50\%$ overlap, $g \equiv 1$); symmetric <strong>square-root Hann</strong> WOLA $w_a = w_s = \sqrt{w_{\mathrm{Hann}}}$ at $50\%$ overlap (keeping $w_a w_s = w_{\mathrm{Hann}}$ and $g \equiv 1$ while smoothing frame-edge discontinuities after spectral modification); or, when using full Hann on both ends, either dividing pointwise by nonzero $g[n]$ (the NOLA condition) or raising overlap to $75\%$ ($H = N/4$) and dividing by the constant $1.5$ (verified in <code>E00-05</code>).</p>
 <p><img alt="Figure 84 Complex phasor rotation, delay-induced linear phase slope, zero-padded linear convolution, and COLA overlap-add reconstruction" src="../figures_en/fig84_complex_phasor_fourier.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p>Figure 84 visualizes <code>E00-03</code>–<code>E00-05</code> as an independent second parameter set cross-checking the core time–frequency results of §0.2.2–§0.2.4:</p>
+<p>Figure 84 shows the results of <code>E00-03</code>–<code>E00-05</code> alongside the worked examples. On a narrow screen, <a href="../figures_en/fig84_complex_phasor_fourier.png">open the full-size figure</a>. Read the panels in order for phasors, delay-induced phase, convolution, and windowed synthesis.</p>
 <ul>
 <li><strong>Panel (a) Complex phasor addition</strong>: At $f = 1\ \mathrm{kHz}$, direct phasor $Z_1 = 1$ (solid blue) and quarter-cycle delayed phasor $Z_2 = -\mathrm{j}$ at $\Delta\tau = 250\ \mu\mathrm{s}$ (dashed orange) add tip-to-tail into $Z = 1 - \mathrm{j}$ (solid red) of modulus $\sqrt{2} \approx 1.414$ and phase $-45^\circ$.</li>
 <li><strong>Panel (b) Pure-delay linear phase slope ($f_s = 16\ \mathrm{kHz}$)</strong>: Delays of $1, 2, 4$ samples ($62.5, 125, 250\ \mu\mathrm{s}$) trace three straight negative-slope lines through the origin; blue markers show the three <code>E00-03</code> test bins.</li>
@@ -978,7 +985,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <li><strong>Vector and matrix norms</strong>: Common vector norms are the $\ell_1$ norm $\|\vec x\|_1 = \sum_i \lvert x_i\rvert$ (measuring sparsity), Euclidean $\ell_2$ norm $\|\vec x\|_2 = \sqrt{\vec x^H\vec x} = \sqrt{\sum_i \lvert x_i\rvert^2}$ (square root of energy), and $\ell_\infty$ norm $\|\vec x\|_\infty = \max_i \lvert x_i\rvert$ (peak magnitude). Common matrix norms are the <strong>Frobenius norm</strong> $\|\mathbf A\|_F = \sqrt{\sum_{i,j}\lvert A_{ij}\rvert^2} = \sqrt{\operatorname{tr}(\mathbf A^H\mathbf A)}$ and <strong>spectral $\ell_2$ norm</strong> $\|\mathbf A\|_2 = \max_{\|\vec x\|_2 = 1}\|\mathbf A\vec x\|_2$ (maximum amplification factor).</li>
 </ol>
 <p>Collecting the four most frequently used formulas:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-17" class="equation-anchor">$$\begin{aligned}
 \begin{bmatrix}a & b\\ c & d\end{bmatrix}^{-1}
 &= \frac{1}{ad - bc}\begin{bmatrix}d & -b\\ -c & a\end{bmatrix}\quad(ad \neq bc),\\
 \operatorname{tr}(\mathbf A\mathbf B) &= \operatorname{tr}(\mathbf B\mathbf A),\qquad
@@ -993,7 +1000,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <li><strong>Positive-definite length</strong>: $\vec u^H\vec u = \sum_{m=1}^M \lvert u_m\rvert^2 \ge 0$, vanishing if and only if $\vec u = \vec 0$.</li>
 </ul>
 <p>Throughout this book, a linear beamformer output is defined as the conjugate inner product $y = \vec w^H\vec x = \sum_{m=1}^M w_m^* x_m$. For any complex vectors $\vec u, \vec v \in \mathbb{C}^M$, the <strong>Cauchy–Schwarz inequality</strong> gives the tight upper bound on squared inner-product magnitude:</p>
-<p>$$\lvert\vec u^H \vec v\rvert^2 \le (\vec u^H \vec u)(\vec v^H \vec v) = \|\vec u\|_2^2\,\|\vec v\|_2^2,\tag{0-18}$$</p>
+<p id="eq-0-18" class="equation-anchor">$$\lvert\vec u^H \vec v\rvert^2 \le (\vec u^H \vec u)(\vec v^H \vec v) = \|\vec u\|_2^2\,\|\vec v\|_2^2,\tag{0-18}$$</p>
 <p>with equality if and only if $\vec u$ and $\vec v$ are complex-collinear ($\vec u = \alpha\vec v$ for some $\alpha \in \mathbb{C}$, or at least one vector is zero). Here is the full proof: if $\vec v = \vec 0$ both sides vanish; if $\vec v \neq \vec 0$, set the projection scalar $\alpha = \frac{\vec v^H\vec u}{\vec v^H\vec v}$ (with conjugate $\alpha^* = \frac{\vec u^H\vec v}{\vec v^H\vec v}$) and expand the non-negative squared norm of the residual $\vec u - \alpha\vec v$:</p>
 <p>$$\begin{aligned}
 0 \le \|\vec u - \alpha\vec v\|_2^2
@@ -1030,7 +1037,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 \end{aligned}$$</p>
 <p>Checking orthogonality gives $\vec u_1^H\vec u_2 = \frac{1}{2}\bigl(1\cdot 1 + (+\mathrm{j})(+\mathrm{j})\bigr) = \frac{1}{2}(1 - 1) = 0$, and $3\vec u_1\vec u_1^H + 1\vec u_2\vec u_2^H$ reproduces $\mathbf R$ identically.</p>
 <p>The <strong>Hermitian spectral theorem</strong> guarantees that every Hermitian matrix diagonalizes via a unitary eigenvector matrix $\mathbf U$ as $\mathbf R = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$. When $\mathbf R \succ \mathbf 0$ (all $\lambda_m > 0$), this uniquely defines the <strong>Hermitian positive-definite square root</strong> $\mathbf R^{1/2}$ and its inverse $\mathbf R^{-1/2}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-19" class="equation-anchor">$$\begin{aligned}
 \mathbf R &= \mathbf U\boldsymbol{\Lambda}\mathbf U^H = \sum_{m=1}^M \lambda_m\vec u_m\vec u_m^H,\\
 \mathbf R^{\pm 1/2} &= \mathbf U\boldsymbol{\Lambda}^{\pm 1/2}\mathbf U^H.
 \end{aligned}\tag{0-19}$$</p>
@@ -1049,7 +1056,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-3-1">0.3.1 Least Squares, Orthogonal Projection, and Pseudoinverse</h3>
 <p>In localization and separation, we constantly split an $M$-microphone observation into two pieces: the component lying inside the space spanned by target steering vectors, and the residual perpendicular to that space. For a complex matrix $\mathbf A \in \mathbb{C}^{M\times K}$ of rank $r = \operatorname{rank}(\mathbf A)$, the set of all linear combinations of its columns (or rows) is a subspace, and the number of vectors in a maximal linearly independent basis is its dimension.</p>
 <p>The fundamental theorem of linear algebra partitions the input space $\mathbb{C}^K$ and observation space $\mathbb{C}^M$ into two orthogonal complementary pairs (using $\mathbf A^H$ over $\mathbb{C}$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Fundamental Subspace / Definition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Fundamental Subspace</th>
@@ -1102,7 +1109,7 @@ w_{\mathrm{Hann}}[r] &= \frac{1}{2}\!\left(1 - \cos\frac{2\pi r}{N}\right)\\
 &\quad = \mathbf A^H - \mathbf A^H = \mathbf 0.
 \end{aligned}$$</p>
 <p>In particular, setting $K = 1$ and replacing $\mathbf A$ with a real clean speech reference $\vec s \in \mathbb{R}^{N\times 1}$ ($\vec s \neq \vec 0$) gives $\mathbf A^H = \vec s^\top$ and $\mathbf A^H\mathbf A = \|\vec s\|_2^2$. Applying $\mathbf P_{\mathcal R(\vec s)}\hat{\vec s} = \vec s(\vec s^\top\vec s)^{-1}\vec s^\top\hat{\vec s}$ to an estimate $\hat{\vec s}$ yields the <strong>Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)</strong> (<a href="08_speech-separation.html#sec-8-5">Chapter 8 §8.5</a>, <a href="15_target-extraction-diarization.html#sec-15-2">Chapter 15 §15.2</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-0-20" class="equation-anchor">$$\begin{aligned}
 \mathbf P_{\mathcal R(\mathbf A)} &= \mathbf A(\mathbf A^H\mathbf A)^{-1}\mathbf A^H,\\
 \mathbf P_{\mathcal R(\mathbf A)}^\perp &= \mathbf I_M - \mathbf P_{\mathcal R(\mathbf A)},\\
 \vec s_{\mathrm{target}} &= \frac{\vec s^\top\hat{\vec s}}{\|\vec s\|_2^2}\,\vec s,\\
@@ -1175,7 +1182,7 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 &= \frac{\lambda_j}{\sigma_i\sigma_j}\vec v_i^H\vec v_j = \delta_{ij},
 \end{aligned}$$</p>
 <p>where $\delta_{ij}$ is the Kronecker delta ($1$ if $i = j$, else $0$). Extending $\{\vec u_1, \ldots, \vec u_r\}$ to an $M\times M$ unitary matrix $\mathbf U$ yields the <strong>full SVD</strong> and its compact <strong>thin SVD</strong> $\mathbf G = \mathbf U_r\boldsymbol{\Sigma}_r\mathbf V_r^H$:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Factor / Full SVD Shape)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Factor</th>
@@ -1206,7 +1213,7 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 </tbody>
 </table></div>
 <p>For full-column-rank ($r = N$) matrices, the <strong>$\ell_2$ condition number</strong> $\kappa_2(\mathbf G) \triangleq \sigma_1 / \sigma_r \ge 1$ measures the aspect ratio between the longest and shortest semi-axes of the output ellipse. Setting $\tilde{\vec x} = \mathbf V^H\vec x$, unitary invariance gives $\|\mathbf G\vec x\|_2^2 = \sum_{i=1}^r \sigma_i^2\lvert\tilde x_i\rvert^2 \le \sigma_1^2\|\vec x\|_2^2$ (attained at $\vec x = \vec v_1$), so $\|\mathbf G\|_2 = \sigma_1$ and $\|\mathbf G^+\|_2 = 1/\sigma_r$. Summarizing the <strong>SVD</strong>, <strong>Moore–Penrose pseudoinverse</strong> $\mathbf G^+$, and <strong>normal-equation condition-number squaring law</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-21" class="equation-anchor">$$\begin{aligned}
 \mathbf G &= \mathbf U\boldsymbol{\Sigma}\mathbf V^H = \sum_{i=1}^r \sigma_i\,\vec u_i\vec v_i^H\qquad(\sigma_1 \ge \cdots \ge \sigma_r > 0),\\
 \mathbf G^+ &= \mathbf V\boldsymbol{\Sigma}^+\mathbf U^H = \sum_{i=1}^r \frac{1}{\sigma_i}\,\vec v_i\vec u_i^H,\\
 \kappa_2(\mathbf G^H\mathbf G) &= \frac{\sigma_1^2}{\sigma_r^2} = \kappa_2(\mathbf G)^2.
@@ -1217,7 +1224,7 @@ L_{ij} &= \frac{1}{L_{jj}}\!\left(R_{ij} - \sum_{k=1}^{j-1} L_{ik}L_{jk}^*\right
 <p>Suppose noisy data satisfy $\vec y = \vec y_0 + \Delta\vec y$ with $\vec y_0 = \mathbf G\vec x_{\mathrm{true}}$, and the true vector has <strong>no blind nullspace component ($\vec x_{\mathrm{true}} \in \mathcal R(\mathbf G^H)$)</strong> (automatic when $\mathbf G$ has full column rank). Then $\mathbf G^+\mathbf G\vec x_{\mathrm{true}} = \vec x_{\mathrm{true}}$ and applying the pseudoinverse gives $\mathbf G^+\vec y = \vec x_{\mathrm{true}} + \sum_{i=1}^r \frac{\vec u_i^H\Delta\vec y}{\sigma_i}\vec v_i$ (any nullspace component would be annihilated by $\mathbf G$ and unrecoverable). Any tiny singular value $\sigma_r \ll \sigma_1$ amplifies noise along $\vec u_r$ by $1/\sigma_r$.</p>
 <p>Multiplying the two norm bounds $\|\Delta\vec x\|_2 = \|\mathbf G^+\Delta\vec y\|_2 \le \frac{1}{\sigma_r}\|\Delta\vec y\|_2$ and $\|\vec y_0\|_2 = \|\mathbf G\vec x_{\mathrm{true}}\|_2 \le \sigma_1\|\vec x_{\mathrm{true}}\|_2$ and dividing by $\|\vec x_{\mathrm{true}}\|_2\|\vec y_0\|_2$ (for nonzero $\vec x_{\mathrm{true}} \in \mathcal R(\mathbf G^H)$) yields the tight relative-error bound:</p>
 <p>$$\frac{\|\Delta\vec x\|_2}{\|\vec x_{\mathrm{true}}\|_2} \le \kappa_2(\mathbf G)\frac{\|\Delta\vec y\|_2}{\|\vec y_0\|_2}.$$</p>
-<p><img alt="Figure 118 Three-step SVD geometry, ill-conditioned noise amplification, and Tikhonov damping" src="../figures_en/fig118_svd_geometry_conditioning.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig118_svd_geometry_conditioning.png"><img alt="Figure 118 Three-step SVD geometry, ill-conditioned noise amplification, and Tikhonov damping" src="../figures_en/fig118_svd_geometry_conditioning.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 118, pair forward stretching on the left with ill-conditioned inversion on the right:</p>
 <ul>
 <li><strong>Panel (a) Three-step SVD transform and rank-1 truncation</strong>: The input unit circle is rotated by $\mathbf V^H$, stretched along orthogonal axes by $(\sigma_1 = 3, \sigma_2 = 1)$, and rotated by $\mathbf U$ into a tilted ellipse; dropping the minor axis $\sigma_2$ yields the optimal rank-1 approximation along the major axis.</li>
@@ -1240,7 +1247,7 @@ J_\varepsilon(\vec x)
 &\qquad + \frac{\varepsilon}{\sigma_i^2 + \varepsilon}\lvert\tilde y_i\rvert^2.
 \end{aligned}$$</p>
 <p>The unique minimizer sits at $\tilde x_i = \frac{\sigma_i}{\sigma_i^2 + \varepsilon}\tilde y_i$ (with $\tilde x_i = 0$ for $i > r$). Rotating back via $\mathbf V$ and comparing with the regularized normal equation gives the closed-form <strong>Tikhonov soft shrinkage</strong> and <strong>Truncated SVD (TSVD) hard threshold</strong> (relative cutoff $\rho \ge 0$):</p>
-<p>$$\begin{aligned}
+<p id="eq-0-22" class="equation-anchor">$$\begin{aligned}
 \hat{\vec x}_\varepsilon &= (\mathbf G^H\mathbf G + \varepsilon\mathbf I_N)^{-1}\mathbf G^H\vec y\\
 &= \sum_{i=1}^r w_i(\varepsilon)\,\frac{\vec u_i^H\vec y}{\sigma_i}\,\vec v_i,\\
 w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon},\\
@@ -1264,12 +1271,12 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon},\\
 <li>Solve for $\vec y = (\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U)^{-1}\mathbf V\mathbf A^{-1}\vec b$ and substitute back into Step 1 to obtain $\vec x = \bigl[\mathbf A^{-1} - \mathbf A^{-1}\mathbf U(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U)^{-1}\mathbf V\mathbf A^{-1}\bigr]\vec b$.</li>
 </ol>
 <p>Since $\vec b$ is arbitrary, the bracketed matrix is $(\mathbf A + \mathbf U\mathbf C\mathbf V)^{-1}$, yielding the <strong>Sherman–Morrison–Woodbury matrix inversion lemma</strong> (reducing inversion from $O(M^3)$ to $O(K^3)$):</p>
-<p>$$\begin{aligned}
+<p id="eq-0-23" class="equation-anchor">$$\begin{aligned}
 &(\mathbf A + \mathbf U\mathbf C\mathbf V)^{-1}\\
 &\quad = \mathbf A^{-1} - \mathbf A^{-1}\mathbf U\bigl(\mathbf C^{-1} + \mathbf V\mathbf A^{-1}\mathbf U\bigr)^{-1}\mathbf V\mathbf A^{-1}.
 \end{aligned}\tag{0-23}$$</p>
 <p>Now specialize Eq. (0-23) step by step to the single-interferer <strong>Sherman–Morrison rank-one inverse</strong> by setting $K = 1$, $\mathbf A = \sigma_n^2\mathbf I_M$ ($\mathbf A^{-1} = \frac{1}{\sigma_n^2}\mathbf I_M$), $\mathbf U = \vec u$, $\mathbf C = [\sigma_i^2]$ ($\mathbf C^{-1} = \sigma_i^{-2}$), and $\mathbf V = \vec u^H$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-24" class="equation-anchor">$$\begin{aligned}
 \bigl(\sigma_n^2\mathbf I_M + \sigma_i^2\vec u\vec u^H\bigr)^{-1}
 &= \frac{1}{\sigma_n^2}\mathbf I_M\\
 &\quad - \frac{1}{\sigma_n^4}\vec u\left(\frac{1}{\sigma_i^2} + \frac{\vec u^H\vec u}{\sigma_n^2}\right)^{-1}\vec u^H\\
@@ -1307,11 +1314,15 @@ w_i(\varepsilon) &\triangleq \frac{\sigma_i^2}{\sigma_i^2 + \varepsilon},\\
 \end{aligned}$$</p>
 <p>Thus <strong>every circulant matrix shares the exact same Fourier eigenvectors, and its eigenvalues are the $N$-point DFT of its first column $\vec c$</strong>. Frequency-domain block adaptive filtering (FDAF, Chapter 6) relies on this property to replace matrix convolution with $O(N\log N)$ FFT scalar products.</p>
 <ol start="3">
-<li><strong>Vandermonde matrices (ULA manifold and multi-source identifiability)</strong>: Under our §0.2.2 positive-phase convention, the steering matrix of an $M$-mic ULA for $K$ far-field sources has entries $A_{mk} = z_k^{m-1}$ ($m = 1, \ldots, M$, $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$)—a complex Vandermonde matrix. To evaluate the square $M = K$ determinant $D_K(z_1, \ldots, z_K)$:
-   - View $D_K$ as a degree-$(K-1)$ polynomial in $z_K$. Whenever $z_K = z_i$ ($i \lt  K$), two columns match and the determinant vanishes, so $D_K$ contains every linear factor $\prod_{i=1}^{K-1}(z_K - z_i)$.
-   - Expanding along column $K$ shows the leading coefficient of $z_K^{K-1}$ is the $(K-1)\times(K-1)$ minor $D_{K-1}(z_1, \ldots, z_{K-1})$, so $D_K = D_{K-1}\prod_{i=1}^{K-1}(z_K - z_i)$. Inducting from $D_2 = z_2 - z_1$ produces the product formula:</li>
+<li>
+<p><strong>Vandermonde matrices (ULA manifold and multi-source identifiability)</strong>: Under our §0.2.2 positive-phase convention, the steering matrix of an $M$-mic ULA for $K$ far-field sources has entries $A_{mk} = z_k^{m-1}$ ($m = 1, \ldots, M$, $z_k = e^{+\mathrm{j}\kappa d\sin\theta_k}$)—a complex Vandermonde matrix. To evaluate the square $M = K$ determinant $D_K(z_1, \ldots, z_K)$:</p>
+<ul>
+<li>View $D_K$ as a degree-$(K-1)$ polynomial in $z_K$. Whenever $z_K = z_i$ ($i \lt  K$), two columns match and the determinant vanishes, so $D_K$ contains every linear factor $\prod_{i=1}^{K-1}(z_K - z_i)$.</li>
+<li>Expanding along column $K$ shows the leading coefficient of $z_K^{K-1}$ is the $(K-1)\times(K-1)$ minor $D_{K-1}(z_1, \ldots, z_{K-1})$, so $D_K = D_{K-1}\prod_{i=1}^{K-1}(z_K - z_i)$. Inducting from $D_2 = z_2 - z_1$ produces the product formula:</li>
+</ul>
+</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-0-25" class="equation-anchor">$$\begin{aligned}
 \mathbf F\mathbf C\mathbf F^H &= \operatorname{diag}\!\bigl(\operatorname{DFT}(\vec c)\bigr),\\
 &\det\!\begin{bmatrix}
 1 & 1 & \cdots & 1\\
@@ -1321,8 +1332,8 @@ z_1^{K-1} & z_2^{K-1} & \cdots & z_K^{K-1}
 \end{bmatrix}\\
 &\quad = \prod_{1 \le i \lt  j \le K} (z_j - z_i).
 \end{aligned}\tag{0-25}$$</p>
-<p>Equation (0-25) establishes the exact identifiability criterion for a ULA: as long as $K \le M$ and all spatial phase nodes $z_1, \ldots, z_K$ are distinct (no coinciding angles and no grating-lobe folding for $d > \lambda/2$), the steering matrix has full column rank, underpinning MUSIC and ESPRIT in Chapter 4.</p>
-<p><img alt="Figure 85 Column-space orthogonal projection, singular-value spectrum, Tikhonov diagonal loading, and Woodbury rank-one update" src="../figures_en/fig85_subspace_projection_svd.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p>Equation (0-25) gives the conditions for full column rank of the ULA steering matrix. The source count must satisfy $K\le M$, and the spatial phase nodes $z_1,\ldots,z_K$ must be pairwise distinct. Different directions can give the same node. At $d=\lambda/2$, for example, the $+90^\circ$ and $-90^\circ$ endfire directions both give $-1$. MUSIC and ESPRIT in Chapter 4 also require $K\lt M$. MUSIC needs at least one noise-subspace dimension, and ESPRIT needs at least $K$ rows in each shifted subarray to retain all signal dimensions.</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig85_subspace_projection_svd.png"><img alt="Figure 85 Column-space orthogonal projection, singular-value spectrum, Tikhonov diagonal loading, and Woodbury rank-one update" src="../figures_en/fig85_subspace_projection_svd.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 85 visualizes <code>E00-06</code>–<code>E00-08</code> as an independent numerical parameter set cross-checking the four linear-algebra mechanisms of §0.3.1–§0.3.4:</p>
 <ul>
 <li><strong>Panel (a) Column-space projection and left-nullspace split</strong>: In a length-preserving 2D orthogonal cross-section of <code>E00-06</code> ($\|\vec b\|_2^2 = 2.000$), $\vec b$ splits uniquely into column-space approximation $\vec b_\parallel = \mathbf P_{\mathcal R(\mathbf A)}\vec b$ (green arrow, $\|\vec b_\parallel\|_2^2 = 1.333$) and perpendicular residual $\vec b_\perp$ (red arrow, $\|\vec b_\perp\|_2^2 = 0.667$), satisfying the complex Pythagorean theorem.</li>
@@ -1337,7 +1348,7 @@ z_1^{K-1} & z_2^{K-1} & \cdots & z_K^{K-1}
 <p>The geometric intuition is direct: Hermitian $\mathbf H$ defines $M$ orthogonal principal axes $\vec u_1, \ldots, \vec u_M$ whose energy gains are $\lambda_1, \ldots, \lambda_M$. Decomposing any vector $\vec w$ onto those axes turns the Rayleigh quotient into a weighted average of the eigenvalues, which can never exceed $\lambda_1$ or fall below $\lambda_M$.</p>
 <p>Test three directions on the $2\times 2$ matrix $\mathbf H = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}$ from §0.2.5 ($\lambda_1 = 3, \lambda_2 = 1$): $\vec w_a = [1, 0]^\top$ gives $R = 2/1 = 2$; the principal eigenvector $\vec w_b = [1, 1]^\top$ gives $R = 6/2 = 3 = \lambda_1$; and the minor eigenvector $\vec w_c = [1, -1]^\top$ gives $R = 2/2 = 1 = \lambda_2$.</p>
 <p>Write out the full derivation: substitute the spectral decomposition $\mathbf H = \mathbf U\boldsymbol{\Lambda}\mathbf U^H$ from Eq. (0-19) and rotate coordinates to $\vec z = \mathbf U^H\vec w$. Because $\mathbf U$ is unitary, $\vec z^H\vec z = \vec w^H\mathbf U\mathbf U^H\vec w = \|\vec w\|_2^2 > 0$. Defining non-negative weights $p_m = \lvert z_m\rvert^2 / \|\vec z\|_2^2 \ge 0$ ($\sum_{m=1}^M p_m = 1$) gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-26" class="equation-anchor">$$\begin{aligned}
 R(\mathbf H, \vec w) &= \frac{\vec w^H\mathbf U\boldsymbol{\Lambda}\mathbf U^H\vec w}{\vec w^H\vec w}
 = \frac{\vec z^H\boldsymbol{\Lambda}\vec z}{\vec z^H\vec z}\\
 &= \sum_{m=1}^M \lambda_m\,\frac{\lvert z_m\rvert^2}{\|\vec z\|_2^2}
@@ -1358,7 +1369,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \end{aligned}$$</p>
 <p>Inverting gives $\vec w = \mathbf L^{-H}\tilde{\vec w}$, where $\mathbf L^{-H} \triangleq (\mathbf L^H)^{-1}$ satisfies $(\mathbf L^{-H})^H = \bigl((\mathbf L^H)^H\bigr)^{-1} = \mathbf L^{-1}$ because inversion and conjugate transposition commute.</p>
 <p>Numerically, avoid feeding the non-Hermitian product $\mathbf R_{nn}^{-1}\mathbf R_{ss}$ to a general non-symmetric eigensolver (round-off can produce spurious imaginary parts). Instead, Cholesky-factor $\mathbf R_{nn} = \mathbf L\mathbf L^H$ (§0.3.2) and apply the whitening change of variables above:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-27" class="equation-anchor">$$\begin{aligned}
 \vec w^H\mathbf R_{ss}\vec w
 &= \bigl(\mathbf L^{-H}\tilde{\vec w}\bigr)^H\mathbf R_{ss}\bigl(\mathbf L^{-H}\tilde{\vec w}\bigr)\\
 &= \tilde{\vec w}^H\bigl(\mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}\bigr)\tilde{\vec w}
@@ -1380,7 +1391,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \end{aligned}$$</p>
 <p>and $\vec z^H\tilde{\mathbf R}_{ss}\vec z = (\mathbf L^{-H}\vec z)^H\mathbf R_{ss}(\mathbf L^{-H}\vec z) \ge 0$ for every $\vec z \in \mathbb{C}^M$. Thus $\tilde{\mathbf R}_{ss}$ is strictly Hermitian positive semidefinite and ready for a standard Hermitian eigensolver.</p>
 <p>Diagonalize $\tilde{\mathbf R}_{ss} = \mathbf Q\boldsymbol{\Lambda}_{\mathrm{GEV}}\mathbf Q^H$ with unitary $\mathbf Q = [\vec q_1, \ldots, \vec q_M]$, so $\mathbf L^{-1}\mathbf R_{ss}\mathbf L^{-H}\vec q_m = \lambda_m^{\mathrm{GEV}}\vec q_m$. Transforming back via $\vec\phi_m = \mathbf L^{-H}\vec q_m$ ($\vec q_m = \mathbf L^H\vec\phi_m$) and left-multiplying by $\mathbf L$ gives the generalized eigenproblem $\mathbf R_{ss}\vec\phi_m = \lambda_m^{\mathrm{GEV}}\mathbf R_{nn}\vec\phi_m$. Collecting $\boldsymbol{\Phi} = \mathbf L^{-H}\mathbf Q$ achieves <strong>simultaneous congruence diagonalization</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-28" class="equation-anchor">$$\begin{aligned}
 \boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} &= \mathbf Q^H\mathbf L^{-1}(\mathbf L\mathbf L^H)\mathbf L^{-H}\mathbf Q = \mathbf I_M,\\
 \boldsymbol{\Phi}^H\mathbf R_{ss}\boldsymbol{\Phi} &= \mathbf Q^H\tilde{\mathbf R}_{ss}\mathbf Q = \boldsymbol{\Lambda}_{\mathrm{GEV}}\\
 &= \operatorname{diag}\!\bigl(\lambda_1^{\mathrm{GEV}}, \ldots, \lambda_M^{\mathrm{GEV}}\bigr).
@@ -1419,7 +1430,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 &= \frac{1}{8}\begin{bmatrix}5 - \mathrm{j}2\\ -2 + \mathrm{j}4\end{bmatrix}.
 \end{aligned}$$</p>
 <p>Under asymmetric colored noise, $\mathbf R_{nn}^{-1}$ jointly adjusts both channel amplitude ratio ($\sqrt{29} : \sqrt{20}$) and relative phase, gaining an extra $+1.02\ \mathrm{dB}$ of SINR without adding a microphone (when noise diagonals are equal as in <code>E00-09</code>, optimal weights equalize magnitude and tune only phase). Watch the practical boundary: when speech leakage coincides with steering-vector mismatch, a fixed distortionless constraint causes target self-cancellation (<a href="05_beamforming.html#sec-5-4-1">Chapter 5 §5.4.1</a>).</p>
-<p><img alt="Figure 86 Hermitian Rayleigh quotient trajectory, generalized-eigenvalue joint diagonalization, and Khatri–Rao virtual aperture expansion" src="../figures_en/fig86_hermitian_rayleigh_gev.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig86_hermitian_rayleigh_gev.png"><img alt="Figure 86 Hermitian Rayleigh quotient trajectory, generalized-eigenvalue joint diagonalization, and Khatri–Rao virtual aperture expansion" src="../figures_en/fig86_hermitian_rayleigh_gev.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 86 visualizes <code>E00-09</code> and <code>E00-10</code>, cross-checking the Rayleigh quotient and GEV whitening of this section alongside the coarray virtual aperture of <a href="18_appendix-advanced-math.html#sec-18-3-3">Appendix C §18.3.3</a>:</p>
 <ul>
 <li><strong>Panel (a) Standard Hermitian Rayleigh quotient</strong>: For the symmetric $2\times 2$ noise covariance $\mathbf R_{nn}$ in <code>E00-09</code> (diagonal $2$, off-diagonal $1$), the quotient $2 + \sin(2\psi)$ along real unit vectors $\vec w(\psi) = [\cos\psi, \sin\psi]^\top$ remains bounded strictly between $\lambda_{\min} = 1.0$ ($\psi = -45^\circ$) and $\lambda_{\max} = 3.0$ ($\psi = +45^\circ$).</li>
@@ -1433,7 +1444,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 <p>When adjusting complex beamformer weights $\vec w = \vec w_{\mathrm{R}} + \mathrm{j}\vec w_{\mathrm{I}} \in \mathbb{C}^M$ to minimize a real output power $J(\vec w) = \vec w^H\mathbf R\vec w \in \mathbb{R}$, newcomers often hit a conceptual roadblock.</p>
 <p>Classical complex analysis demands that a holomorphic function $f(w) = u + \mathrm{j}v$ satisfy the Cauchy–Riemann equations $\partial u/\partial w_{\mathrm{R}} = \partial v/\partial w_{\mathrm{I}}$ and $\partial u/\partial w_{\mathrm{I}} = -\partial v/\partial w_{\mathrm{R}}$. Testing the simplest real power function $J(w) = \lvert w\rvert^2 = w_{\mathrm{R}}^2 + w_{\mathrm{I}}^2$ gives $u = w_{\mathrm{R}}^2 + w_{\mathrm{I}}^2$ and $v \equiv 0$, so $\partial u/\partial w_{\mathrm{R}} = 2w_{\mathrm{R}}$ while $\partial v/\partial w_{\mathrm{I}} = 0$—unequal everywhere except the origin. Hence real-valued objectives are almost never holomorphic. Why, then, do array papers differentiate with respect to $\vec w^*$?</p>
 <p><strong>Prerequisite Refresher (Starting from Real Partial Derivatives)</strong>: Although $J : \mathbb{C}^M \to \mathbb{R}$ is not holomorphic, it is completely smooth as a real function of the $2M$ coordinates $(\vec w_{\mathrm{R}}, \vec w_{\mathrm{I}}) \in \mathbb{R}^{2M}$. <strong>Wirtinger calculus</strong> ($\mathbb{CR}$-calculus; Wirtinger 1927; Brandwood 1983) defines linear combinations of real partials so we never have to double matrix dimensions into real block systems; instead we differentiate formally as if $(\vec w, \vec w^*)$ were <strong>independent variables</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-29" class="equation-anchor">$$\begin{aligned}
 \frac{\partial}{\partial\vec w}
 &\triangleq \frac{1}{2}\left(\frac{\partial}{\partial\vec w_{\mathrm{R}}} - \mathrm{j}\frac{\partial}{\partial\vec w_{\mathrm{I}}}\right),\\
 \frac{\partial}{\partial\vec w^*}
@@ -1448,15 +1459,15 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 \end{aligned}$$</p>
 <p>Why does the product rule still hold for $\partial/\partial w^*$? Because $\partial/\partial w^*$ is simply a linear combination of the ordinary real partials $\partial/\partial w_{\mathrm{R}}$ and $\partial/\partial w_{\mathrm{I}}$, each obeying Leibniz's rule, so $\frac{\partial(fg)}{\partial w^*} = \frac{\partial f}{\partial w^*}g + f\frac{\partial g}{\partial w^*}$ follows automatically.</p>
 <p><strong>Why does the conjugate derivative of a real quadratic form have no factor of $2$?</strong> Check the 1D quadratic $J(w) = r\lvert w\rvert^2 = r(w_{\mathrm{R}}^2 + w_{\mathrm{I}}^2)$ ($r \in \mathbb{R}$): real partials give $\partial J/\partial w_{\mathrm{R}} = 2r w_{\mathrm{R}}$ and $\partial J/\partial w_{\mathrm{I}} = 2r w_{\mathrm{I}}$, and substituting into Eq. (0-29) cancels the $2$ against $\frac{1}{2}$ to yield $\frac{\partial J}{\partial w^*} = r w$.</p>
-<p>Treating $w$ and $w^*$ as independent variables gives the same answer directly: $r\cdot 1\cdot w + r w^*\cdot 0 = r w$. Some adaptive-filtering texts (such as Brandwood 1983) omit the leading $\frac{1}{2}$ in Eq. (0-29), doubling the gradient while leaving stationary points identical.</p>
+<p>Treating $w$ and $w^*$ as independent variables gives the same answer directly: $r\cdot 1\cdot w + r w^*\cdot 0 = r w$. Brandwood (1983), Eqs. (6) and (13), retains $\frac{1}{2}$ in the complex gradient definition. Another convention defines the gradient as twice the conjugate partial derivative. Account for the factor of two when comparing step sizes. Both conventions give the same stationary points.</p>
 <p>Extending the scalar rules entrywise to $\vec w \in \mathbb{C}^M$: $\vec a^H\vec w = \sum_m a_m^* w_m$ contains no $w_m^*$, so its conjugate derivative is zero; $\vec w^H\vec a = \sum_m w_m^* a_m$ differentiates to $a_m$; and the Hermitian form $\vec w^H\mathbf R\vec w = \sum_{m,i} w_m^* R_{mi} w_i$ treats $w_i$ as constant when differentiating with respect to $w_m^*$, leaving row product $\sum_i R_{mi} w_i = [\mathbf R\vec w]_m$. Writing $\nabla_{\vec w^*} \equiv \frac{\partial}{\partial\vec w^*}$ summarizes the <strong>three vector Wirtinger identities</strong> used throughout the book:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-30" class="equation-anchor">$$\begin{aligned}
 \nabla_{\vec w^*}\bigl(\vec a^H\vec w\bigr) &= \vec 0,\qquad
 \nabla_{\vec w^*}\bigl(\vec w^H\vec a\bigr) = \vec a,\\
 \nabla_{\vec w^*}\bigl(\vec w^H\mathbf R\vec w\bigr) &= \mathbf R\vec w\qquad(\mathbf R = \mathbf R^H).
 \end{aligned}\tag{0-30}$$</p>
 <p><strong>Why does steepest descent point along $-\nabla_{\vec w^*}J$, whereas $-\nabla_{\vec w}J$ climbs uphill along the imaginary axis?</strong> Write the first-order total differential of real $J(\vec w)$ under perturbation $\delta\vec w = \delta\vec w_{\mathrm{R}} + \mathrm{j}\delta\vec w_{\mathrm{I}}$. Using $\operatorname{Re}\{(a - \mathrm{j}b)(c + \mathrm{j}d)\} = ac + bd$, pack both real gradients back into one complex inner product:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-31" class="equation-anchor">$$\begin{aligned}
 \mathrm{d}J &= \left(\frac{\partial J}{\partial\vec w_{\mathrm{R}}}\right)^\top\delta\vec w_{\mathrm{R}}
 + \left(\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\right)^\top\delta\vec w_{\mathrm{I}}\\
 &= 2\operatorname{Re}\Biggl\{\frac{1}{2}\left(\frac{\partial J}{\partial\vec w_{\mathrm{R}}} - \mathrm{j}\frac{\partial J}{\partial\vec w_{\mathrm{I}}}\right)^\top\\
@@ -1470,7 +1481,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 <p>The geometry of Lagrange multipliers is simple: if you must stay on a line or flat plane (the constraint manifold) while searching for the lowest valley point, then at the optimum the steepest-uphill direction (the objective gradient) must be <strong>strictly perpendicular to the constraint plane</strong>—otherwise nudging slightly along the plane would lower the cost further. Being perpendicular to the plane means the gradient is a linear combination of the constraint normal vectors.</p>
 <p>Let $\mathbf R \in \mathbb{C}^{M\times M}$ be strictly positive definite, $\mathbf C \in \mathbb{C}^{M\times K}$ ($K \le M$) have full column rank, and $\vec f \in \mathbb{C}^K$ hold desired responses. We minimize $\vec w^H\mathbf R\vec w$ subject to $\mathbf C^H\vec w = \vec f$.</p>
 <p>Why write the Lagrange term as the conjugate-symmetric sum $2\operatorname{Re}\{\vec\lambda^H\vec h\} = \vec\lambda^H\vec h + \vec h^H\vec\lambda$? Expanding one constraint $h = h_{\mathrm R} + \mathrm{j}h_{\mathrm I} = 0$ with multiplier $\lambda = \lambda_{\mathrm R} + \mathrm{j}\lambda_{\mathrm I}$ gives $2\operatorname{Re}\{\lambda^* h\} = 2\lambda_{\mathrm R}h_{\mathrm R} + 2\lambda_{\mathrm I}h_{\mathrm I}$, which keeps the Lagrangian real while imposing $2K$ real multipliers on both the real and imaginary parts of $\mathbf C^H\vec w - \vec f = \vec 0$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-32" class="equation-anchor">$$\begin{aligned}
 \mathcal L(\vec w, \vec\lambda)
 &= \vec w^H\mathbf R\vec w + \vec\lambda^H(\mathbf C^H\vec w - \vec f)\\
 &\quad + (\vec w^H\mathbf C - \vec f^H)\vec\lambda.
@@ -1483,7 +1494,7 @@ y &= \vec w^H\vec x = \vec w^H\mathbf L\mathbf L^{-1}\vec x\\
 &\Longrightarrow\quad \vec\lambda = -\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f.
 \end{aligned}$$</p>
 <p>Because $\mathbf R \succ \mathbf 0$ and $\mathbf C$ has full column rank, the $K\times K$ matrix $\mathbf C^H\mathbf R^{-1}\mathbf C \succ \mathbf 0$ is strictly invertible. Substituting $\vec\lambda$ back into $\vec w$—and specializing to $K = 1$ ($\mathbf C = \vec a$, $f = 1$)—produces closed-form <strong>LCMV</strong> and <strong>MVDR</strong> beamformers and their minimum output powers:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-33" class="equation-anchor">$$\begin{aligned}
 \vec w_{\mathrm{LCMV}} &= \mathbf R^{-1}\mathbf C\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f,\\
 P_{\min}^{\mathrm{LCMV}} &= \vec f^H\bigl(\mathbf C^H\mathbf R^{-1}\mathbf C\bigr)^{-1}\vec f,\\
 \vec w_{\mathrm{MVDR}} &= \frac{\mathbf R^{-1}\vec a}{\vec a^H\mathbf R^{-1}\vec a},\\
@@ -1498,7 +1509,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 \end{aligned}$$</p>
 <p>Because $\mathbf R \succ \mathbf 0$, any nonzero $\vec d$ strictly increases cost, proving $\vec w_*$ is the unique global minimizer.</p>
 <p>Watch one conjugation detail in Eq. (0-33): if you specify complex beamformer gains $\vec w^H\vec c_k = g_k$ with nonzero imaginary part, then because $(\mathbf C^H\vec w)_k = (\vec w^H\vec c_k)^*$, the constraint vector entry must store the conjugate $f_k = g_k^*$.</p>
-<p><img alt="Figure 120 Complex-plane Wirtinger steepest descent and MVDR/Frost constraint geometry" src="../figures_en/fig120_wirtinger_mvdr_frost_geometry.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig120_wirtinger_mvdr_frost_geometry.png"><img alt="Figure 120 Complex-plane Wirtinger steepest descent and MVDR/Frost constraint geometry" src="../figures_en/fig120_wirtinger_mvdr_frost_geometry.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 120, link the complex gradient of §0.4.1 on the left to the constrained beamforming geometry of this section on the right:</p>
 <ul>
 <li><strong>Panel (a) Wirtinger steepest descent vs. wrong mirrored direction</strong>: The green arrow $-\nabla_{w^*}J$ always points straight downhill perpendicular to the level circles, whereas the red arrow $-\nabla_w J$ agrees only on the real axis and climbs uphill along the imaginary axis.</li>
@@ -1538,7 +1549,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 &= \mathbf P_\perp\vec z + \vec w_{\mathrm q},
 \end{aligned}$$</p>
 <p>with quiescent solution $\vec w_{\mathrm{q}} = \mathbf C(\mathbf C^H\mathbf C)^{-1}\vec f$ and orthogonal complement projector $\mathbf P_\perp = \mathbf I_M - \mathbf C(\mathbf C^H\mathbf C)^{-1}\mathbf C^H$, satisfying $\mathbf C^H\mathbf P_\perp = \mathbf 0$ and $\mathbf P_\perp\vec w_{\mathrm{q}} = \vec 0$. Substituting $\vec z = \vec w^{(t)} - \mu\mathbf R\vec w^{(t)}$ yields the <strong>Frost projected-gradient recursion</strong> and its step-size stability bound:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-34" class="equation-anchor">$$\begin{aligned}
 \vec w^{(t+1)} &= \mathbf P_\perp\bigl(\vec w^{(t)} - \mu\,\mathbf R\vec w^{(t)}\bigr) + \vec w_{\mathrm{q}},\\
 \vec e^{(t+1)} &\triangleq \vec w^{(t+1)} - \vec w_{\mathrm{LCMV}}\\
 &= \bigl(\mathbf I_M - \mu\,\mathbf P_\perp\mathbf R\mathbf P_\perp\bigr)\vec e^{(t)},\\
@@ -1562,7 +1573,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 \nabla_{\Delta\vec p}\tilde J &= \mathbf J^{(t)\top}\bigl(\vec r^{(t)} + \mathbf J^{(t)}\Delta\vec p\bigr) + \lambda_{\mathrm{LM}}\Delta\vec p = \vec 0.
 \end{aligned}$$</p>
 <p>Rearranging yields the <strong>Gauss–Newton / Levenberg–Marquardt (LM)</strong> update:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-35" class="equation-anchor">$$\begin{aligned}
 &\Bigl(\mathbf J^\top\bigl(\vec p^{(t)}\bigr)\mathbf J\bigl(\vec p^{(t)}\bigr) + \lambda_{\mathrm{LM}}\mathbf I\Bigr)\Delta\vec p^{(t)}\\
 &\qquad = -\mathbf J^\top\bigl(\vec p^{(t)}\bigr)\vec r\bigl(\vec p^{(t)}\bigr),\\
 &\vec p^{(t+1)} = \vec p^{(t)} + \Delta\vec p^{(t)}.
@@ -1578,7 +1589,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 <ul>
 <li><strong>Bayes' rule, log-odds, and Sigmoid / Softmax</strong>: Joint-probability symmetry $P(H_1\mid E)P(E) = P(E\mid H_1)P(H_1)$ gives Bayes' theorem. In voice activity detection (VAD) and multi-cue fusion (<a href="15_target-extraction-diarization.html#sec-15-5">Chapter 15 §15.5</a>), taking the natural log of the posterior odds turns probability ratios into <strong>log-odds</strong> $\ell = \ln\frac{p}{1-p}$, converting products of conditionally independent cues into simple sums. Mapping real log-odds back to $(0, 1)$ probabilities gives the <strong>Sigmoid</strong> $\sigma(\ell) = \frac{1}{1+e^{-\ell}}$, generalizing to $K$ mutually exclusive classes via <strong>Softmax</strong>:</li>
 </ul>
-<p>$$\begin{aligned}
+<p id="eq-0-36" class="equation-anchor">$$\begin{aligned}
 \ln\frac{P(H_1\mid E)}{P(H_0\mid E)}
 &= \ln\frac{P(H_1)}{P(H_0)}\\
 &\quad + \ln\frac{P(E\mid H_1)}{P(E\mid H_0)},\\
@@ -1586,12 +1597,12 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 \operatorname{softmax}_k(\vec z) &= \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}.
 \end{aligned}\tag{0-36}$$</p>
 <ul>
-<li><strong>Real Gaussian density and MLE / MAP / MMSE criteria</strong>: An $M$-dimensional real Gaussian $\vec x \sim \mathcal N(\vec\mu, \boldsymbol{\Sigma})$ ($\boldsymbol{\Sigma} \succ \mathbf 0$) has density:</li>
-</ul>
+<li>
+<p><strong>Real Gaussian density and MLE / MAP / MMSE criteria</strong>: An $M$-dimensional real Gaussian $\vec x \sim \mathcal N(\vec\mu, \boldsymbol{\Sigma})$ ($\boldsymbol{\Sigma} \succ \mathbf 0$) has density:</p>
 <p>$$\begin{aligned}
-  p(\vec x) &= (2\pi)^{-M/2}(\det\boldsymbol{\Sigma})^{-1/2}\\
-  &\quad \times \exp\!\left(-\frac{1}{2}(\vec x-\vec\mu)^\top\boldsymbol{\Sigma}^{-1}(\vec x-\vec\mu)\right).
-  \end{aligned}$$</p>
+    p(\vec x) &= (2\pi)^{-M/2}(\det\boldsymbol{\Sigma})^{-1/2}\\
+    &\quad \times \exp\!\left(-\frac{1}{2}(\vec x-\vec\mu)^\top\boldsymbol{\Sigma}^{-1}(\vec x-\vec\mu)\right).
+    \end{aligned}$$</p>
 <p>Estimating unknown parameters $\theta$ from noisy data $\vec x$ uses three criteria:</p>
 <ul>
 <li><strong>Maximum Likelihood (MLE)</strong>: Maximizes $\arg\max_\theta p(\vec x\mid\theta)$ without assuming any prior;</li>
@@ -1599,12 +1610,14 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 <li>
 <p><strong>Minimum Mean-Square Error (MMSE)</strong>: Let $\mu_{\theta|\vec x} \triangleq \mathbb{E}[\theta\mid\vec x]$ be the posterior mean. Adding and subtracting $\mu_{\theta|\vec x}$ inside the conditional MSE yields:</p>
 <p>$$\begin{aligned}
-    \mathbb{E}\bigl[(\theta - \hat\theta)^2 \mid \vec x\bigr]
-    &= \mathbb{E}\bigl[(\theta - \mu_{\theta|\vec x} + \mu_{\theta|\vec x} - \hat\theta)^2 \mid \vec x\bigr]\\
-    &= \operatorname{Var}(\theta\mid\vec x) + (\hat\theta - \mu_{\theta|\vec x})^2
-    \ge \operatorname{Var}(\theta\mid\vec x),
-    \end{aligned}$$</p>
+        \mathbb{E}\bigl[(\theta - \hat\theta)^2 \mid \vec x\bigr]
+        &= \mathbb{E}\bigl[(\theta - \mu_{\theta|\vec x} + \mu_{\theta|\vec x} - \hat\theta)^2 \mid \vec x\bigr]\\
+        &= \operatorname{Var}(\theta\mid\vec x) + (\hat\theta - \mu_{\theta|\vec x})^2
+        \ge \operatorname{Var}(\theta\mid\vec x),
+        \end{aligned}$$</p>
 <p>because the cross term vanishes via $\mathbb{E}[\theta - \mu_{\theta|\vec x}\mid\vec x] = 0$. Thus $\hat\theta_{\mathrm{MMSE}} = \mathbb{E}[\theta\mid\vec x]$ is uniquely optimal (coinciding with MAP in linear-Gaussian models, yielding the Wiener and Kalman filters of §0.5.3).</p>
+</li>
+</ul>
 </li>
 <li>
 <p><strong>Population moments vs. finite-snapshot sample covariance</strong>: Given $L$ snapshots $\{\vec x_\ell\}_{\ell=1}^L$ at one bin with sample mean $\bar{\vec x} = \frac{1}{L}\sum_\ell \vec x_\ell$, expanding the centered sample covariance $\hat{\mathbf C} = \frac{1}{L}\sum_\ell (\vec x_\ell - \bar{\vec x})(\vec x_\ell - \bar{\vec x})^H$ shows it differs from the uncentered second moment $\hat{\mathbf R} = \frac{1}{L}\sum_\ell \vec x_\ell\vec x_\ell^H$ by the rank-one outer product $\hat{\mathbf C} = \hat{\mathbf R} - \bar{\vec x}\bar{\vec x}^H$ (the complex-vector counterpart of $P_u = V_N + \bar u^2$ in Eq. (0-3)). Even for zero-mean populations, finite-snapshot $\bar{\vec x}$ is rarely zero; whenever $L \lt  M$, $\operatorname{rank}(\hat{\mathbf R}) \le L \lt  M$ guarantees singularity.</p>
@@ -1612,7 +1625,7 @@ P_{\min}^{\mathrm{MVDR}} &= \frac{1}{\vec a^H\mathbf R^{-1}\vec a}.
 </ul>
 <p><strong>Proper Complex Gaussians and the Real-DFT Endpoint Exception</strong></p>
 <p>Characterizing a frequency-domain complex random vector $\vec z = \vec u + \mathrm{j}\vec v \in \mathbb{C}^M$ to second order requires both its Hermitian covariance $\mathbf R_{zz} = \mathbb{E}[(\vec z - \vec\mu)(\vec z - \vec\mu)^H]$ and its unconjugated <strong>pseudo-covariance</strong> $\mathbf C_{zz} = \mathbb{E}[(\vec z - \vec\mu)(\vec z - \vec\mu)^\top]$. Expanding both for a zero-mean scalar $z = u + \mathrm{j}v$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-37" class="equation-anchor">$$\begin{aligned}
 R_{zz} &= \mathbb{E}[\lvert z\rvert^2] = \sigma_u^2 + \sigma_v^2,\\
 C_{zz} &= \mathbb{E}[z^2] = (\sigma_u^2 - \sigma_v^2) + \mathrm{j}\,2\mathbb{E}[uv].
 \end{aligned}\tag{0-37}$$</p>
@@ -1635,7 +1648,7 @@ p(\vec z) &= \prod_{m=1}^M \frac{1}{\pi\lambda_m}\exp\!\left(-\frac{\lvert\tilde
 &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr).
 \end{aligned}$$</p>
 <p>For $L$ independent zero-mean snapshots, computing $-\frac{1}{L}\ln\prod_{\ell=1}^L p(\vec z_\ell)$, dropping constant $M\ln\pi$, and applying the cyclic trace rule to rewrite $\frac{1}{L}\sum_\ell \vec z_\ell^H\mathbf R_{zz}^{-1}\vec z_\ell = \operatorname{tr}(\mathbf R_{zz}^{-1}\hat{\mathbf R})$ produces the exact average negative log-likelihood:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-38" class="equation-anchor">$$\begin{aligned}
 p(\vec z) &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\\
 &\quad \times \exp\!\Bigl(-(\vec z - \vec\mu)^H\mathbf R_{zz}^{-1}(\vec z - \vec\mu)\Bigr),\\
 \mathcal L_{\mathrm{NLL}}(\mathbf R_{zz})
@@ -1649,7 +1662,7 @@ p(\vec z) &= \frac{1}{\pi^M\det(\mathbf R_{zz})}\\
 &= \sum_{m=1}^M \bigl(\mu_m - 1 - \ln\mu_m\bigr) \ge 0.
 \end{aligned}$$</p>
 <p>Because $g(x) = x - 1 - \ln x$ satisfies $g'(x) = 1 - 1/x$ on $x > 0$ (decreasing on $(0, 1)$, increasing on $(1, \infty)$, with $g(1) = 0$), every summand is non-negative and equality holds if and only if every $\mu_m = 1$ ($\mathbf M = \mathbf I_M$, i.e., $\mathbf R_{zz} = \hat{\mathbf R}$). For an optional matrix-calculus derivation of the same stationary point, see <a href="18_appendix-advanced-math.html#sec-18-4-1">Appendix C §18.4.1</a> Eq. (18-8).</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Comparison Axis / -D Real Gaussian)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Comparison Axis</th>
@@ -1691,7 +1704,7 @@ C_{XX}[k] &= \mathbb{E}\bigl[X[k]^2\bigr]\\
 <span id="sec-24" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-5-2">0.5.2 Fisher Information and the Cramér–Rao Lower Bound (CRLB)</h3>
 <p>For a given observation $\vec x$, the negative second derivative of its log likelihood at a specified parameter value is the observed information. A new observation can yield a different curve and a different peak. Under the regularity conditions below, averaging the negative curvature under the distribution at the true parameter gives the Fisher information $I(\theta)=-\mathbb E[\partial_\theta^2\ln p]=\mathbb E[(\partial_\theta\ln p)^2]$. A steeper expected drop away from the true parameter indicates that the observations distinguish nearby parameter values more precisely.</p>
 <p>Assuming regularity conditions—differentiability of $p(\vec x;\vec\theta)$ in $\vec\theta \in \mathbb{R}^P$, parameter-independent support, valid differentiation under the integral, and finite positive-definite Fisher information—the error covariance of <strong>any</strong> unbiased estimator $\hat{\vec\theta}(\vec x)$ ($\mathbb{E}[\hat{\vec\theta}] = \vec\theta$) cannot beat the <strong>Cramér–Rao Lower Bound (CRLB)</strong> given by the inverse <strong>Fisher Information Matrix (FIM)</strong> $\mathbf I(\vec\theta)$:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-39" class="equation-anchor">$$\begin{aligned}
 \operatorname{Cov}(\hat{\vec\theta}) &= \mathbb{E}\!\bigl[(\hat{\vec\theta} - \vec\theta)(\hat{\vec\theta} - \vec\theta)^\top\bigr] \succeq \mathbf I^{-1}(\vec\theta),\\
 &[\mathbf I(\vec\theta)]_{ij}\\
 &\quad = \mathbb{E}\!\bigl[\partial_{\theta_i}\ln p(\vec x;\vec\theta)\,\partial_{\theta_j}\ln p(\vec x;\vec\theta)\bigr],\\
@@ -1722,14 +1735,14 @@ I_{\varphi\varphi} &= \frac{2L}{\sigma_v^2}(2\lvert A\rvert^2) = 4L\mathrm{SNR},
 I_{\tau\varphi} &= \frac{2L}{\sigma_v^2}\operatorname{Re}\!\bigl\{(+\mathrm{j}\omega)(+\mathrm{j})\lvert A\rvert^2\bigr\} = -2L\omega\mathrm{SNR}.
 \end{aligned}$$</p>
 <p>If source phase $\varphi$ is known (active pilot ranging), delay variance is bounded by $1/I_{\tau\tau}$; in passive speech localization $\varphi$ is unknown, so inverting the $2\times 2$ matrix via Eq. (0-17) gives $[\mathbf I^{-1}]_{11} = \frac{I_{\varphi\varphi}}{I_{\tau\tau}I_{\varphi\varphi} - I_{\tau\varphi}^2} = (I_{\tau\tau} - I_{\tau\varphi}^2 / I_{\varphi\varphi})^{-1}$ and effective information $I_{\mathrm{eff}}(\tau) = L\omega^2\mathrm{SNR}$—unknown phase halves the information and widens the delay standard-deviation bound by $\sqrt{2}$ (see <a href="18_appendix-advanced-math.html#sec-18-3-2">Appendix C §18.3.2</a> Eq. (18-5) for general higher-dimensional block Schur complements).</p>
-<p><img alt="Figure 123 Fisher information curvature intuition and 2D Schur-complement marginal widening" src="../figures_en/fig123_fisher_curvature_schur_crlb.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig123_fisher_curvature_schur_crlb.png"><img alt="Figure 123 Fisher information curvature intuition and 2D Schur-complement marginal widening" src="../figures_en/fig123_fisher_curvature_schur_crlb.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Figure 123, connect 1D log-likelihood curvature on the left with 2D nuisance-parameter projection on the right:</p>
 <ul>
 <li><strong>Panel (a) Curvature of the expected log likelihood</strong>. The two curves use $-\tfrac12 I(\tau)(\Delta\tau)^2$ for the local change from the true delay. Greater curvature corresponds to a smaller standard-deviation bound $1/\sqrt{I(\tau)}$.</li>
 <li><strong>Panel (b) Tilted 2D $(\tau, \varphi)$ confidence ellipse and Schur-complement projection</strong>: Knowing $\varphi$ takes a narrow horizontal slice through the ellipse, whereas unknown $\varphi$ projects the entire tilted ellipse vertically onto the $\tau$ axis, widening the marginal standard-deviation bound by exactly $\sqrt{2}$.</li>
 </ul>
 <p>When estimating an unknown source count $K$ (<a href="04_doa-estimation.html#sec-4-6-5">Chapter 4 §4.6.5</a>), raw likelihood always favors larger $k$, so <strong>information criteria (AIC / MDL)</strong> penalize the negative log-likelihood by the number of free parameters $p_k$. Under complex-Gaussian white noise, $k$ signal eigenvalues and a $k$-dimensional orthonormal signal subspace hold $p_k = k(2M - k)$ real degrees of freedom (excluding the constant $+1$ noise variance; detailed count in <a href="04_doa-estimation.html#sec-4-6-5">Chapter 4 §4.6.5</a>). Because MDL scales its penalty by $\ln L$, it is strongly consistent at large $L$, and the Wax–Kailath (1985) likelihood compares the geometric and arithmetic means of the trailing $M - k$ noise eigenvalues:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-40" class="equation-anchor">$$\begin{aligned}
 I_{\mathrm{eff}}(\tau) &= I_{\tau\tau} - \frac{I_{\tau\varphi}^2}{I_{\varphi\varphi}} = L\omega^2\mathrm{SNR},\\
 \operatorname{Var}(\hat\tau) &\ge \frac{1}{4\pi^2 f^2 L\,\mathrm{SNR}},\\
 \mathrm{AIC}(k) &= -2\ln\mathcal L(\hat{\vec\theta}_k) + 2p_k,\\
@@ -1748,7 +1761,7 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 <p>$$\min_{\vec x}\|\tilde{\mathbf A}\vec x - \tilde{\vec b}\|_2^2
 = (\mathbf A\vec x - \vec b)^H\mathbf C_{nn}^{-1}(\mathbf A\vec x - \vec b),$$</p>
 <p>yielding Generalized Least Squares (GLS / WLS) and weighted orthogonality:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-41" class="equation-anchor">$$\begin{aligned}
 \hat{\vec x}_{\mathrm{GLS}} &= \bigl(\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A\bigr)^{-1}\mathbf A^H\mathbf C_{nn}^{-1}\vec b,\\
 \operatorname{Cov}(\hat{\vec x}_{\mathrm{GLS}}) &= \bigl(\mathbf A^H\mathbf C_{nn}^{-1}\mathbf A\bigr)^{-1},\\
 \mathbf A^H\mathbf C_{nn}^{-1}(\mathbf A\hat{\vec x}_{\mathrm{GLS}} - \vec b) &= \vec 0,\\
@@ -1794,7 +1807,7 @@ A_k &= \frac{1}{M-k}\sum_{i=k+1}^M \hat\lambda_i.
 &= \frac{\mathbf R_{nn}^{-1}\vec a}{1 + \phi_s\beta}.
 \end{aligned}$$</p>
 <p>Multiplying by $\phi_s$ and factoring out $\vec w_{\mathrm{MVDR}} = \mathbf R_{nn}^{-1}\vec a / \beta$ proves the classic decomposition: the multichannel Wiener filter factors identically into a <strong>distortionless MVDR spatial beamformer cascaded with a real scalar Wiener post-filter</strong> (<a href="05_beamforming.html#sec-5-5-1">Chapter 5 §5.5.1</a>):</p>
-<p>$$\begin{aligned}
+<p id="eq-0-42" class="equation-anchor">$$\begin{aligned}
 \vec w_{\mathrm{W}} &= \mathbf R_{xx}^{-1}\vec r_{xs},\\
 \mathbb{E}\!\bigl[(s - \vec w_{\mathrm{W}}^H\vec x)\vec x^H\bigr] &= \vec 0^\top,\\
 \mathrm{MMSE} &= \phi_s - \vec r_{xs}^H\mathbf R_{xx}^{-1}\vec r_{xs},\\
@@ -1838,7 +1851,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
    \end{aligned}$$</p>
 <p>Setting the coefficient of $\mathrm{d}\mathbf K$ to zero gives $\mathbf K\mathbf S_t = \mathbf P_{t|t-1}\mathbf H^\top$, solving the optimal gain $\mathbf K_t$.</p>
 <p>Collecting the full Kalman recursion:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-43" class="equation-anchor">$$\begin{aligned}
 \hat{\vec s}_{t|t-1} &= \mathbf F\hat{\vec s}_{t-1|t-1},\\
 \mathbf P_{t|t-1} &= \mathbf F\mathbf P_{t-1|t-1}\mathbf F^\top + \mathbf Q,\\
 \vec\nu_t &= \vec z_t - \mathbf H\hat{\vec s}_{t|t-1},\qquad
@@ -1849,7 +1862,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 &\quad + \mathbf K_t\mathbf R\mathbf K_t^\top.
 \end{aligned}\tag{0-43}$$</p>
 <p>Why prefer the Joseph form over the textbook shorthand $(\mathbf I - \mathbf K_t\mathbf H)\mathbf P_{t|t-1}$? The shorthand relies on exact cancellation of $-\mathbf P_{t|t-1}\mathbf H^\top\mathbf K_t^\top + \mathbf K_t\mathbf S_t\mathbf K_t^\top = \mathbf 0$ when $\mathbf K_t\mathbf S_t = \mathbf P_{t|t-1}\mathbf H^\top$. Under fixed-point quantization or approximate gains $\tilde{\mathbf K}_t$, that cancellation fails—the shorthand loses symmetry and can produce negative eigenvalues, whereas the Joseph form stays symmetric positive semidefinite (Bucy &amp; Joseph 1968; see <code>E00-14</code>). For complex frequency-domain Kalman AEC (<a href="06_aec.html#sec-6-6-5">Chapter 6 §6.6.5</a>), simply replace every $^\top$ in Eq. (0-43) with $^H$.</p>
-<p><img alt="Figure 87 Wirtinger projected gradient descent, complex Gaussian circularity vs. real-bin non-circularity, and Kalman Joseph covariance recursion" src="../figures_en/fig87_wirtinger_probability_bayesian.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig87_wirtinger_probability_bayesian.png"><img alt="Figure 87 Wirtinger projected gradient descent, complex Gaussian circularity vs. real-bin non-circularity, and Kalman Joseph covariance recursion" src="../figures_en/fig87_wirtinger_probability_bayesian.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Figure 87 visualizes <code>E00-11</code>, <code>E00-13</code>, and <code>E00-14</code>, matching the optimization and statistical derivations of §0.4–§0.5 panel by panel:</p>
 <ul>
 <li><strong>Panel (a) Frost projected Wirtinger gradient descent</strong>: Starting from equal-weight delay-and-sum under Eq. (0-34), both step sizes converge rapidly within 10 steps toward the <code>E00-11</code> MVDR floor $7/19 \approx 0.368$ (below purple dash-dot hard-null LCMV power $3/8 = 0.375$). Here $\lambda_{\max} = 19/3$, stability limit is $6/19 \approx 0.3158$, and one-step optimum is $3/19 \approx 0.1579$, so green dashed $\mu = 0.16$ practically reaches the minimum on step 1.</li>
@@ -1862,7 +1875,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <p>When modeling reverberant room noise (<a href="05_beamforming.html#sec-5-1">Chapter 5 §5.1</a> and <a href="14_spatial-wearable-arrays.html#sec-14-8">Chapter 14 §14.8</a>), a 3D isotropic diffuse field treats ambient sound as a superposition of uncorrelated equal-power plane waves arriving uniformly from every solid angle $\Omega = (\vartheta, \alpha)$ on the unit sphere $S^2$. Why does the spatial coherence between two omnidirectional microphones separated by $d = \|\vec r_i - \vec r_j\|_2$ at wavenumber $\kappa = 2\pi f/c$ simplify to a $\operatorname{sinc}$ function?</p>
 <p>First picture the spherical area element $\mathrm{d}\Omega = \sin\vartheta\,\mathrm{d}\vartheta\,\mathrm{d}\alpha$: at colatitude $\vartheta$, the horizontal circle of latitude has radius $\sin\vartheta$, so a small azimuthal step traces arc length $\sin\vartheta\,\mathrm{d}\alpha$; multiplying by the meridian step $\mathrm{d}\vartheta$ gives the surface patch area, integrating over the whole sphere to $\int_0^{2\pi}\mathrm{d}\alpha\int_0^\pi\sin\vartheta\,\mathrm{d}\vartheta = 4\pi$.</p>
 <p>Because a 3D diffuse field arrives isotropically with equal power from every direction and has no preferred axis, we may choose the spherical north pole $+z$ directly along the line connecting the two microphones. A plane wave arriving at colatitude $\vartheta$ then produces phase shift $\kappa d\cos\vartheta$ between the two microphones. Substituting $x = \cos\vartheta$ ($\mathrm{d}x = -\sin\vartheta\,\mathrm{d}\vartheta$, mapping $\vartheta = 0 \to \pi$ onto $x = +1 \to -1$ and canceling the minus sign when flipping limits) gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-0-44" class="equation-anchor">$$\begin{aligned}
 \gamma_{\mathrm{3D}}(f)
 &= \frac{1}{4\pi}\int_0^{2\pi}\mathrm{d}\alpha\int_0^\pi e^{\mathrm{j}\kappa d\cos\vartheta}\sin\vartheta\,\mathrm{d}\vartheta\\
 &= \frac{1}{2}\int_{-1}^{1} e^{\mathrm{j}\kappa d x}\,\mathrm{d}x
@@ -1880,7 +1893,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <span id="sec-27" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-0-6">0.6 Book-Wide Mathematical Lookup Index and Foundation Exercises</h2>
 <span id="sec-28" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-1-3" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-3-7" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-8-1" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-6-1">0.6.1 Mathematical Dependency Map for Chapters 1–15 and Appendices A–B</h3>
 <p>Readers who already know parts of linear algebra or statistics can jump straight into Chapters 1–15 and Appendices A–B and use the table below to locate any prerequisite section or equation in this chapter (§0.1–§0.5) or <a href="18_appendix-advanced-math.html">Appendix C</a> (§18.1–§18.6):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Chapter / Core Acoustic &amp; DSP Algorithms)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Chapter</th>
@@ -2007,12 +2020,12 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <li>Williams, E. G., <em>Fourier Acoustics: Sound Radiation and Nearfield Acoustical Holography</em>, Academic Press, 1999; Rafaely, B., <em>Fundamentals of Spherical Array Processing</em>, Springer, 2015; Nachbar, C., Zotter, F., Deleflie, E., and Sontacchi, A., <em>AmbiX — A Suggested Ambisonics Format</em>, <em>Ambisonics Symposium</em>, 2011; and Zotter, F. and Frank, M., <em>Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality</em>, Springer, 2019: derive cylindrical/spherical Bessel functions, Jacobi–Anger expansion, rigid-sphere Wronskian, spherical harmonic addition theorem, and AmbiX ACN/SN3D standards in §0.5.4 and <a href="18_appendix-advanced-math.html#sec-18-6">§18.6</a>.</li>
 </ul>
 <span id="sec-30" class="anchor-alias" aria-hidden="true"></span><span id="sec-0-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-0-6-3">0.6.3 Overview of the Sixteen Runnable Mathematical Foundation Exercises</h3>
-<p>The sixteen exercises below (<code>E00-01</code>–<code>E00-16</code>) cover the core theorems of this chapter (§0.1–§0.5) and <a href="18_appendix-advanced-math.html">Appendix C</a> (§18.1–§18.6) using independent parameter sets from the worked anchors, with every input matrix and test point given explicitly. Work through each problem on paper according to your current Gate, then verify intermediate matrices and final numbers via the pure-NumPy CLI:</p>
+<p>The sixteen exercises below (<code>E00-01</code>–<code>E00-16</code>) cover the core theorems of this chapter (§0.1–§0.5) and <a href="18_appendix-advanced-math.html">Appendix C</a> (§18.1–§18.6). Each gives its input matrices and test points and uses parameters distinct from the worked examples. Choose an exercise by Gate in the index below and click its ID for the English question. The <code>--list</code> command prints the same IDs with Chinese titles. Work the problem on paper, then use the NumPy runner to check your intermediate and final results.</p>
 <pre><code class="language-bash">.venv/bin/python codes/chapters/ch00/chapter00_exercises.py --list
 .venv/bin/python codes/chapters/ch00/chapter00_exercises.py --exercise E00-11 --json
 </code></pre>
 <p>The index table below tags all sixteen exercises by Gate and difficulty tier (keeping all exercise IDs in their canonical order in place; problems marked <code>[★★★ Appendix C]</code> pair with <a href="18_appendix-advanced-math.html">Appendix C</a> for on-demand study):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Exercise ID / Study Gate)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Exercise ID</th>
@@ -2206,14 +2219,16 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 <li>
 <p><strong>(2) Linear convolution vs. circular wrap-around</strong>: With $L_{\mathrm{lin}} = 4 + 3 - 1 = 6$, expanding $y_{\mathrm{lin}}[n] = \sum_{m=0}^2 h[m]x[n-m]$ gives:</p>
-</li>
+<ul>
 <li>$y[0] = 1(1) = 1.0$; $y[1] = 1(2) + 0.5(1) = 2.5$;</li>
 <li>$y[2] = 1(-1) + 0.5(2) - 0.5(1) = -0.5$; $y[3] = 1(0) + 0.5(-1) - 0.5(2) = -1.5$;</li>
 <li>$y[4] = 0.5(0) - 0.5(-1) = +0.5$; $y[5] = -0.5(0) = 0.0$.</li>
 </ul>
 <p>Unpadded $N = 4$ FFT multiplication ($H_4 = [1, 1.5 - \mathrm{j}0.5, 0, 1.5 + \mathrm{j}0.5]^\top$) wraps $y_{\mathrm{lin}}[4] = +0.5$ back onto index $0$, yielding $[1.5, 2.5, -0.5, -1.5]^\top$ ($\ell_2$ aliasing error $0.5$); padding to $N_{\mathrm{pad}} = 8 \ge 6$ via Eq. (0-13) matches all six truth samples with max error $5.55 \times 10^{-17}$.</p>
+</li>
+</ul>
 <p><a id="e00-05"></a></p>
-<span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dcf1eda498" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bf152a698f">E00-05: COLA Perfect-Reconstruction Verification for Periodic Hann and Square-Root Hann Windows</h3>
+<span id="sec-35" class="anchor-alias" aria-hidden="true"></span><span id="sec-47" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-dcf1eda498" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bf152a698f">E00-05: COLA Perfect-Reconstruction Verification for Periodic Hann and Square-Root Hann Windows</h3>
 <p><strong>Problem.</strong> Using an $N = 8$ periodic Hann window $w_{\mathrm{Hann}}[r] = \frac{1}{2}\bigl(1 - \cos\frac{2\pi r}{8}\bigr)$ ($r = 0, \ldots, 7$) on the $32$-sample test signal $x[n] = \cos\!\left(\frac{2\pi\cdot 3n}{32}\right) + 0.5\sin\!\left(\frac{2\pi\cdot 7n}{32}\right)$ ($n = 0, \ldots, 31$), compare steady-interior denominator envelopes and max reconstruction errors for: (1) $50\%$-overlap Hann analysis + rectangular synthesis OLA; (2) $50\%$-overlap symmetric sqrt-Hann WOLA; (3) unnormalized $50\%$-overlap double full Hann; (4) normalized $75\%$-overlap double full Hann.</p>
 <p><strong>Solution.</strong> The $8$-point periodic Hann tap vector is:</p>
 <p>$$\begin{aligned}
@@ -2238,7 +2253,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 </ul>
 <p><a id="e00-06"></a></p>
-<span id="sec-36" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-99480bb74a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d725ccbfb9">E00-06: Complex Column-Space Orthogonal Projector $\mathbf P_{\mathcal R(\mathbf A)}$, Idempotent Hermiticity, and Four-Subspace Decomposition</h3>
+<span id="sec-36" class="anchor-alias" aria-hidden="true"></span><span id="sec-48" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-99480bb74a" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-d725ccbfb9">E00-06: Complex Column-Space Orthogonal Projector $\mathbf P_{\mathcal R(\mathbf A)}$, Idempotent Hermiticity, and Four-Subspace Decomposition</h3>
 <p><strong>Problem.</strong> For full-column-rank $\mathbf A$ below and $\vec b = [1, 0, \mathrm{j}]^\top$:</p>
 <p>$$\mathbf A = \begin{bmatrix}1 & 0\\ \mathrm{j} & 1\\ 0 & -\mathrm{j}\end{bmatrix},$$</p>
 <p>compute $\mathbf P_{\mathcal R(\mathbf A)}$, the unit left-nullspace basis $\vec u_n \in \mathcal N(\mathbf A^H)$, and the orthogonal decomposition $\vec b = \vec b_\parallel + \vec b_\perp$; verify idempotence, orthogonality, and the Pythagorean identity.</p>
@@ -2258,7 +2273,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <p>Solving $\mathbf A^H\vec u = \vec 0$ ($u_1 - \mathrm{j}u_2 = 0$, $u_2 + \mathrm{j}u_3 = 0$) with $u_3 = 1$ gives $u_2 = -\mathrm{j}$, $u_1 = 1$, and normalized $\vec u_n = \frac{1}{\sqrt{3}}[1, -\mathrm{j}, 1]^\top$.</p>
 <p>From $\mathbf A^H\vec b = [1, -1]^\top$ we get $\hat{\vec z} = \frac{1}{3}[2-\mathrm{j}, -2-\mathrm{j}]^\top$, $\vec b_\parallel = \frac{1}{3}[2-\mathrm{j}, -1+\mathrm{j}, -1+\mathrm{j}2]^\top$, and $\vec b_\perp = \frac{1}{3}[1+\mathrm{j}, 1-\mathrm{j}, 1+\mathrm{j}]^\top$. Checks confirm $\operatorname{tr}(\mathbf P_{\mathcal R(\mathbf A)}) = 2.0$, idempotence error $1.57 \times 10^{-16}$, $\lvert\vec b_\parallel^H\vec b_\perp\rvert \approx 6.48 \times 10^{-17}$, and $\frac{4}{3} + \frac{2}{3} = 2.0 = \|\vec b\|_2^2$ (Figure 85a).</p>
 <p><a id="e00-07"></a></p>
-<span id="sec-37" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fc63453a9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2fc5b9a365">E00-07: SVD $\ell_2$ Condition Number, Ill-Conditioned Noise Amplification, and Tikhonov Diagonal Loading</h3>
+<span id="sec-37" class="anchor-alias" aria-hidden="true"></span><span id="sec-49" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2fc63453a9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-2fc5b9a365">E00-07: SVD $\ell_2$ Condition Number, Ill-Conditioned Noise Amplification, and Tikhonov Diagonal Loading</h3>
 <p><strong>Problem.</strong> Let $\mathbf G = \mathbf U\operatorname{diag}(10.0, 0.01)$ with $\mathbf V = \mathbf I_2$ and left singular matrix:</p>
 <p>$$\mathbf U = [\vec u_1, \vec u_2] = \frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1\\ 1 & -1\end{bmatrix}.$$</p>
 <p>Take $\vec x_{\mathrm{true}} = [1, 0]^\top$ and perturbation $\Delta\vec y = 0.10\vec u_2$ ($1\%$ relative perturbation). Compute $\kappa_2(\mathbf G)$, the unregularized inversion error, and the Tikhonov solution and error reduction at $\varepsilon = 0.10$.</p>
@@ -2279,7 +2294,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 </ul>
 <p><a id="e00-08"></a></p>
-<span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b73da58296" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c878f90061">E00-08: Sherman–Morrison–Woodbury Inversion Lemma, Rank-One Covariance Update, and Block Schur-Complement Determinant</h3>
+<span id="sec-38" class="anchor-alias" aria-hidden="true"></span><span id="sec-50" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-b73da58296" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c878f90061">E00-08: Sherman–Morrison–Woodbury Inversion Lemma, Rank-One Covariance Update, and Block Schur-Complement Determinant</h3>
 <p><strong>Problem.</strong> Let $\mathbf R = \mathbf I_3 + 2\vec u\vec u^H$ with $\vec u = [1, \mathrm{j}, -1]^\top$: (1) write $\mathbf R$ explicitly, compute $\mathbf R^{-1}$ via Eq. (0-24), and find the interferer compression ratio $\|\mathbf R^{-1}\vec u\|_2 / \|\vec u\|_2$; (2) partition $\mathbf R$ into top-left $2\times 2$ block $\mathbf A_{11}$ and scalar $a_{22}$, compute Schur complement $S$, and verify $\det\mathbf R = \det(\mathbf A_{11})\cdot S = 1 + 2\|\vec u\|_2^2$ (<a href="18_appendix-advanced-math.html#sec-18-3-2">Appendix C §18.3.2</a> Eq. (18-5)).</p>
 <p><strong>Solution.</strong> Form the outer product $\vec u\vec u^H$ and covariance $\mathbf R$:</p>
 <p>$$\begin{aligned}
@@ -2304,7 +2319,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 </ul>
 <p><a id="e00-09"></a></p>
-<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-28b0487901" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a81b0ed082">E00-09: Hermitian Rayleigh Quotient Extrema, Generalized Eigenvalue Problem (GEV), and Whitened Joint Diagonalization</h3>
+<span id="sec-39" class="anchor-alias" aria-hidden="true"></span><span id="sec-51" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-28b0487901" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a81b0ed082">E00-09: Hermitian Rayleigh Quotient Extrema, Generalized Eigenvalue Problem (GEV), and Whitened Joint Diagonalization</h3>
 <p><strong>Problem.</strong> Given rank-one target $\mathbf R_{ss} = \vec a\vec a^H$ ($\vec a = [1, \mathrm{j}]^\top$) and symmetric colored noise:</p>
 <p>$$\mathbf R_{nn} = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix},$$</p>
 <p>compute by hand the Cholesky factor $\mathbf L$, whitened steering vector $\mathbf L^{-1}\vec a$, generalized eigenvalues, joint diagonalizer $\boldsymbol{\Phi}$, and SINR gain over unwhitened matched filtering $\vec w = \vec a$.</p>
@@ -2330,12 +2345,14 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
     \phi_{21} &= \frac{1}{2}\!\left(\frac{\sqrt{3}}{2} - \frac{-1+\mathrm{j}2}{2\sqrt{3}}\right)
     = \frac{2-\mathrm{j}}{2\sqrt{3}},
     \end{aligned}$$</p>
-<p>giving $\vec\phi_2 \approx [0.577350-\mathrm{j}0.288675,\ -0.288675+\mathrm{j}0.577350]^\top$ (equal magnitudes, relative phase $\phi^\star \approx 143.13^\circ$, red star in Figure 86b). Matrix $\boldsymbol{\Phi} = \mathbf L^{-H}\mathbf Q$ satisfies $\|\boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} - \mathbf I_2\|_F \approx 5.50 \times 10^{-16}$ and $\|\boldsymbol{\Phi}^H\mathbf R_{ss}\boldsymbol{\Phi} - \operatorname{diag}(0, 4/3)\|_F \approx 1.35 \times 10^{-16}$.
-- <strong>Step 3 (Gain comparison)</strong>: Unwhitened matched filtering has denominator $\vec a^H\mathbf R_{nn}\vec a = [1, -\mathrm{j}]\begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}\begin{bmatrix}1\\ \mathrm{j}\end{bmatrix} = (2+\mathrm{j}) - \mathrm{j}(1+\mathrm{j}2) = 4$, so $\mathrm{SINR}_{\mathrm{MF}} = \frac{\lvert\vec a^H\vec a\rvert^2}{\vec a^H\mathbf R_{nn}\vec a} = \frac{4}{4} = 1.0000$; GEV reaches $4/3 \approx 1.333333$, a net gain of $10\log_{10}(4/3) \approx +1.2494\ \mathrm{dB}$.</p>
+<p>giving $\vec\phi_2 \approx [0.577350-\mathrm{j}0.288675,\ -0.288675+\mathrm{j}0.577350]^\top$ (equal magnitudes, relative phase $\phi^\star \approx 143.13^\circ$, red star in Figure 86b). Matrix $\boldsymbol{\Phi} = \mathbf L^{-H}\mathbf Q$ satisfies $\|\boldsymbol{\Phi}^H\mathbf R_{nn}\boldsymbol{\Phi} - \mathbf I_2\|_F \approx 5.50 \times 10^{-16}$ and $\|\boldsymbol{\Phi}^H\mathbf R_{ss}\boldsymbol{\Phi} - \operatorname{diag}(0, 4/3)\|_F \approx 1.35 \times 10^{-16}$.</p>
+</li>
+<li>
+<p><strong>Step 3 (Gain comparison)</strong>: Unwhitened matched filtering has denominator $\vec a^H\mathbf R_{nn}\vec a = [1, -\mathrm{j}]\begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}\begin{bmatrix}1\\ \mathrm{j}\end{bmatrix} = (2+\mathrm{j}) - \mathrm{j}(1+\mathrm{j}2) = 4$, so $\mathrm{SINR}_{\mathrm{MF}} = \frac{\lvert\vec a^H\vec a\rvert^2}{\vec a^H\mathbf R_{nn}\vec a} = \frac{4}{4} = 1.0000$; GEV reaches $4/3 \approx 1.333333$, a net gain of $10\log_{10}(4/3) \approx +1.2494\ \mathrm{dB}$.</p>
 </li>
 </ul>
 <p><a id="e00-10"></a></p>
-<span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d5ecffd9bd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-10fe0f9577">E00-10: Column-Major $\operatorname{vec}(\mathbf A\mathbf X\mathbf B)$, Kronecker Spectral Laws, and Khatri–Rao Coarray Identity</h3>
+<span id="sec-40" class="anchor-alias" aria-hidden="true"></span><span id="sec-52" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d5ecffd9bd" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-10fe0f9577">E00-10: Column-Major $\operatorname{vec}(\mathbf A\mathbf X\mathbf B)$, Kronecker Spectral Laws, and Khatri–Rao Coarray Identity</h3>
 <p><code>[★★★ Appendix C]</code> Paired with <a href="18_appendix-advanced-math.html#sec-18-3-3">Appendix C §18.3.3</a> (supports tensor products and coarrays in Chapters 3, 7, and 12).</p>
 <p><strong>Problem.</strong> (1) For the complex $2\times 2$ matrices below, verify Eq. (18-6) $\operatorname{vec}(\mathbf A\mathbf X\mathbf B) = (\mathbf B^\top\otimes\mathbf A)\operatorname{vec}(\mathbf X)$ and compute the $\ell_2$ error when mistakenly substituting $\mathbf B^H$:</p>
 <p>$$\begin{aligned}
@@ -2361,30 +2378,34 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <li><strong>(3) Coarray aperture and Schur theorem</strong>: Pairwise differences of $\{0, 1, 3\}$ cover all $7$ contiguous lags $\{-3, -2, -1, 0, +1, +2, +3\}$ (blue bars in Figure 86d); Eq. (18-7) $(\mathbf A^*\diamond\mathbf A)\vec p + 0.25\operatorname{vec}(\mathbf I_3)$ matches $\operatorname{vec}(\mathbf R_{xx})$ within $2.22 \times 10^{-16}$; the Hadamard product $(\mathbf A\mathbf A^H) \odot (\mathbf A\mathbf A^H)^*$ has minimum eigenvalue $+0.3093 > 0$, confirming the Schur product theorem.</li>
 </ul>
 <p><a id="e00-11"></a></p>
-<span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6c79a4d477" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dbd6c09f3f">E00-11: Wirtinger Conjugate Gradient Verification and Closed-Form MVDR/LCMV via Lagrange Multipliers</h3>
+<span id="sec-41" class="anchor-alias" aria-hidden="true"></span><span id="sec-53" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-6c79a4d477" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-dbd6c09f3f">E00-11: Wirtinger Conjugate Gradient Verification and Closed-Form MVDR/LCMV via Lagrange Multipliers</h3>
 <p><strong>Problem.</strong> For 3-mic covariance $\mathbf R = \mathbf I_3 + 2\vec a_{\mathrm{int}}\vec a_{\mathrm{int}}^H$ with $\vec a_{\mathrm{tar}} = [1, 1, 1]^\top$ and $\vec a_{\mathrm{int}} = [1, \mathrm{j}, -1]^\top$: (1) at $\vec w_0 = [0.4-\mathrm{j}0.2,\ -0.3+\mathrm{j}0.5,\ 0.2+\mathrm{j}0.1]^\top$ and direction $\delta\vec w = [0.3+\mathrm{j}0.4,\ -0.2+\mathrm{j}0.1,\ 0.5-\mathrm{j}0.3]^\top$, verify Eq. (0-30) $\nabla_{\vec w^*}(\vec w^H\mathbf R\vec w) = \mathbf R\vec w$ and Eq. (0-31) via central differences ($\epsilon = 10^{-6}$); (2) derive closed-form MVDR and two-constraint hard-null LCMV ($\mathbf C = [\vec a_{\mathrm{tar}}, \vec a_{\mathrm{int}}]$, $\vec f = [1, 0]^\top$) weights and compare output powers.</p>
 <p><strong>Solution.</strong> Executing finite-difference checks and exact $2\times 2$ constraint inversion:</p>
 <ul>
 <li><strong>(1) Wirtinger derivative verification</strong>: Analytic $\mathbf R\vec w_0 = [1.8-\mathrm{j}0.2,\ -0.3+\mathrm{j}1.9,\ -1.2+\mathrm{j}0.1]^\top$ matches central differences $\frac{1}{2}(\partial_{\vec w_{\mathrm{R}}}J + \mathrm{j}\partial_{\vec w_{\mathrm{I}}}J)$ within $7.74 \times 10^{-11}$; directional derivative $2\operatorname{Re}\{(\mathbf R\vec w_0)^H\delta\vec w\} = 0.160000$ matches within $8.42 \times 10^{-11}$.</li>
-<li><strong>(2) MVDR and hard-null LCMV</strong>: Reusing $\mathbf R^{-1} = \mathbf I_3 - \frac{2}{7}\vec a_{\mathrm{int}}\vec a_{\mathrm{int}}^H$ from <code>E00-08</code> ($\vec a_{\mathrm{int}}^H\vec a_{\mathrm{tar}} = -\mathrm{j}$, $\mathbf R^{-1}\vec a_{\mathrm{int}} = \frac{1}{7}\vec a_{\mathrm{int}}$):</li>
+<li>
+<p><strong>(2) MVDR and hard-null LCMV</strong>: Reusing $\mathbf R^{-1} = \mathbf I_3 - \frac{2}{7}\vec a_{\mathrm{int}}\vec a_{\mathrm{int}}^H$ from <code>E00-08</code> ($\vec a_{\mathrm{int}}^H\vec a_{\mathrm{tar}} = -\mathrm{j}$, $\mathbf R^{-1}\vec a_{\mathrm{int}} = \frac{1}{7}\vec a_{\mathrm{int}}$):</p>
+<ul>
 <li><strong>MVDR</strong>: $\mathbf R^{-1}\vec a_{\mathrm{tar}} = \frac{1}{7}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$ and $\vec a_{\mathrm{tar}}^H\mathbf R^{-1}\vec a_{\mathrm{tar}} = \frac{19}{7}$ substituted into Eq. (0-33) yield $\vec w_{\mathrm{MVDR}} = \frac{1}{19}[7+\mathrm{j}2,\ 5,\ 7-\mathrm{j}2]^\top$, $P_{\min}^{\mathrm{MVDR}} = \frac{7}{19} \approx 0.368421$, and residual $\vec w_{\mathrm{MVDR}}^H\vec a_{\mathrm{int}} = \frac{\mathrm{j}}{19}$.</li>
 <li>
 <p><strong>Two-constraint LCMV</strong>: Constructing $\mathbf R^{-1}\mathbf C$ and $\mathbf G = \mathbf C^H\mathbf R^{-1}\mathbf C$:</p>
 <p>$$\begin{aligned}
-    \mathbf R^{-1}\mathbf C &= \frac{1}{7}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix},\\
-    \mathbf G &= \mathbf C^H\mathbf R^{-1}\mathbf C = \frac{1}{7}\begin{bmatrix}19 & \mathrm{j}\\ -\mathrm{j} & 3\end{bmatrix},\\
-    \det(7\mathbf G) &= 19\times 3 - (\mathrm{j})(-\mathrm{j}) = 56,\\
-    \mathbf G^{-1} &= \frac{7}{56}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix} = \frac{1}{8}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix},\\
-    \vec w_{\mathrm{LCMV}} &= (\mathbf R^{-1}\mathbf C)\bigl(\mathbf G^{-1}\vec f\bigr)\\
-    &= \frac{1}{56}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix}\begin{bmatrix}3\\ \mathrm{j}\end{bmatrix}\\
-    &= \frac{1}{56}\begin{bmatrix}21+\mathrm{j}7\\ 14\\ 21-\mathrm{j}7\end{bmatrix}
-    = \frac{1}{8}\begin{bmatrix}3+\mathrm{j}\\ 2\\ 3-\mathrm{j}\end{bmatrix},
-    \end{aligned}$$</p>
+        \mathbf R^{-1}\mathbf C &= \frac{1}{7}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix},\\
+        \mathbf G &= \mathbf C^H\mathbf R^{-1}\mathbf C = \frac{1}{7}\begin{bmatrix}19 & \mathrm{j}\\ -\mathrm{j} & 3\end{bmatrix},\\
+        \det(7\mathbf G) &= 19\times 3 - (\mathrm{j})(-\mathrm{j}) = 56,\\
+        \mathbf G^{-1} &= \frac{7}{56}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix} = \frac{1}{8}\begin{bmatrix}3 & -\mathrm{j}\\ \mathrm{j} & 19\end{bmatrix},\\
+        \vec w_{\mathrm{LCMV}} &= (\mathbf R^{-1}\mathbf C)\bigl(\mathbf G^{-1}\vec f\bigr)\\
+        &= \frac{1}{56}\begin{bmatrix}7+\mathrm{j}2 & 1\\ 5 & \mathrm{j}\\ 7-\mathrm{j}2 & -1\end{bmatrix}\begin{bmatrix}3\\ \mathrm{j}\end{bmatrix}\\
+        &= \frac{1}{56}\begin{bmatrix}21+\mathrm{j}7\\ 14\\ 21-\mathrm{j}7\end{bmatrix}
+        = \frac{1}{8}\begin{bmatrix}3+\mathrm{j}\\ 2\\ 3-\mathrm{j}\end{bmatrix},
+        \end{aligned}$$</p>
 <p>yielding $P_{\mathrm{LCMV}} = (\mathbf G^{-1})_{11} = \frac{3}{8} = 0.375000$ ($\frac{1}{152} \approx 0.006579$ above MVDR) with exact interferer null (residual $3.69 \times 10^{-17}$).</p>
 </li>
 </ul>
+</li>
+</ul>
 <p><a id="e00-12"></a></p>
-<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e0b99deb37" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0d8ba529f0">E00-12: NNLS KKT Complementary Slackness Check and Monotonic Majorization–Minimization (MM) Descent</h3>
+<span id="sec-42" class="anchor-alias" aria-hidden="true"></span><span id="sec-54" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-e0b99deb37" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-0d8ba529f0">E00-12: NNLS KKT Complementary Slackness Check and Monotonic Majorization–Minimization (MM) Descent</h3>
 <p><code>[★★★ Appendix C]</code> Paired with <a href="18_appendix-advanced-math.html#sec-18-4-2">Appendix C §18.4.2</a> and <a href="18_appendix-advanced-math.html#sec-18-4-4">§18.4.4</a> (supports NNLS/DAMAS and MM/IRLS in Chapters 7 and 12).</p>
 <p><strong>Problem.</strong> (1) Given $\mathbf P$ below and $\vec b = [1.0, -0.2]^\top$, compare unconstrained LS, clipped $\max(\vec q_{\mathrm{LS}}, \vec 0)$, and true NNLS against Eq. (18-9) KKT conditions. (2) Given $\mathbf A$ below and $\vec y = \mathbf A[1.5, 0, -0.8]^\top = [1.74, -0.10]^\top$:</p>
 <p>$$\begin{aligned}
@@ -2421,7 +2442,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 </ul>
 <p><a id="e00-13"></a></p>
-<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d310964756" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b24def1f54">E00-13: Proper vs. Improper Complex Gaussian Pseudo-Covariance, Real-Endpoint DFT Exception, and Scalar Delay CRLB</h3>
+<span id="sec-43" class="anchor-alias" aria-hidden="true"></span><span id="sec-55" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-d310964756" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b24def1f54">E00-13: Proper vs. Improper Complex Gaussian Pseudo-Covariance, Real-Endpoint DFT Exception, and Scalar Delay CRLB</h3>
 <p><strong>Problem.</strong> (1) Compute $R_{zz}$ and $C_{zz}$ for zero-mean complex variables with $(\sigma_u^2, \sigma_v^2, \rho) = (0.5, 0.5, 0)$ and $(0.8, 0.2, 0.5)$. (2) Compute theoretical variance and pseudo-variance at every bin of an $8$-point unitary DFT of unit-variance real white noise. (3) At $f = 1000\ \mathrm{Hz}$, $\mathrm{SNR} = 10$, and $L = 25$, write the $2\times 2$ FIM and compute two-mic TDOA CRLB standard deviations for known vs. unknown initial phase.</p>
 <p><strong>Solution.</strong> Applying Eqs. (0-37) and (0-40):</p>
 <ul>
@@ -2439,7 +2460,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 </ul>
 <p><a id="e00-14"></a></p>
-<span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2a0f23b1bf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-13b7eb9d38">E00-14: LMMSE Wiener–Hopf Orthogonality Check and Linear-Gaussian Kalman Predict–Innovation–Joseph Update</h3>
+<span id="sec-44" class="anchor-alias" aria-hidden="true"></span><span id="sec-56" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-2a0f23b1bf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-13b7eb9d38">E00-14: LMMSE Wiener–Hopf Orthogonality Check and Linear-Gaussian Kalman Predict–Innovation–Joseph Update</h3>
 <p><strong>Problem.</strong> (1) For $\vec x = \vec a s + \vec n$ with $\phi_s = 2.0$, $\vec a = [1, 1]^\top$, and $\mathbf R_{nn}$ below, compute $\vec w_{\mathrm{W}}$, $\mathrm{MMSE}$, verify $\mathbb{E}[e\vec x^H] = \vec 0^\top$, and check Eq. (0-42) MVDR + scalar Wiener factorization:</p>
 <p>$$\mathbf R_{nn} = \begin{bmatrix}1.0 & 0.5\\ 0.5 & 1.0\end{bmatrix},\qquad
 \mathbf F = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}.$$</p>
@@ -2449,14 +2470,18 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <li>
 <p><strong>(1) Wiener orthogonality and cascade</strong>: With $\vec r_{xs} = [2, 2]^\top$ and total covariance:</p>
 <p>$$\mathbf R_{xx} = \begin{bmatrix}3.0 & 2.5\\ 2.5 & 3.0\end{bmatrix},$$</p>
-<p>we get $\vec w_{\mathrm{W}} = [4/11, 4/11]^\top \approx [0.363636, 0.363636]^\top$, zero orthogonality residual ($0.0$), and $\mathrm{MMSE} = 2 - \frac{16}{11} = \frac{6}{11} \approx 0.545455$. Meanwhile $\vec w_{\mathrm{MVDR}} = [0.5, 0.5]^\top$, noise power $0.75$, $\mathrm{SINR}_{\mathrm{MVDR}} = 8/3$, and scalar post-filter $\frac{8/3}{1+8/3} = \frac{8}{11}$ reproduce $[4/11, 4/11]^\top$ within $1.24 \times 10^{-16}$.
-- <strong>(2) Kalman and Joseph update</strong>: From Eq. (0-43):
-  - Predict:</p>
+<p>we get $\vec w_{\mathrm{W}} = [4/11, 4/11]^\top \approx [0.363636, 0.363636]^\top$, zero orthogonality residual ($0.0$), and $\mathrm{MMSE} = 2 - \frac{16}{11} = \frac{6}{11} \approx 0.545455$. Meanwhile $\vec w_{\mathrm{MVDR}} = [0.5, 0.5]^\top$, noise power $0.75$, $\mathrm{SINR}_{\mathrm{MVDR}} = 8/3$, and scalar post-filter $\frac{8/3}{1+8/3} = \frac{8}{11}$ reproduce $[4/11, 4/11]^\top$ within $1.24 \times 10^{-16}$.</p>
+</li>
+<li>
+<p><strong>(2) Kalman and Joseph update</strong>: From Eq. (0-43):</p>
+<ul>
+<li>
+<p>Predict:</p>
 <p>$$\begin{aligned}
-    \hat{\vec s}_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}10\\ 2\end{bmatrix} = \begin{bmatrix}12\\ 2\end{bmatrix},\\
-    \mathbf P_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}4 & 0\\ 0 & 1\end{bmatrix}\begin{bmatrix}1 & 0\\ 1 & 1\end{bmatrix}\\
-    &\quad + \begin{bmatrix}0 & 0\\ 0 & 1\end{bmatrix} = \begin{bmatrix}5 & 1\\ 1 & 2\end{bmatrix};
-    \end{aligned}$$</p>
+        \hat{\vec s}_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}10\\ 2\end{bmatrix} = \begin{bmatrix}12\\ 2\end{bmatrix},\\
+        \mathbf P_{1|0} &= \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}\begin{bmatrix}4 & 0\\ 0 & 1\end{bmatrix}\begin{bmatrix}1 & 0\\ 1 & 1\end{bmatrix}\\
+        &\quad + \begin{bmatrix}0 & 0\\ 0 & 1\end{bmatrix} = \begin{bmatrix}5 & 1\\ 1 & 2\end{bmatrix};
+        \end{aligned}$$</p>
 </li>
 <li>
 <p>Innovation &amp; gain: $\nu_1 = 13.5 - 12 = 1.5$, $S_1 = 8.0$, $\mathbf K_1 = [0.625, 0.125]^\top$, $\hat{\vec s}_{1|1} = [12.9375, 2.1875]^\top$;</p>
@@ -2464,26 +2489,28 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 <li>
 <p>Joseph expansion:</p>
 <p>$$\begin{aligned}
-    \mathbf F_1 &\triangleq \mathbf I - \mathbf K_1\mathbf H = \begin{bmatrix}0.375 & 0\\ -0.125 & 1\end{bmatrix},\\
-    &\mathbf P_{1|1}^{\mathrm{Joseph}}\\
-    &\quad = \underbrace{\begin{bmatrix}0.703125 & 0.140625\\ 0.140625 & 1.828125\end{bmatrix}}_{\mathbf F_1\mathbf P_{1|0}\mathbf F_1^\top}\\
-    &\qquad + \underbrace{\begin{bmatrix}1.171875 & 0.234375\\ 0.234375 & 0.046875\end{bmatrix}}_{\mathbf K_1 R\mathbf K_1^\top}\\
-    &\quad = \begin{bmatrix}1.875 & 0.375\\ 0.375 & 1.875\end{bmatrix}\quad(\lambda_{\min} = 1.5 > 0).
-    \end{aligned}$$</p>
+        \mathbf F_1 &\triangleq \mathbf I - \mathbf K_1\mathbf H = \begin{bmatrix}0.375 & 0\\ -0.125 & 1\end{bmatrix},\\
+        &\mathbf P_{1|1}^{\mathrm{Joseph}}\\
+        &\quad = \underbrace{\begin{bmatrix}0.703125 & 0.140625\\ 0.140625 & 1.828125\end{bmatrix}}_{\mathbf F_1\mathbf P_{1|0}\mathbf F_1^\top}\\
+        &\qquad + \underbrace{\begin{bmatrix}1.171875 & 0.234375\\ 0.234375 & 0.046875\end{bmatrix}}_{\mathbf K_1 R\mathbf K_1^\top}\\
+        &\quad = \begin{bmatrix}1.875 & 0.375\\ 0.375 & 1.875\end{bmatrix}\quad(\lambda_{\min} = 1.5 > 0).
+        \end{aligned}$$</p>
 </li>
 <li>
 <p>Perturbed gain $\tilde{\mathbf K} = [0.75, 0.20]^\top$: comparing the shorthand update against the true symmetric positive-definite Joseph covariance:</p>
 <p>$$\begin{aligned}
-    (\mathbf I - \tilde{\mathbf K}\mathbf H)\mathbf P_{1|0}
-    &= \begin{bmatrix}1.25 & 0.25\\ 0.00 & 1.80\end{bmatrix},\\
-    \mathbf P_{1|1}^{\mathrm{Joseph}}(\tilde{\mathbf K})
-    &= \begin{bmatrix}2.00 & 0.45\\ 0.45 & 1.92\end{bmatrix},
-    \end{aligned}$$</p>
+        (\mathbf I - \tilde{\mathbf K}\mathbf H)\mathbf P_{1|0}
+        &= \begin{bmatrix}1.25 & 0.25\\ 0.00 & 1.80\end{bmatrix},\\
+        \mathbf P_{1|1}^{\mathrm{Joseph}}(\tilde{\mathbf K})
+        &= \begin{bmatrix}2.00 & 0.45\\ 0.45 & 1.92\end{bmatrix},
+        \end{aligned}$$</p>
 <p>the shorthand suffers asymmetry Frobenius norm $0.3536$ and deviates by $0.9052$ from the true Joseph covariance.</p>
 </li>
 </ul>
+</li>
+</ul>
 <p><a id="e00-15"></a></p>
-<span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b2558ed77" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9c9636a3bf">E00-15: Permutation-Invariant Cost Matrix, Greedy Suboptimality Counterexample, and Hungarian Global Optimal Assignment</h3>
+<span id="sec-45" class="anchor-alias" aria-hidden="true"></span><span id="sec-57" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-1b2558ed77" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-9c9636a3bf">E00-15: Permutation-Invariant Cost Matrix, Greedy Suboptimality Counterexample, and Hungarian Global Optimal Assignment</h3>
 <p><code>[★★★ Appendix C]</code> Paired with <a href="18_appendix-advanced-math.html#sec-18-5-3">Appendix C §18.5.3</a> (supports multi-speaker permutation and data association in Chapters 8, 9, and 15).</p>
 <p><strong>Problem.</strong> For the $3\times 3$ cost matrix $\mathbf C$ below (1-based math indices $1, 2, 3$):</p>
 <p>$$\mathbf C = \begin{bmatrix}1 & 2 & 9\\ 2 & 9 & 9\\ 9 & 3 & 4\end{bmatrix},$$</p>
@@ -2508,7 +2535,7 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </li>
 </ul>
 <p><a id="e00-16"></a></p>
-<span id="sec-46" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5bf6f42855" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b4e00a94e1">E00-16: Cylindrical/Spherical Bessel Recurrence, Legendre Interval Orthogonality, and Spherical Harmonic Addition Theorem</h3>
+<span id="sec-46" class="anchor-alias" aria-hidden="true"></span><span id="sec-58" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-5bf6f42855" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b4e00a94e1">E00-16: Cylindrical/Spherical Bessel Recurrence, Legendre Interval Orthogonality, and Spherical Harmonic Addition Theorem</h3>
 <p><code>[★★★ Appendix C]</code> Paired with <a href="18_appendix-advanced-math.html#sec-18-6">Appendix C §18.6</a> (supports spherical-harmonic spatial audio in Chapter 5 §5.8 and Chapter 14).</p>
 <p><strong>Problem.</strong> (1) Evaluate $J_0(2), J_1(2), J_2(2)$ to check recurrence Eq. (18-17), and test Eq. (18-18) Jacobi–Anger truncation ($\lvert m\rvert \le 18$) at $\kappa r = 1.8$, $\alpha - \alpha_s = 0.65\ \mathrm{rad}$.</p>
 <p>(2) At the first open-sphere null $\kappa R = \pi$, verify the Wronskian from $j_0'(x), y_0'(x)$ and compare $\lvert b_0(\pi)\rvert$ for open vs. rigid spheres.</p>
@@ -2538,5 +2565,213 @@ K &= \frac{1/R}{1/P^- + 1/R} = \frac{P^-}{P^- + R},\\
 </blockquote><div class="pn"><span><a href="00a_quickstart.html">← Previous Chapter</a></span><span><a href="01_problem-definition.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e00-01","e00-01"],["e00-02","e00-02"],["e00-03","e00-03"],["e00-04","e00-04"],["e00-05","e00-05"],["e00-06","e00-06"],["e00-07","e00-07"],["e00-08","e00-08"],["e00-09","e00-09"],["e00-10","e00-10"],["e00-11","e00-11"],["e00-12","e00-12"],["e00-13","e00-13"],["e00-14","e00-14"],["e00-15","e00-15"],["e00-16","e00-16"],["eq-0-1","eq-0-1"],["eq-0-10","eq-0-10"],["eq-0-11","eq-0-11"],["eq-0-12","eq-0-12"],["eq-0-13","eq-0-13"],["eq-0-14","eq-0-14"],["eq-0-15","eq-0-15"],["eq-0-16","eq-0-16"],["eq-0-17","eq-0-17"],["eq-0-18","eq-0-18"],["eq-0-19","eq-0-19"],["eq-0-2","eq-0-2"],["eq-0-20","eq-0-20"],["eq-0-21","eq-0-21"],["eq-0-22","eq-0-22"],["eq-0-23","eq-0-23"],["eq-0-24","eq-0-24"],["eq-0-25","eq-0-25"],["eq-0-26","eq-0-26"],["eq-0-27","eq-0-27"],["eq-0-28","eq-0-28"],["eq-0-29","eq-0-29"],["eq-0-3","eq-0-3"],["eq-0-30","eq-0-30"],["eq-0-31","eq-0-31"],["eq-0-32","eq-0-32"],["eq-0-33","eq-0-33"],["eq-0-34","eq-0-34"],["eq-0-35","eq-0-35"],["eq-0-36","eq-0-36"],["eq-0-37","eq-0-37"],["eq-0-38","eq-0-38"],["eq-0-39","eq-0-39"],["eq-0-4","eq-0-4"],["eq-0-40","eq-0-40"],["eq-0-41","eq-0-41"],["eq-0-42","eq-0-42"],["eq-0-43","eq-0-43"],["eq-0-44","eq-0-44"],["eq-0-5","eq-0-5"],["eq-0-6","eq-0-6"],["eq-0-7","eq-0-7"],["eq-0-8","eq-0-8"],["eq-0-9","eq-0-9"],["sec-0-1","sec-0-1"],["sec-0-1-1","sec-0-1-1"],["sec-0-1-2","sec-0-1-2"],["sec-0-2","sec-0-2"],["sec-0-2-1","sec-0-2-1"],["sec-0-2-2","sec-0-2-2"],["sec-0-2-3","sec-0-2-3"],["sec-0-2-4","sec-0-2-4"],["sec-0-2-5","sec-0-2-5"],["sec-0-3","sec-0-3"],["sec-0-3-1","sec-0-3-1"],["sec-0-3-2","sec-0-3-2"],["sec-0-3-3","sec-0-3-3"],["sec-0-3-4","sec-0-3-4"],["sec-0-3-5","sec-0-3-5"],["sec-0-3-6","sec-0-3-6"],["sec-0-4","sec-0-4"],["sec-0-4-1","sec-0-4-1"],["sec-0-4-2","sec-0-4-2"],["sec-0-4-3","sec-0-4-3"],["sec-0-5","sec-0-5"],["sec-0-5-1","sec-0-5-1"],["sec-0-5-2","sec-0-5-2"],["sec-0-5-3","sec-0-5-3"],["sec-0-5-4","sec-0-5-4"],["sec-0-6","sec-0-6"],["sec-0-6-1","sec-0-6-1"],["sec-0-6-2","sec-0-6-2"],["sec-0-6-3","sec-0-6-3"],["sec-u-0d8ba529f0","sec-u-e0b99deb37"],["sec-u-10fe0f9577","sec-u-d5ecffd9bd"],["sec-u-13b7eb9d38","sec-u-2a0f23b1bf"],["sec-u-2fc5b9a365","sec-u-2fc63453a9"],["sec-u-3361f27e71","sec-u-3a2a44e31a"],["sec-u-90dd366f20","sec-u-47cc4079fe"],["sec-u-9a8d833326","sec-u-22e20b83b9"],["sec-u-9c9636a3bf","sec-u-1b2558ed77"],["sec-u-a597de7205","sec-u-6dfd1e24c5"],["sec-u-a81b0ed082","sec-u-28b0487901"],["sec-u-b24def1f54","sec-u-d310964756"],["sec-u-b4e00a94e1","sec-u-5bf6f42855"],["sec-u-bf152a698f","sec-u-dcf1eda498"],["sec-u-c878f90061","sec-u-b73da58296"],["sec-u-d725ccbfb9","sec-u-99480bb74a"],["sec-u-dbd6c09f3f","sec-u-6c79a4d477"],["sec-u-fa69173684","sec-u-c736632acd"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

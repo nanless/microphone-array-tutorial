@@ -61,8 +61,9 @@
 |---|---|---|---|---|
 | **WHAM! / WHAMR!** | 单 / 双通道 | WSJ0 干声 + 真实环境噪声（WHAMR! 叠加仿真混响） | 带噪与混响双人语音分离 | 噪声与混合脚本多为 CC BY-NC 4.0，底料 WSJ0 须另具 LDC 授权 |
 | **LibriMix** | 单 / 多通道扩展 | LibriSpeech + WHAM! 噪声合成 | 通用多说话人分离与增强 | 开源友好（CC BY 4.0 / CC BY-NC 4.0），适合快速基线复现 |
-| **DNS Challenge（ICASSP）** | 单通道为主（部分含多通道） | 多语种真实噪声 + 仿真与实录混响 | 实时语音增强与个性化降噪 | 遵循各届官方开源/CC 许可，汇报须区分非盲开发集与盲测集 |
-| **AEC Challenge（ICASSP）** | 单通道及近/远端参考对 | 大规模众包真实设备录音 + 合成回声 | 全双工声学回声消除与双讲保真 | CC 许可，常配套主观 MOS 与无参考 AECMOS 口径 |
+| **DNS Challenge（ICASSP）** | 单通道为主（部分含多通道） | 多语种语音、实际噪声及房间脉冲响应 | 实时语音增强与个性化降噪 | 代码为 MIT，语料按原始子集授权。区分非盲开发集与盲测集。[官方许可](https://github.com/microsoft/DNS-Challenge#dataset-licenses) |
+| **DEMAND** | 16 路同步麦克风 | 实录环境噪声 | 比较空间降噪与阵列组合 | CC BY-SA 3.0。[本书摘录与署名](../codes/chapters/ch02/real_audio/README.md) |
+| **AEC Challenge（ICASSP）** | 单通道麦克风及远端回放参考 | 大规模众包真实设备录音 + 合成回声 | 全双工声学回声消除与双讲保真 | 代码为 MIT，语料须核对各来源条款。三路输入 AECMOS 无需干净近端参考。[官方许可](https://github.com/microsoft/AEC-Challenge#dataset-licenses) |
 | **AMI Meeting Corpus** | 8 麦桌面圆阵 + 近讲头戴麦 + 视听 | 真实会议室多人自然交谈 | 远场多通道 ASR、分离与说话人日志 | CC BY 4.0，真实重叠会议核心基准，常报 sa-WER / cpWER / DER |
 | **AliMeeting / AISHELL-4** | 8 麦圆阵（中文会议室） | 真实多人中文会议录音 | 中文远场多通道 ASR、重叠分离与日志 | CC BY-SA 4.0（配套基线代码多为 Apache-2.0，OpenSLR SLR111 / SLR119），覆盖高重叠比例 |
 | **CHiME-3～8** | 平板阵列、Kinect、异构设备等 | 噪声环境实录、家庭晚宴及会议，部分赛道含仿真 | 远场多通道语音识别 | 各届采用各自的数据协议。[CHiME-8 Task 1 DASR](https://www.chimechallenge.org/challenges/chime8/task1/submission) 的 tcpWER 先按场景合并词数，再将四个场景等权平均 |
@@ -275,13 +276,15 @@ VarArray（Takuya Yoshioka 等，[ICASSP 2022](https://doi.org/10.1109/ICASSP439
 
     位置容差应按最高工作频率所允许的相位误差上限（如 $\pi/12$ 或 $\pi/8$）换算为物理毫米数，不同频段与波束算法并不共用同一个固定毫米阈值。完成幅相与几何标定后，还应在公差包络与多个方位距离点上交叉复测。
 
-9. **STFT 逆变换后语音出现周期性幅度颤音（如 6 dB 周期调制）** → 优先核查分析窗、合成窗与帧移 $H$ 是否满足**常数重叠相加（COLA）条件**，即 $\sum_\ell w_{\mathrm{syn}}[n-\ell H]w_{\mathrm{ana}}[n-\ell H]=\text{常数}$。高频失误是在 $50\%$ 重叠下对分析与合成端重复施加完整 Hann 窗（等效 $\sin^4$ 窗导致约 $6\ \mathrm{dB}$ 周期起伏），或误用非周期对称窗；改用开方 Hann 双窗或 $75\%$ 重叠即可恢复平坦重建（[§0.2.4](00_math-foundations.md#sec-0-2-4)、§2.5）。
+9. **STFT 逆变换后音量周期起伏** → 先看合成端是否逐样点除以分析窗与合成窗的重叠乘积和。周期 Hann 双窗在 $50\%$ 重叠（$H=N/2$）时，稳态窗积和为 $\tfrac12[1+\cos^2(2\pi n/N)]$，落在 $[0.5,1]$。当 $N$ 可被 $4$ 整除，最小值才恰为 $0.5$，固定增益下的峰谷差约为 $6.02\ \mathrm{dB}$。例如 $N=6$ 时最小值为 $0.625$，峰谷差约为 $4.08\ \mathrm{dB}$。
+
+    用周期平方根 Hann 双窗配合 $H=N/2$，或用周期 Hann 双窗配合整数帧移 $H=N/4$，都可使稳态窗积和恒定。逐点归一化则要核查窗积和是否始终非零，以及开头和结尾是否完全覆盖。见 [§0.2.4](00_math-foundations.md#sec-0-2-4) 和 §2.5。
 
 10. **MEMS 差分阵 / 超指向波束低频完全失去指向性** → 重点排查整机结构装配中的**硅麦（MEMS）声学密封垫圈是否漏气**。差分阵与低频超指向完全依赖相邻拾音口之间极微小的气压相位差；一旦防尘网或橡胶垫圈密封不严造成机身内腔声学短路串音，两麦低频相位差瞬间被拉平，波束零陷彻底消失且低频自噪声被急剧放大（详见 §5.3、§10.2）。
 
 11. **PDM / TDM 数字阵列输出满幅尖啸、直流饱和或声道错位** → 依次排查总线硬件时序与直流偏置：① PDM 麦 `L/R` 选通脚接反或上下时钟边沿错配，使双路比特流交叉混叠；② TDM 帧同步（`FSYNC`）极性、字长（16/24/32 bit）或时隙（slot）错位 1 bit 导致符号位误读与满幅爆音；③ 采集首级漏加高通去直流滤波器，引起低频偏置漂移与定点饱和（详见 §10.2）。
 
-12. **实时 AEC 在静止房间内周期性突然失锁并喷出短促回声** → 不要只怀疑声学路径变化，优先排查**实时音频驱动 DMA 缓冲欠载/溢出（xrun）或调度线程丢帧**。采集或播放端每丢失一帧缓冲，参考路与拾音路的相对延迟即瞬间跳变一个块长（如 $8$～$16\ \mathrm{ms}$），在自适应滤波器看来等同于房间路径彻底突变；应先核查 `deadline_misses`、环形缓冲水位与中断优先级，再调优延迟估计模块（详见 §6.4、§6.8、§10.1～§10.2）。
+12. **实时 AEC 在静止房间里突然出现短促回声** → 对照驱动的 `xrun` 日志、帧计数和队列水位。若一侧丢掉一块音频且后续样本紧排，两路相对延迟可能跳变一个块长；若填零保留原采样时间轴，则先排查暂时失去有效数据造成的自适应异常。参见 [§10.2.1](10_engineering-practice.md#sec-10-2-1) 的时间轴跳变例和 [§6.4](06_aec.md#sec-6-4) 的回声对齐检查。
 
 对于后半部章节涉及的去混响、多源分离、动态追踪以及四篇扩展专题，若调试中遇到输出退化，可按下面这张扩展速查表逐列对照排查：
 
@@ -338,7 +341,7 @@ VarArray（Takuya Yoshioka 等，[ICASSP 2022](https://doi.org/10.1109/ICASSP439
 | $\psi=1-\dfrac{\|\bar{\vec I}_a\|_2}{c\bar E}$，$\psi\in[0,1]$ | FOA 时间平均有功声强 $\bar{\vec I}_a=\mathbb{E}[\vec I_a]$ 与平均声能密度 $\bar E=\mathbb{E}[E]$ 定义的 DirAC 扩散度；多同频反向源干涉会出现 $\psi\to 1$ 幻象扩散 | [§14.4](14_spatial-wearable-arrays.md#sec-14-4) |
 | $\vec w_e^{(t+1)}=\mathbf A^{-1}\mathbf H\mathbf W_\Omega(\vec m_e\odot e^{-\mathrm{j}\vec\phi^{(t)}})$，<br>$\phi_q^{(t+1)}=\angle(\vec w_e^{(t+1)H}\vec h(\Omega_q))$；<br>$f_m=\dfrac{2m+1}{2\tau_{\mathrm{proc}}}$（$m=0,1,\ldots$） | BSM-MagLS 高频交替投影释放绝对相位消除幅度零陷（式(14-18)，低频仍须保 ITD）；主动通透同极性叠加的周期梳状陷波频率（式(14-27)） | [§14.6](14_spatial-wearable-arrays.md#sec-14-6)、[§14.10](14_spatial-wearable-arrays.md#sec-14-10) |
 | $\mathcal L_{\mathrm{dual}}=-\mathrm{SI\text{-}SDR}(\hat{\vec s},\vec s_{\mathrm{ref}})$（发声）或 $10\log_{10}\!\bigl(1+\|\hat{\vec s}\|_2^2/E_{\mathrm{floor}}\bigr)$（沉默）；$\mathrm{WNG}=\dfrac{8}{3}\sin^2(\phi_1/2)$ | 双态损失解决目标沉默段 SI-SDR 的 $0/0$ 奇异（式(15-6)）；三麦近场距离气泡白噪声增益（式(15-17)，$\phi_1$ 为球面波曲率滞后，微孔径下 $\mathrm{WNG}\propto d^4$） | [§15.2](15_target-extraction-diarization.md#sec-15-2)、[§15.3](15_target-extraction-diarization.md#sec-15-3) |
-| $\mathrm{DER}=\dfrac{\sum_t(E_{\mathrm{miss}}+E_{\mathrm{FA}}+E_{\mathrm{conf}}^{(\pi^\star)})}{\sum_t N_{\mathrm{ref}}(t)}$；$m_{k,t}^{\mathrm{tar}}=\gamma_{k,t}\prod_{j\ne k}(1-\gamma_{j,t})$ | 说话人日志误差率（虚警高时合法 $>100\%$，式(15-23)～式(15-24)）与 GSS 排他目标掩码（式(15-27)，防止双讲重叠帧污染目标协方差） | [§15.4](15_target-extraction-diarization.md#sec-15-4)、[§15.5](15_target-extraction-diarization.md#sec-15-5) |
+| $\mathrm{DER}=\dfrac{\sum_t(E_{\mathrm{miss}}+E_{\mathrm{FA}}+E_{\mathrm{conf}}^{(\pi^\star)})}{\sum_t N_{\mathrm{ref}}(t)}$；$m_{k,t}^{\mathrm{tar}}=\gamma_{k,t}\prod_{j\ne k}(1-\gamma_{j,t})$ | 说话人日志误差率（须有正的参考说话人总时长，虚警高时可超过 $100\%$，式(15-23)～式(15-24)）与简化 GSS 的目标独讲权重（式(15-27)）。后者降低双讲帧对目标协方差的影响。给定观测后活动相互独立时，可把乘积解释为联合概率。 | [§15.4](15_target-extraction-diarization.md#sec-15-4)、[§15.5](15_target-extraction-diarization.md#sec-15-5) |
 
 上表中两组带多维求和或积分号的表达式单独在下方展开，以便在窄屏与印刷版面看清共轭及积分变量；此处沿用原章节记号，不重复赋予附录公式编号。
 
@@ -532,7 +535,7 @@ D_t(\vec{x})=[1-p_D(\vec{x})]\,D_t^-(\vec{x})
 
 15. 思考题：针对“乘用车四音区分布式 4 麦 + 怠速与高速强低频发动机/胎噪 + 免唤醒词全双工连续对话”场景撰写一份前端技术选型方案，分别论证阵列几何布局、音区定位、空间波束与多路回声消除的取舍依据。
 
-    **提示**：先按 §11.1 的需求六问补齐约束边界：排查跨车厢独立采集模块的采样率偏移风险（§10.2）；评估强低频车噪下若强推微分超指向是否引发 WNG 崩塌与振动噪声放大；核查主机经均衡、混音与功放后的多声道 AEC 参考回采点是否覆盖非线性失真；明确免唤醒状态下的分级功耗策略（§10.4、§11.4）。
+    **提示**：用 [§11.1 的六个问题](11_selection-guide.md#sec-11-1)补齐约束。先核对跨车厢模块的采样率偏移，再用白噪声增益和实测振动噪声评估低频波束。多声道 AEC 的数字参考取在混音、均衡和已知数字限幅之后、DAC 或模拟功放之前。若增加功放端电压或电流反馈，应单独标定它的延迟和增益，仍要实测扬声器失真。最后确定常开与按需处理的功耗分配（[§10.4](10_engineering-practice.md#sec-10-4)、[§11.4](11_selection-guide.md#sec-11-4)）。
 
 此外，四篇扩展专题各自配有完整的确定性数值与合成音频练习集：[扩展专题Ⅰ](12_acoustic-imaging.md#sec-12-13)（`E12-01`～`E12-18`）、[扩展专题Ⅱ](13_distributed-enhancement.md#sec-13-16)（`E13-01`～`E13-21`）、[扩展专题Ⅲ](14_spatial-wearable-arrays.md#sec-14-11)（`E14-01`～`E14-16`）与[扩展专题Ⅳ](15_target-extraction-diarization.md#sec-15-9)（`E15-01`～`E15-15`），入口模块依次为 `codes.chapters.ch12`～`ch15` 下的 `chapter12_exercises`～`chapter15_exercises`。
 
@@ -586,7 +589,7 @@ $$\begin{aligned}
 
 基线数据在锁定隔离环境（`pyroomacoustics==0.10.0`、40 阶镜像、固定 RIR 构建线程数为 2）下生成并归档；固定线程数用于避免 `float32` 累加顺序随线程分块漂移。[机器可读结果报告](../codes/chapters/appendix_b/room_audio/RESULTS.json)记录了环境参数与源码摘要。
 
-下表汇报六个源位的汇总指标：$T_{60}$ 与 DRR 均为四麦中位数，保留三位小数，六个源位 SRP 输出依次为 $[-29,29,-32,32,-40,3]^\circ$，复算差值请读取 JSON 双精度原值：
+下表汇报六个源位的汇总指标：$T_{20}$ 法外推混响时间与 DRR 均取四麦中位数，保留三位小数，六个源位 SRP 输出依次为 $[-29,29,-32,32,-40,3]^\circ$，复算差值请读取 JSON 双精度原值：
 
 | 声源位置 | 距离 (m) | 真方位 (°) | $T_{20}$ 法混响时间 (s) | DRR (dB) | SRP 方位 (°) | 绝对误差 (°) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -611,9 +614,9 @@ $$\begin{aligned}
 
 **第 16 题：镜像阶数收敛性抽检、配套音频与结论边界**
 
-默认脚本对“固定近左”补算了 32 阶镜像并与 40 阶对照：四麦 $T_{60}$ 中位数相差约 $2.08\times10^{-6}$ s，DRR 中位数相差约 $7.55\times10^{-7}$ dB，远低于预设的 $0.02$ s 与 $0.5$ dB 容差。若需全面核查 48 阶下六个源位的细部变化，可在隔离环境附加 `--max-order 48` 重跑并比对 `RESULTS.json`。
+默认脚本对“固定近左”补算了 32 阶镜像并与 40 阶对照：四麦 $T_{20}$ 法混响时间中位数相差约 $2.08\times10^{-6}$ s，DRR 中位数相差约 $7.55\times10^{-7}$ dB，远低于预设的 $0.02$ s 与 $0.5$ dB 容差。若需全面核查 48 阶下六个源位的细部变化，可在隔离环境附加 `--max-order 48` 重跑并比对 `RESULTS.json`。
 
-配套 18 份 PCM16 WAV（每位置含单声道干声源、四麦完整房间输出与四麦纯直达输出）归档于 `codes/chapters/appendix_b/room_audio/`，公共增益与 SHA256 记录于[房间音频清单](../codes/chapters/appendix_b/room_audio/MANIFEST.json)，逐组试听入口见[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md#201-六位置镜像源房间仿真与-srp-phat独立清单-18-wav关联-e17-03e17-08综合题-16)第 20.1 节。全部文件共用单一导出增益并保留完整卷积尾部（干声为白噪声，试听前请调低音量）。
+配套 18 份 PCM16 WAV（每位置含单声道干声源、四麦完整房间输出与四麦纯直达输出）归档于 `codes/chapters/appendix_b/room_audio/`，公共增益与 SHA256 记录于[房间音频清单](../codes/chapters/appendix_b/room_audio/MANIFEST.json)，逐组试听入口见[练习与音频手册](../codes/chapters/ch00/research/05_exercises_and_audio.md#201-六位置镜像源房间仿真与-srp-phat独立清单-18-wav关联-e17-03e17-08综合题-16)第 20.1 节。全部文件共用单一导出增益，保留实际传播时延和相对电平。六份干声各为 $1$ s，十二份四麦输出保留完整线性卷积长度。复算上表的 SRP 方位时，取完整房间输出每通道索引满足 $0\le n<16000$ 的采样点（$1$ s）。试听白噪声前请调低音量。
 
 解读上表结论时不宜过度外推：在 $\pm30^\circ$ 对称方向上，距离从 $1$ m 拉远至 $2.5$ m 时 DRR 下降、误差由 $1^\circ$ 升至 $2^\circ$，但这同时改变了墙面反射几何与独立随机噪声样本，既不能单独归因于距离单因素，也未纳入通道失配、环境加性噪声与三维俯仰角。
 
@@ -798,9 +801,9 @@ $$
 
 #### E17-08：前 1 秒与整段 PCM 作 SRP，为何不是同一结果？
 
-针对第 16 题已归档的六份四通道完整房间响应 `*_full.wav`，在相同 STFT（512 点周期 Hann 窗、128 点帧移、`center=True`）与 300～2000 Hz 频带下，分别仅截取前 $16000$ 点（前 1 s 有源激励段）与送入整段 WAV（含混响尾）执行 SRP-PHAT 定位，分析为何五个位置的峰值方位发生系统性偏移。
+针对第 16 题已归档的六份四通道完整房间输出 `*_full.wav`，在相同 STFT（512 点周期 Hann 窗、128 点帧移、`center=True`）与 300～2000 Hz 频带下，分别用接收时轴的前 $16000$ 点（前 1 s）和整段 WAV 执行 SRP-PHAT 定位，分析为何五个位置的峰值方位发生系统性偏移。
 
-**参考答案**：先核验[房间音频清单](../codes/chapters/appendix_b/room_audio/MANIFEST.json)的 SHA256 与 16 kHz PCM16 格式，再除以 $32768$ 解码回浮点波形。两次扫描读取同一份 PCM 文件，唯一改变的是纳入频谱帧平均的时间窗口。
+**参考答案**：先核验[房间音频清单](../codes/chapters/appendix_b/room_audio/MANIFEST.json)的 SHA256 与 16 kHz PCM16 格式，再除以 $32768$ 解码回浮点波形。短窗组先裁剪 PCM，再计算居中 STFT。短窗最后两帧越过裁剪点的部分以零填充，整段组对应两帧则使用实际采样。
 
 以“固定近左”为例，截取前 $16000$ 点得峰值方位 $-29^\circ$（归一化分数 $0.843335$），扫过整段 $38497$ 点后漂移至 $-35^\circ$（分数降至 $0.460251$，该分数为余弦对齐均值而非后验概率），相差 $-6^\circ$：
 
@@ -815,7 +818,9 @@ $$
 
 上表由[逐步实验 `E17-08`](../codes/chapters/appendix_b/appendix_b_experiments.py) 从**量化后 PCM** 独立读回重算，与第 16 题 `RESULTS.json` 的双精度前 1 秒峰值角度完全一致。
 
-之所以整段扫描出现 $6^\circ$～$9^\circ$ 的系统性偏移，是因为 $1$ s 之后干声激励已归零，后续约 $1.4$ s 窗口里只剩墙面晚期反射尾与微弱量化底噪帧；PHAT 白化赋予了这些无直达声帧与活跃帧同等的单位模长投票权，稀释并扭曲了直达波主峰。工程上应配合语音活动检测（VAD）将空间谱统计限制在直达声活跃段内。
+整段扫描时，六处源位中有五处的方位偏移 $6^\circ$～$9^\circ$。干声激励在源端 $1$ s 时结束。传播时延使最后一小段直达声也落在接收端 $1$ s 之后，后续还有混响拖尾。
+
+在每个麦克风对上，PHAT 只给超过幅度门限的时频点保留单位模长的相位，未通过的点记为零。通过门限的反射时频点仍会影响峰值，零值帧也可能拉低全段平均分数。实际语音定位中，可用语音活动检测（VAD）辅助选择累加空间谱的区间。
 
 <a id="e17-09"></a>
 
@@ -1044,14 +1049,14 @@ P_{\mathrm{dist}}^{(s)}
 
 ### 17.7 复现说明
 
-克隆本仓库并配置 Python 虚拟环境后，可按任务分层运行下表五组常用命令（Windows 命令行只需将 `.venv/bin/python` 替换为 `.venv\Scripts\python`）：
+先按[入门前哨](00a_quickstart.md)配置 Python 虚拟环境，再从仓库根目录按需运行下表命令。Windows PowerShell 下用 `.\.venv\Scripts\python.exe` 替换 `.venv/bin/python`。日常跨平台核验从第 5 行开始，完整回归见第 1 行。
 
 | 任务分组 | 代表性入口命令 | 覆盖范围与完整清单入口 |
 |---|---|---|
-| **1. 环境与核心测试** | `.venv/bin/python -m unittest discover -s tests` | 运行全仓算法核、数值契约与构建辅助单元测试 |
-| **2. 单章与跨章练习** | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises`<br>`.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines`<br>`.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments` | 核验第 0 章数学基础、第 10 章工程基线、跨章练习与附录 B `E17-03`～`E17-13`；各章完整入口见 `codes/chapters/README.md` |
+| **1. 完整回归入口** | `.venv/bin/python -m unittest discover -s tests` | 完整覆盖需满足[测试说明](../scripts/README.md#optional-verification)中的源码缓存、可选依赖与原生成宿主条件。查看输出中的跳过记录。 |
+| **2. 单章与跨章练习** | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises`<br>`.venv/bin/python -m codes.chapters.ch10.examples.ch10_engineering_baselines`<br>`.venv/bin/python -m codes.chapters.appendix_b.appendix_b_experiments` | 核验第 0 章数学基础、第 10 章工程基线、跨章练习与附录 B `E17-03`～`E17-13`；各章入口见[代码目录](../codes/chapters/README.md)。附录 B 的完整音频回放需使用清单记录的原生成环境。 |
 | **3. 插图与音频校验** | `.venv/bin/python codes/chapters/ch00/examples/generate_audio_samples.py`<br>`.venv/bin/python scripts/make_figures.py`<br>`.venv/bin/python scripts/make_concept_figures.py` | 主清单音频、常用数据图和概念图 88～126 的生成示例。重绘其他图须选相应脚本，例如图 80～83 由 `make_tse_figures.py` 生成。见[全部图号与绘图脚本](../scripts/README.md)。音频只读核对时用 `--check` |
-| **4. 站点与 PDF 构建** | `.venv/bin/python scripts/make_figures_en.py`<br>`.venv/bin/python scripts/build_site.py && .venv/bin/python scripts/build_site_en.py`<br>`.venv/bin/python scripts/build_pdf.py && .venv/bin/python scripts/build_pdf_en.py` | 生成英文插图、中英双语静态站点与双语印刷版 PDF |
+| **4. 站点与 PDF 构建** | `.venv/bin/python scripts/make_figures_en.py`<br>`.venv/bin/python scripts/build_site.py`<br>`.venv/bin/python scripts/build_site_en.py`<br>`.venv/bin/python scripts/build_pdf.py`<br>`.venv/bin/python scripts/build_pdf_en.py` | 生成英文插图、中英双语静态站点与双语印刷版 PDF |
 | **5. 便携 CI 校验** | `.venv/bin/python scripts/run_portable_ci.py --simulate-portable` | 更新双语合订 HTML，核验已提交的站点和 PDF、音频清单、数值报告与题目，然后运行跨章基线和按环境筛选的单测。完整 CI 还核验实验室与双语首页导出，见[工作流](../.github/workflows/ci.yml) |
 
 常用跨章教学入口的分工如下：

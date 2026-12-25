@@ -333,7 +333,10 @@ class DistributedTests(unittest.TestCase):
         self.assertAlmostEqual(analytic['phase_at_k_min_rad'], 0.32 * math.pi, places=14)
         self.assertAlmostEqual(analytic['phase_at_k_max_rad'], 2.56 * math.pi, places=14)
         self.assertTrue(analytic['wraps_past_pi_at_k_max'])
-        self.assertAlmostEqual(analytic['unambiguous_wacd_drift_limit_samples'], 256.0, places=12)
+        self.assertEqual(analytic['ideal_phase_ramp_half_period_samples'], 256.0)
+        self.assertEqual(analytic['unambiguous_wacd_drift_limit_samples'], 256.0)
+        self.assertEqual(analytic['searched_drift_interval_samples'], [-15.0, 15.0])
+        self.assertEqual(analytic['full_window_first_null_at_k_max_drift_samples'], 8.0)
         self.assertAlmostEqual(analytic['intra_frame_drift_samples'], 0.0512, places=14)
 
         sym = ctrl['symmetric_60pct_speech_40pct_quiet_silence']

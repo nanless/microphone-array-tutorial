@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 0 章核验与第 12–15 章前沿源码 · 麦克风阵列信号处理教程</title>
-<meta name="source-digest" content="e44287dbb9c6"><style>
+<meta name="source-digest" content="b540903d79c6"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 0 章核验与第 12–15 章前沿源码</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/06_frontier_and_verification.html" data-lang-peer="../../site_en/research/06_frontier_and_verification.html" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="../index.html">🏠 首页</a> &nbsp;/&nbsp; 第 0 章核验与第 12–15 章前沿源码</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/research/06_frontier_and_verification.html" data-lang-peer="../../site_en/research/06_frontier_and_verification.html" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录"><div class="chap"><a href="../index.html">🏠 导读与导航（首页）</a></div>
 <div class="chap"><a href="index.html">源码研究导读</a></div>
 <div class="chap"><a href="01_spatial_and_tracking.html">空间处理与追踪源码研究</a></div>
@@ -396,7 +399,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>适用范围与复现提示</strong>：本手册采用与<a href="index.html">研究手册入口</a>一致的四级证据徽章（<code>[已实跑核验]</code>、<code>[源码静态核查]</code>、<code>[原理与文献索引]</code>、<code>[外部数据与硬件]</code>）。全部上游项目的完整固定提交号与许可清单见 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json">SOURCES.lock.json</a> 与 <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/THIRD_PARTY.md">THIRD_PARTY.md</a>；第 13 章工业设备网络协议的完整部署细节同时衔接<a href="03_industrial_deployment.html#distributed-network-deployment">工业部署手册 §5</a>。</p>
 </blockquote>
 <span id="sec-2" class="anchor-alias" aria-hidden="true"></span><span id="本篇导航与章节映射" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-u-dae1f26c27">本篇导航与章节映射</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 1（分部 / 对应正文）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">分部</th>
@@ -448,7 +451,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </ul>
 <span id="sec-5" class="anchor-alias" aria-hidden="true"></span><span id="12-复共轭傅里叶符号与跨库约定桥接表" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-1-2">1.2 复共轭、傅里叶符号与跨库约定桥接表</h3>
 <p><code>[已实跑核验]</code> 不同领域与工具库对时间谐波因子（$e^{+\mathrm j\omega t}$ 还是 $e^{-\mathrm j\omega t}$）、互相关共轭位置以及矩阵展平次序各有传统。若未在适配层显式对齐，定位峰会整体镜像翻转，或 Khatri–Rao 协同阵字典完全失效。</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 2（工具库 / 标准 / 时域延迟 的频域相位）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">工具库 / 标准</th>
@@ -541,7 +544,7 @@ $$</p>
 <li><strong>圆周角度卷绕与 <code>atan2</code> 四象限反解</strong>：计算方位新息（如 $179^\circ$ 与 $-179^\circ$）必须调用最短圆周角差 $\operatorname{wrap}(\Delta\theta) = ((\Delta\theta + \pi)\bmod 2\pi) - \pi$；坐标反解方位须用双参数四象限 <code>atan2</code>，并按坐标系核对参数次序（本书为 <code>atan2(x, y)</code>，常规极坐标为 <code>atan2(y, x)</code>）。</li>
 </ol>
 <p>接入新库或编写自定义数值核时，建议先过一遍以下五项纸笔级最小自检：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 3（自检对象 / 极小测试输入）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">自检对象</th>
@@ -589,7 +592,7 @@ $$</p>
 <p>对应<a href="../12_acoustic-imaging.html">第 12 章（扩展专题Ⅰ）</a>与<a href="05_exercises_and_audio.html">练习与音频实验</a>。声学成像估计的是空间扫描网格上的均方声压贡献（$\mathrm{Pa}^2$）与区域积分声功率，而非语音增强的时域波形，两类任务的输出契约不能混同。</p>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><span id="21-原始方法与文献契约对照" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-1">2.1 原始方法与文献契约对照</h3>
 <p><code>[原理与文献索引]</code> 将声学成像算法落实到代码前，先对齐六篇核心原始出处所假设的目标函数与物理前提：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 4（原始出处 / 核心模型与计算特征）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">原始出处</th>
@@ -637,7 +640,7 @@ $$</p>
 .venv/bin/python -m codes.chapters.ch12.examples.generate_imaging_audio --check
 </code></pre>
 <p>21 项限定数值核验中，13 项与独立数学目标完全吻合，8 项定位到原实现与比较目标之间的真实行为差异，另有 1 个依赖 <code>scikit-learn</code> 的 CMF 估计器在纯 NumPy 环境下未运行。核心实跑差异汇总如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 5（核验契约项 / 原实现实跑结果与独立数学对照）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">核验契约项</th>
@@ -691,7 +694,7 @@ $$</p>
 <p>此外，报告在合法秩一 CSM 上完整走通原 <code>Base</code>、<code>PSF</code> 与 <code>DAMAS</code> 链路（对应 <a href="../12_acoustic-imaging.html#e12-15">E12-15</a>）：原结果 <code>(1, 0)</code> 的完整 CSM 平方残差为 $28/9$，而扫描 NNLS 点 <code>(16/17, 0)</code> 的完整 CSM 残差反升至 $8128/2601$，清晰印证扫描域最优与 CSM 域最优并不重合。</p>
 <span id="sec-12" class="anchor-alias" aria-hidden="true"></span><span id="23-chardon-作者模块-damaspy-契约与工业风洞入口" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-2-3">2.3 Chardon 作者模块 <code>damas.py</code> 契约与工业风洞入口</h3>
 <p><code>[已实跑核验]</code> Gilles Chardon 的作者模块 <a href="https://github.com/gilleschardon/DAMAS/blob/61987952e2237e6b088a169ee891dd96576f2565/damas.py">damas.py</a>（GPL-3.0）在隔离进程中完整导入执行了 9 项限定核验（<a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch12/reports/damas_author_contracts_current.json">报告</a>）：8 项数值吻合独立期望，1 项全零 CSM 如实保留原模块 <code>NameError</code>。在同一合法输入下，四类求解目标给出截然不同的非负解：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 6（作者求解目标 / 极小化对象）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">作者求解目标</th>
@@ -745,7 +748,7 @@ $$</p>
 </code></pre>
 <span id="sec-14" class="anchor-alias" aria-hidden="true"></span><span id="31-danse-与-woladanse1m-静态控制流契约" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-1">3.1 DANSE 与 <code>WOLA_DANSE1.m</code> 静态控制流契约</h3>
 <p><code>[源码静态核查]</code> 阅读 Bertrand &amp; Moonen 的经典两篇论文 <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-65.pdf">Part I (TSP 2010)</a> 与 <a href="https://homes.esat.kuleuven.be/~abertran/reports/09-178.pdf">Part II (TSP 2010)</a> 时，首先注意两套文献的符号映射：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 7（物理含义 / Bertrand &amp; Moonen (2010)）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">物理含义</th>
@@ -786,7 +789,7 @@ $$</p>
 </ol>
 <span id="sec-15" class="anchor-alias" aria-hidden="true"></span><span id="32-拓扑扩展低秩统计与广义融合框架ti-dansegevd-danse-与-dasf-toolbox" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-3-2">3.2 拓扑扩展、低秩统计与广义融合框架：<code>TI-DANSE</code>、<code>GEVD-DANSE</code> 与 <code>dasf-toolbox</code></h3>
 <p><code>[源码静态核查]</code> / <code>[原理与文献索引]</code> 针对广播维度随节点数线性增长、低秩目标估计与一般拓扑融合，各扩展算法改变了不同环节：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 8（算法 / 工具库 / 核心机制与改变的计算步骤）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">算法 / 工具库</th>
@@ -831,7 +834,7 @@ $$</p>
 <li><strong>网络时钟协议分层</strong>：<a href="https://www.rfc-editor.org/rfc/rfc3550.html#section-5.1">RFC 3550</a> 的 RTP 时间戳起点随机，跨流对齐须借助 RTCP 发送报告中的 NTP/RTP 映射，到达间隔抖动不等于 ADC 相对 ppm；<a href="https://www.rfc-editor.org/rfc/rfc7273.html">RFC 7273</a> 将参考时钟（<code>ts-refclk</code>）与媒体时钟（<code>mediaclk</code>）明确分离，操作系统墙钟已做 PTP 同步并不自动证明音频 ADC 晶振已锁定同一主钟；<a href="https://dev.audinate.com/GA/dante-controller/userguide/webhelp/content/clock_synchronization.htm">Dante</a> 硬件主从时钟基于 PTPv1/v2，而虚拟声卡（DVS）仍受限于宿主机时钟。</li>
 </ul>
 <p>下表汇总 4 节点系统（$U=4$、每节点广播 $Q=1$ 路、$16\ \mathrm{kHz}$）的纯载荷与封装开销对比，便于早期网络选型（完整推算见 <a href="../13_distributed-enhancement.html#e13-09">E13-09</a> 与 <a href="../13_distributed-enhancement.html#e13-16">E13-16</a>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 9（传输形态与拓扑 / 活跃流 / 边数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">传输形态与拓扑</th>
@@ -885,7 +888,7 @@ $$</p>
 <p>对应<a href="../14_spatial-wearable-arrays.html">第 14 章（扩展专题Ⅲ）</a>与<a href="05_exercises_and_audio.html#wearable-exercises-audio">练习与音频实验</a>。可穿戴耳机与智能眼镜同时面临微孔径几何、头部衍射、耳道闭塞与湍流风噪，工程上须严格区分<strong>空间声场采集重放</strong>与<strong>佩戴者自语音清晰度增强</strong>两套目标。运行 <code>.venv/bin/python -m codes.chapters.ch14.examples.generate_wearable_audio --check</code> 可只读核验本章全部 6 份合成音频清单。</p>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><span id="41-球谐坐标通道排列与归一化对照" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-1">4.1 球谐坐标、通道排列与归一化对照</h3>
 <p><code>[源码静态核查]</code> 跨库拼接球谐编码、旋转与双耳解码时，四项底层约定一旦错位就会导致声像倒置或高阶增益偏差：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 10（约定维度 / AmbiX（现代主流））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">约定维度</th>
@@ -922,7 +925,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>以最常见的一阶全景声（FOA，$N=1$）为例，ACN/SN3D、ACN/N3D 与 FuMa/maxN 之间的四通道映射与缩放因子如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 11（球谐阶次 / 物理空间基）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">球谐阶次 $(n, m)$</th>
@@ -977,7 +980,7 @@ $$</p>
 </ul>
 <span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="42-五个锁定-mit-上游库的接口与流式缓存契约" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-4-2">4.2 五个锁定 MIT 上游库的接口与流式缓存契约</h3>
 <p><code>[源码静态核查]</code> 以下五个 MIT 许可仓库已在本地取得固定提交的纯文本源码选集（均未拉取二进制权重/语料或运行推理），逐文件审读其核心 API 与流式状态契约如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 12（上游仓库（MIT） / 核查的核心文件与入口函数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">上游仓库（MIT）</th>
@@ -1020,7 +1023,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong><code>StreamGTCRN</code> 端侧流式缓存张量契约</strong>。端侧部署轻量级神经降噪器时，最易出错的是跨帧缓存的切片偏移与重置边界。审读 <code>stream/gtcrn_stream.py</code>（第 250–381 行）确认，单帧步进 <code>StreamGTCRN.forward(spec, conv_cache, tra_cache, inter_cache)</code> 要求外部调用者持久保存并回传三组张量：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 13（缓存名称 / 固定张量形状（））" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">缓存名称</th>
@@ -1051,7 +1054,7 @@ $$</p>
 <li><strong>坐标与旋转等价检验</strong>：向 <code>spharpy</code> 或 <code>spaudiopy</code> 球谐矩阵输入 $+x, +y, +z$ 三个轴向单位向量，核对 ACN 四分量 <code>[W, Y, Z, X]</code> 正负号，再执行绕 $z$ 轴 $+90^\circ$ 旋转验证输出与声源逆转一致。</li>
 <li><strong>BSM-MagLS 与通透梳状延迟预算</strong>：在高频段分别检查 BSM-LS 相位强制导致的幅度凹坑与 BSM-MagLS 释放相位后的耳间相干性。通透模式实测须把 ADC、DMA、DSP 算法与 DAC 硬件总延迟合并为 $\tau_{\mathrm{proc}}$，对照首个耳道梳状凹口频率 $f_1 = 1/(2\tau_{\mathrm{proc}})$：</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 14（端到端通透处理延迟 / 首梳状相消凹口频率）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">端到端通透处理延迟 $\tau_{\mathrm{proc}}$</th>
@@ -1100,7 +1103,7 @@ $$</p>
 </ul>
 <span id="sec-23" class="anchor-alias" aria-hidden="true"></span><span id="52-四类上游架构线索格式流式引擎与日志评分契约" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-5-2">5.2 四类上游架构：线索格式、流式引擎与日志评分契约</h3>
 <p><code>[源码静态核查]</code> 逐文件审读本地已取得的固定提交源码选集（均未下载预训练权重、LibriMix/AMI 语料或执行 PyTorch/C++ 推理），四类代表性工程仓库的接口契约对比如下：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 15（上游仓库与许可 / 核查的核心文件与入口）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">上游仓库与许可</th>
@@ -1137,7 +1140,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>DiCoW / 日志链路多层资产许可分离表</strong>（代码开源不代表权重与自动分段器同许可）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 16（资产层 / 具体对象）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">资产层</th>
@@ -1169,7 +1172,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>MeetEval 评分接口与口径对照表</strong>（来自 <code>meeteval/der/api.py</code> 与 <code>meeteval/wer/api.py</code>）：</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格 17（指标 / MeetEval 入口函数）" aria-description="可横向滚动"><table>
 <thead>
 <tr>
 <th scope="col">指标</th>
@@ -1215,5 +1218,213 @@ $$</p>
 </ol>
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["ch00-verification","ch00-verification"],["ch12-imaging","ch12-imaging"],["ch13-distributed","ch13-distributed"],["ch14-wearable","ch14-wearable"],["ch15-tse","ch15-tse"],["sec-1-1","sec-1-1"],["sec-1-2","sec-1-2"],["sec-1-3","sec-1-3"],["sec-1-4","sec-1-4"],["sec-1-5","sec-1-5"],["sec-2-1","sec-2-1"],["sec-2-2","sec-2-2"],["sec-2-3","sec-2-3"],["sec-3-1","sec-3-1"],["sec-3-2","sec-3-2"],["sec-3-3","sec-3-3"],["sec-4-1","sec-4-1"],["sec-4-2","sec-4-2"],["sec-4-3","sec-4-3"],["sec-5-1","sec-5-1"],["sec-5-2","sec-5-2"],["sec-5-3","sec-5-3"],["sec-u-08a88762d4","sec-u-cd4429c03a"],["sec-u-13d1188303","sec-u-224d69b41f"],["sec-u-1e33b4ac88","sec-u-a50e8d427e"],["sec-u-6e7ed8bfb2","sec-u-92d8b5dfa7"],["sec-u-a8c165c8e9","sec-u-260b1f6d95"],["sec-u-dae1f26c27","sec-u-64465834f0"],["sec-u-e7a5a86922","sec-u-74d9f06da8"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

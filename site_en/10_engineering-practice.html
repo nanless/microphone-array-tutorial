@@ -1,24 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapter 10 · Real-Time Systems, Evaluation & Deployment · Microphone Array Signal Processing</title>
-<meta name="source-digest" content="a98413a112d3"><style>
+<meta name="source-digest" content="e2fde5afd643"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.75;color:#1F2328;background:#F6F4EF}
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -31,6 +28,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -73,7 +73,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -93,7 +93,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
-  const suffix = /^(\s*(?:(?:m\/s[²³]?|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s|dBFS|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？）,.!?;:)\]\u4e00-\u9fff])\s*[，。；、：！？）,.;:!?\]]*|[，。；、：！？）,.;:!?\]]+))/;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
   let printing = false;
@@ -223,6 +223,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 
   function apply() {
     const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -240,6 +241,8 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
         const host = math.closest("p,li,td,th,h1,h2,h3,h4");
         if (!host) continue;
         if (!hosts.has(host)) {
@@ -309,8 +312,8 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='MathJax script failed to load: displaying raw TeX source.';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 10 · Real-Time Systems, Evaluation & Deployment</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html" data-lang-peer="../site/10_engineering-practice.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">Skip to main content</a>
+<header class="topbar"><span><a href="index.html">🏠 Home</a> &nbsp;/&nbsp; Chapter 10 · Real-Time Systems, Evaluation & Deployment</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site/10_engineering-practice.html" data-lang-peer="../site/10_engineering-practice.html" lang="zh-CN" hreflang="zh-CN">中文</a></header>
 <div class="wrap"><nav class="side" aria-label="Course contents"><div class="chap"><a href="index.html">🏠 Course Overview (Home)</a></div>
 <div class="chap"><a href="00a_quickstart.html">Quick-Start · 15-Minute Hands-On Lab</a></div>
 <div class="chap"><a href="00_math-foundations.html">Chapter 0 · Mathematical & Signal Analysis Foundations</a></div>
@@ -470,7 +473,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p><strong>Scope and Reproducibility Note</strong>: This chapter traces that complete engineering closed loop. Accompanying mathematically synthesized WAV files and NumPy teaching scripts verify arithmetic, timing semantics, and physical failure boundaries reproducibly; full-device acoustic and real-time performance should always be validated on target hardware. Exercise entry points are collected in <a href="#sec-10-8">§10.8</a>, while upstream source walkthroughs and detailed CLI logs live in the <a href="research/03_industrial_deployment.html">Industrial Deployment Research Notes</a>.</p>
 </blockquote>
 <p>Common abbreviations used throughout this chapter are summarized below:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1 (Abbreviation / Full Name and Engineering Role)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Abbreviation</th>
@@ -549,7 +552,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <li><strong>Guided spatial statistics branch (GSS)</strong>: uses speaker activity segments to constrain cACGMM masks, then pairs those soft TF masks with <code>X_wpe</code> multichannel spectra <strong>retaining original magnitudes, phases, and power scale</strong> to accumulate target and interference SCMs for analytic beamforming.</li>
 <li><strong>Neural separation or Continuous Speech Separation (CSS) branch</strong>: runs downstream of <code>X_wpe</code> to emit one or more separated streams, bypassing analytic beamforming. When multiple concurrent streams are emitted, downstream post-processing and ASR should run per stream (or select one target stream first) rather than remixing back to mono; if the network already handles denoising and level regulation, check via ablation whether to bypass legacy NS/AGC.</li>
 </ol>
-<p><img alt="Figure 22: Far-field voice front end with closed acoustic echo loop, linear AEC/RES split, and conditional branches" src="../figures_en/fig22_pipeline.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig22_pipeline.png"><img alt="Figure 22: Far-field voice front end with closed acoustic echo loop, linear AEC/RES split, and conditional branches" src="../figures_en/fig22_pipeline.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>When reading Fig. 22(a), first trace the closed physical echo loop <code>A_echo</code> (loudspeaker → room/enclosure → microphone) and check the <strong>playback reference tap <code>R_ref</code></strong>. Far-end audio can pass through prompt mixing, EQ, dynamic compression, and volume control before reaching the DAC and power amplifier. Tapping <code>R_ref</code> after those digital stages and before the DAC ensures the reference captures actual playback content and tracks changes promptly.</p>
 <p>Fixed linear EQ and constant gain can be absorbed into the effective echo path, so an upstream tap does not inherently cause divergence; however, missing an independently mixed prompt or rapid volume steps creates mismatch that depends on filter length and adaptation speed. Notice also the purple dashed <strong>side-channel bypass from Linear AEC to per-stream RES/NLP</strong> along the bottom of Fig. 22(a): linear AEC performs strictly linear subtraction ahead of beamforming while forwarding residual-echo PSD and coherence metadata to post-beamformer RES/NLP, preserving inter-microphone phase coherence.</p>
 <p>Inspecting conditional routing in Fig. 22(b), verify port symbols (<code>X0</code>, <code>X_wpe</code>, <code>D</code>, <code>C_ctrl</code>) rather than guessing by color. Keep two signal types distinct: <code>R_ref</code> is a continuous audio waveform entering convolution, whereas central gating <code>C_ctrl</code> carries near-end activity, far-end energy, and double-talk metadata. Individual modules consume <code>C_ctrl</code> differently, so a single VAD bit should not be wired blindly to every module's freeze input.</p>
@@ -566,7 +569,7 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>Adaptive front ends therefore pay the $M\times$ linear-AEC compute budget upfront (<code>AEC → BF</code>) so every per-mic path $h_m$ remains physically stationary, while deferring single-channel nonlinear RES/NLP until after beamforming. Ordering among WPE, beamforming, and single-channel post-filtering follows channel dimensionality: multichannel WPE exploits raw inter-mic diversity before beamforming, whereas single-channel WPE or joint neural networks sit wherever their input contracts specify.</p>
 <span id="sec-3" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-1-1">10.1.1 Latency Cannot Be Estimated by Summing Every Module's Window or Runtime</h3>
 <p>End-to-end latency in real-time calling or voice interaction cannot be estimated by summing module window lengths or isolated runtimes. Instead, decompose critical paths along the Directed Acyclic Graph (DAG) into five physical waiting categories:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2 (Category / Meaning)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Category</th>
@@ -610,15 +613,17 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>rather than $8\ \mathrm{ms}$. Under symmetric WOLA, halving $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ at fixed $H=8\ \mathrm{ms}$ cuts steady-state delay by $16\ \mathrm{ms}$ at the expense of coarser frequency resolution and shorter reverb coverage. Any additional right context of $K_{\mathrm{look}}$ future frames adds $K_{\mathrm{look}}H/f_s$ on top.</p>
 </li>
 <li>
-<p><strong>Analysis-only, Overlap-Save (OLS), and asymmetric short-synthesis windows lower structural delay to $M_s$ (down to $H$)</strong>: When downstream tasks consume spectral features without overlap-add waveform reconstruction (DOA, VAD, KWS), use <strong>Overlap-Save (OLS)</strong> linear filtering (emitting the newest $H$ unaliased iFFT samples directly), or use Mauler &amp; Martin's <strong>asymmetric low-latency window pairs</strong> (keeping a long history tail $N$ while concentrating synthesis over the newest $M_s\ll N$ samples), the leftmost $N-M_s$ samples belong strictly to past history and structural delay falls to $M_s$ (down to $T_{\mathrm{hop}}=H/f_s=8\ \mathrm{ms}$ for analysis-only or OLS).</p>
-<p><strong>Only in this regime</strong> does shortening the historical analysis tail $N$ from $32\ \mathrm{ms}$ to $16\ \mathrm{ms}$ save zero milliseconds of latency while needlessly reducing low-frequency resolution.</p>
+<p><strong>Analysis-only processing, overlap-save, and asymmetric short-synthesis windows can reduce structural delay.</strong> For downstream tasks that consume only spectral features, such as DOA, VAD, and KWS, the analysis can run as soon as the current hop's $H$ new samples arrive. The block wait can be as short as $T_{\mathrm{hop}}=8\ \mathrm{ms}$.</p>
+<p>For linear FIR filtering with <a href="06_aec.html#sec-6-2-1">overlap-save (OLS)</a>, a filter of length $L$ requires $H\le N-L+1$ to emit the last $H$ samples of each $N$-point inverse transform free of aliasing. The block wait can be one hop. Any delay intrinsic to the filter is counted separately.</p>
+<p>Mauler and Martin's asymmetric low-latency window pairs retain a long analysis history and place synthesis over the newest $M_s\ll N$ samples, reducing structural delay to $M_s/f_s$.</p>
+<p>Shortening the analysis history can keep the same steady-state block delay if the filtering or reconstruction conditions still hold, at the cost of lower frequency resolution.</p>
 </li>
 <li>
 <p><strong>DMA period alignment and strictly causal history</strong>: When the driver delivers $B_{\mathrm{io}}=160$-sample ($10\ \mathrm{ms}$) callbacks while the front end steps by $H=128$ samples ($8\ \mathrm{ms}$), non-divisible block sizes cause periodic remainder waits (traced in Exercise <a href="#e10-08">E10-08</a>); matching DMA period to $128$ samples removes cross-block assembly wait. Meanwhile, causal predict-then-update WPE, recursive covariance smoothing, Kalman tracking, and causal AGC read strictly past frames and add zero future lookahead.</p>
 </li>
 </ol>
 <p>Across a multi-module DAG, denote module $v$'s upstream readiness time by $r_v$, completion time by $c_v$, execution time by $s_v$ ($\mathrm{s}$), and direct predecessors by $\mathcal{P}(v)$. Under contention-free parallel hardware scheduling:</p>
-<p>$$
+<p id="eq-10-1" class="equation-anchor">$$
 \begin{aligned}
 r_v&=\max_{u\in\mathcal P(v)}c_u,\\
 c_v&=r_v+s_v,
@@ -626,7 +631,7 @@ c_v&=r_v+s_v,
 \tag{10-1}
 $$</p>
 <p>seeded at source nodes by capture buffering. Decomposing causal path $p$ from acoustic input to target endpoint into five non-overlapping waits sets end-to-end latency via the slowest critical path:</p>
-<p>$$
+<p id="eq-10-2" class="equation-anchor">$$
 \begin{aligned}
 L_p&=L_{p,\mathrm{look}}+L_{p,\mathrm{buf}}\\
 &\quad+L_{p,\mathrm{comp}}+L_{p,\mathrm{sched}}\\
@@ -636,7 +641,7 @@ L_{\mathrm{e2e}}&=\max_p L_p,
 \tag{10-2}
 $$</p>
 <p>where the five subscripts match the waiting categories tabulated above along path $p$ (excluding non-critical side branches).</p>
-<p><img alt="Figure 24: Parallel DAG critical path and system end-to-end latency budget" src="../figures_en/fig24_latency_budget.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig24_latency_budget.png"><img alt="Figure 24: Parallel DAG critical path and system end-to-end latency budget" src="../figures_en/fig24_latency_budget.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Reading both panels of Fig. 24 clarifies parallel scheduling and endpoint-specific latency ledgers:</p>
 <ul>
 <li><strong>Panel (a) (Parallel DAG critical path, Eq. (10-1))</strong>: After a shared $32\ \mathrm{ms}$ framing buffer, audio enters two genuinely parallel branches—Branch A ($4\ \mathrm{ms}$) and critical Branch B ($7\ \mathrm{ms}$)—before a $3\ \mathrm{ms}$ join post-processing stage. The shared $32\ \mathrm{ms}$ buffer counts once and Branch A waits $3\ \mathrm{ms}$ at the join, finishing in $32+\max(4,7)+3=42\ \mathrm{ms}$; serializing both branches on a single core delays completion to $32+4+7+3=46\ \mathrm{ms}$ (red dotted line).</li>
@@ -648,10 +653,12 @@ $$</p>
 <li><strong>Networked voice communication</strong>: <a href="https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.114-200305-I!!PDF-E&amp;lang=e&amp;type=items">ITU-T G.114 (05/2003)</a> gives $400\ \mathrm{ms}$ as a general network-planning guideline between user-network interfaces (UNIs); mouth-to-ear delay under $150\ \mathrm{ms}$ is approximately transparent for most applications, though highly interactive tasks feel delay sooner. If a product allocates $100\text{--}130\ \mathrm{ms}$ of a $150\ \mathrm{ms}$ budget to codec, network jitter, and playback, $20\text{--}50\ \mathrm{ms}$ remains for its local AFE under matching endpoints.</li>
 <li><strong>Ear-worn monitoring and hear-through</strong>: Open/vented hearing-aid preferences vary with insertion gain, leakage, and stimulus, making $5\text{--}10\ \mathrm{ms}$ a comparison design range (<a href="https://findresearcher.sdu.dk/ws/portalfiles/portal/211819810/Lelic_et_al_JASA2022.pdf">Lelic et al., 2022</a>); <a href="https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol8/pdf/CFR-2025-title21-vol8-sec800-30.pdf">2025 21 CFR 800.30</a> caps acoustic input-to-output processing delay at $15\ \mathrm{ms}$ for defined OTC air-conduction hearing aids.</li>
 </ul>
-<p>For unity-gain TWS transparency, pushing the first comb notch to at least $5\ \mathrm{kHz}$ requires $\tau\le 100\ \mu\mathrm{s}$ by <a href="14_spatial-wearable-arrays.html#sec-14-10">Chapter 14, Eq. (14-27)</a>; a $0.5\text{--}1\ \mathrm{ms}$ compromise budget requires checking measured in-band ripple against listening targets.
-- <strong>ADC/DAC digital-filter group delay</strong>: Account for converter filters by part, rate, mode, and valid band. At $48/44.1\ \mathrm{kHz}$, the <a href="https://www.ti.com/lit/ds/symlink/tlv320adc6140.pdf">TI TLV320ADC6140 datasheet</a> lists group delays of $17.1/f_s$ (linear phase, up to $0.454f_s$), $7.7/f_s$ (low latency, up to $0.365f_s$), and $4.1/f_s$ (ultra-low latency, up to $0.325f_s$, with ripple on the latter two). Check playback DACs separately—for example, <a href="https://www.ti.com/lit/ds/symlink/pcm5102a.pdf">PCM510xA</a> low-latency mode lists $3.5/f_s$.</p>
+<p>For unity-gain TWS transparency, pushing the first comb notch to at least $5\ \mathrm{kHz}$ requires $\tau\le 100\ \mu\mathrm{s}$ by <a href="14_spatial-wearable-arrays.html#sec-14-10">Chapter 14, Eq. (14-27)</a>; a $0.5\text{--}1\ \mathrm{ms}$ compromise budget requires checking measured in-band ripple against listening targets.</p>
+<ul>
+<li><strong>ADC/DAC digital-filter group delay</strong>: Check part, rate, filter mode, and applicable frequency band. Tables 26, 34, and 40 of the <a href="https://www.ti.com/lit/ds/symlink/tlv320adc6140.pdf">TI TLV320ADC6140 datasheet</a> give typical delays of $17.1/f_s$, $7.7/f_s$, and $4.1/f_s$ at $48/44.1\ \mathrm{kHz}$. The respective delay characterization bands extend to $0.454f_s$, $0.365f_s$, and $0.325f_s$. Read the passband-ripple row for the magnitude passband. At $16/14.7\ \mathrm{kHz}$, Tables 23, 31, and 37 give $15.7/f_s$, $7.6/f_s$, and $4.3/f_s$. Table 8 of the <a href="https://www.ti.com/lit/ds/symlink/pcm5102a.pdf">PCM510xA datasheet</a> lists a low-latency playback filter delay of $3.5/f_s$.</li>
+</ul>
 <p><strong>Worked end-to-end hardware plus algorithm latency ledger.</strong> Consider a $16\ \mathrm{kHz}$ symmetric WOLA front end with $N=512$ ($32\ \mathrm{ms}$), hop $H=128$ ($T_{\mathrm{hop}}=8.00\ \mathrm{ms}$), hop-aligned input DMA Ping-Pong half-buffers ($B_{\mathrm{DMA}}=128$), compute time $T_{\mathrm{comp}}=3.50\ \mathrm{ms}\lt T_{\mathrm{hop}}$, and negligible scheduling jitter. The table below contrasts <strong>asynchronous uplink delivery</strong> (pushing straight to ASR or RTP once computed) against <strong>synchronous Ping-Pong playback</strong> (clocked out via a matched TX DMA double buffer to a DAC):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3 (Latency Stage / Async Uplink (ms))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Latency Stage</th>
@@ -663,9 +670,9 @@ $$</p>
 <tbody>
 <tr>
 <td>ADC / $\Sigma\Delta$ decimation group delay $L_{\mathrm{ADC}}$</td>
-<td style="text-align: right;">$1.07$</td>
-<td style="text-align: right;">$1.07$</td>
-<td>Linear-phase $17.1/f_s$ (low-latency $7.7/f_s\approx 0.48\ \mathrm{ms}$)</td>
+<td style="text-align: right;">$0.98$</td>
+<td style="text-align: right;">$0.98$</td>
+<td>At $16\ \mathrm{kHz}$: linear phase $15.7/f_s$, low latency $7.6/f_s\approx 0.48\ \mathrm{ms}$</td>
 </tr>
 <tr>
 <td>Input DMA Ping-Pong capture fill $L_{\mathrm{DMA,in}}$</td>
@@ -693,14 +700,14 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Total end-to-end latency</strong></td>
-<td style="text-align: right;"><strong>$36.57$</strong></td>
-<td style="text-align: right;"><strong>$41.29$</strong></td>
-<td>Switching to OLS or short synthesis trims $24.00\ \mathrm{ms}$</td>
+<td style="text-align: right;"><strong>$36.48$</strong></td>
+<td style="text-align: right;"><strong>$41.20$</strong></td>
+<td>An OLS or short-synthesis design that can reconstruct the corresponding output as soon as the current input hop is complete removes the $24.00\ \mathrm{ms}$ wait for subsequent hops shown here. Recalculate filter group delay and computation for the new design</td>
 </tr>
 </tbody>
 </table></div>
 <p>Two accounting rules keep this ledger exact. First, never double-count the first hop: filling the $H=128$-sample input DMA buffer ($8.00\ \mathrm{ms}$) is already the first hop of symmetric WOLA ($T_{\mathrm{WOLA}}=32.00\ \mathrm{ms}$), while the remaining $(N-H)/f_s=24.00\ \mathrm{ms}$ is the overlap-add synthesis wait.</p>
-<p>Second, separate <strong>asynchronous uplink</strong> from <strong>synchronous Ping-Pong buffering</strong>. On an asynchronous uplink, enhanced frames leave as soon as compute ends, so $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ adds directly ($36.57\ \mathrm{ms}$). Under synchronous Ping-Pong buffering, as long as $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$, compute time is absorbed inside the $8.00\ \mathrm{ms}$ TX double-buffer window ($41.07\ \mathrm{ms}$ to TX DMA swap, $41.29\ \mathrm{ms}$ including DAC)—so avoid double-counting $3.50\ \mathrm{ms}$ and $8.00\ \mathrm{ms}$ (cf. Exercise <a href="#e10-17">E10-17</a>).</p>
+<p>Second, separate <strong>asynchronous uplink</strong> from <strong>synchronous Ping-Pong buffering</strong>. On an asynchronous uplink, enhanced frames leave as soon as compute ends, so $T_{\mathrm{comp}}=3.50\ \mathrm{ms}$ adds directly ($36.48\ \mathrm{ms}$). Under synchronous Ping-Pong buffering, as long as $T_{\mathrm{comp}}+L_{\mathrm{sched}}\le T_{\mathrm{hop}}=8.00\ \mathrm{ms}$, compute time is absorbed inside the $8.00\ \mathrm{ms}$ TX double-buffer window ($40.98\ \mathrm{ms}$ to TX DMA swap, $41.20\ \mathrm{ms}$ including DAC)—so avoid double-counting $3.50\ \mathrm{ms}$ and $8.00\ \mathrm{ms}$ (cf. Exercise <a href="#e10-17">E10-17</a>).</p>
 <p>Formal test reports should avoid reporting a bare "mean latency" alone. Include median ($\mathrm{p50}$) and tail quantiles ($\mathrm{p95}$, $\mathrm{p99}$), sample count, test duration, and quantile interpolation convention (nearest-rank vs. linear differences are examined in Chapter 11, Exercise <a href="11_selection-guide.html#e11-04">E11-04</a>).</p>
 <p>Tabulate cold-start initialization (file loading, graph compilation, arena allocation, first-frame warm-up) separately from steady-state streaming, and state exact physical endpoints, power governors, and concurrent background load.</p>
 <span id="sec-4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-1-2">10.1.2 Real-Time Callback Deadlines and Lock-Free Data Transport</h3>
@@ -714,6 +721,7 @@ $$</p>
 </ul>
 <p>On microcontrollers or RTOS-driven embedded audio DSPs (e.g., ARM Cortex-M7, Cortex-A, or Cadence HiFi), physical sample transport relies on <strong>DMA Ping-Pong Double Buffering</strong>. A contiguous memory buffer sized to twice one frame period is divided into Ping and Pong halves: when DMA fills Ping and raises a Half-Transfer IRQ, hardware switches smoothly to Pong while the DSP reads Ping; the Transfer-Complete IRQ then swaps roles for a zero-copy pipeline.</p>
 <p><img alt="Figure 106: Lock-free real-time audio pipeline and DMA ping-pong double buffering" src="../figures_en/fig106_realtime_lockfree_dma.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a href="../figures_en/fig106_realtime_lockfree_dma.png">Open Figure 106 at full size (real-time audio pipeline)</a></p>
 <p>Reading Fig. 106 from left to right aligns all three hardware and software boundaries: hardware DMA Ping/Pong double buffering and the high-priority ISR callback (across the cache-coherency line), the lock-free SPSC ring queue bridged by atomic read/write indices, and the fixed-memory real-time DSP worker ($\lt  T_{\mathrm{hop}}$) paired with a non-blocking low-priority telemetry bypass. On processors with write-back L1/L2 data caches, guard three cache-coherency points carefully:</p>
 <ul>
 <li><strong>Capture path (RX)</strong>: DMA writes fresh samples into SRAM or DDR without refreshing CPU caches. Unless the DSP performs a <strong>Cache Invalidate</strong> before reading the newly filled Ping/Pong half, the CPU reads stale cache lines from the prior frame, causing periodic stuttering or noise bursts.</li>
@@ -731,7 +739,7 @@ $$</p>
 <li><strong>Total acoustic round-trip offset (Playback Buffer → Speaker → Air → Mic → Capture Buffer)</strong>: injecting a $20\ \mathrm{ms}$, $900\text{--}4500\ \mathrm{Hz}$ linear chirp at playback index $n_{\mathrm{out}}$ and locating peak normalized cross-correlation $n_{\mathrm{in}}$ on the demeaned capture (muted max correlation $0.109$, active min $0.659$). Across $20$ trials at $128$-frame callbacks, the median offset was $5103$ samples ($106.31\ \mathrm{ms}$; reopening an identical stream gave $105.60\ \mathrm{ms}$); at $480$-frame callbacks, it was $5555$ samples ($115.73\ \mathrm{ms}$).</li>
 <li><strong>Forward-relay timestamp pairing and incremental buffer check (Capture → Software Delay Line → Playback)</strong>: on the same $128$-frame stream, we relayed the captured chirp back out through alternating $60\ \mathrm{ms}$ ($2880$ samples) and $100\ \mathrm{ms}$ ($4800$ samples) software delay lines, comparing double-echo acoustic spacing against forward $\mathrm{ADC}\to\mathrm{DAC}$ timestamp estimates:</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4 (Inserted Software Buffer / Trials)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Inserted Software Buffer</th>
@@ -764,7 +772,7 @@ $$</p>
 <li>Run a startup quiet-floor and sine-sweep check verifying spectral flatness, inter-channel match, and absence of hidden high-SPL compression before feeding raw Pulse-Code Modulation (PCM) into your front end.</li>
 </ol>
 <p>Combining data dependencies and real-time contracts yields the full-system integration checklist:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5 (Module / Enable Condition)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Module</th>
@@ -859,20 +867,20 @@ $$</p>
 <p>$$\mathrm{SINAD}\approx 6.02\,\mathrm{ENOB}+1.76\ \mathrm{dB}.$$</p>
 <p>For $\mathrm{ENOB}=14.5$, this gives $89.1\ \mathrm{dB}$ SINAD. Only when distortion is negligible and weighting and bandwidth match does placing full scale at $128\ \mathrm{dB\ SPL}$ correspond to an equivalent floor near $38.9\ \mathrm{dB\ SPL}$. Never subtract an A-weighted mic EIN directly from an unweighted ADC figure; inspect matched ADC noise and THD separately rather than trusting nominal 24-bit interface width.</p>
 <p><strong>Acoustic cavity structure, waterproof membranes, and electromechanical isolation.</strong> Once mounted in an enclosure, the acoustic port and front silicone cavity act as a miniature Helmholtz resonator. With sound speed $c$, port cross-sectional area $S=\pi d^2/4$, effective channel length $L_{\mathrm{eff}}$ (including end corrections), and front dead-cavity volume $V$, the first-order resonance frequency is</p>
-<p>$$
+<p id="eq-10-3" class="equation-anchor">$$
 f_H=\frac{c}{2\pi}\sqrt{\frac{S}{V L_{\mathrm{eff}}}}.
 \tag{10-3}
 $$</p>
 <p>Compare two mechanical designs at $c=343\ \mathrm{m/s}$:</p>
 <ul>
-<li><strong>Short, wide port with a compact front cavity</strong>: taking $d=1.0\ \mathrm{mm}$, $L_{\mathrm{eff}}=1.8\ \mathrm{mm}$, and $V=1.5\ \mathrm{mm}^3$ in Eq. (10-3) yields $f_H\approx 29.4\ \mathrm{kHz}$, safely above speech and human hearing.</li>
-<li><strong>Long, narrow port with a large dead cavity</strong>: if mechanical constraints force $d=0.8\ \mathrm{mm}$, $L_{\mathrm{eff}}=5.0\ \mathrm{mm}$, and $V=10\ \mathrm{mm}^3$, resonance drops to $f_H\approx 5.47\ \mathrm{kHz}$, introducing strong peak-and-notch ripple and rapid phase shifts inside core consonant frequencies.</li>
+<li><strong>Short, wide port with a compact front cavity</strong>: Taking $d=1.0\ \mathrm{mm}$, $L_{\mathrm{eff}}=1.8\ \mathrm{mm}$, and $V=1.5\ \mathrm{mm}^3$ in Eq. (10-3) yields $f_H\approx 29.4\ \mathrm{kHz}$. This first-order resonance lies above the speech band.</li>
+<li><strong>Long, narrow port with a large dead cavity</strong>: Taking $d=0.8\ \mathrm{mm}$, $L_{\mathrm{eff}}=5.0\ \mathrm{mm}$, and $V=10\ \mathrm{mm}^3$ puts $f_H\approx 5.47\ \mathrm{kHz}$ inside the wideband speech range. Damping and the full acoustic path determine the magnitude and phase around the resonance. Measure both after assembly.</li>
 </ul>
 <p>Outdoor and wearable devices often bond expanded polytetrafluoroethylene (ePTFE) waterproof breathable membranes over pickup ports. In a sub-wavelength lumped model, the membrane and micro-cavity form a series acoustic impedance $Z_a(\omega)=R_a+\mathrm{j}\omega M_a+1/(\mathrm{j}\omega C_a)$, where specific acoustic resistance spans tens to hundreds of $\mathrm{MKS\ Rayl}$ ($\mathrm{Pa\cdot s/m}$). High $R_a$ or thick adhesive rings roll off high frequencies, while lot-to-lot tension scatter introduces several to over ten degrees of inter-channel phase mismatch above $3\text{--}4\ \mathrm{kHz}$, weakening superdirective and deep-null beamformers.</p>
 <p>In smart speakers and conference bars with powerful built-in loudspeakers, arrays also require mechanical isolation via flexible printed circuits (FPCs), silicone boots, or foam gaskets plus airtight sealing from the speaker rear chamber. Solid elastic waves travel through plastics, aluminum frames, or PCBs at $c_{\mathrm{solid}}\approx 2000\text{--}5000\ \mathrm{m/s}$ ($6\text{--}15\times$ faster than air), arriving <em>ahead</em> of the airborne direct path as an early AEC precursor often mixed with enclosure rattles.</p>
 <p>Moreover, MEMS diaphragms have nonzero mechanical acceleration ($g$-)sensitivity—typically $-100$ to $-125\ \mathrm{dBV/g}$, roughly equivalent to $65\text{--}90\ \mathrm{dB\ SPL/g}$. Even with sealed acoustic ports, chassis vibration still couples directly into electrical echo.</p>
 <p><strong>Selecting a multi-microphone digital audio bus.</strong> Between digital microphones and host processors, hardware designs mainly trade off Pulse-Density Modulation (PDM), Inter-IC Sound (I²S), Time-Division Multiplexing (TDM), MIPI SoundWire, Automotive Audio Bus (A²B), and USB Audio Class 2.0 (UAC2):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 6 (Bus Standard / Wires &amp; Pins)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Bus Standard</th>
@@ -913,10 +921,10 @@ $$</p>
 </tr>
 <tr>
 <td><strong>A²B</strong></td>
-<td>$2$-wire unshielded twisted pair (single UTP daisy chain)</td>
-<td>Up to $32$ upstream/downstream $24\ \mathrm{bit}$ PCM + I²C control</td>
-<td>Long run ($15\ \mathrm{m}$/hop, $40\ \mathrm{m}$ chain)</td>
-<td>Chain-wide hardware-synchronized clock, deterministic $\lt 50\ \mu\mathrm{s}$ latency, and phantom bus power; requires dedicated transceiver ICs</td>
+<td>Two-wire unshielded twisted-pair daisy chain</td>
+<td>AD242x example: up to $32$ channels per direction within the shared slot budget</td>
+<td>AD2428W: up to $15\ \mathrm{m}$ between nodes and $40\ \mathrm{m}$ per chain</td>
+<td>AD2428W bus transport takes under $50\ \mu\mathrm{s}$ in one clock domain. Budget converters and buffers separately. Check the <a href="https://www.analog.com/en/resources/analog-dialogue/articles/how-a2b-technology-and-digital-microphones-enable-superior-performance-in-automotive-applications.html">part specifications</a> for reach and bus power.</td>
 </tr>
 <tr>
 <td><strong>USB UAC2</strong></td>
@@ -939,12 +947,12 @@ $$</p>
 <p>$$
 w[4]-w[0]=(-76)-(+100)=-176\equiv -176+256=\mathbf{+80}\pmod{256}.
 $$</p>
-<p>Even though the integrator wrapped negative on Step 2, modular subtraction restores exact $+80$ with zero error. This is the <strong>modular wrap-around theorem</strong> proved by <a href="https://doi.org/10.1109/TASSP.1981.1163535">Hogenauer (1981, <em>IEEE TASSP</em> 29(2):155–162)</a>: addition and subtraction modulo $2^B$ form a commutative ring, so when all $N$ integrators and $N$ combs use identical non-saturating $B$-bit two's-complement arithmetic, pole–zero cancellation holds identically modulo $2^B$:</p>
+<p>The integrator wraps on Step 2 and the final modular subtraction still restores $+80$. <a href="https://doi.org/10.1109/TASSP.1981.1163535">Hogenauer (1981, <em>IEEE TASSP</em> 29(2):155–162)</a> explains when wrap-around is valid. With the same non-saturating $B$-bit arithmetic in all stages, reducing after each addition and subtraction gives the same residue as reducing at the end. The $N$ comb differences cancel the $N$ integrations modulo $2^B$:</p>
 <p>$$
 \left(\frac{1-z^{-RM}}{1-z^{-1}}\right)^N = \left(\sum_{k=0}^{RM-1} z^{-k}\right)^N \pmod{2^B}.
 $$</p>
 <p>Whenever the true output magnitude fits inside $B$-bit representation, the unique residue modulo $2^B$ equals the exact mathematical output. For bit clock $f_{\mathrm{PDM}}$, decimation $R$, comb delay $M$ (typically $M=1$), and cascade order $N$, the transfer function, Hogenauer register width $B_{\max}$, normalized magnitude $|\widetilde H_{\mathrm{CIC}}(f)|$, and linear-phase group delay $\tau_g$ are</p>
-<p>$$
+<p id="eq-10-4" class="equation-anchor">$$
 \begin{aligned}
 H_{\mathrm{CIC}}(z)
 &=\left(\frac{1-z^{-RM}}{1-z^{-1}}\right)^N,\\
@@ -958,7 +966,7 @@ B_{\max}
 \end{aligned}
 \tag{10-4}
 $$</p>
-<p><strong>Failure boundary</strong>: Exact recovery holds only while $B\ge B_{\max}$; dropping even one bit lets the <em>final</em> comb output exceed register range and permanently alias to the wrong sign (e.g., all-$+1$ DC input wrapping negative). Verify three practical details from Eq. (10-4):</p>
+<p><strong>Failure boundary</strong>: $B\ge B_{\max}$ guarantees that every full-range input has a representable output. With fewer bits, an individual result still recovers exactly if it fits. In the four-sample example, an 8-bit register restores the sum of four $+20$ inputs as $+80$. The sum of four $+40$ inputs, $+160$, wraps to $-96$. Check three practical details from Eq. (10-4):</p>
 <ol>
 <li>
 <p><strong>Unsigned vs. signed two's-complement input width</strong>: Inside a PDM mic, a high-order $\Sigma\Delta$ modulator runs at $f_{\mathrm{PDM}}=Rf_s$ (e.g., $3.072\ \mathrm{MHz}$ for $48\ \mathrm{kHz}, R=64$; $1.024\ \mathrm{MHz}$ for $16\ \mathrm{kHz}, R=64$), pushing quantization noise upward. With maximum DC gain $G_{\max}=(RM)^N$, register growth is $\lceil N\log_2(RM)\rceil$ bits, splitting by input coding:</p>
@@ -968,8 +976,8 @@ $$</p>
 </ul>
 </li>
 <li>
-<p><strong>Shaped-noise aliasing and passband droop</strong>: Let $L_{\Sigma\Delta}$ denote the $\Sigma\Delta$ modulator order inside the PDM microphone (typically $L_{\Sigma\Delta}=4$). Because shaped quantization noise PSD rises at $6L_{\Sigma\Delta}=24\ \mathrm{dB/octave}$, the CIC order typically satisfies $N\ge L_{\Sigma\Delta}+1$ (or decimates to $2f_s\text{--}4f_s$ before sharp half-band FIRs).</p>
-<p>Single-stage high-$R$ CICs droop heavily at the band edge: at $f_s=16\ \mathrm{kHz}, R=64, M=1$ ($f_{\mathrm{PDM}}=1.024\ \mathrm{MHz}$), $f=7\ \mathrm{kHz}$ has single-stage gain $\sin(7\pi/16)/[64\sin(7\pi/1024)]\approx 0.7136$ ($-2.930\ \mathrm{dB}$), compounding across $\mathrm{Sinc}^4$ to <strong>$-11.72\ \mathrm{dB}$</strong>. Production PDM interfaces therefore decimate to $2f_s$ or $4f_s$ first (at $3.072\ \mathrm{MHz}$, $R_1=16$ droops only $-0.0757\ \mathrm{dB}$ at $7\ \mathrm{kHz}$ with $\tau_g=9.766\ \mu\mathrm{s}$), followed by droop-compensation FIR and DC-blocking stages.</p>
+<p><strong>Shaped-noise aliasing and passband droop</strong>. Far below $f_{\mathrm{PDM}}$, the ideally shaped noise PSD of an $L_{\Sigma\Delta}$-order modulator rises by about $6L_{\Sigma\Delta}\ \mathrm{dB}$ per octave ($24\ \mathrm{dB}$ for fourth order). For a single-stage CIC, start by evaluating $N\ge L_{\Sigma\Delta}+1$. Another option is to decimate to $2f_s$ or $4f_s$ with $\mathrm{Sinc}^4$, then use half-band FIR stages. Check noise power folded into the target band at each stage and the passband droop of the full chain before choosing the orders and rate changes.</p>
+<p>Take $f_s=16\ \mathrm{kHz}$, $R=64$, and $M=1$, so $f_{\mathrm{PDM}}=1.024\ \mathrm{MHz}$. At $N=5$, Eq. (10-4) still gives a $9\ \mathrm{kHz}$ component about $0.0527$ of its input amplitude ($-25.56\ \mathrm{dB}$) when it folds to $7\ \mathrm{kHz}$. At $7\ \mathrm{kHz}$ the gain per section is about $0.7136$, so a fourth-order CIC droops by <strong>$-11.72\ \mathrm{dB}$</strong>. Multistage decimation can reduce first-stage droop and allow for a compensation FIR and DC blocking afterward. For example, at $3.072\ \mathrm{MHz}$ with $R_1=16$, a fourth-order CIC droops by $-0.0757\ \mathrm{dB}$ at $7\ \mathrm{kHz}$ and has group delay $\tau_g=9.766\ \mu\mathrm{s}$.</p>
 </li>
 <li>
 <p><strong>Half-clock-cycle edge skew on stereo PDM lines</strong>: Multiplexing Left and Right mics onto one <code>PDM_DATA</code> wire latches them on rising vs. falling edges. When residual acoustic skew equals half a bit-clock period, $\Delta t_{\mathrm{PDM}}=1/(2f_{\mathrm{PDM}})$, we get $\Delta t_{\mathrm{PDM}}\approx 0.4883\ \mu\mathrm{s}$ at $1.024\ \mathrm{MHz}$ ($0.1675\ \mathrm{mm}$ path offset, $1.406^\circ$ phase skew at $8\ \mathrm{kHz}$).</p>
@@ -978,7 +986,7 @@ $$</p>
 </ol>
 <span id="sec-6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-2-1">10.2.1 SRO: Separating Initial Offset from Sampling-Rate Offset</h3>
 <p>When loudspeaker playback and microphone capture run off separate crystal oscillators—such as a USB mic paired with a Bluetooth speaker or wireless multi-device nodes—the clocks suffer both a fixed startup offset and a continuously growing Sampling Rate Offset (SRO). For nominal reference rate $f_s$ and actual device rate $f_d=f_s(1+\varepsilon)$ ($\varepsilon>-1$), aligning $n=0$ gives reference timestamp $T=n/f_s$ and device capture instant $n/f_d$. Under our "reference time minus device time" convention, cumulative drift at sample $n$ is</p>
-<p>$$
+<p id="eq-10-5" class="equation-anchor">$$
 \begin{aligned}
 \Delta t(T)&=\frac{n}{f_s}-\frac{n}{f_d}\\
 &=\frac{\varepsilon}{1+\varepsilon}T\\
@@ -989,7 +997,7 @@ $$</p>
 <p>Crystal tolerances are quoted in parts per million ($\mathrm{ppm}$, $1\ \mathrm{ppm}=10^{-6}$). A typical $\varepsilon=100\ \mathrm{ppm}$ slips by $\approx 100\ \mu\mathrm{s/s}$, reaching $\approx 60\ \mathrm{ms}$ over $10\ \mathrm{min}$ ($600\ \mathrm{s}$). A faster device ($\varepsilon>0$) captures sample $n$ earlier, giving positive $\Delta t(T)$.</p>
 <p>Note that this $60\ \mathrm{ms}$ is cumulative index slip over $10\ \mathrm{min}$, not an acoustic TDOA within one frame. Even tens of $\mathrm{ppm}$ degrade both linear AEC and beamforming:</p>
 <ul>
-<li><strong>Impulse creep and cancellation ceiling in linear AEC</strong>: At $f_s=16\ \mathrm{kHz}$ and $\varepsilon=100\ \mathrm{ppm}$, playback and capture drift by $1.6$ samples/s—shifting the impulse response by $1$ tap every $0.625\ \mathrm{s}$. Even a $0.1$-sample lag ($\Delta\tau=6.25\ \mu\mathrm{s}$) causes $9^\circ$ phase error at $4\ \mathrm{kHz}$, holding coherent subtraction residual at $20\log_{10}|1-e^{-\mathrm{j}0.05\pi}|\approx -16.1\ \mathrm{dB}$ (capping ERLE near $+16.1\ \mathrm{dB}$) before the echo peak slides out of the FIR window.</li>
+<li><strong>Impulse creep and cancellation ceiling in linear AEC</strong>: At $16\ \mathrm{kHz}$ and $100\ \mathrm{ppm}$, playback and capture drift by about $1.6$ samples per second. In a $4\ \mathrm{kHz}$ tone test with equal echo and estimate amplitudes, $0.1$ sample of timing error ($6.25\ \mu\mathrm{s}$) gives $9^\circ$ phase error. The remaining amplitude fraction is $|1-e^{-\mathrm{j}0.05\pi}|$, or about $16.1\ \mathrm{dB}$ of attenuation for this tone. Measure broadband ERLE from signal energy. The echo peak leaves the FIR window according to its initial margin. For example, $48$ taps of margin allow about $30\ \mathrm{s}$ at this drift rate.</li>
 <li><strong>High-frequency comb cancellation and SCM coherence decay</strong>: Across unsynchronized mics, phase drift $\Delta\phi(f,T)=2\pi f\,\Delta t(T)$ grows in both $f$ and $T$. Equal-index averaging gives $\frac{1}{2}[\cos\varphi+\cos(\varphi-2\pi f\Delta t)]=\cos(\pi f\Delta t)\cos(\varphi-\pi f\Delta t)$, introducing envelope factor $|\cos(\pi f\Delta t)|$. At $T=1\ \mathrm{s}$ ($\Delta t\approx 99.99\ \mu\mathrm{s}$), $1\ \mathrm{kHz}$ loses just $0.44\ \mathrm{dB}$, whereas $4\ \mathrm{kHz}$ approaches $144^\circ$ shift and loses $10.20\ \mathrm{dB}$. Over an SCM averaging window $T_{\mathrm{avg}}$, constant phase rotation multiplies off-diagonal cross-spectra by ($\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$):</li>
 </ul>
 <p>$$
@@ -1003,12 +1011,13 @@ $$</p>
 <p>At $f=4\ \mathrm{kHz}$ and $\varepsilon=100\ \mathrm{ppm}$, a $T_{\mathrm{avg}}=1\ \mathrm{s}$ window shrinks coherence magnitude to $|\operatorname{sinc}(0.4)|\approx 0.757$, and $T_{\mathrm{avg}}=2.5\ \mathrm{s}$ nulls cross-correlation completely—explaining why MVDR/GEV often fails sooner than delay-and-sum under SRO.</p>
 <p>Hardware design therefore follows one simple rule: <strong>share a physical clock whenever possible</strong>. Drive all ADCs and loopback DACs inside an enclosure from one master clock (<code>MCLK</code>/<code>BCLK</code>) and enable hardware clock locking on networked audio links; use software "online SRO estimation → fractional-delay SRC → thermal tracking" only across genuinely clock-independent devices.</p>
 <p><img alt="Figure 107: Multi-microphone hardware clock-synchronization topologies and fixed-point Q-format dynamic range" src="../figures_en/fig107_clock_sync_fixedpoint.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a href="../figures_en/fig107_clock_sync_fixedpoint.png">Open Figure 107 at full size (clock synchronization and fixed-point precision)</a></p>
 <p>Figure 107 places two foundational hardware ceilings side by side: Panel (a) contrasts shared master-clock synchronous capture (zero SRO, $\varepsilon=0$) against independent oscillators requiring asynchronous resampling.</p>
 <p>Panel (b) introduces <strong><code>Q1.15</code></strong>, the workhorse 16-bit signed fixed-point audio format: it uses 1 sign bit and 15 fractional bits to represent numbers in $[-1,\,1-2^{-15}]$ with least-significant step (LSB) $2^{-15}\approx 3.05\times 10^{-5}$. Likewise, 32-bit <code>Q1.31</code> uses 1 sign bit and 31 fractional bits.</p>
 <p>The horizontal axis compares <strong>full-scale / LSB dynamic range (dB)</strong> across a typical $\approx 100\ \mathrm{dB}$ acoustic scene, <code>Q1.15</code> ($90.3\ \mathrm{dB}$, prone to overflow and squaring underflow), <code>Q1.31</code> ($186.6\ \mathrm{dB}$), and the <code>FP32</code> mantissa ($144.5\ \mathrm{dB}$, with exponent span $>1500\ \mathrm{dB}$). Keep this $90.3\ \mathrm{dB}$ full-scale/LSB ratio distinct from the 16-bit full-scale sine quantization SNR ($\mathrm{SQNR}\approx 98.1\ \mathrm{dB}$) in <a href="00_math-foundations.html#sec-0-1-2">Chapter 0, §0.1.2</a> Eq. (0-4); full fixed-point scaling and block floating-point details follow in <a href="#sec-10-4-1">§10.4.1</a>.</p>
 <span id="sec-u-7f2acead54" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-7364b21d2d">Clock-Drift Waveforms and Time Axes</h3>
 <p>Figure 35 and the <code>clock_drift</code> audio group construct an $8\ \mathrm{s}$, nominal-$16\ \mathrm{kHz}$ two-device benchmark with $+100\ \mathrm{ppm}$ clock offset by evaluating the exact continuous waveform at each device's physical instants. At nominal $8\ \mathrm{s}$, the faster device samples at $8/(1+10^{-4})\ \mathrm{s}$, accumulating $0.79992\ \mathrm{ms}$ ($12.799$ reference samples; metadata in the <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">master manifest</a>).</p>
-<p><img alt="Figure 35: Sampling-rate offset time drift and unsynchronized two-channel averaging" src="../figures_en/fig35_clock_drift.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig35_clock_drift.png"><img alt="Figure 35: Sampling-rate offset time drift and unsynchronized two-channel averaging" src="../figures_en/fig35_clock_drift.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Reading Fig. 35 from top to bottom traces asynchronous cancellation:</p>
 <ul>
 <li><strong>Panel (a)</strong> plots linear sample slip $\Delta t(T)\times 16\,\mathrm{kHz}$ rising to $\approx 12.8$ samples over $0\text{--}8\ \mathrm{s}$;</li>
@@ -1017,7 +1026,7 @@ $$</p>
 </ul>
 <p>Diagnosing real timelines requires separating <strong>initial offset $b$</strong>, <strong>steady SRO slope $\widehat{s}$</strong>, and <strong>dropped-buffer step jumps</strong>. On a delay-vs.-time scatter plot, startup offset sets intercept $b$, crystal drift sets slope $\widehat{s}$, and contiguous re-packing after <code>xrun</code> drops creates vertical step jumps. Extract windowed cross-correlation peaks, screen for step jumps against <code>xrun</code> logs, and fit linear regressions strictly within gap-free segments.</p>
 <p>Helper <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>estimate_sro_ppm</code></a> fits $\widehat{d}(T)=b+\widehat{s}T$ against reference time $T$ ($\mathrm{s}$). Matching $\Delta t(T)=\frac{\varepsilon}{1+\varepsilon}T$ in Eq. (10-5) for $\widehat{s}\lt 1$ yields exact and first-order SRO inversions:</p>
-<p>$$
+<p id="eq-10-6" class="equation-anchor">$$
 \begin{aligned}
 \widehat\varepsilon&=\frac{\widehat s}{1-\widehat s},\\
 \mathrm{ppm}_{\mathrm{exact}}&=10^6\widehat\varepsilon,\\
@@ -1026,7 +1035,7 @@ $$</p>
 \tag{10-6}
 $$</p>
 <p>At $\widehat{s}=10^{-4}$, first-order gives $100\ \mathrm{ppm}$ and exact inversion gives $100.010\ \mathrm{ppm}$ (drop-jump corruption is worked out in Exercise <a href="#e10-12">E10-12</a>). Also avoid treating one device's sample count against an uncalibrated host timer as absolute offset: if true device rate is $f_d=f_0(1+\varepsilon)$ and host time reads $\widetilde{t}=(1+\eta)t$, single-sided observations identify only their ratio:</p>
-<p>$$
+<p id="eq-10-7" class="equation-anchor">$$
 \begin{aligned}
 \widetilde t_n&=\frac{(1+\eta)n}{f_0(1+\varepsilon)},\\
 r&=\frac{n/\widetilde t_n}{f_0}
@@ -1039,7 +1048,7 @@ $$</p>
 <p>Offline helper <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>resample_sro_to_reference</code></a> checks output length limits and applies linear interpolation to verify rate direction. Because linear interpolation rolls off high frequencies (<a href="17_appendix-guide.html#e17-02">Appendix B E17-02, Fig. 36</a>) with weak stopband rejection, downsampling requires anti-aliasing polyphase or polynomial filtering (Exercise <a href="#e10-19">E10-19</a>).</p>
 <span id="sec-u-38edc89a29" class="anchor-alias" aria-hidden="true"></span><span id="sec-u-f9e36547b8" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-691a1cc243">Special Topic: Rate Direction, Unconsumed Remainders, and Gap Propagation in Stateful SRC</h3>
 <p>Streaming resamplers carry <strong>sub-sample fractional phase and filter state</strong> across chunk callbacks. For device sample $0$ at physical time $t_0$, device rate $f_d$, and reference rate $f_s$, output sample $k$ at $k/f_s$ maps to continuous index $u_k$, base index $q_k$, and fractional remainder $\eta_k\in[0,1)$:</p>
-<p>$$
+<p id="eq-10-8" class="equation-anchor">$$
 \begin{aligned}
 u_k&=f_d\left(\frac{k}{f_s}-t_0\right),\\
 q_k&=\lfloor u_k\rfloor,\quad \eta_k=u_k-q_k,\\
@@ -1055,7 +1064,7 @@ $$</p>
 <p>$$y[k]=v_0[q_k]+\eta_k v_1[q_k]=(1-\eta_k)x[q_k]+\eta_k x[q_k+1].$$</p>
 <p>In general, let an $M_{\mathrm{fd}}=P+1$ causal FIR around nominal delay $D_0=\lfloor M_{\mathrm{fd}}/2\rfloor$ implement total delay $D=D_0-\eta_k\in(D_0-1,D_0]$, landing exactly at $(q_k+D_0)-(D_0-\eta_k)=q_k+\eta_k=u_k$.</p>
 <p>Expanding the degree-$P$ Lagrange basis $h_m^{\mathrm{FD}}(D)=\prod_{j=0,\,j\ne m}^{P}\frac{D-j}{m-j}$ in powers of $\eta_k$, swapping sums over $m$ and $p$ inside $y[k]=\sum_{m=0}^{M_{\mathrm{fd}}-1}h_m(\eta_k)x[q_k+D_0-m]$, and factoring $\eta_k$ via Horner's rule yields the Farrow equations:</p>
-<p>$$
+<p id="eq-10-9" class="equation-anchor">$$
 \begin{aligned}
 h_m(\eta_k)&=h_m^{\mathrm{FD}}(D_0-\eta_k)
   =\sum_{p=0}^{P}c_{p,m}\eta_k^p,\\
@@ -1093,7 +1102,7 @@ $$</p>
 <p>Analog or digital gain jumps are the second major source of linear AEC instability. Check the schematic relative to the reference tap first: digital volume adjustments <strong>upstream</strong> of the reference tap scale reference and radiated sound equally, requiring no tap re-convergence; analog amp gain steps <strong>downstream</strong> of the tap or mic PGA steps alter the effective echo-path gain, requiring re-convergence or exact software tap rescaling.</p>
 <p>Keep <strong>analog clipping</strong>, <strong>near-end double-talk</strong>, and <strong>physical echo-path changes</strong> (moving a speaker, opening a door, hand occlusion) distinct in adaptation control: clipping injects odd harmonics requiring tap freeze and limiter backoff; double-talk slows adaptation to protect near-end speech; genuine path changes require <em>opening</em> step sizes or switching shadow filters—mistaking a path change for double-talk locks stale taps and leaves long echo tails.</p>
 <p>For spatial arrays, calibration covers relative sensitivity, channel group delays, and mounting tolerances. Under Chapter 2, §2.3's far-field plane-wave model, with element position error $\Delta\vec{r}\in\mathbb{R}^3$ ($\mathrm{m}$), sound speed $c$ ($\mathrm{m/s}$), and unit look vector $\vec{u}$ ($\|\vec{u}\|=1$), steering phase error $\Delta\phi$ ($\mathrm{rad}$) at frequency $f$ and its Cauchy–Schwarz bound are</p>
-<p>$$
+<p id="eq-10-10" class="equation-anchor">$$
 \begin{aligned}
 \Delta\phi&=\frac{2\pi f}{c}\Delta\vec r^{\top}\vec u,\\
 |\Delta\phi|&\le\frac{2\pi f}{c}\|\Delta\vec r\|.
@@ -1116,7 +1125,7 @@ $$</p>
 <span id="sec-8" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-3">10.3 Noise Suppression, Control Logic, and Wake-Word Branches</h2>
 <span id="sec-9" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-1">10.3.1 Single-Channel NS Methods and Operating Boundaries</h3>
 <p>In modular front ends, single-channel Noise Suppression (NS) sits after mono beamforming. Running once instead of $M$ times cuts compute by $1/M$, and sitting downstream of linear AEC and spatial filtering prevents time-varying nonlinear gains from disturbing echo-path identification or inter-mic phases. End-to-end multichannel neural enhancers or DOA pre-cleaning branches sit wherever their training contracts specify. Major single-channel NS families compare as follows:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 7 (Method / Core Mechanism)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Method</th>
@@ -1176,7 +1185,7 @@ $$</p>
 <span id="sec-10" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-2">10.3.2 Power Spectral Subtraction: Tracing One Bin from Input to Output</h3>
 <p>To trace gain shaping, phase reuse, and inherent distortion cleanly, start with classical power spectral subtraction. For mono $y[n]=s[n]+v[n]$ with short-time stationary noise $v[n]$ and known initial noise-only frames $\mathcal{N}$, take $512$-point periodic-Hann, $128$-hop STFT coefficients $Y_{f,t}$ and average $|Y_{f,\tau}|^2$ over $\tau\in\mathcal{N}$ to form noise PSD estimate $D_f$.</p>
 <p>Why does subtracting the exact mean noise power $D_f$ from $|Y|^2$ still fail to recover clean $|S|^2$ bin by bin? Dropping indices and expanding $Y=S+V$:</p>
-<p>$$
+<p id="eq-10-11" class="equation-anchor">$$
 \begin{aligned}
 Y&=S+V,\\
 |Y|^2&=(S+V)(S^*+V^*)\\
@@ -1187,7 +1196,7 @@ Y&=S+V,\\
 $$</p>
 <p>Even when zero-mean uncorrelated $S$ and $V$ give $\mathbb{E}[SV^*]=0$, at any <strong>individual short-time bin</strong> the cross-term $2\operatorname{Re}(SV^*)$ fluctuates positively and negatively while $|V|^2$ fluctuates around $D_f$. Whenever $|Y|^2\lt \alpha D_f$, raw subtraction turns negative; clamping dips to zero while leaving random peaks creates positive bias (Exercise <a href="#e10-18">E10-18</a>) and resynthesizes isolated spikes into warbly tonal blips called <strong>musical noise</strong>.</p>
 <p>Practical spectral subtraction introduces oversubtraction $\alpha\ge 0$ and relative floor $0\le\beta\le 1$. Writing $P=|Y_{f,t}|^2$ and $D=D_f$:</p>
-<p>$$
+<p id="eq-10-12" class="equation-anchor">$$
 \begin{aligned}
 D_f&=\frac{1}{|\mathcal N|}\sum_{\tau\in\mathcal N}|Y_{f,\tau}|^2,\\
 \widehat P&=\max(P-\alpha D,\,\beta P),\\
@@ -1208,7 +1217,7 @@ $$</p>
 <li><a href="../site/audio/spectral_floor00.wav">Zero-floor output ($\beta=0$)</a><audio class="audio-sample" controls preload="none" aria-label="Zero-floor output ($\beta=0$)" src="../site/audio/spectral_floor00.wav">Use the WAV link above to download.</audio></li>
 </ul>
 <p>Float RMS over the $6400$-sample ($0.4\ \mathrm{s}$) pure-noise intro (shared export gain $1$):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 8 (Intro Variant / Float RMS (Full Scale ))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Intro Variant</th>
@@ -1234,7 +1243,7 @@ $$</p>
 <span id="sec-u-85c6382532" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-c3221a11a9">From Fixed Noise Templates to Minima-Controlled Recursive Updating</h3>
 <p>Fixed intro templates fail whenever car speed or HVAC noise shifts. Constant-factor smoothing $D_t=\alpha_d D_{t-1}+(1-\alpha_d)P_t$ lets loud speech inflate $D_t$ and self-cancel speech, whereas hard freezing stalls whenever background noise jumps up.</p>
 <p>Minima-Controlled Recursive Averaging (MCRA; <a href="https://webee.technion.ac.il/Sites/People/IsraelCohen/Publications/SPL_Jan2002.pdf">Cohen &amp; Berdugo, 2002</a>) uses soft-gated recursion: compare local smoothed power to its sliding-window minimum via ratio $r_t$, set $I_t=\mathbf{1}\{r_t>\delta\}$, smooth into control probability $p'_t\in[0,1]$, and adjust retention factor $\widetilde{\alpha}_{d,t}$:</p>
-<p>$$
+<p id="eq-10-13" class="equation-anchor">$$
 \begin{aligned}
 I_t&=\mathbf{1}\{r_t>\delta\},\\
 p'_t&=\alpha_p p'_{t-1}+(1-\alpha_p)I_t,\\
@@ -1247,7 +1256,7 @@ $$</p>
 <p>Check the two limits of $\widetilde{\alpha}_{d,t}=\alpha_d+(1-\alpha_d)p'_t$: in pure noise ($p'_t\to 0$), $\widetilde{\alpha}_{d,t}\to\alpha_d$ tracks ambient changes smoothly; during speech ($p'_t\to 1$), $\widetilde{\alpha}_{d,t}\to 1$ slows updates to shield $D_t$ from speech leakage (hand steps in Exercise <a href="#e10-21">E10-21</a> and <a href="#sec-10-6">§10.6</a> Fig. 57(a)). For two-pass IMCRA and OM-LSA posteriors, see <a href="05_beamforming.html#sec-5-7">Chapter 5, §5.7</a> and <a href="research/01_spatial_and_tracking.html#mcra-postfilter">Spatial &amp; Tracking Research Notes</a>, keeping noise-update control $p'_t$ separate from final gain posteriors.</p>
 <p><strong>Nonstationary noise-mismatch experiment (target distortion vs. stale-template lag).</strong> To separate target leakage into the noise template from a stale template lagging a noise jump, our companion audio suite synthesizes a $2\ \mathrm{s}$ ($32{,}000$-sample), $16\ \mathrm{kHz}$ mono mixture $y[n]=s[n]+v[n]$. Target $s[n]$ sums a $0.12$-amplitude $500\ \mathrm{Hz}$ cosine and a $0.08$-amplitude $1500\ \mathrm{Hz}$ cosine (silent over $0\text{--}0.4\ \mathrm{s}$, with $320$-sample $\sin^2$ fades).</p>
 <p>Independent white Gaussian noise steps $4\times$ at $1.2\ \mathrm{s}$ (sample $19{,}200$) from $\sigma=0.03$ to $\sigma=0.12$ ($16\times$ variance jump). Three WOLA spectral-subtraction branches share a $512$-point periodic Hann window, $128$-sample hop, and Eq. (10-12) with $\alpha=1,\ \beta=0.04$, differing only in noise PSD source:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 9 (Branch / Noise PSD Source)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Branch</th>
@@ -1274,7 +1283,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>For frame $t$ (center $c_t=128t$, window $g[\ell]$, sample variance $v_{t,\ell}=\sigma^2[c_t-256+\ell]$), expanding $V_{f,t}=\sum_{\ell=0}^{511}v[c_t-256+\ell]\,g[\ell]e^{-\mathrm{j}2\pi f\ell/512}$ inside $\mathbb{E}[|V_{f,t}|^2]$ cancels all cross-terms by sample independence, giving</p>
-<p>$$
+<p id="eq-10-14" class="equation-anchor">$$
 D_t^{\mathrm{known}}
 =\mathbb{E}[|V_{f,t}|^2]
 =\sum_{\ell=0}^{511}v_{t,\ell}\,g^2[\ell].
@@ -1282,7 +1291,7 @@ D_t^{\mathrm{known}}
 $$</p>
 <p>Since the $512$-point periodic Hann window satisfies $\sum_{\ell=0}^{511}g^2[\ell]=192$, steady expected noise PSD is $0.03^2\times 192=0.1728$ before the step and $0.12^2\times 192=2.7648$ afterward.</p>
 <p>Applying each branch's gain $G_{f,t}$ separately to clean and noise spectra via inverse STFT yields $s_G[n]$ and $v_G[n]$, with target distortion $d[n]=s_G[n]-s[n]$. Over an $N=|W|$-sample scoring window $W$, float MSE decomposes into target distortion $P_d$, residual noise $P_v$, and cross-term $C_{dv}$, while 16-bit PCM samples ($u_n, z_n$, gain $1$) give quantized MSE and NMSE over full scale $32{,}768$:</p>
-<p>$$
+<p id="eq-10-15" class="equation-anchor">$$
 \begin{gathered}
 P_d=\frac1N\sum_{n\in W}d^2[n],\qquad
 P_v=\frac1N\sum_{n\in W}v_G^2[n],\\
@@ -1296,7 +1305,7 @@ U=\sum_{n\in W}u_n^2,\\
 \tag{10-15}
 $$</p>
 <p>Across the $6400$-sample pre-step <code>[9600, 16000)</code> ($0.6\text{--}1.0\ \mathrm{s}$) and post-step <code>[22400, 28800)</code> ($1.4\text{--}1.8\ \mathrm{s}$) steady windows (target power $0.0104$), the four streams break down as follows (float and actual 16-bit PCM total MSE match to four significant digits; full integer sums live in <a href="../site/noise_audio/MANIFEST.json"><code>noise_audio/MANIFEST.json</code></a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 10 (Output Stream / Pre-Step /)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Output Stream</th>
@@ -1339,7 +1348,7 @@ $$</p>
 </table></div>
 <p>The table and Fig. 58 expose both failure mechanisms directly. Before the step, <strong>Target-Polluted</strong> cuts residual noise $P_v$ to $3.072\times 10^{-4}$ but absorbs the $500/1500\ \mathrm{Hz}$ harmonics into its template (Fig. 58(b)), spiking target distortion $P_d$ to $6.391\times 10^{-3}$—over $7\times$ worse than doing nothing.</p>
 <p>After noise variance jumps $16\times$ at $1.2\ \mathrm{s}$, <strong>Fixed Intro</strong> clings to its stale template ($P_v=1.388\times 10^{-2}$), whereas only <strong>Known Variance</strong> tracks the jump down to $5.346\times 10^{-3}$ (straddling frame $150$ is computed in Exercise <a href="#e10-25">E10-25</a>).</p>
-<p><img alt="Figure 58: Same-source noise-mismatch comparison across fixed-intro, target-polluted, and known-variance templates" src="../figures_en/fig58_noise_mismatch.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig58_noise_mismatch.png"><img alt="Figure 58: Same-source noise-mismatch comparison across fixed-intro, target-polluted, and known-variance templates" src="../figures_en/fig58_noise_mismatch.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Verification command: <code>.venv/bin/python -m codes.chapters.ch10.examples.generate_noise_mismatch --check</code>. Lower playback volume first to audition under-subtraction vs. target cancellation:</p>
 <ul>
 <li><a href="../site/noise_audio/noise_reference.wav">Clean mathematical reference</a><audio class="audio-sample" controls preload="none" aria-label="Clean mathematical reference" src="../site/noise_audio/noise_reference.wav">Use the WAV link above to download.</audio></li>
@@ -1351,7 +1360,7 @@ $$</p>
 </ul>
 <span id="sec-11" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-3-3">10.3.3 Front-End Control Logic Cannot Rely on a Single VAD Bit</h3>
 <p>Front-end state control should combine <strong>near-end voice activity, far-end playback reference energy (including filter delay-line history), and double-talk detection</strong> into a multi-state gating matrix:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 11 (System State / AEC Adaptation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">System State</th>
@@ -1407,7 +1416,7 @@ $$</p>
 <li><strong>Pre-roll buffering</strong>: pairing with <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>RingBuffer</code></a> so that on an inactive-to-active transition, buffered pre-trigger frames flush immediately before the trigger frame to preserve quiet word onsets (Exercise <a href="#e10-15">E10-15</a>).</li>
 </ul>
 <p>For frame $k$ of $B$ real samples $x_k[n]$, mean-square energy $E_k$ and root-mean-square amplitude $\mathrm{RMS}_k$ are</p>
-<p>$$
+<p id="eq-10-16" class="equation-anchor">$$
 \begin{aligned}
 E_k&=\frac1B\sum_{n=0}^{B-1}x_k[n]^2,\\
 \mathrm{RMS}_k&=\sqrt{E_k}.
@@ -1417,7 +1426,7 @@ $$</p>
 <p>On $[-1,1]$ normalized audio, check units carefully: <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>HysteresisVAD</code></a> takes <strong>linear mean-square energy $E_k$</strong> rather than $\mathrm{dBFS}$ or amplitude. Constant amplitude $0.3$ gives $E_k=0.09>0.08$, triggering active state and holding two extra silent frames under <code>hangover_frames=2</code> before closing on the third.</p>
 <span id="sec-u-240a0e3321" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ce7096e079">Block Peak-Protect AGC: When Does the Control Gain Become Causally Available?</h3>
 <p>Automatic Gain Control (AGC) balances <strong>slow level riding</strong> (normalizing near and far talkers) against <strong>fast transient peak limiting</strong> (preventing clipping past $1.0$). <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>PeakProtectAGC</code></a> scans block $k$ for sample peak $p_k=\max_n|x_k[n]|$ and computes block gain $g_k$ from target peak $p_\star\in(0,1]$, max gain $g_{\max}>0$, and prior gain $g_{k-1}$ ($p_k>0$):</p>
-<p>$$
+<p id="eq-10-17" class="equation-anchor">$$
 \begin{aligned}
 g_k^\star&=\min(g_{\max},p_\star/p_k),\\
 \widetilde g_k&=(1-\alpha_k)g_{k-1}\\
@@ -1429,7 +1438,7 @@ y_k[n]&=g_kx_k[n].
 $$</p>
 <p>Each line has a clear role: line 1 caps ideal gain $g_k^\star$ at $g_{\max}$ (taking $g_{\max}$ on zero blocks); line 2 applies a faster <strong>attack</strong> $\alpha_k$ when $g_k^\star\lt g_{k-1}$ and slower <strong>release</strong> $\alpha_k$ otherwise; line 3 enforces hard ceiling $1/p_k$ so no output sample exceeds full scale $1.0$.</p>
 <p>Keep two rules in mind across block sizes. First, map physical time constant $\tau_g$ to per-step smoothing factor $\alpha_g$ at update period $\Delta t$ so error decay matches across equal physical time (Exercise <a href="#e10-10">E10-10</a>):</p>
-<p>$$
+<p id="eq-10-18" class="equation-anchor">$$
 \begin{aligned}
 g_{k+1}&=g_k+\alpha_g(g_\star-g_k),\\
 \alpha_g&=1-e^{-\Delta t/\tau_g},\\
@@ -1440,7 +1449,7 @@ $$</p>
 <p>Watch manual conventions: $\tau_g$ in Eq. (10-18) is the $1-e^{-1}\approx 63.2\%$ exponential time constant, whereas some compressor datasheets specify $10\%\text{--}90\%$ step time $t_{10\text{--}90}=\tau_g\ln 9\approx 2.197\,\tau_g$ (or $0\text{--}99\%\approx 4.6\,\tau_g$). Convert definitions before copying constants.</p>
 <p>Second, block AGC pays $1$ full block of causal latency, so a late burst ducks earlier quiet speech inside the same block.</p>
 <p>Figure 40 and the <code>agc_blocks</code> group ($2\ \mathrm{s}$, $16\ \mathrm{kHz}$ piecewise-AM $500\ \mathrm{Hz}$ sine jumping $0.1\to 0.9$ at $0.525\ \mathrm{s}$ and dropping to $0.03$ at $0.8\ \mathrm{s}$; $\tau_{\mathrm{att}}=20\ \mathrm{ms},\ \tau_{\mathrm{rel}}=200\ \mathrm{ms}$) compare <code>PCM16</code> output/input RMS ratios across three windows (Exercise <a href="#e10-20">E10-20</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 12 (Processing Variant / (Pre-Burst))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Processing Variant</th>
@@ -1470,8 +1479,9 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><img alt="Figure 40: Block-size, gain-availability, and output envelope comparison on block peak-protect AGC" src="../figures_en/fig40_agc_blocks.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p>In Fig. 40(a)–(b), Branch B ($100\ \mathrm{ms}$ blocks, green dashed) spans $[0.5,0.6)\ \mathrm{s}$ in block 6 and prematurely ducks $0.50\text{--}0.52\ \mathrm{s}$ down to $0.9329$, while Branch C reuses $10\ \mathrm{ms}$ coefficients on $100\ \mathrm{ms}$ blocks, slowing recovery $10\times$ to $1.9500$ over $1.00\text{--}1.10\ \mathrm{s}$. Lower playback volume before comparing the four WAVs (shared export gain $0.7$; <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">master manifest</a>):</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig40_agc_blocks.png"><img alt="Figure 40: Block-size, gain-availability, and output envelope comparison on block peak-protect AGC" src="../figures_en/fig40_agc_blocks.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>Figure 40(a) measures RMS in nonoverlapping $10\ \mathrm{ms}$ windows of the exported PCM. Each point marks the center of its input window. In (b), each step begins when the block's gain becomes available. The vertical markers in both panels show when the input amplitude changes. Branch B (green dashes) collects block 6 from $0.5$ to $0.6\ \mathrm{s}$, including the onset at $0.525\ \mathrm{s}$. At $0.6\ \mathrm{s}$ it applies $0.9329$ to the whole block, including the earlier samples.</p>
+<p>Branch C reuses $10\ \mathrm{ms}$ coefficients on $100\ \mathrm{ms}$ blocks and recovers $10\times$ more slowly, reaching only $1.9500$ for samples from $1.00$ to $1.10\ \mathrm{s}$. Lower playback volume before comparing the four WAVs (shared export gain $0.7$; <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/audio/MANIFEST.json">master manifest</a>):</p>
 <ul>
 <li><a href="../site/audio/agc_blocks_input.wav">Synthetic input</a><audio class="audio-sample" controls preload="none" aria-label="Synthetic input" src="../site/audio/agc_blocks_input.wav">Use the WAV link above to download.</audio></li>
 <li><a href="../site/audio/agc_blocks_10ms.wav">10 ms blocks, scaled via time constant</a><audio class="audio-sample" controls preload="none" aria-label="10 ms blocks, scaled via time constant" src="../site/audio/agc_blocks_10ms.wav">Use the WAV link above to download.</audio></li>
@@ -1493,14 +1503,17 @@ $$</p>
     T_{\mathrm{knee}}+\Delta L/R, & 2\Delta L\ge W,
     \end{cases}
     $$</p>
-<p>joining slopes $1$ and $1/R$ continuously at $T_{\mathrm{knee}}\pm W/2$;
-4. <strong>Lookahead limiter (near $-1\ \mathrm{dBFS}$)</strong>: appends a $1\text{--}5\ \mathrm{ms}$ lookahead limiter at the output to catch sharp transients cleanly.</p>
+<p>joining slopes $1$ and $1/R$ continuously at $T_{\mathrm{knee}}\pm W/2$;</p>
+</li>
+<li>
+<p><strong>Lookahead limiter (near $-1\ \mathrm{dBFS}$)</strong>: appends a $1\text{--}5\ \mathrm{ms}$ lookahead limiter at the output to catch sharp transients cleanly.</p>
 </li>
 </ol>
 <span id="sec-u-ac2d6fad98" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-a45b9e2677">Sample Peak, True Peak, and Integrated Loudness</h3>
 <p>Keeping discrete samples within $[-1,1]$ ($0\ \mathrm{dBFS}$) does not guarantee the DAC-reconstructed continuous waveform stays unclipped. Standards (ITU-R BS.1770 / EBU R128; <a href="https://github.com/jiixyj/libebur128"><code>libebur128</code></a>) separate <strong>sample peak</strong> ($\max_n|x[n]|$), <strong>true peak</strong> (inter-sample envelope peak estimated via oversampling, e.g., $4\times$ at $48\ \mathrm{kHz}$), and <strong>integrated loudness</strong> (<code>LUFS</code>/<code>LKFS</code> via K-weighting and gated energy).</p>
 <p>Hand-check an inter-sample overshoot example: at $48\ \mathrm{kHz}$, sample a $12\ \mathrm{kHz}$ cosine ($4$ samples/cycle) of amplitude $0.95$ and initial phase $\pi/4$, $x(t)=0.95\cos(2\pi\times 12000t+\pi/4)$. Discrete phases hit $\pi/4,3\pi/4,5\pi/4,7\pi/4,\dots$, so every digital sample has magnitude $0.95/\sqrt{2}\approx 0.67175$ ($\approx -3.46\ \mathrm{dBFS}$), yet the continuous crest midway between adjacent same-sign samples still reaches $0.95$.</p>
-<p>Multiplying by $1.4\times$ leaves digital samples below full scale ($0.94045\lt 1$) while driving the DAC output to $0.95\times 1.4=1.33$ in analog clipping. On a $10\ \mathrm{s}$ tapered burst, <code>libebur128</code> reports sample peak $0.671751$ and true-peak estimate $0.946371$ (<a href="research/03_industrial_deployment.html#22-webrtc-legacy-vad-agc2-silero-vad-and-libebur128-loudness-true-peak"><code>libebur128</code> notes</a>). Remember that digital $\mathrm{dBFS}$ / $\mathrm{LUFS}$ cannot convert to physical $\mathrm{dB\ SPL}$ without sensitivity calibration.</p>
+<p>Applying $1.4\times$ gain keeps the samples below full scale ($0.94045\lt 1$), while ideal reconstruction peaks at $0.95\times1.4=1.33$. Clipping occurs if actual reconstruction reaches that level and the signal path has a linear ceiling of $1.0$. Hardware headroom and the filter response determine where it occurs.</p>
+<p>For the original $10\ \mathrm{s}$ tapered burst before gain adjustment, <code>libebur128</code> reports a sample peak of $0.671751$ and a true-peak estimate of $0.946371$. The <a href="research/03_industrial_deployment.html#webrtc-silero-libebur128">true-peak comparison in the deployment manual</a> records the setup. Converting digital $\mathrm{dBFS}$ or $\mathrm{LUFS}$ to physical $\mathrm{dB\ SPL}$ also requires sensitivity calibration.</p>
 <span id="sec-u-20759246d6" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-ce7772f872">Valid Frame Sizes and Session State Lifecycles in Control APIs</h3>
 <p>Integrating open-source control modules requires matching <strong>supported frame sizes and recurrent state lifecycles</strong>: <a href="https://webrtc.googlesource.com/src/">legacy WebRTC C VAD</a> (<code>webrtc_vad.h</code>) accepts mono PCM16 strictly in $10$, $20$, or $30\ \mathrm{ms}$ frames, while recurrent <a href="https://github.com/snakers4/silero-vad">Silero VAD</a> steps in $512$-sample ($16\ \mathrm{kHz}$) or $256$-sample ($8\ \mathrm{kHz}$) $32\ \mathrm{ms}$ chunks carrying hidden RNN state across chunks.</p>
 <p>Feeding $10\ \mathrm{ms}$ ($160$-sample) callbacks into Silero VAD therefore needs an adapter buffer accumulating $512$ samples and stamping output probabilities onto that full $32\ \mathrm{ms}$ capture span. Bind recurrent hidden states 1-to-1 per audio stream—neither resetting every frame nor sharing one instance across concurrent streams (<a href="research/03_industrial_deployment.html#2-noise-suppression-voice-activity-detection-and-gain-control">Industrial Deployment Notes, §2</a>).</p>
@@ -1509,20 +1522,21 @@ $$</p>
 <p>Porting floating-point prototypes onto MCUs, earbud DSPs, or integer NPUs crosses four hurdles: <strong>dynamic-range scaling, wide accumulator overflow protection, piecewise lookup approximations for nonlinear functions ($\sqrt{\cdot},1/x,\ln,\exp$), and inter-stage scale alignment</strong>.</p>
 <p><strong>Fixed-point <code>Qm.n</code> notation.</strong> Signed <strong><code>Qm.n</code></strong> represents a real number $x=X\cdot 2^{-n}$ using a $B=m+n$-bit two's-complement integer $X\in[-2^{B-1},\,2^{B-1}-1]$, where $m$ counts the sign and integer bits and $n$ counts fractional bits. Standard 16-bit audio format <strong><code>Q1.15</code></strong> ($m=1,\ n=15$) scales by $2^{15}=32{,}768$, covers $[-1,\,1-2^{-15}]$, and has minimum nonzero step $2^{-15}\approx -90.3\ \mathrm{dBFS}$.</p>
 <p>Keep this $90.3\ \mathrm{dB}$ full-scale/LSB ratio distinct from the full-scale sine quantization SNR $\mathrm{SQNR}=6.02\times 16+1.76\approx 98.1\ \mathrm{dB}$ derived in <a href="00_math-foundations.html#sec-0-1-2">Chapter 0, §0.1.2</a> Eq. (0-4), which compares sine power $1/2$ against uniform quantization variance $\Delta^2/12$.</p>
-<p>In classical array cores (power spectra, spatial covariances $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$, MVDR/WPE solves), pure 16-bit <code>Q1.15</code> hits a wall on <strong>dynamic-range collapse under squaring</strong> (see <a href="#sec-10-2-1">§10.2.1</a>, Fig. 107(b)). Suppose a distant talker has a typical $-42\ \mathrm{dBFS}$ high-band spectral bin (amplitude $2^{-7}\approx 0.0078$, <code>Q1.15</code> integer $256$). Squaring straight back into <code>Q1.15</code> yields $2^{-14}$, collapsing code $256^2/32768=2$ down to <strong>$1\ \mathrm{bit}$ of mantissa precision</strong>.</p>
-<p>Weaker speech bins or quiet noise floors underflow completely to zero: under round-to-nearest-even ($\operatorname{rne}$), everything at or below $-48.2\ \mathrm{dBFS}$ ($|X|\le 128$, since $128^2/2^{15}=0.5$ rounds to even $0$) vanishes (or $-45.2\ \mathrm{dBFS}$, $|X|\le 181$ under truncation), leaving SCMs singular. Conversely, unconditionally right-shifting every stage of a $512$-point fixed-point FFT throws away $9\ \mathrm{bits}$ ($54\ \mathrm{dB}$) of quiet-signal SNR.</p>
+<p>Power spectra, spatial covariances $\hat{\mathbf{R}}_{xx}=\sum_t\vec{x}_t\vec{x}_t^H$, and MVDR or WPE solves are sensitive to coarse quantization after squaring (see <a href="#sec-10-2-1">§10.2.1</a>, Fig. 107(b)). For a bin near $-42\ \mathrm{dBFS}$, <code>Q1.15</code> code $256$ represents $2^{-7}$. Squaring and storing in the same format represents $2^{-14}$ with code $256^2/32768=2$.</p>
+<p>Weaker speech bins or quiet noise floors can underflow completely to zero. With round-to-nearest-even ($\operatorname{rne}$), everything at or below $-48.2\ \mathrm{dBFS}$ ($|X|\le 128$, since $128^2/2^{15}=0.5$ rounds to even $0$) vanishes, which can leave spatial covariances singular. With truncation, this happens at $-45.2\ \mathrm{dBFS}$ ($|X|\le 181$).</p>
+<p>For a $512$-point fixed-point FFT, shifting right by one at all nine butterfly stages to prevent overflow applies a total scale of $2^{-9}$. The effect of rounding on small intermediate values depends on the input and implementation. For a constant input with code $256$, the DC branch computes $(256+256)/2=256$ exactly at every stage, and the other bins are zero, matching the normalized FFT.</p>
 <p>To keep wide dynamic range at integer throughput, production DSP libraries (XMOS <code>lib_xcore_math</code>, ADI SHARC, Cadence HiFi) use <strong>Block Floating-Point (BFP)</strong>: an entire block ($N$ spectral bins or an $M$-mic vector) shares <strong>one integer exponent $e_{\mathrm{blk}}$</strong> with $B_m$-bit signed mantissas $\vec{m}$, representing $\vec{x}=(\vec{m}/2^{B_m-1})\,2^{e_{\mathrm{blk}}}$ (or $e_{\mathrm{int}}=e_{\mathrm{blk}}-(B_m-1)$ for integer mantissas).</p>
 <p>Before butterflies, outer products, or additions, BFP scans block <code>headroom</code> (redundant leading sign bits excluding the sign bit), subtracts operator guard bits $s_{\mathrm{guard}}$, shifts by $s=\mathrm{headroom}-s_{\mathrm{guard}}$, and updates $e_{\mathrm{blk}}\leftarrow e_{\mathrm{blk}}-s$.</p>
 <p>Re-checking the peak-$256$ ($-42\ \mathrm{dBFS}$) <code>Q1.15</code> block: a 16-bit signed code has $6$ redundant sign bits. For single-value wide squaring ($s_{\mathrm{guard}}=0$), shifting left by $6$ gives $16384$ with $e_{\mathrm{blk}}=-6$ (adding two such positive codes would reserve $1$ guard bit and shift by $5$).</p>
-<p>Squaring after the shift yields mantissa $16384^2/32768=8192$ and shared exponent $2e_{\mathrm{blk}}=-12$, reconstructing exact $2^{-14}$ with <strong>$13\ \mathrm{bits}$ of precision instead of $1\ \mathrm{bit}$</strong> for just one extra integer per block.</p>
-<p>Keep numerical precision distinct from statistical invertibility: even when BFP or 32-bit fixed-point avoids squaring underflow, scarce snapshots or coherent interferers still require trace-proportional diagonal loading during linear solves.</p>
+<p>Squaring after the shift yields mantissa $16384^2/32768=8192$ and shared exponent $2e_{\mathrm{blk}}=-12$. It reconstructs the same exact $2^{-14}$. The squared-output step for this block is $2^{-27}$, or $4096$ times finer than the $2^{-15}$ step of plain <code>Q1.15</code>. Input quantization still limits the information available.</p>
+<p>Scarce snapshots or coherent interferers can leave the spatial covariance nearly rank deficient even when the arithmetic preserves squared values. Trace-proportional diagonal loading is an option when the mean diagonal power is positive. If silence yields a zero covariance, relative loading also vanishes. Skip the update and reuse the last valid weights or fall back to a fixed beamformer.</p>
 <p>On the neural <code>INT8</code> side (<a href="https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html">ONNX Runtime quantization guide</a>): <strong>Dynamic PTQ</strong> quantizes weights offline and computes activation scales per call online; <strong>Static PTQ</strong> freezes activation scales offline from a calibration corpus covering loud close-talk, low SNR, and silence for pure-integer NPUs, clipping whenever calibration coverage is incomplete.</p>
 <p>For speech enhancement and complex-spectrum separation, naive per-tensor static <code>INT8</code> often degrades SI-SDR across wide spectral ranges. Production models therefore combine ① <strong>per-channel symmetric weight quantization</strong>, ② <strong>Quantization-Aware Training (QAT)</strong>, and ③ <strong><code>W8A16</code> mixed precision (<code>INT16</code> activations + <code>INT8</code> weights)</strong> on phase-sensitive STFT entry layers, complex output heads, and streaming RNN/GRU state gates.</p>
 <p>Before deploying onto edge silicon, freeze input shapes, chunk hops, ONNX opset versions, and quantization scales prior to profiling. Quantizing weights from <code>FP32</code> to <code>INT8</code> cuts static Flash footprint by $\approx 4\times$, yet <strong>wall-clock inference does not speed up $4\times$ automatically</strong>: realized speedup depends on hardware <code>INT8</code> dot-product instructions (ARM DotProd / AVX-VNNI), activation dequantization cost, and operator fusion. Weigh on-device, cloud, and hybrid splits across privacy, offline availability, wireless jitter, OTA updates, and battery draw.</p>
 <span id="sec-u-71daf71541" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-51bbc26f11">Multiplication, Wide Accumulation, and Rounding in <code>Q1.15</code></h3>
 <p>Even inside nominal <code>Q1.15</code> inner products, differing <strong>accumulator widths, rounding points, or tie rules</strong> break bit-exactness or create small-signal deadzones. <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>q15_quantize</code></a> multiplies $[-1,1)$ floats by $2^{15}=32{,}768$, applies <strong>round-to-nearest-even ($\operatorname{rne}$)</strong>, and saturates ($\operatorname{sat}_{16}$) onto $[-32768,32767]$—encoding $-1$ exactly as $-32768$ while clamping $+1$ at $32767/32768\approx 0.9999695$ (explicitly rejecting complex inputs).</p>
 <p>For <code>Q1.15</code> vectors $X_i,H_i\in[-32768,32767]$, each integer product $X_i H_i$ has $30$ fractional bits (<code>Q2.30</code>). <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/engineering.py"><code>q15_dot</code></a> sums losslessly in 64-bit signed integers and rounds once at the end:</p>
-<p>$$
+<p id="eq-10-19" class="equation-anchor">$$
 \begin{aligned}
 A&=\sum_i X_iH_i,\\
 y_{\mathrm{real}}&=A/2^{30},\\
@@ -1546,7 +1560,7 @@ $$</p>
 <li><strong>Real-Time Factor (RTF)</strong>: wall-clock service time on target silicon divided by <strong>newly advanced source audio duration</strong>.</li>
 </ul>
 <p>When streaming call $i$ advances by $H_i$ new samples at rate $f_s$ in serial service time $s_i$, incremental duration $T_i$, step load $\rho_i$, and cumulative RTF $\rho_{\mathrm{all}}$ satisfy</p>
-<p>$$
+<p id="eq-10-20" class="equation-anchor">$$
 \begin{aligned}
 T_i&=H_i/f_s,\\
 \rho_i&=s_i/T_i,\\
@@ -1563,7 +1577,7 @@ $$</p>
 <li><strong>Exclude wrapper zero-padding</strong>: zero samples appended to round up chunks and trimmed at output do not enter the denominator.</li>
 </ol>
 <p><strong>Worked sizing budget: 4-mic, 16 kHz real-time front end (MMAC/s and SRAM).</strong> To anchor these counting rules in numbers you can verify on scratch paper, consider a classical 4-mic front end at $f_s=16\ \mathrm{kHz}$, $N=512$ ($F=257$ bins), hop $H=128$ ($125\ \mathrm{frames/s}$), in <code>float32</code>/<code>complex64</code>. Using unified rules—$1$ complex MAC $=4$ real MACs, one $N$-point radix-2 real FFT $=1.25\,N\log_2 N$ real MACs, and $1\ \mathrm{KiB}=1024\ \mathrm{B}$—the per-stage budget is:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 13 (Module / Configuration &amp; Scratch-Paper Formula)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Module</th>
@@ -1608,7 +1622,7 @@ $$</p>
 <p>Two structural takeaways stand out immediately: linear AEC ($11.14\ \mathrm{MMAC/s}$, $86.1\ \mathrm{KiB}$) and per-frame MVDR/GEV ($13.36\ \mathrm{MMAC/s}$, $48.2\ \mathrm{KiB}$) take over $80\%$ of compute and RAM while the single-channel post-filter stays under $3\%$; compact Hermitian SCM storage ($4$ real diagonals $+6$ complex off-diagonals $=64\ \mathrm{B}$ per $4\times 4$ matrix) halves SCM RAM from $64.3$ to $32.1\ \mathrm{KiB}$.</p>
 <p>Replacing the classical post-filter with a lightweight neural model (e.g., a 64-unit 2-layer GRU) typically adds $5\text{--}15\ \mathrm{MMAC/s}$ and $40\text{--}120\ \mathrm{KiB}$ of tensor arena. During hardware bring-up under locked clocks, extend each row with measured <strong>worst-case frame time, cumulative RTF, stack/arena peak RAM, and power-analyzer mean/peak draw</strong>.</p>
 <p>On battery-powered devices (TWS earbuds, smart glasses, doorbells), compute maps into Watt-hours. For nominal voltage $V$ ($\mathrm{V}$), capacity $C_{\mathrm{Ah}}$ ($\mathrm{Ah}$), and nominal energy $E=VC_{\mathrm{Ah}}$ ($\mathrm{Wh}$), runtime $t$ ($\mathrm{h}$) is</p>
-<p>$$
+<p id="eq-10-21" class="equation-anchor">$$
 t\approx\frac{E\,\eta}{P_{\text{avg}}}.
 \tag{10-21}
 $$</p>
@@ -1619,7 +1633,7 @@ $$</p>
 <li><strong>Stage-2 On-Demand Verification &amp; Interaction Domain</strong>: Only when Stage 1 detects a candidate wake phrase does an interrupt wake the AP and all mics, flushing the SRAM pre-roll into Stage-2 KWS for verification before handing off to beamforming and ASR.</li>
 </ol>
 <p>At a $d=2\%$ daily active duty cycle ($\approx 28.8\ \mathrm{min/day}$, with $P_{\mathrm{active}}$ as incremental active draw), average power drops to</p>
-<p>$$
+<p id="eq-10-22" class="equation-anchor">$$
 \begin{aligned}
 P_{\mathrm{avg}}&=P_{\mathrm{aon}}+d\cdot P_{\mathrm{active}}\\
 &=1.5+0.02\times 180=5.1\ \mathrm{mW},
@@ -1629,7 +1643,7 @@ $$</p>
 <p>over $35\times$ lower than running always on. Yet Stage-1 false triggers govern battery life directly: pushing duty cycle to $d=10\%$ raises average power to $19.5\ \mathrm{mW}$, cutting standby runtime by nearly three quarters; during loud self-playback, an active AEC wake path is also required for barge-in.</p>
 <h3 id="sec-10-4-3">10.4.3 Unifying Throughput, Queuing Latency, Peak RAM, and Battery Runtime in One Ledger</h3>
 <p>Average $\mathrm{RTF}\lt 1$ often hides deadline misses caused by compute spikes. Our six-frame serial queue example (Exercise <a href="#e10-14">E10-14</a>) unifies throughput, tail latency, RAM, and battery life: 4-channel $16\ \mathrm{kHz}$ <code>float32</code> delivers $160$-sample ($10\ \mathrm{ms}$) blocks every $10\ \mathrm{ms}$ to a non-preemptive worker with service times $[4,4,25,4,4,4]\ \mathrm{ms}$ (Frame 2 simulates a matrix-solve or cache-miss spike), total capacity $3$ frames (including executing frame), and a $10\ \mathrm{ms}$ relative deadline:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 14 (Frame Index / Arrival (ms))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Frame Index</th>
@@ -1692,7 +1706,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>For admitted frame $i$ with arrival $a_i$, start $b_i$, completion $c_i$, and service time $s_i$, non-preemptive FIFO recursion gives</p>
-<p>$$
+<p id="eq-10-23" class="equation-anchor">$$
 \begin{aligned}
 b_i&=\max(a_i,c_{i-1}),\\
 c_i&=b_i+s_i,\\
@@ -1706,7 +1720,7 @@ $$</p>
 <li><strong>Throughput passes while deadlines fail</strong>: Total service $45\ \mathrm{ms}$ over $60\ \mathrm{ms}$ source audio gives $\mathrm{RTF}=0.75\lt 1$, yet <strong>3 of 6 frames miss the $10\ \mathrm{ms}$ deadline</strong> (peak $25\ \mathrm{ms}$). At $t=40\ \mathrm{ms}$, in-flight frames hit capacity $3$; a deeper queue avoids drops without fixing missed deadlines. Likewise, under non-preemptive fixed-priority scheduling at $U=0.35$, a $15\ \mathrm{ms}$ low-priority job stalls a $10\ \mathrm{ms}$ audio frame to $16\ \mathrm{ms}$ (worst-case supremum $17\ \mathrm{ms}$; <a href="#sec-10-6">§10.6</a> Fig. 57(c), Exercise <a href="#e10-23">E10-23</a>).</li>
 <li>
 <p><strong>Concurrent live-buffer peak RAM</strong>: With static states $400$, $200$, and $60\ \mathrm{KiB}$ for AEC, WPE, and beamforming plus $2.5\ \mathrm{KiB}$ per block ($4\times 160\times 4\ \mathrm{B}$), $3$ in-flight blocks add $7.5\ \mathrm{KiB}$ for $667.5\ \mathrm{KiB}$ peak. Generally, for static RAM $M_0$ and live dynamic buffers $\mathcal{A}(t)$ at instant $t$:</p>
-<p>$$
+<p id="eq-10-24" class="equation-anchor">$$
     \begin{aligned}
     m(t)&=\sum_{j\in\mathcal A(t)}m_j,\\
     M_{\mathrm{peak}}&=M_0+\max_t m(t).
@@ -1727,7 +1741,7 @@ $$</p>
 </ol>
 <span id="sec-16" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-5">10.5 Evaluation Framework</h2>
 <p>No single score can represent an entire audio front end. Production acceptance suites should span task recognition accuracy, conversational listening quality, spatial continuity, real-time resource bounds, and long soak tests:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 15 (Subsystem / Standard Metrics)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Subsystem</th>
@@ -1779,16 +1793,17 @@ $$</p>
 <ol>
 <li>
 <p><strong>ITU-T P.340 (Hands-free duplex classification)</strong>: Aggressive half-duplex RES/NLP that mutes the mic whenever far-end audio plays achieves $>50\ \mathrm{dB}$ single-talk ERLE while clipping user barge-in.</p>
-<p>This example reproduces the May 2000 edition. For product acceptance, check the <a href="https://www.itu.int/rec/T-REC-P.340/en">applicable ITU edition</a>. That edition of P.340 defines double-talk attenuation relative to nominal single-talk RMS $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ and double-talk levels $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ (<a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-P.340-200005-S!!PDF-E&amp;type=items">P.340 (05/2000), §8.1 Table 4 &amp; §8.2</a>):</p>
-<p>$$
+<p>The teaching example uses the historical tiers in <a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-P.340-200005-S!!PDF-E&amp;type=items">P.340 (05/2000), §8.1 Table 4 and §8.2</a>. The §7.1 reference method tracks output level through a speech-path switch with a $5\ \mathrm{ms}$ time constant. It compares the maximum at full activation with the minimum just after the switch.</p>
+<p>For hand calculation, Eq. (10-25) estimates attenuation using whole-segment RMS values. Use $(u_{\mathrm{S,st}},u_{\mathrm{R,st}})$ for single talk and $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ for double talk. Averaging over a full segment can hide brief muting. For product acceptance, check the <a href="https://www.itu.int/rec/T-REC-P.340/en">applicable edition</a> for test signals, measurement points, and analysis.</p>
+<p id="eq-10-25" class="equation-anchor">$$
     \begin{aligned}
     A_{\mathrm{H,S,dt}}&=20\log_{10}(u_{\mathrm{S,st}}/u_{\mathrm{S,dt}}),\\
     A_{\mathrm{H,R,dt}}&=20\log_{10}(u_{\mathrm{R,st}}/u_{\mathrm{R,dt}}).
     \end{aligned}
     \tag{10-25}
     $$</p>
-<p>Equation (10-25) checks five <strong>attenuation tiers</strong> (also referred to as Categories 1–3 in parts of the literature): send limits <strong>Type 1</strong> ($\le 3\ \mathrm{dB}$), <strong>Type 2a</strong> ($\le 6\ \mathrm{dB}$), <strong>Type 2b</strong> ($\le 9\ \mathrm{dB}$), <strong>Type 2c</strong> ($\le 12\ \mathrm{dB}$), and <strong>Type 3</strong> ($>12\ \mathrm{dB}$), paired with receive limits $\le 3,5,8,10\ \mathrm{dB}$ and $>10\ \mathrm{dB}$ (worse direction governs; Exercise <a href="#e10-28">E10-28</a>).</p>
-<p>Critically, P.340 <strong>mandates a joint double-talk echo-loss floor</strong>: Types 1/2a/2b/2c require double-talk Talker Echo Loudness Rating $\mathrm{TELR}_{\mathrm{dt}}\ge 37/33/27/21\ \mathrm{dB}$ so bypassing AEC cannot earn a free pass. Single-talk ERLE cannot substitute for $\mathrm{TELR}_{\mathrm{dt}}$; without it, the classifier reports insufficient evidence (script key <code>insufficient_evidence</code>) rather than awarding a duplex class.</p>
+<p>The exercise applies the historical Table 4 tiers to Eq. (10-25). The send limits for Types 1, 2a, 2b, and 2c are respectively $3$, $6$, $9$, and $12\ \mathrm{dB}$. The receive limits are $3$, $5$, $8$, and $10\ \mathrm{dB}$. A direction above its highest limit falls in Type 3. Exercise <a href="#e10-28">E10-28</a> summarizes the two directions with the worse tier.</p>
+<p>Historical §8.2 separately categorizes double-talk Talker Echo Loudness Rating ($\mathrm{TELR}_{\mathrm{dt}}$), with lower boundaries of $37$, $33$, $27$, and $21\ \mathrm{dB}$ for Types 1, 2a, 2b, and 2c. Measure this echo performance separately. Single-talk ERLE or attenuation alone does not establish duplex performance. The exercise records insufficient evidence when this measurement is missing.</p>
 </li>
 <li>
 <p><strong>ITU-T P.501 (Composite Source Signal, CSS)</strong>: Natural speech varies frame by frame while white noise gets clamped by smart VADs. P.501's $350\ \mathrm{ms}$ <strong>CSS</strong> cycle joins a $48.62\ \mathrm{ms}$ voiced harmonic segment (activating speech paths), a $200\ \mathrm{ms}$ deterministic-spectrum PN segment (for variance-free transfer-function measurement), and a $101.38\ \mathrm{ms}$ pause, alternating $180^\circ$ polarity to remove DC bias.</p>
@@ -1805,7 +1820,7 @@ $$</p>
 </ol>
 <span id="sec-u-274faa96b4" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e9c153508a">Valid Inputs and Tap Points for Objective Quality Scorers</h3>
 <p>Daily regression relies on open-source intrusive and non-intrusive scorers; enterprise room certifications (Microsoft Teams Rooms, Zoom Rooms) additionally mandate Weighted Terminal Coupling Loss (<code>TCLw</code>), <strong>ETSI TS 103 224</strong> multi-speaker sound fields, and <strong>ETSI TS 103 106 (<code>3QUEST</code>)</strong> 3-D noisy speech quality (see <a href="11_selection-guide.html#sec-11-5-1">Chapter 11, §11.5.1</a>). The table below summarizes mainstream objective scorers and their acceptance blind spots:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 16 (Objective Scorer / Reference &amp; Mechanism)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Objective Scorer</th>
@@ -1901,7 +1916,7 @@ room = pra.ShoeBox(
 )
 </code></pre>
 <p>Passing <code>target_rt60 = 0.45</code> does not guarantee the resulting RIR has exact $0.45\ \mathrm{s}$ $T_{60}$: Sabine's equation is approximate and smaller <code>max_order</code> cuts off late reflections early. After generating discrete RIR $h[n]$ (length $L$, rate $f_s$), measure actual $\widehat{T}_{60}$ via <a href="https://labrosa.ee.columbia.edu/~dpwe/papers/Schro65-reverb.pdf">Schroeder's (1965) backward integration</a>:</p>
-<p>$$
+<p id="eq-10-26" class="equation-anchor">$$
 \begin{aligned}
 E[n]&=\sum_{k=n}^{L-1}|h[k]|^2,\\
 D[n]&=10\log_{10}\frac{E[n]}{E[0]},\\
@@ -1913,14 +1928,14 @@ $$</p>
 <p>Here $E[n]$ sums remaining energy from $n$ to $L-1$, $D[n]$ is decibel decay relative to $E[0]$, least-squares regression along the linear decay region yields slope $b$ ($\mathrm{dB/s}$), and $-60/b$ extrapolates $\widehat{T}_{60}$ (dropping from $-5\ \mathrm{dB}$ at $0.1\ \mathrm{s}$ to $-25\ \mathrm{dB}$ at $0.3\ \mathrm{s}$ gives $b=-100\ \mathrm{dB/s}$ and $\widehat{T}_{60}=0.6\ \mathrm{s}$).</p>
 <p>Avoid two classic traps in Eq. (10-26). First, truncating $L$ subtracts missing tail energy from every backward sum including $E[0]$, bending $D[n]$ sharply down near the end: keeping only $4$ points of $h[n]=2^{-n/2}$ underestimates $T_{60}$ by over $23\%$ (Exercise <a href="#e10-22">E10-22</a>), and zero-padding afterward recovers nothing. Second, fit strictly after the direct-path step and before the noise floor or truncation cliff (e.g., $-5$ to $-25\ \mathrm{dB}$), logging target $T_{60}$, measured $\widehat{T}_{60}$, coordinates, seeds, and library version.</p>
 <p>Placing §10.3.2's MCRA soft recursion, finite-tail RIR truncation, and §10.4.3's non-preemptive blocking side by side (Fig. 57) shows one shared mechanism—<strong>once a control rule or truncation edge leaves steady-state assumptions, local errors compound through recursion or queuing</strong>:</p>
-<p><img alt="Figure 57: Noise-tracking gating, tail truncation, and non-preemptive task blocking" src="../figures_en/fig57_engineering_limits.png" onerror="this.alt+=' (figure missing)'" /></p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig57_engineering_limits.png"><img alt="Figure 57: Noise-tracking gating, tail truncation, and non-preemptive task blocking" src="../figures_en/fig57_engineering_limits.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
 <p>Reading Fig. 57 connects all three exercises (<a href="#e10-21">E10-21</a>–<a href="#e10-23">E10-23</a>): Panel (a) contrasts ungated constant-$\alpha_d$ drift ($4.904$), MCRA soft gating ($3.015$), and hard freeze; Panel (b) contrasts the infinite-tail straight line against the 4-point truncated dive; Panel (c) shows low-priority $15\ \mathrm{ms}$ job B pushing $10\ \mathrm{ms}$-deadline audio Task A to $16\ \mathrm{ms}$ completion, approaching the $17\ \mathrm{ms}$ theoretical bound.</p>
 <span id="sec-10-9-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-10-8-1" class="anchor-alias" aria-hidden="true"></span><span id="sec-21" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-10-6-1">10.6.1 Using Open-Source Production Codebases as Engineering References</h3>
 <p>Mature open-source projects provide concrete edge-case references across the stack: prototyping and real-time audio layers span WebRTC AEC3, PortAudio, <code>pyroomacoustics</code>, <code>nara-wpe</code>, and ONNX Runtime, while system and embedded layers cover Linux ALSA/PipeWire, <code>libsndfile</code>, streaming resamplers (<code>libsamplerate</code>, <code>libsoxr</code>, SpeexDSP), VAD/NS, DSP firmware (XMOS <code>lib_voice</code>, SOF), and MCU inference (CMSIS-NN, TFLite Micro). Each project covers only a specific slice of the pipeline—passing simulation or unit checks never substitutes for full-device benchmarking on target hardware.</p>
 <p>When reusing upstream code, verify two recurring boundaries: silicon-tied or non-code licenses (for example, commercial use of <a href="https://github.com/xmos/lib_voice">XMOS <code>lib_voice</code></a> is restricted to XMOS chips, and permissive code licenses do not cover model weights or corpora) and low-level I/O counting plus EOF draining (in <a href="https://libsndfile.github.io/libsndfile/api.html"><code>libsndfile</code></a>, <code>sf_readf_*</code> counts multichannel frames while <code>sf_read_*</code> counts flattened scalar items). The full eight-layer source map, pinned revisions, and per-interface reproduction audits live in the <a href="research/03_industrial_deployment.html">Industrial Deployment Research Notes</a>, <a href="research/04_source_reproduction.html">Source Reproduction Manual</a>, and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
 <span id="sec-18" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-7">10.7 Staged Integration and Production Acceptance</h2>
 <p>Avoid turning on every module at once and tuning blindly; bring up and sign off stage by stage along causal dependencies:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 17 (Bring-Up Stage / Verification Checkpoints)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Bring-Up Stage</th>
@@ -1973,7 +1988,7 @@ $$</p>
 </table></div>
 <p>Bind every PRD requirement to <strong>acoustic condition, statistical quantile, and sample size</strong>. Writing "DOA error $\lt 5^\circ$" alone is underspecified; write <em>"At $T_{60}=0.5\ \mathrm{s}$, $3\ \mathrm{m}$ range, $12$ uniform azimuths, and $10\ \mathrm{dB}$ fan-noise SNR across $500$ utterances, active-frame absolute azimuth error satisfies $\mathrm{p90}\lt 5^\circ$."</em></p>
 <p>In deployed fleets where privacy and bandwidth forbid uploading user audio, structured telemetry is essential for field triage. <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/engineering/telemetry_schema.json"><code>telemetry_schema.json</code></a> defines a zero-PII, audio-free diagnostic schema:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 18 (Field Group / Units and Counting Semantics)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Field Group</th>
@@ -2039,7 +2054,7 @@ $$</p>
 <p>When debugging elusive multi-module regressions offline, <strong>anchor AEC residuals, DOA states, and beamformer outputs onto one sample-index timeline</strong>. For instance, construct a $16\ \mathrm{kHz}$ 3-mic recording stepping through far-end-only, near-end-only, and double-talk with a mid-double-talk playback gain step (cf. Chapter 6, <a href="06_aec.html#e06-26">E06-26</a>), logging both capture sample index and publish-ready sample index.</p>
 <p>At $16\ \mathrm{kHz}$, a DOA state captured at sample $3200$ ($200\ \mathrm{ms}$) and published at $3840$ ($240\ \mathrm{ms}$) is already $40\ \mathrm{ms}$ old; consumed at $4000$ ($250\ \mathrm{ms}$), its true age is $50\ \mathrm{ms}$, triggering wide-beam fallback if the validity limit is $45\ \mathrm{ms}$ (Chapter 9, Exercise <a href="09_source-tracking.html#e09-08">E09-08</a>). Comparing oracle, causal-valid, and stale-expired DOA isolates tap mismatch, residual echo pull, and thread lag quickly.</p>
 <p>Symptom-driven field triage guide:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 19 (Observed Symptom / Check First)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Observed Symptom</th>
@@ -2069,9 +2084,9 @@ $$</p>
 <td>Over-aggressive VAD clipping wake-word onset</td>
 </tr>
 <tr>
-<td>Healthy mean RTF (&lt;0.5) yet occasional clicks</td>
-<td>Worst-case frame spikes, non-preemptive stalls, driver <code>xrun</code></td>
-<td>Memory bandwidth contention and thread spin-waits</td>
+<td>Mean $\mathrm{RTF}\lt 1$ with occasional clicks</td>
+<td>Per-frame time spikes, scheduling jitter or non-preemptive stalls, and driver <code>xrun</code> flags such as capture overrun or playback underrun</td>
+<td>Mean RTF under the same load, memory bandwidth contention, and thread spin-waits</td>
 </tr>
 </tbody>
 </table></div>
@@ -2082,7 +2097,7 @@ $$</p>
 <li><strong>Clipping fraction and DC-offset monitor</strong>: Track per-channel clipping rate and sliding mean $\widehat{\mu}_m$ to spot diaphragm pull-in or op-amp saturation after shock.</li>
 <li>
 <p><strong>Low-frequency inter-channel Magnitude-Squared Coherence (MSC) check</strong>: On compact arrays, monitor neighboring-mic MSC at low frequencies where $\kappa d=2\pi fd/c\ll 1$:</p>
-<p>$$
+<p id="eq-10-27" class="equation-anchor">$$
     \gamma_{mk}^2(f)
     =\frac{\left|\widehat S_{mk}(f)\right|^2}
       {\widehat S_{mm}(f)\,\widehat S_{kk}(f)}.
@@ -2102,7 +2117,7 @@ $$</p>
 <p>Once a faulty mic is confirmed, avoid merely zeroing its input samples or zeroing its entry inside the old beamformer weight vector $\vec{w}$. Because $\vec{w}$ achieves $\vec{w}^H\vec{d}=1$ through cross-channel cancellation, deleting one term can collapse the remaining sum far from $1$—or straight to zero, erasing target speech completely.</p>
 <p>Instead, contract the beamformer synchronously onto the ordered healthy subset $\mathcal{I}$ ($K=|\mathcal{I}|\ge 1$). Build real selection matrix $\mathbf{S}\in\mathbb{R}^{K\times M}$ placing $1$ in the column of each healthy channel and $0$ elsewhere.</p>
 <p>Under $\vec{x}=\vec{d}S+\vec{n}$ and $\mathbf{R}_{nn}=\mathbb{E}[\vec{n}\vec{n}^H]$, extract observations, target vector, and $K\times K$ Hermitian principal submatrix in identical order (principal submatrix positive-definiteness in <a href="00_math-foundations.html#sec-0-3">Chapter 0, §0.3</a>; subarray model in <a href="https://arxiv.org/pdf/1705.08255">Zhang et al., 2017</a>):</p>
-<p>$$
+<p id="eq-10-28" class="equation-anchor">$$
 \begin{aligned}
 \vec x_{\mathcal I}&=\mathbf S\vec x,\\
 \vec d_{\mathcal I}&=\mathbf S\vec d,\\
@@ -2111,7 +2126,7 @@ $$</p>
 \tag{10-28}
 $$</p>
 <p>Whenever $\mathbf{R}_{nn,\mathcal{I}}$ is positive-definite (or diagonally loaded) and $\vec{d}_{\mathcal{I}}\ne\vec{0}$, re-solve $K$-channel MVDR weights $\vec{w}_{\mathcal{I}}$:</p>
-<p>$$
+<p id="eq-10-29" class="equation-anchor">$$
 \begin{aligned}
 \mathbf R_{nn,\mathcal I}\vec q_{\mathcal I}
  &=\vec d_{\mathcal I},\\
@@ -2135,7 +2150,7 @@ $$</p>
 <li><strong>Recomputed 2-mic subarray MVDR via Eqs. (10-28)–(10-29)</strong>: Extracting $\mathbf{R}_{nn,\mathcal{I}}=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ and $\vec{d}_{\mathcal{I}}=[1,1]^\top$ yields $\vec{q}_{\mathcal{I}}=[1/3,\,1/3]^\top$ and $\vec{w}_{\mathcal{I}}=[1/2,\,1/2]^\top$, restoring unit target gain $\mathbf{1}$ with normalized noise power $1.5$.</li>
 <li><strong>Total-error blind spot</strong>: Our standalone audio suite ($16\ \mathrm{kHz}$, $32{,}000$ samples, gain $1$) synthesizes $\vec{x}[n]=\vec{d}s[n]+\mathbf{B}\vec{u}[n]$ from a $0.1$-amplitude $500\ \mathrm{Hz}$ target ($P_s=0.005$) and three equal-power orthogonal high-frequency noise tones, giving exact noise covariance $0.005\mathbf{R}_{nn}$ on <code>[2400, 29600)</code>. With target gain $g=\vec{w}^H\vec{d}$ and residual noise $n_y$, total error $e=y-s$ splits into</li>
 </ol>
-<p>$$
+<p id="eq-10-30" class="equation-anchor">$$
 \begin{aligned}
 e&=(g-1)s+n_y,\\
 P_e&=|g-1|^2P_s+P_{n_y}+C,\qquad
@@ -2144,7 +2159,7 @@ C=2\operatorname{Re}\mathbb{E}\bigl[(g-1)s\,n_y^*\bigr].
 \tag{10-30}
 $$</p>
 <p>Inside the orthogonal window $C=0$, yielding the complete effective-weight and 16-bit PCM ledger below (exact integer sums in <a href="../site/channel_audio/MANIFEST.json"><code>channel_audio/MANIFEST.json</code></a>; diagonal-loading extension in Exercise <a href="#e10-26">E10-26</a>):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 20 (Branch / Effective Weights)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Branch</th>
@@ -2183,8 +2198,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>The bottom two rows expose a sharp evaluation trap: stale weights ($0.0050$ target loss + $0.0025$ noise) and subarray recomputation ($0$ target loss + $0.0075$ noise) produce <strong>nearly identical total MSE ($\approx 0.0075$) and NMSE ($\approx 1.50$)</strong>. Overall waveform MSE alone cannot tell "noisy but clear speech" from "speech completely canceled."</p>
-<p><img alt="Figure 73: Effective weights, target preservation, and waveforms after Channel 0 failure" src="../figures_en/fig73_channel_failure.png" onerror="this.alt+=' (figure missing)'" /></p>
-<p>In Figure 73(a), after Channel 0 is zeroed, the original weights on Channels 1 and 2 remain $-0.5$ and $+0.5$. Recomputing the weights for the surviving subarray gives $+0.5$ on both channels. Panel (b) shows why NMSE alone cannot distinguish these outcomes: it is $1.50$ in both cases, while target preservation changes from $0.00$ to $1.00$. Panel (c) follows two cycles of the $500\ \mathrm{Hz}$ target over $4\ \mathrm{ms}$. The target vanishes with the original weights (red dashed) and reappears in phase with the recomputed weights (green dash-dot).</p>
+<p><a class="figure-original" tabindex="0" href="../figures_en/fig73_channel_failure.png"><img alt="Figure 73: Effective weights, target preservation, and waveforms after Channel 0 failure" src="../figures_en/fig73_channel_failure.png" onerror="this.alt+=' (figure missing)'" /><span class="figure-original-label">View full-size figure</span></a></p>
+<p>In Figure 73(a), after Channel 0 is zeroed, the original weights on Channels 1 and 2 remain $-0.5$ and $+0.5$. Recomputing the weights for the surviving subarray gives $+0.5$ on both channels. Panel (b) shows why NMSE alone cannot distinguish these outcomes: it is $1.50$ in both cases, while target preservation changes from $0.00$ to $1.00$. Panel (c) shows two cycles of the $500\ \mathrm{Hz}$ target over $4\ \mathrm{ms}$ using PCM samples from the synthetic WAV files. The target vanishes with the original weights (red dashed) and reappears in phase with the recomputed weights (green dash-dot).</p>
 <p>Lower playback volume and audition the six companion WAVs:</p>
 <ul>
 <li><a href="../site/channel_audio/channel_reference.wav">Common target reference</a><audio class="audio-sample" controls preload="none" aria-label="Common target reference" src="../site/channel_audio/channel_reference.wav">Use the WAV link above to download.</audio></li>
@@ -2198,7 +2213,7 @@ $$</p>
 <p>Second, if target relative transfer functions were normalized to a reference mic that failed, distinguish keeping $\vec{d}_{\mathcal{I}}=\mathbf{S}\vec{d}$ (unchanged output target scale) from re-normalizing to a new healthy reference mic (shifted scale/phase). If all mics fail ($K=0$), raise a fault and enter safe mute or bypass.</p>
 <span id="sec-10-10" class="anchor-alias" aria-hidden="true"></span><span id="sec-19" class="anchor-alias" aria-hidden="true"></span><span id="sec-22" class="anchor-alias" aria-hidden="true"></span><h2 id="sec-10-8">10.8 Exercises</h2>
 <p>This chapter provides $28$ reproducible engineering exercises (<code>E10-01</code>–<code>E10-28</code>) with all canonical IDs preserved in place. Work out intermediate quantities and physical units on paper first, then choose exercises by tier and verify via the matching scripts:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 21 (Difficulty Tier / Exercise IDs)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Difficulty Tier</th>
@@ -2256,7 +2271,7 @@ $$</p>
 <span id="sec-u-3a1873c082" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-e3824de8c6">E10-04: Mean Load Is Under 1.0—Why Are Frames Still Dropped?</h3>
 <p>Six non-overlapping $10\ \mathrm{ms}$ blocks arrive every $10\ \mathrm{ms}$ ($60\ \mathrm{ms}$ source audio) with service times $[2,18,18,2,2,2]\ \mathrm{ms}$ on a non-preemptive worker of total capacity $2$ frames (including executing frame), dropping arrivals when full ($10\ \mathrm{ms}$ relative deadline). Trace admission, completion, misses, and drops.</p>
 <p><strong>Solution</strong>:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 22 (Frame Index (0-based) / Arrival (ms))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Frame Index (0-based)</th>
@@ -2373,7 +2388,7 @@ $$</p>
 <span id="sec-u-864ef35c3f" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-29e81b997e">E10-17: Why Three Callback Timestamps Do Not Equal Three Additive Compute Delays</h3>
 <p>(1) On a $16\ \mathrm{kHz}$ full-duplex callback copying $160$ input samples straight to output with zero algorithmic buffering, input sample 0 ADC capture time is $5.000\ \mathrm{s}$, callback wake time is $5.015\ \mathrm{s}$, output sample 0 DAC playback time is $5.045\ \mathrm{s}$, and callback CPU copy takes $3\ \mathrm{ms}$ before deadline. Find input age at entry, output buffer lead time, and true ADC-to-DAC latency.</p>
 <p>(2) Next, trace the five variable-length callbacks below ($0.0625\ \mathrm{ms/sample}$, reading results published at or before callback start) to find the fate and latency of Probes A (input index $120$, published $122\ \mathrm{ms}$ to output index $180$), B (input index $200$, published $133\ \mathrm{ms}$), and C (input index $480$, published $150\ \mathrm{ms}$, with Callback 4 flagging <code>paInputOverflow</code>). For real-hardware loopback comparison see §10.1.2.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 23 (Callback / Frames)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Callback</th>
@@ -2436,16 +2451,20 @@ $$</p>
 <p><strong>Solution</strong>:</p>
 <ol>
 <li><strong>Single-callback three-timestamp accounting</strong>: Input capture age is $(5.015-5.000)\times 1000=15\ \mathrm{ms}$; DAC buffer lead time is $(5.045-5.015)\times 1000=30\ \mathrm{ms}$; exact ADC→DAC end-to-end latency is $(5.045-5.000)\times 1000=\mathbf{45\ \mathrm{ms}}$. The $3\ \mathrm{ms}$ callback CPU work executes <em>inside</em> $[5.015,5.045]\ \mathrm{s}$ and should not be double-counted as $48\ \mathrm{ms}$; deferring worker output to the <em>next</em> callback ($+10\ \mathrm{ms}$) raises latency to $55\ \mathrm{ms}$ (see <a href="https://files.portaudio.com/docs/v19-doxydocs/structPaStreamCallbackTimeInfo.html">PortAudio <code>PaStreamCallbackTimeInfo</code> docs</a>).</li>
-<li><strong>Variable-length callback pairing and overflow invalidation</strong>:
-   - <strong>Probe A (index $120$)</strong>: ADC time $100+120/16=107.5\ \mathrm{ms}$; published $122\ \mathrm{ms}$ ahead of Callback 1 ($124\ \mathrm{ms}$, offset $20$), DAC time $140+20/16=141.25\ \mathrm{ms}$, latency $\mathbf{33.75\ \mathrm{ms}}$.
-   - <strong>Probe B (index $200$)</strong>: ADC time $110+40/16=112.5\ \mathrm{ms}$; published $133\ \mathrm{ms}$—missing Callback 2 ($132\ \mathrm{ms}$) by $1\ \mathrm{ms}$—landing at Callback 3 start (DAC $155\ \mathrm{ms}$), stretching latency to $\mathbf{42.5\ \mathrm{ms}}$.
-   - <strong>Probe C (index $480$)</strong>: Callback 4 flags <code>paInputOverflow</code> (unknown-length drop); recovery flushes pending queues to silence, invalidating Probe C and logging <em>"3 planned, 2 succeeded, 1 aborted by input overflow with unknown drop count"</em> (hardware loopback guide in <a href="https://source.android.com/docs/core/audio/latency/measure#technique">Android Audio Latency Measurement</a>).</li>
+<li>
+<p><strong>Variable-length callback pairing and overflow invalidation</strong>:</p>
+<ul>
+<li><strong>Probe A (index $120$)</strong>: ADC time $100+120/16=107.5\ \mathrm{ms}$; published $122\ \mathrm{ms}$ ahead of Callback 1 ($124\ \mathrm{ms}$, offset $20$), DAC time $140+20/16=141.25\ \mathrm{ms}$, latency $\mathbf{33.75\ \mathrm{ms}}$.</li>
+<li><strong>Probe B (index $200$)</strong>: ADC time $110+40/16=112.5\ \mathrm{ms}$; published $133\ \mathrm{ms}$—missing Callback 2 ($132\ \mathrm{ms}$) by $1\ \mathrm{ms}$—landing at Callback 3 start (DAC $155\ \mathrm{ms}$), stretching latency to $\mathbf{42.5\ \mathrm{ms}}$.</li>
+<li><strong>Probe C (index $480$)</strong>: Callback 4 flags <code>paInputOverflow</code> (unknown-length drop); recovery flushes pending queues to silence, invalidating Probe C and logging <em>"3 planned, 2 succeeded, 1 aborted by input overflow with unknown drop count"</em> (hardware loopback guide in <a href="https://source.android.com/docs/core/audio/latency/measure#technique">Android Audio Latency Measurement</a>).</li>
+</ul>
+</li>
 </ol>
 <p><a id="e10-18"></a></p>
 <span id="sec-u-b2bedf4b83" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-bfa21f5d8c">E10-18: Does an Unbiased Power Difference Stay Unbiased After Nonnegative Clipping?</h3>
 <p>At one real bin with clean $S=1$ and zero-mean noise $V=\pm 1$ equiprobably ($D=\mathbb{E}[V^2]=1$), evaluate Eqs. (10-11)–(10-12) at $\alpha=1, \beta=0$ across both noise realizations and compare expectations before and after $\max(\cdot,0)$ clipping.</p>
 <p><strong>Solution</strong>: Both equiprobable realizations evaluate as:</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 24 (Noise / Observation)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Noise $V$</th>
@@ -2499,7 +2518,7 @@ $$</p>
 <li><strong>Step 2</strong>: $r_2=9>2\implies I_2=1$, $p'_2=3/4$, $\widetilde{\alpha}_{d,2}=19/20$, $D_2=(19/20)(9/5)+(1/20)\cdot 9=54/25=2.16$;</li>
 <li><strong>Step 3</strong>: $r_3=1\le 2\implies I_3=0$, $p'_3=3/8$, $\widetilde{\alpha}_{d,3}=7/8$, $D_3=(7/8)(54/25)+(1/8)\cdot 9=603/200=3.015$.</li>
 </ul>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 25 (Call / Soft-Gated)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Call</th>
@@ -2546,7 +2565,7 @@ $$</p>
 <li><strong>Infinite complete tail</strong>: $E_\infty[n]=\sum_{k=n}^{\infty}2^{-k}=2^{1-n}$, $E_\infty[0]=2$, yielding an exact straight line $D_\infty[n]=-10n\log_{10}2$, slope $b_\infty=-100\log_{10}2\approx -30.1030\ \mathrm{dB/s}$, and true $T_{60,\infty}=0.6/\log_{10}2\approx\mathbf{1.9932\ \mathrm{s}}$.</li>
 <li><strong>4-point truncated backward sum</strong>: Keeping $[1,1/2,1/4,1/8]$ and summing backward gives:</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 26 (Index / Time (s))" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Index $n$</th>
@@ -2659,7 +2678,7 @@ $$</p>
 <li><strong>Hogenauer unsigned vs. signed two's-complement register widths</strong>: DC gains are $16^4=65{,}536=2^{16}$ ($16$-bit growth) and $64^4=16{,}777{,}216=2^{24}$ ($24$-bit growth). Unipolar unsigned $\{0,1\}$ ($B_{\mathrm{in}}=1$) needs <strong>$17\ \mathrm{bit}$</strong> and <strong>$25\ \mathrm{bit}$ unsigned</strong> registers. Once mapped to bipolar signed $\{-1,+1\}$ ($B_{\mathrm{in}}=2$), a $k$-bit signed register peaks at $+2^{k-1}-1$ ($65{,}535\lt 65{,}536$ and $16{,}777{,}215\lt 16{,}777{,}216$), so all-$+1$ DC overflows $17/25$-bit signed widths; overflow-free bipolar signed widths are <strong>$18\ \mathrm{bit}$</strong> ($6\ \mathrm{bit}$ headroom inside 24-bit signed) and <strong>$26\ \mathrm{bit}$</strong> ($2\ \mathrm{bit}$ beyond 24-bit signed).</li>
 <li><strong>$7\ \mathrm{kHz}$ passband droop and linear-phase group delay</strong>: Substituting into lines 3–4 of Eq. (10-4):</li>
 </ol>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 27 (CIC Configuration / Unsigned Width)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">CIC Configuration</th>
@@ -2704,9 +2723,9 @@ $$</p>
 </ol>
 <p><a id="e10-28"></a></p>
 <span id="sec-u-03c8a938bf" class="anchor-alias" aria-hidden="true"></span><h3 id="sec-u-b3d4e91d8b">E10-28: ITU-T P.340 Double-Talk Duplex Classification and ITU-T P.808 Crowdsourced Rater Screening</h3>
-<p>In hands-free testing with nominal single-talk RMS $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$, Candidates A, B, C achieve single-talk ERLEs of $48$, $35$, and $32\ \mathrm{dB}$ alongside double-talk RMS $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ of A $(0.04,0.20)$, B $(0.08,0.10)$, and C $(0.16,0.18)$.</p>
+<p>In this teaching example, whole-segment single-talk RMS is $u_{\mathrm{S,st}}=u_{\mathrm{R,st}}=0.20$. Candidates A, B, and C have single-talk ERLEs of $48$, $35$, and $32\ \mathrm{dB}$ and double-talk whole-segment RMS values $(u_{\mathrm{S,dt}},u_{\mathrm{R,dt}})$ of A $(0.04,0.20)$, B $(0.08,0.10)$, and C $(0.16,0.18)$.</p>
 <p>Use the following synthetic ballots to examine P.808 screening. Each worker gives one integer vote from $1$ to $5$ for each of candidate C’s four clips, a trapping clip requesting a $1$, and two gold clips. Prior listeners gave the gold clips mean scores of $4.8$ and $1.4$. This exercise accepts both gold answers if their absolute deviations are at most $1.0$ and $r_{\mathrm{clean}}>r_{\mathrm{deg}}$. Classify the P.340 attenuation and compare the means before and after screening. See the <a href="https://www.itu.int/rec/T-REC-P.808-202106-I/en">five-category scale in P.808 Annex A</a>.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table 28 (Rater / Trapping Score)" aria-description="Scrollable horizontally"><table>
 <thead>
 <tr>
 <th scope="col">Rater</th>
@@ -2756,11 +2775,17 @@ $$</p>
 </table></div>
 <p><strong>Solution</strong>: Three-step evaluation via §10.5 Eq. (10-25) and <a href="https://github.com/nanless/microphone-array-tutorial/blob/main/codes/chapters/ch10/core/pdm_and_eval.py"><code>pdm_and_eval.py</code></a>:</p>
 <ol>
-<li><strong>ITU-T P.340 attenuation category</strong>: Apply Eq. (10-25) and take the worse direction. No double-talk TELR or specified acoustic measurement conditions are supplied, so the joint class remains unknown for every candidate:
-   - <strong>Candidate A ($48\ \mathrm{dB}$ ERLE)</strong>: send attenuation $20\log_{10}5\approx 13.98\ \mathrm{dB}>12\ \mathrm{dB}$ (<code>Type 3</code>), receive $0\ \mathrm{dB}$ (<code>Type 1</code>) $\implies$ <strong><code>Type 3</code> attenuation category</strong>, failing the attenuation limits of the first four tiers;
-   - <strong>Candidate B ($35\ \mathrm{dB}$ ERLE)</strong>: send $7.96\ \mathrm{dB}$ (<code>Type 2b</code>), receive $6.02\ \mathrm{dB}$ (<code>Type 2b</code>) $\implies$ <strong><code>Type 2b</code> attenuation category</strong>;
-   - <strong>Candidate C ($32\ \mathrm{dB}$ ERLE)</strong>: send $1.94\ \mathrm{dB}\le 3\ \mathrm{dB}$ (<code>Type 1</code>), receive $0.92\ \mathrm{dB}\le 3\ \mathrm{dB}$ (<code>Type 1</code>) $\implies$ <strong><code>Type 1</code> attenuation category</strong>, with the joint class still requiring double-talk TELR and measurement evidence.</li>
-<li><strong>ITU-T P.808 quality screening and exact means</strong>: <code>w1</code>–<code>w4</code> pass completely ($16$ votes totaling $69$); <code>w5</code> clicks $3$ mechanically (<code>trap_and_gold</code>) and is discarded; <code>w6</code> passes the trap yet flips the gold ranking (<code>gold_mismatch</code>) and is discarded. Exact raw vs. screened MOS:</li>
+<li>
+<p><strong>Teaching estimates grouped by historical limits</strong>: Apply Eq. (10-25) and take the worse direction. The exercise provides neither short-time levels measured under historical §7.1 nor double-talk TELR, so evidence is insufficient for a joint classification:</p>
+<ul>
+<li><strong>Candidate A ($48\ \mathrm{dB}$ ERLE)</strong>: send attenuation $20\log_{10}5\approx 13.98\ \mathrm{dB}>12\ \mathrm{dB}$ (<code>Type 3</code>), receive $0\ \mathrm{dB}$ (<code>Type 1</code>) $\implies$ <strong><code>Type 3</code> attenuation category</strong>, failing the attenuation limits of the first four tiers;</li>
+<li><strong>Candidate B ($35\ \mathrm{dB}$ ERLE)</strong>: send $7.96\ \mathrm{dB}$ (<code>Type 2b</code>), receive $6.02\ \mathrm{dB}$ (<code>Type 2b</code>) $\implies$ <strong><code>Type 2b</code> attenuation category</strong>;</li>
+<li><strong>Candidate C ($32\ \mathrm{dB}$ ERLE)</strong>: send $1.94\ \mathrm{dB}\le 3\ \mathrm{dB}$ (<code>Type 1</code>), receive $0.92\ \mathrm{dB}\le 3\ \mathrm{dB}$ (<code>Type 1</code>) $\implies$ <strong><code>Type 1</code> attenuation category</strong>, with the joint class still requiring double-talk TELR and measurement evidence.</li>
+</ul>
+</li>
+<li>
+<p><strong>ITU-T P.808 quality screening and exact means</strong>: <code>w1</code>–<code>w4</code> pass completely ($16$ votes totaling $69$); <code>w5</code> clicks $3$ mechanically (<code>trap_and_gold</code>) and is discarded; <code>w6</code> passes the trap yet flips the gold ranking (<code>gold_mismatch</code>) and is discarded. Exact raw vs. screened MOS:</p>
+</li>
 </ol>
 <p>$$
 \mathrm{MOS}_{\mathrm{raw}}=\frac{87}{24}=\mathbf{3.625},\qquad
@@ -2784,5 +2809,213 @@ $$</p>
 </blockquote><div class="pn"><span><a href="09_source-tracking.html">← Previous Chapter</a></span><span><a href="11_selection-guide.html">Next Chapter →</a></span></div>
 <footer class="foot">Microphone Array Signal Processing Tutorial · English static edition built by scripts/build_site_en.py</footer>
 </main></div><a class="topbtn" href="#top" title="Back to top" aria-label="Back to top">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map([["e10-01","e10-01"],["e10-02","e10-02"],["e10-03","e10-03"],["e10-04","e10-04"],["e10-05","e10-05"],["e10-06","e10-06"],["e10-07","e10-07"],["e10-08","e10-08"],["e10-09","e10-09"],["e10-10","e10-10"],["e10-11","e10-11"],["e10-12","e10-12"],["e10-13","e10-13"],["e10-14","e10-14"],["e10-15","e10-15"],["e10-16","e10-16"],["e10-17","e10-17"],["e10-18","e10-18"],["e10-19","e10-19"],["e10-20","e10-20"],["e10-21","e10-21"],["e10-22","e10-22"],["e10-23","e10-23"],["e10-24","e10-24"],["e10-25","e10-25"],["e10-26","e10-26"],["e10-27","e10-27"],["e10-28","e10-28"],["eq-10-1","eq-10-1"],["eq-10-10","eq-10-10"],["eq-10-11","eq-10-11"],["eq-10-12","eq-10-12"],["eq-10-13","eq-10-13"],["eq-10-14","eq-10-14"],["eq-10-15","eq-10-15"],["eq-10-16","eq-10-16"],["eq-10-17","eq-10-17"],["eq-10-18","eq-10-18"],["eq-10-19","eq-10-19"],["eq-10-2","eq-10-2"],["eq-10-20","eq-10-20"],["eq-10-21","eq-10-21"],["eq-10-22","eq-10-22"],["eq-10-23","eq-10-23"],["eq-10-24","eq-10-24"],["eq-10-25","eq-10-25"],["eq-10-26","eq-10-26"],["eq-10-27","eq-10-27"],["eq-10-28","eq-10-28"],["eq-10-29","eq-10-29"],["eq-10-3","eq-10-3"],["eq-10-30","eq-10-30"],["eq-10-4","eq-10-4"],["eq-10-5","eq-10-5"],["eq-10-6","eq-10-6"],["eq-10-7","eq-10-7"],["eq-10-8","eq-10-8"],["eq-10-9","eq-10-9"],["sec-10-1","sec-10-1"],["sec-10-1-1","sec-10-1-1"],["sec-10-1-2","sec-10-1-2"],["sec-10-2","sec-10-2"],["sec-10-2-1","sec-10-2-1"],["sec-10-2-2","sec-10-2-2"],["sec-10-3","sec-10-3"],["sec-10-3-1","sec-10-3-1"],["sec-10-3-2","sec-10-3-2"],["sec-10-3-3","sec-10-3-3"],["sec-10-3-4","sec-10-3-4"],["sec-10-4","sec-10-4"],["sec-10-4-1","sec-10-4-1"],["sec-10-4-2","sec-10-4-2"],["sec-10-4-3","sec-10-4-3"],["sec-10-5","sec-10-5"],["sec-10-6","sec-10-6"],["sec-10-6-1","sec-10-6-1"],["sec-10-7","sec-10-7"],["sec-10-8","sec-10-8"],["sec-10-9","sec-10-9"],["sec-u-0583bfccae","sec-u-d7cc1365b6"],["sec-u-0f443812bd","sec-u-21bc13c284"],["sec-u-1a4dfc1078","sec-u-18a55a5eb4"],["sec-u-1d1f54a6b7","sec-u-3ed19b89b7"],["sec-u-21949d0f34","sec-u-15cd838865"],["sec-u-29e81b997e","sec-u-864ef35c3f"],["sec-u-3369c67d79","sec-u-f953504ac5"],["sec-u-33925a8591","sec-u-a311efd6b6"],["sec-u-3cc6c6d8d3","sec-u-8870e0c29d"],["sec-u-40ccfb38cd","sec-u-aa980b9ed6"],["sec-u-414d653ad1","sec-u-0aa9413636"],["sec-u-48b184241c","sec-u-5e68239a0a"],["sec-u-4913117fd9","sec-u-a134fb8cdf"],["sec-u-4d54a1eb98","sec-u-79382a9042"],["sec-u-51bbc26f11","sec-u-71daf71541"],["sec-u-55fbd6ed19","sec-u-4100104223"],["sec-u-5749b832ca","sec-u-c3f5e1e832"],["sec-u-5e348edc14","sec-u-94fb7cba47"],["sec-u-691a1cc243","sec-u-f9e36547b8"],["sec-u-7364b21d2d","sec-u-7f2acead54"],["sec-u-8d00c23fe4","sec-u-59281e1913"],["sec-u-a45b9e2677","sec-u-ac2d6fad98"],["sec-u-a4eddd671e","sec-u-3a2ce1aea0"],["sec-u-b3d4e91d8b","sec-u-03c8a938bf"],["sec-u-bbfd4de698","sec-u-7a1c8bc661"],["sec-u-be03f7b3a9","sec-u-bf3d9462e9"],["sec-u-be2f70c962","sec-u-5a84f59f93"],["sec-u-bfa21f5d8c","sec-u-b2bedf4b83"],["sec-u-c2117cb5a5","sec-u-053fe8fb13"],["sec-u-c3221a11a9","sec-u-85c6382532"],["sec-u-c458753c82","sec-u-b86d4c64c5"],["sec-u-cb4b230d62","sec-u-7774115f61"],["sec-u-ce7096e079","sec-u-240a0e3321"],["sec-u-ce7772f872","sec-u-20759246d6"],["sec-u-e2877ee727","sec-u-ba29cd1190"],["sec-u-e3824de8c6","sec-u-3a1873c082"],["sec-u-e9c153508a","sec-u-274faa96b4"],["sec-u-ec449e5a3f","sec-u-d17b64f43a"],["sec-u-f9a8d1d7ad","sec-u-9bc3b1d0c2"],["sec-u-f9f46bb756","sec-u-1113cd2f91"]]);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();</script>
 </body></html>

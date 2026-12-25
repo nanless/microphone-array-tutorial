@@ -12,6 +12,7 @@
 数学公式用 MathJax 渲染（离线时显示源码，页面顶部有提示）。
 """
 import os
+import posixpath
 import sys
 import re
 import tempfile
@@ -44,9 +45,12 @@ from codes.chapters.ch00.io_contracts import (
     validate_parent_chain, validate_asset_directory, strict_json_loads,
 )
 SRC = ROOT / "chapters"
+SRC_EN = ROOT / "chapters_en"
 OUT = ROOT / "site"
+PUBLISHED_PAGES_BASE = "https://nanless.github.io/microphone-array-tutorial/"
 CODE_CHAPTERS = ROOT / "codes" / "chapters"
 RESEARCH_ROOT = CODE_CHAPTERS / "ch00" / "research"
+RESEARCH_EN_ROOT = CODE_CHAPTERS / "ch00" / "research_en"
 INLINE_LAYOUT_PATH = ROOT / "scripts" / "inline_layout.js"
 REAL_AUDIO_ROOT = CODE_CHAPTERS / "ch02" / "real_audio"
 ROOM_AUDIO_ROOT = CODE_CHAPTERS / "appendix_b" / "room_audio"
@@ -394,19 +398,16 @@ CSS = """
 .topbar{position:sticky;top:0;z-index:10;background:#1E2227;color:#F3F0E8;padding:10px 20px;font-size:15px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar a{color:#9AC0E6;text-decoration:none}.topbar a:hover{text-decoration:underline}
 .topbar .lang-switch{color:#FAF8F3;background:#2C333B;border:1px solid #4A525D;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}.topbar .lang-switch:hover{background:#1F5A92;border-color:#689CD0;text-decoration:none}
-h1,h2,h3,h4{scroll-margin-top:60px}
-@media screen{.main a[id]:not([href]){scroll-margin-top:60px}}
-@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:80px}}
+h1,h2,h3,h4,.equation-anchor,#main-content{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}
+@media screen{.main a:is([id],[name]):not([href]){scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id^="e"],.main .exercise-alias{scroll-margin-top:max(80px,var(--site-anchor-clearance,0px))}}
 @media screen{.main .exercise-alias{top:0}}
-@media screen{.main a[id="e05-20"]{scroll-margin-top:60px}}
-@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:140px}}
-@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:140px}}
-@media screen{.main a[id^="e06-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e07-"],.main a[id^="e08-"]{scroll-margin-top:60px}}
-@media screen{.main a[id^="e11-"]{scroll-margin-top:60px}}
-@media screen{.main .separation-topic-anchor{scroll-margin-top:60px}}
-@media screen{.main .source-reproduction-anchor{scroll-margin-top:60px}}
+@media screen{.main a[id="e05-20"],.main a[id^="e06-"],.main a[id^="e07-"],.main a[id^="e08-"],.main a[id^="e11-"],.main .separation-topic-anchor,.main .source-reproduction-anchor{scroll-margin-top:max(60px,var(--site-anchor-clearance,0px))}}
+@media screen{.main a[id="e17-11"],.main a[id="e17-12"],.main a[id="e17-13"],.main a[id="e17-14"],.main a[id="e17-15"]{scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
+@media screen{.main .exercise-alias[id="e13-11"],.main .exercise-alias[id="e13-12"],.main .exercise-alias[id="e13-13"],.main .exercise-alias[id="e13-14"],.main .exercise-alias[id="e13-15"],.main .exercise-alias[id="e15-11"]:has(~ a[id="e17-11"]),.main .exercise-alias[id="e15-12"]:has(~ a[id="e17-12"]),.main .exercise-alias[id="e15-13"]:has(~ a[id="e17-13"]),.main .exercise-alias[id="e15-14"]:has(~ a[id="e17-14"]),.main .exercise-alias[id="e15-15"]:has(~ a[id="e17-15"]){scroll-margin-top:max(140px,var(--site-anchor-clearance,0px))}}
 a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset:3px}
+.topbar a:focus-visible{outline-color:#F3F0E8}
+#main-content:focus{outline:none}
 .skip-link{position:absolute;left:10px;top:-60px;z-index:30;background:#fff;color:#1C1E21;padding:8px 12px;border:2px solid #B84A2E}
 .skip-link:focus{top:8px}
 .wrap{display:flex;max-width:1280px;margin:0 auto;border-left:1px solid #E3DED3;border-right:1px solid #E3DED3}
@@ -419,6 +420,9 @@ a:focus-visible,summary:focus-visible{outline:2.5px solid #B84A2E;outline-offset
 .main p{margin:0 0 1.2em}.main ul,.main ol{margin:.55em 0 1.2em;padding-left:1.55em}.main li{margin:.42em 0}.main li>p{margin:.5em 0}
 .main p>strong:first-child,.main li>strong:first-child{color:#14171A}
 .main img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #DFDAD0;border-radius:5px;padding:4px;min-height:40px;background:#fff}
+.figure-original{display:block}
+.figure-original img{margin-bottom:6px}
+.figure-original-label{display:block;text-align:center;margin-bottom:18px;font-size:.9em;text-decoration:underline}
 .audio-sample{display:block;width:min(100%,460px);margin:8px 0 18px}.audio-sample:focus-visible{outline:2.5px solid #B84A2E}
 /* 表格列宽不能压掉原生播放按钮；手机上的表格可横向滚动。 */
 td .audio-sample{width:280px;min-width:280px}
@@ -461,7 +465,7 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 .toc-mobile ul{padding-left:18px;margin:8px 0 2px}.toc-mobile a{color:#1F5A92;text-decoration:none}
 .topbtn{display:block;margin:20px auto;background:#24282E;color:#FAF8F3;border-radius:50%;width:42px;height:42px;text-align:center;line-height:42px;text-decoration:none;font-size:18px}
 .offline-note{display:none;background:#F7EFE4;border:1px solid #D9B78E;color:#6E4219;padding:8px 14px;font-size:13.5px}
-.anchor-alias{display:block;position:relative;top:-60px;visibility:hidden}
+.anchor-alias{display:block;position:relative;top:calc(-1 * max(60px,var(--site-anchor-clearance,0px)));visibility:hidden}
 .tutorial-math-tail{display:inline-block;white-space:nowrap;overflow-wrap:normal;vertical-align:baseline;overflow:visible}
 .tutorial-math-tail mjx-assistive-mml{max-width:1px!important;min-width:0!important;white-space:normal}
 .tutorial-exercise-id{white-space:nowrap;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em;background:#F3EFE6;color:#B84A2E;border:1px solid #DDD5C7;padding:0 5px;border-radius:3px;font-weight:700}
@@ -475,6 +479,217 @@ pre,.table-scroll,mjx-container[jax="CHTML"]{overflow-wrap:normal}
 @media print{.topbar,.side,.pn,.topbtn,.toc-mobile{display:none}.main{padding:0}.table-scroll{overflow:visible}table{display:table}a{color:#000;text-decoration:none}pre{white-space:pre-wrap;background:#fff;color:#000;border:1px solid #ccc}}
 """
 
+SITE_NAVIGATION_SCRIPT = r"""(() => {
+  if (!navigator.onLine) document.getElementById('offnote').style.display = 'block';
+  const peerFragments = new Map(/* page fragments */ []);
+  const namedMarker = 'a[name]:not([href])';
+  function fragmentTarget() {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // A literal percent sign is also valid in an element ID.
+    }
+    return document.getElementById(fragment) ||
+      Array.from(document.getElementsByName(fragment)).find(element => element.matches(namedMarker));
+  }
+  function canonicalTarget(target) {
+    const legacyName = target && !target.id && target.matches(namedMarker);
+    if (legacyName) {
+      // Markdown wraps a standalone name marker in an empty paragraph.
+      const parent = target.parentElement;
+      const standalone = parent?.matches('p') && parent.childElementCount === 1 && !parent.textContent.trim();
+      target = (standalone ? parent : target).nextElementSibling;
+    }
+    // Every generated alias sits immediately before its heading or exercise anchor.
+    while (target?.classList.contains('anchor-alias')) target = target.nextElementSibling;
+    if (legacyName && !target?.matches('h1[id],h2[id],h3[id],h4[id]')) return null;
+    return target;
+  }
+  const topbar = document.querySelector('.topbar');
+  const mobileToc = document.querySelector('details.toc-mobile');
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a[href]')) {
+      if (!link.hasAttribute('tabindex')) link.tabIndex = 0;
+    }
+    mobileToc.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !mobileToc.open) return;
+      mobileToc.open = false;
+      mobileToc.querySelector('summary').focus();
+    });
+    mobileToc.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.target.closest?.('a[href*="#"]')) mobileToc.open = false;
+    });
+  }
+  if (topbar) {
+    const updateClearance = () => {
+      const clearance = Math.ceil(topbar.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--site-anchor-clearance', clearance + 'px');
+    };
+    let pageWidth = document.documentElement.clientWidth;
+    let atFragment = false;
+    function trackReadingPosition() {
+      if (pageWidth !== document.documentElement.clientWidth) return;
+      const anchor = fragmentTarget();
+      atFragment = false;
+      if (!anchor) return;
+      const top = anchor.getBoundingClientRect().top;
+      const scrollMargin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0;
+      atFragment = Math.abs(top - scrollMargin) <= 20;
+    }
+    updateClearance();
+    new ResizeObserver(updateClearance).observe(topbar);
+    window.addEventListener('load', trackReadingPosition);
+    window.addEventListener('hashchange', trackReadingPosition);
+    window.addEventListener('scroll', trackReadingPosition, {passive: true});
+    window.addEventListener('resize', () => {
+      const nextWidth = document.documentElement.clientWidth;
+      if (pageWidth === nextWidth) return;
+      pageWidth = nextWidth;
+      updateClearance();
+      if (atFragment) fragmentTarget()?.scrollIntoView({block: 'start'});
+      trackReadingPosition();
+    });
+    const localFile = location.protocol === 'file:';
+    if (localFile || /^https?:$/.test(location.protocol)) {
+      function readingFragment() {
+        const marker = fragmentTarget();
+        const reference = canonicalTarget(marker);
+        const heading = reference?.matches('h1[id],h2[id],h3[id],h4[id]');
+        const figureOrExercise = reference?.matches('a[id]:not([href])') && /^(?:fig-\d+|e\d{2}-\d{2})$/.test(reference.id);
+        return heading || figureOrExercise ? {marker, reference} : null;
+      }
+      let activeEntryKey;
+      let legacyEntryId;
+      function writeLegacyState(fields) {
+        try {
+          history.replaceState({...history.state, ...fields}, '');
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
+      function trackHeadingEntry() {
+        const entry = window.navigation?.currentEntry;
+        activeEntryKey = entry?.url === location.href ? entry?.key : '';
+        legacyEntryId = undefined;
+        if (activeEntryKey || !readingFragment()) return;
+        // Establish ownership before pagehide, when the browser may already expose its destination.
+        legacyEntryId = history.state?.siteReadingEntry;
+        if (!legacyEntryId) {
+          legacyEntryId = Math.random().toString(36).slice(2);
+          writeLegacyState({siteReadingEntry: legacyEntryId});
+        }
+      }
+      trackHeadingEntry();
+      window.addEventListener('hashchange', trackHeadingEntry);
+      function headingStorageKey() {
+        return activeEntryKey ? 'tutorial-heading:' + activeEntryKey : '';
+      }
+      function unpackPosition(saved) {
+        if (typeof saved === 'string') return {hash: saved};
+        return Number.isFinite(saved?.top) && Number.isFinite(saved?.width) ? saved : null;
+      }
+      function rememberedHeading() {
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (!saved) return null;
+            return unpackPosition(saved.startsWith('#') ? saved : JSON.parse(saved));
+          } catch (error) {
+            if (error.name === 'SyntaxError') return null;
+            if (error.name !== 'SecurityError') throw error;
+          }
+        }
+        return unpackPosition(history.state?.siteHeadingAnchor);
+      }
+      // Recreated pages may restore scroll before the formulas finish changing the layout.
+      window.addEventListener('pagehide', () => {
+        const target = readingFragment();
+        if (!target) return;
+        const gap = parseFloat(getComputedStyle(target.marker).scrollMarginTop) || 0;
+        const onAnchor = Math.abs(target.marker.getBoundingClientRect().top - gap) <= 2;
+        const position = onAnchor ? location.hash : {
+          hash: location.hash,
+          top: target.reference.getBoundingClientRect().top,
+          width: document.documentElement.clientWidth,
+        };
+        // WebKit can lose history.state and expose the destination entry before pagehide.
+        const key = headingStorageKey();
+        if (key) {
+          try {
+            const text = onAnchor ? position : JSON.stringify(position);
+            sessionStorage.setItem(key, text);
+            return;
+          } catch (error) {
+            if (error.name !== 'SecurityError' && error.name !== 'QuotaExceededError') throw error;
+          }
+          if (window.navigation?.currentEntry?.key !== activeEntryKey) return;
+        } else if (!legacyEntryId || history.state?.siteReadingEntry !== legacyEntryId) {
+          return;
+        }
+        if (history.state?.siteHeadingAnchor !== position) writeLegacyState({siteHeadingAnchor: position});
+      });
+      window.addEventListener('pageshow', event => {
+        trackHeadingEntry();
+        const hash = location.hash;
+        const restore = event.persisted ? localFile : performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        if (!hash || !restore) return;
+        const position = rememberedHeading();
+        const entryKey = activeEntryKey;
+        const legacyEntry = legacyEntryId;
+        if (position?.hash !== hash) return;
+
+        const pending = new AbortController();
+        const options = {passive: true, signal: pending.signal};
+        const cancel = () => pending.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchmove', 'hashchange', 'pagehide']) {
+          window.addEventListener(type, cancel, options);
+        }
+        window.addEventListener('keydown', event => {
+          if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+        }, options);
+        function restoreReadingPosition() {
+          if (pending.signal.aborted) return;
+          cancel();
+          if (location.hash !== hash || (entryKey && window.navigation?.currentEntry?.key !== entryKey)) return;
+          if (legacyEntry && history.state?.siteReadingEntry !== legacyEntry) return;
+          const target = readingFragment();
+          if (!target) return;
+          const top = target.reference.getBoundingClientRect().top;
+          if (position.width !== undefined) {
+            const drift = top - position.top;
+            if (document.documentElement.clientWidth === position.width && Math.abs(drift) > 2) {
+              window.scrollBy(0, drift);
+            }
+          } else if (top < topbar.getBoundingClientRect().bottom) {
+            target.marker.scrollIntoView({block: 'start', inline: 'nearest'});
+          }
+        }
+        const afterLayout = () => requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+        Promise.resolve(window.MathJax?.startup?.promise).then(afterLayout, afterLayout);
+      });
+    }
+  }
+  for (const link of document.querySelectorAll('a[data-lang-peer]')) {
+    const isCourseLink = link.classList.contains('course-lang');
+    const peer = link.dataset.langPeer;
+    link.href = peer;
+    if (!isCourseLink && !link.classList.contains('lang-switch')) continue;
+    const keepSharedPosition = () => {
+      const target = canonicalTarget(fragmentTarget());
+      const sharedAnchor = target?.id === 'main-content' || (isCourseLink && target?.closest('.course'));
+      const translated = peerFragments.get(target?.id) || (sharedAnchor ? target.id : '');
+      link.href = peer + (translated ? '#' + encodeURIComponent(translated) : '');
+    };
+    keepSharedPosition();
+    window.addEventListener('hashchange', keepSharedPosition);
+  }
+})();"""
+
+
 PAGE = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · 麦克风阵列信号处理教程</title>
@@ -485,15 +700,15 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
  onerror="document.getElementById('offnote').style.display='block';document.getElementById('offnote').textContent='公式渲染脚本加载失败：当前显示的是公式源码。';"></script>
-</head><body id="top"><a class="skip-link" href="#main-content">跳到正文</a>
-<header class="topbar"><span><a href="{home_href}">🏠 首页</a> &nbsp;/&nbsp; {crumb}</span><a class="lang-switch" href="{en_url}" data-lang-peer="{en_peer}" lang="en" hreflang="en">English</a></header>
+</head><body id="top"><a class="skip-link" tabindex="0" href="#main-content">跳到正文</a>
+<header class="topbar"><span><a href="{home_href}">🏠 首页</a> &nbsp;/&nbsp; {crumb}</span><a class="lang-switch" tabindex="0" href="{en_url}" data-lang-peer="{en_peer}" lang="en" hreflang="en">English</a></header>
 <div class="wrap"><nav class="side" aria-label="全书目录">{sidebar}</nav>
 <main class="main" id="main-content" tabindex="-1"><div class="offline-note" id="offnote">当前离线：公式显示为源码，正文讲解不受影响。</div>
 <details class="toc-mobile"><summary>本页目录</summary><nav aria-label="本页目录">{toc}</nav></details>
 {body}{pn}
 <footer class="foot">麦克风阵列信号处理教程 · 静态站由 scripts/build_site.py 生成</footer>
 </main></div><a class="topbtn" href="#top" title="回顶部" aria-label="回到页面顶部">↑</a>
-<script>if(!navigator.onLine)document.getElementById('offnote').style.display='block';for(const a of document.querySelectorAll('a[data-lang-peer]'))if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')a.href=a.dataset.langPeer;</script>
+<script>{site_navigation_script}</script>
 </body></html>
 """
 
@@ -1304,6 +1519,8 @@ def source_digest():
     path_order = lambda path: path.parts
     paths = sorted(SRC.glob("*.md"), key=path_order)
     paths += [RESEARCH_ROOT / name for name, _ in RESEARCH]
+    paths += [SRC_EN / HOME_FNAME] + [SRC_EN / name for name, _ in CHAPTERS]
+    paths += [RESEARCH_EN_ROOT / name for name, _ in RESEARCH]
     paths += [main_audio_manifest_path(CODE_CHAPTERS)]
     paths += sorted(main_audio_sources(), key=path_order)
     for asset_root in (REAL_AUDIO_ROOT, ROOM_AUDIO_ROOT, MOVING_AUDIO_ROOT,
@@ -1381,6 +1598,74 @@ def heading_records(heads):
     return records
 
 
+def canonical_fragment_ids(html):
+    """Collect element IDs while excluding generated compatibility aliases."""
+    class FragmentParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            classes = (attrs.get("class") or "").split()
+            if attrs.get("id") and not {"anchor-alias", "exercise-alias"}.intersection(classes):
+                self.ids.add(attrs["id"])
+
+    parser = FragmentParser()
+    parser.feed(html)
+    parser.close()
+    return parser.ids
+
+
+def paired_navigation_script(body, heads, peer_source, *, equations=False, overview=False):
+    """Package the fragment map at build time so it also works from file URLs."""
+    peer_md = peer_source.read_text(encoding="utf-8")
+    peer_html = render_markdown(peer_md)
+    if equations:
+        peer_html = anchor_numbered_equations(peer_html)
+    current_ids = canonical_fragment_ids(body)
+    peer_ids = canonical_fragment_ids(peer_html)
+    current_headings = heading_records(heads)
+    peer_headings = heading_records(parse_headings(peer_md))
+    numbered = re.compile(r"sec-\d+(?:-\d+)+")
+    peer_ids.update(
+        fragment for _, _, fragment, _ in peer_headings if numbered.fullmatch(fragment)
+    )
+    fragments = {fragment: fragment for fragment in current_ids & peer_ids}
+
+    # Overview headings use section numbers, chapter numbers, and route letters as
+    # stable keys even when their visible titles are translated.
+    def overview_key(level, title):
+        if level == 1:
+            return "title"
+        marker = re.match(
+            r"(?P<section>\d+)\.\s|(?:路径|Route)\s*(?P<route>[A-Z])\s*[:：]"
+            r"|(?P<chapter>\d{2}[a-z]?)\s+·\s", title
+        )
+        if marker:
+            return (marker.lastgroup, marker[marker.lastgroup])
+        if title.startswith(("配套音频", "Companion Audio")):
+            return "audio"
+        if title.startswith(("附录", "Appendix")):
+            return "appendix"
+        return None
+
+    def outline(records):
+        if overview:
+            keys = [(level, overview_key(level, title)) for level, title, _, _ in records]
+            return keys if all(key is not None for _, key in keys) and len(set(keys)) == len(keys) else None
+        return [(level, fragment if numbered.fullmatch(fragment) else None)
+                for level, _, fragment, _ in records]
+
+    current_outline = outline(current_headings)
+    if current_outline is not None and current_outline == outline(peer_headings):
+        for (_, _, current, _), (_, _, peer, _) in zip(current_headings, peer_headings):
+            if current.startswith("sec-u-") and peer.startswith("sec-u-") and current in current_ids:
+                fragments[current] = peer
+    serialized = json.dumps(sorted(fragments.items()), separators=(",", ":")).replace("<", r"\u003c")
+    return SITE_NAVIGATION_SCRIPT.replace("/* page fragments */ []", serialized, 1)
+
+
 def source_outputs():
     """显式发布清单：未发布的源码不能仅按后缀猜成 HTML。"""
     return {
@@ -1451,6 +1736,62 @@ def rewrite_room_image_src(html, source_path, current):
         value = urlunsplit(("", "", relative, parsed.query, parsed.fragment))
         return match.group(1) + match.group(2) + escape(value, quote=True) + match.group(2)
     return re.sub(r'(<img\b[^>]*?\s+src\s*=\s*)(["\x27])(.*?)\2', replace, html, flags=re.S)
+
+
+def link_numbered_figures(html, label):
+    """Give unlinked local numbered PNGs a native link to their original image."""
+    def figure_path(url):
+        parsed = urlsplit(url)
+        if parsed.scheme or parsed.netloc:
+            return None
+        path = posixpath.normpath(unquote(parsed.path))
+        if re.fullmatch(r"(?:\.\./)*figures(?:_en)?/fig[0-9]+(?:_[^/]+)?\.png", path):
+            return path
+        return None
+
+    class FigureParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.in_anchor = False
+            self.linked_figures = set()
+            self.images = []
+            self.line_offsets = [0] + [newline.end() for newline in re.finditer(r"\n", html)]
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == "a":
+                self.in_anchor = True
+                destination = figure_path(attrs.get("href") or "")
+                if destination:
+                    self.linked_figures.add(destination)
+            if tag == "img" and not self.in_anchor:
+                src = attrs.get("src") or ""
+                path = figure_path(src)
+                if path:
+                    line, column = self.getpos()
+                    start = self.line_offsets[line - 1] + column
+                    self.images.append((start, self.get_starttag_text(), src, path))
+
+        def handle_endtag(self, tag):
+            if tag == "a":
+                self.in_anchor = False
+
+    parser = FigureParser()
+    parser.feed(html)
+    parser.close()
+    parts = []
+    cursor = 0
+    label = escape(label)
+    for start, image, src, path in parser.images:
+        if path in parser.linked_figures:
+            continue
+        href = escape(src, quote=True)
+        parts.extend((html[cursor:start],
+                      f'<a class="figure-original" tabindex="0" href="{href}">{image}'
+                      f'<span class="figure-original-label">{label}</span></a>'))
+        cursor = start + len(image)
+    parts.append(html[cursor:])
+    return "".join(parts)
 
 
 def rewrite_site_links(html, source_path):
@@ -1588,17 +1929,71 @@ def rewrite_site_links(html, source_path):
     return re.sub(r'<a href="([^"]+)">(.*?)</a>', player, html, flags=re.S)
 
 
+def anchor_numbered_equations(html: str) -> str:
+    """Give each numbered display equation a stable fragment on chapter pages."""
+    def anchor(match):
+        formula = match[1]
+        number = re.search(r"\\tag\{(\d+-\d+)\}", formula)
+        if number is None:
+            return match[0]
+        return f'<p id="eq-{number[1]}" class="equation-anchor">{formula}</p>'
+
+    return re.sub(r"<p>(\s*\$\$[^<]*?\$\$\s*)</p>", anchor, html)
+
+
+def wrap_scrollable_tables(html, *, english=False):
+    """Name each keyboard-scrollable table region without changing the native table."""
+    table_name = "Table" if english else "表格"
+    description = "Scrollable horizontally" if english else "可横向滚动"
+    ordinal = 0
+    heading = ""
+
+    def plain_label(markup):
+        text = unescape(re.sub(r"<[^>]+>", "", markup))
+        # Region labels are plain text, so MathJax cannot typeset them.
+        text = re.sub(r"(?<!\\)\$[^$]+(?<!\\)\$", "", text)
+        return " ".join(text.split())
+
+    def wrap(match):
+        nonlocal ordinal, heading
+        if match["heading"] is not None:
+            heading = plain_label(match["heading"])
+            return match[0]
+
+        ordinal += 1
+        table = match[0]
+        caption = re.search(r"<caption\b[^>]*>(.*?)</caption>", table, flags=re.S)
+        context = plain_label(caption[1]) if caption else ""
+        if not context:
+            row = re.search(r"<tr\b[^>]*>(.*?)</tr>", table, flags=re.S)
+            headers = re.findall(r"<th\b[^>]*>(.*?)</th>", row[1], flags=re.S) if row else []
+            labels = list(filter(None, map(plain_label, headers)))
+            context = " / ".join(labels[:2]) or heading
+
+        name = f"{table_name} {ordinal}"
+        if context:
+            name = f"{name} ({context})" if english else f"{name}（{context}）"
+        return (f'<div class="table-scroll" tabindex="0" role="region" '
+                f'aria-label="{escape(name, quote=True)}" aria-description="{description}">'
+                f'{table}</div>')
+
+    return re.sub(r"<h(?P<level>[1-6])\b[^>]*>(?P<heading>.*?)</h(?P=level)>"
+                  r"|<table\b[^>]*>.*?</table>", wrap, html, flags=re.S)
+
+
 def render(md_text, source_path=None):
     """返回 (html, 标题数)；主标识稳定，并保留旧 sec-N 别名。"""
     import markdown
     source_path = Path(source_path) if source_path is not None else SRC / HOME_FNAME
     try:
-        from scripts.heading_aliases import historical_aliases, has_historical_sequential_aliases
+        from scripts.heading_aliases import has_historical_sequential_aliases, site_heading_aliases
     except ModuleNotFoundError:
-        from heading_aliases import historical_aliases, has_historical_sequential_aliases
+        from heading_aliases import has_historical_sequential_aliases, site_heading_aliases
     is_research = source_path.resolve().parent == RESEARCH_ROOT.resolve()
     records = heading_records(parse_headings(md_text))
     html = render_markdown(md_text)
+    if not is_research:
+        html = anchor_numbered_equations(html)
     validate_url_schemes(html)
     counter = [0]
     research_slugs = Counter()
@@ -1611,7 +2006,7 @@ def render(md_text, source_path=None):
                  f'<span id="{legacy}" class="anchor-alias" aria-hidden="true"></span>')
         alias += "".join(
             f'<span id="{old}" class="anchor-alias" aria-hidden="true"></span>'
-            for old in historical_aliases(source_path.name, primary)
+            for old in site_heading_aliases(source_path.name, primary)
             if old != primary
         )
         if is_research:
@@ -1782,13 +2177,7 @@ def render(md_text, source_path=None):
             inner = re.sub(r'<tr\b[^>]*>.*?</tr>', budget_row, inner, flags=re.S)
             return f'<table{attrs}>{inner}</table>'
         html = re.sub(r'<table([^>]*)>(.*?)</table>', budget_table, html, flags=re.S)
-    html = re.sub(
-        r"<table([^>]*)>(.*?)</table>",
-        (r'<div class="table-scroll" tabindex="0" role="region" '
-         r'aria-label="数据表，可横向滚动"><table\1>\2</table></div>'),
-        html,
-        flags=re.S,
-    )
+    html = wrap_scrollable_tables(html)
     html = rewrite_site_links(html, source_path)
 
     # 导航链文 guilty .md 后缀 → 篇名（F21）
@@ -1819,7 +2208,7 @@ def render(md_text, source_path=None):
 
     html = map_table_cell_text(html, lambda text: re.sub(
         r'(^|[\s>(])((?:0\d|1\d)[a-z]?_[^<\s)"]+\.md)', bare_link, text))
-    return html, counter[0]
+    return link_numbered_figures(html, "查看原尺寸图"), counter[0]
 
 
 def promote_content_headings(html, heads):
@@ -1991,7 +2380,7 @@ def with_course_landing(page):
     return (page.replace('</head>', '<style>' + css + '</style></head>', 1)
             .replace('<body id="top">', '<body id="top" class="course-page">', 1)
             .replace('href="#main-content">跳到正文', 'href="#course-title">跳到课程正文', 1)
-            .replace('<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 导读与导航</span><a class="lang-switch" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a></header>\n', '', 1)
+            .replace('<header class="topbar"><span><a href="index.html">🏠 首页</a> &nbsp;/&nbsp; 导读与导航</span><a class="lang-switch" tabindex="0" href="https://nanless.github.io/microphone-array-tutorial/site_en/index.html" data-lang-peer="../site_en/index.html" lang="en" hreflang="en">English</a></header>\n', '', 1)
             .replace('<div class="wrap">', template_main + '<div class="wrap">', 1)
             .replace('<main class="main" id="main-content" tabindex="-1">', '<div class="main" id="main-content" tabindex="-1">', 1)
             .replace('</main></div><a class="topbtn"', '</div></div></main><a class="topbtn"', 1)
@@ -2012,7 +2401,7 @@ def main():
         assert home_n == len(home_heads), f"首页锚点 {home_n} vs 标题 {len(home_heads)}"
         toc, _ = sub_list("index.html", home_heads)
         home_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", home_html, count=1, flags=re.S)
-        pages_en_base = "https://nanless.github.io/microphone-array-tutorial/site_en/"
+        pages_en_base = PUBLISHED_PAGES_BASE + "site_en/"
         home_page = PAGE.format(
             title="从入门到工业实践", css=CSS, crumb="导读与导航",
             home_href="index.html",
@@ -2020,6 +2409,7 @@ def main():
             en_peer="../site_en/index.html",
             source_digest=build_digest,
             inline_layout_script=inline_layout_script,
+            site_navigation_script=paired_navigation_script(home_html, home_heads, SRC_EN / HOME_FNAME, overview=True),
             sidebar=sidebar_with_anchors(None, home_heads), toc=toc,
             body=home_html, pn="")
         (temp_out / "index.html").write_text(with_course_landing(home_page), encoding="utf-8")
@@ -2029,6 +2419,7 @@ def main():
             html_name = fname.replace(".md", ".html")
             body, n = render(md, SRC / fname)
             assert n == len(heads), f"{fname}: 锚点 {n} vs 标题 {len(heads)}"
+            navigation = paired_navigation_script(body, heads, SRC_EN / fname, equations=True)
             body, heads = promote_content_headings(body, heads)
             toc, _ = sub_list(html_name, heads, include_level1=True)
             prev = (f'<a href="{names[i-1].replace(".md", ".html")}">← 上一篇</a>'
@@ -2043,14 +2434,16 @@ def main():
                 en_peer="../site_en/" + html_name,
                 source_digest=build_digest,
                 inline_layout_script=inline_layout_script,
+                site_navigation_script=navigation,
                 sidebar=sidebar_with_anchors(fname, heads), toc=toc,
                 body=body, pn=pn), encoding="utf-8")
         # Old routes render the current topic with its current navigation. The
         # complete page and topic-local aliases work without JavaScript.
         for old, current in LEGACY_HTML_ROUTES.items():
             legacy = (temp_out / current).read_text(encoding="utf-8")
+            canonical_url = PUBLISHED_PAGES_BASE + "site/" + current
             legacy = legacy.replace("<head>",
-                '<head>\n<link rel="canonical" href="'+current+'">', 1)
+                f'<head>\n<link rel="canonical" href="{canonical_url}">', 1)
             (temp_out / old).write_text(legacy, encoding="utf-8")
         (temp_out / "research").mkdir()
         for fname, label in RESEARCH:
@@ -2066,6 +2459,7 @@ def main():
                 en_peer="../../site_en/research/" + html_name,
                 source_digest=build_digest, sidebar=research_sidebar(fname, heads),
                 inline_layout_script=inline_layout_script,
+                site_navigation_script=paired_navigation_script(body, heads, RESEARCH_EN_ROOT / fname),
                 toc=sub_list(html_name, heads)[0], body=body, pn=""), encoding="utf-8")
         built = {path.relative_to(temp_out).as_posix() for path in temp_out.rglob("*.html")}
         if built != expected:
@@ -2215,6 +2609,8 @@ def main():
         (OUT / 'phase_audio').mkdir(exist_ok=True)
         stale += [path for path in (OUT / "phase_audio").iterdir()
                   if path.is_file() and path.name not in phase_names]
+        if source_digest() != build_digest:
+            raise SystemExit("中文站点构建期间发布输入发生变化。现有站点已保留，请重新构建。")
         publish_files([(temp_out / name, OUT / name) for name in sorted(expected)] +
                       [(temp_out / "audio" / name, OUT / "audio" / name) for name in audio_names] +
                       [(temp_out / "real_audio" / name, OUT / "real_audio" / name)

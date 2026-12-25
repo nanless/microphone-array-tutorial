@@ -306,9 +306,9 @@ def _report80(report):
         "dual_overlap_ratio_db":10*math.log10(.25),"dual_overlap_bypass":False})
 
 
-def _bubble(spacing, regularization=0.):
+def _bubble(spacing, wave_number, regularization=0.):
     """Independent symmetric three-sensor scalar solution, not the LCMV kernel."""
-    a=cmath.exp(-2j*math.pi*3430/343*(math.hypot(.4,spacing)-.4))
+    a=cmath.exp(-1j*wave_number*(math.hypot(.4,spacing)-.4))
     if regularization==0:
         side=1/(2*(a.conjugate()-1))
         return [side,-2*side,side]
@@ -324,25 +324,60 @@ def _report81(report):
     _close(report["radii_m"],radii)
     _close(report["spacings_m"],spacings)
     _close(report["fresnel_m_vs_spacing"],[80*d*d for d in spacings])
-    def gain(w,d,r):
-        a=cmath.exp(-2j*math.pi*10*(math.hypot(r,d)-r))
-        return abs((w[0].conjugate()+w[2].conjugate())*a+w[1].conjugate())**2
-    _close(report["radial_gain_db"],{
-        "dsb_d10cm":[10*math.log10(max(gain([1/3]*3,.1,r),1e-6)) for r in radii],
-        "bubble_d10cm":[10*math.log10(max(gain(_bubble(.1),.1,r),1e-6)) for r in radii],
-        "bubble_d2cm_reg5e4":[10*math.log10(max(gain(_bubble(.02,5e-4),.02,r),1e-6)) for r in radii]},
-        "radial_gain_db",atol=2e-9)
-    wng=[-10*math.log10(sum(abs(w)**2 for w in _bubble(d))) for d in spacings]
-    # The original Gram solve loses ~1e-9 dB at the smallest spacing.
-    _close(report["wng_db_vs_spacing"],wng,"WNG",rtol=3e-11,atol=2e-8)
+
+    def radial_gain_db(frequency, regularization, loaded_key):
+        wave_number = math.tau * frequency / 343
+
+        def scan(weights, spacing):
+            outer = weights[0].conjugate() + weights[2].conjugate()
+            center = weights[1].conjugate()
+            values = []
+            for radius in radii:
+                phase = -wave_number * (math.hypot(radius, spacing) - radius)
+                power = abs(outer * cmath.exp(1j * phase) + center) ** 2
+                values.append(10 * math.log10(max(power, 1e-6)))
+            return values
+
+        return {
+            "dsb_d10cm": scan([1 / 3] * 3, .10),
+            "bubble_d10cm": scan(_bubble(.10, wave_number), .10),
+            loaded_key: scan(_bubble(.02, wave_number, regularization), .02),
+        }
+
+    def wng_db(frequency):
+        wave_number = math.tau * frequency / 343
+        return [-10 * math.log10(sum(abs(w) ** 2 for w in _bubble(d, wave_number)))
+                for d in spacings]
+
+    _close(report["exercise_parameters"],
+           {"frequency_hz": 3430.0, "small_aperture_regularization": 5e-4},
+           "exercise parameters")
+    _close(report["radial_gain_db"], radial_gain_db(3430.0, 5e-4, "bubble_d2cm_reg5e4"),
+           "exercise radial gains", atol=2e-9)
+    # The producer's Gram solve loses about 1e-9 dB at the smallest spacing.
+    _close(report["wng_db_vs_spacing"], wng_db(3430.0), "exercise WNG", atol=2e-8)
+
     folder=ROOT/'codes/chapters/ch15/tse_audio'
     ref=_pcm(folder,'tse_near_target_ref.wav')[0][1600:30400]
     denom=sum(x*x for x in ref)
     expected={}
+    tone_peaks = {}
     for role in ('farfield_dsb','bubble_d10cm','bubble_d2cm_illcond'):
-        actual=_pcm(folder,'tse_'+role+'.wav')[0][1600:30400]
-        expected[role]=sum((x-y)**2 for x,y in zip(actual,ref))/denom
+        actual=_pcm(folder,'tse_'+role+'.wav')[0]
+        expected[role]=sum((x-y)**2 for x,y in zip(actual[1600:30400],ref))/denom
+        target, interferer = _projections(actual, [3200.0, 2500.0], start=1600, stop=30400)
+        tone_peaks[role] = {"target": abs(target), "interferer": abs(interferer)}
     _close(report["pcm_integer_nmse"],expected,"actual PCM NMSE",rtol=1e-13,atol=1e-16)
+
+    plotted = report["plotted_data"]
+    _close(plotted, {
+        "frequency_hz": 3200.0,
+        "interferer_frequency_hz": 2500.0,
+        "small_aperture_regularization": 2e-4,
+        "radial_gain_db": radial_gain_db(3200.0, 2e-4, "bubble_d2cm_regularized"),
+        "wng_db_vs_spacing": wng_db(3200.0),
+        "pcm_tone_peak_amplitude": tone_peaks,
+    }, "plotted data", atol=2e-8)
 
 
 def _report82(report):
@@ -3440,11 +3475,26 @@ _NUMERIC_SCHEMA_TEXT = {
         f:/scale_alphas/*
     """,
     81: """
+        f:/exercise_parameters/frequency_hz
+        f:/exercise_parameters/small_aperture_regularization
         i:/figure
         f:/fresnel_m_vs_spacing/*
         f:/pcm_integer_nmse/bubble_d10cm
         f:/pcm_integer_nmse/bubble_d2cm_illcond
         f:/pcm_integer_nmse/farfield_dsb
+        f:/plotted_data/frequency_hz
+        f:/plotted_data/interferer_frequency_hz
+        f:/plotted_data/pcm_tone_peak_amplitude/bubble_d10cm/interferer
+        f:/plotted_data/pcm_tone_peak_amplitude/bubble_d10cm/target
+        f:/plotted_data/pcm_tone_peak_amplitude/bubble_d2cm_illcond/interferer
+        f:/plotted_data/pcm_tone_peak_amplitude/bubble_d2cm_illcond/target
+        f:/plotted_data/pcm_tone_peak_amplitude/farfield_dsb/interferer
+        f:/plotted_data/pcm_tone_peak_amplitude/farfield_dsb/target
+        f:/plotted_data/radial_gain_db/bubble_d10cm/*
+        f:/plotted_data/radial_gain_db/bubble_d2cm_regularized/*
+        f:/plotted_data/radial_gain_db/dsb_d10cm/*
+        f:/plotted_data/small_aperture_regularization
+        f:/plotted_data/wng_db_vs_spacing/*
         f:/radial_gain_db/bubble_d10cm/*
         f:/radial_gain_db/bubble_d2cm_reg5e4/*
         f:/radial_gain_db/dsb_d10cm/*

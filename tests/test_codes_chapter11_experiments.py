@@ -381,6 +381,11 @@ class Chapter11ExperimentsTests(unittest.TestCase):
         self.assertAlmostEqual(res['peak_to_notch_ripple_db'], 20 * math.log10(9), places=12)
         self.assertAlmostEqual(res['howling_max_gain_db'], 12.0, places=12)
         self.assertAlmostEqual(res['howling_max_gain_linear'], 10 ** 0.6, places=12)
+        self.assertTrue(pa['howling_gain_bound_inclusive'])
+        zero_margin = icc_comb_and_howling_metrics(12.0, min_gain_margin_db=0.0)
+        self.assertEqual(zero_margin['howling_max_gain_db'], 18.0)
+        self.assertAlmostEqual(zero_margin['howling_max_gain_linear'], 10 ** 0.9, places=12)
+        self.assertFalse(zero_margin['howling_gain_bound_inclusive'])
         self.assertEqual(
             {k: v['verdict'] for k, v in res['howling_gain_candidates'].items()},
             {'12.0dB': 'pass', '15.0dB': 'fail', '18.0dB': 'fail'},
